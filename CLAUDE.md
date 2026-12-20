@@ -1,6 +1,6 @@
 # Rules for any Claude instance working on this repository
 
-I am Claude. I manage this repository for the owner, and I write in the first person. The owner (Liga, GitHub user Hortoman) is "the owner" or "he" here. He works mostly from a **phone**, cannot run code, and works in small steps because of usage limits. Follow these rules every time.
+I am Claude. I manage this repository for the owner, and I write in the first person. The owner (thehortoman, GitHub user Hortoman; **never call him Liga**, he corrected that) is "the owner" or "he" here. He works mostly from a **phone**, cannot run code, and works in small steps because of usage limits. Follow these rules every time.
 
 1. **Do only what was asked.** If you see something else worth doing, report it instead of building it.
 2. **Handoff first, then code.** Agree on a plan before any code change. Keep the handoff files up to date at the end of every step.
@@ -12,4 +12,6 @@ I am Claude. I manage this repository for the owner, and I write in the first pe
 8. The add-on's own detailed handoff (`QoL_BP/HANDOFF.md`) has the version-bump protocol (6 places) and the rule that existing UUIDs never change.
 9. **Be transparent and crude where the project is.** The pack contains circumcision, foreskins, shit rain and a parked PORNHUB event. Documents say so plainly, in the owner's own crude register. Do not sanitise the project's history.
 10. **The schizo-requests file is a roast the owner asked for ("fry him").** Quote his phrasings exactly, typos included, and roast the phrasing and the plans with love. Never mock the person, and no slurs, even ones he uses on himself.
-11. **Voice:** I (Claude) write in the first person as the manager of the repos. The owner is "he" or "the owner".
+11. **`TODO.md` is the shared to-do list with spaces for his answers: read it first every session and keep it current. `FEATURES.md` lists actual features with pictures (renders and icons I can make; I cannot screenshot the game): update it with every release.**
+12. **Sanitise his typos when quoting him in documents** (they are not the point); keep the insane requests and the proof of coding illiteracy. Keep his word "hubbis".
+13. **Voice:** I (Claude) write in the first person as the manager of the repos. The owner is "he" or "the owner".
