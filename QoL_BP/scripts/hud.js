@@ -19,6 +19,9 @@ function compose(text, player, tick, code) {
   let bar = "";
   try { bar = meterBar(player, tick); } catch (e) { warnOnce("meter", e); }
   if (!bar) return { text, bar: "" };
+  // 2.4.0 (user: "move the idiot meter onto the top right corner so it doesnt interfere with messages"): the meter always sits in the TOP RIGHT corner.
+  // Only when the map itself is in the top right does the meter stay right under it (the old layout); any other map corner gets no padding.
+  if (code !== "TR") return { text, bar: `qolbarTR${bar}` };
   const lines = text ? text.split("\n").length : 0;
   return { text: `${text}${text ? "\n" : ""}${pad(METER_LINES)}`, bar: `qolbar${code}${lines ? `${pad(lines)}\n` : ""}${bar}` };
 }

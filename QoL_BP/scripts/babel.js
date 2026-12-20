@@ -2,6 +2,7 @@ import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { showBanner } from "./events.js";
 import { floorsTick } from "./babel_floors.js";
+import { addIdiot } from "./idiot.js";
 
 // Tower of Babel, Plan B step B1b (2.2.3, docs/BABEL.md 6b): tap-to-place test of the pack's .mcstructure pieces.
 // Nothing here runs by itself; it is only the menu actions (Beta > Babel (test)). Every failure is written to chat in
@@ -163,6 +164,7 @@ export function arrive(p, s) {
   if (typeof s.rim !== "number") return false;
   try { p.teleport({ x: s.x + 0.5, y: s.rim + 1, z: s.z - 95.5 }, { dimension: world.getDimension("overworld"), rotation: { x: 8, y: 0 } }); } catch (e) { warnOnce("babel-arrive", e); return false; }
   say(p, "§7§oYou got overwhelmed and lost consciousness.");
+  try { addIdiot(p, 3, "fainted at a tower"); } catch {}   // 2.4.0: a new idiot-meter case
   system.runTimeout(() => { try { showBanner(p.id, system.currentTick, 11); } catch {} try { p.playSound("random.explode", { volume: 0.5, pitch: 0.5 }); } catch {} }, 100);
   return true;
 }

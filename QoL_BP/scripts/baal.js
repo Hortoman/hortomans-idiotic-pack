@@ -8,6 +8,7 @@ import { getCfg } from "./config.js";
 import { faithOn, getFaith } from "./faith.js";
 import { flash } from "./screenfx.js";
 import { warnOnce } from "./util.js";
+import { addIdiot } from "./idiot.js";
 
 export const BAAL_HIT_TICKS = 80, BAAL_DAMAGE = 1, BAAL_LIMIT = 6000;
 const BANNER = 10, OVERLAY_STEP_TICKS = 8;
@@ -58,22 +59,22 @@ export const baalEvent = {
     states.set(player.id, { dimId: player.dimension.id, t0: tick, next: tick + BAAL_HIT_TICKS, onEnd, goats });
     try { opts.banner?.(BANNER); } catch {}
     try { player.playSound("qol.baal", { volume: 1 }); } catch {}
-    say(player, "§4§lBAAL§r §cis watching you. It hurts until you kill a neutral mob as a sacrifice.");
+    say(player, "§4§lHe demands a sacrifice...");
     return true;
   },
   tick(player, tick) {
     const s = states.get(player.id); if (!s) return;
-    if (hp(player) <= 0) { states.delete(player.id); return; }
-    if (player.dimension.id !== s.dimId) { finish(player, s, "§7Baal lost you."); return; }
-    if (tick - s.t0 > BAAL_LIMIT) { finish(player, s, "§7Baal got bored."); return; }
+    if (hp(player) <= 0) { states.delete(player.id); say(player, "§4He took what was His."); try { addIdiot(player, 5, "let a goat-headed devil kill you"); } catch {} return; }
+    if (player.dimension.id !== s.dimId) { finish(player, s, "§8He lost your trail."); return; }
+    if (tick - s.t0 > BAAL_LIMIT) { finish(player, s, "§8He looks away. The hunger passes."); return; }
     if (tick < s.next) return;
     s.next = tick + BAAL_HIT_TICKS;
     if (hp(player) - BAAL_DAMAGE <= 0.5 && believer(player)) {   // the last tick: a god saves a believer
       flash(player.id, tick, 16);
       try { player.playSound("qol.angel", { volume: 1 }); } catch {}
       try { player.addEffect("regeneration", 200, { amplifier: 2, showParticles: false }); player.addEffect("resistance", 200, { amplifier: 4, showParticles: false }); } catch {}
-      try { player.onScreenDisplay.setActionBar("§f§lYour devotion banished Baal."); } catch {}
-      finish(player, s, "§f§lYour devotion banished Baal.");
+      try { player.onScreenDisplay.setActionBar("§f§lA light you cannot name stands between you and Him."); } catch {}
+      finish(player, s, "§f§lA light you cannot name stands between you and Him.");
       return;
     }
     try { player.applyDamage(BAAL_DAMAGE, { cause: "magic" }); } catch (e) { warnOnce("baal-hit", e); }
@@ -89,7 +90,8 @@ export function initBaal() {
       if (!killer || killer.typeId !== "minecraft:player") return;
       const s = states.get(killer.id);
       if (!s || !NEUTRAL.has(e.deadEntity?.typeId)) return;
-      finish(killer, s, "§aBaal accepts the sacrifice. §7You may live.");
+      finish(killer, s, "§4He is satisfied. §8For now.");
+      try { addIdiot(killer, 1, "sacrificed a poor animal to Baal"); } catch {}
     } catch (err) { warnOnce("baal-die", err); }
   });
 }

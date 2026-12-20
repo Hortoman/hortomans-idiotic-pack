@@ -61,6 +61,16 @@
           "volume": 1.0
         }
       ]
+    },
+    "music.qol.chocolate_rain": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/chocolate_rain",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
     }
   }
 }

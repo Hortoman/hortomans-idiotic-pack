@@ -3,5 +3,10 @@
     "event_name": "music.qol.hava_nagila",
     "min_delay": 0,
     "max_delay": 0
+  },
+  "qol.chocolate_rain": {
+    "event_name": "music.qol.chocolate_rain",
+    "min_delay": 0,
+    "max_delay": 0
   }
 }

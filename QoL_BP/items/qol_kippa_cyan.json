@@ -11,7 +11,7 @@
     "components": {
       "minecraft:icon": {
         "textures": {
-          "default": "qol_kippa_cyan"
+          "default": "qol_kippa_icon_cyan"
         }
       },
       "minecraft:max_stack_size": 1,

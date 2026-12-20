@@ -58,12 +58,12 @@ const T0 = 5000; system.currentTick = T0; BA.initBaal();
   globalThis.__fire("after", "entityDie", { damageSource: { damagingEntity: p }, deadEntity: { typeId: "minecraft:cow" } });
   ok(BA.baalEvent.active(p), "a cow (passive) is not a sacrifice");
   globalThis.__fire("after", "entityDie", { damageSource: { damagingEntity: p }, deadEntity: { typeId: "minecraft:goat" } });
-  ok(!BA.baalEvent.active(p) && BA.baalStep(p.id, T0 + 90) === -1 && ended === 1 && p.msgs.some((m) => /accepts the sacrifice/.test(m)), "a neutral mob kill ends it, overlay off");
+  ok(!BA.baalEvent.active(p) && BA.baalStep(p.id, T0 + 90) === -1 && ended === 1 && p.msgs.some((m) => /He is satisfied/.test(m)), "a neutral mob kill ends it, overlay off");
 }
 { const p = mk("christian", true); p.hp = 1; BA.baalEvent.start(p, () => {}, {});
   BA.baalEvent.tick(p, T0 + 80);
   ok(p.hp === 1 && p.hits.length === 0 && !BA.baalEvent.active(p), "a Christian at the last tick is saved: no damage");
-  ok(p.sounds.includes("qol.angel") && p.bars.some((b) => /devotion banished Baal/.test(b)) && p.msgs.some((m) => /devotion banished Baal/.test(m)), "angel sound and the text");
+  ok(p.sounds.includes("qol.angel") && p.bars.some((b) => /A light you cannot name/.test(b)) && p.msgs.some((m) => /A light you cannot name/.test(m)), "angel sound and the text");
   ok(SF.flashStep(p.id, T0 + 80) === 0 && SF.flashStep(p.id, T0 + 80 + 16 * 4) === 4 && SF.flashStep(p.id, T0 + 80 + 16 * 5) === -1, "long white flash (16 ticks per step)");
 }
 for (const [f, on, label] of [["satanist", true, "satanist"], ["atheist", true, "atheist"], ["christian", false, "believer with the religion system OFF"]]) {
@@ -104,7 +104,7 @@ ok(JSON.stringify(hud.qol_banner_9_0.bindings).includes("\u00a7s\u00a7a") && JSO
   EV.eventTimerSkip(p.id);
   let flashes = 0; const f0 = SF.flashStep(p.id, t0);
   for (let t = t0 + 1; t < t0 + 200; t++) { EV.eventsTick(p, t); if (SF.flashStep(p.id, t) !== -1) flashes++; }
-  ok(p.bars.filter((b) => /RANDOM EVENT IS COMING/.test(b)).length >= 6, "warning text appears several times in the last seconds: " + p.bars.length);
+  ok(p.bars.filter((b) => /something is coming/.test(b)).length >= 6, "warning text appears several times in the last seconds: " + p.bars.length);
   ok(flashes > 10, "the screen flashes during the countdown: " + flashes);
   ok(!p.msgs.some((m) => /CHOCOLATE|BAAL|JOCKEY|ANT|DAY/.test(m)), "no event before the end of the countdown");
   for (let t = t0 + 200; t < t0 + 260; t++) EV.eventsTick(p, t);

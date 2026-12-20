@@ -1,0 +1,21 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.qol_kippa": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "part_visibility": [
+        {
+          "*": "query.is_item_name_any('slot.armor.head', 0, 'qol:qol_kippa','qol:qol_kippa_black','qol:qol_kippa_blue','qol:qol_kippa_brown','qol:qol_kippa_cyan','qol:qol_kippa_gray','qol:qol_kippa_green','qol:qol_kippa_light_blue','qol:qol_kippa_light_gray','qol:qol_kippa_lime','qol:qol_kippa_magenta','qol:qol_kippa_orange','qol:qol_kippa_pink','qol:qol_kippa_purple','qol:qol_kippa_red','qol:qol_kippa_yellow')"
+        }
+      ]
+    }
+  }
+}

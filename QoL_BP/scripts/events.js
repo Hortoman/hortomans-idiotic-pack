@@ -52,7 +52,7 @@ function spawnJockey(dim, loc) {
 const EVENTS = {
   chicken_jockey: {
     title: "Chicken Jockey",
-    announce: "§e§lCHICKEN JOCKEY!§r §7A mob of half-heart jockeys is coming for you.",
+    announce: "§e§lCHICKEN JOCKEY.§r §7The grass is moving. Small things are coming, and they are riding.",
     total: 30, perWave: [2, 4], waveEvery: 40, maxAlive: 20, ring: [14, 32],
     limit: 4800,      // ticks (4 min) before the event is called off
     cooldown: 12000,  // ticks (10 min) after an event before another may start by itself
@@ -184,7 +184,7 @@ function endEvent(player, a, tick, why) {
   lastEnd.set(player.id, tick);
   const left = a.mobs.flatMap((m) => [m.rider, m.mount]).filter(valid);
   if (left.length) lingering.push({ at: tick + a.def.lingerTicks, ents: left });
-  try { player.sendMessage(why === "done" ? `§a${a.def.title}: every jockey is down. §7Idiots.` : `§7${a.def.title}: the jockeys wandered off.`); } catch {}
+  try { player.sendMessage(why === "done" ? `§a${a.def.title}. §7The riding is over. The chickens will not speak of it.` : `§7${a.def.title}. §8The jockeys rode back to wherever they ride from.`); } catch {}
 }
 
 // Banner step for hud.js: 0..4 (fading) or -1 when no banner is showing.
@@ -220,9 +220,9 @@ export function eventsTick(player, tick) {
     const mark = WARN_MARKS.find((m) => left <= m && m < last);
     if (mark !== undefined) {
       warnMark.set(player.id, mark);
-      flash(player.id, tick, 4);
+      flash(player.id, tick, 5, 3);   // 2.4.0 (user: "the countdown flashes are too bright"): start at the dim steps (0.45, then 0.2) instead of full white
       try { player.playSound("note.bell", { volume: 0.7, pitch: 0.6 + (WARN_MARKS[0] - mark) / 400 }); } catch {}
-      try { player.onScreenDisplay.setActionBar(`§c§l! A RANDOM EVENT IS COMING ! §r§7${Math.ceil(left / 20)}`); } catch {}
+      try { player.onScreenDisplay.setActionBar(`§8§o...something is coming... §r§7${Math.ceil(left / 20)}`); } catch {}
     }
     return;
   }

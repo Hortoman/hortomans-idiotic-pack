@@ -5,6 +5,7 @@
 // Banner kind 9 (hud_gen.py). Not tested in game (mock test: tests/events2_test.mjs). The 2.2.12 report "nothing happened, not even the music" is UNEXPLAINED: this version shows what it is doing.
 import { system, world } from "@minecraft/server";
 import { warnOnce } from "./util.js";
+import { addIdiot } from "./idiot.js";
 
 export const CHOCOLATE_TICKS = 2400;     // 2 minutes
 export const SONG_TICKS = 435, SONG_VOLUME = 4;   // the song is 21.7 s long
@@ -27,13 +28,18 @@ export function exposedToSky(player) {
 }
 
 const cmd = (player, c) => { try { player.runCommand(c); return true; } catch (e) { warnOnce("choc-cmd", e); return false; } };
+// 2.4.0 (user: "chocolate rain music only sounds at the spot where the event triggers"): `playSound` is a sound AT A PLACE, so it stayed behind when you walked. The song is now also a MUSIC
+// track (`music.qol.chocolate_rain`, same mechanism as the Hava Nagila of days.js), which plays everywhere with the player and loops; if `playMusic` is not available the old positional sound is the fallback.
+export const MUSIC_TRACK = "music.qol.chocolate_rain";
 function silence(player, s) {
   if (s.song < 0) return;
   s.song = -1;
+  if (s.music) { try { player.stopMusic(); } catch { /* no stopMusic */ } s.music = false; }
   cmd(player, "stopsound @s qol.chocolate_rain");
 }
 function playSong(player, s, tick) {
   s.song = tick;
+  try { player.playMusic(MUSIC_TRACK, { loop: true, fade: 0.5, volume: 1 }); s.music = true; return; } catch (e) { warnOnce("choc-music", e); }
   try { player.playSound("qol.chocolate_rain", { volume: SONG_VOLUME }); return; } catch (e) { warnOnce("choc-song", e); }
   try { player.playSound("qol.chocolate_rain"); } catch (e) { warnOnce("choc-song2", e); try { player.sendMessage("§8[chocolate rain: the song could not play]"); } catch {} }
 }
@@ -48,7 +54,7 @@ export const chocolateEvent = {
     try { opts.banner?.(BANNER); } catch {}
     cmd(player, `fog @s push ${FOG_ID} ${FOG_NAME}`);
     let sky = false; try { sky = exposedToSky(player); } catch {}
-    try { player.sendMessage(`§6§lCHOCOLATE RAIN!§r §7It is raining chocolate. It is poisonous. Get under a roof. §8(sky open: ${sky ? "yes" : "no"})`); } catch {}
+    try { player.sendMessage(`§6§lCHOCOLATE RAIN.§r §7Something brown is falling from the sky. It is not chocolate. Do not taste it.`); } catch {}
     return true;
   },
   tick(player, tick) {
@@ -56,13 +62,13 @@ export const chocolateEvent = {
     const end = (msg) => { silence(player, s); fogOff(player); states.delete(player.id); try { player.sendMessage(msg); } catch {} try { s.onEnd?.(); } catch {} };
     let hp = 1; try { hp = player.getComponent("minecraft:health")?.currentValue ?? 1; } catch {}
     if (hp <= 0) { silence(player, s); fogOff(player); states.delete(player.id); return; }
-    if (player.dimension.id !== s.dimId) { end("§7The chocolate rain is gone."); return; }
-    if (tick - s.t0 > CHOCOLATE_TICKS) { end("§aThe chocolate rain stopped. §7You smell like a cake."); return; }
+    if (player.dimension.id !== s.dimId) { end("§8The brown sky is gone. The smell stays."); return; }
+    if (tick - s.t0 > CHOCOLATE_TICKS) { end("§7The sky is finished. §8It was never chocolate."); return; }
     const dim = player.dimension, l = player.location;
     let exposed = null;
     if (tick % 10 === 0) {   // the rain sound: starts at once under open sky, stops after two covered looks in a row (20 ticks), starts over when you step out
       exposed = exposedToSky(player);
-      if (exposed) { s.cover = 0; if (s.song < 0 || tick - s.song >= SONG_TICKS) playSong(player, s, tick); }
+      if (exposed) { s.cover = 0; if (s.song < 0 || (!s.music && tick - s.song >= SONG_TICKS)) playSong(player, s, tick); }
       else if (++s.cover >= 2) silence(player, s);
     }
     if (tick % 2 === 0) {    // drops and splashes, only in columns whose sky is open; the height of the drops follows the ground
@@ -84,6 +90,7 @@ export const chocolateEvent = {
     if (tick % 20 === 0) {
       if (exposed === null) exposed = exposedToSky(player);
       if (exposed) {
+        if (!s.tasted) { s.tasted = true; try { addIdiot(player, 2, "stood in the shit rain"); } catch {} }   // 2.4.0: once per event
         try { player.addEffect("poison", 100, { amplifier: 0, showParticles: true }); } catch (e) { warnOnce("choc-poison", e); }
         try { player.addEffect("slowness", 60, { amplifier: 1, showParticles: false }); } catch (e) { warnOnce("choc-slow", e); }
       }

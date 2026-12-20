@@ -137,8 +137,8 @@ const MAP_PAGE = page("Map", "Minimap, huge map, markers, sonar, side map", [
 const spawnAction = (m) => action(m.title, m.sub, (player) => { try { spawnTestMob(player, m.id); } catch (e) { warnOnce("mob-spawn", e); } return "close"; });
 const EVENT_EXTRAS = {
   chocolate_rain: [
-    action("Play the rain song once", "Test only the sound: it should be loud (4 = very)", (player) => { try { player.playSound("qol.chocolate_rain", { volume: 4 }); player.sendMessage("§7Song started. If you hear nothing, the sound file is not loaded."); } catch (e) { warnOnce("choc-test", e); } return "close"; }),
-    action("Stop the song / clear the fog", "Cleans up if something got stuck", (player) => { try { player.runCommand("stopsound @s qol.chocolate_rain"); } catch {} try { player.runCommand("fog @s remove qol_choc"); } catch {} return "close"; }),
+    action("Play the rain song once", "Test only the sound: it should follow you when you walk", (player) => { try { try { player.playMusic("music.qol.chocolate_rain", { loop: false, fade: 0.5, volume: 1 }); } catch { player.playSound("qol.chocolate_rain", { volume: 4 }); } player.sendMessage("§7Song started (music track: it should follow you). If you hear nothing, the music volume slider may be at 0."); } catch (e) { warnOnce("choc-test", e); } return "close"; }),
+    action("Stop the song / clear the fog", "Cleans up if something got stuck", (player) => { try { player.stopMusic(); } catch {} try { player.runCommand("stopsound @s qol.chocolate_rain"); } catch {} try { player.runCommand("fog @s remove qol_choc"); } catch {} return "close"; }),
   ],
   my_antagonist: [
     action("Anthill entrance", "Get one: place it to dig an anthill under it", (player) => { giveEntrance(player); return "close"; }),
@@ -164,6 +164,8 @@ const dailyPage = (id) => page(DAILY[id].title, `${WEEKDAYS[DAILY[id].weekday]}:
   action(`Trigger ${DAILY[id].title} now`, "It runs for the next 12000 ticks, whatever the weekday", (player) => { triggerDaily(id); try { player.sendMessage(`§7${DAILY[id].title}: running.`); } catch {} return "close"; }),
 ]);
 const LOOSE_MOBS = TEST_MOBS.filter((m) => !m.event);
+// 2.4.0 (user: "move all events out of beta except ants and other not fleshed out ones"): the finished events live on the top-level Events page; the ants stay in Beta.
+const UNFINISHED_EVENTS = ["my_antagonist"];
 const EVENTS_PAGE = page("Events", "Daily events (the weekly calendar) and random events", [
   page("Daily events", "For everybody: Monday Fuck You Day, Tuesday Dimensional Shift, Thursday Double Monster", WORLD_DAILY_IDS.map(dailyPage)),
   // 2.1.10: the faith days live here and only run while the Religion system (Beta page) is on.
@@ -171,7 +173,7 @@ const EVENTS_PAGE = page("Events", "Daily events (the weekly calendar) and rando
   page("Random events", "ONE timer picks one event at random (10-20 min), with a flashing warning in the last 10 s", [
     action((cfg, player) => { const t = eventTimerLeft(player?.id); return t < 0 ? "Next random event: counting starts soon" : `Next random event in ${Math.floor(t / 1200)}m ${Math.floor((t % 1200) / 20)}s`; }, "Informational", () => {}),
     action("Test the warning: next event in 12 s", "Flashes the screen, then a random allowed event starts", (player) => { eventTimerSkip(player.id); return "close"; }),
-    ...EVENT_IDS.map(eventPage),
+    ...EVENT_IDS.filter((id) => !UNFINISHED_EVENTS.includes(id)).map(eventPage),
     ...(LOOSE_MOBS.length ? [page("Other mobs", "Mobs that belong to no event", LOOSE_MOBS.map(spawnAction))] : []),
   ]),
   page("Coming soon", "Event and mob ideas that are not built yet", [...CONCEPT_EVENTS.map((c) => soon(c.name)), ...CONCEPT_MOBS.map((c) => soon(c.name))]),
@@ -198,22 +200,25 @@ const BABEL_PAGE = page("Babel (test)", "Tower of Babel project. A generated tow
 ]);
 // Script crafting (2.2.10): the recipe JSON files did not work in the user's game, so the same recipes work from this page.
 const CRAFT_PAGE = page("Crafting", "The pack's recipes, done by the menu (the crafting table recipes did not work). Ingredients come out of your inventory", RECIPES.map((r) => action(r.title, r.sub, (player) => { craft(player, r.key); return "close"; })));
-const BETA_PAGE = page("Beta", "Experimental features", [EVENTS_PAGE, CRAFT_PAGE, form("Religion system", "Switch for the faith features (Beta until tested)", [F.faith]), FAITH_PAGE, BABEL_PAGE]);
+const BETA_PAGE = page("Beta", "Experimental features", [...UNFINISHED_EVENTS.map(eventPage), CRAFT_PAGE, form("Religion system", "Switch for the faith features (Beta until tested)", [F.faith]), FAITH_PAGE, BABEL_PAGE]);
 
 // Organized by system (1.9.6): the one-tap actions first, then one entry per system, Beta last.
 const ROOT = page("Hortomans Idiotic Pack", "", [
   action("Sort my inventory now", "One tap", (player) => { try { sortInventory(player); player.sendMessage("§aInventory sorted."); } catch (e) { warnOnce("sort", e); } }),
   action("Dump matching items now", "Into nearby chests that already hold them", (player) => { try { dumpMatching(player); } catch (e) { warnOnce("dump", e); } }),
-  page("Harvesting", "Trees, ore veins, crops, stalks, drops", [
-    form("Trees & ore veins", "Tree capitator, vein miner, limits, drops", [F.tree, F.veinMiner, F.maxBlocks, F.sneakToActivate, F.dropsToPlayer]),
-    form("Crops & stalks", "Right-click crops, cane, cactus, bamboo, kelp", [F.cropHarvest, F.stalkHarvest]),
+  page("QoL", "Harvesting, fill, auto switch, inventory, mob HP, map, extras", [
+    page("Harvesting", "Trees, ore veins, crops, stalks, drops", [
+      form("Trees & ore veins", "Tree capitator, vein miner, limits, drops", [F.tree, F.veinMiner, F.maxBlocks, F.sneakToActivate, F.dropsToPlayer]),
+      form("Crops & stalks", "Right-click crops, cane, cactus, bamboo, kelp", [F.cropHarvest, F.stalkHarvest]),
+    ]),
+    form("Fill & drill", "Fill, tunnel, till, plant, path, strip", [F.fillMode, F.fillMax]),
+    form("Auto switch & refill", "Best tool, crossbow swap, new stack when one runs out", [F.autoTool, F.autoCrossbow, F.autoRefill]),
+    form("Inventory", "Sneak-dump into a chest", [F.chestSneak]),
+    form("Mob HP", "Bar above the mob, animal tags", [F.mobHp]),
+    MAP_PAGE,
+    form("Extras", "Durability warning, night vision, shortcuts", [F.durabilityWarn, F.nightVision, F.gestures]),
   ]),
-  form("Fill & drill", "Fill, tunnel, till, plant, path, strip", [F.fillMode, F.fillMax]),
-  form("Auto switch & refill", "Best tool, crossbow swap, new stack when one runs out", [F.autoTool, F.autoCrossbow, F.autoRefill]),
-  form("Inventory", "Sneak-dump into a chest", [F.chestSneak]),
-  form("Mob HP", "Bar above the mob, animal tags", [F.mobHp]),
-  MAP_PAGE,
-  form("Extras", "Durability warning, night vision, shortcuts", [F.durabilityWarn, F.nightVision, F.gestures]),
+  EVENTS_PAGE,
   form("crazyst", "Schizophrenia, jumping creepers, idiot meter", [F.schizo, F.creeperLeap, F.idiotMeter]),
   BETA_PAGE,
 ]);

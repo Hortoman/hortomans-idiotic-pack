@@ -15,7 +15,7 @@
         "default": "geometry.qol_kippa"
       },
       "render_controllers": [
-        "controller.render.item_default"
+        "controller.render.qol_kippa"
       ]
     }
   }

@@ -51,15 +51,15 @@ const insulted = (p) => p.msgs.some((m) => /not Jewish, idiot/.test(m));
   ok(!fs.existsSync(BP + "/recipes/kippa.json"), "the old any-wool recipe is gone (2.1.28: one Kippa per colour; 2.2.10: the cap geometry qol_kippa.geo.json is the NEW model)");
   let all = true, why = "";
   for (const c of COL) {
-    const id = c === "white" ? "qol:kippa" : `qol:kippa_${c}`, key = id.replace(":", "_");
+    const id = c === "white" ? "qol:kippa" : `qol:kippa_${c}`, key = id.replace(":", "_"), icon = c === "white" ? "qol_kippa_icon" : `qol_kippa_icon_${c}`;   // 2.4.0: icon keys renamed (unique short names)
     try {
       const r = JSON.parse(fs.readFileSync(`${BP}/recipes/${key}.json`, "utf8"))["minecraft:recipe_shapeless"];
       if (!(r.result.item === id && r.tags.includes("crafting_table") && r.ingredients.length === 6 && r.ingredients.filter((i) => i.item === `minecraft:${c}_wool`).length === 5 && r.ingredients.filter((i) => i.item === "qol:foreskin").length === 1)) throw new Error("recipe");
       const it = JSON.parse(fs.readFileSync(`${BP}/items/${key}.json`, "utf8"))["minecraft:item"];
-      if (!(it.description.identifier === id && it.components["minecraft:wearable"].slot === "slot.armor.head" && it.components["minecraft:wearable"].protection === 0 && it.components["minecraft:max_stack_size"] === 1 && it.components["minecraft:icon"].textures.default === key)) throw new Error("item");
+      if (!(it.description.identifier === id && it.components["minecraft:wearable"].slot === "slot.armor.head" && it.components["minecraft:wearable"].protection === 0 && it.components["minecraft:max_stack_size"] === 1 && it.components["minecraft:icon"].textures.default === icon)) throw new Error("item");
       const at = JSON.parse(fs.readFileSync(`${RP}/attachables/${key}.json`, "utf8"))["minecraft:attachable"].description;
-      if (!(at.identifier === id && at.geometry.default === "geometry.qol_kippa" && at.render_controllers[0] === "controller.render.item_default" && at.materials.default === "entity_alphatest" && at.textures.default === `textures/attachable/${key}`)) throw new Error("attachable");
-      if (!(fs.existsSync(`${RP}/${at.textures.default}.png`) && fs.existsSync(`${RP}/textures/items/${key}.png`) && tex[key] && lang.includes(`item.${id}=`))) throw new Error("art / icon / name");
+      if (!(at.identifier === id && at.geometry.default === "geometry.qol_kippa" && at.render_controllers[0] === "controller.render.qol_kippa" && at.materials.default === "entity_alphatest" && at.textures.default === `textures/attachable/${key}`)) throw new Error("attachable");
+      if (!(fs.existsSync(`${RP}/${at.textures.default}.png`) && fs.existsSync(`${RP}/textures/items/${icon}.png`) && tex[icon] && lang.includes(`item.${id}=`))) throw new Error("art / icon / name");
     } catch (e) { all = false; why += ` ${c}:${e.message}`; }
   }
   ok(all, "16 Kippas: recipe (5 wool of the colour + Foreskin, shapeless), item (wearable, protection 0, stack 1), attachable (2.2.10 small cap geometry + item_default controller), texture, icon, name" + why);

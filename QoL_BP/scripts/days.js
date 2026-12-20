@@ -25,21 +25,21 @@ export const SUN_START = 23000, SUN_END = 12542;
 export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 // kind = banner picture (hud_gen.py BANNERS)
 export const DAILY = {
-  fuck_you_day: { title: "Fuck You Day", weekday: 1, kind: 1, announce: "§c§lFUCK YOU DAY!§r §7The sun does not hurt monsters today.", note: "Monsters ignore the sun until sunset" },
-  dimensional_shift: { title: "Dimensional Shift", weekday: 2, kind: 3, announce: "§d§lDIMENSIONAL SHIFT!§r §7Nether monsters walk the overworld today. Mobs do not grief.", note: "Nether monsters take over, mob griefing off" },
-  double_monster_day: { title: "Double Monster Day", weekday: 4, kind: 2, announce: "§5§lDOUBLE MONSTER DAY!§r §7Every monster comes with a twin.", note: "Every monster spawn gets a twin" },
-  sabbath: { title: "Sabbath", faith: "jewish", weekday: 6, kind: 4, announce: "§9§lSABBATH.§r §7No work today. Every attempt costs an idiot point.", note: "No work: forbidden actions cost an idiot point" },
+  fuck_you_day: { title: "Fuck You Day", weekday: 1, kind: 1, announce: "§c§lFUCK YOU DAY.§r §7The sun looks away today. So do the dead.", note: "Monsters ignore the sun until sunset" },
+  dimensional_shift: { title: "Dimensional Shift", weekday: 2, kind: 3, announce: "§d§lDIMENSIONAL SHIFT.§r §7Something thin has torn. Things from below walk in the light.", note: "Nether monsters take over, mob griefing off" },
+  double_monster_day: { title: "Double Monster Day", weekday: 4, kind: 2, announce: "§5§lDOUBLE MONSTER DAY.§r §7Nothing walks alone today.", note: "Every monster spawn gets a twin" },
+  sabbath: { title: "Sabbath", faith: "jewish", weekday: 6, kind: 4, announce: "§9§lSABBATH.§r §7The seventh day. Rest... or be counted.", note: "No work: forbidden actions cost an idiot point" },
 };
 export const DAILY_IDS = Object.keys(DAILY).sort((a, b) => DAILY[a].weekday - DAILY[b].weekday);
 export const WORLD_DAILY_IDS = DAILY_IDS.filter((id) => !DAILY[id].faith);   // the events for everybody; the others belong to a faith (menu: Events > Religion days)
 // Faith days (M2). window: "sun" = the sunlit window 23000..12542, "night" = the dark window 12542..23000 of the same weekday. Only `sabbath` is wired to gameplay so far.
 export const FAITH_EVENTS = [
   // kind = banner picture (hud_gen.py BANNERS, 2.1.24); the Sabbath is announced by the DAILY path above (kind 4), the others by `announceFaith`
-  { id: "holy_sunday", title: "Holy Sunday", faith: "christian", weekday: 0, window: "sun", kind: 6, announce: "§6§lHOLY SUNDAY.§r §7A day of mercy." },
-  { id: "science_day", title: "Science Day", faith: "atheist", weekday: 3, window: "sun", kind: 5, announce: "§b§lSCIENCE DAY!§r §7Knowledge is power. Haste for all scientists." },
-  { id: "jumuah", title: "Jumu'ah", faith: "muslim", weekday: 5, window: "sun", kind: 7, announce: "§a§lJUMU'AH.§r §7The Friday prayer. Fast until sunset." },
+  { id: "holy_sunday", title: "Holy Sunday", faith: "christian", weekday: 0, window: "sun", kind: 6, announce: "§6§lHOLY SUNDAY.§r §7The air is gentle today. Someone is listening." },
+  { id: "science_day", title: "Science Day", faith: "atheist", weekday: 3, window: "sun", kind: 5, announce: "§b§lSCIENCE DAY.§r §7Today the world holds still long enough to be measured." },
+  { id: "jumuah", title: "Jumu'ah", faith: "muslim", weekday: 5, window: "sun", kind: 7, announce: "§a§lJUMU'AH.§r §7The Friday prayer. Hunger is only a thought today." },
   { id: "sabbath", title: "Sabbath", faith: "jewish", weekday: 6, window: "sun" },
-  { id: "black_sabbath", title: "Black Sabbath", faith: "satanist", weekday: 6, window: "night", kind: 8, announce: "§5§lBLACK SABBATH.§r §7The night belongs to him." },
+  { id: "black_sabbath", title: "Black Sabbath", faith: "satanist", weekday: 6, window: "night", kind: 8, announce: "§5§lBLACK SABBATH.§r §7The night belongs to Him. Do not sleep." },
 ];
 const TRACK = "music.qol.hava_nagila", TRACK_KEY = "qol.hava_nagila", TRACK_TICKS = 3300;   // the song is 165 s
 const TAGS = { twin: "qol_twin", shift: "qol_shift", event: "qol_event" };
