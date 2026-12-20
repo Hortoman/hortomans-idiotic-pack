@@ -1,0 +1,23 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:idiot",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/qol_idiot"
+      },
+      "geometry": {
+        "default": "geometry.qol_idiot"
+      },
+      "scripts": {
+        "scale": "0.55"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

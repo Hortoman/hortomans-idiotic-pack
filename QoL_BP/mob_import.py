@@ -16,6 +16,11 @@ PROFILES = {
     "soldier_ant": dict(kind="ant", family=["qol_ant", "arthropod"], health=20, damage=3, speed=0.27, box=(0.9, 1.1), carry=False, scale=0.5),
     # the queen: stationary, script-driven (eggs, hunger tantrum); her model sits off-centre in Mob Forge, so it is recentred on import
     "ant_queen": dict(kind="queen", family=["qol_ant", "arthropod"], health=150, damage=0, speed=0.0, box=(2.4, 2.7), carry=False, scale=1.0, center=True),
+    # 2.5.0: the three aliens (ranged, each fires its own colour of laser; the gun one jams and explodes 5% of the time, see scripts/lasers.js) and the tree lurker
+    "alien_gun": dict(kind="alien", family=["qol_alien", "monster"], health=10, damage=2, speed=0.28, box=(0.35, 0.65), scale=0.55, laser="qol:laser_red", jam=True),
+    "alien_dome": dict(kind="alien", family=["qol_alien", "monster"], health=10, damage=2, speed=0.26, box=(0.4, 0.7), scale=0.55, laser="qol:laser_green"),
+    "alien_cat": dict(kind="alien", family=["qol_alien", "monster"], health=10, damage=2, speed=0.28, box=(0.4, 0.75), scale=0.5, laser="qol:laser_blue"),
+    "tree_lurker": dict(kind="lurker", family=["qol_lurker"], health=60, damage=0, speed=0.16, box=(1.3, 5.0), scale=1.0),
     "ant_larva": dict(kind="larva", family=["qol_larva", "arthropod"], health=4, damage=0, speed=0.06, box=(0.4, 0.3), carry=False, scale=1.0),
 }
 
@@ -73,6 +78,30 @@ def bp_entity(name, p):
         groups["qol:angry"] = {"minecraft:behavior.nearest_attackable_target": {"priority": 2, "must_see": False, "within_radius": 32, "reselect_targets": True,
                                "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "player"}, "max_dist": 32}]}}
         events["qol:anger"] = {"add": {"component_groups": ["qol:angry"]}}
+    if p["kind"] == "alien":   # hostile to players, keeps its distance and fires lasers (minecraft:shooter + ranged_attack, like a skeleton)
+        c["minecraft:navigation.walk"] = {"can_path_over_water": False, "avoid_damage_blocks": True, "can_pass_doors": True}
+        c["minecraft:behavior.random_stroll"] = {"priority": 7, "speed_multiplier": 0.8}
+        c.update({
+            "minecraft:shooter": {"def": p["laser"]},
+            "minecraft:behavior.hurt_by_target": {"priority": 1},
+            "minecraft:behavior.nearest_attackable_target": {"priority": 2, "must_see": True, "within_radius": 20, "reselect_targets": True,
+                "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "player"}, "max_dist": 20}]},
+            "minecraft:behavior.ranged_attack": {"priority": 3, "speed_multiplier": 1.0, "attack_interval_min": 1.5, "attack_interval_max": 3.0, "attack_radius": 16},
+            "minecraft:behavior.look_at_player": {"priority": 8, "look_distance": 10, "probability": 0.02},
+            "minecraft:behavior.random_look_around": {"priority": 9},
+        })
+        if p.get("jam"):   # the gun jams (scripts/lasers.js triggers `qol:jam` on 5% of the shots) and he blows up
+            groups["qol:jammed"] = {"minecraft:explode": {"fuse_length": 0.6, "power": 1.2, "max_resistance": 3, "causes_fire": False, "breaks_blocks": False, "fire_affected_by_griefing": False, "destroy_affected_by_griefing": False}}
+            events["qol:jam"] = {"add": {"component_groups": ["qol:jammed"]}}
+        c["minecraft:loot"] = {"table": "loot_tables/entities/empty.json"}
+    if p["kind"] == "lurker":   # harmless giant: wanders, deals no damage; scripts/lurkers.js launches players who shove it
+        c.pop("minecraft:behavior.float", None)
+        c["minecraft:behavior.random_stroll"] = {"priority": 6, "speed_multiplier": 0.6}
+        c["minecraft:navigation.walk"] = {"can_path_over_water": False, "avoid_damage_blocks": True}
+        c["minecraft:knockback_resistance"] = {"value": 1.0}
+        c["minecraft:behavior.look_at_player"] = {"priority": 7, "look_distance": 12, "probability": 0.02}
+        c["minecraft:behavior.random_look_around"] = {"priority": 8}
+        c["minecraft:loot"] = {"table": "loot_tables/entities/empty.json"}
     if p["kind"] == "larva":
         c["minecraft:navigation.walk"] = {"can_path_over_water": False, "avoid_damage_blocks": True}
         c["minecraft:loot"] = {"table": "loot_tables/entities/ant_larva.json"}

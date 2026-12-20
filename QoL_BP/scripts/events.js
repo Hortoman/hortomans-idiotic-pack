@@ -105,6 +105,14 @@ const probeOf = (id) => (dim, loc) => {
   try { w.getComponent("minecraft:rideable")?.addRider(l); } catch { /* the seat test just shows the larva beside it */ }
   return [w, l];
 };
+// 2.5.0: the new creatures (Beta > Creatures): no event, `group: "creature"`.
+const CREATURES = [
+  { id: "alien_gun", group: "creature", title: "Alien (gun)", sub: "Fires red lasers; 5% of the shots the gun jams and he blows up", make: mobOf("qol:alien_gun") },
+  { id: "alien_dome", group: "creature", title: "Alien (dome)", sub: "Fires green lasers", make: mobOf("qol:alien_dome") },
+  { id: "alien_cat", group: "creature", title: "Alien (cat)", sub: "Fires blue lasers", make: mobOf("qol:alien_cat") },
+  { id: "tree_lurker", group: "creature", title: "Tree lurker", sub: "5 blocks tall, harmless; shove it and you fly about 10 blocks up", make: mobOf("qol:tree_lurker") },
+  { id: "idiot", group: "creature", title: "Idiot", sub: "The logo sprite; one appears for every idiot level you gain", make: mobOf("qol:idiot") },
+];
 export const TEST_MOBS = [
   { id: "jockey", event: "chicken_jockey", title: "Chicken jockey", sub: "A vanilla baby zombie on a vanilla chicken, one hit point each", make: (dim, loc) => { const j = spawnJockey(dim, loc); return [j.rider, j.mount]; } },
   { id: "worker", event: "my_antagonist", title: "Worker ant", sub: "Carries larvae to larval cells", make: mobOf(WORKER) },
@@ -117,6 +125,7 @@ export const TEST_MOBS = [
   { id: "probe_b", event: "my_antagonist", title: "Ant probe B", sub: "Every rotation flipped", make: probeOf("qol:ant_probe_b") },
   { id: "probe_c", event: "my_antagonist", title: "Ant probe C", sub: "As exported, larva seat behind", make: probeOf("qol:ant_probe_c") },
 ];
+TEST_MOBS.push(...CREATURES);   // the creatures are test mobs too (spawnTestMob), grouped by menu.js
 export function spawnTestMob(player, id) {
   const def = TEST_MOBS.find((m) => m.id === id);
   if (!def) return false;

@@ -7,7 +7,7 @@ import { targetText } from "./hp.js";
 import { warnOnce } from "./util.js";
 import { flashStep } from "./screenfx.js";
 import { baalStep } from "./baal.js";
-import { eventBanner, eventBannerKind } from "./events.js";
+import { eventBanner, eventBannerKind, eventTimerLeft } from "./events.js";
 import { meterBar, METER_LINES, idiotDirty, idiotFx, idiotFxLevel, idiotMsgActive } from "./idiot.js";
 
 // The idiot meter is NOT part of the map text (1.9.12): the pack draws it with its own labels, bound to the SUBTITLE
@@ -18,6 +18,11 @@ const pad = (n) => Array(n).fill(" ").join("\n");
 function compose(text, player, tick, code) {
   let bar = "";
   try { bar = meterBar(player, tick); } catch (e) { warnOnce("meter", e); }
+  // 2.5.0 (owner: "the event timer under the idiot meter, not in a menu"): a "Next event m:ss" line under the meter (or alone when the meter is hidden).
+  try {
+    const t = getCfg(player).eventTimer === false ? -1 : eventTimerLeft(player.id);
+    if (t >= 0) bar = `${bar}${bar ? "\n" : ""}§8Next event §7${Math.floor(t / 1200)}:${String(Math.floor((t % 1200) / 20)).padStart(2, "0")}`;
+  } catch (e) { warnOnce("timer-line", e); }
   if (!bar) return { text, bar: "" };
   // 2.4.0 (user: "move the idiot meter onto the top right corner so it doesnt interfere with messages"): the meter always sits in the TOP RIGHT corner.
   // Only when the map itself is in the top right does the meter stay right under it (the old layout); any other map corner gets no padding.

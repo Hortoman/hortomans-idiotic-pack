@@ -33,13 +33,14 @@ export function initSatanist() {
   world.afterEvents.entityDie.subscribe((e) => {
     try {
       const killer = e.damageSource?.damagingEntity, dead = e.deadEntity;
-      if (killer?.typeId !== "minecraft:player" || !dead || !faithOn(getCfg(killer))) return;
+      if (killer?.typeId !== "minecraft:player" || !dead) return;
+      // 2.5.0 (owner: "dead bats to drop when killing a bat"): the Dead Bat drops whenever a player kills a bat, whatever the religion switch says (it used to need the switch on).
       if (dead.typeId === "minecraft:bat") {
         const dim = dead.dimension ?? killer.dimension;
         let loc = killer.location; try { loc = dead.location ?? loc; } catch {}
         dim.spawnItem(new ItemStack(DEAD_BAT, 1), loc);
       }
-      if (isBaby(dead)) observe(killer, "babykill");
+      if (faithOn(getCfg(killer)) && isBaby(dead)) observe(killer, "babykill");
     } catch (err) { warnOnce("satanist-die", err); }
   });
   world.afterEvents.itemCompleteUse.subscribe((e) => {

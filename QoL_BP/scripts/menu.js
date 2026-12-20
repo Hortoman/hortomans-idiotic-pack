@@ -16,6 +16,7 @@ import { giveKippa } from "./kippa.js";
 import { placeAndTell, placeTower, whereBabel } from "./babel.js";
 import { RECIPES, craft } from "./craft.js";
 import { giveMecca } from "./mecca.js";
+import { fireLaser } from "./lasers.js";
 import { giveSatanItem, DEAD_BAT, DARK_PACT } from "./satanist.js";
 import { warnOnce } from "./util.js";
 
@@ -67,6 +68,7 @@ const F = {
   nightVision: { k: "nightVision", t: "toggle", l: "Night vision (fullbright)" },
   gestures: { k: "gestures", t: "toggle", l: "Look-and-sneak shortcuts (look down + sneak = this menu, look up + sneak = the Map page)" },
   idiotMeter: { k: "idiotMeter", t: "toggle", l: "Idiot meter" },
+  eventTimer: { k: "eventTimer", t: "toggle", l: "Random event countdown under the idiot meter (top right)" },
   faith: { k: "faith", t: "toggle", l: "Religion system (BETA, untested: faiths, circumcision, the weekly religion days and their buffs and rules; off = everybody is a plain player)" },
   schizo: { k: "schizo", t: "toggle", l: "Schizophrenia: a monster that leaves your view for a moment may vanish, and the screen flashes white when you look back where it stood" },
   creeperLeap: { k: "creeperLeap", t: "toggle", l: "Creeper leap: a creeper that has you as its target and sees you above it jumps like a firework rocket and blows up at your height" },
@@ -163,7 +165,7 @@ const dailyPage = (id) => page(DAILY[id].title, `${WEEKDAYS[DAILY[id].weekday]}:
   action(() => `Runs on ${WEEKDAYS[DAILY[id].weekday]}s: ${dailyAllowed(id) ? "§aallowed" : "§cforbidden"}`, "Tap to switch (for the whole world)", () => { setDailyAllowed(id, !dailyAllowed(id)); }),
   action(`Trigger ${DAILY[id].title} now`, "It runs for the next 12000 ticks, whatever the weekday", (player) => { triggerDaily(id); try { player.sendMessage(`§7${DAILY[id].title}: running.`); } catch {} return "close"; }),
 ]);
-const LOOSE_MOBS = TEST_MOBS.filter((m) => !m.event);
+const LOOSE_MOBS = TEST_MOBS.filter((m) => !m.event && m.group !== "creature");
 // 2.4.0 (user: "move all events out of beta except ants and other not fleshed out ones"): the finished events live on the top-level Events page; the ants stay in Beta.
 const UNFINISHED_EVENTS = ["my_antagonist"];
 const EVENTS_PAGE = page("Events", "Daily events (the weekly calendar) and random events", [
@@ -200,7 +202,12 @@ const BABEL_PAGE = page("Babel (test)", "Tower of Babel project. A generated tow
 ]);
 // Script crafting (2.2.10): the recipe JSON files did not work in the user's game, so the same recipes work from this page.
 const CRAFT_PAGE = page("Crafting", "The pack's recipes, done by the menu (the crafting table recipes did not work). Ingredients come out of your inventory", RECIPES.map((r) => action(r.title, r.sub, (player) => { craft(player, r.key); return "close"; })));
-const BETA_PAGE = page("Beta", "Experimental features", [...UNFINISHED_EVENTS.map(eventPage), CRAFT_PAGE, form("Religion system", "Switch for the faith features (Beta until tested)", [F.faith]), FAITH_PAGE, BABEL_PAGE]);
+// 2.5.0: the new creatures and the lasers
+const CREATURES_PAGE = page("Creatures (test)", "Aliens, tree lurker, idiots and the laser arrows. Spawned about 3 blocks in front of you", [
+  ...TEST_MOBS.filter((m) => m.group === "creature").map(spawnAction),
+  ...["red", "green", "blue"].map((c) => action(`Fire a ${c} laser`, "Shoots one from your eyes along your view", (player) => { try { fireLaser(player, c); } catch (e) { warnOnce("laser-fire", e); } return "close"; })),
+]);
+const BETA_PAGE = page("Beta", "Experimental features", [CREATURES_PAGE, ...UNFINISHED_EVENTS.map(eventPage), CRAFT_PAGE, form("Religion system", "Switch for the faith features (Beta until tested)", [F.faith]), FAITH_PAGE, BABEL_PAGE]);
 
 // Organized by system (1.9.6): the one-tap actions first, then one entry per system, Beta last.
 const ROOT = page("Hortomans Idiotic Pack", "", [
@@ -219,7 +226,7 @@ const ROOT = page("Hortomans Idiotic Pack", "", [
     form("Extras", "Durability warning, night vision, shortcuts", [F.durabilityWarn, F.nightVision, F.gestures]),
   ]),
   EVENTS_PAGE,
-  form("crazyst", "Schizophrenia, jumping creepers, idiot meter", [F.schizo, F.creeperLeap, F.idiotMeter]),
+  form("crazyst", "Schizophrenia, jumping creepers, idiot meter", [F.schizo, F.creeperLeap, F.idiotMeter, F.eventTimer]),
   BETA_PAGE,
 ]);
 

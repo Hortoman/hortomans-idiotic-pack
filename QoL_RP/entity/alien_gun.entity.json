@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:alien_gun",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/qol_alien_gun"
+      },
+      "geometry": {
+        "default": "geometry.qol_alien_gun"
+      },
+      "animations": {
+        "walk": "animation.qol_alien_gun.walk"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          }
+        ],
+        "scale": "0.55"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

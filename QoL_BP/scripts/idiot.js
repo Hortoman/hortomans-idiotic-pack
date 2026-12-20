@@ -121,6 +121,9 @@ export function idiotFxLevel(id) { return state.get(id)?.fxLevel ?? 0; }
 export function idiotMsgActive(id) { const s = state.get(id); return !!s && (s.msgs.length > 0 || (!!s.cur && system.currentTick < s.curUntil)); }
 
 // ---- Points
+// 2.5.0: callbacks told when a player reaches a new idiot level (idiots.js spawns an Idiot)
+const levelListeners = [];
+export function onIdiotLevel(fn) { levelListeners.push(fn); }
 export function addIdiot(player, pts, reason, at) {
   if (!(pts > 0) || !active(player)) return;
   try { if (faithOn(getCfg(player)) && getFaith(player) === "atheist") pts *= 2; } catch (e) { warnOnce("idiot-x2", e); }   // 2.1.20 (M8): atheists get DOUBLE points (cosmetic, all points, religion switch on)
@@ -138,7 +141,7 @@ export function addIdiot(player, pts, reason, at) {
     s.holdUntil = s.flashUntil;
   }
   s.dirty = true;
-  if (levelUp) s.fxStart = tick; // a level was reached: the dice-face flash on screen (hud.js asks idiotFx)
+  if (levelUp) { s.fxStart = tick; for (const fn of levelListeners) { try { fn(player); } catch (e) { warnOnce("idiot-level-listener", e); } } } // a level was reached: the dice-face flash on screen (hud.js asks idiotFx)
   // The laugh plays on EVERY award (overlapping is fine), at a random pitch between 0.6 (deep) and 1.6 (squeaky) like vanilla sounds.
   try { player.playSound("qol.idiot_laugh", { volume: 1, pitch: 0.6 * Math.pow(1.6 / 0.6, Math.random()) }); } catch (e) { warnOnce("idiot-laugh", e); }
   save(player, s);

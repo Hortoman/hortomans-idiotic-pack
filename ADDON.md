@@ -1,6 +1,6 @@
 # Hortomans Idiotic Pack (Minecraft Bedrock add-on)
 
-I manage this add-on. Behavior pack `QoL_BP` + resource pack `QoL_RP`, script API `@minecraft/server` 1.17.0, minimum engine 1.21.60. Current version: **2.4.0** (feedback batch). Delivered to the owner as `.mcaddon` files. The pack's own `QoL_BP/HANDOFF.md` is the source of truth.
+I manage this add-on. Behavior pack `QoL_BP` + resource pack `QoL_RP`, script API `@minecraft/server` 1.17.0, minimum engine 1.21.60. Current version: **2.5.0**. Delivered to the owner as `.mcaddon` files. The pack's own `QoL_BP/HANDOFF.md` is the source of truth.
 
 ## Contents
 - **Quality-of-life tools**: tree capitator, vein miner, auto tool, auto refill, chest organiser, mob HP bars, overworld map with sonar, death trail. Menu: look straight down and sneak, or use a clock. Pages: sorting buttons, **QoL** (most tools), **Events**, **crazyst**, **Beta**.
@@ -8,7 +8,7 @@ I manage this add-on. Behavior pack `QoL_BP` + resource pack `QoL_RP`, script AP
 - **Religion system (Beta, untested)**: faiths with weekly days, circumcision mechanics, and crude items: the **Foreskin** (from shearing a circumcision), the **Foreskin Regeneration Potion**, **Communion**, the **Kaaba** block (and Hajj), the **Dead Bat** and **Dark Pact** for Satanists, and 16 coloured **Kippas**. A non-Jew who puts on a Kippa is told "You're not Jewish, idiot." and gains idiot points.
 - **Random events** on ONE timer (10 to 20 minutes, flashing warning, then one event): the Chicken Jockey, **Chocolate Rain** (it is shit rain, not chocolate: brown fog, a song that follows you, poison and slowness under open sky) and **Baal** (flashes on screen, a heartbeat, ticking damage until you sacrifice a neutral mob; believers are saved at the last tick). **My ANTagonist** (ant nest) stays in Beta because it is unfinished.
 - **The Tower of Babel**: 192 blocks wide, up to the build limit, 38 storeys, inspired by ziggurats, Bruegel and Chand Baori. A buried marker is generated with the world, then a script builds the whole tower in one go (the game freezes, sometimes crashes, which the owner accepts: "you feel dizzy, a mirage?"). Populated floors in six classes, pavilion and gate.
-- **Planned (2.5.0, in `wip/`)**: three little alien mobs (one with a gun that has a 5% chance to jam and explode), a 5-block tree lurker that launches you 10 blocks up, and laser arrows (shaft only, red / green / blue, emitting coloured light).
+- **New in 2.5.0 (untested)**: three little alien mobs (one with a gun that has a 5% chance to jam and explode), a 5-block tree lurker that launches you 10 blocks up, and laser arrows (shaft only, red / green / blue, emitting coloured light).
 - **Parked and NOT built:** a PORNHUB event. It is on the list because the owner asked for it, and parked because he told me to park it.
 
 ## How it is built and checked

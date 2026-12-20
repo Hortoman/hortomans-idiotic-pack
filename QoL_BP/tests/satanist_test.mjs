@@ -27,7 +27,7 @@ system.currentTick = 200000;
 // Dead Bat
 { const p = mk("atheist", false); drops.length = 0; kill(p, mob("minecraft:bat")); ok(drops.length === 1 && drops[0][0] === "qol:dead_bat" && drops[0][1] === 1 && drops[0][2].y === 70, "killing a bat drops one Dead Bat where it died"); }
 { const p = mk("atheist", false); drops.length = 0; kill(p, mob("minecraft:cow")); kill(p, mob("minecraft:zombie")); ok(drops.length === 0, "other mobs drop no Dead Bat"); }
-{ const p = mk("atheist", false, { on: false }); drops.length = 0; kill(p, mob("minecraft:bat")); ok(drops.length === 0, "religion off: no Dead Bat"); }
+{ const p = mk("atheist", false, { on: false }); drops.length = 0; kill(p, mob("minecraft:bat")); ok(drops.length === 1, "2.5.0: religion off: the Dead Bat still drops"); }
 { drops.length = 0; kill(undefined, mob("minecraft:bat")); kill({ typeId: "minecraft:zombie" }, mob("minecraft:bat")); ok(drops.length === 0, "a bat dying without a player killer drops nothing"); }
 
 // Dark Pact

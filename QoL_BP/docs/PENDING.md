@@ -1,4 +1,5 @@
 # TEST CHECKLIST (tell the user ALL of this when he says "im going to test, remind me what")
+- 2.5.0: Beta > Creatures (test): do the aliens look right and walk? do the lasers glow, fly straight and hurt? does the gun alien sometimes jam and explode (5%)? lurker shove = launch about 10 blocks (no fall damage)? idiots appear when your idiot level goes up, follow you, laugh, and gang up at 10? the "Next event" line under the idiot meter; Dead Bat drops from any bat kill.
 - 2.4.0: idiot meter in the top right (also with the map top-left); menu: QoL page, Events on the main page, Beta with ants / crafting / religion / Babel only; chocolate rain song follows you while walking in the open; new texts (Baal: "He demands a sacrifice..."); dimmer countdown flashes; Kippa: icon visible? worn on the head? does the held Kippa still block the screen (if the worn Kippa is INVISIBLE tell me, I revert the render controller)? If the icon / clothing are still wrong: ONE screenshot of Settings > Creator > Content Log.
 - Babel 2.3.1 additions: arrival at the north gate with "lost consciousness" text and the TOWER OF BABEL banner (also after the crash + relog); the gatehouse room and gate; rooms fill with mobs when you enter a floor (try floors 1, 8, 15, 22, 30); chests with loot appear near rooms; every floor reachable from the stairwell landing; too many / too few mobs?
 - Recipes (2.3.2): craft foreskin + obsidian (Mecca block) in a crafting table; and send ONE screenshot of Settings > Creator > Content Log (errors) after loading the world.
@@ -13,12 +14,12 @@
 # Pending tasks archive (2026-12-18)
 Add-on state: Hortomans Idiotic Pack 2.1.29. Religion development WRAPPED, in beta, untested in game.
 
-## A. Religion: waiting on Liga's play test (no new features, fixes only)
+## A. Religion: waiting on the Hortoman's play test (no new features, fixes only)
 1. Recipes do not craft (F2). 2.3.2: duplicate item `qol:kippa` removed, recipes in 3 formats; NEXT STEP = ONE screenshot of the Content Log (Settings > Creator > Content Log GUI) on world load. Real cause unknown. Tried: shapeless Kippa recipes, a data module in the BP manifest. 2.2.9 attempt 2: recipe format_version 1.21.60 (like the items). If still broken: plain-string ingredients + format_version 1.17.41; the water-bottle potion in regen_potion.json is also a suspect.
 2. Kippa: does it show on the head, have an icon, stop stacking? (rebuilt as a helmet in 2.1.17; 16 colours in 2.1.28)
 3. Banners: do the 5 faith banners look right?
 4. Balance (M10): final buff/penalty numbers after play (PERM_SCALE 0.25, Haste I on Science Day, base day buffs).
-5. M11: move the Religion switch from Beta to crazyst, only when Liga says he has tested.
+5. M11: move the Religion switch from Beta to crazyst, only when the Hortoman says he has tested.
 6. Unverified API guesses (could silently do nothing): player.hunger / saturation components (Satanist overheal), Dimension.spawnParticle names (circumcision particles), itemCompleteUse for vanilla foods, attachable rendering, bed / cake interaction cancel.
 
 ## B. Decided / closed
@@ -33,6 +34,6 @@ Add-on state: Hortomans Idiotic Pack 2.1.29. Religion development WRAPPED, in be
 - Shelved: ants / anthill / colony / mob import (docs/ANTS.md), Rom + Moonside Lake (docs/ROM.md), wind monkeys, Chicken Jockey follow-ups.
 
 ## D. Mob Forge (PARKED, separate project)
-- Handoff: MobForge_HANDOFF_MASTER.md, section 12 (plan V1-V3) waits for Liga's answers to 12.5.
+- Handoff: MobForge_HANDOFF_MASTER.md, section 12 (plan V1-V3) waits for the Hortoman's answers to 12.5.
 - Scope he allows: only vanilla mobs loaded as in game (enderman loads broken) + view of states (calm vs angry). No big plan; 1.2.0 stays rejected.
 - Delivered: 1.3.0 and 1.3.0_plan.

@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:alien_cat",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/qol_alien_cat"
+      },
+      "geometry": {
+        "default": "geometry.qol_alien_cat"
+      },
+      "animations": {
+        "walk": "animation.qol_alien_cat.walk"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          }
+        ],
+        "scale": "0.5"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

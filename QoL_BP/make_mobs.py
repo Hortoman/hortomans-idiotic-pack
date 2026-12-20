@@ -39,7 +39,7 @@ def paint_cube(sh, rng, u, v, w, h, d, style, **kw):
 def pix(style, rng, face, i, j, fw, fh, **kw):
     k = FACE_LIGHT[face]
     if style == "skin":      # pale alien skin, a little noise and a soft low-poly gradient
-        base = kw.get("base", (228, 224, 222)); n = rng.uniform(-7, 7)
+        base = kw.get("base", (240, 236, 234)); n = rng.uniform(-7, 7)
         g = 1.0 - 0.07 * (j / max(1, fh - 1))
         return shade(tuple(x + n for x in base), k * g)
     if style == "metal":
@@ -49,7 +49,7 @@ def pix(style, rng, face, i, j, fw, fh, **kw):
         return bark_pixel(rng, face, i, j, fw, fh, style == "ring", kw)
     raise ValueError(style)
 
-BARK = [(33, 24, 15), (45, 33, 20), (58, 42, 26), (71, 52, 31)]
+BARK = [(46, 33, 20), (62, 45, 27), (80, 58, 36), (98, 72, 45)]
 MOSS = [(58, 82, 32), (76, 104, 40), (92, 124, 48)]
 _streak = {}
 def bark_pixel(rng, face, i, j, fw, fh, ring, kw):
@@ -123,7 +123,7 @@ def bob(h, n=8):
         t = i / n; kf[f"{t:.3f}".rstrip("0").rstrip(".") if 0 < t < 1 else f"{t:.1f}"] = [0, round(abs(math.sin(2 * math.pi * t)) * h, 3), 0]
     return {"position": kf}
 
-EYE = (74, 38, 42); EYE_HI = (122, 66, 66); EYE_DK = (52, 26, 30)
+EYE = (100, 46, 54); EYE_HI = (122, 66, 66); EYE_DK = (52, 26, 30)
 def mirror_rows(rows): return [r[::-1] for r in rows]
 def pair(rows_left, gap_pad):
     """left eye rows + its mirror as one face row set; `gap_pad` columns of skin between"""
@@ -190,7 +190,7 @@ def alien_cat():
 def tree_lurker():
     """headless dark-oak giant: a flat-topped torso, two stilt legs and two long arms that lean outward and end in log-block fists.
     The lean is a staircase of 16 bark segments (no bone rotation: its sign was never verified in game)."""
-    m = Mob("tree_lurker", 128, 128, 21)
+    m = Mob("tree_lurker", 256, 128, 21)
     bark = dict(style="bark", kw=dict(moss=0.06))
     m.bone("torso", None, [0, 46, 0], [dict(o=[-6, 46, -4], s=[12, 34, 8], **bark)], walk="bob")
     m.bone("legR", "torso", [-3.5, 46, 0], [dict(o=[-6, 0, -2.5], s=[5, 46, 5], **bark)], walk="legA")
