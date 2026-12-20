@@ -1,0 +1,7 @@
+{
+  "qol.hava_nagila": {
+    "event_name": "music.qol.hava_nagila",
+    "min_delay": 0,
+    "max_delay": 0
+  }
+}

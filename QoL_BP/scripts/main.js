@@ -1,0 +1,64 @@
+// FOR CLAUDE (any instance): read ../HANDOFF.md before changing anything here, run ../handoff_check.py, and update both before handing the files back.
+import { world, system } from "@minecraft/server";
+import { forgetCfg } from "./config.js";
+import { initHarvest } from "./harvest.js";
+import { initHp, hpTick } from "./hp.js";
+import { initExtras, extrasTick, extrasForget } from "./extras.js";
+import { initMenu } from "./menu.js";
+import { initAutoTool, autoToolForget, autoToolTick } from "./autotool.js";
+import { initRefill, refillTick, refillForget } from "./refill.js";
+import { initOrganize } from "./organize.js";
+import { initStalks } from "./stalks.js";
+import { initFill, fillForget } from "./fill.js";
+import { hudTick, hudForget } from "./hud.js";
+import { gestureTick, gestureForget } from "./gestures.js";
+import { initIdiot, idiotTick, idiotForget } from "./idiot.js";
+import { trailTick, trailForget, initTrail } from "./trail.js";
+import { initEvents, eventsTick, eventsForget } from "./events.js";
+import { initAnthill } from "./anthill.js";
+import { creeperTick, creeperForget } from "./creeper.js";
+import { initDays, daysForget } from "./days.js";
+import { schizoTick, schizoForget } from "./schizo.js";
+import { initVoice } from "./voice.js";
+import { flashForget } from "./screenfx.js";
+import { initAnts, antsForget } from "./ants.js";
+import { sonarClear } from "./sonar.js";
+import { mapForget } from "./map.js";
+import { initFaith, faithForget } from "./faith.js";
+import { initShear, shearForget } from "./shear.js";
+import { initCommunion } from "./communion.js";
+import { kippaTick, kippaForget, initKippa } from "./kippa.js";
+import { initMecca, meccaForget } from "./mecca.js";
+import { initSatanist } from "./satanist.js";
+import { initDiet } from "./diet.js";
+import { initDaybuff, daybuffTick, daybuffForget } from "./daybuff.js";
+import { initBabel } from "./babel.js";
+import { initBaal, baalForget } from "./baal.js";
+import { chocolateForget, initChocolate } from "./chocolate.js";
+import { warnOnce } from "./util.js";
+
+// Each module is set up on its own so one unsupported API can't take the rest down.
+for (const [name, init] of [["harvest", initHarvest], ["hp", initHp], ["extras", initExtras], ["menu", initMenu], ["autotool", initAutoTool], ["refill", initRefill], ["organize", initOrganize], ["stalks", initStalks], ["fill", initFill], ["days", initDays], ["voice", initVoice], ["idiot", initIdiot], ["trail", initTrail], ["events", initEvents], ["anthill", initAnthill], ["ants", initAnts], ["faith", initFaith], ["shear", initShear], ["communion", initCommunion], ["mecca", initMecca], ["satanist", initSatanist], ["daybuff", initDaybuff], ["diet", initDiet], ["babel", initBabel], ["baal", initBaal], ["kippa", initKippa], ["chocolate", initChocolate]]) {
+  try { init(); } catch (e) { warnOnce(`init-${name}`, e); }
+}
+
+world.afterEvents.playerLeave.subscribe((e) => { forgetCfg(e.playerId); creeperForget(e.playerId); daysForget(e.playerId); schizoForget(e.playerId); flashForget(e.playerId); sonarClear(e.playerId); mapForget(e.playerId); gestureForget(e.playerId); autoToolForget(e.playerId); refillForget(e.playerId); fillForget(e.playerId); hudForget(e.playerId); extrasForget(e.playerId); idiotForget(e.playerId); trailForget(e.playerId); eventsForget(e.playerId); antsForget(e.playerId); faithForget(e.playerId); kippaForget(e.playerId); shearForget(e.playerId); meccaForget(e.playerId); daybuffForget(e.playerId); baalForget(e.playerId); chocolateForget(e.playerId); });
+
+system.runInterval(() => {
+  const tick = system.currentTick;
+  try { hpTick(tick); } catch (e) { warnOnce("hpTick", e); }
+  for (const p of world.getAllPlayers()) {
+    try { hudTick(p, tick); } catch (e) { warnOnce("hud", e); }
+    try { extrasTick(p, tick); } catch (e) { warnOnce("extras", e); }
+    try { gestureTick(p, tick); } catch (e) { warnOnce("gestures", e); }
+    try { autoToolTick(p, tick); } catch (e) { warnOnce("autoToolTick", e); }
+    try { trailTick(p, tick); } catch (e) { warnOnce("trailTick", e); }
+    try { idiotTick(p, tick); } catch (e) { warnOnce("idiotTick", e); }
+    try { eventsTick(p, tick); } catch (e) { warnOnce("eventsTick", e); }
+    try { creeperTick(p, tick); } catch (e) { warnOnce("creeperTick", e); }
+    try { schizoTick(p, tick); } catch (e) { warnOnce("schizoTick", e); }
+    try { refillTick(p); } catch (e) { warnOnce("refillTick", e); }
+    try { kippaTick(p, tick); } catch (e) { warnOnce("kippaTick", e); }
+    try { daybuffTick(p, tick); } catch (e) { warnOnce("daybuffTick", e); }
+  }
+}, 1);

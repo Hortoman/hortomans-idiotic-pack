@@ -1,0 +1,66 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "qol.idiot_laugh": {
+      "category": "neutral",
+      "max_distance": 16,
+      "sounds": [
+        {
+          "name": "sounds/qol/idiot_laugh",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.chicken_jockey": {
+      "category": "hostile",
+      "max_distance": 48,
+      "sounds": [
+        {
+          "name": "sounds/qol/chicken_jockey",
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.hava_nagila": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/music/qol/hava_nagila",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.chocolate_rain": {
+      "category": "ambient",
+      "max_distance": 32,
+      "sounds": [
+        {
+          "name": "sounds/qol/chocolate_rain",
+          "volume": 1.0,
+          "stream": true
+        }
+      ]
+    },
+    "qol.angel": {
+      "category": "neutral",
+      "max_distance": 64,
+      "sounds": [
+        {
+          "name": "sounds/qol/angel",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.baal": {
+      "category": "hostile",
+      "max_distance": 48,
+      "sounds": [
+        {
+          "name": "sounds/qol/baal",
+          "volume": 1.0
+        }
+      ]
+    }
+  }
+}

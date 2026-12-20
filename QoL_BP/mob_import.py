@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Mob Forge mobspec1 -> pack files (the converter the handoff asked for).
+   python3 mob_import.py mobspecs/worker_ant.mobspec.json [...]     (run from QoL_BP; the resource pack is ../QoL_RP)
+RP:  models/entity/<n>.geo.json, animations/<n>.animation.json, entity/<n>.entity.json, textures/entity/qol_<n>.png  (straight from `files` / `texture`)
+BP:  entities/<n>.json, built from a PROFILE below (stats in the mobspec are Mob Forge defaults, so health / damage / size are set here).
+Ants are aggressive by default; the pheromone tag `qol_pheromone` on a player calms them, and the `qol:anger` event (sent by scripts/ants.js)
+makes an ant hostile to everyone for good (`qol_angry`). Larvae are harmless and always drop one larva item."""
+import json, os, sys, base64
+
+HERE = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(HERE, "..", "QoL_RP")
+
+PROFILES = {
+    # box = collision width x height in blocks (the body, not the legs). scale = render scale put in the client entity (`scripts.scale`): the
+    # editable model stays as the user built it, the game shows it smaller. center = recentre the model on the entity origin on import.
+    "worker_ant": dict(kind="ant", family=["qol_ant", "arthropod"], health=8, damage=1, speed=0.25, box=(0.5, 0.6), carry=True, scale=0.5),
+    "soldier_ant": dict(kind="ant", family=["qol_ant", "arthropod"], health=20, damage=3, speed=0.27, box=(0.9, 1.1), carry=False, scale=0.5),
+    # the queen: stationary, script-driven (eggs, hunger tantrum); her model sits off-centre in Mob Forge, so it is recentred on import
+    "ant_queen": dict(kind="queen", family=["qol_ant", "arthropod"], health=150, damage=0, speed=0.0, box=(2.4, 2.7), carry=False, scale=1.0, center=True),
+    "ant_larva": dict(kind="larva", family=["qol_larva", "arthropod"], health=4, damage=0, speed=0.06, box=(0.4, 0.3), carry=False, scale=1.0),
+}
+
+def write(path, data, binary=False):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb" if binary else "w") as f:
+        f.write(data) if binary else json.dump(data, f, indent=2)
+
+def bp_entity(name, p):
+    ident = f"qol:{name}"
+    seat_z, sc = p.get("seat_z", 0.9), p.get("scale", 1.0)
+    seat = {"seat_count": 1, "family_types": ["qol_larva"], "seats": [{"position": [0, round(0.55 * sc, 3), round(seat_z * sc, 3)], "min_rider_count": 0, "max_rider_count": 1}]}
+    c = {
+        "minecraft:type_family": {"family": p["family"]},
+        "minecraft:health": {"value": p["health"], "max": p["health"]},
+        "minecraft:collision_box": {"width": p["box"][0], "height": p["box"][1]},
+        "minecraft:movement": {"value": p["speed"]},
+        "minecraft:nameable": {},
+        "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_air": True, "breathes_water": False},
+        "minecraft:physics": {},
+        "minecraft:pushable": {"is_pushable": True, "is_pushable_by_piston": True},
+        "minecraft:jump.static": {},
+        "minecraft:movement.basic": {},
+        "minecraft:conditional_bandwidth_optimization": {},
+        "minecraft:behavior.float": {"priority": 0},
+        "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 0.8 if p["kind"] == "ant" else 0.4},
+    }
+    groups, events = {}, {}
+    if p["kind"] == "probe":   # harmless copy of the worker for in-game A/B tests: strolls, can carry a larva, never attacks
+        c["minecraft:navigation.walk"] = {"can_path_over_water": False, "avoid_damage_blocks": True}
+        c["minecraft:rideable"] = seat
+    elif p["kind"] == "queen":   # never walks; she shares the `qol:anger` event so a sweep over the ant family can not fail on her
+        c["minecraft:movement"] = {"value": 0}
+        c.pop("minecraft:behavior.random_stroll", None)
+        c["minecraft:knockback_resistance"] = {"value": 1.0}
+        c["minecraft:persistent"] = {}
+        c["minecraft:behavior.look_at_player"] = {"priority": 7, "look_distance": 12, "probability": 0.02}
+        groups["qol:angry"] = {}
+        events["qol:anger"] = {"add": {"component_groups": ["qol:angry"]}}
+    elif p["kind"] == "ant":
+        c.update({
+            "minecraft:attack": {"damage": p["damage"]},
+            "minecraft:can_climb": {},
+            "minecraft:navigation.climb": {"can_path_over_water": False, "can_pass_doors": False, "can_break_doors": False, "avoid_damage_blocks": True},
+            "minecraft:behavior.hurt_by_target": {"priority": 1},
+            # basic aggro: players WITHOUT the pheromone tag
+            "minecraft:behavior.nearest_attackable_target": {"priority": 2, "must_see": False, "within_radius": 24, "reselect_targets": True, "entity_types": [
+                {"filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"test": "has_tag", "subject": "other", "operator": "!=", "value": "qol_pheromone"}]}, "max_dist": 24}]},
+            "minecraft:behavior.melee_attack": {"priority": 3, "speed_multiplier": 1.1, "track_target": True},
+            "minecraft:behavior.random_look_around": {"priority": 8},
+        })
+        if p["carry"]:   # the worker carries a larva in its mouth (a seat at the head; the sign of z is checked in game)
+            c["minecraft:rideable"] = seat
+        # once angry (`qol:anger`, sent by scripts) an ant is hostile to EVERY player until it dies
+        groups["qol:angry"] = {"minecraft:behavior.nearest_attackable_target": {"priority": 2, "must_see": False, "within_radius": 32, "reselect_targets": True,
+                               "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "player"}, "max_dist": 32}]}}
+        events["qol:anger"] = {"add": {"component_groups": ["qol:angry"]}}
+    if p["kind"] == "larva":
+        c["minecraft:navigation.walk"] = {"can_path_over_water": False, "avoid_damage_blocks": True}
+        c["minecraft:loot"] = {"table": "loot_tables/entities/ant_larva.json"}
+    if p["kind"] == "ant":
+        c["minecraft:loot"] = {"table": "loot_tables/entities/empty.json"}
+    ent = {"format_version": "1.21.0", "minecraft:entity": {"description": {"identifier": ident, "is_spawnable": True, "is_summonable": True, "is_experimental": False}, "components": c}}
+    if groups: ent["minecraft:entity"]["component_groups"] = groups
+    if events: ent["minecraft:entity"]["events"] = events
+    return ent
+
+def fix_sideways_legs(spec):
+    """A leg that lies along x (a 16 x 1 x 1 cube out of the side of the body) must sweep about Y, like a real insect leg. Mob Forge's leg preset rotates
+    it about X, which only spins the thin leg around its own length: nothing moves. Rewrites those walk keyframes as a tripod gait (front-left, middle-right
+    and back-left legs move together, the other three opposite): the Y sign = phase x side, because the same Y rotation moves a +x leg and a -x leg in opposite
+    fore/aft directions. Returns the legs it changed."""
+    g = spec["files"]["geometry"]["minecraft:geometry"][0]; walk = None
+    for k, a in spec["files"]["animation"]["animations"].items():
+        if k.endswith(".walk"): walk = a
+    if not walk: return []
+    legs = []
+    for b in g["bones"]:
+        c = b["cubes"][0] if b["cubes"] else None
+        if c and b["name"].startswith("leg") and c["size"][0] >= 8 * max(c["size"][1], c["size"][2]) and b["name"] in walk["bones"]:
+            legs.append((b["name"], 1 if c["origin"][0] + c["size"][0] / 2 > 0 else -1, c["origin"][2] + c["size"][2] / 2))
+    changed = []
+    for side in (1, -1):
+        row = sorted([l for l in legs if l[1] == side], key=lambda l: l[2])           # front (-z) to back (+z)
+        for i, (name, _, _) in enumerate(row):
+            phase = 1 if (i + (0 if side > 0 else 1)) % 2 == 0 else -1
+            kf = {}
+            for n in range(9):
+                t = n / 8; import math
+                kf[f"{t:g}" if t not in (0.0, 1.0) else f"{t:.1f}"] = [0, round(28 * phase * side * math.sin(2 * math.pi * t), 4), 0]
+            walk["bones"][name] = {"rotation": kf}; changed.append(name)
+    return changed
+
+def center_model(spec):
+    """Shift the whole geometry (cube origins and bone pivots) so its x / z extents are centred on the entity origin: the game puts the model at the
+    entity's position, so an off-centre model would sit beside its own hitbox. Returns the shift."""
+    g = spec["files"]["geometry"]["minecraft:geometry"][0]
+    xs = [v for b in g["bones"] for c in b["cubes"] for v in (c["origin"][0], c["origin"][0] + c["size"][0])]
+    zs = [v for b in g["bones"] for c in b["cubes"] for v in (c["origin"][2], c["origin"][2] + c["size"][2])]
+    dx, dz = -round((min(xs) + max(xs)) / 2), -round((min(zs) + max(zs)) / 2)
+    for b in g["bones"]:
+        b["pivot"] = [b["pivot"][0] + dx, b["pivot"][1], b["pivot"][2] + dz]
+        for c in b["cubes"]: c["origin"] = [c["origin"][0] + dx, c["origin"][1], c["origin"][2] + dz]
+    for b in spec["model"]["bones"]:
+        b["pivot"] = [b["pivot"][0] + dx, b["pivot"][1], b["pivot"][2] + dz]
+        for c in b["cubes"]: c["o"] = [c["o"][0] + dx, c["o"][1], c["o"][2] + dz]
+    return dx, dz
+
+def convert(path):
+    convert_spec(json.load(open(path)))
+
+def convert_spec(spec):
+    name = spec["name"]; f = spec["files"]
+    assert spec["format"] == "mobspec1", spec["format"]
+    prof = PROFILES[name]
+    if prof.get("center"): print("  recentred by", center_model(spec), "(x, z units)")
+    legs = fix_sideways_legs(spec)
+    if legs: print("  legs now sweep about Y (tripod gait):", ", ".join(legs))
+    write(os.path.join(RP, "models", "entity", f"{name}.geo.json"), f["geometry"])
+    write(os.path.join(RP, "animations", f"{name}.animation.json"), f["animation"])
+    ce = f["client_entity"]
+    if prof.get("scale", 1.0) != 1.0: ce["minecraft:client_entity"]["description"].setdefault("scripts", {})["scale"] = str(prof["scale"])
+    write(os.path.join(RP, "entity", f"{name}.entity.json"), ce)
+    png = base64.b64decode(spec["texture"]["png"].split(",", 1)[1])
+    write(os.path.join(RP, "textures", "entity", f"qol_{name}.png"), png, binary=True)
+    write(os.path.join(HERE, "entities", f"{name}.json"), bp_entity(name, prof))
+    print("imported", name)
+
+def negate_rotations(spec):
+    """Every bone rest rotation and every animation rotation keyframe negated (the A/B test for Mob Forge's rotation sign)."""
+    for b in spec["files"]["geometry"]["minecraft:geometry"][0]["bones"]:
+        if "rotation" in b: b["rotation"] = [-v for v in b["rotation"]]
+    for a in spec["files"]["animation"]["animations"].values():
+        for bone in a.get("bones", {}).values():
+            rot = bone.get("rotation")
+            if isinstance(rot, dict):
+                for t in rot: rot[t] = [-v if isinstance(v, (int, float)) else v for v in rot[t]]
+            elif isinstance(rot, list): bone["rotation"] = [-v if isinstance(v, (int, float)) else v for v in rot]
+
+def rename(o, old, new):
+    if isinstance(o, dict): return {rename(a, old, new): rename(b, old, new) for a, b in o.items()}
+    if isinstance(o, list): return [rename(x, old, new) for x in o]
+    if isinstance(o, str): return o.replace(old, new)
+    return o
+
+def probes(worker_path):
+    """qol:ant_probe_a (as exported), _b (rotations negated), _c (as exported, carry seat at -0.9): harmless workers to compare in game."""
+    base = json.load(open(worker_path))
+    for tag, neg, seat in (("a", False, 0.9), ("b", True, 0.9), ("c", False, -0.9)):
+        spec = json.loads(json.dumps(base)); spec["files"] = rename(spec["files"], "worker_ant", f"ant_probe_{tag}"); spec["name"] = f"ant_probe_{tag}"
+        if neg: negate_rotations(spec)
+        PROFILES[spec["name"]] = dict(kind="probe", family=["qol_probe", "arthropod"], health=8, damage=0, speed=0.2, box=(0.5, 0.6), carry=True, scale=0.5, seat_z=seat)
+        convert_spec(spec)
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if args and args[0] == "--probes": probes(args[1])
+    else:
+        for p in args: convert(p)

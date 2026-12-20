@@ -1,0 +1,51 @@
+const seen = new Set();
+export function warnOnce(tag, e) {
+  if (seen.has(tag)) return;
+  seen.add(tag);
+  try { console.warn(`[Idiotic] ${tag}: ${e}`); } catch {}
+}
+
+export const N6 = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+export const N26 = [];
+for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
+  if (x || y || z) N26.push([x, y, z]);
+}
+
+export const key = (p) => `${p.x},${p.y},${p.z}`;
+
+// Small decorative / technical blocks that the map views treat as open air: torches, lanterns, candles,
+// rails, signs, buttons, plates, levers, redstone parts, fire, ladders, skulls, coral fans, cobwebs...
+const PASS = /(^|_)(torch|lantern|candle)$|^lever$|_button$|_pressure_plate$|^tripwire(_hook)?$|^trip_wire$|^redstone_wire$|rail$|sign$|banner$|^ladder$|^(soul_)?fire$|^end_rod$|^flower_pot$|^skull$|_head$|coral_fan|^string$|^web$|(repeater|comparator)$|^glow_lichen$|^sculk_vein$|^hanging_roots$|amethyst_(cluster|bud)|^light_block/;
+const passCache = new Map();
+export function isPassThrough(id) {
+  let v = passCache.get(id);
+  if (v === undefined) { v = PASS.test(id.replace("minecraft:", "")); passCache.set(id, v); }
+  return v;
+}
+
+export function prettyName(id) {
+  return id.replace(/^[a-z0-9_.-]+:/, "").split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+}
+
+export function mainhandSlot(player) {
+  try { return player.getComponent("minecraft:equippable")?.getEquipmentSlot("Mainhand"); } catch { return undefined; }
+}
+
+export function isCreative(player) {
+  try { return String(player.getGameMode()).toLowerCase() === "creative"; } catch { return false; }
+}
+
+export function enchantLevel(item, id) {
+  try { return item?.getComponent("minecraft:enchantable")?.getEnchantment(id)?.level ?? 0; } catch { return 0; }
+}
+
+// Death position, saved so it survives relogs.
+export function setDeath(player, d) {
+  try { player.setDynamicProperty("qol:death", JSON.stringify(d)); } catch {}
+}
+export function getDeath(player) {
+  try {
+    const raw = player.getDynamicProperty("qol:death");
+    return typeof raw === "string" ? JSON.parse(raw) : undefined;
+  } catch { return undefined; }
+}

@@ -1,0 +1,190 @@
+import { world, system } from "@minecraft/server";
+import { getCfg } from "./config.js";
+import { prettyName, warnOnce } from "./util.js";
+
+const SHOW_TICKS = 80; // overhead bar stays for 4 s after the last hit
+const bars = new Map(); // entityId -> { until, entity }
+
+// ---- Animal indicators (Milk / Shear / Breed) --------------------------------------------------------
+// Shown after the HP numbers and only when they apply, so most mobs get no extra text.
+// Bedrock scripts can't read an animal's real love / breeding-cooldown timers, so those are tracked here:
+// feeding an adult its breed item marks it "In love" for 30 s, and when a baby is born next to animals in
+// love, the parents get a cooldown. Animals bred before the pack was running (or before a reload) read as
+// ready to breed.
+const MILKABLE = /^minecraft:(cow|mooshroom|goat)$/;
+const SHEARABLE = /^minecraft:(sheep|mooshroom|snow_golem|bogged)$/;
+const LOVE_TICKS = 600;
+const love = new Map(); // entityId -> { love: untilTick, cool: untilTick }
+
+const cooldownTicks = (br) => {
+  const c = Number(br?.breedCooldown);
+  return Number.isFinite(c) && c > 0 ? Math.min(c * 20, 12000) : 6000;
+};
+
+function animalTags(entity) {
+  try {
+    if (entity.hasComponent("minecraft:is_baby")) return "";
+    const out = [];
+    if (MILKABLE.test(entity.typeId)) out.push("§bMilk");
+    if (SHEARABLE.test(entity.typeId) && !entity.hasComponent("minecraft:is_sheared")) out.push("§eShear");
+    const br = entity.getComponent("minecraft:breedable");
+    if (br) {
+      const now = system.currentTick;
+      const st = love.get(entity.id);
+      if (st && now < st.love) out.push("§dIn love");
+      else if (!(st && now < st.cool)) {
+        let ok = true;
+        if (br.requireTame && !entity.hasComponent("minecraft:is_tamed")) ok = false;
+        if (br.requireFullHealth) { const h = health(entity); if (h && h.cur < h.max) ok = false; }
+        if (ok) out.push("§dBreed");
+      }
+    }
+    return out.join(" ");
+  } catch { return ""; }
+}
+
+function hpBar(cur, max, len = 10) {
+  const frac = max > 0 ? Math.max(0, Math.min(1, cur / max)) : 0;
+  const n = Math.ceil(frac * len);
+  const col = frac > 0.6 ? "§a" : frac > 0.3 ? "§e" : "§c";
+  return `${col}${"█".repeat(n)}§8${"█".repeat(len - n)}`;
+}
+
+function health(entity) {
+  try {
+    const h = entity.getComponent("minecraft:health");
+    return h ? { cur: h.currentValue, max: h.effectiveMax } : undefined;
+  } catch { return undefined; }
+}
+
+function hpText(entity, info = true) {
+  const h = health(entity);
+  if (!h) return undefined;
+  const tags = info ? animalTags(entity) : "";
+  return `§f${entity.nameTag || prettyName(entity.typeId)} ${hpBar(h.cur, h.max)} §f${Math.ceil(h.cur)}/${Math.ceil(h.max)}${tags ? ` ${tags}` : ""}`;
+}
+
+// The mob you are looking at (or undefined).
+// A mob that already shows its bar overhead is skipped, so the same HP is never shown twice at once.
+export function targetText(player, info = true) {
+  try {
+    for (const hit of player.getEntitiesFromViewDirection({ maxDistance: 24 })) {
+      if (hit.entity.id === player.id) continue;
+      if (hit.entity.hasTag("qol_bar")) return undefined;
+      const t = hpText(hit.entity, info);
+      if (t) return t;
+    }
+  } catch {}
+  return undefined;
+}
+
+// Any line that holds a bar block is ours. Stripping them means a bar can never be stacked on a bar (the "bar appears
+// twice" bug: a stored/current name that already contained a bar was used as the mob's real name).
+const stripBar = (name) => String(name ?? "").split("\n").filter((l) => !l.includes("█")).join("\n");
+
+function restore(entity) {
+  try {
+    const orig = entity.getDynamicProperty("qol:orig");
+    entity.nameTag = typeof orig === "string" ? stripBar(orig) : stripBar(entity.nameTag);
+    entity.setDynamicProperty("qol:orig", undefined);
+    entity.removeTag("qol_bar");
+  } catch {}
+}
+
+// Writes the name tag from the ORIGINAL name + the current bar (only when it changed).
+function draw(entity, info) {
+  const h = health(entity);
+  if (!h) return false;
+  const orig = stripBar(entity.getDynamicProperty("qol:orig")); // stripped again in case an old version stored a bar
+  const tags = info ? animalTags(entity) : "";
+  const bar = `${hpBar(h.cur, h.max)} §f${Math.ceil(h.cur)}/${Math.ceil(h.max)}${tags ? ` ${tags}` : ""}`;
+  const name = orig ? `${orig}\n${bar}` : bar;
+  if (entity.nameTag !== name) entity.nameTag = name;
+  return true;
+}
+
+function showOverhead(entity, info = true) {
+  const h = health(entity);
+  if (!h) return;
+  const stored = entity.getDynamicProperty("qol:orig");
+  if (!entity.hasTag("qol_bar") || typeof stored !== "string") {
+    entity.setDynamicProperty("qol:orig", stripBar(entity.nameTag));
+    entity.addTag("qol_bar");
+  }
+  draw(entity, info);
+  bars.set(entity.id, { until: system.currentTick + SHOW_TICKS, entity, info });
+}
+
+export function initHp() {
+  // Feeding an adult a breed item = in love for 30 s.
+  try {
+    world.afterEvents.playerInteractWithEntity.subscribe((e) => {
+      try {
+        const t = e.target, item = e.itemStack;
+        if (!item || t.hasComponent("minecraft:is_baby")) return;
+        const br = t.getComponent("minecraft:breedable");
+        if (!br) return;
+        if (!Array.from(br.breedItems ?? []).some((x) => (x?.typeId ?? x) === item.typeId)) return;
+        const now = system.currentTick;
+        const st = love.get(t.id);
+        if ((st && now < st.love) || (st && now < st.cool)) return;
+        love.set(t.id, { love: now + LOVE_TICKS, cool: 0 });
+      } catch (err) { warnOnce("love", err); }
+    });
+    // A baby is born: the parents (animals in love nearby) go on cooldown.
+    world.afterEvents.entitySpawn.subscribe((e) => {
+      try {
+        if (String(e.cause) !== "Born") return;
+        const baby = e.entity;
+        const now = system.currentTick;
+        let n = 0;
+        for (const p of baby.dimension.getEntities({ type: baby.typeId, location: baby.location, maxDistance: 8 })) {
+          if (p.id === baby.id) continue;
+          const st = love.get(p.id);
+          if (!st || now >= st.love) continue;
+          love.set(p.id, { love: 0, cool: now + cooldownTicks(p.getComponent("minecraft:breedable")) });
+          if (++n >= 2) break;
+        }
+      } catch (err) { warnOnce("born", err); }
+    });
+  } catch (err) { warnOnce("breed-init", err); }
+
+  world.afterEvents.entityHurt.subscribe((e) => {
+    try {
+      const src = e.damageSource.damagingEntity;
+      if (!src || src.typeId !== "minecraft:player") return;
+      const mode = getCfg(src).mobHp ?? 2; // 0 off, 1 bar, 2 bar + animal tags
+      if (!mode || e.hurtEntity.typeId === "minecraft:player") return;
+      showOverhead(e.hurtEntity, mode === 2);
+    } catch (err) { warnOnce("hp", err); }
+  });
+}
+
+// Every second: drop expired bars, and clean up bars left behind by a reload.
+export function hpTick(tick) {
+  // The bar follows the mob's HP (regeneration, other damage) without extending how long it stays.
+  if (tick % 10 === 0) {
+    for (const [id, b] of bars) {
+      try {
+        if (tick >= b.until) continue;
+        const h = health(b.entity);
+        if (!h || h.cur <= 0) { restore(b.entity); bars.delete(id); continue; }
+        draw(b.entity, b.info);
+      } catch { bars.delete(id); }
+    }
+  }
+  if (tick % 20 !== 0) return;
+  for (const [id, st] of love) if (tick >= st.love && tick >= st.cool) love.delete(id);
+  for (const [id, b] of bars) {
+    if (tick >= b.until) { restore(b.entity); bars.delete(id); }
+  }
+  if (tick % 200 === 0) {
+    try {
+      for (const dimId of ["overworld", "nether", "the_end"]) {
+        for (const ent of world.getDimension(dimId).getEntities({ tags: ["qol_bar"] })) {
+          if (!bars.has(ent.id)) restore(ent);
+        }
+      }
+    } catch {}
+  }
+}

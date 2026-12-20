@@ -1,0 +1,14 @@
+# Hortomans Idiotic Pack
+
+A Minecraft Bedrock add-on (behavior pack `QoL_BP` + resource pack `QoL_RP`), script API `@minecraft/server` 1.17.0, minimum engine 1.21.60. Current version **2.3.2**.
+
+What is inside: quality-of-life tools, a religion system, random events on one shared timer (chocolate rain, Baal, ants, chicken jockey ...), custom mobs and the **Tower of Babel**, a 192-block-wide megastructure from bedrock to the build limit with 38 populated dungeon floors. See `ADDON.md`.
+
+Mob Forge, the box-based mob builder that feeds this pack, lives in its own repository: https://github.com/Hortoman/Mob-forge-1.x
+
+## Building the pack
+- The tower's structure files (`QoL_BP/structures/`, about 325 MB) are NOT in git. Generate them with `cd QoL_BP && python3 babel_gen.py` (needs Python 3 and numpy), then zip `QoL_BP` and `QoL_RP` (both folders at the top) as `Hortomans_Idiotic_Pack_<version>.mcaddon`.
+- Checks: `python3 handoff_check.py` must say ALL GOOD; mock tests: `sh tests/run_tests.sh <name>_test.mjs`.
+- Read `QoL_BP/HANDOFF.md` first: it is the source of truth (version-bump protocol, module map, version log, parked ideas).
+
+Other documents: `DEVELOPMENT_TRIVIA.md`, `CHANGELOG.md`, `WILD_REQUESTS.md`, `CLAUDE.md` (rules for Claude instances).

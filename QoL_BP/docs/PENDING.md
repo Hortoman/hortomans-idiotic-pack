@@ -1,0 +1,37 @@
+# TEST CHECKLIST (tell the user ALL of this when he says "im going to test, remind me what")
+- Babel 2.3.1 additions: arrival at the north gate with "lost consciousness" text and the TOWER OF BABEL banner (also after the crash + relog); the gatehouse room and gate; rooms fill with mobs when you enter a floor (try floors 1, 8, 15, 22, 30); chests with loot appear near rooms; every floor reachable from the stairwell landing; too many / too few mobs?
+- Recipes (2.3.2): craft foreskin + obsidian (Mecca block) in a crafting table; and send ONE screenshot of Settings > Creator > Content Log (errors) after loading the world.
+- Random event timer: Beta > Events > Random events shows the countdown; "Test the warning" flashes then starts one event; Baal pulses like a heartbeat with each hit.
+- Babel 2.3.0: tower appears at once after a short freeze ("a mighty tower makes you dizzy"); pit reaches bedrock; variant fits the terrain; nobody falls (rescue to the rim); tower is built before you reach it; oceans refused; Beta > Babel "Build Babel here" and "Where is Babel?"; interior stairs climbable.
+- Chocolate Rain (Beta > Events > Trigger now): start message "sky open: yes/no"; brown rain + splash + fog; song loud outside, stops indoors/caves; poison + slowness only when exposed; banner; the "Play the rain song once" button; fog gone afterwards.
+- Baal: overlay size/alpha, ticking damage, sacrifice by killing a neutral mob (goats spawn), believer saved (religion switch on, Christian/Jewish/Muslim: white flash, angel sound, text), satanist/atheist not saved, banner.
+- Kippa: goes on the head by tapping it, small cap, does not block the screen. Beta > Crafting recipes work (JSON table recipes still failed).
+- Religion: banners, balance numbers, the switch on the Beta page.
+- Parked: Mob Forge V1-V3 answers.
+
+# Pending tasks archive (2026-12-18)
+Add-on state: Hortomans Idiotic Pack 2.1.29. Religion development WRAPPED, in beta, untested in game.
+
+## A. Religion: waiting on Liga's play test (no new features, fixes only)
+1. Recipes do not craft (F2). 2.3.2: duplicate item `qol:kippa` removed, recipes in 3 formats; NEXT STEP = ONE screenshot of the Content Log (Settings > Creator > Content Log GUI) on world load. Real cause unknown. Tried: shapeless Kippa recipes, a data module in the BP manifest. 2.2.9 attempt 2: recipe format_version 1.21.60 (like the items). If still broken: plain-string ingredients + format_version 1.17.41; the water-bottle potion in regen_potion.json is also a suspect.
+2. Kippa: does it show on the head, have an icon, stop stacking? (rebuilt as a helmet in 2.1.17; 16 colours in 2.1.28)
+3. Banners: do the 5 faith banners look right?
+4. Balance (M10): final buff/penalty numbers after play (PERM_SCALE 0.25, Haste I on Science Day, base day buffs).
+5. M11: move the Religion switch from Beta to crazyst, only when Liga says he has tested.
+6. Unverified API guesses (could silently do nothing): player.hunger / saturation components (Satanist overheal), Dimension.spawnParticle names (circumcision particles), itemCompleteUse for vanilla foods, attachable rendering, bed / cake interaction cancel.
+
+## B. Decided / closed
+- Atheist observance act will NOT exist.
+- Two golden hearts of overheal accepted.
+- Tyson clip dropped (M8 part 2 cancelled); Science Day has no audio.
+- PORNHUB event stays unbuilt.
+
+## C. Other add-on items
+- Add a handoff note: sideways legs / mirrored wings generate wrong animations (parked until the next add-on version).
+- Add-on handoff still mentions the stale MobForge_1.0.0.zip.
+- Shelved: ants / anthill / colony / mob import (docs/ANTS.md), Rom + Moonside Lake (docs/ROM.md), wind monkeys, Chicken Jockey follow-ups.
+
+## D. Mob Forge (PARKED, separate project)
+- Handoff: MobForge_HANDOFF_MASTER.md, section 12 (plan V1-V3) waits for Liga's answers to 12.5.
+- Scope he allows: only vanilla mobs loaded as in game (enderman loads broken) + view of states (calm vs angry). No big plan; 1.2.0 stays rejected.
+- Delivered: 1.3.0 and 1.3.0_plan.

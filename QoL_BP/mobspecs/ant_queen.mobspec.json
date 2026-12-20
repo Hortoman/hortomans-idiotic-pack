@@ -1,0 +1,1666 @@
+{
+ "format": "mobspec1",
+ "name": "ant_queen",
+ "stats": {
+  "health": 8,
+  "damage": 1,
+  "speed": 0.2,
+  "kh": 8,
+  "kv": 0.6,
+  "move": "walk"
+ },
+ "texture": {
+  "width": 512,
+  "height": 256,
+  "png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAEACAYAAADFkM5nAAAQAElEQVR4Aezdh3bk2HGA4a5xWuecg2RblvP7P4jPsc9xlHPOOUg0PrQhz45mOByymx3w79m7aAA3VP1Vt6qAJrlvfuInfuLh1O27v/u7H37mZ37m4Ud+5EcePvvss4cvf/nLD7/wC7/w8KUvfWk9/tRP/dTDD/3QDz1827d929rvi1/84sMP//APP3z7t3/72t/xp3/6px9+9Vd/9eGXfumXHr7whS886GOuH/iBH3j4tV/7tYcf+7Efe/jRH/3Rdcyp5T/FfIdP/Oc7vuM7Hr7ne75n5UPXX/zFX1x1JovPGPzcz/3cw8///M+vetMdT4yw/MTlrr47vd9ufAaHn/zJn1z9yjlm3/md37n6x6//+q8//OAP/uAD/3B98w9zuLb5ER/yefPJ7/3e7139Cdcf//Eff9D4F3/Uj9/+8i//8uqvju5v/u3+Fxbf/JVf+ZWP7iGys5f5yGcespHHXmFHn9mYbfX5/u///lUf8/tsLX2+7/u+7+t+j4e57DXyWcdcWDjaR/pb67FmrP72JP35ormN/a7v+q5VP4xx04cum9z64+WevWuce67ThS0eW/sl99hWw8BaZMOOPq7zD7K45vNL1npsrLXZlv2weayve7jyYZ+f0p/t8eevfMC4xxq7u88GbOLzpzTrsTtfx5KMdDMHe/rMR5zzOfrTSSzS1/XnNvqZR+P3ms8/+7M/+6CZn058DkNc2J3fscFj6z418PEX+plPPDYnPXGhu3hBDnuGbE+d991+5r1ke/OuQKc4Xwx2+Ku/+qvDAvGwADx87WtfO/zRH/3R4c/+7M8ODw8Ph8VRDosjHxbjHf76r//68C//8i+HxdEOywZd+3/rt37rOuaf/umfDv/4j/+4ivRN3/RNhyXIre13f/d3D//6r/96+Od//ufDzKz3b/0/iwMfFgdedfrLv/zLw1/8xV8c3rx5s55j9/d///eHP//zP1/PF8c/LBvg8NWvfvXw7//+74dlQ966+h+Vn398y7d8y4FP8IX/+q//Wscsge7wP//zP4c//dM/XY/Y8D/39eMnM3PAVL9lA68+ODOHf/iHfzjg7p65+em//du/rT7Ft/Dli//xH/9x4LPmNMZn/clivL6rMI/8Z2YO3/zN37z2IOPf/d3fressQXbdC2Tb5HW0dzR7wp6xV/iA/ktiOyxBaNWDruTTh3/88R//8cpBH3PaP3xlXfiR/3zlK185/Od//ucBH/62BKW1t3UxdvI3f/M3635cAuPqd9Z1XX9j7WNsMMfRnJ999tnhv//7v3U7S1sSzxpnyEIufkJe8ljX+uzEjpicRYhlUuvYr+zluFx69F+y/u3f/u1qK777aOfl5tbfkc8tlx79V1wVG9ifTI92fs9N8ZtPzcxqc7bl/3yTv+PNV/iofbPtFdztjfdM+eRLS5JffVu850f2zcwc8HLOxzGwF7C2Ph3JxkefvNAjHc2/xWNr0Jmf24P2mXM6Y3y78fdwOEsBILkLIJyG0QBcKqbDdk1gYigQl+r8IIjpt1RSa+ITRDiW5h6nEsQ48x/8wR8cABdEGYCRHrHjzdzixHhhIIARXMFEV43+nBxbgZXj4YoBlvrfcxPE2V4Qmpk1cfMT1yUcn/mV+wIXFpjxHQ1fyVuziQWVz5bkZKPzJdfMoR878FcJxPx8U1Djr/jrY5ykwgbmt95jzfzs9id/8icHwdM48vJxQY1vk9c968zMGgSt5xrdJTtrC3Ts757r/IMfmMtRMwe5BVGyPiabe+YlB7nsU+fmsI556E9fQXd5u7AW6+SRaFw3DlsM+bA+1lZckcsa52jYkM9aZCQzm1kLB7bFmdy4uX6Oxr7W9nDi+LE17Fn7nO/wxY/1l/RwNA73j/UXN+0FPvIUed6dzzjyWQtXnO0rtuZvmBujkKWD6+6fIh7zQ8WawogfWYcdFXdsqfglk31vbcUK+5OFnPq/tPF/cYAvfygO83k+xiYvXe9S49+cY2HOyjCcx/yMwjlmjk9B4AoyAh7IAi2YrjOsoAGse9tcG2RjBBpGN7eqzLF23wQEMQHJ5peUbHYBUZBz3DYpP5PwJHf+I1hpAokCSrAVrPikICfxCiT8jU+ZTwLhY97CGMMv9TOvxhfJYA1+buzH6JNRcpSErCdAm9u55OEoSZHLdTJY83d+53fWN0FknZmD/UE2umFijH7kMU6gNJ89pY/9on1MPuOwU6QIwPjOzPp0jRc9zWt9PARi87s+M+uTLFnMYc/aw4oDgZzuH1v/ufdxm5n1Dc/v/d7vHaxHTjr4TD6xhWzs9dx1PjbOm5JtHbb9WH/32do4ic35Y82TP38UN9nmsb7usZG52UEx69qnNLIpLiVhNue7ZMCb383M+rBmb/EDPsknrGcvfspa7/Y1B1uZ235lS2tamy852od81nX9FNaKDwn73fmec44zhjiwj7hAJmu6JlaQw9z2muOtNfKepQBgBEFRIOA4jMhQHHhm1lfXoAmENitBBCmOrZ9g57ONJPgwhMACvI3M4F4/SQaMbvytt7cdzobTPuR4Ao379+CAH7Ib/5C0BXAc+BEf4C/8iY/wDffdW74DXr82sjE9nUig+OgvWOg3M+vXTTayICWRe3LA032be2YO1uV7Eqp59Bf8zCs4WdecZNdnk4uc5LIuX3Wuj3H821yKGOuZg2zbeIFNEOXPm48bb12vHK0hyAmybG/vCErmNQd56eRofrpoxuirQCCH/SUxGktWnGdmfaK3lnv6mRMb61nbOR91DytB39r608ua9qlihA70w5H+bGItdrKeo+unaPTwFnFm1q/FyIAP/piS04MIW+N7ijXNwSfosn3GCWfrY2QtdqQ3JphhRC73yYSLz+bCy1zsxH+M0xdbOiqm9KMHO/nMB41jB3Y1xvrGuG4MGfmP9dmRDD5b67FmbvfFWHHbWHOTha7Wsiafs4Z4Ly5jTx5jn9vsEeuQ31zW1axLdtdxwlhxYx9ZG0/Xn7vu2+PMSRc5zNGa1lcQ4U9/hQkbOb499pY+n6UAEHQYzgbgIBySo3MUgYQTugaez4AJFjOzvtplRJA93TsKKI42ujE2lCPj2AjG33p72+E4/8zxae99jjcz689OcDwcHG9d/3flZ+/f/u3fXn/mw0aXDG1+Cc7RuadVyQQjBaNAZ7PaqO7zMcHUk6H7/Ir/me+LX/zi+h38zBzwU7TyUX4oaZhDf35sDT7t6PtJidG81hJ0BB8Bl1x8Vj8BS7AQKKxpvGD1h3/4hwf9jZc8yUUn48lsbfKRnZ+T7bPlqwr3ravZM84VQvqSYeaYAPWXXBzJoa99SC/zC+T00qxhbqzJK6BLmoK5e9vedY2f0YE+zsnumj72JV5kwsTRuc/mtzYufFxiEQfetfdzz+lBfzpaFz86ko28OPALRyyeu86749gaZ+vwG3YVp3ChO4ZkIw8fYm+6s4GHF6wVreQ2hyTryA76kJWfGCseGEsvtnJuDf0VBPRmF8Wp6z7PzEE/442lP38gjzXf1ed953TBlg3Jb6xGN+vQX3OPL5oDl+2z8+c0/oED/a1nf2Bpr8wci1X3rSUGWJ+c9gbffM6a747h/3TElj5sYj+a37p44sAm9ve746///Cjhm+PhtP+dOQZVszKmQCD4cUyBgNOCxrFsBpUzkPoyOMdlUPDdY2zBA/CZo2Nzak0Ass6tt7cdDi8sPuR47nN2PHDD8tb1f1d+G17isOlscPbnF84FMAFUQMMADwwELEfXZ+YgWPIx1wUR46zDr8wzM+sPk5rfpuZPeOrDHuYhh81uLteNc408Aj8bScLWJR8fd12gsLbA7pqxbGofkNceELDNrVDgx+bk6/p52vYETwbyC36CObnorGCx5haA3ROwzEcHnzEiq/mtiafCh8z64EFGe9L89p6+Epnr5NboYC1j7Utz60tmr5npTR4MsZS8yIyVRieNXo7WxuMUjV7WcqSXIzn98LEjPjOz/tAkHqdY0xySLxabruzF7vTHbGYO+JIJSxzo76i5jqH4hi0mZMeRjRWtM8eHAHPrjzvb819rsKf4yeZ8l63pq4/P1jfX5ovWw4qMdHis2S/82poKFTLqb233rO8eP7amOemCC3/Q97mNHyne+Jd18TK3JGxu3Pk7GbClK0Z8S9/nrvv2OGvRSRFiPbbB2x61J61PV2PYzPEW21kKAE7CiByTkzCKzcchBVIOw5D6MLSNYfMwqMRm4wpCHI0D+C6K8zKCPgxhgwiQDHGL4N+V+W2H4+zYfMjxBAvj78EB6XGPTUIVGNiK3zsKKPaDoCmg83HXvvzlL6/fXesvoejvqVUg5++Ssj3iHps7evvlMx8RBJ3zIfvr93//91ek9ozxTjwpeUoVwPiWpGBPksU4a9lrXvm6NnMstI31StZe9gNuZOSf5NesTTbJwp72NsY6+tivAqj9780JXTXrm/cUjR7WIYvP4gEW1qAf+bBnD4H7FGuag43wF69wk3zoJuGyD2YSEzviKSa6jxG7YI7bzJju8KUvfWn9WQ+2ZkNNX3q4RnbJmy5YW889sZEs/IqudLau2EkO/axvPnLi4Pq66CP/ISP/FKvZXbxlU/MYRpeZ41unmTnQV0Gr8CKjPo+1zV5sRiZ88BTb+RhZrY2RtczFl312Hxu5AwM2mJmVH67uHZZ/tqLInGRnm+Xyk/7FVONbiixz8iv7w2dzY2xeBfSTJr2iTpsoZykAJGbOyBiCG8MBpTE4B5yZ9Vf/PEFwbjA5LwO7z8nN4RojmFNw4VyAczhOKjBtytzykbNpdFUM2XwfcjwcbWzMfMbjlnU/pez8Q1AwJz9yxEnw5Eszs37NJMBIFjhirp8Aoa9kKPCYS2Dln/xW8tTvKc165jOOPe0F4yVDPi6AkMfRfUFbYBEYrcv3He0DMmnG6++6+clOB/IIcuQ2p76uCaozx1emrhljrHUEVwHXfHyInO6Tw9E1e4ts9LCWJ0HJCDu+io05yCoo08ua9rv5zKWR0V41ZluffKdokgCdZ45vHfHTJD1yO7LvzKw/qHiKNc2BC30lRjzpJZE5KsokC32c6++IkzjGTuT21Ep2dnUfVz7rGl4+4+sef6QXnSRhR/PSTeIlg3P+ZR392cB9R3O57zObOxrDt/XXjz2ds6H+nsD5ga94JFnjzc8nFTbW0JdP4MxvzOEaNuY1hj/Q0RrWda4fBmK6t2Lui3n0JRf/xAETfiPeW8895/x9u6cIMo6/mt/RPYwcyec6HybPUxpGZDKH+Gpt/LFmV/ew4Nv0fcqc19jnzTmEYiSOxLiMzBkY3VrACdAAM4jPDM2pgASUwTiPzSVw2gDm4JSaa/oxOqOYtxYBBPjUzBz4iyDDv2xePib48suZ46t/AVug5Uczxycx1wQY/QUsn230mVlf6R7u5B97i350x0WBQGd7Fjf7EyvXBUENB0WAACiJCdL62ZOw2JeavWkuicp9fe1/czvqo/8pDXbILgAAEABJREFUmv1PLjGHLo5syv6KEjqQgUz0OsWa5pBYcPOGwzk+9LKm65KheKbhI4ZJqOIaBsaJeeSkgzhJfnKS1xgMzTcz69+QEBfNLYbSSzLSzxrmsqZ5jTcv37eevmTc+lhLYmd/n/EiH50cyUMfcm7zOJJFHzJY1xyO+hnDDho9XDeveSRofqQYVCi4tulAX3ryK2+pjDPePtTYzLl97ZxOOGxjHPWxliPdFRR8lJzOMaH7xgGLjzUc+C+58XVufrHEWHMpQty3hmu30/5f0rMUADPHalvVCBTnYXDLChqM7jOH4hT6gA0oQ26VseBrLKdjUFWcI8dlDIbh9Oa69caJMLI58MHlQ5Unh7YhbDZ9cbh1/ZP/dQlsb5cEV0FNktYEc/tOIhVw7T/n9qR9J8nZh55w+aBgrAmw/NcY/igw26sCtuvuz8z6G0DGnUpb/k8m89NDTBEvHO0hT+OCt8TjyfBU69LPU7AkjAWO9iP9scNAUpMgsPZZrNKHDLiId2QTy8iMi/54sYUEi79r+osR5tdPMeGategt2fnsurHkYS8JFRtx1frus6fPZDGHdcxNJ/HHGuKxJrGb1xzmsjbdXKeHos48xnhTYD5zOScXGSRkdrIO3/GZTubT6G9ddiSDcTOzfi3muiKGPu5jZry1cdquWWfm+MeC+J0xxvIBslvPmOXr5YfFxx8WXl//657+oufCf/2rm4t8D8ucD77GsqY5xNvl+oENNW+t6cKf2J6vLbo/LG8pHpZ+D8ubjPWv2FrHXw9ceDz4a57+KiMZrqmdrQAAhxMsYNe/4MTpFiDrX5Xyu82MYnNyHn0Z0/kC62CzcjJGc75APSyA179UthhnfbrjKK5zyGsC+lxZBAIbjs42HIfGwHUbxKYwt2KJ8+FpM+iPkXu1w/rHc5bNvT6tC3KCoYCA0cx8/a/S8R/39OVHAgV+bOAeP8OcHWZm/Y0BrPW5hybw8iGBnI58zF61ZxWervle2v60xyQOwd3PF+jrmrHbHPgq+F3zxLcEw/U7WQz1wZq/2veC6ikZsh9bC8Rs52gP+bwE49Xm9hKZT7UufaxJNz/f4PPmMzjxOXtXzMOL3tbHGKuZ41sofXDBxBz6STLmlOjsdfOJkc75IJ3YR3/JiE76iJv8eWbWv5hpTvNb39psIX6Yx7xk9xWtc4nMupLe9pCGn3XpQg97RLGHLTkk2ZlZY7PP5NCPfvror4DxQ6TWprs+1nO8RJNnMKEXPSV6bx4keb5L/u2z4g4POiig8HDEHmfFD/7yFh+cOb4lpB/m9oO9RE9vWqzl86Xb2+ufpQAAiqMJpgAsVdf6/ZtNw1FAm5n1d7KBswFAZhQwbVabmFOqsoHm3OALXJuDcSxzvq3QtXxedP56pbk4y3urzWUDrxXjEjg+V3Eu/ddf8+OI+NiYGm42LlY2F7ZY4bEE3A9WoKrPZa71/73g8zVWoqeyG142tM1sAy9cDnwJNz6EmT78aGbWP08teApOgiSfs+kFLH4pkAkKNrDAcSo5Lz2PxG7v2KP0tffsL/uWvoKcYgATrPTDzT3n+uGGyeK/a4FkHsFv8et1b2NqDT5KX/eN3c5de2kjj5hhD1jPfOIC/dzzVQdbkpcu7p+iCe50tVcVR/akhEsGnDbfkQj4njXJgRefIh+5JXPjzSf5m4ecfJjfWoNtxE068mnzuEYnR2s6KtjES8y9sbGWRC3RL/t//RpBbDY/GcwnubOtByyFm7nsEffFGGu5x2b6WcNnY9mTD7Cp9RUH1vaZbGQmg9hlLD7Gsgkel2j0469koptCixwKAzrzXfYiP5vgR1593Z+Zg77sylb2jL0i3szM+nDqXF/8XNcPf3MfruyfsxQAM7P+rXDOBTan5dychnNogHIQDqmBBZRN6z4ntLlmZv1b6eAJ5jaNwGQMx2SAK2O6isNJOD9dtPdVm5yDvpzDZ5xsKpuE4+FBP7o6cixMNEWRggAPAWfm+JRqswsaHJQD4yggcmiCSWTXWImSrRaBTyVgrxgjSEts/N4esEf4vIQlBtkDfkJd31M08cxa4pY4JrFIhOKavWlPKjglAknSdZ/1d8++N4YsM8d4SRd7l6yOYogx4qZ+kqs4Ia5ac0u47ru3rWtu+14MUWjg4if5xRHjreOamOJ8Zg6uSYriyfLwsr611QdL8VZsUhwrVswptpnf2ooVY8yFAd7uGY8RHcyhzxbD6HOJxg50xQoj8ZBfkEuO8YZrZtavqhQC4rE8Q092M9YceJB/5vjzGWztOt2xYY/tGq4+Y2vMZdvnV3/z+dPTnHE0SY8TO6r+JCOb1DUbU+ULjA0KNGCcxVH1zJkABdNG4EycyKZhDM7EETnXaaQ+7Sw2qCBER82mtjl8HyYI4LI1AUKyd5+TuT5z/FObNiAuNv3MHHx9ovl1FP1wUvVbT+OwrtmsnNWcniQc2QDPmTmtslc0G3+gtwCNqyBn89GfmDjrwyZ8UfG18eWXfI/faTa5ufDF0DzmqF0PAbHBg4E4Yo+JH2zvM7vNzPr2UXD3BHoqySU48YcPmdtetLfEMvtQohSr+Jvr5LK2/vqIZ3xKP8mH70lKZHRfIrEGf7SnxT56uW4O182hP9/WV1yxx/mz+Mp/8TFWH/uBDK45N4++xuljXbq4L+6Q39rirb6uOVqX7nQSr8gk5rtnb2FBLv3NYQ9a1zVr2FvOL9Fmjr+6iA/+3pTQBRv8XXNOL3YjKxs6x4Xu5MZFfBcfcMZfjPZw5UhP911XZGCjkDD2mtpZCgCvVTgFcEBzclAEW07M6WaO/7MTzuG6gKy/e6ADy0kZAXzVLodiAGMkOf3duyagmyxk4yTbuQ3rh4EUQa6TX/MUT2e8OJ/N5hwvTrQ5nXs2KbYaR8Ni5vg7uBxYs+Fm5uCNA0fG0Ia0Mc2JM6fc5Lq3oyAjmNKV7oLxzKwVPa64YEdv9wUuY/iWc7zZjt+ymaDgnH1sYuNq10PAvpDAPLkJ5uwpJrCZxvfFEDFFwjqV5Oay38xvn9nTki957Guy2J/2Hb8jg71JPr5Exu2Vu3jGBz0o6SMm6Mf3xACJhNz8zzrWoLOEovjRVxFhvLXETjJZQ6yw38nEv8m0zWfOvTXsPBzxB7orEtmILdkUI29QFPuKIX22eIElvhi6rr+xfo6CrTAWRzR2439sIR75rK9xl2zvrn2WAoCiHJWjS1qcWuAFT7Ln8JwfWOBdB48Tc3LQOC8nF4T1AdU1zssA5pAs31XoWs45GD04hva+100cTOCaOSYoToMbDvS0welIb3OZU7Wp0XPm86+f3MdcsOGcnNg183JAyd+1a3wVRZ9TNAGR39h0OGKFCR78kO7Y8h/FgaBtw9v4AuXGiY8JFNjxTQHavVPI2BynI+DPRSv2JD9PWuwpnvB79rUSP7CP7Dfnp2j2mJhkHZ/5iHX5Cz/xoGMdsVA/PqYvWRQNm4/qI8Y5moefukde84gH4h/ZnYuP9DWvNSR6vurcWOu7Th793XfdHnCuicnW22OTd9iDb2Dis72PhZiBNTuxCXbue7vkwcDXKFssdmQvR8yNFV8UfmKLN72O7MJmuJvbOtfUzlIAbBUpZ7cpAOb0HE+bOf5pzg0yJxdgAfWZwwKrmcM5o9jg4Nns5hOg9Xft2hq9Z44/ISuRz8xBZe/VJD7eaGjeCnAUukrQOHAa55KXjc9Z6at6da4ppGx0PPHlhJr5JXmNE5ofO9exMpckeW28kicCzyEgOEuufFsBZ08IxvaH/WAf2kv2lfjynDUacz8E+Ip4KKd4M63QEm+98ZOg+Yqc47o4OzMHD2kSuHhqnIKLrykOFGse8PiaPmK6/GQu8/jMN7WZS3/1+o12PEsBALAKVFP9aED53lpVBZbEBTbw4OgLGugMAqQ+3hLY5MDb1KrfmTmAq68q7hvVuvyVmePvpG6ScBivmzx9ciBFgUYfR86or34qSclfsnbERyDDQNGjcTrMjHVUPGgczhyc1ZyYevvCOQVBlax5rHWPjb/QmQ/ZoNjgrUhSeLnG/3zGUGGljw2PB39yHzs/Z7I9Ubqurz61lxPA2/4XD/ij/bzZiZ+ygYTNjvYBu/Fh/SR54/m58T7bM/p6U+bcdXY1F5+fOf6gnQTgnj1lfb5CG7FEIc4vrGGs+/rzHX34gKM95li7PQJsyUc8IHla5wdyk2v8ic/xAb7An/gOLfmfvMY39Oef4odxM7P+dVF+ymfkLjlv5vibbq47t6a5rqm9OYcwGzibaGYOoHj6FVQlLBseRHD1tbEdbSyb02bWB3SbWZIkp6dYwBkNfNes4XhtjVyKG3poHE8i5lgcgi6az15LcUZ86Lb1EZQEIJywcMRKc0/zMwV4mUPDRYA0lzECHIb4asaQ7dp4nUoebzxsZG9L6Ctp42VTK4q8dcLEWxD38Zd49PGKb+b4dQxmggFW7tvUbHgqOfc+j2AqKGLMNmIE2/Bf99hnZg7usSFe/FpCZyt7QUHNfuzJXmKKOQRagdo1e9CeEjcEbQWifWhPmpevmMteVJzbb8aRx3HbU8brQzYPJuSp3R6BJS6OtnwVOL/1W781y76exS/mN3/zN2fZ/7PYexYfm8VPZnnyn+UBbL2/2H6Wr5vWfu6bY/GD+cpXvrL2dzR2eUs9i7/Nb/zGb6zrmN89cy1+etFXAO+z1lkKAE/6npwWoOvvni5ADoKoJ1RPr4oBG1QAsMk0G1mAXSCtcgrWNqkNbKzP7tnk+hkvELi+Driy/0hAdBUwNOIJWJIOPcit0UXQEbQkZ/3wEJQWJ3R6ePeHT1w01lxv/wCKZCXpa4tTr7+TKnApqgQ0r0YxM84ctQhcisASRA9LcD0ofPkmf5bg+acnbT7qmoTumr6uixn8XNHrgWFm1tiicDCPpE4ne0B/e89xZta/B6HgWILy+lfmFBczs/4/ScSVJXivPyzqs/23BO71f9JjrSXYr3/rQPEgtlmjFoFbJ/BGcrCpJFSvmWfmoCqWQDi9TWjDuWYj6iuB2TyezGeOf7IRCIlMQpPwlwrrIOFIgj7b0JKcjemzZGcOG9d8krzNa1PrbxNa1yZ0XUJVFHg6Nq9+5rFRyWqTWlfAcN198pPXmtYjo37uOddPslV8zMz6GoccgpO+L2lLNbj+NTpza4IQOfAxLx00ugtS5GYLfSRtwcxXH/RTSDnfrvsskDnS3Tz00gRUjDZWdGQn/bFgQ2uS4R4b7vTlN/xHAcmXBG58+Thfdt/bKEEfE8WZJ0Cc+Jv+2GLJdho73iOzS+gkiWLLF2eOX5exk33ADvaJz/aDfuxmL2z71Wc2YSP7ng3Z1R7Rxxixhf+LbTPH17HG2DeaGCBGuG9+HNjePnHURzzgR67ZZ/zEPX1rEbgdAu+X9A3ntglsKEnWxlteV6zJe2bWP+cpcHoalThtFhvB5piZ9Qnf76Wbx9iZOUj65rIZbTjXbVAb3FjHw/KPo0BgEwYYWwQAABAASURBVC+nB58FWUFYYLb5PP1ac3kFs/4+r1e85jPWnAK1jWwOm1TxIBA4klHRIaFLDIKJseb3FCA46KPIob/xnkK8oSDPSxqZyYSbZn5rS9IC1Nbo4Ro56YEZecgqsNHF9Zk5CIgClUYHsgp0AhIOmqIKN18N0Icc/tAF+5iXDMa9RLfXGMsP6KXRl+9pbEkvnDT2c65hgRefw9Q1fmTM8sruYLzEb87Nj/gQn1QwuY852+BlfvPQ11zkwN067KO/tdxXdOjPzuawZ/TlY/xAn9r/E2AD3PkkH8WczZ1jx2b8FGs28HDBtlvBYCzmZsRdH+cba/Owof4+a2zhGluyk8Lbuuxkb2nmsSa7kosMxvAT4/VnX+vWInDrBN7YBJzdD9hxfBtzZtYfsrPhnAt2PkuqEpbXcZK1jWEzqdhtFjBsLJvFprJZJCObz7m+xtpojp7AXCeDNYyTmG1o17UtoRmjoldc2Ohkdt+mlAQECAFE4BDsJTpFiDmNlUTJb4w1XCOfAKGRnZy+vnDf+UsameihmNBwwwgfcpFTIwcdPKlaDwsyC2T00Ad7yYf+WGv0J7956aSA0PQXHK1pDObmcc3c7Gk+a73dljcHD9fUJAEFjYYjm2s+81O6a2yGi0Y/+romSOvnu2RBnX/h4TMG/NJ9R/w0ha/1NIHfPf01fdlN42dYm8c4NlAMOHefPdmIX7Evud5m3ecIROAyBK4pxpHltSh8aJ03krAAJplLOjpKQAKcYCoYSlwCqOAm0LouWLqmn6OA6Zrxnq4EYUlYX0nV78Gb13z6SMgCrLklJMHduT7kEDg18wv6EvwWUAVgBYSALth6g2F9idt6ihNB2/qShNd2EqYkaC7z6u++J0QBWn9Ph/piQcaXNHNbi/zaYuyDpIS163TWJBBFjgRDFwUCVtva2JIPJ2Ox0djBPDPHry4w0RQeG4eZ42tP1yVUR3zIs81/rUf22mRjGwlVYxuc2F6bmfUtlOt0nzl+J8wHZ2YtZOmtsTmG5lUUGc9OCkPNdW+KNGu6xy6awoqPanyb/5IR6y3xm1tf9/QhD1s5mrsWgQhE4JoIvCGM5CpgeYoRvAS2mWMgFSQlH0FXctYEU0lWX0lZcJTYNfO4JigKquYWFBUPErxkJxEKxp7m9d3W1d/cErR+5jAnGSU8/bYALKiaU3/rS+4Sqh80tJ5EJ5lKktu65rGeMfoK8PQw78ys39nTnXz6nqJJTJoELNnjQXe6aeTZkrx18SUbufUlI32M0W+TiQ5s4pqjeTS6sgtO+lpT81k/a+C7FCSfe+J3/5oa/fiD5usfsmszc/C2hB6apEtnDScJmQ0leH7Bf7HAjw28EWBvnHFSIJpH83WTa5qx/EchoLGDcZo1Z2b9Pw8qbvneNp9+7GAt+2bm+FcZr4ltskQgAnsi8GFd30jYnoIFToHL0/TM8VehBE/JQ8ATQDWBzhOkoOh7ZsFWYBaoBU0BVvIVACVj33+bV6Iyn7kEdwlOYvQkTwY/RyC4Sk7W8LSnCNA8RTm3poAtsFrDmpKD8YK8a/oL4FS2hrGKBWOtPzMHT/r6k8sY9/QRvCVdRYHxtcsR4Bd8T2Mjb0E0vsPvJGeN7dhZ42PsyK8cFYh8UnHApu4rEnw2zhrbZ+f68meNryg++ZPmKxVvZjTykMt4fuS+Ys74mVl/Kp08fJM/kfdyJFs5AhGIwPsJvBG4BCkBa0usziVRAVPA9YTjCUkglaT1lXyXp8iD++4JuIKip3qBWsIWoBUEkrAgaay5vGZ3z88dSOhkIJ75FSKuSeqCrqfhrZAwxjUB2LoKDwFc4tbfWwJH55I8+cniXKBWuChiFBnGa2QRuPUlDzmtT57a5QjwH/bQ2I9/aT5L0Oyu8R1+pbnHB13jy5pzbwz4Fb917qsqfsIXJWn+oPFj/TT3JXv+ovFhhanGP4zjr8aY03V+aW0FiM/2kCJB/8uRbOUIRGDPBB7T/Y2k6ElJMhS4BDSBz9OxewKaZCp4CqiCoaclwdjbAp+9OlU0aBK0wOgJaub417eMM48ELkkL3H7FTeC0tiTtO1tBXMJXXAi4krEnNgq4L2C7Ry5zSQTeKAj87uknmTsKutYSiBUK5FSwCMrGCvjWIi+5rSVYk1PwN0ftcgS8lWITja/xQY0d2ZaNNHbnRxqb8jt2l5D14xv8RSHKX/iTJ3v92JvvbY2fuq7xGX8JcGv8yh7QyGNdc9s31lYQ8C1fCZDZ+uazj8x1OZKtHIEIROD9BN4IkgKppChZKgIkSglY0JPMJUiBTvAV1ARS940TqCVh/QRHRYGl9BVYBUaB2X2BUPL3lkA/AVRA9nWBOcggwXv6M1YQdc9YiZmsZBF89RFwreVIHoFYUpcAFBMCvfkVNdY2h2TgaV9fn8niFa1kQGaNLOatXY6AX8ubmfWPr/ArdtF8pSRBb01Bukk5M+uv+vFVPsP33FfksTWb811HvqHpp+DVzMOvNL7G9/iHplCdOcrj+sxxLeNnjj8/4s2CN0rbD9aS1xrWNHctAhGIwOsSeHy1NxKyH5iSMD1hSY4SqCLA748LnAqDmTlI9l7JCsKSs0QsABrvj9UIlIKnRKt4cBR8Z+bgCUxQFRSNk5CtI+F7ahK0yaC/IkQ/9/UVsM0nkZtTspbwPWkZ52iMRKFwEKyN8Sp3+6yPxE5+80gMM3Mwxpowue/cfee1yxHgF4o9jV22hO+JnO+xv8be/ErjA/zEK3+S8wF+JzErQs3Jtluhyb/Mx+c1vsb+mkKSn3na1xSsrmkKTvPMzMHeUKw4t6b7Clv+Zp9YyzX3ahGIQASuicD6MwCCnydlr9m9spyZg2DpCV9yFvw8xbjnqUoSlawFOUFWAlUsCHyKAMldcBYcBW+FhScs952bR2IWqH2/bx7f0Quinq4EcWMFeoGdbNY3VsAXqPWV/L2RMBc5BHnBVqHi3Pz6SALWVuwIyIoUa+qj0FHEmNNYSYHs12SkPcrC3vxPU/TxGc0TNv9gT00/CV5z3zX+ghnb82NJnt/yJb6in8/8VCEowWt817mmCOCb/Ezjd1sRwkf5Cl+yjnOFCln4LXntG+uax3r61SIQgQi8JoGPrfVGsBTMPD15Fe4o8XoCF/i2ZCjIuS7QCaqSpz6CniDnaUciNZdrXn3qb7xgqL8kq9jwBGUd/QVpgVWAFVCNt4br+s/M+nve3kToJyFIABL/du4a+RQIEgSlreG6hOD3uiV/a5BVkwDIoliQ9AV9TXHjnjlqlyXAzhp/8nMmGttI4myoSbhsrfE3RSDf8vTO3jTgA478iU8rViV8PmSMOTU+a06NL7hvLo2vbo3f8VXz+UzGmVn/pjz/c67gmJmD5L+tT4ZaBCIQgWsh8IYggpUELTBK7jOz/nS/e4KXYCkIe+oX8DzZCHSCpAJC4SDwStye5AVT/QQ/wVqSNXbm+DWCrwwUDIKo5GwO4wVYid4bB8ncURA2l7nNK5ELyMaS2X39zC+hW1MAJ7vELhh7RUtWxYi5JAb99TGf72zp6NzXBtbxuXY5AvxIctck6U0S9mTHrSn82EvjVxI/H+avnvC97VEI8h/Jnx8Yw8/4m778T7MmP9B8VoQapyl2+ZM2cyxKrceP+K41+KU5ra2Q5KPkJ/Mmf8cIRCACr0Pg46u8EawEWIlaIhXsBDMBVgAV5AQ2hYDAKenqJ+D67PW6rw701ccrdQFPEvZZ0PVkJXAKjoKrpC1ZW1vwlLStIZgSWT+vUclhLv0EY/MrHPQTWM1NDs36gr/X/q4Lvt4mWFdSt65mbWP1F/R9FeD1sXHWJIt1yVG7HAF+yPc0dldkavyFrypCNQmdLTVj+B078ydP6JtN+YjCT7Hn6D7tvOY3h2a8vaApGhWhvhbQ+BIf1HxWEPAlfqZY4HMzx7cAigqFLTn4H5msVYtABCJwTQTWPwQkIXoLIKAJjIKsJK9J1BK95jWr4OkpWkD1SlbgEyAFaWMlVf1m5iA4Cn76+jkBiVU/6wni5hE8/Uqg5C3gCr6e2iR+id4cErixgrwjubaxAq0xM8c/XqSP9SX2mVn/l7j0UVQcln/IQxcymX+5dJAo6KXQELQFd9drlyXAvzT2ZReNf3mjpFDTJHS+orEhf2R7kku+/M14hYDErQ/fkcj5JH9gd43/KzA1fml+4zXrKhA0Y/i8MXyJ3/MZc9svzq1BJm+YzEueWgQiEIHXIvCUdd4IhJ5YZuYggAloBgqaEqlEuT35uy7Buqd5ahJsPelLpuYR8ARPCV3g00eT3AVnc/nshwL187WDOQRQsnjzoPmsr6BPBvMJrM4FV09/ArMEQBb9rUd+TaA2vzGO1lY4mNP6+it69BPQ9VFcuK7ooGvtsgTYWfNDpGyq8cnNluw5c/xTu94y8V8SS8wSPtvyHfbkt94mmMvreYnafJK9OTX211/jk875lMaPXNf4Lj/kR8YpaPm4hM+/FBqKSjIoPI0nVy0CEYjANRF4IzAKWIKlgCjobU87zjXBTlL2WYKUcPWjiM/uCYCCoUQ6M+uvRwnIgqNx+krYAq85JHxNEBfk3dPHNQFeHzJJzq6R0Zrm89k4R0HXdU1wNpf1HM1hPWMEYYlhZtb/KQ85nQvYnvTcnxkirL9Lvn7oPxcjwC/5oaa45IOac2902FaT3CVaja/wCclaX34gkbuuLz8wlu9o/JbP8iGN3xmnSeCU53saX9ZH23xKP+tL8ua2rs9kty/0IwPZzFWLQAQi8DoEnrbK+kOAT+tarwhEIAIRiEAE7oVABcC9WDI9IhCBCEQgAofD4akQKgCeSqp+EYhABCIQgTsiUAFwR8ZMlQhEIAIR2DuBp+tfAfB0VvWMQAQiEIEI3A2BCoC7MWWKRCACEYjA3gl8iv4VAJ9Cq74RiEAEIhCBOyFQAXAnhkyNCEQgAhHYO4FP078C4NN41TsCEYhABCJwFwQqAO7CjCkRgQhEIAJ7J/Cp+lcAfCqx+kcgAhGIQATugEAFwB0YMRUiEIEIRGDvBD5d/wqAT2fWiAhEIAIRiMDNE6gAuHkTpkAEIhCBCOydwHP0rwB4DrXGRCACEYhABG6cQAXAjRsw8SMQgQhEYO8Enqd/BcDzuDUqAhGIQAQicNMEKgBu2nwJH4EIRCACeyfwXP0rAJ5LrnERiEAEIhCBGyZQAXDDxkv0CEQgAhHYO4Hn618B8Hx2jYxABCIQgQjcLIEKgJs1XYJHIAIRiMDeCbxE/wqAl9BrbAQiEIEIROBGCVQA3KjhEjsCEYhABPZO4GX6VwC8jF+jIxCBCEQgAjdJoALgJs2W0BGIQAQisHcCL9W/AuClBBsfgQhEIAIRuEECFQA3aLREjkAEIhCBvRN4uf4VAC9n2AwRiEAEIhCBmyNQAXBzJkvgCEQgAhHYO4FT6F8BcAqKzRGBCEQgAhG4MQIVADdmsMSNQAQiEIG9EziN/hUAp+HYLBGIQAQiEIG6yrW8AAALrElEQVSbIlABcFPmStgIRCACEdg7gVPpXwFwKpLNE4EIRCACEbghAhUAN2SsRI1ABCIQgb0TOJ3+FQCnY9lMEYhABCIQgZshUAFwM6ZK0AhEIAIR2DuBU+pfAXBKms0VgQhEIAIRuBECFQA3YqjEjEAEIhCBvRM4rf4VAKfl2WwRiEAEIhCBmyBQAXATZkrICEQgAhHYO4FT618BcGqizReBCEQgAhG4AQIVADdgpESMQAQiEIG9Ezi9/hUAp2fajBGIQAQiEIGrJ1ABcPUmSsAIRCACEdg7gXPoXwFwDqrNGYEIRCACEbhyAhUAV26gxItABCIQgb0TOI/+FQDn4dqsEYhABCIQgasmUAFw1eZJuAhEIAIR2DuBc+lfAXAuss0bgQhEIAIRuGICFQBXbJxEi0AEIhCBvRM4n/4VAOdj28wRiEAEIhCBqyVQAXC1pkmwCEQgAhHYO4Fz6l8BcE66zR2BCEQgAhG4UgIVAFdqmMSKQAQiEIG9Eziv/hUA5+Xb7BGIQAQiEIGrJFABcJVmSagIRCACEdg7gXPrXwFwbsLNH4EIRCACEbhCAhUAV2iURIpABCIQgb0TOL/+FQDnZ9wKEYhABCIQgasjUAFwdSZJoAhEIAIR2DuB19C/AuA1KLdGBCIQgQhE4MoIVABcmUESJwIRiEAE9k7gdfSvAHgdzq0SgQhEIAIRuCoCFQBXZY6EiUAEIhCBvRN4Lf0rAF6LdOtEIAIRiEAErohABcAVGSNRIhCBCERg7wReT/8KgNdj3UoRiEAEIhCBqyFQAXA1pkiQCEQgAhHYO4HX1L8C4DVpt1YEIhCBCETgSghUAFyJIRIjAhGIQAT2TuB19a8AeF3erRaBCEQgAhG4CgIVAFdhhoSIQAQiEIG9E3ht/SsAXpt460UgAhGIQASugEAFwBUYIREiEIEIRGDvBF5f/wqA12feihGIQAQiEIGLE6gAuLgJEiACEYhABPZO4BL6VwBcgnprRiACEYhABC5MoALgwgZo+QhEIAIR2DuBy+hfAXAZ7q0agQhEIAIRuCiBCoCL4m/xCEQgAhHYO4FL6V8BcCnyrRuBCEQgAhG4IIEKgAvCb+kIRCACEdg7gcvpXwFwOfatHIEIRCACEbgYgQqAi6Fv4QhEIAIR2DuBS+pfAXBJ+q0dgQhEIAIRuBCBCoALgW/ZCEQgAhHYO4HL6l8BcFn+rR6BCEQgAhG4CIEKgItgb9EIRCACEdg7gUvrXwFwaQu0fgQiEIEIROACBCoALgC9JSMQgQhEYO8ELq9/BcDlbZAEEYhABCIQgVcnUAHw6shbMAIRiEAE9k7gGvSvALgGKyRDBCIQgQhE4JUJVAC8MvCWi0AEIhCBvRO4Dv0rAK7DDkkRgQhEIAIReFUCFQCvirvFIhCBCERg7wSuRf8KgGuxRHJEIAIRiEAEXpFABcArwm6pCEQgAhHYO4Hr0b8C4HpskSQRiEAEIhCBVyNQAfBqqFsoAhGIQAT2TuCa9K8AuCZrJEsEIhCBCETglQhUALwS6JaJQAQiEIG9E7gu/SsArsseSROBCEQgAhF4FQIVAK+CuUUiEIEIRGDvBK5N/wqAa7NI8kQgAhGIQARegUAFwCtAbokIRCACEdg7gevTvwLg+mySRBGIQAQiEIGzE6gAODviFohABCIQgb0TuEb9KwCu0SrJFIEIRCACETgzgQqAMwNu+ghEIAIR2DuB69S/AuA67ZJUEYhABCIQgbMSqAA4K94mj0AEIhCBvRO4Vv0rAK7VMskVgQhEIAIROCOBCoAzwm3qCEQgAhHYO4Hr1b8C4Hptk2QRiEAEIhCBsxGoADgb2iaOQAQiEIG9E7hm/SsArtk6yRaBCEQgAhE4E4EKgDOBbdoIRCACEdg7gevWvwLguu2TdBGIQAQiEIGzEKgAOAvWJo1ABCIQgb0TuHb9KwCu3ULJF4EIRCACETgDgQqAM0BtyghEIAIR2DuB69e/AuD6bZSEEYhABCIQgZMTqAA4OdImjEAEIhCBvRO4Bf0rAG7BSskYgQhEIAIRODGBCoATA226CEQgAhHYO4Hb0L8C4DbslJQRiEAEIhCBkxKoADgpziaLQAQiEIG9E7gV/SsAbsVSyRmBCEQgAhE4IYEKgBPCbKoIRCACEdg7gdvRvwLgdmyVpBGIQAQiEIGTEagAOBnKJopABCIQgb0TuCX9KwBuyVrJGoEIRCACETgRgQqAE4FsmghEIAIR2DuB29K/AuC27JW0EYhABCIQgZMQqAA4CcYmiUAEIhCBvRO4Nf0rAG7NYskbgQhEIAIROAGBCoATQGyKCEQgAhHYO4Hb078C4PZslsQRiEAEIhCBFxOoAHgxwiaIQAQiEIG9E7hF/SsAbtFqyRyBCEQgAhF4IYEKgBcCbHgEIhCBCOydwG3qXwFwm3ZL6ghEIAIRiMCLCFQAvAhfgyMQgQhEYO8EblX/CoBbtVxyRyACEYhABF5AoALgBfAaGoEIRCACeydwu/pXANyu7ZI8AhGIQAQi8GwCFQDPRtfACEQgAhHYO4Fb1r8C4Jatl+wRiEAEIhCBZxKoAHgmuIZFIAIRiMDeCdy2/hUAt22/pI9ABCIQgQg8i0AFwLOwNSgCEYhABPZO4Nb1rwC4dQsmfwQiEIEIROAZBCoAngGtIRGIQAQisHcCt69/BcDt2zANIhCBCEQgAp9MoALgk5E1IAIRiEAE9k7gHvSvALgHK6ZDBCIQgQhE4BMJVAB8IrC6RyACEYjA3gnch/4VAPdhx7SIQAQiEIEIfBKBCoBPwlXnCEQgAhHYO4F70b8C4F4smR4RiEAEIhCBTyBQAfAJsOoagQhEIAJ7J3A/+lcA3I8t0yQCEYhABCLwZAIVAE9GVccIRCACEdg7gXvSvwLgnqyZLhGIQAQiEIEnEqgAeCKoukUgAhGIwN4J3Jf+FQD3Zc+0iUAEIhCBCDyJQAXAkzDVKQIRiEAE9k7g3vSvALg3i6ZPBCIQgQhE4AkEKgCeAKkuEYhABCKwdwL3p38FwP3ZNI0iEIEIRCACHyVQAfBRRHWIQAQiEIG9E7hH/SsA7tGq6RSBCEQgAhH4CIEKgI8A6nYEIhCBCOydwH3qXwFwn3ZNqwhEIAIRiMCjBCoAHsXTzQhEIAIR2DuBe9W/AuBeLZteEYhABCIQgUcIVAA8AqdbEYhABCKwdwL3q38FwP3aNs0iEIEIRCACHyRQAfBBNN2IQAQiEIG9E7hn/SsA7tm66RaBCEQgAhH4AIEKgA+A6XIEIhCBCOydwH3rXwFw3/ZNuwhEIAIRiMB7CVQAvBdLFyMQgQhEYO8E7l3/CoB7t3D6RSACEYhABN5DoALgPVC6FIEIRCACeydw//pXANy/jdMwAhGIQAQi8A0EKgC+AUkXIhCBCERg7wT2oH8FwB6snI4RiEAEIhCBdwhUALwDpNMIRCACEdg7gX3oXwGwDzunZQQiEIEIROBzBCoAPoejkwhEIAIR2DuBvehfAbAXS6dnBCIQgQhE4C0CFQBvwehjBCIQgQjsncB+9K8A2I+t0zQCEYhABCLwdQIVAF9H0YcIRCACEdg7gT3pXwGwJ2unawQiEIEIROD/CFQA/B+IDhGIQAQisHcC+9K/AmBf9k7bCEQgAhGIwEqgAmDF0H8iEIEIRGDvBPamfwXA3iyevhGIQAQiEIGFQAXAAqF/IxCBCERg7wT2p38FwP5snsYRiEAEIhCBQwVAThCBCEQgArsnsEcAFQB7tHo6RyACEYjA7glUAOzeBQIQgQhEYO8E9ql/BcA+7Z7WEYhABCKwcwIVADt3gNSPQAQisHcCe9W/AmCvlk/vCEQgAhHYNYEKgF2bP+UjEIEI7J3AfvWvANiv7dM8AhGIQAR2TKACYMfGT/UIRCACeyewZ/0rAPZs/XSPQAQiEIHdEqgA2K3pUzwCEYjA3gnsW/8KgH3bP+0jEIEIRGCnBCoAdmr41I5ABCKwdwJ71/9/AQAA//986OQnAAAABklEQVQDAKYmfkrFF+sTAAAAAElFTkSuQmCC"
+ },
+ "files": {
+  "geometry": {
+   "format_version": "1.12.0",
+   "minecraft:geometry": [
+    {
+     "description": {
+      "identifier": "geometry.qol_ant_queen",
+      "texture_width": 512,
+      "texture_height": 256,
+      "visible_bounds_width": 7,
+      "visible_bounds_height": 4,
+      "visible_bounds_offset": [
+       0,
+       2,
+       0
+      ]
+     },
+     "bones": [
+      {
+       "name": "body",
+       "pivot": [
+        9,
+        0,
+        -6
+       ],
+       "cubes": [
+        {
+         "origin": [
+          2,
+          0,
+          -11
+         ],
+         "size": [
+          14,
+          16,
+          21
+         ],
+         "uv": [
+          0,
+          0
+         ]
+        },
+        {
+         "origin": [
+          7,
+          13,
+          -11
+         ],
+         "size": [
+          4,
+          8,
+          4
+         ],
+         "uv": [
+          70,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "name": "body_segment2",
+       "pivot": [
+        9,
+        0,
+        13
+       ],
+       "cubes": [
+        {
+         "origin": [
+          3,
+          0,
+          8
+         ],
+         "size": [
+          12,
+          15,
+          14
+         ],
+         "uv": [
+          166,
+          8
+         ]
+        }
+       ],
+       "parent": "body"
+      },
+      {
+       "name": "body_segment3",
+       "pivot": [
+        9,
+        0,
+        26
+       ],
+       "cubes": [
+        {
+         "origin": [
+          5,
+          0,
+          21
+         ],
+         "size": [
+          8,
+          13,
+          12
+         ],
+         "uv": [
+          86,
+          0
+         ]
+        }
+       ],
+       "parent": "body_segment2"
+      },
+      {
+       "name": "torso",
+       "pivot": [
+        9,
+        15,
+        -6
+       ],
+       "cubes": [
+        {
+         "origin": [
+          -1,
+          33,
+          -8
+         ],
+         "size": [
+          20,
+          2,
+          4
+         ],
+         "uv": [
+          166,
+          0
+         ]
+        },
+        {
+         "origin": [
+          1,
+          29,
+          -8
+         ],
+         "size": [
+          16,
+          4,
+          4
+         ],
+         "uv": [
+          214,
+          0
+         ]
+        },
+        {
+         "origin": [
+          3,
+          21,
+          -8
+         ],
+         "size": [
+          12,
+          8,
+          4
+         ],
+         "uv": [
+          254,
+          0
+         ]
+        }
+       ],
+       "parent": "body",
+       "rotation": [
+        25,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "part25",
+       "pivot": [
+        7,
+        40,
+        -8
+       ],
+       "cubes": [
+        {
+         "origin": [
+          6,
+          38,
+          -12
+         ],
+         "size": [
+          6,
+          4,
+          18
+         ],
+         "uv": [
+          286,
+          0
+         ]
+        }
+       ],
+       "parent": "torso"
+      },
+      {
+       "name": "arm_l",
+       "pivot": [
+        0,
+        33,
+        -6
+       ],
+       "cubes": [
+        {
+         "origin": [
+          -1,
+          21,
+          -8
+         ],
+         "size": [
+          2,
+          12,
+          4
+         ],
+         "uv": [
+          334,
+          0
+         ],
+         "mirror": true
+        }
+       ],
+       "parent": "torso",
+       "rotation": [
+        -30,
+        -5,
+        -35
+       ]
+      },
+      {
+       "name": "arm_lower_l",
+       "pivot": [
+        0,
+        21,
+        -6
+       ],
+       "cubes": [
+        {
+         "origin": [
+          -1,
+          9,
+          -8
+         ],
+         "size": [
+          2,
+          12,
+          4
+         ],
+         "uv": [
+          346,
+          0
+         ],
+         "mirror": true
+        }
+       ],
+       "parent": "arm_l",
+       "rotation": [
+        -20,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "head",
+       "pivot": [
+        9,
+        37.5,
+        -9
+       ],
+       "cubes": [
+        {
+         "origin": [
+          5,
+          37.5,
+          -13
+         ],
+         "size": [
+          8,
+          5.5,
+          8
+         ],
+         "uv": [
+          382,
+          0
+         ]
+        }
+       ],
+       "parent": "part25"
+      },
+      {
+       "name": "jaw",
+       "pivot": [
+        9,
+        37.5,
+        -6
+       ],
+       "cubes": [
+        {
+         "origin": [
+          5,
+          35,
+          -13
+         ],
+         "size": [
+          8,
+          2.5,
+          7
+         ],
+         "uv": [
+          414,
+          0
+         ]
+        }
+       ],
+       "parent": "head"
+      },
+      {
+       "name": "arm_r",
+       "pivot": [
+        18,
+        33,
+        -6
+       ],
+       "cubes": [
+        {
+         "origin": [
+          17,
+          21,
+          -8
+         ],
+         "size": [
+          2,
+          12,
+          4
+         ],
+         "uv": [
+          334,
+          0
+         ]
+        }
+       ],
+       "parent": "torso",
+       "rotation": [
+        -30,
+        5,
+        35
+       ]
+      },
+      {
+       "name": "arm_lower_r",
+       "pivot": [
+        18,
+        21,
+        -6
+       ],
+       "cubes": [
+        {
+         "origin": [
+          17,
+          9,
+          -8
+         ],
+         "size": [
+          2,
+          12,
+          4
+         ],
+         "uv": [
+          346,
+          0
+         ]
+        }
+       ],
+       "parent": "arm_r",
+       "rotation": [
+        -20,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "body_segment4",
+       "pivot": [
+        9,
+        0,
+        37
+       ],
+       "cubes": [
+        {
+         "origin": [
+          6,
+          0,
+          32
+         ],
+         "size": [
+          6,
+          9,
+          10
+         ],
+         "uv": [
+          444,
+          0
+         ]
+        }
+       ],
+       "parent": "body_segment3"
+      }
+     ]
+    }
+   ]
+  },
+  "animation": {
+   "format_version": "1.8.0",
+   "animations": {
+    "animation.qol_ant_queen.walk": {
+     "loop": true,
+     "animation_length": 1,
+     "bones": {
+      "body": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.125": [
+         0,
+         22,
+         0
+        ],
+        "0.25": [
+         0,
+         0,
+         0
+        ],
+        "0.375": [
+         0,
+         -22,
+         0
+        ],
+        "0.5": [
+         0,
+         0,
+         0
+        ],
+        "0.625": [
+         0,
+         22,
+         0
+        ],
+        "0.75": [
+         0,
+         0,
+         0
+        ],
+        "0.875": [
+         0,
+         -22,
+         0
+        ],
+        "1.0": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "body_segment2": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.125": [
+         0,
+         22,
+         0
+        ],
+        "0.25": [
+         0,
+         0,
+         0
+        ],
+        "0.375": [
+         0,
+         -22,
+         0
+        ],
+        "0.5": [
+         0,
+         0,
+         0
+        ],
+        "0.625": [
+         0,
+         22,
+         0
+        ],
+        "0.75": [
+         0,
+         0,
+         0
+        ],
+        "0.875": [
+         0,
+         -22,
+         0
+        ],
+        "1.0": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "body_segment3": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.125": [
+         0,
+         22,
+         0
+        ],
+        "0.25": [
+         0,
+         0,
+         0
+        ],
+        "0.375": [
+         0,
+         -22,
+         0
+        ],
+        "0.5": [
+         0,
+         0,
+         0
+        ],
+        "0.625": [
+         0,
+         22,
+         0
+        ],
+        "0.75": [
+         0,
+         0,
+         0
+        ],
+        "0.875": [
+         0,
+         -22,
+         0
+        ],
+        "1.0": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "torso": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.125": [
+         0,
+         9.8995,
+         0
+        ],
+        "0.25": [
+         0,
+         14,
+         0
+        ],
+        "0.375": [
+         0,
+         9.8995,
+         0
+        ],
+        "0.5": [
+         0,
+         0,
+         0
+        ],
+        "0.625": [
+         0,
+         -9.8995,
+         0
+        ],
+        "0.75": [
+         0,
+         -14,
+         0
+        ],
+        "0.875": [
+         0,
+         -9.8995,
+         0
+        ],
+        "1.0": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "arm_l": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.125": [
+         22.6274,
+         0,
+         0
+        ],
+        "0.25": [
+         32,
+         0,
+         0
+        ],
+        "0.375": [
+         22.6274,
+         0,
+         0
+        ],
+        "0.5": [
+         0,
+         0,
+         0
+        ],
+        "0.625": [
+         -22.6274,
+         0,
+         0
+        ],
+        "0.75": [
+         -32,
+         0,
+         0
+        ],
+        "0.875": [
+         -22.6274,
+         0,
+         0
+        ],
+        "1.0": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "arm_lower_l": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.125": [
+         0,
+         0,
+         0
+        ],
+        "0.25": [
+         0,
+         0,
+         0
+        ],
+        "0.375": [
+         0,
+         0,
+         0
+        ],
+        "0.5": [
+         0,
+         0,
+         0
+        ],
+        "0.625": [
+         -24.7487,
+         0,
+         0
+        ],
+        "0.75": [
+         -35,
+         0,
+         0
+        ],
+        "0.875": [
+         -24.7487,
+         0,
+         0
+        ],
+        "1.0": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "arm_r": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.125": [
+         -22.6274,
+         0,
+         0
+        ],
+        "0.25": [
+         -32,
+         0,
+         0
+        ],
+        "0.375": [
+         -22.6274,
+         0,
+         0
+        ],
+        "0.5": [
+         0,
+         0,
+         0
+        ],
+        "0.625": [
+         22.6274,
+         0,
+         0
+        ],
+        "0.75": [
+         32,
+         0,
+         0
+        ],
+        "0.875": [
+         22.6274,
+         0,
+         0
+        ],
+        "1.0": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "arm_lower_r": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.125": [
+         -24.7487,
+         0,
+         0
+        ],
+        "0.25": [
+         -35,
+         0,
+         0
+        ],
+        "0.375": [
+         -24.7487,
+         0,
+         0
+        ],
+        "0.5": [
+         0,
+         0,
+         0
+        ],
+        "0.625": [
+         0,
+         0,
+         0
+        ],
+        "0.75": [
+         0,
+         0,
+         0
+        ],
+        "0.875": [
+         0,
+         0,
+         0
+        ],
+        "1.0": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "body_segment4": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.125": [
+         0,
+         22,
+         0
+        ],
+        "0.25": [
+         0,
+         0,
+         0
+        ],
+        "0.375": [
+         0,
+         -22,
+         0
+        ],
+        "0.5": [
+         0,
+         0,
+         0
+        ],
+        "0.625": [
+         0,
+         22,
+         0
+        ],
+        "0.75": [
+         0,
+         0,
+         0
+        ],
+        "0.875": [
+         0,
+         -22,
+         0
+        ],
+        "1.0": [
+         0,
+         0,
+         0
+        ]
+       }
+      }
+     }
+    },
+    "animation.qol_ant_queen.attack": {
+     "loop": false,
+     "animation_length": 0.6,
+     "bones": {
+      "body": {
+       "position": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.1": [
+         0,
+         0,
+         -2.5
+        ],
+        "0.2": [
+         0,
+         0,
+         -4.3301
+        ],
+        "0.3": [
+         0,
+         0,
+         -5
+        ],
+        "0.4": [
+         0,
+         0,
+         -4.3301
+        ],
+        "0.5": [
+         0,
+         0,
+         -2.5
+        ],
+        "0.6": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "torso": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.1": [
+         12.5,
+         0,
+         0
+        ],
+        "0.2": [
+         21.6506,
+         0,
+         0
+        ],
+        "0.3": [
+         25,
+         0,
+         0
+        ],
+        "0.4": [
+         21.6506,
+         0,
+         0
+        ],
+        "0.5": [
+         12.5,
+         0,
+         0
+        ],
+        "0.6": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "part25": {
+       "position": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.1": [
+         0,
+         0,
+         -2.5
+        ],
+        "0.2": [
+         0,
+         0,
+         -4.3301
+        ],
+        "0.3": [
+         0,
+         0,
+         -5
+        ],
+        "0.4": [
+         0,
+         0,
+         -4.3301
+        ],
+        "0.5": [
+         0,
+         0,
+         -2.5
+        ],
+        "0.6": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "arm_l": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.1": [
+         -55,
+         0,
+         0
+        ],
+        "0.2": [
+         -95.2628,
+         0,
+         0
+        ],
+        "0.3": [
+         -110,
+         0,
+         0
+        ],
+        "0.4": [
+         -95.2628,
+         0,
+         0
+        ],
+        "0.5": [
+         -55,
+         0,
+         0
+        ],
+        "0.6": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "jaw": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.1": [
+         15,
+         0,
+         0
+        ],
+        "0.2": [
+         25.9808,
+         0,
+         0
+        ],
+        "0.3": [
+         30,
+         0,
+         0
+        ],
+        "0.4": [
+         25.9808,
+         0,
+         0
+        ],
+        "0.5": [
+         15,
+         0,
+         0
+        ],
+        "0.6": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "arm_r": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.1": [
+         -55,
+         0,
+         0
+        ],
+        "0.2": [
+         -95.2628,
+         0,
+         0
+        ],
+        "0.3": [
+         -110,
+         0,
+         0
+        ],
+        "0.4": [
+         -95.2628,
+         0,
+         0
+        ],
+        "0.5": [
+         -55,
+         0,
+         0
+        ],
+        "0.6": [
+         0,
+         0,
+         0
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "client_entity": {
+   "format_version": "1.10.0",
+   "minecraft:client_entity": {
+    "description": {
+     "identifier": "qol:ant_queen",
+     "materials": {
+      "default": "entity_alphatest"
+     },
+     "textures": {
+      "default": "textures/entity/qol_ant_queen"
+     },
+     "geometry": {
+      "default": "geometry.qol_ant_queen"
+     },
+     "animations": {
+      "walk": "animation.qol_ant_queen.walk",
+      "attack": "animation.qol_ant_queen.attack"
+     },
+     "scripts": {
+      "animate": [
+       {
+        "walk": "query.modified_move_speed > 0.01"
+       },
+       {
+        "attack": "variable.attack_time > 0.0"
+       }
+      ]
+     },
+     "render_controllers": [
+      "controller.render.default"
+     ]
+    }
+   }
+  }
+ },
+ "model": {
+  "bones": [
+   {
+    "id": 19,
+    "name": "body",
+    "parent": null,
+    "pivot": [
+     9,
+     0,
+     -6
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "walk": "tail",
+    "atk": "lunge",
+    "cubes": [
+     {
+      "o": [
+       2,
+       0,
+       -11
+      ],
+      "s": [
+       14,
+       16,
+       21
+      ],
+      "uv": [
+       0,
+       0
+      ],
+      "inf": 0,
+      "m": false
+     },
+     {
+      "o": [
+       7,
+       13,
+       -11
+      ],
+      "s": [
+       4,
+       8,
+       4
+      ],
+      "uv": [
+       70,
+       0
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ]
+   },
+   {
+    "id": 22,
+    "name": "body_segment2",
+    "parent": 19,
+    "pivot": [
+     9,
+     0,
+     13
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "walk": "tail",
+    "atk": "none",
+    "cubes": [
+     {
+      "o": [
+       3,
+       0,
+       8
+      ],
+      "s": [
+       12,
+       15,
+       14
+      ],
+      "uv": [
+       166,
+       8
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ]
+   },
+   {
+    "id": 23,
+    "name": "body_segment3",
+    "parent": 22,
+    "pivot": [
+     9,
+     0,
+     26
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "walk": "tail",
+    "atk": "none",
+    "cubes": [
+     {
+      "o": [
+       5,
+       0,
+       21
+      ],
+      "s": [
+       8,
+       13,
+       12
+      ],
+      "uv": [
+       86,
+       0
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ]
+   },
+   {
+    "id": 24,
+    "name": "torso",
+    "parent": 19,
+    "pivot": [
+     9,
+     15,
+     -6
+    ],
+    "rot": [
+     25,
+     0,
+     0
+    ],
+    "walk": "head",
+    "atk": "slam",
+    "cubes": [
+     {
+      "o": [
+       -1,
+       33,
+       -8
+      ],
+      "s": [
+       20,
+       2,
+       4
+      ],
+      "uv": [
+       166,
+       0
+      ],
+      "inf": 0,
+      "m": false
+     },
+     {
+      "o": [
+       1,
+       29,
+       -8
+      ],
+      "s": [
+       16,
+       4,
+       4
+      ],
+      "uv": [
+       214,
+       0
+      ],
+      "inf": 0,
+      "m": false
+     },
+     {
+      "o": [
+       3,
+       21,
+       -8
+      ],
+      "s": [
+       12,
+       8,
+       4
+      ],
+      "uv": [
+       254,
+       0
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ]
+   },
+   {
+    "id": 25,
+    "name": "part25",
+    "parent": 24,
+    "pivot": [
+     7,
+     40,
+     -8
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "walk": "none",
+    "atk": "lunge",
+    "cubes": [
+     {
+      "o": [
+       6,
+       38,
+       -12
+      ],
+      "s": [
+       6,
+       4,
+       18
+      ],
+      "uv": [
+       286,
+       0
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ]
+   },
+   {
+    "id": 32,
+    "name": "arm_l",
+    "parent": 24,
+    "pivot": [
+     0,
+     33,
+     -6
+    ],
+    "rot": [
+     -30,
+     -5,
+     -35
+    ],
+    "walk": "armB",
+    "atk": "armB",
+    "cubes": [
+     {
+      "o": [
+       -1,
+       21,
+       -8
+      ],
+      "s": [
+       2,
+       12,
+       4
+      ],
+      "uv": [
+       334,
+       0
+      ],
+      "inf": 0,
+      "m": true
+     }
+    ]
+   },
+   {
+    "id": 33,
+    "name": "arm_lower_l",
+    "parent": 32,
+    "pivot": [
+     0,
+     21,
+     -6
+    ],
+    "rot": [
+     -20,
+     0,
+     0
+    ],
+    "walk": "elbowB",
+    "atk": "none",
+    "cubes": [
+     {
+      "o": [
+       -1,
+       9,
+       -8
+      ],
+      "s": [
+       2,
+       12,
+       4
+      ],
+      "uv": [
+       346,
+       0
+      ],
+      "inf": 0,
+      "m": true
+     }
+    ]
+   },
+   {
+    "id": 36,
+    "name": "head",
+    "parent": 25,
+    "pivot": [
+     9,
+     37.5,
+     -9
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "walk": "none",
+    "atk": "none",
+    "cubes": [
+     {
+      "o": [
+       5,
+       37.5,
+       -13
+      ],
+      "s": [
+       8,
+       5.5,
+       8
+      ],
+      "uv": [
+       382,
+       0
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ]
+   },
+   {
+    "id": 37,
+    "name": "jaw",
+    "parent": 36,
+    "pivot": [
+     9,
+     37.5,
+     -6
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "walk": "none",
+    "atk": "jaw",
+    "cubes": [
+     {
+      "o": [
+       5,
+       35,
+       -13
+      ],
+      "s": [
+       8,
+       2.5,
+       7
+      ],
+      "uv": [
+       414,
+       0
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ]
+   },
+   {
+    "id": 39,
+    "name": "arm_r",
+    "parent": 24,
+    "pivot": [
+     18,
+     33,
+     -6
+    ],
+    "rot": [
+     -30,
+     5,
+     35
+    ],
+    "cubes": [
+     {
+      "o": [
+       17,
+       21,
+       -8
+      ],
+      "s": [
+       2,
+       12,
+       4
+      ],
+      "uv": [
+       334,
+       0
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ],
+    "walk": "armA",
+    "atk": "armA"
+   },
+   {
+    "id": 40,
+    "name": "arm_lower_r",
+    "parent": 39,
+    "pivot": [
+     18,
+     21,
+     -6
+    ],
+    "rot": [
+     -20,
+     0,
+     0
+    ],
+    "cubes": [
+     {
+      "o": [
+       17,
+       9,
+       -8
+      ],
+      "s": [
+       2,
+       12,
+       4
+      ],
+      "uv": [
+       346,
+       0
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ],
+    "walk": "elbowA",
+    "atk": "none"
+   },
+   {
+    "id": 41,
+    "name": "body_segment4",
+    "parent": 23,
+    "pivot": [
+     9,
+     0,
+     37
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "cubes": [
+     {
+      "o": [
+       6,
+       0,
+       32
+      ],
+      "s": [
+       6,
+       9,
+       10
+      ],
+      "uv": [
+       444,
+       0
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ],
+    "walk": "tail",
+    "atk": "none"
+   }
+  ]
+ }
+}

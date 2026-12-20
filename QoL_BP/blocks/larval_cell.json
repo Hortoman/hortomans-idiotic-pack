@@ -1,0 +1,99 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "qol:larval_cell",
+      "menu_category": {
+        "category": "nature"
+      },
+      "states": {
+        "qol:holes": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "qol:larvae": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.qol_larval_cell",
+        "bone_visibility": {
+          "cell1": "q.block_state('qol:holes') >= 1",
+          "larva1": "q.block_state('qol:larvae') >= 1",
+          "cell2": "q.block_state('qol:holes') >= 2",
+          "larva2": "q.block_state('qol:larvae') >= 2",
+          "cell3": "q.block_state('qol:holes') >= 3",
+          "larva3": "q.block_state('qol:larvae') >= 3",
+          "cell4": "q.block_state('qol:holes') >= 4",
+          "larva4": "q.block_state('qol:larvae') >= 4"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "qol_larval_cell",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -5,
+          0,
+          -5
+        ],
+        "size": [
+          10,
+          4,
+          10
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -6,
+          0,
+          -6
+        ],
+        "size": [
+          12,
+          6,
+          12
+        ]
+      },
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "allowed_faces": [
+              "up"
+            ],
+            "block_filter": [
+              "minecraft:dirt",
+              "minecraft:grass_block",
+              "minecraft:podzol",
+              "minecraft:coarse_dirt",
+              "minecraft:rooted_dirt",
+              "minecraft:mycelium",
+              "minecraft:moss_block",
+              "minecraft:mud"
+            ]
+          }
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.3
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#5f3e24",
+      "minecraft:loot": "loot_tables/blocks/larval_cell.json"
+    }
+  }
+}

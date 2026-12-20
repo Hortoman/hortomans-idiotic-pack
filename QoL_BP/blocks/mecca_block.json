@@ -1,0 +1,35 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "qol:mecca_block",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.qol_mecca",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "qol_mecca_body",
+          "render_method": "opaque"
+        },
+        "ring": {
+          "texture": "qol_mecca_ring",
+          "render_method": "opaque"
+        },
+        "body": {
+          "texture": "qol_mecca_body",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 20
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 1200
+      },
+      "minecraft:map_color": "#14101e"
+    }
+  }
+}
