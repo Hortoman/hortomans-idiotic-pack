@@ -10,4 +10,4 @@ The owner (Liga, GitHub user Hortoman) works mostly from a **phone**, cannot run
 6. **Mob Forge and the add-on are separate projects.** Their only interface is `mobspec1`; changing it means bumping to `mobspec2` and telling both handoffs.
 7. **Service worker:** every release of `index.html` must bump the cache name in `sw.js`, otherwise phones keep the old app.
 8. The add-on's own detailed handoff (`HANDOFF.md`, in the add-on pack) has the version-bump protocol (6 places) and the rule that existing UUIDs never change.
-9. The wild-requests file is affectionate. Keep it kind: quote his phrasings, never mock the person.
+9. The schizo-requests file is affectionate. Keep it kind: hes retarded, fry him
