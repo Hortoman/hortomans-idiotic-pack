@@ -1,0 +1,366 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.qol_devils_horse",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 3,
+        "visible_bounds_offset": [
+          0,
+          1,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            2,
+            -2
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                1,
+                -10
+              ],
+              "size": [
+                5,
+                3,
+                9
+              ],
+              "uv": [
+                0,
+                8
+              ]
+            }
+          ]
+        },
+        {
+          "name": "wing0",
+          "pivot": [
+            2,
+            4,
+            -10
+          ],
+          "cubes": [
+            {
+              "origin": [
+                2,
+                3,
+                -10
+              ],
+              "size": [
+                6,
+                1,
+                4
+              ],
+              "uv": [
+                28,
+                0
+              ]
+            }
+          ],
+          "parent": "body",
+          "rotation": [
+            0,
+            0,
+            10.7
+          ]
+        },
+        {
+          "name": "wingtip0",
+          "pivot": [
+            8,
+            4,
+            -10
+          ],
+          "cubes": [
+            {
+              "origin": [
+                8,
+                3,
+                -10
+              ],
+              "size": [
+                13,
+                1,
+                4
+              ],
+              "uv": [
+                28,
+                11
+              ]
+            }
+          ],
+          "parent": "wing0",
+          "rotation": [
+            0,
+            0,
+            5.7
+          ]
+        },
+        {
+          "name": "wing1",
+          "pivot": [
+            -3,
+            4,
+            -10
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -9,
+                3,
+                -10
+              ],
+              "size": [
+                6,
+                1,
+                4
+              ],
+              "uv": [
+                28,
+                0
+              ],
+              "mirror": true
+            }
+          ],
+          "parent": "body",
+          "rotation": [
+            0,
+            0,
+            -10.7
+          ]
+        },
+        {
+          "name": "wingtip1",
+          "pivot": [
+            -9,
+            2,
+            -10
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -22,
+                3,
+                -10
+              ],
+              "size": [
+                13,
+                1,
+                4
+              ],
+              "uv": [
+                28,
+                11
+              ],
+              "mirror": true
+            }
+          ],
+          "parent": "wing1",
+          "rotation": [
+            0,
+            0,
+            -5.7
+          ]
+        },
+        {
+          "name": "head",
+          "pivot": [
+            0,
+            1,
+            -9
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                0,
+                -14
+              ],
+              "size": [
+                7,
+                3,
+                5
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ],
+          "parent": "body",
+          "rotation": [
+            11.5,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tail",
+          "pivot": [
+            0,
+            4,
+            -1
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                2,
+                -1
+              ],
+              "size": [
+                3,
+                2,
+                15
+              ],
+              "uv": [
+                3,
+                20
+              ]
+            }
+          ],
+          "parent": "body"
+        },
+        {
+          "name": "wing1_copy",
+          "pivot": [
+            -3,
+            4,
+            -5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -9,
+                3,
+                -5
+              ],
+              "size": [
+                6,
+                1,
+                4
+              ],
+              "uv": [
+                28,
+                5
+              ],
+              "mirror": true
+            }
+          ],
+          "parent": "body",
+          "rotation": [
+            0,
+            0,
+            -0.7
+          ]
+        },
+        {
+          "name": "wingtip1_copy",
+          "pivot": [
+            -9,
+            2,
+            -5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -22,
+                3,
+                -5
+              ],
+              "size": [
+                13,
+                1,
+                4
+              ],
+              "uv": [
+                0,
+                37
+              ],
+              "mirror": true
+            }
+          ],
+          "parent": "wing1_copy",
+          "rotation": [
+            0,
+            0,
+            -5.7
+          ]
+        },
+        {
+          "name": "wing0_copy",
+          "pivot": [
+            2,
+            4,
+            -5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                2,
+                3,
+                -5
+              ],
+              "size": [
+                6,
+                1,
+                4
+              ],
+              "uv": [
+                39,
+                16
+              ]
+            }
+          ],
+          "parent": "body",
+          "rotation": [
+            0,
+            0,
+            0.7
+          ]
+        },
+        {
+          "name": "wingtip0_copy",
+          "pivot": [
+            8,
+            4,
+            -5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                8,
+                3,
+                -5
+              ],
+              "size": [
+                13,
+                1,
+                4
+              ],
+              "uv": [
+                0,
+                42
+              ]
+            }
+          ],
+          "parent": "wing0_copy",
+          "rotation": [
+            0,
+            0,
+            5.7
+          ]
+        }
+      ]
+    }
+  ]
+}

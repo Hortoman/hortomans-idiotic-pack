@@ -67,7 +67,7 @@
       },
       "minecraft:timer": {
         "looping": false,
-        "time": 3.0,
+        "time": 1.5,
         "time_down_event": {
           "event": "qol:despawn"
         }

@@ -15,15 +15,15 @@
         ]
       },
       "minecraft:health": {
-        "value": 10,
-        "max": 10
+        "value": 8,
+        "max": 8
       },
       "minecraft:collision_box": {
         "width": 0.4,
         "height": 0.75
       },
       "minecraft:movement": {
-        "value": 0.28
+        "value": 0.36
       },
       "minecraft:nameable": {},
       "minecraft:breathable": {
@@ -52,8 +52,8 @@
         "avoid_damage_blocks": true,
         "can_pass_doors": true
       },
-      "minecraft:shooter": {
-        "def": "qol:laser_blue"
+      "minecraft:attack": {
+        "damage": 2
       },
       "minecraft:behavior.hurt_by_target": {
         "priority": 1
@@ -74,12 +74,10 @@
           }
         ]
       },
-      "minecraft:behavior.ranged_attack": {
+      "minecraft:behavior.melee_attack": {
         "priority": 3,
-        "speed_multiplier": 1.0,
-        "attack_interval_min": 1.5,
-        "attack_interval_max": 3.0,
-        "attack_radius": 16
+        "speed_multiplier": 1.2,
+        "track_target": true
       },
       "minecraft:behavior.look_at_player": {
         "priority": 8,

@@ -3,19 +3,15 @@
 How this works: every pending feature, task and question lives here. Write your answer under **Your answer:** (you can edit this file on GitHub from the phone) and I read it at the start of the next session, so nobody needs to scroll through chat. Done items move to the bottom.
 
 ## Waiting on you
-1. **Merge PR #1 on Mob-forge-1.x** (the docs). One tap.
-   Your answer:
-2. **Kippa**: if the icon or the clothing behaviour is still wrong in 2.5.0, one screenshot of Settings > Creator > Content Log GUI.
-   Your answer:
-3. **The "devil's horse" (damselfly) model** you mentioned: send it as a Mob Forge `.mobspec.json` (or a picture) and I add it to the custom model list.
-   Your answer:
-4. **Dragonfly model for the water lurker**: send it, or say it is the same file as the damselfly.
-   Your answer:
-5. **Test round for 2.4.0 / 2.5.0** (the checklist is in `QoL_BP/docs/PENDING.md`, "TEST CHECKLIST"). Tell me "im going to test, remind me what" and I list everything.
+1. **Test 2.6.0**, necklace FIRST (see `QoL_BP/docs/PENDING.md`, "TEST CHECKLIST"). Tell me "im going to test, remind me what" and I list everything.
    Your answer / results:
+2. **Kippa** (rebuilt in 2.6.0): if the icon or the clothing behaviour is still wrong, one screenshot of Settings > Creator > Content Log GUI.
+   Your answer:
+3. **Foreskin Painting**: wall placement is by script and the hitbox is 1 block (a limit of Bedrock entities). Fine, or do you want only certain sizes?
+   Your answer:
 
 ## Questions I need decided
-6. **Which other mob uses the laser arrows** ("another mob will also use the custom laser arrows")?
+6. **Skull picture** (parked): which moments exactly (lurker spawn, bad Baal endings), and send a picture I may keep in the repo (the Shutterstock one is watermarked and stays out).
    Your answer:
 7. **PORNHUB event**: you said I will build it in the end. It stays parked until you send me the spec: what happens, what it looks like, how rude.
    Your answer:
@@ -25,15 +21,16 @@ How this works: every pending feature, task and question lives here. Write your 
    Your answer:
 
 ## Pending features (mine to do)
-10. **Mob Forge: separate selector for our custom mobs**, auto-listing the newest version of each model (in progress).
-11. **A reliable model-from-picture workflow**: `tools/` kit with a measure-and-compare loop (reference picture next to a Mob Forge render), sub-box detail passes (rounded heads, fingers, bark knots). The first version exists as `QoL_BP/make_mobs.py`; the model quality still needs another pass with sub-boxes.
-12. **Stone lurker** and the **water lurker** (dragonfly), only if the lurker test works.
-13. Kippa: icon and clothing (two blind fixes shipped in 2.4.0; the Content Log decides).
+11. **Model-from-picture kit**: first version done (`tools/img2mob/`, 3 views, measured accuracy in `QoL_BP/docs/REVERSE_ENGINEERING.md`). Ideas parked: half-resolution boxes (`res 0.5`), more views.
+12. **Stone lurker** (the water lurker is the devil's horse now), only if the lurker test works.
+    Pre-existing failing mock tests (not touched, not asked): `days_test` and `leap_events_test` expect the old menu layout.
+13. Necklace plan B if the totem clone cannot save you: trigger at 'health <= 2 after a hit' (not exact) or move to a newer script API with a before-hurt event.
 14. Mob Forge parked plan V1 to V3 (vanilla rest poses, state selector).
 15. Black Sabbath sound; Babel tuning (mob counts, loot) after you have seen it.
 16. FEATURES.md pictures from inside the game (needs your screenshots: send any and I add them).
 
 ## Done
+- 2.6.0: painting, necklace, devil's horse (Mob Forge custom list), lasers, lurkers, flat idiot, Kippa rebuilt, img2mob kit, repo cleanup.
 - 2.5.0: aliens, tree lurker, lasers, idiots, event timer in the HUD, Dead Bat drop.
 - 2.4.0: meter top right, QoL menu, events out of Beta, music follows, texts, flashes.
 - 2.3.x: populated Babel, one event timer, Baal heartbeat, recipes work.

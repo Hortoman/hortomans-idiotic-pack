@@ -1,0 +1,40 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.qol_painting": {
+      "arrays": {
+        "geometries": {
+          "Array.geo": [
+            "Geometry.v0",
+            "Geometry.v1",
+            "Geometry.v2",
+            "Geometry.v3",
+            "Geometry.v4",
+            "Geometry.v5",
+            "Geometry.v6"
+          ]
+        },
+        "textures": {
+          "Array.tex": [
+            "Texture.v0",
+            "Texture.v1",
+            "Texture.v2",
+            "Texture.v3",
+            "Texture.v4",
+            "Texture.v5",
+            "Texture.v6"
+          ]
+        }
+      },
+      "geometry": "Array.geo[query.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tex[query.variant]"
+      ]
+    }
+  }
+}

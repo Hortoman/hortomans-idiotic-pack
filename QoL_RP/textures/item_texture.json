@@ -23,53 +23,14 @@
     "qol_dark_pact": {
       "textures": "textures/items/qol_dark_pact"
     },
-    "qol_kippa_icon": {
-      "textures": "textures/items/qol_kippa_icon"
+    "qol_kippa": {
+      "textures": "textures/items/qol_kippa"
     },
-    "qol_kippa_icon_black": {
-      "textures": "textures/items/qol_kippa_icon_black"
+    "qol_foreskin_painting": {
+      "textures": "textures/items/qol_foreskin_painting"
     },
-    "qol_kippa_icon_blue": {
-      "textures": "textures/items/qol_kippa_icon_blue"
-    },
-    "qol_kippa_icon_brown": {
-      "textures": "textures/items/qol_kippa_icon_brown"
-    },
-    "qol_kippa_icon_cyan": {
-      "textures": "textures/items/qol_kippa_icon_cyan"
-    },
-    "qol_kippa_icon_gray": {
-      "textures": "textures/items/qol_kippa_icon_gray"
-    },
-    "qol_kippa_icon_green": {
-      "textures": "textures/items/qol_kippa_icon_green"
-    },
-    "qol_kippa_icon_light_blue": {
-      "textures": "textures/items/qol_kippa_icon_light_blue"
-    },
-    "qol_kippa_icon_light_gray": {
-      "textures": "textures/items/qol_kippa_icon_light_gray"
-    },
-    "qol_kippa_icon_lime": {
-      "textures": "textures/items/qol_kippa_icon_lime"
-    },
-    "qol_kippa_icon_magenta": {
-      "textures": "textures/items/qol_kippa_icon_magenta"
-    },
-    "qol_kippa_icon_orange": {
-      "textures": "textures/items/qol_kippa_icon_orange"
-    },
-    "qol_kippa_icon_pink": {
-      "textures": "textures/items/qol_kippa_icon_pink"
-    },
-    "qol_kippa_icon_purple": {
-      "textures": "textures/items/qol_kippa_icon_purple"
-    },
-    "qol_kippa_icon_red": {
-      "textures": "textures/items/qol_kippa_icon_red"
-    },
-    "qol_kippa_icon_yellow": {
-      "textures": "textures/items/qol_kippa_icon_yellow"
+    "qol_foreskin_necklace": {
+      "textures": "textures/items/qol_foreskin_necklace"
     }
   }
 }

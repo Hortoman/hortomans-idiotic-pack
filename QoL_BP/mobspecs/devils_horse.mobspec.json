@@ -1,0 +1,1327 @@
+{
+ "format": "mobspec1",
+ "name": "devils_horse",
+ "stats": {
+  "health": 8,
+  "damage": 1,
+  "speed": 0.2,
+  "kh": 8,
+  "kv": 0.6,
+  "move": "walk"
+ },
+ "texture": {
+  "width": 64,
+  "height": 64,
+  "png": "data:image/png;base64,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"
+ },
+ "files": {
+  "geometry": {
+   "format_version": "1.12.0",
+   "minecraft:geometry": [
+    {
+     "description": {
+      "identifier": "geometry.qol_devils_horse",
+      "texture_width": 64,
+      "texture_height": 64,
+      "visible_bounds_width": 4,
+      "visible_bounds_height": 3,
+      "visible_bounds_offset": [
+       0,
+       1,
+       0
+      ]
+     },
+     "bones": [
+      {
+       "name": "body",
+       "pivot": [
+        0,
+        24,
+        0
+       ],
+       "cubes": [
+        {
+         "origin": [
+          -3,
+          23,
+          -8
+         ],
+         "size": [
+          5,
+          3,
+          9
+         ],
+         "uv": [
+          0,
+          8
+         ]
+        }
+       ]
+      },
+      {
+       "name": "wing0",
+       "pivot": [
+        2,
+        26,
+        -8
+       ],
+       "cubes": [
+        {
+         "origin": [
+          2,
+          25,
+          -8
+         ],
+         "size": [
+          6,
+          1,
+          4
+         ],
+         "uv": [
+          28,
+          0
+         ]
+        }
+       ],
+       "parent": "body",
+       "rotation": [
+        0,
+        0,
+        10.7
+       ]
+      },
+      {
+       "name": "wingtip0",
+       "pivot": [
+        8,
+        26,
+        -8
+       ],
+       "cubes": [
+        {
+         "origin": [
+          8,
+          25,
+          -8
+         ],
+         "size": [
+          13,
+          1,
+          4
+         ],
+         "uv": [
+          28,
+          11
+         ]
+        }
+       ],
+       "parent": "wing0",
+       "rotation": [
+        0,
+        0,
+        5.7
+       ]
+      },
+      {
+       "name": "wing1",
+       "pivot": [
+        -3,
+        26,
+        -8
+       ],
+       "cubes": [
+        {
+         "origin": [
+          -9,
+          25,
+          -8
+         ],
+         "size": [
+          6,
+          1,
+          4
+         ],
+         "uv": [
+          28,
+          0
+         ],
+         "mirror": true
+        }
+       ],
+       "parent": "body",
+       "rotation": [
+        0,
+        0,
+        -10.7
+       ]
+      },
+      {
+       "name": "wingtip1",
+       "pivot": [
+        -9,
+        24,
+        -8
+       ],
+       "cubes": [
+        {
+         "origin": [
+          -22,
+          25,
+          -8
+         ],
+         "size": [
+          13,
+          1,
+          4
+         ],
+         "uv": [
+          28,
+          11
+         ],
+         "mirror": true
+        }
+       ],
+       "parent": "wing1",
+       "rotation": [
+        0,
+        0,
+        -5.7
+       ]
+      },
+      {
+       "name": "head",
+       "pivot": [
+        0,
+        23,
+        -7
+       ],
+       "cubes": [
+        {
+         "origin": [
+          -4,
+          22,
+          -12
+         ],
+         "size": [
+          7,
+          3,
+          5
+         ],
+         "uv": [
+          0,
+          0
+         ]
+        }
+       ],
+       "parent": "body",
+       "rotation": [
+        11.5,
+        0,
+        0
+       ]
+      },
+      {
+       "name": "tail",
+       "pivot": [
+        0,
+        26,
+        1
+       ],
+       "cubes": [
+        {
+         "origin": [
+          -2,
+          24,
+          1
+         ],
+         "size": [
+          3,
+          2,
+          15
+         ],
+         "uv": [
+          3,
+          20
+         ]
+        }
+       ],
+       "parent": "body"
+      },
+      {
+       "name": "wing1_copy",
+       "pivot": [
+        -3,
+        26,
+        -3
+       ],
+       "cubes": [
+        {
+         "origin": [
+          -9,
+          25,
+          -3
+         ],
+         "size": [
+          6,
+          1,
+          4
+         ],
+         "uv": [
+          28,
+          5
+         ],
+         "mirror": true
+        }
+       ],
+       "parent": "body",
+       "rotation": [
+        0,
+        0,
+        -0.7
+       ]
+      },
+      {
+       "name": "wingtip1_copy",
+       "pivot": [
+        -9,
+        24,
+        -3
+       ],
+       "cubes": [
+        {
+         "origin": [
+          -22,
+          25,
+          -3
+         ],
+         "size": [
+          13,
+          1,
+          4
+         ],
+         "uv": [
+          0,
+          37
+         ],
+         "mirror": true
+        }
+       ],
+       "parent": "wing1_copy",
+       "rotation": [
+        0,
+        0,
+        -5.7
+       ]
+      },
+      {
+       "name": "wing0_copy",
+       "pivot": [
+        2,
+        26,
+        -3
+       ],
+       "cubes": [
+        {
+         "origin": [
+          2,
+          25,
+          -3
+         ],
+         "size": [
+          6,
+          1,
+          4
+         ],
+         "uv": [
+          39,
+          16
+         ]
+        }
+       ],
+       "parent": "body",
+       "rotation": [
+        0,
+        0,
+        0.7
+       ]
+      },
+      {
+       "name": "wingtip0_copy",
+       "pivot": [
+        8,
+        26,
+        -3
+       ],
+       "cubes": [
+        {
+         "origin": [
+          8,
+          25,
+          -3
+         ],
+         "size": [
+          13,
+          1,
+          4
+         ],
+         "uv": [
+          0,
+          42
+         ]
+        }
+       ],
+       "parent": "wing0_copy",
+       "rotation": [
+        0,
+        0,
+        5.7
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "animation": {
+   "format_version": "1.8.0",
+   "animations": {
+    "animation.qol_devils_horse.walk": {
+     "loop": true,
+     "animation_length": 1,
+     "bones": {
+      "wing0": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.125": [
+         0,
+         0,
+         35
+        ],
+        "0.25": [
+         0,
+         0,
+         0
+        ],
+        "0.375": [
+         0,
+         0,
+         -35
+        ],
+        "0.5": [
+         0,
+         0,
+         0
+        ],
+        "0.625": [
+         0,
+         0,
+         35
+        ],
+        "0.75": [
+         0,
+         0,
+         0
+        ],
+        "0.875": [
+         0,
+         0,
+         -35
+        ],
+        "1.0": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "wingtip0": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.125": [
+         0,
+         0,
+         35
+        ],
+        "0.25": [
+         0,
+         0,
+         0
+        ],
+        "0.375": [
+         0,
+         0,
+         -35
+        ],
+        "0.5": [
+         0,
+         0,
+         0
+        ],
+        "0.625": [
+         0,
+         0,
+         35
+        ],
+        "0.75": [
+         0,
+         0,
+         0
+        ],
+        "0.875": [
+         0,
+         0,
+         -35
+        ],
+        "1.0": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "wing1": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.125": [
+         0,
+         0,
+         35
+        ],
+        "0.25": [
+         0,
+         0,
+         0
+        ],
+        "0.375": [
+         0,
+         0,
+         -35
+        ],
+        "0.5": [
+         0,
+         0,
+         0
+        ],
+        "0.625": [
+         0,
+         0,
+         35
+        ],
+        "0.75": [
+         0,
+         0,
+         0
+        ],
+        "0.875": [
+         0,
+         0,
+         -35
+        ],
+        "1.0": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "wingtip1": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.125": [
+         0,
+         0,
+         35
+        ],
+        "0.25": [
+         0,
+         0,
+         0
+        ],
+        "0.375": [
+         0,
+         0,
+         -35
+        ],
+        "0.5": [
+         0,
+         0,
+         0
+        ],
+        "0.625": [
+         0,
+         0,
+         35
+        ],
+        "0.75": [
+         0,
+         0,
+         0
+        ],
+        "0.875": [
+         0,
+         0,
+         -35
+        ],
+        "1.0": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "head": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.125": [
+         0,
+         9.8995,
+         0
+        ],
+        "0.25": [
+         0,
+         14,
+         0
+        ],
+        "0.375": [
+         0,
+         9.8995,
+         0
+        ],
+        "0.5": [
+         0,
+         0,
+         0
+        ],
+        "0.625": [
+         0,
+         -9.8995,
+         0
+        ],
+        "0.75": [
+         0,
+         -14,
+         0
+        ],
+        "0.875": [
+         0,
+         -9.8995,
+         0
+        ],
+        "1.0": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "wing1_copy": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.125": [
+         0,
+         0,
+         35
+        ],
+        "0.25": [
+         0,
+         0,
+         0
+        ],
+        "0.375": [
+         0,
+         0,
+         -35
+        ],
+        "0.5": [
+         0,
+         0,
+         0
+        ],
+        "0.625": [
+         0,
+         0,
+         35
+        ],
+        "0.75": [
+         0,
+         0,
+         0
+        ],
+        "0.875": [
+         0,
+         0,
+         -35
+        ],
+        "1.0": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "wingtip1_copy": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.125": [
+         0,
+         0,
+         35
+        ],
+        "0.25": [
+         0,
+         0,
+         0
+        ],
+        "0.375": [
+         0,
+         0,
+         -35
+        ],
+        "0.5": [
+         0,
+         0,
+         0
+        ],
+        "0.625": [
+         0,
+         0,
+         35
+        ],
+        "0.75": [
+         0,
+         0,
+         0
+        ],
+        "0.875": [
+         0,
+         0,
+         -35
+        ],
+        "1.0": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "wing0_copy": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.125": [
+         0,
+         0,
+         35
+        ],
+        "0.25": [
+         0,
+         0,
+         0
+        ],
+        "0.375": [
+         0,
+         0,
+         -35
+        ],
+        "0.5": [
+         0,
+         0,
+         0
+        ],
+        "0.625": [
+         0,
+         0,
+         35
+        ],
+        "0.75": [
+         0,
+         0,
+         0
+        ],
+        "0.875": [
+         0,
+         0,
+         -35
+        ],
+        "1.0": [
+         0,
+         0,
+         0
+        ]
+       }
+      },
+      "wingtip0_copy": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.125": [
+         0,
+         0,
+         35
+        ],
+        "0.25": [
+         0,
+         0,
+         0
+        ],
+        "0.375": [
+         0,
+         0,
+         -35
+        ],
+        "0.5": [
+         0,
+         0,
+         0
+        ],
+        "0.625": [
+         0,
+         0,
+         35
+        ],
+        "0.75": [
+         0,
+         0,
+         0
+        ],
+        "0.875": [
+         0,
+         0,
+         -35
+        ],
+        "1.0": [
+         0,
+         0,
+         0
+        ]
+       }
+      }
+     }
+    },
+    "animation.qol_devils_horse.attack": {
+     "loop": false,
+     "animation_length": 0.6,
+     "bones": {
+      "head": {
+       "rotation": {
+        "0.0": [
+         0,
+         0,
+         0
+        ],
+        "0.1": [
+         17.5,
+         0,
+         0
+        ],
+        "0.2": [
+         30.3109,
+         0,
+         0
+        ],
+        "0.3": [
+         35,
+         0,
+         0
+        ],
+        "0.4": [
+         30.3109,
+         0,
+         0
+        ],
+        "0.5": [
+         17.5,
+         0,
+         0
+        ],
+        "0.6": [
+         0,
+         0,
+         0
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "client_entity": {
+   "format_version": "1.10.0",
+   "minecraft:client_entity": {
+    "description": {
+     "identifier": "qol:devils_horse",
+     "materials": {
+      "default": "entity_alphatest"
+     },
+     "textures": {
+      "default": "textures/entity/qol_devils_horse"
+     },
+     "geometry": {
+      "default": "geometry.qol_devils_horse"
+     },
+     "animations": {
+      "walk": "animation.qol_devils_horse.walk",
+      "attack": "animation.qol_devils_horse.attack"
+     },
+     "scripts": {
+      "animate": [
+       {
+        "walk": "query.modified_move_speed > 0.01"
+       },
+       {
+        "attack": "variable.attack_time > 0.0"
+       }
+      ]
+     },
+     "render_controllers": [
+      "controller.render.default"
+     ]
+    }
+   }
+  }
+ },
+ "model": {
+  "bones": [
+   {
+    "id": 21,
+    "name": "body",
+    "parent": null,
+    "pivot": [
+     0,
+     24,
+     0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "walk": "none",
+    "atk": "none",
+    "cubes": [
+     {
+      "o": [
+       -3,
+       23,
+       -8
+      ],
+      "s": [
+       5,
+       3,
+       9
+      ],
+      "uv": [
+       0,
+       8
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ]
+   },
+   {
+    "id": 22,
+    "name": "wing0",
+    "parent": 21,
+    "pivot": [
+     2,
+     26,
+     -8
+    ],
+    "rot": [
+     0,
+     0,
+     10.7
+    ],
+    "walk": "flapR",
+    "atk": "none",
+    "cubes": [
+     {
+      "o": [
+       2,
+       25,
+       -8
+      ],
+      "s": [
+       6,
+       1,
+       4
+      ],
+      "uv": [
+       28,
+       0
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ]
+   },
+   {
+    "id": 23,
+    "name": "wingtip0",
+    "parent": 22,
+    "pivot": [
+     8,
+     26,
+     -8
+    ],
+    "rot": [
+     0,
+     0,
+     5.7
+    ],
+    "walk": "flapR",
+    "atk": "none",
+    "cubes": [
+     {
+      "o": [
+       8,
+       25,
+       -8
+      ],
+      "s": [
+       13,
+       1,
+       4
+      ],
+      "uv": [
+       28,
+       11
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ]
+   },
+   {
+    "id": 24,
+    "name": "wing1",
+    "parent": 21,
+    "pivot": [
+     -3,
+     26,
+     -8
+    ],
+    "rot": [
+     0,
+     0,
+     -10.7
+    ],
+    "walk": "flapR",
+    "atk": "none",
+    "cubes": [
+     {
+      "o": [
+       -9,
+       25,
+       -8
+      ],
+      "s": [
+       6,
+       1,
+       4
+      ],
+      "uv": [
+       28,
+       0
+      ],
+      "inf": 0,
+      "m": true
+     }
+    ]
+   },
+   {
+    "id": 25,
+    "name": "wingtip1",
+    "parent": 24,
+    "pivot": [
+     -9,
+     24,
+     -8
+    ],
+    "rot": [
+     0,
+     0,
+     -5.7
+    ],
+    "walk": "flapR",
+    "atk": "none",
+    "cubes": [
+     {
+      "o": [
+       -22,
+       25,
+       -8
+      ],
+      "s": [
+       13,
+       1,
+       4
+      ],
+      "uv": [
+       28,
+       11
+      ],
+      "inf": 0,
+      "m": true
+     }
+    ]
+   },
+   {
+    "id": 26,
+    "name": "head",
+    "parent": 21,
+    "pivot": [
+     0,
+     23,
+     -7
+    ],
+    "rot": [
+     11.5,
+     0,
+     0
+    ],
+    "walk": "head",
+    "atk": "headbutt",
+    "cubes": [
+     {
+      "o": [
+       -4,
+       22,
+       -12
+      ],
+      "s": [
+       7,
+       3,
+       5
+      ],
+      "uv": [
+       0,
+       0
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ]
+   },
+   {
+    "id": 27,
+    "name": "tail",
+    "parent": 21,
+    "pivot": [
+     0,
+     26,
+     1
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "walk": "none",
+    "atk": "none",
+    "cubes": [
+     {
+      "o": [
+       -2,
+       24,
+       1
+      ],
+      "s": [
+       3,
+       2,
+       15
+      ],
+      "uv": [
+       3,
+       20
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ]
+   },
+   {
+    "id": 28,
+    "name": "wing1_copy",
+    "parent": 21,
+    "pivot": [
+     -3,
+     26,
+     -3
+    ],
+    "rot": [
+     0,
+     0,
+     -0.7000000000000002
+    ],
+    "cubes": [
+     {
+      "o": [
+       -9,
+       25,
+       -3
+      ],
+      "s": [
+       6,
+       1,
+       4
+      ],
+      "uv": [
+       28,
+       5
+      ],
+      "inf": 0,
+      "m": true
+     }
+    ],
+    "walk": "flapR",
+    "atk": "none"
+   },
+   {
+    "id": 29,
+    "name": "wingtip1_copy",
+    "parent": 28,
+    "pivot": [
+     -9,
+     24,
+     -3
+    ],
+    "rot": [
+     0,
+     0,
+     -5.7
+    ],
+    "cubes": [
+     {
+      "o": [
+       -22,
+       25,
+       -3
+      ],
+      "s": [
+       13,
+       1,
+       4
+      ],
+      "uv": [
+       0,
+       37
+      ],
+      "inf": 0,
+      "m": true
+     }
+    ],
+    "walk": "flapR",
+    "atk": "none"
+   },
+   {
+    "id": 30,
+    "name": "wing0_copy",
+    "parent": 21,
+    "pivot": [
+     2,
+     26,
+     -3
+    ],
+    "rot": [
+     0,
+     0,
+     0.7000000000000002
+    ],
+    "cubes": [
+     {
+      "o": [
+       2,
+       25,
+       -3
+      ],
+      "s": [
+       6,
+       1,
+       4
+      ],
+      "uv": [
+       39,
+       16
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ],
+    "walk": "flapR",
+    "atk": "none"
+   },
+   {
+    "id": 31,
+    "name": "wingtip0_copy",
+    "parent": 30,
+    "pivot": [
+     8,
+     26,
+     -3
+    ],
+    "rot": [
+     0,
+     0,
+     5.7
+    ],
+    "cubes": [
+     {
+      "o": [
+       8,
+       25,
+       -3
+      ],
+      "s": [
+       13,
+       1,
+       4
+      ],
+      "uv": [
+       0,
+       42
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ],
+    "walk": "flapR",
+    "atk": "none"
+   }
+  ]
+ }
+}

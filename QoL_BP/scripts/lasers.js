@@ -1,4 +1,7 @@
 // FOR CLAUDE: read ../HANDOFF.md first. LASERS (2.5.0, owner request): `qol:laser_red / _green / _blue` are custom arrows (bare shaft, one colour, no gravity, fast) fired by the aliens.
+// 2.6.0 (owner: "i can only see a small particle and not the beam", "it seems to hit the ground as theyve only hit me while flying", "only the gun alien should shoot lasers"): the old client animation used the wrong
+// rotation expressions (the real arrow's are `-query.target_y_rotation` etc, copied from Mojang's samples), the shaft is now 2x2x40 px; a particle LINE is drawn every tick between the laser's last and current spot;
+// every red laser is RE-AIMED by script at the chest of the nearest player (`aim`), because the stock aim sent shots into the ground; only `alien_gun` fires lasers (dome / cat are melee).
 // This file: (1) the LIGHT: Bedrock has no coloured light, so a laser leaves a trail of coloured particles and carries a script-placed light block that follows it
 // (`light_block_12`, falling back to the `light_block` + state form; one warning and no light if neither exists); (2) the 5 % GUN JAM: when `qol:alien_gun` fires, 1 shot in 20
 // is eaten, the gun fizzles and he blows up (`qol:jam` event = `minecraft:explode` component group, see mob_import.py); (3) `fireLaser` for the Beta test menu.
@@ -8,7 +11,8 @@ import { warnOnce } from "./util.js";
 
 export const LASERS = { red: "qol:laser_red", green: "qol:laser_green", blue: "qol:laser_blue" };
 const LASER_IDS = Object.values(LASERS), GUN = "qol:alien_gun";
-export const JAM_CHANCE = 0.05;
+export const JAM_CHANCE = 0.05, SPEED = 3, TRAIL_STEP = 0.3, AIM_RANGE = 40;
+const last = new Map();         // entityId -> last position (for the particle line)
 const lights = new Map();       // entityId -> { dim, x, y, z }   the light block this laser placed
 const seen = new Set();         // lasers already looked at for the jam
 let lightMode = 0;              // 0 = untried, 1 = light_block_12, 2 = light_block + state, -1 = no light blocks here
@@ -32,7 +36,6 @@ function clearLight(l) {
 }
 
 export function lasersTick(tick) {
-  if (tick % 2 !== 0) return;
   const alive = new Set();
   const dims = new Set(); for (const p of world.getAllPlayers()) dims.add(p.dimension);
   for (const dim of dims) {
@@ -42,9 +45,9 @@ export function lasersTick(tick) {
         alive.add(e.id);
         let l; try { l = e.location; } catch { continue; }
         const x = Math.floor(l.x), y = Math.floor(l.y), z = Math.floor(l.z);
-        try { dim.spawnParticle(`qol:laser_trail_${color}`, l); } catch (err) { warnOnce("laser-trail", err); }
-        if (!seen.has(e.id)) { seen.add(e.id); try { jamCheck(e, dim); } catch (err) { warnOnce("laser-jam", err); } }
-        if (lightMode === -1) continue;
+        if (!seen.has(e.id)) { seen.add(e.id); let jammed = false; try { jammed = jamCheck(e, dim); } catch (err) { warnOnce("laser-jam", err); } if (jammed) continue; try { aim(e, dim); } catch (err) { warnOnce("laser-aim", err); } try { l = e.location; } catch { continue; } }
+        trail(dim, color, e.id, l);
+        if (lightMode === -1 || tick % 2 !== 0) continue;
         const old = lights.get(e.id);
         if (old && old.x === x && old.y === y && old.z === z) continue;
         if (setLight(dim, x, y, z)) { if (old) clearLight(old); lights.set(e.id, { dim, x, y, z }); }
@@ -53,21 +56,54 @@ export function lasersTick(tick) {
   }
   for (const [id, l] of lights) if (!alive.has(id)) { clearLight(l); lights.delete(id); }
   for (const id of seen) if (!alive.has(id)) seen.delete(id);
+  for (const id of last.keys()) if (!alive.has(id)) last.delete(id);
 }
 
 // a laser that has just appeared: if the gun alien shot it, 5 % of the time it jams
 function jamCheck(laser, dim) {
-  if (laser.typeId !== LASERS.red || Math.random() >= JAM_CHANCE) return;
+  if (laser.typeId !== LASERS.red || Math.random() >= JAM_CHANCE) return false;
+  let owner; try { owner = laser.getComponent("minecraft:projectile")?.owner; } catch { /* property missing */ }
+  if (!owner || owner.typeId !== GUN) {
+    owner = undefined; let best = 4;
+    for (const g of dim.getEntities({ type: GUN, location: laser.location, maxDistance: 4 })) { const d = Math.hypot(g.location.x - laser.location.x, g.location.z - laser.location.z); if (d < best) { best = d; owner = g; } }
+  }
+  if (!owner) return false;
+  try { laser.remove(); } catch { /* already gone */ }
+  try { dim.spawnParticle("minecraft:basic_smoke_particle", owner.location); } catch {}
+  try { dim.runCommand(`playsound random.fizz @a ${owner.location.x} ${owner.location.y} ${owner.location.z} 1 0.6`); } catch {}
+  system.runTimeout(() => { try { if (owner.isValid) owner.triggerEvent("qol:jam"); } catch (e) { warnOnce("laser-jam-event", e); } }, 12);
+  return true;
+}
+
+// a dotted-line BEAM: a particle every TRAIL_STEP blocks between the last and the current position
+function trail(dim, color, id, l) {
+  const p = last.get(id); last.set(id, { x: l.x, y: l.y, z: l.z });
+  const name = `qol:laser_trail_${color}`;
+  try {
+    if (!p) { dim.spawnParticle(name, l); return; }
+    const dx = l.x - p.x, dy = l.y - p.y, dz = l.z - p.z, d = Math.hypot(dx, dy, dz), n = Math.min(24, Math.max(1, Math.round(d / TRAIL_STEP)));
+    for (let i = 1; i <= n; i++) dim.spawnParticle(name, { x: p.x + (dx * i) / n, y: p.y + (dy * i) / n, z: p.z + (dz * i) / n });
+  } catch (err) { warnOnce("laser-trail", err); }
+}
+
+// the stock aim hit the ground: point the laser at the chest of the nearest player and set its speed ourselves
+function aim(laser, dim) {
+  if (laser.typeId !== LASERS.red) return;
   let owner; try { owner = laser.getComponent("minecraft:projectile")?.owner; } catch { /* property missing */ }
   if (!owner || owner.typeId !== GUN) {
     owner = undefined; let best = 4;
     for (const g of dim.getEntities({ type: GUN, location: laser.location, maxDistance: 4 })) { const d = Math.hypot(g.location.x - laser.location.x, g.location.z - laser.location.z); if (d < best) { best = d; owner = g; } }
   }
   if (!owner) return;
-  try { laser.remove(); } catch { /* already gone */ }
-  try { dim.spawnParticle("minecraft:basic_smoke_particle", owner.location); } catch {}
-  try { dim.runCommand(`playsound random.fizz @a ${owner.location.x} ${owner.location.y} ${owner.location.z} 1 0.6`); } catch {}
-  system.runTimeout(() => { try { if (owner.isValid) owner.triggerEvent("qol:jam"); } catch (e) { warnOnce("laser-jam-event", e); } }, 12);
+  const o = owner.location, from = { x: o.x, y: o.y + 0.4, z: o.z };
+  let target, best = AIM_RANGE;
+  for (const p of dim.getPlayers({ location: o, maxDistance: AIM_RANGE })) { const d = Math.hypot(p.location.x - o.x, p.location.y - o.y, p.location.z - o.z); if (d < best) { best = d; target = p; } }
+  if (!target) return;
+  const t = target.location, dx = t.x - from.x, dy = t.y + 1.0 - from.y, dz = t.z - from.z, d = Math.hypot(dx, dy, dz) || 1;
+  const v = { x: (dx / d) * SPEED, y: (dy / d) * SPEED, z: (dz / d) * SPEED };
+  laser.teleport({ x: from.x + (dx / d) * 0.8, y: from.y + (dy / d) * 0.8, z: from.z + (dz / d) * 0.8 });
+  const proj = laser.getComponent("minecraft:projectile");
+  try { proj.shoot(v); } catch (e) { warnOnce("laser-reshoot", e); try { laser.clearVelocity(); laser.applyImpulse(v); } catch {} }
 }
 
 // Beta test: fire one laser from the player's eyes along the view direction
@@ -75,7 +111,7 @@ export function fireLaser(player, color) {
   const id = LASERS[color]; if (!id) return false;
   const h = player.getHeadLocation(), v = player.getViewDirection();
   const e = player.dimension.spawnEntity(id, { x: h.x + v.x * 1.2, y: h.y + v.y * 1.2 - 0.1, z: h.z + v.z * 1.2 });
-  try { e.getComponent("minecraft:projectile").shoot({ x: v.x * 4, y: v.y * 4, z: v.z * 4 }); } catch (err) { warnOnce("laser-shoot", err); try { e.applyImpulse({ x: v.x * 2, y: v.y * 2, z: v.z * 2 }); } catch {} }
+  try { e.getComponent("minecraft:projectile").shoot({ x: v.x * SPEED, y: v.y * SPEED, z: v.z * SPEED }); } catch (err) { warnOnce("laser-shoot", err); try { e.applyImpulse({ x: v.x * SPEED, y: v.y * SPEED, z: v.z * SPEED }); } catch {} }
   return true;
 }
 export function lasersForget() { for (const l of lights.values()) clearLight(l); lights.clear(); }

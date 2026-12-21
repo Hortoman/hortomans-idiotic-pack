@@ -18,9 +18,13 @@ PROFILES = {
     "ant_queen": dict(kind="queen", family=["qol_ant", "arthropod"], health=150, damage=0, speed=0.0, box=(2.4, 2.7), carry=False, scale=1.0, center=True),
     # 2.5.0: the three aliens (ranged, each fires its own colour of laser; the gun one jams and explodes 5% of the time, see scripts/lasers.js) and the tree lurker
     "alien_gun": dict(kind="alien", family=["qol_alien", "monster"], health=10, damage=2, speed=0.28, box=(0.35, 0.65), scale=0.55, laser="qol:laser_red", jam=True),
-    "alien_dome": dict(kind="alien", family=["qol_alien", "monster"], health=10, damage=2, speed=0.26, box=(0.4, 0.7), scale=0.55, laser="qol:laser_green"),
-    "alien_cat": dict(kind="alien", family=["qol_alien", "monster"], health=10, damage=2, speed=0.28, box=(0.4, 0.75), scale=0.5, laser="qol:laser_blue"),
-    "tree_lurker": dict(kind="lurker", family=["qol_lurker"], health=60, damage=0, speed=0.16, box=(1.3, 5.0), scale=1.0),
+    # 2.6.0 (owner: "only the gun alien should shoot lasers"): the dome alien is a slow tough MELEE brute, the cat alien a fast frail MELEE biter
+    "alien_dome": dict(kind="alien", family=["qol_alien", "monster"], health=16, damage=3, speed=0.22, box=(0.4, 0.7), scale=0.55),
+    "alien_cat": dict(kind="alien", family=["qol_alien", "monster"], health=8, damage=2, speed=0.36, box=(0.4, 0.75), scale=0.5),
+    # 2.6.0 (owner: "i want it to be a hit with a lot of knockback like golems ... it needs to shove you"): the lurkers ATTACK; scripts/lurkers.js launches whoever they hit
+    "tree_lurker": dict(kind="lurker", family=["qol_lurker", "monster"], health=60, damage=3, speed=0.2, box=(1.3, 5.0), scale=1.0),
+    # the devil's horse = damselfly = dragonfly = the water lurker (ONE mob, the owner's words): flying, same shove
+    "devils_horse": dict(kind="lurker", family=["qol_lurker", "monster"], health=12, damage=2, speed=0.3, box=(1.0, 0.6), scale=1.0, fly=True, center=True, ground=True, always_animate=True),
     "ant_larva": dict(kind="larva", family=["qol_larva", "arthropod"], health=4, damage=0, speed=0.06, box=(0.4, 0.3), carry=False, scale=1.0),
 }
 
@@ -78,7 +82,20 @@ def bp_entity(name, p):
         groups["qol:angry"] = {"minecraft:behavior.nearest_attackable_target": {"priority": 2, "must_see": False, "within_radius": 32, "reselect_targets": True,
                                "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "player"}, "max_dist": 32}]}}
         events["qol:anger"] = {"add": {"component_groups": ["qol:angry"]}}
-    if p["kind"] == "alien":   # hostile to players, keeps its distance and fires lasers (minecraft:shooter + ranged_attack, like a skeleton)
+    if p["kind"] == "alien" and not p.get("laser"):   # 2.6.0: melee alien (dome / cat): chases players and bites
+        c["minecraft:navigation.walk"] = {"can_path_over_water": False, "avoid_damage_blocks": True, "can_pass_doors": True}
+        c["minecraft:behavior.random_stroll"] = {"priority": 7, "speed_multiplier": 0.8}
+        c.update({
+            "minecraft:attack": {"damage": p["damage"]},
+            "minecraft:behavior.hurt_by_target": {"priority": 1},
+            "minecraft:behavior.nearest_attackable_target": {"priority": 2, "must_see": True, "within_radius": 20, "reselect_targets": True,
+                "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "player"}, "max_dist": 20}]},
+            "minecraft:behavior.melee_attack": {"priority": 3, "speed_multiplier": 1.2, "track_target": True},
+            "minecraft:behavior.look_at_player": {"priority": 8, "look_distance": 10, "probability": 0.02},
+            "minecraft:behavior.random_look_around": {"priority": 9},
+            "minecraft:loot": {"table": "loot_tables/entities/empty.json"},
+        })
+    if p["kind"] == "alien" and p.get("laser"):   # hostile to players, keeps its distance and fires lasers (minecraft:shooter + ranged_attack, like a skeleton)
         c["minecraft:navigation.walk"] = {"can_path_over_water": False, "avoid_damage_blocks": True, "can_pass_doors": True}
         c["minecraft:behavior.random_stroll"] = {"priority": 7, "speed_multiplier": 0.8}
         c.update({
@@ -94,14 +111,28 @@ def bp_entity(name, p):
             groups["qol:jammed"] = {"minecraft:explode": {"fuse_length": 0.6, "power": 1.2, "max_resistance": 3, "causes_fire": False, "breaks_blocks": False, "fire_affected_by_griefing": False, "destroy_affected_by_griefing": False}}
             events["qol:jam"] = {"add": {"component_groups": ["qol:jammed"]}}
         c["minecraft:loot"] = {"table": "loot_tables/entities/empty.json"}
-    if p["kind"] == "lurker":   # harmless giant: wanders, deals no damage; scripts/lurkers.js launches players who shove it
+    if p["kind"] == "lurker":   # 2.6.0: hostile giant. Its hit does `damage` and scripts/lurkers.js launches the victim like an iron golem does (big knockback, NO feather falling)
         c.pop("minecraft:behavior.float", None)
         c["minecraft:behavior.random_stroll"] = {"priority": 6, "speed_multiplier": 0.6}
         c["minecraft:navigation.walk"] = {"can_path_over_water": False, "avoid_damage_blocks": True}
         c["minecraft:knockback_resistance"] = {"value": 1.0}
-        c["minecraft:behavior.look_at_player"] = {"priority": 7, "look_distance": 12, "probability": 0.02}
-        c["minecraft:behavior.random_look_around"] = {"priority": 8}
-        c["minecraft:loot"] = {"table": "loot_tables/entities/empty.json"}
+        c.update({
+            "minecraft:attack": {"damage": p["damage"]},
+            "minecraft:behavior.hurt_by_target": {"priority": 1},
+            "minecraft:behavior.nearest_attackable_target": {"priority": 2, "must_see": False, "within_radius": 18, "reselect_targets": True,
+                "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "player"}, "max_dist": 18}]},
+            "minecraft:behavior.melee_attack": {"priority": 3, "speed_multiplier": 1.0, "track_target": True},
+            "minecraft:behavior.look_at_player": {"priority": 7, "look_distance": 12, "probability": 0.02},
+            "minecraft:behavior.random_look_around": {"priority": 8},
+            "minecraft:loot": {"table": "loot_tables/entities/empty.json"},
+        })
+        if p.get("fly"):   # the devil's horse: hovers like a bee (components copied from Mojang's bee.json sample), wanders around, dives at players
+            for k in ("minecraft:movement.basic", "minecraft:jump.static", "minecraft:navigation.walk", "minecraft:behavior.random_stroll"): c.pop(k, None)
+            c.update({"minecraft:movement.hover": {}, "minecraft:can_fly": {}, "minecraft:flying_speed": {"value": 0.2},
+                      "minecraft:jump.static": {},
+                      "minecraft:navigation.hover": {"can_path_over_water": True, "can_sink": False, "can_pass_doors": False, "can_path_from_air": True, "avoid_water": False, "avoid_damage_blocks": True, "avoid_sun": False},
+                      "minecraft:behavior.random_hover": {"priority": 6, "xz_dist": 10, "y_dist": 4, "y_offset": 0, "interval": 1, "hover_height": [1.5, 5]},
+                      "minecraft:behavior.float": {"priority": 19}})
     if p["kind"] == "larva":
         c["minecraft:navigation.walk"] = {"can_path_over_water": False, "avoid_damage_blocks": True}
         c["minecraft:loot"] = {"table": "loot_tables/entities/ant_larva.json"}
@@ -138,6 +169,19 @@ def fix_sideways_legs(spec):
             walk["bones"][name] = {"rotation": kf}; changed.append(name)
     return changed
 
+def ground_model(spec):
+    """Shift the geometry down so its lowest cube sits at y = 0 (a model that floats above its own feet would float above its hitbox). Returns the shift."""
+    g = spec["files"]["geometry"]["minecraft:geometry"][0]
+    lo = min(c["origin"][1] for b in g["bones"] for c in b["cubes"]); dy = -lo
+    if not dy: return 0
+    for b in g["bones"]:
+        b["pivot"] = [b["pivot"][0], b["pivot"][1] + dy, b["pivot"][2]]
+        for c in b["cubes"]: c["origin"] = [c["origin"][0], c["origin"][1] + dy, c["origin"][2]]
+    for b in spec["model"]["bones"]:
+        b["pivot"] = [b["pivot"][0], b["pivot"][1] + dy, b["pivot"][2]]
+        for c in b["cubes"]: c["o"] = [c["o"][0], c["o"][1] + dy, c["o"][2]]
+    return dy
+
 def center_model(spec):
     """Shift the whole geometry (cube origins and bone pivots) so its x / z extents are centred on the entity origin: the game puts the model at the
     entity's position, so an off-centre model would sit beside its own hitbox. Returns the shift."""
@@ -161,11 +205,15 @@ def convert_spec(spec):
     assert spec["format"] == "mobspec1", spec["format"]
     prof = PROFILES[name]
     if prof.get("center"): print("  recentred by", center_model(spec), "(x, z units)")
+    if prof.get("ground"): print("  grounded by", ground_model(spec), "px")
     legs = fix_sideways_legs(spec)
     if legs: print("  legs now sweep about Y (tripod gait):", ", ".join(legs))
     write(os.path.join(RP, "models", "entity", f"{name}.geo.json"), f["geometry"])
     write(os.path.join(RP, "animations", f"{name}.animation.json"), f["animation"])
     ce = f["client_entity"]
+    if prof.get("always_animate"):   # a flier flaps even when it hovers on the spot
+        for a in ce["minecraft:client_entity"]["description"].get("scripts", {}).get("animate", []):
+            if isinstance(a, dict) and "walk" in a: a["walk"] = "1.0"
     if prof.get("scale", 1.0) != 1.0: ce["minecraft:client_entity"]["description"].setdefault("scripts", {})["scale"] = str(prof["scale"])
     write(os.path.join(RP, "entity", f"{name}.entity.json"), ce)
     png = base64.b64decode(spec["texture"]["png"].split(",", 1)[1])

@@ -1,4 +1,4 @@
-// FOR CLAUDE: read ../HANDOFF.md first. THE IDIOTS (2.5.0, owner request): `qol:idiot` is the pack logo as a flat sprite (no volume, two crossed planes). One appears near a player every time he
+// FOR CLAUDE: read ../HANDOFF.md first. THE IDIOTS (2.5.0, owner request): `qol:idiot` is the pack logo as a flat sprite (no volume; 2.6.0: ONE plane, turned to face the player every 5 ticks, the owner said two planes were wrong). One appears near a player every time he
 // GAINS AN IDIOT LEVEL (idiot.js `onIdiotLevel`). They are passive and just follow him (script impulses toward the player), laugh now and then with the dumb laugh, and as soon as 10 or more
 // idiots are near one player they all GANG UP (`qol:gang_up` event: fast, melee). They are frail (4 hp, 1 damage). Each lives 2 in-game days, at most MAX_NEAR near a player.
 // NOT TESTED IN GAME: impulses as the follow method, the sprite planes, the gang-up behaviours, the spawn spot.
@@ -41,6 +41,7 @@ export function idiotsTick(tick) {
           if (d > TELEPORT_FROM) { e.teleport({ x: l.x + 2, y: l.y + 1, z: l.z + 2 }); continue; }
           if (d > FOLLOW_FROM) e.applyImpulse({ x: (dx / d) * 0.16, y: 0.04, z: (dz / d) * 0.16 });
         }
+        { const q = e.location; e.setRotation({ x: 0, y: (-Math.atan2(l.x - q.x, l.z - q.z) * 180) / Math.PI }); }   // the flat sprite always looks at the player
         if (Math.random() < 1 / 160) { p.playSound("qol.idiot_laugh", { volume: 0.5, pitch: 1.3 + Math.random() * 0.5 }); }
       } catch (err) { warnOnce("idiot-tick", err); }
     }

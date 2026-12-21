@@ -77,16 +77,16 @@ ok(EV.EVENT_IDS.includes("chocolate_rain") && EV.EVENT_IDS.includes("baal") && E
 // ---- script crafting
 { const items = []; const inv = { size: 36, getItem: (i) => items[i], setItem: (i, v) => { items[i] = v; }, addItem: (it) => { items.push({ typeId: it.typeId, amount: it.amount }); } };
   const p = mk("atheist", true); p.getComponent = (n) => (n === "minecraft:inventory" ? { container: inv } : null);
-  items[0] = { typeId: "minecraft:blue_wool", amount: 3 }; items[1] = { typeId: "minecraft:blue_wool", amount: 4 }; items[2] = { typeId: "qol:foreskin", amount: 1 };
-  const r = CR.craft(p, "kippa_blue");
-  ok(r.ok && items[0] === undefined && items[1].amount === 2 && items[2] === undefined && items.some((x) => x && x.typeId === "qol:kippa_blue"), "kippa: 5 wool + foreskin consumed across stacks, result given");
+  items[0] = { typeId: "minecraft:white_wool", amount: 3 }; items[1] = { typeId: "minecraft:white_wool", amount: 4 }; items[2] = { typeId: "qol:foreskin", amount: 1 };
+  const r = CR.craft(p, "kippa");
+  ok(r.ok && items[0] === undefined && items[1].amount === 2 && items[2] === undefined && items.some((x) => x && x.typeId === "qol:kippa"), "kippa: 5 wool + foreskin consumed across stacks, result given");
   const m = CR.craft(p, "mecca_block"); ok(!m.ok && /obsidian/.test(m.why) && /foreskin/.test(m.why), "missing ingredients are named: " + m.why);
-  ok(CR.RECIPES.length === 20 && CR.RECIPES.find((x) => x.key === "kippa_white").result === "qol:kippa", "20 recipes, white = qol:kippa");
+  ok(CR.RECIPES.length === 7 && CR.RECIPES.find((x) => x.key === "kippa").result === "qol:kippa", "7 recipes, one Kippa");
 }
 // ---- the Kippa goes on the head by using it
-{ const p = mk("atheist", true); let head = null, hand = { typeId: "qol:kippa_red" };
+{ const p = mk("atheist", true); let head = null, hand = { typeId: "qol:kippa" };
   p.getComponent = (n) => (n === "minecraft:equippable" ? { getEquipmentSlot: (s) => (s === "Head" ? { getItem: () => head, setItem: (v) => { head = v; } } : { getItem: () => hand, setItem: (v) => { hand = v; } }) } : null);
-  ok(KI.equipKippa(p) && head.typeId === "qol:kippa_red" && hand === undefined, "kippa from the hand to the empty head slot");
+  ok(KI.equipKippa(p) && head.typeId === "qol:kippa" && hand === undefined, "kippa from the hand to the empty head slot");
   head = { typeId: "minecraft:iron_helmet" }; hand = { typeId: "qol:kippa" }; KI.equipKippa(p); ok(head.typeId === "qol:kippa" && hand.typeId === "minecraft:iron_helmet", "swaps with a helmet");
   hand = { typeId: "minecraft:stick" }; ok(KI.equipKippa(p) === false, "other items untouched");
 }
@@ -106,9 +106,9 @@ ok(JSON.stringify(hud.qol_banner_9_0.bindings).includes("\u00a7s\u00a7a") && JSO
   for (let t = t0 + 1; t < t0 + 200; t++) { EV.eventsTick(p, t); if (SF.flashStep(p.id, t) !== -1) flashes++; }
   ok(p.bars.filter((b) => /something is coming/.test(b)).length >= 6, "warning text appears several times in the last seconds: " + p.bars.length);
   ok(flashes > 10, "the screen flashes during the countdown: " + flashes);
-  ok(!p.msgs.some((m) => /CHOCOLATE|BAAL|JOCKEY|ANT|DAY/.test(m)), "no event before the end of the countdown");
+  ok(!p.msgs.some((m) => /CHOCOLATE|BAAL|JOCKEY|ANT|DAY|sacrifice/.test(m)), "no event before the end of the countdown");
   for (let t = t0 + 200; t < t0 + 260; t++) EV.eventsTick(p, t);
-  ok(p.msgs.some((m) => /CHOCOLATE|BAAL|JOCKEY|ANT|DAY/.test(m)), "at zero ONE random event starts: " + p.msgs.join("|"));
+  ok(p.msgs.some((m) => /CHOCOLATE|BAAL|JOCKEY|ANT|DAY|sacrifice/.test(m)), "at zero ONE random event starts: " + p.msgs.join("|"));
   ok(EV.eventTimerLeft(p.id) === -1, "the timer is reset while an event runs");
 }
 ok(BA.heartStep(0) === 0 && BA.heartStep(4) === 2 && BA.heartStep(8) === 4 && BA.heartStep(11) === 1 && BA.heartStep(30) === 4, "Baal heartbeat: two beats after each hit, then rest");

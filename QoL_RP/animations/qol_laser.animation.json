@@ -7,7 +7,7 @@
         "body": {
           "rotation": [
             "variable.shake_power - query.target_x_rotation",
-            "-query.head_y_rotation(0) - query.body_y_rotation",
+            "-query.target_y_rotation",
             0.0
           ]
         }

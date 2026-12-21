@@ -4,8 +4,8 @@
     "description": {
       "identifier": "qol:kippa",
       "materials": {
-        "default": "entity_alphatest",
-        "enchanted": "entity_alphatest_glint"
+        "default": "entity_alphatest_change_color",
+        "enchanted": "entity_alphatest_change_color_glint"
       },
       "textures": {
         "default": "textures/attachable/qol_kippa",

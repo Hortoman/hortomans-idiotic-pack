@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:foreskin_painting",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "v0": "textures/entity/qol_painting_0",
+        "v1": "textures/entity/qol_painting_1",
+        "v2": "textures/entity/qol_painting_2",
+        "v3": "textures/entity/qol_painting_3",
+        "v4": "textures/entity/qol_painting_4",
+        "v5": "textures/entity/qol_painting_5",
+        "v6": "textures/entity/qol_painting_6"
+      },
+      "geometry": {
+        "v0": "geometry.qol_painting_0",
+        "v1": "geometry.qol_painting_1",
+        "v2": "geometry.qol_painting_2",
+        "v3": "geometry.qol_painting_3",
+        "v4": "geometry.qol_painting_4",
+        "v5": "geometry.qol_painting_5",
+        "v6": "geometry.qol_painting_6"
+      },
+      "render_controllers": [
+        "controller.render.qol_painting"
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "qol:foreskin_painting",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "qol_foreskin_painting"
+        }
+      },
+      "minecraft:max_stack_size": 16
+    }
+  }
+}

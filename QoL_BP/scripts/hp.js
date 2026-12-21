@@ -50,8 +50,11 @@ function hpBar(cur, max, len = 10) {
   return `${col}${"█".repeat(n)}§8${"█".repeat(len - n)}`;
 }
 
+// 2.6.0 (owner: "they have a healthbar too for some reason"): the new creatures never get a bar (neither overhead nor under the crosshair)
+const NO_BAR = /^qol:(idiot|laser_|alien_|tree_lurker|devils_horse)/;
 function health(entity) {
   try {
+    if (NO_BAR.test(entity.typeId)) return undefined;
     const h = entity.getComponent("minecraft:health");
     return h ? { cur: h.currentValue, max: h.effectiveMax } : undefined;
   } catch { return undefined; }

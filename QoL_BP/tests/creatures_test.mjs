@@ -8,7 +8,7 @@ const root = (() => { for (const b of [process.cwd() + "/../..", process.cwd() +
 const J = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 if (root) {
   const BPd = root + "/QoL_BP", RPd = root + "/QoL_RP";
-  for (const n of ["alien_gun", "alien_dome", "alien_cat", "tree_lurker", "idiot", "laser_red", "laser_green", "laser_blue"]) {
+  for (const n of ["alien_gun", "alien_dome", "alien_cat", "tree_lurker", "devils_horse", "idiot", "laser_red", "laser_green", "laser_blue"]) {
     const bp = J(`${BPd}/entities/${n}.json`)["minecraft:entity"], ce = J(`${RPd}/entity/${n}.entity.json`)["minecraft:client_entity"].description;
     ok(bp.description.identifier === `qol:${n}` && ce.identifier === `qol:${n}`, `${n}: same identifier in BP and RP`);
     ok(fs.existsSync(`${RPd}/${ce.textures.default}.png`), `${n}: texture exists`);
@@ -22,25 +22,36 @@ if (root) {
   }
   const al = J(`${BPd}/entities/alien_gun.json`)["minecraft:entity"];
   ok(al.components["minecraft:shooter"].def === "qol:laser_red" && !!al.components["minecraft:behavior.ranged_attack"] && !!al.events["qol:jam"] && !!al.component_groups["qol:jammed"]["minecraft:explode"], "alien_gun: shoots red, can jam and explode");
-  ok(!J(`${BPd}/entities/tree_lurker.json`)["minecraft:entity"].components["minecraft:attack"], "tree_lurker: has no attack");
+  for (const n of ["alien_dome", "alien_cat"]) { const c = J(`${BPd}/entities/${n}.json`)["minecraft:entity"].components; ok(!c["minecraft:shooter"] && !!c["minecraft:attack"] && !!c["minecraft:behavior.melee_attack"], `${n}: MELEE only (no lasers)`); }
+  for (const n of ["tree_lurker", "devils_horse"]) { const c = J(`${BPd}/entities/${n}.json`)["minecraft:entity"].components; ok(c["minecraft:attack"].damage > 0 && !!c["minecraft:behavior.melee_attack"] && !!c["minecraft:behavior.nearest_attackable_target"] && c["minecraft:knockback_resistance"].value === 1, `${n}: hostile melee, cannot be shoved`); }
+  ok(!!J(`${BPd}/entities/devils_horse.json`)["minecraft:entity"].components["minecraft:movement.hover"], "devils_horse flies (hover movement)");
+  const la = J(`${RPd}/animations/qol_laser.animation.json`).animations["animation.qol_laser.move"].bones.body.rotation;
+  ok(la[1] === "-query.target_y_rotation" && /target_x_rotation/.test(la[0]), "laser animation uses the real arrow's rotation expressions");
+  const ls = J(`${RPd}/models/entity/qol_laser.geo.json`)["minecraft:geometry"][0].bones[0].cubes[0];
+  ok(ls.size[2] >= 32 && ls.size[0] >= 2, "laser shaft is long and thick enough to see (" + ls.size + ")");
   const g = J(`${RPd}/models/entity/tree_lurker.geo.json`)["minecraft:geometry"][0], top = Math.max(...g.bones.flatMap((b) => b.cubes.map((c) => c.origin[1] + c.size[1])));
   ok(top === 80, "tree_lurker is 80 px = 5 blocks tall (top " + top + ")");
   const gi = J(`${RPd}/models/entity/qol_idiot.geo.json`)["minecraft:geometry"][0];
-  ok(gi.bones[0].cubes.every((c) => c.size.some((s) => s < 0.1)), "idiot: every box is a flat plane (no volume)");
+  ok(gi.bones[0].cubes.length === 1 && gi.bones[0].cubes.every((c) => c.size.some((s) => s < 0.1)), "idiot: ONE box, a flat plane (no volume, no second plane)");
 }
 const L = await import("./scripts/lurkers.js"); const I = await import("./scripts/idiots.js"); const LA = await import("./scripts/lasers.js");
-// lurker launch
-const effects = [];
+// lurker hit -> launch (2.6.0)
+import { __subs } from "@minecraft/server";
+L.initLurkers(); const kb = [];
+const victim = { typeId: "minecraft:player", location: { x: 3, y: 64, z: 0 }, applyKnockback(dx, dz, h, v) { kb.push([dx, dz, h, v]); }, dimension: { playSound() {} } };
+const hit = (cause, who) => __subs["after.entityHurt"].forEach((f) => f({ hurtEntity: victim, damageSource: { cause, damagingEntity: who } }));
 const dim = { id: "minecraft:overworld", ents: [], getEntities({ type }) { return this.ents.filter((e) => !type || e.typeId === type); } };
-const player = { id: "p", dimension: dim, location: { x: 1, y: 64, z: 0 }, addEffect(n, d, o) { effects.push([n, d, o.amplifier]); }, playSound() {} };
+const player = { id: "p", dimension: dim, location: { x: 1, y: 64, z: 0 }, playSound() {} };
 world.getAllPlayers = () => [player];
-dim.ents.push({ id: "l1", typeId: "qol:tree_lurker", location: { x: 0, y: 64, z: 0 } });
-L.lurkersTick(4); ok(effects.some((e) => e[0] === "levitation" && e[2] === 9) && effects.some((e) => e[0] === "slow_falling"), "shoving the lurker: Levitation 10 + Slow Falling");
-effects.length = 0; L.lurkersTick(8); ok(effects.length === 0, "cooldown: no second launch right away");
-effects.length = 0; player.location = { x: 6, y: 64, z: 0 }; L.lurkersTick(200); ok(effects.length === 0, "far away: nothing");
+hit("entityAttack", { typeId: "qol:tree_lurker", location: { x: 0, y: 64, z: 0 } });
+ok(kb.length === 1 && kb[0][0] > 0.99 && kb[0][3] >= 1 && kb[0][2] >= 1.5, "tree lurker hit: thrown away from it with a big vertical push " + JSON.stringify(kb[0]));
+kb.length = 0; hit("entityAttack", { typeId: "minecraft:zombie", location: { x: 0, y: 64, z: 0 } }); hit("projectile", { typeId: "qol:tree_lurker", location: { x: 0, y: 64, z: 0 } });
+ok(kb.length === 0, "other attackers / non-melee causes: nothing");
+hit("entityAttack", { typeId: "qol:devils_horse", location: { x: 0, y: 64, z: 0 } }); ok(kb.length === 1, "devil's horse shoves too");
+ok(!/slow_falling|levitation/i.test(fs.readFileSync(process.cwd() + "/scripts/lurkers.js", "utf8").replace(/\/\/.*$/gm, "")), "no Slow Falling / Levitation any more");
 // idiots: 10 near = gang up, fewer = calm again
 const events = [];
-const mk = (n) => ({ id: "i" + n, typeId: "qol:idiot", location: { x: 8, y: 64, z: 0 }, props: {}, getDynamicProperty(k) { return this.props[k]; }, setDynamicProperty(k, v) { this.props[k] = v; }, triggerEvent(e) { events.push([n, e]); }, applyImpulse(v) { this.imp = v; }, remove() { this.gone = true; }, teleport() {} });
+const mk = (n) => ({ id: "i" + n, typeId: "qol:idiot", location: { x: 8, y: 64, z: 0 }, props: {}, getDynamicProperty(k) { return this.props[k]; }, setDynamicProperty(k, v) { this.props[k] = v; }, triggerEvent(e) { events.push([n, e]); }, setRotation(r) { this.rot = r; }, applyImpulse(v) { this.imp = v; }, remove() { this.gone = true; }, teleport() {} });
 dim.ents.length = 0; for (let i = 0; i < 10; i++) dim.ents.push(mk(i)); player.location = { x: 0, y: 64, z: 0 };
 I.idiotsTick(5); ok(events.filter((e) => e[1] === "qol:gang_up").length === 10, "10 idiots near: all gang up");
 dim.ents.length = 9; events.length = 0; I.idiotsTick(10); ok(events.filter((e) => e[1] === "qol:calm").length === 9 && dim.ents[0].imp && dim.ents[0].imp.x < 0, "9 idiots: calm again and they walk toward the player");

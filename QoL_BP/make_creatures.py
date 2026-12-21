@@ -3,7 +3,7 @@
 Run from QoL_BP:  python3 make_creatures.py   (the aliens and the tree lurker come from make_mobs.py + mob_import.py)
 Laser = a custom arrow made of a bare shaft (no quills, no head), one solid colour, no gravity, very fast. Bedrock has no coloured light, so the colour
 comes from the texture and a particle trail, and the light itself is a script-placed light block that follows the laser (scripts/lasers.js).
-Idiot = the pack logo as a flat sprite (no volume): two crossed double-sided planes so it reads from every side."""
+Idiot = the pack logo as a flat sprite (no volume): ONE flat double-sided plane (2.6.0), turned to face the player by scripts/idiots.js."""
 import json, os
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(HERE, "..", "QoL_RP")
@@ -29,13 +29,13 @@ def laser(color, rgb):
             "minecraft:physics": {},
             "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": True},
             "minecraft:conditional_bandwidth_optimization": {"default_values": {"max_optimized_distance": 80.0, "max_dropped_ticks": 7, "use_motion_prediction_hints": True}},
-            "minecraft:timer": {"looping": False, "time": 3.0, "time_down_event": {"event": "qol:despawn"}},   # a laser that hits nothing disappears after 3 s (about 60 blocks)
+            "minecraft:timer": {"looping": False, "time": 1.5, "time_down_event": {"event": "qol:despawn"}},   # a laser that hits nothing disappears after 1.5 s
         },
         "events": {"qol:despawn": {"add": {"component_groups": ["qol:despawn"]}}}}}
     wj(os.path.join(HERE, "entities", f"laser_{color}.json"), bp)
     geo = {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": f"geometry.qol_laser", "texture_width": 16, "texture_height": 16,
             "visible_bounds_width": 2, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0, 0]},
-            "bones": [{"name": "body", "pivot": [0, 0, 0], "cubes": [{"origin": [-0.5, -0.5, -8], "size": [1, 1, 16], "uv": [0, 0]}]}]}]}
+            "bones": [{"name": "body", "pivot": [0, 0, 0], "cubes": [{"origin": [-1, -1, -20], "size": [2, 2, 40], "uv": [0, 0]}]}]}]}
     wj(os.path.join(RP, "models", "entity", "qol_laser.geo.json"), geo)
     ce = {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": ident, "materials": {"default": "entity_alphatest"},
           "textures": {"default": f"textures/entity/qol_laser_{color}"}, "geometry": {"default": "geometry.qol_laser"},
@@ -54,13 +54,13 @@ def laser(color, rgb):
     os.makedirs(os.path.join(RP, "textures", "particle"), exist_ok=True); pim.save(os.path.join(RP, "textures", "particle", f"qol_laser_{color}.png"))
     part = {"format_version": "1.10.0", "particle_effect": {"description": {"identifier": f"qol:laser_trail_{color}", "basic_render_parameters": {"material": "particles_blend", "texture": f"textures/particle/qol_laser_{color}"}},
             "components": {"minecraft:emitter_rate_instant": {"num_particles": 1}, "minecraft:emitter_lifetime_once": {"active_time": 1}, "minecraft:emitter_shape_point": {},
-                           "minecraft:particle_lifetime_expression": {"max_lifetime": 0.25}, "minecraft:particle_initial_speed": 0,
-                           "minecraft:particle_appearance_billboard": {"size": [0.12, 0.12], "facing_camera_mode": "lookat_xyz", "uv": {"texture_width": 8, "texture_height": 8, "uv": [0, 0], "uv_size": [8, 8]}},
+                           "minecraft:particle_lifetime_expression": {"max_lifetime": 0.4}, "minecraft:particle_initial_speed": 0,
+                           "minecraft:particle_appearance_billboard": {"size": [0.22, 0.22], "facing_camera_mode": "lookat_xyz", "uv": {"texture_width": 8, "texture_height": 8, "uv": [0, 0], "uv_size": [8, 8]}},
                            "minecraft:particle_appearance_tinting": {"color": [1, 1, 1, 1]}}}}
     wj(os.path.join(RP, "particles", f"qol_laser_trail_{color}.json"), part)
 for c, rgb in COLOURS.items(): laser(c, rgb)
 wj(os.path.join(RP, "animations", "qol_laser.animation.json"), {"format_version": "1.8.0", "animations": {"animation.qol_laser.move": {"loop": True,
-   "bones": {"body": {"rotation": ["variable.shake_power - query.target_x_rotation", "-query.head_y_rotation(0) - query.body_y_rotation", 0.0]}}}}})
+   "bones": {"body": {"rotation": ["variable.shake_power - query.target_x_rotation", "-query.target_y_rotation", 0.0]}}}}})
 wj(os.path.join(RP, "render_controllers", "qol_laser.json"), {"format_version": "1.8.0", "render_controllers": {"controller.render.qol_laser": {
    "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"]}}})
 
@@ -71,8 +71,7 @@ fa = {"uv": [0, 0], "uv_size": [64, 64]}; fb = {"uv": [64, 0], "uv_size": [-64, 
 geo = {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.qol_idiot", "texture_width": 64, "texture_height": 64,
        "visible_bounds_width": 2, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.5, 0]},
        "bones": [{"name": "body", "pivot": [0, 0, 0], "cubes": [
-           {"origin": [-8, 0, -0.02], "size": [16, 16, 0.04], "uv": {"north": fa, "south": fb}},
-           {"origin": [-0.02, 0, -8], "size": [0.04, 16, 16], "uv": {"east": fa, "west": fb}}]}]}]}
+           {"origin": [-8, 0, -0.02], "size": [16, 16, 0.04], "uv": {"north": fa, "south": fb}}]}]}]}   # ONE plane (2.6.0: the second crossed plane is gone); scripts/idiots.js turns it to face the player
 wj(os.path.join(RP, "models", "entity", "qol_idiot.geo.json"), geo)
 wj(os.path.join(RP, "entity", "idiot.entity.json"), {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": "qol:idiot", "materials": {"default": "entity_alphatest"},
    "textures": {"default": "textures/entity/qol_idiot"}, "geometry": {"default": "geometry.qol_idiot"}, "scripts": {"scale": "0.55"}, "render_controllers": ["controller.render.default"]}}})

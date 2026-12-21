@@ -1,0 +1,30 @@
+{
+ "parts": [
+  {
+   "name": "leg_r",
+   "where": {
+    "x_min": 0.5,
+    "y_max": 5
+   },
+   "pivot": "top",
+   "walk": "legA"
+  },
+  {
+   "name": "leg_l",
+   "where": {
+    "x_max": -0.5,
+    "y_max": 5
+   },
+   "pivot": "top",
+   "walk": "legB"
+  },
+  {
+   "name": "head",
+   "where": {
+    "y_min": 9
+   },
+   "pivot": "bottom",
+   "walk": "head"
+  }
+ ]
+}

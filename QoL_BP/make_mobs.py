@@ -138,7 +138,7 @@ def eyes(half_rows):
 EYE_L = [".....", ".##..", ".###.", ".###.", "..##.", "..#..", ".....", "....."]      # 3 x 5 slanted oval, top OUTWARD ("\ /"), 1 px margin, 2 px gap
 
 def gun_arm_and_pistol(m):
-    m.bone("armR", "torso", [-4, 10, 0], [dict(o=[-6.5, 7, -7], s=[3, 3, 8])])                      # the gun arm: held straight forward (never swings)
+    m.bone("armR", "torso", [-4, 10, 0], [dict(o=[-6.5, 7, -7], s=[3, 3, 7]), dict(o=[-6.25, 7.25, -8.5], s=[2.5, 2.5, 1.5])])   # arm + hand around the grip                      # the gun arm: held straight forward (never swings)
     m.bone("gun", "armR", [-5, 8, -7], [dict(o=[-6, 8, -13], s=[2, 2, 7], style="metal", kw=dict(base=(46, 46, 52))),            # slide
                                          dict(o=[-6, 6, -8], s=[2, 3, 2], style="metal", kw=dict(base=(34, 34, 40))),                # grip
                                          dict(o=[-5.5, 10, -13], s=[1, 1, 7], style="metal", kw=dict(base=(96, 96, 108))),          # top highlight
@@ -146,11 +146,12 @@ def gun_arm_and_pistol(m):
 
 def alien_gun():
     m = Mob("alien_gun", 64, 64, 11)
-    m.bone("torso", None, [0, 4, 0], [dict(o=[-3.5, 4, -2.5], s=[7, 6, 5])], walk="bob")
-    m.bone("head", "torso", [0, 10, 0], [dict(o=[-5, 10, -4], s=[10, 8, 8], overlay=[eyes(EYE_L)])], walk="head")
-    m.bone("legR", "torso", [-2, 4, 0], [dict(o=[-3.5, 0, -1.5], s=[3, 4, 3])], walk="legA")
-    m.bone("legL", "torso", [2, 4, 0], [dict(o=[0.5, 0, -1.5], s=[3, 4, 3])], walk="legB")
-    m.bone("armL", "torso", [4.5, 9, 0], [dict(o=[3.5, 3.5, -1.5], s=[3, 6, 3])], walk="armA")
+    m.bone("torso", None, [0, 4, 0], [dict(o=[-3.5, 4, -2.5], s=[7, 4, 5]), dict(o=[-3, 8, -2.25], s=[6, 2, 4.5]), dict(o=[-2.5, 3.5, -2], s=[5, 0.5, 4])], walk="bob")   # belly, shoulders tapered, hip
+    eyes6 = [".....", ".##..", ".###.", ".###.", "..##.", "..#.."]
+    m.bone("head", "torso", [0, 10, 0], [dict(o=[-5, 10, -4], s=[10, 6, 8], overlay=[eyes(eyes6)]), dict(o=[-4.5, 16, -3.5], s=[9, 1, 7]), dict(o=[-3.5, 17, -3], s=[7, 0.5, 6])], walk="head")   # a softly bevelled skull
+    m.bone("legR", "torso", [-2, 4, 0], [dict(o=[-3.5, 1, -1.5], s=[3, 3, 3]), dict(o=[-3.5, 0, -2.5], s=[3, 1, 4])], walk="legA")      # leg + foot
+    m.bone("legL", "torso", [2, 4, 0], [dict(o=[0.5, 1, -1.5], s=[3, 3, 3]), dict(o=[0.5, 0, -2.5], s=[3, 1, 4])], walk="legB")
+    m.bone("armL", "torso", [4.5, 9, 0], [dict(o=[3.5, 4.5, -1.5], s=[3, 5, 3]), dict(o=[3.75, 3.5, -1.25], s=[2.5, 1, 2.5])], walk="armA")   # arm + hand
     gun_arm_and_pistol(m)
     walk = {"legR": swing(35, 1), "legL": swing(35, -1), "armL": swing(25, -1), "torso": bob(0.4)}
     return m.spec(walk, 0.8, dict(health=10, damage=2, speed=0.25, kh=2, kv=0.3, move="walk"))
@@ -176,10 +177,10 @@ def alien_cat():
     m = Mob("alien_cat", 64, 64, 13)
     earl = dict(face="front", rows=["##..", "###.", ".##.", ".###", "..#."], pal={"#": EYE})
     earr = dict(face="front", rows=["..##", ".###", ".##.", "###.", ".#.."], pal={"#": EYE})
-    m.bone("torso", None, [0, 8, 0], [dict(o=[-2.5, 8, -1.5], s=[5, 5, 3])], walk="bob")
-    m.bone("head", "torso", [0, 13, 0], [dict(o=[-5, 13, -2.5], s=[10, 5, 5]), dict(o=[-5, 18, -0.5], s=[4, 5, 1], overlay=[earl]), dict(o=[1, 18, -0.5], s=[4, 5, 1], overlay=[earr])], walk="head")
-    m.bone("legR", "torso", [-1.2, 8, 0], [dict(o=[-2.5, 0, -1], s=[2, 8, 2])], walk="legA")
-    m.bone("legL", "torso", [1.2, 8, 0], [dict(o=[0.5, 0, -1], s=[2, 8, 2])], walk="legB")
+    m.bone("torso", None, [0, 8, 0], [dict(o=[-2.5, 8, -1.5], s=[5, 3, 3]), dict(o=[-2, 11, -1.25], s=[4, 2, 2.5]), dict(o=[-1.5, 7.5, -1], s=[3, 0.5, 2])], walk="bob")   # hip, chest, belly
+    m.bone("head", "torso", [0, 13, 0], [dict(o=[-5, 13, -2.5], s=[10, 5, 5]), dict(o=[-5, 18, -0.5], s=[4, 5, 1], overlay=[earl]), dict(o=[1, 18, -0.5], s=[4, 5, 1], overlay=[earr]), dict(o=[-5, 18, 0.5], s=[4, 4, 1]), dict(o=[1, 18, 0.5], s=[4, 4, 1]), dict(o=[-1.5, 15, -3], s=[3, 2, 0.5])], walk="head")
+    m.bone("legR", "torso", [-1.2, 8, 0], [dict(o=[-2.5, 1, -1], s=[2, 7, 2]), dict(o=[-2.5, 0, -2], s=[2, 1, 3])], walk="legA")     # leg + paw
+    m.bone("legL", "torso", [1.2, 8, 0], [dict(o=[0.5, 1, -1], s=[2, 7, 2]), dict(o=[0.5, 0, -2], s=[2, 1, 3])], walk="legB")
     m.bone("armR", "torso", [-3, 12.5, 0], [dict(o=[-4.5, 6, -1], s=[2, 7, 2])], walk="armA")
     m.bone("armL", "torso", [3, 12.5, 0], [dict(o=[2.5, 6, -1], s=[2, 7, 2])], walk="armB")
     m.bone("tail", "torso", [0, 9, 1.5], [dict(o=[-0.5, 8, 1.5], s=[1, 1, 3]), dict(o=[-0.5, 8.5, 4.5], s=[1, 1, 3]), dict(o=[-0.5, 9.5, 7.5], s=[1, 2, 2]), dict(o=[-0.5, 11.5, 8], s=[1, 3, 1])], walk="tail")
@@ -192,9 +193,9 @@ def tree_lurker():
     The lean is a staircase of 16 bark segments (no bone rotation: its sign was never verified in game)."""
     m = Mob("tree_lurker", 256, 128, 21)
     bark = dict(style="bark", kw=dict(moss=0.06))
-    m.bone("torso", None, [0, 46, 0], [dict(o=[-6, 46, -4], s=[12, 34, 8], **bark)], walk="bob")
-    m.bone("legR", "torso", [-3.5, 46, 0], [dict(o=[-6, 0, -2.5], s=[5, 46, 5], **bark)], walk="legA")
-    m.bone("legL", "torso", [3.5, 46, 0], [dict(o=[1, 0, -2.5], s=[5, 46, 5], **bark)], walk="legB")
+    m.bone("torso", None, [0, 46, 0], [dict(o=[-6, 46, -4], s=[12, 34, 8], **bark), dict(o=[-2, 60, -6], s=[4, 5, 2], **bark), dict(o=[3, 52, 4], s=[3, 6, 2], **bark), dict(o=[-6.5, 70, -1], s=[1, 6, 3], **bark)], walk="bob")   # trunk + three knots
+    m.bone("legR", "torso", [-3.5, 46, 0], [dict(o=[-6, 5, -2.5], s=[5, 41, 5], **bark), dict(o=[-7, 0, -3.5], s=[7, 5, 7], **bark), dict(o=[-6.5, 20, -3.5], s=[3, 4, 2], **bark)], walk="legA")      # leg + root flare + a knot
+    m.bone("legL", "torso", [3.5, 46, 0], [dict(o=[1, 5, -2.5], s=[5, 41, 5], **bark), dict(o=[0, 0, -3.5], s=[7, 5, 7], **bark), dict(o=[3.5, 30, 2.5], s=[3, 4, 2], **bark)], walk="legB")
     for side, nm, role in ((-1, "armR", "armA"), (1, "armL", "armB")):
         cubes, y, cx = [], 80, 8.0
         for k in range(16):

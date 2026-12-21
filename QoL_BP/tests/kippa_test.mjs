@@ -45,25 +45,19 @@ const insulted = (p) => p.msgs.some((m) => /not Jewish, idiot/.test(m));
   const m = mk("atheist", false); setTime(5, 6000); put(m); const first = score(m); m.head = null; K.kippaTick(m, (tk += 10)); m.head = "qol:kippa"; K.kippaTick(m, (tk += 10)); ok(first === 20 && score(m) === 40, "every time it goes on again: +10 again");
   ok(K.KIPPA_IDIOT === 10, "KIPPA_IDIOT is 10");
 }
-{ const RP = process.env.QOL_RP, BP = RP.replace("QoL_RP", "QoL_BP");
-  const COL = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"];
+{ const RP = process.env.QOL_RP, BP = RP.replace("QoL_RP", "QoL_BP");   // 2.6.0: ONE dyeable Kippa on the leather-helmet pattern (make_kippa.py)
   const lang = fs.readFileSync(RP + "/texts/en_US.lang", "utf8"), tex = JSON.parse(fs.readFileSync(RP + "/textures/item_texture.json", "utf8")).texture_data;
-  ok(!fs.existsSync(BP + "/recipes/kippa.json"), "the old any-wool recipe is gone (2.1.28: one Kippa per colour; 2.2.10: the cap geometry qol_kippa.geo.json is the NEW model)");
-  let all = true, why = "";
-  for (const c of COL) {
-    const id = c === "white" ? "qol:kippa" : `qol:kippa_${c}`, key = id.replace(":", "_"), icon = c === "white" ? "qol_kippa_icon" : `qol_kippa_icon_${c}`;   // 2.4.0: icon keys renamed (unique short names)
-    try {
-      const r = JSON.parse(fs.readFileSync(`${BP}/recipes/${key}.json`, "utf8"))["minecraft:recipe_shapeless"];
-      if (!(r.result.item === id && r.tags.includes("crafting_table") && r.ingredients.length === 6 && r.ingredients.filter((i) => i.item === `minecraft:${c}_wool`).length === 5 && r.ingredients.filter((i) => i.item === "qol:foreskin").length === 1)) throw new Error("recipe");
-      const it = JSON.parse(fs.readFileSync(`${BP}/items/${key}.json`, "utf8"))["minecraft:item"];
-      if (!(it.description.identifier === id && it.components["minecraft:wearable"].slot === "slot.armor.head" && it.components["minecraft:wearable"].protection === 0 && it.components["minecraft:max_stack_size"] === 1 && it.components["minecraft:icon"].textures.default === icon)) throw new Error("item");
-      const at = JSON.parse(fs.readFileSync(`${RP}/attachables/${key}.json`, "utf8"))["minecraft:attachable"].description;
-      if (!(at.identifier === id && at.geometry.default === "geometry.qol_kippa" && at.render_controllers[0] === "controller.render.qol_kippa" && at.materials.default === "entity_alphatest" && at.textures.default === `textures/attachable/${key}`)) throw new Error("attachable");
-      if (!(fs.existsSync(`${RP}/${at.textures.default}.png`) && fs.existsSync(`${RP}/textures/items/${icon}.png`) && tex[icon] && lang.includes(`item.${id}=`))) throw new Error("art / icon / name");
-    } catch (e) { all = false; why += ` ${c}:${e.message}`; }
-  }
-  ok(all, "16 Kippas: recipe (5 wool of the colour + Foreskin, shapeless), item (wearable, protection 0, stack 1), attachable (2.2.10 small cap geometry + item_default controller), texture, icon, name" + why);
-  ok(/item.qol:kippa=White Kippa/.test(lang) && K.isKippa("qol:kippa") && K.isKippa("qol:kippa_red") && !K.isKippa("qol:kippa_") === false && !K.isKippa("minecraft:iron_helmet") && !K.isKippa(undefined), "isKippa: the white id, every colour, nothing else");
+  const it = JSON.parse(fs.readFileSync(`${BP}/items/kippa.json`, "utf8"))["minecraft:item"], c = it.components;
+  ok(it.description.identifier === "qol:kippa" && c["minecraft:wearable"].slot === "slot.armor.head" && c["minecraft:dyeable"].default_color && c["minecraft:max_stack_size"] === 1 && c["minecraft:enchantable"].slot === "armor_head" && c["minecraft:durability"].max_durability === 55 && c["minecraft:icon"].textures.dyed === "qol_kippa" && it.components["minecraft:tags"].tags.includes("minecraft:is_armor"), "item: wearable head + dyeable + durability/enchantable like the leather helmet");
+  const at = JSON.parse(fs.readFileSync(`${RP}/attachables/qol_kippa.json`, "utf8"))["minecraft:attachable"].description;
+  ok(at.identifier === "qol:kippa" && at.materials.default === "entity_alphatest_change_color" && at.geometry.default === "geometry.qol_kippa" && at.render_controllers[0] === "controller.render.qol_kippa" && fs.existsSync(`${RP}/${at.textures.default}.png`), "attachable: tinted material, own cap geometry, own controller, texture exists");
+  const rc = JSON.parse(fs.readFileSync(`${RP}/render_controllers/qol_kippa.json`, "utf8")).render_controllers["controller.render.qol_kippa"];
+  ok(/armor_color_slot/.test(rc.color.r) && /armor_color_slot/.test(rc.color.b), "render controller tints by the dye colour");
+  ok(tex.qol_kippa && fs.existsSync(`${RP}/textures/items/qol_kippa.png`) && /item.qol:kippa=Kippa/.test(lang), "icon key, icon file and name exist");
+  ok(fs.existsSync(`${BP}/recipes/qol_kippa.json`) && fs.existsSync(`${BP}/recipes/qol_kippa_b.json`) && fs.existsSync(`${BP}/recipes/qol_kippa_c.json`), "three recipe formats");
+  const old = fs.readdirSync(`${BP}/items`).filter((f) => /kippa_/.test(f)).concat(fs.readdirSync(`${RP}/attachables`).filter((f) => /kippa_/.test(f)));
+  ok(old.length === 0, "all coloured Kippa files are erased " + old.join());
+  ok(K.isKippa("qol:kippa") && !K.isKippa("qol:kippa_red") && !K.isKippa("minecraft:iron_helmet") && !K.isKippa(undefined), "isKippa: only the one id");
 }
-{ const p = mk("atheist", true); setTime(SAT, 6000); p.head = null; K.kippaTick(p, (tk += 10)); p.head = "qol:kippa_red"; K.kippaTick(p, (tk += 10)); ok(F.getFaith(p) === "jewish", "a RED Kippa works like the white one (Sabbath conversion)"); }
+{ const p = mk("atheist", true); setTime(SAT, 6000); p.head = null; K.kippaTick(p, (tk += 10)); p.head = "qol:kippa"; K.kippaTick(p, (tk += 10)); ok(F.getFaith(p) === "jewish", "wearing the Kippa on the Sabbath converts"); }
 console.log(fails ? `\n${fails} FAILED` : "\nall passed"); process.exit(fails ? 1 : 0);

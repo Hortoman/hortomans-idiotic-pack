@@ -53,7 +53,7 @@ for (const [f, d, t, list] of DAYS) {
   DB.daybuffTick(j, 6020); ok(eff(j, "absorption").length === 2, "given again after 5 minutes");
   const g = mk("atheist", { head: "qol:kippa" }); DB.daybuffTick(g, 20); ok(eff(g, "absorption").length === 0, "a gentile in a Kippa: no buff");
   const n = mk("jewish"); DB.daybuffTick(n, 20); ok(eff(n, "absorption").length === 0, "a Jew without it: none");
-  const b = mk("jewish", { head: "qol:kippa_blue" }); DB.daybuffTick(b, 20); ok(eff(b, "absorption").length === 1, "a coloured Kippa counts too (2.1.28)"); }
+  const b = mk("jewish", { head: "qol:kippa" }); DB.daybuffTick(b, 20); ok(eff(b, "absorption").length === 1, "a coloured Kippa counts too (2.1.28)"); }
 // ---- turn the other cheek ----
 const hit = (p, t) => (__subs["after.entityHurt"] || []).forEach((f) => f({ damageSource: { damagingEntity: p }, hurtEntity: t }));
 { setTime(0, 6000); const c = mk("christian"); DB.daybuffTick(c, 20);

@@ -1,0 +1,39 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "qol:qol_foreskin_necklace_b"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "qol:foreskin"
+      },
+      {
+        "item": "qol:foreskin"
+      },
+      {
+        "item": "qol:foreskin"
+      },
+      {
+        "item": "qol:foreskin"
+      },
+      {
+        "item": "qol:foreskin"
+      },
+      {
+        "item": "minecraft:string"
+      }
+    ],
+    "result": {
+      "item": "qol:foreskin_necklace"
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
+  }
+}

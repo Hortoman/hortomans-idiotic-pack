@@ -1,15 +1,15 @@
-// FOR CLAUDE: read ../HANDOFF.md first. SCRIPT CRAFTING (2.2.10): the JSON recipes of `recipes/` still did not work in the user's game (F2, two attempts), so the same five recipes are
+// FOR CLAUDE: read ../HANDOFF.md first. SCRIPT CRAFTING (2.2.10): the JSON recipes of `recipes/` still did not work in the user's game (F2, two attempts), so the same recipes (7 since 2.6.0: + Foreskin Painting, Foreskin Necklace) are
 // ALSO done by script: Beta > Crafting. It counts the ingredients in the inventory, removes them and gives the result. Recipes (same as the JSON files):
-//   Kippa (16 colours): 5 wool of that colour + 1 Foreskin | Communion: Foreskin Regeneration Potion + bread | Dark Pact: Dead Bat + Foreskin
+//   Kippa (2.6.0: ONE white dyeable item, dye it afterwards): 5 white wool + 1 Foreskin | Communion: Foreskin Regeneration Potion + bread | Dark Pact: Dead Bat + Foreskin
 //   Mecca block: Foreskin + obsidian | Foreskin Regeneration Potion: Foreskin + a bottle of water (any `minecraft:potion` is accepted; potion kind is not checked).
 // Not tested in game (mock test: tests/craft_test.mjs).
 import { ItemStack } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 
-export const COLOURS = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"];
-const kippaId = (c) => (c === "white" ? "qol:kippa" : `qol:kippa_${c}`);
 export const RECIPES = [
-  ...COLOURS.map((c) => ({ key: "kippa_" + c, title: `Kippa (${c.replace("_", " ")})`, sub: `5 ${c.replace("_", " ")} wool + 1 Foreskin`, need: { [`minecraft:${c}_wool`]: 5, "qol:foreskin": 1 }, result: kippaId(c) })),
+  { key: "kippa", title: "Kippa", sub: "5 white wool + 1 Foreskin (then dye it)", need: { "minecraft:white_wool": 5, "qol:foreskin": 1 }, result: "qol:kippa" },
+  { key: "painting", title: "Foreskin Painting", sub: "8 sticks + 1 Foreskin", need: { "minecraft:stick": 8, "qol:foreskin": 1 }, result: "qol:foreskin_painting" },
+  { key: "necklace", title: "Foreskin Necklace", sub: "5 Foreskin + 1 string", need: { "qol:foreskin": 5, "minecraft:string": 1 }, result: "qol:foreskin_necklace" },
   { key: "communion", title: "Communion", sub: "Foreskin Regeneration Potion + bread", need: { "qol:regen_potion": 1, "minecraft:bread": 1 }, result: "qol:communion" },
   { key: "dark_pact", title: "Dark Pact", sub: "Dead Bat + Foreskin", need: { "qol:dead_bat": 1, "qol:foreskin": 1 }, result: "qol:dark_pact" },
   { key: "mecca_block", title: "Mecca block", sub: "Foreskin + obsidian", need: { "qol:foreskin": 1, "minecraft:obsidian": 1 }, result: "qol:mecca_block" },

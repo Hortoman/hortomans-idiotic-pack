@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""2.6.0: FORESKIN PAINTING + FORESKIN NECKLACE generator (owner 2026-12-21 07:20).
+PAINTING: Bedrock gives an add-on no way to add NEW vanilla painting variants (the docs only show how to overwrite the atlas, which would change normal paintings), so this is a custom ENTITY
+`qol:foreskin_painting` with 7 variants (his 7 pictures). scripts/paintings.js places it on a wall. Per variant: geometry `geometry.qol_painting_N` (a flat double-sided plane, longest side 4 blocks,
+shape of the picture) and texture `textures/entity/qol_painting_N.png` (max 256 px). The render controller picks both by `query.variant`.
+NECKLACE: item only (the effect is scripts/necklace.js). Icons are generated here.
+Run from QoL_BP:  python3 make_paintings.py [folder-with-the-7-source-pictures]   (without the folder the existing textures are kept and only the json is rewritten)
+The pictures are matched to variants by FILE NAME ORDER in SOURCES below."""
+import json, os, sys
+from PIL import Image, ImageDraw
+H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")
+def wj(p, d): os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(d, open(p, "w"), indent=2)
+SOURCES = ["8a5090a8", "a11ac8a8", "751e0cf0", "f0d000ef", "fec0d41b", "c6c46efa", "bdec5d82"]   # prefix of the owner's attachment names (-image.png)
+N = len(SOURCES); TEX = os.path.join(RP, "textures", "entity"); os.makedirs(TEX, exist_ok=True)
+MAXPX = 256; SIDE = 4.0   # texture max size; longest side of the painting in blocks
+
+if len(sys.argv) > 1:
+    for i, pre in enumerate(SOURCES):
+        im = Image.open(os.path.join(sys.argv[1], pre + "-image.png")).convert("RGB"); r = MAXPX / max(im.size)
+        w, h = max(4, round(im.width * r / 4) * 4), max(4, round(im.height * r / 4) * 4)
+        im.resize((w, h), Image.LANCZOS).save(os.path.join(TEX, f"qol_painting_{i}.png"), optimize=True)
+
+sizes = []
+for i in range(N):
+    w, h = Image.open(os.path.join(TEX, f"qol_painting_{i}.png")).size; sizes.append((w, h))
+    bw, bh = (SIDE, SIDE * h / w) if w >= h else (SIDE * w / h, SIDE)   # painting size in blocks
+    pw, ph = bw * 16, bh * 16
+    face = {"uv": [0, 0], "uv_size": [w, h]}
+    wj(os.path.join(RP, "models", "entity", f"qol_painting_{i}.geo.json"), {"format_version": "1.12.0", "minecraft:geometry": [{"description": {
+        "identifier": f"geometry.qol_painting_{i}", "texture_width": w, "texture_height": h, "visible_bounds_width": max(bw, bh) * 2, "visible_bounds_height": max(bw, bh) * 2, "visible_bounds_offset": [0, 0.5, 0]},
+        "bones": [{"name": "body", "pivot": [0, 0, 0], "cubes": [{"origin": [-pw / 2, 8 - ph / 2, -0.4], "size": [pw, ph, 0.8], "uv": {"north": face, "south": face}}]}]}]})   # centred 8 px above the feet = middle of the 1-block hitbox
+
+wj(os.path.join(RP, "entity", "foreskin_painting.entity.json"), {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": "qol:foreskin_painting",
+    "materials": {"default": "entity_alphatest"}, "textures": {f"v{i}": f"textures/entity/qol_painting_{i}" for i in range(N)}, "geometry": {f"v{i}": f"geometry.qol_painting_{i}" for i in range(N)},
+    "render_controllers": ["controller.render.qol_painting"]}}})
+wj(os.path.join(RP, "render_controllers", "qol_painting.render_controllers.json"), {"format_version": "1.10.0", "render_controllers": {"controller.render.qol_painting": {
+    "arrays": {"geometries": {"Array.geo": [f"Geometry.v{i}" for i in range(N)]}, "textures": {"Array.tex": [f"Texture.v{i}" for i in range(N)]}},
+    "geometry": "Array.geo[query.variant]", "materials": [{"*": "Material.default"}], "textures": ["Array.tex[query.variant]"]}}})
+
+groups = {f"qol:v{i}": {"minecraft:variant": {"value": i}} for i in range(N)}
+wj(os.path.join(H, "entities", "foreskin_painting.json"), {"format_version": "1.21.0", "minecraft:entity": {
+    "description": {"identifier": "qol:foreskin_painting", "is_spawnable": False, "is_summonable": True, "is_experimental": False},
+    "component_groups": groups,
+    "components": {"minecraft:type_family": {"family": ["qol_painting"]}, "minecraft:health": {"value": 1, "max": 1}, "minecraft:collision_box": {"width": 1.0, "height": 1.0},
+                   "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False}, "minecraft:knockback_resistance": {"value": 1.0}, "minecraft:nameable": {},
+                   "minecraft:damage_sensor": {"triggers": [{"on_damage": {"filters": {"test": "is_family", "subject": "other", "operator": "!=", "value": "player"}}, "deals_damage": False}]},
+                   "minecraft:loot": {"table": "loot_tables/entities/foreskin_painting.json"}, "minecraft:conditional_bandwidth_optimization": {}},
+    "events": {f"qol:v{i}": {"add": {"component_groups": [f"qol:v{i}"]}} for i in range(N)}}})
+wj(os.path.join(H, "loot_tables", "entities", "foreskin_painting.json"), {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": "qol:foreskin_painting", "weight": 1}]}]})
+
+# ---- items
+def item(ident, icon, extra=None):
+    comp = {"minecraft:icon": {"textures": {"default": icon}}, "minecraft:max_stack_size": 1}; comp.update(extra or {})
+    return {"format_version": "1.21.60", "minecraft:item": {"description": {"identifier": ident, "menu_category": {"category": "items"}}, "components": comp}}
+wj(os.path.join(H, "items", "foreskin_painting.json"), item("qol:foreskin_painting", "qol_foreskin_painting", {"minecraft:max_stack_size": 16}))
+wj(os.path.join(H, "items", "foreskin_necklace.json"), item("qol:foreskin_necklace", "qol_foreskin_necklace"))
+def recipe(rid, ingredients, result):
+    wj(os.path.join(H, "recipes", rid + ".json"), {"format_version": "1.21.60", "minecraft:recipe_shapeless": {"description": {"identifier": "qol:" + rid}, "tags": ["crafting_table"], "ingredients": ingredients, "result": {"item": result}}})
+recipe("qol_foreskin_painting", [{"item": "minecraft:stick"}] * 8 + [{"item": "qol:foreskin"}], "qol:foreskin_painting")   # vanilla painting: 8 sticks around 1 wool; shapeless here
+recipe("qol_foreskin_necklace", [{"item": "qol:foreskin"}] * 5 + [{"item": "minecraft:string"}], "qol:foreskin_necklace")
+# ---- icons (16x16)
+os.makedirs(os.path.join(RP, "textures", "items"), exist_ok=True)
+ic = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(ic)
+d.rectangle([1, 2, 14, 13], fill=(94, 58, 28, 255), outline=(40, 24, 10, 255))
+ic.paste(Image.open(os.path.join(TEX, "qol_painting_2.png")).convert("RGB").resize((10, 8), Image.LANCZOS), (3, 4))
+ic.save(os.path.join(RP, "textures", "items", "qol_foreskin_painting.png"))
+nk = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(nk)
+for x, y in [(3, 3), (4, 5), (5, 7), (7, 8), (8, 8), (10, 8), (11, 7), (12, 5), (13, 3)]: d.point((x, y), fill=(120, 90, 50, 255))   # the string
+for x, y in [(5, 9), (7, 10), (8, 10), (10, 10), (11, 9)]: d.ellipse([x - 1, y - 1, x + 1, y + 1], fill=(236, 184, 150, 255), outline=(120, 70, 50, 255))   # five foreskins on it
+nk.save(os.path.join(RP, "textures", "items", "qol_foreskin_necklace.png"))
+tp = os.path.join(RP, "textures", "item_texture.json"); t = json.load(open(tp))
+for k in ("qol_foreskin_painting", "qol_foreskin_necklace"): t["texture_data"][k] = {"textures": f"textures/items/{k}"}
+json.dump(t, open(tp, "w"), indent=2)
+lp = os.path.join(RP, "texts", "en_US.lang"); L = open(lp).read().splitlines()
+L = [l for l in L if not l.startswith(("item.qol:foreskin_painting", "item.qol:foreskin_necklace", "entity.qol:foreskin_painting"))]
+L += ["item.qol:foreskin_painting=Foreskin Painting", "item.qol:foreskin_necklace=Foreskin Necklace", "entity.qol:foreskin_painting.name=Foreskin Painting"]
+open(lp, "w").write("\n".join(L) + "\n")
+print("painting sizes px", sizes)
