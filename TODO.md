@@ -10,7 +10,16 @@ Then: **4. Small changes**, all at once, when you say "do everything you can".
 Then: **5. POLISH** (everything consistent and finished, nothing unexplained or half-open, organised by type). New content only after that.
 A build and a git push arrive after each big one so you can test while saying "continue".
 
+**Mars, when the first build is in your hands:** we flesh it out together. REMIND HIM: **glasses**.
+
 ### Small changes waiting for step 4 (only noted)
+(Sent 2026-12-22 23:35, noted only.)
+* Lasers: despawn once they lose speed (they now linger in water).
+* Gun aliens: a small **1% chance** the gun jams, the alien goes bright red, beeps, then explodes.
+* Health bars: gun aliens are meant to HAVE one (fix it); tree lurkers lost theirs when the laser bars were removed (give it back). Lasers have none.
+* Health bars, old bug: before a mob is first damaged the bar shows the wrong HP, not its real HP.
+* Lurkers must spawn in the exact block that triggered them, not at a distance (the rock troll surface bug below is probably the same thing).
+* Sound: use the audio of https://www.instagram.com/share/G7CHwS-hl for the "event starting" warning and for the skull picture when a lurker spawns. I do not expect to reach Instagram from here: attach the video when we get to it.
 * Rock troll ambush while mining underground appears on the surface.
 * Lurker launch height: docs say "10 blocks" in places, nobody measured it.
 * Concepts list still calls finished events "alpha".
@@ -27,7 +36,7 @@ A build and a git push arrive after each big one so you can test while saying "c
    Your answer:
 
 ## Questions I need decided
-6. **Skull picture** (parked): which moments exactly (lurker spawn, bad Baal endings), and send a picture I may keep in the repo (the Shutterstock one is watermarked and stays out).
+6. **Skull picture** (now wanted on lurker spawn, with the Instagram audio; step 4): which moments exactly (lurker spawn, bad Baal endings), and send a picture I may keep in the repo (the Shutterstock one is watermarked and stays out).
    Your answer:
 7. **PORNHUB event**: you said I will build it in the end. It stays parked until you send me the spec: what happens, what it looks like, how rude.
    Your answer:
@@ -44,6 +53,9 @@ A build and a git push arrive after each big one so you can test while saying "c
 14. Mob Forge parked plan V1 to V3 (vanilla rest poses, state selector).
 15. Black Sabbath sound; Babel tuning (mob counts, loot) after you have seen it.
 16. FEATURES.md pictures from inside the game (needs your screenshots: send any and I add them).
+
+## Saved for later (tell him when he asks "what is there to make")
+* **The allegory of the cave** (his new idea, 2026-12-22; no details yet).
 
 ## Done
 - 2.8.1: beam rebuilt, aliens ride the beam down, paintings placed clear of blocks with yaw re-asserted and no health bar, FEATURES.md rewritten with real numbers. From your 2.8.0 test: abduction works.
