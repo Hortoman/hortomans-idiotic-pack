@@ -23,6 +23,8 @@ PROFILES = {
     "alien_cat": dict(kind="alien", family=["qol_alien", "monster"], health=8, damage=2, speed=0.36, box=(0.4, 0.75), scale=0.5),
     # 2.6.0 (owner: "i want it to be a hit with a lot of knockback like golems ... it needs to shove you"): the lurkers ATTACK; scripts/lurkers.js launches whoever they hit
     "tree_lurker": dict(kind="lurker", family=["qol_lurker", "monster"], health=60, damage=3, speed=0.2, box=(1.3, 5.0), scale=1.0),
+    # 2.7.0: the ROCK TROLL (stone-faced lurker, ambushes miners); the model is replaced by the one built from the owner's picture (see HANDOFF v2.7.0)
+    "rock_troll": dict(kind="lurker", family=["qol_lurker", "monster"], health=40, damage=4, speed=0.22, box=(1.1, 1.35), scale=1.0),
     # the devil's horse = damselfly = dragonfly = the water lurker (ONE mob, the owner's words): flying, same shove
     "devils_horse": dict(kind="lurker", family=["qol_lurker", "monster"], health=12, damage=2, speed=0.3, box=(1.0, 0.6), scale=1.0, fly=True, center=True, ground=True, always_animate=True),
     "ant_larva": dict(kind="larva", family=["qol_larva", "arthropod"], health=4, damage=0, speed=0.06, box=(0.4, 0.3), carry=False, scale=1.0),
@@ -103,7 +105,7 @@ def bp_entity(name, p):
             "minecraft:behavior.hurt_by_target": {"priority": 1},
             "minecraft:behavior.nearest_attackable_target": {"priority": 2, "must_see": True, "within_radius": 20, "reselect_targets": True,
                 "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "player"}, "max_dist": 20}]},
-            "minecraft:behavior.ranged_attack": {"priority": 3, "speed_multiplier": 1.0, "attack_interval_min": 1.5, "attack_interval_max": 3.0, "attack_radius": 16},
+            "minecraft:behavior.ranged_attack": {"priority": 3, "speed_multiplier": 1.0, "attack_interval_min": 0.4, "attack_interval_max": 0.8, "attack_radius": 16},
             "minecraft:behavior.look_at_player": {"priority": 8, "look_distance": 10, "probability": 0.02},
             "minecraft:behavior.random_look_around": {"priority": 9},
         })

@@ -12,6 +12,9 @@ import { warnOnce } from "./util.js";
 export const LASERS = { red: "qol:laser_red", green: "qol:laser_green", blue: "qol:laser_blue" };
 const LASER_IDS = Object.values(LASERS), GUN = "qol:alien_gun";
 export const JAM_CHANCE = 0.05, SPEED = 3, TRAIL_STEP = 0.3, AIM_RANGE = 40;
+// 2.7.0 (owner: "add a bloom to the aliens shots so that he is a bit inaccurate ... make sure he can misfire"): every shot is aimed with a random error. BLOOM_DEG = the usual error (a uniform
+// point in a cone of this half-angle, so most shots land near the chest but many pass by), WILD_CHANCE of the shots are a real MISFIRE with a much wider cone.
+export const BLOOM_DEG = 4, WILD_CHANCE = 0.2, WILD_DEG = 16;
 const last = new Map();         // entityId -> last position (for the particle line)
 const lights = new Map();       // entityId -> { dim, x, y, z }   the light block this laser placed
 const seen = new Set();         // lasers already looked at for the jam
@@ -75,6 +78,17 @@ function jamCheck(laser, dim) {
   return true;
 }
 
+/** `dir` (unit vector) turned by a random angle of up to `deg` degrees (uniform over the cone's disc). Pure maths, tested. */
+export function bloom(dir, deg, rnd = Math.random) {
+  const ang = Math.sqrt(rnd()) * deg * Math.PI / 180, rot = rnd() * Math.PI * 2;
+  let ux = 0, uy = 1, uz = 0; if (Math.abs(dir.y) > 0.95) { ux = 1; uy = 0; }      // any vector not parallel to dir
+  let ax = uy * dir.z - uz * dir.y, ay = uz * dir.x - ux * dir.z, az = ux * dir.y - uy * dir.x; const al = Math.hypot(ax, ay, az) || 1; ax /= al; ay /= al; az /= al;   // axis 1
+  const bx = dir.y * az - dir.z * ay, by = dir.z * ax - dir.x * az, bz = dir.x * ay - dir.y * ax;                                                                   // axis 2
+  const s = Math.sin(ang), c = Math.cos(ang), px = Math.cos(rot) * s, py = Math.sin(rot) * s;
+  const out = { x: dir.x * c + ax * px + bx * py, y: dir.y * c + ay * px + by * py, z: dir.z * c + az * px + bz * py }, n = Math.hypot(out.x, out.y, out.z) || 1;
+  return { x: out.x / n, y: out.y / n, z: out.z / n };
+}
+
 // a dotted-line BEAM: a particle every TRAIL_STEP blocks between the last and the current position
 function trail(dim, color, id, l) {
   const p = last.get(id); last.set(id, { x: l.x, y: l.y, z: l.z });
@@ -100,7 +114,8 @@ function aim(laser, dim) {
   for (const p of dim.getPlayers({ location: o, maxDistance: AIM_RANGE })) { const d = Math.hypot(p.location.x - o.x, p.location.y - o.y, p.location.z - o.z); if (d < best) { best = d; target = p; } }
   if (!target) return;
   const t = target.location, dx = t.x - from.x, dy = t.y + 1.0 - from.y, dz = t.z - from.z, d = Math.hypot(dx, dy, dz) || 1;
-  const v = { x: (dx / d) * SPEED, y: (dy / d) * SPEED, z: (dz / d) * SPEED };
+  const dir = bloom({ x: dx / d, y: dy / d, z: dz / d }, Math.random() < WILD_CHANCE ? WILD_DEG : BLOOM_DEG);
+  const v = { x: dir.x * SPEED, y: dir.y * SPEED, z: dir.z * SPEED };
   laser.teleport({ x: from.x + (dx / d) * 0.8, y: from.y + (dy / d) * 0.8, z: from.z + (dz / d) * 0.8 });
   const proj = laser.getComponent("minecraft:projectile");
   try { proj.shoot(v); } catch (e) { warnOnce("laser-reshoot", e); try { laser.clearVelocity(); laser.applyImpulse(v); } catch {} }

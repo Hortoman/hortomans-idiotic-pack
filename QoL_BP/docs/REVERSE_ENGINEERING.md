@@ -51,6 +51,23 @@ then feed those masks to `build --mask`. The kit then does the box fitting, the 
 (-x copies +x, tops copy the front colour, the rest is the box mean). If the subject is lit from one side, mirror the lit half (hand mask + `--symmetric or`) and say so.
 Always tell the owner which parts are a guess (depth of anything not visible from the side he showed).
 
+## 4b. ONE perspective picture (v2, `tools/img2mob/fitmob.py`) - the owner's "crack it" tool, with honest limits
+Written 2026-12-22. For a single photo or render (the rock troll, the frilled lizard, the aliens) the silhouette hull of section 1 does not apply (there is no side view). v2 is analysis-by-synthesis:
+1. **Cut out** the mob with `segment_scribble` (GrabCut + a few fg/bg strokes I place after looking at the picture; the "sharpness" automatic method FAILED on the lizard because its background is sharp pixel art).
+2. **Sketch** the mob as boxes (`parts` in the job file, with bones, mirror twins, and `lock_axes`). The sketch is my reading of the picture: this is where the 3D comes from.
+3. **Fit**: a real perspective camera (`persp.py`, exact ray caster) and a coordinate-descent loop (`fit.py`) move/grow each box until the rendered silhouette matches the cut-out (loss = 1-IoU + chamfer + edges).
+4. **Texture**: projective texturing from the picture with a depth test (`ptex.py`); texels the picture cannot see are copied from the mirror twin, then neighbours, then the box mean.
+5. **Check** the written `overlay_*.png` (picture | render | outline) and the 4-view render in Mob Forge's own preview. Never trust the IoU alone.
+Command: `python3 tools/img2mob/fitmob.py job.json OUTDIR` (job format in the file header).
+
+What I measured (synthetic pictures of the add-on's own models with noisy sketches, so the truth is known):
+* source-view silhouette IoU 0.93 - 0.97 (the troll: 0.91 full resolution, colour error 11/255). That part is reliable.
+* real 3D shape from ONE view: 0.58 - 0.71 volume IoU depending on how bad the sketch is. **A single picture cannot give depth. Depth comes from my sketch and from symmetry, not from the picture.** Coordinate descent on a silhouette is blind along the view axis: without `lock_axes: "z"` boxes silently grew to 17 px deep (the troll's arms did exactly that, found by looking at the side view).
+* front + side pictures: 0.73 volume IoU, 0.83 on a third unseen view. **Two views remain the only reliable route to real 3D. Ask the owner for a side view when he has one.**
+* texture: 20-25% of texels are seen directly; the rest is inferred. The troll's back and sides are the same stone colour by symmetry, not by observation.
+* NOT possible yet: rotated boxes (lizard crest, curved tail, slats), because the rotation sign in Bedrock bones is unverified. The frilled lizard is therefore NOT buildable with this tool and I did not wire it in.
+* The troll in the pack was built this way (job: front view, pitch 4, fov 25, six boxes, thumbs, feet) and checked from 4 sides in the Mob Forge preview. Proportions in game are untested.
+
 ## 5. Failure modes I have already hit (symptoms -> cause)
 * green or magenta fringes on the model -> the background colour bled into the edge pixels. Fixed (colours are averaged from the eroded foreground only, thin parts copy the nearest clean colour); if it returns, the mask is wrong.
 * a white bar or text becomes part of the mob -> caption touching the picture edge. Dropped automatically; check `prep`.

@@ -55,4 +55,21 @@ const mk = (n) => ({ id: "i" + n, typeId: "qol:idiot", location: { x: 8, y: 64, 
 dim.ents.length = 0; for (let i = 0; i < 10; i++) dim.ents.push(mk(i)); player.location = { x: 0, y: 64, z: 0 };
 I.idiotsTick(5); ok(events.filter((e) => e[1] === "qol:gang_up").length === 10, "10 idiots near: all gang up");
 dim.ents.length = 9; events.length = 0; I.idiotsTick(10); ok(events.filter((e) => e[1] === "qol:calm").length === 9 && dim.ents[0].imp && dim.ents[0].imp.x < 0, "9 idiots: calm again and they walk toward the player");
+// 2.7.0: bloom / misfire / damage / cadence / old bars
+const BPd = process.env.PACK_ROOT + "/QoL_BP";
+{
+  const ang = (a, b) => Math.acos(Math.max(-1, Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z))) * 180 / Math.PI;
+  for (const d0 of [{ x: 0, y: 0, z: 1 }, { x: 0, y: 1, z: 0 }, { x: 0.6, y: 0.48, z: -0.64 }]) {
+    const n = Math.hypot(d0.x, d0.y, d0.z), d = { x: d0.x / n, y: d0.y / n, z: d0.z / n }; let mx = 0, sum = 0, unit = true;
+    for (let i = 0; i < 2000; i++) { const b = LA.bloom(d, 4); const a = ang(d, b); mx = Math.max(mx, a); sum += a; if (Math.abs(Math.hypot(b.x, b.y, b.z) - 1) > 1e-9) unit = false; }
+    ok(mx <= 4.0001 && sum / 2000 > 1.5 && unit, "bloom stays inside the cone and is a unit vector (max " + mx.toFixed(2) + ", mean " + (sum / 2000).toFixed(2) + ")");
+  }
+  ok(LA.WILD_DEG > 3 * LA.BLOOM_DEG && LA.WILD_CHANCE > 0.1, "misfires are much wider than the normal bloom and common");
+  const alg = J(`${BPd}/entities/alien_gun.json`)["minecraft:entity"].components["minecraft:behavior.ranged_attack"];
+  ok(alg.attack_interval_max <= 1 && alg.attack_interval_min <= 0.5, "high cadence: " + alg.attack_interval_min + "-" + alg.attack_interval_max + " s");
+  ok(J(`${BPd}/entities/laser_red.json`)["minecraft:entity"].components["minecraft:projectile"].on_hit.impact_damage.damage <= 1, "laser damage is 1 (half a heart)");
+  const H = await import("./scripts/hp.js"); const old = { typeId: "qol:alien_gun", nameTag: "Alien Gun\n§a██████ 10/10", tags: ["qol_bar"], hasTag(t) { return this.tags.includes(t); }, removeTag(t) { this.tags = this.tags.filter((x) => x !== t); }, setDynamicProperty() {} };
+  H.initHp(); __subs["after.entitySpawn"].forEach((f) => f({ entity: old }));
+  ok(!old.nameTag.includes("█") && !old.hasTag("qol_bar"), "an old bar on an alien is stripped when it loads: '" + old.nameTag + "'");
+}
 console.log(fails ? `\n${fails} FAILED` : "\nall passed"); process.exit(fails ? 1 : 0);

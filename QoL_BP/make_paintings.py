@@ -45,19 +45,22 @@ wj(os.path.join(H, "entities", "foreskin_painting.json"), {"format_version": "1.
                    "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False}, "minecraft:knockback_resistance": {"value": 1.0}, "minecraft:nameable": {},
                    "minecraft:damage_sensor": {"triggers": [{"on_damage": {"filters": {"test": "is_family", "subject": "other", "operator": "!=", "value": "player"}}, "deals_damage": False}]},
                    "minecraft:loot": {"table": "loot_tables/entities/foreskin_painting.json"}, "minecraft:conditional_bandwidth_optimization": {}},
-    "events": {f"qol:v{i}": {"add": {"component_groups": [f"qol:v{i}"]}} for i in range(N)}}})
+    # `minecraft:entity_spawned` fires for every spawn (entity_placer item, /summon, egg): ONE of the 7 pictures is picked here by the game, no script needed
+    "events": {"minecraft:entity_spawned": {"randomize": [{"weight": 1, "add": {"component_groups": [f"qol:v{i}"]}} for i in range(N)]}, **{f"qol:v{i}": {"add": {"component_groups": [f"qol:v{i}"]}} for i in range(N)}}}})
 wj(os.path.join(H, "loot_tables", "entities", "foreskin_painting.json"), {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": "qol:foreskin_painting", "weight": 1}]}]})
 
 # ---- items
 def item(ident, icon, extra=None):
     comp = {"minecraft:icon": {"textures": {"default": icon}}, "minecraft:max_stack_size": 1}; comp.update(extra or {})
     return {"format_version": "1.21.60", "minecraft:item": {"description": {"identifier": ident, "menu_category": {"category": "items"}}, "components": comp}}
-wj(os.path.join(H, "items", "foreskin_painting.json"), item("qol:foreskin_painting", "qol_foreskin_painting", {"minecraft:max_stack_size": 16}))
-wj(os.path.join(H, "items", "foreskin_necklace.json"), item("qol:foreskin_necklace", "qol_foreskin_necklace"))
+# 2.7.0: the game places the entity itself (`minecraft:entity_placer`, format >= 1.20.10); scripts/paintings.js only snaps it to the wall. (2.6.0 used `afterEvents.itemUseOn` and did not trigger in game.)
+wj(os.path.join(H, "items", "foreskin_painting.json"), item("qol:foreskin_painting", "qol_foreskin_painting", {"minecraft:max_stack_size": 16, "minecraft:entity_placer": {"entity": "qol:foreskin_painting"}}))
 def recipe(rid, ingredients, result):
     wj(os.path.join(H, "recipes", rid + ".json"), {"format_version": "1.21.60", "minecraft:recipe_shapeless": {"description": {"identifier": "qol:" + rid}, "tags": ["crafting_table"], "ingredients": ingredients, "result": {"item": result}}})
 recipe("qol_foreskin_painting", [{"item": "minecraft:stick"}] * 8 + [{"item": "qol:foreskin"}], "qol:foreskin_painting")   # vanilla painting: 8 sticks around 1 wool; shapeless here
-recipe("qol_foreskin_necklace", [{"item": "qol:foreskin"}] * 5 + [{"item": "minecraft:string"}], "qol:foreskin_necklace")
+# 2.7.0 NECKLACE = the vanilla TOTEM OF UNDYING in disguise (owner: "the player sees the necklace but the game sees a totem"): the recipe outputs `minecraft:totem_of_undying`, and this resource pack repaints the
+# totem icon (`textures/items/totem.png`, the same path the vanilla pack uses, like the many totem texture packs do) and renames it. The game therefore does the real totem effect itself, no script. Side effect: EVERY totem (raid loot too) looks like a necklace.
+recipe("qol_foreskin_necklace", [{"item": "qol:foreskin"}] * 5 + [{"item": "minecraft:string"}], "minecraft:totem_of_undying")
 # ---- icons (16x16)
 os.makedirs(os.path.join(RP, "textures", "items"), exist_ok=True)
 ic = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(ic)
@@ -67,12 +70,14 @@ ic.save(os.path.join(RP, "textures", "items", "qol_foreskin_painting.png"))
 nk = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(nk)
 for x, y in [(3, 3), (4, 5), (5, 7), (7, 8), (8, 8), (10, 8), (11, 7), (12, 5), (13, 3)]: d.point((x, y), fill=(120, 90, 50, 255))   # the string
 for x, y in [(5, 9), (7, 10), (8, 10), (10, 10), (11, 9)]: d.ellipse([x - 1, y - 1, x + 1, y + 1], fill=(236, 184, 150, 255), outline=(120, 70, 50, 255))   # five foreskins on it
-nk.save(os.path.join(RP, "textures", "items", "qol_foreskin_necklace.png"))
+nk.save(os.path.join(RP, "textures", "items", "totem.png"))
+if os.path.exists(os.path.join(RP, "textures", "items", "qol_foreskin_necklace.png")): os.remove(os.path.join(RP, "textures", "items", "qol_foreskin_necklace.png"))
 tp = os.path.join(RP, "textures", "item_texture.json"); t = json.load(open(tp))
-for k in ("qol_foreskin_painting", "qol_foreskin_necklace"): t["texture_data"][k] = {"textures": f"textures/items/{k}"}
+t["texture_data"].pop("qol_foreskin_necklace", None)
+for k in ("qol_foreskin_painting", "totem"): t["texture_data"][k] = {"textures": f"textures/items/{k}"}
 json.dump(t, open(tp, "w"), indent=2)
 lp = os.path.join(RP, "texts", "en_US.lang"); L = open(lp).read().splitlines()
-L = [l for l in L if not l.startswith(("item.qol:foreskin_painting", "item.qol:foreskin_necklace", "entity.qol:foreskin_painting"))]
-L += ["item.qol:foreskin_painting=Foreskin Painting", "item.qol:foreskin_necklace=Foreskin Necklace", "entity.qol:foreskin_painting.name=Foreskin Painting"]
+L = [l for l in L if not l.startswith(("item.qol:foreskin_painting", "item.qol:foreskin_necklace", "entity.qol:foreskin_painting", "item.totem"))]
+L += ["item.qol:foreskin_painting=Foreskin Painting", "item.totem.name=Foreskin Necklace", "entity.qol:foreskin_painting.name=Foreskin Painting"]
 open(lp, "w").write("\n".join(L) + "\n")
 print("painting sizes px", sizes)

@@ -7,8 +7,8 @@
 import { world } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 
-export const LURKER = "qol:tree_lurker", HORSE = "qol:devils_horse";
-export const LAUNCH = { [LURKER]: { h: 1.6, v: 1.15 }, [HORSE]: { h: 1.1, v: 0.8 } };
+export const LURKER = "qol:tree_lurker", HORSE = "qol:devils_horse", TROLL = "qol:rock_troll";
+export const LAUNCH = { [LURKER]: { h: 1.6, v: 1.15 }, [HORSE]: { h: 1.1, v: 0.8 }, [TROLL]: { h: 1.4, v: 0.95 } };
 
 export function launch(victim, from, strength) {
   const q = victim.location;

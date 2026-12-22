@@ -1,0 +1,28 @@
+// 2.7.0: lurker ambushes (mock). Run (from QoL_BP): sh tests/run_tests.sh lurkerspawn_test.mjs
+import { system, world } from "@minecraft/server";
+const S = await import("./scripts/lurkerspawn.js"); const L = await import("./scripts/lurkers.js");
+let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
+ok(S.LOG_RE.test("minecraft:oak_log") && S.LOG_RE.test("minecraft:crimson_stem") && !S.LOG_RE.test("minecraft:oak_planks"), "logs / stems count as lumbering, planks do not");
+ok(["minecraft:stone", "minecraft:deepslate", "minecraft:iron_ore", "minecraft:deepslate_diamond_ore", "minecraft:granite"].every((b) => S.ROCK_RE.test(b)) && !S.ROCK_RE.test("minecraft:dirt") && !S.ROCK_RE.test("minecraft:oak_log"), "stone / ores count as mining, dirt does not");
+ok(L.LAUNCH[L.TROLL] && L.LAUNCH[L.TROLL].v > 0.5, "the rock troll launches its victims too");
+const spawned = []; const msgs = [];
+const dim = { getTopmostBlock: () => ({ location: { y: 70 } }), spawnEntity(id, loc) { spawned.push([id, loc]); return { id }; } };
+const mkP = (id, gm = "survival") => ({ id, location: { x: 0, y: 65, z: 0 }, dimension: dim, isSwimming: false, getGameMode: () => gm, sendMessage: (m) => msgs.push(m) });
+const p = mkP("p1"); system.currentTick = 1000;
+S.initLurkerSpawns(); const brk = (pl, id) => globalThis.__fire("after", "playerBreakBlock", { player: pl, brokenBlockPermutation: { type: { id } } });
+const real = Math.random; Math.random = () => 0.001;
+brk(p, "minecraft:oak_log"); ok(spawned.length === 1 && spawned[0][0] === "qol:tree_lurker", "a log + lucky roll: tree lurker");
+const d = Math.hypot(spawned[0][1].x, spawned[0][1].z); ok(d >= 10 && d <= 14.01 && spawned[0][1].y === 71, "10-14 blocks away, standing on the surface (y " + spawned[0][1].y + ", dist " + d.toFixed(1) + ")");
+brk(p, "minecraft:oak_log"); ok(spawned.length === 1, "cooldown: no second tree lurker right away");
+brk(p, "minecraft:iron_ore"); ok(spawned.length === 2 && spawned[1][0] === "qol:rock_troll", "ore: rock troll (its own cooldown)");
+brk(p, "minecraft:dirt"); ok(spawned.length === 2, "dirt: nothing");
+system.currentTick = 1000 + 3601; brk(p, "minecraft:birch_log"); ok(spawned.length === 3, "after the cooldown it can happen again");
+const c = mkP("c1", "creative"); brk(c, "minecraft:oak_log"); ok(spawned.length === 3, "creative players are left alone");
+Math.random = () => 0.5; const q = mkP("p2"); system.currentTick = 99999; brk(q, "minecraft:oak_log"); ok(spawned.length === 3, "unlucky roll: nothing");
+Math.random = () => 0.001; world.getAllPlayers = () => [q]; q.isSwimming = false; S.lurkerSpawnTick(100); ok(spawned.length === 3, "not swimming: no horse");
+q.isSwimming = true; S.lurkerSpawnTick(120); ok(spawned.length === 4 && spawned[3][0] === "qol:devils_horse" && spawned[3][1].y === 69, "swimming: the devil's horse flies in (4 blocks above)");
+S.lurkerSpawnTick(140); ok(spawned.length === 4, "horse cooldown");
+S.lurkerSpawnTick(131); ok(spawned.length === 4, "only checked once per second");
+ok(msgs.length === 4, "each ambush whispers");
+let hits = 0; Math.random = real; S.lurkerSpawnForget(); const n = 4000; for (let i = 0; i < n; i++) if (S.roll("tree", 0, "x" + i)) hits++; ok(hits / n > 0.02 && hits / n < 0.07, "tree chance is about 4% (" + (100 * hits / n).toFixed(1) + "%)");
+process.exit(fails ? 1 : 0);

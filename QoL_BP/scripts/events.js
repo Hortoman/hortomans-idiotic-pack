@@ -108,9 +108,11 @@ const probeOf = (id) => (dim, loc) => {
 // 2.5.0: the new creatures (Beta > Creatures): no event, `group: "creature"`.
 const CREATURES = [
   { id: "alien_gun", group: "creature", title: "Alien (gun)", sub: "Fires red lasers; 5% of the shots the gun jams and he blows up", make: mobOf("qol:alien_gun") },
-  { id: "alien_dome", group: "creature", title: "Alien (dome)", sub: "Fires green lasers", make: mobOf("qol:alien_dome") },
-  { id: "alien_cat", group: "creature", title: "Alien (cat)", sub: "Fires blue lasers", make: mobOf("qol:alien_cat") },
-  { id: "tree_lurker", group: "creature", title: "Tree lurker", sub: "5 blocks tall, harmless; shove it and you fly about 10 blocks up", make: mobOf("qol:tree_lurker") },
+  { id: "alien_dome", group: "creature", title: "Alien (dome)", sub: "Slow tough melee brute", make: mobOf("qol:alien_dome") },
+  { id: "alien_cat", group: "creature", title: "Alien (cat)", sub: "Fast frail melee biter", make: mobOf("qol:alien_cat") },
+  { id: "tree_lurker", group: "creature", title: "Tree lurker", sub: "5 blocks tall; its hit launches you like a golem's. Also ambushes tree choppers", make: mobOf("qol:tree_lurker") },
+  { id: "rock_troll", group: "creature", title: "Rock troll", sub: "Stone-faced lurker; ambushes miners", make: mobOf("qol:rock_troll") },
+  { id: "devils_horse", group: "creature", title: "Devil's horse", sub: "Flying lurker; comes for swimmers", make: mobOf("qol:devils_horse") },
   { id: "idiot", group: "creature", title: "Idiot", sub: "The logo sprite; one appears for every idiot level you gain", make: mobOf("qol:idiot") },
 ];
 export const TEST_MOBS = [

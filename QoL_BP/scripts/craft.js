@@ -9,7 +9,7 @@ import { warnOnce } from "./util.js";
 export const RECIPES = [
   { key: "kippa", title: "Kippa", sub: "5 white wool + 1 Foreskin (then dye it)", need: { "minecraft:white_wool": 5, "qol:foreskin": 1 }, result: "qol:kippa" },
   { key: "painting", title: "Foreskin Painting", sub: "8 sticks + 1 Foreskin", need: { "minecraft:stick": 8, "qol:foreskin": 1 }, result: "qol:foreskin_painting" },
-  { key: "necklace", title: "Foreskin Necklace", sub: "5 Foreskin + 1 string", need: { "qol:foreskin": 5, "minecraft:string": 1 }, result: "qol:foreskin_necklace" },
+  { key: "necklace", title: "Foreskin Necklace", sub: "5 Foreskin + 1 string (it is a Totem of Undying)", need: { "qol:foreskin": 5, "minecraft:string": 1 }, result: "minecraft:totem_of_undying" },
   { key: "communion", title: "Communion", sub: "Foreskin Regeneration Potion + bread", need: { "qol:regen_potion": 1, "minecraft:bread": 1 }, result: "qol:communion" },
   { key: "dark_pact", title: "Dark Pact", sub: "Dead Bat + Foreskin", need: { "qol:dead_bat": 1, "qol:foreskin": 1 }, result: "qol:dark_pact" },
   { key: "mecca_block", title: "Mecca block", sub: "Foreskin + obsidian", need: { "qol:foreskin": 1, "minecraft:obsidian": 1 }, result: "qol:mecca_block" },

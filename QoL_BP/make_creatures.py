@@ -22,7 +22,7 @@ def laser(color, rgb):
         "components": {
             "minecraft:type_family": {"family": ["qol_laser"]},
             "minecraft:collision_box": {"width": 0.15, "height": 0.15},
-            "minecraft:projectile": {"on_hit": {"impact_damage": {"damage": 3, "knockback": True, "semi_random_diff_damage": False, "destroy_on_hit": True},
+            "minecraft:projectile": {"on_hit": {"impact_damage": {"damage": 1, "knockback": True, "semi_random_diff_damage": False, "destroy_on_hit": True},
                                                 "remove_on_hit": {}, "particle_on_hit": {"particle_type": "critical", "num_particles": 6, "on_other_hit": True, "on_entity_hit": True, "on_ground_hit": True}},
                                      "hit_sound": "random.fizz", "power": 5.0, "gravity": 0.0, "uncertainty_base": 0.0, "uncertainty_multiplier": 0.0,
                                      "anchor": 1, "offset": [0, -0.1, 0], "should_bounce": False, "semi_random_diff_damage": False},

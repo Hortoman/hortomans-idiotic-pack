@@ -1,0 +1,219 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.qol_rock_troll",
+        "texture_width": 64,
+        "texture_height": 128,
+        "visible_bounds_width": 5,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [
+          0,
+          0.62,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            12.5,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8.5,
+                5.0,
+                -6.0
+              ],
+              "size": [
+                17,
+                15,
+                12
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "leg_R",
+          "pivot": [
+            7.0,
+            5.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                4.5,
+                0.0,
+                -4.0
+              ],
+              "size": [
+                5,
+                5,
+                8
+              ],
+              "uv": [
+                0,
+                41
+              ]
+            }
+          ],
+          "parent": "body"
+        },
+        {
+          "name": "leg_L",
+          "pivot": [
+            -7.0,
+            5.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -9.5,
+                0.0,
+                -4.0
+              ],
+              "size": [
+                5,
+                5,
+                8
+              ],
+              "uv": [
+                26,
+                41
+              ]
+            }
+          ],
+          "parent": "body"
+        },
+        {
+          "name": "arm_R",
+          "pivot": [
+            13.5,
+            18.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                8.5,
+                8.5,
+                -3.0
+              ],
+              "size": [
+                4,
+                5,
+                6
+              ],
+              "uv": [
+                0,
+                54
+              ]
+            },
+            {
+              "origin": [
+                12.5,
+                8.0,
+                -3.5
+              ],
+              "size": [
+                6,
+                7,
+                7
+              ],
+              "uv": [
+                0,
+                27
+              ]
+            },
+            {
+              "origin": [
+                13.0,
+                13.0,
+                -2.5
+              ],
+              "size": [
+                2,
+                5,
+                5
+              ],
+              "uv": [
+                40,
+                54
+              ]
+            }
+          ],
+          "parent": "body"
+        },
+        {
+          "name": "arm_L",
+          "pivot": [
+            -13.25,
+            18.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -12.0,
+                8.5,
+                -3.0
+              ],
+              "size": [
+                4,
+                5,
+                6
+              ],
+              "uv": [
+                20,
+                54
+              ]
+            },
+            {
+              "origin": [
+                -18.5,
+                8.0,
+                -3.5
+              ],
+              "size": [
+                6,
+                7,
+                7
+              ],
+              "uv": [
+                26,
+                27
+              ]
+            },
+            {
+              "origin": [
+                -15.0,
+                13.0,
+                -2.5
+              ],
+              "size": [
+                2,
+                5,
+                5
+              ],
+              "uv": [
+                0,
+                65
+              ]
+            }
+          ],
+          "parent": "body"
+        }
+      ]
+    }
+  ]
+}

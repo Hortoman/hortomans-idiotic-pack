@@ -29,8 +29,8 @@
     "qol_foreskin_painting": {
       "textures": "textures/items/qol_foreskin_painting"
     },
-    "qol_foreskin_necklace": {
-      "textures": "textures/items/qol_foreskin_necklace"
+    "totem": {
+      "textures": "textures/items/totem"
     }
   }
 }

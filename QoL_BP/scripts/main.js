@@ -30,8 +30,8 @@ import { initCommunion } from "./communion.js";
 import { kippaTick, kippaForget, initKippa } from "./kippa.js";
 import { lasersTick, lasersForget } from "./lasers.js";
 import { initLurkers, lurkersForget } from "./lurkers.js";
-import { initPaintings } from "./paintings.js";
-import { initNecklace } from "./necklace.js";
+import { initPaintings, paintingsTick } from "./paintings.js";
+import { initLurkerSpawns, lurkerSpawnTick } from "./lurkerspawn.js";
 import { idiotsTick, initIdiots } from "./idiots.js";
 import { initMecca, meccaForget } from "./mecca.js";
 import { initSatanist } from "./satanist.js";
@@ -43,7 +43,7 @@ import { chocolateForget, initChocolate } from "./chocolate.js";
 import { warnOnce } from "./util.js";
 
 // Each module is set up on its own so one unsupported API can't take the rest down.
-for (const [name, init] of [["harvest", initHarvest], ["hp", initHp], ["extras", initExtras], ["menu", initMenu], ["autotool", initAutoTool], ["refill", initRefill], ["organize", initOrganize], ["stalks", initStalks], ["fill", initFill], ["days", initDays], ["voice", initVoice], ["idiot", initIdiot], ["trail", initTrail], ["events", initEvents], ["anthill", initAnthill], ["ants", initAnts], ["faith", initFaith], ["shear", initShear], ["communion", initCommunion], ["mecca", initMecca], ["satanist", initSatanist], ["daybuff", initDaybuff], ["diet", initDiet], ["babel", initBabel], ["baal", initBaal], ["kippa", initKippa], ["chocolate", initChocolate], ["idiots", initIdiots], ["lurkers", initLurkers], ["paintings", initPaintings], ["necklace", initNecklace]]) {
+for (const [name, init] of [["harvest", initHarvest], ["hp", initHp], ["extras", initExtras], ["menu", initMenu], ["autotool", initAutoTool], ["refill", initRefill], ["organize", initOrganize], ["stalks", initStalks], ["fill", initFill], ["days", initDays], ["voice", initVoice], ["idiot", initIdiot], ["trail", initTrail], ["events", initEvents], ["anthill", initAnthill], ["ants", initAnts], ["faith", initFaith], ["shear", initShear], ["communion", initCommunion], ["mecca", initMecca], ["satanist", initSatanist], ["daybuff", initDaybuff], ["diet", initDiet], ["babel", initBabel], ["baal", initBaal], ["kippa", initKippa], ["chocolate", initChocolate], ["idiots", initIdiots], ["lurkers", initLurkers], ["paintings", initPaintings], ["lurkerspawn", initLurkerSpawns]]) {
   try { init(); } catch (e) { warnOnce(`init-${name}`, e); }
 }
 
@@ -52,6 +52,8 @@ world.afterEvents.playerLeave.subscribe((e) => { forgetCfg(e.playerId); creeperF
 system.runInterval(() => {
   const tick = system.currentTick;
   try { hpTick(tick); } catch (e) { warnOnce("hpTick", e); }
+  try { paintingsTick(tick); } catch (e) { warnOnce("paintingsTick", e); }
+  try { lurkerSpawnTick(tick); } catch (e) { warnOnce("lurkerSpawnTick", e); }
   try { lasersTick(tick); } catch (e) { warnOnce("lasersTick", e); }
   try { idiotsTick(tick); } catch (e) { warnOnce("idiotsTick", e); }
   for (const p of world.getAllPlayers()) {

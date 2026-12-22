@@ -51,7 +51,7 @@ function hpBar(cur, max, len = 10) {
 }
 
 // 2.6.0 (owner: "they have a healthbar too for some reason"): the new creatures never get a bar (neither overhead nor under the crosshair)
-const NO_BAR = /^qol:(idiot|laser_|alien_|tree_lurker|devils_horse)/;
+const NO_BAR = /^qol:(idiot|laser_|alien_|tree_lurker|devils_horse|rock_troll)/;
 function health(entity) {
   try {
     if (NO_BAR.test(entity.typeId)) return undefined;
@@ -118,7 +118,12 @@ function showOverhead(entity, info = true) {
   bars.set(entity.id, { until: system.currentTick + SHOW_TICKS, entity, info });
 }
 
+// 2.7.0 (owner: "healthbar still shows"): a creature that must never have a bar can still carry an OLD one (hit under 2.5.0 when it had bars, the name tag is saved with the mob). Strip it.
+function stripOld(ent) {
+  try { if (NO_BAR.test(ent.typeId) && (ent.hasTag("qol_bar") || String(ent.nameTag).includes("█"))) { ent.nameTag = stripBar(ent.nameTag); ent.removeTag("qol_bar"); ent.setDynamicProperty("qol:orig", undefined); } } catch {}
+}
 export function initHp() {
+  try { world.afterEvents.entitySpawn.subscribe((e) => stripOld(e.entity)); } catch (err) { warnOnce("hp-strip", err); }
   // Feeding an adult a breed item = in love for 30 s.
   try {
     world.afterEvents.playerInteractWithEntity.subscribe((e) => {
@@ -180,6 +185,9 @@ export function hpTick(tick) {
   for (const [id, st] of love) if (tick >= st.love && tick >= st.cool) love.delete(id);
   for (const [id, b] of bars) {
     if (tick >= b.until) { restore(b.entity); bars.delete(id); }
+  }
+  if (tick % 100 === 0) {
+    try { for (const p of world.getAllPlayers()) for (const ent of p.dimension.getEntities({ location: p.location, maxDistance: 64, families: ["qol_alien", "qol_lurker"] })) stripOld(ent); } catch {}
   }
   if (tick % 200 === 0) {
     try {

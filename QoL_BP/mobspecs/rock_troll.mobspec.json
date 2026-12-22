@@ -1,0 +1,736 @@
+{
+ "format": "mobspec1",
+ "name": "rock_troll",
+ "stats": {
+  "health": 40,
+  "damage": 4,
+  "speed": 0.22,
+  "kh": 0,
+  "kv": 0,
+  "move": "walk"
+ },
+ "texture": {
+  "width": 64,
+  "height": 128,
+  "png": "data:image/png;base64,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"
+ },
+ "files": {
+  "geometry": {
+   "format_version": "1.12.0",
+   "minecraft:geometry": [
+    {
+     "description": {
+      "identifier": "geometry.qol_rock_troll",
+      "texture_width": 64,
+      "texture_height": 128,
+      "visible_bounds_width": 5,
+      "visible_bounds_height": 4,
+      "visible_bounds_offset": [
+       0,
+       0.62,
+       0
+      ]
+     },
+     "bones": [
+      {
+       "name": "body",
+       "pivot": [
+        0,
+        12.5,
+        0
+       ],
+       "cubes": [
+        {
+         "origin": [
+          -8.5,
+          5.0,
+          -6.0
+         ],
+         "size": [
+          17,
+          15,
+          12
+         ],
+         "uv": [
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "name": "leg_R",
+       "pivot": [
+        7.0,
+        5.0,
+        0.0
+       ],
+       "cubes": [
+        {
+         "origin": [
+          4.5,
+          0.0,
+          -4.0
+         ],
+         "size": [
+          5,
+          5,
+          8
+         ],
+         "uv": [
+          0,
+          41
+         ]
+        }
+       ],
+       "parent": "body"
+      },
+      {
+       "name": "leg_L",
+       "pivot": [
+        -7.0,
+        5.0,
+        0.0
+       ],
+       "cubes": [
+        {
+         "origin": [
+          -9.5,
+          0.0,
+          -4.0
+         ],
+         "size": [
+          5,
+          5,
+          8
+         ],
+         "uv": [
+          26,
+          41
+         ]
+        }
+       ],
+       "parent": "body"
+      },
+      {
+       "name": "arm_R",
+       "pivot": [
+        13.5,
+        18.0,
+        0.0
+       ],
+       "cubes": [
+        {
+         "origin": [
+          8.5,
+          8.5,
+          -3.0
+         ],
+         "size": [
+          4,
+          5,
+          6
+         ],
+         "uv": [
+          0,
+          54
+         ]
+        },
+        {
+         "origin": [
+          12.5,
+          8.0,
+          -3.5
+         ],
+         "size": [
+          6,
+          7,
+          7
+         ],
+         "uv": [
+          0,
+          27
+         ]
+        },
+        {
+         "origin": [
+          13.0,
+          13.0,
+          -2.5
+         ],
+         "size": [
+          2,
+          5,
+          5
+         ],
+         "uv": [
+          40,
+          54
+         ]
+        }
+       ],
+       "parent": "body"
+      },
+      {
+       "name": "arm_L",
+       "pivot": [
+        -13.25,
+        18.0,
+        0.0
+       ],
+       "cubes": [
+        {
+         "origin": [
+          -12.0,
+          8.5,
+          -3.0
+         ],
+         "size": [
+          4,
+          5,
+          6
+         ],
+         "uv": [
+          20,
+          54
+         ]
+        },
+        {
+         "origin": [
+          -18.5,
+          8.0,
+          -3.5
+         ],
+         "size": [
+          6,
+          7,
+          7
+         ],
+         "uv": [
+          26,
+          27
+         ]
+        },
+        {
+         "origin": [
+          -15.0,
+          13.0,
+          -2.5
+         ],
+         "size": [
+          2,
+          5,
+          5
+         ],
+         "uv": [
+          0,
+          65
+         ]
+        }
+       ],
+       "parent": "body"
+      }
+     ]
+    }
+   ]
+  },
+  "animation": {
+   "format_version": "1.8.0",
+   "animations": {
+    "animation.qol_rock_troll.walk": {
+     "loop": true,
+     "animation_length": 1.0,
+     "bones": {
+      "leg_R": {
+       "rotation": {
+        "0.0": [
+         0.0,
+         0,
+         0
+        ],
+        "0.125": [
+         24.749,
+         0,
+         0
+        ],
+        "0.25": [
+         35.0,
+         0,
+         0
+        ],
+        "0.375": [
+         24.749,
+         0,
+         0
+        ],
+        "0.5": [
+         0.0,
+         0,
+         0
+        ],
+        "0.625": [
+         -24.749,
+         0,
+         0
+        ],
+        "0.75": [
+         -35.0,
+         0,
+         0
+        ],
+        "0.875": [
+         -24.749,
+         0,
+         0
+        ],
+        "1.0": [
+         -0.0,
+         0,
+         0
+        ]
+       }
+      },
+      "leg_L": {
+       "rotation": {
+        "0.0": [
+         -0.0,
+         0,
+         0
+        ],
+        "0.125": [
+         -24.749,
+         0,
+         0
+        ],
+        "0.25": [
+         -35.0,
+         0,
+         0
+        ],
+        "0.375": [
+         -24.749,
+         0,
+         0
+        ],
+        "0.5": [
+         -0.0,
+         0,
+         0
+        ],
+        "0.625": [
+         24.749,
+         0,
+         0
+        ],
+        "0.75": [
+         35.0,
+         0,
+         0
+        ],
+        "0.875": [
+         24.749,
+         0,
+         0
+        ],
+        "1.0": [
+         0.0,
+         0,
+         0
+        ]
+       }
+      },
+      "arm_R": {
+       "rotation": {
+        "0.0": [
+         0.0,
+         0,
+         0
+        ],
+        "0.125": [
+         24.749,
+         0,
+         0
+        ],
+        "0.25": [
+         35.0,
+         0,
+         0
+        ],
+        "0.375": [
+         24.749,
+         0,
+         0
+        ],
+        "0.5": [
+         0.0,
+         0,
+         0
+        ],
+        "0.625": [
+         -24.749,
+         0,
+         0
+        ],
+        "0.75": [
+         -35.0,
+         0,
+         0
+        ],
+        "0.875": [
+         -24.749,
+         0,
+         0
+        ],
+        "1.0": [
+         -0.0,
+         0,
+         0
+        ]
+       }
+      },
+      "arm_L": {
+       "rotation": {
+        "0.0": [
+         -0.0,
+         0,
+         0
+        ],
+        "0.125": [
+         -24.749,
+         0,
+         0
+        ],
+        "0.25": [
+         -35.0,
+         0,
+         0
+        ],
+        "0.375": [
+         -24.749,
+         0,
+         0
+        ],
+        "0.5": [
+         -0.0,
+         0,
+         0
+        ],
+        "0.625": [
+         24.749,
+         0,
+         0
+        ],
+        "0.75": [
+         35.0,
+         0,
+         0
+        ],
+        "0.875": [
+         24.749,
+         0,
+         0
+        ],
+        "1.0": [
+         0.0,
+         0,
+         0
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "client_entity": {
+   "format_version": "1.10.0",
+   "minecraft:client_entity": {
+    "description": {
+     "identifier": "qol:rock_troll",
+     "materials": {
+      "default": "entity_alphatest"
+     },
+     "textures": {
+      "default": "textures/entity/qol_rock_troll"
+     },
+     "geometry": {
+      "default": "geometry.qol_rock_troll"
+     },
+     "animations": {
+      "walk": "animation.qol_rock_troll.walk"
+     },
+     "scripts": {
+      "animate": [
+       {
+        "walk": "query.modified_move_speed > 0.01"
+       }
+      ]
+     },
+     "render_controllers": [
+      "controller.render.default"
+     ]
+    }
+   }
+  }
+ },
+ "model": {
+  "bones": [
+   {
+    "id": 0,
+    "name": "body",
+    "parent": null,
+    "pivot": [
+     0,
+     12.5,
+     0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "cubes": [
+     {
+      "o": [
+       -8.5,
+       5.0,
+       -6.0
+      ],
+      "s": [
+       17,
+       15,
+       12
+      ],
+      "uv": [
+       0,
+       0
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ],
+    "walk": "none",
+    "atk": "none"
+   },
+   {
+    "id": 1,
+    "name": "leg_R",
+    "parent": 0,
+    "pivot": [
+     7.0,
+     5.0,
+     0.0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "cubes": [
+     {
+      "o": [
+       4.5,
+       0.0,
+       -4.0
+      ],
+      "s": [
+       5,
+       5,
+       8
+      ],
+      "uv": [
+       0,
+       41
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ],
+    "walk": "legA",
+    "atk": "none"
+   },
+   {
+    "id": 2,
+    "name": "leg_L",
+    "parent": 0,
+    "pivot": [
+     -7.0,
+     5.0,
+     0.0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "cubes": [
+     {
+      "o": [
+       -9.5,
+       0.0,
+       -4.0
+      ],
+      "s": [
+       5,
+       5,
+       8
+      ],
+      "uv": [
+       26,
+       41
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ],
+    "walk": "legB",
+    "atk": "none"
+   },
+   {
+    "id": 3,
+    "name": "arm_R",
+    "parent": 0,
+    "pivot": [
+     13.5,
+     18.0,
+     0.0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "cubes": [
+     {
+      "o": [
+       8.5,
+       8.5,
+       -3.0
+      ],
+      "s": [
+       4,
+       5,
+       6
+      ],
+      "uv": [
+       0,
+       54
+      ],
+      "inf": 0,
+      "m": false
+     },
+     {
+      "o": [
+       12.5,
+       8.0,
+       -3.5
+      ],
+      "s": [
+       6,
+       7,
+       7
+      ],
+      "uv": [
+       0,
+       27
+      ],
+      "inf": 0,
+      "m": false
+     },
+     {
+      "o": [
+       13.0,
+       13.0,
+       -2.5
+      ],
+      "s": [
+       2,
+       5,
+       5
+      ],
+      "uv": [
+       40,
+       54
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ],
+    "walk": "armA",
+    "atk": "none"
+   },
+   {
+    "id": 4,
+    "name": "arm_L",
+    "parent": 0,
+    "pivot": [
+     -13.25,
+     18.0,
+     0.0
+    ],
+    "rot": [
+     0,
+     0,
+     0
+    ],
+    "cubes": [
+     {
+      "o": [
+       -12.0,
+       8.5,
+       -3.0
+      ],
+      "s": [
+       4,
+       5,
+       6
+      ],
+      "uv": [
+       20,
+       54
+      ],
+      "inf": 0,
+      "m": false
+     },
+     {
+      "o": [
+       -18.5,
+       8.0,
+       -3.5
+      ],
+      "s": [
+       6,
+       7,
+       7
+      ],
+      "uv": [
+       26,
+       27
+      ],
+      "inf": 0,
+      "m": false
+     },
+     {
+      "o": [
+       -15.0,
+       13.0,
+       -2.5
+      ],
+      "s": [
+       2,
+       5,
+       5
+      ],
+      "uv": [
+       0,
+       65
+      ],
+      "inf": 0,
+      "m": false
+     }
+    ],
+    "walk": "armB",
+    "atk": "none"
+   }
+  ]
+ }
+}
