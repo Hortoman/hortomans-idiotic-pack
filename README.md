@@ -1,6 +1,6 @@
 # Hortomans Idiotic Pack
 
-A Minecraft Bedrock add-on (behavior pack `QoL_BP` + resource pack `QoL_RP`), script API `@minecraft/server` 1.17.0, minimum engine 1.21.60. Current version **2.7.0**.
+A Minecraft Bedrock add-on (behavior pack `QoL_BP` + resource pack `QoL_RP`), script API `@minecraft/server` 1.17.0, minimum engine 1.21.60. Current version **2.8.0**.
 
 What is inside: quality-of-life tools, a religion system, random events on one shared timer (chocolate rain, Baal, ants, chicken jockey ...), custom mobs and the **Tower of Babel**, a 192-block-wide megastructure from bedrock to the build limit with 38 populated dungeon floors. See `ADDON.md`.
 

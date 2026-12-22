@@ -12,6 +12,11 @@ I keep this list up to date with every release. Images are what I can honestly m
 | **Devil's horse** (= damselfly = dragonfly = water lurker, one mob): a flying hostile from the owner's own Mob Forge model. | ![devil's horse](images/model_devils_horse.png) |
 | Model comparison with the owner's reference pictures | ![comparison](images/models_vs_reference.png) |
 
+## War of the Worlds (2.8.0, untested in game)
+| Feature | Picture |
+|---|---|
+| **War of the Worlds** event: his purple saucer PNG floats 24 blocks up as a flat sprite that faces you, a green beam runs from it to the ground, 4 waves of aliens (cats, domes, guns) drop down the beam with slow falling. Next wave when the field is clear or after a minute; it leaves when the last wave is dead. Random start only at night; Beta/Events > Trigger now works any time. **Secret:** stand in the beam for 2 seconds and you are lifted up, blinded, made sick, and put down 25-45 blocks away (the Mars dimension will replace that later). The picture is a MOCKUP I composed from the real textures, not a game screenshot; the beam material is unverified. | ![mockup: saucer and beam](images/ufo_beam_mockup.png) |
+
 ## Rock Troll (2.7.0, untested in game)
 | Feature | Picture |
 |---|---|

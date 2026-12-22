@@ -3,7 +3,7 @@
 How this works: every pending feature, task and question lives here. Write your answer under **Your answer:** (you can edit this file on GitHub from the phone) and I read it at the start of the next session, so nobody needs to scroll through chat. Done items move to the bottom.
 
 ## Waiting on you
-1. **Test 2.7.0** (necklace is now a real totem; painting placed by the game; troll and lurker ambushes new) (see `QoL_BP/docs/PENDING.md`, "TEST CHECKLIST"). Tell me "im going to test, remind me what" and I list everything.
+1. **Test 2.8.0** (War of the Worlds first: Beta/Events > War of the Worlds > Trigger now; then the older 2.7.0 items) (necklace is now a real totem; painting placed by the game; troll and lurker ambushes new) (see `QoL_BP/docs/PENDING.md`, "TEST CHECKLIST"). Tell me "im going to test, remind me what" and I list everything.
    Your answer / results:
 2. **Kippa** (rebuilt in 2.6.0): if the icon or the clothing behaviour is still wrong, one screenshot of Settings > Creator > Content Log GUI.
    Your answer:
@@ -30,6 +30,7 @@ How this works: every pending feature, task and question lives here. Write your 
 16. FEATURES.md pictures from inside the game (needs your screenshots: send any and I add them).
 
 ## Done
+- 2.8.0: War of the Worlds (saucer, beam, waves, secret abduction), laser bar guard, img2sprite. Mars dimension is NEXT (not started).
 - 2.7.0: bloom/misfire lasers, painting via entity_placer, necklace as totem, lurker ambushes, rock troll, img2mob v2.
 - 2.6.0: painting, necklace, devil's horse (Mob Forge custom list), lasers, lurkers, flat idiot, Kippa rebuilt, img2mob kit, repo cleanup.
 - 2.5.0: aliens, tree lurker, lasers, idiots, event timer in the HUD, Dead Bat drop.

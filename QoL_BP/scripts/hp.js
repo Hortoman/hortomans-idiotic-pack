@@ -51,10 +51,13 @@ function hpBar(cur, max, len = 10) {
 }
 
 // 2.6.0 (owner: "they have a healthbar too for some reason"): the new creatures never get a bar (neither overhead nor under the crosshair)
-const NO_BAR = /^qol:(idiot|laser_|alien_|tree_lurker|devils_horse|rock_troll)/;
+const NO_BAR = /^qol:(idiot|laser_|alien_|tree_lurker|devils_horse|rock_troll|ufo)/;
+// 2.8.0 (owner: "I meant the lazers had health bars"): also decided by family, so a creature or projectile of this pack can never get a bar whatever its id is
+const NO_BAR_FAMILIES = ["qol_laser", "qol_alien", "qol_lurker", "qol_ufo", "qol_idiot"];
+const noBar = (entity) => { if (NO_BAR.test(entity.typeId)) return true; try { const f = entity.getComponent("minecraft:type_family"); return !!f && NO_BAR_FAMILIES.some((x) => f.hasTypeFamily(x)); } catch { return false; } };
 function health(entity) {
   try {
-    if (NO_BAR.test(entity.typeId)) return undefined;
+    if (noBar(entity)) return undefined;
     const h = entity.getComponent("minecraft:health");
     return h ? { cur: h.currentValue, max: h.effectiveMax } : undefined;
   } catch { return undefined; }
@@ -120,7 +123,7 @@ function showOverhead(entity, info = true) {
 
 // 2.7.0 (owner: "healthbar still shows"): a creature that must never have a bar can still carry an OLD one (hit under 2.5.0 when it had bars, the name tag is saved with the mob). Strip it.
 function stripOld(ent) {
-  try { if (NO_BAR.test(ent.typeId) && (ent.hasTag("qol_bar") || String(ent.nameTag).includes("█"))) { ent.nameTag = stripBar(ent.nameTag); ent.removeTag("qol_bar"); ent.setDynamicProperty("qol:orig", undefined); } } catch {}
+  try { if (noBar(ent) && (ent.hasTag("qol_bar") || String(ent.nameTag).includes("█"))) { ent.nameTag = stripBar(ent.nameTag); ent.removeTag("qol_bar"); ent.setDynamicProperty("qol:orig", undefined); } } catch {}
 }
 export function initHp() {
   try { world.afterEvents.entitySpawn.subscribe((e) => stripOld(e.entity)); } catch (err) { warnOnce("hp-strip", err); }

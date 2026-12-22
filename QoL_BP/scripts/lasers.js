@@ -48,7 +48,7 @@ export function lasersTick(tick) {
         alive.add(e.id);
         let l; try { l = e.location; } catch { continue; }
         const x = Math.floor(l.x), y = Math.floor(l.y), z = Math.floor(l.z);
-        if (!seen.has(e.id)) { seen.add(e.id); let jammed = false; try { jammed = jamCheck(e, dim); } catch (err) { warnOnce("laser-jam", err); } if (jammed) continue; try { aim(e, dim); } catch (err) { warnOnce("laser-aim", err); } try { l = e.location; } catch { continue; } }
+        if (!seen.has(e.id)) { seen.add(e.id); try { if (e.nameTag) e.nameTag = ""; if (e.hasTag("qol_bar")) e.removeTag("qol_bar"); } catch { /* 2.8.0: a laser never carries a name or a health bar */ } let jammed = false; try { jammed = jamCheck(e, dim); } catch (err) { warnOnce("laser-jam", err); } if (jammed) continue; try { aim(e, dim); } catch (err) { warnOnce("laser-aim", err); } try { l = e.location; } catch { continue; } }
         trail(dim, color, e.id, l);
         if (lightMode === -1 || tick % 2 !== 0) continue;
         const old = lights.get(e.id);

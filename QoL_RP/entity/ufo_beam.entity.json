@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:ufo_beam",
+      "materials": {
+        "default": "entity_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/qol_ufo_beam"
+      },
+      "geometry": {
+        "default": "geometry.qol_ufo_beam"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

@@ -32,6 +32,7 @@ import { lasersTick, lasersForget } from "./lasers.js";
 import { initLurkers, lurkersForget } from "./lurkers.js";
 import { initPaintings, paintingsTick } from "./paintings.js";
 import { initLurkerSpawns, lurkerSpawnTick } from "./lurkerspawn.js";
+import { ufoTick, ufoForget } from "./ufo.js";
 import { idiotsTick, initIdiots } from "./idiots.js";
 import { initMecca, meccaForget } from "./mecca.js";
 import { initSatanist } from "./satanist.js";
@@ -47,7 +48,7 @@ for (const [name, init] of [["harvest", initHarvest], ["hp", initHp], ["extras",
   try { init(); } catch (e) { warnOnce(`init-${name}`, e); }
 }
 
-world.afterEvents.playerLeave.subscribe((e) => { forgetCfg(e.playerId); creeperForget(e.playerId); daysForget(e.playerId); schizoForget(e.playerId); flashForget(e.playerId); sonarClear(e.playerId); mapForget(e.playerId); gestureForget(e.playerId); autoToolForget(e.playerId); refillForget(e.playerId); fillForget(e.playerId); hudForget(e.playerId); extrasForget(e.playerId); idiotForget(e.playerId); trailForget(e.playerId); eventsForget(e.playerId); antsForget(e.playerId); faithForget(e.playerId); kippaForget(e.playerId); shearForget(e.playerId); meccaForget(e.playerId); daybuffForget(e.playerId); baalForget(e.playerId); chocolateForget(e.playerId); lurkersForget(e.playerId); });
+world.afterEvents.playerLeave.subscribe((e) => { forgetCfg(e.playerId); creeperForget(e.playerId); daysForget(e.playerId); schizoForget(e.playerId); flashForget(e.playerId); sonarClear(e.playerId); mapForget(e.playerId); gestureForget(e.playerId); autoToolForget(e.playerId); refillForget(e.playerId); fillForget(e.playerId); hudForget(e.playerId); extrasForget(e.playerId); idiotForget(e.playerId); trailForget(e.playerId); eventsForget(e.playerId); antsForget(e.playerId); faithForget(e.playerId); kippaForget(e.playerId); shearForget(e.playerId); meccaForget(e.playerId); daybuffForget(e.playerId); baalForget(e.playerId); chocolateForget(e.playerId); lurkersForget(e.playerId); ufoForget(e.playerId); });
 
 system.runInterval(() => {
   const tick = system.currentTick;
@@ -55,6 +56,7 @@ system.runInterval(() => {
   try { paintingsTick(tick); } catch (e) { warnOnce("paintingsTick", e); }
   try { lurkerSpawnTick(tick); } catch (e) { warnOnce("lurkerSpawnTick", e); }
   try { lasersTick(tick); } catch (e) { warnOnce("lasersTick", e); }
+  try { ufoTick(tick); } catch (e) { warnOnce("ufoTick", e); }
   try { idiotsTick(tick); } catch (e) { warnOnce("idiotsTick", e); }
   for (const p of world.getAllPlayers()) {
     try { hudTick(p, tick); } catch (e) { warnOnce("hud", e); }

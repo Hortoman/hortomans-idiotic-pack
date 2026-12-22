@@ -68,6 +68,10 @@ What I measured (synthetic pictures of the add-on's own models with noisy sketch
 * NOT possible yet: rotated boxes (lizard crest, curved tail, slats), because the rotation sign in Bedrock bones is unverified. The frilled lizard is therefore NOT buildable with this tool and I did not wire it in.
 * The troll in the pack was built this way (job: front view, pitch 4, fov 25, six boxes, thumbs, feet) and checked from 4 sides in the Mob Forge preview. Proportions in game are untested.
 
+## 4c. Flat sprite mobs: picture -> entity -> behaviour (2.8.0)
+For things that are MEANT to be flat (the idiots, the painting, the war-of-the-worlds saucer) there is no 3D to recover: `tools/img2mob/img2sprite.py picture.png qol_x.png` removes the background (it also removes a checkerboard that is baked into the pixels, as on clip-art sites) and crops; a generator like `QoL_BP/make_ufo.py` then writes the plane geometry, the client entity and the behaviour entity from the texture's size; a script (`ufo.js`, `idiots.js`) turns it to face the player and gives it its behaviour. New flat mob = copy `make_ufo.py`, change names and numbers.
+Tilted limbs for 3D mobs: the format has bone rotations and Mob Forge exports them, but the SIGN convention in the game is unverified (test mobs "Ant probe A" and "B" in the Beta menu exist for exactly that). Until the owner says which probe matches Mob Forge, the fitting tool does not emit rotations.
+
 ## 5. Failure modes I have already hit (symptoms -> cause)
 * green or magenta fringes on the model -> the background colour bled into the edge pixels. Fixed (colours are averaged from the eroded foreground only, thin parts copy the nearest clean colour); if it returns, the mask is wrong.
 * a white bar or text becomes part of the mob -> caption touching the picture edge. Dropped automatically; check `prep`.

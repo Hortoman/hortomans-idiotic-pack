@@ -2,6 +2,7 @@ import { world, system } from "@minecraft/server";
 import { antEvent, WORKER, SOLDIER, LARVA } from "./ants.js";
 import { chocolateEvent } from "./chocolate.js";
 import { baalEvent } from "./baal.js";
+import { ufoEvent } from "./ufo.js";
 import { getCfg } from "./config.js";
 import { warnOnce } from "./util.js";
 import { flash } from "./screenfx.js";
@@ -81,6 +82,11 @@ EVENTS.chocolate_rain = {
 EVENTS.baal = {
   title: "Baal", custom: baalEvent, testNote: "Baal's curse: kill a neutral mob (two goats appear nearby) or it ticks you down",
   allowed: (p) => p.dimension.id === "minecraft:overworld", cooldown: 36000, chance: 0.03,
+};
+// 2.8.0: War of the Worlds (ufo.js): a floating saucer with a beam, aliens in waves, a secret abduction. Random start only at night.
+EVENTS.war_of_the_worlds = {
+  title: "War of the Worlds", custom: ufoEvent, testNote: "A saucer hangs 24 blocks up, 22-34 blocks away, and beams down 4 waves of aliens. (There is a secret: the beam.)",
+  allowed: (p) => p.dimension.id === "minecraft:overworld" && world.getTimeOfDay() >= 13000 && world.getTimeOfDay() < 23000, cooldown: 36000, chance: 0.03,
 };
 export const EVENT_IDS = Object.keys(EVENTS);
 export const eventTitle = (id) => EVENTS[id]?.title ?? id;
