@@ -25,7 +25,7 @@ I copy that idea (it needs nothing a stock client does not have), with real bloc
 **Seamless terrain.** A point (u, v) of a face is the 3D point P = N*S/2 + (u - S/2)U + (v - S/2)V on the cube surface. Height = function of P (3D value-noise fbm + ridges), so both faces of an edge agree EXACTLY on the edge line. Craters are placed per face, at least radius+4 from any edge. Polar ice caps on the two faces whose normal is +/-Y.
 **Margins.** A margin point d blocks beyond an edge is the neighbour face's point d blocks inside the same edge: P = (S/2)U + (S/2 - d)N + (v - S/2)V (for the +U edge; the other three by symmetry). The generator fills the margin with that neighbour terrain, so the seam is invisible. The four margin corner squares (no face there) become tall rock spurs (the cube's corner pillars); fog hides the void beyond M.
 **Crossing an edge.** Every 4 ticks, a player in a margin more than 0.5 block beyond an edge is teleported to the same 3D point on the neighbour face (0.5 block inside it) with his yaw turned by the rotation between the two frames (computed from the 3D tangent). Velocity is NOT rotated (the API can not): after a crossing he keeps his old momentum for a moment. 1 block of hysteresis stops ping-pong.
-**Building.** Lazily, like world generation: per tick 2 chunks near each player (radius 5 chunks) get filled with `fill` commands (bedrock floor, stone slab, per-column subsurface and surface block, runs of equal columns merged), only chunks that are inside a face or margin; "done" flags persist in a world dynamic property. Chunks that are not loaded are retried.
+**Building.** Lazily, like world generation: chunks near each player (radius 5) get filled, 150 commands per tick (about one chunk every 2 to 3 ticks), with `fill` commands (bedrock floor, stone slab, per-column subsurface and surface block, runs of equal columns merged), only chunks that are inside a face or margin; "done" flags persist in a world dynamic property. Chunks that are not loaded are retried.
 **Travel.** `marsEnter(player)`: remember where he came from, build + hold (ticking area) the landing area at the centre of face 0, teleport. `marsLeave(player)`: back to the remembered spot. A **landing pad** (quartz + gold) at the landing spot: standing on it 3 s sends you home. Dying sends you to your bed/world spawn as usual. The War of the Worlds abduction now ends on Mars.
 **Feel.** Jump Boost I on Mars (lower gravity, the cheap way), dust fog, red sky, no vanilla mobs (biome), no weather. Nothing else (no oxygen, no mars mobs yet: not asked).
 
@@ -33,7 +33,7 @@ I copy that idea (it needs nothing a stock client does not have), with real bloc
 * No gravity turning: it is flat ground with edge teleports, not a ball you can walk around visually.
 * The corners are rock spurs, not real corners.
 * Edge crossing: a short hitch; momentum is not rotated.
-* The dimension needs a game that reads `dimensions/` JSON (26.50+). If it does not, `marsDimension()` falls back to the END dimension far from the island (x 600, z 600, nothing generates there), same planet, purple sky.
+* The dimension needs a game that reads `dimensions/` JSON (26.50+). If it does not, you get a message saying so and nothing else happens (no fallback dimension was built).
 * Everything is untested in the game: JSON loading, the biome, `getDimension` of a custom id under script API 1.17.0, `teleport` with `dimension`, the fill commands in a void dimension, ticking areas there.
 
 ## Sources

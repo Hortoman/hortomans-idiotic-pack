@@ -73,4 +73,13 @@ const orphan = mkEnt("qol:ufo", { x: 0, y: 90, z: 0 }); run(Math.ceil(system.cur
 // owner leaves mid-event: everything is cleaned
 ended = 0; players.splice(1); system.currentTick = 90000; ok(U.ufoEvent.start(p, () => ended++), "second event starts"); const u2 = ents[ents.length - 2], b2 = ents[ents.length - 1];
 players.length = 0; run(90001, 90003); ok(!u2.isValid && !b2.isValid && ended === 1, "owner gone: saucer and beam removed");
+// 2.9.0: with a Mars dimension the abduction ends there
+const mars = { id: "qol:mars", getBlock: () => ({}), runCommand() {} };
+world.getDimension = (id) => (id === "qol:mars" ? mars : dim);
+const dyn = {}, a = mkP("p9", 0, 64, 0); Object.assign(a, { getDynamicProperty: (k) => dyn[k], setDynamicProperty: (k, v) => { dyn[k] = v; }, runCommand() {} });
+players.push(a); system.currentTick = 200000; msgs.length = 0; ok(U.ufoEvent.start(a, () => {}), "third event starts");
+const b3 = ents[ents.length - 1]; a.location = { x: b3.location.x, y: 64, z: b3.location.z };
+run(200001, 200000 + U.HOLD_TICKS + 5); a.location.y = 64 + U.ALT - U.BEAM_TOP; run(200000 + U.HOLD_TICKS + 6, 200000 + U.HOLD_TICKS + 10);
+const home = JSON.parse(dyn["qol:mars_home"] || "{}");
+ok(msgs.some((m) => /takes off with you/.test(m)) && home.y === 64 && home.d === "minecraft:overworld", "with Mars: the abductee is taken there, home is on the ground by the saucer");
 process.exit(fails ? 1 : 0);

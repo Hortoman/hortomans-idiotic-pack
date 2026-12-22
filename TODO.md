@@ -3,7 +3,7 @@
 How this works: every pending feature, task and question lives here. Write your answer under **Your answer:** (you can edit this file on GitHub from the phone) and I read it at the start of the next session, so nobody needs to scroll through chat. Done items move to the bottom.
 
 ## THE PLAN (agreed 2026-12-22: ONE big task at a time)
-**NOW: 1. MARS** (cube planet). If a new idea comes up while it is open, it goes in the list below and waits.
+**NOW: 1. MARS** (cube planet; first build is 2.9.0, waiting for your test, then we flesh it out together: glasses). If a new idea comes up while it is open, it goes in the list below and waits.
 Then: **2. The mob-design process** (not just scanning a picture: reasoning a creature into existence, e.g. the frilled reptile with limbs at angles; I will ask you questions first).
 Then: **3. The test world** (items in chests, creatures in rooms, every feature easy to reach).
 Then: **4. Small changes**, all at once, when you say "do everything you can".
@@ -28,7 +28,9 @@ A build and a git push arrive after each big one so you can test while saying "c
 * Old notes contradict the code (idiot meter reset at 250, ant hitboxes, gun alien "keeps its distance", queen "tantrum"): for the polish phase.
 
 ## Waiting on you
-1. **Test 2.8.1**: (a) War of the Worlds: is the beam visible now, and do the aliens ride down it? (b) Hang a painting near a floor and next to a corner: straight, nothing clipping, no health bar?
+1. **Test 2.9.0 (Mars)**, needs Minecraft 26.50+: menu > Beta > Mars (test) > Go to Mars. Do you arrive on a gold pad with red land? If a message appears instead, screenshot it.
+   Your answer / results:
+1b. **Test 2.8.1**: (a) War of the Worlds: is the beam visible now, and do the aliens ride down it? (b) Hang a painting near a floor and next to a corner: straight, nothing clipping, no health bar?
    Your answer / results:
 2. **Kippa** (rebuilt in 2.6.0): if the icon or the clothing behaviour is still wrong, one screenshot of Settings > Creator > Content Log GUI.
    Your answer:
@@ -58,6 +60,7 @@ A build and a git push arrive after each big one so you can test while saying "c
 * **The allegory of the cave** (his new idea, 2026-12-22; no details yet).
 
 ## Done
+- 2.9.0: Mars first build (cube planet, travel both ways, abduction ends there). Untested in game.
 - 2.8.1: beam rebuilt, aliens ride the beam down, paintings placed clear of blocks with yaw re-asserted and no health bar, FEATURES.md rewritten with real numbers. From your 2.8.0 test: abduction works.
 - 2.8.0: War of the Worlds (saucer, beam, waves, secret abduction), laser bar guard, img2sprite. Mars dimension is NEXT (not started).
 - 2.7.0: bloom/misfire lasers, painting via entity_placer, necklace as totem, lurker ambushes, rock troll, img2mob v2.

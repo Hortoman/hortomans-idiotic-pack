@@ -1,6 +1,6 @@
 # Features (what each thing actually does, with the real numbers)
 
-Version 2.8.1. The numbers are read from the code. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders/icons/mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Version 2.9.0. The numbers are read from the code. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders/icons/mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **No custom mob spawns naturally.** They appear only through the triggers below, the Beta test menu, or spawn eggs.
 
@@ -58,9 +58,17 @@ Version 2.8.1. The numbers are read from the code. "Untested" means only mock te
 * **4 waves, 21 aliens:** (3 cats) (2 cats, 1 dome, 1 gun) (3 cats, 1 dome, 2 guns) (3 cats, 2 domes, 3 guns). They leave the saucer one at a time and **ride down the beam** (about 4 s).
 * Next wave 10 s after the field is clear, or after 60 s regardless. Ends when the last wave is dead, or after 8 minutes.
 * **Secret:** stand in the beam for 2 s: you are lifted, blinded (4 s), sick (12 s), weakened (30 s) and put down 25-45 blocks away.
+* Since 2.9.0 the abduction ends on Mars (see below).
 * Abduction worked in your 2.8.0 test. Beam and beam-down fixed in 2.8.1, untested.
 
 ![mockup: saucer and beam (not a screenshot)](images/ufo_beam_mockup.png)
+
+### Mars (2.9.0, untested; needs Minecraft 26.50 or newer)
+A small cube planet in its own dimension: six faces of 256 x 256 blocks. Red sand, craters, ridges, snow at both poles. Land is built around you as you walk (5 chunks each way) and what you dig stays dug.
+* Get there: Beta > Mars (test), or be abducted by the saucer.
+* Walk off a face's edge and you carry on onto the next face (a quick teleport with the view turned; your momentum is not turned).
+* Jump Boost II while there. Red sky and dust fog. No mobs.
+* Home: stand 3 seconds on the gold pad (step off it first), or Beta > Mars > Come home. You return to where you left from.
 
 ### Chicken Jockey
 30 jockeys (1 health each) in waves of 2-4 every 2 s, max 20 alive, 4 minute limit. They scream.

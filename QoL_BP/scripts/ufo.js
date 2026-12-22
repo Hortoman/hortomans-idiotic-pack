@@ -9,6 +9,7 @@
 // NOT TESTED IN GAME: the beam material (make_ufo.py), Levitation + teleport as the lift, entity.setRotation on a no-AI entity, addEffect on the spawned aliens, the sounds.
 import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
+import { marsDim, marsPrepare, marsEnter } from "./mars.js";
 
 export const UFO = "qol:ufo", BEAM = "qol:ufo_beam";
 export const ALT = 24, BEAM_TOP = 3.2, BEAM_R = 1.25, IN_BEAM = 1.4, HOLD_TICKS = 40, LIFT_AMP = 4, LIFT_MAX = 200;
@@ -106,8 +107,11 @@ function finishLift(s, p) {
   s.lift.delete(p.id);
   try { p.removeEffect("levitation"); } catch {}
   try { p.addEffect("blindness", 80, { showParticles: false }); p.addEffect("nausea", 20 * 12, { showParticles: false }); p.addEffect("weakness", 20 * 30, { showParticles: false }); p.addEffect("slow_falling", 20 * 8, { showParticles: false }); } catch {}
-  try { p.teleport(landing(s, p)); } catch (e) { warnOnce("ufo-land", e); }
   try { p.playSound("mob.endermen.portal", { volume: 1, pitch: 0.5 }); } catch {}
+  // 2.9.0: the abductee is taken to MARS; "home" is a spot on the ground near the saucer. Without the dimension he is put down there directly, as before.
+  const down = landing(s, p);
+  if (marsDim() && marsEnter(p, { d: s.dimId, ...down })) { say(p, "§8§oThe saucer takes off with you inside."); return; }
+  try { p.teleport(down); } catch (e) { warnOnce("ufo-land", e); }
   say(p, "§8§oYou wake up lying in the grass. Some of your time is missing. You do not want to know what for.");
 }
 function stepLift(s, p, tick) {
@@ -123,7 +127,7 @@ function abductTick(s, tick) {
     if (s.phase !== "fight" || !abductable(p)) continue;
     if (inBeam(s, p)) {
       const n = (s.hold.get(p.id) ?? 0) + 1; s.hold.set(p.id, n);
-      if (n >= HOLD_TICKS) { s.hold.delete(p.id); s.lift.set(p.id, { t0: tick }); try { p.playSound("beacon.power_select", { volume: 1, pitch: 0.5 }); } catch {} }
+      if (n >= HOLD_TICKS) { s.hold.delete(p.id); s.lift.set(p.id, { t0: tick }); try { marsPrepare(); } catch {} try { p.playSound("beacon.power_select", { volume: 1, pitch: 0.5 }); } catch {} }
     } else if (s.hold.has(p.id)) { const n = s.hold.get(p.id) - 2; if (n <= 0) s.hold.delete(p.id); else s.hold.set(p.id, n); }
   }
 }
