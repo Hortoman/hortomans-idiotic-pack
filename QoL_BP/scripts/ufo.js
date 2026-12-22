@@ -1,6 +1,7 @@
 // FOR CLAUDE: read ../HANDOFF.md first. WAR OF THE WORLDS (2.8.0, owner 2026-12-22): "I want this png to float and have a beam under it like the one from a beacon, drop aliens in waves. As a secret if the player
 // stands in the beam he gets abducted." Earlier wording (docs/IDEAS.md): a pictured UFO "unceremoniously floats as a sprite in the night sky". The Mars dimension is LATER; for now the abductee is put down elsewhere.
 // Pieces: `qol:ufo` (the picture as one flat plane, turned to face the nearest player every 5 ticks, bobbing) and `qol:ufo_beam` (two translucent boxes from the ground to the saucer), both made by make_ufo.py.
+// 2.8.1: beam material switched to the one the saucer (which DID render) uses; aliens are carried down the beam by script (dropTick).
 // Flow (one saucer per owner player, event id war_of_the_worlds, `custom` event contract of events.js): arrive 22-34 blocks away on open ground -> WAVES (aliens appear under the saucer INSIDE the beam, slow falling,
 // next wave when the field is clear (10 s) or after 60 s) -> when the last wave is dead (or after 8 min) the beam goes out, survivors are removed and the saucer rises away.
 // SECRET: any player (not spectator) who stands inside the beam for HOLD_TICKS is lifted by Levitation (script keeps him centred) up to the saucer, blinded, nauseous, and put down 25-45 blocks away, weakened.
@@ -11,6 +12,7 @@ import { warnOnce } from "./util.js";
 
 export const UFO = "qol:ufo", BEAM = "qol:ufo_beam";
 export const ALT = 24, BEAM_TOP = 3.2, BEAM_R = 1.25, IN_BEAM = 1.4, HOLD_TICKS = 40, LIFT_AMP = 4, LIFT_MAX = 200;
+export const DROP_EVERY = 8, DROP_SPEED = 0.25;   // ticks between two aliens leaving the saucer; blocks per tick while riding the beam down
 export const RING = [22, 34], FIRST_WAVE = 100, CLEAR_GAP = 200, FORCE_GAP = 1200, LIMIT = 9600, TAG = "qol_event";
 export const WAVES = [
   ["qol:alien_cat", "qol:alien_cat", "qol:alien_cat"],
@@ -50,7 +52,7 @@ export const ufoEvent = {
       ufo = dim.spawnEntity(UFO, { x: site.x, y: site.gy + ALT, z: site.z });
       beam = dim.spawnEntity(BEAM, { x: site.x, y: site.gy, z: site.z });
     } catch (e) { warnOnce("ufo-spawn", e); try { ufo?.remove(); } catch {} return false; }
-    states.set(player.id, { ownerId: player.id, dimId: dim.id, onEnd, ufo, beam, ufoId: ufo.id, beamId: beam.id, ...site, t0: tick, phase: "fight", wave: 0, next: tick + FIRST_WAVE, force: tick + FIRST_WAVE, aliens: [], hold: new Map(), lift: new Map(), leaveAt: 0 });
+    states.set(player.id, { ownerId: player.id, dimId: dim.id, onEnd, ufo, beam, ufoId: ufo.id, beamId: beam.id, ...site, t0: tick, phase: "fight", wave: 0, next: tick + FIRST_WAVE, force: tick + FIRST_WAVE, aliens: [], queue: [], qNext: 0, drop: new Map(), hold: new Map(), lift: new Map(), leaveAt: 0 });
     say(player, "§a§lWAR OF THE WORLDS.§r §7Something hangs in the sky, and it has lit a lamp.");
     try { world.playSound("beacon.activate", { x: site.x, y: site.gy, z: site.z }, { volume: 4 }); } catch { try { player.playSound("beacon.activate"); } catch {} }
     return true;
@@ -60,18 +62,31 @@ export const ufoEvent = {
 export const ufoActive = (id) => states.has(id);
 
 function spawnWave(s, tick) {
-  const dim = world.getDimension(s.dimId), types = WAVES[s.wave], y = s.gy + ALT - BEAM_TOP - 1;
-  for (const id of types) {
-    try {
-      const m = dim.spawnEntity(id, { x: s.x + rand(-0.6, 0.6), y, z: s.z + rand(-0.6, 0.6) });
-      m.addTag(TAG);
-      try { m.addEffect("slow_falling", 20 * 40, { showParticles: false }); } catch { /* optional */ }
-      s.aliens.push(m);
-    } catch (e) { warnOnce("ufo-alien", e); }
-  }
+  const dim = world.getDimension(s.dimId), types = WAVES[s.wave];
+  s.queue.push(...types); s.qNext = tick;
   s.wave++; s.next = tick + CLEAR_GAP; s.force = tick + FORCE_GAP;
   try { world.playSound("mob.endermen.portal", { x: s.x, y: s.gy + 2, z: s.z }, { volume: 2, pitch: 0.6 }); } catch {}
   for (const p of dim.getPlayers({ location: { x: s.x, y: s.gy, z: s.z }, maxDistance: 70 })) say(p, `§a§oWave ${s.wave} of ${WAVES.length}§r §8(${types.length} of them)`);
+}
+// BEAMING DOWN (2.8.1, owner test of 2.8.0: "the aliens arent beamed down, they plop down lol"): one alien leaves the saucer every DROP_EVERY ticks and the SCRIPT carries it down the middle of the beam at
+// DROP_SPEED blocks per tick (about 4 s for the whole way); gravity and its own walking are overridden by the teleport until it touches the ground.
+function dropTick(s, tick) {
+  const dim = world.getDimension(s.dimId);
+  if (s.queue.length && tick >= s.qNext) {
+    const id = s.queue.shift(); s.qNext = tick + DROP_EVERY;
+    try {
+      const at = { x: s.x, y: s.gy + ALT - BEAM_TOP - 1, z: s.z };
+      const m = dim.spawnEntity(id, at); m.addTag(TAG);
+      s.aliens.push(m); s.drop.set(m, at.y);
+    } catch (e) { warnOnce("ufo-alien", e); }
+  }
+  for (const [m, y] of [...s.drop]) {
+    if (!valid(m)) { s.drop.delete(m); continue; }
+    const ny = Math.max(s.gy, y - DROP_SPEED);
+    try { m.teleport({ x: s.x, y: ny, z: s.z }); } catch (e) { warnOnce("ufo-drop", e); }
+    if (tick % 2 === 0) { try { dim.spawnParticle("minecraft:endrod", { x: s.x + rand(-0.5, 0.5), y: ny + rand(0, 1.5), z: s.z + rand(-0.5, 0.5) }); } catch {} }
+    if (ny <= s.gy) { s.drop.delete(m); try { m.addEffect("slow_falling", 40, { showParticles: false }); } catch {} } else s.drop.set(m, ny);
+  }
 }
 
 // ---- the secret
@@ -141,12 +156,15 @@ export function ufoTick(tick) {
       if (!valid(s.ufo) && tick - s.t0 > 200 && s.phase === "fight") { endEvent(ownerId, s, "lost"); continue; }
       face(s, tick);
       if (s.phase === "fight") {
-        if (tick % 4 === 0) { try { world.getDimension(s.dimId).spawnParticle("minecraft:endrod", { x: s.x + rand(-1.2, 1.2), y: s.gy + 0.3, z: s.z + rand(-1.2, 1.2) }); } catch {} }
+        // sparks at the foot AND all the way up the column, so the beam is visible even if the beam entity does not render
+        if (tick % 2 === 0) { try { const d = world.getDimension(s.dimId); d.spawnParticle("minecraft:endrod", { x: s.x + rand(-1.2, 1.2), y: s.gy + 0.3, z: s.z + rand(-1.2, 1.2) }); for (let i = 0; i < 3; i++) d.spawnParticle("minecraft:endrod", { x: s.x + rand(-0.9, 0.9), y: s.gy + rand(0, ALT - BEAM_TOP), z: s.z + rand(-0.9, 0.9) }); } catch {} }
         s.aliens = s.aliens.filter(valid);
-        if (s.wave < WAVES.length && ((tick >= s.next && s.aliens.length === 0) || tick >= s.force)) spawnWave(s, tick);
+        if (s.wave < WAVES.length && ((tick >= s.next && s.aliens.length === 0 && s.queue.length === 0) || tick >= s.force)) spawnWave(s, tick);
+        dropTick(s, tick);
         abductTick(s, tick);
-        if ((s.wave >= WAVES.length && s.aliens.length === 0) || tick - s.t0 > LIMIT) {
-          s.why = s.wave >= WAVES.length && s.aliens.length === 0 ? "done" : "timeout"; s.phase = "leave"; s.leaveAt = tick;
+        const cleared = s.wave >= WAVES.length && s.aliens.length === 0 && s.queue.length === 0;
+        if (cleared || tick - s.t0 > LIMIT) {
+          s.why = cleared ? "done" : "timeout"; s.queue = []; s.drop.clear(); s.phase = "leave"; s.leaveAt = tick;
           try { if (valid(s.beam)) s.beam.remove(); } catch {}
           for (const m of s.aliens) { try { if (valid(m)) m.remove(); } catch {} }
           s.aliens = [];

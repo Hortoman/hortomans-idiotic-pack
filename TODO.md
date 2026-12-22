@@ -2,8 +2,24 @@
 
 How this works: every pending feature, task and question lives here. Write your answer under **Your answer:** (you can edit this file on GitHub from the phone) and I read it at the start of the next session, so nobody needs to scroll through chat. Done items move to the bottom.
 
+## THE PLAN (agreed 2026-12-22: ONE big task at a time)
+**NOW: 1. MARS** (cube planet). If a new idea comes up while it is open, it goes in the list below and waits.
+Then: **2. The mob-design process** (not just scanning a picture: reasoning a creature into existence, e.g. the frilled reptile with limbs at angles; I will ask you questions first).
+Then: **3. The test world** (items in chests, creatures in rooms, every feature easy to reach).
+Then: **4. Small changes**, all at once, when you say "do everything you can".
+Then: **5. POLISH** (everything consistent and finished, nothing unexplained or half-open, organised by type). New content only after that.
+A build and a git push arrive after each big one so you can test while saying "continue".
+
+### Small changes waiting for step 4 (only noted)
+* Rock troll ambush while mining underground appears on the surface.
+* Lurker launch height: docs say "10 blocks" in places, nobody measured it.
+* Concepts list still calls finished events "alpha".
+* Menu Crafting accepts any potion for the regeneration potion, the real recipe only a water bottle.
+* Manifest description only mentions the QoL tools.
+* Old notes contradict the code (idiot meter reset at 250, ant hitboxes, gun alien "keeps its distance", queen "tantrum"): for the polish phase.
+
 ## Waiting on you
-1. **Test 2.8.0** (War of the Worlds first: Beta/Events > War of the Worlds > Trigger now; then the older 2.7.0 items) (necklace is now a real totem; painting placed by the game; troll and lurker ambushes new) (see `QoL_BP/docs/PENDING.md`, "TEST CHECKLIST"). Tell me "im going to test, remind me what" and I list everything.
+1. **Test 2.8.1**: (a) War of the Worlds: is the beam visible now, and do the aliens ride down it? (b) Hang a painting near a floor and next to a corner: straight, nothing clipping, no health bar?
    Your answer / results:
 2. **Kippa** (rebuilt in 2.6.0): if the icon or the clothing behaviour is still wrong, one screenshot of Settings > Creator > Content Log GUI.
    Your answer:
@@ -30,6 +46,7 @@ How this works: every pending feature, task and question lives here. Write your 
 16. FEATURES.md pictures from inside the game (needs your screenshots: send any and I add them).
 
 ## Done
+- 2.8.1: beam rebuilt, aliens ride the beam down, paintings placed clear of blocks with yaw re-asserted and no health bar, FEATURES.md rewritten with real numbers. From your 2.8.0 test: abduction works.
 - 2.8.0: War of the Worlds (saucer, beam, waves, secret abduction), laser bar guard, img2sprite. Mars dimension is NEXT (not started).
 - 2.7.0: bloom/misfire lasers, painting via entity_placer, necklace as totem, lurker ambushes, rock troll, img2mob v2.
 - 2.6.0: painting, necklace, devil's horse (Mob Forge custom list), lasers, lurkers, flat idiot, Kippa rebuilt, img2mob kit, repo cleanup.

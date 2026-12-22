@@ -1,49 +1,134 @@
-# Features (actual features, not menus)
+# Features (what each thing actually does, with the real numbers)
 
-I keep this list up to date with every release. Images are what I can honestly make from my side: **Mob Forge renders of the models and generated icons**. I cannot take screenshots inside the game, so features without a picture say so. Everything marked *untested* has only passed mock tests; I never claim in-game behaviour as fact.
+Version 2.8.1. The numbers are read from the code. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders/icons/mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
-## Creatures (2.5.0 / 2.6.0, untested in game)
-| Feature | Picture |
+**No custom mob spawns naturally.** They appear only through the triggers below, the Beta test menu, or spawn eggs.
+
+---
+
+## 1. Creatures
+
+### Lurkers (ambushes, survival/adventure only)
+| Lurker | How it finds you | Chance | Cooldown | Health | Bite | Shove (sideways / up) |
+|---|---|---|---|---|---|---|
+| **Tree lurker** (5 blocks tall, headless) | you break a log or stem | **4%** per block | 3 min | 60 | 3 | 1.6 / 1.15 (strongest) |
+| **Rock troll** (squat, thumbs up) | you break stone, ore, deepslate, granite, netherrack, basalt and similar | **2.5%** per block | 3 min | 40 | 4 | 1.4 / 0.95 |
+| **Devil's horse** (= damselfly = dragonfly, flies) | you are swimming | **1.2% per second** | 4 min | 12 | 2 | 1.1 / 0.8 |
+
+* They appear 10-14 blocks away with a grey whisper. Cooldown is per player and per kind, and starts only when one actually appears.
+* The shove gives no slow falling, so the landing hurts. Height is not known (my guess 6-8 blocks).
+* Known quirk: a rock troll triggered while mining underground appears on the SURFACE. No loot, no health bar.
+* Tree capitator / vein miner probably count as one roll per tree or vein.
+
+![tree lurker](images/model_tree_lurker.png) ![rock troll](images/model_rock_troll.png) ![devil's horse](images/model_devils_horse.png)
+
+### Aliens (about chicken size)
+| Alien | Health | Attack | Speed |
+|---|---|---|---|
+| **Gun alien** | 10 | red laser, 1 damage, every **0.4-0.8 s**, stops to shoot within 16 blocks | 0.28 |
+| **Dome alien** | 16 | melee 3 | 0.22 |
+| **Cat alien** | 8 | melee 2 | 0.36 |
+
+* They see you within 20 blocks. No loot, no health bar.
+* **Aim:** 4 degree spread on every shot; **20%** of shots are wild misses (16 degree spread).
+* **Jam: 5% of shots** are eaten by the gun: smoke, fizz, and about 1.2 s later the alien **explodes** (power 1.2, no block damage, no fire).
+* Lasers: no gravity, very fast, gone after 1.5 s, with a particle trail and a moving light.
+* Green and blue lasers exist only in the Beta menu.
+
+![gun alien](images/model_alien_gun.png) ![dome alien](images/model_alien_dome.png) ![cat alien](images/model_alien_cat.png) ![lasers](images/lasers.png)
+
+### The Idiots
+* One appears 4-8 blocks away **every time you gain an idiot level** (every 25 points). Lives **2 in-game days**. 4 health, 1 damage. Follows you and laughs.
+* **10 or more within 64 blocks** of you: they gang up and attack. Below 10 they calm down. No more than 30 near you.
+
+![idiot](images/idiot_sprite.png)
+
+### Ants (Beta, menu only)
+* Worker (8 health, bites 1, carries larvae), soldier (20 health, bites 3), queen (150 health, **she just stands there, no behaviour**), larva (4 health, drops itself). Ants attack within 24 blocks unless you ate **pheromone** (5 real minutes). Hurting a larva angers every ant within 15 blocks.
+* **My ANTagonist** (event, menu only, never random): a mound 20-30 blocks away, 20 ants, at most 10 alive, 8 minute limit. Unfinished.
+
+---
+
+## 2. Events
+
+**One timer per player: every 10-20 minutes** (survival/adventure, not while an event runs), with warning flashes in the last 10 seconds. It picks one of: Chicken Jockey, Chocolate Rain, Baal, War of the Worlds (night only). Overworld only.
+
+### War of the Worlds
+* A purple saucer (his PNG, 10 blocks wide) floats 24 blocks up, 22-34 blocks away, with a green beam to the ground.
+* **4 waves, 21 aliens:** (3 cats) (2 cats, 1 dome, 1 gun) (3 cats, 1 dome, 2 guns) (3 cats, 2 domes, 3 guns). They leave the saucer one at a time and **ride down the beam** (about 4 s).
+* Next wave 10 s after the field is clear, or after 60 s regardless. Ends when the last wave is dead, or after 8 minutes.
+* **Secret:** stand in the beam for 2 s: you are lifted, blinded (4 s), sick (12 s), weakened (30 s) and put down 25-45 blocks away.
+* Abduction worked in your 2.8.0 test. Beam and beam-down fixed in 2.8.1, untested.
+
+![mockup: saucer and beam (not a screenshot)](images/ufo_beam_mockup.png)
+
+### Chicken Jockey
+30 jockeys (1 health each) in waves of 2-4 every 2 s, max 20 alive, 4 minute limit. They scream.
+
+### Chocolate Rain
+2 minutes. Uncovered: Poison I (5 s) and Slowness II (3 s), refreshed every second. +2 idiot points. It is shit; the song follows you.
+
+### Baal
+1 magic damage every 4 s for up to 5 minutes: it **will kill you** unless you sacrifice a neutral mob (goat, wolf, bee, enderman, spider, fox, piglin and similar; two goats are provided). Believers (religion on, christian/jewish/muslim) are saved at the last hit with Regeneration III + Resistance V for 10 s. Death = +5 idiot points.
+
+### Weekly days
+Monday **Fuck You Day** (undead immune to fire), Tuesday **Dimensional Shift** (nether monsters in the overworld, mob griefing off), Thursday **Double Monster Day** (every monster spawn gets a twin), Saturday **Sabbath** (religion).
+
+### Tower of Babel
+Not timed: it is part of world generation. 192 x 192, 38 storeys, mobs get nastier and chests get richer higher up. Building it knocks you out (+3 idiot points) and you wake at the gate. **The big structure files are not in this repo.**
+
+---
+
+## 3. Items and crafting (all also in Beta > Crafting)
+
+| Item | Recipe | Effect |
+|---|---|---|
+| **Foreskin** | circumcise with shears (religion on): adult villager, enderman, another player, or yourself (sneak + shears in the air). **Always exactly 1.** | food; eating it restores your own |
+| **Foreskin Painting** | 8 sticks + 1 foreskin | click the side of a wall: 1 of 7 random pictures (3x4, 2.25x4, 4x4 or 4x3 blocks) |
+| **Foreskin Necklace** | 5 foreskin + 1 string | a real Totem of Undying. **Every totem looks like it.** Dying with one in your bag: +10 idiot points |
+| **Kippa** | 5 white wool + 1 foreskin | head item, dyeable, repair with leather |
+| **Foreskin Regeneration Potion** | 1 foreskin + water bottle | restores the foreskin |
+| **Communion** | that potion + 1 bread | makes you Christian |
+| **Dark Pact** | 1 Dead Bat (any bat kill) + 1 foreskin | makes you Satanist |
+| **Kaaba block** | 1 foreskin + 1 obsidian | place it at x 39.8262, z -21.4225 (within 10 blocks): Hajj |
+
+Painting: a punch on its centre block breaks it; it drops if the wall behind goes. Since 2.8.1 it looks for a spot where the whole picture is in free air; if none, you get the item back.
+
+![paintings](images/foreskin_paintings.png) ![icons](images/new_item_icons.png)
+
+---
+
+## 4. Religion (Beta, off by default)
+| Faith | Day buff (on its day) | Special |
+|---|---|---|
+| Atheist (default) | Wednesday: Haste | **double idiot points** |
+| Christian | Sunday: Regeneration | Communion on Sunday: Absorption II. Hitting someone on Sunday loses the buff |
+| Jewish | Saturday: Resistance + Saturation | must be circumcised. Sabbath work is blocked (+1 point). Kippa: 2 golden hearts |
+| Muslim | Friday: Speed + Saturation | must be circumcised. Hajj: Resistance |
+| Satanist | Saturday night: Night Vision + Strength | kill a baby mob: Speed II. Cannot sleep |
+
+Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegetables, Muslim eating during Friday prayer (Nausea, Weakness, idiot points).
+
+---
+
+## 5. The idiot meter and HUD
+* Top right. 25 points = 1 bar of 10. At **250** it resets and plants a sign: "<name> became a total idiot right here", facing Mecca. Goes down one bar per in-game day.
+* Some causes: self-damage (up to 50), death +25 (more for stupid deaths), killing pets or villagers +4, rotten food +4, breaking a tool +2.
+* Shows "Next event m:ss".
+
+---
+
+## 6. Quality of life
+| Feature | What it does |
 |---|---|
-| **Three aliens** the size of chickens. ONLY the gun alien shoots (red lasers, 5% chance per shot to jam and explode). The dome alien and the cat alien are melee. | ![gun alien](images/model_alien_gun.png) ![dome alien](images/model_alien_dome.png) ![cat alien](images/model_alien_cat.png) |
-| **Tree lurker**: 5 blocks tall, headless, hostile. Its hit launches you like an iron golem's (no slow falling). | ![tree lurker](images/model_tree_lurker.png) |
-| **Laser arrows**: a bare shaft, one solid colour, no gravity, very fast, with a light block that follows them and a coloured particle trail. | ![lasers](images/lasers.png) |
-| **The Idiots**: the pack logo as ONE flat picture that turns to face you. One appears every time you gain an idiot level, they follow you and laugh, and 10 or more of them gang up on you. | ![idiot](images/idiot_sprite.png) |
-| **Devil's horse** (= damselfly = dragonfly = water lurker, one mob): a flying hostile from the owner's own Mob Forge model. | ![devil's horse](images/model_devils_horse.png) |
-| Model comparison with the owner's reference pictures | ![comparison](images/models_vs_reference.png) |
-
-## War of the Worlds (2.8.0, untested in game)
-| Feature | Picture |
-|---|---|
-| **War of the Worlds** event: his purple saucer PNG floats 24 blocks up as a flat sprite that faces you, a green beam runs from it to the ground, 4 waves of aliens (cats, domes, guns) drop down the beam with slow falling. Next wave when the field is clear or after a minute; it leaves when the last wave is dead. Random start only at night; Beta/Events > Trigger now works any time. **Secret:** stand in the beam for 2 seconds and you are lifted up, blinded, made sick, and put down 25-45 blocks away (the Mars dimension will replace that later). The picture is a MOCKUP I composed from the real textures, not a game screenshot; the beam material is unverified. | ![mockup: saucer and beam](images/ufo_beam_mockup.png) |
-
-## Rock Troll (2.7.0, untested in game)
-| Feature | Picture |
-|---|---|
-| **Rock Troll**: squat stone-faced block mob with thumbs-up arms, 40 health, shoves like the other lurkers. Built from the owner's picture with img2mob v2 (silhouette IoU 0.91, texture partly inferred). Ambushes you while mining stone or ore. | ![troll from 4 sides](images/model_rock_troll.png) ![fit overlay: picture, render, outline](images/rock_troll_overlay.png) |
-
-## Foreskin Painting and Foreskin Necklace (2.7.0 rebuild, untested in game)
-| Feature | Picture |
-|---|---|
-| **Foreskin Painting**: 8 sticks + 1 foreskin. Right click a wall and a random one of 7 pictures hangs flat on it (sizes follow the picture, longest side 4 blocks). Punch the middle block to break it. It is a custom entity because add-ons cannot add vanilla painting variants. Known limits: 1-block hitbox, no check that the wall is big enough. | ![paintings](images/foreskin_paintings.png) |
-| **Foreskin Necklace**: 5 foreskin + 1 string, crafts a real Totem of Undying that is retextured and renamed (so the game itself does the saving). Side effect: every totem looks like a necklace. | ![icons: painting, necklace, kippa](images/new_item_icons.png) |
-
-## Idiot meter and HUD
-- The idiot meter (top right) judges you for stupid things and talks back: "idiot you ...". Newest cases: dying to Baal, sacrificing to Baal, standing in the shit rain, fainting at the tower. *No picture: needs the game.*
-- A "Next event m:ss" countdown sits under the meter (2.5.0, untested).
-
-## Random events (one timer, flashing warning before each)
-- **Chicken Jockey**, **Chocolate Rain** (it is shit; the song follows you), **Baal** (flashes, heartbeat pulse, ticking damage until you sacrifice a neutral mob; believers are saved at the last tick), **My ANTagonist** (Beta, unfinished). *No pictures yet.*
-
-## Religion system (Beta, untested)
-- Faiths with weekly days and buffs, circumcision, the Foreskin, the Foreskin Regeneration Potion, Communion, the Kaaba block and Hajj, the Dead Bat (drops from any bat kill) and Dark Pact, and the Kippa (2.6.0: ONE dyeable item built like the leather helmet; a non-Jew wearing one is told "You're not Jewish, idiot.").
-
-| Feature | Picture |
-|---|---|
-| The Kippa icon (third picture; the old 16 colour icons are gone) | ![kippa icons](images/new_item_icons.png) |
-
-## Tower of Babel
-- A 192-block-wide, 38-storey tower built in one go from a buried marker, three terrain variants, six classes of populated floors, a pavilion and an outside gate. *No pictures yet.*
-
-## Quality of life
-- Tree capitator, vein miner, auto tool, auto refill, chest organiser, mob HP bars, overworld map with sonar, death trail, fill and drill tools. *No pictures yet.*
+| Settings / map menu | stand still, look straight down (or up) and press sneak |
+| Auto tool | picks the best tool or weapon, then switches back |
+| Tree capitator | fells natural trees, one durability per log, max 128 blocks (16-256), replants |
+| Vein miner | takes the whole ore vein (20 blocks), with XP |
+| Stalk and crop harvest | cane, cactus, bamboo, kelp; right-click ripe crops to harvest and replant |
+| Auto refill | refills the held slot, food and broken tools |
+| Chest organiser (off) | sneak + empty hand stores what the chest already holds |
+| Fill tools (off) | 3 corners, up to 32 per side / 8192 volume |
+| Mob health bars | 4 s over mobs you hit, with Milk / Shear / Breed tags (not on pack creatures) |
+| Maps | minimap, huge map, side view (crouch), sonar with ping, death trail, death coordinates |
+| Night vision (on), crossbow swap, durability warning, creeper leap (Beta) | |

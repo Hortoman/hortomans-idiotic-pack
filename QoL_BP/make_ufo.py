@@ -3,25 +3,26 @@
 Source picture -> texture: `python3 ../../tools/img2mob/img2sprite.py picture.png ../QoL_RP/textures/entity/qol_ufo.png` (removes the baked-in checkerboard, crops). Then run THIS from QoL_BP:  python3 make_ufo.py
 Writes: `qol:ufo` = the picture as ONE flat double-sided plane (scripts/ufo.js turns it to face the nearest player, like the idiots), `qol:ufo_beam` = two nested translucent boxes (outer wide + faint, inner thin + bright)
 that run from the ground up to the underside of the saucer, geometry/client entities in the RP, behaviour entities here. Heights MUST match scripts/ufo.js (ALT, BEAM_TOP; the test checks it).
-The beam uses material `entity_alpha` (alpha BLENDING). That name is from memory of Mojang's materials, NOT verified in game: if the beam shows up solid or not at all, change `BEAM_MATERIAL`."""
+The beam uses `entity_alphatest` like the saucer (2.8.1; the blended material of 2.8.0 did not show up)."""
 import json, os
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")
 def wj(p, d): os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(d, open(p, "w"), indent=2)
-ALT, BEAM_TOP, WIDTH, R_OUT, R_IN = 24, 3.2, 10.0, 1.25, 0.45   # saucer height above the ground; beam top below the saucer centre; saucer width, beam radii (blocks)
-BEAM_MATERIAL = "entity_alpha"
+ALT, BEAM_TOP, WIDTH, R_OUT, R_IN = 24, 3.2, 10.0, 1.25, 0.3   # saucer height above the ground; beam top below the saucer centre; saucer width, beam radii (blocks)
+BEAM_MATERIAL = "entity_alphatest"
 tex = os.path.join(RP, "textures", "entity", "qol_ufo.png"); w, h = Image.open(tex).size
 pw = WIDTH * 16; ph = pw * h / w   # plane size in model px
 face = {"uv": [0, 0], "uv_size": [w, h]}
 wj(os.path.join(RP, "models", "entity", "qol_ufo.geo.json"), {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.qol_ufo", "texture_width": w, "texture_height": h,
     "visible_bounds_width": WIDTH * 2, "visible_bounds_height": WIDTH * 2, "visible_bounds_offset": [0, 0, 0]},
     "bones": [{"name": "body", "pivot": [0, 0, 0], "cubes": [{"origin": [-pw / 2, -ph / 2, -0.4], "size": [pw, ph, 0.8], "uv": {"north": face, "south": face}}]}]}]})   # centred on the entity position
-# beam texture 32x16: left half = outer glow (faint, soft edges), right half = inner core (bright). Sides stretch the whole 16x16 over the box face, so a horizontal gradient = a round-looking beam.
+# beam texture 32x16: left half = outer shell, right half = inner core. 2.8.1: the 2.8.0 beam (alpha BLENDING, material entity_alpha) was INVISIBLE in the owner's test; alpha-TEST is the material the saucer itself
+# renders with, so the "see-through" look is now faked with stripes: pixels are fully on or fully off.
 bt = Image.new("RGBA", (32, 16))
 for x in range(16):
-    t = 1 - abs((x + 0.5) / 8 - 1)           # 0 at the edges, 1 in the middle
-    bt.paste((120, 255, 160, int(40 + 90 * t)), (x, 0, x + 1, 16))
-    bt.paste((220, 255, 230, int(150 + 100 * t)), (16 + x, 0, 17 + x, 16))
+    if x % 3 == 0: bt.paste((110, 255, 150, 255), (x, 0, x + 1, 16))                       # shell: thin vertical rays, two thirds empty
+    t = 1 - abs((x + 0.5) / 8 - 1)
+    bt.paste((int(190 + 65 * t), 255, int(210 + 45 * t), 255), (16 + x, 0, 17 + x, 16))     # core: solid, whiter in the middle
 bt.save(os.path.join(RP, "textures", "entity", "qol_ufo_beam.png"))
 bh = (ALT - BEAM_TOP) * 16
 def box(r, u): s = r * 32; f = {"uv": [u, 0], "uv_size": [16, 16]}; return {"origin": [-r * 16, 0, -r * 16], "size": [s, bh, s], "uv": {"north": f, "south": f, "east": f, "west": f}}

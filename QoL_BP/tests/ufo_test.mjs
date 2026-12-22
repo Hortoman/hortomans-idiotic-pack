@@ -32,12 +32,17 @@ const T0 = 1000; const run = (a, b) => { for (let t = a; t <= b; t++) { system.c
 run(T0 + 1, T0 + 50);
 ok(!ents.some((e) => e.typeId.startsWith("qol:alien")), "no aliens before the first wave delay");
 ok(Math.abs(ufo.rot - (-Math.atan2(0 - ufo.location.x, 0 - ufo.location.z) * 180 / Math.PI)) < 0.001, "the saucer faces the player");
-run(T0 + 51, T0 + 105);
+run(T0 + 51, T0 + 100 + 1);
+ok(ents.filter((e) => e.isValid && e.typeId.startsWith("qol:alien")).length === 1, "aliens leave the saucer one at a time");
+const first = ents.find((e) => e.typeId.startsWith("qol:alien")), y0 = first.location.y;
+run(T0 + 102, T0 + 100 + U.DROP_EVERY * 3 + 2);
 let al = () => ents.filter((e) => e.isValid && e.typeId.startsWith("qol:alien"));
-ok(al().length === U.WAVES[0].length && al().every((e) => e.tags.includes("qol_event") && e.effects.includes("slow_falling")), "wave 1 drops: " + al().length + " aliens, tagged, slow falling");
-ok(al().every((e) => Math.abs(e.location.x - beam.location.x) <= 0.61 && e.location.y > 64 + 10), "they drop out of the saucer INSIDE the beam");
+ok(al().length === U.WAVES[0].length && al().every((e) => e.tags.includes("qol_event")), "wave 1 drops: " + al().length + " aliens, tagged");
+ok(al().every((e) => e.location.x === beam.location.x && e.location.z === beam.location.z) && first.location.y < y0 && first.location.y > 64, "they ride down the middle of the beam (" + (y0 - first.location.y).toFixed(2) + " blocks so far, not landed)");
+run(T0 + 100 + U.DROP_EVERY * 3 + 3, T0 + 100 + U.DROP_EVERY * 3 + 100);
+ok(al().every((e) => e.location.y === 64), "all land softly on the ground under the beam");
 run(T0 + 106, T0 + 400); ok(al().length === U.WAVES[0].length, "no second wave while the first still stands (until the forced gap)");
-for (const e of al()) e.isValid = false; run(T0 + 401, T0 + 420);
+for (const e of al()) e.isValid = false; run(T0 + 401, T0 + 460);
 ok(al().length === U.WAVES[1].length, "field cleared: wave 2 comes (" + al().length + ")");
 // forced wave after FORCE_GAP even if nobody dies
 run(T0 + 421, T0 + 421 + U.FORCE_GAP + 5); ok(al().length > U.WAVES[1].length, "wave 3 is forced after a minute");

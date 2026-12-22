@@ -51,9 +51,9 @@ function hpBar(cur, max, len = 10) {
 }
 
 // 2.6.0 (owner: "they have a healthbar too for some reason"): the new creatures never get a bar (neither overhead nor under the crosshair)
-const NO_BAR = /^qol:(idiot|laser_|alien_|tree_lurker|devils_horse|rock_troll|ufo)/;
+const NO_BAR = /^qol:(idiot|laser_|alien_|tree_lurker|devils_horse|rock_troll|ufo|foreskin_painting)/;
 // 2.8.0 (owner: "I meant the lazers had health bars"): also decided by family, so a creature or projectile of this pack can never get a bar whatever its id is
-const NO_BAR_FAMILIES = ["qol_laser", "qol_alien", "qol_lurker", "qol_ufo", "qol_idiot"];
+const NO_BAR_FAMILIES = ["qol_laser", "qol_alien", "qol_lurker", "qol_ufo", "qol_idiot", "qol_painting"];
 const noBar = (entity) => { if (NO_BAR.test(entity.typeId)) return true; try { const f = entity.getComponent("minecraft:type_family"); return !!f && NO_BAR_FAMILIES.some((x) => f.hasTypeFamily(x)); } catch { return false; } };
 function health(entity) {
   try {
@@ -190,7 +190,7 @@ export function hpTick(tick) {
     if (tick >= b.until) { restore(b.entity); bars.delete(id); }
   }
   if (tick % 100 === 0) {
-    try { for (const p of world.getAllPlayers()) for (const ent of p.dimension.getEntities({ location: p.location, maxDistance: 64, families: ["qol_alien", "qol_lurker"] })) stripOld(ent); } catch {}
+    try { for (const p of world.getAllPlayers()) for (const ent of p.dimension.getEntities({ location: p.location, maxDistance: 64, families: ["qol_alien", "qol_lurker", "qol_painting"] })) stripOld(ent); } catch {}
   }
   if (tick % 200 === 0) {
     try {

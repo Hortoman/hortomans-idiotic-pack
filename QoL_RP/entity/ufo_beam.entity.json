@@ -4,7 +4,7 @@
     "description": {
       "identifier": "qol:ufo_beam",
       "materials": {
-        "default": "entity_alpha"
+        "default": "entity_alphatest"
       },
       "textures": {
         "default": "textures/entity/qol_ufo_beam"
