@@ -73,6 +73,13 @@ The atheist version of the kippah: same boost. Can be used to tame a gun alien (
 * Drop: a broken hilt. Hilt + chain + netherite ingot = **Gilgamesh chainsword**: trident-like (swing or throw), joined to the player by a visible leash; use again after throwing = lunge to the weapon; if it already hit the ground, it flies back to you instead.
 **Ant nests, same stage:** natural structures instead of block-generated; "My ANTagonist" starts when you find a nest. Fix it for good and leave it.
 
+### Humbaba notes (2026-12-23 09:31)
+* Names: **Immortal Humbaba**, **Flayed Humbaba**, **Demon Humbaba**. Model pointers: `images/refs_humbaba_phase1_2.jpg` (his sheet; the phase 3 skull is left out of the repo). Phase 3: draw my own head so the skull really pops.
+* Music: phase 1 "Raining Blood" (time the song, lightning and spawn together); phase 2 "Blood and Thunder" starting after its first 1:30; phase 3 "Repulsive in Its Splendid Beauty" (Crowbar). He has to attach the audio.
+
+### Later demons (`images/refs_later_demons.jpg`)
+* "Madness" and "The Void"; the fourth is **Nyarlathotep**, on Mars; the final one is the **Demiurge**, tied to the allegory of the cave.
+
 ## Saved for later (tell him when he asks "what is there to make")
 * **The allegory of the cave** (his new idea, 2026-12-22; no details yet).
 
