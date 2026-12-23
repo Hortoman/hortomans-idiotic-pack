@@ -110,7 +110,7 @@ function finishLift(s, p) {
   try { p.playSound("mob.endermen.portal", { volume: 1, pitch: 0.5 }); } catch {}
   // 2.9.0: the abductee is taken to MARS; "home" is a spot on the ground near the saucer. Without the dimension he is put down there directly, as before.
   const down = landing(s, p);
-  if (marsDim() && marsEnter(p, { d: s.dimId, ...down })) { say(p, "§8§oThe saucer takes off with you inside."); return; }
+  if (marsDim() && marsEnter(p, { d: s.dimId, ...down }, true)) { say(p, "§8§oThe saucer takes off with you inside."); return; }
   try { p.teleport(down); } catch (e) { warnOnce("ufo-land", e); }
   say(p, "§8§oYou wake up lying in the grass. Some of your time is missing. You do not want to know what for.");
 }

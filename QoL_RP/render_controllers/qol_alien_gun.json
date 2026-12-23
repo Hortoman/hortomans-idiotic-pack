@@ -1,0 +1,22 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.qol_alien_gun": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "overlay_color": {
+        "r": "1.0",
+        "g": "0.0",
+        "b": "0.0",
+        "a": "query.mark_variant == 1 ? (math.mod(math.floor(query.life_time * 8), 2) == 1 ? 0.9 : 0.35) : 0.0"
+      }
+    }
+  }
+}

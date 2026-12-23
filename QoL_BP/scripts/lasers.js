@@ -3,21 +3,23 @@
 // rotation expressions (the real arrow's are `-query.target_y_rotation` etc, copied from Mojang's samples), the shaft is now 2x2x40 px; a particle LINE is drawn every tick between the laser's last and current spot;
 // every red laser is RE-AIMED by script at the chest of the nearest player (`aim`), because the stock aim sent shots into the ground; only `alien_gun` fires lasers (dome / cat are melee).
 // This file: (1) the LIGHT: Bedrock has no coloured light, so a laser leaves a trail of coloured particles and carries a script-placed light block that follows it
-// (`light_block_12`, falling back to the `light_block` + state form; one warning and no light if neither exists); (2) the 5 % GUN JAM: when `qol:alien_gun` fires, 1 shot in 20
-// is eaten, the gun fizzles and he blows up (`qol:jam` event = `minecraft:explode` component group, see mob_import.py); (3) `fireLaser` for the Beta test menu.
+// (`light_block_12`, falling back to the `light_block` + state form; one warning and no light if neither exists); (2) the 1 % GUN JAM: when `qol:alien_gun` fires, 1 shot in 100
+// is eaten, he flashes red and beeps for 2 s and blows up (`qol:jam` event = red `mark_variant` + `minecraft:explode` fuse, see mob_import.py); (3) `fireLaser` for the Beta test menu.
 // NOT TESTED IN GAME: light block ids, `ProjectileComponent.shoot` / `.owner`, the trail particles, the explosion.
 import { world, system, BlockPermutation } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 
 export const LASERS = { red: "qol:laser_red", green: "qol:laser_green", blue: "qol:laser_blue" };
 const LASER_IDS = Object.values(LASERS), GUN = "qol:alien_gun";
-export const JAM_CHANCE = 0.05, SPEED = 3, TRAIL_STEP = 0.3, AIM_RANGE = 40;
+export const JAM_FUSE = 40, SLOW = 1;   // ticks of red beeping before a jammed gun goes off; a laser slower than this (blocks per tick) is spent
+export const JAM_CHANCE = 0.01, SPEED = 3, TRAIL_STEP = 0.3, AIM_RANGE = 40;
 // 2.7.0 (owner: "add a bloom to the aliens shots so that he is a bit inaccurate ... make sure he can misfire"): every shot is aimed with a random error. BLOOM_DEG = the usual error (a uniform
 // point in a cone of this half-angle, so most shots land near the chest but many pass by), WILD_CHANCE of the shots are a real MISFIRE with a much wider cone.
 export const BLOOM_DEG = 4, WILD_CHANCE = 0.2, WILD_DEG = 16;
 const last = new Map();         // entityId -> last position (for the particle line)
 const lights = new Map();       // entityId -> { dim, x, y, z }   the light block this laser placed
 const seen = new Set();         // lasers already looked at for the jam
+const slow = new Map();         // entityId -> ticks in a row it has barely moved (water, a wall)
 let lightMode = 0;              // 0 = untried, 1 = light_block_12, 2 = light_block + state, -1 = no light blocks here
 
 function setLight(dim, x, y, z) {
@@ -49,6 +51,9 @@ export function lasersTick(tick) {
         let l; try { l = e.location; } catch { continue; }
         const x = Math.floor(l.x), y = Math.floor(l.y), z = Math.floor(l.z);
         if (!seen.has(e.id)) { seen.add(e.id); try { if (e.nameTag) e.nameTag = ""; if (e.hasTag("qol_bar")) e.removeTag("qol_bar"); } catch { /* 2.8.0: a laser never carries a name or a health bar */ } let jammed = false; try { jammed = jamCheck(e, dim); } catch (err) { warnOnce("laser-jam", err); } if (jammed) continue; try { aim(e, dim); } catch (err) { warnOnce("laser-aim", err); } try { l = e.location; } catch { continue; } }
+        const was = last.get(e.id);
+        if (was && Math.hypot(l.x - was.x, l.y - was.y, l.z - was.z) < SLOW) slow.set(e.id, (slow.get(e.id) ?? 0) + 1); else slow.delete(e.id);
+        if (slow.get(e.id) >= 2) { alive.delete(e.id); try { e.remove(); } catch {} continue; }
         trail(dim, color, e.id, l);
         if (lightMode === -1 || tick % 2 !== 0) continue;
         const old = lights.get(e.id);
@@ -60,21 +65,26 @@ export function lasersTick(tick) {
   for (const [id, l] of lights) if (!alive.has(id)) { clearLight(l); lights.delete(id); }
   for (const id of seen) if (!alive.has(id)) seen.delete(id);
   for (const id of last.keys()) if (!alive.has(id)) last.delete(id);
+  for (const id of slow.keys()) if (!alive.has(id)) slow.delete(id);
 }
 
 // a laser that has just appeared: if the gun alien shot it, 5 % of the time it jams
 function jamCheck(laser, dim) {
-  if (laser.typeId !== LASERS.red || Math.random() >= JAM_CHANCE) return false;
+  if (laser.typeId !== LASERS.red) return false;
   let owner; try { owner = laser.getComponent("minecraft:projectile")?.owner; } catch { /* property missing */ }
   if (!owner || owner.typeId !== GUN) {
     owner = undefined; let best = 4;
     for (const g of dim.getEntities({ type: GUN, location: laser.location, maxDistance: 4 })) { const d = Math.hypot(g.location.x - laser.location.x, g.location.z - laser.location.z); if (d < best) { best = d; owner = g; } }
   }
   if (!owner) return false;
+  const has = (t) => { try { return owner.hasTag(t); } catch { return false; } };
+  if (has("qol_jammed")) { try { laser.remove(); } catch {} return true; }   // a jammed gun fires nothing more
+  if (has("qol_tamed") || Math.random() >= JAM_CHANCE) return false;          // glasses: a tamed gun alien never jams
+  try { owner.addTag("qol_jammed"); owner.triggerEvent("qol:jam"); } catch (e) { warnOnce("laser-jam-event", e); }
   try { laser.remove(); } catch { /* already gone */ }
   try { dim.spawnParticle("minecraft:basic_smoke_particle", owner.location); } catch {}
   try { dim.runCommand(`playsound random.fizz @a ${owner.location.x} ${owner.location.y} ${owner.location.z} 1 0.6`); } catch {}
-  system.runTimeout(() => { try { if (owner.isValid) owner.triggerEvent("qol:jam"); } catch (e) { warnOnce("laser-jam-event", e); } }, 12);
+  for (let i = 0; i < JAM_FUSE; i += 5) system.runTimeout(() => { try { if (owner.isValid) { const o = owner.location; dim.runCommand(`playsound note.bit @a ${o.x} ${o.y} ${o.z} 1 ${(1.2 + i / JAM_FUSE).toFixed(2)}`); } } catch {} }, i);
   return true;
 }
 

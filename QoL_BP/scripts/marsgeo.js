@@ -1,56 +1,22 @@
-// FOR CLAUDE: read ../HANDOFF.md and docs/MARS.md first. MARS GEOMETRY + TERRAIN (2.10.0): pure maths, NO game API (testable in node). Real topography in mars_data.js.
-// The planet is a CUBE: six square faces of S x S blocks, each a separate slab floating in one void dimension, so every edge is a SHEER DROP and every corner is a real corner.
-// The outer columns of a face go WALL blocks down and are painted with the NEIGHBOUR face's surface, so looking over the edge shows the next face falling away.
-// Face frame: N outward normal, U = dimension +x, V = U x N = dimension +z, so U x V = -N for every face (crossing an edge is a yaw turn only).
-// Local (u, v) in 0..S. P = N*S/2 + (u - S/2) U + (v - S/2) V is the point on the cube; its direction gives latitude and longitude (face 0 looks at longitude L0, +Y = north).
+// FOR CLAUDE: read ../HANDOFF.md and docs/MARS.md first. MARS GEOMETRY + TERRAIN (2.11.0): pure maths, NO game API (testable in node). Real topography in mars_data.js.
+// ONE FLAT CONTINUOUS MAP (owner 2026-12-23: the cube edges were "janky"; "make it flat and continuous ... the least teleports"): an equirectangular map W x HZ blocks. East-west it wraps:
+// a MARGIN of identical terrain is built beyond both ends and the player is moved exactly one map width while standing in it, so nothing visibly changes. North and south end in an ice wall.
+// Map position (mx, mz) = dimension position minus (X0, Z0). mx grows east (longitude WEST at mx = 0), mz grows south. Every block is a function of longitude / latitude only, so the margins match.
 import { HW, HH, RW, RH, H, RIM } from "./mars_data.js";
 
-export const S = 2048, PITCH = S + 512, ORIGIN = 10240, L0 = 280;   // ORIGIN keeps clear of the flat Mars 2.9.0 built near 0,0. S and ORIGIN are multiples of 16.
-export const BASE_Y = 128, PER_KM = 12, MIN_TOP = 16, MAX_TOP = 440, WALL = 160, CRUST = 16, MIN_Y = 0, MAX_Y = 511, INSET = 2.5;
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
-const neg = (a) => [-a[0], -a[1], -a[2]];
+export const W = 8192, HZ = 4096, X0 = 40960, Z0 = 40960, MARGIN = 384, WEST = 100;   // 22.75 blocks per degree; X0 / Z0 keep clear of older builds and are multiples of 16
+// Owner 2026-12-23: keep it low for loading ("lowest naturally generated point not being much over bedrock"): the deepest ground is a few blocks above y 0, vertical scale 10 per km, thin crust.
+export const BASE_Y = 96, PER_KM = 10, MIN_TOP = 5, MAX_TOP = 440, CRUST = 5, MIN_Y = 0, MAX_Y = 511, ICE_WALL = 40;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const DEFS = [["front", [0, 0, 1], [1, 0, 0]], ["right", [1, 0, 0], [0, 0, -1]], ["back", [0, 0, -1], [-1, 0, 0]], ["left", [-1, 0, 0], [0, 0, 1]], ["north pole", [0, 1, 0], [1, 0, 0]], ["south pole", [0, -1, 0], [1, 0, 0]]];
-export const FACES = DEFS.map(([name, N, U], i) => ({ i, name, N, U, V: cross(U, N), ox: ORIGIN + (i % 3) * PITCH, oz: ORIGIN + Math.floor(i / 3) * PITCH }));
-
-export const pointOf = (f, u, v) => add(add(mul(f.N, S / 2), mul(f.U, u - S / 2)), mul(f.V, v - S / 2));
-const faceByNormal = (n) => FACES.find((f) => f.N[0] === n[0] && f.N[1] === n[1] && f.N[2] === n[2]);
-export const localOf = (g, P) => [dot(P, g.U) + S / 2, dot(P, g.V) + S / 2];
-
-// A point d blocks beyond an edge of f = the point d blocks inside the neighbour face. Beyond two edges at once = a corner: nothing.
-export function resolve(f, u, v) {
-  const inU = u >= 0 && u <= S, inV = v >= 0 && v <= S;
-  if (inU && inV) return { f, u, v, d: 0 };
-  if (!inU && !inV) return { corner: true };
-  const dir = !inU ? (u > S ? f.U : neg(f.U)) : (v > S ? f.V : neg(f.V));
-  const d = !inU ? (u > S ? u - S : -u) : (v > S ? v - S : -v);
-  const g = faceByNormal(dir), along = !inU ? f.V : f.U;
-  const P = add(add(mul(dir, S / 2), mul(f.N, S / 2 - d)), mul(along, (!inU ? v : u) - S / 2));
-  const [lu, lv] = localOf(g, P);
-  return { f: g, u: lu, v: lv, d, via: f };
-}
-export const toWorld = (f, u, v) => [f.ox + u, f.oz + v];
-export const FALL_ZONE = 200;   // how far outside its square a point still belongs to a face
-export function faceAt(x, z) {
-  for (const f of FACES) { const u = x - f.ox, v = z - f.oz; if (u >= -FALL_ZONE && u <= S + FALL_ZONE && v >= -FALL_ZONE && v <= S + FALL_ZONE) return { f, u, v }; }
-  return undefined;
-}
-// Beyond an edge: where on the neighbour face, and the view turned. undefined while on the face. Over a corner, the edge he is further past wins.
-export function crossing(x, z, yaw) {
-  const at = faceAt(x, z); if (!at) return undefined;
-  const { f, u, v } = at;
-  const ou = u > S ? u - S : u < 0 ? -u : 0, ov = v > S ? v - S : v < 0 ? -v : 0;
-  if (!ou && !ov) return undefined;
-  const useU = ou >= ov;
-  const edge = useU ? (u > S ? f.U : neg(f.U)) : (v > S ? f.V : neg(f.V));
-  const r = resolve(f, useU ? (u > S ? S + INSET : -INSET) : clamp(u, INSET, S - INSET), useU ? clamp(v, INSET, S - INSET) : (v > S ? S + INSET : -INSET));
-  const rad = (yaw * Math.PI) / 180, t = add(mul(f.U, -Math.sin(rad)), mul(f.V, Math.cos(rad)));
-  const out = dot(t, edge), tc = add(add(t, neg(mul(edge, out))), mul(neg(f.N), out));   // the outward part now points into the neighbour
-  return { to: r.f, x: r.f.ox + r.u, z: r.f.oz + r.v, yaw: (Math.atan2(-dot(tc, r.f.U), dot(tc, r.f.V)) * 180) / Math.PI, via: f };
-}
+const NOISE_R = W / (2 * Math.PI);
+// noise lives on a cylinder of circumference W, so it has no seam either
+export const pointOf = (mx, mz) => { const t = (mx / W) * 2 * Math.PI; return [NOISE_R * Math.cos(t), mz, NOISE_R * Math.sin(t)]; };
+export const latLonOf = (mx, mz) => [90 - (clamp(mz, 0, HZ) / HZ) * 180, (((WEST + (mx / W) * 360) % 360) + 360) % 360];
+export const place = (lat, lon) => { const mx = ((((lon - WEST) % 360) + 360) % 360 / 360) * W, mz = ((90 - lat) / 180) * HZ; return { mx, mz, x: X0 + mx, z: Z0 + mz }; };
+export const inMap = (x, z) => x >= X0 - MARGIN && x < X0 + W + MARGIN && z >= Z0 && z < Z0 + HZ;   // built ground (the margins included)
+// past the wrap line: the x one map width away (same ground). undefined while inside the map.
+export const SEAM_PAST = 24;
+export const wrapX = (x) => (x < X0 - SEAM_PAST ? x + W : x > X0 + W + SEAM_PAST ? x - W : undefined);
 
 // ---- real data
 const CODE = new Int16Array(128).fill(0); "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".split("").forEach((c, i) => { CODE[c.charCodeAt(0)] = i; });
@@ -62,13 +28,6 @@ function smooth(str, w, h, lat, lon) {
   return cr(row[0], row[1], row[2], row[3], ty);
 }
 export const elevation = (lat, lon) => smooth(H, HW, HH, lat, lon);   // metres
-export function latLon(P) { const r = Math.hypot(P[0], P[1], P[2]); return [(Math.asin(P[1] / r) * 180) / Math.PI, (L0 + (Math.atan2(P[0], P[2]) * 180) / Math.PI + 720) % 360]; }
-// latitude, longitude -> face point
-export function place(lat, lon) {
-  const la = (lat * Math.PI) / 180, lo = ((lon - L0) * Math.PI) / 180, d = [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)];
-  const f = FACES.reduce((a, b) => (dot(d, b.N) > dot(d, a.N) ? b : a)), q = mul(d, S / 2 / dot(d, f.N)), [u, v] = localOf(f, q);
-  return { f, u, v, x: f.ox + u, z: f.oz + v };
-}
 const degrees = (lat, lon, la2, lo2) => { const k = Math.PI / 180, c = Math.sin(lat * k) * Math.sin(la2 * k) + Math.cos(lat * k) * Math.cos(la2 * k) * Math.cos((lon - lo2) * k); return Math.acos(clamp(c, -1, 1)) / k; };
 
 // ---- noise (deterministic, integer hash)
@@ -95,13 +54,14 @@ function craters(P, chance) {
 }
 
 // ---- the landing field: a flat shelf on the rim of Melas Chasma (Valles Marineris), found by make_mars_data.py
-export const LANDING = place(-8.5, 291.25);
-const LAND_Y = Math.round(BASE_Y + (elevation(-8.5, 291.25) / 1000) * PER_KM);
-export function heightIn(f, u, v) {
-  const P = pointOf(f, u, v), [lat, lon] = latLon(P), e = elevation(lat, lon);
+export const LAND_LAT = -8.5, LAND_LON = 291.25;
+export const LANDING = place(LAND_LAT, LAND_LON);
+export const LAND_Y = Math.round(BASE_Y + (elevation(LAND_LAT, LAND_LON) / 1000) * PER_KM);
+export function heightIn(mx, mz) {
+  const P = pointOf(mx, mz), [lat, lon] = latLonOf(mx, mz), e = elevation(lat, lon);
   const rough = e > 0 && lat < 20 ? 1 : 0.4;   // southern highlands are rough, northern plains smooth
   let h = BASE_Y + (e / 1000) * PER_KM + (fbm(P, 1 / 24, 3, 11) - 0.5) * (2 + 6 * rough) + craters(P, 0.1 + 0.25 * rough);
-  if (f.i === LANDING.f.i) { const d = Math.hypot(u - LANDING.u, v - LANDING.v); if (d < 22) h = LAND_Y + (h - LAND_Y) * sm(clamp((d - 9) / 13, 0, 1)); }
+  const d = Math.hypot(mx - LANDING.mx, mz - LANDING.mz); if (d < 22) h = LAND_Y + (h - LAND_Y) * sm(clamp((d - 9) / 13, 0, 1));
   return clamp(Math.round(h), MIN_TOP, MAX_TOP);
 }
 
@@ -115,8 +75,8 @@ const STRATA = {
   ice: ["packed_ice", "packed_ice", "white_terracotta"],
 };
 // What the ground is like at a point: { rock: strata name, surf: top block, under: the 2 blocks below it }
-export function ground(f, u, v, slope) {
-  const P = pointOf(f, u, v), [lat, lon] = latLon(P), e = elevation(lat, lon), n = fbm(P, 1 / 17, 2, 41), wide = fbm(P, 1 / 90, 3, 7);
+export function ground(mx, mz, slope) {
+  const P = pointOf(mx, mz), [lat, lon] = latLonOf(mx, mz), e = elevation(lat, lon), n = fbm(P, 1 / 17, 2, 41), wide = fbm(P, 1 / 90, 3, 7);
   const warped = Math.abs(lat) + (fbm(P, 1 / 60, 3, 5) - 0.5) * 16;
   if (warped > (lat > 0 ? 77 : 80)) return { rock: "ice", surf: "snow", under: "packed_ice" };
   const canyon = lat < 4 && lat > -22 && lon > 255 && lon < 333 && smooth(RIM, RW, RH, lat, lon) - e > 1500;
@@ -131,38 +91,34 @@ export function ground(f, u, v, slope) {
   if (e > 6000) return { rock, surf: wide > 0.55 ? "orange_terracotta" : "red_sand", under: "red_sandstone" };   // high bright dust (Tharsis)
   return { rock, surf: n > 0.7 ? "granite" : wide > 0.6 ? "smooth_red_sandstone" : "red_sand", under: "red_sandstone" };
 }
-export function strata(rock, x, y, z) { const list = STRATA[rock], k = Math.floor((y + vnoise(x / 70, 0, z / 70, 3) * 6) / 5); return list[((k % list.length) + list.length) % list.length]; }
+export function strata(rock, mx, y, mz) { const list = STRATA[rock], P = pointOf(mx, mz), k = Math.floor((y + vnoise(P[0] / 70, P[2] / 70, P[1] / 70, 3) * 6) / 5); return list[((k % list.length) + list.length) % list.length]; }
 
-// ---- one chunk as blocks. Returns { boxes: [[x1,y1,z1,x2,y2,z2,id]], x0, z0 } or undefined when the chunk is not on a face.
-export function chunkBoxes(cx, cz) {
-  const x0 = cx * 16, z0 = cz * 16, at = faceAt(x0 + 8, z0 + 8);
-  if (!at || at.u < 0 || at.u > S || at.v < 0 || at.v > S) return undefined;
-  const f = at.f, u0 = x0 - f.ox, v0 = z0 - f.oz;
+// ---- one chunk as blocks: fill boxes [[x1,y1,z1,x2,y2,z2,id]] in dimension coordinates, or undefined when the chunk is off the map.
+// `extra(x0, z0)` may return more boxes (the alien complex) that are filled AFTER the ground.
+export function chunkBoxes(cx, cz, extra, deepY) {
+  const x0 = cx * 16, z0 = cz * 16;
+  if (!inMap(x0 + 8, z0 + 8)) return undefined;
+  const mx0 = x0 - X0, mz0 = z0 - Z0;
   const hs = [];   // 18 x 18 heights, one column around the chunk
-  for (let i = -1; i <= 16; i++) for (let j = -1; j <= 16; j++) hs.push(heightIn(f, clamp(u0 + i + 0.5, 0.5, S - 0.5), clamp(v0 + j + 0.5, 0.5, S - 0.5)));
-  const top = (i, j) => hs[(i + 1) * 18 + j + 1], slab = Math.max(1, Math.min(...hs) - CRUST);
+  for (let i = -1; i <= 16; i++) for (let j = -1; j <= 16; j++) hs.push(heightIn(mx0 + i + 0.5, clamp(mz0 + j + 0.5, 0.5, HZ - 0.5)));
+  const top = (i, j) => hs[(i + 1) * 18 + j + 1], slab = Math.max(1, Math.min(Math.min(...hs) - CRUST, deepY ?? 1e9));
   const cols = [];
   for (let z = 0; z < 16; z++) for (let x = 0; x < 16; x++) {
-    const u = u0 + x + 0.5, v = v0 + z + 0.5, t = top(x, z), edge = Math.min(u, S - u, v, S - v) < 2;
-    const slope = Math.max(Math.abs(top(x - 1, z) - t), Math.abs(top(x + 1, z) - t), Math.abs(top(x, z - 1) - t), Math.abs(top(x, z + 1) - t));
-    cols.push({ x, z, u, v, t, edge, slope, bottom: edge ? Math.max(1, Math.min(t - WALL, slab)) : slab, g: ground(f, u, v, slope) });
+    const mx = mx0 + x + 0.5, mz = mz0 + z + 0.5, wall = mz < 2 || mz > HZ - 2, t = top(x, z) + (wall ? ICE_WALL : 0);
+    const slope = Math.max(Math.abs(top(x - 1, z) - top(x, z)), Math.abs(top(x + 1, z) - top(x, z)), Math.abs(top(x, z - 1) - top(x, z)), Math.abs(top(x, z + 1) - top(x, z)));
+    cols.push({ x, z, mx, mz, t, wall, bottom: slab, g: ground(mx, mz, slope) });
   }
-  const yLo = Math.min(...cols.map((c) => c.bottom)), yHi = Math.max(...cols.map((c) => c.t)), H2 = yHi - yLo + 1;
+  const yHi = Math.max(...cols.map((c) => c.t)), H2 = yHi - slab + 1;
   const ids = [""], idx = new Map(), grid = new Uint8Array(256 * H2);
   const num = (id) => { let n = idx.get(id); if (n === undefined) { n = ids.push(id) - 1; idx.set(id, n); } return n; };
   for (const c of cols) {
-    const x = x0 + c.x, z = z0 + c.z, pad = f.i === LANDING.f.i && Math.max(Math.abs(x - Math.floor(LANDING.x)), Math.abs(z - Math.floor(LANDING.z))) <= 2;
-    for (let y = c.bottom; y <= c.t; y++) {
+    const x = x0 + c.x, z = z0 + c.z, px = Math.abs(c.mx - 0.5 - Math.floor(LANDING.mx)), pz = Math.abs(c.mz - 0.5 - Math.floor(LANDING.mz)), pad = Math.max(px, pz) <= 2;
+    for (let y = slab; y <= c.t; y++) {
       const d = c.t - y;
-      let id = d === 0 && c.g.surf ? c.g.surf : d > 0 && d < 3 && c.g.under ? c.g.under : strata(c.g.rock, x, y, z);
-      if (c.edge && d >= 4) {   // the cliff: the neighbour face's surface, d blocks in from the edge
-        const eu = Math.min(c.u, S - c.u), ev = Math.min(c.v, S - c.v);
-        const r = eu < ev ? resolve(f, c.u < S / 2 ? -d : S + d, c.v) : resolve(f, c.u, c.v < S / 2 ? -d : S + d);
-        if (!r.corner) { const g = ground(r.f, r.u, r.v, 0); id = g.surf ?? id; }
-      }
-      if (y === c.bottom && (id === "red_sand" || id === "gravel")) id = "red_sandstone";   // nothing that falls at the bottom
-      if (pad && d === 0) id = Math.max(Math.abs(x - Math.floor(LANDING.x)), Math.abs(z - Math.floor(LANDING.z))) <= 1 ? "gold_block" : "quartz_block";
-      grid[((y - yLo) * 16 + c.z) * 16 + c.x] = num(id);
+      let id = c.wall ? "packed_ice" : d === 0 && c.g.surf ? c.g.surf : d > 0 && d < 3 && c.g.under ? c.g.under : strata(c.g.rock, c.mx, y, c.mz);
+      if (y === slab && (id === "red_sand" || id === "gravel")) id = "red_sandstone";   // nothing that falls at the bottom
+      if (pad && d === 0) id = Math.max(px, pz) <= 1 ? "gold_block" : "quartz_block";
+      grid[((y - slab) * 16 + c.z) * 16 + c.x] = num(id);
     }
   }
   // merge equal neighbours into boxes (greedy: along x, then z, then y)
@@ -175,7 +131,8 @@ export function chunkBoxes(cx, cz) {
     let y2 = y; const slabOk = (yy) => { for (let zz = z; zz <= z2; zz++) if (!row(yy, zz)) return false; return true; };
     while (y2 < H2 - 1 && y2 - y < 127 && slabOk(y2 + 1)) y2++;
     for (let yy = y; yy <= y2; yy++) for (let zz = z; zz <= z2; zz++) grid.fill(0, (yy * 16 + zz) * 16 + x, (yy * 16 + zz) * 16 + x2 + 1);
-    boxes.push([x0 + x, yLo + y, z0 + z, x0 + x2, yLo + y2, z0 + z2, ids[m]]);
+    boxes.push([x0 + x, slab + y, z0 + z, x0 + x2, slab + y2, z0 + z2, ids[m]]);
   }
-  return { boxes, x0, z0, f };
+  if (extra) boxes.push(...extra(x0, z0));
+  return { boxes, x0, z0 };
 }

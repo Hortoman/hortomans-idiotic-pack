@@ -1,4 +1,6 @@
-# The Tomb of the Iron Pharaoh (design, 2026-12-23; NOT BUILT, waiting for his go-ahead)
+# The Tomb of the Iron Pharaoh (BUILT in 2.11.0, mock-tested only)
+
+Heights in this design assume a landing field at y 185; since 2.11.0 the field is at y 143, so every height below is 42 lower. The code is `scripts/mars_complex.js`.
 
 His words: temple of the Egyptian kings, city of Petra, iron nether fortress and mineshaft/stronghold in Valles Marineris. Abduction wakes you in a cell in the complex; it has corridors, living quarters for the aliens and a pharaoh's room; the sarcophagus is just a buried double chest full of bones, covered in decorations; the room has other valuables. "I leave the complex's design for you."
 

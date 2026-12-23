@@ -2,33 +2,16 @@
 
 How this works: every pending feature, task and question lives here. Write your answer under **Your answer:** (you can edit this file on GitHub from the phone) and I read it at the start of the next session, so nobody needs to scroll through chat. Done items move to the bottom.
 
-## THE PLAN (agreed 2026-12-22: ONE big task at a time)
-**NOW: 1. MARS** (cube planet; rebuilt in 2.10.0, waiting for your test; then materials and the alien fortress together). If a new idea comes up while it is open, it goes in the list below and waits.
-Then: **2. The mob-design process** (not just scanning a picture: reasoning a creature into existence, e.g. the frilled reptile with limbs at angles; I will ask you questions first).
-Then: **3. The test world** (items in chests, creatures in rooms, every feature easy to reach).
-Then: **4. Small changes**, all at once, when you say "do everything you can".
-Then: **5. POLISH** (everything consistent and finished, nothing unexplained or half-open, organised by type). New content only after that.
-A build and a git push arrive after each big one so you can test while saying "continue".
-
-**Mars, when the first build is in your hands:** we flesh it out together. REMIND HIM: **glasses**.
-
-### Small changes waiting for step 4 (only noted)
-(Sent 2026-12-22 23:35, noted only.)
-* Lasers: despawn once they lose speed (they now linger in water).
-* Gun aliens: a small **1% chance** the gun jams, the alien goes bright red, beeps, then explodes.
-* Health bars: gun aliens are meant to HAVE one (fix it); tree lurkers lost theirs when the laser bars were removed (give it back). Lasers have none.
-* Health bars, old bug: before a mob is first damaged the bar shows the wrong HP, not its real HP.
-* Lurkers must spawn in the exact block that triggered them, not at a distance (the rock troll surface bug below is probably the same thing).
-* Sound: use the audio of https://www.instagram.com/share/G7CHwS-hl for the "event starting" warning and for the skull picture when a lurker spawns. I do not expect to reach Instagram from here: attach the video when we get to it.
-* Rock troll ambush while mining underground appears on the surface.
-* Lurker launch height: docs say "10 blocks" in places, nobody measured it.
-* Concepts list still calls finished events "alpha".
-* Menu Crafting accepts any potion for the regeneration potion, the real recipe only a water bottle.
-* Manifest description only mentions the QoL tools.
-* Old notes contradict the code (idiot meter reset at 250, ant hitboxes, gun alien "keeps its distance", queen "tantrum"): for the polish phase.
+## THE PLAN (2026-12-23 17:52: ship step by step, one per "continue")
+* DONE, step 1: 2.11.0 (flat Mars, the complex, lasers, gun jam, health bars, lurker spawn).
+* **NEXT, step 2: menus.** Main menu first section split into **Options** (every feature switch, listed by the menu's system types) and **Cheats** (every debug switch: trigger events, change religion, spawn mobs). Clean up Coming soon (some things there already exist) and other duplicates (the Babel test blocks). Also rewrite the two old menu tests.
+* **Step 3: world generation.** The Babel tower generates with the world again. The pit loads layer by layer from the top down (not chunk by chunk, not all at once), the top layer matching what was on the surface, like sand shifting to expose the ruins. Village houses on the rim, puebloan / Catalhoyuk style with roof entry, to blend it in.
+* **Step 4: aliens.** Alien towns on Mars: cliff-face, plain, polar and mountain variants, houses they can walk into, iron trapdoors with pressure plates as doors for one-block creatures. On Mars aliens are neutral, sleep in beds and keep to their houses, turn hostile when attacked. Tame: gun alien with **glasses**, dome alien with the **kippah**, cat alien with a **dead bat** (my reading of "respectively"); tamed ones can be told to wait, like dogs and cats. Includes the glasses (2 sticks + 2 glass; atheist version of the kippah, same boost; nerd-idiot points; a tamed gun alien aims better and never jams).
+* **Then: the mob process.** I develop one mob and you give ideas; I make a couple of tentative versions, you point at the best direction. When the process is good it becomes the baseline. (Humbaba sheet and notes below.)
+* Later: test world, POLISH, then new content.
 
 ## Waiting on you
-1. **Test 2.10.0 (Mars rebuilt)**, best in a NEW world: Beta > Mars (test) > Go to Mars. Canyon to the south? Then "Jump to an edge" and walk off.
+1. **Test 2.11.0** (best in a NEW world): the list is at the top of `QoL_BP/docs/PENDING.md`.
    Your answer / results:
 1b. **Test 2.8.1**: (a) War of the Worlds: is the beam visible now, and do the aliens ride down it? (b) Hang a painting near a floor and next to a corner: straight, nothing clipping, no health bar?
    Your answer / results:
@@ -56,9 +39,6 @@ A build and a git push arrive after each big one so you can test while saying "c
 15. Black Sabbath sound; Babel tuning (mob counts, loot) after you have seen it.
 16. FEATURES.md pictures from inside the game (needs your screenshots: send any and I add them).
 
-## Mars complex (designed, not built)
-`QoL_BP/docs/MARS_COMPLEX.md`: the Tomb of the Iron Pharaoh. Say "continue" and I build it.
-
 ## Glasses (later; noted 2026-12-23)
 The atheist version of the kippah: same boost. Can be used to tame a gun alien (better aim, no more jam explosions). Everyone wearing glasses gets called a nerd idiot by the idiot system.
 * **Recipe (his):** crafted on Earth from 2 sticks + 2 glass.
@@ -84,6 +64,7 @@ The atheist version of the kippah: same boost. Can be used to tame a gun alien (
 * **The allegory of the cave** (his new idea, 2026-12-22; no details yet).
 
 ## Done
+- 2.11.0: flat continuous Mars, the Tomb of the Iron Pharaoh, abduction cell, small fixes. Untested in game.
 - 2.10.0: Mars rebuilt from real altitude data, sheer edges, orange sky. Untested in game.
 - 2.9.0: Mars first build (cube planet, travel both ways, abduction ends there). Untested in game.
 - 2.8.1: beam rebuilt, aliens ride the beam down, paintings placed clear of blocks with yaw re-asserted and no health bar, FEATURES.md rewritten with real numbers. From your 2.8.0 test: abduction works.

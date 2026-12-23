@@ -95,8 +95,12 @@
     },
     "component_groups": {
       "qol:jammed": {
+        "minecraft:mark_variant": {
+          "value": 1
+        },
         "minecraft:explode": {
-          "fuse_length": 0.6,
+          "fuse_length": 2.0,
+          "fuse_lit": true,
           "power": 1.2,
           "max_resistance": 3,
           "causes_fire": false,

@@ -16,7 +16,7 @@ PROFILES = {
     "soldier_ant": dict(kind="ant", family=["qol_ant", "arthropod"], health=20, damage=3, speed=0.27, box=(0.9, 1.1), carry=False, scale=0.5),
     # the queen: stationary, script-driven (eggs, hunger tantrum); her model sits off-centre in Mob Forge, so it is recentred on import
     "ant_queen": dict(kind="queen", family=["qol_ant", "arthropod"], health=150, damage=0, speed=0.0, box=(2.4, 2.7), carry=False, scale=1.0, center=True),
-    # 2.5.0: the three aliens (ranged, each fires its own colour of laser; the gun one jams and explodes 5% of the time, see scripts/lasers.js) and the tree lurker
+    # 2.5.0: the three aliens (ranged, each fires its own colour of laser; the gun one jams and explodes 1% of the time, see scripts/lasers.js) and the tree lurker
     "alien_gun": dict(kind="alien", family=["qol_alien", "monster"], health=10, damage=2, speed=0.28, box=(0.35, 0.65), scale=0.55, laser="qol:laser_red", jam=True),
     # 2.6.0 (owner: "only the gun alien should shoot lasers"): the dome alien is a slow tough MELEE brute, the cat alien a fast frail MELEE biter
     "alien_dome": dict(kind="alien", family=["qol_alien", "monster"], health=16, damage=3, speed=0.22, box=(0.4, 0.7), scale=0.55),
@@ -109,8 +109,8 @@ def bp_entity(name, p):
             "minecraft:behavior.look_at_player": {"priority": 8, "look_distance": 10, "probability": 0.02},
             "minecraft:behavior.random_look_around": {"priority": 9},
         })
-        if p.get("jam"):   # the gun jams (scripts/lasers.js triggers `qol:jam` on 5% of the shots) and he blows up
-            groups["qol:jammed"] = {"minecraft:explode": {"fuse_length": 0.6, "power": 1.2, "max_resistance": 3, "causes_fire": False, "breaks_blocks": False, "fire_affected_by_griefing": False, "destroy_affected_by_griefing": False}}
+        if p.get("jam"):   # the gun jams (scripts/lasers.js triggers `qol:jam` on 1% of the shots): red, beeping, then he blows up
+            groups["qol:jammed"] = {"minecraft:mark_variant": {"value": 1}, "minecraft:explode": {"fuse_length": 2.0, "fuse_lit": True, "power": 1.2, "max_resistance": 3, "causes_fire": False, "breaks_blocks": False, "fire_affected_by_griefing": False, "destroy_affected_by_griefing": False}}
             events["qol:jam"] = {"add": {"component_groups": ["qol:jammed"]}}
         c["minecraft:loot"] = {"table": "loot_tables/entities/empty.json"}
     if p["kind"] == "lurker":   # 2.6.0: hostile giant. Its hit does `damage` and scripts/lurkers.js launches the victim like an iron golem does (big knockback, NO feather falling)
@@ -217,6 +217,12 @@ def convert_spec(spec):
         for a in ce["minecraft:client_entity"]["description"].get("scripts", {}).get("animate", []):
             if isinstance(a, dict) and "walk" in a: a["walk"] = "1.0"
     if prof.get("scale", 1.0) != 1.0: ce["minecraft:client_entity"]["description"].setdefault("scripts", {})["scale"] = str(prof["scale"])
+    if prof.get("jam"):   # 2.11.0: a jammed gun alien flashes red (mark_variant 1) through its own render controller
+        ctl = f"controller.render.qol_{name}"
+        ce["minecraft:client_entity"]["description"]["render_controllers"] = [ctl]
+        write(os.path.join(RP, "render_controllers", f"qol_{name}.json"), {"format_version": "1.10.0", "render_controllers": {ctl: {
+            "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"],
+            "overlay_color": {"r": "1.0", "g": "0.0", "b": "0.0", "a": "query.mark_variant == 1 ? (math.mod(math.floor(query.life_time * 8), 2) == 1 ? 0.9 : 0.35) : 0.0"}}}})
     write(os.path.join(RP, "entity", f"{name}.entity.json"), ce)
     png = base64.b64decode(spec["texture"]["png"].split(",", 1)[1])
     write(os.path.join(RP, "textures", "entity", f"qol_{name}.png"), png, binary=True)

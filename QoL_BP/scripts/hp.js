@@ -51,9 +51,10 @@ function hpBar(cur, max, len = 10) {
 }
 
 // 2.6.0 (owner: "they have a healthbar too for some reason"): the new creatures never get a bar (neither overhead nor under the crosshair)
-const NO_BAR = /^qol:(idiot|laser_|alien_|tree_lurker|devils_horse|rock_troll|ufo|foreskin_painting)/;
+// 2.11.0 (owner: aliens and the tree lurker "were intended to have one, unlike lasers"): aliens and the three lurkers have bars again.
+const NO_BAR = /^qol:(idiot|laser_|ufo|foreskin_painting)/;
 // 2.8.0 (owner: "I meant the lazers had health bars"): also decided by family, so a creature or projectile of this pack can never get a bar whatever its id is
-const NO_BAR_FAMILIES = ["qol_laser", "qol_alien", "qol_lurker", "qol_ufo", "qol_idiot", "qol_painting"];
+const NO_BAR_FAMILIES = ["qol_laser", "qol_ufo", "qol_idiot", "qol_painting"];
 const noBar = (entity) => { if (NO_BAR.test(entity.typeId)) return true; try { const f = entity.getComponent("minecraft:type_family"); return !!f && NO_BAR_FAMILIES.some((x) => f.hasTypeFamily(x)); } catch { return false; } };
 function health(entity) {
   try {
@@ -160,6 +161,7 @@ export function initHp() {
     });
   } catch (err) { warnOnce("breed-init", err); }
 
+  try { world.afterEvents.entityHealthChanged.subscribe((e) => { try { const b = bars.get(e.entity.id); if (b) draw(e.entity, b.info); } catch {} }); } catch (err) { warnOnce("hp-changed", err); }
   world.afterEvents.entityHurt.subscribe((e) => {
     try {
       const src = e.damageSource.damagingEntity;
@@ -167,6 +169,9 @@ export function initHp() {
       const mode = getCfg(src).mobHp ?? 2; // 0 off, 1 bar, 2 bar + animal tags
       if (!mode || e.hurtEntity.typeId === "minecraft:player") return;
       showOverhead(e.hurtEntity, mode === 2);
+      // 2.11.0 (owner: the bar showed the HP from BEFORE the hit): the value can lag inside the hurt event, so draw again on the next ticks
+      const hurt = e.hurtEntity, again = () => { try { const b = bars.get(hurt.id); if (b) draw(hurt, b.info); } catch {} };
+      system.runTimeout(again, 1); system.runTimeout(again, 3);
     } catch (err) { warnOnce("hp", err); }
   });
 }
@@ -174,7 +179,7 @@ export function initHp() {
 // Every second: drop expired bars, and clean up bars left behind by a reload.
 export function hpTick(tick) {
   // The bar follows the mob's HP (regeneration, other damage) without extending how long it stays.
-  if (tick % 10 === 0) {
+  if (tick % 2 === 0) {
     for (const [id, b] of bars) {
       try {
         if (tick >= b.until) continue;
@@ -190,7 +195,7 @@ export function hpTick(tick) {
     if (tick >= b.until) { restore(b.entity); bars.delete(id); }
   }
   if (tick % 100 === 0) {
-    try { for (const p of world.getAllPlayers()) for (const ent of p.dimension.getEntities({ location: p.location, maxDistance: 64, families: ["qol_alien", "qol_lurker", "qol_painting"] })) stripOld(ent); } catch {}
+    try { for (const p of world.getAllPlayers()) for (const ent of p.dimension.getEntities({ location: p.location, maxDistance: 64, families: ["qol_painting"] })) stripOld(ent); } catch {}
   }
   if (tick % 200 === 0) {
     try {

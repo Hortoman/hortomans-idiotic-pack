@@ -51,6 +51,13 @@ Owner (04:39): geological sense, faces with sheer drop-offs, tall Olympus, a hug
 * **Sky** client biome `sky_color` orange; haze only at the edge of view. A real skybox picture is not possible for one dimension.
 * Next, together: materials by area, the iron alien fortress + mines on the canyon walls.
 
+## 7. 2.11.0: ONE FLAT CONTINUOUS MARS (replaces the cube of sections 3, 4 and 6)
+Owner (09:31): the drop-off did not imitate the neighbouring terrain and was janky; make it flat and continuous with the fewest teleports. Gravity and camera cannot turn in Bedrock, so a cube neighbour could only ever be a painted wall.
+* **Map** equirectangular, 8192 x 4096 blocks (22.75 per degree), dimension origin 40960 / 40960. **One wrap line** east-west (in longitude 100 E). North and south end in a 40-block ice wall. The projection stretches east-west near the poles.
+* **Wrap** 384 blocks of identical ground beyond both ends; 24 blocks past the line you are moved exactly one map width. A ticking area builds the far side while you are within 200 blocks. Blocks you change near the line do not copy to the other side.
+* **Heights** y = 96 + 10 per km (was 128 + 12), crust 5: deepest ground about y 6, Olympus about y 310. Canyon about 130 deep at the landing.
+* **Complex** docs/MARS_COMPLEX.md.
+
 ## Sources
 * MOLA topography copy used: https://github.com/jaanga/mars
 * Cubism (Fabric): https://github.com/CoolpickB/Cubism

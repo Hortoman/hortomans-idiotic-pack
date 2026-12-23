@@ -1,4 +1,5 @@
 # Changelog (short; QoL_BP/HANDOFF.md has the full, detailed log)
+- **2.11.0**: Mars is one flat continuous map with an east-west wrap and lower terrain; the Tomb of the Iron Pharaoh is built and the abduction wakes you in its cells. Spent lasers vanish, gun jam 1% with red beeping, aliens and lurkers have health bars again, lurkers appear in the broken block. Untested in game.
 - **2.10.0**: Mars rebuilt: real Martian altitude data on six 2,048-block faces with sheer edges, geological materials, deep Valles Marineris, tall Olympus Mons, orange sky, test jumps. Untested in game.
 - **2.9.0**: MARS, a small cube planet (six faces, edge crossing, built as you walk, gold pad home, red sky); the saucer's abduction ends there. Needs Minecraft 26.50+. All untested in game.
 - **2.8.1**: (from the owner's 2.8.0 test) beam now uses the same material as the saucer, plus sparks up the column; aliens leave the saucer one at a time and are carried down the beam; paintings look for a spot where the whole picture is in free air, put their yaw back, and never get a health bar; features list rewritten with the real numbers.

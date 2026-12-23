@@ -1,6 +1,6 @@
 # Features (what each thing actually does, with the real numbers)
 
-Version 2.10.0. The numbers are read from the code. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders/icons/mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Version 2.11.0. The numbers are read from the code. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders/icons/mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **No custom mob spawns naturally.** They appear only through the triggers below, the Beta test menu, or spawn eggs.
 
@@ -17,7 +17,7 @@ Version 2.10.0. The numbers are read from the code. "Untested" means only mock t
 
 * They appear 10-14 blocks away with a grey whisper. Cooldown is per player and per kind, and starts only when one actually appears.
 * The shove gives no slow falling, so the landing hurts. Height is not known (my guess 6-8 blocks).
-* Known quirk: a rock troll triggered while mining underground appears on the SURFACE. No loot, no health bar.
+* Since 2.11.0 it appears in the block you broke. No loot. Health bar (since 2.11.0).
 * Tree capitator / vein miner probably count as one roll per tree or vein.
 
 ![tree lurker](images/model_tree_lurker.png) ![rock troll](images/model_rock_troll.png) ![devil's horse](images/model_devils_horse.png)
@@ -29,7 +29,7 @@ Version 2.10.0. The numbers are read from the code. "Untested" means only mock t
 | **Dome alien** | 16 | melee 3 | 0.22 |
 | **Cat alien** | 8 | melee 2 | 0.36 |
 
-* They see you within 20 blocks. No loot, no health bar.
+* They see you within 20 blocks. No loot. Health bar (since 2.11.0).
 * **Aim:** 4 degree spread on every shot; **20%** of shots are wild misses (16 degree spread).
 * **Jam: 5% of shots** are eaten by the gun: smoke, fizz, and about 1.2 s later the alien **explodes** (power 1.2, no block damage, no fire).
 * Lasers: no gravity, very fast, gone after 1.5 s, with a particle trail and a moving light.
@@ -63,13 +63,18 @@ Version 2.10.0. The numbers are read from the code. "Untested" means only mock t
 
 ![mockup: saucer and beam (not a screenshot)](images/ufo_beam_mockup.png)
 
-### Mars (2.10.0, untested; needs Minecraft 26.50 or newer)
-![Mars, the six faces in blocks](images/mars_blocks.png)
-A cube planet built from real Martian altitude data: six faces of 2,048 x 2,048 blocks with sheer sides. Orange sky. Land is built as you go (5 chunks each way); what you dig stays dug.
-* Valles Marineris is about 160 blocks deep at the landing shelf; Olympus Mons rises about 250 blocks above its plain.
-* Polar ice, dark volcanoes, layered canyon walls, dark basalt regions, pale dust basins, red sand and sandstone.
-* Walk or jump off an edge: 6 blocks down you are put on the next face, falling softly.
-* Get there: Beta > Mars (test), or be abducted. Beta > Mars also has test jumps to Olympus, the canyon floor, Hellas, the north pole, an edge and a corner.
+### Mars (2.11.0, untested; needs Minecraft 26.50 or newer)
+![Mars, the whole map](images/mars_map.png)
+One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data. It wraps east to west; ice walls north and south. Orange sky. Land is built as you go (5 chunks each way); what you dig stays dug.
+* Deepest ground about y 6; Olympus Mons tops out about y 310, about 210 blocks above its plain; Valles Marineris about 130 deep at the landing.
+* Polar ice, dark volcanoes, layered canyon walls, dark basalt regions, pale dust basins.
+* **The Tomb of the Iron Pharaoh**, in the canyon wall under the landing pad:
+
+![the facade, a render](images/mars_complex_front.png)
+
+* Great hall, 6 cells, living quarters, the Pharaoh's room (a buried double chest of 1,728 bones), an iron bridge with two towers, three mine levels. 19 chests, 17 aliens (they are still hostile).
+* **Abduction** wakes you in a cell; one bar is gravel.
+* Get there: Beta > Mars (test), or be abducted. Beta > Mars also has test jumps to each part, to Olympus, the canyon floor, Hellas, the north pole and the wrap line.
 * Jump Boost II. Home: 3 seconds on the gold pad (step off first), or Beta > Mars > Come home.
 
 ### Chicken Jockey
@@ -139,6 +144,6 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 | Auto refill | refills the held slot, food and broken tools |
 | Chest organiser (off) | sneak + empty hand stores what the chest already holds |
 | Fill tools (off) | 3 corners, up to 32 per side / 8192 volume |
-| Mob health bars | 4 s over mobs you hit, with Milk / Shear / Breed tags (not on pack creatures) |
+| Mob health bars | 4 s over mobs you hit, with Milk / Shear / Breed tags (aliens and lurkers included since 2.11.0; not lasers, idiots, the saucer or paintings) |
 | Maps | minimap, huge map, side view (crouch), sonar with ping, death trail, death coordinates |
 | Night vision (on), crossbow swap, durability warning, creeper leap (Beta) | |

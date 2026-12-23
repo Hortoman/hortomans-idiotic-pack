@@ -70,6 +70,8 @@ const BPd = process.env.PACK_ROOT + "/QoL_BP";
   ok(J(`${BPd}/entities/laser_red.json`)["minecraft:entity"].components["minecraft:projectile"].on_hit.impact_damage.damage <= 1, "laser damage is 1 (half a heart)");
   const H = await import("./scripts/hp.js"); const old = { typeId: "qol:alien_gun", nameTag: "Alien Gun\n§a██████ 10/10", tags: ["qol_bar"], hasTag(t) { return this.tags.includes(t); }, removeTag(t) { this.tags = this.tags.filter((x) => x !== t); }, setDynamicProperty() {} };
   H.initHp(); __subs["after.entitySpawn"].forEach((f) => f({ entity: old }));
-  ok(!old.nameTag.includes("█") && !old.hasTag("qol_bar"), "an old bar on an alien is stripped when it loads: '" + old.nameTag + "'");
+  ok(old.nameTag.includes("█"), "aliens have health bars again (2.11.0)");
+  old.typeId = "qol:idiot"; __subs["after.entitySpawn"].forEach((f) => f({ entity: old }));
+  ok(!old.nameTag.includes("█") && !old.hasTag("qol_bar"), "an old bar on an idiot is stripped when it loads: '" + old.nameTag + "'");
 }
 console.log(fails ? `\n${fails} FAILED` : "\nall passed"); process.exit(fails ? 1 : 0);
