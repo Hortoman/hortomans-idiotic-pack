@@ -1,6 +1,6 @@
 # Features (what each thing actually does, with the real numbers)
 
-Version 2.9.0. The numbers are read from the code. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders/icons/mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Version 2.10.0. The numbers are read from the code. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders/icons/mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **No custom mob spawns naturally.** They appear only through the triggers below, the Beta test menu, or spawn eggs.
 
@@ -63,12 +63,14 @@ Version 2.9.0. The numbers are read from the code. "Untested" means only mock te
 
 ![mockup: saucer and beam (not a screenshot)](images/ufo_beam_mockup.png)
 
-### Mars (2.9.0, untested; needs Minecraft 26.50 or newer)
-A small cube planet in its own dimension: six faces of 256 x 256 blocks. Red sand, craters, ridges, snow at both poles. Land is built around you as you walk (5 chunks each way) and what you dig stays dug.
-* Get there: Beta > Mars (test), or be abducted by the saucer.
-* Walk off a face's edge and you carry on onto the next face (a quick teleport with the view turned; your momentum is not turned).
-* Jump Boost II while there. Red sky and dust fog. No mobs.
-* Home: stand 3 seconds on the gold pad (step off it first), or Beta > Mars > Come home. You return to where you left from.
+### Mars (2.10.0, untested; needs Minecraft 26.50 or newer)
+![Mars, the six faces in blocks](images/mars_blocks.png)
+A cube planet built from real Martian altitude data: six faces of 2,048 x 2,048 blocks with sheer sides. Orange sky. Land is built as you go (5 chunks each way); what you dig stays dug.
+* Valles Marineris is about 160 blocks deep at the landing shelf; Olympus Mons rises about 250 blocks above its plain.
+* Polar ice, dark volcanoes, layered canyon walls, dark basalt regions, pale dust basins, red sand and sandstone.
+* Walk or jump off an edge: 6 blocks down you are put on the next face, falling softly.
+* Get there: Beta > Mars (test), or be abducted. Beta > Mars also has test jumps to Olympus, the canyon floor, Hellas, the north pole, an edge and a corner.
+* Jump Boost II. Home: 3 seconds on the gold pad (step off first), or Beta > Mars > Come home.
 
 ### Chicken Jockey
 30 jockeys (1 health each) in waves of 2-4 every 2 s, max 20 alive, 4 minute limit. They scream.

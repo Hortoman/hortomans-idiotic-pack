@@ -42,6 +42,15 @@ I copy that idea (it needs nothing a stock client does not have), with real bloc
 **Step 1 done (preview only):** `images/mars_cube_net.png`, made by `tools/mars/cube_net.py` from MOLA MEGDR 4 px/degree (-8.1 .. +21.1 km). Front face centred on longitude 280 E (Valles Marineris + the three Tharsis volcanoes; Olympus Mons on the left face), poles on the top and bottom faces. Same face frames as marsgeo.js.
 **Proposed:** face edge 768 (9x the area); about 10 blocks per km, canyon deepened further (about 200 blocks); dimension height can be up to 1024 (min_y >= -512, min_y + height_range <= 512, bedrock wiki), e.g. min_y -64, height 512. Edges: the margin land FALLS AWAY (about 45 degrees) instead of continuing flat, corners drop into void; teleport as you go over the lip. Gravity still cannot turn.
 
+## 6. 2.10.0: what is built now (replaces sections 3 and 4 where they differ)
+Owner (04:39): geological sense, faces with sheer drop-offs, tall Olympus, a huge dimension. (04:43): an orange sky instead of fog.
+* **Size** 2048 x 2048 per face, six separate slabs (spaced 2560, origin 10240), dimension height 0..511. **Heights** y = 128 + 12 per km of real MOLA elevation; Valles Marineris deepened in `make_mars_data.py`. Result: canyon about 160 deep at the landing, Olympus about 250 above its plain.
+* **Edges** sheer. The outer 2 columns go 160 blocks down, painted with the neighbour face's surface. Jump off: 6 blocks down you are put on the neighbour face walking inwards, with slow falling.
+* **Geology** polar ice; basalt volcanoes (blackstone summit on Olympus); layered strata on cliffs and in the canyon; dark basalt regions; pale dust in deep basins; clay plains in the north; red sand and sandstone elsewhere.
+* **Building** each chunk as merged boxes (`fill`), nearest first, radius 5 chunks; you hover until the ground under you exists.
+* **Sky** client biome `sky_color` orange; haze only at the edge of view. A real skybox picture is not possible for one dimension.
+* Next, together: materials by area, the iron alien fortress + mines on the canyon walls.
+
 ## Sources
 * MOLA topography copy used: https://github.com/jaanga/mars
 * Cubism (Fabric): https://github.com/CoolpickB/Cubism

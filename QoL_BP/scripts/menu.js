@@ -19,7 +19,7 @@ import { giveMecca } from "./mecca.js";
 import { fireLaser } from "./lasers.js";
 import { giveSatanItem, DEAD_BAT, DARK_PACT } from "./satanist.js";
 import { warnOnce } from "./util.js";
-import { marsEnter, marsLeave } from "./mars.js";
+import { marsEnter, marsLeave, marsGo } from "./mars.js";
 
 // The menu is a tree of pages (1.9.0). A PAGE is a list of buttons (buttons sit at the top of the screen, which is
 // where the user wanted the controls); each button says what is inside it. A FORM holds the settings of one feature
@@ -209,8 +209,9 @@ const CREATURES_PAGE = page("Creatures (test)", "Aliens, tree lurker, idiots and
   ...["red", "green", "blue"].map((c) => action(`Fire a ${c} laser`, "Shoots one from your eyes along your view", (player) => { try { fireLaser(player, c); } catch (e) { warnOnce("laser-fire", e); } return "close"; })),
 ]);
 // 2.9.0: the cube planet (docs/MARS.md). The saucer's abduction leads there too.
-const MARS_PAGE = page("Mars (test)", "A small cube planet, six faces. Needs Minecraft 26.50 or newer. The gold pad or this page brings you back", [
+const MARS_PAGE = page("Mars (test)", "A cube planet with real Martian terrain, six faces. Needs Minecraft 26.50 or newer. The gold pad or this page brings you back", [
   action("Go to Mars", "Builds the landing field first (a few seconds), then takes you there", (player) => { try { marsEnter(player); } catch (e) { warnOnce("mars-go", e); } return "close"; }),
+  ...[["olympus", "Jump to Olympus Mons"], ["canyon", "Jump to the canyon floor"], ["hellas", "Jump to Hellas basin"], ["pole", "Jump to the north pole"], ["edge", "Jump to an edge"], ["corner", "Jump to a corner"]].map(([k, t]) => action(t, "Test shortcut (on Mars only)", (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-jump", e); } return "close"; })),
   action("Come home", "Back to where you left from", (player) => { try { marsLeave(player); } catch (e) { warnOnce("mars-home", e); } return "close"; }),
 ]);
 const BETA_PAGE = page("Beta", "Experimental features", [MARS_PAGE, CREATURES_PAGE, ...UNFINISHED_EVENTS.map(eventPage), CRAFT_PAGE, form("Religion system", "Switch for the faith features (Beta until tested)", [F.faith]), FAITH_PAGE, BABEL_PAGE]);

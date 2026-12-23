@@ -6,7 +6,7 @@
     },
     "components": {
       "minecraft:sky_color": {
-        "sky_color": "#b86a45"
+        "sky_color": "#d9823f"
       },
       "minecraft:fog_appearance": {
         "fog_identifier": "qol:mars_fog"

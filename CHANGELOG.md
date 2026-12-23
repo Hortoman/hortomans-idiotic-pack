@@ -1,4 +1,5 @@
 # Changelog (short; QoL_BP/HANDOFF.md has the full, detailed log)
+- **2.10.0**: Mars rebuilt: real Martian altitude data on six 2,048-block faces with sheer edges, geological materials, deep Valles Marineris, tall Olympus Mons, orange sky, test jumps. Untested in game.
 - **2.9.0**: MARS, a small cube planet (six faces, edge crossing, built as you walk, gold pad home, red sky); the saucer's abduction ends there. Needs Minecraft 26.50+. All untested in game.
 - **2.8.1**: (from the owner's 2.8.0 test) beam now uses the same material as the saucer, plus sparks up the column; aliens leave the saucer one at a time and are carried down the beam; paintings look for a spot where the whole picture is in free air, put their yaw back, and never get a health bar; features list rewritten with the real numbers.
 - **2.8.0**: War of the Worlds: a floating saucer (his PNG) with a beacon-like beam, 4 waves of aliens dropped down the beam, a secret abduction if you stand in the beam; lasers can never carry a health bar (by family now); `img2sprite.py` (picture -> flat sprite texture). All untested in game.

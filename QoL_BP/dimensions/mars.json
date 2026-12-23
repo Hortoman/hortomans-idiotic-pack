@@ -7,7 +7,7 @@
     "components": {
       "minecraft:dimension_height": {
         "min_y": 0,
-        "height_range": 256
+        "height_range": 512
       },
       "minecraft:generation": {
         "generator_type": "void"
