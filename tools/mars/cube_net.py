@@ -12,7 +12,7 @@ def sample(P):
 stops=[(-8,(70,25,25)),(-4,(120,45,30)),(-1,(170,75,40)),(1,(200,105,50)),(3,(215,135,70)),(6,(225,165,100)),(11,(200,150,120)),(21.2,(250,235,225))]
 def colour(h,dhx,dhy):
     k=h/1000; c=np.stack([np.interp(k,[s[0] for s in stops],[s[1][i] for s in stops]) for i in range(3)],-1)
-    sh=np.clip(1+(-dhx-dhy)/2500,0.55,1.35)
+    sh=np.clip(1+(dhx+dhy)/2500,0.55,1.35)
     return np.clip(c*sh[...,None],0,255)
 F=[("LEFT",(-1,0,0),(0,0,1)),("FRONT (landing)",(0,0,1),(1,0,0)),("RIGHT",(1,0,0),(0,0,-1)),("BACK",(0,0,-1),(-1,0,0)),("NORTH POLE",(0,1,0),(1,0,0)),("SOUTH POLE",(0,-1,0),(1,0,0))]
 n=384
