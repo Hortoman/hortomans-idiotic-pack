@@ -56,8 +56,12 @@ A build and a git push arrive after each big one so you can test while saying "c
 15. Black Sabbath sound; Babel tuning (mob counts, loot) after you have seen it.
 16. FEATURES.md pictures from inside the game (needs your screenshots: send any and I add them).
 
+## Mars complex (designed, not built)
+`QoL_BP/docs/MARS_COMPLEX.md`: the Tomb of the Iron Pharaoh. Say "continue" and I build it.
+
 ## Glasses (later; noted 2026-12-23)
 The atheist version of the kippah: same boost. Can be used to tame a gun alien (better aim, no more jam explosions). Everyone wearing glasses gets called a nerd idiot by the idiot system.
+* **Recipe (his):** crafted on Earth from 2 sticks + 2 glass.
 
 ## Next after Mars, BEFORE the cave (his words, 2026-12-23; noted only)
 **Humbaba, boss with an arena on top of Babel.**
