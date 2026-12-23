@@ -36,7 +36,14 @@ I copy that idea (it needs nothing a stock client does not have), with real bloc
 * The dimension needs a game that reads `dimensions/` JSON (26.50+). If it does not, you get a message saying so and nothing else happens (no fallback dimension was built).
 * Everything is untested in the game: JSON loading, the biome, `getDimension` of a custom id under script API 1.17.0, `teleport` with `dimension`, the fill commands in a void dimension, ticking areas there.
 
+## 5. Owner feedback on 2.9.0 (2026-12-23 04:31) and the plan (NOT BUILT; waiting for his answers)
+**He saw:** "a typical flat world that claims to teleport me to different faces, no visible dropoff, no visible corners". So the dimension loads and the teleports fire. UNKNOWN: whether the red blocks were there (he writes that it "should have" red sand etc.); ask for a screenshot.
+**He asks:** (1) it must read as a cube; (2) red sand, red sandstone, clay / concrete / terracotta, tasteful; (3) an iron-nether-fortress-like alien structure that surfaces on the canyon walls, with a mineshaft-like part carved into the canyon; (4) terrain based on the real Martian altitude map cut into six faces, with a supertall Olympus Mons and a superdeep canyon; (5) maybe 9 times bigger. ORDER: heightmap + cube projection first, THEN biomes and materials together.
+**Step 1 done (preview only):** `images/mars_cube_net.png`, made by `tools/mars/cube_net.py` from MOLA MEGDR 4 px/degree (-8.1 .. +21.1 km). Front face centred on longitude 280 E (Valles Marineris + the three Tharsis volcanoes; Olympus Mons on the left face), poles on the top and bottom faces. Same face frames as marsgeo.js.
+**Proposed:** face edge 768 (9x the area); about 10 blocks per km, canyon deepened further (about 200 blocks); dimension height can be up to 1024 (min_y >= -512, min_y + height_range <= 512, bedrock wiki), e.g. min_y -64, height 512. Edges: the margin land FALLS AWAY (about 45 degrees) instead of continuing flat, corners drop into void; teleport as you go over the lip. Gravity still cannot turn.
+
 ## Sources
+* MOLA topography copy used: https://github.com/jaanga/mars
 * Cubism (Fabric): https://github.com/CoolpickB/Cubism
 * CubeWorld: https://github.com/ckemere/cube-world
 * Custom dimensions tutorial (MS Learn): https://learn.microsoft.com/en-us/minecraft/creator/documents/scripting/custom-dimension-api-tutorial?view=minecraft-bedrock-stable

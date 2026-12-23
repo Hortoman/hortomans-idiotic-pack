@@ -28,7 +28,7 @@ A build and a git push arrive after each big one so you can test while saying "c
 * Old notes contradict the code (idiot meter reset at 250, ant hitboxes, gun alien "keeps its distance", queen "tantrum"): for the polish phase.
 
 ## Waiting on you
-1. **Test 2.9.0 (Mars)**, needs Minecraft 26.50+: menu > Beta > Mars (test) > Go to Mars. Do you arrive on a gold pad with red land? If a message appears instead, screenshot it.
+1. (Answered 2026-12-23: looks flat, no visible edges or corners. Being reworked.) **Test 2.9.0 (Mars)**, needs Minecraft 26.50+: menu > Beta > Mars (test) > Go to Mars. Do you arrive on a gold pad with red land? If a message appears instead, screenshot it.
    Your answer / results:
 1b. **Test 2.8.1**: (a) War of the Worlds: is the beam visible now, and do the aliens ride down it? (b) Hang a painting near a floor and next to a corner: straight, nothing clipping, no health bar?
    Your answer / results:
@@ -55,6 +55,16 @@ A build and a git push arrive after each big one so you can test while saying "c
 14. Mob Forge parked plan V1 to V3 (vanilla rest poses, state selector).
 15. Black Sabbath sound; Babel tuning (mob counts, loot) after you have seen it.
 16. FEATURES.md pictures from inside the game (needs your screenshots: send any and I add them).
+
+## Next after Mars, BEFORE the cave (his words, 2026-12-23; noted only)
+**Humbaba, boss with an arena on top of Babel.**
+* Starts as a statue; an offering gets it struck by lightning and it wakes.
+* Phase 1 "Humbaba of the wild": big green guy; head = two tilted cubes rotating in opposite directions (moving viscera).
+* Phase 2: freezes, takes another bolt, completely skinned, enraged.
+* Phase 3: another bolt; the skinned body is now a wither's body, white and red like a freshly peeled corpse; the head is the flat horrifying skull from his image. Boss music: the song he will provide ("the flesh and power it holds from death").
+* Fight: from melee to wither-like, shooting four netherite-sword projectiles that follow it; once four exist, he and the swords swoop at the player like phantoms. Swords have small HP; killing them hurts the boss too.
+* Drop: a broken hilt. Hilt + chain + netherite ingot = **Gilgamesh chainsword**: trident-like (swing or throw), joined to the player by a visible leash; use again after throwing = lunge to the weapon; if it already hit the ground, it flies back to you instead.
+**Ant nests, same stage:** natural structures instead of block-generated; "My ANTagonist" starts when you find a nest. Fix it for good and leave it.
 
 ## Saved for later (tell him when he asks "what is there to make")
 * **The allegory of the cave** (his new idea, 2026-12-22; no details yet).
