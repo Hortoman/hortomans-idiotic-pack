@@ -1,8 +1,8 @@
 import { world, system } from "@minecraft/server";
 import { ModalFormData, ActionFormData } from "@minecraft/server-ui";
-import { startEvent, EVENT_IDS, eventTitle, TEST_MOBS, spawnTestMob, eventManual, eventShelved, eventNote, eventTimerLeft, eventTimerSkip } from "./events.js";
+import { startEvent, EVENT_IDS, eventTitle, TEST_MOBS, spawnTestMob, eventShelved, eventNote, eventTimerLeft, eventTimerSkip } from "./events.js";
 import { giveEntrance } from "./anthill.js";
-import { DAILY, WORLD_DAILY_IDS, FAITH_EVENTS, WEEKDAYS, dailyAllowed, setDailyAllowed, triggerDaily, todayLine } from "./days.js";
+import { DAILY, DAILY_IDS, WORLD_DAILY_IDS, FAITH_EVENTS, WEEKDAYS, dailyAllowed, setDailyAllowed, triggerDaily, todayLine } from "./days.js";
 import { CONCEPT_EVENTS, CONCEPT_MOBS } from "./concepts.js";
 import { giveAntItems } from "./ants.js";
 import { getCfg, saveCfg } from "./config.js";
@@ -13,7 +13,7 @@ import { sortInventory } from "./extras.js";
 import { dumpMatching } from "./organize.js";
 import { FAITHS, FAITH_LABEL, getFaith, getCirc, setFaith, setCirc } from "./faith.js";
 import { giveKippa } from "./kippa.js";
-import { placeAndTell, placeTower, whereBabel } from "./babel.js";
+import { placeTower, whereBabel } from "./babel.js";
 import { RECIPES, craft } from "./craft.js";
 import { giveMecca } from "./mecca.js";
 import { fireLaser } from "./lasers.js";
@@ -134,92 +134,34 @@ const MAP_PAGE = page("Map", "Minimap, huge map, markers, sonar, side map", [
   form("Sonar", "Hazards, ore depth marks, ping", [F.sonarHazards, F.oreArrows, F.sonarPing]),
 ]);
 
-// Beta (2.1.4): ONE page per event inside Mobs & events. Each event page holds, in this order: the allow / forbid switch (or a note when the event is
-// shelved), Trigger now, the test mobs that belong to that event (`TEST_MOBS[].event`) and the event's own tools (`EVENT_EXTRAS`). Triggering or
-// spawning closes the menus so you can see it. Mobs without an event would go to an "Other mobs" page (none today).
+// Spawning or triggering closes the menus so you can see it.
 const spawnAction = (m) => action(m.title, m.sub, (player) => { try { spawnTestMob(player, m.id); } catch (e) { warnOnce("mob-spawn", e); } return "close"; });
-const EVENT_EXTRAS = {
-  chocolate_rain: [
-    action("Play the rain song once", "Test only the sound: it should follow you when you walk", (player) => { try { try { player.playMusic("music.qol.chocolate_rain", { loop: false, fade: 0.5, volume: 1 }); } catch { player.playSound("qol.chocolate_rain", { volume: 4 }); } player.sendMessage("§7Song started (music track: it should follow you). If you hear nothing, the music volume slider may be at 0."); } catch (e) { warnOnce("choc-test", e); } return "close"; }),
-    action("Stop the song / clear the fog", "Cleans up if something got stuck", (player) => { try { player.stopMusic(); } catch {} try { player.runCommand("stopsound @s qol.chocolate_rain"); } catch {} try { player.runCommand("fog @s remove qol_choc"); } catch {} return "close"; }),
-  ],
-  my_antagonist: [
-    action("Anthill entrance", "Get one: place it to dig an anthill under it", (player) => { giveEntrance(player); return "close"; }),
-    action("Ant items", "Pheromone, larvae and larval cells to test with", (player) => { giveAntItems(player); return "close"; }),
-  ],
-};
-const eventPage = (id) => page(eventTitle(id), eventShelved(id) ? "Shelved: it does not start by itself" : eventNote(id), [
-  ...(eventManual(id) ? [] : eventShelved(id) ? [{ kind: "soon", title: "Starting by itself", sub: "shelved for now" }]
-    : [action((cfg) => `Starting by itself: ${cfg.eventOff?.[id] ? "§cforbidden" : "§aallowed"}`, "Tap to switch: may it start by itself?", (player, cfg) => { cfg.eventOff = { ...cfg.eventOff, [id]: !cfg.eventOff?.[id] }; saveCfg(player); })]),
-  action(`Trigger ${eventTitle(id)} now`, eventNote(id), (player) => {
-    let ok = false;
-    try { ok = startEvent(player, id); } catch (e) { warnOnce("event-start", e); }
-    if (!ok) { try { player.sendMessage("§cCould not start it: an event is already running."); } catch {} }
-    return "close";
-  }),
-  ...TEST_MOBS.filter((m) => m.event === id).map(spawnAction),
-  ...(EVENT_EXTRAS[id] ?? []),
-]);
-// Daily events (2.1.5): a weekly calendar (days.js). Each has its own page: what today is, the world-wide allow switch, Trigger now (it runs for the next 12000 ticks).
-const dailyPage = (id) => page(DAILY[id].title, `${WEEKDAYS[DAILY[id].weekday]}: ${DAILY[id].note}`, [
-  action(() => `Today: ${todayLine()}`, `The week: ${WORLD_DAILY_IDS.map((x) => `${WEEKDAYS[DAILY[x].weekday]} ${DAILY[x].title}`).join(", ")}`, () => {}),
-  action(() => `Runs on ${WEEKDAYS[DAILY[id].weekday]}s: ${dailyAllowed(id) ? "§aallowed" : "§cforbidden"}`, "Tap to switch (for the whole world)", () => { setDailyAllowed(id, !dailyAllowed(id)); }),
-  action(`Trigger ${DAILY[id].title} now`, "It runs for the next 12000 ticks, whatever the weekday", (player) => { triggerDaily(id); try { player.sendMessage(`§7${DAILY[id].title}: running.`); } catch {} return "close"; }),
-]);
-const LOOSE_MOBS = TEST_MOBS.filter((m) => !m.event && m.group !== "creature");
-// 2.4.0 (user: "move all events out of beta except ants and other not fleshed out ones"): the finished events live on the top-level Events page; the ants stay in Beta.
-const UNFINISHED_EVENTS = ["my_antagonist"];
-const EVENTS_PAGE = page("Events", "Daily events (the weekly calendar) and random events", [
-  page("Daily events", "For everybody: Monday Fuck You Day, Tuesday Dimensional Shift, Thursday Double Monster", WORLD_DAILY_IDS.map(dailyPage)),
-  // 2.1.10: the faith days live here and only run while the Religion system (Beta page) is on.
-  page("Religion days", "One day per faith. Needs the Religion system switch (Beta page)", FAITH_EVENTS.map((r) => r.id === "sabbath" ? dailyPage("sabbath") : action(r.title, `${WEEKDAYS[r.weekday]} ${r.window === "night" ? "night" : "daytime"}, ${FAITH_LABEL[r.faith]} only. Nothing happens yet.`, () => {}))),
-  page("Random events", "ONE timer picks one event at random (10-20 min), with a flashing warning in the last 10 s", [
-    action((cfg, player) => { const t = eventTimerLeft(player?.id); return t < 0 ? "Next random event: counting starts soon" : `Next random event in ${Math.floor(t / 1200)}m ${Math.floor((t % 1200) / 20)}s`; }, "Informational", () => {}),
-    action("Test the warning: next event in 12 s", "Flashes the screen, then a random allowed event starts", (player) => { eventTimerSkip(player.id); return "close"; }),
-    ...EVENT_IDS.filter((id) => !UNFINISHED_EVENTS.includes(id)).map(eventPage),
-    ...(LOOSE_MOBS.length ? [page("Other mobs", "Mobs that belong to no event", LOOSE_MOBS.map(spawnAction))] : []),
-  ]),
-  page("Coming soon", "Event and mob ideas that are not built yet", [...CONCEPT_EVENTS.map((c) => soon(c.name)), ...CONCEPT_MOBS.map((c) => soon(c.name))]),
-]);
-// Faith test actions (2.1.8): nothing can be tested in game any other way. Each one tells you what happened in chat.
-const faithLine = (p) => `${FAITH_LABEL[getFaith(p)]}, ${getCirc(p) ? "circumcised" : "uncircumcised"}`;
-const faithReply = (player, r, done) => { try { player.sendMessage(r.ok ? (r.changed ? `§a${done}` : `§7${r.reason}`) : `§c${r.reason}`); } catch {} return "close"; };
-const FAITH_PAGE = page("Faith (test)", "Set your faith and circumcision to try things", [
-  action("Show my faith", "Faith and circumcision", (player) => { try { player.sendMessage(`§eYou are: ${faithLine(player)}`); } catch {} return "close"; }),
-  ...FAITHS.map((f) => action(`Become ${FAITH_LABEL[f]}`, f === "jewish" || f === "muslim" ? "Needs circumcision" : "Any time", (player) => faithReply(player, setFaith(player, f, "menu"), `You are now ${FAITH_LABEL[f]}.`))),
-  action("Circumcise me", "Sets circumcised", (player) => faithReply(player, setCirc(player, 1, "menu"), "You are circumcised.")),
-  action("Restore my foreskin", "A Jew or Muslim becomes atheist", (player) => faithReply(player, setCirc(player, 0, "menu"), "Your foreskin is restored.")),
-  action("Give me a Kippa", "Test item (it is also crafted now), wear it on the head", (player) => { try { player.sendMessage(giveKippa(player) ? "§aYou got a Kippa." : "§cCould not give the item."); } catch {} return "close"; }),
-  action("Give me a Mecca block", "Test item: only counts within 10 blocks of Mecca (about x 40, z -21, overworld)", (player) => { try { player.sendMessage(giveMecca(player) ? "§aYou got a Mecca block." : "§cCould not give the item."); } catch {} return "close"; }),
-  action("Give me a Dead Bat", "Test item (kill a bat to get one); craft with a Foreskin into a Dark Pact", (player) => { try { player.sendMessage(giveSatanItem(player, DEAD_BAT) ? "§aYou got a Dead Bat." : "§cCould not give the item."); } catch {} return "close"; }),
-  action("Give me a Dark Pact", "Test item: eat it to become Satanist", (player) => { try { player.sendMessage(giveSatanItem(player, DARK_PACT) ? "§aYou got a Dark Pact." : "§cCould not give the item."); } catch {} return "close"; }),
-]);
-// Babel test (2.2.3, docs/BABEL.md Plan B): places the pack's test structures where you stand.
-const BABEL_PAGE = page("Babel (test)", "Tower of Babel project. A generated tower is built as soon as its chunks load (the game freezes for a moment). Test pieces land next to you (corner 3 blocks east and 3 south of your feet, 3 blocks down)", [
-  action("Build Babel here (real tower)", "The whole tower and stepwell, centred 120 blocks east of you, all at once after a few seconds of loading (the game freezes briefly). Picks the variant by the ground height", (player) => { placeTower(player); return "close"; }),
-  action("Where is Babel?", "Nearest tower this pack has found or built", (player) => { whereBabel(player); return "close"; }),
-  action("Place the test piece here", "16 x 24 x 16: gold floor, lapis pillar, an air room cut west, untouched east", (player) => { placeAndTell(player, "piece"); return "close"; }),
-  action("Place the two cubes here", "Two 8 x 8 x 8 cubes side by side (gold and lapis)", (player) => { placeAndTell(player, "pair"); return "close"; }),
-]);
-// Script crafting (2.2.10): the recipe JSON files did not work in the user's game, so the same recipes work from this page.
-const CRAFT_PAGE = page("Crafting", "The pack's recipes, done by the menu (the crafting table recipes did not work). Ingredients come out of your inventory", RECIPES.map((r) => action(r.title, r.sub, (player) => { craft(player, r.key); return "close"; })));
-// 2.5.0: the new creatures and the lasers
-const CREATURES_PAGE = page("Creatures (test)", "Aliens, tree lurker, idiots and the laser arrows. Spawned about 3 blocks in front of you", [
-  ...TEST_MOBS.filter((m) => m.group === "creature").map(spawnAction),
-  ...["red", "green", "blue"].map((c) => action(`Fire a ${c} laser`, "Shoots one from your eyes along your view", (player) => { try { fireLaser(player, c); } catch (e) { warnOnce("laser-fire", e); } return "close"; })),
-]);
-// 2.9.0: Mars (docs/MARS.md). The saucer's abduction leads there too.
-const MARS_PAGE = page("Mars (test)", "One continuous Mars with real terrain and an alien complex in the canyon. Needs Minecraft 26.50 or newer. The gold pad or this page brings you back", [
-  action("Go to Mars", "Builds the landing field first (a few seconds), then takes you there", (player) => { try { marsEnter(player); } catch (e) { warnOnce("mars-go", e); } return "close"; }),
-  ...[["stairs", "Jump to the way down"], ["hall", "Jump to the great hall"], ["cell", "Jump to the cells"], ["pharaoh", "Jump to the Pharaoh's room"], ["mines", "Jump to the mines"], ["olympus", "Jump to Olympus Mons"], ["canyon", "Jump to the canyon floor"], ["hellas", "Jump to Hellas basin"], ["pole", "Jump to the north pole"], ["seam", "Jump to the wrap line"]].map(([k, t]) => action(t, "Test shortcut (on Mars only)", (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-jump", e); } return "close"; })),
-  action("Come home", "Back to where you left from", (player) => { try { marsLeave(player); } catch (e) { warnOnce("mars-home", e); } return "close"; }),
-]);
-const BETA_PAGE = page("Beta", "Experimental features", [MARS_PAGE, CREATURES_PAGE, ...UNFINISHED_EVENTS.map(eventPage), CRAFT_PAGE, form("Religion system", "Switch for the faith features (Beta until tested)", [F.faith]), FAITH_PAGE, BABEL_PAGE]);
 
-// Organized by system (1.9.6): the one-tap actions first, then one entry per system, Beta last.
-const ROOT = page("Hortomans Idiotic Pack", "", [
-  action("Sort my inventory now", "One tap", (player) => { try { sortInventory(player); player.sendMessage("§aInventory sorted."); } catch (e) { warnOnce("sort", e); } }),
-  action("Dump matching items now", "Into nearby chests that already hold them", (player) => { try { dumpMatching(player); } catch (e) { warnOnce("dump", e); } }),
+// 2.12.0 (owner 2026-12-23: the main menu is split "between options (with all feature toggles listed by our current menu types) and cheats (where all our debug
+// switches are that trigger events, religion changed and mob spawns)"). OPTIONS holds switches and settings, CHEATS holds everything that only exists to try things.
+const RANDOM_IDS = EVENT_IDS.filter((id) => !eventShelved(id));   // the shelved ant event can not start by itself, so it has no switch
+const allowField = (id) => ({ k: "_ev_" + id, t: "toggle", l: `§e${eventTitle(id)}§r may start by itself`, get: (c) => !c.eventOff?.[id], set: (c, on) => { c.eventOff = { ...c.eventOff, [id]: !on }; } });
+const dayField = (id) => ({ k: "_day_" + id, t: "toggle", l: `§e${DAILY[id].title}§r (${WEEKDAYS[DAILY[id].weekday]}s, for the whole world): ${DAILY[id].note}`, get: () => dailyAllowed(id), set: (c, on) => { setDailyAllowed(id, on); } });
+const info = (title, sub) => action(title, sub, () => {});   // a line to read; tapping it changes nothing
+
+const FAITH_DAY_NOTES = {
+  holy_sunday: "Regeneration I; striking a player or villager loses it. Communion = bonus",
+  science_day: "Haste I",
+  jumuah: "Speed I + Saturation; eating is punished. Mecca = bonus",
+  sabbath: "Resistance I + Saturation; work costs an idiot point. Kippa = bonus",
+  black_sabbath: "Night Vision + Strength I; no beds",
+};
+const EVENTS_OPTIONS = page("Events", "Which events may happen", [
+  form("Random events", "Switch each one on or off", RANDOM_IDS.map(allowField)),
+  form("Daily events", "Monday, Tuesday and Thursday", WORLD_DAILY_IDS.map(dayField)),
+  info((cfg, player) => { const t = eventTimerLeft(player?.id); return t < 0 ? "Next random event: counting starts soon" : `Next random event in ${Math.floor(t / 1200)}m ${Math.floor((t % 1200) / 20)}s`; }, "One timer, 10-20 minutes, flashes a warning"),
+  info(() => `Today: ${todayLine()}`, `The week: ${WORLD_DAILY_IDS.map((x) => `${WEEKDAYS[DAILY[x].weekday]} ${DAILY[x].title}`).join(", ")}`),
+]);
+const RELIGION_OPTIONS = page("Religion", "The religion system and its days", [
+  form("Religion system", "The master switch", [F.faith]),
+  ...FAITH_EVENTS.map((r) => info(`${r.title} (${FAITH_LABEL[r.faith]}, ${WEEKDAYS[r.weekday]} ${r.window === "night" ? "night" : "day"})`, FAITH_DAY_NOTES[r.id])),
+]);
+const OPTIONS_PAGE = page("Options", "Every switch and setting, by system", [
   page("QoL", "Harvesting, fill, auto switch, inventory, mob HP, map, extras", [
     page("Harvesting", "Trees, ore veins, crops, stalks, drops", [
       form("Trees & ore veins", "Tree capitator, vein miner, limits, drops", [F.tree, F.veinMiner, F.maxBlocks, F.sneakToActivate, F.dropsToPlayer]),
@@ -232,9 +174,68 @@ const ROOT = page("Hortomans Idiotic Pack", "", [
     MAP_PAGE,
     form("Extras", "Durability warning, night vision, shortcuts", [F.durabilityWarn, F.nightVision, F.gestures]),
   ]),
-  EVENTS_PAGE,
-  form("crazyst", "Schizophrenia, jumping creepers, idiot meter", [F.schizo, F.creeperLeap, F.idiotMeter, F.eventTimer]),
-  BETA_PAGE,
+  EVENTS_OPTIONS,
+  form("crazyst", "Schizophrenia, jumping creepers, idiot meter, event countdown", [F.schizo, F.creeperLeap, F.idiotMeter, F.eventTimer]),
+  RELIGION_OPTIONS,
+]);
+
+// ---- Cheats
+const trigger = (id) => action(`Trigger ${eventTitle(id)}`, eventNote(id), (player) => {
+  let ok = false;
+  try { ok = startEvent(player, id); } catch (e) { warnOnce("event-start", e); }
+  if (!ok) { try { player.sendMessage("§cCould not start it: an event is already running."); } catch {} }
+  return "close";
+});
+const TRIGGERS_PAGE = page("Trigger events", "Start anything now", [
+  action("Test the warning: next event in 12 s", "Flashes the screen, then a random allowed event starts", (player) => { eventTimerSkip(player.id); return "close"; }),
+  ...EVENT_IDS.map(trigger),
+  ...DAILY_IDS.map((id) => action(`Trigger ${DAILY[id].title}`, `Runs for 12000 ticks. ${DAILY[id].note}`, (player) => { triggerDaily(id); try { player.sendMessage(`§7${DAILY[id].title}: running.`); } catch {} return "close"; })),
+  action("Stop the rain song / clear the fog", "If Chocolate Rain left something behind", (player) => { try { player.stopMusic(); } catch {} try { player.runCommand("stopsound @s qol.chocolate_rain"); } catch {} try { player.runCommand("fog @s remove qol_choc"); } catch {} return "close"; }),
+]);
+const SPAWN_PAGE = page("Spawn mobs", "Spawned about 3 blocks in front of you", [
+  ...TEST_MOBS.map(spawnAction),
+  ...["red", "green", "blue"].map((c) => action(`Fire a ${c} laser`, "Shoots one from your eyes along your view", (player) => { try { fireLaser(player, c); } catch (e) { warnOnce("laser-fire", e); } return "close"; })),
+]);
+// Faith test actions (2.1.8): nothing can be tested in game any other way. Each one tells you what happened in chat.
+const faithLine = (p) => `${FAITH_LABEL[getFaith(p)]}, ${getCirc(p) ? "circumcised" : "uncircumcised"}`;
+const faithReply = (player, r, done) => { try { player.sendMessage(r.ok ? (r.changed ? `§a${done}` : `§7${r.reason}`) : `§c${r.reason}`); } catch {} return "close"; };
+const FAITH_PAGE = page("Change religion", "Set your faith and circumcision", [
+  action("Show my faith", "Faith and circumcision", (player) => { try { player.sendMessage(`§eYou are: ${faithLine(player)}`); } catch {} return "close"; }),
+  ...FAITHS.map((f) => action(`Become ${FAITH_LABEL[f]}`, f === "jewish" || f === "muslim" ? "Needs circumcision" : "Any time", (player) => faithReply(player, setFaith(player, f, "menu"), `You are now ${FAITH_LABEL[f]}.`))),
+  action("Circumcise me", "Sets circumcised", (player) => faithReply(player, setCirc(player, 1, "menu"), "You are circumcised.")),
+  action("Restore my foreskin", "A Jew or Muslim becomes atheist", (player) => faithReply(player, setCirc(player, 0, "menu"), "Your foreskin is restored.")),
+]);
+const give = (title, sub, fn) => action(`Give me ${title}`, sub, (player) => { let ok = false; try { ok = fn(player) !== false; } catch (e) { warnOnce("give", e); } try { player.sendMessage(ok ? `§aYou got ${title}.` : "§cCould not give the item."); } catch {} return "close"; });
+const ITEMS_PAGE = page("Give items", "Test items", [
+  give("a Kippa", "Wear it on the head", giveKippa),
+  give("a Mecca block", "Only counts within 10 blocks of Mecca (about x 40, z -21, overworld)", giveMecca),
+  give("a Dead Bat", "Craft with a Foreskin into a Dark Pact", (p) => giveSatanItem(p, DEAD_BAT)),
+  give("a Dark Pact", "Eat it to become Satanist", (p) => giveSatanItem(p, DARK_PACT)),
+  give("an anthill entrance", "Place it to dig an anthill under it", (p) => { giveEntrance(p); }),
+  give("the ant items", "Pheromone, larvae and larval cells", (p) => { giveAntItems(p); }),
+]);
+const MARS_PAGE = page("Mars", "Needs Minecraft 26.50 or newer. The gold pad or this page brings you back", [
+  action("Go to Mars", "Builds the landing field first (a few seconds), then takes you there", (player) => { try { marsEnter(player); } catch (e) { warnOnce("mars-go", e); } return "close"; }),
+  ...[["stairs", "Jump to the way down"], ["hall", "Jump to the great hall"], ["cell", "Jump to the cells"], ["pharaoh", "Jump to the Pharaoh's room"], ["mines", "Jump to the mines"], ["olympus", "Jump to Olympus Mons"], ["canyon", "Jump to the canyon floor"], ["hellas", "Jump to Hellas basin"], ["pole", "Jump to the north pole"], ["seam", "Jump to the wrap line"]].map(([k, t]) => action(t, "On Mars only", (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-jump", e); } return "close"; })),
+  action("Come home", "Back to where you left from", (player) => { try { marsLeave(player); } catch (e) { warnOnce("mars-home", e); } return "close"; }),
+]);
+const BABEL_PAGE = page("Babel", "The Tower of Babel", [
+  action("Build Babel here", "The whole tower and stepwell, centred 120 blocks east of you (the game freezes briefly)", (player) => { placeTower(player); return "close"; }),
+  action("Where is Babel?", "Nearest tower this pack has found or built", (player) => { whereBabel(player); return "close"; }),
+]);
+const CHEATS_PAGE = page("Cheats", "Triggers, religion, mobs, items and test trips", [TRIGGERS_PAGE, FAITH_PAGE, SPAWN_PAGE, ITEMS_PAGE, MARS_PAGE, BABEL_PAGE]);
+
+// Script crafting (2.2.10): the recipe JSON files did not work in the user's game, so the same recipes work from this page.
+const CRAFT_PAGE = page("Crafting", "The pack's recipes, done by the menu. Ingredients come out of your inventory", RECIPES.map((r) => action(r.title, r.sub, (player) => { craft(player, r.key); return "close"; })));
+const SOON_PAGE = page("Coming soon", "Ideas that are not built yet", [...CONCEPT_EVENTS.map((c) => soon(c.name)), ...CONCEPT_MOBS.map((c) => soon(c.name))]);
+
+const ROOT = page("Hortomans Idiotic Pack", "", [
+  OPTIONS_PAGE,
+  CHEATS_PAGE,
+  action("Sort my inventory now", "One tap", (player) => { try { sortInventory(player); player.sendMessage("§aInventory sorted."); } catch (e) { warnOnce("sort", e); } }),
+  action("Dump matching items now", "Into nearby chests that already hold them", (player) => { try { dumpMatching(player); } catch (e) { warnOnce("dump", e); } }),
+  CRAFT_PAGE,
+  SOON_PAGE,
 ]);
 
 // ---- Engine

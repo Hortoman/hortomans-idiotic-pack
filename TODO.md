@@ -4,8 +4,9 @@ How this works: every pending feature, task and question lives here. Write your 
 
 ## THE PLAN (2026-12-23 17:52: ship step by step, one per "continue")
 * DONE, step 1: 2.11.0 (flat Mars, the complex, lasers, gun jam, health bars, lurker spawn).
-* **NEXT, step 2: menus.** Main menu first section split into **Options** (every feature switch, listed by the menu's system types) and **Cheats** (every debug switch: trigger events, change religion, spawn mobs). Clean up Coming soon (some things there already exist) and other duplicates (the Babel test blocks). Also rewrite the two old menu tests.
-* **Step 3: world generation.** The Babel tower generates with the world again. The pit loads layer by layer from the top down (not chunk by chunk, not all at once), the top layer matching what was on the surface, like sand shifting to expose the ruins. Village houses on the rim, puebloan / Catalhoyuk style with roof entry, to blend it in.
+* DONE, step 2: 2.12.0 (menus). Question: do the crafting TABLE recipes work in your game now? If yes, I remove the menu's Crafting page too.
+  **Your answer:**
+* **NEXT, step 3: world generation.** The Babel tower generates with the world again. The pit loads layer by layer from the top down (not chunk by chunk, not all at once), the top layer matching what was on the surface, like sand shifting to expose the ruins. Village houses on the rim, puebloan / Catalhoyuk style with roof entry, to blend it in.
 * **Step 4: aliens.** Alien towns on Mars: cliff-face, plain, polar and mountain variants, houses they can walk into, iron trapdoors with pressure plates as doors for one-block creatures. On Mars aliens are neutral, sleep in beds and keep to their houses, turn hostile when attacked. Tame: gun alien with **glasses**, dome alien with the **kippah**, cat alien with a **dead bat** (my reading of "respectively"); tamed ones can be told to wait, like dogs and cats. Includes the glasses (2 sticks + 2 glass; atheist version of the kippah, same boost; nerd-idiot points; a tamed gun alien aims better and never jams).
 * **Then: the mob process.** I develop one mob and you give ideas; I make a couple of tentative versions, you point at the best direction. When the process is good it becomes the baseline. (Humbaba sheet and notes below.)
 * Later: test world, POLISH, then new content.
@@ -33,7 +34,6 @@ How this works: every pending feature, task and question lives here. Write your 
 ## Pending features (mine to do)
 11. **Model-from-picture kit**: first version done (`tools/img2mob/`, 3 views, measured accuracy in `QoL_BP/docs/REVERSE_ENGINEERING.md`). Ideas parked: half-resolution boxes (`res 0.5`), more views.
 12. **Stone lurker** (the water lurker is the devil's horse now), only if the lurker test works.
-    Pre-existing failing mock tests (not touched, not asked): `days_test` and `leap_events_test` expect the old menu layout.
 13. Necklace plan B if the totem clone cannot save you: trigger at 'health <= 2 after a hit' (not exact) or move to a newer script API with a before-hurt event.
 14. Mob Forge parked plan V1 to V3 (vanilla rest poses, state selector).
 15. Black Sabbath sound; Babel tuning (mob counts, loot) after you have seen it.
@@ -64,6 +64,7 @@ The atheist version of the kippah: same boost. Can be used to tame a gun alien (
 * **The allegory of the cave** (his new idea, 2026-12-22; no details yet).
 
 ## Done
+- 2.12.0: menus split into Options and Cheats. Untested in game.
 - 2.11.0: flat continuous Mars, the Tomb of the Iron Pharaoh, abduction cell, small fixes. Untested in game.
 - 2.10.0: Mars rebuilt from real altitude data, sheer edges, orange sky. Untested in game.
 - 2.9.0: Mars first build (cube planet, travel both ways, abduction ends there). Untested in game.

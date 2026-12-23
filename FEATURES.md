@@ -1,8 +1,8 @@
 # Features (what each thing actually does, with the real numbers)
 
-Version 2.11.0. The numbers are read from the code. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders/icons/mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Version 2.12.0. The numbers are read from the code. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders/icons/mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
-**No custom mob spawns naturally.** They appear only through the triggers below, the Beta test menu, or spawn eggs.
+**No custom mob spawns naturally.** They appear only through the triggers below, the Cheats menu, or spawn eggs.
 
 ---
 
@@ -33,7 +33,7 @@ Version 2.11.0. The numbers are read from the code. "Untested" means only mock t
 * **Aim:** 4 degree spread on every shot; **20%** of shots are wild misses (16 degree spread).
 * **Jam: 5% of shots** are eaten by the gun: smoke, fizz, and about 1.2 s later the alien **explodes** (power 1.2, no block damage, no fire).
 * Lasers: no gravity, very fast, gone after 1.5 s, with a particle trail and a moving light.
-* Green and blue lasers exist only in the Beta menu.
+* Green and blue lasers exist only in Cheats > Spawn mobs.
 
 ![gun alien](images/model_alien_gun.png) ![dome alien](images/model_alien_dome.png) ![cat alien](images/model_alien_cat.png) ![lasers](images/lasers.png)
 
@@ -74,8 +74,8 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 * Great hall, 6 cells, living quarters, the Pharaoh's room (a buried double chest of 1,728 bones), an iron bridge with two towers, three mine levels. 19 chests, 17 aliens (they are still hostile).
 * **Abduction** wakes you in a cell; one bar is gravel.
-* Get there: Beta > Mars (test), or be abducted. Beta > Mars also has test jumps to each part, to Olympus, the canyon floor, Hellas, the north pole and the wrap line.
-* Jump Boost II. Home: 3 seconds on the gold pad (step off first), or Beta > Mars > Come home.
+* Get there: Cheats > Mars, or be abducted. Cheats > Mars also has test jumps to each part, to Olympus, the canyon floor, Hellas, the north pole and the wrap line.
+* Jump Boost II. Home: 3 seconds on the gold pad (step off first), or Cheats > Mars > Come home.
 
 ### Chicken Jockey
 30 jockeys (1 health each) in waves of 2-4 every 2 s, max 20 alive, 4 minute limit. They scream.
@@ -94,7 +94,7 @@ Not timed: it is part of world generation. 192 x 192, 38 storeys, mobs get nasti
 
 ---
 
-## 3. Items and crafting (all also in Beta > Crafting)
+## 3. Items and crafting (all also in the menu's Crafting page)
 
 | Item | Recipe | Effect |
 |---|---|---|
@@ -133,7 +133,18 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 
 ---
 
-## 6. Quality of life
+## 6. Menu
+Look straight down and sneak (or use a clock).
+
+| Top page | What is in it |
+|---|---|
+| **Options** | every switch and setting: QoL, Events (random and daily events on/off), crazyst, Religion |
+| **Cheats** | Trigger events, Change religion, Spawn mobs, Give items, Mars, Babel |
+| Sort / Dump | one tap |
+| Crafting | the pack's recipes from your inventory |
+| Coming soon | ideas not built yet |
+
+## 7. Quality of life
 | Feature | What it does |
 |---|---|
 | Settings / map menu | stand still, look straight down (or up) and press sneak |

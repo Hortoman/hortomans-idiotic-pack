@@ -105,15 +105,9 @@ const banner = new Map();   // playerId -> tick the banner started
 // ---- Test spawns (Beta > Mobs & events > Mobs): one entry per playable custom mob, spawned ~3 blocks in front of you.
 // Test mobs carry the event tag (their hits count for the idiot meter, killing them is free) and are removed after 5 minutes.
 const mobOf = (id) => (dim, loc) => { const m = dim.spawnEntity(id, loc); m.addTag(TAG); return [m]; };
-const probeOf = (id) => (dim, loc) => {
-  const w = dim.spawnEntity(id, loc), l = dim.spawnEntity(LARVA, loc);
-  w.addTag(TAG); l.addTag(TAG);
-  try { w.getComponent("minecraft:rideable")?.addRider(l); } catch { /* the seat test just shows the larva beside it */ }
-  return [w, l];
-};
-// 2.5.0: the new creatures (Beta > Creatures): no event, `group: "creature"`.
+// 2.5.0: the new creatures (Cheats > Spawn mobs): no event, `group: "creature"`.
 const CREATURES = [
-  { id: "alien_gun", group: "creature", title: "Alien (gun)", sub: "Fires red lasers; 5% of the shots the gun jams and he blows up", make: mobOf("qol:alien_gun") },
+  { id: "alien_gun", group: "creature", title: "Alien (gun)", sub: "Fires red lasers; 1% of the shots the gun jams: red, beeping, boom", make: mobOf("qol:alien_gun") },
   { id: "alien_dome", group: "creature", title: "Alien (dome)", sub: "Slow tough melee brute", make: mobOf("qol:alien_dome") },
   { id: "alien_cat", group: "creature", title: "Alien (cat)", sub: "Fast frail melee biter", make: mobOf("qol:alien_cat") },
   { id: "tree_lurker", group: "creature", title: "Tree lurker", sub: "5 blocks tall; its hit launches you like a golem's. Also ambushes tree choppers", make: mobOf("qol:tree_lurker") },
@@ -127,11 +121,6 @@ export const TEST_MOBS = [
   { id: "soldier", event: "my_antagonist", title: "Soldier ant", sub: "The big one", make: mobOf(SOLDIER) },
   { id: "larva", event: "my_antagonist", title: "Ant larva", sub: "Harmless; drops one larva item", make: mobOf(LARVA) },
   { id: "queen", event: "my_antagonist", title: "Ant queen", sub: "Model only for now: she just stands there", make: mobOf("qol:ant_queen") },
-  // Probes (colony v2 step 1): harmless workers with a larva in the mouth seat, to compare against Mob Forge's view. A = the model as exported,
-  // B = every rotation negated (tests the rotation sign), C = as exported but the seat on the other end (tests the carry position).
-  { id: "probe_a", event: "my_antagonist", title: "Ant probe A", sub: "As exported, larva seat in front", make: probeOf("qol:ant_probe_a") },
-  { id: "probe_b", event: "my_antagonist", title: "Ant probe B", sub: "Every rotation flipped", make: probeOf("qol:ant_probe_b") },
-  { id: "probe_c", event: "my_antagonist", title: "Ant probe C", sub: "As exported, larva seat behind", make: probeOf("qol:ant_probe_c") },
 ];
 TEST_MOBS.push(...CREATURES);   // the creatures are test mobs too (spawnTestMob), grouped by menu.js
 export function spawnTestMob(player, id) {

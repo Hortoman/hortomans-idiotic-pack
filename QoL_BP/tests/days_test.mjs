@@ -171,18 +171,14 @@ ok(D.todayLine().startsWith("Wednesday"), "todayLine: " + D.todayLine());
 // ---------- 9. the menu ----------
 { const shown = []; globalThis.__shown = shown; const go = (text) => (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes(text)) });
   resetPlayers(); const dim = mkDim(), p = mkPlayer(dim); setTime(tuesday, 6000);
-  globalThis.__answers = [go("Beta"), go("Events"), go("Daily events"), () => ({ canceled: true, cancelationReason: "UserClosed" })];
-  MENU.openMenu(p); for (let i = 0; i < 8; i++) await tick();
-  const firstRun = shown.length; globalThis.__answers = [go("Beta"), go("Events"), go("Religion days"), go("Sabbath"), () => ({ canceled: true, cancelationReason: "UserClosed" })];
-  MENU.openMenu(p); for (let i = 0; i < 10; i++) await tick();
-  const by = (t) => shown.find((s) => s.title === t); const daily = by("Daily events") ?? { buttons: [] }, rel = by("Religion days"), sab = by("Sabbath");
-  console.log("  Religion days:", JSON.stringify(rel?.buttons.map((b) => b.split("\n")[0])));
-  ok(rel && rel.buttons.length === 6 && ["Holy Sunday", "Science Day", "Jumu'ah", "Sabbath", "Black Sabbath"].every((n) => rel.buttons.some((b) => b.startsWith(n))), "Events > Religion days lists the five faith days (and Back)");
-  console.log("  Daily events:", JSON.stringify(daily?.buttons.map((b) => b.split("\n")[0])));
-  ok(daily && daily.buttons.length === 4 && ["Fuck You Day", "Dimensional Shift", "Double Monster Day"].every((n, i) => daily.buttons[i].startsWith(n)) && !daily.buttons.some((b) => /Sabbath/.test(b)), "Daily events lists the three world events in weekday order and NO Sabbath (it moved to Religion days)");
-  console.log("  Sabbath page:", JSON.stringify(sab?.buttons.map((b) => b.split("\n")[0])));
-  ok(sab && sab.buttons.some((b) => /Today: Tuesday/.test(b)) && sab.buttons.some((b) => /Runs on Saturdays/.test(b)) && sab.buttons.some((b) => /Trigger Sabbath now/.test(b)), "a daily event page: today, the allow switch, Trigger now");
-  const rootBtns = shown[0].buttons; ok(rootBtns.some((b) => b.startsWith("crazyst")), "crazyst is in the root menu");
+  const stop = () => ({ canceled: true, cancelationReason: "UserClosed" });
+  const walk = async (path) => { shown.length = 0; globalThis.__answers = [...path.map(go), stop]; MENU.openMenu(p); for (let i = 0; i < path.length + 4; i++) await tick(); return shown.map((s) => ({ title: s.title, buttons: s.buttons.map((b) => b.split("\n")[0]) })); };
+  const root = (await walk([]))[0].buttons;
+  ok(root.join() === "Options,Cheats,Sort my inventory now,Dump matching items now,Crafting,Coming soon", "the top page: Options, Cheats, the two one-tap actions, Crafting, Coming soon (" + root.join() + ")");
+  const opt = (await walk(["Options"]))[1].buttons; ok(opt.join() === "QoL,Events,crazyst,Religion,Back", "Options lists every system (" + opt.join() + ")");
+  const rel = (await walk(["Options", "Religion"]))[2].buttons; ok(rel.length === 7 && ["Religion system", "Holy Sunday", "Science Day", "Jumu'ah", "Sabbath", "Black Sabbath"].every((n) => rel.some((b) => b.startsWith(n))), "Religion: the switch and the five faith days");
+  const cheats = (await walk(["Cheats"]))[1].buttons; ok(cheats.join() === "Trigger events,Change religion,Spawn mobs,Give items,Mars,Babel,Back", "Cheats pages (" + cheats.join() + ")");
+  const trig = (await walk(["Cheats", "Trigger events"]))[2].buttons; ok(["Trigger Chicken Jockey", "Trigger War of the Worlds", "Trigger Fuck You Day", "Trigger Sabbath"].every((n) => trig.includes(n)), "every event can be triggered from one page");
 }
 
 // ---------- 10. faith days, per-player Sabbath, observance (2.1.9, micropatch M2) ----------

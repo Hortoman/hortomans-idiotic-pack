@@ -250,10 +250,6 @@ def write(path, data, mode="wb"):
 def build():
     import shutil
     for d in ("worldgen", "structures/qol"): shutil.rmtree(os.path.join(HERE, d), ignore_errors=True)
-    write("structures/qol/babel_test_a.mcstructure", test_piece().data())         # kept: the Beta > Babel (test) buttons place these (Plan B)
-    a, b = pair_pieces()
-    write("structures/qol/babel_pair_a.mcstructure", a.data())
-    write("structures/qol/babel_pair_b.mcstructure", b.data())
     def js(path, obj): write(path, json.dumps(obj, indent=2) + "\n", "w")
     if "--ghost" in sys.argv:        # the old ghost size tests are only built on request
         for tag, (W, H) in GHOST_SIZES.items():
@@ -325,16 +321,6 @@ def ghost_selftest():
         print("self-test %s: OK (9 pieces of 64 x 384 x 64, 8 jigsaw links resolve, each piece requested once)" % tag)
 
 def selftest():
-    r, pal = check_structure("structures/qol/babel_test_a.mcstructure", (16, 24, 16))
-    names = [p["name"] for p in pal]; assert set(names) == {"minecraft:gold_block", "minecraft:lapis_block", "minecraft:redstone_block", "minecraft:air"}, names
-    flat = r["structure"]["block_indices"][0]
-    def at(x, y, z): return pal[flat[(x * 24 + y) * 16 + z]]["name"] if flat[(x * 24 + y) * 16 + z] != -1 else None
-    assert at(0, 0, 0) == "minecraft:gold_block" and at(7, 10, 7) == "minecraft:lapis_block" and at(7, 21, 8) == "minecraft:redstone_block"
-    assert at(2, 3, 6) == "minecraft:air" and at(12, 3, 6) is None and at(0, 10, 0) is None
-    for f in ("a", "b"):
-        r, pal = check_structure("structures/qol/babel_pair_%s.mcstructure" % f, (8, 8, 8))
-        assert len(r["structure"]["palette"]["default"]["block_position_data"]) == 1
-        j = [p for p in pal if p["name"] == "minecraft:jigsaw"]; assert len(j) == 1 and j[0]["states"]["rotation"] == 0
     ghost_selftest()
     r, pal = check_structure("structures/qol/babel_marker.mcstructure", (8, 3, 8)); assert [p["name"] for p in pal] == ["minecraft:gold_block"]
     for tag, rim in BABEL_VARIANTS:

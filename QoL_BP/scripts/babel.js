@@ -4,41 +4,6 @@ import { showBanner } from "./events.js";
 import { floorsTick } from "./babel_floors.js";
 import { addIdiot } from "./idiot.js";
 
-// Tower of Babel, Plan B step B1b (2.2.3, docs/BABEL.md 6b): tap-to-place test of the pack's .mcstructure pieces.
-// Nothing here runs by itself; it is only the menu actions (Beta > Babel (test)). Every failure is written to chat in
-// plain words so a screenshot shows what is wrong.
-export const PIECES = {
-  piece: [{ id: "qol:babel_test_a", dx: 0 }],                                        // 16 x 24 x 16: gold floor, lapis pillar, AIR room west, VOID east
-  pair: [{ id: "qol:babel_pair_a", dx: 0 }, { id: "qol:babel_pair_b", dx: 8 }],      // two 8 x 8 x 8 cubes side by side (they carry the guessed jigsaw blocks)
-};
-
-export function placeTest(player, which) {
-  const list = PIECES[which];
-  if (!list) return { ok: false, lines: [`§cUnknown test: ${which}`] };
-  const sm = world.structureManager;
-  if (!sm || typeof sm.place !== "function") return { ok: false, lines: ["§cThis game's script API has no structureManager here (needs a newer @minecraft/server). Tell Claude this exact line."] };
-  const f = player.location;
-  const base = { x: Math.floor(f.x) + 3, y: Math.floor(f.y) - 3, z: Math.floor(f.z) + 3 };
-  const lines = []; let good = 0;
-  for (const p of list) {
-    const at = { x: base.x + p.dx, y: base.y, z: base.z };
-    try {
-      sm.place(p.id, player.dimension, at, {});
-      good++; lines.push(`§aPlaced ${p.id} at ${at.x} ${at.y} ${at.z}`);
-    } catch (e) {
-      warnOnce("babel:" + p.id, e);
-      lines.push(`§cCould not place ${p.id}: ${e && e.message ? e.message : e}`);
-    }
-  }
-  return { ok: good === list.length, lines };
-}
-
-export function placeAndTell(player, which) {
-  const r = placeTest(player, which);
-  try { for (const l of r.lines) player.sendMessage(l); } catch {}
-  return r;
-}
-
 // ---------------------------------------------------------------------------------------------------------------------
 // 2.3.0: the REAL tower, built AT ONCE by script. History: world generation placed the tower's solid blocks but never dug the pit (2.2.7 screenshot), and 2.2.8 completed it
 // piece by piece (24 s, visible). Now world generation places ONLY a buried marker (8 x 8 x 3 gold at Y -62..-60, worldgen/structures/babel.json); this module
@@ -47,7 +12,7 @@ export function placeAndTell(player, which) {
 //   3. picks one of three variants by the MEDIAN ground height (rim Y 64 / 88 / 112: same tower, the pit is 128 / 152 / 176 deep and always reaches Y -64) and refuses oceans,
 //   4. places all nine pieces in the SAME tick (structureManager.place carves air), moves players who stand inside the footprint onto the rim, gives everybody near
 //      Nausea + Resistance + Slow Falling ("a mighty tower makes you dizzy" explains the freeze), removes the ticking areas and records the site.
-// The Beta button "Build Babel here" does steps 2-4 120 blocks east of you. Nothing here is tested in game except the 2.2.8 piece placement (the user saw it work).
+// The Cheats > Babel button "Build Babel here" does steps 2-4 120 blocks east of you. Nothing here is tested in game except the 2.2.8 piece placement (the user saw it work).
 export const TOWER_ROLES = { c: [1, 1], n: [0, 1], s: [2, 1], w: [1, 0], e: [1, 2], nw: [0, 0], ne: [0, 2], sw: [2, 0], se: [2, 2] };   // [row (z), col (x)]
 export const TOWER_ORDER = ["c", "n", "s", "w", "e", "nw", "ne", "sw", "se"];
 export const VARIANTS = [{ tag: "babela", rim: 64, max: 76 }, { tag: "babelb", rim: 88, max: 100 }, { tag: "babelc", rim: 112, max: 9999 }];   // `max` = highest median ground it serves

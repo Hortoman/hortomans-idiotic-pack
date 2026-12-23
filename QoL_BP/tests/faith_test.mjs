@@ -47,17 +47,17 @@ const mkPlayer = (id, mode = "survival") => { const p = { id, typeId: "minecraft
 // ---------- 5. the menu ----------
 const shown = []; globalThis.__shown = shown; const go = (text) => (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes(text)) });
 { const p = mkPlayer("m");
-  globalThis.__answers = [go("Beta"), go("Faith (test)"), go("Become Muslim"), () => ({ canceled: true })];
+  globalThis.__answers = [go("Cheats"), go("Change religion"), go("Become Muslim"), () => ({ canceled: true })];
   MENU.openMenu(p); await tick(); await tick(); await tick(); await tick(); await tick();
-  const beta = shown.find((s) => s.title === "Beta"), fp = shown.find((s) => s.title === "Faith (test)");
-  ok(beta && beta.buttons.some((b) => b.startsWith("Religion system")) && beta.buttons.some((b) => b.startsWith("Faith (test)")), "Beta page has the Religion system switch and Faith (test)");
-  { const src = fs.readFileSync((process.env.QOL_RP || "").replace("QoL_RP", "QoL_BP") + "/scripts/menu.js", "utf8"); ok(/form\("Religion system"[^\n]*\[F\.faith\]/.test(src) && !/form\("crazyst"[^\n]*F\.faith/.test(src), "the switch F.faith stays on the Beta page until the user has tested (M11 waits)"); }
+  const beta = shown.find((s) => s.title === "Cheats"), fp = shown.find((s) => s.title === "Change religion");
+  ok(beta && beta.buttons.some((b) => b.startsWith("Change religion")), "Cheats has Change religion");
+  { const src = fs.readFileSync((process.env.QOL_RP || "").replace("QoL_RP", "QoL_BP") + "/scripts/menu.js", "utf8"); ok(/form\("Religion system"[^\n]*\[F\.faith\]/.test(src) && !/form\("crazyst"[^\n]*F\.faith/.test(src), "the switch F.faith is its own Religion page under Options (M11 waits)"); }
   ok(fp && ["Show my faith", "Become Atheist", "Become Christian", "Become Jewish", "Become Muslim", "Become Satanist", "Circumcise me", "Restore my foreskin"].every((n) => fp.buttons.some((b) => b.startsWith(n))), "Faith (test) has every action");
   ok(p.msgs.some((m) => /needs a circumcised player/.test(m)) && F.getFaith(p) === "atheist", "the menu shows the refusal text: " + p.msgs[p.msgs.length - 1]);
-  globalThis.__answers = [go("Beta"), go("Faith (test)"), go("Circumcise me")]; MENU.openMenu(p); await tick(); await tick(); await tick(); await tick();
-  globalThis.__answers = [go("Beta"), go("Faith (test)"), go("Become Muslim")]; MENU.openMenu(p); await tick(); await tick(); await tick(); await tick();
+  globalThis.__answers = [go("Cheats"), go("Change religion"), go("Circumcise me")]; MENU.openMenu(p); await tick(); await tick(); await tick(); await tick();
+  globalThis.__answers = [go("Cheats"), go("Change religion"), go("Become Muslim")]; MENU.openMenu(p); await tick(); await tick(); await tick(); await tick();
   ok(F.getFaith(p) === "muslim" && F.getCirc(p) === 1 && p.msgs.some((m) => /now Muslim/.test(m)), "circumcise, then become Muslim through the menu");
-  globalThis.__answers = [go("Beta"), go("Faith (test)"), go("Restore my foreskin")]; MENU.openMenu(p); await tick(); await tick(); await tick(); await tick();
+  globalThis.__answers = [go("Cheats"), go("Change religion"), go("Restore my foreskin")]; MENU.openMenu(p); await tick(); await tick(); await tick(); await tick();
   ok(F.getFaith(p) === "atheist" && F.getCirc(p) === 0, "restoring through the menu turns the Muslim atheist");
 }
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");
