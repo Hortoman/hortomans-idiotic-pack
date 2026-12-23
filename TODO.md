@@ -56,6 +56,9 @@ A build and a git push arrive after each big one so you can test while saying "c
 15. Black Sabbath sound; Babel tuning (mob counts, loot) after you have seen it.
 16. FEATURES.md pictures from inside the game (needs your screenshots: send any and I add them).
 
+## Glasses (later; noted 2026-12-23)
+The atheist version of the kippah: same boost. Can be used to tame a gun alien (better aim, no more jam explosions). Everyone wearing glasses gets called a nerd idiot by the idiot system.
+
 ## Next after Mars, BEFORE the cave (his words, 2026-12-23; noted only)
 **Humbaba, boss with an arena on top of Babel.**
 * Starts as a statue; an offering gets it struck by lightning and it wakes.
