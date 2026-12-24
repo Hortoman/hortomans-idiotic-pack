@@ -2,13 +2,13 @@
   "format_version": "1.21.20",
   "minecraft:template_pool": {
     "description": {
-      "identifier": "qol:babel_marker"
+      "identifier": "qol:babel_w"
     },
     "elements": [
       {
         "element": {
           "element_type": "minecraft:single_pool_element",
-          "location": "qol/babel_marker",
+          "location": "qol/babel_w",
           "projection": "rigid"
         },
         "weight": 1

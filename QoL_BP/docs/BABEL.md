@@ -86,6 +86,13 @@ Do not start a step before the one above it is confirmed by the user unless he s
 World generation places solid blocks only: the pit is NOT dug (air in generated pieces does not remove terrain; beard_box dug only a thin ring). Solution: `structureManager.place` from script over the generated tower (found by its gold crown). If script placement of the 12 MB pieces fails, fall back to slicing the pieces smaller.
 
 
+## 2.13.0 (owner 2026-12-23): generates with the world, the pit is dug layer by layer
+- World generation places nine jigsaw pieces (`structures/qol/babel_*`): solids only, air is structure void, so the pit is still ordinary ground. New chunks only; plains, desert, savanna; spacing 40 chunks.
+- `scripts/babel.js`: finds the tower by the gold crown (Y 317) in loaded chunks (24 chunks a second), reads the rotation from the two gate lanterns (Y 68), loads the footprint (2 ticking areas), surveys the surface, then every 8+ ticks: clears the layer above and lays the old surface blocks one layer lower (only cells listed in `babel_pit.js`). Pauses when nobody is within 220 blocks, resumes. About 1.5 to 2 minutes (mock estimate, not measured in game).
+- Then 60-odd roof-entry houses on a ring outside the pit (two built per second near a player) and the floors are filled as before.
+- Gone: buried marker, three terrain variants, whole-tower script build, arrival/fainting. Towers built by older versions stay.
+- UNPROVEN in game: jigsaw rotation and placement height, fill cost per tick, falling sand over caves.
+
 ## 7. FLOORS AND GATEHOUSE (2.3.1, user 2026-12-19: "populate it ... find the inner footprint of every floor ... design a dungeon or maze or set of rooms for each type of floor ... three towers with fully populated floors")
 FINDING: all three variants share the SAME 38 storeys (only the pit differs), and no two storeys have the same inner footprint (inner side 90, 86, 82 ... 6, 4), so the "types" are SIZE CLASSES; one generator per class adapts to the exact footprint (`babel_floors.py`, called by `babel_tower.master()`).
 | class | inner side | storeys | design |

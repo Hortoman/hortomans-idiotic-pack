@@ -1,0 +1,93 @@
+// The Tower of Babel, 2.13.0: found by its crown in any rotation, pit dug layer by layer (only cells that are air in the finished tower are ever written), resume, houses, menu placement. Mock only.
+import { world, system } from "@minecraft/server";
+import * as B from "./scripts/babel.js";
+import { PIT, PIT_Y0 } from "./scripts/babel_pit.js";
+
+let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
+const H = PIT.length, idx = (x, y, z) => ((x + 96) * H + (y - PIT_Y0)) * 192 + (z + 96);
+const inv = (x, z, r) => (r === 1 ? [z, -1 - x] : r === 2 ? [-1 - x, -1 - z] : r === 3 ? [-1 - z, x] : [x, z]);
+const inPit = new Uint8Array(192 * H * 192);
+for (let l = 0; l < H; l++) for (const [x1, z1, x2, z2] of B.rectsOf(PIT_Y0 + l)) for (let x = x1; x <= x2; x++) for (let z = z1; z <= z2; z++) inPit[idx(x, PIT_Y0 + l, z)] = 1;
+
+function mk(centre, rot, groundY) {
+  const cells = new Uint8Array(192 * H * 192);      // 0 = untouched, 1 = air written, 2 = surface written
+  const log = { cmds: [], outside: 0, big: 0, bad: 0 };
+  const special = (x, y, z) => {
+    if (y === 317) { if (x >= centre.x - 2 && x <= centre.x + 1 && z >= centre.z - 2 && z <= centre.z + 1) return "minecraft:gold_block"; return null; }
+    if (y === 68) for (const cx of [-2, 1]) { const [a, b] = B.rotate(cx, -96, rot); if (x === centre.x + a && z === centre.z + b) return "minecraft:sea_lantern"; }
+    return null;
+  };
+  const gy = (x, z) => groundY(x - centre.x, z - centre.z);
+  const typeAt = (x, y, z) => special(x, y, z) ?? (y <= gy(x, z) ? (y === gy(x, z) ? "minecraft:sand" : "minecraft:stone") : "minecraft:air");
+  const dim = { id: "minecraft:overworld",
+    getBlock({ x, y, z }) { return { typeId: typeAt(x, y, z), y }; },
+    getTopmostBlock({ x, z }) { const crown = special(x, 317, z); const y = crown ? 317 : gy(x, z); return { typeId: typeAt(x, y, z), y }; },
+    spawnEntity() {},
+    runCommand(c) {
+      log.cmds.push(c);
+      const m = c.match(/^fill (-?\d+) (-?\d+) (-?\d+) (-?\d+) (-?\d+) (-?\d+) (\S+)/);
+      if (!m) return;
+      const [x0, y0, z0, x1, y1, z1] = m.slice(1, 7).map(Number), id = m[7];
+      if ((x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1) > 32768 || x1 < x0 || y1 < y0 || z1 < z0) log.big++;
+      if (id !== "air" && id !== "sand") log.bad++;
+      for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
+        const [cx, cz] = inv(x - centre.x, z - centre.z, rot);
+        for (let y = y0; y <= y1; y++) { if (cx < -96 || cx > 95 || cz < -96 || cz > 95 || !inPit[idx(cx, y, cz)]) log.outside++; else cells[idx(cx, y, cz)] = id === "air" ? 1 : 2; }
+      }
+    } };
+  return { dim, cells, log };
+}
+const player = (dim, x, z) => ({ id: "p1", dimension: dim, location: { x, y: 80, z }, msgs: [], fx: [], sendMessage(m) { this.msgs.push(m); }, addEffect(n) { this.fx.push(n); }, playSound() {}, onScreenDisplay: { setTitle() {}, setActionBar() {} } });
+const setup = (dim, p) => { globalThis.__dim = dim; globalThis.__players = [p]; world.setDynamicProperty("qol:babelSites", undefined); B.babelReset(); };
+const run = (limit = 20000) => { let n = 0; while (B.digging() && n < limit) { B.digTick(n); n++; } return n; };
+const left = (cells, upTo) => { let k = 0; for (let x = -96; x < 96; x++) for (let z = -96; z < 96; z++) for (let y = PIT_Y0; y <= upTo; y++) if (inPit[idx(x, y, z)] && cells[idx(x, y, z)] !== 1) k++; return k; };
+
+const hill = (x, z) => 68 + (x > 60 && z > 20 ? 9 : 0);
+for (let rot = 0; rot < 4; rot++) {
+  const c = { x: 1008, z: -512 }, w = mk(c, rot, hill), p = player(w.dim, c.x + 100, c.z);
+  setup(w.dim, p);
+  let found; for (let k = 0; k < 20 && !found; k++) found = B.findTower(w.dim, p.location.x, p.location.z);   // 24 chunks a second
+  ok(found && found.x === c.x && found.z === c.z && found.rot === rot, `rotation ${rot}: the tower is found by its crown, centre and turn right (${JSON.stringify(found)})`);
+  B.babelReset(); for (let k = 0; k < 20 && !B.digging(); k++) B.scanTick();
+  ok(!!B.digging(), `rotation ${rot}: the dig starts by itself`);
+  const ticks = run();
+  const top = B.babelSites()[0];
+  ok(top.st === "done" && top.rim === 64, `rotation ${rot}: the dig finishes (${ticks} ticks, about ${Math.round(ticks / 20)} s)`);
+  ok(w.log.outside === 0, `rotation ${rot}: nothing outside the finished tower's air is ever written (${w.log.outside})`);
+  ok(w.log.big === 0 && w.log.bad === 0, `rotation ${rot}: every fill is within the game's 32768 limit and uses air or the surface block`);
+  ok(left(w.cells, hill(96, 96)) === 0, `rotation ${rot}: every pit cell up to the highest ground ends as air (${left(w.cells, hill(96, 96))} left)`);
+}
+{ // layer by layer, top first, and the old surface is laid one layer lower
+  const c = { x: 0, z: 0 }, w = mk(c, 0, () => 68), p = player(w.dim, 100, 0); setup(w.dim, p); for (let k = 0; k < 20 && !B.digging(); k++) B.scanTick();
+  for (let t = 0; t < 120; t++) B.digTick(t);
+  for (let t = 120; t < 320; t++) B.digTick(t);
+  const ys = w.log.cmds.filter((s) => s.startsWith("fill")).map((s) => Number(s.split(" ")[2]));
+  ok(ys.length && Math.max(...ys) <= 74 && ys[0] >= 68, "digging starts just above the ground, not at the tower's crown");
+  ok(ys.every((y, i) => i === 0 || y <= ys[i - 1] + 1), "it only ever moves down a layer at a time");
+  ok(w.log.cmds.some((s) => s.endsWith("sand")), "the surface block is carried down");
+  ok(p.fx.includes("slow_falling") && p.fx.includes("resistance"), "a player near the pit is protected");
+  // walk away and come back: the dig resumes where it stopped
+  const at = B.babelSites()[0].lv; p.location.x = 5000; B.scanTick(); ok(!B.digging(), "walking away pauses the dig");
+  p.location.x = 100; B.scanTick(); ok(!!B.digging(), "coming back resumes it");
+  run(); ok(B.babelSites()[0].st === "done" && at < 74, "and it finishes from the saved layer");
+  // houses
+  const list = B.houseList(B.babelSites()[0]);
+  ok(list.length > 30, `a village of ${list.length} houses`);
+  ok(list.every((q) => Math.max(q.x1, -q.x2 - 1, q.z1, -q.z2 - 1) >= 98), "all outside the pit");
+  ok(list.every((q, i) => list.every((r, j) => i >= j || q.x2 < r.x1 || r.x2 < q.x1 || q.z2 < r.z1 || r.z2 < q.z1)), "no two overlap");
+  ok(!list.some((q) => q.z2 < 0 && q.x1 < 16 && q.x2 > -16), "the north gate stays open");
+  w.log.cmds.length = 0; for (let k = 0; k < 60; k++) B.housesTick();
+  ok(B.babelSites()[0].h === "1".repeat(list.length), "every house gets built, two at a time");
+  ok(w.log.cmds.filter((s) => /ladder \["facing_direction"=3\]/.test(s)).length >= list.length, "each has a ladder inside, up to the roof hole");
+  B.whereBabel(p); ok(/x 0, z 0/.test(p.msgs.at(-1)), "Where is Babel names it");
+}
+{ // placed from the menu
+  const c = { x: 224, z: 0 }, w = mk(c, 0, () => 68), p = player(w.dim, 100, 3); setup(w.dim, p);
+  const placed = []; world.structureManager = { place: (n, d, at) => placed.push([n, at.x, at.y, at.z]) };
+  globalThis.__intervals = [];
+  ok(B.placeTower(p) === true, "Build Babel here starts");
+  for (const [f] of [...globalThis.__intervals]) f();
+  ok(placed.length === 9 && placed.every((q) => q[2] === -64) && placed[0][1] === c.x - 32 && placed[0][3] === c.z - 32, "nine pieces, centre piece 120 blocks east");
+  ok(!!B.digging(), "and the dig follows");
+}
+console.log(fails ? `${fails} FAILED` : "ALL PASSED"); process.exit(fails ? 1 : 0);

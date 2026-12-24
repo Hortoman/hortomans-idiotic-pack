@@ -40,5 +40,5 @@ export const FLOORS = [
   [37, 296, "F", [], []],
   [38, 306, "F", [], []],
 ];
-export const PAVILION_CHEST = [-7, -93];   // the gatehouse chest, relative to the tower centre, at the rim height of the variant
+export const PAVILION_CHEST = [-7, -93];   // the gatehouse chest, relative to the tower centre, at the rim height
 export const GATE = [0, -96];            // the outside gate: the row in front of it (x, z relative to the tower centre)

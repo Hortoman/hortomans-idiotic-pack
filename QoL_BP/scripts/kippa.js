@@ -4,7 +4,7 @@
 //   2.1.14 (user): ANY non-Jew who puts it on, ANY day, is told "You're not Jewish, idiot." and gets +10 idiot points (KIPPA_IDIOT, raw points, before any conversion);
 //   the Sabbath conversion above still happens afterwards when its conditions are met. A Jew is never insulted.
 //   Any other time nothing else happens. No clean-window rule, no progress state. Everything is gated by `cfg.faith` of the player.
-//   Crafted (recipes/qol_kippa*.json, also Beta > Crafting): 5 white wool + a Foreskin, then dyed like leather armour (2.6.0).
+//   Crafted (recipes/qol_kippa*.json): 5 white wool + a Foreskin, then dyed like leather armour (2.6.0).
 // There is no wear event in the script API: the head slot is read every 10 ticks and the Kippa counts when it goes from "not worn" to "worn".
 // The first look after joining only records the state (a Kippa already on the head at login does not fire).
 // NOT built (design pass): the base buff "Absorption I while the Kippa is worn".

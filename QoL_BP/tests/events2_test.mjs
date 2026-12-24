@@ -1,9 +1,8 @@
-// 2.2.10: Chocolate Rain, Baal, script crafting, Kippa equip, HUD tokens. Run (from QoL_BP): sh tests/run_tests.sh events2_test.mjs
+// 2.2.10: Chocolate Rain, Baal, Kippa equip, HUD tokens. Run (from QoL_BP): sh tests/run_tests.sh events2_test.mjs
 import fs from "fs";
 import { system, world } from "@minecraft/server";
 const CH = await import("./scripts/chocolate.js");
 const BA = await import("./scripts/baal.js");
-const CR = await import("./scripts/craft.js");
 const KI = await import("./scripts/kippa.js");
 const F = await import("./scripts/faith.js");
 const CFG = await import("./scripts/config.js");
@@ -74,15 +73,6 @@ for (const [f, on, label] of [["satanist", true, "satanist"], ["atheist", true, 
   ok(BA.believer(mk("jewish", true)) && !BA.believer(mk("satanist", true)) && !BA.believer(mk("atheist", true)), "believer = christian / jewish / muslim only"); }
 // ---- registered as random events
 ok(EV.EVENT_IDS.includes("chocolate_rain") && EV.EVENT_IDS.includes("baal") && EV.eventTitle("baal") === "Baal", "both events are in the event list");
-// ---- script crafting
-{ const items = []; const inv = { size: 36, getItem: (i) => items[i], setItem: (i, v) => { items[i] = v; }, addItem: (it) => { items.push({ typeId: it.typeId, amount: it.amount }); } };
-  const p = mk("atheist", true); p.getComponent = (n) => (n === "minecraft:inventory" ? { container: inv } : null);
-  items[0] = { typeId: "minecraft:white_wool", amount: 3 }; items[1] = { typeId: "minecraft:white_wool", amount: 4 }; items[2] = { typeId: "qol:foreskin", amount: 1 };
-  const r = CR.craft(p, "kippa");
-  ok(r.ok && items[0] === undefined && items[1].amount === 2 && items[2] === undefined && items.some((x) => x && x.typeId === "qol:kippa"), "kippa: 5 wool + foreskin consumed across stacks, result given");
-  const m = CR.craft(p, "mecca_block"); ok(!m.ok && /obsidian/.test(m.why) && /foreskin/.test(m.why), "missing ingredients are named: " + m.why);
-  ok(CR.RECIPES.length === 7 && CR.RECIPES.find((x) => x.key === "kippa").result === "qol:kippa", "7 recipes, one Kippa");
-}
 // ---- the Kippa goes on the head by using it
 { const p = mk("atheist", true); let head = null, hand = { typeId: "qol:kippa" };
   p.getComponent = (n) => (n === "minecraft:equippable" ? { getEquipmentSlot: (s) => (s === "Head" ? { getItem: () => head, setItem: (v) => { head = v; } } : { getItem: () => hand, setItem: (v) => { hand = v; } }) } : null);

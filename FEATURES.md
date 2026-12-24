@@ -90,11 +90,15 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 Monday **Fuck You Day** (undead immune to fire), Tuesday **Dimensional Shift** (nether monsters in the overworld, mob griefing off), Thursday **Double Monster Day** (every monster spawn gets a twin), Saturday **Sabbath** (religion).
 
 ### Tower of Babel
-Not timed: it is part of world generation. 192 x 192, 38 storeys, mobs get nastier and chests get richer higher up. Building it knocks you out (+3 idiot points) and you wake at the gate. **The big structure files are not in this repo.**
+Not timed: it generates with the world in plains, deserts and savannas (new chunks only, 2.13.0, untested in game). 192 x 192, 38 storeys, mobs get nastier and chests get richer higher up. When you find it the pit is still full: the ground sinks layer by layer from the top, the old surface riding down, for about two minutes (estimate). Around the rim: about 60 mud-brick houses with a ladder up the outside and the way in through the roof. **The big structure files are not in this repo.**
+
+![rim houses](images/babel_houses.png)
+
+*A drawing made from the script's own build commands, not a screenshot.*
 
 ---
 
-## 3. Items and crafting (all also in the menu's Crafting page)
+## 3. Items and crafting (crafting table)
 
 | Item | Recipe | Effect |
 |---|---|---|
@@ -141,7 +145,6 @@ Look straight down and sneak (or use a clock).
 | **Options** | every switch and setting: QoL, Events (random and daily events on/off), crazyst, Religion |
 | **Cheats** | Trigger events, Change religion, Spawn mobs, Give items, Mars, Babel |
 | Sort / Dump | one tap |
-| Crafting | the pack's recipes from your inventory |
 | Coming soon | ideas not built yet |
 
 ## 7. Quality of life

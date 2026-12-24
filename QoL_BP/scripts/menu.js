@@ -14,7 +14,6 @@ import { dumpMatching } from "./organize.js";
 import { FAITHS, FAITH_LABEL, getFaith, getCirc, setFaith, setCirc } from "./faith.js";
 import { giveKippa } from "./kippa.js";
 import { placeTower, whereBabel } from "./babel.js";
-import { RECIPES, craft } from "./craft.js";
 import { giveMecca } from "./mecca.js";
 import { fireLaser } from "./lasers.js";
 import { giveSatanItem, DEAD_BAT, DARK_PACT } from "./satanist.js";
@@ -225,8 +224,6 @@ const BABEL_PAGE = page("Babel", "The Tower of Babel", [
 ]);
 const CHEATS_PAGE = page("Cheats", "Triggers, religion, mobs, items and test trips", [TRIGGERS_PAGE, FAITH_PAGE, SPAWN_PAGE, ITEMS_PAGE, MARS_PAGE, BABEL_PAGE]);
 
-// Script crafting (2.2.10): the recipe JSON files did not work in the user's game, so the same recipes work from this page.
-const CRAFT_PAGE = page("Crafting", "The pack's recipes, done by the menu. Ingredients come out of your inventory", RECIPES.map((r) => action(r.title, r.sub, (player) => { craft(player, r.key); return "close"; })));
 const SOON_PAGE = page("Coming soon", "Ideas that are not built yet", [...CONCEPT_EVENTS.map((c) => soon(c.name)), ...CONCEPT_MOBS.map((c) => soon(c.name))]);
 
 const ROOT = page("Hortomans Idiotic Pack", "", [
@@ -234,7 +231,6 @@ const ROOT = page("Hortomans Idiotic Pack", "", [
   CHEATS_PAGE,
   action("Sort my inventory now", "One tap", (player) => { try { sortInventory(player); player.sendMessage("§aInventory sorted."); } catch (e) { warnOnce("sort", e); } }),
   action("Dump matching items now", "Into nearby chests that already hold them", (player) => { try { dumpMatching(player); } catch (e) { warnOnce("dump", e); } }),
-  CRAFT_PAGE,
   SOON_PAGE,
 ]);
 

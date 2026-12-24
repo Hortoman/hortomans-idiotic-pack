@@ -256,24 +256,19 @@ def build():
             solo = tag == "63"
             for r in (["c"] if solo else list(GHOST_ROLES)):
                 write("structures/qol/ghost%s_%s.mcstructure" % (tag, r), ghost_piece(r, W, H, tag, solo).data())
-    # 2.3.0: world generation places ONLY a buried marker (8 x 8 x 3 gold at Y -62..-60); babel.js finds it, loads the area and places the real tower
-    # (one of three terrain variants) in ONE tick, so nothing is ever seen half built. See docs/BABEL.md.
-    mk = Piece(8, 3, 8); mk.fill(0, 0, 0, 7, 2, 7, GOLD)
-    write("structures/qol/babel_marker.mcstructure", mk.data())
-    js("worldgen/template_pools/babel_marker.json", pool_json("qol:babel_marker", "qol/babel_marker"))
-    js("worldgen/structures/babel.json", structure_json("qol:babel", "qol:babel_marker", dict(MARKER)))
-    js("worldgen/structure_sets/babel.json", {"format_version": FV, "minecraft:structure_set": {
-        "description": {"identifier": "qol:babel_set"},
-        "placement": {"type": "minecraft:random_spread", "salt": 20261906, "separation": 12, "spacing": 40, "spread_type": "linear"},
-        "structures": [{"structure": "qol:babel", "weight": 1}]}})
+    # 2.13.0: the tower generates WITH the world again (nine jigsaw pieces, solids only); scripts/babel.js digs the pit when a player arrives. See docs/BABEL.md.
+    for r in ROLES: js("worldgen/template_pools/babel_%s.json" % r, pool_json("qol:babel_%s" % r, "qol/babel_%s" % r))
+    js("worldgen/structures/babel.json", structure_json("qol:babel", "qol:babel_c", dict(WORLD)))
+    js("worldgen/structure_sets/babel.json", set_json("qol:babel_set", "qol:babel", 20261906))
     import subprocess
-    for tag, rim in BABEL_VARIANTS:           # one process per variant (babel_calc reads BABEL_RIM at import)
-        env = dict(os.environ, BABEL_RIM=str(rim))
-        subprocess.run([sys.executable, os.path.join(HERE, "babel_tower.py"), "--emit", tag], check=True, env=env, cwd=HERE)
+    env = dict(os.environ, BABEL_RIM=str(RIM))           # its own process: babel_calc reads BABEL_RIM at import
+    subprocess.run([sys.executable, os.path.join(HERE, "babel_tower.py"), "--emit", "babel"], check=True, env=env, cwd=HERE)
 
-BABEL_VARIANTS = [("babela", 64), ("babelb", 88), ("babelc", 112)]      # rim Y (babel.js VARIANTS): same tower (38 storeys, Y -64..319), the pit is 128 / 152 / 176 deep and always reaches Y -64
-MARKER = dict(heightmap_projection="none", start_height={"type": "constant", "value": {"absolute": -62}},
-              terrain_adaptation="none", max_distance_from_center=16, liquid_settings="apply_waterlogging", biome_filters=biome("overworld"))
+ROLES = ("c", "n", "s", "w", "e", "nw", "ne", "sw", "se")
+RIM = 64
+WORLD = dict(heightmap_projection="none", start_height={"type": "constant", "value": {"absolute": -64}}, terrain_adaptation="none",
+             max_distance_from_center=128, liquid_settings="apply_waterlogging",
+             biome_filters=[{"any_of": biome("plains") + biome("desert") + biome("savanna")}])
 
 # ---------------- self-test ----------------
 def check_structure(path, expect_size):
@@ -322,11 +317,10 @@ def ghost_selftest():
 
 def selftest():
     ghost_selftest()
-    r, pal = check_structure("structures/qol/babel_marker.mcstructure", (8, 3, 8)); assert [p["name"] for p in pal] == ["minecraft:gold_block"]
-    for tag, rim in BABEL_VARIANTS:
-        for role in ("c", "n", "s", "w", "e", "nw", "ne", "sw", "se"):
-            root, pal = check_structure("structures/qol/%s_%s.mcstructure" % (tag, role), (64, 384, 64))
-            assert not root["structure"]["palette"]["default"]["block_position_data"], (tag, role)     # no jigsaw blocks any more
+    for role in ROLES:
+        root, pal = check_structure("structures/qol/babel_%s.mcstructure" % role, (64, 384, 64))
+        assert not any(p["name"] == "minecraft:air" for p in pal), role      # air stays void: world generation must not carve
+        assert any(p["name"] == "minecraft:jigsaw" for p in pal), role
     ids = set()
     for d in ("structures", "template_pools", "structure_sets", "jigsaw_structures"):
         if not os.path.isdir(os.path.join(HERE, "worldgen", d)): continue

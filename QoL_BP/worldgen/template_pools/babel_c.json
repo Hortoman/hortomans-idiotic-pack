@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.20",
+  "minecraft:template_pool": {
+    "description": {
+      "identifier": "qol:babel_c"
+    },
+    "elements": [
+      {
+        "element": {
+          "element_type": "minecraft:single_pool_element",
+          "location": "qol/babel_c",
+          "projection": "rigid"
+        },
+        "weight": 1
+      }
+    ]
+  }
+}

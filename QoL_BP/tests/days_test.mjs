@@ -174,7 +174,7 @@ ok(D.todayLine().startsWith("Wednesday"), "todayLine: " + D.todayLine());
   const stop = () => ({ canceled: true, cancelationReason: "UserClosed" });
   const walk = async (path) => { shown.length = 0; globalThis.__answers = [...path.map(go), stop]; MENU.openMenu(p); for (let i = 0; i < path.length + 4; i++) await tick(); return shown.map((s) => ({ title: s.title, buttons: s.buttons.map((b) => b.split("\n")[0]) })); };
   const root = (await walk([]))[0].buttons;
-  ok(root.join() === "Options,Cheats,Sort my inventory now,Dump matching items now,Crafting,Coming soon", "the top page: Options, Cheats, the two one-tap actions, Crafting, Coming soon (" + root.join() + ")");
+  ok(root.join() === "Options,Cheats,Sort my inventory now,Dump matching items now,Coming soon", "the top page: Options, Cheats, the two one-tap actions, Coming soon (" + root.join() + ")");
   const opt = (await walk(["Options"]))[1].buttons; ok(opt.join() === "QoL,Events,crazyst,Religion,Back", "Options lists every system (" + opt.join() + ")");
   const rel = (await walk(["Options", "Religion"]))[2].buttons; ok(rel.length === 7 && ["Religion system", "Holy Sunday", "Science Day", "Jumu'ah", "Sabbath", "Black Sabbath"].every((n) => rel.some((b) => b.startsWith(n))), "Religion: the switch and the five faith days");
   const cheats = (await walk(["Cheats"]))[1].buttons; ok(cheats.join() === "Trigger events,Change religion,Spawn mobs,Give items,Mars,Babel,Back", "Cheats pages (" + cheats.join() + ")");

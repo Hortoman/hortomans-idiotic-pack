@@ -1,4 +1,5 @@
 # Changelog (short; QoL_BP/HANDOFF.md has the full, detailed log)
+- **2.13.0**: the Tower of Babel generates with the world again; its pit is dug layer by layer from the top with the surface riding down; roof-entry houses around the rim; the menu's Crafting page removed (table crafting works). Untested in game.
 - **2.12.0**: menu reorganised into Options (all switches) and Cheats (triggers, religion, spawns, items, Mars, Babel). Babel test pieces, ant probe dummies and already-built Coming soon entries removed. Untested in game.
 - **2.11.0**: Mars is one flat continuous map with an east-west wrap and lower terrain; the Tomb of the Iron Pharaoh is built and the abduction wakes you in its cells. Spent lasers vanish, gun jam 1% with red beeping, aliens and lurkers have health bars again, lurkers appear in the broken block. Untested in game.
 - **2.10.0**: Mars rebuilt: real Martian altitude data on six 2,048-block faces with sheer edges, geological materials, deep Valles Marineris, tall Olympus Mons, orange sky, test jumps. Untested in game.
