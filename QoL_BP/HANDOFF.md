@@ -4,6 +4,7 @@ Several Claude instances and the user's usage limits have touched this add-on; n
 
 ## START HERE (the 30-second version; a lagging instance reads only this block first)
 **2.8.1 (owner tested 2.8.0 on 2026-12-22: abduction works; beam invisible; aliens "plop down"; paintings yaw/clipping/health bar; features list should give real numbers): beam now `entity_alphatest` (stripes) plus particle column; `ufo.js` `dropTick` spawns one alien per 8 ticks and teleports it down the beam; `paintings.js` `plan()` finds a placement where the whole picture is in free air, re-applies yaw; no bar for `qol_painting`. WORKING RULE (owner): ONE big task at a time (now: MARS), small changes are only noted in ../TODO.md "THE PLAN"; ship + push after each big task.**
+**2.15.1 (2026-12-24 11:40): chainsword look A (khopesh). NEXT: laser guns + coltan/tantalum + Mars portal, waiting for his picks (docs/LASER_GUNS.md), before ant nests.**
 **2.15.0 (2026-12-24, owner 11:25 "the mob process first, gilgameshs chainsword and everything else, humbaba later"): GILGAMESH'S CHAINSWORD (`chainsword.js`, `make_chainsword.py`, docs/CHAINSWORD.md). Mock-tested only. NEXT, one per "continue": natural ant nests, then the demons through the mob process, Humbaba later.**
 **2.14.0 (step 4, 2026-12-24): ALIEN TOWNS on Mars (`mars_towns.js`), colonists / beds / script-worked trapdoor doors (`aliens.js`), game pet components (glasses / kippah / dead bat), GLASSES (`make_glasses.py`). Mock-tested only; docs/ALIENS.md. Humbaba round 1 sent; now postponed.**
 **2.13.0 (owner 2026-12-23 17:52, step 3; confirmed table crafting works 12-24): BABEL generates with the world again (nine jigsaw pieces, solids only), `babel.js` finds it by its gold crown, detects rotation, and digs the pit LAYER BY LAYER from the top, the old surface carried down; roof-entry mud-brick houses ring the rim. Marker, terrain variants, arrival/fainting removed. Menu Crafting page and `craft.js` removed. Mock-tested only; docs/BABEL.md section 2.13.0. NEXT: step 4, alien towns (../TODO.md).**
@@ -137,6 +138,9 @@ the newest zip again, so always re-read the files instead of trusting memory of 
 
 
 ## Version log (newest first)
+### v2.15.1 (2026-12-24; khopesh)
+* `make_chainsword.py` LOOK = "A". New docs/LASER_GUNS.md (plan only). Not tested in game.
+
 ### v2.15.0 (2026-12-24; Gilgamesh's chainsword)
 * docs/CHAINSWORD.md. New: `chainsword.js`, `make_chainsword.py`, `tests/chainsword_test.mjs`, three items, recipes, thrown entity (BP + RP), chain particle. Changed: `main.js`, `menu.js` (Give items). NOT tested: anything in game.
 

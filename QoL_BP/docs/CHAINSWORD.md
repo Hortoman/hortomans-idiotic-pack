@@ -13,8 +13,8 @@ Hilt: meant to drop from Humbaba. Humbaba is postponed (2026-12-24), so the Brok
 * No enchantments, no durability. Tamed mobs are skipped. OTHER PLAYERS CAN BE HIT.
 
 ## Looks (`make_chainsword.py`, `LOOK`; picture images/chainsword_round1.png)
-* A: Mesopotamian sickle sword, bronze.
-* B (in the pack): great blade, netherite, gold guard.
+* A (in the pack since 2.15.1, his pick: "khopesh is cool"): Mesopotamian sickle sword, bronze.
+* B: great blade, netherite, gold guard.
 * C: toothed literal chain-sword.
 
 ## Unproven in game

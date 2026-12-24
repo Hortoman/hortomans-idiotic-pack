@@ -1,4 +1,5 @@
 # Changelog (short; QoL_BP/HANDOFF.md has the full, detailed log)
+- **2.15.1**: the chainsword is now the khopesh. Untested in game.
 - **2.15.0**: Gilgamesh's chainsword (hilt + chain + netherite ingot): swing, throw, lunge to it, call it back; visible chain. Untested in game.
 - **2.14.0**: alien towns on Mars (plain, cliff, polar, mountain); aliens there are neutral, sleep, and can be tamed (glasses, Kippa, Dead Bat); new item: glasses. Untested in game.
 - **2.13.0**: the Tower of Babel generates with the world again; its pit is dug layer by layer from the top with the surface riding down; roof-entry houses around the rim; the menu's Crafting page removed (table crafting works). Untested in game.

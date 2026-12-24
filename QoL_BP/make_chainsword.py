@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")
 sys.path.insert(0, os.path.join(H, "design"))
 import humbaba_sheet as D   # the box renderer of the design sheets
-LOOK = "B"
+LOOK = "A"
 def wj(p, d): os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(d, open(p, "w"), indent=2)
 MATS = ["nether", "edge", "gold", "bronze", "wrap", "tooth", "iron"]
 D.PAL.update({"nether": [(62, 54, 58), (74, 64, 70), (52, 44, 48)], "edge": [(150, 140, 150), (176, 166, 178)], "gold": [(226, 176, 60), (248, 208, 90), (190, 140, 40)],
@@ -69,7 +69,7 @@ def sheet(path):
     try: font = ImageFont.load_default(20)
     except TypeError: font = ImageFont.load_default()
     for r, (k, (title, f)) in enumerate(LOOKS.items()):
-        y = r * (Hh + 30); d.text((12, y + 4), title + ("   (in the pack now)" if k == LOOK else ""), fill=(240, 225, 190), font=font)
+        y = r * (Hh + 30); d.text((12, y + 4), title + ("" if k == LOOK else ""), fill=(240, 225, 190), font=font)
         for c, (yaw, pitch) in enumerate(((90, 0), (55, 0))):
             D.rng.seed(3); out.paste(D.render([(s, (p[0], p[1] + 8, p[2]), rot, m) for s, p, rot, m in f()], yaw, W, Hh, S), (c * W, y + 30))
         big = icon(k).resize((112, 112), Image.NEAREST); out.paste(big, (W * 2, y + 90), big)

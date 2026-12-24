@@ -9,7 +9,8 @@ How this works: every pending feature, task and question lives here. Write your 
 * DONE, step 3: 2.13.0. The tower generates with the world, the pit is dug layer by layer with the surface riding down, roof-entry houses ring the rim. The houses have no beds or villagers: do you want villagers in them?
   **Your answer:**
 * DONE, step 4: 2.14.0. Alien towns, neutral colonists, beds, taming, waiting, glasses. The doors are worked by script (a pressure plate would shut a trapdoor, not open it).
-* DONE, step 5: 2.15.0, Gilgamesh's chainsword. Three looks in `images/chainsword_round1.png`: A sickle sword, B great blade (in the pack), C toothed chain-sword. Which one? Mix them if you like.
+* DONE, step 5: 2.15.1, Gilgamesh's chainsword, look A (your pick: khopesh). Humbaba: look A too, three phases, the third with no limbs and the skull for a head.
+* **NOW: laser guns, coltan and tantalum, Mars portal** (`QoL_BP/docs/LASER_GUNS.md`). Waiting for your picks on recipes, ore, portal and damage order.
   **Your answer:**
 * **NEXT, one per "continue":** natural ant nests (fix for good), then the demons through the mob process.
 * Humbaba is postponed (your words: "humbaba later"). Until he exists the Broken Hilt comes from Cheats > Give items.

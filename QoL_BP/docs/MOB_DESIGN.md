@@ -9,7 +9,9 @@ His words: I develop one mob and he gives ideas; a couple of tentative versions;
 5. **Build:** mobspec (opens in Mob Forge), then entity, animation, behaviour.
 
 ## Gilgamesh's chainsword, round 1: `images/chainsword_round1.png`
-A sickle sword, B great blade (in the pack now), C toothed chain-sword. Waiting for his pick. Details: docs/CHAINSWORD.md.
+PICKED 2026-12-24: A, the khopesh (in the pack since 2.15.1). Details: docs/CHAINSWORD.md.
+
+## Humbaba direction PICKED (2026-12-24): A, his sheet. THREE phases; the THIRD HAS NO LIMBS and its head is the horrifying skull (his image).
 
 ## Humbaba (POSTPONED 2026-12-24: "humbaba later"), round 1: `images/humbaba_round1.png`
 What he gave: green giant with a head of two tilted cubes turning opposite ways (moving viscera); his sheet `images/refs_humbaba_phase1_2.jpg` (dark, horned, ribs, yellow eyes); phases Immortal / Flayed / Demon; statue woken by lightning.
