@@ -158,8 +158,16 @@
           "value": 1
         }
       },
+      "qol:awake": {
+        "minecraft:movement": {
+          "value": 0.28
+        }
+      },
       "qol:tamed": {
         "minecraft:is_tamed": {},
+        "minecraft:movement": {
+          "value": 0.28
+        },
         "minecraft:type_family": {
           "family": [
             "qol_alien",
@@ -172,10 +180,11 @@
           "priority": 2
         },
         "minecraft:behavior.follow_owner": {
-          "priority": 6,
-          "speed_multiplier": 1.0,
-          "start_distance": 8,
-          "stop_distance": 2
+          "priority": 3,
+          "speed_multiplier": 1.2,
+          "start_distance": 4,
+          "stop_distance": 2,
+          "can_teleport": true
         },
         "minecraft:behavior.owner_hurt_by_target": {
           "priority": 1
@@ -184,7 +193,7 @@
           "priority": 2
         },
         "minecraft:behavior.nearest_attackable_target": {
-          "priority": 3,
+          "priority": 4,
           "must_see": true,
           "within_radius": 16,
           "entity_types": [
@@ -244,6 +253,11 @@
           "component_groups": [
             "qol:asleep",
             "qol:night"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:awake"
           ]
         }
       },

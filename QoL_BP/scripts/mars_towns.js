@@ -1,5 +1,6 @@
 // FOR CLAUDE: read ../docs/ALIENS.md first. ALIEN TOWNS (2.14.0): pure data, NO game API (testable in node). Towns are a function of the map only, like the terrain.
 import * as G from "./marsgeo.js";
+import { graded, column, levelOf, ringOf } from "./blend.js";
 
 export const NX = 24, NZ = 12, CHANCE = 0.55, PAD_CLEAR = 300, POLAR_LAT = 68, CLIFF_RANGE = 13, MOUNTAIN_UP = 25;
 export const VARIANTS = ["plain", "cliff", "polar", "mountain"];
@@ -7,16 +8,17 @@ export const KINDS = ["gun", "dome", "cat"];
 const hash = (i, j, n) => { let h = Math.imul(i * 374761393 ^ j * 668265263 ^ n * 1274126177, 1274126177); h ^= h >>> 13; h = Math.imul(h, 2147483647) ^ (h >>> 16); return ((h >>> 0) % 10000) / 10000; };
 const heightAt = (mx, mz) => G.heightIn(mx, Math.max(0.5, Math.min(G.HZ - 0.5, mz)));
 
-// terraces: rectangles [dz0, dz1, level]; dx always -half..half. houses: [min dx, min dz, level, door side +1 (south) / -1 (north)]
+// houses: [min dx, min dz, door side +1 (south) / -1 (north)]. 2.16.0: no platforms; every house stands at its own ground height (blend.js), paths run to the middle.
 const RING = [[-14, -14, 1], [-3, -15, 1], [10, -14, 1], [-15, -2, -1], [10, -2, -1], [-14, 10, -1], [-3, 11, -1], [10, 10, -1]];
+const ROWS = [[-14, -14, 1], [-8, -14, 1], [4, -14, 1], [10, -14, 1], [-14, 8, 1], [4, 8, 1], [10, 8, 1]];
 export const LAYOUTS = {
-  plain:    { half: 20, round: true,  wall: "smooth_red_sandstone", floor: "red_sandstone", terraces: [[-20, 20, 0]], houses: RING.map(([x, z, f]) => [x, z, 0, f]) },
-  polar:    { half: 20, round: true,  wall: "packed_ice", floor: "snow", terraces: [[-20, 20, 0]], houses: [0, 1, 2, 5, 6, 7].map((i) => [RING[i][0], RING[i][1], 0, RING[i][2]]) },
-  mountain: { half: 20, round: false, wall: "blackstone", floor: "polished_deepslate", terraces: [[-20, -3, 3], [-2, 20, 0]],
-    houses: [[-14, -14, 3, 1], [-8, -14, 3, 1], [4, -14, 3, 1], [10, -14, 3, 1], [-14, 8, 0, 1], [4, 8, 0, 1], [10, 8, 0, 1]] },
-  cliff:    { half: 20, round: false, wall: "cut_red_sandstone", floor: "smooth_red_sandstone", terraces: [[-20, -9, 8], [-8, 3, 4], [4, 20, 0]],
-    houses: [[-14, -18, 8, 1], [-8, -18, 8, 1], [4, -18, 8, 1], [10, -18, 8, 1], [-14, -7, 4, 1], [-8, -7, 4, 1], [4, -7, 4, 1], [10, -7, 4, 1], [-14, 8, 0, 1], [10, 8, 0, 1]] },
+  plain:    { half: 20, round: true,  wall: "smooth_red_sandstone", floor: "red_sandstone", houses: RING },
+  polar:    { half: 20, round: true,  wall: "packed_ice", floor: "snow", houses: [0, 1, 2, 5, 6, 7].map((i) => RING[i]) },
+  mountain: { half: 20, round: false, wall: "blackstone", floor: "polished_deepslate", houses: ROWS },
+  cliff:    { half: 20, round: false, wall: "cut_red_sandstone", floor: "smooth_red_sandstone", low: true,
+    houses: [[-14, -18, 1], [-8, -18, 1], [4, -18, 1], [10, -18, 1], [-14, -7, 1], [-8, -7, 1], [4, -7, 1], [10, -7, 1], [-14, 8, 1], [10, 8, 1]] },
 };
+export const STEEP = 10;   // a house is never more than this above or below the middle of its town
 
 const cache = new Map();
 /** The town of grid cell (i, j), or null. { mx, mz, x, z, y (floor), top (cleared up to), bottom, variant } */
@@ -57,24 +59,59 @@ export function nearestTown(variant, x, z) {
 
 const trapdoor = 'iron_trapdoor ["direction"=2,"open_bit"=true,"upside_down_bit"=false]';
 const bed = (head) => `bed ["direction"=3,"head_piece_bit"=${head}]`;
-/** The whole town as { boxes: [x1,y1,z1,x2,y2,z2,id] in order, houses: [{door, plate, bed, spawn, kind}] } in dimension coordinates. */
+// the natural surface of the map at a town offset: height and the two materials there
+function land(t, dx, dz) {
+  const mx = t.mx + dx + 0.5, mz = t.mz + dz + 0.5, h = heightAt(mx, mz);
+  const slope = Math.max(Math.abs(heightAt(mx - 1, mz) - h), Math.abs(heightAt(mx + 1, mz) - h), Math.abs(heightAt(mx, mz - 1) - h), Math.abs(heightAt(mx, mz + 1) - h));
+  const g = G.ground(mx, mz, slope), rock = G.strata(g.rock, mx, h, mz);
+  return { h, top: g.surf || rock, under: g.under || rock };
+}
+// the shortest way from the middle to every doorstep, round the houses; then heights that never step more than one block
+function paths(t, homes, H) {
+  const blocked = (x, z) => homes.some((q) => x >= q.x1 && x <= q.x2 && z >= q.z1 && z <= q.z2);
+  const key = (x, z) => x + "," + z, from = new Map([[key(0, 0), null]]), queue = [[0, 0]];
+  for (let k = 0; k < queue.length; k++) {
+    const [x, z] = queue[k];
+    for (const [a, b] of [[x, z + 1], [x, z - 1], [x + 1, z], [x - 1, z]]) if (Math.abs(a) <= H && Math.abs(b) <= H && !from.has(key(a, b)) && !blocked(a, b)) { from.set(key(a, b), [x, z]); queue.push([a, b]); }
+  }
+  const at = new Map([[key(0, 0), t.y]]);
+  for (const q of homes) {
+    const way = []; for (let c = q.step; c; c = from.get(key(...c))) way.push(c);
+    if (!from.has(key(...q.step))) continue;
+    const fixed = way.map((c, i) => [i, at.get(key(...c))]).filter(([, v]) => v !== undefined);
+    fixed.push([-1, q.g]);
+    for (let i = 0, prev = q.g; i < way.length; i++) {
+      const k = key(...way[i]); if (at.has(k)) { prev = at.get(k); continue; }
+      let lo = prev - 1, hi = prev + 1; for (const [j, v] of fixed) { lo = Math.max(lo, v - Math.abs(i - j)); hi = Math.min(hi, v + Math.abs(i - j)); }
+      prev = Math.max(lo, Math.min(hi, land(t, ...way[i]).h)); if (lo > hi) prev = Math.round((lo + hi) / 2);
+      at.set(k, prev);
+    }
+  }
+  return at;
+}
+const built = new Map();
+/** The whole town as { boxes: [x1,y1,z1,x2,y2,z2,id] in order, houses: [{door, plate, bed, spawn, kind}], road } in dimension coordinates. */
 export function build(t) {
-  const L = LAYOUTS[t.variant], boxes = [], houses = [], Y = t.y;
+  const memo = `${t.x},${t.z}`; if (built.has(memo)) return built.get(memo);
+  const L = LAYOUTS[t.variant], boxes = [], houses = [], H = L.half;
   const box = (a, b, c, d, e, f, id) => boxes.push([t.x + a, b, t.z + c, t.x + d, e, t.z + f, id]);
   const one = (a, b, c, id) => box(a, b, c, a, b, c, id);
-  const h = L.half;
-  for (const [z0, z1, lv] of L.terraces) {
-    box(-h, t.bottom, z0, h, Y + lv - 1, z1, L.wall);
-    box(-h, Y + lv, z0, h, Y + lv, z1, L.floor);
-    box(-h, Y + lv + 1, z0, h, t.top, z1, "air");
+  // every house at its own height; its pad takes in the two blocks in front of the door
+  const homes = L.houses.map(([x, z, side]) => {
+    const hs = []; for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) hs.push(land(t, x + a, z + b).h);
+    const g = Math.max(t.y - STEEP, Math.min(t.y + STEEP, levelOf(hs, L.low)));
+    return { x, z, side, g, x1: x, x2: x + 4, z1: side > 0 ? z : z - 2, z2: side > 0 ? z + 6 : z + 4, step: [x + 2, side > 0 ? z + 7 : z - 3] };
+  });
+  const road = paths(t, homes, H);
+  for (let dx = -H; dx <= H; dx++) for (let dz = -H; dz <= H; dz++) {
+    const n = land(t, dx, dz), way = road.get(`${dx},${dz}`), home = homes.find((q) => ringOf(q, dx, dz) === 0);
+    const to = home ? home.g : way ?? graded(homes, dx, dz, n.h);
+    const top = home || way !== undefined ? L.floor : n.top;
+    for (const [y1, y2, id] of column(n.h, to, top, n.under, home || way !== undefined ? Math.max(n.h, to + 5) : n.h)) box(dx, y1, dz, dx, y2, dz, id);
+    if (to === n.h && top !== n.top) one(dx, to, dz, top);
   }
-  for (let k = 1; k < L.terraces.length; k++) {   // single-block steps (the aliens can jump one) down the middle
-    const [, , high] = L.terraces[k - 1], [z0, , low] = L.terraces[k];
-    for (let i = 0; i < high - low - 1; i++) box(-1, Y + low + 1, z0 + i, 1, Y + high - 1 - i, z0 + i, L.floor);
-  }
-  houses.length = 0;
-  L.houses.forEach(([x, z, lv, side], n) => {
-    const f = Y + lv, front = side > 0 ? z + 4 : z, back = side > 0 ? z + 1 : z + 3;
+  homes.forEach(({ x, z, side, g: f }, n) => {
+    const front = side > 0 ? z + 4 : z, back = side > 0 ? z + 1 : z + 3;
     box(x, f + 1, z, x + 4, f + 3, z + 4, L.wall);
     if (L.round) {   // a low dome: corners off, a smaller cap
       for (const [a, c] of [[0, 0], [4, 0], [0, 4], [4, 4]]) one(x + a, f + 3, z + c, "air");
@@ -89,7 +126,9 @@ export function build(t) {
     one(x + 1, f + 1, back, bed(false)); one(x + 2, f + 1, back, bed(true));
     houses.push({ door: { x: t.x + x + 2, y: f + 1, z: t.z + front }, bed: { x: t.x + x + 1, y: f + 1, z: t.z + back }, spawn: { x: t.x + x + 2.5, y: f + 1, z: t.z + z + 2.5 }, kind: KINDS[n % 3] });
   });
-  return { boxes, houses };
+  const town = { boxes, houses, road };
+  built.set(memo, town);
+  return town;
 }
 
 /** The parts of any town inside the chunk at (x0, z0), clipped to it. */

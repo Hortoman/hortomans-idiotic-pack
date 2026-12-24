@@ -1,4 +1,6 @@
 # ALIEN TOWNS (2.14.0, step 4; owner 2026-12-23 17:52)
+
+**2.16.0:** towns are fitted to the ground (`blend.js`): each house at its own height, paths that step one block, no platforms. Tamed aliens show it (bone `tamed`, `part_visibility` on `query.is_tamed`): gun = glasses, dome = kippah, cat = blood on the face. Follow: `follow_owner` now priority 3 from 4 blocks away, base speed re-added on taming / waking (why they did not follow is NOT proven).
 His words: alien towns on Mars, cliff-face, plain, polar and mountain variants, houses traversable to them, iron trapdoors with pressure plates as doors for one block entities; aliens neutral on Mars, tamed with glasses / kippah / dead bat "respectively" (read as gun / dome / cat), seek beds and houses when neutral, aggro when attacked, sit/wait like dogs and cats. Glasses: 2 sticks + 2 glass, atheist version of the kippah (same boost), wearers are nerd idiots, tamed gun alien aims better and never jams.
 Design:
 - Towns: `scripts/mars_towns.js` (pure data, deterministic), built with the land. One-block-high doorway per house.

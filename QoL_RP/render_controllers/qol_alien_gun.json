@@ -11,6 +11,14 @@
       "textures": [
         "Texture.default"
       ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "tamed": "query.is_tamed"
+        }
+      ],
       "overlay_color": {
         "r": "1.0",
         "g": "0.0",

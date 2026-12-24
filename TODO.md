@@ -10,7 +10,10 @@ How this works: every pending feature, task and question lives here. Write your 
   **Your answer:**
 * DONE, step 4: 2.14.0. Alien towns, neutral colonists, beds, taming, waiting, glasses. The doors are worked by script (a pressure plate would shut a trapdoor, not open it).
 * DONE, step 5: 2.15.1, Gilgamesh's chainsword, look A (your pick: khopesh). Humbaba: look A too, three phases, the third with no limbs and the skull for a head.
-* **NOW: laser guns, coltan and tantalum, Mars portal** (`QoL_BP/docs/LASER_GUNS.md`). Waiting for your picks on recipes, ore, portal and damage order.
+* DONE: 2.16.0, your test notes: lunge only when stuck, tamed looks and following, Babel water, both towns fitted to the ground.
+* **NEXT: laser guns, coltan and tantalum, Mars portal** (your picks are saved in `QoL_BP/docs/LASER_GUNS.md`).
+* Then the video overlay: attach the video file in the chat (I could not open YouTube).
+* Rope swing: possible, not built (`QoL_BP/docs/CHAINSWORD.md`). Want it?
   **Your answer:**
 * **NEXT, one per "continue":** natural ant nests (fix for good), then the demons through the mob process.
 * Humbaba is postponed (your words: "humbaba later"). Until he exists the Broken Hilt comes from Cheats > Give items.

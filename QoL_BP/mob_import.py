@@ -5,8 +5,9 @@ RP:  models/entity/<n>.geo.json, animations/<n>.animation.json, entity/<n>.entit
 BP:  entities/<n>.json, built from a PROFILE below (stats in the mobspec are Mob Forge defaults, so health / damage / size are set here).
 Ants are aggressive by default; the pheromone tag `qol_pheromone` on a player calms them, and the `qol:anger` event (sent by scripts/ants.js)
 makes an ant hostile to everyone for good (`qol_angry`). Larvae are harmless and always drop one larva item."""
-import json, os, sys, base64
+import io, json, os, sys, base64
 
+from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(HERE, "..", "QoL_RP")
 
 PROFILES = {
@@ -44,17 +45,39 @@ def alien_social(c, groups, events, p):
                               "minecraft:home": {"restriction_radius": 10, "restriction_type": "random_movement"}}
     groups["qol:night"] = {"minecraft:behavior.go_home": {"priority": 5, "speed_multiplier": 1.0, "interval": 1, "goal_radius": 1.0}}
     groups["qol:asleep"] = {"minecraft:movement": {"value": 0}, "minecraft:variant": {"value": 1}}
+    groups["qol:awake"] = {"minecraft:movement": {"value": p["speed"]}}   # removing the sleep group may not restore the base speed
     groups["qol:tamed"] = {
-        "minecraft:is_tamed": {}, "minecraft:type_family": {"family": ["qol_alien", "qol_tamed"]}, "minecraft:persistent": {},
+        "minecraft:is_tamed": {}, "minecraft:movement": {"value": p["speed"]}, "minecraft:type_family": {"family": ["qol_alien", "qol_tamed"]}, "minecraft:persistent": {},
         "minecraft:sittable": {}, "minecraft:behavior.stay_while_sitting": {"priority": 2},
-        "minecraft:behavior.follow_owner": {"priority": 6, "speed_multiplier": 1.0, "start_distance": 8, "stop_distance": 2},
+        "minecraft:behavior.follow_owner": {"priority": 3, "speed_multiplier": 1.2, "start_distance": 4, "stop_distance": 2, "can_teleport": True},
         "minecraft:behavior.owner_hurt_by_target": {"priority": 1}, "minecraft:behavior.owner_hurt_target": {"priority": 2},
-        "minecraft:behavior.nearest_attackable_target": {"priority": 3, "must_see": True, "within_radius": 16, "entity_types": [{"filters": {"all_of": [
+        "minecraft:behavior.nearest_attackable_target": {"priority": 4, "must_see": True, "within_radius": 16, "entity_types": [{"filters": {"all_of": [
             {"test": "is_family", "subject": "other", "value": "monster"}, {"test": "is_family", "subject": "other", "operator": "!=", "value": "qol_alien"}]}, "max_dist": 16}]}}
     add = lambda *g: {"add": {"component_groups": list(g)}}
     drop = lambda *g: {"remove": {"component_groups": list(g)}}
-    events.update({"qol:settle": add("qol:colonist"), "qol:night": add("qol:night"), "qol:sleep": add("qol:asleep"), "qol:wake": drop("qol:asleep", "qol:night"),
+    events.update({"qol:settle": add("qol:colonist"), "qol:night": add("qol:night"), "qol:sleep": add("qol:asleep"), "qol:wake": {**drop("qol:asleep", "qol:night"), **add("qol:awake")},
                    "qol:tamed": {**drop("qol:colonist", "qol:night", "qol:asleep"), **add("qol:tamed")}})
+
+# 2.16.0 (owner: tamed aliens show how they were tamed): extra cubes on the head, shown only when tamed. (origin, size, swatch)
+FRAME, LENS, CAP, TRIM, BLOOD, DRIP = 0, 1, 2, 3, 4, 5
+SWATCH = [(20, 18, 22, 255), (150, 205, 225, 255), (38, 70, 160, 255), (235, 235, 240, 255), (150, 6, 10, 255), (96, 2, 6, 255)]
+def _frame(x0, x1):
+    return [([x0, 15.0, -4.5], [x1 - x0, 0.5, 0.4], FRAME), ([x0, 12.0, -4.5], [x1 - x0, 0.5, 0.4], FRAME), ([x0, 12.0, -4.5], [0.5, 3.5, 0.4], FRAME),
+            ([x1 - 0.5, 12.0, -4.5], [0.5, 3.5, 0.4], FRAME), ([x0 + 0.5, 14.3, -4.3], [0.8, 0.5, 0.2], LENS)]
+TAMED_LOOK = {
+    "alien_gun": _frame(-4.5, -0.8) + _frame(0.8, 4.5) + [([-0.8, 14.0, -4.5], [1.6, 0.5, 0.4], FRAME), ([-5.3, 14.0, -4.5], [0.8, 0.5, 4.5], FRAME), ([4.5, 14.0, -4.5], [0.8, 0.5, 4.5], FRAME)],
+    "alien_dome": [([-2.6, 19.6, -2.6], [5.2, 0.9, 5.2], CAP), ([-2.6, 19.9, -2.65], [5.2, 0.3, 0.1], TRIM), ([-1.6, 20.5, -1.6], [3.2, 0.6, 3.2], CAP)],
+    "alien_cat": [([-1.4, 15.0, -3.08], [1.8, 0.9, 0.06], BLOOD), ([-0.6, 13.8, -3.08], [0.5, 1.4, 0.06], DRIP), ([-4.2, 14.6, -2.58], [1.8, 1.2, 0.06], BLOOD),
+                  ([-3.6, 13.4, -2.58], [0.5, 1.4, 0.06], DRIP), ([2.2, 16.2, -2.58], [1.4, 0.8, 0.06], BLOOD), ([2.8, 13.6, -2.58], [0.6, 2.6, 0.06], DRIP), ([0.8, 14.7, -3.08], [0.7, 0.6, 0.06], BLOOD)],
+}
+def tamed_look(name, geometry, png):
+    """Adds the `tamed` bone to the geometry and paints its colours into the bottom row of the texture. Returns the new PNG bytes."""
+    g = geometry["minecraft:geometry"][0]; w, h = g["description"]["texture_width"], g["description"]["texture_height"]
+    im = Image.open(io.BytesIO(png)).convert("RGBA")
+    for i, c in enumerate(SWATCH): im.paste(c, (w - 2 * (i + 1), h - 2, w - 2 * i, h))
+    cubes = [{"origin": o, "size": s, "uv": {f: {"uv": [w - 2 * (k + 1) + 0.5, h - 1.5], "uv_size": [1, 1]} for f in ("north", "south", "east", "west", "up", "down")}} for o, s, k in TAMED_LOOK[name]]
+    g["bones"] = [b for b in g["bones"] if b["name"] != "tamed"] + [{"name": "tamed", "parent": "head", "pivot": next(b for b in g["bones"] if b["name"] == "head")["pivot"], "cubes": cubes}]
+    out = io.BytesIO(); im.save(out, "PNG"); return out.getvalue()
 
 def alien_poses(name, ce):
     """Sitting and lying-asleep poses for the three aliens (client entity + animations/qol_<name>.pose.animation.json)."""
@@ -246,6 +269,8 @@ def convert_spec(spec):
     if prof.get("ground"): print("  grounded by", ground_model(spec), "px")
     legs = fix_sideways_legs(spec)
     if legs: print("  legs now sweep about Y (tripod gait):", ", ".join(legs))
+    png = base64.b64decode(spec["texture"]["png"].split(",", 1)[1])
+    if prof["kind"] == "alien": png = tamed_look(name, f["geometry"], png)
     write(os.path.join(RP, "models", "entity", f"{name}.geo.json"), f["geometry"])
     write(os.path.join(RP, "animations", f"{name}.animation.json"), f["animation"])
     ce = f["client_entity"]
@@ -253,15 +278,14 @@ def convert_spec(spec):
         for a in ce["minecraft:client_entity"]["description"].get("scripts", {}).get("animate", []):
             if isinstance(a, dict) and "walk" in a: a["walk"] = "1.0"
     if prof.get("scale", 1.0) != 1.0: ce["minecraft:client_entity"]["description"].setdefault("scripts", {})["scale"] = str(prof["scale"])
-    if prof.get("jam"):   # 2.11.0: a jammed gun alien flashes red (mark_variant 1) through its own render controller
+    if prof["kind"] == "alien":   # own render controller: the `tamed` bone only on a pet; 2.11.0: a jammed gun alien flashes red (mark_variant 1)
         ctl = f"controller.render.qol_{name}"
         ce["minecraft:client_entity"]["description"]["render_controllers"] = [ctl]
-        write(os.path.join(RP, "render_controllers", f"qol_{name}.json"), {"format_version": "1.10.0", "render_controllers": {ctl: {
-            "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"],
-            "overlay_color": {"r": "1.0", "g": "0.0", "b": "0.0", "a": "query.mark_variant == 1 ? (math.mod(math.floor(query.life_time * 8), 2) == 1 ? 0.9 : 0.35) : 0.0"}}}})
+        rc = {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"], "part_visibility": [{"*": True}, {"tamed": "query.is_tamed"}]}
+        if prof.get("jam"): rc["overlay_color"] = {"r": "1.0", "g": "0.0", "b": "0.0", "a": "query.mark_variant == 1 ? (math.mod(math.floor(query.life_time * 8), 2) == 1 ? 0.9 : 0.35) : 0.0"}
+        write(os.path.join(RP, "render_controllers", f"qol_{name}.json"), {"format_version": "1.10.0", "render_controllers": {ctl: rc}})
     if prof["kind"] == "alien": alien_poses(name, ce)
     write(os.path.join(RP, "entity", f"{name}.entity.json"), ce)
-    png = base64.b64decode(spec["texture"]["png"].split(",", 1)[1])
     write(os.path.join(RP, "textures", "entity", f"qol_{name}.png"), png, binary=True)
     write(os.path.join(HERE, "entities", f"{name}.json"), bp_entity(name, prof))
     print("imported", name)

@@ -14,7 +14,8 @@ ok(all.every((t, i) => all.every((u, j) => i >= j || Math.abs(t.x - u.x) > 48 ||
 for (const v of T.VARIANTS) {   // build one of each into a block map
   const t = T.nearestTown(v, G.X0 + G.LANDING.mx, G.Z0 + G.LANDING.mz), { boxes, houses } = T.build(t), w = new Map();
   for (const [x1, y1, z1, x2, y2, z2, id] of boxes) for (let x = x1; x <= x2; x++) for (let y = y1; y <= y2; y++) for (let z = z1; z <= z2; z++) w.set(`${x},${y},${z}`, id);
-  const at = (x, y, z) => (w.get(`${x},${y},${z}`) ?? "air").split(" ")[0];
+  const nat = (x, z) => G.heightIn(t.mx + (x - t.x) + 0.5, t.mz + (z - t.z) + 0.5);   // what is not written is the natural ground
+  const at = (x, y, z) => (w.get(`${x},${y},${z}`) ?? (y <= nat(x, z) ? "stone" : "air")).split(" ")[0];
   ok(boxes.every((b) => (b[3] - b[0] + 1) * (b[4] - b[1] + 1) * (b[5] - b[2] + 1) <= 32768 && b[1] >= 0 && b[4] < 512), `${v}: every fill is legal (${boxes.length})`);
   ok(houses.length >= 6 && houses.every((h) => at(h.door.x, h.door.y, h.door.z) === "iron_trapdoor" && at(h.door.x, h.door.y + 1, h.door.z) !== "air" && at(h.door.x, h.door.y - 1, h.door.z) !== "air"), `${v}: ${houses.length} houses, each doorway one block high`);
   ok(houses.every((h) => at(h.bed.x, h.bed.y, h.bed.z) === "bed" && at(h.bed.x + 1, h.bed.y, h.bed.z) === "bed" && Math.floor(h.bed.x / 16) === Math.floor((h.bed.x + 1) / 16)), `${v}: a two-block bed in each, never split between chunks`);
@@ -30,7 +31,11 @@ for (const v of T.VARIANTS) {   // build one of each into a block map
   for (let cx = Math.floor((t.x - 24) / 16); cx <= Math.floor((t.x + 24) / 16); cx++) for (let cz = Math.floor((t.z - 24) / 16); cz <= Math.floor((t.z + 24) / 16); cz++) {
     for (const [x1, y1, z1, x2, y2, z2] of T.boxesFor(cx * 16, cz * 16)) { for (let x = x1; x <= x2; x++) for (let z = z1; z <= z2; z++) cells.add(x + "," + z); }
     clipped += T.housesIn(cx, cz).length; }
-  ok(cells.size === 41 * 41 && clipped === houses.length, `${v}: chunk by chunk it is the same town`);
+  ok(cells.size > 300 && clipped === houses.length, `${v}: chunk by chunk it is the same town (${cells.size} columns shaped)`);
+  // 2.16.0: fitted to the ground: far from houses and paths nothing is flattened, and no step next to a house is taller than one block
+  const ground = (x, z) => { for (let y = t.top + 12; y > 0; y--) { const id = at(x, y, z); if (!["air"].includes(id)) return y; } return 0; };
+  const touched = new Set(boxes.map((b) => `${b[0]},${b[2]}`)); let free = 0; for (let x = t.x - 20; x <= t.x + 20; x++) for (let z = t.z - 20; z <= t.z + 20; z++) if (!touched.has(`${x},${z}`)) free++;
+  ok(free > 80, `${v}: ${free} columns left as nature made them (no platform)`);
 }
 
 // colonists

@@ -90,4 +90,17 @@ for (let rot = 0; rot < 4; rot++) {
   ok(placed.length === 9 && placed.every((q) => q[2] === -64) && placed[0][1] === c.x - 32 && placed[0][3] === c.z - 32, "nine pieces, centre piece 120 blocks east");
   ok(!!B.digging(), "and the dig follows");
 }
+{ // 2.16.0: water. Natural water in the pit wall is sealed; designed water is left; easing the ground never steps more than one block
+  let y; for (let k = 0; k < H && y === undefined; k++) if (B.rectsOf(PIT_Y0 + k).length) y = PIT_Y0 + k + 20;
+  const wetSet = [], fake = { getBlock: () => ({ typeId: "minecraft:water" }), runCommand: (c) => wetSet.push(c) };
+  const d = { s: { x: 0, z: 0, rot: 0 } }, sealed = B.sealLayer(fake, d, y);
+  const design = new Set(); for (const [x1, z1, x2, z2] of B.waterOf(y)) for (let x = x1; x <= x2; x++) for (let z = z1; z <= z2; z++) design.add(x + "," + z);
+  ok(sealed > 0 && wetSet.every((c) => { const [, x, yy, z, id] = c.split(" "); return id === "sandstone" && +yy === y && !inPit[idx(+x, y, +z)] && !design.has(x + "," + z); }), `water in the wall of layer ${y} is sealed (${sealed}), the pit cells and built water are not touched`);
+  const all = []; for (let k = 0; k < H; k++) all.push(...B.waterOf(PIT_Y0 + k)); ok(all.length > 0, "the design's own water is listed");
+  const { graded, column } = await import("./scripts/blend.js"), pad = { x1: 0, x2: 4, z1: 0, z2: 4, g: 70 };
+  ok([80, 60].every((h) => { let prev = 70; for (let x = 5; x <= 8; x++) { const v = graded([pad], x, 2, h); if (Math.abs(v - prev) > 1) return false; prev = v; } return graded([pad], 20, 2, h) === h; }), "the ground steps down to a house one block at a time, and is untouched further out");
+  ok(column(60, 63, "sand", "sandstone").join(" ") === "60,62,sandstone 63,63,sand" && column(66, 63, "sand", "sandstone").join(" ") === "63,63,sand 64,66,air", "filled with what is there, cut with the surface laid back");
+}
+const lay = JSON.parse((await import("node:fs")).readFileSync(`${process.env.QOL_BP}/worldgen/structures/babel.json`, "utf8"));
+ok(lay["minecraft:jigsaw"].liquid_settings === "ignore_waterlogging", "the tower's slabs and stairs no longer soak up underground water");
 console.log(fails ? `${fails} FAILED` : "ALL PASSED"); process.exit(fails ? 1 : 0);

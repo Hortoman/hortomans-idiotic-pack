@@ -101,14 +101,18 @@ Not timed: it generates with the world in plains, deserts and savannas (new chun
 ### Alien towns and pets (2.14.0, untested in game)
 Four kinds of town on Mars (plain, cliff, polar, mountain), 6 to 10 houses each, one-block doors that fold down for aliens. Aliens on Mars ignore you until hit and go to bed at night. Tame a gun alien with **glasses**, a dome alien with a **Kippa**, a cat alien with a **Dead Bat**; tap a pet to make it wait. A pet gun alien shoots monsters, straighter, and never jams. **Glasses** (2 sticks + 2 glass): an atheist gets the Kippa's two golden hearts, and everyone who puts them on is a nerd idiot (+10).
 
-![alien towns](images/mars_towns.png)
+Each house stands at its own height on the land, with paths between (2.16.0).
 
-*A drawing made from the script's own build data, not a screenshot.*
+Tamed: glasses, Kippa, blood. They follow you.
+
+![tamed aliens](images/pets_tamed.png)
+
+*A drawing of the models' fronts, not a screenshot.*
 
 ## 3. Items and crafting (crafting table)
 
 ### Gilgamesh's chainsword (2.15.0, untested in game)
-**Broken Hilt + chain + netherite ingot.** Swung: 10 damage. Used: thrown on a 24-block chain, 10 damage to what it hits (other players included). Use again in flight to lunge to it; after it hits the ground, use to call it back. The hilt is from Cheats > Give items until Humbaba exists. Look A, the khopesh, is in the pack.
+**Broken Hilt + chain + netherite ingot.** Swung: 10 damage. Used: thrown on a 24-block chain, 10 damage to what it hits (other players included). Stuck in a block or a mob, use it to be pulled right to it; still in the air, use it to call it back. The hilt is from Cheats > Give items until Humbaba exists. Look A, the khopesh, is in the pack.
 
 ![three looks](images/chainsword_round1.png)
 

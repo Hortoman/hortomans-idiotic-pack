@@ -10,27 +10,29 @@ const dim = { id: "minecraft:overworld", spawnEntity: (id, at) => ({ id: "s" + M
   getBlock: ({ x, y }) => ({ isAir: x < wall && y >= 62, isLiquid: false }), spawnParticle: (n, at) => particles.push(at), runCommand() {},
   getEntities: (q) => mobs.filter((m) => !q.location || Math.hypot(m.location.x - q.location.x, m.location.y - q.location.y, m.location.z - q.location.z) <= q.maxDistance) };
 const slots = Array(9).fill(undefined);
-const p = { id: "p", dimension: dim, location: { x: 0, y: 64, z: 0 }, selectedSlotIndex: 2, knock: [], fx: [], getViewDirection: () => ({ x: 1, y: 0, z: 0 }), getHeadLocation: () => ({ x: 0, y: 65.6, z: 0 }),
+const p = { id: "p", dimension: dim, location: { x: 0, y: 64, z: 0 }, selectedSlotIndex: 2, fx: [], getViewDirection: () => ({ x: 1, y: 0, z: 0 }), getHeadLocation: () => ({ x: 0, y: 65.6, z: 0 }),
   getComponent: () => ({ container: { size: 9, getItem: (i) => slots[i], setItem: (i, s) => { slots[i] = s; }, addItem: (s) => { slots[slots.findIndex((q) => !q)] = s; } } }),
-  applyKnockback(...a) { this.knock.push(a); }, addEffect(n) { this.fx.push(n); } };
+  moves: 0, teleport(l) { this.moves++; this.location = l; }, addEffect(n) { this.fx.push(n); } };
 const ids = () => slots.filter(Boolean).map((s) => s.typeId);
 const run = (n, stop) => { for (let i = 0; i < n && !(stop && stop()); i++) { const s = C.flying.get(p.id); if (!s) break; C.step(p, s, ++tick); system.currentTick = tick; } };
-const reset = () => { C.flying.clear(); slots.fill(undefined); slots[2] = { typeId: C.SWORD }; wall = 1e9; mobs = []; p.location = { x: 0, y: 64, z: 0 }; p.knock = []; };
+const reset = () => { C.flying.clear(); slots.fill(undefined); slots[2] = { typeId: C.SWORD }; wall = 1e9; mobs = []; p.location = { x: 0, y: 64, z: 0 }; p.moves = 0; p.fx = []; };
 const st = () => C.flying.get(p.id);
 
 reset(); ok(C.use(p, C.SWORD) === "thrown" && ids().join() === C.OUT, "use: thrown, the hand holds the chain");
 ok(C.use(p, C.SWORD) === "no", "it cannot be thrown twice");
 run(3); ok(st().pos.x > 4 && particles.length > 3, "it flies, with a chain of links behind it");
-ok(C.use(p, C.OUT) === "lunge" && p.knock.length === 1 && p.knock[0][0] > 0.99 && p.fx.includes("slow_falling"), "use in the air: lunge toward the blade");
-run(40); ok(!st() && ids().join() === C.SWORD, "and the sword is back in the hand");
+ok(C.use(p, C.OUT) === "back" && p.moves === 0, "use in the air: it comes back, no lunge");
+run(30); ok(!st() && ids().join() === C.SWORD, "and the sword is back in the hand");
 
 reset(); wall = 8; C.use(p, C.SWORD); run(20); ok(st().mode === "ground", "hits a wall: stays there");
-ok(C.use(p, C.OUT) === "back" && p.knock.length === 0, "use then: it flies back, no lunge");
-run(30); ok(!st() && ids().join() === C.SWORD, "caught");
+const goal = st().pos.x; ok(C.use(p, C.OUT) === "lunge", "use then: lunge");
+run(60); ok(!st() && ids().join() === C.SWORD && Math.abs(p.location.x - goal) < 0.5 && !p.fx.length, "carried right to the blade, no slow falling (" + p.location.x.toFixed(1) + " of " + goal.toFixed(1) + ")");
 
 reset(); let hurt = 0; const cow = { id: "cow", typeId: "minecraft:cow", isValid: true, location: { x: 6, y: 64.3, z: 0 }, getComponent: () => undefined, applyDamage: (d) => { hurt += d; } };
 mobs = [cow]; C.use(p, C.SWORD); run(10); ok(st().mode === "mob" && hurt === C.DAMAGE, "hits a mob: " + C.DAMAGE + " damage, once, and stays in it");
 cow.location = { x: 9, y: 64, z: 3 }; run(1); ok(Math.abs(st().pos.z - 3) < 0.01, "it follows the mob");
+ok(C.use(p, C.OUT) === "lunge", "stuck in a mob: lunge"); run(3); ok(p.location.x > 3 && p.location.z > 0.5, "toward where the mob is now");
+reset(); hurt = 0; cow.location = { x: 6, y: 64.3, z: 0 }; mobs = [cow]; C.use(p, C.SWORD); run(10);
 cow.isValid = false; mobs = []; run(60, () => st().mode === "ground"); ok(st().mode === "ground", "the mob dies: the blade falls to the ground");
 ok(st().pos.y < 64.5, "down where the floor is, or at the end of the fall");
 

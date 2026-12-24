@@ -2,7 +2,8 @@ import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { showBanner } from "./events.js";
 import { floorsTick } from "./babel_floors.js";
-import { PIT, PIT_Y0, SEAMS } from "./babel_pit.js";
+import { PIT, PIT_Y0, SEAMS, WATER } from "./babel_pit.js";
+import { graded, column, levelOf, REACH } from "./blend.js";
 
 // ---------------------------------------------------------------------------------------------------------------------
 // FOR CLAUDE: read ../HANDOFF.md and docs/BABEL.md (section "2.13.0") first. THE TOWER OF BABEL, 2.13.0 (owner 2026-12-23: "i want right now the tower to generate with the world again, and
@@ -91,7 +92,9 @@ function* survey(dim, d) {       // the surface of the whole footprint, a few hu
   if (d.s.lv === undefined) d.s.lv = Math.min(highest + 6, PIT_Y0 + PIT.length - 1);   // + 6: a knoll over the tower's own footprint
   d.from = d.s.lv; d.ready = true;
 }
-export const rectsOf = (y) => { const s = PIT[y - PIT_Y0] ?? "", out = []; for (let i = 0; i < s.length; i += 8) out.push([0, 2, 4, 6].map((k) => parseInt(s.substr(i + k, 2), 16) - 96)); return out; };
+const decode = (s) => { const out = []; for (let i = 0; i < s.length; i += 8) out.push([0, 2, 4, 6].map((k) => parseInt(s.substr(i + k, 2), 16) - 96)); return out; };
+export const rectsOf = (y) => decode(PIT[y - PIT_Y0] ?? "");
+export const waterOf = (y) => decode(WATER[y - PIT_Y0] ?? "");
 function fillCell(d, y, x1, z1, x2, z2, id) {   // a rectangle of cells (tower coordinates) as fill commands (at most 128 wide: the fill limit)
   for (let a = x1; a <= x2; a += 128) {
     const [ax, az] = rotate(a, z1, d.s.rot), [bx, bz] = rotate(Math.min(x2, a + 127), z2, d.s.rot);
@@ -119,6 +122,37 @@ function greedy(grid, emit) {
     emit(x - 96, z - 96, x2 - 96, z2 - 96, v);
   }
 }
+// ---- 2.16.0 (owner: "massive water columns by accident"): water the world had in the ground pours down the pit. Natural water in the pit WALLS becomes sandstone; loose water inside is removed.
+export function sealLayer(dim, d, y) {
+  const inside = new Set(), keep = new Set();
+  for (const [x1, z1, x2, z2] of rectsOf(y)) for (let x = x1; x <= x2; x++) for (let z = z1; z <= z2; z++) inside.add(x * 512 + z);
+  for (const [x1, z1, x2, z2] of waterOf(y)) for (let x = x1; x <= x2; x++) for (let z = z1; z <= z2; z++) keep.add(x * 512 + z);
+  const looked = new Set(); let sealed = 0;
+  const look = (x, z) => {
+    const k = x * 512 + z; if (inside.has(k) || keep.has(k) || looked.has(k)) return; looked.add(k);
+    const [rx, rz] = rotate(x, z, d.s.rot), b = block(dim, d.s.x + rx, y, d.s.z + rz);
+    if (b && /(^|:)(flowing_)?water$/.test(b.typeId)) { cmd(dim, `setblock ${d.s.x + rx} ${y} ${d.s.z + rz} sandstone`); sealed++; }
+  };
+  for (const [x1, z1, x2, z2] of rectsOf(y)) {
+    for (let x = x1; x <= x2; x++) { look(x, z1 - 1); look(x, z2 + 1); }
+    for (let z = z1; z <= z2; z++) { look(x1 - 1, z); look(x2 + 1, z); }
+  }
+  return sealed;
+}
+function drainLayer(d, y) {
+  for (const [x1, z1, x2, z2] of rectsOf(y)) for (const id of ["air replace water", "air replace flowing_water"]) fillCell(d, y, x1, z1, x2, z2, id);
+}
+/** Cheats > Babel > Drain: an already dug tower (made before 2.16.0). */
+export function drainBabel(player) {
+  const s = babelSites().find((q) => q.st === "done" && near(q, DIG_NEAR).length);
+  if (!s) { say(player, "§7Stand at a dug tower first."); return false; }
+  if (dig) { say(player, "§7The tower is busy."); return false; }
+  const topY = PIT_Y0 + PIT.length - 1;
+  dig = { s: { ...s }, queue: [], wait: 0, ready: true, job: true, drain: topY, id: ++seq };
+  areas(overworld(), s, true);
+  say(player, "§7§oThe water starts to sink away.");
+  return true;
+}
 export function startDig(site) {
   if (dig) return false;
   dig = { s: { ...site }, ground: new Int16Array(192 * 192), skin: new Int16Array(192 * 192), types: [], queue: [], wait: 0, ready: false, job: false, id: ++seq };
@@ -137,12 +171,18 @@ export function digTick(tick) {
   for (let k = 0; k < CMDS_PER_TICK && d.queue.length; k++) cmd(dim, d.queue.shift());
   if (d.queue.length || ++d.wait < DIG_EVERY) return;
   d.wait = 0;
-  if (d.s.lv < PIT_Y0 - 1) {
+  if (d.drain !== undefined) {
+    if (!loaded(dim, d.s)) return;
+    for (let k = 0; k < 4 && d.drain >= PIT_Y0; k++, d.drain--) { sealLayer(dim, d, d.drain); drainLayer(d, d.drain); }
+    if (d.drain >= PIT_Y0 || d.queue.length) return;
+  }
+  if (d.drain !== undefined || d.s.lv < PIT_Y0 - 1) {
+    if (d.drain === undefined) { d.drain = Math.min(d.from, PIT_Y0 + PIT.length - 1); return; }   // the last pass: drain what has run in
     areas(dim, d.s, false); putSite({ ...d.s, st: "done", rim: RIM, lv: undefined }); dig = undefined;
     for (const p of near(d.s, 160)) { try { showBanner(p.id, system.currentTick, 11); } catch {} say(p, "§6§oThe ruins stand uncovered."); }
     return;
   }
-  layerStep(d, d.s.lv); d.s.lv--;
+  sealLayer(dim, d, d.s.lv); layerStep(d, d.s.lv); d.s.lv--;
   putSite({ ...d.s, st: "digging" });
   for (const p of near(d.s, 130)) {
     try { p.addEffect("resistance", 100, { amplifier: 4, showParticles: false }); p.addEffect("slow_falling", 60, { showParticles: false }); } catch {}
@@ -166,15 +206,31 @@ export function houseList(s) {
   }
   return out;
 }
-export function buildHouse(dim, q) {
-  const spots = [[q.x1, q.z1], [q.x2, q.z1], [q.x1, q.z2], [q.x2, q.z2]].map(([x, z]) => groundAt(dim, x, z));
+const UNDER = { grass_block: "dirt", podzol: "dirt", mycelium: "dirt", sand: "sandstone", red_sand: "red_sandstone", gravel: "stone", snow: "dirt", grass_path: "dirt" };
+const wet = (dim, x, z) => /water|ice$/.test(top(dim, x, z)?.typeId ?? "");
+// 2.16.0: the ground is eased into the house's base, one block a step (blend.js), never into the pit or a neighbour
+function easeGround(dim, pad, site, others) {
+  for (let x = pad.x1 - REACH; x <= pad.x2 + REACH; x++) for (let z = pad.z1 - REACH; z <= pad.z2 + REACH; z++) {
+    if (x >= pad.x1 && x <= pad.x2 && z >= pad.z1 && z <= pad.z2) continue;
+    if (site && Math.max(Math.abs(x + 0.5 - site.x), Math.abs(z + 0.5 - site.z)) < 97) continue;
+    if (others.some((o) => x >= o.x1 - 1 && x <= o.x2 + 1 && z >= o.z1 - 1 && z <= o.z2 + 1)) continue;
+    const n = groundAt(dim, x, z); if (!n || wet(dim, x, z)) continue;
+    const to = graded([pad], x, z, n.y); if (to === n.y) continue;
+    const id = n.id.replace("minecraft:", "");
+    for (const [y1, y2, b] of column(n.y, to, id, UNDER[id] ?? id, n.roof)) cmd(dim, `fill ${x} ${y1} ${z} ${x} ${y2} ${z} ${b}`);
+  }
+}
+export function buildHouse(dim, q, site, list = []) {
+  const spots = [];
+  for (let x = q.x1; x <= q.x2; x += 2) for (let z = q.z1; z <= q.z2; z += 2) spots.push(groundAt(dim, x, z));
   if (spots.some((g) => !g)) return false;                              // not loaded yet
-  if ([[q.x1, q.z1], [q.x2, q.z1], [q.x1, q.z2], [q.x2, q.z2]].some(([x, z]) => /water|ice$/.test(top(dim, x, z)?.typeId ?? ""))) return true;   // on a lake: no house here
-  const ys = spots.map((g) => g.y).sort((a, b) => a - b), g = ys[2], { x1, z1, x2, z2, h, wall } = q, roof = g + h + 1;
+  if ([[q.x1, q.z1], [q.x2, q.z1], [q.x1, q.z2], [q.x2, q.z2]].some(([x, z]) => wet(dim, x, z))) return true;   // on a lake: no house here
+  const low = Math.min(...spots.map((s) => s.y)), high = Math.max(...spots.map((s) => s.roof ?? s.y)), g = levelOf(spots.map((s) => s.y)), { x1, z1, x2, z2, h, wall } = q, roof = g + h + 1;
+  easeGround(dim, { x1, x2: x2 + 1, z1, z2, g }, site, list.filter((o) => o !== q));
   const F = (a, b, c, d2, e, f, id) => cmd(dim, `fill ${a} ${b} ${c} ${d2} ${e} ${f} ${id}`), S = (x, y, z, id) => cmd(dim, `setblock ${x} ${y} ${z} ${id}`);
-  F(x1, ys[0] - 1, z1, x2, g, z2, wall);                                // foundation down to the lowest corner
+  F(x1, low - 1, z1, x2 + 1, g, z2, wall);                              // foundation down to the lowest ground
   F(x1, g + 1, z1, x2, roof, z2, wall); F(x1 + 1, g + 1, z1 + 1, x2 - 1, g + h, z2 - 1, "air");
-  F(x1, roof + 1, z1, x2, roof + h + 3, z2, "air");
+  F(x1, roof + 1, z1, x2 + 1, Math.max(roof + h + 3, high), z2, "air"); F(x2 + 1, g + 1, z1, x2 + 1, roof, z2, "air");
   S(x1, g + h, z1 + 2, "stripped_spruce_log"); S(x2, g + h, z1 + 2, "stripped_spruce_log"); S(x1, g + h, z2 - 2, "stripped_spruce_log"); S(x2, g + h, z2 - 2, "stripped_spruce_log");   // roof beams
   S(x1 + 2, g + 2, z2, "air");                                          // a small window
   // inside: ladder up to the roof hole, a hearth and stores
@@ -182,8 +238,7 @@ export function buildHouse(dim, q) {
   S(x2 - 1, g + 1, z1 + 1, "furnace"); S(x2 - 1, g + 1, z2 - 1, "barrel"); S(x1 + 1, g + 1, z2 - 1, "decorated_pot"); S(x2 - 2, g + 1, z2 - 1, "crafting_table");
   F(x1 + 2, g + 1, z1 + 2, x2 - 2, g + 1, z2 - 2, "brown_carpet"); S(x2 - 2, g + h, z1 + 2, 'lantern ["hanging"=true]');
   // outside: a ladder on the east wall up to the roof (the only way in is from above)
-  const foot = Math.max(ys[0], Math.min(g, groundAt(dim, x2 + 1, z1 + 1)?.y ?? g));
-  for (let y = foot + 1; y <= roof; y++) { S(x2 + 1, y, z1 + 1, "air"); S(x2 + 1, y, z1 + 1, 'ladder ["facing_direction"=5]'); }
+  for (let y = g + 1; y <= roof; y++) { S(x2 + 1, y, z1 + 1, "air"); S(x2 + 1, y, z1 + 1, 'ladder ["facing_direction"=5]'); }
   F(x1, roof + 1, z1, x2, roof + 1, z1, `${wall === "mud_bricks" ? "mud_brick" : "sandstone"}_slab`);       // low parapet on the back edge
   if (q.upper && x2 - x1 >= 4) { F(x1, roof + 1, z1 + 2, x1 + 3, roof + 3, z2, wall); F(x1 + 1, roof + 1, z1 + 3, x1 + 2, roof + 2, z2 - 1, "air"); F(x1 + 3, roof + 1, z2 - 1, x1 + 3, roof + 2, z2 - 1, "air"); }   // a room on the roof, clear of the hole the ladder comes out of
   return true;
@@ -196,7 +251,7 @@ export function housesTick() {
     for (let i = 0; i < list.length && made < 2; i++) {
       const q = list[i];
       if (got[i] === "1" || !block(dim, q.x1, 0, q.z1) || !block(dim, q.x2 + 1, 0, q.z2)) continue;
-      if (buildHouse(dim, q)) { got[i] = "1"; made++; }
+      if (buildHouse(dim, q, s, list)) { got[i] = "1"; made++; }
     }
     if (made) putSite({ ...s, h: got.join("") });
   }

@@ -14,7 +14,7 @@ import { sortInventory } from "./extras.js";
 import { dumpMatching } from "./organize.js";
 import { FAITHS, FAITH_LABEL, getFaith, getCirc, setFaith, setCirc } from "./faith.js";
 import { giveKippa } from "./kippa.js";
-import { placeTower, whereBabel } from "./babel.js";
+import { placeTower, whereBabel, drainBabel } from "./babel.js";
 import { giveMecca } from "./mecca.js";
 import { fireLaser } from "./lasers.js";
 import { giveSatanItem, DEAD_BAT, DARK_PACT } from "./satanist.js";
@@ -225,6 +225,7 @@ const MARS_PAGE = page("Mars", "Needs Minecraft 26.50 or newer. The gold pad or 
 ]);
 const BABEL_PAGE = page("Babel", "The Tower of Babel", [
   action("Build Babel here", "The whole tower and stepwell, centred 120 blocks east of you (the game freezes briefly)", (player) => { placeTower(player); return "close"; }),
+  action("Drain the water", "Stand at a dug tower: removes stray water and seals the pit walls (not the built waterfall and moat)", (player) => { drainBabel(player); return "close"; }),
   action("Where is Babel?", "Nearest tower this pack has found or built", (player) => { whereBabel(player); return "close"; }),
 ]);
 const CHEATS_PAGE = page("Cheats", "Triggers, religion, mobs, items and test trips", [TRIGGERS_PAGE, FAITH_PAGE, SPAWN_PAGE, ITEMS_PAGE, MARS_PAGE, BABEL_PAGE]);

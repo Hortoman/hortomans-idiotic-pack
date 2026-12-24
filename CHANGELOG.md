@@ -1,4 +1,5 @@
 # Changelog (short; QoL_BP/HANDOFF.md has the full, detailed log)
+- **2.16.0**: chainsword lunges only when stuck (in the air it returns), no slow falling; tamed aliens wear glasses / kippah / blood and follow; Babel water sealed and a Drain button; rim houses and Martian towns fitted to the ground. Untested in game.
 - **2.15.1**: the chainsword is now the khopesh. Untested in game.
 - **2.15.0**: Gilgamesh's chainsword (hilt + chain + netherite ingot): swing, throw, lunge to it, call it back; visible chain. Untested in game.
 - **2.14.0**: alien towns on Mars (plain, cliff, polar, mountain); aliens there are neutral, sleep, and can be tamed (glasses, Kippa, Dead Bat); new item: glasses. Untested in game.

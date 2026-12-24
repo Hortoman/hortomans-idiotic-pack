@@ -221,12 +221,12 @@ FV = "1.21.20"
 SURFACE = dict(heightmap_projection="world_surface", start_height={"type": "constant", "value": {"absolute": -3}})
 HIGH = dict(heightmap_projection="none", start_height={"type": "constant", "value": {"absolute": 90}})
 def biome(tag): return [{"test": "has_biome_tag", "operator": "==", "value": tag}]
-FULL = dict(terrain_adaptation="none", max_distance_from_center=80, liquid_settings="apply_waterlogging")
+FULL = dict(terrain_adaptation="none", max_distance_from_center=80, liquid_settings="ignore_waterlogging")
 # Diagnosis matrix (2.2.2): every variant differs from t_a in ONE setting. id suffix -> (folder, piece, extra fields)
 VARIANTS = {}      # 2.2.5: B1 is closed (single piece and jigsaw pair both generated in his world), so no test variant generates any more.
 # 2.2.5 B2: the two ghost structures. Bottom of the piece at world Y -64, independent of the terrain; max distance 128 (the documented maximum).
 GHOST = dict(heightmap_projection="none", start_height={"type": "constant", "value": {"absolute": -64}},
-             terrain_adaptation="none", max_distance_from_center=128, liquid_settings="apply_waterlogging",
+             terrain_adaptation="none", max_distance_from_center=128, liquid_settings="ignore_waterlogging",
              biome_filters=biome("overworld"))
 # 2.2.4: the 2.2.2 matrix (t_a, t_c, t_d, t_e, t_f) proved that generation works (floating t_d / t_e were seen); only these two stay.
 def structure_json(ident, pool, extra):
@@ -267,7 +267,7 @@ def build():
 ROLES = ("c", "n", "s", "w", "e", "nw", "ne", "sw", "se")
 RIM = 64
 WORLD = dict(heightmap_projection="none", start_height={"type": "constant", "value": {"absolute": -64}}, terrain_adaptation="none",
-             max_distance_from_center=128, liquid_settings="apply_waterlogging",
+             max_distance_from_center=128, liquid_settings="ignore_waterlogging",
              biome_filters=[{"any_of": biome("plains") + biome("desert") + biome("savanna")}])
 
 # ---------------- self-test ----------------

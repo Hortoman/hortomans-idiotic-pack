@@ -1,12 +1,12 @@
 // FOR CLAUDE: read ../HANDOFF.md and docs/CHAINSWORD.md first. GILGAMESH'S CHAINSWORD (2.15.0, owner 2026-12-23): "trident-like (swing or throw), joined to the player by a visible leash;
-// use again after throwing = lunge to the weapon; if it already hit the ground, it flies back to you instead."
+// use again after throwing = lunge to the weapon; if it already hit the ground, it flies back to you instead."  REVERSED 2.16.0 (2026-12-24 21:10): lunge only when stuck (mob or block); in the air it comes back.
 // The item never leaves the hand: throwing swaps it for `qol:chainsword_out` (the chain), coming back swaps it again, so there is always exactly one. NOT TESTED IN GAME.
 import { world, system, ItemStack } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 
 export const SWORD = "qol:gilgamesh_chainsword", OUT = "qol:chainsword_out", THROWN = "qol:chainsword_thrown";
 export const HILT = "qol:broken_hilt";
-export const SPEED = 1.6, BACK_SPEED = 1.8, GRAVITY = 0.03, CHAIN = 24, DAMAGE = 10, HIT_R = 1.1, LUNGE_TICKS = 25, GIVE_UP = 600;
+export const SPEED = 1.6, BACK_SPEED = 1.8, GRAVITY = 0.03, CHAIN = 24, DAMAGE = 10, HIT_R = 1.1, LUNGE_TICKS = 40, LUNGE_SPEED = 1.6, GIVE_UP = 600;
 export const flying = new Map();   // player id -> { e, mode: "out" | "mob" | "ground" | "back" | "lunge", pos, vel, target, hit, t0 }
 
 const add = (a, b, k = 1) => ({ x: a.x + b.x * k, y: a.y + b.y * k, z: a.z + b.z * k });
@@ -37,13 +37,19 @@ export function throwSword(player) {
   return true;
 }
 function lunge(player, s) {
-  const d = sub(s.pos, player.location), flat = Math.hypot(d.x, d.z);
-  const h = Math.min(4, flat * 0.22), v = Math.max(0.25, Math.min(1.4, d.y * 0.12 + 0.45)), dx = flat ? d.x / flat : 0, dz = flat ? d.z / flat : 0;
-  try { player.applyKnockback(dx, dz, h, v); }
-  catch { try { player.applyKnockback({ x: dx * h, z: dz * h }, v); } catch (e) { warnOnce("chain-lunge", e); } }
-  try { player.addEffect("slow_falling", 50, { showParticles: false }); } catch {}
   s.mode = "lunge"; s.t0 = system.currentTick;
   sound(player.dimension, "item.trident.riptide_1", player.location);
+}
+// 2.16.0 (owner: "lunge right to the item, not a fixed distance", no slow falling): the player is carried to the blade itself, tick by tick; a wall stops him
+const free = (dim, p) => !solid(dim, p) && !solid(dim, { x: p.x, y: p.y + 1.5, z: p.z });
+function pull(player, s) {
+  const dim = player.dimension, from = player.location, goal = { x: s.pos.x, y: s.pos.y - 0.5, z: s.pos.z }, d = sub(goal, from), n = len(d);
+  if (n < 0.4) return false;
+  const k = Math.min(1, LUNGE_SPEED / n), next = add(from, d, k);
+  const to = free(dim, next) ? next : free(dim, { ...next, y: next.y + 1 }) ? { ...next, y: next.y + 1 } : undefined;
+  if (!to) return false;
+  try { player.teleport(to); } catch (e) { warnOnce("chain-lunge", e); return false; }
+  return k < 1;   // true while there is still way to go
 }
 /** The item was used. Returns what happened. */
 export function use(player, id) {
@@ -51,8 +57,9 @@ export function use(player, id) {
   if (id !== OUT) return "no";
   const s = flying.get(player.id);
   if (!s) { retrieve(player); return "restored"; }   // the world was reloaded, or the chain was picked up again
-  if (s.mode === "ground") { s.mode = "back"; s.hit.clear(); return "back"; }
-  if (s.mode === "out" || s.mode === "mob") { lunge(player, s); return "lunge"; }
+  // 2.16.0 (owner): stuck in a block or a mob = it pulls you there; still in the air = it comes back
+  if (s.mode === "ground" || s.mode === "mob") { lunge(player, s); return "lunge"; }
+  if (s.mode === "out") { s.mode = "back"; s.hit.clear(); return "back"; }
   return "busy";
 }
 
@@ -90,7 +97,10 @@ export function step(player, s, tick) {
     s.vel = { x: (d.x / n) * BACK_SPEED, y: (d.y / n) * BACK_SPEED, z: (d.z / n) * BACK_SPEED };
     s.pos = add(s.pos, s.vel);
     const t = victim(dim, s.pos, player, s); if (t) strike(player, t, s);
-  } else if (s.mode === "lunge" && (len(sub(s.pos, chest(player))) < 2.5 || tick - s.t0 > LUNGE_TICKS)) return retrieve(player);
+  } else if (s.mode === "lunge") {
+    if (s.target?.isValid) { const l = s.target.location; s.pos = { x: l.x, y: l.y + 1, z: l.z }; }
+    if (tick - s.t0 > LUNGE_TICKS || !pull(player, s)) return retrieve(player);
+  }
   try { s.e.teleport(s.pos, { rotation: rotOf(s.mode === "back" ? { x: -s.vel.x, y: -s.vel.y, z: -s.vel.z } : s.vel) }); } catch {}
   if (tick % 2 === 0) leash(dim, chest(player), s.pos);
 }
