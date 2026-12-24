@@ -39,4 +39,4 @@ item.qol:laser_gun_copper=Copper Laser Gun
 item.qol:laser_gun_gold=Gold Laser Gun
 item.qol:tantalum=Tantalum
 tile.qol:coltan_ore.name=Coltan Ore
-tile.qol:return_pad.name=Tantalum Return Pad
+tile.qol:return_pad.name=Martian Beacon

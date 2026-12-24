@@ -35,7 +35,7 @@ import { initLurkerSpawns, lurkerSpawnTick } from "./lurkerspawn.js";
 import { ufoTick, ufoForget } from "./ufo.js";
 import { initMars, marsTick, marsForget, onHouse } from "./mars.js";
 import { initLaserGuns, laserGunForget } from "./lasergun.js";
-import { portalTick, portalForget } from "./portal.js";
+import { portalTick, portalForget, initPortal } from "./portal.js";
 import { initChainsword, chainswordTick, chainswordForget } from "./chainsword.js";
 import { initAliens, aliensTick, aliensForget, glassesTick, moveIn } from "./aliens.js";
 import { idiotsTick, initIdiots } from "./idiots.js";
@@ -49,7 +49,7 @@ import { chocolateForget, initChocolate } from "./chocolate.js";
 import { warnOnce } from "./util.js";
 
 // Each module is set up on its own so one unsupported API can't take the rest down.
-for (const [name, init] of [["harvest", initHarvest], ["hp", initHp], ["extras", initExtras], ["menu", initMenu], ["autotool", initAutoTool], ["refill", initRefill], ["organize", initOrganize], ["stalks", initStalks], ["fill", initFill], ["days", initDays], ["voice", initVoice], ["idiot", initIdiot], ["trail", initTrail], ["events", initEvents], ["anthill", initAnthill], ["ants", initAnts], ["faith", initFaith], ["shear", initShear], ["communion", initCommunion], ["mecca", initMecca], ["satanist", initSatanist], ["daybuff", initDaybuff], ["diet", initDiet], ["babel", initBabel], ["baal", initBaal], ["kippa", initKippa], ["chocolate", initChocolate], ["idiots", initIdiots], ["lurkers", initLurkers], ["paintings", initPaintings], ["lurkerspawn", initLurkerSpawns], ["chainsword", initChainsword], ["lasergun", initLaserGuns], ["mars", initMars], ["aliens", () => { onHouse(moveIn); initAliens(); }]]) {
+for (const [name, init] of [["harvest", initHarvest], ["hp", initHp], ["extras", initExtras], ["menu", initMenu], ["autotool", initAutoTool], ["refill", initRefill], ["organize", initOrganize], ["stalks", initStalks], ["fill", initFill], ["days", initDays], ["voice", initVoice], ["idiot", initIdiot], ["trail", initTrail], ["events", initEvents], ["anthill", initAnthill], ["ants", initAnts], ["faith", initFaith], ["shear", initShear], ["communion", initCommunion], ["mecca", initMecca], ["satanist", initSatanist], ["daybuff", initDaybuff], ["diet", initDiet], ["babel", initBabel], ["baal", initBaal], ["kippa", initKippa], ["chocolate", initChocolate], ["idiots", initIdiots], ["lurkers", initLurkers], ["paintings", initPaintings], ["lurkerspawn", initLurkerSpawns], ["chainsword", initChainsword], ["lasergun", initLaserGuns], ["portal", initPortal], ["mars", initMars], ["aliens", () => { onHouse(moveIn); initAliens(); }]]) {
   try { init(); } catch (e) { warnOnce(`init-${name}`, e); }
 }
 

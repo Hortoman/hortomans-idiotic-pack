@@ -117,14 +117,15 @@ function goTo(player, dim, x, z, yaw, hello, atY) {
 }
 /** Start the trip to Mars. Returns false (and says why) when the game has no Mars dimension. home = optional {d,x,y,z} to come back to instead of where he stands now.
  *  cell = arrive locked in the complex (the abduction). */
-export function marsEnter(player, home, cell) {
+export function marsEnter(player, home, cell, spot) {
   const dim = marsDim();
   if (!dim) { say(player, "§cThis game could not open the Mars dimension (it needs Minecraft 26.50 or newer). Tell Claude you saw this message."); return false; }
   if (player.dimension.id === MARS_ID) { say(player, "§7You are already on Mars."); return false; }
   if (home) { try { player.setDynamicProperty(HOME_KEY, JSON.stringify(home)); } catch {} } else rememberHome(player);
   const went = cell
     ? goTo(player, dim, PAD.x + C.CELL.dx + 0.5, PAD.z + C.CELL.dz + 0.5, 180, "§8§oYou wake up in a cell. One of the bars feels loose.", C.CELL.y + 0.2)
-    : goTo(player, dim, PAD.x + 0.5, PAD.z + 0.5, 0, "§c§lMARS.§r §7The canyon is south of you. To get home: coltan in a furnace, then a §bReturn Pad§7 (8 tantalum round 1 redstone).");
+    : spot ? goTo(player, dim, spot.x, spot.z, undefined, "§c§lMARS.§r §7Back where you left off.", spot.y)
+    : goTo(player, dim, PAD.x + 0.5, PAD.z + 0.5, 0, "§c§lMARS.§r §7The canyon is south of you. To get home: coltan in a furnace, then a §bMartian Beacon§7 (8 tantalum round 1 redstone).");
   if (!went) return false;
   try { player.setDynamicProperty(ON_KEY, true); } catch {}
   run(player, `fog @s push ${FOG_ID} qol_mars`);

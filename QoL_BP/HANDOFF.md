@@ -4,6 +4,7 @@ Several Claude instances and the user's usage limits have touched this add-on; n
 
 ## START HERE (the 30-second version; a lagging instance reads only this block first)
 **2.8.1 (owner tested 2.8.0 on 2026-12-22: abduction works; beam invisible; aliens "plop down"; paintings yaw/clipping/health bar; features list should give real numbers): beam now `entity_alphatest` (stripes) plus particle column; `ufo.js` `dropTick` spawns one alien per 8 ticks and teleports it down the beam; `paintings.js` `plan()` finds a placement where the whole picture is in free air, re-applies yaw; no bar for `qol_painting`. WORKING RULE (owner): ONE big task at a time (now: MARS), small changes are only noted in ../TODO.md "THE PLAN"; ship + push after each big task.**
+**2.18.0 (2026-12-24 21:23): player guns never jam; Martian Beacon both ways + one at first abduction. Kangaroo: discussion only (docs/KANGAROO.md). NEXT: his answers; video overlay needs his file.**
 **2.17.0 (2026-12-24 21:15): laser guns, coltan/tantalum, Return Pad (gold platform gone). Mock only; docs/LASER_GUNS.md. NEXT: video overlay (needs his video file); rope swing waits for his yes.**
 **2.16.0 (2026-12-24 21:10): chainsword lunge only when stuck; tamed aliens look tamed and follow; Babel water sealed; both towns fitted to the ground (blend.js). Mock only. NEXT: laser guns (picks in docs/LASER_GUNS.md), then the video overlay; rope swing waits for his yes (docs/CHAINSWORD.md).**
 **2.15.1 (2026-12-24 11:40): chainsword look A (khopesh). NEXT: laser guns + coltan/tantalum + Mars portal, waiting for his picks (docs/LASER_GUNS.md), before ant nests.**
@@ -143,6 +144,9 @@ the newest zip again, so always re-read the files instead of trusting memory of 
 
 
 ## Version log (newest first)
+### v2.18.0 (2026-12-24; no jam, Martian Beacon)
+* `lasergun.js`, `portal.js`, `ufo.js`, `mars.js`; docs/KANGAROO.md. NOT tested in game.
+
 ### v2.17.0 (2026-12-24; laser guns, coltan, return pad)
 * See docs/LASER_GUNS.md. New: `make_lasers.py`, `lasergun.js`, `portal.js`, `tests/lasers_test.mjs`. Changed: `lasers.js`, `mars*.js`, `menu.js`, `main.js`, `mob_import.py` (blaster drop). NOT tested in game.
 

@@ -92,7 +92,7 @@ wj(p, t)
 p = RP + "/textures/item_texture.json"; t = rj(p)
 for i in list(GUNS) + ["tantalum"]: t["texture_data"]["qol_" + i] = {"textures": "textures/items/qol_" + i}
 wj(p, t)
-names = {**{f"item.qol:{g}": v[0] for g, v in GUNS.items()}, "item.qol:tantalum": "Tantalum", "tile.qol:coltan_ore.name": "Coltan Ore", "tile.qol:return_pad.name": "Tantalum Return Pad"}
+names = {**{f"item.qol:{g}": v[0] for g, v in GUNS.items()}, "item.qol:tantalum": "Tantalum", "tile.qol:coltan_ore.name": "Coltan Ore", "tile.qol:return_pad.name": "Martian Beacon"}
 p = RP + "/texts/en_US.lang"; L = [l for l in open(p).read().split("\n") if l.split("=")[0] not in names and l.strip()]
 open(p, "w").write("\n".join(L + [f"{k}={v}" for k, v in names.items()]) + "\n")
 print("lasers made")

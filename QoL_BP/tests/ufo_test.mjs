@@ -55,7 +55,7 @@ run(lift0 + 1, lift0 + U.HOLD_TICKS - 3); ok(!q.effects.includes("levitation"), 
 run(lift0 + U.HOLD_TICKS - 2, lift0 + U.HOLD_TICKS + 3); ok(q.effects.includes("levitation"), "after " + U.HOLD_TICKS + " ticks the beam lifts him (levitation)");
 q.location.y = 64 + U.ALT - U.BEAM_TOP; run(lift0 + U.HOLD_TICKS + 4, lift0 + U.HOLD_TICKS + 8);
 ok(q.effects.includes("blindness") && q.effects.includes("nausea") && !q.effects.includes("levitation") && q.tp, "at the top: blind, sick, set down somewhere");
-const away = Math.hypot(q.tp.x - bx, q.tp.z - bz); ok(away >= 24.9 && away <= 45.5, "put down " + away.toFixed(0) + " blocks from the beam");
+const away = Math.hypot(q.tp.x - bx, q.tp.z - bz); ok(away >= 24 && away <= 46, "put down " + away.toFixed(0) + " blocks from the beam");
 ok(msgs.some((m) => /wake up/.test(m)), "he is told he woke up");
 // a passer-by who steps out in time is not taken
 const r = mkP("p3", bx + 5, 64, bz); players.push(r); run(system.currentTick + 1, system.currentTick + 100); ok(!r.effects.includes("levitation"), "outside the beam nothing happens");

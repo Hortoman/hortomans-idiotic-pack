@@ -75,7 +75,7 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 * Great hall, 6 cells, living quarters, the Pharaoh's room (a buried double chest of 1,728 bones), an iron bridge with two towers, three mine levels. 19 chests, 17 aliens (they are still hostile).
 * **Abduction** wakes you in a cell; one bar is gravel.
 * Get there: Cheats > Mars, or be abducted. Cheats > Mars also has test jumps to each part, to Olympus, the canyon floor, Hellas, the north pole and the wrap line.
-* Jump Boost II. Home: a Tantalum Return Pad (see crafting), or Cheats > Mars > Come home.
+* Jump Boost II. Home: a Martian Beacon (see crafting), or Cheats > Mars > Come home.
 
 ### Chicken Jockey
 30 jockeys (1 health each) in waves of 2-4 every 2 s, max 20 alive, 4 minute limit. They scream.
@@ -119,8 +119,8 @@ Tamed: glasses, Kippa, blood. They follow you.
 | Gold | red | 1.5 hearts | same shape with gold |
 | Copper | blue | 2 hearts | same shape with copper |
 
-All: 2 shots a second, 4 degree spread, 1 shot in 5 goes wild, **1 in 100 jams and blows up in your hand**.
-**Coltan** is on Mars only (small veins, the complex's mines, furnaces in alien towns); smelt it into **tantalum**. **Return Pad:** 8 tantalum round 1 redstone; stand on it on Mars under open sky, 3 seconds, home.
+All: 2 shots a second, 4 degree spread, 1 shot in 5 goes wild, yours never jam (the aliens' still do).
+**Coltan** is on Mars only (small veins, the complex's mines, furnaces in alien towns); smelt it into **tantalum**. **Martian Beacon:** 8 tantalum round 1 redstone; stand on it under open sky for 3 seconds: from Mars home, from Earth to the Mars spot you were last at. Your first abduction leaves one on Earth.
 
 ![guns, ore, ingot, pad](images/lasers.png)
 

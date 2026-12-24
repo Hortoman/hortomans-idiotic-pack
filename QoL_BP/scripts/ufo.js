@@ -10,6 +10,7 @@
 import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { marsDim, marsPrepare, marsEnter } from "./mars.js";
+import { placeBeacon } from "./portal.js";
 
 export const UFO = "qol:ufo", BEAM = "qol:ufo_beam";
 export const ALT = 24, BEAM_TOP = 3.2, BEAM_R = 1.25, IN_BEAM = 1.4, HOLD_TICKS = 40, LIFT_AMP = 4, LIFT_MAX = 200;
@@ -110,6 +111,7 @@ function finishLift(s, p) {
   try { p.playSound("mob.endermen.portal", { volume: 1, pitch: 0.5 }); } catch {}
   // 2.9.0: the abductee is taken to MARS; "home" is a spot on the ground near the saucer. Without the dimension he is put down there directly, as before.
   const down = landing(s, p);
+  try { placeBeacon(p, world.getDimension(s.dimId), down); } catch (e) { warnOnce("ufo-beacon", e); }   // 2.18.0: the way back, so dying there costs nothing
   if (marsDim() && marsEnter(p, { d: s.dimId, ...down }, true)) { say(p, "§8§oThe saucer takes off with you inside."); return; }
   try { p.teleport(down); } catch (e) { warnOnce("ufo-land", e); }
   say(p, "§8§oYou wake up lying in the grass. Some of your time is missing. You do not want to know what for.");
@@ -188,7 +190,7 @@ export function ufoTick(tick) {
 function sweep() {
   const keep = new Set(); for (const s of states.values()) { keep.add(s.ufoId); keep.add(s.beamId); }
   for (const d of ["overworld", "nether", "the_end"]) {
-    try { for (const id of [UFO, BEAM]) for (const e of world.getDimension(d).getEntities({ type: id })) if (!keep.has(e.id)) e.remove(); } catch { /* dimension or chunk not ready */ }
+    try { for (const id of [UFO, BEAM]) for (const e of world.getDimension(d).getEntities({ type: id })) if (!keep.has(e.id) && !e.hasTag?.("qol_beacon")) e.remove(); } catch { /* dimension or chunk not ready */ }
   }
 }
 export function ufoForget(id) { const s = states.get(id); if (s) endEvent(id, s, "left"); }

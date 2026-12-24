@@ -12,6 +12,9 @@ How this works: every pending feature, task and question lives here. Write your 
 * DONE, step 5: 2.15.1, Gilgamesh's chainsword, look A (your pick: khopesh). Humbaba: look A too, three phases, the third with no limbs and the skull for a head.
 * DONE: 2.16.0, your test notes: lunge only when stuck, tamed looks and following, Babel water, both towns fitted to the ground.
 * DONE: 2.17.0, laser guns, coltan, tantalum, the Return Pad.
+* DONE: 2.18.0, your guns never jam; Martian Beacon works both ways, one appears at your first abduction.
+* **Kangaroo:** feasibility in `QoL_BP/docs/KANGAROO.md`. Size? Where does it spawn and what tames it? One or many? Do pets come in with you?
+  **Your answer:**
 * **NEXT:** the video overlay: attach the video file in the chat (I could not open YouTube).
 * Rope swing: possible, not built (`QoL_BP/docs/CHAINSWORD.md`). Want it?
   **Your answer:**

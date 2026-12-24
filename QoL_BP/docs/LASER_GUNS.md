@@ -1,4 +1,6 @@
 # LASER GUNS, COLTAN, MARS PORTAL (his words 2026-12-24 11:40). PLANNING: no code until he picks.
+
+**2.18.0 (owner 2026-12-24 21:23):** player guns never jam. The pad is now the MARTIAN BEACON (id `qol:return_pad`), works both ways (Earth -> the Mars spot you were last at / died at), and one appears on Earth at the first abduction. My reading of "appear on earth at the location the player first gets abducted, to make sure the player doesn't die on Mars and lose items".
 * Player laser gun with the same properties as the aliens' gun; the original laser (aliens too) weaker yet.
 * Coltan ore, smelted into tantalum. Variants: iron = green, copper = blue, gold = red, "with increasing damage for higher metal conductivity" (real conductivity: copper > gold > iron, so ask).
 * Tantalum also builds the Mars -> Earth portal (he thinks a crafted block is best); REMOVE the gold platform.
