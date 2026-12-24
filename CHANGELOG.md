@@ -1,4 +1,5 @@
 # Changelog (short; QoL_BP/HANDOFF.md has the full, detailed log)
+- **2.17.0**: laser guns for the player (iron, copper, gold, and the Alien Blaster), coltan on Mars, tantalum, the Tantalum Return Pad instead of the gold platform. Untested in game.
 - **2.16.0**: chainsword lunges only when stuck (in the air it returns), no slow falling; tamed aliens wear glasses / kippah / blood and follow; Babel water sealed and a Drain button; rim houses and Martian towns fitted to the ground. Untested in game.
 - **2.15.1**: the chainsword is now the khopesh. Untested in game.
 - **2.15.0**: Gilgamesh's chainsword (hilt + chain + netherite ingot): swing, throw, lunge to it, call it back; visible chain. Untested in game.

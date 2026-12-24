@@ -43,6 +43,21 @@
     },
     "qol_broken_hilt": {
       "textures": "textures/items/qol_broken_hilt"
+    },
+    "qol_laser_blaster": {
+      "textures": "textures/items/qol_laser_blaster"
+    },
+    "qol_laser_gun_iron": {
+      "textures": "textures/items/qol_laser_gun_iron"
+    },
+    "qol_laser_gun_copper": {
+      "textures": "textures/items/qol_laser_gun_copper"
+    },
+    "qol_laser_gun_gold": {
+      "textures": "textures/items/qol_laser_gun_gold"
+    },
+    "qol_tantalum": {
+      "textures": "textures/items/qol_tantalum"
     }
   }
 }

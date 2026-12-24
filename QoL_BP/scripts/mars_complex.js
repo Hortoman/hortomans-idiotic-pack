@@ -83,7 +83,7 @@ for (let x = -22; x <= 10; x += 6) one(x, Q + 7, 35, "ochre_froglight");
 for (let x = -23; x <= -15; x += 4) { box(x, Q + 1, 28, x + 1, Q + 1, 29, "red_wool"); box(x, Q + 3, 28, x + 1, Q + 3, 29, "red_wool"); }
 box(-9, Q + 1, 30, -3, Q + 1, 30, "smooth_stone_slab"); chest(-10, Q + 1, 28, "food");
 for (const [x, z] of [[2, 29], [4, 31], [7, 29], [9, 30]]) { one(x, Q + 1, z, "slime"); one(x, Q + 2, z, "verdant_froglight"); }
-for (let x = -23; x <= -15; x += 3) one(x, Q + 1, F - 1, "smithing_table"); one(-21, Q + 1, F - 1, "redstone_block"); chest(-14, Q + 1, F - 1, "lasers");
+for (let x = -23; x <= -15; x += 3) one(x, Q + 1, F - 1, "smithing_table"); one(-22, Q + 1, F - 1, "furnace"); one(-19, Q + 1, F - 1, "crafting_table"); one(-21, Q + 1, F - 1, "redstone_block"); chest(-14, Q + 1, F - 1, "lasers");
 for (let x = -10; x <= -3; x += 2) chest(x, Q + 1, F - 1, x % 4 === 0 ? "store" : "food");
 box(3, Q + 1, F - 1, 9, Q + 3, F - 1, "gold_block"); one(6, Q + 4, F - 1, "verdant_froglight");
 alien("dome", -19, Q + 1, 31); alien("dome", -6, Q + 1, 32); alien("cat", 5, Q + 1, 32); alien("gun", -19, Q + 1, 40); alien("cat", -5, Q + 1, 39);
@@ -145,6 +145,7 @@ for (const fy of [87, 99, 111]) {
   for (const x of [-20, 0, 18]) { air(x, fy + 1, 113, x + 2, fy + 4, 138); box(x, fy, 113, x + 2, fy, 138, "oak_planks"); box(x + 1, fy + 1, 114, x + 1, fy + 1, 137, "rail"); for (let z = 116; z <= 136; z += 5) { one(x, fy + 4, z, "oak_planks"); one(x + 2, fy + 4, z, "oak_planks"); box(x, fy + 1, z, x, fy + 3, z, "oak_fence"); one(x, fy + 4, z + 1, "ochre_froglight"); } }
   for (const z of [113, 126, 137]) { air(-20, fy + 1, z, 20, fy + 3, z + 1); box(-20, fy, z, 20, fy, z + 1, "oak_planks"); }
   for (const [x, z, ore] of [[-17, 120, "iron_ore"], [-6, 131, "gold_ore"], [8, 119, "redstone_ore"], [14, 133, "emerald_ore"], [-12, 133, "iron_ore"], [5, 140, "diamond_ore"]]) box(x, fy + 1, z, x + 1, fy + 2, z + 1, ore);
+  for (const [x, z] of [[-13, 126], [9, 137], [-2, 113]]) box(x, fy + 1, z, x + 1, fy + 2, z + 1, "qol:coltan_ore");   // 2.17.0: coltan showing in every gallery
   chest(-19, fy + 1, 139 - 1, "mine"); chest(19, fy + 1, 114, "mine");
   alien("dome", 1, fy + 1, 126);
 }
@@ -176,10 +177,10 @@ export function rimBoxes(groundAt) {   // they stand on the ground, so they need
 export const LOOT = {
   guard: [["minecraft:iron_pickaxe", 1], ["minecraft:bread", 6], ["minecraft:torch", 16]],
   food: [["minecraft:bread", 8], ["minecraft:cooked_beef", 6], ["minecraft:golden_carrot", 4]],
-  lasers: [["minecraft:redstone", 24], ["minecraft:glowstone_dust", 12], ["minecraft:iron_ingot", 8]],
+  lasers: [["qol:coltan_ore", 6], ["minecraft:redstone", 24], ["minecraft:glowstone_dust", 12], ["minecraft:iron_ingot", 8]],
   store: [["minecraft:iron_ingot", 16], ["minecraft:glass", 12], ["minecraft:stick", 16]],
-  mine: [["minecraft:raw_iron", 14], ["minecraft:raw_gold", 8], ["minecraft:coal", 20], ["minecraft:rail", 12]],
-  treasure: [["minecraft:gold_ingot", 24], ["minecraft:emerald", 12], ["minecraft:diamond", 5], ["minecraft:golden_apple", 3], ["minecraft:gold_block", 4]],
+  mine: [["qol:coltan_ore", 8], ["minecraft:coal", 8], ["minecraft:raw_iron", 14], ["minecraft:raw_gold", 8], ["minecraft:coal", 20], ["minecraft:rail", 12]],
+  treasure: [["qol:tantalum", 3], ["minecraft:redstone", 2], ["minecraft:gold_ingot", 24], ["minecraft:emerald", 12], ["minecraft:diamond", 5], ["minecraft:golden_apple", 3], ["minecraft:gold_block", 4]],
   bones: Array.from({ length: 27 }, () => ["minecraft:bone", 64]),
 };
 

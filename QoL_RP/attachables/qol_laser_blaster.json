@@ -1,0 +1,34 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "qol:laser_blaster",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/attachable/qol_laser_blaster"
+      },
+      "geometry": {
+        "default": "geometry.qol_laser_gun"
+      },
+      "animations": {
+        "first": "animation.qol_laser_gun.first",
+        "third": "animation.qol_laser_gun.third"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "first": "context.is_first_person == 1.0"
+          },
+          {
+            "third": "context.is_first_person == 0.0"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_laser_gun"
+      ]
+    }
+  }
+}

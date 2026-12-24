@@ -169,7 +169,7 @@ def bp_entity(name, p):
         if p.get("jam"):   # the gun jams (scripts/lasers.js triggers `qol:jam` on 1% of the shots): red, beeping, then he blows up
             groups["qol:jammed"] = {"minecraft:mark_variant": {"value": 1}, "minecraft:explode": {"fuse_length": 2.0, "fuse_lit": True, "power": 1.2, "max_resistance": 3, "causes_fire": False, "breaks_blocks": False, "fire_affected_by_griefing": False, "destroy_affected_by_griefing": False}}
             events["qol:jam"] = {"add": {"component_groups": ["qol:jammed"]}}
-        c["minecraft:loot"] = {"table": "loot_tables/entities/empty.json"}
+        c["minecraft:loot"] = {"table": "loot_tables/entities/alien_gun.json" if p.get("jam") else "loot_tables/entities/empty.json"}
     if p["kind"] == "alien":
         alien_social(c, groups, events, p)
     if p["kind"] == "lurker":   # 2.6.0: hostile giant. Its hit does `damage` and scripts/lurkers.js launches the victim like an iron golem does (big knockback, NO feather falling)

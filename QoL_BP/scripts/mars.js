@@ -5,7 +5,7 @@
 //   spawned once, when the chunk is built.
 // - East-west the map wraps: past the wrap line the player is moved one map width, onto identical ground (built ahead with a ticking area).
 // - Whenever the destination is not built yet, the player HOVERS above it (held by teleport) until the ground exists. His own presence loads the chunks.
-// - Getting there: menu Beta > Mars, `/scriptevent qol:mars go`, or the saucer's abduction (wakes up in a cell). Home: stand 3 s on the gold pad, the menu, `/scriptevent qol:mars home`, or die.
+// - Getting there: menu Beta > Mars, `/scriptevent qol:mars go`, or the saucer's abduction (wakes up in a cell). Home: a crafted Tantalum Return Pad (portal.js), the menu, `/scriptevent qol:mars home`, or die.
 // NOT TESTED IN GAME beyond: the 2.9.0 / 2.10.0 dimension loaded and the terrain looked good (owner, 2026-12-23).
 import { world, system, ItemStack } from "@minecraft/server";
 import { warnOnce } from "./util.js";
@@ -14,7 +14,7 @@ import * as C from "./mars_complex.js";
 import * as T from "./mars_towns.js";
 
 export const MARS_ID = "qol:mars", FOG_ID = "qol:mars_fog", BUILT_KEY = "qol:mars3_", HOME_KEY = "qol:mars_home", ON_KEY = "qol:on_mars";
-export const RADIUS = 5, CMDS_PER_TICK = 200, PAD_TICKS = 60, HOVER_LIMIT = 1200, SEAM_NEAR = 200, SEAM_AREA = "qolmarsseam";
+export const RADIUS = 5, CMDS_PER_TICK = 200, HOVER_LIMIT = 1200, SEAM_NEAR = 200, SEAM_AREA = "qolmarsseam";
 export const PAD = { x: Math.floor(G.LANDING.x), z: Math.floor(G.LANDING.z) };
 const groundAt = (dx, dz) => G.heightIn(PAD.x + dx + 0.5 - G.X0, PAD.z + dz + 0.5 - G.Z0);
 
@@ -83,6 +83,9 @@ function furnish(dim, cx, cz) {
     const at = { x: PAD.x + s.dx, y: s.y, z: PAD.z + s.dz }; if (!inChunk(at.x, at.z)) continue;
     try { dim.spawnEntity(s.id, at); } catch (e) { warnOnce("mars-alien", e); }
   }
+  for (const s of T.stocksIn(cx, cz)) {   // 2.17.0: what a town leaves lying about: coltan in the furnaces, redstone in the barrel
+    try { const inv = dim.getBlock(s.at)?.getComponent("minecraft:inventory")?.container; if (inv) for (const [slot, id, n] of s.items) inv.setItem(slot, new ItemStack(id, n)); } catch (e) { warnOnce("mars-stock", e); }
+  }
   for (const h of T.housesIn(cx, cz)) { try { settler?.(dim, h); } catch (e) { warnOnce("mars-town", e); } }
 }
 export const pendingJobs = () => queue.length + (job ? 1 : 0);
@@ -93,7 +96,7 @@ export function ready(x, z, r) {
 }
 
 // ---- going and coming back
-const hover = new Map(), padArmed = new Map(), padTime = new Map();   // hover: player id -> { x, y, z, yaw, t0, hello }
+const hover = new Map();   // hover: player id -> { x, y, z, yaw, t0, hello }
 const say = (p, m) => { try { p.sendMessage(m); } catch {} };
 const bar = (p, m) => { try { p.onScreenDisplay.setActionBar(m); } catch {} };
 const run = (p, c) => { try { p.runCommand(c); } catch {} };
@@ -108,7 +111,7 @@ function goTo(player, dim, x, z, yaw, hello, atY) {
   const built = ready(x, z, 1).done, ground = atY ?? topAt(x, z) + 1.2, y = built ? ground : Math.max(topAt(x, z) + 2, ground);
   const o = { dimension: dim }; if (yaw !== undefined) o.rotation = { x: 0, y: yaw };
   try { player.teleport({ x, y, z }, o); } catch (e) { warnOnce("mars-go", e); return false; }
-  soft(player, 100); padArmed.set(player.id, false); padTime.delete(player.id);   // being PUT on the pad never counts as walking onto it
+  soft(player, 100);
   if (built) { hover.delete(player.id); if (hello) say(player, hello); } else hover.set(player.id, { x, y, z, to: ground, t0: system.currentTick, hello });
   return true;
 }
@@ -121,7 +124,7 @@ export function marsEnter(player, home, cell) {
   if (home) { try { player.setDynamicProperty(HOME_KEY, JSON.stringify(home)); } catch {} } else rememberHome(player);
   const went = cell
     ? goTo(player, dim, PAD.x + C.CELL.dx + 0.5, PAD.z + C.CELL.dz + 0.5, 180, "§8§oYou wake up in a cell. One of the bars feels loose.", C.CELL.y + 0.2)
-    : goTo(player, dim, PAD.x + 0.5, PAD.z + 0.5, 0, "§c§lMARS.§r §7The canyon is south of you. Stand on the §egold pad§7 for 3 seconds to go home.");
+    : goTo(player, dim, PAD.x + 0.5, PAD.z + 0.5, 0, "§c§lMARS.§r §7The canyon is south of you. To get home: coltan in a furnace, then a §bReturn Pad§7 (8 tantalum round 1 redstone).");
   if (!went) return false;
   try { player.setDynamicProperty(ON_KEY, true); } catch {}
   run(player, `fog @s push ${FOG_ID} qol_mars`);
@@ -137,7 +140,7 @@ export function marsGo(player, key) {
   if (T.VARIANTS.includes(key)) {
     const t = T.nearestTown(key, player.location.x, player.location.z);
     if (!t) { say(player, `§7No ${key} town on this map.`); return false; }
-    return goTo(player, dim, t.x + 0.5, t.z + 0.5, undefined, `§7A ${key} town. If it is missing, the land here was built before 2.14.`, t.y + (T.LAYOUTS[key].terraces.find(([a, b]) => a <= 0 && b >= 0)?.[2] ?? 0) + 1.2);
+    return goTo(player, dim, t.x + 0.5, t.z + 0.5, undefined, `§7A ${key} town. If it is missing, the land here was built before 2.14.`, t.y + 1.2);
   }
   if (key === "seam") return goTo(player, dim, G.X0 + G.W - 12.5, G.Z0 + G.HZ / 2 + 0.5, -90, "§7The wrap line is a few steps ahead. Walk east: nothing should change.");
   if (SITES[key]) { const [title, dx, dz, y] = SITES[key]; return goTo(player, dim, PAD.x + dx + 0.5, PAD.z + dz + 0.5, undefined, `§7${title}.`, y + C.DY + 0.2); }
@@ -148,7 +151,7 @@ function leftMars(player) {   // effects and fog off, whatever way he got out (p
   try { player.setDynamicProperty(ON_KEY, false); } catch {}
   run(player, "fog @s remove qol_mars");
   try { player.removeEffect("jump_boost"); } catch {}
-  padArmed.delete(player.id); padTime.delete(player.id); hover.delete(player.id);
+  hover.delete(player.id);
 }
 export function marsLeave(player) {
   if (player.dimension.id !== MARS_ID) { say(player, "§7You are not on Mars."); return false; }
@@ -164,7 +167,6 @@ export function marsLeave(player) {
 }
 
 // ---- on Mars
-const onPad = (l) => Math.abs(l.x - (PAD.x + 0.5)) <= 2.5 && Math.abs(l.z - (PAD.z + 0.5)) <= 2.5 && Math.abs(l.y - (topAt(PAD.x, PAD.z) + 1)) < 1.2;
 function holding(p, h, tick) {
   if (tick % 2 === 0) { try { p.teleport({ x: h.x, y: h.y, z: h.z }); } catch {} }
   if (tick % 20 === 0) soft(p, 100);
@@ -205,14 +207,6 @@ function marsPlayer(p, dim, tick) {
     return;
   }
   if (tick % 40 === 0) { try { p.addEffect("jump_boost", 100, { amplifier: 1, showParticles: false }); } catch {} }
-  if (tick % 5 === 0) {
-    if (!onPad(l)) { padArmed.set(p.id, true); padTime.delete(p.id); }
-    else if (padArmed.get(p.id)) {   // armed only after he has stepped off once, so arriving on the pad does not bounce him home
-      const t = (padTime.get(p.id) ?? 0) + 5; padTime.set(p.id, t);
-      bar(p, `§ehome in ${Math.max(0, Math.ceil((PAD_TICKS - t) / 20))}`);
-      if (t >= PAD_TICKS) marsLeave(p);
-    }
-  }
 }
 export function marsTick(tick) {
   const players = world.getAllPlayers(), there = players.filter((p) => p.dimension.id === MARS_ID);
@@ -226,7 +220,7 @@ export function marsTick(tick) {
   try { buildTick(dim); } catch (e) { warnOnce("mars-build", e); }
   if (tick % 100 === 0) saveBuilt();
 }
-export function marsForget(id) { hover.delete(id); padArmed.delete(id); padTime.delete(id); }
+export function marsForget(id) { hover.delete(id); }
 
 export function initMars() {
   system.afterEvents.scriptEventReceive.subscribe((ev) => {
@@ -236,4 +230,4 @@ export function initMars() {
   });
 }
 // test hook: forget everything in memory (the saved world properties stay)
-export function marsReset() { seam = undefined; regions.clear(); changed.clear(); queue = []; job = undefined; hover.clear(); padArmed.clear(); padTime.clear(); }
+export function marsReset() { seam = undefined; regions.clear(); changed.clear(); queue = []; job = undefined; hover.clear(); }

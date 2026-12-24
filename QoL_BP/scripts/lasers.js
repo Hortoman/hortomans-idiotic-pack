@@ -10,12 +10,20 @@ import { world, system, BlockPermutation } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 
 export const LASERS = { red: "qol:laser_red", green: "qol:laser_green", blue: "qol:laser_blue" };
-const LASER_IDS = Object.values(LASERS), GUN = "qol:alien_gun";
-export const JAM_FUSE = 40, SLOW = 1;   // ticks of red beeping before a jammed gun goes off; a laser slower than this (blocks per tick) is spent
-export const JAM_CHANCE = 0.01, SPEED = 3, TRAIL_STEP = 0.3, AIM_RANGE = 40;
+const GUN = "qol:alien_gun";
+// every beam that gets a trail and a light: the aliens' and the player guns' (2.17.0, lasergun.js)
+const BEAMS = [...Object.entries(LASERS), ["red", "qol:shot_blaster"], ["green", "qol:shot_iron"], ["blue", "qol:shot_copper"], ["red", "qol:shot_gold"]];
+export const JAM_FUSE = 40;
+export const SLOW = 1;   // ticks of red beeping before a jammed gun goes off; a laser slower than this (blocks per tick) is spent
+export const JAM_CHANCE = 0.01;
+export const SPEED = 3;
+export const TRAIL_STEP = 0.3;
+export const AIM_RANGE = 40;
 // 2.7.0 (owner: "add a bloom to the aliens shots so that he is a bit inaccurate ... make sure he can misfire"): every shot is aimed with a random error. BLOOM_DEG = the usual error (a uniform
 // point in a cone of this half-angle, so most shots land near the chest but many pass by), WILD_CHANCE of the shots are a real MISFIRE with a much wider cone.
-export const BLOOM_DEG = 4, WILD_CHANCE = 0.2, WILD_DEG = 16;
+export const BLOOM_DEG = 4;
+export const WILD_CHANCE = 0.2;
+export const WILD_DEG = 16;
 const last = new Map();         // entityId -> last position (for the particle line)
 const lights = new Map();       // entityId -> { dim, x, y, z }   the light block this laser placed
 const seen = new Set();         // lasers already looked at for the jam
@@ -44,7 +52,7 @@ export function lasersTick(tick) {
   const alive = new Set();
   const dims = new Set(); for (const p of world.getAllPlayers()) dims.add(p.dimension);
   for (const dim of dims) {
-    for (const [color, id] of Object.entries(LASERS)) {
+    for (const [color, id] of BEAMS) {
       let list = []; try { list = dim.getEntities({ type: id }); } catch { continue; }
       for (const e of list) {
         alive.add(e.id);

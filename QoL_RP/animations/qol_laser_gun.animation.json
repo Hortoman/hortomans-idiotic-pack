@@ -1,0 +1,40 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.qol_laser_gun.first": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "rotation": [
+            90,
+            60,
+            -40
+          ],
+          "position": [
+            4,
+            10,
+            4
+          ],
+          "scale": 1.4
+        }
+      }
+    },
+    "animation.qol_laser_gun.third": {
+      "loop": true,
+      "bones": {
+        "gun": {
+          "rotation": [
+            90,
+            0,
+            0
+          ],
+          "position": [
+            0,
+            13,
+            -3
+          ]
+        }
+      }
+    }
+  }
+}

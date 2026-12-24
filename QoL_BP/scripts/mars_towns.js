@@ -103,9 +103,10 @@ export function build(t) {
     return { x, z, side, g, x1: x, x2: x + 4, z1: side > 0 ? z : z - 2, z2: side > 0 ? z + 6 : z + 4, step: [x + 2, side > 0 ? z + 7 : z - 3] };
   });
   const road = paths(t, homes, H);
+  const square = { x1: -3, x2: 3, z1: -2, z2: 2, g: t.y };   // 2.17.0: the town's workshop
   for (let dx = -H; dx <= H; dx++) for (let dz = -H; dz <= H; dz++) {
-    const n = land(t, dx, dz), way = road.get(`${dx},${dz}`), home = homes.find((q) => ringOf(q, dx, dz) === 0);
-    const to = home ? home.g : way ?? graded(homes, dx, dz, n.h);
+    const n = land(t, dx, dz), way = road.get(`${dx},${dz}`), home = [...homes, square].find((q) => ringOf(q, dx, dz) === 0);
+    const to = home ? home.g : way ?? graded([...homes, square], dx, dz, n.h);
     const top = home || way !== undefined ? L.floor : n.top;
     for (const [y1, y2, id] of column(n.h, to, top, n.under, home || way !== undefined ? Math.max(n.h, to + 5) : n.h)) box(dx, y1, dz, dx, y2, dz, id);
     if (to === n.h && top !== n.top) one(dx, to, dz, top);
@@ -126,7 +127,13 @@ export function build(t) {
     one(x + 1, f + 1, back, bed(false)); one(x + 2, f + 1, back, bed(true));
     houses.push({ door: { x: t.x + x + 2, y: f + 1, z: t.z + front }, bed: { x: t.x + x + 1, y: f + 1, z: t.z + back }, spawn: { x: t.x + x + 2.5, y: f + 1, z: t.z + z + 2.5 }, kind: KINDS[n % 3] });
   });
-  const town = { boxes, houses, road };
+  const stocks = [];
+  const stock = (dx, dz, id, items) => { one(dx, t.y + 1, dz, id); stocks.push({ at: { x: t.x + dx, y: t.y + 1, z: t.z + dz }, items }); };
+  stock(-2, -1, "furnace", [[0, "qol:coltan_ore", 5], [1, "minecraft:coal", 2]]);
+  stock(2, -1, "furnace", [[0, "qol:coltan_ore", 4], [1, "minecraft:coal", 2]]);
+  stock(2, 1, "barrel", [[0, "minecraft:redstone", 3], [1, "minecraft:coal", 4]]);
+  one(-2, t.y + 1, 1, "crafting_table");
+  const town = { boxes, houses, road, stocks };
   built.set(memo, town);
   return town;
 }
@@ -141,4 +148,5 @@ export function boxesFor(x0, z0) {
   return out;
 }
 export const housesIn = (cx, cz) => townsNear(cx * 16 + 8, cz * 16 + 8, 40).flatMap((t) => build(t).houses).filter((q) => Math.floor(q.spawn.x / 16) === cx && Math.floor(q.spawn.z / 16) === cz);
+export const stocksIn = (cx, cz) => townsNear(cx * 16 + 8, cz * 16 + 8, 40).flatMap((t) => build(t).stocks).filter((q) => Math.floor(q.at.x / 16) === cx && Math.floor(q.at.z / 16) === cz);
 export const deepFor = (x0, z0) => { const t = townsNear(x0 + 8, z0 + 8, 30)[0]; return t ? t.bottom : undefined; };

@@ -118,7 +118,7 @@ export function chainswordTick(tick) {
   }
 }
 export function chainswordForget(id) { const s = flying.get(id); flying.delete(id); try { s?.e.remove(); } catch {} }
-export function giveChain(player, id) { try { bag(player).addItem(new ItemStack(id, 1)); return true; } catch (e) { warnOnce("give-chain", e); return false; } }
+export function giveChain(player, id, n = 1) { try { bag(player).addItem(new ItemStack(id, n)); return true; } catch (e) { warnOnce("give-chain", e); return false; } }
 export function initChainsword() {
   world.afterEvents.itemUse.subscribe((ev) => { try { const id = ev.itemStack?.typeId; if (id === SWORD || id === OUT) use(ev.source, id); } catch (e) { warnOnce("chain-use", e); } });
 }

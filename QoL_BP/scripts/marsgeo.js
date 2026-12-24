@@ -6,7 +6,14 @@ import { HW, HH, RW, RH, H, RIM } from "./mars_data.js";
 
 export const W = 8192, HZ = 4096, X0 = 40960, Z0 = 40960, MARGIN = 384, WEST = 100;   // 22.75 blocks per degree; X0 / Z0 keep clear of older builds and are multiples of 16
 // Owner 2026-12-23: keep it low for loading ("lowest naturally generated point not being much over bedrock"): the deepest ground is a few blocks above y 0, vertical scale 10 per km, thin crust.
-export const BASE_Y = 96, PER_KM = 10, MIN_TOP = 5, MAX_TOP = 440, CRUST = 5, MIN_Y = 0, MAX_Y = 511, ICE_WALL = 40;
+export const BASE_Y = 96;
+export const PER_KM = 10;
+export const MIN_TOP = 5;
+export const MAX_TOP = 440;
+export const CRUST = 5;
+export const MIN_Y = 0;
+export const MAX_Y = 511;
+export const ICE_WALL = 40;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const NOISE_R = W / (2 * Math.PI);
 // noise lives on a cylinder of circumference W, so it has no seam either
@@ -95,6 +102,11 @@ export function strata(rock, mx, y, mz) { const list = STRATA[rock], P = pointOf
 
 // ---- one chunk as blocks: fill boxes [[x1,y1,z1,x2,y2,z2,id]] in dimension coordinates, or undefined when the chunk is off the map.
 // `extra(x0, z0)` may return more boxes (the alien complex) that are filled AFTER the ground.
+// 2.17.0: coltan, MARS ONLY: small veins (2 x 2 x 2 at most) in the rock, at least 3 blocks down; about one vein in every 900 cells of 2 x 2 x 2
+export function coltanAt(x, y, z) {
+  const v = (a, b, c, n) => { let h = Math.imul(a * 374761393 ^ b * 668265263 ^ c * 1274126177 ^ n, 1274126177); h ^= h >>> 13; h = Math.imul(h, 2147483647) ^ (h >>> 16); return (h >>> 0) % 900; };
+  return v(x >> 1, y >> 1, z >> 1, 11) === 0 && v(x, y, z, 29) < 650;
+}
 export function chunkBoxes(cx, cz, extra, deepY) {
   const x0 = cx * 16, z0 = cz * 16;
   if (!inMap(x0 + 8, z0 + 8)) return undefined;
@@ -112,12 +124,12 @@ export function chunkBoxes(cx, cz, extra, deepY) {
   const ids = [""], idx = new Map(), grid = new Uint8Array(256 * H2);
   const num = (id) => { let n = idx.get(id); if (n === undefined) { n = ids.push(id) - 1; idx.set(id, n); } return n; };
   for (const c of cols) {
-    const x = x0 + c.x, z = z0 + c.z, px = Math.abs(c.mx - 0.5 - Math.floor(LANDING.mx)), pz = Math.abs(c.mz - 0.5 - Math.floor(LANDING.mz)), pad = Math.max(px, pz) <= 2;
+    const x = x0 + c.x, z = z0 + c.z;
     for (let y = slab; y <= c.t; y++) {
       const d = c.t - y;
       let id = c.wall ? "packed_ice" : d === 0 && c.g.surf ? c.g.surf : d > 0 && d < 3 && c.g.under ? c.g.under : strata(c.g.rock, c.mx, y, c.mz);
       if (y === slab && (id === "red_sand" || id === "gravel")) id = "red_sandstone";   // nothing that falls at the bottom
-      if (pad && d === 0) id = Math.max(px, pz) <= 1 ? "gold_block" : "quartz_block";
+      if (!c.wall && d >= 3 && y > slab && coltanAt(Math.floor(c.mx), y, Math.floor(c.mz))) id = "qol:coltan_ore";
       grid[((y - slab) * 16 + c.z) * 16 + c.x] = num(id);
     }
   }

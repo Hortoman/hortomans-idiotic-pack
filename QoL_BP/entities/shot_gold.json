@@ -1,0 +1,86 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "qol:shot_gold",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "qol:despawn": {
+        "minecraft:instant_despawn": {}
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "qol_laser"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.15,
+        "height": 0.15
+      },
+      "minecraft:projectile": {
+        "on_hit": {
+          "impact_damage": {
+            "damage": 3,
+            "knockback": true,
+            "semi_random_diff_damage": false,
+            "destroy_on_hit": true
+          },
+          "remove_on_hit": {},
+          "particle_on_hit": {
+            "particle_type": "critical",
+            "num_particles": 6,
+            "on_other_hit": true,
+            "on_entity_hit": true,
+            "on_ground_hit": true
+          }
+        },
+        "hit_sound": "random.fizz",
+        "power": 5.0,
+        "gravity": 0.0,
+        "uncertainty_base": 0.0,
+        "uncertainty_multiplier": 0.0,
+        "anchor": 1,
+        "offset": [
+          0,
+          -0.1,
+          0
+        ],
+        "should_bounce": false,
+        "semi_random_diff_damage": false
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:conditional_bandwidth_optimization": {
+        "default_values": {
+          "max_optimized_distance": 80.0,
+          "max_dropped_ticks": 7,
+          "use_motion_prediction_hints": true
+        }
+      },
+      "minecraft:timer": {
+        "looping": false,
+        "time": 1.5,
+        "time_down_event": {
+          "event": "qol:despawn"
+        }
+      }
+    },
+    "events": {
+      "qol:despawn": {
+        "add": {
+          "component_groups": [
+            "qol:despawn"
+          ]
+        }
+      }
+    }
+  }
+}

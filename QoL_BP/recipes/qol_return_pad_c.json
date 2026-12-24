@@ -1,0 +1,28 @@
+{
+  "format_version": "1.12",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "qol:qol_return_pad_c"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "TTT",
+      "TRT",
+      "TTT"
+    ],
+    "key": {
+      "T": {
+        "item": "qol:tantalum"
+      },
+      "R": {
+        "item": "minecraft:redstone"
+      }
+    },
+    "result": {
+      "item": "qol:return_pad"
+    },
+    "priority": 0
+  }
+}

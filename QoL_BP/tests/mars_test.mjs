@@ -10,7 +10,7 @@ ok(dj.description.identifier === M.MARS_ID && h.min_y === G.MIN_Y && h.min_y + h
 for (const f of [BP + "/biomes/mars.biome.json", RP + "/biomes/mars.client_biome.json", RP + "/fogs/qol_mars_fog.json"]) ok(!!JSON.parse(fs.readFileSync(f)), "parses: " + f.split("/").pop());
 
 let chunkLoaded = true; const cmds = [], msgs = [], dyn = {};
-const mars = { id: M.MARS_ID, getBlock: () => (chunkLoaded ? { getComponent: () => ({ container: { addItem: (i) => items.push(i) } }) } : undefined), spawnEntity: (id, at) => spawned.push([id, at]), runCommand: (c) => cmds.push(c) };
+const mars = { id: M.MARS_ID, getBlock: () => (chunkLoaded ? { getComponent: () => ({ container: { addItem: (i) => items.push(i), setItem: (s, i) => items.push(i) } }) } : undefined), spawnEntity: (id, at) => spawned.push([id, at]), runCommand: (c) => cmds.push(c) };
 const over = { id: "minecraft:overworld", runCommand() {} };
 world.getDimension = (id) => (id === M.MARS_ID ? mars : over);
 world.getDefaultSpawnLocation = () => ({ x: 0, y: 32767, z: 0 });
@@ -25,15 +25,13 @@ ok(M.marsEnter(p) === true && p.dimension === mars, "taken to Mars at once");
 const hoverY = p.location.y; ok(hoverY === M.topAt(pad.x, pad.z) + 2 && p.effects.includes("slow_falling") && p.cmds.some((c) => c.startsWith("fog @s push")), "hovering above the pad while it is built; fog/sky on");
 p.location.y -= 3; run(2); ok(p.location.y === hoverY, "held in place");
 run(200); ok(M.ready(pad.x, pad.z, 1).done && p.location.y === M.topAt(pad.x, pad.z) + 1.2, "set down on the pad when the ground exists");
-ok(cmds.length > 100 && cmds.every((c) => /^fill( -?\d+){6} [a-z_]+$/.test(c) || c === "tickingarea remove " + M.SEAM_AREA), "only plain fill commands");
-ok(cmds.some((c) => c.endsWith("gold_block")), "gold pad built");
-run(100); ok(p.dimension === mars, "standing on the pad after arriving does not send him home");
+ok(cmds.length > 100 && cmds.every((c) => /^fill( -?\d+){6} [a-z_:]+$/.test(c) || c === "tickingarea remove " + M.SEAM_AREA), "only plain fill commands");
+ok(!cmds.some((c) => c.endsWith("quartz_block")) && G.chunkBoxes(pad.x >> 4, pad.z >> 4).boxes.every((b) => !["gold_block", "quartz_block"].includes(b[6])), "no golden platform any more");
 run(4000); M.saveBuilt(); ok(M.ready(pad.x, pad.z, M.RADIUS).done && M.pendingJobs() === 0, "everything " + M.RADIUS + " chunks around gets built");
 const fills = () => cmds.filter((c) => c.startsWith("fill")).length, before = fills(); M.marsReset(); run(50); ok(fills() === before && M.isBuilt(pad.x >> 4, pad.z >> 4), "built chunks are remembered after a restart, nothing rebuilt");
-// pad home
-p.location = { x: pad.x + 8, y: M.topAt(pad.x + 8, pad.z) + 1, z: pad.z }; run(10);
-p.location = { x: pad.x + 0.5, y: M.topAt(pad.x, pad.z) + 1, z: pad.z + 0.5 }; run(M.PAD_TICKS + 10);
-ok(p.dimension === over && p.location.x === 10.5 && p.location.y === 70, "3 s on the pad: back where he left");
+// home (the return pad has its own test)
+run(10); M.marsLeave(p); run(20);
+ok(p.dimension === over && p.location.x === 10.5 && p.location.y === 70, "back where he left");
 ok(p.cmds.includes("fog @s remove qol_mars") && dyn[M.ON_KEY] === false, "cleaned up");
 // the wrap
 M.marsEnter(p); run(200);

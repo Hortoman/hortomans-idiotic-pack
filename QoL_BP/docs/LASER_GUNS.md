@@ -4,7 +4,12 @@
 * Tantalum also builds the Mars -> Earth portal (he thinks a crafted block is best); REMOVE the gold platform.
 * He wants to be asked, with options: recipes for each, where the ore goes, how the portal works.
 
-## His picks (2026-12-24). BUILD AFTER the 2.16.0 fixes.
+## BUILT 2.17.0 (mock-tested only)
+`make_lasers.py` (items, recipes, blocks, shots, hand models, icons), `scripts/lasergun.js`, `scripts/portal.js`; coltan in `marsgeo.js` (`coltanAt`), town workshops in `mars_towns.js` (`stocks`), complex loot and ore in `mars_complex.js`; gold platform removed.
+My choices: the plain Alien Blaster drops from 1 gun alien in 4; a shot per half second at most; a jam takes the gun and hurts you (explosion 1.2, no block damage).
+Unproven: the gun's position in the hand, furnaces/barrels being stocked in the custom dimension, `projectile.owner`, the pad's open-sky read, the beam. Land built before 2.17.0 has no coltan and no town workshop.
+
+## His picks (2026-12-24).
 * Ore: coltan generates on MARS ONLY, but alien structures hold enough to leave: the mine has exposed ore, the settlements have furnaces with it, the complex chambers have it as treasure. (Also make redstone reachable there: the portal needs it.)
 * Guns: same look as the mob's gun. Shaped: `M M M` / `R T .` / `. . .` (M = iron green, copper blue, gold red; R redstone; T tantalum).
 * Portal: a crafted stand-on block, 8 tantalum around 1 redstone. Standing on it, a beam appears over you and takes you home 3 seconds later. Open sky only: does nothing indoors. Removes the gold platform.

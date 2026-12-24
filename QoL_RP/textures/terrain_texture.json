@@ -15,6 +15,12 @@
     },
     "qol_mecca_ring": {
       "textures": "textures/blocks/qol_mecca_ring"
+    },
+    "qol_coltan_ore": {
+      "textures": "textures/blocks/qol_coltan_ore"
+    },
+    "qol_return_pad": {
+      "textures": "textures/blocks/qol_return_pad"
     }
   }
 }

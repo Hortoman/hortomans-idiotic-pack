@@ -209,6 +209,9 @@ const give = (title, sub, fn) => action(`Give me ${title}`, sub, (player) => { l
 const ITEMS_PAGE = page("Give items", "Test items", [
   give("Gilgamesh's chainsword", "Use to throw; use again to lunge, or to call it back", (p) => giveChain(p, SWORD)),
   give("a Broken Hilt", "With a chain and a netherite ingot it makes the chainsword", (p) => giveChain(p, HILT)),
+  give("an Alien Blaster", "The aliens' own gun: half a heart, 1 in 100 jams and explodes", (p) => giveChain(p, "qol:laser_blaster")),
+  give("the three laser guns", "Iron (green, 1 heart), copper (blue, 2), gold (red, 1.5)", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_gun_" + m))[0]),
+  give("coltan and tantalum", "8 coltan ore, 8 tantalum, 1 redstone", (p) => { giveChain(p, "qol:coltan_ore", 8); giveChain(p, "qol:tantalum", 8); return giveChain(p, "minecraft:redstone"); }),
   give("a Kippa", "Wear it on the head", giveKippa),
   give("Glasses", "The atheist's kippa; tames a gun alien", (p) => giveSatanItem(p, "qol:glasses")),
   give("a Mecca block", "Only counts within 10 blocks of Mecca (about x 40, z -21, overworld)", giveMecca),
@@ -217,7 +220,7 @@ const ITEMS_PAGE = page("Give items", "Test items", [
   give("an anthill entrance", "Place it to dig an anthill under it", (p) => { giveEntrance(p); }),
   give("the ant items", "Pheromone, larvae and larval cells", (p) => { giveAntItems(p); }),
 ]);
-const MARS_PAGE = page("Mars", "Needs Minecraft 26.50 or newer. The gold pad or this page brings you back", [
+const MARS_PAGE = page("Mars", "Needs Minecraft 26.50 or newer. A Tantalum Return Pad or this page brings you back", [
   action("Go to Mars", "Builds the landing field first (a few seconds), then takes you there", (player) => { try { marsEnter(player); } catch (e) { warnOnce("mars-go", e); } return "close"; }),
   ...[["stairs", "Jump to the way down"], ["hall", "Jump to the great hall"], ["cell", "Jump to the cells"], ["pharaoh", "Jump to the Pharaoh's room"], ["mines", "Jump to the mines"], ["olympus", "Jump to Olympus Mons"], ["canyon", "Jump to the canyon floor"], ["hellas", "Jump to Hellas basin"], ["pole", "Jump to the north pole"], ["seam", "Jump to the wrap line"]].map(([k, t]) => action(t, "On Mars only", (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-jump", e); } return "close"; })),
   ...["plain", "cliff", "polar", "mountain"].map((k) => action(`Jump to a ${k} alien town`, "Nearest one; on Mars only", (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-town", e); } return "close"; })),

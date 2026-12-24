@@ -90,7 +90,7 @@
         "priority": 9
       },
       "minecraft:loot": {
-        "table": "loot_tables/entities/empty.json"
+        "table": "loot_tables/entities/alien_gun.json"
       },
       "minecraft:tameable": {
         "probability": 1.0,
