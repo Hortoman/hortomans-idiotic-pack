@@ -14,7 +14,7 @@ import { world, system } from "@minecraft/server";
 import { getCfg } from "./config.js";
 import { faithOn, getFaith, onFaithChange } from "./faith.js";
 import { faithDayActive, effectiveDay } from "./days.js";
-import { isKippa } from "./kippa.js";
+import { isKippa, GLASSES } from "./kippa.js";
 import { warnOnce } from "./util.js";
 
 // [effect, amplifier, duration in ticks]; every one is refreshed once a second
@@ -38,13 +38,15 @@ function take(player) {
 }
 const headIsKippa = (p) => { try { const id = p.getComponent("minecraft:equippable")?.getEquipmentSlot("Head")?.getItem()?.typeId; return isKippa(id); } catch { return false; } };
 
+const headIsGlasses = (p) => { try { return p.getComponent("minecraft:equippable")?.getEquipmentSlot("Head")?.getItem()?.typeId === GLASSES; } catch { return false; } };
+
 export function daybuffTick(player, tick) {
   if (tick % 20 !== 0) return;
   try {
     const on = faithOn(getCfg(player));
     const faith = on ? getFaith(player) : null;
     // Kippa absorption (any day, a Jew with the Kippa on his head)
-    if (faith === "jewish" && headIsKippa(player)) {
+    if ((faith === "jewish" && headIsKippa(player)) || (faith === "atheist" && headIsGlasses(player))) {   // 2.14.0: glasses = the atheist's kippa
       if (tick - (kippaAt.get(player.id) ?? -1e9) >= KIPPA_ABSORB.ticks) { kippaAt.set(player.id, tick); try { player.addEffect(KIPPA_ABSORB.effect, KIPPA_ABSORB.ticks, { amplifier: KIPPA_ABSORB.amp, showParticles: false }); } catch (e) { warnOnce("daybuff-kippa", e); } }
     } else kippaAt.delete(player.id);
     const active = on && BASE[faith] && faithDayActive(player, faith) && !(faith === "christian" && broken.get(player.id) === effectiveDay());

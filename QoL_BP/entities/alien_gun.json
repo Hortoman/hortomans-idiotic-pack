@@ -91,6 +91,16 @@
       },
       "minecraft:loot": {
         "table": "loot_tables/entities/empty.json"
+      },
+      "minecraft:tameable": {
+        "probability": 1.0,
+        "tame_items": [
+          "qol:glasses"
+        ],
+        "tame_event": {
+          "event": "qol:tamed",
+          "target": "self"
+        }
       }
     },
     "component_groups": {
@@ -108,6 +118,96 @@
           "fire_affected_by_griefing": false,
           "destroy_affected_by_griefing": false
         }
+      },
+      "qol:colonist": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "qol_nobody"
+              },
+              "max_dist": 1
+            }
+          ]
+        },
+        "minecraft:behavior.hurt_by_target": {
+          "priority": 1,
+          "alert_same_type": true
+        },
+        "minecraft:home": {
+          "restriction_radius": 10,
+          "restriction_type": "random_movement"
+        }
+      },
+      "qol:night": {
+        "minecraft:behavior.go_home": {
+          "priority": 5,
+          "speed_multiplier": 1.0,
+          "interval": 1,
+          "goal_radius": 1.0
+        }
+      },
+      "qol:asleep": {
+        "minecraft:movement": {
+          "value": 0
+        },
+        "minecraft:variant": {
+          "value": 1
+        }
+      },
+      "qol:tamed": {
+        "minecraft:is_tamed": {},
+        "minecraft:type_family": {
+          "family": [
+            "qol_alien",
+            "qol_tamed"
+          ]
+        },
+        "minecraft:persistent": {},
+        "minecraft:sittable": {},
+        "minecraft:behavior.stay_while_sitting": {
+          "priority": 2
+        },
+        "minecraft:behavior.follow_owner": {
+          "priority": 6,
+          "speed_multiplier": 1.0,
+          "start_distance": 8,
+          "stop_distance": 2
+        },
+        "minecraft:behavior.owner_hurt_by_target": {
+          "priority": 1
+        },
+        "minecraft:behavior.owner_hurt_target": {
+          "priority": 2
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 3,
+          "must_see": true,
+          "within_radius": 16,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "monster"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "operator": "!=",
+                    "value": "qol_alien"
+                  }
+                ]
+              },
+              "max_dist": 16
+            }
+          ]
+        }
       }
     },
     "events": {
@@ -115,6 +215,49 @@
         "add": {
           "component_groups": [
             "qol:jammed"
+          ]
+        }
+      },
+      "qol:settle": {
+        "add": {
+          "component_groups": [
+            "qol:colonist"
+          ]
+        }
+      },
+      "qol:night": {
+        "add": {
+          "component_groups": [
+            "qol:night"
+          ]
+        }
+      },
+      "qol:sleep": {
+        "add": {
+          "component_groups": [
+            "qol:asleep"
+          ]
+        }
+      },
+      "qol:wake": {
+        "remove": {
+          "component_groups": [
+            "qol:asleep",
+            "qol:night"
+          ]
+        }
+      },
+      "qol:tamed": {
+        "remove": {
+          "component_groups": [
+            "qol:colonist",
+            "qol:night",
+            "qol:asleep"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:tamed"
           ]
         }
       }

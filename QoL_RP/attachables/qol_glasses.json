@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "qol:glasses",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/attachable/qol_glasses"
+      },
+      "geometry": {
+        "default": "geometry.qol_glasses"
+      },
+      "render_controllers": [
+        "controller.render.qol_glasses"
+      ]
+    }
+  }
+}

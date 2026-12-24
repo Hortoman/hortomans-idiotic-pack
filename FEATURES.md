@@ -98,6 +98,13 @@ Not timed: it generates with the world in plains, deserts and savannas (new chun
 
 ---
 
+### Alien towns and pets (2.14.0, untested in game)
+Four kinds of town on Mars (plain, cliff, polar, mountain), 6 to 10 houses each, one-block doors that fold down for aliens. Aliens on Mars ignore you until hit and go to bed at night. Tame a gun alien with **glasses**, a dome alien with a **Kippa**, a cat alien with a **Dead Bat**; tap a pet to make it wait. A pet gun alien shoots monsters, straighter, and never jams. **Glasses** (2 sticks + 2 glass): an atheist gets the Kippa's two golden hearts, and everyone who puts them on is a nerd idiot (+10).
+
+![alien towns](images/mars_towns.png)
+
+*A drawing made from the script's own build data, not a screenshot.*
+
 ## 3. Items and crafting (crafting table)
 
 | Item | Recipe | Effect |

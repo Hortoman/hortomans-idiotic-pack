@@ -31,6 +31,9 @@
     },
     "totem": {
       "textures": "textures/items/totem"
+    },
+    "qol_glasses": {
+      "textures": "textures/items/qol_glasses"
     }
   }
 }

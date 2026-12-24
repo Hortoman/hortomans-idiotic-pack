@@ -17,6 +17,8 @@ import { warnOnce } from "./util.js";
 
 export const KIPPA = "qol:kippa";   // 2.6.0: ONE dyeable item (leather-helmet pattern, see make_kippa.py); the 16 colour items of 2.1.28 are erased
 export const isKippa = (id) => id === KIPPA;
+export const GLASSES = "qol:glasses";   // 2.14.0: the atheist's kippa (scripts/aliens.js, daybuff.js)
+const isHeadItem = (id) => id === KIPPA || id === GLASSES;
 export const KIPPA_IDIOT = 10;
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
 const sabbathNow = () => faithRowActive(FAITH_EVENTS.find((r) => r.faith === "jewish"));   // pure calendar: Saturday + sunlit window
@@ -62,7 +64,7 @@ export function equipKippa(player) {
   if (!eq) return false;
   const hand = eq.getEquipmentSlot("Mainhand"), head = eq.getEquipmentSlot("Head");
   const h = hand.getItem();
-  if (!h || !isKippa(h.typeId)) return false;
+  if (!h || !isHeadItem(h.typeId)) return false;
   const old = head.getItem();
   head.setItem(h);
   if (old) hand.setItem(old); else hand.setItem(undefined);
@@ -70,6 +72,6 @@ export function equipKippa(player) {
 }
 export function initKippa() {
   world.afterEvents.itemUse.subscribe((e) => {
-    try { if (isKippa(e.itemStack?.typeId)) equipKippa(e.source); } catch (err) { warnOnce("kippa-equip", err); }
+    try { if (isHeadItem(e.itemStack?.typeId)) equipKippa(e.source); } catch (err) { warnOnce("kippa-equip", err); }
   });
 }

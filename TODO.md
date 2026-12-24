@@ -8,11 +8,14 @@ How this works: every pending feature, task and question lives here. Write your 
   **Your answer:** yes, crafting works. (Removed in 2.13.0.)
 * DONE, step 3: 2.13.0. The tower generates with the world, the pit is dug layer by layer with the surface riding down, roof-entry houses ring the rim. The houses have no beds or villagers: do you want villagers in them?
   **Your answer:**
-* **NEXT, step 4: aliens.** Alien towns on Mars: cliff-face, plain, polar and mountain variants, houses they can walk into, iron trapdoors with pressure plates as doors for one-block creatures. On Mars aliens are neutral, sleep in beds and keep to their houses, turn hostile when attacked. Tame: gun alien with **glasses**, dome alien with the **kippah**, cat alien with a **dead bat** (my reading of "respectively"); tamed ones can be told to wait, like dogs and cats. Includes the glasses (2 sticks + 2 glass; atheist version of the kippah, same boost; nerd-idiot points; a tamed gun alien aims better and never jams).
+* DONE, step 4: 2.14.0. Alien towns, neutral colonists, beds, taming, waiting, glasses. The doors are worked by script (a pressure plate would shut a trapdoor, not open it).
+* **NEXT: the mob design process.** I develop one mob (Humbaba first), you give pointers.
 * **Then: the mob process.** I develop one mob and you give ideas; I make a couple of tentative versions, you point at the best direction. When the process is good it becomes the baseline. (Humbaba sheet and notes below.)
 * Later: test world, POLISH, then new content.
 
 ## Waiting on you
+00. **Test 2.14.0** (alien towns): top of `QoL_BP/docs/PENDING.md`.
+   Your answer / results:
 0. **Test 2.13.0** (Babel): the list is at the top of `QoL_BP/docs/PENDING.md`.
    Your answer / results:
 1. **Test 2.11.0** (best in a NEW world): the list is at the top of `QoL_BP/docs/PENDING.md`.
@@ -67,6 +70,7 @@ The atheist version of the kippah: same boost. Can be used to tame a gun alien (
 * **The allegory of the cave** (his new idea, 2026-12-22; no details yet).
 
 ## Done
+- 2.14.0: alien towns on Mars, pets, glasses. Untested in game.
 - 2.13.0: Babel generates with the world, layered pit, rim houses; Crafting page removed. Untested in game.
 - 2.12.0: menus split into Options and Cheats. Untested in game.
 - 2.11.0: flat continuous Mars, the Tomb of the Iron Pharaoh, abduction cell, small fixes. Untested in game.

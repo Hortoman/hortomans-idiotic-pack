@@ -1,0 +1,48 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.qol_alien_gun.sit": {
+      "loop": true,
+      "bones": {
+        "torso": {
+          "position": [
+            0,
+            -3,
+            0
+          ]
+        },
+        "legR": {
+          "rotation": [
+            -90,
+            0,
+            0
+          ]
+        },
+        "legL": {
+          "rotation": [
+            -90,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.qol_alien_gun.sleep": {
+      "loop": true,
+      "bones": {
+        "torso": {
+          "rotation": [
+            -90,
+            0,
+            0
+          ],
+          "position": [
+            0,
+            -2,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

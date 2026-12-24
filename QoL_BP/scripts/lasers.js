@@ -68,6 +68,7 @@ export function lasersTick(tick) {
   for (const id of slow.keys()) if (!alive.has(id)) slow.delete(id);
 }
 
+const isTamed = (e) => { try { return !!e.getComponent("minecraft:type_family")?.hasTypeFamily("qol_tamed"); } catch { return false; } };
 // a laser that has just appeared: if the gun alien shot it, 5 % of the time it jams
 function jamCheck(laser, dim) {
   if (laser.typeId !== LASERS.red) return false;
@@ -79,7 +80,7 @@ function jamCheck(laser, dim) {
   if (!owner) return false;
   const has = (t) => { try { return owner.hasTag(t); } catch { return false; } };
   if (has("qol_jammed")) { try { laser.remove(); } catch {} return true; }   // a jammed gun fires nothing more
-  if (has("qol_tamed") || Math.random() >= JAM_CHANCE) return false;          // glasses: a tamed gun alien never jams
+  if (has("qol_tamed") || isTamed(owner) || Math.random() >= JAM_CHANCE) return false;          // glasses: a tamed gun alien never jams
   try { owner.addTag("qol_jammed"); owner.triggerEvent("qol:jam"); } catch (e) { warnOnce("laser-jam-event", e); }
   try { laser.remove(); } catch { /* already gone */ }
   try { dim.spawnParticle("minecraft:basic_smoke_particle", owner.location); } catch {}
@@ -121,10 +122,11 @@ function aim(laser, dim) {
   if (!owner) return;
   const o = owner.location, from = { x: o.x, y: o.y + 0.4, z: o.z };
   let target, best = AIM_RANGE;
-  for (const p of dim.getPlayers({ location: o, maxDistance: AIM_RANGE })) { const d = Math.hypot(p.location.x - o.x, p.location.y - o.y, p.location.z - o.z); if (d < best) { best = d; target = p; } }
+  const tamed = isTamed(owner);   // 2.14.0: a pet (glasses) shoots monsters, and straighter
+  for (const p of tamed ? dim.getEntities({ families: ["monster"], excludeFamilies: ["qol_alien"], location: o, maxDistance: AIM_RANGE }) : dim.getPlayers({ location: o, maxDistance: AIM_RANGE })) { const d = Math.hypot(p.location.x - o.x, p.location.y - o.y, p.location.z - o.z); if (d < best) { best = d; target = p; } }
   if (!target) return;
   const t = target.location, dx = t.x - from.x, dy = t.y + 1.0 - from.y, dz = t.z - from.z, d = Math.hypot(dx, dy, dz) || 1;
-  const dir = bloom({ x: dx / d, y: dy / d, z: dz / d }, Math.random() < WILD_CHANCE ? WILD_DEG : BLOOM_DEG);
+  const dir = bloom({ x: dx / d, y: dy / d, z: dz / d }, tamed ? 1 : Math.random() < WILD_CHANCE ? WILD_DEG : BLOOM_DEG);
   const v = { x: dir.x * SPEED, y: dir.y * SPEED, z: dir.z * SPEED };
   laser.teleport({ x: from.x + (dx / d) * 0.8, y: from.y + (dy / d) * 0.8, z: from.z + (dz / d) * 0.8 });
   const proj = laser.getComponent("minecraft:projectile");

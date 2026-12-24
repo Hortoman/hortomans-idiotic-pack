@@ -17,10 +17,10 @@ PROFILES = {
     # the queen: stationary, script-driven (eggs, hunger tantrum); her model sits off-centre in Mob Forge, so it is recentred on import
     "ant_queen": dict(kind="queen", family=["qol_ant", "arthropod"], health=150, damage=0, speed=0.0, box=(2.4, 2.7), carry=False, scale=1.0, center=True),
     # 2.5.0: the three aliens (ranged, each fires its own colour of laser; the gun one jams and explodes 1% of the time, see scripts/lasers.js) and the tree lurker
-    "alien_gun": dict(kind="alien", family=["qol_alien", "monster"], health=10, damage=2, speed=0.28, box=(0.35, 0.65), scale=0.55, laser="qol:laser_red", jam=True),
+    "alien_gun": dict(kind="alien", tame="qol:glasses", family=["qol_alien", "monster"], health=10, damage=2, speed=0.28, box=(0.35, 0.65), scale=0.55, laser="qol:laser_red", jam=True),
     # 2.6.0 (owner: "only the gun alien should shoot lasers"): the dome alien is a slow tough MELEE brute, the cat alien a fast frail MELEE biter
-    "alien_dome": dict(kind="alien", family=["qol_alien", "monster"], health=16, damage=3, speed=0.22, box=(0.4, 0.7), scale=0.55),
-    "alien_cat": dict(kind="alien", family=["qol_alien", "monster"], health=8, damage=2, speed=0.36, box=(0.4, 0.75), scale=0.5),
+    "alien_dome": dict(kind="alien", tame="qol:kippa", family=["qol_alien", "monster"], health=16, damage=3, speed=0.22, box=(0.4, 0.7), scale=0.55),
+    "alien_cat": dict(kind="alien", tame="qol:dead_bat", family=["qol_alien", "monster"], health=8, damage=2, speed=0.36, box=(0.4, 0.75), scale=0.5),
     # 2.6.0 (owner: "i want it to be a hit with a lot of knockback like golems ... it needs to shove you"): the lurkers ATTACK; scripts/lurkers.js launches whoever they hit
     "tree_lurker": dict(kind="lurker", family=["qol_lurker", "monster"], health=60, damage=3, speed=0.2, box=(1.3, 5.0), scale=1.0),
     # 2.7.0: the ROCK TROLL (stone-faced lurker, ambushes miners); the model is replaced by the one built from the owner's picture (see HANDOFF v2.7.0)
@@ -34,6 +34,40 @@ def write(path, data, binary=False):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "wb" if binary else "w") as f:
         f.write(data) if binary else json.dump(data, f, indent=2)
+
+def alien_social(c, groups, events, p):
+    """2.14.0, docs/ALIENS.md: neutral colonists on Mars (scripts/aliens.js sends the events), beds at night, and the game's own pet components."""
+    nobody = {"priority": 2, "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "qol_nobody"}, "max_dist": 1}]}
+    c["minecraft:tameable"] = {"probability": 1.0, "tame_items": [p["tame"]], "tame_event": {"event": "qol:tamed", "target": "self"}}
+    groups["qol:colonist"] = {"minecraft:behavior.nearest_attackable_target": nobody,
+                              "minecraft:behavior.hurt_by_target": {"priority": 1, "alert_same_type": True},
+                              "minecraft:home": {"restriction_radius": 10, "restriction_type": "random_movement"}}
+    groups["qol:night"] = {"minecraft:behavior.go_home": {"priority": 5, "speed_multiplier": 1.0, "interval": 1, "goal_radius": 1.0}}
+    groups["qol:asleep"] = {"minecraft:movement": {"value": 0}, "minecraft:variant": {"value": 1}}
+    groups["qol:tamed"] = {
+        "minecraft:is_tamed": {}, "minecraft:type_family": {"family": ["qol_alien", "qol_tamed"]}, "minecraft:persistent": {},
+        "minecraft:sittable": {}, "minecraft:behavior.stay_while_sitting": {"priority": 2},
+        "minecraft:behavior.follow_owner": {"priority": 6, "speed_multiplier": 1.0, "start_distance": 8, "stop_distance": 2},
+        "minecraft:behavior.owner_hurt_by_target": {"priority": 1}, "minecraft:behavior.owner_hurt_target": {"priority": 2},
+        "minecraft:behavior.nearest_attackable_target": {"priority": 3, "must_see": True, "within_radius": 16, "entity_types": [{"filters": {"all_of": [
+            {"test": "is_family", "subject": "other", "value": "monster"}, {"test": "is_family", "subject": "other", "operator": "!=", "value": "qol_alien"}]}, "max_dist": 16}]}}
+    add = lambda *g: {"add": {"component_groups": list(g)}}
+    drop = lambda *g: {"remove": {"component_groups": list(g)}}
+    events.update({"qol:settle": add("qol:colonist"), "qol:night": add("qol:night"), "qol:sleep": add("qol:asleep"), "qol:wake": drop("qol:asleep", "qol:night"),
+                   "qol:tamed": {**drop("qol:colonist", "qol:night", "qol:asleep"), **add("qol:tamed")}})
+
+def alien_poses(name, ce):
+    """Sitting and lying-asleep poses for the three aliens (client entity + animations/qol_<name>.pose.animation.json)."""
+    g = json.load(open(os.path.join(RP, "models", "entity", f"{name}.geo.json")))["minecraft:geometry"][0]["bones"]
+    hip = next(b for b in g if b["name"] == "torso")["pivot"][1]
+    legs = [b["name"] for b in g if b["name"].startswith("leg")]
+    write(os.path.join(RP, "animations", f"qol_{name}.pose.animation.json"), {"format_version": "1.8.0", "animations": {
+        f"animation.qol_{name}.sit": {"loop": True, "bones": {"torso": {"position": [0, -(hip - 1), 0]}, **{l: {"rotation": [-90, 0, 0]} for l in legs}}},
+        f"animation.qol_{name}.sleep": {"loop": True, "bones": {"torso": {"rotation": [-90, 0, 0], "position": [0, -(hip - 2), 0]}}}}})
+    d = ce["minecraft:client_entity"]["description"]
+    d["animations"].update({"sit": f"animation.qol_{name}.sit", "sleep": f"animation.qol_{name}.sleep"})
+    a = [x for x in d["scripts"]["animate"] if not (isinstance(x, dict) and ("sit" in x or "sleep" in x))]
+    d["scripts"]["animate"] = a + [{"sit": "query.is_sitting"}, {"sleep": "query.variant == 1"}]
 
 def bp_entity(name, p):
     ident = f"qol:{name}"
@@ -113,6 +147,8 @@ def bp_entity(name, p):
             groups["qol:jammed"] = {"minecraft:mark_variant": {"value": 1}, "minecraft:explode": {"fuse_length": 2.0, "fuse_lit": True, "power": 1.2, "max_resistance": 3, "causes_fire": False, "breaks_blocks": False, "fire_affected_by_griefing": False, "destroy_affected_by_griefing": False}}
             events["qol:jam"] = {"add": {"component_groups": ["qol:jammed"]}}
         c["minecraft:loot"] = {"table": "loot_tables/entities/empty.json"}
+    if p["kind"] == "alien":
+        alien_social(c, groups, events, p)
     if p["kind"] == "lurker":   # 2.6.0: hostile giant. Its hit does `damage` and scripts/lurkers.js launches the victim like an iron golem does (big knockback, NO feather falling)
         c.pop("minecraft:behavior.float", None)
         c["minecraft:behavior.random_stroll"] = {"priority": 6, "speed_multiplier": 0.6}
@@ -223,6 +259,7 @@ def convert_spec(spec):
         write(os.path.join(RP, "render_controllers", f"qol_{name}.json"), {"format_version": "1.10.0", "render_controllers": {ctl: {
             "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"],
             "overlay_color": {"r": "1.0", "g": "0.0", "b": "0.0", "a": "query.mark_variant == 1 ? (math.mod(math.floor(query.life_time * 8), 2) == 1 ? 0.9 : 0.35) : 0.0"}}}})
+    if prof["kind"] == "alien": alien_poses(name, ce)
     write(os.path.join(RP, "entity", f"{name}.entity.json"), ce)
     png = base64.b64decode(spec["texture"]["png"].split(",", 1)[1])
     write(os.path.join(RP, "textures", "entity", f"qol_{name}.png"), png, binary=True)

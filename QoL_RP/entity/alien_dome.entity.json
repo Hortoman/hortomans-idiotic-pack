@@ -13,12 +13,20 @@
         "default": "geometry.qol_alien_dome"
       },
       "animations": {
-        "walk": "animation.qol_alien_dome.walk"
+        "walk": "animation.qol_alien_dome.walk",
+        "sit": "animation.qol_alien_dome.sit",
+        "sleep": "animation.qol_alien_dome.sleep"
       },
       "scripts": {
         "animate": [
           {
             "walk": "query.modified_move_speed > 0.01"
+          },
+          {
+            "sit": "query.is_sitting"
+          },
+          {
+            "sleep": "query.variant == 1"
           }
         ],
         "scale": "0.55"

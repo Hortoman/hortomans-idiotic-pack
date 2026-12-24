@@ -207,6 +207,7 @@ const FAITH_PAGE = page("Change religion", "Set your faith and circumcision", [
 const give = (title, sub, fn) => action(`Give me ${title}`, sub, (player) => { let ok = false; try { ok = fn(player) !== false; } catch (e) { warnOnce("give", e); } try { player.sendMessage(ok ? `§aYou got ${title}.` : "§cCould not give the item."); } catch {} return "close"; });
 const ITEMS_PAGE = page("Give items", "Test items", [
   give("a Kippa", "Wear it on the head", giveKippa),
+  give("Glasses", "The atheist's kippa; tames a gun alien", (p) => giveSatanItem(p, "qol:glasses")),
   give("a Mecca block", "Only counts within 10 blocks of Mecca (about x 40, z -21, overworld)", giveMecca),
   give("a Dead Bat", "Craft with a Foreskin into a Dark Pact", (p) => giveSatanItem(p, DEAD_BAT)),
   give("a Dark Pact", "Eat it to become Satanist", (p) => giveSatanItem(p, DARK_PACT)),
@@ -216,6 +217,7 @@ const ITEMS_PAGE = page("Give items", "Test items", [
 const MARS_PAGE = page("Mars", "Needs Minecraft 26.50 or newer. The gold pad or this page brings you back", [
   action("Go to Mars", "Builds the landing field first (a few seconds), then takes you there", (player) => { try { marsEnter(player); } catch (e) { warnOnce("mars-go", e); } return "close"; }),
   ...[["stairs", "Jump to the way down"], ["hall", "Jump to the great hall"], ["cell", "Jump to the cells"], ["pharaoh", "Jump to the Pharaoh's room"], ["mines", "Jump to the mines"], ["olympus", "Jump to Olympus Mons"], ["canyon", "Jump to the canyon floor"], ["hellas", "Jump to Hellas basin"], ["pole", "Jump to the north pole"], ["seam", "Jump to the wrap line"]].map(([k, t]) => action(t, "On Mars only", (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-jump", e); } return "close"; })),
+  ...["plain", "cliff", "polar", "mountain"].map((k) => action(`Jump to a ${k} alien town`, "Nearest one; on Mars only", (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-town", e); } return "close"; })),
   action("Come home", "Back to where you left from", (player) => { try { marsLeave(player); } catch (e) { warnOnce("mars-home", e); } return "close"; }),
 ]);
 const BABEL_PAGE = page("Babel", "The Tower of Babel", [

@@ -11,6 +11,7 @@ import { world, system, ItemStack } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import * as G from "./marsgeo.js";
 import * as C from "./mars_complex.js";
+import * as T from "./mars_towns.js";
 
 export const MARS_ID = "qol:mars", FOG_ID = "qol:mars_fog", BUILT_KEY = "qol:mars3_", HOME_KEY = "qol:mars_home", ON_KEY = "qol:on_mars";
 export const RADIUS = 5, CMDS_PER_TICK = 200, PAD_TICKS = 60, HOVER_LIMIT = 1200, SEAM_NEAR = 200, SEAM_AREA = "qolmarsseam";
@@ -60,7 +61,7 @@ export function buildTick(dim) {
     const i = queue.findIndex((q) => !isBuilt(q.cx, q.cz) && loaded(dim, q.cx, q.cz));
     if (i < 0) return;
     const [q] = queue.splice(i, 1), x0 = q.cx * 16, z0 = q.cz * 16;
-    const c = G.chunkBoxes(q.cx, q.cz, (a, b) => C.boxesFor(a, b, PAD, groundAt), C.deepFor(x0, z0, PAD));
+    const c = G.chunkBoxes(q.cx, q.cz, (a, b) => [...C.boxesFor(a, b, PAD, groundAt), ...T.boxesFor(a, b)], Math.min(C.deepFor(x0, z0, PAD) ?? 1e9, T.deepFor(x0, z0) ?? 1e9));
     if (!c) return;
     job = { cx: q.cx, cz: q.cz, boxes: c.boxes, at: 0, failed: 0 };
   }
@@ -69,7 +70,9 @@ export function buildTick(dim) {
   }
   if (job.at >= job.boxes.length) { setBuilt(job.cx, job.cz); try { furnish(dim, job.cx, job.cz); } catch (e) { warnOnce("mars-furnish", e); } job = undefined; }
 }
-// chests and aliens of the complex that stand in this chunk (a chunk is built once, so this happens once)
+let settler;   // aliens.js hands in how a house gets its alien (it imports this file, so not the other way round)
+export const onHouse = (fn) => { settler = fn; };
+// chests and aliens of the complex and of the towns that stand in this chunk (a chunk is built once, so this happens once)
 function furnish(dim, cx, cz) {
   const inChunk = (x, z) => Math.floor(x / 16) === cx && Math.floor(z / 16) === cz;
   for (const c of C.chests) {
@@ -80,6 +83,7 @@ function furnish(dim, cx, cz) {
     const at = { x: PAD.x + s.dx, y: s.y, z: PAD.z + s.dz }; if (!inChunk(at.x, at.z)) continue;
     try { dim.spawnEntity(s.id, at); } catch (e) { warnOnce("mars-alien", e); }
   }
+  for (const h of T.housesIn(cx, cz)) { try { settler?.(dim, h); } catch (e) { warnOnce("mars-town", e); } }
 }
 export const pendingJobs = () => queue.length + (job ? 1 : 0);
 export function ready(x, z, r) {
@@ -130,6 +134,11 @@ export const SITES = { stairs: ["The way down", -2, 22, 185], hall: ["The great 
 export function marsGo(player, key) {
   const dim = marsDim();
   if (!dim || player.dimension.id !== MARS_ID) { say(player, "§7Go to Mars first."); return false; }
+  if (T.VARIANTS.includes(key)) {
+    const t = T.nearestTown(key, player.location.x, player.location.z);
+    if (!t) { say(player, `§7No ${key} town on this map.`); return false; }
+    return goTo(player, dim, t.x + 0.5, t.z + 0.5, undefined, `§7A ${key} town. If it is missing, the land here was built before 2.14.`, t.y + (T.LAYOUTS[key].terraces.find(([a, b]) => a <= 0 && b >= 0)?.[2] ?? 0) + 1.2);
+  }
   if (key === "seam") return goTo(player, dim, G.X0 + G.W - 12.5, G.Z0 + G.HZ / 2 + 0.5, -90, "§7The wrap line is a few steps ahead. Walk east: nothing should change.");
   if (SITES[key]) { const [title, dx, dz, y] = SITES[key]; return goTo(player, dim, PAD.x + dx + 0.5, PAD.z + dz + 0.5, undefined, `§7${title}.`, y + C.DY + 0.2); }
   const [title, lat, lon] = SPOTS[key], p = G.place(lat, lon);
