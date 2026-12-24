@@ -1,0 +1,26 @@
+{
+  "format_version": "1.12",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "qol:qol_chainsword_c"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "qol:broken_hilt"
+      },
+      {
+        "item": "minecraft:chain"
+      },
+      {
+        "item": "minecraft:netherite_ingot"
+      }
+    ],
+    "result": {
+      "item": "qol:gilgamesh_chainsword"
+    },
+    "priority": 0
+  }
+}

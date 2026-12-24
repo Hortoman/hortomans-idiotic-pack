@@ -8,7 +8,10 @@ His words: I develop one mob and he gives ideas; a couple of tentative versions;
 4. **He points.** Mix and match allowed. Iterate on one.
 5. **Build:** mobspec (opens in Mob Forge), then entity, animation, behaviour.
 
-## Humbaba, round 1: `images/humbaba_round1.png`
+## Gilgamesh's chainsword, round 1: `images/chainsword_round1.png`
+A sickle sword, B great blade (in the pack now), C toothed chain-sword. Waiting for his pick. Details: docs/CHAINSWORD.md.
+
+## Humbaba (POSTPONED 2026-12-24: "humbaba later"), round 1: `images/humbaba_round1.png`
 What he gave: green giant with a head of two tilted cubes turning opposite ways (moving viscera); his sheet `images/refs_humbaba_phase1_2.jpg` (dark, horned, ribs, yellow eyes); phases Immortal / Flayed / Demon; statue woken by lightning.
 From the sources: guardian of the Cedar Forest appointed by Enlil; Babylonian clay masks draw his face as coiled entrails (divination); seven radiances (melammu) protect him and are taken from him before he dies; voice is flood, speech fire, breath death.
 * **A, the sheet:** faithful to his picture, 4.7 blocks.

@@ -34,6 +34,15 @@
     },
     "qol_glasses": {
       "textures": "textures/items/qol_glasses"
+    },
+    "qol_chainsword": {
+      "textures": "textures/items/qol_chainsword"
+    },
+    "qol_chainsword_out": {
+      "textures": "textures/items/qol_chainsword_out"
+    },
+    "qol_broken_hilt": {
+      "textures": "textures/items/qol_broken_hilt"
     }
   }
 }

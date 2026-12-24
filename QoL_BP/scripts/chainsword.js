@@ -1,0 +1,114 @@
+// FOR CLAUDE: read ../HANDOFF.md and docs/CHAINSWORD.md first. GILGAMESH'S CHAINSWORD (2.15.0, owner 2026-12-23): "trident-like (swing or throw), joined to the player by a visible leash;
+// use again after throwing = lunge to the weapon; if it already hit the ground, it flies back to you instead."
+// The item never leaves the hand: throwing swaps it for `qol:chainsword_out` (the chain), coming back swaps it again, so there is always exactly one. NOT TESTED IN GAME.
+import { world, system, ItemStack } from "@minecraft/server";
+import { warnOnce } from "./util.js";
+
+export const SWORD = "qol:gilgamesh_chainsword", OUT = "qol:chainsword_out", THROWN = "qol:chainsword_thrown";
+export const HILT = "qol:broken_hilt";
+export const SPEED = 1.6, BACK_SPEED = 1.8, GRAVITY = 0.03, CHAIN = 24, DAMAGE = 10, HIT_R = 1.1, LUNGE_TICKS = 25, GIVE_UP = 600;
+export const flying = new Map();   // player id -> { e, mode: "out" | "mob" | "ground" | "back" | "lunge", pos, vel, target, hit, t0 }
+
+const add = (a, b, k = 1) => ({ x: a.x + b.x * k, y: a.y + b.y * k, z: a.z + b.z * k });
+const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+const len = (a) => Math.hypot(a.x, a.y, a.z);
+const chest = (p) => ({ x: p.location.x, y: p.location.y + 1.1, z: p.location.z });
+const bag = (p) => p.getComponent("minecraft:inventory").container;
+const sound = (dim, id, at, pitch = 1) => { try { dim.runCommand(`playsound ${id} @a ${at.x.toFixed(1)} ${at.y.toFixed(1)} ${at.z.toFixed(1)} 1 ${pitch}`); } catch {} };
+const rotOf = (v) => ({ x: (-Math.atan2(v.y, Math.hypot(v.x, v.z)) * 180) / Math.PI, y: (Math.atan2(-v.x, v.z) * 180) / Math.PI });
+
+// swap the first stack of `from` (the held slot first) for one `to`
+export function swap(player, from, to) {
+  const c = bag(player), held = player.selectedSlotIndex ?? 0;
+  for (const i of [held, ...Array(c.size).keys()]) if (c.getItem(i)?.typeId === from) { c.setItem(i, new ItemStack(to, 1)); return true; }
+  return false;
+}
+export function retrieve(player) {
+  const s = flying.get(player.id); flying.delete(player.id);
+  try { s?.e.remove(); } catch {}
+  if (swap(player, OUT, SWORD)) sound(player.dimension, "item.trident.return", player.location);
+}
+export function throwSword(player) {
+  if (flying.has(player.id) || !swap(player, SWORD, OUT)) return false;
+  const dir = player.getViewDirection(), pos = add(player.getHeadLocation(), dir, 0.8), vel = { x: dir.x * SPEED, y: dir.y * SPEED, z: dir.z * SPEED };
+  let e; try { e = player.dimension.spawnEntity(THROWN, pos); } catch (err) { warnOnce("chain-spawn", err); swap(player, OUT, SWORD); return false; }
+  flying.set(player.id, { e, dim: player.dimension.id, mode: "out", pos, vel, hit: new Set(), t0: system.currentTick });
+  sound(player.dimension, "item.trident.throw", pos, 0.8);
+  return true;
+}
+function lunge(player, s) {
+  const d = sub(s.pos, player.location), flat = Math.hypot(d.x, d.z);
+  const h = Math.min(4, flat * 0.22), v = Math.max(0.25, Math.min(1.4, d.y * 0.12 + 0.45)), dx = flat ? d.x / flat : 0, dz = flat ? d.z / flat : 0;
+  try { player.applyKnockback(dx, dz, h, v); }
+  catch { try { player.applyKnockback({ x: dx * h, z: dz * h }, v); } catch (e) { warnOnce("chain-lunge", e); } }
+  try { player.addEffect("slow_falling", 50, { showParticles: false }); } catch {}
+  s.mode = "lunge"; s.t0 = system.currentTick;
+  sound(player.dimension, "item.trident.riptide_1", player.location);
+}
+/** The item was used. Returns what happened. */
+export function use(player, id) {
+  if (id === SWORD) return throwSword(player) ? "thrown" : "no";
+  if (id !== OUT) return "no";
+  const s = flying.get(player.id);
+  if (!s) { retrieve(player); return "restored"; }   // the world was reloaded, or the chain was picked up again
+  if (s.mode === "ground") { s.mode = "back"; s.hit.clear(); return "back"; }
+  if (s.mode === "out" || s.mode === "mob") { lunge(player, s); return "lunge"; }
+  return "busy";
+}
+
+function victim(dim, at, player, s) {
+  let list = []; try { list = dim.getEntities({ location: { x: at.x, y: at.y - 0.8, z: at.z }, maxDistance: HIT_R }); } catch {}
+  return list.find((t) => t.id !== player.id && !s.hit.has(t.id) && !["minecraft:item", "minecraft:xp_orb", THROWN].includes(t.typeId) && !t.typeId.startsWith("qol:laser") && !t.getComponent("minecraft:is_tamed"));
+}
+function strike(player, t, s) {
+  s.hit.add(t.id);
+  try { t.applyDamage(DAMAGE, { cause: "entityAttack", damagingEntity: player }); } catch (e) { warnOnce("chain-hit", e); }
+}
+const solid = (dim, p) => { try { const b = dim.getBlock({ x: Math.floor(p.x), y: Math.floor(p.y), z: Math.floor(p.z) }); return !!b && !b.isAir && !b.isLiquid; } catch { return false; } };
+function fly(player, dim, s) {
+  s.vel.y -= GRAVITY;
+  const steps = Math.max(1, Math.ceil(len(s.vel) / 0.4));
+  for (let i = 0; i < steps; i++) {
+    const next = add(s.pos, s.vel, 1 / steps);
+    if (solid(dim, next)) { s.mode = "ground"; sound(dim, "item.trident.hit_ground", s.pos); return; }
+    s.pos = next;
+    const t = victim(dim, s.pos, player, s);
+    if (t) { strike(player, t, s); s.mode = "mob"; s.target = t; sound(dim, "item.trident.hit", s.pos); return; }
+  }
+  if (len(sub(s.pos, chest(player))) > CHAIN) { s.vel.x = 0; s.vel.z = 0; s.vel.y = Math.min(s.vel.y, 0); }   // end of the chain: it drops
+}
+export function step(player, s, tick) {
+  const dim = player.dimension;
+  if (s.dim !== dim.id || !s.e.isValid || tick - s.t0 > GIVE_UP || len(sub(s.pos, chest(player))) > CHAIN * 2) return retrieve(player);
+  if (s.mode === "out") fly(player, dim, s);
+  else if (s.mode === "mob") {
+    if (s.target?.isValid) { const l = s.target.location; s.pos = { x: l.x, y: l.y + 1, z: l.z }; }
+    else { s.mode = "out"; s.target = undefined; s.vel = { x: 0, y: 0, z: 0 }; }   // whatever it was in died: it falls
+  } else if (s.mode === "back") {
+    const d = sub(chest(player), s.pos), n = len(d);
+    if (n <= BACK_SPEED) return retrieve(player);
+    s.vel = { x: (d.x / n) * BACK_SPEED, y: (d.y / n) * BACK_SPEED, z: (d.z / n) * BACK_SPEED };
+    s.pos = add(s.pos, s.vel);
+    const t = victim(dim, s.pos, player, s); if (t) strike(player, t, s);
+  } else if (s.mode === "lunge" && (len(sub(s.pos, chest(player))) < 2.5 || tick - s.t0 > LUNGE_TICKS)) return retrieve(player);
+  try { s.e.teleport(s.pos, { rotation: rotOf(s.mode === "back" ? { x: -s.vel.x, y: -s.vel.y, z: -s.vel.z } : s.vel) }); } catch {}
+  if (tick % 2 === 0) leash(dim, chest(player), s.pos);
+}
+// the visible chain: links from the player to the blade
+export function leash(dim, a, b) {
+  const d = sub(b, a), n = Math.min(60, Math.ceil(len(d) / 0.45));
+  for (let i = 1; i < n; i++) { try { dim.spawnParticle("qol:chain_link", add(a, d, i / n)); } catch {} }
+}
+export function chainswordTick(tick) {
+  const players = world.getAllPlayers();
+  for (const p of players) { const s = flying.get(p.id); if (s) { try { step(p, s, tick); } catch (e) { warnOnce("chain-step", e); retrieve(p); } } }
+  if (tick % 100 === 0) {   // blades nobody owns (reload, the owner left)
+    const owned = new Set([...flying.values()].map((s) => s.e.id));
+    for (const id of new Set(players.map((p) => p.dimension))) { try { for (const e of id.getEntities({ type: THROWN })) if (!owned.has(e.id)) e.remove(); } catch {} }
+  }
+}
+export function chainswordForget(id) { const s = flying.get(id); flying.delete(id); try { s?.e.remove(); } catch {} }
+export function giveChain(player, id) { try { bag(player).addItem(new ItemStack(id, 1)); return true; } catch (e) { warnOnce("give-chain", e); return false; } }
+export function initChainsword() {
+  world.afterEvents.itemUse.subscribe((ev) => { try { const id = ev.itemStack?.typeId; if (id === SWORD || id === OUT) use(ev.source, id); } catch (e) { warnOnce("chain-use", e); } });
+}

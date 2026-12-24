@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:chainsword_thrown",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/qol_chainsword"
+      },
+      "geometry": {
+        "default": "geometry.qol_chainsword"
+      },
+      "animations": {
+        "point": "animation.qol_chainsword.point"
+      },
+      "scripts": {
+        "animate": [
+          "point"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

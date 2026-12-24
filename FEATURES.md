@@ -107,6 +107,14 @@ Four kinds of town on Mars (plain, cliff, polar, mountain), 6 to 10 houses each,
 
 ## 3. Items and crafting (crafting table)
 
+### Gilgamesh's chainsword (2.15.0, untested in game)
+**Broken Hilt + chain + netherite ingot.** Swung: 10 damage. Used: thrown on a 24-block chain, 10 damage to what it hits (other players included). Use again in flight to lunge to it; after it hits the ground, use to call it back. The hilt is from Cheats > Give items until Humbaba exists. Look B is in the pack.
+
+![three looks](images/chainsword_round1.png)
+
+*Drawings of the models, not screenshots.*
+
+
 | Item | Recipe | Effect |
 |---|---|---|
 | **Foreskin** | circumcise with shears (religion on): adult villager, enderman, another player, or yourself (sneak + shears in the air). **Always exactly 1.** | food; eating it restores your own |

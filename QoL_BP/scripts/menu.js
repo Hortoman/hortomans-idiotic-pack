@@ -1,3 +1,4 @@
+import { giveChain, SWORD, HILT } from "./chainsword.js";
 import { world, system } from "@minecraft/server";
 import { ModalFormData, ActionFormData } from "@minecraft/server-ui";
 import { startEvent, EVENT_IDS, eventTitle, TEST_MOBS, spawnTestMob, eventShelved, eventNote, eventTimerLeft, eventTimerSkip } from "./events.js";
@@ -206,6 +207,8 @@ const FAITH_PAGE = page("Change religion", "Set your faith and circumcision", [
 ]);
 const give = (title, sub, fn) => action(`Give me ${title}`, sub, (player) => { let ok = false; try { ok = fn(player) !== false; } catch (e) { warnOnce("give", e); } try { player.sendMessage(ok ? `§aYou got ${title}.` : "§cCould not give the item."); } catch {} return "close"; });
 const ITEMS_PAGE = page("Give items", "Test items", [
+  give("Gilgamesh's chainsword", "Use to throw; use again to lunge, or to call it back", (p) => giveChain(p, SWORD)),
+  give("a Broken Hilt", "With a chain and a netherite ingot it makes the chainsword", (p) => giveChain(p, HILT)),
   give("a Kippa", "Wear it on the head", giveKippa),
   give("Glasses", "The atheist's kippa; tames a gun alien", (p) => giveSatanItem(p, "qol:glasses")),
   give("a Mecca block", "Only counts within 10 blocks of Mecca (about x 40, z -21, overworld)", giveMecca),
