@@ -75,7 +75,7 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 * Great hall, 6 cells, living quarters, the Pharaoh's room (a buried double chest of 1,728 bones), an iron bridge with two towers, three mine levels. 19 chests, 17 aliens (they are still hostile).
 * **Abduction** wakes you in a cell; one bar is gravel.
 * Get there: Cheats > Mars, or be abducted. Cheats > Mars also has test jumps to each part, to Olympus, the canyon floor, Hellas, the north pole and the wrap line.
-* Jump Boost II. Home: 3 seconds on A Tantalum Return Pad or the menu brings you back.
+* Jump Boost II. Home: a Tantalum Return Pad (see crafting), or Cheats > Mars > Come home.
 
 ### Chicken Jockey
 30 jockeys (1 health each) in waves of 2-4 every 2 s, max 20 alive, 4 minute limit. They scream.
