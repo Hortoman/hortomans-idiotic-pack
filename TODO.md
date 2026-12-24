@@ -9,7 +9,8 @@ How this works: every pending feature, task and question lives here. Write your 
 * DONE, step 3: 2.13.0. The tower generates with the world, the pit is dug layer by layer with the surface riding down, roof-entry houses ring the rim. The houses have no beds or villagers: do you want villagers in them?
   **Your answer:**
 * DONE, step 4: 2.14.0. Alien towns, neutral colonists, beds, taming, waiting, glasses. The doors are worked by script (a pressure plate would shut a trapdoor, not open it).
-* **NEXT: the mob design process.** I develop one mob (Humbaba first), you give pointers.
+* **NOW: the mob design process.** Humbaba round 1 is in `images/humbaba_round1.png`: A your sheet, B cedar giant, C the mask. Point at one, or mix them (notes in `QoL_BP/docs/MOB_DESIGN.md`).
+  **Your answer:**
 * **Then: the mob process.** I develop one mob and you give ideas; I make a couple of tentative versions, you point at the best direction. When the process is good it becomes the baseline. (Humbaba sheet and notes below.)
 * Later: test world, POLISH, then new content.
 
