@@ -28,6 +28,8 @@ PROFILES = {
     "rock_troll": dict(kind="lurker", family=["qol_lurker", "monster"], health=40, damage=4, speed=0.22, box=(1.1, 1.35), scale=1.0),
     # the devil's horse = damselfly = dragonfly = the water lurker (ONE mob, the owner's words): flying, same shove
     "devils_horse": dict(kind="lurker", family=["qol_lurker", "monster"], health=12, damage=2, speed=0.3, box=(1.0, 0.6), scale=1.0, fly=True, center=True, ground=True, always_animate=True),
+    # 2.20.0: the kangaroo (docs/KANGAROO.md); scripts/pouch.js does the pouch
+    "kangaroo": dict(kind="kangaroo", family=["qol_kangaroo", "mob"], health=30, damage=0, speed=0.28, box=(0.9, 2.3), scale=0.9),
     "ant_larva": dict(kind="larva", family=["qol_larva", "arthropod"], health=4, damage=0, speed=0.06, box=(0.4, 0.3), carry=False, scale=1.0),
 }
 
@@ -194,6 +196,17 @@ def bp_entity(name, p):
                       "minecraft:navigation.hover": {"can_path_over_water": True, "can_sink": False, "can_pass_doors": False, "can_path_from_air": True, "avoid_water": False, "avoid_damage_blocks": True, "avoid_sun": False},
                       "minecraft:behavior.random_hover": {"priority": 6, "xz_dist": 10, "y_dist": 4, "y_offset": 0, "interval": 1, "hover_height": [1.5, 5]},
                       "minecraft:behavior.float": {"priority": 19}})
+    if p["kind"] == "kangaroo":   # tame with a carrot; sits, follows; a tamed one does not wander off
+        c.pop("minecraft:behavior.random_stroll", None)
+        c.update({"minecraft:navigation.walk": {"can_path_over_water": False, "avoid_damage_blocks": True}, "minecraft:leashable": {},
+                  "minecraft:behavior.look_at_player": {"priority": 7, "look_distance": 8, "probability": 0.02}, "minecraft:behavior.random_look_around": {"priority": 8}})
+        groups["qol:wild"] = {"minecraft:tameable": {"probability": 0.5, "tame_items": ["minecraft:carrot"], "tame_event": {"event": "qol:tamed", "target": "self"}},
+                              "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 0.8},
+                              "minecraft:behavior.tempt": {"priority": 4, "speed_multiplier": 1.0, "items": ["minecraft:carrot"]},
+                              "minecraft:behavior.panic": {"priority": 1, "speed_multiplier": 1.4}}
+        groups["qol:tamed"] = {"minecraft:is_tamed": {}, "minecraft:persistent": {}, "minecraft:sittable": {}, "minecraft:behavior.stay_while_sitting": {"priority": 2},
+                               "minecraft:behavior.follow_owner": {"priority": 3, "speed_multiplier": 1.3, "start_distance": 6, "stop_distance": 3, "can_teleport": True}}
+        events.update({"minecraft:entity_spawned": {"add": {"component_groups": ["qol:wild"]}}, "qol:tamed": {"remove": {"component_groups": ["qol:wild"]}, "add": {"component_groups": ["qol:tamed"]}}})
     if p["kind"] == "larva":
         c["minecraft:navigation.walk"] = {"can_path_over_water": False, "avoid_damage_blocks": True}
         c["minecraft:loot"] = {"table": "loot_tables/entities/ant_larva.json"}
@@ -285,6 +298,11 @@ def convert_spec(spec):
         if prof.get("jam"): rc["overlay_color"] = {"r": "1.0", "g": "0.0", "b": "0.0", "a": "query.mark_variant == 1 ? (math.mod(math.floor(query.life_time * 8), 2) == 1 ? 0.9 : 0.35) : 0.0"}
         write(os.path.join(RP, "render_controllers", f"qol_{name}.json"), {"format_version": "1.10.0", "render_controllers": {ctl: rc}})
     if prof["kind"] == "alien": alien_poses(name, ce)
+    if prof["kind"] == "kangaroo":   # idle / sit animations come in the mobspec; a spawn egg
+        d = ce["minecraft:client_entity"]["description"]
+        d["animations"].update({k: f"animation.qol_{name}.{k}" for k in ("idle", "sit")})
+        d["scripts"]["animate"] = [{"walk": "query.modified_move_speed > 0.01 && !query.is_sitting"}, {"idle": "query.modified_move_speed <= 0.01 && !query.is_sitting"}, {"sit": "query.is_sitting"}]
+        d["spawn_egg"] = {"base_color": "#b06034", "overlay_color": "#e2be96"}
     write(os.path.join(RP, "entity", f"{name}.entity.json"), ce)
     write(os.path.join(RP, "textures", "entity", f"qol_{name}.png"), png, binary=True)
     write(os.path.join(HERE, "entities", f"{name}.json"), bp_entity(name, prof))

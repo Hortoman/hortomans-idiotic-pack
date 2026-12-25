@@ -1,0 +1,47 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "qol:splash_regen",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "qol:despawn": {
+        "minecraft:instant_despawn": {}
+      }
+    },
+    "components": {
+      "minecraft:collision_box": {
+        "width": 0.25,
+        "height": 0.25
+      },
+      "minecraft:projectile": {
+        "on_hit": {
+          "stick_in_ground": {}
+        },
+        "power": 0.6,
+        "gravity": 0.05,
+        "angle_offset": -20.0
+      },
+      "minecraft:physics": {},
+      "minecraft:timer": {
+        "looping": false,
+        "time": 8.0,
+        "time_down_event": {
+          "event": "qol:despawn"
+        }
+      }
+    },
+    "events": {
+      "qol:despawn": {
+        "add": {
+          "component_groups": [
+            "qol:despawn"
+          ]
+        }
+      }
+    }
+  }
+}

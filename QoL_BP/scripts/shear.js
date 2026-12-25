@@ -1,5 +1,5 @@
 // FOR CLAUDE: religion micropatch M3 (2.1.11). Read docs/RELIGION.md (contracts + board) and ../HANDOFF.md before changing this.
-// SHEARING: shears on an ADULT villager, an enderman or another player (or sneak + shears in the air = yourself) circumcises the target
+// SHEARING: shears on an ADULT villager / trader / illager / piglin, an enderman or another player (or sneak + shears in the air = yourself) circumcises the target
 // (circ -> 1, never regrows) and drops a `qol:foreskin`. The shears lose durability, 2 s cooldown per shearer, creative targets allowed.
 // EATING the Foreskin (food item, `items/foreskin.json`): the eater's circ -> 0 and NOTHING else, for every faith (user, 2.1.12): a Satanist regrows it and stays a
 // Satanist, a Christian stays a Christian (his way to atheism is undecided); only a Jew or Muslim becomes atheist, through faith.js's invariant (jewish / muslim need circ 1).
@@ -15,7 +15,6 @@ import { isCreative, warnOnce } from "./util.js";
 export const FORESKIN = "qol:foreskin";
 export const SHEAR_COOLDOWN = 40;   // ticks = 2 s
 const K_CIRC = "qol:circ";
-const VILLAGER = /^minecraft:villager(_v2)?$/;
 const last = new Map();      // shearer id -> tick of the last shearing
 const lastEnt = new Map();   // shearer id -> tick of the last shears-on-entity interaction (so the same click is not also a self-shear)
 
@@ -44,13 +43,13 @@ export function bleed(target, kind) {
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
 const isShears = (item) => item?.typeId === "minecraft:shears";
 const isBaby = (e) => { try { return !!e.getComponent("minecraft:is_baby"); } catch { return false; } };
-// what can be sheared? -> "player" | "villager" | "enderman" | undefined (baby villagers and everything else: no)
+// what can be sheared? players, endermen and the ADULT living humanoids (2.20.0). Never a baby of any kind, never a witch, never the undead.
+const HUMANOIDS = { "minecraft:player": "player", "minecraft:enderman": "enderman", "minecraft:villager": "villager", "minecraft:villager_v2": "villager", "minecraft:wandering_trader": "wandering trader",
+  "minecraft:pillager": "pillager", "minecraft:vindicator": "vindicator", "minecraft:evocation_illager": "evoker", "minecraft:piglin": "piglin", "minecraft:piglin_brute": "piglin brute" };
 export function shearKind(e) {
-  const id = e?.typeId;
-  if (id === "minecraft:player") return "player";
-  if (id === "minecraft:enderman") return "enderman";
-  if (VILLAGER.test(id ?? "")) return isBaby(e) ? undefined : "villager";
-  return undefined;
+  const kind = HUMANOIDS[e?.typeId];
+  if (!kind) return undefined;
+  return kind !== "player" && isBaby(e) ? undefined : kind;
 }
 const circOf = (e, kind) => (kind === "player" ? getCirc(e) : e.getDynamicProperty(K_CIRC) === 1 ? 1 : 0);
 const nameOf = (e, kind) => (kind === "player" ? e.name ?? "someone" : kind);

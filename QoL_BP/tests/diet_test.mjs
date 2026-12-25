@@ -11,7 +11,7 @@ function mk(faith, o = {}) {
   const p = { id, typeId: "minecraft:player", msgs: [], effects: [], mode: o.mode ?? "survival", playSound() {}, getGameMode() { return this.mode; }, sendMessage(m) { this.msgs.push(m); }, addEffect(n, d, op) { this.effects.push([n, d, op?.amplifier]); }, getDynamicProperty: (k) => props[k], setDynamicProperty: (k, v) => { props[k] = v; }, location: { x: 0, y: 64, z: 0 }, removed: [], removeEffect(n) { this.removed.push(n); }, hp: { currentValue: 20, effectiveMax: 20 }, food: { currentValue: 20, effectiveMax: 20 }, sat: { currentValue: 5, setCurrentValue(v) { this.currentValue = v; } },
     getComponent(n) { return { "minecraft:health": this.hp, "minecraft:player.hunger": this.food, "minecraft:player.saturation": this.sat }[n]; } };
   if (faith === "jewish" || faith === "muslim") F.setCirc(p, 1); F.setFaith(p, faith);
-  props["qol:cfg"] = JSON.stringify({ faith: o.on !== false }); CFG.forgetCfg(id); return p;
+  props["qol:cfg"] = JSON.stringify({ allOn: true, faith: o.on !== false }); CFG.forgetCfg(id); return p;
 }
 const setTime = (day, tod) => { globalThis.__day = day; globalThis.__tod = tod; globalThis.__abs = day * 24000 + tod; };
 const eat = (p, id) => (__subs["after.itemCompleteUse"] || []).forEach((f) => f({ source: p, itemStack: { typeId: id } }));

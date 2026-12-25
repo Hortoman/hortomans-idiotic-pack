@@ -18,7 +18,7 @@ def item(ident, icon, comps=None, category="equipment"):
     wj(f"{H}/items/{ident}.json", {"format_version": "1.21.60", "minecraft:item": {"description": {"identifier": "qol:" + ident, "menu_category": {"category": category}},
         "components": {"minecraft:icon": {"textures": {"default": "qol_" + ident}}, **(comps or {})}}})
 for g, (name, colour, dmg, metal) in GUNS.items():
-    item(g, g, {"minecraft:max_stack_size": 1, "minecraft:hand_equipped": True, "minecraft:cooldown": {"category": "qol_laser_gun", "duration": 0.5}})
+    item(g, g, {"minecraft:max_stack_size": 1, "minecraft:hand_equipped": True, "minecraft:use_modifiers": {"use_duration": 3600.0, "movement_modifier": 1.0}})
     if metal:
         recipe3(g, {"tags": ["crafting_table"], "pattern": ["MMM", "RT "], "key": {"M": {"item": metal}, "R": {"item": "minecraft:redstone"}, "T": {"item": "qol:tantalum"}}, "result": {"item": "qol:" + g}}, "minecraft:recipe_shaped")
 item("tantalum", "tantalum", category="items")

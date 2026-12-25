@@ -29,15 +29,15 @@ const DEFAULTS = {
   cropHarvest: true,
   stalkHarvest: true, // left-click a cane / cactus / bamboo / kelp segment: harvest all but the base
   autoTool: true,     // switch to the best hotbar tool when you start mining a block
-  schizo: false,      // 2.1.5 (crazyst): monsters that leave your view may vanish, flashbang when you look back, see schizo.js
+  schizo: true,       // 2.1.5 (crazyst): monsters that leave your view may vanish, flashbang when you look back, see schizo.js
   creeperLeap: true,  // Beta (2.1.4): creepers leap at a player above them, see creeper.js
-  faith: false,       // Beta: religion system switch (2.1.8; stays on the Beta page until the user has tested it, then M11 moves it to crazyst), see faith.js and docs/RELIGION.md
+  faith: true,        // Beta: religion system switch (2.1.8; stays on the Beta page until the user has tested it, then M11 moves it to crazyst), see faith.js and docs/RELIGION.md
   eventTimer: true, // 2.5.0: the "Next event m:ss" line under the idiot meter
   idiotMeter: true,   // hidden Beta feature (no menu entry): stupidity meter, see idiot.js
   eventOff: {},       // Beta: events switched off, id -> true (an off event never starts by itself; the menu can still trigger it)
   autoCrossbow: true, // after firing a crossbow, swap in another one from the bar / inventory
   autoRefill: true,   // refill the hotbar slot when a block stack, food or a tool runs out
-  fillMode: false,    // crouch-place twice to mark a box, a third time to fill it gradually from the inventory
+  fillMode: true,     // crouch-place twice to mark a box, a third time to fill it gradually from the inventory
   fillMax: 256,       // most blocks one fill may place
   chestSneak: false,  // sneak + empty hand on a chest: organize it and dump the inventory into it
   deathCoords: true,
@@ -48,6 +48,7 @@ const DEFAULTS = {
   gestures: true,
 };
 
+DEFAULTS.allOn = true;
 const KEY = "qol:cfg";
 const cache = new Map();
 
@@ -64,6 +65,7 @@ export function getCfg(player) {
         saved.mobHp = saved.hpHud === false && saved.hpOverhead === false ? 0 : saved.hpAnimalInfo === false ? 1 : 2;
       }
       Object.assign(c, saved);
+      if (!saved.allOn) { c.faith = true; c.schizo = true; c.fillMode = true; c.eventOff = {}; }   // 2.20.0 (owner: "make everything on by default"), once; later choices are kept
     }
   } catch {}
   // 2.0.3: the single `events` switch became one switch per event (`eventOff`); an old `events: false` switches the jockeys off.

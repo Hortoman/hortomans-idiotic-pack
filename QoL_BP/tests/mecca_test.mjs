@@ -18,7 +18,7 @@ function mk(faith, circ, o = {}) {
     addEffect(n, d, x) { this.effects.push([n, d, x?.amplifier]); }, getDynamicProperty: (k) => props[k], setDynamicProperty: (k, v) => { props[k] = v; },
     getComponent: () => ({ container: { addItem: (it) => { p.given.push(it.typeId); } } }) };
   if (circ) F.setCirc(p, 1); F.setFaith(p, faith);
-  props["qol:cfg"] = JSON.stringify({ faith: o.on !== false }); CFG.forgetCfg(id); return p;
+  props["qol:cfg"] = JSON.stringify({ allOn: true, faith: o.on !== false }); CFG.forgetCfg(id); return p;
 }
 const bx = Math.floor(MECCA.x), bz = Math.floor(MECCA.z);   // a block column right on Mecca
 const mkBlock = (d, x, z, type = "qol:mecca_block") => { const b = { typeId: type, dimension: d, location: { x, y: 64, z }, removed: false, setType(t) { this.removed = t === "minecraft:air"; } }; return b; };

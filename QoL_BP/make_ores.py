@@ -9,44 +9,53 @@ def png(p, im): os.makedirs(os.path.dirname(p), exist_ok=True); im.save(p)
 def recipe3(name, body):
     for suffix, fv, extra in (("", "1.21.60", {"unlock": [{"context": "AlwaysUnlocked"}]}), ("_b", "1.20.10", {"unlock": [{"context": "AlwaysUnlocked"}]}), ("_c", "1.12", {"priority": 0})):
         wj(f"{H}/recipes/qol_{name}{suffix}.json", {"format_version": fv, "minecraft:recipe_furnace": {"description": {"identifier": f"qol:qol_{name}{suffix}"}, "tags": ["furnace", "blast_furnace"], **body, **extra}})
-CLAY = {"plain": ((152, 94, 68), "#98503c"), "orange": ((162, 84, 38), "#a25426"), "red": ((143, 61, 47), "#8f3d2f"), "white": ((210, 178, 161), "#d2b2a1"), "brown": ((77, 51, 36), "#4d3324")}
-ORES = {"iron": ("Iron", (222, 180, 150), "minecraft:raw_iron", 1, 1, "minecraft:iron_ingot"), "gold": ("Gold", (255, 222, 70), "minecraft:raw_gold", 1, 1, "minecraft:gold_ingot"),
-        "redstone": ("Redstone", (225, 20, 20), "minecraft:redstone", 4, 5, "minecraft:redstone")}
+# 2.20.0 (owner): ONE ore per colour: red = iron, cream (white terracotta) = gold, dark (brown) = redstone, plain = coltan. Vanilla-style flecks, drawn here (not Mojang's files).
+CLAY = {"plain": ((152, 94, 68), "#98503c"), "red": ((143, 61, 47), "#8f3d2f"), "white": ((210, 178, 161), "#d2b2a1"), "brown": ((77, 51, 36), "#4d3324")}
 rnd = random.Random(19)
-def noise(base, n=8): d = rnd.randint(-n, n); return tuple(max(0, min(255, c + d)) for c in base) + (255,)
-SPOTS = ((3, 3), (11, 2), (7, 8), (13, 11), (3, 12), (9, 14))
-SHAPE = ((0, 0), (1, 0), (0, 1), (-1, 0), (1, 1), (2, 1))
-def ore_png(path, base, speck, shine):
-    im = Image.new("RGBA", (16, 16))
-    for x in range(16):
-        for y in range(16): im.putpixel((x, y), noise(base, 5))
-    for cx, cy in SPOTS:
-        cells = {((cx + dx) % 16, (cy + dy) % 16) for dx, dy in SHAPE}
-        for x, y in cells:   # a dark rim so the mineral reads on any clay
-            for q in (((x + 1) % 16, y), (x, (y + 1) % 16)):
-                if q not in cells: im.putpixel(q, noise(tuple(c // 2 for c in base), 4))
-        for x, y in cells: im.putpixel((x, y), noise(speck, 8))
-        im.putpixel((cx, cy), shine + (255,))
+def noise(base, n=3): d = rnd.randint(-n, n); return tuple(max(0, min(255, c + d)) for c in base) + (255,)
+# h highlight, o mineral, s shaded side
+MASK = {
+ "iron": ["................", "..........hh....", "...hho....oos...", "..oooss.........", "...ss...........", "................", "......hho.......", ".....ooooss..hh.",
+          "......sss....oos", ".hh.............", ".oos.......hh...", "..........oooss.", "....hho....ss...", "...oooss........", "....ss..........", "................"],
+ "gold": ["................", "...hh.......h...", "..hooo.....hoo..", "..oos.......os..", "..........h.....", "......hh........", ".....hoooo......", "......oos....hh.",
+          "..h.........hooo", ".hoo.........oss", "..os....h.......", ".......hoo......", "..........hh....", "....hh...hooos..", "...hoos...oss...", "................"],
+ "redstone": ["................", "..ho......hoo...", "..os..h....os...", ".....hos........", ".h....s....h....", ".os.......hoo...", "......hh...s....", ".....hoos.....h.",
+          "..h...s......ho.", ".hoo......h..s..", "..os.....hos....", "..........s.....", "...h..hoo....h..", "..hos..os...hos.", "...s.........s..", "................"],
+ "coltan": ["................", ".......hho......", "..hh..ooooss....", ".hoos..sss......", "..os.........hh.", "............hoos", "....h........oss", "...hoo..hh......",
+          "...oss.hooo.....", "........oos.....", ".hh.........h...", "hooos......hoo..", ".oss....hh..os..", ".......hoos.....", "........ss......", "................"]}
+COL = {"iron": ((226, 192, 170), (196, 155, 126), (137, 103, 82)), "gold": ((255, 253, 170), (250, 210, 55), (178, 128, 22)),
+       "redstone": ((255, 90, 90), (215, 12, 12), (122, 0, 0)), "coltan": ((168, 190, 232), (72, 86, 128), (32, 36, 56))}
+def ore_png(path, base, kind):
+    im = Image.new("RGBA", (16, 16)); m = MASK[kind]; hi, mid, lo = COL[kind]
+    for y in range(16):
+        for x in range(16):
+            ch = m[y][x]
+            if ch == ".":   # terracotta, with the soft shadow vanilla ores put under the mineral
+                under = y > 0 and m[y - 1][x] != "."
+                im.putpixel((x, y), noise(tuple(int(c * 0.78) for c in base) if under else base))
+            else: im.putpixel((x, y), noise({"h": hi, "o": mid, "s": lo}[ch], 4))
     png(path, im)
+ORES = {"red": ("iron", "Iron", "minecraft:raw_iron", 1, 1, "minecraft:iron_ingot"), "white": ("gold", "Gold", "minecraft:raw_gold", 1, 1, "minecraft:gold_ingot"),
+        "brown": ("redstone", "Redstone", "minecraft:redstone", 4, 5, "minecraft:redstone")}
 names, terrain, items = {}, {}, {}
-def block(ident, clay, speck, shine, drop, lo, hi, title):
+def block(ident, clay, kind, drop, lo, hi, title):
     fn = [{"function": "set_count", "count": {"min": lo, "max": hi}}] if hi > 1 else []
     wj(f"{H}/loot_tables/blocks/qol_{ident}.json", {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": drop, "weight": 1, **({"functions": fn} if fn else {})}]}]})
     wj(f"{H}/blocks/{ident}.json", {"format_version": "1.21.60", "minecraft:block": {"description": {"identifier": "qol:" + ident, "menu_category": {"category": "nature"}},
         "components": {"minecraft:geometry": "minecraft:geometry.full_block", "minecraft:material_instances": {"*": {"texture": "qol_" + ident, "render_method": "opaque"}},
                        "minecraft:loot": f"loot_tables/blocks/qol_{ident}.json", "minecraft:destructible_by_mining": {"seconds_to_destroy": 2.0},
                        "minecraft:destructible_by_explosion": {"explosion_resistance": 6}, "minecraft:map_color": CLAY[clay][1]}}})
-    ore_png(f"{RP}/textures/blocks/qol_{ident}.png", CLAY[clay][0], speck, shine)
+    ore_png(f"{RP}/textures/blocks/qol_{ident}.png", CLAY[clay][0], kind)
     terrain["qol_" + ident] = {"textures": "textures/blocks/qol_" + ident}
     names[f"tile.qol:{ident}.name"] = title
-block("coltan_ore", "plain", (50, 56, 78), (150, 176, 232), "qol:raw_coltan", 1, 1, "Coltan Ore")
+block("coltan_ore", "plain", "coltan", "qol:raw_coltan", 1, 1, "Coltan Ore")
 recipe3("tantalum", {"input": "qol:coltan_ore", "output": "qol:tantalum"})
 recipe3("tantalum_raw", {"input": "qol:raw_coltan", "output": "qol:tantalum"})
-for clay in ("orange", "red", "white", "brown"):
-    for ore, (title, speck, drop, lo, hi, smelted) in ORES.items():
-        ident = f"{clay}_terracotta_{ore}_ore"
-        block(ident, clay, speck, tuple(min(255, c + 60) for c in speck), drop, lo, hi, f"{clay.title()} Terracotta {title} Ore")
-        recipe3(f"smelt_{ident}", {"input": "qol:" + ident, "output": smelted})
+COLOUR = {"red": "Red", "white": "White", "brown": "Brown"}
+for clay, (ore, title, drop, lo, hi, smelted) in ORES.items():
+    ident = f"{clay}_terracotta_{ore}_ore"
+    block(ident, clay, ore, drop, lo, hi, f"{COLOUR[clay]} Terracotta {title} Ore")
+    recipe3(f"smelt_{ident}", {"input": "qol:" + ident, "output": smelted})
 def item(ident, title):
     wj(f"{H}/items/{ident}.json", {"format_version": "1.21.60", "minecraft:item": {"description": {"identifier": "qol:" + ident, "menu_category": {"category": "items"}},
         "components": {"minecraft:icon": {"textures": {"default": "qol_" + ident}}}}})

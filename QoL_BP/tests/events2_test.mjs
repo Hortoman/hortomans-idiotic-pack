@@ -19,7 +19,7 @@ function mk(faith, faithOn = true, top = 10) {
     getComponent(n) { return n === "minecraft:health" ? { get currentValue() { return p.hp; } } : null; },
   };
   const props = {}; p.getDynamicProperty = (k) => props[k]; p.setDynamicProperty = (k, v) => { props[k] = v; };
-  F.setCirc(p, 1); F.setFaith(p, faith); props["qol:cfg"] = JSON.stringify({ faith: faithOn }); CFG.forgetCfg(id); return p;
+  F.setCirc(p, 1); F.setFaith(p, faith); props["qol:cfg"] = JSON.stringify({ allOn: true, faith: faithOn }); CFG.forgetCfg(id); return p;
 }
 // ---- Chocolate rain
 { const p = mk("atheist", true, 80); let ended = 0, kind = -1;

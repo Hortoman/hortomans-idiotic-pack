@@ -111,6 +111,11 @@ Tamed: glasses, Kippa, blood. They follow you.
 
 ## 3. Items and crafting (crafting table)
 
+### Kangaroo (2.20.0, untested in game)
+Spawns in savanna, desert and badlands (and from Cheats / spawn egg). 30 health. Tame with a carrot (50 % per carrot), tap to sit, it follows you. **Crouch and tap** to climb into its pouch: a 3x3x3 room with unbreakable walls, one per kangaroo, shared by every player who enters. Tap the opening to leave. If it dies, everything inside drops where it died and the room is gone.
+
+![three kangaroo looks](images/kangaroo_options.gif)
+
 ### Laser guns, coltan and the way home (2.17.0, untested in game)
 | Gun | Beam | Damage | How |
 |---|---|---|---|
@@ -124,9 +129,9 @@ All: 2 shots a second, 4 degree spread, 1 shot in 5 goes wild, yours never jam (
 
 ![guns and pad](images/lasers.png)
 
-**Mars minerals (2.19.0):** iron, gold and redstone ore veins in the orange, red, white and brown terracotta.
+**Mars minerals:** one ore per terracotta colour: iron in red, gold in cream, redstone in dark brown, coltan in plain. Player guns have no spread and fire full auto while held. The splash Foreskin potion (potion + gunpowder) regrows everyone within 4 blocks.
 
-![Mars ores, raw coltan, tantalum bar](images/mars_ores.png)
+![Mars ores, coltan items and potions](images/mars_ores.png)
 
 *The item textures, not screenshots.*
 

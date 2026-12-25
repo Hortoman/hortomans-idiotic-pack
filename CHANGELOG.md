@@ -1,4 +1,5 @@
 # Changelog (short; QoL_BP/HANDOFF.md has the full, detailed log)
+- **2.20.0**: the tameable kangaroo with a 3x3x3 pouch room; one Mars ore per terracotta colour; player guns fire straight and full auto; circumcision reaches adult humanoids; splash potion; everything on by default. Untested in game.
 - **2.19.0**: all lasers are hitscan with one straight beam (no particles); raw coltan and a new tantalum bar; large coltan veins and iron, gold and redstone ores in Mars' terracotta. Untested in game.
 - **2.18.0**: player laser guns never jam; the pad is now the Martian Beacon, works Earth to Mars too, and one appears on Earth at the first abduction. Untested in game.
 - **2.17.0**: laser guns for the player (iron, copper, gold, and the Alien Blaster), coltan on Mars, tantalum, the Tantalum Return Pad instead of the gold platform. Untested in game.

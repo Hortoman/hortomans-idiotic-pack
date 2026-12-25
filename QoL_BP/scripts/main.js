@@ -34,7 +34,8 @@ import { initPaintings, paintingsTick } from "./paintings.js";
 import { initLurkerSpawns, lurkerSpawnTick } from "./lurkerspawn.js";
 import { ufoTick, ufoForget } from "./ufo.js";
 import { initMars, marsTick, marsForget, onHouse } from "./mars.js";
-import { initLaserGuns, laserGunForget } from "./lasergun.js";
+import { initLaserGuns, laserGunForget, laserGunTick } from "./lasergun.js";
+import { initPouch, pouchTick, pouchForget } from "./pouch.js";
 import { portalTick, portalForget, initPortal } from "./portal.js";
 import { initChainsword, chainswordTick, chainswordForget } from "./chainsword.js";
 import { initAliens, aliensTick, aliensForget, glassesTick, moveIn } from "./aliens.js";
@@ -49,11 +50,11 @@ import { chocolateForget, initChocolate } from "./chocolate.js";
 import { warnOnce } from "./util.js";
 
 // Each module is set up on its own so one unsupported API can't take the rest down.
-for (const [name, init] of [["harvest", initHarvest], ["hp", initHp], ["extras", initExtras], ["menu", initMenu], ["autotool", initAutoTool], ["refill", initRefill], ["organize", initOrganize], ["stalks", initStalks], ["fill", initFill], ["days", initDays], ["voice", initVoice], ["idiot", initIdiot], ["trail", initTrail], ["events", initEvents], ["anthill", initAnthill], ["ants", initAnts], ["faith", initFaith], ["shear", initShear], ["communion", initCommunion], ["mecca", initMecca], ["satanist", initSatanist], ["daybuff", initDaybuff], ["diet", initDiet], ["babel", initBabel], ["baal", initBaal], ["kippa", initKippa], ["chocolate", initChocolate], ["idiots", initIdiots], ["lurkers", initLurkers], ["paintings", initPaintings], ["lurkerspawn", initLurkerSpawns], ["chainsword", initChainsword], ["lasergun", initLaserGuns], ["portal", initPortal], ["mars", initMars], ["aliens", () => { onHouse(moveIn); initAliens(); }]]) {
+for (const [name, init] of [["harvest", initHarvest], ["hp", initHp], ["extras", initExtras], ["menu", initMenu], ["autotool", initAutoTool], ["refill", initRefill], ["organize", initOrganize], ["stalks", initStalks], ["fill", initFill], ["days", initDays], ["voice", initVoice], ["idiot", initIdiot], ["trail", initTrail], ["events", initEvents], ["anthill", initAnthill], ["ants", initAnts], ["faith", initFaith], ["shear", initShear], ["communion", initCommunion], ["mecca", initMecca], ["satanist", initSatanist], ["daybuff", initDaybuff], ["diet", initDiet], ["babel", initBabel], ["baal", initBaal], ["kippa", initKippa], ["chocolate", initChocolate], ["idiots", initIdiots], ["lurkers", initLurkers], ["paintings", initPaintings], ["lurkerspawn", initLurkerSpawns], ["chainsword", initChainsword], ["lasergun", initLaserGuns], ["portal", initPortal], ["pouch", initPouch], ["mars", initMars], ["aliens", () => { onHouse(moveIn); initAliens(); }]]) {
   try { init(); } catch (e) { warnOnce(`init-${name}`, e); }
 }
 
-world.afterEvents.playerLeave.subscribe((e) => { forgetCfg(e.playerId); creeperForget(e.playerId); daysForget(e.playerId); schizoForget(e.playerId); flashForget(e.playerId); sonarClear(e.playerId); mapForget(e.playerId); gestureForget(e.playerId); autoToolForget(e.playerId); refillForget(e.playerId); fillForget(e.playerId); hudForget(e.playerId); extrasForget(e.playerId); idiotForget(e.playerId); trailForget(e.playerId); eventsForget(e.playerId); antsForget(e.playerId); faithForget(e.playerId); kippaForget(e.playerId); aliensForget(e.playerId); chainswordForget(e.playerId); laserGunForget(e.playerId); portalForget(e.playerId); shearForget(e.playerId); meccaForget(e.playerId); daybuffForget(e.playerId); baalForget(e.playerId); chocolateForget(e.playerId); lurkersForget(e.playerId); ufoForget(e.playerId); marsForget(e.playerId); });
+world.afterEvents.playerLeave.subscribe((e) => { forgetCfg(e.playerId); creeperForget(e.playerId); daysForget(e.playerId); schizoForget(e.playerId); flashForget(e.playerId); sonarClear(e.playerId); mapForget(e.playerId); gestureForget(e.playerId); autoToolForget(e.playerId); refillForget(e.playerId); fillForget(e.playerId); hudForget(e.playerId); extrasForget(e.playerId); idiotForget(e.playerId); trailForget(e.playerId); eventsForget(e.playerId); antsForget(e.playerId); faithForget(e.playerId); kippaForget(e.playerId); aliensForget(e.playerId); chainswordForget(e.playerId); laserGunForget(e.playerId); portalForget(e.playerId); pouchForget(e.playerId); shearForget(e.playerId); meccaForget(e.playerId); daybuffForget(e.playerId); baalForget(e.playerId); chocolateForget(e.playerId); lurkersForget(e.playerId); ufoForget(e.playerId); marsForget(e.playerId); });
 
 system.runInterval(() => {
   const tick = system.currentTick;
@@ -61,6 +62,8 @@ system.runInterval(() => {
   try { paintingsTick(tick); } catch (e) { warnOnce("paintingsTick", e); }
   try { lurkerSpawnTick(tick); } catch (e) { warnOnce("lurkerSpawnTick", e); }
   try { lasersTick(tick); } catch (e) { warnOnce("lasersTick", e); }
+  try { laserGunTick(); } catch (e) { warnOnce("laserGunTick", e); }
+  try { pouchTick(tick); } catch (e) { warnOnce("pouchTick", e); }
   try { portalTick(tick); } catch (e) { warnOnce("portalTick", e); }
   try { chainswordTick(tick); } catch (e) { warnOnce("chainswordTick", e); }
   try { aliensTick(tick); } catch (e) { warnOnce("aliensTick", e); }

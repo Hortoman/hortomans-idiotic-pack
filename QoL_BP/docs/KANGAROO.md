@@ -14,3 +14,7 @@ His words: tameable kangaroo that sits, waits, follows; crouch-interact puts the
 * 3x3x3 is 9 floor tiles: one bed takes 2.
 ## Open questions for him
 Kangaroo size; where they spawn and what tames it; one kangaroo per player or many; do mobs/pets come in with you.
+
+## Built (2.20.0, mock-tested only)
+`scripts/pouch.js`, `make_kangaroo.py`, `dimensions/pouch.json`, two wall blocks, spawn in savanna / desert / mesa. Crouch + tap to enter, tap the opening to leave. Looks A (in the pack), B grey with joey, C boxer: `design/*.mobspec.json`, preview `images/kangaroo_options.gif`. To switch: `make_kangaroo.py` spec("grey"/"boxer").
+Limits: block facing / colours lost on death; flower pot plants lost; drops despawn after 5 minutes like any drop; beds in a custom dimension unproven.

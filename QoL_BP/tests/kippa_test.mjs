@@ -12,7 +12,7 @@ function mk(faith, circ, on = true) {
   const p = { id, typeId: "minecraft:player", msgs: [], effects: [], head: null, mode: "survival", playSound() {}, getGameMode() { return this.mode; }, sendMessage(m) { this.msgs.push(m); }, addEffect(n, d, o) { this.effects.push([n, d, o?.amplifier]); }, getDynamicProperty: (k) => props[k], setDynamicProperty: (k, v) => { props[k] = v; },
     getComponent(n) { return n === "minecraft:equippable" ? { getEquipmentSlot: () => ({ getItem: () => (p.head ? { typeId: p.head } : undefined) }) } : { container: { addItem: (it) => { p.given = it.typeId; } } }; } };
   if (circ) F.setCirc(p, 1); F.setFaith(p, faith);
-  props["qol:cfg"] = JSON.stringify({ faith: on }); CFG.forgetCfg(id); return p;
+  props["qol:cfg"] = JSON.stringify({ allOn: true, faith: on }); CFG.forgetCfg(id); return p;
 }
 const setTime = (day, tod) => { globalThis.__day = day; globalThis.__tod = tod; globalThis.__abs = day * 24000 + tod; };
 let tk = 0; const put = (p) => { p.head = null; K.kippaTick(p, (tk += 10)); p.head = "qol:kippa"; K.kippaTick(p, (tk += 10)); };

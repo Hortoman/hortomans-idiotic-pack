@@ -1,0 +1,23 @@
+{
+  "format_version": "1.21.110",
+  "minecraft:biome": {
+    "description": {
+      "identifier": "qol:pouch"
+    },
+    "components": {
+      "minecraft:climate": {
+        "temperature": 0.8,
+        "downfall": 0.0,
+        "snow_accumulation": [
+          0.0,
+          0.0
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "qol_pouch"
+        ]
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Hortomans Idiotic Pack (Minecraft Bedrock add-on)
 
-I manage this add-on. Behavior pack `QoL_BP` + resource pack `QoL_RP`, script API `@minecraft/server` 1.17.0, minimum engine 1.21.60. Current version: **2.19.0**. Delivered to the owner as `.mcaddon` files. The pack's own `QoL_BP/HANDOFF.md` is the source of truth.
+I manage this add-on. Behavior pack `QoL_BP` + resource pack `QoL_RP`, script API `@minecraft/server` 1.17.0, minimum engine 1.21.60. Current version: **2.20.0**. Delivered to the owner as `.mcaddon` files. The pack's own `QoL_BP/HANDOFF.md` is the source of truth.
 
 ## Contents
 - **Quality-of-life tools**: tree capitator, vein miner, auto tool, auto refill, chest organiser, mob HP bars, overworld map with sonar, death trail. Menu: look straight down and sneak, or use a clock. Pages: sorting buttons, **QoL** (most tools), **Events**, **crazyst**, **Beta**.

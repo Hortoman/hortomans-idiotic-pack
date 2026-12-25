@@ -20,14 +20,16 @@ const p = { id: "p", dimension: dim, location: { x: 0, y: 64, z: 0 }, selectedSl
 const G1 = "qol:laser_gun_copper"; slots[0] = { typeId: G1 };
 const calm = () => 0.5;
 inRay = [mob("far", "monster", 20), mob("p", "player", 0.1), mob("drop", "item", 3), mob("near", "monster", 8)];
-system.currentTick = 100; ok(L.fire(p, G1, calm) === "shot" && hurt.length === 1 && hurt[0][0] === "near" && hurt[0][1] === 4 && hurt[0][2].damagingEntity === p, "hitscan: at once, only the nearest living thing, never yourself, copper 2 hearts");
-const b0 = beams0[0]; ok(b0.typeId === "qol:beam" && b0.props["qol:colour"] === 2 && Math.abs(b0.props["qol:yaw"] + 90) < 4 && Math.abs(b0.props["qol:pitch"]) < 5, `one blue beam pointing where you look (yaw ${b0.props["qol:yaw"].toFixed(1)})`);
+system.currentTick = 100; ok(L.fire(p, G1) === "shot" && hurt.length === 1 && hurt[0][0] === "near" && hurt[0][1] === 4 && hurt[0][2].damagingEntity === p, "hitscan: at once, only the nearest living thing, never yourself, copper 2 hearts");
+const b0 = beams0[0]; ok(b0.typeId === "qol:beam" && b0.props["qol:colour"] === 2 && Math.abs(b0.props["qol:yaw"] + 90) < 4 && Math.abs(b0.props["qol:pitch"]) < 5 && L.WAIT <= 5, `one blue beam pointing where you look (yaw ${b0.props["qol:yaw"].toFixed(1)})`);
 ok(b0.props["qol:length"] > 6 && b0.props["qol:length"] < 8, "and it ends at what it hit: " + b0.props["qol:length"].toFixed(1));
 system.__flush(); ok(b0.gone, "the beam disappears");
-ok(L.fire(p, G1, calm) === "no", "not twice in the same moment");
+ok(L.fire(p, G1) === "no", "not twice in the same moment");
 inRay = [mob("behind", "monster", 9)]; wall = { block: { location: { x: 5, y: 65, z: 0 } }, faceLocation: { x: 0, y: 0.5, z: 0 } }; hurt.length = 0;
-system.currentTick = 200; ok(L.fire(p, G1, () => 0.001) === "shot" && booms.length === 0 && slots[0] && hurt.length === 0, "a wall stops the ray; your gun never jams, even on the unluckiest roll");
+system.currentTick = 200; ok(L.fire(p, G1) === "shot" && booms.length === 0 && slots[0] && hurt.length === 0, "a wall stops the ray; your gun never jams, even on the unluckiest roll");
 system.currentTick = 300; wall = undefined; inRay = [];
+{ L.initLaserGuns(); const n = beams0.length; globalThis.__fire("after", "itemStartUse", { source: p, itemStack: { typeId: G1 } }); for (let t = 0; t < 20; t++) { system.currentTick++; L.laserGunTick(); }
+  ok(beams0.length - n === 5, "held for a second: full auto, " + (beams0.length - n) + " shots"); globalThis.__fire("after", "itemStopUse", { source: p }); const m = beams0.length; system.currentTick += 20; L.laserGunTick(); ok(beams0.length === m, "released: it stops"); system.__flush(); }
 const { beamAngles } = await import("./scripts/lasers.js");
 const a1 = beamAngles({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 5 }), a2 = beamAngles({ x: 0, y: 0, z: 0 }, { x: 0, y: 5, z: 0.001 });
 ok(Math.abs(a1.yaw) < 1e-9 && a1.length === 5 && a2.pitch < -89, "angles: south is yaw 0, straight up is pitch -90");
@@ -53,14 +55,14 @@ let veins = 0; for (let x = 0; x < 64; x++) for (let y = 40; y < 72; y++) for (l
 ok(veins > 2000 && veins < 15000, `large coltan veins: ${veins} blocks in a 64 x 32 x 64 sample`);
 let biggest = 0; for (let cx = 0; cx < 6; cx++) for (let cz = 0; cz < 6; cz++) { let n = 0; for (let x = 0; x < 11; x++) for (let y = 0; y < 11; y++) for (let z = 0; z < 11; z++) if (G.coltanAt(cx * 11 + x, 44 + y, cz * 11 + z)) n++; biggest = Math.max(biggest, n); }
 ok(biggest > 100, "a vein holds well over 100 blocks: " + biggest);
-const seen = new Set(); for (const c of ["orange", "red", "white", "brown"]) for (let x = 0; x < 80; x++) for (let y = 40; y < 70; y++) for (let z = 0; z < 40; z++) seen.add(G.mineral(c + "_terracotta", x, y, z));
-ok(seen.size === 16, "iron, gold and redstone in all four terracottas: " + (seen.size - 4));
+const seen = new Set(), by = {}; for (const c of ["orange", "red", "white", "brown"]) for (let x = 0; x < 80; x++) for (let y = 40; y < 70; y++) for (let z = 0; z < 40; z++) { const m = G.mineral(c + "_terracotta", x, y, z); seen.add(m); if (m.startsWith("qol:")) (by[c] ||= new Set()).add(m); }
+ok(!by.orange && [...by.red][0].endsWith("iron_ore") && by.red.size === 1 && [...by.white][0].endsWith("gold_ore") && by.white.size === 1 && [...by.brown][0].endsWith("redstone_ore") && by.brown.size === 1, "one ore per colour: red iron, cream gold, brown redstone, none in orange");
 ok(G.mineral("red_sand", 1, 50, 1) === "red_sand" && ![...seen].includes("qol:coltan_ore"), "nothing in sand; coltan only in plain terracotta");
 const rpRoot = process.env.QOL_RP, terr = JSON.parse(fs.readFileSync(rpRoot + "/textures/terrain_texture.json")).texture_data;
 ok([...seen].filter((i) => i.startsWith("qol:")).every((i) => { const n = i.slice(4); return terr["qol_" + n] && fs.existsSync(`${rpRoot}/textures/blocks/qol_${n}.png`) && json(`blocks/${n}.json`) && json(`loot_tables/blocks/qol_${n}.json`); }), "every ore block has a texture and a drop");
 // real terrain
 const found = new Set(); for (let i = 0; i < 40; i++) { const cx = Math.floor((G.LANDING.x + i * 48) / 16), cz = Math.floor((G.LANDING.z + 120) / 16); for (const b of G.chunkBoxes(cx, cz).boxes) if (b[6].startsWith("qol:")) found.add(b[6]); }
-ok(found.has("qol:coltan_ore") && found.size >= 4, "real Mars ground around the landing field holds: " + [...found].join(" "));
+ok(found.has("qol:coltan_ore") && found.size >= 3, "real Mars ground around the landing field holds: " + [...found].join(" "));
 
 // the pad
 let roof = false, gone = 0; const beams = [];

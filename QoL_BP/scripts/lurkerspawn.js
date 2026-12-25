@@ -33,7 +33,7 @@ export function ambush(player, kind, at) {
 
 const eligible = (p) => { try { const g = String(p.getGameMode()).toLowerCase(); return g === "survival" || g === "adventure"; } catch { return true; } };
 function maybe(player, kind, tick, at) {
-  const key = player.id; if (!eligible(player) || !roll(kind, tick, key)) return false;
+  const key = player.id; if (player.dimension?.id === "qol:pouch" || !eligible(player) || !roll(kind, tick, key)) return false;
   last.set(key + ":" + kind, tick); try { ambush(player, kind, at); } catch (e) { warnOnce("ambush-" + kind, e); return false; } return true;
 }
 

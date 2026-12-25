@@ -113,6 +113,7 @@ const CREATURES = [
   { id: "tree_lurker", group: "creature", title: "Tree lurker", sub: "5 blocks tall; its hit launches you like a golem's. Also ambushes tree choppers", make: mobOf("qol:tree_lurker") },
   { id: "rock_troll", group: "creature", title: "Rock troll", sub: "Stone-faced lurker; ambushes miners", make: mobOf("qol:rock_troll") },
   { id: "devils_horse", group: "creature", title: "Devil's horse", sub: "Flying lurker; comes for swimmers", make: mobOf("qol:devils_horse") },
+  { id: "kangaroo", group: "creature", title: "Kangaroo", sub: "Tame with a carrot; crouch and tap it to climb into its pouch", make: mobOf("qol:kangaroo") },
   { id: "idiot", group: "creature", title: "Idiot", sub: "The logo sprite; one appears for every idiot level you gain", make: mobOf("qol:idiot") },
 ];
 export const TEST_MOBS = [

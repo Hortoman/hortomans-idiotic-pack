@@ -17,7 +17,7 @@ function mk(faith, circ, o = {}) {
     addEffect(n, d, x) { this.effects.push([n, d, x?.amplifier]); }, getDynamicProperty: (k) => props[k], setDynamicProperty: (k, v) => { props[k] = v; }, given: [],
     getComponent(n) { if (n === "minecraft:equippable") return { getEquipmentSlot: () => ({ getItem: () => p.hand, setItem: (i) => { p.hand = i; } }) }; return { container: { addItem: (it) => p.given.push(it.typeId) } }; } };
   if (circ) F.setCirc(p, 1); F.setFaith(p, faith);
-  props["qol:cfg"] = JSON.stringify({ faith: o.on !== false }); CFG.forgetCfg(id); return p;
+  props["qol:cfg"] = JSON.stringify({ allOn: true, faith: o.on !== false }); CFG.forgetCfg(id); return p;
 }
 const mob = (type, baby = false) => ({ typeId: type, dimension: dim, location: { x: 7, y: 70, z: 8 }, getComponent: (n) => (n === "minecraft:is_baby" && baby ? {} : undefined) });
 const kill = (killer, dead) => fire("after.entityDie", { deadEntity: dead, damageSource: { damagingEntity: killer } });

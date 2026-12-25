@@ -42,7 +42,7 @@ const mkPlayer = (id, mode = "survival") => { const p = { id, typeId: "minecraft
 { const p = mkPlayer("e", "creative"); F.setCirc(p, 1); F.setFaith(p, "jewish");
   const same = { ...p }; ok(F.getFaith(same) === "jewish" && F.getCirc(same) === 1, "values live in the player's dynamic properties (a rejoin reads them back)");
   ok(F.setFaith(mkPlayer("f", "creative"), "satanist").ok, "creative players are allowed");
-  ok(F.faithOn({ faith: true }) && !F.faithOn({}) && !F.faithOn(null) && getCfg(p).faith === false, "cfg.faith is off by default and faithOn reads it");
+  ok(F.faithOn({ faith: true }) && !F.faithOn({}) && !F.faithOn(null) && getCfg(p).faith === true, "cfg.faith is on by default (2.20.0) and faithOn reads it");
 }
 // ---------- 5. the menu ----------
 const shown = []; globalThis.__shown = shown; const go = (text) => (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes(text)) });
@@ -51,6 +51,8 @@ const shown = []; globalThis.__shown = shown; const go = (text) => (form) => ({ 
   MENU.openMenu(p); await tick(); await tick(); await tick(); await tick(); await tick();
   const beta = shown.find((s) => s.title === "Cheats"), fp = shown.find((s) => s.title === "Change religion");
   ok(beta && beta.buttons.some((b) => b.startsWith("Change religion")), "Cheats has Change religion");
+  { const old = { id: "oldsave", getDynamicProperty: () => JSON.stringify({ faith: false, fillMode: false, eventOff: { baal: true } }) }, kept = { id: "kept", getDynamicProperty: () => JSON.stringify({ faith: false, allOn: true }) };
+    const C = await import("./scripts/config.js"); ok(C.getCfg(old).faith && C.getCfg(old).fillMode && !C.getCfg(old).eventOff.baal && C.getCfg(kept).faith === false, "old saves are switched on once; a later choice stays"); }
   { const src = fs.readFileSync((process.env.QOL_RP || "").replace("QoL_RP", "QoL_BP") + "/scripts/menu.js", "utf8"); ok(/form\("Religion system"[^\n]*\[F\.faith\]/.test(src) && !/form\("crazyst"[^\n]*F\.faith/.test(src), "the switch F.faith is its own Religion page under Options (M11 waits)"); }
   ok(fp && ["Show my faith", "Become Atheist", "Become Christian", "Become Jewish", "Become Muslim", "Become Satanist", "Circumcise me", "Restore my foreskin"].every((n) => fp.buttons.some((b) => b.startsWith(n))), "Faith (test) has every action");
   ok(p.msgs.some((m) => /needs a circumcised player/.test(m)) && F.getFaith(p) === "atheist", "the menu shows the refusal text: " + p.msgs[p.msgs.length - 1]);

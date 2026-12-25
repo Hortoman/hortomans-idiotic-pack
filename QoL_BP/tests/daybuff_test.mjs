@@ -13,7 +13,7 @@ function mk(faith, o = {}) {
     addEffect(n, d, op) { this.effects.push([n, d, op?.amplifier, op?.showParticles]); }, removeEffect(n) { this.removed.push(n); }, getDynamicProperty: (k) => props[k], setDynamicProperty: (k, v) => { props[k] = v; }, location: { x: 0, y: 64, z: 0 },
     getComponent(n) { return n === "minecraft:equippable" ? { getEquipmentSlot: () => ({ getItem: () => (this.head ? { typeId: this.head } : undefined) }) } : undefined; } };
   if (o.circ || faith === "jewish" || faith === "muslim") F.setCirc(p, 1); F.setFaith(p, faith);
-  props["qol:cfg"] = JSON.stringify({ faith: o.on !== false, ...(o.meter === false ? { idiotMeter: false } : {}) }); CFG.forgetCfg(id); return p;
+  props["qol:cfg"] = JSON.stringify({ allOn: true, faith: o.on !== false, ...(o.meter === false ? { idiotMeter: false } : {}) }); CFG.forgetCfg(id); return p;
 }
 const setTime = (day, tod) => { globalThis.__day = day; globalThis.__tod = tod; globalThis.__abs = day * 24000 + tod; };
 const score = (p) => Number(p.getDynamicProperty("qol:idiot")) || 0;
@@ -43,7 +43,7 @@ for (const [f, d, t, list] of DAYS) {
   setTime(6, 14000); const j2 = mk("jewish"); DB.daybuffTick(j2, 20); ok(j2.effects.length === 0, "Saturday night: no Sabbath buff"); }
 { setTime(3, 6000); const c = mk("christian"); DB.daybuffTick(c, 20); ok(c.effects.length === 0, "other faiths' days: nothing"); }
 { setTime(3, 6000); const a = mk("atheist"); DB.daybuffTick(a, 20); F.setFaith(a, "christian"); ok(a.removed.includes("haste"), "faith changed mid-day: the buff goes at once"); DB.daybuffTick(a, 40); ok(eff(a, "haste").length === 1, "...and no new one");
-  const b = mk("atheist"); DB.daybuffTick(b, 20); b.setDynamicProperty("qol:cfg", JSON.stringify({ faith: false })); CFG.forgetCfg(b.id); DB.daybuffTick(b, 40); ok(b.removed.includes("haste"), "religion off mid-day: removed");
+  const b = mk("atheist"); DB.daybuffTick(b, 20); b.setDynamicProperty("qol:cfg", JSON.stringify({ allOn: true, faith: false })); CFG.forgetCfg(b.id); DB.daybuffTick(b, 40); ok(b.removed.includes("haste"), "religion off mid-day: removed");
   const o = mk("atheist", { on: false }); DB.daybuffTick(o, 20); ok(o.effects.length === 0, "religion off: nothing");
   const x = mk("atheist"); DB.daybuffTick(x, 20); DB.daybuffForget(x.id); setTime(4, 6000); DB.daybuffTick(x, 40); ok(x.removed.length === 0, "after leaving, its memory is gone"); }
 // ---- Kippa absorption ----
