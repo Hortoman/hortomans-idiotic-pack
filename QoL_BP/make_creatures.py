@@ -2,7 +2,7 @@
 """2.5.0 generator for the pieces that are not Mob Forge models: the three LASER projectiles (qol:laser_red / _green / _blue) and the IDIOT sprite mob (qol:idiot).
 Run from QoL_BP:  python3 make_creatures.py   (the aliens and the tree lurker come from make_mobs.py + mob_import.py)
 Laser = a custom arrow made of a bare shaft (no quills, no head), one solid colour, no gravity, very fast. Bedrock has no coloured light, so the colour
-comes from the texture and a particle trail, and the light itself is a script-placed light block that follows the laser (scripts/lasers.js).
+comes from the texture and the hitscan beam, and the light itself is a script-placed light block that follows the laser (scripts/lasers.js).
 Idiot = the pack logo as a flat sprite (no volume): ONE flat double-sided plane (2.6.0), turned to face the player by scripts/idiots.js."""
 import json, os
 from PIL import Image
@@ -41,23 +41,10 @@ def laser(color, rgb):
           "textures": {"default": f"textures/entity/qol_laser_{color}"}, "geometry": {"default": "geometry.qol_laser"},
           "animations": {"move": "animation.qol_laser.move"},
           "scripts": {"pre_animation": ["variable.shake = query.shake_time - query.frame_alpha;", "variable.shake_power = variable.shake > 0.0 ? -Math.sin(variable.shake * 200.0) * variable.shake : 0.0;"],
-                      "animate": ["move"]},
+                      "scale": "0.0", "animate": ["move"]},
           "render_controllers": ["controller.render.qol_laser"]}}}
     wj(os.path.join(RP, "entity", f"laser_{color}.entity.json"), ce)
     im = Image.new("RGBA", (16, 16), rgb + (255,)); os.makedirs(os.path.join(RP, "textures", "entity"), exist_ok=True); im.save(os.path.join(RP, "textures", "entity", f"qol_laser_{color}.png"))
-    # trail particle: a small bright glow square in the colour of the laser
-    pim = Image.new("RGBA", (8, 8), (0, 0, 0, 0))
-    for y in range(8):
-        for x in range(8):
-            d = ((x - 3.5) ** 2 + (y - 3.5) ** 2) ** 0.5
-            if d < 4: pim.putpixel((x, y), rgb + (int(255 * max(0.0, 1 - d / 4)),))
-    os.makedirs(os.path.join(RP, "textures", "particle"), exist_ok=True); pim.save(os.path.join(RP, "textures", "particle", f"qol_laser_{color}.png"))
-    part = {"format_version": "1.10.0", "particle_effect": {"description": {"identifier": f"qol:laser_trail_{color}", "basic_render_parameters": {"material": "particles_blend", "texture": f"textures/particle/qol_laser_{color}"}},
-            "components": {"minecraft:emitter_rate_instant": {"num_particles": 1}, "minecraft:emitter_lifetime_once": {"active_time": 1}, "minecraft:emitter_shape_point": {},
-                           "minecraft:particle_lifetime_expression": {"max_lifetime": 0.4}, "minecraft:particle_initial_speed": 0,
-                           "minecraft:particle_appearance_billboard": {"size": [0.22, 0.22], "facing_camera_mode": "lookat_xyz", "uv": {"texture_width": 8, "texture_height": 8, "uv": [0, 0], "uv_size": [8, 8]}},
-                           "minecraft:particle_appearance_tinting": {"color": [1, 1, 1, 1]}}}}
-    wj(os.path.join(RP, "particles", f"qol_laser_trail_{color}.json"), part)
 for c, rgb in COLOURS.items(): laser(c, rgb)
 wj(os.path.join(RP, "animations", "qol_laser.animation.json"), {"format_version": "1.8.0", "animations": {"animation.qol_laser.move": {"loop": True,
    "bones": {"body": {"rotation": ["variable.shake_power - query.target_x_rotation", "-query.target_y_rotation", 0.0]}}}}})

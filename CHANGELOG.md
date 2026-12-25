@@ -1,4 +1,5 @@
 # Changelog (short; QoL_BP/HANDOFF.md has the full, detailed log)
+- **2.19.0**: all lasers are hitscan with one straight beam (no particles); raw coltan and a new tantalum bar; large coltan veins and iron, gold and redstone ores in Mars' terracotta. Untested in game.
 - **2.18.0**: player laser guns never jam; the pad is now the Martian Beacon, works Earth to Mars too, and one appears on Earth at the first abduction. Untested in game.
 - **2.17.0**: laser guns for the player (iron, copper, gold, and the Alien Blaster), coltan on Mars, tantalum, the Tantalum Return Pad instead of the gold platform. Untested in game.
 - **2.16.0**: chainsword lunges only when stuck (in the air it returns), no slow falling; tamed aliens wear glasses / kippah / blood and follow; Babel water sealed and a Drain button; rim houses and Martian towns fitted to the ground. Untested in game.

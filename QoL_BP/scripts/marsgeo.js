@@ -102,10 +102,22 @@ export function strata(rock, mx, y, mz) { const list = STRATA[rock], P = pointOf
 
 // ---- one chunk as blocks: fill boxes [[x1,y1,z1,x2,y2,z2,id]] in dimension coordinates, or undefined when the chunk is off the map.
 // `extra(x0, z0)` may return more boxes (the alien complex) that are filled AFTER the ground.
-// 2.17.0: coltan, MARS ONLY: small veins (2 x 2 x 2 at most) in the rock, at least 3 blocks down; about one vein in every 900 cells of 2 x 2 x 2
-export function coltanAt(x, y, z) {
-  const v = (a, b, c, n) => { let h = Math.imul(a * 374761393 ^ b * 668265263 ^ c * 1274126177 ^ n, 1274126177); h ^= h >>> 13; h = Math.imul(h, 2147483647) ^ (h >>> 16); return (h >>> 0) % 900; };
-  return v(x >> 1, y >> 1, z >> 1, 11) === 0 && v(x, y, z, 29) < 650;
+// 2.19.0 MINERALS, MARS ONLY (owner 2026-12-25): LARGE coltan veins only in the plain terracotta layers (the ore shares their colour); iron / redstone / gold veins in the orange, red,
+// white and brown terracotta. A vein is one blob per cell of space (kept inside its cell, so only one cell has to be looked at), a bit ragged.
+const vh = (a, b, c, n) => { let h = Math.imul(a * 374761393 ^ b * 668265263 ^ c * 1274126177 ^ n, 1274126177); h ^= h >>> 13; h = Math.imul(h, 2147483647) ^ (h >>> 16); return (h >>> 0) / 4294967296; };
+function blob(x, y, z, cell, seed, chance, rMin, rMax, fill) {
+  const cx = Math.floor(x / cell), cy = Math.floor(y / cell), cz = Math.floor(z / cell);
+  if (vh(cx, cy, cz, seed) >= chance) return undefined;
+  const r = rMin + vh(cx, cy, cz, seed + 1) * (rMax - rMin), at = (c, k) => c * cell + r + vh(cx, cy, cz, seed + k) * (cell - 2 * r);
+  if (Math.hypot(x + 0.5 - at(cx, 2), y + 0.5 - at(cy, 3), z + 0.5 - at(cz, 4)) > r || vh(x, y, z, seed + 5) >= fill) return undefined;
+  return vh(cx, cy, cz, seed + 6);   // which mineral this vein is
+}
+export const coltanAt = (x, y, z) => blob(x, y, z, 11, 11, 0.4, 3, 4.5, 0.85) !== undefined;
+export function oreAt(x, y, z) { const k = blob(x, y, z, 9, 71, 0.4, 2, 3, 0.75); return k === undefined ? undefined : k < 0.5 ? "iron" : k < 0.8 ? "redstone" : "gold"; }
+export function mineral(id, x, y, z) {
+  if (id === "hardened_clay") return coltanAt(x, y, z) ? "qol:coltan_ore" : id;
+  if (!id.endsWith("_terracotta")) return id;
+  const ore = oreAt(x, y, z); return ore ? `qol:${id.slice(0, -11)}_terracotta_${ore}_ore` : id;
 }
 export function chunkBoxes(cx, cz, extra, deepY) {
   const x0 = cx * 16, z0 = cz * 16;
@@ -129,7 +141,7 @@ export function chunkBoxes(cx, cz, extra, deepY) {
       const d = c.t - y;
       let id = c.wall ? "packed_ice" : d === 0 && c.g.surf ? c.g.surf : d > 0 && d < 3 && c.g.under ? c.g.under : strata(c.g.rock, c.mx, y, c.mz);
       if (y === slab && (id === "red_sand" || id === "gravel")) id = "red_sandstone";   // nothing that falls at the bottom
-      if (!c.wall && d >= 3 && y > slab && coltanAt(Math.floor(c.mx), y, Math.floor(c.mz))) id = "qol:coltan_ore";
+      if (!c.wall) id = mineral(id, Math.floor((c.mx + W) % W), y, Math.floor(c.mz));   // wrapped, so the two margins match
       grid[((y - slab) * 16 + c.z) * 16 + c.x] = num(id);
     }
   }

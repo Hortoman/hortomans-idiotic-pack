@@ -1,0 +1,26 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.qol_beam": {
+      "arrays": {
+        "textures": {
+          "Array.c": [
+            "Texture.red",
+            "Texture.green",
+            "Texture.blue"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.c[q.property('qol:colour')]"
+      ],
+      "ignore_lighting": true
+    }
+  }
+}

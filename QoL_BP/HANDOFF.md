@@ -4,6 +4,7 @@ Several Claude instances and the user's usage limits have touched this add-on; n
 
 ## START HERE (the 30-second version; a lagging instance reads only this block first)
 **2.8.1 (owner tested 2.8.0 on 2026-12-22: abduction works; beam invisible; aliens "plop down"; paintings yaw/clipping/health bar; features list should give real numbers): beam now `entity_alphatest` (stripes) plus particle column; `ufo.js` `dropTick` spawns one alien per 8 ticks and teleports it down the beam; `paintings.js` `plan()` finds a placement where the whole picture is in free air, re-applies yaw; no bar for `qol_painting`. WORKING RULE (owner): ONE big task at a time (now: MARS), small changes are only noted in ../TODO.md "THE PLAN"; ship + push after each big task.**
+**2.19.0 (2026-12-25 06:26): every laser is HITSCAN with one straight `qol:beam` (no particles, player shot entities gone); raw coltan item; large coltan veins in plain terracotta; iron/gold/redstone ore in 4 terracottas. Mock only. NEXT: the KANGAROO, he said build it (docs/KANGAROO.md).**
 **2.18.0 (2026-12-24 21:23): player guns never jam; Martian Beacon both ways + one at first abduction. Kangaroo: discussion only (docs/KANGAROO.md). NEXT: his answers; video overlay needs his file.**
 **2.17.0 (2026-12-24 21:15): laser guns, coltan/tantalum, Return Pad (gold platform gone). Mock only; docs/LASER_GUNS.md. NEXT: video overlay (needs his video file); rope swing waits for his yes.**
 **2.16.0 (2026-12-24 21:10): chainsword lunge only when stuck; tamed aliens look tamed and follow; Babel water sealed; both towns fitted to the ground (blend.js). Mock only. NEXT: laser guns (picks in docs/LASER_GUNS.md), then the video overlay; rope swing waits for his yes (docs/CHAINSWORD.md).**
@@ -62,7 +63,7 @@ Minecraft **Bedrock** add-on (script API `@minecraft/server` 1.17.0, `@minecraft
 | faith.js | the religion system's STATE (M1, 2.1.8): `getFaith` / `getCirc` / `setFaith` / `setCirc` / `onFaithChange` / `faithOn`, the ONLY writer of `qol:faith` and `qol:circ` (jewish / muslim need circ 1); M2 (2.1.9): `OBSERVANCE` + `observe(player, act)` (placeholder buffs); days.js reads it; switch `cfg.faith` (default off); contracts in docs/RELIGION.md |
 | shear.js | the religion system's M3 (2.1.11): shears on an adult villager / enderman / other player (or sneak + shears in the air = yourself) circumcise the target and drop `qol:foreskin` (2 s cooldown, shears take damage, babies refused); eating the Foreskin restores the foreskin for every faith (only a Jew / Muslim also becomes atheist, by the invariant; Christians and Satanists keep their faith); all gated by `cfg.faith`; item file `items/foreskin.json` | M14 (2.1.19): `bleed`, red particles (`minecraft:redstone_ore_dust_particle`, fallback `villager_angry`) at the recipient's midpoint, 20 bursts x 3 over 2 s.
 | communion.js | the religion system's M4 (2.1.12): Foreskin Regeneration Potion (drink: circ -> 0) and Communion (a non-Christian who eats it becomes Christian; a Christian's bite is the Holy Sunday observance, refused otherwise); recipes in `recipes/`; items `items/regen_potion.json`, `items/communion.json`; gated by `cfg.faith` |
-| lasers.js | 2.5.0: `qol:laser_red/green/blue` support: trail particles + a script-placed light block following each laser (`light_block_12`, fallback `light_block` state), the 1 % gun JAM of `qol:alien_gun` (red, beeping, then `qol:jam` explosion), spent lasers removed, `fireLaser` for Beta > Creatures |
+| lasers.js | hitscan lasers (2.19.0): `shoot` ray + damage, the `qol:beam` line, light at the impact, the alien's invisible arrow turned into a ray with aim/bloom, the 1 % gun jam |
 | ufo.js | 2.8.0: WAR OF THE WORLDS. Floating saucer (`qol:ufo`, flat plane) + beam (`qol:ufo_beam`), 4 alien waves dropped in the beam, the secret abduction (stand in the beam 2 s), orphan sweep. Driven by `ufoTick` (main.js); event id `war_of_the_worlds` in events.js. |
 | mars.js | 2.11.0: the game side of MARS (dimension `qol:mars`): chunk builder, travel both ways, the east-west wrap, landing pad, complex chests and aliens. docs/MARS.md section 7. |
 | marsgeo.js | 2.11.0: pure maths and terrain of the flat Mars map (wrap, geology, chunk boxes). No game API. |
@@ -144,6 +145,9 @@ the newest zip again, so always re-read the files instead of trusting memory of 
 
 
 ## Version log (newest first)
+### v2.19.0 (2026-12-25; hitscan lasers, Mars minerals)
+* `lasers.js` rewritten (shoot / drawBeam / alien arrow turned into a ray), `lasergun.js`, `make_beam.py`, `make_ores.py`, `marsgeo.js` (`coltanAt`, `oreAt`, `mineral`), town / complex stocks use `qol:raw_coltan`. NOT tested in game: rays, beam direction, ore drops.
+
 ### v2.18.0 (2026-12-24; no jam, Martian Beacon)
 * `lasergun.js`, `portal.js`, `ufo.js`, `mars.js`; docs/KANGAROO.md. NOT tested in game.
 

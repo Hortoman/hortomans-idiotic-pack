@@ -4,7 +4,7 @@
     "description": {
       "identifier": "qol:coltan_ore",
       "menu_category": {
-        "category": "construction"
+        "category": "nature"
       }
     },
     "components": {
@@ -15,13 +15,14 @@
           "render_method": "opaque"
         }
       },
+      "minecraft:loot": "loot_tables/blocks/qol_coltan_ore.json",
       "minecraft:destructible_by_mining": {
         "seconds_to_destroy": 2.0
       },
       "minecraft:destructible_by_explosion": {
-        "explosion_resistance": 20
+        "explosion_resistance": 6
       },
-      "minecraft:map_color": "#6b4a3a"
+      "minecraft:map_color": "#98503c"
     }
   }
 }

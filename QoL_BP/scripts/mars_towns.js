@@ -129,8 +129,8 @@ export function build(t) {
   });
   const stocks = [];
   const stock = (dx, dz, id, items) => { one(dx, t.y + 1, dz, id); stocks.push({ at: { x: t.x + dx, y: t.y + 1, z: t.z + dz }, items }); };
-  stock(-2, -1, "furnace", [[0, "qol:coltan_ore", 5], [1, "minecraft:coal", 2]]);
-  stock(2, -1, "furnace", [[0, "qol:coltan_ore", 4], [1, "minecraft:coal", 2]]);
+  stock(-2, -1, "furnace", [[0, "qol:raw_coltan", 5], [1, "minecraft:coal", 2]]);
+  stock(2, -1, "furnace", [[0, "qol:raw_coltan", 4], [1, "minecraft:coal", 2]]);
   stock(2, 1, "barrel", [[0, "minecraft:redstone", 3], [1, "minecraft:coal", 4]]);
   one(-2, t.y + 1, 1, "crafting_table");
   const town = { boxes, houses, road, stocks };

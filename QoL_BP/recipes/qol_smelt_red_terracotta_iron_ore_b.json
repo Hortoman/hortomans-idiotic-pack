@@ -1,0 +1,19 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "qol:qol_smelt_red_terracotta_iron_ore_b"
+    },
+    "tags": [
+      "furnace",
+      "blast_furnace"
+    ],
+    "input": "qol:red_terracotta_iron_ore",
+    "output": "minecraft:iron_ingot",
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
+  }
+}

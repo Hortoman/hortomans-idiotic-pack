@@ -58,6 +58,9 @@
     },
     "qol_tantalum": {
       "textures": "textures/items/qol_tantalum"
+    },
+    "qol_raw_coltan": {
+      "textures": "textures/items/qol_raw_coltan"
     }
   }
 }

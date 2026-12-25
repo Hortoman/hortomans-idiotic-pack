@@ -18,7 +18,7 @@ if (root) {
   for (const c of ["red", "green", "blue"]) {
     const p = J(`${BPd}/entities/laser_${c}.json`)["minecraft:entity"].components["minecraft:projectile"];
     ok(p.gravity === 0 && p.power >= 4 && p.on_hit.impact_damage.damage > 0 && !!p.on_hit.remove_on_hit, `laser_${c}: no gravity, fast, damages, removed on hit`);
-    ok(fs.existsSync(`${RPd}/particles/qol_laser_trail_${c}.json`) && fs.existsSync(`${RPd}/textures/particle/qol_laser_${c}.png`), `laser_${c}: trail particle + texture`);
+    ok(!fs.existsSync(`${RPd}/particles/qol_laser_trail_${c}.json`) && J(`${RPd}/entity/laser_${c}.entity.json`)["minecraft:client_entity"].description.scripts.scale === "0.0", `laser_${c}: no particle trail, the arrow is invisible`);
   }
   const al = J(`${BPd}/entities/alien_gun.json`)["minecraft:entity"];
   ok(al.components["minecraft:shooter"].def === "qol:laser_red" && !!al.components["minecraft:behavior.ranged_attack"] && !!al.events["qol:jam"] && !!al.component_groups["qol:jammed"]["minecraft:explode"], "alien_gun: shoots red, can jam and explode");

@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "qol:qol_tantalum_raw"
+    },
+    "tags": [
+      "furnace",
+      "blast_furnace"
+    ],
+    "input": "qol:raw_coltan",
+    "output": "qol:tantalum",
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
+  }
+}

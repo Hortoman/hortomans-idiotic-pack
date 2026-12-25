@@ -9,31 +9,58 @@ import * as C from "./scripts/mars_complex.js";
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
 const json = (f) => JSON.parse(fs.readFileSync(`${process.env.QOL_BP}/${f}`, "utf8"));
 
-const shots = [], booms = [], slots = Array(9).fill(undefined);
-const dim = { id: "minecraft:overworld", runCommand() {}, spawnParticle() {}, createExplosion: (at, r, o) => booms.push([r, o]),
-  spawnEntity: (id) => { const p = {}; const e = { typeId: id, p, getComponent: () => ({ set owner(o) { p.owner = o; }, shoot: (v) => { p.v = v; } }) }; shots.push(e); return e; } };
+const booms = [], beams0 = [], hurt = [], slots = Array(9).fill(undefined);
+let wall, inRay = [];
+const mob = (id, fam, distance) => ({ distance, entity: { id, typeId: id, getComponent: (c) => (c === "minecraft:health" ? (fam === "item" ? undefined : {}) : { hasTypeFamily: (f) => f === fam }), applyDamage: (n, o) => hurt.push([id, n, o]) } });
+const dim = { id: "minecraft:overworld", runCommand() {}, getBlock: () => undefined, getEntities: () => [], createExplosion: (at, r, o) => booms.push([r, o]),
+  getBlockFromRay: () => wall, getEntitiesFromRay: () => inRay,
+  spawnEntity: (id, at) => { const e = { typeId: id, at, props: {}, gone: false, setRotation() {}, setProperty: (k, v) => { e.props[k] = v; }, remove: () => { e.gone = true; } }; beams0.push(e); return e; } };
 const p = { id: "p", dimension: dim, location: { x: 0, y: 64, z: 0 }, selectedSlotIndex: 0, getHeadLocation: () => ({ x: 0, y: 65.6, z: 0 }), getViewDirection: () => ({ x: 1, y: 0, z: 0 }),
   getComponent: () => ({ container: { size: 9, getItem: (i) => slots[i], setItem: (i, v) => { slots[i] = v; } } }), onScreenDisplay: { setActionBar() {} } };
 const G1 = "qol:laser_gun_copper"; slots[0] = { typeId: G1 };
 const calm = () => 0.5;
-system.currentTick = 100; ok(L.fire(p, G1, calm) === "shot" && shots[0].typeId === "qol:shot_copper" && shots[0].p.owner === p, "the copper gun fires its own shot, owned by the player");
-const v = shots[0].p.v; ok(Math.abs(Math.hypot(v.x, v.y, v.z) - 3) < 1e-6 && v.x / 3 > Math.cos(4.01 * Math.PI / 180), "at the aliens' speed, within their 4 degree bloom");
+inRay = [mob("far", "monster", 20), mob("p", "player", 0.1), mob("drop", "item", 3), mob("near", "monster", 8)];
+system.currentTick = 100; ok(L.fire(p, G1, calm) === "shot" && hurt.length === 1 && hurt[0][0] === "near" && hurt[0][1] === 4 && hurt[0][2].damagingEntity === p, "hitscan: at once, only the nearest living thing, never yourself, copper 2 hearts");
+const b0 = beams0[0]; ok(b0.typeId === "qol:beam" && b0.props["qol:colour"] === 2 && Math.abs(b0.props["qol:yaw"] + 90) < 4 && Math.abs(b0.props["qol:pitch"]) < 5, `one blue beam pointing where you look (yaw ${b0.props["qol:yaw"].toFixed(1)})`);
+ok(b0.props["qol:length"] > 6 && b0.props["qol:length"] < 8, "and it ends at what it hit: " + b0.props["qol:length"].toFixed(1));
+system.__flush(); ok(b0.gone, "the beam disappears");
 ok(L.fire(p, G1, calm) === "no", "not twice in the same moment");
-system.currentTick = 200; ok(L.fire(p, G1, () => 0.001) === "shot" && booms.length === 0 && slots[0], "your gun never jams, even on the unluckiest roll");
-system.currentTick = 300;
-const dmg = (s) => json(`entities/${s}.json`)["minecraft:entity"].components["minecraft:projectile"].on_hit.impact_damage.damage;
-ok(dmg("shot_blaster") === 1 && dmg("shot_iron") === 2 && dmg("shot_gold") === 3 && dmg("shot_copper") === 4, "damage: alien half a heart, iron 1, gold 1.5, copper 2 hearts");
+inRay = [mob("behind", "monster", 9)]; wall = { block: { location: { x: 5, y: 65, z: 0 } }, faceLocation: { x: 0, y: 0.5, z: 0 } }; hurt.length = 0;
+system.currentTick = 200; ok(L.fire(p, G1, () => 0.001) === "shot" && booms.length === 0 && slots[0] && hurt.length === 0, "a wall stops the ray; your gun never jams, even on the unluckiest roll");
+system.currentTick = 300; wall = undefined; inRay = [];
+const { beamAngles } = await import("./scripts/lasers.js");
+const a1 = beamAngles({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 5 }), a2 = beamAngles({ x: 0, y: 0, z: 0 }, { x: 0, y: 5, z: 0.001 });
+ok(Math.abs(a1.yaw) < 1e-9 && a1.length === 5 && a2.pitch < -89, "angles: south is yaw 0, straight up is pitch -90");
+{ // the gun alien: his invisible arrow becomes a ray at the player, other aliens are passed through
+  const { lasersTick } = await import("./scripts/lasers.js"); const alien = { id: "al", typeId: "qol:alien_gun", location: { x: 0, y: 64, z: 0 }, hasTag: () => false, getComponent: () => undefined };
+  let removed = false; const arrow = { typeId: "qol:laser_red", location: { x: 0, y: 64.4, z: 0 }, getComponent: () => ({ owner: alien }), remove: () => { removed = true; } };
+  const d2 = { ...dim, getEntities: (q) => (q.type === "qol:laser_red" ? [arrow] : []), getPlayers: () => [{ location: { x: 10, y: 64, z: 0 } }] };
+  const R = Math.random; Math.random = () => 0.5; inRay = [mob("mate", "qol_alien", 2), mob("victim", "player", 8)]; hurt.length = 0; world.getAllPlayers = () => [{ dimension: d2 }]; lasersTick(); Math.random = R;
+  ok(removed && hurt.length === 1 && hurt[0][0] === "victim" && hurt[0][1] === 1, "alien shot: instant, half a heart, not his own kind");
+}
+const dmg = () => 0;
+for (const [g, n] of [["qol:laser_blaster", 1], ["qol:laser_gun_iron", 2], ["qol:laser_gun_gold", 3], ["qol:laser_gun_copper", 4]]) ok(L.GUNS[g].damage === n, `${g}: ${n / 2} hearts`);
 for (const [m, g] of [["iron", "iron"], ["copper", "copper"], ["gold", "gold"]]) { const r = json(`recipes/qol_laser_gun_${g}.json`)["minecraft:recipe_shaped"]; ok(r.pattern.join("|") === "MMM|RT " && r.key.M.item === `minecraft:${m}_ingot`, `${g} gun: his shape`); }
 const pr = json("recipes/qol_return_pad.json")["minecraft:recipe_shaped"]; ok(pr.pattern.join("|") === "TTT|TRT|TTT", "pad: 8 tantalum round 1 redstone");
-const f = json("recipes/qol_tantalum.json")["minecraft:recipe_furnace"]; ok(f.input === "qol:coltan_ore" && f.output === "qol:tantalum", "coltan smelts to tantalum");
+const f = json("recipes/qol_tantalum_raw.json")["minecraft:recipe_furnace"]; ok(f.input === "qol:raw_coltan" && f.output === "qol:tantalum", "coltan smelts to tantalum");
 
 // enough to leave
 const t = T.nearestTown("plain", G.X0, G.Z0), town = T.build(t);
 const count = (id) => town.stocks.reduce((n, s) => n + s.items.filter((i) => i[1] === id).reduce((a, i) => a + i[2], 0), 0);
-ok(count("qol:coltan_ore") >= 8 && count("minecraft:redstone") >= 1 && town.boxes.some((b) => b[6] === "crafting_table"), `every town: ${count("qol:coltan_ore")} coltan in furnaces, redstone, a crafting table`);
+ok(count("qol:raw_coltan") >= 8 && count("minecraft:redstone") >= 1 && town.boxes.some((b) => b[6] === "crafting_table"), `every town: ${count("qol:raw_coltan")} raw coltan in furnaces, redstone, a crafting table`);
 ok(C.ops.some((o) => o[6] === "qol:coltan_ore") && C.LOOT.treasure.some((i) => i[0] === "qol:tantalum") && C.ops.some((o) => o[6] === "furnace"), "the complex: exposed coltan, tantalum in the treasure, a furnace");
 let veins = 0; for (let x = 0; x < 64; x++) for (let y = 40; y < 72; y++) for (let z = 0; z < 64; z++) if (G.coltanAt(x, y, z)) veins++;
-ok(veins > 40 && veins < 1500, `coltan veins in the rock: ${veins} blocks in a 64 x 32 x 64 sample`);
+ok(veins > 2000 && veins < 15000, `large coltan veins: ${veins} blocks in a 64 x 32 x 64 sample`);
+let biggest = 0; for (let cx = 0; cx < 6; cx++) for (let cz = 0; cz < 6; cz++) { let n = 0; for (let x = 0; x < 11; x++) for (let y = 0; y < 11; y++) for (let z = 0; z < 11; z++) if (G.coltanAt(cx * 11 + x, 44 + y, cz * 11 + z)) n++; biggest = Math.max(biggest, n); }
+ok(biggest > 100, "a vein holds well over 100 blocks: " + biggest);
+const seen = new Set(); for (const c of ["orange", "red", "white", "brown"]) for (let x = 0; x < 80; x++) for (let y = 40; y < 70; y++) for (let z = 0; z < 40; z++) seen.add(G.mineral(c + "_terracotta", x, y, z));
+ok(seen.size === 16, "iron, gold and redstone in all four terracottas: " + (seen.size - 4));
+ok(G.mineral("red_sand", 1, 50, 1) === "red_sand" && ![...seen].includes("qol:coltan_ore"), "nothing in sand; coltan only in plain terracotta");
+const rpRoot = process.env.QOL_RP, terr = JSON.parse(fs.readFileSync(rpRoot + "/textures/terrain_texture.json")).texture_data;
+ok([...seen].filter((i) => i.startsWith("qol:")).every((i) => { const n = i.slice(4); return terr["qol_" + n] && fs.existsSync(`${rpRoot}/textures/blocks/qol_${n}.png`) && json(`blocks/${n}.json`) && json(`loot_tables/blocks/qol_${n}.json`); }), "every ore block has a texture and a drop");
+// real terrain
+const found = new Set(); for (let i = 0; i < 40; i++) { const cx = Math.floor((G.LANDING.x + i * 48) / 16), cz = Math.floor((G.LANDING.z + 120) / 16); for (const b of G.chunkBoxes(cx, cz).boxes) if (b[6].startsWith("qol:")) found.add(b[6]); }
+ok(found.has("qol:coltan_ore") && found.size >= 4, "real Mars ground around the landing field holds: " + [...found].join(" "));
 
 // the pad
 let roof = false, gone = 0; const beams = [];

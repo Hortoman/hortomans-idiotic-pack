@@ -13,9 +13,9 @@ How this works: every pending feature, task and question lives here. Write your 
 * DONE: 2.16.0, your test notes: lunge only when stuck, tamed looks and following, Babel water, both towns fitted to the ground.
 * DONE: 2.17.0, laser guns, coltan, tantalum, the Return Pad.
 * DONE: 2.18.0, your guns never jam; Martian Beacon works both ways, one appears at your first abduction.
-* **Kangaroo:** feasibility in `QoL_BP/docs/KANGAROO.md`. Size? Where does it spawn and what tames it? One or many? Do pets come in with you?
-  **Your answer:**
-* **NEXT:** the video overlay: attach the video file in the chat (I could not open YouTube).
+* DONE: 2.19.0, hitscan lasers and Mars minerals.
+* **NEXT: the kangaroo** (your go: carrot, one room per kangaroo, shared, no room hopping, drops everything on death, no riding).
+* **After the kangaroo:** the video overlay: attach the video file in the chat (I could not open YouTube).
 * Rope swing: possible, not built (`QoL_BP/docs/CHAINSWORD.md`). Want it?
   **Your answer:**
 * **NEXT, one per "continue":** natural ant nests (fix for good), then the demons through the mob process.
@@ -23,6 +23,8 @@ How this works: every pending feature, task and question lives here. Write your 
 * Later: test world, POLISH, then new content.
 
 ## Waiting on you
+00000. **Test 2.19.0** (lasers, ores): top of `QoL_BP/docs/PENDING.md`.
+   Your answer / results:
 0000. **Test 2.17.0** (laser guns, pad): top of `QoL_BP/docs/PENDING.md`.
    Your answer / results:
 000. **Test 2.15.0** (chainsword): top of `QoL_BP/docs/PENDING.md`.

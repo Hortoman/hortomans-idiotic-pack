@@ -32,7 +32,7 @@ Version 2.12.0. The numbers are read from the code. "Untested" means only mock t
 * They see you within 20 blocks. No loot. Health bar (since 2.11.0).
 * **Aim:** 4 degree spread on every shot; **20%** of shots are wild misses (16 degree spread).
 * **Jam: 5% of shots** are eaten by the gun: smoke, fizz, and about 1.2 s later the alien **explodes** (power 1.2, no block damage, no fire).
-* Lasers: no gravity, very fast, gone after 1.5 s, with a particle trail and a moving light.
+* Lasers are hitscan (2.19.0): they hit at once, up to 48 blocks, drawn as one straight beam with a light where it lands. Walls stop them.
 * Green and blue lasers exist only in Cheats > Spawn mobs.
 
 ![gun alien](images/model_alien_gun.png) ![dome alien](images/model_alien_dome.png) ![cat alien](images/model_alien_cat.png) ![lasers](images/lasers.png)
@@ -120,9 +120,13 @@ Tamed: glasses, Kippa, blood. They follow you.
 | Copper | blue | 2 hearts | same shape with copper |
 
 All: 2 shots a second, 4 degree spread, 1 shot in 5 goes wild, yours never jam (the aliens' still do).
-**Coltan** is on Mars only (small veins, the complex's mines, furnaces in alien towns); smelt it into **tantalum**. **Martian Beacon:** 8 tantalum round 1 redstone; stand on it under open sky for 3 seconds: from Mars home, from Earth to the Mars spot you were last at. Your first abduction leaves one on Earth.
+**Coltan** is on Mars only (large veins in the plain terracotta layers, the complex's mines, furnaces in alien towns) and drops **raw coltan**; smelt it into **tantalum**. **Martian Beacon:** 8 tantalum round 1 redstone; stand on it under open sky for 3 seconds: from Mars home, from Earth to the Mars spot you were last at. Your first abduction leaves one on Earth.
 
-![guns, ore, ingot, pad](images/lasers.png)
+![guns and pad](images/lasers.png)
+
+**Mars minerals (2.19.0):** iron, gold and redstone ore veins in the orange, red, white and brown terracotta.
+
+![Mars ores, raw coltan, tantalum bar](images/mars_ores.png)
 
 *The item textures, not screenshots.*
 

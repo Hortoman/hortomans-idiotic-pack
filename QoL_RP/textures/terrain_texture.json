@@ -21,6 +21,42 @@
     },
     "qol_return_pad": {
       "textures": "textures/blocks/qol_return_pad"
+    },
+    "qol_orange_terracotta_iron_ore": {
+      "textures": "textures/blocks/qol_orange_terracotta_iron_ore"
+    },
+    "qol_orange_terracotta_gold_ore": {
+      "textures": "textures/blocks/qol_orange_terracotta_gold_ore"
+    },
+    "qol_orange_terracotta_redstone_ore": {
+      "textures": "textures/blocks/qol_orange_terracotta_redstone_ore"
+    },
+    "qol_red_terracotta_iron_ore": {
+      "textures": "textures/blocks/qol_red_terracotta_iron_ore"
+    },
+    "qol_red_terracotta_gold_ore": {
+      "textures": "textures/blocks/qol_red_terracotta_gold_ore"
+    },
+    "qol_red_terracotta_redstone_ore": {
+      "textures": "textures/blocks/qol_red_terracotta_redstone_ore"
+    },
+    "qol_white_terracotta_iron_ore": {
+      "textures": "textures/blocks/qol_white_terracotta_iron_ore"
+    },
+    "qol_white_terracotta_gold_ore": {
+      "textures": "textures/blocks/qol_white_terracotta_gold_ore"
+    },
+    "qol_white_terracotta_redstone_ore": {
+      "textures": "textures/blocks/qol_white_terracotta_redstone_ore"
+    },
+    "qol_brown_terracotta_iron_ore": {
+      "textures": "textures/blocks/qol_brown_terracotta_iron_ore"
+    },
+    "qol_brown_terracotta_gold_ore": {
+      "textures": "textures/blocks/qol_brown_terracotta_gold_ore"
+    },
+    "qol_brown_terracotta_redstone_ore": {
+      "textures": "textures/blocks/qol_brown_terracotta_redstone_ore"
     }
   }
 }

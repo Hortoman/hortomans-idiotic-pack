@@ -1,0 +1,30 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:beam",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "red": "textures/entity/qol_beam_red",
+        "green": "textures/entity/qol_beam_green",
+        "blue": "textures/entity/qol_beam_blue"
+      },
+      "geometry": {
+        "default": "geometry.qol_beam"
+      },
+      "animations": {
+        "aim": "animation.qol_beam.aim"
+      },
+      "scripts": {
+        "animate": [
+          "aim"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_beam"
+      ]
+    }
+  }
+}

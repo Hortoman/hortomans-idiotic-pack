@@ -1,6 +1,8 @@
 # THE KANGAROO (owner 2026-12-24 21:23). DISCUSSION ONLY, nothing built.
 His words: tameable kangaroo that sits, waits, follows; crouch-interact puts the player in its pouch: a 3x3x3 room with indestructible netherrack-coloured walls, a pocket dimension, one per pouch, made the first time he enters. A walking shulker and home (beds, chests, furnaces). If it dies, the room is erased and everything inside (and in chests) drops from it. One wall block has a small opening: leaving puts you riding the kangaroo, head popping out of its belly; dismounting leaves it.
 
+
+**Owner's go (2026-12-24 21:31): BUILD IT, next after 2.19.0.** Carrot for taming (for now). Each kangaroo has exactly ONE room, shared by any number of players; chorus fruit or anything else must never move a player from room to room; on death it drops everything stored inside and the room is cleared. No riding unless only the head can show (it cannot: invisibility hides the whole player), so no ride view.
 ## Feasibility
 * Tame / sit / follow: built in (same as the alien pets). Easy.
 * Crouch + tap to enter: script event. Easy.
