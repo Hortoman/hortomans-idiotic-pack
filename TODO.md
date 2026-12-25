@@ -14,6 +14,8 @@ How this works: every pending feature, task and question lives here. Write your 
 * DONE: 2.17.0, laser guns, coltan, tantalum, the Return Pad.
 * DONE: 2.18.0, your guns never jam; Martian Beacon works both ways, one appears at your first abduction.
 * DONE: 2.20.0, kangaroo built, ores, guns, potions, download link.
+* **Pick one frigatebird and one pelican** (`images/frigatebirds.gif`, `images/pelicans.gif`): A, B or C for each? Guns are parked until after.
+  **Your answer:**
 * DONE: 2.22.0, guns (shotguns, nuggets, postal cat), beam origin, beacon on Earth, throwables without health. **Test and tell me how the shots feel.**
 * **Cat:** the postal gun uses the cat up, pets included. Should there be a way to get it back?
   **Your answer:**

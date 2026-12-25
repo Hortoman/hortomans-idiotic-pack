@@ -1,0 +1,5 @@
+# CARGO BIRDS (owner 2026-12-25 21:53): frigatebird and pelican
+His words: like the kangaroo, but they work as CHESTS instead of portable rooms. Tameable with fish, can FLY, can be told to WAIT, CROUCH + interact opens their contents. Each model has an EMPTY sack and a FULL sack (0 / more than 0 items). Three looks per bird, same behaviour; he picks one look for each.
+**Status: round 1 shown (models only, nothing in the pack).** `design/birds.py` -> `design/birds/*.mobspec.json`, `images/frigatebirds.gif`, `images/pelicans.gif`.
+Frigatebird: A Magnificent male (sleek), B Great hen (round), C Christmas Island (pirate). Pelican: A Great white, B Brown (low, grumpy), C Australian (giant bill).
+Build after he picks (not agreed yet: 27 slots like a single chest; what happens to the contents on death = drop, like the kangaroo). Sack / wings / legs toggle by part_visibility from entity properties. Bedrock entity inventories can be opened by a tamed owner; crouch-interact and the empty/full check need research before building.
