@@ -157,6 +157,8 @@ All: 2 shots a second, 4 degree spread, 1 shot in 5 goes wild, yours never jam (
 
 Painting: a punch on its centre block breaks it; it drops if the wall behind goes. Since 2.8.1 it looks for a spot where the whole picture is in free air; if none, you get the item back.
 
+The seven pictures (the pig plus six drawn by me, since 2.21.0):
+
 ![paintings](images/foreskin_paintings.png) ![icons](images/new_item_icons.png)
 
 ---

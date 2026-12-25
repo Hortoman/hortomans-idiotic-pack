@@ -4,7 +4,7 @@
     {
       "description": {
         "identifier": "geometry.qol_painting_4",
-        "texture_width": 256,
+        "texture_width": 192,
         "texture_height": 192,
         "visible_bounds_width": 8.0,
         "visible_bounds_height": 8.0,
@@ -26,12 +26,12 @@
             {
               "origin": [
                 -32.0,
-                -16.0,
+                -24.0,
                 -0.4
               ],
               "size": [
                 64.0,
-                48.0,
+                64.0,
                 0.8
               ],
               "uv": {
@@ -41,7 +41,7 @@
                     0
                   ],
                   "uv_size": [
-                    256,
+                    192,
                     192
                   ]
                 },
@@ -51,7 +51,7 @@
                     0
                   ],
                   "uv_size": [
-                    256,
+                    192,
                     192
                   ]
                 }

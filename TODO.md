@@ -14,7 +14,8 @@ How this works: every pending feature, task and question lives here. Write your 
 * DONE: 2.17.0, laser guns, coltan, tantalum, the Return Pad.
 * DONE: 2.18.0, your guns never jam; Martian Beacon works both ways, one appears at your first abduction.
 * DONE: 2.20.0, kangaroo built, ores, guns, potions, download link.
-* **Pick a kangaroo** (`images/kangaroo_options.gif`): A red, B grey with joey, C boxer?
+* DONE: 2.21.0, kangaroo A chosen; painting pictures removed (pig stays); held gun fire matches damage.
+* **Painting:** you also allowed the translucent creature. I left it out because I am not sure which picture you mean, or whether it is based on the person. Is it the orange one with glasses?
   **Your answer:**
 * DONE: 2.19.0, hitscan lasers and Mars minerals.
 * **After the kangaroo:** the video overlay: attach the video file in the chat (I could not open YouTube).

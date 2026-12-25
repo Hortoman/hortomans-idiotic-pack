@@ -4,6 +4,9 @@ Several Claude instances and the user's usage limits have touched this add-on; n
 
 ## START HERE (the 30-second version; a lagging instance reads only this block first)
 **2.8.1 (owner tested 2.8.0 on 2026-12-22: abduction works; beam invisible; aliens "plop down"; paintings yaw/clipping/health bar; features list should give real numbers): beam now `entity_alphatest` (stripes) plus particle column; `ufo.js` `dropTick` spawns one alien per 8 ticks and teleports it down the beam; `paintings.js` `plan()` finds a placement where the whole picture is in free air, re-applies yaw; no bar for `qol_painting`. WORKING RULE (owner): ONE big task at a time (now: MARS), small changes are only noted in ../TODO.md "THE PLAN"; ship + push after each big task.**
+**Tests: a test file can print FAIL and still exit 0: always count FAIL lines (2.20.0 shipped with stale ones).**
+**SCRATCHPAD CAN BE WIPED mid-session: every script starts with `set -e` and a checked `cd`. It happened on 2.21.0 and a broken commit with the old pictures was public for a few minutes.**
+**2.21.0 (2026-12-25): painting pictures of/about the person who objected EXPUNGED (tree, git history, download); never re-add them. Only the pig (variant 2) may stay; the translucent creature is allowed by him but left out until he confirms. Gun hold-fire = 1 shot per 10 ticks. Kangaroo A chosen. Mock only.**
 **2.20.0 (2026-12-25 11:35): KANGAROO + pouch (model A in until he picks A/B/C, images/kangaroo_options.gif); one ore per terracotta colour; player guns no bloom + full auto; circumcision for adult humanoids; splash potion; everything on by default. Mock only.**
 **EVERY RELEASE also copies the .mcaddon to `download/Hortomans_Idiotic_Pack.mcaddon` (same name always) so the README link stays current. GitHub releases and the repo description cannot be set from a session.**
 **Mob rule (owner 2026-12-25): propose mobs as REAL models with animations (design/kangaroo_preview.py), never a concept we cannot reproduce.**
@@ -149,6 +152,9 @@ the newest zip again, so always re-read the files instead of trusting memory of 
 
 
 ## Version log (newest first)
+### v2.21.0 (2026-12-25; paintings, gun timing)
+* `make_paintings.py` draws six pictures (pig kept), sizes in `paintings.js`; `lasergun.js` WAIT 10; test fixes. Git history rewritten. NOT tested in game.
+
 ### v2.20.0 (2026-12-25; kangaroo, ores, guns, potions)
 * New: `pouch.js`, `make_kangaroo.py`, `make_potions.py`, `design/kangaroo_preview.py`, `dimensions/pouch.json`, `spawn_rules/kangaroo.json`, `tests/pouch_test.mjs`. Changed: `lasergun.js` (hold to fire), `shear.js` (HUMANOIDS, adults only), `communion.js` (splash), `config.js` (defaults on, once for old saves), `make_ores.py`, `marsgeo.js`. NOT tested in game.
 

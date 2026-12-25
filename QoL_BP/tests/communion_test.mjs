@@ -15,7 +15,7 @@ function mkPlayer(faith = "atheist", o = {}) {
   const p = { id, name: id, typeId: "minecraft:player", msgs: [], effects: [], getGameMode: () => "survival", sendMessage(m) { this.msgs.push(m); }, addEffect(n, d, a) { this.effects.push([n, d, a]); }, getDynamicProperty: (k) => props[k], setDynamicProperty: (k, v) => { props[k] = v; } };
   if (o.circ || faith === "jewish" || faith === "muslim") F.setCirc(p, 1);
   F.setFaith(p, faith);
-  p.setDynamicProperty("qol:cfg", JSON.stringify({ faith: o.on !== false })); CFG.forgetCfg(id);
+  p.setDynamicProperty("qol:cfg", JSON.stringify({ faith: o.on !== false, allOn: true })); CFG.forgetCfg(id);
   return p;
 }
 const setTime = (day, tod) => { globalThis.__day = day; globalThis.__tod = tod; globalThis.__abs = day * 24000 + tod; };

@@ -22,7 +22,7 @@ export function pickWall(dim, cell, look) {
 }
 
 // Picture sizes in blocks [width, height], variant 0..6 (= models/entity/qol_painting_N.geo.json; the test compares them).
-export const DIMS = [[3, 4], [2.25, 4], [4, 4], [3, 4], [4, 3], [3, 4], [3, 4]];
+export const DIMS = [[4, 3], [3, 4], [4, 4], [4, 2], [4, 4], [2, 4], [4, 3]];
 
 /** 2.8.1 (owner test: "clipping into blocks, a bit of a yaw issue"): the picture is much bigger than its 1 block hitbox, so find where the WHOLE rectangle goes.
  *  Rules: the air layer in front of the wall must be free everywhere the picture covers (nothing may poke through it), the clicked wall block stays covered, and among the free spots the one with the most

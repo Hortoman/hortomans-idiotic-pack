@@ -1,24 +1,54 @@
 #!/usr/bin/env python3
-"""2.6.0: FORESKIN PAINTING + FORESKIN NECKLACE generator (owner 2026-12-21 07:20).
-PAINTING: Bedrock gives an add-on no way to add NEW vanilla painting variants (the docs only show how to overwrite the atlas, which would change normal paintings), so this is a custom ENTITY
-`qol:foreskin_painting` with 7 variants (his 7 pictures). scripts/paintings.js places it on a wall. Per variant: geometry `geometry.qol_painting_N` (a flat double-sided plane, longest side 4 blocks,
-shape of the picture) and texture `textures/entity/qol_painting_N.png` (max 256 px). The render controller picks both by `query.variant`.
-NECKLACE: item only (the effect is scripts/necklace.js). Icons are generated here.
-Run from QoL_BP:  python3 make_paintings.py [folder-with-the-7-source-pictures]   (without the folder the existing textures are kept and only the json is rewritten)
-The pictures are matched to variants by FILE NAME ORDER in SOURCES below."""
-import json, os, sys
+"""FORESKIN PAINTING + FORESKIN NECKLACE generator.
+PAINTING: Bedrock gives an add-on no way to add NEW vanilla painting variants, so this is a custom ENTITY `qol:foreskin_painting` with 7 variants. scripts/paintings.js places it on a wall. Per variant: geometry
+`geometry.qol_painting_N` (a flat double-sided plane, longest side 4 blocks) and texture `textures/entity/qol_painting_N.png`. The render controller picks both by `query.variant`.
+Six pictures are ORIGINAL pixel art drawn by this script; variant 2 (the pig) is one the owner allows. 2.21.0 removed the others at his request: they must never come back.
+NECKLACE: item only (the effect is scripts/necklace.js).
+Run from QoL_BP:  python3 make_paintings.py"""
+import json, math, os
 from PIL import Image, ImageDraw
 H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")
 def wj(p, d): os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(d, open(p, "w"), indent=2)
-SOURCES = ["8a5090a8", "a11ac8a8", "751e0cf0", "f0d000ef", "fec0d41b", "c6c46efa", "bdec5d82"]   # prefix of the owner's attachment names (-image.png)
-N = len(SOURCES); TEX = os.path.join(RP, "textures", "entity"); os.makedirs(TEX, exist_ok=True)
-MAXPX = 256; SIDE = 4.0   # texture max size; longest side of the painting in blocks
+N = 7; TEX = os.path.join(RP, "textures", "entity"); os.makedirs(TEX, exist_ok=True)
+SIDE = 4.0   # longest side of the painting in blocks
+KEEP = {2}   # variant 2 is the pig: its texture file is kept, never redrawn
+SKIN, SHADE, LIGHT, LINE = (236, 184, 150), (196, 134, 108), (250, 214, 188), (108, 62, 46)
 
-if len(sys.argv) > 1:
-    for i, pre in enumerate(SOURCES):
-        im = Image.open(os.path.join(sys.argv[1], pre + "-image.png")).convert("RGB"); r = MAXPX / max(im.size)
-        w, h = max(4, round(im.width * r / 4) * 4), max(4, round(im.height * r / 4) * 4)
-        im.resize((w, h), Image.LANCZOS).save(os.path.join(TEX, f"qol_painting_{i}.png"), optimize=True)
+def ring(d, cx, cy, rx, ry):   # the subject: a foreskin, a soft pink ring seen from a little above
+    t = max(2, ry // 2)
+    d.ellipse([cx - rx, cy - ry + t, cx + rx, cy + ry + t], fill=SHADE, outline=LINE)
+    d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=SKIN, outline=LINE)
+    d.arc([cx - rx + 2, cy - ry + 1, cx + rx - 2, cy + ry - 1], 190, 300, fill=LIGHT)
+    d.ellipse([cx - rx // 2, cy - ry // 2, cx + rx // 2, cy + ry // 2], fill=SHADE, outline=LINE)
+
+def picture(i):
+    w, h = {0: (64, 48), 1: (48, 64), 3: (64, 32), 4: (48, 48), 5: (32, 64), 6: (64, 48)}[i]
+    bg = {0: (52, 34, 40), 1: (20, 22, 52), 3: (196, 120, 80), 4: (110, 170, 225), 5: (90, 24, 30), 6: (40, 120, 140)}[i]
+    im = Image.new("RGB", (w, h), bg); d = ImageDraw.Draw(im)
+    if i == 0:   # still life on a plate
+        d.rectangle([0, 30, w, h], fill=(120, 80, 46)); d.ellipse([12, 24, 52, 42], fill=(220, 220, 214), outline=(120, 120, 116)); ring(d, 32, 30, 12, 6)
+    elif i == 1:   # moonlit
+        for x, y in [(6, 8), (14, 20), (40, 6), (30, 14), (8, 36), (42, 30), (20, 4)]: d.point((x, y), fill=(230, 230, 255))
+        d.ellipse([30, 8, 42, 20], fill=(240, 238, 200)); d.rectangle([0, 50, w, h], fill=(16, 34, 30)); ring(d, 23, 40, 14, 8)
+    elif i == 3:   # landscape on Mars
+        d.polygon([(0, 22), (14, 10), (26, 20), (44, 6), (64, 18), (64, 32), (0, 32)], fill=(150, 70, 44)); d.rectangle([0, 24, w, h], fill=(120, 52, 34))
+        d.ellipse([50, 3, 56, 9], fill=(250, 230, 200)); ring(d, 24, 21, 10, 5)
+    elif i == 4:   # ascending
+        for x, y in [(8, 10), (36, 34), (10, 36)]:
+            for dx, dy, r in [(0, 0, 4), (5, -2, 5), (10, 0, 4)]: d.ellipse([x + dx - r, y + dy - r, x + dx + r, y + dy + r], fill=(246, 248, 252))
+        d.ellipse([16, 6, 32, 12], outline=(250, 214, 80), width=2); ring(d, 24, 21, 11, 7)
+    elif i == 5:   # formal portrait
+        d.rectangle([3, 3, w - 4, h - 4], outline=(200, 160, 70)); d.polygon([(4, 60), (10, 40), (22, 40), (28, 60)], fill=(30, 30, 36))
+        d.polygon([(13, 40), (19, 40), (16, 48)], fill=(230, 230, 230)); ring(d, 16, 27, 10, 8)
+        for x in (12, 20): d.point((x, 33), fill=(20, 12, 10))
+    else:   # at sea
+        for y in range(28, h, 5):
+            for x in range(-4, w, 10): d.arc([x + (y % 10), y, x + 10 + (y % 10), y + 6], 180, 360, fill=(170, 220, 230))
+        d.polygon([(32, 2), (32, 26), (48, 26)], fill=(238, 232, 214)); ring(d, 30, 30, 14, 7)
+    return im.resize((w * 4, h * 4), Image.NEAREST)
+
+for i in range(N):
+    if i not in KEEP: picture(i).save(os.path.join(TEX, f"qol_painting_{i}.png"), optimize=True)
 
 sizes = []
 for i in range(N):

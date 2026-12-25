@@ -21,7 +21,7 @@ const G1 = "qol:laser_gun_copper"; slots[0] = { typeId: G1 };
 const calm = () => 0.5;
 inRay = [mob("far", "monster", 20), mob("p", "player", 0.1), mob("drop", "item", 3), mob("near", "monster", 8)];
 system.currentTick = 100; ok(L.fire(p, G1) === "shot" && hurt.length === 1 && hurt[0][0] === "near" && hurt[0][1] === 4 && hurt[0][2].damagingEntity === p, "hitscan: at once, only the nearest living thing, never yourself, copper 2 hearts");
-const b0 = beams0[0]; ok(b0.typeId === "qol:beam" && b0.props["qol:colour"] === 2 && Math.abs(b0.props["qol:yaw"] + 90) < 4 && Math.abs(b0.props["qol:pitch"]) < 5 && L.WAIT <= 5, `one blue beam pointing where you look (yaw ${b0.props["qol:yaw"].toFixed(1)})`);
+const b0 = beams0[0]; ok(b0.typeId === "qol:beam" && b0.props["qol:colour"] === 2 && Math.abs(b0.props["qol:yaw"] + 90) < 4 && Math.abs(b0.props["qol:pitch"]) < 5 && L.WAIT === 10, `one blue beam pointing where you look (yaw ${b0.props["qol:yaw"].toFixed(1)})`);
 ok(b0.props["qol:length"] > 6 && b0.props["qol:length"] < 8, "and it ends at what it hit: " + b0.props["qol:length"].toFixed(1));
 system.__flush(); ok(b0.gone, "the beam disappears");
 ok(L.fire(p, G1) === "no", "not twice in the same moment");
@@ -29,7 +29,7 @@ inRay = [mob("behind", "monster", 9)]; wall = { block: { location: { x: 5, y: 65
 system.currentTick = 200; ok(L.fire(p, G1) === "shot" && booms.length === 0 && slots[0] && hurt.length === 0, "a wall stops the ray; your gun never jams, even on the unluckiest roll");
 system.currentTick = 300; wall = undefined; inRay = [];
 { L.initLaserGuns(); const n = beams0.length; globalThis.__fire("after", "itemStartUse", { source: p, itemStack: { typeId: G1 } }); for (let t = 0; t < 20; t++) { system.currentTick++; L.laserGunTick(); }
-  ok(beams0.length - n === 5, "held for a second: full auto, " + (beams0.length - n) + " shots"); globalThis.__fire("after", "itemStopUse", { source: p }); const m = beams0.length; system.currentTick += 20; L.laserGunTick(); ok(beams0.length === m, "released: it stops"); system.__flush(); }
+  ok(beams0.length - n === 2, "held for a second: full auto, " + (beams0.length - n) + " shots"); globalThis.__fire("after", "itemStopUse", { source: p }); const m = beams0.length; system.currentTick += 20; L.laserGunTick(); ok(beams0.length === m, "released: it stops"); system.__flush(); }
 const { beamAngles } = await import("./scripts/lasers.js");
 const a1 = beamAngles({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 5 }), a2 = beamAngles({ x: 0, y: 0, z: 0 }, { x: 0, y: 5, z: 0.001 });
 ok(Math.abs(a1.yaw) < 1e-9 && a1.length === 5 && a2.pitch < -89, "angles: south is yaw 0, straight up is pitch -90");

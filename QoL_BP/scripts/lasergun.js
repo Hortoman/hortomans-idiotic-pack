@@ -5,7 +5,7 @@ import { warnOnce } from "./util.js";
 import { shoot } from "./lasers.js";
 
 export const GUNS = { "qol:laser_blaster": { damage: 1, colour: "red" }, "qol:laser_gun_iron": { damage: 2, colour: "green" }, "qol:laser_gun_copper": { damage: 4, colour: "blue" }, "qol:laser_gun_gold": { damage: 3, colour: "red" } };   // damage in half hearts
-export const WAIT = 4;    // ticks between shots while the button is held (the game lets a mob be hurt only twice a second)
+export const WAIT = 10;   // ticks between shots while the button is held: one shot per damage window (a hurt mob cannot be hurt again for 10 ticks)
 const last = new Map();
 const sound = (dim, id, at, pitch = 1) => { try { dim.runCommand(`playsound ${id} @a ${at.x.toFixed(1)} ${at.y.toFixed(1)} ${at.z.toFixed(1)} 1 ${pitch}`); } catch {} };
 /** Pull the trigger: hitscan from the eyes, the beam drawn from the hand. Returns "shot" or "no". */

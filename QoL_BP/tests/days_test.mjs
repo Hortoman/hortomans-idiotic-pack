@@ -38,7 +38,7 @@ function mkPlayer(dim, id = "p" + (++N), mode = "survival") {
   dim.ents.push(p); globalThis.__players = (globalThis.__players || []).filter((x) => x.dimension === dim || true).concat([p]); return p;
 }
 // the Sabbath belongs to the religion system (2.1.10): only a Jewish player with cfg.faith ON has it
-const jewish = (p) => { F.setCirc(p, 1); F.setFaith(p, "jewish"); p.setDynamicProperty("qol:cfg", JSON.stringify({ faith: true })); CFG.forgetCfg(p.id); return p; };
+const jewish = (p) => { F.setCirc(p, 1); F.setFaith(p, "jewish"); p.setDynamicProperty("qol:cfg", JSON.stringify({ faith: true, allOn: true })); CFG.forgetCfg(p.id); return p; };
 const setTime = (day, tod, abs = day * 24000 + tod) => { globalThis.__day = day; globalThis.__tod = tod; globalThis.__abs = abs; };
 const resetPlayers = () => { globalThis.__players = []; };
 const sunday = 0, monday = 1, tuesday = 2, wednesday = 3, thursday = 4, friday = 5, saturday = 6;
@@ -146,7 +146,7 @@ ok(D.todayLine().startsWith("Wednesday"), "todayLine: " + D.todayLine());
   // a miss, event mobs, switch off, too far
   Math.random = () => 0.9; const m2 = mkEnt(dim, "minecraft:skeleton", 0, 64, 10, { families: ["monster"] }); p.view = { x: 0, y: 0, z: 1 }; for (let t = 100; t <= 108; t += 4) SZ.schizoTick(p, t); p.view = { x: 0, y: 0, z: -1 }; for (let t = 112; t <= 200; t += 4) SZ.schizoTick(p, t); ok(m2.isValid, "chance miss: it stays");
   Math.random = () => 0; const m3 = mkEnt(dim, "minecraft:zombie", 0, 64, 10, { families: ["monster"], tags: ["qol_event"] }); p.view = { x: 0, y: 0, z: 1 }; for (let t = 300; t <= 308; t += 4) SZ.schizoTick(p, t); p.view = { x: 0, y: 0, z: -1 }; for (let t = 312; t <= 400; t += 4) SZ.schizoTick(p, t); ok(m3.isValid, "event mobs never vanish");
-  const q = mkPlayer(dim, "sz2"); const m4 = mkEnt(dim, "minecraft:zombie", 0, 64, 10, { families: ["monster"] }); q.view = { x: 0, y: 0, z: 1 }; for (let t = 500; t <= 508; t += 4) SZ.schizoTick(q, t); q.view = { x: 0, y: 0, z: -1 }; for (let t = 512; t <= 600; t += 4) SZ.schizoTick(q, t); ok(m4.isValid, "with the switch off (default) nothing vanishes");
+  const q = mkPlayer(dim, "sz2"); q.setDynamicProperty("qol:cfg", JSON.stringify({ schizo: false, allOn: true })); const m4 = mkEnt(dim, "minecraft:zombie", 0, 64, 10, { families: ["monster"] }); q.view = { x: 0, y: 0, z: 1 }; for (let t = 500; t <= 508; t += 4) SZ.schizoTick(q, t); q.view = { x: 0, y: 0, z: -1 }; for (let t = 512; t <= 600; t += 4) SZ.schizoTick(q, t); ok(m4.isValid, "with the switch off (default) nothing vanishes");
   dim.ray = { block: {} }; p.view = { x: 0, y: 0, z: 1 }; const m5 = mkEnt(dim, "minecraft:zombie", 0, 64, 10, { families: ["monster"] }); for (let t = 700; t <= 708; t += 4) SZ.schizoTick(p, t); p.view = { x: 0, y: 0, z: -1 }; for (let t = 712; t <= 800; t += 4) SZ.schizoTick(p, t); ok(m5.isValid, "a monster behind a wall was never 'seen', so it does not vanish"); dim.ray = undefined;
   Math.random = real; SZ.schizoForget("sz1"); }
 
@@ -183,7 +183,7 @@ ok(D.todayLine().startsWith("Wednesday"), "todayLine: " + D.todayLine());
 
 // ---------- 10. faith days, per-player Sabbath, observance (2.1.9, micropatch M2) ----------
 {
-  const cfgOn = (p, on = true) => { p.setDynamicProperty("qol:cfg", JSON.stringify({ faith: on })); CFG.forgetCfg(p.id); };
+  const cfgOn = (p, on = true) => { p.setDynamicProperty("qol:cfg", JSON.stringify({ faith: on, allOn: true })); CFG.forgetCfg(p.id); };
   const mk = (dim, faith, id) => { const p = mkPlayer(dim, id); if (faith === "jewish" || faith === "muslim") F.setCirc(p, 1); F.setFaith(p, faith); cfgOn(p); return p; };
   const rows = Object.fromEntries(D.FAITH_EVENTS.map((r) => [r.id, r]));
   ok(D.FAITH_EVENTS.length === 5 && rows.holy_sunday.weekday === 0 && rows.science_day.weekday === 3 && rows.jumuah.weekday === 5 && rows.sabbath.weekday === 6 && rows.black_sabbath.weekday === 6 && rows.black_sabbath.window === "night", "FAITH_EVENTS: Sun Holy Sunday, Wed Science Day, Fri Jumu'ah, Sat Sabbath, Sat night Black Sabbath");
@@ -202,7 +202,7 @@ ok(D.todayLine().startsWith("Wednesday"), "todayLine: " + D.todayLine());
 
   // ---- Sabbath is per player when the religion system is on ----
   resetPlayers(); const d2 = mkDim(); const jew = mk(d2, "jewish", "sj"), gentile = mk(d2, "christian", "sg"), off = mkPlayer(d2, "so"), jewOff = mkPlayer(d2, "sjo"); F.setCirc(jewOff, 1); F.setFaith(jewOff, "jewish");
-  globalThis.__players = [jew, gentile, off, jewOff]; setTime(saturday, 6000); system.currentTick = 20000; D.daysTick(20000);
+  cfgOn(off, false); cfgOn(jewOff, false); globalThis.__players = [jew, gentile, off, jewOff]; setTime(saturday, 6000); system.currentTick = 20000; D.daysTick(20000);
   ok(jew.music.length === 1 && gentile.music.length === 0, "faith ON: the song plays for the Jewish player only");
   ok(off.music.length === 0 && jewOff.music.length === 0, "religion system OFF (default): NO Sabbath for anybody, not even a player whose stored faith is Jewish: no song");
   ok(jew.msgs.some((m) => /SABBATH/.test(m)) && !gentile.msgs.some((m) => /SABBATH/.test(m)) && !off.msgs.some((m) => /SABBATH/.test(m)) && !jewOff.msgs.some((m) => /SABBATH/.test(m)), "the banner message goes to the Jewish player with the system on, to nobody else");

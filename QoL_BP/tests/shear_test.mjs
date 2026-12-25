@@ -19,7 +19,7 @@ function mkPlayer(faith = "atheist", o = {}) {
   p.hand = o.hand === undefined ? shearsItem() : o.hand;
   if (faith === "jewish" || faith === "muslim") F.setCirc(p, 1);
   F.setFaith(p, faith);
-  p.setDynamicProperty("qol:cfg", JSON.stringify({ faith: o.on !== false })); CFG.forgetCfg(id);
+  p.setDynamicProperty("qol:cfg", JSON.stringify({ faith: o.on !== false, allOn: true })); CFG.forgetCfg(id);
   return p;
 }
 function mkMob(type, o = {}) { const props = {}; return { id: "m" + (++N), typeId: type, dimension: dim, location: { x: 6, y: 64, z: 5 }, baby: !!o.baby, getDynamicProperty: (k) => props[k], setDynamicProperty: (k, v) => { props[k] = v; }, getComponent(n) { return n === "minecraft:is_baby" && this.baby ? {} : undefined; } }; }

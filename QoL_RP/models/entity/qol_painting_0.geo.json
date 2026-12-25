@@ -4,8 +4,8 @@
     {
       "description": {
         "identifier": "geometry.qol_painting_0",
-        "texture_width": 192,
-        "texture_height": 256,
+        "texture_width": 256,
+        "texture_height": 192,
         "visible_bounds_width": 8.0,
         "visible_bounds_height": 8.0,
         "visible_bounds_offset": [
@@ -25,13 +25,13 @@
           "cubes": [
             {
               "origin": [
-                -24.0,
-                -24.0,
+                -32.0,
+                -16.0,
                 -0.4
               ],
               "size": [
-                48.0,
                 64.0,
+                48.0,
                 0.8
               ],
               "uv": {
@@ -41,8 +41,8 @@
                     0
                   ],
                   "uv_size": [
-                    192,
-                    256
+                    256,
+                    192
                   ]
                 },
                 "south": {
@@ -51,8 +51,8 @@
                     0
                   ],
                   "uv_size": [
-                    192,
-                    256
+                    256,
+                    192
                   ]
                 }
               }
