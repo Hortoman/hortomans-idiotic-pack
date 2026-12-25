@@ -25,7 +25,7 @@ Version 2.12.0. The numbers are read from the code. "Untested" means only mock t
 ### Aliens (about chicken size)
 | Alien | Health | Attack | Speed |
 |---|---|---|---|
-| **Gun alien** | 10 | red laser, 1 damage, every **0.4-0.8 s**, stops to shoot within 16 blocks | 0.28 |
+| **Gun alien** | 10 | green laser (the iron gun), 1 damage, every **0.4-0.8 s**, stops to shoot within 16 blocks | 0.28 |
 | **Dome alien** | 16 | melee 3 | 0.22 |
 | **Cat alien** | 8 | melee 2 | 0.36 |
 
@@ -127,17 +127,8 @@ Spawns in savanna, desert and badlands (and from Cheats / spawn egg). 30 health.
 
 ![guns](images/guns.png)
 
-### Laser guns, coltan and the way home (2.17.0, untested in game)
-| Gun | Beam | Damage | How |
-|---|---|---|---|
-| Iron | green | 1 heart | 3 iron / redstone + tantalum (shape `MMM`, `RT.`) |
-| Gold | red | 1.5 hearts | same shape with gold |
-| Copper | blue | 2 hearts | same shape with copper |
-
-All: 2 shots a second, 4 degree spread, 1 shot in 5 goes wild, yours never jam (the aliens' still do).
+### Coltan and the way home
 **Coltan** is on Mars only (large veins in the plain terracotta layers, the complex's mines, furnaces in alien towns) and drops **raw coltan**; smelt it into **tantalum**. **Martian Beacon:** 8 tantalum round 1 redstone; stand on it under open sky for 3 seconds: from Mars home, from Earth to the Mars spot you were last at. Your first abduction leaves one on Earth.
-
-![guns and pad](images/lasers.png)
 
 **Mars minerals:** one ore per terracotta colour: iron in red, gold in cream, redstone in dark brown, coltan in plain. Player guns have no spread and fire full auto while held. The splash Foreskin potion (potion + gunpowder) regrows everyone within 4 blocks.
 
