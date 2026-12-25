@@ -6,6 +6,7 @@ Several Claude instances and the user's usage limits have touched this add-on; n
 **2.8.1 (owner tested 2.8.0 on 2026-12-22: abduction works; beam invisible; aliens "plop down"; paintings yaw/clipping/health bar; features list should give real numbers): beam now `entity_alphatest` (stripes) plus particle column; `ufo.js` `dropTick` spawns one alien per 8 ticks and teleports it down the beam; `paintings.js` `plan()` finds a placement where the whole picture is in free air, re-applies yaw; no bar for `qol_painting`. WORKING RULE (owner): ONE big task at a time (now: MARS), small changes are only noted in ../TODO.md "THE PLAN"; ship + push after each big task.**
 **Tests: a test file can print FAIL and still exit 0: always count FAIL lines (2.20.0 shipped with stale ones).**
 **SCRATCHPAD CAN BE WIPED mid-session: every script starts with `set -e` and a checked `cd`. It happened on 2.21.0 and a broken commit with the old pictures was public for a few minutes.**
+**2.22.0 (2026-12-25 16:30 request): GUNS. Handguns + shotguns (iron/copper/gold) eat tantalum nuggets 1/4; pellets add up into one hit; postal cat shotgun; Alien Blaster retired (aliens drop the iron gun, fire green); beams start at the barrel; throwables have NO health; beacon works on Earth (openSky asked above the ceiling). Choices to confirm: shotgun recipe MMM/MRT, alien damage kept at half a heart, the cat is consumed. Mock only. QUEUE: after guns feel right: remind him what was missed, then test mobs + Humbaba MODELS; he asked to be reminded to request the Mars worldgen fix (TODO.md).**
 **2.21.0 (2026-12-25): painting pictures of/about the person who objected EXPUNGED (tree, git history, download); never re-add them. Only the pig (variant 2) may stay; the translucent creature is allowed by him but left out until he confirms. Gun hold-fire = 1 shot per 10 ticks. Kangaroo A chosen. Mock only.**
 **2.20.0 (2026-12-25 11:35): KANGAROO + pouch (model A in until he picks A/B/C, images/kangaroo_options.gif); one ore per terracotta colour; player guns no bloom + full auto; circumcision for adult humanoids; splash potion; everything on by default. Mock only.**
 **EVERY RELEASE also copies the .mcaddon to `download/Hortomans_Idiotic_Pack.mcaddon` (same name always) so the README link stays current. GitHub releases and the repo description cannot be set from a session.**
@@ -152,6 +153,9 @@ the newest zip again, so always re-read the files instead of trusting memory of 
 
 
 ## Version log (newest first)
+### v2.22.0 (2026-12-25; guns)
+* `lasergun.js` rewritten, `lasers.js` cast/blast, `make_lasers.py` (items, models, cat shot, nugget), `portal.js` openSky, `hp.js`, `make_potions.py` / `make_chainsword.py` (no health), `design/gun_preview.py`. NOT tested in game.
+
 ### v2.21.0 (2026-12-25; paintings, gun timing)
 * `make_paintings.py` draws six pictures (pig kept), sizes in `paintings.js`; `lasergun.js` WAIT 10; test fixes. Git history rewritten. NOT tested in game.
 

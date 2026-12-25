@@ -117,13 +117,12 @@ export function drawBeam(dim, a, b, colour) {
   } catch (err) { warnOnce("laser-beam", err); }
 }
 
-/** Hitscan. A ray from `from` along the unit vector `dir`: stops at the first solid block or living thing, which is hurt.
- *  opts: { shooter, damage, colour, start (where the drawn beam begins), skip(entity) }. Returns { end, hit } (hit = the entity or undefined). */
-export function shoot(dim, from, dir, { shooter, damage = 1, colour = "red", start, skip } = {}) {
-  let dist = RANGE, hit;
+// one ray from `from` along `dir`: how far it gets and the living thing (if any) that stops it
+function cast(dim, from, dir, range, shooter, skip) {
+  let dist = range, hit;
   try {
-    const b = dim.getBlockFromRay(from, dir, { maxDistance: RANGE, includeLiquidBlocks: false, includePassableBlocks: false });
-    if (b) dist = Math.min(RANGE, len(sub(add(b.block.location, b.faceLocation, 1), from)));
+    const b = dim.getBlockFromRay(from, dir, { maxDistance: range, includeLiquidBlocks: false, includePassableBlocks: false });
+    if (b) dist = Math.min(range, len(sub(add(b.block.location, b.faceLocation, 1), from)));
   } catch (e) { warnOnce("laser-ray-block", e); }
   try {
     const found = dim.getEntitiesFromRay(from, dir, { maxDistance: Math.max(0.1, dist) }).sort((p, q) => p.distance - q.distance);
@@ -133,11 +132,35 @@ export function shoot(dim, from, dir, { shooter, damage = 1, colour = "red", sta
       hit = e; dist = f.distance; break;
     }
   } catch (e) { warnOnce("laser-ray-entity", e); }
-  if (hit) { try { hit.applyDamage(damage, shooter ? { cause: "entityAttack", damagingEntity: shooter } : { cause: "entityAttack" }); } catch (e) { warnOnce("laser-damage", e); } }
+  return { dist, hit };
+}
+function hurtBy(e, damage, shooter) { try { e.applyDamage(damage, shooter ? { cause: "entityAttack", damagingEntity: shooter } : { cause: "entityAttack" }); } catch (err) { warnOnce("laser-damage", err); } }
+
+/** Hitscan. A ray from `from` along the unit vector `dir`: stops at the first solid block or living thing, which is hurt.
+ *  opts: { shooter, damage, colour, start (where the drawn beam begins), skip(entity) }. Returns { end, hit } (hit = the entity or undefined). */
+export function shoot(dim, from, dir, { shooter, damage = 1, colour = "red", start, skip } = {}) {
+  const { dist, hit } = cast(dim, from, dir, RANGE, shooter, skip);
+  if (hit) hurtBy(hit, damage, shooter);
   const end = add(from, dir, dist);
   drawBeam(dim, start ?? from, end, colour);
   light(dim, add(from, dir, Math.max(0, dist - 0.6)));
   return { end, hit };
+}
+
+/** A SHOTGUN blast: `pellets` rays scattered in a cone of `spread` degrees. A hurt mob cannot be hurt again for half a second, so the pellets that land on one target are ADDED UP and dealt at once.
+ *  Returns { hits: [{ e, damage, distance }], end (where an unscattered shot would stop) }. */
+export function blast(dim, from, dir, { shooter, damage = 1, pellets = 8, spread = 7, range = 24, colour = "red", start, rnd = Math.random } = {}) {
+  const tally = new Map();
+  for (let i = 0; i < pellets; i++) {
+    const d = bloom(dir, spread, rnd), { dist, hit } = cast(dim, from, d, range, shooter);
+    if (hit) { const t = tally.get(hit.id) ?? { e: hit, damage: 0, distance: dist }; t.damage += damage; tally.set(hit.id, t); }
+    drawBeam(dim, start ?? from, add(from, d, dist), colour);
+  }
+  const hits = [...tally.values()];
+  for (const h of hits) hurtBy(h.e, Math.round(h.damage), shooter);
+  const mid = cast(dim, from, dir, range, shooter).dist;
+  light(dim, add(from, dir, Math.max(0, mid - 0.6)));
+  return { hits, end: add(from, dir, mid) };
 }
 
 const family = (e, f) => { try { return !!e.getComponent("minecraft:type_family")?.hasTypeFamily(f); } catch { return false; } };
@@ -150,7 +173,8 @@ function alienShot(owner, dim) {
   if (!target) return;
   const d = sub({ x: target.location.x, y: target.location.y + 1.0, z: target.location.z }, from), n = len(d) || 1;
   const dir = bloom({ x: d.x / n, y: d.y / n, z: d.z / n }, tamed ? 1 : Math.random() < WILD_CHANCE ? WILD_DEG : BLOOM_DEG);
-  shoot(dim, add(from, dir, 0.5), dir, { shooter: owner, damage: 1, colour: "red", skip: (e) => family(e, "qol_alien") || (tamed && e.typeId === "minecraft:player") });
+  shoot(dim, add(from, dir, 0.5), dir, { shooter: owner, damage: 1, colour: "green",   // 2.22.0: they carry the iron laser gun
+    skip: (e) => family(e, "qol_alien") || (tamed && e.typeId === "minecraft:player") });
 }
 
 export function lasersTick() {

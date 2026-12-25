@@ -14,6 +14,10 @@ How this works: every pending feature, task and question lives here. Write your 
 * DONE: 2.17.0, laser guns, coltan, tantalum, the Return Pad.
 * DONE: 2.18.0, your guns never jam; Martian Beacon works both ways, one appears at your first abduction.
 * DONE: 2.20.0, kangaroo built, ores, guns, potions, download link.
+* DONE: 2.22.0, guns (shotguns, nuggets, postal cat), beam origin, beacon on Earth, throwables without health. **Test and tell me how the shots feel.**
+* **Cat:** the postal gun uses the cat up, pets included. Should there be a way to get it back?
+  **Your answer:**
+* **Stored for later, in this order** (nothing built): (1) anything critical we missed (I remind you), then test mobs and Humbaba models, the fight talk after; brainstorming. (2) **Remind him to ask for the Martian world generation fix:** no bedrock underside, uneven strata and minimum height; long, complex worm-cut caves with rooms (old Minecraft caves), moss, greenery and creatures, without losing surface accuracy; rarer minerals, fewer on the surface. (3) Scoped and assault rifle gun versions.
 * DONE: 2.21.0, kangaroo A chosen; painting pictures removed (pig stays); held gun fire matches damage.
 * **Painting:** you also allowed the translucent creature. I left it out because I am not sure which picture you mean, or whether it is based on the person. Is it the orange one with glasses?
   **Your answer:**

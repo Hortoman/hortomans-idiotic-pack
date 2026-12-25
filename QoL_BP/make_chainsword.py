@@ -87,7 +87,7 @@ def main():
            "ingredients": [{"item": "qol:broken_hilt"}, {"item": chain}, {"item": "minecraft:netherite_ingot"}], "result": {"item": "qol:gilgamesh_chainsword"}, **extra}})
     # the thrown sword: a script moves it (scripts/chainsword.js), so no physics, no damage to it
     wj(H + "/entities/chainsword_thrown.json", {"format_version": "1.21.0", "minecraft:entity": {"description": {"identifier": "qol:chainsword_thrown", "is_spawnable": False, "is_summonable": True, "is_experimental": False},
-       "components": {"minecraft:type_family": {"family": ["qol_weapon", "inanimate"]}, "minecraft:collision_box": {"width": 0.1, "height": 0.1}, "minecraft:health": {"value": 1, "max": 1},
+       "components": {"minecraft:type_family": {"family": ["qol_weapon", "inanimate"]}, "minecraft:collision_box": {"width": 0.1, "height": 0.1},
                       "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}, "minecraft:physics": {"has_gravity": False, "has_collision": False},
                       "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False}}}})
     wj(RP + "/entity/chainsword_thrown.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": "qol:chainsword_thrown",

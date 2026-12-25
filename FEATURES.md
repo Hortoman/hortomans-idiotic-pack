@@ -116,10 +116,20 @@ Spawns in savanna, desert and badlands (and from Cheats / spawn egg). 30 health.
 
 ![three kangaroo looks](images/kangaroo_options.gif)
 
+### Guns (2.22.0, untested in game)
+| Gun | Craft | Per shot | Damage |
+|---|---|---|---|
+| Iron / gold / copper **handgun** | 3 metal, redstone, tantalum (`MMM` / `RT`) | 1 tantalum nugget, 2 a second | 1 / 1.5 / 2 hearts |
+| Iron / gold / copper **shotgun** | 4 metal, redstone, tantalum (`MMM` / `MRT`) | 4 nuggets, 1 every 1.5 s | 8 pellets, up to 4 / 6 / 8 hearts point blank |
+| **"Is this a postal reference?"** | use a shotgun on a cat or ocelot at arm's length (the cat is used up) | 4 nuggets | like the shotgun, tighter spread, cat cry, flying cat |
+
+1 tantalum makes 9 nuggets. Aliens carry the iron gun and drop it 1 death in 4.
+
+![guns](images/guns.png)
+
 ### Laser guns, coltan and the way home (2.17.0, untested in game)
 | Gun | Beam | Damage | How |
 |---|---|---|---|
-| Alien Blaster | red | half a heart | 1 gun alien in 4 drops it |
 | Iron | green | 1 heart | 3 iron / redstone + tantalum (shape `MMM`, `RT.`) |
 | Gold | red | 1.5 hearts | same shape with gold |
 | Copper | blue | 2 hearts | same shape with copper |

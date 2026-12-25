@@ -1,0 +1,25 @@
+{
+  "format_version": "1.12",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "qol:qol_tantalum_from_nuggets_c"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "NNN",
+      "NNN",
+      "NNN"
+    ],
+    "key": {
+      "N": {
+        "item": "qol:tantalum_nugget"
+      }
+    },
+    "result": {
+      "item": "qol:tantalum"
+    },
+    "priority": 0
+  }
+}

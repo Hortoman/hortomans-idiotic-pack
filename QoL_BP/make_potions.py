@@ -23,7 +23,7 @@ wj(H + "/items/splash_regen_potion.json", {"format_version": "1.21.60", "minecra
     "minecraft:throwable": {"do_swing_animation": True, "launch_power_scale": 1.0}, "minecraft:projectile": {"projectile_entity": "qol:splash_regen"}}}})
 wj(H + "/entities/splash_regen.json", {"format_version": "1.21.0", "minecraft:entity": {"description": {"identifier": "qol:splash_regen", "is_spawnable": False, "is_summonable": True, "is_experimental": False},
     "component_groups": {"qol:despawn": {"minecraft:instant_despawn": {}}},
-    "components": {"minecraft:collision_box": {"width": 0.25, "height": 0.25}, "minecraft:projectile": {"on_hit": {"stick_in_ground": {}}, "power": 0.6, "gravity": 0.05, "angle_offset": -20.0},
+    "components": {"minecraft:type_family": {"family": ["qol_thrown", "inanimate"]}, "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}, "minecraft:collision_box": {"width": 0.25, "height": 0.25}, "minecraft:projectile": {"on_hit": {"stick_in_ground": {}}, "power": 0.6, "gravity": 0.05, "angle_offset": -20.0},
         "minecraft:physics": {}, "minecraft:timer": {"looping": False, "time": 8.0, "time_down_event": {"event": "qol:despawn"}}},
     "events": {"qol:despawn": {"add": {"component_groups": ["qol:despawn"]}}}}})
 wj(RP + "/entity/splash_regen.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": "qol:splash_regen", "materials": {"default": "snowball"},

@@ -209,9 +209,10 @@ const give = (title, sub, fn) => action(`Give me ${title}`, sub, (player) => { l
 const ITEMS_PAGE = page("Give items", "Test items", [
   give("Gilgamesh's chainsword", "Use to throw; use again to lunge, or to call it back", (p) => giveChain(p, SWORD)),
   give("a Broken Hilt", "With a chain and a netherite ingot it makes the chainsword", (p) => giveChain(p, HILT)),
-  give("an Alien Blaster", "The aliens' own gun: half a heart; yours never jams", (p) => giveChain(p, "qol:laser_blaster")),
   give("the splash Foreskin potion", "Regrows everyone it hits", (p) => giveChain(p, "qol:splash_regen_potion", 8)),
-  give("the three laser guns", "Iron (green, 1 heart), copper (blue, 2), gold (red, 1.5)", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_gun_" + m))[0]),
+  give("the laser handguns", "Iron (green, 1 heart), copper (blue, 2), gold (red, 1.5). 1 nugget a shot", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_gun_" + m))[0]),
+  give("the laser shotguns", "Scattered pellets, deadly up close. 4 nuggets a shot", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_shotgun_" + m))[0]),
+  give("64 tantalum nuggets", "Laser ammunition", (p) => giveChain(p, "qol:tantalum_nugget", 64)),
   give("the Mars ore blocks", "Coltan, red iron, cream gold and brown redstone ore", (p) => ["coltan_ore", "red_terracotta_iron_ore", "white_terracotta_gold_ore", "brown_terracotta_redstone_ore"].map((b) => giveChain(p, "qol:" + b, 4))[0]),
   give("coltan and tantalum", "8 raw coltan, 8 tantalum, 1 redstone", (p) => { giveChain(p, "qol:raw_coltan", 8); giveChain(p, "qol:tantalum", 8); return giveChain(p, "minecraft:redstone"); }),
   give("a Kippa", "Wear it on the head", giveKippa),

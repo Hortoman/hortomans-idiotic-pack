@@ -1,4 +1,5 @@
 # Changelog (short; QoL_BP/HANDOFF.md has the full, detailed log)
+- **2.22.0**: laser shotguns; guns use tantalum nuggets; the postal cat shotgun; aliens use the iron gun; beams leave the barrel; thrown things have no health; Martian Beacon works on Earth. Untested in game.
 - **2.21.0**: the Foreskin Painting's pictures are replaced (only the pig stays; the rest are removed, git history included); held guns fire once per damage window (twice a second). Untested in game.
 - **2.20.0**: the tameable kangaroo with a 3x3x3 pouch room; one Mars ore per terracotta colour; player guns fire straight and full auto; circumcision reaches adult humanoids; splash potion; everything on by default. Untested in game.
 - **2.19.0**: all lasers are hitscan with one straight beam (no particles); raw coltan and a new tantalum bar; large coltan veins and iron, gold and redstone ores in Mars' terracotta. Untested in game.

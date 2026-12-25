@@ -33,7 +33,8 @@ export function placeBeacon(p, dim, at) {
   return false;
 }
 export function openSky(dim, x, y, z) {
-  for (let k = y + 1; k <= MAX_Y; k++) { const b = dim.getBlock({ x, y: k, z }); if (b && !b.isAir && !/light_block/.test(b.typeId)) return false; }
+  let top = MAX_Y; try { top = Math.min(top, dim.heightRange.max - 1); } catch {}   // 2.22.0: the overworld is lower than Mars; asking above its ceiling threw, so the beacon never worked there
+  for (let k = y + 1; k <= top; k++) { let b; try { b = dim.getBlock({ x, y: k, z }); } catch { break; } if (b && !b.isAir && !/light_block/.test(b.typeId)) return false; }
   return true;
 }
 function stop(id) { const r = riding.get(id); riding.delete(id); try { r?.beam?.remove(); } catch {} }

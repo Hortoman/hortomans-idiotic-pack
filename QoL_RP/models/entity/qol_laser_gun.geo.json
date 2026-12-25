@@ -4,10 +4,10 @@
     {
       "description": {
         "identifier": "geometry.qol_laser_gun",
-        "texture_width": 8,
+        "texture_width": 16,
         "texture_height": 2,
-        "visible_bounds_width": 2,
-        "visible_bounds_height": 2,
+        "visible_bounds_width": 4,
+        "visible_bounds_height": 3,
         "visible_bounds_offset": [
           0,
           1,
@@ -311,6 +311,80 @@
                 "down": {
                   "uv": [
                     4.5,
+                    0.5
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ]
+                }
+              }
+            },
+            {
+              "origin": [
+                -1.1,
+                -0.9,
+                -4.4
+              ],
+              "size": [
+                2.2,
+                1.8,
+                0.8
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    6.5,
+                    0.5
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    6.5,
+                    0.5
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    6.5,
+                    0.5
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    6.5,
+                    0.5
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    6.5,
+                    0.5
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ]
+                },
+                "down": {
+                  "uv": [
+                    6.5,
                     0.5
                   ],
                   "uv_size": [

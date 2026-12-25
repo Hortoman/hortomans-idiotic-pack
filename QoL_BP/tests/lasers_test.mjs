@@ -17,11 +17,12 @@ const dim = { id: "minecraft:overworld", runCommand() {}, getBlock: () => undefi
   spawnEntity: (id, at) => { const e = { typeId: id, at, props: {}, gone: false, setRotation() {}, setProperty: (k, v) => { e.props[k] = v; }, remove: () => { e.gone = true; } }; beams0.push(e); return e; } };
 const p = { id: "p", dimension: dim, location: { x: 0, y: 64, z: 0 }, selectedSlotIndex: 0, getHeadLocation: () => ({ x: 0, y: 65.6, z: 0 }), getViewDirection: () => ({ x: 1, y: 0, z: 0 }),
   getComponent: () => ({ container: { size: 9, getItem: (i) => slots[i], setItem: (i, v) => { slots[i] = v; } } }), onScreenDisplay: { setActionBar() {} } };
-const G1 = "qol:laser_gun_copper"; slots[0] = { typeId: G1 };
+const G1 = "qol:laser_gun_copper"; slots[0] = { typeId: G1 }; slots[1] = { typeId: "qol:tantalum_nugget", amount: 64 };
+p.getEntitiesFromViewDirection = () => []; p.getGameMode = () => "survival"; p.getVelocity = () => ({ x: 0, y: 0, z: 0 }); p.playSound = () => {}; p.runCommand = () => {};
 const calm = () => 0.5;
 inRay = [mob("far", "monster", 20), mob("p", "player", 0.1), mob("drop", "item", 3), mob("near", "monster", 8)];
 system.currentTick = 100; ok(L.fire(p, G1) === "shot" && hurt.length === 1 && hurt[0][0] === "near" && hurt[0][1] === 4 && hurt[0][2].damagingEntity === p, "hitscan: at once, only the nearest living thing, never yourself, copper 2 hearts");
-const b0 = beams0[0]; ok(b0.typeId === "qol:beam" && b0.props["qol:colour"] === 2 && Math.abs(b0.props["qol:yaw"] + 90) < 4 && Math.abs(b0.props["qol:pitch"]) < 5 && L.WAIT === 10, `one blue beam pointing where you look (yaw ${b0.props["qol:yaw"].toFixed(1)})`);
+const b0 = beams0[0]; ok(b0.typeId === "qol:beam" && b0.props["qol:colour"] === 2 && Math.abs(b0.props["qol:yaw"] + 90) < 8 && Math.abs(b0.props["qol:pitch"]) < 5 && L.GUN_WAIT === 10, `one blue beam pointing where you look (yaw ${b0.props["qol:yaw"].toFixed(1)})`);
 ok(b0.props["qol:length"] > 6 && b0.props["qol:length"] < 8, "and it ends at what it hit: " + b0.props["qol:length"].toFixed(1));
 system.__flush(); ok(b0.gone, "the beam disappears");
 ok(L.fire(p, G1) === "no", "not twice in the same moment");
@@ -40,8 +41,33 @@ ok(Math.abs(a1.yaw) < 1e-9 && a1.length === 5 && a2.pitch < -89, "angles: south 
   const R = Math.random; Math.random = () => 0.5; inRay = [mob("mate", "qol_alien", 2), mob("victim", "player", 8)]; hurt.length = 0; world.getAllPlayers = () => [{ dimension: d2 }]; lasersTick(); Math.random = R;
   ok(removed && hurt.length === 1 && hurt[0][0] === "victim" && hurt[0][1] === 1, "alien shot: instant, half a heart, not his own kind");
 }
+{ // 2.22.0: ammo, shotguns, the cat, the retired blaster
+  L.laserGunForget("p"); const nug = () => slots.reduce((n, s) => n + (s?.typeId === L.AMMO ? s.amount : 0), 0);
+  slots.fill(undefined); slots[0] = { typeId: G1 }; slots[1] = { typeId: L.AMMO, amount: 5 }; system.currentTick = 1000; inRay = [];
+  ok(L.fire(p, G1) === "shot" && nug() === 4, "a handgun shot costs 1 nugget");
+  const SG = "qol:laser_shotgun_iron"; slots[0] = { typeId: SG }; system.currentTick = 1100; hurt.length = 0; const before = beams0.length;
+  const m = mob("near", "monster", 3); m.entity.applyKnockback = () => {}; inRay = [m];
+  ok(L.fire(p, SG) === "shot" && nug() === 0 && beams0.length - before === 8, "a shotgun shot costs 4 nuggets and draws 8 pellets");
+  ok(hurt.length === 1 && hurt[0][1] === 8, "all 8 pellets on one close mob are dealt as ONE hit of 4 hearts: " + hurt.map((h) => h[1]));
+  system.currentTick = 1110; ok(L.fire(p, SG) === "no", "the shotgun is slower");
+  system.currentTick = 1200; ok(L.fire(p, SG) === "empty", "no nuggets, no shot");
+  p.getGameMode = () => "creative"; system.currentTick = 1300; ok(L.fire(p, SG) === "shot", "creative needs none"); p.getGameMode = () => "survival";
+  let gone = false; const cat = { typeId: "minecraft:ocelot", location: { x: 2, y: 64, z: 0 }, remove: () => { gone = true; } };
+  p.getEntitiesFromViewDirection = () => [{ entity: cat }]; system.currentTick = 1400;
+  ok(L.fire(p, SG) === "cat" && gone && slots[0].typeId === "qol:postal_shotgun_iron", "a shotgun used on a close cat becomes the postal one");
+  p.getEntitiesFromViewDirection = () => []; slots[1] = { typeId: L.AMMO, amount: 4 }; system.currentTick = 1500; const n0 = beams0.length; dim.runCommand = (c) => { (globalThis.__cmds ||= []).push(c); };
+  ok(L.fire(p, "qol:postal_shotgun_iron") === "shot" && beams0.slice(n0).some((e) => e.typeId === "qol:cat_shot") && globalThis.__cmds.some((c) => c.includes("mob.cat.hit")) && !globalThis.__cmds.some((c) => c.includes("random.explode")), "postal: the cat's cry and a flying cat");
+  ok(L.GUNS["qol:postal_shotgun_iron"].spread < L.GUNS[SG].spread, "and a tighter spread");
+  slots[0] = { typeId: L.OLD_BLASTER }; ok(L.swapOld(p) && slots[0].typeId === "qol:laser_gun_iron", "an old Alien Blaster becomes the iron gun");
+  for (const f of ["chainsword_thrown", "splash_regen", "cat_shot"]) { const c = json(`entities/${f}.json`)["minecraft:entity"].components; ok(!c["minecraft:health"] && c["minecraft:damage_sensor"], f + ": no health, cannot be hurt"); }
+  system.__flush();
+}
+{ // the beacon on Earth: nothing may be asked above the world's ceiling
+  const ow = { heightRange: { min: -64, max: 320 }, getBlock: ({ y }) => { if (y >= 320) throw new Error("out of world"); return { isAir: true, typeId: "minecraft:air" }; } };
+  ok(P.openSky(ow, 0, 70, 0) === true, "open sky on Earth is found without errors");
+}
 const dmg = () => 0;
-for (const [g, n] of [["qol:laser_blaster", 1], ["qol:laser_gun_iron", 2], ["qol:laser_gun_gold", 3], ["qol:laser_gun_copper", 4]]) ok(L.GUNS[g].damage === n, `${g}: ${n / 2} hearts`);
+for (const [g, n] of [["qol:laser_gun_iron", 2], ["qol:laser_gun_gold", 3], ["qol:laser_gun_copper", 4]]) ok(L.GUNS[g].damage === n, `${g}: ${n / 2} hearts`);
 for (const [m, g] of [["iron", "iron"], ["copper", "copper"], ["gold", "gold"]]) { const r = json(`recipes/qol_laser_gun_${g}.json`)["minecraft:recipe_shaped"]; ok(r.pattern.join("|") === "MMM|RT " && r.key.M.item === `minecraft:${m}_ingot`, `${g} gun: his shape`); }
 const pr = json("recipes/qol_return_pad.json")["minecraft:recipe_shaped"]; ok(pr.pattern.join("|") === "TTT|TRT|TTT", "pad: 8 tantalum round 1 redstone");
 const f = json("recipes/qol_tantalum_raw.json")["minecraft:recipe_furnace"]; ok(f.input === "qol:raw_coltan" && f.output === "qol:tantalum", "coltan smelts to tantalum");

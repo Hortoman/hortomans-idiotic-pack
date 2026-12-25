@@ -22,3 +22,6 @@ Unproven: the gun's position in the hand, furnaces/barrels being stocked in the 
 
 ## Video overlay (2026-12-24, idea stage)
 youtu.be/E88HztclesA: green-screen overlay over the player's view replacing the hand, two animations (0-7 s, 7 s-end). Needs the video file from him. Wants ideas for when they play.
+
+## 2.22.0 (2026-12-25)
+Handgun: 1 nugget, 2 shots/s; iron 1 heart, gold 1.5, copper 2. Shotgun: 4 nuggets, 1 shot per 1.5 s, 8 pellets (half a heart iron, 1 gold... see METAL in lasergun.js), 7 degree cone, 24 blocks, summed per target, knockback under 6 blocks. Postal: 3.5 degrees. 1 tantalum = 9 nuggets. Scoped / assault rifle: ideas only, after the shots feel right.

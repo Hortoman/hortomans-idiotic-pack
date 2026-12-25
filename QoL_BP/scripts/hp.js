@@ -52,9 +52,9 @@ function hpBar(cur, max, len = 10) {
 
 // 2.6.0 (owner: "they have a healthbar too for some reason"): the new creatures never get a bar (neither overhead nor under the crosshair)
 // 2.11.0 (owner: aliens and the tree lurker "were intended to have one, unlike lasers"): aliens and the three lurkers have bars again.
-const NO_BAR = /^qol:(idiot|laser_|ufo|foreskin_painting)/;
+const NO_BAR = /^qol:(idiot|laser_|ufo|foreskin_painting|chainsword_thrown|splash_regen$|cat_shot|beam)/;   // 2.22.0: thrown things never have a bar
 // 2.8.0 (owner: "I meant the lazers had health bars"): also decided by family, so a creature or projectile of this pack can never get a bar whatever its id is
-const NO_BAR_FAMILIES = ["qol_laser", "qol_ufo", "qol_idiot", "qol_painting"];
+const NO_BAR_FAMILIES = ["qol_laser", "qol_ufo", "qol_idiot", "qol_painting", "qol_weapon", "qol_thrown"];
 const noBar = (entity) => { if (NO_BAR.test(entity.typeId)) return true; try { const f = entity.getComponent("minecraft:type_family"); return !!f && NO_BAR_FAMILIES.some((x) => f.hasTypeFamily(x)); } catch { return false; } };
 function health(entity) {
   try {

@@ -2,15 +2,15 @@
   "format_version": "1.10.0",
   "minecraft:attachable": {
     "description": {
-      "identifier": "qol:laser_blaster",
+      "identifier": "qol:laser_shotgun_copper",
       "materials": {
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/attachable/qol_laser_blaster"
+        "default": "textures/attachable/qol_laser_shotgun_copper"
       },
       "geometry": {
-        "default": "geometry.qol_laser_gun"
+        "default": "geometry.qol_laser_shotgun"
       },
       "animations": {
         "first": "animation.qol_laser_gun.first",
