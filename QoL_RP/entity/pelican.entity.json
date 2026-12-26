@@ -1,0 +1,43 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:pelican",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/qol_pelican"
+      },
+      "geometry": {
+        "default": "geometry.qol_pelican"
+      },
+      "animations": {
+        "fly": "animation.qol_pelican.fly",
+        "walk": "animation.qol_pelican.walk",
+        "wait": "animation.qol_pelican.wait"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "fly": "!query.is_on_ground && !query.property('qol:waiting')"
+          },
+          {
+            "walk": "query.is_on_ground && query.modified_move_speed > 0.01 && !query.property('qol:waiting')"
+          },
+          {
+            "wait": "query.property('qol:waiting')"
+          }
+        ],
+        "scale": "0.8"
+      },
+      "render_controllers": [
+        "controller.render.qol_pelican"
+      ],
+      "spawn_egg": {
+        "base_color": "#f4f2ee",
+        "overlay_color": "#eea8aa"
+      }
+    }
+  }
+}

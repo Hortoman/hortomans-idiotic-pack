@@ -1,0 +1,43 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:frigatebird",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/qol_frigatebird"
+      },
+      "geometry": {
+        "default": "geometry.qol_frigatebird"
+      },
+      "animations": {
+        "fly": "animation.qol_frigatebird.fly",
+        "walk": "animation.qol_frigatebird.walk",
+        "wait": "animation.qol_frigatebird.wait"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "fly": "!query.is_on_ground && !query.property('qol:waiting')"
+          },
+          {
+            "walk": "query.is_on_ground && query.modified_move_speed > 0.01 && !query.property('qol:waiting')"
+          },
+          {
+            "wait": "query.property('qol:waiting')"
+          }
+        ],
+        "scale": "0.8"
+      },
+      "render_controllers": [
+        "controller.render.qol_frigatebird"
+      ],
+      "spawn_egg": {
+        "base_color": "#141e22",
+        "overlay_color": "#be0e16"
+      }
+    }
+  }
+}

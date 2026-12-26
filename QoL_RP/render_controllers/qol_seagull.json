@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.qol_seagull": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "wingR": "!query.is_on_ground || query.property('qol:swoop')"
+        },
+        {
+          "wingL": "!query.is_on_ground || query.property('qol:swoop')"
+        },
+        {
+          "tipR": "!query.is_on_ground || query.property('qol:swoop')"
+        },
+        {
+          "tipL": "!query.is_on_ground || query.property('qol:swoop')"
+        },
+        {
+          "foldR": "!(!query.is_on_ground || query.property('qol:swoop'))"
+        },
+        {
+          "foldL": "!(!query.is_on_ground || query.property('qol:swoop'))"
+        }
+      ]
+    }
+  }
+}

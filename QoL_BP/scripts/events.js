@@ -114,6 +114,9 @@ const CREATURES = [
   { id: "rock_troll", group: "creature", title: "Rock troll", sub: "Stone-faced lurker; ambushes miners", make: mobOf("qol:rock_troll") },
   { id: "devils_horse", group: "creature", title: "Devil's horse", sub: "Flying lurker; comes for swimmers", make: mobOf("qol:devils_horse") },
   { id: "kangaroo", group: "creature", title: "Kangaroo", sub: "Tame with a carrot; crouch and tap it to climb into its pouch", make: mobOf("qol:kangaroo") },
+  { id: "pelican", group: "creature", title: "Pelican", sub: "Tame with fish; a flying chest (crouch + tap opens)", make: mobOf("qol:pelican") },
+  { id: "frigatebird", group: "creature", title: "Frigatebird", sub: "Tame with fish; a flying chest (crouch + tap opens)", make: mobOf("qol:frigatebird") },
+  { id: "seagull", group: "creature", title: "Seagull", sub: "Wild thief: hold food near one in Survival", make: mobOf("qol:seagull") },
   { id: "idiot", group: "creature", title: "Idiot", sub: "The logo sprite; one appears for every idiot level you gain", make: mobOf("qol:idiot") },
 ];
 export const TEST_MOBS = [
@@ -274,7 +277,7 @@ export function initEvents() {
     const t = system.currentTick;
     for (let i = lingering.length - 1; i >= 0; i--) {
       if (t < lingering[i].at) continue;
-      for (const e of lingering[i].ents) { try { if (valid(e)) e.remove(); } catch {} }
+      for (const e of lingering[i].ents) { try { if (valid(e) && !e.getComponent("minecraft:is_tamed")) e.remove(); } catch {} }   // never delete a tamed pet (it may be carrying things)
       lingering.splice(i, 1);
     }
   }, 100);

@@ -88,6 +88,9 @@
       },
       "minecraft:loot": {
         "table": "loot_tables/entities/empty.json"
+      },
+      "minecraft:despawn": {
+        "despawn_from_distance": {}
       }
     }
   }

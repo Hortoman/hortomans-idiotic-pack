@@ -49,6 +49,30 @@ Version 2.12.0. The numbers are read from the code. "Untested" means only mock t
 
 ---
 
+### Pelican and frigatebird (2.23.0, untested in game)
+Flying chests. Tame with cod, salmon or tropical fish (50 % per fish). Tamed: follows you; **tap** = wait / follow; **crouch and tap** = open its 27 slots. The sack is slack when empty and bulges when anything is inside. If it dies, the contents drop. 20 health.
+
+![pelicans: C is in the pack](images/pelicans.gif)
+![frigatebirds: C is in the pack](images/frigatebirds.gif)
+
+### Seagull (2.23.0, untested in game)
+Wild, cannot be tamed, 10 health. Hold food within 20 blocks in Survival and it swoops, takes one, deals half a heart and leaves. It waits 30 seconds before trying again. Put the food away in time and it gives up.
+
+![seagulls: A is in the pack](images/seagulls.gif)
+
+### Where they spawn (2.23.0, untested in game)
+| Mob | Biomes | When | Weight |
+|---|---|---|---|
+| Kangaroo | savanna, desert, badlands | day | 8 |
+| Pelican | beach, river, swamp | day | 8 |
+| Frigatebird | warm beaches, mangrove, mushroom island | day | 4 |
+| Seagull | beach, stony shore | day | 10 |
+| Tree lurker | forest, taiga, jungle | dark | 4 |
+| Rock troll | mountains | dark | 6 |
+| Devil's horse | swamp, mangrove, river | dark | 4 |
+
+The lurkers still ambush lumberjacks, miners and swimmers. Aliens stay on Mars, ants come from their event, Idiots from the idiot meter.
+
 ## 2. Events
 
 **One timer per player: every 10-20 minutes** (survival/adventure, not while an event runs), with warning flashes in the last 10 seconds. It picks one of: Chicken Jockey, Chocolate Rain, Baal, War of the Worlds (night only). Overworld only.

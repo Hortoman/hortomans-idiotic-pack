@@ -1,0 +1,51 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.qol_pelican": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "wingR": "!query.is_on_ground && !query.property('qol:waiting')"
+        },
+        {
+          "wingL": "!query.is_on_ground && !query.property('qol:waiting')"
+        },
+        {
+          "tipR": "!query.is_on_ground && !query.property('qol:waiting')"
+        },
+        {
+          "tipL": "!query.is_on_ground && !query.property('qol:waiting')"
+        },
+        {
+          "foldR": "!(!query.is_on_ground && !query.property('qol:waiting'))"
+        },
+        {
+          "foldL": "!(!query.is_on_ground && !query.property('qol:waiting'))"
+        },
+        {
+          "legR": "!query.property('qol:waiting')"
+        },
+        {
+          "legL": "!query.property('qol:waiting')"
+        },
+        {
+          "sack_empty": "!query.property('qol:full')"
+        },
+        {
+          "sack_full": "query.property('qol:full')"
+        }
+      ]
+    }
+  }
+}

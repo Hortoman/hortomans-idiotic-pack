@@ -1,0 +1,43 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:seagull",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/qol_seagull"
+      },
+      "geometry": {
+        "default": "geometry.qol_seagull"
+      },
+      "animations": {
+        "fly": "animation.qol_seagull.fly",
+        "walk": "animation.qol_seagull.walk",
+        "swoop": "animation.qol_seagull.swoop"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "fly": "!query.is_on_ground && !query.property('qol:swoop')"
+          },
+          {
+            "walk": "query.is_on_ground && query.modified_move_speed > 0.01"
+          },
+          {
+            "swoop": "query.property('qol:swoop')"
+          }
+        ],
+        "scale": "0.8"
+      },
+      "render_controllers": [
+        "controller.render.qol_seagull"
+      ],
+      "spawn_egg": {
+        "base_color": "#f4f4f0",
+        "overlay_color": "#f6c42c"
+      }
+    }
+  }
+}

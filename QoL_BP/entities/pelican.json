@@ -1,0 +1,210 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "qol:pelican",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "is_experimental": false,
+      "properties": {
+        "qol:waiting": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "qol:full": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "qol_bird",
+          "qol_pelican",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 20,
+        "max": 20
+      },
+      "minecraft:collision_box": {
+        "width": 0.9,
+        "height": 1.4
+      },
+      "minecraft:nameable": {},
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0,
+        "breathes_air": true,
+        "breathes_water": false
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:damage_sensor": {
+        "triggers": {
+          "cause": "fall",
+          "deals_damage": false
+        }
+      },
+      "minecraft:jump.static": {},
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:loot": {
+        "table": "loot_tables/entities/empty.json"
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 8,
+        "look_distance": 8,
+        "probability": 0.02
+      }
+    },
+    "component_groups": {
+      "qol:flying": {
+        "minecraft:movement": {
+          "value": 0.25
+        },
+        "minecraft:movement.hover": {},
+        "minecraft:can_fly": {},
+        "minecraft:flying_speed": {
+          "value": 0.2
+        },
+        "minecraft:navigation.hover": {
+          "can_path_over_water": true,
+          "can_sink": false,
+          "can_pass_doors": false,
+          "can_path_from_air": true,
+          "avoid_water": false,
+          "avoid_damage_blocks": true,
+          "avoid_sun": false
+        },
+        "minecraft:behavior.random_hover": {
+          "priority": 6,
+          "xz_dist": 10,
+          "y_dist": 4,
+          "y_offset": 0,
+          "interval": 1,
+          "hover_height": [
+            1.5,
+            4
+          ]
+        }
+      },
+      "qol:wild": {
+        "minecraft:tameable": {
+          "probability": 0.5,
+          "tame_items": [
+            "minecraft:cod",
+            "minecraft:salmon",
+            "minecraft:tropical_fish"
+          ],
+          "tame_event": {
+            "event": "qol:tamed",
+            "target": "self"
+          }
+        },
+        "minecraft:behavior.tempt": {
+          "priority": 4,
+          "speed_multiplier": 1.0,
+          "items": [
+            "minecraft:cod",
+            "minecraft:salmon",
+            "minecraft:tropical_fish"
+          ],
+          "can_tempt_vertically": true
+        }
+      },
+      "qol:tamed": {
+        "minecraft:is_tamed": {},
+        "minecraft:persistent": {},
+        "minecraft:leashable": {},
+        "minecraft:inventory": {
+          "container_type": "minecart_chest",
+          "inventory_size": 27,
+          "private": false,
+          "restrict_to_owner": true,
+          "can_be_siphoned_from": false
+        }
+      },
+      "qol:follow": {
+        "minecraft:behavior.follow_owner": {
+          "priority": 3,
+          "speed_multiplier": 1.3,
+          "start_distance": 6,
+          "stop_distance": 3,
+          "can_teleport": true
+        }
+      },
+      "qol:waiting": {
+        "minecraft:movement": {
+          "value": 0
+        },
+        "minecraft:movement.basic": {},
+        "minecraft:navigation.walk": {
+          "can_path_over_water": false,
+          "avoid_damage_blocks": true
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "qol:wild",
+            "qol:flying"
+          ]
+        }
+      },
+      "qol:tamed": {
+        "remove": {
+          "component_groups": [
+            "qol:wild"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:tamed",
+            "qol:follow"
+          ]
+        }
+      },
+      "qol:wait": {
+        "remove": {
+          "component_groups": [
+            "qol:flying",
+            "qol:follow"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:waiting"
+          ]
+        },
+        "set_property": {
+          "qol:waiting": true
+        }
+      },
+      "qol:follow": {
+        "remove": {
+          "component_groups": [
+            "qol:waiting"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:flying",
+            "qol:follow"
+          ]
+        },
+        "set_property": {
+          "qol:waiting": false
+        }
+      }
+    }
+  }
+}

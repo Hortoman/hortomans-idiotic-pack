@@ -1,0 +1,104 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "qol:seagull",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "is_experimental": false,
+      "properties": {
+        "qol:swoop": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "qol_bird",
+          "qol_seagull",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 10,
+        "max": 10
+      },
+      "minecraft:collision_box": {
+        "width": 0.5,
+        "height": 0.7
+      },
+      "minecraft:nameable": {},
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0,
+        "breathes_air": true,
+        "breathes_water": false
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:damage_sensor": {
+        "triggers": {
+          "cause": "fall",
+          "deals_damage": false
+        }
+      },
+      "minecraft:jump.static": {},
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:loot": {
+        "table": "loot_tables/entities/empty.json"
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 8,
+        "look_distance": 8,
+        "probability": 0.02
+      }
+    },
+    "component_groups": {
+      "qol:flying": {
+        "minecraft:movement": {
+          "value": 0.25
+        },
+        "minecraft:movement.hover": {},
+        "minecraft:can_fly": {},
+        "minecraft:flying_speed": {
+          "value": 0.2
+        },
+        "minecraft:navigation.hover": {
+          "can_path_over_water": true,
+          "can_sink": false,
+          "can_pass_doors": false,
+          "can_path_from_air": true,
+          "avoid_water": false,
+          "avoid_damage_blocks": true,
+          "avoid_sun": false
+        },
+        "minecraft:behavior.random_hover": {
+          "priority": 6,
+          "xz_dist": 10,
+          "y_dist": 4,
+          "y_offset": 0,
+          "interval": 1,
+          "hover_height": [
+            1.5,
+            4
+          ]
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "qol:flying"
+          ]
+        }
+      }
+    }
+  }
+}

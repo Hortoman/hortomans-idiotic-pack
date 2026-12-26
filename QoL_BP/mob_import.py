@@ -188,6 +188,7 @@ def bp_entity(name, p):
             "minecraft:behavior.look_at_player": {"priority": 7, "look_distance": 12, "probability": 0.02},
             "minecraft:behavior.random_look_around": {"priority": 8},
             "minecraft:loot": {"table": "loot_tables/entities/empty.json"},
+            "minecraft:despawn": {"despawn_from_distance": {}},
         })
         if p.get("fly"):   # the devil's horse: hovers like a bee (components copied from Mojang's bee.json sample), wanders around, dives at players
             for k in ("minecraft:movement.basic", "minecraft:jump.static", "minecraft:navigation.walk", "minecraft:behavior.random_stroll"): c.pop(k, None)

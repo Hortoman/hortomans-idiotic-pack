@@ -91,8 +91,7 @@ def pelican(k):
                                               c([-1.2, hy + 0.6, -11.6 - ln], [2.4, 3, 2], L["nail"]), c([-1.8, hy + 1, -10 - ln + 1], [3.6, 0.9, ln - 1], L["sacd"])])
     m.bone("sack_empty", "bill", [0, hy + 1, -10], [c([-1.2, hy - 0.6, -9 - ln * 0.8], [2.4, 1.6, ln * 0.8], L["sac"]), c([-1, hy - 2, -13], [2, 1.6, 4], L["sacd"])])
     full = [c([-3.5, hy - 5, -9 - ln * 0.7], [7, 6, ln * 0.7], L["sac"]), c([-4.5, hy - 7, -8 - ln * 0.55], [9, 6, ln * 0.45], L["sac"]), c([-3, hy - 8, -6 - ln * 0.5], [6, 2, ln * 0.3], L["sacd"]),
-            c([-2.5, hy - 1.5, -10 - ln + 2], [5, 2.5, 3], L["sac"]),
-            c([1.6, hy + 0.4, -10 - ln * 0.6], [3.4, 1.6, 2], (120, 160, 190)), c([4.6, hy - 0.4, -10 - ln * 0.6], [1, 3.2, 2], (86, 120, 156))]   # a fish tail sticking out
+            c([-2.5, hy - 1.5, -10 - ln + 2], [5, 2.5, 3], L["sac"])]
     m.bone("sack_full", "bill", [0, hy + 1, -10], full)
     def wing(sd, nm):
         m.bone(f"wing{nm}", "torso", [sd * 5, 13 + ny, -1], [c([bx(sd, 5, 12), 12.5 + ny, -5], [12, 1.2, 9], L["back"] if aus else B), c([bx(sd, 5, 12), 12.4 + ny, 4], [12, 0.8, 2], L["wtip"])])
@@ -135,10 +134,48 @@ def anims(bird, kind):
             "head": {"rotation": keys(3.0, lambda p: (4 * S(2 * p), 34 * S(p), 0))}, "torso": {"position": keys(3.0, lambda p: (0, 0.4 * abs(S(p)), 0))}}
     return {f"animation.qol_{bird}_{kind}.{n}": {"loop": True, "animation_length": ln, "bones": b} for n, b, ln in (("fly", fly, T), ("walk", walk, 0.8 if frig else 1.0), ("wait", wait, 3.0))}
 
+# ------------------------------------------------------------------ seagulls
+GULL = {
+ "a": dict(title="A  Herring gull: the classic chip thief", head=(244, 244, 240), body=(244, 244, 240), back=(150, 160, 172), wtip=(32, 32, 38), bill=(246, 196, 44), spot=(214, 44, 34), feet=(232, 150, 150), ring=(250, 210, 60), brow=False),
+ "b": dict(title="B  Black-headed: brown hood, red beak", head=(70, 46, 36), body=(246, 244, 242), back=(186, 192, 200), wtip=(24, 24, 28), bill=(176, 34, 34), spot=(176, 34, 34), feet=(176, 40, 40), ring=(240, 240, 240), brow=False),
+ "c": dict(title="C  Scruffy young one: mottled, furious", head=(186, 170, 150), body=(196, 182, 164), back=(128, 108, 90), wtip=(62, 50, 42), bill=(70, 60, 58), spot=(40, 34, 34), feet=(190, 150, 140), ring=(230, 70, 40), brow=True),
+}
+def seagull(k):
+    L = GULL[k]; B = L["body"]
+    m = Mob(f"seagull_{k}", 128, 128, 77 + ord(k))
+    m.bone("root", None, [0, 0, 0], [])
+    m.bone("torso", "root", [0, 6, 0], [c([-3, 4, -4], [6, 5, 9], B), c([-2.5, 8.6, -2], [5, 1, 7], L["back"]), c([-2, 6, 5], [4, 2.5, 3], B), c([-1.6, 6.4, 8], [3.2, 1, 3], L["wtip"])])
+    head = [c([-2.5, 9, -7], [5, 5, 5], L["head"], eye(L["ring"], [".....", ".RK..", ".....", ".....", "....."]))]
+    if L["brow"]: head += [c([-2.7, 12.6, -7.2], [5.4, 0.8, 1.6], L["wtip"])]
+    m.bone("head", "torso", [0, 10, -4], head)
+    m.bone("bill", "head", [0, 11, -7], [c([-1, 10.6, -11], [2, 1.4, 4], L["bill"]), c([-0.8, 9.8, -10.6], [1.6, 0.8, 3.6], L["bill"]), c([-1.05, 9.9, -10.2], [2.1, 0.7, 1], L["spot"])])
+    def wing(sd, nm):
+        m.bone(f"wing{nm}", "torso", [sd * 3, 8, 0], [c([bx(sd, 3, 8), 7.5, -3], [8, 0.8, 6], L["back"])])
+        m.bone(f"tip{nm}", f"wing{nm}", [sd * 11, 8, 0], [c([bx(sd, 11, 6), 7.6, -2.5], [6, 0.6, 4.5], L["back"]), c([bx(sd, 17, 4), 7.6, -2], [4, 0.6, 3], L["wtip"])])
+        m.bone(f"fold{nm}", "torso", [sd * 3, 8, -2], [c([bx(sd, 3, 0.9), 5, -2.5], [0.9, 4, 8], L["back"]), c([bx(sd, 2.2, 0.9), 6, 5.5], [0.9, 2, 5], L["wtip"])])
+        m.bone(f"leg{nm}", "root", [sd * 1.5, 4.5, 1], [c([bx(sd, 1, 1), 0.6, 0.5], [1, 4, 1], L["feet"]), c([bx(sd, 0.4, 2.4), 0, -1.6], [2.4, 0.6, 3], L["feet"])])
+    both(wing)
+    return m
+def gull_anims(k):
+    T = 0.9
+    flap = lambda p: 34 * S(p)
+    fly = {"root": {"position": keys(T, lambda p: (0, 14 - 1.2 * S(p), 0))},
+           "wingR": {"rotation": keys(T, lambda p: (0, -6, -flap(p)))}, "wingL": {"rotation": keys(T, lambda p: (0, 6, flap(p)))},
+           "tipR": {"rotation": keys(T, lambda p: (0, 8, -22 * S(p - 0.15)))}, "tipL": {"rotation": keys(T, lambda p: (0, -8, 22 * S(p - 0.15)))},
+           "legR": {"rotation": [75, 0, 0]}, "legL": {"rotation": [75, 0, 0]}}
+    swoop = {"root": {"position": keys(1.4, lambda p: (0, 24 - 20 * S(p / 2), 0))}, "torso": {"rotation": keys(1.4, lambda p: (34 * math.cos(math.pi * p), 0, 0))},
+             "wingR": {"rotation": [0, -34, -24]}, "wingL": {"rotation": [0, 34, 24]}, "tipR": {"rotation": [0, -30, 8]}, "tipL": {"rotation": [0, 30, -8]},
+             "legR": {"rotation": keys(1.4, lambda p: (75 if p < 0.4 else -35, 0, 0))}, "legL": {"rotation": keys(1.4, lambda p: (75 if p < 0.4 else -35, 0, 0))},
+             "bill": {"rotation": keys(1.4, lambda p: (12 * max(0, S(2 * p)), 0, 0))}}
+    walk = {"legR": {"rotation": keys(0.5, lambda p: (34 * S(p), 0, 0))}, "legL": {"rotation": keys(0.5, lambda p: (-34 * S(p), 0, 0))},
+            "head": {"position": keys(0.5, lambda p: (0, 0, 0.9 * S(2 * p)))}, "root": {"position": keys(0.5, lambda p: (0, 0.5 * abs(S(p)), 0))}}
+    return {f"animation.qol_seagull_{k}.{n}": {"loop": True, "animation_length": ln, "bones": b} for n, b, ln in (("fly", fly, T), ("swoop", swoop, 1.4), ("walk", walk, 0.5))}
+
 # ------------------------------------------------------------------ preview
 class Bird(Model):
     def show(self, anim, t, full, W, Hh, S, yaw):
-        hide = {"sack_empty" if full else "sack_full"} | ({"foldR", "foldL"} if anim == "fly" else {"wingR", "wingL", "tipR", "tipL"}) | ({"legR", "legL"} if anim == "wait" else set())
+        air = anim in ("fly", "swoop")
+        hide = {"sack_empty" if full else "sack_full"} | ({"foldR", "foldL"} if air else {"wingR", "wingL", "tipR", "tipL"}) | ({"legR", "legL"} if anim == "wait" else set())
         a = self.anims[anim]; length = a["animation_length"]; M = {}
         def mat(name):
             if name not in M:
@@ -147,8 +184,8 @@ class Bird(Model):
                 if "parent" in b: PR, PT = mat(b["parent"]); R, T = PR @ R, PR @ T + PT
                 M[name] = (R, T)
             return M[name]
-        if anim == "fly": yaw, S = 30, S * 0.95
-        cy, sy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); V = Rm(28 if anim == "fly" else 12, 0, 0) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]); out = []
+        if air: yaw, S = 30, S * 0.95
+        cy, sy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); V = Rm(28 if air else 12, 0, 0) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]); out = []
         mid = V @ np.array([0, 0, -5.0])
         for name, pts, n, col in self.quads:
             if name in hide: continue
@@ -161,6 +198,28 @@ class Bird(Model):
         d.rectangle([0, Hh - 58, W, Hh], fill=(212, 190, 138)); d.ellipse([W / 2 - 14 * S, Hh - 48, W / 2 + 14 * S, Hh - 30], fill=(174, 150, 104))
         for _, poly, col in sorted(out, key=lambda q: -q[0]): d.polygon(poly, fill=col, outline=col)
         return im
+
+def gulls():
+    outdir = os.path.join(H, "design", "birds"); models = {}
+    for k in GULL:
+        m = seagull(k); a = gull_anims(k)
+        sp = m.spec(a[f"animation.qol_seagull_{k}.walk"]["bones"], 0.5, dict(health=10, damage=1, speed=0.25, move="walk")); sp["files"]["animation"]["animations"] = a
+        p = os.path.join(outdir, f"seagull_{k}.mobspec.json"); json.dump(sp, open(p, "w")); models[k] = Bird(p)
+    W, Hh = 380, 290; font = ImageFont.load_default(size=16); big = ImageFont.load_default(size=20); frames, durs = [], []
+    plan = [("fly", "FLYING", i * 0.09, 0.09) for i in range(30)] + [("swoop", "SWOOPING AT YOUR CHIPS", i * 0.07, 0.07) for i in range(40)] + [("walk", "WALKING", i * 0.07, 0.07) for i in range(30)]
+    for anim, label, t, dt in plan:
+        im = Image.new("RGB", (W * 3, Hh + 44), (24, 20, 24)); d = ImageDraw.Draw(im)
+        for i, k in enumerate(GULL):
+            cell = models[k].show(anim, t, False, W, Hh, 7.0, 62); cd = ImageDraw.Draw(cell)
+            if i == 0: cd.text((8, 6), label, fill=(60, 30, 30), font=big)
+            im.paste(cell, (i * W, 44)); d.text((i * W + 10, 12), GULL[k]["title"], fill=(240, 240, 240), font=font)
+        frames.append(im); durs.append(int(dt * 1000))
+    pal = Image.new("RGB", (frames[0].width, frames[0].height * 3))
+    for j, i in enumerate((5, 45, -1)): pal.paste(frames[i], (0, j * frames[0].height))
+    sheet = pal.copy(); sheet.save("/tmp/gull_sheet.png"); pal = pal.quantize(colors=200)
+    q = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in frames]
+    q[0].save(os.path.join(H, "..", "images", "seagulls.gif"), save_all=True, append_images=q[1:], duration=durs, loop=0)
+    print("seagulls.gif", len(frames))
 
 def main():
     outdir = os.path.join(H, "design", "birds"); os.makedirs(outdir, exist_ok=True)
@@ -195,4 +254,4 @@ def main():
         sheet = Image.new("RGB", (W * 3, (Hh * 2 + 44) * 3))
         for j, i in enumerate(picks): sheet.paste(frames[i], (0, j * frames[0].height))
         sheet.save(f"/tmp/{bird}_sheet.png"); print(out, len(frames), "frames", os.path.getsize(os.path.join(H, "..", "images", out)) // 1024, "kB")
-if __name__ == "__main__": main()
+if __name__ == "__main__": main(); gulls()
