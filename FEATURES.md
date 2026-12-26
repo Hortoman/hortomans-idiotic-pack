@@ -69,10 +69,9 @@ Komodo dragon: 60 health, bite 5 and 10 s of poison. Spitter: 30 health, spits p
 
 ### Ants (2.24.0, untested in game)
 Worker and soldier rebuilt with jointed legs. The queen eats food you throw, lays eggs that hatch, hits for 7, calls 2 soldiers at half health, and lashes out (12) if left hungry for 10 minutes. She drops 4 pheromone and 3 eggs.
+Since 2.26.0 they are the red fire ants.
 ![the ants now](images/ants_fixed.gif)
 
-Three new looks to choose from (not in the pack):
-![A fire, B bullet, C honeypot](images/ant_variants.gif)
 
 ### Where they spawn (2.25.0, untested in game)
 | Mob | Biomes | When | Weight |

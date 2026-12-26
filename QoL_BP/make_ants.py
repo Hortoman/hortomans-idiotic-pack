@@ -21,7 +21,7 @@ def put(name, m, rest, anims):
 
 def workers():
     for kind, name, tex, T in (("worker", "worker_ant", 128, 0.6), ("soldier", "soldier_ant", 256, 0.9)):
-        m, rest = A.ant(name, A.CLASSIC, kind, "classic", tex)
+        m, rest = A.ant(name, A.VARIANTS["a"], kind, "spiky", tex, seed=ord("a"))   # 2.26.0: he picked A, the red fire ants
         put(name, m, rest, {f"animation.qol_{name}.walk": A.walk(6, 24, T, 2 if kind == "worker" else 4), f"animation.qol_{name}.attack": A.bite(0.6)})
 
 def queen():

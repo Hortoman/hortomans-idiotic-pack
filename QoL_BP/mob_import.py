@@ -27,7 +27,7 @@ PROFILES = {
     # 2.7.0: the ROCK TROLL (stone-faced lurker, ambushes miners); the model is replaced by the one built from the owner's picture (see HANDOFF v2.7.0)
     "rock_troll": dict(kind="lurker", family=["qol_lurker", "monster"], health=40, damage=4, speed=0.22, box=(1.1, 1.35), scale=1.0),
     # the devil's horse = damselfly = dragonfly = the water lurker (ONE mob, the owner's words): flying, same shove
-    "devils_horse": dict(kind="lurker", family=["qol_lurker", "monster"], health=12, damage=2, speed=0.3, box=(1.0, 0.6), scale=1.0, fly=True, center=True, ground=True, always_animate=True),
+    "devils_horse": dict(kind="lurker", family=["arthropod", "qol_lurker", "monster"], health=12, damage=2, speed=0.3, box=(1.0, 0.6), scale=1.0, fly=True, center=True, ground=True, always_animate=True),
     # 2.20.0: the kangaroo (docs/KANGAROO.md); scripts/pouch.js does the pouch
     "kangaroo": dict(kind="kangaroo", family=["qol_kangaroo", "mob"], health=30, damage=0, speed=0.28, box=(0.9, 2.3), scale=0.9),
     "ant_larva": dict(kind="larva", family=["qol_larva", "arthropod"], health=4, damage=0, speed=0.06, box=(0.4, 0.3), carry=False, scale=1.0),

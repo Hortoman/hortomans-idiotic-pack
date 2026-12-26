@@ -15,8 +15,6 @@ How this works: every pending feature, task and question lives here. Write your 
 * DONE: 2.18.0, your guns never jam; Martian Beacon works both ways, one appears at your first abduction.
 * DONE: 2.20.0, kangaroo built, ores, guns, potions, download link.
 * DONE: 2.23.0, pelican C and frigatebird C are in the pack, plus the seagull and biome spawns. **Test list: `QoL_BP/docs/PENDING.md`.**
-* **Ant variants:** pick A (fire ants), B (bullet ants) or C (honeypot ants): `images/ant_variants.gif`.
-  **Your answer:**
 * **Test 2.25.0** (anthills): top of `QoL_BP/docs/PENDING.md`.
   **Your answer / results:**
 * **Test 2.24.0:** list at the top of `QoL_BP/docs/PENDING.md`.
@@ -34,8 +32,13 @@ How this works: every pending feature, task and question lives here. Write your 
 * Rope swing: possible, not built (`QoL_BP/docs/CHAINSWORD.md`). Want it?
   **Your answer:**
 * DONE: 2.25.0, natural anthills; finding one starts My ANTagonist.
-* **NEXT:** the demons through the mob process. First: **Madness or The Void**, and anything you want them to do?
+* **Pick a queen:** 1, 2 or 3 (`images/queen_options.gif`).
   **Your answer:**
+* **Pick a solifuge:** A, B or C (`images/solifuge_options.gif`).
+  **Your answer:**
+* **Taming ideas** (bottom of `QoL_BP/docs/ARTHROPODS.md`): keep or change?
+  **Your answer:**
+* **Later:** scorpion, mantis, mounted ants, anomalocaris, trilobite (`docs/ARTHROPODS.md`); then the demons.
 * Humbaba is postponed (your words: "humbaba later"). Until he exists the Broken Hilt comes from Cheats > Give items.
 * Later: test world, POLISH, then new content.
 

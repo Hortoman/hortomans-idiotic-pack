@@ -9,7 +9,7 @@
     },
     "components": {
       "minecraft:type_family": {
-        "family": [
+        "family": ["arthropod", 
           "qol_lurker",
           "monster"
         ]
