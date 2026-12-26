@@ -9,16 +9,9 @@
             "Texture.b",
             "Texture.c"
           ]
-        },
-        "geometries": {
-          "Array.geos": [
-            "Geometry.a",
-            "Geometry.b",
-            "Geometry.c"
-          ]
         }
       },
-      "geometry": "Array.geos[query.variant]",
+      "geometry": "Geometry.default",
       "materials": [
         {
           "*": "Material.default"

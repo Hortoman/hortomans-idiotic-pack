@@ -118,8 +118,9 @@ const CREATURES = [
   { id: "frigatebird", group: "creature", title: "Frigatebird", sub: "Tame with fish; a flying chest (crouch + tap opens)", make: mobOf("qol:frigatebird") },
   { id: "seagull", group: "creature", title: "Seagull", sub: "Wild thief: hold food near one in Survival", make: mobOf("qol:seagull") },
   { id: "solifuge", group: "creature", title: "Giant solifuge", sub: "Fast, bites; tame with thrown raw meat (3, stand still), then ride it", make: mobOf("qol:solifuge") },
+  { id: "scorpion", group: "creature", title: "Giant scorpion", sub: "Tank: grabs and stings; tame at night (soul lantern, 3 spider eyes)", make: mobOf("qol:scorpion") },
   { id: "komodo", group: "creature", title: "Komodo dragon", sub: "Hostile, 30 hearts, poisonous bite", make: mobOf("qol:komodo") },
-  { id: "spitter", group: "creature", title: "Spitter", sub: "Hostile frilled lizard; spits poison", make: mobOf("qol:spitter") },
+  { id: "spitter", group: "creature", title: "Spitter", sub: "Hostile frilled lizard; spits poison and blinds", make: mobOf("qol:spitter") },
   { id: "idiot", group: "creature", title: "Idiot", sub: "The logo sprite; one appears for every idiot level you gain", make: mobOf("qol:idiot") },
 ];
 export const TEST_MOBS = [

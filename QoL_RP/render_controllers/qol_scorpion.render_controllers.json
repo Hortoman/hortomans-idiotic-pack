@@ -1,0 +1,25 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.qol_scorpion": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.obsidian",
+            "Texture.blood",
+            "Texture.bone"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[query.variant]"
+      ]
+    }
+  }
+}

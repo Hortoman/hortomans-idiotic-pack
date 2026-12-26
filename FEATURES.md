@@ -64,7 +64,7 @@ Wild, cannot be tamed, 10 health. Hold food within 20 blocks in Survival and it 
 The stolen food sits in its bill and is eaten after about 2.5 seconds; kill it first and you get it back. "Idiot, the seagull took your food." (+3 idiot points). A bird told to wait comes down to the ground.
 
 ### Komodo dragon and Spitter (2.24.0, untested in game)
-Komodo dragon: 60 health, bite 5 and 10 s of poison. Spitter: 30 health, spits poison. Both attack on sight.
+Komodo dragon: 60 health, bite 5 and 10 s of poison. Spitter: 30 health, opens its frill and spits poison that also blinds (2.28.0). Both attack on sight.
 ![komodo and spitter](images/lizards.gif)
 
 ### Ants (2.24.0, untested in game)
@@ -77,6 +77,15 @@ Since 2.26.0 they are the red fire ants.
 40 health, as fast as the best horse, bite 4. Three colours at random. Throw raw meat beside it and stand still, three times, to tame it. Tap to ride; it bites monsters in front of you and whatever you hit. Crouch + tap: wait or follow. Weak to Bane of Arthropods.
 ![the three solifuges](images/solifuge_options.gif)
 
+### Riding and fighting (2.28.0, untested in game)
+Mount a tamed one and reins appear in your hand. **Attack button:** jaws or pincers. **Use button (with the reins):** solifuge lunge, or scorpion sting.
+Solifuge: 3 damage each time a jaw closes (every half second), lunge 10, three seconds between lunges. Wild ones lunge at you from 4 to 9 blocks.
+![solifuges](images/solifuges.gif)
+
+### Giant scorpion (2.28.0, untested in game)
+80 health, slow, heavily armoured, cannot be knocked back. Grabs what has 40 health or less and squeezes it for 3 seconds; bigger things take 6. Sting 3 plus 6 s of poison. Tame: at night hold a soul lantern and throw spider eyes, three times.
+![scorpions](images/scorpions.gif)
+
 ### Where they spawn (2.27.0, untested in game)
 | Mob | Biomes | When | Weight |
 |---|---|---|---|
@@ -87,6 +96,7 @@ Since 2.26.0 they are the red fire ants.
 | Komodo dragon | savanna, jungle | any | 8 |
 | Spitter | jungle, swamp, mangrove, mesa | any | 8 |
 | Giant solifuge | desert, mesa, savanna | any | 6 |
+| Giant scorpion | desert, mesa | night | 5 |
 | Tree lurker | forest, taiga, jungle | dark | 4 |
 | Rock troll | mountains | dark | 6 |
 | Devil's horse | swamp, mangrove, river | dark | 4 |

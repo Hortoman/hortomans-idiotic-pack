@@ -71,8 +71,8 @@ SOLI = {
  "b": dict(title="B  Night stalker: black, huge red jaws", body=(52, 40, 34), head=(70, 36, 26), leg=(62, 44, 34), joint=(150, 66, 30), jaw=(130, 30, 18), hair=(150, 112, 72), belly=(70, 52, 40), J=1.28, stance=-2, gut=1.18),
  "c": dict(title="C  Bone runner: pale, long-legged", body=(216, 200, 166), head=(208, 166, 112), leg=(204, 180, 138), joint=(120, 76, 46), jaw=(186, 92, 34), hair=(248, 240, 216), belly=(226, 214, 186), J=1.12, stance=5, gut=0.85),
 }
-def solifuge(k, L):
-    b = B("solifuge_" + k, 512, ord(k) * 101); J = L["J"]; up = L["stance"]; y = 14 + up
+def solifuge(k, L, shape_seed=None):
+    b = B("solifuge_" + k, 512, ord(shape_seed or k) * 101); J = L["J"]; up = L["stance"]; y = 14 + up
     b.bone("body0", None, [0, y + 4, 0], [b.c([-7, y - 2, -6], [14, 10, 13], L["body"]), b.c([-5, y + 8, -4], [10, 2, 9], L["body"])])
     head = [b.c([-9, y - 1, -18], [18, 11, 12], L["head"]), b.c([-7, y + 10, -17], [14, 2, 10], L["head"]), b.c([-4, y + 12, -18], [8, 2, 4], A.dk(L["head"], 0.6))]
     for sx in (-5, 1): head += [b.c([sx, y + 12, -21], [4, 4, 3], BLACK, grain=2), A.cube([sx + 2, y + 14, -21.4], [1, 1, 1], (255, 255, 255))]
@@ -121,13 +121,13 @@ def solifuge(k, L):
     for i, (w_, h_, d_) in enumerate(((12, 9, 6), (17, 13, 9), (18, 14, 9), (14, 11, 7), (8, 7, 5))):
         g = L["gut"]; w_, h_ = round(w_ * g), round(h_ * g); yc = y + 4 - i * 0.6
         cubes = [b.c([-w_ / 2, yc - h_ / 2, z], [w_, h_, d_], L["belly"]), b.c([-w_ / 2 + 2, yc + h_ / 2 - 0.5, z + 0.5], [w_ - 4, 1, d_ - 1], A.dk(L["body"], 0.62))]
-        rnd = random.Random(i * 7 + ord(k))
+        rnd = random.Random(i * 7 + ord(shape_seed or k))
         cubes += [b.c([rnd.uniform(-w_ / 2, w_ / 2 - 1), yc + h_ / 2, z + rnd.uniform(0, d_ - 1)], [1, rnd.choice((2, 3, 4)), 1], L["hair"]) for _ in range(5)]
         cubes += [b.c([sx, yc + rnd.uniform(-h_ / 3, h_ / 3), z + rnd.uniform(0, d_ - 1)], [3, 1, 1], L["hair"]) for sx in (-w_ / 2 - 3, w_ / 2) for _ in range(2)]
         b.bone(f"ring{i}", par, [0, yc, z], cubes, [-3, 0, 0] if i else [4, 0, 0]); par = f"ring{i}"; z += d_
     walk = A.walk(8, 20, 0.45, 4, False)
     walk["bones"].update({"ring0": {"rotation": A.keys(0.45, lambda p: (3 * A.S_(2 * p), 0, 0))}, "head": {"rotation": A.keys(0.45, lambda p: (2 * A.S_(2 * p), 0, 0))}})
-    T = 0.36; o = lambda p: abs(math.sin(math.pi * p))   # fast chewing attack: the two vices take turns
+    T = 1.0; o = lambda p: abs(math.sin(math.pi * p))    # chewing attack: the two vices take turns, one closes every half second (= one bite)
     att = {}
     for nm, ph in (("R", 0.0), ("L", 0.5)):
         att["fangU" + nm] = {"rotation": A.keys(T, lambda p, ph=ph: (-24 * o(p + ph) + 8 * (1 - o(p + ph)), 0, 0))}

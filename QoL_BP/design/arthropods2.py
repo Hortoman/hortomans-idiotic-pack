@@ -13,8 +13,14 @@ SCORP = {
  "b": dict(title="B  Fat-tail: coal black, monster tail", body=(30, 26, 26), plate=(48, 40, 38), joint=(150, 100, 40), leg=(46, 36, 32), edge=(140, 112, 88), sting=(228, 150, 30), hand=1.0, tail=1.45, spikes=False, long=1.0),
  "c": dict(title="C  Obsidian: spiked armour, long serrated shears", body=(28, 20, 40), plate=(48, 32, 68), joint=(130, 24, 40), leg=(36, 26, 50), edge=(150, 110, 200), sting=(210, 30, 50), hand=1.1, tail=1.15, spikes=True, long=1.45),
 }
-def scorpion(k, L):
-    b = B("scorpion_" + k, 512, ord(k) * 307); G, T_, lg = L["hand"], L["tail"], L["long"]; body, plate, joint, edge = L["body"], L["plate"], L["joint"], L["edge"]
+# 2.28.0: he picked C; three colours of the same body (identical geometry, so the mob needs one model and three textures)
+SCORP_C = {
+ "obsidian": dict(SCORP["c"], title="Obsidian: purple and crimson"),
+ "blood": dict(SCORP["c"], title="Blood: black and red", body=(32, 18, 18), plate=(70, 24, 22), joint=(178, 36, 22), leg=(44, 24, 22), edge=(236, 90, 50), sting=(255, 150, 20)),
+ "bone": dict(SCORP["c"], title="Bone: pale ash and black", body=(170, 156, 130), plate=(206, 192, 160), joint=(58, 44, 40), leg=(150, 134, 108), edge=(244, 236, 208), sting=(40, 30, 34)),
+}
+def scorpion(k, L, seed=ord("c") * 307):
+    b = B("scorpion_" + k, 512, seed); G, T_, lg = L["hand"], L["tail"], L["long"]; body, plate, joint, edge = L["body"], L["plate"], L["joint"], L["edge"]
     def rr(v): return max(1, round(v))
     y = 11
     core = [b.c([-9, y - 3, -14], [18, 9, 16], body), b.c([-11, y - 1, -12], [22, 5, 13], body), b.c([-8, y + 6, -13], [16, 2, 14], plate), b.c([-0.5, y + 8, -11], [1, 1, 11], edge)]

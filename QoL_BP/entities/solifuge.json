@@ -44,7 +44,9 @@
         "is_pushable_by_piston": true
       },
       "minecraft:jump.static": {},
-      "minecraft:movement.basic": {},
+      "minecraft:movement.basic": {
+        "max_turn": 90
+      },
       "minecraft:variable_max_auto_step": {
         "base_value": 1.0625,
         "controlled_value": 1.0625,
@@ -59,7 +61,7 @@
         "table": "loot_tables/entities/empty.json"
       },
       "minecraft:attack": {
-        "damage": 4
+        "damage": 3
       },
       "minecraft:knockback_resistance": {
         "value": 0.4
@@ -71,7 +73,7 @@
         "priority": 3,
         "speed_multiplier": 1.25,
         "track_target": true,
-        "cooldown_time": 0.4
+        "cooldown_time": 0.5
       },
       "minecraft:behavior.look_at_player": {
         "priority": 8,
@@ -161,6 +163,9 @@
         "minecraft:behavior.player_ride_tamed": {}
       },
       "qol:follow": {
+        "minecraft:movement": {
+          "value": 0.34
+        },
         "minecraft:behavior.follow_owner": {
           "priority": 4,
           "speed_multiplier": 1.0,

@@ -38,13 +38,13 @@ const L = await import("./scripts/lurkers.js"); const I = await import("./script
 // lurker hit -> launch (2.6.0)
 import { __subs } from "@minecraft/server";
 L.initLurkers(); const kb = [];
-const victim = { typeId: "minecraft:player", location: { x: 3, y: 64, z: 0 }, applyKnockback(dx, dz, h, v) { kb.push([dx, dz, h, v]); }, dimension: { playSound() {} } };
+const victim = { typeId: "minecraft:player", location: { x: 3, y: 64, z: 0 }, applyKnockback(f, v) { kb.push([f.x, f.z, Math.hypot(f.x, f.z), v]); }, dimension: { playSound() {} } };
 const hit = (cause, who) => __subs["after.entityHurt"].forEach((f) => f({ hurtEntity: victim, damageSource: { cause, damagingEntity: who } }));
 const dim = { id: "minecraft:overworld", ents: [], getEntities({ type }) { return this.ents.filter((e) => !type || e.typeId === type); } };
 const player = { id: "p", dimension: dim, location: { x: 1, y: 64, z: 0 }, playSound() {} };
 world.getAllPlayers = () => [player];
 hit("entityAttack", { typeId: "qol:tree_lurker", location: { x: 0, y: 64, z: 0 } });
-ok(kb.length === 1 && kb[0][0] > 0.99 && kb[0][3] >= 1 && kb[0][2] >= 1.5, "tree lurker hit: thrown away from it with a big vertical push " + JSON.stringify(kb[0]));
+ok(kb.length === 1 && kb[0][0] > 1 && Math.abs(kb[0][1]) < 1e-9 && kb[0][3] >= 1 && kb[0][2] >= 1.5, "tree lurker hit: thrown away from it with a big vertical push " + JSON.stringify(kb[0]));
 kb.length = 0; hit("entityAttack", { typeId: "minecraft:zombie", location: { x: 0, y: 64, z: 0 } }); hit("projectile", { typeId: "qol:tree_lurker", location: { x: 0, y: 64, z: 0 } });
 ok(kb.length === 0, "other attackers / non-melee causes: nothing");
 hit("entityAttack", { typeId: "qol:devils_horse", location: { x: 0, y: 64, z: 0 } }); ok(kb.length === 1, "devil's horse shoves too");

@@ -1,4 +1,5 @@
 # Changelog (short; QoL_BP/HANDOFF.md has the full, detailed log)
+- **2.28.0**: rider controls (attack button = jaws/pincers, use button with the new reins = lunge/sting), faster turning, the wait bug fixed, the giant scorpion, one solifuge body in three colours, spitter rebuilt. Moved to script API 2.5.0: **the whole pack needs a retest, and Minecraft 26.0 or newer**. Untested in game.
 - **2.27.0**: the giant solifuge (three colours, tame with thrown meat, ride it, it bites); the queen stands on six legs. Untested in game.
 - **2.26.0**: worker and soldier ants are red fire ants; the devil's horse takes Bane of Arthropods. Untested in game.
 - **2.25.0**: anthills now turn up in the world as you explore; walking up to one starts My ANTagonist; a button tells you where the nearest is. Untested in game.

@@ -1,7 +1,7 @@
 # Hortomans Idiotic Pack
 
 ## [DOWNLOAD the latest pack (.mcaddon)](https://github.com/Hortoman/hortomans-idiotic-pack/raw/main/download/Hortomans_Idiotic_Pack.mcaddon)
-Version 2.27.0. Open the downloaded file with Minecraft Bedrock to install; turn on both packs for your world. Mars and the kangaroo pouch need Minecraft 26.50 or newer. Testers welcome: most of it has never been tried in game.
+Version 2.28.0 (needs Minecraft 26.0 or newer). Open the downloaded file with Minecraft Bedrock to install; turn on both packs for your world. Mars and the kangaroo pouch need Minecraft 26.50 or newer. Testers welcome: most of it has never been tried in game.
 
 A Minecraft Bedrock add-on (behavior pack `QoL_BP` + resource pack `QoL_RP`), script API `@minecraft/server` 1.17.0, minimum engine 1.21.60. Current version **2.27.0**.
 

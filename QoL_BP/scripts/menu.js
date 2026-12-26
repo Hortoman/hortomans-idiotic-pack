@@ -110,8 +110,8 @@ function showSideMap(player, back) {
   const py = Math.floor(player.location.y);
   const f = new ModalFormData().title("Full side map");
   // This form version has no text element, so the map is the label of a one-option dropdown.
-  f.dropdown(side, ["Full side profile (reopen to refresh)"], 0);
-  f.slider(`Layer to scan as the huge map (y). You are at y${py}; the map above runs from y${maxY - 1} (top) to y${minY} (bottom). Layers that are mostly open sky open the surface map`, minY, maxY - 1, 1, Math.min(maxY - 1, Math.max(minY, py)));
+  f.dropdown(side, ["Full side profile (reopen to refresh)"], { defaultValueIndex: 0 });
+  f.slider(`Layer to scan as the huge map (y). You are at y${py}; the map above runs from y${maxY - 1} (top) to y${minY} (bottom). Layers that are mostly open sky open the surface map`, minY, maxY - 1, { valueStep: 1, defaultValue: Math.min(maxY - 1, Math.max(minY, py)) });
   try { f.submitButton("Open layer scan"); } catch {}
   present(player, f, (res) => {
     if (res.canceled) return;
@@ -255,9 +255,9 @@ const current = (f, cfg) => (f.get ? f.get(cfg) : cfg[f.k]);
 function buildForm(title, fields, cfg, submit = "Save") {
   const f = new ModalFormData().title(title);
   for (const fd of fields) {
-    if (fd.t === "toggle") f.toggle(fd.l, !!current(fd, cfg));
-    else if (fd.t === "choice") f.dropdown(fd.l, fd.opts, Math.min(fd.opts.length - 1, Math.max(0, Number(current(fd, cfg)) || 0)));
-    else f.slider(fd.l, fd.min, fd.max, fd.step, current(fd, cfg));
+    if (fd.t === "toggle") f.toggle(fd.l, { defaultValue: !!current(fd, cfg) });
+    else if (fd.t === "choice") f.dropdown(fd.l, fd.opts, { defaultValueIndex: Math.min(fd.opts.length - 1, Math.max(0, Number(current(fd, cfg)) || 0)) });
+    else f.slider(fd.l, fd.min, fd.max, { valueStep: fd.step, defaultValue: current(fd, cfg) });
   }
   try { f.submitButton(submit); } catch {}
   return f;

@@ -1,19 +1,33 @@
-// Rideable arthropods (2.27.0; the solifuge first). Riding and steering are the game's own (rideable + input_ground_controlled). This file adds what the
-// game has no part for: taming with thrown meat, wait / follow, and the mount biting while you are on its back.
-import { world, system } from "@minecraft/server";
+// Rideable arthropods (2.27.0 solifuge, 2.28.0 scorpion). Riding and steering are the game's own (rideable + input_ground_controlled). This file adds what the
+// game has no part for: taming with thrown meat, wait / follow, and the rider's controls (2.28.0):
+//   attack button = the mount attacks (playerSwingStart), use button while holding the REINS = its ability (solifuge lunge, scorpion sting).
+import { world, system, ItemStack, ItemLockMode } from "@minecraft/server";
 import { warnOnce } from "./util.js";
+import { attack as scorpionAttack, sting as scorpionSting, SCORPION } from "./scorpion.js";
 
-export const MOUNTS = {
-  "qol:solifuge": { name: "solifuge", bite: 4, reach: 3.6, every: 8 },     // quick jaws
-};
 export const MEATS = new Set(["beef", "porkchop", "chicken", "mutton", "rabbit"].map((n) => `minecraft:${n}`));
 export const FEEDS = 3, STILL = 0.3, FEED_GAP = 60, FOCUS = 100;
+const night = () => { const t = world.getTimeOfDay(); return t >= 13000 && t < 23000; };
+const holding = (p, id) => { try { return p.getComponent("minecraft:inventory").container.getItem(p.selectedSlotIndex)?.typeId === id; } catch { return false; } };
+// food = what you throw to tame; still = you must not move while it eats; calms = what makes a wild one stop hunting (without it, the food itself does)
+export const REINS = "qol:reins";
+export const CHOMP = 3, CHOMP_EVERY = 10, CHEW = 20;                       // solifuge: one bite each time a jaw closes
+export const LUNGE = 10, LUNGE_CD = 60, LUNGE_TICKS = 14, LUNGE_H = 1.9;    // shorter and quicker than the mantis lunge will be
+export const MOUNTS = {
+  "qol:solifuge": { name: "solifuge", reach: 3.6, food: MEATS, still: true, attack: (m, p) => chew(m, p), ability: (m, p) => lunge(m, lookDir(p)) },
+  [SCORPION]: { name: "scorpion", reach: 4.5, every: 30, food: new Set(["minecraft:spider_eye"]), still: false,
+                attack: (m, p) => pinch(m, p), ability: (m, p) => tail(m, p), calms: (p) => night() && holding(p, "minecraft:soul_lantern") },
+};
 
 const fed = new Map();        // mount id -> { n, at }
 const calm = new Map();       // mount id -> tick until which it does not hunt
 const lastPos = new Map();    // player id -> location at the last feed check
 const focus = new Map();      // player id -> { victim, until }: what the rider hit
 const toggled = new Map();
+const chewing = new Map();    // mount id -> { m, p, until, next }
+const lunging = new Map();    // mount id -> { m, p, until, hit:Set }
+const lastLunge = new Map();
+const rides = new Map();      // player id -> { mount, slot }: who is holding reins we gave
 const striking = new Map();   // mount id -> { e, until }
 const lastBite = new Map();
 
@@ -23,9 +37,9 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 const say = (p, t) => { try { p.sendMessage(t); } catch { /* */ } };
 const set = (e, k, v) => { try { e.setProperty(k, v); } catch { /* */ } };
 
-export function strike(mount) {
+export function strike(mount, ticks = 12) {
   set(mount, "qol:strike", true);
-  striking.set(mount.id, { e: mount, until: system.currentTick + 12 });
+  striking.set(mount.id, { e: mount, until: system.currentTick + ticks });
 }
 function strikeStep() {
   for (const [id, s] of striking) if (system.currentTick >= s.until || !valid(s.e)) { if (valid(s.e)) set(s.e, "qol:strike", false); striking.delete(id); }
@@ -42,13 +56,16 @@ export function feedStep() {
       try { near = p.dimension.getEntities({ type, location: p.location, maxDistance: 12 }); } catch { continue; }
       for (const m of near) {
         if (!valid(m) || tamed(m)) continue;
+        const def = MOUNTS[type];
+        const lit = !!def.calms?.(p);
         let meat;
-        try { meat = p.dimension.getEntities({ type: "minecraft:item", location: m.location, maxDistance: 4 }).find((i) => MEATS.has(i.getComponent("minecraft:item")?.itemStack?.typeId)); } catch { meat = undefined; }
-        if (!meat) continue;
+        try { meat = p.dimension.getEntities({ type: "minecraft:item", location: m.location, maxDistance: 4 }).find((i) => def.food.has(i.getComponent("minecraft:item")?.itemStack?.typeId)); } catch { meat = undefined; }
+        if (def.calms ? !lit : !meat) continue;            // the scorpion only eats while the soul lantern holds it calm
         if (!calm.has(m.id)) { try { m.triggerEvent("qol:calm"); } catch (e) { warnOnce("mount-calm", e); } }
         calm.set(m.id, { e: m, until: now + 200 });
+        if (!meat) continue;
         const f = fed.get(m.id) ?? { n: 0, at: -FEED_GAP };
-        if (!still || now - f.at < FEED_GAP) continue;
+        if ((def.still && !still) || now - f.at < FEED_GAP) continue;
         const item = meat.getComponent("minecraft:item").itemStack;
         try {
           const at = meat.location; meat.remove();
@@ -56,7 +73,7 @@ export function feedStep() {
         } catch (e) { warnOnce("mount-eat", e); continue; }
         f.n += 1; f.at = now; fed.set(m.id, f); strike(m);
         if (f.n >= FEEDS) tame(m, p);
-        else say(p, `§7It eats. Stay still. §8(${f.n}/${FEEDS})`);
+        else say(p, `§7It eats. ${def.still ? "Stay still." : "Hold the light."} §8(${f.n}/${FEEDS})`);
       }
     }
   }
@@ -87,26 +104,134 @@ function onInteract(e) {
   });
 }
 
-// ---- biting while ridden
+// ---- fighting from the saddle
 const mountOf = (p) => { try { return p.getComponent("minecraft:riding")?.entityRidingOn; } catch { return undefined; } };
-const families = (e) => { try { return e.getComponent("minecraft:type_family")?.getTypeFamilies() ?? []; } catch { return []; } };
-const spare = (v, m) => !valid(v) || v.id === m.id || v.typeId === "minecraft:player" || v.typeId === "minecraft:item" || tamed(v);
+const alive = (e) => { try { return !!e.getComponent("minecraft:health"); } catch { return false; } };
+const spare = (v, m) => !valid(v) || v.id === m.id || v.typeId === "minecraft:player" || v.typeId === "minecraft:item" || !alive(v) || tamed(v);
+export function lookDir(p) {
+  let v = { x: 0, z: 1 }; try { v = p.getViewDirection(); } catch { /* */ }
+  const d = Math.hypot(v.x, v.z) || 1; return { x: v.x / d, z: v.z / d };
+}
+/** every living thing within reach on the side the direction points to, nearest first */
+export function inFront(m, dir, reach) {
+  let near = []; try { near = m.dimension.getEntities({ location: m.location, maxDistance: reach }); } catch { return []; }
+  return near.filter((v) => !spare(v, m) && (v.location.x - m.location.x) * dir.x + (v.location.z - m.location.z) * dir.z > 0).sort((a, b) => dist(a.location, m.location) - dist(b.location, m.location));
+}
 export function victimFor(p, m, reach) {
   const f = focus.get(p.id);
   if (f && system.currentTick < f.until && !spare(f.victim, m) && dist(f.victim.location, m.location) <= reach + 1) return f.victim;
-  let look; try { look = p.getViewDirection(); } catch { return undefined; }
-  let near = []; try { near = m.dimension.getEntities({ location: m.location, maxDistance: reach, families: ["monster"] }); } catch { return undefined; }
-  return near.find((v) => { if (spare(v, m)) return false; const dx = v.location.x - m.location.x, dz = v.location.z - m.location.z; return dx * look.x + dz * look.z > 0; });
+  return inFront(m, lookDir(p), reach)[0];
 }
-export function rideStep() {
+const hurt = (v, n, by) => { try { v.applyDamage(n, { cause: "entityAttack", damagingEntity: by }); } catch (e) { warnOnce("mount-bite", e); } };
+function chomp(m, p) {
+  const v = p ? victimFor(p, m, MOUNTS[m.typeId].reach) : undefined;
+  if (v) hurt(v, CHOMP, m);
+}
+/** solifuge: the jaws start working; one bite now and one every time a jaw closes again */
+export function chew(m, p) {
+  const now = system.currentTick, c = chewing.get(m.id);
+  strike(m, CHEW);
+  if (c && now < c.until) { c.until = now + CHEW; return; }
+  chomp(m, p);
+  chewing.set(m.id, { m, p, until: now + CHEW, next: now + CHOMP_EVERY });
+}
+function pinch(m, p) {
+  if (system.currentTick - (lastBite.get(m.id) ?? -100) < MOUNTS[SCORPION].every) return;
+  const v = victimFor(p, m, MOUNTS[SCORPION].reach);
+  if (!v) { strike(m); return; }
+  lastBite.set(m.id, system.currentTick);
+  scorpionAttack(m, v, true, false);
+}
+function tail(m, p) {
+  const v = victimFor(p, m, MOUNTS[SCORPION].reach + 0.5);
+  if (v) scorpionSting(m, v);
+}
+export function lunge(m, dir) {
   const now = system.currentTick;
+  if (now - (lastLunge.get(m.id) ?? -LUNGE_CD) < LUNGE_CD) return false;
+  lastLunge.set(m.id, now);
+  try { m.applyImpulse({ x: dir.x * LUNGE_H, y: 0.3, z: dir.z * LUNGE_H }); }
+  catch { try { m.applyKnockback({ x: dir.x * LUNGE_H, z: dir.z * LUNGE_H }, 0.3); } catch (e) { warnOnce("mount-lunge", e); } }
+  try { m.addEffect("speed", LUNGE_TICKS, { amplifier: 7, showParticles: false }); } catch { /* */ }   // in case the shove is ignored under a rider
+  strike(m, LUNGE_TICKS);
+  lunging.set(m.id, { m, dir, until: now + LUNGE_TICKS, hit: new Set() });
+  return true;
+}
+function fightStep() {
+  const now = system.currentTick;
+  for (const [id, c] of chewing) {
+    if (now >= c.until || !valid(c.m)) { chewing.delete(id); continue; }
+    if (now >= c.next) { c.next = now + CHOMP_EVERY; chomp(c.m, c.p); }
+  }
+  for (const [id, l] of lunging) {
+    if (now >= l.until || !valid(l.m)) { lunging.delete(id); continue; }
+    let near = [];
+    if (tamed(l.m)) near = inFront(l.m, l.dir, 3.2);
+    else try { near = l.m.dimension.getEntities({ type: "minecraft:player", location: l.m.location, maxDistance: 2.8 }); } catch { /* */ }
+    for (const v of near) if (!l.hit.has(v.id)) { l.hit.add(v.id); hurt(v, LUNGE, l.m); }
+  }
+}
+// a wild solifuge lunges by itself at a player a few blocks off
+export function wildLungeStep() {
   for (const p of world.getAllPlayers()) {
-    const m = mountOf(p), def = MOUNTS[m?.typeId];
-    if (!def || now - (lastBite.get(m.id) ?? -def.every) < def.every) continue;
-    const v = victimFor(p, m, def.reach);
-    if (!v) continue;
-    lastBite.set(m.id, now); strike(m);
-    try { v.applyDamage(def.bite, { cause: "entityAttack", damagingEntity: m }); } catch (e) { warnOnce("mount-bite", e); }
+    let g = "survival"; try { g = String(p.getGameMode()).toLowerCase(); } catch { /* */ }
+    if (g === "creative" || g === "spectator") continue;
+    let near = []; try { near = p.dimension.getEntities({ type: "qol:solifuge", location: p.location, maxDistance: 9 }); } catch { continue; }
+    for (const m of near) {
+      const d = dist(p.location, m.location);
+      if (!valid(m) || tamed(m) || calm.has(m.id) || d < 4 || Math.abs(p.location.y - m.location.y) > 3) continue;
+      const x = p.location.x - m.location.x, z = p.location.z - m.location.z, n = Math.hypot(x, z) || 1;
+      if (now() - (lastLunge.get(m.id) ?? -200) >= 100) lunge(m, { x: x / n, z: z / n });
+    }
+  }
+}
+const now = () => system.currentTick;
+
+// ---- the controls
+export function onSwing(e) {
+  const p = e.player, m = mountOf(p), def = MOUNTS[m?.typeId];
+  if (!def || !tamed(m)) return;
+  const src = String(e.swingSource ?? "Attack");
+  if (src === "Attack" || src === "Mine" || src === "None") def.attack(m, p);
+}
+export function useReins(p) {
+  const m = mountOf(p), def = MOUNTS[m?.typeId];
+  if (def && tamed(m)) def.ability(m, p);
+}
+const bag = (p) => p.getComponent("minecraft:inventory").container;
+const takeReins = (c) => { for (let i = 0; i < c.size; i++) if (c.getItem(i)?.typeId === REINS) c.setItem(i, undefined); };
+/** reins appear in your hand when you mount and vanish when you get off */
+export function reinsStep() {
+  for (const p of world.getAllPlayers()) {
+    const m = mountOf(p), on = !!MOUNTS[m?.typeId] && tamed(m), had = rides.get(p.id);
+    try {
+      if (on && had?.mount !== m.id) {
+        const c = bag(p); takeReins(c);
+        const was = p.selectedSlotIndex;
+        let slot = !c.getItem(was) ? was : -1;
+        for (let i = 0; slot < 0 && i < 9; i++) if (!c.getItem(i)) slot = i;
+        if (slot >= 0) {
+          const it = new ItemStack(REINS, 1); try { it.lockMode = ItemLockMode.slot; } catch { /* */ }
+          c.setItem(slot, it); p.selectedSlotIndex = slot;
+          say(p, m.typeId === SCORPION ? "§7Attack button: pincers. Use button (reins): sting." : "§7Attack button: jaws. Use button (reins): lunge.");
+        } else say(p, "§cNo free hotbar slot for the reins. §7Empty one and mount again to use the lunge or sting.");
+        rides.set(p.id, { mount: m.id, was });
+      } else if (!on) {
+        takeReins(bag(p));
+        if (had) { p.selectedSlotIndex = had.was; rides.delete(p.id); }
+      }
+    } catch (e) { warnOnce("mount-reins", e); }
+  }
+}
+// the mount turns with your view at once instead of swinging round slowly
+export function turnStep() {
+  for (const p of world.getAllPlayers()) {
+    const m = mountOf(p);
+    if (!MOUNTS[m?.typeId]) continue;
+    try {
+      const want = p.getRotation().y, have = m.getRotation().y, d = ((want - have + 540) % 360) - 180;
+      if (Math.abs(d) > 8) m.setRotation({ x: 0, y: have + Math.max(-30, Math.min(30, d)) });
+    } catch (e) { warnOnce("mount-turn", e); }
   }
 }
 function onHit(e) {
@@ -114,9 +239,18 @@ function onHit(e) {
   if (p?.typeId !== "minecraft:player" || !MOUNTS[mountOf(p)?.typeId]) return;
   focus.set(p.id, { victim: e.hitEntity, until: system.currentTick + FOCUS });
 }
+// a wild solifuge's own bites: keep the jaws chewing
+function onHurt(e) {
+  const a = e.damageSource?.damagingEntity;
+  if (a?.typeId === "qol:solifuge" && e.damageSource.cause === "entityAttack" && !tamed(a)) strike(a, CHOMP_EVERY + 2);
+}
 export function initMounts() {
   world.beforeEvents.playerInteractWithEntity.subscribe((e) => { try { onInteract(e); } catch (err) { warnOnce("mount-interact", err); } });
   world.afterEvents.entityHitEntity.subscribe((e) => { try { onHit(e); } catch (err) { warnOnce("mount-hit", err); } });
-  system.runInterval(() => { try { rideStep(); strikeStep(); } catch (e) { warnOnce("mount-ride", e); } }, 4);
+  world.afterEvents.playerSwingStart.subscribe((e) => { try { onSwing(e); } catch (err) { warnOnce("mount-swing", err); } });
+  world.afterEvents.itemUse.subscribe((e) => { try { if (e.itemStack?.typeId === REINS) useReins(e.source); } catch (err) { warnOnce("mount-use", err); } });
+  world.afterEvents.entityHurt.subscribe((e) => { try { onHurt(e); } catch (err) { warnOnce("mount-hurt", err); } });
+  system.runInterval(() => { try { turnStep(); fightStep(); strikeStep(); } catch (e) { warnOnce("mount-ride", e); } }, 1);
+  system.runInterval(() => { try { reinsStep(); wildLungeStep(); } catch (e) { warnOnce("mount-reins", e); } }, 5);
   system.runInterval(() => { try { feedStep(); } catch (e) { warnOnce("mount-feed", e); } }, 10);
 }

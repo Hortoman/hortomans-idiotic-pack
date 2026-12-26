@@ -26,3 +26,11 @@ All three: aggressive, tameable, mountable, attack while mounted.
 
 ## Not checked yet (research before building)
 Wall climbing while a player rides is the riskiest item; then attacks by a ridden mob, the in-air double jump and the pincer grab.
+
+## Built in 2.28.0 and his 17:38 decisions
+* Scorpion C built in three colours (`make_scorpion.py`). Colour variants must be the SAME species (one body), like vanilla variants.
+* Damage: solifuge chews (3 per jaw closing, every half second), lunge 10 (quick, shorter than the mantis's). Mantis: slower slashes that hit harder, longer lunge. Scorpion pincer 6 on what it cannot grab.
+* Controls for every mount: attack button = attack, use button with the reins = ability.
+* **Trilobite is a wild animal only** (no mount, no taming).
+* New designs wanted: **amblypygid** (scorpion-strength grab, smaller body, huge splayed legs, climbs, not very powerful) and **uropygid** (same grab, more damage than scorpion and amblypygid, second attack a poison particle shot like the poison potion).
+* **Anomalocaris:** body segments that undulate like a dolphin, two pairs of fins per segment; flies like an elytra in water, the use button is a rocket-like boost with a beat of the fins; in air momentum carries but cannot be gained.

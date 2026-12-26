@@ -92,7 +92,7 @@ export function fire(player, id) {
   } else {
     const r = blast(dim, h, v, { shooter: player, damage: gun.damage, pellets: gun.pellets, spread: gun.spread, colour: gun.colour, start });
     hits = r.hits.map((x) => x.e);
-    for (const x of r.hits) if (x.distance < 6) { try { x.e.applyKnockback(v.x, v.z, 1.1 - x.distance / 10, 0.3); } catch {} }
+    for (const x of r.hits) if (x.distance < 6) { try { const h = Math.hypot(v.x, v.z) || 1, k = 1.1 - x.distance / 10; x.e.applyKnockback({ x: (v.x / h) * k, z: (v.z / h) * k }, 0.3); } catch {} }
     if (gun.kind === "postal") { sound(dim, "mob.cat.hit", h, 1); flyCat(dim, start, r.end); }
     else { sound(dim, "random.explode", h, 1.9, 0.5); sound(dim, "mob.blaze.shoot", h, 0.8); }
   }

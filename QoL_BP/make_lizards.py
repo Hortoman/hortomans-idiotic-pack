@@ -35,10 +35,11 @@ def build(name):
 LIZARDS = {"komodo": ("Komodo Dragon", 60, 1.0, (1.3, 1.0), 0.25, ("#6c6442", "#3e3824")), "spitter": ("Spitter", 30, 0.85, (1.0, 1.3), 0.28, ("#b27e46", "#e87a22"))}
 
 def client(name, scale, egg):
+    angry = "query.property('qol:spitting')" if name == "spitter" else "query.has_target"   # 2.28.0: the frill only opens while it spits
     return {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": f"qol:{name}", "materials": {"default": "entity_alphatest"},
         "textures": {"default": f"textures/entity/qol_{name}"}, "geometry": {"default": f"geometry.qol_{name}"},
         "animations": {k: f"animation.qol_{name}.{k}" for k in ("idle", "move", "angry")},
-        "scripts": {"animate": [{"idle": "query.modified_move_speed <= 0.01"}, {"move": "query.modified_move_speed > 0.01"}, {"angry": "query.has_target"}], "scale": str(scale)},
+        "scripts": {"animate": [{"idle": "query.modified_move_speed <= 0.01"}, {"move": "query.modified_move_speed > 0.01"}, {"angry": angry}], "scale": str(scale)},
         "render_controllers": ["controller.render.default"], "spawn_egg": {"base_color": egg[0], "overlay_color": egg[1]}}}}
 
 def behaviour(name, health, box, speed):
@@ -56,27 +57,11 @@ def behaviour(name, health, box, speed):
     if name == "komodo":   # a bite that poisons, like a cave spider's
         c.update({"minecraft:attack": {"damage": 5, "effect_name": "poison", "effect_duration": 10}, "minecraft:knockback_resistance": {"value": 0.6},
                   "minecraft:behavior.melee_attack": {"priority": 3, "speed_multiplier": 1.2, "track_target": True}})
-    else:                  # keeps its distance and spits
-        c.update({"minecraft:shooter": {"def": "qol:poison_spit"},
-                  "minecraft:behavior.ranged_attack": {"priority": 3, "speed_multiplier": 1.0, "attack_interval_min": 2.0, "attack_interval_max": 3.0, "attack_radius": 12}})
-    return {"format_version": "1.21.0", "minecraft:entity": {"description": {"identifier": f"qol:{name}", "is_spawnable": True, "is_summonable": True, "is_experimental": False}, "components": c}}
-
-def spit():
-    wj(os.path.join(H, "entities", "poison_spit.json"), {"format_version": "1.21.0", "minecraft:entity": {
-        "description": {"identifier": "qol:poison_spit", "is_spawnable": False, "is_summonable": True, "is_experimental": False},
-        "component_groups": {"qol:despawn": {"minecraft:instant_despawn": {}}},
-        "components": {"minecraft:type_family": {"family": ["qol_spit"]}, "minecraft:collision_box": {"width": 0.25, "height": 0.25}, "minecraft:physics": {},
-            "minecraft:projectile": {"on_hit": {"impact_damage": {"damage": 2, "knockback": False, "destroy_on_hit": True},
-                    "mob_effect": {"effect": "poison", "durationeasy": 5, "durationnormal": 6, "durationhard": 8, "amplifier": 0}, "remove_on_hit": {}},
-                "power": 1.3, "gravity": 0.03, "uncertainty_base": 4.0, "uncertainty_multiplier": 1.0, "anchor": 1, "offset": [0, -0.1, 0], "hit_sound": "mob.slime.small"},
-            "minecraft:timer": {"looping": False, "time": 3.0, "time_down_event": {"event": "qol:despawn"}}},
-        "events": {"qol:despawn": {"add": {"component_groups": ["qol:despawn"]}}}}})
-    uv = {f: {"uv": [0, 0], "uv_size": [4, 4]} for f in ("north", "south", "east", "west", "up", "down")}
-    wj(os.path.join(RP, "models", "entity", "poison_spit.geo.json"), {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.qol_poison_spit", "texture_width": 16, "texture_height": 16,
-        "visible_bounds_width": 1, "visible_bounds_height": 1, "visible_bounds_offset": [0, 0, 0]}, "bones": [{"name": "blob", "pivot": [0, 2, 0], "cubes": [{"origin": [-2, 0, -2], "size": [4, 4, 4], "uv": uv}, {"origin": [-1, 1, 2], "size": [2, 2, 3], "uv": uv}]}]}]})
-    im = Image.new("RGBA", (16, 16), (110, 190, 40, 255)); im.putpixel((1, 1), (210, 250, 110, 255)); im.putpixel((2, 2), (60, 120, 24, 255)); im.save(os.path.join(RP, "textures", "entity", "qol_poison_spit.png"))
-    wj(os.path.join(RP, "entity", "poison_spit.entity.json"), {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": "qol:poison_spit", "materials": {"default": "entity_alphatest"},
-        "textures": {"default": "textures/entity/qol_poison_spit"}, "geometry": {"default": "geometry.qol_poison_spit"}, "render_controllers": ["controller.render.default"]}}})
+    else:                  # 2.28.0: chases and nips; the spit is scripts/spitter.js
+        c.update({"minecraft:attack": {"damage": 2}, "minecraft:behavior.melee_attack": {"priority": 3, "speed_multiplier": 1.0, "track_target": True}})
+    description = {"identifier": f"qol:{name}", "is_spawnable": True, "is_summonable": True, "is_experimental": False}
+    if name == "spitter": description["properties"] = {"qol:spitting": {"type": "bool", "default": False, "client_sync": True}}
+    return {"format_version": "1.21.0", "minecraft:entity": {"description": description, "components": c}}
 
 class Posed(Z.Lizard):
     """draws exactly what the pack says: geometry rotation + every listed animation added up"""
@@ -109,7 +94,6 @@ def main():
         wj(os.path.join(H, "entities", f"{name}.json"), behaviour(name, health, box, speed))
         names[f"entity.qol:{name}.name"] = title; names[f"item.spawn_egg.entity.qol:{name}.name"] = f"{title} Spawn Egg"
         posed[name] = (title, scale, Posed(p, {k.split(".")[-1]: v for k, v in anims.items()}))
-    spit()
     p = os.path.join(RP, "texts", "en_US.lang"); L = [l for l in open(p).read().split("\n") if l.split("=")[0] not in names and l.strip()]
     open(p, "w").write("\n".join(L + [f"{k}={v}" for k, v in names.items()]) + "\n")
     # the picture of what is in the pack

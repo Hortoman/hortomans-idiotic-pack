@@ -24,5 +24,6 @@ def main():
     rule("komodo", "monster", prey, [tag("savanna"), tag("jungle")], 8, (1, 1), (0, 15))          # aggressive, day and night
     rule("spitter", "monster", prey, [tag("jungle"), tag("swamp"), tag("mangrove_swamp"), tag("mesa")], 8, (1, 2), (0, 15))
     rule("solifuge", "monster", ["minecraft:sand", "minecraft:red_sand", "minecraft:grass_block", "minecraft:coarse_dirt", "minecraft:hardened_clay"], [tag("desert"), tag("mesa"), tag("savanna")], 6, (1, 1), (0, 15))
+    rule("scorpion", "monster", ["minecraft:sand", "minecraft:red_sand", "minecraft:grass_block", "minecraft:coarse_dirt", "minecraft:hardened_clay"], [tag("desert"), tag("mesa")], 5, (1, 1), (0, 7))
     print("spawn rules made")
 if __name__ == "__main__": main()

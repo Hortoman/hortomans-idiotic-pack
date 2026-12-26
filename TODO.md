@@ -34,11 +34,10 @@ How this works: every pending feature, task and question lives here. Write your 
 * DONE: 2.25.0, natural anthills; finding one starts My ANTagonist.
 * **Test 2.27.0** (solifuge, queen): top of `QoL_BP/docs/PENDING.md`.
   **Your answer / results:**
-* **Pick a scorpion:** A, B or C, or all as random colours (`images/scorpion_options.gif`).
-  **Your answer:**
-* **Pick a mantis:** A, B or C, or all (`images/mantis_options.gif`).
-  **Your answer:**
-* **Later:** mounted ants, anomalocaris, trilobite (`docs/ARTHROPODS.md`); then the demons.
+* **Test 2.28.0** (riding controls, scorpion, spitter; the whole pack changed script system): top of `QoL_BP/docs/PENDING.md`.
+  **Your answer / results:**
+* **Ants, noted and left for later (your words):** the queen does not move; workers do not carry larvae to cells and feed them; riding soldier ants.
+* DONE: 2.28.0, scorpion C in three colours, attack/use buttons, faster turning, wait bug, spitter.
 * Humbaba is postponed (your words: "humbaba later"). Until he exists the Broken Hilt comes from Cheats > Give items.
 * Later: test world, POLISH, then new content.
 

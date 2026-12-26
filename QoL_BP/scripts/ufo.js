@@ -56,7 +56,7 @@ export const ufoEvent = {
     } catch (e) { warnOnce("ufo-spawn", e); try { ufo?.remove(); } catch {} return false; }
     states.set(player.id, { ownerId: player.id, dimId: dim.id, onEnd, ufo, beam, ufoId: ufo.id, beamId: beam.id, ...site, t0: tick, phase: "fight", wave: 0, next: tick + FIRST_WAVE, force: tick + FIRST_WAVE, aliens: [], queue: [], qNext: 0, drop: new Map(), hold: new Map(), lift: new Map(), leaveAt: 0 });
     say(player, "§a§lWAR OF THE WORLDS.§r §7Something hangs in the sky, and it has lit a lamp.");
-    try { world.playSound("beacon.activate", { x: site.x, y: site.gy, z: site.z }, { volume: 4 }); } catch { try { player.playSound("beacon.activate"); } catch {} }
+    try { dim.playSound("beacon.activate", { x: site.x, y: site.gy, z: site.z }, { volume: 4 }); } catch { try { player.playSound("beacon.activate"); } catch {} }
     return true;
   },
   tick() { /* everything runs in ufoTick (main.js) */ },
@@ -67,7 +67,7 @@ function spawnWave(s, tick) {
   const dim = world.getDimension(s.dimId), types = WAVES[s.wave];
   s.queue.push(...types); s.qNext = tick;
   s.wave++; s.next = tick + CLEAR_GAP; s.force = tick + FORCE_GAP;
-  try { world.playSound("mob.endermen.portal", { x: s.x, y: s.gy + 2, z: s.z }, { volume: 2, pitch: 0.6 }); } catch {}
+  try { dim.playSound("mob.endermen.portal", { x: s.x, y: s.gy + 2, z: s.z }, { volume: 2, pitch: 0.6 }); } catch {}
   for (const p of dim.getPlayers({ location: { x: s.x, y: s.gy, z: s.z }, maxDistance: 70 })) say(p, `§a§oWave ${s.wave} of ${WAVES.length}§r §8(${types.length} of them)`);
 }
 // BEAMING DOWN (2.8.1, owner test of 2.8.0: "the aliens arent beamed down, they plop down lol"): one alien leaves the saucer every DROP_EVERY ticks and the SCRIPT carries it down the middle of the beam at
@@ -174,7 +174,7 @@ export function ufoTick(tick) {
           try { if (valid(s.beam)) s.beam.remove(); } catch {}
           for (const m of s.aliens) { try { if (valid(m)) m.remove(); } catch {} }
           s.aliens = [];
-          try { world.playSound("beacon.deactivate", { x: s.x, y: s.gy, z: s.z }, { volume: 4 }); } catch {}
+          try { world.getDimension(s.dimId).playSound("beacon.deactivate", { x: s.x, y: s.gy, z: s.z }, { volume: 4 }); } catch {}
           for (const p of [...s.lift.keys()]) { const pl = world.getAllPlayers().find((q) => q.id === p); if (pl) finishLift(s, pl); }
         }
       } else {   // leaving: the saucer rises and goes

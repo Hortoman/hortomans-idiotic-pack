@@ -88,6 +88,9 @@
     },
     "qol_ant_egg": {
       "textures": "textures/items/qol_ant_egg"
+    },
+    "qol_reins": {
+      "textures": "textures/items/qol_reins"
     }
   }
 }

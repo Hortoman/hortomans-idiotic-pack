@@ -1,4 +1,4 @@
-// 2.27.0: the solifuge (mock only): thrown meat tames it, crouch-tap waits, it bites while ridden; files agree with each other.
+// 2.27.0-2.28.0: the solifuge (mock only): taming, waiting, the rider's attack and use buttons, lunge; files agree with each other.
 import { readFileSync, existsSync } from "node:fs";
 import { world, system, ItemStack } from "@minecraft/server";
 const M = await import("./scripts/mounts.js");
@@ -23,18 +23,38 @@ ok(ents.filter((e) => e.typeId === "minecraft:item" && !e.gone).length === 0, "t
 M.initMounts();
 const before = { target: soli, player: p, cancel: false }; p.isSneaking = true; globalThis.__fire("before", "playerInteractWithEntity", before); system.__flush();
 ok(before.cancel && soli.props["qol:waiting"] === true && events.at(-1) === "qol:wait", "crouch + tap: it waits");
-const zombie = { id: "z", typeId: "minecraft:zombie", family: "monster", isValid: true, location: { x: 5, y: 64, z: 0 }, hurt: 0, getComponent: () => undefined, applyDamage(d) { this.hurt += d; } };
-ents.push(zombie); M.rideStep(); ok(zombie.hurt === 0, "no rider, no script bite");
-p.mount = soli; system.currentTick += 20; M.rideStep(); ok(zombie.hurt === 4 && soli.props["qol:strike"] === true, "ridden: it bites the monster in front");
-M.rideStep(); ok(zombie.hurt === 4, "not faster than its jaws");
-p.getViewDirection = () => ({ x: -1, y: 0, z: 0 }); system.currentTick += 20; M.rideStep(); ok(zombie.hurt === 4, "not the one behind you");
+const slots = new Array(36).fill(undefined);
+const box = { size: 36, getItem: (i) => slots[i], setItem: (i, v) => { slots[i] = v; } };
+const riding = p.getComponent.bind(p);
+p.getComponent = (k) => (k === "minecraft:inventory" ? { container: box } : riding(k));
+p.selectedSlotIndex = 0; slots[0] = new ItemStack("minecraft:iron_sword", 1); p.getRotation = () => ({ x: 0, y: 90 });
+const mob = (id, x) => ({ id, typeId: "minecraft:cow", isValid: true, location: { x, y: 64, z: 0 }, hurt: 0, getComponent: (k) => (k === "minecraft:health" ? {} : undefined), applyDamage(d) { this.hurt += d; } });
+const cow = mob("z", 5); ents.push(cow);
+soli.getRotation = () => ({ x: 0, y: 0 }); soli.setRotation = (r) => { soli.turned = r.y; };
+soli.applyImpulse = (v) => { soli.shove = v; }; soli.addEffect = (n) => { soli.fx = n; };
+p.mount = soli; M.reinsStep();
+ok(slots[1]?.typeId === M.REINS && p.selectedSlotIndex === 1 && slots[0].typeId === "minecraft:iron_sword", "mounting puts reins in a free slot and selects it");
+M.turnStep(); ok(soli.turned === 30, "it turns towards your view at once");
+const swing = (src) => globalThis.__fire("after", "playerSwingStart", { player: p, swingSource: src });
+M.rideStep?.(); ok(cow.hurt === 0, "it no longer bites by itself while ridden");
+swing("UseItem"); ok(cow.hurt === 0, "using is not attacking");
+swing("Attack"); ok(cow.hurt === M.CHOMP && soli.props["qol:strike"] === true, "attack button: the jaws bite");
+const step = globalThis.__intervals.find(([f, n]) => n === 1)[0];
+system.currentTick += M.CHOMP_EVERY; step(); ok(cow.hurt === 2 * M.CHOMP, "second bite when the other jaw closes");
+system.currentTick += M.CHEW; step(); ok(cow.hurt === 2 * M.CHOMP && soli.props["qol:strike"] === false, "then the jaws stop");
+globalThis.__fire("after", "itemUse", { source: p, itemStack: slots[1] });
+ok(Math.abs(soli.shove.x - M.LUNGE_H) < 1e-9 && soli.fx === "speed", "use button with the reins: lunge where you look");
+step(); step(); ok(cow.hurt === 2 * M.CHOMP + M.LUNGE, "the lunge hits hard, once");
+ok(M.lunge(soli, { x: 1, z: 0 }) === false, "lunge has a cooldown");
+cow.location.x = -5; system.currentTick += 100; swing("Attack"); ok(cow.hurt === 2 * M.CHOMP + M.LUNGE, "not what is behind you");
+p.mount = undefined; M.reinsStep(); ok(!slots[1] && p.selectedSlotIndex === 0, "dismounting takes the reins back");
 const e = rd(`${BP}/entities/solifuge.json`)["minecraft:entity"], c = rd(`${RP}/entity/solifuge.entity.json`)["minecraft:client_entity"].description;
 ok(e.components["minecraft:movement"].value >= 0.33 && !!e.component_groups["qol:tamed"]["minecraft:rideable"], "fast and rideable");
 ok([0, 1, 2].every((i) => e.component_groups[`qol:v${i}`]), "three random variants");
-for (const [k, g] of Object.entries(c.geometry)) {
-  const geo = rd(`${RP}/models/entity/solifuge_${k}.geo.json`)["minecraft:geometry"][0];
-  ok(geo.description.identifier === g && existsSync(`${RP}/textures/entity/qol_solifuge_${k}.png`), `variant ${k}: model and texture`);
-}
+const geo = rd(`${RP}/models/entity/solifuge.geo.json`)["minecraft:geometry"][0];
+ok(geo.description.identifier === c.geometry.default, "one body for all three colours");
+ok(Object.values(c.textures).length === 3 && Object.values(c.textures).every((t) => existsSync(`${RP}/${t}.png`)), "three colour textures");
+ok(!!e.component_groups["qol:follow"]["minecraft:movement"], "follow restores movement (the wait bug)");
 const anim = rd(`${RP}/animations/solifuge.animation.json`).animations; ok(Object.values(c.animations).every((a) => anim[a]), "animations exist");
 const q = rd(`${RP}/models/entity/ant_queen.geo.json`)["minecraft:geometry"][0].bones.map((b) => b.name);
 ok(q.includes("leg0") && q.includes("jaw") && q.includes("mandR"), "queen 2: legs, jaw, mandibles");

@@ -12,9 +12,7 @@
         "c": "textures/entity/qol_solifuge_c"
       },
       "geometry": {
-        "a": "geometry.qol_solifuge_a",
-        "b": "geometry.qol_solifuge_b",
-        "c": "geometry.qol_solifuge_c"
+        "default": "geometry.qol_solifuge"
       },
       "animations": {
         "walk": "animation.qol_solifuge.walk",
@@ -26,7 +24,7 @@
             "walk": "query.modified_move_speed > 0.01"
           },
           {
-            "attack": "query.property('qol:strike') || variable.attack_time > 0.0"
+            "attack": "query.property('qol:strike')"
           }
         ]
       },

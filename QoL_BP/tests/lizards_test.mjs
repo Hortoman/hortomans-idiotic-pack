@@ -5,7 +5,8 @@ const ok = (c, m) => console.log((c ? "ok   " : "FAIL ") + m);
 const comps = (n) => j(`entities/${n}.json`)["minecraft:entity"].components;
 const k = comps("komodo"), s = comps("spitter");
 ok(k["minecraft:health"].max === 60 && k["minecraft:attack"].effect_name === "poison" && !!k["minecraft:behavior.melee_attack"], "komodo: 60 health, poisonous bite");
-ok(s["minecraft:shooter"].def === "qol:poison_spit" && !!s["minecraft:behavior.ranged_attack"] && j("entities/poison_spit.json")["minecraft:entity"].components["minecraft:projectile"].on_hit.mob_effect.effect === "poison", "spitter: ranged, the spit poisons");
+ok(!s["minecraft:shooter"] && !!s["minecraft:behavior.melee_attack"], "spitter: chases (the spit is scripts/spitter.js, see spitter_test)");
+ok(r("entity/spitter.entity.json")["minecraft:client_entity"].description.scripts.animate.some((x) => x.angry === "query.property('qol:spitting')"), "frill only while spitting");
 for (const n of ["komodo", "spitter"]) {
   ok(comps(n)["minecraft:behavior.nearest_attackable_target"].entity_types[0].filters.value === "player", `${n}: aggressive`);
   ok(j(`spawn_rules/${n}.json`)["minecraft:spawn_rules"].description.identifier === "qol:" + n, `${n}: spawns in biomes`);

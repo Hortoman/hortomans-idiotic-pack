@@ -1,0 +1,44 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:scorpion",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "obsidian": "textures/entity/qol_scorpion_obsidian",
+        "blood": "textures/entity/qol_scorpion_blood",
+        "bone": "textures/entity/qol_scorpion_bone"
+      },
+      "geometry": {
+        "default": "geometry.qol_scorpion"
+      },
+      "animations": {
+        "walk": "animation.qol_scorpion.walk",
+        "attack": "animation.qol_scorpion.attack",
+        "sting": "animation.qol_scorpion.sting"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          {
+            "attack": "query.property('qol:strike') || variable.attack_time > 0.0"
+          },
+          {
+            "sting": "query.property('qol:sting')"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_scorpion"
+      ],
+      "spawn_egg": {
+        "base_color": "#1c1428",
+        "overlay_color": "#82182a"
+      }
+    }
+  }
+}
