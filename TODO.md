@@ -17,6 +17,8 @@ How this works: every pending feature, task and question lives here. Write your 
 * DONE: 2.23.0, pelican C and frigatebird C are in the pack, plus the seagull and biome spawns. **Test list: `QoL_BP/docs/PENDING.md`.**
 * **Ant variants:** pick A (fire ants), B (bullet ants) or C (honeypot ants): `images/ant_variants.gif`.
   **Your answer:**
+* **Test 2.25.0** (anthills): top of `QoL_BP/docs/PENDING.md`.
+  **Your answer / results:**
 * **Test 2.24.0:** list at the top of `QoL_BP/docs/PENDING.md`.
   **Your answer / results:**
 * DONE: 2.24.0, Komodo dragon, Spitter, ants rebuilt, queen behaviour, birds land, seagull eats your food.
@@ -31,7 +33,9 @@ How this works: every pending feature, task and question lives here. Write your 
 * **After the kangaroo:** the video overlay: attach the video file in the chat (I could not open YouTube).
 * Rope swing: possible, not built (`QoL_BP/docs/CHAINSWORD.md`). Want it?
   **Your answer:**
-* **NEXT, one per "continue":** natural ant nests (fix for good), then the demons through the mob process.
+* DONE: 2.25.0, natural anthills; finding one starts My ANTagonist.
+* **NEXT:** the demons through the mob process. First: **Madness or The Void**, and anything you want them to do?
+  **Your answer:**
 * Humbaba is postponed (your words: "humbaba later"). Until he exists the Broken Hilt comes from Cheats > Give items.
 * Later: test world, POLISH, then new content.
 

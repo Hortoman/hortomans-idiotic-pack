@@ -258,11 +258,11 @@ export const antEvent = {
   active: (p) => events.has(p.id),
   start(player, onEnd, opts = {}) {
     if (events.has(player.id)) return false;
-    const spot = placeMoundNear(player);
+    const spot = opts.spot ?? placeMoundNear(player);
     if (!spot) { if (opts.manual) { try { player.sendMessage("§cNo good spot for an anthill was found nearby: try again on open grass or dirt."); } catch { /* */ } return true; } return false; }
     const tick = system.currentTick;
     events.set(player.id, { dimId: player.dimension.id, spot, spawned: 0, next: tick + 80, alive: new Set(), t0: tick, onEnd, player });
-    try { player.sendMessage(`§6§lMY ANTAGONIST.§r §7The ground has risen somewhere close. Something is awake inside it. §8(${spot.x} ${spot.y} ${spot.z})`); } catch { /* */ }
+    try { player.sendMessage(`§6§lMY ANTAGONIST.§r §7${opts.spot ? "You have found an anthill. They have noticed." : "The ground has risen somewhere close. Something is awake inside it."} §8(${spot.x} ${spot.y} ${spot.z})`); } catch { /* */ }
     return true;
   },
   tick(player, tick) {

@@ -2,6 +2,8 @@
 
 **2.24.0:** `make_ants.py` now writes worker, soldier and queen (do not re-import them with `mob_import.py`); queen behaviour is `scripts/queen.js`; three new looks wait for his pick (`images/ant_variants.gif`, `design/ants.py`).
 
+**2.25.0, natural anthills (done; "shelved" is over):** `scripts/nests.js`. Placed by script as you explore (no worldgen files, no experiments). Only on grass/dirt/sand with nothing built within 4 blocks, never closer than 20 blocks. Finding one starts the event; the last ant drops pheromone; pheromone + tap on the entrance digs the nest.
+
 ## Mob import contract (the add-on side of Mob Forge's mobspec1; the converter is NOT written yet)
 Mob Forge saves `<name>.mobspec.json`: `{format:"mobspec1", name, stats{health,damage,speed,kh,kv,move}, texture{width,height,png(data URL)}, files{geometry(1.12.0), animation(1.8.0), client_entity(1.10.0)}, model{bones[...]}}`.
 Converter to write (one tool run per mob, python script in this project, e.g. `tools/mob_import.py <spec.json>`):

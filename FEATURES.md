@@ -45,7 +45,7 @@ Version 2.12.0. The numbers are read from the code. "Untested" means only mock t
 
 ### Ants (Beta, menu only)
 * Worker (8 health, bites 1, carries larvae), soldier (20 health, bites 3), queen (150 health, **she just stands there, no behaviour**), larva (4 health, drops itself). Ants attack within 24 blocks unless you ate **pheromone** (5 real minutes). Hurting a larva angers every ant within 15 blocks.
-* **My ANTagonist** (event, menu only, never random): a mound 20-30 blocks away, 20 ants, at most 10 alive, 8 minute limit. Unfinished.
+* **My ANTagonist** (2.25.0, untested in game): anthills turn up in the world (about 6 of every 10 areas of 320 x 320 blocks has one, on grass, dirt or sand). Walk within 14 blocks and 20 ants pour out (at most 10 alive, 8 minute limit). The last one drops pheromone: eat it and tap the hole to dig the nest. Cheats > Trigger events > Where is the nearest anthill?
 
 ---
 
@@ -74,7 +74,7 @@ Worker and soldier rebuilt with jointed legs. The queen eats food you throw, lay
 Three new looks to choose from (not in the pack):
 ![A fire, B bullet, C honeypot](images/ant_variants.gif)
 
-### Where they spawn (2.24.0, untested in game)
+### Where they spawn (2.25.0, untested in game)
 | Mob | Biomes | When | Weight |
 |---|---|---|---|
 | Kangaroo | savanna, desert, badlands | day | 8 |
