@@ -1,0 +1,74 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "qol:ant_egg",
+      "menu_category": {
+        "category": "nature"
+      },
+      "states": {
+        "qol:eggs": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.qol_ant_egg",
+        "bone_visibility": {
+          "egg1": "q.block_state('qol:eggs') >= 1",
+          "egg2": "q.block_state('qol:eggs') >= 2",
+          "egg3": "q.block_state('qol:eggs') >= 3",
+          "egg4": "q.block_state('qol:eggs') >= 4"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "qol_ant_egg",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -5,
+          0,
+          -5
+        ],
+        "size": [
+          10,
+          4,
+          10
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -6,
+          0,
+          -6
+        ],
+        "size": [
+          12,
+          7,
+          12
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.3
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:item_visual": {
+        "geometry": "geometry.qol_ant_egg",
+        "material_instances": {
+          "*": {
+            "texture": "qol_ant_egg",
+            "render_method": "alpha_test"
+          }
+        }
+      },
+      "minecraft:loot": "loot_tables/blocks/larval_cell.json"
+    }
+  }
+}

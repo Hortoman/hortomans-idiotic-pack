@@ -1,0 +1,43 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:spitter",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/qol_spitter"
+      },
+      "geometry": {
+        "default": "geometry.qol_spitter"
+      },
+      "animations": {
+        "idle": "animation.qol_spitter.idle",
+        "move": "animation.qol_spitter.move",
+        "angry": "animation.qol_spitter.angry"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "idle": "query.modified_move_speed <= 0.01"
+          },
+          {
+            "move": "query.modified_move_speed > 0.01"
+          },
+          {
+            "angry": "query.has_target"
+          }
+        ],
+        "scale": "0.85"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#b27e46",
+        "overlay_color": "#e87a22"
+      }
+    }
+  }
+}

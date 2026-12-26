@@ -1,4 +1,5 @@
 # Changelog (short; QoL_BP/HANDOFF.md has the full, detailed log)
+- **2.24.0**: Komodo dragon (poison bite) and Spitter (poison spit); worker and soldier ants rebuilt, the queen is textured, lays eggs and fights; waiting birds land; the seagull carries your food off in its bill and you get idiot points. Untested in game.
 - **2.23.0**: pelican and frigatebird (flying chest pets), a thieving seagull, natural spawns by biome, tamed test mobs are no longer deleted. Untested in game.
 - **2.22.0**: laser shotguns; guns use tantalum nuggets; the postal cat shotgun; aliens use the iron gun; beams leave the barrel; thrown things have no health; Martian Beacon works on Earth. Untested in game.
 - **2.21.0**: the Foreskin Painting's pictures are replaced (only the pig stays; the rest are removed, git history included); held guns fire once per damage window (twice a second). Untested in game.

@@ -17,8 +17,11 @@ How this works: every pending feature, task and question lives here. Write your 
 * DONE: 2.23.0, pelican C and frigatebird C are in the pack, plus the seagull and biome spawns. **Test list: `QoL_BP/docs/PENDING.md`.**
 * **Pick a frilled lizard** (`images/frilled_lizards.gif`): A, B or C? And what does it do: wild and harmless until crowded, hostile, tameable?
   **Your answer:**
-* **Seagull look:** the herring gull (A) is in the pack. Keep it, or B / C (`images/seagulls.gif`)?
+* **Ant variants:** pick A (fire ants), B (bullet ants) or C (honeypot ants): `images/ant_variants.gif`.
   **Your answer:**
+* **Test 2.24.0:** list at the top of `QoL_BP/docs/PENDING.md`.
+  **Your answer / results:**
+* DONE: 2.24.0, Komodo dragon, Spitter, ants rebuilt, queen behaviour, birds land, seagull eats your food.
 * DONE: 2.22.0, guns (shotguns, nuggets, postal cat), beam origin, beacon on Earth, throwables without health. **Test and tell me how the shots feel.**
 * **Cat:** the postal gun uses the cat up, pets included. Should there be a way to get it back?
   **Your answer:**

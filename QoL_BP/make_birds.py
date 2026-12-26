@@ -77,6 +77,8 @@ def behaviour(name, health, box, cargo):
         events["qol:tamed"] = {"remove": add("qol:wild"), "add": add("qol:tamed", "qol:follow")}
         events["qol:wait"] = {"remove": add("qol:flying", "qol:follow"), "add": add("qol:waiting"), "set_property": {"qol:waiting": True}}
         events["qol:follow"] = {"remove": add("qol:waiting"), "add": add("qol:flying", "qol:follow"), "set_property": {"qol:waiting": False}}
+    if not cargo:   # the beak can hold one item; it never drops it by itself (scripts/birds.js drops it if the gull is killed)
+        c["minecraft:equipment"] = {"table": "loot_tables/entities/empty.json", "slot_drop_chance": [{"slot": "slot.weapon.mainhand", "drop_chance": 0.0}]}
     return {"format_version": "1.21.0", "minecraft:entity": {"description": {"identifier": f"qol:{name}", "is_spawnable": True, "is_summonable": True, "is_experimental": False, "properties": props},
             "components": c, "component_groups": groups, "events": events}}
 
@@ -86,6 +88,8 @@ def main():
         m = model(); m.name = name; a = anims()
         s = m.spec({}, 1.0, dict(health=health, damage=0 if cargo else 1, speed=0.25, move="walk"))
         s["files"]["animation"] = {"format_version": "1.8.0", "animations": pack_anims(name, a)}
+        if not cargo:   # held items show on a bone called rightItem under rightArm: put them at the tip of the beak, like a fox
+            s["files"]["geometry"]["minecraft:geometry"][0]["bones"] += [{"name": "rightArm", "parent": "bill", "pivot": [0, 10.6, -10]}, {"name": "rightItem", "parent": "rightArm", "pivot": [0, 10.2, -10.5]}]
         s["files"]["client_entity"] = client(name, scale, egg, cargo)
         wj(os.path.join(H, "mobspecs", f"{name}.mobspec.json"), s)
         wj(os.path.join(RP, "models", "entity", f"{name}.geo.json"), s["files"]["geometry"])

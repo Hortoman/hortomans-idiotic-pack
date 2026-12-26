@@ -36,6 +36,9 @@
     },
     "qol_brown_terracotta_redstone_ore": {
       "textures": "textures/blocks/qol_brown_terracotta_redstone_ore"
+    },
+    "qol_ant_egg": {
+      "textures": "textures/blocks/qol_ant_egg"
     }
   }
 }

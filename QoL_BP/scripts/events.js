@@ -117,6 +117,8 @@ const CREATURES = [
   { id: "pelican", group: "creature", title: "Pelican", sub: "Tame with fish; a flying chest (crouch + tap opens)", make: mobOf("qol:pelican") },
   { id: "frigatebird", group: "creature", title: "Frigatebird", sub: "Tame with fish; a flying chest (crouch + tap opens)", make: mobOf("qol:frigatebird") },
   { id: "seagull", group: "creature", title: "Seagull", sub: "Wild thief: hold food near one in Survival", make: mobOf("qol:seagull") },
+  { id: "komodo", group: "creature", title: "Komodo dragon", sub: "Hostile, 30 hearts, poisonous bite", make: mobOf("qol:komodo") },
+  { id: "spitter", group: "creature", title: "Spitter", sub: "Hostile frilled lizard; spits poison", make: mobOf("qol:spitter") },
   { id: "idiot", group: "creature", title: "Idiot", sub: "The logo sprite; one appears for every idiot level you gain", make: mobOf("qol:idiot") },
 ];
 export const TEST_MOBS = [
@@ -124,7 +126,7 @@ export const TEST_MOBS = [
   { id: "worker", event: "my_antagonist", title: "Worker ant", sub: "Carries larvae to larval cells", make: mobOf(WORKER) },
   { id: "soldier", event: "my_antagonist", title: "Soldier ant", sub: "The big one", make: mobOf(SOLDIER) },
   { id: "larva", event: "my_antagonist", title: "Ant larva", sub: "Harmless; drops one larva item", make: mobOf(LARVA) },
-  { id: "queen", event: "my_antagonist", title: "Ant queen", sub: "Model only for now: she just stands there", make: mobOf("qol:ant_queen") },
+  { id: "queen", event: "my_antagonist", title: "Ant queen", sub: "Lays eggs, eats food you throw, fights back, gets hangry", make: mobOf("qol:ant_queen") },
 ];
 TEST_MOBS.push(...CREATURES);   // the creatures are test mobs too (spawnTestMob), grouped by menu.js
 export function spawnTestMob(player, id) {

@@ -7,8 +7,8 @@ H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert
 from make_kangaroo import LOOKS
 from make_mobs import faces
 
-def Rm(rx, ry, rz):   # game convention: +x pitches the front DOWN
-    a, b, c = math.radians(-rx), math.radians(-ry), math.radians(rz)
+def Rm(rx, ry, rz):   # game convention (design/pose.py): +x pitches the front DOWN
+    a, b, c = math.radians(-rx), math.radians(ry), math.radians(-rz)
     X = np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]]); Y = np.array([[math.cos(b), 0, math.sin(b)], [0, 1, 0], [-math.sin(b), 0, math.cos(b)]])
     Z = np.array([[math.cos(c), -math.sin(c), 0], [math.sin(c), math.cos(c), 0], [0, 0, 1]])
     return Z @ Y @ X

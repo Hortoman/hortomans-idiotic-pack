@@ -40,6 +40,16 @@ ok(!B.lookForFood(eater), "not again for 30 seconds");
 system.currentTick += B.COOLDOWN + 1; gull.location = { x: 0, y: 70, z: 0 }; ok(B.lookForFood(eater), "after the rest it returns");
 eater.box.items[0] = undefined; B.diveStep(); ok(B.dives.size === 0 && eater.hurt === 1, "food put away in time: gives up");
 
+// 2.24.0: the gull eats it, or drops it when killed; a waiting bird lands
+const cmds = [], drops = [], g2 = mob("qol:seagull", { runCommand: (c) => cmds.push(c) }), v = player({ typeId: "minecraft:apple", amount: 1 });
+B.steal(g2, v); ok(B.carrying.get(g2.id)?.item === "minecraft:apple" && cmds[0].endsWith("minecraft:apple"), "the food goes into its beak");
+ok(v.msgs.some((m) => /idiot, the seagull took your food/i.test(m)), "you are told you are an idiot");
+B.eatStep(); ok(B.carrying.has(g2.id), "still chewing"); system.currentTick += B.EAT_TICKS; B.eatStep(); ok(!B.carrying.has(g2.id) && cmds.at(-1).endsWith(" air"), "a couple of seconds later it is gone");
+v.box.items[0] = { typeId: "minecraft:apple", amount: 1 }; B.steal(g2, v); dim.spawnItem = (it) => drops.push(it.typeId); B.onDie({ deadEntity: g2 });
+ok(drops.join() === "minecraft:apple" && !B.carrying.has(g2.id), "killed first: the food drops");
+const bird = mob("qol:frigatebird"); bird.props["qol:waiting"] = true; bird.location = { x: 0, y: 70, z: 0 };
+dim.getBlockFromRay = () => ({ block: { location: { x: 0, y: 63, z: 0 } }, faceLocation: { x: 0, y: 1, z: 0 } });
+B.fillCheck(dim); for (let i = 0; i < 40; i++) B.settleStep(); ok(Math.abs(bird.location.y - 64) < 0.1, "a waiting bird comes down to the ground: y " + bird.location.y.toFixed(2));
 for (const k of ["pelican", "frigatebird"]) {
   const e = j(`entities/${k}.json`)["minecraft:entity"], inv = e.component_groups["qol:tamed"]["minecraft:inventory"];
   ok(inv.inventory_size === 27 && inv.private === false && !e.components["minecraft:inventory"], `${k}: 27 slots, drops on death, only once tamed`);

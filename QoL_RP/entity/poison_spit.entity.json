@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:poison_spit",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/qol_poison_spit"
+      },
+      "geometry": {
+        "default": "geometry.qol_poison_spit"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

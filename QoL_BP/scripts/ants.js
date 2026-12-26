@@ -2,7 +2,7 @@ import { world, system, ItemStack, BlockPermutation } from "@minecraft/server";
 import { warnOnce, isCreative } from "./util.js";
 import { placeMoundNear, registerPopulator } from "./anthill.js";
 
-// The ant colony (worker, soldier, larva; the queen waits for her model). Everything here is script logic around the data-driven pieces:
+// The ant colony (worker, soldier, larva; the queen is in queen.js). Everything here is script logic around the data-driven pieces:
 //   entities  qol:worker_ant, qol:soldier_ant (hostile by default, calmed by the pheromone tag, `qol:anger` makes one hostile for good), qol:ant_larva
 //   block     qol:larval_cell (states qol:holes 1-4, qol:larvae 0-holes): an empty cell holds a larva as block state only
 //   items     qol:larva (spawns a live larva; the larva always drops exactly one), qol:pheromone (5 minutes of calm), qol:larval_cell
@@ -241,7 +241,8 @@ export function populateNest(dim, plan) {
       }
       for (let i = 0; i < 2; i++) spawn(WORKER, r.x + rnd(-2, 2), r.y, r.z + rnd(-1, 1));
       if (Math.random() < 0.35) spawn(SOLDIER, r.x, r.y, r.z + 1);
-    } else if (r.type === "queen") {   // the queen herself is not built yet: her guards are
+    } else if (r.type === "queen") {   // 2.24.0: the queen and her guards
+      spawn("qol:ant_queen", r.x, r.y, r.z);
       for (let i = 0; i < 2; i++) spawn(SOLDIER, r.x + rnd(-3, 3), r.y, r.z + rnd(-2, 2));
       spawn(WORKER, r.x, r.y, r.z);
     }

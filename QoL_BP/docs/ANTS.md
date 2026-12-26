@@ -1,5 +1,7 @@
 # Ants, anthill, colony, mob import (moved out of HANDOFF.md in 2.1.7; ants are SHELVED, read only when the user asks about them)
 
+**2.24.0:** `make_ants.py` now writes worker, soldier and queen (do not re-import them with `mob_import.py`); queen behaviour is `scripts/queen.js`; three new looks wait for his pick (`images/ant_variants.gif`, `design/ants.py`).
+
 ## Mob import contract (the add-on side of Mob Forge's mobspec1; the converter is NOT written yet)
 Mob Forge saves `<name>.mobspec.json`: `{format:"mobspec1", name, stats{health,damage,speed,kh,kv,move}, texture{width,height,png(data URL)}, files{geometry(1.12.0), animation(1.8.0), client_entity(1.10.0)}, model{bones[...]}}`.
 Converter to write (one tool run per mob, python script in this project, e.g. `tools/mob_import.py <spec.json>`):

@@ -57,6 +57,15 @@
         "priority": 8,
         "look_distance": 8,
         "probability": 0.02
+      },
+      "minecraft:equipment": {
+        "table": "loot_tables/entities/empty.json",
+        "slot_drop_chance": [
+          {
+            "slot": "slot.weapon.mainhand",
+            "drop_chance": 0.0
+          }
+        ]
       }
     },
     "component_groups": {

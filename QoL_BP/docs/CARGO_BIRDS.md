@@ -13,3 +13,6 @@ He picked **C for both** ("no fish on the pelican though, it will store items in
 
 ## Frilled lizard round 1 (2.23.0)
 `design/lizard.py` -> `design/lizard/*.mobspec.json`, `images/frilled_lizards.gif`: A from his picture, B upright sprinter, C horned brute. NOT in the pack; awaiting his pick. Joint angles are bone rotations whose sign is unverified in game.
+
+## 2.24.0 (his 2.23.0 test: "look and behave great", but waiting birds float; 2026-12-26)
+Waiting birds are moved down to the ground or water by script. The seagull holds the stolen item in its bill (`rightItem` bone, `replaceitem`), eats it after 50 ticks, drops it if killed; 3 idiot points. Lizard round 1 is decided: see LIZARDS.md.

@@ -60,13 +60,29 @@ Wild, cannot be tamed, 10 health. Hold food within 20 blocks in Survival and it 
 
 ![seagulls: A is in the pack](images/seagulls.gif)
 
-### Where they spawn (2.23.0, untested in game)
+### Seagull and waiting birds (2.24.0, untested in game)
+The stolen food sits in its bill and is eaten after about 2.5 seconds; kill it first and you get it back. "Idiot, the seagull took your food." (+3 idiot points). A bird told to wait comes down to the ground.
+
+### Komodo dragon and Spitter (2.24.0, untested in game)
+Komodo dragon: 60 health, bite 5 and 10 s of poison. Spitter: 30 health, spits poison. Both attack on sight.
+![komodo and spitter](images/lizards.gif)
+
+### Ants (2.24.0, untested in game)
+Worker and soldier rebuilt with jointed legs. The queen eats food you throw, lays eggs that hatch, hits for 7, calls 2 soldiers at half health, and lashes out (12) if left hungry for 10 minutes. She drops 4 pheromone and 3 eggs.
+![the ants now](images/ants_fixed.gif)
+
+Three new looks to choose from (not in the pack):
+![A fire, B bullet, C honeypot](images/ant_variants.gif)
+
+### Where they spawn (2.24.0, untested in game)
 | Mob | Biomes | When | Weight |
 |---|---|---|---|
 | Kangaroo | savanna, desert, badlands | day | 8 |
 | Pelican | beach, river, swamp | day | 8 |
 | Frigatebird | warm beaches, mangrove, mushroom island | day | 4 |
 | Seagull | beach, stony shore | day | 10 |
+| Komodo dragon | savanna, jungle | any | 8 |
+| Spitter | jungle, swamp, mangrove, mesa | any | 8 |
 | Tree lurker | forest, taiga, jungle | dark | 4 |
 | Rock troll | mountains | dark | 6 |
 | Devil's horse | swamp, mangrove, river | dark | 4 |

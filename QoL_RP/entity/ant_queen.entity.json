@@ -13,16 +13,14 @@
         "default": "geometry.qol_ant_queen"
       },
       "animations": {
-        "walk": "animation.qol_ant_queen.walk",
+        "idle": "animation.qol_ant_queen.idle",
         "attack": "animation.qol_ant_queen.attack"
       },
       "scripts": {
         "animate": [
+          "idle",
           {
-            "walk": "query.modified_move_speed > 0.01"
-          },
-          {
-            "attack": "variable.attack_time > 0.0"
+            "attack": "query.property('qol:strike')"
           }
         ]
       },

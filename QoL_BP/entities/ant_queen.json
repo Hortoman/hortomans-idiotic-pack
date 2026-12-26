@@ -5,7 +5,14 @@
       "identifier": "qol:ant_queen",
       "is_spawnable": true,
       "is_summonable": true,
-      "is_experimental": false
+      "is_experimental": false,
+      "properties": {
+        "qol:strike": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
     },
     "components": {
       "minecraft:type_family": {
@@ -51,6 +58,11 @@
         "priority": 7,
         "look_distance": 12,
         "probability": 0.02
+      },
+      "minecraft:boss": {
+        "name": "Ant Queen",
+        "hud_range": 16,
+        "should_darken_sky": false
       }
     },
     "component_groups": {

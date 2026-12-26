@@ -1,0 +1,3568 @@
+{
+  "format": "mobspec1",
+  "name": "ant_queen",
+  "stats": {
+    "health": 8,
+    "damage": 1,
+    "speed": 0.25,
+    "move": "walk"
+  },
+  "texture": {
+    "width": 256,
+    "height": 256,
+    "png": "data:image/png;base64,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"
+  },
+  "files": {
+    "geometry": {
+      "format_version": "1.12.0",
+      "minecraft:geometry": [
+        {
+          "description": {
+            "identifier": "geometry.qol_ant_queen",
+            "texture_width": 256,
+            "texture_height": 256,
+            "visible_bounds_width": 6,
+            "visible_bounds_height": 7,
+            "visible_bounds_offset": [
+              0,
+              2,
+              0
+            ]
+          },
+          "bones": [
+            {
+              "name": "body",
+              "pivot": [
+                0,
+                0,
+                -20
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -7,
+                    0,
+                    -25
+                  ],
+                  "size": [
+                    14,
+                    16,
+                    21
+                  ],
+                  "uv": [
+                    0,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    -2,
+                    13,
+                    -25
+                  ],
+                  "size": [
+                    4,
+                    8,
+                    4
+                  ],
+                  "uv": [
+                    70,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    -7.3,
+                    -0.3,
+                    -5.5
+                  ],
+                  "size": [
+                    14.6,
+                    16.6,
+                    1.5
+                  ],
+                  "uv": [
+                    86,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    -7.45,
+                    2.0,
+                    -23.0
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    120,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    -7.45,
+                    4.5,
+                    -19.4
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    128,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    -7.45,
+                    2.0,
+                    -15.8
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    136,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    -7.45,
+                    4.5,
+                    -12.2
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    144,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    6.85,
+                    2.0,
+                    -23.0
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    152,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    6.85,
+                    4.5,
+                    -19.4
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    160,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    6.85,
+                    2.0,
+                    -15.8
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    168,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    6.85,
+                    4.5,
+                    -12.2
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    176,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    -2.3,
+                    12.7,
+                    -22.5
+                  ],
+                  "size": [
+                    4.6,
+                    8.6,
+                    1.5
+                  ],
+                  "uv": [
+                    184,
+                    0
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "body_segment2",
+              "pivot": [
+                0,
+                0,
+                -1
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -6,
+                    0,
+                    -6
+                  ],
+                  "size": [
+                    12,
+                    15,
+                    14
+                  ],
+                  "uv": [
+                    198,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    -6.3,
+                    -0.3,
+                    6.5
+                  ],
+                  "size": [
+                    12.6,
+                    15.6,
+                    1.5
+                  ],
+                  "uv": [
+                    0,
+                    37
+                  ]
+                },
+                {
+                  "origin": [
+                    -6.45,
+                    2.0,
+                    -4.0
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    30,
+                    37
+                  ]
+                },
+                {
+                  "origin": [
+                    -6.45,
+                    4.5,
+                    -0.4
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    38,
+                    37
+                  ]
+                },
+                {
+                  "origin": [
+                    -6.45,
+                    2.0,
+                    3.2
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    46,
+                    37
+                  ]
+                },
+                {
+                  "origin": [
+                    5.85,
+                    2.0,
+                    -4.0
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    54,
+                    37
+                  ]
+                },
+                {
+                  "origin": [
+                    5.85,
+                    4.5,
+                    -0.4
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    62,
+                    37
+                  ]
+                },
+                {
+                  "origin": [
+                    5.85,
+                    2.0,
+                    3.2
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    70,
+                    37
+                  ]
+                }
+              ],
+              "parent": "body"
+            },
+            {
+              "name": "body_segment3",
+              "pivot": [
+                0,
+                0,
+                12
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -4,
+                    0,
+                    7
+                  ],
+                  "size": [
+                    8,
+                    13,
+                    12
+                  ],
+                  "uv": [
+                    78,
+                    37
+                  ]
+                },
+                {
+                  "origin": [
+                    -4.3,
+                    -0.3,
+                    17.5
+                  ],
+                  "size": [
+                    8.6,
+                    13.6,
+                    1.5
+                  ],
+                  "uv": [
+                    118,
+                    37
+                  ]
+                },
+                {
+                  "origin": [
+                    -4.45,
+                    2.0,
+                    9.0
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    140,
+                    37
+                  ]
+                },
+                {
+                  "origin": [
+                    -4.45,
+                    4.5,
+                    12.6
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    148,
+                    37
+                  ]
+                },
+                {
+                  "origin": [
+                    3.85,
+                    2.0,
+                    9.0
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    156,
+                    37
+                  ]
+                },
+                {
+                  "origin": [
+                    3.85,
+                    4.5,
+                    12.6
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    164,
+                    37
+                  ]
+                }
+              ],
+              "parent": "body_segment2"
+            },
+            {
+              "name": "torso",
+              "pivot": [
+                0,
+                15,
+                -20
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -10,
+                    33,
+                    -22
+                  ],
+                  "size": [
+                    20,
+                    2,
+                    4
+                  ],
+                  "uv": [
+                    172,
+                    37
+                  ]
+                },
+                {
+                  "origin": [
+                    -8,
+                    29,
+                    -22
+                  ],
+                  "size": [
+                    16,
+                    4,
+                    4
+                  ],
+                  "uv": [
+                    0,
+                    62
+                  ]
+                },
+                {
+                  "origin": [
+                    -6,
+                    21,
+                    -22
+                  ],
+                  "size": [
+                    12,
+                    8,
+                    4
+                  ],
+                  "uv": [
+                    40,
+                    62
+                  ]
+                }
+              ],
+              "parent": "body",
+              "rotation": [
+                25,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "part25",
+              "pivot": [
+                -2,
+                40,
+                -22
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -3,
+                    38,
+                    -26
+                  ],
+                  "size": [
+                    6,
+                    4,
+                    18
+                  ],
+                  "uv": [
+                    72,
+                    62
+                  ]
+                }
+              ],
+              "parent": "torso"
+            },
+            {
+              "name": "arm_l",
+              "pivot": [
+                -9,
+                33,
+                -20
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -10,
+                    21,
+                    -22
+                  ],
+                  "size": [
+                    2,
+                    12,
+                    4
+                  ],
+                  "uv": [
+                    120,
+                    62
+                  ]
+                },
+                {
+                  "origin": [
+                    -10.25,
+                    20.75,
+                    -22.25
+                  ],
+                  "size": [
+                    2.5,
+                    2,
+                    4.5
+                  ],
+                  "uv": [
+                    132,
+                    62
+                  ]
+                }
+              ],
+              "parent": "torso",
+              "rotation": [
+                -30,
+                -5,
+                35
+              ]
+            },
+            {
+              "name": "arm_lower_l",
+              "pivot": [
+                -9,
+                21,
+                -20
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -10,
+                    9,
+                    -22
+                  ],
+                  "size": [
+                    2,
+                    12,
+                    4
+                  ],
+                  "uv": [
+                    148,
+                    62
+                  ]
+                },
+                {
+                  "origin": [
+                    -10.25,
+                    8.75,
+                    -22.25
+                  ],
+                  "size": [
+                    2.5,
+                    2,
+                    4.5
+                  ],
+                  "uv": [
+                    160,
+                    62
+                  ]
+                }
+              ],
+              "parent": "arm_l",
+              "rotation": [
+                -20,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "head",
+              "pivot": [
+                0,
+                37.5,
+                -23
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -4,
+                    37.5,
+                    -27
+                  ],
+                  "size": [
+                    8,
+                    5.5,
+                    8
+                  ],
+                  "uv": [
+                    176,
+                    62
+                  ]
+                },
+                {
+                  "origin": [
+                    -4.3,
+                    39.1,
+                    -27.3
+                  ],
+                  "size": [
+                    2.5,
+                    2.5,
+                    2.5
+                  ],
+                  "uv": [
+                    208,
+                    62
+                  ]
+                },
+                {
+                  "origin": [
+                    1.8,
+                    39.1,
+                    -27.3
+                  ],
+                  "size": [
+                    2.5,
+                    2.5,
+                    2.5
+                  ],
+                  "uv": [
+                    220,
+                    62
+                  ]
+                },
+                {
+                  "origin": [
+                    -3.7,
+                    39.7,
+                    -27.55
+                  ],
+                  "size": [
+                    1.2,
+                    1.2,
+                    0.3
+                  ],
+                  "uv": [
+                    232,
+                    62
+                  ]
+                },
+                {
+                  "origin": [
+                    2.5,
+                    39.7,
+                    -27.55
+                  ],
+                  "size": [
+                    1.2,
+                    1.2,
+                    0.3
+                  ],
+                  "uv": [
+                    238,
+                    62
+                  ]
+                },
+                {
+                  "origin": [
+                    -3.4,
+                    43.0,
+                    -25
+                  ],
+                  "size": [
+                    1.2,
+                    3,
+                    1.2
+                  ],
+                  "uv": [
+                    244,
+                    62
+                  ]
+                },
+                {
+                  "origin": [
+                    -1.8,
+                    43.0,
+                    -25
+                  ],
+                  "size": [
+                    1.2,
+                    4.5,
+                    1.2
+                  ],
+                  "uv": [
+                    0,
+                    84
+                  ]
+                },
+                {
+                  "origin": [
+                    -0.6,
+                    43.0,
+                    -25
+                  ],
+                  "size": [
+                    1.2,
+                    6,
+                    1.2
+                  ],
+                  "uv": [
+                    8,
+                    84
+                  ]
+                },
+                {
+                  "origin": [
+                    0.6,
+                    43.0,
+                    -25
+                  ],
+                  "size": [
+                    1.2,
+                    4.5,
+                    1.2
+                  ],
+                  "uv": [
+                    16,
+                    84
+                  ]
+                },
+                {
+                  "origin": [
+                    2.2,
+                    43.0,
+                    -25
+                  ],
+                  "size": [
+                    1.2,
+                    3,
+                    1.2
+                  ],
+                  "uv": [
+                    24,
+                    84
+                  ]
+                }
+              ],
+              "parent": "part25"
+            },
+            {
+              "name": "jaw",
+              "pivot": [
+                0,
+                37.5,
+                -20
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -4,
+                    35,
+                    -27
+                  ],
+                  "size": [
+                    8,
+                    2.5,
+                    7
+                  ],
+                  "uv": [
+                    32,
+                    84
+                  ]
+                },
+                {
+                  "origin": [
+                    -3.5,
+                    37.3,
+                    -27.2
+                  ],
+                  "size": [
+                    1,
+                    1.2,
+                    1
+                  ],
+                  "uv": [
+                    62,
+                    84
+                  ]
+                },
+                {
+                  "origin": [
+                    -1.8,
+                    37.3,
+                    -27.2
+                  ],
+                  "size": [
+                    1,
+                    1.2,
+                    1
+                  ],
+                  "uv": [
+                    66,
+                    84
+                  ]
+                },
+                {
+                  "origin": [
+                    0.8,
+                    37.3,
+                    -27.2
+                  ],
+                  "size": [
+                    1,
+                    1.2,
+                    1
+                  ],
+                  "uv": [
+                    70,
+                    84
+                  ]
+                },
+                {
+                  "origin": [
+                    2.5,
+                    37.3,
+                    -27.2
+                  ],
+                  "size": [
+                    1,
+                    1.2,
+                    1
+                  ],
+                  "uv": [
+                    74,
+                    84
+                  ]
+                }
+              ],
+              "parent": "head"
+            },
+            {
+              "name": "arm_r",
+              "pivot": [
+                9,
+                33,
+                -20
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    8,
+                    21,
+                    -22
+                  ],
+                  "size": [
+                    2,
+                    12,
+                    4
+                  ],
+                  "uv": [
+                    78,
+                    84
+                  ]
+                },
+                {
+                  "origin": [
+                    7.75,
+                    20.75,
+                    -22.25
+                  ],
+                  "size": [
+                    2.5,
+                    2,
+                    4.5
+                  ],
+                  "uv": [
+                    90,
+                    84
+                  ]
+                }
+              ],
+              "parent": "torso",
+              "rotation": [
+                -30,
+                5,
+                -35
+              ]
+            },
+            {
+              "name": "arm_lower_r",
+              "pivot": [
+                9,
+                21,
+                -20
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    8,
+                    9,
+                    -22
+                  ],
+                  "size": [
+                    2,
+                    12,
+                    4
+                  ],
+                  "uv": [
+                    106,
+                    84
+                  ]
+                },
+                {
+                  "origin": [
+                    7.75,
+                    8.75,
+                    -22.25
+                  ],
+                  "size": [
+                    2.5,
+                    2,
+                    4.5
+                  ],
+                  "uv": [
+                    118,
+                    84
+                  ]
+                }
+              ],
+              "parent": "arm_r",
+              "rotation": [
+                -20,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "body_segment4",
+              "pivot": [
+                0,
+                0,
+                23
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -3,
+                    0,
+                    18
+                  ],
+                  "size": [
+                    6,
+                    9,
+                    10
+                  ],
+                  "uv": [
+                    134,
+                    84
+                  ]
+                },
+                {
+                  "origin": [
+                    -3.3,
+                    -0.3,
+                    26.5
+                  ],
+                  "size": [
+                    6.6,
+                    9.6,
+                    1.5
+                  ],
+                  "uv": [
+                    166,
+                    84
+                  ]
+                },
+                {
+                  "origin": [
+                    -3.45,
+                    2.0,
+                    20.0
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    184,
+                    84
+                  ]
+                },
+                {
+                  "origin": [
+                    2.85,
+                    2.0,
+                    20.0
+                  ],
+                  "size": [
+                    0.6,
+                    2.6,
+                    2.6
+                  ],
+                  "uv": [
+                    192,
+                    84
+                  ]
+                }
+              ],
+              "parent": "body_segment3"
+            }
+          ]
+        }
+      ]
+    },
+    "animation": {
+      "format_version": "1.8.0",
+      "animations": {
+        "animation.qol_ant_queen.idle": {
+          "loop": true,
+          "animation_length": 3.0,
+          "bones": {
+            "body_segment2": {
+              "position": {
+                "0.000": [
+                  0,
+                  0.0,
+                  0
+                ],
+                "0.188": [
+                  0,
+                  0.11,
+                  0
+                ],
+                "0.375": [
+                  0,
+                  0.21,
+                  0
+                ],
+                "0.562": [
+                  0,
+                  0.28,
+                  0
+                ],
+                "0.750": [
+                  0,
+                  0.3,
+                  0
+                ],
+                "0.938": [
+                  0,
+                  0.28,
+                  0
+                ],
+                "1.125": [
+                  0,
+                  0.21,
+                  0
+                ],
+                "1.312": [
+                  0,
+                  0.11,
+                  0
+                ],
+                "1.500": [
+                  0,
+                  0.0,
+                  0
+                ],
+                "1.688": [
+                  0,
+                  -0.11,
+                  0
+                ],
+                "1.875": [
+                  0,
+                  -0.21,
+                  0
+                ],
+                "2.062": [
+                  0,
+                  -0.28,
+                  0
+                ],
+                "2.250": [
+                  0,
+                  -0.3,
+                  0
+                ],
+                "2.438": [
+                  0,
+                  -0.28,
+                  0
+                ],
+                "2.625": [
+                  0,
+                  -0.21,
+                  0
+                ],
+                "2.812": [
+                  0,
+                  -0.11,
+                  0
+                ],
+                "3.000": [
+                  0,
+                  -0.0,
+                  0
+                ]
+              }
+            },
+            "body_segment3": {
+              "position": {
+                "0.000": [
+                  0,
+                  -0.4,
+                  0
+                ],
+                "0.188": [
+                  0,
+                  -0.26,
+                  0
+                ],
+                "0.375": [
+                  0,
+                  -0.08,
+                  0
+                ],
+                "0.562": [
+                  0,
+                  0.12,
+                  0
+                ],
+                "0.750": [
+                  0,
+                  0.29,
+                  0
+                ],
+                "0.938": [
+                  0,
+                  0.43,
+                  0
+                ],
+                "1.125": [
+                  0,
+                  0.49,
+                  0
+                ],
+                "1.312": [
+                  0,
+                  0.49,
+                  0
+                ],
+                "1.500": [
+                  0,
+                  0.4,
+                  0
+                ],
+                "1.688": [
+                  0,
+                  0.26,
+                  0
+                ],
+                "1.875": [
+                  0,
+                  0.08,
+                  0
+                ],
+                "2.062": [
+                  0,
+                  -0.12,
+                  0
+                ],
+                "2.250": [
+                  0,
+                  -0.29,
+                  0
+                ],
+                "2.438": [
+                  0,
+                  -0.43,
+                  0
+                ],
+                "2.625": [
+                  0,
+                  -0.49,
+                  0
+                ],
+                "2.812": [
+                  0,
+                  -0.49,
+                  0
+                ],
+                "3.000": [
+                  0,
+                  -0.4,
+                  0
+                ]
+              }
+            },
+            "body_segment4": {
+              "rotation": {
+                "0.000": [
+                  -5.71,
+                  0.0,
+                  0
+                ],
+                "0.188": [
+                  -5.98,
+                  1.91,
+                  0
+                ],
+                "0.375": [
+                  -5.35,
+                  3.54,
+                  0
+                ],
+                "0.562": [
+                  -3.9,
+                  4.62,
+                  0
+                ],
+                "0.750": [
+                  -1.85,
+                  5.0,
+                  0
+                ],
+                "0.938": [
+                  0.47,
+                  4.62,
+                  0
+                ],
+                "1.125": [
+                  2.72,
+                  3.54,
+                  0
+                ],
+                "1.312": [
+                  4.56,
+                  1.91,
+                  0
+                ],
+                "1.500": [
+                  5.71,
+                  0.0,
+                  0
+                ],
+                "1.688": [
+                  5.98,
+                  -1.91,
+                  0
+                ],
+                "1.875": [
+                  5.35,
+                  -3.54,
+                  0
+                ],
+                "2.062": [
+                  3.9,
+                  -4.62,
+                  0
+                ],
+                "2.250": [
+                  1.85,
+                  -5.0,
+                  0
+                ],
+                "2.438": [
+                  -0.47,
+                  -4.62,
+                  0
+                ],
+                "2.625": [
+                  -2.72,
+                  -3.54,
+                  0
+                ],
+                "2.812": [
+                  -4.56,
+                  -1.91,
+                  0
+                ],
+                "3.000": [
+                  -5.71,
+                  -0.0,
+                  0
+                ]
+              }
+            },
+            "torso": {
+              "rotation": {
+                "0.000": [
+                  0.0,
+                  0,
+                  0
+                ],
+                "0.188": [
+                  0.77,
+                  0,
+                  0
+                ],
+                "0.375": [
+                  1.41,
+                  0,
+                  0
+                ],
+                "0.562": [
+                  1.85,
+                  0,
+                  0
+                ],
+                "0.750": [
+                  2.0,
+                  0,
+                  0
+                ],
+                "0.938": [
+                  1.85,
+                  0,
+                  0
+                ],
+                "1.125": [
+                  1.41,
+                  0,
+                  0
+                ],
+                "1.312": [
+                  0.77,
+                  0,
+                  0
+                ],
+                "1.500": [
+                  0.0,
+                  0,
+                  0
+                ],
+                "1.688": [
+                  -0.77,
+                  0,
+                  0
+                ],
+                "1.875": [
+                  -1.41,
+                  0,
+                  0
+                ],
+                "2.062": [
+                  -1.85,
+                  0,
+                  0
+                ],
+                "2.250": [
+                  -2.0,
+                  0,
+                  0
+                ],
+                "2.438": [
+                  -1.85,
+                  0,
+                  0
+                ],
+                "2.625": [
+                  -1.41,
+                  0,
+                  0
+                ],
+                "2.812": [
+                  -0.77,
+                  0,
+                  0
+                ],
+                "3.000": [
+                  -0.0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "head": {
+              "rotation": {
+                "0.000": [
+                  0.0,
+                  0.0,
+                  0
+                ],
+                "0.188": [
+                  2.12,
+                  6.89,
+                  0
+                ],
+                "0.375": [
+                  3.0,
+                  12.73,
+                  0
+                ],
+                "0.562": [
+                  2.12,
+                  16.63,
+                  0
+                ],
+                "0.750": [
+                  0.0,
+                  18.0,
+                  0
+                ],
+                "0.938": [
+                  -2.12,
+                  16.63,
+                  0
+                ],
+                "1.125": [
+                  -3.0,
+                  12.73,
+                  0
+                ],
+                "1.312": [
+                  -2.12,
+                  6.89,
+                  0
+                ],
+                "1.500": [
+                  -0.0,
+                  0.0,
+                  0
+                ],
+                "1.688": [
+                  2.12,
+                  -6.89,
+                  0
+                ],
+                "1.875": [
+                  3.0,
+                  -12.73,
+                  0
+                ],
+                "2.062": [
+                  2.12,
+                  -16.63,
+                  0
+                ],
+                "2.250": [
+                  0.0,
+                  -18.0,
+                  0
+                ],
+                "2.438": [
+                  -2.12,
+                  -16.63,
+                  0
+                ],
+                "2.625": [
+                  -3.0,
+                  -12.73,
+                  0
+                ],
+                "2.812": [
+                  -2.12,
+                  -6.89,
+                  0
+                ],
+                "3.000": [
+                  -0.0,
+                  -0.0,
+                  0
+                ]
+              }
+            },
+            "jaw": {
+              "rotation": {
+                "0.000": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.188": [
+                  6.47,
+                  0,
+                  0
+                ],
+                "0.375": [
+                  4.95,
+                  0,
+                  0
+                ],
+                "0.562": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.750": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.938": [
+                  0,
+                  0,
+                  0
+                ],
+                "1.125": [
+                  4.95,
+                  0,
+                  0
+                ],
+                "1.312": [
+                  6.47,
+                  0,
+                  0
+                ],
+                "1.500": [
+                  0.0,
+                  0,
+                  0
+                ],
+                "1.688": [
+                  0,
+                  0,
+                  0
+                ],
+                "1.875": [
+                  0,
+                  0,
+                  0
+                ],
+                "2.062": [
+                  2.68,
+                  0,
+                  0
+                ],
+                "2.250": [
+                  7.0,
+                  0,
+                  0
+                ],
+                "2.438": [
+                  2.68,
+                  0,
+                  0
+                ],
+                "2.625": [
+                  0,
+                  0,
+                  0
+                ],
+                "2.812": [
+                  0,
+                  0,
+                  0
+                ],
+                "3.000": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "arm_l": {
+              "rotation": {
+                "0.000": [
+                  0.0,
+                  0,
+                  0
+                ],
+                "0.188": [
+                  2.68,
+                  0,
+                  0
+                ],
+                "0.375": [
+                  4.95,
+                  0,
+                  0
+                ],
+                "0.562": [
+                  6.47,
+                  0,
+                  0
+                ],
+                "0.750": [
+                  7.0,
+                  0,
+                  0
+                ],
+                "0.938": [
+                  6.47,
+                  0,
+                  0
+                ],
+                "1.125": [
+                  4.95,
+                  0,
+                  0
+                ],
+                "1.312": [
+                  2.68,
+                  0,
+                  0
+                ],
+                "1.500": [
+                  0.0,
+                  0,
+                  0
+                ],
+                "1.688": [
+                  -2.68,
+                  0,
+                  0
+                ],
+                "1.875": [
+                  -4.95,
+                  0,
+                  0
+                ],
+                "2.062": [
+                  -6.47,
+                  0,
+                  0
+                ],
+                "2.250": [
+                  -7.0,
+                  0,
+                  0
+                ],
+                "2.438": [
+                  -6.47,
+                  0,
+                  0
+                ],
+                "2.625": [
+                  -4.95,
+                  0,
+                  0
+                ],
+                "2.812": [
+                  -2.68,
+                  0,
+                  0
+                ],
+                "3.000": [
+                  -0.0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "arm_r": {
+              "rotation": {
+                "0.000": [
+                  -0.0,
+                  0,
+                  0
+                ],
+                "0.188": [
+                  -2.68,
+                  0,
+                  0
+                ],
+                "0.375": [
+                  -4.95,
+                  0,
+                  0
+                ],
+                "0.562": [
+                  -6.47,
+                  0,
+                  0
+                ],
+                "0.750": [
+                  -7.0,
+                  0,
+                  0
+                ],
+                "0.938": [
+                  -6.47,
+                  0,
+                  0
+                ],
+                "1.125": [
+                  -4.95,
+                  0,
+                  0
+                ],
+                "1.312": [
+                  -2.68,
+                  0,
+                  0
+                ],
+                "1.500": [
+                  -0.0,
+                  0,
+                  0
+                ],
+                "1.688": [
+                  2.68,
+                  0,
+                  0
+                ],
+                "1.875": [
+                  4.95,
+                  0,
+                  0
+                ],
+                "2.062": [
+                  6.47,
+                  0,
+                  0
+                ],
+                "2.250": [
+                  7.0,
+                  0,
+                  0
+                ],
+                "2.438": [
+                  6.47,
+                  0,
+                  0
+                ],
+                "2.625": [
+                  4.95,
+                  0,
+                  0
+                ],
+                "2.812": [
+                  2.68,
+                  0,
+                  0
+                ],
+                "3.000": [
+                  0.0,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "animation.qol_ant_queen.attack": {
+          "loop": true,
+          "animation_length": 0.9,
+          "bones": {
+            "torso": {
+              "rotation": {
+                "0.000": [
+                  0.0,
+                  0,
+                  0
+                ],
+                "0.056": [
+                  4.68,
+                  0,
+                  0
+                ],
+                "0.113": [
+                  9.18,
+                  0,
+                  0
+                ],
+                "0.169": [
+                  13.33,
+                  0,
+                  0
+                ],
+                "0.225": [
+                  16.97,
+                  0,
+                  0
+                ],
+                "0.281": [
+                  19.96,
+                  0,
+                  0
+                ],
+                "0.338": [
+                  22.17,
+                  0,
+                  0
+                ],
+                "0.394": [
+                  23.54,
+                  0,
+                  0
+                ],
+                "0.450": [
+                  24.0,
+                  0,
+                  0
+                ],
+                "0.506": [
+                  23.54,
+                  0,
+                  0
+                ],
+                "0.562": [
+                  22.17,
+                  0,
+                  0
+                ],
+                "0.619": [
+                  19.96,
+                  0,
+                  0
+                ],
+                "0.675": [
+                  16.97,
+                  0,
+                  0
+                ],
+                "0.731": [
+                  13.33,
+                  0,
+                  0
+                ],
+                "0.787": [
+                  9.18,
+                  0,
+                  0
+                ],
+                "0.844": [
+                  4.68,
+                  0,
+                  0
+                ],
+                "0.900": [
+                  0.0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "arm_l": {
+              "rotation": {
+                "0.000": [
+                  -0.0,
+                  0,
+                  0
+                ],
+                "0.056": [
+                  -18.53,
+                  0,
+                  0
+                ],
+                "0.113": [
+                  -36.35,
+                  0,
+                  0
+                ],
+                "0.169": [
+                  -52.78,
+                  0,
+                  0
+                ],
+                "0.225": [
+                  -67.18,
+                  0,
+                  0
+                ],
+                "0.281": [
+                  -78.99,
+                  0,
+                  0
+                ],
+                "0.338": [
+                  -87.77,
+                  0,
+                  0
+                ],
+                "0.394": [
+                  -93.17,
+                  0,
+                  0
+                ],
+                "0.450": [
+                  -95.0,
+                  0,
+                  0
+                ],
+                "0.506": [
+                  -93.17,
+                  0,
+                  0
+                ],
+                "0.562": [
+                  -87.77,
+                  0,
+                  0
+                ],
+                "0.619": [
+                  -78.99,
+                  0,
+                  0
+                ],
+                "0.675": [
+                  -67.18,
+                  0,
+                  0
+                ],
+                "0.731": [
+                  -52.78,
+                  0,
+                  0
+                ],
+                "0.787": [
+                  -36.35,
+                  0,
+                  0
+                ],
+                "0.844": [
+                  -18.53,
+                  0,
+                  0
+                ],
+                "0.900": [
+                  -0.0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "arm_r": {
+              "rotation": {
+                "0.000": [
+                  -0.0,
+                  0,
+                  0
+                ],
+                "0.056": [
+                  -18.53,
+                  0,
+                  0
+                ],
+                "0.113": [
+                  -36.35,
+                  0,
+                  0
+                ],
+                "0.169": [
+                  -52.78,
+                  0,
+                  0
+                ],
+                "0.225": [
+                  -67.18,
+                  0,
+                  0
+                ],
+                "0.281": [
+                  -78.99,
+                  0,
+                  0
+                ],
+                "0.338": [
+                  -87.77,
+                  0,
+                  0
+                ],
+                "0.394": [
+                  -93.17,
+                  0,
+                  0
+                ],
+                "0.450": [
+                  -95.0,
+                  0,
+                  0
+                ],
+                "0.506": [
+                  -93.17,
+                  0,
+                  0
+                ],
+                "0.562": [
+                  -87.77,
+                  0,
+                  0
+                ],
+                "0.619": [
+                  -78.99,
+                  0,
+                  0
+                ],
+                "0.675": [
+                  -67.18,
+                  0,
+                  0
+                ],
+                "0.731": [
+                  -52.78,
+                  0,
+                  0
+                ],
+                "0.787": [
+                  -36.35,
+                  0,
+                  0
+                ],
+                "0.844": [
+                  -18.53,
+                  0,
+                  0
+                ],
+                "0.900": [
+                  -0.0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "jaw": {
+              "rotation": {
+                "0.000": [
+                  0.0,
+                  0,
+                  0
+                ],
+                "0.056": [
+                  6.24,
+                  0,
+                  0
+                ],
+                "0.113": [
+                  12.25,
+                  0,
+                  0
+                ],
+                "0.169": [
+                  17.78,
+                  0,
+                  0
+                ],
+                "0.225": [
+                  22.63,
+                  0,
+                  0
+                ],
+                "0.281": [
+                  26.61,
+                  0,
+                  0
+                ],
+                "0.338": [
+                  29.56,
+                  0,
+                  0
+                ],
+                "0.394": [
+                  31.39,
+                  0,
+                  0
+                ],
+                "0.450": [
+                  32.0,
+                  0,
+                  0
+                ],
+                "0.506": [
+                  31.39,
+                  0,
+                  0
+                ],
+                "0.562": [
+                  29.56,
+                  0,
+                  0
+                ],
+                "0.619": [
+                  26.61,
+                  0,
+                  0
+                ],
+                "0.675": [
+                  22.63,
+                  0,
+                  0
+                ],
+                "0.731": [
+                  17.78,
+                  0,
+                  0
+                ],
+                "0.787": [
+                  12.25,
+                  0,
+                  0
+                ],
+                "0.844": [
+                  6.24,
+                  0,
+                  0
+                ],
+                "0.900": [
+                  0.0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "head": {
+              "rotation": {
+                "0.000": [
+                  -0.0,
+                  0,
+                  0
+                ],
+                "0.056": [
+                  -1.95,
+                  0,
+                  0
+                ],
+                "0.113": [
+                  -3.83,
+                  0,
+                  0
+                ],
+                "0.169": [
+                  -5.56,
+                  0,
+                  0
+                ],
+                "0.225": [
+                  -7.07,
+                  0,
+                  0
+                ],
+                "0.281": [
+                  -8.31,
+                  0,
+                  0
+                ],
+                "0.338": [
+                  -9.24,
+                  0,
+                  0
+                ],
+                "0.394": [
+                  -9.81,
+                  0,
+                  0
+                ],
+                "0.450": [
+                  -10.0,
+                  0,
+                  0
+                ],
+                "0.506": [
+                  -9.81,
+                  0,
+                  0
+                ],
+                "0.562": [
+                  -9.24,
+                  0,
+                  0
+                ],
+                "0.619": [
+                  -8.31,
+                  0,
+                  0
+                ],
+                "0.675": [
+                  -7.07,
+                  0,
+                  0
+                ],
+                "0.731": [
+                  -5.56,
+                  0,
+                  0
+                ],
+                "0.787": [
+                  -3.83,
+                  0,
+                  0
+                ],
+                "0.844": [
+                  -1.95,
+                  0,
+                  0
+                ],
+                "0.900": [
+                  -0.0,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "client_entity": {
+      "format_version": "1.10.0",
+      "minecraft:client_entity": {
+        "description": {
+          "identifier": "qol:ant_queen",
+          "materials": {
+            "default": "entity_alphatest"
+          },
+          "textures": {
+            "default": "textures/entity/qol_ant_queen"
+          },
+          "geometry": {
+            "default": "geometry.qol_ant_queen"
+          },
+          "animations": {
+            "walk": "animation.qol_ant_queen.walk"
+          },
+          "scripts": {
+            "animate": [
+              {
+                "walk": "query.modified_move_speed > 0.01"
+              }
+            ]
+          },
+          "render_controllers": [
+            "controller.render.default"
+          ]
+        }
+      }
+    }
+  },
+  "model": {
+    "bones": [
+      {
+        "id": 0,
+        "name": "body",
+        "parent": null,
+        "pivot": [
+          0,
+          0,
+          -20
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -7,
+              0,
+              -25
+            ],
+            "s": [
+              14,
+              16,
+              21
+            ],
+            "uv": [
+              0,
+              0
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -2,
+              13,
+              -25
+            ],
+            "s": [
+              4,
+              8,
+              4
+            ],
+            "uv": [
+              70,
+              0
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -7.3,
+              -0.3,
+              -5.5
+            ],
+            "s": [
+              14.6,
+              16.6,
+              1.5
+            ],
+            "uv": [
+              86,
+              0
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -7.45,
+              2.0,
+              -23.0
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              120,
+              0
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -7.45,
+              4.5,
+              -19.4
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              128,
+              0
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -7.45,
+              2.0,
+              -15.8
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              136,
+              0
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -7.45,
+              4.5,
+              -12.2
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              144,
+              0
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              6.85,
+              2.0,
+              -23.0
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              152,
+              0
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              6.85,
+              4.5,
+              -19.4
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              160,
+              0
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              6.85,
+              2.0,
+              -15.8
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              168,
+              0
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              6.85,
+              4.5,
+              -12.2
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              176,
+              0
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -2.3,
+              12.7,
+              -22.5
+            ],
+            "s": [
+              4.6,
+              8.6,
+              1.5
+            ],
+            "uv": [
+              184,
+              0
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 1,
+        "name": "body_segment2",
+        "parent": 0,
+        "pivot": [
+          0,
+          0,
+          -1
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -6,
+              0,
+              -6
+            ],
+            "s": [
+              12,
+              15,
+              14
+            ],
+            "uv": [
+              198,
+              0
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -6.3,
+              -0.3,
+              6.5
+            ],
+            "s": [
+              12.6,
+              15.6,
+              1.5
+            ],
+            "uv": [
+              0,
+              37
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -6.45,
+              2.0,
+              -4.0
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              30,
+              37
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -6.45,
+              4.5,
+              -0.4
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              38,
+              37
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -6.45,
+              2.0,
+              3.2
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              46,
+              37
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              5.85,
+              2.0,
+              -4.0
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              54,
+              37
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              5.85,
+              4.5,
+              -0.4
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              62,
+              37
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              5.85,
+              2.0,
+              3.2
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              70,
+              37
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 2,
+        "name": "body_segment3",
+        "parent": 1,
+        "pivot": [
+          0,
+          0,
+          12
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -4,
+              0,
+              7
+            ],
+            "s": [
+              8,
+              13,
+              12
+            ],
+            "uv": [
+              78,
+              37
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -4.3,
+              -0.3,
+              17.5
+            ],
+            "s": [
+              8.6,
+              13.6,
+              1.5
+            ],
+            "uv": [
+              118,
+              37
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -4.45,
+              2.0,
+              9.0
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              140,
+              37
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -4.45,
+              4.5,
+              12.6
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              148,
+              37
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              3.85,
+              2.0,
+              9.0
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              156,
+              37
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              3.85,
+              4.5,
+              12.6
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              164,
+              37
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 3,
+        "name": "torso",
+        "parent": 0,
+        "pivot": [
+          0,
+          15,
+          -20
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -10,
+              33,
+              -22
+            ],
+            "s": [
+              20,
+              2,
+              4
+            ],
+            "uv": [
+              172,
+              37
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -8,
+              29,
+              -22
+            ],
+            "s": [
+              16,
+              4,
+              4
+            ],
+            "uv": [
+              0,
+              62
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -6,
+              21,
+              -22
+            ],
+            "s": [
+              12,
+              8,
+              4
+            ],
+            "uv": [
+              40,
+              62
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 4,
+        "name": "part25",
+        "parent": 3,
+        "pivot": [
+          -2,
+          40,
+          -22
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -3,
+              38,
+              -26
+            ],
+            "s": [
+              6,
+              4,
+              18
+            ],
+            "uv": [
+              72,
+              62
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 5,
+        "name": "arm_l",
+        "parent": 3,
+        "pivot": [
+          -9,
+          33,
+          -20
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -10,
+              21,
+              -22
+            ],
+            "s": [
+              2,
+              12,
+              4
+            ],
+            "uv": [
+              120,
+              62
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -10.25,
+              20.75,
+              -22.25
+            ],
+            "s": [
+              2.5,
+              2,
+              4.5
+            ],
+            "uv": [
+              132,
+              62
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 6,
+        "name": "arm_lower_l",
+        "parent": 5,
+        "pivot": [
+          -9,
+          21,
+          -20
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -10,
+              9,
+              -22
+            ],
+            "s": [
+              2,
+              12,
+              4
+            ],
+            "uv": [
+              148,
+              62
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -10.25,
+              8.75,
+              -22.25
+            ],
+            "s": [
+              2.5,
+              2,
+              4.5
+            ],
+            "uv": [
+              160,
+              62
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 7,
+        "name": "head",
+        "parent": 4,
+        "pivot": [
+          0,
+          37.5,
+          -23
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -4,
+              37.5,
+              -27
+            ],
+            "s": [
+              8,
+              5.5,
+              8
+            ],
+            "uv": [
+              176,
+              62
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -4.3,
+              39.1,
+              -27.3
+            ],
+            "s": [
+              2.5,
+              2.5,
+              2.5
+            ],
+            "uv": [
+              208,
+              62
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              1.8,
+              39.1,
+              -27.3
+            ],
+            "s": [
+              2.5,
+              2.5,
+              2.5
+            ],
+            "uv": [
+              220,
+              62
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -3.7,
+              39.7,
+              -27.55
+            ],
+            "s": [
+              1.2,
+              1.2,
+              0.3
+            ],
+            "uv": [
+              232,
+              62
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              2.5,
+              39.7,
+              -27.55
+            ],
+            "s": [
+              1.2,
+              1.2,
+              0.3
+            ],
+            "uv": [
+              238,
+              62
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -3.4,
+              43.0,
+              -25
+            ],
+            "s": [
+              1.2,
+              3,
+              1.2
+            ],
+            "uv": [
+              244,
+              62
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -1.8,
+              43.0,
+              -25
+            ],
+            "s": [
+              1.2,
+              4.5,
+              1.2
+            ],
+            "uv": [
+              0,
+              84
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -0.6,
+              43.0,
+              -25
+            ],
+            "s": [
+              1.2,
+              6,
+              1.2
+            ],
+            "uv": [
+              8,
+              84
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              0.6,
+              43.0,
+              -25
+            ],
+            "s": [
+              1.2,
+              4.5,
+              1.2
+            ],
+            "uv": [
+              16,
+              84
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              2.2,
+              43.0,
+              -25
+            ],
+            "s": [
+              1.2,
+              3,
+              1.2
+            ],
+            "uv": [
+              24,
+              84
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 8,
+        "name": "jaw",
+        "parent": 7,
+        "pivot": [
+          0,
+          37.5,
+          -20
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -4,
+              35,
+              -27
+            ],
+            "s": [
+              8,
+              2.5,
+              7
+            ],
+            "uv": [
+              32,
+              84
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -3.5,
+              37.3,
+              -27.2
+            ],
+            "s": [
+              1,
+              1.2,
+              1
+            ],
+            "uv": [
+              62,
+              84
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -1.8,
+              37.3,
+              -27.2
+            ],
+            "s": [
+              1,
+              1.2,
+              1
+            ],
+            "uv": [
+              66,
+              84
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              0.8,
+              37.3,
+              -27.2
+            ],
+            "s": [
+              1,
+              1.2,
+              1
+            ],
+            "uv": [
+              70,
+              84
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              2.5,
+              37.3,
+              -27.2
+            ],
+            "s": [
+              1,
+              1.2,
+              1
+            ],
+            "uv": [
+              74,
+              84
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 9,
+        "name": "arm_r",
+        "parent": 3,
+        "pivot": [
+          9,
+          33,
+          -20
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              8,
+              21,
+              -22
+            ],
+            "s": [
+              2,
+              12,
+              4
+            ],
+            "uv": [
+              78,
+              84
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              7.75,
+              20.75,
+              -22.25
+            ],
+            "s": [
+              2.5,
+              2,
+              4.5
+            ],
+            "uv": [
+              90,
+              84
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 10,
+        "name": "arm_lower_r",
+        "parent": 9,
+        "pivot": [
+          9,
+          21,
+          -20
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              8,
+              9,
+              -22
+            ],
+            "s": [
+              2,
+              12,
+              4
+            ],
+            "uv": [
+              106,
+              84
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              7.75,
+              8.75,
+              -22.25
+            ],
+            "s": [
+              2.5,
+              2,
+              4.5
+            ],
+            "uv": [
+              118,
+              84
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 11,
+        "name": "body_segment4",
+        "parent": 2,
+        "pivot": [
+          0,
+          0,
+          23
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -3,
+              0,
+              18
+            ],
+            "s": [
+              6,
+              9,
+              10
+            ],
+            "uv": [
+              134,
+              84
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -3.3,
+              -0.3,
+              26.5
+            ],
+            "s": [
+              6.6,
+              9.6,
+              1.5
+            ],
+            "uv": [
+              166,
+              84
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -3.45,
+              2.0,
+              20.0
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              184,
+              84
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              2.85,
+              2.0,
+              20.0
+            ],
+            "s": [
+              0.6,
+              2.6,
+              2.6
+            ],
+            "uv": [
+              192,
+              84
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 // FOR CLAUDE: read ../docs/CARGO_BIRDS.md first. 2.23.0: pelican and frigatebird (flying chest pets) and the seagull thief. NOT TESTED IN GAME.
 // Tamed cargo bird: interact = wait / follow (cancelled, so nothing else happens), crouch + interact = left alone so the game opens its inventory.
-import { world, system } from "@minecraft/server";
+import { world, system, ItemStack } from "@minecraft/server";
+import { addIdiot } from "./idiot.js";
 import { isCreative, warnOnce } from "./util.js";
 
 export const CARGO = ["qol:pelican", "qol:frigatebird"];
@@ -9,7 +10,9 @@ export const FISH = ["minecraft:cod", "minecraft:salmon", "minecraft:tropical_fi
 export const FOOD = new Set(["apple", "baked_potato", "beef", "beetroot", "beetroot_soup", "bread", "carrot", "chicken", "cod", "cooked_beef", "cooked_chicken", "cooked_cod", "cooked_mutton",
   "cooked_porkchop", "cooked_rabbit", "cooked_salmon", "cookie", "dried_kelp", "glow_berries", "golden_apple", "golden_carrot", "honey_bottle", "melon_slice", "mushroom_stew", "mutton",
   "porkchop", "potato", "pumpkin_pie", "rabbit", "rabbit_stew", "salmon", "sweet_berries", "tropical_fish", "enchanted_golden_apple"].map((n) => "minecraft:" + n));
-export const RANGE = 20, COOLDOWN = 600, SPEED = 0.55, REACH = 1.3;
+export const RANGE = 20, COOLDOWN = 600, SPEED = 0.55, REACH = 1.3, EAT_TICKS = 50, IDIOT_POINTS = 3, SINK = 0.35;
+export const carrying = new Map(); // gull id -> { gull, item, at }
+const settling = new Map();       // waiting bird id -> bird
 
 const toggled = new Map();     // bird id -> tick of the last wait/follow toggle (a held button repeats)
 export const dives = new Map(); // gull id -> { gull, player, t, leaving }
@@ -48,6 +51,7 @@ export function onInteract(e) {
 export function fillCheck(dim) {
   for (const type of CARGO) for (const b of dim.getEntities({ type })) {
     try {
+      if (get(b, "qol:waiting")) settling.set(b.id, b);
       const c = b.getComponent("minecraft:inventory")?.container, full = !!c && c.emptySlotsCount < c.size;
       if (get(b, "qol:full") !== full) b.setProperty("qol:full", full);
     } catch (err) { warnOnce("bird-fill", err); }
@@ -71,8 +75,46 @@ export function steal(gull, player) {
   if (!it || !FOOD.has(it.typeId)) return false;
   if (it.amount > 1) { it.amount -= 1; c.setItem(player.selectedSlotIndex, it); } else c.setItem(player.selectedSlotIndex, undefined);
   player.applyDamage(1, { cause: "entityAttack", damagingEntity: gull });
-  try { player.sendMessage("§7A seagull has your food. It is not sorry."); } catch {}
+  carrying.set(gull.id, { gull, item: it.typeId, at: system.currentTick + EAT_TICKS });
+  mouth(gull, it.typeId);
+  try { player.sendMessage("§cIdiot, the seagull took your food."); } catch {}
+  try { addIdiot(player, IDIOT_POINTS, "the seagull took your food"); } catch (err) { warnOnce("gull-idiot", err); }
   return true;
+}
+
+/** What the gull is holding in its beak (the model's rightItem bone shows the main-hand item). */
+export function mouth(gull, item) { try { gull.runCommand(`replaceitem entity @s slot.weapon.mainhand 0 ${item ?? "air"}`); } catch (err) { warnOnce("gull-mouth", err); } }
+
+export function eatStep() {
+  for (const [id, c] of carrying) {
+    if (system.currentTick < c.at) continue;
+    carrying.delete(id);
+    if (!valid(c.gull)) continue;
+    mouth(c.gull);
+    try { c.gull.dimension.playSound?.("random.burp", c.gull.location); } catch {}
+  }
+}
+
+/** Killed before it swallowed: the food falls out. */
+export function onDie(e) {
+  const c = e.deadEntity && carrying.get(e.deadEntity.id);
+  if (!c) return;
+  carrying.delete(e.deadEntity.id);
+  e.deadEntity.dimension.spawnItem(new ItemStack(c.item, 1), e.deadEntity.location);
+}
+
+/** A waiting bird sinks to whatever is under it (ground or water): the game alone left it hanging in the air. */
+export function settleStep() {
+  for (const [id, b] of settling) {
+    try {
+      if (!valid(b) || !get(b, "qol:waiting")) { settling.delete(id); continue; }
+      const l = b.location, hit = b.dimension.getBlockFromRay({ x: l.x, y: l.y + 0.2, z: l.z }, { x: 0, y: -1, z: 0 }, { includeLiquidBlocks: true, includePassableBlocks: false, maxDistance: 96 });
+      if (!hit) { settling.delete(id); continue; }
+      const floor = hit.block.location.y + (hit.faceLocation?.y ?? 1), gap = l.y - floor;
+      if (gap <= 0.05) { settling.delete(id); continue; }
+      b.tryTeleport({ x: l.x, y: l.y - Math.min(SINK, gap), z: l.z }, { checkForBlocks: false });
+    } catch (err) { warnOnce("bird-settle", err); settling.delete(id); }
+  }
 }
 
 function end(id, d) { dives.delete(id); rested.set(id, system.currentTick + COOLDOWN); try { if (valid(d.gull)) d.gull.setProperty("qol:swoop", false); } catch {} }
@@ -103,7 +145,8 @@ export function diveStep() {
 
 export function initBirds() {
   world.beforeEvents.playerInteractWithEntity.subscribe((e) => { try { onInteract(e); } catch (err) { warnOnce("bird-interact", err); } });
-  system.runInterval(() => { try { diveStep(); } catch (err) { warnOnce("gull-step", err); } }, 1);
+  world.afterEvents.entityDie.subscribe((e) => { try { onDie(e); } catch (err) { warnOnce("gull-die", err); } });
+  system.runInterval(() => { try { diveStep(); eatStep(); settleStep(); } catch (err) { warnOnce("gull-step", err); } }, 1);
   system.runInterval(() => {
     const dims = new Map();
     for (const p of world.getAllPlayers()) {

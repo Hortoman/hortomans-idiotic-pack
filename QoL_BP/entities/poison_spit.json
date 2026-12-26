@@ -1,0 +1,72 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "qol:poison_spit",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "qol:despawn": {
+        "minecraft:instant_despawn": {}
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "qol_spit"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.25,
+        "height": 0.25
+      },
+      "minecraft:physics": {},
+      "minecraft:projectile": {
+        "on_hit": {
+          "impact_damage": {
+            "damage": 2,
+            "knockback": false,
+            "destroy_on_hit": true
+          },
+          "mob_effect": {
+            "effect": "poison",
+            "durationeasy": 5,
+            "durationnormal": 6,
+            "durationhard": 8,
+            "amplifier": 0
+          },
+          "remove_on_hit": {}
+        },
+        "power": 1.3,
+        "gravity": 0.03,
+        "uncertainty_base": 4.0,
+        "uncertainty_multiplier": 1.0,
+        "anchor": 1,
+        "offset": [
+          0,
+          -0.1,
+          0
+        ],
+        "hit_sound": "mob.slime.small"
+      },
+      "minecraft:timer": {
+        "looping": false,
+        "time": 3.0,
+        "time_down_event": {
+          "event": "qol:despawn"
+        }
+      }
+    },
+    "events": {
+      "qol:despawn": {
+        "add": {
+          "component_groups": [
+            "qol:despawn"
+          ]
+        }
+      }
+    }
+  }
+}

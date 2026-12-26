@@ -9,6 +9,7 @@ import json
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, H); sys.path.insert(0, os.path.join(H, "design"))
 from make_mobs import Mob
 from kangaroo_preview import Model, Rm, at
+from pose import to_game
 
 def c(o, s, col, ov=()): return dict(o=o, s=s, kw=dict(base=col), overlay=list(ov))
 def eye(ring, rows=None):   # a round eye on the two sides of a head
@@ -132,7 +133,7 @@ def anims(bird, kind):
     drop = -5.5 if frig else {"a": -6, "b": -4, "c": -7.5}[kind]
     wait = {"root": {"position": [0, drop, 0]}, "legR": {"position": [0, 100, 0]}, "legL": {"position": [0, 100, 0]},
             "head": {"rotation": keys(3.0, lambda p: (4 * S(2 * p), 34 * S(p), 0))}, "torso": {"position": keys(3.0, lambda p: (0, 0.4 * abs(S(p)), 0))}}
-    return {f"animation.qol_{bird}_{kind}.{n}": {"loop": True, "animation_length": ln, "bones": b} for n, b, ln in (("fly", fly, T), ("walk", walk, 0.8 if frig else 1.0), ("wait", wait, 3.0))}
+    return to_game({f"animation.qol_{bird}_{kind}.{n}": {"loop": True, "animation_length": ln, "bones": b} for n, b, ln in (("fly", fly, T), ("walk", walk, 0.8 if frig else 1.0), ("wait", wait, 3.0))})
 
 # ------------------------------------------------------------------ seagulls
 GULL = {
@@ -169,7 +170,7 @@ def gull_anims(k):
              "bill": {"rotation": keys(1.4, lambda p: (12 * max(0, S(2 * p)), 0, 0))}}
     walk = {"legR": {"rotation": keys(0.5, lambda p: (34 * S(p), 0, 0))}, "legL": {"rotation": keys(0.5, lambda p: (-34 * S(p), 0, 0))},
             "head": {"position": keys(0.5, lambda p: (0, 0, 0.9 * S(2 * p)))}, "root": {"position": keys(0.5, lambda p: (0, 0.5 * abs(S(p)), 0))}}
-    return {f"animation.qol_seagull_{k}.{n}": {"loop": True, "animation_length": ln, "bones": b} for n, b, ln in (("fly", fly, T), ("swoop", swoop, 1.4), ("walk", walk, 0.5))}
+    return to_game({f"animation.qol_seagull_{k}.{n}": {"loop": True, "animation_length": ln, "bones": b} for n, b, ln in (("fly", fly, T), ("swoop", swoop, 1.4), ("walk", walk, 0.5))})
 
 # ------------------------------------------------------------------ preview
 class Bird(Model):

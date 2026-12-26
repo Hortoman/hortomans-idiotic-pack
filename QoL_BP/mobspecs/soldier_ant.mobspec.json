@@ -1,0 +1,4654 @@
+{
+  "format": "mobspec1",
+  "name": "soldier_ant",
+  "stats": {
+    "health": 8,
+    "damage": 1,
+    "speed": 0.25,
+    "move": "walk"
+  },
+  "texture": {
+    "width": 256,
+    "height": 256,
+    "png": "data:image/png;base64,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"
+  },
+  "files": {
+    "geometry": {
+      "format_version": "1.12.0",
+      "minecraft:geometry": [
+        {
+          "description": {
+            "identifier": "geometry.qol_soldier_ant",
+            "texture_width": 256,
+            "texture_height": 256,
+            "visible_bounds_width": 6,
+            "visible_bounds_height": 7,
+            "visible_bounds_offset": [
+              0,
+              2,
+              0
+            ]
+          },
+          "bones": [
+            {
+              "name": "body0",
+              "pivot": [
+                0,
+                18,
+                0
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -4,
+                    16,
+                    -6
+                  ],
+                  "size": [
+                    8,
+                    8,
+                    14
+                  ],
+                  "uv": [
+                    0,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    -2,
+                    17.6,
+                    7.0
+                  ],
+                  "size": [
+                    4,
+                    4,
+                    4
+                  ],
+                  "uv": [
+                    44,
+                    0
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "head",
+              "pivot": [
+                0,
+                18,
+                -6
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -12,
+                    15.5,
+                    -22
+                  ],
+                  "size": [
+                    24,
+                    10,
+                    16
+                  ],
+                  "uv": [
+                    60,
+                    0
+                  ]
+                }
+              ],
+              "parent": "body0"
+            },
+            {
+              "name": "body1",
+              "pivot": [
+                0,
+                20,
+                10
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -4.0,
+                    16.2,
+                    10
+                  ],
+                  "size": [
+                    8,
+                    10,
+                    8
+                  ],
+                  "uv": [
+                    140,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    -4.2,
+                    15.8,
+                    16.6
+                  ],
+                  "size": [
+                    8.4,
+                    10.4,
+                    1.4
+                  ],
+                  "uv": [
+                    172,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    -6.0,
+                    14.2,
+                    18
+                  ],
+                  "size": [
+                    12,
+                    14,
+                    10
+                  ],
+                  "uv": [
+                    194,
+                    0
+                  ]
+                },
+                {
+                  "origin": [
+                    -6.2,
+                    13.8,
+                    26.6
+                  ],
+                  "size": [
+                    12.4,
+                    14.4,
+                    1.4
+                  ],
+                  "uv": [
+                    0,
+                    26
+                  ]
+                },
+                {
+                  "origin": [
+                    -4.0,
+                    16.2,
+                    28
+                  ],
+                  "size": [
+                    8,
+                    10,
+                    6
+                  ],
+                  "uv": [
+                    30,
+                    26
+                  ]
+                },
+                {
+                  "origin": [
+                    -4.2,
+                    15.8,
+                    32.6
+                  ],
+                  "size": [
+                    8.4,
+                    10.4,
+                    1.4
+                  ],
+                  "uv": [
+                    58,
+                    26
+                  ]
+                },
+                {
+                  "origin": [
+                    -1.0,
+                    19.0,
+                    34
+                  ],
+                  "size": [
+                    2,
+                    2,
+                    5.0
+                  ],
+                  "uv": [
+                    80,
+                    26
+                  ]
+                }
+              ],
+              "parent": "body0",
+              "rotation": [
+                -12,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "jawR",
+              "pivot": [
+                -8.399999999999999,
+                16,
+                -22
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -10.4,
+                    15.8,
+                    -31.8
+                  ],
+                  "size": [
+                    4,
+                    2.8,
+                    10.8
+                  ],
+                  "uv": [
+                    94,
+                    26
+                  ]
+                },
+                {
+                  "origin": [
+                    -7.2,
+                    16,
+                    -36
+                  ],
+                  "size": [
+                    4,
+                    2,
+                    5.04
+                  ],
+                  "uv": [
+                    124,
+                    26
+                  ]
+                },
+                {
+                  "origin": [
+                    -5.8,
+                    16.2,
+                    -25.5
+                  ],
+                  "size": [
+                    1.8,
+                    1.6,
+                    1.6
+                  ],
+                  "uv": [
+                    144,
+                    26
+                  ]
+                },
+                {
+                  "origin": [
+                    -5.8,
+                    16.2,
+                    -29.0
+                  ],
+                  "size": [
+                    1.8,
+                    1.6,
+                    1.6
+                  ],
+                  "uv": [
+                    152,
+                    26
+                  ]
+                }
+              ],
+              "parent": "head"
+            },
+            {
+              "name": "jawL",
+              "pivot": [
+                8.399999999999999,
+                16,
+                -22
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    6.4,
+                    15.8,
+                    -31.8
+                  ],
+                  "size": [
+                    4,
+                    2.8,
+                    10.8
+                  ],
+                  "uv": [
+                    160,
+                    26
+                  ]
+                },
+                {
+                  "origin": [
+                    3.2,
+                    16,
+                    -36
+                  ],
+                  "size": [
+                    4,
+                    2,
+                    5.04
+                  ],
+                  "uv": [
+                    190,
+                    26
+                  ]
+                },
+                {
+                  "origin": [
+                    4.6,
+                    16.2,
+                    -25.5
+                  ],
+                  "size": [
+                    1.8,
+                    1.6,
+                    1.6
+                  ],
+                  "uv": [
+                    210,
+                    26
+                  ]
+                },
+                {
+                  "origin": [
+                    4.6,
+                    16.2,
+                    -29.0
+                  ],
+                  "size": [
+                    1.8,
+                    1.6,
+                    1.6
+                  ],
+                  "uv": [
+                    218,
+                    26
+                  ]
+                }
+              ],
+              "parent": "head"
+            },
+            {
+              "name": "antenna0",
+              "pivot": [
+                -6.0,
+                25,
+                -16
+              ],
+              "cubes": [],
+              "parent": "head"
+            },
+            {
+              "name": "scapeR",
+              "pivot": [
+                -6.0,
+                25,
+                -16
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -6.9,
+                    9.59,
+                    -16.9
+                  ],
+                  "size": [
+                    1.8,
+                    15.95,
+                    1.8
+                  ],
+                  "uv": [
+                    226,
+                    26
+                  ]
+                }
+              ],
+              "parent": "antenna0",
+              "rotation": [
+                -32.6,
+                0,
+                151.4
+              ]
+            },
+            {
+              "name": "whipR",
+              "pivot": [
+                -12.0,
+                36,
+                -24
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -12.7,
+                    21.83,
+                    -24.7
+                  ],
+                  "size": [
+                    1.4,
+                    14.59,
+                    1.4
+                  ],
+                  "uv": [
+                    234,
+                    26
+                  ]
+                }
+              ],
+              "parent": "antenna0",
+              "rotation": [
+                -60.8,
+                0,
+                26.6
+              ]
+            },
+            {
+              "name": "antenna1",
+              "pivot": [
+                6.0,
+                25,
+                -16
+              ],
+              "cubes": [],
+              "parent": "head"
+            },
+            {
+              "name": "scapeL",
+              "pivot": [
+                6.0,
+                25,
+                -16
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    5.1,
+                    9.59,
+                    -16.9
+                  ],
+                  "size": [
+                    1.8,
+                    15.95,
+                    1.8
+                  ],
+                  "uv": [
+                    242,
+                    26
+                  ]
+                }
+              ],
+              "parent": "antenna1",
+              "rotation": [
+                -32.6,
+                0,
+                -151.4
+              ]
+            },
+            {
+              "name": "whipL",
+              "pivot": [
+                12.0,
+                36,
+                -24
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    11.3,
+                    21.83,
+                    -24.7
+                  ],
+                  "size": [
+                    1.4,
+                    14.59,
+                    1.4
+                  ],
+                  "uv": [
+                    0,
+                    44
+                  ]
+                }
+              ],
+              "parent": "antenna1",
+              "rotation": [
+                -60.8,
+                0,
+                -26.6
+              ]
+            },
+            {
+              "name": "leg0",
+              "pivot": [
+                -4,
+                18,
+                -4
+              ],
+              "cubes": [],
+              "parent": "body0"
+            },
+            {
+              "name": "femur0",
+              "pivot": [
+                -4,
+                18,
+                -4
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -5.5,
+                    1.48,
+                    -5.5
+                  ],
+                  "size": [
+                    3.0,
+                    17.42,
+                    3.0
+                  ],
+                  "uv": [
+                    8,
+                    44
+                  ]
+                },
+                {
+                  "origin": [
+                    -5.75,
+                    16.5,
+                    -5.75
+                  ],
+                  "size": [
+                    3.5,
+                    3.0,
+                    3.5
+                  ],
+                  "uv": [
+                    20,
+                    44
+                  ]
+                }
+              ],
+              "parent": "leg0",
+              "rotation": [
+                -22.6,
+                0,
+                123.7
+              ]
+            },
+            {
+              "name": "tibia0",
+              "pivot": [
+                -16,
+                26,
+                -10
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -17.1,
+                    -2.87,
+                    -11.1
+                  ],
+                  "size": [
+                    2.2,
+                    29.53,
+                    2.2
+                  ],
+                  "uv": [
+                    36,
+                    44
+                  ]
+                },
+                {
+                  "origin": [
+                    -17.35,
+                    24.9,
+                    -11.35
+                  ],
+                  "size": [
+                    2.7,
+                    2.2,
+                    2.7
+                  ],
+                  "uv": [
+                    48,
+                    44
+                  ]
+                }
+              ],
+              "parent": "leg0",
+              "rotation": [
+                -20.8,
+                0,
+                19.9
+              ]
+            },
+            {
+              "name": "claw0",
+              "pivot": [
+                -25.0,
+                1.2,
+                -20
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -26.2,
+                    0,
+                    -23.2
+                  ],
+                  "size": [
+                    2.4,
+                    1.8,
+                    4.8
+                  ],
+                  "uv": [
+                    60,
+                    44
+                  ]
+                }
+              ],
+              "parent": "leg0"
+            },
+            {
+              "name": "leg1",
+              "pivot": [
+                4,
+                18,
+                -4
+              ],
+              "cubes": [],
+              "parent": "body0"
+            },
+            {
+              "name": "femur1",
+              "pivot": [
+                4,
+                18,
+                -4
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    2.5,
+                    1.48,
+                    -5.5
+                  ],
+                  "size": [
+                    3.0,
+                    17.42,
+                    3.0
+                  ],
+                  "uv": [
+                    76,
+                    44
+                  ]
+                },
+                {
+                  "origin": [
+                    2.25,
+                    16.5,
+                    -5.75
+                  ],
+                  "size": [
+                    3.5,
+                    3.0,
+                    3.5
+                  ],
+                  "uv": [
+                    88,
+                    44
+                  ]
+                }
+              ],
+              "parent": "leg1",
+              "rotation": [
+                -22.6,
+                0,
+                -123.7
+              ]
+            },
+            {
+              "name": "tibia1",
+              "pivot": [
+                16,
+                26,
+                -10
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    14.9,
+                    -2.87,
+                    -11.1
+                  ],
+                  "size": [
+                    2.2,
+                    29.53,
+                    2.2
+                  ],
+                  "uv": [
+                    104,
+                    44
+                  ]
+                },
+                {
+                  "origin": [
+                    14.65,
+                    24.9,
+                    -11.35
+                  ],
+                  "size": [
+                    2.7,
+                    2.2,
+                    2.7
+                  ],
+                  "uv": [
+                    116,
+                    44
+                  ]
+                }
+              ],
+              "parent": "leg1",
+              "rotation": [
+                -20.8,
+                0,
+                -19.9
+              ]
+            },
+            {
+              "name": "claw1",
+              "pivot": [
+                25.0,
+                1.2,
+                -20
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    23.8,
+                    0,
+                    -23.2
+                  ],
+                  "size": [
+                    2.4,
+                    1.8,
+                    4.8
+                  ],
+                  "uv": [
+                    128,
+                    44
+                  ]
+                }
+              ],
+              "parent": "leg1"
+            },
+            {
+              "name": "leg2",
+              "pivot": [
+                -4,
+                18,
+                2
+              ],
+              "cubes": [],
+              "parent": "body0"
+            },
+            {
+              "name": "femur2",
+              "pivot": [
+                -4,
+                18,
+                2
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -5.5,
+                    2.68,
+                    0.5
+                  ],
+                  "size": [
+                    3.0,
+                    16.22,
+                    3.0
+                  ],
+                  "uv": [
+                    144,
+                    44
+                  ]
+                },
+                {
+                  "origin": [
+                    -5.75,
+                    16.5,
+                    0.25
+                  ],
+                  "size": [
+                    3.5,
+                    3.0,
+                    3.5
+                  ],
+                  "uv": [
+                    156,
+                    44
+                  ]
+                }
+              ],
+              "parent": "leg2",
+              "rotation": [
+                0.0,
+                0,
+                123.7
+              ]
+            },
+            {
+              "name": "tibia2",
+              "pivot": [
+                -16,
+                26,
+                2
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -17.1,
+                    -1.04,
+                    0.9
+                  ],
+                  "size": [
+                    2.2,
+                    27.7,
+                    2.2
+                  ],
+                  "uv": [
+                    172,
+                    44
+                  ]
+                },
+                {
+                  "origin": [
+                    -17.35,
+                    24.9,
+                    0.65
+                  ],
+                  "size": [
+                    2.7,
+                    2.2,
+                    2.7
+                  ],
+                  "uv": [
+                    184,
+                    44
+                  ]
+                }
+              ],
+              "parent": "leg2",
+              "rotation": [
+                0.0,
+                0,
+                19.9
+              ]
+            },
+            {
+              "name": "claw2",
+              "pivot": [
+                -25.0,
+                1.2,
+                2
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -26.2,
+                    0,
+                    -1.2
+                  ],
+                  "size": [
+                    2.4,
+                    1.8,
+                    4.8
+                  ],
+                  "uv": [
+                    196,
+                    44
+                  ]
+                }
+              ],
+              "parent": "leg2"
+            },
+            {
+              "name": "leg3",
+              "pivot": [
+                4,
+                18,
+                2
+              ],
+              "cubes": [],
+              "parent": "body0"
+            },
+            {
+              "name": "femur3",
+              "pivot": [
+                4,
+                18,
+                2
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    2.5,
+                    2.68,
+                    0.5
+                  ],
+                  "size": [
+                    3.0,
+                    16.22,
+                    3.0
+                  ],
+                  "uv": [
+                    212,
+                    44
+                  ]
+                },
+                {
+                  "origin": [
+                    2.25,
+                    16.5,
+                    0.25
+                  ],
+                  "size": [
+                    3.5,
+                    3.0,
+                    3.5
+                  ],
+                  "uv": [
+                    224,
+                    44
+                  ]
+                }
+              ],
+              "parent": "leg3",
+              "rotation": [
+                0.0,
+                0,
+                -123.7
+              ]
+            },
+            {
+              "name": "tibia3",
+              "pivot": [
+                16,
+                26,
+                2
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    14.9,
+                    -1.04,
+                    0.9
+                  ],
+                  "size": [
+                    2.2,
+                    27.7,
+                    2.2
+                  ],
+                  "uv": [
+                    240,
+                    44
+                  ]
+                },
+                {
+                  "origin": [
+                    14.65,
+                    24.9,
+                    0.65
+                  ],
+                  "size": [
+                    2.7,
+                    2.2,
+                    2.7
+                  ],
+                  "uv": [
+                    0,
+                    77
+                  ]
+                }
+              ],
+              "parent": "leg3",
+              "rotation": [
+                0.0,
+                0,
+                -19.9
+              ]
+            },
+            {
+              "name": "claw3",
+              "pivot": [
+                25.0,
+                1.2,
+                2
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    23.8,
+                    0,
+                    -1.2
+                  ],
+                  "size": [
+                    2.4,
+                    1.8,
+                    4.8
+                  ],
+                  "uv": [
+                    12,
+                    77
+                  ]
+                }
+              ],
+              "parent": "leg3"
+            },
+            {
+              "name": "leg4",
+              "pivot": [
+                -4,
+                18,
+                6
+              ],
+              "cubes": [],
+              "parent": "body0"
+            },
+            {
+              "name": "femur4",
+              "pivot": [
+                -4,
+                18,
+                6
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -5.5,
+                    1.48,
+                    4.5
+                  ],
+                  "size": [
+                    3.0,
+                    17.42,
+                    3.0
+                  ],
+                  "uv": [
+                    28,
+                    77
+                  ]
+                },
+                {
+                  "origin": [
+                    -5.75,
+                    16.5,
+                    4.25
+                  ],
+                  "size": [
+                    3.5,
+                    3.0,
+                    3.5
+                  ],
+                  "uv": [
+                    40,
+                    77
+                  ]
+                }
+              ],
+              "parent": "leg4",
+              "rotation": [
+                22.6,
+                0,
+                123.7
+              ]
+            },
+            {
+              "name": "tibia4",
+              "pivot": [
+                -16,
+                26,
+                12
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -17.1,
+                    -3.64,
+                    10.9
+                  ],
+                  "size": [
+                    2.2,
+                    30.3,
+                    2.2
+                  ],
+                  "uv": [
+                    56,
+                    77
+                  ]
+                },
+                {
+                  "origin": [
+                    -17.35,
+                    24.9,
+                    10.65
+                  ],
+                  "size": [
+                    2.7,
+                    2.2,
+                    2.7
+                  ],
+                  "uv": [
+                    68,
+                    77
+                  ]
+                }
+              ],
+              "parent": "leg4",
+              "rotation": [
+                24.5,
+                0,
+                19.9
+              ]
+            },
+            {
+              "name": "claw4",
+              "pivot": [
+                -25.0,
+                1.2,
+                24
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    -26.2,
+                    0,
+                    20.8
+                  ],
+                  "size": [
+                    2.4,
+                    1.8,
+                    4.8
+                  ],
+                  "uv": [
+                    80,
+                    77
+                  ]
+                }
+              ],
+              "parent": "leg4"
+            },
+            {
+              "name": "leg5",
+              "pivot": [
+                4,
+                18,
+                6
+              ],
+              "cubes": [],
+              "parent": "body0"
+            },
+            {
+              "name": "femur5",
+              "pivot": [
+                4,
+                18,
+                6
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    2.5,
+                    1.48,
+                    4.5
+                  ],
+                  "size": [
+                    3.0,
+                    17.42,
+                    3.0
+                  ],
+                  "uv": [
+                    96,
+                    77
+                  ]
+                },
+                {
+                  "origin": [
+                    2.25,
+                    16.5,
+                    4.25
+                  ],
+                  "size": [
+                    3.5,
+                    3.0,
+                    3.5
+                  ],
+                  "uv": [
+                    108,
+                    77
+                  ]
+                }
+              ],
+              "parent": "leg5",
+              "rotation": [
+                22.6,
+                0,
+                -123.7
+              ]
+            },
+            {
+              "name": "tibia5",
+              "pivot": [
+                16,
+                26,
+                12
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    14.9,
+                    -3.64,
+                    10.9
+                  ],
+                  "size": [
+                    2.2,
+                    30.3,
+                    2.2
+                  ],
+                  "uv": [
+                    124,
+                    77
+                  ]
+                },
+                {
+                  "origin": [
+                    14.65,
+                    24.9,
+                    10.65
+                  ],
+                  "size": [
+                    2.7,
+                    2.2,
+                    2.7
+                  ],
+                  "uv": [
+                    136,
+                    77
+                  ]
+                }
+              ],
+              "parent": "leg5",
+              "rotation": [
+                24.5,
+                0,
+                -19.9
+              ]
+            },
+            {
+              "name": "claw5",
+              "pivot": [
+                25.0,
+                1.2,
+                24
+              ],
+              "cubes": [
+                {
+                  "origin": [
+                    23.8,
+                    0,
+                    20.8
+                  ],
+                  "size": [
+                    2.4,
+                    1.8,
+                    4.8
+                  ],
+                  "uv": [
+                    148,
+                    77
+                  ]
+                }
+              ],
+              "parent": "leg5"
+            }
+          ]
+        }
+      ]
+    },
+    "animation": {
+      "format_version": "1.8.0",
+      "animations": {
+        "animation.qol_soldier_ant.walk": {
+          "loop": true,
+          "animation_length": 0.9,
+          "bones": {
+            "leg0": {
+              "rotation": {
+                "0.000": [
+                  0,
+                  -0.0,
+                  0
+                ],
+                "0.056": [
+                  0,
+                  9.18,
+                  0
+                ],
+                "0.113": [
+                  0,
+                  16.97,
+                  0
+                ],
+                "0.169": [
+                  0,
+                  22.17,
+                  0
+                ],
+                "0.225": [
+                  0,
+                  24.0,
+                  0
+                ],
+                "0.281": [
+                  0,
+                  22.17,
+                  0
+                ],
+                "0.338": [
+                  0,
+                  16.97,
+                  0
+                ],
+                "0.394": [
+                  0,
+                  9.18,
+                  0
+                ],
+                "0.450": [
+                  0,
+                  0.0,
+                  0
+                ],
+                "0.506": [
+                  0,
+                  -9.18,
+                  0
+                ],
+                "0.562": [
+                  0,
+                  -16.97,
+                  0
+                ],
+                "0.619": [
+                  0,
+                  -22.17,
+                  0
+                ],
+                "0.675": [
+                  0,
+                  -24.0,
+                  0
+                ],
+                "0.731": [
+                  0,
+                  -22.17,
+                  0
+                ],
+                "0.787": [
+                  0,
+                  -16.97,
+                  0
+                ],
+                "0.844": [
+                  0,
+                  -9.18,
+                  0
+                ],
+                "0.900": [
+                  0,
+                  -0.0,
+                  0
+                ]
+              },
+              "position": {
+                "0.000": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.056": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.113": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.169": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.225": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.281": [
+                  0,
+                  1.53,
+                  0
+                ],
+                "0.338": [
+                  0,
+                  2.83,
+                  0
+                ],
+                "0.394": [
+                  0,
+                  3.7,
+                  0
+                ],
+                "0.450": [
+                  0,
+                  4.0,
+                  0
+                ],
+                "0.506": [
+                  0,
+                  3.7,
+                  0
+                ],
+                "0.562": [
+                  0,
+                  2.83,
+                  0
+                ],
+                "0.619": [
+                  0,
+                  1.53,
+                  0
+                ],
+                "0.675": [
+                  0,
+                  0.0,
+                  0
+                ],
+                "0.731": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.787": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.844": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.900": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "leg1": {
+              "rotation": {
+                "0.000": [
+                  0,
+                  0.0,
+                  0
+                ],
+                "0.056": [
+                  0,
+                  9.18,
+                  0
+                ],
+                "0.113": [
+                  0,
+                  16.97,
+                  0
+                ],
+                "0.169": [
+                  0,
+                  22.17,
+                  0
+                ],
+                "0.225": [
+                  0,
+                  24.0,
+                  0
+                ],
+                "0.281": [
+                  0,
+                  22.17,
+                  0
+                ],
+                "0.338": [
+                  0,
+                  16.97,
+                  0
+                ],
+                "0.394": [
+                  0,
+                  9.18,
+                  0
+                ],
+                "0.450": [
+                  0,
+                  0.0,
+                  0
+                ],
+                "0.506": [
+                  0,
+                  -9.18,
+                  0
+                ],
+                "0.562": [
+                  0,
+                  -16.97,
+                  0
+                ],
+                "0.619": [
+                  0,
+                  -22.17,
+                  0
+                ],
+                "0.675": [
+                  0,
+                  -24.0,
+                  0
+                ],
+                "0.731": [
+                  0,
+                  -22.17,
+                  0
+                ],
+                "0.787": [
+                  0,
+                  -16.97,
+                  0
+                ],
+                "0.844": [
+                  0,
+                  -9.18,
+                  0
+                ],
+                "0.900": [
+                  0,
+                  -0.0,
+                  0
+                ]
+              },
+              "position": {
+                "0.000": [
+                  0,
+                  4.0,
+                  0
+                ],
+                "0.056": [
+                  0,
+                  3.7,
+                  0
+                ],
+                "0.113": [
+                  0,
+                  2.83,
+                  0
+                ],
+                "0.169": [
+                  0,
+                  1.53,
+                  0
+                ],
+                "0.225": [
+                  0,
+                  0.0,
+                  0
+                ],
+                "0.281": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.338": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.394": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.450": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.506": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.562": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.619": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.675": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.731": [
+                  0,
+                  1.53,
+                  0
+                ],
+                "0.787": [
+                  0,
+                  2.83,
+                  0
+                ],
+                "0.844": [
+                  0,
+                  3.7,
+                  0
+                ],
+                "0.900": [
+                  0,
+                  4.0,
+                  0
+                ]
+              }
+            },
+            "leg2": {
+              "rotation": {
+                "0.000": [
+                  0,
+                  -0.0,
+                  0
+                ],
+                "0.056": [
+                  0,
+                  -9.18,
+                  0
+                ],
+                "0.113": [
+                  0,
+                  -16.97,
+                  0
+                ],
+                "0.169": [
+                  0,
+                  -22.17,
+                  0
+                ],
+                "0.225": [
+                  0,
+                  -24.0,
+                  0
+                ],
+                "0.281": [
+                  0,
+                  -22.17,
+                  0
+                ],
+                "0.338": [
+                  0,
+                  -16.97,
+                  0
+                ],
+                "0.394": [
+                  0,
+                  -9.18,
+                  0
+                ],
+                "0.450": [
+                  0,
+                  -0.0,
+                  0
+                ],
+                "0.506": [
+                  0,
+                  9.18,
+                  0
+                ],
+                "0.562": [
+                  0,
+                  16.97,
+                  0
+                ],
+                "0.619": [
+                  0,
+                  22.17,
+                  0
+                ],
+                "0.675": [
+                  0,
+                  24.0,
+                  0
+                ],
+                "0.731": [
+                  0,
+                  22.17,
+                  0
+                ],
+                "0.787": [
+                  0,
+                  16.97,
+                  0
+                ],
+                "0.844": [
+                  0,
+                  9.18,
+                  0
+                ],
+                "0.900": [
+                  0,
+                  0.0,
+                  0
+                ]
+              },
+              "position": {
+                "0.000": [
+                  0,
+                  4.0,
+                  0
+                ],
+                "0.056": [
+                  0,
+                  3.7,
+                  0
+                ],
+                "0.113": [
+                  0,
+                  2.83,
+                  0
+                ],
+                "0.169": [
+                  0,
+                  1.53,
+                  0
+                ],
+                "0.225": [
+                  0,
+                  0.0,
+                  0
+                ],
+                "0.281": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.338": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.394": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.450": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.506": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.562": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.619": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.675": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.731": [
+                  0,
+                  1.53,
+                  0
+                ],
+                "0.787": [
+                  0,
+                  2.83,
+                  0
+                ],
+                "0.844": [
+                  0,
+                  3.7,
+                  0
+                ],
+                "0.900": [
+                  0,
+                  4.0,
+                  0
+                ]
+              }
+            },
+            "leg3": {
+              "rotation": {
+                "0.000": [
+                  0,
+                  0.0,
+                  0
+                ],
+                "0.056": [
+                  0,
+                  -9.18,
+                  0
+                ],
+                "0.113": [
+                  0,
+                  -16.97,
+                  0
+                ],
+                "0.169": [
+                  0,
+                  -22.17,
+                  0
+                ],
+                "0.225": [
+                  0,
+                  -24.0,
+                  0
+                ],
+                "0.281": [
+                  0,
+                  -22.17,
+                  0
+                ],
+                "0.338": [
+                  0,
+                  -16.97,
+                  0
+                ],
+                "0.394": [
+                  0,
+                  -9.18,
+                  0
+                ],
+                "0.450": [
+                  0,
+                  -0.0,
+                  0
+                ],
+                "0.506": [
+                  0,
+                  9.18,
+                  0
+                ],
+                "0.562": [
+                  0,
+                  16.97,
+                  0
+                ],
+                "0.619": [
+                  0,
+                  22.17,
+                  0
+                ],
+                "0.675": [
+                  0,
+                  24.0,
+                  0
+                ],
+                "0.731": [
+                  0,
+                  22.17,
+                  0
+                ],
+                "0.787": [
+                  0,
+                  16.97,
+                  0
+                ],
+                "0.844": [
+                  0,
+                  9.18,
+                  0
+                ],
+                "0.900": [
+                  0,
+                  0.0,
+                  0
+                ]
+              },
+              "position": {
+                "0.000": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.056": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.113": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.169": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.225": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.281": [
+                  0,
+                  1.53,
+                  0
+                ],
+                "0.338": [
+                  0,
+                  2.83,
+                  0
+                ],
+                "0.394": [
+                  0,
+                  3.7,
+                  0
+                ],
+                "0.450": [
+                  0,
+                  4.0,
+                  0
+                ],
+                "0.506": [
+                  0,
+                  3.7,
+                  0
+                ],
+                "0.562": [
+                  0,
+                  2.83,
+                  0
+                ],
+                "0.619": [
+                  0,
+                  1.53,
+                  0
+                ],
+                "0.675": [
+                  0,
+                  0.0,
+                  0
+                ],
+                "0.731": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.787": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.844": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.900": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "leg4": {
+              "rotation": {
+                "0.000": [
+                  0,
+                  -0.0,
+                  0
+                ],
+                "0.056": [
+                  0,
+                  9.18,
+                  0
+                ],
+                "0.113": [
+                  0,
+                  16.97,
+                  0
+                ],
+                "0.169": [
+                  0,
+                  22.17,
+                  0
+                ],
+                "0.225": [
+                  0,
+                  24.0,
+                  0
+                ],
+                "0.281": [
+                  0,
+                  22.17,
+                  0
+                ],
+                "0.338": [
+                  0,
+                  16.97,
+                  0
+                ],
+                "0.394": [
+                  0,
+                  9.18,
+                  0
+                ],
+                "0.450": [
+                  0,
+                  0.0,
+                  0
+                ],
+                "0.506": [
+                  0,
+                  -9.18,
+                  0
+                ],
+                "0.562": [
+                  0,
+                  -16.97,
+                  0
+                ],
+                "0.619": [
+                  0,
+                  -22.17,
+                  0
+                ],
+                "0.675": [
+                  0,
+                  -24.0,
+                  0
+                ],
+                "0.731": [
+                  0,
+                  -22.17,
+                  0
+                ],
+                "0.787": [
+                  0,
+                  -16.97,
+                  0
+                ],
+                "0.844": [
+                  0,
+                  -9.18,
+                  0
+                ],
+                "0.900": [
+                  0,
+                  -0.0,
+                  0
+                ]
+              },
+              "position": {
+                "0.000": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.056": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.113": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.169": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.225": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.281": [
+                  0,
+                  1.53,
+                  0
+                ],
+                "0.338": [
+                  0,
+                  2.83,
+                  0
+                ],
+                "0.394": [
+                  0,
+                  3.7,
+                  0
+                ],
+                "0.450": [
+                  0,
+                  4.0,
+                  0
+                ],
+                "0.506": [
+                  0,
+                  3.7,
+                  0
+                ],
+                "0.562": [
+                  0,
+                  2.83,
+                  0
+                ],
+                "0.619": [
+                  0,
+                  1.53,
+                  0
+                ],
+                "0.675": [
+                  0,
+                  0.0,
+                  0
+                ],
+                "0.731": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.787": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.844": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.900": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "leg5": {
+              "rotation": {
+                "0.000": [
+                  0,
+                  0.0,
+                  0
+                ],
+                "0.056": [
+                  0,
+                  9.18,
+                  0
+                ],
+                "0.113": [
+                  0,
+                  16.97,
+                  0
+                ],
+                "0.169": [
+                  0,
+                  22.17,
+                  0
+                ],
+                "0.225": [
+                  0,
+                  24.0,
+                  0
+                ],
+                "0.281": [
+                  0,
+                  22.17,
+                  0
+                ],
+                "0.338": [
+                  0,
+                  16.97,
+                  0
+                ],
+                "0.394": [
+                  0,
+                  9.18,
+                  0
+                ],
+                "0.450": [
+                  0,
+                  0.0,
+                  0
+                ],
+                "0.506": [
+                  0,
+                  -9.18,
+                  0
+                ],
+                "0.562": [
+                  0,
+                  -16.97,
+                  0
+                ],
+                "0.619": [
+                  0,
+                  -22.17,
+                  0
+                ],
+                "0.675": [
+                  0,
+                  -24.0,
+                  0
+                ],
+                "0.731": [
+                  0,
+                  -22.17,
+                  0
+                ],
+                "0.787": [
+                  0,
+                  -16.97,
+                  0
+                ],
+                "0.844": [
+                  0,
+                  -9.18,
+                  0
+                ],
+                "0.900": [
+                  0,
+                  -0.0,
+                  0
+                ]
+              },
+              "position": {
+                "0.000": [
+                  0,
+                  4.0,
+                  0
+                ],
+                "0.056": [
+                  0,
+                  3.7,
+                  0
+                ],
+                "0.113": [
+                  0,
+                  2.83,
+                  0
+                ],
+                "0.169": [
+                  0,
+                  1.53,
+                  0
+                ],
+                "0.225": [
+                  0,
+                  0.0,
+                  0
+                ],
+                "0.281": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.338": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.394": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.450": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.506": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.562": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.619": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.675": [
+                  0,
+                  0,
+                  0
+                ],
+                "0.731": [
+                  0,
+                  1.53,
+                  0
+                ],
+                "0.787": [
+                  0,
+                  2.83,
+                  0
+                ],
+                "0.844": [
+                  0,
+                  3.7,
+                  0
+                ],
+                "0.900": [
+                  0,
+                  4.0,
+                  0
+                ]
+              }
+            },
+            "head": {
+              "rotation": {
+                "0.000": [
+                  0.0,
+                  0.0,
+                  0
+                ],
+                "0.056": [
+                  1.41,
+                  1.53,
+                  0
+                ],
+                "0.113": [
+                  2.0,
+                  2.83,
+                  0
+                ],
+                "0.169": [
+                  1.41,
+                  3.7,
+                  0
+                ],
+                "0.225": [
+                  0.0,
+                  4.0,
+                  0
+                ],
+                "0.281": [
+                  -1.41,
+                  3.7,
+                  0
+                ],
+                "0.338": [
+                  -2.0,
+                  2.83,
+                  0
+                ],
+                "0.394": [
+                  -1.41,
+                  1.53,
+                  0
+                ],
+                "0.450": [
+                  -0.0,
+                  0.0,
+                  0
+                ],
+                "0.506": [
+                  1.41,
+                  -1.53,
+                  0
+                ],
+                "0.562": [
+                  2.0,
+                  -2.83,
+                  0
+                ],
+                "0.619": [
+                  1.41,
+                  -3.7,
+                  0
+                ],
+                "0.675": [
+                  0.0,
+                  -4.0,
+                  0
+                ],
+                "0.731": [
+                  -1.41,
+                  -3.7,
+                  0
+                ],
+                "0.787": [
+                  -2.0,
+                  -2.83,
+                  0
+                ],
+                "0.844": [
+                  -1.41,
+                  -1.53,
+                  0
+                ],
+                "0.900": [
+                  -0.0,
+                  -0.0,
+                  0
+                ]
+              }
+            },
+            "body1": {
+              "rotation": {
+                "0.000": [
+                  0.0,
+                  -0.0,
+                  0
+                ],
+                "0.056": [
+                  2.12,
+                  -1.91,
+                  0
+                ],
+                "0.113": [
+                  3.0,
+                  -3.54,
+                  0
+                ],
+                "0.169": [
+                  2.12,
+                  -4.62,
+                  0
+                ],
+                "0.225": [
+                  0.0,
+                  -5.0,
+                  0
+                ],
+                "0.281": [
+                  -2.12,
+                  -4.62,
+                  0
+                ],
+                "0.338": [
+                  -3.0,
+                  -3.54,
+                  0
+                ],
+                "0.394": [
+                  -2.12,
+                  -1.91,
+                  0
+                ],
+                "0.450": [
+                  -0.0,
+                  -0.0,
+                  0
+                ],
+                "0.506": [
+                  2.12,
+                  1.91,
+                  0
+                ],
+                "0.562": [
+                  3.0,
+                  3.54,
+                  0
+                ],
+                "0.619": [
+                  2.12,
+                  4.62,
+                  0
+                ],
+                "0.675": [
+                  0.0,
+                  5.0,
+                  0
+                ],
+                "0.731": [
+                  -2.12,
+                  4.62,
+                  0
+                ],
+                "0.787": [
+                  -3.0,
+                  3.54,
+                  0
+                ],
+                "0.844": [
+                  -2.12,
+                  1.91,
+                  0
+                ],
+                "0.900": [
+                  -0.0,
+                  0.0,
+                  0
+                ]
+              }
+            },
+            "antenna0": {
+              "rotation": {
+                "0.000": [
+                  0.0,
+                  0.0,
+                  0
+                ],
+                "0.056": [
+                  7.07,
+                  3.06,
+                  0
+                ],
+                "0.113": [
+                  10.0,
+                  5.66,
+                  0
+                ],
+                "0.169": [
+                  7.07,
+                  7.39,
+                  0
+                ],
+                "0.225": [
+                  0.0,
+                  8.0,
+                  0
+                ],
+                "0.281": [
+                  -7.07,
+                  7.39,
+                  0
+                ],
+                "0.338": [
+                  -10.0,
+                  5.66,
+                  0
+                ],
+                "0.394": [
+                  -7.07,
+                  3.06,
+                  0
+                ],
+                "0.450": [
+                  -0.0,
+                  0.0,
+                  0
+                ],
+                "0.506": [
+                  7.07,
+                  -3.06,
+                  0
+                ],
+                "0.562": [
+                  10.0,
+                  -5.66,
+                  0
+                ],
+                "0.619": [
+                  7.07,
+                  -7.39,
+                  0
+                ],
+                "0.675": [
+                  0.0,
+                  -8.0,
+                  0
+                ],
+                "0.731": [
+                  -7.07,
+                  -7.39,
+                  0
+                ],
+                "0.787": [
+                  -10.0,
+                  -5.66,
+                  0
+                ],
+                "0.844": [
+                  -7.07,
+                  -3.06,
+                  0
+                ],
+                "0.900": [
+                  -0.0,
+                  -0.0,
+                  0
+                ]
+              }
+            },
+            "antenna1": {
+              "rotation": {
+                "0.000": [
+                  -0.0,
+                  0.0,
+                  0
+                ],
+                "0.056": [
+                  -7.07,
+                  3.06,
+                  0
+                ],
+                "0.113": [
+                  -10.0,
+                  5.66,
+                  0
+                ],
+                "0.169": [
+                  -7.07,
+                  7.39,
+                  0
+                ],
+                "0.225": [
+                  -0.0,
+                  8.0,
+                  0
+                ],
+                "0.281": [
+                  7.07,
+                  7.39,
+                  0
+                ],
+                "0.338": [
+                  10.0,
+                  5.66,
+                  0
+                ],
+                "0.394": [
+                  7.07,
+                  3.06,
+                  0
+                ],
+                "0.450": [
+                  0.0,
+                  0.0,
+                  0
+                ],
+                "0.506": [
+                  -7.07,
+                  -3.06,
+                  0
+                ],
+                "0.562": [
+                  -10.0,
+                  -5.66,
+                  0
+                ],
+                "0.619": [
+                  -7.07,
+                  -7.39,
+                  0
+                ],
+                "0.675": [
+                  -0.0,
+                  -8.0,
+                  0
+                ],
+                "0.731": [
+                  7.07,
+                  -7.39,
+                  0
+                ],
+                "0.787": [
+                  10.0,
+                  -5.66,
+                  0
+                ],
+                "0.844": [
+                  7.07,
+                  -3.06,
+                  0
+                ],
+                "0.900": [
+                  0.0,
+                  -0.0,
+                  0
+                ]
+              }
+            }
+          }
+        },
+        "animation.qol_soldier_ant.attack": {
+          "loop": true,
+          "animation_length": 0.6,
+          "bones": {
+            "jawR": {
+              "rotation": {
+                "0.000": [
+                  0,
+                  0.0,
+                  0
+                ],
+                "0.037": [
+                  0,
+                  6.24,
+                  0
+                ],
+                "0.075": [
+                  0,
+                  12.25,
+                  0
+                ],
+                "0.112": [
+                  0,
+                  17.78,
+                  0
+                ],
+                "0.150": [
+                  0,
+                  22.63,
+                  0
+                ],
+                "0.188": [
+                  0,
+                  26.61,
+                  0
+                ],
+                "0.225": [
+                  0,
+                  29.56,
+                  0
+                ],
+                "0.263": [
+                  0,
+                  31.39,
+                  0
+                ],
+                "0.300": [
+                  0,
+                  32.0,
+                  0
+                ],
+                "0.337": [
+                  0,
+                  31.39,
+                  0
+                ],
+                "0.375": [
+                  0,
+                  29.56,
+                  0
+                ],
+                "0.412": [
+                  0,
+                  26.61,
+                  0
+                ],
+                "0.450": [
+                  0,
+                  22.63,
+                  0
+                ],
+                "0.487": [
+                  0,
+                  17.78,
+                  0
+                ],
+                "0.525": [
+                  0,
+                  12.25,
+                  0
+                ],
+                "0.562": [
+                  0,
+                  6.24,
+                  0
+                ],
+                "0.600": [
+                  0,
+                  0.0,
+                  0
+                ]
+              }
+            },
+            "jawL": {
+              "rotation": {
+                "0.000": [
+                  0,
+                  -0.0,
+                  0
+                ],
+                "0.037": [
+                  0,
+                  -6.24,
+                  0
+                ],
+                "0.075": [
+                  0,
+                  -12.25,
+                  0
+                ],
+                "0.112": [
+                  0,
+                  -17.78,
+                  0
+                ],
+                "0.150": [
+                  0,
+                  -22.63,
+                  0
+                ],
+                "0.188": [
+                  0,
+                  -26.61,
+                  0
+                ],
+                "0.225": [
+                  0,
+                  -29.56,
+                  0
+                ],
+                "0.263": [
+                  0,
+                  -31.39,
+                  0
+                ],
+                "0.300": [
+                  0,
+                  -32.0,
+                  0
+                ],
+                "0.337": [
+                  0,
+                  -31.39,
+                  0
+                ],
+                "0.375": [
+                  0,
+                  -29.56,
+                  0
+                ],
+                "0.412": [
+                  0,
+                  -26.61,
+                  0
+                ],
+                "0.450": [
+                  0,
+                  -22.63,
+                  0
+                ],
+                "0.487": [
+                  0,
+                  -17.78,
+                  0
+                ],
+                "0.525": [
+                  0,
+                  -12.25,
+                  0
+                ],
+                "0.562": [
+                  0,
+                  -6.24,
+                  0
+                ],
+                "0.600": [
+                  0,
+                  -0.0,
+                  0
+                ]
+              }
+            },
+            "head": {
+              "rotation": {
+                "0.000": [
+                  0.0,
+                  0,
+                  0
+                ],
+                "0.037": [
+                  5.36,
+                  0,
+                  0
+                ],
+                "0.075": [
+                  9.9,
+                  0,
+                  0
+                ],
+                "0.112": [
+                  12.93,
+                  0,
+                  0
+                ],
+                "0.150": [
+                  14.0,
+                  0,
+                  0
+                ],
+                "0.188": [
+                  12.93,
+                  0,
+                  0
+                ],
+                "0.225": [
+                  9.9,
+                  0,
+                  0
+                ],
+                "0.263": [
+                  5.36,
+                  0,
+                  0
+                ],
+                "0.300": [
+                  0.0,
+                  0,
+                  0
+                ],
+                "0.337": [
+                  -5.36,
+                  0,
+                  0
+                ],
+                "0.375": [
+                  -9.9,
+                  0,
+                  0
+                ],
+                "0.412": [
+                  -12.93,
+                  0,
+                  0
+                ],
+                "0.450": [
+                  -14.0,
+                  0,
+                  0
+                ],
+                "0.487": [
+                  -12.93,
+                  0,
+                  0
+                ],
+                "0.525": [
+                  -9.9,
+                  0,
+                  0
+                ],
+                "0.562": [
+                  -5.36,
+                  0,
+                  0
+                ],
+                "0.600": [
+                  -0.0,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "client_entity": {
+      "format_version": "1.10.0",
+      "minecraft:client_entity": {
+        "description": {
+          "identifier": "qol:soldier_ant",
+          "materials": {
+            "default": "entity_alphatest"
+          },
+          "textures": {
+            "default": "textures/entity/qol_soldier_ant"
+          },
+          "geometry": {
+            "default": "geometry.qol_soldier_ant"
+          },
+          "animations": {
+            "walk": "animation.qol_soldier_ant.walk"
+          },
+          "scripts": {
+            "animate": [
+              {
+                "walk": "query.modified_move_speed > 0.01"
+              }
+            ]
+          },
+          "render_controllers": [
+            "controller.render.default"
+          ]
+        }
+      }
+    }
+  },
+  "model": {
+    "bones": [
+      {
+        "id": 0,
+        "name": "body0",
+        "parent": null,
+        "pivot": [
+          0,
+          18,
+          0
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -4,
+              16,
+              -6
+            ],
+            "s": [
+              8,
+              8,
+              14
+            ],
+            "uv": [
+              0,
+              0
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -2,
+              17.6,
+              7.0
+            ],
+            "s": [
+              4,
+              4,
+              4
+            ],
+            "uv": [
+              44,
+              0
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 1,
+        "name": "head",
+        "parent": 0,
+        "pivot": [
+          0,
+          18,
+          -6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -12,
+              15.5,
+              -22
+            ],
+            "s": [
+              24,
+              10,
+              16
+            ],
+            "uv": [
+              60,
+              0
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 2,
+        "name": "body1",
+        "parent": 0,
+        "pivot": [
+          0,
+          20,
+          10
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -4.0,
+              16.2,
+              10
+            ],
+            "s": [
+              8,
+              10,
+              8
+            ],
+            "uv": [
+              140,
+              0
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -4.2,
+              15.8,
+              16.6
+            ],
+            "s": [
+              8.4,
+              10.4,
+              1.4
+            ],
+            "uv": [
+              172,
+              0
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -6.0,
+              14.2,
+              18
+            ],
+            "s": [
+              12,
+              14,
+              10
+            ],
+            "uv": [
+              194,
+              0
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -6.2,
+              13.8,
+              26.6
+            ],
+            "s": [
+              12.4,
+              14.4,
+              1.4
+            ],
+            "uv": [
+              0,
+              26
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -4.0,
+              16.2,
+              28
+            ],
+            "s": [
+              8,
+              10,
+              6
+            ],
+            "uv": [
+              30,
+              26
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -4.2,
+              15.8,
+              32.6
+            ],
+            "s": [
+              8.4,
+              10.4,
+              1.4
+            ],
+            "uv": [
+              58,
+              26
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -1.0,
+              19.0,
+              34
+            ],
+            "s": [
+              2,
+              2,
+              5.0
+            ],
+            "uv": [
+              80,
+              26
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 3,
+        "name": "jawR",
+        "parent": 1,
+        "pivot": [
+          -8.399999999999999,
+          16,
+          -22
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -10.4,
+              15.8,
+              -31.8
+            ],
+            "s": [
+              4,
+              2.8,
+              10.8
+            ],
+            "uv": [
+              94,
+              26
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -7.2,
+              16,
+              -36
+            ],
+            "s": [
+              4,
+              2,
+              5.04
+            ],
+            "uv": [
+              124,
+              26
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -5.8,
+              16.2,
+              -25.5
+            ],
+            "s": [
+              1.8,
+              1.6,
+              1.6
+            ],
+            "uv": [
+              144,
+              26
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -5.8,
+              16.2,
+              -29.0
+            ],
+            "s": [
+              1.8,
+              1.6,
+              1.6
+            ],
+            "uv": [
+              152,
+              26
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 4,
+        "name": "jawL",
+        "parent": 1,
+        "pivot": [
+          8.399999999999999,
+          16,
+          -22
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              6.4,
+              15.8,
+              -31.8
+            ],
+            "s": [
+              4,
+              2.8,
+              10.8
+            ],
+            "uv": [
+              160,
+              26
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              3.2,
+              16,
+              -36
+            ],
+            "s": [
+              4,
+              2,
+              5.04
+            ],
+            "uv": [
+              190,
+              26
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              4.6,
+              16.2,
+              -25.5
+            ],
+            "s": [
+              1.8,
+              1.6,
+              1.6
+            ],
+            "uv": [
+              210,
+              26
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              4.6,
+              16.2,
+              -29.0
+            ],
+            "s": [
+              1.8,
+              1.6,
+              1.6
+            ],
+            "uv": [
+              218,
+              26
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 5,
+        "name": "antenna0",
+        "parent": 1,
+        "pivot": [
+          -6.0,
+          25,
+          -16
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 6,
+        "name": "scapeR",
+        "parent": 5,
+        "pivot": [
+          -6.0,
+          25,
+          -16
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -6.9,
+              9.59,
+              -16.9
+            ],
+            "s": [
+              1.8,
+              15.95,
+              1.8
+            ],
+            "uv": [
+              226,
+              26
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 7,
+        "name": "whipR",
+        "parent": 5,
+        "pivot": [
+          -12.0,
+          36,
+          -24
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -12.7,
+              21.83,
+              -24.7
+            ],
+            "s": [
+              1.4,
+              14.59,
+              1.4
+            ],
+            "uv": [
+              234,
+              26
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 8,
+        "name": "antenna1",
+        "parent": 1,
+        "pivot": [
+          6.0,
+          25,
+          -16
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 9,
+        "name": "scapeL",
+        "parent": 8,
+        "pivot": [
+          6.0,
+          25,
+          -16
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              5.1,
+              9.59,
+              -16.9
+            ],
+            "s": [
+              1.8,
+              15.95,
+              1.8
+            ],
+            "uv": [
+              242,
+              26
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 10,
+        "name": "whipL",
+        "parent": 8,
+        "pivot": [
+          12.0,
+          36,
+          -24
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              11.3,
+              21.83,
+              -24.7
+            ],
+            "s": [
+              1.4,
+              14.59,
+              1.4
+            ],
+            "uv": [
+              0,
+              44
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 11,
+        "name": "leg0",
+        "parent": 0,
+        "pivot": [
+          -4,
+          18,
+          -4
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 12,
+        "name": "femur0",
+        "parent": 11,
+        "pivot": [
+          -4,
+          18,
+          -4
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -5.5,
+              1.48,
+              -5.5
+            ],
+            "s": [
+              3.0,
+              17.42,
+              3.0
+            ],
+            "uv": [
+              8,
+              44
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -5.75,
+              16.5,
+              -5.75
+            ],
+            "s": [
+              3.5,
+              3.0,
+              3.5
+            ],
+            "uv": [
+              20,
+              44
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 13,
+        "name": "tibia0",
+        "parent": 11,
+        "pivot": [
+          -16,
+          26,
+          -10
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -17.1,
+              -2.87,
+              -11.1
+            ],
+            "s": [
+              2.2,
+              29.53,
+              2.2
+            ],
+            "uv": [
+              36,
+              44
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -17.35,
+              24.9,
+              -11.35
+            ],
+            "s": [
+              2.7,
+              2.2,
+              2.7
+            ],
+            "uv": [
+              48,
+              44
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 14,
+        "name": "claw0",
+        "parent": 11,
+        "pivot": [
+          -25.0,
+          1.2,
+          -20
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -26.2,
+              0,
+              -23.2
+            ],
+            "s": [
+              2.4,
+              1.8,
+              4.8
+            ],
+            "uv": [
+              60,
+              44
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 15,
+        "name": "leg1",
+        "parent": 0,
+        "pivot": [
+          4,
+          18,
+          -4
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 16,
+        "name": "femur1",
+        "parent": 15,
+        "pivot": [
+          4,
+          18,
+          -4
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              2.5,
+              1.48,
+              -5.5
+            ],
+            "s": [
+              3.0,
+              17.42,
+              3.0
+            ],
+            "uv": [
+              76,
+              44
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              2.25,
+              16.5,
+              -5.75
+            ],
+            "s": [
+              3.5,
+              3.0,
+              3.5
+            ],
+            "uv": [
+              88,
+              44
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 17,
+        "name": "tibia1",
+        "parent": 15,
+        "pivot": [
+          16,
+          26,
+          -10
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              14.9,
+              -2.87,
+              -11.1
+            ],
+            "s": [
+              2.2,
+              29.53,
+              2.2
+            ],
+            "uv": [
+              104,
+              44
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              14.65,
+              24.9,
+              -11.35
+            ],
+            "s": [
+              2.7,
+              2.2,
+              2.7
+            ],
+            "uv": [
+              116,
+              44
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 18,
+        "name": "claw1",
+        "parent": 15,
+        "pivot": [
+          25.0,
+          1.2,
+          -20
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              23.8,
+              0,
+              -23.2
+            ],
+            "s": [
+              2.4,
+              1.8,
+              4.8
+            ],
+            "uv": [
+              128,
+              44
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 19,
+        "name": "leg2",
+        "parent": 0,
+        "pivot": [
+          -4,
+          18,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 20,
+        "name": "femur2",
+        "parent": 19,
+        "pivot": [
+          -4,
+          18,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -5.5,
+              2.68,
+              0.5
+            ],
+            "s": [
+              3.0,
+              16.22,
+              3.0
+            ],
+            "uv": [
+              144,
+              44
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -5.75,
+              16.5,
+              0.25
+            ],
+            "s": [
+              3.5,
+              3.0,
+              3.5
+            ],
+            "uv": [
+              156,
+              44
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 21,
+        "name": "tibia2",
+        "parent": 19,
+        "pivot": [
+          -16,
+          26,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -17.1,
+              -1.04,
+              0.9
+            ],
+            "s": [
+              2.2,
+              27.7,
+              2.2
+            ],
+            "uv": [
+              172,
+              44
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -17.35,
+              24.9,
+              0.65
+            ],
+            "s": [
+              2.7,
+              2.2,
+              2.7
+            ],
+            "uv": [
+              184,
+              44
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 22,
+        "name": "claw2",
+        "parent": 19,
+        "pivot": [
+          -25.0,
+          1.2,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -26.2,
+              0,
+              -1.2
+            ],
+            "s": [
+              2.4,
+              1.8,
+              4.8
+            ],
+            "uv": [
+              196,
+              44
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 23,
+        "name": "leg3",
+        "parent": 0,
+        "pivot": [
+          4,
+          18,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 24,
+        "name": "femur3",
+        "parent": 23,
+        "pivot": [
+          4,
+          18,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              2.5,
+              2.68,
+              0.5
+            ],
+            "s": [
+              3.0,
+              16.22,
+              3.0
+            ],
+            "uv": [
+              212,
+              44
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              2.25,
+              16.5,
+              0.25
+            ],
+            "s": [
+              3.5,
+              3.0,
+              3.5
+            ],
+            "uv": [
+              224,
+              44
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 25,
+        "name": "tibia3",
+        "parent": 23,
+        "pivot": [
+          16,
+          26,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              14.9,
+              -1.04,
+              0.9
+            ],
+            "s": [
+              2.2,
+              27.7,
+              2.2
+            ],
+            "uv": [
+              240,
+              44
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              14.65,
+              24.9,
+              0.65
+            ],
+            "s": [
+              2.7,
+              2.2,
+              2.7
+            ],
+            "uv": [
+              0,
+              77
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 26,
+        "name": "claw3",
+        "parent": 23,
+        "pivot": [
+          25.0,
+          1.2,
+          2
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              23.8,
+              0,
+              -1.2
+            ],
+            "s": [
+              2.4,
+              1.8,
+              4.8
+            ],
+            "uv": [
+              12,
+              77
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 27,
+        "name": "leg4",
+        "parent": 0,
+        "pivot": [
+          -4,
+          18,
+          6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 28,
+        "name": "femur4",
+        "parent": 27,
+        "pivot": [
+          -4,
+          18,
+          6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -5.5,
+              1.48,
+              4.5
+            ],
+            "s": [
+              3.0,
+              17.42,
+              3.0
+            ],
+            "uv": [
+              28,
+              77
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -5.75,
+              16.5,
+              4.25
+            ],
+            "s": [
+              3.5,
+              3.0,
+              3.5
+            ],
+            "uv": [
+              40,
+              77
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 29,
+        "name": "tibia4",
+        "parent": 27,
+        "pivot": [
+          -16,
+          26,
+          12
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -17.1,
+              -3.64,
+              10.9
+            ],
+            "s": [
+              2.2,
+              30.3,
+              2.2
+            ],
+            "uv": [
+              56,
+              77
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              -17.35,
+              24.9,
+              10.65
+            ],
+            "s": [
+              2.7,
+              2.2,
+              2.7
+            ],
+            "uv": [
+              68,
+              77
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 30,
+        "name": "claw4",
+        "parent": 27,
+        "pivot": [
+          -25.0,
+          1.2,
+          24
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              -26.2,
+              0,
+              20.8
+            ],
+            "s": [
+              2.4,
+              1.8,
+              4.8
+            ],
+            "uv": [
+              80,
+              77
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 31,
+        "name": "leg5",
+        "parent": 0,
+        "pivot": [
+          4,
+          18,
+          6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 32,
+        "name": "femur5",
+        "parent": 31,
+        "pivot": [
+          4,
+          18,
+          6
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              2.5,
+              1.48,
+              4.5
+            ],
+            "s": [
+              3.0,
+              17.42,
+              3.0
+            ],
+            "uv": [
+              96,
+              77
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              2.25,
+              16.5,
+              4.25
+            ],
+            "s": [
+              3.5,
+              3.0,
+              3.5
+            ],
+            "uv": [
+              108,
+              77
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 33,
+        "name": "tibia5",
+        "parent": 31,
+        "pivot": [
+          16,
+          26,
+          12
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              14.9,
+              -3.64,
+              10.9
+            ],
+            "s": [
+              2.2,
+              30.3,
+              2.2
+            ],
+            "uv": [
+              124,
+              77
+            ],
+            "inf": 0,
+            "m": false
+          },
+          {
+            "o": [
+              14.65,
+              24.9,
+              10.65
+            ],
+            "s": [
+              2.7,
+              2.2,
+              2.7
+            ],
+            "uv": [
+              136,
+              77
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      },
+      {
+        "id": 34,
+        "name": "claw5",
+        "parent": 31,
+        "pivot": [
+          25.0,
+          1.2,
+          24
+        ],
+        "rot": [
+          0,
+          0,
+          0
+        ],
+        "cubes": [
+          {
+            "o": [
+              23.8,
+              0,
+              20.8
+            ],
+            "s": [
+              2.4,
+              1.8,
+              4.8
+            ],
+            "uv": [
+              148,
+              77
+            ],
+            "inf": 0,
+            "m": false
+          }
+        ],
+        "walk": "none",
+        "atk": "none"
+      }
+    ]
+  }
+}

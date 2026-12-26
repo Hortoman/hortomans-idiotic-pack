@@ -7,6 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, H); sys.path.insert(0, os.path.join(H, "design"))
 from make_mobs import Mob
 from kangaroo_preview import Model, Rm, at
+from pose import to_game
 
 def c(o, s, col, ov=()): return dict(o=[round(v, 2) for v in o], s=[round(v, 2) for v in s], kw=dict(base=col), overlay=list(ov))
 def dk(col, k): return tuple(max(0, min(255, int(v * k))) for v in col)
@@ -19,9 +20,9 @@ LOOKS = {
            R=21, thick=1.45, up=0, spikes=True),
 }
 
-def build(k):
-    L = LOOKS[k]; S, A, D = L["skin"], L["alt"], L["dark"]; t = L["thick"]; up = L["up"]
-    m = Mob(f"frilled_lizard_{k}", 512, 512, 201 + ord(k)); rest = {}
+def build(k, look=None, frill=True, name=None):
+    L = look or LOOKS[k]; S, A, D = L["skin"], L["alt"], L["dark"]; t = L["thick"]; up = L["up"]
+    m = Mob(name or f"frilled_lizard_{k}", 512, 512, 201 + ord(k)); rest = {}
     m.bone("root", None, [0, 0, 0], [])
     def seg(name, parent, p0, p1, w, col, extra=()):   # a box from joint p0 to joint p1 (built hanging down, then turned)
         v = np.array(p1, float) - np.array(p0, float); n = float(np.linalg.norm(v)); v /= n
@@ -51,9 +52,9 @@ def build(k):
     m.bone("jaw", "head", [0, y - 1.4, hz - 2], [c([-2.4 * t, y - 3, hz - 12], [4.8 * t, 1.7, 11], A), c([-1.8 * t, y - 1.4, hz - 11], [3.6 * t, 0.5, 9], L["mouth"]), c([-1.5 * t, y - 3.4, hz - 8], [3 * t, 0.8, 7], L["mem"])])
     # the frill: one bone per slat around the neck; open = spread, folded = laid back like a shut umbrella
     fy, fz = y + 0.5, hz + 0.5
-    m.bone("frill", "neck", [0, fy, fz], [])
+    if frill: m.bone("frill", "neck", [0, fy, fz], [])
     slats = [(a, 1.0) for a in (-15, 15)] + [(a, 0.96) for a in (-45, 45)] + [(a, 0.9) for a in (-75, 75)] + [(a, 0.86) for a in (-105, 105)] + [(a, 0.82) for a in (-135, 135)] + [(a, 0.6) for a in (-164, 164)]
-    for i, (ang, ln) in enumerate(slats):
+    for i, (ang, ln) in enumerate(slats if frill else []):
         R = L["R"] * ln; wd = R * 0.66; z = fz + (i % 2) * 0.35
         cubes = [c([-wd / 2, fy + 2.5, z], [wd, R - 4.5, 0.5], L["mem"]), c([-wd * 0.35, fy + 2.5, z + 0.5], [wd * 0.7, R - 4.5, 0.4], S),
                  c([-wd * 0.55, fy + R - 3.2, z - 0.1], [wd * 1.1, 2.2, 0.8], A), c([-0.7, fy + 1, z - 0.5], [1.4, R + 1.5, 0.9], D if i % 4 < 2 else S), c([wd * 0.3, fy + R * 0.45, z - 0.3], [0.8, R * 0.62, 0.7], D)]
@@ -88,8 +89,8 @@ def build(k):
 
 def keys(T, fn, n=16): return {f"{T * i / n:.3f}": [round(v, 2) for v in fn(i / n)] for i in range(n + 1)}
 S_ = lambda p: math.sin(2 * math.pi * p)
-def anims(k, m, rest):
-    L = LOOKS[k]; up = L["up"]; out = {}
+def anims(k, m, rest, look=None):
+    L = look or LOOKS[k]; up = L["up"]; out = {}
     def make(name, T, extra):
         bones = {}
         for b in (x["name"] for x in m.bones):
@@ -113,9 +114,9 @@ def anims(k, m, rest):
     move = dict(folded)
     for nm, ph in (("R", 0.0), ("L", 0.5)):
         amp = 38 if up else 24
-        move[f"leg{nm}"] = {"rotation": keys(T, lambda p, ph=ph: (amp * S_(p + ph), 0 if up else 12 * math.cos(2 * math.pi * (p + ph)), 0)), "position": keys(T, lambda p, ph=ph: (0, 2.2 * max(0, math.cos(2 * math.pi * (p + ph))), 0))}
+        move[f"leg{nm}"] = {"rotation": keys(T, lambda p, ph=ph: (amp * S_(p + ph), 0 if up else 12 * math.cos(2 * math.pi * (p + ph)), 0)), "position": keys(T, lambda p, ph=ph: (0, 2.2 * max(0, -math.cos(2 * math.pi * (p + ph))), 0))}
         if up: move[f"arm{nm}"] = {"rotation": keys(T, lambda p, ph=ph: (-18 * S_(p + ph), 0, 0))}
-        else: move[f"arm{nm}"] = {"rotation": keys(T, lambda p, ph=ph: (-24 * S_(p + ph), -12 * math.cos(2 * math.pi * (p + ph)), 0)), "position": keys(T, lambda p, ph=ph: (0, 2.2 * max(0, -math.cos(2 * math.pi * (p + ph))), 0))}
+        else: move[f"arm{nm}"] = {"rotation": keys(T, lambda p, ph=ph: (-24 * S_(p + ph), -12 * math.cos(2 * math.pi * (p + ph)), 0)), "position": keys(T, lambda p, ph=ph: (0, 2.2 * max(0, math.cos(2 * math.pi * (p + ph))), 0))}
     move.update({"torso": {"rotation": keys(T, lambda p: (tilt * 0.8, 0 if up else 7 * S_(p), 5 * S_(p) if up else 0)), "position": keys(T, lambda p: (0, abs(S_(p)) * (1.2 if up else 0.4), 0))},
                  "neck": {"rotation": [-tilt * 0.5, 0, 0]}, "head": {"rotation": keys(T, lambda p: (2 * S_(2 * p), 0 if up else -7 * S_(p), 0))}})
     for i in range(6): move[f"tail{i}"] = {"rotation": keys(T, lambda p, i=i: (0, (6 + i * 2) * S_(p - i * 0.13), 0))}
@@ -129,7 +130,7 @@ def anims(k, m, rest):
                    "jaw": {"rotation": keys(T, lambda p: (38 * op(p) + 4 * S_(p * 13) * op(p), 0, 0), 48)},
                    "tail1": {"rotation": keys(T, lambda p: (0, 13 * S_(p * 4) * op(p), 0), 48)}, "tail3": {"rotation": keys(T, lambda p: (0, 18 * S_(p * 4 - 0.2) * op(p), 0), 48)}})
     make("threat", T, threat)
-    return out
+    return to_game(out)
 
 class Lizard(Model):
     def show(self, anim, t, W, Hh, S, yaw):
