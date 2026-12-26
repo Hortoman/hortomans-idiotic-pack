@@ -168,7 +168,6 @@ def queen(k, L):
             if n == "torso" and s[1] <= 4: cubes += [b.c([sx, o[1] + s[1], o[2] + 1], [2, 4, 2], J) for sx in (o[0], o[0] + s[0] - 2)]
             if n == "head":
                 for ex in (o[0] - 1, o[0] + s[0] - 2): cubes += [b.c([ex, o[1] + 1.5, o[2] - 0.5], [3, 3, 4], BLACK, grain=4), A.cube([ex + 1, o[1] + 3, o[2] - 0.8], [1, 1, 1], (255, 170, 60))]
-                cubes += [b.c([x, o[1] + s[1], o[2] + 2], [1, hh, 2], (216, 166, 44)) for x, hh in ((-4, 4), (-2, 6), (-0.5, 8), (1, 6), (3, 4))]
                 cubes += [b.c([x, o[1] - 0.5, o[2] - 0.5], [1, 2, 1], TOOTH, grain=6) for x in (-3, -1, 1, 2.5)]
             if n == "jaw": cubes += [b.c([x, o[1] + s[1] - 0.5, o[2] - 0.3], [1, 2 if i % 2 else 3, 1], TOOTH, grain=6) for i, x in enumerate((-3.5, -2, 1, 2.5))]
         r = bn.get("rotation")

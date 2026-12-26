@@ -25,42 +25,24 @@ def workers():
         put(name, m, rest, {f"animation.qol_{name}.walk": A.walk(6, 24, T, 2 if kind == "worker" else 4), f"animation.qol_{name}.attack": A.bite(0.6)})
 
 def queen():
-    g = json.load(open(os.path.join(H, "design", "ants", "queen_original.geo.json")))["minecraft:geometry"][0]
-    P = A.CLASSIC; S, hi, lo, J = P["skin"], P["hi"], P["lo"], P["joint"]
-    m = Mob("ant_queen", 256, 256, 41); rest = {}
-    for b in g["bones"]:
-        cubes, extra = [], []
-        for c in b.get("cubes", []):
-            o, s = c["origin"], c["size"]; n = b["name"]
-            col = J if n == "jaw" else S
-            cubes.append(A.cube(o, s, col, A.plates(s, col, hi if n != "jaw" else (170, 120, 76), lo, 5 if max(s) > 10 else 4)))
-            if n.startswith("body"):
-                extra.append(A.cube([o[0] - 0.3, o[1] - 0.3, o[2] + s[2] - 1.5], [s[0] + 0.6, s[1] + 0.6, 1.5], J))           # amber ring between segments
-                for sx in (o[0] - 0.45, o[0] + s[0] - 0.15):                                                               # egg sacs glowing through the sides
-                    extra += [A.cube([sx, o[1] + 2 + (i % 2) * 2.5, o[2] + 2 + i * 3.6], [0.6, 2.6, 2.6], P["egg"]) for i in range(int((s[2] - 3) // 3.6))]
-            if n.startswith("arm"): extra.append(A.cube([o[0] - 0.25, o[1] - 0.25, o[2] - 0.25], [s[0] + 0.5, 2, s[2] + 0.5], J))
-            if n == "head":
-                for ex in (o[0] - 0.3, o[0] + s[0] - 2.2): extra.append(A.cube([ex, o[1] + 1.6, o[2] - 0.3], [2.5, 2.5, 2.5], P["eye"]))
-                for ex in (o[0] + 0.3, o[0] + s[0] - 1.5): extra.append(A.cube([ex, o[1] + 2.2, o[2] - 0.55], [1.2, 1.2, 0.3], (10, 8, 8)))
-                extra += [A.cube([x, o[1] + s[1], o[2] + 2], [1.2, h, 1.2], (214, 164, 44)) for x, h in ((-3.4, 3), (-1.8, 4.5), (-0.6, 6), (0.6, 4.5), (2.2, 3))]
-            if n == "jaw": extra += [A.cube([x, o[1] + s[1] - 0.2, o[2] - 0.2], [1, 1.2, 1], (236, 228, 206)) for x in (-3.5, -1.8, 0.8, 2.5)]
-        m.bone(b["name"], b.get("parent"), b["pivot"], cubes + extra)
-        r = b.get("rotation")
-        if r: rest[b["name"]] = [r[0], r[1], -r[2]]     # he posed her in Mob Forge, which turns Z the other way from the game: this is what he saw
-    k = A.keys; sn = A.S_; T = 3.0
-    idle = {"body_segment2": {"position": k(T, lambda p: (0, 0.3 * sn(p), 0))}, "body_segment3": {"position": k(T, lambda p: (0, 0.5 * sn(p - 0.15), 0))},
-            "body_segment4": {"rotation": k(T, lambda p: (6 * sn(p - 0.3), 5 * sn(p / 1), 0))}, "torso": {"rotation": k(T, lambda p: (2 * sn(p), 0, 0))},
-            "head": {"rotation": k(T, lambda p: (3 * sn(2 * p), 18 * sn(p), 0))}, "jaw": {"rotation": k(T, lambda p: (7 * max(0, sn(3 * p)), 0, 0))},
-            "arm_l": {"rotation": k(T, lambda p: (7 * sn(p), 0, 0))}, "arm_r": {"rotation": k(T, lambda p: (-7 * sn(p), 0, 0))}}
-    T2 = 0.9; o = lambda p: math.sin(math.pi * p)
-    attack = {"torso": {"rotation": k(T2, lambda p: (24 * o(p), 0, 0))}, "arm_l": {"rotation": k(T2, lambda p: (-95 * o(p), 0, 0))}, "arm_r": {"rotation": k(T2, lambda p: (-95 * o(p), 0, 0))},
-              "jaw": {"rotation": k(T2, lambda p: (32 * o(p), 0, 0))}, "head": {"rotation": k(T2, lambda p: (-10 * o(p), 0, 0))}}
-    put("ant_queen", m, rest, {"animation.qol_ant_queen.idle": {"loop": True, "animation_length": 3.0, "bones": idle}, "animation.qol_ant_queen.attack": {"loop": True, "animation_length": T2, "bones": attack}})
+    """2.27.0: his pick, design/arthropods.py queen 2 (his model standing on six legs), no crown"""
+    import arthropods as R
+    s = json.load(open(R.queen("2", R.QUEENS["2"])))
+    geo = s["files"]["geometry"]; d = geo["minecraft:geometry"][0]["description"]
+    d.update(identifier="geometry.qol_ant_queen", visible_bounds_width=8, visible_bounds_height=6, visible_bounds_offset=[0, 2, 0]); s["name"] = "ant_queen"
+    a = {k.split(".")[-1]: v for k, v in s["files"]["animation"]["animations"].items()}
+    idle = dict(a["walk"], bones={k: v for k, v in a["walk"]["bones"].items() if not k.startswith("leg")})   # she never walks: her legs stay planted
+    anims = {"format_version": "1.8.0", "animations": {"animation.qol_ant_queen.idle": idle, "animation.qol_ant_queen.attack": a["attack"]}}
+    s["files"].update(animation=anims); s["stats"] = dict(health=150, damage=7, speed=0.0, move="walk")
+    wj(os.path.join(H, "mobspecs", "ant_queen.mobspec.json"), s)
+    wj(os.path.join(RP, "models", "entity", "ant_queen.geo.json"), geo); wj(os.path.join(RP, "animations", "ant_queen.animation.json"), anims)
+    png(os.path.join(RP, "textures", "entity", "qol_ant_queen.png"), s["texture"]["png"])
     p = os.path.join(RP, "entity", "ant_queen.entity.json"); d = json.load(open(p)); e = d["minecraft:client_entity"]["description"]
     e["animations"] = {"idle": "animation.qol_ant_queen.idle", "attack": "animation.qol_ant_queen.attack"}; e["scripts"] = {"animate": ["idle", {"attack": "query.property('qol:strike')"}]}; wj(p, d)
     p = os.path.join(H, "entities", "ant_queen.json"); d = json.load(open(p)); ent = d["minecraft:entity"]
     ent["description"]["properties"] = {"qol:strike": {"type": "bool", "default": False, "client_sync": True}}
-    ent["components"]["minecraft:boss"] = {"name": "Ant Queen", "hud_range": 16, "should_darken_sky": False}; wj(p, d)
+    ent["components"]["minecraft:boss"] = {"name": "Ant Queen", "hud_range": 16, "should_darken_sky": False}
+    ent["components"]["minecraft:collision_box"] = {"width": 2.6, "height": 3.0}; wj(p, d)
 
 def egg():
     random.seed(11); T = Image.new("RGBA", (32, 32), (0, 0, 0, 0))

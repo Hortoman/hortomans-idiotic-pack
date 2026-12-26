@@ -2,7 +2,7 @@ import json,sys,base64
 sys.path.insert(0,'design'); sys.path.insert(0,'.')
 import ants as A
 from PIL import Image, ImageDraw, ImageFont
-ms=[(t,A.Ant(f'mobspecs/{n}.mobspec.json'),n,s) for t,n,s in (('Worker','worker_ant',8.4),('Soldier','soldier_ant',4.4),('Queen','ant_queen',5.0))]
+ms=[(t,A.Ant(f'mobspecs/{n}.mobspec.json'),n,s) for t,n,s in (('Worker','worker_ant',8.4),('Soldier','soldier_ant',4.4),('Queen','ant_queen',3.3))]
 font=ImageFont.load_default(size=18); frames=[]
 for label,i in [('walk',i) for i in range(28)]+[('attack',i) for i in range(24)]:
     im=Image.new('RGB',(1260,340),(24,20,24)); d=ImageDraw.Draw(im)

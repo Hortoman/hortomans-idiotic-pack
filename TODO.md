@@ -32,12 +32,8 @@ How this works: every pending feature, task and question lives here. Write your 
 * Rope swing: possible, not built (`QoL_BP/docs/CHAINSWORD.md`). Want it?
   **Your answer:**
 * DONE: 2.25.0, natural anthills; finding one starts My ANTagonist.
-* **Pick a queen:** 1, 2 or 3 (`images/queen_options.gif`).
-  **Your answer:**
-* **Pick a solifuge:** A, B or C (`images/solifuge_options.gif`).
-  **Your answer:**
-* **Taming ideas** (bottom of `QoL_BP/docs/ARTHROPODS.md`): keep or change?
-  **Your answer:**
+* **Test 2.27.0** (solifuge, queen): top of `QoL_BP/docs/PENDING.md`.
+  **Your answer / results:**
 * **Later:** scorpion, mantis, mounted ants, anomalocaris, trilobite (`docs/ARTHROPODS.md`); then the demons.
 * Humbaba is postponed (your words: "humbaba later"). Until he exists the Broken Hilt comes from Cheats > Give items.
 * Later: test world, POLISH, then new content.

@@ -1,4 +1,5 @@
 # Changelog (short; QoL_BP/HANDOFF.md has the full, detailed log)
+- **2.27.0**: the giant solifuge (three colours, tame with thrown meat, ride it, it bites); the queen stands on six legs. Untested in game.
 - **2.26.0**: worker and soldier ants are red fire ants; the devil's horse takes Bane of Arthropods. Untested in game.
 - **2.25.0**: anthills now turn up in the world as you explore; walking up to one starts My ANTagonist; a button tells you where the nearest is. Untested in game.
 - **2.24.0**: Komodo dragon (poison bite) and Spitter (poison spit); worker and soldier ants rebuilt, the queen is textured, lays eggs and fights; waiting birds land; the seagull carries your food off in its bill and you get idiot points. Untested in game.

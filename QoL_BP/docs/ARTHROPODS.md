@@ -3,6 +3,9 @@
 ## Round 1 (now): queen + solifuge DESIGNS
 `design/arthropods.py` -> `images/queen_options.gif` (1 fire skin on his model, 2 standing on six legs, 3 bloated) and `images/solifuge_options.gif` (A camel spider, B night stalker, C bone runner). Style: more realistic, crude, TERRIFYING; special care on solifuge jaws, scorpion pincers, mantis raptorial forelimbs and wings. Waiting for his picks. NOTHING of these is in the pack.
 
+## 2.27.0: built
+His picks: queen 2 without crown (in the pack); ALL solifuge colours as random variants. Solifuge: 40 HP, speed 0.34, bite 4; tame = 3 thrown raw meats while you stand still; tap to ride, crouch+tap wait/follow; bites monsters in front while ridden, and whatever you hit. Desert, mesa, savanna. Untested in game.
+
 ## The spec (his words, tidied)
 All three: aggressive, tameable, mountable, attack while mounted.
 * **Solifuge:** giant, very fast (like a maxed horse), attacks quickly with its jaws.

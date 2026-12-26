@@ -1,0 +1,32 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.qol_solifuge": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.a",
+            "Texture.b",
+            "Texture.c"
+          ]
+        },
+        "geometries": {
+          "Array.geos": [
+            "Geometry.a",
+            "Geometry.b",
+            "Geometry.c"
+          ]
+        }
+      },
+      "geometry": "Array.geos[query.variant]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[query.variant]"
+      ]
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:solifuge",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "a": "textures/entity/qol_solifuge_a",
+        "b": "textures/entity/qol_solifuge_b",
+        "c": "textures/entity/qol_solifuge_c"
+      },
+      "geometry": {
+        "a": "geometry.qol_solifuge_a",
+        "b": "geometry.qol_solifuge_b",
+        "c": "geometry.qol_solifuge_c"
+      },
+      "animations": {
+        "walk": "animation.qol_solifuge.walk",
+        "attack": "animation.qol_solifuge.attack"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          {
+            "attack": "query.property('qol:strike') || variable.attack_time > 0.0"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_solifuge"
+      ],
+      "spawn_egg": {
+        "base_color": "#b2864e",
+        "overlay_color": "#96441c"
+      }
+    }
+  }
+}

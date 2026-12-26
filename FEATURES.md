@@ -73,7 +73,11 @@ Since 2.26.0 they are the red fire ants.
 ![the ants now](images/ants_fixed.gif)
 
 
-### Where they spawn (2.25.0, untested in game)
+### Giant solifuge (2.27.0, untested in game)
+40 health, as fast as the best horse, bite 4. Three colours at random. Throw raw meat beside it and stand still, three times, to tame it. Tap to ride; it bites monsters in front of you and whatever you hit. Crouch + tap: wait or follow. Weak to Bane of Arthropods.
+![the three solifuges](images/solifuge_options.gif)
+
+### Where they spawn (2.27.0, untested in game)
 | Mob | Biomes | When | Weight |
 |---|---|---|---|
 | Kangaroo | savanna, desert, badlands | day | 8 |
@@ -82,6 +86,7 @@ Since 2.26.0 they are the red fire ants.
 | Seagull | beach, stony shore | day | 10 |
 | Komodo dragon | savanna, jungle | any | 8 |
 | Spitter | jungle, swamp, mangrove, mesa | any | 8 |
+| Giant solifuge | desert, mesa, savanna | any | 6 |
 | Tree lurker | forest, taiga, jungle | dark | 4 |
 | Rock troll | mountains | dark | 6 |
 | Devil's horse | swamp, mangrove, river | dark | 4 |
