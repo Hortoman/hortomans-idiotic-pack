@@ -15,8 +15,6 @@ How this works: every pending feature, task and question lives here. Write your 
 * DONE: 2.18.0, your guns never jam; Martian Beacon works both ways, one appears at your first abduction.
 * DONE: 2.20.0, kangaroo built, ores, guns, potions, download link.
 * DONE: 2.23.0, pelican C and frigatebird C are in the pack, plus the seagull and biome spawns. **Test list: `QoL_BP/docs/PENDING.md`.**
-* **Pick a frilled lizard** (`images/frilled_lizards.gif`): A, B or C? And what does it do: wild and harmless until crowded, hostile, tameable?
-  **Your answer:**
 * **Ant variants:** pick A (fire ants), B (bullet ants) or C (honeypot ants): `images/ant_variants.gif`.
   **Your answer:**
 * **Test 2.24.0:** list at the top of `QoL_BP/docs/PENDING.md`.
