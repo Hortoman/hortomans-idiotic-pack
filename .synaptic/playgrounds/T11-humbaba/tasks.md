@@ -17,13 +17,13 @@ His request of 2026-12-23, tidied:
 
 ## Tasks
 
-- [x] T1 Three directions · `design/humbaba_sheet.py`, `images/humbaba_round1.png`
-- [x] T2 He picks · A, his own sheet (`images/refs_humbaba_phase1_2.jpg`), 2026-12-24
-- [ ] T3 Draw the phase 3 skull. His picture stays out of the repository
-- [ ] T4 Models of the three phases from one skeleton
-- [ ] T5 Talk the fight through with him
-- [ ] T6 Build, one phase at a time
-- [ ] T7 He tests it
+- [x] T11.1 Three directions · `design/humbaba_sheet.py`, `images/humbaba_round1.png`
+- [x] T11.2 He picks · A, his own sheet (`images/refs_humbaba_phase1_2.jpg`), 2026-12-24
+- [ ] T11.3 Draw the phase 3 skull. His picture stays out of the repository
+- [ ] T11.4 Models of the three phases from one skeleton
+- [ ] T11.5 Talk the fight through with him
+- [ ] T11.6 Build, one phase at a time
+- [ ] T11.7 He tests it
 
 ## Log
 

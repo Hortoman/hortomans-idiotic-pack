@@ -22,9 +22,10 @@ The memory of the pack. Chats forget; these files do not. Read this, then [tasks
 
 | He says | I do |
 |---|---|
-| `Ideas: …` | One row per idea in proposals. Build nothing. Answer with the list, one line each |
-| `Continue` | First open row in tasks that is not marked, its next unticked step. Only one step. If what is left needs him, mark the row `(him)`, remind him in one line and take the next. Nothing left: say so and offer three ideas |
+| `Ideas: …` | One row per idea in proposals, not built. Answer with the list, one line each. "Make", "fix" or "change" something that exists is an order, not an idea |
+| `Continue` | First open row in tasks that is not marked, its next unticked step. Only one step; a task without a folder is one step. If what is left needs him, mark the row `(him)`, remind him in one line and take the next. Nothing left: say so and offer three ideas |
 | `I tested this: …` | Works: one line in "Confirmed so far" of the [game tests](playgrounds/T3-game-tests/tasks.md), and tick it if the whole row is covered. Broken: a line there and a new row at the top of tasks. Detail worth keeping: the area's note. Not mentioned: still untested |
+| `I want a … mob` | A row in tasks and steps 1 to 3 of the [mob recipe](knowledge/building/mob-recipe.md). Building waits for his pick and its turn |
 | `Consolidate` | See below |
 
 The words do not have to be exact. If a message mixes ideas, results and orders, sort it first, tell him in two lines how I understood it, then do one of the orders. Without an order, build nothing.
@@ -33,12 +34,13 @@ The words do not have to be exact. If a message mixes ideas, results and orders,
 
 ## Before finishing anything
 
-1. Update its row or its `tasks.md`. `[x]` needs proof in the note, `[-]` needs a reason.
-2. Save what he decided or rejected in the area's note, with the date. A guess of mine is marked "my choice".
-3. Tell him what changed, what was not tested, and at most three things to try.
+1. Did the game change? Make a [release](knowledge/building/release-steps.md): he can only try what he can download. Changes of one answer share one version. Only notes changed: no release.
+2. Update its row or its `tasks.md`. `[x]` needs proof: for a step, the file or the mock test; for the row, his word that it works in the game. Until then the row is `(him)`. `[-]` needs a reason.
+3. Save what he decided or rejected in the area's note, with the date. A guess of mine is marked "my choice".
+4. Tell him what changed, what was not tested, and at most three things to try.
 
 **Running out of usage?** Stop editing, make the check pass, and write `HALF DONE:` in the task with what is done and what is missing.
 
 **Writing notes:** one fact lives in one place; short; dated. A note that no `_index.md` links does not exist. If something changes, replace the old text.
 
-**Task files:** brain
+**Task files:** brain. Work of several steps gets a folder `playgrounds/T<n>-<name>/tasks.md`; copy the shape of [the mantis](playgrounds/T2-mantis/tasks.md).

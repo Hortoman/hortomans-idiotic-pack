@@ -1,6 +1,6 @@
 # Tasks
 
-In order: `Continue` takes the first open row without a mark. `(him)` waits for the owner, `(later)` was postponed by him: skip both until he speaks of them, then take the mark off. `[ ]` open, `[x]` done with proof, `[-]` dropped with a reason. Ids are never reused.
+In order: `Continue` takes the first open row without a mark. `(him)` waits for the owner, `(later)` was postponed by him: skip both until he speaks of them, then take the mark off. `[ ]` open, `[x]` done with proof, `[-]` dropped with a reason. Ids are never reused; `T2.3` is step 3 in the folder of T2.
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
@@ -10,7 +10,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T4 | [ ] | `(him)` Questions only he can answer, one at a time | playgrounds/T4-questions/tasks.md | — | | 2026-12-26 |
 | T5 | [ ] | Trilobite: look A, wild only, no taming or riding | inline | — | | 2026-12-26 |
 | T6 | [ ] | Anomalocaris: look A, rideable swimmer | inline | — | | 2026-12-26 |
-| T7 | [ ] | Amblypygid and uropygid: all three looks of each. First [one question](../playgrounds/T4-questions/tasks.md): T9 | inline | — | | 2026-12-26 |
+| T7 | [ ] | Amblypygid and uropygid: all three looks of each. First [one question](../playgrounds/T4-questions/tasks.md): T4.9 | inline | — | | 2026-12-26 |
 | T8 | [ ] | Mars undead: husk and parched in broken spacesuits, look A | inline | — | | 2026-12-26 |
 | T9 | [ ] | `(later)` Ants: queen stuck, larvae not carried or fed, rideable soldier | inline | — | | 2026-12-26 |
 | T10 | [ ] | `(him)` Mars caves and ground. He asked to be reminded to order it | inline | — | | 2026-12-26 |
