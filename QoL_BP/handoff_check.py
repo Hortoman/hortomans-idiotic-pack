@@ -50,7 +50,7 @@ scripts = sorted(glob.glob(os.path.join(here, "scripts", "*.js")))
 for f in scripts:
     if f"| {os.path.basename(f)} |" not in modules: bad(f"{os.path.basename(f)} has no row in the module map")
 
-notes = [os.path.join(repo, "CLAUDE.md"), os.path.join(here, "HANDOFF.md"), os.path.join(here, "docs", "README.md")]
+notes = [os.path.join(repo, "CLAUDE.md"), os.path.join(repo, "TODO.md"), os.path.join(here, "HANDOFF.md"), os.path.join(here, "docs", "README.md")]
 notes += [f for f in glob.glob(os.path.join(brain, "**", "*.md"), recursive=True) if os.sep + "references" + os.sep not in f]
 for f in notes:
     name = os.path.relpath(f, repo)
