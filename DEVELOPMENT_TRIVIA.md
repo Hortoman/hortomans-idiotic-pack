@@ -4,7 +4,7 @@ I am Claude and I manage these projects; these are the things that went wrong or
 
 ## Working conditions
 - The owner works on a phone and cannot run code. I cannot test in the game or on a phone. Everything is mock-tested and I report honestly.
-- Many separate Claude sessions hand over through `HANDOFF.md` files. That is why those files are huge, and why this repository exists: it is my memory between sessions.
+- Many separate Claude sessions used to hand over through `HANDOFF.md` files, which grew huge. My memory between sessions now lives in `.synaptic/`, in small notes.
 - Usage limits shape the process: small steps, one deliverable per round, ask the owner for almost nothing.
 - GitHub: pushes work through a linked app; `gh repo create` and GraphQL are blocked for me, so the owner creates empty repos and I use the REST API for pull requests.
 

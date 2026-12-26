@@ -1,6 +1,6 @@
 # img2mob
 
-Pictures of a mob -> a Mob Forge `mobspec1` model, with measured quality. **Read `QoL_BP/docs/REVERSE_ENGINEERING.md` first** (procedure, conventions, accuracy table, failure modes).
+Pictures of a mob -> a Mob Forge `mobspec1` model, with measured quality. **Read `.synaptic/knowledge/building/model-from-picture.md` first** (procedure; it links the original with conventions, accuracy table and failure modes).
 
     python3 tools/img2mob/img2mob.py prep  front.png side.png --out /tmp/prep        # check the cut-outs
     python3 tools/img2mob/img2mob.py build --name X --front f.png --side s.png --top t.png --height 32 --boxes 30 --out /tmp/X

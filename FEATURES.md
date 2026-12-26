@@ -218,7 +218,7 @@ The seven pictures (the pig plus six drawn by me, since 2.21.0):
 
 ---
 
-## 4. Religion (Beta, off by default)
+## 4. Religion (Beta, on by default since 2.20.0)
 | Faith | Day buff (on its day) | Special |
 |---|---|---|
 | Atheist (default) | Wednesday: Haste | **double idiot points** |
@@ -258,7 +258,7 @@ Look straight down and sneak (or use a clock).
 | Stalk and crop harvest | cane, cactus, bamboo, kelp; right-click ripe crops to harvest and replant |
 | Auto refill | refills the held slot, food and broken tools |
 | Chest organiser (off) | sneak + empty hand stores what the chest already holds |
-| Fill tools (off) | 3 corners, up to 32 per side / 8192 volume |
+| Fill tools (on since 2.20.0) | 3 corners, up to 32 per side / 8192 volume |
 | Mob health bars | 4 s over mobs you hit, with Milk / Shear / Breed tags (aliens and lurkers included since 2.11.0; not lasers, idiots, the saucer or paintings) |
 | Maps | minimap, huge map, side view (crouch), sonar with ping, death trail, death coordinates |
 | Night vision (on), crossbow swap, durability warning, creeper leap (Beta) | |

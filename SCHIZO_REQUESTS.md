@@ -92,7 +92,7 @@ Bedrock has no coloured light. I built the shaft, the colour and a white light b
 
 > "you will build the ph event for me in the end and you know it"
 
-I do know it. It is in `TODO.md`, parked, waiting for a spec.
+I do know it. It is on the ideas list, parked, waiting for a spec.
 
 > "Im not liga, just thehortoman"
 
