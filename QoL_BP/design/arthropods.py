@@ -237,18 +237,19 @@ def paint(polys, W, Hh, S, mid, floor):
     im = Image.new("RGB", (W, Hh), (152, 188, 212)); d = ImageDraw.Draw(im); d.rectangle([0, Hh * 0.55, W, Hh], fill=(176, 146, 100))
     for _, p, col in sorted(polys, key=lambda q: -q[0]): d.polygon([(W / 2 - (x - mid) * S, Hh - 30 - (y - floor) * S) for x, y in p], fill=col, outline=col)
     return im
-def sheet(models, titles, out, head_parts, attack_label, manpos):
+def sheet(models, titles, out, head_parts, attack_label, manpos, extra=(), still=26, yaw=48, cview=(30, 14), shots=()):
     W, Hh, Hc = 560, 430, 470; font = ImageFont.load_default(size=19)
     def fit(polys_list, w, h):
         lo = np.min([bounds(p)[0] for p in polys_list], axis=0); hi = np.max([bounds(p)[1] for p in polys_list], axis=0)
         return min((w - 30) / (hi[0] - lo[0]), (h - 74) / (hi[1] - lo[1])), (lo[0] + hi[0]) / 2, lo[1]
     def full(m, names, t):
-        polys, Vm = m.pose(names, t, 48, 20); return polys + man(Vm, *manpos)
-    def close(m, names, t): return m.pose(names, t, 30, 14, head_parts)[0]
+        polys, Vm = m.pose(names, t, yaw, 20); return polys + man(Vm, *manpos)
+    def close(m, names, t): return m.pose(names, t, cview[0], cview[1], head_parts)[0]
     fits = [fit([full(m, ["walk"], 0) for m in models], W, Hh)] * 3
-    cfit = fit([close(m, ["attack"], 0.45) for m in models], W, Hc - 40)
+    cfit = fit([close(m, ["attack"], t) for m in models for t in (0.0, 0.3, 0.45, 0.6)], W, Hc - 40)
     frames = []
     plan = [(["walk"], "walking", i * 0.06) for i in range(20)] + [(["walk", "attack"], attack_label, i * 0.06) for i in range(24)]
+    for names, label, n in extra: plan += [(names, label, i * 0.05) for i in range(n)]
     for names, label, t in plan:
         im = Image.new("RGB", (W * 3, Hh + Hc + 40), (24, 20, 24)); d = ImageDraw.Draw(im)
         for i, m in enumerate(models):
@@ -257,7 +258,8 @@ def sheet(models, titles, out, head_parts, attack_label, manpos):
             im.paste(top, (i * W, 40)); im.paste(bot, (i * W, 40 + Hh)); d.text((i * W + 10, 10), titles[i], fill=(240, 240, 240), font=font)
         for x in (W, 2 * W): d.line([x, 0, x, im.height], fill=(24, 20, 24), width=4)
         d.line([0, 40 + Hh, im.width, 40 + Hh], fill=(24, 20, 24), width=4); frames.append(im)
-    frames[26].save(out.replace(".gif", "_still.png")); pal = frames[26].quantize(colors=230)
+    frames[still].save(out.replace(".gif", "_still.png")); pal = frames[still].quantize(colors=240)
+    for i, path in shots: frames[i].save(path)
     q = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in frames]
     q[0].save(out, save_all=True, append_images=q[1:], duration=70, loop=0); print("made", out)
 def main():

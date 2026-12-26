@@ -21,7 +21,7 @@ class Sheet:
         assert y + th <= self.h, "texture sheet too small"
         return x, y
     def put(self, x, y, c): 
-        if 0 <= x < self.w and 0 <= y < self.h: self.px[x, y] = tuple(c) + (255,)
+        if 0 <= x < self.w and 0 <= y < self.h: self.px[x, y] = tuple(c) if len(c) == 4 else tuple(c) + (255,)   # 4 = see-through texels (mantis wings)
 
 def faces(u, v, w, h, d):
     """box-UV layout rectangles (x, y, w, h) of the six faces; `front` is the -z face (north)"""

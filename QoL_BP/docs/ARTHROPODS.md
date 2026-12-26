@@ -6,6 +6,9 @@
 ## 2.27.0: built
 His picks: queen 2 without crown (in the pack); ALL solifuge colours as random variants. Solifuge: 40 HP, speed 0.34, bite 4; tame = 3 thrown raw meats while you stand still; tap to ride, crouch+tap wait/follow; bites monsters in front while ridden, and whatever you hit. Desert, mesa, savanna. Untested in game.
 
+## Round 2 (2026-12-26): scorpion + mantis DESIGNS, waiting for his picks
+`design/arthropods2.py` -> `images/scorpion_options.gif` (A emperor, B fat-tail, C obsidian) and `images/mantis_options.gif` (A green hunter, B dead leaf, C devil's flower; female and male; walk, strike, double jump). Nothing of these is in the pack. Then: build with behaviours; soldier-ant riding; anomalocaris + trilobite designs.
+
 ## The spec (his words, tidied)
 All three: aggressive, tameable, mountable, attack while mounted.
 * **Solifuge:** giant, very fast (like a maxed horse), attacks quickly with its jaws.
