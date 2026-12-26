@@ -1,0 +1,21 @@
+---
+description: "Index of how things are made: mobs, releases, traps, tests, code"
+type: moc
+status: active
+updated: "2026-12-26"
+tags: [building]
+---
+
+# Building
+
+**Mobs, the heart of the pack**
+- [mob recipe](mob-recipe.md): from an idea to a living mob, step by step, and how the recipe improves. **Start here for any mob**
+- Pieces already solved, to combine: [grab and sting](piece-grab-sting.md) · [jaws](piece-jaws.md) · [wings](piece-wings.md) · [shooting and flying](piece-shoot-fly.md) · [mount](piece-mount.md) · [taming](piece-taming.md) · [colour variants](piece-variants.md)
+- [model from picture](model-from-picture.md): turning his photo or drawing into boxes
+- [Mob Forge](mob-forge.md): his mob editor, a separate project, and the file both share
+
+**Code and releases**
+- [release steps](release-steps.md): everything a new version needs
+- [module map](module-map.md): what each script does. Read the row before touching the file
+- [Bedrock traps](bedrock-traps.md): what fails silently in the game
+- [testing](testing.md): what can be checked from here and what cannot

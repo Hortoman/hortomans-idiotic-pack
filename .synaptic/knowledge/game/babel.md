@@ -1,0 +1,30 @@
+---
+description: "The Tower of Babel: how it generates, the pit, floors, houses, and the traps that cost most"
+type: knowledge
+status: active
+updated: "2026-12-26"
+tags: [game, babel]
+---
+
+# The Tower of Babel
+
+His rule here: **concept, architecture and inspiration win; exact numbers do not matter.** Ancient, huge, calm, wet, green, gilded: a stepped tower rising from a square hole, with water, gardens and terraces (ziggurats, Bruegel, Chand Baori).
+
+- **Size:** 192 wide, from bedrock to the build limit, 38 storeys, a pit of 13 steps. Numbers live as parameters in `babel_calc.py`.
+- **How it appears (2.13.0):** generates with the world in new plains, desert and savanna: nine pieces, only the solid blocks. The script finds it by its gold crown and digs the pit layer by layer, carrying the surface down, while somebody is within 220 blocks. Around it, some 60 houses you enter by the roof.
+- **Inside:** six kinds of floor by size: pillared halls, labyrinth, catacombs, trial chambers, vaults, nook. 481 rooms, filled with mobs and chests when you come near, harder as you climb.
+- **Menu:** Cheats > Babel: build it here, where is it, drain the water.
+- **Next there:** the arena of [Humbaba](../../playgrounds/T11-humbaba/tasks.md).
+
+## Learned the hard way
+
+- Generation places blocks but **does not dig**: air in a generated piece leaves the ground. A script placing the same piece does dig.
+- `/locate` never finds custom structures.
+- Changes to structures only reach new chunks. Old towers stay as they were.
+- Underground water filled stairs and slabs: `ignore_waterlogging` plus sealing the walls (2.16.0).
+- The structure files (about 325 MB) are not in git: `cd QoL_BP && python3 babel_gen.py`.
+- `babel_pit.js` and `babel_rooms.js` are generated. Never edit them by hand.
+
+**Tested in game:** generation, pit, waterfall and pavilion of the 2.2 versions (2026-12-19). After the 2.13.0 change he reported water columns and badly placed houses; fixed in 2.16.0, not confirmed.
+
+Original, with inspirations, walk-through, floor table and research: [BABEL](../../references/raw/2026-12-26/docs/BABEL.md)

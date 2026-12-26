@@ -1,0 +1,41 @@
+---
+description: "What fails silently in Bedrock and in script API 2.x, learned by breaking it"
+type: lesson
+status: active
+updated: "2026-12-26"
+tags: [building, bedrock]
+---
+
+# Bedrock traps
+
+The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or newer. Mars and the pouch need game 26.50. Notes that say 1.17.0 are old.
+
+**API 2.x**
+- `isValid` is a property, not a function.
+- `applyKnockback({x, z}, vertical)`: two arguments, not four.
+- `world.playSound` no longer exists. `player.playSound` stays where it started; music that follows the player is `playMusic`.
+- Forms (`ModalFormData`) take option objects.
+- **Nothing may touch `world` while the pack loads**, or the whole pack dies. `tests/load_test.mjs` watches it.
+- Scripts cannot: make a player swing, set a mob's target, make a mob walk to a place, or act before damage is done. The ways round are in `ants.js` and `mounts.js`.
+
+**Entities**
+- Removing a component group removes its components: never leave `movement` only in a "waiting" group.
+- A bone's turn about Y and Z is the **opposite** in the game to the old previews. `design/pose.py` fixes it. X is right: positive looks down.
+- The front of a mob is -z. Which side is its right is written two ways: +x in the old kit document, -x in `design/pose.py`, which was checked against vanilla mobs. Trust `pose.py`.
+- An add-on cannot add new paintings or totems: use an entity, or repaint the vanilla one.
+
+**World**
+- Generated structures do not dig: air leaves the ground. New structures need new chunks. `/locate` does not find them.
+- Scripts can only build in loaded chunks: ticking areas first.
+- A powered iron trapdoor stands upright: shut.
+- Dimensions are registered only when the world starts, and are empty.
+- An item file with a repeated identifier breaks silently. Recipes go in three formats (`make_recipes.py`).
+
+**Style of the code**
+- Every feature fails alone: `try/catch` and `warnOnce(tag, e)`. One feature must never take down the rest.
+- A new setting: default in `config.js`, its own switch in `menu.js`. A deleted one is removed in `getCfg`.
+- Count ticks with a counter, not `tick % N`.
+- **Generated files are never edited by hand:** `babel_pit.js`, `babel_rooms.js`, `mars_data.js`, `hud_screen.json`. Edit their generator.
+- `slice.js:paint` looks unused but the tests need it.
+
+If something still fails without a reason, the game's own list says it: Settings > Creator > Content Log. Ask him for **one** screenshot, once.

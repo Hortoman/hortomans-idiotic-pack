@@ -1,0 +1,33 @@
+---
+description: "Index of the game notes, one per area"
+type: moc
+status: active
+updated: "2026-12-26"
+tags: [game]
+---
+
+# Game
+
+Numbers players see live in `FEATURES.md`; these notes keep decisions, limits and test results.
+
+**Creatures**
+- [arthropods](arthropods.md): solifuge, scorpion, mantis, trilobite, anomalocaris, amblypygid, uropygid: looks, damage, taming, picks
+- [ants](ants.md): colony, queen, anthills, event, what is left for later
+- [birds](birds.md): pelican and frigatebird (flying chests), seagull
+- [lizards](lizards.md): Komodo dragon and Spitter
+- [kangaroo](kangaroo.md): the pouch room and its limits
+- [lurkers and idiots](lurkers-idiots.md): tree lurker, rock troll, devil's horse, idiots
+- [aliens](aliens.md): the three aliens, their towns, taming, War of the Worlds
+- [rom](rom.md): Rom and Moonside Lake, only planned
+
+**Places**
+- [mars](mars.md): the flat map, the Tomb of the Iron Pharaoh, travel, what is next
+- [babel](babel.md): the tower, the pit, floors, houses, how it generates
+
+**Things and rules**
+- [guns](guns.md): laser guns, shotguns, postal cat, coltan, the Martian Beacon
+- [chainsword](chainsword.md): how it flies, and the rope swing idea
+- [religion](religion.md): faiths, calendar, circumcision, items, rules that must not break
+- [events](events.md): random and daily events, the idiot meter, paintings and necklace
+- [tools and maps](tools-maps.md): quality-of-life tools, maps, colours, menus
+- [event ideas](event-ideas.md): names and small ideas that wait

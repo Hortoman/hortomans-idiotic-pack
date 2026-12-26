@@ -1,0 +1,49 @@
+---
+description: "Giant arthropods: what each one does, damage, taming, his picks and what he tested"
+type: knowledge
+status: active
+updated: "2026-12-26"
+tags: [game, mobs]
+---
+
+# Giant arthropods
+
+Style he asked for: realistic, crude, terrifying. Special care with the solifuge's jaws, the scorpion's pincers, the mantis' forelimbs and wings. All are weak to Bane of Arthropods (family `arthropod`, like the ants and the devil's horse).
+
+| Animal | State | Looks |
+|---|---|---|
+| Solifuge | in the pack since 2.27.0 | three colours, random, one body |
+| Scorpion | in the pack since 2.28.0 | C, three colours |
+| Mantis | [next](../../playgrounds/T2-mantis/tasks.md) | head 1, three colours |
+| Trilobite | to build (T5) | A |
+| Anomalocaris | to build (T6) | A |
+| Amblypygid, uropygid | to build (T7) | all three of each |
+
+He made the last picks on 2026-12-26 from the pictures `images/*_options.gif`. Designs: `design/arthropods.py`, `arthropods2.py`, `arthropods3.py`.
+
+## What each one does
+
+- **Solifuge:** 40 health, very fast. Chews, 3 per jaw closing, about two bites a second; lunge 10, quick and short. Desert, mesa, savanna.
+- **Scorpion:** very tanky and heavy. Pincers grab what is weaker than it; on bigger things they only hurt, 6. The sting is weaker, 3, and poisonous.
+- **Trilobite:** wild only, no taming, no mount. Turtle-sized flat slab, painted with a detailed texture and spines.
+- **Anomalocaris:** body segments wave like a dolphin, two pairs of fins per segment. Flies in water like an elytra; the use button is a rocket-like boost with a beat of the fins. In the air it keeps its momentum but cannot gain any.
+- **Amblypygid:** grabs like the scorpion, smaller body, huge splayed legs, climbs, not very powerful.
+- **Uropygid:** same grab, more damage than scorpion and amblypygid; second attack shoots poison particles like a poison potion.
+- **Soldier ant as a mount:** small grab, climbs walls while ridden. Waits with the [ants](ants.md).
+
+## Taming
+
+- Solifuge: throw raw meat and stand still, three times. **My choice; he never commented on it.** Tap rides, crouch + tap waits or follows.
+- Scorpion: at night, soul lantern in hand, three spider eyes. **My choice.**
+- Anomalocaris: idea only: raw fish, under water, three times.
+
+## Tested in game
+
+- Solifuge: he rode it on 2.27.0. What he said led to the attack and use buttons, faster turning and the waiting fix of 2.28.0.
+- Scorpion, 2.28.0 (2026-12-26): the sting seems broken. Task T1. Lead, from reading the code: while ridden, the use button does nothing at all, not even the animation, if no victim is within reach in front, and nothing tells you about its 3 second pause (`tail` in `scripts/mounts.js`, `sting` in `scripts/scorpion.js`). Not proven to be what he saw.
+
+## Not researched
+
+Climbing walls with a rider is the riskiest; then the double jump in the air. Check before building.
+
+Original: [ARTHROPODS](../../references/raw/2026-12-26/docs/ARTHROPODS.md)
