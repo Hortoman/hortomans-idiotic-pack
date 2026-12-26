@@ -109,9 +109,9 @@ def wing(b, s, col, vein, mark, ragged, seed):
     side = [" " * d] * h
     return [dict(face="top", rows=rows, pal=pal), dict(face="bottom", rows=rows, pal=pal), dict(face="front", rows=blank, pal=pal), dict(face="back", rows=blank, pal=pal), dict(face="left", rows=side, pal=pal), dict(face="right", rows=side, pal=pal)]
 
-def mantis(k, L, sex):
+def mantis(k, L, sex, head_fn=None):
     fem = sex == "female"; K = 1.0 if fem else 0.68; thin = 1.0 if fem else 0.72
-    b = B(f"mantis_{k}_{sex}", 512, ord(k) * 419 + fem); body, belly, dark, mark = L["body"], L["belly"], L["dark"], L["mark"]
+    b = B(f"mantis_{k}_{sex}", 512, ord(k[0]) * 419 + fem); body, belly, dark, mark = L["body"], L["belly"], L["dark"], L["mark"]
     def q(*v): return [round(a * K, 2) for a in v]
     def sz(*v): return [max(1, round(a * K)) for a in v]
     def cu(o, s, col, **kw): return b.c(q(*o), sz(*s), col, **kw)
@@ -132,18 +132,20 @@ def mantis(k, L, sex):
         neck += [cu((sx, yy - 1, zz - 1), (1, 1, 2), dark) for sx in (-w / 2 - 1, w / 2)]
         if L["frill"] and i in (3, 4, 5): neck += [cu((sx, yy - 1.5, zz - 1.5), (4, 1, 3), L["belly"]) for sx in (-w / 2 - 4, w / 2)]
     b.bone("neck", "body0", q(*p0), neck)
-    # head: an inverted triangle, bulging eyes at the corners, jaws below
-    hy, hz = 48, -20
-    head = [cu((-7, hy, hz), (14, 4, 6), body), cu((-5, hy - 2.5, hz), (10, 3, 6), body), cu((-3, hy - 5, hz), (6, 3, 5), body), cu((-1.5, hy + 4, hz + 1), (3, 2, 4), dark)]
-    for sx in (-10.5, 5.5): head += [cu((sx, hy - 0.5, hz - 1.5), (5, 6, 6), L["eye"], grain=8), cu((sx + 2, hy + 1.5, hz - 2), (2, 2, 1), BLACK, grain=4)]
-    head += [cu((x, hy + 4.2, hz - 0.4), (1, 1, 1), mark) for x in (-2, 0, 1)]
-    if L["crest"]: head += [cu((-1, hy + 6, hz + 2), (2, 5, 2), body), cu((-0.5, hy + 11, hz + 2), (1, 4, 1), dark)]
-    b.bone("head", "neck", q(0, hy, hz + 5), head, [8, 0, 0])
-    for sd, nm in ((-1, "R"), (1, "L")):
-        x = sd * 2
-        b.bone("jaw" + nm, "head", q(x, hy - 4, hz), [cu((x - 1.5, hy - 8, hz - 2), (3, 4, 3), dark), cu((x - 0.5 - sd, hy - 10, hz - 2), (2, 3, 2), BLACK), cu((x - 0.5, hy - 7, hz - 3), (1, 2, 1), TOOTH)])
-        a0 = (sd * 2 * K, (hy + 5) * K, (hz + 1) * K); a1 = (sd * 8 * K, (hy + 19) * K, (hz - 6) * K); a2 = (sd * 12 * K, (hy + 20) * K, (hz - 18) * K)
-        b.bone("antenna" + nm, "head", a0); b.seg("scape" + nm, "antenna" + nm, a0, a1, 1, dark); b.seg("whip" + nm, "antenna" + nm, a1, a2, 1, dark)
+    if head_fn: head_fn(b, L, K, cu, q)
+    else:
+        # head: an inverted triangle, bulging eyes at the corners, jaws below
+        hy, hz = 48, -20
+        head = [cu((-7, hy, hz), (14, 4, 6), body), cu((-5, hy - 2.5, hz), (10, 3, 6), body), cu((-3, hy - 5, hz), (6, 3, 5), body), cu((-1.5, hy + 4, hz + 1), (3, 2, 4), dark)]
+        for sx in (-10.5, 5.5): head += [cu((sx, hy - 0.5, hz - 1.5), (5, 6, 6), L["eye"], grain=8), cu((sx + 2, hy + 1.5, hz - 2), (2, 2, 1), BLACK, grain=4)]
+        head += [cu((x, hy + 4.2, hz - 0.4), (1, 1, 1), mark) for x in (-2, 0, 1)]
+        if L["crest"]: head += [cu((-1, hy + 6, hz + 2), (2, 5, 2), body), cu((-0.5, hy + 11, hz + 2), (1, 4, 1), dark)]
+        b.bone("head", "neck", q(0, hy, hz + 5), head, [8, 0, 0])
+        for sd, nm in ((-1, "R"), (1, "L")):
+            x = sd * 2
+            b.bone("jaw" + nm, "head", q(x, hy - 4, hz), [cu((x - 1.5, hy - 8, hz - 2), (3, 4, 3), dark), cu((x - 0.5 - sd, hy - 10, hz - 2), (2, 3, 2), BLACK), cu((x - 0.5, hy - 7, hz - 3), (1, 2, 1), TOOTH)])
+            a0 = (sd * 2 * K, (hy + 5) * K, (hz + 1) * K); a1 = (sd * 8 * K, (hy + 19) * K, (hz - 6) * K); a2 = (sd * 12 * K, (hy + 20) * K, (hz - 18) * K)
+            b.bone("antenna" + nm, "head", a0); b.seg("scape" + nm, "antenna" + nm, a0, a1, 1, dark); b.seg("whip" + nm, "antenna" + nm, a1, a2, 1, dark)
     # ---- raptorial forelimbs: long hip, a thick spined thigh and a folding saw-blade shin ending in a hook
     for sd, nm in ((-1, "R"), (1, "L")):
         hip = np.array((sd * 4, 37, -11)) * K; low = np.array((sd * 8, 24, -20)) * K; wrist = np.array((sd * 8, 37, -34)) * K
@@ -176,7 +178,7 @@ def mantis(k, L, sex):
         for tag, w, l_, col, yy in (("fore", 7, ln, body, 27.6), ("hind", 11 if fem else 12, ln - 5, L["memb"], 27.0)):
             s = [max(2, round(w * K)), 1, max(4, round(l_ * K))]
             x0 = sd * 0.5 * K if sd > 0 else -s[0] - 0.5 * K
-            cube = A.cube([x0, yy * K + (0.15 if sd > 0 else 0), -2 * K], s, col, wing(b, s, col, L["vein"], mark, L["frill"], ord(k) + len(tag) + sd))
+            cube = A.cube([x0, yy * K + (0.15 if sd > 0 else 0), -2 * K], s, col, wing(b, s, col, L["vein"], mark, L["frill"], ord(k[0]) + len(tag) + sd))
             b.bone(tag + nm, "body0", q(sd * 2, 27, -1), [cube], [-3, sd * (1 if tag == "fore" else -2), 0])
     w_ = 1.2; walk = A.walk(4, 16, w_, 3 * K, False)
     walk["bones"].update({"neck": {"rotation": A.keys(w_, lambda p: (2 * A.S_(p), 3 * A.S_(p), 0))}, "head": {"rotation": A.keys(w_, lambda p: (0, 16 * A.S_(p), 0))}})

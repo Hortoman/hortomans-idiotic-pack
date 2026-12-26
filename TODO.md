@@ -36,6 +36,14 @@ How this works: every pending feature, task and question lives here. Write your 
   **Your answer / results:**
 * **Test 2.28.0** (riding controls, scorpion, spitter; the whole pack changed script system): top of `QoL_BP/docs/PENDING.md`.
   **Your answer / results:**
+* **Pick a mantis head** (1, 2 or 3), `images/mantis_heads.gif`. All three colours are locked in.
+  **Your answer:**
+* **Pick an amblypygid** (A, B, C), `images/amblypygid_options.gif`. **Uropygid** (A, B, C), `images/uropygid_options.gif`.
+  **Your answer:**
+* **Pick an anomalocaris** (A, B, C), `images/anomalocaris_options.gif`. **Trilobite** (A, B, C), `images/trilobite_options.gif`.
+  **Your answer:**
+* **Pick the Mars spacesuits:** husk `images/mars_husk_options.gif`, parched `images/mars_parched_options.gif` (A, B, C each, or all three as variants).
+  **Your answer:**
 * **Ants, noted and left for later (your words):** the queen does not move; workers do not carry larvae to cells and feed them; riding soldier ants.
 * DONE: 2.28.0, scorpion C in three colours, attack/use buttons, faster turning, wait bug, spitter.
 * Humbaba is postponed (your words: "humbaba later"). Until he exists the Broken Hilt comes from Cheats > Give items.

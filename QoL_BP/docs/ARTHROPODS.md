@@ -34,3 +34,6 @@ Wall climbing while a player rides is the riskiest item; then attacks by a ridde
 * **Trilobite is a wild animal only** (no mount, no taming).
 * New designs wanted: **amblypygid** (scorpion-strength grab, smaller body, huge splayed legs, climbs, not very powerful) and **uropygid** (same grab, more damage than scorpion and amblypygid, second attack a poison particle shot like the poison potion).
 * **Anomalocaris:** body segments that undulate like a dolphin, two pairs of fins per segment; flies like an elytra in water, the use button is a rocket-like boost with a beat of the fins; in air momentum carries but cannot be gained.
+
+## Round 3 DESIGNS (preview only, waiting for picks)
+`design/arthropods3.py`: mantis heads 1-3 (all three mantis colours are chosen), amblypygid A-C, uropygid A-C, slab trilobite A-C (painted 32x44 plate; scale to turtle size in game), anomalocaris A-C. `design/mars_undead.py`: broken spacesuits A-C for husk and parched (only the suit is ours; the faces in the preview are stand-ins for the vanilla mob). Images: `images/*_options.gif`, `images/mantis_heads.gif`.
