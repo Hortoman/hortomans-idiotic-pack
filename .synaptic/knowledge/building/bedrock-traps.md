@@ -21,7 +21,7 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 **Entities**
 - Removing a component group removes its components: never leave `movement` only in a "waiting" group.
 - A bone's turn about Y and Z is the **opposite** in the game to the old previews. `design/pose.py` fixes it. X is right: positive looks down.
-- The front of a mob is -z. Which side is its right is written two ways: +x in the old kit document, -x in `design/pose.py`, which was checked against vanilla mobs. Trust `pose.py`.
+- The front of a mob is -z. Which side is its right is written two ways: +x in the old kit document, -x in `design/pose.py`, which was checked against vanilla mobs. I trust `pose.py` (my choice; the game has not settled it).
 - An add-on cannot add new paintings or totems: use an entity, or repaint the vanilla one.
 
 **World**

@@ -16,4 +16,4 @@ From the scorpion, `scripts/scorpion.js`. For the amblypygid, uropygid and soldi
 - **Animation:** a flag on the entity (`qol:strike`, `qol:sting`) that the script raises and lowers. The model needs bones `tail`, `bulb`, `sting`.
 - To reuse: pass the limits as numbers per mob; do not copy the file.
 
-**State:** the sting seems broken in the game (task T1). Fix it before reusing it.
+**State:** the sting fails in the game (task T1). Fix it before reusing it.

@@ -15,6 +15,7 @@
 - [ ] T5 Solifuge taming with thrown meat is my choice. Keep it? See [arthropods](../../knowledge/game/arthropods.md)
 - [ ] T6 My choices in the guns (2.22.0): shotgun recipe, alien damage at half a heart, the cat is used up. Keep them?
 - [ ] T7 A Christian has no way to stop being one. He said he will decide it: do not ask, wait
+- [ ] T9 Amblypygid and uropygid: he wants all three looks of each, but he also said colours share one body. Are A, B and C three colours on the body he likes best, or three different animals? I recommend one body
 - [-] T8 Atheist observance act · dropped: he decided on 2026-12-18 that it will not exist; an older list kept asking
 
 ## Log

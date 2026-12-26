@@ -5,7 +5,7 @@
 ## Specs
 
 - S1: when he says "I am going to test", give him the **first three** open rows in his words, not the whole list. The rest only if he asks for all.
-- S2: when he answers, one line under "Confirmed so far", the detail in the area's note ("Tested in game"), and tick here. What he does not mention stays open.
+- S2: when he answers, one line under "Confirmed so far". Tick a row only when all of it is covered; otherwise leave in the row what is missing. What he does not mention stays open.
 - S3: a new release adds its checks to the row of its area; it never adds a second list.
 - S4: best in a new world or unexplored land: ores, towns, Babel and anthills only appear in new ground. Everything can be spawned or given from the menu, Cheats.
 
@@ -19,7 +19,7 @@
 
 - [ ] T1 **The move to the new script system (2.28.0), first of all.** Does the menu open, do its switches and sliders save? Has anything that used to work died? Knockback of tree lurker and shotgun, saucer sounds
 - [ ] T2 **Riding (solifuge, scorpion).** Reins appear? Attack button attacks, use button lunges or stings, and it really moves? Turns fast without jitter? Crouch + tap waits, again follows? Several colours?
-- [ ] T3 **Scorpion.** Grabs a pig, crushes a golem? Tamed at night with a soul lantern in hand and 3 spider eyes? Does the tail cover the view? *The sting: he says it seems broken, see T1 in the task list*
+- [ ] T3 **Scorpion.** Grabs a pig, crushes a golem? Tamed at night with a soul lantern in hand and 3 spider eyes? Does the tail cover the view? *The sting fails: T1 in the task list*
 - [ ] T4 **Lizards.** Spitter: frill only when it spits, green spit visible, poison and blindness? Komodo: chases, legs right, poison bite?
 - [ ] T5 **Ants.** Worker and soldier red, walking, biting? Queen on six legs, eats, hits back, lays eggs that hatch? Bane of Arthropods hurts more? Nearest anthill (Cheats > Trigger events): natural mound, starts the event at about 14 blocks, pheromone opens the nest?
 - [ ] T6 **Birds, the part not confirmed.** Crouch + tap opens 27 slots? Sack fills and empties? Waiting bird comes down to the ground? Everything drops when it dies? Seagull takes the food in its bill and eats it after about 3 seconds?

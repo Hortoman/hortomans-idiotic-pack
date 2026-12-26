@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Package health check for the QoL Toolkit. Run it before and after every change:  python3 handoff_check.py
-(Works from the pack folder; looks for the resource pack next to it as ../QoL_RP.)
+(Needs the whole repository: the resource pack, CHANGELOG.md and .synaptic/ are next to this folder. It does not work on the .mcaddon alone.)
 
 Checks: versions agree in every manifest place, CHANGELOG.md's newest entry matches that version (if not,
 somebody changed the package without documenting it), every script has its row in the module map of the brain

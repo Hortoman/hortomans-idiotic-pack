@@ -23,11 +23,11 @@ The memory of the pack. Chats forget; these files do not. Read this, then [tasks
 | He says | I do |
 |---|---|
 | `Ideas: …` | One row per idea in proposals. Build nothing. Answer with the list, one line each |
-| `Continue` | First open row in tasks, its next unticked step. Only one step |
-| `I tested this: …` | Works: write it in the area's note under "Tested in game", tick the test. Broken: new row at the top of tasks. Not mentioned: still untested |
+| `Continue` | First open row in tasks that is not marked, its next unticked step. Only one step. If what is left needs him, mark the row `(him)`, remind him in one line and take the next. Nothing left: say so and offer three ideas |
+| `I tested this: …` | Works: one line in "Confirmed so far" of the [game tests](playgrounds/T3-game-tests/tasks.md), and tick it if the whole row is covered. Broken: a line there and a new row at the top of tasks. Detail worth keeping: the area's note. Not mentioned: still untested |
 | `Consolidate` | See below |
 
-The words do not have to be exact. If a message mixes ideas, results and orders, sort it first, tell him in two lines how I understood it, then build one thing.
+The words do not have to be exact. If a message mixes ideas, results and orders, sort it first, tell him in two lines how I understood it, then do one of the orders. Without an order, build nothing.
 
 **Consolidate:** put what came up in this chat where it belongs (decision or rejection in its note, idea in proposals, step in its task), merge what is written twice, and check the "Lessons waiting" of the [mob recipe](knowledge/building/mob-recipe.md). Finish with three lines: done, next, to test.
 

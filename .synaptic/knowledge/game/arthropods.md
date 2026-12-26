@@ -17,7 +17,7 @@ Style he asked for: realistic, crude, terrifying. Special care with the solifuge
 | Mantis | [next](../../playgrounds/T2-mantis/tasks.md) | head 1, three colours |
 | Trilobite | to build (T5) | A |
 | Anomalocaris | to build (T6) | A |
-| Amblypygid, uropygid | to build (T7) | all three of each |
+| Amblypygid, uropygid | to build (T7) | all three of each; one body or three is [still a question](../../playgrounds/T4-questions/tasks.md) |
 
 He made the last picks on 2026-12-26 from the pictures `images/*_options.gif`. Designs: `design/arthropods.py`, `arthropods2.py`, `arthropods3.py`.
 
@@ -40,7 +40,7 @@ He made the last picks on 2026-12-26 from the pictures `images/*_options.gif`. D
 ## Tested in game
 
 - Solifuge: he rode it on 2.27.0. What he said led to the attack and use buttons, faster turning and the waiting fix of 2.28.0.
-- Scorpion, 2.28.0 (2026-12-26): the sting seems broken. Task T1. Lead, from reading the code: while ridden, the use button does nothing at all, not even the animation, if no victim is within reach in front, and nothing tells you about its 3 second pause (`tail` in `scripts/mounts.js`, `sting` in `scripts/scorpion.js`). Not proven to be what he saw.
+- Scorpion, 2.28.0 (2026-12-26): the sting does not work well. Task T1. Lead, from reading the code: while ridden, the use button does nothing at all, not even the animation, if no victim is within reach in front, and nothing tells you about its 3 second pause (`tail` in `scripts/mounts.js`, `sting` in `scripts/scorpion.js`). Not proven to be what he saw.
 
 ## Not researched
 
