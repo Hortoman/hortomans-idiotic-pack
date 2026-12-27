@@ -14,9 +14,9 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T18 | [ ] | `(him)` Chupacabra, three colours (2.31.0), waits for his test | inline | — | | 2026-12-27 |
 | T19 | [ ] | `(him)` Claw giants, three colours each (2.31.0), waits for his test | inline | — | | 2026-12-27 |
 | T20 | [ ] | `(him)` Claw hunters, three colours each (2.31.0), waits for his test | inline | — | | 2026-12-27 |
-| T21 | [ ] | Small shrew: three realistic looks first | inline | — | | 2026-12-27 |
-| T22 | [ ] | Jaekelopterus, rideable water mount: three realistic looks first | inline | — | | 2026-12-27 |
-| T23 | [ ] | Smaller wild spiny sea scorpion: three realistic looks first | inline | — | | 2026-12-27 |
+| T21 | [ ] | `(him)` Pick a colour: shrew | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
+| T22 | [ ] | `(him)` Pick a colour: Jaekelopterus, rideable water mount | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
+| T23 | [ ] | `(him)` Pick a colour: spiny sea scorpion, smaller and wild | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
 | T9 | [ ] | Ants rethought: no entrance block, nests generate by themselves, the event is a raid; the queen does not move | playgrounds/T9-ants/tasks.md | — | | 2026-12-27 |
 | T10 | [ ] | `(him)` Mars caves and ground. He asked to be reminded to order it | inline | — | | 2026-12-26 |
 | T3 | [ ] | `(him)` Tests only he can do, all together on the day he chooses | playgrounds/T3-game-tests/tasks.md | — | | 2026-12-27 |
