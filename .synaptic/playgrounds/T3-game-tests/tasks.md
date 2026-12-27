@@ -23,7 +23,7 @@
 - [ ] T3.2 **Riding (solifuge, scorpion).** Reins appear? Attack button attacks, use button lunges or stings, and it really moves? Turns fast without jitter? Crouch + tap waits, again follows? Several colours?
 - [ ] T3.3 **Scorpion.** Grabs a pig, crushes a golem? Tamed at night with a soul lantern in hand and 3 spider eyes? Does the tail cover the view? *The sting fails: task T1*
 - [x] T3.4 **Lizards** · works, 2026-12-27
-- [-] T3.5 **Ants** · broken, 2026-12-27: test again after T9
+- [-] T3.5 **Ants** · broken, 2026-12-27: replaced by T3.26
 - [ ] T3.6 **Pelican and waiting birds.** Crouch + tap opens 27 slots? Sack fills and empties? Waiting bird comes down to the ground? Everything drops when it dies? *The seagull works.*
 - [x] T3.7 **Guns** · works, 2026-12-27
 - [x] T3.8 **Kangaroo** · works, 2026-12-27. Its risky details: T3.19
@@ -50,6 +50,8 @@
 - [ ] T3.24 **2.33.0.** Anomalocaris: fins wave, tame with fish, steer by looking, boost visibly faster, does the seat fit?
 
 - [ ] T3.25 **2.34.0.** Small gliders near trees or cliffs: do they glide smoothly, cling flat to the wall (belly in, head up), climb, and take off when you walk up?
+
+- [ ] T3.26 **2.35.0 ants** (new land). Mound with an open stair? Can you walk down, is there a queen and does she stroll? Does a raid come (Cheats > Trigger My ANTagonist)? Cheats > Raise an anthill here for a quick look.
 
 ## Log
 

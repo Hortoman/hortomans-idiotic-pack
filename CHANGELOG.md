@@ -1,4 +1,5 @@
 # Changelog
+- **2.35.0**: the anthill entrance block is gone: anthills are mounds with a stair down, and their nest digs and fills itself; My ANTagonist is now an ant raid that starts by itself, with no anthill; the queen walks. Untested in game.
 - **2.34.0**: sharovipteryx and microraptor no longer fly: they glide between walls and raised blocks, cling, and climb back up. Untested in game.
 - **2.33.0**: Anomalocaris (look A): rideable swimmer with a boost on the reins; its claws no longer come apart. Untested in game.
 - **2.32.0**: brown shrew, Jaekelopterus (rideable water mount) and Mixopterus (wild spiny sea scorpion); the Hatzegopteryx pouch is double-chest size, opened by crouch + tap holding a chest. Untested in game.

@@ -1,5 +1,3 @@
-tile.qol:anthill_entrance.name=Anthill Entrance
-entity.qol:anthill_label.name=Anthill
 tile.qol:larval_cell.name=Larval Cell
 item.qol:larva=Ant Larva
 item.qol:pheromone=Ant Pheromone

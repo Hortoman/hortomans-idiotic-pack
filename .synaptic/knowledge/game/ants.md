@@ -18,13 +18,15 @@ His words, typos fixed: "I prefer doing away with the anthill entrance block, re
 
 So: no entrance block; a new anthill structure that generates by itself; the event is only a raid, without a nest; the nest life is the colony below. He also answered: the queen does not move.
 
-## How it works (today, to be replaced)
+## How it works (2.35.0, 2026-12-27, untested in game)
 
-- **Anthill:** 60 % of the 320-block regions raise one mound, only on grass, dirt or sand with nothing built within 4 blocks. Within 14 blocks the event starts, once. The numbers are my choice.
-- **Event:** ants come out of the mound. The last one always drops **pheromone**. With it (5 minutes) ants ignore you, unless you hurt an ant, a larva or a cell within 15 blocks: those stay angry until they die.
-- **Nest:** pheromone + tap on the entrance digs it. It warns before breaking buildings and offers to move the anthill. Shape from a real nest cast: spiral, larva rooms above, queen at the bottom (y 0), all lined with dirt.
+- **Anthill:** 60 % of the 320-block regions raise one mound, only on grass, dirt or sand with nothing built within 4 blocks. No entrance block: a 3-wide stair comes out on the north side of the mound and leads to the nest. The numbers are my choice.
+- **Nest:** digs and fills itself when its whole area is loaded (in practice the player is about 40 blocks away). Built blocks in the way: it is not dug and the mound stays empty. Shape from a real nest cast: spiral, larva rooms above, queen at the bottom (y 0), lined with dirt.
+- **Raid (My ANTagonist):** random daytime event, no anthill. The last ant always drops **pheromone**: ants ignore you for 5 minutes, unless you hurt an ant, a larva or a cell within 15 blocks.
+- **Mound look:** a lumpy earth heap (my choice until he picks from `images/anthill_options.png`: fire ant, leafcutter, wood ant).
+- **Bedrock limit:** the mound is placed by script, not by world generation: a generated structure could not be found again by scripts to dig and fill its nest.
 - **Larval cells:** 1 to 4 holes, only on dirt-like ground. A larva grows inside: 90 % worker, 10 % soldier. Breaking a cell drops cell and larva. A larva always drops exactly one larva item.
-- **Queen:** eats thrown food, lays eggs that hatch, hits back, calls soldiers at half health; when hungry she hits the nearest creature hard. Players are hurt, not killed in one blow.
+- **Queen:** strolls within 8 blocks of where she appeared; eats thrown food, lays eggs that hatch, hits back, calls soldiers at half health; when hungry she hits the nearest creature hard. Players are hurt, not killed in one blow.
 
 ## Colony he wants (not built)
 
@@ -38,6 +40,6 @@ Known limit: scripts cannot make a mob walk to a place, so ants in the nest need
 - Never place a mound closer than 20 blocks or inside a building.
 - Cells placed by a player also grow hostile ants.
 
-**Tested in game:** only 2.1.0, long ago: models too big, ants stuck in the narrow spiral. **On 2026-12-27:** the queen does not move; the anthills he cannot describe because the event has to be rethought (above).
+**Tested in game:** only 2.1.0, long ago: models too big, ants stuck in the narrow spiral. **On 2026-12-27:** the queen did not move (changed in 2.35.0, untested).
 
 Original, with the full colony plan (sizes, waypoints, jobs): [ANTS](../../references/raw/2026-12-26/docs/ANTS.md)

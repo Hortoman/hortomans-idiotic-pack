@@ -12,10 +12,10 @@
 
 ## Tasks
 
-- [ ] T9.1 Plan the new nest and how it generates; say what Bedrock cannot do
-- [ ] T9.2 Designs of the anthill, three versions; he picks
-- [ ] T9.3 The nest generates by itself; remove the entrance block
-- [ ] T9.4 The raid event
-- [ ] T9.5 Colony life: larvae, kidnapping, sharing the drops; the queen moves
-- [ ] T9.6 Rideable soldier
+- [x] T9.1 Plan and Bedrock limit: [ants](../../knowledge/game/ants.md)
+- [ ] T9.2 Designs of the anthill: `images/anthill_options.png` (`design/anthills.py`); he picks
+- [x] T9.3 2.35.0: no entrance block, nest digs itself (`tests/nest_test.mjs`, `nests_test.mjs`)
+- [x] T9.4 2.35.0: the raid is a random event with no anthill (`tests/nests_test.mjs`)
+- [ ] T9.5 Colony life: larvae, kidnapping, sharing the drops; the queen moves. `(later)` The queen's walk is in 2.35.0; larvae, kidnapping and drops are not built
+- [ ] T9.6 `(later)` Rideable soldier
 - [ ] T9.7 He tests it

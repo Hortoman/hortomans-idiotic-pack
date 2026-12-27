@@ -93,8 +93,8 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | pouch.js | the kangaroo's room |
 | ants.js | larval cells, workers, soldiers, pheromone, the ant event |
 | queen.js | the queen: eats, lays, defends herself |
-| nests.js | anthills that rise in the world and the finder |
-| anthill.js | entrance, plan and digging of the nest |
+| nests.js | anthills that rise in the world, when their nest is dug, the finder |
+| anthill.js | mound, plan and digging of the nest |
 | aliens.js | aliens living on Mars, doors, beds, glasses |
 
 **Guns**

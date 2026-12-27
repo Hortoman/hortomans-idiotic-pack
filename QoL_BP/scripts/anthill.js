@@ -1,21 +1,10 @@
 // FOR CLAUDE (any instance): read ../HANDOFF.md before changing anything here, run ../handoff_check.py, and update both before handing the files back.
-// ANTHILL (2.0.11). The anthill entrance is a single black block (custom block `qol:anthill_entrance`, BP blocks/anthill_entrance.json).
-// Placing it (or right-clicking one that has no nest yet) tries to GENERATE an anthill under it, in the shape of the Tschinkel nest cast the user
-// showed: a long, thin nest. 2.0.12: it now ends at y 0 (where the deepslate starts) instead of the bedrock, and its walls are ALL DIRT.
-//   - the way down is ONE narrow spiral corridor (1 wide, 3 tall: a square spiral of 5x5 cells, 16 steps per turn, one block down per step,
-//     so it can be walked); a few short blind tunnels wind around near the top (the tangle at the top of the cast)
-//   - the UPPER rooms are LARVA rooms (flat lens-shaped chambers off the spiral, on alternating sides, coarse-dirt floor)
-//   - the LOWEST room is the QUEEN's chamber, big, right above the bedrock
-// Before carving, the nest is checked against what is already underground. Built blocks inside it (a mineshaft, a dungeon, your tunnels)
-// would be destroyed, so a form asks: "Generate anyway" or "Move anthill". Move removes the entrance block and DROPS it as an item,
-// which can be placed anywhere else (and is checked again there). The nest is lined with a one-block shell of dirt on every side, so it never mixes
-// with caves, water, lava or structures next to it. `spawnAnthillMound` builds the surface mound + name label the ant event starts with.
-// Nothing populates the nest yet (the ants do not exist yet); each nest is recorded in the world property `qol:anthills` with its rooms.
-import { world, system, ItemStack } from "@minecraft/server";
-import { ActionFormData } from "@minecraft/server-ui";
+// ANTHILL. No entrance block since 2.35.0 (his order, 2026-12-27): a mound of loose earth with a stair going down under it, and the nest dug by
+// itself (nests.js). The nest is a thin spiral from a real nest cast: larva rooms above, the queen's chamber at the bottom (y 0), lined with dirt.
+// It is never dug through anything built: then the mound stays empty.
+import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 
-export const ENTRANCE = "qol:anthill_entrance";
 const KEY = "qol:anthills";
 const RING = 4;            // spiral = the boundary of a (2R+1)^2 square: 32 path cells per turn
 const MIN_DEPTH = 36;      // spiral steps needed (the entrance must be at least this far above the queen's chamber)
@@ -58,11 +47,12 @@ const outward = (rx, rz, R, rnd) => {
 // whose corridor is 3 WIDE and 4 TALL (a 9x9 ring, 32 path cells per turn) that drops ONE block every 3 path cells (a stair of 1-block steps with
 // 2 flat cells between, so a walking ant steps down instead of climbing a wall). Larva rooms hang off the spiral on short 3-wide connectors, the
 // queen's chamber is at the bottom. `nestPath(spiral)` gives the walkable centre line (used to route the ants).
-// (ex, y0, ez) = the entrance block, minY = the world's lowest y. Returns null when the world is too shallow here.
+// (ex, y0, ez) = the first free block above the ground over the shaft; the stair runs from there toward -z, minY = the world's lowest y. Returns null when the world is too shallow here.
 const SHAFT = 4;           // vertical cells under the entrance block before the spiral starts
 const PER = 3;             // path cells per block of descent
 const WIDE = 1;            // corridor half width: 1 = 3 wide
 const TALL = 4;            // corridor height
+export const STAIR = 7;    // blocks the way in runs toward -z: it comes out on the surface
 export const nestCell = (sp, k) => {          // the path cell k of a nest: [x, floorY, z, ringIndex]
   if (k < SHAFT) return [sp.ex, sp.f0 - k, sp.ez, -1];
   const j = k - SHAFT, ring = ringCells(sp.R, sp.dir), [rx, rz] = ring[j % ring.length];
@@ -87,6 +77,16 @@ export function planNest(ex, y0, ez, minY, seed) {
   for (let k = 0; k <= sp.cells; k++) {
     const [x, y, z] = nestCell(sp, k), w = k < SHAFT ? 0 : WIDE, top = Math.min(y + (k < SHAFT ? 3 : TALL) - 1, y0 - 1);
     for (let ox = -w; ox <= w; ox++) for (let oz = -w; oz <= w; oz++) for (let yy = y; yy <= top; yy++) addAir(x + ox, yy, z + oz);
+  }
+
+  // 1b) the way in: a 3-wide stair from the foot of the shaft up to the surface, one block up per block toward -z (its mouth is in the mound)
+  const foot = f0 - (SHAFT - 1);
+  for (let j = 0; j <= STAIR; j++) {
+    const feet = foot + Math.max(0, j - 1);
+    for (let ox = -WIDE; ox <= WIDE; ox++) {
+      for (let dy = 0; dy < 3; dy++) addAir(ex + ox, feet + dy, ez - j);
+      if (j >= 2) floor.add(k3(ex + ox, feet - 1, ez - j));
+    }
   }
 
   // 2) a room: a 3-wide connector of 4 cells from the spiral cell k, then a flat lens-shaped ellipse (a = along the connector, b = across)
@@ -123,7 +123,7 @@ export function planNest(ex, y0, ez, minY, seed) {
   for (const key of air) floor.delete(key);   // a stair hole in a floor stays open
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, ya = Infinity, yb = -Infinity;
   for (const key of air) { const [x, y, z] = unk(key); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); ya = Math.min(ya, y); yb = Math.max(yb, y); }
-  return { air, floor, rooms, spiral: sp, queenY: Fq, box: [x0, ya, z0, x1, yb, z1], seed };
+  return { air, floor, rooms, spiral: sp, queenY: Fq, ground: y0, box: [x0, ya, z0, x1, yb, z1], seed };
 }
 
 // ---------- check the plan against the world: built blocks in the way, liquids / falling blocks to seal ----------
@@ -141,7 +141,7 @@ export function scanPlan(dim, plan, done) {
         let b; try { b = dim.getBlock({ x, y, z }); } catch { b = undefined; }
         if (!b) { res.unloaded++; continue; }
         const id = short(b.typeId);
-        if (!NATURAL.test(id) && b.typeId !== ENTRANCE) { bump(res.destroyed, id); if (KEYBLOCK.test(id)) res.keyHit = true; }
+        if (!NATURAL.test(id)) { bump(res.destroyed, id); if (KEYBLOCK.test(id)) res.keyHit = true; }
         for (const [dx, dy, dz] of NB) {
           const nx = x + dx, ny = y + dy, nz = z + dz, nk = k3(nx, ny, nz);
           if (plan.air.has(nk) || plan.floor.has(nk) || seen.has(nk)) continue;
@@ -149,9 +149,9 @@ export function scanPlan(dim, plan, done) {
           let nb; try { nb = dim.getBlock({ x: nx, y: ny, z: nz }); } catch { nb = undefined; }
           if (!nb) continue;
           const nid = short(nb.typeId);
-          if (nb.typeId === ENTRANCE || nid === "bedrock") continue;
+          if (nid === "bedrock") continue;
           if (!NATURAL.test(nid)) { bump(res.touching, nid); if (KEYBLOCK.test(nid)) res.keyHit = true; }   // a structure block the wall replaces
-          if (!WALL_OK.test(nid)) res.shell.push(nk);     // stone, ore, cave air, water, lava, structures...: all become dirt
+          if (ny < plan.ground && !WALL_OK.test(nid)) res.shell.push(nk);     // stone, ore, cave air, water, lava, structures...: all become dirt
         }
         if (++n % 1200 === 0) yield;
       }
@@ -167,8 +167,9 @@ export const needsWarning = (scan) => total(scan.destroyed) >= WARN_BUILT || tot
 // Wall block by position: mostly dirt, some coarse dirt and a little rooted dirt (all dirt, so the nest reads as one).
 const wallBlock = (key) => { const [x, y, z] = unk(key); const h = (((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) >>> 0) % 100; return h < 62 ? "minecraft:dirt" : h < 92 ? "minecraft:coarse_dirt" : "minecraft:rooted_dirt"; };
 
-function carve(dim, plan, scan, player, onDone) {  system.runJob((function* () {
-    let done = 0, skipped = 0;
+function carve(dim, plan, scan, onDone) {
+  system.runJob((function* () {
+    let skipped = 0;
     const set = (key, type) => {
       const [x, y, z] = unk(key);
       try {
@@ -180,14 +181,13 @@ function carve(dim, plan, scan, player, onDone) {  system.runJob((function* () {
       } catch { skipped++; }
     };
     try {
-      const sealN = scan.shell.length, airN = plan.air.size, allN = sealN + plan.floor.size + airN;
       let i = 0;
       const tick = () => { if (++i % 220 === 0) return true; return false; };
       for (const key of scan.shell) { set(key, wallBlock(key)); if (tick()) yield; }
       for (const key of plan.floor) { set(key, "minecraft:coarse_dirt"); if (tick()) yield; }
       for (const key of plan.air) {
-        set(key, "minecraft:air"); done++;
-        if (tick()) { yield; try { player.onScreenDisplay.setActionBar(`§7Anthill: digging ${Math.round(((sealN + plan.floor.size + done) / allN) * 100)}%`); } catch {} }
+        set(key, "minecraft:air");
+        if (tick()) yield;
       }
     } catch (e) { warnOnce("anthill-carve", e); }
     onDone(skipped);
@@ -204,147 +204,66 @@ function saveRecord(rec) {
 }
 export const recordAt = (dimId, x, y, z) => records().find((r) => r.dim === dimId && r.x === x && r.y === y && r.z === z) || null;
 
-// ---------- the flow ----------
+// ---------- digging a nest ----------
+let populator = null;
+export const registerPopulator = (fn) => { populator = fn; };   // ants.js fills a freshly dug nest with cells and ants
 const busy = new Set();
-function ask(player, body, cb, attempt = 0) {
-  const f = new ActionFormData().title("Anthill").body(body).button("Generate anyway").button("Move anthill");
-  f.show(player).then((res) => {
-    if (res.canceled) {
-      if (res.cancelationReason === "UserBusy" && attempt < 20) { system.runTimeout(() => ask(player, body, cb, attempt + 1), 10); return; }
-      cb(-1); return;
-    }
-    cb(res.selection);
-  }).catch((e) => warnOnce("anthill-form", e));
-}
-const say = (player, t) => { try { player.sendMessage(t); } catch {} };
-
-// Move: the entrance block is removed and dropped as an item, to be placed somewhere else.
-function moveAnthill(dim, loc, player) {
-  try { dim.getBlock(loc)?.setType("minecraft:air"); } catch {}
-  try { dim.spawnItem(new ItemStack(ENTRANCE, 1), { x: loc.x + 0.5, y: loc.y + 0.5, z: loc.z + 0.5 }); } catch (e) { warnOnce("anthill-drop", e); }
-  say(player, "§7Anthill moved: pick the entrance up and place it somewhere else.");
-}
-
-// Try to generate an anthill under the entrance block at `loc`. Used by placing the block, right-clicking one with no nest, and the tests.
-export function tryAnthill(player, dim, loc) {
+// Dig the nest whose way in is at `loc` and fill it. done("done" | "unloaded" (try again later) | "built" (something built in the way) | "shallow" | "busy")
+export function digNest(dim, loc, done = () => {}) {
   const lk = `${dim.id}|${loc.x},${loc.y},${loc.z}`;
-  if (busy.has(lk)) return;
-  if (dim.id !== "minecraft:overworld") { say(player, "§cAn anthill only grows in the overworld. Pick the entrance up and place it there."); return; }
-  if (recordAt(dim.id, loc.x, loc.y, loc.z)) { say(player, "§7This anthill is already dug."); return; }
+  if (busy.has(lk)) return done("busy");
+  if (recordAt(dim.id, loc.x, loc.y, loc.z)) return done("done");
   let minY = -64; try { minY = dim.heightRange.min; } catch {}
   const plan = planNest(loc.x, loc.y, loc.z, minY, seedAt(loc.x, loc.z));
-  if (!plan) { say(player, `§cThe ground is too shallow here: the anthill needs the entrance at least ${MIN_DEPTH + 3} blocks above y ${QUEEN_Y}.`); return; }
+  if (!plan) return done("shallow");
+  // cheap look first: with part of the area not loaded there is no point reading eleven thousand blocks
+  const [x0, y0, z0, x1, y1, z1] = plan.box;
+  for (const x of [x0, x1]) for (const z of [z0, z1]) for (const y of [y0, y1]) { let b; try { b = dim.getBlock({ x, y, z }); } catch { b = undefined; } if (!b) return done("unloaded"); }
   busy.add(lk);
-  const finish = () => busy.delete(lk);
-  say(player, "§7Checking what is underground…");
+  const finish = (r) => { busy.delete(lk); done(r); };
   scanPlan(dim, plan, (scan) => {
     try {
-      if (scan.unloaded > 0) { say(player, `§cPart of the nest area is not loaded (${scan.unloaded} blocks). Stay near the entrance and right-click it again.`); finish(); return; }
-      const go = () => carve(dim, plan, scan, player, (skipped) => {
+      if (scan.unloaded > 0) return finish("unloaded");
+      if (needsWarning(scan)) return finish("built");
+      carve(dim, plan, scan, () => {
         saveRecord({ id: lk, dim: dim.id, x: loc.x, y: loc.y, z: loc.z, depth: plan.spiral.steps, box: plan.box, spiral: plan.spiral, rooms: plan.rooms, queenY: plan.queenY });
         try { populator?.(dim, plan); } catch (e) { warnOnce("anthill-populate", e); }
-        const larva = plan.rooms.filter((r) => r.type === "larva").length;
-        say(player, `§aThe anthill is dug: ${plan.spiral.steps} blocks deep, ${larva} larva rooms, the queen's chamber at y ${plan.queenY}.` + (skipped ? ` §e(${skipped} blocks could not be reached.)` : ""));
-        finish();
+        finish("done");
       });
-      if (!needsWarning(scan)) { go(); return; }
-      const d = total(scan.destroyed), t = total(scan.touching);
-      const body = `The anthill goes ${plan.spiral.steps} blocks down and cuts through underground structures.\n\n` +
-        `About ${d} built blocks would be destroyed${d ? ` (${top3(scan.destroyed)})` : ""}` +
-        `${t ? `, and its dirt walls replace ${t} more (${top3(scan.touching)})` : ""}.` +
-        `${scan.keyHit ? "\n\nIt includes chests, spawners or workstations." : ""}\n\nGenerate it anyway, or move the anthill?`;
-      ask(player, body, (sel) => {
-        if (sel === 0) go();
-        else if (sel === 1) { moveAnthill(dim, loc, player); finish(); }
-        else { say(player, "§7Nothing changed. Right-click the entrance again to decide."); finish(); }
-      });
-    } catch (e) { warnOnce("anthill-flow", e); finish(); }
+    } catch (e) { warnOnce("anthill-flow", e); finish("unloaded"); }
   });
 }
 
-// ---------- the surface mound + name label (what the ant event starts with) ----------
-// The entrance block sits on the ground under a small dirt mound that covers it on every side except ONE horizontal direction (the mouth,
-// where the ants will come out), so the entrance is at surface level. A floating name label ("Anthill", custom entity `qol:anthill_label`,
-// always-visible name tag) hangs above it; the label removes itself when the entrance is gone. Right-clicking the entrance digs the nest.
-let populator = null;
-export const registerPopulator = (fn) => { populator = fn; };   // ants.js fills a freshly dug nest with cells and ants
-export const LABEL = "qol:anthill_label";
+// ---------- the mound ----------
 const SURFACE = /^(grass_block|dirt|podzol|coarse_dirt|rooted_dirt|mycelium|moss_block|mud|sand|red_sand|gravel|clay|stone|andesite|diorite|granite|snow_block|terracotta|[a-z_]+_terracotta)$/;
 const SOFT = /^(air|cave_air|void_air|short_grass|tallgrass|tall_grass|fern|large_fern|double_plant|[a-z_]*flower|poppy|dandelion|[a-z_]*tulip|[a-z_]*orchid|allium|azure_bluet|oxeye_daisy|cornflower|lily_of_the_valley|lilac|rose_bush|peony|sunflower|dead_bush|snow_layer|sweet_berry_bush|brown_mushroom|red_mushroom|glow_lichen)$/;
-const SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
-// Build the mound around a free spot (x, y0, z) (y0 = the first free block above the ground). Returns { x, y, z, open: [dx, dz] } or null.
+// A lumpy heap of turned earth (about 11 across, 3-4 high) over the stair that starts under (x, y0, z) and comes out toward -z.
 export function buildMound(dim, x, y0, z, rnd = Math.random) {
   const blk = (bx, by, bz) => { try { return dim.getBlock({ x: bx, y: by, z: bz }); } catch { return undefined; } };
   const soft = (b) => !!b && SOFT.test(short(b.typeId));
-  const start = Math.floor(rnd() * 4);
-  let open = null;
-  for (let i = 0; i < 4; i++) { const [dx, dz] = SIDES[(start + i) % 4]; if (soft(blk(x + dx, y0, z + dz)) && soft(blk(x + dx, y0 + 1, z + dz))) { open = [dx, dz]; break; } }
-  const e = blk(x, y0, z);
-  if (!open || !soft(e)) return null;
-  const [dx, dz] = open;
-  const put = (bx, by, bz) => { const b = blk(bx, by, bz); if (soft(b)) b.setType(wallBlock(k3(bx, by, bz))); };
-  e.setType(ENTRANCE);
-  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if ((!a && !b) || a * dx + b * dz === 1) continue; put(x + a, y0, z + b); }   // five blocks around it at ground level, none on the open side
-  put(x, y0 + 1, z); put(x - dz, y0 + 1, z + dx); put(x + dz, y0 + 1, z - dx); put(x - dx, y0 + 1, z - dz);                                  // a roof over it, no roof on the open side
-  try { const lab = dim.spawnEntity(LABEL, { x: x + 0.5, y: y0 + 2.1, z: z + 0.5 }); lab.nameTag = "Anthill"; } catch (err) { warnOnce("anthill-label", err); }
-  return { x, y: y0, z, open: [dx, dz] };
+  if (!soft(blk(x, y0, z))) return null;
+  for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) {
+    const r = Math.hypot(a, b) / 5.3;
+    if (r > 1) continue;
+    const h = Math.round((1 - r * r) * 3 + rnd() * 0.9);
+    for (let dy = 0; dy < h; dy++) {
+      const bl = blk(x + a, y0 + dy, z - 3 + b);
+      if (!soft(bl)) break;
+      bl.setType(wallBlock(k3(x + a, y0 + dy, z - 3 + b)));
+    }
+  }
+  return { x, y: y0, z };
 }
 
-// Find a spot 20-30 blocks from the player on open natural ground and build the mound there.
-export function placeMoundNear(player) {
+// A spot 20-30 blocks from the player on open natural ground (where a raid comes from).
+export function raidSpot(player) {
   const dim = player.dimension, l = player.location;
   for (let t = 0; t < 14; t++) {
     const ang = Math.random() * Math.PI * 2, dist = 20 + Math.random() * 10;
     const x = Math.floor(l.x + Math.cos(ang) * dist), z = Math.floor(l.z + Math.sin(ang) * dist);
     let top; try { top = dim.getTopmostBlock({ x, z }); } catch { top = undefined; }
-    if (!top || !SURFACE.test(short(top.typeId)) || top.y + 1 < QUEEN_Y + MIN_DEPTH + 3) continue;
-    const m = buildMound(dim, x, top.y + 1, z);
-    if (m) return m;
+    if (top && SURFACE.test(short(top.typeId))) return { x, y: top.y + 1, z };
   }
   return null;
-}
-
-// A label whose entrance block is gone is removed (the entrance was broken, moved or never finished).
-function cleanLabels() {
-  let dim; try { dim = world.getDimension("minecraft:overworld"); } catch { return; }
-  let labels = []; try { labels = dim.getEntities({ type: LABEL }); } catch { return; }
-  for (const e of labels) {
-    try { const l = e.location, b = dim.getBlock({ x: Math.floor(l.x), y: Math.floor(l.y) - 2, z: Math.floor(l.z) }); if (b && b.typeId !== ENTRANCE) e.remove(); } catch { /* unloaded */ }
-  }
-}
-
-export function giveEntrance(player) {
-  try {
-    const item = new ItemStack(ENTRANCE, 1);
-    const left = player.getComponent("minecraft:inventory")?.container?.addItem(item);
-    if (left) player.dimension.spawnItem(left, player.location);
-    say(player, "§7Anthill entrance given. Place it on the ground to dig an anthill under it.");
-  } catch (e) { warnOnce("anthill-give", e); }
-}
-
-export function initAnthill() {
-  system.runInterval(cleanLabels, 200);
-  world.afterEvents.playerBreakBlock.subscribe((e) => {
-    try {
-      if (e.brokenBlockPermutation.type.id !== ENTRANCE) return;
-      const l = e.block.location;
-      for (const lab of e.block.dimension.getEntities({ type: LABEL, location: { x: l.x + 0.5, y: l.y + 2, z: l.z + 0.5 }, maxDistance: 3 })) lab.remove();
-    } catch (err) { warnOnce("anthill-break", err); }
-  });
-  world.afterEvents.playerPlaceBlock.subscribe((e) => {
-    try { if (e.block.typeId === ENTRANCE) system.run(() => tryAnthill(e.player, e.block.dimension, e.block.location)); } catch (err) { warnOnce("anthill-place", err); }
-  });
-  world.afterEvents.playerInteractWithBlock.subscribe((e) => {
-    try {
-      if (e.block.typeId !== ENTRANCE) return;
-      const l = e.block.location;
-      if (recordAt(e.block.dimension.id, l.x, l.y, l.z)) return;
-      if (!e.player.hasTag("qol_pheromone")) { say(e.player, "§7The ants guard this hole. You need pheromone to get close (it calms them for 5 minutes)."); return; }
-      system.run(() => tryAnthill(e.player, e.block.dimension, l));
-    } catch (err) { warnOnce("anthill-interact", err); }
-  });
-  system.afterEvents.scriptEventReceive.subscribe((e) => {
-    try { if (e.id === "qol:anthill" && e.sourceEntity?.typeId === "minecraft:player") giveEntrance(e.sourceEntity); } catch (err) { warnOnce("anthill-script", err); }
-  });
 }

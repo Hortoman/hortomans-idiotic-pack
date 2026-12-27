@@ -62,15 +62,13 @@ const EVENTS = {
     spawn: spawnJockey,
     allowed: (p) => p.dimension.id === "minecraft:overworld",
   },
-  // My ANTagonist (2.0.13): the anthill mound rises 20-30 blocks away and a wave of ants comes out of its mouth (logic in ants.js). The last ant always
-  // drops a pheromone; with it the entrance can be dug open (anthill.js). Starts when you walk up to a natural anthill (nests.js).
+  // My ANTagonist: an ant raid, no anthill involved (his order, 2026-12-27). Logic in ants.js; the last ant always drops a pheromone.
   my_antagonist: {
     title: "My ANTagonist",
     custom: antEvent,
-    testNote: "Raises the anthill mound and sends the ants out",
+    testNote: "A raid of 20 ants comes for you",
     allowed: (p) => p.dimension.id === "minecraft:overworld" && world.getTimeOfDay() < 12000,
     cooldown: 36000, chance: 0.03,
-    shelved: true,    // never on the random timer: since 2.25.0 finding an anthill is what starts it (nests.js)
   },
 };
 // 2.2.10 (user): two random events. Chocolate Rain (chocolate.js): brown rain, poison + slowness while you stand under open sky. Baal (baal.js): a curse

@@ -44,8 +44,9 @@ Up to version 2.28.0. The numbers are read from the code. "Untested" means only 
 ![idiot](images/idiot_sprite.png)
 
 ### Ants (Beta, menu only)
-* Worker (8 health, bites 1, carries larvae), soldier (20 health, bites 3), queen (150 health, **she just stands there, no behaviour**), larva (4 health, drops itself). Ants attack within 24 blocks unless you ate **pheromone** (5 real minutes). Hurting a larva angers every ant within 15 blocks.
-* **My ANTagonist** (2.25.0, anthills broken in the owner's test, 2026-12-27): anthills turn up in the world (about 6 of every 10 areas of 320 x 320 blocks has one, on grass, dirt or sand). Walk within 14 blocks and 20 ants pour out (at most 10 alive, 8 minute limit). The last one drops pheromone: eat it and tap the hole to dig the nest. Cheats > Trigger events > Where is the nearest anthill?
+* Worker (8 health, bites 1, carries larvae), soldier (20 health, bites 3), queen (150 health, strolls around her chamber, lays eggs, fights back), larva (4 health, drops itself). Ants attack within 24 blocks unless you ate **pheromone** (5 real minutes). Hurting a larva angers every ant within 15 blocks.
+* **Anthills** (2.35.0, untested in game): about 6 of every 10 areas of 320 x 320 blocks has a mound of turned earth on grass, dirt or sand, with a stair going down under it. The nest (larva rooms above, the queen at y 0) digs and fills itself once the ground around it is loaded. Nothing is dug through buildings: that mound stays empty. Cheats > Trigger events: Raise an anthill here, or Where is the nearest anthill?
+* **My ANTagonist** (2.35.0): an ant raid, a random daytime event with no anthill. 20 ants come from 20-30 blocks away (at most 10 alive, 8 minute limit). The last one drops pheromone.
 
 ---
 

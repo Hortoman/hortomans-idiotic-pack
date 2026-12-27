@@ -11,7 +11,7 @@ ok(JSON.stringify(N.siteOf(sites[0][0], sites[0][1])) === JSON.stringify(sites[0
 const dim = (top, loaded = true) => {
   const set = new Map();
   const blk = (x, y, z) => ({ x, y, z, location: { x, y, z }, get typeId() { return set.get(`${x},${y},${z}`) ?? (y < 63 ? "minecraft:dirt" : y === 63 ? top : "minecraft:air"); }, setType(t) { set.set(`${x},${y},${z}`, t); } });
-  return { id: "minecraft:overworld", set, getBlock: (l) => blk(l.x, l.y, l.z), getTopmostBlock: ({ x, z }) => (loaded ? blk(x, 63, z) : undefined), spawnEntity: () => ({ addTag() {} }), getEntities: () => [] };
+  return { id: "minecraft:overworld", set, heightRange: { min: -64, max: 320 }, getBlock: (l) => blk(l.x, l.y, l.z), getTopmostBlock: ({ x, z }) => (loaded ? blk(x, 63, z) : undefined), spawnEntity: () => ({ addTag() {} }), getEntities: () => [] };
 };
 const [, , site] = sites[0];
 let r = N.raise(dim("minecraft:grass_block"), site.x, site.z);
@@ -24,11 +24,11 @@ const p = { id: "p", typeId: "minecraft:player", dimension: d, location: { x: si
   sendMessage: (m) => msgs.push(m), hasTag: () => false, getDynamicProperty: () => undefined, setDynamicProperty() {}, getComponent: (k) => (k === "minecraft:health" ? { currentValue: 20 } : undefined) };
 world.getAllPlayers = () => [p]; world.getDimension = () => d;
 const k = `${sites[0][0]},${sites[0][1]}`;
-N.nestStep(); ok(N.loadNests()[k]?.s === 1 && [...d.set.values()].includes("qol:anthill_entrance"), "a player 60 blocks away makes it rise");
-ok(!antEvent.active(p), "no event from 60 blocks");
-const n = N.loadNests()[k]; ok(N.nearestNest(p.location.x, p.location.z).raised, "the menu finds it");
-p.location = { x: n.x + 5, y: 64, z: n.z }; N.nestStep();
-ok(antEvent.active(p) && N.loadNests()[k].s === 2, "walking up to it starts My ANTagonist");
-ok(msgs.some((m) => m.includes("You have found an anthill")), "and says so");
-const before = msgs.length; N.nestStep(); ok(msgs.length === before, "only once");
+N.nestStep(); ok([...d.set.values()].some((v) => /dirt/.test(v)), "a player 60 blocks away makes it rise");
+ok(N.loadNests()[k]?.s === 2 && [...d.set.values()].includes("minecraft:air"), "and its nest is dug by itself");
+ok(!antEvent.active(p), "no event from an anthill");
+ok(N.nearestNest(p.location.x, p.location.z).raised, "the menu finds it");
+const before = d.set.size; N.nestStep(); ok(d.set.size === before, "only once");
 N.forgetNests(); ok(N.loadNests()[k].s === 2, "remembered in the world");
+ok(antEvent.start(p, () => {}, { manual: true }) && antEvent.active(p), "the raid starts without any anthill");
+ok(msgs.some((m) => m.includes("raiding column")), "and says so");

@@ -31,18 +31,21 @@ def queen():
     geo = s["files"]["geometry"]; d = geo["minecraft:geometry"][0]["description"]
     d.update(identifier="geometry.qol_ant_queen", visible_bounds_width=8, visible_bounds_height=6, visible_bounds_offset=[0, 2, 0]); s["name"] = "ant_queen"
     a = {k.split(".")[-1]: v for k, v in s["files"]["animation"]["animations"].items()}
-    idle = dict(a["walk"], bones={k: v for k, v in a["walk"]["bones"].items() if not k.startswith("leg")})   # she never walks: her legs stay planted
-    anims = {"format_version": "1.8.0", "animations": {"animation.qol_ant_queen.idle": idle, "animation.qol_ant_queen.attack": a["attack"]}}
-    s["files"].update(animation=anims); s["stats"] = dict(health=150, damage=7, speed=0.0, move="walk")
+    idle = dict(a["walk"], bones={k: v for k, v in a["walk"]["bones"].items() if not k.startswith("leg")})   # standing: legs planted
+    legs = {f"leg{i}": {"rotation": [0, f"math.sin(query.modified_distance_moved * 110 + {0 if i in (0, 3, 4) else 180}) * 14", 0]} for i in range(6)}
+    anims = {"format_version": "1.8.0", "animations": {"animation.qol_ant_queen.idle": idle, "animation.qol_ant_queen.attack": a["attack"], "animation.qol_ant_queen.walk": {"loop": True, "bones": legs}}}
+    s["files"].update(animation=anims); s["stats"] = dict(health=150, damage=7, speed=0.12, move="walk")
     wj(os.path.join(H, "mobspecs", "ant_queen.mobspec.json"), s)
     wj(os.path.join(RP, "models", "entity", "ant_queen.geo.json"), geo); wj(os.path.join(RP, "animations", "ant_queen.animation.json"), anims)
     png(os.path.join(RP, "textures", "entity", "qol_ant_queen.png"), s["texture"]["png"])
     p = os.path.join(RP, "entity", "ant_queen.entity.json"); d = json.load(open(p)); e = d["minecraft:client_entity"]["description"]
-    e["animations"] = {"idle": "animation.qol_ant_queen.idle", "attack": "animation.qol_ant_queen.attack"}; e["scripts"] = {"animate": ["idle", {"attack": "query.property('qol:strike')"}]}; wj(p, d)
+    e["animations"] = {"idle": "animation.qol_ant_queen.idle", "walk": "animation.qol_ant_queen.walk", "attack": "animation.qol_ant_queen.attack"}; e["scripts"] = {"animate": ["idle", "walk", {"attack": "query.property('qol:strike')"}]}; wj(p, d)
     p = os.path.join(H, "entities", "ant_queen.json"); d = json.load(open(p)); ent = d["minecraft:entity"]
     ent["description"]["properties"] = {"qol:strike": {"type": "bool", "default": False, "client_sync": True}}
     ent["components"]["minecraft:boss"] = {"name": "Ant Queen", "hud_range": 16, "should_darken_sky": False}
-    ent["components"]["minecraft:collision_box"] = {"width": 2.6, "height": 3.0}; wj(p, d)
+    ent["components"]["minecraft:collision_box"] = {"width": 2.6, "height": 3.0}
+    ent["components"].update({"minecraft:movement": {"value": 0.12}, "minecraft:navigation.walk": {"avoid_damage_blocks": True, "avoid_water": True},
+        "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 1.0, "xz_dist": 6, "y_dist": 2, "interval": 60}, "minecraft:home": {"restriction_radius": 8}}); wj(p, d)
 
 def egg():
     random.seed(11); T = Image.new("RGBA", (32, 32), (0, 0, 0, 0))

@@ -79,12 +79,9 @@ const mkWorldDim = (opts = {}) => { const spawned = []; const dim = { id: "minec
 const evSrc = fs.readFileSync("./scripts/events.js", "utf8");
 ok(!/qol:jockey_(rider|chicken)/.test(evSrc), "no custom jockey entity is referenced any more");
 ok(EV.TEST_MOBS.every((m) => !!m.event || m.group === "creature") && !EV.TEST_MOBS.some((m) => /probe/.test(m.id)) && EV.TEST_MOBS.find((m) => m.id === "jockey").event === "chicken_jockey", "every test mob belongs to an event or is a creature; no probe dummies");
-// ---------- 5. the ant event is shelved ----------
-ok(EV.eventShelved("my_antagonist") && !EV.eventShelved("chicken_jockey"), "my_antagonist is shelved, the jockey event is not");
-{ const dim = mkWorldDim(), p = mkPlayer("s1", dim, 64, 0, 0); p.getRotation = () => ({ y: 0 }); const real = Math.random; Math.random = () => 0; let started = new Set();
-  for (let t = 0; t < 60000; t += 100) { try { EV.eventsTick(p, t); } catch {} } Math.random = real;
-  ok(!p.msgs.some((m) => /ANTAGONIST/i.test(m)), "60000 ticks of the scheduler never start the ant event");
-}
+// ---------- 5. the ant raid is an ordinary random event ----------
+ok(!EV.eventShelved("my_antagonist") && !EV.eventShelved("chicken_jockey"), "neither the ant raid nor the jockey event is shelved");
+
 // ---------- 6. the menu (2.12.0): switches under Options, debug under Cheats ----------
 const shown = []; globalThis.__shown = shown; const go = (text) => (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes(text)) });
 { const dim = mkWorldDim(), p = mkPlayer("m1", dim, 64, 0, 0), stop = () => ({ canceled: true, cancelationReason: "UserClosed" });
@@ -94,7 +91,7 @@ const shown = []; globalThis.__shown = shown; const go = (text) => (form) => ({ 
   const spawn = (await walk(["Cheats", "Spawn mobs"]))[2];
   ok(spawn && ["Chicken jockey", "Worker ant", "Alien (gun)", "Fire a red laser"].every((n) => spawn.includes(n)) && !spawn.some((b) => /probe/i.test(b)), "Cheats > Spawn mobs holds every spawn");
   const items = (await walk(["Cheats", "Give items"]))[2];
-  ok(items && items.some((b) => /anthill/i.test(b)) && items.some((b) => /ant items/i.test(b)), "Cheats > Give items holds the ant items");
+  ok(items && items.some((b) => /ant items/i.test(b)), "Cheats > Give items holds the ant items");
   const soonList = (await walk(["Coming soon"]))[1];
   ok(soonList && !soonList.some((b) => /^(Baal|Chocolate Rain|War of the Worlds|Rock Troll|Tree Guardian|Alien)$/.test(b.replace("§8", ""))), "Coming soon lists nothing that already exists");
 }

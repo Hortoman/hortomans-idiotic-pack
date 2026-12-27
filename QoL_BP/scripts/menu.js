@@ -2,11 +2,10 @@ import { giveChain, SWORD, HILT } from "./chainsword.js";
 import { world, system } from "@minecraft/server";
 import { ModalFormData, ActionFormData } from "@minecraft/server-ui";
 import { startEvent, EVENT_IDS, eventTitle, TEST_MOBS, spawnTestMob, eventShelved, eventNote, eventTimerLeft, eventTimerSkip } from "./events.js";
-import { giveEntrance } from "./anthill.js";
 import { DAILY, DAILY_IDS, WORLD_DAILY_IDS, FAITH_EVENTS, WEEKDAYS, dailyAllowed, setDailyAllowed, triggerDaily, todayLine } from "./days.js";
 import { CONCEPT_EVENTS, CONCEPT_MOBS } from "./concepts.js";
 import { giveAntItems } from "./ants.js";
-import { tellNearest } from "./nests.js";
+import { tellNearest, nestHere } from "./nests.js";
 import { getCfg, saveCfg } from "./config.js";
 import { MINI, POINTER_MODES, surfaceChance } from "./map.js";
 import { renderSide, heightRange } from "./sidemap.js";
@@ -140,7 +139,7 @@ const spawnAction = (m) => action(m.title, m.sub, (player) => { try { spawnTestM
 
 // 2.12.0 (owner 2026-12-23: the main menu is split "between options (with all feature toggles listed by our current menu types) and cheats (where all our debug
 // switches are that trigger events, religion changed and mob spawns)"). OPTIONS holds switches and settings, CHEATS holds everything that only exists to try things.
-const RANDOM_IDS = EVENT_IDS.filter((id) => !eventShelved(id) || id === "my_antagonist");   // the ant event is not on the timer but finding an anthill starts it, so it has a switch
+const RANDOM_IDS = EVENT_IDS.filter((id) => !eventShelved(id));
 const allowField = (id) => ({ k: "_ev_" + id, t: "toggle", l: `§e${eventTitle(id)}§r may start by itself`, get: (c) => !c.eventOff?.[id], set: (c, on) => { c.eventOff = { ...c.eventOff, [id]: !on }; } });
 const dayField = (id) => ({ k: "_day_" + id, t: "toggle", l: `§e${DAILY[id].title}§r (${WEEKDAYS[DAILY[id].weekday]}s, for the whole world): ${DAILY[id].note}`, get: () => dailyAllowed(id), set: (c, on) => { setDailyAllowed(id, on); } });
 const info = (title, sub) => action(title, sub, () => {});   // a line to read; tapping it changes nothing
@@ -190,7 +189,8 @@ const trigger = (id) => action(`Trigger ${eventTitle(id)}`, eventNote(id), (play
 const TRIGGERS_PAGE = page("Trigger events", "Start anything now", [
   action("Test the warning: next event in 12 s", "Flashes the screen, then a random allowed event starts", (player) => { eventTimerSkip(player.id); return "close"; }),
   ...EVENT_IDS.map(trigger),
-  action("Where is the nearest anthill?", "Coordinates of a natural anthill nobody has found yet", (player) => { try { tellNearest(player); } catch (e) { warnOnce("nest-find", e); } return "close"; }),
+  action("Where is the nearest anthill?", "Coordinates of the closest natural anthill", (player) => { try { tellNearest(player); } catch (e) { warnOnce("nest-find", e); } return "close"; }),
+  action("Raise an anthill here", "A mound and its nest 20 blocks south of you", (player) => { try { nestHere(player); } catch (e) { warnOnce("nest-here", e); } return "close"; }),
   ...DAILY_IDS.map((id) => action(`Trigger ${DAILY[id].title}`, `Runs for 12000 ticks. ${DAILY[id].note}`, (player) => { triggerDaily(id); try { player.sendMessage(`§7${DAILY[id].title}: running.`); } catch {} return "close"; })),
   action("Stop the rain song / clear the fog", "If Chocolate Rain left something behind", (player) => { try { player.stopMusic(); } catch {} try { player.runCommand("stopsound @s qol.chocolate_rain"); } catch {} try { player.runCommand("fog @s remove qol_choc"); } catch {} return "close"; }),
 ]);
@@ -222,7 +222,6 @@ const ITEMS_PAGE = page("Give items", "Test items", [
   give("a Mecca block", "Only counts within 10 blocks of Mecca (about x 40, z -21, overworld)", giveMecca),
   give("a Dead Bat", "Craft with a Foreskin into a Dark Pact", (p) => giveSatanItem(p, DEAD_BAT)),
   give("a Dark Pact", "Eat it to become Satanist", (p) => giveSatanItem(p, DARK_PACT)),
-  give("an anthill entrance", "Place it to dig an anthill under it", (p) => { giveEntrance(p); }),
   give("the ant items", "Pheromone, larvae and larval cells", (p) => { giveAntItems(p); }),
 ]);
 const MARS_PAGE = page("Mars", "Needs Minecraft 26.50 or newer. A Martian Beacon or this page brings you back", [

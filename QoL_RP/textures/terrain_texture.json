@@ -4,9 +4,6 @@
   "padding": 8,
   "num_mip_levels": 4,
   "texture_data": {
-    "qol_anthill_entrance": {
-      "textures": "textures/blocks/qol_anthill_entrance"
-    },
     "qol_larval_cell": {
       "textures": "textures/blocks/qol_larval_cell"
     },

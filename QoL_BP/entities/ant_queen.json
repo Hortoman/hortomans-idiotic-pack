@@ -30,7 +30,7 @@
         "height": 3.0
       },
       "minecraft:movement": {
-        "value": 0
+        "value": 0.12
       },
       "minecraft:nameable": {},
       "minecraft:breathable": {
@@ -63,6 +63,20 @@
         "name": "Ant Queen",
         "hud_range": 16,
         "should_darken_sky": false
+      },
+      "minecraft:navigation.walk": {
+        "avoid_damage_blocks": true,
+        "avoid_water": true
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 6,
+        "speed_multiplier": 1.0,
+        "xz_dist": 6,
+        "y_dist": 2,
+        "interval": 60
+      },
+      "minecraft:home": {
+        "restriction_radius": 8
       }
     },
     "component_groups": {

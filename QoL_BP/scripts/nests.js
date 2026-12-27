@@ -1,16 +1,13 @@
-// Natural anthills (2.25.0). The mounds are not crafted: the world is cut into regions, some of them get one mound, raised on natural ground when a
-// player first comes near enough for it to be loaded. Walking up to a wild mound starts My ANTagonist from its mouth. Digging it is anthill.js.
+// Natural anthills. The world is cut into regions, some of them get one mound, raised on natural ground when a player first comes near enough for it
+// to be loaded; its nest is then dug and filled by itself (anthill.js). The ant raid is a separate random event.
 import { world, system } from "@minecraft/server";
-import { buildMound, seedAt } from "./anthill.js";
-import { startEvent } from "./events.js";
-import { getCfg } from "./config.js";
+import { buildMound, digNest, seedAt } from "./anthill.js";
 import { warnOnce } from "./util.js";
 
 export const REGION = 320;       // at most one anthill per REGION x REGION blocks
 export const SHARE = 0.6;        // how many regions have one
 export const BUILD = 96;         // raised when a player is this close...
 export const CLEAR = 20;         // ...but never this close (it must not pop up in front of you)
-export const FOUND = 14;         // walking this close starts the event
 const MAX_RECORDS = 600, MIN_Y = 39;
 const KEY = "qol:nests", SALT = "qol:nest_salt";
 const GROUND = /^(minecraft:)?(grass_block|podzol|coarse_dirt|dirt|mycelium|moss_block|sand|red_sand)$/;
@@ -57,7 +54,7 @@ export function raise(dim, x, z) {
     }
     if (!ok) continue;
     const m = buildMound(dim, cx, y, cz);
-    if (m) return { s: 1, x: m.x, y: m.y, z: m.z, o: m.open };
+    if (m) return { s: 1, x: m.x, y: m.y, z: m.z };
   }
   return unloaded ? "unloaded" : null;
 }
@@ -81,25 +78,21 @@ export function nestStep() {
         if (r === "unloaded") continue;
         n = nests[k] = r ?? { s: 0 }; changed = true;
       }
-      // s: 1 wild, 2 found, 0 nothing here
-      if (n.s !== 1 || flat(p, n.x, n.z) > FOUND || Math.abs(p.location.y - n.y) > 10) continue;
-      if (getCfg(p).eventOff?.my_antagonist) continue;
-      let top; try { top = p.dimension.getBlock({ x: n.x, y: n.y, z: n.z }); } catch { top = undefined; }
-      if (!top) continue;
-      if (top.typeId !== "qol:anthill_entrance") { n.s = 0; changed = true; continue; }   // somebody broke it
-      if (startEvent(p, "my_antagonist", { auto: true, spot: { x: n.x, y: n.y, z: n.z, open: n.o } })) { n.s = 2; changed = true; }
+      // s: 1 mound up, nest still to dig; 2 dug; 3 something built underneath (the mound stays empty); 0 no mound here
+      if (n.s !== 1 || flat(p, n.x, n.z) > BUILD) continue;
+      digNest(p.dimension, n, (r) => { if (r === "done" || r === "built") { n.s = r === "done" ? 2 : 3; save(); } });
     }
   }
   if (changed) save();
 }
 
-// the closest anthill that has not been found yet: a raised one, or a region that wants one (not yet raised)
+// the closest anthill: a raised one, or a region that wants one (not yet raised)
 export function nearestNest(x, z, reach = 6) {
   const nests = loadNests(), px = Math.floor(x / REGION), pz = Math.floor(z / REGION);
   let best = null;
   for (let rx = px - reach; rx <= px + reach; rx++) for (let rz = pz - reach; rz <= pz + reach; rz++) {
     const n = nests[`${rx},${rz}`];
-    const s = n ? (n.s === 1 ? { x: n.x, z: n.z, raised: true } : null) : siteOf(rx, rz);
+    const s = n ? (n.s ? { x: n.x, z: n.z, raised: true } : null) : siteOf(rx, rz);
     if (!s) continue;
     const d = Math.hypot(s.x - x, s.z - z);
     if (!best || d < best.d) best = { x: s.x, z: s.z, d, raised: !!s.raised };
@@ -112,4 +105,19 @@ export function tellNearest(player) {
   player.sendMessage(`§6Nearest anthill: §fx ${n.x}, z ${n.z} §7(${Math.round(n.d)} blocks)${n.raised ? "" : " §8It rises when you get close; bad ground can mean there is none."}`);
 }
 
-export function initNests() { system.runInterval(() => { try { nestStep(); } catch (e) { warnOnce("nests", e); } }, 40); }
+// testing (Cheats): a mound and its nest about 20 blocks in front of you, toward +z so the way in faces you
+export function nestHere(player) {
+  const say = (t) => { try { player.sendMessage(t); } catch {} };
+  if (player.dimension.id !== "minecraft:overworld") return say("§cAnthills only grow in the overworld.");
+  const r = raise(player.dimension, Math.floor(player.location.x), Math.floor(player.location.z) + 20);
+  if (!r || r === "unloaded") return say("§cNo good ground 20 blocks south of you: try open grass, dirt or sand.");
+  say(`§7Anthill raised at ${r.x} ${r.y} ${r.z}. Digging…`);
+  digNest(player.dimension, r, (res) => say(res === "done" ? "§aThe nest is dug." : res === "built" ? "§cSomething built is underneath: no nest." : "§cThe nest could not be dug here."));
+}
+
+export function initNests() {
+  system.runInterval(() => { try { nestStep(); } catch (e) { warnOnce("nests", e); } }, 40);
+  system.afterEvents.scriptEventReceive.subscribe((e) => {
+    try { if (e.id === "qol:anthill" && e.sourceEntity?.typeId === "minecraft:player") nestHere(e.sourceEntity); } catch (err) { warnOnce("anthill-script", err); }
+  });
+}

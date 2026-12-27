@@ -1,6 +1,6 @@
 import { world, system, ItemStack, BlockPermutation } from "@minecraft/server";
 import { warnOnce, isCreative } from "./util.js";
-import { placeMoundNear, registerPopulator } from "./anthill.js";
+import { raidSpot, registerPopulator } from "./anthill.js";
 
 // The ant colony (worker, soldier, larva; the queen is in queen.js). Everything here is script logic around the data-driven pieces:
 //   entities  qol:worker_ant, qol:soldier_ant (hostile by default, calmed by the pheromone tag, `qol:anger` makes one hostile for good), qol:ant_larva
@@ -258,11 +258,11 @@ export const antEvent = {
   active: (p) => events.has(p.id),
   start(player, onEnd, opts = {}) {
     if (events.has(player.id)) return false;
-    const spot = opts.spot ?? placeMoundNear(player);
-    if (!spot) { if (opts.manual) { try { player.sendMessage("§cNo good spot for an anthill was found nearby: try again on open grass or dirt."); } catch { /* */ } return true; } return false; }
+    const spot = raidSpot(player);
+    if (!spot) { if (opts.manual) { try { player.sendMessage("§cNo open ground nearby for a raid: try again on grass or dirt."); } catch { /* */ } return true; } return false; }
     const tick = system.currentTick;
     events.set(player.id, { dimId: player.dimension.id, spot, spawned: 0, next: tick + 80, alive: new Set(), t0: tick, onEnd, player });
-    try { player.sendMessage(`§6§lMY ANTAGONIST.§r §7${opts.spot ? "You have found an anthill. They have noticed." : "The ground has risen somewhere close. Something is awake inside it."} §8(${spot.x} ${spot.y} ${spot.z})`); } catch { /* */ }
+    try { player.sendMessage(`§6§lMY ANTAGONIST.§r §7A raiding column is on its way. It is you they want. §8(${spot.x} ${spot.y} ${spot.z})`); } catch { /* */ }
     return true;
   },
   tick(player, tick) {
@@ -270,7 +270,7 @@ export const antEvent = {
     const end = (msg) => { events.delete(player.id); try { player.sendMessage(msg); } catch { /* */ } try { s.onEnd?.(); } catch { /* */ } };
     if (player.dimension.id !== s.dimId) { end("§7The ants lost your trail."); return; }
     for (const id of [...s.alive]) { const e = world.getEntity?.(id); if (!e || !e.isValid) s.alive.delete(id); }
-    if (s.spawned >= TOTAL && s.alive.size === 0) { end("§aThe ants are gone. The anthill is still there."); return; }
+    if (s.spawned >= TOTAL && s.alive.size === 0) { end("§aThe raid is over."); return; }
     if (tick - s.t0 > LIMIT) { end("§7The ants lost interest."); return; }
     if (s.spawned < TOTAL && tick >= s.next && s.alive.size < MAX_ALIVE) {
       s.next = tick + rnd(50, 90);
@@ -278,7 +278,7 @@ export const antEvent = {
       const dim = player.dimension, m = s.spot;
       for (let i = 0; i < n; i++) {
         try {
-          const e = dim.spawnEntity(Math.random() < 0.8 ? WORKER : SOLDIER, { x: m.x + 0.5 + m.open[0] * (1.2 + i * 0.6), y: m.y, z: m.z + 0.5 + m.open[1] * (1.2 + i * 0.6) });
+          const e = dim.spawnEntity(Math.random() < 0.8 ? WORKER : SOLDIER, { x: m.x + 0.5 + i * 0.8, y: m.y, z: m.z + 0.5 });
           e.addTag(WAVE); e.addTag(EVENT); waveOf.set(e.id, player.id); s.alive.add(e.id); s.spawned++;
         } catch (err) { warnOnce("ant-wave", err); s.spawned++; }
       }

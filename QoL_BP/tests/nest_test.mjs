@@ -7,7 +7,8 @@ for (const [ex, ez, seed] of [[0, 0, 1], [37, -21, 2], [-120, 85, 3], [5, 5, 4]]
   ok(!!plan, "plan exists");
   const sp = plan.spiral, key = (x, y, z) => `${x},${y},${z}`, air = plan.air;
   console.log(`nest @${ex},${ez}: depth ${sp.steps} cells ${sp.cells} air ${air.size} floor ${plan.floor.size} rooms ${plan.rooms.map((r) => r.type[0] + r.y).join(" ")} box ${plan.box.join(",")}`);
-  ok(plan.queenY === 0, "queen floor at y 0"); ok(plan.box[4] <= 63, "nothing carved above the ground: top y " + plan.box[4]);
+  ok(plan.queenY === 0, "queen floor at y 0"); ok(plan.box[4] <= 66, "only the mouth of the stair is above the ground: top y " + plan.box[4]);
+  for (let j = 2; j <= A.STAIR; j++) ok(plan.air.has(`${ex},${58 + j - 1},${ez - j}`) && plan.floor.has(`${ex},${58 + j - 2},${ez - j}`), "stair step " + j);
   // 1. the centre line: every cell and every point between consecutive cells lies in air; steps are at most 1 block (diagonal-free except ring corners)
   const path = A.nestPath(sp); ok(path.length === sp.cells + 1, "path length");
   let maxStep = 0, outside = 0;
@@ -33,16 +34,17 @@ for (const [ex, ez, seed] of [[0, 0, 1], [37, -21, 2], [-120, 85, 3], [5, 5, 4]]
 }
 // 5. the dig: everything walled in dirt, nothing above the surface touched, how many writes
 {
-  const w = new World(); globalThis.__dim = w; const p = mkPlayer("p", w, 0, 0); w.m.set("0,64,0", "qol:anthill_entrance"); globalThis.__shown = [];
-  A.tryAnthill(p, w, { x: 0, y: 64, z: 0 });
-  const rec = A.recordAt("minecraft:overworld", 0, 64, 0); ok(!!rec, "nest recorded"); console.log("dig writes:", w.writes, "|", p.msgs.at(-1)?.replace(/§./g, ""));
+  const w = new World(); globalThis.__dim = w; const p = mkPlayer("p", w, 0, 0); globalThis.__shown = [];
+  A.buildMound(w, 0, 64, 0); A.digNest(w, { x: 0, y: 64, z: 0 });
+  const rec = A.recordAt("minecraft:overworld", 0, 64, 0); ok(!!rec, "nest recorded"); console.log("dig writes:", w.writes);
   const sp = rec.spiral; ok(sp.R === 4 && sp.cells > 150 && Array.isArray(rec.rooms) && rec.rooms.every((r) => r.k >= 0), "record holds the spiral parameters and room attachments");
   const path = A.nestPath(sp); const re = JSON.stringify(rec).length; console.log("record size", re, "bytes; 12 records =", re * 12);
   ok(re * 12 < 30000, "the 12-record property stays under 30 KB");
-  let surf = 0; for (const [k, v] of w.m) { const [x, y, z] = k.split(",").map(Number); if (y >= 64 && v !== "qol:anthill_entrance") surf++; } ok(surf === 0, "nothing placed at or above y 64 except the entrance: " + surf);
+  let surf = 0; for (const [k, v] of w.m) { const [x, y, z] = k.split(",").map(Number); if (y >= 64 && v !== "minecraft:air" && !/dirt|larval_cell/.test(v)) surf++; } ok(surf === 0, "only earth above ground: " + surf);
+  ok(w.typeAt(0, 64, -A.STAIR) === "minecraft:air", "the mouth is open");
   const WALL = /^minecraft:(dirt|coarse_dirt|rooted_dirt)$/; let badWall = 0;
   const air = new Set(); for (const [k, v] of w.m) if (v === "minecraft:air") air.add(k);
-  for (const k of air) { const [x, y, z] = k.split(",").map(Number); for (const [dx, dy, dz] of NB) { const nk = `${x + dx},${y + dy},${z + dz}`; if (air.has(nk)) continue; const t = w.typeAt(x + dx, y + dy, z + dz); if (!WALL.test(t) && t !== "qol:anthill_entrance" && t !== "minecraft:bedrock" && !/larval_cell/.test(t)) { badWall++; } } }
+  for (const k of air) { const [x, y, z] = k.split(",").map(Number); for (const [dx, dy, dz] of NB) { const nk = `${x + dx},${y + dy},${z + dz}`; if (air.has(nk) || y + dy >= 64) continue; const t = w.typeAt(x + dx, y + dy, z + dz); if (!WALL.test(t) && t !== "minecraft:bedrock" && !/larval_cell/.test(t)) { badWall++; } } }
   ok(badWall === 0, "every wall of the dug nest is dirt: " + badWall + " other blocks");
 }
 console.log(bad ? bad + " FAILURES" : "ALL NEST V2 CHECKS PASSED");

@@ -14,11 +14,13 @@
       },
       "animations": {
         "idle": "animation.qol_ant_queen.idle",
+        "walk": "animation.qol_ant_queen.walk",
         "attack": "animation.qol_ant_queen.attack"
       },
       "scripts": {
         "animate": [
           "idle",
+          "walk",
           {
             "attack": "query.property('qol:strike')"
           }

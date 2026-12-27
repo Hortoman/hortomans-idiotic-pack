@@ -1,0 +1,21 @@
+# Growth stages and breeding
+
+**Goal:** the animals have young that grow up, and most of them breed. No new models: smaller copies with less health and damage. · **Row:** T24
+
+## Specs (his words, 2026-12-27, by voice and text, tidied)
+
+- S1: **small** animals (the gliders and the like): no young, like the silverfish.
+- S2: **medium** animals (for example the trilobite): a baby form, like vanilla animals.
+- S3: **large** animals: three stages: young (the size of a small one), teenage (the size of a medium one), adult (today's). Young ones have less health and damage.
+- S4: they grow up as vanilla animals do. The world is populated by a variety of small ones; the large ones are rarer.
+- S5: most animals can breed.
+- S6: every new mob is sorted as small, medium or large from the start. Large are mostly the mounts; some large ones are not mounts, and it will be obvious.
+
+## Tasks
+
+- [ ] T24.1 Sort every animal into small, medium, large: a table in a note, and a step in the mob recipe
+- [ ] T24.2 Baby form for one medium animal (trilobite), with its mock test; then the rest
+- [ ] T24.3 Three stages for one large animal, then the rest; taming and riding per stage
+- [ ] T24.4 Breeding, with the food of each
+- [ ] T24.5 Spawn rates: many small, few large
+- [ ] T24.6 He tests it
