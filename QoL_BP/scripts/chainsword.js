@@ -7,7 +7,8 @@ import { warnOnce } from "./util.js";
 export const SWORD = "qol:gilgamesh_chainsword", OUT = "qol:chainsword_out", THROWN = "qol:chainsword_thrown";
 export const HILT = "qol:broken_hilt";
 export const SPEED = 1.6, BACK_SPEED = 1.8, GRAVITY = 0.03, CHAIN = 24, DAMAGE = 10, HIT_R = 1.1, LUNGE_TICKS = 40, LUNGE_SPEED = 1.6, GIVE_UP = 600;
-export const flying = new Map();   // player id -> { e, mode: "out" | "mob" | "ground" | "back" | "lunge", pos, vel, target, hit, t0 }
+export const SWING_HIGH = 3, SWING_G = 0.08, SWING_DRAG = 0.99, SWING_PUSH = 0.035;
+export const flying = new Map();   // player id -> { e, mode: "out" | "mob" | "ground" | "back" | "lunge" | "swing", pos, vel, target, hit, t0 }
 
 const add = (a, b, k = 1) => ({ x: a.x + b.x * k, y: a.y + b.y * k, z: a.z + b.z * k });
 const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
@@ -51,6 +52,41 @@ function pull(player, s) {
   try { player.teleport(to); } catch (e) { warnOnce("chain-lunge", e); return false; }
   return k < 1;   // true while there is still way to go
 }
+// ROPE SWING (T12): the blade stuck in a block above you while you are falling = you hang from the chain and swing. Walk keys push, sneak lets go
+// (you keep your speed and the sword comes back), use still pulls you to the blade, touching ground ends it with the blade left where it is.
+export function catches(player, s) {
+  if (player.isOnGround !== false || player.isSneaking || (player.getVelocity?.().y ?? 0) >= 0) return false;
+  return s.pos.y - (player.location.y + 1.1) >= SWING_HIGH;
+}
+function grab(player, s, tick) {
+  const v = player.getVelocity?.() ?? { x: 0, y: 0, z: 0 };
+  s.mode = "swing"; s.t0 = tick; s.v = { x: v.x, y: v.y, z: v.z }; s.rope = Math.min(CHAIN, len(sub(chest(player), s.pos)));
+  sound(player.dimension, "item.trident.return", player.location, 0.6);
+}
+function letGo(player, s) {
+  const v = s.v;
+  retrieve(player);
+  try { player.applyKnockback({ x: v.x * 1.2, z: v.z * 1.2 }, Math.max(0.3, v.y + 0.3)); } catch (e) { warnOnce("chain-letgo", e); }
+}
+function swing(player, s) {
+  if (player.isSneaking) return letGo(player, s);
+  const dim = player.dimension, v = s.v;
+  if (!solid(dim, s.pos) && !solid(dim, add(s.pos, s.vel, 0.4))) { s.mode = "out"; s.vel = { x: 0, y: 0, z: 0 }; return; }   // the block it was in is gone
+  let push = { x: 0, y: 0 }; try { push = player.inputInfo.getMovementVector(); } catch {}
+  const look = player.getViewDirection(), n = Math.hypot(look.x, look.z) || 1, fx = look.x / n, fz = look.z / n;
+  v.x = (v.x + (fx * push.y + fz * push.x) * SWING_PUSH) * SWING_DRAG;   // push.y is forward, push.x is left
+  v.z = (v.z + (fz * push.y - fx * push.x) * SWING_PUSH) * SWING_DRAG;
+  v.y = (v.y - SWING_G) * SWING_DRAG;
+  const c = chest(player), next = add(c, v), d = sub(next, s.pos), r = len(d);
+  if (r > s.rope) {                                       // the chain is taut: stay on the circle and lose the speed that pulls outward
+    const u = { x: d.x / r, y: d.y / r, z: d.z / r }, out = Math.max(0, v.x * u.x + v.y * u.y + v.z * u.z);
+    Object.assign(next, add(s.pos, u, s.rope)); v.x -= u.x * out; v.y -= u.y * out; v.z -= u.z * out;
+  }
+  const feet = { x: next.x, y: next.y - 1.1, z: next.z };
+  if (v.y <= 0 && solid(dim, feet)) { s.mode = "ground"; return; }          // landed
+  if (!free(dim, feet)) { v.x *= -0.3; v.z *= -0.3; v.y = Math.min(v.y, 0) * 0.3; return; }   // a wall: bounce off it
+  try { player.teleport(feet); } catch (e) { warnOnce("chain-swing", e); s.mode = "ground"; }
+}
 /** The item was used. Returns what happened. */
 export function use(player, id) {
   if (id === SWORD) return throwSword(player) ? "thrown" : "no";
@@ -58,7 +94,7 @@ export function use(player, id) {
   const s = flying.get(player.id);
   if (!s) { retrieve(player); return "restored"; }   // the world was reloaded, or the chain was picked up again
   // 2.16.0 (owner): stuck in a block or a mob = it pulls you there; still in the air = it comes back
-  if (s.mode === "ground" || s.mode === "mob") { lunge(player, s); return "lunge"; }
+  if (s.mode === "ground" || s.mode === "mob" || s.mode === "swing") { lunge(player, s); return "lunge"; }
   if (s.mode === "out") { s.mode = "back"; s.hit.clear(); return "back"; }
   return "busy";
 }
@@ -86,6 +122,7 @@ function fly(player, dim, s) {
 }
 export function step(player, s, tick) {
   const dim = player.dimension;
+  if (s.mode === "ground" && catches(player, s)) grab(player, s, tick);
   if (s.dim !== dim.id || !s.e.isValid || tick - s.t0 > GIVE_UP || len(sub(s.pos, chest(player))) > CHAIN * 2) return retrieve(player);
   if (s.mode === "out") fly(player, dim, s);
   else if (s.mode === "mob") {
@@ -97,6 +134,9 @@ export function step(player, s, tick) {
     s.vel = { x: (d.x / n) * BACK_SPEED, y: (d.y / n) * BACK_SPEED, z: (d.z / n) * BACK_SPEED };
     s.pos = add(s.pos, s.vel);
     const t = victim(dim, s.pos, player, s); if (t) strike(player, t, s);
+  } else if (s.mode === "swing") {
+    swing(player, s);
+    if (flying.get(player.id) !== s) return;
   } else if (s.mode === "lunge") {
     if (s.target?.isValid) { const l = s.target.location; s.pos = { x: l.x, y: l.y + 1, z: l.z }; }
     if (tick - s.t0 > LUNGE_TICKS || !pull(player, s)) return retrieve(player);

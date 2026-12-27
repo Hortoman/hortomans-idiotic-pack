@@ -41,6 +41,20 @@ reset(); C.use(p, C.SWORD); p.location = { x: 500, y: 64, z: 0 }; run(1); ok(!st
 reset(); slots[2] = { typeId: C.OUT }; ok(C.use(p, C.OUT) === "restored" && ids().join() === C.SWORD, "after a reload the chain turns back into the sword");
 reset(); C.use(p, C.SWORD); slots.fill(undefined); C.retrieve(p); ok(ids().length === 0, "chain dropped on the ground: no free copy appears");
 
+// rope swing (T12): a beam overhead at y 74
+reset(); const roof = dim.getBlock; dim.getBlock = ({ x, y }) => ({ isAir: !(y >= 74 || y < 40), isLiquid: false });
+let kick; p.getVelocity = () => ({ x: 0, y: -0.2, z: 0 }); p.applyKnockback = (h, v) => { kick = { h, v }; }; p.inputInfo = { getMovementVector: () => ({ x: 0, y: 0 }) };
+p.getViewDirection = () => ({ x: 0.6, y: 0.8, z: 0 }); C.use(p, C.SWORD); run(30, () => st().mode === "ground"); const hook = { ...st().pos };
+p.isOnGround = true; run(2); ok(st().mode === "ground", "standing under it: nothing happens");
+p.isOnGround = false; p.isSneaking = true; run(2); ok(st().mode === "ground", "crouching in the air: nothing happens");
+p.isSneaking = false; run(1); ok(st().mode === "swing", "falling below a stuck blade: you swing");
+const rope = st().rope; let far = 0, low = 1e9, maxX = 0;
+for (let i = 0; i < 60; i++) { run(1); far = Math.max(far, Math.hypot(p.location.x - hook.x, p.location.y + 1.1 - hook.y)); low = Math.min(low, p.location.y); maxX = Math.max(maxX, p.location.x); }
+ok(st().mode === "swing" && far <= rope + 0.01 && maxX > hook.x + 1, "pendulum: never past the chain, swings through to the far side (" + maxX.toFixed(1) + " past " + hook.x.toFixed(1) + ")");
+p.inputInfo = { getMovementVector: () => ({ x: 0, y: 1 }) }; run(10); ok(st().mode === "swing", "walk keys push");
+p.isSneaking = true; run(1); ok(!st() && ids().join() === C.SWORD && kick && kick.v > 0, "crouch: let go with your speed, the sword is back");
+p.isSneaking = false; p.location = { x: 0, y: 64, z: 0 }; C.use(p, C.SWORD); run(30, () => st().mode === "ground"); run(1); ok(st().mode === "swing" && C.use(p, C.OUT) === "lunge", "use while swinging: pulled to the blade");
+dim.getBlock = roof; delete p.isOnGround; p.getViewDirection = () => ({ x: 1, y: 0, z: 0 });
 const json = (f) => JSON.parse(fs.readFileSync(`${process.env.QOL_BP}/${f}`, "utf8"));
 ok(json("recipes/qol_chainsword.json")["minecraft:recipe_shapeless"].ingredients.map((i) => i.item).join() === "qol:broken_hilt,minecraft:iron_chain,minecraft:netherite_ingot", "hilt + chain + netherite ingot");
 ok(json("items/gilgamesh_chainsword.json")["minecraft:item"].components["minecraft:damage"] === 10, "swung: a heavy sword");

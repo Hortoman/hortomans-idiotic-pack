@@ -17,9 +17,9 @@ Swing or throw, joined to you by a chain. Look A, the khopesh ("khopesh is cool"
 
 **Tested in game:** his 2.15 try led to the rule above. It works, he says (2026-12-27).
 
-## Rope swing (task T12, he said yes on 2026-12-27; not built)
+## Rope swing (T12, in 2.38.0, 2026-12-27, untested in game)
 
-Possible by script: the blade stuck higher than you, you in the air, and the script moves you like a pendulum every tick; sneak lets go. On a ledge at your own height you would hit the wall. It uses the same trick as the lunge, which works for him.
+Blade stuck in a block 3 or more above, you falling, not crouching: you hang and swing. Walk keys push, crouch lets go with your speed and the sword returns, use pulls you to the blade, landing ends it. My choices: it catches by itself; letting go returns the sword; no protection from the fall after letting go. The script teleports you each tick like the lunge, so the camera may be jumpy: that is the thing to watch.
 
 Files: `scripts/chainsword.js`, `make_chainsword.py`.
 Original: [CHAINSWORD](../../references/raw/2026-12-26/docs/CHAINSWORD.md)

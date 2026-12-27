@@ -25,7 +25,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T7 | [ ] | `(him)` Whip spider and whip scorpion, in 2.29.0 | inline | — | | 2026-12-27 |
 | T8 | [ ] | `(him)` Dead astronauts on Mars, in 2.29.0 | inline | — | | 2026-12-27 |
 | T24 | [ ] | `(him)` Growth stages and breeding (2.37.0), waits for his test | playgrounds/T24-growth/tasks.md | — | [growth](../knowledge/game/growth.md) | 2026-12-27 |
-| T12 | [ ] | Rope swing with the chainsword: [what we found](../knowledge/game/chainsword.md) | inline | P1 | | 2026-12-27 |
+| T12 | [ ] | `(him)` Rope swing with the chainsword (2.38.0), waits for his test | inline | P1 | [chainsword](../knowledge/game/chainsword.md) | 2026-12-27 |
 | T13 | [ ] | The Tower of Babel is broken: the pit is not dug or is badly placed; the houses around it | inline | — | | 2026-12-27 |
 | T11 | [ ] | `(later)` Humbaba, the boss on top of Babel | playgrounds/T11-humbaba/tasks.md | — | | 2026-12-26 |
 

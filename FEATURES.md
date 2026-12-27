@@ -302,7 +302,7 @@ Spawns in savanna, desert and badlands (and from Cheats / spawn egg). 30 health.
 
 
 ### Gilgamesh's chainsword (2.15.0, works in the owner's test, 2026-12-27)
-**Broken Hilt + chain + netherite ingot.** Swung: 10 damage. Used: thrown on a 24-block chain, 10 damage to what it hits (other players included). Stuck in a block or a mob, use it to be pulled right to it; still in the air, use it to call it back. The hilt is from Cheats > Give items until Humbaba exists. Look A, the khopesh, is in the pack.
+**Broken Hilt + chain + netherite ingot.** Swung: 10 damage. Used: thrown on a 24-block chain, 10 damage to what it hits (other players included). Stuck in a block or a mob, use it to be pulled right to it; still in the air, use it to call it back. The hilt is from Cheats > Give items until Humbaba exists. **Rope swing** (2.38.0, untested in game): stick the blade into a block at least 3 above you and be falling below it, and you swing from the chain. Walk keys push, crouch lets go (you keep your speed, the sword returns), use pulls you up, touching ground ends it. Look A, the khopesh, is in the pack.
 
 ![three looks](images/chainsword_round1.png)
 

@@ -55,6 +55,8 @@
 
 - [ ] T3.27 **2.37.0.** New animals: are there young ones, do they look right small (no floating, no sinking)? Do two fed adults breed? Does a young one grow? Tame a young mount: it must not carry you until grown.
 
+- [ ] T3.28 **2.38.0.** Rope swing: throw up into a ceiling or cliff, jump or fall below it. Smooth or jumpy? Do walk keys push the right way? Does crouch throw you onward, and does the fall hurt too much?
+
 ## Log
 
 - L1 [2026-12-26] Built from the 33 lists in the old `docs/PENDING.md` ([original](../../references/raw/2026-12-26/docs/PENDING.md), with the detail per version). What is already known is in each area's note.
