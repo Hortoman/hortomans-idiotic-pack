@@ -40,11 +40,12 @@ for (const [ex, ez, seed] of [[0, 0, 1], [37, -21, 2], [-120, 85, 3], [5, 5, 4]]
   const sp = rec.spiral; ok(sp.R === 4 && sp.cells > 150 && Array.isArray(rec.rooms) && rec.rooms.every((r) => r.k >= 0), "record holds the spiral parameters and room attachments");
   const path = A.nestPath(sp); const re = JSON.stringify(rec).length; console.log("record size", re, "bytes; 12 records =", re * 12);
   ok(re * 12 < 30000, "the 12-record property stays under 30 KB");
-  let surf = 0; for (const [k, v] of w.m) { const [x, y, z] = k.split(",").map(Number); if (y >= 64 && v !== "minecraft:air" && !/dirt|larval_cell/.test(v)) surf++; } ok(surf === 0, "only earth above ground: " + surf);
+  let surf = 0; for (const [k, v] of w.m) { const [x, y, z] = k.split(",").map(Number); if (y >= 64 && v !== "minecraft:air" && !/dirt|packed_mud|moss_carpet|larval_cell/.test(v)) surf++; } ok(surf === 0, "only earth above ground: " + surf);
   ok(w.typeAt(0, 64, -A.STAIR) === "minecraft:air", "the mouth is open");
+  for (const [cx, cz] of A.CRATERS) ok(w.typeAt(cx, 63, cz) === "minecraft:air" && w.typeAt(cx + 2, 64, cz) !== "minecraft:air", "a crater with a rim at " + cx + "," + cz);
   const WALL = /^minecraft:(dirt|coarse_dirt|rooted_dirt)$/; let badWall = 0;
   const air = new Set(); for (const [k, v] of w.m) if (v === "minecraft:air") air.add(k);
-  for (const k of air) { const [x, y, z] = k.split(",").map(Number); for (const [dx, dy, dz] of NB) { const nk = `${x + dx},${y + dy},${z + dz}`; if (air.has(nk) || y + dy >= 64) continue; const t = w.typeAt(x + dx, y + dy, z + dz); if (!WALL.test(t) && t !== "minecraft:bedrock" && !/larval_cell/.test(t)) { badWall++; } } }
+  for (const k of air) { const [x, y, z] = k.split(",").map(Number); for (const [dx, dy, dz] of NB) { const nk = `${x + dx},${y + dy},${z + dz}`; if (air.has(nk) || y + dy >= 63) continue; const t = w.typeAt(x + dx, y + dy, z + dz); if (!WALL.test(t) && t !== "minecraft:bedrock" && !/larval_cell/.test(t)) { badWall++; } } }
   ok(badWall === 0, "every wall of the dug nest is dirt: " + badWall + " other blocks");
 }
 console.log(bad ? bad + " FAILURES" : "ALL NEST V2 CHECKS PASSED");

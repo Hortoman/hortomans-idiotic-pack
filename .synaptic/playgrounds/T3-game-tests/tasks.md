@@ -51,7 +51,7 @@
 
 - [ ] T3.25 **2.34.0.** Small gliders near trees or cliffs: do they glide smoothly, cling flat to the wall (belly in, head up), climb, and take off when you walk up?
 
-- [ ] T3.26 **2.35.0 ants** (new land). Mound with an open stair? Can you walk down, is there a queen and does she stroll? Does a raid come (Cheats > Trigger My ANTagonist)? Cheats > Raise an anthill here for a quick look.
+- [ ] T3.26 **2.35.0 ants** (new land). Leafcutter craters (2.36.0) with an open stair in the middle dome? Can you walk down, is there a queen and does she stroll? Does a raid come (Cheats > Trigger My ANTagonist)? Cheats > Raise an anthill here for a quick look.
 
 ## Log
 

@@ -13,7 +13,7 @@
 ## Tasks
 
 - [x] T9.1 Plan and Bedrock limit: [ants](../../knowledge/game/ants.md)
-- [ ] T9.2 Designs of the anthill: `images/anthill_options.png` (`design/anthills.py`); he picks
+- [x] T9.2 He picked 2, leafcutter craters (2026-12-27); built in 2.36.0 (`tests/nest_test.mjs`)
 - [x] T9.3 2.35.0: no entrance block, nest digs itself (`tests/nest_test.mjs`, `nests_test.mjs`)
 - [x] T9.4 2.35.0: the raid is a random event with no anthill (`tests/nests_test.mjs`)
 - [ ] T9.5 Colony life: larvae, kidnapping, sharing the drops; the queen moves. `(later)` The queen's walk is in 2.35.0; larvae, kidnapping and drops are not built

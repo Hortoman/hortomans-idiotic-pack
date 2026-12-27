@@ -11,6 +11,12 @@
 - S5: most animals can breed.
 - S6: every new mob is sorted as small, medium or large from the start. Large are mostly the mounts; some large ones are not mounts, and it will be obvious.
 
+## His answers (2026-12-27)
+
+- No breeding for the non-animals: lurkers, aliens, idiots, astronauts, ants, the chupacabra. Every other animal breeds.
+- Each growth stage takes 20 minutes (vanilla speed), food speeds it up.
+- A large animal can be tamed at any stage; only adults can be ridden.
+
 ## Tasks
 
 - [ ] T24.1 Sort every animal into small, medium, large: a table in a note, and a step in the mob recipe

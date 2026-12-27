@@ -14,7 +14,7 @@ const WARN_BUILT = 3;      // built blocks that would be destroyed before we war
 const WARN_TOUCH = 8;      // built blocks the dirt walls would replace (outside the nest itself)
 
 // ---------- what counts as natural (everything else is "built") ----------
-const NATURAL = /^(air|cave_air|void_air|stone|granite|diorite|andesite|deepslate|tuff|calcite|dripstone_block|pointed_dripstone|amethyst_block|amethyst_cluster|budding_amethyst|(small|medium|large)_amethyst_bud|smooth_basalt|basalt|bedrock|dirt|grass_block|podzol|mycelium|coarse_dirt|rooted_dirt|mud|clay|gravel|sand|red_sand|sandstone|red_sandstone|terracotta|[a-z_]+_terracotta|snow|snow_layer|powder_snow|ice|packed_ice|blue_ice|water|flowing_water|lava|flowing_lava|[a-z_]+_ore|moss_block|moss_carpet|glow_lichen|[a-z_]*vine[a-z_]*|spore_blossom|[a-z_]*azalea[a-z_]*|[a-z_]*dripleaf[a-z_]*|hanging_roots|[a-z_]+_roots|[a-z_]+_leaves|[a-z_]+_log|[a-z_]+_wood|short_grass|tallgrass|fern|large_fern|double_plant|[a-z_]*flower|poppy|dandelion|[a-z_]*tulip|[a-z_]*orchid|allium|azure_bluet|oxeye_daisy|cornflower|lily_of_the_valley|wither_rose|lilac|rose_bush|peony|sunflower|brown_mushroom|red_mushroom|[a-z_]*mushroom_block|mushroom_stem|sugar_cane|cactus|bamboo[a-z_]*|dead_bush|seagrass|kelp|sweet_berry_bush|sea_pickle|[a-z_]+_sapling|pumpkin|melon_block|sculk[a-z_]*|obsidian|magma)$/;
+const NATURAL = /^(air|cave_air|void_air|stone|granite|diorite|andesite|deepslate|tuff|calcite|dripstone_block|pointed_dripstone|amethyst_block|amethyst_cluster|budding_amethyst|(small|medium|large)_amethyst_bud|smooth_basalt|basalt|bedrock|dirt|grass_block|podzol|mycelium|coarse_dirt|rooted_dirt|mud|packed_mud|clay|gravel|sand|red_sand|sandstone|red_sandstone|terracotta|[a-z_]+_terracotta|snow|snow_layer|powder_snow|ice|packed_ice|blue_ice|water|flowing_water|lava|flowing_lava|[a-z_]+_ore|moss_block|moss_carpet|glow_lichen|[a-z_]*vine[a-z_]*|spore_blossom|[a-z_]*azalea[a-z_]*|[a-z_]*dripleaf[a-z_]*|hanging_roots|[a-z_]+_roots|[a-z_]+_leaves|[a-z_]+_log|[a-z_]+_wood|short_grass|tallgrass|fern|large_fern|double_plant|[a-z_]*flower|poppy|dandelion|[a-z_]*tulip|[a-z_]*orchid|allium|azure_bluet|oxeye_daisy|cornflower|lily_of_the_valley|wither_rose|lilac|rose_bush|peony|sunflower|brown_mushroom|red_mushroom|[a-z_]*mushroom_block|mushroom_stem|sugar_cane|cactus|bamboo[a-z_]*|dead_bush|seagrass|kelp|sweet_berry_bush|sea_pickle|[a-z_]+_sapling|pumpkin|melon_block|sculk[a-z_]*|obsidian|magma)$/;
 const KEYBLOCK = /chest|barrel|spawner|shulker_box|furnace|smoker|crafting_table|(^|_)bed$|beacon|end_portal|enchanting_table|anvil|brewing_stand|vault|trial_spawner|decorated_pot|bookshelf/;
 const WALL_OK = /^(dirt|coarse_dirt|rooted_dirt)$/;   // already a nest wall: left alone
 const short = (id) => String(id).replace(/^minecraft:/, "");
@@ -235,23 +235,33 @@ export function digNest(dim, loc, done = () => {}) {
 }
 
 // ---------- the mound ----------
-const SURFACE = /^(grass_block|dirt|podzol|coarse_dirt|rooted_dirt|mycelium|moss_block|mud|sand|red_sand|gravel|clay|stone|andesite|diorite|granite|snow_block|terracotta|[a-z_]+_terracotta)$/;
+const SURFACE = /^(grass_block|dirt|podzol|coarse_dirt|rooted_dirt|mycelium|moss_block|mud|sand|red_sand|gravel|clay|stone|andesite|diorite|granite|snow_block|packed_mud|terracotta|[a-z_]+_terracotta)$/;
 const SOFT = /^(air|cave_air|void_air|short_grass|tallgrass|tall_grass|fern|large_fern|double_plant|[a-z_]*flower|poppy|dandelion|[a-z_]*tulip|[a-z_]*orchid|allium|azure_bluet|oxeye_daisy|cornflower|lily_of_the_valley|lilac|rose_bush|peony|sunflower|dead_bush|snow_layer|sweet_berry_bush|brown_mushroom|red_mushroom|glow_lichen)$/;
 
-// A lumpy heap of turned earth (about 11 across, 3-4 high) over the stair that starts under (x, y0, z) and comes out toward -z.
+// Leafcutter craters (his pick, 2026-12-27, design/anthills.py 2): a low dome over the stair that starts under (x, y0, z) and comes out toward -z,
+// rings of thrown-out soil round shallow holes, and a worn trail with cut leaves leading away from the mouth. Only air, plants and ground change.
+export const CRATERS = [[-6, -7], [6, -8], [-7, 1], [6, 2], [0, 6]];
 export function buildMound(dim, x, y0, z, rnd = Math.random) {
   const blk = (bx, by, bz) => { try { return dim.getBlock({ x: bx, y: by, z: bz }); } catch { return undefined; } };
   const soft = (b) => !!b && SOFT.test(short(b.typeId));
   if (!soft(blk(x, y0, z))) return null;
-  for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) {
-    const r = Math.hypot(a, b) / 5.3;
-    if (r > 1) continue;
-    const h = Math.round((1 - r * r) * 3 + rnd() * 0.9);
-    for (let dy = 0; dy < h; dy++) {
-      const bl = blk(x + a, y0 + dy, z - 3 + b);
-      if (!soft(bl)) break;
-      bl.setType(wallBlock(k3(x + a, y0 + dy, z - 3 + b)));
-    }
+  const pick = (list) => "minecraft:" + list[Math.floor(rnd() * list.length)];
+  const ground = (bx, bz, type) => { const b = blk(bx, y0 - 1, bz); if (b && SURFACE.test(short(b.typeId)) && soft(blk(bx, y0, bz))) b.setType(type); };
+  const pile = (bx, bz, h) => {
+    const under = blk(bx, y0 - 1, bz); if (!under || soft(under)) return;   // nothing floats over a drop
+    for (let dy = 0; dy < h; dy++) { const b = blk(bx, y0 + dy, bz); if (!soft(b)) return; b.setType(pick(["packed_mud", "packed_mud", "dirt", "coarse_dirt"])); }
+  };
+  for (let a = -9; a <= 9; a++) for (let b = -9; b <= 9; b++) if (Math.hypot(a, b) < 8.5 + rnd()) ground(x + a, z - 3 + b, pick(["coarse_dirt", "dirt", "packed_mud"]));
+  for (const [cx, cz] of CRATERS) for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
+    const d = Math.hypot(a, b);
+    if (d > 1 && d <= 2.6) pile(x + cx + a, z + cz + b, d < 2 ? 2 : 1);
+    else if (d <= 1) { const g = blk(x + cx + a, y0 - 1, z + cz + b); if (g && SURFACE.test(short(g.typeId))) g.setType("minecraft:air"); }
+  }
+  for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) { const r = Math.hypot(a, b) / 3.8; if (r <= 1) pile(x + a, z - 3 + b, Math.round((1 - r * r) * 3 + rnd() * 0.6)); }
+  for (let t = 8; t <= 15; t++) for (const a of [-1, 0]) {
+    ground(x + a, z - t, "minecraft:packed_mud");
+    const under = blk(x + a, y0 - 1, z - t), b = blk(x + a, y0, z - t);
+    if (rnd() < 0.3 && under && SURFACE.test(short(under.typeId)) && soft(b)) b.setType("minecraft:moss_carpet");
   }
   return { x, y: y0, z };
 }
