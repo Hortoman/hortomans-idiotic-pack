@@ -116,7 +116,31 @@
             }
           }
         ]
+      },
+      "minecraft:breedable": {
+        "require_tame": false,
+        "require_full_health": false,
+        "allow_sitting": true,
+        "breed_items": [
+          "minecraft:beef",
+          "minecraft:porkchop",
+          "minecraft:chicken",
+          "minecraft:mutton",
+          "minecraft:rabbit",
+          "minecraft:cod",
+          "minecraft:salmon"
+        ],
+        "breeds_with": {
+          "mate_type": "qol:microraptor",
+          "baby_type": "qol:microraptor"
+        }
+      },
+      "minecraft:behavior.breed": {
+        "priority": 3,
+        "speed_multiplier": 1.0
       }
-    }
+    },
+    "component_groups": {},
+    "events": {}
   }
 }

@@ -17,7 +17,7 @@
           "surface": 4
         },
         "minecraft:weight": {
-          "default": 6
+          "default": 10
         },
         "minecraft:herd": {
           "min_size": 1,
@@ -40,7 +40,7 @@
           "surface": 4
         },
         "minecraft:weight": {
-          "default": 6
+          "default": 10
         },
         "minecraft:herd": {
           "min_size": 1,
@@ -63,7 +63,7 @@
           "surface": 4
         },
         "minecraft:weight": {
-          "default": 6
+          "default": 10
         },
         "minecraft:herd": {
           "min_size": 1,
@@ -86,7 +86,7 @@
           "surface": 4
         },
         "minecraft:weight": {
-          "default": 6
+          "default": 10
         },
         "minecraft:herd": {
           "min_size": 1,

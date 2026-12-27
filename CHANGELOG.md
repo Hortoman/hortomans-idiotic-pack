@@ -1,4 +1,5 @@
 # Changelog
+- **2.37.0**: growth and breeding: medium animals have young, large ones are young, teenage, then adult; almost every animal breeds; only adults can be ridden; small ones are more common and large ones rarer. Untested in game.
 - **2.36.0**: anthills look like leafcutter craters: a low dome with the stair, rings of soil round holes, a trail with cut leaves. Untested in game.
 - **2.35.0**: the anthill entrance block is gone: anthills are mounds with a stair down, and their nest digs and fills itself; My ANTagonist is now an ant raid that starts by itself, with no anthill; the queen walks. Untested in game.
 - **2.34.0**: sharovipteryx and microraptor no longer fly: they glide between walls and raised blocks, cling, and climb back up. Untested in game.

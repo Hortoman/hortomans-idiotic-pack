@@ -23,7 +23,7 @@
           "adjust_for_weather": true
         },
         "minecraft:weight": {
-          "default": 4
+          "default": 3
         },
         "minecraft:herd": {
           "min_size": 1,

@@ -101,7 +101,26 @@
       "minecraft:behavior.random_stroll": {
         "priority": 6,
         "speed_multiplier": 0.9
+      },
+      "minecraft:breedable": {
+        "require_tame": false,
+        "require_full_health": false,
+        "allow_sitting": true,
+        "breed_items": [
+          "minecraft:spider_eye",
+          "minecraft:wheat_seeds"
+        ],
+        "breeds_with": {
+          "mate_type": "qol:shrew",
+          "baby_type": "qol:shrew"
+        }
+      },
+      "minecraft:behavior.breed": {
+        "priority": 3,
+        "speed_multiplier": 1.0
       }
-    }
+    },
+    "component_groups": {},
+    "events": {}
   }
 }

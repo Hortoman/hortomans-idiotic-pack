@@ -3,7 +3,7 @@
 //   attack button = the mount attacks (playerSwingStart), use button while holding the REINS = its ability (lunge, sting or spray).
 // The amblypygid also climbs walls under its rider: push forward into one.
 import { world, system, ItemStack, ItemLockMode } from "@minecraft/server";
-import { warnOnce } from "./util.js";
+import { warnOnce, stageOf, stageDamage } from "./util.js";
 import { attack as grabAttack, sting as scorpionSting, SCORPION, AMBLY, URO } from "./scorpion.js";
 import { spray, sprayStep, wildSprayStep } from "./whips.js";
 
@@ -108,7 +108,7 @@ export function tame(m, p) {
   try { m.getComponent("minecraft:tameable")?.tame(p); } catch (e) { warnOnce("mount-tame", e); }
   try { m.triggerEvent("qol:tamed"); } catch (e) { warnOnce("mount-tamed", e); }
   fed.delete(m.id); calm.delete(m.id);
-  say(p, `§aThe ${MOUNTS[m.typeId].name} is yours. §7Tap to ride, crouch + tap: wait or follow.`);
+  say(p, `§aThe ${MOUNTS[m.typeId].name} is yours. §7${stageOf(m) < 2 ? "It can be ridden once it is grown. Crouch + tap: wait or follow." : "Tap to ride, crouch + tap: wait or follow."}`);
 }
 
 // ---- wait / follow (crouch + tap, like the cargo birds but the other way round: a plain tap mounts)
@@ -148,7 +148,7 @@ export function victimFor(p, m, reach) {
   if (f && system.currentTick < f.until && !spare(f.victim, m) && dist(f.victim.location, m.location) <= reach + 1) return f.victim;
   return inFront(m, lookDir(p), reach)[0];
 }
-const hurt = (v, n, by) => { try { v.applyDamage(n, { cause: "entityAttack", damagingEntity: by }); } catch (e) { warnOnce("mount-bite", e); } };
+const hurt = (v, n, by) => { try { v.applyDamage(n * stageDamage(by), { cause: "entityAttack", damagingEntity: by }); } catch (e) { warnOnce("mount-bite", e); } };
 function chomp(m, p) {
   const v = p ? victimFor(p, m, MOUNTS[m.typeId].reach) : undefined;
   if (v) hurt(v, CHOMP, m);
@@ -259,7 +259,7 @@ export function wildLungeStep() {
     let near = []; try { near = p.dimension.getEntities({ type: "qol:solifuge", location: p.location, maxDistance: 9 }); } catch { continue; }
     for (const m of near) {
       const d = dist(p.location, m.location);
-      if (!valid(m) || tamed(m) || calm.has(m.id) || d < 4 || Math.abs(p.location.y - m.location.y) > 3) continue;
+      if (!valid(m) || tamed(m) || calm.has(m.id) || stageOf(m) === 0 || d < 4 || Math.abs(p.location.y - m.location.y) > 3) continue;
       const x = p.location.x - m.location.x, z = p.location.z - m.location.z, n = Math.hypot(x, z) || 1;
       if (now() - (lastLunge.get(m.id) ?? -200) >= 100) lunge(m, { x: x / n, z: z / n });
     }

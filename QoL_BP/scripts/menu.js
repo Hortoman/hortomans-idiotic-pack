@@ -194,7 +194,16 @@ const TRIGGERS_PAGE = page("Trigger events", "Start anything now", [
   ...DAILY_IDS.map((id) => action(`Trigger ${DAILY[id].title}`, `Runs for 12000 ticks. ${DAILY[id].note}`, (player) => { triggerDaily(id); try { player.sendMessage(`§7${DAILY[id].title}: running.`); } catch {} return "close"; })),
   action("Stop the rain song / clear the fog", "If Chocolate Rain left something behind", (player) => { try { player.stopMusic(); } catch {} try { player.runCommand("stopsound @s qol.chocolate_rain"); } catch {} try { player.runCommand("fog @s remove qol_choc"); } catch {} return "close"; }),
 ]);
+// T24 testing: young -> teenage -> adult -> young, on the animal you are looking at (medium ones have no teenage stage)
+const changeAge = (player) => {
+  const m = player.getEntitiesFromViewDirection({ maxDistance: 12 })?.[0]?.entity, now = m?.getProperty?.("qol:stage");
+  if (now === undefined) { player.sendMessage("§7Look at a medium or large animal."); return; }
+  if (now === 2) m.triggerEvent("qol:young");
+  else { m.triggerEvent("qol:grow_adult"); }
+  player.sendMessage(now === 2 ? "§7Now it is a young one." : "§7Now it is grown.");
+};
 const SPAWN_PAGE = page("Spawn mobs", "Spawned about 3 blocks in front of you", [
+  action("Young / grown: the one you look at", "Swaps a medium or large animal between young and adult", (player) => { try { changeAge(player); } catch (e) { warnOnce("age", e); } return "close"; }),
   ...TEST_MOBS.map(spawnAction),
   ...["red", "green", "blue"].map((c) => action(`Fire a ${c} laser`, "Shoots one from your eyes along your view", (player) => { try { fireLaser(player, c); } catch (e) { warnOnce("laser-fire", e); } return "close"; })),
 ]);

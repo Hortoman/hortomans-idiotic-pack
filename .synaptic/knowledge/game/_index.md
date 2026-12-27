@@ -12,6 +12,7 @@ Numbers players see live in `FEATURES.md`; these notes keep decisions, limits an
 
 **Creatures**
 - [arthropods](arthropods.md): solifuge, scorpion, mantis, trilobite, anomalocaris, amblypygid, uropygid: looks, damage, taming, picks
+- [growth](growth.md): sizes, young ones, breeding food, rarity
 - [ants](ants.md): colony, queen, anthills, event, what is left for later
 - [birds](birds.md): pelican and frigatebird (flying chests), seagull
 - [lizards](lizards.md): Komodo dragon and Spitter

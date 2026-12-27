@@ -21,6 +21,15 @@
           "type": "bool",
           "default": false,
           "client_sync": true
+        },
+        "qol:stage": {
+          "type": "int",
+          "range": [
+            0,
+            2
+          ],
+          "default": 2,
+          "client_sync": false
         }
       }
     },
@@ -197,44 +206,186 @@
         "minecraft:variant": {
           "value": 2
         }
+      },
+      "qol:young": {
+        "minecraft:scale": {
+          "value": 0.25
+        },
+        "minecraft:health": {
+          "value": 12,
+          "max": 12
+        },
+        "minecraft:attack": {
+          "damage": 2
+        },
+        "minecraft:ageable": {
+          "duration": 1200,
+          "feed_items": [
+            "minecraft:cod",
+            "minecraft:salmon"
+          ],
+          "grow_up": {
+            "event": "qol:grow_teen",
+            "target": "self"
+          }
+        },
+        "minecraft:is_baby": {},
+        "minecraft:behavior.follow_parent": {
+          "priority": 4,
+          "speed_multiplier": 1.1
+        }
+      },
+      "qol:teen": {
+        "minecraft:scale": {
+          "value": 0.55
+        },
+        "minecraft:health": {
+          "value": 33,
+          "max": 33
+        },
+        "minecraft:attack": {
+          "damage": 5
+        },
+        "minecraft:ageable": {
+          "duration": 1200,
+          "feed_items": [
+            "minecraft:cod",
+            "minecraft:salmon"
+          ],
+          "grow_up": {
+            "event": "qol:grow_adult",
+            "target": "self"
+          }
+        }
+      },
+      "qol:adult": {
+        "minecraft:scale": {
+          "value": 1.0
+        },
+        "minecraft:health": {
+          "value": 60,
+          "max": 60
+        },
+        "minecraft:attack": {
+          "damage": 9
+        },
+        "minecraft:breedable": {
+          "require_tame": false,
+          "require_full_health": false,
+          "allow_sitting": true,
+          "breed_items": [
+            "minecraft:cod",
+            "minecraft:salmon"
+          ],
+          "breeds_with": {
+            "mate_type": "qol:jaekelopterus",
+            "baby_type": "qol:jaekelopterus"
+          }
+        },
+        "minecraft:behavior.breed": {
+          "priority": 3,
+          "speed_multiplier": 1.0
+        }
+      },
+      "qol:tamed_young": {
+        "minecraft:is_tamed": {},
+        "minecraft:persistent": {},
+        "minecraft:free_camera_controlled": {
+          "strafe_speed_modifier": 0.7,
+          "backwards_movement_modifier": 0.5
+        },
+        "minecraft:dash_action": {
+          "cooldown_time": 2,
+          "horizontal_momentum": 154.0,
+          "vertical_momentum": 0.1,
+          "can_dash_underwater": true,
+          "direction": "passenger"
+        },
+        "minecraft:underwater_mount_breathing": {}
       }
     },
     "events": {
       "minecraft:entity_spawned": {
         "sequence": [
           {
-            "add": {
-              "component_groups": [
-                "qol:wild",
-                "qol:hunt"
-              ]
-            }
+            "sequence": [
+              {
+                "add": {
+                  "component_groups": [
+                    "qol:wild",
+                    "qol:hunt"
+                  ]
+                }
+              },
+              {
+                "randomize": [
+                  {
+                    "weight": 1,
+                    "add": {
+                      "component_groups": [
+                        "qol:v0"
+                      ]
+                    }
+                  },
+                  {
+                    "weight": 1,
+                    "add": {
+                      "component_groups": [
+                        "qol:v1"
+                      ]
+                    }
+                  },
+                  {
+                    "weight": 1,
+                    "add": {
+                      "component_groups": [
+                        "qol:v2"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
           },
           {
             "randomize": [
               {
-                "weight": 1,
                 "add": {
                   "component_groups": [
-                    "qol:v0"
+                    "qol:young"
                   ]
-                }
+                },
+                "set_property": {
+                  "qol:stage": 0
+                },
+                "remove": {
+                  "component_groups": [
+                    "qol:hunt"
+                  ]
+                },
+                "weight": 10
               },
               {
-                "weight": 1,
                 "add": {
                   "component_groups": [
-                    "qol:v1"
+                    "qol:teen"
                   ]
-                }
+                },
+                "set_property": {
+                  "qol:stage": 1
+                },
+                "weight": 10
               },
               {
-                "weight": 1,
                 "add": {
                   "component_groups": [
-                    "qol:v2"
+                    "qol:adult"
                   ]
-                }
+                },
+                "set_property": {
+                  "qol:stage": 2
+                },
+                "weight": 80
               }
             ]
           }
@@ -248,11 +399,21 @@
         }
       },
       "qol:hunt": {
-        "add": {
-          "component_groups": [
-            "qol:hunt"
-          ]
-        }
+        "sequence": [
+          {
+            "add": {
+              "component_groups": [
+                "qol:hunt"
+              ]
+            },
+            "filters": {
+              "test": "int_property",
+              "domain": "qol:stage",
+              "operator": ">",
+              "value": 0
+            }
+          }
+        ]
       },
       "qol:tamed": {
         "sequence": [
@@ -262,13 +423,36 @@
                 "qol:wild",
                 "qol:hunt"
               ]
+            },
+            "add": {
+              "component_groups": [
+                "qol:follow"
+              ]
             }
           },
           {
+            "filters": {
+              "test": "int_property",
+              "domain": "qol:stage",
+              "operator": "==",
+              "value": 2
+            },
             "add": {
               "component_groups": [
-                "qol:tamed",
-                "qol:follow"
+                "qol:tamed"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "int_property",
+              "domain": "qol:stage",
+              "operator": "<",
+              "value": 2
+            },
+            "add": {
+              "component_groups": [
+                "qol:tamed_young"
               ]
             }
           }
@@ -305,6 +489,170 @@
             "add": {
               "component_groups": [
                 "qol:follow"
+              ]
+            }
+          }
+        ]
+      },
+      "qol:young": {
+        "add": {
+          "component_groups": [
+            "qol:young"
+          ]
+        },
+        "set_property": {
+          "qol:stage": 0
+        },
+        "remove": {
+          "component_groups": [
+            "qol:teen",
+            "qol:adult",
+            "qol:hunt"
+          ]
+        }
+      },
+      "qol:teen": {
+        "add": {
+          "component_groups": [
+            "qol:teen"
+          ]
+        },
+        "set_property": {
+          "qol:stage": 1
+        },
+        "remove": {
+          "component_groups": [
+            "qol:young",
+            "qol:adult"
+          ]
+        }
+      },
+      "qol:adult": {
+        "add": {
+          "component_groups": [
+            "qol:adult"
+          ]
+        },
+        "set_property": {
+          "qol:stage": 2
+        },
+        "remove": {
+          "component_groups": [
+            "qol:young",
+            "qol:teen"
+          ]
+        }
+      },
+      "qol:grow_teen": {
+        "sequence": [
+          {
+            "add": {
+              "component_groups": [
+                "qol:teen"
+              ]
+            },
+            "set_property": {
+              "qol:stage": 1
+            },
+            "remove": {
+              "component_groups": [
+                "qol:young",
+                "qol:adult"
+              ]
+            }
+          }
+        ]
+      },
+      "qol:grow_adult": {
+        "sequence": [
+          {
+            "add": {
+              "component_groups": [
+                "qol:adult"
+              ]
+            },
+            "set_property": {
+              "qol:stage": 2
+            },
+            "remove": {
+              "component_groups": [
+                "qol:young",
+                "qol:teen"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "has_component",
+              "value": "minecraft:is_tamed"
+            },
+            "remove": {
+              "component_groups": [
+                "qol:tamed_young"
+              ]
+            },
+            "add": {
+              "component_groups": [
+                "qol:tamed"
+              ]
+            }
+          }
+        ]
+      },
+      "minecraft:entity_born": {
+        "sequence": [
+          {
+            "sequence": [
+              {
+                "add": {
+                  "component_groups": [
+                    "qol:wild",
+                    "qol:hunt"
+                  ]
+                }
+              },
+              {
+                "randomize": [
+                  {
+                    "weight": 1,
+                    "add": {
+                      "component_groups": [
+                        "qol:v0"
+                      ]
+                    }
+                  },
+                  {
+                    "weight": 1,
+                    "add": {
+                      "component_groups": [
+                        "qol:v1"
+                      ]
+                    }
+                  },
+                  {
+                    "weight": 1,
+                    "add": {
+                      "component_groups": [
+                        "qol:v2"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "add": {
+              "component_groups": [
+                "qol:young"
+              ]
+            },
+            "set_property": {
+              "qol:stage": 0
+            },
+            "remove": {
+              "component_groups": [
+                "qol:hunt"
               ]
             }
           }

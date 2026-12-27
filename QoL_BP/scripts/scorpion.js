@@ -2,7 +2,7 @@
 // bigger is only hurt. The scorpion also STINGS: the tail takes a moment to come over, then it hits (sound + sparks) and poisons.
 // Used by the wild ones' own hits and by mounts.js while a player rides one.
 import { world, system } from "@minecraft/server";
-import { warnOnce } from "./util.js";
+import { warnOnce, stageDamage } from "./util.js";
 
 export const SCORPION = "qol:scorpion";
 export const HOLD = 60, GRAB_CD = 100, STING_CD = 60, SQUEEZE = 2, CRUSH_BIG = 6, STING = 3, POISON = 120, STRONG = 40;
@@ -35,7 +35,7 @@ export function grabbable(v) {
   try { if (v.getComponent("minecraft:is_tamed")) return false; } catch { /* */ }
   return true;
 }
-const hurt = (v, n, s) => { try { return v.applyDamage(n, { cause: "entityAttack", damagingEntity: s }) !== false; } catch (e) { warnOnce("scorp-hurt", e); return true; } };
+const hurt = (v, n, s) => { try { return v.applyDamage(n * stageDamage(s), { cause: "entityAttack", damagingEntity: s }) !== false; } catch (e) { warnOnce("scorp-hurt", e); return true; } };
 const stings = [];   // { s, v, at, tries }: stabs on their way
 const fx = (e, sound, particle) => {
   const at = e.location;

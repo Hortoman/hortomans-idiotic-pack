@@ -16,6 +16,15 @@
           "type": "bool",
           "default": false,
           "client_sync": true
+        },
+        "qol:stage": {
+          "type": "int",
+          "range": [
+            0,
+            2
+          ],
+          "default": 2,
+          "client_sync": false
         }
       }
     },
@@ -149,16 +158,103 @@
           "can_path_over_water": false,
           "avoid_damage_blocks": true
         }
+      },
+      "qol:young": {
+        "minecraft:scale": {
+          "value": 0.5
+        },
+        "minecraft:health": {
+          "value": 8,
+          "max": 8
+        },
+        "minecraft:ageable": {
+          "duration": 1200,
+          "feed_items": [
+            "minecraft:cod",
+            "minecraft:salmon"
+          ],
+          "grow_up": {
+            "event": "qol:grow_adult",
+            "target": "self"
+          }
+        },
+        "minecraft:is_baby": {},
+        "minecraft:behavior.follow_parent": {
+          "priority": 4,
+          "speed_multiplier": 1.1
+        },
+        "minecraft:loot": {
+          "table": "loot_tables/entities/qol_nothing.json"
+        }
+      },
+      "qol:adult": {
+        "minecraft:scale": {
+          "value": 1.0
+        },
+        "minecraft:health": {
+          "value": 20,
+          "max": 20
+        },
+        "minecraft:breedable": {
+          "require_tame": false,
+          "require_full_health": false,
+          "allow_sitting": true,
+          "breed_items": [
+            "minecraft:cod",
+            "minecraft:salmon"
+          ],
+          "breeds_with": {
+            "mate_type": "qol:frigatebird",
+            "baby_type": "qol:frigatebird"
+          }
+        },
+        "minecraft:behavior.breed": {
+          "priority": 3,
+          "speed_multiplier": 1.0
+        },
+        "minecraft:loot": {
+          "table": "loot_tables/entities/empty.json"
+        }
       }
     },
     "events": {
       "minecraft:entity_spawned": {
-        "add": {
-          "component_groups": [
-            "qol:wild",
-            "qol:flying"
-          ]
-        }
+        "sequence": [
+          {
+            "add": {
+              "component_groups": [
+                "qol:wild",
+                "qol:flying"
+              ]
+            }
+          },
+          {
+            "randomize": [
+              {
+                "add": {
+                  "component_groups": [
+                    "qol:young"
+                  ]
+                },
+                "set_property": {
+                  "qol:stage": 0
+                },
+                "weight": 10
+              },
+              {
+                "add": {
+                  "component_groups": [
+                    "qol:adult"
+                  ]
+                },
+                "set_property": {
+                  "qol:stage": 2
+                },
+                "weight": 90
+              }
+            ]
+          }
+        ]
       },
       "qol:tamed": {
         "remove": {
@@ -204,6 +300,77 @@
         "set_property": {
           "qol:waiting": false
         }
+      },
+      "qol:young": {
+        "add": {
+          "component_groups": [
+            "qol:young"
+          ]
+        },
+        "set_property": {
+          "qol:stage": 0
+        },
+        "remove": {
+          "component_groups": [
+            "qol:adult"
+          ]
+        }
+      },
+      "qol:adult": {
+        "add": {
+          "component_groups": [
+            "qol:adult"
+          ]
+        },
+        "set_property": {
+          "qol:stage": 2
+        },
+        "remove": {
+          "component_groups": [
+            "qol:young"
+          ]
+        }
+      },
+      "qol:grow_adult": {
+        "sequence": [
+          {
+            "add": {
+              "component_groups": [
+                "qol:adult"
+              ]
+            },
+            "set_property": {
+              "qol:stage": 2
+            },
+            "remove": {
+              "component_groups": [
+                "qol:young"
+              ]
+            }
+          }
+        ]
+      },
+      "minecraft:entity_born": {
+        "sequence": [
+          {
+            "add": {
+              "component_groups": [
+                "qol:wild",
+                "qol:flying"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "qol:young"
+              ]
+            },
+            "set_property": {
+              "qol:stage": 0
+            }
+          }
+        ]
       }
     }
   }

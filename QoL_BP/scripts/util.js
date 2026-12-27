@@ -49,3 +49,7 @@ export function getDeath(player) {
     return typeof raw === "string" ? JSON.parse(raw) : undefined;
   } catch { return undefined; }
 }
+
+// T24: 0 young, 1 teenage, 2 adult (make_growth.py). An animal without stages counts as adult.
+export const stageOf = (e) => { try { return e.getProperty("qol:stage") ?? 2; } catch { return 2; } };
+export const stageDamage = (e) => [0.25, 0.6, 1][stageOf(e)] ?? 1;   // for the blows that scripts deal

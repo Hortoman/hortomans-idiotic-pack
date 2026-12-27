@@ -138,6 +138,23 @@ Ocean, rare. Health 70, damage 10. Three raw fish tame it. Look to steer; attack
 
 ![anomalocaris](images/anomalocaris_options_still.png)
 
+### Young ones and breeding (2.37.0, untested in game)
+
+| size | animals | young |
+|---|---|---|
+| small | shrew, sharovipteryx, microraptor | none |
+| medium | trilobite, seagull, pelican, frigatebird, Mixopterus, Komodo dragon, spitter, kangaroo | young, then adult |
+| large | mantis and male, solifuge, scorpion, whip spider, whip scorpion, anomalocaris, mosasaur, elasmosaur, Jaekelopterus, Hatzegopteryx, gigantoraptor, therizinosaurus, deinocheirus, maip, baryonyx, saurophaganax | young, teenage, adult |
+
+| fed with | animals |
+|---|---|
+| raw meat | mantis, solifuge, Hatzegopteryx, gigantoraptor (also seeds), maip, saurophaganax, Komodo, microraptor (also fish) |
+| raw cod or salmon | anomalocaris, mosasaur, elasmosaur, Jaekelopterus, Mixopterus, pelican, frigatebird, seagull (also bread), deinocheirus (also kelp), baryonyx (also meat) |
+| spider eye | scorpion, spitter, sharovipteryx, shrew (also seeds) |
+| other | trilobite: kelp or seagrass; whip spider: glow berries; whip scorpion: fermented spider eye; kangaroo: carrot; therizinosaurus: apple or wheat |
+
+* Feed two grown ones to breed them; 20 minutes a stage, food speeds it up. Tame at any age, ride only grown ones. Cheats > Spawn mobs > Young / grown changes the one you look at.
+
 ### Gliding (2.34.0, untested in game)
 Sharovipteryx and microraptor have no powered flight. From a raised spot they glide up to 14 blocks, gently downwards, onto a block or the side of a wall, and cling there for 4 to 10 seconds. With nothing lower to reach they scramble up a wall (6 blocks at most). Come within 5 blocks and they take off.
 

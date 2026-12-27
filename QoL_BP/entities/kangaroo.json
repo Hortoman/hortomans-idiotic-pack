@@ -5,7 +5,18 @@
       "identifier": "qol:kangaroo",
       "is_spawnable": true,
       "is_summonable": true,
-      "is_experimental": false
+      "is_experimental": false,
+      "properties": {
+        "qol:stage": {
+          "type": "int",
+          "range": [
+            0,
+            2
+          ],
+          "default": 2,
+          "client_sync": false
+        }
+      }
     },
     "components": {
       "minecraft:type_family": {
@@ -99,15 +110,94 @@
           "stop_distance": 3,
           "can_teleport": true
         }
+      },
+      "qol:young": {
+        "minecraft:scale": {
+          "value": 0.5
+        },
+        "minecraft:health": {
+          "value": 12,
+          "max": 12
+        },
+        "minecraft:ageable": {
+          "duration": 1200,
+          "feed_items": [
+            "minecraft:carrot"
+          ],
+          "grow_up": {
+            "event": "qol:grow_adult",
+            "target": "self"
+          }
+        },
+        "minecraft:is_baby": {},
+        "minecraft:behavior.follow_parent": {
+          "priority": 4,
+          "speed_multiplier": 1.1
+        }
+      },
+      "qol:adult": {
+        "minecraft:scale": {
+          "value": 1.0
+        },
+        "minecraft:health": {
+          "value": 30,
+          "max": 30
+        },
+        "minecraft:breedable": {
+          "require_tame": false,
+          "require_full_health": false,
+          "allow_sitting": true,
+          "breed_items": [
+            "minecraft:carrot"
+          ],
+          "breeds_with": {
+            "mate_type": "qol:kangaroo",
+            "baby_type": "qol:kangaroo"
+          }
+        },
+        "minecraft:behavior.breed": {
+          "priority": 3,
+          "speed_multiplier": 1.0
+        }
       }
     },
     "events": {
       "minecraft:entity_spawned": {
-        "add": {
-          "component_groups": [
-            "qol:wild"
-          ]
-        }
+        "sequence": [
+          {
+            "add": {
+              "component_groups": [
+                "qol:wild"
+              ]
+            }
+          },
+          {
+            "randomize": [
+              {
+                "add": {
+                  "component_groups": [
+                    "qol:young"
+                  ]
+                },
+                "set_property": {
+                  "qol:stage": 0
+                },
+                "weight": 10
+              },
+              {
+                "add": {
+                  "component_groups": [
+                    "qol:adult"
+                  ]
+                },
+                "set_property": {
+                  "qol:stage": 2
+                },
+                "weight": 90
+              }
+            ]
+          }
+        ]
       },
       "qol:tamed": {
         "remove": {
@@ -120,6 +210,76 @@
             "qol:tamed"
           ]
         }
+      },
+      "qol:young": {
+        "add": {
+          "component_groups": [
+            "qol:young"
+          ]
+        },
+        "set_property": {
+          "qol:stage": 0
+        },
+        "remove": {
+          "component_groups": [
+            "qol:adult"
+          ]
+        }
+      },
+      "qol:adult": {
+        "add": {
+          "component_groups": [
+            "qol:adult"
+          ]
+        },
+        "set_property": {
+          "qol:stage": 2
+        },
+        "remove": {
+          "component_groups": [
+            "qol:young"
+          ]
+        }
+      },
+      "qol:grow_adult": {
+        "sequence": [
+          {
+            "add": {
+              "component_groups": [
+                "qol:adult"
+              ]
+            },
+            "set_property": {
+              "qol:stage": 2
+            },
+            "remove": {
+              "component_groups": [
+                "qol:young"
+              ]
+            }
+          }
+        ]
+      },
+      "minecraft:entity_born": {
+        "sequence": [
+          {
+            "add": {
+              "component_groups": [
+                "qol:wild"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "qol:young"
+              ]
+            },
+            "set_property": {
+              "qol:stage": 0
+            }
+          }
+        ]
       }
     }
   }

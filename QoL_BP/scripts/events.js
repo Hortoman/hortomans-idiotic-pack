@@ -147,6 +147,7 @@ export function spawnTestMob(player, id) {
     }
   } catch { /* unloaded: spawn at your height */ }
   const ents = def.make(dim, { x: x + 0.5, y, z: z + 0.5 });
+  for (const e of ents) { try { if (e.getProperty("qol:stage") !== undefined) e.triggerEvent("qol:adult"); } catch { /* has no stages */ } }   // test spawns are grown
   lingering.push({ at: system.currentTick + 6000, ents });
   return true;
 }

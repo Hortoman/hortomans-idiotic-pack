@@ -1,7 +1,7 @@
 // 2.31.0 THE MANTIS in the wild (T2): it wanders until it sees prey far off, then stands frozen and stares; when you come into range it lunges and
 // hunts. The female leaves you alone while you wear a mantis head. Riding, taming, scythes and the double jump: mounts.js.
 import { world, system } from "@minecraft/server";
-import { warnOnce } from "./util.js";
+import { warnOnce, stageOf } from "./util.js";
 import { lunge, wearsHead, MANTIS } from "./mounts.js";
 
 export const MALE = "qol:mantis_male";
@@ -24,7 +24,7 @@ export function mantisStep() {
     try { for (const m of p.dimension.getEntities({ type, location: p.location, maxDistance: SEE + 8 })) seen.set(m.id, m); } catch { /* */ }
   }
   for (const m of seen.values()) {
-    if (!valid(m) || tamed(m)) continue;
+    if (!valid(m) || tamed(m) || stageOf(m) === 0) continue;   // the young only wander
     let target, best = Infinity;
     for (const p of players) {
       if (p.dimension.id !== m.dimension.id || (m.typeId === MANTIS && wearsHead(p))) continue;

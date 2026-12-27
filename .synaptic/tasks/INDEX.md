@@ -24,11 +24,11 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T5 | [ ] | `(him)` Trilobite, in 2.29.0 | inline | — |  | 2026-12-27 |
 | T7 | [ ] | `(him)` Whip spider and whip scorpion, in 2.29.0 | inline | — | | 2026-12-27 |
 | T8 | [ ] | `(him)` Dead astronauts on Mars, in 2.29.0 | inline | — | | 2026-12-27 |
-| T24 | [ ] | Growth stages and breeding for the animals (next, his order) | playgrounds/T24-growth/tasks.md | — | | 2026-12-27 |
+| T24 | [ ] | `(him)` Growth stages and breeding (2.37.0), waits for his test | playgrounds/T24-growth/tasks.md | — | [growth](../knowledge/game/growth.md) | 2026-12-27 |
 | T12 | [ ] | Rope swing with the chainsword: [what we found](../knowledge/game/chainsword.md) | inline | P1 | | 2026-12-27 |
 | T13 | [ ] | The Tower of Babel is broken: the pit is not dug or is badly placed; the houses around it | inline | — | | 2026-12-27 |
 | T11 | [ ] | `(later)` Humbaba, the boss on top of Babel | playgrounds/T11-humbaba/tasks.md | — | | 2026-12-26 |
 
-**Current batch (his order, 2026-12-27):** 2.35.0 pushed (ants patched); then growth and breeding (T24); Mars (T10) after.
+**Current batch (his order, 2026-12-27):** ants patched (2.36.0) and growth (2.37.0) pushed; Mars (T10) is next when he orders it.
 
 The new beasts (T14 to T17) are in [new beasts](../knowledge/game/new-beasts.md). Details: arthropods in [arthropods](../knowledge/game/arthropods.md), ants in [ants](../knowledge/game/ants.md), Babel in [babel](../knowledge/game/babel.md), T8 and T10 in [Mars](../knowledge/game/mars.md).

@@ -84,6 +84,22 @@
       "minecraft:behavior.look_at_player": {
         "priority": 8,
         "look_distance": 8
+      },
+      "minecraft:breedable": {
+        "require_tame": false,
+        "require_full_health": false,
+        "allow_sitting": true,
+        "breed_items": [
+          "minecraft:spider_eye"
+        ],
+        "breeds_with": {
+          "mate_type": "qol:sharovipteryx",
+          "baby_type": "qol:sharovipteryx"
+        }
+      },
+      "minecraft:behavior.breed": {
+        "priority": 3,
+        "speed_multiplier": 1.0
       }
     },
     "component_groups": {

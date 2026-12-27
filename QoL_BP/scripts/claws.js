@@ -1,7 +1,7 @@
 // 2.31.0 THE CLAWED MOBS (T18 to T20). Giants: rear up as a warning, then attack whoever stays. Hunters: stalk slowly, then leap and slash.
 // Chupacabra: goes for farm animals and players, leaps with open wings and heals from what it bites.
 import { world, system } from "@minecraft/server";
-import { warnOnce } from "./util.js";
+import { warnOnce, stageOf } from "./util.js";
 
 export const GIANTS = ["qol:gigantoraptor", "qol:therizinosaurus", "qol:deinocheirus"];
 export const HUNTERS = ["qol:maip", "qol:baryonyx", "qol:saurophaganax"];
@@ -41,6 +41,7 @@ export function clawStep() {
     try { for (const m of p.dimension.getEntities({ families: ["qol_claw"], location: p.location, maxDistance: STALK + 8 })) seen.set(m.id, m); } catch { /* */ }
   }
   for (const m of seen.values()) {
+    if (stageOf(m) === 0) continue;   // the young only wander
     if (!valid(m)) continue;
     let t, d = Infinity;
     for (const p of players) { if (p.dimension.id !== m.dimension.id) continue; const n = dist(p.location, m.location); if (n < d) { d = n; t = p; } }

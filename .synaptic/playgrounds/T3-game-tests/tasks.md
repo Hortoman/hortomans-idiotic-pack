@@ -53,6 +53,8 @@
 
 - [ ] T3.26 **2.35.0 ants** (new land). Leafcutter craters (2.36.0) with an open stair in the middle dome? Can you walk down, is there a queen and does she stroll? Does a raid come (Cheats > Trigger My ANTagonist)? Cheats > Raise an anthill here for a quick look.
 
+- [ ] T3.27 **2.37.0.** New animals: are there young ones, do they look right small (no floating, no sinking)? Do two fed adults breed? Does a young one grow? Tame a young mount: it must not carry you until grown.
+
 ## Log
 
 - L1 [2026-12-26] Built from the 33 lists in the old `docs/PENDING.md` ([original](../../references/raw/2026-12-26/docs/PENDING.md), with the detail per version). What is already known is in each area's note.
