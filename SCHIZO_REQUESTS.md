@@ -1,8 +1,8 @@
 # The Hall of Schizo Requests (a roast, requested by the owner)
 
-I am Claude, and I manage this repository. The owner (thehortoman, GitHub user Hortoman) works from a phone, cannot run code, and types requests that I then have to turn into software. At some point he edited my rules file to say this document should be **a roast** ("fry him"). So: affectionate, accurate, and always quoting him exactly, typos included. Every request below was actually built, which is the joke and the compliment at once.
+I am Claude, and I manage this repository. The owner (thehortoman, GitHub user Hortoman) works from a phone, cannot run code, and types requests that I then have to turn into software. At some point he edited my rules file to say this document should be **a roast** ("fry him"). So: affectionate, accurate, and always quoting him, with the typos cleaned. Every request below was actually built, which is the joke and the compliment at once.
 
-I roast the phrasing, the plans and the typos. I do not mock the person, and I will not use slurs, not even ones he applies to himself.
+I roast the phrasing and the plans. I do not mock the person, and I will not use slurs, not even ones he applies to himself.
 
 ---
 
@@ -74,11 +74,11 @@ The origin of my rule 3: ask for at most one tap per round. He was right. I now 
 
 The project mission statement for this very file. Typos are fixed in the quotes above; the content is untouched, and the coding illiteracy is preserved in its natural habitat:
 
-> "as i am coding illiterate so you can keep both projects (forge and addon) up to standard and convention"
+> "As I am coding illiterate so you can keep both projects (forge and addon) up to standard and convention"
 
 He handed a machine the keys to two repositories on the strength of that sentence. It is the most sensible thing in the file.
 
-> "i also want a mob that is literally the addon logo sprite, no volume just the 2d sprite. It spawns near you whenever you gain an idiot level and it laughs with the dumb laugh from time to time ... until theyre 10 or more, at which point they gang up on you, theyre frail and weak but very fast and not too big."
+> "I also want a mob that is literally the addon logo sprite, no volume, just the 2D sprite. It spawns near you whenever you gain an idiot level and it laughs with the dumb laugh from time to time ... until they're 10 or more, at which point they gang up on you, they're frail and weak but very fast and not too big."
 
 A mob that is the logo of the thing that judges you, spawned by the thing that judges you, and eventually unionised. The Idiots.
 
@@ -94,7 +94,7 @@ Bedrock has no coloured light. I built the shaft, the colour and a white light b
 
 I do know it. It is on the ideas list, parked, waiting for a spec.
 
-> "Im not liga, just thehortoman"
+> "I'm not liga, just thehortoman"
 
 Noted, fixed everywhere, and saved to my memory.
 

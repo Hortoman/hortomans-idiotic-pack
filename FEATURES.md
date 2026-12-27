@@ -1,6 +1,6 @@
 # Features (what each thing actually does, with the real numbers)
 
-Version 2.12.0. The numbers are read from the code. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders/icons/mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Up to version 2.28.0. The numbers are read from the code. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders/icons/mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **No custom mob spawns naturally.** They appear only through the triggers below, the Cheats menu, or spawn eggs.
 
@@ -45,7 +45,7 @@ Version 2.12.0. The numbers are read from the code. "Untested" means only mock t
 
 ### Ants (Beta, menu only)
 * Worker (8 health, bites 1, carries larvae), soldier (20 health, bites 3), queen (150 health, **she just stands there, no behaviour**), larva (4 health, drops itself). Ants attack within 24 blocks unless you ate **pheromone** (5 real minutes). Hurting a larva angers every ant within 15 blocks.
-* **My ANTagonist** (2.25.0, untested in game): anthills turn up in the world (about 6 of every 10 areas of 320 x 320 blocks has one, on grass, dirt or sand). Walk within 14 blocks and 20 ants pour out (at most 10 alive, 8 minute limit). The last one drops pheromone: eat it and tap the hole to dig the nest. Cheats > Trigger events > Where is the nearest anthill?
+* **My ANTagonist** (2.25.0, anthills broken in the owner's test, 2026-12-27): anthills turn up in the world (about 6 of every 10 areas of 320 x 320 blocks has one, on grass, dirt or sand). Walk within 14 blocks and 20 ants pour out (at most 10 alive, 8 minute limit). The last one drops pheromone: eat it and tap the hole to dig the nest. Cheats > Trigger events > Where is the nearest anthill?
 
 ---
 
@@ -55,7 +55,7 @@ Flying chests. Tame with cod, salmon or tropical fish (50 % per fish). Tamed: fo
 ![pelicans: C is in the pack](images/pelicans.gif)
 ![frigatebirds: C is in the pack](images/frigatebirds.gif)
 
-### Seagull (2.23.0, untested in game)
+### Seagull (2.23.0, works in the owner's test, 2026-12-27)
 Wild, cannot be tamed, 10 health. Hold food within 20 blocks in Survival and it swoops, takes one, deals half a heart and leaves. It waits 30 seconds before trying again. Put the food away in time and it gives up.
 
 ![seagulls: A is in the pack](images/seagulls.gif)
@@ -63,11 +63,11 @@ Wild, cannot be tamed, 10 health. Hold food within 20 blocks in Survival and it 
 ### Seagull and waiting birds (2.24.0, untested in game)
 The stolen food sits in its bill and is eaten after about 2.5 seconds; kill it first and you get it back. "Idiot, the seagull took your food." (+3 idiot points). A bird told to wait comes down to the ground.
 
-### Komodo dragon and Spitter (2.24.0, untested in game)
+### Komodo dragon and Spitter (2.24.0, works in the owner's test, 2026-12-27)
 Komodo dragon: 60 health, bite 5 and 10 s of poison. Spitter: 30 health, opens its frill and spits poison that also blinds (2.28.0). Both attack on sight.
 ![komodo and spitter](images/lizards.gif)
 
-### Ants (2.24.0, untested in game)
+### Ants (2.24.0, queen broken in the owner's test, 2026-12-27)
 Worker and soldier rebuilt with jointed legs. The queen eats food you throw, lays eggs that hatch, hits for 7, calls 2 soldiers at half health, and lashes out (12) if left hungry for 10 minutes. She drops 4 pheromone and 3 eggs.
 Since 2.26.0 they are the red fire ants.
 ![the ants now](images/ants_fixed.gif)
@@ -117,7 +117,7 @@ The lurkers still ambush lumberjacks, miners and swimmers. Aliens stay on Mars, 
 
 ![mockup: saucer and beam (not a screenshot)](images/ufo_beam_mockup.png)
 
-### Mars (2.11.0, untested; needs Minecraft 26.50 or newer)
+### Mars (2.11.0, works in the owner's test, 2026-12-27; needs Minecraft 26.50 or newer)
 ![Mars, the whole map](images/mars_map.png)
 One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data. It wraps east to west; ice walls north and south. Orange sky. Land is built as you go (5 chunks each way); what you dig stays dug.
 * Deepest ground about y 6; Olympus Mons tops out about y 310, about 210 blocks above its plain; Valles Marineris about 130 deep at the landing.
@@ -144,7 +144,7 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 Monday **Fuck You Day** (undead immune to fire), Tuesday **Dimensional Shift** (nether monsters in the overworld, mob griefing off), Thursday **Double Monster Day** (every monster spawn gets a twin), Saturday **Sabbath** (religion).
 
 ### Tower of Babel
-Not timed: it generates with the world in plains, deserts and savannas (new chunks only, 2.13.0, untested in game). 192 x 192, 38 storeys, mobs get nastier and chests get richer higher up. When you find it the pit is still full: the ground sinks layer by layer from the top, the old surface riding down, for about two minutes (estimate). Around the rim: about 60 mud-brick houses with a ladder up the outside and the way in through the roof. **The big structure files are not in this repo.**
+Not timed: it generates with the world in plains, deserts and savannas (new chunks only, 2.13.0, broken in the owner's test, 2026-12-27). 192 x 192, 38 storeys, mobs get nastier and chests get richer higher up. When you find it the pit is still full: the ground sinks layer by layer from the top, the old surface riding down, for about two minutes (estimate). Around the rim: about 60 mud-brick houses with a ladder up the outside and the way in through the roof. **The big structure files are not in this repo.**
 
 ![rim houses](images/babel_houses.png)
 
@@ -152,7 +152,7 @@ Not timed: it generates with the world in plains, deserts and savannas (new chun
 
 ---
 
-### Alien towns and pets (2.14.0, untested in game)
+### Alien towns and pets (2.14.0, towns work in the owner's test, 2026-12-27; pets untested)
 Four kinds of town on Mars (plain, cliff, polar, mountain), 6 to 10 houses each, one-block doors that fold down for aliens. Aliens on Mars ignore you until hit and go to bed at night. Tame a gun alien with **glasses**, a dome alien with a **Kippa**, a cat alien with a **Dead Bat**; tap a pet to make it wait. A pet gun alien shoots monsters, straighter, and never jams. **Glasses** (2 sticks + 2 glass): an atheist gets the Kippa's two golden hearts, and everyone who puts them on is a nerd idiot (+10).
 
 Each house stands at its own height on the land, with paths between (2.16.0).
@@ -165,12 +165,12 @@ Tamed: glasses, Kippa, blood. They follow you.
 
 ## 3. Items and crafting (crafting table)
 
-### Kangaroo (2.20.0, untested in game)
+### Kangaroo (2.20.0, works in the owner's test, 2026-12-27)
 Spawns in savanna, desert and badlands (and from Cheats / spawn egg). 30 health. Tame with a carrot (50 % per carrot), tap to sit, it follows you. **Crouch and tap** to climb into its pouch: a 3x3x3 room with unbreakable walls, one per kangaroo, shared by every player who enters. Tap the opening to leave. If it dies, everything inside drops where it died and the room is gone.
 
 ![three kangaroo looks](images/kangaroo_options.gif)
 
-### Guns (2.22.0, untested in game)
+### Guns (2.22.0, works in the owner's test, 2026-12-27)
 | Gun | Craft | Per shot | Damage |
 |---|---|---|---|
 | Iron / gold / copper **handgun** | 3 metal, redstone, tantalum (`MMM` / `RT`) | 1 tantalum nugget, 2 a second | 1 / 1.5 / 2 hearts |
@@ -191,7 +191,7 @@ Spawns in savanna, desert and badlands (and from Cheats / spawn egg). 30 health.
 *The item textures, not screenshots.*
 
 
-### Gilgamesh's chainsword (2.15.0, untested in game)
+### Gilgamesh's chainsword (2.15.0, works in the owner's test, 2026-12-27)
 **Broken Hilt + chain + netherite ingot.** Swung: 10 damage. Used: thrown on a 24-block chain, 10 damage to what it hits (other players included). Stuck in a block or a mob, use it to be pulled right to it; still in the air, use it to call it back. The hilt is from Cheats > Give items until Humbaba exists. Look A, the khopesh, is in the pack.
 
 ![three looks](images/chainsword_round1.png)
