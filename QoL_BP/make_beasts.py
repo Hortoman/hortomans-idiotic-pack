@@ -43,8 +43,11 @@ def ground_air(mob, walk, att, T):
         else:
             ground["wing" + n] = {"rotation": list(D.lift(sd, -6, -82)), "scale": [0.75, 1, 1]}
             ground["hind" + n] = {"rotation": list(D.lift(sd, 0, -70)), "scale": [0.6, 1, 1]}
-    return ({"ground": loop(ground), "walk": loop(step, 0.5), "air": loop(air, T)},
-            [{"ground": "query.is_on_ground"}, {"walk": "query.is_on_ground && query.modified_move_speed > 0.01"}, {"air": "!query.is_on_ground"}])
+    # clinging to a wall: body upright, nose up, belly to the wall, pushed forward onto it
+    cling = {"root": {"rotation": [-85, 0, 0], "position": [0, 0, -10 if mob == "sharovipteryx" else -11]}}
+    still, flying = "(query.is_on_ground || query.property('qol:cling'))", "!query.property('qol:cling') && (query.property('qol:glide') || !query.is_on_ground)"
+    return ({"ground": loop(ground), "walk": loop(step, 0.5), "air": loop(air, T), "cling": loop(cling)},
+            [{"ground": still + " && !query.property('qol:glide')"}, {"walk": "query.is_on_ground && query.modified_move_speed > 0.01"}, {"air": flying}, {"cling": "query.property('qol:cling')"}])
 
 # name, design function, table, model name, title, egg colours, scale, box (before scale), health, damage, visible bounds
 MOBS = [
@@ -112,17 +115,19 @@ def behaviour(mob, scale, box, hp, dmg):
                   "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 0.8, "xz_dist": 16, "y_dist": 5},
                   "minecraft:behavior.look_at_player": {"priority": 8, "look_distance": 12}})
         fights()
-    else:   # the small ones flit from tree to tree, the way the game's parrot flies
-        c.update({"minecraft:movement": {"value": 0.3}, "minecraft:flying_speed": {"value": 0.25}, "minecraft:can_fly": {}, "minecraft:movement.fly": {}, "minecraft:jump.static": {},
-                  "minecraft:navigation.fly": {"can_path_from_air": True, "can_path_over_water": True},
+    else:   # the small ones run on the ground; gliding, clinging and climbing are scripts/gliders.js. No powered flight.
+        c.update({"minecraft:movement": {"value": 0.3}, "minecraft:movement.basic": {}, "minecraft:jump.static": {},
+                  "minecraft:navigation.walk": {"avoid_water": True, "avoid_damage_blocks": True},
                   "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0},
                   "minecraft:damage_sensor": {"triggers": {"cause": "fall", "deals_damage": False}},
                   "minecraft:behavior.float": {"priority": 0}, "minecraft:behavior.panic": {"priority": 1, "speed_multiplier": 1.4},
-                  "minecraft:behavior.random_fly": {"priority": 6, "avoid_damage_blocks": True, "can_land_on_trees": True, "y_offset": 0, "xz_dist": 12, "y_dist": 3},
+                  "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 0.9},
                   "minecraft:behavior.look_at_player": {"priority": 8, "look_distance": 8}})
         if dmg:
             del c["minecraft:behavior.panic"]; fights(["qol_sharovipteryx", "silverfish"])
     ent = {"description": {"identifier": f"qol:{mob}", "is_spawnable": True, "is_summonable": True, "is_experimental": False}, "components": c}
+    if mob in ("sharovipteryx", "microraptor"):
+        ent["description"]["properties"] = {n: {"type": "bool", "default": False, "client_sync": True} for n in ("qol:glide", "qol:cling")}
     if mob == "sharovipteryx":
         ent["component_groups"] = {"qol:common": {"minecraft:variant": {"value": 0}}, "qol:rare": {"minecraft:variant": {"value": 1}}}
         ent["events"] = {"minecraft:entity_spawned": {"randomize": [{"weight": 20 - RARE, "add": {"component_groups": ["qol:common"]}}, {"weight": RARE, "add": {"component_groups": ["qol:rare"]}}]}}

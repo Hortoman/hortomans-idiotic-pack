@@ -137,6 +137,9 @@ Ocean, rare. Health 70, damage 10. Three raw fish tame it. Look to steer; attack
 
 ![anomalocaris](images/anomalocaris_options_still.png)
 
+### Gliding (2.34.0, untested in game)
+Sharovipteryx and microraptor have no powered flight. From a raised spot they glide up to 14 blocks, gently downwards, onto a block or the side of a wall, and cling there for 4 to 10 seconds. With nothing lower to reach they scramble up a wall (6 blocks at most). Come within 5 blocks and they take off.
+
 ### Clawed mobs (2.31.0, untested in game)
 Each in three colours. Giants rear up as a warning and attack whoever is still there 3 seconds later. Hunters stalk you, then leap. The chupacabra comes out in the dark, takes farm animals, leaps with open wings and heals 4 from each bite.
 
@@ -159,7 +162,7 @@ No riding, taming or special uses yet.
 | Elasmosaur | 60 | 6 | swims the ocean, hunts fish |
 | Hatzegopteryx | 50 | 7 | walks the savanna and plains, fights back |
 | Sharovipteryx | 6 | none | flits through forests; 1 in 20 is rainbow |
-| Microraptor | 10 | 2 | flits through jungles and forests, hunts sharovipteryx and silverfish |
+| Microraptor | 10 | 2 | glides and climbs in jungles and forests, hunts sharovipteryx and silverfish |
 
 ![mosasaur](images/mosasaur.png)
 ![elasmosaur](images/elasmosaur.png)

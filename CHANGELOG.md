@@ -1,4 +1,5 @@
 # Changelog
+- **2.34.0**: sharovipteryx and microraptor no longer fly: they glide between walls and raised blocks, cling, and climb back up. Untested in game.
 - **2.33.0**: Anomalocaris (look A): rideable swimmer with a boost on the reins; its claws no longer come apart. Untested in game.
 - **2.32.0**: brown shrew, Jaekelopterus (rideable water mount) and Mixopterus (wild spiny sea scorpion); the Hatzegopteryx pouch is double-chest size, opened by crouch + tap holding a chest. Untested in game.
 - **2.31.0**: the giant mantis (female rideable with a double jump, male, the head you wear); mosasaur, elasmosaur and Hatzegopteryx can be tamed and ridden; the chupacabra, three claw giants and three claw hunters in three colours each; claw walk and doubled claws fixed. Untested in game.

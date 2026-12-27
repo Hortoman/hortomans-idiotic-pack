@@ -1604,6 +1604,23 @@
         }
       },
       "animation_length": 1.6
+    },
+    "animation.qol_microraptor.cling": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "rotation": [
+            -85,
+            0,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            -11
+          ]
+        }
+      }
     }
   }
 }

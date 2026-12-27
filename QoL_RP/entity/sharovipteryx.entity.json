@@ -17,18 +17,22 @@
       "animations": {
         "ground": "animation.qol_sharovipteryx.ground",
         "walk": "animation.qol_sharovipteryx.walk",
-        "air": "animation.qol_sharovipteryx.air"
+        "air": "animation.qol_sharovipteryx.air",
+        "cling": "animation.qol_sharovipteryx.cling"
       },
       "scripts": {
         "animate": [
           {
-            "ground": "query.is_on_ground"
+            "ground": "(query.is_on_ground || query.property('qol:cling')) && !query.property('qol:glide')"
           },
           {
             "walk": "query.is_on_ground && query.modified_move_speed > 0.01"
           },
           {
-            "air": "!query.is_on_ground"
+            "air": "!query.property('qol:cling') && (query.property('qol:glide') || !query.is_on_ground)"
+          },
+          {
+            "cling": "query.property('qol:cling')"
           }
         ]
       },

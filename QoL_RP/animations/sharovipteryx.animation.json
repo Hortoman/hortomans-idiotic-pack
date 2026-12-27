@@ -1904,6 +1904,23 @@
         }
       },
       "animation_length": 1.6
+    },
+    "animation.qol_sharovipteryx.cling": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "rotation": [
+            -85,
+            0,
+            0
+          ],
+          "position": [
+            0,
+            0,
+            -10
+          ]
+        }
+      }
     }
   }
 }

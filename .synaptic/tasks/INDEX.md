@@ -10,7 +10,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T14 | [ ] | `(him)` Mosasaur rideable with leap (2.31.0), waits for his test | inline | — | | 2026-12-27 |
 | T15 | [ ] | `(him)` Elasmosaur rideable with leap, no fishing (2.31.0), waits for his test | inline | — | | 2026-12-27 |
 | T16 | [ ] | `(him)` Hatzegopteryx rideable, throat pouch (2.31.0), waits for his test | inline | — | | 2026-12-27 |
-| T17 | [ ] | Perch and glide (wild creature in 2.30.0): small mobs, sharovipteryx and microraptor, perch and glide, with the rare rainbow variant | inline | — | | 2026-12-27 |
+| T17 | [ ] | `(him)` Perch and glide: sharovipteryx and microraptor (2.34.0), waits for his test | inline | — | [new beasts](../knowledge/game/new-beasts.md) | 2026-12-27 |
 | T18 | [ ] | `(him)` Chupacabra, three colours (2.31.0), waits for his test | inline | — | | 2026-12-27 |
 | T19 | [ ] | `(him)` Claw giants, three colours each (2.31.0), waits for his test | inline | — | | 2026-12-27 |
 | T20 | [ ] | `(him)` Claw hunters, three colours each (2.31.0), waits for his test | inline | — | | 2026-12-27 |
@@ -28,6 +28,6 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T13 | [ ] | The Tower of Babel is broken: the pit is not dug or is badly placed; the houses around it | inline | — | | 2026-12-27 |
 | T11 | [ ] | `(later)` Humbaba, the boss on top of Babel | playgrounds/T11-humbaba/tasks.md | — | | 2026-12-26 |
 
-**Current batch (his order, 2026-12-27):** 2.33.0 pushed; then T17, then ants (T9) and Mars (T10).
+**Current batch (his order, 2026-12-27):** 2.34.0 pushed; then ants (T9) and Mars (T10).
 
 The new beasts (T14 to T17) are in [new beasts](../knowledge/game/new-beasts.md). Details: arthropods in [arthropods](../knowledge/game/arthropods.md), ants in [ants](../knowledge/game/ants.md), Babel in [babel](../knowledge/game/babel.md), T8 and T10 in [Mars](../knowledge/game/mars.md).

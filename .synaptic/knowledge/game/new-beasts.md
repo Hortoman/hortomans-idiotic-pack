@@ -46,3 +46,7 @@ Asked on 2026-12-26, to follow ship 1. Propose each as real animated models (one
 Small shrew; **Jaekelopterus** as another water mount; a smaller **wild** spiny sea scorpion (I use Mixopterus, my choice). `design/critters.py`, `images/{shrew,jaekelopterus,mixopterus}_options.gif`, three realistic colourings each, waiting for his pick. Recommended: all three of each, as variants (my choice).
 
 His picks (2026-12-27): shrew **1 brown only**, smaller than a silverfish; Jaekelopterus and Mixopterus **all three**; Hatzegopteryx pouch **double chest**. In the pack since 2.32.0 (`make_critters.py`). Pouch: `container_type` "container", 54; not verified that the game shows all slots.
+
+## Gliding (2.34.0)
+
+`scripts/gliders.js`, mock only. The game has no glide or perch behaviour for a mob (my knowledge, not researched), so the script teleports it along the path each tick. Climbing is scripted too. Distances and times are my choice.

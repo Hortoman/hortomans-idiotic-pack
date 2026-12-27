@@ -49,6 +49,8 @@
 
 - [ ] T3.24 **2.33.0.** Anomalocaris: fins wave, tame with fish, steer by looking, boost visibly faster, does the seat fit?
 
+- [ ] T3.25 **2.34.0.** Small gliders near trees or cliffs: do they glide smoothly, cling flat to the wall (belly in, head up), climb, and take off when you walk up?
+
 ## Log
 
 - L1 [2026-12-26] Built from the 33 lists in the old `docs/PENDING.md` ([original](../../references/raw/2026-12-26/docs/PENDING.md), with the detail per version). What is already known is in each area's note.
