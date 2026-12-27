@@ -1,4 +1,5 @@
 # Changelog
+- **2.31.0**: the giant mantis (female rideable with a double jump, male, the head you wear); mosasaur, elasmosaur and Hatzegopteryx can be tamed and ridden; the chupacabra, three claw giants and three claw hunters in three colours each; claw walk and doubled claws fixed. Untested in game.
 - **2.30.1**: Hatzegopteryx has a throat pouch instead of chests on its back. Untested in game.
 - **2.30.0**: mosasaur, elasmosaur, Hatzegopteryx, sharovipteryx (with a rare rainbow one) and microraptor, as wild creatures; no riding yet. Untested in game.
 - **2.29.0**: scorpion sting fixed; rideable whip spider and whip scorpion; trilobite; dead astronauts on Mars. Untested in game.

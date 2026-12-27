@@ -43,6 +43,8 @@
 
 - [ ] T3.21 **2.30.0.** The five new beasts by spawn egg: do they look right, the right size, and move? Do the sea ones swim instead of sinking? Do the Hatzegopteryx's wings stay hidden on the ground? Do the two small ones fly and fold their wings when they land?
 
+- [ ] T3.22 **2.31.0.** Mantis: does she freeze, lunge, spare you with the head on (does the head look right on you), tame with meat? Riding: held jump, second jump in the air with wings, scythes, lunge? Mosasaur and elasmosaur: ride, steer, dash, leap? Hatzegopteryx: fly, land, get off, pouch? Clawed mobs: walking forwards, single claws, giants warn, chupacabra drinks?
+
 ## Log
 
 - L1 [2026-12-26] Built from the 33 lists in the old `docs/PENDING.md` ([original](../../references/raw/2026-12-26/docs/PENDING.md), with the detail per version). What is already known is in each area's note.

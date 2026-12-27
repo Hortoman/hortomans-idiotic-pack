@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:deinocheirus",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "a": "textures/entity/qol_deinocheirus_a",
+        "b": "textures/entity/qol_deinocheirus_b",
+        "c": "textures/entity/qol_deinocheirus_c"
+      },
+      "geometry": {
+        "a": "geometry.qol_deinocheirus_a",
+        "b": "geometry.qol_deinocheirus_b",
+        "c": "geometry.qol_deinocheirus_c"
+      },
+      "animations": {
+        "walk": "animation.qol_deinocheirus.walk",
+        "attack": "animation.qol_deinocheirus.attack"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          {
+            "attack": "query.property('qol:strike') || variable.attack_time > 0.0"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_deinocheirus"
+      ],
+      "spawn_egg": {
+        "base_color": "#765c40",
+        "overlay_color": "#aa3c28"
+      }
+    }
+  }
+}

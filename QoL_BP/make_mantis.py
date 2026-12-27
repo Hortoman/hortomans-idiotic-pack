@@ -15,7 +15,7 @@ def specs(sex):
     out = []
     for nm, k in reversed(COLOURS):   # the A colours last, so design/arthropods keeps them
         L = dict(R.MANT["a"], **{x: R.MANT[k][x] for x in ("body", "belly", "dark", "eye", "mark", "vein", "memb")})
-        p = R.mantis("a", L, sex, head_fn=D.head_true); out.append((nm, json.load(open(p)))); os.remove(p)
+        p = R.mantis("a", L, sex, head_fn=D.head_true); out.append((nm, json.load(open(p))))
     return out[::-1]
 
 def resources(mob, sex, egg):

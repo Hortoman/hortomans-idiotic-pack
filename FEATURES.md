@@ -105,7 +105,38 @@ The tail draws back and stabs in front, lands about half a second after the pres
 The game's husk and parched in broken spacesuits, wandering Mars: up to 4 around you, never within 64 blocks of the landing pad.
 ![dead astronauts](images/astronauts.gif)
 
-### The new beasts (2.30.0, wild only, untested in game)
+### Giant mantis (2.31.0, untested in game)
+Jungle, savanna and flower forest, in daylight. It wanders until it sees you (32 blocks), stands frozen and stares, then lunges when you are within 9. Weak to Bane of Arthropods.
+
+| mob | health | damage | |
+|---|---|---|---|
+| Female | 64 | 12 | rideable |
+| Male | 32 | 6 | smaller, faster, never tame |
+
+Both drop a **mantis head**, worn like a pumpkin: the female then leaves you alone, and three pieces of raw meat thrown beside her tame her. Riding: hold jump for a horse-high jump, press jump again in the air for a second one with beating wings; attack button: scythes (14); use button with the reins: long lunge (14).
+
+![mantis](images/mantis_options_still.png)
+
+### Riding the big beasts (2.31.0, untested in game)
+Throw three pieces of food beside one: raw fish for the sea two, raw meat for the Hatzegopteryx. Tap to ride, crouch + tap: wait or follow.
+
+- **Mosasaur** (bite 12) and **elasmosaur** (bite 7): look to steer, jump to dash, use button with the reins to leap out of the water.
+- **Hatzegopteryx** (beak 8): look to steer, jump to rise; 16 slots in its throat pouch (open your inventory while riding).
+
+### Clawed mobs (2.31.0, untested in game)
+Each in three colours. Giants rear up as a warning and attack whoever is still there 3 seconds later. Hunters stalk you, then leap. The chupacabra comes out in the dark, takes farm animals, leaps with open wings and heals 4 from each bite.
+
+| mob | health | damage | where |
+|---|---|---|---|
+| Chupacabra | 30 | 6 | plains, savanna, desert, mesa, dark |
+| Gigantoraptor | 60 | 9 | savanna, plains |
+| Therizinosaurus | 90 | 14 | forest, taiga |
+| Deinocheirus | 100 | 12 | swamp, mangrove |
+| Maip | 60 | 11 | cold, taiga, savanna |
+| Baryonyx | 50 | 9 | river, swamp, jungle |
+| Saurophaganax | 80 | 13 | savanna, mesa |
+
+### The new beasts (2.30.0, untested in game)
 No riding, taming or special uses yet.
 
 | Beast | Health | Bite | What it does |

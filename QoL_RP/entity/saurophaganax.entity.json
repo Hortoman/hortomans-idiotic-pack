@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:saurophaganax",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "a": "textures/entity/qol_saurophaganax_a",
+        "b": "textures/entity/qol_saurophaganax_b",
+        "c": "textures/entity/qol_saurophaganax_c"
+      },
+      "geometry": {
+        "a": "geometry.qol_saurophaganax_a",
+        "b": "geometry.qol_saurophaganax_b",
+        "c": "geometry.qol_saurophaganax_c"
+      },
+      "animations": {
+        "walk": "animation.qol_saurophaganax.walk",
+        "attack": "animation.qol_saurophaganax.attack"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          {
+            "attack": "query.property('qol:strike') || variable.attack_time > 0.0"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_saurophaganax"
+      ],
+      "spawn_egg": {
+        "base_color": "#a8703c",
+        "overlay_color": "#b0281e"
+      }
+    }
+  }
+}

@@ -35,3 +35,8 @@ Asked on 2026-12-26, to follow ship 1. Propose each as real animated models (one
 - Flippers in the preview: up and down with a twist, hind pair a quarter cycle behind ([Muscutt 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5577481): the best delay changes with speed).
 - Not researched: flying or gliding with a rider, clinging to walls, the launch in the game.
 
+
+## Decided 2026-12-27
+
+- Mosasaur and elasmosaur: the same leap, **no fishing**. Hatzegopteryx rideable.
+- In 2.31.0: the game's nautilus steering and dash, happy-ghast flying for the Hatzegopteryx, pouch 16 slots (my choice; he wondered about a double chest). Untested in game.

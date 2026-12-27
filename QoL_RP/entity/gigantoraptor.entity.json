@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:gigantoraptor",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "a": "textures/entity/qol_gigantoraptor_a",
+        "b": "textures/entity/qol_gigantoraptor_b",
+        "c": "textures/entity/qol_gigantoraptor_c"
+      },
+      "geometry": {
+        "a": "geometry.qol_gigantoraptor_a",
+        "b": "geometry.qol_gigantoraptor_b",
+        "c": "geometry.qol_gigantoraptor_c"
+      },
+      "animations": {
+        "walk": "animation.qol_gigantoraptor.walk",
+        "attack": "animation.qol_gigantoraptor.attack"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          {
+            "attack": "query.property('qol:strike') || variable.attack_time > 0.0"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_gigantoraptor"
+      ],
+      "spawn_egg": {
+        "base_color": "#2c282c",
+        "overlay_color": "#bc281e"
+      }
+    }
+  }
+}

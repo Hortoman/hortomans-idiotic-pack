@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:chupacabra",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "a": "textures/entity/qol_chupacabra_a",
+        "b": "textures/entity/qol_chupacabra_b",
+        "c": "textures/entity/qol_chupacabra_c"
+      },
+      "geometry": {
+        "a": "geometry.qol_chupacabra_a",
+        "b": "geometry.qol_chupacabra_b",
+        "c": "geometry.qol_chupacabra_c"
+      },
+      "animations": {
+        "walk": "animation.qol_chupacabra.walk",
+        "attack": "animation.qol_chupacabra.attack"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          {
+            "attack": "query.property('qol:strike') || variable.attack_time > 0.0"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_chupacabra"
+      ],
+      "spawn_egg": {
+        "base_color": "#38a2b8",
+        "overlay_color": "#c41414"
+      }
+    }
+  }
+}

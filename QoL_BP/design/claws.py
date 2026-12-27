@@ -13,7 +13,7 @@ def claw(b, name, parent, p, direction, ln, w, col):
     """a curved claw: two pieces, the tip hooking down"""
     d = np.array(direction, float); d /= np.linalg.norm(d); p = np.array(p, float)
     mid = p + d * ln * 0.6; tip = mid + (d * 0.3 + np.array((0, -0.8, 0))) * ln * 0.5
-    b.seg(name + "a", parent, tuple(p), tuple(mid), w, col); b.seg(name + "b", name + "a", tuple(mid), tuple(tip), max(1, w - 1), col)
+    b.seg(name + "a", parent, tuple(p), tuple(mid), w, col); b.seg(name + "b", parent, tuple(mid), tuple(tip), max(1, w - 1), col)
 
 # ------------------------------------------------------------------------------------------------ the theropod body plan
 def theropod(name, k, L, S):
@@ -62,7 +62,7 @@ def theropod(name, k, L, S):
     for sd, nm in SIDES:
         ph = 0 if sd > 0 else 0.5
         walk["leg" + nm] = {"rotation": K(T, lambda p, ph=ph: (20 * S_(p + ph), 0, 0))}
-        walk["shin" + nm] = {"rotation": K(T, lambda p, ph=ph: (14 * max(0, S_(p + ph + 0.25)), 0, 0))}
+        walk["shin" + nm] = {"rotation": K(T, lambda p, ph=ph: (14 * max(0, S_(p + ph - 0.25)), 0, 0))}
         walk["arm" + nm] = {"rotation": K(T, lambda p, ph=ph: (5 * S_(p + ph), 0, 0))}
     for i in range(len(S["neck"])): walk[f"neck{i}"] = {"rotation": K(T, lambda p, i=i: (1.5 * S_(2 * p - i * 0.1), 1.5 * S_(p - i * 0.08), 0))}
     for i in range(len(S["tail"])): walk[f"tail{i}"] = {"rotation": K(T, lambda p, i=i: (0, 4 * S_(p - i * 0.1), 0))}
@@ -195,7 +195,7 @@ def chupacabra(k, L):
     for sd, nm in SIDES:
         ph = 0 if sd > 0 else 0.5
         walk["leg" + nm] = {"rotation": K(T, lambda p, ph=ph: (28 * S_(p + ph), 0, 0))}
-        walk["shin" + nm] = {"rotation": K(T, lambda p, ph=ph: (20 * max(0, S_(p + ph + 0.25)), 0, 0))}
+        walk["shin" + nm] = {"rotation": K(T, lambda p, ph=ph: (20 * max(0, S_(p + ph - 0.25)), 0, 0))}
         walk["arm" + nm] = {"rotation": K(T, lambda p, ph=ph: (12 * S_(p + ph + 0.5), 0, 0))}
         walk["wing" + nm] = {"rotation": K(T, lambda p, sd=sd: lift(sd, 4 * S_(2 * p)))}
     for i in range(4): walk[f"tail{i}"] = {"rotation": K(T, lambda p, i=i: (4 * S_(p - i * 0.15), 9 * S_(p - i * 0.15), 0))}

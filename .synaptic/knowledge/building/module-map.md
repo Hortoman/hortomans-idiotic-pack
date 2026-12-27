@@ -82,6 +82,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 |---|---|
 | mounts.js | taming with food, wait and follow, reins, wall climbing under a rider, attack and ability buttons, lunge |
 | mantis.js | the wild giant mantis: watch, freeze, pounce; the female spares whoever wears a mantis head |
+| claws.js | the seven clawed mobs: giants warn then attack, hunters stalk and leap, the chupacabra drinks |
 | scorpion.js | grab, crush, sting, for scorpion, whip spider and whip scorpion |
 | whips.js | the whip scorpion's poison spray |
 | spitter.js | the spit and the frill |

@@ -5,15 +5,18 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
 | T1 | [ ] | `(him)` Ship 1, released as 2.29.0: the sting fix, waits for his test | playgrounds/T3-game-tests/tasks.md | — | | 2026-12-27 |
-| T2 | [ ] | Mantis: head 1, all three colours | playgrounds/T2-mantis/tasks.md | — | | 2026-12-26 |
+| T2 | [ ] | `(him)` Mantis in 2.31.0, waits for his test | playgrounds/T2-mantis/tasks.md | — | | 2026-12-27 |
 | T6 | [ ] | Anomalocaris: look A, rideable swimmer | inline | — | | 2026-12-26 |
-| T14 | [ ] | Riding and special use (wild creature in 2.30.0): a flowy mosasaur, rideable | inline | — | idea a special use | 2026-12-27 |
-| T15 | [ ] | Riding and special use (wild creature in 2.30.0): elasmosaur with accurate flipper beats, rideable | inline | — | idea a special use | 2026-12-27 |
-| T16 | [ ] | Riding and special use (wild creature in 2.30.0): Hatzegopteryx with an accurate launch into flight, rideable | inline | — | maybe a bigger flying double chest, like the birds | 2026-12-27 |
+| T14 | [ ] | `(him)` Mosasaur rideable with leap (2.31.0), waits for his test | inline | — | | 2026-12-27 |
+| T15 | [ ] | `(him)` Elasmosaur rideable with leap, no fishing (2.31.0), waits for his test | inline | — | | 2026-12-27 |
+| T16 | [ ] | `(him)` Hatzegopteryx rideable, throat pouch (2.31.0), waits for his test | inline | — | | 2026-12-27 |
 | T17 | [ ] | Perch and glide (wild creature in 2.30.0): small mobs, sharovipteryx and microraptor, perch and glide, with the rare rainbow variant | inline | — | | 2026-12-27 |
-| T18 | [ ] | `(him)` Pick a look: Chupacabra | inline | — | [claw mobs](../knowledge/game/claw-mobs.md) | 2026-12-27 |
-| T19 | [ ] | `(him)` Pick a look: Gigantoraptor, Therizinosaurus, Deinocheirus | inline | — | | 2026-12-27 |
-| T20 | [ ] | `(him)` Pick a look: Maip, Baryonyx, Saurophaganax | inline | — | | 2026-12-27 |
+| T18 | [ ] | `(him)` Chupacabra, three colours (2.31.0), waits for his test | inline | — | | 2026-12-27 |
+| T19 | [ ] | `(him)` Claw giants, three colours each (2.31.0), waits for his test | inline | — | | 2026-12-27 |
+| T20 | [ ] | `(him)` Claw hunters, three colours each (2.31.0), waits for his test | inline | — | | 2026-12-27 |
+| T21 | [ ] | Small shrew: three realistic looks first | inline | — | | 2026-12-27 |
+| T22 | [ ] | Jaekelopterus, rideable water mount: three realistic looks first | inline | — | | 2026-12-27 |
+| T23 | [ ] | Smaller wild spiny sea scorpion: three realistic looks first | inline | — | | 2026-12-27 |
 | T9 | [ ] | Ants rethought: no entrance block, nests generate by themselves, the event is a raid; the queen does not move | playgrounds/T9-ants/tasks.md | — | | 2026-12-27 |
 | T10 | [ ] | `(him)` Mars caves and ground. He asked to be reminded to order it | inline | — | | 2026-12-26 |
 | T3 | [ ] | `(him)` Tests only he can do, all together on the day he chooses | playgrounds/T3-game-tests/tasks.md | — | | 2026-12-27 |
@@ -25,6 +28,6 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T13 | [ ] | The Tower of Babel is broken: the pit is not dug or is badly placed; the houses around it | inline | — | | 2026-12-27 |
 | T11 | [ ] | `(later)` Humbaba, the boss on top of Babel | playgrounds/T11-humbaba/tasks.md | — | | 2026-12-26 |
 
-**Current batch (his order, 2026-12-27):** T14 to T17 first (his words: push the finished mobs before the new ones), then T2, T6 and T18 to T20, then ants (T9) and Mars (T10).
+**Current batch (his order, 2026-12-27):** 2.31.0 pushed; then T21 to T23 (shrew, Jaekelopterus, spiny sea scorpion), then T17 and T6, then ants (T9) and Mars (T10).
 
 The new beasts (T14 to T17) are in [new beasts](../knowledge/game/new-beasts.md). Details: arthropods in [arthropods](../knowledge/game/arthropods.md), ants in [ants](../knowledge/game/ants.md), Babel in [babel](../knowledge/game/babel.md), T8 and T10 in [Mars](../knowledge/game/mars.md).

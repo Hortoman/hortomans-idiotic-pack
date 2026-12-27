@@ -18,4 +18,5 @@ From `scripts/mounts.js`: one row in `MOUNTS` per animal says its reach, food, a
 - Lunge: a push plus a short speed effect, in case the push is ignored with a rider.
 
 **State:** he rode the solifuge (2.27.0). New controls, 2.28.0: not confirmed.
-**Not solved:** climbing walls while ridden, double jump in the air, swimming like an elytra.
+**2.31.0, mock only:** look-to-steer (`free_camera_controlled`, `dash_action`, `vertical_movement_action`, copied from the nautilus and happy ghast) and a second jump (`playerButtonInput` + levitation).
+**Not solved:** climbing walls while ridden, swimming like an elytra.
