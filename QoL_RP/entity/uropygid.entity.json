@@ -1,0 +1,44 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:uropygid",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "black": "textures/entity/qol_uropygid_black",
+        "rust": "textures/entity/qol_uropygid_rust",
+        "moss": "textures/entity/qol_uropygid_moss"
+      },
+      "geometry": {
+        "default": "geometry.qol_uropygid"
+      },
+      "animations": {
+        "walk": "animation.qol_uropygid.walk",
+        "attack": "animation.qol_uropygid.attack",
+        "spray": "animation.qol_uropygid.spray"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          {
+            "attack": "query.property('qol:strike') || variable.attack_time > 0.0"
+          },
+          {
+            "spray": "query.property('qol:sting')"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_uropygid"
+      ],
+      "spawn_egg": {
+        "base_color": "#241c1e",
+        "overlay_color": "#80241e"
+      }
+    }
+  }
+}

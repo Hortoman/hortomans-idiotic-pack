@@ -20,7 +20,7 @@ tags: [owner]
 - **Questions:** all together, as a multiple-choice test, my recommendation marked; remind him if he does not answer (2026-12-27; it used to be one at a time).
 - **Testing** takes him some setup, so he does it on days he chooses, everything at once (2026-12-27).
 - Going into GitHub is tedious for him: give direct links.
-- **Order he chose (2026-12-27):** the sting, the mantis and the other arthropods, new mobs before repairs.
+- **Order he chose (2026-12-27):** the animal batch he specified, worked on all at once (mantis, anomalocaris, the five new beasts), then ants and Mars. New mobs before repairs.
 - Tasks and signs are written in English (2026-12-27).
 - He gives direction, taste and pictures; I decide the technical part and say in one line what I decided.
 - He learns what he wants by **seeing** it. Propose mobs as real animated models, never a drawing or a concept that cannot be made in the game (2026-12-25).

@@ -2,7 +2,7 @@
 description: "What each script of the pack does, one line each, and which file writes which"
 type: registry
 status: active
-updated: "2026-12-26"
+updated: "2026-12-27"
 tags: [building, code]
 ---
 
@@ -80,8 +80,9 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 
 | File | What it does |
 |---|---|
-| mounts.js | taming with food, wait and follow, reins, attack and ability buttons, lunge |
-| scorpion.js | grab, crush, sting |
+| mounts.js | taming with food, wait and follow, reins, wall climbing under a rider, attack and ability buttons, lunge |
+| scorpion.js | grab, crush, sting, for scorpion, whip spider and whip scorpion |
+| whips.js | the whip scorpion's poison spray |
 | spitter.js | the spit and the frill |
 | lurkers.js | the hit that throws you |
 | lurkerspawn.js | when an ambush appears |
@@ -111,6 +112,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | mars_data.js | GENERATED heights, `make_mars_data.py` |
 | mars_complex.js | the Tomb, as data |
 | mars_towns.js | the alien towns, as data |
+| astronauts.js | places the dead astronauts on Mars |
 | blend.js | fits houses to the ground |
 | babel.js | finds the tower, digs the pit, builds the houses |
 | babel_floors.js | fills rooms with mobs and chests |

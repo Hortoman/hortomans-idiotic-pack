@@ -39,6 +39,8 @@
 - [x] T3.18 **Menus** · works, 2026-12-27
 - [ ] T3.19 **Details nobody has confirmed, only if he passes by.** Kangaroo, with nothing precious inside: does a bed explode, and does everything drop when it dies? Mars: walking over the wrap line, the Tomb, ores, beacon both ways? Running out of nuggets, postal cat?
 
+- [ ] T3.20 **2.29.0.** Does the scorpion sting land? Whip spider and whip scorpion: tame, ride, grab; does the spider climb with you; do you see the spray? Trilobites in the sea and on beaches? Astronauts on Mars: do the suits move with the body?
+
 ## Log
 
 - L1 [2026-12-26] Built from the 33 lists in the old `docs/PENDING.md` ([original](../../references/raw/2026-12-26/docs/PENDING.md), with the detail per version). What is already known is in each area's note.

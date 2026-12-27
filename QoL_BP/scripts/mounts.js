@@ -1,9 +1,11 @@
-// Rideable arthropods (2.27.0 solifuge, 2.28.0 scorpion). Riding and steering are the game's own (rideable + input_ground_controlled). This file adds what the
+// Rideable arthropods (2.27.0 solifuge, 2.28.0 scorpion, 2.29.0 amblypygid and uropygid). Riding and steering are the game's own (rideable + input_ground_controlled). This file adds what the
 // game has no part for: taming with thrown meat, wait / follow, and the rider's controls (2.28.0):
-//   attack button = the mount attacks (playerSwingStart), use button while holding the REINS = its ability (solifuge lunge, scorpion sting).
+//   attack button = the mount attacks (playerSwingStart), use button while holding the REINS = its ability (lunge, sting or spray).
+// The amblypygid also climbs walls under its rider: push forward into one.
 import { world, system, ItemStack, ItemLockMode } from "@minecraft/server";
 import { warnOnce } from "./util.js";
-import { attack as scorpionAttack, sting as scorpionSting, SCORPION } from "./scorpion.js";
+import { attack as grabAttack, sting as scorpionSting, SCORPION, AMBLY, URO } from "./scorpion.js";
+import { spray, sprayStep, wildSprayStep } from "./whips.js";
 
 export const MEATS = new Set(["beef", "porkchop", "chicken", "mutton", "rabbit"].map((n) => `minecraft:${n}`));
 export const FEEDS = 3, STILL = 0.3, FEED_GAP = 60, FOCUS = 100;
@@ -13,10 +15,16 @@ const holding = (p, id) => { try { return p.getComponent("minecraft:inventory").
 export const REINS = "qol:reins";
 export const CHOMP = 3, CHOMP_EVERY = 10, CHEW = 20;                       // solifuge: one bite each time a jaw closes
 export const LUNGE = 10, LUNGE_CD = 60, LUNGE_TICKS = 14, LUNGE_H = 1.9;    // shorter and quicker than the mantis lunge will be
+export const AMBLY_LUNGE = 6;
 export const MOUNTS = {
-  "qol:solifuge": { name: "solifuge", reach: 3.6, food: MEATS, still: true, attack: (m, p) => chew(m, p), ability: (m, p) => lunge(m, lookDir(p)) },
-  [SCORPION]: { name: "scorpion", reach: 4.5, every: 30, food: new Set(["minecraft:spider_eye"]), still: false,
+  "qol:solifuge": { name: "solifuge", reach: 3.6, food: MEATS, still: true, hint: "Attack button: jaws. Use button (reins): lunge.",
+                    attack: (m, p) => chew(m, p), ability: (m, p) => lunge(m, lookDir(p)) },
+  [SCORPION]: { name: "scorpion", reach: 4.5, every: 30, food: new Set(["minecraft:spider_eye"]), still: false, hint: "Attack button: pincers. Use button (reins): sting.",
                 attack: (m, p) => pinch(m, p), ability: (m, p) => tail(m, p), calms: (p) => night() && holding(p, "minecraft:soul_lantern") },
+  [AMBLY]: { name: "whip spider", reach: 3.6, every: 20, food: new Set(["minecraft:glow_berries"]), still: true, climbs: 1.5, lunge: AMBLY_LUNGE,
+             hint: "Attack button: grab. Use button (reins): lunge. Push into a wall to climb.", attack: (m, p) => pinch(m, p), ability: (m, p) => lunge(m, lookDir(p)) },
+  [URO]: { name: "whip scorpion", reach: 4, every: 25, food: new Set(["minecraft:fermented_spider_eye"]), still: true, hint: "Attack button: pincers. Use button (reins): poison spray.",
+           attack: (m, p) => pinch(m, p), ability: (m, p) => squirt(m, p) },
 };
 
 const fed = new Map();        // mount id -> { n, at }
@@ -136,15 +144,22 @@ export function chew(m, p) {
   chewing.set(m.id, { m, p, until: now + CHEW, next: now + CHOMP_EVERY });
 }
 function pinch(m, p) {
-  if (system.currentTick - (lastBite.get(m.id) ?? -100) < MOUNTS[SCORPION].every) return;
-  const v = victimFor(p, m, MOUNTS[SCORPION].reach);
+  const def = MOUNTS[m.typeId];
+  if (system.currentTick - (lastBite.get(m.id) ?? -100) < def.every) return;
+  const v = victimFor(p, m, def.reach);
   if (!v) { strike(m); return; }
   lastBite.set(m.id, system.currentTick);
-  scorpionAttack(m, v, true, false);
+  grabAttack(m, v, true, false);
 }
+const note = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch { say(p, t); } };
 function tail(m, p) {
-  const v = victimFor(p, m, MOUNTS[SCORPION].reach + 0.5);
-  if (v) scorpionSting(m, v);
+  const v = victimFor(p, m, MOUNTS[SCORPION].reach + 1);
+  if (!scorpionSting(m, v)) note(p, "§8The tail is still recharging.");
+  else if (!v) note(p, "§7The sting strikes empty air.");
+}
+function squirt(m, p) {
+  let v = { x: 0, y: 0, z: 1 }; try { v = p.getViewDirection(); } catch { /* */ }
+  if (!spray(m, { x: v.x, y: Math.max(-0.3, v.y), z: v.z }, (e) => !spare(e, m))) note(p, "§8The poison is still filling up.");
 }
 export function lunge(m, dir) {
   const now = system.currentTick;
@@ -154,7 +169,7 @@ export function lunge(m, dir) {
   catch { try { m.applyKnockback({ x: dir.x * LUNGE_H, z: dir.z * LUNGE_H }, 0.3); } catch (e) { warnOnce("mount-lunge", e); } }
   try { m.addEffect("speed", LUNGE_TICKS, { amplifier: 7, showParticles: false }); } catch { /* */ }   // in case the shove is ignored under a rider
   strike(m, LUNGE_TICKS);
-  lunging.set(m.id, { m, dir, until: now + LUNGE_TICKS, hit: new Set() });
+  lunging.set(m.id, { m, dir, damage: MOUNTS[m.typeId]?.lunge ?? LUNGE, until: now + LUNGE_TICKS, hit: new Set() });
   return true;
 }
 function fightStep() {
@@ -168,7 +183,7 @@ function fightStep() {
     let near = [];
     if (tamed(l.m)) near = inFront(l.m, l.dir, 3.2);
     else try { near = l.m.dimension.getEntities({ type: "minecraft:player", location: l.m.location, maxDistance: 2.8 }); } catch { /* */ }
-    for (const v of near) if (!l.hit.has(v.id)) { l.hit.add(v.id); hurt(v, LUNGE, l.m); }
+    for (const v of near) if (!l.hit.has(v.id)) { l.hit.add(v.id); hurt(v, l.damage, l.m); }
   }
 }
 // a wild solifuge lunges by itself at a player a few blocks off
@@ -213,7 +228,7 @@ export function reinsStep() {
         if (slot >= 0) {
           const it = new ItemStack(REINS, 1); try { it.lockMode = ItemLockMode.slot; } catch { /* */ }
           c.setItem(slot, it); p.selectedSlotIndex = slot;
-          say(p, m.typeId === SCORPION ? "§7Attack button: pincers. Use button (reins): sting." : "§7Attack button: jaws. Use button (reins): lunge.");
+          say(p, `§7${MOUNTS[m.typeId].hint}`);
         } else say(p, "§cNo free hotbar slot for the reins. §7Empty one and mount again to use the lunge or sting.");
         rides.set(p.id, { mount: m.id, was });
       } else if (!on) {
@@ -234,6 +249,21 @@ export function turnStep() {
     } catch (e) { warnOnce("mount-turn", e); }
   }
 }
+// climbing under a rider: the game's climbing only works for a mob that steers itself, so while you push into a wall the mount is floated up it
+export function climbStep() {
+  for (const p of world.getAllPlayers()) {
+    const m = mountOf(p), def = MOUNTS[m?.typeId];
+    if (!def?.climbs || !tamed(m)) continue;
+    try {
+      const dir = lookDir(p), at = m.location, look = { x: dir.x, y: 0, z: dir.z }, o = { maxDistance: def.climbs, includePassableBlocks: false, includeLiquidBlocks: false };
+      const wall = (h) => !!m.dimension.getBlockFromRay({ x: at.x, y: at.y + h, z: at.z }, look, o);
+      if (!wall(0.2) || (m.isOnGround !== false && !wall(1.2))) continue;      // a one-block step is walked up as usual
+      let push = 1; try { push = p.inputInfo.getMovementVector().y; } catch { /* */ }
+      if (push > 0.2) m.addEffect("levitation", 4, { amplifier: 3, showParticles: false });
+      else m.addEffect("slow_falling", 10, { showParticles: false });           // hang on the wall instead of dropping off it
+    } catch (e) { warnOnce("mount-climb", e); }
+  }
+}
 function onHit(e) {
   const p = e.damagingEntity;
   if (p?.typeId !== "minecraft:player" || !MOUNTS[mountOf(p)?.typeId]) return;
@@ -250,7 +280,7 @@ export function initMounts() {
   world.afterEvents.playerSwingStart.subscribe((e) => { try { onSwing(e); } catch (err) { warnOnce("mount-swing", err); } });
   world.afterEvents.itemUse.subscribe((e) => { try { if (e.itemStack?.typeId === REINS) useReins(e.source); } catch (err) { warnOnce("mount-use", err); } });
   world.afterEvents.entityHurt.subscribe((e) => { try { onHurt(e); } catch (err) { warnOnce("mount-hurt", err); } });
-  system.runInterval(() => { try { turnStep(); fightStep(); strikeStep(); } catch (e) { warnOnce("mount-ride", e); } }, 1);
-  system.runInterval(() => { try { reinsStep(); wildLungeStep(); } catch (e) { warnOnce("mount-reins", e); } }, 5);
+  system.runInterval(() => { try { turnStep(); fightStep(); strikeStep(); sprayStep(); climbStep(); } catch (e) { warnOnce("mount-ride", e); } }, 1);
+  system.runInterval(() => { try { reinsStep(); wildLungeStep(); wildSprayStep((m) => calm.has(m.id)); } catch (e) { warnOnce("mount-reins", e); } }, 5);
   system.runInterval(() => { try { feedStep(); } catch (e) { warnOnce("mount-feed", e); } }, 10);
 }

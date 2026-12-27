@@ -1,0 +1,40 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:amblypygid",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "umber": "textures/entity/qol_amblypygid_umber",
+        "night": "textures/entity/qol_amblypygid_night",
+        "sand": "textures/entity/qol_amblypygid_sand"
+      },
+      "geometry": {
+        "default": "geometry.qol_amblypygid"
+      },
+      "animations": {
+        "walk": "animation.qol_amblypygid.walk",
+        "attack": "animation.qol_amblypygid.attack"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          {
+            "attack": "query.property('qol:strike') || variable.attack_time > 0.0"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_amblypygid"
+      ],
+      "spawn_egg": {
+        "base_color": "#4e3624",
+        "overlay_color": "#96462a"
+      }
+    }
+  }
+}

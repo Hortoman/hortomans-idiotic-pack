@@ -4,22 +4,24 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
-| T1 | [ ] | Ship 1, half done: the sting fix (in the game **nothing happens**), with T5, T7 and T8 built alongside | playgrounds/T1-ship1/tasks.md | — | | 2026-12-27 |
+| T1 | [ ] | `(him)` Ship 1, released as 2.29.0: the sting fix, waits for his test | playgrounds/T3-game-tests/tasks.md | — | | 2026-12-27 |
 | T2 | [ ] | Mantis: head 1, all three colours | playgrounds/T2-mantis/tasks.md | — | | 2026-12-26 |
-| T3 | [ ] | `(him)` Tests only he can do, all together on the day he chooses | playgrounds/T3-game-tests/tasks.md | — | | 2026-12-27 |
-| T4 | [ ] | `(him)` Questions only he can answer, one test with options | playgrounds/T4-questions/tasks.md | — | | 2026-12-27 |
-| T5 | [ ] | Trilobite: look A, wild only, no taming or riding. Built, waits in T1 | inline | — | | 2026-12-27 |
 | T6 | [ ] | Anomalocaris: look A, rideable swimmer | inline | — | | 2026-12-26 |
-| T7 | [ ] | Amblypygid and uropygid: body A in three colours, rideable. Built, waits in T1 | inline | — | | 2026-12-27 |
-| T8 | [ ] | Mars undead: husk and parched in broken spacesuits, look A. Built, waits in T1 | inline | — | | 2026-12-27 |
 | T14 | [ ] | Designs: a flowy mosasaur, rideable | inline | — | idea a special use | 2026-12-27 |
 | T15 | [ ] | Designs: elasmosaur with accurate flipper beats, rideable | inline | — | idea a special use | 2026-12-27 |
 | T16 | [ ] | Designs: Hatzegopteryx with an accurate launch into flight, rideable | inline | — | maybe a bigger flying double chest, like the birds | 2026-12-27 |
 | T17 | [ ] | Designs: small mobs, sharovipteryx and microraptor, perch and glide | inline | — | | 2026-12-27 |
-| T12 | [ ] | Rope swing with the chainsword: [what we found](../knowledge/game/chainsword.md) | inline | P1 | | 2026-12-27 |
-| T13 | [ ] | The Tower of Babel is broken: the pit is not dug or is badly placed; the houses around it | inline | — | | 2026-12-27 |
 | T9 | [ ] | Ants rethought: no entrance block, nests generate by themselves, the event is a raid; the queen does not move | playgrounds/T9-ants/tasks.md | — | | 2026-12-27 |
 | T10 | [ ] | `(him)` Mars caves and ground. He asked to be reminded to order it | inline | — | | 2026-12-26 |
+| T3 | [ ] | `(him)` Tests only he can do, all together on the day he chooses | playgrounds/T3-game-tests/tasks.md | — | | 2026-12-27 |
+| T4 | [ ] | `(him)` Questions only he can answer, one test with options | playgrounds/T4-questions/tasks.md | — | | 2026-12-27 |
+| T5 | [ ] | `(him)` Trilobite, in 2.29.0 | inline | — |  | 2026-12-27 |
+| T7 | [ ] | `(him)` Whip spider and whip scorpion, in 2.29.0 | inline | — | | 2026-12-27 |
+| T8 | [ ] | `(him)` Dead astronauts on Mars, in 2.29.0 | inline | — | | 2026-12-27 |
+| T12 | [ ] | Rope swing with the chainsword: [what we found](../knowledge/game/chainsword.md) | inline | P1 | | 2026-12-27 |
+| T13 | [ ] | The Tower of Babel is broken: the pit is not dug or is badly placed; the houses around it | inline | — | | 2026-12-27 |
 | T11 | [ ] | `(later)` Humbaba, the boss on top of Babel | playgrounds/T11-humbaba/tasks.md | — | | 2026-12-26 |
+
+**Current batch (his order, 2026-12-27):** T2, T6 and T14 to T17 together, then ants (T9) and Mars (T10).
 
 The new beasts (T14 to T17) are in [new beasts](../knowledge/game/new-beasts.md). Details: arthropods in [arthropods](../knowledge/game/arthropods.md), ants in [ants](../knowledge/game/ants.md), Babel in [babel](../knowledge/game/babel.md), T8 and T10 in [Mars](../knowledge/game/mars.md).

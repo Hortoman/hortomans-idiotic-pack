@@ -15,9 +15,9 @@ Style he asked for: realistic, crude, terrifying. Special care with the solifuge
 | Solifuge | in the pack since 2.27.0 | three colours, random, one body |
 | Scorpion | in the pack since 2.28.0 | C, three colours |
 | Mantis | [next](../../playgrounds/T2-mantis/tasks.md) | head 1, three colours |
-| Trilobite | to build (T5) | A |
+| Trilobite | in the pack since 2.29.0 | A |
 | Anomalocaris | to build (T6) | A |
-| Amblypygid, uropygid | built, not released (T7) | body A of each in three colours |
+| Amblypygid, uropygid | in the pack since 2.29.0 | body A of each in three colours |
 
 He made the last picks on 2026-12-26 from the pictures `images/*_options.gif`. Designs: `design/arthropods.py`, `arthropods2.py`, `arthropods3.py`.
 
@@ -43,7 +43,7 @@ He made the last picks on 2026-12-26 from the pictures `images/*_options.gif`. D
 ## Tested in game
 
 - Solifuge: he rode it on 2.27.0. What he said led to the attack and use buttons, faster turning and the waiting fix of 2.28.0.
-- Scorpion, 2.28.0: the sting does not work, **nothing happens** (his words as option A, 2026-12-27). Task T1, [fix built, not released](../../playgrounds/T1-ship1/tasks.md). Lead, from reading the code: while ridden, the use button does nothing at all, not even the animation, if no victim is within reach in front, and nothing tells you about its 3 second pause (`tail` in `scripts/mounts.js`, `sting` in `scripts/scorpion.js`). Two more: the grip already stings by itself and uses up that same pause and the button then does nothing; and that sting lands in the same tick as the squeeze, so the game may swallow part of its damage. None is proven to be what he saw.
+- Scorpion, 2.28.0: the sting does not work, **nothing happens** (his words as option A, 2026-12-27). Task T1, fix released in 2.29.0, [waits for his test](../../playgrounds/T3-game-tests/tasks.md). Lead, from reading the code: while ridden, the use button does nothing at all, not even the animation, if no victim is within reach in front, and nothing tells you about its 3 second pause (`tail` in `scripts/mounts.js`, `sting` in `scripts/scorpion.js`). Two more: the grip already stings by itself and uses up that same pause and the button then does nothing; and that sting lands in the same tick as the squeeze, so the game may swallow part of its damage. None is proven to be what he saw.
 
 ## Not researched
 

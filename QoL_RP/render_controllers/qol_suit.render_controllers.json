@@ -1,0 +1,16 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.qol_suit": {
+      "geometry": "Geometry.suit",
+      "materials": [
+        {
+          "*": "Material.suit"
+        }
+      ],
+      "textures": [
+        "Texture.suit"
+      ]
+    }
+  }
+}

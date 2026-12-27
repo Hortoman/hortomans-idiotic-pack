@@ -8,6 +8,15 @@ def wj(p, d): os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(d, open(
 KEYS = list(R.SCORP_C)   # variant 0, 1, 2
 TAIL = ("tail", "bulb", "sting")
 
+# 2.29.0: the old sting only curled the tail tighter, so nobody could tell whether it hit. Now the tail draws back, whips over the head and stabs down
+# in front of it (scripts/scorpion.js applies the hit at the same moment, 9 ticks in).
+STRIKE = dict(tail0=48, tail1=14, tail2=2, tail3=-4, tail4=-4, bulb=35, sting=35, sting_tip=20)
+def sting_anim():
+    keys = lambda v: {"0.000": [0, 0, 0], "0.200": [round(-0.2 * v[0], 2), round(-0.2 * v[1], 2), round(-0.2 * v[2], 2)], "0.450": list(v), "0.500": list(v), "0.600": [0, 0, 0]}
+    bones = {b: {"rotation": keys((a, 0, 0))} for b, a in STRIKE.items()}
+    bones["tail0"]["position"] = keys((0, 6, -28))
+    return {"loop": True, "animation_length": 0.6, "bones": bones}
+
 def resources():
     geos, anims = [], None
     for k in KEYS:
@@ -17,9 +26,8 @@ def resources():
         open(os.path.join(RP, "textures", "entity", f"qol_scorpion_{k}.png"), "wb").write(base64.b64decode(s["texture"]["png"].split(",", 1)[1]))
         if anims is None:
             a = {n.split(".")[-1]: v for n, v in s["files"]["animation"]["animations"].items()}
-            tail = {b: v for b, v in a["attack"]["bones"].items() if b.startswith(TAIL)}
-            claws = {b: v for b, v in a["attack"]["bones"].items() if b not in tail}
-            anims = {"animation.qol_scorpion.walk": a["walk"], "animation.qol_scorpion.attack": dict(a["attack"], bones=claws), "animation.qol_scorpion.sting": dict(a["attack"], bones=tail)}
+            claws = {b: v for b, v in a["attack"]["bones"].items() if not b.startswith(TAIL)}
+            anims = {"animation.qol_scorpion.walk": a["walk"], "animation.qol_scorpion.attack": dict(a["attack"], bones=claws), "animation.qol_scorpion.sting": sting_anim()}
     assert all(g == geos[0] for g in geos), "the three colours must share one model"
     wj(os.path.join(RP, "models", "entity", "scorpion.geo.json"), geos[0])
     wj(os.path.join(RP, "animations", "scorpion.animation.json"), {"format_version": "1.8.0", "animations": anims})

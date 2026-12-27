@@ -86,6 +86,25 @@ Solifuge: 3 damage each time a jaw closes (every half second), lunge 10, three s
 80 health, slow, heavily armoured, cannot be knocked back. Grabs what has 40 health or less and squeezes it for 3 seconds; bigger things take 6. Sting 3 plus 6 s of poison. Tame: at night hold a soul lantern and throw spider eyes, three times.
 ![scorpions](images/scorpions.gif)
 
+### Scorpion sting (2.29.0, fixed, untested in game)
+The tail draws back and stabs in front, lands about half a second after the press, swings even at nothing and tells you when it is recharging.
+
+### Whip spider (2.29.0, untested in game)
+36 health, bite 4. Climbs walls, also with you on it (push forward into the wall); no fall damage. Grabs smaller prey. Tame: three glow berries thrown beside it while you stand still. Three colours.
+![whip spiders](images/amblypygids.gif)
+
+### Whip scorpion (2.29.0, untested in game)
+60 health, bite 9, armoured. Grabs like the scorpion and hits harder. Second attack: three jets of poison (2 damage, 8 s of poison, 4 s between sprays). Tame: three fermented spider eyes, standing still. Three colours.
+![whip scorpions](images/uropygids.gif)
+
+### Trilobite (2.29.0, untested in game)
+14 health, hard shell, turtle-sized. Wild only. Lives on the sea floor and on beaches.
+![trilobite](images/trilobite.gif)
+
+### Dead astronauts (2.29.0, untested in game)
+The game's husk and parched in broken spacesuits, wandering Mars: up to 4 around you, never within 64 blocks of the landing pad.
+![dead astronauts](images/astronauts.gif)
+
 ### Where they spawn (2.27.0, untested in game)
 | Mob | Biomes | When | Weight |
 |---|---|---|---|
@@ -97,6 +116,9 @@ Solifuge: 3 damage each time a jaw closes (every half second), lunge 10, three s
 | Spitter | jungle, swamp, mangrove, mesa | any | 8 |
 | Giant solifuge | desert, mesa, savanna | any | 6 |
 | Giant scorpion | desert, mesa | night | 5 |
+| Whip spider | jungle, lush and dripstone caves | dark | 6 |
+| Whip scorpion | mesa, swamp, savanna | dark | 4 |
+| Trilobite | ocean floor, beach | any | 6 / 4 |
 | Tree lurker | forest, taiga, jungle | dark | 4 |
 | Rock troll | mountains | dark | 6 |
 | Devil's horse | swamp, mangrove, river | dark | 4 |
