@@ -2,7 +2,7 @@
 description: "The three aliens, taming them, their towns on Mars and War of the Worlds"
 type: knowledge
 status: active
-updated: "2026-12-26"
+updated: "2026-12-27"
 tags: [game, mobs, mars]
 ---
 
@@ -22,7 +22,7 @@ tags: [game, mobs, mars]
 
 **War of the Worlds:** a saucer 24 blocks up with a beam. Four waves ride down it. Random only at night. Secret: stand in the beam for 2 seconds and you wake up in a cell on [Mars](mars.md). The first abduction leaves a Martian Beacon on Earth.
 
-**Tested in game (2.8.0, 2026-12-22):** abduction works. The beam was invisible and aliens just fell; both rebuilt in 2.8.1, not confirmed. Towns: he saw them badly placed and tamed aliens that did not follow; redone in 2.16.0, not confirmed.
+**Tested in game (2.8.0, 2026-12-22):** abduction works. The beam was invisible and aliens just fell; both rebuilt in 2.8.1, not confirmed. Towns: he saw them badly placed and tamed aliens that did not follow; redone in 2.16.0. Towns and the cell work, he says (2026-12-27); beam and tamed aliens: not confirmed.
 
 Files: `scripts/aliens.js`, `mars_towns.js`, `ufo.js`, `make_glasses.py`.
 Original: [ALIENS](../../references/raw/2026-12-26/docs/ALIENS.md)

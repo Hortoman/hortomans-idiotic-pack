@@ -2,7 +2,7 @@
 description: "Quality-of-life tools, maps and menus: colour rules, form limits and what not to grow"
 type: knowledge
 status: active
-updated: "2026-12-26"
+updated: "2026-12-27"
 tags: [game, maps, menu]
 ---
 
@@ -25,6 +25,6 @@ The full list with numbers is in `FEATURES.md`, sections 6 and 7. Menu: look str
 - Bedrock cannot add a button inside a chest: sorting is in the menu or sneak + empty hand.
 - A changed default only reaches players who never saved that setting.
 
-**Tested in game:** he has used these tools since November. Menus of 2.12.0 and all of 2.28.0: not confirmed.
+**Tested in game:** he has used these tools since November. The menu and its settings work since 2.28.0 (2026-12-27).
 **Rejected:** see [rejected](../owner/rejected.md).
 Files, one line each: [module map](../building/module-map.md).

@@ -4,15 +4,15 @@ Nothing here is promised. An idea becomes a task only when he says so. When he a
 
 | id | status | title | from | to | note | updated |
 |---|---|---|---|---|---|---|
-| P1 | [ ] | Rope swing with the chainsword: [what we found](../knowledge/game/chainsword.md) | him, 2026-12-24 | — | | 2026-12-26 |
-| P2 | [ ] | A way to get the postal cat back | me, 2.22.0 | — | | 2026-12-26 |
+| P1 | [x] | Rope swing with the chainsword: [what we found](../knowledge/game/chainsword.md) | him, 2026-12-24 | T12 | he said yes, now T12 | 2026-12-27 |
+| P2 | [-] | A way to get the postal cat back | me, 2.22.0 | — | he said no | 2026-12-27 |
 | P3 | [ ] | Scoped and assault-rifle laser guns, after the shots feel right | him, 2.22.0 | — | | 2026-12-26 |
 | P4 | [ ] | Video overlay in place of the hand (two animations). Needs his video file | him, 2026-12-24 | — | | 2026-12-26 |
 | P5 | [ ] | The allegory of the cave. No details yet | him, 2026-12-22 | — | | 2026-12-26 |
 | P6 | [ ] | Later demons: Madness, The Void, Nyarlathotep (on Mars), the Demiurge (tied to the cave). Pictures: `images/refs_later_demons.jpg` | him, 2026-12-23 | — | | 2026-12-26 |
 | P7 | [ ] | Rom, the Vacuous Spider, and Moonside Lake: [plan](../knowledge/game/rom.md) | him, 2026-12-03 | — | | 2026-12-26 |
 | P8 | [ ] | Wind Monkeys: blue-grey, blaze-like, shoot wind charges. Sounds from him | him, 2026-12 | — | | 2026-12-26 |
-| P9 | [ ] | PORNHUB event. Parked until he sends what happens and what it looks like. If it is built, a clearly fake parody without the real brand or a sexual sound | him, 2026-12 | — | | 2026-12-26 |
+| P9 | [ ] | PORNHUB event. Parked until he sends what happens and what it looks like. If it is built, a clearly fake parody without the real brand or a sexual sound. Still parked, he says | him, 2026-12 | — | | 2026-12-27 |
 | P10 | [ ] | Skull picture on lurker spawn or bad Baal endings, with his Instagram audio. Needs a picture we may keep | him, 2026-12 | — | | 2026-12-26 |
 | P11 | [ ] | Stone lurker, only if the lurkers test well | me | — | | 2026-12-26 |
 | P12 | [ ] | Necklace plan B if the totem copy fails: act at 2 health or less, or a before-hurt event | me | — | | 2026-12-26 |
@@ -22,5 +22,5 @@ Nothing here is promised. An idea becomes a task only when he says so. When he a
 | P16 | [ ] | Mob Forge plan V1 to V3: vanilla rest poses, calm and angry states. [Parked](../knowledge/building/mob-forge.md) | him | — | | 2026-12-26 |
 | P17 | [ ] | Events only named: Siuuu, Piggy, The Fly, Sign My Petition, Amygdala, Libarel, High Noon: [list](../knowledge/game/event-ideas.md) | him | — | | 2026-12-26 |
 | P18 | [ ] | Small QoL and map ideas offered before: [list](../knowledge/game/event-ideas.md) | me | — | | 2026-12-26 |
-| P19 | [ ] | A test world, then polish, then new content | him, 2026-12-23 | — | | 2026-12-26 |
+| P19 | [-] | A test world, then polish, then new content | him, 2026-12-23 | — | he now prefers new mobs first | 2026-12-27 |
 | P20 | [ ] | Sneak + use to call back a stuck chainsword without going there | me, 2.16.0 | — | | 2026-12-26 |

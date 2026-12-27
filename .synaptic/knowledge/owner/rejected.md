@@ -2,7 +2,7 @@
 description: "What the owner rejected or closed, with reason and date. Do not offer it again"
 type: decision
 status: active
-updated: "2026-12-26"
+updated: "2026-12-27"
 tags: [owner]
 ---
 
@@ -15,7 +15,8 @@ tags: [owner]
 | Crafting through the menu | 2026-12-19 | He wanted real recipes. They work since 2.3.2; the page is gone |
 | Mars as a cube | 2026-12-23 | Janky edges. Now flat and continuous |
 | Two bodies for two colours | 2026-12-26 | Colour variants are the same species: one body |
-| Atheist observance act | 2026-12-18 | Will not exist |
+| Atheist observance act | 2026-12-18 | Will not exist. Confirmed 2026-12-27: closed |
+| Getting the postal cat back | 2026-12-27 | "That's life" |
 | Tyson clip on Science Day | 2026-12-18 | Impossible to find |
 | Pictures removed in 2.21.0 | 2026-12-25 | Never put them back, never describe them. Only the pig stays |
 | Mob Forge redesign 1.2.0 | 2026-12 | He loves the original layout |

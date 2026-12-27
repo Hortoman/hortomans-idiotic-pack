@@ -2,7 +2,7 @@
 description: "Gilgamesh's chainsword: rules of the throw, looks, and what the rope swing would need"
 type: knowledge
 status: active
-updated: "2026-12-26"
+updated: "2026-12-27"
 tags: [game, weapons]
 ---
 
@@ -15,11 +15,11 @@ Swing or throw, joined to you by a chain. Look A, the khopesh ("khopesh is cool"
 - Comes back alone after 30 seconds, beyond 48 blocks, or on changing dimension.
 - No enchantments, no wear. Skips tamed mobs. **Other players can be hit.**
 
-**Tested in game:** his 2.15 try led to the rule above. How it looks and flies: not confirmed.
+**Tested in game:** his 2.15 try led to the rule above. It works, he says (2026-12-27).
 
-## Rope swing (idea P1, not built)
+## Rope swing (task T12, he said yes on 2026-12-27; not built)
 
-Possible by script: the blade stuck higher than you, you in the air, and the script moves you like a pendulum every tick; sneak lets go. On a ledge at your own height you would hit the wall. First see if the lunge feels smooth on a phone, because it uses the same trick.
+Possible by script: the blade stuck higher than you, you in the air, and the script moves you like a pendulum every tick; sneak lets go. On a ledge at your own height you would hit the wall. It uses the same trick as the lunge, which works for him.
 
 Files: `scripts/chainsword.js`, `make_chainsword.py`.
 Original: [CHAINSWORD](../../references/raw/2026-12-26/docs/CHAINSWORD.md)

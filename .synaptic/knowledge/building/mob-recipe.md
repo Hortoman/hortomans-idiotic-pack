@@ -2,7 +2,7 @@
 description: "How a mob is reasoned into existence: steps, what he is asked, when it is done, how the recipe improves"
 type: playbook
 status: active
-updated: "2026-12-26"
+updated: "2026-12-27"
 tags: [building, mobs]
 ---
 
@@ -17,7 +17,7 @@ His idea: each mob is **reasoned into existence** from a name, a description, a 
 3. **Three versions** that differ in direction, not only in colour: real models, moving and attacking, in one picture (`design/<mob>.py` to `images/`). Nothing goes into the pack yet.
 4. **He points.** Mixing is allowed. One question: which one. Write the pick and the date.
 5. **Build** in small steps, each one playable: model and walk; wild behaviour; attacks; taming or riding. Then spawn place, spawn button, `FEATURES.md`, one mock test.
-6. **He plays.** At most three things to look at. The row waits as `(him)` and work goes on with the next one.
+6. **He plays,** on a day he chooses. What to look at goes to the [game tests](../../playgrounds/T3-game-tests/tasks.md). The row waits as `(him)` and work goes on with the next one.
 7. **Learn.** Below.
 
 **Done when** he has played it and says so. Until then it is "mock-tested".

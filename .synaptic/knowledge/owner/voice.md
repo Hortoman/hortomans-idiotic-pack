@@ -2,7 +2,7 @@
 description: "The voice of the public documents, how to quote him and the limits of the roast"
 type: knowledge
 status: active
-updated: "2026-12-26"
+updated: "2026-12-27"
 tags: [owner, docs]
 ---
 
@@ -10,8 +10,9 @@ tags: [owner, docs]
 
 - I write in the first person as the one who runs the repository. He is "the owner" or "he".
 - Plain and crude where the pack is crude. Do not clean up its history.
-- **Quoting him:** in every document fix his typos, keep the insane request and the proof that he cannot code, and keep his word "hubbis". In `SCHIZO_REQUESTS.md`, the roast he asked for ("fry him"), quote him exactly, typos included.
+- **Quoting him:** in every document fix his typos, keep the insane request and the proof that he cannot code, and keep his word "hubbis". The same in `SCHIZO_REQUESTS.md`, the roast he asked for ("fry him"): always clean (2026-12-27).
 - Roast the phrasing and the plans, with love. Never the person, and no slurs, even those he uses on himself.
+- The pack is for whoever finds it (2026-12-27): write for a stranger.
 - The repository is public: no names, private messages or screenshots of chats.
 
 | Document | For |

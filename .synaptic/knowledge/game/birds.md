@@ -2,7 +2,7 @@
 description: "Pelican, frigatebird and seagull: flying chests, theft, what he liked and what is unproven"
 type: knowledge
 status: active
-updated: "2026-12-26"
+updated: "2026-12-27"
 tags: [game, mobs]
 ---
 
@@ -13,7 +13,7 @@ tags: [game, mobs]
 - **Where:** frigatebird on warm coasts and mangroves; pelican on beaches, rivers, swamps; seagull on coasts and stony shores.
 - Waiting birds are brought down to the ground by script (2.24.0).
 
-**Tested in game (2.23.0, 2026-12-26):** "look and behave great", but waiting birds floated; fixed in 2.24.0, not confirmed.
+**Tested in game (2.23.0, 2026-12-26):** "look and behave great", but waiting birds floated; fixed in 2.24.0, not confirmed. The thieving seagull works (2026-12-27).
 **Unproven:** opening by crouch + tap. In 2.24.0 the wing turns were flipped to match the previews: ask if they look worse.
 
 Files: `make_birds.py`, `design/birds.py`, `scripts/birds.js`. Looks not chosen: `images/frigatebirds.gif`, `images/pelicans.gif`.

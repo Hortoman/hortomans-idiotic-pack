@@ -2,7 +2,7 @@
 description: "The Tower of Babel: how it generates, the pit, floors, houses, and the traps that cost most"
 type: knowledge
 status: active
-updated: "2026-12-26"
+updated: "2026-12-27"
 tags: [game, babel]
 ---
 
@@ -25,6 +25,6 @@ His rule here: **concept, architecture and inspiration win; exact numbers do not
 - The structure files (about 325 MB) are not in git: `cd QoL_BP && python3 babel_gen.py`.
 - `babel_pit.js` and `babel_rooms.js` are generated. Never edit them by hand.
 
-**Tested in game:** generation, pit, waterfall and pavilion of the 2.2 versions (2026-12-19). After the 2.13.0 change he reported water columns and badly placed houses; fixed in 2.16.0, not confirmed.
+**Tested in game:** generation, pit, waterfall and pavilion of the 2.2 versions (2026-12-19). After the 2.13.0 change he reported water columns and badly placed houses; fixed in 2.16.0. **On 2026-12-27 he says the tower is broken**, without saying what: task T13, question T4.11.
 
 Original, with inspirations, walk-through, floor table and research: [BABEL](../../references/raw/2026-12-26/docs/BABEL.md)

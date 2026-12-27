@@ -2,7 +2,7 @@
 description: "Everything a new version of the pack needs, in order"
 type: playbook
 status: active
-updated: "2026-12-26"
+updated: "2026-12-27"
 tags: [building, release]
 ---
 
@@ -18,7 +18,7 @@ tags: [building, release]
 6. **Check:** `python3 QoL_BP/handoff_check.py` must say ALL GOOD.
 7. **Build** the `.mcaddon` with Python's `zipfile`: `QoL_BP/` and `QoL_RP/` at the top. The Babel structures must be there (`babel_gen.py`).
 8. **Copy it to `download/Hortomans_Idiotic_Pack.mcaddon`**, always the same name: the link in the README depends on it. If the chat can send files, send it too.
-9. **Commit and push**, then tell him: what changed, what was not tested, three things to try.
+9. **Commit and push**, then tell him what changed and why, what was not tested, and give the direct download link of the README: he should not have to look around GitHub.
 
 Every script of mine starts with `set -e` and a checked `cd`: the work folder can be wiped halfway, and once that published a broken version (2.21.0).
 Releases and the repository description on GitHub cannot be set from here.

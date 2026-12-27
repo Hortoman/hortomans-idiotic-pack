@@ -4,7 +4,7 @@ schema_version: 1.0
 name: "pack"
 scope: "project"
 created: "2026-12-26"
-updated: "2026-12-26"
+updated: "2026-12-27"
 links: markdown
 ---
 # Pack brain
@@ -24,7 +24,7 @@ The memory of the pack. Chats forget; these files do not. Read this, then [tasks
 |---|---|
 | `Ideas: …` | One row per idea in proposals, not built. Answer with the list, one line each. "Make", "fix" or "change" something that exists is an order, not an idea |
 | `Continue` | First open row in tasks that is not marked, its next unticked step. Only one step; a task without a folder is one step. If what is left needs him, mark the row `(him)`, remind him in one line and take the next. Nothing left: say so and offer three ideas |
-| `I tested this: …` | Works: one line in "Confirmed so far" of the [game tests](playgrounds/T3-game-tests/tasks.md), and tick it if the whole row is covered. Broken: a line there and a new row at the top of tasks. Detail worth keeping: the area's note. Not mentioned: still untested |
+| `I tested this: …` | Works: one line in "Confirmed so far" of the [game tests](playgrounds/T3-game-tests/tasks.md), and tick it if the whole row is covered. Broken: a line there and a new row in tasks, at the top unless he chose another order (now: new mobs first, repairs after). Detail worth keeping: the area's note. Not mentioned: still untested |
 | `I want a … mob` | A row in tasks and steps 1 to 3 of the [mob recipe](knowledge/building/mob-recipe.md). Building waits for his pick and its turn |
 | `Consolidate` | See below |
 
@@ -37,7 +37,7 @@ The words do not have to be exact. If a message mixes ideas, results and orders,
 1. Did the game change? Make a [release](knowledge/building/release-steps.md): he can only try what he can download. Changes of one answer share one version. Only notes changed: no release.
 2. Update its row or its `tasks.md`. `[x]` needs proof: for a step, the file or the mock test; for the row, his word that it works in the game. Until then the row is `(him)`. `[-]` needs a reason.
 3. Save what he decided or rejected in the area's note, with the date. A guess of mine is marked "my choice".
-4. Tell him what changed, what was not tested, and at most three things to try.
+4. Tell him what changed and **why** (he enjoys that part) and what was not tested. New checks go to the [game tests](playgrounds/T3-game-tests/tasks.md); do not send him to test after each change. Last line: what waits for him, questions and tests, with how many.
 
 **Running out of usage?** Stop editing, make the check pass, and write `HALF DONE:` in the task with what is done and what is missing.
 

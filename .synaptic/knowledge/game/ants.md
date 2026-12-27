@@ -2,7 +2,7 @@
 description: "Ant colony, queen, natural anthills and My ANTagonist: how they work, his rules, what is left"
 type: knowledge
 status: active
-updated: "2026-12-26"
+updated: "2026-12-27"
 tags: [game, mobs, events]
 ---
 
@@ -32,6 +32,6 @@ Known limit: scripts cannot make a mob walk to a place, so ants in the nest need
 - Never place a mound closer than 20 blocks or inside a building.
 - Cells placed by a player also grow hostile ants.
 
-**Tested in game:** only 2.1.0, long ago: models too big, ants stuck in the narrow spiral. Nothing newer.
+**Tested in game:** only 2.1.0, long ago: models too big, ants stuck in the narrow spiral. **On 2026-12-27 he says the anthills and the queen are broken**, without saying what: questions T4.12 and T4.13.
 
 Original, with the full colony plan (sizes, waypoints, jobs): [ANTS](../../references/raw/2026-12-26/docs/ANTS.md)
