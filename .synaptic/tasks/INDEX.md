@@ -14,9 +14,9 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T18 | [ ] | `(him)` Chupacabra, three colours (2.31.0), waits for his test | inline | — | | 2026-12-27 |
 | T19 | [ ] | `(him)` Claw giants, three colours each (2.31.0), waits for his test | inline | — | | 2026-12-27 |
 | T20 | [ ] | `(him)` Claw hunters, three colours each (2.31.0), waits for his test | inline | — | | 2026-12-27 |
-| T21 | [ ] | `(him)` Pick a colour: shrew | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
-| T22 | [ ] | `(him)` Pick a colour: Jaekelopterus, rideable water mount | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
-| T23 | [ ] | `(him)` Pick a colour: spiny sea scorpion, smaller and wild | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
+| T21 | [ ] | `(him)` Brown shrew (2.32.0), waits for his test | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
+| T22 | [ ] | `(him)` Jaekelopterus mount, three colours (2.32.0), waits for his test | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
+| T23 | [ ] | `(him)` Mixopterus, three colours (2.32.0), waits for his test | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
 | T9 | [ ] | Ants rethought: no entrance block, nests generate by themselves, the event is a raid; the queen does not move | playgrounds/T9-ants/tasks.md | — | | 2026-12-27 |
 | T10 | [ ] | `(him)` Mars caves and ground. He asked to be reminded to order it | inline | — | | 2026-12-26 |
 | T3 | [ ] | `(him)` Tests only he can do, all together on the day he chooses | playgrounds/T3-game-tests/tasks.md | — | | 2026-12-27 |
@@ -28,6 +28,6 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T13 | [ ] | The Tower of Babel is broken: the pit is not dug or is badly placed; the houses around it | inline | — | | 2026-12-27 |
 | T11 | [ ] | `(later)` Humbaba, the boss on top of Babel | playgrounds/T11-humbaba/tasks.md | — | | 2026-12-26 |
 
-**Current batch (his order, 2026-12-27):** 2.31.0 pushed; then T21 to T23 (shrew, Jaekelopterus, spiny sea scorpion), then T17 and T6, then ants (T9) and Mars (T10).
+**Current batch (his order, 2026-12-27):** 2.32.0 pushed; then T17 and T6, then ants (T9) and Mars (T10).
 
 The new beasts (T14 to T17) are in [new beasts](../knowledge/game/new-beasts.md). Details: arthropods in [arthropods](../knowledge/game/arthropods.md), ants in [ants](../knowledge/game/ants.md), Babel in [babel](../knowledge/game/babel.md), T8 and T10 in [Mars](../knowledge/game/mars.md).

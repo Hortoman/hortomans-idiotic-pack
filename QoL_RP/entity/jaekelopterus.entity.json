@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:jaekelopterus",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "a": "textures/entity/qol_jaekelopterus_a",
+        "b": "textures/entity/qol_jaekelopterus_b",
+        "c": "textures/entity/qol_jaekelopterus_c"
+      },
+      "geometry": {
+        "default": "geometry.qol_jaekelopterus"
+      },
+      "animations": {
+        "walk": "animation.qol_jaekelopterus.walk",
+        "attack": "animation.qol_jaekelopterus.attack"
+      },
+      "scripts": {
+        "scale": "0.45",
+        "animate": [
+          "walk",
+          {
+            "attack": "variable.attack_time > 0.0"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_jaekelopterus"
+      ],
+      "spawn_egg": {
+        "base_color": "#7a5838",
+        "overlay_color": "#b07038"
+      }
+    }
+  }
+}

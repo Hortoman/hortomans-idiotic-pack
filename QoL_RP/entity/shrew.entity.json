@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:shrew",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "a": "textures/entity/qol_shrew_a"
+      },
+      "geometry": {
+        "default": "geometry.qol_shrew"
+      },
+      "animations": {
+        "walk": "animation.qol_shrew.walk",
+        "attack": "animation.qol_shrew.attack"
+      },
+      "scripts": {
+        "scale": "0.15",
+        "animate": [
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          {
+            "attack": "variable.attack_time > 0.0"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_shrew"
+      ],
+      "spawn_egg": {
+        "base_color": "#6c4c34",
+        "overlay_color": "#bca486"
+      }
+    }
+  }
+}

@@ -121,7 +121,16 @@ Both drop a **mantis head**, worn like a pumpkin: the female then leaves you alo
 Throw three pieces of food beside one: raw fish for the sea two, raw meat for the Hatzegopteryx. Tap to ride, crouch + tap: wait or follow.
 
 - **Mosasaur** (bite 12) and **elasmosaur** (bite 7): look to steer, jump to dash, use button with the reins to leap out of the water.
-- **Hatzegopteryx** (beak 8): look to steer, jump to rise; 16 slots in its throat pouch (open your inventory while riding).
+- **Jaekelopterus** (claws 12): as the mosasaur; raw fish tames it.
+- **Hatzegopteryx** (beak 8): look to steer, jump to rise; 54 slots in its throat pouch (get off, crouch + tap holding a chest).
+
+### Shrew and sea scorpions (2.32.0, untested in game)
+
+| mob | health | damage | where |
+|---|---|---|---|
+| Shrew (smaller than a silverfish, hunts them, flees you) | 4 | 1 | forest, plains, taiga, swamp |
+| Jaekelopterus (rideable, three colours) | 60 | 9 | river, swamp, ocean; rare |
+| Mixopterus (wild, three colours, poisons) | 20 | 4 | river, swamp, ocean |
 
 ### Clawed mobs (2.31.0, untested in game)
 Each in three colours. Giants rear up as a warning and attack whoever is still there 3 seconds later. Hunters stalk you, then leap. The chupacabra comes out in the dark, takes farm animals, leaps with open wings and heals 4 from each bite.

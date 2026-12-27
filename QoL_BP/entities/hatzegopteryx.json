@@ -139,8 +139,8 @@
           "on_rider_exit_event": "qol:dismounted"
         },
         "minecraft:inventory": {
-          "inventory_size": 16,
-          "container_type": "horse",
+          "inventory_size": 54,
+          "container_type": "container",
           "additional_slots_per_strength": 0,
           "can_be_siphoned_from": false,
           "private": false,

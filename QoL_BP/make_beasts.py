@@ -154,7 +154,7 @@ def mount(mob, ent):
         g["qol:air"] = {"minecraft:physics": {"has_gravity": False}, "minecraft:movement.hover": {}, "minecraft:flying_speed": {"value": 0.2}, "minecraft:can_fly": {},
                         "minecraft:free_camera_controlled": {"strafe_speed_modifier": 1.0, "backwards_movement_modifier": 0.5},
                         "minecraft:vertical_movement_action": {"vertical_velocity": 0.5}}
-        g["qol:tamed"]["minecraft:inventory"] = {"inventory_size": 16, "container_type": "horse", "additional_slots_per_strength": 0, "can_be_siphoned_from": False, "private": False, "restrict_to_owner": True}
+        g["qol:tamed"]["minecraft:inventory"] = {"inventory_size": 54, "container_type": "container", "additional_slots_per_strength": 0, "can_be_siphoned_from": False, "private": False, "restrict_to_owner": True}
         g["qol:tamed"]["minecraft:rideable"].update(on_rider_enter_event="qol:mounted", on_rider_exit_event="qol:dismounted")
     spawned = ["qol:wild", "qol:hunt"] + ([] if water else ["qol:ground"])
     ent["events"] = {"minecraft:entity_spawned": {"add": {"component_groups": spawned}},

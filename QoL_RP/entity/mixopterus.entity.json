@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:mixopterus",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "a": "textures/entity/qol_mixopterus_a",
+        "b": "textures/entity/qol_mixopterus_b",
+        "c": "textures/entity/qol_mixopterus_c"
+      },
+      "geometry": {
+        "default": "geometry.qol_mixopterus"
+      },
+      "animations": {
+        "walk": "animation.qol_mixopterus.walk",
+        "attack": "animation.qol_mixopterus.attack"
+      },
+      "scripts": {
+        "scale": "0.3",
+        "animate": [
+          "walk",
+          {
+            "attack": "variable.attack_time > 0.0"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_mixopterus"
+      ],
+      "spawn_egg": {
+        "base_color": "#aa8a5c",
+        "overlay_color": "#be6032"
+      }
+    }
+  }
+}

@@ -28,8 +28,10 @@ export const MOUNTS = {
                     hint: "Look to steer. Jump: dash. Use button (reins): leap. Attack button: bite.", attack: (m, p) => slash(m, p), ability: (m, p) => leap(m, p) },
   "qol:elasmosaur": { name: "elasmosaur", reach: 5, every: 25, damage: 7, food: FISH_MEAT, still: false, free: true,
                       hint: "Look to steer. Jump: dash. Use button (reins): leap. Attack button: bite.", attack: (m, p) => slash(m, p), ability: (m, p) => leap(m, p) },
-  "qol:hatzegopteryx": { name: "Hatzegopteryx", reach: 4, every: 30, damage: 8, food: MEATS, still: false, free: true, glides: true,
-                         hint: "Look to steer, jump to rise. Attack button: beak. Throat pouch: open your inventory while riding.", attack: (m, p) => slash(m, p), ability: (m, p) => leap(m, p, true) },
+  "qol:jaekelopterus": { name: "Jaekelopterus", reach: 4.5, every: 25, damage: 12, food: FISH_MEAT, still: false, free: true,
+                         hint: "Look to steer. Jump: dash. Use button (reins): leap. Attack button: claws.", attack: (m, p) => slash(m, p), ability: (m, p) => leap(m, p) },
+  "qol:hatzegopteryx": { name: "Hatzegopteryx", reach: 4, every: 30, damage: 8, food: MEATS, still: false, free: true, glides: true, pouch: true,
+                         hint: "Look to steer, jump to rise. Attack button: beak. Throat pouch: get off, then crouch + tap holding a chest.", attack: (m, p) => slash(m, p), ability: (m, p) => leap(m, p, true) },
   "qol:solifuge": { name: "solifuge", reach: 3.6, food: MEATS, still: true, hint: "Attack button: jaws. Use button (reins): lunge.",
                     attack: (m, p) => chew(m, p), ability: (m, p) => lunge(m, lookDir(p)) },
   [SCORPION]: { name: "scorpion", reach: 4.5, every: 30, food: new Set(["minecraft:spider_eye"]), still: false, hint: "Attack button: pincers. Use button (reins): sting.",
@@ -111,6 +113,7 @@ export function tame(m, p) {
 function onInteract(e) {
   const m = e.target, p = e.player;
   if (!MOUNTS[m?.typeId] || !p.isSneaking || !tamed(m)) return;
+  if (MOUNTS[m.typeId].pouch && e.itemStack?.typeId === "minecraft:chest") return;    // the game opens the throat pouch
   e.cancel = true;
   const now = system.currentTick;
   if (now - (toggled.get(m.id) ?? -20) < 10) return;

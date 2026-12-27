@@ -45,6 +45,8 @@
 
 - [ ] T3.22 **2.31.0.** Mantis: does she freeze, lunge, spare you with the head on (does the head look right on you), tame with meat? Riding: held jump, second jump in the air with wings, scythes, lunge? Mosasaur and elasmosaur: ride, steer, dash, leap? Hatzegopteryx: fly, land, get off, pouch? Clawed mobs: walking forwards, single claws, giants warn, chupacabra drinks?
 
+- [ ] T3.23 **2.32.0.** Shrew: size right, does it move? Jaekelopterus: ride, dash, leap, does the seat fit? Mixopterus: swims, poisons when hit back? Hatzegopteryx: does crouch + tap with a chest open the pouch, and do you see all 54 slots?
+
 ## Log
 
 - L1 [2026-12-26] Built from the 33 lists in the old `docs/PENDING.md` ([original](../../references/raw/2026-12-26/docs/PENDING.md), with the detail per version). What is already known is in each area's note.

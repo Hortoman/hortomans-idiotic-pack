@@ -34,6 +34,8 @@ Not to be asked:
 
 ## Log
 
+- L4 [2026-12-27] T4.2: he named the picture in the form. It is not in the repository (removed with the others in 2.21.0), so I asked him to attach it in chat. Add it when it arrives; do not dig it out of history.
+
 - L1 [2026-12-26] Collected from the old `TODO.md` and `HANDOFF.md`.
 - L2 [2026-12-27] He answered the first questionnaire: everything together, as a test, with reminders. Settled there: the postal cat is not recovered, the rope swing is wanted (T12), PORNHUB stays parked, the order of work.
 - L3 [2026-12-27] Settled T4.9 to T4.13 and T4.1, T4.3 to T4.6. **T4.2 is still open:** he said he would name the picture in his last words, and they do not name one. Remind him. T4.7 waits for him.
