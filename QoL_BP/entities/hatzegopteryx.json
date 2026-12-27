@@ -1,17 +1,35 @@
 {
-  "format_version": "1.21.0",
+  "format_version": "1.26.0",
   "minecraft:entity": {
     "description": {
       "identifier": "qol:hatzegopteryx",
       "is_spawnable": true,
       "is_summonable": true,
-      "is_experimental": false
+      "is_experimental": false,
+      "properties": {
+        "qol:strike": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "qol:sting": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "qol:waiting": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        }
+      }
     },
     "components": {
       "minecraft:type_family": {
         "family": [
           "qol_hatzegopteryx",
-          "mob"
+          "mob",
+          "qol_mount"
         ]
       },
       "minecraft:health": {
@@ -25,23 +43,15 @@
       "minecraft:scale": {
         "value": 1.0
       },
-      "minecraft:physics": {},
       "minecraft:pushable": {
         "is_pushable": true,
         "is_pushable_by_piston": true
       },
       "minecraft:nameable": {},
-      "minecraft:despawn": {
-        "despawn_from_distance": {}
-      },
       "minecraft:conditional_bandwidth_optimization": {},
       "minecraft:behavior.random_look_around": {
         "priority": 9
       },
-      "minecraft:movement": {
-        "value": 0.22
-      },
-      "minecraft:movement.basic": {},
       "minecraft:jump.static": {},
       "minecraft:navigation.walk": {
         "can_path_over_water": false,
@@ -86,9 +96,218 @@
         "priority": 3,
         "speed_multiplier": 1.3,
         "track_target": true
+      }
+    },
+    "component_groups": {
+      "qol:wild": {
+        "minecraft:despawn": {
+          "despawn_from_distance": {}
+        },
+        "minecraft:tameable": {
+          "probability": 1.0,
+          "tame_items": []
+        }
       },
-      "minecraft:behavior.hurt_by_target": {
-        "priority": 1
+      "qol:hunt": {
+        "minecraft:behavior.hurt_by_target": {
+          "priority": 1
+        }
+      },
+      "qol:tamed": {
+        "minecraft:is_tamed": {},
+        "minecraft:persistent": {},
+        "minecraft:behavior.player_ride_tamed": {
+          "priority": 0
+        },
+        "minecraft:rideable": {
+          "seat_count": 1,
+          "crouching_skip_interact": true,
+          "family_types": [
+            "player"
+          ],
+          "interact_text": "action.interact.ride.horse",
+          "seats": [
+            {
+              "position": [
+                0,
+                2.4,
+                0.3
+              ]
+            }
+          ],
+          "on_rider_enter_event": "qol:mounted",
+          "on_rider_exit_event": "qol:dismounted"
+        },
+        "minecraft:inventory": {
+          "inventory_size": 16,
+          "container_type": "horse",
+          "additional_slots_per_strength": 0,
+          "can_be_siphoned_from": false,
+          "private": false,
+          "restrict_to_owner": true
+        }
+      },
+      "qol:follow": {
+        "minecraft:movement": {
+          "value": 0.22
+        },
+        "minecraft:behavior.follow_owner": {
+          "priority": 4,
+          "speed_multiplier": 1.2,
+          "start_distance": 10,
+          "stop_distance": 5,
+          "can_teleport": true
+        },
+        "minecraft:behavior.owner_hurt_by_target": {
+          "priority": 1
+        },
+        "minecraft:behavior.owner_hurt_target": {
+          "priority": 2
+        }
+      },
+      "qol:waiting": {
+        "minecraft:movement": {
+          "value": 0.0
+        }
+      },
+      "qol:ground": {
+        "minecraft:physics": {},
+        "minecraft:movement.basic": {},
+        "minecraft:input_ground_controlled": {}
+      },
+      "qol:air": {
+        "minecraft:physics": {
+          "has_gravity": false
+        },
+        "minecraft:movement.hover": {},
+        "minecraft:flying_speed": {
+          "value": 0.2
+        },
+        "minecraft:can_fly": {},
+        "minecraft:free_camera_controlled": {
+          "strafe_speed_modifier": 1.0,
+          "backwards_movement_modifier": 0.5
+        },
+        "minecraft:vertical_movement_action": {
+          "vertical_velocity": 0.5
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "qol:wild",
+            "qol:hunt",
+            "qol:ground"
+          ]
+        }
+      },
+      "qol:calm": {
+        "remove": {
+          "component_groups": [
+            "qol:hunt"
+          ]
+        }
+      },
+      "qol:hunt": {
+        "add": {
+          "component_groups": [
+            "qol:hunt"
+          ]
+        }
+      },
+      "qol:tamed": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "qol:wild",
+                "qol:hunt"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "qol:tamed",
+                "qol:follow"
+              ]
+            }
+          }
+        ]
+      },
+      "qol:wait": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "qol:follow"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "qol:waiting"
+              ]
+            }
+          }
+        ]
+      },
+      "qol:follow": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "qol:waiting"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "qol:follow"
+              ]
+            }
+          }
+        ]
+      },
+      "qol:mounted": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "qol:ground"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "qol:air"
+              ]
+            }
+          }
+        ]
+      },
+      "qol:dismounted": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "qol:air"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "qol:ground"
+              ]
+            }
+          }
+        ]
       }
     }
   }

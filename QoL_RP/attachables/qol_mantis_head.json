@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "qol:mantis_head",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/attachable/qol_mantis_head"
+      },
+      "geometry": {
+        "default": "geometry.qol_mantis_head"
+      },
+      "animations": {
+        "worn": "animation.qol_mantis_head.worn"
+      },
+      "scripts": {
+        "animate": [
+          "worn"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

@@ -16,7 +16,20 @@ export const REINS = "qol:reins";
 export const CHOMP = 3, CHOMP_EVERY = 10, CHEW = 20;                       // solifuge: one bite each time a jaw closes
 export const LUNGE = 10, LUNGE_CD = 60, LUNGE_TICKS = 14, LUNGE_H = 1.9;    // shorter and quicker than the mantis lunge will be
 export const AMBLY_LUNGE = 6;
+export const FISH_MEAT = new Set(["cod", "salmon", "tropical_fish"].map((n) => `minecraft:${n}`));
+export const HEAD = "qol:mantis_head";
+export const MANTIS = "qol:mantis";
+export const LEAP_TICKS = 9, DOUBLE_TICKS = 8;
+export const wearsHead = (p) => { try { return p.getComponent("minecraft:equippable")?.getEquipment("Head")?.typeId === HEAD; } catch { return false; } };
 export const MOUNTS = {
+  [MANTIS]: { name: "mantis", reach: 4.5, every: 35, damage: 14, food: MEATS, still: false, calms: wearsHead, waitText: "Keep the head on.", lunge: 14, push: 2.6, up: 0.55, hop: 3, jumps: true,
+              hint: "Attack button: scythes. Use button (reins): lunge. Jump, then jump again in the air.", attack: (m, p) => slash(m, p), ability: (m, p) => lunge(m, lookDir(p)) },
+  "qol:mosasaur": { name: "mosasaur", reach: 4.5, every: 25, damage: 12, food: FISH_MEAT, still: false, free: true,
+                    hint: "Look to steer. Jump: dash. Use button (reins): leap. Attack button: bite.", attack: (m, p) => slash(m, p), ability: (m, p) => leap(m, p) },
+  "qol:elasmosaur": { name: "elasmosaur", reach: 5, every: 25, damage: 7, food: FISH_MEAT, still: false, free: true,
+                      hint: "Look to steer. Jump: dash. Use button (reins): leap. Attack button: bite.", attack: (m, p) => slash(m, p), ability: (m, p) => leap(m, p) },
+  "qol:hatzegopteryx": { name: "Hatzegopteryx", reach: 4, every: 30, damage: 8, food: MEATS, still: false, free: true, glides: true,
+                         hint: "Look to steer, jump to rise. Attack button: beak. Throat pouch: open your inventory while riding.", attack: (m, p) => slash(m, p), ability: (m, p) => leap(m, p, true) },
   "qol:solifuge": { name: "solifuge", reach: 3.6, food: MEATS, still: true, hint: "Attack button: jaws. Use button (reins): lunge.",
                     attack: (m, p) => chew(m, p), ability: (m, p) => lunge(m, lookDir(p)) },
   [SCORPION]: { name: "scorpion", reach: 4.5, every: 30, food: new Set(["minecraft:spider_eye"]), still: false, hint: "Attack button: pincers. Use button (reins): sting.",
@@ -81,7 +94,7 @@ export function feedStep() {
         } catch (e) { warnOnce("mount-eat", e); continue; }
         f.n += 1; f.at = now; fed.set(m.id, f); strike(m);
         if (f.n >= FEEDS) tame(m, p);
-        else say(p, `§7It eats. ${def.still ? "Stay still." : "Hold the light."} §8(${f.n}/${FEEDS})`);
+        else say(p, `§7It eats. ${def.waitText ?? (def.still ? "Stay still." : def.calms ? "Hold the light." : "Throw more.")} §8(${f.n}/${FEEDS})`);
       }
     }
   }
@@ -161,12 +174,46 @@ function squirt(m, p) {
   let v = { x: 0, y: 0, z: 1 }; try { v = p.getViewDirection(); } catch { /* */ }
   if (!spray(m, { x: v.x, y: Math.max(-0.3, v.y), z: v.z }, (e) => !spare(e, m))) note(p, "§8The poison is still filling up.");
 }
+function slash(m, p) {
+  const def = MOUNTS[m.typeId];
+  if (system.currentTick - (lastBite.get(m.id) ?? -100) < def.every) return;
+  lastBite.set(m.id, system.currentTick);
+  strike(m);
+  const v = victimFor(p, m, def.reach);
+  if (v) hurt(v, def.damage, m);
+}
+// upward shove that still works under a rider (effects do; a plain impulse may be ignored)
+const rise = (m, ticks, amplifier) => { try { m.addEffect("levitation", ticks, { amplifier, showParticles: false }); } catch (e) { warnOnce("mount-rise", e); } };
+export function leap(m, p, anywhere = false) {
+  const now = system.currentTick;
+  if (!anywhere && m.isInWater === false) { note(p, "§8It leaps from the water."); return false; }
+  if (now - (lastLunge.get(m.id) ?? -LUNGE_CD) < LUNGE_CD) return false;
+  lastLunge.set(m.id, now);
+  rise(m, LEAP_TICKS, 17);
+  try { m.addEffect("speed", LUNGE_TICKS * 2, { amplifier: 5, showParticles: false }); } catch { /* */ }
+  return true;
+}
+// the mantis: the first jump is the game's own (hold and release, like a horse), the second is this, once per flight
+const jumped = new Set();
+export function onJump(e) {
+  if (String(e.button) !== "Jump" || String(e.newButtonState) !== "Pressed") return;
+  const m = mountOf(e.player);
+  if (!MOUNTS[m?.typeId]?.jumps || !tamed(m) || m.isOnGround !== false || jumped.has(m.id)) return;
+  jumped.add(m.id);
+  rise(m, DOUBLE_TICKS, 19);
+  try { m.addEffect("speed", 20, { amplifier: 3, showParticles: false }); } catch { /* */ }
+}
+export function landStep() {
+  for (const p of world.getAllPlayers()) { const m = mountOf(p); if (m && jumped.has(m.id) && m.isOnGround !== false) jumped.delete(m.id); }
+}
 export function lunge(m, dir) {
   const now = system.currentTick;
   if (now - (lastLunge.get(m.id) ?? -LUNGE_CD) < LUNGE_CD) return false;
   lastLunge.set(m.id, now);
-  try { m.applyImpulse({ x: dir.x * LUNGE_H, y: 0.3, z: dir.z * LUNGE_H }); }
-  catch { try { m.applyKnockback({ x: dir.x * LUNGE_H, z: dir.z * LUNGE_H }, 0.3); } catch (e) { warnOnce("mount-lunge", e); } }
+  const def = MOUNTS[m.typeId], h = def?.push ?? LUNGE_H, up = def?.up ?? 0.3;
+  try { m.applyImpulse({ x: dir.x * h, y: up, z: dir.z * h }); }
+  catch { try { m.applyKnockback({ x: dir.x * h, z: dir.z * h }, up); } catch (e) { warnOnce("mount-lunge", e); } }
+  if (def?.hop && tamed(m)) rise(m, def.hop, 9);
   try { m.addEffect("speed", LUNGE_TICKS, { amplifier: 7, showParticles: false }); } catch { /* */ }   // in case the shove is ignored under a rider
   strike(m, LUNGE_TICKS);
   lunging.set(m.id, { m, dir, damage: MOUNTS[m.typeId]?.lunge ?? LUNGE, until: now + LUNGE_TICKS, hit: new Set() });
@@ -230,9 +277,10 @@ export function reinsStep() {
           c.setItem(slot, it); p.selectedSlotIndex = slot;
           say(p, `§7${MOUNTS[m.typeId].hint}`);
         } else say(p, "§cNo free hotbar slot for the reins. §7Empty one and mount again to use the lunge or sting.");
-        rides.set(p.id, { mount: m.id, was });
+        rides.set(p.id, { mount: m.id, was, glides: !!MOUNTS[m.typeId].glides });
       } else if (!on) {
         takeReins(bag(p));
+        if (had?.glides) { try { p.addEffect("slow_falling", 200, { showParticles: false }); } catch { /* */ } }   // got off in the air
         if (had) { p.selectedSlotIndex = had.was; rides.delete(p.id); }
       }
     } catch (e) { warnOnce("mount-reins", e); }
@@ -242,7 +290,7 @@ export function reinsStep() {
 export function turnStep() {
   for (const p of world.getAllPlayers()) {
     const m = mountOf(p);
-    if (!MOUNTS[m?.typeId]) continue;
+    if (!MOUNTS[m?.typeId] || MOUNTS[m.typeId].free) continue;      // the look-to-steer ones turn by themselves
     try {
       const want = p.getRotation().y, have = m.getRotation().y, d = ((want - have + 540) % 360) - 180;
       if (Math.abs(d) > 8) m.setRotation({ x: 0, y: have + Math.max(-30, Math.min(30, d)) });
@@ -277,10 +325,11 @@ function onHurt(e) {
 export function initMounts() {
   world.beforeEvents.playerInteractWithEntity.subscribe((e) => { try { onInteract(e); } catch (err) { warnOnce("mount-interact", err); } });
   world.afterEvents.entityHitEntity.subscribe((e) => { try { onHit(e); } catch (err) { warnOnce("mount-hit", err); } });
+  try { world.afterEvents.playerButtonInput.subscribe((e) => { try { onJump(e); } catch (err) { warnOnce("mount-jump", err); } }); } catch (e) { warnOnce("mount-buttons", e); }
   world.afterEvents.playerSwingStart.subscribe((e) => { try { onSwing(e); } catch (err) { warnOnce("mount-swing", err); } });
   world.afterEvents.itemUse.subscribe((e) => { try { if (e.itemStack?.typeId === REINS) useReins(e.source); } catch (err) { warnOnce("mount-use", err); } });
   world.afterEvents.entityHurt.subscribe((e) => { try { onHurt(e); } catch (err) { warnOnce("mount-hurt", err); } });
-  system.runInterval(() => { try { turnStep(); fightStep(); strikeStep(); sprayStep(); climbStep(); } catch (e) { warnOnce("mount-ride", e); } }, 1);
+  system.runInterval(() => { try { turnStep(); fightStep(); strikeStep(); sprayStep(); climbStep(); landStep(); } catch (e) { warnOnce("mount-ride", e); } }, 1);
   system.runInterval(() => { try { reinsStep(); wildLungeStep(); wildSprayStep((m) => calm.has(m.id)); } catch (e) { warnOnce("mount-reins", e); } }, 5);
   system.runInterval(() => { try { feedStep(); } catch (e) { warnOnce("mount-feed", e); } }, 10);
 }

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""2.30.0 THE NEW BEASTS, step 1 (T14 to T17): his look 1 of each, as wild creatures. No riding, taming or special uses yet.
+"""2.30.0 THE NEW BEASTS, step 1 (T14 to T17): his look 1 of each, as wild creatures.
+2.31.0: mosasaur, elasmosaur and Hatzegopteryx are tamed with thrown food and ridden (controls in scripts/mounts.js).
 The models come from design/beasts.py. Run from QoL_BP: python3 make_beasts.py"""
 import base64, json, math, os, sys
 H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")
@@ -125,7 +126,46 @@ def behaviour(mob, scale, box, hp, dmg):
     if mob == "sharovipteryx":
         ent["component_groups"] = {"qol:common": {"minecraft:variant": {"value": 0}}, "qol:rare": {"minecraft:variant": {"value": 1}}}
         ent["events"] = {"minecraft:entity_spawned": {"randomize": [{"weight": 20 - RARE, "add": {"component_groups": ["qol:common"]}}, {"weight": RARE, "add": {"component_groups": ["qol:rare"]}}]}}
-    wj(os.path.join(H, "entities", f"{mob}.json"), {"format_version": "1.21.0", "minecraft:entity": ent})
+    if mob in SEATS: mount(mob, ent)
+    wj(os.path.join(H, "entities", f"{mob}.json"), {"format_version": "1.26.0" if mob in SEATS else "1.21.0", "minecraft:entity": ent})
+
+SEATS = {"mosasaur": [0, 1.45, 0.2], "elasmosaur": [0, 1.75, 0.2], "hatzegopteryx": [0, 2.4, 0.3]}   # my choice; not seen in the game
+def mount(mob, ent):
+    """wild -> tamed (by script), then ride / wait / follow. The water two steer and dash like the game's nautilus, Hatz flies like the happy ghast."""
+    c = ent["components"]; water = mob != "hatzegopteryx"
+    g = ent["component_groups"] = {}
+    g["qol:wild"] = {"minecraft:despawn": c.pop("minecraft:despawn"), "minecraft:tameable": {"probability": 1.0, "tame_items": []}}
+    g["qol:hunt"] = {k: c.pop(k) for k in list(c) if k == "minecraft:behavior.nearest_attackable_target"} or {"minecraft:behavior.hurt_by_target": c.pop("minecraft:behavior.hurt_by_target")}
+    speed = {k: c.pop(k) for k in list(c) if k in ("minecraft:movement", "minecraft:underwater_movement")}
+    c["minecraft:type_family"]["family"].append("qol_mount")
+    g["qol:tamed"] = {"minecraft:is_tamed": {}, "minecraft:persistent": {}, "minecraft:behavior.player_ride_tamed": {"priority": 0},
+                      "minecraft:rideable": {"seat_count": 1, "crouching_skip_interact": True, "family_types": ["player"], "interact_text": "action.interact.ride.horse",
+                                             "seats": [{"position": SEATS[mob]}]}}
+    g["qol:follow"] = dict(speed, **{"minecraft:behavior.follow_owner": {"priority": 4, "speed_multiplier": 1.2, "start_distance": 10, "stop_distance": 5, "can_teleport": True},
+                                     "minecraft:behavior.owner_hurt_by_target": {"priority": 1}, "minecraft:behavior.owner_hurt_target": {"priority": 2}})
+    g["qol:waiting"] = {k: {"value": 0.0} for k in speed}
+    if water:
+        g["qol:tamed"].update({"minecraft:free_camera_controlled": {"strafe_speed_modifier": 0.7, "backwards_movement_modifier": 0.5},
+                               "minecraft:dash_action": {"cooldown_time": 2, "horizontal_momentum": 154.0, "vertical_momentum": 0.1, "can_dash_underwater": True, "direction": "passenger"},
+                               "minecraft:underwater_mount_breathing": {}})
+    else:
+        walk = {k: c.pop(k) for k in ("minecraft:physics", "minecraft:movement.basic")}
+        g["qol:ground"] = dict(walk, **{"minecraft:input_ground_controlled": {}})
+        g["qol:air"] = {"minecraft:physics": {"has_gravity": False}, "minecraft:movement.hover": {}, "minecraft:flying_speed": {"value": 0.2}, "minecraft:can_fly": {},
+                        "minecraft:free_camera_controlled": {"strafe_speed_modifier": 1.0, "backwards_movement_modifier": 0.5},
+                        "minecraft:vertical_movement_action": {"vertical_velocity": 0.5}}
+        g["qol:tamed"]["minecraft:inventory"] = {"inventory_size": 16, "container_type": "horse", "additional_slots_per_strength": 0, "can_be_siphoned_from": False, "private": False, "restrict_to_owner": True}
+        g["qol:tamed"]["minecraft:rideable"].update(on_rider_enter_event="qol:mounted", on_rider_exit_event="qol:dismounted")
+    spawned = ["qol:wild", "qol:hunt"] + ([] if water else ["qol:ground"])
+    ent["events"] = {"minecraft:entity_spawned": {"add": {"component_groups": spawned}},
+                     "qol:calm": {"remove": {"component_groups": ["qol:hunt"]}}, "qol:hunt": {"add": {"component_groups": ["qol:hunt"]}},
+                     "qol:tamed": {"sequence": [{"remove": {"component_groups": ["qol:wild", "qol:hunt"]}}, {"add": {"component_groups": ["qol:tamed", "qol:follow"]}}]},
+                     "qol:wait": {"sequence": [{"remove": {"component_groups": ["qol:follow"]}}, {"add": {"component_groups": ["qol:waiting"]}}]},
+                     "qol:follow": {"sequence": [{"remove": {"component_groups": ["qol:waiting"]}}, {"add": {"component_groups": ["qol:follow"]}}]}}
+    if not water:
+        for name, off, on in (("qol:mounted", "qol:ground", "qol:air"), ("qol:dismounted", "qol:air", "qol:ground")):
+            ent["events"][name] = {"sequence": [{"remove": {"component_groups": [off]}}, {"add": {"component_groups": [on]}}]}
+    ent["description"]["properties"] = {n: {"type": "bool", "default": False, "client_sync": True} for n in ("qol:strike", "qol:sting", "qol:waiting")}
 
 def spawns():
     def rule(mob, pop, tags, weight, herd, extra):

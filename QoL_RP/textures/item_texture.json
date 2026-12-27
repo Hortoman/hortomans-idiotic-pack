@@ -91,6 +91,9 @@
     },
     "qol_reins": {
       "textures": "textures/items/qol_reins"
+    },
+    "qol_mantis_head": {
+      "textures": "textures/items/qol_mantis_head"
     }
   }
 }
