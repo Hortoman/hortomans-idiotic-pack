@@ -7,10 +7,10 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T1 | [ ] | `(him)` Ship 1, released as 2.29.0: the sting fix, waits for his test | playgrounds/T3-game-tests/tasks.md | — | | 2026-12-27 |
 | T2 | [ ] | Mantis: head 1, all three colours | playgrounds/T2-mantis/tasks.md | — | | 2026-12-26 |
 | T6 | [ ] | Anomalocaris: look A, rideable swimmer | inline | — | | 2026-12-26 |
-| T14 | [ ] | Designs: a flowy mosasaur, rideable | inline | — | idea a special use | 2026-12-27 |
-| T15 | [ ] | Designs: elasmosaur with accurate flipper beats, rideable | inline | — | idea a special use | 2026-12-27 |
-| T16 | [ ] | Designs: Hatzegopteryx with an accurate launch into flight, rideable | inline | — | maybe a bigger flying double chest, like the birds | 2026-12-27 |
-| T17 | [ ] | Designs: small mobs, sharovipteryx and microraptor, perch and glide | inline | — | | 2026-12-27 |
+| T14 | [ ] | `(him)` Pick a look: a flowy mosasaur, rideable | inline | — | idea a special use | 2026-12-27 |
+| T15 | [ ] | `(him)` Pick a look: elasmosaur with accurate flipper beats, rideable | inline | — | idea a special use | 2026-12-27 |
+| T16 | [ ] | `(him)` Pick a look: Hatzegopteryx with an accurate launch into flight, rideable | inline | — | maybe a bigger flying double chest, like the birds | 2026-12-27 |
+| T17 | [ ] | `(him)` Pick a look: small mobs, sharovipteryx and microraptor, perch and glide | inline | — | | 2026-12-27 |
 | T9 | [ ] | Ants rethought: no entrance block, nests generate by themselves, the event is a raid; the queen does not move | playgrounds/T9-ants/tasks.md | — | | 2026-12-27 |
 | T10 | [ ] | `(him)` Mars caves and ground. He asked to be reminded to order it | inline | — | | 2026-12-26 |
 | T3 | [ ] | `(him)` Tests only he can do, all together on the day he chooses | playgrounds/T3-game-tests/tasks.md | — | | 2026-12-27 |
