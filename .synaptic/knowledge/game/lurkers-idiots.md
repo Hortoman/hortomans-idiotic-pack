@@ -2,7 +2,7 @@
 description: "Ambush mobs that throw you, and the idiots that follow you"
 type: knowledge
 status: active
-updated: "2026-12-26"
+updated: "2026-12-27"
 tags: [game, mobs]
 ---
 
@@ -14,7 +14,7 @@ tags: [game, mobs]
 - **Rock troll:** made from his picture with the [picture kit](../building/model-from-picture.md).
 - **Devil's horse:** damselfly, dragonfly and water lurker are all this one mob. It flies.
 
-**Idiots** are the logo of the pack as one flat picture that turns to face you. One appears per idiot level, follows, laughs, lives two in-game days, and at 10 or more near you they gang up.
+**Idiots** are the logo of the pack as one flat picture that turns to face you. One appears per idiot level, follows, laughs, lives two in-game days, and at 10 or more near you they gang up. Fine as they are (his answer, 2026-12-27).
 
 **Tested in game:** he saw health bars on them (fixed twice, the cause was never found). The rest is open.
 Files: `scripts/lurkers.js`, `lurkerspawn.js`, `idiots.js`.

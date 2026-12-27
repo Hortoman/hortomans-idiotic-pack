@@ -11,6 +11,12 @@ tags: [owner]
 - Plays and works from an Android phone. Cannot run code. Writes fast, with typos, several ideas per message. Not technical: no jargon. Reading, answering and writing are no effort for him, and he enjoys the reasons behind a change (2026-12-27).
 - His usage budget is small: small steps, and every session ends with a pack that works.
 - "Exactly these" means exactly these: no extras.
+- `Continue` means keep doing steps of the same task until something needs him or the budget runs low (2026-12-27).
+- Something small and broken next to the work: fix it and say so. Anything bigger: only say it (2026-12-27).
+- Ideas are welcome whenever I have a good one, one line each. Some humour is welcome (2026-12-27).
+- Of three versions of a mob: one sensible, one strange, one frightening (2026-12-27).
+- Why: one plain sentence about how the thing works inside, only if interesting right then; no lessons, no jargon (2026-12-27).
+- Everything goes straight to main, no pull requests; answers in English (2026-12-27).
 - **Questions:** all together, as a multiple-choice test, my recommendation marked; remind him if he does not answer (2026-12-27; it used to be one at a time).
 - **Testing** takes him some setup, so he does it on days he chooses, everything at once (2026-12-27).
 - Going into GitHub is tedious for him: give direct links.

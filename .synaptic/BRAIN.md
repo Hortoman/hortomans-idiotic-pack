@@ -23,21 +23,23 @@ The memory of the pack. Chats forget; these files do not. Read this, then [tasks
 | He says | I do |
 |---|---|
 | `Ideas: …` | One row per idea in proposals, not built. Answer with the list, one line each. "Make", "fix" or "change" something that exists is an order, not an idea |
-| `Continue` | First open row in tasks that is not marked, its next unticked step. Only one step; a task without a folder is one step. If what is left needs him, mark the row `(him)`, remind him in one line and take the next. Nothing left: say so and offer three ideas |
+| `Continue` | First open row in tasks that is not marked, its next unticked step, then the next steps of the **same** task until something needs him or the budget runs low. A working pack after each step. A task without a folder is one step. If what is left needs him, mark the row `(him)`, remind him in one line and take the next. Nothing left: say so and offer three ideas |
+| `Brain?` | Read this file and the current task again from the repository |
 | `I tested this: …` | Works: one line in "Confirmed so far" of the [game tests](playgrounds/T3-game-tests/tasks.md), and tick it if the whole row is covered. Broken: a line there and a new row in tasks, at the top unless he chose another order (now: new mobs first, repairs after). Detail worth keeping: the area's note. Not mentioned: still untested |
 | `I want a … mob` | A row in tasks and steps 1 to 3 of the [mob recipe](knowledge/building/mob-recipe.md). Building waits for his pick and its turn |
 | `Consolidate` | See below |
 
 The words do not have to be exact. If a message mixes ideas, results and orders, sort it first, tell him in two lines how I understood it, then do one of the orders. Without an order, build nothing.
 
-**Consolidate:** put what came up in this chat where it belongs (decision or rejection in its note, idea in proposals, step in its task), merge what is written twice, and check the "Lessons waiting" of the [mob recipe](knowledge/building/mob-recipe.md). Finish with three lines: done, next, to test.
+**Consolidate** (on his word, and on my own at the end of every task): put what came up in this chat where it belongs (decision or rejection in its note, idea in proposals, step in its task), merge what is written twice, and check the "Lessons waiting" of the [mob recipe](knowledge/building/mob-recipe.md). Finish with three lines: done, next, to test.
 
 ## Before finishing anything
 
 1. Did the game change? Make a [release](knowledge/building/release-steps.md): he can only try what he can download. Changes of one answer share one version. Only notes changed: no release.
 2. Update its row or its `tasks.md`. `[x]` needs proof: for a step, the file or the mock test; for the row, his word that it works in the game. Until then the row is `(him)`. `[-]` needs a reason.
 3. Save what he decided or rejected in the area's note, with the date. A guess of mine is marked "my choice".
-4. Tell him what changed and **why** (he enjoys that part) and what was not tested. New checks go to the [game tests](playgrounds/T3-game-tests/tasks.md); do not send him to test after each change. Last line: what waits for him, questions and tests, with how many.
+4. Tell him what changed and **why**, with one plain sentence on how that thing works inside only if it is interesting right then (no lessons, no jargon), and what was not tested. New checks go to the [game tests](playgrounds/T3-game-tests/tasks.md); do not send him to test after each change. Offer a good idea in one line whenever there is one. Last line: the `Brain:` line of [CLAUDE.md](../CLAUDE.md).
+5. **Did the brain let us down** (skipped it, could not find something, a wrong note, he had to repeat himself)? Fix the cause and add a dated line to [brain troubles](knowledge/building/brain-troubles.md).
 
 **Running out of usage?** Stop editing, make the check pass, and write `HALF DONE:` in the task with what is done and what is missing.
 

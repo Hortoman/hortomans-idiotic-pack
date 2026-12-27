@@ -14,7 +14,7 @@ His idea: each mob is **reasoned into existence** from a name, a description, a 
 
 1. **Collect.** His words into the specs, his pictures, and what the real animal or legend is like. Do not ask what can be decided.
 2. **Reason.** Size, silhouette, what each part of the body does, and **one feature nobody forgets**. Choose the pieces that already exist; mark what is new. If something new may be impossible in Bedrock, check it now.
-3. **Three versions** that differ in direction, not only in colour: real models, moving and attacking, in one picture (`design/<mob>.py` to `images/`). Nothing goes into the pack yet.
+3. **Three versions**, one sensible, one strange and one frightening (his rule), not only other colours: real models, moving and attacking, in one picture (`design/<mob>.py` to `images/`). Nothing goes into the pack yet.
 4. **He points.** Mixing is allowed. One question: which one. Write the pick and the date.
 5. **Build** in small steps, each one playable: model and walk; wild behaviour; attacks; taming or riding. Then spawn place, spawn button, `FEATURES.md`, one mock test.
 6. **He plays,** on a day he chooses. What to look at goes to the [game tests](../../playgrounds/T3-game-tests/tasks.md). The row waits as `(him)` and work goes on with the next one.

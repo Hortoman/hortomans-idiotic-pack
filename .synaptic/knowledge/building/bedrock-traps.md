@@ -2,7 +2,7 @@
 description: "What fails silently in Bedrock and in script API 2.x, learned by breaking it"
 type: lesson
 status: active
-updated: "2026-12-26"
+updated: "2026-12-27"
 tags: [building, bedrock]
 ---
 
@@ -23,6 +23,9 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 - A bone's turn about Y and Z is the **opposite** in the game to the old previews. `design/pose.py` fixes it. X is right: positive looks down.
 - The front of a mob is -z. Which side is its right is written two ways: +x in the old kit document, -x in `design/pose.py`, which was checked against vanilla mobs. I trust `pose.py` (my choice; the game has not settled it).
 - An add-on cannot add new paintings or totems: use an entity, or repaint the vanilla one.
+
+- To put a costume on a vanilla mob: your own entity copying the vanilla files, plus a second geometry and render controller with the same bone names and pivots, so the vanilla animations move both. Mock only so far.
+- On a tail that already arches over, turning every segment the same way curls it tighter instead of striking: move the base forward too, and look at a render of the strike.
 
 **World**
 - Generated structures do not dig: air leaves the ground. New structures need new chunks. `/locate` does not find them.

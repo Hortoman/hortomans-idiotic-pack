@@ -2,7 +2,7 @@
 description: "Index of the game notes, one per area"
 type: moc
 status: active
-updated: "2026-12-26"
+updated: "2026-12-27"
 tags: [game]
 ---
 
@@ -17,6 +17,7 @@ Numbers players see live in `FEATURES.md`; these notes keep decisions, limits an
 - [lizards](lizards.md): Komodo dragon and Spitter
 - [kangaroo](kangaroo.md): the pouch room and its limits
 - [lurkers and idiots](lurkers-idiots.md): tree lurker, rock troll, devil's horse, idiots
+- [new beasts](new-beasts.md): sea reptiles, the giant pterosaur and two small gliders, asked, not designed
 - [aliens](aliens.md): the three aliens, their towns, taming, War of the Worlds
 - [rom](rom.md): Rom and Moonside Lake, only planned
 

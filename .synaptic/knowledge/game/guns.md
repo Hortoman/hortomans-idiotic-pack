@@ -18,7 +18,7 @@ Numbers and recipes: `FEATURES.md`, "Guns". Here, the decisions.
 - Coltan only on Mars, but alien towns and the Tomb hold enough to leave: ore, furnaces, treasure, and redstone too.
 - **Martian Beacon** (id `qol:return_pad`): 8 tantalum around 1 redstone. Open sky, 3 seconds, both ways; to Mars it takes you where you last were or died. One appears on Earth at the first abduction, so nobody loses their things there.
 
-**My choices, not confirmed:** shotgun recipe, alien damage at half a heart, aliens drop the iron gun 1 time in 4.
+**Kept as they are** (his answer, 2026-12-27): shotgun recipe and alien damage at half a heart. **My choice, not confirmed:** aliens drop the iron gun 1 time in 4.
 **Tested in game:** guns and shotguns work, he says (2026-12-27). Before 2.19.0 they "work strange".
 **Ideas:** P3 and P4 in [ideas](../../proposals/INDEX.md).
 

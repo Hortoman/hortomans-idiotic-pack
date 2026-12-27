@@ -12,20 +12,20 @@
 
 What he saw, so it can be repaired:
 
-- [ ] T4.10 The scorpion's sting: A nothing happens · B the tail moves but does no damage · C damage but no poison · D something else
-- [ ] T4.11 The Tower of Babel: A it does not appear · B the pit is not dug, or is badly placed · C water where it should not be · D the houses around it · E something else
-- [ ] T4.12 The anthills: A I never find one · B the mound looks wrong · C the event does not start · D the nest does not open · E something else
-- [ ] T4.13 The ant queen: A she does not move · B she does not eat or lay eggs · C she looks wrong · D something else
+- [x] T4.10 The scorpion's sting: A nothing happens · B the tail moves but does no damage · C damage but no poison · D something else · **A, nothing happens** (2026-12-27)
+- [x] T4.11 The Tower of Babel: A it does not appear · B the pit is not dug, or is badly placed · C water where it should not be · D the houses around it · E something else · **B, the pit is not dug or is badly placed; and the houses around it** (2026-12-27)
+- [x] T4.12 The anthills: A I never find one · B the mound looks wrong · C the event does not start · D the nest does not open · E something else · **E, the whole ant event is to be rethought (task T9)** (2026-12-27)
+- [x] T4.13 The ant queen: A she does not move · B she does not eat or lay eggs · C she looks wrong · D something else · **A, she does not move** (2026-12-27)
 
 What he wants:
 
-- [ ] T4.9 Amblypygid and uropygid, looks A, B and C: A* three colours of the body he likes best · B three different bodies. He asked for all three, and also said that colours share one body. Needed before T7
-- [ ] T4.1 Houses around Babel, today without beds or villagers: A* leave them empty · B villagers and beds
+- [x] T4.9 Amblypygid and uropygid, looks A, B and C: A* three colours of the body he likes best · B three different bodies. He asked for all three, and also said that colours share one body. Needed before T7 · **A, one body in three colours; both rideable** (2026-12-26)
+- [x] T4.1 Houses around Babel, today without beds or villagers: A* leave them empty · B villagers and beds · **A, empty** (2026-12-27)
 - [ ] T4.2 Paintings: he allowed one more picture, but it is not clear which or whether it shows a person: A* leave it out · B he says which one
-- [ ] T4.3 Paintings, a hitbox of 1 block: A* fine for all · B only for some sizes
-- [ ] T4.4 Idiots, one per idiot level, two days of life, they gang up at 10: A* fine · B fewer · C more
-- [ ] T4.5 Solifuge, tamed by throwing it meat (my choice): A* keep · B another way
-- [ ] T4.6 Guns, my choices: A* keep both · B another shotgun recipe · C alien shots should hurt more than half a heart
+- [x] T4.3 Paintings, a hitbox of 1 block: A* fine for all · B only for some sizes · **A, fine for all** (2026-12-27)
+- [x] T4.4 Idiots, one per idiot level, two days of life, they gang up at 10: A* fine · B fewer · C more · **A, fine** (2026-12-27)
+- [x] T4.5 Solifuge, tamed by throwing it meat (my choice): A* keep · B another way · **A, keep** (2026-12-27)
+- [x] T4.6 Guns, my choices: A* keep both · B another shotgun recipe · C alien shots should hurt more than half a heart · **A, keep both** (2026-12-27)
 
 Not to be asked:
 
@@ -36,3 +36,4 @@ Not to be asked:
 
 - L1 [2026-12-26] Collected from the old `TODO.md` and `HANDOFF.md`.
 - L2 [2026-12-27] He answered the first questionnaire: everything together, as a test, with reminders. Settled there: the postal cat is not recovered, the rope swing is wanted (T12), PORNHUB stays parked, the order of work.
+- L3 [2026-12-27] Settled T4.9 to T4.13 and T4.1, T4.3 to T4.6. **T4.2 is still open:** he said he would name the picture in his last words, and they do not name one. Remind him. T4.7 waits for him.

@@ -12,7 +12,13 @@ tags: [game, mobs, events]
 
 **Left for later, by him (2026-12-26), task T9:** the queen does not move; workers do not carry larvae to the cells or feed them; riding soldier ants.
 
-## How it works
+## His rethink (2026-12-27, replaces the event design; task T9)
+
+His words, typos fixed: "I prefer doing away with the anthill entrance block, rethink the anthill structure and make them naturally generating, not tied to an event, with the event simply entailing an ant raid independent of a nest. The naturally generated nest would then have the preestablished nest dynamic where workers care for larva and soldiers kidnap mobs into the nest for group dispatch and then allotment of the mobs drops."
+
+So: no entrance block; a new anthill structure that generates by itself; the event is only a raid, without a nest; the nest life is the colony below. He also answered: the queen does not move.
+
+## How it works (today, to be replaced)
 
 - **Anthill:** 60 % of the 320-block regions raise one mound, only on grass, dirt or sand with nothing built within 4 blocks. Within 14 blocks the event starts, once. The numbers are my choice.
 - **Event:** ants come out of the mound. The last one always drops **pheromone**. With it (5 minutes) ants ignore you, unless you hurt an ant, a larva or a cell within 15 blocks: those stay angry until they die.
@@ -32,6 +38,6 @@ Known limit: scripts cannot make a mob walk to a place, so ants in the nest need
 - Never place a mound closer than 20 blocks or inside a building.
 - Cells placed by a player also grow hostile ants.
 
-**Tested in game:** only 2.1.0, long ago: models too big, ants stuck in the narrow spiral. **On 2026-12-27 he says the anthills and the queen are broken**, without saying what: questions T4.12 and T4.13.
+**Tested in game:** only 2.1.0, long ago: models too big, ants stuck in the narrow spiral. **On 2026-12-27:** the queen does not move; the anthills he cannot describe because the event has to be rethought (above).
 
 Original, with the full colony plan (sizes, waypoints, jobs): [ANTS](../../references/raw/2026-12-26/docs/ANTS.md)

@@ -2,7 +2,7 @@
 description: "Random events, daily events, idiot meter, paintings and necklace: rules and results"
 type: knowledge
 status: active
-updated: "2026-12-26"
+updated: "2026-12-27"
 tags: [game, events]
 ---
 
@@ -13,7 +13,7 @@ tags: [game, events]
 - **Chicken Jockey:** vanilla mobs, scream by script.
 - **Chocolate Rain:** it is shit rain and the text says so. Fog, drops, a song that plays in the open and stops under cover, poison and slowness. Real rain is not touched.
 - **Baal:** his picture beats like a heart, damage until you kill a neutral mob. "He demands a sacrifice...". Believers are saved at the last moment; atheists and Satanists are not.
-- **War of the Worlds:** see [aliens](aliens.md). **My ANTagonist:** see [ants](ants.md).
+- **War of the Worlds:** see [aliens](aliens.md). **My ANTagonist:** to become a plain ant raid (2026-12-27), see [ants](ants.md).
 
 Texts are mysterious, never explanatory (his request, 2.4.0).
 
