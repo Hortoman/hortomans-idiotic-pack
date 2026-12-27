@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Package health check for the QoL Toolkit. Run it before and after every change:  python3 handoff_check.py
-(Works from the pack folder; looks for the resource pack next to it as ../QoL_RP.)
+(Needs the whole repository: the resource pack, CHANGELOG.md and .synaptic/ are next to this folder. It does not work on the .mcaddon alone.)
 
-Checks: versions agree in all 5 manifest places, HANDOFF.md's newest log entry matches that version (if not,
-somebody changed the package without documenting it), every script is described in HANDOFF.md, JS syntax,
+Checks: versions agree in every manifest place, CHANGELOG.md's newest entry matches that version (if not,
+somebody changed the package without documenting it), every script has its row in the module map of the brain
+(../.synaptic/knowledge/building/module-map.md), every link in the brain leads to a real file, JS syntax,
 imports resolve to real exports. Prints exports nobody imports (dead-code candidates) for information.
 Exit code 1 = a real problem."""
 import glob, json, os, re, shutil, subprocess, sys
@@ -32,22 +33,32 @@ if len({tuple(v) for v in vers.values()}) != 1: bad(f"manifest versions disagree
 current = ".".join(map(str, bp["header"]["version"]))
 print("manifest version:", current)
 
-# 2. handoff log ----------------------------------------------------------------------------------------
-md_path = os.path.join(here, "HANDOFF.md")
-md = open(md_path, encoding="utf-8").read() if os.path.exists(md_path) else ""
-if not md: bad("HANDOFF.md is missing")
-m = re.search(r"^### v(\d+\.\d+\.\d+)", md, re.M)
+# 2. notes -----------------------------------------------------------------------------------------------
+repo = os.path.dirname(here)
+brain = os.path.join(repo, ".synaptic")
+def read(path): return open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+log = read(os.path.join(repo, "CHANGELOG.md"))
+if not log: bad("CHANGELOG.md is missing")
+m = re.search(r"^- \*\*(\d+\.\d+\.\d+)\*\*", log, re.M)
 logged = m.group(1) if m else None
 if logged != current:
-    bad(f"UNDOCUMENTED CHANGES: manifest is v{current} but the newest HANDOFF.md log entry is v{logged}. "
-        "Another instance changed the package without logging it: diff the code against the module map, then add an 'inferred' entry.")
+    bad(f"UNDOCUMENTED CHANGES: manifest is v{current} but the newest CHANGELOG.md entry is v{logged}. "
+        "Another chat changed the package without logging it: compare the code with the module map, then add an entry marked (inferred).")
+modules = read(os.path.join(brain, "knowledge", "building", "module-map.md"))
+if not modules: bad("the module map is missing: .synaptic/knowledge/building/module-map.md")
 scripts = sorted(glob.glob(os.path.join(here, "scripts", "*.js")))
 for f in scripts:
-    if os.path.basename(f) not in md: bad(f"{os.path.basename(f)} is not described in HANDOFF.md (module map)")
+    if f"| {os.path.basename(f)} |" not in modules: bad(f"{os.path.basename(f)} has no row in the module map")
 
-for d in sorted(set(re.findall(r"docs/[A-Z_]+\.md", md))):
-    if not os.path.exists(os.path.join(here, d)): bad(f"HANDOFF.md names {d} but the file is missing")
-if "RESUME BLOCK (ACTIVE)" in md: print("NOTE: a RESUME block is active at the top of HANDOFF.md: finish it first, then remove it")
+notes = [os.path.join(repo, "CLAUDE.md"), os.path.join(repo, "TODO.md"), os.path.join(here, "HANDOFF.md"), os.path.join(here, "docs", "README.md")]
+notes += [f for f in glob.glob(os.path.join(brain, "**", "*.md"), recursive=True) if os.sep + "references" + os.sep not in f]
+for f in notes:
+    name = os.path.relpath(f, repo)
+    text = read(f)
+    if not text: bad(f"{name} is missing"); continue
+    for link in re.findall(r"\]\(([^)#\s]+)", text):
+        if "://" not in link and not os.path.exists(os.path.join(os.path.dirname(f), link)): bad(f"{name} links to {link} but the file is missing")
+    if re.search(r"^\W*HALF DONE:", text, re.M): print(f"NOTE: {name} says HALF DONE: finish that first, then remove the line")
 
 # 3. syntax ---------------------------------------------------------------------------------------------
 node = shutil.which("node")
