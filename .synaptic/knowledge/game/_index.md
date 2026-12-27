@@ -32,3 +32,4 @@ Numbers players see live in `FEATURES.md`; these notes keep decisions, limits an
 - [events](events.md): random and daily events, the idiot meter, paintings and necklace
 - [tools and maps](tools-maps.md): quality-of-life tools, maps, colours, menus
 - [event ideas](event-ideas.md): names and small ideas that wait
+- [claw mobs](claw-mobs.md): chupacabra, claw giants, claw hunters

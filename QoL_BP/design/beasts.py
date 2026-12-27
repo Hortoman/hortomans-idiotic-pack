@@ -238,7 +238,7 @@ def sharovipteryx(k, L):
     cubes = [box(b, 0, Y, -5, 5, 4, 11, body, band=4), box(b, 0, Y - 2, -4, 4, 1, 9, belly)]
     b.bone("body0", "root", [0, Y, 0], cubes)
     head = [box(b, 0, Y + 1, -11, 5, 4, 6, mark if L["kind"] == "skull" else body), box(b, 0, Y, -14, 3, 2, 4, mark if L["kind"] == "skull" else dark)] + eyes(b, 2, Y + 1, -10, 2, L["eye"])
-    if L["kind"] == "glass": head += [box(b, 0, Y + 4 + i, -10 + i * 2, 1, 3, 2, mark) for i in range(3)]
+    if L["kind"] in ("glass", "pride"): head += [box(b, 0, Y + 4 + i, -10 + i * 2, 1, 3, 2, mark) for i in range(3)]
     if L["kind"] == "skull": head += teeth(b, 2, Y - 0.5, -13, 3, 1.5, 2)
     b.bone("head", "body0", [0, Y + 1, -5], head)
     end, z, y = chain(b, "tail", "body0", [(3, 3, 6), (2, 2, 7), (2, 2, 7), (1, 1, 8), (1, 1, 8)], 6, Y, 1, body, belly)
@@ -258,7 +258,8 @@ def sharovipteryx(k, L):
             front = 4 - i * 0.2 if i <= 11 else 1.8 + (i - 11) * 2.4; back = 14 + i * 0.25
             col = memb
             if L["kind"] == "glass": col = (memb, mark, (210, 60, 130), (90, 90, 210))[(i // 3) % 4]
-            d = max(1, round(back - front));
+            if L["kind"] == "pride": col = ((228, 3, 3), (255, 140, 0), (255, 237, 0), (0, 128, 38), (0, 77, 255), (117, 7, 135))[min(5, i * 6 // 17)]
+            d = max(1, round(back - front))
             if L["kind"] == "skull" and i % 4 == 3: d = max(1, d - 5)
             sail += [b.c([x0, Y - 0.6 + (i % 2) * 0.05, front], [1, 1, d], col, grain=10), b.c([x0, Y - 0.4, front + d - 1], [1, 1, 1], dark)]
         b.bone("sail" + nm, "leg" + nm, list(hip), sail)
@@ -277,6 +278,9 @@ def perch():
         att["leg" + nm] = {"rotation": {"0.0": list(lift(sd, 0, -38))}}
         att["sail" + nm] = {"scale": {"0.0": [0.45, 1, 1]}}
     return att
+
+# his pick is 1; the stained glass one comes back in rainbow colours as a rare variant (2026-12-27)
+SHAR_RARE = {"a": dict(SHAR["a"], title="The common one (your pick)"), "p": dict(SHAR["b"], title="Rare: rainbow stained glass", kind="pride")}
 
 # ------------------------------------------------------------------------------------------------ MICRORAPTOR (four wings)
 MICRO = {
@@ -411,6 +415,7 @@ JOBS = {
  "elasmosaur": (ELAS, elasmosaur, "neck strike", "swimming", SEA, 48, 16),
  "hatzegopteryx": (HATZ, hatz_model, "launch", "walking", AIR, 50, 12),
  "sharovipteryx": (SHAR, sharovipteryx, "perched", "gliding", AIR, 40, 42),
+ "sharovipteryx_rare": (SHAR_RARE, sharovipteryx, "perched", "gliding", AIR, 40, 42),
  "microraptor": (MICRO, microraptor, "perched", "gliding", AIR, 40, 36),
 }
 def main():

@@ -14,7 +14,7 @@ tags: [owner]
 - `Continue` means keep doing steps of the same task until something needs him or the budget runs low (2026-12-27).
 - Something small and broken next to the work: fix it and say so. Anything bigger: only say it (2026-12-27).
 - Ideas are welcome whenever I have a good one, one line each. Some humour is welcome (2026-12-27).
-- Of three versions of a mob: one sensible, one strange, one frightening (2026-12-27).
+- All versions of a mob are realistic unless he says otherwise (2026-12-27; it replaces sensible, strange, frightening).
 - Why: one plain sentence about how the thing works inside, only if interesting right then; no lessons, no jargon (2026-12-27).
 - Everything goes straight to main, no pull requests; answers in English (2026-12-27).
 - **Questions:** all together, as a multiple-choice test, my recommendation marked; remind him if he does not answer (2026-12-27; it used to be one at a time).
