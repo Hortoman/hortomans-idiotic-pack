@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:hatzegopteryx",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/qol_hatzegopteryx"
+      },
+      "geometry": {
+        "default": "geometry.qol_hatzegopteryx"
+      },
+      "animations": {
+        "fold": "animation.qol_hatzegopteryx.fold",
+        "walk": "animation.qol_hatzegopteryx.walk",
+        "air": "animation.qol_hatzegopteryx.air"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "fold": "query.is_on_ground"
+          },
+          {
+            "walk": "query.is_on_ground && query.modified_move_speed > 0.01"
+          },
+          {
+            "air": "!query.is_on_ground"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#b69a70",
+        "overlay_color": "#be462c"
+      }
+    }
+  }
+}

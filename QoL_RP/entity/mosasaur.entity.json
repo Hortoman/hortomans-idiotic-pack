@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:mosasaur",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/qol_mosasaur"
+      },
+      "geometry": {
+        "default": "geometry.qol_mosasaur"
+      },
+      "animations": {
+        "swim": "animation.qol_mosasaur.swim",
+        "attack": "animation.qol_mosasaur.attack"
+      },
+      "scripts": {
+        "animate": [
+          "swim",
+          {
+            "attack": "variable.attack_time > 0.0"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#465c70",
+        "overlay_color": "#cecebe"
+      }
+    }
+  }
+}

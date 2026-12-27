@@ -13,6 +13,10 @@ Asked on 2026-12-26, to follow ship 1. Propose each as real animated models (one
 - **Big ones, all rideable, offer special uses:** a flowy mosasaur; an elasmosaur with accurate flipper beats; Hatzegopteryx with an accurate launch into flight, possibly a bigger double-chest carrier like the [frigatebird and pelican](birds.md).
 - **Small ones, to fill the world like the game's parrots and bats:** sharovipteryx rests on walls or the top of raised blocks, then glides straight to another; no powered flight, may run. Microraptor works the same way.
 
+## In the pack since 2.30.0 (step 1)
+
+`make_beasts.py`. Wild only. The two small ones use the parrot's flight for now, not real gliding; the Hatzegopteryx only walks. The launch animation is not in the game yet. Health, damage and spawn weights are my choice.
+
 ## Looks: he picked 1 for all five (2026-12-27)
 
 `python3 design/beasts.py` (preview only) makes `images/<name>_options.gif`. 1 sensible, 2 strange, 3 frightening.

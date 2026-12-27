@@ -7,10 +7,10 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T1 | [ ] | `(him)` Ship 1, released as 2.29.0: the sting fix, waits for his test | playgrounds/T3-game-tests/tasks.md | — | | 2026-12-27 |
 | T2 | [ ] | Mantis: head 1, all three colours | playgrounds/T2-mantis/tasks.md | — | | 2026-12-26 |
 | T6 | [ ] | Anomalocaris: look A, rideable swimmer | inline | — | | 2026-12-26 |
-| T14 | [ ] | Build look 1: a flowy mosasaur, rideable | inline | — | idea a special use | 2026-12-27 |
-| T15 | [ ] | Build look 1: elasmosaur with accurate flipper beats, rideable | inline | — | idea a special use | 2026-12-27 |
-| T16 | [ ] | Build look 1: Hatzegopteryx with an accurate launch into flight, rideable | inline | — | maybe a bigger flying double chest, like the birds | 2026-12-27 |
-| T17 | [ ] | Build look 1: small mobs, sharovipteryx and microraptor, perch and glide, with the rare rainbow variant | inline | — | | 2026-12-27 |
+| T14 | [ ] | Riding and special use (wild creature in 2.30.0): a flowy mosasaur, rideable | inline | — | idea a special use | 2026-12-27 |
+| T15 | [ ] | Riding and special use (wild creature in 2.30.0): elasmosaur with accurate flipper beats, rideable | inline | — | idea a special use | 2026-12-27 |
+| T16 | [ ] | Riding and special use (wild creature in 2.30.0): Hatzegopteryx with an accurate launch into flight, rideable | inline | — | maybe a bigger flying double chest, like the birds | 2026-12-27 |
+| T17 | [ ] | Perch and glide (wild creature in 2.30.0): small mobs, sharovipteryx and microraptor, perch and glide, with the rare rainbow variant | inline | — | | 2026-12-27 |
 | T18 | [ ] | Chupacabra: three looks to show him | inline | — | [claw mobs](../knowledge/game/claw-mobs.md) | 2026-12-27 |
 | T19 | [ ] | Gigantoraptor, Therizinosaurus, Deinocheirus: looks to show him | inline | — | | 2026-12-27 |
 | T20 | [ ] | Maip, Baryonyx, Saurophaganax: looks to show him | inline | — | | 2026-12-27 |

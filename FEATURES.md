@@ -105,6 +105,23 @@ The tail draws back and stabs in front, lands about half a second after the pres
 The game's husk and parched in broken spacesuits, wandering Mars: up to 4 around you, never within 64 blocks of the landing pad.
 ![dead astronauts](images/astronauts.gif)
 
+### The new beasts (2.30.0, wild only, untested in game)
+No riding, taming or special uses yet.
+
+| Beast | Health | Bite | What it does |
+|---|---|---|---|
+| Mosasaur | 80 | 10 | swims the ocean, hunts squid, fish and drowned |
+| Elasmosaur | 60 | 6 | swims the ocean, hunts fish |
+| Hatzegopteryx | 50 | 7 | walks the savanna and plains, fights back |
+| Sharovipteryx | 6 | none | flits through forests; 1 in 20 is rainbow |
+| Microraptor | 10 | 2 | flits through jungles and forests, hunts sharovipteryx and silverfish |
+
+![mosasaur](images/mosasaur.png)
+![elasmosaur](images/elasmosaur.png)
+![Hatzegopteryx](images/hatzegopteryx.png)
+![sharovipteryx](images/sharovipteryx.png)
+![microraptor](images/microraptor.png)
+
 ### Where they spawn (2.27.0, untested in game)
 | Mob | Biomes | When | Weight |
 |---|---|---|---|
@@ -119,6 +136,11 @@ The game's husk and parched in broken spacesuits, wandering Mars: up to 4 around
 | Whip spider | jungle, lush and dripstone caves | dark | 6 |
 | Whip scorpion | mesa, swamp, savanna | dark | 4 |
 | Trilobite | ocean floor, beach | any | 6 / 4 |
+| Mosasaur | ocean, below height 56 | any | 1 |
+| Elasmosaur | ocean, below height 56 | any | 2 |
+| Hatzegopteryx | savanna, plains | light | 2 |
+| Sharovipteryx | forest | light | 5 |
+| Microraptor | jungle, forest | light | 4 |
 | Tree lurker | forest, taiga, jungle | dark | 4 |
 | Rock troll | mountains | dark | 6 |
 | Devil's horse | swamp, mangrove, river | dark | 4 |

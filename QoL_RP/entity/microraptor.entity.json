@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:microraptor",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/qol_microraptor"
+      },
+      "geometry": {
+        "default": "geometry.qol_microraptor"
+      },
+      "animations": {
+        "ground": "animation.qol_microraptor.ground",
+        "walk": "animation.qol_microraptor.walk",
+        "air": "animation.qol_microraptor.air"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "ground": "query.is_on_ground"
+          },
+          {
+            "walk": "query.is_on_ground && query.modified_move_speed > 0.01"
+          },
+          {
+            "air": "!query.is_on_ground"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#22263a",
+        "overlay_color": "#6082b4"
+      }
+    }
+  }
+}

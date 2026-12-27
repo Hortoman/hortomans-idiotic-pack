@@ -41,6 +41,8 @@
 
 - [ ] T3.20 **2.29.0.** Does the scorpion sting land? Whip spider and whip scorpion: tame, ride, grab; does the spider climb with you; do you see the spray? Trilobites in the sea and on beaches? Astronauts on Mars: do the suits move with the body?
 
+- [ ] T3.21 **2.30.0.** The five new beasts by spawn egg: do they look right, the right size, and move? Do the sea ones swim instead of sinking? Do the Hatzegopteryx's wings stay hidden on the ground? Do the two small ones fly and fold their wings when they land?
+
 ## Log
 
 - L1 [2026-12-26] Built from the 33 lists in the old `docs/PENDING.md` ([original](../../references/raw/2026-12-26/docs/PENDING.md), with the detail per version). What is already known is in each area's note.
