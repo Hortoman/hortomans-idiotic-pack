@@ -154,19 +154,13 @@ def elasmosaur(k, L):
 # ------------------------------------------------------------------------------------------------ HATZEGOPTERYX
 HATZ = {
  "a": dict(title="1  The real animal: sandy fur, red crest", body=(182, 154, 112), belly=(222, 206, 170), dark=(92, 68, 48), wing=(146, 112, 84), beak=(216, 170, 96), crest=(190, 70, 44), eye=(30, 20, 14), kind="real"),
- "b": dict(title="2  Sky caravan: huge painted sail, two chests", body=(232, 226, 214), belly=(248, 244, 232), dark=(34, 46, 96), wing=(52, 90, 170), beak=(242, 176, 40), crest=(226, 66, 120), eye=(20, 20, 30), kind="caravan"),
+ "b": dict(title="2  Sky caravan: huge painted sail", body=(232, 226, 214), belly=(248, 244, 232), dark=(34, 46, 96), wing=(52, 90, 170), beak=(242, 176, 40), crest=(226, 66, 120), eye=(20, 20, 30), kind="caravan"),
  "c": dict(title="3  Bone stork: bald red head, hooked beak", body=(46, 38, 40), belly=(86, 70, 66), dark=(16, 12, 14), wing=(64, 30, 32), beak=(216, 208, 184), crest=(150, 24, 24), eye=(250, 190, 20), kind="reaper"),
 }
 def hatzegopteryx(k, L):
     b = B("hatz_" + k, 1024, ord(k) * 211); body, belly, dark, wing, beak, crest = (L[x] for x in ("body", "belly", "dark", "wing", "beak", "crest")); kind = L["kind"]; Y = 42
     b.bone("root", None, [0, 0, 0])
     b.bone("body0", "root", [0, Y, 0], [box(b, 0, Y, -13, 20, 17, 26, body), box(b, 0, Y - 9, -10, 16, 3, 20, belly), box(b, 0, Y + 8, -8, 14, 3, 16, dark), box(b, 0, Y - 1, 13, 10, 9, 8, body)])
-    cargo = []
-    for sd in (-1, 1):
-        x = sd * 14
-        cargo += [box(b, x, Y + 2, -4, 9, 10, 14, (150, 100, 44), grain=8), box(b, x, Y + 7.5, -4.2, 10, 2, 15, (104, 66, 30)), box(b, x + sd * 4.8, Y + 4, 1, 1, 4, 3, (200, 200, 206))]
-    if kind == "caravan": cargo += [box(b, 0, Y + 11, -5, 12, 3, 12, crest), box(b, 0, Y + 13, -5, 8, 1, 10, beak)]
-    b.bone("cargo", "body0", [0, Y, 0], cargo)
     specs = [(11 - i, 12 - i, 9, 4.6) for i in range(3)]
     end, z, y = chain(b, "neck", "body0", specs, -12, Y + 5, -1, body, belly)
     head = [box(b, 0, y, z - 14, 14, 13, 16, body), box(b, 0, y + 1, z - 34, 10, 8, 21, beak), box(b, 0, y, z - 50, 6, 5, 17, beak), box(b, 0, y - 1, z - 56, 3, 3, 7, dark)] + eyes(b, 6, y + 1, z - 12, 3, L["eye"])
@@ -176,7 +170,9 @@ def hatzegopteryx(k, L):
         head += [box(b, 0, y + 7.5, z - 12, 12, 2, 12, crest), box(b, 0, y - 4, z - 58, 4, 9, 4, beak)] + [box(b, sx, y + 9, z - 3 + i * 3, 1, 9 - i * 2, 2, dark) for sx in (-4, 0, 4) for i in range(3)]
         head += [box(b, 0, y - 1, z - 46 + i * 5, 7, 1, 2, dark) for i in range(5)]
     b.bone("head", end, [0, y, z], head, [14, 0, 0])
-    b.bone("jaw", "head", [0, y - 5, z - 8], [box(b, 0, y - 7, z - 33, 8, 4, 25, beak), box(b, 0, y - 6.5, z - 50, 4, 3, 18, beak), box(b, 0, y - 10, z - 22, 6, 3, 14, crest)])
+    b.bone("jaw", "head", [0, y - 5, z - 8], [box(b, 0, y - 7, z - 33, 8, 4, 25, beak), box(b, 0, y - 6.5, z - 50, 4, 3, 18, beak),])
+    # it carries in its throat, like the pelican and the frigatebird (his order): a pouch hanging from the lower jaw
+    b.bone("pouch", "jaw", [0, y - 9, z - 8], [box(b, 0, y - 11.5, z - 34, 7, 5, 26, crest, grain=8), box(b, 0, y - 15, z - 28, 6, 4, 17, crest, grain=8), box(b, 0, y - 17.5, z - 23, 4, 2, 9, crest, grain=8)])
     # wing-arms: it walks on its knuckles with the long finger folded back up beside the body
     for sd, nm in SIDES:
         sh = (sd * 10, Y + 3, -9); el = (sd * 18, Y - 17, -3); wr = (sd * 19, 5, -15); tip = (sd * 17, Y + 14, 20); tip2 = (sd * 15, Y + 6, 34)

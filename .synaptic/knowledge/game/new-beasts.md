@@ -30,7 +30,8 @@ Asked on 2026-12-26, to follow ship 1. Propose each as real animated models (one
 | Microraptor | blue-black | parrot raptor | grave sickle |
 
 - Rare variant of the sharovipteryx (his order): the stained glass glider in LGBT rainbow colours. How rare: 1 in 20 (my choice). `images/sharovipteryx_rare_options.gif`.
-- Special uses I offered (my ideas, not approved): mosasaur lunge that leaps out of the water with you; elasmosaur neck fishes for you; Hatzegopteryx double chest and the use button launches.
+- Special uses I offered (my ideas, not approved): mosasaur lunge that leaps out of the water with you; elasmosaur neck fishes for you; Hatzegopteryx the use button launches.
+- **Hatzegopteryx carries in its throat** (his correction, 2026-12-27: not chests on its back), like the pelican and frigatebird, maybe bigger (a double chest of room). The pouch is in the model since 2.30.1; storing things comes with its riding step (T16).
 - Flippers in the preview: up and down with a twist, hind pair a quarter cycle behind ([Muscutt 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5577481): the best delay changes with speed).
 - Not researched: flying or gliding with a rider, clinging to walls, the launch in the game.
 

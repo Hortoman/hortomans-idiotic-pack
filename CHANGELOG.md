@@ -1,4 +1,5 @@
 # Changelog
+- **2.30.1**: Hatzegopteryx has a throat pouch instead of chests on its back. Untested in game.
 - **2.30.0**: mosasaur, elasmosaur, Hatzegopteryx, sharovipteryx (with a rare rainbow one) and microraptor, as wild creatures; no riding yet. Untested in game.
 - **2.29.0**: scorpion sting fixed; rideable whip spider and whip scorpion; trilobite; dead astronauts on Mars. Untested in game.
 - **2.28.0**: rider controls (attack button = jaws/pincers, use button with the new reins = lunge/sting), faster turning, the wait bug fixed, the giant scorpion, one solifuge body in three colours, spitter rebuilt. Moved to script API 2.5.0: **the whole pack needs a retest, and Minecraft 26.0 or newer**. Untested in game.

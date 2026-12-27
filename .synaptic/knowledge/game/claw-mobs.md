@@ -10,6 +10,7 @@ tags: [game, mobs]
 
 Asked 2026-12-27, **explicitly scary** and realistic. `python3 design/claws.py` (preview only) makes `images/<name>_options.gif`.
 
+- **Looks shown 2026-12-27, waiting for his pick:** three per animal in `images/<name>_options.gif`. My recommendation (my choice): 1 for all seven.
 - **Chupacabra:** after the two book pictures he sent in chat (not kept here, they are not ours): blue hairless skin, big red eyes, long yellow fangs, red tongue, spines on head and back, huge claws, long legs, bat wings.
 - **Claw giants** (his words: they go together in behaviour, each with its own model): Gigantoraptor, Therizinosaurus, Deinocheirus.
 - **Claw hunters** (I read his list as a second group like the first; my reading): a megaraptorid after Maip, Baryonyx, Saurophaganax.
