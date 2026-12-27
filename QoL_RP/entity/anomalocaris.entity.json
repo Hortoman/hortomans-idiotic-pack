@@ -1,0 +1,37 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:anomalocaris",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "a": "textures/entity/qol_anomalocaris_a"
+      },
+      "geometry": {
+        "default": "geometry.qol_anomalocaris"
+      },
+      "animations": {
+        "walk": "animation.qol_anomalocaris.walk",
+        "attack": "animation.qol_anomalocaris.attack"
+      },
+      "scripts": {
+        "scale": "0.55",
+        "animate": [
+          "walk",
+          {
+            "attack": "query.property('qol:strike') || variable.attack_time > 0.0"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_anomalocaris"
+      ],
+      "spawn_egg": {
+        "base_color": "#b04c28",
+        "overlay_color": "#e4b480"
+      }
+    }
+  }
+}

@@ -1,4 +1,5 @@
 # Changelog
+- **2.33.0**: Anomalocaris (look A): rideable swimmer with a boost on the reins; its claws no longer come apart. Untested in game.
 - **2.32.0**: brown shrew, Jaekelopterus (rideable water mount) and Mixopterus (wild spiny sea scorpion); the Hatzegopteryx pouch is double-chest size, opened by crouch + tap holding a chest. Untested in game.
 - **2.31.0**: the giant mantis (female rideable with a double jump, male, the head you wear); mosasaur, elasmosaur and Hatzegopteryx can be tamed and ridden; the chupacabra, three claw giants and three claw hunters in three colours each; claw walk and doubled claws fixed. Untested in game.
 - **2.30.1**: Hatzegopteryx has a throat pouch instead of chests on its back. Untested in game.

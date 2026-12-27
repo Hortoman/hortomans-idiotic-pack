@@ -285,13 +285,14 @@ def anomalocaris(k, L):
     if L["crest"]: head += [b.c([-1, Y + 7, -20 + i * 3], [2, 5 - i, 2], L["edge"]) for i in range(4)] + [b.c([sx, Y + 3, -24], [3, 3, 4], A.dk(body, 0.6)) for sx in (-8, 5)]
     b.bone("body0", None, [0, Y, -7], head)
     for sd in (-1, 1):
-        nm = sd_nm(sd); x = sd * 4; par = "body0"; piv = (x, Y - 2, -23)
+        nm = sd_nm(sd); x = sd * 4; piv = (x, Y - 2, -23)
+        par = f"claw{nm}"; b.bone(par, "body0", list(piv))   # one bone, its pieces side by side: chained pieces were turned twice and came apart
         pts = [piv, (x * 1.2, Y - 1, -31), (x * 1.3, Y - 4, -38), (x * 1.3, Y - 10, -42), (x * 1.2, Y - 15, -41), (x, Y - 18, -37)]
         for i in range(5):
             name = f"claw{i}{nm}"; w = 5 - i if i < 3 else 2
-            b.seg(name, par, pts[i], pts[i + 1], w, A.dk(body, 1.1 if i % 2 == 0 else 0.85), L["edge"]); par = name
+            b.seg(name, par, pts[i], pts[i + 1], w, A.dk(body, 1.1 if i % 2 == 0 else 0.85), L["edge"])
             mid = [(pts[i][t] + pts[i + 1][t]) / 2 for t in range(3)]
-            b.bone(f"barb{i}{nm}", name, list(pts[i]), spines(b, mid, (mid[0], mid[1] - 1, mid[2] + 1), 1, 5, TOOTH, (0, -0.4 if i > 1 else -1, 1)) + spines(b, mid, (mid[0], mid[1] - 2, mid[2]), 1, 4, TOOTH, (-sd, -0.4, 0.4)))
+            b.bone(f"barb{i}{nm}", par, list(pts[i]), spines(b, mid, (mid[0], mid[1] - 1, mid[2] + 1), 1, 5, TOOTH, (0, -0.4 if i > 1 else -1, 1)) + spines(b, mid, (mid[0], mid[1] - 2, mid[2]), 1, 4, TOOTH, (-sd, -0.4, 0.4)))
     z, par = -7, "body0"; n = L["segs"]
     for i in range(n):
         f = 1 - (i / n) ** 1.6 * 0.72; w, h, d = round(17 * f), round(11 * f), 8
@@ -325,7 +326,7 @@ def anomalocaris(k, L):
     for name in list(boost["bones"]): pass
     for sd in (-1, 1):
         nm = sd_nm(sd)
-        for i in range(3): boost["bones"][f"claw{i}{nm}"] = {"rotation": K_(0.7, lambda p: (38 * math.sin(math.pi * p), 0, 0))}
+        boost["bones"][f"claw{nm}"] = {"rotation": K_(0.7, lambda p: (38 * math.sin(math.pi * p), 0, 0))}
     return b.done({base + "walk": walk, base + "attack": boost}, "anomalocaris_" + k)
 
 def arthro(name, table, fn, heads, label, manpos, **kw):

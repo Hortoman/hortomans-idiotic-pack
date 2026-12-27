@@ -16,7 +16,7 @@ Style he asked for: realistic, crude, terrifying. Special care with the solifuge
 | Scorpion | in the pack since 2.28.0 | C, three colours |
 | Mantis | [next](../../playgrounds/T2-mantis/tasks.md) | head 1, three colours |
 | Trilobite | in the pack since 2.29.0 | A |
-| Anomalocaris | to build (T6) | A |
+| Anomalocaris | in the pack since 2.33.0 | A |
 | Amblypygid, uropygid | in the pack since 2.29.0 | body A of each in three colours |
 
 He made the last picks on 2026-12-26 from the pictures `images/*_options.gif`. Designs: `design/arthropods.py`, `arthropods2.py`, `arthropods3.py`.
@@ -50,3 +50,5 @@ He made the last picks on 2026-12-26 from the pictures `images/*_options.gif`. D
 Climbing walls with a rider is the riskiest; then the double jump in the air. Check before building.
 
 Original: [ARTHROPODS](../../references/raw/2026-12-26/docs/ARTHROPODS.md)
+
+- Anomalocaris in 2.33.0: look-to-steer and a boost (speed effect, water only). Gliding through the air with kept momentum is not built beyond what the game does on its own. Health, damage, boost numbers are my choice.

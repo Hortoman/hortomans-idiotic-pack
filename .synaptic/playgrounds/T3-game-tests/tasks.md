@@ -47,6 +47,8 @@
 
 - [ ] T3.23 **2.32.0.** Shrew: size right, does it move? Jaekelopterus: ride, dash, leap, does the seat fit? Mixopterus: swims, poisons when hit back? Hatzegopteryx: does crouch + tap with a chest open the pouch, and do you see all 54 slots?
 
+- [ ] T3.24 **2.33.0.** Anomalocaris: fins wave, tame with fish, steer by looking, boost visibly faster, does the seat fit?
+
 ## Log
 
 - L1 [2026-12-26] Built from the 33 lists in the old `docs/PENDING.md` ([original](../../references/raw/2026-12-26/docs/PENDING.md), with the detail per version). What is already known is in each area's note.

@@ -116,5 +116,7 @@ entity.qol:shrew.name=Shrew
 item.spawn_egg.entity.qol:shrew.name=Shrew Spawn Egg
 entity.qol:jaekelopterus.name=Jaekelopterus
 item.spawn_egg.entity.qol:jaekelopterus.name=Jaekelopterus Spawn Egg
+entity.qol:anomalocaris.name=Anomalocaris
+item.spawn_egg.entity.qol:anomalocaris.name=Anomalocaris Spawn Egg
 entity.qol:mixopterus.name=Mixopterus
 item.spawn_egg.entity.qol:mixopterus.name=Mixopterus Spawn Egg

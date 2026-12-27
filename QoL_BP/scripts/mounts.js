@@ -30,6 +30,8 @@ export const MOUNTS = {
                       hint: "Look to steer. Jump: dash. Use button (reins): leap. Attack button: bite.", attack: (m, p) => slash(m, p), ability: (m, p) => leap(m, p) },
   "qol:jaekelopterus": { name: "Jaekelopterus", reach: 4.5, every: 25, damage: 12, food: FISH_MEAT, still: false, free: true,
                          hint: "Look to steer. Jump: dash. Use button (reins): leap. Attack button: claws.", attack: (m, p) => slash(m, p), ability: (m, p) => leap(m, p) },
+  "qol:anomalocaris": { name: "Anomalocaris", reach: 4, every: 25, damage: 10, food: FISH_MEAT, still: false, free: true,
+                        hint: "Look to steer. Use button (reins): boost. Attack button: claws.", attack: (m, p) => slash(m, p), ability: (m, p) => boost(m, p) },
   "qol:hatzegopteryx": { name: "Hatzegopteryx", reach: 4, every: 30, damage: 8, food: MEATS, still: false, free: true, glides: true, pouch: true,
                          hint: "Look to steer, jump to rise. Attack button: beak. Throat pouch: get off, then crouch + tap holding a chest.", attack: (m, p) => slash(m, p), ability: (m, p) => leap(m, p, true) },
   "qol:solifuge": { name: "solifuge", reach: 3.6, food: MEATS, still: true, hint: "Attack button: jaws. Use button (reins): lunge.",
@@ -194,6 +196,19 @@ export function leap(m, p, anywhere = false) {
   lastLunge.set(m.id, now);
   rise(m, LEAP_TICKS, 17);
   try { m.addEffect("speed", LUNGE_TICKS * 2, { amplifier: 5, showParticles: false }); } catch { /* */ }
+  return true;
+}
+// anomalocaris: a rocket-like beat of the fins. Only water gives it speed; in the air it keeps what it has
+export const BOOST_TICKS = 30, BOOST_CD = 40;
+export function boost(m, p) {
+  const now = system.currentTick;
+  if (m.isInWater === false) { note(p, "§8It can only push off water."); return false; }
+  if (now - (lastLunge.get(m.id) ?? -BOOST_CD) < BOOST_CD) return false;
+  lastLunge.set(m.id, now);
+  let v = { x: 0, y: 0, z: 1 }; try { v = p.getViewDirection(); } catch { /* */ }
+  try { m.applyImpulse({ x: v.x * 1.5, y: v.y * 1.5, z: v.z * 1.5 }); } catch { /* the effect still works under a rider */ }
+  try { m.addEffect("speed", BOOST_TICKS, { amplifier: 9, showParticles: false }); } catch { /* */ }
+  strike(m, BOOST_TICKS);
   return true;
 }
 // the mantis: the first jump is the game's own (hold and release, like a horse), the second is this, once per flight

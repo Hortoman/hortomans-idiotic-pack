@@ -18,3 +18,9 @@ const hatz = { id: "h", typeId: "qol:hatzegopteryx", getComponent: (k) => (k ===
 const tap = (item) => { const e = { target: hatz, player: { isSneaking: true, sendMessage() {} }, itemStack: item, cancel: false }; system.currentTick += 20; globalThis.__fire("before", "playerInteractWithEntity", e); system.__flush(); return e.cancel; };
 ok(tap({ typeId: "minecraft:chest" }) === false, "with a chest in hand the game opens the pouch");
 ok(tap(undefined) === true, "empty hand: wait / follow as on every mount");
+const a = rd(`${BP}/entities/anomalocaris.json`)["minecraft:entity"].component_groups["qol:tamed"];
+ok(!!a["minecraft:free_camera_controlled"] && !a["minecraft:dash_action"] && !!M.MOUNTS["qol:anomalocaris"], "anomalocaris: look to steer, boost on the reins");
+const an = { id: "an", typeId: "qol:anomalocaris", isInWater: true, fx: [], applyImpulse() {}, addEffect(n) { this.fx.push(n); }, setProperty() {} };
+const rider = { getViewDirection: () => ({ x: 1, y: 0, z: 0 }), onScreenDisplay: { setActionBar() {} } };
+system.currentTick += 100; ok(M.boost(an, rider) && an.fx.includes("speed"), "boost in water");
+an.isInWater = false; system.currentTick += 100; ok(M.boost(an, rider) === false, "none in the air");

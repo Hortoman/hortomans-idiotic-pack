@@ -132,6 +132,11 @@ Throw three pieces of food beside one: raw fish for the sea two, raw meat for th
 | Jaekelopterus (rideable, three colours) | 60 | 9 | river, swamp, ocean; rare |
 | Mixopterus (wild, three colours, poisons) | 20 | 4 | river, swamp, ocean |
 
+### Anomalocaris (2.33.0, untested in game)
+Ocean, rare. Health 70, damage 10. Three raw fish tame it. Look to steer; attack button: claws (10); use button with the reins: a 1.5 second boost, only in water.
+
+![anomalocaris](images/anomalocaris_options_still.png)
+
 ### Clawed mobs (2.31.0, untested in game)
 Each in three colours. Giants rear up as a warning and attack whoever is still there 3 seconds later. Hunters stalk you, then leap. The chupacabra comes out in the dark, takes farm animals, leaps with open wings and heals 4 from each bite.
 
