@@ -6,7 +6,9 @@
 
 Seen gives name and look, taming reveals the rest. "Give ideas on how to find out the taming method other than seeing it." Animals only.
 
-Ideas offered (not yet picked): torn field-note pages in loot chests; watching one quietly for a while gives a clue; offering wrong foods gets a reaction hint; a wandering trader sells pages. My recommendation: watching plus loot pages.
+Rejected (2026-12-28): clues by watching, loot pages, food reactions, a trader. His words: "None of those ideas are too practical, as some mobs have complex methods and obtaining pages won't cut it when there's hundreds of mobs."
+
+Offered instead: look at the animal through a spyglass for a few seconds and its whole page fills in, with the taming steps written out. My recommendation; waiting for his answer.
 
 ## Plan (my proposal)
 
