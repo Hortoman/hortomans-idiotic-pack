@@ -14,7 +14,8 @@ tags: [game, mars]
 - **Heights** y = 96 + 10 per km. Canyon about 130 deep at the landing, Olympus Mons up to about y 310.
 - **Look:** red sand and sandstone, layered cliffs, basalt volcanoes, polar ice, clay plains in the north; orange sky instead of fog (his request).
 - **Built by script** as you walk; you hover until the ground exists. Changes only reach land not visited before. Needs Minecraft 26.50.
-- **Ores:** one per terracotta colour, big coltan veins in the plain one (2.20.0). See [guns](guns.md).
+- **Ores:** one per terracotta colour, big coltan veins in the plain one (2.20.0). Since 2.41.0 set by depth (share of column height: iron middle, gold and redstone low, coltan low-middle) and rare just under the surface; the numbers are my choice (`DEPTH` in `marsgeo.js`). See [guns](guns.md).
+- **Underground (2.41.0):** solid to bedrock at y 0; one sediment sequence everywhere, basalt and ice only lie on top. Worst chunk 1097 fill commands of 1500, so caves have about 400 to spend.
 
 ## The Tomb of the Iron Pharaoh
 

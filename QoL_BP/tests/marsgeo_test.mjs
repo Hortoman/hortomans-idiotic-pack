@@ -25,11 +25,16 @@ for (const at of [G.LANDING, G.place(-10.5, 287), G.place(18.65, 226.2), G.place
   for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) {
     const X = cx * 16 + i, Z = cz * 16 + j, mz = Z + 0.5 - G.Z0, t = G.heightIn(X + 0.5 - G.X0, Math.max(0.5, mz)) + (mz < 2 ? G.ICE_WALL : 0);
     if (!m.has(X + "," + t + "," + Z) || m.has(X + "," + (t + 1) + "," + Z)) bad++;
-    let y = t; while (m.has(X + "," + (y - 1) + "," + Z)) y--; if (y < 1 || ["red_sand", "gravel"].includes(m.get(X + "," + y + "," + Z))) bad++;
+    let y = t; while (m.has(X + "," + (y - 1) + "," + Z)) y--; if (y !== 0 || m.get(X + ",0," + Z) !== "bedrock") bad++;
   }
 }
-ok(!bad, "chunks: right tops, no holes under them, nothing that falls at the bottom (" + bad + " wrong)");
+ok(!bad, "chunks: right tops, no holes under them, bedrock at y 0 (" + bad + " wrong)");
 ok(G.chunkBoxes(0, 0) === undefined, "nothing outside the map");
+// ores: rarer at the surface than deep down, redstone only low
+ok(G.richness("qol:red_terracotta_iron_ore", 99, 100) < G.richness("qol:red_terracotta_iron_ore", 55, 100), "iron is rarer at the surface");
+ok(G.richness("qol:brown_terracotta_redstone_ore", 70, 100) === 0 && G.richness("qol:brown_terracotta_redstone_ore", 10, 100) === 1, "redstone only low down");
+// one sediment column: rock and canyon agree everywhere
+ok([...Array(100).keys()].every((y) => G.strata("rock", 900, y, 900) === G.strata("canyon", 900, y, 900)), "one sediment sequence");
 // the complex: walk from the abduction cell
 const pad = { x: Math.floor(G.LANDING.x), z: Math.floor(G.LANDING.z) }, groundAt = (dx, dz) => G.heightIn(pad.x + dx + 0.5 - G.X0, pad.z + dz + 0.5 - G.Z0);
 const cells = new Map();

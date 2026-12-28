@@ -60,8 +60,8 @@ export function buildTick(dim) {
   if (!job) {
     const i = queue.findIndex((q) => !isBuilt(q.cx, q.cz) && loaded(dim, q.cx, q.cz));
     if (i < 0) return;
-    const [q] = queue.splice(i, 1), x0 = q.cx * 16, z0 = q.cz * 16;
-    const c = G.chunkBoxes(q.cx, q.cz, (a, b) => [...C.boxesFor(a, b, PAD, groundAt), ...T.boxesFor(a, b)], Math.min(C.deepFor(x0, z0, PAD) ?? 1e9, T.deepFor(x0, z0) ?? 1e9));
+    const [q] = queue.splice(i, 1);
+    const c = G.chunkBoxes(q.cx, q.cz, (a, b) => [...C.boxesFor(a, b, PAD, groundAt), ...T.boxesFor(a, b)]);
     if (!c) return;
     job = { cx: q.cx, cz: q.cz, boxes: c.boxes, at: 0, failed: 0 };
   }

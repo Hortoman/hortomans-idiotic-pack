@@ -10,7 +10,6 @@ export const BASE_Y = 96;
 export const PER_KM = 10;
 export const MIN_TOP = 5;
 export const MAX_TOP = 440;
-export const CRUST = 5;
 export const MIN_Y = 0;
 export const MAX_Y = 511;
 export const ICE_WALL = 40;
@@ -75,12 +74,11 @@ export function heightIn(mx, mz) {
 // ---- geology
 const VOLCANOES = [[18.65, 226.2, 9], [-8.4, 239.9, 5], [1.5, 247, 4], [11.9, 255.5, 4.5], [25, 147, 6]];   // Olympus, Arsia, Pavonis, Ascraeus, Elysium (lat, lon, radius in degrees)
 const DARK = [[10, 68, 13], [45, 330, 16], [-30, 150, 22], [-22, 350, 14]];   // the dark basalt regions seen from Earth: Syrtis, Acidalium, Cimmerium, Erythraeum
-const STRATA = {
-  canyon: ["red_sandstone", "red_sandstone", "orange_terracotta", "hardened_clay", "red_terracotta", "red_sandstone", "white_terracotta", "brown_terracotta", "orange_terracotta", "red_terracotta"],
-  rock: ["red_sandstone", "red_sandstone", "granite", "hardened_clay", "red_sandstone", "brown_terracotta"],
-  basalt: ["basalt", "smooth_basalt", "brown_terracotta", "blackstone", "basalt"],
-  ice: ["packed_ice", "packed_ice", "white_terracotta"],
-};
+// 2.41.0 (owner: no "unconformities"): ONE sediment column for the whole planet. Lava and ice only lie on top of it.
+const SEDIMENT = ["red_sandstone", "red_terracotta", "orange_terracotta", "hardened_clay", "brown_terracotta", "red_sandstone", "white_terracotta", "red_terracotta", "granite", "orange_terracotta", "hardened_clay", "brown_terracotta"];
+const LAVA = ["basalt", "smooth_basalt", "basalt", "blackstone", "basalt"];
+const LAVA_FROM = BASE_Y + 50;   // 5 km up: only the big volcanoes' own rock
+const ICE = ["packed_ice", "packed_ice", "white_terracotta"];
 // What the ground is like at a point: { rock: strata name, surf: top block, under: the 2 blocks below it }
 export function ground(mx, mz, slope) {
   const P = pointOf(mx, mz), [lat, lon] = latLonOf(mx, mz), e = elevation(lat, lon), n = fbm(P, 1 / 17, 2, 41), wide = fbm(P, 1 / 90, 3, 7);
@@ -98,7 +96,11 @@ export function ground(mx, mz, slope) {
   if (e > 6000) return { rock, surf: wide > 0.55 ? "orange_terracotta" : "red_sand", under: "red_sandstone" };   // high bright dust (Tharsis)
   return { rock, surf: n > 0.7 ? "granite" : wide > 0.6 ? "smooth_red_sandstone" : "red_sand", under: "red_sandstone" };
 }
-export function strata(rock, mx, y, mz) { const list = STRATA[rock], P = pointOf(mx, mz), k = Math.floor((y + vnoise(P[0] / 70, P[2] / 70, P[1] / 70, 3) * 6) / 5); return list[((k % list.length) + list.length) % list.length]; }
+export function strata(rock, mx, y, mz, depth = 0) {
+  const P = pointOf(mx, mz), k = Math.floor((y + vnoise(P[0] / 140, P[2] / 140, P[1] / 140, 3) * 6) / 6);
+  const list = rock === "basalt" && y > LAVA_FROM ? LAVA : rock === "ice" && depth < 10 ? ICE : SEDIMENT;
+  return list[((k % list.length) + list.length) % list.length];
+}
 
 // ---- one chunk as blocks: fill boxes [[x1,y1,z1,x2,y2,z2,id]] in dimension coordinates, or undefined when the chunk is off the map.
 // `extra(x0, z0)` may return more boxes (the alien complex) that are filled AFTER the ground.
@@ -114,17 +116,32 @@ function blob(x, y, z, cell, seed, chance, rMin, rMax, fill) {
 export const coltanAt = (x, y, z) => blob(x, y, z, 11, 11, 0.4, 3, 4.5, 0.93) !== undefined;
 export const oreAt = (x, y, z) => blob(x, y, z, 9, 71, 0.55, 2, 3, 0.95) !== undefined;
 export const ORE_OF = { red_terracotta: "qol:red_terracotta_iron_ore", white_terracotta: "qol:white_terracotta_gold_ore", brown_terracotta: "qol:brown_terracotta_redstone_ore" };   // one mineral per colour
-export function mineral(id, x, y, z) {
-  if (id === "hardened_clay") return coltanAt(x, y, z) ? "qol:coltan_ore" : id;
-  return ORE_OF[id] && oreAt(x, y, z) ? ORE_OF[id] : id;
+// 2.41.0: ores by depth, in the manner of vanilla (my choice of numbers). f = height as a share of the column (0 bottom, 1 surface), so basins and mountains both get every ore.
+const tri = (f, peak, half) => Math.max(0, 1 - Math.abs(f - peak) / half);
+const DEPTH = {
+  coltan: (f) => tri(f, 0.35, 0.5),
+  "qol:red_terracotta_iron_ore": (f) => 0.25 + 0.75 * tri(f, 0.55, 0.45),
+  "qol:white_terracotta_gold_ore": (f) => tri(f, 0.2, 0.4),
+  "qol:brown_terracotta_redstone_ore": (f) => clamp((0.5 - f) / 0.4, 0, 1),
+};
+// rare in the first blocks under the ground
+const buried = (d) => clamp((d - 2) / 14, 0.1, 1);
+// the share of veins kept at this height; 1 when the column's top is not given
+export function richness(ore, y, top) { return top === undefined ? 1 : DEPTH[ore](clamp(y / top, 0, 1)) * buried(top - y); }
+export function mineral(id, x, y, z, top) {
+  if (id === "hardened_clay") return coltanAt(x, y, z) && vh(x >> 2, y >> 2, z >> 2, 97) < richness("coltan", y, top) ? "qol:coltan_ore" : id;
+  const ore = ORE_OF[id];
+  return ore && oreAt(x, y, z) && vh(x >> 2, y >> 2, z >> 2, 98) < richness(ore, y, top) ? ore : id;
 }
-export function chunkBoxes(cx, cz, extra, deepY) {
+// the floor of the world: solid at y 0, ragged in small patches up to y 2 (block by block as in the overworld costs too many fill commands)
+export const bedrockAt = (x, y, z) => y === 0 || (y < 3 && vh(x >> 2, y, z >> 2, 41) < (y === 1 ? 0.5 : 0.2));
+export function chunkBoxes(cx, cz, extra) {
   const x0 = cx * 16, z0 = cz * 16;
   if (!inMap(x0 + 8, z0 + 8)) return undefined;
   const mx0 = x0 - X0, mz0 = z0 - Z0;
   const hs = [];   // 18 x 18 heights, one column around the chunk
   for (let i = -1; i <= 16; i++) for (let j = -1; j <= 16; j++) hs.push(heightIn(mx0 + i + 0.5, clamp(mz0 + j + 0.5, 0.5, HZ - 0.5)));
-  const top = (i, j) => hs[(i + 1) * 18 + j + 1], slab = Math.max(1, Math.min(Math.min(...hs) - CRUST, deepY ?? 1e9));
+  const top = (i, j) => hs[(i + 1) * 18 + j + 1], slab = MIN_Y;   // the ground goes all the way down (2.41.0): no void under it
   const cols = [];
   for (let z = 0; z < 16; z++) for (let x = 0; x < 16; x++) {
     const mx = mx0 + x + 0.5, mz = mz0 + z + 0.5, wall = mz < 2 || mz > HZ - 2, t = top(x, z) + (wall ? ICE_WALL : 0);
@@ -138,9 +155,9 @@ export function chunkBoxes(cx, cz, extra, deepY) {
     const x = x0 + c.x, z = z0 + c.z;
     for (let y = slab; y <= c.t; y++) {
       const d = c.t - y;
-      let id = c.wall ? "packed_ice" : d === 0 && c.g.surf ? c.g.surf : d > 0 && d < 3 && c.g.under ? c.g.under : strata(c.g.rock, c.mx, y, c.mz);
-      if (y === slab && (id === "red_sand" || id === "gravel")) id = "red_sandstone";   // nothing that falls at the bottom
-      if (!c.wall) id = mineral(id, Math.floor((c.mx + W) % W), y, Math.floor(c.mz));   // wrapped, so the two margins match
+      let id = c.wall ? "packed_ice" : d === 0 && c.g.surf ? c.g.surf : d > 0 && d < 3 && c.g.under ? c.g.under : strata(c.g.rock, c.mx, y, c.mz, d);
+      if (bedrockAt(x, y, z)) id = "bedrock";
+      else if (!c.wall) id = mineral(id, Math.floor((c.mx + W) % W), y, Math.floor(c.mz), c.t);   // wrapped, so the two margins match
       grid[((y - slab) * 16 + c.z) * 16 + c.x] = num(id);
     }
   }

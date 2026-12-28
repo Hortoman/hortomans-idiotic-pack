@@ -13,9 +13,9 @@ Then (03:13): "Annotate everything first in case you run out, so another instanc
 Terrain first, creatures after. A working pack after each step. The surface stays as accurate as it is.
 
 - [x] T10.1 Custom ores mine faster with better pickaxes: pickaxe and tier tags, hardness 3 (`make_ores.py`, `blocks/`). Ships in 2.41.0, untested in game
-- [ ] T10.2 Ground all the way down to y 0 with a bedrock floor. Today `chunkBoxes` in `scripts/marsgeo.js` starts at lowest height minus `CRUST`, so under it is void
-- [ ] T10.3 One continuous sediment sequence everywhere. Today each rock type has its own list in `STRATA`, so layers jump where types meet (his "unconformities")
-- [ ] T10.4 Ores by depth, inspired by vanilla height distributions, each still only in its own terracotta colour (red iron, white gold, brown redstone, plain coltan); few on the surface. Today `blob`/`mineral` ignore depth
+- [x] T10.2 Ground down to y 0 with a bedrock floor: `chunkBoxes`, `bedrockAt` (mock-tested)
+- [x] T10.3 One sediment sequence everywhere: `SEDIMENT` in `marsgeo.js` (mock-tested)
+- [x] T10.4 Ores by depth, rare at the surface: `DEPTH` in `marsgeo.js` (mock-tested)
 - [ ] T10.5 Caves: long worm-like caves with rooms, like old Minecraft (his earlier wish)
 - [ ] T10.6 Magma tubes: bioluminescent plants, mosses, small underground rivers and lakes
 - [ ] T10.7 Red weed and red forests in the northern lowlands (a surprise far from spawn)
