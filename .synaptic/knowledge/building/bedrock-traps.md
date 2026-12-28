@@ -41,6 +41,7 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 - **Many thin parts that only lean** (scales, plates, spines): write each as a turned box, `pivot` and `rotation` on the cube, inside the bone that carries it. The giant pangolin needs 59 bones and not 198. Same signs as a bone. Checked with an independent reader of the format, not in the game; `qol_chainsword.geo.json` already has turned boxes.
 
 - **Sinking or rising in a film:** move the root bone. A shift added only by whoever draws the picture is lost on export. The collision box never follows a film.
+- **More than one hit box, not tried here:** `minecraft:custom_hit_test` takes a list of boxes for melee and ranged hits, apart from the collision box; the hoglin of the game uses it. Whether the boxes turn with the animal is not known (one unconfirmed report says no). Try it on a long animal first.
 
 **World**
 - **A biome of our own appears without experiments** (official server 1.26.71, 2026-12-28), in land nobody has visited. `minecraft:replace_biomes` wants full names, `minecraft:taiga`; one wrong name throws the whole biome away and the log names only the first. A low `noise_frequency_scale` gives big patches. How: [redwood valley](../../../tools/redwood/README.md).

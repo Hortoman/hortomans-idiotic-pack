@@ -27,11 +27,14 @@ Learned on six preview models of the [megafauna](../science/_index.md) and sever
 **Parts that move**
 - A tongue slides along the floor of the mouth and bends only past the chin, or it cuts through the jaw.
 - Finger and claw are two parts with two colours. When claws get longer, check that left and right do not cross with both feet level.
+- **A claw is seen by contrast, not by size:** pale outer half, slim, tapering, and held away from the legs. Longer and as thick as the hand, the claw of the Baryonyx could not be read as a claw.
+- **How it holds its weapons tells its mood** before any attack: folded, calm; at its sides, watching; raised, last warning.
 - Two faces on one plane flicker: move one by 0.06 of a model unit.
 
 **Detail and size**
 - Model at 2 or 3 units per pixel and shrink with `scripts.scale` in the client entity (1/2, 1/3). Five animals of 239 to 288 boxes, each with its skull, fit textures of 256x128 to 512x512. Speed on a phone is not known.
 - These went up to 1.5 times the real size, by choice of their designer.
+- **Measure the hit box against the drawing before the detail.** Blows go through whatever sticks out. A body upright over its feet fits one box (6 % outside); a long level one does not (Baryonyx: 72 % outside today, 48 % with the best single box). Several boxes: [Bedrock traps](bedrock-traps.md).
 
 **A body made of one repeated part** (scales, plates, spines), learned on the giant pangolin
 - Build it from a few numbers: width, length, step, tilt. Three sets of numbers gave three animals, and one can be the usual look and the others its [forms](mob-ranks.md).
