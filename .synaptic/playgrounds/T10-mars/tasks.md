@@ -47,3 +47,4 @@ A. Lancer (tongue reels prey in), Bellows (runs in bounds, gas sacs), Kitesnappe
 B. Siege Crane (stilted, tongue fired from the chest), Twinjaw (runner with a rear lookout head), Scythe Kite (wing flippers, hooked forearms).
 C. Mire Angler (crawls on flippers, lies buried, tongue ambush), Drumhopper (one spring leg), Lantern Sail (gliding pack hunter).
 - 2026-12-28: preview of the sets drawn (images/mars_sets.png, design/mars_sets.py). Primeval, Snaiad, All Tomorrows and After Man: roles and ideas only, no copies.
+- 2026-12-28: he found the block sketches poor. Redone properly for the hunters: design/mars_hunters.py, images/mars_hunters_options.gif (A Lancer, B Siege Crane, C Mire Angler). Lesson: previews always use the B and sheet() pipeline.
