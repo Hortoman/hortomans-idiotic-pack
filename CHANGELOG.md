@@ -1,4 +1,5 @@
 # Changelog
+- **2.46.0**: zoo: the swimming animals get water boxes; after you arrive it names any box still empty, says why if the game refused, and warns on Peaceful. It rebuilds itself on the next visit. Untested in game.
 - **2.45.0**: two Mars animals, by spawn egg or zoo for now: the Harpooner (8 blocks tall, three legs, spears with its tongue) hunts the Sailrunner (3 blocks, runs) and will attack you up close. Both have young stages and breed. Untested in game.
 - **2.44.0**: Mars red weed and red forests in the northern lowlands and deep basins, far from the landing: crimson weed, and trees with hanging vines and a few lights. Only land not visited before changes. Untested in game.
 - **2.43.0**: Mars magma tubes: wide level tunnels with moss, azaleas, glowing froglights, shroomlights and glow berries, a river and lakes. Only land not visited before changes. Untested in game.

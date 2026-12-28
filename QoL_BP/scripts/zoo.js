@@ -8,7 +8,7 @@ import { warnOnce } from "./util.js";
 
 export const ZOO_ID = "qol:zoo";
 export const FLOOR = 64;
-const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", AREA = "qolzoo", LAYOUT = 1;
+const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", AREA = "qolzoo", LAYOUT = 2;
 const YARD = 40, HALF = 22;                       // the yard is YARD long; everything stays within z -HALF..HALF
 const tagOf = (id) => "qolzoo_" + id.split(":")[1];
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
@@ -114,6 +114,18 @@ export function stock(dim) {
   return missing;
 }
 
+const failed = new Map();   // id -> why the game refused to spawn it
+/** Says which boxes are still empty, so he can pass it on. */
+export function report(player, dim, p = plan()) {
+  const empty = p.boxes.filter((e) => { try { return !dim.getEntities({ type: e.id, tags: [tagOf(e.id)] }).length; } catch { return true; } });
+  if (!empty.length) return empty;
+  let peaceful = false; try { peaceful = String(world.getDifficulty()) === "Peaceful"; } catch {}
+  say(player, `§eEmpty boxes (${empty.length}): ${empty.map((e) => e.name).join(", ")}.`);
+  if (peaceful) say(player, "§eThe world is on Peaceful, which removes hostile animals. Switch to Easy and open the zoo again.");
+  const why = empty.find((e) => failed.has(e.id));
+  if (why) say(player, `§7First error (${why.name}): ${failed.get(why.id)}`);
+  return empty;
+}
 /** Every box has its animal: missing ones are spawned (named, so they never despawn), extra ones removed. */
 export function populate(dim, p = plan(), boxes = p.boxes) {
   for (const e of boxes) {
@@ -125,7 +137,7 @@ export function populate(dim, p = plan(), boxes = p.boxes) {
       const m = dim.spawnEntity(e.id, { x: (e.x0 + e.x1) / 2 + 0.5, y: FLOOR + 1, z: (e.z0 + e.z1) / 2 + 0.5 });
       m.addTag(tag); m.nameTag = e.name;
       system.run(() => { try { if (m.getProperty("qol:stage") !== undefined) m.triggerEvent("qol:adult"); } catch {} });   // shown grown
-    } catch (err) { warnOnce("zoo-spawn-" + e.id, err); }
+    } catch (err) { failed.set(e.id, String(err?.message ?? err)); warnOnce("zoo-spawn-" + e.id, err); }
   }
 }
 
@@ -152,7 +164,7 @@ export function zooEnter(player, where = "hall", rebuild = false) {
     try {
       stock(dim);
       player.teleport(SPOTS(p)[where], { dimension: dim });
-      system.runTimeout(() => { try { populate(dim, p); } catch (e) { warnOnce("zoo-populate", e); } busy.delete(player.id); }, 60);   // wait for the saved animals to load first
+      system.runTimeout(() => { try { populate(dim, p); } catch (e) { warnOnce("zoo-populate", e); } busy.delete(player.id); system.runTimeout(() => { if (player.dimension.id === ZOO_ID) report(player, dim, p); }, 60); }, 60);   // wait for the saved animals to load first
       say(player, "§a§oWelcome to the zoo. §r§7Animals along the hall, supplies here, the yard at the far end. Leave: Cheats > Zoo.");
     } catch (e) { busy.delete(player.id); warnOnce("zoo-arrive", e); }
   };

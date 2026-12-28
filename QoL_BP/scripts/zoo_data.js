@@ -28,7 +28,7 @@ export const ZOO = {
   {
    "id": "qol:anomalocaris",
    "name": "Anomalocaris",
-   "water": false,
+   "water": true,
    "large": true
   },
   {
@@ -100,7 +100,7 @@ export const ZOO = {
   {
    "id": "qol:elasmosaur",
    "name": "Elasmosaur",
-   "water": false,
+   "water": true,
    "large": true
   },
   {
@@ -136,7 +136,7 @@ export const ZOO = {
   {
    "id": "qol:jaekelopterus",
    "name": "Jaekelopterus",
-   "water": false,
+   "water": true,
    "large": true
   },
   {
@@ -184,7 +184,7 @@ export const ZOO = {
   {
    "id": "qol:mosasaur",
    "name": "Mosasaur",
-   "water": false,
+   "water": true,
    "large": true
   },
   {

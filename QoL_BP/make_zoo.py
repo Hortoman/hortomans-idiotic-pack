@@ -16,7 +16,7 @@ for f in sorted(glob.glob(os.path.join(H, "entities", "*.json"))):
     if not d.get("is_spawnable"): continue
     i = d["identifier"]; box = c.get("minecraft:collision_box", {})
     mobs.append({"id": i, "name": lang.get(f"entity.{i}.name", i.split(":")[1].replace("_", " ").title()),
-                 "water": "minecraft:underwater_movement" in c,
+                 "water": any("minecraft:underwater_movement" in g for g in [c, *e.get("component_groups", {}).values()]),
                  "large": box.get("width", 1) > 1.2 or box.get("height", 1) > 2.4})
     def walk(o):
         if isinstance(o, dict):
