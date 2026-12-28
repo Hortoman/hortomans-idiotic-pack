@@ -120,3 +120,5 @@ entity.qol:microraptor.name=Microraptor
 item.spawn_egg.entity.qol:microraptor.name=Microraptor Spawn Egg
 item.qol:copper_whistle=Copper Bone Whistle
 item.qol:gold_whistle=Gold Bone Whistle
+item.qol:tome=Tome
+entity.qol:study_bar.name=Investigation

@@ -29,7 +29,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T13 | [ ] | `(him)` Babel dig repaired (2.39.0), waits for his test; houses unchanged | inline | — | [babel](../knowledge/game/babel.md) | 2026-12-28 |
 | T25 | [ ] (him) | Zoo dimension, a testing museum from the Cheats menu (his order of 2026-12-28; built in 2.40.0) | playgrounds/T25-zoo/tasks.md | — | | 2026-12-28 |
 | T26 | [ ] | `(him)` Mount whistle built in 2.49.0, waits for his test | playgrounds/T26-whistle/tasks.md | P24 | | 2026-12-28 |
-| T27 | [ ] | `(him)` Field guide: planned, waits for his word to build | playgrounds/T27-field-guide/tasks.md | P25 | | 2026-12-28 |
+| T27 | [ ] | `(him)` Tome (field guide) built in 2.50.0, waits for his test | playgrounds/T27-field-guide/tasks.md | P25 | | 2026-12-28 |
 | T11 | [ ] | `(later)` Humbaba, the boss on top of Babel | playgrounds/T11-humbaba/tasks.md | — | | 2026-12-26 |
 
 **Current batch:** 2.40.0 pushed (the zoo, waiting for his test). Testing on hold, he will say when (2026-12-28). Mars terrain and red forests done (2.44.0); parked by him (2026-12-28). Zoo on hold (2026-12-28). Harpooner and Sailrunner removed in 2.47.0; ants finished in 2.48.0 (T9), waiting for his test.

@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:study_bar",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/qol_label_blank"
+      },
+      "geometry": {
+        "default": "geometry.qol_study_bar"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ]
+    }
+  }
+}

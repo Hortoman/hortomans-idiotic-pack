@@ -100,6 +100,9 @@
     },
     "qol_gold_whistle": {
       "textures": "textures/items/qol_gold_whistle"
+    },
+    "qol_tome": {
+      "textures": "textures/items/qol_tome"
     }
   }
 }

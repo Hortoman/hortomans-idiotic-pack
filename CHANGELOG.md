@@ -1,4 +1,5 @@
 # Changelog
+- **2.50.0**: the Tome (book + feather): a page per animal, blank until seen. Animals that cannot be tamed are complete once seen; tameable ones show name and picture until you Investigate them (crouch near with the tome in hand, progress on a boss bar). Untested in game.
 - **2.49.0**: mount whistles (bone + copper nugget, or bone + gold nugget): blow to call the last mount you rode, crouch + blow to pick from your mounts. Only tamed mounts with a name tag, each belonging to one player. Untested in game.
 - **2.48.0**: rideable soldier ant: use an Ant Pheromone, then throw sugar by a soldier three times. Tap to ride, crouch + tap to make it wait or follow; attack button bites, reins lunge. A tamed one no longer attacks you or hunts for its nest. Untested in game.
 - **2.47.0**: ants: a nest soldier now takes a creature home, the idle ants kill it together, meat and hides go to the queen or a larva, armour and minerals stay for you; named and tamed creatures are never taken. The Harpooner and Sailrunner are removed. Untested in game.

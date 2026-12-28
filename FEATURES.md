@@ -285,6 +285,9 @@ Tamed: glasses, Kippa, blood. They follow you.
 
 ## 3. Items and crafting (crafting table)
 
+### Tome (2.50.0, untested in game)
+Book + feather. 35 animals, blank until seen (within 24 blocks, in front of you). Animals that cannot be tamed are complete at once. For the 14 tameable ones press **Investigate**, then crouch with the tome in hand near one: about 10 s within 3 blocks, 20 s at 10, 60 s at 20. A hit from it stops progress for 3 s; leaving drains it over 20 s.
+
 ### Kangaroo (2.20.0, works in the owner's test, 2026-12-27)
 Spawns in savanna, desert and badlands (and from Cheats / spawn egg). 30 health. Tame with a carrot (50 % per carrot), tap to sit, it follows you. **Crouch and tap** to climb into its pouch: a 3x3x3 room with unbreakable walls, one per kangaroo, shared by every player who enters. Tap the opening to leave. If it dies, everything inside drops where it died and the room is gone.
 

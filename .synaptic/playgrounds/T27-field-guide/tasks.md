@@ -14,6 +14,10 @@ Rejected (2026-12-28): clues by watching, loot pages, food reactions, a trader. 
 
 My numbers for it: full page in about 10 s at 3 blocks or closer, 20 s at 10, 60 s at 20, smooth in between; a hit halts 3 s; progress drains over about 20 s; standing up counts as not fulfilling. My reading of the last sentence: a species already unlocked is never studied again.
 
+**His order to build (2026-12-28):** a page per animal, undiscovered ones blank; seen ones that cannot be tamed show a complete page; tameable ones show only name and picture and an Investigate button, which starts the investigation on a boss bar; all info after it. (My reading: his first "can be tamed" meant "cannot".)
+
+My choices when building: the item is called Tome, book + feather; 35 animals (no aliens, probes, astronauts or idiots); male mantis shares the female's page; seen = within 24 blocks and in front of you.
+
 ## Plan (my proposal)
 
 - An item that opens a menu (the pack already uses menu forms): a list of animals, unmet ones shown as "???", a count at the top.
@@ -24,6 +28,6 @@ My numbers for it: full page in about 10 s at 3 blocks or closer, 20 s at 10, 60
 ## Tasks
 
 - [x] T27.1 His answers: unlocking, contents and how a page is earned
-- [ ] T27.2 Generator of the facts, and the written lines
-- [ ] T27.3 Book item, menu, "met" tracking, mock test
+- [x] T27.2 Generator of the facts and written lines: `make_tome.py` (also draws the pictures from the models)
+- [x] T27.3 Tome item, pages, seen tracking, investigation: `tome_test` passes (2.50.0)
 - [ ] T27.4 He tests it

@@ -95,6 +95,8 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | zoo.js | the zoo dimension: plan, building, chests, exhibits |
 | zoo_data.js | written by `make_zoo.py`: what the zoo shows |
 | pouch.js | the kangaroo's room |
+| tome.js | the tome: seen animals, pages, investigation and its boss bar |
+| tome_data.js | written by `make_tome.py`: the animals and their page texts |
 | ants.js | larval cells, workers, soldiers, pheromone, the ant event |
 | queen.js | the queen: eats, lays, defends herself |
 | nests.js | anthills that rise in the world, when their nest is dug, the finder |

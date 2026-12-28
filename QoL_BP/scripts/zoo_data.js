@@ -302,7 +302,8 @@ export const ZOO = {
   "qol:reins",
   "qol:splash_regen_potion",
   "qol:tantalum",
-  "qol:tantalum_nugget"
+  "qol:tantalum_nugget",
+  "qol:tome"
  ],
  "blocks": [
   "qol:ant_egg",
