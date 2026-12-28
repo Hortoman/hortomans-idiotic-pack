@@ -1,6 +1,6 @@
 # Humbaba
 
-**Goal:** the boss on top of Babel. · **Row:** T11 · **Status:** postponed by him ("humbaba later", 2026-12-24) · **Recipe:** [mob recipe](../../knowledge/building/mob-recipe.md)
+**Goal:** the boss on top of Babel. · **Row:** T11 · **Status:** taken up again 2026-12-29; design only · **Recipe:** [mob recipe](../../knowledge/building/mob-recipe.md)
 
 ## Specs
 
@@ -14,6 +14,15 @@ His request of 2026-12-23, tidied:
 - S6: fight: from melee to wither-like. Four netherite-sword projectiles follow it; once the four exist, he and the swords swoop at the player like phantoms. Swords have little health and killing them hurts the boss.
 - S7: drops a broken hilt: hilt + chain + netherite ingot = [chainsword](../../knowledge/game/chainsword.md).
 - S8: music: phase 1 "Raining Blood" (song, lightning and spawn together); phase 2 "Blood and Thunder" from its 1:30; phase 3 "Repulsive in Its Splendid Beauty" (Crowbar). He has to attach the audio.
+
+## His new brief (2026-12-29), replaces S3 to S5 where they differ
+
+The green giant was dropped. Use his model sheet (`images/refs_humbaba_phase1_2.jpg`) and the remodel tools. Behaviour comes later.
+
+- Phase 1: a humanoid but demonic beast, entrails for a face, twisted antelope horns. In brutality and bleakness like Saturn Devouring His Son: hunched, pale, famished, dehumanized.
+- Phase 2: flayed; arms and legs stripped of flesh, eviscerated.
+- Phase 3: unrecognizable, a mangled jumble of bone and flesh animated by hatred and malice.
+- Phases 2 and 3 fit inside phase 1, for consistency and for a damage mechanic: attacking moves one body part to the next phase and shows the damaged interior.
 
 ## Tasks
 
@@ -30,3 +39,4 @@ His request of 2026-12-23, tidied:
 - L1 [2026-12-24] What the sources say: guardian of the Cedar Forest appointed by Enlil; clay masks draw his face as coiled entrails; seven radiances protect him and are taken before he dies; "his voice is flood, his speech fire, his breath death".
 - L2 [2026-12-24] Not chosen, reusable: B the cedar giant (hunched, cedar boughs); C the mask (seven radiances as seven pieces of armour to break).
 - L3 [2026-12-24] Until he exists, the hilt comes from Cheats > Give items.
+- [2026-12-29] Phase 1 drawn, waits for his word: `tools/humbaba/humbaba.py` (bone, flesh and skin on the same joints), pictures beside it. Not in the pack. Boxes: skin 350, flesh 177, bone 151; all three together pass the 430 the remodel guide allows, so trim before building. Phase 3 as drawn in `inside.png` is only the bare bones, not the jumble. Scripts are not known to get the hit place: which part breaks would have to come from the attacker's aim.
