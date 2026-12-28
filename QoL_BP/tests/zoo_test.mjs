@@ -39,7 +39,8 @@ for (const [name, p] of [["today", Z.plan()], ["four wings", Z.plan(ZOO, ["east"
 }
 
 const p = Z.plan(), ops = Z.design(p);
-ok(p.boxes.length === ZOO.mobs.length && p.boxes.every((b) => b.wing === "east"), "one box per animal, all in the east wing for now: " + p.boxes.length);
+const arms = Object.values(p.ends);
+ok(p.boxes.length === ZOO.mobs.length && arms.length === 4 && Math.max(...arms) - Math.min(...arms) <= 11, "one box per animal, in four arms of even length: " + p.boxes.length + " / " + arms);
 const w = new World(); w.base = () => "minecraft:air"; w.id = "qol:zoo";
 for (const [x0, y0, z0, x1, y1, z1, t] of ops) w.fill(x0, y0, z0, x1, y1, z1, "minecraft:" + t.split(" ")[0]);
 const is = (x, y, z, t) => w.typeAt(x, y, z) === "minecraft:" + t;
@@ -52,8 +53,7 @@ for (const b of p.boxes) {
 }
 ok(!open.length, "every box is closed, wet or dry as it should be " + [...new Set(open)]);
 const walk = (dx, dz, n) => [...Array(n).keys()].every((i) => ["air"].some((t) => is(i * dx, F + 1, i * dz, t)));
-ok(walk(1, 0, p.ends.east + L.DOME.cap), "from spawn you can walk the whole wing and out of its far end");
-ok([[-1, 0], [0, 1], [0, -1]].every(([x, z]) => walk(x, z, 60)), "and out of the three sides that have no wing yet");
+ok([["east", 1, 0], ["west", -1, 0], ["south", 0, 1], ["north", 0, -1]].every(([n, x, z]) => walk(x, z, p.ends[n] + L.DOME.cap - 1)), "from spawn you can walk all four wings and out of their far ends");
 ok([[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([x, z]) => walk(x, z, 29)), "and diagonally to all four corners");
 ok(L.CHESTS.every((c) => is(c.x, c.y, c.z, "air") || w.typeAt(c.x, c.y, c.z) === "minecraft:air"), "the chest places are free: " + L.CHESTS.length);
 ok(["crafting_table", "furnace", "anvil", "enchanting_table", "ender_chest"].every((t) => ops.some((o) => o[6] === t && Math.abs(o[0]) <= 11 && Math.abs(o[2]) <= 11)), "utilities stand round the spawn");
@@ -95,3 +95,9 @@ Z.zooLeave(pl); Z.zooTick(200);
 ok(cmds.slice(-7).every((c) => c.startsWith("tickingarea remove qolzoo")), "nobody inside: not kept loaded");
 const full = new Set(L.CHESTS.map((c) => `${c.x},${c.y},${c.z}`));
 ok(full.size === 32 && Object.values(Z.supplies(many(420))).reduce((n, ids) => n + Math.ceil(ids.length / 27), 0) <= full.size, "there are chests enough for ten times the animals");
+
+for (const n of [200, 600, 2000]) {
+  const g = Z.plan(many(n)), lands = L.land(g), ops = Z.design(g);
+  const chunked = lands.slice(1).every((r) => [r.x0, r.z0, r.x1 + 1, r.z1 + 1].every((v) => v % 16 === 0));
+  ok(lands.length === 5 && chunked && ops.every(([x0, , z0, x1, , z1]) => lands.some((r) => x1 >= r.x0 && x0 <= r.x1 && z1 >= r.z0 && z0 <= r.z1)), `${n} animals: all four arms grow past the island, on whole chunks (longest ${Math.max(...Object.values(g.ends))})`);
+}

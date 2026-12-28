@@ -5,13 +5,13 @@
 import { world, system, ItemStack } from "@minecraft/server";
 import { ZOO } from "./zoo_data.js";
 import { warnOnce } from "./util.js";
-import { FLOOR, WINGS, CHESTS, plan as layout, land, design } from "./zoo_land.js";
-import { terrainTick } from "./zoo_terrain.js";
+import { FLOOR, WINGS, CHESTS, HALF, plan as layout, land, design } from "./zoo_land.js";
+import { terrainTick, forget } from "./zoo_terrain.js";
 
 export const ZOO_ID = "qol:zoo";
 export { FLOOR, design };
-const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", AREA = "qolzoo", LAYOUT = 5;
-const TILE = 128, CLEAR_TOP = FLOOR + 45, WAIT_Y = FLOOR + 55, MAX_FILL = 32768, NEAR = 48;
+const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", AREA = "qolzoo", LAYOUT = 6;
+const TILE = 128, CLEAR_TOP = FLOOR + 45, WAIT_Y = FLOOR + 55, MAX_FILL = 32768, NEAR = 48, SKY = 319, DEEP = -64, HELD = 240;
 const tagOf = (id) => "qolzoo_" + id.split(":")[1];
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
 const GEAR = ["minecraft:netherite_sword", "minecraft:netherite_pickaxe", "minecraft:netherite_axe", "minecraft:bow", "minecraft:crossbow", "minecraft:arrow", "minecraft:chest",
@@ -50,7 +50,9 @@ export function clip([x0, y0, z0, x1, y1, z1, type], [tx, tz]) {
   return a > b || c > d ? null : [a, y0, c, b, y1, d, type];
 }
 function* buildTile(dim, tile, ops, old) {
-  const clear = old.map((r) => [r.x0, 0, r.z0, r.x1, CLEAR_TOP, r.z1, "air"]);   // only the island itself: the lands round it stay
+  // only the island itself, the lands round it stay. An arm may grow into them, so past the central square it is cleared to the sky
+  const arm = (r) => r.x1 >= HALF || r.x0 < -HALF || r.z1 >= HALF || r.z0 < -HALF;
+  const clear = old.map((r) => [r.x0, arm(r) ? DEEP : 0, r.z0, r.x1, arm(r) ? SKY : CLEAR_TOP, r.z1, "air"]);
   for (const op of [...clear, ...ops]) {
     const part = clip(op, tile);
     if (part) for (const c of commands(part)) { cmd(dim, c); yield; }
@@ -75,7 +77,10 @@ function rebuildAll(dim, p, player, done, fail) {
   world.setDynamicProperty(SIZE_KEY, JSON.stringify(all));          // if the game closes halfway, the next build still clears all of it
   const next = (i) => {
     unload(dim);
-    if (i >= queue.length) { world.setDynamicProperty(SIZE_KEY, JSON.stringify(now)); done(); return; }
+    if (i >= queue.length) {
+      forget(all.filter((r) => !now.some((n) => r.x0 >= n.x0 && r.x1 <= n.x1 && r.z0 >= n.z0 && r.z1 <= n.z1)));
+      world.setDynamicProperty(SIZE_KEY, JSON.stringify(now)); done(); return;
+    }
     const [x, z] = queue[i], far = [x + TILE - 1, z + TILE - 1];
     try { player.onScreenDisplay.setActionBar(`§7Building the zoo: part ${i + 1} of ${queue.length}`); } catch {}
     cmd(dim, `tickingarea add ${x} 0 ${z} ${far[0]} 0 ${far[1]} ${AREA}`);
@@ -153,8 +158,13 @@ const dimension = () => { try { return world.getDimension(ZOO_ID); } catch { ret
 const cmd = (dim, c) => { try { dim.runCommand(c); } catch (e) { warnOnce("zoo-command", e); } };
 const SPOTS = { hall: { x: 0.5, y: FLOOR + 1, z: 0.5 }, yard: { x: 29.5, y: FLOOR + 1, z: 29.5 } };
 const unload = (dim) => { for (const n of ["", 0, 1, 2, 3, 4, 5]) { try { dim.runCommand(`tickingarea remove ${AREA}${n}`); } catch {} } };
-/** While someone visits, the hub and the start of the east wing stay ticking; the rest is loaded by whoever walks there. */
-const keepHub = (dim, p) => { unload(dim); cmd(dim, `tickingarea add -16 0 -16 ${Math.min(Math.max(p.ends.east ?? 0, 16), 440)} 0 16 ${AREA}`); };
+/** While someone visits, the hub and the start of every wing stay ticking (two strips, within the game's limit); the rest is loaded by whoever walks there. */
+const keepHub = (dim, p) => {
+  unload(dim);
+  const reach = (wing) => Math.min(Math.max(p.ends[wing] ?? 0, 16), HELD);
+  cmd(dim, `tickingarea add ${-reach("west")} 0 -16 ${reach("east")} 0 16 ${AREA}0`);
+  cmd(dim, `tickingarea add -16 0 ${-reach("north")} 16 0 ${reach("south")} ${AREA}1`);
+};
 
 export function zooEnter(player, where = "hall", rebuild = false) {
   const dim = dimension();
@@ -173,7 +183,7 @@ export function zooEnter(player, where = "hall", rebuild = false) {
       stock(dim);
       player.teleport(SPOTS[where], { dimension: dim });
       system.runTimeout(() => { try { populate(dim, p); } catch (e) { warnOnce("zoo-populate", e); } busy.delete(player.id); system.runTimeout(() => { if (player.dimension.id === ZOO_ID) report(player, dim, p); }, 60); }, 60);   // wait for the saved animals to load first
-      say(player, "§a§oWelcome to the zoo. §r§7Supplies here in the middle, animals along the wing, villas and test grounds in the corners, and past the island: Overworld north-west, Nether south-west, Mars north-east, End south-east. Leave: Cheats > Zoo.");
+      say(player, "§a§oWelcome to the zoo. §r§7Supplies here in the middle, animals along the four wings, villas and test grounds in the corners, and past the island: Overworld north-west, Nether south-west, Mars north-east, End south-east. Leave: Cheats > Zoo.");
     } catch (e) { fail(e); }
   };
   const open = () => { keepHub(dim, p); whenLoaded(dim, [[0, 0], [-11, 9], [11, -9]], arrive, () => fail("the hub did not load")); };

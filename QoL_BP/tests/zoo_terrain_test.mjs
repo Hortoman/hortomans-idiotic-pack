@@ -6,8 +6,9 @@ const ok = (c, n) => console.log((c ? "ok   " : "FAIL ") + n);
 const p = Z.plan();
 ok(["overworld", "nether", "mars", "end"].join() === [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, z]) => T.quarterAt(x * 500, z * 500)).join(), "north-west Overworld, south-west Nether, north-east Mars, south-east End");
 ok([-2, -1, 0, 1].every((x) => [-2, -1, 0, 1].every((z) => !T.openChunks(x, z, p).length)), "nothing is copied over the central island");
-const far = Math.floor((p.ends.east + 100) / 64);
-ok(T.openChunks(2, 1, p).length === 16 && T.openChunks(2, -1, p).length === 8 && T.openChunks(far, -1, p).length === 16, "the museum wing is left alone, the ground beside it and past it is made");
+const { ZOO } = await import("./scripts/zoo_data.js");
+const big = Z.plan({ ...ZOO, mobs: Array.from({ length: 600 }, (_, i) => ({ ...ZOO.mobs[i % ZOO.mobs.length], id: "qol:x" + i, name: "x" + i })) });
+ok([[2, -1], [-3, 0], [0, 2], [-1, -3]].every(([x, z]) => T.openChunks(x, z, big).length === 8 && T.openChunks(x, z, p).length === 16), "a long arm is left alone, the ground beside it is made");
 for (const q of Object.values(T.QUARTERS)) if (q.dim) ok(q.dx % 64 === 0 && q.dz % 64 === 0 && q.y0 < q.y1, `${q.name} is taken in whole tiles`);
 const m = T.marsFills(400, -400);
 ok(m.length > 0 && m.every((b) => b[0] >= 400 && b[3] <= 415 && b[2] >= -400 && b[5] <= -385 && b[1] >= -64 && b[4] <= 319), "a Mars chunk lands in its place and inside the dimension: " + m.length);
@@ -40,3 +41,6 @@ const pl = mkPlayer(zoo, {}, "h"); pl.addEffect = () => {}; let back; pl.telepor
 pl.location = { x: 100, y: 65, z: 100 }; T.terrainTick(zoo, [pl], p); pl.location = { x: 3000, y: 65, z: 3000 }; T.terrainTick(zoo, [pl], p);
 ok(back?.x === 100, "walking past what is made puts you back where there is ground");
 system.__flush();
+T.terrainReset(); world.setDynamicProperty("qol:zoo_land_0_0", "1".repeat(256));
+T.forget([{ x0: 128, x1: 255, z0: -32, z1: 31 }]);
+ok(!T.isDone(2, 0) && !T.isDone(3, 0) && T.isDone(5, 5), "ground under an arm that shrank is made again");

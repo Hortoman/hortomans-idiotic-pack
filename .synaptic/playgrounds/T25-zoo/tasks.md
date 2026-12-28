@@ -17,6 +17,8 @@
 
 - S10 (2026-12-28, his answers): copy real land from his world; the island complex is the centre, like Kami's small heavenly house in Dragon Ball; the lands generate like a regular dimension, only chosen by coordinates, all four mixed for ease of testing. He also asked for buildings like those on Little Saint James: **not done and not to be done** (children were abused there). The island has an original villa terrace instead.
 
+- S11 (2026-12-29): commit to the four-wing museum and prepare it for ever longer arms. He will test later.
+
 ## Tasks
 
 - [x] T25.1 Check what the game allows for a custom dimension from scripts (there is a `DimensionRegistry` since about 26.x) against the pack's script version
@@ -38,3 +40,4 @@
 - 2026-12-28, 2.52.0 (lamarck2), mock-tested: hub at 0 0; wings are named in `WINGS` in `zoo_land.js` (add a name to open one); corridors are 28 to each side of an axis and everything else stays in the corners of a 256 square; the island gets a strip under a wing that outgrows it; building goes one 128 tile at a time. Limits to watch: build time grows with size, and 32 supply chests.
 - 2026-12-28, S9 checked (lamarck2): a custom dimension can only be empty ([Bedrock Wiki](https://wiki.bedrock.dev/world-generation/world-generation-intro)), so the game will not generate terrain there. Ways: copy real land from his world's Overworld, Nether and End with structures and compute Mars with our own generator (my recommendation, not tried), or draw look-alikes by script. Questions asked; nothing built yet.
 - 2026-12-28, 2.54.0 (lamarck2), mock-tested: `zoo_terrain.js`, one 64-block tile at a time within 96 of a player. Zoo height now -64 to 319; rim removed. Source offsets: Overworld -48000 -48000, Nether -8000 +8000 (heights 5 to 62, moved up 32), End +1024 +1024, Mars 400 blocks south of the landing. Overworld height is measured once so its ground meets the island. Unproven: that the game generates never-visited chunks under a ticking area, the copy call, speed on a phone. Mars tombs and towns are not included.
+- 2026-12-29, 2.55.0 (lamarck2), mock-tested up to 2000 animals: all four wings open. An arm past the central square gets a strip cleared from -64 to 319; ground left open by a shortened arm is made again. Still to do for long arms: S8 (amenities expanding with the museum) is not built, and the whole zoo rebuilds when content changes, so build time grows with length.

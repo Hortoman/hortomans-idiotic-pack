@@ -29,6 +29,14 @@ const region = (tx, tz) => {
 export const isDone = (tx, tz) => { const r = region(tx, tz); return r.bits[r.i] === "1"; };
 const setDone = (tx, tz) => { const r = region(tx, tz); r.bits[r.i] = "1"; world.setDynamicProperty(r.k, r.bits.join("")); };
 
+/** After the museum is rebuilt: ground that an arm no longer covers was left open, so those tiles are made again. */
+export function forget(rects) {
+  for (const r of rects) for (let tx = Math.floor(r.x0 / SIZE); tx <= Math.floor(r.x1 / SIZE); tx++)
+    for (let tz = Math.floor(r.z0 / SIZE); tz <= Math.floor(r.z1 / SIZE); tz++) {
+      const g = region(tx, tz);
+      if (g.bits[g.i] === "1") { g.bits[g.i] = "0"; world.setDynamicProperty(g.k, g.bits.join("")); }
+    }
+}
 /** The chunks [x, z] of a tile that are open ground: not the central island, not under a museum wing. */
 export function openChunks(tx, tz, p) {
   const out = [], taken = land(p);

@@ -4,10 +4,10 @@
 //   - Museum wings leave the hub along the four axes. A wing only ever gets longer, inside a corridor CORRIDOR blocks to each side of its axis.
 //   - Everything else is in the four corners between the corridors, inside a central square of HALF blocks, so no wing can ever reach it.
 //   - Paths leave the hub diagonally, so they never cross a wing.
-// To open another wing, add its name to WINGS. Nothing else changes.
+// All four wings are open (2026-12-29). Each new animal goes to the shortest side, so the arms lengthen evenly, with no upper limit in this file.
 export const FLOOR = 64;
 const F = FLOOR;
-export const WINGS = ["east"];                   // later: "west", "north", "south"
+export const WINGS = ["east", "west", "north", "south"];
 export const HALF = 128;                         // the central square is -HALF .. HALF - 1 both ways
 export const CORRIDOR = 28;                      // half width reserved for a wing
 export const DOME = { half: 20, high: 18, cap: 18 };
@@ -50,7 +50,10 @@ export function land(p) {
   const out = [{ x0: -HALF, x1: HALF - 1, z0: -HALF, z1: HALF - 1 }];
   for (const wing of p.wings) {
     const far = p.ends[wing] + DOME.cap + 8;
-    if (far >= HALF) out.push({ wing, far, ...rect(wing, HALF, Math.ceil((far + 1) / 16) * 16 - 1, -32, 31) });   // whole chunks
+    if (far < HALF) continue;
+    const E = Math.ceil((far + 1) / 16) * 16;             // whole chunks, whichever way the arm points
+    out.push({ wing, far, ...{ east: { x0: HALF, x1: E - 1, z0: -32, z1: 31 }, west: { x0: -E, x1: -HALF - 1, z0: -32, z1: 31 },
+      south: { x0: -32, x1: 31, z0: HALF, z1: E - 1 }, north: { x0: -32, x1: 31, z0: -E, z1: -HALF - 1 } }[wing] });
   }
   return out;
 }
@@ -83,7 +86,10 @@ function domes(p, box) {
       for (let u = BOX0; u <= end; u += 12) part(u, u, v, v, F + low(h, u, v), F + h(u, v), "quartz_block");
       for (let u = end + 1; u <= end + DOME.cap; u++) if (h(u, v)) part(u, u, v, v, F + low(h, u, v), F + h(u, v), "glass");
     }
-    for (let v = -DOME.half + 1; v < DOME.half; v++)                        // open the hub into the vault
+  }
+  for (const wing of p.wings) {                                             // open afterwards, so no wing's wall is left inside another
+    const end = p.ends[wing], part = (u0, u1, v0, v1, y0, y1, type) => { const r = rect(wing, u0, u1, v0, v1); box(r.x0, y0, r.z0, r.x1, y1, r.z1, type); };
+    for (let v = -DOME.half + 1; v < DOME.half; v++)                        // the hub into the vault
       if (vault(v) > 1) part(HALL0, BOX0 - 1, v, v, F + 1, F + low(vault, v, 0) - 1, "air");
     part(end + DOME.cap - 5, end + DOME.cap, -2, 2, F + 1, F + 4, "air");   // the far door
   }
