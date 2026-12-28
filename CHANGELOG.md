@@ -1,4 +1,5 @@
 # Changelog
+- **2.53.0**: the new looks of the Baryonyx and the Therizinosaurus stand in the zoo, 13 of them, young and female included, each with its glass box and spawn egg. Tap one for its next move, crouch + tap for its next colour. They are only to be looked at: they hurt nobody, and today's Baryonyx and Therizinosaurus have not changed. Untested in game.
 - **2.52.0**: the zoo is laid out to grow: spawn, supplies and utilities in the exact centre, the museum in an east wing with north, south and west kept free for later, the test grounds in the four corners where no wing can reach them, and the building done part by part so size is no limit. Untested in game.
 - **2.51.0**: the zoo is now a floating island: the museum under a glass dome, forests, hills and cliffs, waterfalls into the void, a large pond, a race track and platforms for testing mounts. The old ant test models (Ant Probe A, B, C) are deleted. Untested in game.
 - **2.50.2**: Babel and zoo cleanup: old test leftovers removed, the tower itself is unchanged; "Build Babel here" pressed twice no longer starts two builds; every zoo chest slot holds a full stack. Untested in game.

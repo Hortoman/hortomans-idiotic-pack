@@ -9,8 +9,8 @@ Up to version 2.28.0, plus the zoo (2.40.0). The numbers are read from the code.
 ## Mount whistle (2.49.0, untested)
 Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it once: it is then yours. Blow: the last ridden comes. Crouch + blow: pick from the list. Water mounts need water near you; other dimensions do not hear it. A far mount takes a few seconds.
 
-## The zoo (2.52.0, untested)
-Cheats > Zoo, Minecraft 26.50 or newer. A dimension of its own: a floating island. You arrive in the exact centre, under a round glass dome with supply chests (refilled every visit) and utility blocks. The museum leaves it eastward, all **42** animals in glass boxes, water animals in tanks. In the four corners: cliffs, a forest with a trail, a large pond, a race track with hay hurdles, platforms and a tower, and water running off the edges into the void. Animals are shown grown and named; a missing one comes back. "Leave the zoo" puts you where you stood. When the pack gains content the zoo rebuilds on the next visit. Random events never start there; triggered ones run outside. Babel and anthills still need the overworld.
+## The zoo (2.53.0, untested)
+Cheats > Zoo, Minecraft 26.50 or newer. A dimension of its own: a floating island. You arrive in the exact centre, under a round glass dome with supply chests (refilled every visit) and utility blocks. The museum leaves it eastward, all **42** animals in glass boxes, water animals in tanks, and beside them 13 new looks of the Baryonyx and the Therizinosaurus, only to be looked at (tap: next move, crouch + tap: next colour). In the four corners: cliffs, a forest with a trail, a large pond, a race track with hay hurdles, platforms and a tower, and water running off the edges into the void. Animals are shown grown and named; a missing one comes back. "Leave the zoo" puts you where you stood. When the pack gains content the zoo rebuilds on the next visit. Random events never start there; triggered ones run outside. Babel and anthills still need the overworld.
 
 The east wing grows in length as animals are added. North, south and west are kept free for more wings.
 

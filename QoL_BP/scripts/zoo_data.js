@@ -128,6 +128,84 @@ export const ZOO = {
    "large": true
   },
   {
+   "id": "qol:look_baryonyx_heron",
+   "name": "New Baryonyx: Heron",
+   "water": false,
+   "large": true
+  },
+  {
+   "id": "qol:look_baryonyx_mud",
+   "name": "New Baryonyx: Mud",
+   "water": false,
+   "large": true
+  },
+  {
+   "id": "qol:look_baryonyx_river",
+   "name": "New Baryonyx: River",
+   "water": false,
+   "large": true
+  },
+  {
+   "id": "qol:look_baryonyx_young_heron",
+   "name": "New Baryonyx: Young heron",
+   "water": false,
+   "large": true
+  },
+  {
+   "id": "qol:look_baryonyx_young_mud",
+   "name": "New Baryonyx: Young mud",
+   "water": false,
+   "large": true
+  },
+  {
+   "id": "qol:look_baryonyx_young_river",
+   "name": "New Baryonyx: Young river",
+   "water": false,
+   "large": true
+  },
+  {
+   "id": "qol:look_therizinosaurus_canon",
+   "name": "New Therizinosaurus: Fossil",
+   "water": false,
+   "large": true
+  },
+  {
+   "id": "qol:look_therizinosaurus_cassowary",
+   "name": "New Therizinosaurus: Cassowary",
+   "water": false,
+   "large": true
+  },
+  {
+   "id": "qol:look_therizinosaurus_crane",
+   "name": "New Therizinosaurus: Crane",
+   "water": false,
+   "large": true
+  },
+  {
+   "id": "qol:look_therizinosaurus_female",
+   "name": "New Therizinosaurus: Female",
+   "water": false,
+   "large": true
+  },
+  {
+   "id": "qol:look_therizinosaurus_hornbill",
+   "name": "New Therizinosaurus: Hornbill",
+   "water": false,
+   "large": true
+  },
+  {
+   "id": "qol:look_therizinosaurus_pheasant",
+   "name": "New Therizinosaurus: Pheasant",
+   "water": false,
+   "large": true
+  },
+  {
+   "id": "qol:look_therizinosaurus_young",
+   "name": "New Therizinosaurus: Young",
+   "water": false,
+   "large": true
+  },
+  {
    "id": "qol:maip",
    "name": "Maip",
    "water": false,
