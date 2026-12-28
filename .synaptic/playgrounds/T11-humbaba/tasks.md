@@ -40,3 +40,5 @@ The green giant was dropped. Use his model sheet (`images/refs_humbaba_phase1_2.
 - L2 [2026-12-24] Not chosen, reusable: B the cedar giant (hunched, cedar boughs); C the mask (seven radiances as seven pieces of armour to break).
 - L3 [2026-12-24] Until he exists, the hilt comes from Cheats > Give items.
 - [2026-12-29] Phase 1 drawn, waits for his word: `tools/humbaba/humbaba.py` (bone, flesh and skin on the same joints), pictures beside it. Not in the pack. Boxes: skin 350, flesh 177, bone 151; all three together pass the 430 the remodel guide allows, so trim before building. Phase 3 as drawn in `inside.png` is only the bare bones, not the jumble. Scripts are not known to get the hit place: which part breaks would have to come from the attacker's aim.
+- [2026-12-29] His answers: the first drawing was a good idea but must reach the Therizinosaurus standard (`tools/therizinosaurus`); about 6 blocks tall; a part breaks where the player aims.
+- [2026-12-29] Redrawn to that bar (denser, painted skin, round joints, new face, two poses): skin 745 boxes. Too heavy to build: cut to about 430 first (the Therizinosaurus has 440). Waits for his word on the look.
