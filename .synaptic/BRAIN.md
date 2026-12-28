@@ -28,6 +28,7 @@ The memory of the pack. Chats forget; these files do not. Read this, then [tasks
 | `I tested this: …` | Works: one line in "Confirmed so far" of the [game tests](playgrounds/T3-game-tests/tasks.md), and tick it if the whole row is covered. Broken: a line there and a new row in tasks, at the top unless he chose another order (now: new mobs first, repairs after). Detail worth keeping: the area's note. Not mentioned: still untested |
 | `I want a … mob` | A row in tasks and steps 1 to 3 of the [mob recipe](knowledge/building/mob-recipe.md). Building waits for his pick and its turn |
 | `Consolidate` | See below |
+| `Light: …` | One part of one mob, then stop: [light mode](knowledge/building/light-mode.md). For a small budget |
 
 The words do not have to be exact. If a message mixes ideas, results and orders, sort it first, tell him in two lines how I understood it, then do one of the orders. Without an order, build nothing.
 

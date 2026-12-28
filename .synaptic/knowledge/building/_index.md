@@ -10,6 +10,7 @@ tags: [building]
 
 **Mobs, the heart of the pack**
 - [mob recipe](mob-recipe.md): from an idea to a living mob, step by step, and how the recipe improves. **Start here for any mob**
+- [light mode](light-mode.md): one part of one mob per session, for a small budget. Starts with his word `Light`
 - [Real animals and upgrades](mob-study.md): evidence to storyboard, with a [Therizinosaurus rehearsal](therizinosaurus-study.md)
 - [Mechanic glossary](mob-mechanics.md): look up a verb, a signal or a missing partner · [Tool roadmap](mob-tool-roadmap.md): what to measure before building
 - Pieces already solved, to combine: [grab and sting](piece-grab-sting.md) · [jaws](piece-jaws.md) · [wings](piece-wings.md) · [shooting and flying](piece-shoot-fly.md) · [mount](piece-mount.md) · [taming](piece-taming.md) · [colour variants](piece-variants.md)
