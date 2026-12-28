@@ -26,3 +26,4 @@
 - 2026-12-28, T25.2 and T25.3, built in 2.40.0, mock-tested (`tests/zoo_test.mjs`): `make_zoo.py` writes `scripts/zoo_data.js`; `scripts/zoo.js` builds, stocks, populates; the museum rebuilds when that data changes. My choices: no doors in the boxes (break the glass, or spawn another in the yard), boxes 5 or 9 wide, open yard with a pool.
 - 2026-12-28, his order: creatures carry their default name as name tag so they do not despawn (the zoo does this).
 - 2026-12-28, T25.4: events triggered from Cheats run in the yard, Mars has its own page; Babel and anthills stay overworld only (my choice).
+- 2026-12-28, audit (T28, 2.50.2): checked against S1 to S5; luring and taming items are all in the chests. S2 gap left: Babel and anthills still need the overworld (my choice).

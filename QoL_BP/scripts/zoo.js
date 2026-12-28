@@ -93,7 +93,7 @@ export function stock(dim) {
   for (const z of [-8, 8]) for (let x = 1; x <= 7; x += 2) spots.push({ x, y: FLOOR + 1, z });
   for (let z = -6; z <= 6; z += 2) spots.push({ x: 1, y: FLOOR + 1, z });
   let at = 0; const missing = [];
-  for (const [group, ids] of Object.entries(supplies())) {
+  for (const ids of Object.values(supplies())) {
     for (let i = 0; i < ids.length; i += 27) {
       const b = dim.getBlock(spots[at++]);
       if (!b) continue;
@@ -104,7 +104,7 @@ export function stock(dim) {
       ids.slice(i, i + 27).forEach((id, slot) => {
         try {
           const item = new ItemStack(id, 1);
-          item.amount = group === "Food and lures" || /nugget|arrow|wool|ingot|redstone|firework|raw_|tantalum$/.test(id) ? item.maxAmount ?? 1 : 1;
+          item.amount = item.maxAmount ?? 1;
           c.setItem(slot, item);
         } catch { missing.push(id); }
       });

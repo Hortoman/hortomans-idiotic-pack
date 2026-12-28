@@ -20,6 +20,10 @@ His rule here: **concept, architecture and inspiration win; exact numbers do not
 
 Two faults found by reading the code, not seen by him as such: the crown is only readable within simulation distance (about 64 blocks), so the dig did not start from the rim; and a dig resumed after walking away left the last surface layer floating. Now tall sandstone or a distant crown makes ticking areas load the rest, the last layer is redone on resume, and Cheats > Babel > Dig the nearest tower again repairs an old one. Where the tower stands (fixed height) and the houses are unchanged: if houses still look wrong, he needs to say how.
 
+## Audit of 2.50.2 (2026-12-28, his order, lamarck2)
+
+Removed the early test structures, the coloured "ghost" pieces and the three rim heights. Every generated file stayed byte-identical. `rotate` now lives once, in `babel_floors.js`.
+
 ## Learned the hard way
 
 - Generation places blocks but **does not dig**: air in a generated piece leaves the ground. A script placing the same piece does dig.

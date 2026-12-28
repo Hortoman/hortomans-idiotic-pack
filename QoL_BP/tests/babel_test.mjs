@@ -86,6 +86,7 @@ for (let rot = 0; rot < 4; rot++) {
   const placed = []; world.structureManager = { place: (n, d, at) => placed.push([n, at.x, at.y, at.z]) };
   globalThis.__intervals = [];
   ok(B.placeTower(p) === true, "Build Babel here starts");
+  ok(B.placeTower(p) === false, "a second press while it is still loading starts nothing");
   for (const [f] of [...globalThis.__intervals]) f();
   ok(placed.length === 9 && placed.every((q) => q[2] === -64) && placed[0][1] === c.x - 32 && placed[0][3] === c.z - 32, "nine pieces, centre piece 120 blocks east");
   ok(!!B.digging(), "and the dig follows");

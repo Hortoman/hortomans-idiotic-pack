@@ -1,14 +1,12 @@
 import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { showBanner } from "./events.js";
-import { floorsTick } from "./babel_floors.js";
+import { floorsTick, rotate } from "./babel_floors.js";
 import { PIT, PIT_Y0, SEAMS, WATER } from "./babel_pit.js";
 import { graded, column, levelOf, REACH } from "./blend.js";
 
 // ---------------------------------------------------------------------------------------------------------------------
-// FOR CLAUDE: read ../HANDOFF.md and docs/BABEL.md (section "2.13.0") first. THE TOWER OF BABEL, 2.13.0 (owner 2026-12-23: "i want right now the tower to generate with the world again, and
-// the pit to load ... layer by layer from the top to the bottom, with the upper layer reflecting what was at the top at the beginning as if the sand was shifting exposing the ruins
-// underneath, also to populate the rim ... with village houses in a puebloan or early catolhutuk roof entry houses").
+// THE TOWER OF BABEL (his order: it generates with the world and the pit is dug layer by layer). Spec: .synaptic/knowledge/game/babel.md.
 //   1. WORLD GENERATION places the nine pieces (solids and jigsaws only; air is void), so the tower stands there and the pit is still ordinary ground.
 //   2. This script finds it by the gold crown, works out how the game rotated it (the two gate lanterns), loads the footprint and DIGS: layer by layer from the highest ground down,
 //      the layer above is cleared (only cells that are air in the finished tower, babel_pit.js) and the surface blocks that were on top are laid one layer lower.
@@ -26,7 +24,7 @@ const TALL = /sandstone|terracotta|stone_bricks|moss_block|gold_block|lapis_bloc
 let pending, tall, probe;
 const probeArea = (dim, p) => { const x = Math.floor(p.x / 16) * 16 - 64, z = Math.floor(p.z / 16) * 16 - 64; cmd(dim, `tickingarea add ${x} 64 ${z} ${x + 143} 64 ${z + 143} qolbabelp`); };
 const known = (p, r) => babelSites().some((s) => Math.abs(s.x - p.x) < r && Math.abs(s.z - p.z) < r);
-let dig, seq = 0;                // the one dig that is running
+let dig, placing;                // the one dig that is running; a "Build Babel here" still waiting for its ground
 
 export function babelSites() { try { const a = JSON.parse(world.getDynamicProperty(SITES) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } }
 const saveSites = (a) => { try { world.setDynamicProperty(SITES, JSON.stringify(a)); } catch (e) { warnOnce("babel-save", e); } };
@@ -39,8 +37,7 @@ const top = (dim, x, z) => { try { return dim.getTopmostBlock({ x, z }); } catch
 const overworld = () => world.getDimension("overworld");
 const near = (s, r) => world.getAllPlayers().filter((p) => { try { return p.dimension.id === "minecraft:overworld" && Math.abs(p.location.x - s.x) < r && Math.abs(p.location.z - s.z) < r; } catch { return false; } });
 
-/** Cell (x, z relative to the centre, -96..95) after the game turned the structure `r` quarter turns. */
-export const rotate = (x, z, r) => (r === 1 ? [-1 - z, x] : r === 2 ? [-1 - x, -1 - z] : r === 3 ? [z, -1 - x] : [x, z]);
+export { rotate };
 
 // ---- finding a generated tower
 export function findTower(dim, px, pz) {
@@ -156,14 +153,14 @@ export function drainBabel(player) {
   if (!s) { say(player, "§7Stand at a dug tower first."); return false; }
   if (dig) { say(player, "§7The tower is busy."); return false; }
   const topY = PIT_Y0 + PIT.length - 1;
-  dig = { s: { ...s }, queue: [], wait: 0, ready: true, job: true, drain: topY, id: ++seq };
+  dig = { s: { ...s }, queue: [], wait: 0, ready: true, job: true, drain: topY };
   areas(overworld(), s, true);
   say(player, "§7§oThe water starts to sink away.");
   return true;
 }
 export function startDig(site) {
   if (dig) return false;
-  dig = { s: { ...site }, ground: new Int16Array(192 * 192), skin: new Int16Array(192 * 192), types: [], queue: [], wait: 0, ready: false, job: false, id: ++seq };
+  dig = { s: { ...site }, ground: new Int16Array(192 * 192), skin: new Int16Array(192 * 192), types: [], queue: [], wait: 0, ready: false, job: false };
   putSite({ ...site, st: "digging" });
   areas(overworld(), site, true);
   for (const p of near(site, 160)) say(p, "§7§oThe sand under the great tower begins to move.");
@@ -309,15 +306,17 @@ export function redigBabel(player) {
 export function placeTower(player) {
   const sm = world.structureManager, dim = overworld();
   if (!sm || typeof sm.place !== "function") { say(player, "§cNo structureManager in this script API. Tell Claude this exact line."); return false; }
-  if (dig) { say(player, "§7A dig is already running."); return false; }
+  if (dig || placing) { say(player, "§7A dig is already running."); return false; }
   const s = { x: Math.round((player.location.x + 120) / 16) * 16, z: Math.round(player.location.z / 16) * 16, rot: 0 };
   areas(dim, s, true);
+  placing = true;
   say(player, "§7§oA mirage to the east...");
   let waited = 0;
   const wait = system.runInterval(() => {
     waited += 5;
     if (!loaded(dim, s) && waited < 1200) return;
     system.clearRun(wait);
+    placing = false;
     const failed = [];
     for (const role of TOWER_ORDER) {
       const { ox, oz } = areaOf(s, role);
@@ -340,7 +339,7 @@ export function whereBabel(player) {
   say(player, `§6A mighty tower: x ${best.s.x}, z ${best.s.z}, about ${Math.round(best.d)} blocks ${dir} of you.`);
 }
 
-export function babelReset() { scanned.clear(); dig = pending = tall = probe = undefined; }   // test hook
+export function babelReset() { scanned.clear(); dig = placing = pending = tall = probe = undefined; }   // test hook
 export const digging = () => dig;
 export function initBabel() {
   let first = true, n = 0;

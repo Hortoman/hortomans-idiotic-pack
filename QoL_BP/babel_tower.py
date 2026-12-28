@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Tower of Babel, REAL build (docs/BABEL.md B5 + B6 in one go, 2.2.6).  OFFLINE tool, pure Python + numpy.
-ONE master function (`master()`) turns the parameters of babel_calc.py into every block of the 192 x 192 x 384 structure
-(cells x -96..95, z -96..95, y -64..319), then `pieces()` cuts it into the 3 x 3 pieces of 64 x 384 x 64 that the ghost
-layout (babel_gen.py) already proved on paper.  babel_gen.py calls `build_tower()`.  Nothing here is tested in game.
-Palette: sandstone / terracotta / moss / gold / sea lanterns (B8 will refine).  Not built yet: north pavilion, waterfalls (B7)."""
+"""Tower of Babel, the build: pure Python + numpy, offline. `master()` turns the parameters of babel_calc.py into every block of the
+192 x 192 x 384 structure (cells x -96..95, z -96..95, y -64..319); `pieces()` cuts it into 3 x 3 pieces of 64 x 384 x 64.
+babel_gen.py calls `emit()`. Nothing here is tested in game."""
+import struct
 import sys
+from collections import deque
 import numpy as np
 import babel_calc as C
+import babel_floors as F
 import babel_gen as G
 
 X0 = 96                                   # array index = coordinate + 96
@@ -90,9 +91,9 @@ def pit(g):
             for (x, z) in ((a, rr), (a, -rr - 1), (rr, a), (-rr - 1, a)):
                 g[x + X0, z + X0, 1] = ID["cut"]
 
-def storey_masks():
+def ring_grid():
     ix = np.arange(-X0, X0); AX = np.where(ix >= 0, ix, -ix - 1)
-    return np.maximum(AX[:, None], AX[None, :]), AX            # ring r(x, z), ax (broadcast)
+    return np.maximum(AX[:, None], AX[None, :])                # ring r(x, z)
 
 RING = [(-2, -2), (-1, -2), (0, -2), (0, -1), (0, 0), (0, 1), (-1, 1), (-2, 1), (-2, 0), (-2, -1)]   # 3 x 4 outline = 10 cells = one storey
 CORE = [(-1, -1), (-1, 0)]
@@ -101,12 +102,11 @@ def toward(a, b):                                              # weirdo directio
     return {(1, 0): 0, (-1, 0): 1, (0, 1): 2, (0, -1): 3}[(dx, dz)]
 
 def tower(g):
-    R, AXarr = storey_masks()
-    ix = np.arange(-X0, X0)
+    R = ring_grid()
     for n in range(1, C.STOREYS + 1):
         y0, _, W = C.storey(n); L0 = y0 + 64; half = W // 2
         t = 3 if W >= 10 else 2
-        body = R < half; wall = body & (R >= half - t); inner = body & ~wall
+        body = R < half; wall = body & (R >= half - t)
         # --- block material
         mat = ID["brick"] if n <= 3 else ID["cut"]          # B8: the foot of the tower is stone brick
         for ly in range(L0, L0 + 10):
@@ -143,10 +143,9 @@ def tower(g):
                         xx, zz = (e, a) if sd == 0 else (a, e)
                         g[xx + X0, zz + X0, L0 + dy] = mat2
         # --- floor lamps on an 8 grid (the halls stay lit: nothing spawns), never on the stair core
-        if True:
-            for xx in range(-half + t + 2, half - t - 1, 8):
-                for zz in range(-half + t + 2, half - t - 1, 8):
-                    if abs(xx) > 4 or abs(zz) > 4: g[xx + X0, zz + X0, L0] = ID["lamp"]
+        for xx in range(-half + t + 2, half - t - 1, 8):
+            for zz in range(-half + t + 2, half - t - 1, 8):
+                if abs(xx) > 4 or abs(zz) > 4: g[xx + X0, zz + X0, L0] = ID["lamp"]
     # --- terraces / roofs: roof of storey n = floor layer of storey n+1; the strip outside the storey n+1 body is moss
     for n in range(1, C.STOREYS):
         y0, _, W = C.storey(n); _, _, W2 = C.storey(n + 1)
@@ -267,7 +266,6 @@ def gatehouse(g):
         g[x + X0, -96 + X0, G0 + 4] = ID["lamp"]
 
 def master():
-    import babel_floors as F
     g = new_grid(); pit(g); north_works(g); gatehouse(g); tower(g)
     ROOMS[:] = F.populate(sys.modules[__name__], g)
     return g
@@ -304,10 +302,9 @@ def check(g):
     stand = np.zeros(g.shape, dtype=bool)
     stand[:, :, 1:-2] = below[:, :, :-3] & air[:, :, 1:-2] & air[:, :, 2:-1]
     flat = stand.ravel(); seen = np.zeros(flat.size, dtype=bool)
-    sy = NY; sz = NZ * NY                               # strides: x = sz, z = NY, y = 1
+    sz = NZ * NY                                        # strides: x = sz, z = NY, y = 1
     start = (X0) * sz + (X0 + C.R[C.TIERS] + 1) * NY + GROUND_IDX
     assert flat[start], "the rim start cell is not standable"
-    from collections import deque
     q = deque([start]); seen[start] = True
     ymin, ymax = 10**9, -1
     steps = [dx * sz + dz * NY + dy for (dx, dz) in ((1, 0), (-1, 0), (0, 1), (0, -1)) for dy in (-1, 0, 1)]
@@ -316,8 +313,6 @@ def check(g):
         p = q.popleft(); y = p % NY
         ymin = min(ymin, y); ymax = max(ymax, y)
         xx = p // sz; zz = (p // NY) % NZ
-        for dxz, dy in ((0, -1), (0, 0), (0, 1)):
-            pass
         for k, st in enumerate(steps):
             q2 = p + st
             if q2 < 0 or q2 >= n or seen[q2] or not flat[q2]: continue
@@ -332,18 +327,16 @@ def check(g):
 
 # ---------------- cut into pieces and write ----------------
 def pieces(g):
-    ids = {}                               # palette of the written files: air, void and used blocks, in a fixed order
     out = {}
-    names = {(0, 1): "n", (1, 0): "w", (1, 2): "e", (2, 1): "s", (1, 1): "c", (0, 0): "nw", (0, 2): "ne", (2, 0): "sw", (2, 2): "se"}   # (row, col)
-    for (row, col), role in names.items():
+    for role, (row, col) in G.ROLE_RC.items():
         sub = g[col * 64:(col + 1) * 64, row * 64:(row + 1) * 64, :]       # [x, z, y]
         out[role] = np.ascontiguousarray(sub.transpose(0, 2, 1))           # [x, y, z]
     return out
 
 def jigsaw_cells(role, tag):
-    """(x, y, z, facing, name, target, pool) for the jigsaw blocks of one piece (same tree as the ghost)."""
+    """(x, y, z, facing, name, target, pool) for the jigsaw blocks of one piece (the tree in babel_gen.py)."""
     res = []
-    sides = list(G.GHOST_TREE.get(role, []))
+    sides = list(G.TREE.get(role, []))
     if role in G.PARENT_SIDE: sides.append(G.PARENT_SIDE[role])
     m = 32
     for sd in sides:
@@ -356,8 +349,6 @@ def jigsaw_cells(role, tag):
 
 def piece_bytes(arr, role, tag):
     """arr [x, y, z] of palette ids (0 = void) -> .mcstructure bytes; jigsaw blocks added at the seams (they turn into air)."""
-    import struct
-    from array import array
     sx, sy, sz = arr.shape; n = sx * sy * sz
     arr = arr.copy()
     jig = jigsaw_cells(role, tag)
@@ -390,14 +381,13 @@ def piece_bytes(arr, role, tag):
     return G.nbt_file(root)
 
 TAG = "babel"
-ROLE_RC = {"c": (1, 1), "n": (0, 1), "s": (2, 1), "w": (1, 0), "e": (1, 2), "nw": (0, 0), "ne": (0, 2), "sw": (2, 0), "se": (2, 2)}
 PIT_TOP = 110          # the highest layer the script digs (the carved air over the pit opening ends there)
 
-def pit_rects(g):
-    """Per layer Y -64..PIT_TOP: the cells that must END UP as air, as greedy rectangles (x1, z1, x2, z2) of array indexes."""
+def layer_rects(g, block_id):
+    """Per layer Y -64..PIT_TOP: the cells holding `block_id`, as greedy rectangles (x1, z1, x2, z2) of array indexes."""
     layers = []
     for ly in range(0, PIT_TOP + 64 + 1):
-        m = (g[:, :, ly] == AIRID).copy(); rects = []
+        m = (g[:, :, ly] == block_id).copy(); rects = []
         for x in range(NX):
             z = 0
             while z < NZ:
@@ -410,49 +400,27 @@ def pit_rects(g):
         layers.append(rects)
     return layers
 
-def water_rects(g):
-    """2.16.0: per layer, the water the DESIGN wants (moat, pool, waterfall lanes), so the script never seals it."""
-    out = []
-    for ly in range(0, PIT_TOP + 64 + 1):
-        m = (g[:, :, ly] == ID["water"]).copy(); rects = []
-        for x in range(NX):
-            z = 0
-            while z < NZ:
-                if not m[x, z]: z += 1; continue
-                z2 = z
-                while z2 + 1 < NZ and m[x, z2 + 1]: z2 += 1
-                x2 = x
-                while x2 + 1 < NX and m[x2 + 1, z:z2 + 1].all(): x2 += 1
-                m[x:x2 + 1, z:z2 + 1] = False; rects.append((x, z, x2, z2)); z = z2 + 1
-        out.append(rects)
-    return out
-
 def pit_js(g):
-    seams = {role: [[x, y - 64, z] for (x, y, z, *_r) in jigsaw_cells(role, TAG)] for role in ROLE_RC}
-    body = ",\n".join('"' + "".join("%02x%02x%02x%02x" % r for r in layer) + '"' for layer in pit_rects(g))
-    import json
+    seams = {role: [[x, y - 64, z] for (x, y, z, *_r) in jigsaw_cells(role, TAG)] for role in G.ROLE_RC}
+    def hexed(block_id): return ",\n".join('"' + "".join("%02x%02x%02x%02x" % r for r in layer) + '"' for layer in layer_rects(g, block_id))
     return ("// GENERATED by babel_tower.py (2.13.0). Do not edit by hand.\n"
             "// PIT[i] = the cells of layer Y PIT_Y0 + i that are air in the finished tower: 8 hex digits per rectangle (x1 z1 x2 z2), 0..191 = cell + 96.\n"
             "// SEAMS = the jigsaw block of every piece as [local x, world Y, local z] (cleared after a script placement).\n"
-            "export const PIT_Y0 = -64;\nexport const SEAMS = " + json.dumps(seams, separators=(",", ":")) + ";\nexport const PIT = [\n" + body + "];\nexport const WATER = [\n" + ",\n".join('"' + "".join("%02x%02x%02x%02x" % r for r in layer) + '"' for layer in water_rects(g)) + "];\n")
+            "export const PIT_Y0 = -64;\nexport const SEAMS = " + G.json.dumps(seams, separators=(",", ":")) + ";\nexport const PIT = [\n" + hexed(AIRID) + "];\nexport const WATER = [\n" + hexed(ID["water"]) + "];\n")
 
-def emit(tag):
-    """2.13.0: the nine pieces WORLD GENERATION places (solids and jigsaws only: air is left as void, so the pit stays ordinary ground until scripts/babel.js digs it)."""
+def emit():
+    """The nine pieces WORLD GENERATION places (solids and jigsaws only: air stays void, so the pit is ordinary ground until scripts/babel.js digs it)."""
     g = master()
     proof = check(g)
     print("floors proven walkable:", check_floors(g), "rooms")
     solids = g.copy(); solids[solids == AIRID] = 0
     for role, arr in pieces(solids).items():
-        G.write("structures/qol/%s_%s.mcstructure" % (tag, role), piece_bytes(arr, role, tag))
-    import babel_floors as F
-    with open("scripts/babel_rooms.js", "w") as fh:
-        fh.write(F.js(ROOMS)); fh.write("export const PAVILION_CHEST = [-7, -93];   // the gatehouse chest, relative to the tower centre, at the rim height\nexport const GATE = [0, -96];            // the outside gate: the row in front of it (x, z relative to the tower centre)\n")
-    with open("scripts/babel_pit.js", "w") as fh: fh.write(pit_js(g))
-    print("emitted", tag, "storeys", C.STOREYS, "height", NY, "proof", proof)
+        G.write("structures/qol/%s_%s.mcstructure" % (TAG, role), piece_bytes(arr, role, TAG))
+    G.write("scripts/babel_rooms.js", F.js(ROOMS) + "export const PAVILION_CHEST = [-7, -93];   // the gatehouse chest, relative to the tower centre, at the rim height\nexport const GATE = [0, -96];            // the outside gate: the row in front of it (x, z relative to the tower centre)\n", "w")
+    G.write("scripts/babel_pit.js", pit_js(g), "w")
+    print("emitted storeys", C.STOREYS, "height", NY, "proof", proof)
 
-if __name__ == "__main__" and "--emit" in sys.argv:
-    emit(sys.argv[sys.argv.index("--emit") + 1])
-elif __name__ == "__main__":
+if __name__ == "__main__":
     g = master()
     print("master grid built;", "cells:", g.size, "non-void:", int((g != 0).sum()))
     print("real-block proofs: (reachable columns from the rim, lowest standing Y) =", check(g))

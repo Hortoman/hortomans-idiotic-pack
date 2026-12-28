@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tower of Babel (docs/BABEL.md): the master model as PARAMETERS, with proofs.  Pure Python, no game.
+"""Tower of Babel : the master model as PARAMETERS, with proofs.  Pure Python, no game.
 Run:  python3 babel_calc.py                 the COMPACT scale (the default plan)
       python3 babel_calc.py --scale grand   the big scale (about 254 wide, close to the generation limit)
       python3 babel_calc.py --e 2           try another pit growth per tier (the proof says what breaks)
@@ -7,7 +7,7 @@ The NUMBERS are not sacred (the user: "exact numbers not important"); the ARCHIT
 parameter here, rerun, and every derived number and proof follows.  Nothing here is tested in game.
 Coordinates: X/Z centred on the structure centre (cells -N..N-1, "ring" = distance from the centre),
 Y absolute (-64..319), ground at 64."""
-import os, sys
+import sys
 from collections import deque
 
 SCALES = {
@@ -21,10 +21,8 @@ E = int(sys.argv[sys.argv.index("--e") + 1]) if "--e" in sys.argv else 3     # p
 
 # ---- vertical (fixed by the game) ----
 Y_MIN, Y_MAX = -64, 319
-GROUND = int(os.environ.get("BABEL_RIM", "64"))     # 2.3.0: the rim height (64 / 88 / 112 = the three terrain variants); the pit ALWAYS reaches the world floor (Y -64, bedrock)
-STOREYS, STOREY_H, CROWN_H = int(os.environ.get("BABEL_S", "38")), 10, 4      # 2.3.0: BABEL_S = 38 / 36 / 34 storeys for the three terrain variants (rim 64 / 84 / 104)
-if scale == "compact" and STOREYS != 38:                    # same top width (8) with fewer storeys: more 2-steps
-    _n = STOREYS - 1; _a = 44 - _n; P["insets"] = [2] * _a + [1] * (_n - _a)
+GROUND = 64                                        # the rim height; the pit ALWAYS reaches the world floor (Y -64, bedrock)
+STOREYS, STOREY_H, CROWN_H = 38, 10, 4
 TIERS = 13                                         # 12 of 10 layers + 1 of 8: 128 layers, Y -64..63
 LIMIT = 128                                        # jigsaw: structure must stay within +-128 of its start piece
 
@@ -42,10 +40,8 @@ def storey(n):                                     # n 1..38 -> (y0, y1, width)
 # ---- pit ----
 MOAT, QUAY = 5, 3
 BASE_HALF = P["B"] // 2 + MOAT + QUAY              # open half width at the pit floor
-DEPTH = GROUND - Y_MIN                             # 128 / 152 / 176 layers from the pit floor to the rim
-if DEPTH == 128: TIER_H = [10] * 12 + [8]          # the original 2.2.x pit
-else: TIER_H = [DEPTH // TIERS + (1 if k < DEPTH % TIERS else 0) for k in range(TIERS)]   # steeper: every tier rises 11-14 instead of 10, same footprint
-assert sum(TIER_H) == DEPTH
+TIER_H = [10] * 12 + [8]
+assert sum(TIER_H) == GROUND - Y_MIN
 ybot = {k: Y_MIN + sum(TIER_H[:k - 1]) for k in range(1, TIERS + 1)}
 MOAT_BED = 1                                       # 2.2.6: tier 1 stands one layer higher so the moat (water, 1 deep) sits BELOW the quay: bed at the world floor -64, quay floor -63
 walk = {k: ybot[k] + 1 for k in ybot}; walk[1] += MOAT_BED; walk[TIERS + 1] = GROUND

@@ -1,6 +1,5 @@
 // T25: the zoo shows every animal, item, block and food of the pack, boxed in glass; a stale zoo_data.js fails here.
 import { readFileSync, readdirSync } from "node:fs";
-import { __subs } from "@minecraft/server";
 import { World, mkPlayer } from "./world_mock.mjs";
 import { world, system } from "@minecraft/server";
 const { ZOO } = await import("./scripts/zoo_data.js");
