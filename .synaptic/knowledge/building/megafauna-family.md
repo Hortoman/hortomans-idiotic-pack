@@ -20,7 +20,7 @@ tags: [building, mobs, megafauna]
 | **Whollydooleya** | makes a scandal | screams, and the whole group comes | carrying a pup home; an adult never tames | not ridden: with a bone you send the pack | screams at everything |
 | **Palorchestes** | digs for its food | robs your garden | going into its burrow without a light, and letting it steal a root from your bag | dig a 3x3 tunnel in soft ground | ruins your lawn |
 | **Giant pangolin** | closes, and nobody opens it | a ball that cuts whoever hits it | giving it an ant larva with your back against the ball: it closes again **with you inside** | **roll like a motorbike**, jump, tongue bugs from 8 blocks | closes late, one foot left out |
-| **Giant echidna** | sinks, and pricks | only its big spines show; on stone it lies flat and raises them | waiting for its nose, then a spider eye | not ridden: told to wait, it is a trap | its bottom stays out |
+| **Giant echidna** | sinks, and pricks | only its big spines show; on stone it lies flat and raises them | crouching by the hole until its nose comes out with a bubble, then a spider eye | not ridden: told to wait, it is a trap | its bottom stays out |
 
 Three armoured ones, three verbs: the Diprotodon **pushes**, the echidna **sinks**, the pangolin **closes**. Told to wait beside a chest, the pangolin curls round it: nobody opens it, and honey inside does not smell.
 
@@ -95,7 +95,7 @@ Loners know each other **by what they leave, never by meeting**: only one has to
 
 ## Colours and sizes
 
-One body, one texture per colour, drawn at birth: **four colours each, three adult sizes, and an opal one, 1 in 256**. Another family can have a rare coat of its own. Colour and size are drawn apart. The young take a parent's colour. Colour changes nothing but the look. Size changes the body it bumps with, not its numbers: those belong to its [tier](mob-ranks.md). **The giant pangolin also has three forms** (broad plates, pine cone, polished), so 36 looks from one set of bones: cheap when the signature is one part repeated many times. Each form is its own geometry, picked by variant, and needs its own textures. The owner agrees to different bodies in one species (2026-12-28). For small changes, [pieces that show or hide](mob-ranks.md) are cheaper: the Whollydooleya's wounds work that way. The pack's [variants](piece-variants.md) do the colours; sizes go through the growth script, which already sets the scale.
+One body, one texture per colour, drawn at birth: **four colours each, three adult sizes, and an opal one, 1 in 256**. Another family can have a rare coat of its own. Colour and size are drawn apart. The young take a parent's colour. Colour changes nothing but the look. Size changes the body it bumps with, not its numbers: those belong to its [tier](mob-ranks.md), where each animal also has a proposed class. **The giant pangolin also has three forms** (broad plates, pine cone, polished), so 36 looks from one set of bones: cheap when the signature is one part repeated many times. Each form is its own geometry, picked by variant, and needs its own textures. The owner agrees to different bodies in one species (2026-12-28). **The giant echidna has forms and pieces**: needles, thorns or crest, and on any of them a broken or bald flank, a crest on the neck, a white tuft. 432 looks from 15 textures. For small changes, [pieces that show or hide](mob-ranks.md) are the cheap way: the Whollydooleya's wounds work like that. The pack's [variants](piece-variants.md) do the colours; sizes go through the growth script, which already sets the scale.
 
 ## Balance
 
@@ -105,7 +105,7 @@ One body, one texture per colour, drawn at birth: **four colours each, three adu
 - **A small push where the land falls short:** a flower wood with no nest gets one. Once per region, only on wild land nobody has seen.
 - **Later:** one small record per region (flowers, trees, prey, ants), moved a little each day by their traces, that slightly changes who turns up. Only after three of them have been played.
 
-**A home where it all fits, wanted:** redwood valleys. Giants with hollow feet on the slopes, nests at the edge, a stream and the herd's path below. A favourite place, not a condition. Whether the game lets a pack add it without experiments is not known; plan B is to grow the giants in the old growth taiga.
+**A home where it all fits, begun:** the redwood valley. Giants with hollow feet on the slopes, perches on dead stumps, fallen trunks, ferns and fog. A first version exists as a pack of its own, and the official server grows it **without experiments**: [tools/redwood](../../../tools/redwood/README.md). Still to do: the edge with nests, the meadow with the herd's path. A favourite place, not a condition.
 
 **The owner's idea, a dry outback** for this family alone, with termite mounds, and two hunters of his own design (*Varanus priscus*, *Quinkana*). These animals only say `prey` and leave paths that end at water; a hunter at the shore needs to know nothing else.
 
@@ -150,6 +150,6 @@ Take one animal out and the rest must still work: without a burrow, a Whollydool
 
 ## If he orders it
 
-Diprotodon, Palorchestes, Megatherium, Whollydooleya, Thylacoleo: the burrows must exist before anybody can live in them, and climbing is the hardest part. The giant pangolin can move up: only the rolling needs a test first. The echidna fits anywhere, after its science sheet. One at a time, with the [mob recipe](mob-recipe.md); the next starts when he has played the last. Ask the designer for the full design and the models first.
+Diprotodon, Palorchestes, Megatherium, Whollydooleya, Thylacoleo: the burrows must exist before anybody can live in them, and climbing is the hardest part. The giant pangolin can move up: only the rolling needs a test first. The echidna fits anywhere and is the smallest job: a good first one. One at a time, with the [mob recipe](mob-recipe.md); the next starts when he has played the last. **The models of all seven are here**, with the order of work: [tools/megafauna](../../../tools/megafauna/README.md).
 
 **Not known:** how the mounts feel, the camera on ceilings, how many animals a phone can take, and several of the new rituals (coming down behind you, stealing from a bag, closing round you, rolling with you inside). What the real animals were like, and what we invented: [science](../science/_index.md).

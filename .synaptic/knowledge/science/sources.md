@@ -30,6 +30,9 @@ The list for **finding** things. What one animal's facts rest on is in its own s
 | Samuel Arman, Gavin Prideaux | claw marks and dens | Thylacoleo |
 | Christine Janis | how it killed, sceptical | Thylacoleo |
 | Michael Archer, Suzanne Hand | Riversleigh fossils, the tooth | Whollydooleya |
+| Ludwig Glauert | Mammoth Cave, 1910 to 1914; plates with their scale | Giant echidna |
+| Peter Murray | fossil echidnas, bone by bone | Giant echidna |
+| Peggy Rismiller | wild short-beaked echidnas: trains, spines, young | Giant echidna |
 | David Pemberton, Menna Jones | wild devils: fights, scars, growth | Whollydooleya |
 
 ## Sites
@@ -37,9 +40,11 @@ The list for **finding** things. What one animal's facts rest on is in its own s
 | Site | Gives | Note |
 |---|---|---|
 | [Europe PMC](https://europepmc.org/), [PMC](https://pmc.ncbi.nlm.nih.gov/) | whole free papers | start here |
-| [Archive.org](https://archive.org/) | old descriptions with plates, out of copyright | and saved copies of dead links |
+| [Archive.org](https://archive.org/) | old descriptions with plates, out of copyright | and saved copies of dead links; also whole volumes of society journals from the 1970s: look for the **volume**, not for the paper |
 | [Australian Museum](https://australian.museum/learn/australia-over-time/extinct-animals/) | good short pages, its own journal in PDF | |
-| [Western Australian Museum](https://museum.wa.gov.au/) | fossil pages, mounts | |
+| [Western Australian Museum](https://museum.wa.gov.au/) | fossil pages, mounts, and its *Records* in PDF since 1910 | |
+| [University of Tasmania](https://eprints.utas.edu.au/) | the Royal Society of Tasmania's papers, whole | |
+| [Flinders, Virtual Museum of Palaeontology](https://sites.flinders.edu.au/vamp/) | real Australian fossils to turn round on screen | |
 | [Wikimedia Commons](https://commons.wikimedia.org/) | skeleton photos and art, licence written on each | read the licence of **each** file |
 | [Tetrapod Zoology](https://tetzoo.com/) | one zoologist's reviews, sceptical of drawings | second-hand, but names its sources |
 | [Zenodo](https://zenodo.org/) | open copies of papers and figures | had one that Museums Victoria refuses |
@@ -50,7 +55,7 @@ The list for **finding** things. What one animal's facts rest on is in its own s
 | [KNAW library, Amsterdam](https://dwc.knaw.nl/) | old Dutch academy papers in English, Dubois among them | refused my downloads: ask web.archive.org for the same address |
 | Wikipedia | a list of papers to go and read | wrong at least once: see the Diprotodon's foot |
 
-Refuse automatic downloads, open them by hand: core.ac.uk, ResearchGate, rssa.org.au, Museums Victoria, CSIRO journals, Wiley, Royal Society.
+Refuse automatic downloads, open them by hand: core.ac.uk, ResearchGate, Taylor & Francis (even its free papers), rssa.org.au, Museums Victoria, CSIRO journals, Wiley, Royal Society.
 
 ## Artists
 
@@ -67,3 +72,5 @@ For taste: shape, coat, colour, how a face reads. Never proof, never copied here
 | [Gabriel Ugueto](https://www.thesoundofevolution.com/en/post/megatherium-americanum) | short coat, hands carried right | |
 | [R. Bruce Horsfall](https://commons.wikimedia.org/wiki/File:Megatherium_americanum.jpg) | the Megatherium on four legs and standing, 1913, free | coat too shaggy |
 | [Peter Schouten](https://lens.monash.edu/this-unique-ancient-megabeast-had-perpetually-bent-elbows/) | posture, claws at work, painted fur | trunk on Palorchestes, now doubted |
+| [Alex Uchytel](https://commons.wikimedia.org/wiki/File:Zaglossus_hacketti_A6_digital.jpg) | the giant echidna walking: hump, bare beak, legs like posts | few spines: one of two fair choices |
+| [CABAH, an Australian research centre](https://commons.wikimedia.org/wiki/File:Giant_Echidna_%28Zaglossus_hacketti%29.png) | the giant echidna from the front, fur parting round each spine | the same choice |

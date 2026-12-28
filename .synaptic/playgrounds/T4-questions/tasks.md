@@ -27,6 +27,14 @@ What he wants:
 - [x] T4.5 Solifuge, tamed by throwing it meat (my choice): A* keep · B another way · **A, keep** (2026-12-27)
 - [x] T4.6 Guns, my choices: A* keep both · B another shotgun recipe · C alien shots should hurt more than half a heart · **A, keep both** (2026-12-27)
 
+From the megafauna's designer, for the next test (2026-12-28). Nothing is built until he answers:
+
+- [ ] T4.14 [Classes](../../knowledge/building/mob-ranks.md) (filler, helper, mount, star, icon) say how much work each animal deserves. The design has a row for each: A* use it, I sort the other animals and show you · B change it, he says what · C no classes
+- [ ] T4.15 Where the seven megafauna go: A* four stars (Diprotodon, Megatherium, Thylacoleo, pangolin), Palorchestes a mount, Whollydooleya and echidna helpers · B he moves some, by name · C all stars
+- [ ] T4.16 [Tiers](../../knowledge/building/mob-ranks.md), regular to perfect (1 in 100), more health and one thing of its own: A* try it on the mantis and the kangaroo · B other names or chances first · C no tiers
+- [ ] T4.17 The [megafauna](../../../tools/megafauna/README.md): A* first a small pack apart with seven spawn eggs, only to see them · B straight to one finished animal, the echidna · C not now
+- [ ] T4.18 The [redwood valley](../../../tools/redwood/README.md): A* he opens it in a new world and then decides · B into the pack at once · C not now
+
 Not to be asked:
 
 - [ ] T4.7 A Christian has no way to stop being one. He said he will decide it: wait
@@ -34,6 +42,7 @@ Not to be asked:
 
 ## Log
 
+- L5 [2026-12-28] T4.14 to T4.18 added from outside this repo, with the megafauna's models and the redwood valley. Waiting for the next test.
 - L4 [2026-12-27] T4.2: he named the picture in the form. It is not in the repository (removed with the others in 2.21.0), so I asked him to attach it in chat. Add it when it arrives; do not dig it out of history.
 
 - L1 [2026-12-26] Collected from the old `TODO.md` and `HANDOFF.md`.

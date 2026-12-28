@@ -40,7 +40,12 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 - **Boxes written by a script:** x runs the other way, so mirror x and write a turn (a, b, c) as (-a, -b, c), order Z, Y, X. With uv for each face, `down` is turned compared with box uv: look at the animal from below.
 - **Many thin parts that only lean** (scales, plates, spines): write each as a turned box, `pivot` and `rotation` on the cube, inside the bone that carries it. The giant pangolin needs 59 bones and not 198. Same signs as a bone. Checked with an independent reader of the format, not in the game; `qol_chainsword.geo.json` already has turned boxes.
 
+- **Sinking or rising in a film:** move the root bone. A shift added only by whoever draws the picture is lost on export. The collision box never follows a film.
+
 **World**
+- **A biome of our own appears without experiments** (official server 1.26.71, 2026-12-28), in land nobody has visited. `minecraft:replace_biomes` wants full names, `minecraft:taiga`; one wrong name throws the whole biome away and the log names only the first. A low `noise_frequency_scale` gives big patches. How: [redwood valley](../../../tools/redwood/README.md).
+- A tree bigger than a vanilla one: `structure_template_feature`, five blocks of trunk below the ground, and `block_intersection` with the blocks it may touch, so trees never stand in each other or in water.
+- `getTopmostBlock` does not see leaves.
 - Generated structures do not dig: air leaves the ground. New structures need new chunks. `/locate` does not find them.
 - Scripts can only build in loaded chunks: ticking areas first.
 - A powered iron trapdoor stands upright: shut.

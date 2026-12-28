@@ -12,29 +12,29 @@ Why each thing is so: [the sheet](giant-pangolin.md). 1 block = 1 m = 16 px.
 
 ## Body
 
-"Real" is 2.5 m long. **Build that × 1.25: licence**, so that a rider fits; the known animal was still growing, so part of it may be true.
+"Real" is 2.5 m long. **Build that × 1.5: licence** (1.25 at first, then 1.2 more, asked for on 2026-12-28), so that a rider fits; the known animal was still growing, so part of it may be true.
 
 | | Real | **Build** | From |
 |---|---|---|---|
-| Whole length, along the body | 40 | **50** | published estimate |
-| Tail | 18 | **22** | 45 %, as in the Sunda pangolin |
-| Nose to root of the tail | 22 | **28** | the rest |
-| Hip joint above the ground | 8 | **10** | my sum (a) |
-| Back over the hips | 10 | **13** | (a) + half a body |
-| Top of the hump | 12 | **15** | guess |
-| Back over the shoulder | 9 | **11** | guess: forearm shorter than shin, 115 against 245 mm |
-| Body, wide x deep | 6 x 6 | **7 x 7** | my sum, from 100 kg (b) |
-| Head, long x deep | 5 x 3 | **6 x 3**, tip 1.5 | guess; only fragments known |
-| Hand, wide | 2 | **2.5** | five hand bones, the middle one 16.5 mm broad |
-| Middle claw, long | 1.5 to 2 | **2.5** | bone 80 mm + horn (guess) |
-| Hind foot, long x wide | 3 x 2 | **3.5 x 2.5** | heel 72 mm + foot bone 49 + toes (guess) |
-| Tail, wide at root / tip | 5 / 1.5 | **6 / 2** | guess |
-| Standing up, top of the head | 25 | **31** | hip + trunk at 65°, guess |
+| Whole length, along the body | 40 | **60** | published estimate |
+| Tail | 18 | **26.4** | 45 %, as in the Sunda pangolin |
+| Nose to root of the tail | 22 | **33.6** | the rest |
+| Hip joint above the ground | 8 | **12** | my sum (a) |
+| Back over the hips | 10 | **15.6** | (a) + half a body |
+| Top of the hump | 12 | **18** | guess |
+| Back over the shoulder | 9 | **13.2** | guess: forearm shorter than shin, 115 against 245 mm |
+| Body, wide x deep | 6 x 6 | **8.4 x 8.4** | my sum, from 100 kg (b) |
+| Head, long x deep | 5 x 3 | **7.2 x 3.6**, tip 1.8 | guess; only fragments known |
+| Hand, wide | 2 | **3** | five hand bones, the middle one 16.5 mm broad |
+| Middle claw, long | 1.5 to 2 | **3** | bone 80 mm + horn (guess) |
+| Hind foot, long x wide | 3 x 2 | **4.2 x 3** | heel 72 mm + foot bone 49 + toes (guess) |
+| Tail, wide at root / tip | 5 / 1.5 | **7.2 / 2.4** | guess |
+| Standing up, top of the head | 25 | **37.2** | hip + trunk at 65°, guess |
 
 - (a) shin 245 + thigh about 290 (guess: none is whole) = 535, × 0.85 for the bend, + 65 for the foot = 0.52 m.
 - (b) a trunk 1.05 m long and 0.35 across, both ways, is about 0.1 m³.
 
-Built, it stands almost two blocks high: **it looks the player in the eye.** That is its pose.
+Built, it stands 2.3 blocks high: **it looks at the player from a little above.** That is its pose.
 
 **Silhouette, in this order:**
 1. **A pine cone with a slope at each end:** hump in the middle, head and tail lower than the back.
@@ -53,25 +53,25 @@ Built, it stands almost two blocks high: **it looks the player in the eye.** Tha
 
 ## Walk
 
-No prints, so nothing is known. For the built size, by Alexander's formula, hip 0.65 m; made for upright legs, so real steps were probably shorter.
+No prints, so nothing is known. For the built size, by Alexander's formula, hip 0.78 m; made for upright legs, so real steps were probably shorter.
 
 | Speed, blocks a second | When | One stride, blocks | Seconds for the four feet |
 |---|---|---|---|
-| 0.5 | nose down, feeding | 0.6 | 1.1 |
-| 1 | **its own pace**, my guess | 0.9 | 0.9 |
-| 2 | hurrying | 1.3 | 0.65 |
-| 4.3 | a player walking; **licence**, with a rider | 2 | 0.5 |
+| 0.5 | nose down, feeding | 0.65 | 1.3 |
+| 1 | **its own pace**, my guess | 1 | 1 |
+| 2 | hurrying | 1.5 | 0.75 |
+| 4.3 | a player walking; **licence**, with a rider | 2.3 | 0.55 |
 
-- Tie the animation to distance: walk, 0.9 blocks a cycle; hurry, 1.3; ridden, 2.
+- Tie the animation to distance: walk, 1 block a cycle; hurry, 1.5; ridden, 2.3.
 - Nose sweeps left and right just over the ground. The tail does not drag: tip one pixel up.
 - **Stops, stands up:** hips stay, chest rises in half a second, tail flat behind as a prop, hands meet. Sniffs, twice. Down again slowly.
 
 ## Closing and rolling (licence, except that relatives curl up)
 
 - **Closes in 0.4 s:** head to belly, arms and legs in, tail over the face, last. Then all scale bands open a little and shut: that is the sound.
-- **Safe with a rider: 24 px across** (1.5 blocks), hollow. A crouching player is 1.5 high. By weight alone the real ball would be 10 to 12 px.
+- **Safe with a rider: 27 px across** (1.7 blocks) without its plates, hollow; with them 2 to 2.2 (pine cone 2.5), so **it no longer passes under a gap of 2 blocks** unless its collision box is smaller than its picture. To test. A crouching player is 1.5 high. By weight alone the real ball would be 10 to 12 px.
 - It does not have to be the same cubes: **swap to a ball model** at the end of closing. Broad scales in seven or eight rings, the tail as a band across it, tip and one claw showing, so that nobody takes it for a stone.
-- **Rolling:** turn by distance, never by the clock. 24 px across is 4.7 blocks a turn: 76 degrees a block, two turns a second at 10 blocks a second.
+- **Rolling:** turn by distance, never by the clock. 27 px across is 5.3 blocks a turn: 68 degrees a block, almost two turns a second at 10 blocks a second.
 - Leans up to 25 degrees in a bend. In a jump it keeps turning. Landing: flattens 2 px for two frames, scales rattle.
 - The seat must not hang from the bone that turns.
 
@@ -114,7 +114,7 @@ Three previews to choose from, one body, 2 units per px, built at the "Build" co
 
 - **Every plate is a box turned on its own hinge**, so the edges really stand off. In the game that is a rotated box, not a bone.
 - **Heavy:** the family so far uses 239 to 288 boxes each. Trim the chosen one (plates hidden under others, inner legs) before exporting.
-- The ball is a second model, about 1.5 blocks across, with the tail wrapped over it only in C. The change from animal to ball is not drawn.
+- The ball is a second model, about 1.7 blocks across, plates apart, with the tail wrapped over it only in C. The change from animal to ball is not drawn.
 - Claws fold under the palm when it walks and open when it stands. Skull, footprint and young: next section.
 
 ## Chosen look (2026-12-28)

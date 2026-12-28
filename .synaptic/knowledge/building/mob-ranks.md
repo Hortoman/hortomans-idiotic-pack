@@ -8,7 +8,7 @@ tags: [building, mobs, game]
 
 # Class, tier, looks
 
-**State: ideas of the owner and the designer of the megafauna, talked over on 2026-12-28 and put in order here. Not ordered: do not build it unless the owner says so.** Lines marked *(proposal)* are neither's words.
+**State: ideas of the owner and the designer of the megafauna (2026-12-28), with a first design to work on: classes with their contents, tiers with numbers, a place for each animal. Not accepted by the owner yet, and not ordered: do not build it unless he says so.** The numbers and the places are proposals; "his words" marks what he said.
 
 Three things that are easy to mix up:
 
@@ -22,32 +22,74 @@ Three things that are easy to mix up:
 
 ## Class
 
-Names are for work only, so none says "rare": how often an animal appears is another matter.
+**First design (2026-12-28), to be accepted, changed or bettered by the owner.** Names are for work only, so none says "rare": how often an animal appears is another matter. The class says **what we owe the animal**; an animal that has less than its row is unfinished, one that has more is in the wrong class.
 
-| Class *(names: proposal)* | What it is | For example | Tiers? |
-|---|---|---|---|
-| **Filler** | alive, no use | trilobite *(proposal)* | no |
-| **Helper** | one simple use | pelican, kangaroo | yes |
-| **Mount** | a plain ride | solifuge *(proposal)* | yes |
-| **Star** | many abilities, harder to tame, strong | mantis (big damage, high and double jump, a leaping attack), scorpion (great health, turns shots away, grab, poison) | yes |
-| **Icon** | the most worked of all, like the two on the box of a game | Baryonyx, Therizinosaurus | no: it is born perfect |
+| Class | What it is | Tamed, it can | Taming | In the wild | Health · damage, adult | Tiers |
+|---|---|---|---|---|---|---|
+| **Filler** | alive, no use | nothing | no | walks about, one habit | up to 20 · 0 to 4 | no |
+| **Helper** | one simple use, on foot | **1** thing | food, or one kind gesture | one habit you can read | 20 to 40 · 0 to 6 | yes |
+| **Mount** | a plain ride | carry you, and **1** more | food, or one simple condition | one attack with a warning | 40 to 70 · 3 to 12 | yes |
+| **Star** | many abilities, harder to tame, strong | carry you, and **3 or 4** more | a small ritual that teaches its main move | a warning, an answer you can learn, a price for failing | 45 to 140 · 6 to 20 | yes |
+| **Icon** | the most worked of all, like the two on the box of a game | **5 or 6**, some only with its pair | a story in several stages | changes how the others behave around it | above the stars | no: it is born perfect |
 
-- The owner meant mantis and scorpion as stars and feels they stopped halfway. The class says what is missing.
+- **Health and damage are a hint, abilities are the rule.** The ranges come from the pack as it is (30 to 100 health, 4 to 14 damage) and the megafauna's own numbers.
+- **Few stars.** A star costs about four helpers of work. A new family: at most one star for every helper or mount, or none gets finished.
+- The owner meant mantis and scorpion as stars and feels they stopped halfway. The table says what is missing: a ritual, and one or two abilities.
 - **The two icons are a pair:** each full of abilities, and the two complete each other. Each must still be worth it alone. Today neither can be tamed or ridden, so this is a new design and not a retouch.
+
+**Where each would go** *(proposal; the owner has the last word on every row)*
+
+| | Class | Why |
+|---|---|---|
+| Diprotodon | star | carries, charges, plugs a door, follows grudges |
+| Megatherium | star | combs, tears, fells, holds a gate |
+| Thylacoleo | star | climbs, hides, drops, pins |
+| Giant pangolin | star | rolls, jumps, keeps safe, tongue |
+| Palorchestes | mount | one great thing, the tunnel, and finding what is buried |
+| Whollydooleya | helper, the largest of them | never ridden: it guards. Its wounds make it look like more |
+| Giant echidna | helper | never ridden: a trap that waits, and spines |
+| Mantis, scorpion | star | his words |
+| Solifuge | mount | plain and good |
+| Pelican, kangaroo | helper | his words |
+| Trilobite | filler | |
+| Baryonyx, Therizinosaurus | icon | his words |
+| All the others | to sort | ten minutes with the table, by him |
 
 ## Tier
 
-Working names: **regular, great, epic, perfect**. Better names are welcome.
+Working names: **regular, great, epic, perfect**. Better names are welcome. **First design (2026-12-28), same state as the classes.**
 
-| *(numbers: proposal)* | Regular | Great | Epic | Perfect |
+| | Regular | Great | Epic | Perfect |
 |---|---|---|---|---|
-| Chance | 75 % | 18 % | 6 % | 1 % |
+| Chance in the wild | 75 % | 18 % | 6 % | 1 % |
 | Health | x1 | x1.15 | x1.35 | x1.6 |
 | Damage | x1 | x1.1 | x1.2 | x1.3 |
+| **Its own number** (next table) | base | a bit | more | the most |
 
-- **Damage grows less than health, and a surprise never kills from full health** *(proposal)*. A hidden cat that drops for 16 would do 21 as a perfect one, and a player has 20: cap such blows at 18.
-- **Tier is not in the coat.** A plain brown one may be perfect. So something else must tell: its tier beside the name when you tap a tamed one, and in the wild a small thing it does *(proposal)*.
-- Open: do the young inherit it? That is what would make breeding worth it.
+**Why its own number:** health and damage say nothing about an animal that does not fight. So each has one more thing that grows, and only one. It never opens an ability: a regular one can do everything a perfect one can.
+
+| | Health | Damage | Its own number |
+|---|---|---|---|
+| Diprotodon | 120 · 138 · 162 · 192 | 10 · 11 · 12 · 13 | seconds of charge: 6 · 7 · 8 · 10 |
+| Megatherium | 140 · 161 · 189 · 224 | 20 · 22 · 24 · 26 | seconds between blows: 3 · 2.8 · 2.5 · 2.2 |
+| Thylacoleo | 45 · 52 · 61 · 72 | bite 7 · 8 · 8 · 9 | pins what has up to 40 · 45 · 50 · 60 health |
+| Giant pangolin | 60 · 69 · 81 · 96 | cut 4 · 4 · 5 · 5 | rolling, blocks a second: 10 · 10.4 · 10.8 · 11.2 |
+| Palorchestes | 70 · 81 · 95 · 112 | 12 · 13 · 14 · 16 | hard blocks before it is hungry: 64 · 80 · 96 · 128 |
+| Whollydooleya | 30 · 35 · 41 · 48, and 3 per wound | 5 · 6 · 6 · 7 | blocks of territory: 24 · 27 · 30 · 36 |
+| Giant echidna | 40 · 46 · 54 · 64 | prick 3 · 3 · 4 · 4 | spines a brushing: 1 · 1 · 2 · 3 |
+| Mantis, today's numbers | 64 · 74 · 86 · 102 | 12 · 13 · 14 · 16 | height of the jump: to pick |
+
+- **A surprise never kills from full health.** The Thylacoleo's drop, 12 to 16, would do 21 as a perfect one, and a player has 20: such blows stop at 18.
+- **Tier is not in the coat.** A plain brown one may be perfect. What tells: **tamed**, the word before its name when you tap it. **Wild**, a habit: resting, it gives its call once, twice, three or four times, with a small puff of breath each time for whoever plays without sound. You learn to stop and count.
+- **The young can beat their parents.** A child takes the tier of one parent, by luck; then 1 in 10 goes one step up and 1 in 10 one step down. Starting from the best two of four wild ones and always breeding the best two, the first perfect one comes after about 18 births (half the time; 9 times in 10 within 43). Simulated, not played. One wild one in a hundred is perfect: walking and breeding are both a way.
+- **Animals already in a world are regular.** Nobody loses anything.
+
+## How to try it, small
+
+1. **Two animals that exist today:** the mantis (star) and the kangaroo (helper). No new models, no megafauna needed.
+2. A property `qol:tier`, 0 to 3, rolled once at birth, beside `qol:stage`. The table above goes in one file; `make_growth.py` writes the health of each pair.
+3. Show the word on tapping a tamed one. The wild call comes after, if the first part is liked.
+4. He plays with both. Then decide: names, chances, the rest of the animals.
 
 ## Looks
 
@@ -62,6 +104,7 @@ Working names: **regular, great, epic, perfect**. Better names are welcome.
 | Looks | multiply: 3 places with 3 options are 27 | add: 3 forms are 3 |
 | Textures | one per coat | one per coat **and** form |
 | First case | the Whollydooleya's war wounds, 216 faces | the giant pangolin, 3 forms, in the [megafauna](megafauna-family.md) |
+| Both at once | the giant echidna: 12 mixes of pieces (flank whole, broken or bald; a crest on the neck; a white tuft) | on each of its 3 forms |
 
 **Try pieces first** *(proposal)*; a form only when the change is everywhere. The game hides bones, not boxes, so **a piece needs a bone of its own**. Pieces from birth are looks and give nothing. Wounds are the Whollydooleya's own trait: earned in fights, each with its health. Not measured: what the hidden boxes cost a phone.
 
@@ -77,4 +120,3 @@ Roles such as tank or damage, and an inventory with runes to build your animal. 
 
 - Tier, colour, body and size: one roll each, none tied to another.
 - Health belongs to growth **and** tier. Two component groups that both set health do not multiply: the generator has to write one group per pair, 3 stages x 4 tiers.
-- Start with one star and one helper, not with all.
