@@ -58,30 +58,34 @@ def shape(m, K):
     for z, y, L in ((-9.6, 29.4, 7), (-5.8, 29.6, 8), (-2, 28.4, 6.4), (2, 23.6, 4.6)):
         m.curve("body0", (0, y, z), (196, 0, 0), (16, 0, 0), (L * .45, L * .35, L * .3), 2.6, .7, Q, flat=1.3)
 
-    # ---- the head: a smooth dome, a short heavy muzzle, two huge eyes
-    m.on("head", ball(0, 27.4, -16.4, 12.6, 11, 12.4, S, soft=.17), box(0, 31.6, 34.2, -19.4, -12.4, 7, S),
-         box(0, 33.4, 35, -18, -14, 3.6, S), box(0, 21.6, 26.4, -26.2, -20, 8.6, S), box(0, 25.8, 28.4, -24.6, -20.4, 5, S),
-         box(0, 21, 22.2, -25.6, -18, 8, G),                                        # gums
-         pair(box(1.4, 24.6, 25.8, -26.5, -26.1, 1.1, T("0a1014")),                  # nostrils
-              box(3.9, 25.2, 33.2, -23.4, -20.6, 6.6, T("10222a")),                  # socket
-              ball(4.2, 29.2, -23.2, 5.6, 6.6, 3.2, RED("d21408"), soft=.2),
-              box(3.2, 30.4, 31.8, -25.05, -24.7, 1.3, T("ffd8c8")),
-              box(5.6, 21.6, 26.4, -20.4, -15, 2.6, S)),                             # jaw muscle
-         [box(0, y, y + .7, -24.9 - i * .5, -23.7 - i * .5, 1.6, D) for i, y in enumerate((28.3, 27.2))])
-    for sx in (-1, 1): m.turn("head", (sx * 4.2, 33.2, -22), (0, 0, sx * 17), box(sx * 4.2, 32.2, 34.6, -24.6, -19.8, 7.6, D))      # a frown
-    # fangs: few and fat, dark mouth between them, or from afar they are a beard
-    for x, y, z, lens, w in ((1.7, 22.2, -25.4, (3.2, 2.6, 2), 2.1), (4.4, 22.6, -23.4, (3.8, 3, 2.2), 2.4), (4.6, 22, -19.4, (1.8, 1.4), 1.3)):
-        for sx in (-1, 1): m.curve("head", (sx * x, y, z), (10, 0, sx * 9), (-16, 0, 0), lens, w, .5, F)
-    m.on("head", box(0, 19.4, 21.2, -22, -17, 7.6, T("2a060c")))                 # the dark of the mouth
-    # spines on the dome, swept back
-    for y, z, L in ((34.4, -18, 7.4), (34.2, -14.4, 6.4), (31.8, -11.4, 5)):
+    # ---- the head: long and animal, nearly a skull: a round back of the head, a long bridge of the nose, hollow cheeks, bug eyes
+    H = skin(K.skin, .2, .86); BONY = skin(K.belly, .3, .9)
+    m.on("head", ball(0, 28.6, -14.6, 9.4, 10, 10, H, soft=.2),                     # back of the skull
+         box(0, 26, 31.2, -23, -17.6, 6.4, H), box(0, 24.2, 29, -28, -22.4, 5.4, H), box(0, 22.8, 27, -32.6, -27.4, 4.6, H),   # the long face, stepping down
+                  box(0, 21.8, 23, -31.8, -18, 4.4, G),                                      # gums
+         pair(box(1.3, 24.8, 26.4, -32.9, -32.5, 1, T("07090c")),                   # nostril slits
+              box(3.2, 23.2, 26.4, -23.4, -17.6, 1.2, T("081a22")),                 # the hollow of the cheek
+              box(4.2, 25.8, 27.2, -23, -14.4, 1.8, BONY),                          # cheekbone
+              box(4.4, 22.4, 26.4, -17, -13.4, 2.2, H),                             # hinge of the jaw
+              box(2.8, 23.6, 25, -28.4, -23, .8, BONY),                             # edge of the upper jaw
+              box(3.8, 27.4, 32, -22.4, -17.2, 2.4, T("0a1c24")),                   # socket
+              ball(5.6, 30, -20, 5.6, 6.4, 5.8, RED("d21408"), soft=.2),            # the eye, standing right out
+              box(6.6, 31.4, 32.8, -23.2, -22.8, 1.2, T("ffd8c8"))))
+    m.turn("head", (0, 31, -19), (-20, 0, 0), box(0, 28.6, 31.2, -33, -19, 4.4, H), box(0, 31, 31.9, -32, -20, 1.6, BONY))      # the bridge of the nose
+    for sx in (-1, 1): m.turn("head", (sx * 4.6, 33.6, -20), (10, 0, sx * 18), box(sx * 5, 32.6, 33.6, -22.4, -17, 4.2, D))      # brow ridge
+    # fangs: two great ones at the tip of the snout, smaller ones down the side of the jaw
+    for x, y, z, lens, w in ((1.6, 23.6, -31.2, (4, 3.4, 2.8), 2.5), (2.6, 23.2, -26.4, (2.2, 1.6), 1.4), (2.8, 22.8, -22, (1.6, 1.2), 1.2)):
+        for sx in (-1, 1): m.curve("head", (sx * x, y, z), (8, 0, sx * 6), (-13, 0, 0), lens, w, .4, F)
+    # spines on the skull, swept back
+    for y, z, L in ((33, -17, 7.4), (32.8, -13.6, 6.4), (30.8, -10.8, 5)):
         m.curve("head", (0, y, z), (198, 0, 0), (17, 0, 0), (L * .45, L * .35, L * .3), 2.2, .6, Q, flat=1.25)
-    for sx in (-1, 1): m.curve("head", (sx * 3.8, 32.6, -15), (196, 0, sx * -24), (16, 0, 0), (2.4, 2, 1.6), 1.5, .5, Q)
-    # ---- the jaw, with its own fangs and the long drinking tongue
-    m.on("jaw", box(0, 17.6, 20.4, -25, -16.6, 8, D), box(0, 16.6, 17.8, -23, -17, 6, B), box(0, 20.3, 20.8, -24.6, -18, 6.4, G),
-         pair(box(3.7, 18, 21.6, -18.6, -15.6, 1.8, S)))
-    for sx in (-1, 1): m.curve("jaw", (sx * 3, 20.4, -23.8), (174, 0, sx * -8), (-12, 0, 0), (2.4, 1.9, 1.4), 1.6, .5, F)
-    m.curve("jaw", (0, 20.8, -23), (74, 0, 0), (-21, 0, 0), (4, 3.6, 3.2, 2.6), 2.8, 1, horn(K.tongue), flat=.4)
+    for sx in (-1, 1): m.curve("head", (sx * 3.2, 31.8, -13.6), (196, 0, sx * -24), (16, 0, 0), (2.4, 2, 1.6), 1.5, .5, Q)
+    # ---- the jaw: long and thin like the face, with its own fangs and the drinking tongue
+    m.on("jaw", box(0, 17.8, 20, -23, -16, 5.6, D), box(0, 18, 19.8, -29.6, -22.4, 4, D), box(0, 17, 18, -27, -17, 3, B),
+         box(0, 19.8, 20.4, -29.2, -17, 3.4, G), pair(box(3, 18.2, 21.8, -18.2, -15.4, 1.4, H)))
+    for x, z, lens, w in ((1.6, -28.6, (2.6, 2, 1.4), 1.6), (2.4, -23, (1.6, 1.1), 1.1)):
+        for sx in (-1, 1): m.curve("jaw", (sx * x, 20, z), (174, 0, sx * -7), (-11, 0, 0), lens, w, .4, F)
+    m.curve("jaw", (0, 20.6, -27), (76, 0, 0), (-22, 0, 0), (4, 3.6, 3.2, 2.6), 2.4, .9, horn(K.tongue), flat=.4)
 
     # ---- arms: huge, the fist as big as the head
     m.on("upperR", limb("y", (7, -9), 24.4, 11, 6, 4.4, S, 3, 1.05), ball(7.3, 19, -9, 6.6, 8, 6.8, S), ball(7, 11.6, -9, 4.8, 4.8, 4.8, D))
