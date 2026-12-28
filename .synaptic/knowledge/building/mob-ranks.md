@@ -48,7 +48,8 @@ Three things that are easy to mix up:
 | Palorchestes | mount | one great thing, the tunnel, and finding what is buried |
 | Whollydooleya | helper, the largest of them | never ridden: it guards. Its wounds make it look like more |
 | Giant echidna | helper | never ridden: a trap that waits, and spines |
-| Mantis, scorpion | star | his words |
+| Mantis | star | his words: big damage, high and double jump, a leaping attack |
+| Scorpion | star | his words: great health, turns shots away, grab, poison |
 | Solifuge | mount | plain and good |
 | Pelican, kangaroo | helper | his words |
 | Trilobite | filler | |
