@@ -24,5 +24,9 @@ let taken = false;
 for (let t = 0; t < 600 && cow.isValid; t += 4) { C.soldierStep(soldier, t, walk); taken ||= Math.hypot(cow.location.x - soldier.location.x, cow.location.z - soldier.location.z) < 0.1; system.__flush?.(); }
 system.__flush?.();
 ok(taken && !cow.isValid && pet.isValid, "the soldier carries the cow home and the ants kill it");
+const M = await import("./scripts/mounts.js");
+const def = M.MOUNTS["qol:soldier_ant"], p = { hasTag: (t) => t === "qol_pheromone" }, calm = mk("qol:soldier_ant", 40, { fam: "qol_ant" });
+ok(def.calms(p, calm) && !def.calms({ hasTag: () => false }, calm), "a soldier eats sugar only from someone wearing the pheromone");
+calm.addTag("qol_angry"); ok(!def.calms(p, calm), "an angry one never does");
 const beef = items.find((i) => i.getComponent().itemStack.typeId === "minecraft:beef"), iron = items.find((i) => i.getComponent().itemStack.typeId === "minecraft:iron_ingot");
 ok(beef.location.x === -4 && iron.location.x !== -4, "meat goes to the queen, the iron stays for the player");

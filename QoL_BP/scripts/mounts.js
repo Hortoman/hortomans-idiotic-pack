@@ -38,6 +38,9 @@ export const MOUNTS = {
                     attack: (m, p) => chew(m, p), ability: (m, p) => lunge(m, lookDir(p)) },
   [SCORPION]: { name: "scorpion", reach: 4.5, every: 30, food: new Set(["minecraft:spider_eye"]), still: false, hint: "Attack button: pincers. Use button (reins): sting.",
                 attack: (m, p) => pinch(m, p), ability: (m, p) => tail(m, p), calms: (p) => night() && holding(p, "minecraft:soul_lantern") },
+  // his pick (2026-12-28): a pheromone, then sugar, while the soldier ignores you
+  "qol:soldier_ant": { name: "soldier ant", reach: 3.6, every: 20, damage: 8, food: new Set(["minecraft:sugar"]), still: false, calms: (p, m) => p.hasTag("qol_pheromone") && !m.hasTag("qol_angry"),
+                       waitText: "Keep the pheromone on.", hint: "Attack button: jaws. Use button (reins): lunge.", attack: (m, p) => slash(m, p), ability: (m, p) => lunge(m, lookDir(p)) },
   [AMBLY]: { name: "whip spider", reach: 3.6, every: 20, food: new Set(["minecraft:glow_berries"]), still: true, climbs: 1.5, lunge: AMBLY_LUNGE,
              hint: "Attack button: grab. Use button (reins): lunge. Push into a wall to climb.", attack: (m, p) => pinch(m, p), ability: (m, p) => lunge(m, lookDir(p)) },
   [URO]: { name: "whip scorpion", reach: 4, every: 25, food: new Set(["minecraft:fermented_spider_eye"]), still: true, hint: "Attack button: pincers. Use button (reins): poison spray.",
@@ -82,7 +85,7 @@ export function feedStep() {
       for (const m of near) {
         if (!valid(m) || tamed(m)) continue;
         const def = MOUNTS[type];
-        const lit = !!def.calms?.(p);
+        const lit = !!def.calms?.(p, m);
         let meat;
         try { meat = p.dimension.getEntities({ type: "minecraft:item", location: m.location, maxDistance: 4 }).find((i) => def.food.has(i.getComponent("minecraft:item")?.itemStack?.typeId)); } catch { meat = undefined; }
         if (def.calms ? !lit : !meat) continue;            // the scorpion only eats while the soul lantern holds it calm

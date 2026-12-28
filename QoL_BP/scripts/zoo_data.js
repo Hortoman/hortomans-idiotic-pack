@@ -328,6 +328,7 @@ export const ZOO = {
   "minecraft:salmon",
   "minecraft:seagrass",
   "minecraft:spider_eye",
+  "minecraft:sugar",
   "minecraft:tropical_fish",
   "minecraft:wheat",
   "minecraft:wheat_seeds",

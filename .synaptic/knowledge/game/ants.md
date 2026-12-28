@@ -44,4 +44,4 @@ Known limit: scripts cannot make a mob walk to a place, so ants in the nest need
 
 Original, with the full colony plan (sizes, waypoints, jobs): [ANTS](../../references/raw/2026-12-26/docs/ANTS.md)
 
-**2.47.0 (2026-12-28):** the hunt is built (`scripts/colony.js`). Only nest ants hunt; named and tamed creatures are safe (my choice). Rideable soldier: not built, T9.6.
+**2.47.0 (2026-12-28):** the hunt is built (`scripts/colony.js`). Only nest ants hunt; named and tamed creatures are safe (my choice). Rideable soldier (2.48.0): his pick, pheromone then sugar.

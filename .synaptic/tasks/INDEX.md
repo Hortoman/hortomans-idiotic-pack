@@ -17,7 +17,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T21 | [ ] | `(him)` Brown shrew (2.32.0), waits for his test | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
 | T22 | [ ] | `(him)` Jaekelopterus mount, three colours (2.32.0), waits for his test | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
 | T23 | [ ] | `(him)` Mixopterus, three colours (2.32.0), waits for his test | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
-| T9 | [ ] | `(later)` Ants patched in 2.35.0 so they are not broken (waits for his test); colony life and rideable soldier unfinished, he said for now | playgrounds/T9-ants/tasks.md | — | | 2026-12-27 |
+| T9 | [ ] | `(him)` Ants: raid, craters, colony hunt and rideable soldier all built (2.48.0), waits for his test | playgrounds/T9-ants/tasks.md | — | | 2026-12-27 |
 | T10 | [ ] | `(later)` Mars overhaul: ground, sediments, ores, caves, then creatures (ordered 2026-12-28; current task) | playgrounds/T10-mars/tasks.md | — | | 2026-12-26 |
 | T3 | [ ] | `(him)` Tests only he can do, all together on the day he chooses | playgrounds/T3-game-tests/tasks.md | — | | 2026-12-27 |
 | T4 | [ ] | `(him)` Questions only he can answer, one test with options | playgrounds/T4-questions/tasks.md | — | | 2026-12-27 |
@@ -30,6 +30,6 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T25 | [ ] (him) | Zoo dimension, a testing museum from the Cheats menu (his order of 2026-12-28; built in 2.40.0) | playgrounds/T25-zoo/tasks.md | — | | 2026-12-28 |
 | T11 | [ ] | `(later)` Humbaba, the boss on top of Babel | playgrounds/T11-humbaba/tasks.md | — | | 2026-12-26 |
 
-**Current batch:** 2.40.0 pushed (the zoo, waiting for his test). Testing on hold, he will say when (2026-12-28). Mars terrain and red forests done (2.44.0); parked by him (2026-12-28). Zoo on hold (2026-12-28). Harpooner and Sailrunner removed in 2.47.0; ant colony hunt built (T9.5), next T9.6 rideable soldier.
+**Current batch:** 2.40.0 pushed (the zoo, waiting for his test). Testing on hold, he will say when (2026-12-28). Mars terrain and red forests done (2.44.0); parked by him (2026-12-28). Zoo on hold (2026-12-28). Harpooner and Sailrunner removed in 2.47.0; ants finished in 2.48.0 (T9), waiting for his test.
 
 The new beasts (T14 to T17) are in [new beasts](../knowledge/game/new-beasts.md). Details: arthropods in [arthropods](../knowledge/game/arthropods.md), ants in [ants](../knowledge/game/ants.md), Babel in [babel](../knowledge/game/babel.md), T8 and T10 in [Mars](../knowledge/game/mars.md).

@@ -36,6 +36,7 @@ function go(s, to, walk, h) {
   if (++h.fails > 8) { try { s.teleport({ ...to }); h.fails = 0; } catch {} }
 }
 export function soldierStep(s, tick, walk) {
+  if (s.getComponent("minecraft:is_tamed")) { if (hunts.has(s.id)) end(s); return; }   // yours now: it hunts for no nest
   if (!s.hasTag(NEST) || s.dimension.id === "qol:zoo") return;
   let home = s.getDynamicProperty(HOME);
   if (!home) { s.setDynamicProperty(HOME, { ...s.location }); return; }
