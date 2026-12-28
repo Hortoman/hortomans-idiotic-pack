@@ -27,3 +27,6 @@ Nothing here is promised. An idea becomes a task only when he says so. When he a
 | P21 | [ ] | Mars surface creatures, cursorial and desert: the roles of Darwin IV's arrowtongue (hunter), gyrosprinter (its prey; he corrected my daggerwrist), skewer (flier) and bladderhorn; a fast hunter like Primeval's future predator; a smallish sandworm that swims under the ground and lunges out. These are other people's designs: ours get their own names and looks | him, 2026-12-28 | T10 | after the Mars overhaul | 2026-12-28 |
 | P22 | [ ] | Creatures for the green caves, more alien and fantastical. Undecided; he wants more ideas from projects like Snaiad, Serina, Darwin IV, All Tomorrows, After Man | him, 2026-12-28 | T10 | original creatures, inspired only | 2026-12-28 |
 | P23 | [x] | Red weed as in The War of the Worlds, red forests in the northern lowlands; magma tube caves with glowing plants, moss, rivers and lakes | him, 2026-12-28 | T10 | steps T10.6, T10.7 | 2026-12-28 |
+| P24 | [x] | Mount whistle | me, 2026-12-28 | T26 | he asked for a plan | 2026-12-28 |
+| P25 | [x] | Field guide book | me, 2026-12-28 | T27 | he asked for a plan | 2026-12-28 |
+| P26 | [ ] | Saddlebags: the soldier ant carries a chest | me, 2026-12-28 | — | | 2026-12-28 |
