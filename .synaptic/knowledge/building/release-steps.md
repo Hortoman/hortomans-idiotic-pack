@@ -2,7 +2,7 @@
 description: "Everything a new version of the pack needs, in order"
 type: playbook
 status: active
-updated: "2026-12-27"
+updated: "2026-12-28"
 tags: [building, release]
 ---
 
@@ -10,6 +10,7 @@ tags: [building, release]
 
 **When:** every answer that changes the game, once, at the end. Never for notes alone.
 
+0. **Did an old mob generator run** (`make_mantis.py`, `make_claws.py`...)? It writes today's body over a new one: `python3 tools/remodel/remodel.py apply` puts back every new body in `tools/remodel/applied.txt`. No such file: nothing to do.
 1. **Zoo list:** `python3 QoL_BP/make_zoo.py`, after any generator (the zoo shows what it writes; `zoo_test` fails when it is stale).
    **Tests:** run the mock tests of what changed, and count the `FAIL` lines: [testing](testing.md).
 2. **Version, the same in six places:** `QoL_BP/manifest.json` header, script module, data module and the dependency on the resource pack; `QoL_RP/manifest.json` header and module. **UUIDs never change.**
