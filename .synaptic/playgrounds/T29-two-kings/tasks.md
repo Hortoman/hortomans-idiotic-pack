@@ -29,3 +29,19 @@ My proposals, not asked for (an icon should have 5 or 6 things):
 Open: what happens if a stage is not fed (my pick: it stays, but turns wild again when grown).
 
 Real animal: its neck could not strike like a heron's ([sheet](../../knowledge/science/baryonyx.md)). The lunge is game invention, by his order. It needs a new pose and lunge animation on the designer's look.
+
+## His thematic references for the Baryonyx (2026-12-29), context for whoever takes T29 next
+
+His words, spelling tidied: "The curved neck prepared to strike, the reptilian but bird-like cold calculating intelligence and malice. It would observe and be frigidly unpredictable. Berserk mode Eva is a relevant reference, as when babies are threatened the proud animal is desperate and lashes out with its mouth and voice, when the animal normally uses only precise calculated strikes to hunt and is unfazed by others, in contrast to Therizino's overt territoriality but nobler demeanor. Baryonyx is reserved but loses all dignity when desperate. Swan is reference for the cold gaze and unnatural and uncanny head (vertical) and eye position, with an unnerving tendency to look intensely at you with a turned head, alternating sides to gauge depth like a bird of prey. Lagiacrus is reference for a flexible curved neck that snaps forward from its resting position on a scaled animal. The animal would have its neck and arms tucked to its body, making it deceptively fast when finally snapping at prey or going berserk, compared to its usual observant nature."
+
+**The three pictures he sent** (not kept here, they are not ours; take the idea, copy no design):
+
+1. A frame of the purple Evangelion unit going berserk: head thrown up, jaws torn open as wide as they go, all teeth bared, a white blank eye. Take: **total loss of composure**.
+2. Lagiacrus (Monster Hunter), sitting: a long scaled neck rising in a curve from a heavy body, head angled down at the viewer, forelegs splayed, tail curled high. Take: **how a flexible neck can look on a scaled animal, coiled before it shoots forward**.
+3. A pencil drawing of two long-necked, swan-like creatures with long hooked forelimbs: necks in a tight S, small heads, round staring eyes, forelimbs folded to the chest, one looking sideways and one head-on. Take: **the uncanny cold stare and the folded, patient posture**.
+
+**What this asks of the build** (my reading):
+- Resting and watching: neck pulled back in an S, arms tucked, very still. The head follows you, tilts, and swaps which side faces you.
+- Hunting: one precise snap from that pose, then back to it. It ignores bystanders.
+- Young threatened: a separate berserk state, wild repeated lunges, gaping mouth, loud calls, none of the usual control.
+- Contrast to keep: the Therizinosaurus shows its territory openly and stays noble; the Baryonyx is reserved until it breaks.
