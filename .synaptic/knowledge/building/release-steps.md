@@ -18,9 +18,23 @@ tags: [building, release]
 4. **`FEATURES.md`** with real numbers and a picture if there is one. Version in `README.md`.
 5. **The brain:** new or changed script in the [module map](module-map.md); decisions in the area's note; new checks in the area's row of [game tests](../../playgrounds/T3-game-tests/tasks.md); the task row.
 6. **Check:** `python3 QoL_BP/handoff_check.py` must say ALL GOOD.
-7. **Build** the `.mcaddon` with Python's `zipfile`: `QoL_BP/` and `QoL_RP/` at the top. The Babel structures must be there (`babel_gen.py`).
-8. **Copy it to `download/Hortomans_Idiotic_Pack.mcaddon`**, always the same name: the link in the README depends on it. If the chat can send files, send it too.
-9. **Commit and push**, then tell him what changed and why, what was not tested, and give the direct download link of the README: he should not have to look around GitHub.
+7. **Commit and push to main.** GitHub sees the new version number, makes the Babel structures, runs the mock tests, builds the `.mcaddon` and publishes it as a Release with the changelog line as its text (`.github/workflows/release.yml`, `tools/release.py`). Do not build it, and do not copy it to `download/` any more: 35 copies there had put 320 MB in the history.
+8. **Some two minutes later, look** at `https://github.com/Hortoman/hortomans-idiotic-pack/releases/latest`: the new version must be there. It is not: something failed, and the page of the Action says what. Until it is mended, build with `python3 tools/release.py` and put the file in `download/`.
+9. **Then tell him** what changed and why, what was not tested, and give the direct download link of the README: he should not have to look around GitHub.
 
 Every script of mine starts with `set -e` and a checked `cd`: the work folder can be wiped halfway, and once that published a broken version (2.21.0).
-Releases and the repository description on GitHub cannot be set from here.
+The repository description on GitHub cannot be set from here.
+
+## Commits and version numbers
+
+One line, what changed and where: `kind(mob or area): what`. The kind says which number goes up; several commits may share one version, and the highest wins.
+
+| Kind | For | Version |
+|---|---|---|
+| `feat` | something new to play with | 2.**53**.0 |
+| `model` | a new or better look, a move, a colour | 2.**53**.0 |
+| `fix` | something broken now works | 2.52.**1** |
+| `balance` | health, damage, spawns, recipes | 2.52.**1** |
+| `docs`, `brain`, `tools`, `test` | nothing the player notices | none |
+
+The commit that raises the number keeps its old form, `2.53.0: what changed`. The first number moves only when he says so.

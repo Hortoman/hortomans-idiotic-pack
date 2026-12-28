@@ -1,3 +1,4 @@
 QoL_BP/structures/
 __pycache__/
 *.mcaddon
+dist/
