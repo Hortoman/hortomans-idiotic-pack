@@ -1,5 +1,5 @@
 """The small ones become Bedrock files: dung beetle (alone, and with its ball), termites (worker, glue soldier, jaw soldier, queen, king), rhinoceros beetle (male, female, grub). Bodies from insects.py.
-uv run -q --with pillow --with numpy python small.py [beetle] [termite] [--sheet]   -> export/looks/<animal>_<shape>.*   (names as tools/looks_to_zoo.py wants them)
+uv run -q --with pillow --with numpy python small.py [beetle] [termite] [--sheet]   -> export/looks/<animal>_<shape>.*   (--sheet: a picture to check them, only beside therizinosaurus_v3.py)   (names as tools/looks_to_zoo.py wants them)
 Reads the files back and stops if a corner of a box, in any sampled frame, is not where the preview puts it."""
 import json, sys
 from pathlib import Path
@@ -48,8 +48,10 @@ def withball():
     for j, (a, b, c) in enumerate(OCT): m.bone(f"bit{j}", "ball", (a * 10.6, RB + b * 10.6, BZ + c * 10.6), [cube(a * 10.6, RB + b * 10.6 - 10.4, RB + b * 10.6 + 10.4, BZ + c * 10.6 - 10.4, BZ + c * 10.6 + 10.4, 20.8, DUNG)])
     return m
 IN = {f"bit{j}": (Z, (-a * 10.6, -b * 10.6, -c * 10.6)) for j, (a, b, c) in enumerate(OCT)}; ZB = 27.
-STANCE = {"all": ((-30, 0, 0), (0, 11.3, ZB)), "leg2L": ((24, 0, -30), (0, 9, 4)), "leg2R": ((24, 0, 30), (0, 9, 4)), "head": r(24), **IN}
-def roll(i, n=60): t = N.tripod(-6 * i / n, 16); s = lambda j, k: 9 * math.sin(pi2 * 6 * i / n + (0 if k == "R" else math.pi)); return mix(mix({**STANCE, "ball": r(-360 * i / n)}, {k: v for k, v in t.items() if k[3] != "2"}), {f"leg2{k}": r(s(2, k)) for k in "RL"})
+TILT, UP_, STEPS = -24, 14.4, 10; STANCE = {"all": ((TILT, 0, 0), (0, UP_, ZB)), "leg2L": ((24, 0, -30), (0, 9, 4)), "leg2R": ((24, 0, 30), (0, 9, 4)), "head": r(24), **IN}
+def roll(i, n=80):
+    """only the front feet walk, as many steps as the ball needs for one turn; the other four hold it and let it slip by"""
+    a = pi2 * STEPS * i / n; t = N.tripod(-STEPS * i / n, 17.7); s = lambda n_: 7 * math.sin(a + (0 if n_ == "R" else math.pi)); return mix(mix({**STANCE, "ball": r(-360 * i / n)}, {k: v for k, v in t.items() if k[3] == "0"}), {f"leg{j}{n_}": r(s(n_) * (1 if j == 2 else .7)) for j in (1, 2) for n_ in "RL"})
 def carve(i):
     """a cube arrives. It takes the corners off, one after another"""
     P = {"all": ((0, 180 + 7 * math.sin(i * .25), 0), (0, 0, 31 + 3 * math.sin(i * .9))), "head": r(-4 + 15 * math.sin(i * .9)), "leg0R": r(20 + 14 * math.sin(i * .9), 8), "leg0L": r(20 - 14 * math.sin(i * .9), -8)}
@@ -58,10 +60,10 @@ def carve(i):
 def dance(i, n=72):
     """up on the ball, one slow turn with the head high: it is reading the sky"""
     u = bump(i, 0, 14, 58, 72); a = 360 * ease(14, 56, i); base_ = STANCE["all"]; P = {k: v for k, v in STANCE.items() if k not in ("leg2L", "leg2R")}; q = 1 - u
-    P["all"] = ((-30 * q + 8 * math.sin(math.pi * min(1, i / 14)) * (i < 14), a, 0), (0, 11.3 * q + (2 * RB - .6) * u, ZB * q + (BZ - 0) * u)); P["head"] = r(24 * q + 16 * u); P["leg2L"] = ((24 * q, 0, -30 * q), (0, 9 * q, 4 * q)); P["leg2R"] = ((24 * q, 0, 30 * q), (0, 9 * q, 4 * q))
+    P["all"] = ((TILT * q + 8 * math.sin(math.pi * min(1, i / 14)) * (i < 14), a, 0), (0, UP_ * q + (2 * RB - .6) * u, ZB * q + (BZ - 0) * u)); P["head"] = r(24 * q + 16 * u); P["leg2L"] = ((24 * q, 0, -30 * q), (0, 9 * q, 4 * q)); P["leg2R"] = ((24 * q, 0, 30 * q), (0, 9 * q, 4 * q))
     grip = lambda s: {f"leg{j}{n}": r(0, 5 * math.sin(i * .7 + j * 2) * u, -s * 20 * u) for j in range(3) for n in ("R" if s < 0 else "L")}
     return mix(mix(P, grip(1)), grip(-1))
-BALL = [("idle", loop(lambda i: mix(STANCE, breath(i, 40)), 40), 3, True), ("walk", loop(roll, 60), 3, True), ("carve", loop(carve, 80), 4, False), ("dance", loop(dance, 72), 3.6, False)]
+BALL = [("idle", loop(lambda i: mix(STANCE, breath(i, 40)), 40), 3, True), ("walk", loop(roll, 80), 3, True), ("carve", loop(carve, 80), 4, False), ("dance", loop(dance, 72), 3.6, False)]
 # termites --------------------------------------------------------------------
 def body_(caste, kind):
     m = under(N.termite(caste, kind), "all")

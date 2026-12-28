@@ -18,9 +18,9 @@ KINGS |= {a: dict(home=f"megafauna/models/{a}", box=box, step=step, speed=speed,
     ("whollydooleya", (.6, .9), 1.1, .14, ("#7a3020", "#1d1716")), ("palorchestes", (1.2, 1.5), 1.1, .08, ("#5a3d2b", "#c48a5a")), ("pangolin", (.9, 1.1), 1., .08, ("#b8782e", "#5e3c1c")), ("echidna", (.9, .9), .5, .07, ("#2e2622", "#e0c070")))}
 # the small ones. own: what one shape has different from the rest; the queen never leaves her place
 KINGS |= {
-    "beetle": dict(home="small/models/beetle", box=(.8, .6), step=.5, speed=.07, egg=("#1e2c26", "#74947c"), names=dict(adult="", ball="With ball"), own=dict(ball=dict(box=(1., .9), step=2.59, speed=.06))),
-    "rhino": dict(home="small/models/rhino", box=(.9, .7), step=.55, speed=.06, egg=("#622614", "#bc6e4a"), names=dict(male="Beetle", female="Beetle, female", grub="Beetle, grub"), own=dict(grub=dict(box=(.7, .3), step=.25, speed=.03))),
-    "termite": dict(home="small/models/termite", box=(.5, .3), step=.3, speed=.06, egg=("#e6d4b0", "#9a6428"), names=dict(worker="Worker", glue="Glue soldier", jaws="Jaw soldier", king="King", queen="Queen"), own=dict(queen=dict(box=(1., .6), speed=0.))),
+    "beetle": dict(home="small/models/beetle", title="Dung beetle", box=(.8, .6), step=.385, speed=.07, egg=("#1e2c26", "#74947c"), names=dict(adult="", ball="With ball"), own=dict(ball=dict(box=(1., .9), step=2.59, speed=.06))),
+    "rhino": dict(home="small/models/rhino", title="Rhinoceros beetle", box=(.9, .7), step=.436, speed=.06, egg=("#622614", "#bc6e4a"), names=dict(male="Male", female="Female", grub="Grub"), own=dict(grub=dict(box=(.7, .3), step=.25, speed=.03))),
+    "termite": dict(home="small/models/termite", box=(.5, .3), step=.252, speed=.06, egg=("#e6d4b0", "#9a6428"), names=dict(worker="Worker", glue="Glue soldier", jaws="Jaw soldier", king="King", queen="Queen"), own=dict(queen=dict(box=(1., .6), speed=0.))),
 }
 TEXTS = {"action.interact.qol_look_move": "Next move", "action.interact.qol_look_coat": "Next coat"}
 def load(p): return json.loads(p.read_text(encoding="utf-8"))
@@ -58,7 +58,7 @@ def put(animal, shape):
     w = an["animations"][next(a for a, s in short.items() if s == "walk")]; w["anim_time_update"] = f"variable.step * {w['animation_length'] / k['step'] / (k['young'] if young else 1):.4f}"
     an["animations"] = {f"animation.qol_{MARK}{n}.{s}": an["animations"][a] for a, s in short.items()}; save(RP / f"models/entity/{MARK}{n}.geo.json", geo); save(RP / f"animations/{MARK}{n}.animation.json", an)
     save(BP / f"entities/{MARK}{n}.json", body(id_, k, young, moves, coats)); save(RP / f"entity/{MARK}{n}.entity.json", screen(id_, n, k, young, src, moves, coats, g["identifier"], {s: f"animation.qol_{MARK}{n}.{s}" for s in short.values()}))
-    name = f"New {animal.title()}: {k['names'][shape]}".rstrip(": "); print(f"{name}: moves {', '.join(moves)}; coats {', '.join(coats)}"); return [f"entity.{id_}.name={name}", f"item.spawn_egg.entity.{id_}.name={name} Spawn Egg"]
+    name = f"New {k.get('title', animal.title())}: {k['names'][shape]}".rstrip(": "); print(f"{name}: moves {', '.join(moves)}; coats {', '.join(coats)}"); return [f"entity.{id_}.name={name}", f"item.spawn_egg.entity.{id_}.name={name} Spawn Egg"]
 if __name__ == "__main__":
     want = [a for a in sys.argv[1:] if a[0] != "-"]; all_ = [(a, s) for a in KINGS for s in KINGS[a]["names"]]; pick = [(a, s) for a, s in all_ if not want or a in want or f"{a}_{s}" in want]
     if not pick: sys.exit("no such look; there are: " + ", ".join(f"{a}_{s}" for a, s in all_))

@@ -165,13 +165,13 @@ export const ZOO = {
   },
   {
    "id": "qol:look_beetle_adult",
-   "name": "New Beetle",
+   "name": "New Dung beetle",
    "water": false,
    "large": false
   },
   {
    "id": "qol:look_beetle_ball",
-   "name": "New Beetle: With ball",
+   "name": "New Dung beetle: With ball",
    "water": false,
    "large": false
   },
@@ -207,19 +207,19 @@ export const ZOO = {
   },
   {
    "id": "qol:look_rhino_female",
-   "name": "New Rhino: Beetle, female",
+   "name": "New Rhinoceros beetle: Female",
    "water": false,
    "large": false
   },
   {
    "id": "qol:look_rhino_grub",
-   "name": "New Rhino: Beetle, grub",
+   "name": "New Rhinoceros beetle: Grub",
    "water": false,
    "large": false
   },
   {
    "id": "qol:look_rhino_male",
-   "name": "New Rhino: Beetle",
+   "name": "New Rhinoceros beetle: Male",
    "water": false,
    "large": false
   },

@@ -17,4 +17,4 @@
 - `models/<animal>/<shape>/`: geometry, animations, client entity, texture. Written by `source/small.py` from the bodies in `source/insects.py`; it uses the shared files of `../megafauna/source` and leaves its output in `../megafauna/source/export/looks`.
 - In the zoo: `python3 tools/looks_to_zoo.py`. Tap one for its next move.
 - With the ball, the beetle walks with its back to the front: the animal of the game goes forwards and the drawing is turned round, so no code has to walk backwards.
-- The ball turns once every 2.59 blocks, which is its own circumference, and the walk follows the ground covered.
+- The ball turns once every 2.59 blocks, its own circumference, and only the front feet walk: ten steps for each turn, measured to cover the same ground. The steps of the others are measured too, except the grub's, which slides a little.
