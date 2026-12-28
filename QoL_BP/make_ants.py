@@ -85,4 +85,6 @@ def egg():
     open(p, "w").write("\n".join(L + ["tile.qol:ant_egg.name=Ant Egg"]) + "\n")
 
 if __name__ == "__main__":
-    workers(); queen(); egg(); print("ants made")
+    # the three ants of today come from tools/small/source/ants_game.py; workers() and queen() would write the old bodies over them
+    if "--old" in sys.argv: workers(); queen()
+    egg(); print("ants made")

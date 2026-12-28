@@ -18,3 +18,7 @@
 - In the zoo: `python3 tools/looks_to_zoo.py`. Tap one for its next move.
 - With the ball, the beetle walks with its back to the front: the animal of the game goes forwards and the drawing is turned round, so no code has to walk backwards.
 - The ball turns once every 2.59 blocks, its own circumference, and only the front feet walk: ten steps for each turn, measured to cover the same ground. The steps of the others are measured too, except the grub's, which slides a little.
+
+## The three ants of the colony
+
+`source/ants_game.py` writes the bodies and moves of worker, soldier and queen, and these are in use: `python3 ants_game.py --pack <folder of the pack>` puts them in. What changed and how to go back: [ants](../../.synaptic/knowledge/game/ants.md).
