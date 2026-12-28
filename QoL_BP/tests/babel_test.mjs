@@ -101,6 +101,23 @@ for (let rot = 0; rot < 4; rot++) {
   ok([80, 60].every((h) => { let prev = 70; for (let x = 5; x <= 8; x++) { const v = graded([pad], x, 2, h); if (Math.abs(v - prev) > 1) return false; prev = v; } return graded([pad], 20, 2, h) === h; }), "the ground steps down to a house one block at a time, and is untouched further out");
   ok(column(60, 63, "sand", "sandstone").join(" ") === "60,62,sandstone 63,63,sand" && column(66, 63, "sand", "sandstone").join(" ") === "63,63,sand 64,66,air", "filled with what is there, cut with the surface laid back");
 }
+{ // T13: only the edge of the tower is loaded at first
+  const c = { x: 1008, z: -512 }, w = mk(c, 1, () => 68), p = player(w.dim, c.x + 110, c.z); setup(w.dim, p);
+  let probed = false, full = false; const get = w.dim.getBlock.bind(w.dim), topm = w.dim.getTopmostBlock.bind(w.dim), run0 = w.dim.runCommand.bind(w.dim);
+  const loadedAt = (x, z) => full || Math.hypot(x - p.location.x, z - p.location.z) < 72 || (probed && Math.abs(x - c.x) < 64 && Math.abs(z - c.z) < 64);
+  w.dim.getBlock = (q) => (loadedAt(q.x, q.z) ? get(q) : undefined);
+  w.dim.getTopmostBlock = (q) => (!loadedAt(q.x, q.z) ? undefined : Math.abs(q.x - c.x) < 48 && Math.abs(q.z - c.z) < 48 && !(Math.abs(q.x - c.x) <= 2 && Math.abs(q.z - c.z) <= 2) ? { typeId: "minecraft:sandstone", y: 200 } : topm(q));
+  w.dim.runCommand = (s) => { if (/tickingarea add .* qolbabelp/.test(s)) probed = true; if (/tickingarea add .* qolbabel0/.test(s)) full = true; return run0(s); };
+  for (let k = 0; k < 40 && !B.digging(); k++) B.scanTick();
+  ok(probed && full && B.digging()?.s.x === c.x && B.digging().s.z === c.z && B.digging().s.rot === 1, "seen from 110 blocks by its height: loads the middle, then the rim, then digs");
+}
+{ // T13: walk away half way, come back: no layer is left floating
+  const c = { x: 1008, z: -512 }, w = mk(c, 0, () => 68), p = player(w.dim, c.x + 100, c.z); setup(w.dim, p);
+  B.startDig({ ...c, rot: 0 }); let n = 0; while (B.babelSites()[0].lv === undefined || B.babelSites()[0].lv > 40) B.digTick(n++);
+  const from = B.babelSites()[0].from; p.location.x += 9000; B.scanTick(); ok(!B.digging(), "walking away stops the dig");
+  p.location.x -= 9000; B.scanTick(); ok(!!B.digging(), "coming back resumes it"); run();
+  ok(B.babelSites()[0].st === "done" && left(w.cells, 68) === 0, `and every pit cell ends as air (${left(w.cells, 68)} left, started at ${from})`);
+}
 const lay = JSON.parse((await import("node:fs")).readFileSync(`${process.env.QOL_BP}/worldgen/structures/babel.json`, "utf8"));
 ok(lay["minecraft:jigsaw"].liquid_settings === "ignore_waterlogging", "the tower's slabs and stairs no longer soak up underground water");
 console.log(fails ? `${fails} FAILED` : "ALL PASSED"); process.exit(fails ? 1 : 0);

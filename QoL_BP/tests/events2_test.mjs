@@ -87,7 +87,7 @@ const hud = JSON.parse(fs.readFileSync(`${RP}/ui/hud_screen.json`, "utf8"));
 ok(Object.keys(hud).filter((k) => k.startsWith("qol_baal_")).length === 5 && hud.qol_banner_9_0 && hud.qol_banner_10_4, "hud has the Baal overlay (5 steps) and banners 9, 10");
 ok(JSON.stringify(hud.qol_banner_9_0.bindings).includes("\u00a7s\u00a7a") && JSON.stringify(hud.qol_banner_10_0.bindings).includes("\u00a7t\u00a7a"), "banner tokens s and t");
 // ---- 2.3.1: one timer for all random events, with a flashing warning; Baal pulses like a heart
-{ const p = mk("atheist", true, 40); p.getGameMode = () => "survival"; p.bars = []; p.dimension.getTopmostBlock ??= ({ x, z }) => ({ typeId: "minecraft:grass_block", x, y: 63, z });
+{ const p = mk("atheist", true, 40); p.getGameMode = () => "survival"; p.bars = []; p.dimension.getTopmostBlock = ({ x, z }) => ({ typeId: "minecraft:grass_block", x, y: 63, z });
   const t0 = system.currentTick;
   EV.eventsTick(p, t0);
   const left0 = EV.eventTimerLeft(p.id); ok(left0 >= 12000 - 1 && left0 <= 24000, "the timer starts at 10-20 minutes: " + left0);

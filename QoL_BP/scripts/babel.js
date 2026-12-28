@@ -19,6 +19,13 @@ export const TOWER_ORDER = ["c", "n", "s", "w", "e", "nw", "ne", "sw", "se"];
 export const RIM = 64, CROWN_Y = 317, LAMP_Y = 68, TOWER_HALF = 48, DIG_EVERY = 8, CMDS_PER_TICK = 200, SCAN_R = 112, SCAN_CHUNKS = 24, DIG_NEAR = 220;
 const SITES = "qol:babelSites";
 const scanned = new Set();       // "chunkX,chunkZ" already probed for the crown
+// T13: the crown is only readable within simulation distance of the middle. So a crown with its rim unloaded is `pending`, and any very tall
+// sandstone is `tall`: in both cases ticking areas load what is missing and the tower is found from much further away.
+export const TALL_Y = 150, WAIT = 1200;
+const TALL = /sandstone|terracotta|stone_bricks|moss_block|gold_block|lapis_block/;
+let pending, tall, probe;
+const probeArea = (dim, p) => { const x = Math.floor(p.x / 16) * 16 - 64, z = Math.floor(p.z / 16) * 16 - 64; cmd(dim, `tickingarea add ${x} 64 ${z} ${x + 143} 64 ${z + 143} qolbabelp`); };
+const known = (p, r) => babelSites().some((s) => Math.abs(s.x - p.x) < r && Math.abs(s.z - p.z) < r);
 let dig, seq = 0;                // the one dig that is running
 
 export function babelSites() { try { const a = JSON.parse(world.getDynamicProperty(SITES) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } }
@@ -45,7 +52,7 @@ export function findTower(dim, px, pz) {
     if (scanned.has(key) || !block(dim, x0 + 8, 0, z0 + 8)) continue;
     if (++looked > SCAN_CHUNKS) return undefined;
     let hit;
-    for (let ox = 0; ox < 16 && !hit; ox += 4) for (let oz = 0; oz < 16 && !hit; oz += 4) { const b = top(dim, x0 + ox, z0 + oz); if (b && b.y >= CROWN_Y && b.typeId === "minecraft:gold_block") hit = { x: x0 + ox, z: z0 + oz }; }
+    for (let ox = 0; ox < 16 && !hit; ox += 4) for (let oz = 0; oz < 16 && !hit; oz += 4) { const b = top(dim, x0 + ox, z0 + oz); if (b && b.y >= CROWN_Y && b.typeId === "minecraft:gold_block") hit = { x: x0 + ox, z: z0 + oz }; else if (b && b.y >= TALL_Y && TALL.test(b.typeId) && !known({ x: x0, z: z0 }, 112)) tall = { x: x0 + ox, z: z0 + oz }; }
     if (!hit) { scanned.add(key); continue; }
     const gold = (x, z) => block(dim, x, CROWN_Y, z)?.typeId === "minecraft:gold_block";
     let mx = hit.x, mz = hit.z;
@@ -53,7 +60,7 @@ export function findTower(dim, px, pz) {
     for (let i = 0; i < 4 && gold(mx, mz - 1); i++) mz--;
     const site = { x: mx + 2, z: mz + 2 };       // the crown is the cells -2..1 around the centre
     const rot = rotationOf(dim, site);
-    if (rot === undefined) continue;             // the rim is not loaded yet: again next time
+    if (rot === undefined) { pending = { ...site, at: system.currentTick }; continue; }   // the rim is not loaded yet
     scanned.add(key);
     return { ...site, rot };
   }
@@ -90,7 +97,8 @@ function* survey(dim, d) {       // the surface of the whole footprint, a few hu
     if (++n % 256 === 0) yield;
   }
   if (d.s.lv === undefined) d.s.lv = Math.min(highest + 6, PIT_Y0 + PIT.length - 1);   // + 6: a knoll over the tower's own footprint
-  d.from = d.s.lv; d.ready = true;
+  else { d.s.from ??= d.s.lv + 2; d.s.lv = Math.min(d.s.from, d.s.lv + 1); }   // resumed: the last layer may be half done, do it again
+  d.from = d.s.from ??= d.s.lv; d.ready = true;
 }
 const decode = (s) => { const out = []; for (let i = 0; i < s.length; i += 8) out.push([0, 2, 4, 6].map((k) => parseInt(s.substr(i + k, 2), 16) - 96)); return out; };
 export const rectsOf = (y) => decode(PIT[y - PIT_Y0] ?? "");
@@ -185,6 +193,7 @@ export function digTick(tick) {
   sealLayer(dim, d, d.s.lv); layerStep(d, d.s.lv); d.s.lv--;
   putSite({ ...d.s, st: "digging" });
   for (const p of near(d.s, 130)) {
+    try { if (d.s.lv % 8 === 0) p.onScreenDisplay.setActionBar(`§7The pit is being dug: ${Math.max(0, d.s.lv - PIT_Y0)} layers to go`); } catch {}
     try { p.addEffect("resistance", 100, { amplifier: 4, showParticles: false }); p.addEffect("slow_falling", 60, { showParticles: false }); } catch {}
     if (d.s.lv % 4 === 0) { try { p.playSound("dig.sand", { volume: 1, pitch: 0.5 }); } catch {} }
   }
@@ -262,13 +271,38 @@ export function scanTick() {
   if (dig) { if (!near(dig.s, DIG_NEAR).length) { areas(overworld(), dig.s, false); dig = undefined; } return; }   // walked away: resumed when he comes back
   const half = babelSites().find((s) => s.st === "digging" && near(s, DIG_NEAR).length);
   if (half) { startDig(half); return; }
+  const dim = overworld(), now = system.currentTick;
+  const dropProbe = () => { cmd(dim, "tickingarea remove qolbabelp"); probe = undefined; };
+  if (pending) {
+    const rot = rotationOf(dim, pending);
+    if (rot !== undefined) { const s = { x: pending.x, z: pending.z, rot }; pending = undefined; if (!known(s, 32)) startDig(s); }
+    else if (now - pending.at > WAIT) { areas(dim, pending, false); pending = undefined; }
+    else areas(dim, pending, true);
+    return;
+  }
+  if (probe) {
+    const found = findTower(dim, probe.x, probe.z);
+    if (found && !known(found, 32)) { dropProbe(); startDig(found); }
+    else if (found || pending || now - probe.at > WAIT) dropProbe();
+    return;
+  }
   for (const player of world.getAllPlayers()) {
     try {
       if (player.dimension.id !== "minecraft:overworld") continue;
+      tall = undefined;
       const found = findTower(player.dimension, player.location.x, player.location.z);
-      if (found && !babelSites().some((s) => same(s, found))) { startDig(found); return; }
+      if (found && !known(found, 32)) { startDig(found); return; }
+      if (tall && !pending) { probe = { ...tall, at: now }; probeArea(dim, probe); return; }
     } catch (e) { warnOnce("babel-scan", e); }
   }
+}
+// Cheats > Babel > "Dig the nearest tower again": repairs a pit left half dug
+export function redigBabel(player) {
+  const l = player.location, s = babelSites().filter((q) => q.rot !== undefined && near(q, DIG_NEAR).length).sort((a, b) => Math.hypot(a.x - l.x, a.z - l.z) - Math.hypot(b.x - l.x, b.z - l.z))[0];
+  if (!s) { say(player, "§7No tower I know is near you."); return false; }
+  if (dig) { say(player, "§7The tower is busy."); return false; }
+  startDig({ x: s.x, z: s.z, rot: s.rot });
+  return true;
 }
 
 // Cheats > Babel > "Build Babel here": the same pieces placed by hand 120 blocks east, then dug like a generated one.
@@ -306,13 +340,13 @@ export function whereBabel(player) {
   say(player, `§6A mighty tower: x ${best.s.x}, z ${best.s.z}, about ${Math.round(best.d)} blocks ${dir} of you.`);
 }
 
-export function babelReset() { scanned.clear(); dig = undefined; }   // test hook
+export function babelReset() { scanned.clear(); dig = pending = tall = probe = undefined; }   // test hook
 export const digging = () => dig;
 export function initBabel() {
   let first = true, n = 0;
   system.runInterval(() => {
     try {
-      if (first) { first = false; try { const d = overworld(); for (let k = 0; k < 9; k++) cmd(d, `tickingarea remove qolbabel${k}`); } catch {} }   // leftovers of an interrupted dig
+      if (first) { first = false; try { const d = overworld(); for (let k = 0; k < 9; k++) cmd(d, `tickingarea remove qolbabel${k}`); cmd(d, "tickingarea remove qolbabelp"); } catch {} }   // leftovers of an interrupted dig
       scanTick();
       if (++n % 2 === 0) floorsTick(babelSites());       // 2.3.1: fill the rooms near the players (every 40 ticks)
       housesTick();

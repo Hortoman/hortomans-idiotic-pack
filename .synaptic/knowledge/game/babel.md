@@ -13,8 +13,12 @@ His rule here: **concept, architecture and inspiration win; exact numbers do not
 - **Size:** 192 wide, from bedrock to the build limit, 38 storeys, a pit of 13 steps. Numbers live as parameters in `babel_calc.py`.
 - **How it appears (2.13.0):** generates with the world in new plains, desert and savanna: nine pieces, only the solid blocks. The script finds it by its gold crown and digs the pit layer by layer, carrying the surface down, while somebody is within 220 blocks. Around it, some 60 houses you enter by the roof.
 - **Inside:** six kinds of floor by size: pillared halls, labyrinth, catacombs, trial chambers, vaults, nook. 481 rooms, filled with mobs and chests when you come near, harder as you climb.
-- **Menu:** Cheats > Babel: build it here, where is it, drain the water.
+- **Menu:** Cheats > Babel: build it here, where is it, dig the nearest tower again, drain the water.
 - **Next there:** the arena of [Humbaba](../../playgrounds/T11-humbaba/tasks.md).
+
+## The repair of 2.39.0 (2026-12-28, untested in game)
+
+Two faults found by reading the code, not seen by him as such: the crown is only readable within simulation distance (about 64 blocks), so the dig did not start from the rim; and a dig resumed after walking away left the last surface layer floating. Now tall sandstone or a distant crown makes ticking areas load the rest, the last layer is redone on resume, and Cheats > Babel > Dig the nearest tower again repairs an old one. Where the tower stands (fixed height) and the houses are unchanged: if houses still look wrong, he needs to say how.
 
 ## Learned the hard way
 

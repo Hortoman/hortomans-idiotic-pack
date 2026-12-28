@@ -1,4 +1,5 @@
 # Changelog
+- **2.39.0**: Babel: the tower is noticed from much further away, a dig resumed after walking off no longer leaves a sheet of sand, the action bar says how far the dig is, and Cheats can dig a tower again. Untested in game.
 - **2.38.0**: the chainsword is also a rope: fall below a blade stuck overhead and you swing from it; walk to push, crouch to let go, use to be pulled up. Untested in game.
 - **2.37.0**: growth and breeding: medium animals have young, large ones are young, teenage, then adult; almost every animal breeds; only adults can be ridden; small ones are more common and large ones rarer. Untested in game.
 - **2.36.0**: anthills look like leafcutter craters: a low dome with the stair, rings of soil round holes, a trail with cut leaves. Untested in game.
