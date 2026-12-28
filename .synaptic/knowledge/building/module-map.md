@@ -91,6 +91,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | lurkerspawn.js | when an ambush appears |
 | birds.js | chest birds and the thieving seagull |
 | colony.js | the ant nest's hunt: soldiers carry prey home, group kill, sharing the drops |
+| whistle.js | mount whistles: who owns which mount, calling near and far |
 | zoo.js | the zoo dimension: plan, building, chests, exhibits |
 | zoo_data.js | written by `make_zoo.py`: what the zoo shows |
 | pouch.js | the kangaroo's room |

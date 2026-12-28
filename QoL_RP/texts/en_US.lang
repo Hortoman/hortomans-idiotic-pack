@@ -118,3 +118,5 @@ entity.qol:sharovipteryx.name=Sharovipteryx
 item.spawn_egg.entity.qol:sharovipteryx.name=Sharovipteryx Spawn Egg
 entity.qol:microraptor.name=Microraptor
 item.spawn_egg.entity.qol:microraptor.name=Microraptor Spawn Egg
+item.qol:copper_whistle=Copper Bone Whistle
+item.qol:gold_whistle=Gold Bone Whistle

@@ -28,7 +28,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T12 | [ ] | `(him)` Rope swing with the chainsword (2.38.0), waits for his test | inline | P1 | [chainsword](../knowledge/game/chainsword.md) | 2026-12-27 |
 | T13 | [ ] | `(him)` Babel dig repaired (2.39.0), waits for his test; houses unchanged | inline | — | [babel](../knowledge/game/babel.md) | 2026-12-28 |
 | T25 | [ ] (him) | Zoo dimension, a testing museum from the Cheats menu (his order of 2026-12-28; built in 2.40.0) | playgrounds/T25-zoo/tasks.md | — | | 2026-12-28 |
-| T26 | [ ] | `(him)` Mount whistle: planned and answered, waits for his word to build | playgrounds/T26-whistle/tasks.md | P24 | | 2026-12-28 |
+| T26 | [ ] | `(him)` Mount whistle built in 2.49.0, waits for his test | playgrounds/T26-whistle/tasks.md | P24 | | 2026-12-28 |
 | T27 | [ ] | `(him)` Field guide: planned, waits for his word to build | playgrounds/T27-field-guide/tasks.md | P25 | | 2026-12-28 |
 | T11 | [ ] | `(later)` Humbaba, the boss on top of Babel | playgrounds/T11-humbaba/tasks.md | — | | 2026-12-26 |
 

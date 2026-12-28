@@ -111,6 +111,7 @@ export function tame(m, p) {
   try { m.getComponent("minecraft:tameable")?.tame(p); } catch (e) { warnOnce("mount-tame", e); }
   try { m.triggerEvent("qol:tamed"); } catch (e) { warnOnce("mount-tamed", e); }
   fed.delete(m.id); calm.delete(m.id);
+  try { m.setDynamicProperty("qol:owner", p.id); } catch { /* */ }   // the whistle: a mount belongs to one player
   say(p, `§aThe ${MOUNTS[m.typeId].name} is yours. §7${stageOf(m) < 2 ? "It can be ridden once it is grown. Crouch + tap: wait or follow." : "Tap to ride, crouch + tap: wait or follow."}`);
 }
 

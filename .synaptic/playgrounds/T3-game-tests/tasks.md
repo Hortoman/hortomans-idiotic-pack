@@ -66,6 +66,7 @@
 - [ ] T3.30 **2.40.0 the zoo.** Cheats > Zoo: does it build and take you in? Every box filled, any animal outside its box, any tank leaking? Chests full? Leave brings you back? (Peaceful difficulty leaves monster boxes empty.)
 - [ ] T3.31 **2.47.0 ants.** In a nest: does a soldier bring a mob down, do the ants kill it, does the queen eat the meat? Are your pets left alone?
 - [ ] T3.32 **2.48.0 rideable soldier.** Pheromone, then sugar three times: tamed? Sitting right on it? Does it walk, jump, bite, lunge, wait, follow?
+- [ ] T3.33 **2.49.0 whistle.** Name a mount, ride it, walk a little and blow; then from very far (a few hundred blocks): does it come? Crouch + blow: list? Water mount into water?
 
 ## Log
 

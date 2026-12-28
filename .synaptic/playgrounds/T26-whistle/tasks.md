@@ -18,6 +18,6 @@ So: use = call the last one ridden; crouch + use = menu; only mounts with a name
 ## Tasks
 
 - [x] T26.1 His answers (above)
-- [ ] T26.2 Remember tamed mounts (`scripts/mounts.js`)
-- [ ] T26.3 Whistle item, recipe, calling near and far, mock test
+- [x] T26.2 Remember tamed mounts (`scripts/whistle.js`)
+- [x] T26.3 Whistle items, recipes, calling near and far (2.49.0, `make_whistle.py`, `tests/whistle_test.mjs`). "Go then", 2026-12-28
 - [ ] T26.4 He tests it: the far call is the risky part

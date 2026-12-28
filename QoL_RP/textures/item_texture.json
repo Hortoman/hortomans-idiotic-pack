@@ -94,6 +94,12 @@
     },
     "qol_mantis_head": {
       "textures": "textures/items/qol_mantis_head"
+    },
+    "qol_copper_whistle": {
+      "textures": "textures/items/qol_copper_whistle"
+    },
+    "qol_gold_whistle": {
+      "textures": "textures/items/qol_gold_whistle"
     }
   }
 }
