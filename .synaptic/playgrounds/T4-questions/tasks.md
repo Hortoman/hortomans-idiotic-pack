@@ -34,6 +34,7 @@ From the megafauna's designer, for the next test (2026-12-28). Nothing is built 
 - [ ] T4.16 [Tiers](../../knowledge/building/mob-ranks.md), regular to perfect (1 in 100), more health and one thing of its own: A* try it on the mantis and the kangaroo · B other names or chances first · C no tiers
 - [ ] T4.17 The [megafauna](../../../tools/megafauna/README.md): A* first a small pack apart with seven spawn eggs, only to see them · B straight to one finished animal, the echidna · C not now
 - [ ] T4.18 The [redwood valley](../../../tools/redwood/README.md): A* he opens it in a new world and then decides · B into the pack at once · C not now
+- [ ] T4.19 [Five new forms](../../../tools/megafauna/README.md#new-forms-a-proposal), drawn, for the Thylacoleo, the Megatherium and the Palorchestes: A* yes, each one when its animal is built, first the shaggy coat with cords · B he picks, by name · C none
 
 Not to be asked:
 
@@ -42,6 +43,7 @@ Not to be asked:
 
 ## Log
 
+- L6 [2026-12-28] T4.19 added from outside this repo, with the [films](../../../tools/megafauna/films.md) and the new forms. Waiting for the next test.
 - L5 [2026-12-28] T4.14 to T4.18 added from outside this repo, with the megafauna's models and the redwood valley. Waiting for the next test.
 - L4 [2026-12-27] T4.2: he named the picture in the form. It is not in the repository (removed with the others in 2.21.0), so I asked him to attach it in chat. Add it when it arrives; do not dig it out of history.
 

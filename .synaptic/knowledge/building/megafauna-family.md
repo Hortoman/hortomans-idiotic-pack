@@ -8,7 +8,7 @@ tags: [building, mobs, megafauna]
 
 # Megafauna, the family card
 
-**State: a design by a friend of the owner, not in the game.** The risky mechanics ran on the real Bedrock server with plain boxes; nobody has played them on a phone. Nobody has ordered it here: do not build it unless he says so. Numbers are first guesses. How to make a card like this: [family page](family-page.md).
+**State: a design by a friend of the owner, not in the game.** The risky mechanics ran on the real Bedrock server with plain boxes; nobody has played them on a phone. Nobody has ordered it here: do not build it unless he says so. Numbers are first guesses. How to make a card like this: [family page](family-page.md). **To see it move: [the films](../../../tools/megafauna/films.md).**
 
 ## One trait each
 
@@ -95,7 +95,7 @@ Loners know each other **by what they leave, never by meeting**: only one has to
 
 ## Colours and sizes
 
-One body, one texture per colour, drawn at birth: **four colours each, three adult sizes, and an opal one, 1 in 256**. Another family can have a rare coat of its own. Colour and size are drawn apart. The young take a parent's colour. Colour changes nothing but the look. Size changes the body it bumps with, not its numbers: those belong to its [tier](mob-ranks.md), where each animal also has a proposed class. **The giant pangolin also has three forms** (broad plates, pine cone, polished), so 36 looks from one set of bones: cheap when the signature is one part repeated many times. Each form is its own geometry, picked by variant, and needs its own textures. The owner agrees to different bodies in one species (2026-12-28). **The giant echidna has forms and pieces**: needles, thorns or crest, and on any of them a broken or bald flank, a crest on the neck, a white tuft. 432 looks from 15 textures. For small changes, [pieces that show or hide](mob-ranks.md) are the cheap way: the Whollydooleya's wounds work like that. The pack's [variants](piece-variants.md) do the colours; sizes go through the growth script, which already sets the scale.
+One body, one texture per colour, drawn at birth: **four colours each, three adult sizes, and an opal one, 1 in 256**. Another family can have a rare coat of its own. Colour and size are drawn apart. The young take a parent's colour. Colour changes nothing but the look. Size changes the body it bumps with, not its numbers: those belong to its [tier](mob-ranks.md), where each animal also has a proposed class. **The giant pangolin also has three forms** (broad plates, pine cone, polished), so 36 looks from one set of bones: cheap when the signature is one part repeated many times. Each form is its own geometry, picked by variant, and needs its own textures. The owner agrees to different bodies in one species (2026-12-28). **The giant echidna has forms and pieces**: needles, thorns or crest, and on any of them a broken or bald flank, a crest on the neck, a white tuft. 432 looks from 15 textures. **Five more forms are drawn and wait for his yes**, two for the Thylacoleo, two for the Megatherium, one for the Palorchestes: [what they are](../../../tools/megafauna/README.md#new-forms-a-proposal). For small changes, [pieces that show or hide](mob-ranks.md) are the cheap way: the Whollydooleya's wounds work like that. The pack's [variants](piece-variants.md) do the colours; sizes go through the growth script, which already sets the scale.
 
 ## Balance
 

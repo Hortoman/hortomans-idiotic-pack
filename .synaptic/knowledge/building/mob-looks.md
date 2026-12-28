@@ -8,7 +8,7 @@ tags: [building, mobs, looks]
 
 # Mob looks
 
-Learned on six preview models of the [megafauna](../science/_index.md) and three rounds of corrections by the family's designer. Seen in pictures only, never in the game. Steps: [mob recipe](mob-recipe.md).
+Learned on six preview models of the [megafauna](../science/_index.md) and several rounds of corrections by the family's designer. Seen in pictures only, never in the game. Steps: [mob recipe](mob-recipe.md).
 
 **Order of work**
 1. **One signature part, bigger than life.** Say what it is before the first box: side blades, a grabbing tongue, long claws. Small and plain was the first thing rejected.
@@ -38,6 +38,12 @@ Learned on six preview models of the [megafauna](../science/_index.md) and three
 - Few and broad beats many and small: 433 boxes became 299 and it reads better from afar. Let the edge stand off, with a dark root and a pale worn tip.
 - Patterns go by part, not by pixel: every third row pale, one in four flecked, the tail in another tone.
 - **Turning into another shape:** bend the animal most of the way, close the gap with the legs, and there swap it for the second model, which swells into place in a moment. The eye forgives the swap, not an open ring.
+
+**Another form of an animal already accepted**
+- **Something real behind it:** a painting, a debate, an old drawing. No fantasy: a garden on the back, bone plates and tusks were drawn and thrown out. One joke is allowed if it is very good, and the joke lives in the name, not in the body.
+- **Nothing the fossils deny.** A Thylacoleo without a tail was drawn, and thrown out: the first complete tail is long.
+- Modest beats big: huge round ears turned a hunter into a cartoon.
+- **Long hair moves as ropes.** Each cord is three pieces hanging from one another. They fall straight down whatever the body does, and each swings a little later than the one above. Only sines. Drawn, not tried in the game.
 
 **Skull and footprint**, for bones, the [zoo](../../playgrounds/T25-zoo/tasks.md) or a museum
 - The skull sits under the head, on the same bones, with the same boxes for the teeth: it opens its mouth as the animal does. It may be deeper than the head if the fossil asks for it; write that down as a licence.

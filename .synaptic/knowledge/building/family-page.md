@@ -22,7 +22,7 @@ For a design that is already decided. Still choosing: [mob recipe](mob-recipe.md
 
 **The card is the truth.** If the two disagree, the card wins and the showpiece is built again. Never read a showpiece to learn a rule: it is nearly all picture data.
 
-Why the showpiece stays out: GitHub accepts the size (it warns at 50 MiB and blocks at 100), but shows an HTML file as code, not as a page, and every rebuild stays in the history for ever.
+Why the showpiece stays out: GitHub accepts the size (it warns at 50 MiB and blocks at 100), but shows an HTML file as code, not as a page, and every rebuild stays in the history for ever. Light films may live here as separate files ([the megafauna's](../../../tools/megafauna/films.md)); drawing them all again adds about 5 MB, so change only the ones that need it.
 
 ## The card, in this order
 
@@ -38,8 +38,10 @@ Under 900 words. Longer: a detail belongs in the note of its animal.
 
 1. Write the card first. Take every rule from it; invent none.
 2. Open with the animals, then the cycles, then folded details.
-3. Everything inside the one file, so it opens without internet. Per animal: one still, one short loop. WebP, about 100 KB each; the whole page under 5 MB.
+3. Everything inside the one file, so it opens without internet. Per animal: one still, one short loop. WebP, about 100 KB each; the whole page under 5 MB with stills and a loop each, about 14 MB with 49 films in it.
 4. Say which pictures are models and which are the game.
+5. **A rule with two animals in it is a film with a caption,** not a paragraph: two to four beats, one short sentence each, under the picture.
+6. **Two languages:** a switch in the page, and every sentence written by hand in both. The build stops if one is missing. A machine translation of short game text does not read well.
 
 ## Before handing over
 
