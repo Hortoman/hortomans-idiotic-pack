@@ -16,6 +16,6 @@
 - [x] T9.2 He picked 2, leafcutter craters (2026-12-27); built in 2.36.0 (`tests/nest_test.mjs`)
 - [x] T9.3 2.35.0: no entrance block, nest digs itself (`tests/nest_test.mjs`, `nests_test.mjs`)
 - [x] T9.4 2.35.0: the raid is a random event with no anthill (`tests/nests_test.mjs`)
-- [ ] T9.5 Colony life: larvae, kidnapping, sharing the drops; the queen moves. `(later)` The queen's walk is in 2.35.0; larvae, kidnapping and drops are not built
+- [x] T9.5 Colony life: the queen walks (2.35.0), workers carry larvae to cells, soldiers kidnap, the ants kill together and share the drops (`scripts/colony.js`, `tests/colony_test.mjs`, 2.47.0). My choices: one hunt per nest, 32 blocks, a blocked soldier jumps the last way, drops go to the queen or a larva without a worker carrying them
 - [ ] T9.6 `(later)` Rideable soldier
 - [ ] T9.7 He tests it

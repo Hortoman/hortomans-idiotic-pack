@@ -118,7 +118,3 @@ entity.qol:sharovipteryx.name=Sharovipteryx
 item.spawn_egg.entity.qol:sharovipteryx.name=Sharovipteryx Spawn Egg
 entity.qol:microraptor.name=Microraptor
 item.spawn_egg.entity.qol:microraptor.name=Microraptor Spawn Egg
-entity.qol:harpooner.name=Harpooner
-item.spawn_egg.entity.qol:harpooner.name=Harpooner Spawn Egg
-entity.qol:sailrunner.name=Sailrunner
-item.spawn_egg.entity.qol:sailrunner.name=Sailrunner Spawn Egg

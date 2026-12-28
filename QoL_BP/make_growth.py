@@ -13,7 +13,7 @@ SIZES = {
     "small": {"shrew": BUG + SEEDS, "sharovipteryx": BUG, "microraptor": MEAT + FISH},
     "medium": {"trilobite": ["minecraft:kelp", "minecraft:seagrass"], "seagull": FISH + ["minecraft:bread"], "pelican": FISH, "frigatebird": FISH,
                "mixopterus": FISH, "komodo": MEAT, "spitter": BUG, "kangaroo": ["minecraft:carrot"]},
-    "large": {"harpooner": MEAT, "sailrunner": ["minecraft:crimson_roots"], "mantis": MEAT, "mantis_male": MEAT, "solifuge": MEAT, "scorpion": BUG, "amblypygid": ["minecraft:glow_berries"],
+    "large": {"mantis": MEAT, "mantis_male": MEAT, "solifuge": MEAT, "scorpion": BUG, "amblypygid": ["minecraft:glow_berries"],
               "uropygid": ["minecraft:fermented_spider_eye"], "anomalocaris": FISH, "mosasaur": FISH, "elasmosaur": FISH, "jaekelopterus": FISH,
               "hatzegopteryx": MEAT, "gigantoraptor": MEAT + SEEDS, "therizinosaurus": ["minecraft:apple", "minecraft:wheat"],
               "deinocheirus": FISH + ["minecraft:kelp"], "maip": MEAT, "baryonyx": FISH + MEAT, "saurophaganax": MEAT},

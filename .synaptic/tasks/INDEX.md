@@ -30,6 +30,6 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T25 | [ ] (him) | Zoo dimension, a testing museum from the Cheats menu (his order of 2026-12-28; built in 2.40.0) | playgrounds/T25-zoo/tasks.md | — | | 2026-12-28 |
 | T11 | [ ] | `(later)` Humbaba, the boss on top of Babel | playgrounds/T11-humbaba/tasks.md | — | | 2026-12-26 |
 
-**Current batch:** 2.40.0 pushed (the zoo, waiting for his test). Testing on hold, he will say when (2026-12-28). Mars terrain and red forests done (2.44.0); parked by him (2026-12-28). Zoo empty boxes: fix in 2.46.0, waiting for what it reports.
+**Current batch:** 2.40.0 pushed (the zoo, waiting for his test). Testing on hold, he will say when (2026-12-28). Mars terrain and red forests done (2.44.0); parked by him (2026-12-28). Zoo on hold (2026-12-28). Harpooner and Sailrunner removed in 2.47.0; ant colony hunt built (T9.5), next T9.6 rideable soldier.
 
 The new beasts (T14 to T17) are in [new beasts](../knowledge/game/new-beasts.md). Details: arthropods in [arthropods](../knowledge/game/arthropods.md), ants in [ants](../knowledge/game/ants.md), Babel in [babel](../knowledge/game/babel.md), T8 and T10 in [Mars](../knowledge/game/mars.md).

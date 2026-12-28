@@ -21,7 +21,7 @@ tags: [game, mars]
 
 - **Red forests (2.44.0):** `mars_flora.js`, zones in `redZone` (`marsgeo.js`): northern lowlands and deep basins, never Marineris, at least 700 from the landing (nearest about 800, east-north-east). Vanilla crimson blocks (my choice).
 
-- **Fauna (2.45.0):** `make_marsfauna.py`: Harpooner (hunter, 8 blocks, his "real size" rule) and Sailrunner (prey, about 3; my estimate, no reliable figure for the gyrosprinter). Own designs: the Darwin IV animals are Barlowe's, only the roles and size are borrowed (my earlier "near the source" suggestion was wrong). No natural spawning yet.
+- **Fauna:** none. The Harpooner and Sailrunner of 2.45.0 were removed in 2.47.0: "they were a failure" (his words, 2026-12-28).
 
 ## The Tomb of the Iron Pharaoh
 

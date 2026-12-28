@@ -116,12 +116,6 @@ export const ZOO = {
    "large": true
   },
   {
-   "id": "qol:harpooner",
-   "name": "Harpooner",
-   "water": false,
-   "large": true
-  },
-  {
    "id": "qol:hatzegopteryx",
    "name": "Hatzegopteryx",
    "water": false,
@@ -198,12 +192,6 @@ export const ZOO = {
    "name": "Rock Troll",
    "water": false,
    "large": false
-  },
-  {
-   "id": "qol:sailrunner",
-   "name": "Sailrunner",
-   "water": false,
-   "large": true
   },
   {
    "id": "qol:saurophaganax",
@@ -331,7 +319,6 @@ export const ZOO = {
   "minecraft:carrot",
   "minecraft:chicken",
   "minecraft:cod",
-  "minecraft:crimson_roots",
   "minecraft:fermented_spider_eye",
   "minecraft:glow_berries",
   "minecraft:kelp",

@@ -42,4 +42,4 @@ Terrain first, creatures after. A working pack after each step. The surface stay
 
 ## Parked (2026-12-28)
 
-He: the refusal to copy took the fun out, he leaves Mars for now; scrap the preview designs, he did not like them (deleted). Do not offer them again. Harpooner and Sailrunner are still in the pack: asked whether to remove them.
+He: the refusal to copy took the fun out, he leaves Mars for now; scrap the preview designs, he did not like them (deleted). Do not offer them again. Harpooner and Sailrunner removed in 2.47.0 on his order ("they were a failure", 2026-12-28).

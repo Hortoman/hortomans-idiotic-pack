@@ -42,7 +42,7 @@
 - [ ] T3.21 **2.41.0 Mars ground**, on land not visited before: do you reach bedrock; do the layers run level across cliffs; are ores rarer at the top; does a better pickaxe mine them faster; does the land load fast enough?
 - [ ] T3.22 **2.42.0 Mars caves**, on new land: do you meet caves often enough; are there openings in Marineris and cliffs; any floating sand or broken towns; does it load fast enough?
 - [ ] T3.23 **2.44.0 red forests**, on new land about 800 east-north-east of the landing: are they there; do trees look right across chunk edges; does it load fast enough?
-- [ ] T3.24 **2.45.0 Mars animals** (zoo or spawn egg): right size; do legs walk; does the Harpooner chase the Sailrunner and shoot its tongue?
+- [-] T3.24 **2.45.0 Mars animals**: removed in 2.47.0, he called them a failure (2026-12-28)
 - [ ] T3.23 **2.43.0 magma tubes**, on new land (one about 390 blocks south of the landing, floor y 83): is it there; does the water stay; do the plants and lights look right; does it load fast enough?
 - [ ] T3.20 **2.29.0.** Does the scorpion sting land? Whip spider and whip scorpion: tame, ride, grab; does the spider climb with you; do you see the spray? Trilobites in the sea and on beaches? Astronauts on Mars: do the suits move with the body?
 
@@ -64,6 +64,7 @@
 
 - [ ] T3.29 **2.39.0 Babel.** Find a tower in new land: does the dig start as you come near, and say how many layers are left? Walk away mid-dig and come back. Cheats > Babel > Dig the nearest tower again on the broken one.
 - [ ] T3.30 **2.40.0 the zoo.** Cheats > Zoo: does it build and take you in? Every box filled, any animal outside its box, any tank leaking? Chests full? Leave brings you back? (Peaceful difficulty leaves monster boxes empty.)
+- [ ] T3.31 **2.47.0 ants.** In a nest: does a soldier bring a mob down, do the ants kill it, does the queen eat the meat? Are your pets left alone?
 
 ## Log
 

@@ -1,6 +1,7 @@
 import { world, system, ItemStack, BlockPermutation } from "@minecraft/server";
 import { warnOnce, isCreative } from "./util.js";
 import { raidSpot, registerPopulator } from "./anthill.js";
+import { soldierStep, onCells } from "./colony.js";
 
 // The ant colony (worker, soldier, larva; the queen is in queen.js). Everything here is script logic around the data-driven pieces:
 //   entities  qol:worker_ant, qol:soldier_ant (hostile by default, calmed by the pheromone tag, `qol:anger` makes one hostile for good), qol:ant_larva
@@ -189,6 +190,12 @@ function aiTick(tick) {
     let ws = []; try { ws = p.dimension.getEntities({ type: WORKER, location: p.location, maxDistance: 48 }); } catch { continue; }
     for (const w of ws) { if (seen.has(w.id) || n++ > 40) continue; seen.add(w.id); try { workerStep(w, tick); } catch (e) { warnOnce("worker-ai", e); } }
   }
+  // the nest's soldiers hunt (colony.js); a player without pheromone close by is their business first
+  const seenS = new Set();
+  for (const p of players()) {
+    let ss = []; try { ss = p.dimension.getEntities({ type: SOLDIER, tags: [NEST], location: p.location, maxDistance: 48 }); } catch { continue; }
+    for (const s of ss) { if (seenS.has(s.id) || seenS.size > 12) continue; seenS.add(s.id); try { soldierStep(s, tick, stepToward); } catch (e) { warnOnce("soldier-ai", e); } }
+  }
   for (const id of wk.keys()) if (!seen.has(id)) { const st = wk.get(id); if (!st || st.mode === "idle") wk.delete(id); }
 }
 
@@ -298,6 +305,7 @@ export function giveAntItems(player) {
 // ================= wiring =================
 export function initAnts() {
   registerPopulator(populateNest);
+  onCells(loadCells);
   // pheromone
   world.afterEvents.itemCompleteUse.subscribe((e) => {
     try {
