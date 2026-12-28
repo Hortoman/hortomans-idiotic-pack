@@ -4,6 +4,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
+| T29 | [ ] | Our side of the two kings, design only, nothing into the pack yet (current task) | playgrounds/T29-two-kings/tasks.md | P28 | waits for his answers | 2026-12-28 |
 | T1 | [ ] | `(him)` Ship 1, released as 2.29.0: the sting fix, waits for his test | playgrounds/T3-game-tests/tasks.md | — | | 2026-12-27 |
 | T2 | [ ] | `(him)` Mantis in 2.31.0, waits for his test | playgrounds/T2-mantis/tasks.md | — | | 2026-12-27 |
 | T6 | [ ] | `(him)` Anomalocaris, rideable swimmer (2.33.0), waits for his test | inline | — | | 2026-12-27 |
@@ -11,14 +12,14 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T15 | [ ] | `(him)` Elasmosaur rideable with leap, no fishing (2.31.0), waits for his test | inline | — | | 2026-12-27 |
 | T16 | [ ] | `(him)` Hatzegopteryx rideable, throat pouch (2.31.0), waits for his test | inline | — | | 2026-12-27 |
 | T17 | [ ] | `(him)` Perch and glide: sharovipteryx and microraptor (2.34.0), waits for his test | inline | — | [new beasts](../knowledge/game/new-beasts.md) | 2026-12-27 |
-| T18 | [ ] | `(him)` Chupacabra: new body drawn (2026-12-28), waits for his yes; behaviour (2.31.0) waits for his test | inline | — | [claw mobs](../knowledge/game/claw-mobs.md) | 2026-12-28 |
+| T18 | [ ] | `(him)` Chupacabra: new body drawn (2026-12-28), he said do not add it yet (2026-12-28); behaviour (2.31.0) waits for his test | inline | — | [claw mobs](../knowledge/game/claw-mobs.md) | 2026-12-28 |
 | T19 | [ ] | `(him)` Claw giants, three colours each (2.31.0), waits for his test | inline | — | | 2026-12-27 |
 | T20 | [ ] | `(him)` Claw hunters, three colours each (2.31.0), waits for his test | inline | — | | 2026-12-27 |
 | T21 | [ ] | `(him)` Brown shrew (2.32.0), waits for his test | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
 | T22 | [ ] | `(him)` Jaekelopterus mount, three colours (2.32.0), waits for his test | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
 | T23 | [ ] | `(him)` Mixopterus, three colours (2.32.0), waits for his test | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
 | T9 | [ ] | `(him)` Ants: raid, craters, colony hunt and rideable soldier all built (2.48.0), waits for his test | playgrounds/T9-ants/tasks.md | — | | 2026-12-27 |
-| T10 | [ ] | `(later)` Mars overhaul: ground, sediments, ores, caves, then creatures (ordered 2026-12-28; current task) | playgrounds/T10-mars/tasks.md | — | | 2026-12-26 |
+| T10 | [ ] | `(later)` Mars overhaul: ground, sediments, ores, caves, then creatures (ordered 2026-12-28) | playgrounds/T10-mars/tasks.md | — | | 2026-12-26 |
 | T3 | [ ] | `(him)` Tests only he can do, all together on the day he chooses | playgrounds/T3-game-tests/tasks.md | — | | 2026-12-27 |
 | T4 | [ ] | `(him)` Questions only he can answer, one test with options | playgrounds/T4-questions/tasks.md | — | | 2026-12-27 |
 | T5 | [ ] | `(him)` Trilobite, in 2.29.0 | inline | — |  | 2026-12-27 |
