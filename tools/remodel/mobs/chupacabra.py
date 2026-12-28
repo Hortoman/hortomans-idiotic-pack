@@ -2,9 +2,10 @@
 The one part everybody knows: the face, a smooth blue dome with two huge red eyes and a mouthful of fat curved fangs.
 Then: tall bat wings, great hooked claws. And a row of red spines down head, back and tail."""
 from paint import *
+import numpy as np
 OLD = "chupacabra"
 LOOKS = {   # his three colours, all accepted 2026-12-27
-    "a": dict(skin="2b8599", belly="6fb4b4", dark="14485c", memb="5c3424", vein="2a140e", spine="9c2c18", claw="4a4a1e", pale="e4d27c", fang="dc9c24", tongue="bc2430", torn=0),
+    "a": dict(skin="2b8599", belly="6fb4b4", dark="14485c", memb="5c3424", vein="2a140e", spine="9c2c18", claw="4a4a1e", pale="e4d27c", fang="d68c22", tongue="bc2430", torn=0),
     "b": dict(skin="27497a", belly="5576a0", dark="111f3c", memb="24202e", vein="0c0a10", spine="39578c", claw="1e1a20", pale="b8b4a4", fang="d8cea2", tongue="a41c2c", torn=0),
     "c": dict(skin="747875", belly="a49a8c", dark="3e3f40", memb="604440", vein="2c1a18", spine="642c22", claw="2c221c", pale="c8b488", fang="c49c52", tongue="94333a", torn=1),
 }
@@ -45,7 +46,7 @@ def stick(m, joint, a, b, w, mat, z=None):
 def shape(m, K):
     """one side is enough: what has a twin is copied to it. The right side is +x"""
     S = skin(K.skin); B = skin(K.belly, .2, .85); D = skin(K.dark, .15, .8); R = skin(K.skin, ribs=True)
-    Q = horn(K.spine, tip=K.pale); C = horn(K.claw, tip=K.pale, rings=4); F = horn(K.fang, tip=K.pale); G = plain(tones("5a1016"), .2, .7)
+    Q = horn(K.spine, tip=K.pale); C = horn(K.claw, tip=K.pale, rings=4); F = Mat(lambda p, q, s: ramp(K.fang, np.clip(.25 + .65 * along(q, s) + .2 * (q[0] - .5) + .1 * (noise(*p, .6) - .5), 0, .99)), 2); G = plain(tones("5a1016"), .2, .7)
     RED = lambda r: eye(tones(r, lo=.45, hi=1.5), pupil=(16, 2, 2), size=.12, facets=False)
     T = lambda c: plain(tones(c), .25, .75)
 
@@ -58,34 +59,49 @@ def shape(m, K):
     for z, y, L in ((-9.6, 29.4, 7), (-5.8, 29.6, 8), (-2, 28.4, 6.4), (2, 23.6, 4.6)):
         m.curve("body0", (0, y, z), (196, 0, 0), (16, 0, 0), (L * .45, L * .35, L * .3), 2.6, .7, Q, flat=1.3)
 
-    # ---- the head: long and animal, nearly a skull: a round back of the head, a long bridge of the nose, hollow cheeks, bug eyes
-    H = skin(K.skin, .2, .86); BONY = skin(K.belly, .3, .9)
-    m.on("head", ball(0, 28.6, -14.6, 9.4, 10, 10, H, soft=.2),                     # back of the skull
-         box(0, 26, 31.2, -23, -17.6, 6.4, H), box(0, 24.2, 29, -28, -22.4, 5.4, H), box(0, 22.8, 27, -32.6, -27.4, 4.6, H),   # the long face, stepping down
-                  box(0, 21.8, 23, -31.8, -18, 4.4, G),                                      # gums
-         pair(box(1.3, 24.8, 26.4, -32.9, -32.5, 1, T("07090c")),                   # nostril slits
-              box(3.2, 23.2, 26.4, -23.4, -17.6, 1.2, T("081a22")),                 # the hollow of the cheek
-              box(4.2, 25.8, 27.2, -23, -14.4, 1.8, BONY),                          # cheekbone
-              box(4.4, 22.4, 26.4, -17, -13.4, 2.2, H),                             # hinge of the jaw
-              box(2.8, 23.6, 25, -28.4, -23, .8, BONY),                             # edge of the upper jaw
-              box(3.8, 27.4, 32, -22.4, -17.2, 2.4, T("0a1c24")),                   # socket
-              ball(5.6, 30, -20, 5.6, 6.4, 5.8, RED("d21408"), soft=.2),            # the eye, standing right out
-              box(6.6, 31.4, 32.8, -23.2, -22.8, 1.2, T("ffd8c8"))))
-    m.turn("head", (0, 31, -19), (-20, 0, 0), box(0, 28.6, 31.2, -33, -19, 4.4, H), box(0, 31, 31.9, -32, -20, 1.6, BONY))      # the bridge of the nose
-    for sx in (-1, 1): m.turn("head", (sx * 4.6, 33.6, -20), (10, 0, sx * 18), box(sx * 5, 32.6, 33.6, -22.4, -17, 4.2, D))      # brow ridge
-    # fangs: two great ones at the tip of the snout, smaller ones down the side of the jaw
-    for x, y, z, lens, w in ((1.6, 23.6, -31.2, (4, 3.4, 2.8), 2.5), (2.6, 23.2, -26.4, (2.2, 1.6), 1.4), (2.8, 22.8, -22, (1.6, 1.2), 1.2)):
-        for sx in (-1, 1): m.curve("head", (sx * x, y, z), (8, 0, sx * 6), (-13, 0, 0), lens, w, .4, F)
-    # spines on the skull, swept back
-    for y, z, L in ((33, -17, 7.4), (32.8, -13.6, 6.4), (30.8, -10.8, 5)):
-        m.curve("head", (0, y, z), (198, 0, 0), (17, 0, 0), (L * .45, L * .35, L * .3), 2.2, .6, Q, flat=1.25)
-    for sx in (-1, 1): m.curve("head", (sx * 3.2, 31.8, -13.6), (196, 0, sx * -24), (16, 0, 0), (2.4, 2, 1.6), 1.5, .5, Q)
-    # ---- the jaw: long and thin like the face, with its own fangs and the drinking tongue
-    m.on("jaw", box(0, 17.8, 20, -23, -16, 5.6, D), box(0, 18, 19.8, -29.6, -22.4, 4, D), box(0, 17, 18, -27, -17, 3, B),
-         box(0, 19.8, 20.4, -29.2, -17, 3.4, G), pair(box(3, 18.2, 21.8, -18.2, -15.4, 1.4, H)))
-    for x, z, lens, w in ((1.6, -28.6, (2.6, 2, 1.4), 1.6), (2.4, -23, (1.6, 1.1), 1.1)):
-        for sx in (-1, 1): m.curve("jaw", (sx * x, 20, z), (174, 0, sx * -7), (-11, 0, 0), lens, w, .4, F)
-    m.curve("jaw", (0, 20.6, -27), (76, 0, 0), (-22, 0, 0), (4, 3.6, 3.2, 2.6), 2.4, .9, horn(K.tongue), flat=.4)
+    # ---- the head, after the qualities of his book picture: a long bare skull carried face forward. Broad crown, wide at the eyes, pinched under them,
+    # a square muzzle with four great fangs in a row, a ridge down the middle, big oval eyes with no pupil, a tuft of thin spines on top.
+    # It is drawn lying flat (the face is the top) and then tipped down, all as one piece.
+    H = skin(K.skin, .22, .84); PALE = skin(K.skin, .5, .98)
+    P = np.array((0., 29., -14.)); PITCH = -58
+    def angles(R): return (math.degrees(math.atan2(R[2, 1], R[2, 2])), math.degrees(math.asin(max(-1, min(1, -R[2, 0])))), math.degrees(math.atan2(R[1, 0], R[0, 0])))
+    def at(q): return tuple(P + rot(PITCH, 0, 0) @ (np.array(q, float) - P))             # a point of the flat drawing, once tipped
+    def tip(*cubes, turn=(0, 0, 0), about=None, joint="head", P_=P, pitch=PITCH):
+        c = np.array(P if about is None else about, float); R = rot(pitch, 0, 0) @ rot(*turn); c2 = P_ + rot(pitch, 0, 0) @ (c - P)
+        m.turn(joint, tuple(c2), angles(R), *[[c2 + (np.asarray(q[0]) - c), q[1], q[2], {}] for k in cubes for q in flat(k)])
+    tip(ball(0, 29.4, -13.6, 10.4, 9, 9, H, soft=.19),                                   # crown
+        box(0, 26.5, 33.4, -20.6, -15.4, 8.6, H), box(0, 26.6, 32.4, -25.4, -20, 5.8, H), box(0, 25.8, 32, -30.6, -25, 7.6, H), box(0, 27, 31, -31.6, -30.4, 5.6, H),
+        box(0, 24.8, 26.4, -30.4, -25, 6.4, G),                                            # gum
+        box(0, 33.2, 34.6, -22.6, -11.6, 1.5, PALE), box(0, 31.8, 33.2, -28.6, -22, 1.6, PALE),   # the ridge from crown to nose
+        pair(box(4, 28.4, 32.6, -23.4, -15.2, 1.6, H),                                     # the rim of the eye socket
+             box(2.4, 31.2, 32.7, -30, -26, 2, PALE),                                      # cheek of the muzzle
+             box(1.5, 31.7, 32.6, -26.4, -24.2, 1.1, T("06131a")),                         # the two holes of the nose
+             box(3, 26.6, 30.6, -24.6, -21.4, .8, T("0c2630"))))                           # the hollow under the eye
+    def gloss(q_):                                                                        # a bulging eye: all red, dark round the edge, one soft shine, no pupil
+        R_ = tones("c4140c", lo=.34, hi=1.35)
+        def f(p, q, s):
+            d = np.hypot(q[0] - .5, q[2] - .45) * 2; c = ramp(R_, np.clip(.78 - .46 * d ** 2 + .22 * (q[1] - .5) + .06 * (noise(*p, .5) - .5), 0, .99))
+            g = np.hypot((q[0] - q_) * 1.25, q[2] - .33); c = put(c, g < .17, A(255, 120, 86)); return put(c, g < .08, A(255, 236, 222))
+        return Mat(f, 3)
+    for sx in (-1, 1):
+        e = (sx * 5.3, 31.6, -19); slant = (0, sx * 22, sx * -24)
+        tip(ball(*e, 6, 4.4, 8.6, H, soft=.2), turn=slant, about=e)                      # the lid round it
+        e2 = (sx * 5.9, 32.7, -19); tip(ball(*e2, 4.8, 4.6, 7.4, gloss(.62 if sx < 0 else .38), soft=.2), turn=slant, about=e2)
+    tip(box(0, 22.4, 27.4, -18, -11.6, 6.6, D), box(0, 20.6, 23.4, -16.6, -12.4, 5.4, D))      # cheeks and throat, down to the hinge of the jaw
+    # four great fangs side by side across the front of the muzzle, and two little ones behind
+    for x, L, w in ((1.15, (4.8, 4.2, 3.4), 2.3), (3.45, (4.2, 3.6, 3), 2.2)):
+        for sx in (-1, 1): m.curve("head", at((sx * x, 28.6, -31.4)), (17, 0, sx * 3), (-10, 0, 0), L, w, .5, F)
+    for sx in (-1, 1): m.curve("head", at((sx * 3.3, 25.4, -26.4)), (6, 0, sx * 8), (-10, 0, 0), (1.8, 1.4), 1.1, .4, F)
+    # thin sharp spines: one forward on the brow, a tuft behind it
+    for x, z, lean, L, out in ((0, -20, 172, 8, 0), (-2.2, -16, 186, 9.6, -15), (2.4, -14, 192, 11, 15), (0, -11.6, 212, 9, 0), (-3, -10.6, 220, 6.4, -28)):
+        m.curve("head", at((x, 33.2, z)), (lean, 0, out), (7, 0, 0), (L * .42, L * .34, L * .24), 1.6, .35, horn(K.spine, tip=K.claw))
+    for sx in (-1, 1): m.curve("head", at((sx * 4.6, 31, -12.4)), (196, 0, sx * -30), (9, 0, 0), (2, 1.6), 2.2, .6, H)       # little points of skin, as ears
+    # ---- the jaw: narrow, hanging open behind the fangs, and the tongue out between them
+    Rj = rot(-14, 0, 0); pj = np.array((0., 21., -18.)); Pj = Rj.T @ (P - pj) + pj
+    def low(*cubes): m.turn("jaw", tuple(Pj), (PITCH - 14, 0, 0), *[[Pj + (np.asarray(q[0]) - P), q[1], q[2], {}] for k in cubes for q in flat(k)])
+    low(box(0, 21.4, 23.8, -23, -14, 6.2, D), box(0, 21.6, 23.4, -28.4, -22.6, 4.4, D), box(0, 23.6, 24.2, -28, -15, 3.8, G),
+        pair(box(1.5, 23.8, 26.4, -28, -26.8, 1, F), box(2, 23.8, 25.6, -24.6, -23.4, .9, F), box(3, 22.4, 25.4, -16.6, -13.6, 1.2, H)))
+    m.curve("jaw", (0, 20.4, -21.5), (24, 0, 0), (-10, 0, 0), (4, 4, 3.4, 3), 2.6, 1, plain(tones("e02030"), .35, .8), flat=.45)
 
     # ---- arms: huge, the fist as big as the head
     m.on("upperR", limb("y", (7, -9), 24.4, 11, 6, 4.4, S, 3, 1.05), ball(7.3, 19, -9, 6.6, 8, 6.8, S), ball(7, 11.6, -9, 4.8, 4.8, 4.8, D))
