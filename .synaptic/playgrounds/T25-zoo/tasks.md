@@ -12,6 +12,9 @@
 - S6 (2026-12-28, second order): like a superflat world, with water falling into the void, a dome, forests and terrain nearby, cliffs, platforms to test mounts, a trail or track, and a large pond. No old unused ant models.
 - S7 (2026-12-28, third order): the layout is open to the museum growing, maybe without end: for now in length, later north, south and west wings (plan only). Spawn and utilities in the exact centre, where the four wings will meet; the amenities round it.
 
+- S8 (2026-12-28, fourth order): note for the future: the museum will grow indefinitely, and the amenities will need to expand to cover it.
+- S9 (2026-12-28, fifth order): the central floating island is the dimension's origin. Each quadrant gets the natural terrain of one dimension: north-west Overworld, south-west Nether, north-east Mars, south-east End. The terrain meets the central island and zoo at about the same height. He invited questions first.
+
 ## Tasks
 
 - [x] T25.1 Check what the game allows for a custom dimension from scripts (there is a `DimensionRegistry` since about 26.x) against the pack's script version
@@ -31,3 +34,4 @@
 - 2026-12-28, audit (T28, 2.50.2): checked against S1 to S5; luring and taming items are all in the chests. S2 gap left: Babel and anthills still need the overworld (my choice).
 - 2026-12-28, 2.51.0 (lamarck2), mock-tested: rebuilt as a floating island (`zoo_land.js`); the three Ant Probe test mobs are deleted. My choices: the dimension stays a void one and the script lays superflat layers in it; the dome covers the museum; only the museum stays ticking during a visit. To check in game: build time on the phone, whether the water falls, mounts on the track, pond and platforms.
 - 2026-12-28, 2.52.0 (lamarck2), mock-tested: hub at 0 0; wings are named in `WINGS` in `zoo_land.js` (add a name to open one); corridors are 28 to each side of an axis and everything else stays in the corners of a 256 square; the island gets a strip under a wing that outgrows it; building goes one 128 tile at a time. Limits to watch: build time grows with size, and 32 supply chests.
+- 2026-12-28, S9 checked (lamarck2): a custom dimension can only be empty ([Bedrock Wiki](https://wiki.bedrock.dev/world-generation/world-generation-intro)), so the game will not generate terrain there. Ways: copy real land from his world's Overworld, Nether and End with structures and compute Mars with our own generator (my recommendation, not tried), or draw look-alikes by script. Questions asked; nothing built yet.
