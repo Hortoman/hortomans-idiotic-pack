@@ -17,3 +17,7 @@
 - [ ] T25.3 Build: dimension, halls, enclosures, supply room, the way in and out
 - [ ] T25.4 Features that need more than a room (events, Babel, Mars, nests): a button or a wing for each
 - [ ] T25.5 He tests it
+
+## Log
+
+- 2026-12-28, first look: custom dimensions exist in Bedrock. Only an empty (void) world, no portals or commands: a script moves you in and out, builds the museum and keeps it loaded. Sources: [Bedrock Wiki](https://wiki.bedrock.dev/world-generation/dimensions), [DimensionRegistry](https://jaylydev.github.io/scriptapi-docs/latest/classes/_minecraft_server.DimensionRegistry.html). Still open for T25.1: which `@minecraft/server` version is needed (the pack uses 2.5.0) and whether it needs a beta switch.
