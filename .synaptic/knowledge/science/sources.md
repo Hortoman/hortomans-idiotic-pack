@@ -47,6 +47,7 @@ The list for **finding** things. What one animal's facts rest on is in its own s
 | [CONICET](https://ri.conicet.gov.ar/), [Naturalis, La Plata](https://naturalis.fcnym.unlp.edu.ar/) | free copies of Argentine papers | some closed |
 | [ANU repository](https://openresearch-repository.anu.edu.au/) | free copies of Australian papers | |
 | [PhyloPic](https://www.phylopic.org/) | free outlines | licence on each |
+| [KNAW library, Amsterdam](https://dwc.knaw.nl/) | old Dutch academy papers in English, Dubois among them | refused my downloads: ask web.archive.org for the same address |
 | Wikipedia | a list of papers to go and read | wrong at least once: see the Diprotodon's foot |
 
 Refuse automatic downloads, open them by hand: core.ac.uk, ResearchGate, rssa.org.au, Museums Victoria, CSIRO journals, Wiley, Royal Society.

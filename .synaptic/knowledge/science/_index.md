@@ -10,7 +10,7 @@ tags: [science, mobs]
 
 What bones, footprints and skin prints say about the real animal. `game/` says what exists in the pack, `building/` how it is made; this area says **what is true**, so that a model, a texture or an animation can be right on purpose, or wrong on purpose.
 
-**The five below are notes, not mobs.** A friend of the owner designs this family outside this repo. Nothing of it is in the pack, and nobody has ordered it here: do not build it from these notes unless he says so. "The designer" in the sheets is that friend.
+**The six below are notes, not mobs.** A friend of the owner designs this family outside this repo. Nothing of it is in the pack, and nobody has ordered it here: do not build it from these notes unless he says so. "The designer" in the sheets is that friend.
 
 | Animal | What we know | For the model |
 |---|---|---|
@@ -19,6 +19,7 @@ What bones, footprints and skin prints say about the real animal. `game/` says w
 | Megatherium | [sheet](megatherium.md) | [numbers](megatherium-model.md) |
 | Thylacoleo | [sheet](thylacoleo.md) | [numbers](thylacoleo-model.md) |
 | Whollydooleya, from **one tooth**: the body is borrowed | [sheet](whollydooleya.md) | [numbers](whollydooleya-model.md) |
+| Giant pangolin, *Manis palaeojavanica*, from 28 bones: scales borrowed from living ones | [sheet](giant-pangolin.md) | [numbers](giant-pangolin-model.md) |
 
 Where to look, who to trust, which artists: [sources](sources.md).
 
