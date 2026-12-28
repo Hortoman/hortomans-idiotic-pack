@@ -115,6 +115,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | mars.js | builds the ground, travel, wrap line, chests |
 | marsgeo.js | pure maths of the terrain and ores |
 | mars_caves.js | pure maths of the Mars worm caves |
+| mars_tubes.js | pure maths of the Mars magma tubes |
 | mars_data.js | GENERATED heights, `make_mars_data.py` |
 | mars_complex.js | the Tomb, as data |
 | mars_towns.js | the alien towns, as data |

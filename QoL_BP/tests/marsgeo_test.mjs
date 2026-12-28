@@ -48,6 +48,18 @@ ok(!loose, "no cave in the bedrock and no sand or gravel over a hole (" + loose 
 ok(most < 1500, "worst of " + n + " chunks: " + most + " commands, mean " + Math.round(ms / n) + " ms");
 const rel = (x) => G.chunkBoxes(Math.floor(x / 16), Math.floor((G.Z0 + 1600) / 16)).boxes.map((b) => [b[0] % 16, b[1], b[2], b[3] % 16, b[4], b[5], b[6]].join()).join(";");
 ok([0, 16, 32, 48, 64, 80].every((d) => rel(G.X0 + d) === rel(G.X0 + d + G.W)), "caves match across the wrap");
+// magma tubes: there is one near the landing, with water that cannot run out
+const T = await import("./scripts/mars_tubes.js");
+const heightAt = (mx, mz) => G.heightIn((mx + G.W) % G.W, Math.max(0.5, mz));
+let found, bestD = 1e9;
+for (let cx = 10; cx < 24; cx++) for (let cz = 4; cz < 14; cz++) { const t = T.tubeOf(cx, cz, 32, heightAt); if (!t) continue; const [px, pz] = t.pts[Math.floor(t.pts.length / 2)], x = cx * 256 + px, z = cz * 256 + pz, d = Math.hypot(x - G.LANDING.mx, z - G.LANDING.mz); if (d > 250 && d < bestD) { bestD = d; found = { x: Math.floor(G.X0 + x), y: t.floor + 1, z: Math.floor(G.Z0 + z), pts: t.pts.map(([a, b]) => [G.X0 + cx * 256 + a, G.Z0 + cz * 256 + b]) }; } }
+const world = new Map(), done = new Set(); let tubeMost = 0;
+for (const [x, z] of found.pts) for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { const cx = Math.floor(x / 16) + dx, cz = Math.floor(z / 16) + dz; if (done.has(cx + "," + cz)) continue; done.add(cx + "," + cz); const c = G.chunkBoxes(cx, cz); tubeMost = Math.max(tubeMost, c.boxes.length); for (const [k, v] of voxels(c.boxes)) world.set(k, v); }
+let water = 0, leaks = 0, moss = 0;
+for (const [k, id] of world) { if (id === "moss_block") moss++; if (id !== "water") continue; water++; const [x, y, z] = k.split(",").map(Number); for (const [a, b, c] of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0]]) { const n = world.get((x + a) + "," + (y + b) + "," + (z + c)); if (!n || n === "air" || n === "moss_carpet") leaks++; } }
+ok(water > 100 && moss > 100 && !leaks, "tube has water and moss and does not leak (" + water + " water, " + leaks + " leaks)");
+ok(tubeMost < 1500, "tube chunks: most " + tubeMost + " commands");
+console.log("      nearest tube to the landing: x", found.x, "y", found.y, "z", found.z, "distance", Math.round(bestD));
 // the complex: walk from the abduction cell
 const pad = { x: Math.floor(G.LANDING.x), z: Math.floor(G.LANDING.z) }, groundAt = (dx, dz) => G.heightIn(pad.x + dx + 0.5 - G.X0, pad.z + dz + 0.5 - G.Z0);
 const cells = new Map();

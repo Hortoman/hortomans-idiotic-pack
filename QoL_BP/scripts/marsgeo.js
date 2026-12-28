@@ -4,6 +4,7 @@
 // Map position (mx, mz) = dimension position minus (X0, Z0). mx grows east (longitude WEST at mx = 0), mz grows south. Every block is a function of longitude / latitude only, so the margins match.
 import { HW, HH, RW, RH, H, RIM } from "./mars_data.js";
 import { carve } from "./mars_caves.js";
+import { carveTubes } from "./mars_tubes.js";
 
 export const W = 8192, HZ = 4096, X0 = 40960, Z0 = 40960, MARGIN = 384, WEST = 100;   // 22.75 blocks per degree; X0 / Z0 keep clear of older builds and are multiples of 16
 // Owner 2026-12-23: keep it low for loading ("lowest naturally generated point not being much over bedrock"): the deepest ground is a few blocks above y 0, vertical scale 10 per km, thin crust.
@@ -188,6 +189,16 @@ export function chunkBoxes(cx, cz, extra) {
     for (let yy = y; yy <= (near ? c.t : y); yy++) air[((yy - slab) * 16 + k) * 16 + i] = 1;   // near the top the cap goes too, so no sand hangs
   });
   merge(air, H2, slab, x0, z0, ["", "air"], boxes);
+  // magma tubes go on last, over the caves
+  const tubes = new Uint8Array(256 * H2), names = [""];
+  if (!keep) carveTubes(mx0, mz0, W / 256, (mx, mz) => heightIn((mx + W) % W, clamp(mz, 0.5, HZ - 0.5)), (i, k) => (cols[k * 16 + i].wall ? 0 : cols[k * 16 + i].t), (i) => Math.floor((mx0 + i + W) % W), (i, y, k, id, lining) => {
+    const at = ((y - slab) * 16 + k) * 16 + i;
+    if (y < 1 || y > cols[k * 16 + i].t - 3 || (lining && (air[at] || tubes[at]))) return;   // linings never close a cave or another tube
+    let n = names.indexOf(id); if (n < 0) n = names.push(id) - 1;
+    tubes[at] = n;
+  });
+  const solid = tubes.slice();
+  merge(solid, H2, slab, x0, z0, names, boxes);
   if (extra) boxes.push(...extra(x0, z0));
   return { boxes, x0, z0 };
 }

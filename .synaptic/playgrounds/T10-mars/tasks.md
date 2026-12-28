@@ -17,7 +17,7 @@ Terrain first, creatures after. A working pack after each step. The surface stay
 - [x] T10.3 One sediment sequence everywhere: `SEDIMENT` in `marsgeo.js` (mock-tested)
 - [x] T10.4 Ores by depth, rare at the surface: `DEPTH` in `marsgeo.js` (mock-tested)
 - [x] T10.5 Caves: worms with rooms, `scripts/mars_caves.js` (mock-tested, 2.42.0)
-- [ ] T10.6 Magma tubes: bioluminescent plants, mosses, small underground rivers and lakes
+- [x] T10.6 Magma tubes: `scripts/mars_tubes.js`, vanilla glowing plants (my choice), level so water stays (mock-tested, 2.43.0)
 - [ ] T10.7 Red weed and red forests in the northern lowlands (a surprise far from spawn); also in the deep basins (his answer, 2026-12-28)
 - [ ] T10.8 Then natural generation and the creatures (proposals P21 to P23)
 
