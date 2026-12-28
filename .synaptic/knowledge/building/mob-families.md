@@ -19,6 +19,8 @@ For three or more animals meant to live together. One mob alone: [mob recipe](mo
 7. **Real first.** What the animal really did gives better ideas than invention. Mark the licences. Only the player's experience may overrule a fact.
 8. **Three things it does for nobody.** Scratch, sneeze, roll over. A mob that only works or attacks is a machine; its habits when idle are what people remember. Each one should leave something small in the world, use a pose no other mob has, and never interrupt its work. The young do it badly.
 
+Before inventing a feature, look up the [mechanic and signal](mob-mechanics.md).
+
 ## Between families: signals, not names
 
 **Inside a family, names are fine:** they arrive together. Across families an animal looks for a **signal** in the world, and anybody may leave or read one. A name across families only for a scene worth it, written down with its reason and a plan B.

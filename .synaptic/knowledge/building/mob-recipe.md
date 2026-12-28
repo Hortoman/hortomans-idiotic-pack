@@ -10,11 +10,11 @@ tags: [building, mobs]
 
 His idea: each mob is **reasoned into existence** from a name, a description, a drawing or a picture. I develop one, he gives ideas; a few versions; he points at the best direction. He has not approved the steps as final: they improve with each mob.
 
-**One mob, one folder** `playgrounds/T<n>-<mob>/tasks.md`. [The mantis](../../playgrounds/T2-mantis/tasks.md) is the example to copy.
+**One mob, one folder** `playgrounds/T<n>-<mob>/tasks.md`. [The mantis](../../playgrounds/T2-mantis/tasks.md) is the example to copy. New animals and upgrades follow the **same seven steps** below — open only the linked note each step needs.
 
-1. **Collect.** Say if it is small, medium or large and what it eats, for `SIZES` in `make_growth.py` (his rule, 2026-12-27: [growth](../game/growth.md)). His words into the specs, his pictures, and what the real animal or legend is like (real animal: its sheet in [science](../science/_index.md) first). Do not ask what can be decided.
-2. **Reason.** Size, silhouette, what each part of the body does, and **one feature nobody forgets**. Choose the pieces that already exist; mark what is new. If something new may be impossible in Bedrock, check it now.
-3. **Three versions, all realistic** unless he says otherwise (his rule, 2026-12-27): real models, moving and attacking, in one picture (`design/<mob>.py` to `images/`). Nothing goes into the pack yet.
+1. **Collect.** Size (small, medium, large) and food, for `SIZES` in `make_growth.py` (his rule, 2026-12-27: [growth](../game/growth.md)). His words and pictures. Real animal: check [science](../science/_index.md) first. Upgrade: pin the current mob and what to keep ([study card](mob-study.md)). Do not ask what can be decided.
+2. **Reason.** Silhouette, **one signature feature nobody forgets**, and one playable verb with a clear tell. Check the [mechanic glossary](mob-mechanics.md) and existing pieces before inventing anything new; check Bedrock limits now.
+3. **Three versions, all realistic** unless he says otherwise (his rule, 2026-12-27) — or three one-variable passes (`A/B/C`) for an upgrade. Apply [mob looks](mob-looks.md) (definition before detail, eye/tooth contrast) and shoot the same camera and scale (`design/<mob>.py` to `images/`). Nothing enters the pack yet.
 4. **He points.** Mixing is allowed. One question: which one. Write the pick and the date.
 5. **Build** in small steps, each one playable: model and walk; wild behaviour; attacks; taming or riding. Then spawn place, spawn button, `FEATURES.md`, one mock test.
 6. **He plays,** on a day he chooses. What to look at goes to the [game tests](../../playgrounds/T3-game-tests/tasks.md). The row waits as `(him)` and work goes on with the next one.

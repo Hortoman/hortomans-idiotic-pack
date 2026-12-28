@@ -22,6 +22,10 @@ What bones, footprints and skin prints say about the real animal. `game/` says w
 
 Where to look, who to trust, which artists: [sources](sources.md).
 
+## Research in progress
+
+[Claw comparisons](claw-evidence.md): two research leads for existing animals, not completed measurement sheets. [Turn evidence into a study](../building/mob-study.md).
+
 ## Two files per animal
 
 - **The sheet** changes when science changes. Nine headings, always the same: size, posture and gait, head, feet, tail, skin and hair, colour, behaviour, growth. Then what the game invents, and the sources.
