@@ -5,7 +5,7 @@ import json, shutil, sys
 from gait import *
 from export import export
 from colours import COATS as DYES, dye
-import films as F, gait as G, spike_films as SP, wholly_films as WF, gaits2 as G2, pangolin_export as X, echidna_v2 as EC2
+import films as F, gait as G, spike_films as SP, wholly_films as WF, gaits2 as G2, daily as DA, pangolin_export as X, echidna_v2 as EC2
 DIR = f"{OUT}/export/looks"; MODS = (F, SP, WF); FPS = 20
 class Enough(Exception): pass
 def bake(m, P, d): P = {k: v for k, v in P.items() if k in m.b}; root = next(iter(m.b)); q = P.get(root, (Z, Z)); return {**P, root: (q[0], tuple(float(a + b) for a, b in zip(q[1], d)))}
@@ -42,8 +42,21 @@ def idle(n, m):
 def walk(n, m): N = G2.BEATS[n]; return [bake(m, G2.step2(n, m, i / N), (0, 0, 0)) for i in range(N + 1)]
 def more(n, m):
     """moves that already had their own function in the model"""
-    b = {k: v for k, v in base(n).items() if k in m.b}; floor = lambda fr: [bake(m, P, (0, 0, 0)) for P in fr]
-    if n == "thylacoleo": return [("bite", floor([{**b, **TH.mouth(i / 44)} for i in range(45)]), 2.64, False), ("grab", floor([{**b, **TH.hand(ease(.12, .34, i / 40) * (1 - ease(.72, .92, i / 40)))} for i in range(41)]), 2.4, False)]
+    b = {k: v for k, v in base(n).items() if k in m.b}; floor = lambda fr: [bake(m, P, (0, 0, 0)) for P in fr]; hard = [k for k in m.b if m.b[k][2] and not k.startswith(DA.SOFT)]; up_ = lambda P: bake(m, P, (0, -DA.low_of(m, P, hard), 0)); g0 = -DA.low_of(m, b, hard)
+    return [("eat", [bake(m, P, (0, g0, 0)) if n != "thylacoleo" else up_(P) for P in DA.eat(n, m)], 4, True), ("sleep", [up_(P) for P in DA.sleep(n, m)], 6, True)] + old(n, m, b, floor)
+def push(m, P, b, turn, ahead, feet=("FL", "FR", "HL", "HR")):
+    """the body goes with the blow, the feet stay"""
+    root = next(iter(m.b)); q = dict(P); a = q.get(root, (Z, Z)); q[root] = ((a[0][0] + turn, *a[0][1:]), (a[1][0], a[1][1], a[1][2] - ahead)); o = legs(m, q, b, .32, 0, 0, seq={k: 0 for k in feet}); return {**q, **{k: v for k, v in o.items() if k == root or k[:2] in feet}}
+def seize(m, b):
+    """rears, shuts both thumbs on it, pulls it to its side teeth, lets go"""
+    arms = lambda up_, in_, g: {**{k: v for S, q in (("L", 1), ("R", -1)) for k, v in {"F" + S: r(up_, in_ * q, 0), "F" + S + "2": r(14 + 34 * g), "F" + S + "3": r(-30 - 26 * g), "G" + S: r(-60 * g), "T" + S: r(-22 - 40 * g, (26 - 30 * g) * q, 0), "T" + S + "2": r(-26 * g), "T" + S + "3": r(-10 * g)}.items()}}
+    wide = {**b, "body": (r(26)[0], (0, 2, 4)), "neck": r(-10), "head": r(-10), "jaw": r(-30), "cheek": r(-18), **arms(62, -24, 0)}; shut = {**b, "body": (r(20)[0], (0, 0, -7)), "neck": r(-14), "head": r(-8), "jaw": r(-34), "cheek": r(-20), **arms(74, 10, .8)}; tear = {**shut, "body": (r(14)[0], (0, -1, -2)), "neck": r(-22, 10), "head": r(-18, 16, 24), "jaw": r(-6), "cheek": r(0), **arms(60, 14, 1)}
+    fr = []
+    for i in range(49):
+        P = F.key(i, (2, b), (10, wide), (12, wide), (16, shut), (19, shut), (22, tear), (25, {**tear, "jaw": r(-28), "head": r(-12, 12, 18)}), (28, tear), (31, {**tear, "jaw": r(-28), "head": r(-12, 12, 18)}), (34, tear), (38, tear), (48, b)); fr.append(legs(m, P, b, .32, 0, 0, seq={"HL": 0, "HR": 0}))
+    return fr
+def old(n, m, b, floor):
+    if n == "thylacoleo": return [("bite", floor([push(m, {**b, **TH.mouth(i / 44)}, b, 4 * (ease(0, 9, i) - ease(14, 18, i)) - 6 * (ease(14, 18, i) - ease(26, 40, i)), 7 * (ease(13, 18, i) - ease(26, 40, i)) - 3 * (ease(0, 9, i) - ease(13, 18, i))) for i in range(45)]), 2.64, False), ("grab", floor(seize(m, b)), 2.4, False)]
     if n == "pangolin": to = lambda a, c, k: [blend(a, c, ease(0, 1, i / k)) for i in range(k + 1)]; up = {**PG.UP}; up = bake(m, up, (0, -low(m, up) + low(m, b), 0)); return [("rise", floor(to(b, up, 12) + [up] * 30 + to(up, b, 14)), 2.9, False), ("close", floor(to(b, PG.CURL, 8) + [PG.CURL] * 24 + to(PG.CURL, b, 8)), 2.0, False)]
     if n == "echidna": return [("sink", floor([EC2.sink(i) for i in range(EC2.N + 1)] + [EC2.SUNK] * 30 + [EC2.sink(i) for i in range(EC2.N, -1, -1)]), 4.4, False)]
     return []
@@ -77,7 +90,7 @@ def write(n):
     m = beast(n); q = f"{n}_adult"; films = [("idle", idle(n, m), 6, True), ("walk", walk(n, m), G2.OWN[n][1], True)]
     for name, fn, z in MOVES[n]:
         fr = catch(fn, n, z)
-        if name == "tongue": fr = [{**P, **{f"tongue{k}": (P.get(f"tongue{k}", (Z, Z))[0], (0, 0, PG.IN[f"tongue{k}"][1][2] * (1 - ease(16, 20, i) * (1 - ease(23, 32, i))))) for k in range(6)}} for i, P in enumerate(fr)]
+        if name == "tongue": fr = [{**P, **{f"tongue{k}": (P.get(f"tongue{k}", (Z, Z))[0], (0, 0, PG.IN[f"tongue{k}"][1][2] * (1 - ease(16, 20, i) * (1 - ease(23, 32, i))))) for k in range(6)}} for i, P in enumerate(fr)]; b = base(n); fr = [push(m, P, b, 3 * (ease(4, 14, i) - ease(15, 20, i)) - 5 * (ease(15, 20, i) - ease(34, 48, i)), 5 * (ease(15, 20, i) - ease(34, 48, i)) - 2 * (ease(4, 14, i) - ease(15, 20, i))) for i, P in enumerate(fr)]
         films.append((name, fr, (len(fr) - 1) / FPS, False))
     films += more(n, m); spec, _, im, rep = export(m, films, ident=q); geo = X.merge(spec["files"]["geometry"]); an = spec["files"]["animation"]; worst = 0      # .06 is one step aside for a box that would flicker, .12 is two: export.py does that at rest already
     for name, fr, _, _ in films:

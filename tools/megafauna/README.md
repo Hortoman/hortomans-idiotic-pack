@@ -16,7 +16,7 @@ Seven animals of the ice age, designed by a friend of the owner. **Nothing here 
 | Giant pangolin | 3 forms, and the ball of each | 4 and opal | yes | yes | stand, rise, close, roll |
 | Giant echidna | 3 forms, 12 mixes of pieces | 4 and opal | yes | yes | stand, **walk**, rise, sink, sunk, nose out, flat on stone |
 
-**All seven, grown, with an idle, a walk of their own and two to four moves each:** `models/<animal>/adult/`, written by `source/moves.py`. They stand in the zoo (`python3 tools/looks_to_zoo.py`): tap for the next move, crouch and tap for the next coat. Never opened in the game by anybody yet.
+**All seven, grown, with an idle, a walk of their own, eating, sleeping and one to four moves more:** `models/<animal>/adult/`, written by `source/moves.py`. They stand in the zoo (`python3 tools/looks_to_zoo.py`): tap for the next move, crouch and tap for the next coat. Never opened in the game by anybody yet.
 
 - In `models/<animal>/`: geometry, animations, client entity, textures (`_0_` is the usual coat, `_4_` the opal), bare skull, footprints. Pictures in `pictures/`.
 - **The [films](films.md) show more than the files have.** They are drawn from the same models by `source/`, as a guide for each animation. Only the last column of the table is exported.
