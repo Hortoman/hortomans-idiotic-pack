@@ -20,6 +20,7 @@ import { fireLaser } from "./lasers.js";
 import { giveSatanItem, DEAD_BAT, DARK_PACT } from "./satanist.js";
 import { warnOnce } from "./util.js";
 import { marsEnter, marsLeave, marsGo } from "./mars.js";
+import { zooEnter, zooLeave } from "./zoo.js";
 
 // The menu is a tree of pages (1.9.0). A PAGE is a list of buttons (buttons sit at the top of the screen, which is
 // where the user wanted the controls); each button says what is inside it. A FORM holds the settings of one feature
@@ -245,7 +246,14 @@ const BABEL_PAGE = page("Babel", "The Tower of Babel", [
   action("Drain the water", "Stand at a dug tower: removes stray water and seals the pit walls (not the built waterfall and moat)", (player) => { drainBabel(player); return "close"; }),
   action("Where is Babel?", "Nearest tower this pack has found or built", (player) => { whereBabel(player); return "close"; }),
 ]);
-const CHEATS_PAGE = page("Cheats", "Triggers, religion, mobs, items and test trips", [TRIGGERS_PAGE, FAITH_PAGE, SPAWN_PAGE, ITEMS_PAGE, MARS_PAGE, BABEL_PAGE]);
+const zooGo = (title, sub, ...args) => action(title, sub, (player) => { try { zooEnter(player, ...args); } catch (e) { warnOnce("zoo-go", e); } return "close"; });
+const ZOO_PAGE = page("Zoo", "Every animal and item in one museum. Needs Minecraft 26.50 or newer", [
+  zooGo("Go to the zoo", "Lobby with supply chests, then the hall of animals", "hall"),
+  zooGo("Go to the test yard", "Open ground and a pool for riding, spawning and events", "yard"),
+  zooGo("Rebuild the zoo", "If something got broken or an animal is gone", "hall", true),
+  action("Leave the zoo", "Back to where you left from", (player) => { try { zooLeave(player); } catch (e) { warnOnce("zoo-leave", e); } return "close"; }),
+]);
+const CHEATS_PAGE = page("Cheats", "Triggers, religion, mobs, items and test trips", [TRIGGERS_PAGE, FAITH_PAGE, SPAWN_PAGE, ITEMS_PAGE, MARS_PAGE, BABEL_PAGE, ZOO_PAGE]);
 
 const SOON_PAGE = page("Coming soon", "Ideas that are not built yet", [...CONCEPT_EVENTS.map((c) => soon(c.name)), ...CONCEPT_MOBS.map((c) => soon(c.name))]);
 

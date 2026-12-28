@@ -12,12 +12,16 @@
 
 ## Tasks
 
-- [ ] T25.1 Check what the game allows for a custom dimension from scripts (there is a `DimensionRegistry` since about 26.x) against the pack's script version
-- [ ] T25.2 Plan the museum; exhibits come from the pack's own lists, and a test fails when something is missing (S5)
-- [ ] T25.3 Build: dimension, halls, enclosures, supply room, the way in and out
-- [ ] T25.4 Features that need more than a room (events, Babel, Mars, nests): a button or a wing for each
+- [x] T25.1 Check what the game allows for a custom dimension from scripts (there is a `DimensionRegistry` since about 26.x) against the pack's script version
+- [x] T25.2 Plan the museum; exhibits come from the pack's own lists, and a test fails when something is missing (S5)
+- [x] T25.3 Build: dimension, halls, enclosures, supply room, the way in and out
+- [x] T25.4 Features that need more than a room (events, Babel, Mars, nests): a button or a wing for each
 - [ ] T25.5 He tests it
 
 ## Log
 
 - 2026-12-28, first look: custom dimensions exist in Bedrock. Only an empty (void) world, no portals or commands: a script moves you in and out, builds the museum and keeps it loaded. Sources: [Bedrock Wiki](https://wiki.bedrock.dev/world-generation/dimensions), [DimensionRegistry](https://jaylydev.github.io/scriptapi-docs/latest/classes/_minecraft_server.DimensionRegistry.html). Still open for T25.1: which `@minecraft/server` version is needed (the pack uses 2.5.0) and whether it needs a beta switch.
+- 2026-12-28, T25.1: no script upgrade needed. The pack already has two custom dimensions as JSON (`dimensions/`, Mars and the pouch, 26.50); the zoo is the third.
+- 2026-12-28, T25.2 and T25.3, built in 2.40.0, mock-tested (`tests/zoo_test.mjs`): `make_zoo.py` writes `scripts/zoo_data.js`; `scripts/zoo.js` builds, stocks, populates; the museum rebuilds when that data changes. My choices: no doors in the boxes (break the glass, or spawn another in the yard), boxes 5 or 9 wide, open yard with a pool.
+- 2026-12-28, his order: creatures carry their default name as name tag so they do not despawn (the zoo does this).
+- 2026-12-28, T25.4: events triggered from Cheats run in the yard, Mars has its own page; Babel and anthills stay overworld only (my choice).

@@ -90,6 +90,8 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | lurkers.js | the hit that throws you |
 | lurkerspawn.js | when an ambush appears |
 | birds.js | chest birds and the thieving seagull |
+| zoo.js | the zoo dimension: plan, building, chests, exhibits |
+| zoo_data.js | written by `make_zoo.py`: what the zoo shows |
 | pouch.js | the kangaroo's room |
 | ants.js | larval cells, workers, soldiers, pheromone, the ant event |
 | queen.js | the queen: eats, lays, defends herself |

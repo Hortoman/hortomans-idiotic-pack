@@ -56,6 +56,7 @@ import { initBabel } from "./babel.js";
 import { initBaal, baalForget } from "./baal.js";
 import { chocolateForget, initChocolate } from "./chocolate.js";
 import { initAstronauts } from "./astronauts.js";
+import { zooTick, zooForget } from "./zoo.js";
 import { warnOnce } from "./util.js";
 
 // Each module is set up on its own so one unsupported API can't take the rest down.
@@ -63,7 +64,7 @@ for (const [name, init] of [["harvest", initHarvest], ["hp", initHp], ["extras",
   try { init(); } catch (e) { warnOnce(`init-${name}`, e); }
 }
 
-world.afterEvents.playerLeave.subscribe((e) => { forgetCfg(e.playerId); creeperForget(e.playerId); daysForget(e.playerId); schizoForget(e.playerId); flashForget(e.playerId); sonarClear(e.playerId); mapForget(e.playerId); gestureForget(e.playerId); autoToolForget(e.playerId); refillForget(e.playerId); fillForget(e.playerId); hudForget(e.playerId); extrasForget(e.playerId); idiotForget(e.playerId); trailForget(e.playerId); eventsForget(e.playerId); antsForget(e.playerId); faithForget(e.playerId); kippaForget(e.playerId); aliensForget(e.playerId); chainswordForget(e.playerId); laserGunForget(e.playerId); portalForget(e.playerId); pouchForget(e.playerId); shearForget(e.playerId); meccaForget(e.playerId); daybuffForget(e.playerId); baalForget(e.playerId); chocolateForget(e.playerId); lurkersForget(e.playerId); ufoForget(e.playerId); marsForget(e.playerId); });
+world.afterEvents.playerLeave.subscribe((e) => { forgetCfg(e.playerId); creeperForget(e.playerId); daysForget(e.playerId); schizoForget(e.playerId); flashForget(e.playerId); sonarClear(e.playerId); mapForget(e.playerId); gestureForget(e.playerId); autoToolForget(e.playerId); refillForget(e.playerId); fillForget(e.playerId); hudForget(e.playerId); extrasForget(e.playerId); idiotForget(e.playerId); trailForget(e.playerId); eventsForget(e.playerId); antsForget(e.playerId); faithForget(e.playerId); kippaForget(e.playerId); aliensForget(e.playerId); chainswordForget(e.playerId); laserGunForget(e.playerId); portalForget(e.playerId); pouchForget(e.playerId); shearForget(e.playerId); meccaForget(e.playerId); daybuffForget(e.playerId); baalForget(e.playerId); chocolateForget(e.playerId); lurkersForget(e.playerId); ufoForget(e.playerId); marsForget(e.playerId); zooForget(e.playerId); });
 
 system.runInterval(() => {
   const tick = system.currentTick;
@@ -79,6 +80,7 @@ system.runInterval(() => {
   try { marsTick(tick); } catch (e) { warnOnce("marsTick", e); }
   try { ufoTick(tick); } catch (e) { warnOnce("ufoTick", e); }
   try { idiotsTick(tick); } catch (e) { warnOnce("idiotsTick", e); }
+  try { zooTick(tick); } catch (e) { warnOnce("zooTick", e); }
   for (const p of world.getAllPlayers()) {
     try { hudTick(p, tick); } catch (e) { warnOnce("hud", e); }
     try { extrasTick(p, tick); } catch (e) { warnOnce("extras", e); }

@@ -10,7 +10,8 @@ tags: [building, release]
 
 **When:** every answer that changes the game, once, at the end. Never for notes alone.
 
-1. **Tests:** run the mock tests of what changed, and count the `FAIL` lines: [testing](testing.md).
+1. **Zoo list:** `python3 QoL_BP/make_zoo.py`, after any generator (the zoo shows what it writes; `zoo_test` fails when it is stale).
+   **Tests:** run the mock tests of what changed, and count the `FAIL` lines: [testing](testing.md).
 2. **Version, the same in six places:** `QoL_BP/manifest.json` header, script module, data module and the dependency on the resource pack; `QoL_RP/manifest.json` header and module. **UUIDs never change.**
 3. **`CHANGELOG.md`:** one line at the top, `- **X.Y.Z**: what changed. Untested in game.` It is the only release log.
 4. **`FEATURES.md`** with real numbers and a picture if there is one. Version in `README.md`.

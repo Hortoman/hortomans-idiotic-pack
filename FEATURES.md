@@ -1,10 +1,13 @@
 # Features (what each thing actually does, with the real numbers)
 
-Up to version 2.28.0. The numbers are read from the code. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders/icons/mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Up to version 2.28.0, plus the zoo (2.40.0). The numbers are read from the code. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders/icons/mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **No custom mob spawns naturally.** They appear only through the triggers below, the Cheats menu, or spawn eggs.
 
 ---
+
+## The zoo (2.40.0, untested)
+Cheats > Zoo, Minecraft 26.50 or newer. A dimension of its own: a lobby with supply chests (refilled every visit), a hall with all **45** animals in glass boxes (water animals in tanks), and a 40-block test yard with a pool. Animals are shown grown and named; a missing one comes back. "Leave the zoo" puts you where you stood. When the pack gains content the museum rebuilds on the next visit. Random events never start there; triggered ones run in the yard. Babel and anthills still need the overworld.
 
 ## 1. Creatures
 

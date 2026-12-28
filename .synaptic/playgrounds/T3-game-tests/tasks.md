@@ -58,6 +58,7 @@
 - [ ] T3.28 **2.38.0.** Rope swing: throw up into a ceiling or cliff, jump or fall below it. Smooth or jumpy? Do walk keys push the right way? Does crouch throw you onward, and does the fall hurt too much?
 
 - [ ] T3.29 **2.39.0 Babel.** Find a tower in new land: does the dig start as you come near, and say how many layers are left? Walk away mid-dig and come back. Cheats > Babel > Dig the nearest tower again on the broken one.
+- [ ] T3.30 **2.40.0 the zoo.** Cheats > Zoo: does it build and take you in? Every box filled, any animal outside its box, any tank leaking? Chests full? Leave brings you back? (Peaceful difficulty leaves monster boxes empty.)
 
 ## Log
 

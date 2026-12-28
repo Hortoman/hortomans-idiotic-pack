@@ -28,12 +28,14 @@ function clear(dim, a, b) {
   if (d < 0.5) return true;
   try { return !dim.getBlockFromRay(a, { x: dx / d, y: dy / d, z: dz / d }, { maxDistance: d, includeLiquidBlocks: false, includePassableBlocks: false }); } catch { return true; }
 }
-const eligible = (m) => !BOSS.has(m.typeId) && !SKIP_TAGS.some((t) => { try { return m.hasTag(t); } catch { return false; } });
+// His rule (2026-12-28): only monsters vanish. The pack's animals are the ones that grow (`qol:stage`, make_growth.py SIZES), hunters included.
+const animal = (m) => { try { return m.getProperty("qol:stage") !== undefined; } catch { return false; } };
+const eligible = (m) => !animal(m) && !BOSS.has(m.typeId) && !SKIP_TAGS.some((t) => { try { return m.hasTag(t); } catch { return false; } });
 
 export function schizoTick(player, tick) {
   if (tick % EVERY !== 0) return;
   let cfg; try { cfg = getCfg(player); } catch { return; }
-  if (!cfg.schizo) return;
+  if (!cfg.schizo || player.dimension.id === "qol:zoo") return;   // no vanishing exhibits
   const dim = player.dimension, h = head(player);
   let mobs = []; try { mobs = dim.getEntities({ families: ["monster"], location: player.location, maxDistance: RANGE + 8 }); } catch { mobs = []; }
   for (const m of mobs) {

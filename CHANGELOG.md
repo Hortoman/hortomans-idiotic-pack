@@ -1,4 +1,5 @@
 # Changelog
+- **2.40.0**: the zoo, a new dimension from Cheats > Zoo: every animal in its own glass box along a hall, chests with every mod item and block, spawn eggs, taming food and test gear, and an open yard with a pool; events can be triggered in the yard; it rebuilds itself when the pack gets new content. Needs Minecraft 26.50. Also: schizophrenia no longer makes any of the pack's animals vanish, only monsters. Untested in game.
 - **2.39.0**: Babel: the tower is noticed from much further away, a dig resumed after walking off no longer leaves a sheet of sand, the action bar says how far the dig is, and Cheats can dig a tower again. Untested in game.
 - **2.38.0**: the chainsword is also a rope: fall below a blade stuck overhead and you swing from it; walk to push, crouch to let go, use to be pulled up. Untested in game.
 - **2.37.0**: growth and breeding: medium animals have young, large ones are young, teenage, then adult; almost every animal breeds; only adults can be ridden; small ones are more common and large ones rarer. Untested in game.
