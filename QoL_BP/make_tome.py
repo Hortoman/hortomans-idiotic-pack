@@ -53,7 +53,7 @@ A = {
 }
 
 def matrix(rx, ry, rz):
-    x, y, z = (math.radians(v) for v in (-rx, -ry, rz))
+    x, y, z = (math.radians(v) for v in (-rx, ry, -rz))    # the file mirrors x: boxes are drawn as written, so y and z turn the other way
     X = [[1,0,0],[0,math.cos(x),-math.sin(x)],[0,math.sin(x),math.cos(x)]]
     Y = [[math.cos(y),0,math.sin(y)],[0,1,0],[-math.sin(y),0,math.cos(y)]]
     Z = [[math.cos(z),-math.sin(z),0],[math.sin(z),math.cos(z),0],[0,0,1]]
