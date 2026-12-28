@@ -19,6 +19,7 @@ def write(shape):
         im = im.copy(); im[(im[..., :3] == HOLE_).all(-1)] = 0; Image.fromarray(im).save(out / f"qol_baryonyx_{shape}_{coat}.png", optimize=True)
         if first is None:
             first = s; a, b = corners(geo), drawn(m); gap = max(apart(a, b), apart(b, a)); assert gap < .09 and len(a) == len(b), (shape, "boxes moved", gap)
+            spec["files"]["client_entity"]["minecraft:client_entity"]["description"]["textures"] = {"default" if c == coat else c: f"textures/entity/qol_{name}_{c}" for c in SHAPES[shape]}
             w(f"{name}.geo.json", geo); w(f"{name}.animation.json", spec["files"]["animation"]); w(f"{name}.entity.json", spec["files"]["client_entity"]); w(f"{name}_skull.geo.json", skull)
             print(f"{shape}: {len(a) // 8} boxes, {len(geo['minecraft:geometry'][0]['bones'])} bones, sheet {rep['sheet']}, scale {1 / m.den:.3f}, furthest corner off {gap:.3f} units")
         assert s == first, (shape, coat, "another shape or layout")
