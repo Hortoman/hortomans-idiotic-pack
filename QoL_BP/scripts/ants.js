@@ -85,7 +85,7 @@ const heat = new Map(); // playerId -> tick until which he counts as fighting th
 function angerSweep(player) {
   let near = [];
   try { near = player.dimension.getEntities({ families: ["qol_ant"], location: player.location, maxDistance: ANGER_RADIUS }); } catch { return; }
-  for (const e of near) { try { if (!e.hasTag(ANGRY)) { e.addTag(ANGRY); e.triggerEvent("qol:anger"); } } catch (err) { warnOnce("anger", err); } }
+  for (const e of near) { try { if (!e.hasTag(ANGRY) && !e.getComponent("minecraft:is_tamed")) { e.addTag(ANGRY); e.triggerEvent("qol:anger"); } } catch (err) { warnOnce("anger", err); } }
 }
 // A player killed a larva or an ant, or broke a cell: every ant within 15 blocks turns angry for good, and ants that walk into that radius
 // while he keeps fighting them join in (heat).

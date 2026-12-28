@@ -10,7 +10,7 @@ def load(p):
     with open(p) as f: return json.load(f)
 
 lang = dict(l.strip().split("=", 1) for l in open(os.path.join(H, "..", "QoL_RP", "texts", "en_US.lang"), encoding="utf-8") if "=" in l)
-mobs, foods = [], set()
+mobs, foods = [], {"minecraft:sugar"}   # the soldier ant is tamed by script, not by a list in its file
 for f in sorted(glob.glob(os.path.join(H, "entities", "*.json"))):
     e = load(f)["minecraft:entity"]; d, c = e["description"], e["components"]
     if not d.get("is_spawnable"): continue

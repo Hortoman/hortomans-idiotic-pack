@@ -17,5 +17,5 @@
 - [x] T9.3 2.35.0: no entrance block, nest digs itself (`tests/nest_test.mjs`, `nests_test.mjs`)
 - [x] T9.4 2.35.0: the raid is a random event with no anthill (`tests/nests_test.mjs`)
 - [x] T9.5 Colony life: the queen walks (2.35.0), workers carry larvae to cells, soldiers kidnap, the ants kill together and share the drops (`scripts/colony.js`, `tests/colony_test.mjs`, 2.47.0). My choices: one hunt per nest, 32 blocks, a blocked soldier jumps the last way, drops go to the queen or a larva without a worker carrying them
-- [ ] T9.6 `(later)` Rideable soldier
+- [x] T9.6 Rideable soldier: his pick "pheromone, then sugar" (2026-12-28); built in 2.48.0 (`mounts.js`, `soldier_ant.json`, `tests/colony_test.mjs`). Seat height and no climbing under a rider are my choices
 - [ ] T9.7 He tests it
