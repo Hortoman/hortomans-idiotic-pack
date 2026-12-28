@@ -1,0 +1,29 @@
+{
+ "qol:flank": {
+  "type": "int",
+  "range": [
+   0,
+   2
+  ],
+  "default": 0,
+  "client_sync": true
+ },
+ "qol:nape": {
+  "type": "int",
+  "range": [
+   0,
+   1
+  ],
+  "default": 0,
+  "client_sync": true
+ },
+ "qol:tuft": {
+  "type": "int",
+  "range": [
+   0,
+   1
+  ],
+  "default": 0,
+  "client_sync": true
+ }
+}

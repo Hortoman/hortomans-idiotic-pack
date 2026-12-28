@@ -1,0 +1,36 @@
+{
+ "format_version": "1.10.0",
+ "render_controllers": {
+  "controller.render.qol_echidna": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Texture.default"
+   ],
+   "part_visibility": [
+    {
+     "*": true
+    },
+    {
+     "side*": "query.property('qol:flank') == 0"
+    },
+    {
+     "stub*": "query.property('qol:flank') == 1"
+    },
+    {
+     "scar": "query.property('qol:flank') == 2"
+    },
+    {
+     "nape": "query.property('qol:nape') == 1"
+    },
+    {
+     "tuft": "query.property('qol:tuft') == 1"
+    }
+   ]
+  }
+ }
+}
