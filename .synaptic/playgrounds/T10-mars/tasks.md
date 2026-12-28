@@ -46,3 +46,4 @@ He asked for three versions of Barlowe's arrowtongue, gyrosprinter and daggerwri
 A. Lancer (tongue reels prey in), Bellows (runs in bounds, gas sacs), Kitesnapper (glides on flank skin, second head on the tail).
 B. Siege Crane (stilted, tongue fired from the chest), Twinjaw (runner with a rear lookout head), Scythe Kite (wing flippers, hooked forearms).
 C. Mire Angler (crawls on flippers, lies buried, tongue ambush), Drumhopper (one spring leg), Lantern Sail (gliding pack hunter).
+- 2026-12-28: preview of the sets drawn (images/mars_sets.png, design/mars_sets.py). Primeval, Snaiad, All Tomorrows and After Man: roles and ideas only, no copies.
