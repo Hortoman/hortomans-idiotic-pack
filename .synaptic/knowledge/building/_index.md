@@ -15,6 +15,7 @@ tags: [building]
 - Pieces already solved, to combine: [grab and sting](piece-grab-sting.md) · [jaws](piece-jaws.md) · [wings](piece-wings.md) · [shooting and flying](piece-shoot-fly.md) · [mount](piece-mount.md) · [taming](piece-taming.md) · [colour variants](piece-variants.md)
 - [mob families](mob-families.md): several animals that live together: one trait each, cycles, signals
 - [family page](family-page.md): showing a finished design, light in the brain or as a showpiece. Example: [megafauna](megafauna-family.md)
+- [class, tier, looks](mob-ranks.md): how much work a species gets, how good one individual is, what it looks like (ideas, not ordered)
 - [mob looks](mob-looks.md): signature part, faces, coat, claws, skull, footprints
 - [model from picture](model-from-picture.md): turning his photo or drawing into boxes
 - [Mob Forge](mob-forge.md): his mob editor, a separate project, and the file both share
