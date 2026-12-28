@@ -22,6 +22,7 @@ What bones, footprints and skin prints say about the real animal. `game/` says w
 | Giant pangolin, *Manis palaeojavanica*, from 28 bones: scales borrowed from living ones | [sheet](giant-pangolin.md) | [numbers](giant-pangolin-model.md) |
 | Giant echidna, *Murrayglossus hacketti*, a few bones and **no skull**: head, hands, feet and spines borrowed from living ones | [sheet](giant-echidna.md) | [numbers](giant-echidna-model.md) |
 | **Baryonyx**, a mob of the pack: [a new look](../../../tools/baryonyx/README.md) waits for his opinion | [sheet](baryonyx.md) | the source of the model |
+| **Therizinosaurus**, a mob of the pack: [a new look](../../../tools/therizinosaurus/README.md) waits for his opinion | [sheet](therizinosaurus.md) | the source of the model |
 
 Where to look, who to trust, which artists: [sources](sources.md).
 
