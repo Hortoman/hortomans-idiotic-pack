@@ -1,4 +1,5 @@
 # Changelog
+- **2.42.0**: Mars caves: long worm tunnels with rooms, opening mostly in cliffs and canyon walls; none in the deepest basins or around the landing and the Tomb. Only land not visited before changes. Untested in game.
 - **2.41.0**: Mars ground: it goes down to bedrock at y 0, one sediment sequence everywhere, ores set by depth and rarer near the surface, custom ores mine faster with better pickaxes. Only land not visited before changes. Untested in game.
 - **2.40.0**: the zoo, a new dimension from Cheats > Zoo: every animal in its own glass box along a hall, chests with every mod item and block, spawn eggs, taming food and test gear, and an open yard with a pool; events can be triggered in the yard; it rebuilds itself when the pack gets new content. Needs Minecraft 26.50. Also: schizophrenia no longer makes any of the pack's animals vanish, only monsters. Untested in game.
 - **2.39.0**: Babel: the tower is noticed from much further away, a dig resumed after walking off no longer leaves a sheet of sand, the action bar says how far the dig is, and Cheats can dig a tower again. Untested in game.

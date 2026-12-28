@@ -243,6 +243,7 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 * **Abduction** wakes you in a cell; one bar is gravel.
 * Get there: Cheats > Mars, or be abducted. Cheats > Mars also has test jumps to each part, to Olympus, the canyon floor, Hellas, the north pole and the wrap line.
 * Underground (2.41.0, untested): solid down to bedrock, level sediment layers, ores set by depth and rare near the surface.
+* Caves (2.42.0, untested): long winding tunnels with rooms, opening mostly in cliffs and canyon walls.
 * Jump Boost II. Home: a Martian Beacon (see crafting), or Cheats > Mars > Come home.
 
 ### Chicken Jockey

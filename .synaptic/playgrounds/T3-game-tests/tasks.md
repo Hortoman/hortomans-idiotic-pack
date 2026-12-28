@@ -40,6 +40,7 @@
 - [ ] T3.19 **Details nobody has confirmed, only if he passes by.** Kangaroo, with nothing precious inside: does a bed explode, and does everything drop when it dies? Mars: walking over the wrap line, the Tomb, ores, beacon both ways? Running out of nuggets, postal cat?
 
 - [ ] T3.21 **2.41.0 Mars ground**, on land not visited before: do you reach bedrock; do the layers run level across cliffs; are ores rarer at the top; does a better pickaxe mine them faster; does the land load fast enough?
+- [ ] T3.22 **2.42.0 Mars caves**, on new land: do you meet caves often enough; are there openings in Marineris and cliffs; any floating sand or broken towns; does it load fast enough?
 - [ ] T3.20 **2.29.0.** Does the scorpion sting land? Whip spider and whip scorpion: tame, ride, grab; does the spider climb with you; do you see the spray? Trilobites in the sea and on beaches? Astronauts on Mars: do the suits move with the body?
 
 - [ ] T3.21 **2.30.0.** The five new beasts by spawn egg: do they look right, the right size, and move? Do the sea ones swim instead of sinking? Do the Hatzegopteryx's wings stay hidden on the ground? Do the two small ones fly and fold their wings when they land?

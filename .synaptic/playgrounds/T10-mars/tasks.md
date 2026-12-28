@@ -16,16 +16,15 @@ Terrain first, creatures after. A working pack after each step. The surface stay
 - [x] T10.2 Ground down to y 0 with a bedrock floor: `chunkBoxes`, `bedrockAt` (mock-tested)
 - [x] T10.3 One sediment sequence everywhere: `SEDIMENT` in `marsgeo.js` (mock-tested)
 - [x] T10.4 Ores by depth, rare at the surface: `DEPTH` in `marsgeo.js` (mock-tested)
-- [ ] T10.5 Caves: long worm-like caves with rooms, like old Minecraft (his earlier wish)
+- [x] T10.5 Caves: worms with rooms, `scripts/mars_caves.js` (mock-tested, 2.42.0)
 - [ ] T10.6 Magma tubes: bioluminescent plants, mosses, small underground rivers and lakes
-- [ ] T10.7 Red weed and red forests in the northern lowlands (a surprise far from spawn)
+- [ ] T10.7 Red weed and red forests in the northern lowlands (a surprise far from spawn); also in the deep basins (his answer, 2026-12-28)
 - [ ] T10.8 Then natural generation and the creatures (proposals P21 to P23)
 
-## To ask him (one multiple-choice test, asked 2026-12-28, before the caves)
+## His answers (2026-12-28)
 
-- How common are the worm caves? My recommendation: like old Minecraft, met often.
-- Should some caves open to the surface? My recommendation: a few, mostly in cliffs.
-- Raise the whole map so caves fit under deep basins (Hellas floor about y 14)? My recommendation: yes, he does not mind old land changing.
+- Caves as common as in old Minecraft. A few open to the surface, mostly in cliffs.
+- Asked whether to raise the map: "basins would have their own red forests, and canyons like marineris would have caves intersecting with it". My reading: do not raise it.
 
 ## Log
 

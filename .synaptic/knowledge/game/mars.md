@@ -16,6 +16,7 @@ tags: [game, mars]
 - **Built by script** as you walk; you hover until the ground exists. Changes only reach land not visited before. Needs Minecraft 26.50.
 - **Ores:** one per terracotta colour, big coltan veins in the plain one (2.20.0). Since 2.41.0 set by depth (share of column height: iron middle, gold and redstone low, coltan low-middle) and rare just under the surface; the numbers are my choice (`DEPTH` in `marsgeo.js`). See [guns](guns.md).
 - **Underground (2.41.0):** solid to bedrock at y 0; one sediment sequence everywhere, basalt and ice only lie on top. Worst chunk 1097 fill commands of 1500, so caves have about 400 to spend.
+- **Caves (2.42.0):** `mars_caves.js`, cut as air after the ground. None where the ground is under 25 high or near the landing and Tomb. The map was not raised (my reading of his answer: basins get red forests instead).
 
 ## The Tomb of the Iron Pharaoh
 

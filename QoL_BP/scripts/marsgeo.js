@@ -3,6 +3,7 @@
 // a MARGIN of identical terrain is built beyond both ends and the player is moved exactly one map width while standing in it, so nothing visibly changes. North and south end in an ice wall.
 // Map position (mx, mz) = dimension position minus (X0, Z0). mx grows east (longitude WEST at mx = 0), mz grows south. Every block is a function of longitude / latitude only, so the margins match.
 import { HW, HH, RW, RH, H, RIM } from "./mars_data.js";
+import { carve } from "./mars_caves.js";
 
 export const W = 8192, HZ = 4096, X0 = 40960, Z0 = 40960, MARGIN = 384, WEST = 100;   // 22.75 blocks per degree; X0 / Z0 keep clear of older builds and are multiples of 16
 // Owner 2026-12-23: keep it low for loading ("lowest naturally generated point not being much over bedrock"): the deepest ground is a few blocks above y 0, vertical scale 10 per km, thin crust.
@@ -102,6 +103,19 @@ export function strata(rock, mx, y, mz, depth = 0) {
   return list[((k % list.length) + list.length) % list.length];
 }
 
+// merge equal neighbours into boxes (greedy: along x, then z, then y); empties the grid
+function merge(grid, H2, slab, x0, z0, ids, boxes) {
+  for (let y = 0; y < H2; y++) for (let z = 0; z < 16; z++) for (let x = 0; x < 16; x++) {
+    const k = (y * 16 + z) * 16 + x, m = grid[k]; if (!m) continue;
+    let x2 = x; while (x2 < 15 && grid[k + x2 + 1 - x] === m) x2++;
+    const row = (yy, zz) => { for (let i = x; i <= x2; i++) if (grid[(yy * 16 + zz) * 16 + i] !== m) return false; return true; };
+    let z2 = z; while (z2 < 15 && row(y, z2 + 1)) z2++;
+    let y2 = y; const slabOk = (yy) => { for (let zz = z; zz <= z2; zz++) if (!row(yy, zz)) return false; return true; };
+    while (y2 < H2 - 1 && y2 - y < 127 && slabOk(y2 + 1)) y2++;
+    for (let yy = y; yy <= y2; yy++) for (let zz = z; zz <= z2; zz++) grid.fill(0, (yy * 16 + zz) * 16 + x, (yy * 16 + zz) * 16 + x2 + 1);
+    boxes.push([x0 + x, slab + y, z0 + z, x0 + x2, slab + y2, z0 + z2, ids[m]]);
+  }
+}
 // ---- one chunk as blocks: fill boxes [[x1,y1,z1,x2,y2,z2,id]] in dimension coordinates, or undefined when the chunk is off the map.
 // `extra(x0, z0)` may return more boxes (the alien complex) that are filled AFTER the ground.
 // 2.19.0 MINERALS, MARS ONLY (owner 2026-12-25): LARGE coltan veins only in plain terracotta; iron only in red, gold only in white (cream), redstone only in brown. A vein is one blob per cell of space (kept inside its cell, so only one cell has to be looked at), a bit ragged.
@@ -156,23 +170,24 @@ export function chunkBoxes(cx, cz, extra) {
     for (let y = slab; y <= c.t; y++) {
       const d = c.t - y;
       let id = c.wall ? "packed_ice" : d === 0 && c.g.surf ? c.g.surf : d > 0 && d < 3 && c.g.under ? c.g.under : strata(c.g.rock, c.mx, y, c.mz, d);
-      if (bedrockAt(x, y, z)) id = "bedrock";
+      if (bedrockAt(Math.floor((c.mx + W) % W), y, z)) id = "bedrock";
       else if (!c.wall) id = mineral(id, Math.floor((c.mx + W) % W), y, Math.floor(c.mz), c.t);   // wrapped, so the two margins match
       grid[((y - slab) * 16 + c.z) * 16 + c.x] = num(id);
     }
   }
-  // merge equal neighbours into boxes (greedy: along x, then z, then y)
   const boxes = [];
-  for (let y = 0; y < H2; y++) for (let z = 0; z < 16; z++) for (let x = 0; x < 16; x++) {
-    const k = (y * 16 + z) * 16 + x, m = grid[k]; if (!m) continue;
-    let x2 = x; while (x2 < 15 && grid[k + x2 + 1 - x] === m) x2++;
-    const row = (yy, zz) => { for (let i = x; i <= x2; i++) if (grid[(yy * 16 + zz) * 16 + i] !== m) return false; return true; };
-    let z2 = z; while (z2 < 15 && row(y, z2 + 1)) z2++;
-    let y2 = y; const slabOk = (yy) => { for (let zz = z; zz <= z2; zz++) if (!row(yy, zz)) return false; return true; };
-    while (y2 < H2 - 1 && y2 - y < 127 && slabOk(y2 + 1)) y2++;
-    for (let yy = y; yy <= y2; yy++) for (let zz = z; zz <= z2; zz++) grid.fill(0, (yy * 16 + zz) * 16 + x, (yy * 16 + zz) * 16 + x2 + 1);
-    boxes.push([x0 + x, slab + y, z0 + z, x0 + x2, slab + y2, z0 + z2, ids[m]]);
-  }
+  merge(grid, H2, slab, x0, z0, ids, boxes);
+  // caves: cut as air afterwards, which costs far fewer commands than splitting the ground around them
+  const air = new Uint8Array(256 * H2);
+  const keep = Math.hypot(mx0 + 8 - LANDING.mx, mz0 + 8 - LANDING.mz - 72) < 130;   // the landing and the Tomb stay whole
+  if (!keep) carve(mx0, mz0, W / 64, (mx, mz) => heightIn((mx + W) % W, clamp(mz, 0.5, HZ - 0.5)), (i, y, k, opens) => {
+    const c = cols[k * 16 + i];
+    if (c.wall || y > c.t || bedrockAt(Math.floor((c.mx + W) % W), y, z0 + k)) return;
+    const near = c.t - y < 6;
+    if (near && !opens && c.g.surf) return;   // only cliffs (no loose surface) and the rare opening reach daylight
+    for (let yy = y; yy <= (near ? c.t : y); yy++) air[((yy - slab) * 16 + k) * 16 + i] = 1;   // near the top the cap goes too, so no sand hangs
+  });
+  merge(air, H2, slab, x0, z0, ["", "air"], boxes);
   if (extra) boxes.push(...extra(x0, z0));
   return { boxes, x0, z0 };
 }

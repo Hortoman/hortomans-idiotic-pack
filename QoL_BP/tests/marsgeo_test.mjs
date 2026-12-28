@@ -25,7 +25,7 @@ for (const at of [G.LANDING, G.place(-10.5, 287), G.place(18.65, 226.2), G.place
   for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) {
     const X = cx * 16 + i, Z = cz * 16 + j, mz = Z + 0.5 - G.Z0, t = G.heightIn(X + 0.5 - G.X0, Math.max(0.5, mz)) + (mz < 2 ? G.ICE_WALL : 0);
     if (!m.has(X + "," + t + "," + Z) || m.has(X + "," + (t + 1) + "," + Z)) bad++;
-    let y = t; while (m.has(X + "," + (y - 1) + "," + Z)) y--; if (y !== 0 || m.get(X + ",0," + Z) !== "bedrock") bad++;
+    for (let y = 0; y < 5; y++) if (!m.has(X + "," + y + "," + Z) || m.get(X + "," + y + "," + Z) === "air") bad++; if (m.get(X + ",0," + Z) !== "bedrock") bad++;
   }
 }
 ok(!bad, "chunks: right tops, no holes under them, bedrock at y 0 (" + bad + " wrong)");
@@ -35,6 +35,19 @@ ok(G.richness("qol:red_terracotta_iron_ore", 99, 100) < G.richness("qol:red_terr
 ok(G.richness("qol:brown_terracotta_redstone_ore", 70, 100) === 0 && G.richness("qol:brown_terracotta_redstone_ore", 10, 100) === 1, "redstone only low down");
 // one sediment column: rock and canyon agree everywhere
 ok([...Array(100).keys()].every((y) => G.strata("rock", 900, y, 900) === G.strata("canyon", 900, y, 900)), "one sediment sequence");
+// caves: present, never in the bedrock, the same across the wrap, no loose block over a hole, commands within budget
+let cave = 0, loose = 0, most = 0, ms = 0, n = 0;
+for (let a = 0; a < 20; a++) for (let b = 0; b < 15; b++) {
+  const p = G.place(-60 + b * 8, a * 18), cx = Math.floor(p.x / 16), cz = Math.floor(p.z / 16), t0 = Date.now(), c = G.chunkBoxes(cx, cz); ms += Date.now() - t0; n++;
+  most = Math.max(most, c.boxes.length);
+  const holes = c.boxes.filter((x) => x[6] === "air"); if (holes.some((x) => x[1] < 5)) loose++;
+  if (holes.length) { cave++; const m = voxels(c.boxes); for (const [k, id] of m) if (id === "red_sand" || id === "gravel") { const [x, y, z] = k.split(",").map(Number); if (m.get(x + "," + (y - 1) + "," + z) === "air") loose++; } }
+}
+ok(cave > n * 0.3 && cave < n, "caves in " + cave + " of " + n + " chunks");
+ok(!loose, "no cave in the bedrock and no sand or gravel over a hole (" + loose + ")");
+ok(most < 1500, "worst of " + n + " chunks: " + most + " commands, mean " + Math.round(ms / n) + " ms");
+const rel = (x) => G.chunkBoxes(Math.floor(x / 16), Math.floor((G.Z0 + 1600) / 16)).boxes.map((b) => [b[0] % 16, b[1], b[2], b[3] % 16, b[4], b[5], b[6]].join()).join(";");
+ok([0, 16, 32, 48, 64, 80].every((d) => rel(G.X0 + d) === rel(G.X0 + d + G.W)), "caves match across the wrap");
 // the complex: walk from the abduction cell
 const pad = { x: Math.floor(G.LANDING.x), z: Math.floor(G.LANDING.z) }, groundAt = (dx, dz) => G.heightIn(pad.x + dx + 0.5 - G.X0, pad.z + dz + 0.5 - G.Z0);
 const cells = new Map();
