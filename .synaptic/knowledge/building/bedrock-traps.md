@@ -2,7 +2,7 @@
 description: "What fails silently in Bedrock and in script API 2.x, learned by breaking it"
 type: lesson
 status: active
-updated: "2026-12-27"
+updated: "2026-12-28"
 tags: [building, bedrock]
 ---
 
@@ -21,11 +21,23 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 **Entities**
 - Removing a component group removes its components: never leave `movement` only in a "waiting" group.
 - A bone's turn about Y and Z is the **opposite** in the game to the old previews. `design/pose.py` fixes it. X is right: positive looks down.
-- The front of a mob is -z. Which side is its right is written two ways: +x in the old kit document, -x in `design/pose.py`, which was checked against vanilla mobs. I trust `pose.py` (my choice; the game has not settled it).
+- The front of a mob is -z. Which side is its right is written two ways: +x in the old kit document, -x in `design/pose.py`, which was checked against vanilla mobs. I trust `pose.py` (my choice; the game has not settled it). Blockbench's own exporter follows the same rule.
 - An add-on cannot add new paintings or totems: use an entity, or repaint the vanilla one.
 
 - To put a costume on a vanilla mob: your own entity copying the vanilla files, plus a second geometry and render controller with the same bone names and pivots, so the vanilla animations move both. Mock only so far.
 - On a tail that already arches over, turning every segment the same way curls it tighter instead of striking: move the base forward too, and look at a render of the strike.
+
+**Entities, tried on the official server 1.26.71 with boxes (2026-12-27 and 28). How it feels to a player is untested**
+- **The panda's habits need the panda's engine.** On another animal `behavior.roll` never ends and `random_sitting` never gets up. With `"runtime_identifier": "minecraft:panda"` they work and the body stays ours. Price: Mojang does not promise it, and an animal can borrow only one.
+- **Whoever stands on a mob's back is left behind when it walks.** To travel, sit.
+- A solid body stops others only while it stands still.
+- `move_to_block` never sets out for a block above its head. A hidden lure at the foot, hunted with `melee_attack` at 0 damage, works.
+- To end a grudge, `melee_attack` must leave with the anger group. Removing the tag and the target goal is not enough.
+- The game cannot tell from which side a blow comes: a script tags whoever is behind, `damage_sensor` reads the tag. There `deals_damage` is `false`; `"no"` was ignored without a warning.
+- Climbing walls and ceilings, rider included: a group without gravity, and a script that writes the speed every tick.
+- `minecraft:pushable` is not in the current schemas. `ItemStack.setDynamicProperty` throws on items that stack.
+- Asking for a block below the bottom of the world throws.
+- **Boxes written by a script:** x runs the other way, so mirror x and write a turn (a, b, c) as (-a, -b, c), order Z, Y, X. With uv for each face, `down` is turned compared with box uv: look at the animal from below.
 
 **World**
 - Generated structures do not dig: air leaves the ground. New structures need new chunks. `/locate` does not find them.

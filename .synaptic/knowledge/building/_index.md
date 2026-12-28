@@ -2,7 +2,7 @@
 description: "Index of how things are made: mobs, releases, traps, tests, code"
 type: moc
 status: active
-updated: "2026-12-27"
+updated: "2026-12-28"
 tags: [building]
 ---
 
@@ -11,6 +11,8 @@ tags: [building]
 **Mobs, the heart of the pack**
 - [mob recipe](mob-recipe.md): from an idea to a living mob, step by step, and how the recipe improves. **Start here for any mob**
 - Pieces already solved, to combine: [grab and sting](piece-grab-sting.md) · [jaws](piece-jaws.md) · [wings](piece-wings.md) · [shooting and flying](piece-shoot-fly.md) · [mount](piece-mount.md) · [taming](piece-taming.md) · [colour variants](piece-variants.md)
+- [mob families](mob-families.md): several animals that live together: one trait each, cycles, signals
+- [mob looks](mob-looks.md): signature part, faces, coat, claws, skull, footprints
 - [model from picture](model-from-picture.md): turning his photo or drawing into boxes
 - [Mob Forge](mob-forge.md): his mob editor, a separate project, and the file both share
 

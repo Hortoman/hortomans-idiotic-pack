@@ -2,7 +2,7 @@
 description: "How a mob is reasoned into existence: steps, what he is asked, when it is done, how the recipe improves"
 type: playbook
 status: active
-updated: "2026-12-27"
+updated: "2026-12-28"
 tags: [building, mobs]
 ---
 
@@ -12,7 +12,7 @@ His idea: each mob is **reasoned into existence** from a name, a description, a 
 
 **One mob, one folder** `playgrounds/T<n>-<mob>/tasks.md`. [The mantis](../../playgrounds/T2-mantis/tasks.md) is the example to copy.
 
-1. **Collect.** Say if it is small, medium or large and what it eats, for `SIZES` in `make_growth.py` (his rule, 2026-12-27: [growth](../game/growth.md)). His words into the specs, his pictures, and what the real animal or legend is like. Do not ask what can be decided.
+1. **Collect.** Say if it is small, medium or large and what it eats, for `SIZES` in `make_growth.py` (his rule, 2026-12-27: [growth](../game/growth.md)). His words into the specs, his pictures, and what the real animal or legend is like (real animal: its sheet in [science](../science/_index.md) first). Do not ask what can be decided.
 2. **Reason.** Size, silhouette, what each part of the body does, and **one feature nobody forgets**. Choose the pieces that already exist; mark what is new. If something new may be impossible in Bedrock, check it now.
 3. **Three versions, all realistic** unless he says otherwise (his rule, 2026-12-27): real models, moving and attacking, in one picture (`design/<mob>.py` to `images/`). Nothing goes into the pack yet.
 4. **He points.** Mixing is allowed. One question: which one. Write the pick and the date.
