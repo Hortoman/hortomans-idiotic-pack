@@ -4,7 +4,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
-| T29 | [ ] | Our side of the two kings, design only, nothing into the pack yet (current task) | playgrounds/T29-two-kings/tasks.md | P28 | waits for his answers | 2026-12-28 |
+| T29 | [ ] | Our side of the two kings, design only, nothing into the pack yet (current task) | playgrounds/T29-two-kings/tasks.md | P28 | his answers in; Baryonyx design waits for his yes, the pair is Diego's | 2026-12-28 |
 | T1 | [ ] | `(him)` Ship 1, released as 2.29.0: the sting fix, waits for his test | playgrounds/T3-game-tests/tasks.md | — | | 2026-12-27 |
 | T2 | [ ] | `(him)` Mantis in 2.31.0, waits for his test | playgrounds/T2-mantis/tasks.md | — | | 2026-12-27 |
 | T6 | [ ] | `(him)` Anomalocaris, rideable swimmer (2.33.0), waits for his test | inline | — | | 2026-12-27 |
