@@ -1,6 +1,6 @@
 # Megafauna: what is ready and what comes next
 
-Seven animals of the ice age, designed by a friend of the owner. **Nothing here is loaded by the game**: no script, no entity, no release touches it. This page is the way in for whoever builds it.
+Seven animals of the ice age, designed by a friend of the owner. **The animals themselves are not in the game yet.** Only their looks stand in the zoo, copied from here by `tools/looks_to_zoo.py`: they stroll and show their moves, and do nothing else. This page is the way in for whoever builds it.
 
 **Read first, and only this:** the [family card](../../.synaptic/knowledge/building/megafauna-family.md) (what each animal does, wild, tamed and with the others) and [class, tier, looks](../../.synaptic/knowledge/building/mob-ranks.md). Then the sheet of the one animal you build, in [science](../../.synaptic/knowledge/science/_index.md).
 
