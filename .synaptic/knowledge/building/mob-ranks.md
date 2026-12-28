@@ -53,7 +53,17 @@ Working names: **regular, great, epic, perfect**. Better names are welcome.
 
 - **Size of the adult:** the owner's idea for the big arachnids is three sizes, most of them about like the game's spider, and an enormous one so rare that meeting it is an achievement. Open: from which size it can be ridden. Every size needs its own collision box and seat checked.
 - **Colour:** as today, [colour variants](piece-variants.md).
-- **Form:** small changes of the body, such as broader or narrower plates. **It goes against the owner's rule** that a changed body is another animal, so it needs his yes. First case drawn: the giant pangolin, in the [megafauna](megafauna-family.md).
+- **Body:** one species may have different bodies (the owner and the designer agreed, 2026-12-28; before, a changed body was another animal). Two ways, and they mix:
+
+| | **Pieces** | **Form** |
+|---|---|---|
+| What changes | a few places: an ear, a tail tip, a crest, a tuft of spines, a broken plate | the whole body: every plate broader or narrower |
+| How | one model that carries every piece, and the game shows some of them (`part_visibility`, as the pelican folds its wings) | one model each, chosen by variant (as the Deinocheirus) |
+| Looks | multiply: 3 places with 3 options are 27 | add: 3 forms are 3 |
+| Textures | one per coat | one per coat **and** form |
+| First case | the Whollydooleya's war wounds, 216 faces | the giant pangolin, 3 forms, in the [megafauna](megafauna-family.md) |
+
+  **Try pieces first** *(proposal)*; a form only when the change is everywhere. Pieces from birth are looks and give nothing. Wounds are the Whollydooleya's own trait: earned in fights, each with its health. Not measured: what the hidden boxes cost a phone.
 
 ## Later, apart: the ones with too many names
 
