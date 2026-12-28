@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:sailrunner",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/qol_sailrunner"
+      },
+      "geometry": {
+        "default": "geometry.qol_sailrunner"
+      },
+      "animations": {
+        "walk": "animation.qol_sailrunner.walk"
+      },
+      "scripts": {
+        "animate": [
+          "walk"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "spawn_egg": {
+        "base_color": "#c48a4e",
+        "overlay_color": "#d64a38"
+      }
+    }
+  }
+}

@@ -21,6 +21,8 @@ tags: [game, mars]
 
 - **Red forests (2.44.0):** `mars_flora.js`, zones in `redZone` (`marsgeo.js`): northern lowlands and deep basins, never Marineris, at least 700 from the landing (nearest about 800, east-north-east). Vanilla crimson blocks (my choice).
 
+- **Fauna (2.45.0):** `make_marsfauna.py`: Harpooner (hunter, 8 blocks, his "real size" rule) and Sailrunner (prey, about 3; my estimate, no reliable figure for the gyrosprinter). Own designs: the Darwin IV animals are Barlowe's, only the roles and size are borrowed (my earlier "near the source" suggestion was wrong). No natural spawning yet.
+
 ## The Tomb of the Iron Pharaoh
 
 In the canyon wall under the landing. Rim with obelisks, a slot path down, a Petra-like front, great hall, cells, living quarters, iron bridge, mines and the Pharaoh's room, whose sarcophagus is a buried double chest full of bones. Abduction wakes you in a cell: break the gravel in the bars. No Pharaoh boss, keys or traps unless he asks. Heights in the original document are 42 too high.
