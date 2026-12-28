@@ -2,6 +2,12 @@
 
 **Goal:** a book that fills in each animal once met, with its food and how to tame it. · **Row:** T27 · **What he said:** "Go planning 1 and 2" (2026-12-28). Planning only; building waits for his word.
 
+## His answers (2026-12-28)
+
+Seen gives name and look, taming reveals the rest. "Give ideas on how to find out the taming method other than seeing it." Animals only.
+
+Ideas offered (not yet picked): torn field-note pages in loot chests; watching one quietly for a while gives a clue; offering wrong foods gets a reaction hint; a wandering trader sells pages. My recommendation: watching plus loot pages.
+
 ## Plan (my proposal)
 
 - An item that opens a menu (the pack already uses menu forms): a list of animals, unmet ones shown as "???", a count at the top.
@@ -11,7 +17,7 @@
 
 ## Tasks
 
-- [ ] T27.1 His answers (below)
+- [ ] T27.1 His answers: unlocking and contents given; how the taming method is found still to pick
 - [ ] T27.2 Generator of the facts, and the written lines
 - [ ] T27.3 Book item, menu, "met" tracking, mock test
 - [ ] T27.4 He tests it
