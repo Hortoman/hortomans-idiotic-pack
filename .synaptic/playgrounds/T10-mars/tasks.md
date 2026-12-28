@@ -31,3 +31,10 @@ Terrain first, creatures after. A working pack after each step. The surface stay
 - 2026-12-28: recorded. Cheap facts for the next step: `tests/marsgeo_test.mjs` checks chunks and commands per chunk (< 1500); chunks are built with `fill` boxes (`scripts/mars.js` `buildTick`), so filling to y 0 and caves add boxes; `mars_complex.js` and `mars_towns.js` set their own bottoms (`deepFor`).
 - 2026-12-28: he said the mod is beta, do not worry about new generation changing old builds; do the terrain (T10.1 to T10.4), then the caves.
 - 2026-12-28: asked him about the forest look and the first creatures; T10.8 waits for his answers.
+
+## Asked 2026-12-28, waiting (* = my recommendation)
+
+1. First creatures: a hunter and prey pair (arrowtongue and daggerwrist roles)*, the sandworm, the flier, the future predator.
+2. Sandworm size: horse, bus*, house.
+3. Look of our versions: close to the source in silhouette with own details*, very alien, more like real Earth animals.
+4. Green caves: glowing grazers and an ambush predator*, water life for rivers and lakes, something humanlike in the All Tomorrows way.
