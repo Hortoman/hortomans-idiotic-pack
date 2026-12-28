@@ -16,7 +16,7 @@ Three things that are easy to mix up:
 |---|---|---|---|
 | **Class** | the species | how much work it gets, how many mechanics | only whoever builds: it sets what is expected of a mob |
 | **Tier** | one individual | its numbers | the player: *have I found a good one?* |
-| **Looks** | one individual | size, colour, form | the player, at a glance. Never its numbers |
+| **Looks** | one individual | size, colour, body | the player, at a glance. Never its numbers |
 
 [Growth](../game/growth.md) (young, teenage, adult) is a fourth thing, and already in the pack.
 
@@ -63,7 +63,7 @@ Working names: **regular, great, epic, perfect**. Better names are welcome.
 | Textures | one per coat | one per coat **and** form |
 | First case | the Whollydooleya's war wounds, 216 faces | the giant pangolin, 3 forms, in the [megafauna](megafauna-family.md) |
 
-  **Try pieces first** *(proposal)*; a form only when the change is everywhere. Pieces from birth are looks and give nothing. Wounds are the Whollydooleya's own trait: earned in fights, each with its health. Not measured: what the hidden boxes cost a phone.
+**Try pieces first** *(proposal)*; a form only when the change is everywhere. The game hides bones, not boxes, so **a piece needs a bone of its own**. Pieces from birth are looks and give nothing. Wounds are the Whollydooleya's own trait: earned in fights, each with its health. Not measured: what the hidden boxes cost a phone.
 
 ## Later, apart: the ones with too many names
 
@@ -75,6 +75,6 @@ Roles such as tank or damage, and an inventory with runes to build your animal. 
 
 ## For whoever builds it
 
-- Tier, colour, form and size: one roll each, none tied to another.
+- Tier, colour, body and size: one roll each, none tied to another.
 - Health belongs to growth **and** tier. Two component groups that both set health do not multiply: the generator has to write one group per pair, 3 stages x 4 tiers.
 - Start with one star and one helper, not with all.

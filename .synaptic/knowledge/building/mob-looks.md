@@ -8,7 +8,7 @@ tags: [building, mobs, looks]
 
 # Mob looks
 
-Learned on five preview models of the [megafauna](../science/_index.md) and three rounds of corrections by the family's designer. Seen in pictures only, never in the game. Steps: [mob recipe](mob-recipe.md).
+Learned on six preview models of the [megafauna](../science/_index.md) and three rounds of corrections by the family's designer. Seen in pictures only, never in the game. Steps: [mob recipe](mob-recipe.md).
 
 **Order of work**
 1. **One signature part, bigger than life.** Say what it is before the first box: side blades, a grabbing tongue, long claws. Small and plain was the first thing rejected.
@@ -32,6 +32,12 @@ Learned on five preview models of the [megafauna](../science/_index.md) and thre
 **Detail and size**
 - Model at 2 or 3 units per pixel and shrink with `scripts.scale` in the client entity (1/2, 1/3). Five animals of 239 to 288 boxes, each with its skull, fit textures of 256x128 to 512x512. Speed on a phone is not known.
 - These went up to 1.5 times the real size, by choice of their designer.
+
+**A body made of one repeated part** (scales, plates, spines), learned on the giant pangolin
+- Build it from a few numbers: width, length, step, tilt. Three sets of numbers gave three animals, and one can be the usual look and the others its [forms](mob-ranks.md).
+- Few and broad beats many and small: 433 boxes became 299 and it reads better from afar. Let the edge stand off, with a dark root and a pale worn tip.
+- Patterns go by part, not by pixel: every third row pale, one in four flecked, the tail in another tone.
+- **Turning into another shape:** bend the animal most of the way, close the gap with the legs, and there swap it for the second model, which swells into place in a moment. The eye forgives the swap, not an open ring.
 
 **Skull and footprint**, for bones, the [zoo](../../playgrounds/T25-zoo/tasks.md) or a museum
 - The skull sits under the head, on the same bones, with the same boxes for the teeth: it opens its mouth as the animal does. It may be deeper than the head if the fossil asks for it; write that down as a licence.

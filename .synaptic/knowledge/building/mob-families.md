@@ -10,6 +10,8 @@ tags: [building, mobs]
 
 For three or more animals meant to live together. One mob alone: [mob recipe](mob-recipe.md). First example: the [megafauna](megafauna-family.md), designed outside this repo.
 
+**Designing outside this repo?** Read [rejected](../owner/rejected.md) and the note of each piece before drawing. When you come back, start from the newest `main` and bring only the notes you wrote, never a whole folder.
+
 1. **One trait per animal.** A verb: it digs, it waits above. The player meets the same trait five times: wild (it does it to you), taming (you do it back), riding (you drive it), young (it does it badly), material (the thing does it for you). An idea that does not fit the trait belongs to another animal.
 2. **One job each, and one limit.** Say what it does not do, so that somebody else is needed: the one that harvests does not store.
 3. **Cycles, not lists.** What one leaves behind is what the next one needs, and it comes back round. Draw it as a loop. No loop: it is decoration.

@@ -38,6 +38,7 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 - `minecraft:pushable` is not in the current schemas. `ItemStack.setDynamicProperty` throws on items that stack.
 - Asking for a block below the bottom of the world throws.
 - **Boxes written by a script:** x runs the other way, so mirror x and write a turn (a, b, c) as (-a, -b, c), order Z, Y, X. With uv for each face, `down` is turned compared with box uv: look at the animal from below.
+- **Many thin parts that only lean** (scales, plates, spines): write each as a turned box, `pivot` and `rotation` on the cube, inside the bone that carries it. The giant pangolin needs 59 bones and not 198. Same signs as a bone. Checked with an independent reader of the format, not in the game; `qol_chainsword.geo.json` already has turned boxes.
 
 **World**
 - Generated structures do not dig: air leaves the ground. New structures need new chunks. `/locate` does not find them.
