@@ -19,6 +19,7 @@ KINGS |= {a: dict(home=f"megafauna/models/{a}", box=box, step=step, speed=speed,
 # the small ones. own: what one shape has different from the rest; the queen never leaves her place
 KINGS |= {
     "beetle": dict(home="small/models/beetle", box=(.8, .6), step=.5, speed=.07, egg=("#1e2c26", "#74947c"), names=dict(adult="", ball="With ball"), own=dict(ball=dict(box=(1., .9), step=2.59, speed=.06))),
+    "rhino": dict(home="small/models/rhino", box=(.9, .7), step=.55, speed=.06, egg=("#622614", "#bc6e4a"), names=dict(male="Beetle", female="Beetle, female", grub="Beetle, grub"), own=dict(grub=dict(box=(.7, .3), step=.25, speed=.03))),
     "termite": dict(home="small/models/termite", box=(.5, .3), step=.3, speed=.06, egg=("#e6d4b0", "#9a6428"), names=dict(worker="Worker", glue="Glue soldier", jaws="Jaw soldier", king="King", queen="Queen"), own=dict(queen=dict(box=(1., .6), speed=0.))),
 }
 TEXTS = {"action.interact.qol_look_move": "Next move", "action.interact.qol_look_coat": "Next coat"}

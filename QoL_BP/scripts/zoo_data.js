@@ -206,6 +206,24 @@ export const ZOO = {
    "large": false
   },
   {
+   "id": "qol:look_rhino_female",
+   "name": "New Rhino: Beetle, female",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_rhino_grub",
+   "name": "New Rhino: Beetle, grub",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_rhino_male",
+   "name": "New Rhino: Beetle",
+   "water": false,
+   "large": false
+  },
+  {
    "id": "qol:look_termite_glue",
    "name": "New Termite: Glue soldier",
    "water": false,

@@ -1,4 +1,4 @@
-"""The small ones become Bedrock files: dung beetle (alone, and with its ball), termites (worker, glue soldier, jaw soldier, queen, king). Bodies from insects.py.
+"""The small ones become Bedrock files: dung beetle (alone, and with its ball), termites (worker, glue soldier, jaw soldier, queen, king), rhinoceros beetle (male, female, grub). Bodies from insects.py.
 uv run -q --with pillow --with numpy python small.py [beetle] [termite] [--sheet]   -> export/looks/<animal>_<shape>.*   (names as tools/looks_to_zoo.py wants them)
 Reads the files back and stops if a corner of a box, in any sampled frame, is not where the preview puts it."""
 import json, sys
@@ -8,7 +8,7 @@ import insects as N, pangolin_export as X
 from insects import *
 from export import export
 from moves import play
-DIR = f"{OUT}/export/looks"; SIZE = {"beetle": .3, "termite": .22}; pi2 = 2 * math.pi; DUNG = of(hexs("3c2c1c", "4c3a26", "5c4830", "6c563a"), 0, .99, 3); RB = 22
+DIR = f"{OUT}/export/looks"; SIZE = {"beetle": .3, "termite": .22, "rhino": .34}; pi2 = 2 * math.pi; DUNG = of(hexs("3c2c1c", "4c3a26", "5c4830", "6c563a"), 0, .99, 3); RB = 22
 def bump(i, a, b, c, d): return ease(a, b, i) * (1 - ease(c, d, i))
 def mix(P, Q): return {n: tuple(tuple(a + b for a, b in zip(P.get(n, (Z, Z))[j], Q.get(n, (Z, Z))[j])) for j in (0, 1)) for n in {*P, *Q}}
 def breath(i, n): a = pi2 * i / n; return {"antR": r(7 * math.sin(a), 9 * math.sin(a + 1)), "antL": r(7 * math.sin(a + 2), 9 * math.sin(a + 3)), "scR": r(6 * math.sin(a), 9 * math.sin(a + 1)), "scL": r(6 * math.sin(a + 2), 9 * math.sin(a + 3)), "head": r(1.6 * math.sin(a))}
@@ -27,6 +27,19 @@ def over(i):
     """on its back, all six in the air, rocking until it comes round"""
     up = ease(0, 9, i) - ease(44, 54, i); rock = 13 * math.sin(i * .55) * bump(i, 9, 14, 38, 44); a = 180 * up + rock; h = 29 * up; return mix({"all": ((0, 0, a), (0, h + 9 * math.sin(math.pi * min(1, i / 9)) * (i < 9) + 9 * math.sin(math.pi * max(0, (i - 44) / 10)) * (i > 44), 0))}, kick(i, 1.6 * bump(i, 6, 12, 40, 46)))
 ALONE = [("idle", loop(lambda i: breath(i, 40), 40), 3, True), ("walk", loop(lambda i: mix(N.tripod(i / 16, 18), breath(i, 16)), 16), .7, True), ("dig", loop(dig, 48), 2.4, False), ("toss", loop(toss, 28), 1.4, False), ("over", loop(over, 56), 2.8, False)]
+# rhinoceros beetle -------------------------------------------------------------
+def lift(i):
+    """the horn goes under, the hind legs push, and up"""
+    o = bump(i, 0, 10, 13, 16); s = bump(i, 13, 18, 26, 38); sh = math.sin(i * 1.5) * bump(i, 17, 19, 24, 28); P = {"all": ((-11 * o + 17 * s, 5 * sh, 0), (0, 3 * s, 8 * o - 12 * s)), "head": r(-15 * o + 26 * s, 6 * sh)}
+    for n in "RL": P["leg0" + n] = r(14 * s + 6 * sh * (1 if n == "R" else -1)); P["leg2" + n] = r(-12 * s)
+    return P
+def curl(i, n=40): a = pi2 * i / n; return {f"s{j}": r(-2.2 * math.sin(a - j * .5), .5 * math.sin(a - j * .7)) for j in range(1, 8)}
+def crawl_(i, n=20):
+    """nearly straight, and a wave runs along it"""
+    a = pi2 * i / n; return {"head": r(-14 + 3 * math.sin(a)), **{f"s{j}": r(14 + 9 * math.sin(a - j * .9)) for j in range(1, 8)}}
+def coil(i): b = bump(i, 0, 8, 26, 36); return mix({**{f"s{j}": r(-9 * b, 1.4 * b * math.sin(i * .9 - j)) for j in range(1, 8)}, "head": r(-16 * b)}, curl(i))
+def onside(): m = under(N.grub(), "all"); m.rest["all"] = (0, 0, 90); return m      # a C lies on its side
+STEP16 = ("walk", loop(lambda i: mix(N.tripod(i / 16, 18), breath(i, 16)), 16), .8, True)
 OCT = [(a, b, c) for b in (1, -1) for a in (1, -1) for c in (1, -1)]; BZ = -30
 def withball():
     m = alone(); m.rest["all"] = (0, 180, 0); o = []; n = 9; h = 2 * RB / n
@@ -63,14 +76,16 @@ def snap(i): o = bump(i, 0, 8, 9, 11); s = bump(i, 9, 11, 14, 22); return {"all"
 def bow(i): b = bump(i, 0, 8, 20, 30); return mix({"head": r(-24 * b), "all": ((-7 * b, 0, 0), (0, -1 * b, 0)), "leg0R": r(0, 12 * b), "leg0L": r(0, -12 * b)}, breath(i, 30))
 def lay(i): e = ease(16, 30, i); return mix({**wave(i, 24, 1.3), "egg": ((0, 0, 0), (0, -9 * ease(22, 34, i) - 14 * ease(40, 48, i), 13 * e))}, breath(i, 48))
 step_ = lambda m=None: ("walk", loop(lambda i: mix(N.tripod(i / 12, 20, 2), breath(i, 12)), 12), .5, True); rest_ = ("idle", loop(lambda i: breath(i, 40), 40), 3, True)
-SMALL = {("beetle", "adult"): (alone, ALONE), ("beetle", "ball"): (withball, BALL),
+SMALL = {("rhino", "male"): (lambda: under(N.beetle("rhino", True), "all"), [("idle", loop(lambda i: breath(i, 40), 40), 3, True), STEP16, ("lift", loop(lift, 40), 2, False)]), ("rhino", "female"): (lambda: under(N.beetle("rhino", False), "all"), [("idle", loop(lambda i: breath(i, 40), 40), 3, True), STEP16, ("dig", loop(dig, 48), 2.4, False)]),
+    ("rhino", "grub"): (onside, [("idle", loop(curl, 40), 3, True), ("walk", loop(crawl_, 20), 1.2, True), ("coil", loop(coil, 40), 2, False)]),
+    ("beetle", "adult"): (alone, ALONE), ("beetle", "ball"): (withball, BALL),
     ("termite", "worker"): (lambda: body_("worker", "tree"), [rest_, step_(), ("gnaw", loop(gnaw, 40), 2, False)]), ("termite", "glue"): (lambda: body_("soldier", "tree"), [rest_, step_(), ("squirt", loop(squirt, 36), 1.8, False), ("drum", loop(drum, 40), 2, False)]),
     ("termite", "jaws"): (lambda: body_("soldier", "compass"), [rest_, step_(), ("snap", loop(snap, 24), 1.2, False), ("drum", loop(drum, 40), 2, False)]), ("termite", "king"): (lambda: body_("king", "tree"), [rest_, step_(), ("bow", loop(bow, 30), 1.5, False)]),
     ("termite", "queen"): (lambda: body_("queen", "tree"), [("idle", loop(lambda i: mix(wave(i, 60, .7), breath(i, 60)), 60), 4, True), ("walk", loop(lambda i: mix(N.tripod(i / 12, 14, 2), wave(i, 12, .4)), 12), .8, True), ("lay", loop(lay, 48), 2.4, False)])}
 def boxes(m, P): return [(R @ (c[0] + c[1] * A(i, l, k)) + t) * A(-1, 1, 1) for R, t, cs in D.items(m, P) for c in cs for i in (0, 1) for l in (0, 1) for k in (0, 1)]
 def write(who, shape):
-    make, films = SMALL[who, shape]; m = make(); q = f"{who}_{shape}"; lo = min(p[1] for p in boxes(m, films[0][1][0])); root = next(iter(m.b))
-    films = [(a, [{**P, root: (P.get(root, (Z, Z))[0], tuple(float(v) for v in A(*P.get(root, (Z, Z))[1]) - (A(0, lo, 0) if shape != "ball" else 0)))} for P in fr], s, l) for a, fr, s, l in films]
+    make, films = SMALL[who, shape]; m = make(); q = f"{who}_{shape}"; lo = min(p[1] for p in boxes(m, films[0][1][0])); root = next(iter(m.b)); q0 = np.array(boxes(m, films[0][1][0])); off = A(-(q0[:, 0].max() + q0[:, 0].min()) / 2, lo, (q0[:, 2].max() + q0[:, 2].min()) / 2) if shape == "grub" else A(0, lo, 0) * (shape != "ball")
+    films = [(a, [{**P, root: (P.get(root, (Z, Z))[0], tuple(float(v) for v in A(*P.get(root, (Z, Z))[1]) - off))} for P in fr], s, l) for a, fr, s, l in films]
     spec, _, im, rep = export(m, films, ident=q); geo = X.merge(spec["files"]["geometry"]); an = spec["files"]["animation"]; worst = 0
     for name, fr, _, _ in films:
         for j in sorted({0, len(fr) // 4, len(fr) // 2, 3 * len(fr) // 4, len(fr) - 1}): a, d = play(geo, an["animations"][f"animation.qol_{q}.{name}"], name, j), np.array(boxes(m, fr[j])); assert len(a) == len(d); g = max(X.apart(a, d), X.apart(d, a)); worst = max(worst, g); assert g < .13, (q, name, j, "boxes moved", g)
