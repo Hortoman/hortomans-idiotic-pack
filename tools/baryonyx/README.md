@@ -2,7 +2,11 @@
 
 ![Three shapes, the threat, swimming, the young](pictures/baryonyx.webp)
 
-**State: drawn and exported, never opened in the game, never on a phone.** It comes from the designer of the megafauna and is only a look. Use it whole, take pieces, or throw it out: what the animal does, how it is tamed and how it ends up looking is for the owner to decide ([P28](../../.synaptic/proposals/INDEX.md), class "Icon" in [class, tier, looks](../../.synaptic/knowledge/building/mob-ranks.md)).
+**State: drawn and exported. A real Bedrock server loads it and spawns it; nobody has seen it in the game yet, nor on a phone.** It comes from the designer of the megafauna and is only a look. Use it whole, take pieces, or throw it out: what the animal does, how it is tamed and how it ends up looking is for the owner to decide ([P28](../../.synaptic/proposals/INDEX.md), class "Icon" in [class, tier, looks](../../.synaptic/knowledge/building/mob-ranks.md)).
+
+## See it in the game first
+
+`python3 tools/looks_to_zoo.py`, then a release: every new shape of this animal and of the [Therizinosaurus](../therizinosaurus/README.md) stands in his zoo, harmless, beside today's. How it works, and how to take them out: [there](../therizinosaurus/README.md).
 
 ## What is here
 
