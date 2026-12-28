@@ -10,7 +10,9 @@ Rejected (2026-12-28): clues by watching, loot pages, food reactions, a trader. 
 
 **His pick (2026-12-28), instead of the spyglass and of "seen, then taming":** "Surviving crouched next to the animal with tome in hand for a period of time should suffice, maybe a progress bar to indicate it is working." The full page, taming steps included, then fills in.
 
-My choices, unless he says otherwise: within 4 blocks, about 10 seconds, progress bar on the action bar; getting hit does not reset it, standing up or walking off does.
+**His study rules (2026-12-28, 08:40, tidied), replacing my starting numbers:** "Make it a direct relation of distance: slow progress at 20, medium at 10 and max at 3, changing gradually. Taking damage from the animal punishes by halting for a little while; not fulfilling the requirements (not holding the book or leaving the range) makes it drop gradually. The book has to be on that species' page, to prevent investigation on every nearby animal. Already unlocked methods bypass it so no redundancy happens."
+
+My numbers for it: full page in about 10 s at 3 blocks or closer, 20 s at 10, 60 s at 20, smooth in between; a hit halts 3 s; progress drains over about 20 s; standing up counts as not fulfilling. My reading of the last sentence: a species already unlocked is never studied again.
 
 ## Plan (my proposal)
 
