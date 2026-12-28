@@ -11,7 +11,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T15 | [ ] | `(him)` Elasmosaur rideable with leap, no fishing (2.31.0), waits for his test | inline | — | | 2026-12-27 |
 | T16 | [ ] | `(him)` Hatzegopteryx rideable, throat pouch (2.31.0), waits for his test | inline | — | | 2026-12-27 |
 | T17 | [ ] | `(him)` Perch and glide: sharovipteryx and microraptor (2.34.0), waits for his test | inline | — | [new beasts](../knowledge/game/new-beasts.md) | 2026-12-27 |
-| T18 | [ ] | `(him)` Chupacabra, three colours (2.31.0), waits for his test | inline | — | | 2026-12-27 |
+| T18 | [ ] | `(him)` Chupacabra: new body drawn (2026-12-28), waits for his yes; behaviour (2.31.0) waits for his test | inline | — | [claw mobs](../knowledge/game/claw-mobs.md) | 2026-12-28 |
 | T19 | [ ] | `(him)` Claw giants, three colours each (2.31.0), waits for his test | inline | — | | 2026-12-27 |
 | T20 | [ ] | `(him)` Claw hunters, three colours each (2.31.0), waits for his test | inline | — | | 2026-12-27 |
 | T21 | [ ] | `(him)` Brown shrew (2.32.0), waits for his test | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
