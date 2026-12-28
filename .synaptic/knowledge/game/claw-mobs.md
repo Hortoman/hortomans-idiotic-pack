@@ -16,4 +16,5 @@ Asked 2026-12-27, **explicitly scary** and realistic. `python3 design/claws.py` 
 - **Claw hunters** (I read his list as a second group like the first; my reading): a megaraptorid after Maip, Baryonyx, Saurophaganax.
 - Saurophaganax: a 2024 study says it was a mix of bones and names the hunter [Allosaurus anax](https://journals.library.ualberta.ca/vamp/index.php/VAMP/article/view/29404). I model it as that big allosaur and keep his name (my choice).
 - Behaviour, approved 2026-12-27: giants rear up as a warning, then slash whoever stays; hunters stalk, then grab and slash. Chupacabra: night, drains farm animals, leaps with open wings.
+- **A new look for the Baryonyx**, on his three colours, with animations: drawn by the megafauna's designer as a present, never opened in the game, waits for his opinion: [start here](../../../tools/baryonyx/README.md). It changes no behaviour.
 - He saw them moonwalk and have doubled claws (2026-12-27). Fixed in 2.31.0: knee phase, and claw tips are siblings, not children (`B.seg` rotations are not relative).

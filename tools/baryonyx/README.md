@@ -1,0 +1,45 @@
+# Baryonyx, king of the lakes: a new look, as a present
+
+![Three shapes, the threat, swimming, the young](pictures/baryonyx.webp)
+
+**State: drawn and exported, never opened in the game, never on a phone.** It comes from the designer of the megafauna and is only a look. Use it whole, take pieces, or throw it out: what the animal does, how it is tamed and how it ends up looking is for the owner to decide ([P28](../../.synaptic/proposals/INDEX.md), class "Icon" in [class, tier, looks](../../.synaptic/knowledge/building/mob-ranks.md)).
+
+## What is here
+
+| Shape | Coats | Boxes, bones | Texture |
+|---|---|---|---|
+| `river`: a ridge along the back | **river**, pike | 382, 62 | 1024x512 |
+| `mud`: crocodile plates | **mud**, pale (the rare one) | 465, 62 | 1024x512 |
+| `heron`: thin plumes | **heron** | 390, 67 | 1024x512 |
+| `young_river`, `young_mud`, `young_heron` | the same | 374, 62 · 457, 62 · 382, 67 | 512x512 |
+
+River, mud and heron are his three approved colours. Pike and pale are only an offer. The heaviest mob in the pack today has 425 boxes and 61 bones, today's Baryonyx 119 and 49.
+
+- `models/<shape>/`: geometry, textures, animations, client entity, skull.
+- `source/baryonyx.py`: the model and its moves. Change a colour, a size, a tooth there. It uses the shared kit in `tools/megafauna/source`.
+- `source/bedrock.py`: writes `models/` again. Both run with `uv run --with pillow --with numpy python <file>`, a few seconds.
+
+**Animations:** `idle`, `walk`, `lurk` (low, stalking), `attack` (waits, rears, snaps), `hook` (the thumb claw goes in and comes out), `strip` (scrapes a fish held in one hand), `swim`. The young have `idle`, `walk` and `swim`.
+
+## Before putting it in the pack
+
+1. **Look only.** `qol:baryonyx` stays as id, with its health, damage and behaviour. The `.entity.json` files here carry other ids: copy the pieces, not the file. Change `make_claws.py`, never the generated files by hand.
+2. **Size:** client scale 0.71 gives today's size, about 13 blocks long. The young are drawn as large as the adult: scale them down, about a third of it when newly born.
+3. **Holes in the texture** (ridge, plates, plumes, webs) need the material `entity_alphatest`.
+4. **Hit box.** With today's 1.6 x 2.6, 72 % of the body you see is outside the box: blows go through. One bigger box still leaves 48 %. [`minecraft:custom_hit_test`](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/entityreference/examples/entitycomponents/minecraftcomponent_custom_hit_test?view=minecraft-bedrock-stable) takes a list of boxes. **Not known: whether they turn with the animal.** Try that first. Measured on the drawing.
+5. **Not in the animations:** the fish, the scales, and rising out of the water. `attack` moves the body, not the animal.
+6. **Too heavy for a phone?** One row of plates on the back in place of two, then the ridge.
+
+## Ideas, his to take or leave
+
+- It waits with only two eyes above the water, then bursts out.
+- It hooks a big armoured fish, strips it and leaves the scales on the bank. They could make plates that do not slow you down in water.
+- The young ride on its back in the water, as young gharials do.
+
+## Real or made up
+
+What is known of the real animal: [sheet](../../.synaptic/knowledge/science/baryonyx.md), so no new research is needed. **Made up:** longer teeth, bony brow, all colours, plates, plumes, webbed hands. It is also larger than the fossil.
+
+## Refining it bit by bit
+
+Made for [light mode](../../.synaptic/knowledge/building/light-mode.md): in `beast()` a comment marks each part (body, neck, head, tail, arm, leg), the colours are in `COATS`, and each move is a function of its own. Change one, run both files, look at the picture.
