@@ -26,7 +26,7 @@ The Martian Beacon works both ways, under open sky, 3 seconds. The old gold plat
 
 ## What he wants next
 
-- **T10, remind him to order it:** no bedrock underside, uneven layers and depth; long worm-like caves with rooms, like old Minecraft; moss, greenery and creatures; rarer minerals, fewer on the surface. The surface must stay as accurate as it is.
+- **T10, ordered 2026-12-28** ([tasks](../../playgrounds/T10-mars/tasks.md), his full words there): no bedrock underside, uneven layers and depth; long worm-like caves with rooms, like old Minecraft; moss, greenery and creatures; rarer minerals, fewer on the surface. The surface must stay as accurate as it is.
 - **T8:** husk and parched in broken spacesuits, look A (his pick, 2026-12-26). Only the suit is ours; the body is the vanilla mob. `design/mars_undead.py`.
 
 **Tested in game:** the dimension loads and travel works (2.9.0). He later saw the alien towns badly placed on the ground (fixed in 2.16.0). Mars, its towns and the cell work, he says (2026-12-27). Wrap line, Tomb and ores: not confirmed one by one.

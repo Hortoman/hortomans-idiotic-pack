@@ -1,0 +1,31 @@
+# Mars overhaul
+
+**Goal:** Mars terrain and minerals as cohesive and professional as vanilla, caves, then creatures. · **Row:** T10 · **Notes:** [Mars](../../knowledge/game/mars.md)
+
+## His order (2026-12-28 03:12, typos tidied)
+
+"Leave the testing on hold for now, I'll inform. Let's do the martian caves. Remember I showed you the bottom of the world? Chunks didn't load until the world bottom and there was no bedrock. I need for Mars to have a continuous sediment sequence, as there are areas with unconformities in the terracotta, for the mineral veins to not generate so much on the surface; try and take inspiration from vanilla ores and their height distributions while keeping them in their own layers. Also I noticed our custom ores are not affected by mining speed. Tldr make Mars terrain and mineral generation more cohesive and professional (up to vanilla standards) and then we can start thinking about natural generation. I want Mars to be realistic, as the surface is based on reality, but also not boring, so I want to populate it with semi-obscure sci-fi and spec-evo creatures. Some cursorial and desertic ones for the surface and some more fantastical and alien for the verdant underground caves. Those could be inhabited magma tubes with bioluminescent vegetation and full of mosses and small underground rivers and lakes. We could also make a red weed like in The War of the Worlds for the surface, with red forests for the northern lowlands as a surprise, since they'd be far from spawn. First an overhaul to Mars, then the creatures. Ideas for now: surface: arrowtongue from Darwin IV, its prey the daggerwrist, the skewer (flier), the bladderhorn. The future predator from Primeval. A sandworm, not too big, but capable of swimming underground and lunging from it. Undecided for the cave biomes but I appreciate more ideas from media and projects like Snaiad, Serina, Darwin, All Tomorrows, After Man, etc."
+
+Then (03:13): "Annotate everything first in case you run out, so another instance will follow."
+
+## Order of work
+
+Terrain first, creatures after. A working pack after each step. The surface stays as accurate as it is.
+
+- [ ] T10.1 Custom ores mine faster with better pickaxes, like vanilla (`make_ores.py` writes the blocks; look up `minecraft:destructible_by_mining` `item_specific_speeds` and the tool tags before writing)
+- [ ] T10.2 Ground all the way down to y 0 with a bedrock floor. Today `chunkBoxes` in `scripts/marsgeo.js` starts at lowest height minus `CRUST`, so under it is void
+- [ ] T10.3 One continuous sediment sequence everywhere. Today each rock type has its own list in `STRATA`, so layers jump where types meet (his "unconformities")
+- [ ] T10.4 Ores by depth, inspired by vanilla height distributions, each still only in its own terracotta colour (red iron, white gold, brown redstone, plain coltan); few on the surface. Today `blob`/`mineral` ignore depth
+- [ ] T10.5 Caves: long worm-like caves with rooms, like old Minecraft (his earlier wish)
+- [ ] T10.6 Magma tubes: bioluminescent plants, mosses, small underground rivers and lakes
+- [ ] T10.7 Red weed and red forests in the northern lowlands (a surprise far from spawn)
+- [ ] T10.8 Then natural generation and the creatures (proposals P21 to P23)
+
+## To ask him (one multiple-choice test)
+
+- Land already built on Mars does not change by itself. Rebuild it (loses what he built there) or keep it (seam between old and new)? My recommendation: keep, unless he has built nothing on Mars.
+- Deep basins are thin (Hellas floor about y 14): raise the whole map so caves fit under them? Raising `BASE_Y` also makes a seam with old land.
+
+## Log
+
+- 2026-12-28: recorded. Cheap facts for the next step: `tests/marsgeo_test.mjs` checks chunks and commands per chunk (< 1500); chunks are built with `fill` boxes (`scripts/mars.js` `buildTick`), so filling to y 0 and caves add boxes; `mars_complex.js` and `mars_towns.js` set their own bottoms (`deepFor`).

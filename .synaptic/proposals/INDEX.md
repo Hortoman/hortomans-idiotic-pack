@@ -24,3 +24,6 @@ Nothing here is promised. An idea becomes a task only when he says so. When he a
 | P18 | [ ] | Small QoL and map ideas offered before: [list](../knowledge/game/event-ideas.md) | me | — | | 2026-12-26 |
 | P19 | [-] | A test world, then polish, then new content | him, 2026-12-23 | — | he now prefers new mobs first | 2026-12-27 |
 | P20 | [ ] | Sneak + use to call back a stuck chainsword without going there | me, 2.16.0 | — | | 2026-12-26 |
+| P21 | [ ] | Mars surface creatures, cursorial and desert: the roles of Darwin IV's arrowtongue (hunter), daggerwrist (its prey), skewer (flier) and bladderhorn; a fast hunter like Primeval's future predator; a smallish sandworm that swims under the ground and lunges out. These are other people's designs: ours get their own names and looks | him, 2026-12-28 | T10 | after the Mars overhaul | 2026-12-28 |
+| P22 | [ ] | Creatures for the green caves, more alien and fantastical. Undecided; he wants more ideas from projects like Snaiad, Serina, Darwin IV, All Tomorrows, After Man | him, 2026-12-28 | T10 | original creatures, inspired only | 2026-12-28 |
+| P23 | [x] | Red weed as in The War of the Worlds, red forests in the northern lowlands; magma tube caves with glowing plants, moss, rivers and lakes | him, 2026-12-28 | T10 | steps T10.6, T10.7 | 2026-12-28 |
