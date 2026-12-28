@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","render_controllers":{"controller.render.qol_look_thylacoleo_adult":{"arrays":{"textures":{"Array.coats":["Texture.a_tawny","Texture.b_ash","Texture.c_rust","Texture.d_soot","Texture.e_opal"]}},"geometry":"Geometry.default","materials":[{"*":"Material.default"}],"textures":["Array.coats[query.property('qol:look_coat')]"]}}}

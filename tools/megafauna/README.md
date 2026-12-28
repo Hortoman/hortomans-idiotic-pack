@@ -16,6 +16,8 @@ Seven animals of the ice age, designed by a friend of the owner. **Nothing here 
 | Giant pangolin | 3 forms, and the ball of each | 4 and opal | yes | yes | stand, rise, close, roll |
 | Giant echidna | 3 forms, 12 mixes of pieces | 4 and opal | yes | yes | stand, **walk**, rise, sink, sunk, nose out, flat on stone |
 
+**All seven, grown, with an idle, a walk of their own and two to four moves each:** `models/<animal>/adult/`, written by `source/moves.py`. They stand in the zoo (`python3 tools/looks_to_zoo.py`): tap for the next move, crouch and tap for the next coat. Never opened in the game by anybody yet.
+
 - In `models/<animal>/`: geometry, animations, client entity, textures (`_0_` is the usual coat, `_4_` the opal), bare skull, footprints. Pictures in `pictures/`.
 - **The [films](films.md) show more than the files have.** They are drawn from the same models by `source/`, as a guide for each animation. Only the last column of the table is exported.
 - **State:** checked with an independent reader of the format. **None has been opened in the game.** The mechanics that looked risky ran on the official server with plain boxes: walking for ever, plugging a door, standing on the tail, climbing, digging. Wounds and hidden pieces were not.

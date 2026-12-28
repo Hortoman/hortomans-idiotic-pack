@@ -164,6 +164,36 @@ export const ZOO = {
    "large": true
   },
   {
+   "id": "qol:look_diprotodon_adult",
+   "name": "New Diprotodon",
+   "water": false,
+   "large": true
+  },
+  {
+   "id": "qol:look_echidna_adult",
+   "name": "New Echidna",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_megatherium_adult",
+   "name": "New Megatherium",
+   "water": false,
+   "large": true
+  },
+  {
+   "id": "qol:look_palorchestes_adult",
+   "name": "New Palorchestes",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_pangolin_adult",
+   "name": "New Pangolin",
+   "water": false,
+   "large": false
+  },
+  {
    "id": "qol:look_therizinosaurus_canon",
    "name": "New Therizinosaurus: Fossil",
    "water": false,
@@ -204,6 +234,18 @@ export const ZOO = {
    "name": "New Therizinosaurus: Young",
    "water": false,
    "large": true
+  },
+  {
+   "id": "qol:look_thylacoleo_adult",
+   "name": "New Thylacoleo",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_whollydooleya_adult",
+   "name": "New Whollydooleya",
+   "water": false,
+   "large": false
   },
   {
    "id": "qol:maip",
