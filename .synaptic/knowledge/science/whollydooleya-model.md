@@ -123,3 +123,5 @@ Head and skull share bones and teeth. A preview: nothing of it is in the game.
 Second pass, same day: pale bars off the face, so that only the teeth are pale near the mouth. They stay on back and tail.
 
 Third pass, same day: muzzle and jaw a step lighter than the legs, for depth. Dim stripes from neck to back, weaker than the tail's and away from the teeth.
+
+Final preview, 2026-12-28: Darker rump and tail behind the bands. A taller sagittal crest and a stronger lower jaw, joined at the chin. **Licence:** these shapes are invented for readability, not inferred from the tooth. Living geometry unchanged. Not tested in game.

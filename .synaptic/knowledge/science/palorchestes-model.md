@@ -106,3 +106,5 @@ Head and skull share bones and teeth. A preview: nothing of it is in the game.
 Second pass, same day: face sand-coloured, not bone-coloured. The tongue slides along the floor of the mouth and bends only past the chin.
 
 Third pass, same day: shoulder brown like the back; the orange starts halfway down the arm and is duller.
+
+Final preview, 2026-12-28: A dark nose pad above pink lips. The exposed skull has a broader nasal opening with stepped rims and stronger cheek arches. **Licence:** the rims and sockets are exaggerated to read at a distance. The soft nose and tongue leave no bone. Living geometry unchanged. Not tested in game.

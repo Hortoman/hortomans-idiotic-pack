@@ -134,3 +134,5 @@ Head and skull share bones and teeth. A preview: nothing of it is in the game.
 Second pass, same day: bigger honey-coloured eye (licence: eye colour is unknown). Skull jaw deeper than the head allows. Hand print shortened towards the published size.
 
 Third pass, same day: 245 cubes, 61 bones. Each claw now has a visible finger. The middle claw is about 1.05 blocks from base to tip (0.69 before): **licence**, asked for by the designer; the longest claw mark known is 17 cm. Claws turn in 25 degrees instead of 34, so the two hands do not cross when level.
+
+Final preview, 2026-12-28: Shorter-looking fur on the trunk and limbs. A wider socket and a more pronounced descending cheek process. **Licence:** the relief is exaggerated; the deep lower jaw still extends below the living head. Living geometry unchanged. Not tested in game.

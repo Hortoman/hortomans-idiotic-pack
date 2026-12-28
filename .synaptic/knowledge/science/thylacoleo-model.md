@@ -114,3 +114,5 @@ The last two rows are **a guess**: nobody has published a speed, and the formula
 Exported to the pack's format as a test, 2026-12-28, outside this repo: one 256 x 256 texture for animal and skull. Not seen in the game.
 
 Third pass, same day: a dark edge at the corner of the mouth separates the teeth from the white cheek.
+
+Final preview, 2026-12-28: A slightly longer exposed skull, a deeper lower jaw and a stronger ascending ramus. **Licence:** the extra length and depth are for the exhibit. The incisors and shearing teeth have not moved. Living geometry unchanged. Not tested in game.
