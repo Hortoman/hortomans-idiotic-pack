@@ -1,0 +1,4 @@
+source/export/
+source/films/
+source/*.png
+__pycache__/
