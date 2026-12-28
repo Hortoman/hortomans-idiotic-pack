@@ -8,7 +8,9 @@ Seen gives name and look, taming reveals the rest. "Give ideas on how to find ou
 
 Rejected (2026-12-28): clues by watching, loot pages, food reactions, a trader. His words: "None of those ideas are too practical, as some mobs have complex methods and obtaining pages won't cut it when there's hundreds of mobs."
 
-Offered instead: look at the animal through a spyglass for a few seconds and its whole page fills in, with the taming steps written out. My recommendation; waiting for his answer.
+**His pick (2026-12-28), instead of the spyglass and of "seen, then taming":** "Surviving crouched next to the animal with tome in hand for a period of time should suffice, maybe a progress bar to indicate it is working." The full page, taming steps included, then fills in.
+
+My choices, unless he says otherwise: within 4 blocks, about 10 seconds, progress bar on the action bar; getting hit does not reset it, standing up or walking off does.
 
 ## Plan (my proposal)
 
@@ -19,7 +21,7 @@ Offered instead: look at the animal through a spyglass for a few seconds and its
 
 ## Tasks
 
-- [ ] T27.1 His answers: unlocking and contents given; how the taming method is found still to pick
+- [x] T27.1 His answers: unlocking, contents and how a page is earned
 - [ ] T27.2 Generator of the facts, and the written lines
 - [ ] T27.3 Book item, menu, "met" tracking, mock test
 - [ ] T27.4 He tests it
