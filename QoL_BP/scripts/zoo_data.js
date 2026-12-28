@@ -164,6 +164,18 @@ export const ZOO = {
    "large": true
   },
   {
+   "id": "qol:look_beetle_adult",
+   "name": "New Beetle",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_beetle_ball",
+   "name": "New Beetle: With ball",
+   "water": false,
+   "large": false
+  },
+  {
    "id": "qol:look_diprotodon_adult",
    "name": "New Diprotodon",
    "water": false,
@@ -190,6 +202,36 @@ export const ZOO = {
   {
    "id": "qol:look_pangolin_adult",
    "name": "New Pangolin",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_termite_glue",
+   "name": "New Termite: Glue soldier",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_termite_jaws",
+   "name": "New Termite: Jaw soldier",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_termite_king",
+   "name": "New Termite: King",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_termite_queen",
+   "name": "New Termite: Queen",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_termite_worker",
+   "name": "New Termite: Worker",
    "water": false,
    "large": false
   },

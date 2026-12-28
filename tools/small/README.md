@@ -1,0 +1,17 @@
+# The small ones: dung beetle and termites
+
+**Only their looks are in the game: they stand in the zoo, stroll and show their moves.** They do nothing yet. Nobody has opened them in the game.
+
+| | Moves, beside standing and walking |
+|---|---|
+| Dung beetle | digs itself in, tosses a rival, lands on its back and rights itself |
+| Dung beetle with its ball | rolls it backwards; carves a cube into a ball; climbs on top and turns once, looking at the sky |
+| Termite worker | gnaws |
+| Glue soldier (nests in trees) | squirts from the nose, drums its head |
+| Jaw soldier (clay mounds) | snaps, drums its head |
+| Termite king, queen | he bows; she lays, and never leaves her place |
+
+- `models/<animal>/<shape>/`: geometry, animations, client entity, texture. Written by `source/small.py` from the bodies in `source/insects.py`; it uses the shared files of `../megafauna/source` and leaves its output in `../megafauna/source/export/looks`.
+- In the zoo: `python3 tools/looks_to_zoo.py`. Tap one for its next move.
+- With the ball, the beetle walks with its back to the front: the animal of the game goes forwards and the drawing is turned round, so no code has to walk backwards.
+- The ball turns once every 2.59 blocks, which is its own circumference, and the walk follows the ground covered.
