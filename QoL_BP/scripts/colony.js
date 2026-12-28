@@ -18,7 +18,7 @@ export function prey(e) {
   try {
     if (!valid(e) || NEVER.has(e.typeId) || e.hasTag(PREY) || e.hasTag("qol_event") || e.getTags?.().some((t) => t.startsWith("qolzoo_"))) return false;
     const fam = e.getComponent("minecraft:type_family");
-    if (["qol_ant", "qol_larva", "qol_probe", "inanimate"].some((f) => fam?.hasTypeFamily(f))) return false;
+    if (["qol_ant", "qol_larva", "inanimate"].some((f) => fam?.hasTypeFamily(f))) return false;
     const hp = e.getComponent("minecraft:health"); if (!hp || hp.effectiveMax > 100) return false;
     const name = e.hasTag("qol_bar") ? e.getDynamicProperty("qol:orig") : e.nameTag;   // the health bar borrows the name tag
     if (name || e.getComponent("minecraft:is_tamed") || e.getProperty?.("qol:tamed")) return false;

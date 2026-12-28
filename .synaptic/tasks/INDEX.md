@@ -27,7 +27,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T24 | [ ] | `(him)` Growth stages and breeding (2.37.0), waits for his test | playgrounds/T24-growth/tasks.md | — | [growth](../knowledge/game/growth.md) | 2026-12-27 |
 | T12 | [ ] | `(him)` Rope swing with the chainsword (2.38.0), waits for his test | inline | P1 | [chainsword](../knowledge/game/chainsword.md) | 2026-12-27 |
 | T13 | [ ] | `(him)` Babel dig repaired (2.39.0), waits for his test; houses unchanged | inline | — | [babel](../knowledge/game/babel.md) | 2026-12-28 |
-| T25 | [ ] (him) | Zoo dimension, a testing museum from the Cheats menu (his order of 2026-12-28; built in 2.40.0) | playgrounds/T25-zoo/tasks.md | — | | 2026-12-28 |
+| T25 | [ ] (him) | Zoo dimension, a testing museum from the Cheats menu (his order of 2026-12-28; built in 2.40.0, island and dome in 2.51.0) | playgrounds/T25-zoo/tasks.md | — | | 2026-12-28 |
 | T26 | [ ] | `(him)` Mount whistle built in 2.49.0, waits for his test | playgrounds/T26-whistle/tasks.md | P24 | | 2026-12-28 |
 | T27 | [ ] | `(him)` Tome (field guide) built in 2.50.0, waits for his test | playgrounds/T27-field-guide/tasks.md | P25 | | 2026-12-28 |
 | T28 | [ ] | `(him)` Audit of Babel and zoo: leftovers removed, double build fixed (2.50.2), waits for his test | inline | — | [babel](../knowledge/game/babel.md) | 2026-12-28 |

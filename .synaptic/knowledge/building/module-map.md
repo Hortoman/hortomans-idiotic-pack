@@ -93,6 +93,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | colony.js | the ant nest's hunt: soldiers carry prey home, group kill, sharing the drops |
 | whistle.js | mount whistles: who owns which mount, calling near and far |
 | zoo.js | the zoo dimension: plan, building, chests, exhibits |
+| zoo_land.js | the zoo's layout as a list of block fills: island, dome, grounds |
 | zoo_data.js | written by `make_zoo.py`: what the zoo shows |
 | pouch.js | the kangaroo's room |
 | tome.js | the tome: seen animals, pages, investigation and its boss bar |

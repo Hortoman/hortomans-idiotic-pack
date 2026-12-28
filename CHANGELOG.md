@@ -1,4 +1,5 @@
 # Changelog
+- **2.51.0**: the zoo is now a floating island: the museum under a glass dome, forests, hills and cliffs, waterfalls into the void, a large pond, a race track and platforms for testing mounts. The old ant test models (Ant Probe A, B, C) are deleted. Untested in game.
 - **2.50.2**: Babel and zoo cleanup: old test leftovers removed, the tower itself is unchanged; "Build Babel here" pressed twice no longer starts two builds; every zoo chest slot holds a full stack. Untested in game.
 - **2.50.1**: the Tower of Babel buildings were left out of the 2.50.0 download; they are back. Untested in game.
 - **2.50.0**: the Tome (book + feather): a page per animal, blank until seen. Animals that cannot be tamed are complete once seen; tameable ones show name and picture until you Investigate them (crouch near with the tome in hand, progress on a boss bar). Untested in game.

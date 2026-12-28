@@ -96,8 +96,8 @@ def alien_poses(name, ce):
 
 def bp_entity(name, p):
     ident = f"qol:{name}"
-    seat_z, sc = p.get("seat_z", 0.9), p.get("scale", 1.0)
-    seat = {"seat_count": 1, "family_types": ["qol_larva"], "seats": [{"position": [0, round(0.55 * sc, 3), round(seat_z * sc, 3)], "min_rider_count": 0, "max_rider_count": 1}]}
+    sc = p.get("scale", 1.0)
+    seat = {"seat_count": 1, "family_types": ["qol_larva"], "seats": [{"position": [0, round(0.55 * sc, 3), round(0.9 * sc, 3)], "min_rider_count": 0, "max_rider_count": 1}]}
     c = {
         "minecraft:type_family": {"family": p["family"]},
         "minecraft:health": {"value": p["health"], "max": p["health"]},
@@ -114,10 +114,7 @@ def bp_entity(name, p):
         "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 0.8 if p["kind"] == "ant" else 0.4},
     }
     groups, events = {}, {}
-    if p["kind"] == "probe":   # harmless copy of the worker for in-game A/B tests: strolls, can carry a larva, never attacks
-        c["minecraft:navigation.walk"] = {"can_path_over_water": False, "avoid_damage_blocks": True}
-        c["minecraft:rideable"] = seat
-    elif p["kind"] == "queen":   # never walks; she shares the `qol:anger` event so a sweep over the ant family can not fail on her
+    if p["kind"] == "queen":   # never walks; she shares the `qol:anger` event so a sweep over the ant family can not fail on her
         c["minecraft:movement"] = {"value": 0}
         c.pop("minecraft:behavior.random_stroll", None)
         c["minecraft:knockback_resistance"] = {"value": 1.0}
@@ -309,34 +306,5 @@ def convert_spec(spec):
     write(os.path.join(HERE, "entities", f"{name}.json"), bp_entity(name, prof))
     print("imported", name)
 
-def negate_rotations(spec):
-    """Every bone rest rotation and every animation rotation keyframe negated (the A/B test for Mob Forge's rotation sign)."""
-    for b in spec["files"]["geometry"]["minecraft:geometry"][0]["bones"]:
-        if "rotation" in b: b["rotation"] = [-v for v in b["rotation"]]
-    for a in spec["files"]["animation"]["animations"].values():
-        for bone in a.get("bones", {}).values():
-            rot = bone.get("rotation")
-            if isinstance(rot, dict):
-                for t in rot: rot[t] = [-v if isinstance(v, (int, float)) else v for v in rot[t]]
-            elif isinstance(rot, list): bone["rotation"] = [-v if isinstance(v, (int, float)) else v for v in rot]
-
-def rename(o, old, new):
-    if isinstance(o, dict): return {rename(a, old, new): rename(b, old, new) for a, b in o.items()}
-    if isinstance(o, list): return [rename(x, old, new) for x in o]
-    if isinstance(o, str): return o.replace(old, new)
-    return o
-
-def probes(worker_path):
-    """qol:ant_probe_a (as exported), _b (rotations negated), _c (as exported, carry seat at -0.9): harmless workers to compare in game."""
-    base = json.load(open(worker_path))
-    for tag, neg, seat in (("a", False, 0.9), ("b", True, 0.9), ("c", False, -0.9)):
-        spec = json.loads(json.dumps(base)); spec["files"] = rename(spec["files"], "worker_ant", f"ant_probe_{tag}"); spec["name"] = f"ant_probe_{tag}"
-        if neg: negate_rotations(spec)
-        PROFILES[spec["name"]] = dict(kind="probe", family=["qol_probe", "arthropod"], health=8, damage=0, speed=0.2, box=(0.5, 0.6), carry=True, scale=0.5, seat_z=seat)
-        convert_spec(spec)
-
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    if args and args[0] == "--probes": probes(args[1])
-    else:
-        for p in args: convert(p)
+    for p in sys.argv[1:]: convert(p)

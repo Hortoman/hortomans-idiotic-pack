@@ -9,6 +9,7 @@
 - S3: every mod item, and every item needed to lure and tame the animals.
 - S4: every animal in a small enclosure with glass walls, all visible from a network of hallways, like a museum.
 - S5: it updates to show all content whenever content is added.
+- S6 (2026-12-28, second order): like a superflat world, with water falling into the void, a dome, forests and terrain nearby, cliffs, platforms to test mounts, a trail or track, and a large pond. No old unused ant models.
 
 ## Tasks
 
@@ -27,3 +28,4 @@
 - 2026-12-28, his order: creatures carry their default name as name tag so they do not despawn (the zoo does this).
 - 2026-12-28, T25.4: events triggered from Cheats run in the yard, Mars has its own page; Babel and anthills stay overworld only (my choice).
 - 2026-12-28, audit (T28, 2.50.2): checked against S1 to S5; luring and taming items are all in the chests. S2 gap left: Babel and anthills still need the overworld (my choice).
+- 2026-12-28, 2.51.0 (lamarck2), mock-tested: rebuilt as a floating island (`zoo_land.js`); the three Ant Probe test mobs are deleted. My choices: the dimension stays a void one and the script lays superflat layers in it; the dome covers the museum; only the museum stays ticking during a visit. To check in game: build time on the phone, whether the water falls, mounts on the track, pond and platforms.

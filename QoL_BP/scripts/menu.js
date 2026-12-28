@@ -248,8 +248,8 @@ const BABEL_PAGE = page("Babel", "The Tower of Babel", [
 ]);
 const zooGo = (title, sub, ...args) => action(title, sub, (player) => { try { zooEnter(player, ...args); } catch (e) { warnOnce("zoo-go", e); } return "close"; });
 const ZOO_PAGE = page("Zoo", "Every animal and item in one museum. Needs Minecraft 26.50 or newer", [
-  zooGo("Go to the zoo", "Lobby with supply chests, then the hall of animals", "hall"),
-  zooGo("Go to the test yard", "Open ground and a pool for riding, spawning and events", "yard"),
+  zooGo("Go to the zoo", "Lobby with supply chests, then the hall of animals under the dome", "hall"),
+  zooGo("Go to the grounds", "Cliffs, pond, race track and platforms for testing mounts", "yard"),
   zooGo("Rebuild the zoo", "If something got broken or an animal is gone", "hall", true),
   action("Leave the zoo", "Back to where you left from", (player) => { try { zooLeave(player); } catch (e) { warnOnce("zoo-leave", e); } return "close"; }),
 ]);

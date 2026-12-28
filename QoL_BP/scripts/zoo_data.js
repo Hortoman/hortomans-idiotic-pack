@@ -38,24 +38,6 @@ export const ZOO = {
    "large": false
   },
   {
-   "id": "qol:ant_probe_a",
-   "name": "Ant Probe A",
-   "water": false,
-   "large": false
-  },
-  {
-   "id": "qol:ant_probe_b",
-   "name": "Ant Probe B",
-   "water": false,
-   "large": false
-  },
-  {
-   "id": "qol:ant_probe_c",
-   "name": "Ant Probe C",
-   "water": false,
-   "large": false
-  },
-  {
    "id": "qol:ant_queen",
    "name": "Ant Queen",
    "water": false,

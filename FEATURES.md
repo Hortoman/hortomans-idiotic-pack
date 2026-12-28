@@ -9,8 +9,10 @@ Up to version 2.28.0, plus the zoo (2.40.0). The numbers are read from the code.
 ## Mount whistle (2.49.0, untested)
 Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it once: it is then yours. Blow: the last ridden comes. Crouch + blow: pick from the list. Water mounts need water near you; other dimensions do not hear it. A far mount takes a few seconds.
 
-## The zoo (2.40.0, untested)
-Cheats > Zoo, Minecraft 26.50 or newer. A dimension of its own: a lobby with supply chests (refilled every visit), a hall with all **45** animals in glass boxes (water animals in tanks), and a 40-block test yard with a pool. Animals are shown grown and named; a missing one comes back. "Leave the zoo" puts you where you stood. When the pack gains content the museum rebuilds on the next visit. Random events never start there; triggered ones run in the yard. Babel and anthills still need the overworld.
+## The zoo (2.51.0, untested)
+Cheats > Zoo, Minecraft 26.50 or newer. A dimension of its own: a floating island with the museum under a glass dome (supply chests refilled every visit, all **42** animals in glass boxes, water animals in tanks). Round it: forests, hills and cliffs, a large pond, a race track with hay hurdles, platforms and a tower, and water running off the edges into the void. Animals are shown grown and named; a missing one comes back. "Leave the zoo" puts you where you stood. When the pack gains content the zoo rebuilds on the next visit. Random events never start there; triggered ones run outside. Babel and anthills still need the overworld.
+
+![the zoo from above](images/zoo_map.png)
 
 ## 1. Creatures
 
