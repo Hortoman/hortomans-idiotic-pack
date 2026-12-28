@@ -91,5 +91,8 @@ for n, s in src.items():
 print("info: exports nobody imports (dead-code candidates):",
       ", ".join(f"{n}:{e}" for n, es in sorted(exports.items()) for e in sorted(es - imported[n])) or "none")
 
+import glob
+towers = glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "structures", "qol", "babel_*.mcstructure"))
+if len(towers) != 9: bad(f"{len(towers)} of 9 Babel structures: run babel_gen.py before building")
 print("\nALL GOOD" if not problems else f"\n{len(problems)} problem(s)")
 sys.exit(1 if problems else 0)
