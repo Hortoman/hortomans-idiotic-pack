@@ -19,7 +19,11 @@ Terrain first, creatures after. A working pack after each step. The surface stay
 - [x] T10.5 Caves: worms with rooms, `scripts/mars_caves.js` (mock-tested, 2.42.0)
 - [x] T10.6 Magma tubes: `scripts/mars_tubes.js`, vanilla glowing plants (my choice), level so water stays (mock-tested, 2.43.0)
 - [x] T10.7 Red weed and red forests: `scripts/mars_flora.js`, northern lowlands and deep basins (mock-tested, 2.44.0)
-- [ ] T10.8 Then natural generation and the creatures (proposals P21 to P23)
+- [x] T10.8 Harpooner and Sailrunner: models, walk, hunting and fleeing (mock-tested, 2.45.0)
+- [ ] T10.9 Spawn them naturally on Mars, spawn button
+- [ ] T10.10 Chickenroot: a crop the martians eat, silly and Cronenberg; counts as meat for everything (animals, satanists, faith rules)
+- [ ] T10.11 Sandworm, bus sized, with baby and teenage forms; swims underground and lunges
+- [ ] T10.12 Green caves: glowing grazers and an ambush predator
 
 ## His answers (2026-12-28)
 
@@ -32,9 +36,6 @@ Terrain first, creatures after. A working pack after each step. The surface stay
 - 2026-12-28: he said the mod is beta, do not worry about new generation changing old builds; do the terrain (T10.1 to T10.4), then the caves.
 - 2026-12-28: asked him about the forest look and the first creatures; T10.8 waits for his answers.
 
-## Asked 2026-12-28, waiting (* = my recommendation)
+## His answers to the creature questions (2026-12-28)
 
-1. First creatures: a hunter and prey pair (arrowtongue and daggerwrist roles)*, the sandworm, the flier, the future predator.
-2. Sandworm size: horse, bus*, house.
-3. Look of our versions: close to the source in silhouette with own details*, very alien, more like real Earth animals.
-4. Green caves: glowing grazers and an ambush predator*, water life for rivers and lakes, something humanlike in the All Tomorrows way.
+"Run your ideas": hunter and prey first, bus sandworm, glowing grazers and ambusher. Prey means the gyrosprinter role, not the daggerwrist. "Use the real size of the darwin animals, even if that would make them huge." Sandworm needs baby and teenage forms. New: the chickenroot, "just that, a crop", a mix of silly and Cronenberg, meat for all purposes.
