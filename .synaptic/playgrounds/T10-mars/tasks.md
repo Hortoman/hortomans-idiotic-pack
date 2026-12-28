@@ -39,3 +39,10 @@ Terrain first, creatures after. A working pack after each step. The surface stay
 ## His answers to the creature questions (2026-12-28)
 
 "Run your ideas": hunter and prey first, bus sandworm, glowing grazers and ambusher. Prey means the gyrosprinter role, not the daggerwrist. "Use the real size of the darwin animals, even if that would make them huge." Sandworm needs baby and teenage forms. New: the chickenroot, "just that, a crop", a mix of silly and Cronenberg, meat for all purposes.
+
+## Three versions offered (2026-12-28, waiting for his pick)
+
+He asked for three versions of Barlowe's arrowtongue, gyrosprinter and daggerwrist. Those are not copied; offered our own hunter, runner and glider with working mechanics:
+A. Lancer (tongue reels prey in), Bellows (runs in bounds, gas sacs), Kitesnapper (glides on flank skin, second head on the tail).
+B. Siege Crane (stilted, tongue fired from the chest), Twinjaw (runner with a rear lookout head), Scythe Kite (wing flippers, hooked forearms).
+C. Mire Angler (crawls on flippers, lies buried, tongue ambush), Drumhopper (one spring leg), Lantern Sail (gliding pack hunter).
