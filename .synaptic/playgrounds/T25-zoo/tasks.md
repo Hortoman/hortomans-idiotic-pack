@@ -10,6 +10,7 @@
 - S4: every animal in a small enclosure with glass walls, all visible from a network of hallways, like a museum.
 - S5: it updates to show all content whenever content is added.
 - S6 (2026-12-28, second order): like a superflat world, with water falling into the void, a dome, forests and terrain nearby, cliffs, platforms to test mounts, a trail or track, and a large pond. No old unused ant models.
+- S7 (2026-12-28, third order): the layout is open to the museum growing, maybe without end: for now in length, later north, south and west wings (plan only). Spawn and utilities in the exact centre, where the four wings will meet; the amenities round it.
 
 ## Tasks
 
@@ -29,3 +30,4 @@
 - 2026-12-28, T25.4: events triggered from Cheats run in the yard, Mars has its own page; Babel and anthills stay overworld only (my choice).
 - 2026-12-28, audit (T28, 2.50.2): checked against S1 to S5; luring and taming items are all in the chests. S2 gap left: Babel and anthills still need the overworld (my choice).
 - 2026-12-28, 2.51.0 (lamarck2), mock-tested: rebuilt as a floating island (`zoo_land.js`); the three Ant Probe test mobs are deleted. My choices: the dimension stays a void one and the script lays superflat layers in it; the dome covers the museum; only the museum stays ticking during a visit. To check in game: build time on the phone, whether the water falls, mounts on the track, pond and platforms.
+- 2026-12-28, 2.52.0 (lamarck2), mock-tested: hub at 0 0; wings are named in `WINGS` in `zoo_land.js` (add a name to open one); corridors are 28 to each side of an axis and everything else stays in the corners of a 256 square; the island gets a strip under a wing that outgrows it; building goes one 128 tile at a time. Limits to watch: build time grows with size, and 32 supply chests.

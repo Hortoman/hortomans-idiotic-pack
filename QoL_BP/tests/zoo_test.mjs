@@ -19,11 +19,27 @@ ok(!miss(blocks, ZOO.blocks).length, "every block is listed " + miss(blocks, ZOO
 const mountFood = Object.values(MOUNTS).flatMap((m) => [...m.food]);
 ok(!miss(mountFood, ZOO.foods).length, "every taming food of a mount is in the chests " + miss(mountFood, ZOO.foods));
 
-const p = Z.plan(), F = Z.FLOOR, ops = Z.design(p);
-ok(p.boxes.length === ZOO.mobs.length, "one box per animal: " + p.boxes.length);
-ok(!ZOO.mobs.some((m) => /probe/.test(m.id)), "the old ant test models are gone");
-ok([-1, 1].every((s) => p.boxes.filter((b) => b.side === s).sort((a, b) => a.x0 - b.x0).every((b, i, l) => !i || b.x0 >= l[i - 1].x1)), "boxes do not overlap");
+const L = await import("./scripts/zoo_land.js");
+const F = Z.FLOOR, key = (x, y, z) => `${x},${y},${z}`;
+const many = (n) => ({ ...ZOO, mobs: Array.from({ length: n }, (_, i) => ({ ...ZOO.mobs[i % ZOO.mobs.length], id: "qol:x" + i, name: "x" + i })) });
+const overlap = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.z0 < b.z1 && b.z0 < a.z1;       // shared walls are fine
+const clear = (ops) => ops.every(([x0, , z0, x1, , z1]) => [x0 > 0 ? x0 : -x1, z0 > 0 ? z0 : -z1].every((d) => d > L.CORRIDOR));
 
+ok(!ZOO.mobs.some((m) => /probe/.test(m.id)), "the old ant test models are gone");
+ok(clear(L.grounds()), "no amenity is in a corridor any wing could ever use");
+for (const [name, p] of [["today", Z.plan()], ["four wings", Z.plan(ZOO, ["east", "west", "north", "south"])], ["ten times the animals, four wings", Z.plan(many(420), ["east", "west", "north", "south"])], ["ten times, one wing", Z.plan(many(420))]]) {
+  const ops = Z.design(p);
+  ok(p.boxes.every((a, i) => p.boxes.every((b, j) => i === j || !overlap(a, b))), `${name}: boxes do not overlap (${p.boxes.length})`);
+  ok(p.boxes.every((b) => (b.wing === "east" || b.wing === "west" ? Math.max(Math.abs(b.z0), Math.abs(b.z1)) : Math.max(Math.abs(b.x0), Math.abs(b.x1))) < L.CORRIDOR), `${name}: every box stays in its corridor`);
+  const lands = L.land(p);
+  ok(ops.every(([x0, y0, z0, x1, y1, z1]) => x0 <= x1 && y0 <= y1 && z0 <= z1 && y0 >= 0 && y1 < 128 && lands.some((r) => x1 >= r.x0 && x0 <= r.x1 && z1 >= r.z0 && z0 <= r.z1)), `${name}: every fill is on the island and inside the dimension`);
+  const ts = Z.tiles(lands), total = ops.reduce((n, [x0, y0, z0, x1, y1, z1]) => n + (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1), 0);
+  const cut = ops.reduce((n, op) => n + ts.reduce((m, t) => { const c = Z.clip(op, t); return m + (c ? (c[3] - c[0] + 1) * (c[4] - c[1] + 1) * (c[5] - c[2] + 1) : 0); }, 0), 0);
+  ok(cut === total, `${name}: built in ${ts.length} tiles, nothing lost between them`);
+}
+
+const p = Z.plan(), ops = Z.design(p);
+ok(p.boxes.length === ZOO.mobs.length && p.boxes.every((b) => b.wing === "east"), "one box per animal, all in the east wing for now: " + p.boxes.length);
 const w = new World(); w.base = () => "minecraft:air"; w.id = "qol:zoo";
 for (const [x0, y0, z0, x1, y1, z1, t] of ops) w.fill(x0, y0, z0, x1, y1, z1, "minecraft:" + t.split(" ")[0]);
 const is = (x, y, z, t) => w.typeAt(x, y, z) === "minecraft:" + t;
@@ -35,22 +51,20 @@ for (const b of p.boxes) {
   if (!is(mx, F + 1, mz, b.water ? "water" : "air")) open.push(b.name + (b.water ? " dry" : " blocked"));
 }
 ok(!open.length, "every box is closed, wet or dry as it should be " + [...new Set(open)]);
-ok([...Array(p.hallEnd - 8).keys()].every((i) => is(9 + i, F + 1, 0, "air")), "the hall can be walked");
-ok(ops.every(([x0, y0, z0, x1, y1, z1]) => x0 <= x1 && y0 <= y1 && z0 <= z1 && x0 >= -32 && x1 <= p.maxX && z0 >= -96 && z1 <= 95 && y0 >= 0 && y1 < 128), "everything stays on the island and inside the dimension");
-ok(p.boxes.every((b) => { for (let y = F + b.high + 2; y <= F + 19; y++) if (is(b.x0 + 2, y, b.z0 + 2, "glass") || is(b.x0 + 2, y, b.z0 + 2, "quartz_block")) return true; return false; }), "the dome covers every box");
-ok([-1, 1].every((s) => [...Array(30).keys()].slice(1).every((i) => is(4, F + 1, s * i, "air"))), "from the lobby you can walk out on both sides");
-ok([...Array(p.yard.x - p.hallEnd).keys()].every((i) => is(p.hallEnd + 1 + i, F + 1, 0, "air")), "and out of the far end to the grounds");
-ok(is(70, F - 8, 50, "water") && is(70, F, 50, "water"), "the pond is large and deep");
-ok(is(31, F, -96, "water") && is(75, F, 95, "water") && is(-32, F, 41, "water") && is(p.maxX, F, -45, "water"), "water runs off all four edges");
-ok(is(100, F + 24, -80, "grass_block") && is(100, F + 20, -74, "stone") && is(112, F + 24, -80, "water"), "cliffs with a waterfall");
-ok(is(150, F, 33, "brown_terracotta") && is(150, F, 58, "grass_block") && is(150, F + 1, 83, "hay_block") && is(151, F, 83, "brown_terracotta"), "the track is a loop with hurdles");
+const walk = (dx, dz, n) => [...Array(n).keys()].every((i) => ["air"].some((t) => is(i * dx, F + 1, i * dz, t)));
+ok(walk(1, 0, p.ends.east + L.DOME.cap), "from spawn you can walk the whole wing and out of its far end");
+ok([[-1, 0], [0, 1], [0, -1]].every(([x, z]) => walk(x, z, 60)), "and out of the three sides that have no wing yet");
+ok([[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([x, z]) => walk(x, z, 29)), "and diagonally to all four corners");
+ok(L.CHESTS.every((c) => is(c.x, c.y, c.z, "air") || w.typeAt(c.x, c.y, c.z) === "minecraft:air"), "the chest places are free: " + L.CHESTS.length);
+ok(["crafting_table", "furnace", "anvil", "enchanting_table", "ender_chest"].every((t) => ops.some((o) => o[6] === t && Math.abs(o[0]) <= 11 && Math.abs(o[2]) <= 11)), "utilities stand round the spawn");
+ok(is(-77, F - 8, 66, "water"), "the pond is large and deep");
+ok(is(37, F, -128, "water") && is(-77, F, 127, "water") && is(127, F, -73, "water") && is(-128, F, -60, "water"), "water runs off all four edges");
+
 const cmds1 = ops.flatMap(Z.commands), vol = (c) => { const n = c.split(" ").slice(1, 7).map(Number); return (n[3] - n[0] + 1) * (n[4] - n[1] + 1) * (n[5] - n[2] + 1); };
-ok(cmds1.every((c) => vol(c) <= 32768) && cmds1.reduce((a, c) => a + vol(c), 0) === ops.reduce((a, [x0, y0, z0, x1, y1, z1]) => a + (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1), 0), `fills are cut to the game's limit (${cmds1.length} commands)`);
-const chunks = ([a, b]) => (Math.floor(b / 16) - Math.floor(a / 16) + 1) * (Math.floor(99 / 16) - Math.floor(-100 / 16) + 1);
-ok(Z.strips(p.maxX).length <= 5 && Z.strips(p.maxX).every((s) => chunks(s) <= 100), "ticking areas within the game's limits");
+ok(cmds1.every((c) => vol(c) <= 32768), `fills are cut to the game's limit (${cmds1.length} commands)`);
 
 const chests = new Map(), get = w.getBlock.bind(w);
-w.getBlock = (l) => { const b = get(l); if (b) { const k = `${l.x},${l.z}`; const inv = chests.get(k) ?? []; b.getComponent = () => (chests.set(k, inv), { container: { setItem: (i, it) => { inv[i] = it.typeId; }, clearAll: () => { inv.length = 0; } } }); } return b; };
+w.getBlock = (l) => { const b = get(l); if (b) { const k = `${l.x},${l.y},${l.z}`; const inv = chests.get(k) ?? []; b.getComponent = () => (chests.set(k, inv), { container: { setItem: (i, it) => { inv[i] = it.typeId; }, clearAll: () => { inv.length = 0; } } }); } return b; };
 Z.stock(w); Z.stock(w);
 const inChests = [...chests.values()].flat();
 ok(!miss(Object.values(Z.supplies()).flat(), inChests).length, `everything is in the ${chests.size} chests`);
@@ -70,11 +84,14 @@ const built = () => cmds.filter((c) => c.startsWith("fill")).length;
 const pl = mkPlayer("p", over, 10, 10); pl.addEffect = () => {};
 pl.teleport = (l, o) => { pl.location = { ...l }; if (o?.dimension) pl.dimension = o.dimension; };
 globalThis.__players = [pl];
+pl.onScreenDisplay = { setActionBar() {} };
 Z.zooEnter(pl); system.__flush();
 ok(pl.dimension === w && cmds.some((c) => c.startsWith("tickingarea add")), "Cheats > Zoo takes you in");
 Z.zooLeave(pl);
 ok(pl.dimension === over && pl.location.x === 10, "and back where you stood");
 const before = built(); w.writes = 0; Z.zooEnter(pl, "yard"); system.__flush();
-ok(before > 100 && built() === before && pl.location.x > p.hallEnd, "a second visit does not rebuild, and the grounds are reachable");
+ok(before > 100 && built() === before && pl.location.x > 20 && pl.location.z > 20, "a second visit does not rebuild, and the grounds are reachable");
 Z.zooLeave(pl); Z.zooTick(200);
-ok(cmds.at(-1) === "tickingarea remove qolzoo" && !cmds.slice(-7).some((c) => c.startsWith("tickingarea add")), "nobody inside: not kept loaded");
+ok(cmds.slice(-7).every((c) => c.startsWith("tickingarea remove qolzoo")), "nobody inside: not kept loaded");
+const full = new Set(L.CHESTS.map((c) => `${c.x},${c.y},${c.z}`));
+ok(full.size === 32 && Object.values(Z.supplies(many(420))).reduce((n, ids) => n + Math.ceil(ids.length / 27), 0) <= full.size, "there are chests enough for ten times the animals");

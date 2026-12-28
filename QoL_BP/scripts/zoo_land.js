@@ -1,149 +1,114 @@
-// What the zoo looks like, as a plain list of block fills [x0, y0, z0, x1, y1, z1, block] in the order they are placed. Pure: no game, so the test can read it.
-// A flat floating island like a superflat world: the museum under a glass dome, forests and cliffs to the north, a large pond and a race track to the south,
-// platforms to the east, and waterfalls running off the edges into the void.
+// What the zoo looks like, as plain lists of block fills [x0, y0, z0, x1, y1, z1, block] in the order they are placed. Pure: no game, so the test can read it.
+// THE PLAN THAT LETS IT GROW FOR EVER (his order, 2026-12-28):
+//   - The hub (spawn, supply chests, utilities) is the exact centre, 0 0.
+//   - Museum wings leave the hub along the four axes. A wing only ever gets longer, inside a corridor CORRIDOR blocks to each side of its axis.
+//   - Everything else is in the four corners between the corridors, inside a central square of HALF blocks, so no wing can ever reach it.
+//   - Paths leave the hub diagonally, so they never cross a wing.
+// To open another wing, add its name to WINGS. Nothing else changes.
 export const FLOOR = 64;
 const F = FLOOR;
-export const DOME = { half: 20, high: 18, cap: 18 };       // half width, height, length of the rounded ends
-export const Z0 = -96;
-export const Z1 = 95;
-export const X0 = -32;
-export const POND = { x0: 40, x1: 110, z0: 32, z1: 84, depth: 10 };
-export const TRACK = { x0: 130, x1: 230, z0: 30, z1: 86, wide: 6 };
+export const WINGS = ["east"];                   // later: "west", "north", "south"
+export const HALF = 128;                         // the central square is -HALF .. HALF - 1 both ways
+export const CORRIDOR = 28;                      // half width reserved for a wing
+export const DOME = { half: 20, high: 18, cap: 18 };
+const HUB = 22, HALL0 = 14, BOX0 = 24;           // hub dome radius; where a wing's vault starts; where its first box starts
+/** A wing is built in its own terms (u = out from the centre, v = across) and turned into the world here. */
+const TURN = { east: (u, v) => [u, v], west: (u, v) => [-u, -v], south: (u, v) => [-v, u], north: (u, v) => [v, -u] };
 
 const noise = (a, b) => (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(a + b, 83492791)) >>> 7;
-
-/** Where every exhibit goes. A box: walls at x0 and x1 (shared with the neighbour), interior between them; side -1 is north of the hall, 1 south. */
-export function plan(data) {
-  const order = [...data.mobs].sort((a, b) => (a.water - b.water) || (a.large - b.large) || a.name.localeCompare(b.name));
-  const ends = { [-1]: 8, [1]: 8 };
-  const boxes = order.map((m) => {
-    const side = ends[-1] <= ends[1] ? -1 : 1, inner = m.large ? 9 : 5, high = m.large ? 8 : 4;
-    const x0 = ends[side], x1 = x0 + inner + 1;
-    ends[side] = x1;
-    const z0 = side < 0 ? -3 - inner - 1 : 3, z1 = z0 + inner + 1;
-    return { ...m, side, x0, x1, z0, z1, high };
-  });
-  const hallEnd = Math.max(ends[-1], ends[1]);
-  const maxX = Math.max(hallEnd + 100, 240);               // the island grows with the museum
-  return { boxes, hallEnd, maxX, yard: { x: hallEnd + DOME.cap + 6, z: 0 } };
-}
-
-export function design(p) {
-  const ops = [], end = p.hallEnd, X1 = p.maxX;
+const rect = (wing, u0, u1, v0, v1) => {
+  const [ax, az] = TURN[wing](u0, v0), [bx, bz] = TURN[wing](u1, v1);
+  return { x0: Math.min(ax, bx), x1: Math.max(ax, bx), z0: Math.min(az, bz), z1: Math.max(az, bz) };
+};
+const list = () => {
+  const ops = [];
   const box = (x0, y0, z0, x1, y1, z1, type) => ops.push([x0, y0, z0, x1, y1, z1, type]);
-  const at = (x, y, z, type) => box(x, y, z, x, y, z, type);
   const walls = (x0, y0, z0, x1, y1, z1, type) => {
     box(x0, y0, z0, x1, y1, z0, type); box(x0, y0, z1, x1, y1, z1, type);
     box(x0, y0, z0, x0, y1, z1, type); box(x1, y0, z0, x1, y1, z1, type);
   };
+  return { ops, box, walls };
+};
 
-  // ---- the ground: superflat layers, with a low glass rim so nothing walks off
-  box(X0, F - 4, Z0, X1, F - 4, Z1, "stone");
-  box(X0, F - 3, Z0, X1, F - 1, Z1, "dirt");
-  box(X0, F, Z0, X1, F, Z1, "grass_block");
-  walls(X0, F + 1, Z0, X1, F + 2, Z1, "glass");
+/** Where every exhibit goes. Each new one goes to the shortest wing side, so the wings grow evenly. */
+export function plan(data, wings = WINGS) {
+  const order = [...data.mobs].sort((a, b) => (a.water - b.water) || (a.large - b.large) || a.name.localeCompare(b.name));
+  const sides = wings.flatMap((wing) => [-1, 1].map((side) => ({ wing, side, end: BOX0 })));
+  const boxes = order.map((m) => {
+    const s = sides.reduce((a, b) => (b.end < a.end ? b : a));
+    const inner = m.large ? 9 : 5, high = m.large ? 8 : 4, u0 = s.end, u1 = u0 + inner + 1;
+    s.end = u1;
+    const v0 = s.side < 0 ? -3 - inner - 1 : 3, v1 = v0 + inner + 1;
+    return { ...m, wing: s.wing, side: s.side, u0, u1, v0, v1, high, ...rect(s.wing, u0, u1, v0, v1) };
+  });
+  const ends = Object.fromEntries(wings.map((w) => [w, Math.max(...sides.filter((s) => s.wing === w).map((s) => s.end))]));
+  return { boxes, wings, ends };
+}
 
-  museum(p, box, walls);
-  dome(end, box);
-
-  // ---- paths out of the dome, lit at night
-  for (const s of [-1, 1]) box(3, F, Math.min(s * 10, s * 30), 5, F, Math.max(s * 10, s * 30), "grass_path");
-  box(end + 1, F, -2, p.yard.x + 8, F, 2, "grass_path");
-  for (let x = end + 6; x <= p.yard.x + 8; x += 8) at(x, F, 0, "sea_lantern");
-  // a trail through the north-west forest
-  const trail = [[4, -30], [-18, -30], [-18, -48], [18, -48], [18, -70], [-14, -70], [-14, -86], [44, -86], [44, -30], [4, -30]];
-  for (let i = 1; i < trail.length; i++) {
-    const [ax, az] = trail[i - 1], [bx, bz] = trail[i];
-    box(Math.min(ax, bx), F, Math.min(az, bz), Math.max(ax, bx) + 1, F, Math.max(az, bz) + 1, "grass_path");
+/** The island: the central square, plus a strip under any wing that has grown out of it. */
+export function land(p) {
+  const out = [{ x0: -HALF, x1: HALF - 1, z0: -HALF, z1: HALF - 1 }];
+  for (const wing of p.wings) {
+    const far = p.ends[wing] + DOME.cap + 8;
+    if (far >= HALF) out.push({ wing, far, ...rect(wing, HALF - 1, far, -CORRIDOR, CORRIDOR) });
   }
+  return out;
+}
 
-  // ---- cliffs: three sheer tiers, a stair only up to the first
-  const tiers = [[60, 170, -92, -56, 8], [75, 150, -90, -66, 16], [95, 132, -88, -74, 24]];
-  let base = 1;
-  for (const [x0, x1, z0, z1, top] of tiers) {
-    for (let x = x0; x <= x1; x++) {                          // a ragged south face, straight where the water comes over
-      const edge = z1 + (x >= 105 && x <= 119 ? 0 : noise(x >> 2, top) % 4);
-      box(x, F + base, z0, x, F + top - 1, edge, "stone");
-      box(x, F + top, z0, x, F + top, edge, "grass_block");
+function ground(p, box, walls) {
+  const parts = land(p);
+  for (const r of parts) {
+    box(r.x0, F - 4, r.z0, r.x1, F - 4, r.z1, "stone");
+    box(r.x0, F - 3, r.z0, r.x1, F - 1, r.z1, "dirt");
+    box(r.x0, F, r.z0, r.x1, F, r.z1, "grass_block");
+  }
+  // a low glass rim so nothing walks off, opened where a wing's strip leaves the square
+  walls(-HALF, F + 1, -HALF, HALF - 1, F + 2, HALF - 1, "glass");
+  for (const r of parts.slice(1)) {
+    const gap = rect(r.wing, HALF - 2, HALF + 1, -CORRIDOR + 1, CORRIDOR - 1);
+    box(gap.x0, F + 1, gap.z0, gap.x1, F + 2, gap.z1, "air");
+    for (const [u0, u1, v0, v1] of [[HALF - 1, r.far, -CORRIDOR, -CORRIDOR], [HALF - 1, r.far, CORRIDOR, CORRIDOR], [r.far, r.far, -CORRIDOR, CORRIDOR]]) {
+      const s = rect(r.wing, u0, u1, v0, v1);
+      box(s.x0, F + 1, s.z0, s.x1, F + 2, s.z1, "glass");
     }
-    base = top + 1;
   }
-  for (const [x, z, h] of [[68, -52, 5], [90, -52, 7], [128, -52, 4], [156, -52, 6]]) box(x, F + 1, z, x + 4, F + h, z + 1, "cobblestone");   // ledges to climb
-  for (let i = 1; i <= 8; i++) box(51 + i, F + 1, -72, 51 + i, F + i, -68, "stone");
+}
 
-  for (const [cx, cz, r] of [[68, -34, 9], [132, -32, 11], [160, -38, 7]])                 // hills, one block a step
-    for (let i = 0; i < r - 2; i += 2) box(cx - r + i, F + 1 + i / 2, cz - r + i + 2, cx + r - i, F + 1 + i / 2, cz + r - i - 2, "grass_block");
+const vault = (v, du = 0) => {
+  const s = 1 - (v / DOME.half) ** 2 - (du / DOME.cap) ** 2;
+  return s < 0 ? 0 : Math.max(1, Math.round(DOME.high * Math.sqrt(s)));
+};
+// a column of shell reaches down to just above its lowest neighbour, so a dome has no holes
+const low = (h, a, b) => Math.max(1, Math.min(h(a, b), Math.min(h(a - 1, b), h(a + 1, b), h(a, b - 1), h(a, b + 1)) + 1));
 
-  // ---- forests
-  const kinds = ["oak", "birch", "spruce"];
-  const forest = (x0, x1, z0, z1) => {
-    for (let gx = x0; gx <= x1; gx += 9) for (let gz = z0; gz <= z1; gz += 9) {
-      const n = noise(gx, gz);
-      if (n % 7 === 0) continue;                             // a clearing
-      const x = gx + (n % 5) - 2, z = gz + ((n >>> 3) % 5) - 2, h = 4 + ((n >>> 6) % 3), k = kinds[(n >>> 9) % 3];
-      if (trail.some((q, i) => i && x >= Math.min(q[0], trail[i - 1][0]) - 2 && x <= Math.max(q[0], trail[i - 1][0]) + 3 && z >= Math.min(q[1], trail[i - 1][1]) - 2 && z <= Math.max(q[1], trail[i - 1][1]) + 3)) continue;
-      if (x >= 27 && x <= 35 && z < -56) continue;           // the north stream
-      if (z >= 37 && z <= 45 && x < -14) continue;           // the west stream
-      const leaves = `${k}_leaves ["persistent_bit"=true]`;
-      box(x - 2, F + h - 2, z - 2, x + 2, F + h - 1, z + 2, leaves);
-      box(x - 1, F + h, z - 1, x + 1, F + h + 1, z + 1, leaves);
-      box(x, F + 1, z, x, F + h, z, `${k}_log`);
+function domes(p, box) {
+  const hub = (x, z) => { const s = 1 - (x * x + z * z) / (HUB * HUB); return s < 0 ? 0 : Math.max(1, Math.round(HUB * Math.sqrt(s))); };
+  for (let x = -HUB; x <= HUB; x++) for (let z = -HUB; z <= HUB; z++)
+    if (hub(x, z)) box(x, F + low(hub, x, z), z, x, F + hub(x, z), z, x === 0 || z === 0 ? "quartz_block" : "glass");
+  for (const wing of p.wings) {
+    const end = p.ends[wing], part = (u0, u1, v0, v1, y0, y1, type) => { const r = rect(wing, u0, u1, v0, v1); box(r.x0, y0, r.z0, r.x1, y1, r.z1, type); };
+    const h = (u, v) => (u < HALL0 ? vault(v) : vault(v, Math.max(0, u - end)));
+    for (let v = -DOME.half; v <= DOME.half; v++) {
+      part(HALL0, end, v, v, F + low(h, HALL0, v), F + h(HALL0, v), "glass");
+      for (let u = BOX0; u <= end; u += 12) part(u, u, v, v, F + low(h, u, v), F + h(u, v), "quartz_block");
+      for (let u = end + 1; u <= end + DOME.cap; u++) if (h(u, v)) part(u, u, v, v, F + low(h, u, v), F + h(u, v), "glass");
     }
-  };
-  forest(-27, 45, -90, -28);
-  forest(178, X1 - 6, -90, -54);
-  forest(-27, 28, 28, 88);
-
-  // ---- the large pond: deep enough for the swimmers and the leaping mounts
-  const q = POND, bed = F - q.depth, cx = (q.x0 + q.x1) / 2, cz = (q.z0 + q.z1) / 2, rx = (q.x1 - q.x0) / 2, rz = (q.z1 - q.z0) / 2;
-  const rows = [];
-  for (let z = q.z0; z <= q.z1; z++) {
-    const half = Math.max(8, Math.round(rx * Math.sqrt(1 - ((z - cz) / (rz + 1)) ** 2)));
-    rows.push([z, Math.round(cx - half), Math.round(cx + half)]);
+    for (let v = -DOME.half + 1; v < DOME.half; v++)                        // open the hub into the vault
+      if (vault(v) > 1) part(HALL0, BOX0 - 1, v, v, F + 1, F + low(vault, v, 0) - 1, "air");
+    part(end + DOME.cap - 5, end + DOME.cap, -2, 2, F + 1, F + 4, "air");   // the far door
   }
-  for (const [z, a, b] of rows) box(a - 1, bed, z - 1, b + 1, F - 1, z + 1, "stone");       // the whole shell first, then the water
-  for (const [z, a, b] of rows) { box(a, bed, z, b, bed, z, "sand"); box(a, bed + 1, z, b, F, z, "water"); }
-
-  // ---- the race track: a loop, hay hurdles on the far straight, a chequered start
-  const t = TRACK, w = t.wide;
-  box(t.x0, F, t.z0, t.x1, F, t.z1, "brown_terracotta");
-  box(t.x0 + w, F, t.z0 + w, t.x1 - w, F, t.z1 - w, "grass_block");
-  for (const [cx, sx] of [[t.x0, 1], [t.x1, -1]]) for (const [cz, sz] of [[t.z0, 1], [t.z1, -1]])       // rounded corners
-    for (let i = 0; i < 3; i++) box(Math.min(cx, cx + sx * (2 - i)), F, cz + sz * i, Math.max(cx, cx + sx * (2 - i)), F, cz + sz * i, "grass_block");
-  for (let x = t.x0 + 20; x <= t.x1 - 16; x += 14) box(x, F + 1, t.z1 - w + 1, x, F + 1, t.z1 - 1, "hay_block");
-  for (let z = t.z0; z < t.z0 + w; z++) for (let x = t.x0 + 16; x <= t.x0 + 17; x++) at(x, F, z, (x + z) % 2 ? "black_concrete" : "white_concrete");
-
-  // ---- platforms: widening gaps, rising steps, high pads to glide from, and a tower with a ladder
-  const e = p.yard.x + 14;
-  let x = e;
-  for (let gap = 1; gap <= 6; gap++) { box(x, F + 3, -30, x + 3, F + 3, -26, "smooth_stone"); x += 4 + gap; }
-  box(e - 3, F + 1, -30, e - 3, F + 1, -26, "smooth_stone"); box(e - 2, F + 1, -30, e - 1, F + 2, -26, "smooth_stone");   // the way up
-  for (let i = 0; i < 6; i++) box(e + i * 8, F + 1 + i * 2, -18, e + i * 8 + 4, F + 1 + i * 2, -14, "smooth_quartz");
-  box(e + 6, F + 14, 8, e + 12, F + 14, 14, "quartz_block");
-  box(e + 30, F + 20, 10, e + 36, F + 20, 16, "quartz_block");
-  box(e + 22, F + 1, -2 + 8, e + 22, F + 24, -2 + 8, "stone_bricks");
-  box(e + 20, F + 25, 6, e + 24, F + 25, 10, "stone_bricks");
-  box(e + 21, F + 1, 6, e + 21, F + 25, 6, 'ladder ["facing_direction"=4]');
-
-  // ---- water: springs and streams that run off the island into the void
-  for (const [cx0, cx1, y] of [[111, 113, F + 24]]) box(cx0, y, -86, cx1, y, -74, "water");                 // off the top cliff,
-  box(110, F + 16, -73, 114, F + 16, -66, "water");                                                        // into the next tier,
-  box(110, F + 8, -65, 114, F + 8, -56, "water");                                                          // and the next,
-  box(108, F, -55, 116, F, -44, "water");                                                                  // to a pool at the foot
-  box(117, F, -46, X1, F, -44, "water");                                                                   // and off the east edge
-  box(27, F, -62, 35, F, -56, "water"); box(30, F, Z0, 32, F, -63, "water");                               // north
-  box(74, F, q.z1 + 1, 76, F, Z1, "water");                                                                // the pond overflows south
-  box(-22, F, 37, -15, F, 45, "water"); box(X0, F, 40, -23, F, 42, "water");                               // west
-  return ops;
 }
 
 function museum(p, box, walls) {
-  box(0, F, -9, 8, F, 9, "quartz_block");
-  box(8, F, -2, p.hallEnd, F, 2, "smooth_stone");
-  walls(0, F + 1, -9, 8, F + 4, 9, "glass");
-  box(8, F + 1, -2, 8, F + 4, 2, "air");                                   // into the hall
-  for (const z of [-9, 9]) box(4, F + 1, z, 4, F + 3, z, "air");           // side doors to the grounds
-  for (let x = 4; x <= p.hallEnd; x += 6) box(x, F, 0, x, F, 0, "sea_lantern");
+  for (const wing of p.wings) {
+    const end = p.ends[wing], part = (u0, u1, v0, v1, y0, y1, type) => { const r = rect(wing, u0, u1, v0, v1); box(r.x0, y0, r.z0, r.x1, y1, r.z1, type); };
+    part(HALL0, end, -2, 2, F, F, "smooth_stone");
+    for (let u = BOX0; u <= end; u += 6) part(u, u, 0, 0, F, F, "sea_lantern");
+    for (const side of [-1, 1]) {                                            // glass where one side is shorter
+      const stop = Math.max(BOX0, ...p.boxes.filter((e) => e.wing === wing && e.side === side).map((e) => e.u1));
+      if (stop < end) part(stop, end, 3 * side, 3 * side, F + 1, F + 2, "glass");
+    }
+  }
   for (const e of p.boxes) {
     box(e.x0, F, e.z0, e.x1, F, e.z1, e.water ? "sand" : "grass_block");
     walls(e.x0, F + 1, e.z0, e.x1, F + e.high, e.z1, "glass");
@@ -151,28 +116,120 @@ function museum(p, box, walls) {
     if (e.water) box(e.x0 + 1, F + 1, e.z0 + 1, e.x1 - 1, F + e.high, e.z1 - 1, "water");
     for (const x of [e.x0 + 1, e.x1 - 1]) for (const z of [e.z0 + 1, e.z1 - 1]) box(x, F, z, x, F, z, "sea_lantern");
   }
-  for (const side of [-1, 1]) {                                            // gaps where one side is shorter
-    const end = Math.max(8, ...p.boxes.filter((e) => e.side === side).map((e) => e.x1));
-    if (end < p.hallEnd) box(end, F + 1, 3 * side, p.hallEnd, F + 2, 3 * side, "glass");
+}
+
+// ---- the hub: spawn at 0 0, utilities round it, ways out
+const UTILITIES = ["crafting_table", "furnace", "blast_furnace", "smoker", "anvil", "grindstone", "smithing_table", "enchanting_table", "brewing_stand", "cartography_table", "loom", "ender_chest"];
+/** Where the supply chests stand: two floors, the lower ones open under the upper. */
+export const CHESTS = [F + 1, F + 3].flatMap((y) => [-11, 11].flatMap((x) => [-9, -7, -5, -3, 3, 5, 7, 9].map((z) => ({ x, y, z }))));
+function hubFittings(p, box) {
+  box(-16, F, -16, 16, F, 16, "quartz_block");
+  box(-2, F, -2, 2, F, 2, "smooth_stone"); box(0, F, 0, 0, F, 0, "sea_lantern");
+  const spots = [-11, 11].flatMap((z) => [-7, -5, -3, 3, 5, 7].map((x) => [x, z]));
+  UTILITIES.forEach((type, i) => { const [x, z] = spots[i]; box(x, F + 1, z, x, F + 1, z, type); });
+  for (const [x, z] of [[-14, -6], [-14, 6], [14, -6], [14, 6], [-6, -14], [6, -14], [-6, 14], [6, 14]]) box(x, F, z, x, F, z, "sea_lantern");
+  // diagonal ways out to the four corners: they never cross a wing
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let i = 12; i <= 34; i++) {
+    const x = [sx * i, sx * (i + 2)].sort((a, b) => a - b), z = [sz * i, sz * (i + 2)].sort((a, b) => a - b);
+    if (i <= 24) box(x[0], F + 1, z[0], x[1], F + 4, z[1], "air");
+    box(x[0], F, z[0], x[1], F, z[1], "grass_path");
+  }
+  // a side whose wing is not open yet keeps a door and a path
+  for (const wing of Object.keys(TURN).filter((w) => !p.wings.includes(w))) {
+    const door = rect(wing, 17, HUB + 1, -2, 2), path = rect(wing, 17, 60, -1, 1);
+    box(door.x0, F + 1, door.z0, door.x1, F + 4, door.z1, "air");
+    box(path.x0, F, path.z0, path.x1, F, path.z1, "grass_path");
   }
 }
 
-// A long glass vault with rounded ends and quartz ribs, open at both sides of the lobby and at the far end.
-function dome(end, box) {
-  const { half, high, cap } = DOME;
-  const h = (x, z) => {
-    const dx = Math.max(0, -x, x - end) / cap, v = 1 - (z / half) ** 2 - dx * dx;
-    return v < 0 ? 0 : Math.max(1, Math.round(high * Math.sqrt(v)));
-  };
-  // each column reaches down to just above its lowest neighbour, so the shell has no holes
-  const low = (x, z) => Math.max(1, Math.min(h(x, z), Math.min(h(x - 1, z), h(x + 1, z), h(x, z - 1), h(x, z + 1)) + 1));
-  for (let z = -half; z <= half; z++) {
-    if (!h(0, z)) continue;
-    box(0, F + low(0, z), z, end, F + h(0, z), z, "glass");
-    for (let x = 0; x <= end; x += 12) box(x, F + low(x, z), z, x, F + h(x, z), z, "quartz_block");
+// ---- the four corners. Everything here keeps CORRIDOR blocks away from both axes, whatever the wings do.
+export function grounds() {
+  const { ops, box } = list();
+  const water = (x0, x1, y, z0, z1) => box(x0, y, z0, x1, y, z1, "water");
+  const hill = (cx, cz, r) => { for (let i = 0; i < r - 2; i += 2) box(cx - r + i, F + 1 + i / 2, cz - r + i + 2, cx + r - i, F + 1 + i / 2, cz + r - i - 2, "grass_block"); };
+
+  // north-east: cliffs, three sheer tiers with a stair to the first, and a waterfall
+  let base = 1;
+  for (const [x0, x1, z0, z1, top] of [[44, 122, -118, -84, 8], [58, 106, -116, -94, 16], [74, 94, -114, -102, 24]]) {
+    for (let x = x0; x <= x1; x++) {
+      const edge = z1 + (x >= 80 && x <= 90 ? 0 : noise(x >> 2, top) % 4);
+      box(x, F + base, z0, x, F + top - 1, edge, "stone");
+      box(x, F + top, z0, x, F + top, edge, "grass_block");
+    }
+    base = top + 1;
   }
-  for (const [a, b] of [[-cap, -1], [end + 1, end + cap]]) for (let x = a; x <= b; x++) for (let z = -half; z <= half; z++)
-    if (h(x, z)) box(x, F + low(x, z), z, x, F + h(x, z), z, "glass");
-  for (const [z0, z1] of [[-half, -half + 6], [half - 6, half]]) box(2, F + 1, z0, 6, F + 4, z1, "air");
-  box(end + cap - 5, F + 1, -2, end + cap, F + 4, 2, "air");
+  for (const [x, h] of [[50, 5], [66, 7], [100, 4], [114, 6]]) box(x, F + 1, -80, x + 4, F + h, -79, "cobblestone");
+  for (let i = 1; i <= 8; i++) box(35 + i, F + 1, -100, 35 + i, F + i, -96, "stone");
+  water(83, 85, F + 24, -112, -102); water(82, 86, F + 16, -101, -94); water(82, 86, F + 8, -93, -84);
+  water(80, 88, F, -83, -72);
+  water(89, HALF - 1, F, -74, -72);                        // off the east edge
+  water(34, 40, F, -112, -106); water(36, 38, F, -HALF, -113);   // off the north edge
+  hill(52, -46, 10); hill(100, -44, 12);
+
+  // north-west: forest, hills and a trail
+  const trail = [[-30, -30], [-60, -30], [-60, -54], [-36, -54], [-36, -82], [-74, -82], [-74, -112], [-110, -112], [-110, -34], [-60, -34]];
+  const onTrail = (x, z) => trail.some((q, i) => i && x >= Math.min(q[0], trail[i - 1][0]) - 2 && x <= Math.max(q[0], trail[i - 1][0]) + 3 && z >= Math.min(q[1], trail[i - 1][1]) - 2 && z <= Math.max(q[1], trail[i - 1][1]) + 3);
+  for (let i = 1; i < trail.length; i++) {
+    const [ax, az] = trail[i - 1], [bx, bz] = trail[i];
+    box(Math.min(ax, bx), F, Math.min(az, bz), Math.max(ax, bx) + 1, F, Math.max(az, bz) + 1, "grass_path");
+  }
+  water(-124, -117, F, -64, -56); water(-HALF, -125, F, -61, -59);   // off the west edge
+  hill(-90, -60, 11); hill(-48, -104, 9);
+  const forest = (x0, x1, z0, z1) => {
+    for (let gx = x0; gx <= x1; gx += 9) for (let gz = z0; gz <= z1; gz += 9) {
+      const n = noise(gx, gz);
+      if (n % 7 === 0) continue;                             // a clearing
+      const x = gx + (n % 5) - 2, z = gz + ((n >>> 3) % 5) - 2, h = 4 + ((n >>> 6) % 3), k = ["oak", "birch", "spruce"][(n >>> 9) % 3];
+      if (onTrail(x, z) || (x <= -114 && z >= -68 && z <= -52) || (Math.hypot(x + 90, z + 60) < 13) || (Math.hypot(x + 48, z + 104) < 11)) continue;
+      const leaves = `${k}_leaves ["persistent_bit"=true]`;
+      box(x - 2, F + h - 2, z - 2, x + 2, F + h - 1, z + 2, leaves);
+      box(x - 1, F + h, z - 1, x + 1, F + h + 1, z + 1, leaves);
+      box(x, F + 1, z, x, F + h, z, `${k}_log`);
+    }
+  };
+  forest(-123, -34, -123, -34);
+
+  // south-west: a large deep pond, and woods behind it
+  const q = { x0: -118, x1: -36, z0: 36, z1: 98 }, depth = 10, bed = F - depth;
+  const cx = (q.x0 + q.x1) / 2, cz = (q.z0 + q.z1) / 2, rows = [];
+  for (let z = q.z0; z <= q.z1; z++) {
+    const half = Math.max(8, Math.round(((q.x1 - q.x0) / 2) * Math.sqrt(1 - ((z - cz) / ((q.z1 - q.z0) / 2 + 1)) ** 2)));
+    rows.push([z, Math.round(cx - half), Math.round(cx + half)]);
+  }
+  for (const [z, a, b] of rows) box(a - 1, bed, z - 1, b + 1, F - 1, z + 1, "stone");       // the whole shell first, then the water
+  for (const [z, a, b] of rows) { box(a, bed, z, b, bed, z, "sand"); box(a, bed + 1, z, b, F, z, "water"); }
+  water(-78, -76, F, q.z1 + 1, HALF - 1);                  // the pond overflows off the south edge
+  forest(-123, -90, 108, 123); forest(-62, -34, 108, 123);
+
+  // south-east: the race track (hay hurdles, a chequered start) ...
+  const t = { x0: 34, x1: 122, z0: 34, z1: 80 }, w = 6;
+  box(t.x0, F, t.z0, t.x1, F, t.z1, "brown_terracotta");
+  box(t.x0 + w, F, t.z0 + w, t.x1 - w, F, t.z1 - w, "grass_block");
+  for (const [px, sx] of [[t.x0, 1], [t.x1, -1]]) for (const [pz, sz] of [[t.z0, 1], [t.z1, -1]])
+    for (let i = 0; i < 3; i++) box(Math.min(px, px + sx * (2 - i)), F, pz + sz * i, Math.max(px, px + sx * (2 - i)), F, pz + sz * i, "grass_block");
+  for (let x = t.x0 + 20; x <= t.x1 - 12; x += 14) box(x, F + 1, t.z1 - w + 1, x, F + 1, t.z1 - 1, "hay_block");
+  for (let z = t.z0; z < t.z0 + w; z++) for (let x = t.x0 + 16; x <= t.x0 + 17; x++) box(x, F, z, x, F, z, (x + z) % 2 ? "black_concrete" : "white_concrete");
+
+  // ... and platforms: widening gaps, rising steps, high pads to glide from, a tower with a ladder
+  let x = 44;
+  for (let gap = 1; gap <= 6; gap++) { box(x, F + 3, 90, x + 3, F + 3, 94, "smooth_stone"); x += 4 + gap; }
+  box(41, F + 1, 90, 41, F + 1, 94, "smooth_stone"); box(42, F + 1, 90, 43, F + 2, 94, "smooth_stone");
+  for (let i = 0; i < 6; i++) box(44 + i * 8, F + 1 + i * 2, 102, 48 + i * 8, F + 1 + i * 2, 106, "smooth_quartz");
+  box(48, F + 14, 114, 54, F + 14, 120, "quartz_block");
+  box(84, F + 20, 114, 90, F + 20, 120, "quartz_block");
+  box(70, F + 1, 118, 70, F + 24, 118, "stone_bricks");
+  box(68, F + 25, 116, 72, F + 25, 120, "stone_bricks");
+  box(69, F + 1, 116, 69, F + 25, 116, 'ladder ["facing_direction"=4]');
+  box(70, F + 1, 116, 70, F + 24, 116, "stone_bricks");    // what the ladder hangs on
+  return ops;
+}
+
+export function design(p) {
+  const { ops, box, walls } = list();
+  ground(p, box, walls);
+  ops.push(...grounds());
+  domes(p, box);
+  hubFittings(p, box);
+  museum(p, box, walls);
+  return ops;
 }
