@@ -1,4 +1,5 @@
 # Changelog
+- **2.44.0**: Mars red weed and red forests in the northern lowlands and deep basins, far from the landing: crimson weed, and trees with hanging vines and a few lights. Only land not visited before changes. Untested in game.
 - **2.43.0**: Mars magma tubes: wide level tunnels with moss, azaleas, glowing froglights, shroomlights and glow berries, a river and lakes. Only land not visited before changes. Untested in game.
 - **2.42.0**: Mars caves: long worm tunnels with rooms, opening mostly in cliffs and canyon walls; none in the deepest basins or around the landing and the Tomb. Only land not visited before changes. Untested in game.
 - **2.41.0**: Mars ground: it goes down to bedrock at y 0, one sediment sequence everywhere, ores set by depth and rarer near the surface, custom ores mine faster with better pickaxes. Only land not visited before changes. Untested in game.

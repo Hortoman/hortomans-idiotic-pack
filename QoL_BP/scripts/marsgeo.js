@@ -5,6 +5,7 @@
 import { HW, HH, RW, RH, H, RIM } from "./mars_data.js";
 import { carve } from "./mars_caves.js";
 import { carveTubes } from "./mars_tubes.js";
+import { growFlora } from "./mars_flora.js";
 
 export const W = 8192, HZ = 4096, X0 = 40960, Z0 = 40960, MARGIN = 384, WEST = 100;   // 22.75 blocks per degree; X0 / Z0 keep clear of older builds and are multiples of 16
 // Owner 2026-12-23: keep it low for loading ("lowest naturally generated point not being much over bedrock"): the deepest ground is a few blocks above y 0, vertical scale 10 per km, thin crust.
@@ -98,6 +99,17 @@ export function ground(mx, mz, slope) {
   if (e > 6000) return { rock, surf: wide > 0.55 ? "orange_terracotta" : "red_sand", under: "red_sandstone" };   // high bright dust (Tharsis)
   return { rock, surf: n > 0.7 ? "granite" : wide > 0.6 ? "smooth_red_sandstone" : "red_sand", under: "red_sandstone" };
 }
+// 2.44.0: red weed and red forests (owner 2026-12-28): northern lowlands and deep basins, never the canyons, far from the landing. 0 bare, 1 weed, 2 forest.
+export const FAR = 700;
+const HELLAS = place(-42, 70);   // the menu's jump lands here: keep it clear
+export function redZone(mx, mz) {
+  if (mz < 2 || mz > HZ - 2 || Math.hypot(mx - LANDING.mx, mz - LANDING.mz) < FAR || Math.hypot(mx - HELLAS.mx, mz - HELLAS.mz) < 6) return 0;
+  const [lat, lon] = latLonOf(mx, mz), e = elevation(lat, lon);
+  if (!(e < -3500 || (lat > 30 && e < -2500)) || Math.abs(lat) > 68) return 0;
+  if (lat < 4 && lat > -22 && lon > 255 && lon < 333) return 0;   // Valles Marineris
+  const n = fbm(pointOf(mx, mz), 1 / 110, 3, 61);
+  return n > 0.52 ? 2 : n > 0.45 ? 1 : 0;
+}
 export function strata(rock, mx, y, mz, depth = 0) {
   const P = pointOf(mx, mz), k = Math.floor((y + vnoise(P[0] / 140, P[2] / 140, P[1] / 140, 3) * 6) / 6);
   const list = rock === "basalt" && y > LAVA_FROM ? LAVA : rock === "ice" && depth < 10 ? ICE : SEDIMENT;
@@ -161,7 +173,8 @@ export function chunkBoxes(cx, cz, extra) {
   for (let z = 0; z < 16; z++) for (let x = 0; x < 16; x++) {
     const mx = mx0 + x + 0.5, mz = mz0 + z + 0.5, wall = mz < 2 || mz > HZ - 2, t = top(x, z) + (wall ? ICE_WALL : 0);
     const slope = Math.max(Math.abs(top(x - 1, z) - top(x, z)), Math.abs(top(x + 1, z) - top(x, z)), Math.abs(top(x, z - 1) - top(x, z)), Math.abs(top(x, z + 1) - top(x, z)));
-    cols.push({ x, z, mx, mz, t, wall, bottom: slab, g: ground(mx, mz, slope) });
+    const g = ground(mx, mz, slope), red = g.surf && g.rock !== "ice" && slope < 3 ? redZone(mx0 + x, mz0 + z) : 0;
+    cols.push({ x, z, mx, mz, t, wall, bottom: slab, g, red });
   }
   const yHi = Math.max(...cols.map((c) => c.t)), H2 = yHi - slab + 1;
   const ids = [""], idx = new Map(), grid = new Uint8Array(256 * H2);
@@ -170,7 +183,7 @@ export function chunkBoxes(cx, cz, extra) {
     const x = x0 + c.x, z = z0 + c.z;
     for (let y = slab; y <= c.t; y++) {
       const d = c.t - y;
-      let id = c.wall ? "packed_ice" : d === 0 && c.g.surf ? c.g.surf : d > 0 && d < 3 && c.g.under ? c.g.under : strata(c.g.rock, c.mx, y, c.mz, d);
+      let id = c.wall ? "packed_ice" : d === 0 && c.g.surf ? (c.red ? "crimson_nylium" : c.g.surf) : d > 0 && d < 3 && c.g.under ? c.g.under : strata(c.g.rock, c.mx, y, c.mz, d);
       if (bedrockAt(Math.floor((c.mx + W) % W), y, z)) id = "bedrock";
       else if (!c.wall) id = mineral(id, Math.floor((c.mx + W) % W), y, Math.floor(c.mz), c.t);   // wrapped, so the two margins match
       grid[((y - slab) * 16 + c.z) * 16 + c.x] = num(id);
@@ -199,6 +212,18 @@ export function chunkBoxes(cx, cz, extra) {
   });
   const solid = tubes.slice();
   merge(solid, H2, slab, x0, z0, names, boxes);
-  if (extra) boxes.push(...extra(x0, z0));
+  const built = extra ? extra(x0, z0) : [];
+  if (!built.length) {   // no plants in a chunk that holds a town or the Tomb
+    const H3 = H2 + 16, flora = new Uint8Array(256 * H3), kinds = [""];
+    growFlora(mx0, mz0, W, (mx, mz) => heightIn(mx + 0.5, clamp(mz + 0.5, 0.5, HZ - 0.5)), redZone,
+      (i, k) => { const c = cols[k * 16 + i]; return c.red && !air[((c.t - slab) * 16 + k) * 16 + i] ? c.t : undefined; },
+      (i, y, k, id) => {
+        const c = cols[k * 16 + i]; if (c.wall || y <= c.t || y - slab >= H3) return;
+        let n = kinds.indexOf(id); if (n < 0) n = kinds.push(id) - 1;
+        flora[((y - slab) * 16 + k) * 16 + i] = n;
+      });
+    merge(flora, H3, slab, x0, z0, kinds, boxes);
+  }
+  boxes.push(...built);
   return { boxes, x0, z0 };
 }

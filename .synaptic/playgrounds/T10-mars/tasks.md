@@ -18,7 +18,7 @@ Terrain first, creatures after. A working pack after each step. The surface stay
 - [x] T10.4 Ores by depth, rare at the surface: `DEPTH` in `marsgeo.js` (mock-tested)
 - [x] T10.5 Caves: worms with rooms, `scripts/mars_caves.js` (mock-tested, 2.42.0)
 - [x] T10.6 Magma tubes: `scripts/mars_tubes.js`, vanilla glowing plants (my choice), level so water stays (mock-tested, 2.43.0)
-- [ ] T10.7 Red weed and red forests in the northern lowlands (a surprise far from spawn); also in the deep basins (his answer, 2026-12-28)
+- [x] T10.7 Red weed and red forests: `scripts/mars_flora.js`, northern lowlands and deep basins (mock-tested, 2.44.0)
 - [ ] T10.8 Then natural generation and the creatures (proposals P21 to P23)
 
 ## His answers (2026-12-28)
@@ -30,3 +30,4 @@ Terrain first, creatures after. A working pack after each step. The surface stay
 
 - 2026-12-28: recorded. Cheap facts for the next step: `tests/marsgeo_test.mjs` checks chunks and commands per chunk (< 1500); chunks are built with `fill` boxes (`scripts/mars.js` `buildTick`), so filling to y 0 and caves add boxes; `mars_complex.js` and `mars_towns.js` set their own bottoms (`deepFor`).
 - 2026-12-28: he said the mod is beta, do not worry about new generation changing old builds; do the terrain (T10.1 to T10.4), then the caves.
+- 2026-12-28: asked him about the forest look and the first creatures; T10.8 waits for his answers.

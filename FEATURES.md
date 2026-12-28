@@ -245,6 +245,7 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 * Underground (2.41.0, untested): solid down to bedrock, level sediment layers, ores set by depth and rare near the surface.
 * Caves (2.42.0, untested): long winding tunnels with rooms, opening mostly in cliffs and canyon walls.
 * Magma tubes (2.43.0, untested): wide underground tunnels with moss, glowing plants, a river and lakes.
+* Red weed and red forests (2.44.0, untested): far from the landing, in the low ground. A surprise.
 * Jump Boost II. Home: a Martian Beacon (see crafting), or Cheats > Mars > Come home.
 
 ### Chicken Jockey

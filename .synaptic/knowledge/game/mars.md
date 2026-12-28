@@ -19,6 +19,8 @@ tags: [game, mars]
 - **Magma tubes (2.43.0):** `mars_tubes.js`; one at most per 256 x 256 cell, level floor, lining and floor written over the worm caves. No entrance of their own: reached through caves or by digging. One lies about 390 south of the landing, floor y 83.
 - **Caves (2.42.0):** `mars_caves.js`, cut as air after the ground. None where the ground is under 25 high or near the landing and Tomb. The map was not raised (my reading of his answer: basins get red forests instead).
 
+- **Red forests (2.44.0):** `mars_flora.js`, zones in `redZone` (`marsgeo.js`): northern lowlands and deep basins, never Marineris, at least 700 from the landing (nearest about 800, east-north-east). Vanilla crimson blocks (my choice).
+
 ## The Tomb of the Iron Pharaoh
 
 In the canyon wall under the landing. Rim with obelisks, a slot path down, a Petra-like front, great hall, cells, living quarters, iron bridge, mines and the Pharaoh's room, whose sarcophagus is a buried double chest full of bones. Abduction wakes you in a cell: break the gravel in the bars. No Pharaoh boss, keys or traps unless he asks. Heights in the original document are 42 too high.

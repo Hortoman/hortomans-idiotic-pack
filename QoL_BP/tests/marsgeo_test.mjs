@@ -24,11 +24,28 @@ for (const at of [G.LANDING, G.place(-10.5, 287), G.place(18.65, 226.2), G.place
   const m = voxels(c.boxes);
   for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) {
     const X = cx * 16 + i, Z = cz * 16 + j, mz = Z + 0.5 - G.Z0, t = G.heightIn(X + 0.5 - G.X0, Math.max(0.5, mz)) + (mz < 2 ? G.ICE_WALL : 0);
-    if (!m.has(X + "," + t + "," + Z) || m.has(X + "," + (t + 1) + "," + Z)) bad++;
+    const above = m.get(X + "," + (t + 1) + "," + Z); if (!m.has(X + "," + t + "," + Z) || (above && !/crimson|wart|weeping|shroomlight/.test(above))) bad++;
     for (let y = 0; y < 5; y++) if (!m.has(X + "," + y + "," + Z) || m.get(X + "," + y + "," + Z) === "air") bad++; if (m.get(X + ",0," + Z) !== "bedrock") bad++;
   }
 }
 ok(!bad, "chunks: right tops, no holes under them, bedrock at y 0 (" + bad + " wrong)");
+{ // red weed and forests
+  let found = 0, stems = 0, floating = 0, near = 0, most = 0;
+  for (let mz = 8; mz < G.HZ; mz += 16) for (let mx = 8; mx < G.W; mx += 16) {
+    if (G.redZone(mx, mz) !== 2) continue;
+    if (Math.hypot(mx - G.LANDING.mx, mz - G.LANDING.mz) < G.FAR) near++;
+    if (found++ % 97) continue;
+    const c = G.chunkBoxes((G.X0 + mx - 8) / 16, (G.Z0 + mz - 8) / 16), m = voxels(c.boxes); most = Math.max(most, c.boxes.length);
+    for (const [k, id] of m) {
+      const [x, y, z] = k.split(",").map(Number), under = m.get(x + "," + (y - 1) + "," + z);
+      if (id === "crimson_stem") stems++;
+      if (id === "crimson_roots" || id === "crimson_fungus") if (under !== "crimson_nylium") floating++;
+    }
+  }
+  ok(found > 0 && !near && stems > 0, "red forests exist, none near the landing (" + found + " chunks, " + stems + " stem blocks)");
+  ok(!floating, "red plants stand on nylium (" + floating + " do not)");
+  ok(most < 1500, "forest chunks: most " + most + " commands");
+}
 ok(G.chunkBoxes(0, 0) === undefined, "nothing outside the map");
 // ores: rarer at the surface than deep down, redstone only low
 ok(G.richness("qol:red_terracotta_iron_ore", 99, 100) < G.richness("qol:red_terracotta_iron_ore", 55, 100), "iron is rarer at the surface");
