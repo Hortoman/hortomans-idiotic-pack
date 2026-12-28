@@ -45,3 +45,14 @@ His words, spelling tidied: "The curved neck prepared to strike, the reptilian b
 - Hunting: one precise snap from that pose, then back to it. It ignores bystanders.
 - Young threatened: a separate berserk state, wild repeated lunges, gaping mouth, loud calls, none of the usual control.
 - Contrast to keep: the Therizinosaurus shows its territory openly and stays noble; the Baryonyx is reserved until it breaks.
+
+## For the build: the rhythm of the new attacks (measured 2026-12-28)
+
+From the megafauna's designer, with the files of both looks. The attack film lasts 5.3 s and today's kings hit every 1.6 s: used as it is, the animal hits while the film still threatens.
+
+| | Until | The blow |
+|---|---|---|
+| Therizinosaurus | threat until about 2.5 s | two slashes after it |
+| Baryonyx | hidden until about 1.8 s | bursts out at 2.0 s |
+
+The designer's proposal, not an order: cut it in two, a long warning or lurk and a snap that fits in the pause. That suits the still neck and the sudden lunge asked for above. Rules for moves: [mob looks](../../knowledge/building/mob-looks.md). Fur and scaly skin, when either body is touched: [coats and skin](../../knowledge/building/coats-and-skin.md).

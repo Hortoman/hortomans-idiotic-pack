@@ -31,3 +31,4 @@ My choices when building: the item is called Tome, book + feather; 35 animals (n
 - [x] T27.2 Generator of the facts and written lines: `make_tome.py` (also draws the pictures from the models)
 - [x] T27.3 Tome item, pages, seen tracking, investigation: `tome_test` passes (2.50.0)
 - [ ] T27.4 He tests it
+- [ ] T27.5 Pictures with loose feet, crossed wings or hidden legs: `matrix()` in `make_tome.py` turns boxes the wrong way sideways, because the model files mirror x and the drawer does not. It should be `(-rx, ry, -rz)`; then draw all the pictures again. Tried outside this repository, 2026-12-28; goes with the next release

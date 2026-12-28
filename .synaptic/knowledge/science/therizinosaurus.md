@@ -2,7 +2,7 @@
 description: "Therizinosaurus, the real animal: arms and claws are known, a foot is referred to it, head, neck and feathers are borrowed; each line marked known, inferred, disputed or unknown"
 type: reference
 status: draft
-updated: "2026-12-28"
+updated: "2026-12-29"
 tags: [science, mobs, claws]
 ---
 
@@ -44,6 +44,7 @@ Marks are explained in the [index](_index.md); [numbers in brackets] are the sou
 ## Skin and feathers
 - **unknown** in this animal.
 - **known**, in the small relative *Beipiaosaurus*: down, and over it single broad filaments 10 to 15 cm long and some 2 mm wide on head, neck and tail; too stiff and few for warmth, so read as **display** [3].
+- **known**, in dinosaurs further away: fibres and scales on one body. *Kulindadromeus* had small round scales on hands, ankles and feet [7]; *Juravenator* scales on the tail, with faint traces of filaments that are **disputed** [8].
 - **unknown** Whether an animal of five tonnes kept any. A big warm body does not need them; a show does.
 
 ## Colour
@@ -82,6 +83,8 @@ Opening the arms as one gesture for everything · fans on the forearms, a tail t
 | 4 | [Tanaka and others 2019](https://doi.org/10.1130/G46328.1), *Geology* 47: 843 to 847, the colony | **not read**: search extracts and press ([Scientific American](https://www.scientificamerican.com/article/ancient-mongolian-nests-show-dinosaurs-protected-their-eggs/)) |
 | 5 | [Tanaka and others 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4659668), shell pores and covered nests | the lines on this kind of egg |
 | 6 | Lockley and others 2016, *Scientific Reports*, scrapes in the Dakota Sandstone | search extract |
+| 7 | [Godefroit and others 2020](https://library.naturalsciences.be/pdfs-open-access/2020/Godefroit%20et%20al.-%202020%20-%20Integumentary%20structures%20in%20Kulindadromeus.pdf), skin of *Kulindadromeus* | the parts on scales |
+| 8 | [Juravenator](https://en.wikipedia.org/wiki/Juravenator), Wikipedia | its skin part |
 | W | [Wikipedia](https://en.wikipedia.org/wiki/Therizinosaurus), second-hand | whole |
 
 **Not read, worth finding:** the colony paper whole; Barsbold 1976 on the arms.

@@ -1,8 +1,8 @@
 ---
-description: "How to make a mob readable and alive: signature first, faces, coat, claws, skull under the head, footprints, checks"
+description: "How to make a mob readable and alive: signature first, faces, coat, claws, skull under the head, footprints, moves, checks"
 type: playbook
 status: draft
-updated: "2026-12-28"
+updated: "2026-12-29"
 tags: [building, mobs, looks]
 ---
 
@@ -23,6 +23,9 @@ Learned on six preview models of the [megafauna](../science/_index.md) and sever
 - The eye must contrast with what is round it.
 - Colour changes along a limb, not at the joint.
 - A marking may repeat elsewhere, dimmer: strong on the tail, weak on back and neck.
+- **Look at the head from the front and from below:** a player looks up at a tall animal. Thin plates that seem right in profile hang loose from the front.
+- Start a new head from the real skull: beak, mouth line, nostril. Lips and cheeks are seldom known: say so on its page. Cheek skin needs its own bone, moved in every film that opens the jaw.
+- Fur, feathers and scaly skin have their own note: [coats and skin](coats-and-skin.md).
 
 **Parts that move**
 - A tongue slides along the floor of the mouth and bends only past the chin, or it cuts through the jaw.
@@ -30,6 +33,13 @@ Learned on six preview models of the [megafauna](../science/_index.md) and sever
 - **A claw is seen by contrast, not by size:** pale outer half, slim, tapering, and held away from the legs. Longer and as thick as the hand, the claw of the Baryonyx could not be read as a claw.
 - **How it holds its weapons tells its mood** before any attack: folded, calm; at its sides, watching; raised, last warning.
 - Two faces on one plane flicker: move one by 0.06 of a model unit.
+
+**Moves** (measured in the files of the megafauna and the two kings, 2026-12-28; not seen in the game)
+- **An attack film is no longer than the pause between two blows,** or the animal hits while the film still threatens. Warning and blow are two films. Note the second at which the blow lands: the code needs it.
+- **The body goes with the blow.** An arm that waves on a still trunk is a statue.
+- Each animal its own walk: one walk for seven read as one animal in seven sizes.
+- In a lunge the animal travels, not the drawing, or it leaves its hit box behind.
+- Plan eyelids with the head. The seven megafauna have none and sleep with their eyes open.
 
 **Detail and size**
 - Model at 2 or 3 units per pixel and shrink with `scripts.scale` in the client entity (1/2, 1/3). Five animals of 239 to 288 boxes, each with its skull, fit textures of 256x128 to 512x512. Speed on a phone is not known.

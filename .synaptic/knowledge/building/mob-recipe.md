@@ -2,7 +2,7 @@
 description: "How a mob is reasoned into existence: steps, what he is asked, when it is done, how the recipe improves"
 type: playbook
 status: active
-updated: "2026-12-28"
+updated: "2026-12-29"
 tags: [building, mobs]
 ---
 
@@ -31,4 +31,4 @@ When a mob is done, propose **at most one** change, in one line: what cost time 
 - A change **replaces** text here or in a piece. This page stays under 400 words.
 
 **Lessons waiting:**
-- none yet
+- Step 3: compare versions of a part (fur, claw) on the whole animal, never on a loose piece (Therizinosaurus, 2026-12-29).
