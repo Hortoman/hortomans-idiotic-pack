@@ -1,14 +1,16 @@
 // THE ZOO (T25): a museum dimension `qol:zoo` to test everything, reached only from Cheats > Zoo. A floating island (zoo_land.js): spawn and utilities
 // in the exact centre, museum wings leaving it, test grounds in the four corners. What is shown comes from zoo_data.js (make_zoo.py reads the pack's
 // files); when that changes, it is rebuilt on the next visit, tile by tile so that no size is too big. Built by script, only mock-tested.
+// Past the island the ground of four dimensions goes on for ever (zoo_terrain.js).
 import { world, system, ItemStack } from "@minecraft/server";
 import { ZOO } from "./zoo_data.js";
 import { warnOnce } from "./util.js";
 import { FLOOR, WINGS, CHESTS, plan as layout, land, design } from "./zoo_land.js";
+import { terrainTick } from "./zoo_terrain.js";
 
 export const ZOO_ID = "qol:zoo";
 export { FLOOR, design };
-const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", AREA = "qolzoo", LAYOUT = 4;
+const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", AREA = "qolzoo", LAYOUT = 5;
 const TILE = 128, CLEAR_TOP = FLOOR + 45, WAIT_Y = FLOOR + 55, MAX_FILL = 32768, NEAR = 48;
 const tagOf = (id) => "qolzoo_" + id.split(":")[1];
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
@@ -47,9 +49,9 @@ export function clip([x0, y0, z0, x1, y1, z1, type], [tx, tz]) {
   const a = Math.max(x0, tx), b = Math.min(x1, tx + TILE - 1), c = Math.max(z0, tz), d = Math.min(z1, tz + TILE - 1);
   return a > b || c > d ? null : [a, y0, c, b, y1, d, type];
 }
-function* buildTile(dim, tile, ops) {
-  const clear = [tile[0], 0, tile[1], tile[0] + TILE - 1, CLEAR_TOP, tile[1] + TILE - 1, "air"];
-  for (const op of [clear, ...ops]) {
+function* buildTile(dim, tile, ops, old) {
+  const clear = old.map((r) => [r.x0, 0, r.z0, r.x1, CLEAR_TOP, r.z1, "air"]);   // only the island itself: the lands round it stay
+  for (const op of [...clear, ...ops]) {
     const part = clip(op, tile);
     if (part) for (const c of commands(part)) { cmd(dim, c); yield; }
   }
@@ -82,7 +84,7 @@ function rebuildAll(dim, p, player, done, fail) {
         for (const m of dim.getEntities({})) if (m.location.x >= x && m.location.x < x + TILE && m.location.z >= z && m.location.z < z + TILE && m.getTags().some((t) => t.startsWith("qolzoo_"))) m.remove();
       } catch (e) { warnOnce("zoo-old-animals", e); }
       system.runJob((function* () {
-        try { yield* buildTile(dim, queue[i], ops); next(i + 1); } catch (e) { fail(e); }
+        try { yield* buildTile(dim, queue[i], ops, all); next(i + 1); } catch (e) { fail(e); }
       })());
     }, 20), () => fail("a part did not load"));
   };
@@ -171,7 +173,7 @@ export function zooEnter(player, where = "hall", rebuild = false) {
       stock(dim);
       player.teleport(SPOTS[where], { dimension: dim });
       system.runTimeout(() => { try { populate(dim, p); } catch (e) { warnOnce("zoo-populate", e); } busy.delete(player.id); system.runTimeout(() => { if (player.dimension.id === ZOO_ID) report(player, dim, p); }, 60); }, 60);   // wait for the saved animals to load first
-      say(player, "§a§oWelcome to the zoo. §r§7Supplies here in the middle, animals along the wing, test grounds in the corners. Leave: Cheats > Zoo.");
+      say(player, "§a§oWelcome to the zoo. §r§7Supplies here in the middle, animals along the wing, villas and test grounds in the corners, and past the island: Overworld north-west, Nether south-west, Mars north-east, End south-east. Leave: Cheats > Zoo.");
     } catch (e) { fail(e); }
   };
   const open = () => { keepHub(dim, p); whenLoaded(dim, [[0, 0], [-11, 9], [11, -9]], arrive, () => fail("the hub did not load")); };
@@ -197,13 +199,16 @@ export function zooLeave(player) {
 }
 /** While someone is inside, an empty box near them gets its animal. Once nobody is, stop keeping the hub loaded. */
 export function zooTick(tick) {
-  if (tick % 40 !== 0 || busy.size || building) return;
+  if (tick % 10 !== 0 || busy.size || building) return;
   const dim = dimension();
   if (!dim) return;
   const inside = world.getAllPlayers().filter((p) => p.dimension.id === ZOO_ID);
   if (!inside.length) { unload(dim); return; }
   if (world.getDynamicProperty(BUILT_KEY) !== signature()) return;
-  const p = plan(), near = p.boxes.filter((e) => inside.some((q) => Math.abs((e.x0 + e.x1) / 2 - q.location.x) < NEAR && Math.abs((e.z0 + e.z1) / 2 - q.location.z) < NEAR));
+  const p = plan();
+  try { terrainTick(dim, inside, p); } catch (e) { warnOnce("zoo-terrain", e); }
+  if (tick % 40 !== 0) return;
+  const near = p.boxes.filter((e) => inside.some((q) => Math.abs((e.x0 + e.x1) / 2 - q.location.x) < NEAR && Math.abs((e.z0 + e.z1) / 2 - q.location.z) < NEAR));
   populate(dim, p, loadedBoxes(dim, near));
 }
 export const zooForget = (id) => busy.delete(id);

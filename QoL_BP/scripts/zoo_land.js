@@ -50,27 +50,17 @@ export function land(p) {
   const out = [{ x0: -HALF, x1: HALF - 1, z0: -HALF, z1: HALF - 1 }];
   for (const wing of p.wings) {
     const far = p.ends[wing] + DOME.cap + 8;
-    if (far >= HALF) out.push({ wing, far, ...rect(wing, HALF - 1, far, -CORRIDOR, CORRIDOR) });
+    if (far >= HALF) out.push({ wing, far, ...rect(wing, HALF, Math.ceil((far + 1) / 16) * 16 - 1, -32, 31) });   // whole chunks
   }
   return out;
 }
 
-function ground(p, box, walls) {
+function ground(p, box) {
   const parts = land(p);
   for (const r of parts) {
     box(r.x0, F - 4, r.z0, r.x1, F - 4, r.z1, "stone");
     box(r.x0, F - 3, r.z0, r.x1, F - 1, r.z1, "dirt");
     box(r.x0, F, r.z0, r.x1, F, r.z1, "grass_block");
-  }
-  // a low glass rim so nothing walks off, opened where a wing's strip leaves the square
-  walls(-HALF, F + 1, -HALF, HALF - 1, F + 2, HALF - 1, "glass");
-  for (const r of parts.slice(1)) {
-    const gap = rect(r.wing, HALF - 2, HALF + 1, -CORRIDOR + 1, CORRIDOR - 1);
-    box(gap.x0, F + 1, gap.z0, gap.x1, F + 2, gap.z1, "air");
-    for (const [u0, u1, v0, v1] of [[HALF - 1, r.far, -CORRIDOR, -CORRIDOR], [HALF - 1, r.far, CORRIDOR, CORRIDOR], [r.far, r.far, -CORRIDOR, CORRIDOR]]) {
-      const s = rect(r.wing, u0, u1, v0, v1);
-      box(s.x0, F + 1, s.z0, s.x1, F + 2, s.z1, "glass");
-    }
   }
 }
 
@@ -142,6 +132,37 @@ function hubFittings(p, box) {
   }
 }
 
+// The residence, north-east: a terrace, the main house with a porch, two guest cottages, a pool and a garden shelter. My own design.
+function villas(box) {
+  const house = (x0, x1, z0, z1, high, roof) => {
+    box(x0, F + 1, z0, x1, F + high, z1, "white_concrete");
+    box(x0 + 1, F + 1, z0 + 1, x1 - 1, F + high, z1 - 1, "air");
+    box(x0, F, z0, x1, F, z1, "oak_planks");
+    for (let y = F + 2; y < F + high; y += 5) {             // a band of windows on each floor
+      for (const z of [z0, z1]) box(x0 + 2, y, z, x1 - 2, y + 1, z, "glass");
+      for (const x of [x0, x1]) box(x, y, z0 + 2, x, y + 1, z1 - 2, "glass");
+    }
+    const door = Math.floor((x0 + x1) / 2);
+    box(door - 1, F + 1, z1, door + 1, F + 3, z1, "air");
+    for (let i = 0; i < 3; i++) box(x0 - 1 + i * 2, F + high + 1 + i, z0 - 1 + i * 2, x1 + 1 - i * 2, F + high + 1 + i, z1 + 1 - i * 2, roof);
+    box(x0 + 2, F, z0 + 2, x0 + 2, F, z0 + 2, "sea_lantern"); box(x1 - 2, F, z0 + 2, x1 - 2, F, z0 + 2, "sea_lantern");
+  };
+  box(42, F, -66, 120, F, -32, "smooth_sandstone");
+  box(34, F, -36, 42, F, -34, "grass_path");
+  house(66, 92, -64, -50, 9, "red_terracotta");
+  box(67, F + 5, -63, 91, F + 5, -51, "oak_planks");       // the upper floor, with its ladder
+  box(68, F + 1, -63, 68, F + 5, -63, 'ladder ["facing_direction"=3]');
+  box(66, F + 5, -49, 92, F + 5, -45, "smooth_quartz");    // the porch roof, a balcony on top
+  for (let x = 66; x <= 92; x += 13) box(x, F + 1, -45, x, F + 4, -45, "quartz_pillar");
+  house(46, 56, -56, -46, 4, "orange_terracotta");
+  house(104, 114, -56, -46, 4, "orange_terracotta");
+  box(68, F, -42, 90, F, -34, "smooth_quartz");
+  box(70, F - 1, -41, 88, F, -35, "water");
+  for (const [x, z] of [[100, -40], [108, -40], [100, -34], [108, -34]]) box(x, F + 1, z, x, F + 3, z, "stripped_oak_log");
+  box(99, F + 4, -41, 109, F + 4, -33, "dark_oak_planks");
+  for (let x = 44; x <= 118; x += 12) box(x, F, -33, x, F, -33, "sea_lantern");
+}
+
 // ---- the four corners. Everything here keeps CORRIDOR blocks away from both axes, whatever the wings do.
 export function grounds() {
   const { ops, box } = list();
@@ -164,7 +185,7 @@ export function grounds() {
   water(80, 88, F, -83, -72);
   water(89, HALF - 1, F, -74, -72);                        // off the east edge
   water(34, 40, F, -112, -106); water(36, 38, F, -HALF, -113);   // off the north edge
-  hill(52, -46, 10); hill(100, -44, 12);
+  villas(box);
 
   // north-west: forest, hills and a trail
   const trail = [[-30, -30], [-60, -30], [-60, -54], [-36, -54], [-36, -82], [-74, -82], [-74, -112], [-110, -112], [-110, -34], [-60, -34]];
@@ -226,7 +247,7 @@ export function grounds() {
 
 export function design(p) {
   const { ops, box, walls } = list();
-  ground(p, box, walls);
+  ground(p, box);
   ops.push(...grounds());
   domes(p, box);
   hubFittings(p, box);

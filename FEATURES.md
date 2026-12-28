@@ -16,9 +16,7 @@ The east wing grows in length as animals are added. North, south and west are ke
 
 ![the zoo today, from above](images/zoo_map.png)
 
-With all four wings (a picture of the plan, not built yet):
-
-![the zoo with four wings](images/zoo_map_four_wings.png)
+**The four lands (2.54.0).** Past the island the ground goes on for ever and appears as you walk: Overworld north-west, Nether south-west (without its roof), Mars north-east, End south-east (the outer islands). Overworld, Nether and End are copied from your world, far from spawn; Mars is our own. If you outrun it you are held back until it arrives. The island also has a villa terrace with a main house, two guest cottages and a pool.
 
 ## 1. Creatures
 

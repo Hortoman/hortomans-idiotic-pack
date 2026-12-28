@@ -249,7 +249,7 @@ const BABEL_PAGE = page("Babel", "The Tower of Babel", [
 const zooGo = (title, sub, ...args) => action(title, sub, (player) => { try { zooEnter(player, ...args); } catch (e) { warnOnce("zoo-go", e); } return "close"; });
 const ZOO_PAGE = page("Zoo", "Every animal and item in one museum. Needs Minecraft 26.50 or newer", [
   zooGo("Go to the zoo", "The hub with supplies and utilities; the animals are in the east wing", "hall"),
-  zooGo("Go to the grounds", "The corners: cliffs, forest, pond, race track and platforms", "yard"),
+  zooGo("Go to the grounds", "Villas, cliffs, forest, pond and track; walk on into the four lands", "yard"),
   zooGo("Rebuild the zoo", "If something got broken or an animal is gone", "hall", true),
   action("Leave the zoo", "Back to where you left from", (player) => { try { zooLeave(player); } catch (e) { warnOnce("zoo-leave", e); } return "close"; }),
 ]);

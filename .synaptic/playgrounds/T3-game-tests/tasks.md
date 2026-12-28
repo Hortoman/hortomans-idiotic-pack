@@ -67,6 +67,7 @@
 - [ ] T3.31 **2.47.0 ants.** In a nest: does a soldier bring a mob down, do the ants kill it, does the queen eat the meat? Are your pets left alone?
 - [ ] T3.32 **2.48.0 rideable soldier.** Pheromone, then sugar three times: tamed? Sitting right on it? Does it walk, jump, bite, lunge, wait, follow?
 - [ ] T3.33 **2.49.0 whistle.** Name a mount, ride it, walk a little and blow; then from very far (a few hundred blocks): does it come? Crouch + blow: list? Water mount into water?
+- [ ] T3.35 **2.54.0 Zoo lands.** Open the zoo, then walk off the island in each diagonal direction. Does the ground appear? Which of the four works? Does it meet the island in height? Any message or long wait?
 - [ ] T3.34 **2.50.0 Tome.** Book + feather. Do pages appear as you look at animals? Pictures shown? Investigate a tameable one: crouch with the tome, does the boss bar show and fill? Does a hit stop it? Is the unseen bar creature ever visible or in the way?
 
 ## Log

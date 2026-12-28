@@ -94,6 +94,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | whistle.js | mount whistles: who owns which mount, calling near and far |
 | zoo.js | the zoo dimension: plan, building, chests, exhibits |
 | zoo_land.js | the zoo's layout as a list of block fills: island, dome, grounds |
+| zoo_terrain.js | the four lands round the zoo island: copies chunks from Overworld, Nether, End, builds Mars |
 | zoo_data.js | written by `make_zoo.py`: what the zoo shows |
 | pouch.js | the kangaroo's room |
 | tome.js | the tome: seen animals, pages, investigation and its boss bar |
