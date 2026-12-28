@@ -1,5 +1,5 @@
 ---
-description: "Light mode: one session does one part of one mob, reads little, searches nothing and stops; for a small budget or a lighter model"
+description: "Light mode: making models and imagining creatures on a small budget; one mob per session, nothing else touched, the rest written down for later"
 type: playbook
 status: draft
 updated: "2026-12-28"
@@ -10,32 +10,40 @@ tags: [building, mobs, budget]
 
 **State: proposed by the megafauna's designer, 2026-12-28.** It starts only when the owner says so; without the word, everything works as before.
 
-A whole mob in one go (research, lore, mechanics, model, animations) is too much for a small budget. In light mode **one session does one part of one mob, well, and stops.** The parts add up in the task of the mob.
+It is for the creative part: **giving mobs a much better body and imagining new ones.** Behaviour, lore, research and mechanics wait. One session, one mob, and it ends with something he can see.
 
-He says `Light: <part> <mob>`, for example `Light: head, Baryonyx`. No part named: offer the three that help that mob most now, one line each, and wait.
+He says `Light: …`. Nothing after it: offer three things, one line each, and wait.
 
-## The parts, in any order
+## The main ones
 
-| Part | Do | Read, besides the task | Leave |
-|---|---|---|---|
-| **Ideas** | sort what he dictated | nothing | his ideas in his words; one test with at most five questions |
-| **Model** | refine one place: head, hands, back, tail | [mob looks](mob-looks.md), the model's source | before and after, same camera |
-| **Coat** | one colour or marking | the same | before and after |
-| **Move** | one animation: walk, rest, one attack | the model's source | a short film or five frames |
-| **Its place** | what it does in the world | [mob families](mob-families.md) | five lines: its job, its limit, one signal it leaves, one it reads, one neighbour |
-| **Relation** | one pair, or one step of a cycle | the two mobs' notes | who leaves what, who reads it, what the player sees, plan B if one is missing |
-| **Family** | find the empty job of one place | [mob families](mob-families.md) | one animal to propose, as an idea |
-| **Mechanic** | one verb, in the game | the one [piece](_index.md) it needs | code, its mock test, a release |
+| He says | Do | Leave |
+|---|---|---|
+| **`Light: model mantis`** | A whole new body for a mob that exists, in one go, with [remodel](../../../tools/remodel/README.md). Same joints, moves, size and behaviour | the picture, before and after. His yes: `apply` and a release |
+| **`Light: models`** | `remodel.py list`; propose the three that would gain the most, and why | his pick |
+| **`Light: imagine …`** | A creature that does not exist, or the missing one of a family, drawn on the joints of the nearest mob (`start <new> --from <mob>`) | a picture and five lines: what it is, its one signature part, where it lives, what it does to its neighbours, what it would need |
+| **`Light: fix the head of …`** | One part or one colour of a model | before and after |
+
+## The small ones
+
+| He says | Do | Leave |
+|---|---|---|
+| `Light: ideas …` | sort what he dictated, in his words | one test, five questions at most |
+| `Light: place …` | what it does in the world: [mob families](mob-families.md) | its job, its limit, a signal it leaves, one it reads |
+| `Light: gap …` | the empty job in a place or a family | one animal, as an idea |
+| `Light: relation … and …` | who leaves what, who reads it, what the player sees | five lines |
+| `Light: move …` | one animation | five frames |
+| `Light: review …` | look at one mob or note and say what is weak | three points, the best first |
 
 ## Rules
 
-1. **Read little:** the brain, the task of the mob and what the table says. Not the whole area.
-2. **No research.** Use the [science](../science/_index.md) sheets there are. A missing fact becomes a line `RESEARCH:` in the task, for a heavy session. Never fill it with a guess.
-3. **Change what exists** before drawing anything new: a number in the source is cheaper than a new model.
-4. **Two rounds of pictures at most,** then he points.
-5. **Stay in the part.** Something else is wrong: one line in the task.
-6. **End:** tick the part, name the next one, stop. Only a part that changes the game needs a release.
+1. **Only the body.** Anything else that comes up (a new attack, sounds, taming, the item) becomes a line `LATER:` in the mob's task. Do not start it, do not ask about it.
+2. **Read little:** the brain, the README of the tool, `mobs/mantis.py` as the example, and the mob's own file. Not the area, not the old generator.
+3. **No research.** The [science](../science/_index.md) sheets there are, and what everybody knows of the animal. A doubt that matters: `RESEARCH:` in the task, never a guess written as fact.
+4. **Look, correct, look again:** three pictures at most before he sees it. Correct the worst thing, not all of them.
+5. **Be brave with the shape, faithful with the animal.** One part larger than life, all the rest believable. He chose the colours there are: keep them, better painted.
+6. **Never apply without his yes.** Applied: a release, and he looks at it in the zoo. Not good: `undo`.
+7. **End:** the picture, one line on what is new, the `LATER:` lines, the next mob to propose. Stop.
 
 ## Not for light mode
 
-Research, the first design of an animal, a mechanic that touches several mobs, and shared files such as `kit.py`. Say so and leave them as `HEAVY:` in the task.
+Behaviour, a new skeleton or new joints, a mechanic that touches several mobs, shared files such as `kit.py`. Say so and leave them as `HEAVY:` in the task.
