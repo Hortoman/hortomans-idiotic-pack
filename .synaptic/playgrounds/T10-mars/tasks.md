@@ -21,10 +21,11 @@ Terrain first, creatures after. A working pack after each step. The surface stay
 - [ ] T10.7 Red weed and red forests in the northern lowlands (a surprise far from spawn)
 - [ ] T10.8 Then natural generation and the creatures (proposals P21 to P23)
 
-## To ask him (one multiple-choice test)
+## To ask him (one multiple-choice test, asked 2026-12-28, before the caves)
 
-- Land already built on Mars does not change by itself. Rebuild it (loses what he built there) or keep it (seam between old and new)? My recommendation: keep, unless he has built nothing on Mars.
-- Deep basins are thin (Hellas floor about y 14): raise the whole map so caves fit under them? Raising `BASE_Y` also makes a seam with old land.
+- How common are the worm caves? My recommendation: like old Minecraft, met often.
+- Should some caves open to the surface? My recommendation: a few, mostly in cliffs.
+- Raise the whole map so caves fit under deep basins (Hellas floor about y 14)? My recommendation: yes, he does not mind old land changing.
 
 ## Log
 
