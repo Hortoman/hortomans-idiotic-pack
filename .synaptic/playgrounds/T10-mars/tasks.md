@@ -12,7 +12,7 @@ Then (03:13): "Annotate everything first in case you run out, so another instanc
 
 Terrain first, creatures after. A working pack after each step. The surface stays as accurate as it is.
 
-- [ ] T10.1 Custom ores mine faster with better pickaxes, like vanilla (`make_ores.py` writes the blocks; look up `minecraft:destructible_by_mining` `item_specific_speeds` and the tool tags before writing)
+- [x] T10.1 Custom ores mine faster with better pickaxes: pickaxe and tier tags, hardness 3 (`make_ores.py`, `blocks/`). Ships in 2.41.0, untested in game
 - [ ] T10.2 Ground all the way down to y 0 with a bedrock floor. Today `chunkBoxes` in `scripts/marsgeo.js` starts at lowest height minus `CRUST`, so under it is void
 - [ ] T10.3 One continuous sediment sequence everywhere. Today each rock type has its own list in `STRATA`, so layers jump where types meet (his "unconformities")
 - [ ] T10.4 Ores by depth, inspired by vanilla height distributions, each still only in its own terracotta colour (red iron, white gold, brown redstone, plain coltan); few on the surface. Today `blob`/`mineral` ignore depth
@@ -29,3 +29,4 @@ Terrain first, creatures after. A working pack after each step. The surface stay
 ## Log
 
 - 2026-12-28: recorded. Cheap facts for the next step: `tests/marsgeo_test.mjs` checks chunks and commands per chunk (< 1500); chunks are built with `fill` boxes (`scripts/mars.js` `buildTick`), so filling to y 0 and caves add boxes; `mars_complex.js` and `mars_towns.js` set their own bottoms (`deepFor`).
+- 2026-12-28: he said the mod is beta, do not worry about new generation changing old builds; do the terrain (T10.1 to T10.4), then the caves.

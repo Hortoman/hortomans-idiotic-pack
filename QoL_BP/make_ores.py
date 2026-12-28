@@ -38,12 +38,15 @@ def ore_png(path, base, kind):
 ORES = {"red": ("iron", "Iron", "minecraft:raw_iron", 1, 1, "minecraft:iron_ingot"), "white": ("gold", "Gold", "minecraft:raw_gold", 1, 1, "minecraft:gold_ingot"),
         "brown": ("redstone", "Redstone", "minecraft:redstone", 4, 5, "minecraft:redstone")}
 names, terrain, items = {}, {}, {}
+# 2.41.0: tagged as pickaxe blocks, so better pickaxes and Efficiency mine them faster; hardness 3 as vanilla ores
+TIER = {"iron": "stone", "coltan": "stone", "gold": "iron", "redstone": "iron"}
 def block(ident, clay, kind, drop, lo, hi, title):
     fn = [{"function": "set_count", "count": {"min": lo, "max": hi}}] if hi > 1 else []
     wj(f"{H}/loot_tables/blocks/qol_{ident}.json", {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": drop, "weight": 1, **({"functions": fn} if fn else {})}]}]})
-    wj(f"{H}/blocks/{ident}.json", {"format_version": "1.21.60", "minecraft:block": {"description": {"identifier": "qol:" + ident, "menu_category": {"category": "nature"}},
+    wj(f"{H}/blocks/{ident}.json", {"format_version": "1.26.20", "minecraft:block": {"description": {"identifier": "qol:" + ident, "menu_category": {"category": "nature"}},
         "components": {"minecraft:geometry": "minecraft:geometry.full_block", "minecraft:material_instances": {"*": {"texture": "qol_" + ident, "render_method": "opaque"}},
-                       "minecraft:loot": f"loot_tables/blocks/qol_{ident}.json", "minecraft:destructible_by_mining": {"seconds_to_destroy": 2.0},
+                       "minecraft:loot": f"loot_tables/blocks/qol_{ident}.json", "minecraft:destructible_by_mining": {"seconds_to_destroy": 3.0},
+                       "minecraft:tags": ["minecraft:is_pickaxe_item_destructible", f"minecraft:{TIER[kind]}_tier_destructible"],
                        "minecraft:destructible_by_explosion": {"explosion_resistance": 6}, "minecraft:map_color": CLAY[clay][1]}}})
     ore_png(f"{RP}/textures/blocks/qol_{ident}.png", CLAY[clay][0], kind)
     terrain["qol_" + ident] = {"textures": "textures/blocks/qol_" + ident}
