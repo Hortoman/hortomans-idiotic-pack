@@ -385,7 +385,10 @@ def build():
             }
             ctrl.append({f"{name}@hud.{name}": {}})
 
+        # With the map off, hud.js only emits qolbarTR0, regardless of corner.
         for sz_code in ("0", "c", "m", "l"):
+            if sz_code == "0" and code != "TR":
+                continue
             for entry in build_bar_panel(code, anchor, ox, oy, sz_code):
                 k, v = next(iter(entry.items()))
                 d[k] = v

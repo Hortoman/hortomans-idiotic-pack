@@ -4,8 +4,8 @@ import { getWaypoint } from "./config.js";
 import { nearbyMobs, drawMobIcons, countHostiles } from "./mobs.js";
 import { tileFor, RADAR } from "./map_atlas.js";
 
-import { samplePlane, resetPlanes, forgetPlane, invalidatePlanes } from "./map_work.js";
-import { paintRelief } from "./map_relief.js";
+import { samplePlane, planeReader, resetPlanes, forgetPlane, invalidatePlanes } from "./map_work.js";
+import { paintRelief, tileCell } from "./map_relief.js";
 
 // True-color 10x16 Rei-style tile glyphs in QoL_RP/font/glyph_E2.png (U+E200..U+E2FF).
 export const PX = tileFor("stone", 1);
@@ -109,17 +109,46 @@ function surface(dim, x, z) {
     if (!b) return null;
     let by = b.y ?? b.location?.y;
     if (b.isAir || isSkippableTop(b.typeId)) {
-      for (let n = 0; n < 32; n++) {
-        b = dim.getBlock({ x, y: by - 1, z });
-        if (!b) return null;
-        by--;
-        if (!b.isAir && !isSkippableTop(b.typeId)) break;
+      const minY = dim.heightRange?.min ?? -64;
+      const floor = Math.max(minY, by - 32);
+      if (by <= floor) return null;
+      const first = dim.getBlock({ x, y: by - 1, z });
+      if (!first) return null;
+      b = first;
+      by--;
+      if (b.isAir || isSkippableTop(b.typeId)) {
+        while (by > floor) {
+          const nextY = Math.max(floor, by - 2);
+          const probe = dim.getBlock({ x, y: nextY, z });
+          if (!probe) return null;
+          if (!probe.isAir && !isSkippableTop(probe.typeId)) {
+            if (nextY + 1 < by) {
+              const above = dim.getBlock({ x, y: nextY + 1, z });
+              if (above && !above.isAir && !isSkippableTop(above.typeId)) {
+                b = above;
+                by = nextY + 1;
+                break;
+              }
+            }
+            b = probe;
+            by = nextY;
+            break;
+          }
+          b = probe;
+          by = nextY;
+        }
       }
       if (b.isAir || isSkippableTop(b.typeId)) return null;
     }
+    let top;
     const liquidAt = (y) => {
       if (y >= (dim.heightRange?.max ?? 320)) return false;
-      try { const t = dim.getBlock({ x, y, z }); return t?.isLiquid || isWaterBlock(t); } catch { return false; }
+      try {
+        const t = dim.getBlock({ x, y, z });
+        if (!t?.isLiquid && !isWaterBlock(t)) return false;
+        top = t;
+        return true;
+      } catch { return false; }
     };
     if (b.isLiquid || isWaterBlock(b)) {
       if (/lava/.test(b.typeId)) return { id: b.typeId, y: by, depth: 1, water: false };
@@ -137,13 +166,12 @@ function surface(dim, x, z) {
     let lo = by + 1;
     let stride = 1;
     let hi = lo + stride;
-    while (liquidAt(hi) && stride < 512) { lo = hi; stride *= 2; hi = lo + stride; }
+    while (stride < 512 && liquidAt(hi)) { lo = hi; stride *= 2; hi = lo + stride; }
     while (hi - lo > 1) {
       const mid = (lo + hi) >> 1;
       if (liquidAt(mid)) lo = mid; else hi = mid;
     }
-    const top = dim.getBlock({ x, y: lo, z });
-    if (!top) return null;
+    // The last successful probe is exactly lo; do not read it twice.
     const water = isWaterBlock(top);
     return { id: top.typeId, y: lo, depth: lo - by, water };
   } catch { return null; }
@@ -227,9 +255,10 @@ function isUnderground(player) {
   const pz = Math.floor(player.location.z);
   let covered = false;
   try {
+    const reader = planeReader(player.id, dim);
     const maxY = Math.min(py + 32, (dim.heightRange?.max ?? 320) - 1);
     for (let y = py + 2; y <= maxY && !covered; y++) {
-      const b = dim.getBlock({ x: px, y, z: pz });
+      const b = reader.getBlock({ x: px, y, z: pz });
       if (b && !b.isAir && !b.isLiquid && !isSkippableTop(b.typeId) && !TREE.test(b.typeId.replace("minecraft:", ""))) covered = true;
     }
   } catch {}
@@ -338,14 +367,27 @@ export function clampToShape(dx, dy, hc, hr, shape = "circle", inset = 0.35) {
   return [(dx / dist) * r, (dy / dist) * r];
 }
 
+// Each supported mask is symmetric and contiguous on a scanline.
+const margins = new Map();
 export function maskShape(grid, shape = "circle") {
   if (shape === "square") return grid;
   const rows = grid.length, cols = grid[0]?.length ?? 0;
-  const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      if (!insideShape(c - hc, r - hr, hc, hr, shape)) grid[r][c] = [null, ""];
+  const key = shape + ":" + cols + ":" + rows;
+  let widths = margins.get(key);
+  if (!widths) {
+    const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
+    widths = [];
+    for (let r = 0; r < rows; r++) {
+      let c = 0;
+      while (c <= hc && !insideShape(c - hc, r - hr, hc, hr, shape)) c++;
+      widths.push(c);
     }
+    margins.set(key, widths);
+  }
+  const blank = tileCell("");
+  for (let r = 0; r < rows; r++) {
+    const n = widths[r];
+    if (n) grid[r].fill(blank, 0, n).fill(blank, cols - n);
   }
   return grid;
 }
@@ -439,7 +481,7 @@ function terrainFrame(dim, py, cols, rows, px, pz, z, raised, id, shape = "squar
   const skip = shape === "square" ? null : (c, r) => !insideShape(c - fhc, r - fhr, fhc, fhr, shape);
   const job = samplePlane(id, dim, {
     kind, key: [kind, shape, cols, rows, px, pz, z].join("/"), cols, rows,
-    ttl: nether ? 60 : CACHE_TTL, refresh: 40, skip,
+    ttl: nether ? 60 : CACHE_TTL, refresh: 40, skip, shape, stride: z,
     position: (c, r) => [px + (c - hc) * z, pz + (r - hr) * z],
     lookup: nether ? null : pos => {
       const hit = surfaceCache.get(key(pos));
@@ -465,11 +507,16 @@ function terrainFrame(dim, py, cols, rows, px, pz, z, raised, id, shape = "squar
       return s;
     },
   });
+  // Wide cells consult neighboring cache entries that can change independently.
+  // At 1x, only this job can change the terrain; overlay into fresh rows.
+  if (z === 1 && job.base?.raised === raised) {
+    return { grid: job.base.grid.map(row => row.slice()), lifts: job.base.lifts };
+  }
   const samples = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => {
     const i = r * cols + c;
     const s = job.cells[i]?.value;
     if (z === 1 || nether || !s || c === hc && r === hr || s.mat === "path" || s.mat.startsWith("wood")) return s;
-    const [x, wz] = job.positions[i];
+    const x = px + (c - hc) * z, wz = pz + (r - hr) * z;
     for (let d = 1; d < z; d++) {
       const off = d > z / 2 ? d - z : d;
       const hit = surfaceCache.get(cacheKey(dim.id, x + off, wz + off));
@@ -479,7 +526,9 @@ function terrainFrame(dim, py, cols, rows, px, pz, z, raised, id, shape = "squar
     }
     return s;
   }));
-  return paintRelief(samples, z, raised && z <= 2 && !nether);
+  const frame = paintRelief(samples, z, raised && z <= 2 && !nether);
+  if (z === 1) job.base = { raised, lifts: frame.lifts, grid: frame.grid.map(row => row.slice()) };
+  return frame;
 }
 
 export function terrainGrid(dim, py, cols, rows, px, pz, zoom = 1, raised = false) {
@@ -503,11 +552,11 @@ export function bearingText(px, pz, tx, tz) {
   return { dist, dir };
 }
 
-export function otherPlayersInDim(player) {
+export function otherPlayersInDim(player, roster) {
   const out = [];
   try {
     const dimId = player.dimension?.id;
-    const all = typeof world.getAllPlayers === "function" ? world.getAllPlayers() : [];
+    const all = roster ?? (typeof world.getAllPlayers === "function" ? world.getAllPlayers() : []);
     for (const op of all) {
       if (!op || op.id === player.id) continue;
       if (op.dimension?.id !== dimId) continue;
@@ -517,7 +566,20 @@ export function otherPlayersInDim(player) {
   return out;
 }
 
-export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector = null) {
+// Do not append distant players to the short-lived nearby query cache.
+export function radarMobs(player, range, others) {
+  const nearby = nearbyMobs(player, range);
+  if (!others.length) return nearby;
+  const ids = new Set();
+  for (const e of nearby) ids.add(e.id);
+  const result = nearby.slice();
+  for (const op of others) {
+    if (!ids.has(op.id)) { result.push(op); ids.add(op.id); }
+  }
+  return result;
+}
+
+export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector = null, others) {
   const px = Math.floor(player.location.x);
   const py = Math.floor(player.location.y);
   const pz = Math.floor(player.location.z);
@@ -546,10 +608,11 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector 
         if (b.dist < bestD) { bestD = b.dist; marker = `§b★ ${b.dist}m ${b.dir}`; }
       }
       if (!marker) {
-        const others = otherPlayersInDim(player);
+        others ??= otherPlayersInDim(player);
         let nearP = null, nearPD = Infinity;
         for (const op of others) {
-          const b = bearingText(px, pz, op.location.x, op.location.z);
+          const loc = op.location;
+          const b = bearingText(px, pz, loc.x, loc.z);
           if (b.dist < nearPD) { nearPD = b.dist; nearP = { name: String(op.name ?? "Player").slice(0, 12), ...b }; }
         }
         if (nearP) marker = `§b☺ ${nearP.name} ${nearP.dist}m ${nearP.dir}`;
@@ -596,7 +659,7 @@ function snap(pos, zoom) {
   return Math.floor((Math.floor(pos) + (zoom - 1) / 2) / zoom) * zoom;
 }
 
-export function renderMapHud(player, cfg, view, shape = "circle") {
+export function renderMapHud(player, cfg, view, shape = "circle", others, needCount = true) {
   const dim = player.dimension;
   const py = Math.floor(player.location.y);
   const { cols, rows } = view ?? miniView(cfg);
@@ -614,13 +677,10 @@ export function renderMapHud(player, cfg, view, shape = "circle") {
   drawWaypoints(grid, player, cfg, hc, hr, activeShape, zoom, lifts, reserved);
   stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape);
 
-  const mobs = nearbyMobs(player, Math.max(Math.max(hc, hr) * zoom * 1.45, 64));
-  const seenIds = new Set(mobs.map((e) => e.id));
-  for (const op of otherPlayersInDim(player)) {
-    if (!seenIds.has(op.id)) { mobs.push(op); seenIds.add(op.id); }
-  }
-  const hostiles = countHostiles(mobs);
   const entityStyle = cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1);
+  const mobs = entityStyle > 0 || needCount
+    ? radarMobs(player, Math.max(Math.max(hc, hr) * zoom * 1.45, 64), others ?? otherPlayersInDim(player)) : null;
+  const hostiles = needCount ? countHostiles(mobs) : 0;
   if (entityStyle > 0) {
     drawMobIcons(grid, mobs, (e) => {
       const l = e.location;
@@ -666,7 +726,7 @@ export function areaTop(player, cols, rows, minY) {
   const px = Math.floor(player.location.x), pz = Math.floor(player.location.z);
   const plane = samplePlane(player.id, player.dimension, {
     kind: "top", key: ["top", px, pz, cols, rows].join("/"), cols, rows,
-    ttl: 60, refresh: 10,
+    ttl: 60, refresh: 10, stride: 1,
     position: (c, r) => [px + c - (cols >> 1), pz + r - (rows >> 1)],
     read: (reader, x, z) => solidTop(reader, x, z, minY),
   });

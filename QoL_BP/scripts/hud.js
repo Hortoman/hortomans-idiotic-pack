@@ -1,6 +1,6 @@
 import { advancePlane, planeBusy } from "./map_work.js";
 import { getCfg } from "./config.js";
-import { CORNERS, renderMapHud, pickView, areaTop, miniView, contextLines, arrowIndex, shapeName } from "./map.js";
+import { CORNERS, renderMapHud, pickView, areaTop, miniView, contextLines, arrowIndex, shapeName, otherPlayersInDim } from "./map.js";
 import { renderSonarHud, renderLayer } from "./sonar.js";
 import { mobsForget } from "./mobs.js";
 import { heightRange } from "./sidemap.js";
@@ -64,39 +64,41 @@ function composeBar(ctxText, player, tick, code, szCode = "0") {
   return `qolbar${code}${szCode}${parts.join("\n")}`;
 }
 
-function send(out, id, text, opts = TITLE_OPTS, bar = "", projection = lastDiag.get(id)?.projection) {
-  lastTitle.set(id, { text, bar });
-  const m = String(text ?? "").match(/^(qolmapOFF|qolmapHRh|qolmap[A-Z]{2}[cml])/);
-  lastDiag.set(id, {
-    prefix: m ? m[1] : String(text ?? "").slice(0, 12),
-    projection: text === "qolmapOFF" && !menuOpen.has(id) ? "Off" : projection,
-    titleLen: String(text ?? "").length,
-    barLen: String(bar ?? "").length,
-    arrow: arrowLast.get(id) ?? -1,
-    compass: compassLast.get(id) ?? -1,
-    shape: shapeLast.get(id) ?? -1,
-    bezel: bezelLast.get(id) ?? -1,
-    menuOpen: menuOpen.has(id),
-    mode: lastMode.get(id) ?? "flat",
-  });
+function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = lastDiag.get(id)?.projection) {
   const f = fxLast.get(id) ?? -1;
   const bn = bnLast.get(id) ?? -1, fl = flLast.get(id) ?? -1, bl = blLast.get(id) ?? -1;
   const ar = arrowLast.get(id) ?? -1;
   const cp = compassLast.get(id) ?? -1;
   const sh = shapeLast.get(id) ?? -1;
   const bz = bezelLast.get(id) ?? -1;
-  out.setTitle(text, {
-    ...opts,
-    subtitle:
-      `${bar}` +
-      `${bn >= 0 ? `\u00a7${"fghijmnpqstw"[eventBannerKind(id)] ?? "f"}\u00a7${"abcde"[bn]}` : ""}` +
-      `${bl >= 0 ? `\u00a7v\u00a7${"abcde"[bl]}` : ""}` +
-      `${fl >= 0 ? `\u00a7u\u00a7${"abcde"[fl]}` : ""}` +
-      `${f >= 0 ? `\u00a7${"0123456789"[Math.max(1, idiotFxLevel(id)) - 1]}\u00a7${"abcde"[f]}` : ""}` +
-      `${ar >= 0 ? `\u00a7a\u00a7${ARROW_CODES[ar]}` : ""}` +
-      `${cp >= 0 ? `\u00a7c\u00a7${ARROW_CODES[cp]}` : ""}` +
-      `${sh >= 0 ? `\u00a7e\u00a7${sh}` : ""}` +
-      `${bz >= 0 ? `\u00a7b\u00a7${bz}` : ""}`,
+  const subtitle =
+    `${bar}` +
+    `${bn >= 0 ? `\u00a7${"fghijmnpqstw"[eventBannerKind(id)] ?? "f"}\u00a7${"abcde"[bn]}` : ""}` +
+    `${bl >= 0 ? `\u00a7v\u00a7${"abcde"[bl]}` : ""}` +
+    `${fl >= 0 ? `\u00a7u\u00a7${"abcde"[fl]}` : ""}` +
+    `${f >= 0 ? `\u00a7${"0123456789"[Math.max(1, idiotFxLevel(id)) - 1]}\u00a7${"abcde"[f]}` : ""}` +
+    `${ar >= 0 ? `\u00a7a\u00a7${ARROW_CODES[ar]}` : ""}` +
+    `${cp >= 0 ? `\u00a7c\u00a7${ARROW_CODES[cp]}` : ""}` +
+    `${sh >= 0 ? `\u00a7e\u00a7${sh}` : ""}` +
+    `${bz >= 0 ? `\u00a7b\u00a7${bz}` : ""}`;
+  const prev = lastTitle.get(id);
+  // Compare the wire payload, not just the grid: all animation tokens live
+  // in the subtitle. Short-lived blanks must never suppress a normal title.
+  if (opts === TITLE_OPTS && prev?.persistent && tick - prev.tick < 30 &&
+      prev.text === text && prev.subtitle === subtitle) return;
+  out.setTitle(text, { ...opts, subtitle });
+  lastTitle.set(id, { text, bar, subtitle, tick, persistent: opts === TITLE_OPTS });
+  lastDiag.set(id, {
+    prefix: text.slice(0, 9),
+    projection: text === "qolmapOFF" && !menuOpen.has(id) ? "Off" : projection,
+    titleLen: text.length,
+    barLen: bar.length,
+    arrow: arrowLast.get(id) ?? -1,
+    compass: compassLast.get(id) ?? -1,
+    shape: shapeLast.get(id) ?? -1,
+    bezel: bezelLast.get(id) ?? -1,
+    menuOpen: menuOpen.has(id),
+    mode: lastMode.get(id) ?? "flat",
   });
 }
 
@@ -138,9 +140,9 @@ function setMapTokens(id, cfg, giant, isSlice, shapeIdx, curArrow) {
   bezelLast.set(id, style >= 3 ? -1 : (giant ? style : shapeIdx * 3 + style));
 }
 
-function blank(out, cfg, id) {
+function blank(out, tick, id) {
   clearMapTokens(id);
-  try { send(out, id, "qolmapOFF", { fadeInDuration: 0, stayDuration: 1, fadeOutDuration: 0 }, ""); } catch {}
+  try { send(out, id, tick, "qolmapOFF", { fadeInDuration: 0, stayDuration: 1, fadeOutDuration: 0 }, ""); } catch {}
 }
 
 // ---- Sonar ping
@@ -173,7 +175,7 @@ function mapPrefixAndShape(cfg, giant) {
   return { prefix: `qolmap${code}${view.code}`, shape: shapeName(s), shapeIdx: s, code };
 }
 
-function pingTick(player, cfg, tick, view, out) {
+function pingTick(player, cfg, tick, view, out, roster) {
   const pg = pings.get(player.id);
   if (!pg) return false;
   if (player.isSneaking || pg.dim !== player.dimension.id || pg.giant !== !!cfg.giantMap ||
@@ -188,9 +190,9 @@ function pingTick(player, cfg, tick, view, out) {
       if (!pg.layers.length) {
         const highest = areaTop(player, view.cols, view.rows, pg.minY);
         if (highest === null) {
-          if ((tick - pg.next) % 30 === 29) {
+          if (tick - (lastTitle.get(player.id)?.tick ?? tick) >= 30) {
             const lt = lastTitle.get(player.id);
-            if (lt) send(out, player.id, lt.text, TITLE_OPTS, lt.bar);
+            if (lt) send(out, player.id, tick, lt.text, TITLE_OPTS, lt.bar);
           }
           return true;
         }
@@ -208,9 +210,9 @@ function pingTick(player, cfg, tick, view, out) {
       setMapTokens(player.id, cfg, pg.giant, !showPtr && !pg.giant && (cfg.mapCompass === false), shapeIdx, curArrow);
       if (!showPtr) arrowLast.set(player.id, -1);
       if (!pg.giant && cfg.mapCompass !== false) compassLast.set(player.id, curArrow);
-      const ctx = contextLines(player, cfg, `§bPing y${y}`, 0);
+      const ctx = contextLines(player, cfg, `§bPing y${y}`, 0, null, roster && otherPlayersInDim(player, roster));
       const bar = composeBar(ctx, player, tick, pg.giant ? "HR" : code, pg.giant ? "h" : miniView(cfg).code);
-      send(out, player.id, `${prefix}${grid}`, TITLE_OPTS, bar, "Ping");
+      send(out, player.id, tick, `${prefix}${grid}`, TITLE_OPTS, bar, "Ping");
       lastGridTick.set(player.id, tick);
       lastRotTick.set(player.id, tick);
     } catch (e) { warnOnce("ping", e); pings.delete(player.id); return false; }
@@ -220,7 +222,7 @@ function pingTick(player, cfg, tick, view, out) {
   return true;
 }
 
-export function hudTick(player, tick) {
+export function hudTick(player, tick, roster) {
   const id = player.id;
   const cfg = getCfg(player);
   const giant = !!cfg.giantMap;
@@ -239,13 +241,13 @@ export function hudTick(player, tick) {
     if (!menuOpen.has(id)) {
       try {
         const lt = lastTitle.get(id);
-        send(out, id, lt?.text ?? "qolmapOFF", TITLE_OPTS, lt?.bar ?? "");
+        send(out, id, tick, lt?.text ?? "qolmapOFF", TITLE_OPTS, lt?.bar ?? "");
       } catch {}
     }
-  } else if (bl >= 0 && tick % 30 === 0 && !menuOpen.has(id)) {
+  } else if (bl >= 0 && tick - (lastTitle.get(id)?.tick ?? -999) >= 30 && !menuOpen.has(id)) {
     try {
       const lt = lastTitle.get(id);
-      send(out, id, lt?.text ?? "qolmapOFF", TITLE_OPTS, lt?.bar ?? "");
+      send(out, id, tick, lt?.text ?? "qolmapOFF", TITLE_OPTS, lt?.bar ?? "");
     } catch {}
   }
 
@@ -270,20 +272,20 @@ export function hudTick(player, tick) {
   const pg0 = pings.get(id);
   if (pg0 && menuOpen.has(id)) pings.delete(id);
   if (menuOpen.has(id)) {
-    if (shown.delete(id)) blank(out, cfg, id);
+    if (shown.delete(id)) blank(out, tick, id);
     return;
   }
-  if (pingTick(player, cfg, tick, view, out)) return;
+  if (pingTick(player, cfg, tick, view, out, roster)) return;
 
   if (!(cfg.minimap || giant)) {
     lastMode.set(id, mode);
-    clearMapTokens(id);
+    if (shapeLast.get(id) !== -1 || arrowLast.get(id) !== -1 || bezelLast.get(id) !== -1) clearMapTokens(id);
     const bar = composeBar("", player, tick, "TR", "0");
     if (bar) {
       shown.add(id);
-      try { send(out, id, "qolmapOFF", TITLE_OPTS, bar); } catch {}
+      try { send(out, id, tick, "qolmapOFF", TITLE_OPTS, bar); } catch {}
     } else if (shown.delete(id)) {
-      blank(out, cfg, id);
+      blank(out, tick, id);
     }
     return;
   }
@@ -291,17 +293,15 @@ export function hudTick(player, tick) {
   // Dual-speed responsive scheduler:
   //   Priority 1: live full map update within 2 ticks of moving, 4 ticks while filling cold tiles, or 15/30 ticks stationary.
   //   Priority 2: zero-read arrow + animated compass + facing update within 2 ticks of turning!
-  const px = Math.floor(player.location.x);
-  const py = Math.floor(player.location.y);
-  const pz = Math.floor(player.location.z);
+  const loc = player.location;
+  const px = Math.floor(loc.x), py = Math.floor(loc.y), pz = Math.floor(loc.z);
   const dimId = player.dimension?.id ?? "";
   const lp = lastPos.get(id);
   const moved = !lp || lp.x !== px || lp.z !== pz || lp.dim !== dimId || Math.abs(lp.y - py) >= 2;
   const curArrow = arrowIndex(player);
   const prevGrid = lastGridTick.get(id) ?? -999;
   const prevRot = lastRotTick.get(id) ?? -999;
-  const info = mapPrefixAndShape(cfg, giant);
-  const activeShapeIdx = isSlice ? 2 : info.shapeIdx;
+  const activeShapeIdx = isSlice || giant ? 2 : (cfg.mapShape ?? 0);
   const activeStyle = cfg.mapFrameStyle ?? 0;
   const wantBezel = activeStyle >= 3 ? -1 : (giant ? activeStyle : activeShapeIdx * 3 + activeStyle);
   const visualChanged = (shapeLast.get(id) ?? -1) !== (giant ? -1 : activeShapeIdx) ||
@@ -313,24 +313,30 @@ export function hudTick(player, tick) {
 
   const modeChanged = lastMode.get(id) !== mode;
   const dirtyIdiot = idiotDirty(id);
-  const busy = planeBusy(id);
+  const rotationDue = !isSlice && turned && tick - prevRot >= 2;
   const needFull = modeChanged || visualChanged ||
-    (moved && tick - prevGrid >= (giant ? 10 : 2)) ||
-    (busy && tick - prevGrid >= 4) ||
-    (tick - prevGrid >= (giant ? 30 : 15));
+    (moved && tick - prevGrid >= 2) ||
+    (!rotationDue && ((planeBusy(id) && tick - prevGrid >= 4) ||
+      tick - prevGrid >= (giant ? 30 : 15)));
 
   if (!needFull) {
-    if ((dirtyIdiot || (!isSlice && turned && tick - prevRot >= 2)) && lastTitle.has(id)) {
+    const lt = lastTitle.get(id);
+    if ((dirtyIdiot || rotationDue) && lt) {
+      const info = mapPrefixAndShape(cfg, giant);
       const ctxBase = lastCtxBase.get(id) ?? { modeLabel: "", hostiles: 0, detector: null };
       if (!isSlice) setMapTokens(id, cfg, giant, false, info.shapeIdx, curArrow);
-      const ctx = contextLines(player, cfg, ctxBase.modeLabel, ctxBase.hostiles, ctxBase.detector);
+      const ctx = contextLines(player, cfg, ctxBase.modeLabel, ctxBase.hostiles, ctxBase.detector, roster && otherPlayersInDim(player, roster));
       const bar = composeBar(ctx, player, tick, giant ? "HR" : info.code, giant ? "h" : miniView(cfg).code);
       try {
-        send(out, id, lastTitle.get(id).text, TITLE_OPTS, bar);
+        send(out, id, tick, lt.text, TITLE_OPTS, bar);
         if (!isSlice && turned) lastRotTick.set(id, tick);
       } catch (e) { warnOnce("map-rot", e); }
     } else {
       advancePlane(id);
+      // A late subtitle change can shift the keepalive off the grid cadence.
+      if (lt?.persistent && tick - lt.tick >= 30) {
+        try { send(out, id, tick, lt.text, TITLE_OPTS, lt.bar); } catch {}
+      }
     }
     return;
   }
@@ -338,17 +344,24 @@ export function hudTick(player, tick) {
   lastMode.set(id, mode);
   shown.add(id);
   try {
+    const info = mapPrefixAndShape(cfg, giant);
     const pin = giant && mode === "flat" ? cfg.giantLayer : null;
     const shape = isSlice ? "square" : info.shape;
 
+    const needCount = cfg.mapContext !== false;
+    const radar = !isSlice && typeof pin !== "number" && (cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1)) > 0;
+    const others = needCount || radar ? otherPlayersInDim(player, roster) : undefined;
     let res;
     if (isSlice) res = { gridText: renderSlice(player, cfg, view), hostiles: 0, modeLabel: "§6Slice" };
     else if (typeof pin === "number") {
       const grid = renderLayer(player, cfg, pin, view, "Layer", shape);
       if (grid === null) return;
       res = { gridText: grid, hostiles: 0, modeLabel: `§bLayer y${pin}` };
-    } else if (pin === "surface") res = renderMapHud(player, cfg, view, shape);
-    else res = pickView(player, cfg) === "sonar" ? renderSonarHud(player, cfg, tick, view, shape) : renderMapHud(player, cfg, view, shape);
+    } else if (pin !== "surface" && pickView(player, cfg) === "sonar") {
+      res = renderSonarHud(player, cfg, tick, view, shape, others, needCount);
+    } else {
+      res = renderMapHud(player, cfg, view, shape, others, needCount);
+    }
 
     setMapTokens(id, cfg, giant, isSlice, activeShapeIdx, curArrow);
     lastPos.set(id, { x: px, y: py, z: pz, dim: dimId });
@@ -356,8 +369,8 @@ export function hudTick(player, tick) {
     lastRotTick.set(id, tick);
     lastCtxBase.set(id, { modeLabel: res.modeLabel, hostiles: res.hostiles, detector: res.detector });
 
-    const ctx = contextLines(player, cfg, res.modeLabel, res.hostiles, res.detector);
+    const ctx = contextLines(player, cfg, res.modeLabel, res.hostiles, res.detector, others);
     const bar = composeBar(ctx, player, tick, giant ? "HR" : info.code, giant ? "h" : miniView(cfg).code);
-    send(out, id, `${info.prefix}${res.gridText}`, TITLE_OPTS, bar, res.projection ?? (isSlice ? "Slice" : typeof pin === "number" ? "Layer" : "Scanner"));
+    send(out, id, tick, `${info.prefix}${res.gridText}`, TITLE_OPTS, bar, res.projection ?? (isSlice ? "Slice" : typeof pin === "number" ? "Layer" : "Scanner"));
   } catch (e) { warnOnce("map", e); }
 }

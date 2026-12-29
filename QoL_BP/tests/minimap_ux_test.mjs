@@ -14,6 +14,7 @@ const ok = (c, m) => { if (!c) fails++; console.log((c ? "ok   " : "FAIL ") + m)
 
 const M = await import("./scripts/map.js");
 const MA = await import("./scripts/map_atlas.js");
+const MR = await import("./scripts/map_relief.js");
 const MB = await import("./scripts/mobs.js");
 const SN = await import("./scripts/sonar.js");
 const SL = await import("./scripts/slice.js");
@@ -563,6 +564,89 @@ pPin.onScreenDisplay.setTitle = (t, o) => pinTitles.push({ t, o });
 Object.assign(CFG.getCfg(pPin), { giantMap: true, giantLayer: 40, minimap: false, mobHp: 0 });
 HUD.hudTick(pPin, ++system.currentTick);
 ok(!pinTitles.some((x) => String(x.t).includes("null")), "hudTick ignores null incomplete pinned layer instead of sending qolmapHRhnull");
+
+// A stable HUD needs a keepalive, not a duplicate every redraw. Hidden radar
+// and hidden context together have no consumer for a Zoo entity scan.
+const quiet = new World();
+quiet.id = "test:quiet";
+let queries = 0, blocks = 0;
+quiet.getEntities = () => { queries++; return []; };
+quiet.getTopmostBlock = () => { blocks++; return { typeId: "minecraft:grass_block", y: 63 }; };
+quiet.getBlock = () => { blocks++; return { typeId: "minecraft:air", isAir: true }; };
+const still = mkPlayer("quiet", quiet, 0, 0);
+const quietCfg = CFG.getCfg(still);
+Object.assign(quietCfg, { minimap: true, mapView: 1, mapSize: 0, mapZoom: 1, mapCoords: true,
+  mapEntityStyle: 0, mapContext: false, mobHp: 0, idiotMeter: false });
+const sends = [];
+still.onScreenDisplay.setTitle = (text, opts) => sends.push({ text, opts, tick: system.currentTick });
+still.getRotation = () => ({ y: 0 });
+for (let i = 0; i < 100; i++) HUD.hudTick(still, ++system.currentTick, [still]);
+const gaps = sends.slice(1).map((s, i) => s.tick - sends[i].tick).slice(1);
+ok(gaps.length >= 2 && gaps.every(g => g >= 30 && g < 45), "unchanged HUD renews before expiry without duplicate redraws");
+ok(queries === 0, "hidden radar and context skip entity queries");
+quietCfg.mapContext = true;
+still.location.x++;
+HUD.hudTick(still, ++system.currentTick, [still]);
+ok(queries === 1 && sends.at(-1).opts.subtitle.includes("1, 64, 0"), "context re-enables live threat counts and movement updates");
+still.getRotation = () => ({ y: 90 });
+system.currentTick += 15;
+quietCfg.mapView = 0;
+blocks = 0;
+HUD.hudTick(still, system.currentTick, [still]);
+ok(!blocks && sends.at(-1).opts.subtitle.includes("§c§4"), "turn coinciding with auto-view refresh remains read-free");
+ok(hud.qol_bar_tr_0 && !hud.qol_bar_tl_0 && !hud.qol_bar_bl_0 && !hud.qol_bar_br_0,
+  "map-off meter uses its sole emitted corner prefix");
+
+// Zoo cross-rib 2.5D origin stability & pale quartz facade
+const zooRibs = new World();
+zooRibs.id = "test:zoo_ribs";
+zooRibs.getTopmostBlock = ({ x, z }) => ({
+  typeId: x === 0 || z === 0 ? "minecraft:quartz_block" : "minecraft:grass_block",
+  y: x === 0 || z === 0 ? 80 : 64,
+});
+const zooPlayer = mkPlayer("zooribs", zooRibs, 0, 0);
+const zooCfg = { ...cfg, mapView: 1, mapZoom: 1, mapProjection: 0, mapPointer: 2, mapSpawn: false };
+const ribSamples = Array.from({ length: 37 }, (_, r) => Array.from({ length: 37 }, (_, c) => {
+  const rib = c === 18 || r === 18;
+  return { mat: rib ? "white_terracotta" : "grass", y: rib ? 80 : 64, water: false };
+}));
+const ribRelief = MR.paintRelief(ribSamples, 1, true);
+ok(ribRelief.lifts[10][10] === 0 && ribRelief.lifts[18][18] === 0,
+  "5x5 median anchor keeps Zoo floor unlifted when standing on quartz cross rib");
+const zooFrame = settle(zooPlayer.id, () => M.renderMapHud(zooPlayer, zooCfg, M.MINI[0], "square"));
+const zooRows = zooFrame.gridText.split("\n");
+ok(zooRows[10][10] === MA.tileFor("grass") && zooFrame.gridText.includes(MA.FACES.pale[0]) &&
+   !zooFrame.gridText.includes(MA.FACES.brick[0]) && !zooFrame.gridText.includes(MA.FACES.brick[1]),
+  "Zoo quartz ribs render pale stone facades without shifting floor or showing brick");
+
+// Zoo 2-step glass-dome descent (even/odd drop parity + 1-block short grass)
+const dome = new World();
+dome.id = "test:zoo_dome";
+let domeReads = 0;
+dome.base = (x, y, z) => {
+  if (x === 0 && z === 0) return y === 82 ? "minecraft:glass" : y > 64 ? "minecraft:air" : y === 64 ? "minecraft:grass_block" : "minecraft:stone";
+  if (x === 1 && z === 0) return y === 82 ? "minecraft:glass" : y > 65 ? "minecraft:air" : y === 65 ? "minecraft:grass_block" : "minecraft:stone";
+  if (x === 2 && z === 0) return y === 65 ? "minecraft:short_grass" : y === 64 ? "minecraft:grass_block" : y < 64 ? "minecraft:stone" : "minecraft:air";
+  return y < 64 ? "minecraft:stone" : "minecraft:air";
+};
+const domeGetBlock = dome.getBlock.bind(dome);
+dome.getBlock = (pos) => { domeReads++; return domeGetBlock(pos); };
+dome.getTopmostBlock = ({ x, z }) => {
+  const ty = x === 2 ? 65 : 82;
+  return domeGetBlock({ x, y: ty, z });
+};
+const isGrassTile = (ch) => {
+  const code = ch.charCodeAt(0);
+  return code >= MA.MAT_BASE.grass && code <= MA.MAT_BASE.grass + 3;
+};
+const domeCounts = [];
+for (const colX of [0, 1, 2]) {
+  domeReads = 0;
+  const g = settle(dome, () => M.terrainGrid(dome, 65, 1, 1, colX, 0, 1));
+  domeCounts.push({ colX, reads: domeReads, grass: isGrassTile(g[0][0][1]) });
+}
+ok(domeCounts.every((d) => d.grass) && domeCounts[0].reads <= 13 && domeCounts[1].reads <= 13 && domeCounts[2].reads <= 2,
+  `2-step glass descent resolves exact grass (reads: ${domeCounts.map((d) => `${d.colX}=${d.reads}`).join(", ")})`);
 
 const diagJson = JSON.parse(PD.formatPackDiagJson(pl));
 ok(diagJson.hud.projection === "2.5D" && diagJson.hud.shape === "Round" && diagJson.hud.frameStyle === "White HUD" &&

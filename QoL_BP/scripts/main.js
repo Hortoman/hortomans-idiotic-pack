@@ -85,8 +85,9 @@ system.runInterval(() => {
   try { idiotsTick(tick); } catch (e) { warnOnce("idiotsTick", e); }
   try { zooTick(tick); } catch (e) { warnOnce("zooTick", e); }
   try { spawnsTick(tick); } catch (e) { warnOnce("spawnsTick", e); }
-  for (const p of world.getAllPlayers()) {
-    try { hudTick(p, tick); } catch (e) { warnOnce("hud", e); }
+  const players = world.getAllPlayers();
+  for (const p of players) {
+    try { hudTick(p, tick, players); } catch (e) { warnOnce("hud", e); }
     try { extrasTick(p, tick); } catch (e) { warnOnce("extras", e); }
     try { gestureTick(p, tick); } catch (e) { warnOnce("gestures", e); }
     try { autoToolTick(p, tick); } catch (e) { warnOnce("autoToolTick", e); }

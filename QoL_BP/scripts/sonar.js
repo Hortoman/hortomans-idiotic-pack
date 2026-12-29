@@ -1,6 +1,7 @@
+import { tileCell } from "./map_relief.js";
 import { samplePlane, forgetPlane } from "./map_work.js";
-import { miniView, bearingText, stampPlayer, maskShape, insideShape, shapeName, otherPlayersInDim, gridToText } from "./map.js";
-import { nearbyMobs, drawMobIcons, countHostiles } from "./mobs.js";
+import { miniView, bearingText, stampPlayer, maskShape, insideShape, shapeName, otherPlayersInDim, radarMobs, gridToText } from "./map.js";
+import { drawMobIcons, countHostiles } from "./mobs.js";
 import { isPassThrough } from "./util.js";
 import { SONAR } from "./map_atlas.js";
 
@@ -34,9 +35,11 @@ const POI_META = {
 };
 
 const S = 0, O = 1, STEP = 2, VOID = 3, WATER = 4, LAVA = 5, UNK = 6;
+const UNKNOWN_CELL = { k: UNK };
 const WET = /kelp|seagrass|bubble_column/;
 const tierCache = new Map();
 const clsCache = new Map();
+const poiCache = new Map();
 
 
 function kind(b) {
@@ -78,6 +81,15 @@ export function oreClass(id) {
 }
 
 export function poiClass(id) {
+  let poi = poiCache.get(id);
+  if (poi === undefined) {
+    poi = classifyPoi(id);
+    poiCache.set(id, poi);
+  }
+  return poi;
+}
+
+function classifyPoi(id) {
   const s = String(id ?? "").replace("minecraft:", "");
   if (s === "chest" || s === "trapped_chest" || s === "barrel" || s === "ender_chest") return "chest";
   if (s === "mob_spawner" || s === "trial_spawner") return "spawner";
@@ -89,22 +101,31 @@ export function poiClass(id) {
 // ticks, not native Block objects. Near cells are ready before the deeper sweep.
 function inspect(dim, x, y, z, full) {
   const hits = [];
-  const levels = new Map();
+  let seen = 0, wet = 0, firstWater;
   function at(dy) {
-    if (levels.has(dy)) return levels.get(dy);
     const k = probe(dim, x, y + dy, z, hits);
-    levels.set(dy, k);
+    const bit = dy >= BELOW && dy <= ABOVE ? 1 << (dy - BELOW) : 0;
+    seen |= bit;
+    if (k === WATER) {
+      wet |= bit;
+      firstWater ??= dy;
+    }
     return k;
+  }
+  // Body/head/floor/void probes are distinct. Only water depth can revisit
+  // one, and it needs just the wet bit, not a per-column map of block kinds.
+  function waterAt(dy) {
+    const bit = dy >= BELOW && dy <= ABOVE ? 1 << (dy - BELOW) : 0;
+    return seen & bit ? (wet & bit) !== 0 : at(dy) === WATER;
   }
   const body = at(0);
   let k = body, depth = 1;
   if (full && body !== UNK) {
     const head = at(1), floor = at(-1), ceil = at(2);
-    const stack = [floor, body, head, ceil];
-    if (stack.includes(LAVA)) k = LAVA;
-    else if (stack.includes(WATER)) k = WATER;
+    if (floor === LAVA || body === LAVA || head === LAVA || ceil === LAVA) k = LAVA;
+    else if (wet) k = WATER;
     else if (head === S || body === S && ceil !== O) k = S;
-    else if (stack.includes(UNK)) k = UNK;
+    else if (floor === UNK || head === UNK || ceil === UNK) k = UNK;
     else if (body === S) k = STEP;
     else if (floor === O) {
       k = VOID;
@@ -115,13 +136,10 @@ function inspect(dim, x, y, z, full) {
     }
   }
   if (k === WATER) {
-    let start = 0;
-    for (const [dy, level] of levels) if (level === WATER) { start = dy; break; }
-    for (let i = start + 1; depth < 7 && at(i) === WATER; i++) depth++;
-    for (let i = start - 1; depth < 7 && at(i) === WATER; i--) depth++;
+    const start = firstWater;
+    for (let i = start + 1; depth < 7 && waterAt(i); i++) depth++;
+    for (let i = start - 1; depth < 7 && waterAt(i); i--) depth++;
   }
-  let seen = 0;
-  for (const dy of levels.keys()) if (dy >= BELOW && dy <= ABOVE) seen |= 1 << (dy - BELOW);
   return { k, depth, seen, hits };
 }
 
@@ -155,6 +173,7 @@ function waterTile(depth) {
 }
 
 function mergeHits(grid, hazardMask, hits, py, marks, locate) {
+  if (!hits.length) return;
   const width = grid[0]?.length ?? 0;
   const best = new Map();
   for (const h of hits) {
@@ -205,7 +224,7 @@ export function pickDetector(hits, px, py, pz) {
     dir: b.dist ? b.dir : "", dy, vArrow };
 }
 
-export function renderSonarHud(player, cfg, tick, view, shape = "circle") {
+export function renderSonarHud(player, cfg, tick, view, shape = "circle", others, needCount = true) {
   const dim = player.dimension;
   const px = Math.floor(player.location.x);
   const py = Math.floor(player.location.y);
@@ -219,11 +238,12 @@ export function renderSonarHud(player, cfg, tick, view, shape = "circle") {
   const skip = activeShape === "square" ? null : (c, r) => !insideShape(c - hc, r - hr, hc, hr, activeShape);
   const job = samplePlane(player.id, dim, {
     kind, key: [kind, activeShape, cols, rows, px, pz].join("/"), cols, rows,
-    ttl: RESCAN, refresh: 30, skip,
+    ttl: RESCAN, refresh: 30, skip, shape: activeShape, stride: 1,
     position: (c, r) => [px + c - hc, pz + r - hr],
     read: (reader, x, z) => inspect(reader, x, py, z, full),
     retain: (cell, old) => {
       // Keep deep finds stable until their own depth band is resampled.
+      if (!old.hits.length && !old.pending?.length) return;
       cell.pending = [...old.hits, ...(old.pending ?? [])].filter(h =>
         !(cell.seen & (1 << (h.y - py - BELOW))));
     },
@@ -237,8 +257,8 @@ export function renderSonarHud(player, cfg, tick, view, shape = "circle") {
   const hits = [];
   const raw = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => {
     const cell = job.cells[r * cols + c]?.value;
-    if (!cell) return { k: UNK };
-    if (insideShape(c - hc, r - hr, hc, hr, activeShape)) {
+    if (!cell) return UNKNOWN_CELL;
+    if (cell.pending || cell.hits.length) {
       if (cell.pending) hits.push(...cell.pending);
       for (const h of cell.hits) if (h.y >= py + BELOW && h.y <= py + ABOVE) hits.push(h);
     }
@@ -266,7 +286,7 @@ export function renderSonarHud(player, cfg, tick, view, shape = "circle") {
       else if (cell.k === STEP) g = SONAR.open_step;
       else if (cell.k === O) g = SONAR.open_level;
       else g = wallTile(isCarved, r, c);
-      row.push([null, g]);
+      row.push(tileCell(g));
       hrow.push(haz);
     }
     grid.push(row);
@@ -275,13 +295,10 @@ export function renderSonarHud(player, cfg, tick, view, shape = "circle") {
 
   mergeHits(grid, hazardMask, hits, py, cfg.oreArrows !== false, (h) => [h.z - pz + hr, h.x - px + hc]);
   stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape);
-  const mobs = nearbyMobs(player, Math.max(Math.max(hc, hr) * 1.45, 64));
-  const seenIds = new Set(mobs.map((e) => e.id));
-  for (const op of otherPlayersInDim(player)) {
-    if (!seenIds.has(op.id)) { mobs.push(op); seenIds.add(op.id); }
-  }
-  const hostiles = countHostiles(mobs);
   const entityStyle = cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1);
+  const mobs = entityStyle > 0 || needCount
+    ? radarMobs(player, Math.max(Math.max(hc, hr) * 1.45, 64), others ?? otherPlayersInDim(player)) : null;
+  const hostiles = needCount ? countHostiles(mobs) : 0;
   if (entityStyle > 0) {
     drawMobIcons(grid, mobs, (e) => {
       const l = e.location;
@@ -323,7 +340,7 @@ export function renderLayer(player, cfg, y, view, label = "Layer", shape = "squa
   const kind = "layer:" + y;
   const skip = activeShape === "square" ? null : (c, r) => !insideShape(c - hc, r - hr, hc, hr, activeShape);
   const job = samplePlane(player.id, dim, {
-    kind, key: [kind, activeShape, cols, rows, px, pz].join("/"), cols, rows, ttl: 30, refresh: 30, skip,
+    kind, key: [kind, activeShape, cols, rows, px, pz].join("/"), cols, rows, ttl: 30, refresh: 30, skip, shape: activeShape, stride: 1,
     position: (c, r) => [px + c - hc, pz + r - hr],
     read: (reader, x, z) => {
       const found = [];
@@ -335,7 +352,7 @@ export function renderLayer(player, cfg, y, view, label = "Layer", shape = "squa
   // Ping consumes whole planes, never advance Y because a partial frame was requested.
   if (label === "Ping" && !job.done) return null;
   const raw = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) =>
-    job.cells[r * cols + c]?.value ?? { k: UNK }));
+    job.cells[r * cols + c]?.value ?? UNKNOWN_CELL));
 
   const isOpen = (rr, cc) => { const x = raw[rr]?.[cc]; return !!x && (x.k === O || x.k === WATER || x.k === LAVA); };
   const grid = [];
@@ -351,7 +368,7 @@ export function renderLayer(player, cfg, y, view, label = "Layer", shape = "squa
       else if (cell.k === "ORE") g = SONAR.ore[cell.cls][0];
       else if (cell.k === O) g = SONAR.open_level;
       else g = wallTile(isOpen, r, c);
-      row.push([null, g]);
+      row.push(tileCell(g));
     }
     grid.push(row);
   }

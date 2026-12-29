@@ -1,15 +1,27 @@
 // North is up. Project the height field toward the north, paint far to near,
 // joining each exposed south edge to the next top. The anchor plane is the
-// center sample, not player Y (jumping must not move the whole landscape).
+// local 5x5 center median, not player Y or a single overhead rib.
 import { tileFor, WATER_TILES, SONAR, FACES } from "./map_atlas.js";
+
+// Renderers replace whole cells when overlaying icons. Share immutable tile
+// pairs across frames instead of allocating two pairs per terrain pixel.
+const tiles = new Map();
+export function tileCell(glyph) {
+  let cell = tiles.get(glyph);
+  if (!cell) {
+    cell = Object.freeze([null, glyph]);
+    tiles.set(glyph, cell);
+  }
+  return cell;
+}
 
 const clamp = (n, limit) => Math.max(-limit, Math.min(limit, n));
 
 function facade(mat) {
   if (mat.startsWith("roof")) return "timber";
   if (mat.startsWith("leaves")) return "canopy";
+  if (mat === "white_terracotta" || mat === "sand" || mat === "snow" || mat === "ice") return "pale";
   if (mat.includes("terracotta") || mat === "red_sand") return "brick";
-  if (mat === "sand" || mat === "snow" || mat === "ice") return "pale";
   if (/^(grass|moss|podzol|dirt|path|farmland|mud|mycelium)$/.test(mat)) return "earth";
   return "rock";
 }
@@ -17,7 +29,14 @@ function facade(mat) {
 export function paintRelief(samples, zoom, raised) {
   const rows = samples.length, cols = samples[0].length;
   const hr = rows >> 1, hc = cols >> 1;
-  const origin = samples[hr][hc]?.y;
+  const ys = [];
+  for (let r = Math.max(0, hr - 2); r <= Math.min(rows - 1, hr + 2); r++) {
+    for (let c = Math.max(0, hc - 2); c <= Math.min(cols - 1, hc + 2); c++) {
+      const y = samples[r][c]?.y;
+      if (y != null) ys.push(y);
+    }
+  }
+  const origin = ys.length ? ys.sort((a, b) => a - b)[ys.length >> 1] : null;
   const limit = zoom === 1 ? 4 : 2;
   const lifts = samples.map((row, r) => row.map((s, c) => {
     if (!raised || !s || origin == null) return 0;
@@ -26,7 +45,7 @@ export function paintRelief(samples, zoom, raised) {
     const step = zoom === 1 ? 2 : 3;
     return clamp(Math.round((s.y - origin) / step), cap);
   }));
-  const grid = Array.from({ length: rows }, () => Array.from({ length: cols }, () => [null, SONAR.unknown]));
+  const grid = Array.from({ length: rows }, () => new Array(cols).fill(tileCell(SONAR.unknown)));
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const s = samples[r][c];
     if (!s) continue;
@@ -45,14 +64,14 @@ export function paintRelief(samples, zoom, raised) {
     }
     const row = r - lifts[r][c];
     const top = s.water ? WATER_TILES[clamp((s.depth || 1) - 1, 7)] : tileFor(s.mat, shade);
-    grid[row][c] = [null, top];
+    grid[row][c] = tileCell(top);
     if (r + 1 >= rows) continue;
     const end = r + 1 - lifts[r + 1][c];
     if (end <= row + 1) continue;
     // Wood decks use plain courses; reserve window details for roofs.
     const face = s.mat.startsWith("wood") ? [tileFor(s.mat, 2), tileFor(s.mat, 3)] : FACES[facade(s.mat)];
     for (let y = row + 1; y < end; y++) {
-      grid[y][c] = [null, s.water || s.mat === "lava" ? top : face[y === end - 1 ? 1 : 0]];
+      grid[y][c] = tileCell(s.water || s.mat === "lava" ? top : face[y === end - 1 ? 1 : 0]);
     }
   }
   return { grid, lifts };

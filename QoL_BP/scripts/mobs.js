@@ -92,7 +92,10 @@ export function nearbyMobs(player, range, max = 48) {
   try {
     for (const e of player.dimension.getEntities({ location: player.location, maxDistance: range })) {
       if (e.id === player.id) continue;
-      try { if (!e.getComponent("minecraft:health")) continue; } catch { continue; }
+      try {
+        // Presence is sufficient; avoid materializing a native health wrapper.
+        if (!(e.hasComponent ? e.hasComponent("minecraft:health") : e.getComponent("minecraft:health"))) continue;
+      } catch { continue; }
       out.push(e);
       if (out.length >= max) break;
     }
@@ -119,7 +122,18 @@ export function drawMobs(grid, mobs, place, view = "top", glyph = "█") {
   }
 }
 
+const passiveClasses = new Map(), hostileClasses = new Map();
 export function radarClassOf(typeId, evil) {
+  const classes = evil ? hostileClasses : passiveClasses;
+  let cls = classes.get(typeId);
+  if (!cls) {
+    cls = Object.freeze(classify(typeId, evil));
+    classes.set(typeId, cls);
+  }
+  return cls;
+}
+
+function classify(typeId, evil) {
   const raw = String(typeId ?? "");
   const isPack = raw.startsWith("qol:");
   const s = raw.replace(/^(minecraft|qol):/, "");

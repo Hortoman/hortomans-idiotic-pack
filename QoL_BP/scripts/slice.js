@@ -1,3 +1,4 @@
+import { tileCell } from "./map_relief.js";
 import { miniView, materialOf, gridToText } from "./map.js";
 import { samplePlane } from "./map_work.js";
 import { wallTile, oreTier, oreClass, poiClass, TIER_COLOR, oreGlyph } from "./sonar.js";
@@ -13,6 +14,7 @@ export const NAMES = ["S", "W", "N", "E"];
 
 const ORE = TIER_COLOR;
 const STONE = "§7", BROWN = "§n", SAND = "§h", GRASS = "§q", LEAF = "§2";
+const UNKNOWN_CELL = { t: "unk" };
 const AIR = ["§0", "█"];
 const LAVA = ["§4", "█"];
 const UNKNOWN = ["§8", "█"];
@@ -90,15 +92,14 @@ export function renderSlice(player, cfg, view) {
   try { yaw = ((player.getRotation().y % 360) + 360) % 360; } catch {}
   const [fx, fz] = FWD[Math.round(yaw / 90) % 4];
 
-  const tops = new Map();
-  const water = new Map();
+  let tops, water;
   const job = samplePlane(player.id, dim, {
     kind: "slice", key: ["slice", cols, rows, px, py, pz, fx, fz].join("/"),
     cols, rows, ttl: 30, refresh: 10,
     position: (c, r) => [px + fx * (hc - c), pz + fz * (hc - c), py + hr - r],
     invalidate: (x, z) => {
-      tops.delete(x + "," + z);
-      water.delete(x + "," + z);
+      tops?.delete(x + "," + z);
+      water?.delete(x + "," + z);
     },
     read: (reader, x, z, y) => {
       try {
@@ -108,6 +109,7 @@ export function renderSlice(player, cfg, view) {
         if (b.isLiquid || /kelp|seagrass|bubble_column/.test(id)) {
           if (/lava/.test(id)) return { t: "lava" };
           const key = x + "," + z;
+          water ??= new Map();
           let info = water.get(key);
           if (!info || y > info.top || y < info.bottom - 1) {
             let top = y, open = false;
@@ -131,6 +133,7 @@ export function renderSlice(player, cfg, view) {
         if (cls >= 0) return { t: "ore", cls };
         if (b.isAir || isPassThrough(id) || b.isSolid === false && !paint(id).soft) {
           const key = x + "," + z;
+          tops ??= new Map();
           if (!tops.has(key)) {
             const tb = reader.getTopmostBlock({ x, z });
             tops.set(key, tb?.y ?? tb?.location?.y ?? -Infinity);
@@ -143,7 +146,7 @@ export function renderSlice(player, cfg, view) {
     },
   });
   const raw = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) =>
-    job.cells[r * cols + c]?.value ?? { t: "unk" }));
+    job.cells[r * cols + c]?.value ?? UNKNOWN_CELL));
 
   // Pass 2: convert to true-color E2 tiles with Terraria cyan-rimmed underground walls
   const isCaveAir = (rr, cc) => { const x = raw[rr]?.[cc]; return !!x && (x.t === "cave" || x.t === "lava" || x.t === "water"); };
@@ -166,7 +169,7 @@ export function renderSlice(player, cfg, view) {
         const topAir = raw[r - 1]?.[c]?.t === "sky";
         g = tileFor(s.mat, topAir ? 0 : 1);
       }
-      row.push([null, g]);
+      row.push(tileCell(g));
     }
     grid.push(row);
   }
