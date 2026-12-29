@@ -324,7 +324,7 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 ![the fossil Baryonyx of the zoo, moments of its moves](tools/baryonyx/fossil/pictures/moves.png)
 
-![the zoo from above, before the wings were sorted](images/zoo_map.png)
+![the whole zoo from above, drawn from the build plan of 2.67.0, not an in-game screenshot](images/zoo_map.png)
 
 **The museum (2.67.0, untested).** Four wings under glass-roofed domes: large animals east, medium north and south, small west, families side by side. Each exhibit reaches the dome, with one glass front to the hallway, its animal's biome and every size of it; nothing in there hurts anybody. Under each **sign**, a **button** gives you a tame one at the museum's centre (the last one leaves; what cannot be tamed comes harmless). **Basement** (stairs east of the hub): aliens, astronauts, idiot, rock troll, lurkers. Waterways end on the island, and the Nether ground beyond it has a brick rim against its lava.
 
