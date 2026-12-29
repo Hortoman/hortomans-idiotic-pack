@@ -155,7 +155,7 @@ export function groupedMobs(mobs = ZOO.mobs) {
       short: m.id.replace(/^qol:/, ""),
       title: m.name,
       sub: mobSubtitle(m, m.id.replace(/^qol:/, "")),
-      icon: mobIcon(m.id),
+      icon: m.icon || mobIcon(m.id),
       spawn: (p) => spawnEntityById(p, m.id),
     })),
     {

@@ -1111,6 +1111,79 @@ ok(z3Menu?.buttons?.some((b) => b.includes("Engine: 2.5D") && b.includes("2.5D D
   ok(card.includes("Perf:") && card.includes("UI Caps:") && card.includes("Spawns:") && card.includes("Zoo:") &&
      loggedDiag.startsWith("[QOL_DIAG_JSON] ") && JSON.parse(loggedDiag.slice(16)).v === 2,
     "UI Lab v2: formatPackDiagCard & logPackDiagJson export Android telemetry cleanly");
+
+  // Hardened literal server_form.json wrappers (zero $dims/$size variable propagation through scrolling_panel)
+  const sfRaw = readFileSync(`${RP}/ui/server_form.json`, "utf8");
+  const literalGridsOk =
+    !sfRaw.includes("$qol_grid_dims") && !sfRaw.includes("$qol_grid_size") &&
+    !sfRaw.includes("$qol_codex_dims") && !sfRaw.includes("$qol_codex_size") &&
+    [2, 3, 4, 5, 6].every((n) => {
+      const gc = sf[`qol_grid_content_${n}`]?.controls?.[2]?.cards_grid;
+      const gp = sf[`qol_grid_panel_${n}`];
+      const lf = sf.long_form?.controls?.find((c) => Object.keys(c)[0].startsWith(`qol_grid_${n}@`));
+      return JSON.stringify(gc?.grid_dimensions) === `[2,${n}]` &&
+        JSON.stringify(gc?.size) === `["100%",${n * 48}]` &&
+        JSON.stringify(gp).includes(`server_form.qol_grid_content_${n}`) &&
+        lf && Object.values(lf)[0].$child_control === `server_form.qol_grid_panel_${n}`;
+    }) &&
+    [2, 3, 4, 5, 6, 7, 8].every((n) => {
+      const cc = sf[`qol_codex_content_${n}`]?.controls?.[2]?.codex_grid;
+      const cp = sf[`qol_codex_panel_${n}`];
+      const lf = sf.long_form?.controls?.find((c) => Object.keys(c)[0].startsWith(`qol_codex_${n}@`));
+      return JSON.stringify(cc?.grid_dimensions) === `[4,${n}]` &&
+        JSON.stringify(cc?.size) === `["100%",${n * 60}]` &&
+        JSON.stringify(cp).includes(`server_form.qol_codex_content_${n}`) &&
+        lf && Object.values(lf)[0].$child_control === `server_form.qol_codex_panel_${n}`;
+    });
+  ok(literalGridsOk, "UI Lab v2.1: server_form.json uses literal qol_grid_panel_2..6 & qol_codex_panel_2..8 wrappers");
+
+  // Merge-readiness: groupedMobs honors custom m.icon from zoo_data.js (v2.64.0+ / fossil Baryonyx portraits)
+  const customMobGroup = MENU.groupedMobs([{ id: "qol:alien_cat", name: "Alien Cat", icon: "textures/ui/tome/alien_cat" }]);
+  const customMob = customMobGroup.flatMap((f) => f.items).find((it) => it.id === "qol:alien_cat");
+  ok(customMob?.icon === "textures/ui/tome/alien_cat", "UI Lab v2.1: groupedMobs honors custom m.icon portrait path");
+
+  // Scanner stair-step deep-ore pass uses calm read budget (<=220 reads/tick) and matches a fresh scan
+  const MW2 = await import("./scripts/map_work.js");
+  let stReads = 0;
+  const stWorld = {
+    id: "test:stairs_calm",
+    heightRange: { min: 0, max: 128 },
+    getBlock({ x, y, z }) {
+      stReads++;
+      if ((x + 2 * z) % 7 === 0 && y > 8) return { typeId: "minecraft:air", isAir: true };
+      if ((x * 7 + y * 5 + z * 3) % 41 === 0) return { typeId: "minecraft:iron_ore" };
+      return { typeId: "minecraft:stone" };
+    },
+    getTopmostBlock() { stReads++; return { typeId: "minecraft:stone", y: 64 }; },
+    getEntities() { return []; },
+  };
+  const stP = mkPlayer("st_calm", stWorld, 0.5, 0.5);
+  const stCfg = { ...CFG.getCfg(stP), mapView: 2, mapShape: 0, mapPointer: 0, mapEntityStyle: 0, mapContext: false };
+  stP.location = { x: 0.5, y: 24, z: 0.5 };
+  const stScan = () => SN.renderSonarHud(stP, stCfg, system.currentTick, M.MINI[0], "circle", [], false).gridText;
+  stScan();
+  for (let i = 0; i < 60; i++) { system.currentTick++; if (!MW2.advancePlane("st_calm")) break; }
+  // Step up one stair block: pass 0 outlines quickly, then pass 1 deep-ore scan paces calmly!
+  stP.location = { x: 1.5, y: 25, z: 0.5 };
+  system.currentTick++;
+  stReads = 0;
+  stScan();
+  const detailTicks = [];
+  for (let i = 0; i < 40; i++) {
+    system.currentTick++;
+    stReads = 0;
+    const busy = MW2.advancePlane("st_calm");
+    if (!busy) break;
+    if (stReads > 0) detailTicks.push(stReads);
+  }
+  const stWarm = stScan();
+  MW2.resetPlanes();
+  stScan();
+  for (let i = 0; i < 60; i++) { system.currentTick++; if (!MW2.advancePlane("st_calm")) break; }
+  const stFresh = stScan();
+  const calmTail = detailTicks.slice(2);
+  ok(stWarm === stFresh && calmTail.length >= 4 && calmTail.every((r) => r <= 220),
+    `UI Lab v2.1: Scanner stair detail pass stays calm (ticks=${detailTicks.join(",")}) & matches fresh scan`);
 }
 
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");

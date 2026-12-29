@@ -151,6 +151,7 @@ function planDetail(job) {
   for (let k = 0; k < order.length; k++) if (flags[order[k]] === PENDING && ticks[order[k]] !== NONE) todo.push(order[k]);
   job.pass = 1;
   job.cursor = 0;
+  if (job.detailCalm) job.calm = true;
 }
 
 export function advancePlane(id) {

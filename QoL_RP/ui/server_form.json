@@ -61,7 +61,6 @@
       },
       {
         "qol_grid_2@server_form.qol_grid_dialog": {
-          "$qol_grid_tag": "§q§2",
           "bindings": [
             {
               "binding_name": "#title_text"
@@ -72,19 +71,11 @@
               "target_property_name": "#visible"
             }
           ],
-          "$qol_grid_dims": [
-            2,
-            2
-          ],
-          "$qol_grid_size": [
-            "100%",
-            96
-          ]
+          "$child_control": "server_form.qol_grid_panel_2"
         }
       },
       {
         "qol_grid_3@server_form.qol_grid_dialog": {
-          "$qol_grid_tag": "§q§3",
           "bindings": [
             {
               "binding_name": "#title_text"
@@ -95,19 +86,11 @@
               "target_property_name": "#visible"
             }
           ],
-          "$qol_grid_dims": [
-            2,
-            3
-          ],
-          "$qol_grid_size": [
-            "100%",
-            144
-          ]
+          "$child_control": "server_form.qol_grid_panel_3"
         }
       },
       {
         "qol_grid_4@server_form.qol_grid_dialog": {
-          "$qol_grid_tag": "§q§4",
           "bindings": [
             {
               "binding_name": "#title_text"
@@ -118,19 +101,11 @@
               "target_property_name": "#visible"
             }
           ],
-          "$qol_grid_dims": [
-            2,
-            4
-          ],
-          "$qol_grid_size": [
-            "100%",
-            192
-          ]
+          "$child_control": "server_form.qol_grid_panel_4"
         }
       },
       {
         "qol_grid_5@server_form.qol_grid_dialog": {
-          "$qol_grid_tag": "§q§5",
           "bindings": [
             {
               "binding_name": "#title_text"
@@ -141,19 +116,11 @@
               "target_property_name": "#visible"
             }
           ],
-          "$qol_grid_dims": [
-            2,
-            5
-          ],
-          "$qol_grid_size": [
-            "100%",
-            240
-          ]
+          "$child_control": "server_form.qol_grid_panel_5"
         }
       },
       {
         "qol_grid_6@server_form.qol_grid_dialog": {
-          "$qol_grid_tag": "§q§6",
           "bindings": [
             {
               "binding_name": "#title_text"
@@ -164,19 +131,11 @@
               "target_property_name": "#visible"
             }
           ],
-          "$qol_grid_dims": [
-            2,
-            6
-          ],
-          "$qol_grid_size": [
-            "100%",
-            288
-          ]
+          "$child_control": "server_form.qol_grid_panel_6"
         }
       },
       {
         "qol_codex_2@server_form.qol_codex_dialog": {
-          "$qol_codex_tag": "§q§m2",
           "bindings": [
             {
               "binding_name": "#title_text"
@@ -187,19 +146,11 @@
               "target_property_name": "#visible"
             }
           ],
-          "$qol_codex_dims": [
-            4,
-            2
-          ],
-          "$qol_codex_size": [
-            "100%",
-            120
-          ]
+          "$child_control": "server_form.qol_codex_panel_2"
         }
       },
       {
         "qol_codex_3@server_form.qol_codex_dialog": {
-          "$qol_codex_tag": "§q§m3",
           "bindings": [
             {
               "binding_name": "#title_text"
@@ -210,19 +161,11 @@
               "target_property_name": "#visible"
             }
           ],
-          "$qol_codex_dims": [
-            4,
-            3
-          ],
-          "$qol_codex_size": [
-            "100%",
-            180
-          ]
+          "$child_control": "server_form.qol_codex_panel_3"
         }
       },
       {
         "qol_codex_4@server_form.qol_codex_dialog": {
-          "$qol_codex_tag": "§q§m4",
           "bindings": [
             {
               "binding_name": "#title_text"
@@ -233,19 +176,11 @@
               "target_property_name": "#visible"
             }
           ],
-          "$qol_codex_dims": [
-            4,
-            4
-          ],
-          "$qol_codex_size": [
-            "100%",
-            240
-          ]
+          "$child_control": "server_form.qol_codex_panel_4"
         }
       },
       {
         "qol_codex_5@server_form.qol_codex_dialog": {
-          "$qol_codex_tag": "§q§m5",
           "bindings": [
             {
               "binding_name": "#title_text"
@@ -256,19 +191,11 @@
               "target_property_name": "#visible"
             }
           ],
-          "$qol_codex_dims": [
-            4,
-            5
-          ],
-          "$qol_codex_size": [
-            "100%",
-            300
-          ]
+          "$child_control": "server_form.qol_codex_panel_5"
         }
       },
       {
         "qol_codex_6@server_form.qol_codex_dialog": {
-          "$qol_codex_tag": "§q§m6",
           "bindings": [
             {
               "binding_name": "#title_text"
@@ -279,19 +206,11 @@
               "target_property_name": "#visible"
             }
           ],
-          "$qol_codex_dims": [
-            4,
-            6
-          ],
-          "$qol_codex_size": [
-            "100%",
-            360
-          ]
+          "$child_control": "server_form.qol_codex_panel_6"
         }
       },
       {
         "qol_codex_7@server_form.qol_codex_dialog": {
-          "$qol_codex_tag": "§q§m7",
           "bindings": [
             {
               "binding_name": "#title_text"
@@ -302,19 +221,11 @@
               "target_property_name": "#visible"
             }
           ],
-          "$qol_codex_dims": [
-            4,
-            7
-          ],
-          "$qol_codex_size": [
-            "100%",
-            420
-          ]
+          "$child_control": "server_form.qol_codex_panel_7"
         }
       },
       {
         "qol_codex_8@server_form.qol_codex_dialog": {
-          "$qol_codex_tag": "§q§m8",
           "bindings": [
             {
               "binding_name": "#title_text"
@@ -325,14 +236,7 @@
               "target_property_name": "#visible"
             }
           ],
-          "$qol_codex_dims": [
-            4,
-            8
-          ],
-          "$qol_codex_size": [
-            "100%",
-            480
-          ]
+          "$child_control": "server_form.qol_codex_panel_8"
         }
       },
       {
@@ -859,14 +763,6 @@
       "@server_form.qol_anim_fade"
     ],
     "layer": 2,
-    "$qol_grid_dims|default": [
-      2,
-      2
-    ],
-    "$qol_grid_size|default": [
-      "100%",
-      96
-    ],
     "$use_custom_title_control": true,
     "$custom_title_label": "server_form.qol_grid_title_label"
   },
@@ -1002,8 +898,14 @@
       {
         "cards_grid": {
           "type": "grid",
-          "size": "$qol_grid_size",
-          "grid_dimensions": "$qol_grid_dims",
+          "size": [
+            "100%",
+            96
+          ],
+          "grid_dimensions": [
+            2,
+            2
+          ],
           "collection_name": "form_buttons",
           "grid_item_template": "server_form.qol_grid_card",
           "layer": 2
@@ -1252,14 +1154,6 @@
       "@server_form.qol_anim_fade"
     ],
     "layer": 2,
-    "$qol_codex_dims|default": [
-      4,
-      2
-    ],
-    "$qol_codex_size|default": [
-      "100%",
-      120
-    ],
     "$use_custom_title_control": true,
     "$custom_title_label": "server_form.qol_codex_title_label"
   },
@@ -1392,8 +1286,14 @@
       {
         "codex_grid": {
           "type": "grid",
-          "size": "$qol_codex_size",
-          "grid_dimensions": "$qol_codex_dims",
+          "size": [
+            "100%",
+            120
+          ],
+          "grid_dimensions": [
+            4,
+            2
+          ],
           "collection_name": "form_buttons",
           "grid_item_template": "server_form.qol_codex_card",
           "layer": 2
@@ -2802,6 +2702,1749 @@
             }
           ]
         }
+      }
+    ]
+  },
+  "qol_grid_content_2": {
+    "type": "stack_panel",
+    "size": [
+      "100% - 4px",
+      "100%c"
+    ],
+    "orientation": "vertical",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "header_label_panel": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%c"
+          ],
+          "controls": [
+            {
+              "main_label": {
+                "type": "label",
+                "offset": [
+                  2,
+                  2
+                ],
+                "color": [
+                  0.92,
+                  0.95,
+                  0.98
+                ],
+                "size": [
+                  "100% - 4px",
+                  "default"
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "#form_text",
+                "bindings": [
+                  {
+                    "binding_name": "#form_text"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "padding": {
+          "type": "panel",
+          "size": [
+            "100%",
+            4
+          ]
+        }
+      },
+      {
+        "cards_grid": {
+          "type": "grid",
+          "size": [
+            "100%",
+            96
+          ],
+          "grid_dimensions": [
+            2,
+            2
+          ],
+          "collection_name": "form_buttons",
+          "grid_item_template": "server_form.qol_grid_card",
+          "layer": 2
+        }
+      }
+    ]
+  },
+  "qol_grid_panel_2": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "chrome_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_dialog_bg",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "layer": 0
+        }
+      },
+      {
+        "tabs_bar@server_form.qol_tabs_stack": {}
+      },
+      {
+        "grid_scroll_wrap": {
+          "type": "panel",
+          "size": [
+            "100% - 8px",
+            "100% - 62px"
+          ],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "offset": [
+            0,
+            30
+          ],
+          "layer": 2,
+          "controls": [
+            {
+              "scrolling_panel@common.scrolling_panel": {
+                "anchor_to": "top_left",
+                "anchor_from": "top_left",
+                "$show_background": false,
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "$scrolling_content": "server_form.qol_grid_content_2",
+                "$scroll_size": [
+                  5,
+                  "100% - 4px"
+                ],
+                "$scrolling_pane_size": [
+                  "100% - 4px",
+                  "100% - 2px"
+                ],
+                "$scrolling_pane_offset": [
+                  2,
+                  0
+                ],
+                "$scroll_bar_right_padding_size": [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "bottom_dock@server_form.qol_dock_stack": {}
+      }
+    ]
+  },
+  "qol_grid_content_3": {
+    "type": "stack_panel",
+    "size": [
+      "100% - 4px",
+      "100%c"
+    ],
+    "orientation": "vertical",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "header_label_panel": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%c"
+          ],
+          "controls": [
+            {
+              "main_label": {
+                "type": "label",
+                "offset": [
+                  2,
+                  2
+                ],
+                "color": [
+                  0.92,
+                  0.95,
+                  0.98
+                ],
+                "size": [
+                  "100% - 4px",
+                  "default"
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "#form_text",
+                "bindings": [
+                  {
+                    "binding_name": "#form_text"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "padding": {
+          "type": "panel",
+          "size": [
+            "100%",
+            4
+          ]
+        }
+      },
+      {
+        "cards_grid": {
+          "type": "grid",
+          "size": [
+            "100%",
+            144
+          ],
+          "grid_dimensions": [
+            2,
+            3
+          ],
+          "collection_name": "form_buttons",
+          "grid_item_template": "server_form.qol_grid_card",
+          "layer": 2
+        }
+      }
+    ]
+  },
+  "qol_grid_panel_3": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "chrome_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_dialog_bg",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "layer": 0
+        }
+      },
+      {
+        "tabs_bar@server_form.qol_tabs_stack": {}
+      },
+      {
+        "grid_scroll_wrap": {
+          "type": "panel",
+          "size": [
+            "100% - 8px",
+            "100% - 62px"
+          ],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "offset": [
+            0,
+            30
+          ],
+          "layer": 2,
+          "controls": [
+            {
+              "scrolling_panel@common.scrolling_panel": {
+                "anchor_to": "top_left",
+                "anchor_from": "top_left",
+                "$show_background": false,
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "$scrolling_content": "server_form.qol_grid_content_3",
+                "$scroll_size": [
+                  5,
+                  "100% - 4px"
+                ],
+                "$scrolling_pane_size": [
+                  "100% - 4px",
+                  "100% - 2px"
+                ],
+                "$scrolling_pane_offset": [
+                  2,
+                  0
+                ],
+                "$scroll_bar_right_padding_size": [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "bottom_dock@server_form.qol_dock_stack": {}
+      }
+    ]
+  },
+  "qol_grid_content_4": {
+    "type": "stack_panel",
+    "size": [
+      "100% - 4px",
+      "100%c"
+    ],
+    "orientation": "vertical",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "header_label_panel": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%c"
+          ],
+          "controls": [
+            {
+              "main_label": {
+                "type": "label",
+                "offset": [
+                  2,
+                  2
+                ],
+                "color": [
+                  0.92,
+                  0.95,
+                  0.98
+                ],
+                "size": [
+                  "100% - 4px",
+                  "default"
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "#form_text",
+                "bindings": [
+                  {
+                    "binding_name": "#form_text"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "padding": {
+          "type": "panel",
+          "size": [
+            "100%",
+            4
+          ]
+        }
+      },
+      {
+        "cards_grid": {
+          "type": "grid",
+          "size": [
+            "100%",
+            192
+          ],
+          "grid_dimensions": [
+            2,
+            4
+          ],
+          "collection_name": "form_buttons",
+          "grid_item_template": "server_form.qol_grid_card",
+          "layer": 2
+        }
+      }
+    ]
+  },
+  "qol_grid_panel_4": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "chrome_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_dialog_bg",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "layer": 0
+        }
+      },
+      {
+        "tabs_bar@server_form.qol_tabs_stack": {}
+      },
+      {
+        "grid_scroll_wrap": {
+          "type": "panel",
+          "size": [
+            "100% - 8px",
+            "100% - 62px"
+          ],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "offset": [
+            0,
+            30
+          ],
+          "layer": 2,
+          "controls": [
+            {
+              "scrolling_panel@common.scrolling_panel": {
+                "anchor_to": "top_left",
+                "anchor_from": "top_left",
+                "$show_background": false,
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "$scrolling_content": "server_form.qol_grid_content_4",
+                "$scroll_size": [
+                  5,
+                  "100% - 4px"
+                ],
+                "$scrolling_pane_size": [
+                  "100% - 4px",
+                  "100% - 2px"
+                ],
+                "$scrolling_pane_offset": [
+                  2,
+                  0
+                ],
+                "$scroll_bar_right_padding_size": [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "bottom_dock@server_form.qol_dock_stack": {}
+      }
+    ]
+  },
+  "qol_grid_content_5": {
+    "type": "stack_panel",
+    "size": [
+      "100% - 4px",
+      "100%c"
+    ],
+    "orientation": "vertical",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "header_label_panel": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%c"
+          ],
+          "controls": [
+            {
+              "main_label": {
+                "type": "label",
+                "offset": [
+                  2,
+                  2
+                ],
+                "color": [
+                  0.92,
+                  0.95,
+                  0.98
+                ],
+                "size": [
+                  "100% - 4px",
+                  "default"
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "#form_text",
+                "bindings": [
+                  {
+                    "binding_name": "#form_text"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "padding": {
+          "type": "panel",
+          "size": [
+            "100%",
+            4
+          ]
+        }
+      },
+      {
+        "cards_grid": {
+          "type": "grid",
+          "size": [
+            "100%",
+            240
+          ],
+          "grid_dimensions": [
+            2,
+            5
+          ],
+          "collection_name": "form_buttons",
+          "grid_item_template": "server_form.qol_grid_card",
+          "layer": 2
+        }
+      }
+    ]
+  },
+  "qol_grid_panel_5": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "chrome_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_dialog_bg",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "layer": 0
+        }
+      },
+      {
+        "tabs_bar@server_form.qol_tabs_stack": {}
+      },
+      {
+        "grid_scroll_wrap": {
+          "type": "panel",
+          "size": [
+            "100% - 8px",
+            "100% - 62px"
+          ],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "offset": [
+            0,
+            30
+          ],
+          "layer": 2,
+          "controls": [
+            {
+              "scrolling_panel@common.scrolling_panel": {
+                "anchor_to": "top_left",
+                "anchor_from": "top_left",
+                "$show_background": false,
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "$scrolling_content": "server_form.qol_grid_content_5",
+                "$scroll_size": [
+                  5,
+                  "100% - 4px"
+                ],
+                "$scrolling_pane_size": [
+                  "100% - 4px",
+                  "100% - 2px"
+                ],
+                "$scrolling_pane_offset": [
+                  2,
+                  0
+                ],
+                "$scroll_bar_right_padding_size": [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "bottom_dock@server_form.qol_dock_stack": {}
+      }
+    ]
+  },
+  "qol_grid_content_6": {
+    "type": "stack_panel",
+    "size": [
+      "100% - 4px",
+      "100%c"
+    ],
+    "orientation": "vertical",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "header_label_panel": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%c"
+          ],
+          "controls": [
+            {
+              "main_label": {
+                "type": "label",
+                "offset": [
+                  2,
+                  2
+                ],
+                "color": [
+                  0.92,
+                  0.95,
+                  0.98
+                ],
+                "size": [
+                  "100% - 4px",
+                  "default"
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "#form_text",
+                "bindings": [
+                  {
+                    "binding_name": "#form_text"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "padding": {
+          "type": "panel",
+          "size": [
+            "100%",
+            4
+          ]
+        }
+      },
+      {
+        "cards_grid": {
+          "type": "grid",
+          "size": [
+            "100%",
+            288
+          ],
+          "grid_dimensions": [
+            2,
+            6
+          ],
+          "collection_name": "form_buttons",
+          "grid_item_template": "server_form.qol_grid_card",
+          "layer": 2
+        }
+      }
+    ]
+  },
+  "qol_grid_panel_6": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "chrome_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_dialog_bg",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "layer": 0
+        }
+      },
+      {
+        "tabs_bar@server_form.qol_tabs_stack": {}
+      },
+      {
+        "grid_scroll_wrap": {
+          "type": "panel",
+          "size": [
+            "100% - 8px",
+            "100% - 62px"
+          ],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "offset": [
+            0,
+            30
+          ],
+          "layer": 2,
+          "controls": [
+            {
+              "scrolling_panel@common.scrolling_panel": {
+                "anchor_to": "top_left",
+                "anchor_from": "top_left",
+                "$show_background": false,
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "$scrolling_content": "server_form.qol_grid_content_6",
+                "$scroll_size": [
+                  5,
+                  "100% - 4px"
+                ],
+                "$scrolling_pane_size": [
+                  "100% - 4px",
+                  "100% - 2px"
+                ],
+                "$scrolling_pane_offset": [
+                  2,
+                  0
+                ],
+                "$scroll_bar_right_padding_size": [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "bottom_dock@server_form.qol_dock_stack": {}
+      }
+    ]
+  },
+  "qol_codex_content_2": {
+    "type": "stack_panel",
+    "size": [
+      "100% - 4px",
+      "100%c"
+    ],
+    "orientation": "vertical",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "header_label_panel": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%c"
+          ],
+          "controls": [
+            {
+              "main_label": {
+                "type": "label",
+                "offset": [
+                  2,
+                  2
+                ],
+                "color": [
+                  0.92,
+                  0.95,
+                  0.98
+                ],
+                "size": [
+                  "100% - 4px",
+                  "default"
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "#form_text",
+                "bindings": [
+                  {
+                    "binding_name": "#form_text"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "padding": {
+          "type": "panel",
+          "size": [
+            "100%",
+            4
+          ]
+        }
+      },
+      {
+        "codex_grid": {
+          "type": "grid",
+          "size": [
+            "100%",
+            120
+          ],
+          "grid_dimensions": [
+            4,
+            2
+          ],
+          "collection_name": "form_buttons",
+          "grid_item_template": "server_form.qol_codex_card",
+          "layer": 2
+        }
+      }
+    ]
+  },
+  "qol_codex_panel_2": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "chrome_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_dialog_bg",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "layer": 0
+        }
+      },
+      {
+        "codex_scroll_wrap": {
+          "type": "panel",
+          "size": [
+            "100% - 8px",
+            "100% - 36px"
+          ],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "offset": [
+            0,
+            4
+          ],
+          "layer": 2,
+          "controls": [
+            {
+              "scrolling_panel@common.scrolling_panel": {
+                "anchor_to": "top_left",
+                "anchor_from": "top_left",
+                "$show_background": false,
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "$scrolling_content": "server_form.qol_codex_content_2",
+                "$scroll_size": [
+                  5,
+                  "100% - 4px"
+                ],
+                "$scrolling_pane_size": [
+                  "100% - 4px",
+                  "100% - 2px"
+                ],
+                "$scrolling_pane_offset": [
+                  2,
+                  0
+                ],
+                "$scroll_bar_right_padding_size": [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "bottom_dock@server_form.qol_dock_stack": {}
+      }
+    ]
+  },
+  "qol_codex_content_3": {
+    "type": "stack_panel",
+    "size": [
+      "100% - 4px",
+      "100%c"
+    ],
+    "orientation": "vertical",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "header_label_panel": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%c"
+          ],
+          "controls": [
+            {
+              "main_label": {
+                "type": "label",
+                "offset": [
+                  2,
+                  2
+                ],
+                "color": [
+                  0.92,
+                  0.95,
+                  0.98
+                ],
+                "size": [
+                  "100% - 4px",
+                  "default"
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "#form_text",
+                "bindings": [
+                  {
+                    "binding_name": "#form_text"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "padding": {
+          "type": "panel",
+          "size": [
+            "100%",
+            4
+          ]
+        }
+      },
+      {
+        "codex_grid": {
+          "type": "grid",
+          "size": [
+            "100%",
+            180
+          ],
+          "grid_dimensions": [
+            4,
+            3
+          ],
+          "collection_name": "form_buttons",
+          "grid_item_template": "server_form.qol_codex_card",
+          "layer": 2
+        }
+      }
+    ]
+  },
+  "qol_codex_panel_3": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "chrome_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_dialog_bg",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "layer": 0
+        }
+      },
+      {
+        "codex_scroll_wrap": {
+          "type": "panel",
+          "size": [
+            "100% - 8px",
+            "100% - 36px"
+          ],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "offset": [
+            0,
+            4
+          ],
+          "layer": 2,
+          "controls": [
+            {
+              "scrolling_panel@common.scrolling_panel": {
+                "anchor_to": "top_left",
+                "anchor_from": "top_left",
+                "$show_background": false,
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "$scrolling_content": "server_form.qol_codex_content_3",
+                "$scroll_size": [
+                  5,
+                  "100% - 4px"
+                ],
+                "$scrolling_pane_size": [
+                  "100% - 4px",
+                  "100% - 2px"
+                ],
+                "$scrolling_pane_offset": [
+                  2,
+                  0
+                ],
+                "$scroll_bar_right_padding_size": [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "bottom_dock@server_form.qol_dock_stack": {}
+      }
+    ]
+  },
+  "qol_codex_content_4": {
+    "type": "stack_panel",
+    "size": [
+      "100% - 4px",
+      "100%c"
+    ],
+    "orientation": "vertical",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "header_label_panel": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%c"
+          ],
+          "controls": [
+            {
+              "main_label": {
+                "type": "label",
+                "offset": [
+                  2,
+                  2
+                ],
+                "color": [
+                  0.92,
+                  0.95,
+                  0.98
+                ],
+                "size": [
+                  "100% - 4px",
+                  "default"
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "#form_text",
+                "bindings": [
+                  {
+                    "binding_name": "#form_text"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "padding": {
+          "type": "panel",
+          "size": [
+            "100%",
+            4
+          ]
+        }
+      },
+      {
+        "codex_grid": {
+          "type": "grid",
+          "size": [
+            "100%",
+            240
+          ],
+          "grid_dimensions": [
+            4,
+            4
+          ],
+          "collection_name": "form_buttons",
+          "grid_item_template": "server_form.qol_codex_card",
+          "layer": 2
+        }
+      }
+    ]
+  },
+  "qol_codex_panel_4": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "chrome_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_dialog_bg",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "layer": 0
+        }
+      },
+      {
+        "codex_scroll_wrap": {
+          "type": "panel",
+          "size": [
+            "100% - 8px",
+            "100% - 36px"
+          ],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "offset": [
+            0,
+            4
+          ],
+          "layer": 2,
+          "controls": [
+            {
+              "scrolling_panel@common.scrolling_panel": {
+                "anchor_to": "top_left",
+                "anchor_from": "top_left",
+                "$show_background": false,
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "$scrolling_content": "server_form.qol_codex_content_4",
+                "$scroll_size": [
+                  5,
+                  "100% - 4px"
+                ],
+                "$scrolling_pane_size": [
+                  "100% - 4px",
+                  "100% - 2px"
+                ],
+                "$scrolling_pane_offset": [
+                  2,
+                  0
+                ],
+                "$scroll_bar_right_padding_size": [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "bottom_dock@server_form.qol_dock_stack": {}
+      }
+    ]
+  },
+  "qol_codex_content_5": {
+    "type": "stack_panel",
+    "size": [
+      "100% - 4px",
+      "100%c"
+    ],
+    "orientation": "vertical",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "header_label_panel": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%c"
+          ],
+          "controls": [
+            {
+              "main_label": {
+                "type": "label",
+                "offset": [
+                  2,
+                  2
+                ],
+                "color": [
+                  0.92,
+                  0.95,
+                  0.98
+                ],
+                "size": [
+                  "100% - 4px",
+                  "default"
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "#form_text",
+                "bindings": [
+                  {
+                    "binding_name": "#form_text"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "padding": {
+          "type": "panel",
+          "size": [
+            "100%",
+            4
+          ]
+        }
+      },
+      {
+        "codex_grid": {
+          "type": "grid",
+          "size": [
+            "100%",
+            300
+          ],
+          "grid_dimensions": [
+            4,
+            5
+          ],
+          "collection_name": "form_buttons",
+          "grid_item_template": "server_form.qol_codex_card",
+          "layer": 2
+        }
+      }
+    ]
+  },
+  "qol_codex_panel_5": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "chrome_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_dialog_bg",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "layer": 0
+        }
+      },
+      {
+        "codex_scroll_wrap": {
+          "type": "panel",
+          "size": [
+            "100% - 8px",
+            "100% - 36px"
+          ],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "offset": [
+            0,
+            4
+          ],
+          "layer": 2,
+          "controls": [
+            {
+              "scrolling_panel@common.scrolling_panel": {
+                "anchor_to": "top_left",
+                "anchor_from": "top_left",
+                "$show_background": false,
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "$scrolling_content": "server_form.qol_codex_content_5",
+                "$scroll_size": [
+                  5,
+                  "100% - 4px"
+                ],
+                "$scrolling_pane_size": [
+                  "100% - 4px",
+                  "100% - 2px"
+                ],
+                "$scrolling_pane_offset": [
+                  2,
+                  0
+                ],
+                "$scroll_bar_right_padding_size": [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "bottom_dock@server_form.qol_dock_stack": {}
+      }
+    ]
+  },
+  "qol_codex_content_6": {
+    "type": "stack_panel",
+    "size": [
+      "100% - 4px",
+      "100%c"
+    ],
+    "orientation": "vertical",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "header_label_panel": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%c"
+          ],
+          "controls": [
+            {
+              "main_label": {
+                "type": "label",
+                "offset": [
+                  2,
+                  2
+                ],
+                "color": [
+                  0.92,
+                  0.95,
+                  0.98
+                ],
+                "size": [
+                  "100% - 4px",
+                  "default"
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "#form_text",
+                "bindings": [
+                  {
+                    "binding_name": "#form_text"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "padding": {
+          "type": "panel",
+          "size": [
+            "100%",
+            4
+          ]
+        }
+      },
+      {
+        "codex_grid": {
+          "type": "grid",
+          "size": [
+            "100%",
+            360
+          ],
+          "grid_dimensions": [
+            4,
+            6
+          ],
+          "collection_name": "form_buttons",
+          "grid_item_template": "server_form.qol_codex_card",
+          "layer": 2
+        }
+      }
+    ]
+  },
+  "qol_codex_panel_6": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "chrome_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_dialog_bg",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "layer": 0
+        }
+      },
+      {
+        "codex_scroll_wrap": {
+          "type": "panel",
+          "size": [
+            "100% - 8px",
+            "100% - 36px"
+          ],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "offset": [
+            0,
+            4
+          ],
+          "layer": 2,
+          "controls": [
+            {
+              "scrolling_panel@common.scrolling_panel": {
+                "anchor_to": "top_left",
+                "anchor_from": "top_left",
+                "$show_background": false,
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "$scrolling_content": "server_form.qol_codex_content_6",
+                "$scroll_size": [
+                  5,
+                  "100% - 4px"
+                ],
+                "$scrolling_pane_size": [
+                  "100% - 4px",
+                  "100% - 2px"
+                ],
+                "$scrolling_pane_offset": [
+                  2,
+                  0
+                ],
+                "$scroll_bar_right_padding_size": [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "bottom_dock@server_form.qol_dock_stack": {}
+      }
+    ]
+  },
+  "qol_codex_content_7": {
+    "type": "stack_panel",
+    "size": [
+      "100% - 4px",
+      "100%c"
+    ],
+    "orientation": "vertical",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "header_label_panel": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%c"
+          ],
+          "controls": [
+            {
+              "main_label": {
+                "type": "label",
+                "offset": [
+                  2,
+                  2
+                ],
+                "color": [
+                  0.92,
+                  0.95,
+                  0.98
+                ],
+                "size": [
+                  "100% - 4px",
+                  "default"
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "#form_text",
+                "bindings": [
+                  {
+                    "binding_name": "#form_text"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "padding": {
+          "type": "panel",
+          "size": [
+            "100%",
+            4
+          ]
+        }
+      },
+      {
+        "codex_grid": {
+          "type": "grid",
+          "size": [
+            "100%",
+            420
+          ],
+          "grid_dimensions": [
+            4,
+            7
+          ],
+          "collection_name": "form_buttons",
+          "grid_item_template": "server_form.qol_codex_card",
+          "layer": 2
+        }
+      }
+    ]
+  },
+  "qol_codex_panel_7": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "chrome_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_dialog_bg",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "layer": 0
+        }
+      },
+      {
+        "codex_scroll_wrap": {
+          "type": "panel",
+          "size": [
+            "100% - 8px",
+            "100% - 36px"
+          ],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "offset": [
+            0,
+            4
+          ],
+          "layer": 2,
+          "controls": [
+            {
+              "scrolling_panel@common.scrolling_panel": {
+                "anchor_to": "top_left",
+                "anchor_from": "top_left",
+                "$show_background": false,
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "$scrolling_content": "server_form.qol_codex_content_7",
+                "$scroll_size": [
+                  5,
+                  "100% - 4px"
+                ],
+                "$scrolling_pane_size": [
+                  "100% - 4px",
+                  "100% - 2px"
+                ],
+                "$scrolling_pane_offset": [
+                  2,
+                  0
+                ],
+                "$scroll_bar_right_padding_size": [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "bottom_dock@server_form.qol_dock_stack": {}
+      }
+    ]
+  },
+  "qol_codex_content_8": {
+    "type": "stack_panel",
+    "size": [
+      "100% - 4px",
+      "100%c"
+    ],
+    "orientation": "vertical",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "controls": [
+      {
+        "header_label_panel": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%c"
+          ],
+          "controls": [
+            {
+              "main_label": {
+                "type": "label",
+                "offset": [
+                  2,
+                  2
+                ],
+                "color": [
+                  0.92,
+                  0.95,
+                  0.98
+                ],
+                "size": [
+                  "100% - 4px",
+                  "default"
+                ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "text": "#form_text",
+                "bindings": [
+                  {
+                    "binding_name": "#form_text"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "padding": {
+          "type": "panel",
+          "size": [
+            "100%",
+            4
+          ]
+        }
+      },
+      {
+        "codex_grid": {
+          "type": "grid",
+          "size": [
+            "100%",
+            480
+          ],
+          "grid_dimensions": [
+            4,
+            8
+          ],
+          "collection_name": "form_buttons",
+          "grid_item_template": "server_form.qol_codex_card",
+          "layer": 2
+        }
+      }
+    ]
+  },
+  "qol_codex_panel_8": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "chrome_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_dialog_bg",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "layer": 0
+        }
+      },
+      {
+        "codex_scroll_wrap": {
+          "type": "panel",
+          "size": [
+            "100% - 8px",
+            "100% - 36px"
+          ],
+          "anchor_from": "top_middle",
+          "anchor_to": "top_middle",
+          "offset": [
+            0,
+            4
+          ],
+          "layer": 2,
+          "controls": [
+            {
+              "scrolling_panel@common.scrolling_panel": {
+                "anchor_to": "top_left",
+                "anchor_from": "top_left",
+                "$show_background": false,
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "$scrolling_content": "server_form.qol_codex_content_8",
+                "$scroll_size": [
+                  5,
+                  "100% - 4px"
+                ],
+                "$scrolling_pane_size": [
+                  "100% - 4px",
+                  "100% - 2px"
+                ],
+                "$scrolling_pane_offset": [
+                  2,
+                  0
+                ],
+                "$scroll_bar_right_padding_size": [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "bottom_dock@server_form.qol_dock_stack": {}
       }
     ]
   }
