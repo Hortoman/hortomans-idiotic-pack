@@ -45,3 +45,5 @@ Nothing here is promised. An idea becomes a task only when he says so. When he a
 | P39 | [ ] | Zoo wild pen: an empty walled pit where a button lets one hostile animal loose, to try its attacks (the museum's are passive) | me, 2026-12-29 | — | | 2026-12-29 |
 | P40 | [ ] | Zoo exhibit facts: a second button with size, how to tame and what it does | me, 2026-12-29 | — | goes with the Tome (T27) | 2026-12-29 |
 | P41 | [ ] | A centrepiece in the empty domed end of each museum wing (a giant skeleton, say) | me, 2026-12-29 | — | | 2026-12-29 |
+| P42 | [ ] | Museum with a second floor like a mall: terraced walkways along both sides, open down the middle, looking down on the first floor. Fits: dome 18 high; upper rooms must be shallower because the dome curves in; big animals may need the full height | him, 2026-12-29 | — | wanted; not yet ordered | 2026-12-29 |
+| P43 | [ ] | Museum decoration: a colour and theme per wing with a named entrance arch, fountain and hanging skeleton in the hub, lamps, planters and benches on the walkways | me, 2026-12-29 | — | goes with P41, P42 | 2026-12-29 |
