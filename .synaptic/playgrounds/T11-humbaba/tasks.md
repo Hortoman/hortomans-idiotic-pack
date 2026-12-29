@@ -24,6 +24,15 @@ The green giant was dropped. Use his model sheet (`images/refs_humbaba_phase1_2.
 - Phase 3: unrecognizable, a mangled jumble of bone and flesh animated by hatred and malice.
 - Phases 2 and 3 fit inside phase 1, for consistency and for a damage mechanic: attacking moves one body part to the next phase and shows the damaged interior.
 
+## The fight as it stands (2026-12-29; replaces S2, S3 to S6 where they differ)
+
+- Arena on top of Babel; statue, offering, lightning (S1). About 6 blocks tall.
+- Phase 1 starved; phase 2 flayed; phase 3 bones held up by stilts from a ground shadow, broken hilt in its one hand, chains the player like Roadhog; phase 4 the true demon, symmetric and whole, phase 1 agility, chainsword, unbridled anger.
+- Damage: a hit moves the aimed body part on to the next phase's look.
+- Scrapped: green giant, cube head, flying skull, netherite swords.
+- Kept from before, not reconfirmed: the drop (broken hilt, S7) and the music (S8, three songs).
+- Not decided: attacks of phases 1 and 2, phase changes, health, the phase 4 song.
+
 ## Tasks
 
 - [x] T11.1 Three directions · `design/humbaba_sheet.py`, `images/humbaba_round1.png`
