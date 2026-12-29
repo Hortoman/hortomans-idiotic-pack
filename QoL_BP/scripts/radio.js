@@ -2,7 +2,8 @@
 // carries it, from anywhere in the inventory or off hand, and wins over a block. Everyone on a station hears the same song.
 import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { STATIONS } from "./radio_data.js";
+import { STATIONS, BABEL_THEME, BABEL_REACH } from "./radio_data.js";
+import { babelSites } from "./babel.js";
 import { warnOnce } from "./util.js";
 
 export const BLOCK = "qol:radio", ITEM = "qol:portable_radio";
@@ -48,13 +49,15 @@ export function songAt(station, tick) {
   while (t >= songs[i].seconds * 20) t -= songs[i++].seconds * 20;
   return { song: songs[i], key: `${station}:${i}:${Math.floor(tick / total)}` };
 }
+export const atBabel = (p) => p.dimension.id.replace("minecraft:", "") === "overworld" && babelSites().some((s) => Math.abs(p.location.x - s.x) < BABEL_REACH && Math.abs(p.location.z - s.z) < BABEL_REACH);
 export function radioStep(p) {
-  const station = stationFor(p), now = station && songAt(station, system.currentTick), was = playing.get(p.id);
+  const station = stationFor(p), was = playing.get(p.id);
+  const now = station ? songAt(station, system.currentTick) : atBabel(p) ? { song: { id: BABEL_THEME }, key: "babel", loop: true } : undefined;
   if (now?.key === was) return;
   if (was) try { p.stopMusic(); } catch {}
   if (!now) { playing.delete(p.id); return; }
   playing.set(p.id, now.key);
-  try { p.playMusic(now.song.id, { fade: 0.5 }); } catch (e) { warnOnce("radio-play", e); }
+  try { p.playMusic(now.song.id, { fade: 0.5, loop: !!now.loop }); } catch (e) { warnOnce("radio-play", e); }
 }
 export function openRadio(player, block) {
   const f = new ActionFormData().title("Radio").body("Stations");

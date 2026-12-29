@@ -40,3 +40,5 @@ If racers slide without moving their legs (not tested yet), just turn on their w
 2.60.0 (2026-12-29, mock tests): pictures for all but the two astronauts; `tests/race_test.mjs`, `arena_test.mjs`, `radio_test.mjs`. My choices: the lone fighter resets when you leave the court; swords, axes and arrows hurt it, other things 1; a radio reaches 24 blocks. Silent until T34.6.
 
 **Later, his "possibly":** the portable radio becomes a phone with scrolling memes he provides. Not part of this task until he asks.
+
+- [2026-12-29] He sent four songs. 2.65.0: listed on horto fm and Neurosis as Babel's theme. **Never commit the audio**: commercial recordings, public repo. It is in a private `Hortomans_Music_Pack.mcpack` given to him in chat (uuid5 of "hortomans-music-pack/header"), sound ids in `radio_data.js`. To add a song he must send all of them again, or add it to his pack.
