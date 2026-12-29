@@ -1,0 +1,29 @@
+---
+description: "The next zoo museum: two floors like a mall, Victorian stone, iron and glass. Designed with him, not ordered to build"
+type: note
+status: active
+updated: "2026-12-29"
+tags: [zoo, museum]
+---
+
+# Museum, next version
+
+Proposals P42 and P43. **Not built; waits for his order.** It replaces the 2.67.0 layout (T35) when he gives it.
+
+## What he decided (2026-12-29)
+- A second floor like a mall: terraced walkways, open down the middle, looking down on the first floor.
+- **Taller domes** rather than lower rooms.
+- Who goes where is my call. He floated: big animals below, medium and small up top. It must grow both **up and out** as animals are added.
+- Style: the **Museo Geominero** in Madrid and London's **Natural History Museum**: Victorian, stone with iron and glass, an academic institution.
+
+## My design (my choice, he can change any of it)
+- Every wing has two floors. Ground: tall rooms for the large, then the medium that do not fit above. Upstairs: small and medium. Where possible a family's small ones stand above its big ones, so the family order he chose survives.
+- Built in equal bays, so a new animal adds a bay outwards. A third floor only when wings get too long to walk.
+- Ground floor under an upstairs walkway, the middle open to the roof. A bridge every few bays. A grand staircase in the hub.
+- Roof: long glass vault on iron ribs, with a coloured skylight over the hub (Geominero). This replaces the low-sided dome, so upstairs rooms lose no depth.
+- Materials: buff and blue-grey stone, round arches, dark wood cases and railings of iron bars, hanging lanterns. Hub: hanging skeleton (London) over a fountain.
+
+## Check before building
+- Real heights of the tallest models; room height follows.
+- Room is for upstairs animals too: signs, tame buttons, the basement and `tools/zoo_map.py` (one plan per floor).
+- Build time and lag on a phone: more blocks, 65+ animals. The zoo itself is still untested by him.
