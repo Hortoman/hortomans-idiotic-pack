@@ -8,7 +8,8 @@ from paint import *
 
 SLATE = hexs("0f151b", "18212a", "222f3a", "2f404c", "405461", "556b76", "70858c")
 BILL = hexs("3c3836", "55504a", "6d665b", "867c6c", "9d917e", "b5a995")
-EYE = (206, 214, 128)
+EYE = (214, 196, 92)
+EYE_STYLE = "hooded"
 PALE = hexs("5d5a52", "7d786c", "9b9584", "b8b19c", "d2cbb4", "e6e0c9")
 BARE = hexs("3a2a2c", "57393a", "774c46", "976456", "b17e68")
 INKY = hexs("06080b", "0b0f14", "12181f", "1b232b")
@@ -169,7 +170,6 @@ def head(B, H, aim, jaw, rage, end):
         bill = lz + 2.2 * wob + .55 * np.abs(lx) < -5.6                              # a shoebill's worn, blotched horn
         c = put(c, bill, horny.f(x, y, z))
         c = put(c, bill & (np.abs(lx) < .28 + .1 * wob), ramp(BILL, .86 + wob * .2))       # the ridge down the middle
-        c = put(c, (np.abs(lz + 3.4 - np.abs(lx) * .7) < .5) & (ly > 1.6), ramp(PALE, .34 + wob * .3))   # a pale frown above the eyes
         for k in (-1, 1): c = put(c, ((lx - k * .62) / .24) ** 2 + ((lz + 12.6) / .9) ** 2 < 1, ramp(INKY, .1 + 0 * lx))
         return put(c, (ly < -1.25) & (lz < -5), c * .5)                              # a dark lip over the teeth
     skin_ = Paint(skull, 4)
@@ -214,16 +214,28 @@ def head(B, H, aim, jaw, rage, end):
         n = np.array((k * .56, .82, -.12)); n /= np.linalg.norm(n); along = np.array((0, 0, 1.0)) - n * n[2]; along /= np.linalg.norm(along); across = np.cross(n, along)
         Q = R @ np.stack([across, n, along], 1); c = V(k * 2.55, 2.3, -4.5)
         def paint(x, y, z, c=c, Q=Q, k=k):
-            L = (np.stack(np.broadcast_arrays(x, y, z), -1) - c) @ Q; u, v = L[..., 0] * k / 1.02, L[..., 2] / 1.02; d = np.hypot(u, v * 1.08)     # v > 0 is up when the head hangs
-            col = ramp(INKY, .15 + .3 * smooth(x, y, z, .5))
-            if rage: return put(col, d < .9, ramp(PALE, np.clip(.99 - .3 * d, 0, .99)))
-            col = put(col, d < .9, np.clip(iris * (1.12 - .5 * np.clip(v + .3, 0, 1))[..., None], 0, 255)); col = put(col, (d < .9) & (d > .72), iris * .45)
-            col = put(col, np.hypot(u + .04, v - .02) < .33, np.array((5, 3, 4.))); col = put(col, np.hypot(u + .3, v - .2) < .13, np.array((255, 255, 246.)))
-            return put(col, v > .42 + .34 * u, ramp(INKY, .2 + 0 * u))                   # the lid: low on the inside, a fixed glare
-        B.turned(c, (2.3, .5, 2.3), Q, Paint(paint, 9))
-        brow = scaly(.7, .3, wet=False)
-        for p_, q_, w_, d_ in (((k * .8, 2.75, -3.5), (k * 2.3, 2.95, -2.9), 1.2, 1.1), ((k * 2.3, 2.95, -2.9), (k * 3.5, 1.9, -2.3), 1.35, 1.25), ((k * 3.5, 1.9, -2.3), (k * 3.2, .8, .2), 1, 1)):
-            seg(V(*p_), V(*q_), w_, d_, brow, False, .25)
+            L = (np.stack(np.broadcast_arrays(x, y, z), -1) - c) @ Q; u, v = L[..., 0] * k / 1.45, L[..., 2] / 1.2      # u > 0 outwards, v > 0 up when the head hangs
+            t = v - .3 * u; skin_c = np.clip(hide_.f(x, y, z) * .5, 0, 255)
+            if EYE_STYLE == "hollow":                       # nothing to read but a cold point deep in a hole
+                col = ramp(INKY, .1 + .25 * smooth(x, y, z, .5)); dd = np.hypot(u + .06, t * 1.3)
+                col = put(col, dd < .3, iris * .55); col = put(col, dd < .15, np.array((255, 255, 236.)))
+                return put(col, (np.abs(u) ** 2 + (t / .62) ** 2) > 1, NOT)
+            if EYE_STYLE == "pinpoint":                     # lidless, round, the pupil a needle point
+                d = np.hypot(u * 1.25, v); col = np.clip(iris * (1.05 - .5 * np.clip(d, 0, 1))[..., None] + 20, 0, 255)
+                col = put(col, d > .78, np.array((20, 12, 8.))); col = put(col, d < .17, np.array((3, 2, 2.)))
+                return put(col, d > 1, NOT)
+            top = .22 - .1 * u * u; bot = -.6 * (1 - u * u)  # hooded: a hard flat lid cuts the top off the eye and the pupil
+            inside = (np.abs(u) < .92) & (t < top) & (t > bot)
+            col = np.clip(iris * (.95 - .75 * np.clip((t - top + .42) / .42, 0, 1))[..., None], 0, 255)
+            col = put(col, np.hypot((u + .08) / .13, (t + .04) / .34) < 1, np.array((3, 2, 2.)))
+            col = put(col, np.hypot(u + .28, t + .12) < .07, np.array((235, 235, 220.)))
+            col = put(col, ~inside, np.array((8, 6, 7.)))
+            rim = (np.abs(u) < 1.04) & (t < top + .2) & (t > bot - .14)
+            return put(put(col, ~inside & (t > top + .05), skin_c), ~rim & ~inside, NOT)
+        B.turned(c, (3.0, .5, 2.6), Q, Paint(paint, 9))
+        brow = scaly(.8, .46, wet=False)
+        for p_, q_, w_, d_ in (((k * .5, 2.7, -4.4), (k * 2.2, 3.3, -3.55), 1.5, 1.3), ((k * 2.2, 3.3, -3.55), (k * 3.75, 2.5, -2.9), 1.7, 1.5), ((k * 3.75, 2.5, -2.9), (k * 3.3, .9, -.2), 1.3, 1.2)):
+            seg(V(*p_), V(*q_), w_, d_, brow, True, .3)
         seg(V(k * 3.1, .5, -4.2), V(k * 2.1, .3, -7), .8, .8, scaly(.7, .34, wet=False), False)
 
 NECK_CALM = [(0, 36, -9), (0, 36, -16.5), (0, 45, -16.5), (0, 54, -10.5), (0, 63, -10), (0, 66.5, -15.5)]
