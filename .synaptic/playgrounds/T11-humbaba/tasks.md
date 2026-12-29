@@ -71,3 +71,4 @@ The green giant was dropped. Use his model sheet (`images/refs_humbaba_phase1_2.
 - [2026-12-29] His words on the ascended phase 4: completely out of left field, do not use it, he likes the earlier one; polish the 4 versions; make sure the phase 3 tethers hold sensible places.
 - [2026-12-29] Done: phase 4 is the red symmetric demon again (calmer grain); six tethers on the wrist, elbow, nape, upper back, hips and knee, each with a cuff round the bone; phase 2 shreds lie on the bone. Waits for his word.
 - [2026-12-29] Energy blade drawn on phases 3 and 4; six moves previewed (`moves.py`). Waits for his picks.
+- [2026-12-29] "Sword is okay" (the energy blade). Asked for an animated preview: `tools/humbaba/animate.py`, `pictures/moves.gif` (rigid arms, a preview only). Waits for his move picks.
