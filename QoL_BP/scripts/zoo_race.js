@@ -69,19 +69,24 @@ export function startRace(player) {
   ids.forEach((id, lane) => {
     const mob = runners().find((m) => m.id === id);
     try {
-      const p = lanePoint(lane, 0), e = dim.spawnEntity(id, { x: p.x, y: height(mob, p), z: p.z });
-      e.addTag(TAG); e.nameTag = `${mob.name} (lane ${lane + 1})`;
-      for (const [fx, amp] of [["resistance", 255], ["weakness", 255], ["water_breathing", 0]]) try { e.addEffect(fx, 1000000, { amplifier: amp, showParticles: false }); } catch {}   // nobody hurts anybody
-      system.run(() => { try { if (e.getProperty("qol:stage") !== undefined) e.triggerEvent("qol:adult"); } catch {} });
+      const p = lanePoint(lane, 0), e = spawnRacer(dim, mob, lane, { x: p.x, y: height(mob, p), z: p.z });
       list.push({ e, mob, lane, ticks: Math.ceil((LAP / (mob.speed * PACE)) * 20), done: false });
       place(list[list.length - 1], 0);
-    } catch (err) { refused.push(mob.name); warnOnce("race-spawn-" + id, err); }
+    } catch (err) { refused.push(`${mob.name} (${String(err?.message ?? err).slice(0, 80)})`); warnOnce("race-spawn-" + id, err); }
   });
-  if (refused.length) say(player, `§cCould not spawn: ${refused.join(", ")}. (On Peaceful, hostile animals are removed.)`);
+  if (refused.length) say(player, `§cCould not spawn: ${refused.join(", ")}`);
   if (!list.length) { clearRace(); return false; }
   race = { racers: list, t0: system.currentTick + COUNT, places: 0 };
   loop = system.runInterval(() => { try { step(); } catch (e) { warnOnce("race-step", e); } }, 1);
   return true;
+}
+
+function spawnRacer(dim, mob, lane, at) {
+  const e = dim.spawnEntity(mob.id, at);
+  e.addTag(TAG); e.nameTag = `${mob.name} (lane ${lane + 1})`;
+  for (const [fx, amp] of [["resistance", 255], ["weakness", 255], ["water_breathing", 0]]) try { e.addEffect(fx, 1000000, { amplifier: amp, showParticles: false }); } catch {}   // nobody hurts anybody
+  system.run(() => { try { if (e.getProperty("qol:stage") !== undefined) e.triggerEvent("qol:adult"); } catch {} });
+  return e;
 }
 
 function step() {
@@ -95,7 +100,11 @@ function step() {
     return;
   }
   for (const r of race.racers) {
-    if (!r.e.isValid) continue;
+    if (!r.e.isValid) {   // vanished: put it back where it should be by now
+      if (t % 20 !== 0) continue;
+      const q = lanePoint(r.lane, Math.min(1, t / r.ticks));
+      try { r.e = spawnRacer(zoo(), r.mob, r.lane, { x: q.x, y: height(r.mob, q), z: q.z }); } catch (err) { warnOnce("race-respawn", err); continue; }
+    }
     if (r.done) { if (t % 5 === 0) place(r, 1); continue; }
     const u = Math.min(1, t / r.ticks), at = place(r, u);
     if (r.mob.water && t % 3 === 0) try { r.e.dimension.spawnParticle("minecraft:water_splash_particle", at); } catch {}

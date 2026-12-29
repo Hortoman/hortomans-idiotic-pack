@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.62.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.63.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -326,7 +326,7 @@ The four wings share the animals and lengthen as more are added.
 
 **The race track (2.58.0, untested).** South-east corner. Tap the **race post** beside the chequered line: tap up to four animals in the pictured list (the same one as often as you like, swimmers too), then start. They appear in their lanes, wait 3 seconds, run one lap at their own speed (swimmers swim it, fliers fly low) and wait at the line until you run it again or choose others. They cannot hurt anyone. **Your own lap:** cross the line and go round; the time runs on screen and your best is kept.
 
-**The fighting arena (2.62.0, untested).** A court in the race track's infield with a red and a blue end. Tap the **arena post**: tap up to four picks in the pictured list (1 and 3 red, 2 and 4 blue), then start. 3 second countdown, then they fight **for real**: the game's own attacks, shots and health. Pick only one and it waits until you step into the other half, then goes for you. Winners stay standing; 3 minutes without a winner is a draw.
+**The fighting arena (2.62.0, untested).** A court in the race track's infield with a red and a blue end. Tap the **arena post**: tap up to four picks in the pictured list (1 and 3 red, 2 and 4 blue), then start. They are set on each other at once and fight **for real**: the game's own attacks, shots and health. Pick only one and it waits until you step into the other half, then goes for you. Winners stay standing; 3 minutes without a winner is a draw.
 
 **The four lands (2.54.0).** Past the island the ground goes on for ever and appears as you walk: Overworld north-west, Nether south-west (without its roof), Mars north-east, End south-east (the outer islands). Overworld, Nether and End are copied from your world, far from spawn; Mars is our own. If you outrun it you are held back until it arrives. The island also has a villa terrace with a main house, two guest cottages and a pool.
 

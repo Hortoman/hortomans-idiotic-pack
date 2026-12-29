@@ -38,6 +38,8 @@ ok(p.msgs.filter((m) => /Winner/.test(m)).length === 1 && p.msgs.some((m) => /4\
 system.currentTick += 100; run();
 ok(w.ents.length === 4 && w.ents.every((e) => Math.abs(e.location.x - (T.line + 0.5)) < 0.01 && e.location.z < T.z0 + T.wide), "and wait at the line");
 ok(R.startRace(p) && w.ents.length === 4, "run again: the same four, not doubled");
+system.currentTick += 80; w.ents[0].remove(); for (let k = 0; k < 20; k++) { system.currentTick++; run(); }
+ok(w.ents.length === 4, "a racer that vanishes is put back");
 R.choose([id("seagull")]);
 ok(w.ents.length === 0, "new racers chosen: the old ones leave");
 R.startRace(p); globalThis.__players = []; globalThis.__intervals.at(-1)[0]();

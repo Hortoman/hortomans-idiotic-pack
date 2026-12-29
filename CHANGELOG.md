@@ -1,4 +1,5 @@
 # Changelog
+- **2.63.0**: arena fighters simply aggro each other (no countdown, no pulling back); a racer that vanishes comes back, the zoo no longer deletes racers or fighters while building, and a failed spawn says the real error. Untested in game.
 - **2.62.0**: arena fights are real: fighters attack and shoot each other with the game's own AI and health. Untested in game.
 - **2.61.0**: the zoo has a box for every size of every animal; trilobites should breed (wandering no longer blocks it, and animals from before 2.37.0 get breeding). Untested in game.
 - **2.60.0**: race and arena posts have a pictured list with up to four picks; one fighter alone fights you; the posts are now a stopwatch and a boxing bell; radio block and portable radio (no songs yet). Untested in game.

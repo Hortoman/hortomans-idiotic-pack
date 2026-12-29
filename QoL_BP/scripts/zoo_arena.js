@@ -9,10 +9,9 @@ import { pickMenu } from "./zoo_pick.js";
 import { warnOnce } from "./util.js";
 
 export const POST = "qol:arena_post", TAG = "qolzoo_fight";
-const ZOO_ID = "qol:zoo", PICK = "qol:arena_pick", COUNT = 60, LONGEST = 3600;
+const ZOO_ID = "qol:zoo", PICK = "qol:arena_pick", LONGEST = 3600;
 const TEAMS = ["§cRed", "§9Blue"], NEVER = ["qol:ant_queen", "qol:ant_larva"];          // the queen would lay eggs on the court
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
-const bar = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch {} };
 const zoo = () => { try { return world.getDimension(ZOO_ID); } catch { return undefined; } };
 const watchers = () => world.getAllPlayers().filter((p) => p.dimension.id === ZOO_ID && Math.hypot(p.location.x - (COURT.x0 + COURT.x1) / 2, p.location.z - (COURT.z0 + COURT.z1) / 2) < 40);
 
@@ -49,13 +48,13 @@ export function startBout(player) {
       const at = spot(team, i, side.length), e = dim.spawnEntity(id, at);
       e.addTag(TAG); e.nameTag = `${TEAMS[team]}§r ${mob.name}`;
       try { e.addEffect("water_breathing", 1000000, { showParticles: false }); } catch {}
-      system.run(() => { try { if (e.getProperty("qol:stage") !== undefined) e.triggerEvent("qol:adult"); e.triggerEvent("qol:arena_wait"); } catch (err) { warnOnce("arena-wait", err); } });
+      system.run(() => { try { if (e.getProperty("qol:stage") !== undefined) e.triggerEvent("qol:adult"); e.triggerEvent("qol:arena_" + (solo ? "wait" : team ? "blue" : "red")); } catch (err) { warnOnce("arena-wait", err); } });
       list.push({ e, mob, team, at });
-    } catch (err) { refused.push(mob.name); warnOnce("arena-spawn-" + id, err); }
+    } catch (err) { refused.push(`${mob.name} (${String(err?.message ?? err).slice(0, 80)})`); warnOnce("arena-spawn-" + id, err); }
   }));
-  if (refused.length) say(player, `§cCould not spawn: ${refused.join(", ")}. (On Peaceful, hostile animals are removed.)`);
+  if (refused.length) say(player, `§cCould not spawn: ${refused.join(", ")}`);
   if (!list.some((f) => f.team === 0) || (!solo && !list.some((f) => f.team === 1))) { clearBout(); return false; }
-  bout = { list, t0: system.currentTick + COUNT, winner: null, solo, foe: null, started: false };
+  bout = { list, t0: system.currentTick, winner: null, solo, foe: null };
   if (solo) say(player, `§e${list[0].mob.name} waits. Step into the other half to fight it.`);
   loop = system.runInterval(() => { try { step(); } catch (e) { warnOnce("arena-step", e); } }, 1);
   return true;
@@ -64,11 +63,6 @@ export function startBout(player) {
 const hpOf = (e) => { try { return e.getComponent("minecraft:health")?.currentValue; } catch { return undefined; } };
 const alive = (f) => f.e.isValid && hpOf(f.e) !== 0;
 const send = (f, what) => { try { f.e.triggerEvent("qol:arena_" + what); } catch (e) { warnOnce("arena-event", e); } };
-/** Whoever wanders off the court is put back where it started. */
-function keepIn(f) {
-  const { x, y, z } = f.e.location;
-  if (x < COURT.x0 || x > COURT.x1 + 1 || z < COURT.z0 || z > COURT.z1 + 1 || y > FLOOR + 6 || y < FLOOR) try { f.e.teleport(f.at); } catch {}
-}
 const MID = (COURT.x0 + COURT.x1 + 1) / 2;
 const onCourt = (p, m = 0) => p.dimension.id === ZOO_ID && p.location.x >= COURT.x0 - m && p.location.x <= COURT.x1 + 1 + m && p.location.z >= COURT.z0 - m && p.location.z <= COURT.z1 + 1 + m && p.location.y < FLOOR + 6;
 const end = (watching, winner, text) => { bout.winner = winner; for (const f of bout.list.filter(alive)) send(f, "wait"); for (const p of watching) say(p, text); };
@@ -94,14 +88,9 @@ function step() {
   if (!bout) return;
   if (!zoo() || !world.getAllPlayers().some((p) => p.dimension.id === ZOO_ID)) { clearBout(); return; }
   if (bout.winner !== null) return;     // the winners wait
-  const watching = watchers(), t = system.currentTick - bout.t0;
-  if (t <= 0) {
-    if (t % 20 === 0) for (const p of watching) bar(p, t === 0 ? "§a§lFIGHT!" : `§e§l${-t / 20}`);
-    if (t < 0) return;
-  }
-  if (!bout.started) { bout.started = true; if (!bout.solo) for (const f of bout.list) send(f, f.team ? "blue" : "red"); }
+  const t = system.currentTick - bout.t0;
   if (t % 5 !== 0) return;
-  for (const f of bout.list) if (alive(f)) keepIn(f);
+  const watching = watchers();
   if (bout.solo) { soloStep(watching); return; }
   const left = [0, 1].map((team) => bout.list.some((f) => f.team === team && alive(f)));
   if (!left[0] || !left[1] || t >= LONGEST) {

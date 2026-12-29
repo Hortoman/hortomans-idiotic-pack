@@ -10,6 +10,8 @@ His answers (2026-12-29): own lap: "Cross the line". Racers, his words: "Swimmer
 
 The track: `zoo_land.js`, south-east, x 34..122, z 34..80, 6 wide, start line at x 50.
 
+- 2026-12-29, he tested 2.60.0 on Hard: the anomalocaris never appeared (our message wrongly blamed Peaceful); the mantis vanished mid race. 2.63.0: racers are put back, zoo building leaves them alone (my guess at the cause), the real spawn error is shown. **Anomalocaris cause not known yet.**
+
 ## Tasks
 
 - [x] T31.1 His answers (2026-12-29)

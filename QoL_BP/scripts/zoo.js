@@ -15,6 +15,7 @@ const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zo
 const TILE = 64, OFFSET = -32, CLEAR_TOP = FLOOR + 45, WAIT_Y = FLOOR + 55, MAX_FILL = 32768, NEAR = 48, SKY = 319, DEEP = -64, HELD = 144;
 const LOAD_MAX_TRIES = 120, STREAM_MAX_TRIES = 60;
 const tagOf = (e) => "qolzoo_" + e.id.split(":")[1] + (e.stage ? "_" + e.stage : "");
+const exhibitTag = (t) => t.startsWith("qolzoo_") && t !== "qolzoo_race" && t !== "qolzoo_fight";   // racers and fighters stay
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
 const bar = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch {} };
 const GEAR = ["minecraft:netherite_sword", "minecraft:netherite_pickaxe", "minecraft:netherite_axe", "minecraft:bow", "minecraft:crossbow", "minecraft:arrow", "minecraft:chest",
@@ -188,7 +189,7 @@ function buildHubFirst(dim, p, player, done, fail) {
       markStage("tile-build");
       if (buildHover) { buildHover.phase = "placing hub"; buildHover.detail = "preparing"; }
       try {
-        for (const m of dim.getEntities({})) if (m.location.x >= x && m.location.x < x + TILE && m.location.z >= z && m.location.z < z + TILE && m.getTags().some((t) => t.startsWith("qolzoo_"))) m.remove();
+        for (const m of dim.getEntities({})) if (m.location.x >= x && m.location.x < x + TILE && m.location.z >= z && m.location.z < z + TILE && m.getTags().some(exhibitTag)) m.remove();
       } catch (e) { warnOnce("zoo-old-animals", e); recordErr("old-animals", e); }
       system.runJob((function* () {
         try {
@@ -255,7 +256,7 @@ function streamNextTile(dim, inside, p, pending) {
     system.runJob((function* () {
       try {
         try {
-          for (const m of dim.getEntities({})) if (m.location.x >= x && m.location.x < x + TILE && m.location.z >= z && m.location.z < z + TILE && m.getTags().some((t) => t.startsWith("qolzoo_"))) m.remove();
+          for (const m of dim.getEntities({})) if (m.location.x >= x && m.location.x < x + TILE && m.location.z >= z && m.location.z < z + TILE && m.getTags().some(exhibitTag)) m.remove();
         } catch (e) { recordErr("stream-old-animals", e); }
         yield* buildTile(dim, tile, ops, Array.isArray(old) && old.length ? old : now);
         const left = getPendingTiles().filter(([tx, tz]) => !(tx === x && tz === z));
