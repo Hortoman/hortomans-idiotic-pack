@@ -23,3 +23,5 @@ Asked 2026-12-27, **explicitly scary** and realistic. `python3 design/claws.py` 
 - Behaviour, approved 2026-12-27: giants rear up as a warning, then slash whoever stays; hunters stalk, then grab and slash. Chupacabra: night, drains farm animals, leaps with open wings.
 - **A new look for the Baryonyx**, on his three colours, with animations: drawn by the megafauna's designer as a present, never opened in the game, waits for his opinion: [start here](../../../tools/baryonyx/README.md). It changes no behaviour. The same for the Therizinosaurus: [start here](../../../tools/therizinosaurus/README.md).
 - He saw them moonwalk and have doubled claws (2026-12-27). Fixed in 2.31.0: knee phase, and claw tips are siblings, not children (`B.seg` rotations are not relative).
+
+**Chupacabra on the new pipeline** (2026-12-29, his order: "maximum effort" through the megafauna designer's pipeline, over several "continue" turns): the work moved to [tools/chupacabra](../../../tools/chupacabra/README.md), which has the stages and his words. The remodel drawing is superseded.
