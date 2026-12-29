@@ -26,6 +26,7 @@ import { isZooBuilding } from "./zoo.js";
 //     compass: §c§[0-9a-f]  (16-frame animated pixel-art pocket compass beside minimap)
 //     shape:   §e§[0-2]     (0=circ, 1=hex, 2=sq backdrop & N/S hug)
 //     bezel:   §b§[0-8]     (shape*3 + frameStyle; omitted on Borderless style 3; Huge uses 0..2)
+//     hudBtn:  §d§1         (floating top-bar Slot-9 springback quick-wheel button)
 const ARROW_CODES = "0123456789abcdef";
 const TITLE_OPTS = { fadeInDuration: 0, stayDuration: 45, fadeOutDuration: 0 };
 const HUGE = { cols: 81, rows: 51, giant: true };
@@ -38,6 +39,8 @@ const arrowLast = new Map();
 const compassLast = new Map();
 const shapeLast = new Map();
 const bezelLast = new Map();
+const hudBtnLast = new Map();
+const perfWin = new Map();
 const engineLast = new Map();
 const lastPos = new Map();
 const lastGridTick = new Map();
@@ -73,6 +76,7 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
   const cp = compassLast.get(id) ?? -1;
   const sh = shapeLast.get(id) ?? -1;
   const bz = bezelLast.get(id) ?? -1;
+  const hb = hudBtnLast.get(id) === true;
   const subtitle =
     `${bar}` +
     `${bn >= 0 ? `\u00a7${"fghijmnpqstw"[eventBannerKind(id)] ?? "f"}\u00a7${"abcde"[bn]}` : ""}` +
@@ -82,7 +86,8 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
     `${ar >= 0 ? `\u00a7a\u00a7${ARROW_CODES[ar]}` : ""}` +
     `${cp >= 0 ? `\u00a7c\u00a7${ARROW_CODES[cp]}` : ""}` +
     `${sh >= 0 ? `\u00a7e\u00a7${sh}` : ""}` +
-    `${bz >= 0 ? `\u00a7b\u00a7${bz}` : ""}`;
+    `${bz >= 0 ? `\u00a7b\u00a7${bz}` : ""}` +
+    `${hb ? "\u00a7d\u00a71" : ""}`;
   const prev = lastTitle.get(id);
   // Compare the wire payload, not just the grid: all animation tokens live
   // in the subtitle. Short-lived blanks must never suppress a normal title.
@@ -99,25 +104,51 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
     compass: compassLast.get(id) ?? -1,
     shape: shapeLast.get(id) ?? -1,
     bezel: bezelLast.get(id) ?? -1,
+    hudBtn: hudBtnLast.get(id) === true,
     engine: engineLast.get(id) ?? "relief",
     menuOpen: menuOpen.has(id),
     mode: lastMode.get(id) ?? "flat",
+    perf: perfSummary(id),
   });
 }
 
+function recordPerf(id, ms) {
+  let w = perfWin.get(id);
+  if (!w) { w = { samples: [], max: 0, slow10: 0, slow20: 0, frames: 0 }; perfWin.set(id, w); }
+  w.frames++;
+  if (ms > w.max) w.max = ms;
+  if (ms >= 10) w.slow10++;
+  if (ms >= 20) w.slow20++;
+  w.samples.push(ms);
+  if (w.samples.length > 30) w.samples.shift();
+}
+
+function perfSummary(id) {
+  const w = perfWin.get(id);
+  if (!w || !w.samples.length) return { lastMs: 0, avgMs: 0, p95Ms: 0, maxMs: 0, frames: 0, slow10: 0, slow20: 0, pace: pace(id) };
+  const s = w.samples;
+  const lastMs = s[s.length - 1];
+  const avgMs = Math.round((s.reduce((a, b) => a + b, 0) / s.length) * 10) / 10;
+  const sorted = [...s].sort((a, b) => a - b);
+  const p95Ms = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
+  return { lastMs, avgMs, p95Ms, maxMs: w.max, frames: w.frames, slow10: w.slow10, slow20: w.slow20, pace: pace(id) };
+}
+
 export function getHudDiag(id) {
-  return lastDiag.get(id) ?? {
-    prefix: "none", titleLen: 0, barLen: 0, arrow: -1, compass: -1, shape: -1, bezel: -1,
+  const base = lastDiag.get(id);
+  return base ? { ...base, perf: perfSummary(id) } : {
+    prefix: "none", titleLen: 0, barLen: 0, arrow: -1, compass: -1, shape: -1, bezel: -1, hudBtn: false,
     engine: "relief", menuOpen: menuOpen.has(id), mode: lastMode.get(id) ?? "flat",
+    perf: perfSummary(id),
   };
 }
 
 export function hudForget(id) {
   blLast.delete(id); flLast.delete(id); bnLast.delete(id); fxLast.delete(id);
-  arrowLast.delete(id); compassLast.delete(id); shapeLast.delete(id); bezelLast.delete(id); engineLast.delete(id);
+  arrowLast.delete(id); compassLast.delete(id); shapeLast.delete(id); bezelLast.delete(id); hudBtnLast.delete(id); engineLast.delete(id);
   lastPos.delete(id); lastGridTick.delete(id); lastRotTick.delete(id); lastCtxBase.delete(id);
   lastTitle.delete(id); lastDiag.delete(id); lastMode.delete(id); shown.delete(id);
-  menuOpen.delete(id); crouch.delete(id); pings.delete(id); costs.delete(id);
+  menuOpen.delete(id); crouch.delete(id); pings.delete(id); costs.delete(id); perfWin.delete(id);
   mobsForget(id);
 }
 
@@ -145,6 +176,7 @@ function setMapTokens(id, cfg, giant, isSlice, shapeIdx, curArrow) {
 
 function blank(out, tick, id) {
   clearMapTokens(id);
+  hudBtnLast.set(id, false);
   try { send(out, id, tick, "qolmapOFF", { fadeInDuration: 0, stayDuration: 1, fadeOutDuration: 0 }, ""); } catch {}
 }
 
@@ -287,7 +319,7 @@ function drawTick(player, tick, roster) {
   // The line stays up for seconds, so looking for a target every second tick is enough.
   if (cfg.mobHp && (tick & 1) === 0 && !idiotMsgActive(id) && !isZooBuilding()) {
     const t = targetText(player, cfg.mobHp === 2);
-    if (t) out.setActionBar(t);
+    if (t) out.setActionBar(cfg.jadeHud !== false && !giant ? `qoljade${t}` : t);
   }
 
   const pg0 = pings.get(id);
@@ -296,13 +328,15 @@ function drawTick(player, tick, roster) {
     if (shown.delete(id)) blank(out, tick, id);
     return;
   }
+  const wantHudBtn = cfg.hudButton !== false;
+  hudBtnLast.set(id, wantHudBtn);
   if (pingTick(player, cfg, tick, view, out, roster)) return;
 
   if (!(cfg.minimap || giant)) {
     lastMode.set(id, mode);
     if (shapeLast.get(id) !== -1 || arrowLast.get(id) !== -1 || bezelLast.get(id) !== -1) clearMapTokens(id);
     const bar = composeBar("", player, tick, "TR", "0");
-    if (bar) {
+    if (bar || wantHudBtn) {
       shown.add(id);
       try { send(out, id, tick, "qolmapOFF", TITLE_OPTS, bar); } catch {}
     } else if (shown.delete(id)) {
@@ -329,6 +363,7 @@ function drawTick(player, tick, roster) {
   const visualChanged = (shapeLast.get(id) ?? -1) !== (giant ? -1 : activeShapeIdx) ||
     (bezelLast.get(id) ?? -1) !== wantBezel ||
     (engineLast.get(id) ?? "") !== activeEngine ||
+    (hudBtnLast.get(id) === true) !== wantHudBtn ||
     ((compassLast.get(id) ?? -1) >= 0) !== (!isSlice && !giant && cfg.mapCompass !== false);
   const wantArrow = !isSlice && (cfg.mapPointer ?? 2) >= 2 ? curArrow : -1;
   const wantCompass = !isSlice && !giant && cfg.mapCompass !== false ? curArrow : -1;
@@ -396,7 +431,9 @@ function drawTick(player, tick, roster) {
 
     const ctx = contextLines(player, cfg, res.modeLabel, res.hostiles, res.detector, others);
     const bar = composeBar(ctx, player, tick, giant ? "HR" : info.code, giant ? "h" : miniView(cfg).code);
+    const dt = Date.now() - began;
+    recordPerf(id, dt);
+    costs.set(id, { last: dt, before: costs.get(id)?.last ?? 0 });
     send(out, id, tick, `${info.prefix}${res.gridText}`, TITLE_OPTS, bar, res.projection ?? (isSlice ? "Slice" : typeof pin === "number" ? "Layer" : "Scanner"));
-    costs.set(id, { last: Date.now() - began, before: costs.get(id)?.last ?? 0 });
   } catch (e) { warnOnce("map", e); }
 }

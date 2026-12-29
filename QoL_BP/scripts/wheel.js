@@ -1,0 +1,131 @@
+// Reusable 6-slot contextual radial wheel backed by server_form.json §q§w layout.
+// Used for both Quick HUD Wheel and Tamed Animal / Mount Command Wheel.
+// Zero world.* access at import time so load_test.mjs passes.
+import { system } from "@minecraft/server";
+import { ActionFormData } from "@minecraft/server-ui";
+import { warnOnce } from "./util.js";
+
+const MAX_SLOTS = 6;
+
+export function openRadialWheel(player, { title, center = "", slots = [], onOpen, onClose, attempt = 0 }) {
+  const active = slots.slice(0, MAX_SLOTS);
+  const form = new ActionFormData().title(`§q§w${String(title ?? "Quick Wheel").slice(0, 22)}`);
+  if (center && typeof form.body === "function") form.body(center);
+  for (const s of active) {
+    const label = s.label ?? "";
+    if (s.icon) form.button(label, s.icon);
+    else form.button(label);
+  }
+  if (attempt === 0) onOpen?.();
+  form.show(player).then((res) => {
+    if (res.canceled && res.cancelationReason === "UserBusy" && attempt < 20) {
+      system.runTimeout(() => openRadialWheel(player, { title, center, slots: active, onOpen, onClose, attempt: attempt + 1 }), 10);
+      return;
+    }
+    if (res.canceled) { onClose?.(); return; }
+    const pick = active[res.selection];
+    onClose?.();
+    if (pick && typeof pick.run === "function") {
+      try { pick.run(player); } catch (e) { warnOnce("wheel-run", e); }
+    }
+  }).catch((e) => {
+    onClose?.();
+    warnOnce("wheel-ui", e);
+  });
+}
+
+function hpSummary(mount) {
+  try {
+    const h = mount.getComponent("minecraft:health");
+    if (!h) return "";
+    return `${Math.ceil(h.currentValue)}/${Math.ceil(h.effectiveMax)} HP`;
+  } catch { return ""; }
+}
+
+function stageLabel(mount) {
+  try {
+    const st = mount.getProperty("qol:stage");
+    if (st === undefined) return "";
+    return st < 2 ? "Young" : "Adult";
+  } catch { return ""; }
+}
+
+const say = (p, t) => { try { p.sendMessage(t); } catch {} };
+
+export function openMountWheel(player, mount, { MOUNTS, spotFor, setWaypoint, onOpen, onClose }) {
+  const def = MOUNTS?.[mount?.typeId];
+  if (!def || !mount) { onClose?.(); return; }
+  let waiting = false;
+  try { waiting = !!mount.getProperty("qol:waiting"); } catch {}
+  const hp = hpSummary(mount);
+  const stg = stageLabel(mount);
+  const rawName = (() => {
+    try { return (mount.hasTag("qol_bar") ? mount.getDynamicProperty("qol:orig") : mount.nameTag) || def.name; }
+    catch { return def.name; }
+  })();
+  const center = [
+    waiting ? "§eWaiting" : "§aFollowing",
+    [hp, stg].filter(Boolean).join(" · "),
+  ].filter(Boolean).join("\n");
+
+  const icon = (name) => `textures/ui/menu/${name}`;
+  const slots = [
+    {
+      label: waiting ? "§a● ON§r\nFollow" : "Stay Here",
+      icon: icon(waiting ? "toggle_on" : "toggle_off"),
+      run: (p) => {
+        try {
+          mount.setProperty("qol:waiting", !waiting);
+          mount.triggerEvent(waiting ? "qol:follow" : "qol:wait");
+          say(p, waiting ? `§a${rawName} follows you.` : `§7${rawName} waits here.`);
+        } catch (e) { warnOnce("mount-wheel-wait", e); }
+      },
+    },
+    {
+      label: "Call Here",
+      icon: icon("waypoint"),
+      run: (p) => {
+        try {
+          const spot = typeof spotFor === "function" ? spotFor(p, mount.typeId) : undefined;
+          if (!spot) { say(p, "§7No free spot near you."); return; }
+          mount.teleport(spot, { dimension: p.dimension });
+          say(p, `§a${rawName} came to you.`);
+        } catch (e) { warnOnce("mount-wheel-call", e); }
+      },
+    },
+    {
+      label: "Ability",
+      icon: icon("cheats"),
+      run: (p) => {
+        try {
+          if (typeof def.ability === "function") def.ability(mount, p);
+          else say(p, "§7No special ability.");
+        } catch (e) { warnOnce("mount-wheel-ability", e); }
+      },
+    },
+    {
+      label: "Pin Map",
+      icon: icon("map"),
+      run: (p) => {
+        const loc = mount.location ?? { x: 0, y: 64, z: 0 };
+        const saved = setWaypoint?.(p, { name: String(rawName).slice(0, 12), dim: mount.dimension?.id, x: loc.x, y: loc.y, z: loc.z });
+        say(p, saved ? `§aPinned ${rawName} at ${saved.x}, ${saved.y}, ${saved.z}.` : "§cCould not pin waypoint.");
+      },
+    },
+    {
+      label: "Guide",
+      icon: icon("diag"),
+      run: (p) => {
+        const diet = def.food ? [...def.food].map((x) => x.replace("minecraft:", "")).join(", ") : "unknown";
+        say(p, `§f§l${rawName}§r §7(${[hp, stg, waiting ? "Waiting" : "Following"].filter(Boolean).join(" · ")})\n§7Diet: ${diet}\n§7${def.hint ?? ""}`);
+      },
+    },
+    {
+      label: "Close",
+      icon: icon("back"),
+      run: () => {},
+    },
+  ];
+
+  openRadialWheel(player, { title: rawName, center, slots, onOpen, onClose });
+}
