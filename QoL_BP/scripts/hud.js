@@ -27,6 +27,8 @@ import { isZooBuilding } from "./zoo.js";
 //     shape:   §e§[0-2]     (0=circ, 1=hex, 2=sq backdrop & N/S hug)
 //     bezel:   §b§[0-8]     (shape*3 + frameStyle; omitted on Borderless style 3; Huge uses 0..2)
 //     hudBtn:  §d§1         (floating top-bar Slot-9 springback quick-wheel button)
+const JADE_MARK = "\u00a7q\u00a7j\u00a7r"; // zero-width; hud_screen.json moves lines that start with it to the top-center pill
+const JADE_CLEAR = "\u00a7q\u00a7r"; // non-empty zero-width clear so Android spawns/replaces the factory cleanly
 const ARROW_CODES = "0123456789abcdef";
 const TITLE_OPTS = { fadeInDuration: 0, stayDuration: 45, fadeOutDuration: 0 };
 const HUGE = { cols: 81, rows: 61, giant: true };
@@ -53,6 +55,7 @@ const shown = new Set();
 const menuOpen = new Set();
 const crouch = new Map();
 const pings = new Map();
+const jadeLast = new Map();
 
 function composeBar(ctxText, player, tick, code, szCode = "0") {
   const parts = [];
@@ -149,7 +152,7 @@ export function hudForget(id) {
   arrowLast.delete(id); compassLast.delete(id); shapeLast.delete(id); bezelLast.delete(id); hudBtnLast.delete(id); engineLast.delete(id);
   lastPos.delete(id); lastGridTick.delete(id); lastRotTick.delete(id); lastCtxBase.delete(id);
   lastTitle.delete(id); lastDiag.delete(id); lastMode.delete(id); shown.delete(id);
-  menuOpen.delete(id); crouch.delete(id); pings.delete(id); costs.delete(id); perfWin.delete(id);
+  menuOpen.delete(id); crouch.delete(id); pings.delete(id); jadeLast.delete(id); costs.delete(id); perfWin.delete(id);
   mobsForget(id);
 }
 
@@ -178,6 +181,7 @@ function setMapTokens(id, cfg, giant, isSlice, shapeIdx, curArrow) {
 function blank(out, tick, id) {
   clearMapTokens(id);
   hudBtnLast.set(id, false);
+  jadeLast.delete(id);
   try { send(out, id, tick, "qolmapOFF", { fadeInDuration: 0, stayDuration: 1, fadeOutDuration: 0 }, ""); } catch {}
 }
 
@@ -294,8 +298,9 @@ function effectStep(player, tick) {
   const bn = eventBanner(id, tick), fl = flashStep(id, tick), bl = baalStep(id, tick);
   const prevBn = bnLast.get(id) ?? -1;
   if (fx !== (fxLast.get(id) ?? -1) || bn !== prevBn || fl !== (flLast.get(id) ?? -1) || bl !== (blLast.get(id) ?? -1)) {
-    if (prevBn < 0 && bn >= 0 && getCfg(player).jadeHud !== false) {
-      try { player.onScreenDisplay.setActionBar(""); } catch {}
+    if (prevBn < 0 && bn >= 0 && getCfg(player).jadeHud !== false && jadeLast.get(id)?.text?.startsWith(JADE_MARK)) {
+      try { player.onScreenDisplay.setActionBar(JADE_CLEAR); } catch {}
+      jadeLast.delete(id);
     }
     blLast.set(id, bl);
     fxLast.set(id, fx);
@@ -332,7 +337,17 @@ function drawTick(player, tick, roster) {
   const bannerActive = (bnLast.get(id) ?? -1) >= 0;
   if (cfg.mobHp && (tick & 1) === 0 && !idiotMsgActive(id) && !isZooBuilding() && !bannerActive) {
     const t = targetText(player, cfg.mobHp === 2);
-    if (t) out.setActionBar(cfg.jadeHud !== false && !giant ? `qoljade${t}` : t);
+    const prev = jadeLast.get(id);
+    if (t) {
+      const payload = cfg.jadeHud !== false && !giant ? `${JADE_MARK}${t}` : t;
+      if (!prev || prev.text !== payload || tick - prev.tick >= 20) {
+        out.setActionBar(payload);
+        jadeLast.set(id, { text: payload, tick });
+      }
+    } else if (prev?.text?.startsWith(JADE_MARK)) {
+      out.setActionBar(JADE_CLEAR);
+      jadeLast.delete(id);
+    }
   }
 
   const pg0 = pings.get(id);

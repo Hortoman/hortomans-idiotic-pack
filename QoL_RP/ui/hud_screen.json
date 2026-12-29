@@ -8844,7 +8844,7 @@
     "anchor_to": "top_right",
     "offset": [
       -106.0,
-      36.0
+      40.0
     ],
     "bindings": [
       {
@@ -8880,7 +8880,7 @@
     "anchor_to": "top_right",
     "offset": [
       -105.55,
-      36.0
+      40.0
     ],
     "bindings": [
       {
@@ -8916,7 +8916,7 @@
     "anchor_to": "top_right",
     "offset": [
       -106.0,
-      36.45
+      40.45
     ],
     "bindings": [
       {
@@ -8952,7 +8952,7 @@
     "anchor_to": "top_right",
     "offset": [
       -105.55,
-      36.45
+      40.45
     ],
     "bindings": [
       {
@@ -8988,7 +8988,7 @@
     "anchor_to": "top_right",
     "offset": [
       -124.0,
-      36.0
+      40.0
     ],
     "bindings": [
       {
@@ -9024,7 +9024,7 @@
     "anchor_to": "top_right",
     "offset": [
       -123.55,
-      36.0
+      40.0
     ],
     "bindings": [
       {
@@ -9060,7 +9060,7 @@
     "anchor_to": "top_right",
     "offset": [
       -124.0,
-      36.45
+      40.45
     ],
     "bindings": [
       {
@@ -9096,7 +9096,7 @@
     "anchor_to": "top_right",
     "offset": [
       -123.55,
-      36.45
+      40.45
     ],
     "bindings": [
       {
@@ -9132,7 +9132,7 @@
     "anchor_to": "top_right",
     "offset": [
       -140.0,
-      36.0
+      40.0
     ],
     "bindings": [
       {
@@ -9168,7 +9168,7 @@
     "anchor_to": "top_right",
     "offset": [
       -139.55,
-      36.0
+      40.0
     ],
     "bindings": [
       {
@@ -9204,7 +9204,7 @@
     "anchor_to": "top_right",
     "offset": [
       -140.0,
-      36.45
+      40.45
     ],
     "bindings": [
       {
@@ -9240,7 +9240,7 @@
     "anchor_to": "top_right",
     "offset": [
       -139.55,
-      36.45
+      40.45
     ],
     "bindings": [
       {
@@ -22435,92 +22435,68 @@
       }
     ]
   },
-  "qol_jade_pill": {
-    "type": "panel",
-    "size": [
-      174,
-      28
-    ],
+  "qol_jade_bg_fade": {
+    "anim_type": "alpha",
+    "easing": "in_expo",
+    "duration": 3,
+    "from": 1.0,
+    "to": 0,
+    "destroy_at_end": "hud_actionbar_text",
+    "end_event": "hud_actionbar_text_complete"
+  },
+  "qol_jade_pill@hud.hud_actionbar_text": {
+    "texture": "textures/ui/qol_pill_bg",
+    "alpha": "@hud.qol_jade_bg_fade",
     "layer": 47,
     "anchor_from": "top_middle",
     "anchor_to": "top_middle",
     "offset": [
       0,
-      26
+      29
     ],
+    "$atext": "$actionbar_text",
+    "visible": "(('%.9s' * $atext) = '\u00a7q\u00a7j\u00a7r')",
+    "controls": [
+      {
+        "pill_text": {
+          "type": "label",
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "layer": 1,
+          "text": "$actionbar_text",
+          "shadow": true,
+          "localize": false,
+          "font_scale_factor": 0.72,
+          "alpha": "@hud.anim_actionbar_text_alpha_out"
+        }
+      }
+    ]
+  },
+  "qol_jade_area": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "factory": {
+      "name": "hud_actionbar_text_factory",
+      "control_ids": {
+        "hud_actionbar_text": "hud_actionbar_text@hud.qol_jade_pill"
+      }
+    },
     "bindings": [
       {
-        "binding_name": "#actionbar_text"
+        "binding_name": "#hud_title_text_string"
       },
       {
         "binding_type": "view",
-        "source_property_name": "(not ((#actionbar_text - 'qoljade') = #actionbar_text))",
+        "source_property_name": "((#hud_title_text_string - 'qolmapHRh') = #hud_title_text_string)",
         "target_property_name": "#visible"
-      }
-    ],
-    "controls": [
-      {
-        "jade_guard": {
-          "type": "panel",
-          "size": [
-            "100%",
-            "100%"
-          ],
-          "bindings": [
-            {
-              "binding_name": "#hud_title_text_string"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "((#hud_title_text_string - 'qolmapHRh') = #hud_title_text_string)",
-              "target_property_name": "#visible"
-            }
-          ],
-          "controls": [
-            {
-              "pill_bg": {
-                "type": "image",
-                "texture": "textures/ui/qol_pill_bg",
-                "size": [
-                  174,
-                  28
-                ],
-                "layer": 1
-              }
-            },
-            {
-              "pill_text": {
-                "type": "label",
-                "text": "#text",
-                "color": [
-                  1,
-                  1,
-                  1
-                ],
-                "shadow": true,
-                "font_scale_factor": 0.72,
-                "text_alignment": "center",
-                "size": [
-                  164,
-                  24
-                ],
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "layer": 2,
-                "bindings": [
-                  {
-                    "binding_name": "#actionbar_text"
-                  },
-                  {
-                    "binding_type": "view",
-                    "source_property_name": "(#actionbar_text - 'qoljade')",
-                    "target_property_name": "#text"
-                  }
-                ]
-              }
-            }
-          ]
-        }
       }
     ]
   },
@@ -22537,16 +22513,8 @@
     ]
   },
   "hud_actionbar_text": {
-    "bindings": [
-      {
-        "binding_name": "#actionbar_text"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "((#actionbar_text - 'qoljade') = #actionbar_text)",
-        "target_property_name": "#visible"
-      }
-    ]
+    "$atext": "$actionbar_text",
+    "visible": "((not (('%.9s' * $atext) = '\u00a7q\u00a7j\u00a7r')) and (not ($atext = '')) and (not ($atext = '\u00a7q\u00a7r')))"
   },
   "root_panel": {
     "modifications": [
@@ -23125,7 +23093,7 @@
             "qol_hud_btn@hud.qol_hud_btn": {}
           },
           {
-            "qol_jade_pill@hud.qol_jade_pill": {}
+            "qol_jade_area@hud.qol_jade_area": {}
           }
         ]
       }

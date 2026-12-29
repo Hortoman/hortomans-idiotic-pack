@@ -132,7 +132,7 @@ ok(effArrow > effDial && effDial > effCompass && effCompass > effBezel && effBez
   `additive layers ordered: arrow(${effArrow}) > dial(${effDial}) > compass(${effCompass}) > bezel(${effBezel}) > grid(${effGrid})`);
 ok(nLab.color[0] === 1.0 && nLab.color[1] < 0.4 && nLab.color[2] < 0.4, "Rei-style compass N is red");
 ok(hud.qol_bar_tr_c && hud.qol_bar_tr_c.shadow === true && hud.qol_bar_tr_c.text_alignment === "right" &&
-  hud.qol_bar_tr_c.offset[0] < -90 && hud.qol_bar_tr_c.offset[1] === 36 &&
+  hud.qol_bar_tr_c.offset[0] < -90 && hud.qol_bar_tr_c.offset[1] === 40 &&
   hud.qol_bar_tr_c_x && hud.qol_bar_tr_c_y && hud.qol_bar_tr_c_xy,
   "TR 4-copy bar sits below animated compass left of minimap with shadow=true on primary copy");
 ok(["circ", "hex", "sq", "huge"].every((sh) => ["white", "brass", "cyan"].every((st) => existsSync(`${RP}/textures/ui/qol_map_frame_${sh}_${st}.png`))),
@@ -196,7 +196,7 @@ const gridDlg = sf["qol_grid_dialog@common_dialogs.main_panel_no_buttons"];
 ok(JSON.stringify(sf.main_screen_content?.size) === '["100%","100%"]', "main_screen_content fills 100%x100% (fixes Android 49% width cap)");
 ok(JSON.stringify(listDlg?.size) === '["92%","92%"]' && JSON.stringify(listDlg?.max_size) === "[540,320]", "qol_list_dialog 92%x92% max [540,320]");
 ok(JSON.stringify(sf.custom_form?.size) === '["92%","92%"]' && sf.custom_input?.$max_text_edit_length >= 3800, "custom_form 92%x92% & custom_input >= 3800");
-ok(Boolean(gridDlg && sf.qol_grid_card && sf.long_form?.controls?.some((c) => Object.keys(c)[0].startsWith("qol_grid_3"))), "server_form routes §q§2..§q§6 into 2-column arcade card grids");
+ok(Boolean(gridDlg && sf.qol_grid_card && sf.long_form?.controls?.some((c) => Object.keys(c)[0].startsWith("qol_grid_form@"))), "server_form routes §q§2..§q§6 into 2-column arcade card grids");
 ok(sf.dynamic_button?.type === "panel" && JSON.stringify(sf.dynamic_button).includes("dark_content_button") &&
   JSON.stringify(sf.qol_list_row_content).includes("#form_button_texture") && JSON.stringify(sf.dynamic_button).includes("button.form_button_click"),
   "dark_content_button list rows cleanly separate #form_button_texture from left-aligned label");
@@ -935,10 +935,12 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   ok(hb?.type === "button" && hb.collection_name === "hotbar_items" && hb.collection_index === 8 &&
      hb.$pressed_button_name === "button.hotbar_select" && JSON.stringify(hb.bindings).includes("§d§1"),
     "UI Lab: qol_hud_btn binds hotbar_items[8] button.hotbar_select & §d§1");
-  ok(hud.qol_jade_pill && JSON.stringify(hud.qol_jade_pill).includes("qoljade") &&
-     JSON.stringify(hud.qol_jade_pill).includes("qolmapHRh") &&
-     JSON.stringify(hud.hud_actionbar_text?.bindings).includes("qoljade"),
-    "UI Lab: qol_jade_pill & hud_actionbar_text guard wired cleanly");
+  ok(!hud.qol_jade_pill &&
+     hud["qol_jade_pill@hud.hud_actionbar_text"]?.visible?.includes("§q§j§r") &&
+     JSON.stringify(hud.qol_jade_area?.bindings).includes("qolmapHRh") &&
+     hud.hud_actionbar_text?.visible?.includes("§q§j§r") &&
+     hud.hud_actionbar_text?.visible?.includes("§q§r"),
+    "UI Lab: qol_jade_area factory host & hud_actionbar_text §q§j§r / §q§r guard wired cleanly");
 
   // server_form.json multi-zone tabs, dock, semantic overlays, anims, wheel & codex
   const hasVarInArray = (node) => {
@@ -952,8 +954,8 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
     !JSON.stringify(sf.qol_codex_panel).includes('"fill"');
   const fixedBars = JSON.stringify(sf.qol_tab_item?.size) === '["25%",28]' &&
     JSON.stringify(sf.qol_dock_item?.size) === '["25%",28]';
-  const cellSizes = JSON.stringify(sf.qol_grid_card?.size) === '["100%","100%"]' &&
-    JSON.stringify(sf.qol_codex_card?.size) === '["100%","100%"]';
+  const cellSizes = JSON.stringify(sf.qol_grid_card?.size) === '["100%",48]' &&
+    JSON.stringify(sf.qol_codex_card?.size) === '["100%",60]';
   const customTitles = sf["qol_grid_dialog@common_dialogs.main_panel_no_buttons"]?.$use_custom_title_control === true &&
     sf["qol_grid_dialog@common_dialogs.main_panel_no_buttons"]?.$custom_title_label === "server_form.qol_grid_title_label" &&
     sf["qol_codex_dialog@common_dialogs.main_panel_no_buttons"]?.$use_custom_title_control === true &&
@@ -962,8 +964,9 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
     JSON.stringify(sf.qol_codex_scrolling_content).includes('"#form_text"') &&
     sf["qol_list_dialog@common_dialogs.main_panel_no_buttons"]?.$child_control === "server_form.qol_list_panel" &&
     JSON.stringify(sf.qol_list_panel).includes("qol_dialog_bg");
+  const wheelHub = sf.qol_wheel_dialog?.controls?.find((c) => c.wheel_hub)?.wheel_hub;
   const wheelMountsOk = [...Array(6).keys()].every((i) => {
-    const m = sf.qol_wheel_dialog?.controls?.find((c) => c[`qol_wheel_mount_${i}`])?.[`qol_wheel_mount_${i}`];
+    const m = wheelHub?.controls?.find((c) => c[`qol_wheel_mount_${i}`])?.[`qol_wheel_mount_${i}`];
     const it = sf[`qol_wheel_item_${i}`];
     return m?.type === "stack_panel" && m.factory?.control_name === `server_form.qol_wheel_item_${i}` &&
       JSON.stringify(it?.size) === "[78,44]" && JSON.stringify(it).includes(`§w${i}`);
@@ -971,7 +974,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   ok(sf.qol_anim_slide?.anim_type === "offset" && sf.qol_anim_fade?.anim_type === "alpha" &&
      noVarInArrays && noFillScroll && fixedBars && cellSizes && customTitles && formTextBound && wheelMountsOk &&
      sf.qol_tab_item && sf.qol_dock_item && sf.qol_semantic_overlays &&
-     sf["qol_codex_dialog@common_dialogs.main_panel_no_buttons"] && sf.long_form?.controls?.some((c) => Object.keys(c)[0].startsWith("qol_codex_4")) &&
+     sf["qol_codex_dialog@common_dialogs.main_panel_no_buttons"] && sf.long_form?.controls?.some((c) => Object.keys(c)[0].startsWith("qol_codex_form@")) &&
      sf.long_form?.controls?.some((c) => Object.keys(c)[0].startsWith("qol_wheel_form")),
     "UI Lab v2: server_form fixes arrays, fill collapse, 25% bars, cell sizes, custom titles, list chrome & 6 factory wheel mounts");
 
@@ -999,9 +1002,10 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   const qw2 = globalThis.__shown[3];
   ok(qw0?.title === "§q§w§rQuick Wheel" && qw0.buttons?.length === 6 &&
      qw0.buttons.every((b, i) => b.startsWith(`§w${i}`)) &&
-     qw0.buttons[5] === "§w5Full Menu" &&
+     qw0.buttons[5] === "§w5§rFull Menu" &&
      new Set(qw0.icons).size === 6 &&
-     mw1?.title === "§q§w§rMap Modes" && mw1.buttons?.[0] === "§w0Auto" && mw1.buttons?.[5] === "§w5Back" &&
+     mw1?.title === "§q§w§rMap Modes" && mw1.buttons?.[0] === "§w0§rAuto" &&
+     mw1.buttons?.[1] === "§w1§r§f2.5D Map" && mw1.buttons?.[5] === "§w5§rBack" &&
      mwStay?.title === "§q§w§rMap Modes" &&
      qw2?.title === "§q§w§rQuick Wheel",
     "UI Lab v2.2: Quick Wheel slot 5 is safe Full Menu, Map Modes starts at Auto, stays on pick & pops Back cleanly");
@@ -1074,7 +1078,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   HUD.hudTick(jp, system.currentTick, [jp]);
   const pdJson = JSON.parse(PD.formatPackDiagJson(jp));
   const caps = DP.probeUiCaps();
-  ok(lastActionBar.startsWith("qoljade"), `UI Lab: Jade wraps mob HP actionbar (${lastActionBar})`);
+  ok(lastActionBar.startsWith("§q§j§r"), `UI Lab: Jade wraps mob HP actionbar (${lastActionBar})`);
   ok(pdJson.hud?.perf && typeof pdJson.hud.perf.p95Ms === "number" && typeof pdJson.hud.perf.pace === "number" &&
      pdJson.uiCaps && typeof caps.customForm === "boolean" && typeof caps.multiButtonRow === "boolean",
     "UI Lab: Pack Diagnostics includes hud.perf ms metrics & uiCaps DDUI probe");
@@ -1141,30 +1145,22 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
      loggedDiag.startsWith("[QOL_DIAG_JSON] ") && JSON.parse(loggedDiag.slice(16)).v === 2,
     "UI Lab v2: formatPackDiagCard & logPackDiagJson export Android telemetry cleanly");
 
-  // Hardened literal server_form.json wrappers (zero $dims/$size variable propagation through scrolling_panel)
+  // Stack-panel columns & wheel close/backdrop controls (zero type: "grid" or nonexistent close_button)
   const sfRaw = readFileSync(`${RP}/ui/server_form.json`, "utf8");
-  const literalGridsOk =
-    !sfRaw.includes("$qol_grid_dims") && !sfRaw.includes("$qol_grid_size") &&
-    !sfRaw.includes("$qol_codex_dims") && !sfRaw.includes("$qol_codex_size") &&
-    [2, 3, 4, 5, 6].every((n) => {
-      const gc = sf[`qol_grid_content_${n}`]?.controls?.[2]?.cards_grid;
-      const gp = sf[`qol_grid_panel_${n}`];
-      const lf = sf.long_form?.controls?.find((c) => Object.keys(c)[0].startsWith(`qol_grid_${n}@`));
-      return JSON.stringify(gc?.grid_dimensions) === `[2,${n}]` &&
-        JSON.stringify(gc?.size) === `["100%",${n * 48}]` &&
-        JSON.stringify(gp).includes(`server_form.qol_grid_content_${n}`) &&
-        lf && Object.values(lf)[0].$child_control === `server_form.qol_grid_panel_${n}`;
-    }) &&
-    [2, 3, 4, 5, 6, 7, 8].every((n) => {
-      const cc = sf[`qol_codex_content_${n}`]?.controls?.[2]?.codex_grid;
-      const cp = sf[`qol_codex_panel_${n}`];
-      const lf = sf.long_form?.controls?.find((c) => Object.keys(c)[0].startsWith(`qol_codex_${n}@`));
-      return JSON.stringify(cc?.grid_dimensions) === `[4,${n}]` &&
-        JSON.stringify(cc?.size) === `["100%",${n * 60}]` &&
-        JSON.stringify(cp).includes(`server_form.qol_codex_content_${n}`) &&
-        lf && Object.values(lf)[0].$child_control === `server_form.qol_codex_panel_${n}`;
-    });
-  ok(literalGridsOk, "UI Lab v2.1: server_form.json uses literal qol_grid_panel_2..6 & qol_codex_panel_2..8 wrappers");
+  const stackColumnsAndWheelOk =
+    !sfRaw.includes('"type": "grid"') && !sfRaw.includes("common_buttons.close_button") &&
+    JSON.stringify(sf["qol_grid_card_left@server_form.qol_grid_card"]).includes("§w§8") &&
+    JSON.stringify(sf["qol_grid_card_right@server_form.qol_grid_card"]).includes("§w§9") &&
+    [0, 1, 2, 3].every((i) => Boolean(sf[`qol_codex_card_${i}@server_form.qol_codex_card`])) &&
+    JSON.stringify(sf.qol_grid_scrolling_content).includes('"bottom_pad"') &&
+    JSON.stringify(sf.qol_codex_scrolling_content).includes('"bottom_pad"') &&
+    JSON.stringify(sf.qol_wheel_dialog).includes('"wheel_backdrop@common_buttons.light_content_button"') &&
+    JSON.stringify(sf.qol_wheel_dialog).includes('"wheel_absorber@common_buttons.light_content_button"') &&
+    JSON.stringify(sf.qol_wheel_dialog).includes('"wheel_close@common_buttons.dark_content_button"') &&
+    JSON.stringify(sf.qol_wheel_dialog).includes('"button.menu_exit"') &&
+    JSON.stringify(sf.dynamic_button).includes("$pressed_button_texture") &&
+    JSON.stringify(sf.qol_semantic_overlays).includes("[World]");
+  ok(stackColumnsAndWheelOk, "Round 2: server_form.json uses §w§8/§w§9 columns, light_content_button backdrop/absorber, 28x28 close & pressed overrides");
 
   // Merge-readiness: groupedMobs honors custom m.icon from zoo_data.js (v2.64.0+ / fossil Baryonyx portraits)
   const customMobGroup = MENU.groupedMobs([{ id: "qol:alien_cat", name: "Alien Cat", icon: "textures/ui/tome/alien_cat" }]);
@@ -1222,8 +1218,8 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   const freshDef = mkPlayer("safe_def", ww, 0, 0);
   CFG.forgetCfg(freshDef.id);
   const dc = CFG.getCfg(freshDef);
-  ok(dc.gestures === false && dc.mapSlice === false && dc.sonarPing === false,
-    "UI Lab v2.2: safe defaults set gestures=false, mapSlice=false, sonarPing=false");
+  ok(dc.gestures === true && dc.mapSlice === false && dc.sonarPing === false,
+    "Round 1: defaults set gestures=true, mapSlice=false, sonarPing=false");
 
   // 2. qol_hud_btn (§d§1) gated strictly on Slot 9 holding qol:mod_menu
   let slot9Item = null;
@@ -1249,15 +1245,46 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   ok(!emptyHasBtn && !dirtHasBtn && menuHasBtn && !removedHasBtn,
     `UI Lab v2.2: §d§1 emitted only when Slot 9 holds qol:mod_menu (${emptyHasBtn},${dirtHasBtn},${menuHasBtn},${removedHasBtn})`);
 
-  // 3. Event banner clears & suppresses Jade pill
+  // 3. Event banner clears active Jade pill with §q§r & suppresses it; losing target sends §q§r once; gesturesV2 migration
   const bnActions = [];
   jp.onScreenDisplay = { ...jp.onScreenDisplay, setTitle() {}, setActionBar(t) { bnActions.push(String(t)); } };
   system.currentTick += 2;
   if ((system.currentTick & 1) !== 0) system.currentTick++;
   EV.showBanner(jp.id, system.currentTick, 0);
   HUD.hudTick(jp, system.currentTick, [jp]);
-  ok(bnActions.includes("") && !bnActions.some((t) => t.startsWith("qoljade")),
-    `UI Lab v2.2: active event banner clears & suppresses Jade pill (${JSON.stringify(bnActions)})`);
+  ok(bnActions.includes("§q§r") && !bnActions.some((t) => t.startsWith("§q§j§r")),
+    `Round 2: active event banner clears active Jade pill with §q§r & suppresses it (${JSON.stringify(bnActions)})`);
+
+  // Losing target (e.g. hit adds qol_bar) clears active Jade pill once with §q§r
+  let mobVisible = true;
+  const jvP = mkPlayer("jade_vanish", jw, 0.5, 0.5);
+  jvP.location = { x: 0.5, y: 65, z: 0.5 };
+  jvP.getEntitiesFromViewDirection = () => (mobVisible
+    ? [{ entity: { id: "cow2", typeId: "minecraft:cow", nameTag: "", hasTag: () => false, hasComponent: () => false, getComponent: (k) => (k === "minecraft:health" ? { currentValue: 10, effectiveMax: 10 } : undefined) } }]
+    : []);
+  const jvActions = [];
+  jvP.onScreenDisplay = { ...jvP.onScreenDisplay, setTitle() {}, setActionBar(t) { jvActions.push(String(t)); } };
+  Object.assign(CFG.getCfg(jvP), { minimap: true, mobHp: 2, jadeHud: true, giantMap: false });
+  HUD.hudForget(jvP.id);
+  system.currentTick += 2;
+  if ((system.currentTick & 1) !== 0) system.currentTick++;
+  HUD.hudTick(jvP, system.currentTick, [jvP]);
+  HUD.hudTick(jvP, system.currentTick + 2, [jvP]); // unchanged inside 20t -> throttled
+  mobVisible = false;
+  HUD.hudTick(jvP, system.currentTick + 4, [jvP]); // target vanished -> sends §q§r once
+  HUD.hudTick(jvP, system.currentTick + 6, [jvP]); // already cleared -> silent
+  ok(jvActions.length === 2 && jvActions[0].startsWith("§q§j§r") && jvActions[1] === "§q§r",
+    `Round 2: Jade throttles unchanged text & clears vanished target once with §q§r (${JSON.stringify(jvActions)})`);
+
+  // One-time gesturesV2 migration flips saved 2.66.0 gestures:false -> true, keeps explicit post-V2 false
+  const migOld = mkPlayer("mig_old", ww, 0, 0);
+  migOld.setDynamicProperty("qol:cfg", JSON.stringify({ gestures: false, allOn: true }));
+  CFG.forgetCfg(migOld.id);
+  const migNew = mkPlayer("mig_new", ww, 0, 0);
+  migNew.setDynamicProperty("qol:cfg", JSON.stringify({ gestures: false, allOn: true, gesturesV2: true }));
+  CFG.forgetCfg(migNew.id);
+  ok(CFG.getCfg(migOld).gestures === true && CFG.getCfg(migNew).gestures === false,
+    "Round 2: gesturesV2 migrates old saved false -> true once while keeping post-V2 false");
 
   // 4. Fullmap toggles ON <-> OFF across Play, Map, Dock, Quick Wheel & auto-closes on player damage
   MENU.initMenu();

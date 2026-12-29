@@ -62,6 +62,12 @@ SHAPES = ((0, "circ"), (1, "hex"), (2, "sq"))
 FRAME_STYLES = ((0, "white"), (1, "brass"), (2, "cyan"))
 
 
+# Zero-width prefix hud.js puts before a Jade line. The format specifier counts UTF-8 bytes, and each § takes two.
+JADE_MARK = "\u00a7q\u00a7j\u00a7r"
+JADE_CLEAR = "\u00a7q\u00a7r"
+IS_JADE = f"(('%.{len(JADE_MARK.encode())}s' * $atext) = '{JADE_MARK}')"
+
+
 def contains_binding(binding_name: str, token: str):
     return [
         {"binding_name": binding_name},
@@ -321,7 +327,7 @@ def build_bar_panel(code: str, anchor: str, ox: int, oy: int, sz_code: str):
         af = "top_right"
         at = "top_right"
         bx = ox - size_px - 6
-        by = oy + 26
+        by = oy + 30
         align = "right"
     else:
         size_px = SIZES[sz_code][0]
@@ -540,58 +546,57 @@ def build():
     }
     ctrl.append({"qol_hud_btn@hud.qol_hud_btn": {}})
 
-    # Jade-style top-center entity inspector pill (hidden during Huge Map; hides bottom raw actionbar)
-    d["qol_jade_pill"] = {
-        "type": "panel",
-        "size": [174, 28],
+    # Jade-style top-center entity inspector pill. The engine hands actionbar text over only as the $actionbar_text
+    # variable of controls spawned by hud_actionbar_text_factory (there is no #actionbar_text binding), so a second
+    # host of that factory spawns the pill, and vanilla's fade (destroy_at_end) removes it: nothing can stay on screen.
+    # Size and text fade come from the vanilla control; the host is full-screen, like vanilla's own
+    # root_panel/hud_actionbar_text_area, so top_middle is the top of the screen.
+    # Vanilla's own background fade starts from the player's text background opacity, which would wash out the rim.
+    d["qol_jade_bg_fade"] = {
+        "anim_type": "alpha",
+        "easing": "in_expo",
+        "duration": 3,
+        "from": 1.0,
+        "to": 0,
+        "destroy_at_end": "hud_actionbar_text",
+        "end_event": "hud_actionbar_text_complete",
+    }
+    d["qol_jade_pill@hud.hud_actionbar_text"] = {
+        "texture": "textures/ui/qol_pill_bg",
+        "alpha": "@hud.qol_jade_bg_fade",
         "layer": 47,
         "anchor_from": "top_middle",
         "anchor_to": "top_middle",
-        "offset": [0, 26],
-        "bindings": contains_binding("#actionbar_text", "qoljade"),
+        "offset": [0, 29],
+        "$atext": "$actionbar_text",
+        "visible": IS_JADE,
         "controls": [
             {
-                "jade_guard": {
-                    "type": "panel",
-                    "size": ["100%", "100%"],
-                    "bindings": not_contains_binding("#hud_title_text_string", "qolmapHRh"),
-                    "controls": [
-                        {
-                            "pill_bg": {
-                                "type": "image",
-                                "texture": "textures/ui/qol_pill_bg",
-                                "size": [174, 28],
-                                "layer": 1,
-                            }
-                        },
-                        {
-                            "pill_text": {
-                                "type": "label",
-                                "text": "#text",
-                                "color": [1, 1, 1],
-                                "shadow": True,
-                                "font_scale_factor": 0.72,
-                                "text_alignment": "center",
-                                "size": [164, 24],
-                                "anchor_from": "center",
-                                "anchor_to": "center",
-                                "layer": 2,
-                                "bindings": [
-                                    {"binding_name": "#actionbar_text"},
-                                    {
-                                        "binding_type": "view",
-                                        "source_property_name": "(#actionbar_text - 'qoljade')",
-                                        "target_property_name": "#text",
-                                    },
-                                ],
-                            }
-                        },
-                    ],
+                "pill_text": {
+                    "type": "label",
+                    "anchor_from": "center",
+                    "anchor_to": "center",
+                    "color": [1, 1, 1],
+                    "layer": 1,
+                    "text": "$actionbar_text",
+                    "shadow": True,
+                    "localize": False,
+                    "font_scale_factor": 0.72,
+                    "alpha": "@hud.anim_actionbar_text_alpha_out",
                 }
             }
         ],
     }
-    ctrl.append({"qol_jade_pill@hud.qol_jade_pill": {}})
+    d["qol_jade_area"] = {
+        "type": "panel",
+        "size": ["100%", "100%"],
+        "factory": {
+            "name": "hud_actionbar_text_factory",
+            "control_ids": {"hud_actionbar_text": "hud_actionbar_text@hud.qol_jade_pill"},
+        },
+        "bindings": not_contains_binding("#hud_title_text_string", "qolmapHRh"),
+    }
+    ctrl.append({"qol_jade_area@hud.qol_jade_area": {}})
 
     # Hide vanilla title/subtitle while carrying qolmap payload
     d["hud_title_text"] = {
@@ -604,16 +609,10 @@ def build():
             },
         ]
     }
-    # Hide vanilla bottom actionbar while carrying qoljade payload
+    # The vanilla bottom actionbar shows everything except Jade lines, the empty text, and the invisible Jade clear marker
     d["hud_actionbar_text"] = {
-        "bindings": [
-            {"binding_name": "#actionbar_text"},
-            {
-                "binding_type": "view",
-                "source_property_name": "((#actionbar_text - 'qoljade') = #actionbar_text)",
-                "target_property_name": "#visible",
-            },
-        ]
+        "$atext": "$actionbar_text",
+        "visible": f"((not {IS_JADE}) and (not ($atext = '')) and (not ($atext = '{JADE_CLEAR}')))",
     }
     d["root_panel"] = {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": ctrl}]}
     return d

@@ -63,7 +63,11 @@ const TOME_ICONS = new Set([
   "jaekelopterus", "kangaroo", "komodo", "maip", "mantis", "microraptor", "mixopterus",
   "mosasaur", "pelican", "rock_troll", "saurophaganax", "scorpion", "seagull", "sharovipteryx",
   "shrew", "soldier_ant", "solifuge", "spitter", "therizinosaurus", "tree_lurker", "trilobite",
-  "uropygid", "worker_ant",
+  "uropygid", "worker_ant", "astronaut_husk", "astronaut_parched",
+  "look_beetle_adult", "look_beetle_ball", "look_diprotodon_adult", "look_echidna_adult", "look_megatherium_adult",
+  "look_palorchestes_adult", "look_pangolin_adult", "look_rhino_female", "look_rhino_grub", "look_rhino_male",
+  "look_termite_glue", "look_termite_jaws", "look_termite_king", "look_termite_queen", "look_termite_worker",
+  "look_thylacoleo_adult", "look_whollydooleya_adult",
 ]);
 
 function mobIcon(id) {
@@ -74,8 +78,8 @@ function mobIcon(id) {
   if (short.startsWith("look_therizinosaurus_")) return "textures/ui/tome/look_therizinosaurus_canon";
   if (short.startsWith("look_baryonyx_")) return "textures/ui/tome/look_baryonyx_concept";
   if (short === "mantis_male") return "textures/ui/tome/mantis";
-  if (short.startsWith("alien_") || short.startsWith("astronaut_")) return ICON("mars");
   if (TOME_ICONS.has(short)) return `textures/ui/tome/${short}`;
+  if (short.startsWith("alien_") || short.startsWith("astronaut_")) return ICON("mars");
   return ICON("mobs");
 }
 
@@ -91,7 +95,7 @@ export const MOB_FAMILIES = [
     id: "megafauna",
     title: "Megafauna",
     sub: "Diprotodon, Megatherium, Palorchestes & kin",
-    icon: ICON("mobs"),
+    icon: "textures/ui/tome/look_diprotodon_adult",
   },
   {
     id: "arthropods",
@@ -292,7 +296,7 @@ const F = {
   sonarPing: { k: "sonarPing", t: "toggle", l: "§f§lScanner sweep on release · tap for nearby layers" },
   durabilityWarn: { k: "durabilityWarn", t: "toggle", l: "§f§lLow durability warning" },
   nightVision: { k: "nightVision", t: "toggle", l: "§f§lNight vision§r §7(fullbright)" },
-  gestures: { k: "gestures", t: "toggle", l: "§f§lLook + sneak gestures§r §7(down=Menu, up=Map)", tip: "OFF by default so bridging and pillaring never open menus." },
+  gestures: { k: "gestures", t: "toggle", l: "§f§lLook + sneak gestures§r §7(down=Menu, up=Map)", tip: "ON by default. Stand still, look straight down or up, then sneak. Turn off here if it bothers you while building." },
   hudButton: { k: "hudButton", t: "toggle", l: "§f§lFloating HUD button§r §7(uses Slot 9 springback)", tip: "Tap top-bar icon when Pack Menu is in Slot 9 to open Quick Wheel." },
   jadeHud: { k: "jadeHud", t: "toggle", l: "§f§lTop-center Jade mob pill§r §7(keeps actionbar clean)", tip: "Moves crosshair mob HP into the top-center translucent pill." },
   petWheel: { k: "petWheel", t: "toggle", l: "§f§lCrouch + tap mount wheel§r §7(6-slot commands)", tip: "Off keeps instant Wait/Follow; Pack Menu/Reins/Whistle always open the wheel." },
@@ -548,12 +552,12 @@ const MAP_PAGE = page(
       div(),
       F.mapEntityStyle, F.mapEdgeTrack, F.mapPointer, F.mapCompass, F.mapCoords, F.mapContext,
     ]),
-    form("Scanner & Markers", "Crouch slice, hazards, ores, ping & deaths", ICON("probe"), [
+    form("Scanner & Markers", "Crouch slice, hazards, ores, ping & deaths", ICON("map_markers"), [
       F.mapSlice, F.sonarHazards, F.oreArrows, F.sonarPing,
       div(),
       F.mapSpawn, F.deathCoords, F.deathTrail,
     ]),
-    action("Full Side Map", "Cross-section & layer scan", ICON("probe"), (player, cfg, back) => { showSideMap(player, back); return "async"; }),
+    action("Full Side Map", "Cross-section & layer scan", ICON("map_side"), (player, cfg, back) => { showSideMap(player, back); return "async"; }),
   ],
   (cfg, player) => `§f§lMinimap:§r ${mapStatusText(cfg, player)}\n§71x–2x fits Android 4-chunk view · 3x–4x runs Rei 2D.`,
   true,
@@ -588,7 +592,7 @@ function buildEcosystemReportPage() {
     "Counts within 64 blocks",
     ICON("probe"),
     [
-      action("Test Overworld Spawn Roll", "Forces one habitat-matched ambient spawn check", ICON("mobs"), (player) => {
+      action("Test Overworld Spawn Roll", "Forces one habitat-matched ambient spawn check", ICON("spawn_roll"), (player) => {
         const r = tryAmbientSpawn(player, true);
         try {
           player.sendMessage(r.ok
@@ -596,7 +600,7 @@ function buildEcosystemReportPage() {
             : `§7Spawn skipped: ${r.reason}`);
         } catch {}
       }),
-      action("Clear Disabled Wild Mobs (96b)", "Protects zoo, named, tamed, manual & eggs", ICON("events"), (player) => {
+      action("Clear Disabled Wild Mobs (96b)", "Protects zoo, named, tamed, manual & eggs", ICON("clear_wild"), (player) => {
         const n = clearDisabledWild(player, 96);
         try { player.sendMessage(n ? `§aRemoved ${n} wild mob(s) from disabled families.` : "§7No disabled wild mobs found within 96 blocks."); } catch {}
       }),
@@ -622,7 +626,7 @@ function buildEcosystemPage() {
   return page(
     "Ecosystem & Spawns [World]",
     () => (getSpawnCfg().enabled ? `ON · ${SPAWN_RATES[getSpawnCfg().rate]}` : "OFF"),
-    ICON("mobs"),
+    ICON("ecosystem"),
     [
       action(
         () => `Master Spawns [World] ${badge(getSpawnCfg().enabled)}`,
@@ -649,7 +653,7 @@ function buildEcosystemPage() {
       action(
         () => `Density: ${SPAWN_RATES[getSpawnCfg().rate]}`,
         "Rare (35%) / Light (65%) / Normal (100%)",
-        ICON("quick"),
+        ICON("density"),
         (player) => {
           const sc = getSpawnCfg();
           sc.rate = (sc.rate + 1) % SPAWN_RATES.length;
@@ -663,7 +667,7 @@ function buildEcosystemPage() {
         ICON("options"),
         (player, cfg, back) => { showSpawnFamiliesForm(player, back); return "async"; },
       ),
-      action("Test Overworld Spawn Roll", "Forces one ambient spawn check near you", ICON("probe"), (player) => {
+      action("Test Overworld Spawn Roll", "Forces one ambient spawn check near you", ICON("spawn_roll"), (player) => {
         const r = tryAmbientSpawn(player, true);
         try {
           player.sendMessage(r.ok
@@ -672,7 +676,7 @@ function buildEcosystemPage() {
         } catch {}
       }),
       buildEcosystemReportPage(),
-      action("Clear Disabled Wild (96b)", "Protects zoo, named, tamed & manual", ICON("events"), (player) => {
+      action("Clear Disabled Wild (96b)", "Protects zoo, named, tamed & manual", ICON("clear_wild"), (player) => {
         const n = clearDisabledWild(player, 96);
         try { player.sendMessage(n ? `§aRemoved ${n} wild mob(s) from disabled families.` : "§7No disabled wild mobs found within 96 blocks."); } catch {}
       }),
@@ -726,7 +730,7 @@ const CHAOS_PAGE = page(
       },
     ),
     form("Random Events", "Enable / disable each event", ICON("events"), [hdr("Automatic Events"), ...RANDOM_IDS.map(allowField)]),
-    form("Daily Events [World]", "Monday, Tuesday & Thursday", ICON("events"), [hdr("Weekly Calendar"), ...WORLD_DAILY_IDS.map(dayField)]),
+    form("Daily Events [World]", "Monday, Tuesday & Thursday", ICON("calendar"), [hdr("Weekly Calendar"), ...WORLD_DAILY_IDS.map(dayField)]),
     form("Chaos Settings", "Schizo, creepers, idiot meter & timer", ICON("crazyst"), [hdr("Chaos"), F.schizo, F.creeperLeap, F.idiotMeter, F.eventTimer]),
   ],
   (cfg, player) => {
@@ -741,34 +745,35 @@ const CHAOS_PAGE = page(
 const SHORTCUTS_PAGE = page(
   "Shortcuts Guide",
   "Items, commands & optional controls",
-  ICON("map"),
+  ICON("shortcuts"),
   [],
   "§f§lPack Menu item:§r §7Use = Quick Wheel · Sneak + use = Full Menu\n" +
   "§f§lHUD button:§r §7Shown top-bar ONLY when Pack Menu is in Slot 9\n" +
   "§f§lCompass:§r §7Use = Show / hide minimap (keeps layout)\n" +
   "§f§lClock:§r §7Vanilla item (no pack shortcut)\n" +
   "§f§lMount Wheel:§r §7Use Pack Menu on a tamed mount (or sneak + Reins/Whistle)\n" +
-  "§f§lSlash commands:§r §7/qol:menu · /qol:wheel · /qol:map · /qol:zoo · /qol:diag\n" +
-  "§f§lGestures & Crouch Slice:§r §7OFF by default (enable in Controls & HUD / Map)",
+  "§f§lSlash commands:§r §7/qol:menu · /qol:wheel · /qol:map · /qol:zoo · /qol:diag · /qol:tome\n" +
+  "§f§lGestures:§r §7ON by default · stand still, look down + sneak = Menu, look up + sneak = Map (toggle in Controls & HUD)\n" +
+  "§f§lCrouch Slice:§r §7OFF by default (enable in Map > Scanner & Markers)",
 );
 
 function buildPresetsPage() {
-  const profileBtn = (id, sub) => action(
+  const profileBtn = (id, sub, icon) => action(
     (cfg) => `${cfg.profile === id ? "§a✓ §r" : ""}${PROFILE_LABEL[id]}`,
     sub,
-    ICON("quick"),
+    icon,
     (player) => { applyProfile(player, id); },
   );
   return page(
     "Playstyle Presets",
     "Personal HUD, tools & chaos (keeps world spawns)",
-    ICON("quick"),
+    ICON("presets"),
     [
-      profileBtn("full", "Everything ON for you · keeps controls & world"),
-      profileBtn("ecosystem", "QoL + Minimap · Chaos OFF · keeps world"),
-      profileBtn("clean", "Pure QoL + Minimap · Chaos OFF · keeps world"),
-      profileBtn("minimal", "Minimal HUD, manual tools · keeps world"),
-      action("Reset My Settings", "Personal defaults (keeps world spawns)", ICON("events"), (player, cfg, back) => {
+      profileBtn("full", "Everything ON for you · keeps controls & world", ICON("preset_full")),
+      profileBtn("ecosystem", "QoL + Minimap · Chaos OFF · keeps world", ICON("preset_explorer")),
+      profileBtn("clean", "Pure QoL + Minimap · Chaos OFF · keeps world", ICON("preset_clean")),
+      profileBtn("minimal", "Minimal HUD, manual tools · keeps world", ICON("preset_minimal")),
+      action("Reset My Settings", "Personal defaults (keeps world spawns)", ICON("reset"), (player, cfg, back) => {
         confirmResetDialog(player, back);
         return "async";
       }),
@@ -793,13 +798,13 @@ const QOL_HARVEST_PAGE = page(
       hdr("Combat & Info"), F.mobHp, F.autoCrossbow,
       div(), hdr("Automation & Chests"), F.autoTool, F.autoRefill, F.chestSneak,
     ]),
-    action((cfg) => `Night Vision ${badge(cfg.nightVision)}`, (cfg) => (cfg.nightVision ? "Fullbright ON" : "Fullbright OFF"), (cfg) => ICON(cfg.nightVision ? "toggle_on" : "toggle_off"), (player, cfg) => {
+    action((cfg) => `Night Vision ${badge(cfg.nightVision)}`, (cfg) => (cfg.nightVision ? "Fullbright ON" : "Fullbright OFF"), ICON("night_vision"), (player, cfg) => {
       cfg.nightVision = !cfg.nightVision;
       saveCfg(player);
       if (!cfg.nightVision) { try { player.removeEffect?.("night_vision"); } catch {} }
       try { player.onScreenDisplay.setActionBar(cfg.nightVision ? "§aNight vision ON" : "§7Night vision OFF"); } catch {}
     }),
-    action((cfg) => `Durability Warning ${badge(cfg.durabilityWarn)}`, (cfg) => (cfg.durabilityWarn ? "Alerts on low gear" : "Disabled"), (cfg) => ICON(cfg.durabilityWarn ? "toggle_on" : "toggle_off"), (player, cfg) => {
+    action((cfg) => `Durability Warning ${badge(cfg.durabilityWarn)}`, (cfg) => (cfg.durabilityWarn ? "Alerts on low gear" : "Disabled"), ICON("durability"), (player, cfg) => {
       cfg.durabilityWarn = !cfg.durabilityWarn;
       saveCfg(player);
       try { player.onScreenDisplay.setActionBar(cfg.durabilityWarn ? "§aDurability warning ON" : "§7Durability warning OFF"); } catch {}
@@ -810,7 +815,7 @@ const QOL_HARVEST_PAGE = page(
   { tabs: hubTabs("settings"), dock: fixedDock(false) },
 );
 
-const CONTROLS_FORM = form("Controls & HUD", "HUD button, Jade pill, mount wheel & gestures", ICON("options"), [
+const CONTROLS_FORM = form("Controls & HUD", "HUD button, Jade pill, mount wheel & gestures", ICON("controls"), [
   hdr("HUD & Touch Controls"), F.hudButton, F.jadeHud, F.petWheel, F.gestures,
   lbl("§7Pack Menu item & /qol:menu / /qol:wheel always work. HUD button shows only when Pack Menu is in Slot 9."),
 ]);
@@ -844,9 +849,9 @@ function buildZooPage() {
   const s = zooStatus();
   const items = [
     zooGo("Go to the Zoo (Hub)", "Fast Hub-first load; outer tiles stream", ICON("zoo"), "hall"),
-    zooGo("Go to the Grounds", "Test villas, cliffs, pond & track", ICON("zoo"), "yard"),
-    zooGo("Rebuild the Zoo", "Rebuilds Hub first, streams island", ICON("probe"), "hall", true),
-    action("Leave the Zoo", "Return to your previous spot", ICON("back"), (player) => {
+    zooGo("Go to the Grounds", "Test villas, cliffs, pond & track", ICON("zoo_grounds"), "yard"),
+    zooGo("Rebuild the Zoo", "Rebuilds Hub first, streams island", ICON("zoo_rebuild"), "hall", true),
+    action("Leave the Zoo", "Return to your previous spot", ICON("waypoint"), (player) => {
       try { zooLeave(player); } catch (e) { warnOnce("zoo-leave", e); }
       return "close";
     }),
@@ -860,13 +865,13 @@ function buildZooPage() {
     }),
   ];
   if (s.building || s.busyCount > 0 || s.streaming) {
-    items.push(action("Cancel Stuck Build", "Reset build state and return home", ICON("events"), (player) => {
+    items.push(action("Cancel Stuck Build", "Reset build state and return home", ICON("reset"), (player) => {
       cancelZooBuild(player);
       return "close";
     }));
   }
   return page("Zoo & Diagnostics", () => (zooStatus().built ? "Ready" : "Needs build"), ICON("zoo"), items,
-    `§f§lStatus:§r ${zooStatusText()}\n§7If the Zoo fails to load, open Diagnostics to copy JSON.`);
+    () => `§f§lStatus:§r ${zooStatusText()}\n§7If the Zoo fails to load, open Diagnostics to copy JSON.`);
 }
 
 const MARS_PAGE = page("Mars", "Needs Minecraft 26.50+", ICON("mars"), [
@@ -878,14 +883,14 @@ const MARS_PAGE = page("Mars", "Needs Minecraft 26.50+", ICON("mars"), [
 
 const BABEL_PAGE = page("Tower of Babel", "Build, repair, drain & locate", ICON("babel"), [
   action("Build Babel here", "120 blocks east (brief freeze)", ICON("babel"), (player) => { placeTower(player); return "close"; }),
-  action("Dig nearest tower again", "Repairs half-dug pit", ICON("babel"), (player) => { redigBabel(player); return "close"; }),
-  action("Drain the water", "Seals pit walls", ICON("babel"), (player) => { drainBabel(player); return "close"; }),
+  action("Dig nearest tower again", "Repairs half-dug pit", ICON("tools"), (player) => { redigBabel(player); return "close"; }),
+  action("Drain the water", "Seals pit walls", ICON("drain"), (player) => { drainBabel(player); return "close"; }),
   action("Where is Babel?", "Nearest tower coordinates", ICON("waypoint"), (player) => { whereBabel(player); return "close"; }),
 ]);
 
-const ANTHILLS_PAGE = page("Anthills", "Locate or raise a nest", ICON("mobs"), [
+const ANTHILLS_PAGE = page("Anthills", "Locate or raise a nest", "textures/ui/tome/worker_ant", [
   action("Nearest anthill?", "Coordinates of closest natural nest", ICON("waypoint"), (player) => { try { tellNearest(player); } catch (e) { warnOnce("nest-find", e); } return "close"; }),
-  action("Raise an anthill here", "20 blocks south of you", ICON("mobs"), (player) => { try { nestHere(player); } catch (e) { warnOnce("nest-here", e); } return "close"; }),
+  action("Raise an anthill here", "20 blocks south of you", "textures/ui/tome/ant_queen", (player) => { try { nestHere(player); } catch (e) { warnOnce("nest-here", e); } return "close"; }),
 ]);
 
 function buildWorldsPage() {
@@ -937,8 +942,8 @@ function buildSpawnPage() {
       return "close";
     }),
     ...fams.map((f) => buildSpawnFamilyPage({ ...f, sub: `${f.items.length} mobs · ${f.sub}` })),
-    page("Test Lasers", "Fire coloured laser beams", ICON("cheats"),
-      ["red", "green", "blue"].map((c) => action(`Fire ${c} laser`, "From eyes along your view", ICON("cheats"), (player) => {
+    page("Test Lasers", "Fire coloured laser beams", ICON("lasers"),
+      ["red", "green", "blue"].map((c) => action(`Fire ${c} laser`, "From eyes along your view", `textures/blocks/wool_colored_${c}`, (player) => {
         try { fireLaser(player, c); } catch (e) { warnOnce("laser-fire", e); }
         return "close";
       })),
@@ -969,13 +974,20 @@ const TRIGGERS_PAGE = page("Trigger Events", "Start any event now", ICON("events
 
 const faithLine = (p) => `${FAITH_LABEL[getFaith(p)]}, ${getCirc(p) ? "circumcised" : "uncircumcised"}`;
 const faithReply = (player, r, done) => { try { player.sendMessage(r.ok ? (r.changed ? `§a${done}` : `§7${r.reason}`) : `§c${r.reason}`); } catch {} return "close"; };
+const FAITH_ICON = {
+  atheist: "textures/items/book_normal",
+  christian: "textures/items/qol_communion",
+  jewish: "textures/items/qol_kippa",
+  muslim: "textures/blocks/qol_mecca_body",
+  satanist: "textures/items/qol_dark_pact",
+};
 const FAITH_PAGE = page("Change Religion", "Set faith & circumcision", ICON("religion"), [
-  ...FAITHS.map((f) => action(`Become ${FAITH_LABEL[f]}`, f === "jewish" || f === "muslim" ? "Needs circumcision" : "Any time", ICON("religion"), (player) => faithReply(player, setFaith(player, f, "menu"), `You are now ${FAITH_LABEL[f]}.`))),
-  action("Circumcise me", "Sets circumcised", ICON("religion"), (player) => faithReply(player, setCirc(player, 1, "menu"), "You are circumcised.")),
-  action("Restore foreskin", "Jew/Muslim becomes atheist", ICON("religion"), (player) => faithReply(player, setCirc(player, 0, "menu"), "Your foreskin is restored.")),
+  ...FAITHS.map((f) => action(`Become ${FAITH_LABEL[f]}`, f === "jewish" || f === "muslim" ? "Needs circumcision" : "Any time", FAITH_ICON[f], (player) => faithReply(player, setFaith(player, f, "menu"), `You are now ${FAITH_LABEL[f]}.`))),
+  action("Circumcise me", "Sets circumcised", "textures/items/shears", (player) => faithReply(player, setCirc(player, 1, "menu"), "You are circumcised.")),
+  action("Restore foreskin", "Jew/Muslim becomes atheist", "textures/items/qol_regen_potion", (player) => faithReply(player, setCirc(player, 0, "menu"), "Your foreskin is restored.")),
 ], (cfg, player) => `§f§lCurrent:§r §7${faithLine(player)}`);
 
-const give = (title, sub, fn) => action(`Give ${title}`, sub, ICON("items"), (player) => {
+const give = (title, sub, icon, fn) => action(`Give ${title}`, sub, icon, (player) => {
   let ok = false;
   try { ok = fn(player) !== false; } catch (e) { warnOnce("give", e); }
   try { player.sendMessage(ok ? `§aYou got ${title}.` : "§cCould not give item."); } catch {}
@@ -983,27 +995,27 @@ const give = (title, sub, fn) => action(`Give ${title}`, sub, ICON("items"), (pl
 });
 
 const ITEMS_PAGE = page("Give Mod Items", "Split into 3 groups", ICON("items"), [
-  page("Pack & Weapons", "Menu item, chainsword & potions", ICON("items"), [
-    action("Give Pack Menu", "Opens this menu anytime", ICON("map"), (p) => { giveMenuItem(p); return "close"; }),
-    give("Creaturepedia (Tome)", "Field guide & King dossiers", (p) => giveChain(p, TOME)),
-    give("Chainsword", "Throw, lunge or recall", (p) => giveChain(p, SWORD)),
-    give("Broken Hilt", "Crafts chainsword", (p) => giveChain(p, HILT)),
-    give("Splash Foreskin Potion", "Regrows everyone it hits", (p) => giveChain(p, "qol:splash_regen_potion", 8)),
+  page("Pack & Weapons", "Menu item, chainsword & potions", ICON("weapons"), [
+    action("Give Pack Menu", "Opens this menu anytime", "textures/items/qol_mod_menu", (p) => { giveMenuItem(p); return "close"; }),
+    give("Creaturepedia (Tome)", "Field guide & King dossiers", "textures/items/qol_tome", (p) => giveChain(p, TOME)),
+    give("Chainsword", "Throw, lunge or recall", "textures/items/qol_chainsword", (p) => giveChain(p, SWORD)),
+    give("Broken Hilt", "Crafts chainsword", "textures/items/qol_broken_hilt", (p) => giveChain(p, HILT)),
+    give("Splash Foreskin Potion", "Regrows everyone it hits", ICON("potion"), (p) => giveChain(p, "qol:splash_regen_potion", 8)),
   ]),
   page("Mars & Lasers", "Guns, ammo, ores & alien gear", ICON("mars"), [
-    give("Laser Handguns", "Iron, copper & gold", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_gun_" + m))[0]),
-    give("Laser Shotguns", "Iron, copper & gold", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_shotgun_" + m))[0]),
-    give("64 Tantalum Nuggets", "Laser ammo", (p) => giveChain(p, "qol:tantalum_nugget", 64)),
-    give("Mars Ore Blocks", "Coltan, iron, gold & redstone ores", (p) => ["coltan_ore", "red_terracotta_iron_ore", "white_terracotta_gold_ore", "brown_terracotta_redstone_ore"].map((b) => giveChain(p, "qol:" + b, 4))[0]),
-    give("Coltan & Tantalum", "8 coltan, 8 tantalum, 1 redstone", (p) => { giveChain(p, "qol:raw_coltan", 8); giveChain(p, "qol:tantalum", 8); return giveChain(p, "minecraft:redstone"); }),
-    give("Glasses", "Tames a gun alien", (p) => giveSatanItem(p, "qol:glasses")),
+    give("Laser Handguns", "Iron, copper & gold", "textures/items/qol_laser_gun_iron", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_gun_" + m))[0]),
+    give("Laser Shotguns", "Iron, copper & gold", "textures/items/qol_laser_shotgun_copper", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_shotgun_" + m))[0]),
+    give("64 Tantalum Nuggets", "Laser ammo", "textures/items/qol_tantalum_nugget", (p) => giveChain(p, "qol:tantalum_nugget", 64)),
+    give("Mars Ore Blocks", "Coltan, iron, gold & redstone ores", "textures/blocks/qol_coltan_ore", (p) => ["coltan_ore", "red_terracotta_iron_ore", "white_terracotta_gold_ore", "brown_terracotta_redstone_ore"].map((b) => giveChain(p, "qol:" + b, 4))[0]),
+    give("Coltan & Tantalum", "8 coltan, 8 tantalum, 1 redstone", "textures/items/qol_raw_coltan", (p) => { giveChain(p, "qol:raw_coltan", 8); giveChain(p, "qol:tantalum", 8); return giveChain(p, "minecraft:redstone"); }),
+    give("Glasses", "Tames a gun alien", "textures/items/qol_glasses", (p) => giveSatanItem(p, "qol:glasses")),
   ]),
   page("Religion & Ants", "Faith items, ritual items & ant colony", ICON("religion"), [
-    give("Kippa", "Wear on head", giveKippa),
-    give("Mecca Block", "For Hajj", giveMecca),
-    give("Dead Bat", "Crafts Dark Pact", (p) => giveSatanItem(p, DEAD_BAT)),
-    give("Dark Pact", "Become Satanist", (p) => giveSatanItem(p, DARK_PACT)),
-    give("Ant Items", "Pheromone, larvae & cells", (p) => { giveAntItems(p); }),
+    give("Kippa", "Wear on head", "textures/items/qol_kippa", giveKippa),
+    give("Mecca Block", "For Hajj", "textures/blocks/qol_mecca_body", giveMecca),
+    give("Dead Bat", "Crafts Dark Pact", "textures/items/qol_dead_bat", (p) => giveSatanItem(p, DEAD_BAT)),
+    give("Dark Pact", "Become Satanist", "textures/items/qol_dark_pact", (p) => giveSatanItem(p, DARK_PACT)),
+    give("Ant Items", "Pheromone, larvae & cells", "textures/items/qol_pheromone", (p) => { giveAntItems(p); }),
   ]),
 ]);
 
@@ -1137,17 +1149,24 @@ function open(player, node, parents) {
     const bodyText = text(node.body, cfg, player);
     if (bodyText && typeof f.body === "function") f.body(bodyText);
     const handlers = [];
+    // server_form.json keeps only the cards whose prefix matches a column: §w§8§r/§w§9§r in the 2-column grid, §c0..§c3 in the Codex.
+    const column = () => {
+      const i = handlers.length;
+      if (useCodex) return `§c${i % 4}§r`;
+      if (useGrid) return i % 2 ? "§w§9§r" : "§w§8§r";
+      return "";
+    };
     for (const it of node.items) {
       const t = text(it.title, cfg, player);
       const s = text(it.sub, cfg, player);
       const ic = text(it.icon, cfg, player);
-      const label = useCodex ? `§f§l${t}` : (s ? `§f§l${t}§r\n§7${s}` : `§f§l${t}`);
+      const label = column() + (useCodex ? `§f§l${t}` : (s ? `§f§l${t}§r\n§7${s}` : `§f§l${t}`));
       if (ic) f.button(label, ic);
       else f.button(label);
       handlers.push({ kind: "item", item: it });
     }
     if (addGridBack) {
-      f.button("§f§lBack", ICON("back"));
+      f.button(`${column()}§f§lBack`, ICON("back"));
       handlers.push({ kind: "back" });
     }
     if ((useGrid || useCodex) && hasTabs) {
@@ -1229,7 +1248,7 @@ export function openQuickWheel(player) {
           run: (pl) => { MAP_PRESETS[0].apply(getCfg(pl)); saveCfg(pl); try { pl.onScreenDisplay.setActionBar("§fMap: §bAuto"); } catch {} return "stay"; },
         },
         {
-          label: "2.5D",
+          label: "2.5D Map",
           icon: ICON("view_surface"),
           run: (pl) => {
             const mc = getCfg(pl);
@@ -1263,7 +1282,7 @@ export function openQuickWheel(player) {
         },
         {
           label: "Side Map",
-          icon: ICON("probe"),
+          icon: ICON("map_side"),
           run: (pl) => { showSideMap(pl, () => openQuickWheel(pl)); return "async"; },
         },
       ],

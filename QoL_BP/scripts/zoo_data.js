@@ -124,7 +124,8 @@ export const ZOO = {
    "speed": 0.23,
    "fly": false,
    "hp": 20,
-   "bite": 3
+   "bite": 3,
+   "icon": "textures/ui/tome/astronaut_husk"
   },
   {
    "stages": [],
@@ -138,7 +139,8 @@ export const ZOO = {
    "speed": 0.25,
    "fly": false,
    "hp": 16,
-   "bite": 2
+   "bite": 2,
+   "icon": "textures/ui/tome/astronaut_parched"
   },
   {
    "stages": [
@@ -386,7 +388,8 @@ export const ZOO = {
    "speed": 0.07,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_beetle_adult"
   },
   {
    "stages": [],
@@ -400,7 +403,8 @@ export const ZOO = {
    "speed": 0.06,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_beetle_ball"
   },
   {
    "stages": [],
@@ -414,7 +418,8 @@ export const ZOO = {
    "speed": 0.11,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_diprotodon_adult"
   },
   {
    "stages": [],
@@ -428,7 +433,8 @@ export const ZOO = {
    "speed": 0.07,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_echidna_adult"
   },
   {
    "stages": [],
@@ -442,7 +448,8 @@ export const ZOO = {
    "speed": 0.12,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_megatherium_adult"
   },
   {
    "stages": [],
@@ -456,7 +463,8 @@ export const ZOO = {
    "speed": 0.08,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_palorchestes_adult"
   },
   {
    "stages": [],
@@ -470,7 +478,8 @@ export const ZOO = {
    "speed": 0.08,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_pangolin_adult"
   },
   {
    "stages": [],
@@ -484,7 +493,8 @@ export const ZOO = {
    "speed": 0.06,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_rhino_female"
   },
   {
    "stages": [],
@@ -498,7 +508,8 @@ export const ZOO = {
    "speed": 0.03,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_rhino_grub"
   },
   {
    "stages": [],
@@ -512,7 +523,8 @@ export const ZOO = {
    "speed": 0.06,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_rhino_male"
   },
   {
    "stages": [],
@@ -526,7 +538,8 @@ export const ZOO = {
    "speed": 0.06,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_termite_glue"
   },
   {
    "stages": [],
@@ -540,7 +553,8 @@ export const ZOO = {
    "speed": 0.06,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_termite_jaws"
   },
   {
    "stages": [],
@@ -554,7 +568,8 @@ export const ZOO = {
    "speed": 0.06,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_termite_king"
   },
   {
    "stages": [],
@@ -568,7 +583,8 @@ export const ZOO = {
    "speed": 0,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_termite_queen"
   },
   {
    "stages": [],
@@ -582,7 +598,8 @@ export const ZOO = {
    "speed": 0.06,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_termite_worker"
   },
   {
    "stages": [],
@@ -656,7 +673,8 @@ export const ZOO = {
    "speed": 0.1,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_thylacoleo_adult"
   },
   {
    "stages": [],
@@ -670,7 +688,8 @@ export const ZOO = {
    "speed": 0.14,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_whollydooleya_adult"
   },
   {
    "stages": [

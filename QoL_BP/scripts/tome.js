@@ -160,6 +160,17 @@ function giveTomeBook(p) {
   }
 }
 
+function showRetry(form, p, attempt = 0) {
+  return form.show(p).then((r) => {
+    if (r.canceled && r.cancelationReason === "UserBusy" && attempt < 20) {
+      return new Promise((resolve, reject) => {
+        system.runTimeout(() => showRetry(form, p, attempt + 1).then(resolve, reject), 10);
+      });
+    }
+    return r;
+  });
+}
+
 export async function openPage(p, a, opts = {}) {
   const b = book(p);
   const preview = !!opts.preview;
@@ -172,7 +183,7 @@ export async function openPage(p, a, opts = {}) {
 
   if (!preview && !isSeen) {
     const f = new ActionFormData().title("???").body(" ").button("Back");
-    const r = await f.show(p);
+    const r = await showRetry(f, p);
     if (r.canceled) return;
     return goBack();
   }
@@ -182,7 +193,7 @@ export async function openPage(p, a, opts = {}) {
       .body(b.target === a.id ? "Crouch near it with the tome in hand. Closer is faster." : " ")
       .button("Investigate", a.icon)
       .button("Back");
-    const r = await f.show(p);
+    const r = await showRetry(f, p);
     if (r.canceled) return;
     if (r.selection === 0) {
       b.target = a.id; save(p);
@@ -205,7 +216,7 @@ export async function openPage(p, a, opts = {}) {
     .button("§dNext")
     .button(looks.length > 1 ? `§dLook ${lookIdx + 1}/${looks.length}` : "§dIndex")
     .button("§dBack");
-  const r = await f.show(p);
+  const r = await showRetry(f, p);
   if (r.canceled) return;
   if (r.selection === 0) {
     if (looks.length > 1) return openPage(p, a, { ...opts, lookIdx: (lookIdx + 1) % looks.length });
@@ -213,7 +224,7 @@ export async function openPage(p, a, opts = {}) {
   }
   if (r.selection === 1 || r.selection === 2) {
     const step = r.selection === 2 ? 1 : -1;
-    const pool = preview ? list : list.filter((x) => b.seen.has(x.id));
+    const pool = preview ? list : list.filter((x) => complete(p, x));
     if (pool.length <= 1) return openPage(p, a, opts);
     const cur = Math.max(0, pool.findIndex((x) => x.id === a.id));
     const next = pool[(cur + step + pool.length) % pool.length];
@@ -241,15 +252,15 @@ async function _openCreaturepedia(p, opts = {}) {
   const f = new ActionFormData()
     .title("§q§2§rCreaturepedia")
     .body(`§f§lField Guide:§r §7${b.seen.size}/${ANIMALS.length} seen · Tap a King to inspect all looks & paleo notes.`)
-    .button(`§f§lTherizinosaurus§r\n§7${kingSub(theri)}`, "textures/ui/tome/look_therizinosaurus_canon")
-    .button(`§f§lBaryonyx§r\n§7${kingSub(bary)}`, "textures/ui/tome/look_baryonyx_concept")
-    .button(`§f§lField Guide (Tome)§r\n§7Seen ${b.seen.size} / ${ANIMALS.length} · Survival progress`, "textures/items/qol_tome")
-    .button("§f§lGive Tome Book§r\n§7Craft: book + feather · Crouch to study", "textures/items/qol_tome")
+    .button(`§w§8§r§f§lTherizinosaurus§r\n§7${kingSub(theri)}`, "textures/ui/tome/look_therizinosaurus_canon")
+    .button(`§w§9§r§f§lBaryonyx§r\n§7${kingSub(bary)}`, "textures/ui/tome/look_baryonyx_concept")
+    .button(`§w§8§r§f§lField Guide (Tome)§r\n§7Seen ${b.seen.size} / ${ANIMALS.length} · Survival progress`, "textures/items/qol_tome")
+    .button("§w§9§r§f§lGive Tome Book§r\n§7Free copy · Crouch near mobs to study", "textures/ui/menu/items")
     .button("§dTheri")
     .button("§dBary")
     .button("§dTome")
     .button("§dBack");
-  const r = await f.show(p);
+  const r = await showRetry(f, p);
   if (r.canceled) return;
   const backHere = () => openCreaturepedia(p, opts);
   if ((r.selection === 0 || r.selection === 4) && theri) return openPage(p, theri, { preview: true, list: kings, onBack: backHere });
@@ -267,9 +278,12 @@ export async function openTome(p, opts = {}) {
     if (b.seen.has(a.id)) f.button(a.name + (complete(p, a) ? "" : "\n§8not investigated"), a.icon);
     else f.button(" ");
   }
-  const r = await f.show(p);
-  if (!r.canceled && pages[r.selection]) return openPage(p, pages[r.selection], { list: pages, onBack: () => openTome(p, opts) });
-  if (r.canceled && typeof opts.onBack === "function") return;
+  const hasBack = typeof opts.onBack === "function";
+  if (hasBack) f.button("Back", "textures/ui/menu/back");
+  const r = await showRetry(f, p);
+  if (r.canceled) return;
+  if (hasBack && r.selection === pages.length) return opts.onBack();
+  if (pages[r.selection]) return openPage(p, pages[r.selection], { list: pages, onBack: () => openTome(p, opts) });
 }
 
 export function tomeForget(id) { const s = study.get(id); if (s) dropBar(s); study.delete(id); books.delete(id); }

@@ -55,7 +55,7 @@ const DEFAULTS = {
   durabilityWarn: true,
   nightVision: true,
   // Shortcuts
-  gestures: false,
+  gestures: true,
   hudButton: true,    // floating top-bar quick-wheel button (Slot-9 springback bridge)
   jadeHud: true,      // top-center Jade-style entity inspector pill (avoids actionbar clashes)
   petWheel: false,    // crouch + tap tamed mount opens 6-slot wheel (also opens with Pack Menu/Reins/Whistle)
@@ -63,6 +63,7 @@ const DEFAULTS = {
 };
 
 DEFAULTS.allOn = true;
+DEFAULTS.gesturesV2 = true;
 const KEY = "qol:cfg";
 const cache = new Map();
 
@@ -81,6 +82,7 @@ export function getCfg(player) {
       if (saved.mapEntityStyle === undefined && saved.mapEntities === false) saved.mapEntityStyle = 0;
       Object.assign(c, saved);
       if (!saved.allOn) { c.faith = true; c.schizo = true; c.fillMode = true; c.eventOff = {}; }   // 2.20.0 (owner: "make everything on by default"), once; later choices are kept
+      if (!saved.gesturesV2) c.gestures = true; // one-time migration from 2.66.0 gestures=false default
     }
   } catch {}
   // 2.0.3: the single `events` switch became one switch per event (`eventOff`); an old `events: false` switches the jockeys off.

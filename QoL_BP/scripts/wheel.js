@@ -6,24 +6,26 @@ import { ActionFormData } from "@minecraft/server-ui";
 import { warnOnce } from "./util.js";
 
 const MAX_SLOTS = 6;
+// server_form.json builds these texts with string subtraction, and a result that started with a digit ("2.5D") drew blank on Android.
+const notNumeric = (t) => (/^\d/.test(t) ? `§f${t}` : t);
 
 export function openRadialWheel(player, { title, center = "", slots = [], onOpen, onClose, onBack, onStay, attempt = 0 }) {
   const active = slots.slice(0, MAX_SLOTS);
   if (typeof onBack === "function" && active.length < MAX_SLOTS) {
     active.push({ label: "Back", icon: "textures/ui/menu/back", isBack: true });
   }
-  const form = new ActionFormData().title(`§q§w§r${String(title ?? "Quick Wheel").slice(0, 22)}`);
+  const form = new ActionFormData().title(`§q§w§r${notNumeric(String(title ?? "Quick Wheel").slice(0, 22))}`);
   if (center && typeof form.body === "function") form.body(center);
   for (let i = 0; i < active.length; i++) {
     const s = active[i];
-    const label = `§w${i}${s.label ?? ""}`;
+    const label = `§w${i}§r${notNumeric(String(s.label ?? ""))}`;
     if (s.icon) form.button(label, s.icon);
     else form.button(label);
   }
   if (attempt === 0) onOpen?.();
   form.show(player).then((res) => {
     if (res.canceled && res.cancelationReason === "UserBusy" && attempt < 20) {
-      system.runTimeout(() => openRadialWheel(player, { title, center, slots: active, onOpen, onClose, onBack, onStay, attempt: attempt + 1 }), 10);
+      system.runTimeout(() => openRadialWheel(player, { title, center, slots, onOpen, onClose, onBack, onStay, attempt: attempt + 1 }), 10);
       return;
     }
     if (res.canceled) { onClose?.(); return; }

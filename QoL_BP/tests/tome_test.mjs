@@ -57,6 +57,13 @@ globalThis.__answers = [pick(0), pick(0), pick(0), pick(0), pick(0), pick(0)]; /
 await T.openCreaturepedia(kp);
 const hub = globalThis.__shown[0];
 ok(hub?.title === "§q§2§rCreaturepedia" && hub.buttons.length === 8, "Creaturepedia hub uses 4 cards + 4 dock buttons");
+ok(
+  hub.buttons.slice(0, 4).map((btn) => btn.slice(0, 6)).join("") === "§w§8§r§w§9§r§w§8§r§w§9§r" &&
+  hub.buttons.slice(4).every((btn) => btn.startsWith("§d")) &&
+  hub.buttons.slice(0, 4).every((btn) => btn.startsWith("§f§l", 6)),
+  "Creaturepedia hub cards alternate §w§8§r / §w§9§r columns before the §d dock",
+);
+ok(new Set(hub.icons.slice(0, 4)).size === 4, "Creaturepedia hub cards have 4 distinct icons");
 const t0 = globalThis.__shown[1];
 ok(
   t0?.title === "§q§f§rTherizinosaurus" &&
@@ -91,6 +98,19 @@ globalThis.__players = [kp2];
 w2.spawnEntity("qol:look_baryonyx_concept", { x: 0, y: 64, z: 4 });
 T.seeStep();
 ok(T.known(kp2).seen.has("qol:baryonyx"), "look_baryonyx_concept unlocks qol:baryonyx");
+
+// openTome appends Back when onBack is given and retries UserBusy
+let backCalled = false, busyTries = 0;
+globalThis.__shown = [];
+globalThis.__answers = [
+  () => { busyTries++; return { canceled: true, cancelationReason: "UserBusy" }; },
+  (form) => { busyTries++; return { canceled: false, selection: form.buttons.length - 1 }; },
+];
+const tomePromise = T.openTome(kp, { onBack: () => { backCalled = true; } });
+await Promise.resolve();
+system.__flush();
+await tomePromise;
+ok(busyTries === 2 && backCalled && globalThis.__shown.at(-1)?.buttons.at(-1) === "Back", "openTome retries UserBusy and calls onBack via appended Back button");
 
 console.log(fail ? fail + " failed" : "tome: all pass");
 process.exit(fail ? 1 : 0);
