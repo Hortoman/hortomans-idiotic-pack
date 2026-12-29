@@ -31,7 +31,11 @@ The green giant was dropped. Use his model sheet (`images/refs_humbaba_phase1_2.
 - Damage: a hit moves the aimed body part on to the next phase's look.
 - Scrapped: green giant, cube head, flying skull, netherite swords.
 - Kept from before, not reconfirmed: the drop (broken hilt, S7) and the music (S8, three songs).
-- Not decided: attacks of phases 1 and 2, phase changes, health, the phase 4 song.
+- The sword (phases 3 and 4): the broken hilt, with energy filling the missing blade.
+- Moves: phases 1 and 2 share a set inspired by the Blood-starved Beast; phase 3 tries to chain you so the grab of phases 1 and 2 lands more often; phase 4 returns to the first set plus the chain grab, with less hesitation between moves. He picks from `tools/humbaba/pictures/moves_1.png`, `moves_2.png` (A swipes, B lunge, C grab and bite, D frenzy, E skitter back, F gore burst).
+- Before the fight: Babel's ambience is a song he links, until the offering is made. Then each phase start brings the next song (S8).
+- Offering: four item frames already waiting; he fills them in any order with one of each: Dark Pact (his "dead pact"), kippah, Mecca block, Communion. All four exist in the pack. Scripts are not known to read a frame's contents: count the item when he puts it in by clicking.
+- Not decided: phase changes, health, the phase 4 song. The ambience link did not arrive (2026-12-29).
 
 ## Tasks
 
@@ -66,3 +70,4 @@ The green giant was dropped. Use his model sheet (`images/refs_humbaba_phase1_2.
 - [2026-12-29] Phase 4 redrawn: upright athlete, pale skin with red seams, gold bands and girdle, coiled Babylonian beard, matched horns, bone-and-gold halo, flesh wings (wings and halo are my additions), khopesh and chain. 326 boxes. `pictures/phase4.png`. Waits for his word.
 - [2026-12-29] His words on the ascended phase 4: completely out of left field, do not use it, he likes the earlier one; polish the 4 versions; make sure the phase 3 tethers hold sensible places.
 - [2026-12-29] Done: phase 4 is the red symmetric demon again (calmer grain); six tethers on the wrist, elbow, nape, upper back, hips and knee, each with a cuff round the bone; phase 2 shreds lie on the bone. Waits for his word.
+- [2026-12-29] Energy blade drawn on phases 3 and 4; six moves previewed (`moves.py`). Waits for his picks.

@@ -308,13 +308,20 @@ add("handX", hd + (0, 2, 0), hd + (0, -1.8, 0), 3.4, 3, bone_, True)
 for i in range(4): add("handX", hd + (-1.8, 1.4 - i * 1.05, -1.4), hd + (1.9, 1.2 - i * 1.05, -1.9), .8)
 # the broken hilt in that fist, and its chain thrown out to a hook
 BLADE = solidish(hexs("8d8794", "bbb5c2", "ded9e4", "ffffff"), 1)
+def energy(cols, torn):
+    def f(x, y, z):
+        c = ramp(hexs(*cols), np.clip(.2 + smooth(x * 1.5, y * .7, z * 1.5, 1.5, 91) * .85, 0, .99))
+        return put(c, smooth(x, y * .7, z, 1.1, 92) < torn, NOT)
+    return Paint(f, 3)
+ENERGY, ENERGY_HOT = energy(("4a14a0", "7a2fe0", "a95cff", "d9a8ff"), .4), energy(("d9b8ff", "f0e0ff", "ffffff"), 0)
 def held(layer, hand, blade_dir, full):
     h = np.array(hand, float); v = np.array(blade_dir, float); v /= np.linalg.norm(v); side = np.cross(v, (1., 0, 0)); side /= np.linalg.norm(side)
     g = h + v * 3.2; seg(layer, "sword", h - v * 4, g, 1.6, 1.6, GRIP); seg(layer, "sword", h - v * 5.8, h - v * 3.8, 2.6, 2.6, GOLD); seg(layer, "sword", g - side * 4.6, g + side * 4.6, 1.8, 1.8, GOLD)
-    if not full:
-        seg(layer, "sword", g, g + v * 5, 1.1, 3, STEEL); seg(layer, "sword", g + v * 5 + side, g + v * 7.5 + side * 1.4, .8, 1, STEEL); return
-    pts = [g + v * L + side * c for L, c in ((0, 0), (6, 0), (11, 1.6), (15.5, 4.6), (18.5, 8.2), (19.5, 11.6), (18.4, 14))]     # the khopesh, whole
-    for i, (a_, b_) in enumerate(zip(pts, pts[1:])): seg(layer, "sword", a_, b_, 1.3, 5 - .55 * i, BLADE); seg(layer, "sword", a_ + side * (2.3 - .25 * i), b_ + side * (2.05 - .25 * i), 1.5, .7, LIT)
+    # a broken hilt, and where the blade is gone, the dark burns in its shape
+    seg(layer, "sword", g, g + v * 4.5, 1.2, 3.2, STEEL); seg(layer, "sword", g + v * 4.5 + side, g + v * 6.8 + side * 1.3, .9, 1.1, STEEL)
+    pts = [g + v * L + side * c for L, c in ((3.5, 0), (7.5, .2), (12, 1.8), (16, 4.8), (18.8, 8.4), (19.8, 11.8), (18.8, 14.4))]
+    for i, (a_, b_) in enumerate(zip(pts, pts[1:])):
+        w_ = 4.4 - .55 * i; seg(layer, "sword", a_, b_ + (b_ - a_) * .12, .5, w_ * .45, ENERGY_HOT); seg(layer, "sword", a_, b_ + (b_ - a_) * .12, 1.5, w_, ENERGY)
 def links(layer, pts, k=1.0):
     path = []
     for a_, b_ in zip(pts, pts[1:]):
