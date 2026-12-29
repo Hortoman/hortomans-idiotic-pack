@@ -180,13 +180,11 @@ for s in (-1, 1):
 def rope(pts, w0, w1, mat=gut):
     P_ = [V(*p) for p in pts]; fine = P_
     chain(("skin",), "gut", fine, w0, w1, mat, True); chain(("flesh",), "gut", P_, w0 * .6, w1 * .6, gut_d)
-rope([(-1, 6.4, -2), (-.5, 4.2, -4.6), (-.1, 2.2, -5.4), (-.7, .9, -7.4), (-1.3, -.4, -9.8), (-2.2, -2.8, -11.2), (-2.6, -6.5, -10.8), (-3.6, -10.5, -10)], 1.35, .5)
-rope([(1.3, 6.2, -2.2), (.8, 3.9, -4.8), (.4, 2, -5.6), (1.2, 1, -7.6), (.7, .2, -10), (1.3, -1.6, -11.6), (.5, -5, -12.8), (1.2, -10, -12.4), (.6, -14, -10.5)], 1.3, .4)
-rope([(-2.6, 5.8, -2), (-4.6, 4.6, -3.6), (-5, 1.6, -3.8), (-4.6, -.6, -5.2), (-4.2, -3.5, -6.2), (-3.4, -7, -6.4), (-4.8, -12, -5.4), (-4, -17, -4)], 1.2, .4, gut_d)
-rope([(2.8, 5.8, -1.8), (4.9, 4, -3.4), (4.4, .6, -4.2), (3.1, -1, -6), (4, -4, -7), (3.7, -9, -7.4), (4.6, -11.5, -6)], 1.15, .45)
-rope([(0, 6.8, -.6), (-2, 7, -3.2), (-4.2, 5.2, -3.8), (-5.2, 2, -2.6), (-4.6, -2, -2.4), (-5.4, -8, -2)], 1.05, .4, gut_d)
-rope([(.4, 5.6, -3.8), (2.6, 4.8, -4.6), (1.6, 3.4, -5.4), (.2, 3, -5.6), (-1.6, 4, -5)], .95, .8, gut_d)
-rope([(1.9, 0, -8), (3, -1.4, -8.8), (2.2, -3, -9.6), (2.9, -5.2, -9.2)], .8, .35)
+rope([(-1, 6.4, -2), (-.5, 4.2, -4.6), (-.1, 2.2, -5.4), (-.7, .9, -7.4), (-1.3, -.4, -9.8), (-2.2, -2.8, -11.2), (-2.6, -6.5, -10.8), (-3.6, -10.5, -10)], 1.61, 0.78)
+rope([(1.3, 6.2, -2.2), (.8, 3.9, -4.8), (.4, 2, -5.6), (1.2, 1, -7.6), (.7, .2, -10), (1.3, -1.6, -11.6), (.5, -5, -12.8), (1.2, -10, -12.4), (.6, -14, -10.5)], 1.55, 0.62)
+rope([(-2.6, 5.8, -2), (-4.6, 4.6, -3.6), (-5, 1.6, -3.8), (-4.6, -.6, -5.2), (-4.2, -3.5, -6.2), (-3.4, -7, -6.4), (-4.8, -12, -5.4), (-4, -17, -4)], 1.43, 0.62, gut_d)
+rope([(2.8, 5.8, -1.8), (4.9, 4, -3.4), (4.4, .6, -4.2), (3.1, -1, -6), (4, -4, -7), (3.7, -9, -7.4), (4.6, -11.5, -6)], 1.37, 0.70)
+rope([(0, 6.8, -.6), (-2, 7, -3.2), (-4.2, 5.2, -3.8), (-5.2, 2, -2.6), (-4.6, -2, -2.4), (-5.4, -8, -2)], 1.25, 0.62, gut_d)
 # horns: an antelope's, wound like a drill, the two not quite alike
 for s, turns, L in ((-1, 2.4, 23), (1, 2.15, 20)):
     base = H + (s * 3.3, 5.2, .8); axis = np.array((s * .55, .78, .30)); axis /= np.linalg.norm(axis); e1 = np.cross(axis, (0, 0, 1.)); e1 /= np.linalg.norm(e1); e2 = np.cross(axis, e1)
@@ -194,34 +192,28 @@ for s, turns, L in ((-1, 2.4, 23), (1, 2.15, 20)):
     for i, (p_, q_) in enumerate(zip(pts, pts[1:])):
         w_ = 3.1 - 2.6 * (i / 18) ** .9; seg("skin", "hornR" if s < 0 else "hornL", p_, q_, w_, w_, horn_, True)
         if i % 2 == 0: seg("flesh", "hornR" if s < 0 else "hornL", p_, q_, w_ * .7, w_ * .7, horn_); seg("bone", "hornR" if s < 0 else "hornL", p_, q_, w_ * .5, w_ * .5, bone_)
-# no mane: a shag of peeled strips and wet cords that hangs off the back, shoulders, arms and hips, heaviest on the hump
-rng = np.random.default_rng(11)
-RAWP = hexs("2e0c0e", "4a1516", "6d2623", "8f453b", "a86a5a", "bd9583")
-peel = [strands(SKINP, 5, .30), strands(SKINP, 9, .38), strands(RAWP, 4, .30), strands(RAWP, 8, .40)]
-cord = mottled(RAWP, .5, .6, 1.2, .2)
-def shag(part, root, out, drop, w, k, joints=2):
-    """one strip: leaves the body outwards, then falls; wider strips are skin, thin ones are cords"""
-    a = np.array(root, float); b = a + out; c = b + (out[0] * .25 + rng.uniform(-1, 1), -drop, out[2] * .25 + rng.uniform(-1, 1.4))
-    pts = [a, b, c] if joints == 2 else [a, b, (b + c) / 2 + (rng.uniform(-1.2, 1.2), 0, rng.uniform(-.8, .8)), c]
+# no mane: its own entrails spill over the hump and hang in fat loops and loose ends. Few, thick, plain.
+bowel = [ringed(GUT, t, 2.6, gloss=True) for t in (.66, .46, .28)]
+def entrail(part, pts, w, k, taper=.85):
+    pts = [np.array(p, float) for p in pts]
     for n, (p, q) in enumerate(zip(pts, pts[1:])):
-        if w > 1: seg("skin", part, p, q, w * (1 - .18 * n), .28, peel[k % 4])
-        else: seg("skin", part, p, q, w * (1 - .25 * n), w * (1 - .25 * n), cord)
-for i in range(15):                                                                   # down the spine, both ways
-    t = i / 14; z = -7 + 15 * t; y = 47.6 + 1.6 * math.sin(math.pi * t) - 9 * max(0, t - .65)
-    for s_ in (-1, 1):
-        shag("hair", (s_ * rng.uniform(.6, 3), y, z), (s_ * rng.uniform(2.5, 5), rng.uniform(-.5, 1.6), rng.uniform(-.5, 1.5)), rng.uniform(7, 17), rng.uniform(2, 3.6), i + (s_ > 0))
-for i in range(16):
-    s_ = (-1, 1)[i % 2]; shag("hair", (s_ * rng.uniform(1.5, 5.5), rng.uniform(42, 48), rng.uniform(-6, 7)), (s_ * rng.uniform(1, 3.5), rng.uniform(.5, 2), rng.uniform(0, 2)), rng.uniform(9, 22), rng.uniform(.45, .8), i, 3)
-for s_, J_ in ARMS.items():                                                           # off the upper arms
-    a_, b_ = np.array(J_[0], float), np.array(J_[1], float)
-    for n, t in enumerate((.25, .6, .95)):
-        shag("armR" if s_ < 0 else "armL", a_ + (b_ - a_) * t, (s_ * rng.uniform(.6, 1.6), -.3, rng.uniform(.4, 1.6)), rng.uniform(6, 11), rng.uniform(1.6, 2.8), n + (s_ > 0))
+        w_ = w * (1 - (1 - taper) * n / max(1, len(pts) - 2)); seg("skin", part, p, q, w_, w_, bowel[k % 3], True)
+def loop(part, a, b, sag, w, k, out=(0, 0, 0)):
+    """a length of gut slung between two places"""
+    a, b, out = np.array(a, float), np.array(b, float), np.array(out, float)
+    entrail(part, [a + (b - a) * t + out * math.sin(math.pi * t) - (0, sag * math.sin(math.pi * t) ** .8, 0) for t in (0, .14, .34, .5, .66, .86, 1)], w, k, 1)
 for s_ in (-1, 1):
-    for p, drop, w in (((s_ * 3.6, 27, 2), 8, 3.4), ((s_ * 4.4, 27, 6.4), 11, 2.8), ((s_ * 1.6, 36, 0), 7, 2)):
-        shag("rag", p, (s_ * .8, -.6, -.3), drop, w, int(drop))
-shag("rag", (0, 26, 1.6), (0, -1, -.6), 9, 4.2, 1)
-for s_, z, drop, w, k in ((-1, -3, 17, 6, 2), (1, -1, 13, 5.5, 0), (-1, 4, 21, 5, 3), (1, 5, 19, 6.2, 2), (1, -5, 9, 4.5, 3), (-1, 8, 14, 4.2, 1)):   # great sheets of skin, peeled off the hump
-    shag("hair", (s_ * 2.5, 48.4, z), (s_ * 5, -1.4, .8), drop, w, k)
+    loop("hair", (s_ * 2.5, 47.5, -4), (s_ * 4.5, 46, 6), 11 + 2 * s_, 2.5, 0, (s_ * 4.5, 0, 0))      # slung along each flank
+    loop("hair", (s_ * 1.5, 48.5, 0), (s_ * 5.5, 43, 7), 17 - 2 * s_, 2.1, 1, (s_ * 3.5, 0, 2))
+    loop("hair", (s_ * 2, 46, -6), (s_ * 2.5, 36, 2), 8, 1.8, 2, (s_ * 5, 0, -2))
+loop("hair", (-3, 47, 6), (3.5, 45, 7), 13, 2.3, 1, (0, 0, 5))                                        # one across the back
+for k, (x, y, z, drop, w) in enumerate(((-4.5, 46, 3, 19, 2.4), (5, 46.5, 4, 14, 2.6), (1, 48.5, 7, 22, 2), (-2, 48, -5, 12, 1.8), (4, 43, -3, 16, 1.9))):
+    s_ = 1 if x > 0 else -1; entrail("hair", [(x, y, z), (x + s_ * 2.8, y - 2, z + .8), (x + s_ * 3.4, y - drop * .45, z + 1.8), (x + s_ * 2.2, y - drop * .75, z + .6), (x + s_ * 3, y - drop, z + 1.6)], w, k, .6)
+loop("rag", (-3.4, 27, 2), (3.6, 26.5, 2.5), 8, 2.2, 0, (0, 0, -3))                                   # a coil at the belly
+entrail("rag", [(.6, 27, 1.4), (1.4, 22, -.6), (.2, 17, -.2), (1.2, 12.5, -1.2)], 1.9, 2, .65)
+for s_, J_ in ARMS.items():                                                                           # one end over each arm
+    a_, b_ = np.array(J_[0], float), np.array(J_[1], float); m_ = a_ + (b_ - a_) * .55
+    entrail("armR" if s_ < 0 else "armL", [a_ + (0, 2.2, 0), m_ + (s_ * .6, 2, 0), m_ + (s_ * 2, -2, .8), m_ + (s_ * 1.4, -9 - 2 * s_, 1.4)], 1.8, 1 + (s_ > 0), .65)
 def view(parts, yaw, pitch=6, W=520, H_=640): return framed(parts, yaw, pitch, W, H_, sky=(27, 22, 20))
 def items(layer, only=None): return D.items(m[layer], {}, only=None if only is None else only)
 def broken(open_skin, open_flesh=()):
