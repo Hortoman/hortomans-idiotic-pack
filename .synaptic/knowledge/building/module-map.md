@@ -16,8 +16,8 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 |---|---|
 | main.js | starts every module, each on its own `try/catch`; one loop per tick; cleans up when a player leaves |
 | config.js | `DEFAULTS` of every setting (`profile` included), `resetCfg`, saved per player in `qol:cfg`. A changed default does not reach who already saved |
-| menu.js | Arcade Control Center (6-card root + 6×2 Minimap hub with live state icons, Settings, Cheats & Testing, Pack Diagnostics), `Map Engine`/`Map Zoom` slider, presets, `/qol:diag`, `MessageFormData` reset dialog |
-| gestures.js | look down + sneak = menu; look up + sneak = map page |
+| menu.js | Control Center of four tabs (Play, Map, Settings, World & Cheats) with a fixed dock; the main switches of spawns and events ask for a yes, `Map Engine`/`Map Zoom` slider, presets, `/qol:diag`, `MessageFormData` reset dialog |
+| gestures.js | look down + sneak = menu; look up + sneak = map page. Off by default since 2.66.0 |
 | util.js | `warnOnce`, `isPassThrough`, `prettyName`, place of death |
 | concepts.js | ideas shown under "Coming soon". When one is built, delete it here |
 
@@ -100,7 +100,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | pack_diag.js | pack-wide JSON diagnostics (HUD `engine`/`projection`/`shape`/`frameStyle`/`edgeTrack`/`compass`/`zoom`/`cache`/`perf`, DDUI `uiCaps`, spawns, vanilla cap, zoo, warnings), copyable modal, chat dump & test spawn roll |
 | growth.js | gives animals from before 2.37.0 their grown-up parts, so they breed |
 | ddui_probe.js | runtime `@minecraft/server-ui` capability probe (detects `2.0.0` vs DDUI `2.1–2.5+` `CustomForm`/`MessageBox`/`Observable*`/`image`/`multiButtonRow`) |
-| wheel.js | reusable 6-slot contextual radial wheel (`§q§w`) for Quick HUD Wheel and tamed animal / mount command wheels (`Stay`/`Follow`, `Call Here`, `Ability`, `Pin Map`, `Guide`, `Close`) |
+| wheel.js | reusable 6-slot contextual radial wheel (`§q§w`) for Quick HUD Wheel and tamed animal / mount command wheels (`Stay`/`Follow`, `Call Here`, `Ability`, `Pin Map`, `Guide`); a slot that returns `"stay"` keeps the wheel open |
 | zoo.js | the zoo dimension: Hub-first `64x64` tiling, sequential streaming, hover/preload, chests, exhibits, probe |
 | zoo_diag.js | structured JSON diagnostics for zoo load/build/probe runs, summary view, copyable JSON modal & chat dump |
 | zoo_land.js | the zoo's layout as a list of block fills: island, dome, grounds |

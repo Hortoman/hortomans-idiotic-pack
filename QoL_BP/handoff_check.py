@@ -44,6 +44,8 @@ logged = m.group(1) if m else None
 if logged != current:
     bad(f"UNDOCUMENTED CHANGES: manifest is v{current} but the newest CHANGELOG.md entry is v{logged}. "
         "Another chat changed the package without logging it: compare the code with the module map, then add an entry marked (inferred).")
+shown = re.search(r'PACK_VERSION = "([\d.]+)"', read(os.path.join(here, "scripts", "pack_diag.js")))
+if not shown or shown.group(1) != current: bad(f"PACK_VERSION in scripts/pack_diag.js is {shown and shown.group(1)}, the manifest is {current}: the diagnostics would name the wrong version")
 modules = read(os.path.join(brain, "knowledge", "building", "module-map.md"))
 if not modules: bad("the module map is missing: .synaptic/knowledge/building/module-map.md")
 scripts = sorted(glob.glob(os.path.join(here, "scripts", "*.js")))
@@ -96,7 +98,7 @@ towers = glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "str
 if len(towers) != 9: bad(f"{len(towers)} of 9 Babel structures: run babel_gen.py before building")
 # FEATURES.md is ordered by type: a new top-level section means something was recorded in the wrong place
 FEATURE_SECTIONS = ["1. Mobs", "2. Items and crafting", "3. Dimensions and places", "4. Events", "5. Religion", "6. Menu, HUD and quality of life"]
-found = [l[3:] for l in read("FEATURES.md").split("\n") if l.startswith("## ")]
+found = [l[3:] for l in read(os.path.join(repo, "FEATURES.md")).split("\n") if l.startswith("## ")]
 if len(found) != len(FEATURE_SECTIONS) or not all(f.startswith(s) for f, s in zip(found, FEATURE_SECTIONS)):
     bad(f"FEATURES.md sections are {found}: file the entry under its type, see release steps")
 

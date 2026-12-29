@@ -21,7 +21,7 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 | Animal | Boxes | Sheet | Colours | Lives | |
 |---|---|---|---|---|---|
 | Therizinosaurus | 91 | 1024x256 | 3 | wild | its new body is drawn (Canon); waits for a yes to take its place |
-| Baryonyx | 119 | 1024x256 | 3 | wild | new bodies drawn (concept, fossil) in tools/baryonyx; one to be chosen |
+| Baryonyx | 119 | 1024x256 | 3 | wild | two new bodies in the zoo (concept, fossil); one to be chosen |
 | Deinocheirus | 111 | 1024x256 | 3 | wild |  |
 | Gigantoraptor | 114 | 1024x256 | 3 | wild |  |
 | Saurophaganax | 100 | 1024x256 | 3 | wild |  |
@@ -71,7 +71,7 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 | New Pangolin | 299 | 256x256 | 5 | wild |  |
 | New Echidna | 218 | 256x128 | 5 | wild |  |
 
-## Done with the new way (14)
+## Done with the new way (16)
 
 | Animal | Boxes | Sheet | Colours | Lives | |
 |---|---|---|---|---|---|
@@ -79,6 +79,8 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 | New Therizinosaurus: Condor | 422 | 1024x1024 | 1 | zoo only |  |
 | New Therizinosaurus: Cassowary | 394 | 1024x512 | 1 | zoo only |  |
 | New Therizinosaurus: Crane | 432 | 1024x1024 | 1 | zoo only |  |
+| New Baryonyx: Concept | 462 | 1024x1024 | 3 | zoo only | the owner's concept, polished: three coats, ten moves |
+| New Baryonyx: Fossil | 452 | 1024x512 | 1 | zoo only | the animal the bones allow; five more readings in tools/baryonyx/fossil |
 | New Termite: Queen | 90 | 256x256 | 1 | zoo only |  |
 | New Termite: King | 81 | 128x128 | 1 | zoo only |  |
 | New Termite: Jaw soldier | 72 | 128x128 | 1 | zoo only |  |
