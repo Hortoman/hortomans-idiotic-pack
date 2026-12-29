@@ -8,11 +8,11 @@
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": "geometry.qol_race_post",
       "minecraft:material_instances": {
         "*": {
           "texture": "qol_race_post",
-          "render_method": "opaque"
+          "render_method": "alpha_test"
         }
       },
       "minecraft:destructible_by_mining": {
@@ -21,7 +21,7 @@
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 20
       },
-      "minecraft:map_color": "#e8e8e8"
+      "minecraft:map_color": "#bcc4ce"
     }
   }
 }

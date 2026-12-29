@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.59.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.60.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -294,6 +294,9 @@ The seven pictures (the pig plus six drawn by me, since 2.21.0):
 
 ![paintings](images/foreskin_paintings.png) ![icons](images/new_item_icons.png)
 
+### Radio (2.60.0, untested, no songs yet)
+A **radio block** (6 planks, redstone, tantalum) plays for everyone within 24 blocks. A **portable radio** (3 iron, tantalum, redstone) plays only to whoever carries it, anywhere on them or in the off hand. Both have the same menu: horto fm, alfaro fm, off. Both stations are silent until the songs arrive.
+
 ## 3. Dimensions and places
 
 ### Mars (2.11.0, works in the owner's test, 2026-12-27; needs Minecraft 26.50 or newer)
@@ -321,9 +324,9 @@ The four wings share the animals and lengthen as more are added.
 
 ![the zoo today, from above](images/zoo_map.png)
 
-**The race track (2.58.0, untested).** South-east corner. Tap the **race post** beside the chequered line: choose up to four animals (42 to pick from, swimmers too), then start. They appear in their lanes, wait 3 seconds, run one lap at their own speed (swimmers swim it, fliers fly low) and wait at the line until you run it again or choose others. They cannot hurt anyone. **Your own lap:** cross the line and go round; the time runs on screen and your best is kept.
+**The race track (2.58.0, untested).** South-east corner. Tap the **race post** beside the chequered line: tap up to four animals in the pictured list (the same one as often as you like, swimmers too), then start. They appear in their lanes, wait 3 seconds, run one lap at their own speed (swimmers swim it, fliers fly low) and wait at the line until you run it again or choose others. They cannot hurt anyone. **Your own lap:** cross the line and go round; the time runs on screen and your best is kept.
 
-**The fighting arena (2.59.0, untested).** A court in the race track's infield with a red and a blue end. Tap the **arena post**: choose up to two per side (40 to pick from; the form shows health and damage), then start. 3 second countdown, then they fight whatever their temper, and never go for players. One hit a second, their own attack damage (80% to 120%); animals that never bite hit for a tenth of their health. Gun alien, old astronaut and spitter hit from 9 blocks. Winners stay standing until a rematch or new fighters; 3 minutes without a winner is a draw.
+**The fighting arena (2.59.0, untested).** A court in the race track's infield with a red and a blue end. Tap the **arena post**: tap up to four picks in the pictured list, up to four of the same animal (1 and 3 red, 2 and 4 blue), then start. Pick only one and it waits until you step into the other half, then fights you (2.60.0). 3 second countdown, then they fight whatever their temper, and with two or more picked they never go for players. One hit a second, their own attack damage (80% to 120%); animals that never bite hit for a tenth of their health. Gun alien, old astronaut and spitter hit from 9 blocks. Winners stay standing until a rematch or new fighters; 3 minutes without a winner is a draw.
 
 **The four lands (2.54.0).** Past the island the ground goes on for ever and appears as you walk: Overworld north-west, Nether south-west (without its roof), Mars north-east, End south-east (the outer islands). Overworld, Nether and End are copied from your world, far from spawn; Mars is our own. If you outrun it you are held back until it arrives. The island also has a villa terrace with a main house, two guest cottages and a pool.
 

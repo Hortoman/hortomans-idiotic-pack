@@ -42,6 +42,9 @@
     },
     "qol_ant_egg": {
       "textures": "textures/blocks/qol_ant_egg"
+    },
+    "qol_radio": {
+      "textures": "textures/blocks/qol_radio"
     }
   }
 }

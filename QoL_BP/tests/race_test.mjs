@@ -57,7 +57,7 @@ walk(53, 37, 100, 37); go(0, 0); walk(45, 37, 55, 37);
 ok(p.msgs.length === 1, "leaving the track drops the lap");
 
 // the post
-globalThis.__answers = [(f) => ({ selection: 1 })];
-globalThis.__modalAnswers = [(f) => ({ formValues: [1, 0, 2, 0] })];
+globalThis.__answers = [() => ({ selection: 1 }), () => ({ selection: 1 }), () => ({ selection: 2 }), () => ({ selection: 0 })];
+R.choose([]);
 await R.openPost(p); await new Promise((r) => setTimeout(r, 10));
-ok(R.picked().length === 2 && R.picked()[0] === list[0].id && R.picked()[1] === list[1].id, "the post's form picks the racers");
+ok(R.picked().join() === [list[0].id, list[0].id].join(), "the list picks, the same animal twice too");

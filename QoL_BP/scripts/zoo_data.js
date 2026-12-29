@@ -9,7 +9,8 @@ export const ZOO = {
    "speed": 0.36,
    "fly": false,
    "hp": 8,
-   "bite": 2
+   "bite": 2,
+   "icon": "textures/ui/tome/alien_cat"
   },
   {
    "id": "qol:alien_dome",
@@ -19,7 +20,8 @@ export const ZOO = {
    "speed": 0.22,
    "fly": false,
    "hp": 16,
-   "bite": 3
+   "bite": 3,
+   "icon": "textures/ui/tome/alien_dome"
   },
   {
    "id": "qol:alien_gun",
@@ -29,7 +31,8 @@ export const ZOO = {
    "speed": 0.28,
    "fly": false,
    "hp": 10,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/alien_gun"
   },
   {
    "id": "qol:amblypygid",
@@ -39,7 +42,8 @@ export const ZOO = {
    "speed": 0.3,
    "fly": false,
    "hp": 36,
-   "bite": 4
+   "bite": 4,
+   "icon": "textures/ui/tome/amblypygid"
   },
   {
    "id": "qol:anomalocaris",
@@ -49,7 +53,8 @@ export const ZOO = {
    "speed": 0.13,
    "fly": false,
    "hp": 70,
-   "bite": 10
+   "bite": 10,
+   "icon": "textures/ui/tome/anomalocaris"
   },
   {
    "id": "qol:ant_larva",
@@ -59,7 +64,8 @@ export const ZOO = {
    "speed": 0.06,
    "fly": false,
    "hp": 4,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/ant_larva"
   },
   {
    "id": "qol:ant_queen",
@@ -69,7 +75,8 @@ export const ZOO = {
    "speed": 0.12,
    "fly": false,
    "hp": 150,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/ant_queen"
   },
   {
    "id": "qol:astronaut_husk",
@@ -99,7 +106,8 @@ export const ZOO = {
    "speed": 0.22,
    "fly": false,
    "hp": 50,
-   "bite": 9
+   "bite": 9,
+   "icon": "textures/ui/tome/baryonyx"
   },
   {
    "id": "qol:chupacabra",
@@ -109,7 +117,8 @@ export const ZOO = {
    "speed": 0.28,
    "fly": false,
    "hp": 30,
-   "bite": 6
+   "bite": 6,
+   "icon": "textures/ui/tome/chupacabra"
   },
   {
    "id": "qol:deinocheirus",
@@ -119,7 +128,8 @@ export const ZOO = {
    "speed": 0.16,
    "fly": false,
    "hp": 100,
-   "bite": 12
+   "bite": 12,
+   "icon": "textures/ui/tome/deinocheirus"
   },
   {
    "id": "qol:devils_horse",
@@ -129,7 +139,8 @@ export const ZOO = {
    "speed": 0.3,
    "fly": true,
    "hp": 12,
-   "bite": 2
+   "bite": 2,
+   "icon": "textures/ui/tome/devils_horse"
   },
   {
    "id": "qol:elasmosaur",
@@ -139,7 +150,8 @@ export const ZOO = {
    "speed": 0.11,
    "fly": false,
    "hp": 60,
-   "bite": 6
+   "bite": 6,
+   "icon": "textures/ui/tome/elasmosaur"
   },
   {
    "id": "qol:frigatebird",
@@ -149,7 +161,8 @@ export const ZOO = {
    "speed": 0.25,
    "fly": true,
    "hp": 20,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/frigatebird"
   },
   {
    "id": "qol:gigantoraptor",
@@ -159,7 +172,8 @@ export const ZOO = {
    "speed": 0.2,
    "fly": false,
    "hp": 60,
-   "bite": 9
+   "bite": 9,
+   "icon": "textures/ui/tome/gigantoraptor"
   },
   {
    "id": "qol:hatzegopteryx",
@@ -169,7 +183,8 @@ export const ZOO = {
    "speed": 0.22,
    "fly": true,
    "hp": 50,
-   "bite": 7
+   "bite": 7,
+   "icon": "textures/ui/tome/hatzegopteryx"
   },
   {
    "id": "qol:idiot",
@@ -179,7 +194,8 @@ export const ZOO = {
    "speed": 0.4,
    "fly": false,
    "hp": 4,
-   "bite": 1
+   "bite": 1,
+   "icon": "textures/ui/tome/idiot"
   },
   {
    "id": "qol:jaekelopterus",
@@ -189,7 +205,8 @@ export const ZOO = {
    "speed": 0.12,
    "fly": false,
    "hp": 60,
-   "bite": 9
+   "bite": 9,
+   "icon": "textures/ui/tome/jaekelopterus"
   },
   {
    "id": "qol:kangaroo",
@@ -199,7 +216,8 @@ export const ZOO = {
    "speed": 0.28,
    "fly": false,
    "hp": 30,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/kangaroo"
   },
   {
    "id": "qol:komodo",
@@ -209,7 +227,8 @@ export const ZOO = {
    "speed": 0.25,
    "fly": false,
    "hp": 60,
-   "bite": 5
+   "bite": 5,
+   "icon": "textures/ui/tome/komodo"
   },
   {
    "id": "qol:look_baryonyx_heron",
@@ -519,7 +538,8 @@ export const ZOO = {
    "speed": 0.22,
    "fly": false,
    "hp": 60,
-   "bite": 11
+   "bite": 11,
+   "icon": "textures/ui/tome/maip"
   },
   {
    "id": "qol:mantis",
@@ -529,7 +549,8 @@ export const ZOO = {
    "speed": 0.2,
    "fly": false,
    "hp": 64,
-   "bite": 12
+   "bite": 12,
+   "icon": "textures/ui/tome/mantis"
   },
   {
    "id": "qol:mantis_male",
@@ -539,7 +560,8 @@ export const ZOO = {
    "speed": 0.3,
    "fly": false,
    "hp": 32,
-   "bite": 6
+   "bite": 6,
+   "icon": "textures/ui/tome/mantis_male"
   },
   {
    "id": "qol:microraptor",
@@ -549,7 +571,8 @@ export const ZOO = {
    "speed": 0.3,
    "fly": false,
    "hp": 10,
-   "bite": 2
+   "bite": 2,
+   "icon": "textures/ui/tome/microraptor"
   },
   {
    "id": "qol:mixopterus",
@@ -559,7 +582,8 @@ export const ZOO = {
    "speed": 0.09,
    "fly": false,
    "hp": 20,
-   "bite": 4
+   "bite": 4,
+   "icon": "textures/ui/tome/mixopterus"
   },
   {
    "id": "qol:mosasaur",
@@ -569,7 +593,8 @@ export const ZOO = {
    "speed": 0.14,
    "fly": false,
    "hp": 80,
-   "bite": 10
+   "bite": 10,
+   "icon": "textures/ui/tome/mosasaur"
   },
   {
    "id": "qol:pelican",
@@ -579,7 +604,8 @@ export const ZOO = {
    "speed": 0.25,
    "fly": true,
    "hp": 20,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/pelican"
   },
   {
    "id": "qol:rock_troll",
@@ -589,7 +615,8 @@ export const ZOO = {
    "speed": 0.22,
    "fly": false,
    "hp": 40,
-   "bite": 4
+   "bite": 4,
+   "icon": "textures/ui/tome/rock_troll"
   },
   {
    "id": "qol:saurophaganax",
@@ -599,7 +626,8 @@ export const ZOO = {
    "speed": 0.2,
    "fly": false,
    "hp": 80,
-   "bite": 13
+   "bite": 13,
+   "icon": "textures/ui/tome/saurophaganax"
   },
   {
    "id": "qol:scorpion",
@@ -609,7 +637,8 @@ export const ZOO = {
    "speed": 0.2,
    "fly": false,
    "hp": 80,
-   "bite": 6
+   "bite": 6,
+   "icon": "textures/ui/tome/scorpion"
   },
   {
    "id": "qol:seagull",
@@ -619,7 +648,8 @@ export const ZOO = {
    "speed": 0.25,
    "fly": true,
    "hp": 10,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/seagull"
   },
   {
    "id": "qol:sharovipteryx",
@@ -629,7 +659,8 @@ export const ZOO = {
    "speed": 0.3,
    "fly": false,
    "hp": 6,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/sharovipteryx"
   },
   {
    "id": "qol:shrew",
@@ -639,7 +670,8 @@ export const ZOO = {
    "speed": 0.3,
    "fly": false,
    "hp": 4,
-   "bite": 1
+   "bite": 1,
+   "icon": "textures/ui/tome/shrew"
   },
   {
    "id": "qol:soldier_ant",
@@ -649,7 +681,8 @@ export const ZOO = {
    "speed": 0.27,
    "fly": false,
    "hp": 20,
-   "bite": 3
+   "bite": 3,
+   "icon": "textures/ui/tome/soldier_ant"
   },
   {
    "id": "qol:solifuge",
@@ -659,7 +692,8 @@ export const ZOO = {
    "speed": 0.34,
    "fly": false,
    "hp": 40,
-   "bite": 3
+   "bite": 3,
+   "icon": "textures/ui/tome/solifuge"
   },
   {
    "id": "qol:spitter",
@@ -669,7 +703,8 @@ export const ZOO = {
    "speed": 0.28,
    "fly": false,
    "hp": 30,
-   "bite": 2
+   "bite": 2,
+   "icon": "textures/ui/tome/spitter"
   },
   {
    "id": "qol:therizinosaurus",
@@ -679,7 +714,8 @@ export const ZOO = {
    "speed": 0.16,
    "fly": false,
    "hp": 90,
-   "bite": 14
+   "bite": 14,
+   "icon": "textures/ui/tome/therizinosaurus"
   },
   {
    "id": "qol:tree_lurker",
@@ -689,7 +725,8 @@ export const ZOO = {
    "speed": 0.2,
    "fly": false,
    "hp": 60,
-   "bite": 3
+   "bite": 3,
+   "icon": "textures/ui/tome/tree_lurker"
   },
   {
    "id": "qol:trilobite",
@@ -699,7 +736,8 @@ export const ZOO = {
    "speed": 0.09,
    "fly": false,
    "hp": 14,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/trilobite"
   },
   {
    "id": "qol:uropygid",
@@ -709,7 +747,8 @@ export const ZOO = {
    "speed": 0.22,
    "fly": false,
    "hp": 60,
-   "bite": 9
+   "bite": 9,
+   "icon": "textures/ui/tome/uropygid"
   },
   {
    "id": "qol:worker_ant",
@@ -719,7 +758,8 @@ export const ZOO = {
    "speed": 0.25,
    "fly": false,
    "hp": 8,
-   "bite": 1
+   "bite": 1,
+   "icon": "textures/ui/tome/worker_ant"
   }
  ],
  "items": [
@@ -745,6 +785,7 @@ export const ZOO = {
   "qol:mantis_head",
   "qol:mod_menu",
   "qol:pheromone",
+  "qol:portable_radio",
   "qol:postal_shotgun_copper",
   "qol:postal_shotgun_gold",
   "qol:postal_shotgun_iron",
@@ -764,6 +805,7 @@ export const ZOO = {
   "qol:larval_cell",
   "qol:mecca_block",
   "qol:race_post",
+  "qol:radio",
   "qol:red_terracotta_iron_ore",
   "qol:return_pad",
   "qol:white_terracotta_gold_ore"

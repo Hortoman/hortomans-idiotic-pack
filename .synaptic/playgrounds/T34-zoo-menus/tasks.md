@@ -29,12 +29,14 @@ If racers slide without moving their legs (not tested yet), just turn on their w
 
 ## Tasks
 
-- [ ] T34.1 Picture per mob for the list (the tome has icons for its own animals only: check which mobs lack one)
-- [ ] T34.2 The list menu with "choose" / "pick n", both posts
-- [ ] T34.3 Arena with one fighter: starts when a player enters the other half, fights the player
-- [ ] T34.4 Chronometer and boxing bell models
-- [ ] T34.5 Radio block and portable radio: same menu in both, horto fm and alfaro fm, tantalum recipes, the portable one plays from anywhere on you and can sit in the offhand ([his words and answers](../T33-radio/tasks.md))
+- [x] T34.1 Picture per mob for the list (the tome has icons for its own animals only: check which mobs lack one)
+- [x] T34.2 The list menu with "choose" / "pick n", both posts
+- [x] T34.3 Arena with one fighter: starts when a player enters the other half, fights the player
+- [x] T34.4 Chronometer and boxing bell models
+- [x] T34.5 Radio block and portable radio: same menu in both, horto fm and alfaro fm, tantalum recipes, the portable one plays from anywhere on you and can sit in the offhand ([his words and answers](../T33-radio/tasks.md))
 - [ ] T34.6 The songs, when he and Alfaro send them (a separate music pack was my suggestion, not decided)
 - [ ] T34.7 He tests all of it in the game
+
+2.60.0 (2026-12-29, mock tests): pictures for all but the two astronauts; `tests/race_test.mjs`, `arena_test.mjs`, `radio_test.mjs`. My choices: the lone fighter resets when you leave the court; swords, axes and arrows hurt it, other things 1; a radio reaches 24 blocks. Silent until T34.6.
 
 **Later, his "possibly":** the portable radio becomes a phone with scrolling memes he provides. Not part of this task until he asks.

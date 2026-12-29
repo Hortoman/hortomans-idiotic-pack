@@ -24,6 +24,8 @@ for f in sorted(glob.glob(os.path.join(H, "entities", "*.json"))):
     mobs[-1]["fly"] = bool(pace("minecraft:flying_speed"))
     mobs[-1]["hp"] = c.get("minecraft:health", {}).get("max", 0)                                   # for the arena
     mobs[-1]["bite"] = next((v for v in (g.get("minecraft:attack", {}).get("damage") for g in groups) if isinstance(v, (int, float))), 0)
+    if os.path.exists(os.path.join(H, "..", "QoL_RP", "textures", "ui", "tome", i.split(":")[1] + ".png")):
+        mobs[-1]["icon"] = "textures/ui/tome/" + i.split(":")[1]
     def walk(o):
         if isinstance(o, dict):
             for k, v in o.items():

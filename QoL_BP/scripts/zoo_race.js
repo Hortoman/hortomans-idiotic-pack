@@ -2,9 +2,10 @@
 // lap at its own speed and waits at the line until the race is rerun or new racers are chosen. A player who crosses the line gets a lap time.
 // The animals are moved by script along their lane, so no AI, hurdle or water can stop them. Only mock-tested.
 import { world, system } from "@minecraft/server";
-import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
+import { ActionFormData } from "@minecraft/server-ui";
 import { ZOO } from "./zoo_data.js";
 import { FLOOR, TRACK } from "./zoo_land.js";
+import { pickMenu } from "./zoo_pick.js";
 import { warnOnce } from "./util.js";
 
 export const POST = "qol:race_post";
@@ -131,14 +132,7 @@ export function lapTick(player, tick) {
 
 // ---- the post
 export function chooseForm(player) {
-  const list = runners(), names = ["- nobody -", ...list.map((m) => m.name)], now = picked();
-  const f = new ModalFormData().title("Choose racers");
-  for (let i = 0; i < LANES; i++) f.dropdown(`Lane ${i + 1}`, names, { defaultValueIndex: list.findIndex((m) => m.id === now[i]) + 1 });
-  return f.show(player).then((r) => {
-    if (r.canceled) return;
-    choose(r.formValues.filter((v) => typeof v === "number").map((v) => list[v - 1]?.id));
-    openPost(player);
-  }).catch((e) => warnOnce("race-choose", e));
+  return pickMenu(player, "Choose racers", runners(), picked(), choose).then(() => openPost(player)).catch((e) => warnOnce("race-choose", e));
 }
 export function openPost(player) {
   const ids = picked(), names = ids.map((id) => runners().find((m) => m.id === id).name);
