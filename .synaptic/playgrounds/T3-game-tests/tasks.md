@@ -82,6 +82,7 @@
 - [ ] T3.40 **2.61.0.** Zoo: a box for every size? Feed two grown trilobites kelp or seagrass: hearts, then a baby?
 - [ ] T3.39 **2.60.0.** Race and arena posts: pictured list, picking the same animal twice, one fighter fights you, stopwatch and bell look right. Radio block and portable radio craft and open.
 - [ ] T3.38 **2.59.0 arena.** Zoo, inside the race track: the arena post. Pick two per side (try a shy or water animal), start: do they close in and hit, do they fall, is a winner announced, does rematch work, do they leave you alone?
+- [ ] T3.60 **2.67.0 museum.** Do the four wings build fully? Exhibits closed, water tanks holding? Signs readable, does the button give a tame one and replace the last? Stairs to the basement? Any water or lava still falling off?
 
 ## Log
 

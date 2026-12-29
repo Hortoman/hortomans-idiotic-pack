@@ -18,7 +18,7 @@ for f in sorted(glob.glob(os.path.join(H, "entities", "*.json"))):
     i = d["identifier"]; box = c.get("minecraft:collision_box", {})
     mobs.append({"stages": [s for s in ("young", "teen") if "qol:" + s in e.get("component_groups", {})], "id": i, "name": lang.get(f"entity.{i}.name", i.split(":")[1].replace("_", " ").title()),
                  "water": any("minecraft:underwater_movement" in g for g in [c, *e.get("component_groups", {}).values()]),
-                 "large": box.get("width", 1) > 1.2 or box.get("height", 1) > 2.4})
+                 "large": box.get("width", 1) > 1.2 or box.get("height", 1) > 2.4, "w": box.get("width", 1), "h": box.get("height", 1)})
     here = roster.get(i.split(":")[1])
     if not here: print(f"{i} has no row in tools/roster.json: it goes last, by its size")
     mobs[-1].update(here or {"hall": "large" if mobs[-1]["large"] else "medium", "family": "misc", "place": len(roster)})

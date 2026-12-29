@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.66.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.67.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -325,6 +325,8 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 ![the fossil Baryonyx of the zoo, moments of its moves](tools/baryonyx/fossil/pictures/moves.png)
 
 ![the zoo from above, before the wings were sorted](images/zoo_map.png)
+
+**The museum (2.67.0, untested).** Four wings under glass-roofed domes: large animals east, medium north and south, small west, families side by side. Each exhibit reaches the dome, with one glass front to the hallway, its animal's biome and every size of it; nothing in there hurts anybody. Under each **sign**, a **button** gives you a tame one at the museum's centre (the last one leaves; what cannot be tamed comes harmless). **Basement** (stairs east of the hub): aliens, astronauts, idiot, rock troll, lurkers. Waterways end on the island, and the Nether ground beyond it has a brick rim against its lava.
 
 **The race track (2.58.0, untested).** South-east corner. Tap the **race post** beside the chequered line: tap up to four animals in the pictured list (the same one as often as you like, swimmers too), then start. They appear in their lanes, wait 3 seconds, run one lap at their own speed (swimmers swim it, fliers fly low) and wait at the line until you run it again or choose others. They cannot hurt anyone. **Your own lap:** cross the line and go round; the time runs on screen and your best is kept.
 

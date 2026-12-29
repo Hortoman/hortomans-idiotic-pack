@@ -12,7 +12,7 @@ import { getLastDiag } from "./zoo_diag.js";
 import { getRecentWarnings, warnOnce } from "./util.js";
 import { probeUiCaps } from "./ddui_probe.js";
 
-export const PACK_VERSION = "2.66.0";
+export const PACK_VERSION = "2.67.0";
 const MAX_JSON = 3800;
 const CHAT_CHUNK = 180;
 const SHAPE_LABELS = ["Round", "Hex", "Square"];

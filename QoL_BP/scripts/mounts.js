@@ -283,7 +283,7 @@ export function wildLungeStep() {
     if (g === "creative" || g === "spectator") continue;
     let near = []; try { near = p.dimension.getEntities({ type: "qol:solifuge", location: p.location, maxDistance: 9 }); } catch { continue; }
     for (const m of near) {
-      if (m.hasTag?.("qolzoo_fight")) continue;
+      if (m.hasTag?.("qolzoo_fight") || m.hasTag?.("qolzoo_calm")) continue;
       const d = dist(p.location, m.location);
       if (!valid(m) || tamed(m) || calm.has(m.id) || stageOf(m) === 0 || d < 4 || Math.abs(p.location.y - m.location.y) > 3) continue;
       const x = p.location.x - m.location.x, z = p.location.z - m.location.z, n = Math.hypot(x, z) || 1;

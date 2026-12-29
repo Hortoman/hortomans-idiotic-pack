@@ -86,6 +86,17 @@ function overworldShift(src, x, z) {
   return dy;
 }
 
+/** Walls just outside a Nether tile on every side where nothing is made yet, up to the lava sea, so its lava cannot run off into the void.
+ *  The neighbour, when it is copied, replaces its wall. */
+export function rim(tx, tz) {
+  const x = tx * SIZE, z = tz * SIZE, q = QUARTERS.nether, y0 = q.y0 + q.dy, y1 = FLOOR - 1, out = [];
+  if (!isDone(tx - 1, tz)) out.push([x - 1, y0, z, x - 1, y1, z + SIZE - 1]);
+  if (!isDone(tx + 1, tz)) out.push([x + SIZE, y0, z, x + SIZE, y1, z + SIZE - 1]);
+  if (!isDone(tx, tz - 1)) out.push([x, y0, z - 1, x + SIZE - 1, y1, z - 1]);
+  if (!isDone(tx, tz + 1)) out.push([x, y0, z + SIZE, x + SIZE - 1, y1, z + SIZE]);
+  return out;
+}
+
 let job;                                 // the one tile being made: { tx, tz }
 function* copyChunk(zoo, src, q, x, z, dy) {
   const sm = world.structureManager, lo = Math.max(q.y0, MIN_Y - dy), hi = Math.min(q.y1, MAX_Y - dy);
@@ -104,7 +115,7 @@ function make(zoo, t, p) {
   try {
     if (q.dim) src = world.getDimension(q.dim);
     drop(zoo, DST_AREA);
-    run(zoo, `tickingarea add ${x} 0 ${z} ${x + SIZE - 1} 0 ${z + SIZE - 1} ${DST_AREA}`);
+    run(zoo, `tickingarea add ${x - 16} 0 ${z - 16} ${x + SIZE + 15} 0 ${z + SIZE + 15} ${DST_AREA}`);      // one chunk wider, for the rim
     const checks = chunks.map(([a, b]) => [zoo, a, b]);
     if (src) {
       drop(src, SRC_AREA);       // one chunk wider all round, so that trees and the like are finished at the edges
@@ -121,7 +132,9 @@ function make(zoo, t, p) {
             for (const f of marsFills(a, b)) { run(zoo, `fill ${f.join(" ")}`); if (++n % CMDS === 0) yield; }
             yield;
           }
-          setDone(t.tx, t.tz); end();
+          setDone(t.tx, t.tz);
+          if (t.q === "nether") for (const f of rim(t.tx, t.tz)) run(zoo, `fill ${f.join(" ")} nether_brick`);
+          end();
         } catch (e) { fail(e); }
       })());
     }, src ? 60 : 2), fail);

@@ -87,6 +87,7 @@ function feed(q, m) {
 }
 
 export function queenStep(q) {
+  if (q.hasTag?.("qolzoo_calm")) return;          // a museum queen lays nothing
   const m = mind(q), now = system.currentTick;
   feed(q, m);
   if (now >= m.next) {
