@@ -24,6 +24,19 @@ The green giant was dropped. Use his model sheet (`images/refs_humbaba_phase1_2.
 - Phase 3: unrecognizable, a mangled jumble of bone and flesh animated by hatred and malice.
 - Phases 2 and 3 fit inside phase 1, for consistency and for a damage mechanic: attacking moves one body part to the next phase and shows the damaged interior.
 
+## The fight as it stands (2026-12-29; replaces S2, S3 to S6 where they differ)
+
+- Arena on top of Babel; statue, offering, lightning (S1). About 6 blocks tall.
+- Phase 1 starved; phase 2 flayed; phase 3 bones held up by stilts from a ground shadow, broken hilt in its one hand, chains the player like Roadhog; phase 4 the true demon, symmetric and whole, phase 1 agility, chainsword, unbridled anger.
+- Damage: a hit moves the aimed body part on to the next phase's look.
+- Scrapped: green giant, cube head, flying skull, netherite swords.
+- Kept from before, not reconfirmed: the drop (broken hilt, S7) and the music (S8, three songs).
+- The sword (phases 3 and 4): the broken hilt, with energy filling the missing blade.
+- Moves: phases 1 and 2 share a set inspired by the Blood-starved Beast; phase 3 tries to chain you so the grab of phases 1 and 2 lands more often; phase 4 returns to the first set plus the chain grab, with less hesitation between moves. He picks from `tools/humbaba/pictures/moves_1.png`, `moves_2.png` (A swipes, B lunge, C grab and bite, D frenzy, E skitter back, F gore burst).
+- Before the fight: Babel's ambience is a song he links, until the offering is made. Then each phase start brings the next song (S8).
+- Offering: four item frames already waiting; he fills them in any order with one of each: Dark Pact (his "dead pact"), kippah, Mecca block, Communion. All four exist in the pack. Scripts are not known to read a frame's contents: count the item when he puts it in by clicking.
+- Not decided: phase changes, health, the phase 4 song. The ambience link did not arrive (2026-12-29).
+
 ## Tasks
 
 - [x] T11.1 Three directions · `design/humbaba_sheet.py`, `images/humbaba_round1.png`
@@ -46,3 +59,17 @@ The green giant was dropped. Use his model sheet (`images/refs_humbaba_phase1_2.
 - [2026-12-29] Third drawing: wrung spine, one shoulder high, cocked head, mismatched arms (one with an elbow too many), mismatched legs, deep underslung jaw. Skin 804 boxes (must come down to about 430 before building; the cocked, wrung shape must survive it). Waits for his word.
 - [2026-12-29] His words: "Posture is cool"; optimize a bit; take the mane out and make it shaggy with tendrils like the Blood-starved Beast of Bloodborne. Done as his own thing: peeled strips, sheets and cords off the back, arms and hips. Skin 572 boxes (from 804); 430 is still the mark before building. Waits for his word.
 - [2026-12-29] His words: "A bit more obvious as entrails so you can make them thicker and less detailed". Done: fat loops and loose ends of gut in place of the strips; face coils thicker. Skin 496 boxes (mark: about 430). Waits for his word.
+- [2026-12-29] "Continue": phase 2 drawn inside phase 1 (same calls replayed in `humbaba.py`): flayed muscle, arms and legs to the bone, belly opened and spilling. 274 boxes. `pictures/phase2_beside.png` and `phase2.png`. Waits for his word on both; phase 3 next, the unrecognizable jumble.
+- [2026-12-29] His words on phase 2: "Very good"; bones wet and bloody "like the gmod skeleton"; make phase 3: empty eye sockets, missing limbs, the rest broken and dangling, slumped and slack-jawed, one horn snapped, kept afloat by dark energy that moves it and the swords that follow; Gilgamesh's chainsword hilt with a dangling chain stuck in its back, seen the whole fight.
+- [2026-12-29] Drawn: wet bone, hilt in all three phases, phase 3 (339 boxes, four netherite swords, left arm and right leg gone). `pictures/all_phases.png`, `phase3.png`. Waits for his word.
+- [2026-12-29] His words: iterate for legibility; in the last of the three phases it takes the sword off its back into its remaining hand and can chain the player like Roadhog (Overwatch); **the flying swords are scrapped**; the dark energy visibly puppets the body. Thinking of a fourth phase: the dark energy is Humbaba's demonic self fully out of its mortal coil, phase 1 agility again, now with the chainsword and a lot of unbridled anger. Asked to see the three phases and ideas for the fourth.
+- [2026-12-29] Drawn: phase 3 as a marionette (a dark self above, seven strings, broken hilt in hand, chain to a hook); phase 4 ideas in `pictures/phase4_ideas.png`: A shadow of phase 1, B shadow wearing its own broken skull and ribs, C shadow standing straight and crowned. My advice: C's straight stance with B's skull. Waits for his pick.
+- [2026-12-29] His words: change the puppet to a ground shadow, just a dark circle from which stilts of darkness come perpendicular out of the ground and hold the skeleton's joints like bindings, vaguer and more mysterious. Phase 4: what phase 1 would look like unstarved and untortured, the true demon: still twisted and wrong but not emaciated or deformed, primal violence, finally symmetric, its strongest parts in full splendor; not really dark but a mass of gore and viscera. This replaces the three shadow ideas.
+- [2026-12-29] Drawn: phase 3 shadow and stilts, phase 4 (381 boxes, khopesh and chain). `pictures/all_phases.png`, `phase3.png`, `phase4.png`. Waits for his word.
+- [2026-12-29] His words: clean up a bit, it is good; the perfect Humbaba should be more the Greek and Babylonian athletic ideal and less red hulk, like an ascended sarkic (sarkicism) Lucifer.
+- [2026-12-29] Phase 4 redrawn: upright athlete, pale skin with red seams, gold bands and girdle, coiled Babylonian beard, matched horns, bone-and-gold halo, flesh wings (wings and halo are my additions), khopesh and chain. 326 boxes. `pictures/phase4.png`. Waits for his word.
+- [2026-12-29] His words on the ascended phase 4: completely out of left field, do not use it, he likes the earlier one; polish the 4 versions; make sure the phase 3 tethers hold sensible places.
+- [2026-12-29] Done: phase 4 is the red symmetric demon again (calmer grain); six tethers on the wrist, elbow, nape, upper back, hips and knee, each with a cuff round the bone; phase 2 shreds lie on the bone. Waits for his word.
+- [2026-12-29] Energy blade drawn on phases 3 and 4; six moves previewed (`moves.py`). Waits for his picks.
+- [2026-12-29] "Sword is okay" (the energy blade). Asked for an animated preview: `tools/humbaba/animate.py`, `pictures/moves.gif` (rigid arms, a preview only). Waits for his move picks.
+- [2026-12-29] His words: he likes the moves; polish, make the creature snappier, add idle breathing and walking, involve the whole body; it looked like Lego stop motion. Done in the preview: `tools/humbaba/rig.py` (spine, neck, jaw, elbows, knees, planted feet, swinging guts; wind-up, snap, overshoot). Use its timings when building the game animations. Waits for his word.

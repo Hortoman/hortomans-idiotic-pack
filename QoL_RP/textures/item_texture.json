@@ -106,6 +106,9 @@
     },
     "qol_mod_menu": {
       "textures": "textures/items/qol_mod_menu"
+    },
+    "qol_portable_radio": {
+      "textures": "textures/items/qol_portable_radio"
     }
   }
 }

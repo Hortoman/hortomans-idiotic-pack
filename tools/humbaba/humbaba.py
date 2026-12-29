@@ -44,7 +44,15 @@ def ringed(R, base, every, k_axis=1, gloss=False):
     return Paint(f, 3)
 skin, skin_hi, skin_lo, gore = skin_paint(.6), skin_paint(.76), skin_paint(.4), skin_paint(.56)
 chest_skin = skin_paint(.6, True)
-flesh, bone_, dark = mottled(FLESH, .55, .5, 1.6, .35), mottled(BONEP, .62, .35, 1.8, .25), mottled(DARK, .5)
+flesh, dark = mottled(FLESH, .55, .5, 1.6, .35), mottled(DARK, .5)
+def wet_bone(x, y, z):
+    """bone fresh out of the meat: smeared, running, shining"""
+    c = ramp(BONEP, np.clip(.56 + (smooth(x, y, z, 2.2, 31) - .5) * .5, 0, .99))
+    mix = lambda c, col, a: c * (1 - a[..., None]) + np.array(col, float) * a[..., None]
+    c = mix(c, (112, 14, 14), np.clip((smooth(x, y, z, 2.0, 32) - .42) * 4, 0, .88))          # smears
+    c = mix(c, (74, 4, 8), np.where(smooth(x * 3.4, y * .4, z * 3.4, 1.7, 33) > .6, .92, 0))   # runs
+    return mix(c, (255, 214, 206), np.where(smooth(x, y * .7, z, .75, 34) > .76, .7, 0))      # wet glints
+bone_ = Paint(wet_bone, 3)
 gut, gut_d, horn_ = ringed(GUT, .62, .95, gloss=True), ringed(GUT, .34, .95, gloss=True), ringed(HORNP, .5, 1.5)
 def strands(tone, seed, torn=.3):
     """a ragged hanging sheet: hair or loose skin, with holes"""
@@ -52,7 +60,7 @@ def strands(tone, seed, torn=.3):
         c = ramp(tone, np.clip(.3 + .6 * smooth(x * 3, y * .5, z * 3, 1.6, seed) + (noise(x, y, z, 2) - .5) * .2, 0, .99))
         return put(c, smooth(x * 2.4, y * .55, z * 2.4, 1.1, seed + 3) < torn, NOT)
     return Paint(f, 2.5)
-m = {k: M(k, 2) for k in ("skin", "flesh", "bone")}; n_ = [0]
+m = {k: M(k, 2) for k in ("skin", "flesh", "bone")}; n_ = [0]; SPEC = []
 def wrong(p):
     """the trunk is wrung like a cloth: it snakes sideways, twists on itself, and one shoulder rides high"""
     x, y, z = p; up = max(0, y - 25)
@@ -60,15 +68,23 @@ def wrong(p):
     a = math.radians(max(-6, min(30, (y - 30) * 2.2))); x, z = x * math.cos(a) + (z - 4) * math.sin(a), 4 - x * math.sin(a) + (z - 4) * math.cos(a)
     y -= p[0] * .3 * min(1, max(0, (y - 34) / 6))
     return np.array((x, y, z))
-H = np.array((2.5, 38.5, -13.5)); TILT = rot(8, -14, 27)
+H = np.array((2.5, 38.5, -13.5)); TILT = rot(8, -14, 27); SLACK = rot(-30, 0, -7); HANG = rot(-24, 6, 10); LIFT = 11
 HEAD = ("head", "brow", "cheek", "muzzle", "gum", "tooth", "jaw", "throat", "maw", "socket", "eye", "pupil", "gut", "horn", "hornR", "hornL")
-TRUNK = ("pelvis", "waist", "chest", "hump", "spine", "rib", "collar", "hip", "blade", "hair", "rag")
+TRUNK = ("crack", "hilt", "pelvis", "waist", "chest", "hump", "spine", "rib", "collar", "hip", "blade", "hair", "rag")
 def seg(layer, part, p, q, w, d, mat, round_=False):
     """a box from p to q; round_ adds a second one crossed with it, so the corners are cut"""
     p, q = np.array(p, float), np.array(q, float)
-    if part in HEAD: p, q = H + TILT @ (p - H), H + TILT @ (q - H)
+    if layer == "skin": SPEC.append((part, p.copy(), q.copy(), w, d, mat, round_))
+    up = layer == "tall"
+    if up and part in HEAD: p, q = p + (-2.5, 13, 8.5), q + (-2.5, 13, 8.5)
+    if layer == "three" and (part == "jaw" or (part in ("gum", "tooth") and p[1] - H[1] < -6.5)):
+        J_ = H + (0, -1.4, -.6); p, q = J_ + SLACK @ (p - J_), J_ + SLACK @ (q - J_)
+    if up: pass
+    elif part in HEAD: p, q = H + TILT @ (p - H), H + TILT @ (q - H)
+    if layer == "three" and part in HEAD: p, q = H + HANG @ (p - H) + (0, -3.5, .5), H + HANG @ (q - H) + (0, -3.5, .5)
     elif part in TRUNK: p, q = wrong(p), wrong(q)
     elif part == "neck": p, q = wrong(p), q
+    if layer == "three": p, q = p + (0, LIFT, 0), q + (0, LIFT, 0)
     v = q - p; L = float(np.linalg.norm(v)); u = v / L
     turn = (math.degrees(math.asin(float(np.clip(-u[2], -1, 1)))), 0, math.degrees(math.atan2(u[0], -u[1]))); n_[0] += 1
     Q = rot(*turn)
@@ -138,7 +154,7 @@ for s, J_ in ARMS.items():
         for c_ in J[1:]: seg("skin", "finger" + arm[-1], c_ + (0, .65, 0), c_ - (0, .65, 0), 1.35, 1.35, gore, True)
         chain(("skin",), "finger" + arm[-1], [J[2], J[2] + (k * .2, -1.7, 1.4), J[2] + (k * .1, -2, 3.2)], .75, .2, horn_)
         chain(("bone",), "finger" + arm[-1], J, .55, .4, bone_)
-    chain(("skin", "bone"), "thumb" + arm[-1], [at(-s * 2.4, -1, -1), at(-s * 4.6, -4.5, -3), at(-s * 4.2, -8, -1.5)], 1.1, .5, gore)
+    T_ = [at(-s * 2.4, -1, -1), at(-s * 4.6, -4.5, -3), at(-s * 4.2, -8, -1.5)]; chain(("skin",), "thumb" + arm[-1], T_, 1.1, .5, gore); chain(("bone",), "thumb" + arm[-1], T_, .6, .4, bone_)
 # legs: one knee flung out, the other turned in; neither foot under the weight
 LEGS = {-1: ((-3.4, 26, 4.5), (-11.5, 19.5, -2), (-3.5, 8.5, 8), (-8.5, 1.6, 2)), 1: ((3.4, 26, 4.5), (2.5, 15, -9), (8.5, 10, 2), (4.5, 1.6, -4))}
 for s, (hp, kn, hk, ft) in LEGS.items():
@@ -184,7 +200,6 @@ rope([(-1, 6.4, -2), (-.5, 4.2, -4.6), (-.1, 2.2, -5.4), (-.7, .9, -7.4), (-1.3,
 rope([(1.3, 6.2, -2.2), (.8, 3.9, -4.8), (.4, 2, -5.6), (1.2, 1, -7.6), (.7, .2, -10), (1.3, -1.6, -11.6), (.5, -5, -12.8), (1.2, -10, -12.4), (.6, -14, -10.5)], 1.55, 0.62)
 rope([(-2.6, 5.8, -2), (-4.6, 4.6, -3.6), (-5, 1.6, -3.8), (-4.6, -.6, -5.2), (-4.2, -3.5, -6.2), (-3.4, -7, -6.4), (-4.8, -12, -5.4), (-4, -17, -4)], 1.43, 0.62, gut_d)
 rope([(2.8, 5.8, -1.8), (4.9, 4, -3.4), (4.4, .6, -4.2), (3.1, -1, -6), (4, -4, -7), (3.7, -9, -7.4), (4.6, -11.5, -6)], 1.37, 0.70)
-rope([(0, 6.8, -.6), (-2, 7, -3.2), (-4.2, 5.2, -3.8), (-5.2, 2, -2.6), (-4.6, -2, -2.4), (-5.4, -8, -2)], 1.25, 0.62, gut_d)
 # horns: an antelope's, wound like a drill, the two not quite alike
 for s, turns, L in ((-1, 2.4, 23), (1, 2.15, 20)):
     base = H + (s * 3.3, 5.2, .8); axis = np.array((s * .55, .78, .30)); axis /= np.linalg.norm(axis); e1 = np.cross(axis, (0, 0, 1.)); e1 /= np.linalg.norm(e1); e2 = np.cross(axis, e1)
@@ -194,10 +209,10 @@ for s, turns, L in ((-1, 2.4, 23), (1, 2.15, 20)):
         if i % 2 == 0: seg("flesh", "hornR" if s < 0 else "hornL", p_, q_, w_ * .7, w_ * .7, horn_); seg("bone", "hornR" if s < 0 else "hornL", p_, q_, w_ * .5, w_ * .5, bone_)
 # no mane: its own entrails spill over the hump and hang in fat loops and loose ends. Few, thick, plain.
 bowel = [ringed(GUT, t, 2.6, gloss=True) for t in (.66, .46, .28)]
-def entrail(part, pts, w, k, taper=.85):
+def entrail(part, pts, w, k, taper=.85, layer="skin"):
     pts = [np.array(p, float) for p in pts]
     for n, (p, q) in enumerate(zip(pts, pts[1:])):
-        w_ = w * (1 - (1 - taper) * n / max(1, len(pts) - 2)); seg("skin", part, p, q, w_, w_, bowel[k % 3], True)
+        w_ = w * (1 - (1 - taper) * n / max(1, len(pts) - 2)); seg(layer, part, p, q, w_, w_, bowel[k % 3], True)
 def loop(part, a, b, sag, w, k, out=(0, 0, 0)):
     """a length of gut slung between two places"""
     a, b, out = np.array(a, float), np.array(b, float), np.array(out, float)
@@ -214,17 +229,207 @@ entrail("rag", [(.6, 27, 1.4), (1.4, 22, -.6), (.2, 17, -.2), (1.2, 12.5, -1.2)]
 for s_, J_ in ARMS.items():                                                                           # one end over each arm
     a_, b_ = np.array(J_[0], float), np.array(J_[1], float); m_ = a_ + (b_ - a_) * .55
     entrail("armR" if s_ < 0 else "armL", [a_ + (0, 2.2, 0), m_ + (s_ * .6, 2, 0), m_ + (s_ * 2, -2, .8), m_ + (s_ * 1.4, -9 - 2 * s_, 1.4)], 1.8, 1 + (s_ > 0), .65)
-def view(parts, yaw, pitch=6, W=520, H_=640): return framed(parts, yaw, pitch, W, H_, sky=(27, 22, 20))
+# Gilgamesh's broken hilt, driven into the back, its chain hanging: in every phase
+def solidish(R, k): return mottled(R, .55, .4, .9, 0, 3)
+GOLD = solidish(hexs("7a5410", "b98a1d", "e2b23c", "ffd96b"), 1); GRIP = solidish(hexs("2a130c", "4a2317", "733422", "8f4a30"), 1)
+STEEL = solidish(hexs("1d181c", "342b31", "4c3f46", "6b5c65"), 1); IRON = solidish(hexs("26252a", "4a4950", "75747d", "a3a2ab"), 1)
+def hilt(layer):
+    a, g, t = np.array((1.2, 45.5, 3.0)), np.array((2.6, 51.5, 7.4)), np.array((3.6, 56.6, 10.6))
+    seg(layer, "hilt", a, g, 2.6, 1.2, STEEL); seg(layer, "hilt", g + (-4.4, .9, -.3), g + (4.4, -.9, .3), 1.7, 1.7, GOLD)
+    seg(layer, "hilt", g, t, 1.5, 1.5, GRIP); seg(layer, "hilt", t + (0, -.3, 0), t + (.3, 1.6, 1), 2.3, 2.3, GOLD)
+    c = t + (.3, 1, .9)
+    for i in range(13):
+        nxt = c + (.45 * math.sin(i * .9), -2.3 if i > 1 else -.6, 1.7 if i < 3 else .12)
+        seg(layer, "hilt", c, nxt + (nxt - c) * .2, 1.5 if i % 2 else .45, .45 if i % 2 else 1.5, IRON); c = nxt
+hilt("skin")
+def view(parts, yaw, pitch=6, W=520, H_=640): return framed(parts, yaw, pitch, W, H_, sky=(78, 72, 72))
 def items(layer, only=None): return D.items(m[layer], {}, only=None if only is None else only)
 def broken(open_skin, open_flesh=()):
     """phase 1 with some parts opened: skin gone (flesh shows), or flesh gone too (bone shows)"""
     part = lambda n: n.split(".")[0]
     return (items("skin", lambda n: part(n) not in open_skin and part(n) not in open_flesh) + items("flesh", lambda n: part(n) in open_skin) + items("bone", lambda n: part(n) in open_flesh or part(n) in open_skin))
+# phase 2: the same calls replayed. Skin gone, limbs stripped to the bone, belly opened; nothing grows outside phase 1 but what spills.
+def fibres(x, y, z):
+    t = .5 + (smooth(x * 3.2, y * .45, z * 3.2, 1.6, 21) - .5) * 1.1 + (smooth(x, y, z, 4, 22) - .5) * .3
+    c = ramp(FLESH, np.clip(t, 0, .99))
+    return np.clip(c * np.where(np.abs(smooth(x * 3, y * .4, z * 3, 2.1, 23) - .5) < .05, 1.35, 1)[..., None], 0, 255)   # sinew
+muscle = Paint(fibres, 2.5)
+LIMB = ("armR", "armL", "legR", "legL", "handR", "handL", "fingerR", "fingerL", "thumbR", "thumbL")
+m["two"] = M("two", 2); count = {}
+for part, p, q, w, d, mat, rnd in list(SPEC):
+    if part in LIMB:
+        count[part] = count.get(part, 0) + 1
+        if part[:3] in ("arm", "leg") and count[part] % 5 == 2: seg("two", part, p, q, w * .46, d * .46, muscle)   # shreds left on the bone
+    elif part in ("waist", "rag"): continue
+    elif part == "hair":                                                                          # most of the back's guts have fallen: the cage shows
+        count[part] = count.get(part, 0) + 1
+        if count[part] <= 6: seg("two", part, p, q, w * .8, d * .8, mat, rnd)
+    elif part in ("rib", "collar", "hip", "blade"): seg("two", part, p, q, w, d, bone_, rnd)
+    elif part in ("pelvis", "chest", "hump", "neck", "throatcord", "head", "brow", "cheek", "muzzle", "jaw", "jawR", "jawL", "throat"): seg("two", part, p, q, w * .84, d * .84, muscle, rnd)
+    else: seg("two", part, p, q, w, d, mat, rnd)                                                  # guts, eyes, teeth, gums, horns, claws
+for pts, w_, k in (([(-1.6, 34.5, 2), (-3.2, 29, -1), (-1, 23, -2.6), (-2.6, 16, -1.6), (-1.4, 9, -2.6)], 2.4, 0), ([(1.8, 34, 2.4), (3.6, 27, -.6), (2, 21, -1.4), (3.4, 15.5, -.4)], 2.1, 1),
+                   ([(0, 35, 1.6), (-.6, 30, -2.4), (2.4, 27.5, -3), (3.2, 30.5, -1), (1, 33.5, 2)], 1.9, 2)):
+    entrail("two", pts, w_, k, .75, "two")   # opened: it spills
+two = items("two") + items("bone", lambda n: n.split(".")[0] in LIMB + ("spine", "waist", "claw", "rib"))
+# phase 3: what is left, worked like a puppet by its own dark self, the hilt torn from its back and in its one hand
+m["three"] = M("three", 2); rng = np.random.default_rng(3); count = {}
+def add(part, p, q, w, d=None, mat=None, rnd=False, layer="three"): seg(layer, part, p, q, w, d or w, mat or bone_, rnd)
+def glow(R, seed):
+    def f(x, y, z): return ramp(R, np.clip(.25 + smooth(x, y, z, 1.4, seed) * .8, 0, .99))
+    return Paint(f, 2)
+VOID = glow(hexs("040207", "0b0611", "150a22", "231036", "35174f"), 51); LIT = glow(hexs("6a22b8", "8e3fe0", "b46bff", "d6a6ff"), 52); EMBER = glow(hexs("ff2a12", "ff6a1c", "ffb23a", "fff0b0"), 53)
+GOLD_, GRIP_, STEEL_, IRON_ = GOLD, GRIP, STEEL, IRON
+for part, p, q, w, d, mat, rnd in list(SPEC):
+    count[part] = count.get(part, 0) + 1; n = count[part]
+    if part in ("head", "brow", "cheek", "muzzle", "jaw", "jawR", "jawL"): add(part, p, q, w * .82, d * .82, bone_, rnd)
+    elif part in ("gum", "tooth", "hornR"): add(part, p, q, w, d, mat, rnd)
+    elif part == "hornL" and n <= 7:
+        add(part, p, q, w, d, mat, rnd)
+        if n == 7:
+            v = (q - p) / np.linalg.norm(q - p)
+            for off, L in (((.5, .3, 0), 2.6), ((-.5, -.2, .3), 1.4)): add(part, q, q + v * L + off, .7)
+    elif part == "rib" and n % 4: add(part, p, q, w * 1.3, d * 1.3, bone_)
+    elif part in ("hip", "collar"): add(part, p, q, w * 1.3, d * 1.3, bone_)
+for s_ in (-1, 1):   # empty sockets, ringed in bone
+    e = H + (2.85 * s_, 1.75 + .35 * s_, 0)
+    add("socket", e + (0, 1.7, -3.9), e + (0, -1.7, -3.9), 3.5, 1.2, glow(hexs("000000", "060304"), 1))
+    for a_, b_ in (((-2.1, 2), (2.1, 2.2)), ((-2.1, -2), (2.1, -1.9)), ((-2.1, 2), (-2, -2)), ((2.1, 2.2), (2.1, -1.9))):
+        add("socket", e + (a_[0], a_[1], -4.6), e + (b_[0], b_[1], -4.6), 1.1, 1.3)
+for i in range(7):
+    a_, b_ = np.array((0, 26 + i * 3, 5 + 1.6 * math.sin(i))), np.array((0, 28 + i * 3, 5 + 1.6 * math.sin(i + .6))); add("spine", a_, b_, 3, 3, bone_, True)
+def broken(part, p, q, w):
+    p, q = np.array(p, float), np.array(q, float); add(part, p, q, w, w, bone_, True); v = (q - p) / np.linalg.norm(q - p)
+    for off, L in (((.7, 0, .2), 2.4), ((-.6, 0, -.3), 1.4)): add(part, q + np.array(off) * .6, q + v * L + off, .7)
+def sinew(part, a_, b_): add(part, a_, b_, .8, .8, muscle)
+# the one arm, broken at the forearm and hoisted: it holds the hilt out in front
+sh = wrong((-7.8, 44, 0)); el = sh + (-11, -13, -1); br = el + (-4, -4, -6); hd = br + (-1, 1, -6.5)
+broken("armX", sh, el, 2.8); broken("armX", el, br, 2.3); sinew("armX", br, br + (1, 0, -2.4)); broken("armX", br + (1, -.4, -2.4), hd, 2.2)
+add("handX", hd + (0, 2, 0), hd + (0, -1.8, 0), 3.4, 3, bone_, True)
+for i in range(4): add("handX", hd + (-1.8, 1.4 - i * 1.05, -1.4), hd + (1.9, 1.2 - i * 1.05, -1.9), .8)
+# the broken hilt in that fist, and its chain thrown out to a hook
+BLADE = solidish(hexs("8d8794", "bbb5c2", "ded9e4", "ffffff"), 1)
+def energy(cols, torn):
+    def f(x, y, z):
+        c = ramp(hexs(*cols), np.clip(.2 + smooth(x * 1.5, y * .7, z * 1.5, 1.5, 91) * .85, 0, .99))
+        return put(c, smooth(x, y * .7, z, 1.1, 92) < torn, NOT)
+    return Paint(f, 3)
+ENERGY, ENERGY_HOT = energy(("4a14a0", "7a2fe0", "a95cff", "d9a8ff"), .4), energy(("d9b8ff", "f0e0ff", "ffffff"), 0)
+def held(layer, hand, blade_dir, full):
+    h = np.array(hand, float); v = np.array(blade_dir, float); v /= np.linalg.norm(v); side = np.cross(v, (1., 0, 0)); side /= np.linalg.norm(side)
+    g = h + v * 3.2; seg(layer, "sword", h - v * 4, g, 1.6, 1.6, GRIP); seg(layer, "sword", h - v * 5.8, h - v * 3.8, 2.6, 2.6, GOLD); seg(layer, "sword", g - side * 4.6, g + side * 4.6, 1.8, 1.8, GOLD)
+    # a broken hilt, and where the blade is gone, the dark burns in its shape
+    seg(layer, "sword", g, g + v * 4.5, 1.2, 3.2, STEEL); seg(layer, "sword", g + v * 4.5 + side, g + v * 6.8 + side * 1.3, .9, 1.1, STEEL)
+    pts = [g + v * L + side * c for L, c in ((3.5, 0), (7.5, .2), (12, 1.8), (16, 4.8), (18.8, 8.4), (19.8, 11.8), (18.8, 14.4))]
+    for i, (a_, b_) in enumerate(zip(pts, pts[1:])):
+        w_ = 4.4 - .55 * i; seg(layer, "sword", a_, b_ + (b_ - a_) * .12, .5, w_ * .45, ENERGY_HOT); seg(layer, "sword", a_, b_ + (b_ - a_) * .12, 1.5, w_, ENERGY)
+def links(layer, pts, k=1.0):
+    path = []
+    for a_, b_ in zip(pts, pts[1:]):
+        a_, b_ = np.array(a_, float), np.array(b_, float); n = max(1, int(np.linalg.norm(b_ - a_) / (2.4 * k)))
+        path += [a_ + (b_ - a_) * i / n for i in range(n)]
+    path.append(np.array(pts[-1], float))
+    for i, (a_, b_) in enumerate(zip(path, path[1:])): seg(layer, "chain", a_, b_ + (b_ - a_) * .22, (1.7 if i % 2 else .55) * k, (.55 if i % 2 else 1.7) * k, IRON)
+top = hd + (0, LIFT, 0)   # where the fist really is, once lifted
+held("three", hd, (.1, .9, -.45), False)
+grip_end = hd - np.array((.1, .9, -.45)) / np.linalg.norm((.1, .9, -.45)) * 5.6
+links("three", [grip_end, grip_end + (-2, -8, -3), grip_end + (1, -13, -10), grip_end + (8, -12, -17), grip_end + (14, -7, -21)])
+hk = grip_end + (14, -7, -21)
+for a_, b_, w_ in (((0, 0, 0), (2.6, -1.4, -1.6), 1.6), ((2.6, -1.4, -1.6), (3.4, -4.6, -1.4), 1.4), ((3.4, -4.6, -1.4), (1.4, -6.4, -.6), 1.1), ((1.4, -6.4, -.6), (-.4, -4.8, -.2), .7)):
+    add("hook", hk + a_, hk + b_, w_, w_, STEEL)
+# the one leg hangs; the others end at the joint
+hp = np.array((3.4, 26, 4.5)); broken("legX", hp, hp + (4, -10, -2), 2.9); sinew("legX", hp + (4, -10, -2), hp + (2, -13, 0))
+broken("legX", hp + (2, -13, 0), hp + (5.5, -22, 3), 2.2); add("legX", hp + (5.5, -22, 3), hp + (4, -26, 0), 1.6)
+broken("legY", (-3.4, 26, 4.5), (-5.6, 21, 3), 2.6); broken("armY", wrong((7.8, 44, 0)), wrong((7.8, 44, 0)) + (3.6, -4.2, 1), 2.4)
+for pts, w_, k in (([(-1.4, 30, 2), (-2.6, 22, 1), (-1, 15, 2), (-2.4, 7, 1.5)], 2.1, 0), ([(2, 29, 3), (3, 21, 2.5), (1.4, 15, 3)], 1.7, 1)): entrail("three", pts, w_, k, .65, "three")
+# no puppeteer to be seen: a round shadow on the ground, and stilts of dark that rise straight out of it and bind the joints
+m["strings"] = M("strings", 2)
+DARKEST = glow(hexs("010002", "050308", "0a0611", "110a1c"), 61); STILT = glow(hexs("050308", "0d0816", "181028", "2a1a44"), 62)
+def low(part, p, q, w, d, mat): seg("strings", part, p, q, w, d, mat)
+R_ = 23
+for k in range(-6, 7):                                                            # the disc, in strips
+    z = k * R_ / 6.5; half = math.sqrt(R_ * R_ - z * z)
+    low("pool", (0, .35 + .004 * k, z), (0, -.35, z), 2 * half, R_ / 6.3, DARKEST)
+nape = H + HANG @ (TILT @ (0, .5, 2.5)) + (0, -3.5, .5)
+spine_at = lambda y: wrong((0, y, 5 + 1.6 * math.sin((y - 26) / 3)))
+wrist = br + (1, -.4, -2.4) + (hd - (br + (1, -.4, -2.4))) * .7
+knee = hp + (4, -10, -2)
+GRIPS = (("the wrist", wrist, hd - br, 3.6), ("the elbow", el, br - sh, 4.2), ("the nape", nape, (0, 1, .5), 4.4),
+         ("the upper back", spine_at(41), (0, 1, 0), 4.6), ("the hips", spine_at(27), (0, 1, 0), 4.6), ("the knee", knee, (-2, -3, 2), 4.2))
+for name, j, along, w_ in GRIPS:
+    j = np.array(j, float) + (0, LIFT, 0); u = np.array(along, float); u /= np.linalg.norm(u); foot = np.array((j[0], 0, j[2]))
+    low("stilt", foot, foot + (j - foot) * .45, 1.4, 1.4, STILT); low("stilt", foot + (j - foot) * .45, j, .9, .9, STILT)
+    low("stilt", foot + (0, 1.4, 0), foot, 2.8, 2.8, DARKEST)
+    low("bind", j - u * 1.3, j + u * 1.3, w_, w_, STILT)                              # the cuff
+    for o in (-1.9, 1.9): low("bind", j + u * (o - .35), j + u * (o + .35), w_ * .82, w_ * .82, DARKEST)
+# ---- phase 4: the demon as it truly is. Phase 1 fed and whole: symmetric, still wrong, all meat and viscera, at full strength.
+m["four"] = M("four", 2)
+def gore_(x, y, z):
+    c = fibres(x, y, z); mix = lambda c, col, a: c * (1 - a[..., None]) + np.array(col, float) * a[..., None]
+    c = mix(c, (54, 2, 6), np.clip((smooth(x, y, z, 3.4, 71) - .48) * 3.5, 0, .8))          # clotted
+    c = mix(c, (196, 92, 84), np.clip((smooth(x, y, z, 3.6, 72) - .7) * 3, 0, .45))       # raw pale seams
+    return mix(c, (255, 196, 186), np.where(smooth(x, y * .7, z, 1.1, 73) > .8, .5, 0))   # wet
+raw = Paint(gore_, 2.5)
+def big(part, pts, ws, mat=raw):
+    """a heavy limb: widths given at each step along it"""
+    for i, (a_, b_) in enumerate(zip(pts, pts[1:])): add(part, a_, b_, (ws[i] + ws[i + 1]) / 2, (ws[i] + ws[i + 1]) / 2, mat, True, "four")
+def bend(a_, b_, ws, part, out=(0, 0, 0)):
+    a_, b_ = np.array(a_, float), np.array(b_, float)
+    big(part, [a_ + (b_ - a_) * t + np.array(out, float) * math.sin(math.pi * t) for t in np.linspace(0, 1, len(ws))], ws)
+big("bodyf", [(0, 24, 5), (0, 29, 5.5), (0, 34, 5.5), (0, 40, 4), (0, 46, 2.5), (0, 50, 0)], [10, 9.5, 9, 15, 16, 10])
+for s_ in (-1, 1):
+    add("bodyf", (s_ * 1, 46.5, -2), (s_ * 9.5, 43, -1), 7.5, 7, raw, True, "four")          # chest slabs
+    add("bodyf", (s_ * 2, 51.5, 1), (s_ * 12, 49, 1), 6.5, 6.5, raw, True, "four")           # the great shoulder ridge
+    for i in range(3):                                                                      # ribs grown into armour
+        y = 42.5 - i * 3.4; add("bodyf", (s_ * 1, y, -5.6 + i * .7), (s_ * 7.6, y + 1.8, -3.4 + i * .8), 1.5, 1.5, bone_, False, "four")
+    sh, el_, wr = (s_ * 13, 48, 0), (s_ * 21, 34, 2.5), (s_ * 17, 19, -9)
+    bend(sh, el_, [8.5, 9, 6.5, 4.6], "armf", (s_ * 1.4, 0, 1.5)); bend(el_, wr, [4.8, 8.2, 7, 4.2], "armf", (s_ * 1.6, 0, -.6))
+    add("armf", (el_[0], el_[1] + 1, el_[2] + 1), (el_[0] + s_ * 4, el_[1] - 1, el_[2] + 7), 1.6, 1.6, bone_, False, "four")     # elbow spur
+    add("armf", wr, (s_ * 17.4, 14, -11.5), 6.4, 4.2, raw, True, "four")
+    for i in range(4):
+        x = s_ * 17.4 + (i - 1.5) * 1.75; J = [(x, 14.6, -11.5), (x + (i - 1.5) * .9, 9, -13.8), (x + (i - 1.5) * 1, 5.6, -11.8)]
+        big("fingerf", J, [2.1, 1.8, 1.4]); big("fingerf", [J[2], (J[2][0], 2.4, -10.6), (J[2][0] - (i - 1.5) * .3, 1.6, -7.6)], [1.3, .8, .25], horn_)
+    hp_, kn, hk, ft = (s_ * 5.5, 27, 4.5), (s_ * 11.5, 18, -7.5), (s_ * 8.5, 9, 8), (s_ * 10, 2, 0)
+    bend(hp_, kn, [9.5, 10, 7.5, 5], "legf", (s_ * 1, 1, -1)); bend(kn, hk, [5, 6.4, 4.2, 3.2], "legf", (0, .8, 1.4)); bend(hk, ft, [3.6, 3, 4], "legf")
+    add("legf", (ft[0], 1.8, 1.5), (ft[0], 1.4, -4.5), 6, 3, raw, True, "four")
+    for i in (-1, 0, 1): big("clawf", [(ft[0] + i * 2, 1.6, -4), (ft[0] + i * 3.2, 1.6, -8), (ft[0] + i * 3.4, -.3, -10)], [1.9, 1.1, .4], horn_)
+for i, (y, z, h) in enumerate(((31, 9, 4), (36, 9.5, 5.5), (41, 9.5, 7), (46, 8.5, 8.5), (51, 5, 7))):   # spines of the back
+    add("bodyf", (0, y, z - 1), (0, y + h * .5, z + h * .8), 2.2, 2.2, bone_, True, "four"); add("bodyf", (0, y + h * .5, z + h * .8), (0, y + h * 1.05, z + h), .9, .9, bone_, False, "four")
+# the head: the same jaws, larger and level, both horns whole and huge
+N_ = np.array((0, 47.0, -7)); HC = H + (0, 2, 0); TO = np.array((0, 49.5, -13.0))
+def out(p, k=1.22): return TO + (p - HC) * k
+seg_head = ("head", "brow", "cheek", "muzzle", "jaw", "jawR", "jawL", "gum", "tooth", "eye", "pupil", "socket", "maw", "throat", "gut")
+for part, p, q, w, d, mat, rnd in list(SPEC):
+    if part not in seg_head: continue
+    paint_ = raw if part in ("head", "brow", "cheek", "muzzle", "jaw", "jawR", "jawL", "throat") else mat
+    if part == "gut":
+        if (p[0] + q[0]) / 2 > H[0]: continue                                     # one half of the coils, mirrored
+        add(part + "f", out(p), out(q), w * 1.25, d * 1.25, paint_, rnd, "four"); add(part + "f", out(p) * (-1, 1, 1), out(q) * (-1, 1, 1), w * 1.25, d * 1.25, paint_, rnd, "four")
+    else: add(part + "f", out(p), out(q), w * 1.22, d * 1.22, paint_, rnd, "four")
+horn = [(p, q, w, d) for part, p, q, w, d, mat, rnd in SPEC if part == "hornR"]
+base = horn[0][0]
+for p, q, w, d in horn:
+    a_, b_ = out(base) + (p - base) * 1.5, out(base) + (q - base) * 1.5
+    for mir in ((1, 1, 1), (-1, 1, 1)): add("hornf", a_ * mir, b_ * mir, w * 1.6, d * 1.6, horn_, True, "four")
+big("neckf", [(0, 46, 0), (0, 49, -5), tuple(TO + (0, 0, 3))], [10, 8.5, 8])
+# viscera worn like trophies, the same on both sides
+for s_ in (-1, 1):
+    for a_, b_, sag, w_, k, o in (((s_ * 3, 50, -3), (s_ * 12, 49, 3), 11, 2.6, 0, (s_ * 3, 0, -5)), ((s_ * 1, 30, -1), (s_ * 8, 29, 6), 9, 2.3, 1, (s_ * 3, 0, -3)), ((s_ * 2, 49, 7), (s_ * 9, 34, 9), 7, 2.1, 2, (s_ * 3, 0, 3))):
+        a_, b_, o = np.array(a_, float), np.array(b_, float), np.array(o, float)
+        entrail("fourgut", [a_ + (b_ - a_) * t + o * math.sin(math.pi * t) - (0, sag * math.sin(math.pi * t) ** .8, 0) for t in (0, .2, .5, .8, 1)], w_, k, 1, "four")
+    entrail("fourgut", [(s_ * 11.5, 50, 1), (s_ * 15, 42, 3), (s_ * 13.5, 33, 3), (s_ * 15, 27, 2)], 2, 1, .6, "four")
+# the sword whole in one fist, its chain wound across to the other
+wr = np.array((-17.4, 14, -11.5)); held("four", wr + (0, 1, -2), (-.35, .92, -.2), True)
+links("four", [wr + (.6, -4.5, -.4), (-9, 7, -15), (0, 11, -15), (9, 7, -15), (17.4, 13, -13.5), (20, 16, -11)])
 P = HERE / "pictures"
 sheet([view(items("skin"), y, p, 700, 820) for y, p in ((180, 4), (142, 6), (90, 4))], 3, P / "phase1.png")
 head_parts = lambda n: n.split(".")[0] in HEAD + ("throatcord",)
 sheet([view(items("skin", head_parts), y, p, 700, 760) for y, p in ((180, 0), (142, 6), (96, 0))], 3, P / "face.png")
-sheet([view(broken(("armR",), ("legL",)), 160), view(items("flesh") + items("bone", lambda n: n.split(".")[0].rstrip("RL") in ("rib", "finger", "thumb", "claw")) + items("skin", lambda n: n.split(".")[0] in ("eye", "pupil", "tooth", "hornR", "hornL", "claw", "gut", "gum")), 160), view(items("bone") + items("skin", lambda n: n.split(".")[0] in ("eye", "pupil", "claw", "tooth")), 160)], 3, P / "inside.png")
+three = items("three") + D.items(m["strings"], {})
+four = items("four")
+sheet([view(items("skin"), 150, 5, 900, 920), view(two, 150, 5, 900, 920), view(three, 160, 9, 900, 920), view(four, 160, 5, 900, 920)], 2, P / "all_phases.png")
+sheet([view(two, y, p, 700, 820) for y, p in ((180, 4), (90, 4))], 2, P / "phase2.png")
+sheet([view(three, y, p, 900, 940) for y, p in ((170, 10), (125, 16))], 2, P / "phase3.png")
+sheet([view(four, y, p, 1000, 1000) for y, p in ((180, 3), (145, 5))], 2, P / "phase4.png")
 print({k: sum(len(c) for _, _, c in v.b.values()) for k, v in m.items()})
 from collections import Counter
 print(sorted(Counter(n.split(".")[0] for n, b in m["skin"].b.items() for _ in b[2]).items(), key=lambda q: -q[1]))

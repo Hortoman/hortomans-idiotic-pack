@@ -12,6 +12,8 @@
 
 ## Confirmed so far
 
+- 2026-12-29, he: in 2.60.0 the arena fight and the race are broken.
+
 - Works: crafting table recipes (2026-12-20), Mars loads and you can travel there (2.9.0; its map was rebuilt later), abduction (2026-12-22), birds "look and behave great" (2026-12-26), riding the solifuge (2026-12-26).
 - Works as a whole, he says (2026-12-27; he did not say which details): menu and its settings since 2.28.0, kippah, Mars and its towns, the cell after the abduction, guns and shotguns, chainsword, kangaroo and its room, the thieving seagull, Komodo and Spitter.
 - Broken: scorpion sting (2026-12-26, task T1), Tower of Babel (2026-12-27, T13), anthills and ant queen (2026-12-27, T9).
@@ -70,6 +72,11 @@
 - [ ] T3.35 **2.54.0 Zoo lands.** Open the zoo, then walk off the island in each diagonal direction. Does the ground appear? Which of the four works? Does it meet the island in height? Any message or long wait?
 - [ ] T3.34 **2.50.0 Tome.** Book + feather. Do pages appear as you look at animals? Pictures shown? Investigate a tameable one: crouch with the tome, does the boss bar show and fill? Does a hit stop it? Is the unseen bar creature ever visible or in the way?
 - [ ] T3.36 **2.56.0/2.57.0 Rei-style minimap, Idiot Meter, integrated icon menus, Overworld spawns & Pack Diagnostics.** On Android: check fixed-size Round/Square minimap in top-right (clears Night Vision & hearts/hunger), real colors with `█`/`▀`/`▄`, red `N` + white `S/E/W`, red 16-dir arrow, colored radar markers, corner collapse toggle, and Idiot Meter (`█` solid colored bar below minimap). Check integrated icons inside clickable buttons, bold clean typography, `MessageFormData` reset confirmation, `/qol:diag` (Copy Full Pack JSON 4096-char box, Send JSON to Chat, Test Overworld Spawn Roll, 5s Zoo Probe). Check Overworld spawning of Megafauna/beetles (`birch`/`roofed` tags + ambient spawner capped at 6 wild nearby). Check Zoo Hub-first load + Diagnostics JSON.
+- [ ] T3.37 **2.58.0 race track.** Zoo, south-east corner: the race post by the chequered line. Pick four (one a swimmer), start: countdown, do they run the lap, do their legs or fins move, do they wait at the line? Cross the line yourself and go round: a time?
+- [ ] T3.41 **2.62.0.** Arena: two gun aliens shoot each other and health drops? A melee pair, a peaceful animal, a swimmer, a lone fighter against you.
+- [ ] T3.40 **2.61.0.** Zoo: a box for every size? Feed two grown trilobites kelp or seagrass: hearts, then a baby?
+- [ ] T3.39 **2.60.0.** Race and arena posts: pictured list, picking the same animal twice, one fighter fights you, stopwatch and bell look right. Radio block and portable radio craft and open.
+- [ ] T3.38 **2.59.0 arena.** Zoo, inside the race track: the arena post. Pick two per side (try a shy or water animal), start: do they close in and hit, do they fall, is a winner announced, does rematch work, do they leave you alone?
 
 ## Log
 

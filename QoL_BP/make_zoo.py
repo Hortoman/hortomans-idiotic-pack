@@ -15,9 +15,17 @@ for f in sorted(glob.glob(os.path.join(H, "entities", "*.json"))):
     e = load(f)["minecraft:entity"]; d, c = e["description"], e["components"]
     if not d.get("is_spawnable"): continue
     i = d["identifier"]; box = c.get("minecraft:collision_box", {})
-    mobs.append({"id": i, "name": lang.get(f"entity.{i}.name", i.split(":")[1].replace("_", " ").title()),
+    mobs.append({"stages": [s for s in ("young", "teen") if "qol:" + s in e.get("component_groups", {})], "id": i, "name": lang.get(f"entity.{i}.name", i.split(":")[1].replace("_", " ").title()),
                  "water": any("minecraft:underwater_movement" in g for g in [c, *e.get("component_groups", {}).values()]),
                  "large": box.get("width", 1) > 1.2 or box.get("height", 1) > 2.4})
+    groups = [c, *e.get("component_groups", {}).values()]
+    pace = lambda k: next((g[k]["value"] for g in groups if isinstance(g.get(k, {}).get("value"), (int, float)) and g[k]["value"] > 0), 0)
+    mobs[-1]["speed"] = (mobs[-1]["water"] and pace("minecraft:underwater_movement")) or pace("minecraft:movement")   # for the race track
+    mobs[-1]["fly"] = bool(pace("minecraft:flying_speed"))
+    mobs[-1]["hp"] = c.get("minecraft:health", {}).get("max", 0)                                   # for the arena
+    mobs[-1]["bite"] = next((v for v in (g.get("minecraft:attack", {}).get("damage") for g in groups) if isinstance(v, (int, float))), 0)
+    if os.path.exists(os.path.join(H, "..", "QoL_RP", "textures", "ui", "tome", i.split(":")[1] + ".png")):
+        mobs[-1]["icon"] = "textures/ui/tome/" + i.split(":")[1]
     def walk(o):
         if isinstance(o, dict):
             for k, v in o.items():

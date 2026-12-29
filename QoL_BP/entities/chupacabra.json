@@ -272,6 +272,158 @@
         "minecraft:variant": {
           "value": 2
         }
+      },
+      "qol:arena_wait": {
+        "minecraft:type_family": {
+          "family": [
+            "qol_chupacabra",
+            "qol_claw",
+            "monster",
+            "qol_arena_red"
+          ]
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": false,
+          "reselect_targets": true,
+          "within_radius": 40,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "qol_nobody"
+              },
+              "max_dist": 40
+            }
+          ]
+        },
+        "minecraft:behavior.hurt_by_target": {
+          "priority": 2,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "qol_nobody"
+              }
+            }
+          ]
+        }
+      },
+      "qol:arena_red": {
+        "minecraft:type_family": {
+          "family": [
+            "qol_chupacabra",
+            "qol_claw",
+            "monster",
+            "qol_arena_red"
+          ]
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": false,
+          "reselect_targets": true,
+          "within_radius": 40,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "qol_arena_blue"
+              },
+              "max_dist": 40
+            }
+          ]
+        },
+        "minecraft:behavior.hurt_by_target": {
+          "priority": 2,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "qol_arena_blue"
+              }
+            }
+          ]
+        }
+      },
+      "qol:arena_blue": {
+        "minecraft:type_family": {
+          "family": [
+            "qol_chupacabra",
+            "qol_claw",
+            "monster",
+            "qol_arena_blue"
+          ]
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": false,
+          "reselect_targets": true,
+          "within_radius": 40,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "qol_arena_red"
+              },
+              "max_dist": 40
+            }
+          ]
+        },
+        "minecraft:behavior.hurt_by_target": {
+          "priority": 2,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "qol_arena_red"
+              }
+            }
+          ]
+        }
+      },
+      "qol:arena_solo": {
+        "minecraft:type_family": {
+          "family": [
+            "qol_chupacabra",
+            "qol_claw",
+            "monster",
+            "qol_arena_red"
+          ]
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": false,
+          "reselect_targets": true,
+          "within_radius": 40,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 40
+            }
+          ]
+        },
+        "minecraft:behavior.hurt_by_target": {
+          "priority": 2,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              }
+            }
+          ]
+        }
       }
     },
     "events": {
@@ -393,6 +545,62 @@
             }
           }
         ]
+      },
+      "qol:arena_wait": {
+        "remove": {
+          "component_groups": [
+            "qol:arena_red",
+            "qol:arena_blue",
+            "qol:arena_solo"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:arena_wait"
+          ]
+        }
+      },
+      "qol:arena_red": {
+        "remove": {
+          "component_groups": [
+            "qol:arena_wait",
+            "qol:arena_blue",
+            "qol:arena_solo"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:arena_red"
+          ]
+        }
+      },
+      "qol:arena_blue": {
+        "remove": {
+          "component_groups": [
+            "qol:arena_wait",
+            "qol:arena_red",
+            "qol:arena_solo"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:arena_blue"
+          ]
+        }
+      },
+      "qol:arena_solo": {
+        "remove": {
+          "component_groups": [
+            "qol:arena_wait",
+            "qol:arena_red",
+            "qol:arena_blue"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "qol:arena_solo"
+          ]
+        }
       }
     }
   }

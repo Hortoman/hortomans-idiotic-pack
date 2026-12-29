@@ -17,6 +17,8 @@
 - Each growth stage takes 20 minutes (vanilla speed), food speeds it up.
 - A large animal can be tamed at any stage; only adults can be ridden.
 
+- 2026-12-29, he had seen two trilobites ignore each other. 2.61.0: wandering no longer ties with breeding; old animals get breeding. Cause not confirmed in game.
+
 ## Tasks
 
 - [x] T24.1 Sort every animal into small, medium, large: a table in a note, and a step in the mob recipe: [growth](../../knowledge/game/growth.md) (`tests/growth_test.mjs`)

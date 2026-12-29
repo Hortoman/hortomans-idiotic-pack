@@ -11,17 +11,21 @@ import { startDiag, markStage, recordErr, finishDiag, getLastDiag } from "./zoo_
 
 export const ZOO_ID = "qol:zoo";
 export { FLOOR, design };
-const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 6;
+const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 9;
 const TILE = 64, OFFSET = -32, CLEAR_TOP = FLOOR + 45, WAIT_Y = FLOOR + 55, MAX_FILL = 32768, NEAR = 48, SKY = 319, DEEP = -64, HELD = 144;
 const LOAD_MAX_TRIES = 120, STREAM_MAX_TRIES = 60;
-const tagOf = (id) => "qolzoo_" + id.split(":")[1];
+const tagOf = (e) => "qolzoo_" + e.id.split(":")[1] + (e.stage ? "_" + e.stage : "");
+const exhibitTag = (t) => t.startsWith("qolzoo_") && t !== "qolzoo_race" && t !== "qolzoo_fight";   // racers and fighters stay
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
 const bar = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch {} };
 const GEAR = ["minecraft:netherite_sword", "minecraft:netherite_pickaxe", "minecraft:netherite_axe", "minecraft:bow", "minecraft:crossbow", "minecraft:arrow", "minecraft:chest",
   "minecraft:soul_lantern", "minecraft:lead", "minecraft:name_tag", "minecraft:shears", "minecraft:water_bucket", "minecraft:golden_apple", "minecraft:elytra", "minecraft:firework_rocket",
   "minecraft:netherite_ingot", "minecraft:iron_chain", "minecraft:white_wool", "minecraft:totem_of_undying", "minecraft:redstone"];
 
-export const plan = (data = ZOO, wings = WINGS) => layout(data, wings);
+// Every size of an animal has its own box (his order): young, teenage where there is one, grown.
+const STAGE_NO = { young: 0, teen: 1, adult: 2 }, STAGE_NAME = { young: "young", teen: "teenage" };
+export const exhibits = (data = ZOO) => data.mobs.flatMap((m) => [...(m.stages ?? []).map((s) => ({ ...m, stage: s, name: `${m.name} (${STAGE_NAME[s]})`, large: false })), m]);
+export const plan = (data = ZOO, wings = WINGS) => layout({ ...data, mobs: exhibits(data) }, wings);
 export function supplies(data = ZOO) {
   return { "Mod items": data.items, "Mod blocks": data.blocks, "Spawn eggs": data.mobs.map((m) => m.id + "_spawn_egg"), "Food and lures": data.foods, "Gear": GEAR };
 }
@@ -185,7 +189,7 @@ function buildHubFirst(dim, p, player, done, fail) {
       markStage("tile-build");
       if (buildHover) { buildHover.phase = "placing hub"; buildHover.detail = "preparing"; }
       try {
-        for (const m of dim.getEntities({})) if (m.location.x >= x && m.location.x < x + TILE && m.location.z >= z && m.location.z < z + TILE && m.getTags().some((t) => t.startsWith("qolzoo_"))) m.remove();
+        for (const m of dim.getEntities({})) if (m.location.x >= x && m.location.x < x + TILE && m.location.z >= z && m.location.z < z + TILE && m.getTags().some(exhibitTag)) m.remove();
       } catch (e) { warnOnce("zoo-old-animals", e); recordErr("old-animals", e); }
       system.runJob((function* () {
         try {
@@ -252,7 +256,7 @@ function streamNextTile(dim, inside, p, pending) {
     system.runJob((function* () {
       try {
         try {
-          for (const m of dim.getEntities({})) if (m.location.x >= x && m.location.x < x + TILE && m.location.z >= z && m.location.z < z + TILE && m.getTags().some((t) => t.startsWith("qolzoo_"))) m.remove();
+          for (const m of dim.getEntities({})) if (m.location.x >= x && m.location.x < x + TILE && m.location.z >= z && m.location.z < z + TILE && m.getTags().some(exhibitTag)) m.remove();
         } catch (e) { recordErr("stream-old-animals", e); }
         yield* buildTile(dim, tile, ops, Array.isArray(old) && old.length ? old : now);
         const left = getPendingTiles().filter(([tx, tz]) => !(tx === x && tz === z));
@@ -307,7 +311,7 @@ const loadedBoxes = (dim, boxes) => boxes.filter((e) => { const c = centre(e); r
 /** Says which loaded boxes are still empty, so he can pass it on. */
 export function report(player, dim, p = plan()) {
   const loaded = loadedBoxes(dim, p.boxes);
-  const empty = loaded.filter((e) => { try { return !dim.getEntities({ type: e.id, tags: [tagOf(e.id)] }).length; } catch { return true; } });
+  const empty = loaded.filter((e) => { try { return !dim.getEntities({ type: e.id, tags: [tagOf(e)] }).length; } catch { return true; } });
   const firstFailed = empty.find((e) => failed.has(e.id));
   markStage("mobs", {
     mobs: {
@@ -324,17 +328,21 @@ export function report(player, dim, p = plan()) {
   if (firstFailed) say(player, `§7First error (${firstFailed.name}): ${failed.get(firstFailed.id)}`);
   return empty;
 }
+/** A new one, or a young one that has grown up, is put to its box's size. */
+function resize(m, stage = "adult") {
+  try { const now = m.getProperty("qol:stage"); if (now !== undefined && now !== STAGE_NO[stage]) m.triggerEvent("qol:" + stage); } catch {}
+}
 /** Every box has its animal: missing ones are spawned (named, so they never despawn), extra ones removed. */
 export function populate(dim, p = plan(), boxes = loadedBoxes(dim, p.boxes)) {
   for (const e of boxes) {
-    const tag = tagOf(e.id);
+    const tag = tagOf(e);
     let have = []; try { have = dim.getEntities({ type: e.id, tags: [tag] }); } catch {}
     for (const extra of have.slice(1)) { try { extra.remove(); } catch {} }
-    if (have.length) continue;
+    if (have.length) { resize(have[0], e.stage); continue; }
     try {
       const m = dim.spawnEntity(e.id, centre(e));
       m.addTag(tag); m.nameTag = e.name;
-      system.run(() => { try { if (m.getProperty("qol:stage") !== undefined) m.triggerEvent("qol:adult"); } catch {} });   // shown grown
+      system.run(() => resize(m, e.stage));
     } catch (err) { failed.set(e.id, String(err?.message ?? err)); warnOnce("zoo-spawn-" + e.id, err); recordErr("spawn", err); }
   }
 }

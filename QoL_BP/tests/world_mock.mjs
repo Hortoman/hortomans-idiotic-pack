@@ -16,7 +16,7 @@ export class World {
     triggerEvent(n) { this.events.push(n); }, teleport(l) { this.location = { x: l.x, y: l.y, z: l.z }; for (const r of this.riders) r.location = { ...this.location }; },
     getComponent(n) { const self = this; if (n === "minecraft:rideable" && /worker|soldier|probe/.test(id)) return { addRider(r) { self.riders.push(r); r.riding = self; return true; }, ejectRider(r) { self.riders = self.riders.filter((x) => x !== r); r.riding = null; } }; if (n === "minecraft:riding") return this.riding ? {} : undefined; return undefined; } };
     this.ents.push(e); return e; }
-  getEntities({ type, families, location, maxDistance }) { return this.ents.filter((e) => e.isValid && e.dimension === this && (!type || e.typeId === type) && (!families || (families.includes("qol_ant") && /worker_ant|soldier_ant|ant_queen/.test(e.typeId))) && (!location || Math.hypot(e.location.x - location.x, e.location.z - location.z) <= maxDistance)); }
+  getEntities({ type, families, location, maxDistance, tags }) { return this.ents.filter((e) => e.isValid && e.dimension === this && (!tags || tags.every((t) => e.tags.has(t))) && (!type || e.typeId === type) && (!families || (families.includes("qol_ant") && /worker_ant|soldier_ant|ant_queen/.test(e.typeId))) && (!location || Math.hypot(e.location.x - location.x, e.location.z - location.z) <= maxDistance)); }
   spawnItem(i, l) { this.items.push({ id: i.typeId, n: i.amount, l }); }
 }
 export const mkPlayer = (id, w, x, z) => { const p = { id, typeId: "minecraft:player", dimension: w, location: { x, y: 64, z }, tags: new Set(), props: {}, msgs: [], addTag(t) { this.tags.add(t); }, getTags() { return [...this.tags]; }, hasTag(t) { return this.tags.has(t); }, removeTag(t) { this.tags.delete(t); },

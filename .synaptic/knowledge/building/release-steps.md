@@ -2,7 +2,7 @@
 description: "Everything a new version of the pack needs, in order"
 type: playbook
 status: active
-updated: "2026-12-28"
+updated: "2026-12-29"
 tags: [building, release]
 ---
 
@@ -15,7 +15,7 @@ tags: [building, release]
    **Tests:** run the mock tests of what changed, and count the `FAIL` lines: [testing](testing.md).
 2. **Version, the same in six places:** `QoL_BP/manifest.json` header, script module, data module and the dependency on the resource pack; `QoL_RP/manifest.json` header and module. **UUIDs never change.**
 3. **`CHANGELOG.md`:** one line at the top, `- **X.Y.Z**: what changed. Untested in game.` It is the only release log.
-4. **`FEATURES.md`** with real numbers and a picture if there is one. Version in `README.md`.
+4. **`FEATURES.md`** with real numbers and a picture if there is one, **inside the section of its type**: 1 mobs (mounts, pets, wild, monsters), 2 items and crafting, 3 dimensions and places, 4 events, 5 religion, 6 menu, HUD and quality of life. Change the thing's own entry; no new top-level sections and no "what's new" on top (the check fails on one). Version in `README.md` and in the first line under the title.
 5. **The brain:** new or changed script in the [module map](module-map.md); decisions in the area's note; new checks in the area's row of [game tests](../../playgrounds/T3-game-tests/tasks.md); the task row.
 6. **Check:** `python3 QoL_BP/handoff_check.py` must say ALL GOOD.
 7. **Commit and push to main.** GitHub sees the new version number, makes the Babel structures, runs the mock tests, builds the `.mcaddon` and publishes it as a Release with the changelog line as its text (`.github/workflows/release.yml`, `tools/release.py`). Do not build it, and do not copy it to `download/` any more: 35 copies there had put 320 MB in the history.
