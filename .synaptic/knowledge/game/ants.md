@@ -8,7 +8,7 @@ tags: [game, mobs, events]
 
 # Ants
 
-**Now:** worker and soldier are red fire ants (his pick A, 2.26.0). The queen has no crown and stands on six legs (his pick, 2.27.0). Anthills rise by script on wild ground as you explore (2.25.0) and finding one starts **My ANTagonist**.
+**Now:** worker and soldier are red fire ants (his pick A, 2.26.0), and all three have new bodies: long, low and with thin legs (below). The queen has no crown (his pick, 2.27.0). Anthills rise by script on wild ground as you explore (2.25.0) and finding one starts **My ANTagonist**.
 
 **Left for later, by him (2026-12-26), task T9:** the queen does not move; workers do not carry larvae to the cells or feed them; riding soldier ants.
 
@@ -45,3 +45,10 @@ Known limit: scripts cannot make a mob walk to a place, so ants in the nest need
 Original, with the full colony plan (sizes, waypoints, jobs): [ANTS](../../references/raw/2026-12-26/docs/ANTS.md)
 
 **2.47.0 (2026-12-28):** the hunt is built (`scripts/colony.js`). Only nest ants hunt; named and tamed creatures are safe (my choice). Rideable soldier (2.48.0): his pick, pheromone then sugar.
+
+**New bodies and moves (2026-12-28, untested in game):** worker, soldier and queen, made by `tools/small/source/ants_game.py`.
+- **As before:** red, spines, sting, length of worker and soldier, health, damage, taming, colony, and the hit boxes of worker and soldier.
+- **The queen lies low now**, about 6 blocks long and 1.5 high. When she strikes she lifts her chest and two front legs and snaps. **Gone:** her reared body, the two extra arms, the teeth and the yellow eyes of his 2.27.0 pick.
+- Because of that, her hit box is 1.7 high (was 3.0), and the seat on the soldier is at 1.14 (was 1.3).
+- Legs follow the ground covered; worker and soldier bite once for each blow; all three move their feelers when they stand.
+- **Back to the old ones:** revert the commit. `make_ants.py --old` writes only the old shapes, not their sizes. Mob Forge sheets (`mobspecs/`) still hold the old bodies: that format cannot paint box by box.

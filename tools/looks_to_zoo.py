@@ -1,4 +1,4 @@
-"""Puts the new looks of the two kings in the zoo, to be seen in the game: each shape becomes an animal of its own, in its own glass box, with its spawn egg.
+"""Puts the new looks of the two kings, the seven megafauna and the small ones in the zoo, to be seen in the game: each shape becomes an animal of its own, in its own glass box, with its spawn egg.
 They only stand, stroll and show their moves. Nobody is hurt and today's animals are not touched. Hand on it: next move. Crouch and hand on it: next coat.
     python3 tools/looks_to_zoo.py                    all of them
     python3 tools/looks_to_zoo.py therizinosaurus    one animal; or a shape: baryonyx_river
@@ -11,6 +11,16 @@ ROOT = Path(__file__).resolve().parents[1]; BP, RP = ROOT / "QoL_BP", ROOT / "Qo
 KINGS = {
     "therizinosaurus": dict(box=(2.6, 4.4), step=1.81, speed=.12, young=.5, egg=("#3b3c3f", "#c4642c"), names=dict(crane="Crane", cassowary="Cassowary", pheasant="Pheasant", hornbill="Hornbill", canon="Fossil", female="Female", young="Young")),
     "baryonyx": dict(box=(1.6, 2.6), step=3.25, speed=.16, young=.34, egg=("#506446", "#c85a28"), names=dict(river="River", mud="Mud", heron="Heron", young_river="Young river", young_mud="Young mud", young_heron="Young heron")),
+}
+# the megafauna keep their files together; only the grown one, in the form the owner chose
+KINGS |= {a: dict(home=f"megafauna/models/{a}", box=box, step=step, speed=speed, egg=egg, names=dict(adult="")) for a, box, step, speed, egg in (
+    ("diprotodon", (1.3, 1.8), 1.9, .11, ("#a9713f", "#e2c79a")), ("megatherium", (1.8, 2.5), 2.1, .12, ("#b08a58", "#5b4028")), ("thylacoleo", (.8, 1.2), .9, .1, ("#c08a4a", "#3a2a20")),
+    ("whollydooleya", (.6, .9), 1.1, .14, ("#7a3020", "#1d1716")), ("palorchestes", (1.2, 1.5), 1.1, .08, ("#5a3d2b", "#c48a5a")), ("pangolin", (.9, 1.1), 1., .08, ("#b8782e", "#5e3c1c")), ("echidna", (.9, .9), .5, .07, ("#2e2622", "#e0c070")))}
+# the small ones. own: what one shape has different from the rest; the queen never leaves her place
+KINGS |= {
+    "beetle": dict(home="small/models/beetle", title="Dung beetle", box=(.8, .6), step=.385, speed=.07, egg=("#1e2c26", "#74947c"), names=dict(adult="", ball="With ball"), own=dict(ball=dict(box=(1., .9), step=2.59, speed=.06))),
+    "rhino": dict(home="small/models/rhino", title="Rhinoceros beetle", box=(.9, .7), step=.436, speed=.06, egg=("#622614", "#bc6e4a"), names=dict(male="Male", female="Female", grub="Grub"), own=dict(grub=dict(box=(.7, .3), step=.25, speed=.03))),
+    "termite": dict(home="small/models/termite", box=(.5, .3), step=.252, speed=.06, egg=("#e6d4b0", "#9a6428"), names=dict(worker="Worker", glue="Glue soldier", jaws="Jaw soldier", king="King", queen="Queen"), own=dict(queen=dict(box=(1., .6), speed=0.))),
 }
 TEXTS = {"action.interact.qol_look_move": "Next move", "action.interact.qol_look_coat": "Next coat"}
 def load(p): return json.loads(p.read_text(encoding="utf-8"))
@@ -42,13 +52,13 @@ def screen(id_, n, k, young, src, moves, coats, geo, anims):
     return {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": id_, "materials": {"default": "entity_alphatest"}, "textures": {c: f"textures/entity/{MARK}{n}_{c}" for c in coats}, "geometry": {"default": geo}, "animations": {**{a: v for a, v in anims.items()}, "look": f"controller.animation.qol_look_{n}"},
         "scripts": {"scale": old["scripts"]["scale"], "initialize": ["variable.step = 0.0;"], "pre_animation": ["variable.step = variable.step + query.delta_time * query.ground_speed;"], "animate": ["look"]}, "render_controllers": [f"controller.render.qol_look_{n}"], "spawn_egg": {"base_color": k["egg"][0], "overlay_color": k["egg"][1]}}}}
 def put(animal, shape):
-    k = KINGS[animal]; n = f"{animal}_{shape}"; id_ = f"qol:{MARK}{n}"; src = ROOT / "tools" / animal / "models" / shape; young = shape.startswith("young"); geo = load(src / f"{n}.geo.json"); an = load(src / f"{n}.animation.json"); g = geo["minecraft:geometry"][0]["description"]; g["identifier"] = f"geometry.qol_{MARK}{n}"
+    k = KINGS[animal]; k = {**k, **k.get("own", {}).get(shape, {})}; n = f"{animal}_{shape}"; id_ = f"qol:{MARK}{n}"; src = ROOT / "tools" / k.get("home", f"{animal}/models") / shape; young = shape.startswith("young"); geo = load(src / f"{n}.geo.json"); an = load(src / f"{n}.animation.json"); g = geo["minecraft:geometry"][0]["description"]; g["identifier"] = f"geometry.qol_{MARK}{n}"
     coats = sorted(p.stem[len(f"qol_{n}_"):] for p in src.glob("*.png")); coats.sort(key=lambda c: not shape.endswith(c)); short = {a: a.rsplit(".", 1)[1] for a in an["animations"]}; moves = [a for a in short.values() if a not in ("idle", "walk")]
     for a, name in short.items(): q = an["animations"][a]; q["loop"] = True; an["animations"][a] = q
     w = an["animations"][next(a for a, s in short.items() if s == "walk")]; w["anim_time_update"] = f"variable.step * {w['animation_length'] / k['step'] / (k['young'] if young else 1):.4f}"
     an["animations"] = {f"animation.qol_{MARK}{n}.{s}": an["animations"][a] for a, s in short.items()}; save(RP / f"models/entity/{MARK}{n}.geo.json", geo); save(RP / f"animations/{MARK}{n}.animation.json", an)
     save(BP / f"entities/{MARK}{n}.json", body(id_, k, young, moves, coats)); save(RP / f"entity/{MARK}{n}.entity.json", screen(id_, n, k, young, src, moves, coats, g["identifier"], {s: f"animation.qol_{MARK}{n}.{s}" for s in short.values()}))
-    name = f"New {animal.title()}: {k['names'][shape]}"; print(f"{name}: moves {', '.join(moves)}; coats {', '.join(coats)}"); return [f"entity.{id_}.name={name}", f"item.spawn_egg.entity.{id_}.name={name} Spawn Egg"]
+    name = f"New {k.get('title', animal.title())}: {k['names'][shape]}".rstrip(": "); print(f"{name}: moves {', '.join(moves)}; coats {', '.join(coats)}"); return [f"entity.{id_}.name={name}", f"item.spawn_egg.entity.{id_}.name={name} Spawn Egg"]
 if __name__ == "__main__":
     want = [a for a in sys.argv[1:] if a[0] != "-"]; all_ = [(a, s) for a in KINGS for s in KINGS[a]["names"]]; pick = [(a, s) for a, s in all_ if not want or a in want or f"{a}_{s}" in want]
     if not pick: sys.exit("no such look; there are: " + ", ".join(f"{a}_{s}" for a, s in all_))

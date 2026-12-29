@@ -164,6 +164,96 @@ export const ZOO = {
    "large": true
   },
   {
+   "id": "qol:look_beetle_adult",
+   "name": "New Dung beetle",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_beetle_ball",
+   "name": "New Dung beetle: With ball",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_diprotodon_adult",
+   "name": "New Diprotodon",
+   "water": false,
+   "large": true
+  },
+  {
+   "id": "qol:look_echidna_adult",
+   "name": "New Echidna",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_megatherium_adult",
+   "name": "New Megatherium",
+   "water": false,
+   "large": true
+  },
+  {
+   "id": "qol:look_palorchestes_adult",
+   "name": "New Palorchestes",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_pangolin_adult",
+   "name": "New Pangolin",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_rhino_female",
+   "name": "New Rhinoceros beetle: Female",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_rhino_grub",
+   "name": "New Rhinoceros beetle: Grub",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_rhino_male",
+   "name": "New Rhinoceros beetle: Male",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_termite_glue",
+   "name": "New Termite: Glue soldier",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_termite_jaws",
+   "name": "New Termite: Jaw soldier",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_termite_king",
+   "name": "New Termite: King",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_termite_queen",
+   "name": "New Termite: Queen",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_termite_worker",
+   "name": "New Termite: Worker",
+   "water": false,
+   "large": false
+  },
+  {
    "id": "qol:look_therizinosaurus_canon",
    "name": "New Therizinosaurus: Fossil",
    "water": false,
@@ -204,6 +294,18 @@ export const ZOO = {
    "name": "New Therizinosaurus: Young",
    "water": false,
    "large": true
+  },
+  {
+   "id": "qol:look_thylacoleo_adult",
+   "name": "New Thylacoleo",
+   "water": false,
+   "large": false
+  },
+  {
+   "id": "qol:look_whollydooleya_adult",
+   "name": "New Whollydooleya",
+   "water": false,
+   "large": false
   },
   {
    "id": "qol:maip",

@@ -57,4 +57,4 @@ ok(Object.values(c.textures).length === 3 && Object.values(c.textures).every((t)
 ok(!!e.component_groups["qol:follow"]["minecraft:movement"], "follow restores movement (the wait bug)");
 const anim = rd(`${RP}/animations/solifuge.animation.json`).animations; ok(Object.values(c.animations).every((a) => anim[a]), "animations exist");
 const q = rd(`${RP}/models/entity/ant_queen.geo.json`)["minecraft:geometry"][0].bones.map((b) => b.name);
-ok(q.includes("leg0") && q.includes("jaw") && q.includes("mandR"), "queen 2: legs, jaw, mandibles");
+ok(["leg0R", "leg2L", "jawR", "jawL", "gaster"].every((n) => q.includes(n)), "queen: legs, two jaws, belly");

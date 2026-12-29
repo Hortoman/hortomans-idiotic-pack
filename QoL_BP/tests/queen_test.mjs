@@ -28,8 +28,9 @@ ok(spawned.filter((t) => t === "qol:soldier_ant").length === 2, "at half health 
 items.length = 0; Q.onDie({ deadEntity: queen }); ok(items.some((i) => i.startsWith("qol:pheromone x4")) && items.some((i) => i.startsWith("qol:ant_egg x3")), "she drops pheromone and eggs");
 for (const n of ["worker_ant", "soldier_ant", "ant_queen"]) {
   const g = r(`models/entity/${n}.geo.json`)["minecraft:geometry"][0], W = g.description.texture_width, H = g.description.texture_height;
-  // box UV: a cube of size x,y,z uses 2(x+z) by (y+z) pixels, fractions rounded down
-  const bad = g.bones.flatMap((b) => b.cubes ?? []).filter((c) => { const [x, y, z] = c.size.map(Math.floor), [u, v] = c.uv; return u < 0 || v < 0 || u + 2 * (x + z) > W || v + y + z > H; });
+  // box UV: a cube of size x,y,z uses 2(x+z) by (y+z) pixels, fractions rounded down. A body painted box by box (tools/small, tools/remodel) has a place of its own for each face instead
+  const out = ({ uv: [u, v], uv_size: [w, h] }) => Math.min(u, u + w) < 0 || Math.min(v, v + h) < 0 || Math.max(u, u + w) > W || Math.max(v, v + h) > H;
+  const bad = g.bones.flatMap((b) => b.cubes ?? []).filter((c) => { if (!Array.isArray(c.uv)) return !Object.keys(c.uv).length || Object.values(c.uv).some(out); const [x, y, z] = c.size.map(Math.floor), [u, v] = c.uv; return u < 0 || v < 0 || u + 2 * (x + z) > W || v + y + z > H; });
   ok(Array.isArray(g.bones) && bad.length === 0, `${n}: every face is inside its texture`);
   const a = r(`animations/${n}.animation.json`).animations, names = g.bones.map((b) => b.name), ce = r(`entity/${n}.entity.json`)["minecraft:client_entity"].description;
   ok(Object.values(ce.animations).every((x) => a[x] && Object.keys(a[x].bones).every((b) => names.includes(b))), `${n}: animations only move bones that exist`);

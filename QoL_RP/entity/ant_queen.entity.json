@@ -20,10 +20,19 @@
       "scripts": {
         "animate": [
           "idle",
-          "walk",
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
           {
             "attack": "query.property('qol:strike')"
           }
+        ],
+        "scale": "0.75",
+        "initialize": [
+          "variable.step = 0.0;"
+        ],
+        "pre_animation": [
+          "variable.step = variable.step + query.delta_time * query.ground_speed;"
         ]
       },
       "render_controllers": [
