@@ -4,7 +4,7 @@ Front is -z; 1 block is 32 units. Every joint is placed by two points in space a
 import math, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parents[1] / "megafauna" / "source"), str(HERE.parents[1] / "therizinosaurus" / "source")]
+sys.path[:0] = [str(HERE.parents[1] / "megafauna" / "source"), str(HERE.parents[1] / "therizinosaurus" / "archive" / "first-round" / "source")]
 from kit import *
 import kit, therizinosaurus as T          # its paint with its own density, and texels that are holes
 Paint, NOT = T.Paint, T.NOT

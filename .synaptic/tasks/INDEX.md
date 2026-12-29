@@ -4,6 +4,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
+| T36 | [ ] | `(him)` Nyarlathotep, boss in the Mars temple: skull first; pick one of three | [tasks](../playgrounds/T36-nyarlathotep/tasks.md) | — | [mars](../knowledge/game/mars.md) | 2026-12-29 |
 | T35 | [ ] | Museum redone: wings by size, biome exhibits filling the dome, all growth stages together | playgrounds/T35-museum/tasks.md | — | | 2026-12-29 |
 | T30 | [ ] (him) | FEATURES.md ordered by type, done 2026-12-29: waits for his word that it reads well | inline | — | | 2026-12-29 |
 | T31 | [ ] (him) | Zoo racetrack: lap timer and animal races (2.58.0), waits for his test | playgrounds/T31-racetrack/tasks.md | — | | 2026-12-29 |
