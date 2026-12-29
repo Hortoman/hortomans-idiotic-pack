@@ -10,7 +10,7 @@ Read from the code, up to version 2.63.0. "Untested" means only mock tests have 
 
 ## 1. Mobs
 
-Overworld natural spawns by biome are **ON by default** (including the 7 Megafauna and 3 roaming beetle previews) and can be toggled or scaled live per family under **Ecosystem & Spawns `[World]`**. You can also spawn any mob directly via **Testing Lab > Spawn Mobs** or spawn eggs.
+Overworld natural spawns by biome are **ON by default** (including the 7 Megafauna and 3 roaming beetle previews) and can be toggled or scaled live per family under **Settings > Ecosystem & Spawns `[World]`**. You can also spawn any mob directly via **Cheats & Testing > Spawn Mobs** or spawn eggs.
 
 ### Mounts (tame and ride)
 
@@ -70,7 +70,7 @@ Flying chests. Tame with cod, salmon or tropical fish (50 % per fish). Tamed: fo
 ![frigatebirds: C is in the pack](images/frigatebirds.gif)
 
 #### Kangaroo (2.20.0, works in the owner's test, 2026-12-27)
-Spawns in savanna, desert and badlands (and from Testing Lab > Spawn Mobs / spawn egg). 30 health. Tame with a carrot (50 % per carrot), tap to sit, it follows you. **Crouch and tap** to climb into its pouch: a 3x3x3 room with unbreakable walls, one per kangaroo, shared by every player who enters. Tap the opening to leave. If it dies, everything inside drops where it died and the room is gone.
+Spawns in savanna, desert and badlands (and from Cheats & Testing > Spawn Mobs / spawn egg). 30 health. Tame with a carrot (50 % per carrot), tap to sit, it follows you. **Crouch and tap** to climb into its pouch: a 3x3x3 room with unbreakable walls, one per kangaroo, shared by every player who enters. Tap the opening to leave. If it dies, everything inside drops where it died and the room is gone.
 
 ![three kangaroo looks](images/kangaroo_options.gif)
 
@@ -161,7 +161,7 @@ Sharovipteryx and microraptor have no powered flight. From a raised spot they gl
 * **Aim:** 4 degree spread on every shot; **20%** of shots are wild misses (16 degree spread).
 * **Jam: 5% of shots** are eaten by the gun: smoke, fizz, and about 1.2 s later the alien **explodes** (power 1.2, no block damage, no fire).
 * Lasers are hitscan (2.19.0): they hit at once, up to 48 blocks, drawn as one straight beam with a light where it lands. Walls stop them.
-* Green and blue lasers exist only in Testing Lab (Test Lasers).
+* Green and blue lasers exist only in Cheats & Testing (Test Lasers).
 
 ![gun alien](images/model_alien_gun.png) ![dome alien](images/model_alien_dome.png) ![cat alien](images/model_alien_cat.png) ![lasers](images/lasers.png)
 
@@ -184,7 +184,7 @@ Tamed: glasses, Kippa, blood. They follow you.
 
 #### Ants (Beta, menu only)
 * Worker (8 health, bites 1, carries larvae), soldier (20 health, bites 3), queen (150 health, strolls around her chamber, lays eggs, fights back), larva (4 health, drops itself). Ants attack within 24 blocks unless you ate **pheromone** (5 real minutes). Hurting a larva angers every ant within 15 blocks.
-* **Anthills** (2.35.0, untested in game): about 6 of every 10 areas of 320 x 320 blocks has a field of leafcutter craters on grass, dirt or sand (about 19 blocks across, a trail leading off), with a stair going down under the middle dome. The nest (larva rooms above, the queen at y 0) digs and fills itself once the ground around it is loaded. Nothing is dug through buildings: that mound stays empty. Zoo & Worlds > Anthills: Raise an anthill here, or Nearest anthill?
+* **Anthills** (2.35.0, untested in game): about 6 of every 10 areas of 320 x 320 blocks has a field of leafcutter craters on grass, dirt or sand (about 19 blocks across, a trail leading off), with a stair going down under the middle dome. The nest (larva rooms above, the queen at y 0) digs and fills itself once the ground around it is loaded. Nothing is dug through buildings: that mound stays empty. Cheats & Testing > Worlds & Dimensions > Anthills: Raise an anthill here, or Nearest anthill?
 * **My ANTagonist** (2.35.0): an ant raid, a random daytime event with no anthill. 20 ants come from 20-30 blocks away (at most 10 alive, 8 minute limit). The last one drops pheromone.
 
 #### Worker, soldier and queen (2.24.0, queen broken in the owner's test, 2026-12-27)
@@ -212,7 +212,7 @@ The game's husk and parched in broken spacesuits, wandering Mars: up to 4 around
 | spider eye | scorpion, spitter, sharovipteryx, shrew (also seeds) |
 | other | trilobite: kelp or seagrass; whip spider: glow berries; whip scorpion: fermented spider eye; kangaroo: carrot; therizinosaurus: apple or wheat |
 
-* Feed two grown ones to breed them; 20 minutes a stage, food speeds it up. Tame at any age, ride only grown ones. Testing Lab > Spawn Mobs > Young / grown changes the one you look at.
+* Feed two grown ones to breed them; 20 minutes a stage, food speeds it up. Tame at any age, ride only grown ones. Cheats & Testing > Spawn Mobs > Young / grown changes the one you look at.
 
 #### Where they spawn (2.27.0, untested in game)
 | Mob | Biomes | When | Weight |
@@ -261,7 +261,7 @@ Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it 
 ![guns](images/guns.png)
 
 ### Gilgamesh's chainsword (2.15.0, works in the owner's test, 2026-12-27)
-**Broken Hilt + chain + netherite ingot.** Swung: 10 damage. Used: thrown on a 24-block chain, 10 damage to what it hits (other players included). Stuck in a block or a mob, use it to be pulled right to it; still in the air, use it to call it back. The hilt is from Testing Lab > Give Mod Items until Humbaba exists. **Rope swing** (2.38.0, untested in game): stick the blade into a block at least 3 above you and be falling below it, and you swing from the chain. Walk keys push, crouch lets go (you keep your speed, the sword returns), use pulls you up, touching ground ends it. Look A, the khopesh, is in the pack.
+**Broken Hilt + chain + netherite ingot.** Swung: 10 damage. Used: thrown on a 24-block chain, 10 damage to what it hits (other players included). Stuck in a block or a mob, use it to be pulled right to it; still in the air, use it to call it back. The hilt is from Cheats & Testing > Give Mod Items until Humbaba exists. **Rope swing** (2.38.0, untested in game): stick the blade into a block at least 3 above you and be falling below it, and you swing from the chain. Walk keys push, crouch lets go (you keep your speed, the sword returns), use pulls you up, touching ground ends it. Look A, the khopesh, is in the pack.
 
 ![three looks](images/chainsword_round1.png)
 
@@ -310,15 +310,15 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 * Great hall, 6 cells, living quarters, the Pharaoh's room (a buried double chest of 1,728 bones), an iron bridge with two towers, three mine levels. 19 chests, 17 aliens (they are still hostile).
 * **Abduction** wakes you in a cell; one bar is gravel.
-* Get there: Zoo & Worlds > Mars, or be abducted. That page also has test jumps to each part, to Olympus, the canyon floor, Hellas, the north pole and the wrap line.
+* Get there: Cheats & Testing > Worlds & Dimensions > Mars, or be abducted. That page also has test jumps to each part, to Olympus, the canyon floor, Hellas, the north pole and the wrap line.
 * Underground (2.41.0, untested): solid down to bedrock, level sediment layers, ores set by depth and rare near the surface.
 * Caves (2.42.0, untested): long winding tunnels with rooms, opening mostly in cliffs and canyon walls.
 * Magma tubes (2.43.0, untested): wide underground tunnels with moss, glowing plants, a river and lakes.
 * Red weed and red forests (2.44.0, untested): far from the landing, in the low ground. A surprise.
-* Jump Boost II. Home: a Martian Beacon (see crafting), or Zoo & Worlds > Mars > Come home.
+* Jump Boost II. Home: a Martian Beacon (see crafting), or the same Mars page > Come home.
 
 ### The zoo (2.57.0, untested)
-**Zoo & Worlds > Zoo & Diagnostics** (or `/qol:zoo`, `/qol:diag` for full pack diagnostics), Minecraft 26.50 or newer. A dimension of its own: a floating island loaded Hub-first with sequential `64x64` streaming and copyable JSON diagnostics. You arrive in the exact centre, under a round glass dome with supply chests (refilled every visit) and utility blocks. The museum leaves it in four wings, all **72** animals in glass boxes, one box for every size (young, teenage, grown; 2.61.0), water animals in tanks, including the look previews of Baryonyx, Therizinosaurus, Megafauna, beetles and termites (tap: next move, crouch + tap: next colour). In the four corners: cliffs, a forest with a trail, a large pond, a race track with hay hurdles, platforms and a tower, and water running off the edges into the void. Animals are shown at their size and named; a missing one comes back. "Leave the zoo" puts you where you stood. When the pack gains content the zoo rebuilds on the next visit. Random events never start there; triggered ones run outside. Babel and anthills still need the overworld.
+**Cheats & Testing > Worlds & Dimensions > Zoo & Diagnostics** (or `/qol:zoo`, `/qol:diag` for full pack diagnostics), Minecraft 26.50 or newer. A dimension of its own: a floating island loaded Hub-first with sequential `64x64` streaming and copyable JSON diagnostics. You arrive in the exact centre, under a round glass dome with supply chests (refilled every visit) and utility blocks. The museum leaves it in four wings, all **63** animals in glass boxes, one box for every size (young, teenage, grown; 2.61.0), water animals in tanks, including the look previews of Therizinosaurus (four grown ones), Megafauna, beetles and termites (tap: next move, crouch + tap: next colour). In the four corners: cliffs, a forest with a trail, a large pond, a race track with hay hurdles, platforms and a tower, and water running off the edges into the void. Animals are shown at their size and named; a missing one comes back. "Leave the zoo" puts you where you stood. When the pack gains content the zoo rebuilds on the next visit. Random events never start there; triggered ones run outside. Babel and anthills still need the overworld.
 
 The four wings share the animals and lengthen as more are added.
 
@@ -384,14 +384,19 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 ### Menu
 Look straight down and sneak (or use a clock).
 
-| Top page | What is in it |
+| Card on the first page (2.64.0, untested in game) | What is in it |
 |---|---|
-| **Quick Control & Profiles** | one-tap presets: Ecosystem, Clean, Full and the rest |
-| **Minimap & Navigation** | minimap on/off, shape, size, maps and waypoints |
-| **Ecosystem & Spawns `[World]`** | which families spawn and how often, what lives nearby |
-| **Gameplay & Controls** | gathering and building, combat and inventory, chaos (events, religion) |
-| **Zoo & Worlds** | the zoo, diagnostics, Mars, Babel, anthills |
-| **Testing Lab** | spawn mobs, give items, trigger events, change religion, coming soon |
+| **Sort Inventory** | sorts your bag at once |
+| **Dump to Chests** | puts away what the chests nearby already hold |
+| **Minimap & Fullmap** | on/off, full-screen map, view, engine, shape, border, zoom, layout, scanner and markers |
+| **Settings** | one-tap presets, gathering, combat, events, religion, controls, spawns of the world |
+| **Cheats & Testing** | worlds (zoo, Mars, Babel, anthills), spawn mobs by family, give items, trigger events, change religion |
+| **Pack Diagnostics** | what the pack is doing, to copy or send to chat |
+
+### Minimap (2.64.0, untested in game)
+* **Surface, two engines, swapped with one tap:** 2.5D Diorama (heights, shadows, waterfalls; at zoom 1x and 2x) and Rei 2D (from straight above). At 3x, 4x and in the Nether it is always Rei 2D.
+* **Scanner:** caves around you, ores, hazards, a metal detector; crouch for a cut seen from the side.
+* Round, hexagonal or square; white, brass, cyan or no border; compass; zoom 1x to 4x. The full-screen map shows 81 x 51 blocks at 1x.
 
 ### Quality of life
 | Feature | What it does |
@@ -405,5 +410,5 @@ Look straight down and sneak (or use a clock).
 | Chest organiser (off) | sneak + empty hand stores what the chest already holds |
 | Fill tools (on since 2.20.0) | 3 corners, up to 32 per side / 8192 volume |
 | Mob health bars | 4 s over mobs you hit, with Milk / Shear / Breed tags (aliens and lurkers included since 2.11.0; not lasers, idiots, the saucer or paintings) |
-| Maps | minimap, huge map, side view (crouch), sonar with ping, death trail, death coordinates |
+| Maps | [minimap](#minimap-2640-untested-in-game), full-screen map, side view (crouch), sonar with ping, death trail, death coordinates |
 | Night vision (on), crossbow swap, durability warning, creeper leap (Beta) | |

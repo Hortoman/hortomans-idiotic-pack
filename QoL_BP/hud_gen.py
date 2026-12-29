@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Regenerates ../QoL_RP/ui/hud_screen.json using strictly fixed pixel sizes
-(zero 100%c / 100%sm / stack_panel), 4-copy fake-bold text rendering (like 2.55.0),
-clipped circular/square bezels, corner toggle buttons, and independent bars.
+"""Regenerates ../QoL_RP/ui/hud_screen.json with unified shape-switched corner panels
+(13 panels total instead of 37 -> ~65% smaller HUD!), flattened additive layer ordering
+(map 40 -> bg 41 -> clip 42 -> grid 43 -> bezel 48 -> compass text 52 -> dial 54 -> arrow 56),
+strictly fixed pixel sizes (zero 100%c / 100%sm / stack_panel / toggle),
+2-copy seam-closed true-color E2 minimap grids, 16-frame animated pixel-art compass,
+and 4-copy fake-bold bars (for █ Idiot Meter).
 
 Run from QoL_BP: python3 hud_gen.py
 """
@@ -24,37 +27,38 @@ BANNERS = [
 ]
 PIC_W, PIC_H = 176, 132
 
-MAP_O = 0.32
+GRID_DX = 0.19
+HUGE_DX = 0.25
 BAR_O = 0.45
 BAR_SCALE = 0.42
 
-# Android safe corner anchors & offsets (clears hearts, hunger, Night Vision icon, hotbar, touch buttons)
+# Android safe corner anchors & offsets (1600x718 @ 2.80x: TR clears Hunger y=25, Night Vision x=1545 & Jump y=242)
 CORNERS = {
-    "tl": ("top_left", 4, 18, "TL"),
-    "tr": ("top_right", -26, 16, "TR"),
+    "tl": ("top_left", 4, 16, "TL"),
+    "tr": ("top_right", -24, 10, "TR"),
     "bl": ("bottom_left", 4, -36, "BL"),
     "br": ("bottom_right", -116, -36, "BR"),
 }
 
-# Fixed pixel bezel sizes per size code
+# Empirically calibrated 10x16 scales from real Android 1600x718 capture (r_in = 57/64 = 0.891)
 SIZES = {
-    "c": (68, 0.40),
-    "m": (86, 0.40),
-    "l": (104, 0.40),
+    "c": (76, 0.165),
+    "m": (94, 0.167),
+    "l": (110, 0.161),
 }
 
-# Minimap variants: (suffix, size_code, size_px, font_scale_factor, shape)
-VARIANTS = [
-    ("co", "c", 68, 0.40, "circ"),
-    ("mo", "m", 86, 0.40, "circ"),
-    ("lo", "l", 104, 0.40, "circ"),
-    ("cq", "c", 68, 0.40, "sq"),
-    ("mq", "m", 86, 0.40, "sq"),
-    ("lq", "l", 104, 0.40, "sq"),
-]
-
-# 16 directional arrow tokens using prefix 'a' (never collides with 0-9, f-w, u, v)
+# Zero-collision subtitle token families:
+#   faces:   §[0-9]§[a-e]
+#   banners: §[fghijmnpqstw]§[a-e]
+#   flash:   §u§[a-e]
+#   baal:    §v§[a-e]
+#   arrow:   §a§[0-9a-f]  (16-dir red center arrow)
+#   compass: §c§[0-9a-f]  (16-frame animated pixel-art pocket compass beside minimap)
+#   shape:   §e§[0-2]     (0=circ, 1=hex, 2=sq backdrop & N/S hug)
+#   bezel:   §b§[0-8]     (shape*3 + frameStyle; omitted when style 3 = Borderless; Huge uses 0..2)
 ARROW_CODES = "0123456789abcdef"
+SHAPES = ((0, "circ"), (1, "hex"), (2, "sq"))
+FRAME_STYLES = ((0, "white"), (1, "brass"), (2, "cyan"))
 
 
 def contains_binding(binding_name: str, token: str):
@@ -68,6 +72,17 @@ def contains_binding(binding_name: str, token: str):
     ]
 
 
+def not_contains_binding(binding_name: str, token: str):
+    return [
+        {"binding_name": binding_name},
+        {
+            "binding_type": "view",
+            "source_property_name": f"(({binding_name} - '{token}') = {binding_name})",
+            "target_property_name": "#visible",
+        },
+    ]
+
+
 def arrow_controls():
     ctrls = []
     for i, ch in enumerate(ARROW_CODES):
@@ -76,9 +91,9 @@ def arrow_controls():
             f"arrow_{i:02d}": {
                 "type": "image",
                 "texture": f"textures/ui/qol_map_arrow_{i:02d}",
-                "size": [12, 12],
+                "size": [14, 14],
                 "keep_ratio": True,
-                "layer": 45,
+                "layer": 16,  # eff 40 + 16 = 56
                 "anchor_from": "center",
                 "anchor_to": "center",
                 "bindings": contains_binding("#hud_subtitle_text_string", tok),
@@ -87,62 +102,127 @@ def arrow_controls():
     return ctrls
 
 
-def compass_labels():
-    return [
-        {
-            "compass_n": {
-                "type": "label", "text": "N", "color": [1.0, 0.28, 0.28],
-                "shadow": True, "font_scale_factor": 0.60, "layer": 44,
-                "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, -1],
+def animated_compass_controls(corner_code: str):
+    """16-frame animated pixel-art brass pocket compass placed beside corner minimap."""
+    is_right = corner_code in ("TR", "BR")
+    af = "top_left" if is_right else "top_right"
+    at = "top_right" if is_right else "top_left"
+    ox = -4 if is_right else 4
+    ctrls = []
+    for i, ch in enumerate(ARROW_CODES):
+        tok = f"\u00a7c\u00a7{ch}"
+        ctrls.append({
+            f"compass_{i:02d}": {
+                "type": "image",
+                "texture": f"textures/ui/qol_compass_{i:02d}",
+                "size": [22, 22],
+                "keep_ratio": True,
+                "layer": 14,  # eff 40 + 14 = 54
+                "anchor_from": af,
+                "anchor_to": at,
+                "offset": [ox, 0],
+                "bindings": contains_binding("#hud_subtitle_text_string", tok),
             }
-        },
-        {
-            "compass_s": {
-                "type": "label", "text": "S", "color": [1.0, 1.0, 1.0],
-                "shadow": True, "font_scale_factor": 0.60, "layer": 44,
-                "anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "offset": [0, 1],
-            }
-        },
+        })
+    return ctrls
+
+
+def compass_labels(is_huge: bool = False):
+    # layer 12 -> eff 40 + 12 = 52; corner panels swap N/S offset when §e§1 (flat-top hex) is active
+    ctrls = [
         {
             "compass_w": {
-                "type": "label", "text": "W", "color": [1.0, 1.0, 1.0],
-                "shadow": True, "font_scale_factor": 0.60, "layer": 44,
-                "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": [-1, 0],
+                "type": "label", "text": "§lW", "color": [0.98, 0.98, 1.0],
+                "shadow": True, "font_scale_factor": 0.60, "layer": 12,
+                "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": [-2, 0],
             }
         },
         {
             "compass_e": {
-                "type": "label", "text": "E", "color": [1.0, 1.0, 1.0],
-                "shadow": True, "font_scale_factor": 0.60, "layer": 44,
-                "anchor_from": "right_middle", "anchor_to": "right_middle", "offset": [1, 0],
+                "type": "label", "text": "§lE", "color": [0.98, 0.98, 1.0],
+                "shadow": True, "font_scale_factor": 0.60, "layer": 12,
+                "anchor_from": "right_middle", "anchor_to": "right_middle", "offset": [2, 0],
             }
         },
     ]
+    if is_huge:
+        ctrls.extend([
+            {
+                "compass_n": {
+                    "type": "label", "text": "§lN", "color": [1.0, 0.25, 0.25],
+                    "shadow": True, "font_scale_factor": 0.60, "layer": 12,
+                    "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, -2],
+                }
+            },
+            {
+                "compass_s": {
+                    "type": "label", "text": "§lS", "color": [0.98, 0.98, 1.0],
+                    "shadow": True, "font_scale_factor": 0.60, "layer": 12,
+                    "anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "offset": [0, 2],
+                }
+            },
+        ])
+    else:
+        ctrls.extend([
+            {
+                "compass_n_std": {
+                    "type": "label", "text": "§lN", "color": [1.0, 0.25, 0.25],
+                    "shadow": True, "font_scale_factor": 0.60, "layer": 12,
+                    "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, -2],
+                    "bindings": not_contains_binding("#hud_subtitle_text_string", "\u00a7e\u00a71"),
+                }
+            },
+            {
+                "compass_s_std": {
+                    "type": "label", "text": "§lS", "color": [0.98, 0.98, 1.0],
+                    "shadow": True, "font_scale_factor": 0.60, "layer": 12,
+                    "anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "offset": [0, 2],
+                    "bindings": not_contains_binding("#hud_subtitle_text_string", "\u00a7e\u00a71"),
+                }
+            },
+            {
+                "compass_n_hex": {
+                    "type": "label", "text": "§lN", "color": [1.0, 0.25, 0.25],
+                    "shadow": True, "font_scale_factor": 0.60, "layer": 12,
+                    "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, 3],
+                    "bindings": contains_binding("#hud_subtitle_text_string", "\u00a7e\u00a71"),
+                }
+            },
+            {
+                "compass_s_hex": {
+                    "type": "label", "text": "§lS", "color": [0.98, 0.98, 1.0],
+                    "shadow": True, "font_scale_factor": 0.60, "layer": 12,
+                    "anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "offset": [0, -3],
+                    "bindings": contains_binding("#hud_subtitle_text_string", "\u00a7e\u00a71"),
+                }
+            },
+        ])
+    return ctrls
 
 
-def fake_bold_labels(name_prefix: str, binding_name: str, strip_prefix: str, scale: float, offset_px: float, layer: int, shadow: bool = False):
-    shifts = [("", 0.0, 0.0), ("_x", offset_px, 0.0), ("_y", 0.0, offset_px), ("_xy", offset_px, offset_px)]
+def map_grid_labels(strip_prefix: str, scale: float, dx: float):
+    """2 horizontal copies close the ~1 font-px inter-glyph gap on true-color E2 tiles."""
     ctrls = []
-    for suf, dx, dy in shifts:
+    for suf, ox in (("", 0.0), ("_x", dx)):
         ctrls.append({
-            f"{name_prefix}{suf}": {
+            f"map_grid{suf}": {
                 "type": "label",
                 "text": "#text",
                 "color": [1, 1, 1],
-                "shadow": shadow,
+                "shadow": False,
                 "text_alignment": "center",
                 "font_scale_factor": scale,
                 "line_padding": -1,
                 "alpha": 1.0,
-                "layer": layer,
+                "layer": 1,  # eff 40 + 2 + 1 = 43
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [round(dx, 3), round(dy, 3)],
+                "offset": [round(ox, 3), 0.0],
                 "bindings": [
-                    {"binding_name": binding_name},
+                    {"binding_name": "#hud_title_text_string"},
                     {
                         "binding_type": "view",
-                        "source_property_name": f"({binding_name} - '{strip_prefix}')",
+                        "source_property_name": f"(#hud_title_text_string - '{strip_prefix}')",
                         "target_property_name": "#text",
                     },
                 ],
@@ -151,96 +231,97 @@ def fake_bold_labels(name_prefix: str, binding_name: str, strip_prefix: str, sca
     return ctrls
 
 
-def toggle_control(toggle_name: str, is_left: bool):
-    return {
-        "type": "toggle",
-        "size": [14, 14],
-        "layer": 50,
-        "focus_enabled": False,
-        "anchor_from": "top_right" if is_left else "top_left",
-        "anchor_to": "top_left" if is_left else "top_right",
-        "offset": [2, 0] if is_left else [-2, 0],
-        "$toggle_name": toggle_name,
-        "$toggle_state_binding_name": f"#{toggle_name}_state",
-        "$toggle_default_state": False,
-        "default_control": "open_icon",
-        "checked_control": "closed_icon",
-        "hover_control": "open_icon",
-        "checked_hover_control": "closed_icon",
-        "controls": [
-            {"open_icon": {"type": "image", "texture": "textures/ui/qol_map_btn_open", "size": [14, 14], "layer": 50}},
-            {"closed_icon": {"type": "image", "texture": "textures/ui/qol_map_btn_closed", "size": [14, 14], "layer": 50}},
-        ],
-    }
-
-
-def map_body_panel(prefix: str, w: int, h: int, scale: float, shape: str, toggle_name: str | None = None):
-    bg_tex = "textures/ui/qol_map_bg_circ" if shape == "circ" else "textures/ui/qol_map_bg_sq"
-    fr_tex = "textures/ui/qol_map_frame_circ" if shape == "circ" else "textures/ui/qol_map_frame_sq"
+def unified_map_controls(prefix: str, w: int, h: int, scale: float, dx: float, corner_code: str, is_huge: bool = False):
     inner_w = max(8, w - 8)
     inner_h = max(8, h - 8)
-    ctrls = [
-        {
+    ctrls = []
+    if is_huge:
+        ctrls.append({
             "map_bg": {
                 "type": "image",
-                "texture": bg_tex,
+                "texture": "textures/ui/qol_map_bg_huge",
                 "size": [w, h],
-                "layer": 39,
+                "layer": 1,  # eff 41
                 "anchor_from": "center",
                 "anchor_to": "center",
             }
-        },
-        {
-            "map_clip": {
-                "type": "panel",
-                "size": [inner_w, inner_h],
-                "clips_children": True,
-                "layer": 40,
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "controls": fake_bold_labels("map_grid", "#hud_title_text_string", prefix, scale, MAP_O, 40, shadow=False),
-            }
-        },
-        {
-            "map_bezel": {
-                "type": "image",
-                "texture": fr_tex,
-                "size": [w, h],
-                "layer": 42,
-                "anchor_from": "center",
-                "anchor_to": "center",
-            }
-        },
-    ]
-    ctrls.extend(compass_labels())
+        })
+    else:
+        for sidx, sname in SHAPES:
+            ctrls.append({
+                f"map_bg_{sname}": {
+                    "type": "image",
+                    "texture": f"textures/ui/qol_map_bg_{sname}",
+                    "size": [w, h],
+                    "layer": 1,  # eff 41
+                    "anchor_from": "center",
+                    "anchor_to": "center",
+                    "bindings": contains_binding("#hud_subtitle_text_string", f"\u00a7e\u00a7{sidx}"),
+                }
+            })
+    ctrls.append({
+        "map_clip": {
+            "type": "panel",
+            "size": [inner_w, inner_h],
+            "clips_children": True,
+            "layer": 2,  # eff 42
+            "anchor_from": "center",
+            "anchor_to": "center",
+            "controls": map_grid_labels(prefix, scale, dx),
+        }
+    })
+    if is_huge:
+        for fidx, fname in FRAME_STYLES:
+            ctrls.append({
+                f"map_bezel_huge_{fname}": {
+                    "type": "image",
+                    "texture": f"textures/ui/qol_map_frame_huge_{fname}",
+                    "size": [w, h],
+                    "layer": 8,  # eff 48
+                    "anchor_from": "center",
+                    "anchor_to": "center",
+                    "bindings": contains_binding("#hud_subtitle_text_string", f"\u00a7b\u00a7{fidx}"),
+                }
+            })
+    else:
+        for sidx, sname in SHAPES:
+            for fidx, fname in FRAME_STYLES:
+                tok = f"\u00a7b\u00a7{sidx * 3 + fidx}"
+                ctrls.append({
+                    f"map_bezel_{sname}_{fname}": {
+                        "type": "image",
+                        "texture": f"textures/ui/qol_map_frame_{sname}_{fname}",
+                        "size": [w, h],
+                        "layer": 8,  # eff 48
+                        "anchor_from": "center",
+                        "anchor_to": "center",
+                        "bindings": contains_binding("#hud_subtitle_text_string", tok),
+                    }
+                })
+    ctrls.extend(compass_labels(is_huge=is_huge))
+    if not is_huge:
+        ctrls.extend(animated_compass_controls(corner_code))
     ctrls.extend(arrow_controls())
-    body = {
-        "type": "panel",
-        "size": [w, h],
-        "anchor_from": "center",
-        "anchor_to": "center",
-        "controls": ctrls,
-    }
-    if toggle_name:
-        body["bindings"] = [
-            {
-                "binding_type": "view",
-                "source_control_name": toggle_name,
-                "source_property_name": "(not #toggle_state)",
-                "target_property_name": "#visible",
-            }
-        ]
-    return body
+    return ctrls
 
 
 def build_bar_panel(code: str, anchor: str, ox: int, oy: int, sz_code: str):
     prefix = f"qolbar{code}{sz_code}"
     is_top = "top" in anchor
     is_left = "left" in anchor
+    align = "center"
     if sz_code == "0":
         af = anchor
         at = anchor
         bx, by = ox, oy
+    elif code == "TR":
+        # Anchor directly below the 22x22 animated compass, left of TR minimap (clears Jump/Sprint/Attack/NV/Hunger)
+        size_px = SIZES[sz_code][0]
+        af = "top_right"
+        at = "top_right"
+        bx = ox - size_px - 6
+        by = oy + 26
+        align = "right"
     else:
         size_px = SIZES[sz_code][0]
         af = anchor
@@ -256,8 +337,8 @@ def build_bar_panel(code: str, anchor: str, ox: int, oy: int, sz_code: str):
                 "type": "label",
                 "text": "#text",
                 "color": [1, 1, 1],
-                "shadow": False,
-                "text_alignment": "center",
+                "shadow": vsuf == "",
+                "text_alignment": align,
                 "font_scale_factor": BAR_SCALE,
                 "line_padding": -1,
                 "alpha": 1.0,
@@ -287,46 +368,76 @@ def build():
     d = {"namespace": "hud"}
     ctrl = []
 
-    # Fixed-size corner minimap panels + independent 4-copy bars (zero 100%c / 100%sm / stack_panel)
+    # 12 unified fixed-size corner minimap panels (one per corner x size; shape & border switch via subtitle tokens)
     for c, (anchor, ox, oy, code) in CORNERS.items():
-        is_left = "left" in anchor
-        for suf, _sz_code, size_px, scale, shape in VARIANTS:
-            pref = f"qolmap{code}{suf}"
-            name = f"qol_map_{c}_{suf}"
-            tog_name = f"qol_map_toggle_{c}_{suf}"
+        for sz_code, (size_px, scale) in SIZES.items():
+            pref = f"qolmap{code}{sz_code}"
+            name = f"qol_map_{c}_{sz_code}"
             d[name] = {
                 "type": "panel",
                 "size": [size_px, size_px],
+                "layer": 40,
                 "anchor_from": anchor,
                 "anchor_to": anchor,
                 "offset": [ox, oy],
-                "controls": [
-                    {tog_name: toggle_control(tog_name, is_left)},
-                    {"map_body": map_body_panel(pref, size_px, size_px, scale, shape, toggle_name=tog_name)},
-                ],
+                "controls": unified_map_controls(pref, size_px, size_px, scale, GRID_DX, code, is_huge=False),
                 "bindings": contains_binding("#hud_title_text_string", pref),
             }
             ctrl.append({f"{name}@hud.{name}": {}})
 
+        # With the map off, hud.js only emits qolbarTR0, regardless of corner.
         for sz_code in ("0", "c", "m", "l"):
+            if sz_code == "0" and code != "TR":
+                continue
             for entry in build_bar_panel(code, anchor, ox, oy, sz_code):
                 k, v = next(iter(entry.items()))
                 d[k] = v
                 ctrl.append({f"{k}@hud.{k}": {}})
 
-    # Centered Huge Map (fixed 184x134, clipped 176x126, 4-copy fake-bold 0.36)
+    # Centered Huge Map (fixed 216x140, clipped 208x132, dedicated 3:2 frames, calibrated 2-copy E2 grid 0.224)
     d["qol_map_huge"] = {
         "type": "panel",
-        "size": [184, 134],
+        "size": [216, 140],
+        "layer": 40,
         "anchor_from": "top_middle",
         "anchor_to": "top_middle",
         "offset": [0, 18],
-        "controls": [
-            {"map_body": map_body_panel("qolmapHRh", 184, 134, 0.36, "sq", toggle_name=None)},
-        ],
+        "controls": unified_map_controls("qolmapHRh", 216, 140, 0.224, HUGE_DX, "HR", is_huge=True),
         "bindings": contains_binding("#hud_title_text_string", "qolmapHRh"),
     }
     ctrl.append({"qol_map_huge@hud.qol_map_huge": {}})
+
+    # Centered 4-copy bar directly under Huge Map (prefix: qolbarHRh)
+    for vsuf, dx, dy in (("", 0.0, 0.0), ("_x", BAR_O, 0.0), ("_y", 0.0, BAR_O), ("_xy", BAR_O, BAR_O)):
+        bname = f"qol_bar_hr_h{vsuf}"
+        d[bname] = {
+            "type": "label",
+            "text": "#text",
+            "color": [1, 1, 1],
+            "shadow": vsuf == "",
+            "text_alignment": "center",
+            "font_scale_factor": BAR_SCALE,
+            "line_padding": -1,
+            "alpha": 1.0,
+            "layer": 46,
+            "anchor_from": "top_middle",
+            "anchor_to": "top_middle",
+            "offset": [round(dx, 3), round(162 + dy, 3)],
+            "bindings": [
+                {"binding_name": "#hud_subtitle_text_string"},
+                {
+                    "binding_type": "view",
+                    "source_property_name": "(#hud_subtitle_text_string - 'qolbarHRh')",
+                    "target_property_name": "#text",
+                },
+                {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#hud_subtitle_text_string - 'qolbarHRh') = #hud_subtitle_text_string))",
+                    "target_property_name": "#visible",
+                },
+            ],
+        }
+        ctrl.append({f"{bname}@hud.{bname}": {}})
 
     # Idiot-meter face flashes (levels 1..10, 5 fade steps)
     for lv in range(1, 11):

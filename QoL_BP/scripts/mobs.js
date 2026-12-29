@@ -1,5 +1,9 @@
-// Mob sprites and Xaero-style glyph icons for every map view.
-// Keep bodyOf / spriteOf / nearbyMobs / drawMobs intact for slice.js and sidemap.js.
+// Mob sprites (for side map) and true-color E2 radar archetypes (for HUD minimap / scanner).
+// Keep bodyOf / spriteOf / nearbyMobs / drawMobs intact for sidemap.js.
+import { system } from "@minecraft/server";
+import { RADAR } from "./map_atlas.js";
+import { insideShape, clampToShape } from "./map.js";
+
 const BODIES = [
   [/^(chicken|rabbit|bat|silverfish|endermite|bee|parrot|cat|ocelot|fox|tadpole|cod|salmon|tropicalfish|pufferfish|axolotl|frog|allay|cave_spider|magma_cube|slime|vex|turtle|armadillo)$/, 1, 1, 1],
   [/^(cow|mooshroom|sheep|pig|goat|wolf|spider|polar_bear|panda|dolphin)$/, 2, 1, 1],
@@ -16,60 +20,27 @@ const BODIES = [
 const HUMANOID = /^(zombie|husk|drowned|skeleton|stray|bogged|wither_skeleton|zombie_villager|zombified_piglin|piglin|piglin_brute|villager|villager_v2|wandering_trader|witch|pillager|vindicator|evoker|illusioner|creeper|blaze|snow_golem|iron_golem|enderman|player)$/;
 const cache = new Map();
 
-// Dots mode (1x1 glyphs from QoL_RP/font/glyph_E1.png)
-const DOT_HOSTILE = "\uE114";
-const DOT_PASSIVE = "\uE115";
-const DOT_NEUTRAL = "\uE116";
-const DOT_PLAYER = "\uE117";
+const KINGS_BOSSES = /(therizinosaurus|baryonyx|ant_queen|warden|ender_dragon|^wither$|ravager|ghast|iron_golem)/;
+const MEGAFAUNA_LARGE = /(diprotodon|megatherium|palorchestes|thylacoleo|whollydooleya|mosasaur|elasmosaur|deinocheirus|gigantoraptor|maip|saurophaganax|hatzegopteryx)/;
+const AQUATIC = /(squid|cod|salmon|fish|dolphin|turtle|axolotl|guardian|anomalocaris|jaekelopterus|mixopterus)/;
+const ARTHROPOD = /(spider|cave_spider|silverfish|endermite|scorpion|amblypygid|uropygid|solifuge|mantis|beetle|rhino|termite|worker_ant|soldier_ant|ant_larva|trilobite)/;
+const SKELETON = /(skeleton|stray|bogged|wither_skeleton)/;
+const VILLAGER = /(villager|wandering_trader)/;
 
-// 1x1 mob heads (U+E118..U+E12B)
-const HEADS_1X1 = {
-  creeper: "\uE118", zombie: "\uE119", skeleton: "\uE11A", spider: "\uE11B", enderman: "\uE11C",
-  villager: "\uE11D", iron_golem: "\uE11E", cow: "\uE11F", sheep: "\uE120", pig: "\uE121",
-  chicken: "\uE122", wolf: "\uE123", cat: "\uE124", squid: "\uE125", fish: "\uE126",
-  pillager: "\uE127", blaze: "\uE128", ant: "\uE129", mantis: "\uE12A", dino: "\uE12B",
-};
-
-// 2x2 mob head base code points (TL, TR, BL, BR = base+0..base+3)
-const HEADS_2X2 = {
-  creeper: 0xE140, zombie: 0xE144, skeleton: 0xE148, spider: 0xE14C,
-  enderman: 0xE150, villager: 0xE154, iron_golem: 0xE158, cow: 0xE15C,
-  sheep: 0xE160, pig: 0xE164, chicken: 0xE168, wolf: 0xE16C,
-  cat: 0xE170, squid: 0xE174, fish: 0xE178, pillager: 0xE17C,
-  blaze: 0xE180, hostile: 0xE184, passive: 0xE188, player: 0xE18C,
-  ant: 0xE190, mantis: 0xE194, scorpion: 0xE198, dino: 0xE19C,
-};
-
-function iconKey(typeId, evil) {
-  const s = String(typeId ?? "").replace(/^(minecraft|qol):/, "");
-  if (s === "player") return "player";
-  if (/creeper/.test(s)) return "creeper";
-  if (/zombie|husk|drowned|idiot|astronaut/.test(s)) return "zombie";
-  if (/skeleton|stray|bogged/.test(s)) return "skeleton";
-  if (/spider|amblypygid|solifuge/.test(s)) return "spider";
-  if (/enderman|chupacabra|lurker|troll/.test(s)) return "enderman";
-  if (/villager|wandering_trader/.test(s)) return "villager";
-  if (/iron_golem|snow_golem/.test(s)) return "iron_golem";
-  if (/cow|mooshroom|diprotodon/.test(s)) return "cow";
-  if (/sheep/.test(s)) return "sheep";
-  if (/pig(?!lin)|hoglin|zoglin/.test(s)) return "pig";
-  if (/chicken|pelican|frigate|seagull|parrot/.test(s)) return "chicken";
-  if (/wolf|fox|thylacoleo|whollydooleya/.test(s)) return "wolf";
-  if (/cat|ocelot/.test(s)) return "cat";
-  if (/squid|anomalocaris|mosasaur|elasmosaur/.test(s)) return "squid";
-  if (/cod|salmon|fish/.test(s)) return "fish";
-  if (/pillager|vindicator|evoker|witch|illusioner|alien/.test(s)) return "pillager";
-  if (/blaze/.test(s)) return "blaze";
-  if (/ant|termite|beetle|rhino|trilobite/.test(s)) return "ant";
-  if (/mantis/.test(s)) return "mantis";
-  if (/scorpion|uropygid|jaekelopterus|mixopterus/.test(s)) return "scorpion";
-  if (/therizino|baryonyx|deinocheirus|gigantoraptor|maip|saurophaganax|hatzegopteryx|microraptor|sharovipteryx|komodo|spitter|megatherium|palorchestes|echidna|pangolin/.test(s)) return "dino";
-  return evil ? "hostile" : "passive";
-}
+const hostileCache = new Map();
+const nearbyCache = new Map();
 
 function hostile(e) {
-  try { return !!e.getComponent("minecraft:type_family")?.hasTypeFamily("monster"); } catch { return false; }
+  const id = e?.typeId;
+  if (id === "minecraft:player") return false;
+  if (id && hostileCache.has(id)) return hostileCache.get(id);
+  let res = false;
+  try { res = !!e.getComponent("minecraft:type_family")?.hasTypeFamily("monster"); } catch { res = false; }
+  if (id) hostileCache.set(id, res);
+  return res;
 }
+
+export function mobsForget(id) { nearbyCache.delete(id); }
 
 export function countHostiles(mobs) {
   let n = 0;
@@ -109,16 +80,27 @@ export function spriteOf(e, view = "top") {
   return alongX(e) ? { w: L, h: W, col } : { w: W, h: L, col };
 }
 
-export function nearbyMobs(player, range, max = 80) {
+export function nearbyMobs(player, range, max = 48) {
+  const dimId = player?.dimension?.id ?? "";
+  const tick = system?.currentTick ?? 0;
+  const hit = nearbyCache.get(player.id);
+  // Reuse for up to 2 ticks on strictly advancing game ticks (never return stale data on same-tick tests).
+  if (hit && hit.dim === dimId && Math.abs(hit.range - range) <= 4 && tick > hit.tick && tick - hit.tick < 3) {
+    return hit.list;
+  }
   const out = [];
   try {
     for (const e of player.dimension.getEntities({ location: player.location, maxDistance: range })) {
       if (e.id === player.id) continue;
-      try { if (!e.getComponent("minecraft:health")) continue; } catch { continue; }
+      try {
+        // Presence is sufficient; avoid materializing a native health wrapper.
+        if (!(e.hasComponent ? e.hasComponent("minecraft:health") : e.getComponent("minecraft:health"))) continue;
+      } catch { continue; }
       out.push(e);
       if (out.length >= max) break;
     }
   } catch {}
+  nearbyCache.set(player.id, { dim: dimId, range, tick, list: out });
   return out;
 }
 
@@ -140,62 +122,119 @@ export function drawMobs(grid, mobs, place, view = "top", glyph = "█") {
   }
 }
 
-const BOSS_OR_LARGE = /(therizino|baryonyx|deinocheirus|gigantoraptor|maip|saurophaganax|mosasaur|elasmosaur|hatzegopteryx|diprotodon|megatherium|thylacoleo|whollydooleya|palorchestes|ant_queen|warden|ender_dragon|wither|iron_golem|ravager|ghast)/;
+const passiveClasses = new Map(), hostileClasses = new Map();
+export function radarClassOf(typeId, evil) {
+  const classes = evil ? hostileClasses : passiveClasses;
+  let cls = classes.get(typeId);
+  if (!cls) {
+    cls = Object.freeze(classify(typeId, evil));
+    classes.set(typeId, cls);
+  }
+  return cls;
+}
 
-function markerColor(typeId, evil) {
-  const s = String(typeId ?? "").replace(/^(minecraft|qol):/, "");
-  if (s === "player") return "§s";
-  if (evil) return "§c";
-  if (BOSS_OR_LARGE.test(s)) return "§6";
-  if (HUMANOID.test(s)) return "§f";
-  return "§e";
+function classify(typeId, evil) {
+  const raw = String(typeId ?? "");
+  const isPack = raw.startsWith("qol:");
+  const s = raw.replace(/^(minecraft|qol):/, "");
+  if (s === "player") return { kind: "player", glyph: RADAR.player, priority: 4, emblem: null };
+  if (KINGS_BOSSES.test(s)) return { kind: "boss", glyph: RADAR.boss, priority: 5, emblem: "boss2" };
+  if (MEGAFAUNA_LARGE.test(s)) return { kind: "mega", glyph: RADAR.pack_fauna, priority: 3, emblem: "mega2" };
+  if (s.includes("creeper")) return { kind: "creeper", glyph: RADAR.creeper, priority: 4, emblem: null };
+  if (SKELETON.test(s)) return { kind: "skeleton", glyph: RADAR.skeleton, priority: 4, emblem: null };
+  if (ARTHROPOD.test(s)) return { kind: "arthropod", glyph: RADAR.arthropod, priority: evil ? 4 : 2, emblem: null };
+  if (VILLAGER.test(s)) return { kind: "villager", glyph: RADAR.villager, priority: 2, emblem: null };
+  if (AQUATIC.test(s)) return { kind: "aquatic", glyph: RADAR.aquatic, priority: 1, emblem: null };
+  if (evil) return { kind: "hostile", glyph: RADAR.hostile, priority: 4, emblem: null };
+  if (isPack) return { kind: "pack_fauna", glyph: RADAR.pack_fauna, priority: 2, emblem: null };
+  return { kind: "passive", glyph: RADAR.passive, priority: 1, emblem: null };
+}
+
+function dotGlyphFor(cls) {
+  if (cls.kind === "player") return RADAR.player;
+  if (cls.kind === "boss") return RADAR.boss;
+  if (cls.kind === "mega" || cls.kind === "pack_fauna") return RADAR.pack_fauna;
+  if (cls.kind === "villager") return RADAR.villager;
+  if (cls.priority >= 4) return RADAR.hostile;
+  return RADAR.passive;
 }
 
 /**
- * Draws uniform-width colored █ mob markers onto `grid` (zero PUA glyphs so Android § colors always render).
+ * Draws pre-colored E2 radar archetype icons (zero § codes) onto `grid`.
+ * Supports unified shape masking ("circle" | "hex" | "square") and rim-clamped
+ * edge tracking for off-screen players, bosses, and up to 4 nearest hostiles.
  * - style 0: off
- * - style 1: sized markers (2x2 for bosses/large/hostile on >=33x25 grids, 1x1 otherwise)
- * - style 2: compact 1x1 dots
+ * - style 1: Archetype Icons (2x2 Boss/Megafauna emblems on >=45x45, 1x1 archetypes otherwise)
+ * - style 2: Clean 1x1 dots
  */
 export function drawMobIcons(grid, mobs, place, opts = {}) {
   const style = opts.style ?? 1;
   if (style === 0) return;
   const rows = grid.length, cols = grid[0]?.length ?? 0;
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
-  const rx = Math.max(0.5, hc + 0.15), ry = Math.max(0.5, hr + 0.15);
-  const inside = (r, c) => !opts.circular || ((c - hc) / rx) ** 2 + ((r - hr) / ry) ** 2 <= 1;
-  const allow2x2 = style === 1 && !!opts.use2x2 && cols >= 33 && rows >= 25;
+  const shape = opts.shape ?? (opts.circular ? "circle" : "square");
+  const edgeTrack = opts.edgeTrack !== false;
+  const inside = (r, c) => insideShape(c - hc, r - hr, hc, hr, shape);
+  const allow2x2 = style === 1 && !!opts.use2x2 && cols >= 45 && rows >= 45;
 
   const list = [];
+  const offscreen = [];
   for (const e of mobs) {
     const p = place(e);
     if (!p) continue;
     const evil = hostile(e);
-    const id = String(e.typeId ?? "");
-    const d2 = (p[0] - hc) ** 2 + (p[1] - hr) ** 2;
-    const col = markerColor(id, evil);
-    const big = BOSS_OR_LARGE.test(id.replace(/^(minecraft|qol):/, ""));
-    list.push({ id, evil, col, big, cx: p[0], cy: p[1], d2 });
+    const cls = radarClassOf(e.typeId, evil);
+    const dx = p[0] - hc, dy = p[1] - hr;
+    const d2 = dx * dx + dy * dy;
+    if (insideShape(dx, dy, hc, hr, shape)) {
+      list.push({ cls, cx: p[0], cy: p[1], d2 });
+    } else if (edgeTrack && (cls.kind === "player" || cls.kind === "boss" || evil)) {
+      offscreen.push({ cls, dx, dy, d2 });
+    }
   }
 
-  // Keep closest markers when capping, draw hostiles last so threats stay on top.
-  list.sort((a, b) => a.d2 - b.d2);
-  const picked = allow2x2 ? list.slice(0, 16) : list;
-  picked.sort((a, b) => Number(a.evil) - Number(b.evil));
+  // Reserve complete footprints, highest priority first. Never tear an emblem
+  // in half at the bezel, behind the arrow, under a waypoint or another icon.
+  const occupied = new Set(opts.reserved);
+  const radius = opts.pointer >= 2 ? 2.6 : opts.pointer === 1 ? 1 : 0;
+  const free = (r, c) => r >= 0 && c >= 0 && r < rows && c < cols && inside(r, c) &&
+    (r - hr) ** 2 + (c - hc) ** 2 >= radius ** 2 &&
+    !occupied.has(r * cols + c) && grid[r][c][1] !== RADAR.aim;
+  const put = (r, c, glyph) => {
+    grid[r][c] = [null, glyph];
+    occupied.add(r * cols + c);
+  };
+  list.sort((a, b) => b.cls.priority - a.cls.priority || a.d2 - b.d2);
+  let count = 0;
+  for (const m of list) {
+    const c = Math.round(m.cx), r = Math.round(m.cy);
+    if (!free(r, c)) continue;
+    if (++count > (allow2x2 ? 28 : 40)) break;
+    const left = Math.round(m.cx - 0.5), top = Math.round(m.cy - 0.5);
+    const pfx = allow2x2 && m.cls.emblem;
+    if (pfx && free(top, left) && free(top, left + 1) && free(top + 1, left) && free(top + 1, left + 1)) {
+      put(top, left, RADAR[`${pfx}_tl`]);
+      put(top, left + 1, RADAR[`${pfx}_tr`]);
+      put(top + 1, left, RADAR[`${pfx}_bl`]);
+      put(top + 1, left + 1, RADAR[`${pfx}_br`]);
+    } else put(r, c, style === 2 ? dotGlyphFor(m.cls) : m.cls.glyph);
+  }
 
-  for (const m of picked) {
-    if (allow2x2 && (m.big || m.evil)) {
-      const left = Math.max(0, Math.min(cols - 2, Math.round(m.cx - 0.5)));
-      const top = Math.max(0, Math.min(rows - 2, Math.round(m.cy - 0.5)));
-      if (!inside(top, left) || !inside(top, left + 1) || !inside(top + 1, left) || !inside(top + 1, left + 1)) continue;
-      grid[top][left] = [m.col, "█"];
-      grid[top][left + 1] = [m.col, "█"];
-      grid[top + 1][left] = [m.col, "█"];
-      grid[top + 1][left + 1] = [m.col, "█"];
-    } else {
-      const c = Math.round(m.cx), r = Math.round(m.cy);
-      if (r < 0 || c < 0 || r >= rows || c >= cols || !inside(r, c)) continue;
-      grid[r][c] = [m.col, "█"];
+  // Edge-clamped rim indicators: all off-screen players, all bosses, and up to 4 closest hostiles.
+  if (edgeTrack && offscreen.length) {
+    const rank = (k) => (k === "player" ? 3 : k === "boss" ? 2 : 1);
+    offscreen.sort((a, b) => rank(b.cls.kind) - rank(a.cls.kind) || a.d2 - b.d2);
+    let threatCount = 0;
+    for (const m of offscreen) {
+      const rnk = rank(m.cls.kind);
+      if (rnk === 1 && threatCount >= 4) continue;
+      const [ex, ez] = clampToShape(m.dx, m.dy, hc, hr, shape, 0.55);
+      const c = Math.min(cols - 1, Math.max(0, Math.round(hc + ex)));
+      const r = Math.min(rows - 1, Math.max(0, Math.round(hr + ez)));
+      if (!free(r, c)) continue;
+      const glyph = rnk === 3 ? RADAR.player_edge : rnk === 2 ? RADAR.boss : RADAR.threat_edge;
+      put(r, c, glyph);
+      if (rnk === 1) threatCount++;
     }
   }
 }

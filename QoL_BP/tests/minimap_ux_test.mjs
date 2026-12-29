@@ -1,6 +1,9 @@
-// 2.57.0: Rei-style minimap (tinted █/▀/▄, fixed pixel HUD frames, red N, clips_children),
-// Idiot Meter █ restoration, integrated server_form icons + 4096-char input, 6-pillar menus & pack_diag.
+// 2.58.0: True-color Rei + Terraria Scanner minimap engine (glyph_E2.png 10x16 tiles),
+// 4-level relief, glass-roof transparency, zoom stride + cache invalidation, Terraria cave outlines
+// & Metal Detector, crouch side slice, flattened additive HUD layers (zero toggle button),
+// Idiot Meter █ preservation, 94%x92% server_form menus, simplified controls & root Pack Diagnostics.
 import { readFileSync, existsSync } from "node:fs";
+import { inflateSync } from "node:zlib";
 import { system } from "@minecraft/server";
 import { World, mkPlayer } from "./world_mock.mjs";
 
@@ -10,116 +13,770 @@ let fails = 0;
 const ok = (c, m) => { if (!c) fails++; console.log((c ? "ok   " : "FAIL ") + m); };
 
 const M = await import("./scripts/map.js");
+const MA = await import("./scripts/map_atlas.js");
+const MR = await import("./scripts/map_relief.js");
+const ME = await import("./scripts/map_engines.js");
 const MB = await import("./scripts/mobs.js");
+const SN = await import("./scripts/sonar.js");
+const SL = await import("./scripts/slice.js");
 const CFG = await import("./scripts/config.js");
 const MENU = await import("./scripts/menu.js");
 const IDIOT = await import("./scripts/idiot.js");
 const PD = await import("./scripts/pack_diag.js");
 const { ZOO } = await import("./scripts/zoo_data.js");
 
-// 1. Standard tinted block glyphs (zero PUA \uE100 in map.js and idiot.js)
-ok(M.PX === "█" && M.ORE_UP === "▀" && M.ORE_DN === "▄" && M.SPACER === "", "map.js uses standard tinted █/▀/▄ glyphs");
+// Minimal pure-Node PNG RGBA decoder to verify glyph_E2.png pixels without external deps.
+function readPngRgba(filePath) {
+  const buf = readFileSync(filePath);
+  const w = buf.readUInt32BE(16);
+  const h = buf.readUInt32BE(20);
+  const bitDepth = buf[24], colorType = buf[25];
+  if (bitDepth !== 8 || colorType !== 6) throw new Error(`Expected 8-bit RGBA PNG, got ${bitDepth}/${colorType}`);
+  const idat = [];
+  let off = 8;
+  while (off < buf.length) {
+    const len = buf.readUInt32BE(off);
+    const type = buf.subarray(off + 4, off + 8).toString("ascii");
+    if (type === "IDAT") idat.push(buf.subarray(off + 8, off + 8 + len));
+    off += 12 + len;
+    if (type === "IEND") break;
+  }
+  const raw = inflateSync(Buffer.concat(idat));
+  const stride = w * 4;
+  const out = new Uint8Array(w * h * 4);
+  const paeth = (a, b, c) => {
+    const p = a + b - c;
+    const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+    return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+  };
+  let pos = 0;
+  for (let y = 0; y < h; y++) {
+    const filter = raw[pos++];
+    for (let x = 0; x < stride; x++) {
+      const val = raw[pos++];
+      const a = x >= 4 ? out[y * stride + x - 4] : 0;
+      const b = y > 0 ? out[(y - 1) * stride + x] : 0;
+      const c = (x >= 4 && y > 0) ? out[(y - 1) * stride + x - 4] : 0;
+      let rec = val;
+      if (filter === 1) rec = (val + a) & 255;
+      else if (filter === 2) rec = (val + b) & 255;
+      else if (filter === 3) rec = (val + ((a + b) >> 1)) & 255;
+      else if (filter === 4) rec = (val + paeth(a, b, c)) & 255;
+      out[y * stride + x] = rec;
+    }
+  }
+  return { w, h, data: out };
+}
+
+// 1. glyph_E2.png replaces glyph_E1.png with strictly 10x16 non-white true-color tiles
+ok(existsSync(`${RP}/font/glyph_E2.png`) && !existsSync(`${RP}/font/glyph_E1.png`), "glyph_E2.png exists and glyph_E1.png removed from active RP/font");
+const png = readPngRgba(`${RP}/font/glyph_E2.png`);
+ok(png.w === 256 && png.h === 256, `glyph_E2.png is 256x256 (${png.w}x${png.h})`);
+let leaks = 0, colored = 0;
+for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) {
+  for (let y = 0; y < 16; y++) for (let x = 10; x < 16; x++) {
+    const idx = ((r * 16 + y) * png.w + (c * 16 + x)) * 4;
+    if (png.data[idx + 3] !== 0) leaks++;
+  }
+  const midIdx = ((r * 16 + 8) * png.w + (c * 16 + 4)) * 4;
+  if (png.data[midIdx + 3] === 255 && (png.data[midIdx] !== 255 || png.data[midIdx + 1] !== 255 || png.data[midIdx + 2] !== 255)) colored++;
+}
+ok(leaks === 0, `glyph_E2.png cols 10..15 strictly alpha=0 (leaks=${leaks})`);
+ok(colored >= 168, `glyph_E2.png contains >=168 non-white true-color tiles (${colored})`);
 const idiotSrc = readFileSync(`${BP}/scripts/idiot.js`, "utf8");
-ok(!idiotSrc.includes("\\uE100") && idiotSrc.includes("█"), "idiot.js meterBar uses █ (no \\uE100 white bars)");
+ok(!idiotSrc.includes("\\uE100") && !idiotSrc.includes("\\uE2") && idiotSrc.includes("█"), "idiot.js meterBar stays on █ (zero PUA glyphs)");
 
-// 2. Fixed-size HUD JSON (zero 100%sm / 100%c / stack_panel), clips_children, red N, independent 4-copy bars
+// 2. Unified 13-panel HUD JSON (zero 100%sm/100%c/stack_panel/toggle), calibrated [76,94,110], 16-frame compass, 9 bezels
 const hudRaw = readFileSync(`${RP}/ui/hud_screen.json`, "utf8");
-ok(!hudRaw.includes("100%sm") && !hudRaw.includes("100%c") && !hudRaw.includes('"stack_panel"'), "hud_screen.json has zero 100%sm, 100%c, or stack_panel");
+ok(!hudRaw.includes("100%sm") && !hudRaw.includes("100%c") && !hudRaw.includes('"stack_panel"') && !hudRaw.includes('"type": "toggle"'),
+  "hud_screen.json has zero 100%sm, 100%c, stack_panel, or toggle buttons");
 const hud = JSON.parse(hudRaw);
-ok(JSON.stringify(hud.qol_map_tr_co?.size) === "[68,68]", "tr_co fixed size [68,68]");
-ok(JSON.stringify(hud.qol_map_tr_mo?.size) === "[86,86]", "tr_mo fixed size [86,86]");
-ok(JSON.stringify(hud.qol_map_tr_lo?.size) === "[104,104]", "tr_lo fixed size [104,104]");
-ok(hud.qol_map_tr_co?.controls?.[1]?.map_body?.controls?.[1]?.map_clip?.clips_children === true, "map_clip enables clips_children");
-const nLabel = hud.qol_map_tr_co?.controls?.[1]?.map_body?.controls?.find((o) => o.compass_n)?.compass_n;
-ok(nLabel && nLabel.color[0] === 1.0 && nLabel.color[1] < 0.4 && nLabel.color[2] < 0.4, "Rei-style compass N is red");
-ok(hud.qol_bar_tr_c && hud.qol_bar_tr_c_x && hud.qol_bar_tr_c_y && hud.qol_bar_tr_c_xy, "4-copy fake-bold qol_bar_tr_c exists");
-ok(hud.qol_bar_tr_0 && hud.qol_bar_tr_0_x && hud.qol_bar_tr_0_y && hud.qol_bar_tr_0_xy, "4-copy fake-bold qol_bar_tr_0 exists");
-ok(["co", "mo", "lo", "cq", "mq", "lq"].every((v) => hud[`qol_map_tr_${v}`]), "hud_screen.json has all 6 minimap variants");
-ok(existsSync(`${RP}/textures/ui/qol_map_frame_sq.png`) && existsSync(`${RP}/textures/ui/qol_map_frame_circ.png`), "bezel frame textures exist");
+ok(Object.keys(hud).filter((k) => /^qol_map_(tl|tr|bl|br|huge)/.test(k)).length === 13,
+  "hud_screen.json unified down to 13 map panels (12 corner + 1 huge)");
+ok(JSON.stringify(hud.qol_map_tr_c?.size) === "[76,76]", "tr_c calibrated size [76,76]");
+ok(JSON.stringify(hud.qol_map_tr_m?.size) === "[94,94]", "tr_m calibrated size [94,94]");
+ok(JSON.stringify(hud.qol_map_tr_l?.size) === "[110,110]", "tr_l calibrated size [110,110]");
+ok(JSON.stringify(hud.qol_map_huge?.size) === "[216,140]", "huge map fixed size [216,140]");
+
+const rootLayer = hud.qol_map_tr_c.layer;
+const byChild = (arr, name) => arr.find((o) => o[name])?.[name];
+const bgC = byChild(hud.qol_map_tr_c.controls, "map_bg_circ");
+const bgH = byChild(hud.qol_map_tr_c.controls, "map_bg_hex");
+const bgS = byChild(hud.qol_map_tr_c.controls, "map_bg_sq");
+const clip = byChild(hud.qol_map_tr_c.controls, "map_clip");
+const grid0 = byChild(clip.controls, "map_grid");
+const grid1 = byChild(clip.controls, "map_grid_x");
+const bezelW = byChild(hud.qol_map_tr_c.controls, "map_bezel_circ_white");
+const bezelB = byChild(hud.qol_map_tr_c.controls, "map_bezel_hex_brass");
+const bezelC = byChild(hud.qol_map_tr_c.controls, "map_bezel_sq_cyan");
+const nLab = byChild(hud.qol_map_tr_c.controls, "compass_n_std");
+const dial0 = byChild(hud.qol_map_tr_c.controls, "compass_00");
+const arrow0 = byChild(hud.qol_map_tr_c.controls, "arrow_00");
+const effGrid = rootLayer + clip.layer + grid0.layer;
+const effBezel = rootLayer + bezelW.layer;
+const effCompass = rootLayer + nLab.layer;
+const effDial = rootLayer + dial0.layer;
+const effArrow = rootLayer + arrow0.layer;
+ok(clip.clips_children === true && grid0 && grid1 && !byChild(clip.controls, "map_grid_y"), "map_clip clips 2 horizontal seam-closing grid copies");
+ok(bgC && bgH && bgS &&
+  JSON.stringify(bgC.bindings).includes("§e§0") &&
+  JSON.stringify(bgH.bindings).includes("§e§1") &&
+  JSON.stringify(bgS.bindings).includes("§e§2"),
+  "3 shape backdrops bound to §e§0..§e§2");
+ok(bezelW && bezelB && bezelC &&
+  JSON.stringify(bezelW.bindings).includes("§b§0") &&
+  JSON.stringify(bezelB.bindings).includes("§b§4") &&
+  JSON.stringify(bezelC.bindings).includes("§b§8"),
+  "9 shape x style frame overlays bound to §b§0..§b§8 (style 3 = Borderless)");
+ok(effArrow > effDial && effDial > effCompass && effCompass > effBezel && effBezel > effGrid && effGrid > rootLayer + bgC.layer,
+  `additive layers ordered: arrow(${effArrow}) > dial(${effDial}) > compass(${effCompass}) > bezel(${effBezel}) > grid(${effGrid})`);
+ok(nLab.color[0] === 1.0 && nLab.color[1] < 0.4 && nLab.color[2] < 0.4, "Rei-style compass N is red");
+ok(hud.qol_bar_tr_c && hud.qol_bar_tr_c.shadow === true && hud.qol_bar_tr_c.text_alignment === "right" &&
+  hud.qol_bar_tr_c.offset[0] < -90 && hud.qol_bar_tr_c.offset[1] === 36 &&
+  hud.qol_bar_tr_c_x && hud.qol_bar_tr_c_y && hud.qol_bar_tr_c_xy,
+  "TR 4-copy bar sits below animated compass left of minimap with shadow=true on primary copy");
+ok(["circ", "hex", "sq", "huge"].every((sh) => ["white", "brass", "cyan"].every((st) => existsSync(`${RP}/textures/ui/qol_map_frame_${sh}_${st}.png`))),
+  "all 12 shape x style frame textures exist");
 ok([...Array(16).keys()].every((i) => existsSync(`${RP}/textures/ui/qol_map_arrow_${String(i).padStart(2, "0")}.png`)), "all 16 directional arrow textures exist");
-ok(existsSync(`${BP}/items/mod_menu.json`) && existsSync(`${BP}/recipes/qol_mod_menu.json`) && existsSync(`${RP}/textures/items/qol_mod_menu.png`), "qol:mod_menu item, recipe & icon exist");
+ok([...Array(16).keys()].every((i) => existsSync(`${RP}/textures/ui/qol_compass_${String(i).padStart(2, "0")}.png`)), "all 16 animated compass dial textures exist");
 
-// 3. server_form.json integrates icon inside clickable dynamic_button & lifts custom_input cap to >= 3800
+// Automated arrow & compass orientation check (prevents 180-degree inversion regressions!)
+function redExtent(filePath) {
+  const im = readPngRgba(filePath);
+  let minX = im.w, maxX = -1, minY = im.h, maxY = -1;
+  for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) {
+    const i = (y * im.w + x) * 4;
+    if (im.data[i + 3] > 200 && im.data[i] > 200 && im.data[i + 1] < 130 && im.data[i + 2] < 130) {
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+  }
+  return { minX, maxX, minY, maxY, cx: im.w / 2, cy: im.h / 2 };
+}
+const a0 = redExtent(`${RP}/textures/ui/qol_map_arrow_00.png`);
+const a4 = redExtent(`${RP}/textures/ui/qol_map_arrow_04.png`);
+const a8 = redExtent(`${RP}/textures/ui/qol_map_arrow_08.png`);
+const a12 = redExtent(`${RP}/textures/ui/qol_map_arrow_12.png`);
+ok((a0.maxY - a0.cy) > (a0.cy - a0.minY) && (a4.cx - a4.minX) > (a4.maxX - a4.cx) &&
+   (a8.cy - a8.minY) > (a8.maxY - a8.cy) && (a12.maxX - a12.cx) > (a12.cx - a12.minX),
+  `arrow sharp tip matches yaw S/W/N/E (a0.maxY=${a0.maxY}, a4.minX=${a4.minX}, a8.minY=${a8.minY}, a12.maxX=${a12.maxX})`);
+// Ignore top fixed red N tick on compass (y <= 14 on 48x48) by comparing y > 16 or horizontal shift
+const compassNeedle = (i) => {
+  const im = readPngRgba(`${RP}/textures/ui/qol_compass_${String(i).padStart(2, "0")}.png`);
+  let sx = 0, sy = 0, n = 0;
+  for (let y = 16; y < im.h; y++) for (let x = 0; x < im.w; x++) {
+    const k = (y * im.w + x) * 4;
+    if (im.data[k + 3] > 200 && im.data[k] > 200 && im.data[k + 1] < 130 && im.data[k + 2] < 130) { sx += x; sy += y; n++; }
+  }
+  return n ? [sx / n, sy / n] : [0, 0];
+};
+const [, cy0] = compassNeedle(0);
+const [cx4] = compassNeedle(4);
+const [, cy8] = compassNeedle(8);
+const [cx12] = compassNeedle(12);
+ok(cy0 > 26 && cx4 < 24 && cy8 < 25 && cx12 > 24,
+  `compass needle centroids match yaw S/W/N/E (cy0=${cy0.toFixed(1)}, cx4=${cx4.toFixed(1)}, cy8=${cy8.toFixed(1)}, cx12=${cx12.toFixed(1)})`);
+
+for (const size of ["c", "m", "l"]) {
+  const panel = hud["qol_map_tr_" + size];
+  const mask = byChild(panel.controls, "map_clip");
+  const normal = byChild(mask.controls, "map_grid"), seam = byChild(mask.controls, "map_grid_x");
+  ok(mask.clips_children && mask.size[0] === panel.size[0] - 8 &&
+    normal.line_padding === -1 && seam.line_padding === -1 && seam.offset[0] === 0.19 &&
+    normal.font_scale_factor === seam.font_scale_factor &&
+    [...Array(16).keys()].every(i => byChild(panel.controls, "arrow_" + String(i).padStart(2, "0")).layer > nLab.layer) &&
+    [...Array(16).keys()].every(i => byChild(panel.controls, "compass_" + String(i).padStart(2, "0")).bindings.some(b => String(b.source_property_name).includes("§c§"))),
+    size + " ring clip, seam, padding, 16 arrows & 16 compass frames");
+}
+
+// 3. server_form.json widens root main_screen_content to 100%x100% + dark arcade 2-col grid + 4096-char input
 const sf = JSON.parse(readFileSync(`${RP}/ui/server_form.json`, "utf8"));
-ok(sf.long_form?.size && sf.custom_form?.size && sf.custom_input?.$max_text_edit_length >= 3800, "server_form.json widens forms & raises custom_input limit >= 3800");
-ok(sf.dynamic_button?.type === "panel" && JSON.stringify(sf.dynamic_button).includes("#form_button_texture") && JSON.stringify(sf.dynamic_button).includes("button.form_button_click"), "dynamic_button overlays #form_button_texture inside full-width button");
+const listDlg = sf["qol_list_dialog@common_dialogs.main_panel_no_buttons"];
+const gridDlg = sf["qol_grid_dialog@common_dialogs.main_panel_no_buttons"];
+ok(JSON.stringify(sf.main_screen_content?.size) === '["100%","100%"]', "main_screen_content fills 100%x100% (fixes Android 49% width cap)");
+ok(JSON.stringify(listDlg?.size) === '["92%","92%"]' && JSON.stringify(listDlg?.max_size) === "[540,320]", "qol_list_dialog 92%x92% max [540,320]");
+ok(JSON.stringify(sf.custom_form?.size) === '["92%","92%"]' && sf.custom_input?.$max_text_edit_length >= 3800, "custom_form 92%x92% & custom_input >= 3800");
+ok(Boolean(gridDlg && sf.qol_grid_card && sf.long_form?.controls?.some((c) => Object.keys(c)[0].startsWith("qol_grid_3"))), "server_form routes §q§2..§q§6 into 2-column arcade card grids");
+ok(sf.dynamic_button?.type === "panel" && JSON.stringify(sf.dynamic_button).includes("dark_content_button") &&
+  JSON.stringify(sf.qol_list_row_content).includes("#form_button_texture") && JSON.stringify(sf.dynamic_button).includes("button.form_button_click"),
+  "dark_content_button list rows cleanly separate #form_button_texture from left-aligned label");
 
-// 4. Zero collision between arrow tokens (§a§[0-9a-f]) and faces/banners/flash/baal
-const arrowFirst = new Set(["a"]);
-const otherFirst = new Set([..."0123456789fghijmnpqstwuv"]);
-ok([...arrowFirst].every((c) => !otherFirst.has(c)), "arrow token prefix §a never collides with faces/banners/flash/baal");
-
-// 5. Elliptical circular mask & symmetric trimming (zero PUA spacers)
+// 4. Glass roof transparency over grass AND water + 4-level relief + zoom + cache invalidation
 const w = new World();
-w.base = (x, y, z) => (y < 60 ? "minecraft:stone" : y < 63 ? "minecraft:dirt" : y === 63 ? "minecraft:grass_block" : y === 64 && x > 5 && z > 5 ? "minecraft:oak_leaves" : "minecraft:air");
+w.base = (x, y, z) => {
+  // Glass dome at y=70 over grass at (0..3,0..3) and over water aquarium at (4..6, 0..3)
+  if (y === 70 && x >= 0 && x <= 6 && z >= 0 && z <= 3) return x % 2 === 0 ? "minecraft:glass" : "minecraft:light_blue_stained_glass_pane";
+  if (x >= 4 && x <= 6 && z >= 0 && z <= 3) return y >= 61 && y <= 63 ? "minecraft:water" : y < 61 ? "minecraft:stone" : "minecraft:air";
+  // Steep cliff drop at x=10 (y=63 -> y=58) and high ridge plateau at x=-10..-6 (y=68)
+  if (x <= -6 && x >= -10) return y <= 68 ? "minecraft:grass_block" : "minecraft:air";
+  if (x >= 10) return y <= 58 ? "minecraft:grass_block" : "minecraft:air";
+  return y < 60 ? "minecraft:stone" : y < 63 ? "minecraft:dirt" : y === 63 ? "minecraft:grass_block" : "minecraft:air";
+};
+const origGetTop = w.getTopmostBlock.bind(w);
+w.getTopmostBlock = ({ x, z }) => {
+  if (x >= 0 && x <= 6 && z >= 0 && z <= 3) return w.getBlock({ x, y: 70, z });
+  return origGetTop({ x, z });
+};
+
 const pl = mkPlayer("p1", w, 0, 0);
 pl.location = { x: 0, y: 65, z: 0 };
 pl.getRotation = () => ({ x: 0, y: 225 }); // NE
 pl.getSpawnPoint = () => ({ dimension: w, x: 100, y: 64, z: 0 });
 CFG.forgetCfg(pl.id);
+M.mapClearCache();
+M.initMap();
 const cfg = CFG.getCfg(pl);
-ok(cfg.mapCorner === 1 && cfg.mapShape === 0 && cfg.mapSize === 0 && cfg.mapEntityStyle === 1, "defaults: TR, Round, Compact 25x19, Radar markers");
+ok(cfg.mapCorner === 1 && cfg.mapShape === 0 && cfg.mapSize === 0 && cfg.mapZoom === 1 && cfg.mapEntityStyle === 1,
+  "defaults: TR, Round, Compact 37x37, 1x zoom, Archetype Icons");
 
+// Renderers are progressive: advance real tick boundaries to inspect the warm plane.
+const Work = await import("./scripts/map_work.js");
+function settle(id, draw, limit = 120) {
+  system.currentTick++;
+  draw();
+  for (let i = 0; i < limit; i++) {
+    system.currentTick++;
+    if (!Work.advancePlane(id)) return draw();
+  }
+  throw new Error("plane failed to converge");
+}
+const gOver = settle(w, () => M.terrainGrid(w, 65, 37, 37, 0, 0, 1));
+const grassCell = gOver[18][19][1]; // x=1, z=0 under glass -> grass
+const waterCell = gOver[18][23][1]; // x=5, z=0 under stained glass pane -> water
+const cliffCell = gOver[18][28][1]; // x=10, z=0 drop 63 -> 58 -> shade 3
+const ridgeCell = gOver[18][8][1]; // x=-10, z=0 rise 63 -> 68 -> shade 0
+ok(grassCell.charCodeAt(0) >= MA.MAT_BASE.grass && grassCell.charCodeAt(0) <= MA.MAT_BASE.grass + 3, "glass roof reveals grass underneath");
+ok(MA.WATER_TILES.includes(waterCell), "stained glass pane roof preserves water underneath");
+ok(cliffCell === MA.tileFor("grass", 3), "cliff drop produces shade 3 dark bevel");
+ok(ridgeCell === MA.tileFor("grass", 0), "steep rise produces shade 0 sunlit bevel");
+ok(M.mapCacheSize() > 100, `surface cache populated (${M.mapCacheSize()})`);
+
+// Zoom stride 4x reaches x=-72..+72
+const gZoom = settle(w, () => M.terrainGrid(w, 65, 37, 37, 0, 0, 4));
+const zCliff = gZoom[18][21][1]; // c=21 -> (21-18)*4 = +12 (past x=10 cliff!)
+ok(zCliff === MA.tileFor("grass", 3), "4x zoom stride samples 4 blocks per cell");
+
+// Block-break invalidation clears (x,z) and 1-block neighbors
+const beforeSz = M.mapCacheSize();
+globalThis.__fire("after", "playerBreakBlock", { block: { dimension: w, location: { x: 2, y: 63, z: 2 } } });
+ok(M.mapCacheSize() <= beforeSz - 9, `block break invalidates 3x3 cache columns (${beforeSz} -> ${M.mapCacheSize()})`);
+
+// 5. Tight circular & hex masks + zero § codes in E2 map text
 const resCirc = M.renderMapHud(pl, cfg, M.MINI[1], "circle");
 const lines = resCirc.gridText.split("\n");
-const stripCodes = (s) => s.replace(/§./g, "");
-const widths = lines.map((l) => [...stripCodes(l)].length);
-ok(lines.length === 25 && !resCirc.gridText.includes("\uE101") && !resCirc.gridText.includes("\uE100"), "circular 33x25 map has zero PUA spacers or white-bar glyphs");
-ok(widths[0] < widths[12] && widths[0] === widths[24] && widths[12] === 33, `circular 33x25 trims symmetrically (${widths[0]}..${widths[12]}..${widths[24]})`);
+const widths = lines.map((l) => [...l].length);
+ok(lines.length === 45 && !resCirc.gridText.includes("§") && !/[\uE100-\uE1FF]/.test(resCirc.gridText),
+  "circular 45x45 E2 map emits zero § codes and zero E1 glyphs");
+ok(widths[0] === 0 && widths[1] > 0 && widths[1] < widths[22] && widths[1] === widths[43] && widths[22] === 43 && widths[44] === 0,
+  `circular 45x45 trims tightly inside rim (${widths[0]},${widths[1]}..${widths[22]}..${widths[43]},${widths[44]})`);
+const hexGrid = Array.from({ length: 37 }, () => Array.from({ length: 37 }, () => [null, MA.tileFor("grass", 1)]));
+M.maskShape(hexGrid, "hex");
+ok(hexGrid[0][0][1] === "" && hexGrid[0][18][1] === "" && hexGrid[18][0][1] === "" && hexGrid[18][18][1] !== "" &&
+  hexGrid[3][18][1] !== "" && hexGrid[3][3][1] === "",
+  "flat-top hex mask clips corners cleanly while keeping center & flat edges");
 ok(M.facing8(pl) === "NE" && M.arrowIndex(pl) === 10, "facing8/arrowIndex match yaw 225 -> NE (10)");
 
-// 6. Colored uniform-width █ mob markers (2x2 for bosses/hostiles on >=33x25, 1x1 otherwise)
+// 6. Mob Radar archetypes & 2x2 Boss/Megafauna emblems
 const makeMob = (id, typeId, x, z, isHostile) => ({
   id, typeId, location: { x, y: 65, z },
-  getComponent: (n) => (n === "minecraft:type_family" ? { hasTypeFamily: (f) => f === "monster" && isHostile } : n === "minecraft:health" ? { effectiveMax: 20 } : undefined),
+  getComponent: (n) => (n === "minecraft:type_family" ? { hasTypeFamily: (f) => f === "monster" && isHostile } : n === "minecraft:health" ? { effectiveMax: 40 } : undefined),
 });
-const mobs = [makeMob("m1", "minecraft:creeper", 2, 2, true), makeMob("m2", "minecraft:cow", -2, 3, false)];
-const g33 = Array.from({ length: 25 }, () => Array.from({ length: 33 }, () => ["§a", M.PX]));
-MB.drawMobIcons(g33, mobs, (e) => [e.location.x + 16, e.location.z + 12], { style: 1, use2x2: true, circular: true });
-const txt33 = M.gridToText(g33);
-ok(txt33.includes("§c") && txt33.includes("§e") && !/[\uE100-\uE1FF]/.test(txt33), "33x25 radar markers emit colored █ with zero PUA chars");
+const mobs = [
+  makeMob("m1", "minecraft:creeper", 2, 2, true),
+  makeMob("m2", "qol:therizinosaurus", -4, -4, false),
+  makeMob("m3", "qol:diprotodon", 6, -4, false),
+  makeMob("m4", "minecraft:cow", -2, 4, false),
+];
+const g45 = Array.from({ length: 45 }, () => Array.from({ length: 45 }, () => [null, MA.tileFor("grass", 1)]));
+MB.drawMobIcons(g45, mobs, (e) => [e.location.x + 22, e.location.z + 22], { style: 1, use2x2: true, circular: true });
+const txt45 = M.gridToText(g45);
+ok(txt45.includes(MA.RADAR.creeper) && txt45.includes(MA.RADAR.passive) && txt45.includes(MA.RADAR.boss2_tl) && txt45.includes(MA.RADAR.mega2_tl),
+  "45x45 Archetype radar draws creeper, passive, 2x2 boss & 2x2 megafauna emblems");
 
-// 7. Idiot Meter emits solid colored █ bar
+// Edge-clamped rim tracking for off-screen players & threats
+const gEdge = Array.from({ length: 37 }, () => Array.from({ length: 37 }, () => [null, MA.tileFor("grass", 1)]));
+const farEntities = [
+  makeMob("op1", "minecraft:player", 80, 0, false),
+  makeMob("th1", "minecraft:creeper", -80, 0, true),
+];
+MB.drawMobIcons(gEdge, farEntities, (e) => [e.location.x + 18, e.location.z + 18], { style: 1, shape: "hex", edgeTrack: true });
+const txtEdge = M.gridToText(gEdge);
+ok(txtEdge.includes(MA.RADAR.player_edge) && txtEdge.includes(MA.RADAR.threat_edge),
+  "hex rim edge tracking draws player_edge & threat_edge beacons");
+
+// 7. Terraria Underground Scanner (cave wall outlines + Spelunker ores + POIs + Metal Detector) & crouch side slice
+const cw = new World();
+cw.base = (x, y, z) => {
+  if (x === 0 && z === 0 && y >= 63 && y <= 65) return "minecraft:air";
+  if (x >= -2 && x <= 2 && z === 0 && (y === 64 || y === 65)) return "minecraft:air";
+  if (x === 4 && z === 2 && y === 64) return "minecraft:diamond_ore";
+  if (x === -3 && z === 2 && y === 64) return "minecraft:chest";
+  if (x === 0 && z === 4 && y === 64) return "minecraft:lava";
+  return "minecraft:stone";
+};
+const cp = mkPlayer("p2", cw, 0, 0);
+cp.location = { x: 0, y: 64, z: 0 };
+cp.getRotation = () => ({ x: 0, y: 0 });
+const sRes = SN.renderSonarHud(cp, cfg, 100, M.MINI[0], "square");
+ok(sRes.modeLabel === "§bScanner" && !sRes.gridText.includes("§"), "Scanner emits pure E2 grid with §bScanner modeLabel");
+ok(sRes.gridText.includes(MA.SONAR.wall_edge) && sRes.gridText.includes(MA.SONAR.wall_deep) && sRes.gridText.includes(MA.SONAR.open_level),
+  "Scanner outlines cave corridors with wall_edge vs wall_deep & open_level");
+ok(sRes.gridText.includes(MA.SONAR.ore[0][0]) && sRes.gridText.includes(MA.SONAR.poi_chest) && sRes.gridText.includes(MA.SONAR.lava),
+  "Scanner draws Spelunker diamond, chest POI & lava");
+ok(sRes.detector && sRes.detector.name === "Chest", `Metal Detector picks highest-value POI (${JSON.stringify(sRes.detector)})`);
+const ctxDet = M.contextLines(cp, cfg, sRes.modeLabel, 1, sRes.detector);
+ok(ctxDet.includes("Chest") && ctxDet.includes("!1"), "contextLines displays Metal Detector & threat badge: " + ctxDet);
+
+const slTxt = settle(cp.id, () => SL.renderSlice(cp, cfg, M.MINI[0]));
+ok(!slTxt.includes("§") && slTxt.includes(MA.SONAR.player_head) && slTxt.includes(MA.SONAR.player_body) && slTxt.includes(MA.SONAR.wall_edge),
+  "Terraria side slice renders pure E2 tiles with player head/body & cyan cave rims");
+
+// A cold HUD pass must never walk a whole 55² frame, even under water.
+const cold = new World();
+let reads = 0;
+cold.getTopmostBlock = ({ x, z }) => {
+  reads++;
+  return { typeId: "minecraft:water", isLiquid: true, location: { x, y: 68, z } };
+};
+cold.getBlock = () => { reads++; return { typeId: "minecraft:water", isLiquid: true }; };
+const probe = mkPlayer("budget", cold, 0, 0);
+M.mapClearCache();
+for (const [label, draw] of [
+  ["surface", () => M.renderMapHud(probe, cfg, M.MINI[2], "square").gridText],
+  ["scanner", () => SN.renderSonarHud(probe, cfg, system.currentTick, M.MINI[2], "square").gridText],
+  ["slice", () => SL.renderSlice(probe, cfg, M.MINI[2])],
+  ["layer", () => SN.renderLayer(probe, cfg, 50, M.MINI[2])],
+]) {
+  system.currentTick++;
+  reads = 0;
+  const text = draw();
+  ok(reads > 0 && reads <= 700 && /^[\uE200-\uE2FF\n]+$/.test(text), label + " cold read budget: " + reads);
+}
+ok(M.materialOf("minecraft:bedrock") === "obsidian" && M.materialOf("minecraft:stone_bricks") === "cobble", "bedrock and masonry are not beds or red bricks");
+ok(MB.radarClassOf("minecraft:wither_skeleton", true).kind === "skeleton", "wither skeleton is not a boss");
+const rim = Array.from({length:45}, () => Array.from({length:45}, () => [null, MA.tileFor("grass")]));
+MB.drawMobIcons(rim, mobs.slice(1,3), e => e.id === "m2" ? [44,22] : [22,22], {style:1, use2x2:true, circular:true, pointer:2});
+ok(rim[22][43][1] === MA.RADAR.boss && rim[22][22][1] === MA.tileFor("grass"), "rim fallback and arrow exclusion");
+ok(cfg.mapProjection === 0 && resCirc.modeLabel.includes("2.5D"), "default surface badge is 2.5D");
+ok(SN.pickDetector([{x:0,y:72,z:0,cls:0}],0,64,0)?.dir === "", "vertical detector does not invent a south bearing");
+
+// A raised roof has a real, contiguous south face, not just darker ground.
+const hill = new World();
+hill.id = "test:ridge";
+hill.getTopmostBlock = ({ x, z }) => {
+  const high = x >= 4 && x <= 8 && z >= -6 && z <= -2;
+  return { typeId: high ? "minecraft:red_wool" : "minecraft:grass_block", y: high ? 69 : 63 };
+};
+const walker = mkPlayer("ridge", hill, 0, 0);
+const hillCfg = { ...cfg, mapView: 1, mapPointer: 2, mapSpawn: false };
+const drawHill = () => M.renderMapHud(walker, hillCfg, M.MINI[0], "square");
+const raised = settle(walker.id, drawHill);
+const top = raised.gridText.split("\n");
+ok(top[13][24] === MA.tileFor("roof_red", 0) && top[14][24] === MA.FACES.timber[0] &&
+   top[16][24] === MA.FACES.timber[1] && top[18][18] === MA.tileFor("grass"),
+   "1x projects a six-block roof three rows with sunlit crest rim, fills its facade and locks center");
+CFG.setWaypoint(walker, {x: 6, z: -2});
+ok(drawHill().gridText.split("\n")[13][24] === MA.RADAR.wp, "pin follows projected roof");
+CFG.setWaypoint(walker, null);
+hill.ents.push({...makeMob("icon", "minecraft:creeper", 6.8, -1.6, true), dimension: hill, isValid: true});
+ok(drawHill().gridText.split("\n")[13][24] === MA.RADAR.creeper, "mob uses the same block and projected row as its waypoint");
+hillCfg.mapProjection = 1;
+const flat = drawHill().gridText.split("\n");
+ok(flat[16][24] === MA.RADAR.creeper && flat[18][28] === MA.tileFor("grass",2), "forced 2D keeps marker ground position and a two-tile SE shadow");
+hillCfg.mapProjection = 0;
+for (const zoom of [2, 3, 4]) {
+  hillCfg.mapZoom = zoom;
+  const frame = settle(walker.id, drawHill);
+  ok(frame.projection === (zoom === 2 ? "2.5D" : "2D") &&
+    frame.gridText.includes(MA.FACES.timber[1]) === (zoom === 2), "zoom gate " + zoom);
+}
+const nw = new World();
+nw.id = "minecraft:nether";
+nw.base = (x,y,z) => y === 65 ? "minecraft:bedrock" : y === 60 ? "minecraft:lava" : "minecraft:air";
+ok(M.terrainGrid(nw,64,5,5,0,0)[2][2][1] === MA.tileFor("lava",1), "Nether floor ignores overhead blocks");
+ok(SN.wallTile((r,c) => r === 2 && c === 2,1,1) === MA.SONAR.wall_corner, "diagonal rim is quieter than the corridor outline");
+system.currentTick++;
+let ping = SN.renderLayer(probe, cfg, 33, M.MINI[2], "Ping");
+ok(ping === null, "ping withholds unfinished layer");
+for (let i = 0; i < 10 && !ping; i++) {
+  reads = 0;
+  system.currentTick++;
+  ping = SN.renderLayer(probe, cfg, 33, M.MINI[2], "Ping");
+  if (reads > 640) throw new Error("ping budget exceeded");
+}
+ok(ping && !ping.includes(MA.SONAR.unknown) && ping.split("\n").length === 55, "ping advances only with complete layers");
+let bounds = 0;
+for (let i = 0; i < 253; i++) for (const [x,y] of [[0,0],[9,15]]) {
+  if (png.data[4 * (((i >> 4) * 16 + y) * 256 + (i % 16) * 16 + x) + 3] !== 255) bounds++;
+}
+ok(!bounds && MA.SONAR.wall_corner.charCodeAt(0) === 0xE2FA && MA.RADAR.player_edge.charCodeAt(0) === 0xE2FB && MA.RADAR.threat_edge.charCodeAt(0) === 0xE2FC,
+  "all 253 assigned tiles have opaque 10x16 bounds including edge-tracking beacons");
+
+// A diagonal refinement probe discovers a one-block stream between stride samples.
+const stream = new World();
+stream.id = "test:stream";
+let streamReads = 0;
+stream.getTopmostBlock = ({ x, z }) => {
+  streamReads++;
+  return { typeId: x === 9 ? "minecraft:water" : "minecraft:grass_block", y: 63, isLiquid: x === 9 };
+};
+const hiker = mkPlayer("hiker", stream, 0, 0);
+const survey = () => M.renderMapHud(hiker, { ...cfg, mapZoom: 2 }, M.MINI[0], "square");
+const sampled = settle(hiker.id, survey);
+ok(MA.WATER_TILES.includes(sampled.gridText.split("\n")[18][22]), "2x refinement sees a stream missed by center-only sampling");
+hiker.location.x++;
+streamReads = 0;
+system.currentTick++;
+ok(survey().gridText === sampled.gridText && streamReads === 0, "sub-stride movement keeps the world lattice warm");
+const deep = new World();
+deep.id = "test:deep";
+deep.base = (x,y,z) => (x === 3 && z === 0 && y === 69 ? "minecraft:diamond_ore" : "minecraft:stone");
+const miner = mkPlayer("miner",deep,0,0);
+const scan = () => SN.renderSonarHud(miner,cfg,system.currentTick,M.MINI[0],"square");
+const scanned = settle(miner.id, scan);
+ok(scanned.detector?.dy === 5 && scanned.gridText.includes(MA.SONAR.ore[0][1]), "second pass finds above-level ore");
+deep.base = () => "minecraft:stone";
+globalThis.__fire("after", "playerBreakBlock", {block:{dimension:deep,location:{x:3,y:69,z:0}}});
+system.currentTick++;
+ok(!scan().detector, "block edits invalidate deep hits without waiting for rescan");
+const HUD = await import("./scripts/hud.js");
+const titles = [];
+probe.onScreenDisplay.setTitle = (title, opts) => titles.push({ title, opts });
+probe.getRotation = () => ({ y: 225 });
+Object.assign(CFG.getCfg(probe), { mapSize:2, mapView:1, mobHp:0, mapZoom:4, mapCoords:false, mapContext:false });
+let peak = 0;
+for (let t=0;t<12;t++) {
+  reads = 0;
+  HUD.hudTick(probe, ++system.currentTick);
+  peak = Math.max(peak, reads);
+}
+ok(peak <= 640 && titles.length >= 2 && titles.length < 12 && titles[0].title.startsWith("qolmapTRl") &&
+  titles[0].opts.subtitle.includes("§a§a") && titles[0].opts.subtitle.includes("§c§a") &&
+  PD.collectPackDiag(probe).hud.projection === "2D",
+  "HUD pumps bounded work without sending a title every tick, even with text hidden");
+// Dual-speed responsiveness check: turning updates arrow + compass with 0 block reads within 2 ticks; walking triggers full refresh within 2 ticks!
+const liveProbe = mkPlayer("livepos", cold, 0, 0);
+const liveTitles = [];
+liveProbe.onScreenDisplay.setTitle = (title, opts) => liveTitles.push({ title, opts });
+liveProbe.getRotation = () => ({ y: 0 });
+Object.assign(CFG.getCfg(liveProbe), { mapSize: 0, mapShape: 1, mapView: 1, mapZoom: 1, mapCompass: true, mapCoords: true, mobHp: 0 });
+HUD.hudForget(liveProbe.id);
+reads = 0;
+HUD.hudTick(liveProbe, ++system.currentTick);
+const hexReads = reads;
+const sqProbe = mkPlayer("sqpos", cold, 0, 0);
+sqProbe.onScreenDisplay.setTitle = () => {};
+Object.assign(CFG.getCfg(sqProbe), { mapSize: 0, mapShape: 2, mapView: 1, mapZoom: 1, mobHp: 0 });
+reads = 0;
+HUD.hudTick(sqProbe, ++system.currentTick);
+const sqReads = reads;
+ok(hexReads <= sqReads && hexReads <= 640, `hex shape skips wasted corner reads (hex=${hexReads}, sq=${sqReads})`);
+liveProbe.getRotation = () => ({ y: 90 });
+reads = 0;
+system.currentTick += 2;
+HUD.hudTick(liveProbe, system.currentTick);
+ok(reads === 0 && liveTitles.at(-1).opts.subtitle.includes("§a§4") && liveTitles.at(-1).opts.subtitle.includes("§c§4"),
+  "turning yaw 0->90 updates arrow & compass in 2 ticks with 0 block reads");
+liveProbe.location.x += 2;
+system.currentTick += 2;
+HUD.hudTick(liveProbe, system.currentTick);
+ok(liveTitles.at(-1).opts.subtitle.includes("2, "), "walking 2 blocks updates live HUD coordinates within 2 ticks");
+probe.isSneaking = true;
+HUD.hudTick(probe, ++system.currentTick);
+ok(!titles.at(-1).opts.subtitle.includes("§a§a") && PD.collectPackDiag(probe).hud.projection === "Slice", "slice removes arrow token and reports live mode");
+
+// 8. Idiot Meter █ preservation
 IDIOT.idiotForget(pl.id);
 IDIOT.addIdiot(pl, 50, "test", pl.location);
 const bar = IDIOT.meterBar(pl, 0);
-ok(bar.includes("Idiot meter") && bar.includes("█") && !bar.includes("\uE100"), "idiot.js meterBar renders solid █ bar");
+ok(bar.includes("Idiot meter") && bar.includes("█") && !/[\uE100-\uE2FF]/.test(bar), "idiot.js meterBar renders solid █ bar");
 
-// 8. Waypoint save/load & context pill
-CFG.setWaypoint(pl, { name: "Base", dim: w.id, x: 42, y: 64, z: 0 });
-ok(CFG.getWaypoint(pl)?.x === 42, "waypoint persists cleanly");
-const ctx = M.contextLines(pl, cfg, "§aSurface", 3);
-ok(ctx.includes("NE") && ctx.includes("!3") && ctx.includes("42m"), "context pill shows direction, hostiles & marker distance: " + ctx);
-CFG.setWaypoint(pl, null);
-ok(CFG.getWaypoint(pl) === null, "waypoint clears cleanly");
-
-// 9. Dynamic family-grouped Spawn Mobs covers EVERY ZOO.mobs entry + chicken_jockey
+// 9. All 72 ZOO.mobs + chicken_jockey grouped cleanly
 const fams = MENU.groupedMobs(ZOO.mobs);
 const allGrouped = fams.flatMap((f) => f.items.map((it) => it.id));
 const missing = ZOO.mobs.filter((m) => !allGrouped.includes(m.id)).map((m) => m.id);
-ok(!missing.length, `all ${ZOO.mobs.length} ZOO.mobs appear in family browser (missing: ${missing.join(",")})`);
-ok(allGrouped.includes("chicken_jockey"), "chicken_jockey is included in family browser");
-const kings = fams.find((f) => f.id === "kings");
-const kingIds = ZOO.mobs.filter((m) => /^qol:(look_)?(therizinosaurus|baryonyx)/.test(m.id)).map((m) => m.id);
-ok(kings && kingIds.length >= 2 && kingIds.every((id) => kings.items.some((it) => it.id === id)), `Kings & Icons holds both kings + all their look previews (${kingIds.length})`);
-const megafauna = fams.find((f) => f.id === "megafauna");
-ok(megafauna && megafauna.items.length === 7, `Megafauna holds 7 mobs (${megafauna?.items?.length})`);
-ok(ZOO.mobs.length >= 60 && allGrouped.length === ZOO.mobs.length + 1, `all ${ZOO.mobs.length} ZOO.mobs + chicken_jockey grouped cleanly (${allGrouped.length})`);
+ok(!missing.length && allGrouped.includes("chicken_jockey") && ZOO.mobs.length >= 60 && allGrouped.length === ZOO.mobs.length + 1,
+  `all ${ZOO.mobs.length} ZOO.mobs + chicken_jockey grouped cleanly (${allGrouped.length})`);
 
-// 10. 6-pillar Control Center & Pack Diagnostics JSON
+// 10. Root menu is a 6-card Arcade Grid (Sort, Dump, Map, Settings, Cheats, Diag); Layout & Projection includes Map Zoom + Border + Edge Tracking
 globalThis.__shown = [];
 globalThis.__answers = [];
 MENU.openMenu(pl);
 await Promise.resolve();
 system.__flush();
 const root = globalThis.__shown[0];
-ok(root && root.title === "Hortomans Idiotic Pack" && root.buttons.length === 6, "6-pillar control center renders 6 top-level buttons");
-ok(root.icons.every((ic) => typeof ic === "string" && ic.length > 0), "every control center button carries an icon");
-ok(root.body && root.body.includes("Minimap:") && root.body.includes("Zoo:") && root.body.includes("Spawns [World]:"), "control center body displays live Minimap, Spawns [World] & Zoo status");
-ok(typeof MENU.applyProfile === "function" && MENU.applyProfile(pl, "ecosystem").ok, "applyProfile exports and works");
+ok(root && root.title.startsWith("§q§3") && root.buttons.length === 6 &&
+  root.buttons[0].replace(/§./g, "").startsWith("Sort Inventory") &&
+  root.buttons[1].replace(/§./g, "").startsWith("Dump to Chests") &&
+  root.buttons[5].replace(/§./g, "").startsWith("Pack Diagnostics"),
+  "root menu exposes 6 arcade grid cards (Sort, Dump, Map, Settings, Cheats, Diag)");
+ok(root.icons.every((ic) => typeof ic === "string" && ic.length > 0), "every root card carries an icon");
+
+globalThis.__shown = [];
+globalThis.__modals = [];
+globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Layout & Projection")) })];
+globalThis.__modalAnswers = [() => ({ canceled: true })];
+MENU.openMapMenu(pl);
+for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
+const msForm = globalThis.__modals.find((m) => m.title === "Layout & Projection");
+const zoomSlider = msForm?.controls.find((c) => c[0] === "sl" && String(c[1]).includes("Map Zoom"));
+ok(Boolean(msForm && zoomSlider), "compact Layout & Projection form includes Map Zoom slider");
+ok(msForm?.controls.some((c) => String(c[1]).includes("Border style")) &&
+  msForm?.controls.some((c) => String(c[1]).includes("Edge tracking")) &&
+  msForm?.controls.some((c) => String(c[1]).includes("Map Engine")),
+  "Border style, Edge tracking & Map Engine controls in Layout & Projection form");
+
+// 11. Settings & Cheats arcade grids
+globalThis.__shown = [];
+globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Settings")) })];
+MENU.openMenu(pl);
+for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
+const settingsPage = globalThis.__shown.find((s) => s.title.replace(/^§q§\d/, "") === "Settings");
+ok(Boolean(settingsPage && settingsPage.title.startsWith("§q§") && settingsPage.buttons.some((b) => b.includes("Ecosystem"))),
+  "Settings renders as arcade grid containing mod systems");
+
+// 12. Fullmap dedicated 3:2 frame, centered qol_bar_hr_h, zoom-aware 2.5D/2D, 2x step=3 relief & null layer guard
+const hudJson = JSON.parse(readFileSync(`${RP}/ui/hud_screen.json`, "utf8"));
+ok(existsSync(`${RP}/textures/ui/qol_map_frame_huge.png`) && existsSync(`${RP}/textures/ui/qol_map_bg_huge.png`),
+  "dedicated Fullmap 3:2 frame and bg textures exist");
+ok(JSON.stringify(hudJson.qol_map_huge).includes("qol_map_frame_huge") && hudJson.qol_bar_hr_h && hudJson.qol_bar_hr_h_xy,
+  "qol_map_huge uses qol_map_frame_huge and centered 4-copy qol_bar_hr_h bar");
+ok(M.projectionMode({ mapZoom: 1, mapProjection: 0 }, true, "minecraft:overworld") === "2.5D" &&
+   M.projectionMode({ mapZoom: 2, mapProjection: 0 }, true, "minecraft:overworld") === "2.5D" &&
+   M.projectionMode({ mapZoom: 3, mapProjection: 0 }, true, "minecraft:overworld") === "2D" &&
+   M.projectionMode({ mapZoom: 4, mapProjection: 0 }, true, "minecraft:overworld") === "2D",
+  "Fullmap honors 2.5D at 1x-2x and falls back to 2D at 3x-4x");
+const fullCfg = { ...cfg, giantMap: true, giantLayer: null, mapView: 1, mapZoom: 4, mapCoords: true, mapContext: true };
+const fullRes = settle(walker.id, () => M.renderMapHud(walker, fullCfg, { cols: 81, rows: 51, giant: true }, "square"));
+ok(fullRes.projection === "2D" && M.contextLines(walker, fullCfg, fullRes.modeLabel, 0).includes("4x"),
+  "Fullmap surface view renders at active 4x zoom and shows 4x in context line");
+// 2x relief step=3 lifts a 3-block ridge cleanly by 1 row
+const step3World = new World();
+step3World.id = "test:step3";
+step3World.getTopmostBlock = ({ x, z }) => ({ typeId: z <= -4 && Math.abs(x) <= 6 ? "minecraft:red_wool" : "minecraft:grass_block", y: z <= -4 && Math.abs(x) <= 6 ? 66 : 63 });
+const p3 = mkPlayer("step3", step3World, 0, 0);
+const r2x = settle(p3.id, () => M.renderMapHud(p3, { ...cfg, mapZoom: 2, mapView: 1, mapProjection: 0 }, M.MINI[0], "square"));
+ok(r2x.projection === "2.5D" && r2x.gridText.includes(MA.FACES.timber[1]), "2x step=3 lifts a 3-block step into a visible facade");
+// Pinned giantLayer returning null must never send "qolmapHRhnull"
+const pinTitles = [];
+const pPin = mkPlayer("pinnull", cold, 0, 0);
+pPin.isSneaking = false;
+pPin.onScreenDisplay.setTitle = (t, o) => pinTitles.push({ t, o });
+Object.assign(CFG.getCfg(pPin), { giantMap: true, giantLayer: 40, minimap: false, mobHp: 0 });
+HUD.hudTick(pPin, ++system.currentTick);
+ok(!pinTitles.some((x) => String(x.t).includes("null")), "hudTick ignores null incomplete pinned layer instead of sending qolmapHRhnull");
+
+// A stable HUD needs a keepalive, not a duplicate every redraw. Hidden radar
+// and hidden context together have no consumer for a Zoo entity scan.
+const quiet = new World();
+quiet.id = "test:quiet";
+let queries = 0, blocks = 0;
+quiet.getEntities = () => { queries++; return []; };
+quiet.getTopmostBlock = () => { blocks++; return { typeId: "minecraft:grass_block", y: 63 }; };
+quiet.getBlock = () => { blocks++; return { typeId: "minecraft:air", isAir: true }; };
+const still = mkPlayer("quiet", quiet, 0, 0);
+const quietCfg = CFG.getCfg(still);
+Object.assign(quietCfg, { minimap: true, mapView: 1, mapSize: 0, mapZoom: 1, mapCoords: true,
+  mapEntityStyle: 0, mapContext: false, mobHp: 0, idiotMeter: false });
+const sends = [];
+still.onScreenDisplay.setTitle = (text, opts) => sends.push({ text, opts, tick: system.currentTick });
+still.getRotation = () => ({ y: 0 });
+for (let i = 0; i < 100; i++) HUD.hudTick(still, ++system.currentTick, [still]);
+const gaps = sends.slice(1).map((s, i) => s.tick - sends[i].tick).slice(1);
+ok(gaps.length >= 2 && gaps.every(g => g >= 30 && g < 45), "unchanged HUD renews before expiry without duplicate redraws");
+ok(queries === 0, "hidden radar and context skip entity queries");
+quietCfg.mapContext = true;
+still.location.x++;
+HUD.hudTick(still, ++system.currentTick, [still]);
+ok(queries === 1 && sends.at(-1).opts.subtitle.includes("1, 64, 0"), "context re-enables live threat counts and movement updates");
+still.getRotation = () => ({ y: 90 });
+system.currentTick += 15;
+quietCfg.mapView = 0;
+blocks = 0;
+HUD.hudTick(still, system.currentTick, [still]);
+ok(!blocks && sends.at(-1).opts.subtitle.includes("§c§4"), "turn coinciding with auto-view refresh remains read-free");
+ok(hud.qol_bar_tr_0 && !hud.qol_bar_tl_0 && !hud.qol_bar_bl_0 && !hud.qol_bar_br_0,
+  "map-off meter uses its sole emitted corner prefix");
+
+// Zoo cross-rib 2.5D origin stability & pale quartz facade
+const zooRibs = new World();
+zooRibs.id = "test:zoo_ribs";
+zooRibs.getTopmostBlock = ({ x, z }) => ({
+  typeId: x === 0 || z === 0 ? "minecraft:quartz_block" : "minecraft:grass_block",
+  y: x === 0 || z === 0 ? 80 : 64,
+});
+const zooPlayer = mkPlayer("zooribs", zooRibs, 0, 0);
+const zooCfg = { ...cfg, mapView: 1, mapZoom: 1, mapProjection: 0, mapPointer: 2, mapSpawn: false };
+const ribSamples = Array.from({ length: 37 }, (_, r) => Array.from({ length: 37 }, (_, c) => {
+  const rib = c === 18 || r === 18;
+  return { mat: rib ? "white_terracotta" : "grass", y: rib ? 80 : 64, water: false };
+}));
+const ribRelief = MR.paintRelief(ribSamples, 1, true);
+ok(ribRelief.lifts instanceof Int8Array &&
+   MR.liftAt(ribRelief.lifts, 10, 10, 37) === 0 &&
+   MR.liftAt(ribRelief.lifts, 18, 18, 37) === 0 &&
+   MR.liftAt(ribRelief.lifts, 18, 10, 37) <= 1,
+  "5x5 median anchor uses Int8Array lifts, keeps Zoo floor unlifted and caps 1-block thin rib lift to <=1");
+const taperCells = [32, 33, 34, 35, 36].map((r) => ribRelief.grid[r][18][1]);
+ok(taperCells.every((ch) => ch !== MA.FACES.pale[0] && ch !== MA.FACES.pale[1]),
+  "southern viewport taper on vertical quartz rib paints continuous top tiles without zebra facades");
+const isGrassTile = (ch) => {
+  const code = ch.charCodeAt(0);
+  return code >= MA.MAT_BASE.grass && code <= MA.MAT_BASE.grass + 3;
+};
+const zooFrame = settle(zooPlayer.id, () => M.renderMapHud(zooPlayer, zooCfg, M.MINI[0], "square"));
+const zooRows = zooFrame.gridText.split("\n");
+ok(zooRows[10][10] === MA.tileFor("grass") && isGrassTile(zooRows[16][10]) && isGrassTile(zooRows[19][10]) &&
+   (zooFrame.gridText.includes(MA.FACES.pale[0]) || zooFrame.gridText.includes(MA.FACES.pale[1])) &&
+   !zooFrame.gridText.includes(MA.FACES.brick[0]) && !zooFrame.gridText.includes(MA.FACES.brick[1]),
+  "Zoo quartz ribs render pale stone facades (1-row thin arch, floor open) without brick");
+
+// Swappable surface engine registry & perfected Rei 2D Satellite
+ok(ME.SURFACE_ENGINES.length === 2 && ME.SURFACE_ENGINES[0].id === "relief" && ME.SURFACE_ENGINES[1].id === "rei2d" &&
+   ME.resolveSurfaceEngine({ mapProjection: 0, mapZoom: 1 }, "minecraft:overworld").id === "relief" &&
+   ME.resolveSurfaceEngine({ mapProjection: 1, mapZoom: 1 }, "minecraft:overworld").id === "rei2d" &&
+   ME.resolveSurfaceEngine({ mapProjection: 0, mapZoom: 3 }, "minecraft:overworld").id === "rei2d" &&
+   ME.resolveSurfaceEngine({ mapProjection: 0, mapZoom: 1 }, "minecraft:nether").id === "rei2d",
+  "engine registry switches relief/rei2d and falls back to rei2d at 3x-4x and Nether");
+const reiSamples = Array.from({ length: 7 }, () => Array.from({ length: 7 }, () => ({ mat: "grass", y: 64, water: false })));
+reiSamples[1][2] = { mat: "grass", y: 65, water: false }; // 1-block rise vs N/W
+reiSamples[0][4] = { mat: "grass", y: 65, water: false }; // 1-block terrace step above [1][4]
+reiSamples[1][4] = { mat: "grass", y: 64, water: false }; // 1-block drop from N only (slope -1 -> shade 2)
+reiSamples[2][2] = { mat: "grass", y: 63, water: false }; // recessed pit (dn=-1, dw=-1 -> shade 3)
+reiSamples[4][4] = { mat: "roof_red", y: 68, water: false }; // steep roof rim (drop-off S/E)
+reiSamples[5][4] = { mat: "grass", y: 64, water: false };
+reiSamples[4][5] = { mat: "grass", y: 64, water: false };
+// Equal-depth water: open vs next to +2 NW bank
+reiSamples[1][5] = { mat: "stone", y: 64, water: true, depth: 2 };
+reiSamples[5][1] = { mat: "grass", y: 67, water: false };
+reiSamples[5][2] = { mat: "stone", y: 64, water: true, depth: 2 };
+const reiRes = ME.paintRei2D(reiSamples, 1);
+ok(reiRes.lifts.length === 0 &&
+   reiRes.grid[1][2][1] === MA.tileFor("grass", 0) &&
+   reiRes.grid[1][4][1] === MA.tileFor("grass", 2) &&
+   reiRes.grid[2][2][1] === MA.tileFor("grass", 3) &&
+   reiRes.grid[4][4][1] === MA.tileFor("roof_red", 0) &&
+   reiRes.grid[5][2][1] === MA.WATER_TILES[2] &&
+   reiRes.grid[1][5][1] === MA.WATER_TILES[1],
+  "Rei 2D gives 1-block terrace hillshade, sunlit drop-off rims, bank water shadows & zero lifts");
+
+// 256/256 E2 atlas Diorama tiles (waterfall, lavafall, canopy trunk), Contact AO & Rei 2D Pro contours
+ok(MA.DIORAMA?.waterfall === "\uE2FD" && MA.DIORAMA?.lavafall === "\uE2FE" && MA.DIORAMA?.trunk === "\uE2FF" && colored >= 171,
+  `glyph_E2.png fills 256/256 slots with DIORAMA waterfall/lavafall/trunk tiles (colored=${colored})`);
+const dioSamples = Array.from({ length: 13 }, () => Array.from({ length: 13 }, () => ({ mat: "grass", y: 64, water: false })));
+// Waterfall drop (y=72 -> 64)
+dioSamples[3][2] = { mat: "sand", y: 72, water: true, depth: 2 };
+dioSamples[4][2] = { mat: "sand", y: 72, water: true, depth: 2 };
+dioSamples[5][2] = { mat: "sand", y: 64, water: true, depth: 3 };
+// Lavafall drop (y=72 -> 64)
+dioSamples[3][5] = { mat: "lava", y: 72, water: false };
+dioSamples[4][5] = { mat: "lava", y: 72, water: false };
+dioSamples[5][5] = { mat: "lava", y: 64, water: false };
+// Tall tree canopy drop (y=71 -> 64)
+dioSamples[3][8] = { mat: "leaves_oak", y: 71, water: false };
+dioSamples[4][8] = { mat: "leaves_oak", y: 71, water: false };
+// Wide stone cliff casting Contact AO onto flat grass directly south
+for (let c = 9; c <= 11; c++) {
+  dioSamples[3][c] = { mat: "stone", y: 74, water: false };
+  dioSamples[4][c] = { mat: "stone", y: 74, water: false };
+}
+const dioRes = MR.paintRelief(dioSamples, 1, true);
+const dioFlat = dioRes.grid.map((r) => r.map((cell) => cell[1]).join("")).join("");
+const aoCellCode = dioRes.grid[5][10][1].charCodeAt(0) - MA.MAT_BASE.grass;
+ok(dioFlat.includes(MA.DIORAMA.waterfall) && dioFlat.includes(MA.DIORAMA.lavafall) && dioFlat.includes(MA.DIORAMA.trunk) &&
+   aoCellCode >= 2 && aoCellCode <= 3,
+  `2.5D Diorama renders waterfall, lavafall, canopy trunk & south Contact AO (shade=${aoCellCode})`);
+
+// Rei 2D Pro: 8-block elevation contour, direct-south overhang shadow & NW bridge/cliff shadow on water
+const proSamples = Array.from({ length: 7 }, () => Array.from({ length: 7 }, () => ({ mat: "grass", y: 71, water: false })));
+proSamples[1][1] = { mat: "grass", y: 72, water: false }; // band 9 (> north/west band 8) -> contour shade 0
+proSamples[2][3] = { mat: "stone", y: 74, water: false };
+proSamples[3][3] = { mat: "grass", y: 70, water: false }; // direct-south overhang dn=-4 -> shade >= 2
+proSamples[2][4] = { mat: "wood_oak", y: 75, water: false };
+proSamples[3][5] = { mat: "sand", y: 71, water: true, depth: 2 }; // NW bridge c1 is +4 -> darkened water idx 3
+const proRes = ME.paintRei2D(proSamples, 1);
+ok(proRes.grid[1][1][1] === MA.tileFor("grass", 0) &&
+   proRes.grid[3][3][1].charCodeAt(0) - MA.MAT_BASE.grass >= 2 &&
+   proRes.grid[3][5][1] === MA.WATER_TILES[3],
+  "Rei 2D Pro renders 8-block topographic contours, direct-south overhang shadow & NW cast shadow on water");
+
+// 0-read live engine swap in hudTick (Surface mode avoids auto-view overhead probe)
+quietCfg.mapView = 1;
+quietCfg.mapProjection = 1;
+blocks = 0;
+HUD.hudTick(still, ++system.currentTick, [still]);
+ok(!blocks && sends.at(-1).opts.subtitle.includes("Rei 2D"), "engine swap to Rei 2D is instant and read-free");
+quietCfg.mapProjection = 0;
+blocks = 0;
+HUD.hudTick(still, ++system.currentTick, [still]);
+ok(!blocks && sends.at(-1).opts.subtitle.includes("2.5D"), "engine swap back to 2.5D is instant and read-free");
+
+// Zoo 2-step glass-dome descent (even/odd drop parity + 1-block short grass)
+const dome = new World();
+dome.id = "test:zoo_dome";
+let domeReads = 0;
+dome.base = (x, y, z) => {
+  if (x === 0 && z === 0) return y === 82 ? "minecraft:glass" : y > 64 ? "minecraft:air" : y === 64 ? "minecraft:grass_block" : "minecraft:stone";
+  if (x === 1 && z === 0) return y === 82 ? "minecraft:glass" : y > 65 ? "minecraft:air" : y === 65 ? "minecraft:grass_block" : "minecraft:stone";
+  if (x === 2 && z === 0) return y === 65 ? "minecraft:short_grass" : y === 64 ? "minecraft:grass_block" : y < 64 ? "minecraft:stone" : "minecraft:air";
+  return y < 64 ? "minecraft:stone" : "minecraft:air";
+};
+const domeGetBlock = dome.getBlock.bind(dome);
+dome.getBlock = (pos) => { domeReads++; return domeGetBlock(pos); };
+dome.getTopmostBlock = ({ x, z }) => {
+  const ty = x === 2 ? 65 : 82;
+  return domeGetBlock({ x, y: ty, z });
+};
+const domeCounts = [];
+for (const colX of [0, 1, 2]) {
+  domeReads = 0;
+  const g = settle(dome, () => M.terrainGrid(dome, 65, 1, 1, colX, 0, 1));
+  domeCounts.push({ colX, reads: domeReads, grass: isGrassTile(g[0][0][1]) });
+}
+ok(domeCounts.every((d) => d.grass) && domeCounts[0].reads <= 13 && domeCounts[1].reads <= 13 && domeCounts[2].reads <= 2,
+  `2-step glass descent resolves exact grass (reads: ${domeCounts.map((d) => `${d.colX}=${d.reads}`).join(", ")})`);
 
 const diagJson = JSON.parse(PD.formatPackDiagJson(pl));
-ok(diagJson.pack === PD.PACK_VERSION && diagJson.hud && diagJson.spawns && diagJson.zoo && Array.isArray(diagJson.warns), "pack_diag JSON contains pack, hud, spawns, zoo & warns");
+const prevProj = cfg.mapProjection;
+cfg.mapProjection = 1;
+const diagRei = JSON.parse(PD.formatPackDiagJson(pl));
+cfg.mapProjection = prevProj;
+ok(diagJson.hud.engine === "relief" && diagRei.hud.engine === "rei2d" &&
+  diagJson.hud.projection === "2.5D" && diagJson.hud.shape === "Round" && diagJson.hud.frameStyle === "White HUD" &&
+  diagJson.hud.edgeTrack === true && diagJson.hud.compass === true,
+  "engine, projection, shape, frameStyle, edgeTrack & compass diagnostics");
+ok(diagJson.pack === PD.PACK_VERSION && diagJson.hud.zoom === 1 && typeof diagJson.hud.cache === "number" && diagJson.spawns && diagJson.zoo,
+  "pack_diag JSON reports the version, hud.zoom & hud.cache");
+
+// Menu dimension/zoom fallback hints & unified 2.5D Diorama label
+const netherWorld = new World();
+netherWorld.id = "minecraft:nether";
+const netherPlayer = mkPlayer("nether_menu", netherWorld, 0, 0);
+Object.assign(CFG.getCfg(netherPlayer), { minimap: true, mapView: 1, mapZoom: 1, mapProjection: 0 });
+globalThis.__shown = [];
+globalThis.__answers = [];
+MENU.openMapMenu(netherPlayer);
+await Promise.resolve();
+system.__flush();
+const nMenu = globalThis.__shown[0];
+ok(ME.SURFACE_ENGINES[0].label === "2.5D Diorama" &&
+   nMenu?.body?.includes("Rei 2D") && !nMenu?.body?.includes("2.5D") &&
+   nMenu?.buttons?.some((b) => b.includes("Open Fullmap") && b.includes("1x 2D")) &&
+   nMenu?.buttons?.some((b) => b.includes("Engine: 2.5D") && b.includes("2.5D Diorama (Rei 2D in Nether)")),
+  "Nether MAP_PAGE body, Fullmap & Engine subtitle accurately report Rei 2D / 2D fallback");
+
+const owWorld = new World();
+owWorld.id = "minecraft:overworld";
+const z3Player = mkPlayer("z3_menu", owWorld, 0, 0);
+Object.assign(CFG.getCfg(z3Player), { minimap: true, mapView: 1, mapZoom: 3, mapProjection: 0 });
+globalThis.__shown = [];
+globalThis.__answers = [];
+MENU.openMapMenu(z3Player);
+await Promise.resolve();
+system.__flush();
+const z3Menu = globalThis.__shown[0];
+ok(z3Menu?.buttons?.some((b) => b.includes("Engine: 2.5D") && b.includes("2.5D Diorama (Rei 2D at 3x)")),
+  "3x Overworld Engine subtitle accurately reports Rei 2D fallback");
 
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");
 process.exit(fails ? 1 : 0);

@@ -1,4 +1,6 @@
 // Per-player settings, stored as a JSON string in a player dynamic property.
+import { SURFACE_ENGINES } from "./map_engines.js";
+
 const DEFAULTS = {
   // Harvesting
   treeCap: true,
@@ -14,12 +16,17 @@ const DEFAULTS = {
   minimap: true,
   mapCorner: 1, // 0 top-left, 1 top-right (open corner on Android), 2 bottom-left, 3 bottom-right
   mapView: 0,   // 0 auto (sonar underground, overworld map outside), 1 overworld map, 2 sonar
-  mapShape: 0,  // 0 circle (Xaero style), 1 square
-  mapSize: 0,   // minimap size: 0 Compact 21x21, 1 Medium 29x29, 2 Large 37x37 (index into MINI in map.js)
+  mapShape: 0,  // 0 circle (Round), 1 hex (Hexagon), 2 square (Square)
+  mapFrameStyle: 0, // 0 Clean White HUD, 1 Iron & Brass, 2 Tactical Cyan, 3 Borderless
+  mapEdgeTrack: true, // clamp off-screen players & nearby threats/bosses onto the rim
+  mapCompass: true,   // animated 16-dir pixel-art brass pocket compass beside minimap
+  mapSize: 0,   // minimap size: 0 Compact 37x37, 1 Medium 45x45, 2 Large 55x55 (index into MINI in map.js)
+  mapProjection: 0, // 0 2.5D Diorama (1x-2x outside Nether), 1 always Rei 2D Satellite
+  mapZoom: 1,   // zoom stride: 1..4 blocks per map pixel
   mapPointer: 2,      // player indicator: 0 none, 1 crosshair, 2 red arrow, 3 red arrow + edge aim
-  mapEntityStyle: 1,  // 0 off, 1 mob heads (2x2 on Medium/Large, 1x1 on Compact), 2 dots
+  mapEntityStyle: 1,  // 0 off, 1 archetype icons (2x2 bosses/megafauna on >=45x45), 2 clean dots
   mapContext: true,   // show mode badge, threat count, and closest marker distance under coords
-  giantMap: false,    // the Huge HUD map (75x41) replaces the minimap until switched off
+  giantMap: false,    // the Huge HUD map (81x51) replaces the minimap until switched off
   giantLayer: null,   // giant map: null = automatic, a y number = that layer pinned, "surface" = overworld map pinned
   sonarPing: true,    // leaving the crouch view sends a sonar ping (layer-by-layer sweep)
   mapSlice: true,     // crouching switches the map to a side view (sagittal slice)
@@ -82,7 +89,12 @@ export function getCfg(player) {
   delete c.zoom; // the 1:1 / 3:1 scale levels were replaced by the detail setting in 1.8.0 (which 1.9.9 replaced by mapSize)
   for (const k of ["detail", "giantSize"]) delete c[k]; // the 15/21/27 detail levels and the giant size choice were removed in 1.9.9 (minimap = Normal / Large, giant = Huge only)
   if (!(c.mapSize >= 0 && c.mapSize <= 2)) c.mapSize = 0;
-  if (!(c.mapShape >= 0 && c.mapShape <= 1)) c.mapShape = 0;
+  if (!(Number.isInteger(c.mapProjection) && c.mapProjection >= 0 && c.mapProjection < SURFACE_ENGINES.length)) c.mapProjection = 0;
+  c.mapZoom = Math.max(1, Math.min(4, Math.round(Number(c.mapZoom) || 1)));
+  if (!(c.mapShape >= 0 && c.mapShape <= 2)) c.mapShape = 0;
+  if (!(c.mapFrameStyle >= 0 && c.mapFrameStyle <= 3)) c.mapFrameStyle = 0;
+  if (typeof c.mapEdgeTrack !== "boolean") c.mapEdgeTrack = true;
+  if (typeof c.mapCompass !== "boolean") c.mapCompass = true;
   if (!(c.mapEntityStyle >= 0 && c.mapEntityStyle <= 2)) c.mapEntityStyle = 1;
   c.mapEntities = c.mapEntityStyle !== 0;
   delete c.fsView; // the fullscreen map and its view slider were removed in 1.8.6

@@ -1,6 +1,9 @@
+import { advancePlane, planeBusy } from "./map_work.js";
 import { getCfg } from "./config.js";
-import { CORNERS, renderMapHud, pickView, areaTop, miniView, contextLines, arrowIndex } from "./map.js";
+import { CORNERS, renderMapHud, pickView, areaTop, miniView, contextLines, arrowIndex, shapeName, otherPlayersInDim } from "./map.js";
+import { resolveSurfaceEngine } from "./map_engines.js";
 import { renderSonarHud, renderLayer } from "./sonar.js";
+import { mobsForget } from "./mobs.js";
 import { heightRange } from "./sidemap.js";
 import { renderSlice } from "./slice.js";
 import { targetText } from "./hp.js";
@@ -11,28 +14,37 @@ import { eventBanner, eventBannerKind, eventTimerLeft } from "./events.js";
 import { meterBar, idiotDirty, idiotFx, idiotFxLevel, idiotMsgActive } from "./idiot.js";
 import { isZooBuilding } from "./zoo.js";
 
-// Xaero-style HUD controller:
-// - Title channel: "qolmap<CORNER><sizeCode><shapeCode>" + pure grid text (or "qolmapHRh" for centered Huge Map)
-// - Subtitle channel: "qolbar<CORNER>" + coords/context pill (+ optional idiot meter & event timer)
+// Unified HUD controller (13 fixed-size panels total -> ~65% smaller HUD JSON):
+// - Title channel: "qolmap<CORNER><sizeCode>" + pure grid text (or "qolmapHRh" for centered Huge Map)
+// - Subtitle channel: "qolbar<CORNER><sizeCode>" + coords/context pill (+ optional idiot meter & event timer)
 //   plus zero-width colour-code tokens at the end:
 //     faces:   §[0-9]§[a-e]
 //     banners: §[fghijmnpqstw]§[a-e]
 //     flash:   §u§[a-e]
 //     baal:    §v§[a-e]
-//     arrow:   §a§[0-9a-f]  (16-dir red center arrow, never collides with the above)
+//     arrow:   §a§[0-9a-f]  (16-dir red center arrow)
+//     compass: §c§[0-9a-f]  (16-frame animated pixel-art pocket compass beside minimap)
+//     shape:   §e§[0-2]     (0=circ, 1=hex, 2=sq backdrop & N/S hug)
+//     bezel:   §b§[0-8]     (shape*3 + frameStyle; omitted on Borderless style 3; Huge uses 0..2)
 const ARROW_CODES = "0123456789abcdef";
 const TITLE_OPTS = { fadeInDuration: 0, stayDuration: 45, fadeOutDuration: 0 };
-const HUGE = { cols: 75, rows: 41, giant: true };
+const HUGE = { cols: 81, rows: 51, giant: true };
 
-let phase = 0;
 const fxLast = new Map();
 const flLast = new Map();
 const blLast = new Map();
 const bnLast = new Map();
 const arrowLast = new Map();
+const compassLast = new Map();
+const shapeLast = new Map();
+const bezelLast = new Map();
+const engineLast = new Map();
+const lastPos = new Map();
+const lastGridTick = new Map();
+const lastRotTick = new Map();
+const lastCtxBase = new Map();
 const lastTitle = new Map();
 const lastDiag = new Map();
-const phases = new Map();
 const lastMode = new Map();
 const shown = new Set();
 const menuOpen = new Set();
@@ -48,40 +60,65 @@ function composeBar(ctxText, player, tick, code, szCode = "0") {
   } catch (e) { warnOnce("meter", e); }
   try {
     const t = getCfg(player).eventTimer === false ? -1 : eventTimerLeft(player.id);
-    if (t >= 0) parts.push(`§8Next event §7${Math.floor(t / 1200)}:${String(Math.floor((t % 1200) / 20)).padStart(2, "0")}`);
+    if (t >= 0) parts.push(`§7Event §e${Math.floor(t / 1200)}:${String(Math.floor((t % 1200) / 20)).padStart(2, "0")}`);
   } catch (e) { warnOnce("timer-line", e); }
   if (!parts.length) return "";
   return `qolbar${code}${szCode}${parts.join("\n")}`;
 }
 
-function send(out, id, text, opts = TITLE_OPTS, bar = "") {
-  lastTitle.set(id, { text, bar });
-  const m = String(text ?? "").match(/^(qolmap[A-Z0-9a-z]{2,3}|qolmapOFF)/);
-  lastDiag.set(id, {
-    prefix: m ? m[1] : String(text ?? "").slice(0, 12),
-    titleLen: String(text ?? "").length,
-    barLen: String(bar ?? "").length,
-    arrow: arrowLast.get(id) ?? -1,
-    menuOpen: menuOpen.has(id),
-    mode: lastMode.get(id) ?? "flat",
-  });
+function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = lastDiag.get(id)?.projection) {
   const f = fxLast.get(id) ?? -1;
   const bn = bnLast.get(id) ?? -1, fl = flLast.get(id) ?? -1, bl = blLast.get(id) ?? -1;
   const ar = arrowLast.get(id) ?? -1;
-  out.setTitle(text, {
-    ...opts,
-    subtitle: `${bar}${bn >= 0 ? `\u00a7${"fghijmnpqstw"[eventBannerKind(id)] ?? "f"}\u00a7${"abcde"[bn]}` : ""}${bl >= 0 ? `\u00a7v\u00a7${"abcde"[bl]}` : ""}${fl >= 0 ? `\u00a7u\u00a7${"abcde"[fl]}` : ""}${f >= 0 ? `\u00a7${"0123456789"[Math.max(1, idiotFxLevel(id)) - 1]}\u00a7${"abcde"[f]}` : ""}${ar >= 0 ? `\u00a7a\u00a7${ARROW_CODES[ar]}` : ""}`,
+  const cp = compassLast.get(id) ?? -1;
+  const sh = shapeLast.get(id) ?? -1;
+  const bz = bezelLast.get(id) ?? -1;
+  const subtitle =
+    `${bar}` +
+    `${bn >= 0 ? `\u00a7${"fghijmnpqstw"[eventBannerKind(id)] ?? "f"}\u00a7${"abcde"[bn]}` : ""}` +
+    `${bl >= 0 ? `\u00a7v\u00a7${"abcde"[bl]}` : ""}` +
+    `${fl >= 0 ? `\u00a7u\u00a7${"abcde"[fl]}` : ""}` +
+    `${f >= 0 ? `\u00a7${"0123456789"[Math.max(1, idiotFxLevel(id)) - 1]}\u00a7${"abcde"[f]}` : ""}` +
+    `${ar >= 0 ? `\u00a7a\u00a7${ARROW_CODES[ar]}` : ""}` +
+    `${cp >= 0 ? `\u00a7c\u00a7${ARROW_CODES[cp]}` : ""}` +
+    `${sh >= 0 ? `\u00a7e\u00a7${sh}` : ""}` +
+    `${bz >= 0 ? `\u00a7b\u00a7${bz}` : ""}`;
+  const prev = lastTitle.get(id);
+  // Compare the wire payload, not just the grid: all animation tokens live
+  // in the subtitle. Short-lived blanks must never suppress a normal title.
+  if (opts === TITLE_OPTS && prev?.persistent && tick - prev.tick < 30 &&
+      prev.text === text && prev.subtitle === subtitle) return;
+  out.setTitle(text, { ...opts, subtitle });
+  lastTitle.set(id, { text, bar, subtitle, tick, persistent: opts === TITLE_OPTS });
+  lastDiag.set(id, {
+    prefix: text.slice(0, 9),
+    projection: text === "qolmapOFF" && !menuOpen.has(id) ? "Off" : projection,
+    titleLen: text.length,
+    barLen: bar.length,
+    arrow: arrowLast.get(id) ?? -1,
+    compass: compassLast.get(id) ?? -1,
+    shape: shapeLast.get(id) ?? -1,
+    bezel: bezelLast.get(id) ?? -1,
+    engine: engineLast.get(id) ?? "relief",
+    menuOpen: menuOpen.has(id),
+    mode: lastMode.get(id) ?? "flat",
   });
 }
 
 export function getHudDiag(id) {
-  return lastDiag.get(id) ?? { prefix: "none", titleLen: 0, barLen: 0, arrow: -1, menuOpen: menuOpen.has(id), mode: lastMode.get(id) ?? "flat" };
+  return lastDiag.get(id) ?? {
+    prefix: "none", titleLen: 0, barLen: 0, arrow: -1, compass: -1, shape: -1, bezel: -1,
+    engine: "relief", menuOpen: menuOpen.has(id), mode: lastMode.get(id) ?? "flat",
+  };
 }
 
 export function hudForget(id) {
-  blLast.delete(id); flLast.delete(id); bnLast.delete(id); fxLast.delete(id); arrowLast.delete(id);
-  lastTitle.delete(id); lastDiag.delete(id); phases.delete(id); lastMode.delete(id); shown.delete(id);
+  blLast.delete(id); flLast.delete(id); bnLast.delete(id); fxLast.delete(id);
+  arrowLast.delete(id); compassLast.delete(id); shapeLast.delete(id); bezelLast.delete(id); engineLast.delete(id);
+  lastPos.delete(id); lastGridTick.delete(id); lastRotTick.delete(id); lastCtxBase.delete(id);
+  lastTitle.delete(id); lastDiag.delete(id); lastMode.delete(id); shown.delete(id);
   menuOpen.delete(id); crouch.delete(id); pings.delete(id);
+  mobsForget(id);
 }
 
 export function setMenuOpen(id, on) {
@@ -89,9 +126,26 @@ export function setMenuOpen(id, on) {
   else { menuOpen.delete(id); lastMode.delete(id); }
 }
 
-function blank(out, cfg, id) {
+function clearMapTokens(id) {
   arrowLast.set(id, -1);
-  try { send(out, id, `qolmapOFF`, { fadeInDuration: 0, stayDuration: 1, fadeOutDuration: 0 }, ""); } catch {}
+  compassLast.set(id, -1);
+  shapeLast.set(id, -1);
+  bezelLast.set(id, -1);
+}
+
+function setMapTokens(id, cfg, giant, isSlice, shapeIdx, curArrow) {
+  const showArrow = !isSlice && (cfg.mapPointer ?? 2) >= 2;
+  const showCompass = !isSlice && !giant && cfg.mapCompass !== false;
+  const style = cfg.mapFrameStyle ?? 0;
+  arrowLast.set(id, showArrow ? curArrow : -1);
+  compassLast.set(id, showCompass ? curArrow : -1);
+  shapeLast.set(id, giant ? -1 : shapeIdx);
+  bezelLast.set(id, style >= 3 ? -1 : (giant ? style : shapeIdx * 3 + style));
+}
+
+function blank(out, tick, id) {
+  clearMapTokens(id);
+  try { send(out, id, tick, "qolmapOFF", { fadeInDuration: 0, stayDuration: 1, fadeOutDuration: 0 }, ""); } catch {}
 }
 
 // ---- Sonar ping
@@ -100,46 +154,70 @@ const NEAR_FRAMES_TICKS = 60;
 const TAP_TICKS = 10;
 const LONG_TICKS = 40;
 
-function startPing(player, cfg, tick, held, view, giant) {
+function startPing(player, tick, held, giant) {
   const [minY, worldMax] = heightRange(player.dimension);
   const py = Math.floor(player.location.y);
-  let layers = [];
+  const layers = [];
   let interval = 1;
   if (held <= TAP_TICKS) {
     const top = Math.min(worldMax - 1, py + NEAR_RANGE), bottom = Math.max(minY, py - NEAR_RANGE);
     for (let y = top; y >= bottom; y--) layers.push(y);
     interval = Math.max(1, Math.round(NEAR_FRAMES_TICKS / layers.length));
   } else {
-    const { cols, rows } = view;
-    const top = Math.min(worldMax - 1, (areaTop(player, cols, rows, minY) ?? py) + 1);
-    for (let y = top; y >= minY; y--) layers.push(y);
     interval = giant ? 3 : 1;
   }
-  pings.set(player.id, { layers, i: 0, next: tick, interval, giant: !!giant });
+  pings.set(player.id, { layers, i: 0, next: tick, interval, giant: !!giant, minY, worldMax,
+    dim: player.dimension.id, x: Math.floor(player.location.x), z: Math.floor(player.location.z) });
 }
 
 function mapPrefixAndShape(cfg, giant) {
-  if (giant) return { prefix: "qolmapHRh", shape: "square", code: "TR" };
+  if (giant) return { prefix: "qolmapHRh", shape: "square", shapeIdx: 2, code: "TR" };
   const code = CORNERS[cfg.mapCorner ?? 1] ?? "TR";
   const view = miniView(cfg);
-  const shapeCode = cfg.mapShape === 1 ? "q" : "o";
-  const shape = cfg.mapShape === 1 ? "square" : "circle";
-  return { prefix: `qolmap${code}${view.code}${shapeCode}`, shape, code };
+  const s = cfg.mapShape ?? 0;
+  return { prefix: `qolmap${code}${view.code}`, shape: shapeName(s), shapeIdx: s, code };
 }
 
-function pingTick(player, cfg, tick, view, out) {
+function pingTick(player, cfg, tick, view, out, roster) {
   const pg = pings.get(player.id);
   if (!pg) return false;
-  if (player.isSneaking) { pings.delete(player.id); return false; }
+  if (player.isSneaking || pg.dim !== player.dimension.id || pg.giant !== !!cfg.giantMap ||
+      !(cfg.minimap || cfg.giantMap) || cfg.sonarPing === false ||
+      pg.x !== Math.floor(player.location.x) || pg.z !== Math.floor(player.location.z)) {
+    pings.delete(player.id);
+    lastMode.delete(player.id);
+    return false;
+  }
   if (tick >= pg.next) {
-    const y = pg.layers[pg.i++];
     try {
-      const { prefix, shape, code } = mapPrefixAndShape(cfg, pg.giant);
+      if (!pg.layers.length) {
+        const highest = areaTop(player, view.cols, view.rows, pg.minY);
+        if (highest === null) {
+          if (tick - (lastTitle.get(player.id)?.tick ?? tick) >= 30) {
+            const lt = lastTitle.get(player.id);
+            if (lt) send(out, player.id, tick, lt.text, TITLE_OPTS, lt.bar);
+          }
+          return true;
+        }
+        const top = Math.min(pg.worldMax - 1, (highest ?? Math.floor(player.location.y)) + 1);
+        for (let y = top; y >= pg.minY; y--) pg.layers.push(y);
+      }
+      const y = pg.layers[pg.i];
+      const { prefix, shape, shapeIdx, code } = mapPrefixAndShape(cfg, pg.giant);
       const grid = renderLayer(player, cfg, y, view, "Ping", shape);
-      arrowLast.set(player.id, (cfg.mapPointer ?? 2) >= 2 ? arrowIndex(player) : -1);
-      const ctx = contextLines(player, cfg, `§bPing y${y}`, 0);
-      const bar = composeBar(ctx, player, tick, code, pg.giant ? "0" : miniView(cfg).code);
-      send(out, player.id, `${prefix}${grid}`, TITLE_OPTS, bar);
+      if (grid === null) return true;
+      pg.i++;
+      const py = Math.floor(player.location.y);
+      const curArrow = arrowIndex(player);
+      const showPtr = (y === py || y === py + 1) && (cfg.mapPointer ?? 2) >= 2;
+      setMapTokens(player.id, cfg, pg.giant, !showPtr && !pg.giant && (cfg.mapCompass === false), shapeIdx, curArrow);
+      if (!showPtr) arrowLast.set(player.id, -1);
+      if (!pg.giant && cfg.mapCompass !== false) compassLast.set(player.id, curArrow);
+      const ctx = contextLines(player, cfg, `§bPing y${y}`, 0, null, roster && otherPlayersInDim(player, roster));
+      const bar = composeBar(ctx, player, tick, pg.giant ? "HR" : code, pg.giant ? "h" : miniView(cfg).code);
+      send(out, player.id, tick, `${prefix}${grid}`, TITLE_OPTS, bar, "Ping");
+      lastGridTick.set(player.id, tick);
+      lastRotTick.set(player.id, tick);
     } catch (e) { warnOnce("ping", e); pings.delete(player.id); return false; }
     pg.next = tick + pg.interval;
     if (pg.i >= pg.layers.length) { pings.delete(player.id); lastMode.delete(player.id); }
@@ -147,96 +225,158 @@ function pingTick(player, cfg, tick, view, out) {
   return true;
 }
 
-export function hudTick(player, tick) {
-  let ph = phases.get(player.id);
-  if (ph === undefined) { ph = phase++ % 10; phases.set(player.id, ph); }
+export function hudTick(player, tick, roster) {
+  const id = player.id;
   const cfg = getCfg(player);
   const giant = !!cfg.giantMap;
-  const mode = cfg.mapSlice !== false && player.isSneaking ? "slice" : "flat";
+  const isSlice = cfg.mapSlice !== false && player.isSneaking;
+  const mode = isSlice ? "slice" : "flat";
   const view = giant ? HUGE : miniView(cfg);
   const out = player.onScreenDisplay;
 
   const fx = idiotFx(player, tick);
-  const bn = eventBanner(player.id, tick), fl = flashStep(player.id, tick), bl = baalStep(player.id, tick);
-  if (fx !== (fxLast.get(player.id) ?? -1) || bn !== (bnLast.get(player.id) ?? -1) || fl !== (flLast.get(player.id) ?? -1) || bl !== (blLast.get(player.id) ?? -1)) {
-    blLast.set(player.id, bl);
-    fxLast.set(player.id, fx);
-    bnLast.set(player.id, bn);
-    flLast.set(player.id, fl);
-    if (!menuOpen.has(player.id)) {
+  const bn = eventBanner(id, tick), fl = flashStep(id, tick), bl = baalStep(id, tick);
+  if (fx !== (fxLast.get(id) ?? -1) || bn !== (bnLast.get(id) ?? -1) || fl !== (flLast.get(id) ?? -1) || bl !== (blLast.get(id) ?? -1)) {
+    blLast.set(id, bl);
+    fxLast.set(id, fx);
+    bnLast.set(id, bn);
+    flLast.set(id, fl);
+    if (!menuOpen.has(id)) {
       try {
-        const lt = lastTitle.get(player.id);
-        send(out, player.id, lt?.text ?? "qolmapOFF", TITLE_OPTS, lt?.bar ?? "");
+        const lt = lastTitle.get(id);
+        send(out, id, tick, lt?.text ?? "qolmapOFF", TITLE_OPTS, lt?.bar ?? "");
       } catch {}
     }
-  } else if (bl >= 0 && tick % 30 === 0 && !menuOpen.has(player.id)) {
+  } else if (bl >= 0 && tick - (lastTitle.get(id)?.tick ?? -999) >= 30 && !menuOpen.has(id)) {
     try {
-      const lt = lastTitle.get(player.id);
-      send(out, player.id, lt?.text ?? "qolmapOFF", TITLE_OPTS, lt?.bar ?? "");
+      const lt = lastTitle.get(id);
+      send(out, id, tick, lt?.text ?? "qolmapOFF", TITLE_OPTS, lt?.bar ?? "");
     } catch {}
   }
 
-  const cr = crouch.get(player.id) ?? { on: false, since: tick };
-  if (player.isSneaking && !cr.on) { cr.on = true; cr.since = tick; pings.delete(player.id); }
+  const cr = crouch.get(id) ?? { on: false, since: tick };
+  if (player.isSneaking && !cr.on) { cr.on = true; cr.since = tick; pings.delete(id); }
   else if (!player.isSneaking && cr.on) {
     cr.on = false;
     try {
-      if (cfg.sonarPing !== false && (cfg.minimap || giant) && !menuOpen.has(player.id) && tick - cr.since <= LONG_TICKS && cfg.giantLayer == null && pickView(player, cfg) === "sonar") {
-        startPing(player, cfg, tick, tick - cr.since, view, giant);
+      if (cfg.sonarPing !== false && (cfg.minimap || giant) && !menuOpen.has(id) && tick - cr.since <= LONG_TICKS && cfg.giantLayer == null && pickView(player, cfg) === "sonar") {
+        startPing(player, tick, tick - cr.since, giant);
       }
     } catch (e) { warnOnce("ping-start", e); }
   }
-  crouch.set(player.id, cr);
+  crouch.set(id, cr);
 
   // Never overwrite Zoo build progress actionbar with Mob HP text.
-  if (cfg.mobHp && !idiotMsgActive(player.id) && !isZooBuilding()) {
+  if (cfg.mobHp && !idiotMsgActive(id) && !isZooBuilding()) {
     const t = targetText(player, cfg.mobHp === 2);
     if (t) out.setActionBar(t);
   }
 
-  const pg0 = pings.get(player.id);
-  if (pg0?.giant && (menuOpen.has(player.id) || !cfg.giantMap)) pings.delete(player.id);
-  if (menuOpen.has(player.id)) {
-    if (shown.delete(player.id)) blank(out, cfg, player.id);
+  const pg0 = pings.get(id);
+  if (pg0 && menuOpen.has(id)) pings.delete(id);
+  if (menuOpen.has(id)) {
+    if (shown.delete(id)) blank(out, tick, id);
     return;
   }
-  if (pingTick(player, cfg, tick, view, out)) return;
-
-  const period = giant ? 30 : 10;
-  if ((tick + ph) % period !== 0 && lastMode.get(player.id) === mode && !idiotDirty(player.id)) return;
-  lastMode.set(player.id, mode);
+  if (pingTick(player, cfg, tick, view, out, roster)) return;
 
   if (!(cfg.minimap || giant)) {
-    arrowLast.set(player.id, -1);
+    lastMode.set(id, mode);
+    if (shapeLast.get(id) !== -1 || arrowLast.get(id) !== -1 || bezelLast.get(id) !== -1) clearMapTokens(id);
     const bar = composeBar("", player, tick, "TR", "0");
     if (bar) {
-      shown.add(player.id);
-      try { send(out, player.id, "qolmapOFF", TITLE_OPTS, bar); } catch {}
-    } else if (shown.delete(player.id)) {
-      blank(out, cfg, player.id);
+      shown.add(id);
+      try { send(out, id, tick, "qolmapOFF", TITLE_OPTS, bar); } catch {}
+    } else if (shown.delete(id)) {
+      blank(out, tick, id);
     }
     return;
   }
 
-  shown.add(player.id);
-  try {
-    const pin = giant && mode === "flat" ? cfg.giantLayer : null;
-    const isSlice = mode === "slice";
-    const info = mapPrefixAndShape(cfg, giant);
-    const shape = isSlice ? "square" : info.shape;
-    const prefix = isSlice && !giant ? `qolmap${info.code}${miniView(cfg).code}q` : info.prefix;
+  // Dual-speed responsive scheduler:
+  //   Priority 1: live full map update within 2 ticks of moving, 4 ticks while filling cold tiles, or 15/30 ticks stationary.
+  //   Priority 2: zero-read arrow + animated compass + facing update within 2 ticks of turning!
+  const loc = player.location;
+  const px = Math.floor(loc.x), py = Math.floor(loc.y), pz = Math.floor(loc.z);
+  const dimId = player.dimension?.id ?? "";
+  const lp = lastPos.get(id);
+  const moved = !lp || lp.x !== px || lp.z !== pz || lp.dim !== dimId || Math.abs(lp.y - py) >= 2;
+  const curArrow = arrowIndex(player);
+  const prevGrid = lastGridTick.get(id) ?? -999;
+  const prevRot = lastRotTick.get(id) ?? -999;
+  const activeShapeIdx = isSlice || giant ? 2 : (cfg.mapShape ?? 0);
+  const activeStyle = cfg.mapFrameStyle ?? 0;
+  const activeEngine = resolveSurfaceEngine(cfg, dimId).id;
+  const wantBezel = activeStyle >= 3 ? -1 : (giant ? activeStyle : activeShapeIdx * 3 + activeStyle);
+  const visualChanged = (shapeLast.get(id) ?? -1) !== (giant ? -1 : activeShapeIdx) ||
+    (bezelLast.get(id) ?? -1) !== wantBezel ||
+    (engineLast.get(id) ?? "") !== activeEngine ||
+    ((compassLast.get(id) ?? -1) >= 0) !== (!isSlice && !giant && cfg.mapCompass !== false);
+  const wantArrow = !isSlice && (cfg.mapPointer ?? 2) >= 2 ? curArrow : -1;
+  const wantCompass = !isSlice && !giant && cfg.mapCompass !== false ? curArrow : -1;
+  const turned = wantArrow !== (arrowLast.get(id) ?? -1) || wantCompass !== (compassLast.get(id) ?? -1);
 
+  const modeChanged = lastMode.get(id) !== mode;
+  const dirtyIdiot = idiotDirty(id);
+  const rotationDue = !isSlice && turned && tick - prevRot >= 2;
+  const needFull = modeChanged || visualChanged ||
+    (moved && tick - prevGrid >= 2) ||
+    (!rotationDue && ((planeBusy(id) && tick - prevGrid >= 4) ||
+      tick - prevGrid >= (giant ? 30 : 15)));
+
+  if (!needFull) {
+    const lt = lastTitle.get(id);
+    if ((dirtyIdiot || rotationDue) && lt) {
+      const info = mapPrefixAndShape(cfg, giant);
+      const ctxBase = lastCtxBase.get(id) ?? { modeLabel: "", hostiles: 0, detector: null };
+      if (!isSlice) setMapTokens(id, cfg, giant, false, info.shapeIdx, curArrow);
+      const ctx = contextLines(player, cfg, ctxBase.modeLabel, ctxBase.hostiles, ctxBase.detector, roster && otherPlayersInDim(player, roster));
+      const bar = composeBar(ctx, player, tick, giant ? "HR" : info.code, giant ? "h" : miniView(cfg).code);
+      try {
+        send(out, id, tick, lt.text, TITLE_OPTS, bar);
+        if (!isSlice && turned) lastRotTick.set(id, tick);
+      } catch (e) { warnOnce("map-rot", e); }
+    } else {
+      advancePlane(id);
+      // A late subtitle change can shift the keepalive off the grid cadence.
+      if (lt?.persistent && tick - lt.tick >= 30) {
+        try { send(out, id, tick, lt.text, TITLE_OPTS, lt.bar); } catch {}
+      }
+    }
+    return;
+  }
+
+  lastMode.set(id, mode);
+  shown.add(id);
+  try {
+    const info = mapPrefixAndShape(cfg, giant);
+    const pin = giant && mode === "flat" ? cfg.giantLayer : null;
+    const shape = isSlice ? "square" : info.shape;
+
+    const needCount = cfg.mapContext !== false;
+    const radar = !isSlice && typeof pin !== "number" && (cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1)) > 0;
+    const others = needCount || radar ? otherPlayersInDim(player, roster) : undefined;
     let res;
     if (isSlice) res = { gridText: renderSlice(player, cfg, view), hostiles: 0, modeLabel: "§6Slice" };
-    else if (typeof pin === "number") res = { gridText: renderLayer(player, cfg, pin, view, "Layer", shape), hostiles: 0, modeLabel: `§bLayer y${pin}` };
-    else if (pin === "surface") res = renderMapHud(player, cfg, view, shape);
-    else res = pickView(player, cfg) === "sonar" ? renderSonarHud(player, cfg, tick, view, shape) : renderMapHud(player, cfg, view, shape);
+    else if (typeof pin === "number") {
+      const grid = renderLayer(player, cfg, pin, view, "Layer", shape);
+      if (grid === null) return;
+      res = { gridText: grid, hostiles: 0, modeLabel: `§bLayer y${pin}` };
+    } else if (pin !== "surface" && pickView(player, cfg) === "sonar") {
+      res = renderSonarHud(player, cfg, tick, view, shape, others, needCount);
+    } else {
+      res = renderMapHud(player, cfg, view, shape, others, needCount);
+    }
 
-    const showArrow = !isSlice && (cfg.mapPointer ?? 2) >= 2;
-    arrowLast.set(player.id, showArrow ? arrowIndex(player) : -1);
+    setMapTokens(id, cfg, giant, isSlice, activeShapeIdx, curArrow);
+    engineLast.set(id, activeEngine);
+    lastPos.set(id, { x: px, y: py, z: pz, dim: dimId });
+    lastGridTick.set(id, tick);
+    lastRotTick.set(id, tick);
+    lastCtxBase.set(id, { modeLabel: res.modeLabel, hostiles: res.hostiles, detector: res.detector });
 
-    const ctx = contextLines(player, cfg, res.modeLabel, res.hostiles);
-    const bar = composeBar(ctx, player, tick, giant ? "TR" : info.code, giant ? "0" : miniView(cfg).code);
-    send(out, player.id, `${prefix}${res.gridText}`, TITLE_OPTS, bar);
+    const ctx = contextLines(player, cfg, res.modeLabel, res.hostiles, res.detector, others);
+    const bar = composeBar(ctx, player, tick, giant ? "HR" : info.code, giant ? "h" : miniView(cfg).code);
+    send(out, id, tick, `${info.prefix}${res.gridText}`, TITLE_OPTS, bar, res.projection ?? (isSlice ? "Slice" : typeof pin === "number" ? "Layer" : "Scanner"));
   } catch (e) { warnOnce("map", e); }
 }

@@ -1,50 +1,46 @@
-import { system } from "@minecraft/server";
-import { miniView, frame, footerLine, waterShade, stampPlayer, maskCircle, gridToText, PX, ORE_UP, ORE_DN } from "./map.js";
-import { nearbyMobs, drawMobIcons, countHostiles } from "./mobs.js";
-import { warnOnce, isPassThrough } from "./util.js";
+import { tileCell } from "./map_relief.js";
+import { samplePlane, forgetPlane } from "./map_work.js";
+import { miniView, bearingText, stampPlayer, maskShape, insideShape, shapeName, otherPlayersInDim, radarMobs, gridToText } from "./map.js";
+import { drawMobIcons, countHostiles } from "./mobs.js";
+import { isPassThrough } from "./util.js";
+import { SONAR } from "./map_atlas.js";
 
-// Sonar view. Bedrock scripts can't change how the world is rendered, so this is a HUD map.
-//
-// 1) The slice. Every cell is a column of four blocks around you:
-//        ceiling  (feet + 2)   <- what would fall on your head
-//        head     (feet + 1)
-//        body     (feet)
-//        floor    (feet - 1)   <- what you would step into
-//    Lava, water and voids in those four override solid blocks, so a cell tells you what happens if you
-//    tunnel/walk into it:
-//        dark red = lava in the column         blue  = water in the column
-//        black = void: open air at body or head height, or a floor that drops away (3+ open blocks)
-//        gray  = solid rock
-//    Hazards are checked exactly, at 1 block per cell.
-//
-// 2) Ores. A background job scans the 4 block layers of the slice plus 4 layers above and 4 below them (dy -5..+6
-//    around your feet) every few seconds and draws each ore, coloured by tier (the same colours the side view uses):
-//        white = common (coal, copper, lapis, redstone, nether quartz, nether gold)
-//        gold  = iron, gold, emerald
-//        pink  = diamond, ancient debris
-//    Depth is shown by the SHAPE of the cell, not by shading (1.9.0): a full block = in the 4 layers of the slice
-//    (floor, body, head, ceiling), an upper half block = 3-6 blocks ABOVE them, a lower half block = 3-6 blocks BELOW.
-//    The half blocks only keep their colour; the other half of the cell shows what is behind the HUD.
-const BELOW = -5, ABOVE = 6; // ore scan layers around your feet: floor is -1, ceiling +2
-const RESCAN = 40;  // ticks between ore scans (200 for the giant map)
-const VOID_DEPTH = 3; // floor open and this many open blocks in a row below you = a drop (void)
+// Terraria-style Underground Scanner (glyph_E2.png true-color tiles):
+//   - Cyan-rimmed cave walls (`wall_edge`) outline tunnels & caverns against muted charcoal rock (`wall_deep`)
+//   - Dark indigo walkable cave floors (`open_level`), steps (`open_step`), abyssal drops (`void_drop`)
+//   - 7 Spelunker ore classes x 3 height shapes (`level`, `above`, `below`)
+//   - Dungeon/treasure POIs: chest, spawner, portal
+//   - Metal Detector readout returning the highest-value nearby ore or POI with distance, bearing & ▲/▼/• arrow.
+const BELOW = -5, ABOVE = 6;
+const RESCAN = 40;
+const VOID_DEPTH = 3;
 
-// Ore colour per tier. Every cell is a glyph of the same width as a full block, so the grid keeps a constant width.
+// Legacy exports kept intact for sidemap.js
 export const TIER_COLOR = ["§f", "§p", "§d"];
 const GLYPH_UP = "▀", GLYPH_DOWN = "▄", GLYPH_LEVEL = "█";
 
-const COLORS = {
-  solid: ["§7", PX, false],
-  void: ["§0", PX, false],
-  lava: ["§4", PX, true],
-  unknown: ["§8", PX, false],
+const ORE_META = [
+  { name: "Diamond",  color: "§b", icon: "◆", priority: 100 }, // 0
+  { name: "Debris",   color: "§d", icon: "◆", priority: 105 }, // 1
+  { name: "Emerald",  color: "§a", icon: "◆", priority: 90 },  // 2
+  { name: "Gold",     color: "§6", icon: "●", priority: 70 },  // 3
+  { name: "Iron",     color: "§p", icon: "●", priority: 50 },  // 4
+  { name: "Redstone", color: "§c", icon: "●", priority: 40 },  // 5
+  { name: "Ore",      color: "§f", icon: "·", priority: 20 },  // 6
+];
+const POI_META = {
+  chest:   { name: "Chest",   color: "§e", icon: "■", priority: 110 },
+  spawner: { name: "Spawner", color: "§5", icon: "✦", priority: 115 },
+  portal:  { name: "Portal",  color: "§d", icon: "◈", priority: 120 },
 };
 
-const S = 0, O = 1, WATER = 2, LAVA = 3, UNK = 4;
-// Plants that grow under water are part of the water column (their blocks are not "liquid" to the API).
+const S = 0, O = 1, STEP = 2, VOID = 3, WATER = 4, LAVA = 5, UNK = 6;
+const UNKNOWN_CELL = { k: UNK };
 const WET = /kelp|seagrass|bubble_column/;
 const tierCache = new Map();
-const state = new Map(); // playerId -> { key, hits, scanning, last }
+const clsCache = new Map();
+const poiCache = new Map();
+
 
 function kind(b) {
   if (!b) return UNK;
@@ -58,7 +54,7 @@ function kind(b) {
 export function oreTier(id) {
   let t = tierCache.get(id);
   if (t !== undefined) return t;
-  const s = id.replace("minecraft:", "");
+  const s = String(id ?? "").replace("minecraft:", "");
   if (/(^|_)diamond_ore$|ancient_debris$/.test(s)) t = 2;
   else if (/nether_gold_ore$|quartz_ore$/.test(s)) t = 0;
   else if (/(^|_)(iron|gold|emerald)_ore$/.test(s)) t = 1;
@@ -68,99 +64,117 @@ export function oreTier(id) {
   return t;
 }
 
-// Depth of the WHOLE water column through (x, y, z): contiguous water counted up and down from the cell that
-// was hit, whichever of the four layers it was (kelp / seagrass count as water). The shade stops changing at 7+
-// (dark blue), so counting stops there too: that keeps it to about 14 reads per cell however deep the lake is.
-function waterCell(dim, x, y, z) {
-  const isWater = (yy) => {
-    try { const b = dim.getBlock({ x, y: yy, z }); return !!b && ((b.isLiquid && !/lava/.test(b.typeId)) || WET.test(b.typeId)); } catch { return false; }
-  };
-  let n = 1;
-  for (let yy = y + 1; n < 7 && isWater(yy); yy++) n++;
-  for (let yy = y - 1; n < 7 && isWater(yy); yy--) n++;
-  return [waterShade(n), PX, true];
+export function oreClass(id) {
+  let c = clsCache.get(id);
+  if (c !== undefined) return c;
+  const s = String(id ?? "").replace("minecraft:", "");
+  if (/(^|_)diamond_ore$/.test(s)) c = 0;
+  else if (/ancient_debris$/.test(s)) c = 1;
+  else if (/(^|_)emerald_ore$/.test(s)) c = 2;
+  else if (/(^|_)(gold|nether_gold)_ore$/.test(s)) c = 3;
+  else if (/(^|_)(iron|copper)_ore$/.test(s)) c = 4;
+  else if (/(^|_)redstone_ore$/.test(s)) c = 5;
+  else if (/_ore$/.test(s)) c = 6;
+  else c = -1;
+  clsCache.set(id, c);
+  return c;
 }
 
-// One map cell. full=false is the old single-layer slice (body height only).
-function sonarCell(dim, x, y, z, full) {
-  const at = (dy) => { try { return kind(dim.getBlock({ x, y: y + dy, z })); } catch { return UNK; } };
-  const body = at(0);
-  if (body === UNK) return COLORS.unknown;
-  if (!full) return body === LAVA ? COLORS.lava : body === WATER ? waterCell(dim, x, y, z) : body === O ? COLORS.void : COLORS.solid;
-
-  const ceil = at(2), head = at(1), floor = at(-1);
-  if (ceil === LAVA || head === LAVA || body === LAVA || floor === LAVA) return COLORS.lava;
-  if (ceil === WATER) return waterCell(dim, x, y + 2, z);
-  if (head === WATER) return waterCell(dim, x, y + 1, z);
-  if (body === WATER) return waterCell(dim, x, y, z);
-  if (floor === WATER) return waterCell(dim, x, y - 1, z);
-
-  // Floor is open: look down. Stop at the first solid block (a short step is harmless); a liquid
-  // underneath is the hazard; three open blocks in a row is a void.
-  if (floor === O) {
-    let open = 1;
-    for (let d = 2; d <= VOID_DEPTH; d++) {
-      const k = at(-d);
-      if (k === LAVA) return COLORS.lava;
-      if (k === WATER) return waterCell(dim, x, y - d, z);
-      if (k === S) { open = 0; break; }
-      open++;
-    }
-    if (open >= VOID_DEPTH) return COLORS.void;
+export function poiClass(id) {
+  let poi = poiCache.get(id);
+  if (poi === undefined) {
+    poi = classifyPoi(id);
+    poiCache.set(id, poi);
   }
-
-  return body === S && head === S ? COLORS.solid : COLORS.void;
+  return poi;
 }
 
-function startScan(player, st, cols, rows) {
-  st.scanning = true;
-  const dim = player.dimension;
-  const HC = (cols - 1) / 2, HR = (rows - 1) / 2;
-  const c = { x: Math.floor(player.location.x), y: Math.floor(player.location.y), z: Math.floor(player.location.z) };
-  system.runJob((function* () {
-    const found = [];
-    try {
-      let n = 0;
-      for (let dy = BELOW; dy <= ABOVE; dy++) for (let dx = -HC; dx <= HC; dx++) for (let dz = -HR; dz <= HR; dz++) {
-        try {
-          const b = dim.getBlock({ x: c.x + dx, y: c.y + dy, z: c.z + dz });
-          if (b) {
-            const id = b.typeId;
-            if (id.endsWith("_ore") || id.endsWith("ancient_debris")) {
-              const tier = oreTier(id);
-              if (tier >= 0) found.push({ x: c.x + dx, y: c.y + dy, z: c.z + dz, tier });
-            }
-          }
-        } catch {}
-        if (++n % 1500 === 0) yield;
+function classifyPoi(id) {
+  const s = String(id ?? "").replace("minecraft:", "");
+  if (s === "chest" || s === "trapped_chest" || s === "barrel" || s === "ender_chest") return "chest";
+  if (s === "mob_spawner" || s === "trial_spawner") return "spawner";
+  if (s === "portal" || s === "end_portal" || s === "end_portal_frame") return "portal";
+  return null;
+}
+
+// A scan reads a layer once. Keep only the small classification and hits across
+// ticks, not native Block objects. Near cells are ready before the deeper sweep.
+function inspect(dim, x, y, z, full) {
+  const hits = [];
+  let seen = 0, wet = 0, firstWater;
+  function at(dy) {
+    const k = probe(dim, x, y + dy, z, hits);
+    const bit = dy >= BELOW && dy <= ABOVE ? 1 << (dy - BELOW) : 0;
+    seen |= bit;
+    if (k === WATER) {
+      wet |= bit;
+      firstWater ??= dy;
+    }
+    return k;
+  }
+  // Body/head/floor/void probes are distinct. Only water depth can revisit
+  // one, and it needs just the wet bit, not a per-column map of block kinds.
+  function waterAt(dy) {
+    const bit = dy >= BELOW && dy <= ABOVE ? 1 << (dy - BELOW) : 0;
+    return seen & bit ? (wet & bit) !== 0 : at(dy) === WATER;
+  }
+  const body = at(0);
+  let k = body, depth = 1;
+  if (full && body !== UNK) {
+    const head = at(1), floor = at(-1), ceil = at(2);
+    if (floor === LAVA || body === LAVA || head === LAVA || ceil === LAVA) k = LAVA;
+    else if (wet) k = WATER;
+    else if (head === S || body === S && ceil !== O) k = S;
+    else if (floor === UNK || head === UNK || ceil === UNK) k = UNK;
+    else if (body === S) k = STEP;
+    else if (floor === O) {
+      k = VOID;
+      for (let d = 2; d <= VOID_DEPTH; d++) {
+        const lower = at(-d);
+        if (lower !== O) { k = lower === S ? STEP : lower; break; }
       }
-      st.hits = found;
-    } catch (e) { warnOnce("sonar-scan", e); }
-    st.scanning = false;
-    st.last = system.currentTick;
-  })());
+    }
+  }
+  if (k === WATER) {
+    const start = firstWater;
+    for (let i = start + 1; depth < 7 && waterAt(i); i++) depth++;
+    for (let i = start - 1; depth < 7 && waterAt(i); i--) depth++;
+  }
+  return { k, depth, seen, hits };
 }
 
-// Distance in blocks from the 4 layers of the slice (floor -1, body 0, head +1, ceiling +2); 0 = inside them.
+function probe(dim, x, y, z, hits) {
+  try {
+    const block = dim.getBlock({ x, y, z });
+    if (!block) return UNK;
+    const id = block.typeId;
+    const poi = poiClass(id);
+    if (poi) hits.push({ x, y, z, poi, priority: POI_META[poi].priority });
+    else if (id.endsWith("_ore") || id.endsWith("ancient_debris")) {
+      const cls = oreClass(id);
+      if (cls >= 0) hits.push({ x, y, z, cls, priority: ORE_META[cls].priority,
+        name: id.includes("copper") ? "Copper" : undefined });
+    }
+    return kind(block);
+  } catch { return UNK; }
+}
+
+export function wallTile(open, r, c) {
+  if (open(r - 1, c) || open(r + 1, c) || open(r, c - 1) || open(r, c + 1)) return SONAR.wall_edge;
+  if (open(r - 1, c - 1) || open(r - 1, c + 1) || open(r + 1, c - 1) || open(r + 1, c + 1)) return SONAR.wall_corner;
+  return SONAR.wall_deep;
+}
+
 const levelDist = (dy) => (dy > 2 ? dy - 2 : dy < -1 ? -1 - dy : 0);
-
-// The ore height mark, shared by the sonar and both side maps (1.9.9): full block = inside the 4 layers (dy -1..+2),
-// upper half = above them, lower half = below them. `marks` false (setting "Ore depth marks" off) = always a full block.
 export const oreGlyph = (dy, marks = true) => (!marks || levelDist(dy) === 0 ? GLYPH_LEVEL : dy > 2 ? GLYPH_UP : GLYPH_DOWN);
-const hudOreGlyph = (dy, marks = true) => (!marks || levelDist(dy) === 0 ? PX : dy > 2 ? ORE_UP : ORE_DN);
 
-// Draws ore hits onto a grid. `locate(hit)` returns [row, col] for the hit or null when it is off the grid.
-// Draw priority, highest first:
-//   1. ore at your own level (feet or head height)  - beats everything, even hazards
-//   2. hazards: lava (bright red) and water         - beat every ore that is above or below you
-//   3. ore above or below you                       - beats gaps and rock
-//   4. gaps (void, black)                           - beat rock
-//   5. solid rock (gray)
-// Within one cell, a level ore beats an off-level ore; after that the higher tier wins, then the
-// ore closest to your level.
-function mergeOres(grid, hits, py, arrows, locate) {
+function waterTile(depth) {
+  return SONAR.water[depth <= 2 ? 0 : depth <= 4 ? 1 : depth <= 6 ? 2 : 3];
+}
+
+function mergeHits(grid, hazardMask, hits, py, marks, locate) {
+  if (!hits.length) return;
   const width = grid[0]?.length ?? 0;
-  const rank = (tier, dy) => (levelDist(dy) === 0 ? 10 : 0) + tier;
   const best = new Map();
   for (const h of hits) {
     const rc = locate(h);
@@ -168,85 +182,152 @@ function mergeOres(grid, hits, py, arrows, locate) {
     const [r, c] = rc;
     if (r < 0 || c < 0 || r >= grid.length || c >= width) continue;
     const dy = h.y - py;
+    const score = (levelDist(dy) === 0 ? 200 : 0) + (h.priority ?? 0);
     const k = r * width + c;
     const cur = best.get(k);
-    if (!cur || rank(h.tier, dy) > rank(cur.tier, cur.dy) || (rank(h.tier, dy) === rank(cur.tier, cur.dy) && levelDist(dy) < levelDist(cur.dy))) best.set(k, { tier: h.tier, dy });
+    if (!cur || score > cur.score || (score === cur.score && levelDist(dy) < levelDist(cur.dy))) {
+      best.set(k, { h, dy, score });
+    }
   }
   for (const [k, o] of best) {
-    const row = grid[Math.floor(k / width)];
-    const col = k % width;
-    if (row[col][2] && levelDist(o.dy) !== 0) continue; // hazards hide off-level ore; level ore shows through
-    const glyph = hudOreGlyph(o.dy, arrows);
-    row[col] = [TIER_COLOR[o.tier] ?? TIER_COLOR[0], glyph, false];
+    const r = Math.floor(k / width), c = k % width;
+    if (hazardMask[r][c] && !o.h.poi && levelDist(o.dy) !== 0) continue;
+    if (o.h.poi) {
+      grid[r][c] = [null, SONAR[`poi_${o.h.poi}`]];
+    } else {
+      const shIdx = (!marks || levelDist(o.dy) === 0) ? 0 : o.dy > 2 ? 1 : 2;
+      grid[r][c] = [null, SONAR.ore[o.h.cls]?.[shIdx] ?? SONAR.ore[6][shIdx]];
+    }
   }
 }
 
-export function renderSonarHud(player, cfg, tick, view, shape = "circle") {
+export function pickDetector(hits, px, py, pz) {
+  let best = null;
+  let bestScore = -Infinity;
+  let bestDist = Infinity;
+  for (const h of hits) {
+    const dist = Math.hypot(h.x - px, h.y - py, h.z - pz);
+    const meta = h.poi ? POI_META[h.poi] : ORE_META[h.cls];
+    const score = (h.priority ?? meta?.priority ?? 0) - dist * 0.6;
+    if (score > bestScore || (score === bestScore && dist < bestDist)) {
+      best = h;
+      bestScore = score;
+      bestDist = dist;
+    }
+  }
+  if (!best) return null;
+  const meta = best.poi ? POI_META[best.poi] : (ORE_META[best.cls] ?? ORE_META[6]);
+  const b = bearingText(px, pz, best.x, best.z);
+  const dy = best.y - py;
+  const vArrow = dy > 0 ? "▲" : dy < 0 ? "▼" : "•";
+  return { name: best.name ?? meta.name, color: meta.color, icon: meta.icon, dist: Math.round(bestDist),
+    dir: b.dist ? b.dir : "", dy, vArrow };
+}
+
+export function renderSonarHud(player, cfg, tick, view, shape = "circle", others, needCount = true) {
   const dim = player.dimension;
   const px = Math.floor(player.location.x);
   const py = Math.floor(player.location.y);
   const pz = Math.floor(player.location.z);
   const { cols, rows } = view ?? miniView(cfg);
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
-  const circular = shape === "circle" && !view?.giant;
-
-  const key = `${dim.id}|${cols}x${rows}`;
-  let st = state.get(player.id);
-  if (!st || st.key !== key) {
-    st = { key, hits: [], scanning: false, last: -9999 };
-    state.set(player.id, st);
-  }
-  if (!st.scanning && tick - st.last >= (view?.giant ? 5 * RESCAN : RESCAN)) startScan(player, st, cols, rows);
+  const activeShape = view?.giant ? "square" : (shape === true ? "circle" : shape === false ? "square" : shape);
 
   const full = cfg.sonarHazards !== false;
+  const kind = "scanner:" + py + ":" + full;
+  const skip = activeShape === "square" ? null : (c, r) => !insideShape(c - hc, r - hr, hc, hr, activeShape);
+  const job = samplePlane(player.id, dim, {
+    kind, key: [kind, activeShape, cols, rows, px, pz].join("/"), cols, rows,
+    ttl: RESCAN, refresh: 30, skip, shape: activeShape, stride: 1,
+    position: (c, r) => [px + c - hc, pz + r - hr],
+    read: (reader, x, z) => inspect(reader, x, py, z, full),
+    retain: (cell, old) => {
+      // Keep deep finds stable until their own depth band is resampled.
+      if (!old.hits.length && !old.pending?.length) return;
+      cell.pending = [...old.hits, ...(old.pending ?? [])].filter(h =>
+        !(cell.seen & (1 << (h.y - py - BELOW))));
+    },
+    detail: (reader, cell, x, z) => {
+      cell.pending = null;
+      for (let dy = BELOW; dy <= ABOVE; dy++) {
+        if (!(cell.seen & (1 << (dy - BELOW)))) probe(reader, x, py + dy, z, cell.hits);
+      }
+    },
+  });
+  const hits = [];
+  const raw = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => {
+    const cell = job.cells[r * cols + c]?.value;
+    if (!cell) return UNKNOWN_CELL;
+    if (cell.pending || cell.hits.length) {
+      if (cell.pending) hits.push(...cell.pending);
+      for (const h of cell.hits) if (h.y >= py + BELOW && h.y <= py + ABOVE) hits.push(h);
+    }
+    return cell;
+  }));
+
+  // Pass 2: convert to Terraria cave-outline tiles (cyan rimmed walls adjacent to open/hazard)
   const grid = [];
+  const hazardMask = [];
+  const isCarved = (rr, cc) => {
+    const cell = raw[rr]?.[cc];
+    return !!cell && cell.k !== S && cell.k !== UNK;
+  };
   for (let r = 0; r < rows; r++) {
     const row = [];
-    for (let c = 0; c < cols; c++) row.push(sonarCell(dim, px + c - hc, py, pz + r - hr, full));
+    const hrow = [];
+    for (let c = 0; c < cols; c++) {
+      const cell = raw[r][c];
+      let g = SONAR.wall_deep;
+      let haz = false;
+      if (cell.k === UNK) g = SONAR.unknown;
+      else if (cell.k === LAVA) { g = SONAR.lava; haz = true; }
+      else if (cell.k === WATER) { g = waterTile(cell.depth ?? 1); haz = true; }
+      else if (cell.k === VOID) g = SONAR.void_drop;
+      else if (cell.k === STEP) g = SONAR.open_step;
+      else if (cell.k === O) g = SONAR.open_level;
+      else g = wallTile(isCarved, r, c);
+      row.push(tileCell(g));
+      hrow.push(haz);
+    }
     grid.push(row);
+    hazardMask.push(hrow);
   }
 
-  mergeOres(grid, st.hits, py, cfg.oreArrows !== false, (h) => [h.z - pz + hr, h.x - px + hc]);
-  if (circular) maskCircle(grid);
-
-  const mobs = nearbyMobs(player, Math.max(hc, hr) * 1.45);
-  const hostiles = countHostiles(mobs);
+  mergeHits(grid, hazardMask, hits, py, cfg.oreArrows !== false, (h) => [h.z - pz + hr, h.x - px + hc]);
+  stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape);
   const entityStyle = cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1);
+  const mobs = entityStyle > 0 || needCount
+    ? radarMobs(player, Math.max(Math.max(hc, hr) * 1.45, 64), others ?? otherPlayersInDim(player)) : null;
+  const hostiles = needCount ? countHostiles(mobs) : 0;
   if (entityStyle > 0) {
     drawMobIcons(grid, mobs, (e) => {
       const l = e.location;
-      if (Math.abs(l.y - py) > ABOVE + 1) return null;
-      const cx = l.x - px + hc, cz = l.z - pz + hr;
-      return cx < -1 || cz < -1 || cx > cols + 1 || cz > rows + 1 ? null : [cx, cz];
-    }, { style: entityStyle, use2x2: cols >= 33 && rows >= 25, circular });
+      const isPlayer = e.typeId === "minecraft:player";
+      if (!isPlayer && Math.abs(l.y - py) > ABOVE + 1) return null;
+      return [Math.floor(l.x) - px + hc, Math.floor(l.z) - pz + hr];
+    }, {
+      style: entityStyle,
+      use2x2: cols >= 45 && rows >= 45,
+      shape: activeShape,
+      edgeTrack: cfg.mapEdgeTrack !== false,
+      pointer: cfg.mapPointer ?? 2,
+    });
   }
 
-  stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, circular);
-  if (circular) maskCircle(grid);
-  return { gridText: gridToText(grid), hostiles, modeLabel: "§bSonar" };
+  maskShape(grid, activeShape);
+  const detector = pickDetector(hits, px, py, pz);
+  return { gridText: gridToText(grid), hostiles, modeLabel: "§bScanner", detector };
 }
 
 export function renderSonar(player, cfg, tick, view) {
-  const { gridText } = renderSonarHud(player, cfg, tick, view, cfg?.mapShape === 1 ? "square" : "circle");
+  const { gridText } = renderSonarHud(player, cfg, tick, view, shapeName(cfg?.mapShape ?? 0));
   const px = Math.floor(player.location.x);
   const py = Math.floor(player.location.y);
   const pz = Math.floor(player.location.z);
-  const foot = footerLine(px, py, pz, cfg);
-  return `${gridText}${foot ? `\n${foot}` : ""}`;
+  return `${gridText}${cfg?.mapCoords === false ? "" : `\n§f${px}, ${py}, ${pz}`}`;
 }
 
-function layerCell(dim, x, y, z) {
-  let b;
-  try { b = dim.getBlock({ x, y, z }); } catch { return COLORS.unknown; }
-  if (!b) return COLORS.unknown;
-  if (b.isLiquid) return /lava/.test(b.typeId) ? COLORS.lava : ["§9", PX, true];
-  if (WET.test(b.typeId)) return ["§9", PX, true];
-  const tier = oreTier(b.typeId);
-  if (tier >= 0) return [TIER_COLOR[tier] ?? TIER_COLOR[0], PX, false];
-  if (b.isAir || isPassThrough(b.typeId)) return COLORS.void;
-  return (typeof b.isSolid === "boolean" ? b.isSolid : true) ? COLORS.solid : COLORS.void;
-}
-
+// Pure true-color E2 grid for ping sweeps & pinned layers (no § header mixed into the glyph grid).
 export function renderLayer(player, cfg, y, view, label = "Layer", shape = "square") {
   const dim = player.dimension;
   const px = Math.floor(player.location.x);
@@ -254,17 +335,46 @@ export function renderLayer(player, cfg, y, view, label = "Layer", shape = "squa
   const pz = Math.floor(player.location.z);
   const { cols, rows } = view ?? miniView(cfg);
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
-  const circular = shape === "circle" && !view?.giant;
+  const activeShape = view?.giant ? "square" : (shape === true ? "circle" : shape === false ? "square" : shape);
+
+  const kind = "layer:" + y;
+  const skip = activeShape === "square" ? null : (c, r) => !insideShape(c - hc, r - hr, hc, hr, activeShape);
+  const job = samplePlane(player.id, dim, {
+    kind, key: [kind, activeShape, cols, rows, px, pz].join("/"), cols, rows, ttl: 30, refresh: 30, skip, shape: activeShape, stride: 1,
+    position: (c, r) => [px + c - hc, pz + r - hr],
+    read: (reader, x, z) => {
+      const found = [];
+      const k = probe(reader, x, y, z, found);
+      const h = found[0];
+      return h ? { ...h, k: h.poi ? "POI" : "ORE" } : { k };
+    },
+  });
+  // Ping consumes whole planes, never advance Y because a partial frame was requested.
+  if (label === "Ping" && !job.done) return null;
+  const raw = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) =>
+    job.cells[r * cols + c]?.value ?? UNKNOWN_CELL));
+
+  const isOpen = (rr, cc) => { const x = raw[rr]?.[cc]; return !!x && (x.k === O || x.k === WATER || x.k === LAVA); };
   const grid = [];
   for (let r = 0; r < rows; r++) {
     const row = [];
-    for (let c = 0; c < cols; c++) row.push(layerCell(dim, px + c - hc, y, pz + r - hr));
+    for (let c = 0; c < cols; c++) {
+      const cell = raw[r][c];
+      let g = SONAR.wall_deep;
+      if (cell.k === UNK) g = SONAR.unknown;
+      else if (cell.k === LAVA) g = SONAR.lava;
+      else if (cell.k === WATER) g = SONAR.water[1];
+      else if (cell.k === "POI") g = SONAR[`poi_${cell.poi}`];
+      else if (cell.k === "ORE") g = SONAR.ore[cell.cls][0];
+      else if (cell.k === O) g = SONAR.open_level;
+      else g = wallTile(isOpen, r, c);
+      row.push(tileCell(g));
+    }
     grid.push(row);
   }
-  if (circular) maskCircle(grid);
-  if (label !== "Ping" || y === py || y === py + 1) stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, circular);
-  if (circular) maskCircle(grid);
-  return frame(`§7${label} §8y${y}`, grid, "");
+  if (label !== "Ping" || y === py || y === py + 1) stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape);
+  maskShape(grid, activeShape);
+  return gridToText(grid);
 }
 
-export function sonarClear(id) { state.delete(id); }
+export function sonarClear(id) { forgetPlane(id); }
