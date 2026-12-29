@@ -1,4 +1,5 @@
 # Changelog
+- **2.61.0**: the zoo has a box for every size of every animal; trilobites should breed (wandering no longer blocks it, and animals from before 2.37.0 get breeding). Untested in game.
 - **2.60.0**: race and arena posts have a pictured list with up to four picks; one fighter alone fights you; the posts are now a stopwatch and a boxing bell; radio block and portable radio (no songs yet). Untested in game.
 - **2.59.0**: the zoo fighting arena. A court inside the race track with an arena post: two teams of up to two animals fight whatever their temper, never a player. Untested in game.
 - **2.58.0**: the zoo race track works. A race post by the start line picks up to four animals, which run one lap each at their own speed after a 3 s countdown and wait at the line; your own lap is timed when you cross the line. Untested in game.

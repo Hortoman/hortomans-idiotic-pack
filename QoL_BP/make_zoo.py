@@ -15,7 +15,7 @@ for f in sorted(glob.glob(os.path.join(H, "entities", "*.json"))):
     e = load(f)["minecraft:entity"]; d, c = e["description"], e["components"]
     if not d.get("is_spawnable"): continue
     i = d["identifier"]; box = c.get("minecraft:collision_box", {})
-    mobs.append({"id": i, "name": lang.get(f"entity.{i}.name", i.split(":")[1].replace("_", " ").title()),
+    mobs.append({"stages": [s for s in ("young", "teen") if "qol:" + s in e.get("component_groups", {})], "id": i, "name": lang.get(f"entity.{i}.name", i.split(":")[1].replace("_", " ").title()),
                  "water": any("minecraft:underwater_movement" in g for g in [c, *e.get("component_groups", {}).values()]),
                  "large": box.get("width", 1) > 1.2 or box.get("height", 1) > 2.4})
     groups = [c, *e.get("component_groups", {}).values()]

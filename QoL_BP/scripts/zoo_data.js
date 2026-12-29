@@ -2,6 +2,7 @@
 export const ZOO = {
  "mobs": [
   {
+   "stages": [],
    "id": "qol:alien_cat",
    "name": "Alien (cat)",
    "water": false,
@@ -13,6 +14,7 @@ export const ZOO = {
    "icon": "textures/ui/tome/alien_cat"
   },
   {
+   "stages": [],
    "id": "qol:alien_dome",
    "name": "Alien (dome)",
    "water": false,
@@ -24,6 +26,7 @@ export const ZOO = {
    "icon": "textures/ui/tome/alien_dome"
   },
   {
+   "stages": [],
    "id": "qol:alien_gun",
    "name": "Alien (gun)",
    "water": false,
@@ -35,6 +38,10 @@ export const ZOO = {
    "icon": "textures/ui/tome/alien_gun"
   },
   {
+   "stages": [
+    "young",
+    "teen"
+   ],
    "id": "qol:amblypygid",
    "name": "Whip Spider",
    "water": false,
@@ -46,6 +53,10 @@ export const ZOO = {
    "icon": "textures/ui/tome/amblypygid"
   },
   {
+   "stages": [
+    "young",
+    "teen"
+   ],
    "id": "qol:anomalocaris",
    "name": "Anomalocaris",
    "water": true,
@@ -57,6 +68,7 @@ export const ZOO = {
    "icon": "textures/ui/tome/anomalocaris"
   },
   {
+   "stages": [],
    "id": "qol:ant_larva",
    "name": "Ant Larva",
    "water": false,
@@ -68,6 +80,7 @@ export const ZOO = {
    "icon": "textures/ui/tome/ant_larva"
   },
   {
+   "stages": [],
    "id": "qol:ant_queen",
    "name": "Ant Queen",
    "water": false,
@@ -79,6 +92,7 @@ export const ZOO = {
    "icon": "textures/ui/tome/ant_queen"
   },
   {
+   "stages": [],
    "id": "qol:astronaut_husk",
    "name": "Dead Astronaut (husk)",
    "water": false,
@@ -89,6 +103,7 @@ export const ZOO = {
    "bite": 3
   },
   {
+   "stages": [],
    "id": "qol:astronaut_parched",
    "name": "Old Astronaut (parched)",
    "water": false,
@@ -99,6 +114,10 @@ export const ZOO = {
    "bite": 2
   },
   {
+   "stages": [
+    "young",
+    "teen"
+   ],
    "id": "qol:baryonyx",
    "name": "Baryonyx",
    "water": false,
@@ -110,6 +129,7 @@ export const ZOO = {
    "icon": "textures/ui/tome/baryonyx"
   },
   {
+   "stages": [],
    "id": "qol:chupacabra",
    "name": "Chupacabra",
    "water": false,
@@ -121,6 +141,10 @@ export const ZOO = {
    "icon": "textures/ui/tome/chupacabra"
   },
   {
+   "stages": [
+    "young",
+    "teen"
+   ],
    "id": "qol:deinocheirus",
    "name": "Deinocheirus",
    "water": false,
@@ -132,6 +156,7 @@ export const ZOO = {
    "icon": "textures/ui/tome/deinocheirus"
   },
   {
+   "stages": [],
    "id": "qol:devils_horse",
    "name": "Devils Horse",
    "water": false,
@@ -143,6 +168,10 @@ export const ZOO = {
    "icon": "textures/ui/tome/devils_horse"
   },
   {
+   "stages": [
+    "young",
+    "teen"
+   ],
    "id": "qol:elasmosaur",
    "name": "Elasmosaur",
    "water": true,
@@ -154,6 +183,9 @@ export const ZOO = {
    "icon": "textures/ui/tome/elasmosaur"
   },
   {
+   "stages": [
+    "young"
+   ],
    "id": "qol:frigatebird",
    "name": "Frigatebird",
    "water": false,
@@ -165,6 +197,10 @@ export const ZOO = {
    "icon": "textures/ui/tome/frigatebird"
   },
   {
+   "stages": [
+    "young",
+    "teen"
+   ],
    "id": "qol:gigantoraptor",
    "name": "Gigantoraptor",
    "water": false,
@@ -176,6 +212,10 @@ export const ZOO = {
    "icon": "textures/ui/tome/gigantoraptor"
   },
   {
+   "stages": [
+    "young",
+    "teen"
+   ],
    "id": "qol:hatzegopteryx",
    "name": "Hatzegopteryx",
    "water": false,
@@ -187,6 +227,7 @@ export const ZOO = {
    "icon": "textures/ui/tome/hatzegopteryx"
   },
   {
+   "stages": [],
    "id": "qol:idiot",
    "name": "Idiot",
    "water": false,
@@ -198,6 +239,10 @@ export const ZOO = {
    "icon": "textures/ui/tome/idiot"
   },
   {
+   "stages": [
+    "young",
+    "teen"
+   ],
    "id": "qol:jaekelopterus",
    "name": "Jaekelopterus",
    "water": true,
@@ -209,6 +254,9 @@ export const ZOO = {
    "icon": "textures/ui/tome/jaekelopterus"
   },
   {
+   "stages": [
+    "young"
+   ],
    "id": "qol:kangaroo",
    "name": "Kangaroo",
    "water": false,
@@ -220,6 +268,9 @@ export const ZOO = {
    "icon": "textures/ui/tome/kangaroo"
   },
   {
+   "stages": [
+    "young"
+   ],
    "id": "qol:komodo",
    "name": "Komodo Dragon",
    "water": false,
@@ -231,6 +282,7 @@ export const ZOO = {
    "icon": "textures/ui/tome/komodo"
   },
   {
+   "stages": [],
    "id": "qol:look_baryonyx_heron",
    "name": "New Baryonyx: Heron",
    "water": false,
@@ -241,6 +293,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_baryonyx_mud",
    "name": "New Baryonyx: Mud",
    "water": false,
@@ -251,6 +304,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_baryonyx_river",
    "name": "New Baryonyx: River",
    "water": false,
@@ -261,6 +315,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_baryonyx_young_heron",
    "name": "New Baryonyx: Young heron",
    "water": false,
@@ -271,6 +326,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_baryonyx_young_mud",
    "name": "New Baryonyx: Young mud",
    "water": false,
@@ -281,6 +337,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_baryonyx_young_river",
    "name": "New Baryonyx: Young river",
    "water": false,
@@ -291,6 +348,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_beetle_adult",
    "name": "New Dung beetle",
    "water": false,
@@ -301,6 +359,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_beetle_ball",
    "name": "New Dung beetle: With ball",
    "water": false,
@@ -311,6 +370,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_diprotodon_adult",
    "name": "New Diprotodon",
    "water": false,
@@ -321,6 +381,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_echidna_adult",
    "name": "New Echidna",
    "water": false,
@@ -331,6 +392,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_megatherium_adult",
    "name": "New Megatherium",
    "water": false,
@@ -341,6 +403,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_palorchestes_adult",
    "name": "New Palorchestes",
    "water": false,
@@ -351,6 +414,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_pangolin_adult",
    "name": "New Pangolin",
    "water": false,
@@ -361,6 +425,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_rhino_female",
    "name": "New Rhinoceros beetle: Female",
    "water": false,
@@ -371,6 +436,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_rhino_grub",
    "name": "New Rhinoceros beetle: Grub",
    "water": false,
@@ -381,6 +447,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_rhino_male",
    "name": "New Rhinoceros beetle: Male",
    "water": false,
@@ -391,6 +458,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_termite_glue",
    "name": "New Termite: Glue soldier",
    "water": false,
@@ -401,6 +469,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_termite_jaws",
    "name": "New Termite: Jaw soldier",
    "water": false,
@@ -411,6 +480,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_termite_king",
    "name": "New Termite: King",
    "water": false,
@@ -421,6 +491,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_termite_queen",
    "name": "New Termite: Queen",
    "water": false,
@@ -431,6 +502,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_termite_worker",
    "name": "New Termite: Worker",
    "water": false,
@@ -441,6 +513,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_therizinosaurus_canon",
    "name": "New Therizinosaurus: Fossil",
    "water": false,
@@ -451,6 +524,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_therizinosaurus_cassowary",
    "name": "New Therizinosaurus: Cassowary",
    "water": false,
@@ -461,6 +535,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_therizinosaurus_crane",
    "name": "New Therizinosaurus: Crane",
    "water": false,
@@ -471,6 +546,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_therizinosaurus_female",
    "name": "New Therizinosaurus: Female",
    "water": false,
@@ -481,6 +557,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_therizinosaurus_hornbill",
    "name": "New Therizinosaurus: Hornbill",
    "water": false,
@@ -491,6 +568,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_therizinosaurus_pheasant",
    "name": "New Therizinosaurus: Pheasant",
    "water": false,
@@ -501,6 +579,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_therizinosaurus_young",
    "name": "New Therizinosaurus: Young",
    "water": false,
@@ -511,6 +590,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_thylacoleo_adult",
    "name": "New Thylacoleo",
    "water": false,
@@ -521,6 +601,7 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [],
    "id": "qol:look_whollydooleya_adult",
    "name": "New Whollydooleya",
    "water": false,
@@ -531,6 +612,10 @@ export const ZOO = {
    "bite": 0
   },
   {
+   "stages": [
+    "young",
+    "teen"
+   ],
    "id": "qol:maip",
    "name": "Maip",
    "water": false,
@@ -542,6 +627,10 @@ export const ZOO = {
    "icon": "textures/ui/tome/maip"
   },
   {
+   "stages": [
+    "young",
+    "teen"
+   ],
    "id": "qol:mantis",
    "name": "Giant Mantis",
    "water": false,
@@ -553,6 +642,10 @@ export const ZOO = {
    "icon": "textures/ui/tome/mantis"
   },
   {
+   "stages": [
+    "young",
+    "teen"
+   ],
    "id": "qol:mantis_male",
    "name": "Giant Mantis (male)",
    "water": false,
@@ -564,6 +657,7 @@ export const ZOO = {
    "icon": "textures/ui/tome/mantis_male"
   },
   {
+   "stages": [],
    "id": "qol:microraptor",
    "name": "Microraptor",
    "water": false,
@@ -575,6 +669,9 @@ export const ZOO = {
    "icon": "textures/ui/tome/microraptor"
   },
   {
+   "stages": [
+    "young"
+   ],
    "id": "qol:mixopterus",
    "name": "Mixopterus",
    "water": true,
@@ -586,6 +683,10 @@ export const ZOO = {
    "icon": "textures/ui/tome/mixopterus"
   },
   {
+   "stages": [
+    "young",
+    "teen"
+   ],
    "id": "qol:mosasaur",
    "name": "Mosasaur",
    "water": true,
@@ -597,6 +698,9 @@ export const ZOO = {
    "icon": "textures/ui/tome/mosasaur"
   },
   {
+   "stages": [
+    "young"
+   ],
    "id": "qol:pelican",
    "name": "Pelican",
    "water": false,
@@ -608,6 +712,7 @@ export const ZOO = {
    "icon": "textures/ui/tome/pelican"
   },
   {
+   "stages": [],
    "id": "qol:rock_troll",
    "name": "Rock Troll",
    "water": false,
@@ -619,6 +724,10 @@ export const ZOO = {
    "icon": "textures/ui/tome/rock_troll"
   },
   {
+   "stages": [
+    "young",
+    "teen"
+   ],
    "id": "qol:saurophaganax",
    "name": "Saurophaganax",
    "water": false,
@@ -630,6 +739,10 @@ export const ZOO = {
    "icon": "textures/ui/tome/saurophaganax"
   },
   {
+   "stages": [
+    "young",
+    "teen"
+   ],
    "id": "qol:scorpion",
    "name": "Giant Scorpion",
    "water": false,
@@ -641,6 +754,9 @@ export const ZOO = {
    "icon": "textures/ui/tome/scorpion"
   },
   {
+   "stages": [
+    "young"
+   ],
    "id": "qol:seagull",
    "name": "Seagull",
    "water": false,
@@ -652,6 +768,7 @@ export const ZOO = {
    "icon": "textures/ui/tome/seagull"
   },
   {
+   "stages": [],
    "id": "qol:sharovipteryx",
    "name": "Sharovipteryx",
    "water": false,
@@ -663,6 +780,7 @@ export const ZOO = {
    "icon": "textures/ui/tome/sharovipteryx"
   },
   {
+   "stages": [],
    "id": "qol:shrew",
    "name": "Shrew",
    "water": false,
@@ -674,6 +792,7 @@ export const ZOO = {
    "icon": "textures/ui/tome/shrew"
   },
   {
+   "stages": [],
    "id": "qol:soldier_ant",
    "name": "Soldier Ant",
    "water": false,
@@ -685,6 +804,10 @@ export const ZOO = {
    "icon": "textures/ui/tome/soldier_ant"
   },
   {
+   "stages": [
+    "young",
+    "teen"
+   ],
    "id": "qol:solifuge",
    "name": "Giant Solifuge",
    "water": false,
@@ -696,6 +819,9 @@ export const ZOO = {
    "icon": "textures/ui/tome/solifuge"
   },
   {
+   "stages": [
+    "young"
+   ],
    "id": "qol:spitter",
    "name": "Spitter",
    "water": false,
@@ -707,6 +833,10 @@ export const ZOO = {
    "icon": "textures/ui/tome/spitter"
   },
   {
+   "stages": [
+    "young",
+    "teen"
+   ],
    "id": "qol:therizinosaurus",
    "name": "Therizinosaurus",
    "water": false,
@@ -718,6 +848,7 @@ export const ZOO = {
    "icon": "textures/ui/tome/therizinosaurus"
   },
   {
+   "stages": [],
    "id": "qol:tree_lurker",
    "name": "Tree Lurker",
    "water": false,
@@ -729,6 +860,9 @@ export const ZOO = {
    "icon": "textures/ui/tome/tree_lurker"
   },
   {
+   "stages": [
+    "young"
+   ],
    "id": "qol:trilobite",
    "name": "Trilobite",
    "water": true,
@@ -740,6 +874,10 @@ export const ZOO = {
    "icon": "textures/ui/tome/trilobite"
   },
   {
+   "stages": [
+    "young",
+    "teen"
+   ],
    "id": "qol:uropygid",
    "name": "Whip Scorpion",
    "water": false,
@@ -751,6 +889,7 @@ export const ZOO = {
    "icon": "textures/ui/tome/uropygid"
   },
   {
+   "stages": [],
    "id": "qol:worker_ant",
    "name": "Worker Ant",
    "water": false,

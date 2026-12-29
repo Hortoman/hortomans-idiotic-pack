@@ -94,6 +94,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | whistle.js | mount whistles: who owns which mount, calling near and far |
 | spawns.js | world-level Overworld spawn controller (`qol:spawns`), density/family filters, safety guards, capped ambient spawner, vanilla counter & cleanup |
 | pack_diag.js | pack-wide JSON diagnostics (HUD, spawns, vanilla cap, zoo, warnings), copyable modal, chat dump & test spawn roll |
+| growth.js | gives animals from before 2.37.0 their grown-up parts, so they breed |
 | zoo.js | the zoo dimension: Hub-first `64x64` tiling, sequential streaming, hover/preload, chests, exhibits, probe |
 | zoo_diag.js | structured JSON diagnostics for zoo load/build/probe runs, summary view, copyable JSON modal & chat dump |
 | zoo_land.js | the zoo's layout as a list of block fills: island, dome, grounds |

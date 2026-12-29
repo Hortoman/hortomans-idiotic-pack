@@ -36,7 +36,7 @@ def behaviour():
         "minecraft:despawn": {"despawn_from_distance": {}}, "minecraft:conditional_bandwidth_optimization": {},
         "minecraft:damage_sensor": {"triggers": {"cause": "entity_attack", "damage_multiplier": 0.6}},          # hard shell
         "minecraft:behavior.panic": {"priority": 1, "speed_multiplier": 1.5},
-        "minecraft:behavior.random_stroll": {"priority": 3, "speed_multiplier": 1.0, "xz_dist": 8, "y_dist": 3},
+        "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": 1.0, "xz_dist": 8, "y_dist": 3},
         "minecraft:behavior.random_look_around": {"priority": 9}}}})
     ground = [{"minecraft:spawns_on_surface": {}, "minecraft:spawns_on_block_filter": ["minecraft:sand", "minecraft:gravel"]}]
     conditions = [

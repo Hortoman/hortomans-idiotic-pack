@@ -35,3 +35,9 @@ for (const n of ["worker_ant", "ant_queen", "chupacabra", "rock_troll", "tree_lu
   const e = ent(n); ok(!e.component_groups?.["qol:young"] && !e.components["minecraft:breedable"], n + ": no growth, no breeding");
 }
 console.log(process.exitCode ? "FAILED" : "all passed");
+
+// idle wandering may never tie with or beat breeding (two trilobites ignored each other)
+for (const n of Object.values(SIZES).flat()) {
+  const c = ent(n).components;
+  for (const k of ["minecraft:behavior.random_stroll", "minecraft:behavior.random_swim", "minecraft:behavior.random_fly"]) ok(!c[k] || c[k].priority > 3, n + ": " + k + " blocks breeding");
+}

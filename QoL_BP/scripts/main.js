@@ -57,6 +57,7 @@ import { initBaal, baalForget } from "./baal.js";
 import { chocolateForget, initChocolate } from "./chocolate.js";
 import { initAstronauts } from "./astronauts.js";
 import { zooTick, zooForget } from "./zoo.js";
+import { growthTick } from "./growth.js";
 import { initRace } from "./zoo_race.js";
 import { initArena } from "./zoo_arena.js";
 import { initRadio, radioForget } from "./radio.js";
@@ -86,6 +87,7 @@ system.runInterval(() => {
   try { marsTick(tick); } catch (e) { warnOnce("marsTick", e); }
   try { ufoTick(tick); } catch (e) { warnOnce("ufoTick", e); }
   try { idiotsTick(tick); } catch (e) { warnOnce("idiotsTick", e); }
+  try { growthTick(tick); } catch (e) { warnOnce("growthTick", e); }
   try { zooTick(tick); } catch (e) { warnOnce("zooTick", e); }
   try { spawnsTick(tick); } catch (e) { warnOnce("spawnsTick", e); }
   for (const p of world.getAllPlayers()) {

@@ -40,7 +40,7 @@ for (const [name, p] of [["today", Z.plan()], ["four wings", Z.plan(ZOO, ["east"
 
 const p = Z.plan(), ops = Z.design(p);
 const arms = Object.values(p.ends);
-ok(p.boxes.length === ZOO.mobs.length && arms.length === 4 && Math.max(...arms) - Math.min(...arms) <= 11, "one box per animal, in four arms of even length: " + p.boxes.length + " / " + arms);
+ok(p.boxes.length === Z.exhibits().length && arms.length === 4 && Math.max(...arms) - Math.min(...arms) <= 11, "one box per animal and size, in four arms of even length: " + p.boxes.length + " / " + arms);
 const w = new World(); w.base = () => "minecraft:air"; w.id = "qol:zoo";
 for (const [x0, y0, z0, x1, y1, z1, t] of ops) w.fill(x0, y0, z0, x1, y1, z1, "minecraft:" + t.split(" ")[0]);
 const is = (x, y, z, t) => w.typeAt(x, y, z) === "minecraft:" + t;
@@ -70,11 +70,12 @@ const inChests = [...chests.values()].flat();
 ok(!miss(Object.values(Z.supplies()).flat(), inChests).length, `everything is in the ${chests.size} chests`);
 
 Z.populate(w, p); system.__flush();
-ok(w.ents.length === ZOO.mobs.length && w.ents.every((e) => e.nameTag), "every animal spawned and named");
+ok(w.ents.length === Z.exhibits().length && w.ents.every((e) => e.nameTag), "every size of every animal spawned and named: " + Z.exhibits().length);
+ok(w.ents.filter((e) => e.typeId === "qol:trilobite").length === 2 && w.ents.some((e) => e.nameTag === "Trilobite (young)"), "the trilobite is shown young and grown");
 ok(!Z.report(mkPlayer("r", w, 1, 1), w, p).length, "nothing reported empty when all are there");
 ok(["qol:mosasaur", "qol:elasmosaur", "qol:anomalocaris", "qol:jaekelopterus"].every((i) => ZOO.mobs.find((m) => m.id === i).water), "the swimmers get water boxes");
 w.ents[0].remove(); ok(Z.report(mkPlayer("r2", w, 1, 1), w, p).length === 1, "an empty box is reported"); Z.populate(w, p);
-ok(w.ents.length === ZOO.mobs.length, "a missing one is replaced, the rest are not doubled");
+ok(w.ents.length === Z.exhibits().length, "a missing one is replaced, the rest are not doubled");
 
 // the whole way in and out
 const over = new World(), dims = { "qol:zoo": w, overworld: over };

@@ -107,11 +107,18 @@ def rarity(name, size):
         if w: w["default"] = WEIGHT[size](w["default"])
     save(path, d)
 
+def unblock(name):
+    """2026-12-28: two trilobites ignored each other. Idle wandering had breeding's priority, so it could hold breeding back."""
+    path = os.path.join(H, "entities", name + ".json"); d = load(path); c = d["minecraft:entity"]["components"]; old = json.dumps(c)
+    for k in ("minecraft:behavior.random_stroll", "minecraft:behavior.random_swim", "minecraft:behavior.random_fly"):
+        if k in c and c[k].get("priority", 0) <= 3: c[k]["priority"] = 6
+    if json.dumps(c) != old: save(path, d)
+
 def main():
     save(os.path.join(H, "loot_tables", "entities", "qol_nothing.json"), {"pools": []})
     for size, mobs in SIZES.items():
         for name, food in mobs.items():
-            patch(name, size, food); rarity(name, size)
+            patch(name, size, food); unblock(name); rarity(name, size)
 
 if __name__ == "__main__":
     main()
