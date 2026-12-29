@@ -20,3 +20,5 @@
 2. Moves: idle with cocked head, walk, warning, pounce and bite, drink.
 3. Skull under the head, footprints, young.
 4. Export and a glass box in his zoo (`tools/looks_to_zoo.py`), then he judges it in the game.
+
+**His verdict on stage 1** (2026-12-29): "now it's kind of further away from the idea". Do not start stage 2. Asked which version was closest.
