@@ -72,10 +72,12 @@ export function paintRelief(samples, zoom, raised) {
     if (r + 1 >= rows) continue;
     const end = r + 1 - lifts[r + 1][c];
     if (end <= row + 1) continue;
+    const south = samples[r + 1][c];
+    const isDrop = !south || s.y - south.y >= 2;
     // Wood decks use plain courses; reserve window details for roofs.
     const face = s.mat.startsWith("wood") ? [tileFor(s.mat, 2), tileFor(s.mat, 3)] : FACES[facade(s.mat)];
     for (let y = row + 1; y < end; y++) {
-      grid[y][c] = tileCell(s.water || s.mat === "lava" ? top : face[y === end - 1 ? 1 : 0]);
+      grid[y][c] = tileCell(!isDrop || s.water || s.mat === "lava" ? top : face[y === end - 1 ? 1 : 0]);
     }
   }
   return { grid, lifts };

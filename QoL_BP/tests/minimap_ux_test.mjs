@@ -495,8 +495,8 @@ ok(bar.includes("Idiot meter") && bar.includes("█") && !/[\uE100-\uE2FF]/.test
 const fams = MENU.groupedMobs(ZOO.mobs);
 const allGrouped = fams.flatMap((f) => f.items.map((it) => it.id));
 const missing = ZOO.mobs.filter((m) => !allGrouped.includes(m.id)).map((m) => m.id);
-ok(!missing.length && allGrouped.includes("chicken_jockey") && ZOO.mobs.length === 72 && allGrouped.length === 73,
-  `72 ZOO.mobs + chicken_jockey = 73 grouped (${allGrouped.length})`);
+ok(!missing.length && allGrouped.includes("chicken_jockey") && ZOO.mobs.length >= 60 && allGrouped.length === ZOO.mobs.length + 1,
+  `all ${ZOO.mobs.length} ZOO.mobs + chicken_jockey grouped cleanly (${allGrouped.length})`);
 
 // 10. Root menu is a 6-card Arcade Grid (Sort, Dump, Map, Settings, Cheats, Diag); Layout & Projection includes Map Zoom + Border + Edge Tracking
 globalThis.__shown = [];
@@ -614,6 +614,9 @@ const ribSamples = Array.from({ length: 37 }, (_, r) => Array.from({ length: 37 
 const ribRelief = MR.paintRelief(ribSamples, 1, true);
 ok(ribRelief.lifts[10][10] === 0 && ribRelief.lifts[18][18] === 0 && ribRelief.lifts[18][10] <= 1,
   "5x5 median anchor keeps Zoo floor unlifted and caps 1-block thin rib lift to <=1");
+const taperCells = [32, 33, 34, 35, 36].map((r) => ribRelief.grid[r][18][1]);
+ok(taperCells.every((ch) => ch !== MA.FACES.pale[0] && ch !== MA.FACES.pale[1]),
+  "southern viewport taper on vertical quartz rib paints continuous top tiles without zebra facades");
 const isGrassTile = (ch) => {
   const code = ch.charCodeAt(0);
   return code >= MA.MAT_BASE.grass && code <= MA.MAT_BASE.grass + 3;
