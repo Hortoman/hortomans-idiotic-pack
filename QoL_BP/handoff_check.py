@@ -94,5 +94,11 @@ print("info: exports nobody imports (dead-code candidates):",
 import glob
 towers = glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "structures", "qol", "babel_*.mcstructure"))
 if len(towers) != 9: bad(f"{len(towers)} of 9 Babel structures: run babel_gen.py before building")
+# FEATURES.md is ordered by type: a new top-level section means something was recorded in the wrong place
+FEATURE_SECTIONS = ["1. Mobs", "2. Items and crafting", "3. Dimensions and places", "4. Events", "5. Religion", "6. Menu, HUD and quality of life"]
+found = [l[3:] for l in read("FEATURES.md").split("\n") if l.startswith("## ")]
+if len(found) != len(FEATURE_SECTIONS) or not all(f.startswith(s) for f, s in zip(found, FEATURE_SECTIONS)):
+    bad(f"FEATURES.md sections are {found}: file the entry under its type, see release steps")
+
 print("\nALL GOOD" if not problems else f"\n{len(problems)} problem(s)")
 sys.exit(1 if problems else 0)

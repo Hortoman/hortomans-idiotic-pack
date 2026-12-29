@@ -4,7 +4,11 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
-| T29 | [ ] | Our side of the two kings, design only, nothing into the pack yet (current task) | playgrounds/T29-two-kings/tasks.md | P28 | his answers in; Baryonyx design waits for his yes, the pair is Diego's | 2026-12-28 |
+| T30 | [ ] (him) | FEATURES.md ordered by type, done 2026-12-29: waits for his word that it reads well | inline | — | | 2026-12-29 |
+| T31 | [ ] | Zoo racetrack: lap timer and animal races | playgrounds/T31-racetrack/tasks.md | — | | 2026-12-29 |
+| T32 | [ ] | Zoo fighting arena | playgrounds/T32-arena/tasks.md | — | | 2026-12-29 |
+| T33 | [ ] | Radio block and portable radio, horto fm and alfaro fm | playgrounds/T33-radio/tasks.md | — | | 2026-12-29 |
+| T29 | [ ] (later) | Two kings, design: Alfaromega took up the Baryonyx (2026-12-29); the pair stays Diego's | playgrounds/T29-two-kings/tasks.md | P28 | his last eye feedback saved there | 2026-12-29 |
 | T1 | [ ] | `(him)` Ship 1, released as 2.29.0: the sting fix, waits for his test | playgrounds/T3-game-tests/tasks.md | — | | 2026-12-27 |
 | T2 | [ ] | `(him)` Mantis in 2.31.0, waits for his test | playgrounds/T2-mantis/tasks.md | — | | 2026-12-27 |
 | T6 | [ ] | `(him)` Anomalocaris, rideable swimmer (2.33.0), waits for his test | inline | — | | 2026-12-27 |
@@ -34,6 +38,6 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T28 | [ ] | `(him)` Audit of Babel and zoo: leftovers removed, double build fixed (2.50.2), waits for his test | inline | — | [babel](../knowledge/game/babel.md) | 2026-12-28 |
 | T11 | [ ] | `(him)` Humbaba, the boss on top of Babel : phase 1 drawn, waits for his word | playgrounds/T11-humbaba/tasks.md | — | | 2026-12-26 |
 
-**Current batch:** 2.40.0 pushed (the zoo, waiting for his test). Testing on hold, he will say when (2026-12-28). Mars terrain and red forests done (2.44.0); parked by him (2026-12-28). Zoo on hold (2026-12-28). Harpooner and Sailrunner removed in 2.47.0; ants finished in 2.48.0 (T9), waiting for his test.
+**Current batch:** 2.40.0 pushed (the zoo, waiting for his test). Testing on hold, he will say when (2026-12-28). Mars terrain and red forests done (2.44.0); parked by him (2026-12-28). Zoo hold lifted by his racetrack and arena order (2026-12-29). Harpooner and Sailrunner removed in 2.47.0; ants finished in 2.48.0 (T9), waiting for his test.
 
 The new beasts (T14 to T17) are in [new beasts](../knowledge/game/new-beasts.md). Details: arthropods in [arthropods](../knowledge/game/arthropods.md), ants in [ants](../knowledge/game/ants.md), Babel in [babel](../knowledge/game/babel.md), T8 and T10 in [Mars](../knowledge/game/mars.md).

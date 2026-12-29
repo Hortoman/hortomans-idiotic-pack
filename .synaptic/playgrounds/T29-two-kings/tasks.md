@@ -75,3 +75,9 @@ His words: "The concept is much better represented i like this direction, the he
 
 Kept: the concept, the chaotic teeth. Done: smooth tapering skull, small sunken forward eyes under a V brow, horn-coloured muzzle, head hangs near vertical at rest; the sideways look swivels the head about the muzzle (muzzle stays down). Eyes pale now; red offered (`pictures/eyes.png`).
 - Eyes, third pass (2026-12-29). His words: "Im still not sold on the eyes. Its a bit too goofy and looks almost relaxed instead of intense". Round ringed eyes and two dark brows dropped. Three offered in `pictures/eyes.png`: A hooded (in the drawing now, my pick), B pinpoint, C hollow. Waits for his pick.
+
+## Handed to Alfaromega (2026-12-29)
+
+His words: "Alfaromega has taken up fleshing baryonyx out." So the Baryonyx is no longer my task; the drawing stays here for Alfaro to use or drop.
+
+His last word on the eyes, not yet acted on (2026-12-29): "Still not yet, b is closest though, i feel like maybe it doesnt follow the skeletal features enough, too forward pointing. Maybe s naturalistic spproach on the skull may yield a sideward sunken enough eye for the side look effect to work for me". B is `pinpoint` in `pictures/eyes.png`. Read: build the eyes from the real skull, set in the sides of the head and sunken, not turned forward.
