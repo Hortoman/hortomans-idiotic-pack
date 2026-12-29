@@ -40,6 +40,18 @@ Mixing works well: short fur on the body, broad filaments on the tail.
 - **Paint light and shade on top,** or it looks flat: kneecap and shin light; behind the knee, ankle, inner side and line of the belly dark.
 - Broad scales on top of fingers and toes, small ones elsewhere.
 
+## Lips, folds and light on a face
+
+Drawn on the skin, no extra box. Same head, same frown, much more depth. In use: [`canon`](../../../tools/therizinosaurus2/README.md). For any mouth of flesh: reptiles, mammals, big cats.
+
+- **Lip:** a band along both jaws that follows the line of the mouth, 1.5 units wide at the ends and 2.6 in the middle. Its colour lies **between the skin and raw flesh**. Lightest near the mouth, darker outwards, almost black just where the jaws meet. Break it into blocks of about 1.3 units with small changes of tone, and let its edge tremble a third of a unit: a straight edge looks like a sticker.
+- **One thin dark line outside the lip,** along the skin. That line makes it stand out.
+- **Hard tip, soft rest:** horn over the front third only, low and round, paler at the worn edge. The lip starts where the horn ends.
+- **Teeth tiny and inside,** seen when it opens.
+- **Crease:** a dark line, deepest in its middle and gone at both ends, **with a lit edge just below**. The lit edge does the work: without it, it is a scratch. From the corner of the eye to the nostril, two under the eye, short ones across the nose, three at the corner of the jaw.
+- **Light by areas, not by scale:** cheekbone lit; dark stripe between eye and nose; dark under the brow, behind the ear and under the jaw. A little of the colour round the eye spreads into the cheek.
+- Leave horn, lip and eye out of it, and compare before and after with the same camera: the expression must not change.
+
 ## Check
 
 From the front, below, behind and the side; whole, close, and small as in play; then moving. Small, the kinds of hair look alike: outline and colour do the work.
@@ -68,6 +80,7 @@ Without any hair 556 were left: **the coat was not the whole weight.** What work
 - **Compare close and at playing size.** What is lost is the ragged edge of the back; small, nobody sees it.
 - Texture: one 1024 x 1024 sheet, about half full. The other looks of this animal use 512 x 512.
 - **Trap when exporting:** `tools/megafauna/source/export.py` takes a skin with holes for a solid box and leaves out the faces under it, 357 here: one would see through the animal. Count as cover only boxes without holes. The looks of the Therizinosaurus already in the zoo were checked: none lost a face.
+- Moves made for the first round's body were put on the new ones and hold; what needed a new target was the resting hand, which went through a larger beak.
 - Mirrored texture is hardly used in the pack: look at it first when it reaches the game.
 
 ## What fossils say

@@ -18,7 +18,7 @@ tags: [building]
 - [family page](family-page.md): showing a finished design, light in the brain or as a showpiece. Example: [megafauna](megafauna-family.md), whose models and order of work are in [tools/megafauna](../../../tools/megafauna/README.md)
 - [class, tier, looks](mob-ranks.md): how much work a species gets, how good one individual is, what it looks like (first design with numbers, waits for his yes)
 - [mob looks](mob-looks.md): signature part, faces, coat, claws, skull, footprints, moves
-- [coats and skin](coats-and-skin.md): fur, feathers and scales: which kind, rules, weight
+- [coats and skin](coats-and-skin.md): fur, feathers, scales, lips and folds: which kind, rules, weight
 - [creature page](creature-page.md): an illustrated page for one animal, front and back
 - [model from picture](model-from-picture.md): turning his photo or drawing into boxes
 - [Mob Forge](mob-forge.md): his mob editor, a separate project, and the file both share

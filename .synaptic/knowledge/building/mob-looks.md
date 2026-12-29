@@ -25,7 +25,9 @@ Learned on six preview models of the [megafauna](../science/_index.md) and sever
 - A marking may repeat elsewhere, dimmer: strong on the tail, weak on back and neck.
 - **Look at the head from the front and from below:** a player looks up at a tall animal. Thin plates that seem right in profile hang loose from the front.
 - Start a new head from the real skull: beak, mouth line, nostril. Lips and cheeks are seldom known: say so on its page. Cheek skin needs its own bone, moved in every film that opens the jaw.
-- Fur, feathers and scaly skin have their own note: [coats and skin](coats-and-skin.md).
+- **A fierce face** is a brow that slants down to the beak, a small pupil with a ring, a lid that cuts the eye at a slant. A new coat on a calm head has no character: draw the head first.
+- **A hooked beak in steps:** write it as a table (place, width, bottom, top), with slices that overlap, longer at the hook. Loose short steps come apart at the tip.
+- Fur, feathers, lips, folds and scaly skin have their own note: [coats and skin](coats-and-skin.md).
 
 **Parts that move**
 - A tongue slides along the floor of the mouth and bends only past the chin, or it cuts through the jaw.
@@ -53,6 +55,7 @@ Learned on six preview models of the [megafauna](../science/_index.md) and sever
 - **Turning into another shape:** bend the animal most of the way, close the gap with the legs, and there swap it for the second model, which swells into place in a moment. The eye forgives the swap, not an open ring.
 
 **Another form of an animal already accepted**
+- **Do not spend another family's idea on a coat.** A nod is fine, but an animal that deserves its own body (terror birds, *Gastornis*) waits for it.
 - **Something real behind it:** a painting, a debate, an old drawing. No fantasy: a garden on the back, bone plates and tusks were drawn and thrown out. One joke is allowed if it is very good, and the joke lives in the name, not in the body.
 - **Nothing the fossils deny.** A Thylacoleo without a tail was drawn, and thrown out: the first complete tail is long.
 - Modest beats big: huge round ears turned a hunter into a cartoon.
