@@ -2,7 +2,7 @@
 
 ![Three shapes, the threat, swimming, the young](pictures/baryonyx.webp)
 
-**State: drawn and exported. A real Bedrock server loads it and spawns it; nobody has seen it in the game yet, nor on a phone.** It comes from the designer of the megafauna and is only a look. Use it whole, take pieces, or throw it out: what the animal does, how it is tamed and how it ends up looking is for the owner to decide ([P28](../../.synaptic/proposals/INDEX.md), class "Icon" in [class, tier, looks](../../.synaptic/knowledge/building/mob-ranks.md)).
+**State: reworked 2026-12-29 after the owner's references (neck coiled in an S, big forward eyes, watch, snap and berserk); waits for his opinion. The first version loaded and spawned on a real Bedrock server; this one is only checked by the export. Nobody has seen it in the game.** The zoo still holds the first version until `looks_to_zoo.py` is run again. It comes from the designer of the megafauna and is only a look. Use it whole, take pieces, or throw it out: what the animal does, how it is tamed and how it ends up looking is for the owner to decide ([P28](../../.synaptic/proposals/INDEX.md), class "Icon" in [class, tier, looks](../../.synaptic/knowledge/building/mob-ranks.md)).
 
 ## See it in the game first
 
@@ -12,10 +12,10 @@
 
 | Shape | Coats | Boxes, bones | Texture |
 |---|---|---|---|
-| `river`: a ridge along the back | **river**, pike | 382, 62 | 1024x512 |
-| `mud`: crocodile plates | **mud**, pale (the rare one) | 465, 62 | 1024x512 |
-| `heron`: thin plumes | **heron** | 390, 67 | 1024x512 |
-| `young_river`, `young_mud`, `young_heron` | the same | 374, 62 · 457, 62 · 382, 67 | 512x512 |
+| `river`: a ridge along the back | **river**, pike | 406, 68 | 1024x512 |
+| `mud`: crocodile plates | **mud**, pale (the rare one) | 495, 68 | 1024x512 |
+| `heron`: thin plumes | **heron** | 418, 73 | 1024x512 |
+| `young_river`, `young_mud`, `young_heron` | the same | 398, 68 · 487, 68 · 410, 73 | 512x512 |
 
 River, mud and heron are his three approved colours. Pike and pale are only an offer. The heaviest mob in the pack today has 425 boxes and 61 bones, today's Baryonyx 119 and 49.
 
@@ -23,7 +23,7 @@ River, mud and heron are his three approved colours. Pike and pale are only an o
 - `source/baryonyx.py`: the model and its moves. Change a colour, a size, a tooth there. It uses the shared kit in `tools/megafauna/source`.
 - `source/bedrock.py`: writes `models/` again. Both run with `uv run --with pillow --with numpy python <file>`, a few seconds.
 
-**Animations:** `idle`, `walk`, `lurk` (low, stalking), `attack` (waits, rears, snaps), `hook` (the thumb claw goes in and comes out), `strip` (scrapes a fish held in one hand), `swim`. The young have `idle`, `walk` and `swim`.
+**Animations:** `idle`, `walk`, `lurk` (low, stalking), `attack` (waits, rears, snaps), `hook` (the thumb claw goes in and comes out), `strip` (scrapes a fish held in one hand), `swim`, `watch` (one eye on you, then the other), `snap` (1.5 s, the blow lands at 0.75 s: the fast strike from the coil), `berserk` (young in danger, loop). The young have `idle`, `walk` and `swim`.
 
 ## Before putting it in the pack
 

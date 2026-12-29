@@ -56,3 +56,7 @@ From the megafauna's designer, with the files of both looks. The attack film las
 | Baryonyx | hidden until about 1.8 s | bursts out at 2.0 s |
 
 The designer's proposal, not an order: cut it in two, a long warning or lurk and a snap that fits in the pause. That suits the still neck and the sudden lunge asked for above. Rules for moves: [mob looks](../../knowledge/building/mob-looks.md). Fur and scaly skin, when either body is touched: [coats and skin](../../knowledge/building/coats-and-skin.md).
+
+## The look, reworked (2026-12-29), waits for his yes
+
+His words: "Of course you have to irterate in the model with the ideas in mind. With really soulful eyes and with malice behind it". Done in `tools/baryonyx` (not in the pack): six-piece neck coiled in an S, arms folded, large forward eyes (round pupil, two lights, lid line and brow slanting down to the snout), moves `watch`, `snap`, `berserk`. Up to 495 boxes (mud); the heaviest mob of the pack has 425: trim before it replaces today's. The zoo still shows the first version.

@@ -122,16 +122,37 @@ def coat_(body, belly, acc, dark, claw, eye=(214, 140, 24), band=0, spots=False)
 HORN_, INK_ = (86, 66, 48), (44, 37, 35)
 COATS = {"river": coat_((80, 100, 70), (184, 178, 132), (200, 90, 40), (34, 45, 31), HORN_, band=18), "mud": coat_((112, 90, 60), (188, 170, 130), (158, 52, 40), (50, 38, 26), INK_, band=13), "heron": coat_((84, 106, 126), (202, 206, 202), (222, 140, 40), (32, 43, 58), INK_, (240, 176, 40)),
          "pike": coat_((92, 98, 48), (214, 206, 150), (206, 120, 30), (42, 48, 22), HORN_, (232, 190, 50), spots=True), "pale": coat_((214, 206, 192), (240, 234, 222), (212, 132, 118), (172, 158, 142), (150, 134, 112), (120, 170, 206))}
-CALM = ((.12, -.62, -.78), (.02, -.72, -.69), (-.02, -.3, -.95))
+CALM = ((.14, -.7, .7), (.06, .08, -1), (.02, -.6, -.8))        # folded: elbow back, forearm along the chest, hook hanging
+COIL, COILH = (52, 42, -12, -62, -62, -20), 58        # what the resting S adds to each neck bone and to the head
 STALK = ((.2, -.4, -.9), (.06, -.62, -.78), (0, -.2, -.98))
-def base_pose(m, arms=CALM, body=0.0, neck=(0, 0, 0, 0), head=(0, 0, 0), jaw=0.0, tail=0.0, sway=0.0, left=None, grip=0.0, side=0.0):
-    P = {"body": ((body, 0, side), Z), **{f"neck{i}": r(v) for i, v in enumerate(neck)}, "head": r(*head), "jaw": r(-jaw), **{f"tail{i}": r(tail * (1 if i == 0 else .3), sway * (.3 + .16 * i)) for i in range(8)}}
+def base_pose(m, arms=CALM, body=0.0, neck=(0, 0, 0, 0), head=(0, 0, 0), jaw=0.0, tail=0.0, sway=0.0, left=None, grip=0.0, side=0.0, coil=1.0):
+    neck = tuple(neck) + (0,) * (6 - len(neck)); P = {"body": ((body, 0, side), Z), **{f"neck{i}": r(v + coil * COIL[i]) for i, v in enumerate(neck)}, "head": r(head[0] + coil * COILH, head[1], head[2]), "jaw": r(-jaw), **{f"tail{i}": r(tail * (1 if i == 0 else .3), sway * (.3 + .16 * i)) for i in range(8)}}
     for k, n in SIDES:
         for b, d in zip("UFW", (left if left and k > 0 else arms)): aim(m, P, b + n, (d[0] * k, d[1], d[2]))
         for i in range(6): P[f"C{n}0{i}"] = r(grip)
     return P
 OWN = dict(river="river", mud="croc", heron="heron", pike="river", pale="croc")
 # the animal ------------------------------------------------------------------------------------------------------------
+def eyes(m, K, h, skin_f, young=False):
+    """big wet eyes that look ahead: a soft round pupil and two lights in it, and over them a lid line that falls towards the snout"""
+    iris = A(*K["eye"]).astype(float); big = 1.12 if young else 1.0; yc, zc, ry, rz = 97.7, h - 11.6, 3.5 * big, 4.2 * big
+    def ball(x, y, z):
+        u, v = (z - zc) / rz, (y - yc) / ry; d = np.hypot(u, v)                     # u < 0 is the front
+        low = np.clip(.5 - v * .75, 0, 1)[..., None]; c = iris * .42 + (np.minimum(iris * 1.45 + 30, 255) - iris * .42) * low          # deep at the top, glowing below
+        c = c * (1 + .14 * (noise(np.floor(np.arctan2(v, u) * 9), 0 * u, 0 * u) - .5))[..., None]
+        c = put(c, d > .84, iris * .22); pu = np.hypot((u + .1) / .46, (v + .02) / .62); c = put(c, pu < 1.14, iris * .25); c = put(c, pu < 1, A(10, 6, 8))
+        c = put(c, np.hypot((u + .3) / .2, (v - .14) / .2) < 1, A(255, 252, 244)); c = put(c, np.hypot((u - .24) / .1, (v + .36) / .1) < 1, A(236, 226, 214))
+        cut = .42 + .46 * u                                                          # the glare
+        c = put(c, (v > cut - .2) & (v <= cut), c * .45); c = put(c, v > cut, A(16, 11, 10)); c = put(c, d > 1, A(16, 11, 10))
+        return np.clip(c, 0, 255)
+    def lid_(x, y, z):
+        v = (y - yc) / ry; return put(np.clip(skin_f(x, y, z), 0, 255), np.abs(v + .12) < .09, A(14, 10, 9))
+    dark = Paint(lambda x, y, z: ramp(K["dark"], np.clip(.35 + .5 * noise(x, y, z, 1.4), 0, .99)), 2)
+    for k, n in SIDES:
+        x = k * 6.0; y0_, y1_, z0, z1 = yc - ry, yc + ry, zc - rz, zc + rz
+        m.bone("eye" + n, "head", (x, yc, zc), [cube(x, y0_, y1_, z0, z1, 2.8, Paint(ball, 7))], (0, k * 33, 0))
+        m.bone("lid" + n, "eye" + n, (x, yc, zc), [cube(x + k * 1.2, y0_ + .15, y1_ - .15, z0 + .15, z1 - .15, .3, Paint(lid_, 3))])
+        m.bone("brow" + n, "head", (x + k * .5, y1_, zc), [cube(x + k * .5, y1_ - 1.1, y1_ + .9, zc - rz - .7, zc + rz + .9, 3.2, dark)], (-18, k * 33, k * 8))
 N_ = "baryonyx"
 HIP = 90
 SIZE_ = 206 / 145
@@ -172,14 +193,15 @@ def beast(coat="river", young=False, weed=True):
     m.bone("body", None, (0, HIP, 14), Bd)
     # neck: thick at the root, a muscle down each side, nape shields
     y, z, par = 88, -51, "body"
-    for i, (w, h, l, b) in enumerate(((18, 21, 13, 33), (15.6, 18, 12, 6), (13.4, 15.8, 12, -7), (12, 13.8, 11, -12))):
+    for i, (w, h, l, b) in enumerate(((17.6, 20.4, 12, 28), (15.4, 17.6, 11, 0), (13.8, 15.8, 11, 0), (12.4, 14.2, 11, 0), (11.6, 13.2, 11, 0), (11.2, 12.8, 10, 0))):
         f = skin_(y - h / 2, y + h / 2, 7 * i, .32); q = limbz([(z - l, z + 1.6, 0, w, y - h / 2, y + h / 2)], f, .15) + both(w * .36, w * .56, y - h * .22, y + h * .26, z - l + 1.5, z + .8, f)
-        if skin == "croc": q += [c(x, y + h / 2 - 1, y + h / 2 + 4.6, z - l + 1.2 + a, z - l + 7.2 + a, 1.7, keel(y + h / 2 - 1, y + h / 2 + 4.6, z - l + 1.2 + a, z - l + 7.2 + a)) for x in (-2.6, 2.6) for a in (0, 6)]
-        if skin == "heron": q += [c(x, y + h / 2 - 2, y + h / 2 + H_, z - l + 1, z + 6, .7, Paint(lambda x, y, z: (lambda g, t: put(ramp(np.concatenate([DD, CC[3:]]), np.clip(.2 + .5 * t + .4 * (g - .5), 0, .99)), noise(np.floor(z * 1.4 + y * .5), 0 * x, 0 * x + 9) < .3 + .3 * t, NOT))(noise(np.floor(z * 1.4 + y * .5), 0 * x, 0 * x), np.clip((y - 96) / 9, 0, 1)), 2)) for x, H_ in ((0, 7 + .6 * i), (-2.4, 4.6), (2.4, 4.6))]
-        if skin == "river" and i < 3: q += [c(0, y + h / 2 - 1, y + h / 2 + 3 - .6 * i, z - l, z, .7, fin(y + h / 2 - .6, (lambda i: lambda z: 2.6 - .5 * i + 0 * z)(i), z - l, z))]
+        if i: q += limbz([(z - h * .26, z + h * .26, 0, w * .96, y - h * .47, y + h * .47)], f, .22)       # fills the bend
+        if skin == "croc": q += [c(x, y + h / 2 - 1, y + h / 2 + 4.6, z - l + 1.2 + a, z - l + 7.2 + a, 1.7, keel(y + h / 2 - 1, y + h / 2 + 4.6, z - l + 1.2 + a, z - l + 7.2 + a)) for x in (-2.6, 2.6) for a in (0, 5)]
+        if skin == "heron": q += [c(x, y + h / 2 - 2, y + h / 2 + H_, z - l + 1, z + 4, .7, Paint(lambda x, y, z: (lambda g, t: put(ramp(np.concatenate([DD, CC[3:]]), np.clip(.2 + .5 * t + .4 * (g - .5), 0, .99)), noise(np.floor(z * 1.4 + y * .5), 0 * x, 0 * x + 9) < .3 + .3 * t, NOT))(noise(np.floor(z * 1.4 + y * .5), 0 * x, 0 * x), np.clip((y - 96) / 9, 0, 1)), 2)) for x, H_ in ((0, 5 + .4 * i), (-2.4, 4.6), (2.4, 4.6))]
+        if skin == "river" and i < 5: q += [c(0, y + h / 2 - 1, y + h / 2 + 3 - .35 * i, z - l, z, .7, fin(y + h / 2 - .6, (lambda i: lambda z: 2.6 - .3 * i + 0 * z)(i), z - l, z))]
         m.bone(f"neck{i}", par, (0, y, z), q, (b, 0, 0)); par = f"neck{i}"; z -= l
     if skin == "heron":
-        for k, n in SIDES: m.bone("Q" + n, "neck3", (k * 1.8, 95.4, z + 2), [c(k * 1.8, 95, 95.8, z + 1, z + 46, 3.2, quill(DD, DD, z + 1, 45, k * 1.8, 3.2, 2, 2, (), None))], (-10, k * 5, 0))
+        for k, n in SIDES: m.bone("Q" + n, "neck5", (k * 1.8, 95.4, z + 2), [c(k * 1.8, 95, 95.8, z + 1, z + 46, 3.2, quill(DD, DD, z + 1, 45, k * 1.8, 3.2, 2, 2, (), None))], (-10, k * 5, 0))
         for j, (x_, l_) in enumerate(((-5, 19), (0, 26), (5, 19))): m.bone(f"breast{j}", "neck0", (x_, 79, -58), [c(x_, 79 - l_, 80, -58.4, -57.8, 4.6, quill(CC, CC, 80, l_ + 1, x_, 4.6, 2, 1, (), None, seed=j))], (-42, 0, x_ * 1.4))
     # head: gharial in front, crocodile behind; pits on the snout, lips that show the teeth, a brow, lids
     h = z; y0 = 90.2
@@ -193,12 +215,13 @@ def beast(coat="river", young=False, weed=True):
     cr = .4 if young else 1; cs_ = Paint(lambda x, y, z: put(ramp(XX, np.clip(.3 + .09 * (y - 98) + .3 * (noise(x, y, z, 1.4) - .5), 0, .99)), np.mod(z + y * .5, 3) < .8, ramp(XX, .1 + 0 * x)), 2)
     H += [c(0, 99.4, 100.6 + 4.6 * cr, h - 14, h - 7.6, 1.7, cs_), c(0, 98.8, 99.4 + 4 * cr, h - 18.4, h - 14, 1.5, cs_), c(0, 97.6, 98 + 2.4 * cr, h - 23, h - 18.4, 1.3, cs_), c(0, 101.4, 101.8 + 1.8 * cr, h - 7.6, h - 3, 1.7, cs_)]
     H += both(4, 7, 99.6, 101.4, h - 13.4, h - 4.4, f) + both(4.2, 6.7, 101.2, 102.2, h - 11, h - 6, f) + ([] if young else both(4.6, 7.6, 100, 102.2, h - 13.8, h - 10, ridge) + both(4.8, 7.4, 100.8, 103.4, h - 10.4, h - 6, ridge) + both(4.8, 7, 100.4, 102.6, h - 6.4, h - 2, ridge) + both(6.4, 7.5, 99.7, 100.8, h - 12.6, h - 5, ridge)) + both(5.6, 7, 92.4, 96, h - 8, h + .4, f)
-    e = lambda x, y, z: (lambda d: put(put(put(ramp(np.array([A(*K["eye"]) * .6, A(*K["eye"]), A(*K["eye"]) * .6 + 100]), np.clip((y - 96) / 3.6, 0, .99)), np.abs(z - (h - 8.7)) < .5, A(8, 7, 7)), np.hypot(z - (h - 9.6), y - 98.8) < .5, A(255, 252, 240)), d > 1, A(14, 11, 10)))(((z - (h - 8.7)) / (3.4 if young else 2.3)) ** 2 + ((y - 97.6) / (2.2 if young else 1.9)) ** 2); H += both(5.4, 6.5, 95.4, 99.8, h - (12.4 if young else 11.4), h - (5 if young else 6), Paint(e, 2.6)) + both(2.6, 3.36, 95.2, 96.4, h - 26, h - 22, solid(14, 12, 12))
+    H += both(2.6, 3.36, 95.2, 96.4, h - 26, h - 22, solid(14, 12, 12))
     skull = [c(0, 91, 100.2, h - 11.4, h - 9.4, 9, bonec), c(0, 98.4, 100.6, h - 11.2, h, 8.6, bonec), c(0, 91, 100, h - 4, h, 9, bonec), c(0, 91, 93, h - 11, h - 2, 10, bonec), c(0, 91, 98.4, h - 17, h - 11.2, 7, bonec), c(0, 91, 96.8, h - 27, h - 16.8, 5, bonec), c(0, 91, 94.6, h - 37.6, h - 26.8, 4, bonec), c(0, 91.4, 94.2, h - 41, h - 37.4, 3.6, bonec), c(0, 89.6, 94, h - 48.4, h - 41, 5.8, bonec), c(0, 99, 99.8 + 4 * cr, h - 13.6, h - 8, 1.1, bonec)] + both(3.4, 4.6, 94, 98.2, h - 10.6, h - 5, HOLE) + both(2.4, 3.55, 93.4, 96.6, h - 16.6, h - 12.4, HOLE) + both(1.6, 2.56, 94, 96, h - 25, h - 20, HOLE)
     TL = 1 if young else 1.4
     teeth = [c(k * 2.5, y0 - TL * (2.1 + 1.1 * (j % 3 == 1)), y0 + .7, h - 37 + j * 2.5, h - 36 + j * 2.5, .8, ivory(87.6, 91)) for k in (-1, 1) for j in range(11)] + [c(k * x, y0 - 1.6 - l * TL, y0 - .6, z_, z_ + 1.3, 1.1, ivory(85, 90)) for k in (-1, 1) for x, l, z_ in ((3.5, 2.8, h - 47.8), (3.6, 4, h - 45.4), (3.3, 2.8, h - 42.8), (1.7, 2.8, h - 51))]
-    m.bone("head", par, (0, 94, h + 1), H, (-30, 0, 0), skull, teeth)
-    for k, n in SIDES: m.bone("lid" + n, "head", (k * 6, 100, h - 8.7), [c(k * 6, 99.6, 100.3, h - 11.6, h - 5.8, 1.5, f)])
+    H += [c(0, 85.4, 94.4, h - 3.4, h + 3.6, 10.4, f), c(0, 86.8, 93, h - 3.4, h + 3.6, 12, f)]       # the nape: no gap when the head turns on the coiled neck
+    m.bone("head", par, (0, 90, h + 1), H, (-30, 0, 0), skull, teeth)
+    eyes(m, K, h, f, young)
     jp = hide(CC, lambda x, y, z: .5 + 0 * x, 2.8, 2.4, 0, res=RES * 1.25, big=.1, extra=lambda x, y, z, col, hh, k: put(col, (y > 88.4) & (hh > .3), ramp(BB, .6 + .3 * hh) * k[..., None])); jt = [c(k * x, 89, 89 + l * TL, z_, z_ + 1, .8, ivory(88, 92)) for k in (-1, 1) for x, l, z_ in [(1.8, 2 + .5 * (j % 3 == 1), h - 35.8 + j * 2.5) for j in range(10)] + [(2.8, 3.4, h - 46.6), (2.9, 3, h - 44), (1.9, 2.6, h - 49.6)]]
     m.bone("jaw", "head", (0, 91, h - 3), [c(0, 85.6, 89.8, h - 18, h - 1, 9.4, jp), c(0, 86.2, 89.6, h - 30, h - 17.6, 6, jp), c(0, 86.8, 89.4, h - 41, h - 29.6, 4.6, jp), c(0, 86.6, 89.4, h - 48, h - 40.6, 6.4, jp), c(0, 87, 89.2, h - 50.4, h - 47.8, 4.4, jp), c(0, 89, 89.9, h - 38, h - 6, 2.6, of(TONGUE))], Z, [c(0, 86.4, 89.4, h - 17.4, h - 1.6, 6, bonec), c(0, 87, 89.2, h - 41, h - 17.4, 3.4, bonec), c(0, 87, 89.1, h - 47.8, h - 41, 4.4, bonec)], jt)
     pouch = Paint(lambda x, y, z: np.clip(ramp(XX, np.clip(.75 - .09 * (86 - y) + .3 * (noise(x, y, z, 2) - .5), 0, .99)) * np.where(np.mod(y + .15 * z, 2.2) < .6, .72, 1.05)[..., None], 0, 255), RES); m.bone("pouch", "jaw", (0, 86, h - 2), [c(0, 82.6, 86.4, h - 13, h + 4, 7, pouch), c(0, 84.4, 86.8, h - 25, h - 12.6, 4.6, pouch)])
@@ -230,21 +253,21 @@ def beast(coat="river", young=False, weed=True):
         for j, (b, x, y, z, l, w) in enumerate((("body", 13.4, 97, -30, 26, 12), ("body", -13, 99, -6, 22, 10), ("tail1", 7, 101, 52, 20, 11), ("FL", 12 + 4.4, 81, -66, 15, 8))): m.bone(f"weed{j}", b, (x, y, z), [c(x + (.6 if x > 0 else -.6), y - l, y + .6, z - w / 2, z + w / 2, .3, strand(x, y, l, z, w))], (0, 0, (6 if x > 0 else -6)))
     if young:
         o = A(0, 94, h + 1); K3 = A(1.6, 1.6, .92)
-        for b in ("head", "jaw", "lidL", "lidR", "pouch"):
+        for b in ("head", "jaw", "eyeL", "eyeR", "lidL", "lidR", "browL", "browR", "pouch"):
             for q in m.b[b][2] + m.bones.get(b, []): g_, q[0], q[1] = q[2], o + (q[0] - o) * K3, q[1] * K3; q[2] = (lambda g: lambda x, y, z: g(x / 1.55, 94 + (y - 94) / 1.55, h + 1 + (z - h - 1) / .92))(g_)
             pr, pv, cs = m.b[b]; m.b[b] = (pr, o + (pv - o) * K3, cs)
     if young: grow(m, lambda b: .8 if b[:4] == "neck" else .7 if b[:4] == "tail" else .78 if b[0] in "UFWC" else .84 if b[0] in "TSM" else 1)
     return m
-def pose(m, arms=CALM, body=0.0, neck=(0, 0, 0, 0), head=(0, 0, 0), jaw=0.0, tail=0.0, sway=0.0, left=None, grip=0.0, side=0.0, lid=0.0, **k):
-    P = base_pose(m, arms, body, neck, head, jaw, tail, sway, left, grip, side)
-    for n in "LR": P["lid" + n] = (Z, (0, -3.8 * lid, 0)); P[f"C{n}06"] = r(grip)
+def pose(m, arms=CALM, body=0.0, neck=(0, 0, 0, 0), head=(0, 0, 0), jaw=0.0, tail=0.0, sway=0.0, left=None, grip=0.0, side=0.0, lid=0.0, coil=1.0, **k):
+    P = base_pose(m, arms, body, neck, head, jaw, tail, sway, left, grip, side, coil)
+    for k_, n in SIDES: P["lid" + n] = (Z, (k_ * .55 * min(1, lid * 1.6), 0, 0)); P[f"C{n}06"] = r(grip)
     P["pouch"] = r(-.1 * jaw)
     for j in range(5): P[f"weed{j}"] = r(-body - (10 if j < 2 else 0), 0, 0)
     return P
-def stalk(m, u=1, **k): return pose(m, mixd(CALM, STALK, u), -3 * u, (-19 * u, -10 * u, 0, 8 * u), (17 * u, 0, 0), 5 * u, 4 * u, **k)
+def stalk(m, u=1, **k): return pose(m, mixd(CALM, STALK, u), -3 * u, (-19 * u, -10 * u, 0, 8 * u), (17 * u, 0, 0), 5 * u, 4 * u, coil=1 - .45 * u, **k)
 def menace(m, u=1, **k):
     """rears up over you: jaws wide, both hooks out"""
-    ARM = ((.62, -.12, -.77), (.5, .5, -.7), (-.2, .3, -.93)); P = pose(m, mixd(CALM, ARM, u), 13 * u, (10 * u, 0, -10 * u, -10 * u), (-12 * u, 0, 0), 38 * u, -9 * u, grip=-3 * u, **k); return P
+    ARM = ((.62, -.12, -.77), (.5, .5, -.7), (-.2, .3, -.93)); P = pose(m, mixd(CALM, ARM, u), 13 * u, (10 * u, 0, -10 * u, -10 * u), (-12 * u, 0, 0), 38 * u, -9 * u, grip=-3 * u, coil=1 - .6 * u, **k); return P
 # how it moves: every move gives the bones for a moment t, from 0 to 1 --------------------------------------------------
 K_ = .5
 TAU = 2 * math.pi
@@ -270,7 +293,7 @@ def idle(m, t):
     y = keys(t, (0, 0), (.2, -26), (.5, 14), (.8, 0), d=.07); P = pose(m, head=(-3, y, 0), lid=blink(t * 60, (12, 32, 50), 4), jaw=4 + 7 * ease(.55, .62, t) * (1 - ease(.68, .74, t))); add(P, "neck2", y=.3 * y); add(P, "neck3", y=.35 * y); [add(P, f"C{n}00", x=6 * math.sin(TAU * (2 * t + q))) for n, q in (("R", 0), ("L", .4))]; return soft(P, m, t)
 def walk(m, d, k=1):
     """heavy: the body rolls over the leg that carries it, the head stays still, the tail answers late"""
-    u = d / (44 * K_ * k / .6); s = lambda a: math.sin(TAU * a); P = pose(m, neck=(1.6 * s(2 * u + .1), 0, 0, 0), head=(-1.6 * s(2 * u + .1), 1.6 * s(u), 0), lid=blink(d, (30,), 5)); add(P, "body", x=.8 * s(2 * u), y=3 * s(u), z=2.4 * s(u), m=(0, 1.6 * abs(s(u)), 0)); add(P, "neck1", y=-3 * s(u)); add(P, "neck0", z=-2.4 * s(u))
+    u = d / (44 * K_ * k / .6); s = lambda a: math.sin(TAU * a); P = pose(m, neck=(1.6 * s(2 * u + .1), 0, 0, 0), head=(-1.6 * s(2 * u + .1), 1.6 * s(u), 0), lid=blink(d, (30,), 5), coil=.8); add(P, "body", x=.8 * s(2 * u), y=3 * s(u), z=2.4 * s(u), m=(0, 1.6 * abs(s(u)), 0)); add(P, "neck1", y=-3 * s(u)); add(P, "neck0", z=-2.4 * s(u))
     for i in range(8): add(P, f"tail{i}", y=(1.6 + .75 * i) * s(u - .07 * i - .1), x=.5 * s(2 * u - .1 * i))
     for i in range(5): add(P, f"weed{i}", x=9 * s(2 * u - .2 - .1 * i))
     for n, q in (("R", 0), ("L", .5)): add(P, "U" + n, x=6 * s(u + q)); add(P, "W" + n, x=6 * s(u + q - .15)); add(P, f"C{n}00", x=5 * s(u + q - .25))
@@ -278,11 +301,11 @@ def walk(m, d, k=1):
 def lurk(m, t): P = stalk(m, 1, lid=blink(t * 44, (26,), 4)); add(P, "neck1", x=-6); add(P, "neck2", y=-6 + 8 * ease(.4, .9, t)); add(P, "head", y=-10 + 16 * ease(.4, .9, t)); arm(m, P, 1, (22, 66 + 2 * math.sin(TAU * t), -88), (-.05, -.1, -1)); arm(m, P, -1, (-20, 56, -82), (.05, -.5, -.85)); return soft(P, m, t, 5)
 def fish_hook(m, t):
     """waits, then the arm goes in and comes out: the thumb claw is the hook"""
-    P = pose(m, mixd(CALM, STALK, 1), lid=blink(t * 44, (40,), 3)); w = way(t, (0, (20, 66, -90)), (.18, (24, 80, -78)), (.32, (16, 34, -98)), (.42, (15, 36, -96)), (.62, (17, 92, -92)), (1, (15, 88, -90))); h = way(t, (0, (-.05, -.1, -1)), (.18, (.1, .35, -.95)), (.32, (-.1, -.75, -.65)), (.62, (-.35, .1, -.95)), (1, (-.35, .02, -.95))); arm(m, P, 1, w, h, (.8, -.6, .1)); arm(m, P, -1, (-20, 58, -84), (.05, -.45, -.85)); c = ease(.28, .4, t); [add(P, f"CL0{i}", x=-7 * c) for i in range(6)]
+    P = pose(m, mixd(CALM, STALK, 1), lid=blink(t * 44, (40,), 3), coil=.25); w = way(t, (0, (20, 66, -90)), (.18, (24, 80, -78)), (.32, (16, 34, -98)), (.42, (15, 36, -96)), (.62, (17, 92, -92)), (1, (15, 88, -90))); h = way(t, (0, (-.05, -.1, -1)), (.18, (.1, .35, -.95)), (.32, (-.1, -.75, -.65)), (.62, (-.35, .1, -.95)), (1, (-.35, .02, -.95))); arm(m, P, 1, w, h, (.8, -.6, .1)); arm(m, P, -1, (-20, 58, -84), (.05, -.45, -.85)); c = ease(.28, .4, t); [add(P, f"CL0{i}", x=-7 * c) for i in range(6)]
     dn = ease(.16, .32, t) * (1 - ease(.42, .62, t)); up = ease(.44, .66, t); add(P, "body", x=-3 - 5 * dn + 6 * up); add(P, "neck0", x=-19 + 9 * up); add(P, "neck1", x=-12 + 7 * up); add(P, "neck3", x=8); add(P, "head", x=15 - 10 * up, y=-10 * up); add(P, "jaw", x=-6 * dn - 14 * up); add(P, "tail0", x=5 * dn); return soft(P, m, t, 4 + 5 * dn)
 def strip(m, t, n=4):
     """holds it with one claw and scrapes with the other"""
-    a = TAU * n * t; P = pose(m, mixd(CALM, STALK, 1), lid=blink(t * 48, (22,), 4), jaw=5); add(P, "body", x=3); add(P, "neck0", x=-12); add(P, "neck1", x=-10); add(P, "neck3", x=4); add(P, "head", x=4 + 2 * math.sin(a), y=-12); arm(m, P, 1, (15, 86, -90), (-.35, .02, -.95), (.8, -.6, .1)); [add(P, f"CL0{i}", x=-7) for i in range(6)]
+    a = TAU * n * t; P = pose(m, mixd(CALM, STALK, 1), lid=blink(t * 48, (22,), 4), jaw=5, coil=.35); add(P, "body", x=3); add(P, "neck0", x=-12); add(P, "neck1", x=-10); add(P, "neck3", x=4); add(P, "head", x=4 + 2 * math.sin(a), y=-12); arm(m, P, 1, (15, 86, -90), (-.35, .02, -.95), (.8, -.6, .1)); [add(P, f"CL0{i}", x=-7) for i in range(6)]
     arm(m, P, -1, (-19 + 5 * math.cos(a), 92 + 9 * math.sin(a), -88 - 5 * math.cos(a)), (.4, -.1 - .2 * math.cos(a), -.9)); return soft(P, m, t, 5)
 def burst(m, t):
     """nothing but eyes and back; then all of it at once, and the jaws shut"""
@@ -290,9 +313,28 @@ def burst(m, t):
     add(P, "neck0", x=-16 * lo - 26 * sn + 8 * bk); add(P, "neck1", x=-10 * lo - 12 * sn); add(P, "neck3", x=8 * lo + 14 * sn); add(P, "head", x=17 * lo + 16 * sn, y=-14 * lo + 5 * sh * math.sin(TAU * 5 * t), z=3 * sh * math.sin(TAU * 7 * t)); P["jaw"] = r(P["jaw"][0][0] * (1 - .92 * sn) - 4 * bk + 2 * sh * math.sin(TAU * 15 * t)); add(P, "body", x=-10 * sn + 4 * bk, m=(0, 0, -16 * sn))
     for k, n in SIDES: add(P, "U" + n, x=-14 * sn + 12 * bk, y=k * 8 * sn); add(P, "F" + n, x=-16 * sn); add(P, "W" + n, x=-20 * sn)
     return soft(P, m, t, 5 + 5 * u)
+def watch(m, t):
+    """stone still; only the head: one eye on you, then the other, to judge how far you are"""
+    y = keys(t, (0, 0), (.1, 1), (.4, -1), (.72, 1), (.9, 0), d=.035); P = pose(m, head=(-4 * abs(y), 62 * y, -17 * y), lid=blink(t * 120, (44, 100), 5))
+    add(P, "neck4", y=9 * y); add(P, "neck5", y=12 * y); add(P, "head", x=5 * keys(t, (0, 0), (.24, 1), (.34, 0), (.56, 1), (.66, 0), d=.02)); return soft(P, m, t, 2)
+def snap(m, t):
+    """draws back a finger's width, then the whole neck at once; one bite and it is coiled again. The blow lands at .5"""
+    draw = ease(.12, .38, t) * (1 - ease(.4, .46, t)); go = ease(.41, .5, t) * (1 - ease(.64, .92, t)); gape = ease(.26, .44, t) * (1 - ease(.48, .52, t))
+    P = pose(m, coil=1 + .16 * draw - 1.08 * go, jaw=46 * gape); add(P, "neck0", x=-14 * go); add(P, "neck2", x=-4 * go); add(P, "head", x=8 * go); add(P, "body", x=3 * draw - 9 * go, m=(0, 0, 4 * draw - 17 * go))
+    for k, n in SIDES: add(P, "U" + n, x=-24 * go); add(P, "F" + n, x=-10 * go)
+    return soft(P, m, t, 3 + 4 * go)
+def berserk(m, t):
+    """the young are in danger and nothing of the calm animal is left: head thrown up, jaws torn open, screaming, lunging anywhere"""
+    s = lambda n, q=0.0: math.sin(TAU * (n * t - q)); lunge = max(0, s(3)) ** .7; rear = max(0, -s(3)) ** .7
+    P = pose(m, mixd(CALM, ((.75, -.1, -.65), (.6, .55, -.6), (-.1, .25, -.96)), .9), coil=.55 - .5 * lunge + .25 * rear, jaw=58 + 10 * s(9) + 8 * rear, grip=-4)
+    add(P, "body", x=9 * rear - 8 * lunge, y=9 * s(2), m=(0, 0, -12 * lunge)); add(P, "neck0", x=12 * rear - 8 * lunge, y=16 * s(2, .1)); add(P, "neck2", y=13 * s(3, .2)); add(P, "neck4", y=12 * s(3, .35), x=10 * rear)
+    add(P, "head", x=34 * rear - 4, y=20 * s(5), z=16 * s(7))
+    for k, n in SIDES: add(P, "U" + n, x=16 * s(6, .25 * k), y=k * 10 * s(3)); add(P, "F" + n, x=18 * s(6, .25 * k + .2))
+    for i in range(8): add(P, f"tail{i}", y=(5 + 1.8 * i) * s(3, .09 * i), x=-1.5 * rear)
+    add(P, "pouch", x=6 * s(9, .1)); return P
 def swim(m, t):
     """arms folded back, the tail does the work; the wave grows towards its end"""
-    P = pose(m, mixd(CALM, STALK, 0), lid=blink(t * 48, (20,), 4)); s = lambda q: math.sin(TAU * (2 * t - q))
+    P = pose(m, mixd(CALM, STALK, 0), lid=blink(t * 48, (20,), 4), coil=.15); s = lambda q: math.sin(TAU * (2 * t - q))
     for k, n in SIDES: aim(m, P, "U" + n, (.45 * k, -.45, .7)); aim(m, P, "F" + n, (.2 * k, -.2, .95)); aim(m, P, "W" + n, (.08 * k, -.05, 1)); K1 = 9 * s(.25 * (k > 0)); P["T" + n] = r(-58 + K1); P["S" + n] = r(16 - K1); P["M" + n] = r(-34 + K1); P["P" + n] = r(-52)
     for i in range(8): add(P, f"tail{i}", x=1.2, y=(3 + 2.3 * i) * s(.11 * i))
     add(P, "body", x=-3 + .8 * s(.2), y=-3.4 * s(-.1), z=2 * s(.1)); add(P, "neck0", x=-24, y=2.6 * s(-.05)); add(P, "neck1", x=2); add(P, "neck2", x=12); add(P, "neck3", x=14, y=2 * s(0)); add(P, "head", x=-2, y=2 * s(.05)); [add(P, f"weed{i}", x=70, y=8 * s(.3)) for i in range(5)]; return P
