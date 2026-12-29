@@ -2,7 +2,7 @@
 description: "What fails silently in Bedrock and in script API 2.x, learned by breaking it"
 type: lesson
 status: active
-updated: "2026-12-28"
+updated: "2026-12-29"
 tags: [building, bedrock]
 ---
 
@@ -52,6 +52,15 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 - A powered iron trapdoor stands upright: shut.
 - Dimensions are registered only when the world starts, and are empty.
 - An item file with a repeated identifier breaks silently. Recipes go in three formats (`make_recipes.py`).
+
+**HUD & UI (`hud_screen.json`, `server_form.json`, Android)**
+- Vanilla `server_form.json` sets `main_screen_content` `size: [0, 0]`, capping `long_form` percentage widths (~49% on Android) until overridden to `["100%", "100%"]`.
+- `hud_screen.json` buttons cannot call `@minecraft/server` scripts or commands (use items, commands, or gestures instead).
+- Avoid `100%sm`, `100%c`, `stack_panel`, and `"toggle"` in `hud_screen.json`; use fixed pixel frames with `clips_children`.
+- `glyph_E1.png` collides with Mojang's E1 HUD range; use `glyph_E2.png` with pixels strictly in `x=0..9` (`10×16`), `x=10..15` `alpha=0`, and `(0,0)/(9,15)` `alpha=255` so auto-trim is deterministic and bleed-free.
+- Title keepalive (`stayDuration: 45`) only needs wire-payload renewal every ~30 ticks; keep bar-only updates (`idiotDirty`) and 2-tick rotation updates off the terrain scan path.
+- In hot script loops, bound cold block reads per tick (`map_work.js`, 640/tick) rather than only throttling cache refreshes, and prefer `hasComponent` over `getComponent` when only presence matters.
+- `JSON.stringify` emits literal `§` (not `\u00a7`), and `@`-inherited UI keys keep their full `"name@parent"` key name in parsed JSON.
 
 **Style of the code**
 - Every feature fails alone: `try/catch` and `warnOnce(tag, e)`. One feature must never take down the rest.
