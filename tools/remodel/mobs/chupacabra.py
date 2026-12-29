@@ -60,6 +60,38 @@ def stick(m, joint, a, b, w, mat, z=None):
     a, b = np.array(a, float), np.array(b, float); d = b - a; L = float(np.hypot(d[0], d[1])); th = math.degrees(math.atan2(d[0], -d[1]))
     m.turn(joint, tuple(a), (0, 0, th), [A(a[0] - w / 2, a[1] - L - w * .3, a[2] - w / 2), A(w, L + w * .5, w), mat, {}])
 
+def angles(R): return (math.degrees(math.atan2(R[2, 1], R[2, 2])), math.degrees(math.asin(max(-1, min(1, -R[2, 0])))), math.degrees(math.atan2(R[1, 0], R[0, 0])))
+
+def swing(m, joint, P, S, k=1.0):
+    """turns everything drawn on a joint by the matrix S about the point P and scales it by k, keeping its paint; the joint itself and its moves stay"""
+    P = np.array(P, float)
+    def moved(c, p, p2):
+        g = c[2]; lo = p2 + k * (np.asarray(c[0], float) - p)
+        return [lo, np.asarray(c[1], float) * k, Paint(lambda x, y, z, g=g, p=p, p2=p2: g(p[0] + (x - p2[0]) / k, p[1] + (y - p2[1]) / k, p[2] + (z - p2[2]) / k), getattr(g, "res", 1) / min(k, 1)), {}]
+    for n in [n for n in m.b if n[0] == "~" and m.b[n][0] == joint]:
+        par, piv, cubes = m.b[n]; p = np.array(piv, float); p2 = P + k * (S @ (p - P)); R = rot(*m.rest[n])
+        m.b[n] = (par, tuple(p2), [moved(c, p, p2) for c in cubes]); m.rest[n] = angles(S @ R)
+    plain_ = [moved(c, P, P) for c in m.b[joint][2]]
+    if plain_: m.b[joint][2].clear(); M.bone(m, f"~{len(m.b)}", joint, tuple(P), plain_, angles(S))
+
+SWEEP = (20, 6)      # how far the wings are drawn back (about y) and tipped back (about x), degrees
+COCK = 10           # the head hangs to one side
+HEAD = .77          # size of the head: the goat picture, not the lunging one
+
+def to_joint(m, joint):
+    """what was drawn on a tipped joint where it should be SEEN is turned back into the joint's own coordinates"""
+    R, t = m.xf(joint, {})
+    def moved(c, d):
+        g = c[2]
+        return [np.asarray(c[0], float) + d, c[1], Paint(lambda x, y, z, g=g, d=d: g(x - d[0], y - d[1], z - d[2]), getattr(g, "res", 1)), {}]
+    P = np.array(m.b[joint][1], float)
+    for n in [n for n in m.b if n[0] == "~" and m.b[n][0] == joint]:
+        par, piv, cubes = m.b[n]; p = np.array(piv, float); p2 = R.T @ (p - t); Q = rot(*m.rest[n])
+        m.b[n] = (par, tuple(p2), [moved(c, p2 - p) for c in cubes]); m.rest[n] = angles(R.T @ Q)
+    plain_ = list(m.b[joint][2])
+    if plain_:
+        p2 = R.T @ (P - t); m.b[joint][2].clear(); M.bone(m, f"~{len(m.b)}", joint, tuple(p2), [moved(c, p2 - P) for c in plain_], angles(R.T))
+
 def shape(m, K):
     """one side is enough: what has a twin is copied to it. The right side is +x"""
     S = wiry(K); B = skin(K.belly, .2, .85); D = skin(K.dark, .15, .8); SH = wiry(K, -.2); PALE_ = wiry(K, .06, pale=True)
@@ -68,7 +100,7 @@ def shape(m, K):
     T = lambda c: plain(tones(c), .25, .75)
 
     # ---- body, after his picture: all muscle above, a small waist, bare blue skin
-    CL = Mat(lambda p, q, s: put(ramp(K.claw, np.clip(.12 + .5 * along(q, s) + .2 * (noise(*p, .7) - .5), 0, .99)), (q[0] > .62) & (q[0] < .86), ramp(K.claw, .86 + 0 * q[0])), 3)   # dark horn with one long shine
+    CL = keen(K.claw, K.claw, K.pale)                                                    # dark hook, pale point
     m.on("body0", box(0, 17.6, 27, -13.4, -2.6, 6.4, D),                                  # the dark hollow the ribs stand on
          [pair(box(3.9, 17.4 + .5 * i, 26.6, z, z + 1.5, 1.7, S),                         # four ribs a side,
                box(2.2, 16.2 + .5 * i, 18.2 + .5 * i, z + .4, z + 1.9, 2.4, S)) for i, z in enumerate((-13.4, -10.4, -7.4, -4.4))],   # bent in underneath
@@ -95,7 +127,7 @@ def shape(m, K):
         m.turn(joint, tuple(c2), angles(R), *[[c2 + (np.asarray(q[0]) - c), q[1], q[2], {}] for k in cubes for q in flat(k)])
     tip(ball(0, 29.4, -13.6, 10.4, 9, 9, H, soft=.19),                                   # crown
         box(0, 26.5, 33.4, -20.6, -15.4, 8.6, H), box(0, 26.6, 32.4, -25.4, -20, 5.8, H), box(0, 25.8, 32, -30.6, -25, 7.6, H), box(0, 27, 31, -31.6, -30.4, 5.6, H),
-        box(0, 24.8, 26.4, -30.4, -25, 6.4, G),                                            # gum
+        box(0, 24.4, 26.6, -31.2, -24.4, 8.2, G),                                            # gum
         box(0, 33.2, 34.6, -22.6, -11.6, 1.5, PALE), box(0, 31.8, 33.2, -28.6, -22, 1.6, PALE),   # the ridge from crown to nose
         pair(box(4, 28.4, 32.6, -23.4, -15.2, 1.6, H),                                     # the rim of the eye socket
              box(2.4, 31.2, 32.7, -30, -26, 2, PALE),                                      # cheek of the muzzle
@@ -113,7 +145,7 @@ def shape(m, K):
         e2 = (sx * 5.9, 32.7, -19); tip(ball(*e2, 4.8, 4.6, 7.4, gloss(.62 if sx < 0 else .38), soft=.2), turn=slant, about=e2)
     tip(box(0, 22.4, 27.4, -18, -11.6, 6.6, D), box(0, 20.6, 23.4, -16.6, -12.4, 5.4, D))      # cheeks and throat, down to the hinge of the jaw
     # four great fangs side by side across the front of the muzzle, and two little ones behind
-    for x, L, w in ((1.15, (4.8, 4.2, 3.4), 2.3), (3.45, (4.2, 3.6, 3), 2.2)):
+    for x, L, w in ((1.15, (3.4, 3, 2.4), 2.1), (3.6, (5.6, 4.8, 3.8), 2.5)):
         for sx in (-1, 1): m.curve("head", at((sx * x, 28.6, -31.4)), (17, 0, sx * 3), (-10, 0, 0), L, w, .5, F)
     for sx in (-1, 1): m.curve("head", at((sx * 3.3, 25.4, -26.4)), (6, 0, sx * 8), (-10, 0, 0), (1.8, 1.4), 1.1, .4, F)
     # thin sharp spines: one forward on the brow, a tuft behind it
@@ -133,20 +165,25 @@ def shape(m, K):
          box(7, 10.6, 13.4, -10.4, -7.2, 3.2, S))                                         # elbow
     m.on("lowerR", box(16, 14, 17.2, -8.8, -5.4, 3.2, S), ball(16, 12.4, -7.6, 3.6, 5.8, 4, S, soft=.22),
          limb("y", (16, -7.2), 11, 3, 2.2, 1.7, SH, 3), box(16, 2.4, 4.6, -8.8, -5.6, 3, S))
-    m.on("palmR", ball(15, 8.2, -18.2, 8, 6, 6.6, S, soft=.22), ball(15, 10.4, -17, 5.6, 3.6, 4.6, S))
-    for n, ax, az, bx, by, bz, out in (("claw0", 12.4, -21, 11, 5.67, -25.66, -5), ("claw1", 15, -21, 15, 5.59, -25.83, 0), ("claw2", 17.6, -21, 19, 5.67, -25.66, 5)):
-        m.on(n + "Ra", box(ax, 7.6 - 1.5, 7.6 + 1.5, az - 1.8, az + 1.8, 3.2, S), box(ax, 3.8, 6.8, az - 1.2, az + 1.2, 2.3, S), box(ax, 3.9 - 1.2, 3.9 + 1.2, az - .2 - 1.6, az - .2 + 1.6, 3, S))      # knuckle, joint, knuckle
-        m.curve(n + "Rb", (bx, by + .8, bz), (44, 0, out), (-24, 0, 0), (3.2, 2.9, 2.4, 2), 2.7, .4, CL, flat=1.25)
-    m.on("claw0Ra", box(11.2, 8.4 - 1.4, 8.4 + 1.4, -18.8 - 1.7, -18.8 + 1.7, 2.8, S))
+    # hands, drawn where they are seen (the joints are tipped forward at rest): a small palm, arched fingers that close toward the middle, deep hooks
+    m.on("palmR", ball(15, 20, -20.6, 5.6, 3.8, 4.8, S, soft=.22))
+    for n, ax, bx, turn_ in (("claw0", 12.2, 11.2, -1), ("claw1", 15, 15, 0), ("claw2", 17.8, 18.8, 1)):
+        root, knee, end = (ax, 20.2, -22.2), ((ax + bx) / 2, 22.4, -25.4), (bx, 20.6, -28)
+        for a, b, w in ((root, knee, 2), (knee, end, 1.7)):
+            a, b = np.array(a, float), np.array(b, float); d = b - a; L = float(np.linalg.norm(d)); u = d / L
+            m.turn(n + "Ra", tuple(a), (math.degrees(math.asin(-u[2])), 0, math.degrees(math.atan2(u[0], -u[1]))), [a - A(w / 2, L, w / 2), A(w, L + w * .3, w), S, {}])
+        m.on(n + "Ra", box(knee[0], knee[1] - 1.2, knee[1] + 1.2, knee[2] - 1.2, knee[2] + 1.2, 2.3, S))
+        m.curve(n + "Rb", end, (94, turn_ * 11, 0), (-36, turn_ * 7, 0), (3, 2.8, 2.6, 2.4), 1.8, .3, CL, flat=1.35)
+    for n in ("palmR", "claw0Ra", "claw0Rb", "claw1Ra", "claw1Rb", "claw2Ra", "claw2Rb"): to_joint(m, n)
 
     # ---- legs: built to bound: a huge thigh, a hard knob of a knee, a lean shin and long clawed toes
     m.on("thighR", ball(4.6, 14.6, -.4, 3.8, 8.4, 5.4, S, soft=.22), box(4.2, 7.4, 13, -1.2, 1.4, 2.4, SH), box(4, 5.6, 8.8, -1.8, 1.8, 3.2, S))
     m.on("tibR", box(8, 11.6, 14.8, -10, -6.6, 3.2, S), ball(8, 10, -7, 2.6, 6, 3.4, S, soft=.22), limb("y", (8, -8.2), 10, -1, 2, 1.6, SH, 3), box(8, -1.6, 1.2, -9.6, -6.6, 2.8, S))
     m.on("metaR", limb("y", (8, 5), 7.8, -.4, 1.9, 1.5, SH, 2), box(8, 5.6, 8.4, 3.6, 6.6, 2.7, S))
     m.on("footR", box(8, .2, 2.4, -2.8, 1.4, 3.6, S))
-    for dx in (-2.4, 0, 2.4):
+    for dx in (-1.9, 1.9):
         m.turn("footR", (8 + dx * .5, 1.3, -2), (90, -dx * 7, 0), [A(8 + dx * .5 - .85, -3.8, -2.85), A(1.7, 4.2, 1.7), S, {}])
-        m.curve("footR", (8 + dx * 1.1, 3.4, -5.4), (76, 0, 0), (-25, 0, 0), (2.2, 2, 1.6), 1.7, .4, CL)
+        m.curve("footR", (8 + dx * 1.15, 3.6, -5.4), (88, 0, 0), (-33, 0, 0), (2.6, 2.3, 2), 2.3, .4, CL, flat=1.2)
 
     # ---- tail
     for i, (z0, w) in enumerate(((3.6, 3.8), (9.6, 2.9), (15.6, 2.2), (21.6, 1.6))):
@@ -163,3 +200,9 @@ def shape(m, K):
         if tip[0] > 14: stick(m, "wingR", (*wrist, z - .1), (*mid, z - .1), 1.4, BONE); stick(m, "wingR", (*mid, z - .1), (*tip, z - .1), .9, BONE)
         else: stick(m, "wingR", (*elbow, z - .1), (*tip, z - .1), .9, BONE)
     m.curve("wingR", (22.2, 47.4, z), (150, 0, 24), (-30, 0, 0), (2.4, 2, 1.6), 1.8, .5, CL)
+
+    # ---- last: both sides are there, then the wings are set back and the head is cocked
+    m.mirror()
+    for side, joint in ((1, "wingR"), (-1, "wingL")):
+        swing(m, joint, (side * 5.6, 28.4, -5.2), rot(SWEEP[1], 0, 0) @ rot(0, -side * SWEEP[0], 0))
+    for joint in ("head", "jaw"): swing(m, joint, (0, 26, -12.5), rot(0, 0, COCK), HEAD)
