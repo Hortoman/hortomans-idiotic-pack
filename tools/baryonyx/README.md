@@ -2,11 +2,11 @@
 
 ![Three shapes, the threat, swimming, the young](pictures/baryonyx.webp)
 
-**State: reworked 2026-12-29 after the owner's references (neck coiled in an S, big forward eyes, watch, snap and berserk); waits for his opinion. The first version loaded and spawned on a real Bedrock server; this one is only checked by the export. Nobody has seen it in the game.** The zoo still holds the first version until `looks_to_zoo.py` is run again. It comes from the designer of the megafauna and is only a look. Use it whole, take pieces, or throw it out: what the animal does, how it is tamed and how it ends up looking is for the owner to decide ([P28](../../.synaptic/proposals/INDEX.md), class "Icon" in [class, tier, looks](../../.synaptic/knowledge/building/mob-ranks.md)).
+**State: reworked 2026-12-29 after the owner's references (neck coiled in an S, big forward eyes, watch, snap and berserk); waits for his opinion. The first version loaded and spawned on a real Bedrock server; this one is only checked by the export. Nobody has seen it in the game.** It is not in the zoo; the [first version](archive/first-round/README.md), which was, is in the archive. It comes from the designer of the megafauna and is only a look. Use it whole, take pieces, or throw it out: what the animal does, how it is tamed and how it ends up looking is for the owner to decide ([P28](../../.synaptic/proposals/INDEX.md), class "Icon" in [class, tier, looks](../../.synaptic/knowledge/building/mob-ranks.md)).
 
 ## See it in the game first
 
-`python3 tools/looks_to_zoo.py`, then a release: every new shape of this animal and of the [Therizinosaurus](../therizinosaurus/README.md) stands in his zoo, harmless, beside today's. How it works, and how to take them out: [there](../therizinosaurus/README.md).
+`python3 tools/looks_to_zoo.py baryonyx`, then a release: every new shape of this animal stands in his zoo, harmless, beside today's, as those of the [Therizinosaurus](../therizinosaurus/README.md) do. How it works, and how to take them out: [there](../therizinosaurus/README.md).
 
 ## What is here
 
