@@ -7,6 +7,7 @@ from kit import *
 import therizinosaurus as T
 from PIL import Image, ImageDraw, ImageFont
 Paint, NOT = T.Paint, T.NOT
+GOLD = hexs("3a2408", "6a440e", "9c6c18", "cc9a2a", "ecc24a", "fce487"); LAPIS = hexs("0a1040", "14207a", "2038a8", "3458cc")
 BONE = hexs("2a1a10", "4a3220", "6e5032", "927048", "b49264", "d0b284", "e6d0a6"); BLACK = hexs("08060a", "141018", "221c28", "322a3a", "46404e", "605a68", "80788a")
 INSIDE = hexs("040202", "0c0604", "160a06"); FANG = hexs("6a4a24", "9a7840", "c8a866", "e8d296", "fbf0c8")
 
@@ -99,6 +100,15 @@ def skull(kind):
         for k in (-1, 1):
             for i, (x0, y0, z0, s) in enumerate(((7, 11.5, 0, 3.2), (8.4, 13, 2.6, 2.6), (9.4, 14.8, 5.4, 2), (9.8, 17, 8, 1.4), (9.6, 19.4, 9.6, .9))):
                 box(*mir(k, x0 - s / 2, x0 + s / 2), y0 - s / 2, y0 + s / 2 + 1, z0 - s / 2, z0 + s / 2 + 1.4, bone(BLACK, .52 + .09 * i, seed=30 + i))
+    if kind == "C":                                                            # what he was buried in: a gold circlet, lapis, a rearing serpent
+        gold = Paint(lambda x, y, z: ramp(GOLD, np.clip(.62 + .5 * (noise(x, y, z, 2) - .5) + .2 * (np.mod(y, 1.4) > .9), 0, .99)), 3); lapis = Paint(lambda x, y, z: ramp(LAPIS, np.clip(.6 + .5 * (noise(x, y, z, 1) - .5), 0, .99)), 3)
+        box(-6.4, 6.4, 14.9, 16.3, -7.7, -6.9, gold)
+        for x_ in (-4.6, -2.3, 2.3, 4.6): box(x_ - .5, x_ + .5, 15.1, 16.1, -7.95, -7.65, lapis)
+        for k in (-1, 1): box(*mir(k, 6.2, 8.6), 14.7, 16.1, -7.2, .8, gold)
+        for y0, y1, w, z in ((16, 18, 1.1, -7.9), (17.6, 19.8, 1.7, -8.5), (19.4, 20.8, 1.1, -8.9)): box(-w, w, y0, y1, z, z + .9, gold)
+        box(-.8, .8, 19.6, 21, -10, -8.6, gold)
+        for x_ in (-.55, .55): box(x_ - .28, x_ + .28, 20.2, 20.7, -10.2, -9.9, solid(190, 20, 10))
+        box(-.45, .45, 16.9, 19.6, -9.2, -8.8, lapis)
     m = M("skull"); m.bone("skull", None, (0, 0, 0), b); return m
 
 if __name__ == "__main__":

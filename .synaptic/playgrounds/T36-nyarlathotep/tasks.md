@@ -19,3 +19,6 @@ His pictures, described and not kept (not ours): a hooded, many-eyed, long-tooth
 ## Skull
 
 [Three options](../../../tools/nyarlathotep/pictures/skulls.png), source `tools/nyarlathotep/skull.py`: A crowned (five sockets, sabre fangs), B hound (three sockets, long muzzle, swept horns), C black pharaoh (one-sided swarm of sockets, drawn-back crown, gilt cracks; recommended, it suits the Pharaoh's tomb and Lovecraft's Egyptian one). Waits for his pick.
+
+- **His pick (2026-12-29): C, the black pharaoh.** Finished with a gold circlet, lapis and a rearing serpent.
+- **Phase 1 drawn** ([picture](../../../tools/nyarlathotep/pictures/phase1.png), `tools/nyarlathotep/phase1.py`): my reading of "carry the skull" is that he is headless and holds it at his hip. Bowed spine, too many open ribs, very long arms with doubled forearms, beast heels, broken gold collar, burial linen, a few red tendrils already at the neck stump and ribs. 552 boxes. Waits for his word, then phase 4 (Lovecraft's), then 2 and 3.
