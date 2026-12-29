@@ -17,6 +17,10 @@ His addition (2026-12-29): "Idea: give up to four buttons per animal to fix the 
 - **One fighter picked:** it waits on its side; the fight starts when a player steps into the other half of the court, and it fights that player. This is an exception to "fighters never go for players" (his answer of the same day, still true with 2 to 4). Today fighters have weakness and the script only hits script fighters, so hitting a player and taking the player's hits both need building.
 - Race post looks like a stopwatch, arena post like a boxing ring bell (blocks `qol:race_post`, `qol:arena_post`; keep the identifiers, change model and texture).
 
+## If the racers do not walk (his note, 2026-12-29)
+
+If racers slide without moving their legs (not tested yet), just turn on their walk animation: the script already moves each at its own speed, so it will not look janky. The same should go for arena fighters, which are moved the same way (my addition). Mover: `place` in `zoo_race.js`.
+
 ## Open, with my picks (ask only if needed)
 
 - Sides with 2 to 4 picks: picks 1 and 3 red, 2 and 4 blue (gives 1v1, 2v1, 2v2).
