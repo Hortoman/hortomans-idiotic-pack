@@ -1,6 +1,7 @@
 import { advancePlane, planeBusy } from "./map_work.js";
 import { getCfg } from "./config.js";
 import { CORNERS, renderMapHud, pickView, areaTop, miniView, contextLines, arrowIndex, shapeName, otherPlayersInDim } from "./map.js";
+import { resolveSurfaceEngine } from "./map_engines.js";
 import { renderSonarHud, renderLayer } from "./sonar.js";
 import { mobsForget } from "./mobs.js";
 import { heightRange } from "./sidemap.js";
@@ -37,6 +38,7 @@ const arrowLast = new Map();
 const compassLast = new Map();
 const shapeLast = new Map();
 const bezelLast = new Map();
+const engineLast = new Map();
 const lastPos = new Map();
 const lastGridTick = new Map();
 const lastRotTick = new Map();
@@ -97,6 +99,7 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
     compass: compassLast.get(id) ?? -1,
     shape: shapeLast.get(id) ?? -1,
     bezel: bezelLast.get(id) ?? -1,
+    engine: engineLast.get(id) ?? "relief",
     menuOpen: menuOpen.has(id),
     mode: lastMode.get(id) ?? "flat",
   });
@@ -105,13 +108,13 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
 export function getHudDiag(id) {
   return lastDiag.get(id) ?? {
     prefix: "none", titleLen: 0, barLen: 0, arrow: -1, compass: -1, shape: -1, bezel: -1,
-    menuOpen: menuOpen.has(id), mode: lastMode.get(id) ?? "flat",
+    engine: "relief", menuOpen: menuOpen.has(id), mode: lastMode.get(id) ?? "flat",
   };
 }
 
 export function hudForget(id) {
   blLast.delete(id); flLast.delete(id); bnLast.delete(id); fxLast.delete(id);
-  arrowLast.delete(id); compassLast.delete(id); shapeLast.delete(id); bezelLast.delete(id);
+  arrowLast.delete(id); compassLast.delete(id); shapeLast.delete(id); bezelLast.delete(id); engineLast.delete(id);
   lastPos.delete(id); lastGridTick.delete(id); lastRotTick.delete(id); lastCtxBase.delete(id);
   lastTitle.delete(id); lastDiag.delete(id); lastMode.delete(id); shown.delete(id);
   menuOpen.delete(id); crouch.delete(id); pings.delete(id);
@@ -303,9 +306,11 @@ export function hudTick(player, tick, roster) {
   const prevRot = lastRotTick.get(id) ?? -999;
   const activeShapeIdx = isSlice || giant ? 2 : (cfg.mapShape ?? 0);
   const activeStyle = cfg.mapFrameStyle ?? 0;
+  const activeEngine = resolveSurfaceEngine(cfg, dimId).id;
   const wantBezel = activeStyle >= 3 ? -1 : (giant ? activeStyle : activeShapeIdx * 3 + activeStyle);
   const visualChanged = (shapeLast.get(id) ?? -1) !== (giant ? -1 : activeShapeIdx) ||
     (bezelLast.get(id) ?? -1) !== wantBezel ||
+    (engineLast.get(id) ?? "") !== activeEngine ||
     ((compassLast.get(id) ?? -1) >= 0) !== (!isSlice && !giant && cfg.mapCompass !== false);
   const wantArrow = !isSlice && (cfg.mapPointer ?? 2) >= 2 ? curArrow : -1;
   const wantCompass = !isSlice && !giant && cfg.mapCompass !== false ? curArrow : -1;
@@ -364,6 +369,7 @@ export function hudTick(player, tick, roster) {
     }
 
     setMapTokens(id, cfg, giant, isSlice, activeShapeIdx, curArrow);
+    engineLast.set(id, activeEngine);
     lastPos.set(id, { x: px, y: py, z: pz, dim: dimId });
     lastGridTick.set(id, tick);
     lastRotTick.set(id, tick);

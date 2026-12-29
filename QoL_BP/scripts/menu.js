@@ -9,6 +9,7 @@ import { giveAntItems } from "./ants.js";
 import { tellNearest, nestHere } from "./nests.js";
 import { getCfg, saveCfg, resetCfg, getWaypoint, setWaypoint } from "./config.js";
 import { MINI, POINTER_MODES, surfaceChance, projectionMode } from "./map.js";
+import { SURFACE_ENGINES, surfaceEngineByIndex, nextSurfaceEngineIndex, resolveSurfaceEngine } from "./map_engines.js";
 import { renderSide, heightRange } from "./sidemap.js";
 import { setMenuOpen } from "./hud.js";
 import { sortInventory } from "./extras.js";
@@ -280,7 +281,7 @@ const F = {
   mapFrameStyle: { k: "mapFrameStyle", t: "choice", l: "§f§lBorder style", opts: FRAME_STYLES },
   mapEdgeTrack: { k: "mapEdgeTrack", t: "toggle", l: "§f§lEdge tracking§r §7(off-screen players & threats)" },
   mapSize: { k: "mapSize", t: "choice", l: "§f§lSize", opts: MINI.map((m) => m.name) },
-  mapProjection: { k: "mapProjection", t: "choice", l: "§f§lSurface Projection", opts: ["Auto · 2.5D at 1x–2x, 2D at 3x–4x", "Always 2D · top-down"] },
+  mapProjection: { k: "mapProjection", t: "choice", l: "§f§lMap Engine", opts: SURFACE_ENGINES.map((e) => e.option) },
   mapZoom: { k: "mapZoom", t: "slider", l: "§f§lMap Zoom§r §7(surface: blocks per tile)", min: 1, max: 4, step: 1 },
   mapCorner: { k: "mapCorner", t: "choice", l: "§f§lScreen corner", opts: CORNER_NAMES },
   mapView: { k: "mapView", t: "choice", l: "§f§lView mode", opts: VIEWS },
@@ -376,7 +377,7 @@ function mapStatusText(cfg) {
   const sz = MINI[cfg.mapSize]?.name?.split(" ")[1] ?? "37x37";
   const z = Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)));
   const view = VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto";
-  const scale = cfg.mapView === 2 ? "1x" : z + "x · " + projectionMode(cfg);
+  const scale = cfg.mapView === 2 ? "1x" : z + "x · " + resolveSurfaceEngine(cfg).badge;
   return `§a● ON§r §7· ${view} · ${shape} (${frame}) · ${sz} · ${scale}`;
 }
 
@@ -517,6 +518,15 @@ const MAP_PAGE = page(
       saveCfg(player);
       try { player.onScreenDisplay.setActionBar(`§fMap view: ${VIEW_SHORT[cfg.mapView]}`); } catch {}
     }),
+    action((cfg) => `Engine: ${surfaceEngineByIndex(cfg.mapProjection).short}`,
+      (cfg) => surfaceEngineByIndex(cfg.mapProjection).label,
+      (cfg) => ICON(surfaceEngineByIndex(cfg.mapProjection).icon),
+      (player, cfg) => {
+        cfg.mapProjection = nextSurfaceEngineIndex(cfg.mapProjection);
+        saveCfg(player);
+        const eng = surfaceEngineByIndex(cfg.mapProjection);
+        try { player.onScreenDisplay.setActionBar(`§fMap engine: ${eng.label}`); } catch {}
+      }),
     action((cfg) => `Shape: ${SHAPE_SHORT[cfg.mapShape ?? 0] ?? "Round"}`, "Round / Hex / Square", (cfg) => ICON(SHAPE_ICON[cfg.mapShape ?? 0] ?? "shape_round"), (player, cfg) => {
       cfg.mapShape = ((cfg.mapShape ?? 0) + 1) % 3;
       saveCfg(player);
@@ -527,7 +537,7 @@ const MAP_PAGE = page(
       saveCfg(player);
       try { player.onScreenDisplay.setActionBar(`§fMap border: ${FRAME_STYLES[cfg.mapFrameStyle]}`); } catch {}
     }),
-    action((cfg) => `Zoom: ${cfg.mapZoom ?? 1}x`, "1x–2x 2.5D · 3x–4x 2D", ICON("map"), (player, cfg) => {
+    action((cfg) => `Zoom: ${cfg.mapZoom ?? 1}x`, (cfg) => (surfaceEngineByIndex(cfg.mapProjection).id === "rei2d" ? "Rei 2D at all zooms" : "1x–2x 2.5D · 3x–4x Rei 2D"), ICON("map"), (player, cfg) => {
       cfg.mapZoom = ((Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)))) % 4) + 1;
       saveCfg(player);
       try { player.onScreenDisplay.setActionBar(`§fMinimap zoom: ${cfg.mapZoom}x`); } catch {}
@@ -548,7 +558,7 @@ const MAP_PAGE = page(
       return wp ? `${wp.x}, ${wp.y}, ${wp.z}` : "Pin current spot";
     }, ICON("waypoint"), toggleWaypoint),
   ],
-  (cfg) => `§f§lMinimap:§r ${mapStatusText(cfg)}\n§7Tap Shape or Border to cycle · crouch for side slice.`,
+  (cfg) => `§f§lMinimap:§r ${mapStatusText(cfg)}\n§7Tap Engine, Shape or Border to cycle · crouch for side slice.`,
   true,
 );
 

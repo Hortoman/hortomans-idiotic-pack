@@ -5,7 +5,8 @@ import { nearbyMobs, drawMobIcons, countHostiles } from "./mobs.js";
 import { tileFor, RADAR } from "./map_atlas.js";
 
 import { samplePlane, planeReader, resetPlanes, forgetPlane, invalidatePlanes } from "./map_work.js";
-import { paintRelief, tileCell } from "./map_relief.js";
+import { tileCell } from "./map_relief.js";
+import { resolveSurfaceEngine, paintSurface } from "./map_engines.js";
 
 // True-color 10x16 Rei-style tile glyphs in QoL_RP/font/glyph_E2.png (U+E200..U+E2FF).
 export const PX = tileFor("stone", 1);
@@ -468,14 +469,15 @@ export function stampPlayer(grid, half, player, mode = 2, halfRows = half, shape
 }
 
 export function projectionMode(cfg, giant = false, dimId = "") {
-  return dimId !== "minecraft:nether" && cfg?.mapProjection !== 1 &&
-    (cfg?.mapZoom ?? 1) <= 2 ? "2.5D" : "2D";
+  return resolveSurfaceEngine(cfg, dimId).projection;
 }
 
-function terrainFrame(dim, py, cols, rows, px, pz, z, raised, id, shape = "square") {
+function terrainFrame(dim, py, cols, rows, px, pz, z, engineArg, id, shape = "square") {
   const hc = cols >> 1, hr = rows >> 1;
   const fhc = (cols - 1) / 2, fhr = (rows - 1) / 2;
   const nether = dim.id === "minecraft:nether";
+  const req = typeof engineArg === "string" ? engineArg : (engineArg ? "relief" : "rei2d");
+  const engineId = req === "relief" && z <= 2 && !nether ? "relief" : "rei2d";
   const kind = nether ? "floor:" + py : "surface:" + z;
   const key = ([x, wz]) => cacheKey(dim.id, x, wz);
   const skip = shape === "square" ? null : (c, r) => !insideShape(c - fhc, r - fhr, fhc, fhr, shape);
@@ -509,7 +511,7 @@ function terrainFrame(dim, py, cols, rows, px, pz, z, raised, id, shape = "squar
   });
   // Wide cells consult neighboring cache entries that can change independently.
   // At 1x, only this job can change the terrain; overlay into fresh rows.
-  if (z === 1 && job.base?.raised === raised) {
+  if (z === 1 && job.base?.engine === engineId) {
     return { grid: job.base.grid.map(row => row.slice()), lifts: job.base.lifts };
   }
   const samples = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => {
@@ -526,8 +528,8 @@ function terrainFrame(dim, py, cols, rows, px, pz, z, raised, id, shape = "squar
     }
     return s;
   }));
-  const frame = paintRelief(samples, z, raised && z <= 2 && !nether);
-  if (z === 1) job.base = { raised, lifts: frame.lifts, grid: frame.grid.map(row => row.slice()) };
+  const frame = paintSurface(engineId, samples, { zoom: z, dimId: dim.id });
+  if (z === 1) job.base = { engine: engineId, lifts: frame.lifts, grid: frame.grid.map(row => row.slice()) };
   return frame;
 }
 
@@ -668,8 +670,8 @@ export function renderMapHud(player, cfg, view, shape = "circle", others, needCo
   const px = snap(player.location.x, zoom), pz = snap(player.location.z, zoom);
   const activeShape = view?.giant ? "square" : resolveShape(shape);
 
-  const projection = projectionMode(cfg, view?.giant, dim.id);
-  const { grid, lifts } = terrainFrame(dim, py, cols, rows, px, pz, zoom, projection === "2.5D", player.id, activeShape);
+  const engine = resolveSurfaceEngine(cfg, dim.id);
+  const { grid, lifts } = terrainFrame(dim, py, cols, rows, px, pz, zoom, engine.id, player.id, activeShape);
   const reserved = {
     cells: new Set(),
     radius: (cfg.mapPointer ?? 2) >= 2 ? 2.6 : cfg.mapPointer === 1 ? 1 : 0,
@@ -703,7 +705,7 @@ export function renderMapHud(player, cfg, view, shape = "circle", others, needCo
 
   maskShape(grid, activeShape);
 
-  return { gridText: gridToText(grid), hostiles, modeLabel: dimLabel(dim.id) + " " + projection, projection, detector: null };
+  return { gridText: gridToText(grid), hostiles, modeLabel: dimLabel(dim.id) + " " + engine.badge, projection: engine.projection, engine: engine.id, detector: null };
 }
 
 export function renderTerrain(player, cfg, view) {

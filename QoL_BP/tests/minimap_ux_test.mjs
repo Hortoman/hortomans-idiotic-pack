@@ -15,6 +15,7 @@ const ok = (c, m) => { if (!c) fails++; console.log((c ? "ok   " : "FAIL ") + m)
 const M = await import("./scripts/map.js");
 const MA = await import("./scripts/map_atlas.js");
 const MR = await import("./scripts/map_relief.js");
+const ME = await import("./scripts/map_engines.js");
 const MB = await import("./scripts/mobs.js");
 const SN = await import("./scripts/sonar.js");
 const SL = await import("./scripts/slice.js");
@@ -522,8 +523,8 @@ const zoomSlider = msForm?.controls.find((c) => c[0] === "sl" && String(c[1]).in
 ok(Boolean(msForm && zoomSlider), "compact Layout & Projection form includes Map Zoom slider");
 ok(msForm?.controls.some((c) => String(c[1]).includes("Border style")) &&
   msForm?.controls.some((c) => String(c[1]).includes("Edge tracking")) &&
-  msForm?.controls.some((c) => String(c[1]).includes("Projection")),
-  "Border style, Edge tracking & Projection controls in Layout & Projection form");
+  msForm?.controls.some((c) => String(c[1]).includes("Map Engine")),
+  "Border style, Edge tracking & Map Engine controls in Layout & Projection form");
 
 // 11. Settings & Cheats arcade grids
 globalThis.__shown = [];
@@ -611,13 +612,58 @@ const ribSamples = Array.from({ length: 37 }, (_, r) => Array.from({ length: 37 
   return { mat: rib ? "white_terracotta" : "grass", y: rib ? 80 : 64, water: false };
 }));
 const ribRelief = MR.paintRelief(ribSamples, 1, true);
-ok(ribRelief.lifts[10][10] === 0 && ribRelief.lifts[18][18] === 0,
-  "5x5 median anchor keeps Zoo floor unlifted when standing on quartz cross rib");
+ok(ribRelief.lifts[10][10] === 0 && ribRelief.lifts[18][18] === 0 && ribRelief.lifts[18][10] <= 1,
+  "5x5 median anchor keeps Zoo floor unlifted and caps 1-block thin rib lift to <=1");
+const isGrassTile = (ch) => {
+  const code = ch.charCodeAt(0);
+  return code >= MA.MAT_BASE.grass && code <= MA.MAT_BASE.grass + 3;
+};
 const zooFrame = settle(zooPlayer.id, () => M.renderMapHud(zooPlayer, zooCfg, M.MINI[0], "square"));
 const zooRows = zooFrame.gridText.split("\n");
-ok(zooRows[10][10] === MA.tileFor("grass") && zooFrame.gridText.includes(MA.FACES.pale[0]) &&
+ok(zooRows[10][10] === MA.tileFor("grass") && isGrassTile(zooRows[16][10]) && isGrassTile(zooRows[19][10]) &&
+   (zooFrame.gridText.includes(MA.FACES.pale[0]) || zooFrame.gridText.includes(MA.FACES.pale[1])) &&
    !zooFrame.gridText.includes(MA.FACES.brick[0]) && !zooFrame.gridText.includes(MA.FACES.brick[1]),
-  "Zoo quartz ribs render pale stone facades without shifting floor or showing brick");
+  "Zoo quartz ribs render pale stone facades (1-row thin arch, floor open) without brick");
+
+// Swappable surface engine registry & perfected Rei 2D Satellite
+ok(ME.SURFACE_ENGINES.length === 2 && ME.SURFACE_ENGINES[0].id === "relief" && ME.SURFACE_ENGINES[1].id === "rei2d" &&
+   ME.resolveSurfaceEngine({ mapProjection: 0, mapZoom: 1 }, "minecraft:overworld").id === "relief" &&
+   ME.resolveSurfaceEngine({ mapProjection: 1, mapZoom: 1 }, "minecraft:overworld").id === "rei2d" &&
+   ME.resolveSurfaceEngine({ mapProjection: 0, mapZoom: 3 }, "minecraft:overworld").id === "rei2d" &&
+   ME.resolveSurfaceEngine({ mapProjection: 0, mapZoom: 1 }, "minecraft:nether").id === "rei2d",
+  "engine registry switches relief/rei2d and falls back to rei2d at 3x-4x and Nether");
+const reiSamples = Array.from({ length: 7 }, () => Array.from({ length: 7 }, () => ({ mat: "grass", y: 64, water: false })));
+reiSamples[1][2] = { mat: "grass", y: 65, water: false }; // 1-block rise vs N/W
+reiSamples[0][4] = { mat: "grass", y: 65, water: false }; // 1-block terrace step above [1][4]
+reiSamples[1][4] = { mat: "grass", y: 64, water: false }; // 1-block drop from N only (slope -1 -> shade 2)
+reiSamples[2][2] = { mat: "grass", y: 63, water: false }; // recessed pit (dn=-1, dw=-1 -> shade 3)
+reiSamples[4][4] = { mat: "roof_red", y: 68, water: false }; // steep roof rim (drop-off S/E)
+reiSamples[5][4] = { mat: "grass", y: 64, water: false };
+reiSamples[4][5] = { mat: "grass", y: 64, water: false };
+// Equal-depth water: open vs next to +2 NW bank
+reiSamples[1][5] = { mat: "stone", y: 64, water: true, depth: 2 };
+reiSamples[5][1] = { mat: "grass", y: 67, water: false };
+reiSamples[5][2] = { mat: "stone", y: 64, water: true, depth: 2 };
+const reiRes = ME.paintRei2D(reiSamples, 1);
+ok(reiRes.lifts.length === 0 &&
+   reiRes.grid[1][2][1] === MA.tileFor("grass", 0) &&
+   reiRes.grid[1][4][1] === MA.tileFor("grass", 2) &&
+   reiRes.grid[2][2][1] === MA.tileFor("grass", 3) &&
+   reiRes.grid[4][4][1] === MA.tileFor("roof_red", 0) &&
+   reiRes.grid[5][2][1] === MA.WATER_TILES[2] &&
+   reiRes.grid[1][5][1] === MA.WATER_TILES[1],
+  "Rei 2D gives 1-block terrace hillshade, sunlit drop-off rims, bank water shadows & zero lifts");
+
+// 0-read live engine swap in hudTick (Surface mode avoids auto-view overhead probe)
+quietCfg.mapView = 1;
+quietCfg.mapProjection = 1;
+blocks = 0;
+HUD.hudTick(still, ++system.currentTick, [still]);
+ok(!blocks && sends.at(-1).opts.subtitle.includes("Rei 2D"), "engine swap to Rei 2D is instant and read-free");
+quietCfg.mapProjection = 0;
+blocks = 0;
+HUD.hudTick(still, ++system.currentTick, [still]);
+ok(!blocks && sends.at(-1).opts.subtitle.includes("2.5D"), "engine swap back to 2.5D is instant and read-free");
 
 // Zoo 2-step glass-dome descent (even/odd drop parity + 1-block short grass)
 const dome = new World();
@@ -635,10 +681,6 @@ dome.getTopmostBlock = ({ x, z }) => {
   const ty = x === 2 ? 65 : 82;
   return domeGetBlock({ x, y: ty, z });
 };
-const isGrassTile = (ch) => {
-  const code = ch.charCodeAt(0);
-  return code >= MA.MAT_BASE.grass && code <= MA.MAT_BASE.grass + 3;
-};
 const domeCounts = [];
 for (const colX of [0, 1, 2]) {
   domeReads = 0;
@@ -649,9 +691,14 @@ ok(domeCounts.every((d) => d.grass) && domeCounts[0].reads <= 13 && domeCounts[1
   `2-step glass descent resolves exact grass (reads: ${domeCounts.map((d) => `${d.colX}=${d.reads}`).join(", ")})`);
 
 const diagJson = JSON.parse(PD.formatPackDiagJson(pl));
-ok(diagJson.hud.projection === "2.5D" && diagJson.hud.shape === "Round" && diagJson.hud.frameStyle === "White HUD" &&
+const prevProj = cfg.mapProjection;
+cfg.mapProjection = 1;
+const diagRei = JSON.parse(PD.formatPackDiagJson(pl));
+cfg.mapProjection = prevProj;
+ok(diagJson.hud.engine === "relief" && diagRei.hud.engine === "rei2d" &&
+  diagJson.hud.projection === "2.5D" && diagJson.hud.shape === "Round" && diagJson.hud.frameStyle === "White HUD" &&
   diagJson.hud.edgeTrack === true && diagJson.hud.compass === true,
-  "projection, shape, frameStyle, edgeTrack & compass diagnostics");
+  "engine, projection, shape, frameStyle, edgeTrack & compass diagnostics");
 ok(diagJson.pack === "2.58.0" && diagJson.hud.zoom === 1 && typeof diagJson.hud.cache === "number" && diagJson.spawns && diagJson.zoo,
   "pack_diag JSON reports v2.58.0, hud.zoom & hud.cache");
 

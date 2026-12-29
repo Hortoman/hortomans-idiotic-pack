@@ -41,7 +41,11 @@ export function paintRelief(samples, zoom, raised) {
   const lifts = samples.map((row, r) => row.map((s, c) => {
     if (!raised || !s || origin == null) return 0;
     // Taper at the frame and player so neither the border nor the player can be occluded.
-    const cap = Math.min(limit, r, rows - 1 - r, Math.max(0, Math.max(Math.abs(r - hr), Math.abs(c - hc)) - 1));
+    let cap = Math.min(limit, r, rows - 1 - r, Math.max(0, Math.max(Math.abs(r - hr), Math.abs(c - hc)) - 1));
+    // A 1-cell-thick ridge (e.g. an overhead dome arch or narrow wall) drops sharply on both N and S sides:
+    // cap its lift to 1 so it stays crisp without extruding a 4-row blind curtain across the floor below.
+    const north = samples[r - 1]?.[c], south = samples[r + 1]?.[c];
+    if (north && south && s.y - north.y >= 3 && s.y - south.y >= 3) cap = Math.min(cap, 1);
     const step = zoom === 1 ? 2 : 3;
     return clamp(Math.round((s.y - origin) / step), cap);
   }));

@@ -1,4 +1,6 @@
 // Per-player settings, stored as a JSON string in a player dynamic property.
+import { SURFACE_ENGINES } from "./map_engines.js";
+
 const DEFAULTS = {
   // Harvesting
   treeCap: true,
@@ -87,7 +89,7 @@ export function getCfg(player) {
   delete c.zoom; // the 1:1 / 3:1 scale levels were replaced by the detail setting in 1.8.0 (which 1.9.9 replaced by mapSize)
   for (const k of ["detail", "giantSize"]) delete c[k]; // the 15/21/27 detail levels and the giant size choice were removed in 1.9.9 (minimap = Normal / Large, giant = Huge only)
   if (!(c.mapSize >= 0 && c.mapSize <= 2)) c.mapSize = 0;
-  c.mapProjection = c.mapProjection === 1 ? 1 : 0;
+  if (!(Number.isInteger(c.mapProjection) && c.mapProjection >= 0 && c.mapProjection < SURFACE_ENGINES.length)) c.mapProjection = 0;
   c.mapZoom = Math.max(1, Math.min(4, Math.round(Number(c.mapZoom) || 1)));
   if (!(c.mapShape >= 0 && c.mapShape <= 2)) c.mapShape = 0;
   if (!(c.mapFrameStyle >= 0 && c.mapFrameStyle <= 3)) c.mapFrameStyle = 0;
