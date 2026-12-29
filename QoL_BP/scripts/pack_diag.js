@@ -117,10 +117,62 @@ export function formatPackDiagSummary(player) {
   return lines.join("\n");
 }
 
+export function formatPackDiagCard(player) {
+  const d = collectPackDiag(player);
+  const h = d.hud;
+  const p = h.perf;
+  const s = d.spawns;
+  const z = d.zoo ?? {};
+  const caps = d.uiCaps ?? {};
+  const capFlags = Object.entries(caps).map(([k, v]) => `${k}=${v ? "Y" : "N"}`).join(" ");
+  const lines = [
+    `§f§lPack v${d.pack}§r §7tick=${d.tick} ${d.player.mode}/${d.player.diff}`,
+    `§fPos:§r §7${d.player.dim} (${d.player.x}, ${d.player.y}, ${d.player.z})`,
+    `§fMap:§r ${h.minimap ? "§aON" : "§cOFF"} §7c=${h.corner} sh=${h.shape} fr=${h.frameStyle} sz=${h.size} z=${h.zoom}x eng=${h.engine} proj=${h.projection}`,
+    `§fHUD:§r §7pfx=${h.live?.prefix ?? "none"} cache=${h.cache} btn=${h.hudButton ? 1 : 0} jade=${h.jadeHud ? 1 : 0} idiot=${h.idiotOn ? h.idiotScore : "off"}`,
+    `§fPerf:§r §7last=${p.lastMs}ms avg=${p.avgMs}ms p95=${p.p95Ms}ms max=${p.maxMs}ms`,
+    `§7  frames=${p.frames} s10=${p.slow10} s20=${p.slow20} pace=${p.pace}t`,
+    `§fUI Caps:§r §7${capFlags || "n/a"}`,
+    `§fSpawns:§r ${s.enabled ? "§aON" : "§cOFF"} §7${s.rateName} wild=${s.wild} prot=${s.prot} van=${s.vanillaAnimals}`,
+    `§7  +a=${s.stats.allowed} -b=${s.stats.blocked} +as=${s.stats.assisted} clr=${s.stats.cleared} off=${s.off.length}`,
+    ...(s.stats.lastErr ? [`§c  spawnErr: ${s.stats.lastErr.slice(0, 64)}`] : []),
+    `§fZoo:§r ${z.ok === true ? "§aOK" : z.ok === false ? "§cFAIL" : "§7NONE"} §7stage=${z.stage ?? "none"}${z.reason ? ` (${String(z.reason).slice(0, 40)})` : ""}`,
+    ...((z.errs ?? []).slice(0, 2).map((e) => `§7  zErr: ${String(e).slice(0, 68)}`)),
+    `§fWarnings (${d.warns.length}):§r`,
+    ...(d.warns.length ? d.warns.slice(-4).map(([tag, msg]) => `§7- [${tag}] ${String(msg).slice(0, 64)}`) : ["§7  none"]),
+  ];
+  return lines.join("\n");
+}
+
+export function logPackDiagJson(player) {
+  const raw = formatPackDiagJson(player);
+  try { console.warn("[QOL_DIAG_JSON] " + raw); } catch {}
+  try { player?.onScreenDisplay?.setActionBar?.("§aDiag JSON written to Content Log"); } catch {}
+  return raw;
+}
+
+function openTelemetryCard(player, reopen) {
+  const f = new ActionFormData()
+    .title("Telemetry Card (Screenshot)")
+    .body(formatPackDiagCard(player))
+    .button("§f§lLog JSON to Content Log", "textures/ui/menu/json")
+    .button("§f§lBack", "textures/ui/menu/back");
+  f.show(player).then((res) => {
+    if (!res.canceled && res.selection === 0) {
+      logPackDiagJson(player);
+      try { player.sendMessage("§aSaved [QOL_DIAG_JSON] to Content Log. Enable Content Log File in Creator settings on Android."); } catch {}
+    }
+    system.runTimeout(reopen, 1);
+  }).catch((e) => {
+    warnOnce("pack-diag-card", e);
+    system.runTimeout(reopen, 1);
+  });
+}
+
 function openCopyJsonModal(player, reopen) {
   const f = new ModalFormData().title("Pack Diagnostic JSON");
-  if (typeof f.header === "function") f.header("Copy Full Pack JSON");
-  if (typeof f.label === "function") f.label("Tap the box -> Select All -> Copy, or take a screenshot:");
+  if (typeof f.header === "function") f.header("Copy Full Pack JSON (PC / Keyboard)");
+  if (typeof f.label === "function") f.label("Ctrl+A then Ctrl+C (Android touch copy is blocked by Bedrock):");
   f.textField("Diagnostic JSON", "", { defaultValue: formatPackDiagJson(player) });
   try { f.submitButton("Done"); } catch {}
   f.show(player).then(() => {
@@ -146,7 +198,9 @@ export function showPackDiagnostics(player, onBack, runProbeFn) {
   const f = new ActionFormData()
     .title("Pack Diagnostics")
     .body(formatPackDiagSummary(player))
-    .button("§f§lCopy Full Pack JSON§r\n§7HUD, spawns, zoo & warnings (up to 4096 chars)", "textures/ui/menu/json")
+    .button("§f§lScreenshot Telemetry Card§r\n§7One-screen summary for Android screenshots", "textures/ui/menu/diag")
+    .button("§f§lLog JSON to Content Log§r\n§7Writes [QOL_DIAG_JSON] to ContentLog__*.txt", "textures/ui/menu/json")
+    .button("§f§lCopy JSON (PC / Keyboard)§r\n§7Text field for Ctrl+A / Ctrl+C (up to 4096 chars)", "textures/ui/menu/json")
     .button("§f§lSend Pack JSON to Chat§r\n§7Numbered lines for copy or screenshot", "textures/ui/menu/diag")
     .button("§f§lTest Overworld Spawn Roll§r\n§7Forces one habitat-matched ambient spawn check", "textures/ui/menu/mobs")
     .button("§f§lRun 5s Zoo Probe§r\n§7Tests dimension, tickingarea & chunk load", "textures/ui/menu/probe")
@@ -154,9 +208,14 @@ export function showPackDiagnostics(player, onBack, runProbeFn) {
 
   f.show(player).then((res) => {
     if (res.canceled) { onBack?.(); return; }
-    if (res.selection === 0) openCopyJsonModal(player, reopen);
-    else if (res.selection === 1) { dumpJsonToChat(player); system.runTimeout(reopen, 1); }
-    else if (res.selection === 2) {
+    if (res.selection === 0) openTelemetryCard(player, reopen);
+    else if (res.selection === 1) {
+      logPackDiagJson(player);
+      try { player.sendMessage("§aSaved [QOL_DIAG_JSON] to Content Log. On Android, enable Creator -> Content Log File to read ContentLog__*.txt."); } catch {}
+      system.runTimeout(reopen, 1);
+    } else if (res.selection === 2) openCopyJsonModal(player, reopen);
+    else if (res.selection === 3) { dumpJsonToChat(player); system.runTimeout(reopen, 1); }
+    else if (res.selection === 4) {
       const r = tryAmbientSpawn(player, true);
       try {
         player.sendMessage(r.ok
@@ -164,7 +223,7 @@ export function showPackDiagnostics(player, onBack, runProbeFn) {
           : `§eSpawn roll skipped: §7${r.reason}`);
       } catch {}
       system.runTimeout(reopen, 1);
-    } else if (res.selection === 3) {
+    } else if (res.selection === 5) {
       if (typeof runProbeFn === "function") runProbeFn(player, reopen);
       else { try { player.sendMessage("§7Probe unavailable."); } catch {} system.runTimeout(reopen, 1); }
     } else onBack?.();

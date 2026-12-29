@@ -267,8 +267,8 @@ const lines = resCirc.gridText.split("\n");
 const widths = lines.map((l) => [...l].length);
 ok(lines.length === 45 && !resCirc.gridText.includes("§") && !/[\uE100-\uE1FF]/.test(resCirc.gridText),
   "circular 45x45 E2 map emits zero § codes and zero E1 glyphs");
-ok(widths[0] === 0 && widths[1] > 0 && widths[1] < widths[22] && widths[1] === widths[43] && widths[22] === 43 && widths[44] === 0,
-  `circular 45x45 trims tightly inside rim (${widths[0]},${widths[1]}..${widths[22]}..${widths[43]},${widths[44]})`);
+ok(widths[0] === 0 && widths[1] > 0 && widths[1] < widths[22] && widths[1] === widths[43] && widths[22] >= 35 && widths[22] <= 39 && widths[22] < 43 && widths[44] === 0,
+  `circular 45x45 compensates CELL_ASPECT inside rim (${widths[0]},${widths[1]}..${widths[22]}..${widths[43]},${widths[44]})`);
 const hexGrid = Array.from({ length: 37 }, () => Array.from({ length: 37 }, () => [null, MA.tileFor("grass", 1)]));
 M.maskShape(hexGrid, "hex");
 ok(hexGrid[0][0][1] === "" && hexGrid[0][18][1] === "" && hexGrid[18][0][1] === "" && hexGrid[18][18][1] !== "" &&
@@ -356,7 +356,7 @@ ok(M.materialOf("minecraft:bedrock") === "obsidian" && M.materialOf("minecraft:s
 ok(MB.radarClassOf("minecraft:wither_skeleton", true).kind === "skeleton", "wither skeleton is not a boss");
 const rim = Array.from({length:45}, () => Array.from({length:45}, () => [null, MA.tileFor("grass")]));
 MB.drawMobIcons(rim, mobs.slice(1,3), e => e.id === "m2" ? [44,22] : [22,22], {style:1, use2x2:true, circular:true, pointer:2});
-ok(rim[22][43][1] === MA.RADAR.boss && rim[22][22][1] === MA.tileFor("grass"), "rim fallback and arrow exclusion");
+ok(rim[22].some((cell) => cell[1] === MA.RADAR.boss) && rim[22][22][1] === MA.tileFor("grass"), "rim fallback and arrow exclusion");
 ok(cfg.mapProjection === 0 && resCirc.modeLabel.includes("2.5D"), "default surface badge is 2.5D");
 ok(SN.pickDetector([{x:0,y:72,z:0,cls:0}],0,64,0)?.dir === "", "vertical detector does not invent a south bearing");
 
@@ -509,13 +509,15 @@ const rootCards = (root?.buttons ?? []).map((b, i) => ({ b, ic: root.icons[i] })
   .filter(({ b }) => !b.startsWith("§t") && !b.startsWith("§T") && !b.startsWith("§d"));
 const rootDockIcons = (root?.buttons ?? []).map((b, i) => ({ b, ic: root.icons[i] }))
   .filter(({ b }) => b.startsWith("§d"));
-ok(root && root.title.startsWith("§q§3") && rootCards.length === 6 &&
+ok(root && root.title.startsWith("§q§4§r") && rootCards.length === 8 &&
   rootCards[0].b.replace(/§./g, "").startsWith("Sort Inventory") &&
   rootCards[1].b.replace(/§./g, "").startsWith("Dump to Chests") &&
-  rootCards[5].b.replace(/§./g, "").startsWith("Pack Diagnostics"),
-  "root menu exposes 6 arcade grid cards (Sort, Dump, Map, Settings, Cheats, Diag)");
+  rootCards[3].b.replace(/§./g, "").startsWith("Zoo & Worlds") &&
+  rootCards[7].b.replace(/§./g, "").startsWith("Pack Diagnostics"),
+  "root menu exposes 8 arcade grid cards including Zoo & Worlds");
 ok(rootCards.every(({ ic }) => typeof ic === "string" && ic.length > 0) &&
-  rootDockIcons.every(({ ic }) => typeof ic === "string" && ic.length > 0), "every root card and dock button carries an icon");
+  rootDockIcons.length === 4 && new Set(rootDockIcons.map(({ ic }) => ic)).size === 4 &&
+  rootDockIcons.every(({ ic }) => typeof ic === "string" && ic.length > 0), "every root card has an icon and all 4 dock buttons have distinct icons");
 
 globalThis.__shown = [];
 globalThis.__modals = [];
@@ -536,7 +538,7 @@ globalThis.__shown = [];
 globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Settings")) })];
 MENU.openMenu(pl);
 for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
-const settingsPage = globalThis.__shown.find((s) => s.title.replace(/^§q§\d/, "") === "Settings");
+const settingsPage = globalThis.__shown.find((s) => s.title.replace(/^§q§\d(?:§r)?/, "") === "Settings");
 ok(Boolean(settingsPage && settingsPage.title.startsWith("§q§") && settingsPage.buttons.some((b) => b.includes("Ecosystem"))),
   "Settings renders as arcade grid containing mod systems");
 
@@ -932,28 +934,66 @@ ok(z3Menu?.buttons?.some((b) => b.includes("Engine: 2.5D") && b.includes("2.5D D
     "UI Lab: qol_jade_pill & hud_actionbar_text guard wired cleanly");
 
   // server_form.json multi-zone tabs, dock, semantic overlays, anims, wheel & codex
+  const hasVarInArray = (node) => {
+    if (Array.isArray(node)) return node.some((item) => (typeof item === "string" && item.startsWith("$")) || hasVarInArray(item));
+    if (node && typeof node === "object") return Object.values(node).some(hasVarInArray);
+    return false;
+  };
+  const noVarInArrays = !hasVarInArray(sf);
+  const noFillScroll = JSON.stringify(sf.qol_grid_panel).includes('["100%","100%"]') &&
+    !JSON.stringify(sf.qol_grid_panel).includes('"fill"') &&
+    !JSON.stringify(sf.qol_codex_panel).includes('"fill"');
+  const fixedBars = JSON.stringify(sf.qol_tab_item?.size) === '["25%",24]' &&
+    JSON.stringify(sf.qol_dock_item?.size) === '["25%",26]';
+  const cellSizes = JSON.stringify(sf.qol_grid_card?.size) === '["100%","100%"]' &&
+    JSON.stringify(sf.qol_codex_card?.size) === '["100%","100%"]';
+  const customTitles = sf["qol_grid_dialog@common_dialogs.main_panel_no_buttons"]?.$use_custom_title_control === true &&
+    sf["qol_grid_dialog@common_dialogs.main_panel_no_buttons"]?.$custom_title_label === "server_form.qol_grid_title_label" &&
+    sf["qol_codex_dialog@common_dialogs.main_panel_no_buttons"]?.$use_custom_title_control === true &&
+    sf["qol_codex_dialog@common_dialogs.main_panel_no_buttons"]?.$custom_title_label === "server_form.qol_codex_title_label";
+  const formTextBound = JSON.stringify(sf.qol_grid_scrolling_content).includes('"#form_text"') &&
+    JSON.stringify(sf.qol_codex_scrolling_content).includes('"#form_text"') &&
+    sf["qol_list_dialog@common_dialogs.main_panel_no_buttons"]?.$child_control === "server_form.qol_list_panel" &&
+    JSON.stringify(sf.qol_list_panel).includes("qol_dialog_bg");
+  const wheelMountsOk = [...Array(6).keys()].every((i) => {
+    const m = sf.qol_wheel_dialog?.controls?.find((c) => c[`qol_wheel_mount_${i}`])?.[`qol_wheel_mount_${i}`];
+    const it = sf[`qol_wheel_item_${i}`];
+    return m?.type === "stack_panel" && m.factory?.control_name === `server_form.qol_wheel_item_${i}` &&
+      JSON.stringify(it?.size) === "[78,44]" && JSON.stringify(it).includes(`§w${i}`);
+  }) && !JSON.stringify(sf.qol_wheel_dialog).includes("wheel_slots_panel");
   ok(sf.qol_anim_slide?.anim_type === "offset" && sf.qol_anim_fade?.anim_type === "alpha" &&
+     noVarInArrays && noFillScroll && fixedBars && cellSizes && customTitles && formTextBound && wheelMountsOk &&
      sf.qol_tab_item && sf.qol_dock_item && sf.qol_semantic_overlays &&
-     sf.qol_wheel_dialog && [...Array(6).keys()].every((i) => JSON.stringify(sf.qol_wheel_dialog).includes(`qol_wheel_slot_${i}`)) &&
      sf["qol_codex_dialog@common_dialogs.main_panel_no_buttons"] && sf.long_form?.controls?.some((c) => Object.keys(c)[0].startsWith("qol_codex_4")) &&
      sf.long_form?.controls?.some((c) => Object.keys(c)[0].startsWith("qol_wheel_form")),
-    "UI Lab: server_form has anims, tabs, bottom dock, semantic overlays, 6-slot wheel & 4-col codex");
+    "UI Lab v2: server_form fixes arrays, fill collapse, 25% bars, cell sizes, custom titles, list chrome & 6 factory wheel mounts");
 
   // Every menu ICON() reference resolves to an actual PNG in RP/textures/ui/menu/
   const menuSrc = readFileSync(`${BP}/scripts/menu.js`, "utf8");
   const missingIcons = [...menuSrc.matchAll(/ICON\("([^"]+)"\)/g)].map((m) => m[1]).filter((n) => !existsSync(`${RP}/textures/ui/menu/${n}.png`));
   ok(missingIcons.length === 0, `UI Lab: all menu.js ICON() assets exist (missing=${missingIcons.join(",")})`);
 
-  // Quick Wheel & Mount Wheel
+  // Quick Wheel & nested Map Modes sub-wheel with Back button + 6 distinct icons
   const ww = new World();
   const wpPlayer = mkPlayer("wheel_p", ww, 10, 20);
   wpPlayer.location = { x: 10, y: 70, z: 20 };
   globalThis.__shown = [];
-  globalThis.__answers = [() => ({ canceled: false, selection: 2 })];
+  globalThis.__answers = [
+    () => ({ canceled: false, selection: 1 }), // Map Modes -> opens sub-wheel
+    () => ({ canceled: false, selection: 5 }), // Back -> returns to Quick Wheel
+    () => ({ canceled: true }),
+  ];
   MENU.openQuickWheel(wpPlayer);
-  await Promise.resolve(); system.__flush();
-  ok(globalThis.__shown[0]?.title === "§q§wQuick Wheel" && globalThis.__shown[0]?.buttons?.length === 6,
-    "UI Lab: openQuickWheel opens §q§w 6-slot wheel");
+  for (let i = 0; i < 6; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const qw0 = globalThis.__shown[0];
+  const mw1 = globalThis.__shown[1];
+  const qw2 = globalThis.__shown[2];
+  ok(qw0?.title === "§q§w§rQuick Wheel" && qw0.buttons?.length === 6 &&
+     qw0.buttons.every((b, i) => b.startsWith(`§w${i}`)) &&
+     new Set(qw0.icons).size === 6 &&
+     mw1?.title === "§q§w§rMap Modes" && mw1.buttons?.[5] === "§w5Back" &&
+     qw2?.title === "§q§w§rQuick Wheel",
+    "UI Lab v2: nested Quick Wheel uses §w0..§w5 distinct icons, opens Map Modes sub-wheel & pops Back cleanly");
 
   const fakeMount = {
     id: "m_wheel_1", typeId: "qol:solifuge", location: { x: 12, y: 70, z: 20 }, dimension: ww,
@@ -968,15 +1008,17 @@ ok(z3Menu?.buttons?.some((b) => b.includes("Engine: 2.5D") && b.includes("2.5D D
   globalThis.__answers = [() => ({ canceled: false, selection: 0 })]; // Stay Here
   WH.openMountWheel(wpPlayer, fakeMount, { MOUNTS: { "qol:solifuge": { name: "solifuge", food: new Set(["minecraft:beef"]), hint: "Test hint" } }, spotFor: () => ({ x: 11, y: 70, z: 20 }), setWaypoint: CFG.setWaypoint });
   await Promise.resolve(); system.__flush();
-  ok(globalThis.__shown[0]?.title === "§q§wsolifuge" && fakeMount.props["qol:waiting"] === true && fakeMount.events.includes("qol:wait"),
-    "UI Lab: openMountWheel toggles Wait/Follow state");
+  ok(globalThis.__shown[0]?.title === "§q§w§rsolifuge" && fakeMount.props["qol:waiting"] === true && fakeMount.events.includes("qol:wait"),
+    "UI Lab v2: openMountWheel uses §q§w§r title and toggles Wait/Follow state");
 
-  // Map Preset cycling
+  // Map Preset cycling (Tactical 2D now uses 1x so Fullmap fills Android 4-chunk sim distance)
   Object.assign(CFG.getCfg(wpPlayer), { minimap: true, mapView: 1, mapProjection: 0, mapZoom: 1 });
   const pr1 = MENU.cycleMapPreset(wpPlayer);
+  const zTactical = CFG.getCfg(wpPlayer).mapZoom;
   const pr2 = MENU.cycleMapPreset(wpPlayer);
   const pr3 = MENU.cycleMapPreset(wpPlayer);
-  ok(pr1.id === "tactical" && pr2.id === "scanner" && pr3.id === "explore", "UI Lab: cycleMapPreset cycles Explore -> Tactical -> Scanner -> Explore");
+  ok(pr1.id === "tactical" && zTactical === 1 && pr2.id === "scanner" && pr3.id === "explore",
+    "UI Lab v2: cycleMapPreset cycles Explore -> Tactical (1x) -> Scanner -> Explore");
 
   // Slot-9 springback bridge + debounce + non-menu item ignored
   wpPlayer.selectedSlotIndex = 2;
@@ -985,7 +1027,7 @@ ok(z3Menu?.buttons?.some((b) => b.includes("Engine: 2.5D") && b.includes("2.5D D
   const ignored = MENU.handleHotbarSlotSelect({ player: wpPlayer, newSlotSelected: 8, previousSlotSelected: 2, itemStack: { typeId: "minecraft:dirt" } });
   const fired = MENU.handleHotbarSlotSelect({ player: wpPlayer, newSlotSelected: 8, previousSlotSelected: 2, itemStack: { typeId: MENU.MENU_ITEM } });
   const debounced = MENU.handleHotbarSlotSelect({ player: wpPlayer, newSlotSelected: 8, previousSlotSelected: 2, itemStack: { typeId: MENU.MENU_ITEM } });
-  ok(!ignored && fired && !debounced && wpPlayer.selectedSlotIndex === 2 && globalThis.__shown[0]?.title === "§q§wQuick Wheel",
+  ok(!ignored && fired && !debounced && wpPlayer.selectedSlotIndex === 2 && globalThis.__shown[0]?.title === "§q§w§rQuick Wheel",
     "UI Lab: Slot-9 springback opens wheel, restores previous slot, debounces & ignores non-menu items");
 
   // Xaero ▲/▼ elevation deltas in contextLines
@@ -1015,15 +1057,60 @@ ok(z3Menu?.buttons?.some((b) => b.includes("Engine: 2.5D") && b.includes("2.5D D
      pdJson.uiCaps && typeof caps.customForm === "boolean" && typeof caps.multiButtonRow === "boolean",
     "UI Lab: Pack Diagnostics includes hud.perf ms metrics & uiCaps DDUI probe");
 
-  // Multi-zone tabs & dock present on Root + 4-col codex on mob family
-  globalThis.__shown = [];
-  globalThis.__answers = [];
-  MENU.openMenu(wpPlayer);
-  await Promise.resolve(); system.__flush();
-  const rootBtns = globalThis.__shown[0]?.buttons ?? [];
-  ok(rootBtns.some((b) => b.startsWith("§T")) && rootBtns.some((b) => b.startsWith("§t")) &&
-     rootBtns.filter((b) => b.startsWith("§d")).length === 4,
-    "UI Lab: Root menu emits §T/§t tabs and 4 §d bottom dock buttons");
+  // Multi-zone tabs & dock present on ALL 2-column grid pages + 4-col codex check
+  const gridPagesOk = [];
+  for (const label of ["Settings", "Cheats & Testing", "Zoo & Worlds"]) {
+    globalThis.__shown = [];
+    globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes(label)) })];
+    MENU.openMenu(wpPlayer);
+    for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
+    const pg = globalThis.__shown.find((s) => s.title.replace(/^§q§\d§r/, "") === label);
+    const tabs = (pg?.buttons ?? []).filter((b) => b.startsWith("§T") || b.startsWith("§t"));
+    const dock = (pg?.buttons ?? []).filter((b) => b.startsWith("§d"));
+    gridPagesOk.push(Boolean(pg && tabs.length === 4 && dock.length === 4));
+  }
+  for (const [parentLabel, childLabel] of [["Settings", "QoL & Harvest"], ["Settings", "Events & Chaos"], ["Settings", "Controls & Presets"]]) {
+    globalThis.__shown = [];
+    globalThis.__answers = [
+      (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes(parentLabel)) }),
+      (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes(childLabel)) }),
+    ];
+    MENU.openMenu(wpPlayer);
+    for (let i = 0; i < 8; i++) await new Promise((r) => setTimeout(r, 5));
+    const pg = globalThis.__shown.find((s) => s.title.replace(/^§q§\d§r/, "") === childLabel);
+    const tabs = (pg?.buttons ?? []).filter((b) => b.startsWith("§T") || b.startsWith("§t"));
+    const dock = (pg?.buttons ?? []).filter((b) => b.startsWith("§d"));
+    gridPagesOk.push(Boolean(pg && tabs.length === 4 && dock.length === 4));
+  }
+  ok(gridPagesOk.every(Boolean), `UI Lab v2: all 6 sub-grid pages emit 4 tabs & 4 dock buttons (${gridPagesOk.join(",")})`);
+
+  // Fullmap renders 81x61 and suppresses idiot-meter face tokens while normal minimap keeps them
+  const fxBigWorld = new World();
+  fxBigWorld.base = (x, y) => y < 64 ? "minecraft:stone" : y === 64 ? "minecraft:grass_block" : "minecraft:air";
+  const fxBigP = mkPlayer("fullmap_fx", fxBigWorld, 0.5, 0.5);
+  fxBigP.location = { x: 0.5, y: 65, z: 0.5 };
+  const fxSent = [];
+  fxBigP.onScreenDisplay = { ...fxBigP.onScreenDisplay, setTitle(t, o) { fxSent.push({ t, s: o?.subtitle ?? "" }); }, setActionBar() {} };
+  IDIOT.idiotForget(fxBigP.id);
+  IDIOT.addIdiot(fxBigP, 80, "test", fxBigP.location);
+  Object.assign(CFG.getCfg(fxBigP), { minimap: true, giantMap: true, mapView: 1, mapZoom: 1, mobHp: 0, idiotMeter: true });
+  HUD.hudForget(fxBigP.id);
+  HUD.hudTick(fxBigP, ++system.currentTick, [fxBigP]);
+  const hugeMsg = fxSent.at(-1);
+  const hugeGridRows = hugeMsg ? hugeMsg.t.slice(9).split("\n").length : 0;
+  const faceRe = /§[0-9]§[a-e]/;
+  ok(hugeMsg?.t.startsWith("qolmapHRh") && hugeGridRows === 61 && !faceRe.test(hugeMsg.s),
+    `UI Lab v2: Fullmap renders 81x61 (${hugeGridRows} rows) & suppresses idiot face tokens`);
+
+  // Android Screenshot Telemetry Card & Content Log JSON export
+  const card = PD.formatPackDiagCard(jp);
+  let loggedDiag = "";
+  const origWarn = console.warn;
+  console.warn = (m) => { loggedDiag = String(m); };
+  try { PD.logPackDiagJson(jp); } finally { console.warn = origWarn; }
+  ok(card.includes("Perf:") && card.includes("UI Caps:") && card.includes("Spawns:") && card.includes("Zoo:") &&
+     loggedDiag.startsWith("[QOL_DIAG_JSON] ") && JSON.parse(loggedDiag.slice(16)).v === 2,
+    "UI Lab v2: formatPackDiagCard & logPackDiagJson export Android telemetry cleanly");
 }
 
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");

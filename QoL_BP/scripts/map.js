@@ -425,6 +425,8 @@ function rowText(row) {
 }
 
 // Unified shape geometry for Round ("circle"), Flat-top Hexagon ("hex"), and Square ("square").
+// Empirically measured on Android 2000x898 with 10x16 glyph_E2.png and line_padding: -1.
+export const CELL_ASPECT = 1.195;
 const HEX_SQRT3 = 1.7320508;
 const HEX_HALF_SQRT3 = 0.8660254;
 
@@ -442,31 +444,34 @@ export function insideShape(dx, dy, hc, hr, shape = "circle") {
   if (shape === "square") return Math.abs(dx) <= hc && Math.abs(dy) <= hr;
   const r = shapeRadius(hc, hr, shape);
   if (shape === "hex") {
-    const adx = Math.abs(dx), ady = Math.abs(dy);
+    const adx = Math.abs(dx) * CELL_ASPECT, ady = Math.abs(dy);
     return ady <= r * HEX_HALF_SQRT3 && adx + ady / HEX_SQRT3 <= r;
   }
-  return dx * dx + dy * dy <= r * r;
+  const ax = dx * CELL_ASPECT;
+  return ax * ax + dy * dy <= r * r;
 }
 
 export function clampToShape(dx, dy, hc, hr, shape = "circle", inset = 0.35) {
   if (shape === "square") {
-    const maxX = Math.max(0.5, hc - inset), maxY = Math.max(0.5, hr - inset);
+    const maxX = Math.max(0.5, hc === hr ? (hc - inset) / CELL_ASPECT : hc - inset);
+    const maxY = Math.max(0.5, hr - inset);
     const sx = Math.abs(dx) > 1e-6 ? maxX / Math.abs(dx) : Infinity;
     const sy = Math.abs(dy) > 1e-6 ? maxY / Math.abs(dy) : Infinity;
     const t = Math.min(1, sx, sy);
     return [dx * t, dy * t];
   }
   const r = Math.max(0.5, shapeRadius(hc, hr, shape) - inset);
+  const vx = dx * CELL_ASPECT;
   if (shape === "hex") {
-    const adx = Math.abs(dx), ady = Math.abs(dy);
+    const adx = Math.abs(vx), ady = Math.abs(dy);
     const k1 = ady > 1e-6 ? (r * HEX_HALF_SQRT3) / ady : Infinity;
     const k2 = (adx + ady / HEX_SQRT3) > 1e-6 ? r / (adx + ady / HEX_SQRT3) : Infinity;
     const t = Math.min(1, k1, k2);
-    return [dx * t, dy * t];
+    return [(vx * t) / CELL_ASPECT, dy * t];
   }
-  const dist = Math.hypot(dx, dy);
+  const dist = Math.hypot(vx, dy);
   if (dist <= r || dist < 1e-6) return [dx, dy];
-  return [(dx / dist) * r, (dy / dist) * r];
+  return [((vx / dist) * r) / CELL_ASPECT, (dy / dist) * r];
 }
 
 // Each supported mask is symmetric and contiguous on a scanline.
@@ -517,10 +522,14 @@ function putMarker(grid, half, halfRows, px, pz, x, z, ch, clamp, shapeArg = "ci
   }
   if (!insideShape(dx, dz, half, halfRows, shape)) {
     if (!clamp) return;
-    [dx, dz] = clampToShape(dx, dz, half, halfRows, shape, 0.55);
+    [dx, dz] = clampToShape(dx, dz, half, halfRows, shape, 0.72);
   }
   let c = Math.round(dx) + half;
   let r = Math.round(dz) + halfRows;
+  if (clamp && !insideShape(c - half, r - halfRows, half, halfRows, shape)) {
+    c += c > half ? -1 : c < half ? 1 : 0;
+    if (!insideShape(c - half, r - halfRows, half, halfRows, shape)) r += r > halfRows ? -1 : r < halfRows ? 1 : 0;
+  }
   const maxR = grid.length - 1, maxC = (grid[0]?.length ?? 1) - 1;
   if (c < 0 || r < 0 || c > maxC || r > maxR) {
     if (!clamp) return;
@@ -556,9 +565,13 @@ function stampEdgeAim(grid, half, player, halfRows, shapeArg) {
   const rad = (yaw * Math.PI) / 180;
   const dx = -Math.sin(rad), dz = Math.cos(rad);
   const far = Math.max(half, halfRows) * 4;
-  const [ex, ez] = clampToShape(dx * far, dz * far, half, halfRows, shape, 0.55);
-  const c = Math.min((grid[0]?.length ?? 1) - 1, Math.max(0, Math.round(half + ex)));
-  const r = Math.min(grid.length - 1, Math.max(0, Math.round(halfRows + ez)));
+  const [ex, ez] = clampToShape(dx * far, dz * far, half, halfRows, shape, 0.72);
+  let c = Math.min((grid[0]?.length ?? 1) - 1, Math.max(0, Math.round(half + ex)));
+  let r = Math.min(grid.length - 1, Math.max(0, Math.round(halfRows + ez)));
+  if (!insideShape(c - half, r - halfRows, half, halfRows, shape)) {
+    c += c > half ? -1 : c < half ? 1 : 0;
+    if (!insideShape(c - half, r - halfRows, half, halfRows, shape)) r += r > halfRows ? -1 : r < halfRows ? 1 : 0;
+  }
   setCell(grid, r, c, tileCell(RADAR.aim));
 }
 

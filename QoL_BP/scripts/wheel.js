@@ -7,31 +7,77 @@ import { warnOnce } from "./util.js";
 
 const MAX_SLOTS = 6;
 
-export function openRadialWheel(player, { title, center = "", slots = [], onOpen, onClose, attempt = 0 }) {
+export function openRadialWheel(player, { title, center = "", slots = [], onOpen, onClose, onBack, attempt = 0 }) {
   const active = slots.slice(0, MAX_SLOTS);
-  const form = new ActionFormData().title(`§q§w${String(title ?? "Quick Wheel").slice(0, 22)}`);
+  if (typeof onBack === "function" && active.length < MAX_SLOTS) {
+    active.push({ label: "Back", icon: "textures/ui/menu/back", isBack: true });
+  }
+  const form = new ActionFormData().title(`§q§w§r${String(title ?? "Quick Wheel").slice(0, 22)}`);
   if (center && typeof form.body === "function") form.body(center);
-  for (const s of active) {
-    const label = s.label ?? "";
+  for (let i = 0; i < active.length; i++) {
+    const s = active[i];
+    const label = `§w${i}${s.label ?? ""}`;
     if (s.icon) form.button(label, s.icon);
     else form.button(label);
   }
   if (attempt === 0) onOpen?.();
   form.show(player).then((res) => {
     if (res.canceled && res.cancelationReason === "UserBusy" && attempt < 20) {
-      system.runTimeout(() => openRadialWheel(player, { title, center, slots: active, onOpen, onClose, attempt: attempt + 1 }), 10);
+      system.runTimeout(() => openRadialWheel(player, { title, center, slots: active, onOpen, onClose, onBack, attempt: attempt + 1 }), 10);
       return;
     }
     if (res.canceled) { onClose?.(); return; }
     const pick = active[res.selection];
-    onClose?.();
-    if (pick && typeof pick.run === "function") {
-      try { pick.run(player); } catch (e) { warnOnce("wheel-run", e); }
+    if (pick?.isBack && typeof onBack === "function") {
+      system.runTimeout(() => onBack(), 1);
+      return;
     }
+    if (pick && typeof pick.run === "function") {
+      let r;
+      try { r = pick.run(player); } catch (e) { warnOnce("wheel-run", e); }
+      if (r === "async") return;
+      if (r === "back" && typeof onBack === "function") {
+        system.runTimeout(() => onBack(), 1);
+        return;
+      }
+    }
+    onClose?.();
   }).catch((e) => {
     onClose?.();
     warnOnce("wheel-ui", e);
   });
+}
+
+// Nested radial wheel stack: any slot may define subWheel(player) => { title, center, slots }.
+// Automatically appends/binds a seamless Back slot without closing menu mode between wheels.
+export function openWheelStack(player, rootSpec, { onOpen, onClose } = {}) {
+  const showSpec = (specFn, parents) => {
+    const spec = typeof specFn === "function" ? specFn(player) : specFn;
+    if (!spec) { onClose?.(); return; }
+    const slots = (spec.slots ?? []).slice(0, MAX_SLOTS).map((s) => {
+      if (typeof s.subWheel !== "function") return s;
+      return {
+        label: s.label,
+        icon: s.icon,
+        run: () => {
+          system.runTimeout(() => showSpec(s.subWheel, [...parents, specFn]), 1);
+          return "async";
+        },
+      };
+    });
+    const onBack = parents.length
+      ? () => showSpec(parents[parents.length - 1], parents.slice(0, -1))
+      : undefined;
+    openRadialWheel(player, {
+      title: spec.title,
+      center: spec.center ?? "",
+      slots,
+      onOpen: parents.length === 0 ? onOpen : undefined,
+      onClose,
+      onBack,
+    });
+  };
+  showSpec(rootSpec, []);
 }
 
 function hpSummary(mount) {

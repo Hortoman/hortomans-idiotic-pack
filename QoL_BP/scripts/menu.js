@@ -25,7 +25,7 @@ import { marsEnter, marsLeave, marsGo } from "./mars.js";
 import { zooEnter, zooLeave, zooStatus, cancelZooBuild, runZooProbe } from "./zoo.js";
 import { showZooDiagnostics } from "./zoo_diag.js";
 import { showPackDiagnostics } from "./pack_diag.js";
-import { openRadialWheel } from "./wheel.js";
+import { openWheelStack } from "./wheel.js";
 import { ZOO } from "./zoo_data.js";
 import { SPAWN_FAMILIES, SPAWN_RATES, getSpawnCfg, saveSpawnCfg, nearbyEcosystem, spawnStats, clearDisabledWild, tryAmbientSpawn } from "./spawns.js";
 
@@ -320,13 +320,13 @@ const current = (f, cfg) => (f.get ? f.get(cfg) : cfg[f.k]);
 
 const MAP_PRESETS = [
   { id: "explore", label: "Explore 2.5D", sub: "1x · 2.5D Diorama", apply: (c) => { c.minimap = true; c.mapView = 1; c.mapProjection = 0; c.mapZoom = 1; } },
-  { id: "tactical", label: "Tactical 2D", sub: "3x · Rei 2D Satellite", apply: (c) => { c.minimap = true; c.mapView = 1; c.mapProjection = 1; c.mapZoom = 3; } },
+  { id: "tactical", label: "Tactical 2D", sub: "1x · Rei 2D Satellite", apply: (c) => { c.minimap = true; c.mapView = 1; c.mapProjection = 1; c.mapZoom = 1; } },
   { id: "scanner", label: "Cave Scanner", sub: "1x · Underground sonar", apply: (c) => { c.minimap = true; c.mapView = 2; c.mapZoom = 1; } },
 ];
 
 export function mapPresetIndex(cfg) {
   if (cfg?.mapView === 2) return 2;
-  if (cfg?.mapProjection === 1 && (cfg?.mapZoom ?? 1) >= 3) return 1;
+  if (cfg?.mapProjection === 1) return 1;
   return 0;
 }
 
@@ -369,7 +369,7 @@ function rootDock() {
   return [
     { label: "Wheel", icon: ICON("quick"), run: (p) => { openQuickWheel(p); return "async"; } },
     { label: "Fullmap", icon: ICON("map"), run: (p, c) => openGiant(p, c) },
-    { label: "Preset", icon: ICON("quick"), run: (p) => { cycleMapPreset(p); } },
+    { label: "Zoo", icon: ICON("zoo"), run: (p) => { open(p, buildZooPage(), [buildRoot()]); return "async"; } },
     { label: "Diag", icon: ICON("diag"), run: (p, c, back) => openPackDiagAction(p, back) },
   ];
 }
@@ -580,7 +580,7 @@ const MAP_PAGE = page(
     action((cfg) => `Minimap ${badge(cfg.minimap)}`, (cfg) => (cfg.minimap ? `${CORNER_NAMES[cfg.mapCorner ?? 1]} · tap to hide` : "Hidden · tap to show"), (cfg) => ICON(cfg.minimap ? "toggle_on" : "toggle_off"), toggleMinimap),
     action("Open Fullmap", (cfg, player) => {
       const z = Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)));
-      return `${81 * z}×${51 * z} · ${z}x ${projectionMode(cfg, true, player?.dimension?.id)}`;
+      return `${81 * z}×${61 * z} · ${z}x ${projectionMode(cfg, true, player?.dimension?.id)}`;
     }, ICON("map"), openGiant),
     action((cfg) => `View: ${VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"}`, "Auto / Surface / Scanner", (cfg) => ICON(VIEW_ICON[cfg.mapView ?? 0] ?? "view_auto"), (player, cfg) => {
       cfg.mapView = ((cfg.mapView ?? 0) + 1) % 3;
@@ -779,6 +779,7 @@ const CHAOS_PAGE = page(
     return `${nextLine}\n§f§lToday:§r §7${todayLine()}`;
   },
   true,
+  { tabs: hubTabs("settings"), dock: subDock() },
 );
 
 const SHORTCUTS_PAGE = page(
@@ -813,6 +814,7 @@ const CONTROLS_PAGE = page(
   ],
   "§7Per-player shortcuts, presets, and defaults.",
   true,
+  { tabs: hubTabs("settings"), dock: subDock() },
 );
 
 const QOL_HARVEST_PAGE = page(
@@ -843,6 +845,7 @@ const QOL_HARVEST_PAGE = page(
   ],
   "§7Per-player gathering, combat, and inventory automation.",
   true,
+  { tabs: hubTabs("settings"), dock: subDock() },
 );
 
 function buildSettingsPage() {
@@ -919,12 +922,12 @@ const ANTHILLS_PAGE = page("Anthills", "Locate or raise a nest", ICON("mobs"), [
 ]);
 
 function buildWorldsPage() {
-  return page("Worlds & Dimensions", () => (zooStatus().built ? "Zoo Ready · Mars · Babel" : "Zoo · Mars · Babel"), ICON("zoo"), [
+  return page("Zoo & Worlds", () => (zooStatus().built ? "Zoo Ready · Mars · Babel" : "Zoo · Mars · Babel"), ICON("zoo"), [
     buildZooPage(),
     MARS_PAGE,
     BABEL_PAGE,
     ANTHILLS_PAGE,
-  ], "§7Jump to, rebuild, or repair pack worlds & structures.", true);
+  ], "§7Jump to, rebuild, or repair pack worlds & structures.", true, { tabs: hubTabs("cheats"), dock: subDock() });
 }
 
 // ---- Pillar 6: Testing Lab (4-column Visual Tome Portrait Codex for mob families)
@@ -1059,7 +1062,7 @@ function buildCheatsPage() {
   ], "§7All testing & sandbox tools grouped by mod system.", true, { tabs: hubTabs("cheats"), dock: subDock() });
 }
 
-// ---- 6-Card Arcade Root Control Center (Quick Actions + Map + Settings + Cheats + Diagnostics)
+// ---- 8-Card Arcade Root Control Center (Quick Actions + Map + Zoo & Worlds + Settings + Cheats + Wheel + Diagnostics)
 function buildRoot() {
   const fams = groupedMobs(ZOO.mobs);
   const totalMobs = fams.reduce((n, f) => n + f.items.length, 0);
@@ -1075,9 +1078,14 @@ function buildRoot() {
         try { dumpMatching(player); } catch (e) { warnOnce("dump", e); }
       }),
       MAP_PAGE,
+      buildWorldsPage(),
       buildSettingsPage(),
       buildCheatsPage(),
-      action("Pack Diagnostics", "JSON, HUD, Spawns & Zoo", ICON("diag"), (player, cfg, back) => openPackDiagAction(player, back)),
+      action("Quick Wheel", "Radial actions & Map Modes", ICON("quick"), (player) => {
+        openQuickWheel(player);
+        return "async";
+      }),
+      action("Pack Diagnostics", "Card, Log, HUD, Spawns & Zoo", ICON("diag"), (player, cfg, back) => openPackDiagAction(player, back)),
     ],
     (cfg, player) =>
       `§f§lMinimap:§r ${mapStatusText(cfg, player)}  §7·  §f§lZoo:§r ${zooStatusText()}\n` +
@@ -1151,7 +1159,7 @@ function open(player, node, parents) {
     const useGrid = !useCodex && !!node.grid && primaryCount >= 2 && primaryCount <= 12;
     const codexRows = useCodex ? Math.max(2, Math.min(8, Math.ceil(primaryCount / 4))) : 0;
     const gridRows = useGrid ? Math.max(2, Math.min(6, Math.ceil(primaryCount / 2))) : 0;
-    const formTitle = useCodex ? `§q§m${codexRows}${node.title}` : useGrid ? `§q§${gridRows}${node.title}` : node.title;
+    const formTitle = useCodex ? `§q§m${codexRows}§r${node.title}` : useGrid ? `§q§${gridRows}§r${node.title}` : node.title;
     const f = new ActionFormData().title(formTitle);
     const bodyText = text(node.body, cfg, player);
     if (bodyText && typeof f.body === "function") f.body(bodyText);
@@ -1228,21 +1236,62 @@ export function openDiagMenu(player) {
 }
 
 export function openQuickWheel(player) {
-  const cfg = getCfg(player);
-  const loc = player.location ?? { x: 0, y: 64, z: 0 };
-  const pr = MAP_PRESETS[mapPresetIndex(cfg)];
-  const center = `§7${Math.floor(loc.x)}, ${Math.floor(loc.y)}, ${Math.floor(loc.z)}\n§b${pr.label}`;
-  openRadialWheel(player, {
-    title: "Quick Wheel",
-    center,
-    slots: [
-      { label: "Fullmap", icon: ICON("map"), run: (p) => openGiant(p, getCfg(p)) },
-      { label: pr.label.split(" ")[0], icon: ICON("quick"), run: (p) => { cycleMapPreset(p); } },
-      { label: "Menu", icon: ICON("options"), run: (p) => openMenu(p) },
-      { label: getWaypoint(player) ? "Clear Pin" : "Pin Spot", icon: ICON("waypoint"), run: (p) => toggleWaypoint(p) },
-      { label: "Chests", icon: ICON("dump_chests"), run: dumpQuick },
-      { label: "Sort Inv", icon: ICON("sort_inv"), run: sortQuick },
-    ],
+  const mapWheelSpec = (p) => {
+    const c = getCfg(p);
+    const shape = SHAPE_SHORT[c.mapShape ?? 0] ?? "Round";
+    const frame = FRAME_SHORT[c.mapFrameStyle ?? 0] ?? "White";
+    return {
+      title: "Map Modes",
+      center: `§7${VIEW_SHORT[c.mapView ?? 0] ?? "Auto"} · ${shape}\n§b${frame}`,
+      slots: [
+        {
+          label: "Explore 2.5D",
+          icon: ICON("view_surface"),
+          run: (pl) => { MAP_PRESETS[0].apply(getCfg(pl)); saveCfg(pl); try { pl.onScreenDisplay.setActionBar("§fMap: §bExplore 2.5D (1x)"); } catch {} return "back"; },
+        },
+        {
+          label: "Rei 2D",
+          icon: ICON("map"),
+          run: (pl) => { MAP_PRESETS[1].apply(getCfg(pl)); saveCfg(pl); try { pl.onScreenDisplay.setActionBar("§fMap: §bRei 2D Satellite (1x)"); } catch {} return "back"; },
+        },
+        {
+          label: "Scanner",
+          icon: ICON("view_scanner"),
+          run: (pl) => { MAP_PRESETS[2].apply(getCfg(pl)); saveCfg(pl); try { pl.onScreenDisplay.setActionBar("§fMap: §bCave Scanner"); } catch {} return "back"; },
+        },
+        {
+          label: `Shape: ${shape}`,
+          icon: ICON(SHAPE_ICON[c.mapShape ?? 0] ?? "shape_round"),
+          run: (pl) => { const mc = getCfg(pl); mc.mapShape = ((mc.mapShape ?? 0) + 1) % 3; saveCfg(pl); try { pl.onScreenDisplay.setActionBar(`§fMap shape: ${SHAPE_SHORT[mc.mapShape]}`); } catch {} return "back"; },
+        },
+        {
+          label: `Border: ${frame}`,
+          icon: ICON(FRAME_ICON[c.mapFrameStyle ?? 0] ?? "frame_white"),
+          run: (pl) => { const mc = getCfg(pl); mc.mapFrameStyle = ((mc.mapFrameStyle ?? 0) + 1) % 4; saveCfg(pl); try { pl.onScreenDisplay.setActionBar(`§fMap border: ${FRAME_STYLES[mc.mapFrameStyle]}`); } catch {} return "back"; },
+        },
+      ],
+    };
+  };
+
+  const rootWheelSpec = (p) => {
+    const cfg = getCfg(p);
+    const loc = p.location ?? { x: 0, y: 64, z: 0 };
+    const pr = MAP_PRESETS[mapPresetIndex(cfg)];
+    return {
+      title: "Quick Wheel",
+      center: `§7${Math.floor(loc.x)}, ${Math.floor(loc.y)}, ${Math.floor(loc.z)}\n§b${pr.label}`,
+      slots: [
+        { label: "Fullmap", icon: ICON("map"), run: (pl) => openGiant(pl, getCfg(pl)) },
+        { label: "Map Modes", icon: ICON("view_surface"), subWheel: mapWheelSpec },
+        { label: "Full Menu", icon: ICON("options"), run: (pl) => { openMenu(pl); return "async"; } },
+        { label: "Zoo", icon: ICON("zoo"), run: (pl) => { openZooMenu(pl); return "async"; } },
+        { label: "Chests", icon: ICON("dump_chests"), run: dumpQuick },
+        { label: "Sort Inv", icon: ICON("sort_inv"), run: sortQuick },
+      ],
+    };
+  };
+
+  openWheelStack(player, rootWheelSpec, {
     onOpen: () => enterMenuMode(player.id),
     onClose: () => leaveMenuMode(player.id),
   });

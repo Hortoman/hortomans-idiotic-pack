@@ -246,9 +246,18 @@ export function drawMobIcons(grid, mobs, place, opts = {}) {
     for (const m of offscreen) {
       const rnk = rank(m.cls.kind);
       if (rnk === 1 && threatCount >= 4) continue;
-      const [ex, ez] = clampToShape(m.dx, m.dy, hc, hr, shape, 0.55);
-      const c = Math.min(cols - 1, Math.max(0, Math.round(hc + ex)));
-      const r = Math.min(rows - 1, Math.max(0, Math.round(hr + ez)));
+      const [ex, ez] = clampToShape(m.dx, m.dy, hc, hr, shape, 0.72);
+      let c = Math.min(cols - 1, Math.max(0, Math.round(hc + ex)));
+      let r = Math.min(rows - 1, Math.max(0, Math.round(hr + ez)));
+      if (!inside(r, c)) {
+        const nc = c + (c > hc ? -1 : c < hc ? 1 : 0);
+        if (inside(r, nc)) c = nc;
+        else {
+          const nr = r + (r > hr ? -1 : r < hr ? 1 : 0);
+          if (inside(nr, c)) r = nr;
+          else if (inside(nr, nc)) { r = nr; c = nc; }
+        }
+      }
       if (!free(r, c)) continue;
       const glyph = rnk === 3 ? RADAR.player_edge : rnk === 2 ? RADAR.boss : RADAR.threat_edge;
       put(r, c, glyph);

@@ -49,7 +49,7 @@ const shown = []; globalThis.__shown = shown; const go = (text) => (form) => ({ 
 { const p = mkPlayer("m");
   globalThis.__answers = [go("Cheats & Testing"), go("Change Religion"), go("Become Muslim"), () => ({ canceled: true })];
   MENU.openMenu(p); await tick(); await tick(); await tick(); await tick(); await tick();
-  const lab = shown.find((s) => s.title.replace(/^§q§\d/, "") === "Cheats & Testing"), fp = shown.find((s) => s.title.replace(/^§q§\d/, "") === "Change Religion");
+  const lab = shown.find((s) => s.title.replace(/^§q§\d(?:§r)?/, "") === "Cheats & Testing"), fp = shown.find((s) => s.title.replace(/^§q§\d(?:§r)?/, "") === "Change Religion");
   ok(lab && lab.buttons.some((b) => b.replace(/§./g, "").startsWith("Change Religion")), "Cheats & Testing has Change Religion");
   { const old = { id: "oldsave", getDynamicProperty: () => JSON.stringify({ faith: false, fillMode: false, eventOff: { baal: true } }) }, kept = { id: "kept", getDynamicProperty: () => JSON.stringify({ faith: false, allOn: true }) };
     const C = await import("./scripts/config.js"); ok(C.getCfg(old).faith && C.getCfg(old).fillMode && !C.getCfg(old).eventOff.baal && C.getCfg(kept).faith === false, "old saves are switched on once; a later choice stays"); }

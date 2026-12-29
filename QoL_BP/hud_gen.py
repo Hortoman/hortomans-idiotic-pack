@@ -40,11 +40,11 @@ CORNERS = {
     "br": ("bottom_right", -116, -36, "BR"),
 }
 
-# Empirically calibrated 10x16 scales from real Android 1600x718 capture (r_in = 57/64 = 0.891)
+# Vertically calibrated 10x16 scales (d_in / (visible_rows * 9.295)) for CELL_ASPECT = 1.195 on Android
 SIZES = {
-    "c": (76, 0.165),
-    "m": (94, 0.167),
-    "l": (110, 0.161),
+    "c": (76, 0.206),
+    "m": (94, 0.208),
+    "l": (110, 0.198),
 }
 
 # Zero-collision subtitle token families:

@@ -29,7 +29,7 @@ import { isZooBuilding } from "./zoo.js";
 //     hudBtn:  §d§1         (floating top-bar Slot-9 springback quick-wheel button)
 const ARROW_CODES = "0123456789abcdef";
 const TITLE_OPTS = { fadeInDuration: 0, stayDuration: 45, fadeOutDuration: 0 };
-const HUGE = { cols: 81, rows: 51, giant: true };
+const HUGE = { cols: 81, rows: 61, giant: true };
 
 const fxLast = new Map();
 const flLast = new Map();
@@ -70,7 +70,8 @@ function composeBar(ctxText, player, tick, code, szCode = "0") {
 }
 
 function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = lastDiag.get(id)?.projection) {
-  const f = fxLast.get(id) ?? -1;
+  const isHuge = typeof text === "string" && text.startsWith("qolmapHRh");
+  const f = isHuge ? -1 : (fxLast.get(id) ?? -1);
   const bn = bnLast.get(id) ?? -1, fl = flLast.get(id) ?? -1, bl = blLast.get(id) ?? -1;
   const ar = arrowLast.get(id) ?? -1;
   const cp = compassLast.get(id) ?? -1;
@@ -79,15 +80,15 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
   const hb = hudBtnLast.get(id) === true;
   const subtitle =
     `${bar}` +
-    `${bn >= 0 ? `\u00a7${"fghijmnpqstw"[eventBannerKind(id)] ?? "f"}\u00a7${"abcde"[bn]}` : ""}` +
-    `${bl >= 0 ? `\u00a7v\u00a7${"abcde"[bl]}` : ""}` +
-    `${fl >= 0 ? `\u00a7u\u00a7${"abcde"[fl]}` : ""}` +
-    `${f >= 0 ? `\u00a7${"0123456789"[Math.max(1, idiotFxLevel(id)) - 1]}\u00a7${"abcde"[f]}` : ""}` +
-    `${ar >= 0 ? `\u00a7a\u00a7${ARROW_CODES[ar]}` : ""}` +
-    `${cp >= 0 ? `\u00a7c\u00a7${ARROW_CODES[cp]}` : ""}` +
-    `${sh >= 0 ? `\u00a7e\u00a7${sh}` : ""}` +
-    `${bz >= 0 ? `\u00a7b\u00a7${bz}` : ""}` +
-    `${hb ? "\u00a7d\u00a71" : ""}`;
+    `${bn >= 0 ? `\u00a7r\u00a7${"fghijmnpqstw"[eventBannerKind(id)] ?? "f"}\u00a7${"abcde"[bn]}` : ""}` +
+    `${bl >= 0 ? `\u00a7r\u00a7v\u00a7${"abcde"[bl]}` : ""}` +
+    `${fl >= 0 ? `\u00a7r\u00a7u\u00a7${"abcde"[fl]}` : ""}` +
+    `${f >= 0 ? `\u00a7r\u00a7${"0123456789"[Math.max(1, idiotFxLevel(id)) - 1]}\u00a7${"abcde"[f]}` : ""}` +
+    `${ar >= 0 ? `\u00a7r\u00a7a\u00a7${ARROW_CODES[ar]}` : ""}` +
+    `${cp >= 0 ? `\u00a7r\u00a7c\u00a7${ARROW_CODES[cp]}` : ""}` +
+    `${sh >= 0 ? `\u00a7r\u00a7e\u00a7${sh}` : ""}` +
+    `${bz >= 0 ? `\u00a7r\u00a7b\u00a7${bz}` : ""}` +
+    `${hb ? "\u00a7r\u00a7d\u00a71" : ""}`;
   const prev = lastTitle.get(id);
   // Compare the wire payload, not just the grid: all animation tokens live
   // in the subtitle. Short-lived blanks must never suppress a normal title.
