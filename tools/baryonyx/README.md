@@ -1,12 +1,22 @@
 # Baryonyx, king of the lakes: a new look, as a present
 
+**Newest first, 2026-12-29:**
+
+| | |
+|---|---|
+| [`polished/`](polished/README.md) | the owner's own [concept](concept), finished and exported, 10 animations |
+| [`fossil/`](fossil/README.md) | the animal the bones allow, six readings to go on from, 4 animations |
+| the rest of this page | the looks made before his concept |
+
+**In the zoo since 2.66.0:** the concept (three coats, ten moves) and the fossil `mix`, at life size, one metre one block. Harmless, beside today's Baryonyx, which has not changed. Hand: next move. Crouch and hand: next coat. The rest is only here, not in the game.
+
 ![Three shapes, the threat, swimming, the young](pictures/baryonyx.webp)
 
-**State: reworked 2026-12-29 after the owner's references (neck coiled in an S, big forward eyes, watch, snap and berserk); waits for his opinion. The first version loaded and spawned on a real Bedrock server; this one is only checked by the export. Nobody has seen it in the game.** It is not in the zoo; the [first version](archive/first-round/README.md), which was, is in the archive. It comes from the designer of the megafauna and is only a look. Use it whole, take pieces, or throw it out: what the animal does, how it is tamed and how it ends up looking is for the owner to decide ([P28](../../.synaptic/proposals/INDEX.md), class "Icon" in [class, tier, looks](../../.synaptic/knowledge/building/mob-ranks.md)).
+**State: reworked 2026-12-29 after the owner's references (neck coiled in an S, big forward eyes, watch, snap and berserk); waits for his opinion. The first version loaded and spawned on a real Bedrock server; this one is only checked by the export. Nobody has seen it in the game.** It is not in the zoo now; the [first version](archive/first-round/README.md), which was, is in the archive. It comes from the designer of the megafauna and is only a look. Use it whole, take pieces, or throw it out: what the animal does, how it is tamed and how it ends up looking is for the owner to decide ([P28](../../.synaptic/proposals/INDEX.md), class "Icon" in [class, tier, looks](../../.synaptic/knowledge/building/mob-ranks.md)).
 
 ## See it in the game first
 
-`python3 tools/looks_to_zoo.py baryonyx`, then a release: every new shape of this animal stands in his zoo, harmless, beside today's, as those of the [Therizinosaurus](../therizinosaurus/README.md) do. How it works, and how to take them out: [there](../therizinosaurus/README.md).
+`python3 tools/looks_to_zoo.py baryonyx` puts the concept and the fossil in the zoo; `baryonyx_river` (or `_mud`, `_heron`) one of the shapes of this page. Then a release: they stand in his zoo, harmless, beside today's, as those of the [Therizinosaurus](../therizinosaurus/README.md) do. How it works, and how to take them out: [there](../therizinosaurus/README.md).
 
 ## What is here
 

@@ -2,7 +2,7 @@
 They only stand, stroll and show their moves. Nobody is hurt and today's animals are not touched. Hand on it: next move. Crouch and hand on it: next coat (and, where claws change hands, another set by chance).
     python3 tools/looks_to_zoo.py                    all of them, but for the ones in ASIDE
     python3 tools/looks_to_zoo.py therizinosaurus    one animal; or a shape: therizinosaurus_canon
-    python3 tools/looks_to_zoo.py baryonyx           those in ASIDE only come back when named: baryonyx, therizinosaurus_female
+    python3 tools/looks_to_zoo.py baryonyx_river     those in ASIDE only come back when named: baryonyx_river, therizinosaurus_female
     python3 tools/looks_to_zoo.py --out              takes every one of them out again (or only the animals named)
 The others stay as they are. For the megafauna and the small ones run QoL_BP/make_spawns.py afterwards: it gives them back their place in the wild.
 Runs make_zoo.py at the end. The rest of a release is in .synaptic/knowledge/building/release-steps.md."""
@@ -14,7 +14,10 @@ KINGS = {
     "therizinosaurus": dict(box=(2.6, 4.8), step=1.81, speed=.12, young=.5, egg=("#3b3c3f", "#c4642c"), names=dict(canon="Canon", condor="Condor", cassowary="Cassowary", crane="Crane", female="Female", young="Young"),
         # canon has three sets of claws in its model, one of them shown at a time; female and young are still those of the first round
         own=dict(canon=dict(claws=("naila", "nailb", "nailc")), cassowary=dict(box=(2.4, 4.7)), female=dict(home="therizinosaurus/archive/first-round/models", box=(2.6, 4.4)), young=dict(home="therizinosaurus/archive/first-round/models", box=(2.6, 4.4)))),
-    "baryonyx": dict(box=(1.6, 2.6), step=3.25, speed=.16, young=.34, egg=("#506446", "#c85a28"), names=dict(river="River", mud="Mud", heron="Heron", young_river="Young river", young_mud="Young mud", young_heron="Young heron")),
+    # concept and fossil_mix: at life size, one metre one block; `at` is their own folder. The rest are the looks made before them
+    "baryonyx": dict(box=(1.6, 2.6), step=3.25, speed=.16, young=.34, egg=("#506446", "#c85a28"),
+        own=dict(concept=dict(at="baryonyx/polished/models", scale=1, box=(1.8, 3.6), step=5.76, speed=.14, egg=("#28363f", "#b4a990")), fossil_mix=dict(at="baryonyx/fossil/models/mix", scale=1, box=(1.6, 2.7), step=2.47, speed=.14, egg=("#4a3a28", "#b8502c"))),
+        names=dict(concept="Concept", fossil_mix="Fossil", river="River", mud="Mud", heron="Heron", young_river="Young river", young_mud="Young mud", young_heron="Young heron")),
 }
 # the megafauna keep their files together; only the grown one, in the form the owner chose
 KINGS |= {a: dict(home=f"megafauna/models/{a}", box=box, step=step, speed=speed, egg=egg, names=dict(adult="")) for a, box, step, speed, egg in (
@@ -27,7 +30,7 @@ KINGS |= {
     "termite": dict(home="small/models/termite", box=(.5, .3), step=.252, speed=.06, egg=("#e6d4b0", "#9a6428"), names=dict(worker="Worker", glue="Glue soldier", jaws="Jaw soldier", king="King", queen="Queen"), own=dict(queen=dict(box=(1., .6), speed=0.))),
 }
 # replaced or waiting for a new drawing: an animal or a shape
-ASIDE = {"baryonyx", "therizinosaurus_female", "therizinosaurus_young"}
+ASIDE = {"baryonyx_river", "baryonyx_mud", "baryonyx_heron", "baryonyx_young_river", "baryonyx_young_mud", "baryonyx_young_heron", "therizinosaurus_female", "therizinosaurus_young"}
 TEXTS = {"action.interact.qol_look_move": "Next move", "action.interact.qol_look_coat": "Next coat"}
 def load(p): return json.loads(p.read_text(encoding="utf-8"))
 def save(p, d): p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(d, separators=(",", ":")) + "\n", encoding="utf-8")
@@ -59,9 +62,9 @@ def screen(id_, n, k, young, src, moves, coats, geo, anims, bones):
     for c in coats: shutil.copyfile(src / f"qol_{n}_{c}.png", RP / f"textures/entity/{MARK}{n}_{c}.png")
     old = load(src / f"{n}.entity.json")["minecraft:client_entity"]["description"]
     return {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": id_, "materials": {"default": "entity_alphatest"}, "textures": {c: f"textures/entity/{MARK}{n}_{c}" for c in coats}, "geometry": {"default": geo}, "animations": {**{a: v for a, v in anims.items()}, "look": f"controller.animation.qol_look_{n}"},
-        "scripts": {"scale": old["scripts"]["scale"], "initialize": ["variable.step = 0.0;"], "pre_animation": ["variable.step = variable.step + query.delta_time * query.ground_speed;"], "animate": ["look"]}, "render_controllers": [f"controller.render.qol_look_{n}"], "spawn_egg": {"base_color": k["egg"][0], "overlay_color": k["egg"][1]}}}}
+        "scripts": {"scale": str(k.get("scale", old["scripts"]["scale"])), "initialize": ["variable.step = 0.0;"], "pre_animation": ["variable.step = variable.step + query.delta_time * query.ground_speed;"], "animate": ["look"]}, "render_controllers": [f"controller.render.qol_look_{n}"], "spawn_egg": {"base_color": k["egg"][0], "overlay_color": k["egg"][1]}}}}
 def put(animal, shape):
-    k = KINGS[animal]; k = {**k, **k.get("own", {}).get(shape, {})}; n = f"{animal}_{shape}"; id_ = f"qol:{MARK}{n}"; src = ROOT / "tools" / k.get("home", f"{animal}/models") / shape; young = shape.startswith("young"); geo = load(src / f"{n}.geo.json"); an = load(src / f"{n}.animation.json"); g = geo["minecraft:geometry"][0]["description"]; g["identifier"] = f"geometry.qol_{MARK}{n}"
+    k = KINGS[animal]; k = {**k, **k.get("own", {}).get(shape, {})}; n = f"{animal}_{shape}"; id_ = f"qol:{MARK}{n}"; src = ROOT / "tools" / k.get("at", f"{k.get('home', f'{animal}/models')}/{shape}"); young = shape.startswith("young"); geo = load(src / f"{n}.geo.json"); an = load(src / f"{n}.animation.json"); g = geo["minecraft:geometry"][0]["description"]; g["identifier"] = f"geometry.qol_{MARK}{n}"
     coats = sorted(p.stem[len(f"qol_{n}_"):] for p in src.glob("*.png")); coats.sort(key=lambda c: not shape.endswith(c)); short = {a: a.rsplit(".", 1)[1] for a in an["animations"]}; moves = [a for a in short.values() if a not in ("idle", "walk")]
     for a, name in short.items(): q = an["animations"][a]; q["loop"] = True; an["animations"][a] = q
     w = an["animations"][next(a for a, s in short.items() if s == "walk")]; w["anim_time_update"] = f"variable.step * {w['animation_length'] / k['step'] / (k['young'] if young else 1):.4f}"

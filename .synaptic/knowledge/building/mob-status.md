@@ -21,7 +21,7 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 | Animal | Boxes | Sheet | Colours | Lives | |
 |---|---|---|---|---|---|
 | Therizinosaurus | 91 | 1024x256 | 3 | wild | its new body is drawn (Canon); waits for a yes to take its place |
-| Baryonyx | 119 | 1024x256 | 3 | wild | new look being designed |
+| Baryonyx | 119 | 1024x256 | 3 | wild | new bodies drawn (concept, fossil) in tools/baryonyx; one to be chosen |
 | Deinocheirus | 111 | 1024x256 | 3 | wild |  |
 | Gigantoraptor | 114 | 1024x256 | 3 | wild |  |
 | Saurophaganax | 100 | 1024x256 | 3 | wild |  |
