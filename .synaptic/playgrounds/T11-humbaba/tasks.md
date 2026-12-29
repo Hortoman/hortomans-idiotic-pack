@@ -55,3 +55,5 @@ The green giant was dropped. Use his model sheet (`images/refs_humbaba_phase1_2.
 - [2026-12-29] Drawn: phase 3 shadow and stilts, phase 4 (381 boxes, khopesh and chain). `pictures/all_phases.png`, `phase3.png`, `phase4.png`. Waits for his word.
 - [2026-12-29] His words: clean up a bit, it is good; the perfect Humbaba should be more the Greek and Babylonian athletic ideal and less red hulk, like an ascended sarkic (sarkicism) Lucifer.
 - [2026-12-29] Phase 4 redrawn: upright athlete, pale skin with red seams, gold bands and girdle, coiled Babylonian beard, matched horns, bone-and-gold halo, flesh wings (wings and halo are my additions), khopesh and chain. 326 boxes. `pictures/phase4.png`. Waits for his word.
+- [2026-12-29] His words on the ascended phase 4: completely out of left field, do not use it, he likes the earlier one; polish the 4 versions; make sure the phase 3 tethers hold sensible places.
+- [2026-12-29] Done: phase 4 is the red symmetric demon again (calmer grain); six tethers on the wrist, elbow, nape, upper back, hips and knee, each with a cuff round the bone; phase 2 shreds lie on the bone. Waits for his word.
