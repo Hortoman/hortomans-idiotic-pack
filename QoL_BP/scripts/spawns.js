@@ -21,8 +21,8 @@ export const SPAWN_FAMILIES = [
   {
     id: "kings",
     title: "Kings & Icons",
-    sub: "Therizinosaurus & Baryonyx",
-    entities: ["qol:therizinosaurus", "qol:baryonyx"],
+    sub: "Therizinosaurus (Canon) & Baryonyx (Concept)",
+    entities: ["qol:look_therizinosaurus_canon", "qol:look_baryonyx_concept"],
   },
   {
     id: "clawed",
@@ -89,6 +89,8 @@ export const SPAWN_FAMILIES = [
     entities: ["qol:tree_lurker", "qol:rock_troll", "qol:kangaroo"],
   },
 ];
+
+export const LEGACY_REPLACED_WILD = new Set(["qol:therizinosaurus", "qol:baryonyx"]);
 
 export const SPAWN_RATES = ["Rare (35%)", "Light (65%)", "Normal (100%)"];
 const RATE_MULT = [0.35, 0.65, 1.0];
@@ -232,6 +234,24 @@ export function initSpawns() {
       if (!typeId.startsWith("qol:")) return;
       if ((entity.dimension?.id ?? "") !== "minecraft:overworld") return;
       if (!isWildCause(e.cause)) return;
+      if (LEGACY_REPLACED_WILD.has(typeId)) {
+        if (isProtectedEntity(entity)) {
+          spawnStats.allowed++;
+          return;
+        }
+        if (hasEggGrace(entity)) {
+          try { entity.addTag?.("qol_manual"); } catch {}
+          spawnStats.allowed++;
+          return;
+        }
+        spawnStats.blocked++;
+        system.run(() => {
+          try {
+            if (entity.isValid !== false && !isProtectedEntity(entity)) entity.remove();
+          } catch (err) { warnOnce("spawns-remove", err); }
+        });
+        return;
+      }
       const famId = familyOfEntity(typeId);
       if (!famId) return;
       if (isProtectedEntity(entity)) {
@@ -331,7 +351,7 @@ const GREEN_DAY_POOL = [
   "qol:look_palorchestes_adult", "qol:look_pangolin_adult", "qol:look_echidna_adult",
   "qol:look_rhino_male", "qol:look_rhino_female",
   "qol:microraptor", "qol:sharovipteryx", "qol:shrew", "qol:pelican",
-  "qol:therizinosaurus", "qol:baryonyx",
+  "qol:look_therizinosaurus_canon", "qol:look_baryonyx_concept",
 ];
 const NIGHT_POOL = ["qol:tree_lurker", "qol:scorpion", "qol:solifuge", "qol:amblypygid", "qol:uropygid", "qol:komodo", "qol:spitter", "qol:chupacabra"];
 const BAD_GROUND = /leaves|water|lava|cactus|fire|magma|ice|lily|air$/;

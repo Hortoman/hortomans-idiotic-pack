@@ -2,6 +2,7 @@
 """T27: the tome. Writes its item, recipe, icon, the study boss bar, one picture per animal and scripts/tome_data.js. Run from QoL_BP."""
 import glob, json, math, os
 from PIL import Image, ImageDraw
+import sys
 H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")
 def load(p):
     with open(p) as f: return json.load(f)
@@ -117,21 +118,78 @@ def health(name):
     h = e["components"].get("minecraft:health") or max((g["minecraft:health"] for g in e.get("component_groups", {}).values() if "minecraft:health" in g), key=lambda g: g.get("max", g["value"]))
     return h.get("max", h["value"])
 
+# Rich Creaturepedia dossiers for the two Kings (keep all 35 ANIMALS IDs stable for T27/tome_test).
+KINGS_FICHA = {
+ "therizinosaurus": {
+  "icon": "textures/ui/tome/look_therizinosaurus_canon",
+  "rank": "KING · ICON",
+  "epithet": "King of the Forest",
+  "latin": "Therizinosaurus cheloniformis",
+  "size": "4.8m tall · 9-10m long · 5+ t",
+  "damage": 14,
+  "where": "Forest, Taiga, Birch & Dark Forest (day)",
+  "diet": "Herbivore (apples, wheat, leaves)",
+  "traits": [
+   "Three claw morphs switch by variant on Canon.",
+   "Rears up as a 3-second warning before attacking.",
+   "Wild Canon spawns with 3 coats; 3 guest looks live in the Zoo.",
+  ],
+  "science": "Late Cretaceous Mongolia (~70 Ma). Arms & 52 cm claw cores are known; head, neck & plumage are inferred from relatives.",
+  "looks": [
+   {"key": "canon_rust", "label": "Canon · Rust", "tag": "Wild · 3 coats", "icon": "textures/ui/tome/look_therizinosaurus_canon", "spawnId": "qol:look_therizinosaurus_canon", "note": "Main Overworld look: bearded-vulture crest, pouch, claw set A."},
+   {"key": "canon_tiger", "label": "Canon · Tiger", "tag": "Wild coat", "icon": "textures/ui/tome/look_therizinosaurus_canon_tiger", "spawnId": "qol:look_therizinosaurus_canon", "note": "Tiger-heron barred plumage variant with claw set B."},
+   {"key": "canon_ocellated", "label": "Canon · Ocellated", "tag": "Wild coat", "icon": "textures/ui/tome/look_therizinosaurus_canon_ocellated", "spawnId": "qol:look_therizinosaurus_canon", "note": "Ocellated-turkey iridescent tail variant with claw set C."},
+   {"key": "condor", "label": "Guest · Condor", "tag": "Zoo showcase", "icon": "textures/ui/tome/look_therizinosaurus_condor", "spawnId": "qol:look_therizinosaurus_condor", "note": "Andean-condor inspired bare neck, ruff collar & broad wing fans."},
+   {"key": "cassowary", "label": "Guest · Cassowary", "tag": "Zoo showcase", "icon": "textures/ui/tome/look_therizinosaurus_cassowary", "spawnId": "qol:look_therizinosaurus_cassowary", "note": "Heavy casque & blue-crimson wattles inspired by cassowary & Gastornis."},
+   {"key": "crane", "label": "Guest · Crane", "tag": "Zoo showcase", "icon": "textures/ui/tome/look_therizinosaurus_crane", "spawnId": "qol:look_therizinosaurus_crane", "note": "Banded crest plume, silver neck & dramatic display fans."},
+  ],
+ },
+ "baryonyx": {
+  "icon": "textures/ui/tome/look_baryonyx_concept",
+  "rank": "KING · ICON",
+  "epithet": "King of the Lakes",
+  "latin": "Baryonyx walkeri",
+  "size": "3.6m tall · 8-10m long · 1.5-2 t",
+  "damage": 9,
+  "where": "Rivers, Swamps, Mangroves & Jungles (day)",
+  "diet": "Piscivore & carnivore (raw fish or meat)",
+  "traits": [
+   "S-coiled neck, rosette jaws & 31 cm thumb-hook claws.",
+   "Concept features 10 moves including swim, strike & scream.",
+   "Wild Concept spawns with 3 coats; Fossil Mix lives in the Zoo.",
+  ],
+  "science": "Early Cretaceous England (~128 Ma). Two-thirds skeleton known; fish scales & young Iguanodon in belly. Palms face inward.",
+  "looks": [
+   {"key": "concept_blue", "label": "Concept · Blue", "tag": "Wild · 3 coats", "icon": "textures/ui/tome/look_baryonyx_concept", "spawnId": "qol:look_baryonyx_concept", "note": "Main Overworld Concept look: deep slate-blue scales, coiled stare & 10 moves."},
+   {"key": "concept_river", "label": "Concept · River", "tag": "Wild coat", "icon": "textures/ui/tome/look_baryonyx_concept_river", "spawnId": "qol:look_baryonyx_concept", "note": "Mossy river-bank camouflage coat on the Concept body."},
+   {"key": "concept_mud", "label": "Concept · Mud", "tag": "Wild coat", "icon": "textures/ui/tome/look_baryonyx_concept_mud", "spawnId": "qol:look_baryonyx_concept", "note": "Warm mud-ochre shoreline coat on the Concept body."},
+   {"key": "fossil_mix", "label": "Fossil · Shore Mix", "tag": "Zoo showcase", "icon": "textures/ui/tome/look_baryonyx_fossil_mix", "spawnId": "qol:look_baryonyx_fossil_mix", "note": "Skeletal reconstruction: half hump, low crest, display throat & heron stripes."},
+  ],
+ },
+}
+
 lang = dict(l.strip().split("=", 1) for l in open(f"{RP}/texts/en_US.lang", encoding="utf-8") if "=" in l)
+data_only = "--data-only" in sys.argv
 data = []
 for n, (where, food, lines) in A.items():
-    picture(n)
+    if not data_only: picture(n)
     name = lang.get(f"entity.qol:{n}.name", n.replace("_", " ").title())
-    data.append({"id": "qol:" + n, "name": name, "tame": any(l.startswith("Tame:") for l in lines), "health": health(n), "where": where, "food": food, "lines": lines, "icon": "textures/ui/tome/" + n})
+    entry = {"id": "qol:" + n, "name": name, "tame": any(l.startswith("Tame:") for l in lines), "health": health(n), "where": where, "food": food, "lines": lines, "icon": "textures/ui/tome/" + n}
+    if n in KINGS_FICHA: entry.update(KINGS_FICHA[n])
+    data.append(entry)
 # the race and arena lists show every animal of the zoo
-for f in sorted(glob.glob(f"{H}/entities/*.json")):
-    d_ = load(f)["minecraft:entity"]["description"]; n = d_["identifier"].split(":")[1]
-    if d_.get("is_spawnable") and n not in A and not n.startswith("look_"):
-        try: picture(n)
-        except Exception as err: print("no picture:", n, repr(err))
+if not data_only:
+    for f in sorted(glob.glob(f"{H}/entities/*.json")):
+        d_ = load(f)["minecraft:entity"]["description"]; n = d_["identifier"].split(":")[1]
+        if d_.get("is_spawnable") and n not in A and not n.startswith("look_"):
+            try: picture(n)
+            except Exception as err: print("no picture:", n, repr(err))
 data.sort(key=lambda d: d["name"].lower())
 with open(f"{H}/scripts/tome_data.js", "w") as f:
     f.write("// GENERATED by make_tome.py. Do not edit.\nexport const ANIMALS = " + json.dumps(data, indent=1) + ";\n")
+if data_only:
+    print(len(data), "animals (data-only)")
+    sys.exit(0)
 
 # the book
 wj(f"{H}/items/tome.json", {"format_version": "1.21.60", "minecraft:item": {"description": {"identifier": "qol:tome", "menu_category": {"category": "equipment"}},

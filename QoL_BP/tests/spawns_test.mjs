@@ -211,5 +211,79 @@ ok(SP.spawnStats.assisted === 0, "spawnsTick skips non-200 tick");
 SP.spawnsTick(200);
 ok(SP.spawnStats.assisted === 1, "spawnsTick spawns on tick 200 when under cap");
 
+// 6b. Latest Kings replace legacy blocky Kings in Overworld (zero duplicates, despawn, coat randomize, legacy guard)
+ok(!existsSync(`${BP}/spawn_rules/therizinosaurus.json`) && !existsSync(`${BP}/spawn_rules/baryonyx.json`), "legacy therizinosaurus & baryonyx spawn rules removed");
+for (const [name, wantBiomes] of [
+  ["look_therizinosaurus_canon", ["forest", "taiga", "birch", "roofed"]],
+  ["look_baryonyx_concept", ["river", "swamp", "mangrove_swamp", "jungle"]],
+]) {
+  const srPath = `${BP}/spawn_rules/${name}.json`;
+  ok(existsSync(srPath), `spawn_rules/${name}.json exists`);
+  const sr = JSON.parse(readFileSync(srPath, "utf8"));
+  const desc = sr["minecraft:spawn_rules"]?.description;
+  const cond = sr["minecraft:spawn_rules"]?.conditions?.[0];
+  const gotBiomes = (cond?.["minecraft:biome_filter"]?.any_of ?? []).map((x) => x.value);
+  ok(
+    desc?.population_control === "animal" &&
+    cond?.["minecraft:density_limit"]?.surface === 1 &&
+    cond?.["minecraft:weight"]?.default >= 5 &&
+    wantBiomes.every((b) => gotBiomes.includes(b)),
+    `spawn_rules/${name}.json valid animal rule (density=1, weight>=5, biomes=${gotBiomes.join(",")})`,
+  );
+  const ent = JSON.parse(readFileSync(`${BP}/entities/${name}.json`, "utf8"));
+  const comps = ent["minecraft:entity"]?.components ?? {};
+  const spawned = JSON.stringify(ent["minecraft:entity"]?.events?.["minecraft:entity_spawned"] ?? {});
+  ok(
+    Boolean(comps["minecraft:despawn"]?.despawn_from_distance) && !comps["minecraft:persistent"] &&
+    spawned.includes("qol:look_coat"),
+    `entities/${name}.json uses despawn_from_distance and randomizes qol:look_coat on spawn`,
+  );
+}
+for (const name of ["look_baryonyx_fossil_mix", "look_therizinosaurus_condor", "look_therizinosaurus_cassowary", "look_therizinosaurus_crane"]) {
+  ok(!existsSync(`${BP}/spawn_rules/${name}.json`), `no Overworld spawn rule for Zoo showcase ${name}`);
+  const ent = JSON.parse(readFileSync(`${BP}/entities/${name}.json`, "utf8"));
+  ok(Boolean(ent["minecraft:entity"]?.components?.["minecraft:persistent"]), `${name} remains persistent (Zoo-only)`);
+}
+const kingsFam = SP.SPAWN_FAMILIES.find((f) => f.id === "kings");
+ok(
+  JSON.stringify(kingsFam?.entities) === JSON.stringify(["qol:look_therizinosaurus_canon", "qol:look_baryonyx_concept"]),
+  "SPAWN_FAMILIES kings lists ONLY latest Canon Therizinosaurus & Concept Baryonyx",
+);
+ok(
+  SP.LEGACY_REPLACED_WILD?.has("qol:therizinosaurus") && SP.LEGACY_REPLACED_WILD?.has("qol:baryonyx"),
+  "LEGACY_REPLACED_WILD exports legacy therizinosaurus & baryonyx",
+);
+SP.spawnsReset();
+const lw = new World();
+const lp = mkPlayer("lp1", lw, 0, 0);
+const legWild = lw.spawnEntity("qol:therizinosaurus", { x: 10, y: 64, z: 10 });
+const legBary = lw.spawnEntity("qol:baryonyx", { x: 11, y: 64, z: 10 });
+const legManual = lw.spawnEntity("qol:therizinosaurus", { x: 12, y: 64, z: 10 });
+legManual.addTag("qol_manual");
+const legZoo = lw.spawnEntity("qol:baryonyx", { x: 13, y: 64, z: 10 });
+legZoo.addTag("qolzoo_hub");
+const legNamed = lw.spawnEntity("qol:therizinosaurus", { x: 14, y: 64, z: 10 });
+legNamed.nameTag = "OldKing";
+const legTamed = lw.spawnEntity("qol:baryonyx", { x: 15, y: 64, z: 10 });
+const origLegComp = legTamed.getComponent.bind(legTamed);
+legTamed.getComponent = (n) => (n === "minecraft:is_tamed" ? {} : origLegComp(n));
+system.currentTick = 300;
+globalThis.__fire("after", "itemUseOn", {
+  source: lp,
+  itemStack: { typeId: "qol:therizinosaurus_spawn_egg" },
+  block: { location: { x: 40, y: 64, z: 40 } },
+});
+const legEgg = lw.spawnEntity("qol:therizinosaurus", { x: 41, y: 64, z: 40 });
+for (const ent of [legWild, legBary, legManual, legZoo, legNamed, legTamed, legEgg]) {
+  globalThis.__fire("after", "entitySpawn", { entity: ent, cause: "Spawned" });
+}
+system.__flush();
+ok(
+  legWild.isValid === false && legBary.isValid === false &&
+  legManual.isValid === true && legZoo.isValid === true && legNamed.isValid === true &&
+  legTamed.isValid === true && legEgg.isValid === true,
+  "LEGACY_REPLACED_WILD blocks wild old Kings while sparing manual/zoo/named/tamed/egg",
+);
+
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");
 process.exit(fails ? 1 : 0);

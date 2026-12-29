@@ -1378,6 +1378,37 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   for (let i = 0; i < 6; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   ok(diagCalls === 2 && diagBacked,
     `UI Lab v2.2: showPackDiagnostics retries on UserBusy (${diagCalls},${diagBacked})`);
+
+  // 9. Creaturepedia §q§f specimen ficha template + 10 rendered King portraits
+  const fichaKeys = [
+    "qol_ficha_title_label",
+    "qol_ficha_dialog@common_dialogs.main_panel_no_buttons",
+    "qol_ficha_panel",
+    "qol_ficha_hero_item",
+    "qol_ficha_hero_content",
+    "qol_ficha_body_content",
+  ];
+  const hasFichaRoute = sf.long_form?.controls?.some((c) => Object.keys(c)[0].startsWith("qol_ficha_form@"));
+  const hasAllFichaKeys = fichaKeys.every((k) => Boolean(sf[k]));
+  const fichaNoFill = !JSON.stringify(sf.qol_ficha_panel).includes('"fill"') &&
+    !JSON.stringify(sf.qol_ficha_hero_item).includes('"fill"') &&
+    !JSON.stringify(sf.qol_ficha_hero_content).includes('"fill"') &&
+    !JSON.stringify(sf.qol_ficha_body_content).includes('"fill"');
+  const kingPortraits = [
+    "look_therizinosaurus_canon",
+    "look_therizinosaurus_canon_tiger",
+    "look_therizinosaurus_canon_ocellated",
+    "look_therizinosaurus_condor",
+    "look_therizinosaurus_cassowary",
+    "look_therizinosaurus_crane",
+    "look_baryonyx_concept",
+    "look_baryonyx_concept_river",
+    "look_baryonyx_concept_mud",
+    "look_baryonyx_fossil_mix",
+  ];
+  const missingPortraits = kingPortraits.filter((n) => !existsSync(`${RP}/textures/ui/tome/${n}.png`));
+  ok(hasFichaRoute && hasAllFichaKeys && fichaNoFill && missingPortraits.length === 0,
+    `Creaturepedia: §q§f ficha template valid & 10 King portraits present (missing=${missingPortraits.join(",") || "none"})`);
 }
 
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");

@@ -30,11 +30,18 @@ def megafauna_and_beetles():
     for name, biomes, weight, herd, surface in rows:
         rule(name, "animal", MEGA_BLOCKS, [tag(b) for b in biomes], weight, herd, (7, 15),
              {"minecraft:density_limit": {"surface": surface}})
+def kings_latest():
+    for legacy in ("therizinosaurus.json", "baryonyx.json"):
+        p = os.path.join(H, "spawn_rules", legacy)
+        if os.path.exists(p): os.remove(p)
+    rule("look_therizinosaurus_canon", "animal", MEGA_BLOCKS, [tag(b) for b in ["forest", "taiga", "birch", "roofed"]], 6, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
+    rule("look_baryonyx_concept", "animal", MEGA_BLOCKS, [tag(b) for b in ["river", "swamp", "mangrove_swamp", "jungle"]], 6, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
 def main():
     rule("pelican", "animal", COAST, [tag("beach"), tag("river"), tag("swamp")], 8, (1, 3), extra={"minecraft:density_limit": {"surface": 3}})
     rule("frigatebird", "animal", COAST, [tag("mangrove_swamp"), tag("mushroom_island"), {"all_of": [tag("beach"), tag("cold", "!=")]}], 4, (1, 2), extra={"minecraft:density_limit": {"surface": 2}})
     rule("seagull", "animal", COAST, [tag("beach"), tag("stone")], 10, (2, 4), extra={"minecraft:density_limit": {"surface": 3}})
     megafauna_and_beetles()
+    kings_latest()
     night = (0, 7)
     rule("tree_lurker", "monster", ["minecraft:grass_block", "minecraft:dirt", "minecraft:podzol"], [tag("forest"), tag("taiga"), tag("jungle")], 4, (1, 1), night)
     rule("rock_troll", "monster", ["minecraft:stone", "minecraft:grass_block", "minecraft:gravel", "minecraft:snow"], [tag("extreme_hills"), tag("mountain")], 6, (1, 1), night)

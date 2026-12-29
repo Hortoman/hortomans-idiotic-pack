@@ -356,7 +356,8 @@ export const ZOO = {
    "speed": 0.14,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_baryonyx_concept"
   },
   {
    "stages": [],
@@ -370,7 +371,8 @@ export const ZOO = {
    "speed": 0.14,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_baryonyx_fossil_mix"
   },
   {
    "stages": [],
@@ -594,7 +596,8 @@ export const ZOO = {
    "speed": 0.12,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_therizinosaurus_canon"
   },
   {
    "stages": [],
@@ -608,7 +611,8 @@ export const ZOO = {
    "speed": 0.12,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_therizinosaurus_cassowary"
   },
   {
    "stages": [],
@@ -622,7 +626,8 @@ export const ZOO = {
    "speed": 0.12,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_therizinosaurus_condor"
   },
   {
    "stages": [],
@@ -636,7 +641,8 @@ export const ZOO = {
    "speed": 0.12,
    "fly": false,
    "hp": 40,
-   "bite": 0
+   "bite": 0,
+   "icon": "textures/ui/tome/look_therizinosaurus_crane"
   },
   {
    "stages": [],

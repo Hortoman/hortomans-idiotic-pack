@@ -175,7 +175,7 @@ ok(D.todayLine().startsWith("Wednesday"), "todayLine: " + D.todayLine());
   const stop = () => ({ canceled: true, cancelationReason: "UserClosed" });
   const walk = async (path) => { shown.length = 0; globalThis.__answers = [...path.map(go), stop]; MENU.openMenu(p); for (let i = 0; i < path.length + 5; i++) await tick(); return shown.map((s) => ({ title: s.title.replace(/^§q§\d(?:§r)?/, ""), buttons: s.buttons.map((b) => b.split("\n")[0].replace(/§./g, "")) })); };
   const root = (await walk([]))[0].buttons;
-  ok(root.join() === "Sort Inventory,Dump to Chests,Fullmap ○ OFF,Set Waypoint,Quick Wheel,Go to Zoo,Play,Map,Settings,World & Cheats,Sort,Chests,Fullmap,Wheel", "Play tab lists 6 action cards, 4 tabs & 4 dock slots (" + root.join() + ")");
+  ok(root.join() === "Sort Inventory,Dump to Chests,Fullmap ○ OFF,Set Waypoint,Creaturepedia,Go to Zoo,Play,Map,Settings,World & Cheats,Sort,Chests,Fullmap,Wheel", "Play tab lists 6 action cards, 4 tabs & 4 dock slots (" + root.join() + ")");
   const settings = (await walk(["Settings"]))[1].buttons;
   ok(settings.join() === "Playstyle Presets,QoL & Harvest,Events & Chaos,Religion System,Controls & HUD,Shortcuts Guide,Play,Map,Settings,World & Cheats,Sort,Chests,Fullmap,Wheel", "Settings lists 6 personal sections (" + settings.join() + ")");
   globalThis.__modals = []; globalThis.__modalAnswers = [() => ({ canceled: true })];

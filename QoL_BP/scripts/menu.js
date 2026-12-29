@@ -26,6 +26,7 @@ import { zooEnter, zooLeave, zooStatus, cancelZooBuild, runZooProbe } from "./zo
 import { showZooDiagnostics } from "./zoo_diag.js";
 import { showPackDiagnostics } from "./pack_diag.js";
 import { openWheelStack } from "./wheel.js";
+import { openCreaturepedia, TOME } from "./tome.js";
 import { ZOO } from "./zoo_data.js";
 import { SPAWN_FAMILIES, SPAWN_RATES, getSpawnCfg, saveSpawnCfg, nearbyEcosystem, spawnStats, clearDisabledWild, tryAmbientSpawn } from "./spawns.js";
 
@@ -67,8 +68,11 @@ const TOME_ICONS = new Set([
 
 function mobIcon(id) {
   const short = String(id ?? "").replace(/^qol:/, "");
-  if (short.startsWith("look_therizinosaurus_")) return "textures/ui/tome/therizinosaurus";
-  if (short.startsWith("look_baryonyx_")) return "textures/ui/tome/baryonyx";
+  if (short === "look_therizinosaurus_canon") return "textures/ui/tome/look_therizinosaurus_canon";
+  if (short === "look_baryonyx_concept") return "textures/ui/tome/look_baryonyx_concept";
+  if (short === "look_baryonyx_fossil_mix") return "textures/ui/tome/look_baryonyx_fossil_mix";
+  if (short.startsWith("look_therizinosaurus_")) return "textures/ui/tome/look_therizinosaurus_canon";
+  if (short.startsWith("look_baryonyx_")) return "textures/ui/tome/look_baryonyx_concept";
   if (short === "mantis_male") return "textures/ui/tome/mantis";
   if (short.startsWith("alien_") || short.startsWith("astronaut_")) return ICON("mars");
   if (TOME_ICONS.has(short)) return `textures/ui/tome/${short}`;
@@ -81,7 +85,7 @@ export const MOB_FAMILIES = [
     id: "kings",
     title: "Kings & Icons",
     sub: "Therizinosaurus, Baryonyx & look previews",
-    icon: "textures/ui/tome/therizinosaurus",
+    icon: "textures/ui/tome/look_therizinosaurus_canon",
   },
   {
     id: "megafauna",
@@ -981,6 +985,7 @@ const give = (title, sub, fn) => action(`Give ${title}`, sub, ICON("items"), (pl
 const ITEMS_PAGE = page("Give Mod Items", "Split into 3 groups", ICON("items"), [
   page("Pack & Weapons", "Menu item, chainsword & potions", ICON("items"), [
     action("Give Pack Menu", "Opens this menu anytime", ICON("map"), (p) => { giveMenuItem(p); return "close"; }),
+    give("Creaturepedia (Tome)", "Field guide & King dossiers", (p) => giveChain(p, TOME)),
     give("Chainsword", "Throw, lunge or recall", (p) => giveChain(p, SWORD)),
     give("Broken Hilt", "Crafts chainsword", (p) => giveChain(p, HILT)),
     give("Splash Foreskin Potion", "Regrows everyone it hits", (p) => giveChain(p, "qol:splash_regen_potion", 8)),
@@ -1043,8 +1048,11 @@ function buildRoot() {
         const wp = getWaypoint(player);
         return wp ? `${wp.x}, ${wp.y}, ${wp.z}` : "Pin current spot";
       }, ICON("waypoint"), toggleWaypoint),
-      action("Quick Wheel", "Radial actions & Map Modes", ICON("quick"), (player) => {
-        openQuickWheel(player);
+      action("Creaturepedia", "Kings & Field Guide · 35 mobs", "textures/ui/tome/look_therizinosaurus_canon", (player) => {
+        let wentBack = false;
+        openCreaturepedia(player, {
+          onBack: () => { wentBack = true; open(player, buildRoot(), []); },
+        }).catch((e) => warnOnce("tome-root", e)).finally(() => { if (!wentBack) leaveMenuMode(player.id); });
         return "async";
       }),
       action("Go to Zoo", () => zooStatusText(), ICON("zoo"), (player) => {
@@ -1200,6 +1208,12 @@ export function openDiagMenu(player) {
   enterMenuMode(player.id);
   showPackDiagnostics(player, () => leaveMenuMode(player.id), (p, done) => runZooProbe(p, done));
 }
+export function openTomeMenu(player) {
+  enterMenuMode(player.id);
+  openCreaturepedia(player).catch((e) => {
+    warnOnce("tome-menu", e);
+  }).finally(() => leaveMenuMode(player.id));
+}
 
 export function openQuickWheel(player) {
   const mapWheelSpec = (p) => {
@@ -1316,6 +1330,7 @@ function registerSlashCommands() {
           ["qol:map", "Open Minimap Quick-Menu", openMapMenu],
           ["qol:zoo", "Open Zoo & Diagnostics", openZooMenu],
           ["qol:diag", "Open Pack Diagnostics JSON", openDiagMenu],
+          ["qol:tome", "Open Creaturepedia & King Fichas", openTomeMenu],
         ];
         for (const [name, description, fn] of defs) {
           reg.registerCommand({ name, description, permissionLevel: perm }, (origin) => {
@@ -1391,5 +1406,6 @@ export function initMenu() {
     else if (e.id === "qol:map") openMapMenu(e.sourceEntity);
     else if (e.id === "qol:zoo") openZooMenu(e.sourceEntity);
     else if (e.id === "qol:diag") openDiagMenu(e.sourceEntity);
+    else if (e.id === "qol:tome") openTomeMenu(e.sourceEntity);
   });
 }

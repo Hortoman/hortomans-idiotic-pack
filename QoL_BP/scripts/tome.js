@@ -1,14 +1,22 @@
-// T27: the tome. A page per animal: blank until seen. One that cannot be tamed is complete once seen; a tameable one shows name and
-// picture until investigated: crouch near it with the tome in hand. Progress is a boss bar. His rules of 2026-12-28; the timings are mine.
-import { world, system } from "@minecraft/server";
+// T27: the tome & Creaturepedia. A page per animal: blank until seen. One that cannot be tamed is complete once seen;
+// a tameable one shows name and picture until investigated (crouch near it with the tome in hand; progress is a boss bar).
+// Completed & previewed pages open in the landscape Creaturepedia specimen dossier (§q§f) with hero portrait + 4-slot dock.
+import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { ANIMALS } from "./tome_data.js";
 import { warnOnce } from "./util.js";
 
 export const TOME = "qol:tome", BAR = "qol:study_bar", STEP = 2;
 export const SEE = 24, FAR = 20, HALT = 60, DRAIN = 20;   // blocks, blocks, ticks, seconds to empty
+export const KINGS_IDS = ["qol:therizinosaurus", "qol:baryonyx"];
 const BY_ID = new Map(ANIMALS.map((a) => [a.id, a]));
-const alias = (id) => (id === "qol:mantis_male" ? "qol:mantis" : id);
+export function alias(id) {
+  const s = String(id ?? "");
+  if (s === "qol:mantis_male") return "qol:mantis";
+  if (s.startsWith("qol:look_therizinosaurus_")) return "qol:therizinosaurus";
+  if (s.startsWith("qol:look_baryonyx_")) return "qol:baryonyx";
+  return s;
+}
 const study = new Map();   // player id -> { p, id, progress 0..1, halt until tick, bar }
 const books = new Map();   // player id -> { seen:Set, done:Set, target }
 
@@ -104,25 +112,154 @@ export function onHurt(victim, by) {
   if (s && alias(by.typeId) === s.id) s.halt = system.currentTick + HALT;
 }
 
-export async function openPage(p, a) {
-  const b = book(p), f = new ActionFormData();
-  if (!b.seen.has(a.id)) f.title("???").body(" ").button("Back");
-  else if (complete(p, a)) {
-    f.title(a.name).body([`§6Health:§r ${a.health}`, `§6Found:§r ${a.where}`, ...(a.food ? [`§6Food (breeding):§r ${a.food}`] : []), "", ...a.lines].join("\n")).button("Back", a.icon);
-  } else {
-    f.title(a.name).body(b.target === a.id ? "Crouch near it with the tome in hand. Closer is faster." : " ").button("Investigate", a.icon).button("Back");
+export function formatFichaBody(a, { lookIdx = 0, seen = true, studied = true, preview = false } = {}) {
+  const looks = Array.isArray(a.looks) ? a.looks : [];
+  const activeLook = looks.length ? looks[((lookIdx % looks.length) + looks.length) % looks.length] : null;
+  const lines = [];
+  if (a.rank || a.epithet) lines.push(`§6§l${a.rank ?? "CREATURE"}§r${a.epithet ? `  §7·  §f${a.epithet}` : ""}`);
+  if (a.latin) lines.push(`§7§o${a.latin}§r`);
+  const status = studied ? "§a● Studied§r" : seen ? "§a● Seen§r" : preview ? "§b◈ Showcase Preview§r" : "§7○ Unseen§r";
+  lines.push(status);
+  lines.push("");
+  const stats = [`§6HP:§r §f${a.health}§r`];
+  if (a.damage) stats.push(`§6ATK:§r §f${a.damage}§r`);
+  if (a.tame) stats.push("§aTameable§r");
+  lines.push(stats.join("  §7·§r  "));
+  if (a.size) lines.push(`§6Size:§r §f${a.size}§r`);
+  lines.push(`§6Habitat:§r §f${a.where}§r`);
+  if (a.diet) lines.push(`§6Diet:§r §f${a.diet}§r`);
+  else if (a.food) lines.push(`§6Food:§r §f${a.food}§r`);
+  if (activeLook) {
+    lines.push("");
+    lines.push(`§6Specimen ${((lookIdx % looks.length) + looks.length) % looks.length + 1}/${looks.length}:§r §f§l${activeLook.label}§r §7(${activeLook.tag})`);
+    if (activeLook.note) lines.push(`§7${activeLook.note}§r`);
   }
-  const r = await f.show(p);
-  if (r.canceled) return;
-  if (b.seen.has(a.id) && !complete(p, a) && r.selection === 0) {
-    b.target = a.id; save(p);
-    p.sendMessage(`§6Tome: §fcrouch near the ${a.name} with the tome in hand. Closer is faster.`);
-    return;
+  const traits = Array.isArray(a.traits) && a.traits.length ? a.traits : a.lines ?? [];
+  if (traits.length) {
+    lines.push("");
+    lines.push("§f§lField Notes§r");
+    for (const ln of traits) lines.push(`§7• §f${ln}§r`);
   }
-  return openTome(p);
+  if (a.science) {
+    lines.push("");
+    lines.push(`§6Paleo Note:§r §7${a.science}§r`);
+  }
+  return lines.join("\n");
 }
 
-export async function openTome(p) {
+function giveTomeBook(p) {
+  try {
+    const c = p.getComponent?.("minecraft:inventory")?.container;
+    if (!c) return false;
+    c.addItem(new ItemStack(TOME, 1));
+    p.sendMessage?.("§aYou got the Tome (Field Guide).");
+    return true;
+  } catch (e) {
+    warnOnce("tome.give", e);
+    return false;
+  }
+}
+
+export async function openPage(p, a, opts = {}) {
+  const b = book(p);
+  const preview = !!opts.preview;
+  const isSeen = b.seen.has(a.id);
+  const isDone = complete(p, a);
+  const list = Array.isArray(opts.list) && opts.list.length ? opts.list : ANIMALS;
+  const looks = Array.isArray(a.looks) ? a.looks : [];
+  const lookIdx = looks.length ? (((opts.lookIdx ?? 0) % looks.length) + looks.length) % looks.length : 0;
+  const goBack = () => (typeof opts.onBack === "function" ? opts.onBack() : openTome(p));
+
+  if (!preview && !isSeen) {
+    const f = new ActionFormData().title("???").body(" ").button("Back");
+    const r = await f.show(p);
+    if (r.canceled) return;
+    return goBack();
+  }
+  if (!preview && !isDone) {
+    const f = new ActionFormData()
+      .title(a.name)
+      .body(b.target === a.id ? "Crouch near it with the tome in hand. Closer is faster." : " ")
+      .button("Investigate", a.icon)
+      .button("Back");
+    const r = await f.show(p);
+    if (r.canceled) return;
+    if (r.selection === 0) {
+      b.target = a.id; save(p);
+      p.sendMessage(`§6Tome: §fcrouch near the ${a.name} with the tome in hand. Closer is faster.`);
+      return;
+    }
+    return goBack();
+  }
+
+  const activeLook = looks.length ? looks[lookIdx] : null;
+  const activeIcon = activeLook?.icon ?? a.icon;
+  const heroLabel = activeLook
+    ? `§h§f§l${activeLook.label}§r\n§7${activeLook.tag} · tap for next`
+    : `§h§f§l${a.name}§r\n§7${a.where}`;
+  const f = new ActionFormData()
+    .title(`§q§f§r${a.name}`)
+    .body(formatFichaBody(a, { lookIdx, seen: isSeen, studied: isDone, preview }))
+    .button(heroLabel, activeIcon)
+    .button("§dPrev")
+    .button("§dNext")
+    .button(looks.length > 1 ? `§dLook ${lookIdx + 1}/${looks.length}` : "§dIndex")
+    .button("§dBack");
+  const r = await f.show(p);
+  if (r.canceled) return;
+  if (r.selection === 0) {
+    if (looks.length > 1) return openPage(p, a, { ...opts, lookIdx: (lookIdx + 1) % looks.length });
+    return openPage(p, a, opts);
+  }
+  if (r.selection === 1 || r.selection === 2) {
+    const step = r.selection === 2 ? 1 : -1;
+    const pool = preview ? list : list.filter((x) => b.seen.has(x.id));
+    if (pool.length <= 1) return openPage(p, a, opts);
+    const cur = Math.max(0, pool.findIndex((x) => x.id === a.id));
+    const next = pool[(cur + step + pool.length) % pool.length];
+    return openPage(p, next, { ...opts, list: pool, lookIdx: 0 });
+  }
+  if (r.selection === 3) {
+    if (looks.length > 1) return openPage(p, a, { ...opts, lookIdx: (lookIdx + 1) % looks.length });
+    return goBack();
+  }
+  return goBack();
+}
+
+export function openCreaturepedia(p, opts = {}) {
+  return _openCreaturepedia(p, opts);
+}
+
+async function _openCreaturepedia(p, opts = {}) {
+  const b = book(p);
+  const kings = KINGS_IDS.map((id) => BY_ID.get(id)).filter(Boolean);
+  const theri = BY_ID.get("qol:therizinosaurus");
+  const bary = BY_ID.get("qol:baryonyx");
+  const kingSub = (a) => a
+    ? `${a.epithet ?? a.name} · ${a.looks?.length ?? 1} looks · ${b.seen.has(a.id) ? "Seen" : "Preview"}`
+    : "Showcase";
+  const f = new ActionFormData()
+    .title("§q§2§rCreaturepedia")
+    .body(`§f§lField Guide:§r §7${b.seen.size}/${ANIMALS.length} seen · Tap a King to inspect all looks & paleo notes.`)
+    .button(`§f§lTherizinosaurus§r\n§7${kingSub(theri)}`, "textures/ui/tome/look_therizinosaurus_canon")
+    .button(`§f§lBaryonyx§r\n§7${kingSub(bary)}`, "textures/ui/tome/look_baryonyx_concept")
+    .button(`§f§lField Guide (Tome)§r\n§7Seen ${b.seen.size} / ${ANIMALS.length} · Survival progress`, "textures/items/qol_tome")
+    .button("§f§lGive Tome Book§r\n§7Craft: book + feather · Crouch to study", "textures/items/qol_tome")
+    .button("§dTheri")
+    .button("§dBary")
+    .button("§dTome")
+    .button("§dBack");
+  const r = await f.show(p);
+  if (r.canceled) return;
+  const backHere = () => openCreaturepedia(p, opts);
+  if ((r.selection === 0 || r.selection === 4) && theri) return openPage(p, theri, { preview: true, list: kings, onBack: backHere });
+  if ((r.selection === 1 || r.selection === 5) && bary) return openPage(p, bary, { preview: true, list: kings, onBack: backHere });
+  if (r.selection === 2 || r.selection === 6) return openTome(p, { onBack: backHere });
+  if (r.selection === 3) { giveTomeBook(p); return backHere(); }
+  if (typeof opts.onBack === "function") return opts.onBack();
+}
+
+export async function openTome(p, opts = {}) {
   const b = book(p), f = new ActionFormData().title("Tome").body(`Seen ${b.seen.size} of ${ANIMALS.length}`);
   // known pages first, blank ones after, so an unseen page gives nothing away
   const pages = [...ANIMALS.filter((a) => b.seen.has(a.id)), ...ANIMALS.filter((a) => !b.seen.has(a.id))];
@@ -131,7 +268,8 @@ export async function openTome(p) {
     else f.button(" ");
   }
   const r = await f.show(p);
-  if (!r.canceled && pages[r.selection]) return openPage(p, pages[r.selection]);
+  if (!r.canceled && pages[r.selection]) return openPage(p, pages[r.selection], { list: pages, onBack: () => openTome(p, opts) });
+  if (r.canceled && typeof opts.onBack === "function") return;
 }
 
 export function tomeForget(id) { const s = study.get(id); if (s) dropBar(s); study.delete(id); books.delete(id); }

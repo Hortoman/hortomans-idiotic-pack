@@ -43,12 +43,58 @@ export const ANIMALS = [
   "name": "Baryonyx",
   "tame": false,
   "health": 50,
-  "where": "Rivers, swamps, jungles",
+  "where": "Rivers, Swamps, Mangroves & Jungles (day)",
   "food": "raw fish or meat",
   "lines": [
    "A clawed hunter: it stalks you, then leaps."
   ],
-  "icon": "textures/ui/tome/baryonyx"
+  "icon": "textures/ui/tome/look_baryonyx_concept",
+  "rank": "KING \u00b7 ICON",
+  "epithet": "King of the Lakes",
+  "latin": "Baryonyx walkeri",
+  "size": "3.6m tall \u00b7 8-10m long \u00b7 1.5-2 t",
+  "damage": 9,
+  "diet": "Piscivore & carnivore (raw fish or meat)",
+  "traits": [
+   "S-coiled neck, rosette jaws & 31 cm thumb-hook claws.",
+   "Concept features 10 moves including swim, strike & scream.",
+   "Wild Concept spawns with 3 coats; Fossil Mix lives in the Zoo."
+  ],
+  "science": "Early Cretaceous England (~128 Ma). Two-thirds skeleton known; fish scales & young Iguanodon in belly. Palms face inward.",
+  "looks": [
+   {
+    "key": "concept_blue",
+    "label": "Concept \u00b7 Blue",
+    "tag": "Wild \u00b7 3 coats",
+    "icon": "textures/ui/tome/look_baryonyx_concept",
+    "spawnId": "qol:look_baryonyx_concept",
+    "note": "Main Overworld Concept look: deep slate-blue scales, coiled stare & 10 moves."
+   },
+   {
+    "key": "concept_river",
+    "label": "Concept \u00b7 River",
+    "tag": "Wild coat",
+    "icon": "textures/ui/tome/look_baryonyx_concept_river",
+    "spawnId": "qol:look_baryonyx_concept",
+    "note": "Mossy river-bank camouflage coat on the Concept body."
+   },
+   {
+    "key": "concept_mud",
+    "label": "Concept \u00b7 Mud",
+    "tag": "Wild coat",
+    "icon": "textures/ui/tome/look_baryonyx_concept_mud",
+    "spawnId": "qol:look_baryonyx_concept",
+    "note": "Warm mud-ochre shoreline coat on the Concept body."
+   },
+   {
+    "key": "fossil_mix",
+    "label": "Fossil \u00b7 Shore Mix",
+    "tag": "Zoo showcase",
+    "icon": "textures/ui/tome/look_baryonyx_fossil_mix",
+    "spawnId": "qol:look_baryonyx_fossil_mix",
+    "note": "Skeletal reconstruction: half hump, low crest, display throat & heron stripes."
+   }
+  ]
  },
  {
   "id": "qol:chupacabra",
@@ -368,12 +414,74 @@ export const ANIMALS = [
   "name": "Therizinosaurus",
   "tame": false,
   "health": 90,
-  "where": "Forest and taiga",
+  "where": "Forest, Taiga, Birch & Dark Forest (day)",
   "food": "apples or wheat",
   "lines": [
    "A clawed giant: it rears up as a warning. Leave within 3 seconds."
   ],
-  "icon": "textures/ui/tome/therizinosaurus"
+  "icon": "textures/ui/tome/look_therizinosaurus_canon",
+  "rank": "KING \u00b7 ICON",
+  "epithet": "King of the Forest",
+  "latin": "Therizinosaurus cheloniformis",
+  "size": "4.8m tall \u00b7 9-10m long \u00b7 5+ t",
+  "damage": 14,
+  "diet": "Herbivore (apples, wheat, leaves)",
+  "traits": [
+   "Three claw morphs switch by variant on Canon.",
+   "Rears up as a 3-second warning before attacking.",
+   "Wild Canon spawns with 3 coats; 3 guest looks live in the Zoo."
+  ],
+  "science": "Late Cretaceous Mongolia (~70 Ma). Arms & 52 cm claw cores are known; head, neck & plumage are inferred from relatives.",
+  "looks": [
+   {
+    "key": "canon_rust",
+    "label": "Canon \u00b7 Rust",
+    "tag": "Wild \u00b7 3 coats",
+    "icon": "textures/ui/tome/look_therizinosaurus_canon",
+    "spawnId": "qol:look_therizinosaurus_canon",
+    "note": "Main Overworld look: bearded-vulture crest, pouch, claw set A."
+   },
+   {
+    "key": "canon_tiger",
+    "label": "Canon \u00b7 Tiger",
+    "tag": "Wild coat",
+    "icon": "textures/ui/tome/look_therizinosaurus_canon_tiger",
+    "spawnId": "qol:look_therizinosaurus_canon",
+    "note": "Tiger-heron barred plumage variant with claw set B."
+   },
+   {
+    "key": "canon_ocellated",
+    "label": "Canon \u00b7 Ocellated",
+    "tag": "Wild coat",
+    "icon": "textures/ui/tome/look_therizinosaurus_canon_ocellated",
+    "spawnId": "qol:look_therizinosaurus_canon",
+    "note": "Ocellated-turkey iridescent tail variant with claw set C."
+   },
+   {
+    "key": "condor",
+    "label": "Guest \u00b7 Condor",
+    "tag": "Zoo showcase",
+    "icon": "textures/ui/tome/look_therizinosaurus_condor",
+    "spawnId": "qol:look_therizinosaurus_condor",
+    "note": "Andean-condor inspired bare neck, ruff collar & broad wing fans."
+   },
+   {
+    "key": "cassowary",
+    "label": "Guest \u00b7 Cassowary",
+    "tag": "Zoo showcase",
+    "icon": "textures/ui/tome/look_therizinosaurus_cassowary",
+    "spawnId": "qol:look_therizinosaurus_cassowary",
+    "note": "Heavy casque & blue-crimson wattles inspired by cassowary & Gastornis."
+   },
+   {
+    "key": "crane",
+    "label": "Guest \u00b7 Crane",
+    "tag": "Zoo showcase",
+    "icon": "textures/ui/tome/look_therizinosaurus_crane",
+    "spawnId": "qol:look_therizinosaurus_crane",
+    "note": "Banded crest plume, silver neck & dramatic display fans."
+   }
+  ]
  },
  {
   "id": "qol:tree_lurker",

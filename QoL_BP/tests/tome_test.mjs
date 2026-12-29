@@ -37,4 +37,60 @@ held = "minecraft:stick"; run(4); ok(bar().hp === 30, "drains: " + bar()?.hp);
 held = "qol:tome"; run(8);
 ok(b.done.has("qol:scorpion") && !bar() && T.complete(p, at("scorpion")), "finished");
 ok(JSON.parse(p.props["qol:tome"]).done.includes("qol:scorpion"), "saved");
+
+// Creaturepedia aliases & King ficha showcase
+const kp = mkPlayer("kp", w, 0, 0);
+kp.getViewDirection = () => ({ x: 0, y: 0, z: 1 });
+kp.isSneaking = false;
+globalThis.__players = [kp];
+w.spawnEntity("qol:look_therizinosaurus_canon", { x: 0, y: 64, z: 4 });
+w.spawnEntity("qol:look_baryonyx_fossil_mix", { x: 0, y: 64, z: 5 });
+T.seeStep();
+ok(T.known(kp).seen.has("qol:therizinosaurus"), "look_therizinosaurus_canon unlocks qol:therizinosaurus");
+ok(T.known(kp).seen.has("qol:baryonyx"), "look_baryonyx_fossil_mix unlocks qol:baryonyx");
+
+// Open Creaturepedia hub (4 cards + 4 dock buttons) -> open Therizinosaurus -> cycle all 6 looks
+const theri = at("therizinosaurus"), bary = at("baryonyx");
+ok(theri.looks?.length === 6 && bary.looks?.length === 4, "both Kings carry full look metadata (6 / 4)");
+globalThis.__shown = [];
+globalThis.__answers = [pick(0), pick(0), pick(0), pick(0), pick(0), pick(0)]; // hub -> Theri -> cycle looks -> cancel
+await T.openCreaturepedia(kp);
+const hub = globalThis.__shown[0];
+ok(hub?.title === "§q§2§rCreaturepedia" && hub.buttons.length === 8, "Creaturepedia hub uses 4 cards + 4 dock buttons");
+const t0 = globalThis.__shown[1];
+ok(
+  t0?.title === "§q§f§rTherizinosaurus" &&
+  t0.buttons[0].startsWith("§h") &&
+  t0.buttons.slice(1).every((btn) => btn.startsWith("§d")) &&
+  t0.buttons.length === 5 &&
+  t0.body.includes("King of the Forest") &&
+  t0.body.includes("Therizinosaurus cheloniformis"),
+  "Therizinosaurus opens §q§f Ficha with §h Hero + 4 §d dock buttons",
+);
+const seenTheriIcons = globalThis.__shown.slice(1).map((s) => s.icons[0]);
+ok(new Set(seenTheriIcons).size >= 5, "tapping §h cycles Therizinosaurus looks (" + seenTheriIcons.join(",") + ")");
+
+// Open Baryonyx directly & verify Fossil Mix reachable on 4th look tap
+globalThis.__shown = [];
+globalThis.__answers = [pick(0), pick(0), pick(0)]; // blue -> river -> mud -> fossil_mix -> cancel
+await T.openPage(kp, bary, { preview: true });
+const bIcons = globalThis.__shown.map((s) => s.icons[0]);
+ok(
+  bIcons.includes("textures/ui/tome/look_baryonyx_concept") &&
+  bIcons.includes("textures/ui/tome/look_baryonyx_fossil_mix") &&
+  globalThis.__shown.at(-1)?.body.includes("Fossil · Shore Mix"),
+  "Baryonyx Ficha cycles Concept coats through Fossil · Shore Mix",
+);
+
+// Verify look_baryonyx_concept also aliases to qol:baryonyx
+const kp2 = mkPlayer("kp2", w, 0, 0);
+kp2.getViewDirection = () => ({ x: 0, y: 0, z: 1 });
+const w2 = new World();
+kp2.dimension = w2;
+globalThis.__players = [kp2];
+w2.spawnEntity("qol:look_baryonyx_concept", { x: 0, y: 64, z: 4 });
+T.seeStep();
+ok(T.known(kp2).seen.has("qol:baryonyx"), "look_baryonyx_concept unlocks qol:baryonyx");
+
 console.log(fail ? fail + " failed" : "tome: all pass");
+process.exit(fail ? 1 : 0);
