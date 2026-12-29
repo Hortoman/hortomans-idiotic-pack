@@ -60,3 +60,11 @@ The designer's proposal, not an order: cut it in two, a long warning or lurk and
 ## The look, reworked (2026-12-29), waits for his yes
 
 His words: "Of course you have to irterate in the model with the ideas in mind. With really soulful eyes and with malice behind it". Done in `tools/baryonyx` (not in the pack): six-piece neck coiled in an S, arms folded, large forward eyes (round pupil, two lights, lid line and brow slanting down to the snout), moves `watch`, `snap`, `berserk`. Up to 495 boxes (mud); the heaviest mob of the pack has 425: trim before it replaces today's. The zoo still shows the first version.
+
+## A new creature from concept (2026-12-29), waits for his word
+
+His words on the reworked model: "Better but not quite. Take seriously my long descriptions and referenced in style. It has to be uncanny and cruel, disregard in some way the existing model to flesh out from concept. Try and make it to the quality levels of therizino and the humbaba project that the other lamarck instance is carrying out".
+
+Drawn: `tools/baryonyx/concept/baryonyx_concept.py`, pictures beside it (a drawing only: no bones for films, not exported, not in the pack). Swan S neck and small high head with a fisher's jaws and lipless grin, huge ringed eyes that face you, pale plated throat and black side stripe (heron colours), slack pouch, grizzly hump and arms with bloody hooks on stork shanks, old claw scars. Poses: calm, gaze, stare, snap, berserk (white eyes). 281 boxes. The earlier reworked model stays in `tools/baryonyx/models` untouched by this.
+
+If he says yes: give it joints and films, then export. River and mud coats after.
