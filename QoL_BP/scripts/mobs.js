@@ -18,7 +18,7 @@ const BODIES = [
 const HUMANOID = /^(zombie|husk|drowned|skeleton|stray|bogged|wither_skeleton|zombie_villager|zombified_piglin|piglin|piglin_brute|villager|villager_v2|wandering_trader|witch|pillager|vindicator|evoker|illusioner|creeper|blaze|snow_golem|iron_golem|enderman|player)$/;
 const cache = new Map();
 
-const KINGS_BOSSES = /(therizinosaurus|baryonyx|ant_queen|warden|ender_dragon|wither|ravager|ghast|iron_golem)/;
+const KINGS_BOSSES = /(therizinosaurus|baryonyx|ant_queen|warden|ender_dragon|^wither$|ravager|ghast|iron_golem)/;
 const MEGAFAUNA_LARGE = /(diprotodon|megatherium|palorchestes|thylacoleo|whollydooleya|mosasaur|elasmosaur|deinocheirus|gigantoraptor|maip|saurophaganax|hatzegopteryx)/;
 const AQUATIC = /(squid|cod|salmon|fish|dolphin|turtle|axolotl|guardian|anomalocaris|jaekelopterus|mixopterus)/;
 const ARTHROPOD = /(spider|cave_spider|silverfish|endermite|scorpion|amblypygid|uropygid|solifuge|mantis|beetle|rhino|termite|worker_ant|soldier_ant|ant_larva|trilobite)/;
@@ -135,7 +135,7 @@ export function drawMobIcons(grid, mobs, place, opts = {}) {
   if (style === 0) return;
   const rows = grid.length, cols = grid[0]?.length ?? 0;
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
-  const rLim = Math.max(0.5, Math.min(hc, hr) - 0.35);
+  const rLim = Math.max(0.5, Math.min(hc, hr) + 0.25);
   const r2 = rLim * rLim;
   const inside = (r, c) => !opts.circular || ((c - hc) ** 2 + (r - hr) ** 2) <= r2;
   const allow2x2 = style === 1 && !!opts.use2x2 && cols >= 45 && rows >= 45;
@@ -150,25 +150,30 @@ export function drawMobIcons(grid, mobs, place, opts = {}) {
     list.push({ cls, cx: p[0], cy: p[1], d2 });
   }
 
-  // Cap density by closest first, then draw higher-priority threats/bosses last so they stay on top.
-  list.sort((a, b) => a.d2 - b.d2);
-  const picked = list.slice(0, allow2x2 ? 28 : 40);
-  picked.sort((a, b) => a.cls.priority - b.cls.priority);
-
-  for (const m of picked) {
-    if (allow2x2 && m.cls.emblem) {
-      const left = Math.max(0, Math.min(cols - 2, Math.round(m.cx - 0.5)));
-      const top = Math.max(0, Math.min(rows - 2, Math.round(m.cy - 0.5)));
-      if (!inside(top, left) || !inside(top, left + 1) || !inside(top + 1, left) || !inside(top + 1, left + 1)) continue;
-      const pfx = m.cls.emblem;
-      grid[top][left] = [null, RADAR[`${pfx}_tl`]];
-      grid[top][left + 1] = [null, RADAR[`${pfx}_tr`]];
-      grid[top + 1][left] = [null, RADAR[`${pfx}_bl`]];
-      grid[top + 1][left + 1] = [null, RADAR[`${pfx}_br`]];
-    } else {
-      const c = Math.round(m.cx), r = Math.round(m.cy);
-      if (r < 0 || c < 0 || r >= rows || c >= cols || !inside(r, c)) continue;
-      grid[r][c] = [null, style === 2 ? dotGlyphFor(m.cls) : m.cls.glyph];
-    }
+  // Reserve complete footprints, highest priority first. Never tear an emblem
+  // in half at the bezel, behind the arrow, under a waypoint or another icon.
+  const occupied = new Set(opts.reserved);
+  const radius = opts.pointer >= 2 ? 2.6 : opts.pointer === 1 ? 1 : 0;
+  const free = (r, c) => r >= 0 && c >= 0 && r < rows && c < cols && inside(r, c) &&
+    (r - hr) ** 2 + (c - hc) ** 2 >= radius ** 2 &&
+    !occupied.has(r * cols + c) && grid[r][c][1] !== RADAR.aim;
+  const put = (r, c, glyph) => {
+    grid[r][c] = [null, glyph];
+    occupied.add(r * cols + c);
+  };
+  list.sort((a, b) => b.cls.priority - a.cls.priority || a.d2 - b.d2);
+  let count = 0;
+  for (const m of list) {
+    const c = Math.round(m.cx), r = Math.round(m.cy);
+    if (!free(r, c)) continue;
+    if (++count > (allow2x2 ? 28 : 40)) break;
+    const left = Math.round(m.cx - 0.5), top = Math.round(m.cy - 0.5);
+    const pfx = allow2x2 && m.cls.emblem;
+    if (pfx && free(top, left) && free(top, left + 1) && free(top + 1, left) && free(top + 1, left + 1)) {
+      put(top, left, RADAR[`${pfx}_tl`]);
+      put(top, left + 1, RADAR[`${pfx}_tr`]);
+      put(top + 1, left, RADAR[`${pfx}_bl`]);
+      put(top + 1, left + 1, RADAR[`${pfx}_br`]);
+    } else put(r, c, style === 2 ? dotGlyphFor(m.cls) : m.cls.glyph);
   }
 }

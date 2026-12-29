@@ -116,6 +116,17 @@ ok(["co", "mo", "lo", "cq", "mq", "lq"].every((v) => hud[`qol_map_tr_${v}`]), "h
 ok(existsSync(`${RP}/textures/ui/qol_map_frame_sq.png`) && existsSync(`${RP}/textures/ui/qol_map_frame_circ.png`), "bezel frame textures exist");
 ok([...Array(16).keys()].every((i) => existsSync(`${RP}/textures/ui/qol_map_arrow_${String(i).padStart(2, "0")}.png`)), "all 16 directional arrow textures exist");
 
+for (const size of ["c", "m", "l"]) {
+  const panel = hud["qol_map_tr_" + size + "o"];
+  const mask = byChild(panel.controls, "map_clip");
+  const normal = byChild(mask.controls, "map_grid"), seam = byChild(mask.controls, "map_grid_x");
+  ok(mask.clips_children && mask.size[0] === panel.size[0] - 8 &&
+    normal.line_padding === -1 && seam.line_padding === -1 && seam.offset[0] === 0.26 &&
+    normal.font_scale_factor === seam.font_scale_factor &&
+    [...Array(16).keys()].every(i => byChild(panel.controls, "arrow_" + String(i).padStart(2, "0")).layer > nLab.layer),
+    size + " ring clip, seam, padding and 16 arrow layers");
+}
+
 // 3. server_form.json enlarges menus to 94%x92% max [900,560] + keeps icons & 4096-char input
 const sf = JSON.parse(readFileSync(`${RP}/ui/server_form.json`, "utf8"));
 ok(JSON.stringify(sf.long_form?.size) === '["94%","92%"]' && JSON.stringify(sf.long_form?.max_size) === "[900,560]", "server_form.json enlarges long_form to 94%x92% max [900,560]");
@@ -150,7 +161,18 @@ const cfg = CFG.getCfg(pl);
 ok(cfg.mapCorner === 1 && cfg.mapShape === 0 && cfg.mapSize === 0 && cfg.mapZoom === 1 && cfg.mapEntityStyle === 1,
   "defaults: TR, Round, Compact 37x37, 1x zoom, Archetype Icons");
 
-const gOver = M.terrainGrid(w, 65, 37, 37, 0, 0, 1);
+// Renderers are progressive: advance real tick boundaries to inspect the warm plane.
+const Work = await import("./scripts/map_work.js");
+function settle(id, draw, limit = 120) {
+  system.currentTick++;
+  draw();
+  for (let i = 0; i < limit; i++) {
+    system.currentTick++;
+    if (!Work.advancePlane(id)) return draw();
+  }
+  throw new Error("plane failed to converge");
+}
+const gOver = settle(w, () => M.terrainGrid(w, 65, 37, 37, 0, 0, 1));
 const grassCell = gOver[18][19][1]; // x=1, z=0 under glass -> grass
 const waterCell = gOver[18][23][1]; // x=5, z=0 under stained glass pane -> water
 const cliffCell = gOver[18][28][1]; // x=10, z=0 drop 63 -> 58 -> shade 3
@@ -162,7 +184,7 @@ ok(ridgeCell === MA.tileFor("grass", 0), "steep rise produces shade 0 sunlit bev
 ok(M.mapCacheSize() > 100, `surface cache populated (${M.mapCacheSize()})`);
 
 // Zoom stride 4x reaches x=-72..+72
-const gZoom = M.terrainGrid(w, 65, 37, 37, 0, 0, 4);
+const gZoom = settle(w, () => M.terrainGrid(w, 65, 37, 37, 0, 0, 4));
 const zCliff = gZoom[18][21][1]; // c=21 -> (21-18)*4 = +12 (past x=10 cliff!)
 ok(zCliff === MA.tileFor("grass", 3), "4x zoom stride samples 4 blocks per cell");
 
@@ -177,7 +199,7 @@ const lines = resCirc.gridText.split("\n");
 const widths = lines.map((l) => [...l].length);
 ok(lines.length === 45 && !resCirc.gridText.includes("§") && !/[\uE100-\uE1FF]/.test(resCirc.gridText),
   "circular 45x45 E2 map emits zero § codes and zero E1 glyphs");
-ok(widths[0] === 0 && widths[1] > 0 && widths[1] < widths[22] && widths[1] === widths[43] && widths[22] === 43 && widths[44] === 0,
+ok(widths[0] > 0 && widths[1] > widths[0] && widths[1] < widths[22] && widths[1] === widths[43] && widths[22] === 45 && widths[44] === widths[0],
   `circular 45x45 trims tightly & symmetrically (${widths[0]},${widths[1]}..${widths[22]}..${widths[43]},${widths[44]})`);
 ok(M.facing8(pl) === "NE" && M.arrowIndex(pl) === 10, "facing8/arrowIndex match yaw 225 -> NE (10)");
 
@@ -221,9 +243,134 @@ ok(sRes.detector && sRes.detector.name === "Chest", `Metal Detector picks highes
 const ctxDet = M.contextLines(cp, cfg, sRes.modeLabel, 1, sRes.detector);
 ok(ctxDet.includes("Chest") && ctxDet.includes("!1"), "contextLines displays Metal Detector & threat badge: " + ctxDet);
 
-const slTxt = SL.renderSlice(cp, cfg, M.MINI[0]);
+const slTxt = settle(cp.id, () => SL.renderSlice(cp, cfg, M.MINI[0]));
 ok(!slTxt.includes("§") && slTxt.includes(MA.SONAR.player_head) && slTxt.includes(MA.SONAR.player_body) && slTxt.includes(MA.SONAR.wall_edge),
   "Terraria side slice renders pure E2 tiles with player head/body & cyan cave rims");
+
+// A cold HUD pass must never walk a whole 55² frame, even under water.
+const cold = new World();
+let reads = 0;
+cold.getTopmostBlock = ({ x, z }) => {
+  reads++;
+  return { typeId: "minecraft:water", isLiquid: true, location: { x, y: 68, z } };
+};
+cold.getBlock = () => { reads++; return { typeId: "minecraft:water", isLiquid: true }; };
+const probe = mkPlayer("budget", cold, 0, 0);
+M.mapClearCache();
+for (const [label, draw] of [
+  ["surface", () => M.renderMapHud(probe, cfg, M.MINI[2], "square").gridText],
+  ["scanner", () => SN.renderSonarHud(probe, cfg, system.currentTick, M.MINI[2], "square").gridText],
+  ["slice", () => SL.renderSlice(probe, cfg, M.MINI[2])],
+  ["layer", () => SN.renderLayer(probe, cfg, 50, M.MINI[2])],
+]) {
+  system.currentTick++;
+  reads = 0;
+  const text = draw();
+  ok(reads > 0 && reads <= 700 && /^[\uE200-\uE2FF\n]+$/.test(text), label + " cold read budget: " + reads);
+}
+ok(M.materialOf("minecraft:bedrock") === "obsidian" && M.materialOf("minecraft:stone_bricks") === "cobble", "bedrock and masonry are not beds or red bricks");
+ok(MB.radarClassOf("minecraft:wither_skeleton", true).kind === "skeleton", "wither skeleton is not a boss");
+const rim = Array.from({length:45}, () => Array.from({length:45}, () => [null, MA.tileFor("grass")]));
+MB.drawMobIcons(rim, mobs.slice(1,3), e => e.id === "m2" ? [44,22] : [22,22], {style:1, use2x2:true, circular:true, pointer:2});
+ok(rim[22][44][1] === MA.RADAR.boss && rim[22][22][1] === MA.tileFor("grass"), "rim fallback and arrow exclusion");
+ok(cfg.mapProjection === 0 && resCirc.modeLabel.includes("2.5D"), "default surface badge is 2.5D");
+ok(SN.pickDetector([{x:0,y:72,z:0,cls:0}],0,64,0)?.dir === "", "vertical detector does not invent a south bearing");
+
+// A raised roof has a real, contiguous south face, not just darker ground.
+const hill = new World();
+hill.id = "test:ridge";
+hill.getTopmostBlock = ({ x, z }) => {
+  const high = x >= 4 && x <= 8 && z >= -6 && z <= -2;
+  return { typeId: high ? "minecraft:red_wool" : "minecraft:grass_block", y: high ? 69 : 63 };
+};
+const walker = mkPlayer("ridge", hill, 0, 0);
+const hillCfg = { ...cfg, mapView: 1, mapPointer: 2, mapSpawn: false };
+const drawHill = () => M.renderMapHud(walker, hillCfg, M.MINI[0], "square");
+const raised = settle(walker.id, drawHill);
+const top = raised.gridText.split("\n");
+ok(top[13][24] === MA.tileFor("roof_red") && top[14][24] === MA.FACES.timber[0] &&
+   top[16][24] === MA.FACES.timber[1] && top[18][18] === MA.tileFor("grass"),
+   "1x projects a six-block roof three rows, fills its facade and locks center");
+CFG.setWaypoint(walker, {x: 6, z: -2});
+ok(drawHill().gridText.split("\n")[13][24] === MA.RADAR.wp, "pin follows projected roof");
+CFG.setWaypoint(walker, null);
+hill.ents.push({...makeMob("icon", "minecraft:creeper", 6.8, -1.6, true), dimension: hill, isValid: true});
+ok(drawHill().gridText.split("\n")[13][24] === MA.RADAR.creeper, "mob uses the same block and projected row as its waypoint");
+hillCfg.mapProjection = 1;
+const flat = drawHill().gridText.split("\n");
+ok(flat[16][24] === MA.RADAR.creeper && flat[18][28] === MA.tileFor("grass",2), "forced 2D keeps marker ground position and a two-tile SE shadow");
+hillCfg.mapProjection = 0;
+for (const zoom of [2, 3, 4]) {
+  hillCfg.mapZoom = zoom;
+  const frame = settle(walker.id, drawHill);
+  ok(frame.projection === (zoom === 2 ? "2.5D" : "2D") &&
+    frame.gridText.includes(MA.FACES.timber[1]) === (zoom === 2), "zoom gate " + zoom);
+}
+const nw = new World();
+nw.id = "minecraft:nether";
+nw.base = (x,y,z) => y === 65 ? "minecraft:bedrock" : y === 60 ? "minecraft:lava" : "minecraft:air";
+ok(M.terrainGrid(nw,64,5,5,0,0)[2][2][1] === MA.tileFor("lava",1), "Nether floor ignores overhead blocks");
+ok(SN.wallTile((r,c) => r === 2 && c === 2,1,1) === MA.SONAR.wall_corner, "diagonal rim is quieter than the corridor outline");
+system.currentTick++;
+let ping = SN.renderLayer(probe, cfg, 33, M.MINI[2], "Ping");
+ok(ping === null, "ping withholds unfinished layer");
+for (let i = 0; i < 10 && !ping; i++) {
+  reads = 0;
+  system.currentTick++;
+  ping = SN.renderLayer(probe, cfg, 33, M.MINI[2], "Ping");
+  if (reads > 640) throw new Error("ping budget exceeded");
+}
+ok(ping && !ping.includes(MA.SONAR.unknown) && ping.split("\n").length === 55, "ping advances only with complete layers");
+let bounds = 0;
+for (let i=0;i<251;i++) for (const [x,y] of [[0,0],[9,15]]) {
+  if (png.data[4 * (((i >> 4) * 16 + y) * 256 + (i % 16) * 16 + x) + 3] !== 255) bounds++;
+}
+ok(!bounds && MA.SONAR.wall_corner.charCodeAt(0) === 0xE2FA, "all 251 assigned tiles have opaque 10x16 bounds");
+
+// A diagonal refinement probe discovers a one-block stream between stride samples.
+const stream = new World();
+stream.id = "test:stream";
+let streamReads = 0;
+stream.getTopmostBlock = ({ x, z }) => {
+  streamReads++;
+  return { typeId: x === 9 ? "minecraft:water" : "minecraft:grass_block", y: 63, isLiquid: x === 9 };
+};
+const hiker = mkPlayer("hiker", stream, 0, 0);
+const survey = () => M.renderMapHud(hiker, { ...cfg, mapZoom: 2 }, M.MINI[0], "square");
+const sampled = settle(hiker.id, survey);
+ok(MA.WATER_TILES.includes(sampled.gridText.split("\n")[18][22]), "2x refinement sees a stream missed by center-only sampling");
+hiker.location.x++;
+streamReads = 0;
+system.currentTick++;
+ok(survey().gridText === sampled.gridText && streamReads === 0, "sub-stride movement keeps the world lattice warm");
+const deep = new World();
+deep.id = "test:deep";
+deep.base = (x,y,z) => (x === 3 && z === 0 && y === 69 ? "minecraft:diamond_ore" : "minecraft:stone");
+const miner = mkPlayer("miner",deep,0,0);
+const scan = () => SN.renderSonarHud(miner,cfg,system.currentTick,M.MINI[0],"square");
+const scanned = settle(miner.id, scan);
+ok(scanned.detector?.dy === 5 && scanned.gridText.includes(MA.SONAR.ore[0][1]), "second pass finds above-level ore");
+deep.base = () => "minecraft:stone";
+globalThis.__fire("after", "playerBreakBlock", {block:{dimension:deep,location:{x:3,y:69,z:0}}});
+system.currentTick++;
+ok(!scan().detector, "block edits invalidate deep hits without waiting for rescan");
+const HUD = await import("./scripts/hud.js");
+const titles = [];
+probe.onScreenDisplay.setTitle = (title, opts) => titles.push({ title, opts });
+probe.getRotation = () => ({ y: 225 });
+Object.assign(CFG.getCfg(probe), { mapSize:2, mapView:1, mobHp:0, mapZoom:4, mapCoords:false, mapContext:false });
+let peak = 0;
+for (let t=0;t<12;t++) {
+  reads = 0;
+  HUD.hudTick(probe, ++system.currentTick);
+  peak = Math.max(peak, reads);
+}
+ok(peak <= 640 && titles.length >= 2 && titles.length < 12 && titles[0].title.startsWith("qolmapTRlo") &&
+  titles[0].opts.subtitle.includes("§a§a") && PD.collectPackDiag(probe).hud.projection === "2D",
+  "HUD pumps bounded work without sending a title every tick, even with text hidden");
+probe.isSneaking = true;
+HUD.hudTick(probe, ++system.currentTick);
+ok(!titles.at(-1).opts.subtitle.includes("§a§a") && PD.collectPackDiag(probe).hud.projection === "Slice", "slice removes arrow token and reports live mode");
 
 // 8. Idiot Meter █ preservation
 IDIOT.idiotForget(pl.id);
@@ -259,7 +406,9 @@ const msForm = globalThis.__modals.find((m) => m.title === "Map & Scanner Settin
 const zoomSlider = msForm?.controls.find((c) => c[0] === "sl" && String(c[1]).includes("Map Zoom"));
 ok(Boolean(msForm && zoomSlider), "unified Map & Scanner Settings form includes Map Zoom slider");
 
+ok(msForm?.controls.some(c => String(c[1]).includes("Projection")), "projection control in unified form");
 const diagJson = JSON.parse(PD.formatPackDiagJson(pl));
+ok(diagJson.hud.projection === "2.5D", "projection diagnostics");
 ok(diagJson.pack === "2.58.0" && diagJson.hud.zoom === 1 && typeof diagJson.hud.cache === "number" && diagJson.spawns && diagJson.zoo,
   "pack_diag JSON reports v2.58.0, hud.zoom & hud.cache");
 

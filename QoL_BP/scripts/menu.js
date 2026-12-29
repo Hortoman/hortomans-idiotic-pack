@@ -8,7 +8,7 @@ import { CONCEPT_EVENTS, CONCEPT_MOBS } from "./concepts.js";
 import { giveAntItems } from "./ants.js";
 import { tellNearest, nestHere } from "./nests.js";
 import { getCfg, saveCfg, resetCfg, getWaypoint, setWaypoint } from "./config.js";
-import { MINI, POINTER_MODES, surfaceChance } from "./map.js";
+import { MINI, POINTER_MODES, surfaceChance, projectionMode } from "./map.js";
 import { renderSide, heightRange } from "./sidemap.js";
 import { setMenuOpen } from "./hud.js";
 import { sortInventory } from "./extras.js";
@@ -272,7 +272,8 @@ const F = {
   minimap: { k: "minimap", t: "toggle", l: "§f§lMinimap enabled" },
   mapShape: { k: "mapShape", t: "choice", l: "§f§lShape", opts: SHAPES },
   mapSize: { k: "mapSize", t: "choice", l: "§f§lSize", opts: MINI.map((m) => m.name) },
-  mapZoom: { k: "mapZoom", t: "slider", l: "§f§lMap Zoom§r §7(1x = 1 block/px, 4x = wide view)", min: 1, max: 4, step: 1 },
+  mapProjection: { k: "mapProjection", t: "choice", l: "§f§lSurface Projection", opts: ["Auto · 2.5D at 1x–2x, 2D at 3x–4x", "Always 2D · top-down"] },
+  mapZoom: { k: "mapZoom", t: "slider", l: "§f§lMap Zoom§r §7(surface: blocks per tile)", min: 1, max: 4, step: 1 },
   mapCorner: { k: "mapCorner", t: "choice", l: "§f§lScreen corner", opts: CORNER_NAMES },
   mapView: { k: "mapView", t: "choice", l: "§f§lView mode", opts: VIEWS },
   mapEntityStyle: { k: "mapEntityStyle", t: "choice", l: "§f§lEntity markers", opts: ENTITY_STYLES },
@@ -283,9 +284,9 @@ const F = {
   mapSpawn: { k: "mapSpawn", t: "toggle", l: "§f§lSpawn point marker" },
   deathCoords: { k: "deathCoords", t: "toggle", l: "§f§lDeath marker & chat coordinates" },
   deathTrail: { k: "deathTrail", t: "toggle", l: "§f§lDeath trail particles" },
-  sonarHazards: { k: "sonarHazards", t: "toggle", l: "§f§lSonar hazards§r §7(lava / water / drops)" },
+  sonarHazards: { k: "sonarHazards", t: "toggle", l: "§f§lScan headroom, floor & drops" },
   oreArrows: { k: "oreArrows", t: "toggle", l: "§f§lOre depth marks§r §7(above / below)" },
-  sonarPing: { k: "sonarPing", t: "toggle", l: "§f§lSonar sweep on uncrouch" },
+  sonarPing: { k: "sonarPing", t: "toggle", l: "§f§lScanner sweep on release · tap for nearby layers" },
   durabilityWarn: { k: "durabilityWarn", t: "toggle", l: "§f§lLow durability warning" },
   nightVision: { k: "nightVision", t: "toggle", l: "§f§lNight vision§r §7(fullbright)" },
   gestures: { k: "gestures", t: "toggle", l: "§f§lLook + sneak gestures§r §7(down=Menu, up=Map)" },
@@ -365,7 +366,8 @@ function mapStatusText(cfg) {
   const sz = MINI[cfg.mapSize]?.name?.split(" ")[1] ?? "37x37";
   const z = Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)));
   const view = VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto";
-  return `§a● ON§r §7· ${view} · ${shape} · ${sz} · ${z}x`;
+  const scale = cfg.mapView === 2 ? "1x" : z + "x · " + projectionMode(cfg);
+  return `§a● ON§r §7· ${view} · ${shape} · ${sz} · ${scale}`;
 }
 
 function spawnStatusText() {
@@ -489,12 +491,12 @@ const MAP_PAGE = page(
   ICON("map"),
   [
     action((cfg) => `Minimap ${badge(cfg.minimap)}`, (cfg) => (cfg.minimap ? `Shown in ${CORNER_NAMES[cfg.mapCorner ?? 1]} · tap to hide` : "Hidden · tap to show"), (cfg) => ICON(cfg.minimap ? "toggle_on" : "toggle_off"), toggleMinimap),
-    action((cfg) => `View: ${VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"}  §7[Auto/Surface/Scanner]`, "Tap to cycle view mode", ICON("probe"), (player, cfg) => {
+    action((cfg) => `View: ${VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"}  §7[Auto/Surface/Scanner]`, "Cycle Auto → Surface → Scanner", ICON("probe"), (player, cfg) => {
       cfg.mapView = ((cfg.mapView ?? 0) + 1) % 3;
       saveCfg(player);
       try { player.onScreenDisplay.setActionBar(`§fMap view: ${VIEW_SHORT[cfg.mapView]}`); } catch {}
     }),
-    action((cfg) => `Zoom: ${cfg.mapZoom ?? 1}x  §7[1x·2x·3x·4x]`, "Tap to zoom out (1x = 1 block/px, 4x = wide)", ICON("map"), (player, cfg) => {
+    action((cfg) => `Zoom: ${cfg.mapZoom ?? 1}x  §7[1x·2x·3x·4x]`, "Cycle surface scale · Scanner stays at 1x", ICON("map"), (player, cfg) => {
       cfg.mapZoom = ((Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)))) % 4) + 1;
       saveCfg(player);
       try { player.onScreenDisplay.setActionBar(`§fMinimap zoom: ${cfg.mapZoom}x`); } catch {}
@@ -504,9 +506,9 @@ const MAP_PAGE = page(
       saveCfg(player);
       try { player.onScreenDisplay.setActionBar(`§fMinimap shape: ${cfg.mapShape === 1 ? "Square" : "Round"}`); } catch {}
     }),
-    form("Map & Scanner Settings", "Zoom slider, size, corner, radar icons & Terraria scanner", ICON("options"), [
+    form("Map & Scanner Settings", "Projection, zoom, size, radar & Scanner", ICON("options"), [
       hdr("Layout & Zoom"),
-      F.minimap, F.mapZoom, F.mapShape, F.mapSize, F.mapCorner,
+      F.minimap, F.mapZoom, F.mapProjection, F.mapShape, F.mapSize, F.mapCorner,
       div(),
       hdr("Radar & Info"),
       F.mapView, F.mapEntityStyle, F.mapPointer, F.mapCoords, F.mapContext, F.mapSpawn,
@@ -521,7 +523,7 @@ const MAP_PAGE = page(
       return wp ? `Saved: ${wp.x}, ${wp.y}, ${wp.z} · tap to remove` : "Pin your current spot on the map";
     }, ICON("waypoint"), toggleWaypoint),
   ],
-  (cfg) => `§f§lMinimap:§r ${mapStatusText(cfg)}\n§7Tip: crouch for the Terraria side slice · glass roofs reveal below.`,
+  (cfg) => `§f§lMinimap:§r ${mapStatusText(cfg)}\n§7Crouch for a side slice · surface zoom does not change scans.`,
 );
 
 // ---- Pillar 3: Ecosystem & Spawns [World]

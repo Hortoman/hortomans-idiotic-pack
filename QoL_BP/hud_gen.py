@@ -38,7 +38,8 @@ CORNERS = {
     "br": ("bottom_right", -116, -36, "BR"),
 }
 
-# Fixed pixel bezel sizes & empirically calibrated font_scale_factor for 10x16 glyph_E2.png tiles
+# Provisional 10x16 scales: the older 16x16 Android capture cannot establish
+# the new advance. Keep both seam copies and all corner variants in sync.
 SIZES = {
     "c": (82, 0.23),
     "m": (98, 0.225),
@@ -46,12 +47,9 @@ SIZES = {
 }
 
 VARIANTS = [
-    ("co", "c", 82, 0.23, "circ"),
-    ("mo", "m", 98, 0.225, "circ"),
-    ("lo", "l", 114, 0.22, "circ"),
-    ("cq", "c", 82, 0.23, "sq"),
-    ("mq", "m", 98, 0.225, "sq"),
-    ("lq", "l", 114, 0.22, "sq"),
+    (code + suffix, code, size, scale, shape)
+    for suffix, shape in (("o", "circ"), ("q", "sq"))
+    for code, (size, scale) in SIZES.items()
 ]
 
 # 16 directional arrow tokens using prefix 'a' (never collides with 0-9, f-w, u, v)

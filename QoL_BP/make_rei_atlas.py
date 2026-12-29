@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Generates the true-color Rei + Terraria Scanner glyph atlas (QoL_RP/font/glyph_E2.png),
 QoL_BP/scripts/map_atlas.js, clean metallic bezels, bolder outlined arrows, and a
-3-panel preview contact sheet (honors QOL_PREVIEW_OUT to write outside the repo).
+4-panel preview contact sheet (honors QOL_PREVIEW_OUT to write outside the repo).
 
 Every glyph in glyph_E2.png is drawn strictly in columns x=0..9 (10x16) with columns
-10..15 strictly alpha=0 and (0,0)/(9,15) alpha>=1 so Bedrock auto-crops the glyph
-width to ~0.97:1 square pixels on Android.
+10..15 strictly alpha=0 and (0,0)/(9,15) alpha=255 so Bedrock auto-crops the glyph
+width consistently. Verify the resulting pitch on device.
 
 Usage:
     uv run -q --with pillow python QoL_BP/make_rei_atlas.py
 """
+import json
+import subprocess
 import math
 import os
 from pathlib import Path
@@ -94,15 +96,15 @@ def tint_rgb(rgb, factor, shift=(0, 0, 0)):
 
 
 def ensure_10x16_bounds(tile: Image.Image) -> Image.Image:
-    """Ensure cols 10..15 stay strictly alpha=0 and (0,0)/(9,15) have alpha>=1."""
+    """Ensure cols 10..15 stay strictly alpha=0 and (0,0)/(9,15) have alpha=255."""
     px = tile.load()
     for y in range(16):
         for x in range(GW, 16):
             px[x, y] = TRANS
     for cx, cy in ((0, 0), (GW - 1, GH - 1)):
         r, g, b, a = px[cx, cy]
-        if a == 0:
-            px[cx, cy] = (0, 0, 0, 1)
+        if a < 255:
+            px[cx, cy] = OUTLINE
     return tile
 
 
@@ -338,7 +340,7 @@ def make_sonar_tiles():
     base["wall_deep"] = make_material_tile((46, 50, 58), 6, "brick", 701)
 
     # wall_edge: bright cyan-rimmed cave outline so corridors pop like Terraria
-    im = make_material_tile((138, 162, 180), 10, "noise", 702)
+    im = make_material_tile((82, 142, 166), 10, "noise", 702)
     px = im.load()
     for y in range(GH):
         for x in range(GW):
@@ -407,7 +409,7 @@ def make_sonar_tiles():
     d.rectangle([3, 4, 6, 9], fill=(255, 104, 96, 255))
     base["player_body"] = im
 
-    base["sky"] = make_material_tile((18, 28, 46), 3, "smooth", 709)
+    base["sky"] = make_material_tile((58, 108, 158), 4, "smooth", 709)
     return base
 
 
@@ -526,7 +528,32 @@ def build_atlas_and_js():
     put_tile(atlas, cur, r_tiles["neutral"])
     radar["neutral"] = cur
     cur += 1
-    assert cur <= 0xE2FF, f"Atlas overflow: {hex(cur)}"
+    # Stable append-only allocation. Each material family gets a lit upper
+    # course and a darker footing; a quiet half-rim seals diagonal cave corners.
+    faces = {}
+    for family, rgb, pattern in (
+        ("rock", (100, 102, 117), "brick"), ("earth", (131, 84, 47), "noise"),
+        ("timber", (196, 132, 72), "plank"), ("brick", (153, 72, 50), "brick"),
+        ("pale", (193, 174, 135), "noise"), ("canopy", (37, 79, 45), "leaf"),
+    ):
+        faces[family] = [cur, cur + 1]
+        for course in range(2):
+            color = tint_rgb(rgb, 1.0 if not course else 0.72)
+            tile = make_material_tile(color, 18, pattern, cur)
+            d = ImageDraw.Draw(tile)
+            d.line((0, 0, 9, 0), fill=(*tint_rgb(color, 1.2), 255))
+            d.line((0, 14, 9, 14), fill=(*tint_rgb(color, 0.6), 255), width=2)
+            if family == "timber":
+                d.rectangle((0, 0, 1, 15), fill=(84, 47, 33, 255))
+                d.rectangle((4, 4, 7, 9), fill=(69, 42, 30, 255))
+                d.rectangle((5, 5, 6, 8), fill=(252, 205, 103, 255))
+            put_tile(atlas, cur, tile)
+            cur += 1
+    sonar["wall_corner"] = cur
+    put_tile(atlas, cur, make_material_tile((59, 90, 106), 8, "noise", 711))
+    cur += 1
+    assert cur == 0xE2FB and cur <= 0xE300, f"Unexpected next slot: {hex(cur)}"
+    assert all(atlas.getpixel((x, y))[3] == 0 for x in range(256) for y in range(256) if x % 16 >= 10)
 
     # Save glyph_E2.png
     font_dir = RP / "font"
@@ -549,6 +576,10 @@ def build_atlas_and_js():
         "}",
         "",
         "export const WATER_TILES = [" + ", ".join(f'"\\u{c:04X}"' for c in water_tiles) + "];",
+        "",
+        "export const FACES = {",
+        *[f'  {k}: ["\\u{a:04X}", "\\u{b:04X}"],' for k, (a, b) in faces.items()],
+        "};",
         "",
         "export const RADAR = {",
         *[f'  {k}: "\\u{v:04X}",' for k, v in radar.items()],
@@ -625,17 +656,22 @@ def build_frames_and_arrows():
 
 def build_preview(atlas, mat_base, water_tiles, radar, sonar, sonar_ores, sonar_water):
     PREVIEW_OUT.parent.mkdir(parents=True, exist_ok=True)
-    W, H = 1220, 620
-    canvas = Image.new("RGBA", (W, H), (36, 44, 60, 255))
+    W, H = 1080, 1272
+    canvas = Image.new("RGBA", (W, H), (12, 19, 28, 255))
     cd = ImageDraw.Draw(canvas)
-    try:
-        font_lg = ImageFont.truetype("/System/Library/Fonts/Supplemental/Courier New Bold.ttf", 21)
-        font_md = ImageFont.truetype("/System/Library/Fonts/Supplemental/Courier New Bold.ttf", 14)
-        font_sm = ImageFont.truetype("/System/Library/Fonts/Supplemental/Courier New Bold.ttf", 11)
-    except Exception:
-        font_lg = font_md = font_sm = ImageFont.load_default()
+    def font(size, bold=False):
+        for path in ("/System/Library/Fonts/Supplemental/Arial" + (" Bold" if bold else "") + ".ttf",
+                     "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"):
+            try:
+                return ImageFont.truetype(path, size)
+            except OSError:
+                pass
+        return ImageFont.load_default(size=size)
 
-    cd.text((W // 2, 24), "REI TOPOGRAPHIC + TERRARIA SCANNER PREVIEW  (glyph_E2.png · 10x16 TILES)", fill=WHITE, font=font_lg, anchor="mm")
+    ice, dim, gold = (115, 225, 228), (164, 186, 208), (248, 191, 102)
+    cd.text((48, 37), "Field atlas", fill=WHITE, font=font(32, True), anchor="lm")
+    cd.text((1032, 38), "MINIMAP    /    2.58.0     +     SIMULATED HUD", fill=dim, font=font(15, True), anchor="rm")
+    cd.line((48, 72, 1032, 72), fill=(56, 76, 96))
 
     ui = RP / "textures" / "ui"
     frame_sq = Image.open(ui / "qol_map_frame_sq.png").convert("RGBA")
@@ -660,71 +696,85 @@ def build_preview(atlas, mat_base, water_tiles, radar, sonar, sonar_ores, sonar_
                     img.alpha_composite(sample(code).resize((cell, cell), Image.NEAREST), (c * cell, r * cell))
         return img
 
-    n, cell = 37, 8
+    n, cell = 37, 10
     sz = n * cell
-    y0 = 86
+    hc = n // 2
 
-    # --- Panel 1: Round Overworld with topographic relief + archetypes + 2x2 boss/megafauna
-    hc = (n - 1) / 2.0
-    g1 = [[None] * n for _ in range(n)]
-    hmap = [[0] * n for _ in range(n)]
+    def panel(index, title, caption, grid, circle=False, arrow=True):
+        cx = (282, 798)[index % 2]
+        cy = 326 + 510 * (index // 2)
+        tint = ice if index % 2 == 0 else gold
+        cd.text((cx, cy - 221), title, fill=WHITE, font=font(21, True), anchor="mm")
+        cd.text((cx, cy + 218), caption, fill=tint, font=font(16, True), anchor="mm")
+        bg, rim = (bg_circ, frame_circ) if circle else (bg_sq, frame_sq)
+        size = sz + 30
+        xy = (cx - size // 2, cy - size // 2)
+        canvas.alpha_composite(bg.resize((size, size), Image.NEAREST), xy)
+        canvas.alpha_composite(paint_grid(grid, cell), (cx - sz // 2, cy - sz // 2))
+        canvas.alpha_composite(rim.resize((size, size), Image.NEAREST), xy)
+        if arrow:
+            canvas.alpha_composite(arrow_ne.resize((56, 56), Image.NEAREST), (cx - 28, cy - 28))
+
+    # Feed the synthetic height field to the game's actual painter, not a second
+    # approximation of the projection. No Bedrock server or resource downloads.
+    def landscape(zoom):
+        samples = []
+        for r in range(n):
+            line = []
+            for c in range(n):
+                river = abs(c - (11 + 3.2 * math.sin(r * .27) if zoom == 1 else 17 + 7 * math.sin(r * .18)))
+                height = round(1.7 * math.sin(c * .28) + 1.4 * math.cos(r * .24))
+                mat = "grass"
+                if c < 10 and r < 15:
+                    height += 6 if r < 12 else 3
+                    mat = "snow" if r < 10 else "stone"
+                if c > 24 and r > 20:
+                    height += 6 if c > 27 else 3
+                    mat = "orange_terracotta" if r < 26 else "red_terracotta"
+                if c > 14 and r < 17:
+                    height = 2 if r > 13 else 4
+                if zoom == 4 and c > 21 and r < 19:
+                    mat = "sand" if c < 28 else "red_sand"
+                if zoom == 4 and 3 < c < 15 and 15 < r < 33:
+                    mat = "leaves_oak" if (r + c) % 4 else "leaves_spruce"
+                    height += 4
+                wet = river < 3.8
+                if wet or river < 4.7:
+                    height, mat = (-3 if wet else -1), "sand"
+                if zoom == 1:
+                    if 15 <= c <= 25 and r in (16, 17) or c in (21, 22) and 12 <= r < 23:
+                        mat = "path"
+                    if 17 <= c <= 25 and 8 <= r <= 13:
+                        height, mat = 10 - abs(10 - r), "roof_red"
+                    if 6 <= c <= 17 and r in (21, 22):
+                        wet, height, mat = False, 1, "wood_oak"
+                    for tx, tz, tree in ((28, 13, "cherry"), (31, 16, "cherry"), (22, 27, "oak"),
+                                         (19, 29, "oak"), (6, 17, "spruce"), (8, 20, "spruce")):
+                        d = math.hypot(c - tx, r - tz)
+                        if d < 2.4:
+                            wet, mat, height = False, "leaves_" + tree, 7 - int(1.5 * d)
+                line.append(dict(y=height, mat=mat, water=wet, depth=max(1, min(8, int((4 - river) * 2.3)))))
+            samples.append(line)
+        program = f"""import {{ paintRelief }} from './scripts/map_relief.js';
+import {{ readFileSync }} from 'node:fs';
+const result = paintRelief(JSON.parse(readFileSync(0, 'utf8')), {zoom}, {str(zoom == 1).lower()});
+console.log(JSON.stringify(result.grid.map(row => row.map(cell => cell[1].charCodeAt(0)))));"""
+        return json.loads(subprocess.check_output(["node", "--input-type=module", "-e", program],
+                                                  cwd=BP, input=json.dumps(samples), text=True))
+
+    g1 = landscape(1)
+    for name, c, r in (("creeper", 8, 18), ("skeleton", 9, 25), ("arthropod", 27, 27),
+                       ("villager", 22, 15), ("passive", 15, 29), ("pack_fauna", 26, 18),
+                       ("wp", 29, 19), ("spawn", 6, 22), ("aquatic", 14, 27)):
+        g1[r][c] = radar[name]
     for r in range(n):
         for c in range(n):
-            ridge = 5 if (c < 13 and r < 14) else (3 if (c < 16 and r < 17) else 0)
-            cliff = -4 if (c > 24 and r > 22) else 0
-            hmap[r][c] = round(math.sin(c * 0.28) * 1.4 + math.cos(r * 0.24) * 1.4) + ridge + cliff
-    for r in range(n):
-        for c in range(n):
-            if (c - hc) ** 2 + (r - hc) ** 2 > (hc - 0.35) ** 2:
-                continue
-            river = abs((c - 16.5) - math.sin(r * 0.23) * 4.5)
-            dn = hmap[r][c] - (hmap[r - 1][c] if r > 0 else hmap[r][c])
-            dw = hmap[r][c] - (hmap[r][c - 1] if c > 0 else hmap[r][c])
-            slope = dn + dw
-            shade = 3 if (dn <= -2 or dw <= -2 or slope <= -2) else (0 if (dn >= 2 or dw >= 2 or slope > 0) else (2 if slope < 0 else 1))
-            if river < 3.0:
-                code = water_tiles[min(7, int((3.0 - river) * 2.6))]
-            elif river < 4.1:
-                code = mat_base["sand"] + shade
-            elif c < 13 and r < 13:
-                code = mat_base["snow"] + shade
-            elif c > 25 and r < 12:
-                code = mat_base["leaves_cherry"] + shade
-            elif c in range(20, 26) and r in range(15, 20):
-                code = mat_base["roof_red" if r < 18 else "wood_oak"] + (0 if r == 15 else 2 if r == 19 else 1)
-            elif c in range(18, 28) and r in range(20, 22):
-                code = mat_base["path"] + shade
-            elif c > 24 and r > 22:
-                code = mat_base["red_terracotta" if r % 2 else "orange_terracotta"] + shade
-            elif (r * 7 + c * 11) % 13 in (0, 1, 2):
-                code = mat_base["leaves_oak" if (r + c) % 3 else "leaves_spruce"] + shade
-            else:
-                code = mat_base["grass"] + shade
-            g1[r][c] = code
-    for code, pc, pr in (
-        (radar["creeper"], 9, 17), (radar["skeleton"], 11, 25), (radar["arthropod"], 27, 27),
-        (radar["villager"], 22, 17), (radar["passive"], 13, 29), (radar["pack_fauna"], 26, 13),
-        (radar["wp"], 29, 17), (radar["spawn"], 8, 22), (radar["aquatic"], 17, 28),
-    ):
-        g1[pr][pc] = code
-    for i, (ox, oy) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1))):
-        g1[22 + oy][20 + ox] = radar["boss2_tl"] + i
-        g1[12 + oy][14 + ox] = radar["mega2_tl"] + i
+            if math.hypot(c - hc, r - hc) > hc + .25:
+                g1[r][c] = None
+    panel(0, "01    Oblique surface   /   1x", "2.5D    ·    Village terraces and riverbed", g1, True)
+    panel(1, "02    Top-down surface   /   4x", "2D    ·    Wide terrain and cast shadows", landscape(4))
 
-    cx1 = 210
-    x1 = cx1 - sz // 2
-    canvas.alpha_composite(bg_circ.resize((sz + 14, sz + 14), Image.NEAREST), (x1 - 7, y0 - 7))
-    canvas.alpha_composite(paint_grid(g1, cell), (x1, y0))
-    canvas.alpha_composite(frame_circ.resize((sz + 18, sz + 18), Image.NEAREST), (x1 - 9, y0 - 9))
-    canvas.alpha_composite(arrow_ne.resize((34, 34), Image.NEAREST), (cx1 - 17, y0 + sz // 2 - 17))
-    for ch, px, py, col in (("N", cx1, y0 - 8, (255, 72, 72, 255)), ("S", cx1, y0 + sz + 8, WHITE),
-                            ("W", x1 - 10, y0 + sz // 2, WHITE), ("E", x1 + sz + 10, y0 + sz // 2, WHITE)):
-        cd.text((px, py), ch, fill=col, font=font_md, anchor="mm")
-    cd.text((cx1, y0 - 26), "1. Round Overworld · Relief + Beasts", fill=WHITE, font=font_md, anchor="mm")
-    cd.text((cx1, y0 + sz + 24), "3365, 63, 2066   NE   z2x", fill=WHITE, font=font_sm, anchor="mm")
-    cd.text((cx1, y0 + sz + 40), "Surface   !3   Pin 42m E", fill=(140, 238, 178, 255), font=font_sm, anchor="mm")
-
-    # --- Panel 2: Square Terraria Underground Scanner (cave outline + Spelunker ores + POIs)
+    # --- Panel 3: Square Terraria Underground Scanner (cave outline + Spelunker ores + POIs)
     open_mask = [[False] * n for _ in range(n)]
     for r in range(n):
         for c in range(n):
@@ -752,28 +802,28 @@ def build_preview(atlas, mat_base, water_tiles, radar, sonar, sonar_ores, sonar_
                           for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)))
                 if adj:
                     g2[r][c] = sonar["wall_edge"]
+    def corners(grid, carved):
+        for r in range(n):
+            for c in range(n):
+                if grid[r][c] != sonar["wall_deep"]:
+                    continue
+                if any(0 <= r + dr < n and 0 <= c + dc < n and carved[r + dr][c + dc]
+                       for dr in (-1, 1) for dc in (-1, 1)):
+                    grid[r][c] = sonar["wall_corner"]
+
+    corners(g2, open_mask)
     # glowing ores + POIs
     for cls, sh, oc, orow in ((0, 0, 20, 12), (0, 1, 22, 13), (1, 0, 7, 26), (2, 0, 15, 29),
                               (3, 2, 16, 15), (4, 0, 5, 16), (5, 0, 30, 18), (6, 0, 32, 8)):
         g2[orow][oc] = sonar_ores[cls][sh]
-    g2[10][11] = sonar["poi_chest"]
-    g2[26][27] = sonar["poi_spawner"]
-    g2[19][8] = sonar["poi_portal"]
-    g2[18][18] = radar["player"]
+    g2[10][7] = sonar["poi_chest"]
+    g2[26][30] = sonar["poi_spawner"]
+    g2[22][8] = sonar["poi_portal"]
+    g2[18][18] = sonar["open_level"]
 
-    cx2 = 610
-    x2 = cx2 - sz // 2
-    canvas.alpha_composite(bg_sq.resize((sz + 14, sz + 14), Image.NEAREST), (x2 - 7, y0 - 7))
-    canvas.alpha_composite(paint_grid(g2, cell), (x2, y0))
-    canvas.alpha_composite(frame_sq.resize((sz + 18, sz + 18), Image.NEAREST), (x2 - 9, y0 - 9))
-    for ch, px, py, col in (("N", cx2, y0 - 8, (255, 72, 72, 255)), ("S", cx2, y0 + sz + 8, WHITE),
-                            ("W", x2 - 10, y0 + sz // 2, WHITE), ("E", x2 + sz + 10, y0 + sz // 2, WHITE)):
-        cd.text((px, py), ch, fill=col, font=font_md, anchor="mm")
-    cd.text((cx2, y0 - 26), "2. Terraria Scanner · Caves + Ores", fill=WHITE, font=font_md, anchor="mm")
-    cd.text((cx2, y0 + sz + 24), "124, -42, 891   NW", fill=WHITE, font=font_sm, anchor="mm")
-    cd.text((cx2, y0 + sz + 40), "Scanner  !1  * Diamond 7m ^NE", fill=(86, 242, 250, 255), font=font_sm, anchor="mm")
+    panel(2, "03    Underground Scanner", "Metal Detector    /    Portal    11m SW", g2)
 
-    # --- Panel 3: Terraria Crouch Side Slice
+    # --- Panel 4: Terraria Crouch Side Slice
     g3 = [[sonar["sky"]] * n for _ in range(n)]
     surf = [int(10 + math.sin(c * 0.22) * 2.5) for c in range(n)]
     cave_open = [[False] * n for _ in range(n)]
@@ -800,34 +850,31 @@ def build_preview(atlas, mat_base, water_tiles, radar, sonar, sonar_ores, sonar_
                 adj = any(0 <= r + dr < n and 0 <= c + dc < n and cave_open[r + dr][c + dc]
                           for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)))
                 g3[r][c] = sonar["wall_edge"] if adj else sonar["wall_deep"]
+    corners(g3, cave_open)
     g3[30][12] = sonar_ores[0][0]
     g3[22][24] = sonar_ores[3][0]
     g3[19][5] = sonar_ores[4][0]
-    g3[28][30] = sonar_ores[1][0]
+    g3[30][30] = sonar_ores[1][0]
     g3[24][10] = sonar["poi_chest"]
     g3[17][18] = sonar["player_head"]
     g3[18][18] = sonar["player_body"]
 
-    cx3 = 1010
-    x3 = cx3 - sz // 2
-    canvas.alpha_composite(bg_sq.resize((sz + 14, sz + 14), Image.NEAREST), (x3 - 7, y0 - 7))
-    canvas.alpha_composite(paint_grid(g3, cell), (x3, y0))
-    canvas.alpha_composite(frame_sq.resize((sz + 18, sz + 18), Image.NEAREST), (x3 - 9, y0 - 9))
-    cd.text((cx3, y0 - 26), "3. Crouch Side Slice · Cross-Section", fill=WHITE, font=font_md, anchor="mm")
-    cd.text((cx3, y0 + sz + 24), "Forward <-  You  -> Back", fill=WHITE, font=font_sm, anchor="mm")
-    cd.text((cx3, y0 + sz + 40), "Slice   y-42   Caves + Ores", fill=(252, 206, 98, 255), font=font_sm, anchor="mm")
+    panel(3, "04    Crouch side slice", "Forward  <    ·    Y 42    ·    >  Back", g3, arrow=False)
 
-    # Atlas thumbnail strip at bottom
-    cd.text((W // 2, 468), "glyph_E2.png Atlas (256x256, strictly 10x16 active x=0..9 · cols 10..15 alpha=0)", fill=(224, 232, 246, 255), font=font_sm, anchor="mm")
-    canvas.alpha_composite(atlas.resize((512, 128), Image.NEAREST), (W // 2 - 256, 482))
-    canvas.convert("RGB").save(PREVIEW_OUT)
+    cd.line((48, 1096, 1032, 1096), fill=(56, 76, 96))
+    cd.text((48, 1128), "glyph_E2.png    /    251 of 256 tiles", fill=WHITE, font=font(18, True), anchor="lm")
+    cd.text((1032, 1128), "10 × 16 INK    ·    6 CLEAR COLUMNS", fill=dim, font=font(14, True), anchor="rm")
+    for i in range(256):
+        x, y = 60 + (i % 64) * 15, 1158 + (i // 64) * 20
+        canvas.alpha_composite(sample(0xE200 + i).resize((14, 18), Image.NEAREST), (x, y))
+    canvas.save(PREVIEW_OUT)
 
 
 def main():
     out = build_atlas_and_js()
     build_frames_and_arrows()
     build_preview(*out[:1], *out[1:])
-    print(f"Generated glyph_E2.png ({len(MATERIALS)} materials x 4 shades + 8 water + 10 radar + 2x2 boss/mega + Terraria scanner + 7x3 ores), map_atlas.js, frames, arrows & 3-panel preview.")
+    print(f"Generated glyph_E2.png ({len(MATERIALS)} materials x 4 shades + 8 water + 10 radar + 2x2 boss/mega + Terraria scanner + 7x3 ores + 12 faces + corner; 251/256 slots), map_atlas.js, frames, arrows & 4-panel preview.")
 
 
 if __name__ == "__main__":

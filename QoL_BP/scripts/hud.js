@@ -1,3 +1,4 @@
+import { advancePlane, planeBusy } from "./map_work.js";
 import { getCfg } from "./config.js";
 import { CORNERS, renderMapHud, pickView, areaTop, miniView, contextLines, arrowIndex } from "./map.js";
 import { renderSonarHud, renderLayer } from "./sonar.js";
@@ -54,11 +55,12 @@ function composeBar(ctxText, player, tick, code, szCode = "0") {
   return `qolbar${code}${szCode}${parts.join("\n")}`;
 }
 
-function send(out, id, text, opts = TITLE_OPTS, bar = "") {
+function send(out, id, text, opts = TITLE_OPTS, bar = "", projection = lastDiag.get(id)?.projection) {
   lastTitle.set(id, { text, bar });
-  const m = String(text ?? "").match(/^(qolmap[A-Z0-9a-z]{2,3}|qolmapOFF)/);
+  const m = String(text ?? "").match(/^(qolmapOFF|qolmapHRh|qolmap[A-Z]{2}[cml][oq])/);
   lastDiag.set(id, {
     prefix: m ? m[1] : String(text ?? "").slice(0, 12),
+    projection: text === "qolmapOFF" && !menuOpen.has(id) ? "Off" : projection,
     titleLen: String(text ?? "").length,
     barLen: String(bar ?? "").length,
     arrow: arrowLast.get(id) ?? -1,
@@ -100,22 +102,21 @@ const NEAR_FRAMES_TICKS = 60;
 const TAP_TICKS = 10;
 const LONG_TICKS = 40;
 
-function startPing(player, cfg, tick, held, view, giant) {
+function startPing(player, tick, held, giant) {
   const [minY, worldMax] = heightRange(player.dimension);
   const py = Math.floor(player.location.y);
-  let layers = [];
+  const layers = [];
   let interval = 1;
   if (held <= TAP_TICKS) {
     const top = Math.min(worldMax - 1, py + NEAR_RANGE), bottom = Math.max(minY, py - NEAR_RANGE);
     for (let y = top; y >= bottom; y--) layers.push(y);
     interval = Math.max(1, Math.round(NEAR_FRAMES_TICKS / layers.length));
   } else {
-    const { cols, rows } = view;
-    const top = Math.min(worldMax - 1, (areaTop(player, cols, rows, minY) ?? py) + 1);
-    for (let y = top; y >= minY; y--) layers.push(y);
+    // The full sweep first surveys its ceiling cooperatively in pingTick.
     interval = giant ? 3 : 1;
   }
-  pings.set(player.id, { layers, i: 0, next: tick, interval, giant: !!giant });
+  pings.set(player.id, { layers, i: 0, next: tick, interval, giant: !!giant, minY, worldMax,
+    dim: player.dimension.id, x: Math.floor(player.location.x), z: Math.floor(player.location.z) });
 }
 
 function mapPrefixAndShape(cfg, giant) {
@@ -130,16 +131,37 @@ function mapPrefixAndShape(cfg, giant) {
 function pingTick(player, cfg, tick, view, out) {
   const pg = pings.get(player.id);
   if (!pg) return false;
-  if (player.isSneaking) { pings.delete(player.id); return false; }
+  if (player.isSneaking || pg.dim !== player.dimension.id || pg.giant !== !!cfg.giantMap ||
+      !(cfg.minimap || cfg.giantMap) || cfg.sonarPing === false ||
+      pg.x !== Math.floor(player.location.x) || pg.z !== Math.floor(player.location.z)) {
+    pings.delete(player.id);
+    lastMode.delete(player.id);
+    return false;
+  }
   if (tick >= pg.next) {
-    const y = pg.layers[pg.i++];
     try {
+      if (!pg.layers.length) {
+        const highest = areaTop(player, view.cols, view.rows, pg.minY);
+        if (highest === null) {
+          if ((tick - pg.next) % 30 === 29) {
+            const lt = lastTitle.get(player.id);
+            if (lt) send(out, player.id, lt.text, TITLE_OPTS, lt.bar);
+          }
+          return true;
+        }
+        const top = Math.min(pg.worldMax - 1, (highest ?? Math.floor(player.location.y)) + 1);
+        for (let y = top; y >= pg.minY; y--) pg.layers.push(y);
+      }
+      const y = pg.layers[pg.i];
       const { prefix, shape, code } = mapPrefixAndShape(cfg, pg.giant);
       const grid = renderLayer(player, cfg, y, view, "Ping", shape);
-      arrowLast.set(player.id, (cfg.mapPointer ?? 2) >= 2 ? arrowIndex(player) : -1);
+      if (grid === null) return true;
+      pg.i++;
+      const py = Math.floor(player.location.y);
+      arrowLast.set(player.id, (y === py || y === py + 1) && (cfg.mapPointer ?? 2) >= 2 ? arrowIndex(player) : -1);
       const ctx = contextLines(player, cfg, `§bPing y${y}`, 0);
       const bar = composeBar(ctx, player, tick, code, pg.giant ? "0" : miniView(cfg).code);
-      send(out, player.id, `${prefix}${grid}`, TITLE_OPTS, bar);
+      send(out, player.id, `${prefix}${grid}`, TITLE_OPTS, bar, "Ping");
     } catch (e) { warnOnce("ping", e); pings.delete(player.id); return false; }
     pg.next = tick + pg.interval;
     if (pg.i >= pg.layers.length) { pings.delete(player.id); lastMode.delete(player.id); }
@@ -182,7 +204,7 @@ export function hudTick(player, tick) {
     cr.on = false;
     try {
       if (cfg.sonarPing !== false && (cfg.minimap || giant) && !menuOpen.has(player.id) && tick - cr.since <= LONG_TICKS && cfg.giantLayer == null && pickView(player, cfg) === "sonar") {
-        startPing(player, cfg, tick, tick - cr.since, view, giant);
+        startPing(player, tick, tick - cr.since, giant);
       }
     } catch (e) { warnOnce("ping-start", e); }
   }
@@ -195,7 +217,7 @@ export function hudTick(player, tick) {
   }
 
   const pg0 = pings.get(player.id);
-  if (pg0?.giant && (menuOpen.has(player.id) || !cfg.giantMap)) pings.delete(player.id);
+  if (pg0 && menuOpen.has(player.id)) pings.delete(player.id);
   if (menuOpen.has(player.id)) {
     if (shown.delete(player.id)) blank(out, cfg, player.id);
     return;
@@ -203,7 +225,15 @@ export function hudTick(player, tick) {
   if (pingTick(player, cfg, tick, view, out)) return;
 
   const period = giant ? 30 : 10;
-  if ((tick + ph) % period !== 0 && lastMode.get(player.id) === mode && !idiotDirty(player.id)) return;
+  if ((tick + ph) % period !== 0 && lastMode.get(player.id) === mode && !idiotDirty(player.id)) {
+    // Spend idle ticks on samples, not new title packets. Show cold progress
+    // every five ticks, returning to normal cadence when the plane is warm.
+    if (!(cfg.minimap || giant) || (tick + ph) % 5 !== 0) {
+      if (cfg.minimap || giant) advancePlane(player.id);
+      return;
+    }
+    if (!planeBusy(player.id)) return;
+  }
   lastMode.set(player.id, mode);
 
   if (!(cfg.minimap || giant)) {
@@ -237,6 +267,6 @@ export function hudTick(player, tick) {
 
     const ctx = contextLines(player, cfg, res.modeLabel, res.hostiles, res.detector);
     const bar = composeBar(ctx, player, tick, giant ? "TR" : info.code, giant ? "0" : miniView(cfg).code);
-    send(out, player.id, `${prefix}${res.gridText}`, TITLE_OPTS, bar);
+    send(out, player.id, `${prefix}${res.gridText}`, TITLE_OPTS, bar, res.projection ?? (isSlice ? "Slice" : typeof pin === "number" ? "Layer" : "Scanner"));
   } catch (e) { warnOnce("map", e); }
 }

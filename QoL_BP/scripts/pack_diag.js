@@ -4,7 +4,7 @@ import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { getCfg } from "./config.js";
 import { getHudDiag } from "./hud.js";
-import { mapCacheSize } from "./map.js";
+import { mapCacheSize, projectionMode } from "./map.js";
 import { idiotScore } from "./idiot.js";
 import { getSpawnCfg, spawnStats, nearbyEcosystem, countVanillaAnimals, tryAmbientSpawn, SPAWN_RATES } from "./spawns.js";
 import { getLastDiag } from "./zoo_diag.js";
@@ -16,6 +16,7 @@ const CHAT_CHUNK = 180;
 
 export function collectPackDiag(player) {
   const cfg = player ? getCfg(player) : {};
+  const live = player ? getHudDiag(player.id) : null;
   const sc = getSpawnCfg();
   const rep = player ? nearbyEcosystem(player, 64) : { byFamily: {}, wild: 0, protected: 0 };
   const loc = player?.location ?? { x: 0, y: 0, z: 0 };
@@ -41,13 +42,15 @@ export function collectPackDiag(player) {
       shape: cfg.mapShape ?? 0,
       size: cfg.mapSize ?? 0,
       zoom: cfg.mapZoom ?? 1,
+      projection: !cfg.minimap && !cfg.giantMap ? "Off" : live?.projection && live.projection !== "Off" ? live.projection :
+        (cfg.mapView === 2 ? "Scanner" : projectionMode(cfg, cfg.giantMap, player?.dimension?.id)),
       cache: mapCacheSize(),
       entStyle: cfg.mapEntityStyle ?? 1,
       ptr: cfg.mapPointer ?? 2,
       idiotOn: cfg.idiotMeter !== false,
       idiotScore: player ? Math.floor(idiotScore(player.id)) : 0,
       timer: cfg.eventTimer !== false,
-      live: player ? getHudDiag(player.id) : null,
+      live,
     },
     spawns: {
       enabled: sc.enabled,
@@ -89,7 +92,7 @@ export function formatPackDiagSummary(player) {
   const z = d.zoo ?? {};
   const lines = [
     `§f§lPack:§r §7v${d.pack}  ·  ${d.player.dim} (${d.player.x}, ${d.player.y}, ${d.player.z})`,
-    `§f§lHUD:§r ${h.minimap ? "§aON" : "§cOFF"} §7c=${h.corner} sh=${h.shape} sz=${h.size} z=${h.zoom}x cache=${h.cache} · ${h.live?.prefix ?? "none"} · Idiot=${h.idiotOn ? h.idiotScore : "off"}`,
+    `§f§lHUD:§r ${h.minimap ? "§aON" : "§cOFF"} §7c=${h.corner} sh=${h.shape} sz=${h.size} z=${h.zoom}x ${h.projection} cache=${h.cache} · ${h.live?.prefix ?? "none"} · Idiot=${h.idiotOn ? h.idiotScore : "off"}`,
     `§f§lSpawns:§r ${s.enabled ? "§aON" : "§cOFF"} §7${s.rateName} · wild=${s.wild} prot=${s.prot} vanilla=${s.vanillaAnimals}`,
     `§7+allow=${s.stats.allowed} -block=${s.stats.blocked} +assist=${s.stats.assisted} clr=${s.stats.cleared}${s.stats.lastErr ? ` · err=${s.stats.lastErr.slice(0, 40)}` : ""}`,
     `§f§lZoo:§r ${z.ok === true ? "§aOK" : z.ok === false ? "§cFAIL" : "§7NONE"} §7(${z.stage ?? "none"})`,

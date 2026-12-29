@@ -1,5 +1,6 @@
 import { miniView, materialOf, gridToText } from "./map.js";
-import { oreTier, oreClass, poiClass, TIER_COLOR, oreGlyph } from "./sonar.js";
+import { samplePlane } from "./map_work.js";
+import { wallTile, oreTier, oreClass, poiClass, TIER_COLOR, oreGlyph } from "./sonar.js";
 import { nearbyMobs, drawMobIcons, bodyOf } from "./mobs.js";
 import { isPassThrough } from "./util.js";
 import { tileFor, WATER_TILES, SONAR } from "./map_atlas.js";
@@ -89,52 +90,60 @@ export function renderSlice(player, cfg, view) {
   try { yaw = ((player.getRotation().y % 360) + 360) % 360; } catch {}
   const [fx, fz] = FWD[Math.round(yaw / 90) % 4];
 
-  const memo = new Map();
-  // Column surface tops so air above ground renders as night sky, air below ground renders as cave interior.
-  const tops = [];
-  for (let c = 0; c < cols; c++) {
-    const k = hc - c;
-    let ty = -9999;
-    try { const tb = dim.getTopmostBlock({ x: px + fx * k, z: pz + fz * k }); if (tb) ty = tb.y; } catch {}
-    tops.push(ty);
-  }
-
-  // Pass 1: sample slice cells
-  const raw = [];
-  for (let r = 0; r < rows; r++) {
-    const row = [];
-    const wy = py + (hr - r);
-    for (let c = 0; c < cols; c++) {
-      const k = hc - c;
-      const wx = px + fx * k, wz = pz + fz * k;
-      let b;
-      try { b = dim.getBlock({ x: wx, y: wy, z: wz }); } catch { b = null; }
-      if (!b) { row.push({ t: "unk" }); continue; }
-      if (b.isLiquid) {
-        if (/lava/.test(b.typeId)) { row.push({ t: "lava" }); continue; }
-        const info = memo.get(`${wx},${wy},${wz}`) ?? waterInfo(dim, wx, wy, wz, memo);
-        const depth = Math.max(0, info.top - wy);
-        row.push({ t: "water", idx: info.open ? Math.min(7, depth) : 7 });
-        continue;
-      }
-      if (b.isAir || isPassThrough(b.typeId)) {
-        row.push({ t: wy > tops[c] ? "sky" : "cave" });
-        continue;
-      }
-      const poi = poiClass(b.typeId);
-      if (poi) { row.push({ t: "poi", poi }); continue; }
-      const cls = oreClass(b.typeId);
-      if (cls >= 0) { row.push({ t: "ore", cls }); continue; }
-      const solid = typeof b.isSolid === "boolean" ? b.isSolid : true;
-      const mat = materialOf(b.typeId);
-      if (!solid && !paint(b.typeId).soft) {
-        row.push({ t: wy > tops[c] ? "sky" : "cave" });
-      } else {
-        row.push({ t: "solid", mat, rock: mat === "stone" || mat === "cobble" || mat === "deepslate" });
-      }
-    }
-    raw.push(row);
-  }
+  const tops = new Map();
+  const water = new Map();
+  const job = samplePlane(player.id, dim, {
+    kind: "slice", key: ["slice", cols, rows, px, py, pz, fx, fz].join("/"),
+    cols, rows, ttl: 30, refresh: 10,
+    position: (c, r) => [px + fx * (hc - c), pz + fz * (hc - c), py + hr - r],
+    invalidate: (x, z) => {
+      tops.delete(x + "," + z);
+      water.delete(x + "," + z);
+    },
+    read: (reader, x, z, y) => {
+      try {
+        const b = reader.getBlock({ x, y, z });
+        if (!b) return null;
+        const id = b.typeId;
+        if (b.isLiquid || /kelp|seagrass|bubble_column/.test(id)) {
+          if (/lava/.test(id)) return { t: "lava" };
+          const key = x + "," + z;
+          let info = water.get(key);
+          if (!info || y > info.top || y < info.bottom - 1) {
+            let top = y, open = false;
+            while (top - y < 7) {
+              const u = reader.getBlock({ x, z, y: top + 1 });
+              if (!u || !(u.isLiquid || /kelp|seagrass|bubble_column/.test(u.typeId)) || /lava/.test(u.typeId)) {
+                open = u?.isAir || u?.isSolid === false && !u?.isLiquid;
+                break;
+              }
+              top++;
+            }
+            info = { top, open, bottom: y };
+            water.set(key, info);
+          }
+          info.bottom = Math.min(info.bottom, y);
+          return { t: "water", idx: info.open ? Math.min(7, info.top - y) : 7 };
+        }
+        const poi = poiClass(id);
+        if (poi) return { t: "poi", poi };
+        const cls = oreClass(id);
+        if (cls >= 0) return { t: "ore", cls };
+        if (b.isAir || isPassThrough(id) || b.isSolid === false && !paint(id).soft) {
+          const key = x + "," + z;
+          if (!tops.has(key)) {
+            const tb = reader.getTopmostBlock({ x, z });
+            tops.set(key, tb?.y ?? tb?.location?.y ?? -Infinity);
+          }
+          return { t: y > tops.get(key) ? "sky" : "cave" };
+        }
+        const mat = materialOf(id);
+        return { t: "solid", mat, rock: mat === "stone" || mat === "cobble" || mat === "deepslate" };
+      } catch { return null; }
+    },
+  });
+  const raw = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) =>
+    job.cells[r * cols + c]?.value ?? { t: "unk" }));
 
   // Pass 2: convert to true-color E2 tiles with Terraria cyan-rimmed underground walls
   const isCaveAir = (rr, cc) => { const x = raw[rr]?.[cc]; return !!x && (x.t === "cave" || x.t === "lava" || x.t === "water"); };
@@ -152,8 +161,7 @@ export function renderSlice(player, cfg, view) {
       else if (s.t === "poi") g = SONAR[`poi_${s.poi}`];
       else if (s.t === "ore") g = SONAR.ore[s.cls][0];
       else if (s.rock) {
-        const edge = isCaveAir(r - 1, c) || isCaveAir(r + 1, c) || isCaveAir(r, c - 1) || isCaveAir(r, c + 1);
-        g = edge ? SONAR.wall_edge : SONAR.wall_deep;
+        g = raw[r - 1]?.[c]?.t === "sky" ? tileFor(s.mat, 0) : wallTile(isCaveAir, r, c);
       } else {
         const topAir = raw[r - 1]?.[c]?.t === "sky";
         g = tileFor(s.mat, topAir ? 0 : 1);
@@ -164,8 +172,12 @@ export function renderSlice(player, cfg, view) {
   }
 
   if ((cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1)) > 0) {
-    drawMobIcons(grid, nearbyMobs(player, Math.max(hc, hr) * 1.5), sidePlacer(px, py, pz, fx, fz, hc, hr), {
-      style: 2,
+    const place = sidePlacer(px, py, pz, fx, fz, hc, hr);
+    drawMobIcons(grid, nearbyMobs(player, Math.max(hc, hr) * 1.5), (e) => {
+      const pos = place(e);
+      return pos && [pos[0] - 0.5, pos[1]];
+    }, {
+      style: cfg.mapEntityStyle ?? 1,
       use2x2: false,
       circular: false,
     });

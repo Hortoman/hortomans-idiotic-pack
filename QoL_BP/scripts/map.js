@@ -2,7 +2,10 @@ import { world, system } from "@minecraft/server";
 import { getDeath, isPassThrough } from "./util.js";
 import { getWaypoint } from "./config.js";
 import { nearbyMobs, drawMobIcons, countHostiles } from "./mobs.js";
-import { tileFor, WATER_TILES, RADAR } from "./map_atlas.js";
+import { tileFor, RADAR } from "./map_atlas.js";
+
+import { samplePlane, resetPlanes, forgetPlane, invalidatePlanes } from "./map_work.js";
+import { paintRelief } from "./map_relief.js";
 
 // True-color 10x16 Rei-style tile glyphs in QoL_RP/font/glyph_E2.png (U+E200..U+E2FF).
 export const PX = tileFor("stone", 1);
@@ -39,14 +42,16 @@ const MAT_RULES = [
   [/mycelium/, "mycelium"],
   [/grass_block|^grass$|^tall_grass$|^short_grass$/, "grass"],
   [/snow|powder_snow/, "snow"],
-  [/ice/, "ice"],
+  [/^(blue_|packed_|frosted_)?ice$/, "ice"],
   [/red_sand/, "red_sand"],
   [/sand|suspicious_sand/, "sand"],
   [/farmland/, "farmland"],
   [/grass_path|dirt_path/, "path"],
+  [/mud_brick/, "cobble"],
   [/mud/, "mud"],
   [/clay/, "clay"],
   [/dirt|rooted_dirt/, "dirt"],
+  [/stone_brick|polished_tuff/, "cobble"],
   [/red_terracotta|red_concrete|brick|nether_brick|mangrove_planks/, "red_terracotta"],
   [/orange_terracotta|orange_concrete/, "orange_terracotta"],
   [/white_terracotta|white_concrete|calcite|quartz_block|bone_block/, "white_terracotta"],
@@ -56,7 +61,7 @@ const MAT_RULES = [
   [/warped_(planks|stem|hyphae|nylium|wart)/, "wood_warped"],
   [/dark_oak|spruce_(planks|log|wood)|log2/, "wood_dark"],
   [/birch_(planks|log|wood)|bamboo/, "wood_birch"],
-  [/_log$|_wood$|planks|mangrove_roots|fence|door|chest|barrel|bed|bookshelf/, "wood_oak"],
+  [/_log$|_wood$|planks|mangrove_roots|fence|door|chest|barrel|bed$|bookshelf|^(oak|jungle|acacia|mangrove|cherry)_(slab|stairs)$/, "wood_oak"],
   [/red_wool|red_carpet|poppy|red_mushroom_block|red_glazed|roof_red/, "roof_red"],
   [/blue_wool|blue_carpet|light_blue_wool|cyan_wool|roof_blue/, "roof_blue"],
   [/iron_block|anvil|cauldron|hopper|copper_block|gold_block|rail|bell/, "metal"],
@@ -90,11 +95,12 @@ export function waterShade(depth) {
 
 function isSkippableTop(typeId) {
   const short = String(typeId ?? "").replace("minecraft:", "");
-  return isPassThrough(typeId) || TRANSPARENT_TOP.test(short);
+  return isPassThrough(typeId) || TRANSPARENT_TOP.test(short) ||
+    /^(short_grass|tall_grass|tallgrass|fern|large_fern|deadbush)$/.test(short);
 }
 
 function isWaterBlock(b) {
-  return !!b && b.isLiquid && !/lava/.test(b.typeId);
+  return !!b && ((b.isLiquid && !/lava/.test(b.typeId)) || /kelp|seagrass|bubble_column/.test(b.typeId));
 }
 
 function surface(dim, x, z) {
@@ -102,17 +108,20 @@ function surface(dim, x, z) {
     let b = dim.getTopmostBlock({ x, z });
     if (!b) return null;
     let by = b.y ?? b.location?.y;
-    if (isSkippableTop(b.typeId)) {
+    if (b.isAir || isSkippableTop(b.typeId)) {
       for (let n = 0; n < 32; n++) {
         b = dim.getBlock({ x, y: by - 1, z });
         if (!b) return null;
-        by = b.y ?? b.location?.y;
+        by--;
         if (!b.isAir && !isSkippableTop(b.typeId)) break;
       }
       if (b.isAir || isSkippableTop(b.typeId)) return null;
     }
-    const liquidAt = (y) => { try { return !!dim.getBlock({ x, y, z })?.isLiquid; } catch { return false; } };
-    if (b.isLiquid) {
+    const liquidAt = (y) => {
+      if (y >= (dim.heightRange?.max ?? 320)) return false;
+      try { const t = dim.getBlock({ x, y, z }); return t?.isLiquid || isWaterBlock(t); } catch { return false; }
+    };
+    if (b.isLiquid || isWaterBlock(b)) {
       if (/lava/.test(b.typeId)) return { id: b.typeId, y: by, depth: 1, water: false };
       let depth = 1;
       for (let dy = 1; dy < 8; dy++) {
@@ -134,8 +143,9 @@ function surface(dim, x, z) {
       if (liquidAt(mid)) lo = mid; else hi = mid;
     }
     const top = dim.getBlock({ x, y: lo, z });
-    const water = !top || !/lava/.test(top.typeId);
-    return { id: top ? top.typeId : "minecraft:water", y: lo, depth: lo - by, water };
+    if (!top) return null;
+    const water = isWaterBlock(top);
+    return { id: top.typeId, y: lo, depth: lo - by, water };
   } catch { return null; }
 }
 
@@ -143,7 +153,7 @@ function surface(dim, x, z) {
 const CACHE_CAP = 10000;
 const CACHE_EVICT = 1000;
 const CACHE_TTL = 200;
-const REFRESH_BUDGET = 140;
+
 const surfaceCache = new Map();
 
 function cacheKey(dimId, x, z) {
@@ -154,6 +164,7 @@ function invalidateColumn(dimId, x, z) {
   for (let dx = -1; dx <= 1; dx++) {
     for (let dz = -1; dz <= 1; dz++) {
       surfaceCache.delete(cacheKey(dimId, x + dx, z + dz));
+      invalidatePlanes(dimId, x + dx, z + dz);
     }
   }
 }
@@ -176,34 +187,31 @@ export function mapCacheSize() {
 
 export function mapClearCache() {
   surfaceCache.clear();
+  resetPlanes();
 }
 
-function cachedSurface(dim, x, z, tick, budget) {
-  const k = cacheKey(dim.id, x, z);
-  const hit = surfaceCache.get(k);
-  if (hit) {
-    if (tick - hit.tick < CACHE_TTL || budget.left <= 0) return hit.val;
-    budget.left--;
-  }
-  const val = surface(dim, x, z);
-  if (surfaceCache.size >= CACHE_CAP) {
+function storeSurface(key, cell) {
+  if (surfaceCache.size >= CACHE_CAP && !surfaceCache.has(key)) {
     let n = 0;
-    for (const oldKey of surfaceCache.keys()) {
-      surfaceCache.delete(oldKey);
+    for (const k of surfaceCache.keys()) {
+      surfaceCache.delete(k);
       if (++n >= CACHE_EVICT) break;
     }
   }
-  surfaceCache.set(k, { val, tick });
-  return val;
+  surfaceCache.set(key, cell);
 }
 
 function floorAt(dim, x, y, z) {
-  try {
-    for (let dy = 1; dy >= -6; dy--) {
-      const b = dim.getBlock({ x, y: y + dy, z });
-      if (b && !b.isAir && !isSkippableTop(b.typeId)) return { id: b.typeId, y: y + dy, water: isWaterBlock(b), depth: 1 };
-    }
-  } catch {}
+  // Start at feet, not the roof. Clamp at dimension limits before probing.
+  const hi = Math.min(y, (dim.heightRange?.max ?? 128) - 1);
+  const lo = Math.max(y - 12, dim.heightRange?.min ?? 0);
+  for (let by = hi; by >= lo; by--) {
+    try {
+      const b = dim.getBlock({ x, y: by, z });
+      if (!b) return null;
+      if (!b.isAir && !isSkippableTop(b.typeId)) return { id: b.typeId, y: by, water: isWaterBlock(b), depth: 1 };
+    } catch { return null; }
+  }
   return null;
 }
 
@@ -213,7 +221,7 @@ const DWELL = 20;
 
 function isUnderground(player) {
   const dim = player.dimension;
-  if (dim.id === "minecraft:nether") return true;
+  if (dim.id === "minecraft:nether") { ugState.delete(player.id); return true; }
   const px = Math.floor(player.location.x);
   const py = Math.floor(player.location.y);
   const pz = Math.floor(player.location.z);
@@ -227,7 +235,10 @@ function isUnderground(player) {
   } catch {}
   const now = system.currentTick;
   const st = ugState.get(player.id);
-  if (!st) { ugState.set(player.id, { on: covered, cand: covered, since: now }); return covered; }
+  if (!st || st.dim !== dim.id) {
+    ugState.set(player.id, { dim: dim.id, on: covered, cand: covered, since: now });
+    return covered;
+  }
   if (covered === st.on) st.cand = covered;
   else if (st.cand !== covered) { st.cand = covered; st.since = now; }
   else if (now - st.since >= DWELL) { st.on = covered; }
@@ -240,7 +251,7 @@ export function pickView(player, cfg) {
   return isUnderground(player) ? "sonar" : "over";
 }
 
-export function mapForget(id) { ugState.delete(id); }
+export function mapForget(id) { ugState.delete(id); forgetPlane(id); }
 
 export function facing(player) {
   try {
@@ -285,7 +296,7 @@ export function gridToText(grid) {
 export function maskCircle(grid) {
   const rows = grid.length, cols = grid[0]?.length ?? 0;
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
-  const rLim = Math.max(0.5, Math.min(hc, hr) - 0.35);
+  const rLim = Math.max(0.5, Math.min(hc, hr) + 0.25);
   const r2 = rLim * rLim;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
@@ -296,12 +307,18 @@ export function maskCircle(grid) {
   return grid;
 }
 
-function putMarker(grid, half, halfRows, px, pz, x, z, ch, clamp, circular = false, zoom = 1) {
-  let dx = (x - px) / zoom, dz = (z - pz) / zoom;
+function putMarker(grid, half, halfRows, px, pz, x, z, ch, clamp, circular = false, zoom = 1, lifts = null, reserved = null) {
+  let dx = (Math.floor(x) - px) / zoom, dz = (Math.floor(z) - pz) / zoom;
+  const col = (snap(x, zoom) - px) / zoom;
+  const row = (snap(z, zoom) - pz) / zoom;
+  if (lifts?.[row + halfRows]?.[col + half] != null) {
+    dx = col;
+    dz = row - lifts[row + halfRows][col + half];
+  }
   if (circular) {
-    const maxR = Math.max(0.5, Math.min(half, halfRows) - 0.85);
+    const maxR = Math.max(0.5, Math.min(half, halfRows) - 0.5);
     const dist = Math.hypot(dx, dz);
-    if (dist > maxR) {
+    if (dist > Math.min(half, halfRows) + 0.25) {
       if (!clamp) return;
       dx = (dx / dist) * maxR;
       dz = (dz / dist) * maxR;
@@ -315,7 +332,9 @@ function putMarker(grid, half, halfRows, px, pz, x, z, ch, clamp, circular = fal
     c = Math.min(maxC, Math.max(0, c));
     r = Math.min(maxR, Math.max(0, r));
   }
+  if (reserved && Math.hypot(c - half, r - halfRows) < reserved.radius) return;
   grid[r][c] = [null, ch];
+  reserved?.cells.add(r * grid[0].length + c);
 }
 
 export function frame(header, grid, footer) {
@@ -342,7 +361,7 @@ function stampEdgeAim(grid, half, player, halfRows, circular) {
   const dx = -Math.sin(rad), dz = Math.cos(rad);
   let r, c;
   if (circular) {
-    const radLim = Math.max(0.5, Math.min(half, halfRows) - 0.85);
+    const radLim = Math.max(0.5, Math.min(half, halfRows) - 0.5);
     c = Math.round(half + dx * radLim);
     r = Math.round(halfRows + dz * radLim);
   } else {
@@ -364,56 +383,64 @@ export function stampPlayer(grid, half, player, mode = 2, halfRows = half, circu
   }
 }
 
-// 4-level cartographic NW relief terrain grid with zoom stride (1..4) and incremental surface cache.
-export function terrainGrid(dim, py, cols, rows, px, pz, zoom = 1) {
-  const z = Math.max(1, Math.min(4, Math.round(Number(zoom) || 1)));
-  const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
-  const nether = dim.id === "minecraft:nether";
-  const tick = system.currentTick ?? 0;
-  const budget = { left: REFRESH_BUDGET };
-  const sample = (c, r) => {
-    const wx = Math.floor(px + (c - hc) * z);
-    const wz = Math.floor(pz + (r - hr) * z);
-    return nether ? floorAt(dim, wx, py, wz) : cachedSurface(dim, wx, wz, tick, budget);
-  };
+export function projectionMode(cfg, giant = false, dimId = "") {
+  return !giant && dimId !== "minecraft:nether" && cfg?.mapProjection !== 1 &&
+    (cfg?.mapZoom ?? 1) <= 2 ? "2.5D" : "2D";
+}
 
-  const grid = [];
-  let north = [];
-  for (let c = 0; c < cols; c++) north.push(sample(c, -1));
-  for (let r = 0; r < rows; r++) {
-    const row = [];
-    const cur = [];
-    let west = sample(-1, r);
-    for (let c = 0; c < cols; c++) {
-      const s = sample(c, r);
-      cur.push(s);
-      if (!s) { row.push([null, tileFor("obsidian", 3)]); west = null; continue; }
-      if (s.water) {
-        const idx = Math.min(7, Math.max(0, (s.depth ?? 1) - 1));
-        row.push([null, WATER_TILES[idx]]);
-        west = s;
-        continue;
-      }
-      const mat = materialOf(s.id);
-      let shade = 1;
-      if (nether) {
-        shade = s.y > py + 2 ? 3 : s.y > py ? 2 : s.y < py - 1 ? 0 : 1;
-      } else {
-        const dn = north[c] ? s.y - north[c].y : 0;
-        const dw = west ? s.y - west.y : 0;
-        const slope = dn + dw;
-        if (dn <= -2 || dw <= -2 || slope <= -2) shade = 3;
-        else if (dn >= 2 || dw >= 2 || slope > 0) shade = 0;
-        else if (slope < 0) shade = 2;
-        else shade = 1;
-      }
-      row.push([null, tileFor(mat, shade)]);
-      west = s;
+function terrainFrame(dim, py, cols, rows, px, pz, z, raised, id) {
+  const hc = cols >> 1, hr = rows >> 1;
+  const nether = dim.id === "minecraft:nether";
+  const kind = nether ? "floor:" + py : "surface:" + z;
+  const key = ([x, wz]) => cacheKey(dim.id, x, wz);
+  const job = samplePlane(id, dim, {
+    kind, key: [kind, cols, rows, px, pz, z].join("/"), cols, rows,
+    ttl: nether ? 40 : CACHE_TTL, refresh: 10,
+    position: (c, r) => [px + (c - hc) * z, pz + (r - hr) * z],
+    lookup: nether ? null : pos => {
+      const hit = surfaceCache.get(key(pos));
+      return hit && { ...hit };
+    },
+    cache: nether ? null : (pos, cell) => storeSurface(key(pos), { ...cell }),
+    // One staggered secondary probe per wide cell, after the base image.
+    // Read through the canonical cache; never bake a stride-specific choice into it.
+    detail: nether || z === 1 ? null : (reader, s, x, wz) => {
+      if (!s || x === px && wz === pz) return;
+      const d = 1 + Math.abs((x + wz) / z | 0) % (z - 1);
+      const offset = d > z / 2 ? d - z : d;
+      const k = cacheKey(dim.id, x + offset, wz + offset);
+      const cached = surfaceCache.get(k);
+      if (cached && system.currentTick - cached.tick < CACHE_TTL) return;
+      const value = surface(reader, x + offset, wz + offset);
+      if (value) value.mat = materialOf(value.id);
+      storeSurface(k, { value, tick: system.currentTick });
+    },
+    read: (reader, x, wz) => {
+      const s = nether ? floorAt(reader, x, py, wz) : surface(reader, x, wz);
+      if (s) s.mat = materialOf(s.id);
+      return s;
+    },
+  });
+  const samples = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => {
+    const i = r * cols + c;
+    const s = job.cells[i]?.value;
+    if (z === 1 || nether || !s || c === hc && r === hr || s.mat === "path" || s.mat.startsWith("wood")) return s;
+    const [x, wz] = job.positions[i];
+    for (let d = 1; d < z; d++) {
+      const off = d > z / 2 ? d - z : d;
+      const hit = surfaceCache.get(cacheKey(dim.id, x + off, wz + off));
+      if (!hit?.value || system.currentTick - hit.tick >= CACHE_TTL) continue;
+      const a = hit.value;
+      if (a.mat === "path" || s.water && a.mat.startsWith("wood") || !s.water && a.water) return a;
     }
-    grid.push(row);
-    north = cur;
-  }
-  return grid;
+    return s;
+  }));
+  return paintRelief(samples, z, raised && z <= 2 && !nether);
+}
+
+export function terrainGrid(dim, py, cols, rows, px, pz, zoom = 1, raised = false) {
+  const z = Math.max(1, Math.min(4, Math.round(Number(zoom) || 1)));
+  return terrainFrame(dim, py, cols, rows, px, pz, z, raised, dim).grid;
 }
 
 function dimLabel(dimId) {
@@ -436,7 +463,7 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector 
   const px = Math.floor(player.location.x);
   const py = Math.floor(player.location.y);
   const pz = Math.floor(player.location.z);
-  const zoom = Math.max(1, Math.min(4, Math.round(Number(cfg?.mapZoom) || 1)));
+  const zoom = cfg?.giantMap || /Scanner|Ping|Layer|Slice/.test(modeLabel) ? 1 : Math.max(1, Math.min(4, Math.round(Number(cfg?.mapZoom) || 1)));
   const lines = [];
   if (cfg?.mapCoords !== false) {
     lines.push(`§f${px}, ${py}, ${pz}  §7${facing8(player)}${zoom > 1 ? `  §b${zoom}x` : ""}`);
@@ -447,7 +474,7 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector 
     const dimId = player.dimension?.id;
     let marker = "";
     if (detector && detector.name) {
-      marker = `${detector.color}${detector.icon} ${detector.name} ${detector.dist}m ${detector.vArrow}${detector.dir}`;
+      marker = `${detector.color}${detector.icon} ${detector.name} ${detector.dist}m ${detector.dir}${detector.vArrow}${detector.dy ? Math.abs(detector.dy) : ""}`;
     } else {
       let bestD = Infinity;
       const death = getDeath(player);
@@ -476,38 +503,49 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector 
   return lines.join("\n");
 }
 
-function drawWaypoints(grid, player, cfg, hc, hr, circular, zoom = 1) {
+function drawWaypoints(grid, player, cfg, hc, hr, circular, zoom, lifts, reserved) {
   const dim = player.dimension;
-  const px = Math.floor(player.location.x);
-  const pz = Math.floor(player.location.z);
+  const px = snap(player.location.x, zoom);
+  const pz = snap(player.location.z, zoom);
   if (cfg.mapSpawn) {
     try {
       const sp = player.getSpawnPoint();
-      if (sp && sp.dimension?.id === dim.id) putMarker(grid, hc, hr, px, pz, sp.x, sp.z, GLYPH_SPAWN, true, circular, zoom);
+      if (sp && sp.dimension?.id === dim.id) putMarker(grid, hc, hr, px, pz, sp.x, sp.z, GLYPH_SPAWN, true, circular, zoom, lifts, reserved);
     } catch {}
   }
   const wp = getWaypoint(player);
   if (wp && wp.dim === dim.id) {
-    putMarker(grid, hc, hr, px, pz, wp.x, wp.z, GLYPH_WP, true, circular, zoom);
+    putMarker(grid, hc, hr, px, pz, wp.x, wp.z, GLYPH_WP, true, circular, zoom, lifts, reserved);
   }
   const death = getDeath(player);
   if (cfg.deathCoords && death && death.dim === dim.id && deathFresh(death)) {
-    putMarker(grid, hc, hr, px, pz, death.x, death.z, GLYPH_DEATH, true, circular, zoom);
+    putMarker(grid, hc, hr, px, pz, death.x, death.z, GLYPH_DEATH, true, circular, zoom, lifts, reserved);
   }
+}
+
+// Snap the lattice (and every marker) to one world phase. Walking a single
+// block at 4x must not replace all 3025 samples with a different lattice.
+function snap(pos, zoom) {
+  return Math.floor((Math.floor(pos) + (zoom - 1) / 2) / zoom) * zoom;
 }
 
 export function renderMapHud(player, cfg, view, shape = "circle") {
   const dim = player.dimension;
-  const px = Math.floor(player.location.x);
   const py = Math.floor(player.location.y);
-  const pz = Math.floor(player.location.z);
   const { cols, rows } = view ?? miniView(cfg);
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
   const zoom = view?.giant ? 1 : Math.max(1, Math.min(4, Math.round(Number(cfg?.mapZoom) || 1)));
+  const px = snap(player.location.x, zoom), pz = snap(player.location.z, zoom);
   const circular = shape === "circle" && !view?.giant;
 
-  const grid = terrainGrid(dim, py, cols, rows, px, pz, zoom);
-  if (circular) maskCircle(grid);
+  const projection = projectionMode(cfg, view?.giant, dim.id);
+  const { grid, lifts } = terrainFrame(dim, py, cols, rows, px, pz, zoom, projection === "2.5D", player.id);
+  const reserved = {
+    cells: new Set(),
+    radius: (cfg.mapPointer ?? 2) >= 2 ? 2.6 : cfg.mapPointer === 1 ? 1 : 0,
+  };
+  drawWaypoints(grid, player, cfg, hc, hr, circular, zoom, lifts, reserved);
+  stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, circular);
 
   const mobs = nearbyMobs(player, Math.max(hc, hr) * zoom * 1.45);
   const hostiles = countHostiles(mobs);
@@ -516,16 +554,16 @@ export function renderMapHud(player, cfg, view, shape = "circle") {
     drawMobIcons(grid, mobs, (e) => {
       const l = e.location;
       if (Math.abs(l.y - py) > 24 + zoom * 4) return null;
-      const cx = (l.x - px) / zoom + hc, cz = (l.z - pz) / zoom + hr;
+      const cx = (snap(l.x, zoom) - px) / zoom + hc;
+      let cz = (snap(l.z, zoom) - pz) / zoom + hr;
+      cz -= lifts[cz]?.[cx] ?? 0;
       return cx < -1 || cz < -1 || cx > cols + 1 || cz > rows + 1 ? null : [cx, cz];
-    }, { style: entityStyle, use2x2: cols >= 45 && rows >= 45, circular });
+    }, { style: entityStyle, use2x2: cols >= 45 && rows >= 45, circular, reserved: reserved.cells, pointer: cfg.mapPointer ?? 2 });
   }
 
-  drawWaypoints(grid, player, cfg, hc, hr, circular, zoom);
-  stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, circular);
   if (circular) maskCircle(grid);
 
-  return { gridText: gridToText(grid), hostiles, modeLabel: dimLabel(dim.id), detector: null };
+  return { gridText: gridToText(grid), hostiles, modeLabel: dimLabel(dim.id) + " " + projection, projection, detector: null };
 }
 
 export function renderTerrain(player, cfg, view) {
@@ -539,25 +577,29 @@ export function renderTerrain(player, cfg, view) {
 function solidTop(dim, x, z, minY) {
   try {
     let b = dim.getTopmostBlock({ x, z });
-    for (let n = 0; b && n < 24 && (b.y ?? b.location?.y) > minY && (isSkippableTop(b.typeId) || TREE.test(b.typeId.replace("minecraft:", ""))); n++) b = dim.getBlock({ x, y: (b.y ?? b.location?.y) - 1, z });
+    for (let n = 0; b && n < 24 && (b.y ?? b.location?.y) > minY && (b.isAir || isSkippableTop(b.typeId) || TREE.test(b.typeId.replace("minecraft:", ""))); n++) b = dim.getBlock({ x, y: (b.y ?? b.location?.y) - 1, z });
     return b ? (b.y ?? b.location?.y) : undefined;
   } catch { return undefined; }
 }
 
 export function areaTop(player, cols, rows, minY) {
   const px = Math.floor(player.location.x), pz = Math.floor(player.location.z);
+  const plane = samplePlane(player.id, player.dimension, {
+    kind: "top", key: ["top", px, pz, cols, rows].join("/"), cols, rows,
+    ttl: 60, refresh: 10,
+    position: (c, r) => [px + c - (cols >> 1), pz + r - (rows >> 1)],
+    read: (reader, x, z) => solidTop(reader, x, z, minY),
+  });
+  if (!plane.done) return null;
   let top;
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const y = solidTop(player.dimension, px + c - ((cols - 1) >> 1), pz + r - ((rows - 1) >> 1), minY);
-    if (y !== undefined && (top === undefined || y > top)) top = y;
-  }
+  for (const cell of plane.cells) if (cell?.value != null && (top == null || cell.value > top)) top = cell.value;
   return top;
 }
 
 export function surfaceChance(player, y, minY) {
   const px = Math.floor(player.location.x), pz = Math.floor(player.location.z);
   let open = 0, n = 0;
-  for (let r = -10; r <= 10; r++) for (let c = -10; c <= 10; c++) {
+  for (let r = -10; r <= 10; r += 5) for (let c = -10; c <= 10; c += 5) {
     const top = solidTop(player.dimension, px + c, pz + r, minY);
     if (top === undefined) continue;
     n++;

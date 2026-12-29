@@ -16,11 +16,12 @@ const DEFAULTS = {
   mapView: 0,   // 0 auto (sonar underground, overworld map outside), 1 overworld map, 2 sonar
   mapShape: 0,  // 0 circle (Rei style), 1 square
   mapSize: 0,   // minimap size: 0 Compact 37x37, 1 Medium 45x45, 2 Large 55x55 (index into MINI in map.js)
+  mapProjection: 0, // 0 auto relief (1x/2x surface only), 1 always top-down
   mapZoom: 1,   // zoom stride: 1..4 blocks per map pixel
   mapPointer: 2,      // player indicator: 0 none, 1 crosshair, 2 red arrow, 3 red arrow + edge aim
   mapEntityStyle: 1,  // 0 off, 1 archetype icons (2x2 bosses/megafauna on >=45x45), 2 clean dots
   mapContext: true,   // show mode badge, threat count, and closest marker distance under coords
-  giantMap: false,    // the Huge HUD map (75x41) replaces the minimap until switched off
+  giantMap: false,    // the Huge HUD map (81x51) replaces the minimap until switched off
   giantLayer: null,   // giant map: null = automatic, a y number = that layer pinned, "surface" = overworld map pinned
   sonarPing: true,    // leaving the crouch view sends a sonar ping (layer-by-layer sweep)
   mapSlice: true,     // crouching switches the map to a side view (sagittal slice)
@@ -83,6 +84,7 @@ export function getCfg(player) {
   delete c.zoom; // the 1:1 / 3:1 scale levels were replaced by the detail setting in 1.8.0 (which 1.9.9 replaced by mapSize)
   for (const k of ["detail", "giantSize"]) delete c[k]; // the 15/21/27 detail levels and the giant size choice were removed in 1.9.9 (minimap = Normal / Large, giant = Huge only)
   if (!(c.mapSize >= 0 && c.mapSize <= 2)) c.mapSize = 0;
+  c.mapProjection = c.mapProjection === 1 ? 1 : 0;
   c.mapZoom = Math.max(1, Math.min(4, Math.round(Number(c.mapZoom) || 1)));
   if (!(c.mapShape >= 0 && c.mapShape <= 1)) c.mapShape = 0;
   if (!(c.mapEntityStyle >= 0 && c.mapEntityStyle <= 2)) c.mapEntityStyle = 1;

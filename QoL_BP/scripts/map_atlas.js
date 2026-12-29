@@ -54,6 +54,15 @@ export function tileFor(mat, shade = 1) {
 
 export const WATER_TILES = ["\uE2A8", "\uE2A9", "\uE2AA", "\uE2AB", "\uE2AC", "\uE2AD", "\uE2AE", "\uE2AF"];
 
+export const FACES = {
+  rock: ["\uE2EE", "\uE2EF"],
+  earth: ["\uE2F0", "\uE2F1"],
+  timber: ["\uE2F2", "\uE2F3"],
+  brick: ["\uE2F4", "\uE2F5"],
+  pale: ["\uE2F6", "\uE2F7"],
+  canopy: ["\uE2F8", "\uE2F9"],
+};
+
 export const RADAR = {
   hostile: "\uE2B0",
   creeper: "\uE2B1",
@@ -97,6 +106,7 @@ export const SONAR = {
   player_head: "\uE2EA",
   player_body: "\uE2EB",
   sky: "\uE2EC",
+  wall_corner: "\uE2FA",
   water: ["\uE2D1", "\uE2D2", "\uE2D3", "\uE2D4"],
   ore: [
     ["\uE2D5", "\uE2D6", "\uE2D7"],

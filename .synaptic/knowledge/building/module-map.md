@@ -2,7 +2,7 @@
 description: "What each script of the pack does, one line each, and which file writes which"
 type: registry
 status: active
-updated: "2026-12-27"
+updated: "2026-12-29"
 tags: [building, code]
 ---
 
@@ -25,10 +25,12 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 
 | File | What it does |
 |---|---|
-| hud.js | sends map, idiot meter, banners and flashes to the screen as a title |
-| map.js | true-color Rei overworld map (42 materials, 4-level relief, glass-roof transparency, incremental cache, `1x..4x` zoom, `pickView`, Metal Detector context line) |
-| map_atlas.js | generated `U+E200..U+E2FF` tile table (`tileFor`, `WATER_TILES`, `RADAR`, `SONAR`) for `QoL_RP/font/glyph_E2.png` (made by `make_rei_atlas.py`) |
-| sonar.js | Terraria-style underground scanner (`wall_edge` cave outlines, 7 Spelunker ore classes x 3 heights, chest/spawner/portal POIs, Metal Detector) |
+| hud.js | pumps map work between title updates; sends the map, meter and effects, tracks live projection and waits for whole ping layers |
+| map.js | surface sampling, glass roofs, zoom and projection selection, cache invalidation, marker anchors and detector context |
+| map_work.js | per-player center-first plane sampler with a shared tick budget, coordinate reuse, dirty columns and optional detail pass |
+| map_relief.js | pure height-field painter (`paintRelief`): clamped slopes, SE shadows, capped oblique projection and material faces; also used by the preview |
+| map_atlas.js | generated `U+E200..U+E2FF` tile table (`tileFor`, `WATER_TILES`, `FACES`, `RADAR`, `SONAR`) for `QoL_RP/font/glyph_E2.png` (made by `make_rei_atlas.py`) |
+| sonar.js | Terraria-style underground scanner (`wallTile` outlines and diagonal corners, progressive ore sweep, 7 Spelunker ore classes x 3 heights, chest/spawner/portal POIs, Metal Detector) |
 | slice.js | Terraria-style true-color side cross-section while crouching (legacy `cell()` kept for `sidemap.js`) |
 | sidemap.js | full side map in a form |
 | mobs.js | side-map sprites (`drawMobs`) and true-color E2 radar archetypes / 2x2 boss & megafauna emblems (`drawMobIcons`) |
