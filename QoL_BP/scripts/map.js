@@ -1,32 +1,43 @@
 import { world, system } from "@minecraft/server";
 import { getDeath, isPassThrough } from "./util.js";
-import { nearbyMobs, drawMobs } from "./mobs.js";
+import { getWaypoint } from "./config.js";
+import { nearbyMobs, drawMobIcons, countHostiles } from "./mobs.js";
 
-// The HUD map is always 1 block per cell, drawn at ONE text scale (RP font_scale_factor 0.4, label letter "b").
-// cfg.mapSize picks the minimap: Normal 41x23 or Large 61x33 cells (1.9.9: the old 15 / 21 / 27 detail levels are
-// gone). The Huge map (101x45, hud.js `HUGE`) is a separate activate-only mode. sidemap.js shows the whole world
-// height in the map settings form.
-export const MINI = [{ cols: 41, rows: 23, name: "Normal 41x23" }, { cols: 61, rows: 33, name: "Large 61x33" }];
+// Custom glyph atlas code points (QoL_RP/font/glyph_E1.png)
+export const PX = "\uE100";
+export const SPACER = "\uE101";
+export const ORE_UP = "\uE102";
+export const ORE_DN = "\uE103";
+export const GLYPH_CROSS = "\uE110";
+export const GLYPH_SPAWN = "\uE111";
+export const GLYPH_DEATH = "\uE112";
+export const GLYPH_WP = "\uE113";
+
+// Square Xaero-style minimap sizes (matching hud_gen.py variant codes c/m/l)
+export const MINI = [
+  { cols: 21, rows: 21, code: "c", name: "Compact 21x21" },
+  { cols: 29, rows: 29, code: "m", name: "Medium 29x29" },
+  { cols: 37, rows: 37, code: "l", name: "Large 37x37" },
+];
 export const miniView = (cfg) => MINI[cfg?.mapSize] ?? MINI[0];
 export const CORNERS = ["TL", "TR", "BL", "BR"];
 
-// Muted palette built from Bedrock's material colour codes (§h-§u) plus the darker classic codes.
-// [pattern, light shade, dark shade, category, flat-terrain-uses-dark]
+// 3-shade palette [bright, mid, dark] for crisp NW diagonal elevation shading
 const RULES = [
-  [/water|kelp|seagrass/, "§t", "§1", "water", true],
-  [/lava|magma/, "§4", "§m", "lava", false],
-  [/snow|ice/, "§i", "§7", "snow", false],
-  [/sand|suspicious/, "§h", "§n", "sand", false],
-  [/leaves|azalea|vine|lily|moss|fern|bush/, "§2", "§2", "forest", false],
-  [/grass|mycelium|podzol/, "§q", "§2", "grass", false],
-  [/_log|_wood|planks|mangrove_roots|bamboo/, "§n", "§j", "forest", false],
-  [/netherrack|crimson|warped|nylium|soul|basalt|blackstone|nether_brick|wart/, "§m", "§j", "nether", false],
-  [/end_stone|purpur|chorus/, "§h", "§8", "end", false],
-  [/terracotta|clay|mud|dirt|farmland|path/, "§n", "§j", "dirt", false],
-  [/deepslate|obsidian|bedrock|tuff/, "§8", "§j", "rock", false],
-  [/stone|cobble|andesite|diorite|granite|ore|gravel|calcite|dripstone/, "§7", "§8", "rock", false],
+  [/water|kelp|seagrass/, "§b", "§9", "§1", "water"],
+  [/lava|magma/, "§c", "§4", "§m", "lava"],
+  [/snow|ice/, "§f", "§i", "§7", "snow"],
+  [/sand|suspicious/, "§e", "§h", "§n", "sand"],
+  [/leaves|azalea|vine|lily|moss|fern|bush/, "§a", "§2", "§2", "forest"],
+  [/grass|mycelium|podzol/, "§a", "§q", "§2", "grass"],
+  [/_log|_wood|planks|mangrove_roots|bamboo/, "§g", "§n", "§j", "wood"],
+  [/netherrack|crimson|warped|nylium|soul|basalt|blackstone|nether_brick|wart/, "§c", "§m", "§j", "nether"],
+  [/end_stone|purpur|chorus/, "§f", "§h", "§8", "end"],
+  [/terracotta|clay|mud|dirt|farmland|path/, "§h", "§n", "§j", "dirt"],
+  [/deepslate|obsidian|bedrock|tuff/, "§7", "§8", "§j", "rock"],
+  [/stone|cobble|andesite|diorite|granite|ore|gravel|calcite|dripstone/, "§i", "§7", "§8", "rock"],
 ];
-const FALLBACK = ["§7", "§8", "rock", false];
+const FALLBACK = ["§i", "§7", "§8", "rock"];
 const colorCache = new Map();
 
 function rule(id) {
@@ -40,20 +51,15 @@ function rule(id) {
   return r;
 }
 
-
-// Top of the column as the player sees it. getTopmostBlock skips liquids, so on its own it reports the
-// seafloor; a liquid column is contiguous, so its real surface is found by galloping upward, then
-// bisecting (about 8 block reads instead of one per block of depth).
-// Water colour by depth in blocks: up to 3 = cyan (lightest), 4-6 = blue, 7+ = dark blue (darkest).
+// 4-tier water colour by depth
 export function waterShade(depth) {
-  return depth <= 3 ? "§b" : depth <= 6 ? "§9" : "§1";
+  return depth <= 2 ? "§b" : depth <= 4 ? "§s" : depth <= 7 ? "§9" : "§1";
 }
 
 function surface(dim, x, z) {
   try {
     let b = dim.getTopmostBlock({ x, z });
     if (!b) return null;
-    // Torches, rails, signs... read as air: draw what they stand on or hang beside instead.
     if (isPassThrough(b.typeId)) {
       for (let n = 0; n < 24; n++) {
         b = dim.getBlock({ x, y: b.y - 1, z });
@@ -63,9 +69,9 @@ function surface(dim, x, z) {
       if (b.isAir || b.isLiquid || isPassThrough(b.typeId)) return null;
     }
     const liquidAt = (y) => { try { return !!dim.getBlock({ x, y, z })?.isLiquid; } catch { return false; } };
-    if (b.isLiquid) return { id: b.typeId, y: b.y };
+    if (b.isLiquid) return { id: b.typeId, y: b.y, depth: 1 };
     if (!liquidAt(b.y + 1)) return { id: b.typeId, y: b.y };
-    let lo = b.y + 1; // known liquid
+    let lo = b.y + 1;
     let stride = 1;
     let hi = lo + stride;
     while (liquidAt(hi) && stride < 512) { lo = hi; stride *= 2; hi = lo + stride; }
@@ -78,7 +84,6 @@ function surface(dim, x, z) {
   } catch { return null; }
 }
 
-// Nether: the roof is bedrock, so the overworld-style view shows the floor around the player instead.
 function floorAt(dim, x, y, z) {
   try {
     for (let dy = 1; dy >= -6; dy--) {
@@ -89,13 +94,8 @@ function floorAt(dim, x, y, z) {
   return null;
 }
 
-// ---- Which view is active ------------------------------------------------------------------
-// Auto mode: sonar when you are COVERED, overworld map in the open. Covered = the Nether, or any solid block above
-// you that is not part of a tree (caves, mountains, houses, roofs, bridges). Leaves, logs, vines and other plants are
-// ignored (1.9.0: before, only rock and dirt counted, so buildings kept the overworld map). Switching needs the
-// new state to hold for DWELL ticks (counted from when it first appeared) so walking under an eave or a cave mouth does not flicker.
 const TREE = /leaves|_log$|_wood$|^log$|^log2$|_stem$|_hyphae$|vine|azalea|mangrove|bamboo|cactus|^kelp|seagrass|fungus|wart_block|shroomlight|^(short_|tall_)?grass$|^tallgrass$|^large_fern$|^fern$|^short_dry_grass$|^tall_dry_grass$|bush|flower|sapling|lily|cocoa|snow_layer|^web$|^cobweb$/;
-const ugState = new Map(); // playerId -> { on, since }
+const ugState = new Map();
 const DWELL = 20;
 
 function isUnderground(player) {
@@ -115,13 +115,12 @@ function isUnderground(player) {
   const now = system.currentTick;
   const st = ugState.get(player.id);
   if (!st) { ugState.set(player.id, { on: covered, cand: covered, since: now }); return covered; }
-  if (covered === st.on) st.cand = covered; // nothing to change
-  else if (st.cand !== covered) { st.cand = covered; st.since = now; } // a new state starts to hold
+  if (covered === st.on) st.cand = covered;
+  else if (st.cand !== covered) { st.cand = covered; st.since = now; }
   else if (now - st.since >= DWELL) { st.on = covered; }
   return st.on;
 }
 
-// cfg.mapView: 0 = auto, 1 = overworld map, 2 = sonar
 export function pickView(player, cfg) {
   if (cfg.mapView === 1) return "over";
   if (cfg.mapView === 2) return "sonar";
@@ -130,7 +129,6 @@ export function pickView(player, cfg) {
 
 export function mapForget(id) { ugState.delete(id); }
 
-// ---- Shared helpers ------------------------------------------------------------------------
 export function facing(player) {
   try {
     const yaw = ((player.getRotation().y % 360) + 360) % 360;
@@ -138,8 +136,21 @@ export function facing(player) {
   } catch { return "?"; }
 }
 
-// Joins a 2D array of colour-coded glyph cells into text, only emitting a colour code when it changes.
-function gridToText(grid) {
+export function facing8(player) {
+  try {
+    const yaw = ((player.getRotation().y % 360) + 360) % 360;
+    return ["S", "SW", "W", "NW", "N", "NE", "E", "SE"][Math.round(yaw / 45) % 8];
+  } catch { return "?"; }
+}
+
+export function arrowIndex(player) {
+  try {
+    const yaw = ((player.getRotation().y % 360) + 360) % 360;
+    return Math.round(yaw / 22.5) % 16;
+  } catch { return 0; }
+}
+
+export function gridToText(grid) {
   return grid.map((row) => {
     let out = "";
     let last = "";
@@ -151,9 +162,31 @@ function gridToText(grid) {
   }).join("\n");
 }
 
-function putMarker(grid, half, halfRows, px, pz, x, z, col, ch, clamp) {
-  let c = Math.round(x - px) + half;
-  let r = Math.round(z - pz) + halfRows;
+export function maskCircle(grid) {
+  const rows = grid.length, cols = grid[0]?.length ?? 0;
+  const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
+  const r2 = (Math.min(hc, hr) + 0.35) ** 2;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if ((c - hc) ** 2 + (r - hr) ** 2 > r2) grid[r][c] = ["§f", SPACER];
+    }
+  }
+  return grid;
+}
+
+function putMarker(grid, half, halfRows, px, pz, x, z, col, ch, clamp, circular = false) {
+  let dx = x - px, dz = z - pz;
+  if (circular) {
+    const maxR = Math.min(half, halfRows) - 0.6;
+    const dist = Math.hypot(dx, dz);
+    if (dist > maxR) {
+      if (!clamp) return;
+      dx = (dx / dist) * maxR;
+      dz = (dz / dist) * maxR;
+    }
+  }
+  let c = Math.round(dx) + half;
+  let r = Math.round(dz) + halfRows;
   const maxR = grid.length - 1, maxC = (grid[0]?.length ?? 1) - 1;
   if (c < 0 || r < 0 || c > maxC || r > maxR) {
     if (!clamp) return;
@@ -167,50 +200,50 @@ export function frame(header, grid, footer) {
   return `${header ? `${header}\n` : ""}${gridToText(grid)}${footer ? `\n${footer}` : ""}`;
 }
 
-// Coordinates line under the map; empty when the player turned map coordinates off.
 export function footerLine(px, py, pz, cfg) {
-  return cfg && cfg.mapCoords === false ? "" : `§8${px} ${py} ${pz}`;
+  return cfg && cfg.mapCoords === false ? "" : `§f${px}, ${py}, ${pz}`;
 }
 
-// ---- Player marker ---------------------------------------------------------------------------
-// Only ordinary █ cells are used, so the grid never changes width. Dots are bright red, or black on lava. cfg.mapPointer:
-//   0 none   - nothing drawn for the player
-//   1 simple - one dot on your own cell
-//   2 close  - your dot plus a second dot on the neighbouring cell you face (8 directions)
-//   3 far    - your dot plus a pointer on the map border, about 56 positions around the edge
-export const POINTER_MODES = ["No pointer", "Simple (one dot)", "Close (two dots, 8 directions)", "Far (edge pointer, fine aim)"];
-const DIRS = [[0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1], [1, 0], [1, 1]]; // [dx, dz], yaw 0 = south
-
-// Player dots are bright red; on lava (dark red) they turn black so they stay readable.
+export const POINTER_MODES = ["No pointer", "Crosshair", "Red arrow", "Red arrow + edge aim"];
 const LAVA_COLS = new Set(["§4", "§m"]);
 
 export function dot(grid, r, c) {
   const under = grid[r]?.[c];
   if (!under) return;
-  grid[r][c] = [LAVA_COLS.has(under[0]) ? "§0" : "§c", "█"];
+  grid[r][c] = [LAVA_COLS.has(under[0]) ? "§0" : "§c", PX];
 }
 
-// `half` = columns to the middle, `halfRows` = rows to the middle (equal on a square view).
-export function stampPlayer(grid, half, player, mode = 2, halfRows = half) {
-  if (mode <= 0) return;
+function stampEdgeAim(grid, half, player, halfRows, circular) {
   let yaw = 0;
   try { yaw = (((player.getRotation().y % 360) + 360) % 360); } catch {}
-  if (mode === 2) {
-    const [dx, dz] = DIRS[Math.round(yaw / 45) % 8];
-    dot(grid, halfRows + dz, half + dx);
-  } else if (mode >= 3) {
-    const rad = (yaw * Math.PI) / 180;
-    const dx = -Math.sin(rad), dz = Math.cos(rad);
+  const rad = (yaw * Math.PI) / 180;
+  const dx = -Math.sin(rad), dz = Math.cos(rad);
+  let r, c;
+  if (circular) {
+    const radLim = Math.min(half, halfRows) - 0.6;
+    c = Math.round(half + dx * radLim);
+    r = Math.round(halfRows + dz * radLim);
+  } else {
     const t = Math.min(half / Math.max(Math.abs(dx), 1e-6), halfRows / Math.max(Math.abs(dz), 1e-6));
-    dot(grid, Math.min(grid.length - 1, Math.max(0, Math.round(halfRows + dz * t))), Math.min((grid[0]?.length ?? 1) - 1, Math.max(0, Math.round(half + dx * t))));
+    c = Math.round(half + dx * t);
+    r = Math.round(halfRows + dz * t);
   }
-  dot(grid, halfRows, half);
+  c = Math.min((grid[0]?.length ?? 1) - 1, Math.max(0, c));
+  r = Math.min(grid.length - 1, Math.max(0, r));
+  grid[r][c] = ["§f", "\uE114"];
 }
 
-// ---- Overworld view ------------------------------------------------------------------------
-// Shaded top-down cells for a size x size grid, one block per cell: cell (c, r) is the block column at (x0 + c, z0 + r).
-// In the Nether it shows the floor around py.
-export function terrainGrid(dim, py, cols, rows, x0, z0) {
+export function stampPlayer(grid, half, player, mode = 2, halfRows = half, circular = false) {
+  if (mode <= 0) return;
+  if (mode === 1) {
+    if (grid[halfRows]?.[half]) grid[halfRows][half] = ["§f", GLYPH_CROSS];
+  } else if (mode >= 3) {
+    stampEdgeAim(grid, half, player, halfRows, circular);
+  }
+}
+
+// 3-shade NW diagonal elevation terrain grid
+export function terrainGrid(dim, py, cols, rows, x0, z0, glyph = PX) {
   const nether = dim.id === "minecraft:nether";
   const sample = (cx, cz) => (nether ? floorAt(dim, x0 + cx, py, z0 + cz) : surface(dim, x0 + cx, z0 + cz));
   const grid = [];
@@ -219,20 +252,27 @@ export function terrainGrid(dim, py, cols, rows, x0, z0) {
   for (let r = 0; r < rows; r++) {
     const row = [];
     const cur = [];
+    let west = sample(-1, r);
     for (let c = 0; c < cols; c++) {
       const s = sample(c, r);
       cur.push(s);
-      if (!s) { row.push(["§0", "█"]); continue; }
-      const [hi, lo, cat, flatLo] = rule(s.id);
-      if (cat === "water" && s.depth !== undefined) { row.push([waterShade(s.depth), "█"]); continue; }
-      let col;
-      if (nether) col = s.y > py ? lo : hi;
-      else {
-        const n = north[c];
-        const diff = n ? s.y - n.y : 0;
-        col = diff > 0 ? hi : diff < 0 ? lo : flatLo ? lo : hi;
+      if (!s) { row.push(["§0", glyph]); west = null; continue; }
+      const [hi, mid, lo, cat] = rule(s.id);
+      if (cat === "water" && s.depth !== undefined) {
+        row.push([waterShade(s.depth), glyph]);
+        west = s;
+        continue;
       }
-      row.push([col, "█"]);
+      let col;
+      if (nether) col = s.y > py + 1 ? lo : s.y < py - 1 ? hi : mid;
+      else {
+        const dn = north[c] ? s.y - north[c].y : 0;
+        const dw = west ? s.y - west.y : 0;
+        const slope = dn + dw;
+        col = slope > 0 ? hi : slope < 0 ? lo : mid;
+      }
+      row.push([col, glyph]);
+      west = s;
     }
     grid.push(row);
     north = cur;
@@ -240,47 +280,120 @@ export function terrainGrid(dim, py, cols, rows, x0, z0) {
   return grid;
 }
 
-// `view` = { cols, rows } (odd numbers); without it the minimap size from cfg.mapSize is used.
-export function renderTerrain(player, cfg, view) {
+function dimLabel(dimId) {
+  if (dimId === "minecraft:nether") return "§cNether";
+  if (dimId === "minecraft:the_end") return "§5End";
+  if (dimId === "qol:mars") return "§dMars";
+  if (dimId === "qol:zoo") return "§eZoo";
+  return "§aSurface";
+}
+
+function bearingText(px, pz, tx, tz) {
+  const dx = tx - px, dz = tz - pz;
+  const dist = Math.round(Math.hypot(dx, dz));
+  const deg = ((Math.atan2(-dx, dz) * 180) / Math.PI + 360) % 360;
+  const dir = ["S", "SW", "W", "NW", "N", "NE", "E", "SE"][Math.round(deg / 45) % 8];
+  return { dist, dir };
+}
+
+export function contextLines(player, cfg, modeLabel, hostileCount = 0) {
+  const px = Math.floor(player.location.x);
+  const py = Math.floor(player.location.y);
+  const pz = Math.floor(player.location.z);
+  const lines = [];
+  if (cfg?.mapCoords !== false) {
+    lines.push(`§f${px}, ${py}, ${pz}  §e${facing8(player)}`);
+  }
+  if (cfg?.mapContext !== false) {
+    const parts = [modeLabel || dimLabel(player.dimension?.id)];
+    if (hostileCount > 0) parts.push(`§c!${hostileCount}`);
+    const dimId = player.dimension?.id;
+    let marker = "";
+    let bestD = Infinity;
+    const death = getDeath(player);
+    if (cfg?.deathCoords && death && death.dim === dimId && deathFresh(death)) {
+      const b = bearingText(px, pz, death.x, death.z);
+      if (b.dist < bestD) { bestD = b.dist; marker = `§5☠ ${b.dist}m ${b.dir}`; }
+    }
+    const wp = getWaypoint(player);
+    if (wp && wp.dim === dimId) {
+      const b = bearingText(px, pz, wp.x, wp.z);
+      if (b.dist < bestD) { bestD = b.dist; marker = `§b★ ${b.dist}m ${b.dir}`; }
+    }
+    if (!marker && cfg?.mapSpawn) {
+      try {
+        const sp = player.getSpawnPoint();
+        if (sp && sp.dimension?.id === dimId) {
+          const b = bearingText(px, pz, sp.x, sp.z);
+          if (b.dist > 8) marker = `§d⌂ ${b.dist}m ${b.dir}`;
+        }
+      } catch {}
+    }
+    if (marker) parts.push(marker);
+    lines.push(parts.join("  "));
+  }
+  return lines.join("\n");
+}
+
+function drawWaypoints(grid, player, cfg, hc, hr, circular) {
+  const dim = player.dimension;
+  const px = Math.floor(player.location.x);
+  const pz = Math.floor(player.location.z);
+  if (cfg.mapSpawn) {
+    try {
+      const sp = player.getSpawnPoint();
+      if (sp && sp.dimension?.id === dim.id) putMarker(grid, hc, hr, px, pz, sp.x, sp.z, "§f", GLYPH_SPAWN, true, circular);
+    } catch {}
+  }
+  const wp = getWaypoint(player);
+  if (wp && wp.dim === dim.id) {
+    putMarker(grid, hc, hr, px, pz, wp.x, wp.z, "§f", GLYPH_WP, true, circular);
+  }
+  const death = getDeath(player);
+  if (cfg.deathCoords && death && death.dim === dim.id && deathFresh(death)) {
+    putMarker(grid, hc, hr, px, pz, death.x, death.z, "§f", GLYPH_DEATH, true, circular);
+  }
+}
+
+export function renderMapHud(player, cfg, view, shape = "circle") {
   const dim = player.dimension;
   const px = Math.floor(player.location.x);
   const py = Math.floor(player.location.y);
   const pz = Math.floor(player.location.z);
-  const nether = dim.id === "minecraft:nether";
   const { cols, rows } = view ?? miniView(cfg);
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
+  const circular = shape === "circle" && !view?.giant;
 
-  const grid = terrainGrid(dim, py, cols, rows, px - hc, pz - hr);
+  const grid = terrainGrid(dim, py, cols, rows, px - hc, pz - hr, PX);
+  if (circular) maskCircle(grid);
 
-  if (cfg.mapEntities) {
-    drawMobs(grid, nearbyMobs(player, Math.max(hc, hr) * 1.5), (e) => {
+  const mobs = nearbyMobs(player, Math.max(hc, hr) * 1.45);
+  const hostiles = countHostiles(mobs);
+  const entityStyle = cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1);
+  if (entityStyle > 0) {
+    drawMobIcons(grid, mobs, (e) => {
       const l = e.location;
       if (Math.abs(l.y - py) > 24) return null;
-      const cx = l.x - px + hc, cz = l.z - pz + hr; // centre in cell units: the sprite is its footprint, turned to where it faces
-      return cx < -3 || cz < -3 || cx > cols + 3 || cz > rows + 3 ? null : [cx, cz];
-    });
+      const cx = l.x - px + hc, cz = l.z - pz + hr;
+      return cx < -1 || cz < -1 || cx > cols + 1 || cz > rows + 1 ? null : [cx, cz];
+    }, { style: entityStyle, use2x2: cols >= 29 && rows >= 29, circular });
   }
 
-  // Current spawn point as a waypoint (sticks to the map edge when it is out of range).
-  if (cfg.mapSpawn) {
-    try {
-      const sp = player.getSpawnPoint();
-      if (sp && sp.dimension.id === dim.id) putMarker(grid, hc, hr, px, pz, sp.x, sp.z, "§d", "█", true);
-    } catch {}
-  }
+  drawWaypoints(grid, player, cfg, hc, hr, circular);
+  stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, circular);
+  if (circular) maskCircle(grid); // ensure no stray 2x2 corner pokes outside rim
 
-  // Death marker: gone after one in-game day (24000 ticks).
-  const death = getDeath(player);
-  if (cfg.deathCoords && death && death.dim === dim.id && deathFresh(death)) {
-    putMarker(grid, hc, hr, px, pz, death.x, death.z, "§5", "█", true);
-  }
-  stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr);
-
-  const label = nether ? "Floor" : "Overworld";
-  return frame("", grid, footerLine(px, py, pz, cfg)); // no header line since 1.9.12: the map sits at the top edge
+  return { gridText: gridToText(grid), hostiles, modeLabel: dimLabel(dim.id) };
 }
 
-// Top of a column ignoring trees, plants and small decorations (the first block a roof / the ground really is).
+export function renderTerrain(player, cfg, view) {
+  const { gridText } = renderMapHud(player, cfg, view, cfg?.mapShape === 1 ? "square" : "circle");
+  const px = Math.floor(player.location.x);
+  const py = Math.floor(player.location.y);
+  const pz = Math.floor(player.location.z);
+  return gridText + (cfg?.mapCoords === false ? "" : `\n§f${px}, ${py}, ${pz}`);
+}
+
 function solidTop(dim, x, z, minY) {
   try {
     let b = dim.getTopmostBlock({ x, z });
@@ -289,7 +402,6 @@ function solidTop(dim, x, z, minY) {
   } catch { return undefined; }
 }
 
-// Highest solid block (trees ignored) in a cols x rows area around the player; undefined if nothing is loaded.
 export function areaTop(player, cols, rows, minY) {
   const px = Math.floor(player.location.x), pz = Math.floor(player.location.z);
   let top;
@@ -300,8 +412,6 @@ export function areaTop(player, cols, rows, minY) {
   return top;
 }
 
-// Share (0..1) of the 21x21 columns around the player where someone standing at height y would be in the open (no
-// solid non-tree block 2+ above y). The auto map view uses the overworld map there, so above 0.7 a layer "is the surface".
 export function surfaceChance(player, y, minY) {
   const px = Math.floor(player.location.x), pz = Math.floor(player.location.z);
   let open = 0, n = 0;
@@ -315,7 +425,6 @@ export function surfaceChance(player, y, minY) {
 }
 
 const DAY_TICKS = 24000;
-// A death point older than one in-game day (or saved without a time by an old version) is not drawn.
 export function deathFresh(d) {
   try { return typeof d.at === "number" && world.getAbsoluteTime() - d.at < DAY_TICKS; } catch { return false; }
 }

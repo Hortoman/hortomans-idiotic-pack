@@ -5,7 +5,7 @@ import { openMenu, openMapMenu } from "./menu.js";
 //   standing still, look straight DOWN and press sneak -> open the settings menu
 //   standing still, look straight UP and press sneak   -> the Map page of the menu (minimap, giant map, sonar, full side map)
 const state = new Map();
-const PITCH = 85;
+const PITCH = 75;
 
 export function gestureTick(player, tick) {
   const cfg = getCfg(player);
@@ -16,7 +16,7 @@ export function gestureTick(player, tick) {
   if (!sneaking || was) return; // only act on the moment sneak turns on
 
   const v = player.getVelocity();
-  if (!player.isOnGround || Math.hypot(v.x, v.z) > 0.03) return;
+  if (!player.isOnGround || Math.hypot(v.x, v.z) > 0.08) return;
   const pitch = player.getRotation().x; // +90 straight down, -90 straight up
   if (pitch >= PITCH) {
     openMenu(player);

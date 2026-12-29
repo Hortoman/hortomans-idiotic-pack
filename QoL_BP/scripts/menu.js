@@ -1,12 +1,13 @@
-import { giveChain, SWORD, HILT } from "./chainsword.js";
-import { world, system } from "@minecraft/server";
+import * as Server from "@minecraft/server";
+const { world, system, ItemStack } = Server;
 import { ModalFormData, ActionFormData } from "@minecraft/server-ui";
-import { startEvent, EVENT_IDS, eventTitle, TEST_MOBS, spawnTestMob, eventShelved, eventNote, eventTimerLeft, eventTimerSkip } from "./events.js";
+import { giveChain, SWORD, HILT } from "./chainsword.js";
+import { startEvent, EVENT_IDS, eventTitle, spawnTestMob, spawnEntityById, eventShelved, eventNote, eventTimerLeft, eventTimerSkip } from "./events.js";
 import { DAILY, DAILY_IDS, WORLD_DAILY_IDS, FAITH_EVENTS, WEEKDAYS, dailyAllowed, setDailyAllowed, triggerDaily, todayLine } from "./days.js";
 import { CONCEPT_EVENTS, CONCEPT_MOBS } from "./concepts.js";
 import { giveAntItems } from "./ants.js";
 import { tellNearest, nestHere } from "./nests.js";
-import { getCfg, saveCfg } from "./config.js";
+import { getCfg, saveCfg, resetCfg, getWaypoint, setWaypoint } from "./config.js";
 import { MINI, POINTER_MODES, surfaceChance } from "./map.js";
 import { renderSide, heightRange } from "./sidemap.js";
 import { setMenuOpen } from "./hud.js";
@@ -20,345 +21,1058 @@ import { fireLaser } from "./lasers.js";
 import { giveSatanItem, DEAD_BAT, DARK_PACT } from "./satanist.js";
 import { warnOnce } from "./util.js";
 import { marsEnter, marsLeave, marsGo } from "./mars.js";
-import { zooEnter, zooLeave } from "./zoo.js";
+import { zooEnter, zooLeave, zooStatus, cancelZooBuild, runZooProbe } from "./zoo.js";
+import { showZooDiagnostics } from "./zoo_diag.js";
+import { ZOO } from "./zoo_data.js";
+import { SPAWN_FAMILIES, SPAWN_RATES, getSpawnCfg, saveSpawnCfg, nearbyEcosystem, spawnStats, clearDisabledWild } from "./spawns.js";
 
-// The menu is a tree of pages (1.9.0). A PAGE is a list of buttons (buttons sit at the top of the screen, which is
-// where the user wanted the controls); each button says what is inside it. A FORM holds the settings of one feature
-// and is short enough that its Submit button is on screen. An ACTION runs at once. Submitting a form saves it and
-// returns to the page it came from; the X closes everything. Look down + sneak opens the top page, look up + sneak
-// opens the Map page.
+// 6-pillar Control Center with Pack Menu item (qol:mod_menu), compass quick-map, clock,
+// toggleable gestures, slash commands (/qol:menu, /qol:map, /qol:zoo), scriptevents,
+// custom icons, playstyle presets, live world-spawn controls, and family-grouped Spawn Mobs.
+export const MENU_ITEM = "qol:mod_menu";
+const GOT_MENU_KEY = "qol:got_menu";
+
+const ICON = (name) => `textures/ui/menu/${name}`;
 const CORNER_NAMES = ["Top left", "Top right", "Bottom left", "Bottom right"];
 const MAX_BLOCKS = [16, 32, 64, 128, 256];
 const FILL_MAX = [64, 128, 256, 512];
-const VIEWS = ["Auto (sonar when covered, overworld map in the open)", "Overworld map", "Sonar"];
-const MOB_HP = ["Off", "HP bar", "HP bar + animal tags (Milk / Shear / Breed)"];
-const TREE_MODES = ["Off", "Fell the tree", "Fell + replant a sapling", "Fell + replant + clear the leaves"];
+const VIEWS = ["Auto (Sonar underground)", "Surface map", "Sonar"];
+const SHAPES = ["Circle (Xaero style)", "Square (Xaero style)"];
+const ENTITY_STYLES = ["Off", "Mob heads", "Dots"];
+const MOB_HP = ["Off", "HP bar", "HP bar + tags"];
+const TREE_MODES = ["Off", "Fell tree", "Fell + replant", "Fell + replant + leaves"];
+const RANDOM_IDS = EVENT_IDS.filter((id) => !eventShelved(id));
 
-// ---- Settings (fields). A field with get/set is a "virtual" setting that maps onto stored keys.
+// Known Tome portraits available in QoL_RP/textures/ui/tome/
+const TOME_ICONS = new Set([
+  "amblypygid", "anomalocaris", "ant_larva", "ant_queen", "baryonyx", "chupacabra",
+  "deinocheirus", "devils_horse", "elasmosaur", "frigatebird", "gigantoraptor", "hatzegopteryx",
+  "jaekelopterus", "kangaroo", "komodo", "maip", "mantis", "microraptor", "mixopterus",
+  "mosasaur", "pelican", "rock_troll", "saurophaganax", "scorpion", "seagull", "sharovipteryx",
+  "shrew", "soldier_ant", "solifuge", "spitter", "therizinosaurus", "tree_lurker", "trilobite",
+  "uropygid", "worker_ant",
+]);
+
+function mobIcon(id) {
+  const short = String(id ?? "").replace(/^qol:/, "");
+  if (short.startsWith("look_therizinosaurus_")) return "textures/ui/tome/therizinosaurus";
+  if (short.startsWith("look_baryonyx_")) return "textures/ui/tome/baryonyx";
+  if (short === "mantis_male") return "textures/ui/tome/mantis";
+  if (short.startsWith("alien_") || short.startsWith("astronaut_")) return ICON("mars");
+  if (TOME_ICONS.has(short)) return `textures/ui/tome/${short}`;
+  return ICON("mobs");
+}
+
+// ---- Dynamic Family / Class Grouping for ALL pack mobs (reads ZOO.mobs + chicken_jockey)
+export const MOB_FAMILIES = [
+  {
+    id: "kings",
+    title: "Kings & Icons",
+    sub: "Therizinosaurus, Baryonyx & look previews",
+    icon: "textures/ui/tome/therizinosaurus",
+    match: (s) => /^(therizinosaurus|baryonyx|look_therizinosaurus_|look_baryonyx_)/.test(s),
+  },
+  {
+    id: "megafauna",
+    title: "Megafauna",
+    sub: "Diprotodon, Megatherium, Palorchestes & kin",
+    icon: ICON("mobs"),
+    match: (s) => /(diprotodon|megatherium|palorchestes|thylacoleo|whollydooleya|echidna|pangolin)/.test(s),
+  },
+  {
+    id: "arthropods",
+    title: "Ants, Termites & Arthropods",
+    sub: "Ant colony, termites, mantis, scorpions & beetles",
+    icon: "textures/ui/tome/mantis",
+    match: (s) => /^(worker_ant|soldier_ant|ant_queen|ant_larva|mantis|mantis_male|scorpion|amblypygid|uropygid|solifuge|trilobite)|_(beetle|rhino|termite)|^(look_)?(beetle|rhino|termite)/.test(s),
+  },
+  {
+    id: "clawed",
+    title: "Clawed Beasts & Predators",
+    sub: "Dinosaurs, chupacabra, komodo, spitter & shrew",
+    icon: "textures/ui/tome/deinocheirus",
+    match: (s) => /^(deinocheirus|gigantoraptor|maip|saurophaganax|chupacabra|komodo|spitter|shrew)$/.test(s),
+  },
+  {
+    id: "sea",
+    title: "Sea & Swamp",
+    sub: "Mosasaurs, elasmosaurs & aquatic predators",
+    icon: "textures/ui/tome/mosasaur",
+    match: (s) => /^(mosasaur|elasmosaur|anomalocaris|jaekelopterus|mixopterus|devils_horse)$/.test(s),
+  },
+  {
+    id: "sky",
+    title: "Sky & Gliders",
+    sub: "Pterosaurs, cargo birds & forest gliders",
+    icon: "textures/ui/tome/hatzegopteryx",
+    match: (s) => /^(hatzegopteryx|pelican|frigatebird|seagull|microraptor|sharovipteryx)$/.test(s),
+  },
+  {
+    id: "mars",
+    title: "Mars & Aliens",
+    sub: "Aliens & astronauts",
+    icon: ICON("mars"),
+    match: (s) => /^(alien_|astronaut_)/.test(s),
+  },
+  {
+    id: "misc",
+    title: "Lurkers, Marsupials & Misc",
+    sub: "Kangaroo, lurkers, trolls, idiots & others",
+    icon: "textures/ui/tome/kangaroo",
+    match: () => true,
+  },
+];
+
+function mobSubtitle(m, short) {
+  if (m.customSub) return m.customSub;
+  if (short.startsWith("look_")) return `§eLook preview · ${m.large ? "Large" : "Small"}`;
+  const tags = [];
+  if (short === "therizinosaurus" || short === "baryonyx") tags.push("§6Icon");
+  else if (short === "mantis" || short === "scorpion") tags.push("§dStar");
+  tags.push(m.large ? "Large" : "Small");
+  tags.push(m.water ? "§bWater" : "Land");
+  return tags.join(" · ");
+}
+
+export function groupedMobs(mobs = ZOO.mobs) {
+  const buckets = new Map(MOB_FAMILIES.map((f) => [f.id, []]));
+  const all = [
+    ...mobs.map((m) => ({
+      id: m.id,
+      short: m.id.replace(/^qol:/, ""),
+      title: m.name,
+      sub: mobSubtitle(m, m.id.replace(/^qol:/, "")),
+      icon: mobIcon(m.id),
+      spawn: (p) => spawnEntityById(p, m.id),
+    })),
+    {
+      id: "chicken_jockey",
+      short: "chicken_jockey",
+      title: "Chicken Jockey",
+      sub: "§eEvent mob · Vanilla baby zombie + chicken",
+      icon: ICON("events"),
+      spawn: (p) => spawnTestMob(p, "jockey"),
+    },
+  ];
+  for (const item of all) {
+    const fam = MOB_FAMILIES.find((f) => f.match(item.short)) ?? MOB_FAMILIES[MOB_FAMILIES.length - 1];
+    buckets.get(fam.id).push(item);
+  }
+  return MOB_FAMILIES.map((f) => ({ ...f, items: buckets.get(f.id) }));
+}
+
+// ---- Playstyle Presets (apply to Player cfg + clearly marked [World] spawn state)
+const PROFILE_LABEL = {
+  ecosystem: "Ecosystem Explorer",
+  clean: "Clean QoL",
+  full: "Full Pack",
+  minimal: "Minimal",
+};
+
+function allEventsMap(off) {
+  const m = {};
+  if (off) { for (const id of RANDOM_IDS) m[id] = true; }
+  return m;
+}
+
+export function applyProfile(player, id) {
+  if (!PROFILE_LABEL[id]) return { ok: false, reason: "Unknown profile" };
+  const cfg = getCfg(player);
+  const wasNight = cfg.nightVision;
+  if (id === "full") {
+    Object.assign(cfg, {
+      minimap: true, mapCoords: true, mapContext: true, mapSpawn: true, mapSlice: true,
+      nightVision: true, mobHp: 2, treeCap: true, leafDecay: true, replant: true, veinMiner: true,
+      cropHarvest: true, stalkHarvest: true, autoTool: true, autoCrossbow: true, autoRefill: true,
+      fillMode: true, deathCoords: true, deathTrail: true, durabilityWarn: true, gestures: true,
+      schizo: true, creeperLeap: true, faith: true, idiotMeter: true, eventTimer: true,
+      eventOff: allEventsMap(false), profile: "full",
+    });
+    saveSpawnCfg({ enabled: true, rate: 2, off: {} });
+  } else if (id === "ecosystem") {
+    Object.assign(cfg, {
+      minimap: true, mapCoords: true, mapContext: true, mapSpawn: true, mapSlice: true,
+      nightVision: true, mobHp: 2, treeCap: true, leafDecay: true, replant: true, veinMiner: true,
+      cropHarvest: true, stalkHarvest: true, autoTool: true, autoCrossbow: true, autoRefill: true,
+      fillMode: false, deathCoords: true, deathTrail: true, durabilityWarn: true, gestures: true,
+      schizo: false, creeperLeap: false, faith: false, idiotMeter: false, eventTimer: false,
+      eventOff: allEventsMap(true), profile: "ecosystem",
+    });
+    saveSpawnCfg({ enabled: true, rate: 2, off: {} });
+  } else if (id === "clean") {
+    Object.assign(cfg, {
+      minimap: true, mapCoords: true, mapContext: true, mapSpawn: true, mapSlice: true,
+      nightVision: true, mobHp: 2, treeCap: true, leafDecay: true, replant: true, veinMiner: true,
+      cropHarvest: true, stalkHarvest: true, autoTool: true, autoCrossbow: true, autoRefill: true,
+      fillMode: true, deathCoords: true, deathTrail: true, durabilityWarn: true, gestures: true,
+      schizo: false, creeperLeap: false, faith: false, idiotMeter: false, eventTimer: false,
+      eventOff: allEventsMap(true), profile: "clean",
+    });
+    saveSpawnCfg({ enabled: false, rate: 2, off: {} });
+  } else {
+    Object.assign(cfg, {
+      minimap: false, giantMap: false, giantLayer: null, nightVision: false, mobHp: 0,
+      treeCap: false, veinMiner: false, fillMode: false, autoTool: false, autoCrossbow: false,
+      autoRefill: false, cropHarvest: false, stalkHarvest: false, chestSneak: false,
+      deathCoords: true, deathTrail: false, durabilityWarn: false, gestures: true,
+      schizo: false, creeperLeap: false, faith: false, idiotMeter: false, eventTimer: false,
+      eventOff: allEventsMap(true), profile: "minimal",
+    });
+    saveSpawnCfg({ enabled: false, rate: 2, off: {} });
+  }
+  saveCfg(player);
+  if (wasNight && !cfg.nightVision) { try { player.removeEffect?.("night_vision"); } catch {} }
+  try { player.onScreenDisplay.setActionBar(`§aProfile applied: §f${PROFILE_LABEL[id]}`); } catch {}
+  return { ok: true, id, label: PROFILE_LABEL[id] };
+}
+
+function chaosIsOn(cfg) {
+  const anyEventOn = RANDOM_IDS.some((id) => !cfg.eventOff?.[id]);
+  return Boolean(anyEventOn || cfg.schizo || cfg.creeperLeap || cfg.idiotMeter);
+}
+
+function toggleChaosMaster(player, cfg) {
+  const turnOn = !chaosIsOn(cfg);
+  cfg.schizo = turnOn;
+  cfg.creeperLeap = turnOn;
+  cfg.idiotMeter = turnOn;
+  cfg.eventTimer = turnOn;
+  cfg.eventOff = allEventsMap(!turnOn);
+  saveCfg(player);
+  try { player.onScreenDisplay.setActionBar(turnOn ? "§aRandom Events & Chaos ON" : "§7Random Events & Chaos OFF"); } catch {}
+}
+
+// ---- Settings fields (concise, scannable labels for Android)
+const hdr = (text) => ({ t: "header", l: text });
+const lbl = (text) => ({ t: "label", l: text });
+const div = () => ({ t: "divider" });
+
 const F = {
-  autoTool: { k: "autoTool", t: "toggle", l: "§eAuto tool§r - the best hotbar tool when you start mining a block, the best sword / axe when you hit a mob, and back to the slot you were on when you stop (works in creative too)" },
-  autoCrossbow: { k: "autoCrossbow", t: "toggle", l: "§eCrossbow swap§r - after you fire a crossbow, swap in another loaded one from your bar, then your inventory" },
+  autoTool: { k: "autoTool", t: "toggle", l: "§eAuto tool§r (best hotbar tool / weapon)" },
+  autoCrossbow: { k: "autoCrossbow", t: "toggle", l: "§eCrossbow swap§r (auto-swap loaded)" },
   tree: { k: "_tree", t: "choice", l: "§2Tree capitator§r (axe)", opts: TREE_MODES,
     get: (c) => (!c.treeCap ? 0 : c.replant ? (c.leafDecay ? 3 : 2) : 1),
     set: (c, i) => { c.treeCap = i > 0; c.replant = i >= 2; c.leafDecay = i === 3; } },
-  veinMiner: { k: "veinMiner", t: "toggle", l: "§6Vein miner§r - mine the whole ore vein with a pickaxe" },
-  maxBlocks: { k: "maxBlocks", t: "choice", l: "Max blocks per tree / vein", opts: MAX_BLOCKS.map(String), get: (c) => Math.max(0, MAX_BLOCKS.indexOf(c.maxBlocks)), set: (c, i) => { c.maxBlocks = MAX_BLOCKS[i]; } },
-  sneakToActivate: { k: "sneakToActivate", t: "toggle", l: "Only while sneaking" },
-  dropsToPlayer: { k: "dropsToPlayer", t: "toggle", l: "Send tree, vein and stalk drops straight to me" },
-  fillMode: { k: "fillMode", t: "toggle", l: "§dArea tools§r - crouch to mark a box with two corners, a third click confirms. Fill: place a block. Tunnel: break with any tool. Till: hoe. Plant: place a seed on farmland. Path: shovel. Strip: axe. Uses your blocks, seeds and tool durability; turn off for sneak-bridging" },
+  veinMiner: { k: "veinMiner", t: "toggle", l: "§6Vein miner§r (pickaxe)" },
+  maxBlocks: { k: "maxBlocks", t: "choice", l: "Max blocks per job", opts: MAX_BLOCKS.map(String), get: (c) => Math.max(0, MAX_BLOCKS.indexOf(c.maxBlocks)), set: (c, i) => { c.maxBlocks = MAX_BLOCKS[i]; } },
+  sneakToActivate: { k: "sneakToActivate", t: "toggle", l: "Require sneak for tree / vein" },
+  dropsToPlayer: { k: "dropsToPlayer", t: "toggle", l: "Send drops straight to inventory" },
+  fillMode: { k: "fillMode", t: "toggle", l: "§dArea tools§r (crouch-mark 2 corners)" },
   fillMax: { k: "fillMax", t: "choice", l: "Max blocks per area job", opts: FILL_MAX.map(String), get: (c) => Math.max(0, FILL_MAX.indexOf(c.fillMax)), set: (c, i) => { c.fillMax = FILL_MAX[i]; } },
-  cropHarvest: { k: "cropHarvest", t: "toggle", l: "§aCrops§r - right-click a ripe crop to harvest and replant it" },
-  stalkHarvest: { k: "stalkHarvest", t: "toggle", l: "§aStalks§r - left-click cane / cactus / bamboo / kelp to harvest all but the base" },
-  autoRefill: { k: "autoRefill", t: "toggle", l: "§eAuto refill§r - new stack when blocks, food or a tool run out, new armor piece when one breaks (food falls back to your largest good stack)" },
-  chestSneak: { k: "chestSneak", t: "toggle", l: "Sneak + empty hand on a chest dumps the items it already holds into it instead of opening it" },
-  mobHp: { k: "mobHp", t: "choice", l: "§cMob HP§r - bar above the mob you hit (or look at)", opts: MOB_HP },
-  minimap: { k: "minimap", t: "toggle", l: "§bMinimap§r on" },
-  mapView: { k: "mapView", t: "choice", l: "Map view", opts: VIEWS },
-  mapSize: { k: "mapSize", t: "choice", l: "Minimap size in cells (same cell size either way). Pick the one that fits your screen", opts: MINI.map((m) => m.name) },
-  mapCorner: { k: "mapCorner", t: "choice", l: "Position on screen", opts: CORNER_NAMES },
-  mapSlice: { k: "mapSlice", t: "toggle", l: "Side view while you crouch (a vertical slice in front of you; uncrouch returns to your selected view)" },
-  mapPointer: { k: "mapPointer", t: "choice", l: "Player indicator", opts: POINTER_MODES },
-  mapCoords: { k: "mapCoords", t: "toggle", l: "Coordinates under the map" },
-  mapSpawn: { k: "mapSpawn", t: "toggle", l: "Spawn point waypoint (overworld map)" },
-  mapEntities: { k: "mapEntities", t: "toggle", l: "Mobs and players on the maps, drawn at their size (hostile red, animals yellow, players cyan)" },
-  deathTrail: { k: "deathTrail", t: "toggle", l: "Death trail - after you respawn, particles lead along the shortest walkable path through open air (no digging) to where you died, until you reach it or one in-game day passes" },
-  deathCoords: { k: "deathCoords", t: "toggle", l: "Death coordinates in chat + a death marker on the map (the marker disappears after one in-game day)" },
-  sonarHazards: { k: "sonarHazards", t: "toggle", l: "Hazards - lava / water / voids in floor, body, head and ceiling" },
-  oreArrows: { k: "oreArrows", t: "toggle", l: "Ore depth marks (sonar and side maps) - full block = in the 4 layers around you, upper half = above them, lower half = below them (off: every ore a full block)" },
-  sonarPing: { k: "sonarPing", t: "toggle", l: "Sonar ping - uncrouching on the sonar sweeps single layers from the top down: a crouch up to 0.5 s pings the 25 layers around you, one of 0.5 to 2 s every layer to the bottom of the world (about a minute on the huge map; opening a menu stops that one), a longer crouch does not ping" },
+  cropHarvest: { k: "cropHarvest", t: "toggle", l: "§aRight-click crops§r (harvest + replant)" },
+  stalkHarvest: { k: "stalkHarvest", t: "toggle", l: "§aBreak stalks§r (cane, bamboo, kelp)" },
+  autoRefill: { k: "autoRefill", t: "toggle", l: "§eAuto refill§r (blocks, food, tools, armor)" },
+  chestSneak: { k: "chestSneak", t: "toggle", l: "Sneak + empty hand dumps into chest" },
+  mobHp: { k: "mobHp", t: "choice", l: "§cMob HP bar", opts: MOB_HP },
+  minimap: { k: "minimap", t: "toggle", l: "§bMinimap enabled" },
+  mapShape: { k: "mapShape", t: "choice", l: "Shape", opts: SHAPES },
+  mapSize: { k: "mapSize", t: "choice", l: "Size", opts: MINI.map((m) => m.name) },
+  mapCorner: { k: "mapCorner", t: "choice", l: "Screen corner", opts: CORNER_NAMES },
+  mapView: { k: "mapView", t: "choice", l: "View mode", opts: VIEWS },
+  mapEntityStyle: { k: "mapEntityStyle", t: "choice", l: "Entities style", opts: ENTITY_STYLES },
+  mapPointer: { k: "mapPointer", t: "choice", l: "Player pointer", opts: POINTER_MODES },
+  mapCoords: { k: "mapCoords", t: "toggle", l: "Coordinates + compass direction" },
+  mapContext: { k: "mapContext", t: "toggle", l: "Context line (mode, threats, distance)" },
+  mapSlice: { k: "mapSlice", t: "toggle", l: "Side slice while crouching" },
+  mapSpawn: { k: "mapSpawn", t: "toggle", l: "Spawn point marker" },
+  deathCoords: { k: "deathCoords", t: "toggle", l: "Death marker & chat coordinates" },
+  deathTrail: { k: "deathTrail", t: "toggle", l: "Death trail particles" },
+  sonarHazards: { k: "sonarHazards", t: "toggle", l: "Sonar hazards (lava / water / drops)" },
+  oreArrows: { k: "oreArrows", t: "toggle", l: "Ore depth marks (above / below)" },
+  sonarPing: { k: "sonarPing", t: "toggle", l: "Sonar sweep on uncrouch" },
   durabilityWarn: { k: "durabilityWarn", t: "toggle", l: "Low durability warning" },
   nightVision: { k: "nightVision", t: "toggle", l: "Night vision (fullbright)" },
-  gestures: { k: "gestures", t: "toggle", l: "Look-and-sneak shortcuts (look down + sneak = this menu, look up + sneak = the Map page)" },
+  gestures: { k: "gestures", t: "toggle", l: "Look + sneak gestures (down=Menu, up=Map)" },
   idiotMeter: { k: "idiotMeter", t: "toggle", l: "Idiot meter" },
-  eventTimer: { k: "eventTimer", t: "toggle", l: "Random event countdown under the idiot meter (top right)" },
-  faith: { k: "faith", t: "toggle", l: "Religion system (BETA, untested: faiths, circumcision, the weekly religion days and their buffs and rules; off = everybody is a plain player)" },
-  schizo: { k: "schizo", t: "toggle", l: "Schizophrenia: a monster that leaves your view for a moment may vanish, and the screen flashes white when you look back where it stood" },
-  creeperLeap: { k: "creeperLeap", t: "toggle", l: "Creeper leap: a creeper that has you as its target and sees you above it jumps like a firework rocket and blows up at your height" },
+  eventTimer: { k: "eventTimer", t: "toggle", l: "Event countdown under meter" },
+  faith: { k: "faith", t: "toggle", l: "Religion system (BETA)" },
+  schizo: { k: "schizo", t: "toggle", l: "Schizophrenia (vanishing mobs + flash)" },
+  creeperLeap: { k: "creeperLeap", t: "toggle", l: "Jumping creepers" },
 };
 
-const page = (title, sub, items) => ({ kind: "page", title, sub, items });
-// `opts.submit` = Submit button text, `opts.then(player, cfg)` runs after saving ("close" closes the menus).
-const form = (title, sub, fields, opts = {}) => ({ kind: "form", title, sub, fields, ...opts });
-const action = (title, sub, run) => ({ kind: "action", title, sub, run });
-// An unreleased event or mob: shown after the real options as a grayed line that does nothing (see concepts.js).
-const soon = (name) => ({ kind: "soon", title: name, sub: "coming soon" });
+// ---- Helpers
+const page = (title, sub, icon, items, body = "") => ({ kind: "page", title, sub, icon, items, body });
+const form = (title, sub, icon, fields, opts = {}) => ({ kind: "form", title, sub, icon, fields, ...opts });
+const action = (title, sub, icon, run) => ({ kind: "action", title, sub, icon, run });
+const text = (x, cfg, player) => (typeof x === "function" ? x(cfg, player) : x);
+const current = (f, cfg) => (f.get ? f.get(cfg) : cfg[f.k]);
 
-// ---- Actions
-// Opening ANY menu closes the giant map (and a pinned layer); it only comes back through this button or a layer scan.
+// Keep menuOpen continuously true across sub-page transitions (zero HUD flicker)
+const activeMenus = new Set();
+function enterMenuMode(id) {
+  if (!activeMenus.has(id)) {
+    activeMenus.add(id);
+    setMenuOpen(id, true);
+  }
+}
+function leaveMenuMode(id) {
+  if (activeMenus.delete(id)) setMenuOpen(id, false);
+}
+
 function closeGiant(player) {
   const cfg = getCfg(player);
-  if (cfg.giantMap || cfg.giantLayer != null) { cfg.giantMap = false; cfg.giantLayer = null; saveCfg(player); }
+  if (cfg.giantMap || cfg.giantLayer != null) {
+    cfg.giantMap = false;
+    cfg.giantLayer = null;
+    saveCfg(player);
+  }
 }
 
 function openGiant(player, cfg) {
   cfg.giantMap = true;
-  cfg.giantLayer = null; // the automatic view (sonar when covered, overworld map in the open)
+  cfg.giantLayer = null;
   saveCfg(player);
-  player.onScreenDisplay.setActionBar("§bHuge map on §7(it closes when you open any menu)");
-  return "close"; // close the menus so the map is visible
+  try { player.onScreenDisplay.setActionBar("§bHuge map ON §7(closes when opening any menu)"); } catch {}
+  return "close";
 }
 
-// The side map is one text label, so a row of it cannot be tapped. Instead the form has a layer slider under the map; its
-// Submit button turns that layer into a pinned giant scanner map (or the surface map when the layer is mostly open sky:
-// more than 70% of the 21x21 columns around you have nothing solid above that height, i.e. the auto view would show the
-// overworld map there). The X just closes the map.
 function showSideMap(player, back) {
   const cfg = getCfg(player);
   let side;
-  try { side = renderSide(player, cfg); } catch (e) { warnOnce("sidemap", e); side = "§cThe side map failed to draw."; }
+  try { side = renderSide(player, cfg); } catch (e) { warnOnce("sidemap", e); side = "§cSide map failed to draw."; }
   const [minY, maxY] = heightRange(player.dimension);
   const py = Math.floor(player.location.y);
   const f = new ModalFormData().title("Full side map");
-  // This form version has no text element, so the map is the label of a one-option dropdown.
-  f.dropdown(side, ["Full side profile (reopen to refresh)"], { defaultValueIndex: 0 });
-  f.slider(`Layer to scan as the huge map (y). You are at y${py}; the map above runs from y${maxY - 1} (top) to y${minY} (bottom). Layers that are mostly open sky open the surface map`, minY, maxY - 1, { valueStep: 1, defaultValue: Math.min(maxY - 1, Math.max(minY, py)) });
+  if (typeof f.label === "function") f.label(side);
+  else f.dropdown(side, ["Full side profile (reopen to refresh)"], { defaultValueIndex: 0 });
+  const sliderLabel = `Layer y to scan (${minY}..${maxY - 1}, you y${py})`;
+  f.slider(sliderLabel, minY, maxY - 1, { valueStep: 1, defaultValue: Math.min(maxY - 1, Math.max(minY, py)) });
   try { f.submitButton("Open layer scan"); } catch {}
   present(player, f, (res) => {
-    if (res.canceled) return;
-    const y = Number(res.formValues?.[1]);
-    if (!Number.isFinite(y)) return;
+    if (res.canceled) { system.runTimeout(back, 1); return; }
+    const valIdx = typeof f.label === "function" ? 0 : 1;
+    const y = Number(res.formValues?.[valIdx] ?? res.formValues?.[1]);
+    if (!Number.isFinite(y)) { system.runTimeout(back, 1); return; }
     let chance = 0;
     try { chance = surfaceChance(player, y, minY); } catch (e) { warnOnce("surface-chance", e); }
     cfg.giantMap = true;
     cfg.giantLayer = chance > 0.7 ? "surface" : y;
     saveCfg(player);
-    player.onScreenDisplay.setActionBar(cfg.giantLayer === "surface" ? `§bHuge surface map §7(y${y} is ${Math.round(chance * 100)}% open sky)` : `§bHuge layer scan y${y} §7(open any menu to close it)`);
-  });
+    try { player.onScreenDisplay.setActionBar(cfg.giantLayer === "surface" ? `§bHuge surface map §7(y${y})` : `§bHuge layer scan y${y}`); } catch {}
+    leaveMenuMode(player.id);
+  }, 0, true);
 }
 
-// ---- The tree
-const MAP_PAGE = page("Map", "Minimap, huge map, markers, sonar, side map", [
-  form("Minimap", "View, size, corner, pointer, coordinates", [F.minimap, F.mapView, F.mapSize, F.mapCorner, F.mapSlice, F.mapPointer, F.mapCoords]),
-  action("Huge map", "101x45 cells; closes when you open a menu", openGiant),
-  action("Full side map", "Whole world height, 21 wide; scan a layer as the huge map", (player, cfg, back) => { showSideMap(player, back); return "async"; }),
-  form("Markers & mobs", "Spawn point, mobs, death marker and trail", [F.mapSpawn, F.mapEntities, F.deathCoords, F.deathTrail]),
-  form("Sonar", "Hazards, ore depth marks, ping", [F.sonarHazards, F.oreArrows, F.sonarPing]),
-]);
+function mapStatusText(cfg) {
+  if (!cfg.minimap) return "§cOFF";
+  const shape = cfg.mapShape === 1 ? "Square" : "Circle";
+  const sz = MINI[cfg.mapSize]?.name?.split(" ")[1] ?? "21x21";
+  const ent = ENTITY_STYLES[cfg.mapEntityStyle ?? 1] ?? "Heads";
+  return `§aON · ${shape} · ${sz} · ${ent}`;
+}
 
-// Spawning or triggering closes the menus so you can see it.
-const spawnAction = (m) => action(m.title, m.sub, (player) => { try { spawnTestMob(player, m.id); } catch (e) { warnOnce("mob-spawn", e); } return "close"; });
+function spawnStatusText() {
+  const sc = getSpawnCfg();
+  if (!sc.enabled) return "§cOFF";
+  const active = SPAWN_FAMILIES.filter((f) => !sc.off[f.id]).length;
+  return `§aON · ${active}/${SPAWN_FAMILIES.length} fam · ${SPAWN_RATES[sc.rate]}`;
+}
 
-// 2.12.0 (owner 2026-12-23: the main menu is split "between options (with all feature toggles listed by our current menu types) and cheats (where all our debug
-// switches are that trigger events, religion changed and mob spawns)"). OPTIONS holds switches and settings, CHEATS holds everything that only exists to try things.
-const RANDOM_IDS = EVENT_IDS.filter((id) => !eventShelved(id));
-const allowField = (id) => ({ k: "_ev_" + id, t: "toggle", l: `§e${eventTitle(id)}§r may start by itself`, get: (c) => !c.eventOff?.[id], set: (c, on) => { c.eventOff = { ...c.eventOff, [id]: !on }; } });
-const dayField = (id) => ({ k: "_day_" + id, t: "toggle", l: `§e${DAILY[id].title}§r (${WEEKDAYS[DAILY[id].weekday]}s, for the whole world): ${DAILY[id].note}`, get: () => dailyAllowed(id), set: (c, on) => { setDailyAllowed(id, on); } });
-const info = (title, sub) => action(title, sub, () => {});   // a line to read; tapping it changes nothing
+function zooStatusText() {
+  const s = zooStatus();
+  if (s.building) return "§eBuilding...";
+  if (s.built && s.pending > 0) return `§bStreaming (${s.pending} left)`;
+  if (s.built) return "§aReady";
+  if (s.lastDiag?.ok === false && s.lastDiag.stage !== "none") return `§cFail: ${s.lastDiag.stage}`;
+  return "§eNeeds build";
+}
+
+function toggleMinimap(player, cfg) {
+  cfg.minimap = !cfg.minimap;
+  saveCfg(player);
+  try { player.onScreenDisplay.setActionBar(cfg.minimap ? "§aMinimap ON" : "§7Minimap OFF"); } catch {}
+}
+
+function giveMenuItem(player) {
+  try {
+    const c = player.getComponent("minecraft:inventory")?.container;
+    if (!c) return false;
+    c.addItem(new ItemStack(MENU_ITEM, 1));
+    player.sendMessage("§aYou got the Pack Menu item.");
+    return true;
+  } catch (e) { warnOnce("give-menu-item", e); return false; }
+}
+
+function toggleWaypoint(player) {
+  const wp = getWaypoint(player);
+  if (wp) { setWaypoint(player, null); try { player.sendMessage("§7Waypoint cleared."); } catch {} }
+  else {
+    const saved = setWaypoint(player, { name: "Pin", dim: player.dimension?.id, x: player.location.x, y: player.location.y, z: player.location.z });
+    try { player.sendMessage(saved ? `§bWaypoint set at ${saved.x}, ${saved.y}, ${saved.z}.` : "§cCould not save waypoint."); } catch {}
+  }
+}
+
+// ---- Pillar 1: Quick Control & Profiles
+function buildQuickPage() {
+  const profileBtn = (id, sub) => action(
+    (cfg) => `${cfg.profile === id ? "§a● " : ""}${PROFILE_LABEL[id]}`,
+    sub,
+    ICON("quick"),
+    (player) => { applyProfile(player, id); },
+  );
+  return page(
+    "Quick Control & Profiles",
+    (cfg) => `Active preset: ${PROFILE_LABEL[cfg.profile] ?? "Custom"}`,
+    ICON("quick"),
+    [
+      profileBtn("ecosystem", "QoL + Minimap + [World] Spawns, Chaos OFF"),
+      profileBtn("clean", "Pure QoL + Minimap, Spawns & Chaos OFF"),
+      profileBtn("full", "Everything ON including [World] Spawns & Chaos"),
+      profileBtn("minimal", "Minimal HUD, manual tools, Spawns & Chaos OFF"),
+      action((cfg) => `Minimap: ${cfg.minimap ? "§aON" : "§cOFF"} → Flip`, "Player setting", (cfg) => ICON(cfg.minimap ? "toggle_on" : "toggle_off"), toggleMinimap),
+      action((cfg) => `Night Vision: ${cfg.nightVision ? "§aON" : "§cOFF"} → Flip`, "Player fullbright", (cfg) => ICON(cfg.nightVision ? "toggle_on" : "toggle_off"), (player, cfg) => {
+        cfg.nightVision = !cfg.nightVision;
+        saveCfg(player);
+        if (!cfg.nightVision) { try { player.removeEffect?.("night_vision"); } catch {} }
+        try { player.onScreenDisplay.setActionBar(cfg.nightVision ? "§aNight vision ON" : "§7Night vision OFF"); } catch {}
+      }),
+      action((cfg) => `Area Tools: ${cfg.fillMode ? "§aON" : "§cOFF"} → Flip`, "Player box fill/tunnel/till", (cfg) => ICON(cfg.fillMode ? "toggle_on" : "toggle_off"), (player, cfg) => {
+        cfg.fillMode = !cfg.fillMode;
+        saveCfg(player);
+        try { player.onScreenDisplay.setActionBar(cfg.fillMode ? "§aArea tools ON" : "§7Area tools OFF"); } catch {}
+      }),
+      action(() => `Overworld Spawns [World]: ${getSpawnCfg().enabled ? "§aON" : "§cOFF"} → Flip`, "Affects all players in Overworld", () => ICON(getSpawnCfg().enabled ? "toggle_on" : "toggle_off"), (player) => {
+        const sc = getSpawnCfg();
+        sc.enabled = !sc.enabled;
+        saveSpawnCfg(sc);
+        try { player.onScreenDisplay.setActionBar(sc.enabled ? "§aWorld Overworld spawns ON" : "§7World Overworld spawns OFF"); } catch {}
+      }),
+      action((cfg) => `Events & Chaos: ${chaosIsOn(cfg) ? "§aON" : "§cOFF"} → Flip`, "Player random events, schizo, creepers, idiot meter", (cfg) => ICON(chaosIsOn(cfg) ? "toggle_on" : "toggle_off"), toggleChaosMaster),
+      action("Sort inventory", "Organize items now", ICON("inventory"), (player) => {
+        try { sortInventory(player); player.sendMessage("§aInventory sorted."); } catch (e) { warnOnce("sort", e); }
+      }),
+      action("Dump to nearby chests", "Move matching items", ICON("inventory"), (player) => {
+        try { dumpMatching(player); } catch (e) { warnOnce("dump", e); }
+      }),
+      action((cfg, player) => (getWaypoint(player) ? "Clear Waypoint" : "Set Waypoint Here"), "Pin or remove map marker", ICON("waypoint"), toggleWaypoint),
+      action("Give Pack Menu item", "Adds qol:mod_menu to inventory", ICON("map"), (player) => { giveMenuItem(player); }),
+    ],
+    (cfg) => `Preset: §e${PROFILE_LABEL[cfg.profile] ?? "Custom"}§r · Minimap: ${mapStatusText(cfg)}\n§8Presets marked [World] also update Overworld Spawns for everyone.`,
+  );
+}
+
+// ---- Pillar 2: Minimap & Navigation
+const MAP_PAGE = page(
+  "Minimap & Navigation",
+  (cfg) => mapStatusText(cfg),
+  ICON("map"),
+  [
+    action((cfg) => `Minimap: ${cfg.minimap ? "§aON" : "§cOFF"} → Flip`, "Player HUD toggle", (cfg) => ICON(cfg.minimap ? "toggle_on" : "toggle_off"), toggleMinimap),
+    action((cfg) => `Shape: ${cfg.mapShape === 1 ? "Square" : "Circle"} → Switch`, "Swap Xaero Circle / Square", ICON("map"), (player, cfg) => {
+      cfg.mapShape = cfg.mapShape === 1 ? 0 : 1;
+      saveCfg(player);
+      try { player.onScreenDisplay.setActionBar(`§bMinimap shape: §f${cfg.mapShape === 1 ? "Square" : "Circle"}`); } catch {}
+    }),
+    action((cfg) => `Size: ${MINI[cfg.mapSize]?.name ?? "Compact"} → Next`, "Cycle Compact / Medium / Large", ICON("map"), (player, cfg) => {
+      cfg.mapSize = ((cfg.mapSize ?? 0) + 1) % MINI.length;
+      saveCfg(player);
+      try { player.onScreenDisplay.setActionBar(`§bMinimap size: §f${MINI[cfg.mapSize].name}`); } catch {}
+    }),
+    action("Huge Map (75x41)", "Full view; closes on next menu", ICON("map"), openGiant),
+    action((cfg, player) => (getWaypoint(player) ? "Clear Waypoint" : "Set Waypoint Here"), (cfg, player) => {
+      const wp = getWaypoint(player);
+      return wp ? `Saved: ${wp.x}, ${wp.y}, ${wp.z}` : "Pin your current spot on the map";
+    }, ICON("waypoint"), toggleWaypoint),
+    action("Full Side Map", "World height cross-section & layer scan", ICON("probe"), (player, cfg, back) => { showSideMap(player, back); return "async"; }),
+    form("Appearance & HUD", "Shape, size, corner, view, entities, context", ICON("options"), [
+      hdr("Layout & Style"),
+      F.minimap, F.mapShape, F.mapSize, F.mapCorner,
+      div(),
+      hdr("Display & Info"),
+      F.mapView, F.mapEntityStyle, F.mapPointer, F.mapCoords, F.mapContext, F.mapSlice,
+    ]),
+    form("Markers, Death & Sonar", "Spawn, death trail, sonar hazards & ores", ICON("probe"), [
+      hdr("Markers & Death"),
+      F.mapSpawn, F.deathCoords, F.deathTrail,
+      div(),
+      hdr("Underground Sonar"),
+      F.sonarHazards, F.oreArrows, F.sonarPing,
+    ]),
+  ],
+  (cfg) => `Minimap: ${mapStatusText(cfg)}\n§8Tip: Tap the corner compass button to collapse/expand without opening menus.`,
+);
+
+// ---- Pillar 3: Ecosystem & Spawns [World]
+function showSpawnFamiliesForm(player, back) {
+  const sc = getSpawnCfg();
+  const f = new ModalFormData().title("Configure Families [World]");
+  if (typeof f.header === "function") f.header("Toggle Overworld spawning per family");
+  for (const fam of SPAWN_FAMILIES) {
+    f.toggle(`§e${fam.title}§r\n§8${fam.entities.length} mobs`, { defaultValue: !sc.off[fam.id] });
+  }
+  try { f.submitButton("Save [World]"); } catch {}
+  present(player, f, (res) => {
+    if (res.canceled) { system.runTimeout(back, 1); return; }
+    const vals = res.formValues ?? [];
+    const nextOff = {};
+    SPAWN_FAMILIES.forEach((fam, idx) => {
+      if (vals[idx] === false) nextOff[fam.id] = true;
+    });
+    saveSpawnCfg({ enabled: sc.enabled, rate: sc.rate, off: nextOff });
+    try { player.onScreenDisplay.setActionBar("§aSaved world spawn families."); } catch {}
+    system.runTimeout(back, 1);
+  }, 0, true);
+}
+
+function buildEcosystemReportPage() {
+  return page(
+    "Nearby Ecosystem Report",
+    "Counts within 64 blocks",
+    ICON("probe"),
+    [
+      action("Clear Disabled Wild Mobs (96b)", "Removes wild mobs in OFF families (protects zoo/named/tamed/manual)", ICON("events"), (player) => {
+        const n = clearDisabledWild(player, 96);
+        try { player.sendMessage(n ? `§aRemoved ${n} wild mob(s) from disabled families.` : "§7No disabled wild mobs found within 96 blocks."); } catch {}
+      }),
+    ],
+    (cfg, player) => {
+      const rep = nearbyEcosystem(player, 64);
+      const sc = getSpawnCfg();
+      const lines = [
+        `§bTotal nearby (64b):§r ${rep.total} (${rep.wild} wild · ${rep.protected} protected)`,
+        `§7Session: +${spawnStats.allowed} allowed · -${spawnStats.blocked} blocked · ${spawnStats.cleared} cleared`,
+        "",
+        ...SPAWN_FAMILIES.map((fam) => {
+          const on = sc.enabled && !sc.off[fam.id];
+          return `${on ? "§aON " : "§cOFF"} §f${fam.title}: §e${rep.byFamily[fam.id] ?? 0}`;
+        }),
+      ];
+      return lines.join("\n");
+    },
+  );
+}
+
+function buildEcosystemPage() {
+  return page(
+    "Ecosystem & Spawns [World]",
+    () => spawnStatusText(),
+    ICON("mobs"),
+    [
+      action(
+        () => `Master Spawns [World]: ${getSpawnCfg().enabled ? "§aON" : "§cOFF"} → Flip`,
+        "Persisted for the whole world (Overworld only)",
+        () => ICON(getSpawnCfg().enabled ? "toggle_on" : "toggle_off"),
+        (player) => {
+          const sc = getSpawnCfg();
+          sc.enabled = !sc.enabled;
+          saveSpawnCfg(sc);
+          try { player.onScreenDisplay.setActionBar(sc.enabled ? "§aWorld Overworld spawns ON" : "§7World Overworld spawns OFF"); } catch {}
+        },
+      ),
+      action(
+        () => `Density [World]: ${SPAWN_RATES[getSpawnCfg().rate]} → Next`,
+        "Cycle Rare (35%) / Light (65%) / Normal (100%)",
+        ICON("quick"),
+        (player) => {
+          const sc = getSpawnCfg();
+          sc.rate = (sc.rate + 1) % SPAWN_RATES.length;
+          saveSpawnCfg(sc);
+          try { player.onScreenDisplay.setActionBar(`§bSpawn density: §f${SPAWN_RATES[sc.rate]}`); } catch {}
+        },
+      ),
+      action(
+        "Configure Families [World]",
+        "7 toggles (Megafauna, Kings, Clawed, Arthropods, Sea, Sky, Lurkers)",
+        ICON("options"),
+        (player, cfg, back) => { showSpawnFamiliesForm(player, back); return "async"; },
+      ),
+      buildEcosystemReportPage(),
+      buildSpawnPage(),
+    ],
+    (cfg, player) => {
+      const sc = getSpawnCfg();
+      const rep = nearbyEcosystem(player, 64);
+      const state = sc.enabled ? `§aON§r · ${SPAWN_RATES[sc.rate]}` : "§cOFF";
+      return `World Spawns [World]: ${state}\nFamilies: ${rep.activeFamilies}/${rep.totalFamilies} active · Nearby (64b): ${rep.total}\n§7Session: +${spawnStats.allowed} allowed · -${spawnStats.blocked} blocked`;
+    },
+  );
+}
+
+// ---- Pillar 4: Gameplay & Controls (Player settings)
+const allowField = (id) => ({ k: "_ev_" + id, t: "toggle", l: `§e${eventTitle(id)}§r auto-starts`, get: (c) => !c.eventOff?.[id], set: (c, on) => { c.eventOff = { ...c.eventOff, [id]: !on }; } });
+const dayField = (id) => ({ k: "_day_" + id, t: "toggle", l: `§e${DAILY[id].title}§r (${WEEKDAYS[DAILY[id].weekday]})`, get: () => dailyAllowed(id), set: (c, on) => { setDailyAllowed(id, on); } });
 
 const FAITH_DAY_NOTES = {
-  holy_sunday: "Regeneration I; striking a player or villager loses it. Communion = bonus",
+  holy_sunday: "Regen I; attacking players/villagers loses it",
   science_day: "Haste I",
-  jumuah: "Speed I + Saturation; eating is punished. Mecca = bonus",
-  sabbath: "Resistance I + Saturation; work costs an idiot point. Kippa = bonus",
+  jumuah: "Speed I + Saturation; eating punished",
+  sabbath: "Resistance I + Saturation; work costs idiot pt",
   black_sabbath: "Night Vision + Strength I; no beds",
 };
-const EVENTS_OPTIONS = page("Events", "Which events may happen", [
-  form("Random events", "Switch each one on or off", RANDOM_IDS.map(allowField)),
-  form("Daily events", "Monday, Tuesday and Thursday", WORLD_DAILY_IDS.map(dayField)),
-  info((cfg, player) => { const t = eventTimerLeft(player?.id); return t < 0 ? "Next random event: counting starts soon" : `Next random event in ${Math.floor(t / 1200)}m ${Math.floor((t % 1200) / 20)}s`; }, "One timer, 10-20 minutes, flashes a warning"),
-  info(() => `Today: ${todayLine()}`, `The week: ${WORLD_DAILY_IDS.map((x) => `${WEEKDAYS[DAILY[x].weekday]} ${DAILY[x].title}`).join(", ")}`),
-]);
-const RELIGION_OPTIONS = page("Religion", "The religion system and its days", [
-  form("Religion system", "The master switch", [F.faith]),
-  ...FAITH_EVENTS.map((r) => info(`${r.title} (${FAITH_LABEL[r.faith]}, ${WEEKDAYS[r.weekday]} ${r.window === "night" ? "night" : "day"})`, FAITH_DAY_NOTES[r.id])),
-]);
-const OPTIONS_PAGE = page("Options", "Every switch and setting, by system", [
-  page("QoL", "Harvesting, fill, auto switch, inventory, mob HP, map, extras", [
-    page("Harvesting", "Trees, ore veins, crops, stalks, drops", [
-      form("Trees & ore veins", "Tree capitator, vein miner, limits, drops", [F.tree, F.veinMiner, F.maxBlocks, F.sneakToActivate, F.dropsToPlayer]),
-      form("Crops & stalks", "Right-click crops, cane, cactus, bamboo, kelp", [F.cropHarvest, F.stalkHarvest]),
-    ]),
-    form("Fill & drill", "Fill, tunnel, till, plant, path, strip", [F.fillMode, F.fillMax]),
-    form("Auto switch & refill", "Best tool, crossbow swap, new stack when one runs out", [F.autoTool, F.autoCrossbow, F.autoRefill]),
-    form("Inventory", "Sneak-dump into a chest", [F.chestSneak]),
-    form("Mob HP", "Bar above the mob, animal tags", [F.mobHp]),
-    MAP_PAGE,
-    form("Extras", "Durability warning, night vision, shortcuts", [F.durabilityWarn, F.nightVision, F.gestures]),
-  ]),
-  EVENTS_OPTIONS,
-  form("crazyst", "Schizophrenia, jumping creepers, idiot meter, event countdown", [F.schizo, F.creeperLeap, F.idiotMeter, F.eventTimer]),
-  RELIGION_OPTIONS,
-]);
 
-// ---- Cheats
-const trigger = (id) => action(`Trigger ${eventTitle(id)}`, eventNote(id), (player) => {
-  let ok = false;
-  try { ok = startEvent(player, id); } catch (e) { warnOnce("event-start", e); }
-  if (!ok) { try { player.sendMessage("§cCould not start it: an event is already running."); } catch {} }
+const CHAOS_PAGE = page(
+  "Chaos, Events & Religion",
+  (cfg) => `Events/Chaos: ${chaosIsOn(cfg) ? "§aON" : "§cOFF"} · Faith: ${cfg.faith ? "§aON" : "§cOFF"}`,
+  ICON("crazyst"),
+  [
+    action((cfg) => `Random Events & Chaos: ${chaosIsOn(cfg) ? "§aON" : "§cOFF"} → Flip`, "Flips events, schizo, creepers & idiot meter", (cfg) => ICON(chaosIsOn(cfg) ? "toggle_on" : "toggle_off"), toggleChaosMaster),
+    form("Random Events", "Enable / disable each event", ICON("events"), [hdr("Automatic Events"), ...RANDOM_IDS.map(allowField)]),
+    form("Daily Events [World]", "Monday, Tuesday & Thursday", ICON("events"), [hdr("Weekly Calendar"), ...WORLD_DAILY_IDS.map(dayField)]),
+    form("Chaos Settings", "Schizo, creepers, idiot meter & timer", ICON("crazyst"), [hdr("Chaos"), F.schizo, F.creeperLeap, F.idiotMeter, F.eventTimer]),
+    form("Religion System", "Master toggle (BETA) & holy day notes", ICON("religion"), [
+      F.faith,
+      div(),
+      lbl(FAITH_EVENTS.map((r) => `§e${r.title}§r (${FAITH_LABEL[r.faith]}, ${WEEKDAYS[r.weekday]}): §7${FAITH_DAY_NOTES[r.id]}`).join("\n")),
+    ]),
+  ],
+  (cfg, player) => {
+    const t = eventTimerLeft(player?.id);
+    const nextLine = t < 0 ? "Next random event: counting starts soon" : `Next random event: ${Math.floor(t / 1200)}m ${Math.floor((t % 1200) / 20)}s`;
+    return `${nextLine}\nToday: ${todayLine()}`;
+  },
+);
+
+const SHORTCUTS_PAGE = page(
+  "Shortcuts Guide",
+  "Items, commands & gestures",
+  ICON("map"),
+  [],
+  "§ePack Menu item:§r Right-click = Menu · Sneak + use = Map\n§eCompass:§r Use = Map · Sneak + use = Cycle shape/size\n§eClock:§r Use = Menu\n§eSlash commands:§r /qol:menu · /qol:map · /qol:zoo\n§eGestures (toggleable):§r Look down + sneak = Menu · Look up + sneak = Map\n§eMinimap button:§r Tap outer corner icon to collapse/expand",
+);
+
+const RESET_CONFIRM_PAGE = page(
+  "Reset My Settings to Defaults",
+  "Player settings only (does not touch [World] spawns)",
+  ICON("events"),
+  [
+    action("Confirm Reset", "Restores default player settings now", ICON("toggle_on"), (player) => {
+      resetCfg(player);
+      try { player.sendMessage("§aSettings reset to defaults."); } catch {}
+    }),
+    action("Cancel", "Keep current settings", ICON("back"), () => {}),
+  ],
+  "This resets all your personal toggles, minimap style, and profile back to Full Pack defaults.\n§8World Overworld spawns are unchanged.",
+);
+
+const CONTROLS_PAGE = page(
+  "Controls, Shortcuts & Reset",
+  (cfg) => `Gestures: ${cfg.gestures ? "§aON" : "§cOFF"} · Night Vision: ${cfg.nightVision ? "§aON" : "§cOFF"}`,
+  ICON("options"),
+  [
+    action((cfg) => `Gestures: ${cfg.gestures ? "§aON" : "§cOFF"} → Flip`, "Look down+sneak = Menu · Look up+sneak = Map", (cfg) => ICON(cfg.gestures ? "toggle_on" : "toggle_off"), (player, cfg) => {
+      cfg.gestures = !cfg.gestures;
+      saveCfg(player);
+      try { player.onScreenDisplay.setActionBar(cfg.gestures ? "§aGestures ON" : "§7Gestures OFF"); } catch {}
+    }),
+    form("Controls & Extras", "Gestures, durability warning & night vision", ICON("options"), [
+      hdr("Shortcuts"), F.gestures,
+      lbl("§8Pack Menu item & /qol:menu always work too."),
+      div(), hdr("Extras"), F.durabilityWarn, F.nightVision,
+    ]),
+    SHORTCUTS_PAGE,
+    RESET_CONFIRM_PAGE,
+  ],
+  "All switches here apply to §byou only§r (per-player settings).",
+);
+
+const GAMEPLAY_PAGE = page(
+  "Gameplay & Controls",
+  (cfg) => `Harvest: ${cfg.treeCap || cfg.veinMiner ? "ON" : "OFF"} · Area: ${cfg.fillMode ? "ON" : "OFF"} · Chaos: ${chaosIsOn(cfg) ? "ON" : "OFF"}`,
+  ICON("options"),
+  [
+    form("Gathering & Building", (cfg) => `Tree: ${cfg.treeCap ? "ON" : "OFF"} · Vein: ${cfg.veinMiner ? "ON" : "OFF"} · Area: ${cfg.fillMode ? "ON" : "OFF"}`, ICON("harvest"), [
+      hdr("Trees & Veins"), F.tree, F.veinMiner, F.maxBlocks, F.sneakToActivate, F.dropsToPlayer,
+      div(), hdr("Crops & Stalks"), F.cropHarvest, F.stalkHarvest,
+      div(), hdr("Area Tools"), F.fillMode, F.fillMax,
+    ]),
+    form("Combat, Gear & Inventory", (cfg) => `HP: ${MOB_HP[cfg.mobHp] ?? "Off"} · Auto: ${cfg.autoTool ? "ON" : "OFF"}`, ICON("tools"), [
+      hdr("Combat & Info"), F.mobHp, F.autoCrossbow,
+      div(), hdr("Automation & Chests"), F.autoTool, F.autoRefill, F.chestSneak,
+    ]),
+    CHAOS_PAGE,
+    CONTROLS_PAGE,
+  ],
+  "§8Player settings affect you only; items marked [World] affect all players.",
+);
+
+// ---- Pillar 5: Zoo & Worlds
+const zooGo = (title, sub, icon, ...args) => action(title, sub, icon, (player) => {
+  try { zooEnter(player, ...args); } catch (e) { warnOnce("zoo-go", e); }
   return "close";
 });
-const TRIGGERS_PAGE = page("Trigger events", "Start anything now", [
-  action("Test the warning: next event in 12 s", "Flashes the screen, then a random allowed event starts", (player) => { eventTimerSkip(player.id); return "close"; }),
-  ...EVENT_IDS.map(trigger),
-  action("Where is the nearest anthill?", "Coordinates of the closest natural anthill", (player) => { try { tellNearest(player); } catch (e) { warnOnce("nest-find", e); } return "close"; }),
-  action("Raise an anthill here", "A mound and its nest 20 blocks south of you", (player) => { try { nestHere(player); } catch (e) { warnOnce("nest-here", e); } return "close"; }),
-  ...DAILY_IDS.map((id) => action(`Trigger ${DAILY[id].title}`, `Runs for 12000 ticks. ${DAILY[id].note}`, (player) => { triggerDaily(id); try { player.sendMessage(`§7${DAILY[id].title}: running.`); } catch {} return "close"; })),
-  action("Stop the rain song / clear the fog", "If Chocolate Rain left something behind", (player) => { try { player.stopMusic(); } catch {} try { player.runCommand("stopsound @s qol.chocolate_rain"); } catch {} try { player.runCommand("fog @s remove qol_choc"); } catch {} return "close"; }),
+
+function buildZooPage() {
+  const s = zooStatus();
+  const items = [
+    zooGo("Go to the Zoo (Hub)", "Fast Hub-first load; outer tiles stream", ICON("zoo"), "hall"),
+    zooGo("Go to the Grounds", "Test villas, cliffs, pond & track", ICON("zoo"), "yard"),
+    zooGo("Rebuild the Zoo", "Rebuilds Hub first, streams island", ICON("probe"), "hall", true),
+    action("Leave the Zoo", "Return to your previous spot", ICON("back"), (player) => {
+      try { zooLeave(player); } catch (e) { warnOnce("zoo-leave", e); }
+      return "close";
+    }),
+    action("Diagnostics & Copy JSON", "View summary, copy JSON or send to chat", ICON("diag"), (player, cfg, back) => {
+      showZooDiagnostics(player, () => system.runTimeout(back, 1), (p, done) => runZooProbe(p, done));
+      return "async";
+    }),
+    action("Run 5s Zoo Probe", "Tests dimension, tickingarea & chunk load", ICON("probe"), (player, cfg, back) => {
+      runZooProbe(player, () => showZooDiagnostics(player, () => system.runTimeout(back, 1), (p, done) => runZooProbe(p, done)));
+      return "async";
+    }),
+  ];
+  if (s.building || s.busyCount > 0 || s.streaming) {
+    items.push(action("Cancel Stuck Build", "Reset build state and return home", ICON("events"), (player) => {
+      cancelZooBuild(player);
+      return "close";
+    }));
+  }
+  return page("Zoo & Diagnostics", zooStatusText(), ICON("zoo"), items,
+    `Status: ${zooStatusText()}\n§8If the Zoo fails to load, open Diagnostics to copy JSON.`);
+}
+
+const MARS_PAGE = page("Mars", "Needs Minecraft 26.50+", ICON("mars"), [
+  action("Go to Mars", "Builds landing field first", ICON("mars"), (player) => { try { marsEnter(player); } catch (e) { warnOnce("mars-go", e); } return "close"; }),
+  ...[["stairs", "Way down"], ["hall", "Great hall"], ["cell", "Cells"], ["pharaoh", "Pharaoh's room"], ["mines", "Mines"], ["olympus", "Olympus Mons"], ["canyon", "Canyon floor"], ["hellas", "Hellas basin"], ["pole", "North pole"], ["seam", "Wrap line"]].map(([k, t]) => action(`Jump: ${t}`, "On Mars only", ICON("mars"), (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-jump", e); } return "close"; })),
+  ...["plain", "cliff", "polar", "mountain"].map((k) => action(`Town: ${k}`, "Nearest alien town", ICON("mars"), (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-town", e); } return "close"; })),
+  action("Come home", "Back where you left", ICON("back"), (player) => { try { marsLeave(player); } catch (e) { warnOnce("mars-home", e); } return "close"; }),
 ]);
-// T24 testing: young -> teenage -> adult -> young, on the animal you are looking at (medium ones have no teenage stage)
+
+const BABEL_PAGE = page("Tower of Babel", "Build, repair, drain & locate", ICON("babel"), [
+  action("Build Babel here", "120 blocks east (brief freeze)", ICON("babel"), (player) => { placeTower(player); return "close"; }),
+  action("Dig nearest tower again", "Repairs half-dug pit", ICON("babel"), (player) => { redigBabel(player); return "close"; }),
+  action("Drain the water", "Seals pit walls", ICON("babel"), (player) => { drainBabel(player); return "close"; }),
+  action("Where is Babel?", "Nearest tower coordinates", ICON("waypoint"), (player) => { whereBabel(player); return "close"; }),
+]);
+
+const ANTHILLS_PAGE = page("Anthills", "Locate or raise a nest", ICON("mobs"), [
+  action("Nearest anthill?", "Coordinates of closest natural nest", ICON("waypoint"), (player) => { try { tellNearest(player); } catch (e) { warnOnce("nest-find", e); } return "close"; }),
+  action("Raise an anthill here", "20 blocks south of you", ICON("mobs"), (player) => { try { nestHere(player); } catch (e) { warnOnce("nest-here", e); } return "close"; }),
+]);
+
+function buildWorldsPage() {
+  return page("Zoo & Worlds", () => `Zoo: ${zooStatusText()}`, ICON("zoo"), [
+    buildZooPage(),
+    MARS_PAGE,
+    BABEL_PAGE,
+    ANTHILLS_PAGE,
+  ]);
+}
+
+// ---- Pillar 6: Testing Lab
+function buildSpawnFamilyPage(fam) {
+  const items = fam.items.length
+    ? fam.items.map((m) => action(m.title, m.sub, m.icon, (player) => {
+        const ok = m.spawn(player);
+        try { player.sendMessage(ok ? `§aSpawned ${m.title}.` : `§cCould not spawn ${m.title}.`); } catch {}
+        return "close";
+      }))
+    : [];
+  const body = fam.items.length
+    ? `${fam.items.length} mob(s) in ${fam.title}. Spawns 3 blocks ahead (tagged qol_manual).`
+    : "No mobs from this family in this build.";
+  return page(fam.title, `${fam.items.length} mobs`, fam.icon, items, body);
+}
+
 const changeAge = (player) => {
-  const m = player.getEntitiesFromViewDirection({ maxDistance: 12 })?.[0]?.entity, now = m?.getProperty?.("qol:stage");
+  const m = player.getEntitiesFromViewDirection({ maxDistance: 12 })?.[0]?.entity;
+  const now = m?.getProperty?.("qol:stage");
   if (now === undefined) { player.sendMessage("§7Look at a medium or large animal."); return; }
   if (now === 2) m.triggerEvent("qol:young");
-  else { m.triggerEvent("qol:grow_adult"); }
-  player.sendMessage(now === 2 ? "§7Now it is a young one." : "§7Now it is grown.");
+  else m.triggerEvent("qol:grow_adult");
+  player.sendMessage(now === 2 ? "§7Now it is young." : "§7Now it is grown.");
 };
-const SPAWN_PAGE = page("Spawn mobs", "Spawned about 3 blocks in front of you", [
-  action("Young / grown: the one you look at", "Swaps a medium or large animal between young and adult", (player) => { try { changeAge(player); } catch (e) { warnOnce("age", e); } return "close"; }),
-  ...TEST_MOBS.map(spawnAction),
-  ...["red", "green", "blue"].map((c) => action(`Fire a ${c} laser`, "Shoots one from your eyes along your view", (player) => { try { fireLaser(player, c); } catch (e) { warnOnce("laser-fire", e); } return "close"; })),
+
+function buildSpawnPage() {
+  const fams = groupedMobs(ZOO.mobs);
+  const total = fams.reduce((n, f) => n + f.items.length, 0);
+  const items = [
+    action("Young / grown", "Toggle age on mob you look at", ICON("tools"), (player) => {
+      try { changeAge(player); } catch (e) { warnOnce("age", e); }
+      return "close";
+    }),
+    ...fams.map((f) => buildSpawnFamilyPage({ ...f, sub: `${f.items.length} mobs · ${f.sub}` })),
+    page("Test Lasers", "Fire coloured laser beams", ICON("cheats"),
+      ["red", "green", "blue"].map((c) => action(`Fire ${c} laser`, "From eyes along your view", ICON("cheats"), (player) => {
+        try { fireLaser(player, c); } catch (e) { warnOnce("laser-fire", e); }
+        return "close";
+      })),
+    ),
+  ];
+  return page("Spawn Mobs (by Family)", `${total} mobs · ${fams.length} families`, ICON("mobs"), items,
+    `Browse all ${total} mobs grouped by family & class.`);
+}
+
+const trigger = (id) => action(`Trigger ${eventTitle(id)}`, eventNote(id), ICON("events"), (player) => {
+  let ok = false;
+  try { ok = startEvent(player, id); } catch (e) { warnOnce("event-start", e); }
+  if (!ok) { try { player.sendMessage("§cCould not start: an event is already running."); } catch {} }
+  return "close";
+});
+
+const TRIGGERS_PAGE = page("Trigger Events", "Start any event now", ICON("events"), [
+  action("Test warning (12s)", "Flashes screen, starts random event", ICON("events"), (player) => { eventTimerSkip(player.id); return "close"; }),
+  ...EVENT_IDS.map(trigger),
+  ...DAILY_IDS.map((id) => action(`Trigger ${DAILY[id].title}`, DAILY[id].note, ICON("events"), (player) => { triggerDaily(id); try { player.sendMessage(`§7${DAILY[id].title}: running.`); } catch {} return "close"; })),
+  action("Stop rain song / clear fog", "Clears leftover Chocolate Rain FX", ICON("quick"), (player) => {
+    try { player.stopMusic(); } catch {}
+    try { player.runCommand("stopsound @s qol.chocolate_rain"); } catch {}
+    try { player.runCommand("fog @s remove qol_choc"); } catch {}
+    return "close";
+  }),
 ]);
-// Faith test actions (2.1.8): nothing can be tested in game any other way. Each one tells you what happened in chat.
+
 const faithLine = (p) => `${FAITH_LABEL[getFaith(p)]}, ${getCirc(p) ? "circumcised" : "uncircumcised"}`;
 const faithReply = (player, r, done) => { try { player.sendMessage(r.ok ? (r.changed ? `§a${done}` : `§7${r.reason}`) : `§c${r.reason}`); } catch {} return "close"; };
-const FAITH_PAGE = page("Change religion", "Set your faith and circumcision", [
-  action("Show my faith", "Faith and circumcision", (player) => { try { player.sendMessage(`§eYou are: ${faithLine(player)}`); } catch {} return "close"; }),
-  ...FAITHS.map((f) => action(`Become ${FAITH_LABEL[f]}`, f === "jewish" || f === "muslim" ? "Needs circumcision" : "Any time", (player) => faithReply(player, setFaith(player, f, "menu"), `You are now ${FAITH_LABEL[f]}.`))),
-  action("Circumcise me", "Sets circumcised", (player) => faithReply(player, setCirc(player, 1, "menu"), "You are circumcised.")),
-  action("Restore my foreskin", "A Jew or Muslim becomes atheist", (player) => faithReply(player, setCirc(player, 0, "menu"), "Your foreskin is restored.")),
-]);
-const give = (title, sub, fn) => action(`Give me ${title}`, sub, (player) => { let ok = false; try { ok = fn(player) !== false; } catch (e) { warnOnce("give", e); } try { player.sendMessage(ok ? `§aYou got ${title}.` : "§cCould not give the item."); } catch {} return "close"; });
-const ITEMS_PAGE = page("Give items", "Test items", [
-  give("Gilgamesh's chainsword", "Use to throw; use again to lunge, or to call it back", (p) => giveChain(p, SWORD)),
-  give("a Broken Hilt", "With a chain and a netherite ingot it makes the chainsword", (p) => giveChain(p, HILT)),
-  give("the splash Foreskin potion", "Regrows everyone it hits", (p) => giveChain(p, "qol:splash_regen_potion", 8)),
-  give("the laser handguns", "Iron (green, 1 heart), copper (blue, 2), gold (red, 1.5). 1 nugget a shot", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_gun_" + m))[0]),
-  give("the laser shotguns", "Scattered pellets, deadly up close. 4 nuggets a shot", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_shotgun_" + m))[0]),
-  give("64 tantalum nuggets", "Laser ammunition", (p) => giveChain(p, "qol:tantalum_nugget", 64)),
-  give("the Mars ore blocks", "Coltan, red iron, cream gold and brown redstone ore", (p) => ["coltan_ore", "red_terracotta_iron_ore", "white_terracotta_gold_ore", "brown_terracotta_redstone_ore"].map((b) => giveChain(p, "qol:" + b, 4))[0]),
-  give("coltan and tantalum", "8 raw coltan, 8 tantalum, 1 redstone", (p) => { giveChain(p, "qol:raw_coltan", 8); giveChain(p, "qol:tantalum", 8); return giveChain(p, "minecraft:redstone"); }),
-  give("a Kippa", "Wear it on the head", giveKippa),
-  give("Glasses", "The atheist's kippa; tames a gun alien", (p) => giveSatanItem(p, "qol:glasses")),
-  give("a Mecca block", "Only counts within 10 blocks of Mecca (about x 40, z -21, overworld)", giveMecca),
-  give("a Dead Bat", "Craft with a Foreskin into a Dark Pact", (p) => giveSatanItem(p, DEAD_BAT)),
-  give("a Dark Pact", "Eat it to become Satanist", (p) => giveSatanItem(p, DARK_PACT)),
-  give("the ant items", "Pheromone, larvae and larval cells", (p) => { giveAntItems(p); }),
-]);
-const MARS_PAGE = page("Mars", "Needs Minecraft 26.50 or newer. A Martian Beacon or this page brings you back", [
-  action("Go to Mars", "Builds the landing field first (a few seconds), then takes you there", (player) => { try { marsEnter(player); } catch (e) { warnOnce("mars-go", e); } return "close"; }),
-  ...[["stairs", "Jump to the way down"], ["hall", "Jump to the great hall"], ["cell", "Jump to the cells"], ["pharaoh", "Jump to the Pharaoh's room"], ["mines", "Jump to the mines"], ["olympus", "Jump to Olympus Mons"], ["canyon", "Jump to the canyon floor"], ["hellas", "Jump to Hellas basin"], ["pole", "Jump to the north pole"], ["seam", "Jump to the wrap line"]].map(([k, t]) => action(t, "On Mars only", (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-jump", e); } return "close"; })),
-  ...["plain", "cliff", "polar", "mountain"].map((k) => action(`Jump to a ${k} alien town`, "Nearest one; on Mars only", (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-town", e); } return "close"; })),
-  action("Come home", "Back to where you left from", (player) => { try { marsLeave(player); } catch (e) { warnOnce("mars-home", e); } return "close"; }),
-]);
-const BABEL_PAGE = page("Babel", "The Tower of Babel", [
-  action("Build Babel here", "The whole tower and stepwell, centred 120 blocks east of you (the game freezes briefly)", (player) => { placeTower(player); return "close"; }),
-  action("Dig the nearest tower again", "Repairs a pit left half dug", (player) => { redigBabel(player); return "close"; }),
-  action("Drain the water", "Stand at a dug tower: removes stray water and seals the pit walls (not the built waterfall and moat)", (player) => { drainBabel(player); return "close"; }),
-  action("Where is Babel?", "Nearest tower this pack has found or built", (player) => { whereBabel(player); return "close"; }),
-]);
-const zooGo = (title, sub, ...args) => action(title, sub, (player) => { try { zooEnter(player, ...args); } catch (e) { warnOnce("zoo-go", e); } return "close"; });
-const ZOO_PAGE = page("Zoo", "Every animal and item in one museum. Needs Minecraft 26.50 or newer", [
-  zooGo("Go to the zoo", "The hub with supplies and utilities; the animals are in four wings", "hall"),
-  zooGo("Go to the grounds", "Villas, cliffs, forest, pond and track; walk on into the four lands", "yard"),
-  zooGo("Rebuild the zoo", "If something got broken or an animal is gone", "hall", true),
-  action("Leave the zoo", "Back to where you left from", (player) => { try { zooLeave(player); } catch (e) { warnOnce("zoo-leave", e); } return "close"; }),
-]);
-const CHEATS_PAGE = page("Cheats", "Triggers, religion, mobs, items and test trips", [TRIGGERS_PAGE, FAITH_PAGE, SPAWN_PAGE, ITEMS_PAGE, MARS_PAGE, BABEL_PAGE, ZOO_PAGE]);
+const FAITH_PAGE = page("Change Religion", "Set faith & circumcision", ICON("religion"), [
+  ...FAITHS.map((f) => action(`Become ${FAITH_LABEL[f]}`, f === "jewish" || f === "muslim" ? "Needs circumcision" : "Any time", ICON("religion"), (player) => faithReply(player, setFaith(player, f, "menu"), `You are now ${FAITH_LABEL[f]}.`))),
+  action("Circumcise me", "Sets circumcised", ICON("religion"), (player) => faithReply(player, setCirc(player, 1, "menu"), "You are circumcised.")),
+  action("Restore foreskin", "Jew/Muslim becomes atheist", ICON("religion"), (player) => faithReply(player, setCirc(player, 0, "menu"), "Your foreskin is restored.")),
+], (cfg, player) => `Current: §e${faithLine(player)}`);
 
-const SOON_PAGE = page("Coming soon", "Ideas that are not built yet", [...CONCEPT_EVENTS.map((c) => soon(c.name)), ...CONCEPT_MOBS.map((c) => soon(c.name))]);
+const give = (title, sub, fn) => action(`Give ${title}`, sub, ICON("items"), (player) => {
+  let ok = false;
+  try { ok = fn(player) !== false; } catch (e) { warnOnce("give", e); }
+  try { player.sendMessage(ok ? `§aYou got ${title}.` : "§cCould not give item."); } catch {}
+  return "close";
+});
 
-const ROOT = page("Hortomans Idiotic Pack", "", [
-  OPTIONS_PAGE,
-  CHEATS_PAGE,
-  action("Sort my inventory now", "One tap", (player) => { try { sortInventory(player); player.sendMessage("§aInventory sorted."); } catch (e) { warnOnce("sort", e); } }),
-  action("Dump matching items now", "Into nearby chests that already hold them", (player) => { try { dumpMatching(player); } catch (e) { warnOnce("dump", e); } }),
-  SOON_PAGE,
+const ITEMS_PAGE = page("Give Mod Items", "Split into 3 groups", ICON("items"), [
+  page("Pack & Weapons", "Menu item, chainsword & potions", ICON("items"), [
+    action("Give Pack Menu", "Opens this menu anytime", ICON("map"), (p) => { giveMenuItem(p); return "close"; }),
+    give("Chainsword", "Throw, lunge or recall", (p) => giveChain(p, SWORD)),
+    give("Broken Hilt", "Crafts chainsword", (p) => giveChain(p, HILT)),
+    give("Splash Foreskin Potion", "Regrows everyone it hits", (p) => giveChain(p, "qol:splash_regen_potion", 8)),
+  ]),
+  page("Mars & Lasers", "Guns, ammo, ores & alien gear", ICON("mars"), [
+    give("Laser Handguns", "Iron, copper & gold", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_gun_" + m))[0]),
+    give("Laser Shotguns", "Iron, copper & gold", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_shotgun_" + m))[0]),
+    give("64 Tantalum Nuggets", "Laser ammo", (p) => giveChain(p, "qol:tantalum_nugget", 64)),
+    give("Mars Ore Blocks", "Coltan, iron, gold & redstone ores", (p) => ["coltan_ore", "red_terracotta_iron_ore", "white_terracotta_gold_ore", "brown_terracotta_redstone_ore"].map((b) => giveChain(p, "qol:" + b, 4))[0]),
+    give("Coltan & Tantalum", "8 coltan, 8 tantalum, 1 redstone", (p) => { giveChain(p, "qol:raw_coltan", 8); giveChain(p, "qol:tantalum", 8); return giveChain(p, "minecraft:redstone"); }),
+    give("Glasses", "Tames a gun alien", (p) => giveSatanItem(p, "qol:glasses")),
+  ]),
+  page("Religion & Ants", "Faith items, ritual items & ant colony", ICON("religion"), [
+    give("Kippa", "Wear on head", giveKippa),
+    give("Mecca Block", "For Hajj", giveMecca),
+    give("Dead Bat", "Crafts Dark Pact", (p) => giveSatanItem(p, DEAD_BAT)),
+    give("Dark Pact", "Become Satanist", (p) => giveSatanItem(p, DARK_PACT)),
+    give("Ant Items", "Pheromone, larvae & cells", (p) => { giveAntItems(p); }),
+  ]),
 ]);
+
+const SOON_PAGE = page(
+  "Coming Soon",
+  "Unbuilt ideas",
+  ICON("soon"),
+  [],
+  () => {
+    const ev = CONCEPT_EVENTS.map((c) => `§7- ${c.name}`).join("\n");
+    const mb = CONCEPT_MOBS.map((c) => `§7- ${c.name}`).join("\n");
+    return `§eEvents:\n${ev}\n\n§bMobs:\n${mb}`;
+  },
+);
+
+function buildTestingLabPage() {
+  return page("Testing Lab", "Spawns, items, triggers, faith & ideas", ICON("cheats"), [
+    buildSpawnPage(),
+    ITEMS_PAGE,
+    TRIGGERS_PAGE,
+    FAITH_PAGE,
+    SOON_PAGE,
+  ]);
+}
+
+// ---- 6-Pillar Root Control Center
+function buildRoot() {
+  const fams = groupedMobs(ZOO.mobs);
+  const totalMobs = fams.reduce((n, f) => n + f.items.length, 0);
+  return page(
+    "Hortomans Idiotic Pack",
+    "",
+    ICON("map"),
+    [
+      buildQuickPage(),
+      MAP_PAGE,
+      buildEcosystemPage(),
+      GAMEPLAY_PAGE,
+      buildWorldsPage(),
+      buildTestingLabPage(),
+    ],
+    (cfg) =>
+      `§bMinimap:§r ${mapStatusText(cfg)}  §8·§r  §eZoo:§r ${zooStatusText()}\n` +
+      `§aSpawns [World]:§r ${spawnStatusText()}\n` +
+      `§8Preset: ${PROFILE_LABEL[cfg.profile] ?? "Custom"} · ${totalMobs} mobs (${fams.length} families) · /qol:menu`,
+  );
+}
 
 // ---- Engine
-const text = (x, cfg, player) => (typeof x === "function" ? x(cfg, player) : x);
-const current = (f, cfg) => (f.get ? f.get(cfg) : cfg[f.k]);
-
 function buildForm(title, fields, cfg, submit = "Save") {
   const f = new ModalFormData().title(title);
+  const activeFields = [];
   for (const fd of fields) {
+    if (fd.t === "header") { if (typeof f.header === "function") f.header(fd.l); continue; }
+    if (fd.t === "label") { if (typeof f.label === "function") f.label(fd.l); continue; }
+    if (fd.t === "divider") { if (typeof f.divider === "function") f.divider(); continue; }
     if (fd.t === "toggle") f.toggle(fd.l, { defaultValue: !!current(fd, cfg) });
     else if (fd.t === "choice") f.dropdown(fd.l, fd.opts, { defaultValueIndex: Math.min(fd.opts.length - 1, Math.max(0, Number(current(fd, cfg)) || 0)) });
     else f.slider(fd.l, fd.min, fd.max, { valueStep: fd.step, defaultValue: current(fd, cfg) });
+    activeFields.push(fd);
   }
   try { f.submitButton(submit); } catch {}
-  return f;
+  return { form: f, activeFields };
 }
 
 function applyValues(fields, cfg, values) {
-  values.forEach((v, i) => {
-    const fd = fields[i];
-    if (!fd) return;
-    if (fd.set) { if (fd.get && fd.get(cfg) === v) return; fd.set(cfg, v); } // untouched virtual settings keep their exact state
-    else cfg[fd.k] = v;
-  });
+  let idx = 0;
+  for (const fd of fields) {
+    if (values[idx] === undefined) { idx++; continue; }
+    const v = values[idx++];
+    if (fd.set) {
+      if (fd.get && fd.get(cfg) === v) continue;
+      fd.set(cfg, v);
+    } else {
+      cfg[fd.k] = v;
+    }
+  }
 }
 
-// Shows any form; retries while the game cannot open it (chat or another screen is up). The map is hidden meanwhile.
-function present(player, f, onResult, attempt = 0) {
-  if (attempt === 0) closeGiant(player);
-  setMenuOpen(player.id, true);
+function present(player, f, onResult, attempt = 0, keepOpenOnClose = false) {
+  if (attempt === 0) {
+    closeGiant(player);
+    enterMenuMode(player.id);
+  }
   f.show(player).then((res) => {
-    if (res.canceled && res.cancelationReason === "UserBusy" && attempt < 20) { system.runTimeout(() => present(player, f, onResult, attempt + 1), 10); return; }
-    setMenuOpen(player.id, false);
+    if (res.canceled && res.cancelationReason === "UserBusy" && attempt < 20) {
+      system.runTimeout(() => present(player, f, onResult, attempt + 1, keepOpenOnClose), 10);
+      return;
+    }
+    if (!keepOpenOnClose && res.canceled) leaveMenuMode(player.id);
     onResult(res);
-  }).catch((e) => { setMenuOpen(player.id, false); warnOnce("menu", e); });
+  }).catch((e) => {
+    leaveMenuMode(player.id);
+    warnOnce("menu", e);
+  });
 }
 
 function open(player, node, parents) {
   const cfg = getCfg(player);
-  const back = () => open(player, parents[parents.length - 1], parents.slice(0, -1));
+  const back = () => {
+    if (parents.length) open(player, parents[parents.length - 1], parents.slice(0, -1));
+    else leaveMenuMode(player.id);
+  };
   if (node.kind === "page") {
     const f = new ActionFormData().title(node.title);
-    for (const it of node.items) f.button(it.kind === "soon" ? `§8${it.title}\n§8${it.sub}` : `${text(it.title, cfg, player)}\n§8${it.sub}`);
-    if (parents.length) f.button("Back");
+    const bodyText = text(node.body, cfg, player);
+    if (bodyText && typeof f.body === "function") f.body(bodyText);
+    for (const it of node.items) {
+      const t = text(it.title, cfg, player);
+      const s = text(it.sub, cfg, player);
+      const ic = text(it.icon, cfg, player);
+      const label = s ? `${t}\n§8${s}` : t;
+      if (ic) f.button(label, ic);
+      else f.button(label);
+    }
+    if (parents.length) f.button("Back", ICON("back"));
     present(player, f, (res) => {
-      if (res.canceled) return;
+      if (res.canceled) { leaveMenuMode(player.id); return; }
       const it = node.items[res.selection];
-      if (!it) { if (parents.length) back(); return; }
-      if (it.kind === "soon") { open(player, node, parents); return; } // not playable yet: nothing happens
+      if (!it) { back(); return; }
       open(player, it, [...parents, node]);
     });
   } else if (node.kind === "form") {
-    const f = buildForm(node.title, node.fields, cfg, node.submit);
+    const { form: f, activeFields } = buildForm(node.title, node.fields, cfg, node.submit);
     present(player, f, (res) => {
-      if (res.canceled) return;
+      if (res.canceled) { system.runTimeout(back, 1); return; }
       const wasNight = cfg.nightVision;
-      applyValues(node.fields, cfg, res.formValues);
+      applyValues(activeFields, cfg, res.formValues ?? []);
       saveCfg(player);
       if (wasNight && !cfg.nightVision) { try { player.removeEffect("night_vision"); } catch {} }
       if (node.then) {
         let r;
         try { r = node.then(player, cfg); } catch (e) { warnOnce("menu-then", e); }
-        if (r === "close") return;
-      } else { try { player.onScreenDisplay.setActionBar(`§aSaved: ${node.title}`); } catch {} }
+        if (r === "close") { leaveMenuMode(player.id); return; }
+      } else {
+        try { player.onScreenDisplay.setActionBar(`§aSaved: ${node.title}`); } catch {}
+      }
       system.runTimeout(back, 1);
-    });
+    }, 0, true);
   } else {
     let r;
     try { r = node.run(player, cfg, back); } catch (e) { warnOnce("menu-action", e); }
-    if (r === "close" || r === "async") return;
-    system.runTimeout(back, 1); // an action returns to the page it was on
+    if (r === "close") { leaveMenuMode(player.id); return; }
+    if (r === "async") return;
+    system.runTimeout(back, 1);
   }
 }
 
-export function openMenu(player) { open(player, ROOT, []); }
-export function openMapMenu(player) { open(player, MAP_PAGE, [ROOT]); }
+export function openMenu(player) { open(player, buildRoot(), []); }
+export function openMapMenu(player) { open(player, MAP_PAGE, [buildRoot()]); }
+export function openZooMenu(player) { open(player, buildZooPage(), [buildRoot()]); }
+
+function cycleCompassPreset(player) {
+  const cfg = getCfg(player);
+  if (!cfg.minimap) { cfg.minimap = true; cfg.mapShape = 0; cfg.mapSize = 0; }
+  else if (cfg.mapShape === 0 && cfg.mapSize === 0) { cfg.mapShape = 0; cfg.mapSize = 1; }
+  else if (cfg.mapShape === 0 && cfg.mapSize === 1) { cfg.mapShape = 1; cfg.mapSize = 1; }
+  else { cfg.minimap = false; }
+  saveCfg(player);
+  try { player.onScreenDisplay.setActionBar(`§bMinimap: §r${mapStatusText(cfg)}`); } catch {}
+}
+
+function registerSlashCommands() {
+  try {
+    system.beforeEvents?.startup?.subscribe?.((ev) => {
+      try {
+        const reg = ev?.customCommandRegistry;
+        if (!reg || typeof reg.registerCommand !== "function") return;
+        const perm = Server.CommandPermissionLevel?.Any ?? 0;
+        const defs = [
+          ["qol:menu", "Open Hortoman Pack Menu", openMenu],
+          ["qol:map", "Open Minimap Quick-Menu", openMapMenu],
+          ["qol:zoo", "Open Zoo & Diagnostics", openZooMenu],
+        ];
+        for (const [name, description, fn] of defs) {
+          reg.registerCommand({ name, description, permissionLevel: perm }, (origin) => {
+            const p = origin?.sourceEntity ?? origin?.entity;
+            if (p?.typeId === "minecraft:player") system.run(() => fn(p));
+            return { status: 0 };
+          });
+        }
+      } catch (e) { warnOnce("custom-commands", e); }
+    });
+  } catch {}
+}
+
+registerSlashCommands();
 
 export function initMenu() {
+  world.afterEvents.playerSpawn?.subscribe?.((e) => {
+    try {
+      const p = e.player;
+      if (!p || !e.initialSpawn) return;
+      if (p.getDynamicProperty(GOT_MENU_KEY)) return;
+      const c = p.getComponent("minecraft:inventory")?.container;
+      if (!c) return;
+      let has = false;
+      for (let i = 0; i < (c.size ?? 0); i++) {
+        if (c.getItem(i)?.typeId === MENU_ITEM) { has = true; break; }
+      }
+      if (!has) c.addItem(new ItemStack(MENU_ITEM, 1));
+      p.setDynamicProperty(GOT_MENU_KEY, true);
+    } catch (err) { warnOnce("menu-auto-give", err); }
+  });
+
   world.afterEvents.itemUse.subscribe((e) => {
     try {
       const id = e.itemStack?.typeId;
       const player = e.source;
-      if (id === "minecraft:clock") {
+      if (!player) return;
+      if (id === MENU_ITEM) {
+        if (player.isSneaking) openMapMenu(player);
+        else openMenu(player);
+      } else if (id === "minecraft:clock") {
         openMenu(player);
       } else if (id === "minecraft:compass") {
-        const cfg = getCfg(player);
-        const n = MINI.length;
-        cfg.mapSize = ((cfg.mapSize ?? 0) + (player.isSneaking ? -1 : 1) + n) % n;
-        saveCfg(player);
-        player.onScreenDisplay.setActionBar(`§7Minimap size: §f${MINI[cfg.mapSize].name}`);
+        if (player.isSneaking) cycleCompassPreset(player);
+        else openMapMenu(player);
       }
     } catch (err) { warnOnce("use", err); }
   });
+
   system.afterEvents.scriptEventReceive.subscribe((e) => {
     if (e.sourceEntity?.typeId !== "minecraft:player") return;
     if (e.id === "qol:menu") openMenu(e.sourceEntity);
     else if (e.id === "qol:map") openMapMenu(e.sourceEntity);
+    else if (e.id === "qol:zoo") openZooMenu(e.sourceEntity);
   });
 }

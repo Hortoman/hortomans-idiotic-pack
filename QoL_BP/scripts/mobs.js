@@ -1,16 +1,5 @@
-// Mob sprites for every map view (1.9.10: sized by the VIEW). Every mob has a body in whole blocks, [L, W, H]:
-//   L = length of its long horizontal axis, W = the other horizontal axis, H = height. A sprite is that body as seen
-//   from the view you are looking at, one cell per block:
-//     top view (overworld map, sonar, Huge map)  L x W footprint, the long axis turned to where the mob FACES
-//                                                 (cow facing east: 2 cells wide, 1 tall; facing north: 1 wide, 2 tall)
-//     side view (crouch view, full side map)     L wide x H tall, bottom row on the mob's feet; the profile, so a cow is
-//                                                 always 2 long and 1 tall; shown when its body reaches into the slice
-//   examples: zombie / villager / player 1x1 from above, 1 wide x 2 tall from the side | enderman 1x1 / 1x3 |
-//             cow, sheep, pig 2x1 from above, 2 long x 1 tall from the side | horse 2x1 / 2x2 | chicken 1x1 / 1x1 |
-//             iron golem 2x2 / 2x3 | ghast 4x4 / 4x4 | ender dragon 6x3 / 6x3
-//   colour: hostile (monster family) = red, humanoid that is not hostile = white, animals and the rest = yellow,
-//           other players = cyan.
-// Unknown mobs are sized from their maximum health.
+// Mob sprites and Xaero-style glyph icons for every map view.
+// Keep bodyOf / spriteOf / nearbyMobs / drawMobs intact for slice.js and sidemap.js.
 const BODIES = [
   [/^(chicken|rabbit|bat|silverfish|endermite|bee|parrot|cat|ocelot|fox|tadpole|cod|salmon|tropicalfish|pufferfish|axolotl|frog|allay|cave_spider|magma_cube|slime|vex|turtle|armadillo)$/, 1, 1, 1],
   [/^(cow|mooshroom|sheep|pig|goat|wolf|spider|polar_bear|panda|dolphin)$/, 2, 1, 1],
@@ -27,11 +16,67 @@ const BODIES = [
 const HUMANOID = /^(zombie|husk|drowned|skeleton|stray|bogged|wither_skeleton|zombie_villager|zombified_piglin|piglin|piglin_brute|villager|villager_v2|wandering_trader|witch|pillager|vindicator|evoker|illusioner|creeper|blaze|snow_golem|iron_golem|enderman|player)$/;
 const cache = new Map();
 
+// Dots mode (1x1 glyphs from QoL_RP/font/glyph_E1.png)
+const DOT_HOSTILE = "\uE114";
+const DOT_PASSIVE = "\uE115";
+const DOT_NEUTRAL = "\uE116";
+const DOT_PLAYER = "\uE117";
+
+// 1x1 mob heads (U+E118..U+E12B)
+const HEADS_1X1 = {
+  creeper: "\uE118", zombie: "\uE119", skeleton: "\uE11A", spider: "\uE11B", enderman: "\uE11C",
+  villager: "\uE11D", iron_golem: "\uE11E", cow: "\uE11F", sheep: "\uE120", pig: "\uE121",
+  chicken: "\uE122", wolf: "\uE123", cat: "\uE124", squid: "\uE125", fish: "\uE126",
+  pillager: "\uE127", blaze: "\uE128", ant: "\uE129", mantis: "\uE12A", dino: "\uE12B",
+};
+
+// 2x2 mob head base code points (TL, TR, BL, BR = base+0..base+3)
+const HEADS_2X2 = {
+  creeper: 0xE140, zombie: 0xE144, skeleton: 0xE148, spider: 0xE14C,
+  enderman: 0xE150, villager: 0xE154, iron_golem: 0xE158, cow: 0xE15C,
+  sheep: 0xE160, pig: 0xE164, chicken: 0xE168, wolf: 0xE16C,
+  cat: 0xE170, squid: 0xE174, fish: 0xE178, pillager: 0xE17C,
+  blaze: 0xE180, hostile: 0xE184, passive: 0xE188, player: 0xE18C,
+  ant: 0xE190, mantis: 0xE194, scorpion: 0xE198, dino: 0xE19C,
+};
+
+function iconKey(typeId, evil) {
+  const s = String(typeId ?? "").replace(/^(minecraft|qol):/, "");
+  if (s === "player") return "player";
+  if (/creeper/.test(s)) return "creeper";
+  if (/zombie|husk|drowned|idiot|astronaut/.test(s)) return "zombie";
+  if (/skeleton|stray|bogged/.test(s)) return "skeleton";
+  if (/spider|amblypygid|solifuge/.test(s)) return "spider";
+  if (/enderman|chupacabra|lurker|troll/.test(s)) return "enderman";
+  if (/villager|wandering_trader/.test(s)) return "villager";
+  if (/iron_golem|snow_golem/.test(s)) return "iron_golem";
+  if (/cow|mooshroom|diprotodon/.test(s)) return "cow";
+  if (/sheep/.test(s)) return "sheep";
+  if (/pig(?!lin)|hoglin|zoglin/.test(s)) return "pig";
+  if (/chicken|pelican|frigate|seagull|parrot/.test(s)) return "chicken";
+  if (/wolf|fox|thylacoleo|whollydooleya/.test(s)) return "wolf";
+  if (/cat|ocelot/.test(s)) return "cat";
+  if (/squid|anomalocaris|mosasaur|elasmosaur/.test(s)) return "squid";
+  if (/cod|salmon|fish/.test(s)) return "fish";
+  if (/pillager|vindicator|evoker|witch|illusioner|alien/.test(s)) return "pillager";
+  if (/blaze/.test(s)) return "blaze";
+  if (/ant|termite|beetle|rhino|trilobite/.test(s)) return "ant";
+  if (/mantis/.test(s)) return "mantis";
+  if (/scorpion|uropygid|jaekelopterus|mixopterus/.test(s)) return "scorpion";
+  if (/therizino|baryonyx|deinocheirus|gigantoraptor|maip|saurophaganax|hatzegopteryx|microraptor|sharovipteryx|komodo|spitter|megatherium|palorchestes|echidna|pangolin/.test(s)) return "dino";
+  return evil ? "hostile" : "passive";
+}
+
 function hostile(e) {
   try { return !!e.getComponent("minecraft:type_family")?.hasTypeFamily("monster"); } catch { return false; }
 }
 
-// -> { L, W, H, col }  (the body in blocks, see above)
+export function countHostiles(mobs) {
+  let n = 0;
+  for (const e of mobs) if (hostile(e)) n++;
+  return n;
+}
+
 export function bodyOf(e) {
   const id = e.typeId.replace("minecraft:", "");
   let base = cache.get(id);
@@ -51,7 +96,6 @@ export function bodyOf(e) {
   return { L, W, H, col };
 }
 
-// Is the mob's long axis along x (east-west) rather than z? Yaw 0 = facing south (+z), 90 = west, 180 = north, 270 = east.
 function alongX(e) {
   try {
     const yaw = (e.getRotation().y * Math.PI) / 180;
@@ -59,14 +103,12 @@ function alongX(e) {
   } catch { return true; }
 }
 
-// -> { w, h, col }: the cells the mob covers in `view` ("top" or "side").
 export function spriteOf(e, view = "top") {
   const { L, W, H, col } = bodyOf(e);
   if (view === "side") return { w: L, h: H, col };
   return alongX(e) ? { w: L, h: W, col } : { w: W, h: L, col };
 }
 
-// Living mobs near the player (not the player), nearest first, at most `max`.
 export function nearbyMobs(player, range, max = 80) {
   const out = [];
   try {
@@ -80,10 +122,6 @@ export function nearbyMobs(player, range, max = 80) {
   return out;
 }
 
-// Draws sprites onto `grid`. `place(e)` returns [cx, cy, anchor] or null if the mob is off the view:
-//   top view  (default): cx, cy = the mob's centre in cell units (fractional: block x - px + halfCols), the sprite is centred on it
-//   side view ("side", anchor "bottom"): cx = centre column (fractional), cy = the row of the mob's feet block, the sprite stands on it
-// Sprites snap to the nearest whole cells. Hostile sprites are drawn last so they stay on top.
 export function drawMobs(grid, mobs, place, view = "top", glyph = "█") {
   const rows = grid.length, cols = grid[0]?.length ?? 0;
   const list = [];
@@ -98,6 +136,65 @@ export function drawMobs(grid, mobs, place, view = "top", glyph = "█") {
     const top = anchor === "bottom" ? cy - s.h + 1 : Math.round(cy - s.h / 2);
     for (let r = top; r < top + s.h; r++) for (let c = left; c < left + s.w; c++) {
       if (r >= 0 && c >= 0 && r < rows && c < cols) grid[r][c] = [s.col, glyph];
+    }
+  }
+}
+
+/**
+ * Draws Xaero-style mob icons onto `grid` using custom glyph atlas U+E114..U+E19F.
+ * - style 0: off
+ * - style 1: mob heads (2x2 on >=29x29 grids, 1x1 on smaller grids)
+ * - style 2: framed dots
+ */
+export function drawMobIcons(grid, mobs, place, opts = {}) {
+  const style = opts.style ?? 1;
+  if (style === 0) return;
+  const rows = grid.length, cols = grid[0]?.length ?? 0;
+  const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
+  const r2 = (hc + 0.35) ** 2;
+  const inside = (r, c) => !opts.circular || (c - hc) ** 2 + (r - hr) ** 2 <= r2;
+  const use2x2 = style === 1 && !!opts.use2x2 && cols >= 29 && rows >= 29;
+
+  const list = [];
+  for (const e of mobs) {
+    const p = place(e);
+    if (!p) continue;
+    const evil = hostile(e);
+    const id = String(e.typeId ?? "");
+    const d2 = (p[0] - hc) ** 2 + (p[1] - hr) ** 2;
+    list.push({ id, evil, cx: p[0], cy: p[1], d2 });
+  }
+
+  // Sort closest first for 2x2 cap, then draw non-hostiles before hostiles so threats stay on top.
+  list.sort((a, b) => a.d2 - b.d2);
+  const picked = use2x2 ? list.slice(0, 12) : list;
+  picked.sort((a, b) => Number(a.evil) - Number(b.evil));
+
+  for (const m of picked) {
+    if (style === 2) {
+      const c = Math.round(m.cx), r = Math.round(m.cy);
+      if (r < 0 || c < 0 || r >= rows || c >= cols || !inside(r, c)) continue;
+      const short = m.id.replace(/^(minecraft|qol):/, "");
+      const g = short === "player" ? DOT_PLAYER : m.evil ? DOT_HOSTILE : HUMANOID.test(short) ? DOT_NEUTRAL : DOT_PASSIVE;
+      grid[r][c] = ["§f", g];
+      continue;
+    }
+
+    const k = iconKey(m.id, m.evil);
+    if (use2x2 && HEADS_2X2[k] !== undefined) {
+      const base = HEADS_2X2[k];
+      const left = Math.max(0, Math.min(cols - 2, Math.round(m.cx - 0.5)));
+      const top = Math.max(0, Math.min(rows - 2, Math.round(m.cy - 0.5)));
+      if (!inside(top, left) || !inside(top, left + 1) || !inside(top + 1, left) || !inside(top + 1, left + 1)) continue;
+      grid[top][left] = ["§f", String.fromCharCode(base)];
+      grid[top][left + 1] = ["§f", String.fromCharCode(base + 1)];
+      grid[top + 1][left] = ["§f", String.fromCharCode(base + 2)];
+      grid[top + 1][left + 1] = ["§f", String.fromCharCode(base + 3)];
+    } else {
+      const c = Math.round(m.cx), r = Math.round(m.cy);
+      if (r < 0 || c < 0 || r >= rows || c >= cols || !inside(r, c)) continue;
+      const g = HEADS_1X1[k] ?? (m.evil ? DOT_HOSTILE : k === "player" ? DOT_PLAYER : DOT_PASSIVE);
+      grid[r][c] = ["§f", g];
     }
   }
 }

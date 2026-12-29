@@ -42,6 +42,9 @@
               "value": "stone"
             }
           ]
+        },
+        "minecraft:density_limit": {
+          "surface": 3
         }
       }
     ]

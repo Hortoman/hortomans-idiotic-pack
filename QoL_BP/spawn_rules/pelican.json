@@ -47,6 +47,9 @@
               "value": "swamp"
             }
           ]
+        },
+        "minecraft:density_limit": {
+          "surface": 3
         }
       }
     ]

@@ -7,13 +7,16 @@ import { ZOO } from "./zoo_data.js";
 import { warnOnce } from "./util.js";
 import { FLOOR, WINGS, CHESTS, HALF, plan as layout, land, design } from "./zoo_land.js";
 import { terrainTick, forget } from "./zoo_terrain.js";
+import { startDiag, markStage, recordErr, finishDiag, getLastDiag } from "./zoo_diag.js";
 
 export const ZOO_ID = "qol:zoo";
 export { FLOOR, design };
-const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", AREA = "qolzoo", LAYOUT = 6;
-const TILE = 128, CLEAR_TOP = FLOOR + 45, WAIT_Y = FLOOR + 55, MAX_FILL = 32768, NEAR = 48, SKY = 319, DEEP = -64, HELD = 240;
+const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 6;
+const TILE = 64, OFFSET = -32, CLEAR_TOP = FLOOR + 45, WAIT_Y = FLOOR + 55, MAX_FILL = 32768, NEAR = 48, SKY = 319, DEEP = -64, HELD = 144;
+const LOAD_MAX_TRIES = 120, STREAM_MAX_TRIES = 60;
 const tagOf = (id) => "qolzoo_" + id.split(":")[1];
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
+const bar = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch {} };
 const GEAR = ["minecraft:netherite_sword", "minecraft:netherite_pickaxe", "minecraft:netherite_axe", "minecraft:bow", "minecraft:crossbow", "minecraft:arrow", "minecraft:chest",
   "minecraft:soul_lantern", "minecraft:lead", "minecraft:name_tag", "minecraft:shears", "minecraft:water_bucket", "minecraft:golden_apple", "minecraft:elytra", "minecraft:firework_rocket",
   "minecraft:netherite_ingot", "minecraft:iron_chain", "minecraft:white_wool", "minecraft:totem_of_undying", "minecraft:redstone"];
@@ -37,11 +40,13 @@ export function commands([x0, y0, z0, x1, y1, z1, type]) {
   return out;
 }
 // The game only fills loaded blocks and allows few ticking areas, so the zoo is built one tile at a time: any size works.
-/** The tiles [x0, z0] that any of these rectangles touch. */
+/** The tiles [x0, z0] that any of these rectangles touch, center-aligned so [-32,-32] holds the entire hub. */
 export function tiles(rects) {
   const out = new Map();
-  for (const r of rects) for (let x = Math.floor(r.x0 / TILE); x <= Math.floor(r.x1 / TILE); x++)
-    for (let z = Math.floor(r.z0 / TILE); z <= Math.floor(r.z1 / TILE); z++) out.set(`${x},${z}`, [x * TILE, z * TILE]);
+  for (const r of rects)
+    for (let ix = Math.floor((r.x0 - OFFSET) / TILE); ix <= Math.floor((r.x1 - OFFSET) / TILE); ix++)
+      for (let iz = Math.floor((r.z0 - OFFSET) / TILE); iz <= Math.floor((r.z1 - OFFSET) / TILE); iz++)
+        out.set(`${ix},${iz}`, [ix * TILE + OFFSET, iz * TILE + OFFSET]);
   return [...out.values()];
 }
 /** The part of a fill inside a tile, or null. */
@@ -49,14 +54,25 @@ export function clip([x0, y0, z0, x1, y1, z1, type], [tx, tz]) {
   const a = Math.max(x0, tx), b = Math.min(x1, tx + TILE - 1), c = Math.max(z0, tz), d = Math.min(z1, tz + TILE - 1);
   return a > b || c > d ? null : [a, y0, c, b, y1, d, type];
 }
-function* buildTile(dim, tile, ops, old) {
+function* buildTile(dim, tile, ops, old, onProgress) {
   // only the island itself, the lands round it stay. An arm may grow into them, so past the central square it is cleared to the sky
   const arm = (r) => r.x1 >= HALF || r.x0 < -HALF || r.z1 >= HALF || r.z0 < -HALF;
   const clear = old.map((r) => [r.x0, arm(r) ? DEEP : 0, r.z0, r.x1, arm(r) ? SKY : CLEAR_TOP, r.z1, "air"]);
+  const cmds = [];
   for (const op of [...clear, ...ops]) {
     const part = clip(op, tile);
-    if (part) for (const c of commands(part)) { cmd(dim, c); yield; }
+    if (part) for (const c of commands(part)) cmds.push(c);
   }
+  const total = cmds.length;
+  let done = 0, fail = 0, firstErr = "";
+  for (const c of cmds) {
+    const r = cmdResult(dim, c, "build");
+    done++;
+    if (!r.ok) { fail++; if (!firstErr) firstErr = r.err; }
+    if (done === 1 || done % 25 === 0 || done === total) onProgress?.(done, total, fail, firstErr);
+    yield;
+  }
+  return { done, total, fail, firstErr };
 }
 /** How far the island reaches, as stored: older versions saved only its east end. */
 function oldLand() {
@@ -65,35 +81,198 @@ function oldLand() {
   try { return JSON.parse(v ?? "[]"); } catch { return []; }
 }
 const loadedAt = (dim, x, z) => { try { return !!dim.getBlock({ x, y: FLOOR, z }); } catch { return false; } };
-function whenLoaded(dim, points, then, fail, tries = 0) {
-  if (points.every(([x, z]) => loadedAt(dim, x, z))) then();
-  else if (tries > 120) fail();
-  else system.runTimeout(() => whenLoaded(dim, points, then, fail, tries + 1), 5);
+function cornersState(dim, points) { return points.map(([x, z]) => (loadedAt(dim, x, z) ? 1 : 0)); }
+function whenLoaded(dim, points, then, fail, opts = {}, tries = 0) {
+  const cs = cornersState(dim, points);
+  opts.onPoll?.(cs, tries);
+  if (cs.every((v) => v === 1)) then(cs, tries);
+  else if (tries >= (opts.maxTries ?? LOAD_MAX_TRIES)) fail(cs, tries);
+  else system.runTimeout(() => whenLoaded(dim, points, then, fail, opts, tries + 1), 5);
 }
-/** Clears the old zoo and builds the new one, one ticking area at a time. */
-function rebuildAll(dim, p, player, done, fail) {
-  const ops = design(p), now = land(p).map(({ x0, x1, z0, z1 }) => ({ x0, x1, z0, z1 })), all = [...now, ...oldLand()];
-  const queue = tiles(all);
-  world.setDynamicProperty(SIZE_KEY, JSON.stringify(all));          // if the game closes halfway, the next build still clears all of it
-  const next = (i) => {
-    unload(dim);
-    if (i >= queue.length) {
-      forget(all.filter((r) => !now.some((n) => r.x0 >= n.x0 && r.x1 <= n.x1 && r.z0 >= n.z0 && r.z1 <= n.z1)));
-      world.setDynamicProperty(SIZE_KEY, JSON.stringify(now)); done(); return;
+
+// Track active ticking areas created via TickingAreaManager (when available) so unload cleans them too.
+const mgrAreas = new Set();
+const addArea = (dim, x0, z0, x1, z1, name, stage) => {
+  let mode = "cmd";
+  let mgrErr = "";
+  try {
+    const mgr = world.tickingAreaManager;
+    if (mgr && typeof mgr.createTickingArea === "function") {
+      mode = "taMgr+cmd";
+      mgrAreas.add(name);
+      Promise.resolve(mgr.createTickingArea(name, {
+        dimension: dim,
+        from: { x: x0, y: FLOOR, z: z0 },
+        to: { x: x1, y: FLOOR, z: z1 },
+      })).catch((e) => {
+        mgrAreas.delete(name);
+        recordErr(stage + ":taMgr", e);
+      });
     }
-    const [x, z] = queue[i], far = [x + TILE - 1, z + TILE - 1];
-    try { player.onScreenDisplay.setActionBar(`§7Building the zoo: part ${i + 1} of ${queue.length}`); } catch {}
-    cmd(dim, `tickingarea add ${x} 0 ${z} ${far[0]} 0 ${far[1]} ${AREA}`);
-    whenLoaded(dim, [[x, z], [far[0], z], [x, far[1]], far], () => system.runTimeout(() => {   // a moment for saved animals to load
+  } catch (e) {
+    mgrErr = String(e?.message ?? e);
+    recordErr(stage + ":taMgr", e);
+  }
+  let res = cmdResult(dim, `tickingarea add ${x0} ${FLOOR} ${z0} ${x1} ${FLOOR} ${z1} ${name} true`, stage);
+  if (res.ok) {
+    mode = mode === "taMgr+cmd" ? "taMgr+hover+preload" : "hover+preload";
+  } else {
+    const firstErr = res.err;
+    res = cmdResult(dim, `tickingarea add ${x0} ${FLOOR} ${z0} ${x1} ${FLOOR} ${z1} ${name}`, stage + ":nopreload");
+    if (res.ok) mode = mode === "taMgr+cmd" ? "taMgr+hover+cmd" : "hover+cmd";
+    else res = { ...res, err: firstErr || res.err || mgrErr };
+  }
+  return { ...res, mode };
+};
+
+function restoreHome(player, dim) {
+  if (!player || player.dimension.id !== ZOO_ID) return;
+  let h; try { h = JSON.parse(player.getDynamicProperty(HOME_KEY)); } catch {}
+  if (!h || h.d === ZOO_ID) return;
+  let backDim, to;
+  try { backDim = world.getDimension(String(h.d).replace("minecraft:", "")); to = { x: h.x, y: h.y, z: h.z }; } catch {}
+  if (!backDim) return;
+  try {
+    player.teleport(to, { dimension: backDim });
+    player.addEffect("slow_falling", 100, { showParticles: false });
+  } catch (e) { warnOnce("zoo-rollback", e); }
+}
+
+function readJsonProp(key, fallback) {
+  try {
+    const v = world.getDynamicProperty(key);
+    return typeof v === "string" ? JSON.parse(v) : fallback;
+  } catch { return fallback; }
+}
+function getPendingTiles() {
+  const list = readJsonProp(PENDING_KEY, []);
+  return Array.isArray(list) ? list : [];
+}
+export function zooPendingCount() { return getPendingTiles().length; }
+
+function tileDistSq([tx, tz], x, z) {
+  const dx = tx + TILE / 2 - x, dz = tz + TILE / 2 - z;
+  return dx * dx + dz * dz;
+}
+
+/** Builds ONLY the Hub tile [-32,-32] first so the player enters fast; outer tiles stream sequentially in zooTick. */
+function buildHubFirst(dim, p, player, done, fail) {
+  const ops = design(p), now = land(p).map(({ x0, x1, z0, z1 }) => ({ x0, x1, z0, z1 })), all = [...now, ...oldLand()];
+  const queue = tiles(all).sort((a, b) => tileDistSq(a, 0, 0) - tileDistSq(b, 0, 0));
+  const hubTile = queue[0];
+  const rest = queue.slice(1);
+  world.setDynamicProperty(SIZE_KEY, JSON.stringify(all));          // if the game closes halfway, the next build still clears all of it
+  world.setDynamicProperty(OLD_KEY, JSON.stringify(all));
+  world.setDynamicProperty(PENDING_KEY, JSON.stringify(rest));
+  world.setDynamicProperty(TOTAL_KEY, queue.length);
+  unload(dim);
+  const [x, z] = hubTile, far = [x + TILE - 1, z + TILE - 1];
+  const hx = x + TILE / 2 + 0.5, hz = z + TILE / 2 + 0.5;
+  buildHover = { player, dim, x: hx, y: WAIT_Y + 1, z: hz, tileIdx: 1, tileTotal: queue.length, phase: "loading hub", detail: "0/4 · 0s", startTick: system.currentTick };
+  try { player.teleport({ x: hx, y: WAIT_Y + 1, z: hz }, { dimension: dim }); } catch (e) { recordErr("hover-tp", e); }
+  try { player.addEffect("slow_falling", 200, { showParticles: false }); } catch {}
+  bar(player, `§bZoo §fhub 1/${queue.length} §7· loading (0/4 · 0s)`);
+  const area = addArea(dim, x, z, far[0], far[1], AREA, "tile-ta");
+  markStage("tile-load", {
+    loadMode: area.mode,
+    tile: { i: 1, n: queue.length, x, z, farX: far[0], farZ: far[1], corners: [0, 0, 0, 0], tries: 0, elapsed: 0, taOk: area.ok, taErr: area.ok ? "" : area.err },
+  });
+  const pts = [[x, z], [far[0], z], [x, far[1]], far];
+  whenLoaded(dim, pts, () => {
+    if (!building) return;
+    system.runTimeout(() => {   // a moment for saved animals to load
+      if (!building) return;
+      markStage("tile-build");
+      if (buildHover) { buildHover.phase = "placing hub"; buildHover.detail = "preparing"; }
       try {
         for (const m of dim.getEntities({})) if (m.location.x >= x && m.location.x < x + TILE && m.location.z >= z && m.location.z < z + TILE && m.getTags().some((t) => t.startsWith("qolzoo_"))) m.remove();
-      } catch (e) { warnOnce("zoo-old-animals", e); }
+      } catch (e) { warnOnce("zoo-old-animals", e); recordErr("old-animals", e); }
       system.runJob((function* () {
-        try { yield* buildTile(dim, queue[i], ops, all); next(i + 1); } catch (e) { fail(e); }
+        try {
+          const onProg = (dCount, tot, fCount, fErr) => {
+            markStage("tile-build", { build: { done: dCount, total: tot, fail: fCount, firstErr: fErr } });
+            if (buildHover) buildHover.detail = `${dCount}/${tot}`;
+            bar(player, `§bZoo §fhub §7· placing ${dCount}/${tot}`);
+          };
+          yield* buildTile(dim, hubTile, ops, all, onProg);
+          unload(dim);
+          if (!rest.length) {
+            forget(all.filter((r) => !now.some((n) => r.x0 >= n.x0 && r.x1 <= n.x1 && r.z0 >= n.z0 && r.z1 <= n.z1)));
+            world.setDynamicProperty(SIZE_KEY, JSON.stringify(now));
+            world.setDynamicProperty(OLD_KEY, "");
+            world.setDynamicProperty(PENDING_KEY, "[]");
+          }
+          done(rest.length);
+        } catch (e) { fail("tile-build", e); }
       })());
-    }, 20), () => fail("a part did not load"));
+    }, 20);
+  }, (cs, tries) => {
+    const sec = Math.round((tries * 5) / 20);
+    markStage("tile-load", { tile: { corners: cs, tries, elapsed: sec } });
+    fail("tile-load", `hub tile (${x},${z}) did not load (${cs.filter(Boolean).length}/4 corners after ${sec}s)`);
+  }, {
+    maxTries: LOAD_MAX_TRIES,
+    onPoll: (cs, tries) => {
+      const sec = Math.round((tries * 5) / 20);
+      const cnt = cs.filter(Boolean).length;
+      markStage("tile-load", { tile: { corners: cs, tries, elapsed: sec } });
+      if (buildHover) buildHover.detail = `${cnt}/4 · ${sec}s`;
+    },
+  });
+}
+
+function streamNextTile(dim, inside, p, pending) {
+  let bestIdx = 0, bestDist = Infinity;
+  for (let i = 0; i < pending.length; i++) {
+    for (const pl of inside) {
+      const d = tileDistSq(pending[i], pl.location.x, pl.location.z);
+      if (d < bestDist) { bestDist = d; bestIdx = i; }
+    }
+  }
+  const tile = pending[bestIdx];
+  const [x, z] = tile, far = [x + TILE - 1, z + TILE - 1];
+  const ops = design(p);
+  const now = land(p).map(({ x0, x1, z0, z1 }) => ({ x0, x1, z0, z1 }));
+  const old = readJsonProp(OLD_KEY, now);
+  const total = Number(world.getDynamicProperty(TOTAL_KEY)) || pending.length;
+  streamBusy = true;
+  streamTile = tile;
+  const areaName = `${AREA}2`;
+  const cleanup = () => {
+    try { world.tickingAreaManager?.removeTickingArea?.(areaName); } catch {}
+    mgrAreas.delete(areaName);
+    try { dim.runCommand(`tickingarea remove ${areaName}`); } catch {}
+    streamBusy = false;
+    streamTile = null;
   };
-  next(0);
+  addArea(dim, x, z, far[0], far[1], areaName, "stream-ta");
+  const pts = [[x, z], [far[0], z], [x, far[1]], far];
+  whenLoaded(dim, pts, () => {
+    if (!streamBusy) return;
+    system.runJob((function* () {
+      try {
+        try {
+          for (const m of dim.getEntities({})) if (m.location.x >= x && m.location.x < x + TILE && m.location.z >= z && m.location.z < z + TILE && m.getTags().some((t) => t.startsWith("qolzoo_"))) m.remove();
+        } catch (e) { recordErr("stream-old-animals", e); }
+        yield* buildTile(dim, tile, ops, Array.isArray(old) && old.length ? old : now);
+        const left = getPendingTiles().filter(([tx, tz]) => !(tx === x && tz === z));
+        world.setDynamicProperty(PENDING_KEY, JSON.stringify(left));
+        if (!left.length) {
+          forget((Array.isArray(old) ? old : []).filter((r) => !now.some((n) => r.x0 >= n.x0 && r.x1 <= n.x1 && r.z0 >= n.z0 && r.z1 <= n.z1)));
+          world.setDynamicProperty(SIZE_KEY, JSON.stringify(now));
+          world.setDynamicProperty(OLD_KEY, "");
+          for (const pl of world.getAllPlayers().filter((q) => q.dimension.id === ZOO_ID)) say(pl, "§aZoo island complete!");
+        }
+        cleanup();
+      } catch (e) {
+        recordErr("stream-build", e);
+        cleanup();
+      }
+    })());
+  }, (cs, tries) => {
+    recordErr("stream-load", `tile (${x},${z}) timeout (${cs.filter(Boolean).length}/4 after ${Math.round((tries * 5) / 20)}s)`);
+    cleanup();
+  }, { maxTries: STREAM_MAX_TRIES });
 }
 
 /** The hub's supply chests, emptied and filled again on every visit. */
@@ -127,13 +306,22 @@ const centre = (e) => ({ x: (e.x0 + e.x1) / 2 + 0.5, y: FLOOR + 1, z: (e.z0 + e.
 const loadedBoxes = (dim, boxes) => boxes.filter((e) => { const c = centre(e); return loadedAt(dim, Math.floor(c.x), Math.floor(c.z)); });
 /** Says which loaded boxes are still empty, so he can pass it on. */
 export function report(player, dim, p = plan()) {
-  const empty = loadedBoxes(dim, p.boxes).filter((e) => { try { return !dim.getEntities({ type: e.id, tags: [tagOf(e.id)] }).length; } catch { return true; } });
+  const loaded = loadedBoxes(dim, p.boxes);
+  const empty = loaded.filter((e) => { try { return !dim.getEntities({ type: e.id, tags: [tagOf(e.id)] }).length; } catch { return true; } });
+  const firstFailed = empty.find((e) => failed.has(e.id));
+  markStage("mobs", {
+    mobs: {
+      total: p.boxes.length,
+      loaded: loaded.length,
+      empty: empty.map((e) => e.id),
+      firstErr: firstFailed ? `${firstFailed.name}: ${failed.get(firstFailed.id)}` : "",
+    },
+  });
   if (!empty.length) return empty;
   let peaceful = false; try { peaceful = String(world.getDifficulty()) === "Peaceful"; } catch {}
   say(player, `§eEmpty boxes (${empty.length}): ${empty.map((e) => e.name).join(", ")}.`);
   if (peaceful) say(player, "§eThe world is on Peaceful, which removes hostile animals. Switch to Easy and open the zoo again.");
-  const why = empty.find((e) => failed.has(e.id));
-  if (why) say(player, `§7First error (${why.name}): ${failed.get(why.id)}`);
+  if (firstFailed) say(player, `§7First error (${firstFailed.name}): ${failed.get(firstFailed.id)}`);
   return empty;
 }
 /** Every box has its animal: missing ones are spawned (named, so they never despawn), extra ones removed. */
@@ -147,52 +335,193 @@ export function populate(dim, p = plan(), boxes = loadedBoxes(dim, p.boxes)) {
       const m = dim.spawnEntity(e.id, centre(e));
       m.addTag(tag); m.nameTag = e.name;
       system.run(() => { try { if (m.getProperty("qol:stage") !== undefined) m.triggerEvent("qol:adult"); } catch {} });   // shown grown
-    } catch (err) { failed.set(e.id, String(err?.message ?? err)); warnOnce("zoo-spawn-" + e.id, err); }
+    } catch (err) { failed.set(e.id, String(err?.message ?? err)); warnOnce("zoo-spawn-" + e.id, err); recordErr("spawn", err); }
   }
 }
 
 // ---- going in and out
 const busy = new Set();
 let building = false;
+let buildHover = null;
+let streamBusy = false;
+let streamTile = null;
 const dimension = () => { try { return world.getDimension(ZOO_ID); } catch { return undefined; } };
-const cmd = (dim, c) => { try { dim.runCommand(c); } catch (e) { warnOnce("zoo-command", e); } };
+const cmdResult = (dim, c, stage = "cmd") => {
+  try {
+    const res = dim.runCommand(c);
+    return { ok: true, count: res?.successCount ?? 1, err: "" };
+  } catch (e) {
+    const msg = String(e?.message ?? e);
+    warnOnce("zoo-command-" + stage, e);
+    recordErr(stage, msg);
+    return { ok: false, count: 0, err: msg };
+  }
+};
+const cmd = (dim, c) => cmdResult(dim, c, "zoo-command");
 const SPOTS = { hall: { x: 0.5, y: FLOOR + 1, z: 0.5 }, yard: { x: 29.5, y: FLOOR + 1, z: 29.5 } };
-const unload = (dim) => { for (const n of ["", 0, 1, 2, 3, 4, 5]) { try { dim.runCommand(`tickingarea remove ${AREA}${n}`); } catch {} } };
+const unload = (dim) => {
+  for (const name of [...mgrAreas]) {
+    try { world.tickingAreaManager?.removeTickingArea?.(name); } catch {}
+    mgrAreas.delete(name);
+  }
+  for (const n of ["", 0, 1, 2, 3, 4, 5, "probe"]) { try { dim.runCommand(`tickingarea remove ${AREA}${n}`); } catch {} }
+};
 /** While someone visits, the hub and the start of every wing stay ticking (two strips, within the game's limit); the rest is loaded by whoever walks there. */
 const keepHub = (dim, p) => {
   unload(dim);
   const reach = (wing) => Math.min(Math.max(p.ends[wing] ?? 0, 16), HELD);
-  cmd(dim, `tickingarea add ${-reach("west")} 0 -16 ${reach("east")} 0 16 ${AREA}0`);
-  cmd(dim, `tickingarea add -16 0 ${-reach("north")} 16 0 ${reach("south")} ${AREA}1`);
+  const a0 = addArea(dim, -reach("west"), -16, reach("east"), 16, `${AREA}0`, "hub-ta0");
+  const a1 = addArea(dim, -16, -reach("north"), 16, reach("south"), `${AREA}1`, "hub-ta1");
+  markStage("hub-load", { loadMode: a0.mode, hub: { ta0Err: a0.ok ? "" : a0.err, ta1Err: a1.ok ? "" : a1.err } });
 };
+
+export const isZooBuilding = () => building;
+export const zooStatus = () => ({
+  building,
+  busyCount: busy.size,
+  built: world.getDynamicProperty(BUILT_KEY) === signature(),
+  pending: getPendingTiles().length,
+  streaming: streamBusy,
+  lastDiag: getLastDiag(),
+});
+
+export function cancelZooBuild(player) {
+  const had = building || busy.size > 0 || streamBusy;
+  const dim = dimension();
+  const hoverPlayer = buildHover?.player ?? player;
+  building = false;
+  buildHover = null;
+  streamBusy = false;
+  streamTile = null;
+  busy.clear();
+  if (dim) {
+    unload(dim);
+    try { dim.runCommand(`fill -2 ${WAIT_Y} -2 2 ${WAIT_Y} 2 air`); } catch {}
+  }
+  if (hoverPlayer) restoreHome(hoverPlayer, dim);
+  finishDiag(false, "cancelled by user");
+  if (player) say(player, had ? "§eZoo build cancelled and reset." : "§7No zoo build is running.");
+  return had;
+}
+
+export function runZooProbe(player, onDone) {
+  const dim = dimension();
+  startDiag(player, dim, { stage: "probe-init" });
+  if (!dim) {
+    finishDiag(false, "dimension qol:zoo missing (needs 26.50+)");
+    say(player, "§cProbe failed: dimension qol:zoo missing.");
+    onDone?.();
+    return false;
+  }
+  let taList = "";
+  try {
+    const r = dim.runCommand("tickingarea list all-dimensions");
+    taList = String(r?.statusMessage ?? `ok(${r?.successCount ?? 0})`);
+  } catch (e) {
+    taList = "err: " + String(e?.message ?? e).slice(0, 120);
+    recordErr("probe-list", e);
+  }
+  markStage("probe-area", { taList });
+  bar(player, "§bZoo probe §7· checking 1 chunk...");
+  const area = addArea(dim, 0, 0, 15, 15, `${AREA}probe`, "probe-ta");
+  markStage("probe-wait", {
+    loadMode: area.mode,
+    tile: { i: 1, n: 1, x: 0, z: 0, farX: 15, farZ: 15, corners: [0, 0, 0, 0], tries: 0, elapsed: 0, taOk: area.ok, taErr: area.ok ? "" : area.err },
+  });
+  whenLoaded(dim, [[0, 0]], (cs, tries) => {
+    const sec = Math.round((tries * 5) / 20);
+    try { dim.runCommand(`tickingarea remove ${AREA}probe`); } catch {}
+    mgrAreas.delete(`${AREA}probe`);
+    markStage("probe-done", { tile: { corners: [cs[0], 0, 0, 0], tries, elapsed: sec } });
+    finishDiag(true, `probe loaded chunk in ${sec}s (${area.mode})`);
+    say(player, `§aZoo probe OK §7(${sec}s, mode=${area.mode}).`);
+    onDone?.();
+  }, (cs, tries) => {
+    const sec = Math.round((tries * 5) / 20);
+    try { dim.runCommand(`tickingarea remove ${AREA}probe`); } catch {}
+    mgrAreas.delete(`${AREA}probe`);
+    markStage("probe-timeout", { tile: { corners: [cs[0], 0, 0, 0], tries, elapsed: sec } });
+    finishDiag(false, `probe chunk did not load in ${sec}s (${area.ok ? "ta ok" : "ta err: " + area.err})`);
+    say(player, `§cZoo probe failed §7(${sec}s). Open Diagnostics for JSON.`);
+    onDone?.();
+  }, { maxTries: 20 });
+  return true;
+}
 
 export function zooEnter(player, where = "hall", rebuild = false) {
   const dim = dimension();
-  if (!dim) { say(player, "§cThe zoo needs Minecraft 26.50 or newer."); return false; }
+  if (!dim) {
+    startDiag(player, null, { stage: "dim" });
+    finishDiag(false, "dimension qol:zoo missing (needs 26.50+)");
+    say(player, "§cThe zoo needs Minecraft 26.50 or newer.");
+    return false;
+  }
   if (busy.has(player.id)) return false;
-  if (building) { say(player, "§7The zoo is being built, try again in a moment."); return false; }
+  if (building) { say(player, "§7The zoo is being built, try again in a moment (or Menu > Zoo > Cancel Stuck Build)."); return false; }
   const p = plan(), sig = signature(), fresh = rebuild || world.getDynamicProperty(BUILT_KEY) !== sig;
   if (!fresh && player.dimension.id === ZOO_ID) { player.teleport(SPOTS[where], { dimension: dim }); return true; }
   busy.add(player.id);
+  startDiag(player, dim, { stage: fresh ? "enter-build" : "enter-open" });
   // remember the way back, once, before the first step inside
   if (player.dimension.id !== ZOO_ID) { const l = player.location; player.setDynamicProperty(HOME_KEY, JSON.stringify({ d: player.dimension.id, x: l.x, y: l.y, z: l.z })); }
-  say(player, fresh ? "§7Building the zoo, this takes a while..." : "§7Opening the zoo...");
-  const fail = (e) => { building = false; busy.delete(player.id); unload(dim); warnOnce("zoo-build", e); say(player, "§cThe zoo did not load. Try again."); };
+  say(player, fresh ? "§7Building the zoo, please stay put (hovering above each part)..." : "§7Opening the zoo...");
+  const fail = (stage, e) => {
+    const reason = String(e?.message ?? e ?? "unknown error");
+    building = false;
+    buildHover = null;
+    busy.delete(player.id);
+    unload(dim);
+    try { dim.runCommand(`fill -2 ${WAIT_Y} -2 2 ${WAIT_Y} 2 air`); } catch {}
+    recordErr(stage, reason);
+    markStage(stage);
+    finishDiag(false, reason);
+    restoreHome(player, dim);
+    warnOnce("zoo-build", `${stage}: ${reason}`);
+    say(player, `§cZoo failed [${stage}]: ${reason}. §7Open §eMenu > Zoo > Diagnostics §7to view or copy JSON.`);
+  };
   const arrive = () => {
     try {
+      markStage("arrive");
       stock(dim);
       player.teleport(SPOTS[where], { dimension: dim });
-      system.runTimeout(() => { try { populate(dim, p); } catch (e) { warnOnce("zoo-populate", e); } busy.delete(player.id); system.runTimeout(() => { if (player.dimension.id === ZOO_ID) report(player, dim, p); }, 60); }, 60);   // wait for the saved animals to load first
-      say(player, "§a§oWelcome to the zoo. §r§7Supplies here in the middle, animals along the four wings, villas and test grounds in the corners, and past the island: Overworld north-west, Nether south-west, Mars north-east, End south-east. Leave: Cheats > Zoo.");
-    } catch (e) { fail(e); }
+      system.runTimeout(() => {
+        try { populate(dim, p); } catch (e) { warnOnce("zoo-populate", e); recordErr("populate", e); }
+        busy.delete(player.id);
+        system.runTimeout(() => {
+          if (player.dimension.id === ZOO_ID) {
+            const empty = report(player, dim, p);
+            finishDiag(true, empty.length ? `loaded with ${empty.length} empty boxes` : "ok");
+          } else {
+            finishDiag(true, "loaded");
+          }
+        }, 60);
+      }, 60);   // wait for the saved animals to load first
+      say(player, "§a§oWelcome to the zoo. §r§7Supplies here in the middle, animals along the four wings, villas and test grounds in the corners, and past the island: Overworld north-west, Nether south-west, Mars north-east, End south-east. Leave: Menu > Zoo.");
+    } catch (e) { fail("arrive", e); }
   };
-  const open = () => { keepHub(dim, p); whenLoaded(dim, [[0, 0], [-11, 9], [11, -9]], arrive, () => fail("the hub did not load")); };
+  const open = () => {
+    keepHub(dim, p);
+    whenLoaded(dim, [[0, 0], [-11, 9], [11, -9]], () => {
+      markStage("hub-load", { hub: { corners: [1, 1, 1] } });
+      arrive();
+    }, (cs, tries) => {
+      const sec = Math.round((tries * 5) / 20);
+      markStage("hub-load", { hub: { corners: cs, tries } });
+      fail("hub-load", `the hub did not load (${cs.filter(Boolean).length}/3 corners after ${sec}s)`);
+    }, {
+      maxTries: LOAD_MAX_TRIES,
+      onPoll: (cs, tries) => markStage("hub-load", { hub: { corners: cs, tries } }),
+    });
+  };
   if (!fresh) { open(); return true; }
   building = true;
   // inside already (a rebuild): wait on a glass pad above everything that is cleared
   if (player.dimension.id === ZOO_ID) { cmd(dim, `fill -2 ${WAIT_Y} -2 2 ${WAIT_Y} 2 glass`); try { player.teleport({ x: 0.5, y: WAIT_Y + 1, z: 0.5 }, { dimension: dim }); } catch {} }
-  system.runTimeout(() => rebuildAll(dim, p, player, () => {
-    building = false; world.setDynamicProperty(BUILT_KEY, sig);
+  system.runTimeout(() => buildHubFirst(dim, p, player, (leftCount) => {
+    building = false;
+    buildHover = null;
+    world.setDynamicProperty(BUILT_KEY, sig);
+    if (leftCount > 0) say(player, `§bZoo hub ready! §7The other ${leftCount} island tile(s) will build sequentially as you explore.`);
     open();
     system.runTimeout(() => cmd(dim, `fill -2 ${WAIT_Y} -2 2 ${WAIT_Y} 2 air`), 100);
   }, fail), 5);
@@ -207,8 +536,21 @@ export function zooLeave(player) {
   try { player.teleport(to, { dimension: dim }); } catch (e) { warnOnce("zoo-leave", e); return false; }
   return true;
 }
-/** While someone is inside, an empty box near them gets its animal. Once nobody is, stop keeping the hub loaded. */
+/** While someone builds, keeps them hovering and refreshes the progress bar. Streams pending outer tiles sequentially, then terrain. */
 export function zooTick(tick) {
+  if (building && buildHover) {
+    const h = buildHover;
+    if (tick % 4 === 0) {
+      try { h.player.teleport({ x: h.x, y: h.y, z: h.z }, { dimension: h.dim }); } catch {}
+    }
+    if (tick % 20 === 0) {
+      try { h.player.addEffect("slow_falling", 120, { showParticles: false }); } catch {}
+    }
+    if (tick % 10 === 0) {
+      bar(h.player, `§bZoo §f${h.tileIdx}/${h.tileTotal} §7· ${h.phase} (${h.detail})`);
+    }
+    return;
+  }
   if (tick % 10 !== 0 || busy.size || building) return;
   const dim = dimension();
   if (!dim) return;
@@ -216,9 +558,25 @@ export function zooTick(tick) {
   if (!inside.length) { unload(dim); return; }
   if (world.getDynamicProperty(BUILT_KEY) !== signature()) return;
   const p = plan();
+  const pending = getPendingTiles();
+  if (pending.length) {
+    const total = Number(world.getDynamicProperty(TOTAL_KEY)) || pending.length;
+    const doneCount = Math.max(0, total - pending.length);
+    if (streamBusy) {
+      if (tick % 20 === 0) {
+        for (const pl of inside) bar(pl, `§bZoo §7expanding island (${doneCount}/${total})`);
+      }
+      return;
+    }
+    streamNextTile(dim, inside, p, pending);
+    return;
+  }
   try { terrainTick(dim, inside, p); } catch (e) { warnOnce("zoo-terrain", e); }
   if (tick % 40 !== 0) return;
   const near = p.boxes.filter((e) => inside.some((q) => Math.abs((e.x0 + e.x1) / 2 - q.location.x) < NEAR && Math.abs((e.z0 + e.z1) / 2 - q.location.z) < NEAR));
   populate(dim, p, loadedBoxes(dim, near));
 }
-export const zooForget = (id) => busy.delete(id);
+export const zooForget = (id) => {
+  busy.delete(id);
+  if (buildHover?.player?.id === id) buildHover = null;
+};

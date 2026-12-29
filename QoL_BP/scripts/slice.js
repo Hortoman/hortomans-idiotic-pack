@@ -1,4 +1,4 @@
-import { miniView, frame, footerLine, dot } from "./map.js";
+import { miniView, dot, gridToText, PX, ORE_UP, ORE_DN } from "./map.js";
 import { oreTier, TIER_COLOR, oreGlyph } from "./sonar.js";
 import { nearbyMobs, drawMobs, bodyOf } from "./mobs.js";
 import { isPassThrough } from "./util.js";
@@ -117,13 +117,14 @@ export function renderSlice(player, cfg, view) {
     const dy = hr - r;
     for (let c = 0; c < cols; c++) {
       const k = hc - c; // left = forward
-      row.push(cell(dim, px + fx * k, py + dy, pz + fz * k, memo, dy, marks));
+      const [col, ch] = cell(dim, px + fx * k, py + dy, pz + fz * k, memo, dy, marks);
+      row.push([col, ch === "▀" ? ORE_UP : ch === "▄" ? ORE_DN : PX]);
     }
     grid.push(row);
   }
-  if (cfg.mapEntities !== false) drawMobs(grid, nearbyMobs(player, Math.max(hc, hr) * 1.5), sidePlacer(px, py, pz, fx, fz, hc, hr), "side");
+  if (cfg.mapEntities !== false) drawMobs(grid, nearbyMobs(player, Math.max(hc, hr) * 1.5), sidePlacer(px, py, pz, fx, fz, hc, hr), "side", PX);
   if ((cfg.mapPointer ?? 2) > 0) { dot(grid, hr - 1, hc); dot(grid, hr, hc); } // head, body
-  return frame("", grid, footerLine(px, py, pz, cfg));
+  return gridToText(grid);
 }
 
 // Places a mob on a side view (1.9.10): a mob shows when its body reaches into the slice plane (its centre is less than half a

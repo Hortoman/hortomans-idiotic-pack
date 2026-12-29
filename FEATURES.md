@@ -2,15 +2,15 @@
 
 Up to version 2.28.0, plus the zoo (2.40.0). The numbers are read from the code. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders/icons/mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
-**No custom mob spawns naturally.** They appear only through the triggers below, the Cheats menu, or spawn eggs.
+Overworld natural spawns by biome are **ON by default** (including the 7 Megafauna and 3 roaming beetle previews) and can be toggled or scaled live per family under **Ecosystem & Spawns `[World]`**. You can also spawn any mob directly via **Testing Lab > Spawn Mobs** or spawn eggs.
 
 ---
 
 ## Mount whistle (2.49.0, untested)
 Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it once: it is then yours. Blow: the last ridden comes. Crouch + blow: pick from the list. Water mounts need water near you; other dimensions do not hear it. A far mount takes a few seconds.
 
-## The zoo (2.53.0, untested)
-Cheats > Zoo, Minecraft 26.50 or newer. A dimension of its own: a floating island. You arrive in the exact centre, under a round glass dome with supply chests (refilled every visit) and utility blocks. The museum leaves it in four wings, all **55** animals in glass boxes, water animals in tanks, and beside them 13 new looks of the Baryonyx and the Therizinosaurus, only to be looked at (tap: next move, crouch + tap: next colour). In the four corners: cliffs, a forest with a trail, a large pond, a race track with hay hurdles, platforms and a tower, and water running off the edges into the void. Animals are shown grown and named; a missing one comes back. "Leave the zoo" puts you where you stood. When the pack gains content the zoo rebuilds on the next visit. Random events never start there; triggered ones run outside. Babel and anthills still need the overworld.
+## The zoo (2.56.0, untested)
+**Zoo & Worlds > Zoo & Diagnostics** (or `/qol:zoo`), Minecraft 26.50 or newer. A dimension of its own: a floating island loaded Hub-first with sequential `64x64` streaming and copyable JSON diagnostics. You arrive in the exact centre, under a round glass dome with supply chests (refilled every visit) and utility blocks. The museum leaves it in four wings, all **72** animals in glass boxes, water animals in tanks, including the look previews of Baryonyx, Therizinosaurus, Megafauna, beetles and termites (tap: next move, crouch + tap: next colour). In the four corners: cliffs, a forest with a trail, a large pond, a race track with hay hurdles, platforms and a tower, and water running off the edges into the void. Animals are shown grown and named; a missing one comes back. "Leave the zoo" puts you where you stood. When the pack gains content the zoo rebuilds on the next visit. Random events never start there; triggered ones run outside. Babel and anthills still need the overworld.
 
 The four wings share the animals and lengthen as more are added.
 

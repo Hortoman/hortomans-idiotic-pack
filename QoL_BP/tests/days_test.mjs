@@ -173,13 +173,18 @@ ok(D.todayLine().startsWith("Wednesday"), "todayLine: " + D.todayLine());
 { const shown = []; globalThis.__shown = shown; const go = (text) => (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes(text)) });
   resetPlayers(); const dim = mkDim(), p = mkPlayer(dim); setTime(tuesday, 6000);
   const stop = () => ({ canceled: true, cancelationReason: "UserClosed" });
-  const walk = async (path) => { shown.length = 0; globalThis.__answers = [...path.map(go), stop]; MENU.openMenu(p); for (let i = 0; i < path.length + 4; i++) await tick(); return shown.map((s) => ({ title: s.title, buttons: s.buttons.map((b) => b.split("\n")[0]) })); };
+  const walk = async (path) => { shown.length = 0; globalThis.__answers = [...path.map(go), stop]; MENU.openMenu(p); for (let i = 0; i < path.length + 5; i++) await tick(); return shown.map((s) => ({ title: s.title, buttons: s.buttons.map((b) => b.split("\n")[0]) })); };
   const root = (await walk([]))[0].buttons;
-  ok(root.join() === "Options,Cheats,Sort my inventory now,Dump matching items now,Coming soon", "the top page: Options, Cheats, the two one-tap actions, Coming soon (" + root.join() + ")");
-  const opt = (await walk(["Options"]))[1].buttons; ok(opt.join() === "QoL,Events,crazyst,Religion,Back", "Options lists every system (" + opt.join() + ")");
-  const rel = (await walk(["Options", "Religion"]))[2].buttons; ok(rel.length === 7 && ["Religion system", "Holy Sunday", "Science Day", "Jumu'ah", "Sabbath", "Black Sabbath"].every((n) => rel.some((b) => b.startsWith(n))), "Religion: the switch and the five faith days");
-  const cheats = (await walk(["Cheats"]))[1].buttons; ok(cheats.join() === "Trigger events,Change religion,Spawn mobs,Give items,Mars,Babel,Zoo,Back", "Cheats pages (" + cheats.join() + ")");
-  const trig = (await walk(["Cheats", "Trigger events"]))[2].buttons; ok(["Trigger Chicken Jockey", "Trigger War of the Worlds", "Trigger Fuck You Day", "Trigger Sabbath"].every((n) => trig.includes(n)), "every event can be triggered from one page");
+  ok(root.join() === "Quick Control & Profiles,Minimap & Navigation,Ecosystem & Spawns [World],Gameplay & Controls,Zoo & Worlds,Testing Lab", "the top page lists the 6 control center pillars (" + root.join() + ")");
+  const gp = (await walk(["Gameplay & Controls"]))[1].buttons; ok(gp.join() === "Gathering & Building,Combat, Gear & Inventory,Chaos, Events & Religion,Controls, Shortcuts & Reset,Back", "Gameplay & Controls lists every group (" + gp.join() + ")");
+  globalThis.__modals = []; globalThis.__modalAnswers = [() => ({ canceled: true })];
+  await walk(["Gameplay & Controls", "Chaos, Events & Religion", "Religion System"]);
+  const relModal = (globalThis.__modals || []).find((m) => m.title === "Religion System");
+  const relToggle = relModal?.controls.find((c) => c[0] === "toggle" && String(c[1]).startsWith("Religion system"));
+  const relLabel = relModal?.controls.find((c) => c[0] === "label")?. [1] || "";
+  ok(Boolean(relModal && relToggle && ["Holy Sunday", "Science Day", "Jumu'ah", "Sabbath", "Black Sabbath"].every((n) => relLabel.includes(n))), "Religion System modal has the switch and all five faith days");
+  const lab = (await walk(["Testing Lab"]))[1].buttons; ok(lab.join() === "Spawn Mobs (by Family),Give Mod Items,Trigger Events,Change Religion,Coming Soon,Back", "Testing Lab pages (" + lab.join() + ")");
+  const trig = (await walk(["Testing Lab", "Trigger Events"]))[2].buttons; ok(["Trigger Chicken Jockey", "Trigger War of the Worlds", "Trigger Fuck You Day", "Trigger Sabbath"].every((n) => trig.includes(n)), "every event can be triggered from one page");
 }
 
 // ---------- 10. faith days, per-player Sabbath, observance (2.1.9, micropatch M2) ----------

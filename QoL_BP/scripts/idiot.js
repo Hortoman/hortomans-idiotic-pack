@@ -366,6 +366,6 @@ export function meterBar(player, tick) {
   const flashing = tick < s.flashUntil || holding;
   const purple = flashing ? ((Math.floor(tick / 10) % 2) ? "§d" : "§5") : "§5";
   const col = i <= 2 ? "§4" : i <= 4 ? "§c" : i <= 6 ? "§e" : i <= 8 ? "§a" : i === 9 ? "§9" : purple;
-  const row = halves > 0 ? `${col}${"█".repeat(halves)}${halves < 20 ? `§8${"█".repeat(20 - halves)}` : ""}` : `§8${"█".repeat(20)}`;
+  const row = halves > 0 ? `${col}${"\uE100".repeat(halves)}${halves < 20 ? `§8${"\uE100".repeat(20 - halves)}` : ""}` : `§8${"\uE100".repeat(20)}`;
   return `§7Idiot meter\n${Array(BAR_ROWS).fill(row).join("\n")}`;
 }

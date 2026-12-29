@@ -10,12 +10,31 @@ def rule(name, pop, blocks, biomes, weight, herd, light=(7, 15), extra=None):
             "minecraft:brightness_filter": {"min": light[0], "max": light[1], "adjust_for_weather": pop == "monster"},
             "minecraft:weight": {"default": weight}, "minecraft:herd": {"min_size": herd[0], "max_size": herd[1]}, "minecraft:biome_filter": {"any_of": biomes}}
     if pop == "monster": cond.update({"minecraft:difficulty_filter": {"min": "easy", "max": "hard"}, "minecraft:density_limit": {"surface": 1}})
+    if extra: cond.update(extra)
     d = {"format_version": "1.8.0", "minecraft:spawn_rules": {"description": {"identifier": f"qol:{name}", "population_control": pop}, "conditions": [cond]}}
     json.dump(d, open(os.path.join(H, "spawn_rules", f"{name}.json"), "w"), indent=2)
+MEGA_BLOCKS = ["minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:sand", "minecraft:red_sand", "minecraft:mud", "minecraft:moss_block"]
+def megafauna_and_beetles():
+    rows = [
+        ("look_diprotodon_adult",   ["plains", "savanna", "meadow", "river"],                         5, (1, 3), 2),
+        ("look_megatherium_adult",  ["forest", "flower_forest", "birch_forest", "dark_forest", "taiga"], 4, (1, 1), 1),
+        ("look_thylacoleo_adult",   ["forest", "savanna", "jungle", "taiga"],                         3, (1, 1), 1),
+        ("look_whollydooleya_adult",["extreme_hills", "mountain", "savanna", "taiga"],                4, (1, 2), 2),
+        ("look_palorchestes_adult", ["forest", "plains", "extreme_hills", "swamp", "meadow"],         4, (1, 1), 1),
+        ("look_pangolin_adult",     ["savanna", "forest", "jungle", "plains"],                        4, (1, 1), 1),
+        ("look_echidna_adult",      ["forest", "taiga", "savanna", "mesa"],                           5, (1, 1), 1),
+        ("look_beetle_adult",       ["savanna", "plains", "desert", "mesa"],                          4, (1, 2), 2),
+        ("look_rhino_male",         ["forest", "jungle"],                                             3, (1, 1), 1),
+        ("look_rhino_female",       ["forest", "jungle"],                                             3, (1, 1), 1),
+    ]
+    for name, biomes, weight, herd, surface in rows:
+        rule(name, "animal", MEGA_BLOCKS, [tag(b) for b in biomes], weight, herd, (7, 15),
+             {"minecraft:density_limit": {"surface": surface}})
 def main():
-    rule("pelican", "animal", COAST, [tag("beach"), tag("river"), tag("swamp")], 8, (1, 3))
-    rule("frigatebird", "animal", COAST, [tag("mangrove_swamp"), tag("mushroom_island"), {"all_of": [tag("beach"), tag("cold", "!=")]}], 4, (1, 2))
-    rule("seagull", "animal", COAST, [tag("beach"), tag("stone")], 10, (2, 4))
+    rule("pelican", "animal", COAST, [tag("beach"), tag("river"), tag("swamp")], 8, (1, 3), extra={"minecraft:density_limit": {"surface": 3}})
+    rule("frigatebird", "animal", COAST, [tag("mangrove_swamp"), tag("mushroom_island"), {"all_of": [tag("beach"), tag("cold", "!=")]}], 4, (1, 2), extra={"minecraft:density_limit": {"surface": 2}})
+    rule("seagull", "animal", COAST, [tag("beach"), tag("stone")], 10, (2, 4), extra={"minecraft:density_limit": {"surface": 3}})
+    megafauna_and_beetles()
     night = (0, 7)
     rule("tree_lurker", "monster", ["minecraft:grass_block", "minecraft:dirt", "minecraft:podzol"], [tag("forest"), tag("taiga"), tag("jungle")], 4, (1, 1), night)
     rule("rock_troll", "monster", ["minecraft:stone", "minecraft:grass_block", "minecraft:gravel", "minecraft:snow"], [tag("extreme_hills"), tag("mountain")], 6, (1, 1), night)
@@ -23,11 +42,11 @@ def main():
     prey = ["minecraft:grass_block", "minecraft:dirt", "minecraft:sand", "minecraft:red_sand", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:mud", "minecraft:moss_block"]
     rule("komodo", "monster", prey, [tag("savanna"), tag("jungle")], 8, (1, 1), (0, 15))          # aggressive, day and night
     rule("spitter", "monster", prey, [tag("jungle"), tag("swamp"), tag("mangrove_swamp"), tag("mesa")], 8, (1, 2), (0, 15))
-    rule("solifuge", "monster", ["minecraft:sand", "minecraft:red_sand", "minecraft:grass_block", "minecraft:coarse_dirt", "minecraft:hardened_clay"], [tag("desert"), tag("mesa"), tag("savanna")], 6, (1, 1), (0, 15))
-    rule("scorpion", "monster", ["minecraft:sand", "minecraft:red_sand", "minecraft:grass_block", "minecraft:coarse_dirt", "minecraft:hardened_clay"], [tag("desert"), tag("mesa")], 5, (1, 1), (0, 7))
+    rule("solifuge", "monster", ["minecraft:sand", "minecraft:red_sand", "minecraft:grass_block", "minecraft:coarse_dirt", "minecraft:hardened_clay"], [tag("desert"), tag("mesa"), tag("savanna")], 3, (1, 1), (0, 15))
+    rule("scorpion", "monster", ["minecraft:sand", "minecraft:red_sand", "minecraft:grass_block", "minecraft:coarse_dirt", "minecraft:hardened_clay"], [tag("desert"), tag("mesa")], 3, (1, 1), (0, 7))
     rule("amblypygid", "monster", ["minecraft:stone", "minecraft:deepslate", "minecraft:grass_block", "minecraft:dirt", "minecraft:moss_block", "minecraft:mud", "minecraft:dripstone_block"],
-         [tag("jungle"), tag("lush_caves"), tag("dripstone_caves")], 6, (1, 1), (0, 7))
+         [tag("jungle"), tag("lush_caves"), tag("dripstone_caves")], 3, (1, 1), (0, 7))
     rule("uropygid", "monster", ["minecraft:sand", "minecraft:red_sand", "minecraft:grass_block", "minecraft:coarse_dirt", "minecraft:hardened_clay", "minecraft:mud", "minecraft:podzol"],
-         [tag("mesa"), tag("swamp"), tag("savanna")], 4, (1, 1), (0, 7))
+         [tag("mesa"), tag("swamp"), tag("savanna")], 3, (1, 1), (0, 7))
     print("spawn rules made")
 if __name__ == "__main__": main()

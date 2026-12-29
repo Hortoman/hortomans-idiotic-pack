@@ -1,0 +1,16 @@
+{
+  "namespace": "server_form",
+  "long_form": {
+    "size": ["88%", "88%"],
+    "max_size": [420, 320],
+    "min_size": [260, 210]
+  },
+  "custom_form": {
+    "size": ["88%", "88%"],
+    "max_size": [420, 320],
+    "min_size": [260, 210]
+  },
+  "dynamic_button": {
+    "size": ["100%", 38]
+  }
+}

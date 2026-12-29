@@ -1,0 +1,169 @@
+// Overworld spawn rules, despawn safety, live spawns.js controller, presets & resetCfg checks.
+import { readFileSync, existsSync } from "node:fs";
+import { world, system } from "@minecraft/server";
+import { World, mkPlayer } from "./world_mock.mjs";
+
+const BP = process.env.QOL_BP;
+let fails = 0;
+const ok = (c, m) => { if (!c) fails++; console.log((c ? "ok   " : "FAIL ") + m); };
+
+const ROAMING_10 = [
+  "look_diprotodon_adult",
+  "look_megatherium_adult",
+  "look_thylacoleo_adult",
+  "look_whollydooleya_adult",
+  "look_palorchestes_adult",
+  "look_pangolin_adult",
+  "look_echidna_adult",
+  "look_beetle_adult",
+  "look_rhino_male",
+  "look_rhino_female",
+];
+
+// 1. All 10 roaming look_* have spawn rules & minecraft:despawn (no persistent)
+for (const name of ROAMING_10) {
+  const srPath = `${BP}/spawn_rules/${name}.json`;
+  const entPath = `${BP}/entities/${name}.json`;
+  ok(existsSync(srPath), `spawn_rules/${name}.json exists`);
+  const sr = JSON.parse(readFileSync(srPath, "utf8"));
+  const cond = sr["minecraft:spawn_rules"]?.conditions?.[0];
+  ok(
+    sr["minecraft:spawn_rules"]?.description?.population_control === "animal" &&
+    cond?.["minecraft:density_limit"]?.surface >= 1 &&
+    cond?.["minecraft:brightness_filter"]?.min === 7 &&
+    cond?.["minecraft:biome_filter"]?.any_of?.length >= 2,
+    `spawn_rules/${name}.json valid animal rule with density_limit`,
+  );
+  const ent = JSON.parse(readFileSync(entPath, "utf8"));
+  const comps = ent["minecraft:entity"]?.components ?? {};
+  ok(Boolean(comps["minecraft:despawn"]?.despawn_from_distance) && !comps["minecraft:persistent"], `entities/${name}.json uses despawn_from_distance`);
+}
+
+// Non-roaming look_* remain untouched (persistent)
+for (const name of ["look_beetle_ball", "look_rhino_grub", "look_termite_worker"]) {
+  ok(!existsSync(`${BP}/spawn_rules/${name}.json`), `no spawn rule for non-roaming ${name}`);
+  const ent = JSON.parse(readFileSync(`${BP}/entities/${name}.json`, "utf8"));
+  ok(Boolean(ent["minecraft:entity"]?.components?.["minecraft:persistent"]), `${name} remains persistent`);
+}
+
+// 2. The 4 previously uncapped existing animals now have density_limit
+for (const [name, cap] of [["pelican", 3], ["seagull", 3], ["frigatebird", 2], ["kangaroo", 3]]) {
+  const sr = JSON.parse(readFileSync(`${BP}/spawn_rules/${name}.json`, "utf8"));
+  const got = sr["minecraft:spawn_rules"]?.conditions?.[0]?.["minecraft:density_limit"]?.surface;
+  ok(got === cap, `spawn_rules/${name}.json density_limit.surface === ${cap} (got ${got})`);
+}
+
+// 3. Live spawns.js controller checks
+const SP = await import("./scripts/spawns.js");
+const CFG = await import("./scripts/config.js");
+const MENU = await import("./scripts/menu.js");
+
+SP.spawnsReset();
+SP.initSpawns();
+
+const def = SP.getSpawnCfg();
+ok(def.enabled === true && def.rate === 2 && Object.keys(def.off).length === 0, "spawns default ON at Normal (100%)");
+ok(SP.SPAWN_FAMILIES.length === 7, "7 spawn families configured");
+ok(SP.familyOfEntity("qol:look_diprotodon_adult") === "megafauna", "familyOfEntity maps diprotodon -> megafauna");
+ok(SP.familyOfEntity("qol:look_beetle_adult") === "arthropods", "familyOfEntity maps look_beetle_adult -> arthropods");
+ok(SP.familyOfEntity("qol:kangaroo") === "lurkers", "familyOfEntity maps kangaroo -> lurkers");
+
+const w = new World();
+const pl = mkPlayer("p1", w, 0, 0);
+
+// Disable megafauna and fire entitySpawn events
+SP.setFamilySpawn("megafauna", false);
+const wild = w.spawnEntity("qol:look_diprotodon_adult", { x: 10, y: 64, z: 10 });
+const manual = w.spawnEntity("qol:look_diprotodon_adult", { x: 11, y: 64, z: 10 });
+manual.addTag("qol_manual");
+const zooTag = w.spawnEntity("qol:look_diprotodon_adult", { x: 12, y: 64, z: 10 });
+zooTag.addTag("qolzoo_hub");
+const eventTag = w.spawnEntity("qol:look_diprotodon_adult", { x: 13, y: 64, z: 10 });
+eventTag.addTag("qol_event");
+const named = w.spawnEntity("qol:look_diprotodon_adult", { x: 14, y: 64, z: 10 });
+named.nameTag = "Buddy";
+const tamed = w.spawnEntity("qol:look_diprotodon_adult", { x: 15, y: 64, z: 10 });
+const origGetComp = tamed.getComponent.bind(tamed);
+tamed.getComponent = (n) => (n === "minecraft:is_tamed" ? {} : origGetComp(n));
+
+// Egg grace near (30, 64, 30)
+system.currentTick = 100;
+globalThis.__fire("after", "itemUseOn", {
+  source: pl,
+  itemStack: { typeId: "qol:look_diprotodon_adult_spawn_egg" },
+  block: { location: { x: 30, y: 64, z: 30 } },
+});
+const egged = w.spawnEntity("qol:look_diprotodon_adult", { x: 31, y: 64, z: 31 });
+
+// Non-overworld entity should never be removed
+const zooDim = { id: "qol:zoo" };
+const inZooDim = w.spawnEntity("qol:look_diprotodon_adult", { x: 0, y: 64, z: 0 });
+inZooDim.dimension = zooDim;
+
+// Other family (arthropods) still allowed
+const beetle = w.spawnEntity("qol:look_beetle_adult", { x: 20, y: 64, z: 20 });
+
+// Non-Spawned cause (e.g. SpawnEgg / Command) ignored
+const loaded = w.spawnEntity("qol:look_diprotodon_adult", { x: 16, y: 64, z: 10 });
+
+for (const [ent, cause] of [
+  [wild, "Spawned"],
+  [manual, "Spawned"],
+  [zooTag, "Spawned"],
+  [eventTag, "Spawned"],
+  [named, "Spawned"],
+  [tamed, "Spawned"],
+  [egged, "Spawned"],
+  [inZooDim, "Spawned"],
+  [beetle, "Spawned"],
+  [loaded, "Loaded"],
+]) {
+  globalThis.__fire("after", "entitySpawn", { entity: ent, cause });
+}
+system.__flush();
+
+ok(wild.isValid === false, "disabled wild megafauna (cause: Spawned) is removed");
+ok(manual.isValid === true, "qol_manual megafauna preserved");
+ok(zooTag.isValid === true, "qolzoo_* megafauna preserved");
+ok(eventTag.isValid === true, "qol_event megafauna preserved");
+ok(named.isValid === true, "named megafauna preserved");
+ok(tamed.isValid === true, "tamed megafauna preserved");
+ok(egged.isValid === true, "eggGrace megafauna preserved");
+ok(inZooDim.isValid === true, "qol:zoo dimension entity preserved");
+ok(beetle.isValid === true, "enabled family (arthropods) allowed");
+ok(loaded.isValid === true, "non-Spawned cause preserved");
+ok(SP.spawnStats.blocked === 1 && SP.spawnStats.allowed >= 1, `spawnStats recorded blocked=1 allowed=${SP.spawnStats.allowed}`);
+
+// 4. nearbyEcosystem & clearDisabledWild
+const extraWild = w.spawnEntity("qol:look_megatherium_adult", { x: 5, y: 64, z: 5 });
+const rep = SP.nearbyEcosystem(pl, 64);
+ok(rep.byFamily.megafauna >= 6 && rep.byFamily.arthropods === 1 && rep.wild >= 2 && rep.protected >= 5,
+  `nearbyEcosystem counts match (mega=${rep.byFamily.megafauna}, wild=${rep.wild}, prot=${rep.protected})`);
+
+const cleared = SP.clearDisabledWild(pl, 96);
+ok(cleared === 2 && extraWild.isValid === false && loaded.isValid === false && manual.isValid === true && named.isValid === true && beetle.isValid === true,
+  `clearDisabledWild removed 2 disabled wild mobs and spared protected/enabled (cleared=${cleared})`);
+
+// 5. applyProfile & resetCfg
+CFG.forgetCfg(pl.id);
+const pEco = MENU.applyProfile(pl, "ecosystem");
+ok(pEco.ok && CFG.getCfg(pl).profile === "ecosystem" && CFG.getCfg(pl).schizo === false && SP.getSpawnCfg().enabled === true, "applyProfile(ecosystem) sets QoL + spawns ON, chaos OFF");
+
+const pClean = MENU.applyProfile(pl, "clean");
+ok(pClean.ok && CFG.getCfg(pl).profile === "clean" && CFG.getCfg(pl).fillMode === true && SP.getSpawnCfg().enabled === false, "applyProfile(clean) sets QoL ON, spawns & chaos OFF");
+
+const pMin = MENU.applyProfile(pl, "minimal");
+ok(pMin.ok && CFG.getCfg(pl).minimap === false && CFG.getCfg(pl).nightVision === false && CFG.getCfg(pl).gestures === true, "applyProfile(minimal) strips HUD while keeping gestures");
+
+const pFull = MENU.applyProfile(pl, "full");
+ok(pFull.ok && CFG.getCfg(pl).schizo === true && SP.getSpawnCfg().enabled === true, "applyProfile(full) restores everything");
+
+CFG.getCfg(pl).minimap = false;
+CFG.getCfg(pl).mapSize = 2;
+CFG.getCfg(pl).profile = "minimal";
+CFG.saveCfg(pl);
+const afterReset = CFG.resetCfg(pl);
+ok(afterReset.minimap === true && afterReset.mapSize === 0 && afterReset.profile === "full" && afterReset.nightVision === true, "resetCfg restores player defaults");
+
+console.log(fails ? `\n${fails} FAILED` : "\nall passed");
+process.exit(fails ? 1 : 0);

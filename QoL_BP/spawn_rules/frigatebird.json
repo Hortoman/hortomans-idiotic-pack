@@ -56,6 +56,9 @@
               ]
             }
           ]
+        },
+        "minecraft:density_limit": {
+          "surface": 2
         }
       }
     ]

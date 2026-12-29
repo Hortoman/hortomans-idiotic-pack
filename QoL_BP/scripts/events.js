@@ -134,6 +134,28 @@ export const TEST_MOBS = [
   { id: "queen", event: "my_antagonist", title: "Ant queen", sub: "Lays eggs, eats food you throw, fights back, gets hangry", make: mobOf("qol:ant_queen") },
 ];
 TEST_MOBS.push(...CREATURES);   // the creatures are test mobs too (spawnTestMob), grouped by menu.js
+export function spawnEntityById(player, entityId) {
+  const l = player.location, v = player.getViewDirection(), dim = player.dimension;
+  const x = Math.floor(l.x + v.x * 3), z = Math.floor(l.z + v.z * 3);
+  let y = l.y;
+  try {
+    for (let yy = Math.floor(l.y) + 3; yy >= Math.floor(l.y) - 4; yy--) {
+      const below = dim.getBlock({ x, y: yy - 1, z }), at = dim.getBlock({ x, y: yy, z }), up = dim.getBlock({ x, y: yy + 1, z });
+      if (below && at && up && !below.isAir && !below.isLiquid && at.isAir && up.isAir) { y = yy; break; }
+    }
+  } catch { /* unloaded: spawn at player height */ }
+  try {
+    const e = dim.spawnEntity(entityId, { x: x + 0.5, y, z: z + 0.5 });
+    try { e.addTag?.("qol_manual"); } catch {}
+    try { if (e.getProperty("qol:stage") !== undefined) e.triggerEvent("qol:adult"); } catch { /* has no stages */ }
+    lingering.push({ at: system.currentTick + 6000, ents: [e] });
+    return true;
+  } catch (err) {
+    warnOnce("spawn-id-" + entityId, err);
+    return false;
+  }
+}
+
 export function spawnTestMob(player, id) {
   const def = TEST_MOBS.find((m) => m.id === id);
   if (!def) return false;
@@ -147,7 +169,7 @@ export function spawnTestMob(player, id) {
     }
   } catch { /* unloaded: spawn at your height */ }
   const ents = def.make(dim, { x: x + 0.5, y, z: z + 0.5 });
-  for (const e of ents) { try { if (e.getProperty("qol:stage") !== undefined) e.triggerEvent("qol:adult"); } catch { /* has no stages */ } }   // test spawns are grown
+  for (const e of ents) { try { e.addTag?.("qol_manual"); } catch {} try { if (e.getProperty("qol:stage") !== undefined) e.triggerEvent("qol:adult"); } catch { /* has no stages */ } }   // test spawns are grown
   lingering.push({ at: system.currentTick + 6000, ents });
   return true;
 }

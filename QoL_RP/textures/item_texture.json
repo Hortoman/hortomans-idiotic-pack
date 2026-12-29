@@ -103,6 +103,9 @@
     },
     "qol_tome": {
       "textures": "textures/items/qol_tome"
+    },
+    "qol_mod_menu": {
+      "textures": "textures/items/qol_mod_menu"
     }
   }
 }

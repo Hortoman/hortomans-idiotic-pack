@@ -12,11 +12,14 @@ const DEFAULTS = {
   mobHp: 2,           // 0 off, 1 HP bar, 2 HP bar + animal tags (Milk / Shear / Breed). Replaces hpHud / hpOverhead / hpAnimalInfo (1.8.10)
   // Minimap
   minimap: true,
-  mapCorner: 0, // 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right
+  mapCorner: 1, // 0 top-left, 1 top-right (open corner on Android), 2 bottom-left, 3 bottom-right
   mapView: 0,   // 0 auto (sonar underground, overworld map outside), 1 overworld map, 2 sonar
-  mapSize: 0,   // minimap size: 0 Normal 41x23, 1 Large 61x33 cells (index into MINI in map.js)
-  mapPointer: 2,      // player indicator: 0 none, 1 simple dot, 2 close (two dots), 3 far (edge pointer)
-  giantMap: false,    // the Huge HUD map (101x45) replaces the minimap until switched off (button in the map menu)
+  mapShape: 0,  // 0 circle (Xaero style), 1 square
+  mapSize: 0,   // minimap size: 0 Compact 21x21, 1 Medium 29x29, 2 Large 37x37 (index into MINI in map.js)
+  mapPointer: 2,      // player indicator: 0 none, 1 crosshair, 2 red arrow, 3 red arrow + edge aim
+  mapEntityStyle: 1,  // 0 off, 1 mob heads (2x2 on Medium/Large, 1x1 on Compact), 2 dots
+  mapContext: true,   // show mode badge, threat count, and closest marker distance under coords
+  giantMap: false,    // the Huge HUD map (75x41) replaces the minimap until switched off
   giantLayer: null,   // giant map: null = automatic, a y number = that layer pinned, "surface" = overworld map pinned
   sonarPing: true,    // leaving the crouch view sends a sonar ping (layer-by-layer sweep)
   mapSlice: true,     // crouching switches the map to a side view (sagittal slice)
@@ -46,6 +49,7 @@ const DEFAULTS = {
   nightVision: true,
   // Shortcuts
   gestures: true,
+  profile: "full",
 };
 
 DEFAULTS.allOn = true;
@@ -64,6 +68,7 @@ export function getCfg(player) {
       if (saved.mobHp === undefined && ("hpHud" in saved || "hpOverhead" in saved)) {
         saved.mobHp = saved.hpHud === false && saved.hpOverhead === false ? 0 : saved.hpAnimalInfo === false ? 1 : 2;
       }
+      if (saved.mapEntityStyle === undefined && saved.mapEntities === false) saved.mapEntityStyle = 0;
       Object.assign(c, saved);
       if (!saved.allOn) { c.faith = true; c.schizo = true; c.fillMode = true; c.eventOff = {}; }   // 2.20.0 (owner: "make everything on by default"), once; later choices are kept
     }
@@ -76,7 +81,10 @@ export function getCfg(player) {
   for (const k of ["climbAssist", "longJump", "dive"]) delete c[k]; // movement system was removed in 1.3.0
   delete c.zoom; // the 1:1 / 3:1 scale levels were replaced by the detail setting in 1.8.0 (which 1.9.9 replaced by mapSize)
   for (const k of ["detail", "giantSize"]) delete c[k]; // the 15/21/27 detail levels and the giant size choice were removed in 1.9.9 (minimap = Normal / Large, giant = Huge only)
-  if (!(c.mapSize >= 0 && c.mapSize <= 1)) c.mapSize = 0;
+  if (!(c.mapSize >= 0 && c.mapSize <= 2)) c.mapSize = 0;
+  if (!(c.mapShape >= 0 && c.mapShape <= 1)) c.mapShape = 0;
+  if (!(c.mapEntityStyle >= 0 && c.mapEntityStyle <= 2)) c.mapEntityStyle = 1;
+  c.mapEntities = c.mapEntityStyle !== 0;
   delete c.fsView; // the fullscreen map and its view slider were removed in 1.8.6
   cache.set(player.id, c);
   return c;
@@ -89,3 +97,35 @@ export function saveCfg(player) {
 }
 
 export function forgetCfg(id) { cache.delete(id); }
+
+export function resetCfg(player) {
+  const c = { ...DEFAULTS, eventOff: {} };
+  cache.set(player.id, c);
+  try { player.setDynamicProperty(KEY, JSON.stringify(c)); } catch {}
+  try { player.removeEffect?.("night_vision"); } catch {}
+  return c;
+}
+
+const WP_KEY = "qol:wp";
+export function getWaypoint(player) {
+  try {
+    const raw = player.getDynamicProperty(WP_KEY);
+    if (typeof raw !== "string" || !raw) return null;
+    const wp = JSON.parse(raw);
+    return wp && Number.isFinite(wp.x) && Number.isFinite(wp.z) ? wp : null;
+  } catch { return null; }
+}
+export function setWaypoint(player, wp) {
+  try {
+    if (!wp) { player.setDynamicProperty(WP_KEY, undefined); return null; }
+    const clean = {
+      name: String(wp.name ?? "Waypoint").slice(0, 16),
+      dim: String(wp.dim ?? player.dimension?.id ?? "minecraft:overworld"),
+      x: Math.floor(wp.x),
+      y: Math.floor(wp.y ?? 64),
+      z: Math.floor(wp.z),
+    };
+    player.setDynamicProperty(WP_KEY, JSON.stringify(clean));
+    return clean;
+  } catch { return null; }
+}

@@ -181,3 +181,4 @@ entity.qol:look_termite_queen.name=New Termite: Queen
 item.spawn_egg.entity.qol:look_termite_queen.name=New Termite: Queen Spawn Egg
 action.interact.qol_look_move=Next move
 action.interact.qol_look_coat=Next coat
+item.qol:mod_menu=Pack Menu

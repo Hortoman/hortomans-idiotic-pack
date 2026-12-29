@@ -1,6 +1,6 @@
 import { system } from "@minecraft/server";
-import { miniView, frame, footerLine, waterShade, stampPlayer } from "./map.js";
-import { nearbyMobs, drawMobs } from "./mobs.js";
+import { miniView, frame, footerLine, waterShade, stampPlayer, maskCircle, gridToText, PX, ORE_UP, ORE_DN } from "./map.js";
+import { nearbyMobs, drawMobIcons, countHostiles } from "./mobs.js";
 import { warnOnce, isPassThrough } from "./util.js";
 
 // Sonar view. Bedrock scripts can't change how the world is rendered, so this is a HUD map.
@@ -34,10 +34,10 @@ export const TIER_COLOR = ["§f", "§p", "§d"];
 const GLYPH_UP = "▀", GLYPH_DOWN = "▄", GLYPH_LEVEL = "█";
 
 const COLORS = {
-  solid: ["§7", "█", false],
-  void: ["§0", "█", false],
-  lava: ["§4", "█", true],
-  unknown: ["§8", "█", false],
+  solid: ["§7", PX, false],
+  void: ["§0", PX, false],
+  lava: ["§4", PX, true],
+  unknown: ["§8", PX, false],
 };
 
 const S = 0, O = 1, WATER = 2, LAVA = 3, UNK = 4;
@@ -78,7 +78,7 @@ function waterCell(dim, x, y, z) {
   let n = 1;
   for (let yy = y + 1; n < 7 && isWater(yy); yy++) n++;
   for (let yy = y - 1; n < 7 && isWater(yy); yy--) n++;
-  return [waterShade(n), "█", true];
+  return [waterShade(n), PX, true];
 }
 
 // One map cell. full=false is the old single-layer slice (body height only).
@@ -147,6 +147,7 @@ const levelDist = (dy) => (dy > 2 ? dy - 2 : dy < -1 ? -1 - dy : 0);
 // The ore height mark, shared by the sonar and both side maps (1.9.9): full block = inside the 4 layers (dy -1..+2),
 // upper half = above them, lower half = below them. `marks` false (setting "Ore depth marks" off) = always a full block.
 export const oreGlyph = (dy, marks = true) => (!marks || levelDist(dy) === 0 ? GLYPH_LEVEL : dy > 2 ? GLYPH_UP : GLYPH_DOWN);
+const hudOreGlyph = (dy, marks = true) => (!marks || levelDist(dy) === 0 ? PX : dy > 2 ? ORE_UP : ORE_DN);
 
 // Draws ore hits onto a grid. `locate(hit)` returns [row, col] for the hit or null when it is off the grid.
 // Draw priority, highest first:
@@ -175,19 +176,19 @@ function mergeOres(grid, hits, py, arrows, locate) {
     const row = grid[Math.floor(k / width)];
     const col = k % width;
     if (row[col][2] && levelDist(o.dy) !== 0) continue; // hazards hide off-level ore; level ore shows through
-    const glyph = oreGlyph(o.dy, arrows);
+    const glyph = hudOreGlyph(o.dy, arrows);
     row[col] = [TIER_COLOR[o.tier] ?? TIER_COLOR[0], glyph, false];
   }
 }
 
-// `view` = { cols, rows } (odd numbers; `giant: true` on the Huge map); without it the cfg.mapSize minimap size is used.
-export function renderSonar(player, cfg, tick, view) {
+export function renderSonarHud(player, cfg, tick, view, shape = "circle") {
   const dim = player.dimension;
   const px = Math.floor(player.location.x);
   const py = Math.floor(player.location.y);
   const pz = Math.floor(player.location.z);
   const { cols, rows } = view ?? miniView(cfg);
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
+  const circular = shape === "circle" && !view?.giant;
 
   const key = `${dim.id}|${cols}x${rows}`;
   let st = state.get(player.id);
@@ -206,51 +207,64 @@ export function renderSonar(player, cfg, tick, view) {
   }
 
   mergeOres(grid, st.hits, py, cfg.oreArrows !== false, (h) => [h.z - pz + hr, h.x - px + hc]);
+  if (circular) maskCircle(grid);
 
-  if (cfg.mapEntities !== false) {
-    drawMobs(grid, nearbyMobs(player, Math.max(hc, hr) * 1.5), (e) => {
+  const mobs = nearbyMobs(player, Math.max(hc, hr) * 1.45);
+  const hostiles = countHostiles(mobs);
+  const entityStyle = cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1);
+  if (entityStyle > 0) {
+    drawMobIcons(grid, mobs, (e) => {
       const l = e.location;
-      if (Math.abs(l.y - py) > ABOVE + 1) return null; // only mobs in the layers the sonar looks at
-      const cx = l.x - px + hc, cz = l.z - pz + hr; // centre in cell units: the sprite is its footprint, turned to where it faces
-      return cx < -3 || cz < -3 || cx > cols + 3 || cz > rows + 3 ? null : [cx, cz];
-    });
+      if (Math.abs(l.y - py) > ABOVE + 1) return null;
+      const cx = l.x - px + hc, cz = l.z - pz + hr;
+      return cx < -1 || cz < -1 || cx > cols + 1 || cz > rows + 1 ? null : [cx, cz];
+    }, { style: entityStyle, use2x2: cols >= 29 && rows >= 29, circular });
   }
 
-  stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr);
-  return frame("", grid, footerLine(px, py, pz, cfg));
+  stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, circular);
+  if (circular) maskCircle(grid);
+  return { gridText: gridToText(grid), hostiles, modeLabel: "§bSonar" };
 }
 
-// One horizontal layer (all blocks at height y), for the sonar ping and for a pinned layer on the giant map. Same colours as
-// the sonar: rock gray, open space black, water blue, lava red, ores in their tier colour (full blocks, nothing is
-// above or below on a single layer, so there are no depth marks).
+export function renderSonar(player, cfg, tick, view) {
+  const { gridText } = renderSonarHud(player, cfg, tick, view, cfg?.mapShape === 1 ? "square" : "circle");
+  const px = Math.floor(player.location.x);
+  const py = Math.floor(player.location.y);
+  const pz = Math.floor(player.location.z);
+  const foot = footerLine(px, py, pz, cfg);
+  return `${gridText}${foot ? `\n${foot}` : ""}`;
+}
+
 function layerCell(dim, x, y, z) {
   let b;
   try { b = dim.getBlock({ x, y, z }); } catch { return COLORS.unknown; }
   if (!b) return COLORS.unknown;
-  if (b.isLiquid) return /lava/.test(b.typeId) ? COLORS.lava : ["§9", "█", true];
-  if (WET.test(b.typeId)) return ["§9", "█", true];
+  if (b.isLiquid) return /lava/.test(b.typeId) ? COLORS.lava : ["§9", PX, true];
+  if (WET.test(b.typeId)) return ["§9", PX, true];
   const tier = oreTier(b.typeId);
-  if (tier >= 0) return [TIER_COLOR[tier] ?? TIER_COLOR[0], GLYPH_LEVEL, false];
+  if (tier >= 0) return [TIER_COLOR[tier] ?? TIER_COLOR[0], PX, false];
   if (b.isAir || isPassThrough(b.typeId)) return COLORS.void;
   return (typeof b.isSolid === "boolean" ? b.isSolid : true) ? COLORS.solid : COLORS.void;
 }
 
-export function renderLayer(player, cfg, y, view, label = "Layer") {
+export function renderLayer(player, cfg, y, view, label = "Layer", shape = "square") {
   const dim = player.dimension;
   const px = Math.floor(player.location.x);
   const py = Math.floor(player.location.y);
   const pz = Math.floor(player.location.z);
   const { cols, rows } = view ?? miniView(cfg);
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
+  const circular = shape === "circle" && !view?.giant;
   const grid = [];
   for (let r = 0; r < rows; r++) {
     const row = [];
     for (let c = 0; c < cols; c++) row.push(layerCell(dim, px + c - hc, y, pz + r - hr));
     grid.push(row);
   }
-  // A ping sweeps every layer, so the player is drawn only on the layers it occupies (feet y and head y+1), not on all of them.
-  if (label !== "Ping" || y === py || y === py + 1) stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr);
-  return frame(`§7${label} §8y${y} §7(you y${py})`, grid, footerLine(px, py, pz, cfg));
+  if (circular) maskCircle(grid);
+  if (label !== "Ping" || y === py || y === py + 1) stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, circular);
+  if (circular) maskCircle(grid);
+  return frame(`§7${label} §8y${y}`, grid, "");
 }
 
 export function sonarClear(id) { state.delete(id); }

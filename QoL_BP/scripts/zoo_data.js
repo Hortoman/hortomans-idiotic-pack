@@ -455,6 +455,7 @@ export const ZOO = {
   "qol:laser_shotgun_gold",
   "qol:laser_shotgun_iron",
   "qol:mantis_head",
+  "qol:mod_menu",
   "qol:pheromone",
   "qol:postal_shotgun_copper",
   "qol:postal_shotgun_gold",

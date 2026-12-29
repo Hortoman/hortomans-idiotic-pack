@@ -82,17 +82,22 @@ ok(EV.TEST_MOBS.every((m) => !!m.event || m.group === "creature") && !EV.TEST_MO
 // ---------- 5. the ant raid is an ordinary random event ----------
 ok(!EV.eventShelved("my_antagonist") && !EV.eventShelved("chicken_jockey"), "neither the ant raid nor the jockey event is shelved");
 
-// ---------- 6. the menu (2.12.0): switches under Options, debug under Cheats ----------
+// ---------- 6. the menu (2.56.0): 6-pillar control center ----------
 const shown = []; globalThis.__shown = shown; const go = (text) => (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes(text)) });
 { const dim = mkWorldDim(), p = mkPlayer("m1", dim, 64, 0, 0), stop = () => ({ canceled: true, cancelationReason: "UserClosed" });
-  const walk = async (path) => { shown.length = 0; globalThis.__answers = [...path.map(go), stop]; MENU.openMenu(p); for (let i = 0; i < path.length + 4; i++) await tick(); return shown.map((s) => s.buttons?.map((b) => b.split("\n")[0])); };
-  const events = (await walk(["Options", "Events"]))[2];
-  ok(events && ["Random events", "Daily events"].every((n) => events.includes(n)), "Options > Events holds the switches");
-  const spawn = (await walk(["Cheats", "Spawn mobs"]))[2];
-  ok(spawn && ["Chicken jockey", "Worker ant", "Alien (gun)", "Fire a red laser"].every((n) => spawn.includes(n)) && !spawn.some((b) => /probe/i.test(b)), "Cheats > Spawn mobs holds every spawn");
-  const items = (await walk(["Cheats", "Give items"]))[2];
-  ok(items && items.some((b) => /ant items/i.test(b)), "Cheats > Give items holds the ant items");
-  const soonList = (await walk(["Coming soon"]))[1];
-  ok(soonList && !soonList.some((b) => /^(Baal|Chocolate Rain|War of the Worlds|Rock Troll|Tree Guardian|Alien)$/.test(b.replace("§8", ""))), "Coming soon lists nothing that already exists");
+  const walk = async (path) => { shown.length = 0; globalThis.__answers = [...path.map(go), stop]; MENU.openMenu(p); for (let i = 0; i < path.length + 5; i++) await tick(); return shown.map((s) => ({ buttons: s.buttons?.map((b) => b.split("\n")[0]), body: s.body || "" })); };
+  const events = (await walk(["Gameplay & Controls", "Chaos, Events & Religion"]))[2]?.buttons;
+  ok(events && ["Random Events", "Daily Events [World]"].every((n) => events.includes(n)), "Gameplay > Chaos, Events & Religion holds the switches");
+  const spawn = (await walk(["Testing Lab", "Spawn Mobs (by Family)"]))[2]?.buttons;
+  ok(spawn && spawn.includes("Test Lasers") && !spawn.some((b) => /probe/i.test(b)), "Testing Lab > Spawn Mobs (by Family) includes Test Lasers and no probes");
+  const lasers = (await walk(["Testing Lab", "Spawn Mobs (by Family)", "Test Lasers"]))[3]?.buttons;
+  ok(lasers && lasers.includes("Fire red laser"), "Test Lasers holds Fire red laser");
+  const mobTitles = MENU.groupedMobs().flatMap((f) => f.items.map((it) => it.title));
+  ok(mobTitles.includes("Chicken Jockey") && mobTitles.includes("Worker Ant") && mobTitles.some((t) => /alien/i.test(t)) && !mobTitles.some((t) => /probe/i.test(t)), "groupedMobs holds Chicken Jockey, Worker Ant, Alien and no probes");
+  const items = (await walk(["Testing Lab", "Give Mod Items", "Religion & Ants"]))[3]?.buttons;
+  ok(items && items.some((b) => /ant items/i.test(b)), "Testing Lab > Give Mod Items > Religion & Ants holds the ant items");
+  const soon = (await walk(["Testing Lab", "Coming Soon"]))[2];
+  const soonLines = (soon?.body || "").split("\n").map((l) => l.replace(/§./g, "").trim());
+  ok(soon && typeof soon.body === "string" && !soonLines.some((l) => /^- (Baal|Chocolate Rain|War of the Worlds|Rock Troll|Tree Guardian|Alien)$/.test(l)), "Coming Soon lists nothing that already exists");
 }
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");
