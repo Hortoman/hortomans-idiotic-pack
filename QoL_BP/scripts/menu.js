@@ -37,15 +37,16 @@ const ICON = (name) => `textures/ui/menu/${name}`;
 const CORNER_NAMES = ["Top left", "Top right", "Bottom left", "Bottom right"];
 const MAX_BLOCKS = [16, 32, 64, 128, 256];
 const FILL_MAX = [64, 128, 256, 512];
-const VIEWS = ["Auto (Sonar underground)", "Surface map", "Sonar"];
+const VIEWS = ["Auto (Scanner underground)", "Surface map", "Terraria Scanner"];
 const SHAPES = ["Round (Rei style)", "Square (Rei style)"];
-const ENTITY_STYLES = ["Off", "Radar markers", "Compact dots"];
+const ENTITY_STYLES = ["Off", "Archetype Icons (2x2 Bosses)", "Clean Dots"];
 const MOB_HP = ["Off", "HP bar", "HP bar + tags"];
 const TREE_MODES = ["Off", "Fell tree", "Fell + replant", "Fell + replant + leaves"];
 const RANDOM_IDS = EVENT_IDS.filter((id) => !eventShelved(id));
 
-const badge = (on) => (on ? "§2[ON]§r" : "§4[OFF]§r");
-const statusWord = (on) => (on ? "§aON§r" : "§cOFF§r");
+const badge = (on) => (on ? "§a● ON§r" : "§7○ OFF§r");
+const statusWord = (on) => (on ? "§a● ON§r" : "§7○ OFF§r");
+const VIEW_SHORT = ["Auto", "Surface", "Scanner"];
 
 // Known Tome portraits available in QoL_RP/textures/ui/tome/
 const TOME_ICONS = new Set([
@@ -271,6 +272,7 @@ const F = {
   minimap: { k: "minimap", t: "toggle", l: "§f§lMinimap enabled" },
   mapShape: { k: "mapShape", t: "choice", l: "§f§lShape", opts: SHAPES },
   mapSize: { k: "mapSize", t: "choice", l: "§f§lSize", opts: MINI.map((m) => m.name) },
+  mapZoom: { k: "mapZoom", t: "slider", l: "§f§lMap Zoom§r §7(1x = 1 block/px, 4x = wide view)", min: 1, max: 4, step: 1 },
   mapCorner: { k: "mapCorner", t: "choice", l: "§f§lScreen corner", opts: CORNER_NAMES },
   mapView: { k: "mapView", t: "choice", l: "§f§lView mode", opts: VIEWS },
   mapEntityStyle: { k: "mapEntityStyle", t: "choice", l: "§f§lEntity markers", opts: ENTITY_STYLES },
@@ -358,11 +360,12 @@ function showSideMap(player, back) {
 }
 
 function mapStatusText(cfg) {
-  if (!cfg.minimap) return "§cOFF§r";
+  if (!cfg.minimap) return "§7○ OFF§r";
   const shape = cfg.mapShape === 1 ? "Square" : "Round";
-  const sz = MINI[cfg.mapSize]?.name?.split(" ")[1] ?? "25x19";
-  const ent = ENTITY_STYLES[cfg.mapEntityStyle ?? 1] ?? "Radar";
-  return `§aON§r §7· ${shape} · ${sz} · ${ent}`;
+  const sz = MINI[cfg.mapSize]?.name?.split(" ")[1] ?? "37x37";
+  const z = Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)));
+  const view = VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto";
+  return `§a● ON§r §7· ${view} · ${shape} · ${sz} · ${z}x`;
 }
 
 function spawnStatusText() {
@@ -433,40 +436,39 @@ function openPackDiagAction(player, back) {
 // ---- Pillar 1: Quick Control & Profiles
 function buildQuickPage() {
   const profileBtn = (id, sub) => action(
-    (cfg) => `${cfg.profile === id ? "● " : ""}${PROFILE_LABEL[id]}`,
+    (cfg) => `${cfg.profile === id ? "§a✓ §r" : ""}${PROFILE_LABEL[id]}`,
     sub,
     ICON("quick"),
     (player) => { applyProfile(player, id); },
   );
   return page(
     "Quick Control & Profiles",
-    (cfg) => `Active preset: ${PROFILE_LABEL[cfg.profile] ?? "Custom"}`,
+    (cfg) => `Preset: ${PROFILE_LABEL[cfg.profile] ?? "Custom"}`,
     ICON("quick"),
     [
       profileBtn("ecosystem", "QoL + Minimap + [World] Spawns, Chaos OFF"),
       profileBtn("clean", "Pure QoL + Minimap, Spawns & Chaos OFF"),
       profileBtn("full", "Everything ON including [World] Spawns & Chaos"),
       profileBtn("minimal", "Minimal HUD, manual tools, Spawns & Chaos OFF"),
-      action((cfg) => `Minimap ${badge(cfg.minimap)}`, "Tap to toggle HUD minimap", (cfg) => ICON(cfg.minimap ? "toggle_on" : "toggle_off"), toggleMinimap),
-      action((cfg) => `Night Vision ${badge(cfg.nightVision)}`, "Player fullbright", (cfg) => ICON(cfg.nightVision ? "toggle_on" : "toggle_off"), (player, cfg) => {
+      action((cfg) => `Minimap ${badge(cfg.minimap)}`, (cfg) => (cfg.minimap ? `Shown (${CORNER_NAMES[cfg.mapCorner ?? 1]}) · tap to hide` : "Hidden · tap to show"), (cfg) => ICON(cfg.minimap ? "toggle_on" : "toggle_off"), toggleMinimap),
+      action((cfg) => `Night Vision ${badge(cfg.nightVision)}`, (cfg) => (cfg.nightVision ? "Fullbright active · tap to turn off" : "Off · tap to enable fullbright"), (cfg) => ICON(cfg.nightVision ? "toggle_on" : "toggle_off"), (player, cfg) => {
         cfg.nightVision = !cfg.nightVision;
         saveCfg(player);
         if (!cfg.nightVision) { try { player.removeEffect?.("night_vision"); } catch {} }
         try { player.onScreenDisplay.setActionBar(cfg.nightVision ? "§aNight vision ON" : "§7Night vision OFF"); } catch {}
       }),
-      action((cfg) => `Area Tools ${badge(cfg.fillMode)}`, "Box fill, tunnel, till & strip", (cfg) => ICON(cfg.fillMode ? "toggle_on" : "toggle_off"), (player, cfg) => {
+      action((cfg) => `Area Tools ${badge(cfg.fillMode)}`, (cfg) => (cfg.fillMode ? "Box fill active · tap to disable" : "Off · tap to enable box fill"), (cfg) => ICON(cfg.fillMode ? "toggle_on" : "toggle_off"), (player, cfg) => {
         cfg.fillMode = !cfg.fillMode;
         saveCfg(player);
         try { player.onScreenDisplay.setActionBar(cfg.fillMode ? "§aArea tools ON" : "§7Area tools OFF"); } catch {}
       }),
-      action(() => `Overworld Spawns [World] ${badge(getSpawnCfg().enabled)}`, "Affects all players in Overworld", () => ICON(getSpawnCfg().enabled ? "toggle_on" : "toggle_off"), (player) => {
+      action(() => `Overworld Spawns [World] ${badge(getSpawnCfg().enabled)}`, () => (getSpawnCfg().enabled ? "All players · tap to disable" : "Paused · tap to enable"), () => ICON(getSpawnCfg().enabled ? "toggle_on" : "toggle_off"), (player) => {
         const sc = getSpawnCfg();
         sc.enabled = !sc.enabled;
         saveSpawnCfg(sc);
         try { player.onScreenDisplay.setActionBar(sc.enabled ? "§aWorld Overworld spawns ON" : "§7World Overworld spawns OFF"); } catch {}
       }),
-      action((cfg) => `Events & Chaos ${badge(chaosIsOn(cfg))}`, "Random events, schizo, creepers & idiot meter", (cfg) => ICON(chaosIsOn(cfg) ? "toggle_on" : "toggle_off"), toggleChaosMaster),
-      action("Pack Diagnostics", "HUD, spawns, zoo & warnings JSON (/qol:diag)", ICON("diag"), (player, cfg, back) => openPackDiagAction(player, back)),
+      action((cfg) => `Events & Chaos ${badge(chaosIsOn(cfg))}`, (cfg) => (chaosIsOn(cfg) ? "Active · tap to silence chaos & events" : "Off · tap to turn chaos & events back on"), (cfg) => ICON(chaosIsOn(cfg) ? "toggle_on" : "toggle_off"), toggleChaosMaster),
       action("Sort inventory", "Organize items now", ICON("inventory"), (player) => {
         try { sortInventory(player); player.sendMessage("§aInventory sorted."); } catch (e) { warnOnce("sort", e); }
       }),
@@ -483,42 +485,43 @@ function buildQuickPage() {
 // ---- Pillar 2: Minimap & Navigation
 const MAP_PAGE = page(
   "Minimap & Navigation",
-  (cfg) => (cfg.minimap ? "ON · Rei-style radar" : "OFF"),
+  (cfg) => (cfg.minimap ? `${VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"} · ${cfg.mapZoom ?? 1}x` : "OFF"),
   ICON("map"),
   [
-    action((cfg) => `Minimap ${badge(cfg.minimap)}`, "Tap to toggle HUD minimap", (cfg) => ICON(cfg.minimap ? "toggle_on" : "toggle_off"), toggleMinimap),
-    action((cfg) => `Shape: ${cfg.mapShape === 1 ? "Square" : "Round"}`, "Tap to switch Round / Square", ICON("map"), (player, cfg) => {
+    action((cfg) => `Minimap ${badge(cfg.minimap)}`, (cfg) => (cfg.minimap ? `Shown in ${CORNER_NAMES[cfg.mapCorner ?? 1]} · tap to hide` : "Hidden · tap to show"), (cfg) => ICON(cfg.minimap ? "toggle_on" : "toggle_off"), toggleMinimap),
+    action((cfg) => `View: ${VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"}  §7[Auto/Surface/Scanner]`, "Tap to cycle view mode", ICON("probe"), (player, cfg) => {
+      cfg.mapView = ((cfg.mapView ?? 0) + 1) % 3;
+      saveCfg(player);
+      try { player.onScreenDisplay.setActionBar(`§fMap view: ${VIEW_SHORT[cfg.mapView]}`); } catch {}
+    }),
+    action((cfg) => `Zoom: ${cfg.mapZoom ?? 1}x  §7[1x·2x·3x·4x]`, "Tap to zoom out (1x = 1 block/px, 4x = wide)", ICON("map"), (player, cfg) => {
+      cfg.mapZoom = ((Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)))) % 4) + 1;
+      saveCfg(player);
+      try { player.onScreenDisplay.setActionBar(`§fMinimap zoom: ${cfg.mapZoom}x`); } catch {}
+    }),
+    action((cfg) => `Shape: ${cfg.mapShape === 1 ? "Square" : "Round"}  §7[Round/Square]`, "Tap to switch frame shape", ICON("map"), (player, cfg) => {
       cfg.mapShape = cfg.mapShape === 1 ? 0 : 1;
       saveCfg(player);
       try { player.onScreenDisplay.setActionBar(`§fMinimap shape: ${cfg.mapShape === 1 ? "Square" : "Round"}`); } catch {}
     }),
-    action((cfg) => `Size: ${MINI[cfg.mapSize]?.name ?? "Compact"}`, "Tap to cycle Compact / Medium / Large", ICON("map"), (player, cfg) => {
-      cfg.mapSize = ((cfg.mapSize ?? 0) + 1) % MINI.length;
-      saveCfg(player);
-      try { player.onScreenDisplay.setActionBar(`§fMinimap size: ${MINI[cfg.mapSize].name}`); } catch {}
-    }),
-    action("Huge Map (184x134)", "Centered view; closes on next menu", ICON("map"), openGiant),
+    form("Map & Scanner Settings", "Zoom slider, size, corner, radar icons & Terraria scanner", ICON("options"), [
+      hdr("Layout & Zoom"),
+      F.minimap, F.mapZoom, F.mapShape, F.mapSize, F.mapCorner,
+      div(),
+      hdr("Radar & Info"),
+      F.mapView, F.mapEntityStyle, F.mapPointer, F.mapCoords, F.mapContext, F.mapSpawn,
+      div(),
+      hdr("Terraria Scanner & Slice"),
+      F.mapSlice, F.sonarHazards, F.oreArrows, F.sonarPing, F.deathCoords, F.deathTrail,
+    ]),
+    action("Huge Map (216x140)", "Centered view; closes on next menu", ICON("map"), openGiant),
+    action("Full Side Map", "World height cross-section & layer scan", ICON("probe"), (player, cfg, back) => { showSideMap(player, back); return "async"; }),
     action((cfg, player) => (getWaypoint(player) ? "Clear Waypoint" : "Set Waypoint Here"), (cfg, player) => {
       const wp = getWaypoint(player);
-      return wp ? `Saved: ${wp.x}, ${wp.y}, ${wp.z}` : "Pin your current spot on the map";
+      return wp ? `Saved: ${wp.x}, ${wp.y}, ${wp.z} · tap to remove` : "Pin your current spot on the map";
     }, ICON("waypoint"), toggleWaypoint),
-    action("Full Side Map", "World height cross-section & layer scan", ICON("probe"), (player, cfg, back) => { showSideMap(player, back); return "async"; }),
-    form("Appearance & HUD", "Shape, size, corner, view, markers & context", ICON("options"), [
-      hdr("Layout & Style"),
-      F.minimap, F.mapShape, F.mapSize, F.mapCorner,
-      div(),
-      hdr("Display & Info"),
-      F.mapView, F.mapEntityStyle, F.mapPointer, F.mapCoords, F.mapContext, F.mapSlice,
-    ]),
-    form("Markers, Death & Sonar", "Spawn, death trail, sonar hazards & ores", ICON("probe"), [
-      hdr("Markers & Death"),
-      F.mapSpawn, F.deathCoords, F.deathTrail,
-      div(),
-      hdr("Underground Sonar"),
-      F.sonarHazards, F.oreArrows, F.sonarPing,
-    ]),
   ],
-  (cfg) => `§f§lMinimap:§r ${mapStatusText(cfg)}\n§7Tap the small corner button beside the bezel to collapse/expand.`,
+  (cfg) => `§f§lMinimap:§r ${mapStatusText(cfg)}\n§7Tip: crouch for the Terraria side slice · glass roofs reveal below.`,
 );
 
 // ---- Pillar 3: Ecosystem & Spawns [World]
@@ -671,7 +674,7 @@ const SHORTCUTS_PAGE = page(
   "Items, commands & gestures",
   ICON("map"),
   [],
-  "§f§lPack Menu item:§r §7Use = Menu · Sneak + use = Map\n§f§lCompass:§r §7Use = Map · Sneak + use = Cycle shape/size\n§f§lClock:§r §7Use = Menu\n§f§lSlash commands:§r §7/qol:menu · /qol:map · /qol:zoo · /qol:diag\n§f§lGestures (toggleable):§r §7Look down + sneak = Menu · Look up + sneak = Map\n§f§lMinimap button:§r §7Tap small corner icon to collapse/expand",
+  "§f§lPack Menu item:§r §7Use = Menu · Sneak + use = Map\n§f§lCompass:§r §7Use = Map · Sneak + use = Cycle shape/size\n§f§lClock:§r §7Use = Menu\n§f§lSlash commands:§r §7/qol:menu · /qol:map · /qol:zoo · /qol:diag\n§f§lGestures (toggleable):§r §7Look down + sneak = Menu · Look up + sneak = Map\n§f§lSide slice:§r §7Crouch while playing for the Terraria cross-section",
 );
 
 const CONTROLS_PAGE = page(
@@ -921,6 +924,7 @@ function buildRoot() {
       GAMEPLAY_PAGE,
       buildWorldsPage(),
       buildTestingLabPage(),
+      action("Pack Diagnostics", "HUD, Zoom, Spawns, Zoo & JSON (/qol:diag)", ICON("diag"), (player, cfg, back) => openPackDiagAction(player, back)),
     ],
     (cfg) =>
       `§f§lMinimap:§r ${mapStatusText(cfg)}  §7·§r  §f§lZoo:§r ${zooStatusText()}\n` +

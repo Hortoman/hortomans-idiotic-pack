@@ -4,12 +4,13 @@ import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { getCfg } from "./config.js";
 import { getHudDiag } from "./hud.js";
+import { mapCacheSize } from "./map.js";
 import { idiotScore } from "./idiot.js";
 import { getSpawnCfg, spawnStats, nearbyEcosystem, countVanillaAnimals, tryAmbientSpawn, SPAWN_RATES } from "./spawns.js";
 import { getLastDiag } from "./zoo_diag.js";
 import { getRecentWarnings, warnOnce } from "./util.js";
 
-export const PACK_VERSION = "2.57.0";
+export const PACK_VERSION = "2.58.0";
 const MAX_JSON = 3800;
 const CHAT_CHUNK = 180;
 
@@ -39,6 +40,8 @@ export function collectPackDiag(player) {
       corner: cfg.mapCorner ?? 1,
       shape: cfg.mapShape ?? 0,
       size: cfg.mapSize ?? 0,
+      zoom: cfg.mapZoom ?? 1,
+      cache: mapCacheSize(),
       entStyle: cfg.mapEntityStyle ?? 1,
       ptr: cfg.mapPointer ?? 2,
       idiotOn: cfg.idiotMeter !== false,
@@ -86,7 +89,7 @@ export function formatPackDiagSummary(player) {
   const z = d.zoo ?? {};
   const lines = [
     `§f§lPack:§r §7v${d.pack}  ·  ${d.player.dim} (${d.player.x}, ${d.player.y}, ${d.player.z})`,
-    `§f§lHUD:§r ${h.minimap ? "§aON" : "§cOFF"} §7c=${h.corner} sh=${h.shape} sz=${h.size} · ${h.live?.prefix ?? "none"} · Idiot=${h.idiotOn ? h.idiotScore : "off"}`,
+    `§f§lHUD:§r ${h.minimap ? "§aON" : "§cOFF"} §7c=${h.corner} sh=${h.shape} sz=${h.size} z=${h.zoom}x cache=${h.cache} · ${h.live?.prefix ?? "none"} · Idiot=${h.idiotOn ? h.idiotScore : "off"}`,
     `§f§lSpawns:§r ${s.enabled ? "§aON" : "§cOFF"} §7${s.rateName} · wild=${s.wild} prot=${s.prot} vanilla=${s.vanillaAnimals}`,
     `§7+allow=${s.stats.allowed} -block=${s.stats.blocked} +assist=${s.stats.assisted} clr=${s.stats.cleared}${s.stats.lastErr ? ` · err=${s.stats.lastErr.slice(0, 40)}` : ""}`,
     `§f§lZoo:§r ${z.ok === true ? "§aOK" : z.ok === false ? "§cFAIL" : "§7NONE"} §7(${z.stage ?? "none"})`,

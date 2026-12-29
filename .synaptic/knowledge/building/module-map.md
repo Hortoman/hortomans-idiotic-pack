@@ -16,7 +16,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 |---|---|
 | main.js | starts every module, each on its own `try/catch`; one loop per tick; cleans up when a player leaves |
 | config.js | `DEFAULTS` of every setting (`profile` included), `resetCfg`, saved per player in `qol:cfg`. A changed default does not reach who already saved |
-| menu.js | 6-pillar Control Center with integrated icon buttons, clean bold typography, presets, `/qol:diag`, `MessageFormData` reset dialog |
+| menu.js | Control Center (6 pillars + root Pack Diagnostics) with integrated icon buttons, simplified `● ON` / `○ OFF` toggles, unified Map & Scanner form, zoom slider, presets, `/qol:diag`, `MessageFormData` reset dialog |
 | gestures.js | look down + sneak = menu; look up + sneak = map page |
 | util.js | `warnOnce`, `isPassThrough`, `prettyName`, place of death |
 | concepts.js | ideas shown under "Coming soon". When one is built, delete it here |
@@ -26,11 +26,12 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | File | What it does |
 |---|---|
 | hud.js | sends map, idiot meter, banners and flashes to the screen as a title |
-| map.js | overworld map, palette, `pickView` |
-| sonar.js | underground map with ores by height |
-| slice.js | side view while crouching |
+| map.js | true-color Rei overworld map (42 materials, 4-level relief, glass-roof transparency, incremental cache, `1x..4x` zoom, `pickView`, Metal Detector context line) |
+| map_atlas.js | generated `U+E200..U+E2FF` tile table (`tileFor`, `WATER_TILES`, `RADAR`, `SONAR`) for `QoL_RP/font/glyph_E2.png` (made by `make_rei_atlas.py`) |
+| sonar.js | Terraria-style underground scanner (`wall_edge` cave outlines, 7 Spelunker ore classes x 3 heights, chest/spawner/portal POIs, Metal Detector) |
+| slice.js | Terraria-style true-color side cross-section while crouching (legacy `cell()` kept for `sidemap.js`) |
 | sidemap.js | full side map in a form |
-| mobs.js | how big each mob is drawn on the maps |
+| mobs.js | side-map sprites (`drawMobs`) and true-color E2 radar archetypes / 2x2 boss & megafauna emblems (`drawMobIcons`) |
 | trail.js | walkable trail of particles to where you died |
 | screenfx.js | state of the white flash |
 | hp.js | health bar over mobs, animal tags, `NO_BAR` exceptions |

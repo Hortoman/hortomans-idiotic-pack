@@ -175,7 +175,7 @@ ok(D.todayLine().startsWith("Wednesday"), "todayLine: " + D.todayLine());
   const stop = () => ({ canceled: true, cancelationReason: "UserClosed" });
   const walk = async (path) => { shown.length = 0; globalThis.__answers = [...path.map(go), stop]; MENU.openMenu(p); for (let i = 0; i < path.length + 5; i++) await tick(); return shown.map((s) => ({ title: s.title, buttons: s.buttons.map((b) => b.split("\n")[0].replace(/§./g, "")) })); };
   const root = (await walk([]))[0].buttons;
-  ok(root.join() === "Quick Control & Profiles,Minimap & Navigation,Ecosystem & Spawns [World],Gameplay & Controls,Zoo & Worlds,Testing Lab", "the top page lists the 6 control center pillars (" + root.join() + ")");
+  ok(root.join() === "Quick Control & Profiles,Minimap & Navigation,Ecosystem & Spawns [World],Gameplay & Controls,Zoo & Worlds,Testing Lab,Pack Diagnostics", "the top page lists the 6 control center pillars + Pack Diagnostics (" + root.join() + ")");
   const gp = (await walk(["Gameplay & Controls"]))[1].buttons; ok(gp.join() === "Gathering & Building,Combat, Gear & Inventory,Chaos, Events & Religion,Controls, Shortcuts & Reset,Back", "Gameplay & Controls lists every group (" + gp.join() + ")");
   globalThis.__modals = []; globalThis.__modalAnswers = [() => ({ canceled: true })];
   await walk(["Gameplay & Controls", "Chaos, Events & Religion", "Religion System"]);

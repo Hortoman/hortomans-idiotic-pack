@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Regenerates ../QoL_RP/ui/hud_screen.json using strictly fixed pixel sizes
-(zero 100%c / 100%sm / stack_panel), 4-copy fake-bold text rendering (like 2.55.0),
-clipped circular/square bezels, corner toggle buttons, and independent bars.
+"""Regenerates ../QoL_RP/ui/hud_screen.json with flattened additive layer ordering
+(map 40 -> bg 41 -> clip 42 -> grid 43 -> bezel 48 -> compass 52 -> arrow 56),
+strictly fixed pixel sizes (zero 100%c / 100%sm / stack_panel / toggle),
+2-copy seam-closed true-color E2 minimap grids, and 4-copy fake-bold bars (for █ Idiot Meter).
 
 Run from QoL_BP: python3 hud_gen.py
 """
@@ -24,33 +25,33 @@ BANNERS = [
 ]
 PIC_W, PIC_H = 176, 132
 
-MAP_O = 0.32
+GRID_DX = 0.26
+HUGE_DX = 0.28
 BAR_O = 0.45
 BAR_SCALE = 0.42
 
 # Android safe corner anchors & offsets (clears hearts, hunger, Night Vision icon, hotbar, touch buttons)
 CORNERS = {
     "tl": ("top_left", 4, 18, "TL"),
-    "tr": ("top_right", -26, 16, "TR"),
+    "tr": ("top_right", -22, 16, "TR"),
     "bl": ("bottom_left", 4, -36, "BL"),
     "br": ("bottom_right", -116, -36, "BR"),
 }
 
-# Fixed pixel bezel sizes per size code
+# Fixed pixel bezel sizes & empirically calibrated font_scale_factor for 10x16 glyph_E2.png tiles
 SIZES = {
-    "c": (68, 0.40),
-    "m": (86, 0.40),
-    "l": (104, 0.40),
+    "c": (82, 0.23),
+    "m": (98, 0.225),
+    "l": (114, 0.22),
 }
 
-# Minimap variants: (suffix, size_code, size_px, font_scale_factor, shape)
 VARIANTS = [
-    ("co", "c", 68, 0.40, "circ"),
-    ("mo", "m", 86, 0.40, "circ"),
-    ("lo", "l", 104, 0.40, "circ"),
-    ("cq", "c", 68, 0.40, "sq"),
-    ("mq", "m", 86, 0.40, "sq"),
-    ("lq", "l", 104, 0.40, "sq"),
+    ("co", "c", 82, 0.23, "circ"),
+    ("mo", "m", 98, 0.225, "circ"),
+    ("lo", "l", 114, 0.22, "circ"),
+    ("cq", "c", 82, 0.23, "sq"),
+    ("mq", "m", 98, 0.225, "sq"),
+    ("lq", "l", 114, 0.22, "sq"),
 ]
 
 # 16 directional arrow tokens using prefix 'a' (never collides with 0-9, f-w, u, v)
@@ -76,9 +77,9 @@ def arrow_controls():
             f"arrow_{i:02d}": {
                 "type": "image",
                 "texture": f"textures/ui/qol_map_arrow_{i:02d}",
-                "size": [12, 12],
+                "size": [15, 15],
                 "keep_ratio": True,
-                "layer": 45,
+                "layer": 16,  # eff 40 + 16 = 56
                 "anchor_from": "center",
                 "anchor_to": "center",
                 "bindings": contains_binding("#hud_subtitle_text_string", tok),
@@ -88,61 +89,62 @@ def arrow_controls():
 
 
 def compass_labels():
+    # layer 12 -> eff 40 + 12 = 52
     return [
         {
             "compass_n": {
                 "type": "label", "text": "N", "color": [1.0, 0.28, 0.28],
-                "shadow": True, "font_scale_factor": 0.60, "layer": 44,
+                "shadow": True, "font_scale_factor": 0.62, "layer": 12,
                 "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, -1],
             }
         },
         {
             "compass_s": {
                 "type": "label", "text": "S", "color": [1.0, 1.0, 1.0],
-                "shadow": True, "font_scale_factor": 0.60, "layer": 44,
+                "shadow": True, "font_scale_factor": 0.62, "layer": 12,
                 "anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "offset": [0, 1],
             }
         },
         {
             "compass_w": {
                 "type": "label", "text": "W", "color": [1.0, 1.0, 1.0],
-                "shadow": True, "font_scale_factor": 0.60, "layer": 44,
+                "shadow": True, "font_scale_factor": 0.62, "layer": 12,
                 "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": [-1, 0],
             }
         },
         {
             "compass_e": {
                 "type": "label", "text": "E", "color": [1.0, 1.0, 1.0],
-                "shadow": True, "font_scale_factor": 0.60, "layer": 44,
+                "shadow": True, "font_scale_factor": 0.62, "layer": 12,
                 "anchor_from": "right_middle", "anchor_to": "right_middle", "offset": [1, 0],
             }
         },
     ]
 
 
-def fake_bold_labels(name_prefix: str, binding_name: str, strip_prefix: str, scale: float, offset_px: float, layer: int, shadow: bool = False):
-    shifts = [("", 0.0, 0.0), ("_x", offset_px, 0.0), ("_y", 0.0, offset_px), ("_xy", offset_px, offset_px)]
+def map_grid_labels(strip_prefix: str, scale: float, dx: float):
+    """2 horizontal copies close the ~1 font-px inter-glyph gap on true-color E2 tiles."""
     ctrls = []
-    for suf, dx, dy in shifts:
+    for suf, ox in (("", 0.0), ("_x", dx)):
         ctrls.append({
-            f"{name_prefix}{suf}": {
+            f"map_grid{suf}": {
                 "type": "label",
                 "text": "#text",
                 "color": [1, 1, 1],
-                "shadow": shadow,
+                "shadow": False,
                 "text_alignment": "center",
                 "font_scale_factor": scale,
                 "line_padding": -1,
                 "alpha": 1.0,
-                "layer": layer,
+                "layer": 1,  # eff 40 + 2 + 1 = 43
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [round(dx, 3), round(dy, 3)],
+                "offset": [round(ox, 3), 0.0],
                 "bindings": [
-                    {"binding_name": binding_name},
+                    {"binding_name": "#hud_title_text_string"},
                     {
                         "binding_type": "view",
-                        "source_property_name": f"({binding_name} - '{strip_prefix}')",
+                        "source_property_name": f"(#hud_title_text_string - '{strip_prefix}')",
                         "target_property_name": "#text",
                     },
                 ],
@@ -151,30 +153,7 @@ def fake_bold_labels(name_prefix: str, binding_name: str, strip_prefix: str, sca
     return ctrls
 
 
-def toggle_control(toggle_name: str, is_left: bool):
-    return {
-        "type": "toggle",
-        "size": [14, 14],
-        "layer": 50,
-        "focus_enabled": False,
-        "anchor_from": "top_right" if is_left else "top_left",
-        "anchor_to": "top_left" if is_left else "top_right",
-        "offset": [2, 0] if is_left else [-2, 0],
-        "$toggle_name": toggle_name,
-        "$toggle_state_binding_name": f"#{toggle_name}_state",
-        "$toggle_default_state": False,
-        "default_control": "open_icon",
-        "checked_control": "closed_icon",
-        "hover_control": "open_icon",
-        "checked_hover_control": "closed_icon",
-        "controls": [
-            {"open_icon": {"type": "image", "texture": "textures/ui/qol_map_btn_open", "size": [14, 14], "layer": 50}},
-            {"closed_icon": {"type": "image", "texture": "textures/ui/qol_map_btn_closed", "size": [14, 14], "layer": 50}},
-        ],
-    }
-
-
-def map_body_panel(prefix: str, w: int, h: int, scale: float, shape: str, toggle_name: str | None = None):
+def flat_map_controls(prefix: str, w: int, h: int, scale: float, shape: str, dx: float):
     bg_tex = "textures/ui/qol_map_bg_circ" if shape == "circ" else "textures/ui/qol_map_bg_sq"
     fr_tex = "textures/ui/qol_map_frame_circ" if shape == "circ" else "textures/ui/qol_map_frame_sq"
     inner_w = max(8, w - 8)
@@ -185,7 +164,7 @@ def map_body_panel(prefix: str, w: int, h: int, scale: float, shape: str, toggle
                 "type": "image",
                 "texture": bg_tex,
                 "size": [w, h],
-                "layer": 39,
+                "layer": 1,  # eff 41
                 "anchor_from": "center",
                 "anchor_to": "center",
             }
@@ -195,10 +174,10 @@ def map_body_panel(prefix: str, w: int, h: int, scale: float, shape: str, toggle
                 "type": "panel",
                 "size": [inner_w, inner_h],
                 "clips_children": True,
-                "layer": 40,
+                "layer": 2,  # eff 42
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "controls": fake_bold_labels("map_grid", "#hud_title_text_string", prefix, scale, MAP_O, 40, shadow=False),
+                "controls": map_grid_labels(prefix, scale, dx),
             }
         },
         {
@@ -206,7 +185,7 @@ def map_body_panel(prefix: str, w: int, h: int, scale: float, shape: str, toggle
                 "type": "image",
                 "texture": fr_tex,
                 "size": [w, h],
-                "layer": 42,
+                "layer": 8,  # eff 48
                 "anchor_from": "center",
                 "anchor_to": "center",
             }
@@ -214,23 +193,7 @@ def map_body_panel(prefix: str, w: int, h: int, scale: float, shape: str, toggle
     ]
     ctrls.extend(compass_labels())
     ctrls.extend(arrow_controls())
-    body = {
-        "type": "panel",
-        "size": [w, h],
-        "anchor_from": "center",
-        "anchor_to": "center",
-        "controls": ctrls,
-    }
-    if toggle_name:
-        body["bindings"] = [
-            {
-                "binding_type": "view",
-                "source_control_name": toggle_name,
-                "source_property_name": "(not #toggle_state)",
-                "target_property_name": "#visible",
-            }
-        ]
-    return body
+    return ctrls
 
 
 def build_bar_panel(code: str, anchor: str, ox: int, oy: int, sz_code: str):
@@ -287,23 +250,19 @@ def build():
     d = {"namespace": "hud"}
     ctrl = []
 
-    # Fixed-size corner minimap panels + independent 4-copy bars (zero 100%c / 100%sm / stack_panel)
+    # Flattened fixed-size corner minimap panels (no toggle button, no map_body wrapper)
     for c, (anchor, ox, oy, code) in CORNERS.items():
-        is_left = "left" in anchor
         for suf, _sz_code, size_px, scale, shape in VARIANTS:
             pref = f"qolmap{code}{suf}"
             name = f"qol_map_{c}_{suf}"
-            tog_name = f"qol_map_toggle_{c}_{suf}"
             d[name] = {
                 "type": "panel",
                 "size": [size_px, size_px],
+                "layer": 40,
                 "anchor_from": anchor,
                 "anchor_to": anchor,
                 "offset": [ox, oy],
-                "controls": [
-                    {tog_name: toggle_control(tog_name, is_left)},
-                    {"map_body": map_body_panel(pref, size_px, size_px, scale, shape, toggle_name=tog_name)},
-                ],
+                "controls": flat_map_controls(pref, size_px, size_px, scale, shape, GRID_DX),
                 "bindings": contains_binding("#hud_title_text_string", pref),
             }
             ctrl.append({f"{name}@hud.{name}": {}})
@@ -314,16 +273,15 @@ def build():
                 d[k] = v
                 ctrl.append({f"{k}@hud.{k}": {}})
 
-    # Centered Huge Map (fixed 184x134, clipped 176x126, 4-copy fake-bold 0.36)
+    # Centered Huge Map (fixed 216x140, clipped 208x132, 2-copy E2 grid 0.28)
     d["qol_map_huge"] = {
         "type": "panel",
-        "size": [184, 134],
+        "size": [216, 140],
+        "layer": 40,
         "anchor_from": "top_middle",
         "anchor_to": "top_middle",
         "offset": [0, 18],
-        "controls": [
-            {"map_body": map_body_panel("qolmapHRh", 184, 134, 0.36, "sq", toggle_name=None)},
-        ],
+        "controls": flat_map_controls("qolmapHRh", 216, 140, 0.28, "sq", HUGE_DX),
         "bindings": contains_binding("#hud_title_text_string", "qolmapHRh"),
     }
     ctrl.append({"qol_map_huge@hud.qol_map_huge": {}})

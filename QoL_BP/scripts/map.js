@@ -2,76 +2,130 @@ import { world, system } from "@minecraft/server";
 import { getDeath, isPassThrough } from "./util.js";
 import { getWaypoint } from "./config.js";
 import { nearbyMobs, drawMobIcons, countHostiles } from "./mobs.js";
+import { tileFor, WATER_TILES, RADAR } from "./map_atlas.js";
 
-// Standard tinted Unicode block glyphs (§ color codes render crisp colors on Android).
-export const PX = "█";
+// True-color 10x16 Rei-style tile glyphs in QoL_RP/font/glyph_E2.png (U+E200..U+E2FF).
+export const PX = tileFor("stone", 1);
 export const SPACER = "";
 export const ORE_UP = "▀";
 export const ORE_DN = "▄";
-export const GLYPH_CROSS = "█";
-export const GLYPH_SPAWN = "█";
-export const GLYPH_DEATH = "█";
-export const GLYPH_WP = "█";
+export const GLYPH_CROSS = RADAR.cross;
+export const GLYPH_SPAWN = RADAR.spawn;
+export const GLYPH_DEATH = RADAR.death;
+export const GLYPH_WP = RADAR.wp;
 
-// Aspect-ratio-corrected visual-square minimap sizes for █ (w/h ≈ 0.74 at scale 0.40, line_padding -1)
 export const MINI = [
-  { cols: 25, rows: 19, code: "c", name: "Compact 25x19" },
-  { cols: 33, rows: 25, code: "m", name: "Medium 33x25" },
-  { cols: 41, rows: 31, code: "l", name: "Large 41x31" },
+  { cols: 37, rows: 37, code: "c", name: "Compact 37x37" },
+  { cols: 45, rows: 45, code: "m", name: "Medium 45x45" },
+  { cols: 55, rows: 55, code: "l", name: "Large 55x55" },
 ];
 export const miniView = (cfg) => MINI[cfg?.mapSize] ?? MINI[0];
 export const CORNERS = ["TL", "TR", "BL", "BR"];
 
-// 3-shade palette [bright, mid, dark] for crisp NW diagonal elevation shading
-const RULES = [
-  [/water|kelp|seagrass/, "§b", "§9", "§1", "water"],
-  [/lava|magma/, "§c", "§4", "§m", "lava"],
-  [/snow|ice/, "§f", "§i", "§7", "snow"],
-  [/sand|suspicious/, "§e", "§h", "§n", "sand"],
-  [/leaves|azalea|vine|lily|moss|fern|bush/, "§a", "§2", "§2", "forest"],
-  [/grass|mycelium|podzol/, "§a", "§q", "§2", "grass"],
-  [/_log|_wood|planks|mangrove_roots|bamboo/, "§g", "§n", "§j", "wood"],
-  [/netherrack|crimson|warped|nylium|soul|basalt|blackstone|nether_brick|wart/, "§c", "§m", "§j", "nether"],
-  [/end_stone|purpur|chorus/, "§f", "§h", "§8", "end"],
-  [/terracotta|clay|mud|dirt|farmland|path/, "§h", "§n", "§j", "dirt"],
-  [/deepslate|obsidian|bedrock|tuff/, "§7", "§8", "§j", "rock"],
-  [/stone|cobble|andesite|diorite|granite|ore|gravel|calcite|dripstone/, "§i", "§7", "§8", "rock"],
-];
-const FALLBACK = ["§i", "§7", "§8", "rock"];
-const colorCache = new Map();
+// See-through roofs/canopies skipped by surface() so aquariums, glass domes & rooms reveal what is underneath.
+export const TRANSPARENT_TOP = /(^|_)(glass|glass_pane)$|^barrier$|^iron_bars$|^chain$/;
 
-function rule(id) {
-  let r = colorCache.get(id);
-  if (!r) {
-    const short = id.replace("minecraft:", "");
-    const m = RULES.find((x) => x[0].test(short));
-    r = m ? [m[1], m[2], m[3], m[4]] : FALLBACK;
-    colorCache.set(id, r);
+// Material mapping for the 42 true-color terrain entries in map_atlas.js (first match wins).
+const MAT_RULES = [
+  [/lava|magma/, "lava"],
+  [/cherry.*leaves|azalea_leaves_flowered/, "leaves_cherry"],
+  [/spruce_leaves|pine_leaves/, "leaves_spruce"],
+  [/birch_leaves/, "leaves_birch"],
+  [/acacia_leaves/, "leaves_acacia"],
+  [/jungle_leaves/, "leaves_jungle"],
+  [/leaves|vine|lily|fern|bush|mangrove_propagule/, "leaves_oak"],
+  [/moss/, "moss"],
+  [/podzol/, "podzol"],
+  [/mycelium/, "mycelium"],
+  [/grass_block|^grass$|^tall_grass$|^short_grass$/, "grass"],
+  [/snow|powder_snow/, "snow"],
+  [/ice/, "ice"],
+  [/red_sand/, "red_sand"],
+  [/sand|suspicious_sand/, "sand"],
+  [/farmland/, "farmland"],
+  [/grass_path|dirt_path/, "path"],
+  [/mud/, "mud"],
+  [/clay/, "clay"],
+  [/dirt|rooted_dirt/, "dirt"],
+  [/red_terracotta|red_concrete|brick|nether_brick|mangrove_planks/, "red_terracotta"],
+  [/orange_terracotta|orange_concrete/, "orange_terracotta"],
+  [/white_terracotta|white_concrete|calcite|quartz_block|bone_block/, "white_terracotta"],
+  [/brown_terracotta|brown_concrete/, "brown_terracotta"],
+  [/terracotta|concrete/, "terracotta"],
+  [/crimson_(planks|stem|hyphae|nylium|wart)/, "wood_crimson"],
+  [/warped_(planks|stem|hyphae|nylium|wart)/, "wood_warped"],
+  [/dark_oak|spruce_(planks|log|wood)|log2/, "wood_dark"],
+  [/birch_(planks|log|wood)|bamboo/, "wood_birch"],
+  [/_log$|_wood$|planks|mangrove_roots|fence|door|chest|barrel|bed|bookshelf/, "wood_oak"],
+  [/red_wool|red_carpet|poppy|red_mushroom_block|red_glazed|roof_red/, "roof_red"],
+  [/blue_wool|blue_carpet|light_blue_wool|cyan_wool|roof_blue/, "roof_blue"],
+  [/iron_block|anvil|cauldron|hopper|copper_block|gold_block|rail|bell/, "metal"],
+  [/deepslate|blackstone|basalt/, "deepslate"],
+  [/obsidian|crying_obsidian|respawn_anchor|bedrock/, "obsidian"],
+  [/netherrack|soul_sand|soul_soil|nether_wart/, "netherrack"],
+  [/end_stone|purpur|chorus/, "end_stone"],
+  [/granite/, "granite"],
+  [/diorite|andesite_polished/, "diorite"],
+  [/gravel|suspicious_gravel/, "gravel"],
+  [/cobblestone|mossy_cobble|stone_bricks|tuff|wall$/, "cobble"],
+  [/stone|andesite|ore|dripstone/, "stone"],
+];
+const matCache = new Map();
+
+export function materialOf(id) {
+  let m = matCache.get(id);
+  if (m === undefined) {
+    const short = String(id ?? "").replace("minecraft:", "");
+    const hit = MAT_RULES.find((r) => r[0].test(short));
+    m = hit ? hit[1] : "stone";
+    matCache.set(id, m);
   }
-  return r;
+  return m;
 }
 
-// 4-tier water colour by depth
+// Legacy 4-tier water colour code kept for sidemap.js / external callers.
 export function waterShade(depth) {
   return depth <= 2 ? "§b" : depth <= 4 ? "§s" : depth <= 7 ? "§9" : "§1";
+}
+
+function isSkippableTop(typeId) {
+  const short = String(typeId ?? "").replace("minecraft:", "");
+  return isPassThrough(typeId) || TRANSPARENT_TOP.test(short);
+}
+
+function isWaterBlock(b) {
+  return !!b && b.isLiquid && !/lava/.test(b.typeId);
 }
 
 function surface(dim, x, z) {
   try {
     let b = dim.getTopmostBlock({ x, z });
     if (!b) return null;
-    if (isPassThrough(b.typeId)) {
-      for (let n = 0; n < 24; n++) {
-        b = dim.getBlock({ x, y: b.y - 1, z });
+    let by = b.y ?? b.location?.y;
+    if (isSkippableTop(b.typeId)) {
+      for (let n = 0; n < 32; n++) {
+        b = dim.getBlock({ x, y: by - 1, z });
         if (!b) return null;
-        if (!(b.isAir || b.isLiquid || isPassThrough(b.typeId))) break;
+        by = b.y ?? b.location?.y;
+        if (!b.isAir && !isSkippableTop(b.typeId)) break;
       }
-      if (b.isAir || b.isLiquid || isPassThrough(b.typeId)) return null;
+      if (b.isAir || isSkippableTop(b.typeId)) return null;
     }
     const liquidAt = (y) => { try { return !!dim.getBlock({ x, y, z })?.isLiquid; } catch { return false; } };
-    if (b.isLiquid) return { id: b.typeId, y: b.y, depth: 1 };
-    if (!liquidAt(b.y + 1)) return { id: b.typeId, y: b.y };
-    let lo = b.y + 1;
+    if (b.isLiquid) {
+      if (/lava/.test(b.typeId)) return { id: b.typeId, y: by, depth: 1, water: false };
+      let depth = 1;
+      for (let dy = 1; dy < 8; dy++) {
+        try {
+          const under = dim.getBlock({ x, y: by - dy, z });
+          if (isWaterBlock(under)) depth++;
+          else break;
+        } catch { break; }
+      }
+      return { id: b.typeId, y: by, depth, water: true };
+    }
+    if (!liquidAt(by + 1)) return { id: b.typeId, y: by, water: false };
+    let lo = by + 1;
     let stride = 1;
     let hi = lo + stride;
     while (liquidAt(hi) && stride < 512) { lo = hi; stride *= 2; hi = lo + stride; }
@@ -80,15 +134,74 @@ function surface(dim, x, z) {
       if (liquidAt(mid)) lo = mid; else hi = mid;
     }
     const top = dim.getBlock({ x, y: lo, z });
-    return { id: top ? top.typeId : "minecraft:water", y: lo, depth: lo - b.y };
+    const water = !top || !/lava/.test(top.typeId);
+    return { id: top ? top.typeId : "minecraft:water", y: lo, depth: lo - by, water };
   } catch { return null; }
+}
+
+// ---- Incremental surface cache (cap 10000, evict oldest 1000, TTL 200 ticks, refresh budget per render)
+const CACHE_CAP = 10000;
+const CACHE_EVICT = 1000;
+const CACHE_TTL = 200;
+const REFRESH_BUDGET = 140;
+const surfaceCache = new Map();
+
+function cacheKey(dimId, x, z) {
+  return `${dimId}|${x},${z}`;
+}
+
+function invalidateColumn(dimId, x, z) {
+  for (let dx = -1; dx <= 1; dx++) {
+    for (let dz = -1; dz <= 1; dz++) {
+      surfaceCache.delete(cacheKey(dimId, x + dx, z + dz));
+    }
+  }
+}
+
+export function initMap() {
+  const onBlock = (ev) => {
+    try {
+      const b = ev?.block;
+      if (!b?.location) return;
+      invalidateColumn(b.dimension?.id ?? ev?.player?.dimension?.id ?? "minecraft:overworld", b.location.x, b.location.z);
+    } catch {}
+  };
+  world.afterEvents?.playerBreakBlock?.subscribe?.(onBlock);
+  world.afterEvents?.playerPlaceBlock?.subscribe?.(onBlock);
+}
+
+export function mapCacheSize() {
+  return surfaceCache.size;
+}
+
+export function mapClearCache() {
+  surfaceCache.clear();
+}
+
+function cachedSurface(dim, x, z, tick, budget) {
+  const k = cacheKey(dim.id, x, z);
+  const hit = surfaceCache.get(k);
+  if (hit) {
+    if (tick - hit.tick < CACHE_TTL || budget.left <= 0) return hit.val;
+    budget.left--;
+  }
+  const val = surface(dim, x, z);
+  if (surfaceCache.size >= CACHE_CAP) {
+    let n = 0;
+    for (const oldKey of surfaceCache.keys()) {
+      surfaceCache.delete(oldKey);
+      if (++n >= CACHE_EVICT) break;
+    }
+  }
+  surfaceCache.set(k, { val, tick });
+  return val;
 }
 
 function floorAt(dim, x, y, z) {
   try {
     for (let dy = 1; dy >= -6; dy--) {
       const b = dim.getBlock({ x, y: y + dy, z });
-      if (b && !b.isAir && !isPassThrough(b.typeId)) return { id: b.typeId, y: y + dy };
+      if (b && !b.isAir && !isSkippableTop(b.typeId)) return { id: b.typeId, y: y + dy, water: isWaterBlock(b), depth: 1 };
     }
   } catch {}
   return null;
@@ -109,7 +222,7 @@ function isUnderground(player) {
     const maxY = Math.min(py + 32, (dim.heightRange?.max ?? 320) - 1);
     for (let y = py + 2; y <= maxY && !covered; y++) {
       const b = dim.getBlock({ x: px, y, z: pz });
-      if (b && !b.isAir && !b.isLiquid && !isPassThrough(b.typeId) && !TREE.test(b.typeId.replace("minecraft:", ""))) covered = true;
+      if (b && !b.isAir && !b.isLiquid && !isSkippableTop(b.typeId) && !TREE.test(b.typeId.replace("minecraft:", ""))) covered = true;
     }
   } catch {}
   const now = system.currentTick;
@@ -150,6 +263,7 @@ export function arrowIndex(player) {
   } catch { return 0; }
 }
 
+// Emits zero § codes for pre-colored E2 glyphs (col === null || col === ""), preserves § codes for legacy callers.
 export function gridToText(grid) {
   return grid.map((row) => {
     let start = 0;
@@ -171,25 +285,26 @@ export function gridToText(grid) {
 export function maskCircle(grid) {
   const rows = grid.length, cols = grid[0]?.length ?? 0;
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
-  const rx = Math.max(0.5, hc + 0.15), ry = Math.max(0.5, hr + 0.15);
+  const rLim = Math.max(0.5, Math.min(hc, hr) - 0.35);
+  const r2 = rLim * rLim;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      if (((c - hc) / rx) ** 2 + ((r - hr) / ry) ** 2 > 1) grid[r][c] = [null, ""];
+      const dx = c - hc, dy = r - hr;
+      if (dx * dx + dy * dy > r2) grid[r][c] = [null, ""];
     }
   }
   return grid;
 }
 
-function putMarker(grid, half, halfRows, px, pz, x, z, col, ch, clamp, circular = false) {
-  let dx = x - px, dz = z - pz;
+function putMarker(grid, half, halfRows, px, pz, x, z, ch, clamp, circular = false, zoom = 1) {
+  let dx = (x - px) / zoom, dz = (z - pz) / zoom;
   if (circular) {
-    const maxRx = Math.max(0.5, half - 0.6);
-    const maxRy = Math.max(0.5, halfRows - 0.6);
-    const dist = Math.hypot(dx / maxRx, dz / maxRy);
-    if (dist > 1) {
+    const maxR = Math.max(0.5, Math.min(half, halfRows) - 0.85);
+    const dist = Math.hypot(dx, dz);
+    if (dist > maxR) {
       if (!clamp) return;
-      dx /= dist;
-      dz /= dist;
+      dx = (dx / dist) * maxR;
+      dz = (dz / dist) * maxR;
     }
   }
   let c = Math.round(dx) + half;
@@ -200,7 +315,7 @@ function putMarker(grid, half, halfRows, px, pz, x, z, col, ch, clamp, circular 
     c = Math.min(maxC, Math.max(0, c));
     r = Math.min(maxR, Math.max(0, r));
   }
-  grid[r][c] = [col, ch];
+  grid[r][c] = [null, ch];
 }
 
 export function frame(header, grid, footer) {
@@ -217,7 +332,7 @@ const LAVA_COLS = new Set(["§4", "§m"]);
 export function dot(grid, r, c) {
   const under = grid[r]?.[c];
   if (!under) return;
-  grid[r][c] = [LAVA_COLS.has(under[0]) ? "§0" : "§c", PX];
+  grid[r][c] = [LAVA_COLS.has(under[0]) ? "§0" : "§c", "█"];
 }
 
 function stampEdgeAim(grid, half, player, halfRows, circular) {
@@ -227,9 +342,9 @@ function stampEdgeAim(grid, half, player, halfRows, circular) {
   const dx = -Math.sin(rad), dz = Math.cos(rad);
   let r, c;
   if (circular) {
-    const rx = Math.max(0.5, half - 0.6), ry = Math.max(0.5, halfRows - 0.6);
-    c = Math.round(half + dx * rx);
-    r = Math.round(halfRows + dz * ry);
+    const radLim = Math.max(0.5, Math.min(half, halfRows) - 0.85);
+    c = Math.round(half + dx * radLim);
+    r = Math.round(halfRows + dz * radLim);
   } else {
     const t = Math.min(half / Math.max(Math.abs(dx), 1e-6), halfRows / Math.max(Math.abs(dz), 1e-6));
     c = Math.round(half + dx * t);
@@ -237,22 +352,31 @@ function stampEdgeAim(grid, half, player, halfRows, circular) {
   }
   c = Math.min((grid[0]?.length ?? 1) - 1, Math.max(0, c));
   r = Math.min(grid.length - 1, Math.max(0, r));
-  grid[r][c] = ["§f", PX];
+  grid[r][c] = [null, RADAR.aim];
 }
 
 export function stampPlayer(grid, half, player, mode = 2, halfRows = half, circular = false) {
   if (mode <= 0) return;
   if (mode === 1) {
-    if (grid[halfRows]?.[half]) grid[halfRows][half] = ["§f", GLYPH_CROSS];
+    if (grid[halfRows]?.[half]) grid[halfRows][half] = [null, GLYPH_CROSS];
   } else if (mode >= 3) {
     stampEdgeAim(grid, half, player, halfRows, circular);
   }
 }
 
-// 3-shade NW diagonal elevation terrain grid
-export function terrainGrid(dim, py, cols, rows, x0, z0, glyph = PX) {
+// 4-level cartographic NW relief terrain grid with zoom stride (1..4) and incremental surface cache.
+export function terrainGrid(dim, py, cols, rows, px, pz, zoom = 1) {
+  const z = Math.max(1, Math.min(4, Math.round(Number(zoom) || 1)));
+  const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
   const nether = dim.id === "minecraft:nether";
-  const sample = (cx, cz) => (nether ? floorAt(dim, x0 + cx, py, z0 + cz) : surface(dim, x0 + cx, z0 + cz));
+  const tick = system.currentTick ?? 0;
+  const budget = { left: REFRESH_BUDGET };
+  const sample = (c, r) => {
+    const wx = Math.floor(px + (c - hc) * z);
+    const wz = Math.floor(pz + (r - hr) * z);
+    return nether ? floorAt(dim, wx, py, wz) : cachedSurface(dim, wx, wz, tick, budget);
+  };
+
   const grid = [];
   let north = [];
   for (let c = 0; c < cols; c++) north.push(sample(c, -1));
@@ -263,22 +387,27 @@ export function terrainGrid(dim, py, cols, rows, x0, z0, glyph = PX) {
     for (let c = 0; c < cols; c++) {
       const s = sample(c, r);
       cur.push(s);
-      if (!s) { row.push(["§0", glyph]); west = null; continue; }
-      const [hi, mid, lo, cat] = rule(s.id);
-      if (cat === "water" && s.depth !== undefined) {
-        row.push([waterShade(s.depth), glyph]);
+      if (!s) { row.push([null, tileFor("obsidian", 3)]); west = null; continue; }
+      if (s.water) {
+        const idx = Math.min(7, Math.max(0, (s.depth ?? 1) - 1));
+        row.push([null, WATER_TILES[idx]]);
         west = s;
         continue;
       }
-      let col;
-      if (nether) col = s.y > py + 1 ? lo : s.y < py - 1 ? hi : mid;
-      else {
+      const mat = materialOf(s.id);
+      let shade = 1;
+      if (nether) {
+        shade = s.y > py + 2 ? 3 : s.y > py ? 2 : s.y < py - 1 ? 0 : 1;
+      } else {
         const dn = north[c] ? s.y - north[c].y : 0;
         const dw = west ? s.y - west.y : 0;
         const slope = dn + dw;
-        col = slope > 0 ? hi : slope < 0 ? lo : mid;
+        if (dn <= -2 || dw <= -2 || slope <= -2) shade = 3;
+        else if (dn >= 2 || dw >= 2 || slope > 0) shade = 0;
+        else if (slope < 0) shade = 2;
+        else shade = 1;
       }
-      row.push([col, glyph]);
+      row.push([null, tileFor(mat, shade)]);
       west = s;
     }
     grid.push(row);
@@ -295,7 +424,7 @@ function dimLabel(dimId) {
   return "§aSurface";
 }
 
-function bearingText(px, pz, tx, tz) {
+export function bearingText(px, pz, tx, tz) {
   const dx = tx - px, dz = tz - pz;
   const dist = Math.round(Math.hypot(dx, dz));
   const deg = ((Math.atan2(-dx, dz) * 180) / Math.PI + 360) % 360;
@@ -303,38 +432,43 @@ function bearingText(px, pz, tx, tz) {
   return { dist, dir };
 }
 
-export function contextLines(player, cfg, modeLabel, hostileCount = 0) {
+export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector = null) {
   const px = Math.floor(player.location.x);
   const py = Math.floor(player.location.y);
   const pz = Math.floor(player.location.z);
+  const zoom = Math.max(1, Math.min(4, Math.round(Number(cfg?.mapZoom) || 1)));
   const lines = [];
   if (cfg?.mapCoords !== false) {
-    lines.push(`§f${px}, ${py}, ${pz}  §7${facing8(player)}`);
+    lines.push(`§f${px}, ${py}, ${pz}  §7${facing8(player)}${zoom > 1 ? `  §b${zoom}x` : ""}`);
   }
   if (cfg?.mapContext !== false) {
     const parts = [modeLabel || dimLabel(player.dimension?.id)];
     if (hostileCount > 0) parts.push(`§c!${hostileCount}`);
     const dimId = player.dimension?.id;
     let marker = "";
-    let bestD = Infinity;
-    const death = getDeath(player);
-    if (cfg?.deathCoords && death && death.dim === dimId && deathFresh(death)) {
-      const b = bearingText(px, pz, death.x, death.z);
-      if (b.dist < bestD) { bestD = b.dist; marker = `§5☠ ${b.dist}m ${b.dir}`; }
-    }
-    const wp = getWaypoint(player);
-    if (wp && wp.dim === dimId) {
-      const b = bearingText(px, pz, wp.x, wp.z);
-      if (b.dist < bestD) { bestD = b.dist; marker = `§b★ ${b.dist}m ${b.dir}`; }
-    }
-    if (!marker && cfg?.mapSpawn) {
-      try {
-        const sp = player.getSpawnPoint();
-        if (sp && sp.dimension?.id === dimId) {
-          const b = bearingText(px, pz, sp.x, sp.z);
-          if (b.dist > 8) marker = `§d⌂ ${b.dist}m ${b.dir}`;
-        }
-      } catch {}
+    if (detector && detector.name) {
+      marker = `${detector.color}${detector.icon} ${detector.name} ${detector.dist}m ${detector.vArrow}${detector.dir}`;
+    } else {
+      let bestD = Infinity;
+      const death = getDeath(player);
+      if (cfg?.deathCoords && death && death.dim === dimId && deathFresh(death)) {
+        const b = bearingText(px, pz, death.x, death.z);
+        if (b.dist < bestD) { bestD = b.dist; marker = `§5☠ ${b.dist}m ${b.dir}`; }
+      }
+      const wp = getWaypoint(player);
+      if (wp && wp.dim === dimId) {
+        const b = bearingText(px, pz, wp.x, wp.z);
+        if (b.dist < bestD) { bestD = b.dist; marker = `§b★ ${b.dist}m ${b.dir}`; }
+      }
+      if (!marker && cfg?.mapSpawn) {
+        try {
+          const sp = player.getSpawnPoint();
+          if (sp && sp.dimension?.id === dimId) {
+            const b = bearingText(px, pz, sp.x, sp.z);
+            if (b.dist > 8) marker = `§d⌂ ${b.dist}m ${b.dir}`;
+          }
+        } catch {}
+      }
     }
     if (marker) parts.push(marker);
     lines.push(parts.join("  "));
@@ -342,23 +476,23 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0) {
   return lines.join("\n");
 }
 
-function drawWaypoints(grid, player, cfg, hc, hr, circular) {
+function drawWaypoints(grid, player, cfg, hc, hr, circular, zoom = 1) {
   const dim = player.dimension;
   const px = Math.floor(player.location.x);
   const pz = Math.floor(player.location.z);
   if (cfg.mapSpawn) {
     try {
       const sp = player.getSpawnPoint();
-      if (sp && sp.dimension?.id === dim.id) putMarker(grid, hc, hr, px, pz, sp.x, sp.z, "§d", GLYPH_SPAWN, true, circular);
+      if (sp && sp.dimension?.id === dim.id) putMarker(grid, hc, hr, px, pz, sp.x, sp.z, GLYPH_SPAWN, true, circular, zoom);
     } catch {}
   }
   const wp = getWaypoint(player);
   if (wp && wp.dim === dim.id) {
-    putMarker(grid, hc, hr, px, pz, wp.x, wp.z, "§b", GLYPH_WP, true, circular);
+    putMarker(grid, hc, hr, px, pz, wp.x, wp.z, GLYPH_WP, true, circular, zoom);
   }
   const death = getDeath(player);
   if (cfg.deathCoords && death && death.dim === dim.id && deathFresh(death)) {
-    putMarker(grid, hc, hr, px, pz, death.x, death.z, "§5", GLYPH_DEATH, true, circular);
+    putMarker(grid, hc, hr, px, pz, death.x, death.z, GLYPH_DEATH, true, circular, zoom);
   }
 }
 
@@ -369,28 +503,29 @@ export function renderMapHud(player, cfg, view, shape = "circle") {
   const pz = Math.floor(player.location.z);
   const { cols, rows } = view ?? miniView(cfg);
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
+  const zoom = view?.giant ? 1 : Math.max(1, Math.min(4, Math.round(Number(cfg?.mapZoom) || 1)));
   const circular = shape === "circle" && !view?.giant;
 
-  const grid = terrainGrid(dim, py, cols, rows, px - hc, pz - hr, PX);
+  const grid = terrainGrid(dim, py, cols, rows, px, pz, zoom);
   if (circular) maskCircle(grid);
 
-  const mobs = nearbyMobs(player, Math.max(hc, hr) * 1.45);
+  const mobs = nearbyMobs(player, Math.max(hc, hr) * zoom * 1.45);
   const hostiles = countHostiles(mobs);
   const entityStyle = cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1);
   if (entityStyle > 0) {
     drawMobIcons(grid, mobs, (e) => {
       const l = e.location;
-      if (Math.abs(l.y - py) > 24) return null;
-      const cx = l.x - px + hc, cz = l.z - pz + hr;
+      if (Math.abs(l.y - py) > 24 + zoom * 4) return null;
+      const cx = (l.x - px) / zoom + hc, cz = (l.z - pz) / zoom + hr;
       return cx < -1 || cz < -1 || cx > cols + 1 || cz > rows + 1 ? null : [cx, cz];
-    }, { style: entityStyle, use2x2: cols >= 33 && rows >= 25, circular });
+    }, { style: entityStyle, use2x2: cols >= 45 && rows >= 45, circular });
   }
 
-  drawWaypoints(grid, player, cfg, hc, hr, circular);
+  drawWaypoints(grid, player, cfg, hc, hr, circular, zoom);
   stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, circular);
-  if (circular) maskCircle(grid); // ensure no stray 2x2 corner pokes outside rim
+  if (circular) maskCircle(grid);
 
-  return { gridText: gridToText(grid), hostiles, modeLabel: dimLabel(dim.id) };
+  return { gridText: gridToText(grid), hostiles, modeLabel: dimLabel(dim.id), detector: null };
 }
 
 export function renderTerrain(player, cfg, view) {
@@ -404,8 +539,8 @@ export function renderTerrain(player, cfg, view) {
 function solidTop(dim, x, z, minY) {
   try {
     let b = dim.getTopmostBlock({ x, z });
-    for (let n = 0; b && n < 24 && b.y > minY && (isPassThrough(b.typeId) || TREE.test(b.typeId.replace("minecraft:", ""))); n++) b = dim.getBlock({ x, y: b.y - 1, z });
-    return b ? b.y : undefined;
+    for (let n = 0; b && n < 24 && (b.y ?? b.location?.y) > minY && (isSkippableTop(b.typeId) || TREE.test(b.typeId.replace("minecraft:", ""))); n++) b = dim.getBlock({ x, y: (b.y ?? b.location?.y) - 1, z });
+    return b ? (b.y ?? b.location?.y) : undefined;
   } catch { return undefined; }
 }
 

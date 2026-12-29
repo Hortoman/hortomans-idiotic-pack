@@ -1,33 +1,33 @@
 {
   "namespace": "server_form",
   "long_form": {
-    "size": ["84%", "88%"],
-    "max_size": [460, 320],
-    "min_size": [260, 210]
+    "size": ["94%", "92%"],
+    "max_size": [900, 560],
+    "min_size": [280, 220]
   },
   "custom_form": {
-    "size": ["84%", "88%"],
-    "max_size": [460, 320],
-    "min_size": [260, 210]
+    "size": ["94%", "92%"],
+    "max_size": [900, 560],
+    "min_size": [280, 220]
   },
   "custom_input": {
     "$max_text_edit_length": 4096
   },
   "dynamic_button": {
     "type": "panel",
-    "size": ["100%", 36],
+    "size": ["100%", 30],
     "controls": [
       {
         "form_button@common_buttons.light_text_button": {
           "$pressed_button_name": "button.form_button_click",
           "anchor_from": "center",
           "anchor_to": "center",
-          "size": ["100%", 34],
+          "size": ["100%", 28],
           "$button_text": "#form_button_text",
           "$button_text_binding_type": "collection",
           "$button_text_grid_collection_name": "form_buttons",
-          "$button_text_max_size": ["100% - 44px", 28],
-          "$button_content_offset": [14, 0],
+          "$button_text_max_size": ["100% - 38px", 24],
+          "$button_content_offset": [13, 0],
           "bindings": [
             {
               "binding_type": "collection_details",
@@ -39,10 +39,10 @@
       {
         "panel_name": {
           "type": "panel",
-          "size": [26, 26],
+          "size": [22, 22],
           "anchor_from": "left_middle",
           "anchor_to": "left_middle",
-          "offset": [6, 0],
+          "offset": [5, 0],
           "layer": 12,
           "bindings": [
             {
@@ -58,7 +58,7 @@
               "image": {
                 "type": "image",
                 "layer": 12,
-                "size": [24, 24],
+                "size": [20, 20],
                 "anchor_from": "center",
                 "anchor_to": "center",
                 "bindings": [

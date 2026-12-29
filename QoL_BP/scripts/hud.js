@@ -22,7 +22,7 @@ import { isZooBuilding } from "./zoo.js";
 //     arrow:   §a§[0-9a-f]  (16-dir red center arrow, never collides with the above)
 const ARROW_CODES = "0123456789abcdef";
 const TITLE_OPTS = { fadeInDuration: 0, stayDuration: 45, fadeOutDuration: 0 };
-const HUGE = { cols: 75, rows: 41, giant: true };
+const HUGE = { cols: 81, rows: 51, giant: true };
 
 let phase = 0;
 const fxLast = new Map();
@@ -235,7 +235,7 @@ export function hudTick(player, tick) {
     const showArrow = !isSlice && (cfg.mapPointer ?? 2) >= 2;
     arrowLast.set(player.id, showArrow ? arrowIndex(player) : -1);
 
-    const ctx = contextLines(player, cfg, res.modeLabel, res.hostiles);
+    const ctx = contextLines(player, cfg, res.modeLabel, res.hostiles, res.detector);
     const bar = composeBar(ctx, player, tick, giant ? "TR" : info.code, giant ? "0" : miniView(cfg).code);
     send(out, player.id, `${prefix}${res.gridText}`, TITLE_OPTS, bar);
   } catch (e) { warnOnce("map", e); }
