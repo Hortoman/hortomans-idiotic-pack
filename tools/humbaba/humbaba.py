@@ -52,7 +52,7 @@ def strands(tone, seed, torn=.3):
         c = ramp(tone, np.clip(.3 + .6 * smooth(x * 3, y * .5, z * 3, 1.6, seed) + (noise(x, y, z, 2) - .5) * .2, 0, .99))
         return put(c, smooth(x * 2.4, y * .55, z * 2.4, 1.1, seed + 3) < torn, NOT)
     return Paint(f, 2.5)
-m = {k: M(k, 2) for k in ("skin", "flesh", "bone")}; n_ = [0]
+m = {k: M(k, 2) for k in ("skin", "flesh", "bone")}; n_ = [0]; SPEC = []
 def wrong(p):
     """the trunk is wrung like a cloth: it snakes sideways, twists on itself, and one shoulder rides high"""
     x, y, z = p; up = max(0, y - 25)
@@ -66,6 +66,7 @@ TRUNK = ("pelvis", "waist", "chest", "hump", "spine", "rib", "collar", "hip", "b
 def seg(layer, part, p, q, w, d, mat, round_=False):
     """a box from p to q; round_ adds a second one crossed with it, so the corners are cut"""
     p, q = np.array(p, float), np.array(q, float)
+    if layer == "skin": SPEC.append((part, p.copy(), q.copy(), w, d, mat, round_))
     if part in HEAD: p, q = H + TILT @ (p - H), H + TILT @ (q - H)
     elif part in TRUNK: p, q = wrong(p), wrong(q)
     elif part == "neck": p, q = wrong(p), q
@@ -138,7 +139,7 @@ for s, J_ in ARMS.items():
         for c_ in J[1:]: seg("skin", "finger" + arm[-1], c_ + (0, .65, 0), c_ - (0, .65, 0), 1.35, 1.35, gore, True)
         chain(("skin",), "finger" + arm[-1], [J[2], J[2] + (k * .2, -1.7, 1.4), J[2] + (k * .1, -2, 3.2)], .75, .2, horn_)
         chain(("bone",), "finger" + arm[-1], J, .55, .4, bone_)
-    chain(("skin", "bone"), "thumb" + arm[-1], [at(-s * 2.4, -1, -1), at(-s * 4.6, -4.5, -3), at(-s * 4.2, -8, -1.5)], 1.1, .5, gore)
+    T_ = [at(-s * 2.4, -1, -1), at(-s * 4.6, -4.5, -3), at(-s * 4.2, -8, -1.5)]; chain(("skin",), "thumb" + arm[-1], T_, 1.1, .5, gore); chain(("bone",), "thumb" + arm[-1], T_, .6, .4, bone_)
 # legs: one knee flung out, the other turned in; neither foot under the weight
 LEGS = {-1: ((-3.4, 26, 4.5), (-11.5, 19.5, -2), (-3.5, 8.5, 8), (-8.5, 1.6, 2)), 1: ((3.4, 26, 4.5), (2.5, 15, -9), (8.5, 10, 2), (4.5, 1.6, -4))}
 for s, (hp, kn, hk, ft) in LEGS.items():
@@ -194,10 +195,10 @@ for s, turns, L in ((-1, 2.4, 23), (1, 2.15, 20)):
         if i % 2 == 0: seg("flesh", "hornR" if s < 0 else "hornL", p_, q_, w_ * .7, w_ * .7, horn_); seg("bone", "hornR" if s < 0 else "hornL", p_, q_, w_ * .5, w_ * .5, bone_)
 # no mane: its own entrails spill over the hump and hang in fat loops and loose ends. Few, thick, plain.
 bowel = [ringed(GUT, t, 2.6, gloss=True) for t in (.66, .46, .28)]
-def entrail(part, pts, w, k, taper=.85):
+def entrail(part, pts, w, k, taper=.85, layer="skin"):
     pts = [np.array(p, float) for p in pts]
     for n, (p, q) in enumerate(zip(pts, pts[1:])):
-        w_ = w * (1 - (1 - taper) * n / max(1, len(pts) - 2)); seg("skin", part, p, q, w_, w_, bowel[k % 3], True)
+        w_ = w * (1 - (1 - taper) * n / max(1, len(pts) - 2)); seg(layer, part, p, q, w_, w_, bowel[k % 3], True)
 def loop(part, a, b, sag, w, k, out=(0, 0, 0)):
     """a length of gut slung between two places"""
     a, b, out = np.array(a, float), np.array(b, float), np.array(out, float)
@@ -220,11 +221,35 @@ def broken(open_skin, open_flesh=()):
     """phase 1 with some parts opened: skin gone (flesh shows), or flesh gone too (bone shows)"""
     part = lambda n: n.split(".")[0]
     return (items("skin", lambda n: part(n) not in open_skin and part(n) not in open_flesh) + items("flesh", lambda n: part(n) in open_skin) + items("bone", lambda n: part(n) in open_flesh or part(n) in open_skin))
+# phase 2: the same calls replayed. Skin gone, limbs stripped to the bone, belly opened; nothing grows outside phase 1 but what spills.
+def fibres(x, y, z):
+    t = .5 + (smooth(x * 3.2, y * .45, z * 3.2, 1.6, 21) - .5) * 1.1 + (smooth(x, y, z, 4, 22) - .5) * .3
+    c = ramp(FLESH, np.clip(t, 0, .99))
+    return np.clip(c * np.where(np.abs(smooth(x * 3, y * .4, z * 3, 2.1, 23) - .5) < .05, 1.35, 1)[..., None], 0, 255)   # sinew
+muscle = Paint(fibres, 2.5)
+LIMB = ("armR", "armL", "legR", "legL", "handR", "handL", "fingerR", "fingerL", "thumbR", "thumbL")
+m["two"] = M("two", 2); count = {}
+for part, p, q, w, d, mat, rnd in list(SPEC):
+    if part in LIMB:
+        count[part] = count.get(part, 0) + 1
+        if part[:3] in ("arm", "leg") and count[part] % 5 == 2: seg("two", part, p + (.6, 0, .3), q + (.6, 0, .3), w * .38, d * .38, muscle)   # shreds left on the bone
+    elif part in ("waist", "rag"): continue
+    elif part == "hair":                                                                          # most of the back's guts have fallen: the cage shows
+        count[part] = count.get(part, 0) + 1
+        if count[part] <= 6: seg("two", part, p, q, w * .8, d * .8, mat, rnd)
+    elif part in ("rib", "collar", "hip", "blade"): seg("two", part, p, q, w, d, bone_, rnd)
+    elif part in ("pelvis", "chest", "hump", "neck", "throatcord", "head", "brow", "cheek", "muzzle", "jaw", "jawR", "jawL", "throat"): seg("two", part, p, q, w * .84, d * .84, muscle, rnd)
+    else: seg("two", part, p, q, w, d, mat, rnd)                                                  # guts, eyes, teeth, gums, horns, claws
+for pts, w_, k in (([(-1.6, 34.5, 2), (-3.2, 29, -1), (-1, 23, -2.6), (-2.6, 16, -1.6), (-1.4, 9, -2.6)], 2.4, 0), ([(1.8, 34, 2.4), (3.6, 27, -.6), (2, 21, -1.4), (3.4, 15.5, -.4)], 2.1, 1),
+                   ([(0, 35, 1.6), (-.6, 30, -2.4), (2.4, 27.5, -3), (3.2, 30.5, -1), (1, 33.5, 2)], 1.9, 2)):
+    entrail("two", pts, w_, k, .75, "two")   # opened: it spills
+two = items("two") + items("bone", lambda n: n.split(".")[0] in LIMB + ("spine", "waist", "claw", "rib"))
 P = HERE / "pictures"
 sheet([view(items("skin"), y, p, 700, 820) for y, p in ((180, 4), (142, 6), (90, 4))], 3, P / "phase1.png")
 head_parts = lambda n: n.split(".")[0] in HEAD + ("throatcord",)
 sheet([view(items("skin", head_parts), y, p, 700, 760) for y, p in ((180, 0), (142, 6), (96, 0))], 3, P / "face.png")
-sheet([view(broken(("armR",), ("legL",)), 160), view(items("flesh") + items("bone", lambda n: n.split(".")[0].rstrip("RL") in ("rib", "finger", "thumb", "claw")) + items("skin", lambda n: n.split(".")[0] in ("eye", "pupil", "tooth", "hornR", "hornL", "claw", "gut", "gum")), 160), view(items("bone") + items("skin", lambda n: n.split(".")[0] in ("eye", "pupil", "claw", "tooth")), 160)], 3, P / "inside.png")
+sheet([view(items("skin"), 150, 5, 700, 820), view(two, 150, 5, 700, 820)], 2, P / "phase2_beside.png")
+sheet([view(two, y, p, 700, 820) for y, p in ((180, 4), (142, 6), (90, 4))], 3, P / "phase2.png")
 print({k: sum(len(c) for _, _, c in v.b.values()) for k, v in m.items()})
 from collections import Counter
 print(sorted(Counter(n.split(".")[0] for n, b in m["skin"].b.items() for _ in b[2]).items(), key=lambda q: -q[1]))
