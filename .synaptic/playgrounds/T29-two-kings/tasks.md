@@ -68,3 +68,9 @@ His words on the reworked model: "Better but not quite. Take seriously my long d
 Drawn: `tools/baryonyx/concept/baryonyx_concept.py`, pictures beside it (a drawing only: no bones for films, not exported, not in the pack). Swan S neck and small high head with a fisher's jaws and lipless grin, huge ringed eyes that face you, pale plated throat and black side stripe (heron colours), slack pouch, grizzly hump and arms with bloody hooks on stork shanks, old claw scars. Poses: calm, gaze, stare, snap, berserk (white eyes). 281 boxes. The earlier reworked model stays in `tools/baryonyx/models` untouched by this.
 
 If he says yes: give it joints and films, then export. River and mud coats after.
+
+### Head, second pass (2026-12-29), waits for his word
+
+His words: "The concept is much better represented i like this direction, the head needs some work as the eyes break the immersion completely for now. I like the chaotic teeth . The eye position has to be fixed and shape polished so its resting vertical head posture is menacing, heres more references for that effect. The sideways gaze is achieved more from pitching the head to the sides rather than pointing the muzzle to the side, more like a horse than a dog would". References (not kept): a shoebill facing the viewer, small pale eyes under a heavy brow over a hanging bill; a drawn dinosaur head-on, small red forward eyes on a broad hanging face.
+
+Kept: the concept, the chaotic teeth. Done: smooth tapering skull, small sunken forward eyes under a V brow, horn-coloured muzzle, head hangs near vertical at rest; the sideways look swivels the head about the muzzle (muzzle stays down). Eyes pale now; red offered (`pictures/eyes.png`).

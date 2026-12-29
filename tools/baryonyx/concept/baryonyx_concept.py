@@ -7,6 +7,8 @@ HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE.parents[1] /
 from paint import *
 
 SLATE = hexs("0f151b", "18212a", "222f3a", "2f404c", "405461", "556b76", "70858c")
+BILL = hexs("3c3836", "55504a", "6d665b", "867c6c", "9d917e", "b5a995")
+EYE = (206, 214, 128)
 PALE = hexs("5d5a52", "7d786c", "9b9584", "b8b19c", "d2cbb4", "e6e0c9")
 BARE = hexs("3a2a2c", "57393a", "774c46", "976456", "b17e68")
 INKY = hexs("06080b", "0b0f14", "12181f", "1b232b")
@@ -55,7 +57,7 @@ def scaly(size=1.15, base=.55, frame=None, stripe=False, wet=True):
             b = np.clip(b * np.where(plate < .2, .6, np.where(plate < .42, 1.12, 1.0))[..., None], 0, 255)
             c = put(c, belly, b)
             if stripe: c = put(c, (np.abs(h + jag * .5 - .02) < .24), ramp(INKY, np.clip(.4 + (tone - .5), 0, .99)))
-        for where, way in (((6, 36, -2), (.2, .75, .63)), ((-4.5, 33, 8), (.1, .9, -.4)), ((2.6, 47, -19), (.3, .5, .8)), ((-7, 26, 3), (0, .6, .8))):
+        for where, way in (((6, 36, -2), (.2, .75, .63)), ((-4.5, 33, 8), (.1, .9, -.4)), ((-7, 26, 3), (0, .6, .8))):
             Q_ = np.stack(np.broadcast_arrays(x, y, z), -1) - where; w_ = np.array(way) / np.linalg.norm(way); along = Q_ @ w_; side = np.linalg.norm(Q_ - along[..., None] * w_, axis=-1)
             rake = (np.abs(along) < 4.5) & (side < 3.2) & (np.mod(Q_ @ np.cross(w_, (1.0, 0, 0)), 1.5) < .42) & (smooth(x, y, z, .9, 31) > .25)
             c = put(c, rake, ramp(BARE, np.clip(.8 + (tone - .5) * .3, 0, .99)))
@@ -160,15 +162,23 @@ def head(B, H, aim, jaw, rage, end):
     skin = lambda w, base=.55, stripe=False, d=None: scaly(.8, base, (H, fwd, up, d or w), stripe)
     face, mouth, gum = skin(5.4, .58, False, 6), grain(GUM, .2, .4), grain(GUM, .72, .5, .8)
     seg(end, V(0, 0, -.5), 3.8, 4.4, scaly(.8, .5))
-    seg(V(0, .2, 1.6), V(0, .6, -4.8), 5.6, 4.6, face)                                  # skull, narrow
-    seg(V(0, 1.5, -4), V(0, .1, -10), 2.9, 2.6, skin(3.2, .5))                           # the long snout, pinched
-    seg(V(0, .1, -9.5), V(0, -.7, -15), 1.9, 2, skin(2.4, .46))
-    seg(V(0, -.4, -14.4), V(0, -.9, -17.2), 3.3, 2.2, bloodied(skin(2.8, .42), V(0, -1.5, -17), 6))                    # the rosette
-    seg(V(0, -.9, -16.8), V(0, -3, -18.4), 2.1, 1.6, skin(2, .36))                       # and its hooked tip
-    seg(V(0, 2.6, -2.5), V(0, 3, -7.6), .5, 1.5, grain(INKY, .7, .6, .7), False)         # a thin blade of a crest
-    for k in (-1, 1):
-        seg(V(k * 1, -1.2, -3.4), V(k * .6, -1.45, -13.8), .55, .7, gum, False)        # lipless: the gum line shows
-        seg(V(k * .9, 1.5, -6.8), V(k * .75, 1.1, -8.4), .5, .5, grain(INKY, .1), False)  # nostril, far back
+    hide_, horny = scaly(.8, .52, wet=False), grain(BILL, .52, .75, 1.3)
+    def skull(x, y, z):
+        L = (np.stack(np.broadcast_arrays(x, y, z), -1) - H) @ R; lx, ly, lz = L[..., 0], L[..., 1], L[..., 2]
+        c = hide_.f(x, y, z); wob = (smooth(x, y, z, 1.6, 41) - .5)
+        bill = lz + 2.2 * wob + .55 * np.abs(lx) < -5.6                              # a shoebill's worn, blotched horn
+        c = put(c, bill, horny.f(x, y, z))
+        c = put(c, bill & (np.abs(lx) < .28 + .1 * wob), ramp(BILL, .86 + wob * .2))       # the ridge down the middle
+        c = put(c, (np.abs(lz + 3.4 - np.abs(lx) * .7) < .5) & (ly > 1.6), ramp(PALE, .34 + wob * .3))   # a pale frown above the eyes
+        for k in (-1, 1): c = put(c, ((lx - k * .62) / .24) ** 2 + ((lz + 12.6) / .9) ** 2 < 1, ramp(INKY, .1 + 0 * lx))
+        return put(c, (ly < -1.25) & (lz < -5), c * .5)                              # a dark lip over the teeth
+    skin_ = Paint(skull, 4)
+    Z_ = (2.2, -1.5, -4, -6.5, -9.5, -12.8, -14.8, -16.6, -17.8); W_ = (4.6, 6.8, 6.8, 5.6, 3.8, 2.7, 3.5, 3, 1.5); TOP = (2.3, 2.9, 2.7, 2, 1.25, .7, .55, .15, -.6); BOT = (-2, -2.1, -2.1, -1.95, -1.75, -1.8, -1.9, -2.2, -2.6)
+    zs_ = np.linspace(Z_[0], Z_[-1], 18)
+    for z0, z1 in zip(zs_, zs_[1:]):
+        zm = (z0 + z1) / 2; w, t, u = (float(np.interp(-zm, [-q for q in Z_], v)) for v in (W_, TOP, BOT)); mid, hh = (t + u) / 2, t - u
+        for fw, fh in ((1, .6), (.8, .84), (.5, 1)):
+            B.turned(V(0, mid, zm), (w * fw, hh * fh, z0 - z1 + .16), R, skin_)
     # ---- jaw: thin, longer than it looks, its corner running up behind the eye: a smile it cannot stop
     a = math.radians(jaw); J = np.array((0, -.8, .4))
     Vj = lambda x, y, z: V(x, J[1] + (y - J[1]) * math.cos(a) + (z - J[2]) * math.sin(a), J[2] - (y - J[1]) * math.sin(a) + (z - J[2]) * math.cos(a))
@@ -189,40 +199,38 @@ def head(B, H, aim, jaw, rage, end):
     for k in (-1, 1):
         for z, L in zip(zs, Ls):
             x = np.interp(z, (-14.6, -3), (.95, 1.55)); y = np.interp(z, (-14.6, -3), (-1.9, -1.6))
-            fang(V(k * x, y, z), V(k * (x + .35), y - L, z + .3), .42)
-            x2 = np.interp(z - .65, (-15, -4.2), (.95, 1.85)); fang(Vj(k * x2, -2.5, z - .65), Vj(k * (x2 + .25), -2.5 + L * .8, z - .45), .38)
+            j = lattice(np.array((k, z, 0.0)), 2); j2 = lattice(np.array((k, z, 1.0)), 3); fang(V(k * x, y, z), V(k * (x + .35 + 1.5 * j), y - L * (1 - .25 * j), z + .3 + 1.6 * (j2 - .5)), .42)
+            x2 = np.interp(z - .65, (-15, -4.2), (.95, 1.85)); fang(Vj(k * x2, -2.5, z - .65), Vj(k * (x2 + .25 + 1.4 * j2), -2.5 + L * (.8 - .2 * j2), z - .45 + 1.4 * (j - .5)), .38)
         for x, z, L in ((1.55, -15.2, 3.4), (1.5, -16.6, 2.2), (.6, -17.4, 2.8)): fang(V(k * x, -1.6, z), V(k * (x + .2), -1.6 - L, z + .5), .6)
         fang(Vj(k * 1.3, -2.6, -16), Vj(k * 1.7, .2, -16.4), .55)
     # ---- throat: a pelican's slack pouch
     pouch = grain(BARE, .45, .8, 1.2)
-    for z, drop, w in ((-11, .9, 1.3), (-8.8, 2, 1.9), (-6.6, 3.3, 2.4), (-4.4, 4, 2.7), (-2.2, 3.6, 2.8), (0, 2.6, 2.6)):
+    for z, drop, w in ((-11, .7, 1.3), (-9.6, 1.2, 1.7), (-8.2, 1.7, 2), (-6.8, 2.2, 2.3), (-5.4, 2.5, 2.5), (-4, 2.6, 2.6), (-2.6, 2.4, 2.7), (-1.2, 2.1, 2.7), (.2, 1.7, 2.5)):
         t = Vj(0, -3.3, z) if z < -1 else V(0, -2.4, 1)
         seg(t, t - up * drop, w, 2.5, pouch, False)
-    # ---- the eyes: too high, too round, too far forward; a black mask round them and no lid to soften them
+    # ---- the eyes: small, pale, unblinking, looking over the muzzle from under a heavy ridge
+    iris = np.array(EYE, float)
     for k in (-1, 1):
-        c = V(k * 3.55, 1.35, -3.9)
-        yaw = k * 74; Re = rot(0, yaw, 0)                                                # turned to look ahead
-        def paint(x, y, z, c=c, Re=Re):
-            L = (np.stack(np.broadcast_arrays(x, y, z), -1) - c) @ (R @ Re); u, v = L[..., 2] / 2.45, L[..., 1] / 2.45; d = np.hypot(u, v)
-            col = ramp(INKY, .2 + .4 * smooth(x, y, z, .6))
-            if rage:
-                col = put(col, d < .92, ramp(PALE, np.clip(.99 - .3 * d, 0, .99))); col = put(col, (d < .92) & (np.abs(np.sin(np.arctan2(v, u) * 7 + d * 5)) < .1) & (d > .55), np.array((150, 40, 40.)))
-                return col
-            iris = np.clip(np.array((255, 178, 40.)) * (1.0 - .42 * np.clip(v + .25, 0, 1))[..., None] + np.array((0, 40, 20.)) * np.clip(-v, 0, 1)[..., None], 0, 255)
-            col = put(col, d < .93, np.array((214, 208, 190.)))                          # a pale ring, like a swan drawn too carefully
-            col = put(col, d < .76, iris); col = put(col, (d < .76) & (d > .64), iris * .45)
-            col = put(col, np.hypot(u + .08, v - .02) < .3, np.array((4, 2, 4.)))
-            col = put(col, np.hypot(u + .3, v - .32) < .13, np.array((255, 255, 250.))); col = put(col, np.hypot(u - .2, v + .38) < .07, np.array((255, 226, 190.)))
-            return col
-        B.turned(c, (1.3, 4.9, 4.9), R @ Re, Paint(paint, 6))
-        seg(V(k * 2.1, 4.1, -.6), V(k * 3, 3.6, -4.6), 1.3, .8, skin(1.4, .24), False)     # a heavy ridge, falling to the snout
-        seg(V(k * 2.6, -.2, -.6), V(k * 1.7, -.1, -5), .9, .9, skin(1.2, .2), False)
+        n = np.array((k * .56, .82, -.12)); n /= np.linalg.norm(n); along = np.array((0, 0, 1.0)) - n * n[2]; along /= np.linalg.norm(along); across = np.cross(n, along)
+        Q = R @ np.stack([across, n, along], 1); c = V(k * 2.55, 2.3, -4.5)
+        def paint(x, y, z, c=c, Q=Q, k=k):
+            L = (np.stack(np.broadcast_arrays(x, y, z), -1) - c) @ Q; u, v = L[..., 0] * k / 1.02, L[..., 2] / 1.02; d = np.hypot(u, v * 1.08)     # v > 0 is up when the head hangs
+            col = ramp(INKY, .15 + .3 * smooth(x, y, z, .5))
+            if rage: return put(col, d < .9, ramp(PALE, np.clip(.99 - .3 * d, 0, .99)))
+            col = put(col, d < .9, np.clip(iris * (1.12 - .5 * np.clip(v + .3, 0, 1))[..., None], 0, 255)); col = put(col, (d < .9) & (d > .72), iris * .45)
+            col = put(col, np.hypot(u + .04, v - .02) < .33, np.array((5, 3, 4.))); col = put(col, np.hypot(u + .3, v - .2) < .13, np.array((255, 255, 246.)))
+            return put(col, v > .42 + .34 * u, ramp(INKY, .2 + 0 * u))                   # the lid: low on the inside, a fixed glare
+        B.turned(c, (2.3, .5, 2.3), Q, Paint(paint, 9))
+        brow = scaly(.7, .3, wet=False)
+        for p_, q_, w_, d_ in (((k * .8, 2.75, -3.5), (k * 2.3, 2.95, -2.9), 1.2, 1.1), ((k * 2.3, 2.95, -2.9), (k * 3.5, 1.9, -2.3), 1.35, 1.25), ((k * 3.5, 1.9, -2.3), (k * 3.2, .8, .2), 1, 1)):
+            seg(V(*p_), V(*q_), w_, d_, brow, False, .25)
+        seg(V(k * 3.1, .5, -4.2), V(k * 2.1, .3, -7), .8, .8, scaly(.7, .34, wet=False), False)
 
-NECK_CALM = [(0, 36, -9), (0, 36.5, -18), (0, 45, -20), (0, 52, -13), (0, 59.5, -9), (0, 63, -13.5)]
-def calm(**k): return creature(NECK_CALM, (0, 63, -16), aim=k.pop("aim", (-36, 0, 0)), **k)
-NECK_GAZE = [(0, 36, -9), (0, 37, -19), (0, 46, -22), (0, 55, -17), (0, 63, -17), (0, 65, -22)]
-def gaze(): return creature(NECK_GAZE, (0, 64.5, -24), aim=(-68, 0, 0), jaw=4)
-def stare(): return creature([(0, 36, -9), (0, 37, -18), (0, 46, -20), (1.6, 53, -15), (4, 58, -13), (6, 58.5, -18)], (6.6, 58, -20.5), aim=(-20, -34, 38), jaw=5)
+NECK_CALM = [(0, 36, -9), (0, 36, -16.5), (0, 45, -16.5), (0, 54, -10.5), (0, 63, -10), (0, 66.5, -15.5)]
+def calm(**k): return creature(NECK_CALM, (0, 66, -18), aim=k.pop("aim", (-72, 0, 0)), **k)
+NECK_GAZE = [(0, 36, -9), (0, 34, -18), (0, 41, -22), (0, 49, -19), (0, 56, -20), (0, 57.5, -25)]
+def gaze(): return creature(NECK_GAZE, (0, 57, -27.5), aim=(-76, 0, 0), jaw=4)
+def stare(): return creature([(0, 36, -9), (0, 36, -17), (0, 45, -17.5), (1.2, 54, -12), (2.6, 63, -11), (3.2, 66.5, -16)], (3.4, 66, -18.5), aim=(-74, 48, 6), jaw=4)
 def snap(): return creature([(0, 35, -10), (0, 33, -20), (0, 30, -30), (0, 28, -39), (0, 27, -47), (0, 26, -53)], (0, 26, -55), aim=(4, 0, 0), jaw=38, arms="strike")
 def berserk(): return creature([(0, 36, -9), (0, 40, -18), (0, 50, -18), (-1, 57, -12), (-1.5, 65, -12), (-1, 70, -17)], (-1, 70, -19), aim=(30, 8, -14), jaw=66, rage=True, arms="rage")
 
@@ -231,8 +239,8 @@ if __name__ == "__main__":
     P = HERE / "pictures"; P.mkdir(exist_ok=True)
     a, b, c, d, g = calm(), stare(), snap(), berserk(), gaze()
     print(sum(len(q[2]) for q in a.m.b.values()), "boxes")
-    sheet([view(a, 90), view(g, 180, -8), view(b, 165, -4), view(d, 138, -4), view(c, 90), view(g, 135, -4)], 2, P / "concept.png")
+    sheet([view(a, 90), view(g, 180, -4), view(b, 180, -4), view(a, 148, -4), view(c, 90), view(d, 138, -4)], 2, P / "concept.png")
     def close(B, yaw, pitch):
         items = D.items(B.m, {}); keep = [it for n, it in zip(B.m.b, items) if int(n[1:]) > B.first]
         return framed(keep, yaw, pitch, 760, 620, sky=(150, 160, 160))
-    sheet([close(a, 90, 0), close(g, 180, -10), close(b, 165, -6), close(d, 140, 0)], 2, P / "face.png")
+    sheet([close(g, 180, 0), close(b, 180, 0), close(a, 90, 0), close(a, 148, -8)], 2, P / "face.png")
