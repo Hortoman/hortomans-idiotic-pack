@@ -42,7 +42,7 @@ export function clawStep() {
   }
   for (const m of seen.values()) {
     if (stageOf(m) === 0) continue;   // the young only wander
-    if (!valid(m)) continue;
+    if (!valid(m) || m.hasTag?.("qolzoo_fight")) continue;
     let t, d = Infinity;
     for (const p of players) { if (p.dimension.id !== m.dimension.id) continue; const n = dist(p.location, m.location); if (n < d) { d = n; t = p; } }
     const was = state.get(m.id), s = was?.s, near = !!t && Math.abs(t.location.y - m.location.y) <= 5;

@@ -51,6 +51,7 @@ function ownerOf(laser, dim) {
 // a laser that has just appeared: if the gun alien shot it, 5 % of the time it jams
 function jamCheck(laser, dim, owner) {
   const has = (t) => { try { return owner.hasTag(t); } catch { return false; } };
+  if (has("qolzoo_fight")) { try { laser.remove(); } catch {} return true; }   // the arena does its own hitting
   if (has("qol_jammed")) { try { laser.remove(); } catch {} return true; }   // a jammed gun fires nothing more
   if (has("qol_tamed") || isTamed(owner) || Math.random() >= JAM_CHANCE) return false;          // glasses: a tamed gun alien never jams
   try { owner.addTag("qol_jammed"); owner.triggerEvent("qol:jam"); } catch (e) { warnOnce("laser-jam-event", e); }

@@ -97,6 +97,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | zoo.js | the zoo dimension: Hub-first `64x64` tiling, sequential streaming, hover/preload, chests, exhibits, probe |
 | zoo_diag.js | structured JSON diagnostics for zoo load/build/probe runs, summary view, copyable JSON modal & chat dump |
 | zoo_land.js | the zoo's layout as a list of block fills: island, dome, grounds |
+| zoo_arena.js | the zoo fighting court: arena post menu, two teams moved and hurt by script with its own health (`COURT` in zoo_land.js); other attack scripts skip the tag `qolzoo_fight` |
 | zoo_race.js | the zoo race track: race post menu, animals moved along their lanes by script, your own lap time (lap line and track box: `TRACK` in zoo_land.js) |
 | zoo_terrain.js | the four lands round the zoo island: copies chunks from Overworld, Nether, End, builds Mars |
 | zoo_data.js | written by `make_zoo.py`: what the zoo shows |

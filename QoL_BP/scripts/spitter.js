@@ -20,7 +20,7 @@ export function lookStep() {
     if (!prey(p)) continue;
     let near = []; try { near = p.dimension.getEntities({ type: SPITTER, location: p.location, maxDistance: RANGE }); } catch { continue; }
     for (const m of near) {
-      if (!valid(m) || casts.has(m.id) || now < (busy.get(m.id) ?? 0)) continue;
+      if (!valid(m) || m.hasTag?.("qolzoo_fight") || casts.has(m.id) || now < (busy.get(m.id) ?? 0)) continue;
       if (!clear(m.dimension, mouth(m), { x: p.location.x, y: p.location.y + 1.4, z: p.location.z })) continue;
       busy.set(m.id, now + CD);
       casts.set(m.id, { m, target: p, launch: now + WINDUP, close: now + WINDUP + 10 });

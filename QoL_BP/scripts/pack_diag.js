@@ -9,7 +9,7 @@ import { getSpawnCfg, spawnStats, nearbyEcosystem, countVanillaAnimals, tryAmbie
 import { getLastDiag } from "./zoo_diag.js";
 import { getRecentWarnings, warnOnce } from "./util.js";
 
-export const PACK_VERSION = "2.58.0";
+export const PACK_VERSION = "2.59.0";
 const MAX_JSON = 3800;
 const CHAT_CHUNK = 180;
 

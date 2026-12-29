@@ -7,7 +7,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.36,
-   "fly": false
+   "fly": false,
+   "hp": 8,
+   "bite": 2
   },
   {
    "id": "qol:alien_dome",
@@ -15,7 +17,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.22,
-   "fly": false
+   "fly": false,
+   "hp": 16,
+   "bite": 3
   },
   {
    "id": "qol:alien_gun",
@@ -23,7 +27,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.28,
-   "fly": false
+   "fly": false,
+   "hp": 10,
+   "bite": 0
   },
   {
    "id": "qol:amblypygid",
@@ -31,7 +37,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.3,
-   "fly": false
+   "fly": false,
+   "hp": 36,
+   "bite": 4
   },
   {
    "id": "qol:anomalocaris",
@@ -39,7 +47,9 @@ export const ZOO = {
    "water": true,
    "large": true,
    "speed": 0.13,
-   "fly": false
+   "fly": false,
+   "hp": 70,
+   "bite": 10
   },
   {
    "id": "qol:ant_larva",
@@ -47,7 +57,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.06,
-   "fly": false
+   "fly": false,
+   "hp": 4,
+   "bite": 0
   },
   {
    "id": "qol:ant_queen",
@@ -55,7 +67,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.12,
-   "fly": false
+   "fly": false,
+   "hp": 150,
+   "bite": 0
   },
   {
    "id": "qol:astronaut_husk",
@@ -63,7 +77,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.23,
-   "fly": false
+   "fly": false,
+   "hp": 20,
+   "bite": 3
   },
   {
    "id": "qol:astronaut_parched",
@@ -71,7 +87,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.25,
-   "fly": false
+   "fly": false,
+   "hp": 16,
+   "bite": 2
   },
   {
    "id": "qol:baryonyx",
@@ -79,7 +97,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.22,
-   "fly": false
+   "fly": false,
+   "hp": 50,
+   "bite": 9
   },
   {
    "id": "qol:chupacabra",
@@ -87,7 +107,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.28,
-   "fly": false
+   "fly": false,
+   "hp": 30,
+   "bite": 6
   },
   {
    "id": "qol:deinocheirus",
@@ -95,7 +117,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.16,
-   "fly": false
+   "fly": false,
+   "hp": 100,
+   "bite": 12
   },
   {
    "id": "qol:devils_horse",
@@ -103,7 +127,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.3,
-   "fly": true
+   "fly": true,
+   "hp": 12,
+   "bite": 2
   },
   {
    "id": "qol:elasmosaur",
@@ -111,7 +137,9 @@ export const ZOO = {
    "water": true,
    "large": true,
    "speed": 0.11,
-   "fly": false
+   "fly": false,
+   "hp": 60,
+   "bite": 6
   },
   {
    "id": "qol:frigatebird",
@@ -119,7 +147,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.25,
-   "fly": true
+   "fly": true,
+   "hp": 20,
+   "bite": 0
   },
   {
    "id": "qol:gigantoraptor",
@@ -127,7 +157,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.2,
-   "fly": false
+   "fly": false,
+   "hp": 60,
+   "bite": 9
   },
   {
    "id": "qol:hatzegopteryx",
@@ -135,7 +167,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.22,
-   "fly": true
+   "fly": true,
+   "hp": 50,
+   "bite": 7
   },
   {
    "id": "qol:idiot",
@@ -143,7 +177,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.4,
-   "fly": false
+   "fly": false,
+   "hp": 4,
+   "bite": 1
   },
   {
    "id": "qol:jaekelopterus",
@@ -151,7 +187,9 @@ export const ZOO = {
    "water": true,
    "large": true,
    "speed": 0.12,
-   "fly": false
+   "fly": false,
+   "hp": 60,
+   "bite": 9
   },
   {
    "id": "qol:kangaroo",
@@ -159,7 +197,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.28,
-   "fly": false
+   "fly": false,
+   "hp": 30,
+   "bite": 0
   },
   {
    "id": "qol:komodo",
@@ -167,7 +207,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.25,
-   "fly": false
+   "fly": false,
+   "hp": 60,
+   "bite": 5
   },
   {
    "id": "qol:look_baryonyx_heron",
@@ -175,7 +217,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.16,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_baryonyx_mud",
@@ -183,7 +227,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.16,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_baryonyx_river",
@@ -191,7 +237,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.16,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_baryonyx_young_heron",
@@ -199,7 +247,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.16,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_baryonyx_young_mud",
@@ -207,7 +257,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.16,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_baryonyx_young_river",
@@ -215,7 +267,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.16,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_beetle_adult",
@@ -223,7 +277,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.07,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_beetle_ball",
@@ -231,7 +287,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.06,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_diprotodon_adult",
@@ -239,7 +297,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.11,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_echidna_adult",
@@ -247,7 +307,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.07,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_megatherium_adult",
@@ -255,7 +317,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.12,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_palorchestes_adult",
@@ -263,7 +327,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.08,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_pangolin_adult",
@@ -271,7 +337,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.08,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_rhino_female",
@@ -279,7 +347,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.06,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_rhino_grub",
@@ -287,7 +357,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.03,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_rhino_male",
@@ -295,7 +367,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.06,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_termite_glue",
@@ -303,7 +377,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.06,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_termite_jaws",
@@ -311,7 +387,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.06,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_termite_king",
@@ -319,7 +397,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.06,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_termite_queen",
@@ -327,7 +407,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_termite_worker",
@@ -335,7 +417,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.06,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_therizinosaurus_canon",
@@ -343,7 +427,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.12,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_therizinosaurus_cassowary",
@@ -351,7 +437,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.12,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_therizinosaurus_crane",
@@ -359,7 +447,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.12,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_therizinosaurus_female",
@@ -367,7 +457,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.12,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_therizinosaurus_hornbill",
@@ -375,7 +467,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.12,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_therizinosaurus_pheasant",
@@ -383,7 +477,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.12,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_therizinosaurus_young",
@@ -391,7 +487,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.12,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_thylacoleo_adult",
@@ -399,7 +497,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.1,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:look_whollydooleya_adult",
@@ -407,7 +507,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.14,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 0
   },
   {
    "id": "qol:maip",
@@ -415,7 +517,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.22,
-   "fly": false
+   "fly": false,
+   "hp": 60,
+   "bite": 11
   },
   {
    "id": "qol:mantis",
@@ -423,7 +527,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.2,
-   "fly": false
+   "fly": false,
+   "hp": 64,
+   "bite": 12
   },
   {
    "id": "qol:mantis_male",
@@ -431,7 +537,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.3,
-   "fly": false
+   "fly": false,
+   "hp": 32,
+   "bite": 6
   },
   {
    "id": "qol:microraptor",
@@ -439,7 +547,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.3,
-   "fly": false
+   "fly": false,
+   "hp": 10,
+   "bite": 2
   },
   {
    "id": "qol:mixopterus",
@@ -447,7 +557,9 @@ export const ZOO = {
    "water": true,
    "large": false,
    "speed": 0.09,
-   "fly": false
+   "fly": false,
+   "hp": 20,
+   "bite": 4
   },
   {
    "id": "qol:mosasaur",
@@ -455,7 +567,9 @@ export const ZOO = {
    "water": true,
    "large": true,
    "speed": 0.14,
-   "fly": false
+   "fly": false,
+   "hp": 80,
+   "bite": 10
   },
   {
    "id": "qol:pelican",
@@ -463,7 +577,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.25,
-   "fly": true
+   "fly": true,
+   "hp": 20,
+   "bite": 0
   },
   {
    "id": "qol:rock_troll",
@@ -471,7 +587,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.22,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 4
   },
   {
    "id": "qol:saurophaganax",
@@ -479,7 +597,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.2,
-   "fly": false
+   "fly": false,
+   "hp": 80,
+   "bite": 13
   },
   {
    "id": "qol:scorpion",
@@ -487,7 +607,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.2,
-   "fly": false
+   "fly": false,
+   "hp": 80,
+   "bite": 6
   },
   {
    "id": "qol:seagull",
@@ -495,7 +617,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.25,
-   "fly": true
+   "fly": true,
+   "hp": 10,
+   "bite": 0
   },
   {
    "id": "qol:sharovipteryx",
@@ -503,7 +627,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.3,
-   "fly": false
+   "fly": false,
+   "hp": 6,
+   "bite": 0
   },
   {
    "id": "qol:shrew",
@@ -511,7 +637,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.3,
-   "fly": false
+   "fly": false,
+   "hp": 4,
+   "bite": 1
   },
   {
    "id": "qol:soldier_ant",
@@ -519,7 +647,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.27,
-   "fly": false
+   "fly": false,
+   "hp": 20,
+   "bite": 3
   },
   {
    "id": "qol:solifuge",
@@ -527,7 +657,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.34,
-   "fly": false
+   "fly": false,
+   "hp": 40,
+   "bite": 3
   },
   {
    "id": "qol:spitter",
@@ -535,7 +667,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.28,
-   "fly": false
+   "fly": false,
+   "hp": 30,
+   "bite": 2
   },
   {
    "id": "qol:therizinosaurus",
@@ -543,7 +677,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.16,
-   "fly": false
+   "fly": false,
+   "hp": 90,
+   "bite": 14
   },
   {
    "id": "qol:tree_lurker",
@@ -551,7 +687,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.2,
-   "fly": false
+   "fly": false,
+   "hp": 60,
+   "bite": 3
   },
   {
    "id": "qol:trilobite",
@@ -559,7 +697,9 @@ export const ZOO = {
    "water": true,
    "large": false,
    "speed": 0.09,
-   "fly": false
+   "fly": false,
+   "hp": 14,
+   "bite": 0
   },
   {
    "id": "qol:uropygid",
@@ -567,7 +707,9 @@ export const ZOO = {
    "water": false,
    "large": true,
    "speed": 0.22,
-   "fly": false
+   "fly": false,
+   "hp": 60,
+   "bite": 9
   },
   {
    "id": "qol:worker_ant",
@@ -575,7 +717,9 @@ export const ZOO = {
    "water": false,
    "large": false,
    "speed": 0.25,
-   "fly": false
+   "fly": false,
+   "hp": 8,
+   "bite": 1
   }
  ],
  "items": [
@@ -614,6 +758,7 @@ export const ZOO = {
  ],
  "blocks": [
   "qol:ant_egg",
+  "qol:arena_post",
   "qol:brown_terracotta_redstone_ore",
   "qol:coltan_ore",
   "qol:larval_cell",

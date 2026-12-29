@@ -8,6 +8,8 @@
 
 His answers (2026-12-29): the same menu in the block and the portable one ("Same menu layout in both items"); the portable one plays from anywhere on you until switched off. Still to tell him: the download is public, so only songs they may share.
 
+His word on the music (2026-12-29): "i will deal with any legal consequence the radio might entail". Told him: a takedown would hit the whole repository, so a separate music pack he shares himself is safer. Songs come from him and Alfaro as files; none taken from the web.
+
 ## Tasks
 
 - [x] T33.1 His answers (2026-12-29)

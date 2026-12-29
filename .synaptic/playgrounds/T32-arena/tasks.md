@@ -11,6 +11,8 @@ His answers (2026-12-29): two teams of up to 2; fighters only go for each other,
 ## Tasks
 
 - [x] T32.1 His answers (2026-12-29)
-- [ ] T32.2 Court in the zoo
-- [ ] T32.3 Arena block: choose battlers, spawn them hostile to each other, clear and rematch
+- [x] T32.2 Court in the zoo (2.59.0, `tests/arena_test.mjs`)
+- [x] T32.3 Arena block: choose battlers, spawn them hostile to each other, clear and rematch (2.59.0, mock test)
 - [ ] T32.4 He tests it in the game
+
+My choices (2026-12-29): the script runs the whole fight (own health, hits, movement), so animals keep resistance and weakness; damage = the attack value, or a tenth of health if it never bites; queen and larva left out.

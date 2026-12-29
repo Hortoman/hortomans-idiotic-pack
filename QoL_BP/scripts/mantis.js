@@ -24,7 +24,7 @@ export function mantisStep() {
     try { for (const m of p.dimension.getEntities({ type, location: p.location, maxDistance: SEE + 8 })) seen.set(m.id, m); } catch { /* */ }
   }
   for (const m of seen.values()) {
-    if (!valid(m) || tamed(m) || stageOf(m) === 0) continue;   // the young only wander
+    if (!valid(m) || m.hasTag?.("qolzoo_fight") || tamed(m) || stageOf(m) === 0) continue;   // the young only wander
     let target, best = Infinity;
     for (const p of players) {
       if (p.dimension.id !== m.dimension.id || (m.typeId === MANTIS && wearsHead(p))) continue;

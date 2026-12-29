@@ -51,6 +51,7 @@ item.qol:laser_shotgun_gold=Gold Laser Shotgun
 item.qol:postal_shotgun_gold=Is this a postal reference?
 tile.qol:return_pad.name=Martian Beacon
 tile.qol:race_post.name=Race Post
+tile.qol:arena_post.name=Arena Post
 item.qol:laser_blaster=Alien Blaster (old)
 item.qol:tantalum_nugget=Tantalum Nugget
 entity.qol:cat_shot.name=Cat

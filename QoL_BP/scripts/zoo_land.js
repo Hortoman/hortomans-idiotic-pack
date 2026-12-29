@@ -9,6 +9,7 @@ export const FLOOR = 64;
 const F = FLOOR;
 export const WINGS = ["east", "west", "north", "south"];
 export const TRACK = { x0: 34, x1: 122, z0: 34, z1: 80, wide: 6, line: 50, hurdles: [54, 68, 82, 96, 110] };   // the race track (zoo_race.js)
+export const COURT = { x0: 64, x1: 92, z0: 49, z1: 63 };   // the fighting court inside the race track (zoo_arena.js)
 export const HALF = 128;                         // the central square is -HALF .. HALF - 1 both ways
 export const CORRIDOR = 28;                      // half width reserved for a wing
 export const DOME = { half: 20, high: 18, cap: 18 };
@@ -238,6 +239,14 @@ export function grounds() {
   for (const x of t.hurdles) box(x, F + 1, t.z1 - w + 1, x, F + 1, t.z1 - 1, "hay_block");
   for (let z = t.z0; z < t.z0 + w; z++) for (let x = t.x0 + 16; x <= t.x0 + 17; x++) box(x, F, z, x, F, z, (x + z) % 2 ? "black_concrete" : "white_concrete");
   box(t.line, F + 1, t.z0 - 2, t.line, F + 1, t.z0 - 2, "qol:race_post");      // beside the start line
+
+  // ... the fighting court in its infield: planks, white lines, a centre circle, a red and a blue end ...
+  const c = COURT, mx = (c.x0 + c.x1) / 2, mz = (c.z0 + c.z1) / 2, line = (x0, z0, x1, z1, type = "white_concrete") => box(x0, F, z0, x1, F, z1, type);
+  line(c.x0, c.z0, c.x1, c.z1, "oak_planks");
+  line(c.x0 + 1, c.z0 + 1, c.x0 + 8, c.z1 - 1, "red_terracotta"); line(c.x1 - 8, c.z0 + 1, c.x1 - 1, c.z1 - 1, "blue_terracotta");
+  line(c.x0, c.z0, c.x1, c.z0); line(c.x0, c.z1, c.x1, c.z1); line(c.x0, c.z0, c.x0, c.z1); line(c.x1, c.z0, c.x1, c.z1); line(mx, c.z0, mx, c.z1);
+  for (let x = mx - 3; x <= mx + 3; x++) for (let z = mz - 3; z <= mz + 3; z++) if (Math.round(Math.hypot(x - mx, z - mz)) === 3) line(x, z, x, z);
+  box(mx, F + 1, c.z0 - 2, mx, F + 1, c.z0 - 2, "qol:arena_post");
 
   // ... and platforms: widening gaps, rising steps, high pads to glide from, a tower with a ladder
   let x = 44;
