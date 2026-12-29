@@ -10,6 +10,8 @@ His answers (2026-12-29): the same menu in the block and the portable one ("Same
 
 His word on the music (2026-12-29): "i will deal with any legal consequence the radio might entail". Told him: a takedown would hit the whole repository, so a separate music pack he shares himself is safer. Songs come from him and Alfaro as files; none taken from the web.
 
+**Moved into T34 (2026-12-29, his order):** the steps are done from [T34](../T34-zoo-menus/tasks.md); his words and answers stay here.
+
 ## Tasks
 
 - [x] T33.1 His answers (2026-12-29)
