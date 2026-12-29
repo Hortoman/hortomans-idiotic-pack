@@ -281,11 +281,22 @@ export function hudTick(player, tick, roster) {
 }
 
 // Faces, banners, flash and Baal live in subtitle tokens. True when the screen needs them sent.
+function hasMenuInSlot9(player) {
+  try {
+    const inv = player.getComponent("minecraft:inventory")?.container;
+    return inv?.getItem?.(8)?.typeId === "qol:mod_menu";
+  } catch { return false; }
+}
+
 function effectStep(player, tick) {
   const id = player.id;
   const fx = idiotFx(player, tick);
   const bn = eventBanner(id, tick), fl = flashStep(id, tick), bl = baalStep(id, tick);
-  if (fx !== (fxLast.get(id) ?? -1) || bn !== (bnLast.get(id) ?? -1) || fl !== (flLast.get(id) ?? -1) || bl !== (blLast.get(id) ?? -1)) {
+  const prevBn = bnLast.get(id) ?? -1;
+  if (fx !== (fxLast.get(id) ?? -1) || bn !== prevBn || fl !== (flLast.get(id) ?? -1) || bl !== (blLast.get(id) ?? -1)) {
+    if (prevBn < 0 && bn >= 0 && getCfg(player).jadeHud !== false) {
+      try { player.onScreenDisplay.setActionBar(""); } catch {}
+    }
     blLast.set(id, bl);
     fxLast.set(id, fx);
     bnLast.set(id, bn);
@@ -316,9 +327,10 @@ function drawTick(player, tick, roster) {
   }
   crouch.set(id, cr);
 
-  // Never overwrite Zoo build progress actionbar with Mob HP text.
+  // Never overwrite Zoo build progress actionbar with Mob HP text, or stack Jade pill under event banners.
   // The line stays up for seconds, so looking for a target every second tick is enough.
-  if (cfg.mobHp && (tick & 1) === 0 && !idiotMsgActive(id) && !isZooBuilding()) {
+  const bannerActive = (bnLast.get(id) ?? -1) >= 0;
+  if (cfg.mobHp && (tick & 1) === 0 && !idiotMsgActive(id) && !isZooBuilding() && !bannerActive) {
     const t = targetText(player, cfg.mobHp === 2);
     if (t) out.setActionBar(cfg.jadeHud !== false && !giant ? `qoljade${t}` : t);
   }
@@ -329,7 +341,8 @@ function drawTick(player, tick, roster) {
     if (shown.delete(id)) blank(out, tick, id);
     return;
   }
-  const wantHudBtn = cfg.hudButton !== false;
+  const wantHudBtn = cfg.hudButton !== false && hasMenuInSlot9(player);
+  const prevHudBtn = hudBtnLast.get(id) === true;
   hudBtnLast.set(id, wantHudBtn);
   if (pingTick(player, cfg, tick, view, out, roster)) return;
 
@@ -364,7 +377,7 @@ function drawTick(player, tick, roster) {
   const visualChanged = (shapeLast.get(id) ?? -1) !== (giant ? -1 : activeShapeIdx) ||
     (bezelLast.get(id) ?? -1) !== wantBezel ||
     (engineLast.get(id) ?? "") !== activeEngine ||
-    (hudBtnLast.get(id) === true) !== wantHudBtn ||
+    prevHudBtn !== wantHudBtn ||
     ((compassLast.get(id) ?? -1) >= 0) !== (!isSlice && !giant && cfg.mapCompass !== false);
   const wantArrow = !isSlice && (cfg.mapPointer ?? 2) >= 2 ? curArrow : -1;
   const wantCompass = !isSlice && !giant && cfg.mapCompass !== false ? curArrow : -1;

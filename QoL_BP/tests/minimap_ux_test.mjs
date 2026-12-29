@@ -483,7 +483,12 @@ HUD.hudTick(liveProbe, system.currentTick);
 ok(liveTitles.at(-1).opts.subtitle.includes("2, "), "walking 2 blocks updates live HUD coordinates within 2 ticks");
 probe.isSneaking = true;
 HUD.hudTick(probe, ++system.currentTick);
+ok(titles.at(-1).opts.subtitle.includes("§a§a") && PD.collectPackDiag(probe).hud.projection !== "Slice",
+  "default mapSlice=false keeps arrow and map intact while crouching");
+CFG.getCfg(probe).mapSlice = true;
+HUD.hudTick(probe, ++system.currentTick);
 ok(!titles.at(-1).opts.subtitle.includes("§a§a") && PD.collectPackDiag(probe).hud.projection === "Slice", "slice removes arrow token and reports live mode");
+CFG.getCfg(probe).mapSlice = false;
 
 // 8. Idiot Meter █ preservation
 IDIOT.idiotForget(pl.id);
@@ -498,7 +503,7 @@ const missing = ZOO.mobs.filter((m) => !allGrouped.includes(m.id)).map((m) => m.
 ok(!missing.length && allGrouped.includes("chicken_jockey") && ZOO.mobs.length >= 60 && allGrouped.length === ZOO.mobs.length + 1,
   `all ${ZOO.mobs.length} ZOO.mobs + chicken_jockey grouped cleanly (${allGrouped.length})`);
 
-// 10. Root menu is a 6-card Arcade Grid (Sort, Dump, Map, Settings, Cheats, Diag); Layout & Projection includes Map Zoom + Border + Edge Tracking
+// 10. Play tab is a 6-card Arcade Grid (Sort, Dump, Fullmap, Waypoint, Wheel, Zoo); Appearance & Zoom includes Map Zoom + Border + Edge Tracking
 globalThis.__shown = [];
 globalThis.__answers = [];
 MENU.openMenu(pl);
@@ -509,38 +514,40 @@ const rootCards = (root?.buttons ?? []).map((b, i) => ({ b, ic: root.icons[i] })
   .filter(({ b }) => !b.startsWith("§t") && !b.startsWith("§T") && !b.startsWith("§d"));
 const rootDockIcons = (root?.buttons ?? []).map((b, i) => ({ b, ic: root.icons[i] }))
   .filter(({ b }) => b.startsWith("§d"));
-ok(root && root.title.startsWith("§q§4§r") && rootCards.length === 8 &&
+ok(root && root.title.startsWith("§q§3§r") && rootCards.length === 6 &&
   rootCards[0].b.replace(/§./g, "").startsWith("Sort Inventory") &&
   rootCards[1].b.replace(/§./g, "").startsWith("Dump to Chests") &&
-  rootCards[3].b.replace(/§./g, "").startsWith("Zoo & Worlds") &&
-  rootCards[7].b.replace(/§./g, "").startsWith("Pack Diagnostics"),
-  "root menu exposes 8 arcade grid cards including Zoo & Worlds");
+  rootCards[2].b.replace(/§./g, "").startsWith("Fullmap") &&
+  rootCards[5].b.replace(/§./g, "").startsWith("Go to Zoo"),
+  "Play root exposes 6 arcade grid cards with zero tab duplicates");
 ok(rootCards.every(({ ic }) => typeof ic === "string" && ic.length > 0) &&
   rootDockIcons.length === 4 && new Set(rootDockIcons.map(({ ic }) => ic)).size === 4 &&
-  rootDockIcons.every(({ ic }) => typeof ic === "string" && ic.length > 0), "every root card has an icon and all 4 dock buttons have distinct icons");
+  rootDockIcons.every(({ ic }) => typeof ic === "string" && ic.length > 0), "every Play card has an icon and all 4 dock buttons have distinct icons");
 
 globalThis.__shown = [];
 globalThis.__modals = [];
-globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Layout & Projection")) })];
+globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Appearance & Zoom")) })];
 globalThis.__modalAnswers = [() => ({ canceled: true })];
 MENU.openMapMenu(pl);
 for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
-const msForm = globalThis.__modals.find((m) => m.title === "Layout & Projection");
+const msForm = globalThis.__modals.find((m) => m.title === "Appearance & Zoom");
 const zoomSlider = msForm?.controls.find((c) => c[0] === "sl" && String(c[1]).includes("Map Zoom"));
-ok(Boolean(msForm && zoomSlider), "compact Layout & Projection form includes Map Zoom slider");
+ok(Boolean(msForm && zoomSlider), "compact Appearance & Zoom form includes Map Zoom slider");
 ok(msForm?.controls.some((c) => String(c[1]).includes("Border style")) &&
   msForm?.controls.some((c) => String(c[1]).includes("Edge tracking")) &&
   msForm?.controls.some((c) => String(c[1]).includes("Map Engine")),
-  "Border style, Edge tracking & Map Engine controls in Layout & Projection form");
+  "Border style, Edge tracking & Map Engine controls in Appearance & Zoom form");
 
-// 11. Settings & Cheats arcade grids
+// 11. Settings (personal only) & World & Cheats arcade grids
 globalThis.__shown = [];
 globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Settings")) })];
 MENU.openMenu(pl);
 for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
 const settingsPage = globalThis.__shown.find((s) => s.title.replace(/^§q§\d(?:§r)?/, "") === "Settings");
-ok(Boolean(settingsPage && settingsPage.title.startsWith("§q§") && settingsPage.buttons.some((b) => b.includes("Ecosystem"))),
-  "Settings renders as arcade grid containing mod systems");
+ok(Boolean(settingsPage && settingsPage.title.startsWith("§q§3§r") &&
+  settingsPage.buttons.some((b) => b.includes("Playstyle Presets")) &&
+  !settingsPage.buttons.some((b) => b.includes("Ecosystem"))),
+  "Settings renders as 6-card personal arcade grid without world spawns");
 
 // 12. Fullmap dedicated 3:2 frame, centered qol_bar_hr_h, zoom-aware 2.5D/2D, 2x step=3 relief & null layer guard
 const hudJson = JSON.parse(readFileSync(`${RP}/ui/hud_screen.json`, "utf8"));
@@ -767,10 +774,10 @@ await Promise.resolve();
 system.__flush();
 const nMenu = globalThis.__shown[0];
 ok(ME.SURFACE_ENGINES[0].label === "2.5D Diorama" &&
+   nMenu?.title === "§q§3§rMinimap & Fullmap" &&
    nMenu?.body?.includes("Rei 2D") && !nMenu?.body?.includes("2.5D") &&
-   nMenu?.buttons?.some((b) => b.includes("Open Fullmap") && b.includes("1x 2D")) &&
-   nMenu?.buttons?.some((b) => b.includes("Engine: 2.5D") && b.includes("2.5D Diorama (Rei 2D in Nether)")),
-  "Nether MAP_PAGE body, Fullmap & Engine subtitle accurately report Rei 2D / 2D fallback");
+   nMenu?.buttons?.some((b) => b.includes("Fullmap") && b.includes("1x 2D")),
+  "Nether 6-card MAP_PAGE body & Fullmap subtitle accurately report Rei 2D / 2D fallback");
 
 const owWorld = new World();
 owWorld.id = "minecraft:overworld";
@@ -782,8 +789,8 @@ MENU.openMapMenu(z3Player);
 await Promise.resolve();
 system.__flush();
 const z3Menu = globalThis.__shown[0];
-ok(z3Menu?.buttons?.some((b) => b.includes("Engine: 2.5D") && b.includes("2.5D Diorama (Rei 2D at 3x)")),
-  "3x Overworld Engine subtitle accurately reports Rei 2D fallback");
+ok(z3Menu?.body?.includes("Rei 2D at 3x"),
+  "3x Overworld MAP_PAGE body accurately reports Rei 2D fallback");
 
 // ---------------------------------------------------------------- accuracy against an engine-like getTopmostBlock
 // Measured on Bedrock 1.26.71: skips liquids, leaves, snow layers and carpet, and starts at the second argument.
@@ -943,8 +950,8 @@ ok(z3Menu?.buttons?.some((b) => b.includes("Engine: 2.5D") && b.includes("2.5D D
   const noFillScroll = JSON.stringify(sf.qol_grid_panel).includes('["100%","100%"]') &&
     !JSON.stringify(sf.qol_grid_panel).includes('"fill"') &&
     !JSON.stringify(sf.qol_codex_panel).includes('"fill"');
-  const fixedBars = JSON.stringify(sf.qol_tab_item?.size) === '["25%",24]' &&
-    JSON.stringify(sf.qol_dock_item?.size) === '["25%",26]';
+  const fixedBars = JSON.stringify(sf.qol_tab_item?.size) === '["25%",28]' &&
+    JSON.stringify(sf.qol_dock_item?.size) === '["25%",28]';
   const cellSizes = JSON.stringify(sf.qol_grid_card?.size) === '["100%","100%"]' &&
     JSON.stringify(sf.qol_codex_card?.size) === '["100%","100%"]';
   const customTitles = sf["qol_grid_dialog@common_dialogs.main_panel_no_buttons"]?.$use_custom_title_control === true &&
@@ -973,27 +980,31 @@ ok(z3Menu?.buttons?.some((b) => b.includes("Engine: 2.5D") && b.includes("2.5D D
   const missingIcons = [...menuSrc.matchAll(/ICON\("([^"]+)"\)/g)].map((m) => m[1]).filter((n) => !existsSync(`${RP}/textures/ui/menu/${n}.png`));
   ok(missingIcons.length === 0, `UI Lab: all menu.js ICON() assets exist (missing=${missingIcons.join(",")})`);
 
-  // Quick Wheel & nested Map Modes sub-wheel with Back button + 6 distinct icons
+  // Quick Wheel & nested Map Modes sub-wheel with safe Slot 5, "stay" mode switching & Back button
   const ww = new World();
   const wpPlayer = mkPlayer("wheel_p", ww, 10, 20);
   wpPlayer.location = { x: 10, y: 70, z: 20 };
   globalThis.__shown = [];
   globalThis.__answers = [
     () => ({ canceled: false, selection: 1 }), // Map Modes -> opens sub-wheel
+    () => ({ canceled: false, selection: 0 }), // Auto -> stays in Map Modes sub-wheel!
     () => ({ canceled: false, selection: 5 }), // Back -> returns to Quick Wheel
     () => ({ canceled: true }),
   ];
   MENU.openQuickWheel(wpPlayer);
-  for (let i = 0; i < 6; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  for (let i = 0; i < 8; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const qw0 = globalThis.__shown[0];
   const mw1 = globalThis.__shown[1];
-  const qw2 = globalThis.__shown[2];
+  const mwStay = globalThis.__shown[2];
+  const qw2 = globalThis.__shown[3];
   ok(qw0?.title === "§q§w§rQuick Wheel" && qw0.buttons?.length === 6 &&
      qw0.buttons.every((b, i) => b.startsWith(`§w${i}`)) &&
+     qw0.buttons[5] === "§w5Full Menu" &&
      new Set(qw0.icons).size === 6 &&
-     mw1?.title === "§q§w§rMap Modes" && mw1.buttons?.[5] === "§w5Back" &&
+     mw1?.title === "§q§w§rMap Modes" && mw1.buttons?.[0] === "§w0Auto" && mw1.buttons?.[5] === "§w5Back" &&
+     mwStay?.title === "§q§w§rMap Modes" &&
      qw2?.title === "§q§w§rQuick Wheel",
-    "UI Lab v2: nested Quick Wheel uses §w0..§w5 distinct icons, opens Map Modes sub-wheel & pops Back cleanly");
+    "UI Lab v2.2: Quick Wheel slot 5 is safe Full Menu, Map Modes starts at Auto, stays on pick & pops Back cleanly");
 
   const fakeMount = {
     id: "m_wheel_1", typeId: "qol:solifuge", location: { x: 12, y: 70, z: 20 }, dimension: ww,
@@ -1005,30 +1016,41 @@ ok(z3Menu?.buttons?.some((b) => b.includes("Engine: 2.5D") && b.includes("2.5D D
     getComponent: (k) => (k === "minecraft:health" ? { currentValue: 18, effectiveMax: 24 } : undefined),
   };
   globalThis.__shown = [];
-  globalThis.__answers = [() => ({ canceled: false, selection: 0 })]; // Stay Here
+  globalThis.__answers = [() => ({ canceled: false, selection: 0 })]; // Stay
   WH.openMountWheel(wpPlayer, fakeMount, { MOUNTS: { "qol:solifuge": { name: "solifuge", food: new Set(["minecraft:beef"]), hint: "Test hint" } }, spotFor: () => ({ x: 11, y: 70, z: 20 }), setWaypoint: CFG.setWaypoint });
   await Promise.resolve(); system.__flush();
-  ok(globalThis.__shown[0]?.title === "§q§w§rsolifuge" && fakeMount.props["qol:waiting"] === true && fakeMount.events.includes("qol:wait"),
-    "UI Lab v2: openMountWheel uses §q§w§r title and toggles Wait/Follow state");
+  const mwFollowing = globalThis.__shown[0];
+  globalThis.__shown = [];
+  globalThis.__answers = [() => ({ canceled: true })];
+  WH.openMountWheel(wpPlayer, fakeMount, { MOUNTS: { "qol:solifuge": { name: "solifuge", food: new Set(["minecraft:beef"]), hint: "Test hint" } }, spotFor: () => ({ x: 11, y: 70, z: 20 }), setWaypoint: CFG.setWaypoint });
+  await Promise.resolve(); system.__flush();
+  const mwWaiting = globalThis.__shown[0];
+  ok(mwFollowing?.title === "§q§w§rsolifuge" && mwFollowing.buttons[0].includes("Following") &&
+     !mwFollowing.buttons.some((b) => b.includes("Close") || b.includes("Ability")) &&
+     mwWaiting?.buttons[0].includes("Waiting") && !mwWaiting.buttons[0].includes("● ON") &&
+     fakeMount.props["qol:waiting"] === true && fakeMount.events.includes("qol:wait"),
+    "UI Lab v2.2: openMountWheel shows honest Following/Waiting labels and drops Close / missing Ability");
 
-  // Map Preset cycling (Tactical 2D now uses 1x so Fullmap fills Android 4-chunk sim distance)
-  Object.assign(CFG.getCfg(wpPlayer), { minimap: true, mapView: 1, mapProjection: 0, mapZoom: 1 });
+  // Map Preset cycling (4 honest modes: Auto -> 2.5D Surface -> Rei 2D -> Cave Scanner -> Auto)
+  Object.assign(CFG.getCfg(wpPlayer), { minimap: true, mapView: 0, mapProjection: 0, mapZoom: 1 });
   const pr1 = MENU.cycleMapPreset(wpPlayer);
-  const zTactical = CFG.getCfg(wpPlayer).mapZoom;
   const pr2 = MENU.cycleMapPreset(wpPlayer);
+  const zTactical = CFG.getCfg(wpPlayer).mapZoom;
   const pr3 = MENU.cycleMapPreset(wpPlayer);
-  ok(pr1.id === "tactical" && zTactical === 1 && pr2.id === "scanner" && pr3.id === "explore",
-    "UI Lab v2: cycleMapPreset cycles Explore -> Tactical (1x) -> Scanner -> Explore");
+  const pr4 = MENU.cycleMapPreset(wpPlayer);
+  ok(pr1.id === "explore" && pr2.id === "tactical" && zTactical === 1 && pr3.id === "scanner" && pr4.id === "auto",
+    "UI Lab v2.2: cycleMapPreset cycles Auto -> 2.5D Surface -> Rei 2D (1x) -> Cave Scanner -> Auto");
 
-  // Slot-9 springback bridge + debounce + non-menu item ignored
+  // Slot-9 springback bridge + springback even when debounced + non-menu item ignored
   wpPlayer.selectedSlotIndex = 2;
   system.currentTick += 20;
   globalThis.__shown = [];
   const ignored = MENU.handleHotbarSlotSelect({ player: wpPlayer, newSlotSelected: 8, previousSlotSelected: 2, itemStack: { typeId: "minecraft:dirt" } });
   const fired = MENU.handleHotbarSlotSelect({ player: wpPlayer, newSlotSelected: 8, previousSlotSelected: 2, itemStack: { typeId: MENU.MENU_ITEM } });
+  wpPlayer.selectedSlotIndex = 8;
   const debounced = MENU.handleHotbarSlotSelect({ player: wpPlayer, newSlotSelected: 8, previousSlotSelected: 2, itemStack: { typeId: MENU.MENU_ITEM } });
   ok(!ignored && fired && !debounced && wpPlayer.selectedSlotIndex === 2 && globalThis.__shown[0]?.title === "§q§w§rQuick Wheel",
-    "UI Lab: Slot-9 springback opens wheel, restores previous slot, debounces & ignores non-menu items");
+    "UI Lab v2.2: Slot-9 springback opens wheel, springs back even during debounce & ignores non-menu items");
 
   // Xaero ▲/▼ elevation deltas in contextLines
   CFG.setWaypoint(wpPlayer, { name: "High", dim: ww.id, x: 10, y: 86, z: 30 });
@@ -1057,22 +1079,29 @@ ok(z3Menu?.buttons?.some((b) => b.includes("Engine: 2.5D") && b.includes("2.5D D
      pdJson.uiCaps && typeof caps.customForm === "boolean" && typeof caps.multiButtonRow === "boolean",
     "UI Lab: Pack Diagnostics includes hud.perf ms metrics & uiCaps DDUI probe");
 
-  // Multi-zone tabs & dock present on ALL 2-column grid pages + 4-col codex check
+  // Multi-zone tabs & dock present on ALL 2-column grid pages + fixed 4-tab layout
   const gridPagesOk = [];
-  for (const label of ["Settings", "Cheats & Testing", "Zoo & Worlds"]) {
+  for (const label of ["Map", "Settings", "World & Cheats"]) {
     globalThis.__shown = [];
-    globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes(label)) })];
+    globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.replace(/§./g, "") === label) })];
     MENU.openMenu(wpPlayer);
     for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
-    const pg = globalThis.__shown.find((s) => s.title.replace(/^§q§\d§r/, "") === label);
+    const wantTitle = label === "Map" ? "Minimap & Fullmap" : label;
+    const pg = globalThis.__shown.find((s) => s.title.replace(/^§q§\d§r/, "") === wantTitle);
     const tabs = (pg?.buttons ?? []).filter((b) => b.startsWith("§T") || b.startsWith("§t"));
     const dock = (pg?.buttons ?? []).filter((b) => b.startsWith("§d"));
     gridPagesOk.push(Boolean(pg && tabs.length === 4 && dock.length === 4));
   }
-  for (const [parentLabel, childLabel] of [["Settings", "QoL & Harvest"], ["Settings", "Events & Chaos"], ["Settings", "Controls & Presets"]]) {
+  for (const [tabLabel, childLabel] of [
+    ["Settings", "Playstyle Presets"],
+    ["Settings", "QoL & Harvest"],
+    ["Settings", "Events & Chaos"],
+    ["World & Cheats", "Zoo & Worlds"],
+    ["World & Cheats", "Ecosystem & Spawns [World]"],
+  ]) {
     globalThis.__shown = [];
     globalThis.__answers = [
-      (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes(parentLabel)) }),
+      (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.replace(/§./g, "") === tabLabel) }),
       (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes(childLabel)) }),
     ];
     MENU.openMenu(wpPlayer);
@@ -1082,7 +1111,7 @@ ok(z3Menu?.buttons?.some((b) => b.includes("Engine: 2.5D") && b.includes("2.5D D
     const dock = (pg?.buttons ?? []).filter((b) => b.startsWith("§d"));
     gridPagesOk.push(Boolean(pg && tabs.length === 4 && dock.length === 4));
   }
-  ok(gridPagesOk.every(Boolean), `UI Lab v2: all 6 sub-grid pages emit 4 tabs & 4 dock buttons (${gridPagesOk.join(",")})`);
+  ok(gridPagesOk.every(Boolean), `UI Lab v2.2: all 8 tab/sub-grid pages emit 4 tabs & 4 dock buttons (${gridPagesOk.join(",")})`);
 
   // Fullmap renders 81x61 and suppresses idiot-meter face tokens while normal minimap keeps them
   const fxBigWorld = new World();
@@ -1184,6 +1213,171 @@ ok(z3Menu?.buttons?.some((b) => b.includes("Engine: 2.5D") && b.includes("2.5D D
   const calmTail = detailTicks.slice(2);
   ok(stWarm === stFresh && calmTail.length >= 4 && calmTail.every((r) => r <= 220),
     `UI Lab v2.1: Scanner stair detail pass stays calm (ticks=${detailTicks.join(",")}) & matches fresh scan`);
+
+  // ---------------------------------------------------------------- UI Lab v2.2 regression suite
+  const EV = await import("./scripts/events.js");
+  const SP = await import("./scripts/spawns.js");
+
+  // 1. Safe gameplay defaults
+  const freshDef = mkPlayer("safe_def", ww, 0, 0);
+  CFG.forgetCfg(freshDef.id);
+  const dc = CFG.getCfg(freshDef);
+  ok(dc.gestures === false && dc.mapSlice === false && dc.sonarPing === false,
+    "UI Lab v2.2: safe defaults set gestures=false, mapSlice=false, sonarPing=false");
+
+  // 2. qol_hud_btn (§d§1) gated strictly on Slot 9 holding qol:mod_menu
+  let slot9Item = null;
+  const s9World = new World();
+  s9World.base = (x, y) => y < 64 ? "minecraft:stone" : y === 64 ? "minecraft:grass_block" : "minecraft:air";
+  const s9P = mkPlayer("slot9_gate", s9World, 0.5, 0.5);
+  s9P.getComponent = (k) => (k === "minecraft:inventory" ? { container: { getItem: (i) => (i === 8 ? slot9Item : null) } } : undefined);
+  const s9Sent = [];
+  s9P.onScreenDisplay = { ...s9P.onScreenDisplay, setTitle(t, o) { s9Sent.push({ t, s: o?.subtitle ?? "" }); }, setActionBar() {} };
+  Object.assign(CFG.getCfg(s9P), { minimap: true, hudButton: true, mobHp: 0 });
+  HUD.hudForget(s9P.id);
+  HUD.hudTick(s9P, ++system.currentTick, [s9P]);
+  const emptyHasBtn = s9Sent.at(-1)?.s.includes("§d§1");
+  slot9Item = { typeId: "minecraft:dirt" };
+  HUD.hudTick(s9P, ++system.currentTick, [s9P]);
+  const dirtHasBtn = s9Sent.at(-1)?.s.includes("§d§1");
+  slot9Item = { typeId: MENU.MENU_ITEM };
+  HUD.hudTick(s9P, ++system.currentTick, [s9P]);
+  const menuHasBtn = s9Sent.at(-1)?.s.includes("§d§1");
+  slot9Item = null;
+  HUD.hudTick(s9P, ++system.currentTick, [s9P]);
+  const removedHasBtn = s9Sent.at(-1)?.s.includes("§d§1");
+  ok(!emptyHasBtn && !dirtHasBtn && menuHasBtn && !removedHasBtn,
+    `UI Lab v2.2: §d§1 emitted only when Slot 9 holds qol:mod_menu (${emptyHasBtn},${dirtHasBtn},${menuHasBtn},${removedHasBtn})`);
+
+  // 3. Event banner clears & suppresses Jade pill
+  const bnActions = [];
+  jp.onScreenDisplay = { ...jp.onScreenDisplay, setTitle() {}, setActionBar(t) { bnActions.push(String(t)); } };
+  system.currentTick += 2;
+  if ((system.currentTick & 1) !== 0) system.currentTick++;
+  EV.showBanner(jp.id, system.currentTick, 0);
+  HUD.hudTick(jp, system.currentTick, [jp]);
+  ok(bnActions.includes("") && !bnActions.some((t) => t.startsWith("qoljade")),
+    `UI Lab v2.2: active event banner clears & suppresses Jade pill (${JSON.stringify(bnActions)})`);
+
+  // 4. Fullmap toggles ON <-> OFF across Play, Map, Dock, Quick Wheel & auto-closes on player damage
+  MENU.initMenu();
+  const fmP = mkPlayer("fm_toggle", ww, 0, 0);
+  CFG.forgetCfg(fmP.id);
+  globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Fullmap")) })];
+  MENU.openMenu(fmP);
+  for (let i = 0; i < 4; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const fmOn = CFG.getCfg(fmP).giantMap === true;
+  globalThis.__shown = [];
+  globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Close Map")) })];
+  MENU.openMenu(fmP);
+  for (let i = 0; i < 4; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const fmOffDock = CFG.getCfg(fmP).giantMap === false;
+  globalThis.__answers = [(form) => ({ canceled: false, selection: 0 })];
+  MENU.openQuickWheel(fmP);
+  for (let i = 0; i < 4; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const fmWheelOn = CFG.getCfg(fmP).giantMap === true;
+  globalThis.__answers = [(form) => ({ canceled: false, selection: 0 })];
+  MENU.openQuickWheel(fmP);
+  for (let i = 0; i < 4; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const fmWheelOff = CFG.getCfg(fmP).giantMap === false;
+  CFG.getCfg(fmP).giantMap = true;
+  globalThis.__fire("after", "entityHurt", { hurtEntity: fmP });
+  const fmHurtOff = CFG.getCfg(fmP).giantMap === false;
+  ok(fmOn && fmOffDock && fmWheelOn && fmWheelOff && fmHurtOff,
+    `UI Lab v2.2: Fullmap toggles ON/OFF cleanly & closes on damage (${fmOn},${fmOffDock},${fmWheelOn},${fmWheelOff},${fmHurtOff})`);
+
+  // 5. Dock Sort stays on current sub-page & Codex Families Back returns to World & Cheats
+  globalThis.__shown = [];
+  globalThis.__answers = [
+    (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("World & Cheats")) }),
+    (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Zoo & Worlds")) }),
+    (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b === "§dSort") }),
+    () => ({ canceled: true }),
+  ];
+  MENU.openMenu(wpPlayer);
+  for (let i = 0; i < 8; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const stayedTitle = globalThis.__shown.at(-1)?.title?.replace(/^§q§\d§r/, "");
+  globalThis.__shown = [];
+  globalThis.__answers = [
+    (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("World & Cheats")) }),
+    (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Spawn Mobs")) }),
+    (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Kings")) }),
+    (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b === "§dFamilies") }),
+    (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Back")) }),
+    () => ({ canceled: true }),
+  ];
+  MENU.openMenu(wpPlayer);
+  for (let i = 0; i < 12; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const famBackTitle = globalThis.__shown.at(-1)?.title?.replace(/^§q§\d§r/, "");
+  ok(stayedTitle === "Zoo & Worlds" && famBackTitle === "World & Cheats",
+    `UI Lab v2.2: dock Sort stays (${stayedTitle}) & Codex Families Back returns to World & Cheats (${famBackTitle})`);
+
+  // 6. Master Spawns [World] & Events & Chaos require MessageFormData confirmation
+  SP.saveSpawnCfg({ enabled: true, rate: 2, off: {} });
+  globalThis.__messages = [];
+  globalThis.__messageAnswers = [() => ({ canceled: false, selection: 1 })]; // Cancel
+  globalThis.__answers = [
+    (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("World & Cheats")) }),
+    (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Ecosystem")) }),
+    (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Master Spawns")) }),
+    () => ({ canceled: true }),
+  ];
+  MENU.openMenu(wpPlayer);
+  for (let i = 0; i < 10; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const cancelKept = SP.getSpawnCfg().enabled === true && globalThis.__messages.length === 1;
+  globalThis.__messageAnswers = [() => ({ canceled: false, selection: 0 })]; // Confirm
+  globalThis.__answers = [
+    (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("World & Cheats")) }),
+    (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Ecosystem")) }),
+    (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Master Spawns")) }),
+    () => ({ canceled: true }),
+  ];
+  MENU.openMenu(wpPlayer);
+  for (let i = 0; i < 10; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const confirmFlipped = SP.getSpawnCfg().enabled === false;
+  SP.saveSpawnCfg({ enabled: true, rate: 2, off: {} });
+  CFG.getCfg(wpPlayer).schizo = true;
+  globalThis.__messages = [];
+  globalThis.__messageAnswers = [() => ({ canceled: false, selection: 1 })]; // Cancel chaos
+  globalThis.__answers = [
+    (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Settings")) }),
+    (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Events & Chaos")) }),
+    (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Events & Chaos")) }),
+    () => ({ canceled: true }),
+  ];
+  MENU.openMenu(wpPlayer);
+  for (let i = 0; i < 10; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const chaosCancelKept = CFG.getCfg(wpPlayer).schizo === true && globalThis.__messages.length === 1;
+  ok(cancelKept && confirmFlipped && chaosCancelKept,
+    `UI Lab v2.2: [World] Spawns & Chaos master require confirmation (${cancelKept},${confirmFlipped},${chaosCancelKept})`);
+
+  // 7. Clock is vanilla & Compass only toggles minimap visibility preserving shape/size
+  const itemP = mkPlayer("item_rules", ww, 0, 0);
+  Object.assign(CFG.getCfg(itemP), { minimap: true, mapShape: 1, mapSize: 2 });
+  globalThis.__shown = [];
+  globalThis.__fire("after", "itemUse", { source: itemP, itemStack: { typeId: "minecraft:clock" } });
+  await Promise.resolve(); system.__flush();
+  const clockSilent = globalThis.__shown.length === 0;
+  itemP.isSneaking = true;
+  globalThis.__fire("after", "itemUse", { source: itemP, itemStack: { typeId: "minecraft:compass" } });
+  const compOff = CFG.getCfg(itemP).minimap === false && CFG.getCfg(itemP).mapShape === 1 && CFG.getCfg(itemP).mapSize === 2;
+  globalThis.__fire("after", "itemUse", { source: itemP, itemStack: { typeId: "minecraft:compass" } });
+  const compOn = CFG.getCfg(itemP).minimap === true && CFG.getCfg(itemP).mapShape === 1 && CFG.getCfg(itemP).mapSize === 2;
+  ok(clockSilent && compOff && compOn,
+    `UI Lab v2.2: clock stays vanilla & compass toggles visibility preserving layout (${clockSilent},${compOff},${compOn})`);
+
+  // 8. showPackDiagnostics retries on UserBusy
+  globalThis.__shown = [];
+  let diagCalls = 0;
+  globalThis.__answers = [
+    () => { diagCalls++; return { canceled: true, cancelationReason: "UserBusy" }; },
+    () => { diagCalls++; return { canceled: true, cancelationReason: "UserClosed" }; },
+  ];
+  let diagBacked = false;
+  PD.showPackDiagnostics(wpPlayer, () => { diagBacked = true; });
+  for (let i = 0; i < 6; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  ok(diagCalls === 2 && diagBacked,
+    `UI Lab v2.2: showPackDiagnostics retries on UserBusy (${diagCalls},${diagBacked})`);
 }
 
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");

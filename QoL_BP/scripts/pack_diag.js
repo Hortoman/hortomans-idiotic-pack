@@ -151,19 +151,31 @@ export function logPackDiagJson(player) {
   return raw;
 }
 
+function showWithRetry(player, form, onResult, onError, attempt = 0) {
+  form.show(player).then((res) => {
+    if (res.canceled && res.cancelationReason === "UserBusy" && attempt < 20) {
+      system.runTimeout(() => showWithRetry(player, form, onResult, onError, attempt + 1), 10);
+      return;
+    }
+    onResult(res);
+  }).catch((e) => {
+    onError?.(e);
+  });
+}
+
 function openTelemetryCard(player, reopen) {
   const f = new ActionFormData()
     .title("Telemetry Card (Screenshot)")
     .body(formatPackDiagCard(player))
     .button("§f§lLog JSON to Content Log", "textures/ui/menu/json")
     .button("§f§lBack", "textures/ui/menu/back");
-  f.show(player).then((res) => {
+  showWithRetry(player, f, (res) => {
     if (!res.canceled && res.selection === 0) {
       logPackDiagJson(player);
       try { player.sendMessage("§aSaved [QOL_DIAG_JSON] to Content Log. Enable Content Log File in Creator settings on Android."); } catch {}
     }
     system.runTimeout(reopen, 1);
-  }).catch((e) => {
+  }, (e) => {
     warnOnce("pack-diag-card", e);
     system.runTimeout(reopen, 1);
   });
@@ -175,9 +187,9 @@ function openCopyJsonModal(player, reopen) {
   if (typeof f.label === "function") f.label("Ctrl+A then Ctrl+C (Android touch copy is blocked by Bedrock):");
   f.textField("Diagnostic JSON", "", { defaultValue: formatPackDiagJson(player) });
   try { f.submitButton("Done"); } catch {}
-  f.show(player).then(() => {
+  showWithRetry(player, f, () => {
     system.runTimeout(reopen, 1);
-  }).catch((e) => {
+  }, (e) => {
     warnOnce("pack-diag-copy", e);
     system.runTimeout(reopen, 1);
   });
@@ -200,22 +212,21 @@ export function showPackDiagnostics(player, onBack, runProbeFn) {
     .body(formatPackDiagSummary(player))
     .button("§f§lScreenshot Telemetry Card§r\n§7One-screen summary for Android screenshots", "textures/ui/menu/diag")
     .button("§f§lLog JSON to Content Log§r\n§7Writes [QOL_DIAG_JSON] to ContentLog__*.txt", "textures/ui/menu/json")
-    .button("§f§lCopy JSON (PC / Keyboard)§r\n§7Text field for Ctrl+A / Ctrl+C (up to 4096 chars)", "textures/ui/menu/json")
     .button("§f§lSend Pack JSON to Chat§r\n§7Numbered lines for copy or screenshot", "textures/ui/menu/diag")
     .button("§f§lTest Overworld Spawn Roll§r\n§7Forces one habitat-matched ambient spawn check", "textures/ui/menu/mobs")
     .button("§f§lRun 5s Zoo Probe§r\n§7Tests dimension, tickingarea & chunk load", "textures/ui/menu/probe")
+    .button("§f§lCopy JSON (PC keyboard only)§r\n§7Text field for Ctrl+A / Ctrl+C (up to 4096 chars)", "textures/ui/menu/json")
     .button("§f§lBack", "textures/ui/menu/back");
 
-  f.show(player).then((res) => {
+  showWithRetry(player, f, (res) => {
     if (res.canceled) { onBack?.(); return; }
     if (res.selection === 0) openTelemetryCard(player, reopen);
     else if (res.selection === 1) {
       logPackDiagJson(player);
       try { player.sendMessage("§aSaved [QOL_DIAG_JSON] to Content Log. On Android, enable Creator -> Content Log File to read ContentLog__*.txt."); } catch {}
       system.runTimeout(reopen, 1);
-    } else if (res.selection === 2) openCopyJsonModal(player, reopen);
-    else if (res.selection === 3) { dumpJsonToChat(player); system.runTimeout(reopen, 1); }
-    else if (res.selection === 4) {
+    } else if (res.selection === 2) { dumpJsonToChat(player); system.runTimeout(reopen, 1); }
+    else if (res.selection === 3) {
       const r = tryAmbientSpawn(player, true);
       try {
         player.sendMessage(r.ok
@@ -223,11 +234,12 @@ export function showPackDiagnostics(player, onBack, runProbeFn) {
           : `§eSpawn roll skipped: §7${r.reason}`);
       } catch {}
       system.runTimeout(reopen, 1);
-    } else if (res.selection === 5) {
+    } else if (res.selection === 4) {
       if (typeof runProbeFn === "function") runProbeFn(player, reopen);
       else { try { player.sendMessage("§7Probe unavailable."); } catch {} system.runTimeout(reopen, 1); }
-    } else onBack?.();
-  }).catch((e) => {
+    } else if (res.selection === 5) openCopyJsonModal(player, reopen);
+    else onBack?.();
+  }, (e) => {
     warnOnce("pack-diag-ui", e);
     onBack?.();
   });

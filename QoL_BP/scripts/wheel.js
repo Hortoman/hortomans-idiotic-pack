@@ -7,7 +7,7 @@ import { warnOnce } from "./util.js";
 
 const MAX_SLOTS = 6;
 
-export function openRadialWheel(player, { title, center = "", slots = [], onOpen, onClose, onBack, attempt = 0 }) {
+export function openRadialWheel(player, { title, center = "", slots = [], onOpen, onClose, onBack, onStay, attempt = 0 }) {
   const active = slots.slice(0, MAX_SLOTS);
   if (typeof onBack === "function" && active.length < MAX_SLOTS) {
     active.push({ label: "Back", icon: "textures/ui/menu/back", isBack: true });
@@ -23,7 +23,7 @@ export function openRadialWheel(player, { title, center = "", slots = [], onOpen
   if (attempt === 0) onOpen?.();
   form.show(player).then((res) => {
     if (res.canceled && res.cancelationReason === "UserBusy" && attempt < 20) {
-      system.runTimeout(() => openRadialWheel(player, { title, center, slots: active, onOpen, onClose, onBack, attempt: attempt + 1 }), 10);
+      system.runTimeout(() => openRadialWheel(player, { title, center, slots: active, onOpen, onClose, onBack, onStay, attempt: attempt + 1 }), 10);
       return;
     }
     if (res.canceled) { onClose?.(); return; }
@@ -36,6 +36,10 @@ export function openRadialWheel(player, { title, center = "", slots = [], onOpen
       let r;
       try { r = pick.run(player); } catch (e) { warnOnce("wheel-run", e); }
       if (r === "async") return;
+      if (r === "stay" && typeof onStay === "function") {
+        system.runTimeout(() => onStay(), 1);
+        return;
+      }
       if (r === "back" && typeof onBack === "function") {
         system.runTimeout(() => onBack(), 1);
         return;
@@ -75,6 +79,7 @@ export function openWheelStack(player, rootSpec, { onOpen, onClose } = {}) {
       onOpen: parents.length === 0 ? onOpen : undefined,
       onClose,
       onBack,
+      onStay: () => showSpec(specFn, parents),
     });
   };
   showSpec(rootSpec, []);
@@ -117,8 +122,8 @@ export function openMountWheel(player, mount, { MOUNTS, spotFor, setWaypoint, on
   const icon = (name) => `textures/ui/menu/${name}`;
   const slots = [
     {
-      label: waiting ? "§a● ON§r\nFollow" : "Stay Here",
-      icon: icon(waiting ? "toggle_on" : "toggle_off"),
+      label: waiting ? "Waiting\n§7Tap: Follow" : "§a● Following§r\n§7Tap: Stay",
+      icon: icon(waiting ? "toggle_off" : "toggle_on"),
       run: (p) => {
         try {
           mount.setProperty("qol:waiting", !waiting);
@@ -139,16 +144,15 @@ export function openMountWheel(player, mount, { MOUNTS, spotFor, setWaypoint, on
         } catch (e) { warnOnce("mount-wheel-call", e); }
       },
     },
-    {
+    ...(typeof def.ability === "function" ? [{
       label: "Ability",
       icon: icon("cheats"),
       run: (p) => {
         try {
-          if (typeof def.ability === "function") def.ability(mount, p);
-          else say(p, "§7No special ability.");
+          def.ability(mount, p);
         } catch (e) { warnOnce("mount-wheel-ability", e); }
       },
-    },
+    }] : []),
     {
       label: "Pin Map",
       icon: icon("map"),
@@ -165,11 +169,6 @@ export function openMountWheel(player, mount, { MOUNTS, spotFor, setWaypoint, on
         const diet = def.food ? [...def.food].map((x) => x.replace("minecraft:", "")).join(", ") : "unknown";
         say(p, `§f§l${rawName}§r §7(${[hp, stg, waiting ? "Waiting" : "Following"].filter(Boolean).join(" · ")})\n§7Diet: ${diet}\n§7${def.hint ?? ""}`);
       },
-    },
-    {
-      label: "Close",
-      icon: icon("back"),
-      run: () => {},
     },
   ];
 

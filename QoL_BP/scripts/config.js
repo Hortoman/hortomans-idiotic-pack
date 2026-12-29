@@ -28,8 +28,8 @@ const DEFAULTS = {
   mapContext: true,   // show mode badge, threat count, and closest marker distance under coords
   giantMap: false,    // the Huge HUD map (81x51) replaces the minimap until switched off
   giantLayer: null,   // giant map: null = automatic, a y number = that layer pinned, "surface" = overworld map pinned
-  sonarPing: true,    // leaving the crouch view sends a sonar ping (layer-by-layer sweep)
-  mapSlice: true,     // crouching switches the map to a side view (sagittal slice)
+  sonarPing: false,   // leaving the crouch view sends a sonar ping (layer-by-layer sweep)
+  mapSlice: false,    // crouching switches the map to a side view (sagittal slice)
   mapCoords: true,    // coordinates line under the map
   mapSpawn: true,     // your current spawn point as a waypoint on the overworld map
   mapEntities: true,
@@ -55,7 +55,7 @@ const DEFAULTS = {
   durabilityWarn: true,
   nightVision: true,
   // Shortcuts
-  gestures: true,
+  gestures: false,
   hudButton: true,    // floating top-bar quick-wheel button (Slot-9 springback bridge)
   jadeHud: true,      // top-center Jade-style entity inspector pill (avoids actionbar clashes)
   petWheel: false,    // crouch + tap tamed mount opens 6-slot wheel (also opens with Pack Menu/Reins/Whistle)
