@@ -17,6 +17,7 @@ Learned on six preview models of the [megafauna](../science/_index.md) and sever
 4. **Corrections as before and after,** same camera, side by side.
 
 **Face and coat**
+- **Paint before boxes.** What brought a face to life was light, folds and a lip painted on the same boxes. Add or move a box only when the outline is wrong.
 - Teeth are the palest thing near a mouth. A pale coat next to them reads as more teeth: put a dark edge between, or move the pale back.
 - Parts next to each other do not share one flat colour. Jaw, muzzle and legs all black went flat from the front; one step lighter gave depth.
 - Living skin never uses the bone colours: from afar a white face looks like a skull.
