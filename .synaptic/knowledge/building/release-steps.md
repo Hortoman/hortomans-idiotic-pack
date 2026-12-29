@@ -10,7 +10,7 @@ tags: [building, release]
 
 **When:** every answer that changes the game, once, at the end. Never for notes alone.
 
-0. **Did an old mob generator run** (`make_mantis.py`, `make_claws.py`...)? It writes today's body over a new one: `python3 tools/remodel/remodel.py apply` puts back every new body in `tools/remodel/applied.txt`. No such file: nothing to do.
+0. **Did an old mob generator run** (`make_mantis.py`, `make_claws.py`...)? It writes today's body over a new one: `python3 tools/remodel/remodel.py apply` puts back every new body in `tools/remodel/applied.txt`. No such file: nothing to do. Then `python3 tools/trim_sheets.py`: those generators draw on a 1024 or 512 square sheet painted only at the top, and the game unpacks all of it in memory (`sheets_test` fails when one is left).
 1. **Zoo list:** `python3 QoL_BP/make_zoo.py`, after any generator (the zoo shows what it writes; `zoo_test` fails when it is stale).
    **Tests:** run the mock tests of what changed, and count the `FAIL` lines: [testing](testing.md).
 2. **Version, the same in six places:** `QoL_BP/manifest.json` header, script module, data module and the dependency on the resource pack; `QoL_RP/manifest.json` header and module. **UUIDs never change.**
@@ -18,7 +18,7 @@ tags: [building, release]
 4. **`FEATURES.md`** with real numbers and a picture if there is one, **inside the section of its type**: 1 mobs (mounts, pets, wild, monsters), 2 items and crafting, 3 dimensions and places, 4 events, 5 religion, 6 menu, HUD and quality of life. Change the thing's own entry; no new top-level sections and no "what's new" on top (the check fails on one). Version in `README.md` and in the first line under the title.
 5. **The brain:** new or changed script in the [module map](module-map.md); decisions in the area's note; new checks in the area's row of [game tests](../../playgrounds/T3-game-tests/tasks.md); the task row.
 6. **Check:** `python3 QoL_BP/handoff_check.py` must say ALL GOOD.
-7. **Commit and push to main.** GitHub sees the new version number, makes the Babel structures, runs the mock tests, builds the `.mcaddon` and publishes it as a Release with the changelog line as its text (`.github/workflows/release.yml`, `tools/release.py`). Do not build it, and do not copy it to `download/` any more: 35 copies there had put 320 MB in the history.
+7. **Commit and push to main.** GitHub sees the new version number, makes the Babel structures, runs the mock tests, builds the `.mcaddon` and publishes it as a Release with the changelog line as its text (`.github/workflows/release.yml`, `tools/release.py`). The download leaves out what the game never opens (`WORKSHOP` in `tools/release.py`: generators, designs, tests, notes). Do not build it, and do not copy it to `download/` any more: 35 copies there had put 320 MB in the history.
 8. **Some two minutes later, look** at `https://github.com/Hortoman/hortomans-idiotic-pack/releases/latest`: the new version must be there. It is not: something failed, and the page of the Action says what. Until it is mended, build with `python3 tools/release.py` and put the file in `download/`.
 9. **Then tell him** what changed and why, what was not tested, and give the direct download link of the README: he should not have to look around GitHub.
 

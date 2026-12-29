@@ -5,7 +5,7 @@
       "description": {
         "identifier": "geometry.qol_mantis_male",
         "texture_width": 512,
-        "texture_height": 512,
+        "texture_height": 64,
         "visible_bounds_width": 9,
         "visible_bounds_height": 8,
         "visible_bounds_offset": [

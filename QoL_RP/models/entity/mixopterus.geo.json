@@ -5,7 +5,7 @@
       "description": {
         "identifier": "geometry.qol_mixopterus",
         "texture_width": 512,
-        "texture_height": 512,
+        "texture_height": 128,
         "visible_bounds_width": 10,
         "visible_bounds_height": 4,
         "visible_bounds_offset": [
