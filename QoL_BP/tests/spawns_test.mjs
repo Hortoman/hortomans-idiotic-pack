@@ -147,19 +147,30 @@ const cleared = SP.clearDisabledWild(pl, 96);
 ok(cleared === 2 && extraWild.isValid === false && loaded.isValid === false && manual.isValid === true && named.isValid === true && beetle.isValid === true,
   `clearDisabledWild removed 2 disabled wild mobs and spared protected/enabled (cleared=${cleared})`);
 
-// 5. applyProfile & resetCfg
+// 5. applyProfile (personal only, never alters [World] spawns or player control prefs) & resetCfg
+SP.saveSpawnCfg({ enabled: true, rate: 1, off: { megafauna: true } });
 CFG.forgetCfg(pl.id);
+CFG.getCfg(pl).gestures = true;
 const pEco = MENU.applyProfile(pl, "ecosystem");
-ok(pEco.ok && CFG.getCfg(pl).profile === "ecosystem" && CFG.getCfg(pl).schizo === false && SP.getSpawnCfg().enabled === true, "applyProfile(ecosystem) sets QoL + spawns ON, chaos OFF");
+ok(pEco.ok && CFG.getCfg(pl).profile === "ecosystem" && CFG.getCfg(pl).schizo === false && CFG.getCfg(pl).gestures === true &&
+  SP.getSpawnCfg().enabled === true && SP.getSpawnCfg().rate === 1 && SP.getSpawnCfg().off.megafauna === true,
+  "applyProfile(ecosystem) updates personal cfg, keeps gestures & leaves [World] spawns untouched");
 
 const pClean = MENU.applyProfile(pl, "clean");
-ok(pClean.ok && CFG.getCfg(pl).profile === "clean" && CFG.getCfg(pl).fillMode === true && SP.getSpawnCfg().enabled === false, "applyProfile(clean) sets QoL ON, spawns & chaos OFF");
+ok(pClean.ok && CFG.getCfg(pl).profile === "clean" && CFG.getCfg(pl).fillMode === true &&
+  SP.getSpawnCfg().enabled === true && SP.getSpawnCfg().off.megafauna === true,
+  "applyProfile(clean) sets QoL ON & leaves [World] spawns untouched");
 
 const pMin = MENU.applyProfile(pl, "minimal");
-ok(pMin.ok && CFG.getCfg(pl).minimap === false && CFG.getCfg(pl).nightVision === false && CFG.getCfg(pl).gestures === true, "applyProfile(minimal) strips HUD while keeping gestures");
+ok(pMin.ok && CFG.getCfg(pl).minimap === false && CFG.getCfg(pl).nightVision === false && CFG.getCfg(pl).gestures === true &&
+  SP.getSpawnCfg().enabled === true && SP.getSpawnCfg().off.megafauna === true,
+  "applyProfile(minimal) strips HUD while keeping gestures & [World] spawns");
 
 const pFull = MENU.applyProfile(pl, "full");
-ok(pFull.ok && CFG.getCfg(pl).schizo === true && SP.getSpawnCfg().enabled === true, "applyProfile(full) restores everything");
+ok(pFull.ok && CFG.getCfg(pl).schizo === true && SP.getSpawnCfg().enabled === true && SP.getSpawnCfg().off.megafauna === true,
+  "applyProfile(full) restores personal features & leaves [World] spawns untouched");
+
+SP.saveSpawnCfg({ enabled: true, rate: 2, off: {} });
 
 CFG.getCfg(pl).minimap = false;
 CFG.getCfg(pl).mapSize = 2;

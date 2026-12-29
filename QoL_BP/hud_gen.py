@@ -40,11 +40,11 @@ CORNERS = {
     "br": ("bottom_right", -116, -36, "BR"),
 }
 
-# Empirically calibrated 10x16 scales from real Android 1600x718 capture (r_in = 57/64 = 0.891)
+# Vertically calibrated 10x16 scales (d_in / (visible_rows * 9.295)) for CELL_ASPECT = 1.195 on Android
 SIZES = {
-    "c": (76, 0.165),
-    "m": (94, 0.167),
-    "l": (110, 0.161),
+    "c": (76, 0.206),
+    "m": (94, 0.208),
+    "l": (110, 0.198),
 }
 
 # Zero-collision subtitle token families:
@@ -493,11 +493,11 @@ def build():
     # Floating top-bar clickable Pack Hub / Quick Wheel button (Slot-9 hotbar springback bridge)
     d["qol_hud_btn"] = {
         "type": "button",
-        "size": [20, 20],
+        "size": [22, 22],
         "layer": 58,
         "anchor_from": "top_middle",
         "anchor_to": "top_middle",
-        "offset": [44, 4],
+        "offset": [50, 4],
         "prevent_touch_input": False,
         "collection_name": "hotbar_items",
         "collection_index": 8,
@@ -517,7 +517,7 @@ def build():
                 "def": {
                     "type": "image",
                     "texture": "textures/ui/qol_hud_btn",
-                    "size": [20, 20],
+                    "size": [22, 22],
                     "layer": 1,
                 }
             },
@@ -525,7 +525,7 @@ def build():
                 "prs": {
                     "type": "image",
                     "texture": "textures/ui/qol_hud_btn_pressed",
-                    "size": [20, 20],
+                    "size": [22, 22],
                     "layer": 1,
                 }
             },

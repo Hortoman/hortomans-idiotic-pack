@@ -9,7 +9,7 @@ import { giveAntItems } from "./ants.js";
 import { tellNearest, nestHere } from "./nests.js";
 import { getCfg, saveCfg, resetCfg, getWaypoint, setWaypoint } from "./config.js";
 import { MINI, POINTER_MODES, surfaceChance, projectionMode } from "./map.js";
-import { SURFACE_ENGINES, surfaceEngineByIndex, nextSurfaceEngineIndex, resolveSurfaceEngine } from "./map_engines.js";
+import { SURFACE_ENGINES, surfaceEngineByIndex, resolveSurfaceEngine } from "./map_engines.js";
 import { renderSide, heightRange } from "./sidemap.js";
 import { setMenuOpen } from "./hud.js";
 import { sortInventory } from "./extras.js";
@@ -25,13 +25,13 @@ import { marsEnter, marsLeave, marsGo } from "./mars.js";
 import { zooEnter, zooLeave, zooStatus, cancelZooBuild, runZooProbe } from "./zoo.js";
 import { showZooDiagnostics } from "./zoo_diag.js";
 import { showPackDiagnostics } from "./pack_diag.js";
-import { openRadialWheel } from "./wheel.js";
+import { openWheelStack } from "./wheel.js";
 import { ZOO } from "./zoo_data.js";
 import { SPAWN_FAMILIES, SPAWN_RATES, getSpawnCfg, saveSpawnCfg, nearbyEcosystem, spawnStats, clearDisabledWild, tryAmbientSpawn } from "./spawns.js";
 
-// 6-pillar Control Center with Pack Menu item (qol:mod_menu), compass quick-map, clock,
-// toggleable gestures, slash commands (/qol:menu, /qol:map, /qol:zoo, /qol:diag),
-// integrated icon buttons, clean bold typography, live world-spawn controls & pack diagnostics.
+// 4-tab Control Center (Play, Map, Settings, World & Cheats) with Pack Menu item (qol:mod_menu),
+// compass visibility toggle, optional gestures/slice, slash commands (/qol:menu, /qol:wheel,
+// /qol:map, /qol:zoo, /qol:diag), fixed dock, personal-only presets & confirmed [World] toggles.
 export const MENU_ITEM = "qol:mod_menu";
 const GOT_MENU_KEY = "qol:got_menu";
 
@@ -39,14 +39,10 @@ const ICON = (name) => `textures/ui/menu/${name}`;
 const CORNER_NAMES = ["Top left", "Top right", "Bottom left", "Bottom right"];
 const MAX_BLOCKS = [16, 32, 64, 128, 256];
 const FILL_MAX = [64, 128, 256, 512];
-const VIEWS = ["Auto (Scanner underground)", "Surface map", "Terraria Scanner"];
+const VIEWS = ["Auto (Cave underground)", "Surface map", "Cave Scanner"];
 const SHAPES = ["Round (Circle)", "Hex (Hexagon)", "Square"];
 const FRAME_STYLES = ["Clean White HUD", "Iron & Brass", "Tactical Cyan", "Borderless"];
 const FRAME_SHORT = ["White", "Brass", "Cyan", "None"];
-const FRAME_ICON = ["frame_white", "frame_brass", "frame_cyan", "frame_none"];
-const SHAPE_SHORT = ["Round", "Hex", "Square"];
-const SHAPE_ICON = ["shape_round", "shape_hex", "shape_square"];
-const VIEW_ICON = ["view_auto", "view_surface", "view_scanner"];
 const ENTITY_STYLES = ["Off", "Archetype Icons (2x2 Bosses)", "Clean Dots"];
 const MOB_HP = ["Off", "HP bar", "HP bar + tags"];
 const TREE_MODES = ["Off", "Fell tree", "Fell + replant", "Fell + replant + leaves"];
@@ -54,7 +50,10 @@ const RANDOM_IDS = EVENT_IDS.filter((id) => !eventShelved(id));
 
 const badge = (on) => (on ? "§a● ON§r" : "§c○ OFF§r");
 const statusWord = (on) => (on ? "§a● ON§r" : "§c○ OFF§r");
-const VIEW_SHORT = ["Auto", "Surface", "Scanner"];
+const VIEW_SHORT = ["Auto", "Surface", "Cave"];
+const VIEW_ICON = ["view_auto", "view_surface", "view_scanner"];
+const SHAPE_SHORT = ["Round", "Hex", "Square"];
+const SHAPE_ICON = ["shape_round", "shape_hex", "shape_square"];
 
 // Known Tome portraits available in QoL_RP/textures/ui/tome/
 const TOME_ICONS = new Set([
@@ -148,7 +147,7 @@ export function groupedMobs(mobs = ZOO.mobs) {
       family: m.family,
       title: m.name,
       sub: mobSubtitle(m, m.id.replace(/^qol:/, "")),
-      icon: mobIcon(m.id),
+      icon: m.icon || mobIcon(m.id),
       spawn: (p) => spawnEntityById(p, m.id),
     })),
     {
@@ -167,12 +166,12 @@ export function groupedMobs(mobs = ZOO.mobs) {
   return MOB_FAMILIES.map((f) => ({ ...f, items: buckets.get(f.id) }));
 }
 
-// ---- Playstyle Presets (apply to Player cfg + clearly marked [World] spawn state)
+// ---- Personal Playstyle Presets (NEVER overwrite [World] spawns or player control prefs)
 const PROFILE_LABEL = {
-  ecosystem: "Ecosystem Explorer",
+  ecosystem: "Explorer",
   clean: "Clean QoL",
   full: "Full Pack",
-  minimal: "Minimal",
+  minimal: "Minimal HUD",
 };
 
 function allEventsMap(off) {
@@ -187,48 +186,44 @@ export function applyProfile(player, id) {
   const wasNight = cfg.nightVision;
   if (id === "full") {
     Object.assign(cfg, {
-      minimap: true, mapCoords: true, mapContext: true, mapSpawn: true, mapSlice: true,
+      minimap: true, mapCoords: true, mapContext: true, mapSpawn: true,
       nightVision: true, mobHp: 2, treeCap: true, leafDecay: true, replant: true, veinMiner: true,
       cropHarvest: true, stalkHarvest: true, autoTool: true, autoCrossbow: true, autoRefill: true,
-      fillMode: true, deathCoords: true, deathTrail: true, durabilityWarn: true, gestures: true,
+      fillMode: true, deathCoords: true, deathTrail: true, durabilityWarn: true,
       schizo: true, creeperLeap: true, faith: true, idiotMeter: true, eventTimer: true,
       eventOff: allEventsMap(false), profile: "full",
     });
-    saveSpawnCfg({ enabled: true, rate: 2, off: {} });
   } else if (id === "ecosystem") {
     Object.assign(cfg, {
-      minimap: true, mapCoords: true, mapContext: true, mapSpawn: true, mapSlice: true,
+      minimap: true, mapCoords: true, mapContext: true, mapSpawn: true,
       nightVision: true, mobHp: 2, treeCap: true, leafDecay: true, replant: true, veinMiner: true,
       cropHarvest: true, stalkHarvest: true, autoTool: true, autoCrossbow: true, autoRefill: true,
-      fillMode: false, deathCoords: true, deathTrail: true, durabilityWarn: true, gestures: true,
+      fillMode: false, deathCoords: true, deathTrail: true, durabilityWarn: true,
       schizo: false, creeperLeap: false, faith: false, idiotMeter: false, eventTimer: false,
       eventOff: allEventsMap(true), profile: "ecosystem",
     });
-    saveSpawnCfg({ enabled: true, rate: 2, off: {} });
   } else if (id === "clean") {
     Object.assign(cfg, {
-      minimap: true, mapCoords: true, mapContext: true, mapSpawn: true, mapSlice: true,
+      minimap: true, mapCoords: true, mapContext: true, mapSpawn: true,
       nightVision: true, mobHp: 2, treeCap: true, leafDecay: true, replant: true, veinMiner: true,
       cropHarvest: true, stalkHarvest: true, autoTool: true, autoCrossbow: true, autoRefill: true,
-      fillMode: true, deathCoords: true, deathTrail: true, durabilityWarn: true, gestures: true,
+      fillMode: true, deathCoords: true, deathTrail: true, durabilityWarn: true,
       schizo: false, creeperLeap: false, faith: false, idiotMeter: false, eventTimer: false,
       eventOff: allEventsMap(true), profile: "clean",
     });
-    saveSpawnCfg({ enabled: false, rate: 2, off: {} });
   } else {
     Object.assign(cfg, {
       minimap: false, giantMap: false, giantLayer: null, nightVision: false, mobHp: 0,
       treeCap: false, veinMiner: false, fillMode: false, autoTool: false, autoCrossbow: false,
       autoRefill: false, cropHarvest: false, stalkHarvest: false, chestSneak: false,
-      deathCoords: true, deathTrail: false, durabilityWarn: false, gestures: true,
+      deathCoords: true, deathTrail: false, durabilityWarn: false,
       schizo: false, creeperLeap: false, faith: false, idiotMeter: false, eventTimer: false,
       eventOff: allEventsMap(true), profile: "minimal",
     });
-    saveSpawnCfg({ enabled: false, rate: 2, off: {} });
   }
   saveCfg(player);
   if (wasNight && !cfg.nightVision) { try { player.removeEffect?.("night_vision"); } catch {} }
-  try { player.onScreenDisplay.setActionBar(`§aProfile: §f${PROFILE_LABEL[id]}`); } catch {}
+  try { player.onScreenDisplay.setActionBar(`§aProfile: §f${PROFILE_LABEL[id]} §7(personal only)`); } catch {}
   return { ok: true, id, label: PROFILE_LABEL[id] };
 }
 
@@ -276,7 +271,7 @@ const F = {
   mapEdgeTrack: { k: "mapEdgeTrack", t: "toggle", l: "§f§lEdge tracking§r §7(off-screen players & threats)" },
   mapSize: { k: "mapSize", t: "choice", l: "§f§lSize", opts: MINI.map((m) => m.name) },
   mapProjection: { k: "mapProjection", t: "choice", l: "§f§lMap Engine", opts: SURFACE_ENGINES.map((e) => e.option), tip: "2.5D Diorama runs at 1x-2x outside Nether; Rei 2D runs everywhere." },
-  mapZoom: { k: "mapZoom", t: "slider", l: "§f§lMap Zoom§r §7(1x–2x 2.5D · 3x–4x Rei 2D)", min: 1, max: 4, step: 1, tip: "Stride in blocks per map cell. Shared with Fullmap." },
+  mapZoom: { k: "mapZoom", t: "slider", l: "§f§lMap Zoom§r §7(1x–2x 2.5D · 3x–4x Rei 2D)", min: 1, max: 4, step: 1, tip: "1x–2x fits Android 4-chunk view best; 3x–4x uses Rei 2D wide view." },
   mapCorner: { k: "mapCorner", t: "choice", l: "§f§lScreen corner", opts: CORNER_NAMES, tip: "Top right clears Hunger, Night Vision and Android Jump." },
   mapView: { k: "mapView", t: "choice", l: "§f§lView mode", opts: VIEWS },
   mapEntityStyle: { k: "mapEntityStyle", t: "choice", l: "§f§lEntity markers", opts: ENTITY_STYLES },
@@ -293,7 +288,7 @@ const F = {
   sonarPing: { k: "sonarPing", t: "toggle", l: "§f§lScanner sweep on release · tap for nearby layers" },
   durabilityWarn: { k: "durabilityWarn", t: "toggle", l: "§f§lLow durability warning" },
   nightVision: { k: "nightVision", t: "toggle", l: "§f§lNight vision§r §7(fullbright)" },
-  gestures: { k: "gestures", t: "toggle", l: "§f§lLook + sneak gestures§r §7(down=Menu, up=Map)", tip: "Disable if you prefer the top-bar HUD button or Pack Menu item." },
+  gestures: { k: "gestures", t: "toggle", l: "§f§lLook + sneak gestures§r §7(down=Menu, up=Map)", tip: "OFF by default so bridging and pillaring never open menus." },
   hudButton: { k: "hudButton", t: "toggle", l: "§f§lFloating HUD button§r §7(uses Slot 9 springback)", tip: "Tap top-bar icon when Pack Menu is in Slot 9 to open Quick Wheel." },
   jadeHud: { k: "jadeHud", t: "toggle", l: "§f§lTop-center Jade mob pill§r §7(keeps actionbar clean)", tip: "Moves crosshair mob HP into the top-center translucent pill." },
   petWheel: { k: "petWheel", t: "toggle", l: "§f§lCrouch + tap mount wheel§r §7(6-slot commands)", tip: "Off keeps instant Wait/Follow; Pack Menu/Reins/Whistle always open the wheel." },
@@ -312,15 +307,17 @@ const text = (x, cfg, player) => (typeof x === "function" ? x(cfg, player) : x);
 const current = (f, cfg) => (f.get ? f.get(cfg) : cfg[f.k]);
 
 const MAP_PRESETS = [
-  { id: "explore", label: "Explore 2.5D", sub: "1x · 2.5D Diorama", apply: (c) => { c.minimap = true; c.mapView = 1; c.mapProjection = 0; c.mapZoom = 1; } },
-  { id: "tactical", label: "Tactical 2D", sub: "3x · Rei 2D Satellite", apply: (c) => { c.minimap = true; c.mapView = 1; c.mapProjection = 1; c.mapZoom = 3; } },
+  { id: "auto", label: "Auto", sub: "Surface outside · Cave underground", apply: (c) => { c.minimap = true; c.mapView = 0; } },
+  { id: "explore", label: "2.5D Surface", sub: "1x · 2.5D Diorama", apply: (c) => { c.minimap = true; c.mapView = 1; c.mapProjection = 0; c.mapZoom = 1; } },
+  { id: "tactical", label: "Rei 2D", sub: "1x · Rei 2D Satellite", apply: (c) => { c.minimap = true; c.mapView = 1; c.mapProjection = 1; c.mapZoom = 1; } },
   { id: "scanner", label: "Cave Scanner", sub: "1x · Underground sonar", apply: (c) => { c.minimap = true; c.mapView = 2; c.mapZoom = 1; } },
 ];
 
 export function mapPresetIndex(cfg) {
-  if (cfg?.mapView === 2) return 2;
-  if (cfg?.mapProjection === 1 && (cfg?.mapZoom ?? 1) >= 3) return 1;
-  return 0;
+  if (cfg?.mapView === 0) return 0;
+  if (cfg?.mapView === 2) return 3;
+  if (cfg?.mapProjection === 1) return 2;
+  return 1;
 }
 
 export function cycleMapPreset(player) {
@@ -341,29 +338,22 @@ const dumpQuick = (player) => {
 
 function hubTabs(activeId) {
   const defs = [
-    ["hub", "Hub", (p) => { open(p, buildRoot(), []); return "async"; }],
-    ["map", "Map", (p) => { open(p, MAP_PAGE, [buildRoot()]); return "async"; }],
-    ["settings", "Settings", (p) => { open(p, buildSettingsPage(), [buildRoot()]); return "async"; }],
-    ["cheats", "Cheats", (p) => { open(p, buildCheatsPage(), [buildRoot()]); return "async"; }],
+    ["play", "Play", (p) => { open(p, buildRoot(), []); return "async"; }],
+    ["map", "Map", (p) => { open(p, MAP_PAGE, []); return "async"; }],
+    ["settings", "Settings", (p) => { open(p, buildSettingsPage(), []); return "async"; }],
+    ["world", "World & Cheats", (p) => { open(p, buildCheatsPage(), []); return "async"; }],
   ];
   return defs.map(([id, label, run]) => ({ active: id === activeId, label, run }));
 }
 
-function subDock() {
+function fixedDock(isRootTab) {
   return [
     { label: "Sort", icon: ICON("sort_inv"), run: sortQuick },
     { label: "Chests", icon: ICON("dump_chests"), run: dumpQuick },
-    { label: "Fullmap", icon: ICON("map"), run: (p, c) => openGiant(p, c) },
-    { label: "Back", icon: ICON("back"), isBack: true },
-  ];
-}
-
-function rootDock() {
-  return [
-    { label: "Wheel", icon: ICON("quick"), run: (p) => { openQuickWheel(p); return "async"; } },
-    { label: "Fullmap", icon: ICON("map"), run: (p, c) => openGiant(p, c) },
-    { label: "Preset", icon: ICON("quick"), run: (p) => { cycleMapPreset(p); } },
-    { label: "Diag", icon: ICON("diag"), run: (p, c, back) => openPackDiagAction(p, back) },
+    { label: (cfg) => (cfg.giantMap ? "Close Map" : "Fullmap"), icon: ICON("map"), run: (p, c) => toggleGiant(p, c) },
+    isRootTab
+      ? { label: "Wheel", icon: ICON("quick"), run: (p) => { openQuickWheel(p); return "async"; } }
+      : { label: "Back", icon: ICON("back"), isBack: true },
   ];
 }
 
@@ -388,11 +378,16 @@ function closeGiant(player) {
   }
 }
 
-function openGiant(player, cfg) {
+function toggleGiant(player, cfg) {
+  if (cfg.giantMap || cfg.giantLayer != null) {
+    closeGiant(player);
+    try { player.onScreenDisplay.setActionBar("§7Fullmap OFF"); } catch {}
+    return "close";
+  }
   cfg.giantMap = true;
   cfg.giantLayer = null;
   saveCfg(player);
-  try { player.onScreenDisplay.setActionBar("§fHuge map ON §7(closes on next menu)"); } catch {}
+  try { player.onScreenDisplay.setActionBar("§aFullmap ON §7(tap Fullmap again or take hit to close)"); } catch {}
   return "close";
 }
 
@@ -423,24 +418,25 @@ function showSideMap(player, back) {
   }, 0, true);
 }
 
+function activeMapSummary(cfg, player) {
+  const z = Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)));
+  if (cfg.mapView === 0) return `Auto · ${z}x`;
+  if (cfg.mapView === 2) return "Cave Scanner";
+  return `${resolveSurfaceEngine(cfg, player?.dimension?.id).badge} · ${z}x`;
+}
+
 function mapStatusText(cfg, player) {
   if (!cfg.minimap) return "§c○ OFF§r";
   const shape = SHAPE_SHORT[cfg.mapShape ?? 0] ?? "Round";
   const frame = FRAME_SHORT[cfg.mapFrameStyle ?? 0] ?? "White";
   const sz = MINI[cfg.mapSize]?.name?.split(" ")[1] ?? "37x37";
   const z = Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)));
-  const view = VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto";
-  const scale = cfg.mapView === 2 ? "1x" : z + "x · " + resolveSurfaceEngine(cfg, player?.dimension?.id).badge;
-  return `§a● ON§r §7· ${view} · ${shape} (${frame}) · ${sz} · ${scale}`;
-}
-
-function engineStatusLabel(cfg, player) {
+  const summary = activeMapSummary(cfg, player);
   const chosen = surfaceEngineByIndex(cfg.mapProjection);
-  const z = Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)));
-  if (cfg.mapView === 2) return `${chosen.label} (Scanner active)`;
-  if (chosen.id === "relief" && player?.dimension?.id === "minecraft:nether") return `${chosen.label} (Rei 2D in Nether)`;
-  if (chosen.id === "relief" && z > 2) return `${chosen.label} (Rei 2D at ${z}x)`;
-  return chosen.label;
+  const fallback = cfg.mapView !== 2 && chosen.id === "relief" && (player?.dimension?.id === "minecraft:nether" || z > 2)
+    ? ` (Rei 2D at ${player?.dimension?.id === "minecraft:nether" ? "Nether" : `${z}x`})`
+    : "";
+  return `§a● ON§r §7· ${summary}${fallback} · ${shape} (${frame}) · ${sz}`;
 }
 
 function spawnStatusText() {
@@ -469,8 +465,14 @@ function giveMenuItem(player) {
   try {
     const c = player.getComponent("minecraft:inventory")?.container;
     if (!c) return false;
-    c.addItem(new ItemStack(MENU_ITEM, 1));
-    player.sendMessage("§aYou got the Pack Menu item.");
+    const item = new ItemStack(MENU_ITEM, 1);
+    if (typeof c.getItem === "function" && typeof c.setItem === "function" && !c.getItem(8)) {
+      c.setItem(8, item);
+      player.sendMessage("§aYou got the Pack Menu item (Slot 9).");
+    } else {
+      c.addItem(item);
+      player.sendMessage("§aYou got the Pack Menu item.");
+    }
     return true;
   } catch (e) { warnOnce("give-menu-item", e); return false; }
 }
@@ -484,22 +486,32 @@ function toggleWaypoint(player) {
   }
 }
 
-function confirmResetDialog(player, back) {
+function confirmActionDialog(player, { title, body, confirmLabel = "Apply", onConfirm, onCancel }) {
   const m = new MessageFormData()
-    .title("Reset My Settings to Defaults")
-    .body("§f§lReset personal settings?§r\n§7Restores your minimap, toggles, and profile back to Full Pack defaults.\n\nWorld Overworld spawns are unchanged.")
-    .button1("Reset now")
+    .title(title)
+    .body(body)
+    .button1(confirmLabel)
     .button2("Cancel");
   enterMenuMode(player.id);
   m.show(player).then((res) => {
-    if (!res.canceled && res.selection === 0) {
+    if (!res.canceled && res.selection === 0) onConfirm?.();
+    system.runTimeout(() => onCancel?.(), 1);
+  }).catch((e) => {
+    warnOnce("confirm-dialog", e);
+    system.runTimeout(() => onCancel?.(), 1);
+  });
+}
+
+function confirmResetDialog(player, back) {
+  confirmActionDialog(player, {
+    title: "Reset My Settings to Defaults",
+    body: "§f§lReset personal settings?§r\n§7Restores your minimap, toggles, and profile back to Full Pack defaults.\n\nWorld Overworld spawns are unchanged.",
+    confirmLabel: "Reset now",
+    onConfirm: () => {
       resetCfg(player);
       try { player.sendMessage("§aSettings reset to defaults."); } catch {}
-    }
-    system.runTimeout(back, 1);
-  }).catch((e) => {
-    warnOnce("reset-dialog", e);
-    system.runTimeout(back, 1);
+    },
+    onCancel: back,
   });
 }
 
@@ -508,126 +520,43 @@ function openPackDiagAction(player, back) {
   return "async";
 }
 
-// ---- Pillar 1: Quick Control & Profiles
-function buildQuickPage() {
-  const profileBtn = (id, sub) => action(
-    (cfg) => `${cfg.profile === id ? "§a✓ §r" : ""}${PROFILE_LABEL[id]}`,
-    sub,
-    ICON("quick"),
-    (player) => { applyProfile(player, id); },
-  );
-  const presetsPage = page(
-    "Playstyle Presets",
-    (cfg) => `Active: ${PROFILE_LABEL[cfg.profile] ?? "Custom"}`,
-    ICON("quick"),
-    [
-      profileBtn("ecosystem", "QoL + Minimap + [World] Spawns · Chaos OFF"),
-      profileBtn("clean", "Pure QoL + Minimap · Spawns & Chaos OFF"),
-      profileBtn("full", "Everything ON including [World] Spawns & Chaos"),
-      profileBtn("minimal", "Minimal HUD, manual tools · Spawns & Chaos OFF"),
-    ],
-    "§7Presets marked [World] also update Overworld Spawns for everyone.",
-  );
-  return page(
-    "Quick Control & Profiles",
-    (cfg) => `Preset: ${PROFILE_LABEL[cfg.profile] ?? "Custom"}`,
-    ICON("quick"),
-    [
-      presetsPage,
-      action((cfg) => `Minimap ${badge(cfg.minimap)}`, (cfg) => (cfg.minimap ? `Shown (${CORNER_NAMES[cfg.mapCorner ?? 1]}) · tap to hide` : "Hidden · tap to show"), (cfg) => ICON(cfg.minimap ? "toggle_on" : "toggle_off"), toggleMinimap),
-      action((cfg) => `Night Vision ${badge(cfg.nightVision)}`, (cfg) => (cfg.nightVision ? "Fullbright active · tap to turn off" : "Off · tap to enable fullbright"), (cfg) => ICON(cfg.nightVision ? "toggle_on" : "toggle_off"), (player, cfg) => {
-        cfg.nightVision = !cfg.nightVision;
-        saveCfg(player);
-        if (!cfg.nightVision) { try { player.removeEffect?.("night_vision"); } catch {} }
-        try { player.onScreenDisplay.setActionBar(cfg.nightVision ? "§aNight vision ON" : "§7Night vision OFF"); } catch {}
-      }),
-      action((cfg) => `Area Tools ${badge(cfg.fillMode)}`, (cfg) => (cfg.fillMode ? "Box fill active · tap to disable" : "Off · tap to enable box fill"), (cfg) => ICON(cfg.fillMode ? "toggle_on" : "toggle_off"), (player, cfg) => {
-        cfg.fillMode = !cfg.fillMode;
-        saveCfg(player);
-        try { player.onScreenDisplay.setActionBar(cfg.fillMode ? "§aArea tools ON" : "§7Area tools OFF"); } catch {}
-      }),
-      action(() => `Overworld Spawns [World] ${badge(getSpawnCfg().enabled)}`, () => (getSpawnCfg().enabled ? "All players · tap to disable" : "Paused · tap to enable"), () => ICON(getSpawnCfg().enabled ? "toggle_on" : "toggle_off"), (player) => {
-        const sc = getSpawnCfg();
-        sc.enabled = !sc.enabled;
-        saveSpawnCfg(sc);
-        try { player.onScreenDisplay.setActionBar(sc.enabled ? "§aWorld Overworld spawns ON" : "§7World Overworld spawns OFF"); } catch {}
-      }),
-      action((cfg) => `Events & Chaos ${badge(chaosIsOn(cfg))}`, (cfg) => (chaosIsOn(cfg) ? "Active · tap to silence chaos & events" : "Off · tap to turn chaos & events back on"), (cfg) => ICON(chaosIsOn(cfg) ? "toggle_on" : "toggle_off"), toggleChaosMaster),
-      action("Sort Inventory", "Organize items now", ICON("inventory"), (player) => {
-        try { sortInventory(player); player.sendMessage("§aInventory sorted."); } catch (e) { warnOnce("sort", e); }
-      }),
-      action("Dump to Nearby Chests", "Move matching items", ICON("inventory"), (player) => {
-        try { dumpMatching(player); } catch (e) { warnOnce("dump", e); }
-      }),
-    ],
-    (cfg, player) => `§f§lPreset:§r §7${PROFILE_LABEL[cfg.profile] ?? "Custom"}  ·  §f§lMinimap:§r ${mapStatusText(cfg, player)}`,
-  );
+function fullmapSub(cfg, player) {
+  if (cfg.giantMap) return "Tap to close Fullmap";
+  const z = Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)));
+  return `${81 * z}×${61 * z} · ${z}x ${projectionMode(cfg, true, player?.dimension?.id)}`;
 }
 
-// ---- Minimap & Fullmap Arcade Hub (2-column grid with live state-swapping icons)
+// ---- Tab 2: Map (6 cards — fits on 1 Android screen without scrolling)
 const MAP_PAGE = page(
   "Minimap & Fullmap",
-  (cfg) => (cfg.minimap ? `${VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"} · ${SHAPE_SHORT[cfg.mapShape ?? 0] ?? "Round"} · ${FRAME_SHORT[cfg.mapFrameStyle ?? 0] ?? "White"}` : "Hidden"),
+  (cfg, player) => (cfg.minimap ? activeMapSummary(cfg, player) : "Hidden"),
   (cfg) => ICON(SHAPE_ICON[cfg.mapShape ?? 0] ?? "shape_round"),
   [
     action((cfg) => `Minimap ${badge(cfg.minimap)}`, (cfg) => (cfg.minimap ? `${CORNER_NAMES[cfg.mapCorner ?? 1]} · tap to hide` : "Hidden · tap to show"), (cfg) => ICON(cfg.minimap ? "toggle_on" : "toggle_off"), toggleMinimap),
-    action("Open Fullmap", (cfg, player) => {
-      const z = Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)));
-      return `${81 * z}×${51 * z} · ${z}x ${projectionMode(cfg, true, player?.dimension?.id)}`;
-    }, ICON("map"), openGiant),
-    action((cfg) => `View: ${VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"}`, "Auto / Surface / Scanner", (cfg) => ICON(VIEW_ICON[cfg.mapView ?? 0] ?? "view_auto"), (player, cfg) => {
+    action((cfg) => `Fullmap ${badge(cfg.giantMap)}`, fullmapSub, ICON("map"), toggleGiant),
+    action((cfg) => `Mode: ${VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"}`, "Auto / Surface / Cave", (cfg) => ICON(VIEW_ICON[cfg.mapView ?? 0] ?? "view_auto"), (player, cfg) => {
       cfg.mapView = ((cfg.mapView ?? 0) + 1) % 3;
       saveCfg(player);
-      try { player.onScreenDisplay.setActionBar(`§fMap view: ${VIEW_SHORT[cfg.mapView]}`); } catch {}
+      try { player.onScreenDisplay.setActionBar(`§fMap mode: ${VIEW_SHORT[cfg.mapView]}`); } catch {}
     }),
-    action((cfg) => `Engine: ${surfaceEngineByIndex(cfg.mapProjection).short}`,
-      (cfg, player) => engineStatusLabel(cfg, player),
-      (cfg) => ICON(surfaceEngineByIndex(cfg.mapProjection).icon),
-      (player, cfg) => {
-        cfg.mapProjection = nextSurfaceEngineIndex(cfg.mapProjection);
-        saveCfg(player);
-        try { player.onScreenDisplay.setActionBar(`§fMap engine: ${engineStatusLabel(cfg, player)}`); } catch {}
-      }),
-    action((cfg) => `Shape: ${SHAPE_SHORT[cfg.mapShape ?? 0] ?? "Round"}`, "Round / Hex / Square", (cfg) => ICON(SHAPE_ICON[cfg.mapShape ?? 0] ?? "shape_round"), (player, cfg) => {
-      cfg.mapShape = ((cfg.mapShape ?? 0) + 1) % 3;
-      saveCfg(player);
-      try { player.onScreenDisplay.setActionBar(`§fMap shape: ${SHAPE_SHORT[cfg.mapShape]}`); } catch {}
-    }),
-    action((cfg) => `Border: ${FRAME_SHORT[cfg.mapFrameStyle ?? 0] ?? "White"}`, "White / Brass / Cyan / None", (cfg) => ICON(FRAME_ICON[cfg.mapFrameStyle ?? 0] ?? "frame_white"), (player, cfg) => {
-      cfg.mapFrameStyle = ((cfg.mapFrameStyle ?? 0) + 1) % 4;
-      saveCfg(player);
-      try { player.onScreenDisplay.setActionBar(`§fMap border: ${FRAME_STYLES[cfg.mapFrameStyle]}`); } catch {}
-    }),
-    action((cfg) => `Zoom: ${cfg.mapZoom ?? 1}x`, (cfg) => (surfaceEngineByIndex(cfg.mapProjection).id === "rei2d" ? "Rei 2D at all zooms" : "1x–2x 2.5D · 3x–4x Rei 2D"), ICON("map"), (player, cfg) => {
-      cfg.mapZoom = ((Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)))) % 4) + 1;
-      saveCfg(player);
-      try { player.onScreenDisplay.setActionBar(`§fMinimap zoom: ${cfg.mapZoom}x`); } catch {}
-    }),
-    action((cfg) => `Preset: ${MAP_PRESETS[mapPresetIndex(cfg)].label}`, (cfg) => MAP_PRESETS[mapPresetIndex(cfg)].sub, ICON("quick"), (player) => {
-      cycleMapPreset(player);
-    }),
-    form("Layout & Projection", "Engine, zoom, border, shape, size & compass", ICON("options"), [
+    form("Appearance & Zoom", "Zoom, engine, shape, border, size & radar", ICON("options"), [
       F.mapZoom, F.mapProjection, F.mapShape, F.mapFrameStyle, F.mapSize, F.mapCorner,
       div(),
       F.mapEntityStyle, F.mapEdgeTrack, F.mapPointer, F.mapCompass, F.mapCoords, F.mapContext,
     ]),
-    form("Scanner & Markers", "Slice, hazards, ores, ping & deaths", ICON("probe"), [
+    form("Scanner & Markers", "Crouch slice, hazards, ores, ping & deaths", ICON("probe"), [
       F.mapSlice, F.sonarHazards, F.oreArrows, F.sonarPing,
       div(),
       F.mapSpawn, F.deathCoords, F.deathTrail,
     ]),
     action("Full Side Map", "Cross-section & layer scan", ICON("probe"), (player, cfg, back) => { showSideMap(player, back); return "async"; }),
-    action((cfg, player) => (getWaypoint(player) ? "Clear Waypoint" : "Set Waypoint"), (cfg, player) => {
-      const wp = getWaypoint(player);
-      return wp ? `${wp.x}, ${wp.y}, ${wp.z}` : "Pin current spot";
-    }, ICON("waypoint"), toggleWaypoint),
   ],
-  (cfg, player) => `§f§lMinimap:§r ${mapStatusText(cfg, player)}\n§7Tap Engine, Shape or Border to cycle · crouch for side slice.`,
+  (cfg, player) => `§f§lMinimap:§r ${mapStatusText(cfg, player)}\n§71x–2x fits Android 4-chunk view · 3x–4x runs Rei 2D.`,
   true,
-  { tabs: hubTabs("map"), dock: subDock() },
+  { tabs: hubTabs("map"), dock: fixedDock(true) },
 );
 
-// ---- Pillar 3: Ecosystem & Spawns [World]
+// ---- Ecosystem & Spawns [World] (lives under World & Cheats)
 function showSpawnFamiliesForm(player, back) {
   const sc = getSpawnCfg();
   const f = new ModalFormData().title("Configure Families [World]");
@@ -693,18 +622,29 @@ function buildEcosystemPage() {
     [
       action(
         () => `Master Spawns [World] ${badge(getSpawnCfg().enabled)}`,
-        "Persisted for the whole world (Overworld only)",
+        "Affects all players (Overworld only)",
         () => ICON(getSpawnCfg().enabled ? "toggle_on" : "toggle_off"),
-        (player) => {
+        (player, cfg, back) => {
           const sc = getSpawnCfg();
-          sc.enabled = !sc.enabled;
-          saveSpawnCfg(sc);
-          try { player.onScreenDisplay.setActionBar(sc.enabled ? "§aWorld Overworld spawns ON" : "§7World Overworld spawns OFF"); } catch {}
+          const turnOn = !sc.enabled;
+          confirmActionDialog(player, {
+            title: "Overworld Spawns [World]",
+            body: `§f§lChange Overworld Spawns for ALL players?§r\n§7Turns custom wild Overworld spawning ${turnOn ? "§aON" : "§cOFF"}§7 for everyone in this world.`,
+            confirmLabel: turnOn ? "Turn ON" : "Turn OFF",
+            onConfirm: () => {
+              const cur = getSpawnCfg();
+              cur.enabled = turnOn;
+              saveSpawnCfg(cur);
+              try { player.onScreenDisplay.setActionBar(turnOn ? "§aWorld Overworld spawns ON" : "§7World Overworld spawns OFF"); } catch {}
+            },
+            onCancel: back,
+          });
+          return "async";
         },
       ),
       action(
         () => `Density: ${SPAWN_RATES[getSpawnCfg().rate]}`,
-        "Tap to cycle Rare (35%) / Light (65%) / Normal (100%)",
+        "Rare (35%) / Light (65%) / Normal (100%)",
         ICON("quick"),
         (player) => {
           const sc = getSpawnCfg();
@@ -715,7 +655,7 @@ function buildEcosystemPage() {
       ),
       action(
         "Configure Families [World]",
-        "7 toggles (Megafauna, Kings, Clawed, Arthropods, Sea, Sky, Lurkers)",
+        "7 Overworld spawn toggles",
         ICON("options"),
         (player, cfg, back) => { showSpawnFamiliesForm(player, back); return "async"; },
       ),
@@ -728,13 +668,17 @@ function buildEcosystemPage() {
         } catch {}
       }),
       buildEcosystemReportPage(),
-      action("Pack Diagnostics", "Inspect HUD, spawns, vanilla cap & warnings", ICON("diag"), (player, cfg, back) => openPackDiagAction(player, back)),
-      buildSpawnPage(),
+      action("Clear Disabled Wild (96b)", "Protects zoo, named, tamed & manual", ICON("events"), (player) => {
+        const n = clearDisabledWild(player, 96);
+        try { player.sendMessage(n ? `§aRemoved ${n} wild mob(s) from disabled families.` : "§7No disabled wild mobs found within 96 blocks."); } catch {}
+      }),
     ],
     (cfg, player) => {
       const rep = nearbyEcosystem(player, 64);
       return `§f§lWorld Spawns [World]:§r ${spawnStatusText()}\n§f§lFamilies:§r §7${rep.activeFamilies}/${rep.totalFamilies} active · Nearby (64b): ${rep.total}\n§7Session: +${spawnStats.allowed} allow · -${spawnStats.blocked} block · +${spawnStats.assisted} ambient`;
     },
+    true,
+    { tabs: hubTabs("world"), dock: fixedDock(false) },
   );
 }
 
@@ -761,7 +705,22 @@ const CHAOS_PAGE = page(
   (cfg) => `Chaos: ${chaosIsOn(cfg) ? "ON" : "OFF"} · Timer: ${cfg.eventTimer !== false ? "ON" : "OFF"}`,
   ICON("crazyst"),
   [
-    action((cfg) => `Events & Chaos ${badge(chaosIsOn(cfg))}`, "Events, schizo, creepers & meter", (cfg) => ICON(chaosIsOn(cfg) ? "toggle_on" : "toggle_off"), toggleChaosMaster),
+    action(
+      (cfg) => `Events & Chaos ${badge(chaosIsOn(cfg))}`,
+      "Overwrites events, schizo, creepers & meter",
+      (cfg) => ICON(chaosIsOn(cfg) ? "toggle_on" : "toggle_off"),
+      (player, cfg, back) => {
+        const turnOn = !chaosIsOn(cfg);
+        confirmActionDialog(player, {
+          title: "Events & Chaos Master",
+          body: `§f§lOverwrite your Events & Chaos switches?§r\n§7Turns all random events, schizophrenia, jumping creepers, idiot meter & timer ${turnOn ? "§aON" : "§cOFF"}§7 for you only.`,
+          confirmLabel: turnOn ? "Turn all ON" : "Turn all OFF",
+          onConfirm: () => toggleChaosMaster(player, cfg),
+          onCancel: back,
+        });
+        return "async";
+      },
+    ),
     form("Random Events", "Enable / disable each event", ICON("events"), [hdr("Automatic Events"), ...RANDOM_IDS.map(allowField)]),
     form("Daily Events [World]", "Monday, Tuesday & Thursday", ICON("events"), [hdr("Weekly Calendar"), ...WORLD_DAILY_IDS.map(dayField)]),
     form("Chaos Settings", "Schizo, creepers, idiot meter & timer", ICON("crazyst"), [hdr("Chaos"), F.schizo, F.creeperLeap, F.idiotMeter, F.eventTimer]),
@@ -772,41 +731,49 @@ const CHAOS_PAGE = page(
     return `${nextLine}\n§f§lToday:§r §7${todayLine()}`;
   },
   true,
+  { tabs: hubTabs("settings"), dock: fixedDock(false) },
 );
 
 const SHORTCUTS_PAGE = page(
   "Shortcuts Guide",
-  "Items, commands & gestures",
+  "Items, commands & optional controls",
   ICON("map"),
   [],
-  "§f§lPack Menu item:§r §7Use = Menu · Sneak + use = Map\n§f§lCompass:§r §7Use = Map · Sneak + use = Cycle shape/size\n§f§lClock:§r §7Use = Menu\n§f§lSlash commands:§r §7/qol:menu · /qol:map · /qol:zoo · /qol:diag\n§f§lGestures (toggleable):§r §7Look down + sneak = Menu · Look up + sneak = Map\n§f§lSide slice:§r §7Crouch while playing for the Terraria cross-section",
+  "§f§lPack Menu item:§r §7Use = Quick Wheel · Sneak + use = Full Menu\n" +
+  "§f§lHUD button:§r §7Shown top-bar ONLY when Pack Menu is in Slot 9\n" +
+  "§f§lCompass:§r §7Use = Show / hide minimap (keeps layout)\n" +
+  "§f§lClock:§r §7Vanilla item (no pack shortcut)\n" +
+  "§f§lMount Wheel:§r §7Use Pack Menu on a tamed mount (or sneak + Reins/Whistle)\n" +
+  "§f§lSlash commands:§r §7/qol:menu · /qol:wheel · /qol:map · /qol:zoo · /qol:diag\n" +
+  "§f§lGestures & Crouch Slice:§r §7OFF by default (enable in Controls & HUD / Map)",
 );
 
-const CONTROLS_PAGE = page(
-  "Controls & Presets",
-  (cfg) => `Preset: ${PROFILE_LABEL[cfg.profile] ?? "Custom"} · Gestures: ${cfg.gestures ? "ON" : "OFF"}`,
-  ICON("options"),
-  [
-    buildQuickPage(),
-    action((cfg) => `Gestures ${badge(cfg.gestures)}`, "Look down=Menu · up=Map", (cfg) => ICON(cfg.gestures ? "toggle_on" : "toggle_off"), (player, cfg) => {
-      cfg.gestures = !cfg.gestures;
-      saveCfg(player);
-      try { player.onScreenDisplay.setActionBar(cfg.gestures ? "§aGestures ON" : "§7Gestures OFF"); } catch {}
-    }),
-    form("Controls & Extras", "HUD button, Jade pill, mount wheel & gestures", ICON("options"), [
-      hdr("Shortcuts & HUD"), F.hudButton, F.jadeHud, F.petWheel, F.gestures,
-      lbl("§7Pack Menu item & /qol:menu / /qol:wheel always work too."),
-      div(), hdr("Extras"), F.durabilityWarn, F.nightVision,
-    ]),
-    SHORTCUTS_PAGE,
-    action("Reset Settings", "Defaults (keeps [World] spawns)", ICON("events"), (player, cfg, back) => {
-      confirmResetDialog(player, back);
-      return "async";
-    }),
-  ],
-  "§7Per-player shortcuts, presets, and defaults.",
-  true,
-);
+function buildPresetsPage() {
+  const profileBtn = (id, sub) => action(
+    (cfg) => `${cfg.profile === id ? "§a✓ §r" : ""}${PROFILE_LABEL[id]}`,
+    sub,
+    ICON("quick"),
+    (player) => { applyProfile(player, id); },
+  );
+  return page(
+    "Playstyle Presets",
+    "Personal HUD, tools & chaos (keeps world spawns)",
+    ICON("quick"),
+    [
+      profileBtn("full", "Everything ON for you · keeps controls & world"),
+      profileBtn("ecosystem", "QoL + Minimap · Chaos OFF · keeps world"),
+      profileBtn("clean", "Pure QoL + Minimap · Chaos OFF · keeps world"),
+      profileBtn("minimal", "Minimal HUD, manual tools · keeps world"),
+      action("Reset My Settings", "Personal defaults (keeps world spawns)", ICON("events"), (player, cfg, back) => {
+        confirmResetDialog(player, back);
+        return "async";
+      }),
+    ],
+    (cfg) => `§f§lActive:§r §7${PROFILE_LABEL[cfg.profile] ?? "Custom"}\n§7Changes your own HUD, tools & chaos only; world Overworld spawns are never altered.`,
+    true,
+    { tabs: hubTabs("settings"), dock: fixedDock(false) },
+  );
+}
 
 const QOL_HARVEST_PAGE = page(
   "QoL & Harvest",
@@ -828,32 +795,38 @@ const QOL_HARVEST_PAGE = page(
       if (!cfg.nightVision) { try { player.removeEffect?.("night_vision"); } catch {} }
       try { player.onScreenDisplay.setActionBar(cfg.nightVision ? "§aNight vision ON" : "§7Night vision OFF"); } catch {}
     }),
-    action((cfg) => `Area Tools ${badge(cfg.fillMode)}`, (cfg) => (cfg.fillMode ? "Box fill ON" : "Box fill OFF"), (cfg) => ICON(cfg.fillMode ? "toggle_on" : "toggle_off"), (player, cfg) => {
-      cfg.fillMode = !cfg.fillMode;
+    action((cfg) => `Durability Warning ${badge(cfg.durabilityWarn)}`, (cfg) => (cfg.durabilityWarn ? "Alerts on low gear" : "Disabled"), (cfg) => ICON(cfg.durabilityWarn ? "toggle_on" : "toggle_off"), (player, cfg) => {
+      cfg.durabilityWarn = !cfg.durabilityWarn;
       saveCfg(player);
-      try { player.onScreenDisplay.setActionBar(cfg.fillMode ? "§aArea tools ON" : "§7Area tools OFF"); } catch {}
+      try { player.onScreenDisplay.setActionBar(cfg.durabilityWarn ? "§aDurability warning ON" : "§7Durability warning OFF"); } catch {}
     }),
   ],
   "§7Per-player gathering, combat, and inventory automation.",
   true,
+  { tabs: hubTabs("settings"), dock: fixedDock(false) },
 );
+
+const CONTROLS_FORM = form("Controls & HUD", "HUD button, Jade pill, mount wheel & gestures", ICON("options"), [
+  hdr("HUD & Touch Controls"), F.hudButton, F.jadeHud, F.petWheel, F.gestures,
+  lbl("§7Pack Menu item & /qol:menu / /qol:wheel always work. HUD button shows only when Pack Menu is in Slot 9."),
+]);
 
 function buildSettingsPage() {
   return page(
     "Settings",
-    "All toggles organized by mod system",
+    "Personal preferences (one home per setting)",
     ICON("options"),
     [
-      MAP_PAGE,
+      buildPresetsPage(),
       QOL_HARVEST_PAGE,
-      buildEcosystemPage(),
       CHAOS_PAGE,
       RELIGION_FORM,
-      CONTROLS_PAGE,
+      CONTROLS_FORM,
+      SHORTCUTS_PAGE,
     ],
-    (cfg, player) => `§f§lPreset:§r §7${PROFILE_LABEL[cfg.profile] ?? "Custom"}  ·  §f§lMinimap:§r ${mapStatusText(cfg, player)}\n§7Player settings affect you only; [World] affects everyone.`,
+    (cfg) => `§f§lPreset:§r §7${PROFILE_LABEL[cfg.profile] ?? "Custom"}  ·  §7Personal settings only (world spawns live in World & Cheats).`,
     true,
-    { tabs: hubTabs("settings"), dock: subDock() },
+    { tabs: hubTabs("settings"), dock: fixedDock(true) },
   );
 }
 
@@ -912,12 +885,12 @@ const ANTHILLS_PAGE = page("Anthills", "Locate or raise a nest", ICON("mobs"), [
 ]);
 
 function buildWorldsPage() {
-  return page("Worlds & Dimensions", () => (zooStatus().built ? "Zoo Ready · Mars · Babel" : "Zoo · Mars · Babel"), ICON("zoo"), [
+  return page("Zoo & Worlds", () => (zooStatus().built ? "Zoo Ready · Mars · Babel" : "Zoo · Mars · Babel"), ICON("zoo"), [
     buildZooPage(),
     MARS_PAGE,
     BABEL_PAGE,
     ANTHILLS_PAGE,
-  ], "§7Jump to, rebuild, or repair pack worlds & structures.", true);
+  ], "§7Jump to, rebuild, or repair pack worlds & structures.", true, { tabs: hubTabs("world"), dock: fixedDock(false) });
 }
 
 // ---- Pillar 6: Testing Lab (4-column Visual Tome Portrait Codex for mob families)
@@ -935,7 +908,7 @@ function buildSpawnFamilyPage(fam) {
   const useCodex = fam.items.length >= 1 && fam.items.length <= 32;
   const dock = [
     { label: "Age", icon: ICON("tools"), run: (p) => { try { changeAge(p); } catch (e) { warnOnce("age", e); } return "close"; } },
-    { label: "Families", icon: ICON("mobs"), run: (p) => { open(p, buildSpawnPage(), [buildCheatsPage(), buildRoot()]); return "async"; } },
+    { label: "Families", icon: ICON("mobs"), run: (p) => { open(p, buildSpawnPage(), [buildCheatsPage()]); return "async"; } },
     { label: "Sort", icon: ICON("sort_inv"), run: sortQuick },
     { label: "Back", icon: ICON("back"), isBack: true },
   ];
@@ -1042,17 +1015,19 @@ const SOON_PAGE = page(
 );
 
 function buildCheatsPage() {
-  return page("Cheats & Testing", "Worlds, spawns, items, events & faith", ICON("cheats"), [
+  return page("World & Cheats", "Worlds, spawns, items, events, faith & diag", ICON("cheats"), [
     buildWorldsPage(),
+    buildEcosystemPage(),
     buildSpawnPage(),
     ITEMS_PAGE,
     TRIGGERS_PAGE,
     FAITH_PAGE,
+    action("Pack Diagnostics", "Card, Log, HUD, Spawns & Zoo", ICON("diag"), (player, cfg, stay) => openPackDiagAction(player, stay)),
     SOON_PAGE,
-  ], "§7All testing & sandbox tools grouped by mod system.", true, { tabs: hubTabs("cheats"), dock: subDock() });
+  ], "§7World rules, sandbox tools & diagnostics.", true, { tabs: hubTabs("world"), dock: fixedDock(true) });
 }
 
-// ---- 6-Card Arcade Root Control Center (Quick Actions + Map + Settings + Cheats + Diagnostics)
+// ---- Tab 1: Play (6 cards — fits on 1 Android screen, zero tab duplicates)
 function buildRoot() {
   const fams = groupedMobs(ZOO.mobs);
   const totalMobs = fams.reduce((n, f) => n + f.items.length, 0);
@@ -1061,22 +1036,27 @@ function buildRoot() {
     "",
     ICON("map"),
     [
-      action("Sort Inventory", "Organize items now", ICON("sort_inv"), (player) => {
-        try { sortInventory(player); player.sendMessage("§aInventory sorted."); } catch (e) { warnOnce("sort", e); }
+      action("Sort Inventory", "Organize items now", ICON("sort_inv"), sortQuick),
+      action("Dump to Chests", "Move matching nearby", ICON("dump_chests"), dumpQuick),
+      action((cfg) => `Fullmap ${badge(cfg.giantMap)}`, fullmapSub, ICON("map"), toggleGiant),
+      action((cfg, player) => (getWaypoint(player) ? "Clear Waypoint" : "Set Waypoint"), (cfg, player) => {
+        const wp = getWaypoint(player);
+        return wp ? `${wp.x}, ${wp.y}, ${wp.z}` : "Pin current spot";
+      }, ICON("waypoint"), toggleWaypoint),
+      action("Quick Wheel", "Radial actions & Map Modes", ICON("quick"), (player) => {
+        openQuickWheel(player);
+        return "async";
       }),
-      action("Dump to Chests", "Move matching nearby", ICON("dump_chests"), (player) => {
-        try { dumpMatching(player); } catch (e) { warnOnce("dump", e); }
+      action("Go to Zoo", () => zooStatusText(), ICON("zoo"), (player) => {
+        open(player, buildZooPage(), [buildRoot()]);
+        return "async";
       }),
-      MAP_PAGE,
-      buildSettingsPage(),
-      buildCheatsPage(),
-      action("Pack Diagnostics", "JSON, HUD, Spawns & Zoo", ICON("diag"), (player, cfg, back) => openPackDiagAction(player, back)),
     ],
     (cfg, player) =>
       `§f§lMinimap:§r ${mapStatusText(cfg, player)}  §7·  §f§lZoo:§r ${zooStatusText()}\n` +
       `§f§lSpawns [World]:§r ${spawnStatusText()}  §7·  ${totalMobs} mobs (${fams.length} fam)  ·  /qol:menu`,
     true,
-    { tabs: hubTabs("hub"), dock: rootDock() },
+    { tabs: hubTabs("play"), dock: fixedDock(true) },
   );
 }
 
@@ -1113,7 +1093,6 @@ function applyValues(fields, cfg, values) {
 
 function present(player, f, onResult, attempt = 0, keepOpenOnClose = false) {
   if (attempt === 0) {
-    closeGiant(player);
     enterMenuMode(player.id);
   }
   f.show(player).then((res) => {
@@ -1135,6 +1114,7 @@ function open(player, node, parents) {
     if (parents.length) open(player, parents[parents.length - 1], parents.slice(0, -1));
     else leaveMenuMode(player.id);
   };
+  const stay = () => open(player, node, parents);
   if (node.kind === "page") {
     const hasDock = Array.isArray(node.dock) && node.dock.length > 0;
     const hasTabs = Array.isArray(node.tabs) && node.tabs.length > 0;
@@ -1144,7 +1124,7 @@ function open(player, node, parents) {
     const useGrid = !useCodex && !!node.grid && primaryCount >= 2 && primaryCount <= 12;
     const codexRows = useCodex ? Math.max(2, Math.min(8, Math.ceil(primaryCount / 4))) : 0;
     const gridRows = useGrid ? Math.max(2, Math.min(6, Math.ceil(primaryCount / 2))) : 0;
-    const formTitle = useCodex ? `§q§m${codexRows}${node.title}` : useGrid ? `§q§${gridRows}${node.title}` : node.title;
+    const formTitle = useCodex ? `§q§m${codexRows}§r${node.title}` : useGrid ? `§q§${gridRows}§r${node.title}` : node.title;
     const f = new ActionFormData().title(formTitle);
     const bodyText = text(node.body, cfg, player);
     if (bodyText && typeof f.body === "function") f.body(bodyText);
@@ -1170,8 +1150,9 @@ function open(player, node, parents) {
     }
     if ((useGrid || useCodex) && hasDock) {
       for (const dk of node.dock) {
-        if (dk.icon) f.button(`§d${dk.label}`, dk.icon);
-        else f.button(`§d${dk.label}`);
+        const dkLabel = text(dk.label, cfg, player);
+        if (dk.icon) f.button(`§d${dkLabel}`, dk.icon);
+        else f.button(`§d${dkLabel}`);
         handlers.push(dk.isBack ? { kind: "back" } : { kind: "run", run: dk.run });
       }
     }
@@ -1181,10 +1162,10 @@ function open(player, node, parents) {
       if (!h || h.kind === "back") { back(); return; }
       if (h.kind === "item") { open(player, h.item, [...parents, node]); return; }
       let r;
-      try { r = h.run(player, cfg, back); } catch (e) { warnOnce("menu-dock", e); }
+      try { r = h.run(player, cfg, stay); } catch (e) { warnOnce("menu-dock", e); }
       if (r === "close") { leaveMenuMode(player.id); return; }
       if (r === "async") return;
-      system.runTimeout(back, 1);
+      system.runTimeout(stay, 1);
     });
   } else if (node.kind === "form") {
     const { form: f, activeFields } = buildForm(node.title, node.fields, cfg, node.submit);
@@ -1213,29 +1194,87 @@ function open(player, node, parents) {
 }
 
 export function openMenu(player) { open(player, buildRoot(), []); }
-export function openMapMenu(player) { open(player, MAP_PAGE, [buildRoot()]); }
-export function openZooMenu(player) { open(player, buildZooPage(), [buildRoot()]); }
+export function openMapMenu(player) { open(player, MAP_PAGE, []); }
+export function openZooMenu(player) { open(player, buildZooPage(), [buildCheatsPage()]); }
 export function openDiagMenu(player) {
   enterMenuMode(player.id);
   showPackDiagnostics(player, () => leaveMenuMode(player.id), (p, done) => runZooProbe(p, done));
 }
 
 export function openQuickWheel(player) {
-  const cfg = getCfg(player);
-  const loc = player.location ?? { x: 0, y: 64, z: 0 };
-  const pr = MAP_PRESETS[mapPresetIndex(cfg)];
-  const center = `§7${Math.floor(loc.x)}, ${Math.floor(loc.y)}, ${Math.floor(loc.z)}\n§b${pr.label}`;
-  openRadialWheel(player, {
-    title: "Quick Wheel",
-    center,
-    slots: [
-      { label: "Fullmap", icon: ICON("map"), run: (p) => openGiant(p, getCfg(p)) },
-      { label: pr.label.split(" ")[0], icon: ICON("quick"), run: (p) => { cycleMapPreset(p); } },
-      { label: "Menu", icon: ICON("options"), run: (p) => openMenu(p) },
-      { label: getWaypoint(player) ? "Clear Pin" : "Pin Spot", icon: ICON("waypoint"), run: (p) => toggleWaypoint(p) },
-      { label: "Chests", icon: ICON("dump_chests"), run: dumpQuick },
-      { label: "Sort Inv", icon: ICON("sort_inv"), run: sortQuick },
-    ],
+  const mapWheelSpec = (p) => {
+    const c = getCfg(p);
+    const liveMode = c.minimap ? activeMapSummary(c, p) : "Map OFF";
+    return {
+      title: "Map Modes",
+      center: `§7Mode\n§b${liveMode}`,
+      slots: [
+        {
+          label: "Auto",
+          icon: ICON("view_auto"),
+          run: (pl) => { MAP_PRESETS[0].apply(getCfg(pl)); saveCfg(pl); try { pl.onScreenDisplay.setActionBar("§fMap: §bAuto"); } catch {} return "stay"; },
+        },
+        {
+          label: "2.5D",
+          icon: ICON("view_surface"),
+          run: (pl) => {
+            const mc = getCfg(pl);
+            mc.minimap = true; mc.mapView = 1; mc.mapProjection = 0; mc.mapZoom = Math.min(2, mc.mapZoom || 1);
+            saveCfg(pl);
+            try { pl.onScreenDisplay.setActionBar(`§fMap: §b2.5D (${mc.mapZoom}x)`); } catch {}
+            return "stay";
+          },
+        },
+        {
+          label: "Rei 2D",
+          icon: ICON("map"),
+          run: (pl) => {
+            const mc = getCfg(pl);
+            mc.minimap = true; mc.mapView = 1; mc.mapProjection = 1;
+            saveCfg(pl);
+            try { pl.onScreenDisplay.setActionBar(`§fMap: §bRei 2D (${mc.mapZoom ?? 1}x)`); } catch {}
+            return "stay";
+          },
+        },
+        {
+          label: "Cave Scan",
+          icon: ICON("view_scanner"),
+          run: (pl) => {
+            const mc = getCfg(pl);
+            mc.minimap = true; mc.mapView = 2;
+            saveCfg(pl);
+            try { pl.onScreenDisplay.setActionBar("§fMap: §bCave Scanner"); } catch {}
+            return "stay";
+          },
+        },
+        {
+          label: "Side Map",
+          icon: ICON("probe"),
+          run: (pl) => { showSideMap(pl, () => openQuickWheel(pl)); return "async"; },
+        },
+      ],
+    };
+  };
+
+  const rootWheelSpec = (p) => {
+    const cfg = getCfg(p);
+    const loc = p.location ?? { x: 0, y: 64, z: 0 };
+    const liveMode = cfg.minimap ? activeMapSummary(cfg, p) : "Map OFF";
+    return {
+      title: "Quick Wheel",
+      center: `§7${Math.floor(loc.x)}, ${Math.floor(loc.y)}, ${Math.floor(loc.z)}\n§b${liveMode}`,
+      slots: [
+        { label: cfg.giantMap ? "Close Map" : "Fullmap", icon: ICON("map"), run: (pl) => toggleGiant(pl, getCfg(pl)) },
+        { label: "Map Modes", icon: ICON("view_surface"), subWheel: mapWheelSpec },
+        { label: "Sort Inv", icon: ICON("sort_inv"), run: sortQuick },
+        { label: "Zoo", icon: ICON("zoo"), run: (pl) => { openZooMenu(pl); return "async"; } },
+        { label: "Chests", icon: ICON("dump_chests"), run: dumpQuick },
+        { label: "Full Menu", icon: ICON("options"), run: (pl) => { openMenu(pl); return "async"; } },
+      ],
+    };
+  };
+
+  openWheelStack(player, rootWheelSpec, {
     onOpen: () => enterMenuMode(player.id),
     onClose: () => leaveMenuMode(player.id),
   });
@@ -1249,29 +1288,19 @@ export function handleHotbarSlotSelect(ev) {
     if (!player || ev.newSlotSelected !== 8) return false;
     if (ev.itemStack?.typeId !== MENU_ITEM) return false;
     if (getCfg(player).hudButton === false) return false;
-    const now = system.currentTick ?? 0;
-    if (now - (lastHudBtn.get(player.id) ?? -20) < 10) return false;
-    lastHudBtn.set(player.id, now);
     const prev = ev.previousSlotSelected;
     if (Number.isInteger(prev) && prev >= 0 && prev <= 7) {
       try { player.selectedSlotIndex = prev; } catch {}
     }
+    const now = system.currentTick ?? 0;
+    if (now - (lastHudBtn.get(player.id) ?? -20) < 10) return false;
+    lastHudBtn.set(player.id, now);
     openQuickWheel(player);
     return true;
   } catch (e) {
     warnOnce("hud-slot9-btn", e);
     return false;
   }
-}
-
-function cycleCompassPreset(player) {
-  const cfg = getCfg(player);
-  if (!cfg.minimap) { cfg.minimap = true; cfg.mapShape = 0; cfg.mapSize = 0; }
-  else if (cfg.mapShape === 0 && cfg.mapSize === 0) { cfg.mapShape = 1; cfg.mapSize = 0; }
-  else if (cfg.mapShape === 1 && cfg.mapSize === 0) { cfg.mapShape = 2; cfg.mapSize = 1; }
-  else { cfg.minimap = false; }
-  saveCfg(player);
-  try { player.onScreenDisplay.setActionBar(`§fMinimap: ${mapStatusText(cfg, player)}`); } catch {}
 }
 
 function registerSlashCommands() {
@@ -1314,7 +1343,14 @@ export function initMenu() {
       for (let i = 0; i < (c.size ?? 0); i++) {
         if (c.getItem(i)?.typeId === MENU_ITEM) { has = true; break; }
       }
-      if (!has) c.addItem(new ItemStack(MENU_ITEM, 1));
+      if (!has) {
+        const item = new ItemStack(MENU_ITEM, 1);
+        if (typeof c.getItem === "function" && typeof c.setItem === "function" && !c.getItem(8)) {
+          c.setItem(8, item);
+        } else {
+          c.addItem(item);
+        }
+      }
       p.setDynamicProperty(GOT_MENU_KEY, true);
     } catch (err) { warnOnce("menu-auto-give", err); }
   });
@@ -1325,15 +1361,23 @@ export function initMenu() {
       const player = e.source;
       if (!player) return;
       if (id === MENU_ITEM) {
-        if (player.isSneaking) openMapMenu(player);
-        else openMenu(player);
-      } else if (id === "minecraft:clock") {
-        openMenu(player);
+        if (player.isSneaking) openMenu(player);
+        else openQuickWheel(player);
       } else if (id === "minecraft:compass") {
-        if (player.isSneaking) cycleCompassPreset(player);
-        else openMapMenu(player);
+        toggleMinimap(player, getCfg(player));
       }
     } catch (err) { warnOnce("use", err); }
+  });
+
+  world.afterEvents.entityHurt?.subscribe?.((e) => {
+    try {
+      const hurt = e?.hurtEntity;
+      if (hurt?.typeId !== "minecraft:player") return;
+      if (getCfg(hurt).giantMap) {
+        closeGiant(hurt);
+        try { hurt.onScreenDisplay.setActionBar("§7Fullmap closed (combat)"); } catch {}
+      }
+    } catch (err) { warnOnce("giant-hurt-close", err); }
   });
 
   world.afterEvents.playerHotbarSelectedSlotChange?.subscribe?.((e) => {

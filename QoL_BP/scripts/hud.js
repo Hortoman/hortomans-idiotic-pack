@@ -29,7 +29,7 @@ import { isZooBuilding } from "./zoo.js";
 //     hudBtn:  §d§1         (floating top-bar Slot-9 springback quick-wheel button)
 const ARROW_CODES = "0123456789abcdef";
 const TITLE_OPTS = { fadeInDuration: 0, stayDuration: 45, fadeOutDuration: 0 };
-const HUGE = { cols: 81, rows: 51, giant: true };
+const HUGE = { cols: 81, rows: 61, giant: true };
 
 const fxLast = new Map();
 const flLast = new Map();
@@ -70,7 +70,8 @@ function composeBar(ctxText, player, tick, code, szCode = "0") {
 }
 
 function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = lastDiag.get(id)?.projection) {
-  const f = fxLast.get(id) ?? -1;
+  const isHuge = typeof text === "string" && text.startsWith("qolmapHRh");
+  const f = isHuge ? -1 : (fxLast.get(id) ?? -1);
   const bn = bnLast.get(id) ?? -1, fl = flLast.get(id) ?? -1, bl = blLast.get(id) ?? -1;
   const ar = arrowLast.get(id) ?? -1;
   const cp = compassLast.get(id) ?? -1;
@@ -79,15 +80,15 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
   const hb = hudBtnLast.get(id) === true;
   const subtitle =
     `${bar}` +
-    `${bn >= 0 ? `\u00a7${"fghijmnpqstw"[eventBannerKind(id)] ?? "f"}\u00a7${"abcde"[bn]}` : ""}` +
-    `${bl >= 0 ? `\u00a7v\u00a7${"abcde"[bl]}` : ""}` +
-    `${fl >= 0 ? `\u00a7u\u00a7${"abcde"[fl]}` : ""}` +
-    `${f >= 0 ? `\u00a7${"0123456789"[Math.max(1, idiotFxLevel(id)) - 1]}\u00a7${"abcde"[f]}` : ""}` +
-    `${ar >= 0 ? `\u00a7a\u00a7${ARROW_CODES[ar]}` : ""}` +
-    `${cp >= 0 ? `\u00a7c\u00a7${ARROW_CODES[cp]}` : ""}` +
-    `${sh >= 0 ? `\u00a7e\u00a7${sh}` : ""}` +
-    `${bz >= 0 ? `\u00a7b\u00a7${bz}` : ""}` +
-    `${hb ? "\u00a7d\u00a71" : ""}`;
+    `${bn >= 0 ? `\u00a7r\u00a7${"fghijmnpqstw"[eventBannerKind(id)] ?? "f"}\u00a7${"abcde"[bn]}` : ""}` +
+    `${bl >= 0 ? `\u00a7r\u00a7v\u00a7${"abcde"[bl]}` : ""}` +
+    `${fl >= 0 ? `\u00a7r\u00a7u\u00a7${"abcde"[fl]}` : ""}` +
+    `${f >= 0 ? `\u00a7r\u00a7${"0123456789"[Math.max(1, idiotFxLevel(id)) - 1]}\u00a7${"abcde"[f]}` : ""}` +
+    `${ar >= 0 ? `\u00a7r\u00a7a\u00a7${ARROW_CODES[ar]}` : ""}` +
+    `${cp >= 0 ? `\u00a7r\u00a7c\u00a7${ARROW_CODES[cp]}` : ""}` +
+    `${sh >= 0 ? `\u00a7r\u00a7e\u00a7${sh}` : ""}` +
+    `${bz >= 0 ? `\u00a7r\u00a7b\u00a7${bz}` : ""}` +
+    `${hb ? "\u00a7r\u00a7d\u00a71" : ""}`;
   const prev = lastTitle.get(id);
   // Compare the wire payload, not just the grid: all animation tokens live
   // in the subtitle. Short-lived blanks must never suppress a normal title.
@@ -280,11 +281,22 @@ export function hudTick(player, tick, roster) {
 }
 
 // Faces, banners, flash and Baal live in subtitle tokens. True when the screen needs them sent.
+function hasMenuInSlot9(player) {
+  try {
+    const inv = player.getComponent("minecraft:inventory")?.container;
+    return inv?.getItem?.(8)?.typeId === "qol:mod_menu";
+  } catch { return false; }
+}
+
 function effectStep(player, tick) {
   const id = player.id;
   const fx = idiotFx(player, tick);
   const bn = eventBanner(id, tick), fl = flashStep(id, tick), bl = baalStep(id, tick);
-  if (fx !== (fxLast.get(id) ?? -1) || bn !== (bnLast.get(id) ?? -1) || fl !== (flLast.get(id) ?? -1) || bl !== (blLast.get(id) ?? -1)) {
+  const prevBn = bnLast.get(id) ?? -1;
+  if (fx !== (fxLast.get(id) ?? -1) || bn !== prevBn || fl !== (flLast.get(id) ?? -1) || bl !== (blLast.get(id) ?? -1)) {
+    if (prevBn < 0 && bn >= 0 && getCfg(player).jadeHud !== false) {
+      try { player.onScreenDisplay.setActionBar(""); } catch {}
+    }
     blLast.set(id, bl);
     fxLast.set(id, fx);
     bnLast.set(id, bn);
@@ -315,9 +327,10 @@ function drawTick(player, tick, roster) {
   }
   crouch.set(id, cr);
 
-  // Never overwrite Zoo build progress actionbar with Mob HP text.
+  // Never overwrite Zoo build progress actionbar with Mob HP text, or stack Jade pill under event banners.
   // The line stays up for seconds, so looking for a target every second tick is enough.
-  if (cfg.mobHp && (tick & 1) === 0 && !idiotMsgActive(id) && !isZooBuilding()) {
+  const bannerActive = (bnLast.get(id) ?? -1) >= 0;
+  if (cfg.mobHp && (tick & 1) === 0 && !idiotMsgActive(id) && !isZooBuilding() && !bannerActive) {
     const t = targetText(player, cfg.mobHp === 2);
     if (t) out.setActionBar(cfg.jadeHud !== false && !giant ? `qoljade${t}` : t);
   }
@@ -328,7 +341,8 @@ function drawTick(player, tick, roster) {
     if (shown.delete(id)) blank(out, tick, id);
     return;
   }
-  const wantHudBtn = cfg.hudButton !== false;
+  const wantHudBtn = cfg.hudButton !== false && hasMenuInSlot9(player);
+  const prevHudBtn = hudBtnLast.get(id) === true;
   hudBtnLast.set(id, wantHudBtn);
   if (pingTick(player, cfg, tick, view, out, roster)) return;
 
@@ -363,7 +377,7 @@ function drawTick(player, tick, roster) {
   const visualChanged = (shapeLast.get(id) ?? -1) !== (giant ? -1 : activeShapeIdx) ||
     (bezelLast.get(id) ?? -1) !== wantBezel ||
     (engineLast.get(id) ?? "") !== activeEngine ||
-    (hudBtnLast.get(id) === true) !== wantHudBtn ||
+    prevHudBtn !== wantHudBtn ||
     ((compassLast.get(id) ?? -1) >= 0) !== (!isSlice && !giant && cfg.mapCompass !== false);
   const wantArrow = !isSlice && (cfg.mapPointer ?? 2) >= 2 ? curArrow : -1;
   const wantCompass = !isSlice && !giant && cfg.mapCompass !== false ? curArrow : -1;

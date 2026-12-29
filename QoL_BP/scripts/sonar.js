@@ -116,7 +116,7 @@ const BAND = ABOVE - BELOW + 1;
 const ALL_UNSEEN = 0o777777;
 // Reading order of a cold column; also decides which of two equal finds is shown.
 const RANK = [5, 6, 4, 7, 3, 2, 1, 0, 8, 9, 10, 11].reduce((rank, dy, n) => { rank[dy] = n; return rank; }, []);
-const col = { rd: null, x: 0, y: 0, z: 0, lo: 0, hi: 0, hits: null, gap: false };
+const col = { rd: null, x: 0, y: 0, z: 0, lo: 0, hi: 0, hits: null, gap: false, k: 0, depth: 1 };
 
 const slotOf = (y) => ((y % BAND) + BAND) % BAND;
 
@@ -125,8 +125,11 @@ function find(rd, x, y, z, hits) {
     const block = rd.at(x, y, z);
     if (!block) return UNK;
     const b = blockOf(block.typeId);
-    if (b.poi) hits.push({ x, y, z, poi: b.poi, priority: b.priority });
-    else if (b.cls >= 0) hits.push({ x, y, z, cls: b.cls, priority: b.priority, name: b.name });
+    if (hits !== false && (b.poi || b.cls >= 0)) {
+      const entry = b.poi ? { x, y, z, poi: b.poi, priority: b.priority } : { x, y, z, cls: b.cls, priority: b.priority, name: b.name };
+      if (hits) hits.push(entry);
+      else (col.hits ??= []).push(entry);
+    }
     if (b.k !== UNSEEN) return b.k;
     if (block.isLiquid) return WATER;
     return block.isAir || block.isSolid === false ? O : S;
@@ -142,7 +145,7 @@ function layer(dy) {
     if (known !== UNSEEN) return known;
   }
   if (!col.rd) { col.gap = true; return UNSEEN; }
-  const k = find(col.rd, col.x, y, col.z, inBand ? col.hits : []);
+  const k = find(col.rd, col.x, y, col.z, inBand ? null : false);
   if (inBand) {
     if (slot < 6) col.lo = col.lo & ~(7 << bits) | k << bits;
     else col.hi = col.hi & ~(7 << bits) | k << bits;
@@ -150,8 +153,8 @@ function layer(dy) {
   return k;
 }
 
-// What a body standing at this height meets here. Null when a needed layer is unseen and there is no reader.
-function classify(full) {
+// What a body standing at this height meets here. Writes result into col.k / col.depth to avoid per-cell allocations.
+function evalCell(full) {
   const body = layer(0);
   let k = body, depth = 1, water = body === WATER ? 0 : undefined;
   if (full && body !== UNK) {
@@ -178,7 +181,8 @@ function classify(full) {
     for (let i = water + 1; depth < 7 && layer(i) === WATER; i++) depth++;
     for (let i = water - 1; depth < 7 && layer(i) === WATER; i--) depth++;
   }
-  return { k, depth, y: col.y, lo: col.lo, hi: col.hi, hits: col.hits };
+  col.k = k;
+  col.depth = depth;
 }
 
 const byRank = (a, b) => RANK[a.y - col.y - BELOW] - RANK[b.y - col.y - BELOW];
@@ -190,9 +194,9 @@ function load(rd, x, y, z, lo, hi, hits) {
 }
 
 function finish(cell) {
-  if (col.hits.length > 1) col.hits.sort(byRank);
+  if (col.hits && col.hits.length > 1) col.hits.sort(byRank);
   cell.lo = col.lo; cell.hi = col.hi;
-  cell.hits = col.hits.length ? col.hits : NO_HITS;
+  cell.hits = col.hits && col.hits.length ? col.hits : NO_HITS;
   return cell;
 }
 
@@ -206,15 +210,16 @@ function deepen(y) {
 }
 
 function inspect(rd, x, y, z, full, partial, deep) {
-  if (partial) load(rd, x, y, z, partial.lo, partial.hi, partial.hits.slice());
-  else load(rd, x, y, z, ALL_UNSEEN, ALL_UNSEEN, []);
-  const cell = classify(full);
+  if (partial) load(rd, x, y, z, partial.lo, partial.hi, partial.hits === NO_HITS ? null : partial.hits.slice());
+  else load(rd, x, y, z, ALL_UNSEEN, ALL_UNSEEN, null);
+  evalCell(full);
+  const cell = { k: col.k, depth: col.depth, y: col.y, lo: col.lo, hi: col.hi, hits: NO_HITS };
   if (deep) deepen(y);
   return finish(cell);
 }
 
 // Carry a column to another height: drop the layers that left the band, keep the rest. False when reads are missing.
-// Only this plane holds the cell and its picture is redrawn anyway, so it is updated in place.
+// Only this plane holds the cell and its picture is redrawn anyway, so it is updated in place without allocations.
 function relevel(cell, y, full) {
   const step = y - cell.y, away = Math.abs(step);
   if (away >= BAND) { cell.lo = cell.hi = ALL_UNSEEN; cell.hits = NO_HITS; }
@@ -223,13 +228,24 @@ function relevel(cell, y, full) {
       if (slot < 6) cell.lo |= 7 << slot * 3; else cell.hi |= 7 << (slot - 6) * 3;
       if (++slot === BAND) slot = 0;
     }
-    if (cell.hits.length) cell.hits = cell.hits.filter((h) => h.y >= y + BELOW && h.y <= y + ABOVE);
+    const hits = cell.hits;
+    if (hits.length) {
+      const loY = y + BELOW, hiY = y + ABOVE;
+      let drop = false;
+      for (let i = 0; i < hits.length; i++) {
+        if (hits[i].y < loY || hits[i].y > hiY) { drop = true; break; }
+      }
+      if (drop) {
+        const kept = hits.filter((h) => h.y >= loY && h.y <= hiY);
+        cell.hits = kept.length ? kept : NO_HITS;
+      }
+    }
   }
   cell.y = y;
-  load(null, 0, y, 0, cell.lo, cell.hi, cell.hits);
-  const next = classify(full);
+  load(null, 0, y, 0, cell.lo, cell.hi, cell.hits === NO_HITS ? null : cell.hits);
+  evalCell(full);
   if (col.gap) return false;
-  cell.k = next.k; cell.depth = next.depth;
+  cell.k = col.k; cell.depth = col.depth;
   if (cell.hits.length > 1) cell.hits.sort(byRank);
   return true;
 }
@@ -327,10 +343,13 @@ export function renderSonarHud(player, cfg, tick, view, shape = "circle", others
     read: (rd, x, z, y, c, partial, again) => inspect(rd, x, py, z, full, partial, again),
     adopt: (cell) => relevel(cell, py, full),
     // Deep layers can only add finds; what the body meets was settled by the first pass.
+    detailCalm: true,
     detail: (rd, cell, x, z) => {
       const found = cell.hits.length;
-      load(rd, x, py, z, cell.lo, cell.hi, cell.hits === NO_HITS ? [] : cell.hits);
+      load(rd, x, py, z, cell.lo, cell.hi, cell.hits === NO_HITS ? null : cell.hits);
       deepen(py);
+      cell.lo = col.lo; cell.hi = col.hi;
+      if (!col.hits) return false;
       return finish(cell).hits.length !== found;
     },
   }));
