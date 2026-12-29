@@ -372,9 +372,9 @@ const hillCfg = { ...cfg, mapView: 1, mapPointer: 2, mapSpawn: false };
 const drawHill = () => M.renderMapHud(walker, hillCfg, M.MINI[0], "square");
 const raised = settle(walker.id, drawHill);
 const top = raised.gridText.split("\n");
-ok(top[13][24] === MA.tileFor("roof_red") && top[14][24] === MA.FACES.timber[0] &&
+ok(top[13][24] === MA.tileFor("roof_red", 0) && top[14][24] === MA.FACES.timber[0] &&
    top[16][24] === MA.FACES.timber[1] && top[18][18] === MA.tileFor("grass"),
-   "1x projects a six-block roof three rows, fills its facade and locks center");
+   "1x projects a six-block roof three rows with sunlit crest rim, fills its facade and locks center");
 CFG.setWaypoint(walker, {x: 6, z: -2});
 ok(drawHill().gridText.split("\n")[13][24] === MA.RADAR.wp, "pin follows projected roof");
 CFG.setWaypoint(walker, null);
@@ -612,8 +612,11 @@ const ribSamples = Array.from({ length: 37 }, (_, r) => Array.from({ length: 37 
   return { mat: rib ? "white_terracotta" : "grass", y: rib ? 80 : 64, water: false };
 }));
 const ribRelief = MR.paintRelief(ribSamples, 1, true);
-ok(ribRelief.lifts[10][10] === 0 && ribRelief.lifts[18][18] === 0 && ribRelief.lifts[18][10] <= 1,
-  "5x5 median anchor keeps Zoo floor unlifted and caps 1-block thin rib lift to <=1");
+ok(ribRelief.lifts instanceof Int8Array &&
+   MR.liftAt(ribRelief.lifts, 10, 10, 37) === 0 &&
+   MR.liftAt(ribRelief.lifts, 18, 18, 37) === 0 &&
+   MR.liftAt(ribRelief.lifts, 18, 10, 37) <= 1,
+  "5x5 median anchor uses Int8Array lifts, keeps Zoo floor unlifted and caps 1-block thin rib lift to <=1");
 const taperCells = [32, 33, 34, 35, 36].map((r) => ribRelief.grid[r][18][1]);
 ok(taperCells.every((ch) => ch !== MA.FACES.pale[0] && ch !== MA.FACES.pale[1]),
   "southern viewport taper on vertical quartz rib paints continuous top tiles without zebra facades");
@@ -656,6 +659,46 @@ ok(reiRes.lifts.length === 0 &&
    reiRes.grid[5][2][1] === MA.WATER_TILES[2] &&
    reiRes.grid[1][5][1] === MA.WATER_TILES[1],
   "Rei 2D gives 1-block terrace hillshade, sunlit drop-off rims, bank water shadows & zero lifts");
+
+// 256/256 E2 atlas Diorama tiles (waterfall, lavafall, canopy trunk), Contact AO & Rei 2D Pro contours
+ok(MA.DIORAMA?.waterfall === "\uE2FD" && MA.DIORAMA?.lavafall === "\uE2FE" && MA.DIORAMA?.trunk === "\uE2FF" && colored >= 171,
+  `glyph_E2.png fills 256/256 slots with DIORAMA waterfall/lavafall/trunk tiles (colored=${colored})`);
+const dioSamples = Array.from({ length: 13 }, () => Array.from({ length: 13 }, () => ({ mat: "grass", y: 64, water: false })));
+// Waterfall drop (y=72 -> 64)
+dioSamples[3][2] = { mat: "sand", y: 72, water: true, depth: 2 };
+dioSamples[4][2] = { mat: "sand", y: 72, water: true, depth: 2 };
+dioSamples[5][2] = { mat: "sand", y: 64, water: true, depth: 3 };
+// Lavafall drop (y=72 -> 64)
+dioSamples[3][5] = { mat: "lava", y: 72, water: false };
+dioSamples[4][5] = { mat: "lava", y: 72, water: false };
+dioSamples[5][5] = { mat: "lava", y: 64, water: false };
+// Tall tree canopy drop (y=71 -> 64)
+dioSamples[3][8] = { mat: "leaves_oak", y: 71, water: false };
+dioSamples[4][8] = { mat: "leaves_oak", y: 71, water: false };
+// Wide stone cliff casting Contact AO onto flat grass directly south
+for (let c = 9; c <= 11; c++) {
+  dioSamples[3][c] = { mat: "stone", y: 74, water: false };
+  dioSamples[4][c] = { mat: "stone", y: 74, water: false };
+}
+const dioRes = MR.paintRelief(dioSamples, 1, true);
+const dioFlat = dioRes.grid.map((r) => r.map((cell) => cell[1]).join("")).join("");
+const aoCellCode = dioRes.grid[5][10][1].charCodeAt(0) - MA.MAT_BASE.grass;
+ok(dioFlat.includes(MA.DIORAMA.waterfall) && dioFlat.includes(MA.DIORAMA.lavafall) && dioFlat.includes(MA.DIORAMA.trunk) &&
+   aoCellCode >= 2 && aoCellCode <= 3,
+  `2.5D Diorama renders waterfall, lavafall, canopy trunk & south Contact AO (shade=${aoCellCode})`);
+
+// Rei 2D Pro: 8-block elevation contour, direct-south overhang shadow & NW bridge/cliff shadow on water
+const proSamples = Array.from({ length: 7 }, () => Array.from({ length: 7 }, () => ({ mat: "grass", y: 71, water: false })));
+proSamples[1][1] = { mat: "grass", y: 72, water: false }; // band 9 (> north/west band 8) -> contour shade 0
+proSamples[2][3] = { mat: "stone", y: 74, water: false };
+proSamples[3][3] = { mat: "grass", y: 70, water: false }; // direct-south overhang dn=-4 -> shade >= 2
+proSamples[2][4] = { mat: "wood_oak", y: 75, water: false };
+proSamples[3][5] = { mat: "sand", y: 71, water: true, depth: 2 }; // NW bridge c1 is +4 -> darkened water idx 3
+const proRes = ME.paintRei2D(proSamples, 1);
+ok(proRes.grid[1][1][1] === MA.tileFor("grass", 0) &&
+   proRes.grid[3][3][1].charCodeAt(0) - MA.MAT_BASE.grass >= 2 &&
+   proRes.grid[3][5][1] === MA.WATER_TILES[3],
+  "Rei 2D Pro renders 8-block topographic contours, direct-south overhang shadow & NW cast shadow on water");
 
 // 0-read live engine swap in hudTick (Surface mode avoids auto-view overhead probe)
 quietCfg.mapView = 1;

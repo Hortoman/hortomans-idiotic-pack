@@ -5,7 +5,7 @@ import { nearbyMobs, drawMobIcons, countHostiles } from "./mobs.js";
 import { tileFor, RADAR } from "./map_atlas.js";
 
 import { samplePlane, planeReader, resetPlanes, forgetPlane, invalidatePlanes } from "./map_work.js";
-import { tileCell } from "./map_relief.js";
+import { tileCell, liftAt } from "./map_relief.js";
 import { resolveSurfaceEngine, paintSurface } from "./map_engines.js";
 
 // True-color 10x16 Rei-style tile glyphs in QoL_RP/font/glyph_E2.png (U+E200..U+E2FF).
@@ -408,9 +408,10 @@ function putMarker(grid, half, halfRows, px, pz, x, z, ch, clamp, shapeArg = "ci
   let dx = (Math.floor(x) - px) / zoom, dz = (Math.floor(z) - pz) / zoom;
   const col = (snap(x, zoom) - px) / zoom;
   const row = (snap(z, zoom) - pz) / zoom;
-  if (lifts?.[row + halfRows]?.[col + half] != null) {
+  const li = liftAt(lifts, row + halfRows, col + half, grid[0]?.length ?? 0);
+  if (li != null) {
     dx = col;
-    dz = row - lifts[row + halfRows][col + half];
+    dz = row - li;
   }
   if (!insideShape(dx, dz, half, halfRows, shape)) {
     if (!clamp) return;
@@ -690,7 +691,7 @@ export function renderMapHud(player, cfg, view, shape = "circle", others, needCo
       if (!isPlayer && Math.abs(l.y - py) > 24 + zoom * 4) return null;
       const cx = (snap(l.x, zoom) - px) / zoom + hc;
       let cz = (snap(l.z, zoom) - pz) / zoom + hr;
-      const li = lifts[Math.round(cz)]?.[Math.round(cx)];
+      const li = liftAt(lifts, Math.round(cz), Math.round(cx), cols);
       if (li != null) cz -= li;
       return [cx, cz];
     }, {

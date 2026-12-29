@@ -63,6 +63,12 @@ export const FACES = {
   canopy: ["\uE2F8", "\uE2F9"],
 };
 
+export const DIORAMA = {
+  waterfall: "\uE2FD",
+  lavafall: "\uE2FE",
+  trunk: "\uE2FF",
+};
+
 export const RADAR = {
   hostile: "\uE2B0",
   creeper: "\uE2B1",

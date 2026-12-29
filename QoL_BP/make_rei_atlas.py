@@ -610,7 +610,75 @@ def build_atlas_and_js():
         put_tile(atlas, cur, r_tiles[ek])
         radar[ek] = cur
         cur += 1
-    assert cur == 0xE2FD and cur <= 0xE300, f"Unexpected next slot: {hex(cur)}"
+
+    # 9. Final 3 Diorama 2.5D vertical facade tiles (0xE2FD..0xE2FF)
+    diorama = {}
+    # 0xE2FD: Waterfall vertical cascade
+    wf = Image.new("RGBA", (16, 16), TRANS)
+    wpx = wf.load()
+    for y in range(GH):
+        for x in range(GW):
+            streak = 1.0 if x in (1, 2, 5, 8) else (0.55 if x in (3, 6) else 0.0)
+            wave = math.sin(y * 0.85 + x * 1.3) * 0.5 + 0.5
+            if y <= 1:
+                r, g, b = (198, 244, 255) if (x + y) % 2 == 0 else (120, 220, 248)
+            elif y >= 13:
+                r, g, b = (228, 250, 255) if (x + y) % 2 == 0 else (142, 228, 250)
+            elif streak > 0.8 and wave > 0.35:
+                r, g, b = (212, 246, 255)
+            elif streak > 0.4:
+                r, g, b = (78, 186, 238)
+            else:
+                h = _hash(x, y, 951)
+                r, g, b = clamp_rgb(38 + h * 26, 128 + h * 42, 208 + h * 24)
+            wpx[x, y] = (r, g, b, 255)
+    put_tile(atlas, cur, wf)
+    diorama["waterfall"] = cur
+    cur += 1
+
+    # 0xE2FE: Lavafall vertical molten cascade
+    lf = Image.new("RGBA", (16, 16), TRANS)
+    lpx = lf.load()
+    for y in range(GH):
+        for x in range(GW):
+            wave = math.sin(y * 0.7 + x * 1.1) * 0.5 + 0.5
+            if x in (3, 4, 5) and wave > 0.25:
+                r, g, b = (255, 224, 82) if (x == 4 and wave > 0.55) else (252, 148, 28)
+            elif x in (1, 7, 8) and wave > 0.45:
+                r, g, b = (242, 92, 22)
+            else:
+                h = _hash(x, y, 952)
+                r, g, b = clamp_rgb(156 + h * 48, 36 + h * 28, 14 + h * 12)
+            if y >= 14:
+                r, g, b = clamp_rgb(r * 1.15, g * 1.2 + 24, b + 8)
+            lpx[x, y] = (r, g, b, 255)
+    put_tile(atlas, cur, lf)
+    diorama["lavafall"] = cur
+    cur += 1
+
+    # 0xE2FF: Neutral canopy-shadow overhang + vertical bark trunk + shaded undergrowth
+    tr = Image.new("RGBA", (16, 16), TRANS)
+    tpx = tr.load()
+    for y in range(GH):
+        for x in range(GW):
+            h = _hash(x, y, 953)
+            if y <= 3 or (y == 4 and x in (0, 1, 2, 7, 8, 9)) or (y == 5 and x in (0, 9)):
+                r, g, b = clamp_rgb(28 + h * 14, 38 + h * 18, 34 + h * 14)
+            elif 3 <= x <= 6:
+                bark = (126, 86, 50) if x == 4 else ((102, 66, 36) if x == 5 else (74, 46, 26))
+                r, g, b = clamp_rgb(bark[0] + (h - 0.5) * 18, bark[1] + (h - 0.5) * 14, bark[2] + (h - 0.5) * 10)
+                if y == 4:
+                    r, g, b = clamp_rgb(r * 0.72, g * 0.72, b * 0.72)
+                elif y >= 14:
+                    r, g, b = clamp_rgb(r * 0.62, g * 0.62, b * 0.62)
+            else:
+                r, g, b = clamp_rgb(30 + h * 12, 46 + h * 16, 28 + h * 10)
+            tpx[x, y] = (r, g, b, 255)
+    put_tile(atlas, cur, tr)
+    diorama["trunk"] = cur
+    cur += 1
+
+    assert cur == 0xE300, f"Expected full 256-slot atlas (0xE300), got {hex(cur)}"
     assert all(atlas.getpixel((x, y))[3] == 0 for x in range(256) for y in range(256) if x % 16 >= 10)
 
     # Save glyph_E2.png
@@ -637,6 +705,10 @@ def build_atlas_and_js():
         "",
         "export const FACES = {",
         *[f'  {k}: ["\\u{a:04X}", "\\u{b:04X}"],' for k, (a, b) in faces.items()],
+        "};",
+        "",
+        "export const DIORAMA = {",
+        *[f'  {k}: "\\u{v:04X}",' for k, v in diorama.items()],
         "};",
         "",
         "export const RADAR = {",
@@ -1150,7 +1222,7 @@ console.log(JSON.stringify(result.grid.map(row => row.map(cell => cell[1].charCo
     panel(3, "04    Crouch side slice", "Forward  <    ·    Y 42    ·    >  Back", g3, arrow=False)
 
     cd.line((48, 1096, 1032, 1096), fill=(56, 76, 96))
-    cd.text((48, 1128), "glyph_E2.png    /    253 of 256 tiles", fill=WHITE, font=font(18, True), anchor="lm")
+    cd.text((48, 1128), "glyph_E2.png    /    256 of 256 tiles", fill=WHITE, font=font(18, True), anchor="lm")
     cd.text((1032, 1128), "10 × 16 INK    ·    6 CLEAR COLUMNS", fill=dim, font=font(14, True), anchor="rm")
     for i in range(256):
         x, y = 60 + (i % 64) * 15, 1158 + (i // 64) * 20
@@ -1319,7 +1391,7 @@ def main():
         build_frames_and_arrows()
     build_preview(*out[:1], *out[1:])
     build_zoom_fullmap_preview(out[0], out[3])
-    print(f"Generated glyph_E2.png ({len(MATERIALS)} materials x 4 shades + 8 water + 10 radar + 2 edge + 2x2 boss/mega + Terraria scanner + 7x3 ores + 12 faces + corner; 253/256 slots), frames (white/brass/cyan x circ/hex/sq/huge), arrows, 16 compass frames, map_atlas.js & previews.")
+    print(f"Generated glyph_E2.png ({len(MATERIALS)} materials x 4 shades + 8 water + 10 radar + 2 edge + 2x2 boss/mega + Terraria scanner + 7x3 ores + 12 faces + corner + 3 diorama; 256/256 slots), frames (white/brass/cyan x circ/hex/sq/huge), arrows, 16 compass frames, map_atlas.js & previews.")
 
 
 if __name__ == "__main__":
