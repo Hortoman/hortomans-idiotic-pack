@@ -5,7 +5,7 @@ import { nearbyMobs, drawMobIcons, countHostiles } from "./mobs.js";
 import { tileFor, RADAR } from "./map_atlas.js";
 
 import { samplePlane, planeReader, resetPlanes, forgetPlane, invalidatePlanes } from "./map_work.js";
-import { tileCell, liftAt } from "./map_relief.js";
+import { tileCell, liftAt, lookOf, overlay, setCell } from "./map_relief.js";
 import { resolveSurfaceEngine, paintSurface } from "./map_engines.js";
 
 // True-color 10x16 Rei-style tile glyphs in QoL_RP/font/glyph_E2.png (U+E200..U+E2FF).
@@ -94,108 +94,193 @@ export function waterShade(depth) {
   return depth <= 2 ? "§b" : depth <= 4 ? "§s" : depth <= 7 ? "§9" : "§1";
 }
 
+const PLANT = /^(short_grass|tall_grass|tallgrass|fern|large_fern|deadbush)$/;
 function isSkippableTop(typeId) {
   const short = String(typeId ?? "").replace("minecraft:", "");
-  return isPassThrough(typeId) || TRANSPARENT_TOP.test(short) ||
-    /^(short_grass|tall_grass|tallgrass|fern|large_fern|deadbush)$/.test(short);
+  return isPassThrough(typeId) || TRANSPARENT_TOP.test(short) || PLANT.test(short);
 }
 
-function isWaterBlock(b) {
-  return !!b && ((b.isLiquid && !/lava/.test(b.typeId)) || /kelp|seagrass|bubble_column/.test(b.typeId));
-}
-
-function surface(dim, x, z) {
-  try {
-    let b = dim.getTopmostBlock({ x, z });
-    if (!b) return null;
-    let by = b.y ?? b.location?.y;
-    if (b.isAir || isSkippableTop(b.typeId)) {
-      const minY = dim.heightRange?.min ?? -64;
-      const floor = Math.max(minY, by - 32);
-      if (by <= floor) return null;
-      const first = dim.getBlock({ x, y: by - 1, z });
-      if (!first) return null;
-      b = first;
-      by--;
-      if (b.isAir || isSkippableTop(b.typeId)) {
-        while (by > floor) {
-          const nextY = Math.max(floor, by - 2);
-          const probe = dim.getBlock({ x, y: nextY, z });
-          if (!probe) return null;
-          if (!probe.isAir && !isSkippableTop(probe.typeId)) {
-            if (nextY + 1 < by) {
-              const above = dim.getBlock({ x, y: nextY + 1, z });
-              if (above && !above.isAir && !isSkippableTop(above.typeId)) {
-                b = above;
-                by = nextY + 1;
-                break;
-              }
-            }
-            b = probe;
-            by = nextY;
-            break;
-          }
-          b = probe;
-          by = nextY;
-        }
-      }
-      if (b.isAir || isSkippableTop(b.typeId)) return null;
-    }
-    let top;
-    const liquidAt = (y) => {
-      if (y >= (dim.heightRange?.max ?? 320)) return false;
-      try {
-        const t = dim.getBlock({ x, y, z });
-        if (!t?.isLiquid && !isWaterBlock(t)) return false;
-        top = t;
-        return true;
-      } catch { return false; }
+// One native read (typeId) decides everything the surface probe asks about a block.
+const OPEN = 0, SOLID = 1, WATER = 2, LAVA = 3;
+const kinds = new Map();
+function kindOf(id) {
+  let k = kinds.get(id);
+  if (!k) {
+    const short = String(id ?? "").replace("minecraft:", "");
+    const mat = materialOf(id);
+    k = {
+      k: /^(air|cave_air|void_air)$/.test(short) || isSkippableTop(id) ? OPEN : /lava/.test(short) ? LAVA :
+        /^(flowing_)?water$|kelp|seagrass|bubble_column/.test(short) ? WATER : SOLID,
+      mat,
+      look: lookOf(mat),
+      leaves: /leaves/.test(short),
+      // Something that lies on the ground and has a colour of its own on the map (snow, moss, dyed carpet, bushes).
+      cover: MAT_RULES.some((r) => r[0].test(short)),
+      wet: /coral|sea_pickle/.test(short),
     };
-    if (b.isLiquid || isWaterBlock(b)) {
-      if (/lava/.test(b.typeId)) return { id: b.typeId, y: by, depth: 1, water: false };
-      let depth = 1;
-      for (let dy = 1; dy < 8; dy++) {
-        try {
-          const under = dim.getBlock({ x, y: by - dy, z });
-          if (isWaterBlock(under)) depth++;
-          else break;
-        } catch { break; }
+    kinds.set(id, k);
+  }
+  return k;
+}
+const readKind = (rd, x, y, z) => {
+  const b = rd.at(x, y, z);
+  if (!b) throw UNLOADED;
+  return kindOf(b.typeId);
+};
+const UNLOADED = new Error("unloaded");
+
+const record = (k, y, depth, water) => ({ y, mat: k.mat, look: k.look, depth, water, tick: system.currentTick });
+
+// The liquid that starts at `lo` and stands on `ground`: find its top in O(log depth) reads.
+function liquid(rd, x, z, lo, k, ground) {
+  const wet = (y) => {
+    if (y >= rd.max) return false;
+    const n = readKind(rd, x, y, z);
+    if (n.k !== WATER && n.k !== LAVA) return false;
+    k = n;
+    return true;
+  };
+  let stride = 1, hi = lo + 1;
+  while (stride < 512 && wet(hi)) { lo = hi; stride *= 2; hi = lo + stride; }
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (wet(mid)) lo = mid; else hi = mid;
+  }
+  return record(k, lo, lo - ground, k.k === WATER);
+}
+
+// What you see looking down at solid ground: the block on top of it decides. `up` spares a read when it is known.
+function onGround(rd, x, y, z, ground, up) {
+  if (!up) {
+    if (y + 1 >= rd.max) return record(ground, y, 1, false);
+    up = readKind(rd, x, y + 1, z);
+  }
+  if (up.k === WATER || up.k === LAVA) return liquid(rd, x, z, y + 1, up, y);
+  if (up.wet && y + 2 < rd.max) {
+    const over = readKind(rd, x, y + 2, z);
+    if (over.k === WATER) return liquid(rd, x, z, y + 2, over, y);
+  }
+  if (up.k === SOLID && up.cover) return up.leaves ? record(up, y + 1, 1, false) : record(up, y, 1, false);
+  return record(ground, y, 1, false);
+}
+
+// A block met on the way down that is itself the visible surface. `bed` is the solid floor below it, when known.
+function hit(rd, x, y, z, k, bed) {
+  if (k.k !== WATER) return record(k, y, 1, false);
+  if (bed !== undefined) return record(k, y, Math.min(8, y - bed), true);
+  let depth = 1;
+  while (depth < 8 && y - depth >= rd.min && readKind(rd, x, y - depth, z).k === WATER) depth++;
+  return record(k, y, depth, true);
+}
+
+const PANES = 3, REACH = 32;
+
+// Measured on Bedrock 1.26.71: getTopmostBlock returns glass and ice but skips water, lava, leaves, plants, snow layers
+// and carpet, so the block above its answer must always be read. An unloaded column gives a block that throws.
+function surface(rd, x, z) {
+  const b = rd.top(x, z);
+  if (!b) return null;
+  let y = b.y ?? b.location?.y;
+  let k = kindOf(b.typeId);
+  if (k.k === SOLID) return onGround(rd, x, y, z, k);
+  if (k.k !== OPEN) return hit(rd, x, y, z, k);
+  // Glass at the bottom of the sea is under water, not a window to look through.
+  if (y + 1 < rd.max) {
+    const up = readKind(rd, x, y + 1, z);
+    if (up.k === WATER) return liquid(rd, x, z, y + 1, up, y);
+  }
+  // Ask for the next solid below the pane. An engine that ignores the start height answers the same block again.
+  let floor = null, bed;
+  for (let n = 0; n < PANES; n++) {
+    const next = rd.top(x, z, y - 1);
+    const ny = next ? next.y ?? next.location?.y : undefined;
+    if (ny === undefined || ny >= y) break;
+    const nk = kindOf(next.typeId);
+    if (nk.k !== OPEN) { floor = nk; bed = ny; break; }
+    y = ny;
+  }
+  // Nothing solid lies between the pane and that floor: every second block is enough to find canopies and water.
+  const low = floor ? bed + 2 : Math.max(rd.min, y - REACH);
+  for (let last = y, probe = y - 1; probe >= low;) {
+    k = readKind(rd, x, probe, z);
+    if (k.k !== OPEN) {
+      if (probe + 1 < last) {
+        const above = readKind(rd, x, probe + 1, z);
+        if (above.k !== OPEN) return hit(rd, x, probe + 1, z, above, bed);
       }
-      return { id: b.typeId, y: by, depth, water: true };
+      if (floor && k.k === SOLID && !k.leaves) break;
+      return hit(rd, x, probe, z, k, bed);
     }
-    if (!liquidAt(by + 1)) return { id: b.typeId, y: by, water: false };
-    let lo = by + 1;
-    let stride = 1;
-    let hi = lo + stride;
-    while (stride < 512 && liquidAt(hi)) { lo = hi; stride *= 2; hi = lo + stride; }
-    while (hi - lo > 1) {
-      const mid = (lo + hi) >> 1;
-      if (liquidAt(mid)) lo = mid; else hi = mid;
-    }
-    // The last successful probe is exactly lo; do not read it twice.
-    const water = isWaterBlock(top);
-    return { id: top.typeId, y: lo, depth: lo - by, water };
-  } catch { return null; }
+    if (probe === low) break;
+    last = probe;
+    probe = Math.max(low, probe - 2);
+  }
+  return floor ? onGround(rd, x, bed, z, floor, bed + 1 === y ? kindOf("minecraft:air") : undefined) : null;
 }
 
 // ---- Incremental surface cache (cap 20000, evict oldest 2000, TTL 600 ticks / 30s; live edits invalidate immediately)
 const CACHE_CAP = 20000;
 const CACHE_EVICT = 2000;
 const CACHE_TTL = 600;
+const GATE_TICKS = 12;
 
-const surfaceCache = new Map();
+// Per dimension: columns by numeric key, and chunks that were not loaded a moment ago. Records are immutable and shared.
+const surfaces = new Map();
+let cached = 0, revision = 0;
+const columnKey = (x, z) => (x + 0x2000000) * 0x4000000 + (z + 0x2000000);
 
-function cacheKey(dimId, x, z) {
-  return `${dimId}|${x},${z}`;
+function surfaceOf(dimId) {
+  let s = surfaces.get(dimId);
+  if (!s) surfaces.set(dimId, s = { cells: new Map(), gate: new Map() });
+  return s;
 }
 
+function dropColumn(cells, key) {
+  if (cells.delete(key)) { cached--; revision++; }
+}
+
+function evict() {
+  let n = 0;
+  for (const s of surfaces.values()) for (const k of s.cells.keys()) {
+    dropColumn(s.cells, k);
+    if (++n >= CACHE_EVICT) return;
+  }
+}
+
+function probeSurface(store, rd, x, z) {
+  const chunk = columnKey(x >> 4, z >> 4), tick = system.currentTick;
+  const gate = store.gate;
+  if (gate.size && gate.get(chunk) > tick) return null;
+  let value = null;
+  // Loading is per chunk: after one refusal, do not make the engine throw for its other 255 columns.
+  try { value = surface(rd, x, z); }
+  catch {
+    if (gate.size > 512) gate.clear();
+    gate.set(chunk, tick + GATE_TICKS);
+  }
+  const key = columnKey(x, z), cells = store.cells;
+  // Re-insert so eviction follows the last reading, not the first.
+  dropColumn(cells, key);
+  if (value) {
+    if (cached >= CACHE_CAP) evict();
+    cells.set(key, value);
+    cached++;
+    revision++;
+  }
+  return value;
+}
+
+const sameSurface = (a, b) => a.y === b.y && a.mat === b.mat && a.water === b.water && a.depth === b.depth;
+
 function invalidateColumn(dimId, x, z) {
+  const cells = surfaces.get(dimId)?.cells;
   for (let dx = -1; dx <= 1; dx++) {
     for (let dz = -1; dz <= 1; dz++) {
-      surfaceCache.delete(cacheKey(dimId, x + dx, z + dz));
+      if (cells) dropColumn(cells, columnKey(x + dx, z + dz));
       invalidatePlanes(dimId, x + dx, z + dz);
     }
   }
+  for (const st of ugState.values()) if (st.dim === dimId && st.px === x && st.pz === z) st.at = -COVER_TICKS;
 }
 
 export function initMap() {
@@ -208,67 +293,73 @@ export function initMap() {
   };
   world.afterEvents?.playerBreakBlock?.subscribe?.(onBlock);
   world.afterEvents?.playerPlaceBlock?.subscribe?.(onBlock);
+  world.afterEvents?.blockExplode?.subscribe?.(onBlock);
 }
 
 export function mapCacheSize() {
-  return surfaceCache.size;
+  return cached;
 }
 
 export function mapClearCache() {
-  surfaceCache.clear();
+  surfaces.clear();
+  cached = 0;
+  revision++;
   resetPlanes();
 }
 
-function storeSurface(key, cell) {
-  if (surfaceCache.size >= CACHE_CAP && !surfaceCache.has(key)) {
-    let n = 0;
-    for (const k of surfaceCache.keys()) {
-      surfaceCache.delete(k);
-      if (++n >= CACHE_EVICT) break;
-    }
-  }
-  surfaceCache.set(key, cell);
-}
-
-function floorAt(dim, x, y, z) {
+function floorAt(rd, x, y, z) {
   // Start at feet, not the roof. Clamp at dimension limits before probing.
-  const hi = Math.min(y, (dim.heightRange?.max ?? 128) - 1);
-  const lo = Math.max(y - 12, dim.heightRange?.min ?? 0);
-  for (let by = hi; by >= lo; by--) {
-    try {
-      const b = dim.getBlock({ x, y: by, z });
-      if (!b) return null;
-      if (!b.isAir && !isSkippableTop(b.typeId)) return { id: b.typeId, y: by, water: isWaterBlock(b), depth: 1 };
-    } catch { return null; }
-  }
+  const hi = Math.min(y, rd.max - 1);
+  const lo = Math.max(y - 12, rd.min);
+  try {
+    for (let by = hi; by >= lo; by--) {
+      const k = readKind(rd, x, by, z);
+      if (k.k !== OPEN) return record(k, by, 1, k.k === WATER);
+    }
+  } catch {}
   return null;
 }
 
 const TREE = /leaves|_log$|_wood$|^log$|^log2$|_stem$|_hyphae$|vine|azalea|mangrove|bamboo|cactus|^kelp|seagrass|fungus|wart_block|shroomlight|^(short_|tall_)?grass$|^tallgrass$|^large_fern$|^fern$|^short_dry_grass$|^tall_dry_grass$|bush|flower|sapling|lily|cocoa|snow_layer|^web$|^cobweb$/;
 const ugState = new Map();
-const DWELL = 20;
+const DWELL = 20, COVER_TICKS = 20;
+
+const covers = (b) => !!b && !b.isAir && !b.isLiquid && !isSkippableTop(b.typeId) && !TREE.test(b.typeId.replace("minecraft:", ""));
+
+function overhead(player, dim, st, px, py, pz) {
+  try {
+    const rd = planeReader(player.id, dim);
+    const maxY = Math.min(py + 32, rd.max - 1);
+    // The ceiling that covered you a block ago usually still does.
+    if (st.roof >= py + 2 && st.roof <= maxY && covers(rd.at(px, st.roof, pz))) return true;
+    // Nothing solid stands above the topmost block, whatever the engine chose to skip.
+    const top = rd.top(px, pz);
+    if (!top) return false;
+    const end = Math.min(maxY, top.y ?? top.location?.y ?? maxY);
+    if (end < py + 2) return false;
+    // Under glass the map already looked down this column: nothing above what it found can be a roof.
+    const known = surfaces.get(dim.id)?.cells.get(columnKey(px, pz));
+    if (known && system.currentTick - known.tick < CACHE_TTL && known.y < py + 2) return false;
+    for (let y = py + 2; y <= end; y++) if (covers(rd.at(px, y, pz))) { st.roof = y; return true; }
+  } catch {}
+  return false;
+}
 
 function isUnderground(player) {
-  const dim = player.dimension;
-  if (dim.id === "minecraft:nether") { ugState.delete(player.id); return true; }
-  const px = Math.floor(player.location.x);
-  const py = Math.floor(player.location.y);
-  const pz = Math.floor(player.location.z);
-  let covered = false;
-  try {
-    const reader = planeReader(player.id, dim);
-    const maxY = Math.min(py + 32, (dim.heightRange?.max ?? 320) - 1);
-    for (let y = py + 2; y <= maxY && !covered; y++) {
-      const b = reader.getBlock({ x: px, y, z: pz });
-      if (b && !b.isAir && !b.isLiquid && !isSkippableTop(b.typeId) && !TREE.test(b.typeId.replace("minecraft:", ""))) covered = true;
-    }
-  } catch {}
+  const dim = player.dimension, dimId = dim.id;
+  if (dimId === "minecraft:nether") { ugState.delete(player.id); return true; }
+  const loc = player.location;
+  const px = Math.floor(loc.x), py = Math.floor(loc.y), pz = Math.floor(loc.z);
   const now = system.currentTick;
-  const st = ugState.get(player.id);
-  if (!st || st.dim !== dim.id) {
-    ugState.set(player.id, { dim: dim.id, on: covered, cand: covered, since: now });
-    return covered;
+  let st = ugState.get(player.id);
+  const fresh = !st || st.dim !== dimId;
+  if (fresh) ugState.set(player.id, st = { dim: dimId, on: false, cand: false, since: now, px, py, pz, at: -COVER_TICKS, roof: -Infinity, covered: false });
+  if (st.px !== px || st.py !== py || st.pz !== pz || now - st.at >= COVER_TICKS) {
+    st.covered = overhead(player, dim, st, px, py, pz);
+    st.px = px; st.py = py; st.pz = pz; st.at = now;
   }
+  const covered = st.covered;
+  if (fresh) { st.on = st.cand = covered; return covered; }
   if (covered === st.on) st.cand = covered;
   else if (st.cand !== covered) { st.cand = covered; st.since = now; }
   else if (now - st.since >= DWELL) { st.on = covered; }
@@ -306,21 +397,31 @@ export function arrowIndex(player) {
 
 // Emits zero § codes for pre-colored E2 glyphs (col === null || col === ""), preserves § codes for legacy callers.
 export function gridToText(grid) {
-  return grid.map((row) => {
-    let start = 0;
-    let end = row.length - 1;
-    while (start <= end && !row[start][1]) start++;
-    while (end >= start && !row[end][1]) end--;
-    let out = "";
-    let last = "";
-    for (let i = start; i <= end; i++) {
-      const [col, ch] = row[i];
-      if (!ch) continue;
-      if (col && col !== last) { out += col; last = col; }
-      out += ch;
-    }
-    return out;
-  }).join("\n");
+  const { base, text } = grid;
+  let out = "";
+  for (let r = 0; r < grid.length; r++) {
+    if (r) out += "\n";
+    // A row no icon touched is the same row as last frame.
+    out += base && grid[r] === base[r] ? (text[r] ??= rowText(base[r])) : rowText(grid[r]);
+  }
+  return out;
+}
+
+function rowText(row) {
+  let start = 0;
+  let end = row.length - 1;
+  while (start <= end && !row[start][1]) start++;
+  while (end >= start && !row[end][1]) end--;
+  let out = "";
+  let last = "";
+  for (let i = start; i <= end; i++) {
+    const cell = row[i], ch = cell[1];
+    if (!ch) continue;
+    const col = cell[0];
+    if (col && col !== last) { out += col; last = col; }
+    out += ch;
+  }
+  return out;
 }
 
 // Unified shape geometry for Round ("circle"), Flat-top Hexagon ("hex"), and Square ("square").
@@ -388,7 +489,8 @@ export function maskShape(grid, shape = "circle") {
   const blank = tileCell("");
   for (let r = 0; r < rows; r++) {
     const n = widths[r];
-    if (n) grid[r].fill(blank, 0, n).fill(blank, cols - n);
+    // The base picture is masked once, before it is kept.
+    if (n && !(grid.base && grid[r] === grid.base[r])) grid[r].fill(blank, 0, n).fill(blank, cols - n);
   }
   return grid;
 }
@@ -408,10 +510,10 @@ function putMarker(grid, half, halfRows, px, pz, x, z, ch, clamp, shapeArg = "ci
   let dx = (Math.floor(x) - px) / zoom, dz = (Math.floor(z) - pz) / zoom;
   const col = (snap(x, zoom) - px) / zoom;
   const row = (snap(z, zoom) - pz) / zoom;
-  const li = liftAt(lifts, row + halfRows, col + half, grid[0]?.length ?? 0);
-  if (li != null) {
+  // On the map, stand on the cell that covers the block, like terrain and mobs do. Off the map, keep the exact bearing.
+  if (Math.abs(col) <= half && Math.abs(row) <= halfRows) {
     dx = col;
-    dz = row - li;
+    dz = row - (liftAt(lifts, row + halfRows, col + half, grid[0]?.length ?? 0) ?? 0);
   }
   if (!insideShape(dx, dz, half, halfRows, shape)) {
     if (!clamp) return;
@@ -426,8 +528,8 @@ function putMarker(grid, half, halfRows, px, pz, x, z, ch, clamp, shapeArg = "ci
     r = Math.min(maxR, Math.max(0, r));
   }
   if (reserved && Math.hypot(c - half, r - halfRows) < reserved.radius) return;
-  grid[r][c] = [null, ch];
-  reserved?.cells.add(r * grid[0].length + c);
+  setCell(grid, r, c, tileCell(ch));
+  reserved?.cells.push(r * grid[0].length + c);
 }
 
 export function frame(header, grid, footer) {
@@ -457,13 +559,13 @@ function stampEdgeAim(grid, half, player, halfRows, shapeArg) {
   const [ex, ez] = clampToShape(dx * far, dz * far, half, halfRows, shape, 0.55);
   const c = Math.min((grid[0]?.length ?? 1) - 1, Math.max(0, Math.round(half + ex)));
   const r = Math.min(grid.length - 1, Math.max(0, Math.round(halfRows + ez)));
-  grid[r][c] = [null, RADAR.aim];
+  setCell(grid, r, c, tileCell(RADAR.aim));
 }
 
 export function stampPlayer(grid, half, player, mode = 2, halfRows = half, shape = "circle") {
   if (mode <= 0) return;
   if (mode === 1) {
-    if (grid[halfRows]?.[half]) grid[halfRows][half] = [null, GLYPH_CROSS];
+    if (grid[halfRows]?.[half]) setCell(grid, halfRows, half, tileCell(GLYPH_CROSS));
   } else if (mode >= 3) {
     stampEdgeAim(grid, half, player, halfRows, shape);
   }
@@ -475,68 +577,56 @@ export function projectionMode(cfg, giant = false, dimId = "") {
 
 function terrainFrame(dim, py, cols, rows, px, pz, z, engineArg, id, shape = "square") {
   const hc = cols >> 1, hr = rows >> 1;
-  const fhc = (cols - 1) / 2, fhr = (rows - 1) / 2;
-  const nether = dim.id === "minecraft:nether";
+  const dimId = dim.id;
+  const nether = dimId === "minecraft:nether";
   const req = typeof engineArg === "string" ? engineArg : (engineArg ? "relief" : "rei2d");
   const engineId = req === "relief" && z <= 2 && !nether ? "relief" : "rei2d";
   const kind = nether ? "floor:" + py : "surface:" + z;
-  const key = ([x, wz]) => cacheKey(dim.id, x, wz);
-  const skip = shape === "square" ? null : (c, r) => !insideShape(c - fhc, r - fhr, fhc, fhr, shape);
-  const job = samplePlane(id, dim, {
-    kind, key: [kind, shape, cols, rows, px, pz, z].join("/"), cols, rows,
-    ttl: nether ? 60 : CACHE_TTL, refresh: 40, skip, shape, stride: z,
-    position: (c, r) => [px + (c - hc) * z, pz + (r - hr) * z],
-    lookup: nether ? null : pos => {
-      const hit = surfaceCache.get(key(pos));
-      return hit && { ...hit };
-    },
-    cache: nether ? null : (pos, cell) => storeSurface(key(pos), { ...cell }),
-    // One staggered secondary probe per wide cell, after the base image.
-    // Read through the canonical cache; never bake a stride-specific choice into it.
-    detail: nether || z === 1 ? null : (reader, s, x, wz) => {
-      if (!s || x === px && wz === pz) return;
-      const d = 1 + Math.abs((x + wz) / z | 0) % (z - 1);
-      const offset = d > z / 2 ? d - z : d;
-      const k = cacheKey(dim.id, x + offset, wz + offset);
-      const cached = surfaceCache.get(k);
-      if (cached && system.currentTick - cached.tick < CACHE_TTL) return;
-      const value = surface(reader, x + offset, wz + offset);
-      if (value) value.mat = materialOf(value.id);
-      storeSurface(k, { value, tick: system.currentTick });
-    },
-    read: (reader, x, wz) => {
-      const s = nether ? floorAt(reader, x, py, wz) : surface(reader, x, wz);
-      if (s) s.mat = materialOf(s.id);
-      return s;
-    },
+  const store = surfaceOf(dimId);
+  const wide = z > 1 && !nether;
+  const job = samplePlane(id, dim, `${kind}/${shape}/${cols}/${rows}/${px}/${pz}`, () => {
+    const fhc = (cols - 1) / 2, fhr = (rows - 1) / 2;
+    return {
+      kind, cols, rows, shape, stride: z, x0: px - hc * z, z0: pz - hr * z,
+      ttl: nether ? 60 : CACHE_TTL, refresh: 40,
+      skip: shape === "square" ? null : (c, r) => !insideShape(c - fhc, r - fhr, fhc, fhr, shape),
+      same: sameSurface,
+      lookup: nether ? null : (x, wz) => store.cells.get(columnKey(x, wz)),
+      read: nether ? (rd, x, wz) => floorAt(rd, x, py, wz) : (rd, x, wz) => probeSurface(store, rd, x, wz),
+      // One staggered secondary probe per wide cell, after the base image.
+      // Read through the canonical cache; never bake a stride-specific choice into it.
+      detail: wide ? (rd, s, x, wz) => {
+        if (!s || x === px && wz === pz) return;
+        const d = 1 + Math.abs((x + wz) / z | 0) % (z - 1);
+        const off = d > z / 2 ? d - z : d;
+        const known = store.cells.get(columnKey(x + off, wz + off));
+        if (!known || system.currentTick - known.tick >= CACHE_TTL) probeSurface(store, rd, x + off, wz + off);
+      } : null,
+    };
   });
-  // Wide cells consult neighboring cache entries that can change independently.
-  // At 1x, only this job can change the terrain; overlay into fresh rows.
-  if (z === 1 && job.base?.engine === engineId) {
-    return { grid: job.base.grid.map(row => row.slice()), lifts: job.base.lifts };
-  }
-  const samples = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => {
-    const i = r * cols + c;
-    const s = job.cells[i]?.value;
-    if (z === 1 || nether || !s || c === hc && r === hr || s.mat === "path" || s.mat.startsWith("wood")) return s;
+  // Wide cells consult neighboring cache entries that can change independently of this job.
+  const base = job.base;
+  if (base && base.engine === engineId && (!wide || base.revision === revision)) return base;
+  const samples = wide ? job.values.map((s, i) => {
+    if (!s || s.look.keep) return s;
+    const c = i % cols, r = (i - c) / cols;
+    if (c === hc && r === hr) return s;
     const x = px + (c - hc) * z, wz = pz + (r - hr) * z;
     for (let d = 1; d < z; d++) {
       const off = d > z / 2 ? d - z : d;
-      const hit = surfaceCache.get(cacheKey(dim.id, x + off, wz + off));
-      if (!hit?.value || system.currentTick - hit.tick >= CACHE_TTL) continue;
-      const a = hit.value;
+      const a = store.cells.get(columnKey(x + off, wz + off));
+      if (!a || system.currentTick - a.tick >= CACHE_TTL) continue;
       if (a.mat === "path" || s.water && a.mat.startsWith("wood") || !s.water && a.water) return a;
     }
     return s;
-  }));
-  const frame = paintSurface(engineId, samples, { zoom: z, dimId: dim.id });
-  if (z === 1) job.base = { engine: engineId, lifts: frame.lifts, grid: frame.grid.map(row => row.slice()) };
-  return frame;
+  }) : job.values;
+  const { grid, lifts } = paintSurface(engineId, samples, { zoom: z, cols, dimId });
+  return job.base = { engine: engineId, revision, lifts, grid: maskShape(grid, shape), text: [] };
 }
 
 export function terrainGrid(dim, py, cols, rows, px, pz, zoom = 1, raised = false) {
   const z = Math.max(1, Math.min(4, Math.round(Number(zoom) || 1)));
-  return terrainFrame(dim, py, cols, rows, px, pz, z, raised, dim).grid;
+  return overlay(terrainFrame(dim, py, cols, rows, px, pz, z, raised, dim).grid, []);
 }
 
 function dimLabel(dimId) {
@@ -583,9 +673,8 @@ export function radarMobs(player, range, others) {
 }
 
 export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector = null, others) {
-  const px = Math.floor(player.location.x);
-  const py = Math.floor(player.location.y);
-  const pz = Math.floor(player.location.z);
+  const at = player.location;
+  const px = Math.floor(at.x), py = Math.floor(at.y), pz = Math.floor(at.z);
   const zoom = /Scanner|Ping|Layer|Slice/.test(modeLabel) ? 1 : Math.max(1, Math.min(4, Math.round(Number(cfg?.mapZoom) || 1)));
   const lines = [];
   if (cfg?.mapCoords !== false) {
@@ -636,10 +725,8 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector 
   return lines.join("\n");
 }
 
-function drawWaypoints(grid, player, cfg, hc, hr, shape, zoom, lifts, reserved) {
+function drawWaypoints(grid, player, cfg, hc, hr, shape, zoom, lifts, reserved, px, pz) {
   const dim = player.dimension;
-  const px = snap(player.location.x, zoom);
-  const pz = snap(player.location.z, zoom);
   if (cfg.mapSpawn) {
     try {
       const sp = player.getSpawnPoint();
@@ -664,20 +751,22 @@ function snap(pos, zoom) {
 
 export function renderMapHud(player, cfg, view, shape = "circle", others, needCount = true) {
   const dim = player.dimension;
-  const py = Math.floor(player.location.y);
+  const at = player.location;
+  const py = Math.floor(at.y);
   const { cols, rows } = view ?? miniView(cfg);
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
   const zoom = Math.max(1, Math.min(4, Math.round(Number(cfg?.mapZoom) || 1)));
-  const px = snap(player.location.x, zoom), pz = snap(player.location.z, zoom);
+  const px = snap(at.x, zoom), pz = snap(at.z, zoom);
   const activeShape = view?.giant ? "square" : resolveShape(shape);
 
   const engine = resolveSurfaceEngine(cfg, dim.id);
-  const { grid, lifts } = terrainFrame(dim, py, cols, rows, px, pz, zoom, engine.id, player.id, activeShape);
+  const { grid: picture, text, lifts } = terrainFrame(dim, py, cols, rows, px, pz, zoom, engine.id, player.id, activeShape);
+  const grid = overlay(picture, text);
   const reserved = {
-    cells: new Set(),
+    cells: [],
     radius: (cfg.mapPointer ?? 2) >= 2 ? 2.6 : cfg.mapPointer === 1 ? 1 : 0,
   };
-  drawWaypoints(grid, player, cfg, hc, hr, activeShape, zoom, lifts, reserved);
+  drawWaypoints(grid, player, cfg, hc, hr, activeShape, zoom, lifts, reserved, px, pz);
   stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape);
 
   const entityStyle = cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1);
@@ -727,15 +816,14 @@ function solidTop(dim, x, z, minY) {
 
 export function areaTop(player, cols, rows, minY) {
   const px = Math.floor(player.location.x), pz = Math.floor(player.location.z);
-  const plane = samplePlane(player.id, player.dimension, {
-    kind: "top", key: ["top", px, pz, cols, rows].join("/"), cols, rows,
-    ttl: 60, refresh: 10, stride: 1,
-    position: (c, r) => [px + c - (cols >> 1), pz + r - (rows >> 1)],
+  const plane = samplePlane(player.id, player.dimension, ["top", px, pz, cols, rows].join("/"), () => ({
+    kind: "top", cols, rows, stride: 1, x0: px - (cols >> 1), z0: pz - (rows >> 1),
+    ttl: 60, refresh: 10,
     read: (reader, x, z) => solidTop(reader, x, z, minY),
-  });
+  }));
   if (!plane.done) return null;
   let top;
-  for (const cell of plane.cells) if (cell?.value != null && (top == null || cell.value > top)) top = cell.value;
+  for (const y of plane.values) if (y != null && (top == null || y > top)) top = y;
   return top;
 }
 

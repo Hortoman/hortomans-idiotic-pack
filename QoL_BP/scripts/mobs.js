@@ -3,6 +3,7 @@
 import { system } from "@minecraft/server";
 import { RADAR } from "./map_atlas.js";
 import { insideShape, clampToShape } from "./map.js";
+import { setCell, tileCell } from "./map_relief.js";
 
 const BODIES = [
   [/^(chicken|rabbit|bat|silverfish|endermite|bee|parrot|cat|ocelot|fox|tadpole|cod|salmon|tropicalfish|pufferfish|axolotl|frog|allay|cave_spider|magma_cube|slime|vex|turtle|armadillo)$/, 1, 1, 1],
@@ -34,8 +35,9 @@ function hostile(e) {
   const id = e?.typeId;
   if (id === "minecraft:player") return false;
   if (id && hostileCache.has(id)) return hostileCache.get(id);
-  let res = false;
-  try { res = !!e.getComponent("minecraft:type_family")?.hasTypeFamily("monster"); } catch { res = false; }
+  let res;
+  // An entity that died this tick throws; that says nothing about its kind, so do not remember it.
+  try { res = !!e.getComponent("minecraft:type_family")?.hasTypeFamily("monster"); } catch { return false; }
   if (id) hostileCache.set(id, res);
   return res;
 }
@@ -44,7 +46,7 @@ export function mobsForget(id) { nearbyCache.delete(id); }
 
 export function countHostiles(mobs) {
   let n = 0;
-  for (const e of mobs) if (hostile(e)) n++;
+  for (const e of mobs) if (e.isValid !== false && hostile(e)) n++;
   return n;
 }
 
@@ -80,6 +82,11 @@ export function spriteOf(e, view = "top") {
   return alongX(e) ? { w: L, h: W, col } : { w: W, h: L, col };
 }
 
+// Presence is sufficient; avoid materializing a native health wrapper.
+function isAlive(e) {
+  try { return !!(e.hasComponent ? e.hasComponent("minecraft:health") : e.getComponent("minecraft:health")); } catch { return false; }
+}
+
 export function nearbyMobs(player, range, max = 48) {
   const dimId = player?.dimension?.id ?? "";
   const tick = system?.currentTick ?? 0;
@@ -90,12 +97,17 @@ export function nearbyMobs(player, range, max = 48) {
   }
   const out = [];
   try {
-    for (const e of player.dimension.getEntities({ location: player.location, maxDistance: range })) {
+    // Nearest first: a crowded Zoo returns far more than `max`, in no useful order.
+    const near = { location: player.location, maxDistance: range, closest: max * 2 };
+    let found = player.dimension.getEntities(near);
+    // Items and orbs count too: a pile of drops can fill the list and hide every mob behind it.
+    if (found.length >= max * 2 && found.filter(isAlive).length < max) {
+      delete near.closest;
+      found = player.dimension.getEntities(near);
+    }
+    for (const e of found) {
       if (e.id === player.id) continue;
-      try {
-        // Presence is sufficient; avoid materializing a native health wrapper.
-        if (!(e.hasComponent ? e.hasComponent("minecraft:health") : e.getComponent("minecraft:health"))) continue;
-      } catch { continue; }
+      if (!isAlive(e)) continue;
       out.push(e);
       if (out.length >= max) break;
     }
@@ -159,6 +171,8 @@ function dotGlyphFor(cls) {
   return RADAR.passive;
 }
 
+let occupied = new Uint8Array(0);
+
 /**
  * Draws pre-colored E2 radar archetype icons (zero § codes) onto `grid`.
  * Supports unified shape masking ("circle" | "hex" | "square") and rim-clamped
@@ -180,6 +194,8 @@ export function drawMobIcons(grid, mobs, place, opts = {}) {
   const list = [];
   const offscreen = [];
   for (const e of mobs) {
+    // The nearby list is reused for two ticks; whatever died in between must not cost the frame.
+    if (e.isValid === false) continue;
     const p = place(e);
     if (!p) continue;
     const evil = hostile(e);
@@ -195,14 +211,16 @@ export function drawMobIcons(grid, mobs, place, opts = {}) {
 
   // Reserve complete footprints, highest priority first. Never tear an emblem
   // in half at the bezel, behind the arrow, under a waypoint or another icon.
-  const occupied = new Set(opts.reserved);
+  if (occupied.length < rows * cols) occupied = new Uint8Array(rows * cols);
+  else occupied.fill(0, 0, rows * cols);
+  if (opts.reserved) for (const i of opts.reserved) occupied[i] = 1;
   const radius = opts.pointer >= 2 ? 2.6 : opts.pointer === 1 ? 1 : 0;
   const free = (r, c) => r >= 0 && c >= 0 && r < rows && c < cols && inside(r, c) &&
     (r - hr) ** 2 + (c - hc) ** 2 >= radius ** 2 &&
-    !occupied.has(r * cols + c) && grid[r][c][1] !== RADAR.aim;
+    !occupied[r * cols + c] && grid[r][c][1] !== RADAR.aim;
   const put = (r, c, glyph) => {
-    grid[r][c] = [null, glyph];
-    occupied.add(r * cols + c);
+    setCell(grid, r, c, tileCell(glyph));
+    occupied[r * cols + c] = 1;
   };
   list.sort((a, b) => b.cls.priority - a.cls.priority || a.d2 - b.d2);
   let count = 0;

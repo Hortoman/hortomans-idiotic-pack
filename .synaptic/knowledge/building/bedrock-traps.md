@@ -46,7 +46,8 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 **World**
 - **A biome of our own appears without experiments** (official server 1.26.71, 2026-12-28), in land nobody has visited. `minecraft:replace_biomes` wants full names, `minecraft:taiga`; one wrong name throws the whole biome away and the log names only the first. A low `noise_frequency_scale` gives big patches. How: [redwood valley](../../../tools/redwood/README.md).
 - A tree bigger than a vanilla one: `structure_template_feature`, five blocks of trunk below the ground, and `block_intersection` with the blocks it may touch, so trees never stand in each other or in water.
-- `getTopmostBlock` does not see leaves.
+- `getTopmostBlock` skips water, lava, leaves, cobweb, carpet, snow layers and short plants; it does return glass, ice and slabs (measured by others on 1.26.71: [wiki](https://github.com/mcbe-dev/wiki/pull/25)). To know what is on the ground, read the block above its answer. Its second argument is the height where the search **starts**, not a floor. In an unloaded column it throws, or gives a block that throws when read. Our test mocks do not copy this unless they say so.
+- Two titles sent in one tick: only the last is drawn.
 - Generated structures do not dig: air leaves the ground. New structures need new chunks. `/locate` does not find them.
 - Scripts can only build in loaded chunks: ticking areas first.
 - A powered iron trapdoor stands upright: shut.
@@ -59,7 +60,7 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 - Avoid `100%sm`, `100%c`, `stack_panel`, and `"toggle"` in `hud_screen.json`; use fixed pixel frames with `clips_children`.
 - `glyph_E1.png` collides with Mojang's E1 HUD range; use `glyph_E2.png` with pixels strictly in `x=0..9` (`10×16`), `x=10..15` `alpha=0`, and `(0,0)/(9,15)` `alpha=255` so auto-trim is deterministic and bleed-free.
 - Title keepalive (`stayDuration: 45`) only needs wire-payload renewal every ~30 ticks; keep bar-only updates (`idiotDirty`) and 2-tick rotation updates off the terrain scan path.
-- In hot script loops, bound cold block reads per tick (`map_work.js`, 640/tick) rather than only throttling cache refreshes, and prefer `hasComponent` over `getComponent` when only presence matters.
+- In hot script loops, bound cold block reads per tick (`map_work.js`: 640/tick for one player, 1280 for all, and a pass stops after 10 ms) rather than only throttling cache refreshes, and prefer `hasComponent` over `getComponent` when only presence matters.
 - `JSON.stringify` emits literal `§` (not `\u00a7`), and `@`-inherited UI keys keep their full `"name@parent"` key name in parsed JSON.
 
 **Style of the code**

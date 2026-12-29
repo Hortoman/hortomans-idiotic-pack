@@ -778,5 +778,130 @@ const z3Menu = globalThis.__shown[0];
 ok(z3Menu?.buttons?.some((b) => b.includes("Engine: 2.5D") && b.includes("2.5D Diorama (Rei 2D at 3x)")),
   "3x Overworld Engine subtitle accurately reports Rei 2D fallback");
 
+// ---------------------------------------------------------------- accuracy against an engine-like getTopmostBlock
+// Measured on Bedrock 1.26.71: skips liquids, leaves, snow layers and carpet, and starts at the second argument.
+{
+  const MW = await import("./scripts/map_work.js");
+  const HUD = await import("./scripts/hud.js");
+  const FX = await import("./scripts/screenfx.js");
+  const SKIPPED = /air$|water|lava|leaves|snow_layer|carpet/;
+  const engineWorld = (id, typeAt) => {
+    const edits = new Map();
+    const block = (x, y, z) => {
+      const typeId = "minecraft:" + (edits.get(`${x},${y},${z}`) ?? typeAt(x, y, z));
+      return { typeId, x, y, z, isAir: typeId === "minecraft:air", isLiquid: /water|lava/.test(typeId), isSolid: !SKIPPED.test(typeId) };
+    };
+    return {
+      id, ents: [], reads: 0, heightRange: { min: -64, max: 320 },
+      getBlock({ x, y, z }) { this.reads++; return block(x, y, z); },
+      getTopmostBlock({ x, z }, from = 130) {
+        this.reads++;
+        for (let y = Math.min(130, from); y >= 40; y--) { const b = block(x, y, z); if (!SKIPPED.test(b.typeId)) return b; }
+        return undefined;
+      },
+      getEntities() { return this.ents; },
+      edit(x, y, z, type) {
+        edits.set(`${x},${y},${z}`, type);
+        globalThis.__fire("after", "playerPlaceBlock", { block: { dimension: this, location: { x, y, z } } });
+      },
+    };
+  };
+  const flat = (x, y) => y < 64 ? "stone" : y === 64 ? "grass_block" : "air";
+  const matOf = (glyph) => Object.keys(MA.MAT_BASE).find((k) => glyph.codePointAt(0) - MA.MAT_BASE[k] >= 0 && glyph.codePointAt(0) - MA.MAT_BASE[k] < 4)
+    ?? (MA.WATER_TILES.includes(glyph) ? "water" : "?");
+  const settle = (id, draw) => {
+    draw();
+    for (let i = 0; i < 100; i++) { system.currentTick++; if (!MW.advancePlane(id)) break; }
+    system.currentTick += 3;
+    return draw();
+  };
+  const topOf = (id, typeAt) => {
+    const world = engineWorld(id, typeAt);
+    return matOf(settle(world, () => M.terrainGrid(world, 65, 1, 1, 0, 0, 1))[0][0][1]);
+  };
+
+  const missed = [];
+  for (let roof = 78; roof <= 85; roof++) for (let floor = 66; floor < roof - 1; floor++) {
+    const got = topOf(`t:floor_${roof}_${floor}`, (x, y) => y === roof ? "glass" : y === floor ? "oak_planks" : flat(x, y));
+    if (got !== "wood_oak") missed.push(roof - floor);
+  }
+  ok(!missed.length, "A one-block floor under glass is found at every distance (missed: " + missed.length + ")");
+  ok(topOf("t:snow", (x, y) => y === 65 ? "snow_layer" : y === 64 ? "dirt" : flat(x, y)) === "snow" &&
+     topOf("t:leaves", (x, y) => y === 65 ? "oak_leaves" : flat(x, y)).startsWith("leaves"),
+    "Snow layers and leaves lying on the ground keep their own colour");
+  ok(topOf("t:sea", (x, y) => y === 60 ? "glass" : y > 60 && y <= 70 ? "water" : y <= 50 ? "stone" : "air") === "water" &&
+     topOf("t:tall", (x, y) => y === 110 ? "glass" : flat(x, y)) === "grass",
+    "Glass on the sea bed stays under water, and a glass roof 46 blocks up still shows the ground");
+
+  const base = { ...CFG.getCfg(mkPlayer("acc_cfg", new World(), 0, 0)), mapView: 1, mapShape: 2, mapPointer: 0, mapSpawn: false, mapEntityStyle: 0, mapContext: false, mapProjection: 1, minimap: true };
+  const cellOf = (text, glyph) => text.split("\n").flatMap((row, r) => [...row].flatMap((g, c) => g === glyph ? [`${r},${c}`] : [])).join(" ");
+  const aligned = [[2, 1], [2, 5], [3, 1], [4, 2]].every(([zoom, at]) => {
+    const world = engineWorld(`t:mark_${zoom}_${at}`, flat);
+    const p = mkPlayer(`mark_${zoom}_${at}`, world, 0.5, 0.5);
+    const cfg = { ...base, mapZoom: zoom };
+    const draw = () => M.renderMapHud(p, cfg, M.MINI[0], "square").gridText;
+    settle(p.id, draw);
+    CFG.setWaypoint(p, { x: at, y: 64, z: at });
+    const mark = cellOf(draw(), MA.RADAR.wp);
+    CFG.setWaypoint(p, null);
+    world.ents.push({ id: "cow", typeId: "minecraft:cow", isValid: true, dimension: world, location: { x: at + 0.5, y: 65, z: at + 0.5 }, hasComponent: () => true, getComponent: () => undefined });
+    cfg.mapEntityStyle = 2;
+    system.currentTick += 5;
+    const mob = cellOf(draw(), MA.RADAR.passive);
+    return mark !== "" && mark === mob;
+  });
+  ok(aligned, "A waypoint and a mob on the same block share one cell at 2x, 3x and 4x");
+
+  const plateau = engineWorld("t:rim", (x, y, z) => y <= (z > 5 ? 74 : 64) ? "stone" : "air");
+  const rimPlayer = mkPlayer("rim", plateau, 0.5, 0.5);
+  const rim = settle("rim", () => M.renderMapHud(rimPlayer, { ...base, mapProjection: 0, mapZoom: 1 }, M.MINI[0], "circle").gridText);
+  ok(!Object.values(MA.FACES).flat().some((face) => rim.split("\n").slice(25).join("").includes(face)),
+    "The round southern rim of flat ground draws no wall");
+
+  const cave = engineWorld("t:cave", (x, y, z) => (x + 2 * z) % 7 === 0 && y > 8 ? "air" : (x * 7 + y * 5 + z * 3) % 41 === 0 ? "iron_ore" : "stone");
+  const climber = mkPlayer("climber", cave, 0.5, 0.5);
+  const scan = () => SN.renderSonarHud(climber, base, system.currentTick, M.MINI[0], "circle", [], false).gridText;
+  climber.location = { x: 0.5, y: 24, z: 0.5 };
+  settle("climber", scan);
+  for (let i = 0; i < 12; i++) {
+    system.currentTick++;
+    climber.location = { x: 0.5 + (i % 3), y: 24 + [2, 5, 3, 9, 4, 1][i % 6], z: 0.5 + (i >> 2) };
+    cave.edit(2 + (i % 4), 25 + (i % 5), i % 3, i % 2 ? "diamond_ore" : "air");
+    scan();
+  }
+  const warm = settle("climber", scan);
+  MW.resetPlanes();
+  ok(warm === settle("climber", scan), "The Scanner after climbing and digging equals a fresh scan");
+
+  const farm = engineWorld("t:farm", flat);
+  for (let i = 0; i < 150; i++) farm.ents.push({ id: "drop" + i, typeId: "minecraft:item", location: { x: 1 + i * 0.01, y: 65, z: 1 }, hasComponent: () => false });
+  farm.ents.push({ id: "creeper", typeId: "minecraft:creeper", location: { x: 9, y: 65, z: 9 }, hasComponent: () => true });
+  farm.getEntities = (q) => q.closest ? farm.ents.slice(0, q.closest) : farm.ents;
+  ok(MB.nearbyMobs(mkPlayer("farmer", farm, 0.5, 0.5), 64).some((e) => e.id === "creeper"), "A pile of 150 drops does not hide a creeper from the radar");
+
+  const crowd = [0, 1, 2, 3].map((i) => mkPlayer("crowd_" + i, engineWorld("t:crowd_" + i, (x, y) => y < 64 ? "stone" : "air"), 0.5, 0.5));
+  let worst = 0;
+  for (let i = 0; i < 6; i++) {
+    system.currentTick++;
+    for (const p of crowd) { p.dimension.reads = 0; M.renderMapHud(p, { ...base, mapZoom: 1 }, M.MINI[2], "square"); }
+    worst = Math.max(worst, crowd.reduce((n, p) => n + p.dimension.reads, 0));
+  }
+  ok(worst > 0 && worst <= 1280, "Four players arriving together share one read budget (" + worst + ")");
+
+  const fxWorld = engineWorld("t:fx", flat), fxPlayer = mkPlayer("fx_titles", fxWorld, 0.5, 0.5);
+  Object.assign(CFG.getCfg(fxPlayer), base, { mobHp: 0 });
+  let titles = 0, most = 0;
+  fxPlayer.onScreenDisplay = { ...fxPlayer.onScreenDisplay, setTitle() { titles++; }, setActionBar() {} };
+  for (let i = 0; i < 40; i++) {
+    system.currentTick++;
+    if (i === 20) FX.flash(fxPlayer.id, system.currentTick);
+    fxPlayer.location = { x: 0.5 + i * 0.6, y: 65, z: 0.5 };
+    titles = 0;
+    HUD.hudTick(fxPlayer, system.currentTick, [fxPlayer]);
+    most = Math.max(most, titles);
+  }
+  ok(most === 1, "At most one title per tick, so no HUD frame is swallowed (" + most + ")");
+}
+
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");
 process.exit(fails ? 1 : 0);
