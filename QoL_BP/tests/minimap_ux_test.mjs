@@ -100,10 +100,10 @@ const missing = ZOO.mobs.filter((m) => !allGrouped.includes(m.id)).map((m) => m.
 ok(!missing.length, `all ${ZOO.mobs.length} ZOO.mobs appear in family browser (missing: ${missing.join(",")})`);
 ok(allGrouped.includes("chicken_jockey"), "chicken_jockey is included in family browser");
 const kings = fams.find((f) => f.id === "kings");
-ok(kings && kings.items.length >= 15, `Kings & Icons holds base kings + all look previews (${kings?.items?.length})`);
+ok(kings && kings.items.length >= 14, `Kings & Icons holds base kings + all look previews (${kings?.items?.length})`);
 const megafauna = fams.find((f) => f.id === "megafauna");
 ok(megafauna && megafauna.items.length === 7, `Megafauna holds 7 mobs (${megafauna?.items?.length})`);
-ok(ZOO.mobs.length === 72 && allGrouped.length === 73, `72 ZOO.mobs + chicken_jockey = 73 grouped (${allGrouped.length})`);
+ok(ZOO.mobs.length === 71 && allGrouped.length === 72, `71 ZOO.mobs + chicken_jockey = 72 grouped (${allGrouped.length})`);
 
 // 10. 6-pillar Control Center & Pack Diagnostics JSON
 globalThis.__shown = [];

@@ -1,15 +1,18 @@
 """Puts the new looks of the two kings, the seven megafauna and the small ones in the zoo, to be seen in the game: each shape becomes an animal of its own, in its own glass box, with its spawn egg.
-They only stand, stroll and show their moves. Nobody is hurt and today's animals are not touched. Hand on it: next move. Crouch and hand on it: next coat.
+They only stand, stroll and show their moves. Nobody is hurt and today's animals are not touched. Hand on it: next move. Crouch and hand on it: next coat (and, where claws change hands, another set by chance).
     python3 tools/looks_to_zoo.py                    all of them
     python3 tools/looks_to_zoo.py therizinosaurus    one animal; or a shape: baryonyx_river
-    python3 tools/looks_to_zoo.py --out              takes every one of them out again
+    python3 tools/looks_to_zoo.py --out              takes every one of them out again (or only the animals named)
+The others stay as they are. For the megafauna and the small ones run QoL_BP/make_spawns.py afterwards: it gives them back their place in the wild.
 Runs make_zoo.py at the end. The rest of a release is in .synaptic/knowledge/building/release-steps.md."""
 import json, shutil, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; BP, RP = ROOT / "QoL_BP", ROOT / "QoL_RP"; LANG = RP / "texts" / "en_US.lang"; MARK = "look_"
 # box: the one proposed for each new body; step: blocks of ground for one turn of the walk; young: size of the young against the adult
 KINGS = {
-    "therizinosaurus": dict(box=(2.6, 4.4), step=1.81, speed=.12, young=.5, egg=("#3b3c3f", "#c4642c"), names=dict(crane="Crane", cassowary="Cassowary", pheasant="Pheasant", hornbill="Hornbill", canon="Fossil", female="Female", young="Young")),
+    "therizinosaurus": dict(box=(2.6, 4.8), step=1.81, speed=.12, young=.5, egg=("#3b3c3f", "#c4642c"), names=dict(canon="Canon", condor="Condor", cassowary="Cassowary", crane="Crane", female="Female", young="Young"),
+        # the grown ones are the second round, in a folder of their own; canon has three sets of claws in its model, one of them shown at a time
+        own=dict(canon=dict(home="therizinosaurus2/models", claws=("naila", "nailb", "nailc")), condor=dict(home="therizinosaurus2/models"), cassowary=dict(home="therizinosaurus2/models", box=(2.4, 4.7)), crane=dict(home="therizinosaurus2/models"), female=dict(box=(2.6, 4.4)), young=dict(box=(2.6, 4.4)))),
     "baryonyx": dict(box=(1.6, 2.6), step=3.25, speed=.16, young=.34, egg=("#506446", "#c85a28"), names=dict(river="River", mud="Mud", heron="Heron", young_river="Young river", young_mud="Young mud", young_heron="Young heron")),
 }
 # the megafauna keep their files together; only the grown one, in the form the owner chose
@@ -25,12 +28,15 @@ KINGS |= {
 TEXTS = {"action.interact.qol_look_move": "Next move", "action.interact.qol_look_coat": "Next coat"}
 def load(p): return json.loads(p.read_text(encoding="utf-8"))
 def save(p, d): p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(d, separators=(",", ":")) + "\n", encoding="utf-8")
-def clear():
-    n = 0
-    for p in [*BP.glob(f"entities/{MARK}*"), *RP.glob(f"entity/{MARK}*"), *RP.glob(f"models/entity/{MARK}*"), *RP.glob(f"animations/{MARK}*"), *RP.glob(f"animation_controllers/{MARK}*"), *RP.glob(f"render_controllers/{MARK}*"), *RP.glob(f"textures/entity/{MARK}*")]: p.unlink(); n += 1
-    keep = [l for l in LANG.read_text(encoding="utf-8").splitlines() if f"qol:{MARK}" not in l and "qol_look_" not in l]; LANG.write_text("\n".join(keep) + "\n", encoding="utf-8"); return n
+def clear(names):
+    """takes out the files and the names of these animals; `therizinosaurus` or `baryonyx_river`"""
+    n = 0; mine = lambda t: any(t == f"{MARK}{a}" or t.startswith((f"{MARK}{a}_", f"{MARK}{a}.")) for a in names)
+    for d in (BP / "entities", RP / "entity", RP / "models/entity", RP / "animations", RP / "animation_controllers", RP / "render_controllers", RP / "textures/entity"):
+        for p in d.glob(f"{MARK}*"):
+            if mine(p.name): p.unlink(); n += 1
+    keep = [l for l in LANG.read_text(encoding="utf-8").splitlines() if not (f"qol:{MARK}" in l and mine(l.split("qol:", 1)[1].split("=")[0])) and "qol_look_" not in l]; LANG.write_text("\n".join(keep) + "\n", encoding="utf-8"); return n
 def body(id_, k, young, moves, coats):
-    w, h = k["box"]; still, roam = "qol:still", "qol:roam"; me = lambda op, v: {"test": "int_property", "subject": "self", "domain": "qol:look_move", "operator": op, "value": v}
+    claws = len(k.get("claws", ())); luck = lambda e: {"sequence": [e, {"randomize": [{"weight": 1, "set_property": {"qol:look_claw": i}} for i in range(claws)]}]} if claws else e; w, h = k["box"]; still, roam = "qol:still", "qol:roam"; me = lambda op, v: {"test": "int_property", "subject": "self", "domain": "qol:look_move", "operator": op, "value": v}
     tap = lambda crouch, event, text: {"on_interact": {"filters": {"all_of": [{"test": "is_family", "subject": "other", "value": "player"}, {"test": "is_sneaking", "subject": "other", "value": crouch}]}, "event": event, "target": "self"}, "interact_text": text, "swing": True, "cooldown": .5}
     # one step for each number: the last one goes back to 0. From the top down, so that no step feeds the next one
     count = lambda prop, n: [{"filters": {"test": "int_property", "subject": "self", "domain": prop, "operator": "==", "value": i}, "set_property": {prop: (i + 1) % n}} for i in range(n)]
@@ -38,15 +44,15 @@ def body(id_, k, young, moves, coats):
              "minecraft:knockback_resistance": {"value": 1.0}, "minecraft:movement.basic": {}, "minecraft:jump.static": {}, "minecraft:navigation.walk": {"can_path_over_water": True, "avoid_damage_blocks": True}, "minecraft:variable_max_auto_step": {"base_value": 1.0625, "controlled_value": 1.0625, "jump_prevented_value": .5625},
              "minecraft:loot": {"table": "loot_tables/entities/empty.json"}, "minecraft:behavior.float": {"priority": 0}, "minecraft:interact": {"interactions": [tap(True, "qol:look_coat", "action.interact.qol_look_coat")] * (len(coats) > 1) + [tap(False, "qol:look_move", "action.interact.qol_look_move")]}}
     if young: parts["minecraft:scale"] = {"value": k["young"]}
-    return {"format_version": "1.21.0", "minecraft:entity": {"description": {"identifier": id_, "is_spawnable": True, "is_summonable": True, "is_experimental": False, "properties": {"qol:look_move": {"type": "int", "range": [0, len(moves)], "default": 0, "client_sync": True}, "qol:look_coat": {"type": "int", "range": [0, max(1, len(coats) - 1)], "default": 0, "client_sync": True}}},
+    return {"format_version": "1.21.0", "minecraft:entity": {"description": {"identifier": id_, "is_spawnable": True, "is_summonable": True, "is_experimental": False, "properties": {"qol:look_move": {"type": "int", "range": [0, len(moves)], "default": 0, "client_sync": True}, "qol:look_coat": {"type": "int", "range": [0, max(1, len(coats) - 1)], "default": 0, "client_sync": True}, **({"qol:look_claw": {"type": "int", "range": [0, claws - 1], "default": 0, "client_sync": True}} if claws else {})}},
         "components": parts, "component_groups": {roam: {"minecraft:movement": {"value": k["speed"]}, "minecraft:behavior.random_stroll": {"priority": 6, "speed_multiplier": .8, "interval": 60}}, still: {"minecraft:movement": {"value": 0.0}}},
-        "events": {"minecraft:entity_spawned": {"add": {"component_groups": [roam]}}, "qol:look_coat": {"first_valid": count("qol:look_coat", len(coats))}, "qol:look_move": {"first_valid": [{**s, **({"remove": {"component_groups": [roam]}, "add": {"component_groups": [still]}} if i < len(moves) else {"remove": {"component_groups": [still]}, "add": {"component_groups": [roam]}})} for i, s in enumerate(count("qol:look_move", len(moves) + 1))]}}}}
-def screen(id_, n, k, young, src, moves, coats, geo, anims):
+        "events": {"minecraft:entity_spawned": luck({"add": {"component_groups": [roam]}}), "qol:look_coat": luck({"first_valid": count("qol:look_coat", len(coats))}), "qol:look_move": {"first_valid": [{**s, **({"remove": {"component_groups": [roam]}, "add": {"component_groups": [still]}} if i < len(moves) else {"remove": {"component_groups": [still]}, "add": {"component_groups": [roam]}})} for i, s in enumerate(count("qol:look_move", len(moves) + 1))]}}}}
+def screen(id_, n, k, young, src, moves, coats, geo, anims, bones):
     going = "query.modified_move_speed > 0.02"; wet = "query.is_in_water"; rest = {"calm": ("idle", f"!({going})"), "walk": ("walk", going)}
     if "swim" in anims: rest = {"swim": ("swim", wet), "calm": ("idle", f"!({going}) && !{wet}"), "walk": ("walk", f"{going} && !{wet}")}
     when = {s: f"query.property('qol:look_move') == 0 && {q}" for s, (_, q) in rest.items()} | {f"m{i}": f"query.property('qol:look_move') == {i}" for i in range(1, len(moves) + 1)}; plays = {s: a for s, (a, _) in rest.items()} | {f"m{i + 1}": a for i, a in enumerate(moves)}
     save(RP / f"animation_controllers/{MARK}{n}.animation_controllers.json", {"format_version": "1.10.0", "animation_controllers": {f"controller.animation.qol_look_{n}": {"initial_state": "calm", "states": {s: {"animations": [a], "transitions": [{o: q} for o, q in when.items() if o != s], "blend_transition": .3} for s, a in plays.items()}}}})
-    save(RP / f"render_controllers/{MARK}{n}.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {f"controller.render.qol_look_{n}": {"arrays": {"textures": {"Array.coats": [f"Texture.{c}" for c in coats]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Array.coats[query.property('qol:look_coat')]"]}}})
+    save(RP / f"render_controllers/{MARK}{n}.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {f"controller.render.qol_look_{n}": {"arrays": {"textures": {"Array.coats": [f"Texture.{c}" for c in coats]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Array.coats[query.property('qol:look_coat')]"], **({"part_visibility": [{"*": True}] + [{b: f"query.property('qol:look_claw') == {i}"} for i, c in enumerate(k["claws"]) for b in bones if b.startswith(c)]} if "claws" in k else {})}}})
     for c in coats: shutil.copyfile(src / f"qol_{n}_{c}.png", RP / f"textures/entity/{MARK}{n}_{c}.png")
     old = load(src / f"{n}.entity.json")["minecraft:client_entity"]["description"]
     return {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": id_, "materials": {"default": "entity_alphatest"}, "textures": {c: f"textures/entity/{MARK}{n}_{c}" for c in coats}, "geometry": {"default": geo}, "animations": {**{a: v for a, v in anims.items()}, "look": f"controller.animation.qol_look_{n}"},
@@ -57,12 +63,12 @@ def put(animal, shape):
     for a, name in short.items(): q = an["animations"][a]; q["loop"] = True; an["animations"][a] = q
     w = an["animations"][next(a for a, s in short.items() if s == "walk")]; w["anim_time_update"] = f"variable.step * {w['animation_length'] / k['step'] / (k['young'] if young else 1):.4f}"
     an["animations"] = {f"animation.qol_{MARK}{n}.{s}": an["animations"][a] for a, s in short.items()}; save(RP / f"models/entity/{MARK}{n}.geo.json", geo); save(RP / f"animations/{MARK}{n}.animation.json", an)
-    save(BP / f"entities/{MARK}{n}.json", body(id_, k, young, moves, coats)); save(RP / f"entity/{MARK}{n}.entity.json", screen(id_, n, k, young, src, moves, coats, g["identifier"], {s: f"animation.qol_{MARK}{n}.{s}" for s in short.values()}))
+    save(BP / f"entities/{MARK}{n}.json", body(id_, k, young, moves, coats)); save(RP / f"entity/{MARK}{n}.entity.json", screen(id_, n, k, young, src, moves, coats, g["identifier"], {s: f"animation.qol_{MARK}{n}.{s}" for s in short.values()}, [b["name"] for b in geo["minecraft:geometry"][0]["bones"]]))
     name = f"New {k.get('title', animal.title())}: {k['names'][shape]}".rstrip(": "); print(f"{name}: moves {', '.join(moves)}; coats {', '.join(coats)}"); return [f"entity.{id_}.name={name}", f"item.spawn_egg.entity.{id_}.name={name} Spawn Egg"]
 if __name__ == "__main__":
     want = [a for a in sys.argv[1:] if a[0] != "-"]; all_ = [(a, s) for a in KINGS for s in KINGS[a]["names"]]; pick = [(a, s) for a, s in all_ if not want or a in want or f"{a}_{s}" in want]
     if not pick: sys.exit("no such look; there are: " + ", ".join(f"{a}_{s}" for a, s in all_))
-    gone = clear()
+    gone = clear(want or list(KINGS))
     if "--out" in sys.argv: print(gone, "files taken out")
     else:
         lines = [l for a, s in pick for l in put(a, s)] + [f"{k}={v}" for k, v in TEXTS.items()]

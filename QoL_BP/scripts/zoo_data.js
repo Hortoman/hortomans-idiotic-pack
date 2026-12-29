@@ -255,13 +255,19 @@ export const ZOO = {
   },
   {
    "id": "qol:look_therizinosaurus_canon",
-   "name": "New Therizinosaurus: Fossil",
+   "name": "New Therizinosaurus: Canon",
    "water": false,
    "large": true
   },
   {
    "id": "qol:look_therizinosaurus_cassowary",
    "name": "New Therizinosaurus: Cassowary",
+   "water": false,
+   "large": true
+  },
+  {
+   "id": "qol:look_therizinosaurus_condor",
+   "name": "New Therizinosaurus: Condor",
    "water": false,
    "large": true
   },
@@ -274,18 +280,6 @@ export const ZOO = {
   {
    "id": "qol:look_therizinosaurus_female",
    "name": "New Therizinosaurus: Female",
-   "water": false,
-   "large": true
-  },
-  {
-   "id": "qol:look_therizinosaurus_hornbill",
-   "name": "New Therizinosaurus: Hornbill",
-   "water": false,
-   "large": true
-  },
-  {
-   "id": "qol:look_therizinosaurus_pheasant",
-   "name": "New Therizinosaurus: Pheasant",
    "water": false,
    "large": true
   },
