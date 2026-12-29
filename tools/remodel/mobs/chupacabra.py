@@ -99,6 +99,8 @@ def to_joint(m, joint):
     if plain_:
         p2 = R.T @ (P - t); m.b[joint][2].clear(); M.bone(m, f"~{len(m.b)}", joint, tuple(p2), [moved(c, p2 - P) for c in plain_], angles(R.T))
 
+HAND = "curled"     # "curved", "curled" (two folded fingers as well) or "talons"
+
 def shape(m, K):
     """one side is enough: what has a twin is copied to it. The right side is +x"""
     S = wiry(K); B = skin(K.belly, .2, .85); D = skin(K.dark, .15, .8); SH = wiry(K, -.2); PALE_ = wiry(K, .06, pale=True)
@@ -197,17 +199,28 @@ def shape(m, K):
 
     # hands, after his photograph: thumb, pointer and middle finger stand off in three directions and curl in on one point
     seg("palmR", wrist, (15, 20.2, -21.6), 4.2, 4.2, S); knob("palmR", (15, 20.2, -21.4), 4.4, S)
-    grip = np.array((15.2, 19.6, -28.4))
-    for n, knuckle, end, w, tip in (("claw1", (15, 25.6, -24.6), (15, 25.2, -28.2), 2.2, (15.1, 20.2, -32.4)),          # pointer, up
-                                    ("claw0", (10.4, 17.8, -22.8), (9.2, 17, -26.4), 2.7, (12.8, 15.6, -31.6)),          # thumb, down and inward
-                                    ("claw2", (20.6, 19.8, -23.8), (21.4, 19.6, -27.6), 2.1, (18, 17.6, -32.4))):    # middle, outward
-        root = (np.array((15, 20.2, -21.4)) * 2 + np.array(knuckle)) / 3; knuckle, end, tip = (np.array(v, float) for v in (knuckle, end, tip))
-        seg(n + "Ra", root, knuckle, w + .3, w, S); knob(n + "Ra", knuckle, w + .5, S); seg(n + "Ra", knuckle, end, w - .2, w - .2, S)
-        knob(n + "Rb", end, w + .1, DK)
-        bulge = end + (end - knuckle) / np.linalg.norm(end - knuckle) * 6                   # the hook first runs on, then bites in
-        pts = [(1 - t) ** 2 * end + 2 * (1 - t) * t * bulge + t ** 2 * tip for t in np.linspace(0, 1, 5)]
-        for i in range(4):
-            v = w * (.98, .8, .6, .34)[i]; seg(n + "Rb", pts[i], pts[i + 1], v, v, HORN_DARK if i < 3 else HORN_TIP, .3)
+    def curve3(a, c, b, n): a, c, b = (np.array(v, float) for v in (a, c, b)); return [(1 - t) ** 2 * a + 2 * (1 - t) * t * c + t * t * b for t in np.linspace(0, 1, n)]
+    def chain(joint, pts, w0, w1, mat, over=.45):
+        n = len(pts) - 1
+        for i in range(n):
+            v = w0 + (w1 - w0) * i / max(n - 1, 1); seg(joint, pts[i], pts[i + 1], v, v, mat(i) if callable(mat) and not isinstance(mat, Mat) else mat, over)
+    # fingers are smooth curves that thin to the claw, and the claw carries the same curve on: no knobs, no straight bars
+    thick = 1.3 if HAND == "talons" else 1.0
+    for n, knuckle, end, w, tip in (("claw1", (15, 27.4, -23.6), (15, 24.6, -29.2), 2.3, (15.1, 19.4, -30.6)),       # pointer
+                                    ("claw0", (8.8, 17.6, -21.8), (9.6, 16, -27.4), 2.8, (13.6, 17, -30.4)),        # thumb
+                                    ("claw2", (21.8, 20.4, -23), (21.6, 19, -28.6), 2.2, (17.2, 18.4, -30.4))):     # middle
+        knuckle, end, tip = (np.array(v, float) for v in (knuckle, end, tip)); w *= thick
+        root = np.array((15, 20.2, -21)) + (knuckle - np.array((15, 20.2, -21))) * .18
+        chain(n + "Ra", curve3(root, knuckle, end, 5), w * 1.15, w * .72, S)
+        run_on = end + (end - knuckle) / np.linalg.norm(end - knuckle) * (5.2 if HAND == "talons" else 3.8)
+        if HAND == "talons": tip = end + (tip - end) * 1.3
+        chain(n + "Rb", curve3(end, run_on, tip, 6), w * (.8 if HAND == "talons" else .68), .75, lambda i: HORN_DARK if i < (3 if HAND == "talons" else 4) else HORN_TIP, .3)
+    if HAND == "curled":                                                     # ring and little finger folded into the palm, as in his photo
+        for dx, drop, w in ((1.6, 0, 2), (3.6, .9, 1.7)):
+            a = np.array((15 + dx, 18.8 - drop, -20.6))
+            chain("palmR", curve3(a, a + (.4, -3.4, -4.6), a + (-1, -.6, -4.4), 4), w, w * .8, S)
+            chain("palmR", curve3(a + (-1, -.6, -4.4), a + (-1.8, 1.4, -3.6), a + (-2, .8, -1.6), 4), w * .75, .4, lambda i: S if i < 2 else HORN_DARK)
+
     for n in ("upperR", "lowerR", "palmR", "claw0Ra", "claw0Rb", "claw1Ra", "claw1Rb", "claw2Ra", "claw2Rb"): to_joint(m, n)
 
     # ---- legs: built to bound: a huge thigh, a hard knob of a knee, a lean shin and long clawed toes

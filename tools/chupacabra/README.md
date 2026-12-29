@@ -24,3 +24,5 @@
 **His verdict on stage 1** (2026-12-29): "now it's kind of further away from the idea". Do not start stage 2. Asked which version was closest.
 
 **His pick** (2026-12-29): of four versions, **3, "hooked hands"** (the remodel drawing), is closest to his idea. Work goes on in `tools/remodel/mobs/chupacabra.py`, not in the rebuild here; the kit rebuild is parked and stage 2 waits. That file now has 3 plus joined arms, the grip from his hand photo, textured hide and long dark hooks (396 boxes, export checked, not in the pack).
+
+**Hands** (2026-12-29, "not yet, the hands need work"): three kinds drawn, `HAND` in `tools/remodel/mobs/chupacabra.py`: `curved` (A, smooth thinning fingers), `curled` (B, plus two folded fingers as in his photo; set now, my recommendation), `talons` (C, thick fingers, long heavy claws). Waits for his pick.
