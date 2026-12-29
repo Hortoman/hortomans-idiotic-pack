@@ -56,6 +56,7 @@ SIZES = {
 #   compass: §c§[0-9a-f]  (16-frame animated pixel-art pocket compass beside minimap)
 #   shape:   §e§[0-2]     (0=circ, 1=hex, 2=sq backdrop & N/S hug)
 #   bezel:   §b§[0-8]     (shape*3 + frameStyle; omitted when style 3 = Borderless; Huge uses 0..2)
+#   hudBtn:  §d§1         (floating top-bar Slot-9 springback quick-wheel button)
 ARROW_CODES = "0123456789abcdef"
 SHAPES = ((0, "circ"), (1, "hex"), (2, "sq"))
 FRAME_STYLES = ((0, "white"), (1, "brass"), (2, "cyan"))
@@ -489,6 +490,109 @@ def build():
         }
         ctrl.append({f"{name}@hud.{name}": {}})
 
+    # Floating top-bar clickable Pack Hub / Quick Wheel button (Slot-9 hotbar springback bridge)
+    d["qol_hud_btn"] = {
+        "type": "button",
+        "size": [20, 20],
+        "layer": 58,
+        "anchor_from": "top_middle",
+        "anchor_to": "top_middle",
+        "offset": [44, 4],
+        "prevent_touch_input": False,
+        "collection_name": "hotbar_items",
+        "collection_index": 8,
+        "$pressed_button_name": "button.hotbar_select",
+        "default_control": "def",
+        "hover_control": "def",
+        "pressed_control": "prs",
+        "button_mappings": [
+            {
+                "from_button_id": "button.menu_select",
+                "to_button_id": "button.hotbar_select",
+                "mapping_type": "pressed",
+            }
+        ],
+        "controls": [
+            {
+                "def": {
+                    "type": "image",
+                    "texture": "textures/ui/qol_hud_btn",
+                    "size": [20, 20],
+                    "layer": 1,
+                }
+            },
+            {
+                "prs": {
+                    "type": "image",
+                    "texture": "textures/ui/qol_hud_btn_pressed",
+                    "size": [20, 20],
+                    "layer": 1,
+                }
+            },
+        ],
+        "bindings": [
+            {
+                "binding_type": "collection_details",
+                "binding_collection_name": "hotbar_items",
+            },
+            *contains_binding("#hud_subtitle_text_string", "\u00a7d\u00a71"),
+        ],
+    }
+    ctrl.append({"qol_hud_btn@hud.qol_hud_btn": {}})
+
+    # Jade-style top-center entity inspector pill (hidden during Huge Map; hides bottom raw actionbar)
+    d["qol_jade_pill"] = {
+        "type": "panel",
+        "size": [174, 28],
+        "layer": 47,
+        "anchor_from": "top_middle",
+        "anchor_to": "top_middle",
+        "offset": [0, 26],
+        "bindings": contains_binding("#actionbar_text", "qoljade"),
+        "controls": [
+            {
+                "jade_guard": {
+                    "type": "panel",
+                    "size": ["100%", "100%"],
+                    "bindings": not_contains_binding("#hud_title_text_string", "qolmapHRh"),
+                    "controls": [
+                        {
+                            "pill_bg": {
+                                "type": "image",
+                                "texture": "textures/ui/qol_pill_bg",
+                                "size": [174, 28],
+                                "layer": 1,
+                            }
+                        },
+                        {
+                            "pill_text": {
+                                "type": "label",
+                                "text": "#text",
+                                "color": [1, 1, 1],
+                                "shadow": True,
+                                "font_scale_factor": 0.72,
+                                "text_alignment": "center",
+                                "size": [164, 24],
+                                "anchor_from": "center",
+                                "anchor_to": "center",
+                                "layer": 2,
+                                "bindings": [
+                                    {"binding_name": "#actionbar_text"},
+                                    {
+                                        "binding_type": "view",
+                                        "source_property_name": "(#actionbar_text - 'qoljade')",
+                                        "target_property_name": "#text",
+                                    },
+                                ],
+                            }
+                        },
+                    ],
+                }
+            }
+        ],
+    }
+    ctrl.append({"qol_jade_pill@hud.qol_jade_pill": {}})
+
     # Hide vanilla title/subtitle while carrying qolmap payload
     d["hud_title_text"] = {
         "bindings": [
@@ -496,6 +600,17 @@ def build():
             {
                 "binding_type": "view",
                 "source_property_name": "((#hud_title_text_string - 'qolmap') = #hud_title_text_string)",
+                "target_property_name": "#visible",
+            },
+        ]
+    }
+    # Hide vanilla bottom actionbar while carrying qoljade payload
+    d["hud_actionbar_text"] = {
+        "bindings": [
+            {"binding_name": "#actionbar_text"},
+            {
+                "binding_type": "view",
+                "source_property_name": "((#actionbar_text - 'qoljade') = #actionbar_text)",
                 "target_property_name": "#visible",
             },
         ]

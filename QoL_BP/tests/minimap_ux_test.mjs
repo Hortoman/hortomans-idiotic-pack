@@ -505,12 +505,17 @@ MENU.openMenu(pl);
 await Promise.resolve();
 system.__flush();
 const root = globalThis.__shown[0];
-ok(root && root.title.startsWith("§q§3") && root.buttons.length === 6 &&
-  root.buttons[0].replace(/§./g, "").startsWith("Sort Inventory") &&
-  root.buttons[1].replace(/§./g, "").startsWith("Dump to Chests") &&
-  root.buttons[5].replace(/§./g, "").startsWith("Pack Diagnostics"),
+const rootCards = (root?.buttons ?? []).map((b, i) => ({ b, ic: root.icons[i] }))
+  .filter(({ b }) => !b.startsWith("§t") && !b.startsWith("§T") && !b.startsWith("§d"));
+const rootDockIcons = (root?.buttons ?? []).map((b, i) => ({ b, ic: root.icons[i] }))
+  .filter(({ b }) => b.startsWith("§d"));
+ok(root && root.title.startsWith("§q§3") && rootCards.length === 6 &&
+  rootCards[0].b.replace(/§./g, "").startsWith("Sort Inventory") &&
+  rootCards[1].b.replace(/§./g, "").startsWith("Dump to Chests") &&
+  rootCards[5].b.replace(/§./g, "").startsWith("Pack Diagnostics"),
   "root menu exposes 6 arcade grid cards (Sort, Dump, Map, Settings, Cheats, Diag)");
-ok(root.icons.every((ic) => typeof ic === "string" && ic.length > 0), "every root card carries an icon");
+ok(rootCards.every(({ ic }) => typeof ic === "string" && ic.length > 0) &&
+  rootDockIcons.every(({ ic }) => typeof ic === "string" && ic.length > 0), "every root card and dock button carries an icon");
 
 globalThis.__shown = [];
 globalThis.__modals = [];
@@ -901,6 +906,124 @@ ok(z3Menu?.buttons?.some((b) => b.includes("Engine: 2.5D") && b.includes("2.5D D
     most = Math.max(most, titles);
   }
   ok(most === 1, "At most one title per tick, so no HUD frame is swallowed (" + most + ")");
+}
+
+// ---------------------------------------------------------------- UI Lab v1 assertions
+{
+  const WH = await import("./scripts/wheel.js");
+  const DP = await import("./scripts/ddui_probe.js");
+  const HUD = await import("./scripts/hud.js");
+
+  // Chrome assets & 9-slice JSON descriptors
+  const uiAssets = ["qol_dialog_bg", "qol_pill_bg", "qol_card_on", "qol_card_world", "qol_card_danger", "qol_tab_active", "qol_dock_btn"];
+  const rawAssets = ["qol_wheel_bg", "qol_hud_btn", "qol_hud_btn_pressed"];
+  ok(uiAssets.every((n) => existsSync(`${RP}/textures/ui/${n}.png`) && existsSync(`${RP}/textures/ui/${n}.json`)) &&
+     rawAssets.every((n) => existsSync(`${RP}/textures/ui/${n}.png`)),
+    "UI Lab: all 10 chrome PNGs and 7 nine-slice JSONs exist");
+
+  // HUD floating Slot-9 button + Jade pill + actionbar guard
+  const hb = hud.qol_hud_btn;
+  ok(hb?.type === "button" && hb.collection_name === "hotbar_items" && hb.collection_index === 8 &&
+     hb.$pressed_button_name === "button.hotbar_select" && JSON.stringify(hb.bindings).includes("§d§1"),
+    "UI Lab: qol_hud_btn binds hotbar_items[8] button.hotbar_select & §d§1");
+  ok(hud.qol_jade_pill && JSON.stringify(hud.qol_jade_pill).includes("qoljade") &&
+     JSON.stringify(hud.qol_jade_pill).includes("qolmapHRh") &&
+     JSON.stringify(hud.hud_actionbar_text?.bindings).includes("qoljade"),
+    "UI Lab: qol_jade_pill & hud_actionbar_text guard wired cleanly");
+
+  // server_form.json multi-zone tabs, dock, semantic overlays, anims, wheel & codex
+  ok(sf.qol_anim_slide?.anim_type === "offset" && sf.qol_anim_fade?.anim_type === "alpha" &&
+     sf.qol_tab_item && sf.qol_dock_item && sf.qol_semantic_overlays &&
+     sf.qol_wheel_dialog && [...Array(6).keys()].every((i) => JSON.stringify(sf.qol_wheel_dialog).includes(`qol_wheel_slot_${i}`)) &&
+     sf["qol_codex_dialog@common_dialogs.main_panel_no_buttons"] && sf.long_form?.controls?.some((c) => Object.keys(c)[0].startsWith("qol_codex_4")) &&
+     sf.long_form?.controls?.some((c) => Object.keys(c)[0].startsWith("qol_wheel_form")),
+    "UI Lab: server_form has anims, tabs, bottom dock, semantic overlays, 6-slot wheel & 4-col codex");
+
+  // Every menu ICON() reference resolves to an actual PNG in RP/textures/ui/menu/
+  const menuSrc = readFileSync(`${BP}/scripts/menu.js`, "utf8");
+  const missingIcons = [...menuSrc.matchAll(/ICON\("([^"]+)"\)/g)].map((m) => m[1]).filter((n) => !existsSync(`${RP}/textures/ui/menu/${n}.png`));
+  ok(missingIcons.length === 0, `UI Lab: all menu.js ICON() assets exist (missing=${missingIcons.join(",")})`);
+
+  // Quick Wheel & Mount Wheel
+  const ww = new World();
+  const wpPlayer = mkPlayer("wheel_p", ww, 10, 20);
+  wpPlayer.location = { x: 10, y: 70, z: 20 };
+  globalThis.__shown = [];
+  globalThis.__answers = [() => ({ canceled: false, selection: 2 })];
+  MENU.openQuickWheel(wpPlayer);
+  await Promise.resolve(); system.__flush();
+  ok(globalThis.__shown[0]?.title === "§q§wQuick Wheel" && globalThis.__shown[0]?.buttons?.length === 6,
+    "UI Lab: openQuickWheel opens §q§w 6-slot wheel");
+
+  const fakeMount = {
+    id: "m_wheel_1", typeId: "qol:solifuge", location: { x: 12, y: 70, z: 20 }, dimension: ww,
+    props: { "qol:waiting": false, "qol:stage": 2 }, events: [],
+    hasTag: () => false, getDynamicProperty: () => undefined,
+    getProperty(k) { return this.props[k]; },
+    setProperty(k, v) { this.props[k] = v; },
+    triggerEvent(ev) { this.events.push(ev); },
+    getComponent: (k) => (k === "minecraft:health" ? { currentValue: 18, effectiveMax: 24 } : undefined),
+  };
+  globalThis.__shown = [];
+  globalThis.__answers = [() => ({ canceled: false, selection: 0 })]; // Stay Here
+  WH.openMountWheel(wpPlayer, fakeMount, { MOUNTS: { "qol:solifuge": { name: "solifuge", food: new Set(["minecraft:beef"]), hint: "Test hint" } }, spotFor: () => ({ x: 11, y: 70, z: 20 }), setWaypoint: CFG.setWaypoint });
+  await Promise.resolve(); system.__flush();
+  ok(globalThis.__shown[0]?.title === "§q§wsolifuge" && fakeMount.props["qol:waiting"] === true && fakeMount.events.includes("qol:wait"),
+    "UI Lab: openMountWheel toggles Wait/Follow state");
+
+  // Map Preset cycling
+  Object.assign(CFG.getCfg(wpPlayer), { minimap: true, mapView: 1, mapProjection: 0, mapZoom: 1 });
+  const pr1 = MENU.cycleMapPreset(wpPlayer);
+  const pr2 = MENU.cycleMapPreset(wpPlayer);
+  const pr3 = MENU.cycleMapPreset(wpPlayer);
+  ok(pr1.id === "tactical" && pr2.id === "scanner" && pr3.id === "explore", "UI Lab: cycleMapPreset cycles Explore -> Tactical -> Scanner -> Explore");
+
+  // Slot-9 springback bridge + debounce + non-menu item ignored
+  wpPlayer.selectedSlotIndex = 2;
+  system.currentTick += 20;
+  globalThis.__shown = [];
+  const ignored = MENU.handleHotbarSlotSelect({ player: wpPlayer, newSlotSelected: 8, previousSlotSelected: 2, itemStack: { typeId: "minecraft:dirt" } });
+  const fired = MENU.handleHotbarSlotSelect({ player: wpPlayer, newSlotSelected: 8, previousSlotSelected: 2, itemStack: { typeId: MENU.MENU_ITEM } });
+  const debounced = MENU.handleHotbarSlotSelect({ player: wpPlayer, newSlotSelected: 8, previousSlotSelected: 2, itemStack: { typeId: MENU.MENU_ITEM } });
+  ok(!ignored && fired && !debounced && wpPlayer.selectedSlotIndex === 2 && globalThis.__shown[0]?.title === "§q§wQuick Wheel",
+    "UI Lab: Slot-9 springback opens wheel, restores previous slot, debounces & ignores non-menu items");
+
+  // Xaero ▲/▼ elevation deltas in contextLines
+  CFG.setWaypoint(wpPlayer, { name: "High", dim: ww.id, x: 10, y: 86, z: 30 });
+  const ctxUp = M.contextLines(wpPlayer, CFG.getCfg(wpPlayer), "Surface", 0);
+  CFG.setWaypoint(wpPlayer, { name: "Low", dim: ww.id, x: 10, y: 54, z: 30 });
+  const ctxDn = M.contextLines(wpPlayer, CFG.getCfg(wpPlayer), "Surface", 0);
+  CFG.setWaypoint(wpPlayer, null);
+  ok(ctxUp.includes("▲+16") && ctxDn.includes("▼-16"), `UI Lab: contextLines shows ▲/▼ Y-delta (${ctxUp} | ${ctxDn})`);
+
+  // Jade actionbar wrap & Pack Diagnostics perf/uiCaps
+  const jw = new World();
+  jw.base = (x, y) => y < 64 ? "minecraft:stone" : y === 64 ? "minecraft:grass_block" : "minecraft:air";
+  const jp = mkPlayer("jade_p", jw, 0.5, 0.5);
+  jp.location = { x: 0.5, y: 65, z: 0.5 };
+  jp.getEntitiesFromViewDirection = () => [{ entity: { id: "cow1", typeId: "minecraft:cow", nameTag: "", hasTag: () => false, hasComponent: () => false, getComponent: (k) => (k === "minecraft:health" ? { currentValue: 10, effectiveMax: 10 } : undefined) } }];
+  let lastActionBar = "";
+  jp.onScreenDisplay = { ...jp.onScreenDisplay, setTitle() {}, setActionBar(t) { lastActionBar = String(t); } };
+  Object.assign(CFG.getCfg(jp), { minimap: true, mobHp: 2, jadeHud: true, giantMap: false });
+  system.currentTick += 2;
+  if ((system.currentTick & 1) !== 0) system.currentTick++;
+  HUD.hudTick(jp, system.currentTick, [jp]);
+  const pdJson = JSON.parse(PD.formatPackDiagJson(jp));
+  const caps = DP.probeUiCaps();
+  ok(lastActionBar.startsWith("qoljade"), `UI Lab: Jade wraps mob HP actionbar (${lastActionBar})`);
+  ok(pdJson.hud?.perf && typeof pdJson.hud.perf.p95Ms === "number" && typeof pdJson.hud.perf.pace === "number" &&
+     pdJson.uiCaps && typeof caps.customForm === "boolean" && typeof caps.multiButtonRow === "boolean",
+    "UI Lab: Pack Diagnostics includes hud.perf ms metrics & uiCaps DDUI probe");
+
+  // Multi-zone tabs & dock present on Root + 4-col codex on mob family
+  globalThis.__shown = [];
+  globalThis.__answers = [];
+  MENU.openMenu(wpPlayer);
+  await Promise.resolve(); system.__flush();
+  const rootBtns = globalThis.__shown[0]?.buttons ?? [];
+  ok(rootBtns.some((b) => b.startsWith("§T")) && rootBtns.some((b) => b.startsWith("§t")) &&
+     rootBtns.filter((b) => b.startsWith("§d")).length === 4,
+    "UI Lab: Root menu emits §T/§t tabs and 4 §d bottom dock buttons");
 }
 
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");

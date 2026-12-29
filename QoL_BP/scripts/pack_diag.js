@@ -10,6 +10,7 @@ import { idiotScore } from "./idiot.js";
 import { getSpawnCfg, spawnStats, nearbyEcosystem, countVanillaAnimals, tryAmbientSpawn, SPAWN_RATES } from "./spawns.js";
 import { getLastDiag } from "./zoo_diag.js";
 import { getRecentWarnings, warnOnce } from "./util.js";
+import { probeUiCaps } from "./ddui_probe.js";
 
 export const PACK_VERSION = "2.58.0";
 const MAX_JSON = 3800;
@@ -46,6 +47,8 @@ export function collectPackDiag(player) {
       frameStyle: FRAME_LABELS[cfg.mapFrameStyle ?? 0] ?? "White HUD",
       edgeTrack: cfg.mapEdgeTrack !== false,
       compass: cfg.mapCompass !== false,
+      hudButton: cfg.hudButton !== false,
+      jadeHud: cfg.jadeHud !== false,
       size: cfg.mapSize ?? 0,
       zoom: cfg.mapZoom ?? 1,
       engine: resolveSurfaceEngine(cfg, player?.dimension?.id).id,
@@ -57,8 +60,10 @@ export function collectPackDiag(player) {
       idiotOn: cfg.idiotMeter !== false,
       idiotScore: player ? Math.floor(idiotScore(player.id)) : 0,
       timer: cfg.eventTimer !== false,
+      perf: live?.perf ?? { lastMs: 0, avgMs: 0, p95Ms: 0, maxMs: 0, frames: 0, slow10: 0, slow20: 0, pace: 2 },
       live,
     },
+    uiCaps: probeUiCaps(),
     spawns: {
       enabled: sc.enabled,
       rate: sc.rate,
@@ -100,6 +105,7 @@ export function formatPackDiagSummary(player) {
   const lines = [
     `§f§lPack:§r §7v${d.pack}  ·  ${d.player.dim} (${d.player.x}, ${d.player.y}, ${d.player.z})`,
     `§f§lHUD:§r ${h.minimap ? "§aON" : "§cOFF"} §7c=${h.corner} sh=${h.shape} fr=${h.frameStyle} sz=${h.size} z=${h.zoom}x eng=${h.engine} ${h.projection} cache=${h.cache} · ${h.live?.prefix ?? "none"} · Idiot=${h.idiotOn ? h.idiotScore : "off"}`,
+    `§f§lPerf:§r §7last=${h.perf.lastMs}ms avg=${h.perf.avgMs}ms p95=${h.perf.p95Ms}ms max=${h.perf.maxMs}ms pace=${h.perf.pace}t · DDUI=${d.uiCaps?.customForm ? "§aYES" : "§72.0"}`,
     `§f§lSpawns:§r ${s.enabled ? "§aON" : "§cOFF"} §7${s.rateName} · wild=${s.wild} prot=${s.prot} vanilla=${s.vanillaAnimals}`,
     `§7+allow=${s.stats.allowed} -block=${s.stats.blocked} +assist=${s.stats.assisted} clr=${s.stats.cleared}${s.stats.lastErr ? ` · err=${s.stats.lastErr.slice(0, 40)}` : ""}`,
     `§f§lZoo:§r ${z.ok === true ? "§aOK" : z.ok === false ? "§cFAIL" : "§7NONE"} §7(${z.stage ?? "none"})`,

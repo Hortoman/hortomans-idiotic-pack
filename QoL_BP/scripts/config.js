@@ -56,6 +56,9 @@ const DEFAULTS = {
   nightVision: true,
   // Shortcuts
   gestures: true,
+  hudButton: true,    // floating top-bar quick-wheel button (Slot-9 springback bridge)
+  jadeHud: true,      // top-center Jade-style entity inspector pill (avoids actionbar clashes)
+  petWheel: false,    // crouch + tap tamed mount opens 6-slot wheel (also opens with Pack Menu/Reins/Whistle)
   profile: "full",
 };
 
@@ -95,6 +98,9 @@ export function getCfg(player) {
   if (!(c.mapFrameStyle >= 0 && c.mapFrameStyle <= 3)) c.mapFrameStyle = 0;
   if (typeof c.mapEdgeTrack !== "boolean") c.mapEdgeTrack = true;
   if (typeof c.mapCompass !== "boolean") c.mapCompass = true;
+  if (typeof c.hudButton !== "boolean") c.hudButton = true;
+  if (typeof c.jadeHud !== "boolean") c.jadeHud = true;
+  if (typeof c.petWheel !== "boolean") c.petWheel = false;
   if (!(c.mapEntityStyle >= 0 && c.mapEntityStyle <= 2)) c.mapEntityStyle = 1;
   c.mapEntities = c.mapEntityStyle !== 0;
   delete c.fsView; // the fullscreen map and its view slider were removed in 1.8.6

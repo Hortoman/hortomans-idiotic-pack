@@ -97,7 +97,9 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | colony.js | the ant nest's hunt: soldiers carry prey home, group kill, sharing the drops |
 | whistle.js | mount whistles: who owns which mount, calling near and far |
 | spawns.js | world-level Overworld spawn controller (`qol:spawns`), density/family filters, safety guards, capped ambient spawner, vanilla counter & cleanup |
-| pack_diag.js | pack-wide JSON diagnostics (HUD `engine`/`projection`/`shape`/`frameStyle`/`edgeTrack`/`compass`/`zoom`/`cache`, spawns, vanilla cap, zoo, warnings), copyable modal, chat dump & test spawn roll |
+| pack_diag.js | pack-wide JSON diagnostics (HUD `engine`/`projection`/`shape`/`frameStyle`/`edgeTrack`/`compass`/`zoom`/`cache`/`perf`, DDUI `uiCaps`, spawns, vanilla cap, zoo, warnings), copyable modal, chat dump & test spawn roll |
+| ddui_probe.js | runtime `@minecraft/server-ui` capability probe (detects `2.0.0` vs DDUI `2.1–2.5+` `CustomForm`/`MessageBox`/`Observable*`/`image`/`multiButtonRow`) |
+| wheel.js | reusable 6-slot contextual radial wheel (`§q§w`) for Quick HUD Wheel and tamed animal / mount command wheels (`Stay`/`Follow`, `Call Here`, `Ability`, `Pin Map`, `Guide`, `Close`) |
 | zoo.js | the zoo dimension: Hub-first `64x64` tiling, sequential streaming, hover/preload, chests, exhibits, probe |
 | zoo_diag.js | structured JSON diagnostics for zoo load/build/probe runs, summary view, copyable JSON modal & chat dump |
 | zoo_land.js | the zoo's layout as a list of block fills: island, dome, grounds |

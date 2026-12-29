@@ -4,6 +4,10 @@
 // The amblypygid also climbs walls under its rider: push forward into one.
 import { world, system, ItemStack, ItemLockMode } from "@minecraft/server";
 import { warnOnce, stageOf, stageDamage } from "./util.js";
+import { getCfg, setWaypoint } from "./config.js";
+import { setMenuOpen } from "./hud.js";
+import { openMountWheel } from "./wheel.js";
+import { spotFor } from "./whistle.js";
 import { attack as grabAttack, sting as scorpionSting, SCORPION, AMBLY, URO } from "./scorpion.js";
 import { spray, sprayStep, wildSprayStep } from "./whips.js";
 
@@ -115,15 +119,32 @@ export function tame(m, p) {
   say(p, `§aThe ${MOUNTS[m.typeId].name} is yours. §7${stageOf(m) < 2 ? "It can be ridden once it is grown. Crouch + tap: wait or follow." : "Tap to ride, crouch + tap: wait or follow."}`);
 }
 
-// ---- wait / follow (crouch + tap, like the cargo birds but the other way round: a plain tap mounts)
+// ---- wait / follow (crouch + tap, or radial command wheel with Pack Menu/Reins/Whistle/petWheel cfg)
 function onInteract(e) {
   const m = e.target, p = e.player;
-  if (!MOUNTS[m?.typeId] || !p.isSneaking || !tamed(m)) return;
+  if (!MOUNTS[m?.typeId] || !tamed(m)) return;
   if (MOUNTS[m.typeId].pouch && e.itemStack?.typeId === "minecraft:chest") return;    // the game opens the throat pouch
+  const itemId = e.itemStack?.typeId;
+  const wantWheel = (itemId === "qol:mod_menu") || (p.isSneaking && (
+    itemId === REINS || itemId === "qol:copper_whistle" || itemId === "qol:gold_whistle" || !!getCfg(p).petWheel
+  ));
+  if (!p.isSneaking && !wantWheel) return;
   e.cancel = true;
   const now = system.currentTick;
   if (now - (toggled.get(m.id) ?? -20) < 10) return;
   toggled.set(m.id, now);
+  if (wantWheel) {
+    system.run(() => {
+      openMountWheel(p, m, {
+        MOUNTS,
+        spotFor,
+        setWaypoint,
+        onOpen: () => setMenuOpen(p.id, true),
+        onClose: () => setMenuOpen(p.id, false),
+      });
+    });
+    return;
+  }
   system.run(() => {
     try {
       let waiting = false; try { waiting = !!m.getProperty("qol:waiting"); } catch { /* */ }

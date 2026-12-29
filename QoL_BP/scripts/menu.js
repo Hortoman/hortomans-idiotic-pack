@@ -25,6 +25,7 @@ import { marsEnter, marsLeave, marsGo } from "./mars.js";
 import { zooEnter, zooLeave, zooStatus, cancelZooBuild, runZooProbe } from "./zoo.js";
 import { showZooDiagnostics } from "./zoo_diag.js";
 import { showPackDiagnostics } from "./pack_diag.js";
+import { openRadialWheel } from "./wheel.js";
 import { ZOO } from "./zoo_data.js";
 import { SPAWN_FAMILIES, SPAWN_RATES, getSpawnCfg, saveSpawnCfg, nearbyEcosystem, spawnStats, clearDisabledWild, tryAmbientSpawn } from "./spawns.js";
 
@@ -281,13 +282,13 @@ const F = {
   mapFrameStyle: { k: "mapFrameStyle", t: "choice", l: "§f§lBorder style", opts: FRAME_STYLES },
   mapEdgeTrack: { k: "mapEdgeTrack", t: "toggle", l: "§f§lEdge tracking§r §7(off-screen players & threats)" },
   mapSize: { k: "mapSize", t: "choice", l: "§f§lSize", opts: MINI.map((m) => m.name) },
-  mapProjection: { k: "mapProjection", t: "choice", l: "§f§lMap Engine", opts: SURFACE_ENGINES.map((e) => e.option) },
-  mapZoom: { k: "mapZoom", t: "slider", l: "§f§lMap Zoom§r §7(1x–2x 2.5D · 3x–4x Rei 2D)", min: 1, max: 4, step: 1 },
-  mapCorner: { k: "mapCorner", t: "choice", l: "§f§lScreen corner", opts: CORNER_NAMES },
+  mapProjection: { k: "mapProjection", t: "choice", l: "§f§lMap Engine", opts: SURFACE_ENGINES.map((e) => e.option), tip: "2.5D Diorama runs at 1x-2x outside Nether; Rei 2D runs everywhere." },
+  mapZoom: { k: "mapZoom", t: "slider", l: "§f§lMap Zoom§r §7(1x–2x 2.5D · 3x–4x Rei 2D)", min: 1, max: 4, step: 1, tip: "Stride in blocks per map cell. Shared with Fullmap." },
+  mapCorner: { k: "mapCorner", t: "choice", l: "§f§lScreen corner", opts: CORNER_NAMES, tip: "Top right clears Hunger, Night Vision and Android Jump." },
   mapView: { k: "mapView", t: "choice", l: "§f§lView mode", opts: VIEWS },
   mapEntityStyle: { k: "mapEntityStyle", t: "choice", l: "§f§lEntity markers", opts: ENTITY_STYLES },
   mapPointer: { k: "mapPointer", t: "choice", l: "§f§lPlayer pointer", opts: POINTER_MODES },
-  mapCompass: { k: "mapCompass", t: "toggle", l: "§f§lAnimated pixel compass§r §7(16-dir dial beside map)" },
+  mapCompass: { k: "mapCompass", t: "toggle", l: "§f§lAnimated pixel compass§r §7(16-dir dial beside map)", tip: "Shows the brass pocket compass dial next to corner minimaps." },
   mapCoords: { k: "mapCoords", t: "toggle", l: "§f§lCoordinates + compass direction" },
   mapContext: { k: "mapContext", t: "toggle", l: "§f§lContext line§r §7(mode, threats, distance)" },
   mapSlice: { k: "mapSlice", t: "toggle", l: "§f§lSide slice while crouching" },
@@ -299,7 +300,10 @@ const F = {
   sonarPing: { k: "sonarPing", t: "toggle", l: "§f§lScanner sweep on release · tap for nearby layers" },
   durabilityWarn: { k: "durabilityWarn", t: "toggle", l: "§f§lLow durability warning" },
   nightVision: { k: "nightVision", t: "toggle", l: "§f§lNight vision§r §7(fullbright)" },
-  gestures: { k: "gestures", t: "toggle", l: "§f§lLook + sneak gestures§r §7(down=Menu, up=Map)" },
+  gestures: { k: "gestures", t: "toggle", l: "§f§lLook + sneak gestures§r §7(down=Menu, up=Map)", tip: "Disable if you prefer the top-bar HUD button or Pack Menu item." },
+  hudButton: { k: "hudButton", t: "toggle", l: "§f§lFloating HUD button§r §7(uses Slot 9 springback)", tip: "Tap top-bar icon when Pack Menu is in Slot 9 to open Quick Wheel." },
+  jadeHud: { k: "jadeHud", t: "toggle", l: "§f§lTop-center Jade mob pill§r §7(keeps actionbar clean)", tip: "Moves crosshair mob HP into the top-center translucent pill." },
+  petWheel: { k: "petWheel", t: "toggle", l: "§f§lCrouch + tap mount wheel§r §7(6-slot commands)", tip: "Off keeps instant Wait/Follow; Pack Menu/Reins/Whistle always open the wheel." },
   idiotMeter: { k: "idiotMeter", t: "toggle", l: "§f§lIdiot meter" },
   eventTimer: { k: "eventTimer", t: "toggle", l: "§f§lEvent countdown under meter" },
   faith: { k: "faith", t: "toggle", l: "§f§lReligion system§r §7(BETA)" },
@@ -308,11 +312,67 @@ const F = {
 };
 
 // ---- Helpers
-const page = (title, sub, icon, items, body = "", grid = false) => ({ kind: "page", title, sub, icon, items, body, grid });
+const page = (title, sub, icon, items, body = "", grid = false, extra = {}) => ({ kind: "page", title, sub, icon, items, body, grid, ...extra });
 const form = (title, sub, icon, fields, opts = {}) => ({ kind: "form", title, sub, icon, fields, ...opts });
 const action = (title, sub, icon, run) => ({ kind: "action", title, sub, icon, run });
 const text = (x, cfg, player) => (typeof x === "function" ? x(cfg, player) : x);
 const current = (f, cfg) => (f.get ? f.get(cfg) : cfg[f.k]);
+
+const MAP_PRESETS = [
+  { id: "explore", label: "Explore 2.5D", sub: "1x · 2.5D Diorama", apply: (c) => { c.minimap = true; c.mapView = 1; c.mapProjection = 0; c.mapZoom = 1; } },
+  { id: "tactical", label: "Tactical 2D", sub: "3x · Rei 2D Satellite", apply: (c) => { c.minimap = true; c.mapView = 1; c.mapProjection = 1; c.mapZoom = 3; } },
+  { id: "scanner", label: "Cave Scanner", sub: "1x · Underground sonar", apply: (c) => { c.minimap = true; c.mapView = 2; c.mapZoom = 1; } },
+];
+
+export function mapPresetIndex(cfg) {
+  if (cfg?.mapView === 2) return 2;
+  if (cfg?.mapProjection === 1 && (cfg?.mapZoom ?? 1) >= 3) return 1;
+  return 0;
+}
+
+export function cycleMapPreset(player) {
+  const cfg = getCfg(player);
+  const next = MAP_PRESETS[(mapPresetIndex(cfg) + 1) % MAP_PRESETS.length];
+  next.apply(cfg);
+  saveCfg(player);
+  try { player.onScreenDisplay.setActionBar(`§fMap preset: §b${next.label} §7(${next.sub})`); } catch {}
+  return next;
+}
+
+const sortQuick = (player) => {
+  try { sortInventory(player); player.sendMessage("§aInventory sorted."); } catch (e) { warnOnce("sort", e); }
+};
+const dumpQuick = (player) => {
+  try { dumpMatching(player); } catch (e) { warnOnce("dump", e); }
+};
+
+function hubTabs(activeId) {
+  const defs = [
+    ["hub", "Hub", (p) => { open(p, buildRoot(), []); return "async"; }],
+    ["map", "Map", (p) => { open(p, MAP_PAGE, [buildRoot()]); return "async"; }],
+    ["settings", "Settings", (p) => { open(p, buildSettingsPage(), [buildRoot()]); return "async"; }],
+    ["cheats", "Cheats", (p) => { open(p, buildCheatsPage(), [buildRoot()]); return "async"; }],
+  ];
+  return defs.map(([id, label, run]) => ({ active: id === activeId, label, run }));
+}
+
+function subDock() {
+  return [
+    { label: "Sort", icon: ICON("sort_inv"), run: sortQuick },
+    { label: "Chests", icon: ICON("dump_chests"), run: dumpQuick },
+    { label: "Fullmap", icon: ICON("map"), run: (p, c) => openGiant(p, c) },
+    { label: "Back", icon: ICON("back"), isBack: true },
+  ];
+}
+
+function rootDock() {
+  return [
+    { label: "Wheel", icon: ICON("quick"), run: (p) => { openQuickWheel(p); return "async"; } },
+    { label: "Fullmap", icon: ICON("map"), run: (p, c) => openGiant(p, c) },
+    { label: "Preset", icon: ICON("quick"), run: (p) => { cycleMapPreset(p); } },
+    { label: "Diag", icon: ICON("diag"), run: (p, c, back) => openPackDiagAction(p, back) },
+  ];
+}
 
 // Keep menuOpen continuously true across sub-page transitions (zero HUD flicker)
 const activeMenus = new Set();
@@ -550,6 +610,9 @@ const MAP_PAGE = page(
       saveCfg(player);
       try { player.onScreenDisplay.setActionBar(`§fMinimap zoom: ${cfg.mapZoom}x`); } catch {}
     }),
+    action((cfg) => `Preset: ${MAP_PRESETS[mapPresetIndex(cfg)].label}`, (cfg) => MAP_PRESETS[mapPresetIndex(cfg)].sub, ICON("quick"), (player) => {
+      cycleMapPreset(player);
+    }),
     form("Layout & Projection", "Engine, zoom, border, shape, size & compass", ICON("options"), [
       F.mapZoom, F.mapProjection, F.mapShape, F.mapFrameStyle, F.mapSize, F.mapCorner,
       div(),
@@ -568,6 +631,7 @@ const MAP_PAGE = page(
   ],
   (cfg, player) => `§f§lMinimap:§r ${mapStatusText(cfg, player)}\n§7Tap Engine, Shape or Border to cycle · crouch for side slice.`,
   true,
+  { tabs: hubTabs("map"), dock: subDock() },
 );
 
 // ---- Pillar 3: Ecosystem & Spawns [World]
@@ -736,9 +800,9 @@ const CONTROLS_PAGE = page(
       saveCfg(player);
       try { player.onScreenDisplay.setActionBar(cfg.gestures ? "§aGestures ON" : "§7Gestures OFF"); } catch {}
     }),
-    form("Controls & Extras", "Gestures, durability & night vision", ICON("options"), [
-      hdr("Shortcuts"), F.gestures,
-      lbl("§7Pack Menu item & /qol:menu always work too."),
+    form("Controls & Extras", "HUD button, Jade pill, mount wheel & gestures", ICON("options"), [
+      hdr("Shortcuts & HUD"), F.hudButton, F.jadeHud, F.petWheel, F.gestures,
+      lbl("§7Pack Menu item & /qol:menu / /qol:wheel always work too."),
       div(), hdr("Extras"), F.durabilityWarn, F.nightVision,
     ]),
     SHORTCUTS_PAGE,
@@ -796,6 +860,7 @@ function buildSettingsPage() {
     ],
     (cfg, player) => `§f§lPreset:§r §7${PROFILE_LABEL[cfg.profile] ?? "Custom"}  ·  §f§lMinimap:§r ${mapStatusText(cfg, player)}\n§7Player settings affect you only; [World] affects everyone.`,
     true,
+    { tabs: hubTabs("settings"), dock: subDock() },
   );
 }
 
@@ -862,19 +927,26 @@ function buildWorldsPage() {
   ], "§7Jump to, rebuild, or repair pack worlds & structures.", true);
 }
 
-// ---- Pillar 6: Testing Lab
+// ---- Pillar 6: Testing Lab (4-column Visual Tome Portrait Codex for mob families)
 function buildSpawnFamilyPage(fam) {
   const items = fam.items.length
-    ? fam.items.map((m) => action(m.title, m.sub, m.icon, (player) => {
+    ? fam.items.map((m) => action(m.title, fam.items.length <= 32 ? "" : m.sub, m.icon, (player) => {
         const ok = m.spawn(player);
         try { player.sendMessage(ok ? `§aSpawned ${m.title}.` : `§cCould not spawn ${m.title}.`); } catch {}
         return "close";
       }))
     : [];
   const body = fam.items.length
-    ? `§7${fam.items.length} mob(s) in ${fam.title}. Spawns 3 blocks ahead (tagged qol_manual).`
+    ? `§7${fam.items.length} mob(s) in ${fam.title}. Tap a portrait to spawn 3 blocks ahead (tagged qol_manual).`
     : "§7No mobs from this family in this build.";
-  return page(fam.title, `${fam.items.length} mobs`, fam.icon, items, body);
+  const useCodex = fam.items.length >= 1 && fam.items.length <= 32;
+  const dock = [
+    { label: "Age", icon: ICON("tools"), run: (p) => { try { changeAge(p); } catch (e) { warnOnce("age", e); } return "close"; } },
+    { label: "Families", icon: ICON("mobs"), run: (p) => { open(p, buildSpawnPage(), [buildCheatsPage(), buildRoot()]); return "async"; } },
+    { label: "Sort", icon: ICON("sort_inv"), run: sortQuick },
+    { label: "Back", icon: ICON("back"), isBack: true },
+  ];
+  return page(fam.title, `${fam.items.length} mobs`, fam.icon, items, body, false, useCodex ? { codex: true, dock } : {});
 }
 
 const changeAge = (player) => {
@@ -984,7 +1056,7 @@ function buildCheatsPage() {
     TRIGGERS_PAGE,
     FAITH_PAGE,
     SOON_PAGE,
-  ], "§7All testing & sandbox tools grouped by mod system.", true);
+  ], "§7All testing & sandbox tools grouped by mod system.", true, { tabs: hubTabs("cheats"), dock: subDock() });
 }
 
 // ---- 6-Card Arcade Root Control Center (Quick Actions + Map + Settings + Cheats + Diagnostics)
@@ -1011,6 +1083,7 @@ function buildRoot() {
       `§f§lMinimap:§r ${mapStatusText(cfg, player)}  §7·  §f§lZoo:§r ${zooStatusText()}\n` +
       `§f§lSpawns [World]:§r ${spawnStatusText()}  §7·  ${totalMobs} mobs (${fams.length} fam)  ·  /qol:menu`,
     true,
+    { tabs: hubTabs("hub"), dock: rootDock() },
   );
 }
 
@@ -1022,9 +1095,9 @@ function buildForm(title, fields, cfg, submit = "Save") {
     if (fd.t === "header") { if (typeof f.header === "function") f.header(fd.l); continue; }
     if (fd.t === "label") { if (typeof f.label === "function") f.label(fd.l); continue; }
     if (fd.t === "divider") { if (typeof f.divider === "function") f.divider(); continue; }
-    if (fd.t === "toggle") f.toggle(fd.l, { defaultValue: !!current(fd, cfg) });
-    else if (fd.t === "choice") f.dropdown(fd.l, fd.opts, { defaultValueIndex: Math.min(fd.opts.length - 1, Math.max(0, Number(current(fd, cfg)) || 0)) });
-    else f.slider(fd.l, fd.min, fd.max, { valueStep: fd.step, defaultValue: current(fd, cfg) });
+    if (fd.t === "toggle") f.toggle(fd.l, { defaultValue: !!current(fd, cfg), ...(fd.tip ? { tooltip: fd.tip } : {}) });
+    else if (fd.t === "choice") f.dropdown(fd.l, fd.opts, { defaultValueIndex: Math.min(fd.opts.length - 1, Math.max(0, Number(current(fd, cfg)) || 0)), ...(fd.tip ? { tooltip: fd.tip } : {}) });
+    else f.slider(fd.l, fd.min, fd.max, { valueStep: fd.step, defaultValue: current(fd, cfg), ...(fd.tip ? { tooltip: fd.tip } : {}) });
     activeFields.push(fd);
   }
   try { f.submitButton(submit); } catch {}
@@ -1070,27 +1143,55 @@ function open(player, node, parents) {
     else leaveMenuMode(player.id);
   };
   if (node.kind === "page") {
-    const btnCount = node.items.length + (parents.length ? 1 : 0);
-    const useGrid = !!node.grid && btnCount >= 2 && btnCount <= 12;
-    const gridRows = useGrid ? Math.max(2, Math.min(6, Math.ceil(btnCount / 2))) : 0;
-    const formTitle = useGrid ? `§q§${gridRows}${node.title}` : node.title;
+    const hasDock = Array.isArray(node.dock) && node.dock.length > 0;
+    const hasTabs = Array.isArray(node.tabs) && node.tabs.length > 0;
+    const addGridBack = parents.length > 0 && !hasDock;
+    const primaryCount = node.items.length + (addGridBack ? 1 : 0);
+    const useCodex = !!node.codex && node.items.length >= 1 && node.items.length <= 32;
+    const useGrid = !useCodex && !!node.grid && primaryCount >= 2 && primaryCount <= 12;
+    const codexRows = useCodex ? Math.max(2, Math.min(8, Math.ceil(primaryCount / 4))) : 0;
+    const gridRows = useGrid ? Math.max(2, Math.min(6, Math.ceil(primaryCount / 2))) : 0;
+    const formTitle = useCodex ? `§q§m${codexRows}${node.title}` : useGrid ? `§q§${gridRows}${node.title}` : node.title;
     const f = new ActionFormData().title(formTitle);
     const bodyText = text(node.body, cfg, player);
     if (bodyText && typeof f.body === "function") f.body(bodyText);
+    const handlers = [];
     for (const it of node.items) {
       const t = text(it.title, cfg, player);
       const s = text(it.sub, cfg, player);
       const ic = text(it.icon, cfg, player);
-      const label = s ? `§f§l${t}§r\n§7${s}` : `§f§l${t}`;
+      const label = useCodex ? `§f§l${t}` : (s ? `§f§l${t}§r\n§7${s}` : `§f§l${t}`);
       if (ic) f.button(label, ic);
       else f.button(label);
+      handlers.push({ kind: "item", item: it });
     }
-    if (parents.length) f.button("§f§lBack", ICON("back"));
+    if (addGridBack) {
+      f.button("§f§lBack", ICON("back"));
+      handlers.push({ kind: "back" });
+    }
+    if ((useGrid || useCodex) && hasTabs) {
+      for (const tb of node.tabs) {
+        f.button(`${tb.active ? "§T" : "§t"}${tb.label}`);
+        handlers.push({ kind: "run", run: tb.run });
+      }
+    }
+    if ((useGrid || useCodex) && hasDock) {
+      for (const dk of node.dock) {
+        if (dk.icon) f.button(`§d${dk.label}`, dk.icon);
+        else f.button(`§d${dk.label}`);
+        handlers.push(dk.isBack ? { kind: "back" } : { kind: "run", run: dk.run });
+      }
+    }
     present(player, f, (res) => {
       if (res.canceled) { leaveMenuMode(player.id); return; }
-      const it = node.items[res.selection];
-      if (!it) { back(); return; }
-      open(player, it, [...parents, node]);
+      const h = handlers[res.selection];
+      if (!h || h.kind === "back") { back(); return; }
+      if (h.kind === "item") { open(player, h.item, [...parents, node]); return; }
+      let r;
+      try { r = h.run(player, cfg, back); } catch (e) { warnOnce("menu-dock", e); }
+      if (r === "close") { leaveMenuMode(player.id); return; }
+      if (r === "async") return;
+      system.runTimeout(back, 1);
     });
   } else if (node.kind === "form") {
     const { form: f, activeFields } = buildForm(node.title, node.fields, cfg, node.submit);
@@ -1126,6 +1227,50 @@ export function openDiagMenu(player) {
   showPackDiagnostics(player, () => leaveMenuMode(player.id), (p, done) => runZooProbe(p, done));
 }
 
+export function openQuickWheel(player) {
+  const cfg = getCfg(player);
+  const loc = player.location ?? { x: 0, y: 64, z: 0 };
+  const pr = MAP_PRESETS[mapPresetIndex(cfg)];
+  const center = `§7${Math.floor(loc.x)}, ${Math.floor(loc.y)}, ${Math.floor(loc.z)}\n§b${pr.label}`;
+  openRadialWheel(player, {
+    title: "Quick Wheel",
+    center,
+    slots: [
+      { label: "Fullmap", icon: ICON("map"), run: (p) => openGiant(p, getCfg(p)) },
+      { label: pr.label.split(" ")[0], icon: ICON("quick"), run: (p) => { cycleMapPreset(p); } },
+      { label: "Menu", icon: ICON("options"), run: (p) => openMenu(p) },
+      { label: getWaypoint(player) ? "Clear Pin" : "Pin Spot", icon: ICON("waypoint"), run: (p) => toggleWaypoint(p) },
+      { label: "Chests", icon: ICON("dump_chests"), run: dumpQuick },
+      { label: "Sort Inv", icon: ICON("sort_inv"), run: sortQuick },
+    ],
+    onOpen: () => enterMenuMode(player.id),
+    onClose: () => leaveMenuMode(player.id),
+  });
+}
+
+// Floating top-bar HUD button bridge: Slot 9 carrying qol:mod_menu springs back & opens Quick Wheel.
+const lastHudBtn = new Map();
+export function handleHotbarSlotSelect(ev) {
+  try {
+    const player = ev?.player;
+    if (!player || ev.newSlotSelected !== 8) return false;
+    if (ev.itemStack?.typeId !== MENU_ITEM) return false;
+    if (getCfg(player).hudButton === false) return false;
+    const now = system.currentTick ?? 0;
+    if (now - (lastHudBtn.get(player.id) ?? -20) < 10) return false;
+    lastHudBtn.set(player.id, now);
+    const prev = ev.previousSlotSelected;
+    if (Number.isInteger(prev) && prev >= 0 && prev <= 7) {
+      try { player.selectedSlotIndex = prev; } catch {}
+    }
+    openQuickWheel(player);
+    return true;
+  } catch (e) {
+    warnOnce("hud-slot9-btn", e);
+    return false;
+  }
+}
+
 function cycleCompassPreset(player) {
   const cfg = getCfg(player);
   if (!cfg.minimap) { cfg.minimap = true; cfg.mapShape = 0; cfg.mapSize = 0; }
@@ -1145,6 +1290,7 @@ function registerSlashCommands() {
         const perm = Server.CommandPermissionLevel?.Any ?? 0;
         const defs = [
           ["qol:menu", "Open Hortoman Pack Menu", openMenu],
+          ["qol:wheel", "Open 6-Slot Quick Wheel", openQuickWheel],
           ["qol:map", "Open Minimap Quick-Menu", openMapMenu],
           ["qol:zoo", "Open Zoo & Diagnostics", openZooMenu],
           ["qol:diag", "Open Pack Diagnostics JSON", openDiagMenu],
@@ -1197,9 +1343,14 @@ export function initMenu() {
     } catch (err) { warnOnce("use", err); }
   });
 
+  world.afterEvents.playerHotbarSelectedSlotChange?.subscribe?.((e) => {
+    handleHotbarSlotSelect(e);
+  });
+
   system.afterEvents.scriptEventReceive.subscribe((e) => {
     if (e.sourceEntity?.typeId !== "minecraft:player") return;
     if (e.id === "qol:menu") openMenu(e.sourceEntity);
+    else if (e.id === "qol:wheel") openQuickWheel(e.sourceEntity);
     else if (e.id === "qol:map") openMapMenu(e.sourceEntity);
     else if (e.id === "qol:zoo") openZooMenu(e.sourceEntity);
     else if (e.id === "qol:diag") openDiagMenu(e.sourceEntity);

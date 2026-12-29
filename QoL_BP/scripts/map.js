@@ -672,6 +672,13 @@ export function radarMobs(player, range, others) {
   return result;
 }
 
+function dyTag(targetY, py) {
+  if (!Number.isFinite(targetY)) return "";
+  const d = Math.round(targetY) - py;
+  if (Math.abs(d) < 4) return "";
+  return d > 0 ? ` ▲+${d}` : ` ▼${d}`;
+}
+
 export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector = null, others) {
   const at = player.location;
   const px = Math.floor(at.x), py = Math.floor(at.y), pz = Math.floor(at.z);
@@ -692,12 +699,12 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector 
       const death = getDeath(player);
       if (cfg?.deathCoords && death && death.dim === dimId && deathFresh(death)) {
         const b = bearingText(px, pz, death.x, death.z);
-        if (b.dist < bestD) { bestD = b.dist; marker = `§5☠ ${b.dist}m ${b.dir}`; }
+        if (b.dist < bestD) { bestD = b.dist; marker = `§5☠ ${b.dist}m ${b.dir}${dyTag(death.y, py)}`; }
       }
       const wp = getWaypoint(player);
       if (wp && wp.dim === dimId) {
         const b = bearingText(px, pz, wp.x, wp.z);
-        if (b.dist < bestD) { bestD = b.dist; marker = `§b★ ${b.dist}m ${b.dir}`; }
+        if (b.dist < bestD) { bestD = b.dist; marker = `§b★ ${b.dist}m ${b.dir}${dyTag(wp.y, py)}`; }
       }
       if (!marker) {
         others ??= otherPlayersInDim(player);
@@ -705,9 +712,9 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector 
         for (const op of others) {
           const loc = op.location;
           const b = bearingText(px, pz, loc.x, loc.z);
-          if (b.dist < nearPD) { nearPD = b.dist; nearP = { name: String(op.name ?? "Player").slice(0, 12), ...b }; }
+          if (b.dist < nearPD) { nearPD = b.dist; nearP = { name: String(op.name ?? "Player").slice(0, 12), y: loc.y, ...b }; }
         }
-        if (nearP) marker = `§b☺ ${nearP.name} ${nearP.dist}m ${nearP.dir}`;
+        if (nearP) marker = `§b☺ ${nearP.name} ${nearP.dist}m ${nearP.dir}${dyTag(nearP.y, py)}`;
       }
       if (!marker && cfg?.mapSpawn) {
         try {
