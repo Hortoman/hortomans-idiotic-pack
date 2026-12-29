@@ -174,6 +174,8 @@ def shape(m, K):
         start = a - u * over; full = L + 2 * over; w = (w0 + w1) / 2
         m.turn(joint, tuple(start), turn_, [start - A(w / 2, full, w / 2), A(w, full, w), mat, {}])
     def knob(joint, at, size, mat): m.on(joint, ball(*at, size, size, size, mat, soft=.22))
+    HORN_DARK = Mat(lambda p, q, s: ramp(K.claw, np.clip(.38 + .34 * (q[0] > .66) + .14 * (noise(*p, .7) - .5), 0, .99)), 3)   # one dark hook, a single shine, no rings
+    HORN_TIP = Mat(lambda p, q, s: ramp(K.pale, np.clip(.35 + .4 * (q[0] > .6), 0, .99)), 3)
     DK = wiry(K, -.22); NAIL = keen(K.claw, K.claw, K.pale)
     shoulder, elbow, wrist = np.array((7., 26.6, -6.2)), np.array((15.8, 20.6, -6.8)), np.array((15., 20., -19.4))
     # collarbone and chest muscle into the shoulder, so the arm grows out of the body
@@ -196,16 +198,16 @@ def shape(m, K):
     # hands, after his photograph: thumb, pointer and middle finger stand off in three directions and curl in on one point
     seg("palmR", wrist, (15, 20.2, -21.6), 4.2, 4.2, S); knob("palmR", (15, 20.2, -21.4), 4.4, S)
     grip = np.array((15.2, 19.6, -28.4))
-    for n, knuckle, end, w, tip in (("claw1", (15, 25.6, -24.6), (15, 25.2, -28.2), 2.2, (15.1, 21.4, -29.6)),          # pointer, up
-                                    ("claw0", (10.4, 17.8, -22.8), (9.2, 17, -26.4), 2.7, (13, 17.6, -29.4)),          # thumb, down and inward
-                                    ("claw2", (20.6, 19.8, -23.8), (21.4, 19.6, -27.6), 2.1, (17.4, 19.4, -29.8))):    # middle, outward
+    for n, knuckle, end, w, tip in (("claw1", (15, 25.6, -24.6), (15, 25.2, -28.2), 2.2, (15.1, 20.2, -32.4)),          # pointer, up
+                                    ("claw0", (10.4, 17.8, -22.8), (9.2, 17, -26.4), 2.7, (12.8, 15.6, -31.6)),          # thumb, down and inward
+                                    ("claw2", (20.6, 19.8, -23.8), (21.4, 19.6, -27.6), 2.1, (18, 17.6, -32.4))):    # middle, outward
         root = (np.array((15, 20.2, -21.4)) * 2 + np.array(knuckle)) / 3; knuckle, end, tip = (np.array(v, float) for v in (knuckle, end, tip))
         seg(n + "Ra", root, knuckle, w + .3, w, S); knob(n + "Ra", knuckle, w + .5, S); seg(n + "Ra", knuckle, end, w - .2, w - .2, S)
         knob(n + "Rb", end, w + .1, DK)
-        bulge = end + (end - knuckle) / np.linalg.norm(end - knuckle) * 3.4                 # the hook first runs on, then bites in
+        bulge = end + (end - knuckle) / np.linalg.norm(end - knuckle) * 6                   # the hook first runs on, then bites in
         pts = [(1 - t) ** 2 * end + 2 * (1 - t) * t * bulge + t ** 2 * tip for t in np.linspace(0, 1, 5)]
         for i in range(4):
-            v = w * (.85, .68, .5, .32)[i]; seg(n + "Rb", pts[i], pts[i + 1], v, v, keen(K.claw, K.claw, K.pale) if i > 1 else CL, .25)
+            v = w * (.98, .8, .6, .34)[i]; seg(n + "Rb", pts[i], pts[i + 1], v, v, HORN_DARK if i < 3 else HORN_TIP, .3)
     for n in ("upperR", "lowerR", "palmR", "claw0Ra", "claw0Rb", "claw1Ra", "claw1Rb", "claw2Ra", "claw2Rb"): to_joint(m, n)
 
     # ---- legs: built to bound: a huge thigh, a hard knob of a knee, a lean shin and long clawed toes
