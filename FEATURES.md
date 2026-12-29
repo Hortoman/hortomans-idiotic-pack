@@ -393,6 +393,13 @@ Look straight down and sneak (or use a clock).
 | **Cheats & Testing** | worlds (zoo, Mars, Babel, anthills), spawn mobs by family, give items, trigger events, change religion |
 | **Pack Diagnostics** | what the pack is doing, to copy or send to chat |
 
+* **Every page:** tabs above, four fixed buttons below. Green border: on. Amber: changes the world for everybody. Red: careful.
+* **Spawn Mobs:** the animals by picture, four in a row.
+* **Quick wheel:** `/qol:wheel`, or with the Pack Menu in the ninth slot, choosing that slot or touching the small button at the top. Full map, map preset, menu, pin, chests, sort. The slot you had comes back.
+* **Wheel for your mounts:** tap a tamed one with the Pack Menu in hand, or crouch and tap with the reins or a whistle: stay or follow, come here, its ability, pin, guide.
+* **Plate at the top:** name and health of what you look at.
+* To turn off, in Settings, Shortcuts & HUD: the small button, the plate, the wheel by crouching with any item. The new look of the menus has no switch.
+
 ### Minimap (2.64.0, untested in game)
 * **Surface, two engines, swapped with one tap:** 2.5D Diorama (heights, shadows, waterfalls; at zoom 1x and 2x) and Rei 2D (from straight above). At 3x, 4x and in the Nether it is always Rei 2D.
 * **Scanner:** caves around you, ores, hazards, a metal detector; crouch for a cut seen from the side.
