@@ -4,16 +4,19 @@ Needs the Babel structures: cd QoL_BP && python3 babel_gen.py"""
 import json, subprocess, sys, zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; OUT = ROOT / "dist"; NAME = "Hortomans_Idiotic_Pack.mcaddon"
+# what makes the pack but the game never opens: it stays in the repository, not in the download
+WORKSHOP = {"banners_src", "design", "docs", "mobspecs", "tests"}; SOURCES = {"QoL_RP/textures/ui/qol_idiot.png"}   # make_faces.py draws the ten faces from this one
+def played(n): p = Path(n); return not (n in SOURCES or p.suffix in (".py", ".md") or (p.parts[0] == "QoL_BP" and p.parts[1] in WORKSHOP))
 def version(): return ".".join(map(str, json.loads((ROOT / "QoL_BP" / "manifest.json").read_text(encoding="utf-8"))["header"]["version"]))
 def notes(v):
     line = next((l for l in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").splitlines() if l.startswith(f"- **{v}**:")), None)
     if not line: sys.exit(f"CHANGELOG.md has no line for {v}")
     text = line.split(":", 1)[1].strip(); return f"{text[0].upper()}{text[1:]}\n\n**To install:** download `{NAME}` below and open it with Minecraft Bedrock.\n"
 def files():
-    """what git knows of the two packs, and the structures, which are too big for git"""
+    """what git knows of the two packs and the game opens, and the structures, which are too big for git"""
     made = sorted((ROOT / "QoL_BP" / "structures").rglob("*.mcstructure"))
     if len(made) != 9: sys.exit(f"{len(made)} of 9 Babel structures: run babel_gen.py first")
-    known = subprocess.run(["git", "ls-files", "-z", "QoL_BP", "QoL_RP"], cwd=ROOT, capture_output=True, check=True).stdout.decode().split("\0"); return [n for n in known if n] + [str(p.relative_to(ROOT)) for p in made]
+    known = subprocess.run(["git", "ls-files", "-z", "QoL_BP", "QoL_RP"], cwd=ROOT, capture_output=True, check=True).stdout.decode().split("\0"); return [n for n in known if n and played(n)] + [str(p.relative_to(ROOT)) for p in made]
 if __name__ == "__main__":
     v = version(); text = notes(v); OUT.mkdir(exist_ok=True)
     with zipfile.ZipFile(OUT / NAME, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z: [z.write(ROOT / n, n) for n in files()]
