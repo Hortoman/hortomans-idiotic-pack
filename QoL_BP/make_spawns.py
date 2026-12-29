@@ -36,6 +36,7 @@ def kings_latest():
         if os.path.exists(p): os.remove(p)
     rule("look_therizinosaurus_canon", "animal", MEGA_BLOCKS, [tag(b) for b in ["forest", "taiga", "birch", "roofed"]], 6, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
     rule("look_baryonyx_concept", "animal", MEGA_BLOCKS, [tag(b) for b in ["river", "swamp", "mangrove_swamp", "jungle"]], 6, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
+    rule("look_baryonyx_fossil_mix", "animal", MEGA_BLOCKS, [tag(b) for b in ["river", "swamp", "mangrove_swamp"]], 4, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
 def main():
     rule("pelican", "animal", COAST, [tag("beach"), tag("river"), tag("swamp")], 8, (1, 3), extra={"minecraft:density_limit": {"surface": 3}})
     rule("frigatebird", "animal", COAST, [tag("mangrove_swamp"), tag("mushroom_island"), {"all_of": [tag("beach"), tag("cold", "!=")]}], 4, (1, 2), extra={"minecraft:density_limit": {"surface": 2}})

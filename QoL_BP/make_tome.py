@@ -156,14 +156,14 @@ KINGS_FICHA = {
   "traits": [
    "S-coiled neck, rosette jaws & 31 cm thumb-hook claws.",
    "Concept features 10 moves including swim, strike & scream.",
-   "Wild Concept spawns with 3 coats; Fossil Mix lives in the Zoo.",
+   "Wild Concept (3 coats) & Fossil Mix both roam rivers and swamps.",
   ],
   "science": "Early Cretaceous England (~128 Ma). Two-thirds skeleton known; fish scales & young Iguanodon in belly. Palms face inward.",
   "looks": [
    {"key": "concept_blue", "label": "Concept · Blue", "tag": "Wild · 3 coats", "icon": "textures/ui/tome/look_baryonyx_concept", "spawnId": "qol:look_baryonyx_concept", "note": "Main Overworld Concept look: deep slate-blue scales, coiled stare & 10 moves."},
    {"key": "concept_river", "label": "Concept · River", "tag": "Wild coat", "icon": "textures/ui/tome/look_baryonyx_concept_river", "spawnId": "qol:look_baryonyx_concept", "note": "Mossy river-bank camouflage coat on the Concept body."},
    {"key": "concept_mud", "label": "Concept · Mud", "tag": "Wild coat", "icon": "textures/ui/tome/look_baryonyx_concept_mud", "spawnId": "qol:look_baryonyx_concept", "note": "Warm mud-ochre shoreline coat on the Concept body."},
-   {"key": "fossil_mix", "label": "Fossil · Shore Mix", "tag": "Zoo showcase", "icon": "textures/ui/tome/look_baryonyx_fossil_mix", "spawnId": "qol:look_baryonyx_fossil_mix", "note": "Skeletal reconstruction: half hump, low crest, display throat & heron stripes."},
+   {"key": "fossil_mix", "label": "Fossil · Shore Mix", "tag": "Wild · rivers & swamps", "icon": "textures/ui/tome/look_baryonyx_fossil_mix", "spawnId": "qol:look_baryonyx_fossil_mix", "note": "Skeletal reconstruction: half hump, low crest, display throat & heron stripes."},
   ],
  },
 }

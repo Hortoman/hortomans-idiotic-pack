@@ -80,7 +80,7 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 | New Therizinosaurus: Cassowary | 394 | 1024x512 | 1 | zoo only |  |
 | New Therizinosaurus: Crane | 432 | 1024x1024 | 1 | zoo only |  |
 | New Baryonyx: Concept | 462 | 1024x1024 | 3 | wild | the owner's concept, polished: three coats, ten moves |
-| New Baryonyx: Fossil | 452 | 1024x512 | 1 | zoo only | the animal the bones allow; five more readings in tools/baryonyx/fossil |
+| New Baryonyx: Fossil | 452 | 1024x512 | 1 | wild | the animal the bones allow; five more readings in tools/baryonyx/fossil |
 | New Termite: Queen | 90 | 256x256 | 1 | zoo only |  |
 | New Termite: King | 81 | 128x128 | 1 | zoo only |  |
 | New Termite: Jaw soldier | 72 | 128x128 | 1 | zoo only |  |

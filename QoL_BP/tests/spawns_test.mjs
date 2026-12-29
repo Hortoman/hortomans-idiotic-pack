@@ -213,9 +213,10 @@ ok(SP.spawnStats.assisted === 1, "spawnsTick spawns on tick 200 when under cap")
 
 // 6b. Latest Kings replace legacy blocky Kings in Overworld (zero duplicates, despawn, coat randomize, legacy guard)
 ok(!existsSync(`${BP}/spawn_rules/therizinosaurus.json`) && !existsSync(`${BP}/spawn_rules/baryonyx.json`), "legacy therizinosaurus & baryonyx spawn rules removed");
-for (const [name, wantBiomes] of [
-  ["look_therizinosaurus_canon", ["forest", "taiga", "birch", "roofed"]],
-  ["look_baryonyx_concept", ["river", "swamp", "mangrove_swamp", "jungle"]],
+for (const [name, wantBiomes, minWeight, checkCoat] of [
+  ["look_therizinosaurus_canon", ["forest", "taiga", "birch", "roofed"], 5, true],
+  ["look_baryonyx_concept", ["river", "swamp", "mangrove_swamp", "jungle"], 5, true],
+  ["look_baryonyx_fossil_mix", ["river", "swamp", "mangrove_swamp"], 4, false],
 ]) {
   const srPath = `${BP}/spawn_rules/${name}.json`;
   ok(existsSync(srPath), `spawn_rules/${name}.json exists`);
@@ -226,28 +227,28 @@ for (const [name, wantBiomes] of [
   ok(
     desc?.population_control === "animal" &&
     cond?.["minecraft:density_limit"]?.surface === 1 &&
-    cond?.["minecraft:weight"]?.default >= 5 &&
+    cond?.["minecraft:weight"]?.default >= minWeight &&
     wantBiomes.every((b) => gotBiomes.includes(b)),
-    `spawn_rules/${name}.json valid animal rule (density=1, weight>=5, biomes=${gotBiomes.join(",")})`,
+    `spawn_rules/${name}.json valid animal rule (density=1, weight>=${minWeight}, biomes=${gotBiomes.join(",")})`,
   );
   const ent = JSON.parse(readFileSync(`${BP}/entities/${name}.json`, "utf8"));
   const comps = ent["minecraft:entity"]?.components ?? {};
   const spawned = JSON.stringify(ent["minecraft:entity"]?.events?.["minecraft:entity_spawned"] ?? {});
   ok(
     Boolean(comps["minecraft:despawn"]?.despawn_from_distance) && !comps["minecraft:persistent"] &&
-    spawned.includes("qol:look_coat"),
-    `entities/${name}.json uses despawn_from_distance and randomizes qol:look_coat on spawn`,
+    (!checkCoat || spawned.includes("qol:look_coat")),
+    `entities/${name}.json uses despawn_from_distance${checkCoat ? " and randomizes qol:look_coat on spawn" : ""}`,
   );
 }
-for (const name of ["look_baryonyx_fossil_mix", "look_therizinosaurus_condor", "look_therizinosaurus_cassowary", "look_therizinosaurus_crane"]) {
+for (const name of ["look_therizinosaurus_condor", "look_therizinosaurus_cassowary", "look_therizinosaurus_crane"]) {
   ok(!existsSync(`${BP}/spawn_rules/${name}.json`), `no Overworld spawn rule for Zoo showcase ${name}`);
   const ent = JSON.parse(readFileSync(`${BP}/entities/${name}.json`, "utf8"));
   ok(Boolean(ent["minecraft:entity"]?.components?.["minecraft:persistent"]), `${name} remains persistent (Zoo-only)`);
 }
 const kingsFam = SP.SPAWN_FAMILIES.find((f) => f.id === "kings");
 ok(
-  JSON.stringify(kingsFam?.entities) === JSON.stringify(["qol:look_therizinosaurus_canon", "qol:look_baryonyx_concept"]),
-  "SPAWN_FAMILIES kings lists ONLY latest Canon Therizinosaurus & Concept Baryonyx",
+  JSON.stringify(kingsFam?.entities) === JSON.stringify(["qol:look_therizinosaurus_canon", "qol:look_baryonyx_concept", "qol:look_baryonyx_fossil_mix"]),
+  "SPAWN_FAMILIES kings lists latest Canon Therizinosaurus & Concept + Fossil Baryonyx",
 );
 ok(
   SP.LEGACY_REPLACED_WILD?.has("qol:therizinosaurus") && SP.LEGACY_REPLACED_WILD?.has("qol:baryonyx"),

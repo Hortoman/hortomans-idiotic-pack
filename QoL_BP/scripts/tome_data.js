@@ -58,7 +58,7 @@ export const ANIMALS = [
   "traits": [
    "S-coiled neck, rosette jaws & 31 cm thumb-hook claws.",
    "Concept features 10 moves including swim, strike & scream.",
-   "Wild Concept spawns with 3 coats; Fossil Mix lives in the Zoo."
+   "Wild Concept (3 coats) & Fossil Mix both roam rivers and swamps."
   ],
   "science": "Early Cretaceous England (~128 Ma). Two-thirds skeleton known; fish scales & young Iguanodon in belly. Palms face inward.",
   "looks": [
@@ -89,7 +89,7 @@ export const ANIMALS = [
    {
     "key": "fossil_mix",
     "label": "Fossil \u00b7 Shore Mix",
-    "tag": "Zoo showcase",
+    "tag": "Wild \u00b7 rivers & swamps",
     "icon": "textures/ui/tome/look_baryonyx_fossil_mix",
     "spawnId": "qol:look_baryonyx_fossil_mix",
     "note": "Skeletal reconstruction: half hump, low crest, display throat & heron stripes."

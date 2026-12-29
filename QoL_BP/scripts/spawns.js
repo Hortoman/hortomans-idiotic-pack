@@ -21,8 +21,8 @@ export const SPAWN_FAMILIES = [
   {
     id: "kings",
     title: "Kings & Icons",
-    sub: "Therizinosaurus (Canon) & Baryonyx (Concept)",
-    entities: ["qol:look_therizinosaurus_canon", "qol:look_baryonyx_concept"],
+    sub: "Therizinosaurus (Canon) & Baryonyx (Concept + Fossil)",
+    entities: ["qol:look_therizinosaurus_canon", "qol:look_baryonyx_concept", "qol:look_baryonyx_fossil_mix"],
   },
   {
     id: "clawed",
@@ -351,7 +351,7 @@ const GREEN_DAY_POOL = [
   "qol:look_palorchestes_adult", "qol:look_pangolin_adult", "qol:look_echidna_adult",
   "qol:look_rhino_male", "qol:look_rhino_female",
   "qol:microraptor", "qol:sharovipteryx", "qol:shrew", "qol:pelican",
-  "qol:look_therizinosaurus_canon", "qol:look_baryonyx_concept",
+  "qol:look_therizinosaurus_canon", "qol:look_baryonyx_concept", "qol:look_baryonyx_fossil_mix",
 ];
 const NIGHT_POOL = ["qol:tree_lurker", "qol:scorpion", "qol:solifuge", "qol:amblypygid", "qol:uropygid", "qol:komodo", "qol:spitter", "qol:chupacabra"];
 const BAD_GROUND = /leaves|water|lava|cactus|fire|magma|ice|lily|air$/;
