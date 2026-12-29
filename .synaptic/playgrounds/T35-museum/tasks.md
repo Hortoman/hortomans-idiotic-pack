@@ -28,7 +28,7 @@
 - [ ] T35.7 Water and lava held in: every pond and waterway has a bottom and a rim, the Nether ground past the island gets a nether brick border
 - [ ] T35.8 A sign per exhibit and a button that spawns a tame one at the museum's centre, replacing the last
 - [ ] T35.9 Basement for aliens, idiots, astronauts, rock troll, lurkers
-- [ ] T35.2 Plan: which animal goes where, size and biome per animal, shown to him as a list
+- [ ] T35.2 Plan: which animal goes where, size and biome per animal, shown to him as a list. **Started (2026-12-29, 2.64.0):** `tools/roster.json` holds wing (large, medium, small, basement), family and place of each animal, by hand; `make_zoo.py` passes them to `plan` in `zoo_land.js`, which already sorts today's glass boxes that way. Sizes are a proposal for him to correct. Missing: the biome
 - [ ] T35.3 Dome, hallway, partitions
 - [ ] T35.4 Biome layouts
 - [ ] T35.5 All stages per exhibit, held, peaceful

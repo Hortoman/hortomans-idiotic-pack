@@ -4,7 +4,7 @@
 //   - Museum wings leave the hub along the four axes. A wing only ever gets longer, inside a corridor CORRIDOR blocks to each side of its axis.
 //   - Everything else is in the four corners between the corridors, inside a central square of HALF blocks, so no wing can ever reach it.
 //   - Paths leave the hub diagonally, so they never cross a wing.
-// All four wings are open (2026-12-29). Each new animal goes to the shortest side, so the arms lengthen evenly, with no upper limit in this file.
+// All four wings are open (2026-12-29). Which wing an animal goes to, and its place in it: tools/roster.json. No upper limit in this file.
 export const FLOOR = 64;
 const F = FLOOR;
 export const WINGS = ["east", "west", "north", "south"];
@@ -32,12 +32,22 @@ const list = () => {
   return { ops, box, walls };
 };
 
-/** Where every exhibit goes. Each new one goes to the shortest wing side, so the wings grow evenly. */
+// One wing for the large, two for the medium, one for the small (his order). The ones waiting for a basement go last, wherever there is room.
+const HALLS = { large: ["east"], medium: ["north", "south"], small: ["west"] };
+/** Where every exhibit goes, in the order of tools/roster.json: a family is never split between wings, and the ages of an animal stand together. */
 export function plan(data, wings = WINGS) {
-  const order = [...data.mobs].sort((a, b) => (a.water - b.water) || (a.large - b.large) || a.name.localeCompare(b.name));
+  const turn = (m) => { const n = Object.keys(HALLS).indexOf(m.hall); return n < 0 ? 9 : n; };
+  const order = [...data.mobs].sort((a, b) => turn(a) - turn(b) || a.place - b.place);
   const sides = wings.flatMap((wing) => [-1, 1].map((side) => ({ wing, side, end: BOX0 })));
+  const shortest = (list) => list.reduce((a, b) => (b.end < a.end ? b : a));
+  const wingEnd = (wing) => ({ wing, end: Math.max(...sides.filter((s) => s.wing === wing).map((s) => s.end)) });
+  let kin, wing;
   const boxes = order.map((m) => {
-    const s = sides.reduce((a, b) => (b.end < a.end ? b : a));
+    if (kin !== m.hall + m.family) {
+      const open = wings.filter((w) => HALLS[m.hall]?.includes(w));
+      wing = shortest((open.length ? open : wings).map(wingEnd)).wing; kin = m.hall + m.family;
+    }
+    const s = shortest(sides.filter((q) => q.wing === wing));
     const inner = m.large ? 9 : 5, high = m.large ? 8 : 4, u0 = s.end, u1 = u0 + inner + 1;
     s.end = u1;
     const v0 = s.side < 0 ? -3 - inner - 1 : 3, v1 = v0 + inner + 1;

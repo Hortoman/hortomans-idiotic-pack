@@ -17,6 +17,7 @@ tags: [building]
 - [mob families](mob-families.md): several animals that live together: one trait each, cycles, signals
 - [family page](family-page.md): showing a finished design, light in the brain or as a showpiece. Example: [megafauna](megafauna-family.md), whose models and order of work are in [tools/megafauna](../../../tools/megafauna/README.md)
 - [class, tier, looks](mob-ranks.md): how much work a species gets, how good one individual is, what it looks like (first design with numbers, waits for his yes)
+- [state of each animal's body](mob-status.md): what is done, what waits for the new way, in which order
 - [mob looks](mob-looks.md): signature part, faces, coat, claws, skull, footprints, moves
 - [coats and skin](coats-and-skin.md): fur, feathers, scales, lips and folds: which kind, rules, weight
 - [creature page](creature-page.md): an illustrated page for one animal, front and back

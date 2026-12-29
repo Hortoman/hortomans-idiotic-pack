@@ -75,63 +75,55 @@ function mobIcon(id) {
   return ICON("mobs");
 }
 
-// ---- Dynamic Family / Class Grouping for ALL pack mobs (reads ZOO.mobs + chicken_jockey)
+// ---- Dynamic Family / Class Grouping for ALL pack mobs (reads ZOO.mobs + chicken_jockey; the family of each comes from tools/roster.json)
 export const MOB_FAMILIES = [
   {
     id: "kings",
     title: "Kings & Icons",
     sub: "Therizinosaurus, Baryonyx & look previews",
     icon: "textures/ui/tome/therizinosaurus",
-    match: (s) => /^(therizinosaurus|baryonyx|look_therizinosaurus_|look_baryonyx_)/.test(s),
   },
   {
     id: "megafauna",
     title: "Megafauna",
     sub: "Diprotodon, Megatherium, Palorchestes & kin",
     icon: ICON("mobs"),
-    match: (s) => /(diprotodon|megatherium|palorchestes|thylacoleo|whollydooleya|echidna|pangolin)/.test(s),
   },
   {
     id: "arthropods",
     title: "Ants, Termites & Arthropods",
     sub: "Ant colony, termites, mantis, scorpions & beetles",
     icon: "textures/ui/tome/mantis",
-    match: (s) => /^(worker_ant|soldier_ant|ant_queen|ant_larva|mantis|mantis_male|scorpion|amblypygid|uropygid|solifuge|trilobite)|_(beetle|rhino|termite)|^(look_)?(beetle|rhino|termite)/.test(s),
   },
   {
     id: "clawed",
     title: "Clawed Beasts & Predators",
     sub: "Dinosaurs, chupacabra, komodo, spitter & shrew",
     icon: "textures/ui/tome/deinocheirus",
-    match: (s) => /^(deinocheirus|gigantoraptor|maip|saurophaganax|chupacabra|komodo|spitter|shrew)$/.test(s),
   },
   {
     id: "sea",
     title: "Sea & Swamp",
     sub: "Mosasaurs, elasmosaurs & aquatic predators",
     icon: "textures/ui/tome/mosasaur",
-    match: (s) => /^(mosasaur|elasmosaur|anomalocaris|jaekelopterus|mixopterus|devils_horse)$/.test(s),
   },
   {
     id: "sky",
     title: "Sky & Gliders",
     sub: "Pterosaurs, cargo birds & forest gliders",
     icon: "textures/ui/tome/hatzegopteryx",
-    match: (s) => /^(hatzegopteryx|pelican|frigatebird|seagull|microraptor|sharovipteryx)$/.test(s),
   },
   {
     id: "mars",
     title: "Mars & Aliens",
     sub: "Aliens & astronauts",
     icon: ICON("mars"),
-    match: (s) => /^(alien_|astronaut_)/.test(s),
   },
   {
     id: "misc",
     title: "Lurkers, Marsupials & Misc",
     sub: "Kangaroo, lurkers, trolls, idiots & others",
     icon: "textures/ui/tome/kangaroo",
-    match: () => true,
   },
 ];
 
@@ -152,6 +144,7 @@ export function groupedMobs(mobs = ZOO.mobs) {
     ...mobs.map((m) => ({
       id: m.id,
       short: m.id.replace(/^qol:/, ""),
+      family: m.family,
       title: m.name,
       sub: mobSubtitle(m, m.id.replace(/^qol:/, "")),
       icon: mobIcon(m.id),
@@ -167,7 +160,7 @@ export function groupedMobs(mobs = ZOO.mobs) {
     },
   ];
   for (const item of all) {
-    const fam = MOB_FAMILIES.find((f) => f.match(item.short)) ?? MOB_FAMILIES[MOB_FAMILIES.length - 1];
+    const fam = MOB_FAMILIES.find((f) => f.id === item.family) ?? MOB_FAMILIES[MOB_FAMILIES.length - 1];
     buckets.get(fam.id).push(item);
   }
   return MOB_FAMILIES.map((f) => ({ ...f, items: buckets.get(f.id) }));

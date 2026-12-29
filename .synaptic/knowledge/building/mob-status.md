@@ -1,0 +1,105 @@
+---
+description: "Every animal of the pack by the state of its body: done with the new way, to redo, to repaint, left alone"
+type: reference
+status: draft
+updated: "2026-12-29"
+tags: [building, mobs, looks]
+---
+
+# State of each animal's body
+
+Only the **body and the paint**; behaviour has its own rows in the [tasks](../../tasks/INDEX.md). The tables are written by `python3 tools/roster.py` from `tools/roster.json`: change the row there, not here. The same file gives the museum its order and Spawn Mobs its pages, so **a new animal needs a row** (without one it goes last, by its size).
+
+**The new way** is [mob looks](mob-looks.md) and [coats and skin](coats-and-skin.md): one signature part, a head from the real skull, light, creases and lips painted on the boxes, a body that moves with the walk. An animal drawn before it is not "to be polished": it **waits to go through all of it**, keeping its behaviour, size and colours unless its owner says otherwise.
+
+- **To repaint** is less: the body was accepted, only the paint is done again.
+- When a new body takes the place of an old one, the old one goes whole to `tools/<animal>/archive/<round>/`. It is never deleted.
+- **Which goes first or later, and who is left alone, is a proposal** of the megafauna's designer. The pack's owner has the last word on every row.
+
+## To redo with the new way, first (16)
+
+| Animal | Boxes | Sheet | Colours | Lives | |
+|---|---|---|---|---|---|
+| Therizinosaurus | 91 | 1024x256 | 3 | wild | its new body is drawn (Canon); waits for a yes to take its place |
+| Baryonyx | 119 | 1024x256 | 3 | wild | new look being designed |
+| Deinocheirus | 111 | 1024x256 | 3 | wild |  |
+| Gigantoraptor | 114 | 1024x256 | 3 | wild |  |
+| Saurophaganax | 100 | 1024x256 | 3 | wild |  |
+| Maip | 131 | 1024x256 | 3 | wild |  |
+| Hatzegopteryx | 72 | 1024x256 | 1 | wild |  |
+| Mosasaur | 105 | 1024x128 | 1 | wild |  |
+| Elasmosaur | 107 | 1024x128 | 1 | wild |  |
+| Komodo Dragon | 93 | 512x64 | 1 | wild |  |
+| Anomalocaris | 376 | 512x256 | 1 | wild |  |
+| Jaekelopterus | 126 | 1024x128 | 3 | wild |  |
+| Mixopterus | 126 | 512x128 | 3 | wild |  |
+| Trilobite | 81 | 512x128 | 1 | wild |  |
+| Microraptor | 136 | 512x64 | 1 | wild |  |
+| Sharovipteryx | 101 | 512x64 | 2 | wild |  |
+
+## To redo with the new way, later (17)
+
+| Animal | Boxes | Sheet | Colours | Lives | |
+|---|---|---|---|---|---|
+| Giant Mantis | 140 | 512x256 | 3 | wild | a new body is drawn in tools/remodel; waits for a yes |
+| Giant Mantis (male) | 140 | 512x64 | 3 | wild | a new body is drawn in tools/remodel; waits for a yes |
+| Giant Scorpion | 237 | 512x256 | 3 | wild |  |
+| Giant Solifuge | 425 | 512x256 | 3 | wild |  |
+| Whip Spider | 288 | 512x256 | 3 | wild |  |
+| Whip Scorpion | 250 | 512x256 | 3 | wild |  |
+| Chupacabra | 188 | 512x128 | 3 | wild | a new body is drawn in tools/remodel; waits for a yes |
+| Spitter | 145 | 512x128 | 1 | wild |  |
+| Kangaroo | 34 | 128x128 | 1 | wild |  |
+| Ant Queen | 102 | 256x128 | 1 | events, places | bodies finished in 2.48.0 |
+| Soldier Ant | 95 | 128x128 | 1 | events, places | bodies finished in 2.48.0 |
+| Worker Ant | 95 | 128x128 | 1 | events, places | bodies finished in 2.48.0 |
+| Ant Larva | 4 | 64x32 | 1 | events, places | bodies finished in 2.48.0 |
+| Pelican | 36 | 256x128 | 1 | wild |  |
+| Frigatebird | 44 | 256x64 | 1 | wild |  |
+| Seagull | 22 | 128x64 | 1 | wild |  |
+| Shrew | 34 | 512x64 | 1 | wild |  |
+
+## Good body, to paint again (7)
+
+| Animal | Boxes | Sheet | Colours | Lives | |
+|---|---|---|---|---|---|
+| New Diprotodon | 267 | 512x512 | 5 | wild |  |
+| New Megatherium | 245 | 512x512 | 5 | wild |  |
+| New Thylacoleo | 256 | 256x256 | 5 | wild |  |
+| New Whollydooleya | 268 | 256x128 | 5 | wild |  |
+| New Palorchestes | 288 | 512x256 | 5 | wild |  |
+| New Pangolin | 299 | 256x256 | 5 | wild |  |
+| New Echidna | 218 | 256x128 | 5 | wild |  |
+
+## Done with the new way (14)
+
+| Animal | Boxes | Sheet | Colours | Lives | |
+|---|---|---|---|---|---|
+| New Therizinosaurus: Canon | 502 | 1024x1024 | 3 | zoo only | main look: three coats, three sets of claws |
+| New Therizinosaurus: Condor | 422 | 1024x1024 | 1 | zoo only |  |
+| New Therizinosaurus: Cassowary | 394 | 1024x512 | 1 | zoo only |  |
+| New Therizinosaurus: Crane | 432 | 1024x1024 | 1 | zoo only |  |
+| New Termite: Queen | 90 | 256x256 | 1 | zoo only |  |
+| New Termite: King | 81 | 128x128 | 1 | zoo only |  |
+| New Termite: Jaw soldier | 72 | 128x128 | 1 | zoo only |  |
+| New Termite: Glue soldier | 72 | 128x128 | 1 | zoo only |  |
+| New Termite: Worker | 73 | 128x128 | 1 | zoo only |  |
+| New Dung beetle | 96 | 256x128 | 1 | wild |  |
+| New Dung beetle: With ball | 122 | 512x256 | 1 | zoo only |  |
+| New Rhinoceros beetle: Male | 99 | 256x128 | 1 | wild |  |
+| New Rhinoceros beetle: Female | 90 | 256x128 | 1 | wild |  |
+| New Rhinoceros beetle: Grub | 18 | 128x128 | 1 | zoo only |  |
+
+## Another theme, left as they are (9)
+
+| Animal | Boxes | Sheet | Colours | Lives | |
+|---|---|---|---|---|---|
+| Alien (gun) | 31 | 64x64 | 1 | events, places |  |
+| Alien (dome) | 15 | 64x64 | 1 | events, places |  |
+| Alien (cat) | 26 | 64x64 | 1 | events, places |  |
+| Dead Astronaut (husk) | 40 | 512x512 | 2 | events, places |  |
+| Old Astronaut (parched) | 34 | 512x512 | 2 | events, places |  |
+| Tree Lurker | 44 | 256x128 | 1 | wild |  |
+| rock_troll | 9 | 64x128 | 1 | wild |  |
+| devils_horse | 11 | 64x64 | 1 | wild |  |
+| Idiot | 1 | 64x64 | 1 | events, places |  |

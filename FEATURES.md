@@ -320,9 +320,9 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 ### The zoo (2.57.0, untested)
 **Cheats & Testing > Worlds & Dimensions > Zoo & Diagnostics** (or `/qol:zoo`, `/qol:diag` for full pack diagnostics), Minecraft 26.50 or newer. A dimension of its own: a floating island loaded Hub-first with sequential `64x64` streaming and copyable JSON diagnostics. You arrive in the exact centre, under a round glass dome with supply chests (refilled every visit) and utility blocks. The museum leaves it in four wings, all **63** animals in glass boxes, one box for every size (young, teenage, grown; 2.61.0), water animals in tanks, including the look previews of Therizinosaurus (four grown ones), Megafauna, beetles and termites (tap: next move, crouch + tap: next colour). In the four corners: cliffs, a forest with a trail, a large pond, a race track with hay hurdles, platforms and a tower, and water running off the edges into the void. Animals are shown at their size and named; a missing one comes back. "Leave the zoo" puts you where you stood. When the pack gains content the zoo rebuilds on the next visit. Random events never start there; triggered ones run outside. Babel and anthills still need the overworld.
 
-The four wings share the animals and lengthen as more are added.
+**One wing for the large, two for the medium, one for the small** (2.64.0): families stand together, and so do the ages of each animal. Aliens, astronauts, lurkers, trolls and idiots are at the far ends. The wings lengthen as more are added.
 
-![the zoo today, from above](images/zoo_map.png)
+![the zoo from above, before the wings were sorted](images/zoo_map.png)
 
 **The race track (2.58.0, untested).** South-east corner. Tap the **race post** beside the chequered line: tap up to four animals in the pictured list (the same one as often as you like, swimmers too), then start. They appear in their lanes, wait 3 seconds, run one lap at their own speed (swimmers swim it, fliers fly low) and wait at the line until you run it again or choose others. They cannot hurt anyone. **Your own lap:** cross the line and go round; the time runs on screen and your best is kept.
 

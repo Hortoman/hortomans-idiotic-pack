@@ -10,6 +10,7 @@ def load(p):
     with open(p) as f: return json.load(f)
 
 lang = dict(l.strip().split("=", 1) for l in open(os.path.join(H, "..", "QoL_RP", "texts", "en_US.lang"), encoding="utf-8") if "=" in l)
+roster = {r["id"]: {"hall": r["hall"], "family": r["family"], "place": n} for n, r in enumerate(load(os.path.join(H, "..", "tools", "roster.json")))}   # the order of the museum, by hand
 mobs, foods = [], {"minecraft:sugar"}   # the soldier ant is tamed by script, not by a list in its file
 for f in sorted(glob.glob(os.path.join(H, "entities", "*.json"))):
     e = load(f)["minecraft:entity"]; d, c = e["description"], e["components"]
@@ -18,6 +19,9 @@ for f in sorted(glob.glob(os.path.join(H, "entities", "*.json"))):
     mobs.append({"stages": [s for s in ("young", "teen") if "qol:" + s in e.get("component_groups", {})], "id": i, "name": lang.get(f"entity.{i}.name", i.split(":")[1].replace("_", " ").title()),
                  "water": any("minecraft:underwater_movement" in g for g in [c, *e.get("component_groups", {}).values()]),
                  "large": box.get("width", 1) > 1.2 or box.get("height", 1) > 2.4})
+    here = roster.get(i.split(":")[1])
+    if not here: print(f"{i} has no row in tools/roster.json: it goes last, by its size")
+    mobs[-1].update(here or {"hall": "large" if mobs[-1]["large"] else "medium", "family": "misc", "place": len(roster)})
     groups = [c, *e.get("component_groups", {}).values()]
     pace = lambda k: next((g[k]["value"] for g in groups if isinstance(g.get(k, {}).get("value"), (int, float)) and g[k]["value"] > 0), 0)
     mobs[-1]["speed"] = (mobs[-1]["water"] and pace("minecraft:underwater_movement")) or pace("minecraft:movement")   # for the race track

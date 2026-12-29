@@ -39,8 +39,15 @@ for (const [name, p] of [["today", Z.plan()], ["four wings", Z.plan(ZOO, ["east"
 }
 
 const p = Z.plan(), ops = Z.design(p);
-const arms = Object.values(p.ends);
-ok(p.boxes.length === Z.exhibits().length && arms.length === 4 && Math.max(...arms) - Math.min(...arms) <= 11, "one box per animal and size, in four arms of even length: " + p.boxes.length + " / " + arms);
+ok(p.boxes.length === Z.exhibits().length, "one box per animal and size: " + p.boxes.length + " / " + Object.values(p.ends));
+const wingsOf = (list) => [...new Set(list.map((b) => b.wing))], hall = (h) => wingsOf(p.boxes.filter((b) => b.hall === h)).sort().join();
+ok(hall("large") === "east" && hall("medium") === "north,south" && hall("small") === "west", "one wing for the large, two for the medium, one for the small");
+const split = (key) => [...Map.groupBy(p.boxes, key)].filter(([, l]) => wingsOf(l).length > 1 || l.some((b) => Math.abs(p.boxes.indexOf(b) - p.boxes.indexOf(l[0])) >= l.length)).map(([k]) => k);
+ok(!split((b) => b.id).length, "all the ages of an animal stand together " + split((b) => b.id));
+ok(!split((b) => b.hall + " " + b.family).length, "a family is never split " + split((b) => b.hall + " " + b.family));
+ok(p.boxes.filter((b) => b.hall === "basement").every((b) => p.boxes.every((o) => o.hall === "basement" || o.wing !== b.wing || o.u0 <= b.u0)), "the ones waiting for the basement come last in their wing");
+const lone = L.plan({ mobs: [{ ...ZOO.mobs[0], hall: undefined, family: undefined, place: undefined }] });
+ok(lone.boxes.length === 1, "an animal without a row in the roster still gets a box");
 const w = new World(); w.base = () => "minecraft:air"; w.id = "qol:zoo";
 for (const [x0, y0, z0, x1, y1, z1, t] of ops) w.fill(x0, y0, z0, x1, y1, z1, "minecraft:" + t.split(" ")[0]);
 const is = (x, y, z, t) => w.typeAt(x, y, z) === "minecraft:" + t;
