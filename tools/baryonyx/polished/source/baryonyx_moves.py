@@ -3,7 +3,7 @@ uv run --with pillow --with numpy --with scipy python baryonyx_moves.py <out.mp4
 import os, sys, math, subprocess, tempfile
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
-import baryonyx as b, cadence as cd
+import baryonyx as b, cadence as cd, legs
 C, V3, unit, rot, sin, cos, pi = b.C, b.V3, b.unit, b.rot, math.sin, math.cos, math.pi
 ease = lambda t: (lambda t: t * t * (3 - 2 * t))(min(1, max(0, t)))
 NECK = {k: v[0] for k, v in b.NECKS.items()}; HEAD = {k: v[1] for k, v in b.NECKS.items()}; AIM = {k: v[2] for k, v in b.NECKS.items()}
@@ -60,17 +60,22 @@ def stride_(u, st, front, back, lift):
     if u < st: s = u / st; p = ease((s - .66) / .34); return -front + (front + back) * s, up * p, 36 - 34 * s, -peel * p
     w = (u - st) / (1 - st); e = ease(w); return back - (front + back) * e, up * (1 - ease(w * 1.6)) + lift * sin(pi * w) ** 1.2, 2 + 34 * e + 48 * sin(pi * w), -peel * (1 - e) - 34 * sin(pi * w) * (1 - w)
 FOLD = {k: [V3(*p) for p in b.his_arms(k, "folded")] for k in (-1, 1)}
+WALK = legs.Step(legs.HEAVY, stance=.64, front=3.5, back=26.0)
+RUN = legs.Step(legs.HEAVY, hip=(27.4, 8), stance=.36, front=12.0, back=15.0, ankle=(128, 112, 150), air=((.34, 14, 58, 78), (.70, 66, 66, 100)))
+def hind(G, u, k, wide, B_, q=1.0, out=14):
+    """one leg of a stride G for the trunk as it stands; q: from standing (0) to the full step (1)"""
+    a = np.array(G(u)); a = (1 - q) * np.array((1.5, 1.5, 32, 0, 0, 1)) + q * a; z, y, lean, toes, tips, sp = a; return (B_.into((k * wide, y, z)), lean - B_.pitch, out, toes - B_.pitch, tips, sp)
 def script():
     F = []; pos = V3(0, 0, 0); feet = {k: (k * 7.6, 1.5, 1.5) for k in (-1, 1)}
     def add(neck, body, legs, arms, eye, jaw=0, rage=False, tl=None, text="", lids=(0, 0)): F.append(dict(lids=lids, neck=neck, body=body, legs=legs, arms=arms, eye=eye, jaw=jaw, rage=rage, tail=tl, text=text, pos=pos.copy()))
-    stand = lambda B_: {k: (B_.into(feet[k]), 32, (.25, .1, -1), -B_.pitch) for k in (-1, 1)}
+    stand = lambda B_: {k: (B_.into(feet[k]), 32 - B_.pitch, 14, -B_.pitch) for k in (-1, 1)}
     # 1. it walks, very slowly, with one eye on you
-    front, back, st, T = 5.0, 26.0, .64, 60; N_ = 150
+    front, back, st, T = WALK.front, WALK.back, WALK.st, 60; N_ = 150
     # pitch, turn, lean, how far out, jaw, pupil (1 wide, 0 a needle)
     MIND = ((0, *AIM["calm"], 0, 0, 1), (8, -50, 26, 0, 0, 0, .9), (36, -60, LOOK, -10, 1.5, 0, 0), (68, -66, LOOK + 4, 13, 0, 0, .15), (92, -50, LOOK - 4, -5, 4, 6, 0), (126, *AIM["watch"], 0, 0, 0))
     for i in range(N_):
         u = i / T; k_ = ease(i / 8) * ease((N_ - 1 - i) / 8); B_ = Body(1.2 * sin(4 * pi * u), 1.5 * sin(2 * pi * u), 2.4 * sin(2 * pi * u), -1.6 + .8 * cos(4 * pi * u)); L = {}
-        for k in (-1, 1): z, y, ti, to = stride_(u + (0 if k > 0 else .5), st, front, back, 4.5); L[k] = (B_.into((k * 7.2, 1.5 + y * k_, 1.5 + z * k_)), 32 + (ti - 32) * k_, (.25, .1, -1), to * k_ - B_.pitch)
+        for k in (-1, 1): L[k] = hind(WALK, u + (0 if k > 0 else .5), k, 7.6 - 1.2 * k_, B_, k_)
         pos = pos + V3(0, 0, -(front + back) * k_ / (st * T)); n = mix("calm", "watch", ease((i - 6) / 16), 0); pr = cd.PROFILES["baryonyx"]["walk"]; al = cd.spring(u, (front + back) / st, pr)[0]; *aim_, far, jaw_, pu = cd.look(i, MIND)
         n = carry(n, B_, Body(0, 0, 0, -1.6 + .8 * cos(4 * pi * u - .9) * (1 - pr["still"])), 1.0, V3(*aim_), min(1, 2 * k_) * OUT + k_ * al, far, q=ease(3 * k_)); lid = (max(0, 1 - abs(i - 58) / 3.5), max(0, 1 - abs(i - 59) / 2)) if i < 80 else (max(0, 1 - abs(i - 112) / 5), 0)
         add(n, B_, L, "folded", "hollow", max(0, jaw_), tl=tail(7, 0, 2 * pi * u), text="1. Camina y no te quita ojo", lids=lid); F[-1]["pupil"] = float(np.clip(pu, 0, 1))
@@ -91,14 +96,14 @@ def script():
             if s_ <= i < s_ + GESTURES[name][0]: gs, text = gesture(name, i - s_), tx
         G = lambda k: gs.get(k, 0.0); B_ = Body((1 - q) * 20 + q * (-10 + 5.5 * g), q * .08 * G("yaw"), q * (1.4 * sin(2 * pi * u + 1) + .07 * G("yaw")), (1 - q) * 1.5 + q * (-4.6 + 1.9 * sin(2 * pi * u - .9)), -4 * (1 - q)); S_ = Body((1 - q) * 20 - 10 * q, 0, 0, (1 - q) * 1.5 - 4.6 * q, -4 * (1 - q)); L, A = {}, {}
         for k in (-1, 1):
-            z, y = step(u + (.0 if k > 0 else .12), st, reach, 6.5); L[k] = (B_.into((k * 8.6, 1.5 + y * q, q * z + (1 - q) * 1.5)), 32 + 30 * y / 6.5, (.25 + .3 * q, .1 - .7 * q, -1), -B_.pitch - q * math.degrees(math.asin(min(1, max(0, y) / 10))))
+            L[k] = hind(RUN, u + (.0 if k > 0 else .12), k, 8.6, B_, q, 14 + 10 * q)
             z, y = step(u + (.52 if k > 0 else .66), st, reach * .82, 11); w = B_.into((k * 9.5, KNUCKLE + y, -28 + z)); raw = V3(*b.his_arms(k, "rage")[2]); lift = y / 11; A[k] = (*b.arm_at(k, (1 - q) * raw + q * w, B_.R.T @ ((1 - q) * V3(0, -3.6, -3.2) + q * V3(0, -5.2 + .5 * lift, -.7 + 2.4 * lift)), .8), ease(i / 5))
         al, le, si = cd.spring(u, 2 * reach / st, pr); n = mix("berserk", "run", ease(i / 8), 0); calm_ = 1 - min(1, abs(G("yaw")) / 20 + abs(G("pitch")) / 15); n = carry(n, B_, S_, pr["still"], (-10 + 3 * (1 - pr["still"]) * g + G("pitch"), G("yaw") + si * calm_, G("lean") + le * calm_), al, G("out"), G("lift"), G("side"), q)
         h = math.radians(head_); pos = pos + v * q * V3(-sin(h), 0, -cos(h)); add(n, B_, L, A, "blank", G("jaw") if gs else (1 - q) * 60 + q * (REST + 3 * sin(4 * pi * u)), True, tail(4.5, 4 * g, 2 * pi * u), text, (G("lid"), 0)); F[-1]["yaw"] = head_
     # 5. it swims: the legs trail, the tail does the work, the wave grows toward its end
     T = 26; pos = V3(0, 0, 0)
     for i in range(78):
-        u = i / T; w = 2 * pi * u; B_ = Body(2 + 1.2 * sin(w + 1), 3.2 * sin(w + 2.2), 2.5 * sin(w + 1.5), 0); L = {k: ((k * 7, 23 + 1.4 * sin(w + k), 37 + 1.5 * sin(w + 1.6 * k)), -76, (.5, -.1, -1), -158) for k in (-1, 1)}; pos = pos + V3(0, 0, -.75)
+        u = i / T; w = 2 * pi * u; B_ = Body(2 + 1.2 * sin(w + 1), 3.2 * sin(w + 2.2), 2.5 * sin(w + 1.5), 0); L = {k: ((k * 7, 23 + 1.4 * sin(w + k), 37 + 1.5 * sin(w + 1.6 * k)), -76, 20, -158, -14, .25) for k in (-1, 1)}; pos = pos + V3(0, 0, -.75)
         n = carry(mix("swim", "swim", 0), B_, Body(2, 0, 0, 0), 1.0, V3(*cd.look(i, ((0, -4, 6, 0), (16, -8, -20, 9), (44, -2, 0, -8), (60, -6, -22, 4)))))
         add(n, B_, L, "folded", "hollow", 0, False, tail(17, 1.2, w), "5. Nada: el tercer párpado, echado", (min(1, i / 7), 0)); F[-1]["swim"] = i
     return F
@@ -116,7 +121,7 @@ def ground(pos, yaw):
     return im
 def frame(j):
     i, f, folder = j; P, Hd, aim = f["neck"]; yaw = f.get("yaw", 0); C.EYE_STYLE = f["eye"]; C.EYE = b.EYES[f["eye"]]; b.wear("blue"); b.TRUNK_R = f["body"].R; b.LIDS = f["lids"]; b.PUPIL = f.get("pupil")
-    B = b.creature([tuple(p) for p in P], tuple(Hd), aim=tuple(aim), jaw=f["jaw"], rage=f["rage"], arms=f["arms"], legs=f["legs"], tail=f["tail"]); it = f["body"].put(b.parts(B, False)); Y = rot(0, yaw, 0); it = [(Y @ R, Y @ t, cs) for R, t, cs in it]
+    B = b.creature([tuple(p) for p in P], tuple(Hd), aim=tuple(aim), jaw=f["jaw"], rage=f["rage"], arms=f["arms"], steps=f["legs"], tail=f["tail"]); it = f["body"].put(b.parts(B, False)); Y = rot(0, yaw, 0); it = [(Y @ R, Y @ t, cs) for R, t, cs in it]
     a = np.asarray(b.kit.shot(it, YAW, PITCH, SC, CX, CY, W, H, sky=SKY).convert("RGB")); g = np.asarray(b.Image.new("RGB", (W, H), SKY) if "swim" in f else ground(f["pos"], yaw)); im = b.Image.fromarray(np.where((np.abs(a.astype(int) - SKY).max(-1) < 3)[..., None], g, a).astype("uint8")); im = water(im, f["swim"]) if "swim" in f else im; b.label(im, f["text"]).save(f"{folder}/{i:03d}.png")
 if __name__ == "__main__":
     F = script(); only = [int(a) for a in sys.argv[2:]]

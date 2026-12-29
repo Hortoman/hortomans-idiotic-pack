@@ -38,8 +38,8 @@ def skeleton():
     for name, st, k in (("neck", ne, NECK), ("tail", ta, 5)):
         for i, q in enumerate(np.array_split(np.arange(len(st)), k)): S[f"{name}{i + 1}"] = ("body" if i == 0 else f"{name}{i}", st[q[0]][0], [x for s in q for x in st[s][1]])
     for k, o in ((-1, 122), (1, 195)):
-        s = SIDE[k]; hip, knee, hock, foot = b.leg_at(k); sh, el, wr, hd = b.his_arms(k, "folded"); r = lambda a, c: [*range(o + a, o + c)]
-        for n, par, piv, q in ((f"thigh_{s}", "body", hip, r(0, 12)), (f"knee_{s}", f"thigh_{s}", knee, r(12, 13)), (f"shin_{s}", f"thigh_{s}", knee, r(13, 26)), (f"foot_{s}", f"shin_{s}", hock, r(28, 29) + r(41, 43)), (f"ankle_{s}", f"foot_{s}", hock, r(26, 28)), (f"toes_{s}", f"foot_{s}", foot, r(29, 41)), (f"arm_{s}", "body", sh, r(43, 55)), (f"forearm_{s}", f"arm_{s}", el, r(55, 58)), (f"hand_{s}", f"forearm_{s}", wr, r(58, 60)),
+        s = SIDE[k]; S.update(b.legs.skeleton(k, b.leg_at(k), b.legs.HEAVY, o)); sh, el, wr, hd = b.his_arms(k, "folded"); r = lambda a, c: [*range(o + a, o + c)]
+        for n, par, piv, q in ((f"arm_{s}", "body", sh, r(43, 55)), (f"forearm_{s}", f"arm_{s}", el, r(55, 58)), (f"hand_{s}", f"forearm_{s}", wr, r(58, 60)),
             (f"fingers_{s}", f"hand_{s}", hd, r(60, 61) + r(64, 65)), (f"fingertips_{s}", f"fingers_{s}", (first[o + 61] + first[o + 65]) / 2, r(61, 64) + r(65, 68)), (f"claw_{s}", f"hand_{s}", V3(*hd), r(68, 70)), (f"clawtip_{s}", f"claw_{s}", V3(*blocks[o + 70].O) if o + 70 in blocks else V3(*hd), r(70, 73))): S[n] = (par, V3(*piv), q)
     H = [i for i in range(B.first, B.n)]; F_ = next(blocks[i] for i in H if blocks[i].k == b.BIG); up = [i for i in H if blocks[i] is F_]; low = [i for i in H if blocks[i].k == b.BIG and blocks[i] is not F_]; S["nape"] = (f"neck{NECK}", first[H[0]], H[:2]); S["head"] = (f"neck{NECK}", F_.O, [i for i in H[2:] if i not in low]); S["jaw"] = ("head", F_.out(V3(0, -.8, .4)), low); return B, S
 def swap(B, S):
@@ -72,7 +72,7 @@ def idle():
     F, n = [], 120; M = ((0, *bf.AIM["watch"], 0, 0), (22, -52, 24, 0, 1, .9), (52, -62, bf.LOOK, -11, 0, 0), (84, -66, bf.LOOK + 3, 12, 1.5, 0), (108, *bf.AIM["watch"], 0, 0)); feet = {k: V3(k * 7.6, 1.5, 1.5) for k in (-1, 1)}
     for i in range(n):
         w = 2 * math.pi * i / 60; B_ = bf.Body(.7 * math.sin(w), 0, 0, .25 * math.sin(w)); *aim, far, pu = cd.look(i, M); lid = (max(0, 1 - abs(i - 40) / 4), max(0, 1 - abs(i - 41) / 2.2))
-        F.append(dict(neck=bf.carry(bf.mix("watch", "watch", 0), B_, bf.Body(), 1.0, V3(*aim), bf.OUT * .5, far), body=B_, legs={k: (B_.into(feet[k]), 32, (.25, .1, -1), -B_.pitch) for k in (-1, 1)}, arms="folded", eye="hollow", jaw=0, rage=False, tail=bf.tail(5, 0, w), text="", lids=lid, pupil=pu))
+        F.append(dict(neck=bf.carry(bf.mix("watch", "watch", 0), B_, bf.Body(), 1.0, V3(*aim), bf.OUT * .5, far), body=B_, legs={k: (B_.into(feet[k]), 32 - B_.pitch, 14, -B_.pitch) for k in (-1, 1)}, arms="folded", eye="hollow", jaw=0, rage=False, tail=bf.tail(5, 0, w), text="", lids=lid, pupil=pu))
     return F
 def clips():
     """{name: (pictures, loop, pictures to close the loop over)}, cut from the approved film"""
@@ -84,7 +84,7 @@ def motion(B, S, F, log=None):
     """for each picture, {bone: (R, t)} from rest to the film, in the world"""
     rest = D.items(B.m, {}); size = [it[2][0][1] for it in rest]; P = {n: np.concatenate([corners(rest[i], size[i]) for i in S[n][2]]) for n in S if S[n][2]}; o = []
     for f in F:
-        X = built(f["neck"], jaw=f["jaw"], rage=f["rage"], arms=f["arms"], legs=f["legs"], tail=f["tail"], eye=f["eye"], lids=f["lids"], pupil=f.get("pupil"), R=f["body"].R); it = f["body"].put(D.items(X.m, {})); W = {"root": (np.eye(3), V3(0, 0, 0))}
+        X = built(f["neck"], jaw=f["jaw"], rage=f["rage"], arms=f["arms"], steps=f["legs"], tail=f["tail"], eye=f["eye"], lids=f["lids"], pupil=f.get("pupil"), R=f["body"].R); it = f["body"].put(D.items(X.m, {})); W = {"root": (np.eye(3), V3(0, 0, 0))}
         for n in P:
             ok = [i for i in S[n][2] if i not in SKIP]; Q = np.concatenate([corners(it[i], size[i]) for i in ok]); p = np.concatenate([corners(rest[i], size[i]) for i in ok]); R, t = W[n] = rigid(p, Q)
             if log is not None: d = np.linalg.norm(p @ R.T + t - Q, axis=1); log.setdefault(n, []).append((d.max(), d.mean()))
@@ -209,7 +209,7 @@ def check():
         for i, f in enumerate(F):
             A_ = pts(scene(fs, n, i / FPS)); low.append(A_[:, 1].min())
             if i > end or i % 3: continue
-            X = built(f["neck"], jaw=f["jaw"], rage=f["rage"], arms=f["arms"], legs=f["legs"], tail=f["tail"], R=f["body"].R); d = cKDTree(pts(f["body"].put(D.items(X.m, {})))).query(A_)[0]; w.append((np.percentile(d, 99), d.max(), d.mean()))
+            X = built(f["neck"], jaw=f["jaw"], rage=f["rage"], arms=f["arms"], steps=f["legs"], tail=f["tail"], R=f["body"].R); d = cKDTree(pts(f["body"].put(D.items(X.m, {})))).query(A_)[0]; w.append((np.percentile(d, 99), d.max(), d.mean()))
         a, z = (pts(scene(fs, n, q / FPS)) for q in (0, len(F) - 1)); print(f"{n:10s} {len(F) - 1:4d} pictures | from the film: mean {np.mean([x[2] for x in w]):.2f}, 99 in 100 under {max(x[0] for x in w):.2f}, worst {max(x[1] for x in w):.2f} | lowest point {min(low):.1f}" + (f" | loop closes within {np.linalg.norm(a - z, axis=1).max():.2f}" if loop and len(a) == len(z) else ""))
 SHOW = ("idle", "walk", "strike", "scream", "run", "run", "run_bite", "run", "run_feint", "run_gulp", "run_snaps", "swim", "swim")
 W, H = 960, 600

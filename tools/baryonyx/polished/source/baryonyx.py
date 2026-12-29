@@ -9,7 +9,7 @@ import numpy as np
 OWNER = Path(__file__).resolve().parents[2] / "concept"; sys.path.insert(0, str(OWNER))
 import baryonyx_concept as C
 from baryonyx_concept import *
-import kit
+import kit, legs
 from PIL import ImageDraw, ImageFont
 HIS_HEAD, EYES = C.head, dict(hooded=(214, 196, 92), pinpoint=(236, 222, 140), hollow=(214, 196, 92), blank=(232, 230, 214))
 MOOD = dict(calm="hollow", gaze="hollow", stare="pinpoint", left="pinpoint", snap="hollow", berserk="blank")       # his two eyes, each at its moment; the white one is his too
@@ -342,9 +342,9 @@ THIGH, SHIN, FOOT, UPPER_ARM, FORE = 15.3, 14.9, 9.45, 13.1, 13.2
 def bend(p, q, a, b, pole):
     """the joint between two bones of fixed length; when the end is out of reach it comes back to where the bones get"""
     p, q, pole = V3(*p), V3(*q), V3(*pole); v = q - p; L = float(np.linalg.norm(v)); u = v / L; L = min(max(L, abs(a - b) + .3), (a + b) * .99); q = p + u * L; c = (a * a + L * L - b * b) / (2 * a * L); o = unit(pole - u * (pole @ u)); return p + u * a * c + o * a * math.sqrt(max(0, 1 - c * c)), q
-def leg_at(k, foot=None, tilt=32, pole=(.25, .1, -1)):
-    """hip, knee, hock, foot. The foot is asked for, the bones follow; tilt is how far back the long foot leans"""
-    hip = V3(k * 5, 31.5, 8); foot = V3(k * 7.6, 1.5, 1.5) if foot is None else V3(*foot); a = math.radians(tilt); hock = foot + FOOT * V3(0, math.cos(a), math.sin(a)); knee, h2 = bend(hip, hock, THIGH, SHIN, (k * pole[0], *pole[1:])); return hip, knee, h2, foot + (h2 - hock)
+def leg_at(k, foot=None, tilt=32, out=14):
+    """hip, knee, hock, foot and the hinge: see legs.py"""
+    return legs.plane(V3(k * 5, 31.5, 8), V3(k * 7.6, 1.5, 1.5) if foot is None else foot, k, out, (THIGH, SHIN, FOOT), tilt)
 def arm_at(k, wrist, hand=(0, -4, -2.6), out=.55):
     sh = V3(k * 6, 36, -13); el, wr = bend(sh, wrist, UPPER_ARM, FORE, (k * out, -.8, .45)); return sh, el, wr, wr + V3(*hand)
 SH = V3(0, -1.4, -7.4)
@@ -359,20 +359,12 @@ def hand_(k, wr, hd):
     """hands at rest: palms facing each other, in line with the forearm, thumb on top, fingers closing inwards. A hunting dinosaur could not turn them down (Senter and Sullivan 2019). With its elbows out, as he drew them, the palms look in and a little down, so the great claws hang free and do not cross. It is one turn of the whole hand about the wrist"""
     frame = lambda a, back: (lambda a, m: np.stack([a, m, np.cross(a, m)], 1))(unit(a), unit(back - unit(a) * (back @ unit(a)))); return frame(V3(k * .26, -.3, -1), V3(-k, -1.05, 0)) @ frame(hd - wr, V3(0, 0, 1)).T
 TAIL = [(0, 31.4, 12), (0, 30.6, 24), (0, 27.4, 37), (0, 25.2, 50), (0, 25.4, 64), (0, 27.6, 79)]
-def creature(neck, head_at, aim=(-32, 0, 0), jaw=7.0, rage=False, arms="folded", legs=None, tail=None):
-    """arms: one of his poses, or {side: four points}; legs: {side: (foot, tilt)}"""
+def creature(neck, head_at, aim=(-32, 0, 0), jaw=7.0, rage=False, arms="folded", steps=None, tail=None):
+    """arms: one of his poses, or {side: four points}; steps: {side: (foot, lean, knee out, toes, tips, spread)}"""
     B = Beast(); trunk(B); path, D_, ups = tube(B, neck, [13, 14, 12, 10.2, 8.6, 6.6], [14.6, 14.6, 13.4, 11.2, 9.4, 7.2], 4, size=1.1, folds=1); free = isinstance(arms, dict); up_claw = free or arms == "rage"
     oar(B, tail or TAIL)
     for k in (-1, 1):
-        leg_ = legs[k] if legs else (); hip, knee, hock, foot = leg_at(k, *leg_[:3]); turn_ = rot(leg_[3] if len(leg_) > 3 else 0, 0, 0); fwd = (0, .2, -1); mix_ = lambda a, b, s: a + (b - a) * s
-        meat(B, hip, knee, fwd, ((-.14, 8, 13.4), (.32, 10.4, 16), (1.02, 6.6, 8.8)), k, end=1, size=1.5, lift=.03); u_ = unit(unit(knee - hip) + unit(knee - hock)); rod(B, knee + u_ * .8 - unit(hock - hip) * 2.2, knee + u_ * .8 + unit(hock - hip) * 2.2, fwd, 5.8, 5, k, False, scutes=1.1, lift=.12)
-        shin = unit(hock - knee); back = -unit(V3(*fwd) - shin * (V3(*fwd) @ shin)); meat(B, knee, hock, fwd, ((-.04, 6.2, 8), (.28, 7, 9.8), (1.02, 4.2, 4.6)), k, start=1, scutes=1.2, lift=.05, cord=1)
-        heel = hock + back * 2.3; T0 = mix_(knee, hock, .42) + back * 3.7; Fr, L_ = axes(T0, heel + shin * .8, fwd); block(B, Fr, (0, 0, L_ / 2), (1.9, 1.7, L_ + .4), np.eye(3), sinew(L_, 1.9, 1.7), 5)          # the tendon, free of the shin above the heel
-        rod(B, mix_(knee, hock, .9) + back * .4, mix_(hock, foot, .2) + back * .4, fwd, 5, 5.7, k, True, 5, start=1, end=1, lift=.08, knob=((.5, .1, 1.4),)); rod(B, hock, foot, fwd, 4.2, 4.2, k, False, 5, scutes=.95, size=.9, lift=.08, cord=1, rays=1, knob=((.93, .1, 1.1),))
-        out_ = lambda x, y, z: V3(*foot) + turn_ @ V3(x, y, z); flat_ = turn_ @ V3(0, 1, 0)
-        for dx, L in ((-3.5, 7.4), (0, 9.4), (3.5, 7.1)):
-            a, b = out_(dx * .5, -.05, -.6), out_(dx, -.4, -L * .72); rod(B, V3(*foot) + (0, .3, .2), a, flat_, 2.9, 2.8, k, False, 5, scutes=.8, size=.8, lift=.08); rod(B, a, b, flat_, 2.5, 2.2, k, False, 5, scutes=.8, size=.8, lift=.08, knob=((.55, 0, .8),)); claw(B, (b, b + turn_ @ V3(dx * .12, -.35, -1.4), b + turn_ @ V3(dx * .16, -1, -2.7)), (1.4, .85), (1.5, .95), flat_, .16)
-        up_ = unit(hock - foot); beh = -unit(V3(*fwd) - up_ * (V3(*fwd) @ up_)); h0 = foot + up_ * 3 + V3(-k * 1.5, 0, 0) + beh * 1.2; h1 = h0 + V3(-k * .9, 0, 0) + up_ * .7 + beh * 2.9; rod(B, h0, h1, (0, 1, 0), 2, 1.9, k, False, 5, scutes=.8, size=.8, lift=.12); claw(B, (h1 - (h1 - h0) * .1, h1 - up_ * .9 + beh * 1.9), (1.1,), (1.25,), (0, 1, 0), .2)          # the first toe, behind and above the ground
+        leg_ = steps[k] if steps else (); legs.draw(sys.modules[__name__], B, k, leg_at(k, *leg_[:3]), legs.HEAVY, *leg_[3:]); mix_ = lambda a, b, s: a + (b - a) * s
         sh, el, wr, hd = arms[k][:4] if free else his_arms(k, arms); fist = arms[k][4] if free and len(arms[k]) > 4 else 0.0; q_ = lambda o, c: V3(*o) * (1 - fist) + V3(*c) * fist; T_ = lambda v: V3(*v)          # the hand shut: it bears on the back of its fingers, the claws folded in
         if not up_claw: raw = {'folded': ((k * 5.2, 28.5, -13), (k * 4.6, 24.5, -15.5)), 'strike': ((k * 7, 25, -21), (k * 6.6, 21, -23.5))}[arms]; Z_ = hand_(k, V3(*raw[0]), V3(*raw[1])); T_ = lambda v: Z_ @ V3(*v)
         front = (0, 0, -1) if not up_claw else (0, 1, -.4); meat(B, sh, el, front, ((-.1, 5.2, 6.4), (.36, 6.8, 8.6), (1.03, 4.2, 4.8)), k, end=1, size=1.4); rod(B, el, mix_(el, wr, .58), (0, 1, -.3), 4.5, 5, k, False, start=1); rod(B, mix_(el, wr, .4), wr, (0, 1, -.3), 3.9, 4.4, k, end=1); rod(B, wr, hd, T_((0, .3, -1)), 4.2, 3.1, k, scutes=.95, size=1)

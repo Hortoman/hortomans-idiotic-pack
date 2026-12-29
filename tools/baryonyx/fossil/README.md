@@ -2,7 +2,7 @@
 
 ![One skeleton, read in six ways](pictures/looks.png)
 
-**State: a base to go on from. Drawn, exported with bones and four plain moves, never opened in the game or in Blockbench.** The animal the bones allow, beside [your concept](../polished/README.md), which stays as it is. Four readings of the same skeleton, each on a published idea and a living animal, and a **mix**, which is the one we would start from. Take one, blend them, or make another. [The mix in motion, 18 s](pictures/moves.mp4).
+**State: a base to go on from. Drawn, exported with bones and four plain moves, never opened in the game or in Blockbench.** The animal the bones allow, beside [your concept](../polished/README.md), which stays as it is. Four readings of the same skeleton, each on a published idea and a living animal, and a **mix**, which is the one we would start from. Take one, blend them, or make another. [The mix in motion, 18 s](pictures/moves.mp4). The mix stands in the zoo, at life size, as [a harmless look](../README.md).
 
 ![Moments of the four moves](pictures/moves.png)
 
@@ -21,7 +21,7 @@
 
 ## What the files hold
 
-412 to 430 boxes seen at once, 43 to 45 bones, texture 1024x512, material `entity_alphatest`, scale 0.5. **Animations:** `idle` (looks to one side, then down to the other), `walk` (loops) · `bite` (coils, then strikes), `show` (rears and displays) (once).
+412 to 430 boxes seen at once, 53 to 55 bones, texture 1024x512, material `entity_alphatest`, scale 0.5. **Animations:** `idle` (looks to one side, then down to the other), `walk` (loops) · `bite` (coils, then strikes), `show` (rears and displays) (once).
 
 1. **Spare pieces change places**, as in the concept: bones `eyes_wide`, `eyes_needle`, `eyes_shut`, `mouth_open_skin`, and in `pouch` and `mix` also `throat_calm`, `throat_lit`. Every animation shows the right ones and shrinks the rest to 0; a new one must too. With no animation you see all at once.
 2. The textures are painted per reading: a texture of one does not fit another.
@@ -32,11 +32,12 @@
 
 - `source/fossil_body.py`: body, legs, skull and skin shared by all.
 - `source/fossil.py`: head size, arms and hands, and each reading: colours in `S.COATS`, paint in `hide()` and `face()`, parts in `crest`, `horns`, `pouch`, `tuft`, `sail`. A new reading is a new name in `LOOKS`, `BODY`, `HAS`, `OWN`, `TEXT`.
+- `../../megafauna/source/legs.py`: how a hind leg bends, steps and is built, for any animal that walks on its toes. This one is `LIGHT`.
 - `source/fossil_bedrock.py`: bones and moves. It imports the brushes and the export of [`../polished/source`](../polished/source).
 
 ## Still to do
 
-- Run, swim and the young; a skull to drop; a look at it in the game.
+- Run, swim and the young; a skull to drop.
 - Size: at scale 0.5 it is 4.6 blocks from snout to tail, half of life; at scale 1, one metre is one block.
 
 ## Sources

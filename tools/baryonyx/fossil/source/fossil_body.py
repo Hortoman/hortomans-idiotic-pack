@@ -4,7 +4,7 @@ import sys; from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "polished/source"))
 import sys, math
 import numpy as np
-import baryonyx as S
+import baryonyx as S, legs
 from baryonyx import V3, unit, gauss, Frame, block, facet, scale_, line, rod, meat, axes, claw, sinew, bend, socket_axes, eye_uv, level, opening, iris_, rim_, lip_tone, ring as _r
 from baryonyx_concept import hexs, smooth, lattice, put, rot, GUM, TOOTH, BARE, Beast
 C, kit, Image, NOT = S.C, S.kit, S.Image, S.NOT
@@ -185,16 +185,8 @@ def arm(B, k, wrist, down=(0, -1, -.2), flex=0.0):
         a = hd - fw * o * 1.1; b = a + unit(dn + fw * .16) * L1; c = b + unit(dn - fw * (.2 + flex)) * L2; rod(B, a - dn * .4, b, fw, w, w, k, False, 6, end=1); rod(B, b, c, fw, w * .9, w * .9, k, False, 6); u = unit(dn - fw * (.3 + flex)); claw(B, (c - u * .2, c + u * 1.1 - fw * .1, c + u * 1.9 - fw * .7), (w * .72, w * .46), (w * .9, w * .6), fw, .16)
     t0 = hd - dn * .9 + fw * 1.2; t1 = t0 + unit(fw + dn * .7) * 1.9; rod(B, t0 - fw * .5, t1, dn, 1.5, 1.6, k, False, 6, end=1)          # the thumb and its claw: 31 cm of bone, a quarter more with its horn
     x_, y_ = unit(fw * .75 + dn * .66), unit(dn * .75 - fw * .66); pts = [t1 + x_ * p + y_ * q for p, q in ((-.3, 0), (1.1, .05), (2.3, .6), (3.2, 1.65), (3.55, 2.9), (3.35, 4.2))]; claw(B, pts, (1.3, 1.12, .92, .68, .42), (2.4, 2.1, 1.7, 1.2, .65), unit(x_ - y_), .2)
-def leg(B, k, foot=None, tilt=32, turn=0):
-    hip, knee, hock, foot = S.leg_at(k, foot, tilt); hip = hip * (.86, 1, 1); fwd = (0, .2, -1); mix_ = lambda a, b, s: a + (b - a) * s; turn_ = rot(turn, 0, 0)
-    meat(B, hip, knee, fwd, ((-.1, 4.6, 10.5), (.24, 7.6, 14.6), (1.02, 5.2, 7.2)), k, end=1, size=1, lift=.02); u_ = unit(unit(knee - hip) + unit(knee - hock)); rod(B, knee + u_ * .5 - unit(hock - hip) * 1.8, knee + u_ * .5 + unit(hock - hip) * 1.8, fwd, 4.4, 4, k, False, lift=.1)
-    shin = unit(hock - knee); back = -unit(V3(*fwd) - shin * (V3(*fwd) @ shin)); meat(B, knee, hock, fwd, ((-.04, 4.8, 6.6), (.26, 5.5, 8.0), (1.02, 3.3, 3.8)), k, start=1, lift=.04, cord=1)
-    heel = hock + back * 1.9; T0 = mix_(knee, hock, .42) + back * 2.9; Fr, L_ = axes(T0, heel + shin * .7, fwd); block(B, Fr, (0, 0, L_ / 2), (1.5, 1.4, L_ + .4), np.eye(3), sinew(L_, 1.5, 1.4), 5)
-    rod(B, mix_(knee, hock, .9) + back * .3, mix_(hock, foot, .2) + back * .3, fwd, 4, 4.6, k, True, 5, start=1, end=1, lift=.06, knob=((.5, .1, 1.2),)); rod(B, hock, foot, fwd, 3.5, 3.5, k, False, 5, scutes=1.35, lift=.05, cord=1, rays=1, knob=((.93, .1, 1),))
-    out_ = lambda x, y, z: foot + turn_ @ V3(x, y, z); flat_ = turn_ @ V3(0, 1, 0)
-    for dx, L in ((-3.1, 6.8), (0, 8.6), (3.1, 6.6)):
-        a, b = out_(dx * .5, -.05, -.6), out_(dx, -.45, -L * .72); rod(B, foot + (0, .3, .2), a, flat_, 2.5, 2.4, k, False, 5, scutes=.7, lift=.05); rod(B, a, b, flat_, 2.2, 1.9, k, False, 5, scutes=.7, lift=.05, knob=((.55, 0, .7),)); claw(B, (b, b + turn_ @ V3(dx * .12, -.2, -1.5), b + turn_ @ V3(dx * .16, -.7, -2.7)), (1.4, .85), (1.05, .7), flat_, .16)          # flat claws, little curved
-    up_ = unit(hock - foot); beh = -unit(V3(*fwd) - up_ * (V3(*fwd) @ up_)); h0 = foot + up_ * 2.4 + V3(-k * 1.3, 0, 0) + beh * .8; h1 = V3(*h0) + V3(-k * 1.0, 0, 1.9); h1[1] = 1.7; rod(B, h0, h1, (0, 1, 0), 1.6, 1.5, k, False, 5, scutes=.7, lift=.08); claw(B, (h1 - (h1 - h0) * .1, h1 + V3(-k * .3, -1.0, 1.0)), (.9,), (1.0,), (0, 1, 0), .2)          # the first toe, long for a hunter's: it nearly bears weight
+def leg_at(k, foot=None, lean=32, out=10): return legs.plane(V3(k * 4.3, 31.5, 8), V3(k * 7.0, 1.5, 1.5) if foot is None else foot, k, out, legs.LIGHT["bones"], lean)
+def leg(B, k, foot=None, lean=32, toes=0, tips=0, spread=1.0): return legs.draw(S, B, k, leg_at(k, foot, lean), legs.LIGHT, toes, tips, spread)
 def creature(neck, head_at, aim, jaw=0.0, wrists=None, down=(0, -1, -.2), flex=0.0, legs=None, tail=None, eye="hollow"):
     B = Beast(); trunk(B); path = neck_(B, neck, [8.6, 8.4, 7.2, 5.9, 4.8, 3.9], [10.4, 10.2, 8.6, 7.1, 5.8, 4.6]); tail_(B, tail or TAIL)
     for k in (-1, 1): leg(B, k, *(legs[k] if legs else ())); arm(B, k, (wrists or {}).get(k, (k * 4.6, 17.6, -12.6)), down, flex)
