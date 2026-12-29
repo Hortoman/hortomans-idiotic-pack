@@ -1,7 +1,8 @@
 """Puts the new looks of the two kings, the seven megafauna and the small ones in the zoo, to be seen in the game: each shape becomes an animal of its own, in its own glass box, with its spawn egg.
 They only stand, stroll and show their moves. Nobody is hurt and today's animals are not touched. Hand on it: next move. Crouch and hand on it: next coat (and, where claws change hands, another set by chance).
-    python3 tools/looks_to_zoo.py                    all of them
-    python3 tools/looks_to_zoo.py therizinosaurus    one animal; or a shape: baryonyx_river
+    python3 tools/looks_to_zoo.py                    all of them, but for the ones in ASIDE
+    python3 tools/looks_to_zoo.py therizinosaurus    one animal; or a shape: therizinosaurus_canon
+    python3 tools/looks_to_zoo.py baryonyx           those in ASIDE only come back when named: baryonyx, therizinosaurus_female
     python3 tools/looks_to_zoo.py --out              takes every one of them out again (or only the animals named)
 The others stay as they are. For the megafauna and the small ones run QoL_BP/make_spawns.py afterwards: it gives them back their place in the wild.
 Runs make_zoo.py at the end. The rest of a release is in .synaptic/knowledge/building/release-steps.md."""
@@ -11,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]; BP, RP = ROOT / "QoL_BP", ROOT / "Qo
 # box: the one proposed for each new body; step: blocks of ground for one turn of the walk; young: size of the young against the adult
 KINGS = {
     "therizinosaurus": dict(box=(2.6, 4.8), step=1.81, speed=.12, young=.5, egg=("#3b3c3f", "#c4642c"), names=dict(canon="Canon", condor="Condor", cassowary="Cassowary", crane="Crane", female="Female", young="Young"),
-        # the grown ones are the second round, in a folder of their own; canon has three sets of claws in its model, one of them shown at a time
-        own=dict(canon=dict(home="therizinosaurus2/models", claws=("naila", "nailb", "nailc")), condor=dict(home="therizinosaurus2/models"), cassowary=dict(home="therizinosaurus2/models", box=(2.4, 4.7)), crane=dict(home="therizinosaurus2/models"), female=dict(box=(2.6, 4.4)), young=dict(box=(2.6, 4.4)))),
+        # canon has three sets of claws in its model, one of them shown at a time; female and young are still those of the first round
+        own=dict(canon=dict(claws=("naila", "nailb", "nailc")), cassowary=dict(box=(2.4, 4.7)), female=dict(home="therizinosaurus/archive/first-round/models", box=(2.6, 4.4)), young=dict(home="therizinosaurus/archive/first-round/models", box=(2.6, 4.4)))),
     "baryonyx": dict(box=(1.6, 2.6), step=3.25, speed=.16, young=.34, egg=("#506446", "#c85a28"), names=dict(river="River", mud="Mud", heron="Heron", young_river="Young river", young_mud="Young mud", young_heron="Young heron")),
 }
 # the megafauna keep their files together; only the grown one, in the form the owner chose
@@ -25,6 +26,8 @@ KINGS |= {
     "rhino": dict(home="small/models/rhino", title="Rhinoceros beetle", box=(.9, .7), step=.436, speed=.06, egg=("#622614", "#bc6e4a"), names=dict(male="Male", female="Female", grub="Grub"), own=dict(grub=dict(box=(.7, .3), step=.25, speed=.03))),
     "termite": dict(home="small/models/termite", box=(.5, .3), step=.252, speed=.06, egg=("#e6d4b0", "#9a6428"), names=dict(worker="Worker", glue="Glue soldier", jaws="Jaw soldier", king="King", queen="Queen"), own=dict(queen=dict(box=(1., .6), speed=0.))),
 }
+# replaced or waiting for a new drawing: an animal or a shape
+ASIDE = {"baryonyx", "therizinosaurus_female", "therizinosaurus_young"}
 TEXTS = {"action.interact.qol_look_move": "Next move", "action.interact.qol_look_coat": "Next coat"}
 def load(p): return json.loads(p.read_text(encoding="utf-8"))
 def save(p, d): p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(d, separators=(",", ":")) + "\n", encoding="utf-8")
@@ -66,11 +69,11 @@ def put(animal, shape):
     save(BP / f"entities/{MARK}{n}.json", body(id_, k, young, moves, coats)); save(RP / f"entity/{MARK}{n}.entity.json", screen(id_, n, k, young, src, moves, coats, g["identifier"], {s: f"animation.qol_{MARK}{n}.{s}" for s in short.values()}, [b["name"] for b in geo["minecraft:geometry"][0]["bones"]]))
     name = f"New {k.get('title', animal.title())}: {k['names'][shape]}".rstrip(": "); print(f"{name}: moves {', '.join(moves)}; coats {', '.join(coats)}"); return [f"entity.{id_}.name={name}", f"item.spawn_egg.entity.{id_}.name={name} Spawn Egg"]
 if __name__ == "__main__":
-    want = [a for a in sys.argv[1:] if a[0] != "-"]; all_ = [(a, s) for a in KINGS for s in KINGS[a]["names"]]; pick = [(a, s) for a, s in all_ if not want or a in want or f"{a}_{s}" in want]
+    want = [a for a in sys.argv[1:] if a[0] != "-"]; all_ = [(a, s) for a in KINGS for s in KINGS[a]["names"]]; pick = [(a, s) for a, s in all_ if f"{a}_{s}" in want or (a in want and f"{a}_{s}" not in ASIDE) or not (want or {a, f"{a}_{s}"} & ASIDE)]
     if not pick: sys.exit("no such look; there are: " + ", ".join(f"{a}_{s}" for a, s in all_))
-    gone = clear(want or list(KINGS))
+    gone = clear(want or list(KINGS)); lines = []
     if "--out" in sys.argv: print(gone, "files taken out")
-    else:
-        lines = [l for a, s in pick for l in put(a, s)] + [f"{k}={v}" for k, v in TEXTS.items()]
-        with open(LANG, "a", encoding="utf-8") as f: f.write("\n".join(lines) + "\n")
+    else: lines = [l for a, s in pick for l in put(a, s)]
+    if any((BP / "entities").glob(f"{MARK}*")): lines += [f"{k}={v}" for k, v in TEXTS.items()]
+    with open(LANG, "a", encoding="utf-8") as f: f.writelines(l + "\n" for l in lines)
     subprocess.run([sys.executable, str(BP / "make_zoo.py")], check=True)

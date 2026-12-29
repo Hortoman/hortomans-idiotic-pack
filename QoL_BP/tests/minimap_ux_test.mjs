@@ -100,10 +100,11 @@ const missing = ZOO.mobs.filter((m) => !allGrouped.includes(m.id)).map((m) => m.
 ok(!missing.length, `all ${ZOO.mobs.length} ZOO.mobs appear in family browser (missing: ${missing.join(",")})`);
 ok(allGrouped.includes("chicken_jockey"), "chicken_jockey is included in family browser");
 const kings = fams.find((f) => f.id === "kings");
-ok(kings && kings.items.length >= 14, `Kings & Icons holds base kings + all look previews (${kings?.items?.length})`);
+const kingIds = ZOO.mobs.filter((m) => /^qol:(look_)?(therizinosaurus|baryonyx)/.test(m.id)).map((m) => m.id);
+ok(kings && kingIds.length >= 2 && kingIds.every((id) => kings.items.some((it) => it.id === id)), `Kings & Icons holds both kings + all their look previews (${kingIds.length})`);
 const megafauna = fams.find((f) => f.id === "megafauna");
 ok(megafauna && megafauna.items.length === 7, `Megafauna holds 7 mobs (${megafauna?.items?.length})`);
-ok(ZOO.mobs.length === 71 && allGrouped.length === 72, `71 ZOO.mobs + chicken_jockey = 72 grouped (${allGrouped.length})`);
+ok(ZOO.mobs.length >= 60 && allGrouped.length === ZOO.mobs.length + 1, `all ${ZOO.mobs.length} ZOO.mobs + chicken_jockey grouped cleanly (${allGrouped.length})`);
 
 // 10. 6-pillar Control Center & Pack Diagnostics JSON
 globalThis.__shown = [];

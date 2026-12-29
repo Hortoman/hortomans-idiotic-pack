@@ -17,7 +17,7 @@ tags: [building, mobs]
 
 ## When the coats differ a little in shape
 
-Made for the main look of the [Therizinosaurus](../../../tools/therizinosaurus2/README.md) (`tools/looks_to_zoo.py`, `claws`). Mock-tested, not seen in the game.
+Made for the main look of the [Therizinosaurus](../../../tools/therizinosaurus/README.md) (`tools/looks_to_zoo.py`, `claws`). Mock-tested, not seen in the game.
 
 - **First ask if it is a new look at all.** Same outline with other colours and claws is one look with coats. A new look needs another head and another outline.
 - **One geometry for all coats.** Give it every plate any coat needs; a coat that lacks one paints it clear. Two faces may share a place in the sheet only if they are equal in every coat.

@@ -558,28 +558,6 @@ export const ZOO = {
   },
   {
    "stages": [],
-   "id": "qol:look_therizinosaurus_female",
-   "name": "New Therizinosaurus: Female",
-   "water": false,
-   "large": true,
-   "speed": 0.12,
-   "fly": false,
-   "hp": 40,
-   "bite": 0
-  },
-  {
-   "stages": [],
-   "id": "qol:look_therizinosaurus_young",
-   "name": "New Therizinosaurus: Young",
-   "water": false,
-   "large": true,
-   "speed": 0.12,
-   "fly": false,
-   "hp": 40,
-   "bite": 0
-  },
-  {
-   "stages": [],
    "id": "qol:look_thylacoleo_adult",
    "name": "New Thylacoleo",
    "water": false,

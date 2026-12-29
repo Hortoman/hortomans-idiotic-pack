@@ -1,47 +1,36 @@
-# Therizinosaurus, king of the forest: a new look
+# Therizinosaurus, king of the forest: one main look and three guests
 
-![Five shapes, the threat, female and young](pictures/therizinosaurus.webp)
+![Four looks, the three coats and the claws of the main one, moves](pictures/therizinosaurus.webp)
 
-**State: drawn and exported. A real Bedrock server loads it and spawns it; nobody has seen it in the game yet, nor on a phone.** From the designer of the megafauna, pair to the new [Baryonyx](../baryonyx/README.md). It is a look with its moves: use it, take pieces or leave it. What the animal does is for the owner to decide ([P28](../../.synaptic/proposals/INDEX.md)).
+**State: in the zoo files, drawn from those files above. Not seen in the game nor on a phone yet.** `qol:therizinosaurus`, the living one, has not changed. These four are the current ones. The seven of the [first round](archive/first-round/README.md) are in the archive, out of the zoo: its female and young until they are redrawn on this body. Its moves live on here. What the animal does is for the owner to decide ([P28](../../.synaptic/proposals/INDEX.md)).
 
-## See it in the game first
+| Look | Leans on | Coats | Boxes, bones |
+|---|---|---|---|
+| `canon`, the main one | bearded vulture; wild turkey for the pouch | `a_rust`, `b_tiger` (bare-throated tiger heron), `c_ocellated` (ocellated turkey) | 430 seen of 502, 66 |
+| `condor` | Andean condor | `a_condor` | 422, 43 |
+| `cassowary` | cassowary; the weight of *Gastornis* | `a_night` | 394, 44 |
+| `crane` | common crane | `a_grey` | 432, 53 |
 
-`python3 tools/looks_to_zoo.py`, then a [release](../../.synaptic/knowledge/building/release-steps.md). Every new shape of both kings gets a glass box in his zoo and a spawn egg in its chests, beside today's animals, which do not change. Hand on it: next move. Crouch and hand: next coat. They hurt nobody. `--out` takes them all away.
+Sheets of 1024x1024, the cassowary 1024x512. Moves in all four: `idle`, `walk`, `warn`, `attack`, `snub`, `soft`, `comb`, `wind`, the names of the first round.
 
-Good to say to him: the Baryonyx is longer than its box and sticks out, as today's does. With the eggs they can also be put in the yard, or in a new creative world made only to watch them.
+## In the zoo
 
-## What is here
+`python3 tools/looks_to_zoo.py therizinosaurus`, then a [release](../../.synaptic/knowledge/building/release-steps.md). Each look gets a glass box and a spawn egg beside today's animal, which does not change; they hurt nobody, and `--out therizinosaurus` takes them away. Hand: next move. Crouch and hand: next coat, and in `canon` another set of claws by chance.
 
-| Shape | Coats | Boxes, bones |
-|---|---|---|
-| `crane`: red crown, fans on the arms | **crane**, umber, moss, night, ivory | 440, 79 |
-| `cassowary`: helmet, blue neck | **night** | 424, 76 |
-| `pheasant`: long tail, cape | **moss** | 438, 77 |
-| `hornbill`: great bill, black | **ink** | 442, 76 |
-| `canon`: as close to the fossils as one can be, but for its size | **earth** | 410, 59 |
-| `female`, `young` | **crane** | 440, 79 · 374, 71 |
+**Claws that change hands:** the model of `canon` carries three sets, bones `naila…`, `nailb…`, `nailc…`; the render controller shows one, by the property `qol:look_claw`. That is why it has 502 boxes and shows 430.
 
-All sheets 512x512. The heaviest mob of the pack has 425 boxes, today's Therizinosaurus 91.
+## Look at this first in the game
 
-- `models/<shape>/`: geometry, textures, animations, client entity, skull.
-- `source/therizinosaurus.py`: model, coats, moves. `source/bedrock.py` writes `models/` again. Both run with `uv run --with pillow --with numpy python <file>`.
-
-**Animations:** `idle`, `walk`, `warn` (rears, opens the arms), `attack`, `snub` (looks away, offended), `soft` (gentle with someone it trusts), `comb` (combs a tree with its claws), `wind` (winds a ball between them, loop). The young: `idle`, `walk`, `copy` (imitates its elders).
-
-## Before it replaces today's
-
-1. **Look only.** `qol:therizinosaurus` stays as id, with health, damage, behaviour and **his three approved colours**, which these coats are not: paint them on the shape he picks. Change the generator, not the files it writes.
-2. **Size:** client scale 0.5. The young is drawn as large as the adult: scale it down.
-3. **Holes in the texture** (feathers) need the material `entity_alphatest`.
-4. **Hit box.** With today's 1.9 x 3.8 about a quarter of the body is outside; with 2.6 x 4.4 a tenth. Measured on the drawing.
-5. **Walk:** one turn of it covers 1.81 blocks. Tie it to the ground covered, as `looks_to_zoo.py` does, or the feet slide.
-6. **Not in the model:** the tree, the fibre, the ball.
-7. **Too heavy for a phone?** `canon` first: no fans, no crown.
-
-## An idea that comes with it
-
-An old oak with hanging fibre. It combs the fibre down, winds it between its claws and drops a ball: rope, nets, saddles. Without the animal, shears give a little. `comb` and `wind` are drawn for that; nothing else of it exists.
+1. One set of claws at a time in `canon`, never three.
+2. Left arm and leg: they use the texture of the right ones, mirrored.
+3. Feet that slide: one turn of the walk covers 1.81 blocks, measured on the first round's body.
+4. Hit box 2.6 x 4.8 (cassowary 2.4 x 4.7): chosen by eye.
+5. Several of them at once on a phone.
 
 ## Real or made up
 
-[Sheet](../../.synaptic/knowledge/science/therizinosaurus.md). **Real:** the arms and the three long claws. **Made up:** crests, bills, colours, fans, the threat, combing trees. Head, neck and feathers are not known from its own bones.
+[Sheet](../../.synaptic/knowledge/science/therizinosaurus.md). **Real:** the arms and the three long claws. **From a relative** (*Erlikosaurus*): a tip of the snout without teeth, small teeth behind it. **Made up:** lips, pouch, crests, colours, folded skin on the fingers, the threat, combing trees. The birds lend colours and traits; none is an ancestor or a close relative.
+
+A true terror bird, or *Gastornis* itself, is kept for a family of its own: do not spend more of it here.
+
+The models are drawn by a Python program that is not in this repository.
