@@ -18,6 +18,10 @@ for f in sorted(glob.glob(os.path.join(H, "entities", "*.json"))):
     mobs.append({"id": i, "name": lang.get(f"entity.{i}.name", i.split(":")[1].replace("_", " ").title()),
                  "water": any("minecraft:underwater_movement" in g for g in [c, *e.get("component_groups", {}).values()]),
                  "large": box.get("width", 1) > 1.2 or box.get("height", 1) > 2.4})
+    groups = [c, *e.get("component_groups", {}).values()]
+    pace = lambda k: next((g[k]["value"] for g in groups if isinstance(g.get(k, {}).get("value"), (int, float)) and g[k]["value"] > 0), 0)
+    mobs[-1]["speed"] = (mobs[-1]["water"] and pace("minecraft:underwater_movement")) or pace("minecraft:movement")   # for the race track
+    mobs[-1]["fly"] = bool(pace("minecraft:flying_speed"))
     def walk(o):
         if isinstance(o, dict):
             for k, v in o.items():

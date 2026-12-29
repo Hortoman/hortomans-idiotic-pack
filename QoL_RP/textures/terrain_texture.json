@@ -16,6 +16,9 @@
     "qol_coltan_ore": {
       "textures": "textures/blocks/qol_coltan_ore"
     },
+    "qol_race_post": {
+      "textures": "textures/blocks/qol_race_post"
+    },
     "qol_return_pad": {
       "textures": "textures/blocks/qol_return_pad"
     },

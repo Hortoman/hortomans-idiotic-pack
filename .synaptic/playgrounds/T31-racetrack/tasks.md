@@ -13,6 +13,8 @@ The track: `zoo_land.js`, south-east, x 34..122, z 34..80, 6 wide, start line at
 ## Tasks
 
 - [x] T31.1 His answers (2026-12-29)
-- [ ] T31.2 Track with a lap line in the zoo's existing race track corner; own lap timer
-- [ ] T31.3 Race block: choose up to four, start, 3 s countdown, each runs one lap at its own speed, waits; rerun or choose again
+- [x] T31.2 Track with a lap line in the zoo's existing race track corner; own lap timer (2.58.0, `tests/race_test.mjs`)
+- [x] T31.3 Race block: choose up to four, start, 3 s countdown, each runs one lap at its own speed, waits; rerun or choose again (2.58.0, mock test)
 - [ ] T31.4 He tests it in the game
+
+My choices (2026-12-29): speed = the animal's movement value x 30 blocks a second; every lane counts the same length; look previews cannot race; racers have resistance and weakness so nobody is hurt.

@@ -118,7 +118,7 @@ ok(root.body && root.body.includes("Minimap:") && root.body.includes("Zoo:") && 
 ok(typeof MENU.applyProfile === "function" && MENU.applyProfile(pl, "ecosystem").ok, "applyProfile exports and works");
 
 const diagJson = JSON.parse(PD.formatPackDiagJson(pl));
-ok(diagJson.pack === "2.57.0" && diagJson.hud && diagJson.spawns && diagJson.zoo && Array.isArray(diagJson.warns), "pack_diag JSON contains pack, hud, spawns, zoo & warns");
+ok(diagJson.pack === PD.PACK_VERSION && diagJson.hud && diagJson.spawns && diagJson.zoo && Array.isArray(diagJson.warns), "pack_diag JSON contains pack, hud, spawns, zoo & warns");
 
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");
 process.exit(fails ? 1 : 0);

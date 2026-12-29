@@ -8,6 +8,7 @@
 export const FLOOR = 64;
 const F = FLOOR;
 export const WINGS = ["east", "west", "north", "south"];
+export const TRACK = { x0: 34, x1: 122, z0: 34, z1: 80, wide: 6, line: 50, hurdles: [54, 68, 82, 96, 110] };   // the race track (zoo_race.js)
 export const HALF = 128;                         // the central square is -HALF .. HALF - 1 both ways
 export const CORRIDOR = 28;                      // half width reserved for a wing
 export const DOME = { half: 20, high: 18, cap: 18 };
@@ -229,13 +230,14 @@ export function grounds() {
   forest(-123, -90, 108, 123); forest(-62, -34, 108, 123);
 
   // south-east: the race track (hay hurdles, a chequered start) ...
-  const t = { x0: 34, x1: 122, z0: 34, z1: 80 }, w = 6;
+  const t = TRACK, w = t.wide;
   box(t.x0, F, t.z0, t.x1, F, t.z1, "brown_terracotta");
   box(t.x0 + w, F, t.z0 + w, t.x1 - w, F, t.z1 - w, "grass_block");
   for (const [px, sx] of [[t.x0, 1], [t.x1, -1]]) for (const [pz, sz] of [[t.z0, 1], [t.z1, -1]])
     for (let i = 0; i < 3; i++) box(Math.min(px, px + sx * (2 - i)), F, pz + sz * i, Math.max(px, px + sx * (2 - i)), F, pz + sz * i, "grass_block");
-  for (let x = t.x0 + 20; x <= t.x1 - 12; x += 14) box(x, F + 1, t.z1 - w + 1, x, F + 1, t.z1 - 1, "hay_block");
+  for (const x of t.hurdles) box(x, F + 1, t.z1 - w + 1, x, F + 1, t.z1 - 1, "hay_block");
   for (let z = t.z0; z < t.z0 + w; z++) for (let x = t.x0 + 16; x <= t.x0 + 17; x++) box(x, F, z, x, F, z, (x + z) % 2 ? "black_concrete" : "white_concrete");
+  box(t.line, F + 1, t.z0 - 2, t.line, F + 1, t.z0 - 2, "qol:race_post");      // beside the start line
 
   // ... and platforms: widening gaps, rising steps, high pads to glide from, a tower with a ladder
   let x = 44;

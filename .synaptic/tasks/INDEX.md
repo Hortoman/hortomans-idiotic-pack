@@ -5,7 +5,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
 | T30 | [ ] (him) | FEATURES.md ordered by type, done 2026-12-29: waits for his word that it reads well | inline | — | | 2026-12-29 |
-| T31 | [ ] | Zoo racetrack: lap timer and animal races | playgrounds/T31-racetrack/tasks.md | — | | 2026-12-29 |
+| T31 | [ ] (him) | Zoo racetrack: lap timer and animal races (2.58.0), waits for his test | playgrounds/T31-racetrack/tasks.md | — | | 2026-12-29 |
 | T32 | [ ] | Zoo fighting arena | playgrounds/T32-arena/tasks.md | — | | 2026-12-29 |
 | T33 | [ ] | Radio block and portable radio, horto fm and alfaro fm | playgrounds/T33-radio/tasks.md | — | | 2026-12-29 |
 | T29 | [ ] (later) | Two kings, design: Alfaromega took up the Baryonyx (2026-12-29); the pair stays Diego's | playgrounds/T29-two-kings/tasks.md | P28 | his last eye feedback saved there | 2026-12-29 |

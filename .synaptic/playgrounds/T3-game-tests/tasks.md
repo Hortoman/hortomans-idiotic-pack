@@ -70,6 +70,7 @@
 - [ ] T3.35 **2.54.0 Zoo lands.** Open the zoo, then walk off the island in each diagonal direction. Does the ground appear? Which of the four works? Does it meet the island in height? Any message or long wait?
 - [ ] T3.34 **2.50.0 Tome.** Book + feather. Do pages appear as you look at animals? Pictures shown? Investigate a tameable one: crouch with the tome, does the boss bar show and fill? Does a hit stop it? Is the unseen bar creature ever visible or in the way?
 - [ ] T3.36 **2.56.0/2.57.0 Rei-style minimap, Idiot Meter, integrated icon menus, Overworld spawns & Pack Diagnostics.** On Android: check fixed-size Round/Square minimap in top-right (clears Night Vision & hearts/hunger), real colors with `█`/`▀`/`▄`, red `N` + white `S/E/W`, red 16-dir arrow, colored radar markers, corner collapse toggle, and Idiot Meter (`█` solid colored bar below minimap). Check integrated icons inside clickable buttons, bold clean typography, `MessageFormData` reset confirmation, `/qol:diag` (Copy Full Pack JSON 4096-char box, Send JSON to Chat, Test Overworld Spawn Roll, 5s Zoo Probe). Check Overworld spawning of Megafauna/beetles (`birch`/`roofed` tags + ambient spawner capped at 6 wild nearby). Check Zoo Hub-first load + Diagnostics JSON.
+- [ ] T3.37 **2.58.0 race track.** Zoo, south-east corner: the race post by the chequered line. Pick four (one a swimmer), start: countdown, do they run the lap, do their legs or fins move, do they wait at the line? Cross the line yourself and go round: a time?
 
 ## Log
 

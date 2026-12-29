@@ -5,433 +5,577 @@ export const ZOO = {
    "id": "qol:alien_cat",
    "name": "Alien (cat)",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.36,
+   "fly": false
   },
   {
    "id": "qol:alien_dome",
    "name": "Alien (dome)",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.22,
+   "fly": false
   },
   {
    "id": "qol:alien_gun",
    "name": "Alien (gun)",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.28,
+   "fly": false
   },
   {
    "id": "qol:amblypygid",
    "name": "Whip Spider",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.3,
+   "fly": false
   },
   {
    "id": "qol:anomalocaris",
    "name": "Anomalocaris",
    "water": true,
-   "large": true
+   "large": true,
+   "speed": 0.13,
+   "fly": false
   },
   {
    "id": "qol:ant_larva",
    "name": "Ant Larva",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.06,
+   "fly": false
   },
   {
    "id": "qol:ant_queen",
    "name": "Ant Queen",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.12,
+   "fly": false
   },
   {
    "id": "qol:astronaut_husk",
    "name": "Dead Astronaut (husk)",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.23,
+   "fly": false
   },
   {
    "id": "qol:astronaut_parched",
    "name": "Old Astronaut (parched)",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.25,
+   "fly": false
   },
   {
    "id": "qol:baryonyx",
    "name": "Baryonyx",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.22,
+   "fly": false
   },
   {
    "id": "qol:chupacabra",
    "name": "Chupacabra",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.28,
+   "fly": false
   },
   {
    "id": "qol:deinocheirus",
    "name": "Deinocheirus",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.16,
+   "fly": false
   },
   {
    "id": "qol:devils_horse",
    "name": "Devils Horse",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.3,
+   "fly": true
   },
   {
    "id": "qol:elasmosaur",
    "name": "Elasmosaur",
    "water": true,
-   "large": true
+   "large": true,
+   "speed": 0.11,
+   "fly": false
   },
   {
    "id": "qol:frigatebird",
    "name": "Frigatebird",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.25,
+   "fly": true
   },
   {
    "id": "qol:gigantoraptor",
    "name": "Gigantoraptor",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.2,
+   "fly": false
   },
   {
    "id": "qol:hatzegopteryx",
    "name": "Hatzegopteryx",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.22,
+   "fly": true
   },
   {
    "id": "qol:idiot",
    "name": "Idiot",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.4,
+   "fly": false
   },
   {
    "id": "qol:jaekelopterus",
    "name": "Jaekelopterus",
    "water": true,
-   "large": true
+   "large": true,
+   "speed": 0.12,
+   "fly": false
   },
   {
    "id": "qol:kangaroo",
    "name": "Kangaroo",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.28,
+   "fly": false
   },
   {
    "id": "qol:komodo",
    "name": "Komodo Dragon",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.25,
+   "fly": false
   },
   {
    "id": "qol:look_baryonyx_heron",
    "name": "New Baryonyx: Heron",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.16,
+   "fly": false
   },
   {
    "id": "qol:look_baryonyx_mud",
    "name": "New Baryonyx: Mud",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.16,
+   "fly": false
   },
   {
    "id": "qol:look_baryonyx_river",
    "name": "New Baryonyx: River",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.16,
+   "fly": false
   },
   {
    "id": "qol:look_baryonyx_young_heron",
    "name": "New Baryonyx: Young heron",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.16,
+   "fly": false
   },
   {
    "id": "qol:look_baryonyx_young_mud",
    "name": "New Baryonyx: Young mud",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.16,
+   "fly": false
   },
   {
    "id": "qol:look_baryonyx_young_river",
    "name": "New Baryonyx: Young river",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.16,
+   "fly": false
   },
   {
    "id": "qol:look_beetle_adult",
    "name": "New Dung beetle",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.07,
+   "fly": false
   },
   {
    "id": "qol:look_beetle_ball",
    "name": "New Dung beetle: With ball",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.06,
+   "fly": false
   },
   {
    "id": "qol:look_diprotodon_adult",
    "name": "New Diprotodon",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.11,
+   "fly": false
   },
   {
    "id": "qol:look_echidna_adult",
    "name": "New Echidna",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.07,
+   "fly": false
   },
   {
    "id": "qol:look_megatherium_adult",
    "name": "New Megatherium",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.12,
+   "fly": false
   },
   {
    "id": "qol:look_palorchestes_adult",
    "name": "New Palorchestes",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.08,
+   "fly": false
   },
   {
    "id": "qol:look_pangolin_adult",
    "name": "New Pangolin",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.08,
+   "fly": false
   },
   {
    "id": "qol:look_rhino_female",
    "name": "New Rhinoceros beetle: Female",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.06,
+   "fly": false
   },
   {
    "id": "qol:look_rhino_grub",
    "name": "New Rhinoceros beetle: Grub",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.03,
+   "fly": false
   },
   {
    "id": "qol:look_rhino_male",
    "name": "New Rhinoceros beetle: Male",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.06,
+   "fly": false
   },
   {
    "id": "qol:look_termite_glue",
    "name": "New Termite: Glue soldier",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.06,
+   "fly": false
   },
   {
    "id": "qol:look_termite_jaws",
    "name": "New Termite: Jaw soldier",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.06,
+   "fly": false
   },
   {
    "id": "qol:look_termite_king",
    "name": "New Termite: King",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.06,
+   "fly": false
   },
   {
    "id": "qol:look_termite_queen",
    "name": "New Termite: Queen",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0,
+   "fly": false
   },
   {
    "id": "qol:look_termite_worker",
    "name": "New Termite: Worker",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.06,
+   "fly": false
   },
   {
    "id": "qol:look_therizinosaurus_canon",
    "name": "New Therizinosaurus: Fossil",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.12,
+   "fly": false
   },
   {
    "id": "qol:look_therizinosaurus_cassowary",
    "name": "New Therizinosaurus: Cassowary",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.12,
+   "fly": false
   },
   {
    "id": "qol:look_therizinosaurus_crane",
    "name": "New Therizinosaurus: Crane",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.12,
+   "fly": false
   },
   {
    "id": "qol:look_therizinosaurus_female",
    "name": "New Therizinosaurus: Female",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.12,
+   "fly": false
   },
   {
    "id": "qol:look_therizinosaurus_hornbill",
    "name": "New Therizinosaurus: Hornbill",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.12,
+   "fly": false
   },
   {
    "id": "qol:look_therizinosaurus_pheasant",
    "name": "New Therizinosaurus: Pheasant",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.12,
+   "fly": false
   },
   {
    "id": "qol:look_therizinosaurus_young",
    "name": "New Therizinosaurus: Young",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.12,
+   "fly": false
   },
   {
    "id": "qol:look_thylacoleo_adult",
    "name": "New Thylacoleo",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.1,
+   "fly": false
   },
   {
    "id": "qol:look_whollydooleya_adult",
    "name": "New Whollydooleya",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.14,
+   "fly": false
   },
   {
    "id": "qol:maip",
    "name": "Maip",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.22,
+   "fly": false
   },
   {
    "id": "qol:mantis",
    "name": "Giant Mantis",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.2,
+   "fly": false
   },
   {
    "id": "qol:mantis_male",
    "name": "Giant Mantis (male)",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.3,
+   "fly": false
   },
   {
    "id": "qol:microraptor",
    "name": "Microraptor",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.3,
+   "fly": false
   },
   {
    "id": "qol:mixopterus",
    "name": "Mixopterus",
    "water": true,
-   "large": false
+   "large": false,
+   "speed": 0.09,
+   "fly": false
   },
   {
    "id": "qol:mosasaur",
    "name": "Mosasaur",
    "water": true,
-   "large": true
+   "large": true,
+   "speed": 0.14,
+   "fly": false
   },
   {
    "id": "qol:pelican",
    "name": "Pelican",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.25,
+   "fly": true
   },
   {
    "id": "qol:rock_troll",
    "name": "Rock Troll",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.22,
+   "fly": false
   },
   {
    "id": "qol:saurophaganax",
    "name": "Saurophaganax",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.2,
+   "fly": false
   },
   {
    "id": "qol:scorpion",
    "name": "Giant Scorpion",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.2,
+   "fly": false
   },
   {
    "id": "qol:seagull",
    "name": "Seagull",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.25,
+   "fly": true
   },
   {
    "id": "qol:sharovipteryx",
    "name": "Sharovipteryx",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.3,
+   "fly": false
   },
   {
    "id": "qol:shrew",
    "name": "Shrew",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.3,
+   "fly": false
   },
   {
    "id": "qol:soldier_ant",
    "name": "Soldier Ant",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.27,
+   "fly": false
   },
   {
    "id": "qol:solifuge",
    "name": "Giant Solifuge",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.34,
+   "fly": false
   },
   {
    "id": "qol:spitter",
    "name": "Spitter",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.28,
+   "fly": false
   },
   {
    "id": "qol:therizinosaurus",
    "name": "Therizinosaurus",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.16,
+   "fly": false
   },
   {
    "id": "qol:tree_lurker",
    "name": "Tree Lurker",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.2,
+   "fly": false
   },
   {
    "id": "qol:trilobite",
    "name": "Trilobite",
    "water": true,
-   "large": false
+   "large": false,
+   "speed": 0.09,
+   "fly": false
   },
   {
    "id": "qol:uropygid",
    "name": "Whip Scorpion",
    "water": false,
-   "large": true
+   "large": true,
+   "speed": 0.22,
+   "fly": false
   },
   {
    "id": "qol:worker_ant",
    "name": "Worker Ant",
    "water": false,
-   "large": false
+   "large": false,
+   "speed": 0.25,
+   "fly": false
   }
  ],
  "items": [
@@ -474,6 +618,7 @@ export const ZOO = {
   "qol:coltan_ore",
   "qol:larval_cell",
   "qol:mecca_block",
+  "qol:race_post",
   "qol:red_terracotta_iron_ore",
   "qol:return_pad",
   "qol:white_terracotta_gold_ore"
