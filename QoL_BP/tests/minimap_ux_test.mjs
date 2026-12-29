@@ -748,5 +748,35 @@ ok(diagJson.hud.engine === "relief" && diagRei.hud.engine === "rei2d" &&
 ok(diagJson.pack === "2.58.0" && diagJson.hud.zoom === 1 && typeof diagJson.hud.cache === "number" && diagJson.spawns && diagJson.zoo,
   "pack_diag JSON reports v2.58.0, hud.zoom & hud.cache");
 
+// Menu dimension/zoom fallback hints & unified 2.5D Diorama label
+const netherWorld = new World();
+netherWorld.id = "minecraft:nether";
+const netherPlayer = mkPlayer("nether_menu", netherWorld, 0, 0);
+Object.assign(CFG.getCfg(netherPlayer), { minimap: true, mapView: 1, mapZoom: 1, mapProjection: 0 });
+globalThis.__shown = [];
+globalThis.__answers = [];
+MENU.openMapMenu(netherPlayer);
+await Promise.resolve();
+system.__flush();
+const nMenu = globalThis.__shown[0];
+ok(ME.SURFACE_ENGINES[0].label === "2.5D Diorama" &&
+   nMenu?.body?.includes("Rei 2D") && !nMenu?.body?.includes("2.5D") &&
+   nMenu?.buttons?.some((b) => b.includes("Open Fullmap") && b.includes("1x 2D")) &&
+   nMenu?.buttons?.some((b) => b.includes("Engine: 2.5D") && b.includes("2.5D Diorama (Rei 2D in Nether)")),
+  "Nether MAP_PAGE body, Fullmap & Engine subtitle accurately report Rei 2D / 2D fallback");
+
+const owWorld = new World();
+owWorld.id = "minecraft:overworld";
+const z3Player = mkPlayer("z3_menu", owWorld, 0, 0);
+Object.assign(CFG.getCfg(z3Player), { minimap: true, mapView: 1, mapZoom: 3, mapProjection: 0 });
+globalThis.__shown = [];
+globalThis.__answers = [];
+MENU.openMapMenu(z3Player);
+await Promise.resolve();
+system.__flush();
+const z3Menu = globalThis.__shown[0];
+ok(z3Menu?.buttons?.some((b) => b.includes("Engine: 2.5D") && b.includes("2.5D Diorama (Rei 2D at 3x)")),
+  "3x Overworld Engine subtitle accurately reports Rei 2D fallback");
+
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");
 process.exit(fails ? 1 : 0);

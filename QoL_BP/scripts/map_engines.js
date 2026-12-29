@@ -86,12 +86,12 @@ export const SURFACE_ENGINES = Object.freeze([
   Object.freeze({
     id: "relief",
     index: 0,
-    label: "2.5D Relief",
+    label: "2.5D Diorama",
     short: "2.5D",
     badge: "2.5D",
     projection: "2.5D",
     icon: "view_surface",
-    option: "2.5D Relief · diorama + AO at 1x–2x, Rei 2D at 3x–4x",
+    option: "2.5D Diorama · AO & cascades at 1x–2x, Rei 2D at 3x–4x",
     paint: (samples, { zoom } = {}) => paintRelief(samples, zoom, true),
   }),
   Object.freeze({

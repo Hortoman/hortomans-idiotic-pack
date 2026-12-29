@@ -21,7 +21,7 @@ const DEFAULTS = {
   mapEdgeTrack: true, // clamp off-screen players & nearby threats/bosses onto the rim
   mapCompass: true,   // animated 16-dir pixel-art brass pocket compass beside minimap
   mapSize: 0,   // minimap size: 0 Compact 37x37, 1 Medium 45x45, 2 Large 55x55 (index into MINI in map.js)
-  mapProjection: 0, // 0 auto relief (1x/2x surface only), 1 always top-down
+  mapProjection: 0, // 0 2.5D Diorama (1x-2x outside Nether), 1 always Rei 2D Satellite
   mapZoom: 1,   // zoom stride: 1..4 blocks per map pixel
   mapPointer: 2,      // player indicator: 0 none, 1 crosshair, 2 red arrow, 3 red arrow + edge aim
   mapEntityStyle: 1,  // 0 off, 1 archetype icons (2x2 bosses/megafauna on >=45x45), 2 clean dots

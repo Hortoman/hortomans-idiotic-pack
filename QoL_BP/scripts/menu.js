@@ -282,7 +282,7 @@ const F = {
   mapEdgeTrack: { k: "mapEdgeTrack", t: "toggle", l: "§f§lEdge tracking§r §7(off-screen players & threats)" },
   mapSize: { k: "mapSize", t: "choice", l: "§f§lSize", opts: MINI.map((m) => m.name) },
   mapProjection: { k: "mapProjection", t: "choice", l: "§f§lMap Engine", opts: SURFACE_ENGINES.map((e) => e.option) },
-  mapZoom: { k: "mapZoom", t: "slider", l: "§f§lMap Zoom§r §7(surface: blocks per tile)", min: 1, max: 4, step: 1 },
+  mapZoom: { k: "mapZoom", t: "slider", l: "§f§lMap Zoom§r §7(1x–2x 2.5D · 3x–4x Rei 2D)", min: 1, max: 4, step: 1 },
   mapCorner: { k: "mapCorner", t: "choice", l: "§f§lScreen corner", opts: CORNER_NAMES },
   mapView: { k: "mapView", t: "choice", l: "§f§lView mode", opts: VIEWS },
   mapEntityStyle: { k: "mapEntityStyle", t: "choice", l: "§f§lEntity markers", opts: ENTITY_STYLES },
@@ -370,15 +370,24 @@ function showSideMap(player, back) {
   }, 0, true);
 }
 
-function mapStatusText(cfg) {
+function mapStatusText(cfg, player) {
   if (!cfg.minimap) return "§c○ OFF§r";
   const shape = SHAPE_SHORT[cfg.mapShape ?? 0] ?? "Round";
   const frame = FRAME_SHORT[cfg.mapFrameStyle ?? 0] ?? "White";
   const sz = MINI[cfg.mapSize]?.name?.split(" ")[1] ?? "37x37";
   const z = Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)));
   const view = VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto";
-  const scale = cfg.mapView === 2 ? "1x" : z + "x · " + resolveSurfaceEngine(cfg).badge;
+  const scale = cfg.mapView === 2 ? "1x" : z + "x · " + resolveSurfaceEngine(cfg, player?.dimension?.id).badge;
   return `§a● ON§r §7· ${view} · ${shape} (${frame}) · ${sz} · ${scale}`;
+}
+
+function engineStatusLabel(cfg, player) {
+  const chosen = surfaceEngineByIndex(cfg.mapProjection);
+  const z = Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)));
+  if (cfg.mapView === 2) return `${chosen.label} (Scanner active)`;
+  if (chosen.id === "relief" && player?.dimension?.id === "minecraft:nether") return `${chosen.label} (Rei 2D in Nether)`;
+  if (chosen.id === "relief" && z > 2) return `${chosen.label} (Rei 2D at ${z}x)`;
+  return chosen.label;
 }
 
 function spawnStatusText() {
@@ -498,7 +507,7 @@ function buildQuickPage() {
         try { dumpMatching(player); } catch (e) { warnOnce("dump", e); }
       }),
     ],
-    (cfg) => `§f§lPreset:§r §7${PROFILE_LABEL[cfg.profile] ?? "Custom"}  ·  §f§lMinimap:§r ${mapStatusText(cfg)}`,
+    (cfg, player) => `§f§lPreset:§r §7${PROFILE_LABEL[cfg.profile] ?? "Custom"}  ·  §f§lMinimap:§r ${mapStatusText(cfg, player)}`,
   );
 }
 
@@ -509,9 +518,9 @@ const MAP_PAGE = page(
   (cfg) => ICON(SHAPE_ICON[cfg.mapShape ?? 0] ?? "shape_round"),
   [
     action((cfg) => `Minimap ${badge(cfg.minimap)}`, (cfg) => (cfg.minimap ? `${CORNER_NAMES[cfg.mapCorner ?? 1]} · tap to hide` : "Hidden · tap to show"), (cfg) => ICON(cfg.minimap ? "toggle_on" : "toggle_off"), toggleMinimap),
-    action("Open Fullmap", (cfg) => {
+    action("Open Fullmap", (cfg, player) => {
       const z = Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)));
-      return `${81 * z}×${51 * z} · ${z}x ${projectionMode(cfg, true)}`;
+      return `${81 * z}×${51 * z} · ${z}x ${projectionMode(cfg, true, player?.dimension?.id)}`;
     }, ICON("map"), openGiant),
     action((cfg) => `View: ${VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"}`, "Auto / Surface / Scanner", (cfg) => ICON(VIEW_ICON[cfg.mapView ?? 0] ?? "view_auto"), (player, cfg) => {
       cfg.mapView = ((cfg.mapView ?? 0) + 1) % 3;
@@ -519,13 +528,12 @@ const MAP_PAGE = page(
       try { player.onScreenDisplay.setActionBar(`§fMap view: ${VIEW_SHORT[cfg.mapView]}`); } catch {}
     }),
     action((cfg) => `Engine: ${surfaceEngineByIndex(cfg.mapProjection).short}`,
-      (cfg) => surfaceEngineByIndex(cfg.mapProjection).label,
+      (cfg, player) => engineStatusLabel(cfg, player),
       (cfg) => ICON(surfaceEngineByIndex(cfg.mapProjection).icon),
       (player, cfg) => {
         cfg.mapProjection = nextSurfaceEngineIndex(cfg.mapProjection);
         saveCfg(player);
-        const eng = surfaceEngineByIndex(cfg.mapProjection);
-        try { player.onScreenDisplay.setActionBar(`§fMap engine: ${eng.label}`); } catch {}
+        try { player.onScreenDisplay.setActionBar(`§fMap engine: ${engineStatusLabel(cfg, player)}`); } catch {}
       }),
     action((cfg) => `Shape: ${SHAPE_SHORT[cfg.mapShape ?? 0] ?? "Round"}`, "Round / Hex / Square", (cfg) => ICON(SHAPE_ICON[cfg.mapShape ?? 0] ?? "shape_round"), (player, cfg) => {
       cfg.mapShape = ((cfg.mapShape ?? 0) + 1) % 3;
@@ -542,7 +550,7 @@ const MAP_PAGE = page(
       saveCfg(player);
       try { player.onScreenDisplay.setActionBar(`§fMinimap zoom: ${cfg.mapZoom}x`); } catch {}
     }),
-    form("Layout & Projection", "Zoom slider, border, shape, size & tracking", ICON("options"), [
+    form("Layout & Projection", "Engine, zoom, border, shape, size & compass", ICON("options"), [
       F.mapZoom, F.mapProjection, F.mapShape, F.mapFrameStyle, F.mapSize, F.mapCorner,
       div(),
       F.mapEntityStyle, F.mapEdgeTrack, F.mapPointer, F.mapCompass, F.mapCoords, F.mapContext,
@@ -558,7 +566,7 @@ const MAP_PAGE = page(
       return wp ? `${wp.x}, ${wp.y}, ${wp.z}` : "Pin current spot";
     }, ICON("waypoint"), toggleWaypoint),
   ],
-  (cfg) => `§f§lMinimap:§r ${mapStatusText(cfg)}\n§7Tap Engine, Shape or Border to cycle · crouch for side slice.`,
+  (cfg, player) => `§f§lMinimap:§r ${mapStatusText(cfg, player)}\n§7Tap Engine, Shape or Border to cycle · crouch for side slice.`,
   true,
 );
 
@@ -786,7 +794,7 @@ function buildSettingsPage() {
       RELIGION_FORM,
       CONTROLS_PAGE,
     ],
-    (cfg) => `§f§lPreset:§r §7${PROFILE_LABEL[cfg.profile] ?? "Custom"}  ·  §f§lMinimap:§r ${mapStatusText(cfg)}\n§7Player settings affect you only; [World] affects everyone.`,
+    (cfg, player) => `§f§lPreset:§r §7${PROFILE_LABEL[cfg.profile] ?? "Custom"}  ·  §f§lMinimap:§r ${mapStatusText(cfg, player)}\n§7Player settings affect you only; [World] affects everyone.`,
     true,
   );
 }
@@ -999,8 +1007,8 @@ function buildRoot() {
       buildCheatsPage(),
       action("Pack Diagnostics", "JSON, HUD, Spawns & Zoo", ICON("diag"), (player, cfg, back) => openPackDiagAction(player, back)),
     ],
-    (cfg) =>
-      `§f§lMinimap:§r ${mapStatusText(cfg)}  §7·  §f§lZoo:§r ${zooStatusText()}\n` +
+    (cfg, player) =>
+      `§f§lMinimap:§r ${mapStatusText(cfg, player)}  §7·  §f§lZoo:§r ${zooStatusText()}\n` +
       `§f§lSpawns [World]:§r ${spawnStatusText()}  §7·  ${totalMobs} mobs (${fams.length} fam)  ·  /qol:menu`,
     true,
   );
@@ -1125,7 +1133,7 @@ function cycleCompassPreset(player) {
   else if (cfg.mapShape === 1 && cfg.mapSize === 0) { cfg.mapShape = 2; cfg.mapSize = 1; }
   else { cfg.minimap = false; }
   saveCfg(player);
-  try { player.onScreenDisplay.setActionBar(`§fMinimap: ${mapStatusText(cfg)}`); } catch {}
+  try { player.onScreenDisplay.setActionBar(`§fMinimap: ${mapStatusText(cfg, player)}`); } catch {}
 }
 
 function registerSlashCommands() {
