@@ -21,12 +21,19 @@ def skin(R, lo=.12, hi=.78, ribs=False):
     return Mat(f, 2)
 
 def wiry(K, lo=0.0, pale=False):
-    """starved hide stretched over one part: light along its crown, shadow toward its edges. Broad tones only, so it reads from afar"""
+    """starved hide stretched over one part: light along its crown, shadow toward its edges, and on it the skin itself:
+    pebbled grain, creases where it folds near the ends, a few warts with a lit top, dark broken stripes down the back"""
     R = mixed(K.skin, K.belly, .7) if pale else K.skin
     def f(p, q, s):
         ax = s["ax"]; side = [i for i in range(3) if i != ax]; a = q[ax] * 2 - 1; b = q[side[0]] * 2 - 1; c = q[side[1]] * 2 - 1
         edge = np.clip(.5 * np.abs(a) ** 3 + .5 * (np.abs(b) ** 3 + np.abs(c) ** 3), 0, 1.2)
-        return ramp(R, np.clip(.7 + lo - .34 * edge + .24 * (q[1] - .55) + .1 * (noise(*p, 3.2) - .5), 0, .99))
+        t = .7 + lo - .34 * edge + .24 * (q[1] - .55) + .1 * (noise(*p, 3.2) - .5) + .13 * (noise(*p, .75) - .5)
+        fold = (np.abs(a) > .5) & (np.mod(p[ax] * 1.15 + 1.6 * noise(p[0], p[1], p[2], 2), 1) < .24)
+        t = np.where(fold, t - .15, t)
+        stripe = (q[1] > .72) & (np.mod(p[2] * .55 + p[0] * .2 + 1.4 * noise(p[0], p[1], p[2], 2.6), 1) < .3)
+        t = np.where(stripe, t - .2, t)
+        wart = noise(*p, 1.15); t = np.where(wart > .86, t + .17, np.where(wart < .11, t - .14, t))
+        return ramp(R, np.clip(t, 0, .99))
     return Mat(f, 3)
 
 def keen(R, root, tip):
@@ -160,21 +167,46 @@ def shape(m, K):
     m.curve("jaw", (0, 20.4, -21.5), (24, 0, 0), (-10, 0, 0), (4, 4, 3.4, 3), 2.6, 1, plain(tones("e02030"), .35, .8), flat=.45)
 
     # ---- arms: the book's: a ball of shoulder, a swollen upper arm and forearm, thin at elbow and wrist, a great hand with ringed fingers and long claws
-    m.on("upperR", box(7, 20.4, 25, -11, -7, 4, S),                                    # point of the shoulder
-         box(7, 12, 22, -10, -8, 2.2, SH), ball(7, 17.4, -10, 3.4, 6.4, 3.6, S, soft=.22),   # bone, and the biceps standing off it
-         box(7, 10.6, 13.4, -10.4, -7.2, 3.2, S))                                         # elbow
-    m.on("lowerR", box(16, 14, 17.2, -8.8, -5.4, 3.2, S), ball(16, 12.4, -7.6, 3.6, 5.8, 4, S, soft=.22),
-         limb("y", (16, -7.2), 11, 3, 2.2, 1.7, SH, 3), box(16, 2.4, 4.6, -8.8, -5.6, 3, S))
-    # hands, drawn where they are seen (the joints are tipped forward at rest): a small palm, arched fingers that close toward the middle, deep hooks
-    m.on("palmR", ball(15, 20, -20.6, 5.6, 3.8, 4.8, S, soft=.22))
-    for n, ax, bx, turn_ in (("claw0", 12.2, 11.2, -1), ("claw1", 15, 15, 0), ("claw2", 17.8, 18.8, 1)):
-        root, knee, end = (ax, 20.2, -22.2), ((ax + bx) / 2, 22.4, -25.4), (bx, 20.6, -28)
-        for a, b, w in ((root, knee, 2), (knee, end, 1.7)):
-            a, b = np.array(a, float), np.array(b, float); d = b - a; L = float(np.linalg.norm(d)); u = d / L
-            m.turn(n + "Ra", tuple(a), (math.degrees(math.asin(-u[2])), 0, math.degrees(math.atan2(u[0], -u[1]))), [a - A(w / 2, L, w / 2), A(w, L + w * .3, w), S, {}])
-        m.on(n + "Ra", box(knee[0], knee[1] - 1.2, knee[1] + 1.2, knee[2] - 1.2, knee[2] + 1.2, 2.3, S))
-        m.curve(n + "Rb", end, (94, turn_ * 11, 0), (-36, turn_ * 7, 0), (3, 2.8, 2.6, 2.4), 1.8, .3, CL, flat=1.35)
-    for n in ("palmR", "claw0Ra", "claw0Rb", "claw1Ra", "claw1Rb", "claw2Ra", "claw2Rb"): to_joint(m, n)
+    def seg(joint, a, b, w0, w1, mat, over=.5):
+        """a straight piece from point a to point b, a little past both ends so that nothing gapes"""
+        a, b = np.array(a, float), np.array(b, float); d = b - a; L = float(np.linalg.norm(d)); u = d / L
+        turn_ = (math.degrees(math.asin(max(-1, min(1, -u[2])))), 0, math.degrees(math.atan2(u[0], -u[1])))
+        start = a - u * over; full = L + 2 * over; w = (w0 + w1) / 2
+        m.turn(joint, tuple(start), turn_, [start - A(w / 2, full, w / 2), A(w, full, w), mat, {}])
+    def knob(joint, at, size, mat): m.on(joint, ball(*at, size, size, size, mat, soft=.22))
+    DK = wiry(K, -.22); NAIL = keen(K.claw, K.claw, K.pale)
+    shoulder, elbow, wrist = np.array((7., 26.6, -6.2)), np.array((15.8, 20.6, -6.8)), np.array((15., 20., -19.4))
+    # collarbone and chest muscle into the shoulder, so the arm grows out of the body
+    seg("body0", (1.2, 24.6, -13.4), shoulder, 2.4, 2.4, S, .8); seg("body0", (2.6, 22, -13), (8.6, 25.4, -7.4), 3, 2.4, PALE_, .6)
+    knob("upperR", shoulder, 5.4, S)
+    mid = (shoulder + elbow) / 2
+    seg("upperR", shoulder, elbow, 2.8, 2.8, DK)                                          # the bone
+    seg("upperR", shoulder + (.2, 1, -.6), mid + (.6, .2, -.8), 3.6, 3.6, S)               # biceps
+    seg("upperR", mid + (-.4, -.8, .8), elbow + (-.4, .2, .4), 2.2, 2.2, S)                # triceps cord
+    knob("upperR", elbow, 3.8, S)
+    seg("upperR", elbow, elbow + (2.4, -1.6, 2.6), 1.3, 1.3, NAIL, .2)                     # elbow spur
+    fore = elbow + (wrist - elbow) * .5
+    knob("lowerR", elbow, 3.4, DK)
+    seg("lowerR", elbow, wrist, 2.3, 2.3, DK)
+    seg("lowerR", elbow + (.2, .3, -.6), fore + (.3, .2, 0), 3.7, 3.7, S, .2)              # the swell below the elbow
+    seg("lowerR", elbow + (-1.3, .2, -1), wrist + (-.9, .3, .8), 1.1, 1.1, S)              # two tendons
+    seg("lowerR", elbow + (1.3, -.2, -1), wrist + (.9, -.2, .8), 1.1, 1.1, S)
+    knob("lowerR", wrist, 3.2, S)
+
+    # hands, after his photograph: thumb, pointer and middle finger stand off in three directions and curl in on one point
+    seg("palmR", wrist, (15, 20.2, -21.6), 4.2, 4.2, S); knob("palmR", (15, 20.2, -21.4), 4.4, S)
+    grip = np.array((15.2, 19.6, -28.4))
+    for n, knuckle, end, w, tip in (("claw1", (15, 25.6, -24.6), (15, 25.2, -28.2), 2.2, (15.1, 21.4, -29.6)),          # pointer, up
+                                    ("claw0", (10.4, 17.8, -22.8), (9.2, 17, -26.4), 2.7, (13, 17.6, -29.4)),          # thumb, down and inward
+                                    ("claw2", (20.6, 19.8, -23.8), (21.4, 19.6, -27.6), 2.1, (17.4, 19.4, -29.8))):    # middle, outward
+        root = (np.array((15, 20.2, -21.4)) * 2 + np.array(knuckle)) / 3; knuckle, end, tip = (np.array(v, float) for v in (knuckle, end, tip))
+        seg(n + "Ra", root, knuckle, w + .3, w, S); knob(n + "Ra", knuckle, w + .5, S); seg(n + "Ra", knuckle, end, w - .2, w - .2, S)
+        knob(n + "Rb", end, w + .1, DK)
+        bulge = end + (end - knuckle) / np.linalg.norm(end - knuckle) * 3.4                 # the hook first runs on, then bites in
+        pts = [(1 - t) ** 2 * end + 2 * (1 - t) * t * bulge + t ** 2 * tip for t in np.linspace(0, 1, 5)]
+        for i in range(4):
+            v = w * (.85, .68, .5, .32)[i]; seg(n + "Rb", pts[i], pts[i + 1], v, v, keen(K.claw, K.claw, K.pale) if i > 1 else CL, .25)
+    for n in ("upperR", "lowerR", "palmR", "claw0Ra", "claw0Rb", "claw1Ra", "claw1Rb", "claw2Ra", "claw2Rb"): to_joint(m, n)
 
     # ---- legs: built to bound: a huge thigh, a hard knob of a knee, a lean shin and long clawed toes
     m.on("thighR", ball(4.6, 14.6, -.4, 3.8, 8.4, 5.4, S, soft=.22), box(4.2, 7.4, 13, -1.2, 1.4, 2.4, SH), box(4, 5.6, 8.8, -1.8, 1.8, 3.2, S))
