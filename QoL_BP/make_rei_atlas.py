@@ -12,6 +12,7 @@ Usage:
 """
 import json
 import subprocess
+import sys
 import math
 import os
 from pathlib import Path
@@ -870,11 +871,168 @@ console.log(JSON.stringify(result.grid.map(row => row.map(cell => cell[1].charCo
     canvas.save(PREVIEW_OUT)
 
 
+def build_zoom_fullmap_preview(atlas, radar):
+    out_env = os.environ.get("QOL_ZOOM_PREVIEW_OUT")
+    if not out_env:
+        return
+    out_path = Path(out_env)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    W, H = 1280, 940
+    canvas = Image.new("RGBA", (W, H), (12, 19, 28, 255))
+    cd = ImageDraw.Draw(canvas)
+
+    def font(size, bold=False):
+        for path in ("/System/Library/Fonts/Supplemental/Arial" + (" Bold" if bold else "") + ".ttf",
+                     "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"):
+            try:
+                return ImageFont.truetype(path, size)
+            except OSError:
+                pass
+        return ImageFont.load_default(size=size)
+
+    ice, dim, gold = (115, 225, 228), (164, 186, 208), (248, 191, 102)
+    cd.text((40, 34), "Zoom & Fullmap Matrix", fill=WHITE, font=font(30, True), anchor="lm")
+    cd.text((1240, 34), "2.5D AT 1x–2x   /   2D + SHADOWS AT 3x–4x   /   SIMULATED", fill=dim, font=font(14, True), anchor="rm")
+    cd.line((40, 62, 1240, 62), fill=(56, 76, 96))
+
+    ui = RP / "textures" / "ui"
+    frame_circ = Image.open(ui / "qol_map_frame_circ.png").convert("RGBA")
+    bg_circ = Image.open(ui / "qol_map_bg_circ.png").convert("RGBA")
+    frame_huge = Image.open(ui / "qol_map_frame_huge.png").convert("RGBA")
+    bg_huge = Image.open(ui / "qol_map_bg_huge.png").convert("RGBA")
+    arrow_ne = Image.open(ui / "qol_map_arrow_10.png").convert("RGBA")
+
+    def sample(code: int) -> Image.Image:
+        idx = code - 0xE200
+        cx, cy = (idx % 16) * 16, (idx // 16) * 16
+        return atlas.crop((cx, cy, cx + GW, cy + GH))
+
+    def paint_grid(grid, cell):
+        nr, nc = len(grid), len(grid[0])
+        img = Image.new("RGBA", (nc * cell, nr * cell), TRANS)
+        for r in range(nr):
+            for c in range(nc):
+                code = grid[r][c]
+                if code is not None:
+                    img.alpha_composite(sample(code).resize((cell, cell), Image.NEAREST), (c * cell, r * cell))
+        return img
+
+    # Single shared continuous synthetic world scene queried at any stride
+    def world_sample(wx, wz):
+        river = abs(wx - (8 * math.sin(wz * 0.06) - 6))
+        height = round(2.2 * math.sin(wx * 0.08) + 2.0 * math.cos(wz * 0.07))
+        mat = "grass"
+        # Snowy alpine ridge (NW)
+        if wx < -18 and wz < -12:
+            height += 11 if (wx < -30 and wz < -24) else 6
+            mat = "snow" if height >= 7 else "stone"
+        # Mesa canyon plateau (SE)
+        if wx > 20 and wz > 12:
+            height += 9 if (wx > 34 and wz > 22) else 5
+            mat = "orange_terracotta" if (wz // 6) % 2 == 0 else "red_terracotta"
+        # Desert dune pocket (NE far)
+        if wx > 28 and wz < -16:
+            mat = "sand" if wx < 56 else "red_sand"
+            height += 3 if wx > 44 else 0
+        # Spruce/Oak woods (SW)
+        if wx < -16 and wz > 12:
+            mat = "leaves_spruce" if (wx + wz) % 3 == 0 else "leaves_oak"
+            height += 4
+        # Continuous meandering river
+        wet = river < 4.5
+        if wet or river < 6.0:
+            height, mat = (-4 if wet else -1), "sand"
+        # Village center terrace (near 0,0 so visible across every zoom)
+        if 4 <= wx <= 20 and -10 <= wz <= -2:
+            height, mat = 10 - abs(-6 - wz), "roof_red"
+        if 2 <= wx <= 18 and -1 <= wz <= 2:
+            height, mat = 2, "path"
+        if -1 <= wx <= 1 and -14 <= wz <= 14:
+            height, mat = 2, "path"
+        # Wooden bridge crossing river
+        if -14 <= wx <= 2 and 4 <= wz <= 7:
+            wet, height, mat = False, 1, "wood_oak"
+        # Cherry blossom grove just east of village
+        for tx, tz in ((24, -4), (29, -8), (22, 4)):
+            d = math.hypot(wx - tx, wz - tz)
+            if d < 3.6:
+                wet, mat, height = False, "leaves_cherry", 8 - int(d)
+        # Tall oak & birch landmark trees
+        for tx, tz, kind in ((-10, -8, "leaves_oak"), (-6, 14, "leaves_birch")):
+            d = math.hypot(wx - tx, wz - tz)
+            if d < 3.2:
+                wet, mat, height = False, kind, 7 - int(d)
+        return dict(y=height, mat=mat, water=wet, depth=max(1, min(8, int((4.6 - river) * 1.9))))
+
+    def render_view(cols, rows, zoom, raised):
+        hc, hr = cols // 2, rows // 2
+        samples = [[world_sample((c - hc) * zoom, (r - hr) * zoom) for c in range(cols)] for r in range(rows)]
+        program = f"""import {{ paintRelief }} from './scripts/map_relief.js';
+import {{ readFileSync }} from 'node:fs';
+const result = paintRelief(JSON.parse(readFileSync(0, 'utf8')), {zoom}, {str(raised).lower()});
+console.log(JSON.stringify(result.grid.map(row => row.map(cell => cell[1].charCodeAt(0)))));"""
+        return json.loads(subprocess.check_output(["node", "--input-type=module", "-e", program],
+                                                  cwd=BP, input=json.dumps(samples), text=True))
+
+    # Row 1: 4 circular 37x37 zooms (1x, 2x, 3x, 4x)
+    cell_m = 6
+    sz_m = 37 * cell_m
+    for idx, (z, raised, label, sub) in enumerate((
+        (1, True,  "1x  ·  2.5D Oblique", "37×37 blocks"),
+        (2, True,  "2x  ·  2.5D Tuned",   "74×74 blocks (step=3)"),
+        (3, False, "3x  ·  2D Shadows",   "111×111 blocks"),
+        (4, False, "4x  ·  2D Regional",  "148×148 blocks"),
+    )):
+        cx = 165 + idx * 316
+        cy = 230
+        g = render_view(37, 37, z, raised)
+        hc = 18
+        for r in range(37):
+            for c in range(37):
+                if math.hypot(c - hc, r - hc) > hc + 0.25:
+                    g[r][c] = None
+        frame_sz = sz_m + 30
+        xy = (cx - frame_sz // 2, cy - frame_sz // 2)
+        canvas.alpha_composite(bg_circ.resize((frame_sz, frame_sz), Image.NEAREST), xy)
+        canvas.alpha_composite(paint_grid(g, cell_m), (cx - sz_m // 2, cy - sz_m // 2))
+        canvas.alpha_composite(frame_circ.resize((frame_sz, frame_sz), Image.NEAREST), xy)
+        canvas.alpha_composite(arrow_ne.resize((36, 36), Image.NEAREST), (cx - 18, cy - 18))
+        cd.text((cx, 92), label, fill=WHITE, font=font(17, True), anchor="mm")
+        cd.text((cx, 372), sub, fill=ice if raised else gold, font=font(13, True), anchor="mm")
+
+    cd.line((40, 412, 1240, 412), fill=(56, 76, 96))
+
+    # Row 2: Two Fullmap 81x51 views (1x 2.5D and 4x 2D) with dedicated 3:2 ornate brass frame
+    cell_h = 6
+    gw_h, gh_h = 81 * cell_h, 51 * cell_h
+    fw_h, fh_h = gw_h + 44, gh_h + 44
+    for idx, (z, raised, label, bar_txt) in enumerate((
+        (1, True,  "Fullmap 81×51  ·  1x  2.5D", "0, 64, 0  NE  ·  Surface 2.5D  ·  81×51 blocks"),
+        (4, False, "Fullmap 81×51  ·  4x  2D Regional", "0, 64, 0  NE  4x  ·  Surface 2D  ·  324×204 blocks"),
+    )):
+        cx = 330 + idx * 620
+        cy = 636
+        g = render_view(81, 51, z, raised)
+        xy = (cx - fw_h // 2, cy - fh_h // 2)
+        canvas.alpha_composite(bg_huge.resize((fw_h, fh_h), Image.NEAREST), xy)
+        canvas.alpha_composite(paint_grid(g, cell_h), (cx - gw_h // 2, cy - gh_h // 2))
+        canvas.alpha_composite(frame_huge.resize((fw_h, fh_h), Image.NEAREST), xy)
+        canvas.alpha_composite(arrow_ne.resize((44, 44), Image.NEAREST), (cx - 22, cy - 22))
+        cd.text((cx, 440), label, fill=WHITE, font=font(19, True), anchor="mm")
+        cd.text((cx, 846), bar_txt, fill=ice if raised else gold, font=font(14, True), anchor="mm")
+
+    cd.text((W // 2, 902), "Rendered directly through QoL_BP/scripts/map_relief.js + Nano Banana bezels & ruby compass arrow", fill=dim, font=font(13), anchor="mm")
+    canvas.convert("RGB").save(out_path)
+
+
 def main():
     out = build_atlas_and_js()
-    build_frames_and_arrows()
+    if "--rebuild-procedural-frames" in sys.argv:
+        build_frames_and_arrows()
     build_preview(*out[:1], *out[1:])
-    print(f"Generated glyph_E2.png ({len(MATERIALS)} materials x 4 shades + 8 water + 10 radar + 2x2 boss/mega + Terraria scanner + 7x3 ores + 12 faces + corner; 251/256 slots), map_atlas.js, frames, arrows & 4-panel preview.")
+    build_zoom_fullmap_preview(out[0], out[3])
+    print(f"Generated glyph_E2.png ({len(MATERIALS)} materials x 4 shades + 8 water + 10 radar + 2x2 boss/mega + Terraria scanner + 7x3 ores + 12 faces + corner; 251/256 slots), map_atlas.js & previews.")
 
 
 if __name__ == "__main__":

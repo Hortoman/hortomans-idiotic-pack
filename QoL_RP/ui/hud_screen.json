@@ -16649,7 +16649,7 @@
       {
         "map_bg": {
           "type": "image",
-          "texture": "textures/ui/qol_map_bg_sq",
+          "texture": "textures/ui/qol_map_bg_huge",
           "size": [
             216,
             140
@@ -16743,7 +16743,7 @@
       {
         "map_bezel": {
           "type": "image",
-          "texture": "textures/ui/qol_map_frame_sq",
+          "texture": "textures/ui/qol_map_frame_huge",
           "size": [
             216,
             140
@@ -17225,6 +17225,150 @@
       {
         "binding_type": "view",
         "source_property_name": "(not ((#hud_title_text_string - 'qolmapHRh') = #hud_title_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_bar_hr_h": {
+    "type": "label",
+    "text": "#text",
+    "color": [
+      1,
+      1,
+      1
+    ],
+    "shadow": false,
+    "text_alignment": "center",
+    "font_scale_factor": 0.42,
+    "line_padding": -1,
+    "alpha": 1.0,
+    "layer": 46,
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "offset": [
+      0.0,
+      162.0
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#hud_subtitle_text_string - 'qolbarHRh')",
+        "target_property_name": "#text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - 'qolbarHRh') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_bar_hr_h_x": {
+    "type": "label",
+    "text": "#text",
+    "color": [
+      1,
+      1,
+      1
+    ],
+    "shadow": false,
+    "text_alignment": "center",
+    "font_scale_factor": 0.42,
+    "line_padding": -1,
+    "alpha": 1.0,
+    "layer": 46,
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "offset": [
+      0.45,
+      162.0
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#hud_subtitle_text_string - 'qolbarHRh')",
+        "target_property_name": "#text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - 'qolbarHRh') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_bar_hr_h_y": {
+    "type": "label",
+    "text": "#text",
+    "color": [
+      1,
+      1,
+      1
+    ],
+    "shadow": false,
+    "text_alignment": "center",
+    "font_scale_factor": 0.42,
+    "line_padding": -1,
+    "alpha": 1.0,
+    "layer": 46,
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "offset": [
+      0.0,
+      162.45
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#hud_subtitle_text_string - 'qolbarHRh')",
+        "target_property_name": "#text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - 'qolbarHRh') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_bar_hr_h_xy": {
+    "type": "label",
+    "text": "#text",
+    "color": [
+      1,
+      1,
+      1
+    ],
+    "shadow": false,
+    "text_alignment": "center",
+    "font_scale_factor": 0.42,
+    "line_padding": -1,
+    "alpha": 1.0,
+    "layer": 46,
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "offset": [
+      0.45,
+      162.45
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(#hud_subtitle_text_string - 'qolbarHRh')",
+        "target_property_name": "#text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - 'qolbarHRh') = #hud_subtitle_text_string))",
         "target_property_name": "#visible"
       }
     ]
@@ -20713,6 +20857,18 @@
           },
           {
             "qol_map_huge@hud.qol_map_huge": {}
+          },
+          {
+            "qol_bar_hr_h@hud.qol_bar_hr_h": {}
+          },
+          {
+            "qol_bar_hr_h_x@hud.qol_bar_hr_h_x": {}
+          },
+          {
+            "qol_bar_hr_h_y@hud.qol_bar_hr_h_y": {}
+          },
+          {
+            "qol_bar_hr_h_xy@hud.qol_bar_hr_h_xy": {}
           },
           {
             "qol_fx_01_0@hud.qol_fx_01_0": {}

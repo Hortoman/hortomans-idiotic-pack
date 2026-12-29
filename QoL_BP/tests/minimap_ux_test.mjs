@@ -398,15 +398,55 @@ ok(root.icons.every((ic) => typeof ic === "string" && ic.length > 0), "every roo
 
 globalThis.__shown = [];
 globalThis.__modals = [];
-globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Map & Scanner Settings")) })];
+globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Layout & Projection")) })];
 globalThis.__modalAnswers = [() => ({ canceled: true })];
 MENU.openMapMenu(pl);
 for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
-const msForm = globalThis.__modals.find((m) => m.title === "Map & Scanner Settings");
+const msForm = globalThis.__modals.find((m) => m.title === "Layout & Projection");
 const zoomSlider = msForm?.controls.find((c) => c[0] === "sl" && String(c[1]).includes("Map Zoom"));
-ok(Boolean(msForm && zoomSlider), "unified Map & Scanner Settings form includes Map Zoom slider");
+ok(Boolean(msForm && zoomSlider), "compact Layout & Projection form includes Map Zoom slider");
+ok(msForm?.controls.some((c) => String(c[1]).includes("Projection")), "projection control in Layout & Projection form");
 
-ok(msForm?.controls.some(c => String(c[1]).includes("Projection")), "projection control in unified form");
+// 11. Quick Control simplification (<= 9 buttons + Playstyle Presets subpage)
+globalThis.__shown = [];
+globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Quick Control")) })];
+MENU.openMenu(pl);
+for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
+const quick = globalThis.__shown.find((s) => s.title === "Quick Control & Profiles");
+ok(Boolean(quick && quick.buttons.length <= 9 && quick.buttons.some((b) => b.includes("Playstyle Presets"))),
+  `Quick Control simplified to ${quick?.buttons?.length} buttons with Playstyle Presets subpage`);
+
+// 12. Fullmap dedicated 3:2 frame, centered qol_bar_hr_h, zoom-aware 2.5D/2D, 2x step=3 relief & null layer guard
+const hudJson = JSON.parse(readFileSync(`${RP}/ui/hud_screen.json`, "utf8"));
+ok(existsSync(`${RP}/textures/ui/qol_map_frame_huge.png`) && existsSync(`${RP}/textures/ui/qol_map_bg_huge.png`),
+  "dedicated Fullmap 3:2 frame and bg textures exist");
+ok(JSON.stringify(hudJson.qol_map_huge).includes("qol_map_frame_huge") && hudJson.qol_bar_hr_h && hudJson.qol_bar_hr_h_xy,
+  "qol_map_huge uses qol_map_frame_huge and centered 4-copy qol_bar_hr_h bar");
+ok(M.projectionMode({ mapZoom: 1, mapProjection: 0 }, true, "minecraft:overworld") === "2.5D" &&
+   M.projectionMode({ mapZoom: 2, mapProjection: 0 }, true, "minecraft:overworld") === "2.5D" &&
+   M.projectionMode({ mapZoom: 3, mapProjection: 0 }, true, "minecraft:overworld") === "2D" &&
+   M.projectionMode({ mapZoom: 4, mapProjection: 0 }, true, "minecraft:overworld") === "2D",
+  "Fullmap honors 2.5D at 1x-2x and falls back to 2D at 3x-4x");
+const fullCfg = { ...cfg, giantMap: true, giantLayer: null, mapView: 1, mapZoom: 4, mapCoords: true, mapContext: true };
+const fullRes = settle(walker.id, () => M.renderMapHud(walker, fullCfg, { cols: 81, rows: 51, giant: true }, "square"));
+ok(fullRes.projection === "2D" && M.contextLines(walker, fullCfg, fullRes.modeLabel, 0).includes("4x"),
+  "Fullmap surface view renders at active 4x zoom and shows 4x in context line");
+// 2x relief step=3 lifts a 3-block ridge cleanly by 1 row
+const step3World = new World();
+step3World.id = "test:step3";
+step3World.getTopmostBlock = ({ x, z }) => ({ typeId: z <= -4 && Math.abs(x) <= 6 ? "minecraft:red_wool" : "minecraft:grass_block", y: z <= -4 && Math.abs(x) <= 6 ? 66 : 63 });
+const p3 = mkPlayer("step3", step3World, 0, 0);
+const r2x = settle(p3.id, () => M.renderMapHud(p3, { ...cfg, mapZoom: 2, mapView: 1, mapProjection: 0 }, M.MINI[0], "square"));
+ok(r2x.projection === "2.5D" && r2x.gridText.includes(MA.FACES.timber[1]), "2x step=3 lifts a 3-block step into a visible facade");
+// Pinned giantLayer returning null must never send "qolmapHRhnull"
+const pinTitles = [];
+const pPin = mkPlayer("pinnull", cold, 0, 0);
+pPin.isSneaking = false;
+pPin.onScreenDisplay.setTitle = (t, o) => pinTitles.push({ t, o });
+Object.assign(CFG.getCfg(pPin), { giantMap: true, giantLayer: 40, minimap: false, mobHp: 0 });
+HUD.hudTick(pPin, ++system.currentTick);
+ok(!pinTitles.some((x) => String(x.t).includes("null")), "hudTick ignores null incomplete pinned layer instead of sending qolmapHRhnull");
+
 const diagJson = JSON.parse(PD.formatPackDiagJson(pl));
 ok(diagJson.hud.projection === "2.5D", "projection diagnostics");
 ok(diagJson.pack === "2.58.0" && diagJson.hud.zoom === 1 && typeof diagJson.hud.cache === "number" && diagJson.spawns && diagJson.zoo,

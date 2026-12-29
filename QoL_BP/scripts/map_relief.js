@@ -23,7 +23,8 @@ export function paintRelief(samples, zoom, raised) {
     if (!raised || !s || origin == null) return 0;
     // Taper at the frame and player so neither the border nor the player can be occluded.
     const cap = Math.min(limit, r, rows - 1 - r, Math.max(0, Math.max(Math.abs(r - hr), Math.abs(c - hc)) - 1));
-    return clamp(Math.round((s.y - origin) / (2 * zoom)), cap);
+    const step = zoom === 1 ? 2 : 3;
+    return clamp(Math.round((s.y - origin) / step), cap);
   }));
   const grid = Array.from({ length: rows }, () => Array.from({ length: cols }, () => [null, SONAR.unknown]));
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {

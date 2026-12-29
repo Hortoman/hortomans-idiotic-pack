@@ -160,7 +160,7 @@ function pingTick(player, cfg, tick, view, out) {
       const py = Math.floor(player.location.y);
       arrowLast.set(player.id, (y === py || y === py + 1) && (cfg.mapPointer ?? 2) >= 2 ? arrowIndex(player) : -1);
       const ctx = contextLines(player, cfg, `§bPing y${y}`, 0);
-      const bar = composeBar(ctx, player, tick, code, pg.giant ? "0" : miniView(cfg).code);
+      const bar = composeBar(ctx, player, tick, pg.giant ? "HR" : code, pg.giant ? "h" : miniView(cfg).code);
       send(out, player.id, `${prefix}${grid}`, TITLE_OPTS, bar, "Ping");
     } catch (e) { warnOnce("ping", e); pings.delete(player.id); return false; }
     pg.next = tick + pg.interval;
@@ -258,7 +258,11 @@ export function hudTick(player, tick) {
 
     let res;
     if (isSlice) res = { gridText: renderSlice(player, cfg, view), hostiles: 0, modeLabel: "§6Slice" };
-    else if (typeof pin === "number") res = { gridText: renderLayer(player, cfg, pin, view, "Layer", shape), hostiles: 0, modeLabel: `§bLayer y${pin}` };
+    else if (typeof pin === "number") {
+      const grid = renderLayer(player, cfg, pin, view, "Layer", shape);
+      if (grid === null) return;
+      res = { gridText: grid, hostiles: 0, modeLabel: `§bLayer y${pin}` };
+    }
     else if (pin === "surface") res = renderMapHud(player, cfg, view, shape);
     else res = pickView(player, cfg) === "sonar" ? renderSonarHud(player, cfg, tick, view, shape) : renderMapHud(player, cfg, view, shape);
 
@@ -266,7 +270,7 @@ export function hudTick(player, tick) {
     arrowLast.set(player.id, showArrow ? arrowIndex(player) : -1);
 
     const ctx = contextLines(player, cfg, res.modeLabel, res.hostiles, res.detector);
-    const bar = composeBar(ctx, player, tick, giant ? "TR" : info.code, giant ? "0" : miniView(cfg).code);
+    const bar = composeBar(ctx, player, tick, giant ? "HR" : info.code, giant ? "h" : miniView(cfg).code);
     send(out, player.id, `${prefix}${res.gridText}`, TITLE_OPTS, bar, res.projection ?? (isSlice ? "Slice" : typeof pin === "number" ? "Layer" : "Scanner"));
   } catch (e) { warnOnce("map", e); }
 }

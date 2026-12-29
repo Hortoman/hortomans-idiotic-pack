@@ -384,7 +384,7 @@ export function stampPlayer(grid, half, player, mode = 2, halfRows = half, circu
 }
 
 export function projectionMode(cfg, giant = false, dimId = "") {
-  return !giant && dimId !== "minecraft:nether" && cfg?.mapProjection !== 1 &&
+  return dimId !== "minecraft:nether" && cfg?.mapProjection !== 1 &&
     (cfg?.mapZoom ?? 1) <= 2 ? "2.5D" : "2D";
 }
 
@@ -463,7 +463,7 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector 
   const px = Math.floor(player.location.x);
   const py = Math.floor(player.location.y);
   const pz = Math.floor(player.location.z);
-  const zoom = cfg?.giantMap || /Scanner|Ping|Layer|Slice/.test(modeLabel) ? 1 : Math.max(1, Math.min(4, Math.round(Number(cfg?.mapZoom) || 1)));
+  const zoom = /Scanner|Ping|Layer|Slice/.test(modeLabel) ? 1 : Math.max(1, Math.min(4, Math.round(Number(cfg?.mapZoom) || 1)));
   const lines = [];
   if (cfg?.mapCoords !== false) {
     lines.push(`§f${px}, ${py}, ${pz}  §7${facing8(player)}${zoom > 1 ? `  §b${zoom}x` : ""}`);
@@ -534,7 +534,7 @@ export function renderMapHud(player, cfg, view, shape = "circle") {
   const py = Math.floor(player.location.y);
   const { cols, rows } = view ?? miniView(cfg);
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
-  const zoom = view?.giant ? 1 : Math.max(1, Math.min(4, Math.round(Number(cfg?.mapZoom) || 1)));
+  const zoom = Math.max(1, Math.min(4, Math.round(Number(cfg?.mapZoom) || 1)));
   const px = snap(player.location.x, zoom), pz = snap(player.location.z, zoom);
   const circular = shape === "circle" && !view?.giant;
 

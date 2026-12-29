@@ -152,8 +152,15 @@ def map_grid_labels(strip_prefix: str, scale: float, dx: float):
 
 
 def flat_map_controls(prefix: str, w: int, h: int, scale: float, shape: str, dx: float):
-    bg_tex = "textures/ui/qol_map_bg_circ" if shape == "circ" else "textures/ui/qol_map_bg_sq"
-    fr_tex = "textures/ui/qol_map_frame_circ" if shape == "circ" else "textures/ui/qol_map_frame_sq"
+    if shape == "huge":
+        bg_tex = "textures/ui/qol_map_bg_huge"
+        fr_tex = "textures/ui/qol_map_frame_huge"
+    elif shape == "circ":
+        bg_tex = "textures/ui/qol_map_bg_circ"
+        fr_tex = "textures/ui/qol_map_frame_circ"
+    else:
+        bg_tex = "textures/ui/qol_map_bg_sq"
+        fr_tex = "textures/ui/qol_map_frame_sq"
     inner_w = max(8, w - 8)
     inner_h = max(8, h - 8)
     ctrls = [
@@ -271,7 +278,7 @@ def build():
                 d[k] = v
                 ctrl.append({f"{k}@hud.{k}": {}})
 
-    # Centered Huge Map (fixed 216x140, clipped 208x132, 2-copy E2 grid 0.28)
+    # Centered Huge Map (fixed 216x140, clipped 208x132, dedicated 3:2 frame, 2-copy E2 grid 0.28)
     d["qol_map_huge"] = {
         "type": "panel",
         "size": [216, 140],
@@ -279,10 +286,42 @@ def build():
         "anchor_from": "top_middle",
         "anchor_to": "top_middle",
         "offset": [0, 18],
-        "controls": flat_map_controls("qolmapHRh", 216, 140, 0.28, "sq", HUGE_DX),
+        "controls": flat_map_controls("qolmapHRh", 216, 140, 0.28, "huge", HUGE_DX),
         "bindings": contains_binding("#hud_title_text_string", "qolmapHRh"),
     }
     ctrl.append({"qol_map_huge@hud.qol_map_huge": {}})
+
+    # Centered 4-copy bar directly under Huge Map (prefix: qolbarHRh)
+    for vsuf, dx, dy in (("", 0.0, 0.0), ("_x", BAR_O, 0.0), ("_y", 0.0, BAR_O), ("_xy", BAR_O, BAR_O)):
+        bname = f"qol_bar_hr_h{vsuf}"
+        d[bname] = {
+            "type": "label",
+            "text": "#text",
+            "color": [1, 1, 1],
+            "shadow": False,
+            "text_alignment": "center",
+            "font_scale_factor": BAR_SCALE,
+            "line_padding": -1,
+            "alpha": 1.0,
+            "layer": 46,
+            "anchor_from": "top_middle",
+            "anchor_to": "top_middle",
+            "offset": [round(dx, 3), round(162 + dy, 3)],
+            "bindings": [
+                {"binding_name": "#hud_subtitle_text_string"},
+                {
+                    "binding_type": "view",
+                    "source_property_name": "(#hud_subtitle_text_string - 'qolbarHRh')",
+                    "target_property_name": "#text",
+                },
+                {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#hud_subtitle_text_string - 'qolbarHRh') = #hud_subtitle_text_string))",
+                    "target_property_name": "#visible",
+                },
+            ],
+        }
+        ctrl.append({f"{bname}@hud.{bname}": {}})
 
     # Idiot-meter face flashes (levels 1..10, 5 fade steps)
     for lv in range(1, 11):

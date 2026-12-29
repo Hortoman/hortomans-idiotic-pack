@@ -443,15 +443,24 @@ function buildQuickPage() {
     ICON("quick"),
     (player) => { applyProfile(player, id); },
   );
+  const presetsPage = page(
+    "Playstyle Presets",
+    (cfg) => `Active: ${PROFILE_LABEL[cfg.profile] ?? "Custom"}`,
+    ICON("quick"),
+    [
+      profileBtn("ecosystem", "QoL + Minimap + [World] Spawns · Chaos OFF"),
+      profileBtn("clean", "Pure QoL + Minimap · Spawns & Chaos OFF"),
+      profileBtn("full", "Everything ON including [World] Spawns & Chaos"),
+      profileBtn("minimal", "Minimal HUD, manual tools · Spawns & Chaos OFF"),
+    ],
+    "§7Presets marked [World] also update Overworld Spawns for everyone.",
+  );
   return page(
     "Quick Control & Profiles",
     (cfg) => `Preset: ${PROFILE_LABEL[cfg.profile] ?? "Custom"}`,
     ICON("quick"),
     [
-      profileBtn("ecosystem", "QoL + Minimap + [World] Spawns, Chaos OFF"),
-      profileBtn("clean", "Pure QoL + Minimap, Spawns & Chaos OFF"),
-      profileBtn("full", "Everything ON including [World] Spawns & Chaos"),
-      profileBtn("minimal", "Minimal HUD, manual tools, Spawns & Chaos OFF"),
+      presetsPage,
       action((cfg) => `Minimap ${badge(cfg.minimap)}`, (cfg) => (cfg.minimap ? `Shown (${CORNER_NAMES[cfg.mapCorner ?? 1]}) · tap to hide` : "Hidden · tap to show"), (cfg) => ICON(cfg.minimap ? "toggle_on" : "toggle_off"), toggleMinimap),
       action((cfg) => `Night Vision ${badge(cfg.nightVision)}`, (cfg) => (cfg.nightVision ? "Fullbright active · tap to turn off" : "Off · tap to enable fullbright"), (cfg) => ICON(cfg.nightVision ? "toggle_on" : "toggle_off"), (player, cfg) => {
         cfg.nightVision = !cfg.nightVision;
@@ -471,59 +480,55 @@ function buildQuickPage() {
         try { player.onScreenDisplay.setActionBar(sc.enabled ? "§aWorld Overworld spawns ON" : "§7World Overworld spawns OFF"); } catch {}
       }),
       action((cfg) => `Events & Chaos ${badge(chaosIsOn(cfg))}`, (cfg) => (chaosIsOn(cfg) ? "Active · tap to silence chaos & events" : "Off · tap to turn chaos & events back on"), (cfg) => ICON(chaosIsOn(cfg) ? "toggle_on" : "toggle_off"), toggleChaosMaster),
-      action("Sort inventory", "Organize items now", ICON("inventory"), (player) => {
+      action("Sort Inventory", "Organize items now", ICON("inventory"), (player) => {
         try { sortInventory(player); player.sendMessage("§aInventory sorted."); } catch (e) { warnOnce("sort", e); }
       }),
-      action("Dump to nearby chests", "Move matching items", ICON("inventory"), (player) => {
+      action("Dump to Nearby Chests", "Move matching items", ICON("inventory"), (player) => {
         try { dumpMatching(player); } catch (e) { warnOnce("dump", e); }
       }),
-      action((cfg, player) => (getWaypoint(player) ? "Clear Waypoint" : "Set Waypoint Here"), "Pin or remove map marker", ICON("waypoint"), toggleWaypoint),
-      action("Give Pack Menu item", "Adds qol:mod_menu to inventory", ICON("map"), (player) => { giveMenuItem(player); }),
     ],
-    (cfg) => `§f§lPreset:§r §7${PROFILE_LABEL[cfg.profile] ?? "Custom"}  ·  §f§lMinimap:§r ${mapStatusText(cfg)}\n§7Presets marked [World] also update Overworld Spawns for everyone.`,
+    (cfg) => `§f§lPreset:§r §7${PROFILE_LABEL[cfg.profile] ?? "Custom"}  ·  §f§lMinimap:§r ${mapStatusText(cfg)}`,
   );
 }
 
 // ---- Pillar 2: Minimap & Navigation
 const MAP_PAGE = page(
   "Minimap & Navigation",
-  (cfg) => (cfg.minimap ? `${VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"} · ${cfg.mapZoom ?? 1}x` : "OFF"),
+  (cfg) => (cfg.minimap ? `${VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"} · ${cfg.mapZoom ?? 1}x ${projectionMode(cfg)}` : "OFF"),
   ICON("map"),
   [
     action((cfg) => `Minimap ${badge(cfg.minimap)}`, (cfg) => (cfg.minimap ? `Shown in ${CORNER_NAMES[cfg.mapCorner ?? 1]} · tap to hide` : "Hidden · tap to show"), (cfg) => ICON(cfg.minimap ? "toggle_on" : "toggle_off"), toggleMinimap),
+    action("Open Fullmap", (cfg) => {
+      const z = Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)));
+      return `${81 * z}×${51 * z} blocks · ${z}x ${projectionMode(cfg, true)} · closes on next menu`;
+    }, ICON("map"), openGiant),
     action((cfg) => `View: ${VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"}  §7[Auto/Surface/Scanner]`, "Cycle Auto → Surface → Scanner", ICON("probe"), (player, cfg) => {
       cfg.mapView = ((cfg.mapView ?? 0) + 1) % 3;
       saveCfg(player);
       try { player.onScreenDisplay.setActionBar(`§fMap view: ${VIEW_SHORT[cfg.mapView]}`); } catch {}
     }),
-    action((cfg) => `Zoom: ${cfg.mapZoom ?? 1}x  §7[1x·2x·3x·4x]`, "Cycle surface scale · Scanner stays at 1x", ICON("map"), (player, cfg) => {
+    action((cfg) => `Zoom: ${cfg.mapZoom ?? 1}x  §7[1x·2x·3x·4x]`, "1x–2x = 2.5D · 3x–4x = 2D wide · applies to Fullmap", ICON("map"), (player, cfg) => {
       cfg.mapZoom = ((Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)))) % 4) + 1;
       saveCfg(player);
       try { player.onScreenDisplay.setActionBar(`§fMinimap zoom: ${cfg.mapZoom}x`); } catch {}
     }),
-    action((cfg) => `Shape: ${cfg.mapShape === 1 ? "Square" : "Round"}  §7[Round/Square]`, "Tap to switch frame shape", ICON("map"), (player, cfg) => {
-      cfg.mapShape = cfg.mapShape === 1 ? 0 : 1;
-      saveCfg(player);
-      try { player.onScreenDisplay.setActionBar(`§fMinimap shape: ${cfg.mapShape === 1 ? "Square" : "Round"}`); } catch {}
-    }),
-    form("Map & Scanner Settings", "Projection, zoom, size, radar & Scanner", ICON("options"), [
-      hdr("Layout & Zoom"),
-      F.minimap, F.mapZoom, F.mapProjection, F.mapShape, F.mapSize, F.mapCorner,
+    form("Layout & Projection", "Zoom slider, 2.5D/2D, shape, size, corner & radar", ICON("options"), [
+      F.mapZoom, F.mapProjection, F.mapShape, F.mapSize, F.mapCorner,
       div(),
-      hdr("Radar & Info"),
-      F.mapView, F.mapEntityStyle, F.mapPointer, F.mapCoords, F.mapContext, F.mapSpawn,
-      div(),
-      hdr("Terraria Scanner & Slice"),
-      F.mapSlice, F.sonarHazards, F.oreArrows, F.sonarPing, F.deathCoords, F.deathTrail,
+      F.mapEntityStyle, F.mapPointer, F.mapCoords, F.mapContext,
     ]),
-    action("Huge Map (216x140)", "Centered view; closes on next menu", ICON("map"), openGiant),
+    form("Scanner & Markers", "Crouch slice, hazards, ore depth, ping & waypoints", ICON("probe"), [
+      F.mapSlice, F.sonarHazards, F.oreArrows, F.sonarPing,
+      div(),
+      F.mapSpawn, F.deathCoords, F.deathTrail,
+    ]),
     action("Full Side Map", "World height cross-section & layer scan", ICON("probe"), (player, cfg, back) => { showSideMap(player, back); return "async"; }),
     action((cfg, player) => (getWaypoint(player) ? "Clear Waypoint" : "Set Waypoint Here"), (cfg, player) => {
       const wp = getWaypoint(player);
       return wp ? `Saved: ${wp.x}, ${wp.y}, ${wp.z} · tap to remove` : "Pin your current spot on the map";
     }, ICON("waypoint"), toggleWaypoint),
   ],
-  (cfg) => `§f§lMinimap:§r ${mapStatusText(cfg)}\n§7Crouch for a side slice · surface zoom does not change scans.`,
+  (cfg) => `§f§lMinimap:§r ${mapStatusText(cfg)}\n§7Crouch for a side slice · surface zoom applies to Fullmap too.`,
 );
 
 // ---- Pillar 3: Ecosystem & Spawns [World]
