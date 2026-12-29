@@ -8,6 +8,8 @@
 
 His answers (2026-12-29): two teams of up to 2; fighters only go for each other, never players.
 
+- 2026-12-29, he tested 2.60.0 and rejected the scripted fight: two gun aliens did not shoot, chat reported damage, their health bars stayed full. **The game's own AI does the fighting** (2.62.0, `make_arena.py`, run after `make_growth.py`). Never fake it again. He says the race is broken too; how is not known yet.
+
 ## Tasks
 
 - [x] T32.1 His answers (2026-12-29)

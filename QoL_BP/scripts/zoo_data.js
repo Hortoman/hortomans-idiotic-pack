@@ -34,7 +34,7 @@ export const ZOO = {
    "speed": 0.28,
    "fly": false,
    "hp": 10,
-   "bite": 0,
+   "bite": 1,
    "icon": "textures/ui/tome/alien_gun"
   },
   {
@@ -193,7 +193,7 @@ export const ZOO = {
    "speed": 0.25,
    "fly": true,
    "hp": 20,
-   "bite": 0,
+   "bite": 2,
    "icon": "textures/ui/tome/frigatebird"
   },
   {
@@ -264,7 +264,7 @@ export const ZOO = {
    "speed": 0.28,
    "fly": false,
    "hp": 30,
-   "bite": 0,
+   "bite": 3,
    "icon": "textures/ui/tome/kangaroo"
   },
   {
@@ -708,7 +708,7 @@ export const ZOO = {
    "speed": 0.25,
    "fly": true,
    "hp": 20,
-   "bite": 0,
+   "bite": 2,
    "icon": "textures/ui/tome/pelican"
   },
   {
@@ -764,7 +764,7 @@ export const ZOO = {
    "speed": 0.25,
    "fly": true,
    "hp": 10,
-   "bite": 0,
+   "bite": 1,
    "icon": "textures/ui/tome/seagull"
   },
   {
@@ -776,7 +776,7 @@ export const ZOO = {
    "speed": 0.3,
    "fly": false,
    "hp": 6,
-   "bite": 0,
+   "bite": 1,
    "icon": "textures/ui/tome/sharovipteryx"
   },
   {
@@ -870,7 +870,7 @@ export const ZOO = {
    "speed": 0.09,
    "fly": false,
    "hp": 14,
-   "bite": 0,
+   "bite": 1,
    "icon": "textures/ui/tome/trilobite"
   },
   {
