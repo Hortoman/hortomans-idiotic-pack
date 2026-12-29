@@ -1,5 +1,15 @@
 # Baryonyx, king of the lakes: a new look, as a present
 
+**Newest first, 2026-12-29:**
+
+| | |
+|---|---|
+| [`polished/`](polished/README.md) | the owner's own [concept](concept), finished and exported, 10 animations |
+| [`fossil/`](fossil/README.md) | the animal the bones allow, six readings to go on from, 4 animations |
+| the rest of this page | the looks made before his concept |
+
+None of them is in the pack or in the zoo.
+
 ![Three shapes, the threat, swimming, the young](pictures/baryonyx.webp)
 
 **State: reworked 2026-12-29 after the owner's references (neck coiled in an S, big forward eyes, watch, snap and berserk); waits for his opinion. The first version loaded and spawned on a real Bedrock server; this one is only checked by the export. Nobody has seen it in the game.** It is not in the zoo; the [first version](archive/first-round/README.md), which was, is in the archive. It comes from the designer of the megafauna and is only a look. Use it whole, take pieces, or throw it out: what the animal does, how it is tamed and how it ends up looking is for the owner to decide ([P28](../../.synaptic/proposals/INDEX.md), class "Icon" in [class, tier, looks](../../.synaptic/knowledge/building/mob-ranks.md)).

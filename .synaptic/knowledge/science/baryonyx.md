@@ -2,7 +2,7 @@
 description: "Baryonyx, the real animal: two thirds of a skeleton, long narrow jaws, one huge thumb claw, fish and a young plant eater in its belly; each line marked known, inferred, disputed or unknown"
 type: reference
 status: draft
-updated: "2026-12-28"
+updated: "2026-12-29"
 tags: [science, mobs, claws]
 ---
 
@@ -12,7 +12,7 @@ tags: [science, mobs, claws]
 
 **In one line:** a long low hunter with a crocodile's jaws on a dinosaur's body, short strong arms and one hook as long as a forearm on each thumb.
 
-Marks are explained in the [index](_index.md); [numbers in brackets] are the sources at the end. A drawn model: [start here](../../../tools/baryonyx/README.md). On the claw and the diet: [claw evidence](claw-evidence.md).
+Marks are explained in the [index](_index.md); [numbers in brackets] are the sources at the end. Drawn models: [the fossil version](../../../tools/baryonyx/fossil/README.md), [all](../../../tools/baryonyx/README.md). On the claw and the diet: [claw evidence](claw-evidence.md).
 
 ## Size
 - **inferred** 7.5 to 10 m long, 2.5 m at the hip, 1.2 to 2 tonnes [W].
@@ -31,10 +31,12 @@ Marks are explained in the [index](_index.md); [numbers in brackets] are the sou
 - **inferred** In a computer the snout bends as a gharial's does, not as an alligator's [2].
 
 ## Neck
-- **known** Some curve, but straighter than in most hunters [W]. **Not a heron's neck: it cannot strike like one.**
+- **known** An S, straighter than in most hunters [W]. The first descriptions said "no S"; the neck rebuilt by Evers and others (2015) shows a clear one. *Corrected on 2026-12-29: this sheet said it could not strike like a heron, which goes further than the sources.*
+- **unknown** How fast or how far it struck.
 
 ## Hands
 - **known** Three fingers; the thumb's claw some 31 cm along the curve, the others much smaller [W]. With horn, longer.
+- **known for hunters in general, inferred here** The palms face each other and could not be turned down: the two bones of the forearm do not roll (*Dilophosaurus*, Senter and Sullivan 2019; Hone and Holtz say the same of this animal [W]; a sitting trace of the Early Jurassic shows it). At rest the hand goes on from the forearm, thumb on top, and the fingers close inwards.
 - **inferred** For large prey, the hands did the work; the skull is not made for twisting [W].
 
 ## Feet and tail

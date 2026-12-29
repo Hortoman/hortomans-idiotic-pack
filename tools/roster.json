@@ -4,7 +4,7 @@
  {"id": "look_therizinosaurus_condor", "hall": "large", "family": "kings", "state": "new"},
  {"id": "look_therizinosaurus_cassowary", "hall": "large", "family": "kings", "state": "new"},
  {"id": "look_therizinosaurus_crane", "hall": "large", "family": "kings", "state": "new"},
- {"id": "baryonyx", "hall": "large", "family": "kings", "state": "redo", "turn": 1, "note": "new look being designed"},
+ {"id": "baryonyx", "hall": "large", "family": "kings", "state": "redo", "turn": 1, "note": "new bodies drawn (concept, fossil) in tools/baryonyx; one to be chosen"},
  {"id": "deinocheirus", "hall": "large", "family": "clawed", "state": "redo", "turn": 1},
  {"id": "gigantoraptor", "hall": "large", "family": "clawed", "state": "redo", "turn": 1},
  {"id": "saurophaganax", "hall": "large", "family": "clawed", "state": "redo", "turn": 1},
