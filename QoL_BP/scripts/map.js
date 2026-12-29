@@ -3,21 +3,21 @@ import { getDeath, isPassThrough } from "./util.js";
 import { getWaypoint } from "./config.js";
 import { nearbyMobs, drawMobIcons, countHostiles } from "./mobs.js";
 
-// Custom glyph atlas code points (QoL_RP/font/glyph_E1.png)
-export const PX = "\uE100";
-export const SPACER = "\uE101";
-export const ORE_UP = "\uE102";
-export const ORE_DN = "\uE103";
-export const GLYPH_CROSS = "\uE110";
-export const GLYPH_SPAWN = "\uE111";
-export const GLYPH_DEATH = "\uE112";
-export const GLYPH_WP = "\uE113";
+// Standard tinted Unicode block glyphs (§ color codes render crisp colors on Android).
+export const PX = "█";
+export const SPACER = "";
+export const ORE_UP = "▀";
+export const ORE_DN = "▄";
+export const GLYPH_CROSS = "█";
+export const GLYPH_SPAWN = "█";
+export const GLYPH_DEATH = "█";
+export const GLYPH_WP = "█";
 
-// Square Xaero-style minimap sizes (matching hud_gen.py variant codes c/m/l)
+// Aspect-ratio-corrected visual-square minimap sizes for █ (w/h ≈ 0.74 at scale 0.40, line_padding -1)
 export const MINI = [
-  { cols: 21, rows: 21, code: "c", name: "Compact 21x21" },
-  { cols: 29, rows: 29, code: "m", name: "Medium 29x29" },
-  { cols: 37, rows: 37, code: "l", name: "Large 37x37" },
+  { cols: 25, rows: 19, code: "c", name: "Compact 25x19" },
+  { cols: 33, rows: 25, code: "m", name: "Medium 33x25" },
+  { cols: 41, rows: 31, code: "l", name: "Large 41x31" },
 ];
 export const miniView = (cfg) => MINI[cfg?.mapSize] ?? MINI[0];
 export const CORNERS = ["TL", "TR", "BL", "BR"];
@@ -152,10 +152,16 @@ export function arrowIndex(player) {
 
 export function gridToText(grid) {
   return grid.map((row) => {
+    let start = 0;
+    let end = row.length - 1;
+    while (start <= end && !row[start][1]) start++;
+    while (end >= start && !row[end][1]) end--;
     let out = "";
     let last = "";
-    for (const [col, ch] of row) {
-      if (col !== last) { out += col; last = col; }
+    for (let i = start; i <= end; i++) {
+      const [col, ch] = row[i];
+      if (!ch) continue;
+      if (col && col !== last) { out += col; last = col; }
       out += ch;
     }
     return out;
@@ -165,10 +171,10 @@ export function gridToText(grid) {
 export function maskCircle(grid) {
   const rows = grid.length, cols = grid[0]?.length ?? 0;
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
-  const r2 = (Math.min(hc, hr) + 0.35) ** 2;
+  const rx = Math.max(0.5, hc + 0.15), ry = Math.max(0.5, hr + 0.15);
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      if ((c - hc) ** 2 + (r - hr) ** 2 > r2) grid[r][c] = ["§f", SPACER];
+      if (((c - hc) / rx) ** 2 + ((r - hr) / ry) ** 2 > 1) grid[r][c] = [null, ""];
     }
   }
   return grid;
@@ -177,12 +183,13 @@ export function maskCircle(grid) {
 function putMarker(grid, half, halfRows, px, pz, x, z, col, ch, clamp, circular = false) {
   let dx = x - px, dz = z - pz;
   if (circular) {
-    const maxR = Math.min(half, halfRows) - 0.6;
-    const dist = Math.hypot(dx, dz);
-    if (dist > maxR) {
+    const maxRx = Math.max(0.5, half - 0.6);
+    const maxRy = Math.max(0.5, halfRows - 0.6);
+    const dist = Math.hypot(dx / maxRx, dz / maxRy);
+    if (dist > 1) {
       if (!clamp) return;
-      dx = (dx / dist) * maxR;
-      dz = (dz / dist) * maxR;
+      dx /= dist;
+      dz /= dist;
     }
   }
   let c = Math.round(dx) + half;
@@ -220,9 +227,9 @@ function stampEdgeAim(grid, half, player, halfRows, circular) {
   const dx = -Math.sin(rad), dz = Math.cos(rad);
   let r, c;
   if (circular) {
-    const radLim = Math.min(half, halfRows) - 0.6;
-    c = Math.round(half + dx * radLim);
-    r = Math.round(halfRows + dz * radLim);
+    const rx = Math.max(0.5, half - 0.6), ry = Math.max(0.5, halfRows - 0.6);
+    c = Math.round(half + dx * rx);
+    r = Math.round(halfRows + dz * ry);
   } else {
     const t = Math.min(half / Math.max(Math.abs(dx), 1e-6), halfRows / Math.max(Math.abs(dz), 1e-6));
     c = Math.round(half + dx * t);
@@ -230,7 +237,7 @@ function stampEdgeAim(grid, half, player, halfRows, circular) {
   }
   c = Math.min((grid[0]?.length ?? 1) - 1, Math.max(0, c));
   r = Math.min(grid.length - 1, Math.max(0, r));
-  grid[r][c] = ["§f", "\uE114"];
+  grid[r][c] = ["§f", PX];
 }
 
 export function stampPlayer(grid, half, player, mode = 2, halfRows = half, circular = false) {
@@ -302,7 +309,7 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0) {
   const pz = Math.floor(player.location.z);
   const lines = [];
   if (cfg?.mapCoords !== false) {
-    lines.push(`§f${px}, ${py}, ${pz}  §e${facing8(player)}`);
+    lines.push(`§f${px}, ${py}, ${pz}  §7${facing8(player)}`);
   }
   if (cfg?.mapContext !== false) {
     const parts = [modeLabel || dimLabel(player.dimension?.id)];
@@ -342,16 +349,16 @@ function drawWaypoints(grid, player, cfg, hc, hr, circular) {
   if (cfg.mapSpawn) {
     try {
       const sp = player.getSpawnPoint();
-      if (sp && sp.dimension?.id === dim.id) putMarker(grid, hc, hr, px, pz, sp.x, sp.z, "§f", GLYPH_SPAWN, true, circular);
+      if (sp && sp.dimension?.id === dim.id) putMarker(grid, hc, hr, px, pz, sp.x, sp.z, "§d", GLYPH_SPAWN, true, circular);
     } catch {}
   }
   const wp = getWaypoint(player);
   if (wp && wp.dim === dim.id) {
-    putMarker(grid, hc, hr, px, pz, wp.x, wp.z, "§f", GLYPH_WP, true, circular);
+    putMarker(grid, hc, hr, px, pz, wp.x, wp.z, "§b", GLYPH_WP, true, circular);
   }
   const death = getDeath(player);
   if (cfg.deathCoords && death && death.dim === dim.id && deathFresh(death)) {
-    putMarker(grid, hc, hr, px, pz, death.x, death.z, "§f", GLYPH_DEATH, true, circular);
+    putMarker(grid, hc, hr, px, pz, death.x, death.z, "§5", GLYPH_DEATH, true, circular);
   }
 }
 
@@ -376,7 +383,7 @@ export function renderMapHud(player, cfg, view, shape = "circle") {
       if (Math.abs(l.y - py) > 24) return null;
       const cx = l.x - px + hc, cz = l.z - pz + hr;
       return cx < -1 || cz < -1 || cx > cols + 1 || cz > rows + 1 ? null : [cx, cz];
-    }, { style: entityStyle, use2x2: cols >= 29 && rows >= 29, circular });
+    }, { style: entityStyle, use2x2: cols >= 33 && rows >= 25, circular });
   }
 
   drawWaypoints(grid, player, cfg, hc, hr, circular);

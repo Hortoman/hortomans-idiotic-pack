@@ -26,3 +26,15 @@ export class ModalFormData {
     return Promise.resolve(a ? a(this) : { canceled: true, cancelationReason: "UserClosed" });
   }
 }
+export class MessageFormData {
+  constructor() { this.t = ""; this.b = ""; this.b1 = ""; this.b2 = ""; }
+  title(t) { this.t = t; return this; }
+  body(b) { this.b = b; return this; }
+  button1(b) { this.b1 = b; return this; }
+  button2(b) { this.b2 = b; return this; }
+  show() {
+    (globalThis.__messages ||= []).push({ title: this.t, body: this.b, buttons: [this.b1, this.b2] });
+    const a = (globalThis.__messageAnswers ||= []).shift();
+    return Promise.resolve(a ? a(this) : { canceled: true, cancelationReason: "UserClosed" });
+  }
+}

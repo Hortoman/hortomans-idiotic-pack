@@ -16,16 +16,16 @@ def rule(name, pop, blocks, biomes, weight, herd, light=(7, 15), extra=None):
 MEGA_BLOCKS = ["minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:sand", "minecraft:red_sand", "minecraft:mud", "minecraft:moss_block"]
 def megafauna_and_beetles():
     rows = [
-        ("look_diprotodon_adult",   ["plains", "savanna", "meadow", "river"],                         5, (1, 3), 2),
-        ("look_megatherium_adult",  ["forest", "flower_forest", "birch_forest", "dark_forest", "taiga"], 4, (1, 1), 1),
-        ("look_thylacoleo_adult",   ["forest", "savanna", "jungle", "taiga"],                         3, (1, 1), 1),
-        ("look_whollydooleya_adult",["extreme_hills", "mountain", "savanna", "taiga"],                4, (1, 2), 2),
-        ("look_palorchestes_adult", ["forest", "plains", "extreme_hills", "swamp", "meadow"],         4, (1, 1), 1),
-        ("look_pangolin_adult",     ["savanna", "forest", "jungle", "plains"],                        4, (1, 1), 1),
-        ("look_echidna_adult",      ["forest", "taiga", "savanna", "mesa"],                           5, (1, 1), 1),
-        ("look_beetle_adult",       ["savanna", "plains", "desert", "mesa"],                          4, (1, 2), 2),
-        ("look_rhino_male",         ["forest", "jungle"],                                             3, (1, 1), 1),
-        ("look_rhino_female",       ["forest", "jungle"],                                             3, (1, 1), 1),
+        ("look_diprotodon_adult",   ["plains", "savanna", "meadow", "river"],                         14, (1, 3), 3),
+        ("look_megatherium_adult",  ["forest", "flower_forest", "birch", "roofed", "taiga"],          12, (1, 2), 2),
+        ("look_thylacoleo_adult",   ["forest", "savanna", "jungle", "taiga", "birch"],                10, (1, 1), 2),
+        ("look_whollydooleya_adult",["extreme_hills", "mountain", "savanna", "taiga"],                12, (1, 2), 2),
+        ("look_palorchestes_adult", ["forest", "plains", "extreme_hills", "swamp", "meadow", "birch"], 12, (1, 2), 2),
+        ("look_pangolin_adult",     ["savanna", "forest", "jungle", "plains", "birch"],               12, (1, 2), 2),
+        ("look_echidna_adult",      ["forest", "taiga", "savanna", "mesa", "birch"],                  14, (1, 2), 2),
+        ("look_beetle_adult",       ["savanna", "plains", "desert", "mesa"],                          12, (1, 2), 3),
+        ("look_rhino_male",         ["forest", "jungle", "birch", "roofed"],                          10, (1, 1), 2),
+        ("look_rhino_female",       ["forest", "jungle", "birch", "roofed"],                          10, (1, 1), 2),
     ]
     for name, biomes, weight, herd, surface in rows:
         rule(name, "animal", MEGA_BLOCKS, [tag(b) for b in biomes], weight, herd, (7, 15),

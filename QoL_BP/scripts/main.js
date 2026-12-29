@@ -59,7 +59,7 @@ import { initAstronauts } from "./astronauts.js";
 import { zooTick, zooForget } from "./zoo.js";
 import { initWhistle } from "./whistle.js";
 import { initTome, tomeForget } from "./tome.js";
-import { initSpawns } from "./spawns.js";
+import { initSpawns, spawnsTick } from "./spawns.js";
 import { warnOnce } from "./util.js";
 
 // Each module is set up on its own so one unsupported API can't take the rest down.
@@ -84,6 +84,7 @@ system.runInterval(() => {
   try { ufoTick(tick); } catch (e) { warnOnce("ufoTick", e); }
   try { idiotsTick(tick); } catch (e) { warnOnce("idiotsTick", e); }
   try { zooTick(tick); } catch (e) { warnOnce("zooTick", e); }
+  try { spawnsTick(tick); } catch (e) { warnOnce("spawnsTick", e); }
   for (const p of world.getAllPlayers()) {
     try { hudTick(p, tick); } catch (e) { warnOnce("hud", e); }
     try { extrasTick(p, tick); } catch (e) { warnOnce("extras", e); }

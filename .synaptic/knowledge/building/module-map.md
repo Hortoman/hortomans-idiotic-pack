@@ -16,7 +16,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 |---|---|
 | main.js | starts every module, each on its own `try/catch`; one loop per tick; cleans up when a player leaves |
 | config.js | `DEFAULTS` of every setting (`profile` included), `resetCfg`, saved per player in `qol:cfg`. A changed default does not reach who already saved |
-| menu.js | 6-pillar Control Center: Quick Control & Presets, Minimap, Ecosystem & Spawns, Gameplay & Controls, Zoo & Worlds, Testing Lab |
+| menu.js | 6-pillar Control Center with integrated icon buttons, clean bold typography, presets, `/qol:diag`, `MessageFormData` reset dialog |
 | gestures.js | look down + sneak = menu; look up + sneak = map page |
 | util.js | `warnOnce`, `isPassThrough`, `prettyName`, place of death |
 | concepts.js | ideas shown under "Coming soon". When one is built, delete it here |
@@ -92,7 +92,8 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | birds.js | chest birds and the thieving seagull |
 | colony.js | the ant nest's hunt: soldiers carry prey home, group kill, sharing the drops |
 | whistle.js | mount whistles: who owns which mount, calling near and far |
-| spawns.js | world-level Overworld spawn controller (`qol:spawns`), density/family filters, safety guards, nearby report & cleanup |
+| spawns.js | world-level Overworld spawn controller (`qol:spawns`), density/family filters, safety guards, capped ambient spawner, vanilla counter & cleanup |
+| pack_diag.js | pack-wide JSON diagnostics (HUD, spawns, vanilla cap, zoo, warnings), copyable modal, chat dump & test spawn roll |
 | zoo.js | the zoo dimension: Hub-first `64x64` tiling, sequential streaming, hover/preload, chests, exhibits, probe |
 | zoo_diag.js | structured JSON diagnostics for zoo load/build/probe runs, summary view, copyable JSON modal & chat dump |
 | zoo_land.js | the zoo's layout as a list of block fills: island, dome, grounds |

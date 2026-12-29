@@ -1,8 +1,15 @@
 const seen = new Set();
+const recentWarnings = [];
 export function warnOnce(tag, e) {
   if (seen.has(tag)) return;
   seen.add(tag);
+  const msg = String(e?.message ?? e).replace(/\s+/g, " ").trim().slice(0, 100);
+  recentWarnings.push([String(tag).slice(0, 32), msg]);
+  if (recentWarnings.length > 12) recentWarnings.shift();
   try { console.warn(`[Idiotic] ${tag}: ${e}`); } catch {}
+}
+export function getRecentWarnings() {
+  return recentWarnings.map(([t, m]) => [t, m]);
 }
 
 export const N6 = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];

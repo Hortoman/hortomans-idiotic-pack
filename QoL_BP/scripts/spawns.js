@@ -102,7 +102,7 @@ for (const fam of SPAWN_FAMILIES) {
 
 let cached = null;
 const eggGrace = []; // { x, y, z, dimId, exp }
-export const spawnStats = { allowed: 0, blocked: 0, cleared: 0 };
+export const spawnStats = { allowed: 0, blocked: 0, cleared: 0, assisted: 0, lastErr: "" };
 
 export function familyOfEntity(typeId) {
   return ENTITY_TO_FAMILY.get(String(typeId ?? "")) ?? null;
@@ -159,6 +159,8 @@ export function spawnsReset() {
   spawnStats.allowed = 0;
   spawnStats.blocked = 0;
   spawnStats.cleared = 0;
+  spawnStats.assisted = 0;
+  spawnStats.lastErr = "";
 }
 
 function isProtectedEntity(entity) {
@@ -319,4 +321,121 @@ export function clearDisabledWild(player, range = 96, onlyFamily = null) {
     }
   } catch (err) { warnOnce("spawns-clear", err); }
   return removed;
+}
+
+const VANILLA_ANIMALS = /^minecraft:(cow|sheep|pig|chicken|horse|donkey|mule|rabbit|goat|llama|wolf|fox|ocelot|cat|panda|polar_bear|armadillo|camel|sniffer|turtle|frog|mooshroom|bee)$/;
+const DESERT_POOL = ["qol:look_beetle_adult", "qol:look_diprotodon_adult", "qol:look_echidna_adult", "qol:kangaroo", "qol:komodo", "qol:solifuge"];
+const HIGHLAND_POOL = ["qol:look_whollydooleya_adult", "qol:look_palorchestes_adult", "qol:look_echidna_adult", "qol:rock_troll"];
+const GREEN_DAY_POOL = [
+  "qol:look_diprotodon_adult", "qol:look_megatherium_adult", "qol:look_thylacoleo_adult",
+  "qol:look_palorchestes_adult", "qol:look_pangolin_adult", "qol:look_echidna_adult",
+  "qol:look_rhino_male", "qol:look_rhino_female",
+  "qol:microraptor", "qol:sharovipteryx", "qol:shrew", "qol:pelican",
+  "qol:therizinosaurus", "qol:baryonyx",
+];
+const NIGHT_POOL = ["qol:tree_lurker", "qol:scorpion", "qol:solifuge", "qol:amblypygid", "qol:uropygid", "qol:komodo", "qol:spitter", "qol:chupacabra"];
+const BAD_GROUND = /leaves|water|lava|cactus|fire|magma|ice|lily|air$/;
+
+export function countVanillaAnimals(player, range = 64) {
+  let n = 0;
+  try {
+    const dim = player?.dimension;
+    const loc = player?.location;
+    if (!dim || !loc || typeof dim.getEntities !== "function") return 0;
+    for (const e of dim.getEntities({ location: loc, maxDistance: range }) ?? []) {
+      if (VANILLA_ANIMALS.test(String(e?.typeId ?? ""))) n++;
+    }
+  } catch {}
+  return n;
+}
+
+function pickHabitatEntity(groundId, y, isDay, cfg) {
+  const short = String(groundId ?? "").replace("minecraft:", "");
+  let pool;
+  if (/^(red_)?sand$|terracotta|hardened_clay/.test(short)) pool = DESERT_POOL;
+  else if (y >= 92 || /^(stone|snow|gravel|powder_snow|calcite)$/.test(short)) pool = HIGHLAND_POOL;
+  else pool = isDay ? GREEN_DAY_POOL : [...GREEN_DAY_POOL, ...NIGHT_POOL];
+
+  const allowed = pool.filter((id) => {
+    const famId = familyOfEntity(id);
+    return famId && !cfg.off[famId];
+  });
+  if (allowed.length) return allowed[Math.floor(Math.random() * allowed.length)];
+
+  const fallback = [];
+  for (const fam of SPAWN_FAMILIES) {
+    if (cfg.off[fam.id] || fam.id === "sea") continue;
+    fallback.push(...fam.entities);
+  }
+  return fallback.length ? fallback[Math.floor(Math.random() * fallback.length)] : null;
+}
+
+let spawnCursor = 0;
+
+export function tryAmbientSpawn(player, force = false) {
+  if (!player?.dimension || player.dimension.id !== "minecraft:overworld") {
+    return { ok: false, reason: "overworld only" };
+  }
+  const cfg = getSpawnCfg();
+  if (!cfg.enabled) return { ok: false, reason: "world spawns OFF" };
+  const enabledFams = SPAWN_FAMILIES.filter((f) => !cfg.off[f.id]);
+  if (!enabledFams.length) return { ok: false, reason: "all families OFF" };
+
+  const rep = nearbyEcosystem(player, 64);
+  if (rep.wild >= 6) return { ok: false, reason: `wild cap reached (${rep.wild}/6)` };
+
+  if (!force) {
+    const mult = RATE_MULT[cfg.rate] ?? 1.0;
+    if (mult < 1.0 && Math.random() >= mult) return { ok: false, reason: "rate skip" };
+  }
+
+  const dim = player.dimension;
+  const loc = player.location;
+  const minD = force ? 12 : 26;
+  const maxD = force ? 24 : 48;
+  let tod = 6000;
+  try { tod = Number(world.getTimeOfDay?.() ?? 6000); } catch {}
+  const isDay = tod < 12500 || tod >= 23000;
+
+  for (let i = 0; i < 6; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const dist = minD + Math.random() * (maxD - minD);
+    const x = Math.floor(loc.x + Math.cos(a) * dist);
+    const z = Math.floor(loc.z + Math.sin(a) * dist);
+    let top;
+    try { top = dim.getTopmostBlock?.({ x, z }); } catch { continue; }
+    if (!top) continue;
+    const tid = String(top.typeId ?? "");
+    if (top.isAir || top.isLiquid || BAD_GROUND.test(tid)) continue;
+    try {
+      const b1 = dim.getBlock?.({ x, y: top.y + 1, z });
+      const b2 = dim.getBlock?.({ x, y: top.y + 2, z });
+      if (!b1 || !b2 || !b1.isAir || !b2.isAir) continue;
+    } catch { continue; }
+    const entityId = pickHabitatEntity(tid, top.y, isDay, cfg);
+    if (!entityId) return { ok: false, reason: "no enabled entity" };
+    try {
+      dim.spawnEntity(entityId, { x: x + 0.5, y: top.y + 1, z: z + 0.5 });
+      spawnStats.assisted++;
+      spawnStats.lastErr = "";
+      return { ok: true, id: entityId, x, y: top.y + 1, z };
+    } catch (err) {
+      spawnStats.lastErr = String(err?.message ?? err).replace(/\s+/g, " ").trim().slice(0, 100);
+      return { ok: false, reason: spawnStats.lastErr };
+    }
+  }
+  return { ok: false, reason: "no clear surface spot" };
+}
+
+export function spawnsTick(tick) {
+  if (tick % 200 !== 0) return;
+  try {
+    const players = world.getAllPlayers?.() ?? [];
+    if (!players.length) return;
+    const p = players[spawnCursor++ % players.length];
+    tryAmbientSpawn(p, false);
+  } catch (err) {
+    spawnStats.lastErr = String(err?.message ?? err).replace(/\s+/g, " ").trim().slice(0, 100);
+    warnOnce("spawns-tick", err);
+  }
 }

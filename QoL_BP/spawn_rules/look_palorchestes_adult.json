@@ -24,11 +24,11 @@
           "adjust_for_weather": false
         },
         "minecraft:weight": {
-          "default": 4
+          "default": 12
         },
         "minecraft:herd": {
           "min_size": 1,
-          "max_size": 1
+          "max_size": 2
         },
         "minecraft:biome_filter": {
           "any_of": [
@@ -56,11 +56,16 @@
               "test": "has_biome_tag",
               "operator": "==",
               "value": "meadow"
+            },
+            {
+              "test": "has_biome_tag",
+              "operator": "==",
+              "value": "birch"
             }
           ]
         },
         "minecraft:density_limit": {
-          "surface": 1
+          "surface": 2
         }
       }
     ]

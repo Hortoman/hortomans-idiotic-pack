@@ -140,20 +140,31 @@ export function drawMobs(grid, mobs, place, view = "top", glyph = "█") {
   }
 }
 
+const BOSS_OR_LARGE = /(therizino|baryonyx|deinocheirus|gigantoraptor|maip|saurophaganax|mosasaur|elasmosaur|hatzegopteryx|diprotodon|megatherium|thylacoleo|whollydooleya|palorchestes|ant_queen|warden|ender_dragon|wither|iron_golem|ravager|ghast)/;
+
+function markerColor(typeId, evil) {
+  const s = String(typeId ?? "").replace(/^(minecraft|qol):/, "");
+  if (s === "player") return "§s";
+  if (evil) return "§c";
+  if (BOSS_OR_LARGE.test(s)) return "§6";
+  if (HUMANOID.test(s)) return "§f";
+  return "§e";
+}
+
 /**
- * Draws Xaero-style mob icons onto `grid` using custom glyph atlas U+E114..U+E19F.
+ * Draws uniform-width colored █ mob markers onto `grid` (zero PUA glyphs so Android § colors always render).
  * - style 0: off
- * - style 1: mob heads (2x2 on >=29x29 grids, 1x1 on smaller grids)
- * - style 2: framed dots
+ * - style 1: sized markers (2x2 for bosses/large/hostile on >=33x25 grids, 1x1 otherwise)
+ * - style 2: compact 1x1 dots
  */
 export function drawMobIcons(grid, mobs, place, opts = {}) {
   const style = opts.style ?? 1;
   if (style === 0) return;
   const rows = grid.length, cols = grid[0]?.length ?? 0;
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
-  const r2 = (hc + 0.35) ** 2;
-  const inside = (r, c) => !opts.circular || (c - hc) ** 2 + (r - hr) ** 2 <= r2;
-  const use2x2 = style === 1 && !!opts.use2x2 && cols >= 29 && rows >= 29;
+  const rx = Math.max(0.5, hc + 0.15), ry = Math.max(0.5, hr + 0.15);
+  const inside = (r, c) => !opts.circular || ((c - hc) / rx) ** 2 + ((r - hr) / ry) ** 2 <= 1;
+  const allow2x2 = style === 1 && !!opts.use2x2 && cols >= 33 && rows >= 25;
 
   const list = [];
   for (const e of mobs) {
@@ -162,39 +173,29 @@ export function drawMobIcons(grid, mobs, place, opts = {}) {
     const evil = hostile(e);
     const id = String(e.typeId ?? "");
     const d2 = (p[0] - hc) ** 2 + (p[1] - hr) ** 2;
-    list.push({ id, evil, cx: p[0], cy: p[1], d2 });
+    const col = markerColor(id, evil);
+    const big = BOSS_OR_LARGE.test(id.replace(/^(minecraft|qol):/, ""));
+    list.push({ id, evil, col, big, cx: p[0], cy: p[1], d2 });
   }
 
-  // Sort closest first for 2x2 cap, then draw non-hostiles before hostiles so threats stay on top.
+  // Keep closest markers when capping, draw hostiles last so threats stay on top.
   list.sort((a, b) => a.d2 - b.d2);
-  const picked = use2x2 ? list.slice(0, 12) : list;
+  const picked = allow2x2 ? list.slice(0, 16) : list;
   picked.sort((a, b) => Number(a.evil) - Number(b.evil));
 
   for (const m of picked) {
-    if (style === 2) {
-      const c = Math.round(m.cx), r = Math.round(m.cy);
-      if (r < 0 || c < 0 || r >= rows || c >= cols || !inside(r, c)) continue;
-      const short = m.id.replace(/^(minecraft|qol):/, "");
-      const g = short === "player" ? DOT_PLAYER : m.evil ? DOT_HOSTILE : HUMANOID.test(short) ? DOT_NEUTRAL : DOT_PASSIVE;
-      grid[r][c] = ["§f", g];
-      continue;
-    }
-
-    const k = iconKey(m.id, m.evil);
-    if (use2x2 && HEADS_2X2[k] !== undefined) {
-      const base = HEADS_2X2[k];
+    if (allow2x2 && (m.big || m.evil)) {
       const left = Math.max(0, Math.min(cols - 2, Math.round(m.cx - 0.5)));
       const top = Math.max(0, Math.min(rows - 2, Math.round(m.cy - 0.5)));
       if (!inside(top, left) || !inside(top, left + 1) || !inside(top + 1, left) || !inside(top + 1, left + 1)) continue;
-      grid[top][left] = ["§f", String.fromCharCode(base)];
-      grid[top][left + 1] = ["§f", String.fromCharCode(base + 1)];
-      grid[top + 1][left] = ["§f", String.fromCharCode(base + 2)];
-      grid[top + 1][left + 1] = ["§f", String.fromCharCode(base + 3)];
+      grid[top][left] = [m.col, "█"];
+      grid[top][left + 1] = [m.col, "█"];
+      grid[top + 1][left] = [m.col, "█"];
+      grid[top + 1][left + 1] = [m.col, "█"];
     } else {
       const c = Math.round(m.cx), r = Math.round(m.cy);
       if (r < 0 || c < 0 || r >= rows || c >= cols || !inside(r, c)) continue;
-      const g = HEADS_1X1[k] ?? (m.evil ? DOT_HOSTILE : k === "player" ? DOT_PLAYER : DOT_PASSIVE);
-      grid[r][c] = ["§f", g];
+      grid[r][c] = [m.col, "█"];
     }
   }
 }

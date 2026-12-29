@@ -24,7 +24,7 @@
           "adjust_for_weather": false
         },
         "minecraft:weight": {
-          "default": 4
+          "default": 12
         },
         "minecraft:herd": {
           "min_size": 1,
@@ -55,7 +55,7 @@
           ]
         },
         "minecraft:density_limit": {
-          "surface": 2
+          "surface": 3
         }
       }
     ]

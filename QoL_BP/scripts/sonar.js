@@ -218,7 +218,7 @@ export function renderSonarHud(player, cfg, tick, view, shape = "circle") {
       if (Math.abs(l.y - py) > ABOVE + 1) return null;
       const cx = l.x - px + hc, cz = l.z - pz + hr;
       return cx < -1 || cz < -1 || cx > cols + 1 || cz > rows + 1 ? null : [cx, cz];
-    }, { style: entityStyle, use2x2: cols >= 29 && rows >= 29, circular });
+    }, { style: entityStyle, use2x2: cols >= 33 && rows >= 25, circular });
   }
 
   stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, circular);

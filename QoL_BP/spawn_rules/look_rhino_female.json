@@ -24,7 +24,7 @@
           "adjust_for_weather": false
         },
         "minecraft:weight": {
-          "default": 3
+          "default": 10
         },
         "minecraft:herd": {
           "min_size": 1,
@@ -41,11 +41,21 @@
               "test": "has_biome_tag",
               "operator": "==",
               "value": "jungle"
+            },
+            {
+              "test": "has_biome_tag",
+              "operator": "==",
+              "value": "birch"
+            },
+            {
+              "test": "has_biome_tag",
+              "operator": "==",
+              "value": "roofed"
             }
           ]
         },
         "minecraft:density_limit": {
-          "surface": 1
+          "surface": 2
         }
       }
     ]

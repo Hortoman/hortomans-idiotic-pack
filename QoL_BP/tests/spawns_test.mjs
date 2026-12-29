@@ -29,11 +29,14 @@ for (const name of ROAMING_10) {
   const cond = sr["minecraft:spawn_rules"]?.conditions?.[0];
   ok(
     sr["minecraft:spawn_rules"]?.description?.population_control === "animal" &&
-    cond?.["minecraft:density_limit"]?.surface >= 1 &&
+    cond?.["minecraft:density_limit"]?.surface >= 2 &&
+    cond?.["minecraft:weight"]?.default >= 10 &&
     cond?.["minecraft:brightness_filter"]?.min === 7 &&
     cond?.["minecraft:biome_filter"]?.any_of?.length >= 2,
-    `spawn_rules/${name}.json valid animal rule with density_limit`,
+    `spawn_rules/${name}.json valid animal rule with density_limit>=2 and weight>=10`,
   );
+  const rawSr = JSON.stringify(sr);
+  ok(!rawSr.includes('"birch_forest"') && !rawSr.includes('"dark_forest"'), `spawn_rules/${name}.json has no invalid birch_forest/dark_forest tags`);
   const ent = JSON.parse(readFileSync(entPath, "utf8"));
   const comps = ent["minecraft:entity"]?.components ?? {};
   ok(Boolean(comps["minecraft:despawn"]?.despawn_from_distance) && !comps["minecraft:persistent"], `entities/${name}.json uses despawn_from_distance`);
@@ -164,6 +167,38 @@ CFG.getCfg(pl).profile = "minimal";
 CFG.saveCfg(pl);
 const afterReset = CFG.resetCfg(pl);
 ok(afterReset.minimap === true && afterReset.mapSize === 0 && afterReset.profile === "full" && afterReset.nightVision === true, "resetCfg restores player defaults");
+
+// 6. Valid birch/roofed biome tags present & ambient Overworld spawner respects enabled/off/cap
+const megaSr = readFileSync(`${BP}/spawn_rules/look_megatherium_adult.json`, "utf8");
+ok(megaSr.includes('"birch"') && megaSr.includes('"roofed"'), "look_megatherium_adult uses valid birch & roofed tags");
+
+SP.spawnsReset();
+const aw = new World();
+const ap = mkPlayer("a1", aw, 0, 0);
+globalThis.__players = [ap];
+const ambRes = SP.tryAmbientSpawn(ap, true);
+ok(ambRes.ok && ambRes.id.startsWith("qol:") && SP.spawnStats.assisted === 1, `tryAmbientSpawn spawns habitat mob in Overworld (${ambRes.id})`);
+
+// Fill wild cap (6 total) and confirm spawnsTick skips cleanly
+for (let i = 0; i < 6; i++) aw.spawnEntity("qol:look_diprotodon_adult", { x: 4 + i, y: 64, z: 4 });
+const capRes = SP.tryAmbientSpawn(ap, true);
+ok(!capRes.ok && /cap reached/.test(capRes.reason), `tryAmbientSpawn respects 6-mob wild cap (${capRes.reason})`);
+
+// Disabled world spawns skip cleanly
+SP.saveSpawnCfg({ enabled: false, rate: 2, off: {} });
+const offRes = SP.tryAmbientSpawn(ap, true);
+ok(!offRes.ok && /OFF/.test(offRes.reason), `tryAmbientSpawn respects world spawns OFF (${offRes.reason})`);
+
+// spawnsTick only runs every 200 ticks
+SP.spawnsReset();
+SP.saveSpawnCfg({ enabled: true, rate: 2, off: {} });
+const tw = new World();
+const tp = mkPlayer("t1", tw, 0, 0);
+globalThis.__players = [tp];
+SP.spawnsTick(50);
+ok(SP.spawnStats.assisted === 0, "spawnsTick skips non-200 tick");
+SP.spawnsTick(200);
+ok(SP.spawnStats.assisted === 1, "spawnsTick spawns on tick 200 when under cap");
 
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");
 process.exit(fails ? 1 : 0);

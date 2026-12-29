@@ -117,6 +117,7 @@ export function idiotFx(player, tick) {
 
 // The level (1..10) whose dice-pip faces the flash shows; hud.js turns it into a zero-width colour-code token.
 export function idiotFxLevel(id) { return state.get(id)?.fxLevel ?? 0; }
+export function idiotScore(id) { return state.get(id)?.score ?? 0; }
 // True while an "idiot you ..." line is queued or showing, so the mob HP bar leaves the action bar alone.
 export function idiotMsgActive(id) { const s = state.get(id); return !!s && (s.msgs.length > 0 || (!!s.cur && system.currentTick < s.curUntil)); }
 
@@ -366,6 +367,6 @@ export function meterBar(player, tick) {
   const flashing = tick < s.flashUntil || holding;
   const purple = flashing ? ((Math.floor(tick / 10) % 2) ? "§d" : "§5") : "§5";
   const col = i <= 2 ? "§4" : i <= 4 ? "§c" : i <= 6 ? "§e" : i <= 8 ? "§a" : i === 9 ? "§9" : purple;
-  const row = halves > 0 ? `${col}${"\uE100".repeat(halves)}${halves < 20 ? `§8${"\uE100".repeat(20 - halves)}` : ""}` : `§8${"\uE100".repeat(20)}`;
+  const row = halves > 0 ? `${col}${"█".repeat(halves)}${halves < 20 ? `§8${"█".repeat(20 - halves)}` : ""}` : `§8${"█".repeat(20)}`;
   return `§7Idiot meter\n${Array(BAR_ROWS).fill(row).join("\n")}`;
 }

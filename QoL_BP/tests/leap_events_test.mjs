@@ -85,7 +85,7 @@ ok(!EV.eventShelved("my_antagonist") && !EV.eventShelved("chicken_jockey"), "nei
 // ---------- 6. the menu (2.56.0): 6-pillar control center ----------
 const shown = []; globalThis.__shown = shown; const go = (text) => (form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes(text)) });
 { const dim = mkWorldDim(), p = mkPlayer("m1", dim, 64, 0, 0), stop = () => ({ canceled: true, cancelationReason: "UserClosed" });
-  const walk = async (path) => { shown.length = 0; globalThis.__answers = [...path.map(go), stop]; MENU.openMenu(p); for (let i = 0; i < path.length + 5; i++) await tick(); return shown.map((s) => ({ buttons: s.buttons?.map((b) => b.split("\n")[0]), body: s.body || "" })); };
+  const walk = async (path) => { shown.length = 0; globalThis.__answers = [...path.map(go), stop]; MENU.openMenu(p); for (let i = 0; i < path.length + 5; i++) await tick(); return shown.map((s) => ({ buttons: s.buttons?.map((b) => b.split("\n")[0].replace(/§./g, "")), body: s.body || "" })); };
   const events = (await walk(["Gameplay & Controls", "Chaos, Events & Religion"]))[2]?.buttons;
   ok(events && ["Random Events", "Daily Events [World]"].every((n) => events.includes(n)), "Gameplay > Chaos, Events & Religion holds the switches");
   const spawn = (await walk(["Testing Lab", "Spawn Mobs (by Family)"]))[2]?.buttons;

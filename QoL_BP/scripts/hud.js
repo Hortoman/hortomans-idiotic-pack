@@ -31,6 +31,7 @@ const blLast = new Map();
 const bnLast = new Map();
 const arrowLast = new Map();
 const lastTitle = new Map();
+const lastDiag = new Map();
 const phases = new Map();
 const lastMode = new Map();
 const shown = new Set();
@@ -38,7 +39,7 @@ const menuOpen = new Set();
 const crouch = new Map();
 const pings = new Map();
 
-function composeBar(ctxText, player, tick, code) {
+function composeBar(ctxText, player, tick, code, szCode = "0") {
   const parts = [];
   if (ctxText) parts.push(ctxText);
   try {
@@ -50,11 +51,20 @@ function composeBar(ctxText, player, tick, code) {
     if (t >= 0) parts.push(`§8Next event §7${Math.floor(t / 1200)}:${String(Math.floor((t % 1200) / 20)).padStart(2, "0")}`);
   } catch (e) { warnOnce("timer-line", e); }
   if (!parts.length) return "";
-  return `qolbar${code}${parts.join("\n")}`;
+  return `qolbar${code}${szCode}${parts.join("\n")}`;
 }
 
 function send(out, id, text, opts = TITLE_OPTS, bar = "") {
   lastTitle.set(id, { text, bar });
+  const m = String(text ?? "").match(/^(qolmap[A-Z0-9a-z]{2,3}|qolmapOFF)/);
+  lastDiag.set(id, {
+    prefix: m ? m[1] : String(text ?? "").slice(0, 12),
+    titleLen: String(text ?? "").length,
+    barLen: String(bar ?? "").length,
+    arrow: arrowLast.get(id) ?? -1,
+    menuOpen: menuOpen.has(id),
+    mode: lastMode.get(id) ?? "flat",
+  });
   const f = fxLast.get(id) ?? -1;
   const bn = bnLast.get(id) ?? -1, fl = flLast.get(id) ?? -1, bl = blLast.get(id) ?? -1;
   const ar = arrowLast.get(id) ?? -1;
@@ -64,9 +74,13 @@ function send(out, id, text, opts = TITLE_OPTS, bar = "") {
   });
 }
 
+export function getHudDiag(id) {
+  return lastDiag.get(id) ?? { prefix: "none", titleLen: 0, barLen: 0, arrow: -1, menuOpen: menuOpen.has(id), mode: lastMode.get(id) ?? "flat" };
+}
+
 export function hudForget(id) {
   blLast.delete(id); flLast.delete(id); bnLast.delete(id); fxLast.delete(id); arrowLast.delete(id);
-  lastTitle.delete(id); phases.delete(id); lastMode.delete(id); shown.delete(id);
+  lastTitle.delete(id); lastDiag.delete(id); phases.delete(id); lastMode.delete(id); shown.delete(id);
   menuOpen.delete(id); crouch.delete(id); pings.delete(id);
 }
 
@@ -124,7 +138,7 @@ function pingTick(player, cfg, tick, view, out) {
       const grid = renderLayer(player, cfg, y, view, "Ping", shape);
       arrowLast.set(player.id, (cfg.mapPointer ?? 2) >= 2 ? arrowIndex(player) : -1);
       const ctx = contextLines(player, cfg, `§bPing y${y}`, 0);
-      const bar = composeBar(ctx, player, tick, code);
+      const bar = composeBar(ctx, player, tick, code, pg.giant ? "0" : miniView(cfg).code);
       send(out, player.id, `${prefix}${grid}`, TITLE_OPTS, bar);
     } catch (e) { warnOnce("ping", e); pings.delete(player.id); return false; }
     pg.next = tick + pg.interval;
@@ -194,7 +208,7 @@ export function hudTick(player, tick) {
 
   if (!(cfg.minimap || giant)) {
     arrowLast.set(player.id, -1);
-    const bar = composeBar("", player, tick, "TR");
+    const bar = composeBar("", player, tick, "TR", "0");
     if (bar) {
       shown.add(player.id);
       try { send(out, player.id, "qolmapOFF", TITLE_OPTS, bar); } catch {}
@@ -222,7 +236,7 @@ export function hudTick(player, tick) {
     arrowLast.set(player.id, showArrow ? arrowIndex(player) : -1);
 
     const ctx = contextLines(player, cfg, res.modeLabel, res.hostiles);
-    const bar = composeBar(ctx, player, tick, giant ? "TR" : info.code);
+    const bar = composeBar(ctx, player, tick, giant ? "TR" : info.code, giant ? "0" : miniView(cfg).code);
     send(out, player.id, `${prefix}${res.gridText}`, TITLE_OPTS, bar);
   } catch (e) { warnOnce("map", e); }
 }

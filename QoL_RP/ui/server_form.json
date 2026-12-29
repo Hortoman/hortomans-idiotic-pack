@@ -1,16 +1,106 @@
 {
   "namespace": "server_form",
   "long_form": {
-    "size": ["88%", "88%"],
-    "max_size": [420, 320],
+    "size": ["84%", "88%"],
+    "max_size": [460, 320],
     "min_size": [260, 210]
   },
   "custom_form": {
-    "size": ["88%", "88%"],
-    "max_size": [420, 320],
+    "size": ["84%", "88%"],
+    "max_size": [460, 320],
     "min_size": [260, 210]
   },
+  "custom_input": {
+    "$max_text_edit_length": 4096
+  },
   "dynamic_button": {
-    "size": ["100%", 38]
+    "type": "panel",
+    "size": ["100%", 36],
+    "controls": [
+      {
+        "form_button@common_buttons.light_text_button": {
+          "$pressed_button_name": "button.form_button_click",
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "size": ["100%", 34],
+          "$button_text": "#form_button_text",
+          "$button_text_binding_type": "collection",
+          "$button_text_grid_collection_name": "form_buttons",
+          "$button_text_max_size": ["100% - 44px", 28],
+          "$button_content_offset": [14, 0],
+          "bindings": [
+            {
+              "binding_type": "collection_details",
+              "binding_collection_name": "form_buttons"
+            }
+          ]
+        }
+      },
+      {
+        "panel_name": {
+          "type": "panel",
+          "size": [26, 26],
+          "anchor_from": "left_middle",
+          "anchor_to": "left_middle",
+          "offset": [6, 0],
+          "layer": 12,
+          "bindings": [
+            {
+              "binding_type": "view",
+              "source_control_name": "image",
+              "resolve_sibling_scope": true,
+              "source_property_name": "(not (#texture = ''))",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {
+              "image": {
+                "type": "image",
+                "layer": 12,
+                "size": [24, 24],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "bindings": [
+                  {
+                    "binding_name": "#form_button_texture",
+                    "binding_name_override": "#texture",
+                    "binding_type": "collection",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_name": "#form_button_texture_file_system",
+                    "binding_name_override": "#texture_file_system",
+                    "binding_type": "collection",
+                    "binding_collection_name": "form_buttons"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(not ((#texture = '') or (#texture = 'loading')))",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            },
+            {
+              "progress@progress.progress_loading_bars": {
+                "size": [22, 4],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "image",
+                    "resolve_sibling_scope": true,
+                    "source_property_name": "(#texture = 'loading')",
+                    "target_property_name": "#visible"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   }
 }
