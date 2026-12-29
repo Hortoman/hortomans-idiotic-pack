@@ -117,7 +117,7 @@ export function hudForget(id) {
   arrowLast.delete(id); compassLast.delete(id); shapeLast.delete(id); bezelLast.delete(id); engineLast.delete(id);
   lastPos.delete(id); lastGridTick.delete(id); lastRotTick.delete(id); lastCtxBase.delete(id);
   lastTitle.delete(id); lastDiag.delete(id); lastMode.delete(id); shown.delete(id);
-  menuOpen.delete(id); crouch.delete(id); pings.delete(id);
+  menuOpen.delete(id); crouch.delete(id); pings.delete(id); costs.delete(id);
   mobsForget(id);
 }
 
@@ -225,15 +225,31 @@ function pingTick(player, cfg, tick, view, out, roster) {
   return true;
 }
 
+// Redraw as often as this device can afford while you walk: every 2 ticks, or 3 to 4 when a picture is expensive.
+// The cheaper of the last two decides, so one garbage collection does not slow the map down.
+const costs = new Map();
+function pace(id) {
+  const c = costs.get(id);
+  const ms = c ? Math.min(c.last, c.before) : 0;
+  return ms < 10 ? 2 : ms < 20 ? 3 : 4;
+}
+
 export function hudTick(player, tick, roster) {
   const id = player.id;
-  const cfg = getCfg(player);
-  const giant = !!cfg.giantMap;
-  const isSlice = cfg.mapSlice !== false && player.isSneaking;
-  const mode = isSlice ? "slice" : "flat";
-  const view = giant ? HUGE : miniView(cfg);
-  const out = player.onScreenDisplay;
+  const effect = effectStep(player, tick);
+  drawTick(player, tick, roster);
+  // Only the last title of a tick is ever shown, so an effect rides on the map's own title and pays for one only without it.
+  if (effect && lastTitle.get(id)?.tick !== tick) {
+    try {
+      const lt = lastTitle.get(id);
+      send(player.onScreenDisplay, id, tick, lt?.text ?? "qolmapOFF", TITLE_OPTS, lt?.bar ?? "");
+    } catch {}
+  }
+}
 
+// Faces, banners, flash and Baal live in subtitle tokens. True when the screen needs them sent.
+function effectStep(player, tick) {
+  const id = player.id;
   const fx = idiotFx(player, tick);
   const bn = eventBanner(id, tick), fl = flashStep(id, tick), bl = baalStep(id, tick);
   if (fx !== (fxLast.get(id) ?? -1) || bn !== (bnLast.get(id) ?? -1) || fl !== (flLast.get(id) ?? -1) || bl !== (blLast.get(id) ?? -1)) {
@@ -241,18 +257,19 @@ export function hudTick(player, tick, roster) {
     fxLast.set(id, fx);
     bnLast.set(id, bn);
     flLast.set(id, fl);
-    if (!menuOpen.has(id)) {
-      try {
-        const lt = lastTitle.get(id);
-        send(out, id, tick, lt?.text ?? "qolmapOFF", TITLE_OPTS, lt?.bar ?? "");
-      } catch {}
-    }
-  } else if (bl >= 0 && tick - (lastTitle.get(id)?.tick ?? -999) >= 30 && !menuOpen.has(id)) {
-    try {
-      const lt = lastTitle.get(id);
-      send(out, id, tick, lt?.text ?? "qolmapOFF", TITLE_OPTS, lt?.bar ?? "");
-    } catch {}
+    return !menuOpen.has(id);
   }
+  return bl >= 0 && tick - (lastTitle.get(id)?.tick ?? -999) >= 30 && !menuOpen.has(id);
+}
+
+function drawTick(player, tick, roster) {
+  const id = player.id;
+  const cfg = getCfg(player);
+  const giant = !!cfg.giantMap;
+  const isSlice = cfg.mapSlice !== false && player.isSneaking;
+  const mode = isSlice ? "slice" : "flat";
+  const view = giant ? HUGE : miniView(cfg);
+  const out = player.onScreenDisplay;
 
   const cr = crouch.get(id) ?? { on: false, since: tick };
   if (player.isSneaking && !cr.on) { cr.on = true; cr.since = tick; pings.delete(id); }
@@ -267,7 +284,8 @@ export function hudTick(player, tick, roster) {
   crouch.set(id, cr);
 
   // Never overwrite Zoo build progress actionbar with Mob HP text.
-  if (cfg.mobHp && !idiotMsgActive(id) && !isZooBuilding()) {
+  // The line stays up for seconds, so looking for a target every second tick is enough.
+  if (cfg.mobHp && (tick & 1) === 0 && !idiotMsgActive(id) && !isZooBuilding()) {
     const t = targetText(player, cfg.mobHp === 2);
     if (t) out.setActionBar(t);
   }
@@ -320,7 +338,7 @@ export function hudTick(player, tick, roster) {
   const dirtyIdiot = idiotDirty(id);
   const rotationDue = !isSlice && turned && tick - prevRot >= 2;
   const needFull = modeChanged || visualChanged ||
-    (moved && tick - prevGrid >= 2) ||
+    (moved && tick - prevGrid >= pace(id)) ||
     (!rotationDue && ((planeBusy(id) && tick - prevGrid >= 4) ||
       tick - prevGrid >= (giant ? 30 : 15)));
 
@@ -348,6 +366,7 @@ export function hudTick(player, tick, roster) {
 
   lastMode.set(id, mode);
   shown.add(id);
+  const began = Date.now();
   try {
     const info = mapPrefixAndShape(cfg, giant);
     const pin = giant && mode === "flat" ? cfg.giantLayer : null;
@@ -378,5 +397,6 @@ export function hudTick(player, tick, roster) {
     const ctx = contextLines(player, cfg, res.modeLabel, res.hostiles, res.detector, others);
     const bar = composeBar(ctx, player, tick, giant ? "HR" : info.code, giant ? "h" : miniView(cfg).code);
     send(out, id, tick, `${info.prefix}${res.gridText}`, TITLE_OPTS, bar, res.projection ?? (isSlice ? "Slice" : typeof pin === "number" ? "Layer" : "Scanner"));
+    costs.set(id, { last: Date.now() - began, before: costs.get(id)?.last ?? 0 });
   } catch (e) { warnOnce("map", e); }
 }

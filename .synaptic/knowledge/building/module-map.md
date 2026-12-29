@@ -26,8 +26,8 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | File | What it does |
 |---|---|
 | hud.js | unified 13-panel HUD controller; dual-speed scheduler (2-tick live pos, 2-tick 0-read arrow+compass, bar-only `idiotDirty`, 30-tick keepalive, 0-read `engineLast` swap) and complete ping layers |
-| map.js | surface sampling, 2-step glass-dome probe, zoom stride, cache invalidation (20k/600t), shape masks, marker anchors, rim-clamped tracking and detector context |
-| map_work.js | per-player center-first plane sampler with a shared tick budget, coordinate reuse, dirty columns and optional detail pass |
+| map.js | surface sampling (one typeId read per block, engine search below glass), zoom stride, cache invalidation (20k/600t), shape masks, marker anchors, rim-clamped tracking and detector context |
+| map_work.js | per-player center-first plane sampler over flat arrays: shared tick and clock budget, shifts instead of re-reading, dirty columns, optional detail pass |
 | map_relief.js | pure height-field painter (`paintRelief`): clamped slopes, SE shadows, 5×5 median anchor, 1-row thin-ridge cap, capped oblique projection and material faces; also used by the preview |
 | map_engines.js | swappable surface engine registry (`2.5D Relief` + perfected `Rei 2D Satellite` with terrace hillshade, drop-off rims, bank water shadows and zero lifts) |
 | map_atlas.js | generated `U+E200..U+E2FF` tile table (`tileFor`, `WATER_TILES`, `FACES`, `RADAR`, `SONAR`) for `QoL_RP/font/glyph_E2.png` (made by `make_rei_atlas.py`) |

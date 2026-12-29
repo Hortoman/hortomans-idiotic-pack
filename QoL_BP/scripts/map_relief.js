@@ -22,12 +22,21 @@ export function liftAt(lifts, r, c, cols) {
   return idx < lifts.length ? lifts[idx] : undefined;
 }
 
-const clampLim = (n, limit) => (n < -limit ? -limit : n > limit ? limit : n);
-const clampDepth = (d) => (d < 0 ? 0 : d > 7 ? 7 : d);
+// A finished picture is kept as `grid.base` and only the rows an icon lands on are copied.
+export function overlay(base, text) {
+  const grid = base.slice();
+  grid.base = base;
+  grid.text = text;
+  return grid;
+}
 
-// Reused scratch buffers (never returned outside paintRelief).
-const ysScratch = new Int16Array(25);
-let aoBuf = new Uint8Array(0);
+export function setCell(grid, r, c, cell) {
+  const base = grid.base;
+  if (base && grid[r] === base[r]) grid[r] = base[r].slice();
+  grid[r][c] = cell;
+}
+
+const clampDepth = (d) => (d < 0 ? 0 : d > 7 ? 7 : d);
 
 function facade(mat) {
   if (mat.startsWith("roof")) return "timber";
@@ -39,142 +48,175 @@ function facade(mat) {
   return "rock";
 }
 
-export function paintRelief(samples, zoom, raised) {
-  const rows = samples.length, cols = samples[0].length;
-  const total = rows * cols;
-  const hr = rows >> 1, hc = cols >> 1;
+// Everything a painter asks about a material, worked out once.
+const looks = new Map();
+export function lookOf(mat) {
+  let look = looks.get(mat);
+  if (!look) {
+    const wood = mat.startsWith("wood");
+    // Wood decks use plain courses; reserve window details for roofs.
+    const face = wood ? [tileFor(mat, 2), tileFor(mat, 3)] : FACES[facade(mat)];
+    look = Object.freeze({
+      top: Object.freeze([0, 1, 2, 3].map((s) => tileCell(tileFor(mat, s)))),
+      wall: tileCell(face[0]), foot: tileCell(face[1]),
+      leaves: mat.startsWith("leaves"), lava: mat === "lava",
+      contour: mat !== "path" && !wood && !mat.startsWith("roof"),
+      keep: mat === "path" || wood,
+    });
+    looks.set(mat, look);
+  }
+  return look;
+}
+export const WATER_CELLS = WATER_TILES.map(tileCell);
+
+// Painters read a flat, row-major list; nested rows are accepted too.
+export function flatten(samples, cols) {
+  return cols ? samples : samples.flat();
+}
+
+// Reused scratch buffers (never returned).
+const ysScratch = new Int16Array(25);
+let aoBuf = new Uint8Array(0), heights = new Int16Array(0);
+export const GAP = -32768;
+
+export function heightsOf(flat, total) {
+  if (heights.length < total) heights = new Int16Array(total);
+  for (let i = 0; i < total; i++) {
+    const s = flat[i];
+    heights[i] = s ? s.y : GAP;
+  }
+  return heights;
+}
+
+// How far a cell may rise: nothing at the frame or beside the player, so neither can be occluded.
+const caps = new Map();
+function capTable(cols, rows, limit) {
+  const key = (cols * 1000 + rows) * 8 + limit;
+  let table = caps.get(key);
+  if (!table) {
+    const hr = rows >> 1, hc = cols >> 1;
+    table = new Int8Array(cols * rows);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const halo = Math.max(Math.abs(r - hr), Math.abs(c - hc)) - 1;
+      table[r * cols + c] = Math.max(0, Math.min(limit, r, rows - 1 - r, halo));
+    }
+    caps.set(key, table);
+  }
+  return table;
+}
+
+function anchorOf(H, cols, rows) {
   let yn = 0;
+  const hr = rows >> 1, hc = cols >> 1;
   const r0 = Math.max(0, hr - 2), r1 = Math.min(rows - 1, hr + 2);
   const c0 = Math.max(0, hc - 2), c1 = Math.min(cols - 1, hc + 2);
-  for (let r = r0; r <= r1; r++) {
-    const sr = samples[r];
-    for (let c = c0; c <= c1; c++) {
-      const y = sr[c]?.y;
-      if (y != null) ysScratch[yn++] = y;
-    }
-  }
-  for (let i = 1; i < yn; i++) {
-    const v = ysScratch[i];
-    let j = i - 1;
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+    const v = H[r * cols + c];
+    if (v === GAP) continue;
+    let j = yn++ - 1;
     while (j >= 0 && ysScratch[j] > v) { ysScratch[j + 1] = ysScratch[j]; j--; }
     ysScratch[j + 1] = v;
   }
-  const origin = yn ? ysScratch[yn >> 1] : null;
-  const limit = zoom === 1 ? 4 : 2;
+  return yn ? ysScratch[yn >> 1] : GAP;
+}
+
+export function paintRelief(samples, zoom, raised, width) {
+  const cols = width ?? samples[0].length, flat = flatten(samples, width);
+  const total = flat.length, rows = total / cols;
+  const H = heightsOf(flat, total);
+  const origin = anchorOf(H, cols, rows);
   const step = zoom === 1 ? 2 : 3;
-  // Fresh flat Int8Array per paint because job.base caches the returned lifts.
+  const datum = origin === GAP ? null : origin;
+  // Fresh flat Int8Array per paint because the cached picture keeps it.
   const lifts = new Int8Array(total);
-  if (raised && origin != null) {
-    for (let r = 0; r < rows; r++) {
-      const sr = samples[r];
-      const base = r * cols;
-      const edgeR = r < rows - 1 - r ? r : rows - 1 - r;
-      const dr = Math.abs(r - hr);
-      const nr = r > 0 ? samples[r - 1] : null;
-      const dr2 = r + 1 < rows ? samples[r + 1] : null;
-      for (let c = 0; c < cols; c++) {
-        const s = sr[c];
-        if (!s) continue;
-        // Taper at the frame and player so neither the border nor the player can be occluded.
-        const dc = Math.abs(c - hc);
-        const halo = (dr > dc ? dr : dc) - 1;
-        let cap = limit;
-        if (edgeR < cap) cap = edgeR;
-        if (halo < cap) cap = halo < 0 ? 0 : halo;
-        // A 1-cell-thick ridge (e.g. an overhead dome arch or narrow wall) drops sharply on both N and S sides:
-        // cap its lift to 1 so it stays crisp without extruding a 4-row blind curtain across the floor below.
-        if (cap > 1 && nr && dr2) {
-          const north = nr[c], south = dr2[c];
-          if (north && south && s.y - north.y >= 3 && s.y - south.y >= 3) cap = 1;
-        }
-        lifts[base + c] = clampLim(Math.round((s.y - origin) / step), cap);
+  if (raised && origin !== GAP) {
+    const cap = capTable(cols, rows, zoom === 1 ? 4 : 2);
+    for (let i = 0; i < total; i++) {
+      const y = H[i];
+      let max = cap[i];
+      if (!max || y === GAP) continue;
+      const lift = Math.round((y - origin) / step);
+      if (!lift) continue;
+      // A 1-cell-thick ridge (e.g. an overhead dome arch or narrow wall) drops sharply on both N and S sides:
+      // cap its lift to 1 so it stays crisp without extruding a 4-row blind curtain across the floor below.
+      if (max > 1 && (lift > 1 || lift < -1)) {
+        const n = H[i - cols], s = H[i + cols];
+        if (n !== GAP && s !== GAP && y - n >= 3 && y - s >= 3) max = 1;
       }
+      lifts[i] = lift > max ? max : lift < -max ? -max : lift;
     }
   }
   if (aoBuf.length < total) aoBuf = new Uint8Array(total);
   else aoBuf.fill(0, 0, total);
+  const ao = aoBuf;
   const unk = tileCell(SONAR.unknown);
   const grid = new Array(rows);
   for (let r = 0; r < rows; r++) grid[r] = new Array(cols).fill(unk);
   const wfCell = tileCell(DIORAMA.waterfall);
   const lfCell = tileCell(DIORAMA.lavafall);
   const trCell = tileCell(DIORAMA.trunk);
-  for (let r = 0; r < rows; r++) {
-    const sr = samples[r];
-    const base = r * cols;
-    const nr = samples[r > 0 ? r - 1 : 0];
-    const dr = r + 1 < rows ? samples[r + 1] : null;
-    for (let c = 0; c < cols; c++) {
-      const s = sr[c];
-      if (!s) continue;
-      const north = nr[c] ?? s;
-      const west = sr[c > 0 ? c - 1 : 0] ?? s;
-      const south = dr ? (dr[c] ?? s) : s;
-      const east = sr[c + 1 < cols ? c + 1 : cols - 1] ?? s;
-      const row = r - lifts[base + c];
-      const cellAo = aoBuf[base + c];
+  const reach = zoom * 2;
+  for (let r = 0, i = 0; r < rows; r++) {
+    const last = r + 1 >= rows;
+    for (let c = 0; c < cols; c++, i++) {
+      const y = H[i];
+      if (y === GAP) continue;
+      const s = flat[i];
+      const look = s.look ?? lookOf(s.mat);
+      let ny = r ? H[i - cols] : y, wy = c ? H[i - 1] : y;
+      if (ny === GAP) ny = y;
+      if (wy === GAP) wy = y;
+      const cellAo = ao[i];
       let top;
       if (s.water) {
         let idx = clampDepth((s.depth || 1) - 1);
-        if ((!north.water && north.y - s.y >= 2) || (!west.water && west.y - s.y >= 2)) {
-          idx = clampDepth(idx + 1);
-        }
+        if (ny - y >= 2 && !flat[i - cols].water || wy - y >= 2 && !flat[i - 1].water) idx = clampDepth(idx + 1);
         if (cellAo >= 2) idx = clampDepth(idx + (cellAo >= 3 ? 2 : 1));
-        top = WATER_TILES[idx];
+        top = WATER_CELLS[idx];
       } else {
-        const dn = s.y - north.y, dw = s.y - west.y;
+        const dn = y - ny, dw = y - wy;
         let shade = dn <= -2 || dw <= -2 || dn + dw <= -2 ? 3 :
           dn >= 2 || dw >= 2 || dn + dw >= 2 ? 0 : dn + dw < 0 ? 2 : 1;
-        // Sunlit plateau/roof crest rim above a drop.
-        if (shade === 1 && (s.y - south.y >= 2 || s.y - east.y >= 2)) shade = 0;
-        // Atmospheric elevation depth cue relative to anchor median.
-        if (origin != null && shade === 1) {
-          const rel = s.y - origin;
-          if (rel >= 9) shade = 0;
-          else if (rel <= -7) shade = 2;
+        if (shade === 1) {
+          // Sunlit plateau/roof crest rim above a drop, then an atmospheric cue relative to the anchor median.
+          const sy = last ? y : H[i + cols], ey = c + 1 < cols ? H[i + 1] : y;
+          if (sy !== GAP && y - sy >= 2 || ey !== GAP && y - ey >= 2) shade = 0;
+          else if (datum !== null && y - datum >= 9) shade = 0;
+          else if (datum !== null && y - datum <= -7) shade = 2;
         }
         // Contact AO cast onto this floor by a wall/cliff/tree directly north.
         if (cellAo > shade) shade = cellAo;
         // Cast along the light vector, not along entire rows/columns.
-        for (let k = 1; k <= 3 && k <= c && k <= r; k++) {
-          const caster = samples[r - k][c - k];
-          if (caster && caster.y - s.y >= k * zoom * 2) {
+        if (shade < 3) for (let k = 1, j = i - cols - 1; k <= 3 && k <= c && k <= r; k++, j -= cols + 1) {
+          if (H[j] - y >= k * reach) {
             const cs = k === 1 ? 3 : 2;
             if (cs > shade) shade = cs;
             break;
           }
         }
-        top = tileFor(s.mat, shade);
+        top = look.top[shade];
       }
-      grid[row][c] = tileCell(top);
-      if (r + 1 >= rows) continue;
-      const end = r + 1 - lifts[base + cols + c];
+      const row = r - lifts[i];
+      grid[row][c] = top;
+      if (last) continue;
+      const end = r + 1 - lifts[i + cols];
       if (end <= row + 1) continue;
-      const southS = dr[c];
-      const drop = southS ? s.y - southS.y : 4;
-      const isDrop = drop >= 2;
-      const heightRows = end - (row + 1);
+      // A cell that was never sampled (outside a round window, or still loading) is no cliff: carry the ground on.
+      const sy = H[i + cols];
+      const drop = sy === GAP ? 0 : y - sy;
+      if (drop < 2) {
+        for (let k = row + 1; k < end; k++) grid[k][c] = top;
+        continue;
+      }
       // Contact AO at the south foot of extruded walls/cliffs/trees.
-      if (isDrop && southS) {
-        const footAo = heightRows >= 2 || drop >= 5 ? 3 : 2;
-        if (footAo > aoBuf[base + cols + c]) aoBuf[base + cols + c] = footAo;
-        if (heightRows >= 2 && r + 2 < rows && 2 > aoBuf[base + cols * 2 + c]) aoBuf[base + cols * 2 + c] = 2;
-      }
-      if (!isDrop) {
-        const tc = tileCell(top);
-        for (let y = row + 1; y < end; y++) grid[y][c] = tc;
-      } else if (s.water) {
-        for (let y = row + 1; y < end; y++) grid[y][c] = wfCell;
-      } else if (s.mat === "lava") {
-        for (let y = row + 1; y < end; y++) grid[y][c] = lfCell;
-      } else {
-        const isLeaves = s.mat.startsWith("leaves");
-        // Wood decks use plain courses; reserve window details for roofs.
-        const face = s.mat.startsWith("wood") ? [tileFor(s.mat, 2), tileFor(s.mat, 3)] : FACES[facade(s.mat)];
-        for (let y = row + 1; y < end; y++) {
-          grid[y][c] = (isLeaves && y === end - 1 && drop >= 3) ? trCell : tileCell(face[y === end - 1 ? 1 : 0]);
-        }
-      }
+      const tall = end - row > 2;
+      const footAo = tall || drop >= 5 ? 3 : 2;
+      if (footAo > ao[i + cols]) ao[i + cols] = footAo;
+      if (tall && r + 2 < rows && 2 > ao[i + cols * 2]) ao[i + cols * 2] = 2;
+      const wall = s.water ? wfCell : look.lava ? lfCell : look.wall;
+      const foot = s.water ? wfCell : look.lava ? lfCell : look.leaves && drop >= 3 ? trCell : look.foot;
+      for (let k = row + 1; k < end - 1; k++) grid[k][c] = wall;
+      grid[end - 1][c] = foot;
     }
   }
   return { grid, lifts };

@@ -1,85 +1,76 @@
 // Swappable surface map engine registry (zero world.* access at import time).
 // Keeps surface sampling, shapes, bezels and radar overlays independent of the renderer.
-import { tileFor, WATER_TILES, SONAR } from "./map_atlas.js";
-import { paintRelief, tileCell } from "./map_relief.js";
+import { SONAR } from "./map_atlas.js";
+import { paintRelief, tileCell, lookOf, flatten, heightsOf, WATER_CELLS, GAP } from "./map_relief.js";
 
 const NO_LIFTS = Object.freeze([]);
-const clampDepth = (d) => Math.max(0, Math.min(7, d));
+const clampDepth = (d) => (d < 0 ? 0 : d > 7 ? 7 : d);
 
 // Perfected Rei-style 2D Satellite renderer:
 // - 1:1 top-down fidelity (zero lift/occlusion from overhead arches or tall walls)
 // - 1-block terrace NW hillshade with sunlit drop-off rims on roofs & ledges
-// - Direct-south overhang/wall contact shadows, 8-block topographic contours & canopy clump relief
+// - Direct-south overhang/wall contact shadows (any drop of 2+ from the north or west), 8-block topographic contours & canopy clump relief
 // - Tight 2-tile NW->SE cast shadow and bank/bridge shadow darkening on water
-export function paintRei2D(samples, zoom = 1) {
-  const rows = samples.length;
-  const cols = samples[0]?.length ?? 0;
+export function paintRei2D(samples, zoom = 1, width) {
+  const cols = width ?? samples[0]?.length ?? 0, flat = flatten(samples, width);
+  const total = flat.length, rows = cols ? total / cols : 0;
+  const H = heightsOf(flat, total);
   const unk = tileCell(SONAR.unknown);
   const grid = new Array(rows);
   const z = Math.max(1, zoom || 1);
   const s1Min = Math.max(3, z * 2);
   const s2Min = Math.max(5, z * 4);
-  for (let r = 0; r < rows; r++) {
-    const row = new Array(cols);
-    const sRow = samples[r];
-    const nRow = samples[r > 0 ? r - 1 : 0];
-    const dRow = samples[r + 1 < rows ? r + 1 : rows - 1];
-    const c1Row = r >= 1 ? samples[r - 1] : null;
-    const c2Row = r >= 2 ? samples[r - 2] : null;
-    for (let c = 0; c < cols; c++) {
-      const s = sRow[c];
-      if (!s) { row[c] = unk; continue; }
-      const north = nRow[c] ?? s;
-      const west = sRow[c > 0 ? c - 1 : 0] ?? s;
-      const south = dRow[c] ?? s;
-      const east = sRow[c + 1 < cols ? c + 1 : cols - 1] ?? s;
+  for (let r = 0, i = 0; r < rows; r++) {
+    const row = grid[r] = new Array(cols);
+    for (let c = 0; c < cols; c++, i++) {
+      const y = H[i];
+      if (y === GAP) { row[c] = unk; continue; }
+      const s = flat[i];
+      let ny = r ? H[i - cols] : y, wy = c ? H[i - 1] : y;
+      if (ny === GAP) ny = y;
+      if (wy === GAP) wy = y;
+      const y1 = r && c ? H[i - cols - 1] : GAP;
       if (s.water) {
         let idx = clampDepth((s.depth || 1) - 1);
-        const bankN = !north.water ? north.y - s.y : 0;
-        const bankW = !west.water ? west.y - s.y : 0;
-        if (bankN >= 4 || bankW >= 4) idx = clampDepth(idx + 2);
-        else if (bankN >= 2 || bankW >= 2) idx = clampDepth(idx + 1);
-        const c1 = c1Row && c >= 1 ? c1Row[c - 1] : null;
-        if (c1 && !c1.water && c1.y - s.y >= s1Min) idx = clampDepth(idx + 2);
-        row[c] = tileCell(WATER_TILES[idx]);
+        const bank = Math.max(ny > y && !flat[i - cols].water ? ny - y : 0, wy > y && !flat[i - 1].water ? wy - y : 0);
+        if (bank >= 4) idx = clampDepth(idx + 2);
+        else if (bank >= 2) idx = clampDepth(idx + 1);
+        if (y1 - y >= s1Min && !flat[i - cols - 1].water) idx = clampDepth(idx + 2);
+        row[c] = WATER_CELLS[idx];
         continue;
       }
-      const dn = s.y - north.y;
-      const dw = s.y - west.y;
-      const ds = s.y - south.y;
-      const de = s.y - east.y;
-      const slope = dn + dw;
+      const look = s.look ?? lookOf(s.mat);
+      if (y1 - y >= s1Min) { row[c] = look.top[3]; continue; }
+      const dn = y - ny, dw = y - wy, slope = dn + dw;
       let shade = dn <= -2 || dw <= -2 || slope <= -2 ? 3 :
         dn >= 2 || dw >= 2 || slope >= 1 ? 0 :
           slope <= -1 ? 2 : 1;
-      // Direct-south contact shadow from overhangs, roofs, bridges, and cliffs.
-      if (dn <= -5) shade = 3;
-      else if (dn <= -3 && shade < 2) shade = 2;
-      // Sunlit crest rim above sharp SE drop-off.
-      if (shade === 1 && (ds >= 2 || de >= 2)) shade = 0;
-      // 8-block topographic elevation contour on smooth slopes.
-      if (shade === 1 && s.mat !== "path" && !s.mat.startsWith("roof") && !s.mat.startsWith("wood")) {
-        const b0 = s.y >> 3;
-        if (b0 > (north.y >> 3) || b0 > (west.y >> 3)) shade = 0;
-        else if (b0 < (north.y >> 3) || b0 < (west.y >> 3)) shade = 2;
+      if (shade === 1) {
+        const sy = r + 1 < rows ? H[i + cols] : y, ey = c + 1 < cols ? H[i + 1] : y;
+        // Sunlit crest rim above sharp SE drop-off.
+        if (sy !== GAP && y - sy >= 2 || ey !== GAP && y - ey >= 2) shade = 0;
+        // 8-block topographic elevation contour on smooth slopes.
+        else if (look.contour) {
+          const b0 = y >> 3, bn = ny >> 3, bw = wy >> 3;
+          if (b0 > bn || b0 > bw) shade = 0;
+          else if (b0 < bn || b0 < bw) shade = 2;
+        }
+        // Subtle forest canopy clump relief.
+        if (shade === 1 && look.leaves) {
+          if (!leafy(flat, i, r + 1 < rows, cols) || !leafy(flat, i, c + 1 < cols, 1)) shade = 2;
+          else if (!leafy(flat, i, r > 0, -cols) || !leafy(flat, i, c > 0, -1)) shade = 0;
+        }
       }
-      // Subtle forest canopy clump relief.
-      if (shade === 1 && s.mat.startsWith("leaves")) {
-        if (!south.mat.startsWith("leaves") || !east.mat.startsWith("leaves")) shade = 2;
-        else if (!north.mat.startsWith("leaves") || !west.mat.startsWith("leaves")) shade = 0;
-      }
-      const c1 = c1Row && c >= 1 ? c1Row[c - 1] : null;
-      if (c1 && c1.y - s.y >= s1Min) {
-        shade = 3;
-      } else {
-        const c2 = c2Row && c >= 2 ? c2Row[c - 2] : null;
-        if (c2 && c2.y - s.y >= s2Min && shade < 2) shade = 2;
-      }
-      row[c] = tileCell(tileFor(s.mat, shade));
+      if (shade < 2 && r >= 2 && c >= 2 && H[i - 2 * cols - 2] - y >= s2Min) shade = 2;
+      row[c] = look.top[shade];
     }
-    grid[r] = row;
   }
   return { grid, lifts: NO_LIFTS };
+}
+
+function leafy(flat, i, exists, step) {
+  const s = exists ? flat[i + step] : null;
+  return !s || (s.look ?? lookOf(s.mat)).leaves;
 }
 
 export const SURFACE_ENGINES = Object.freeze([
@@ -92,7 +83,7 @@ export const SURFACE_ENGINES = Object.freeze([
     projection: "2.5D",
     icon: "view_surface",
     option: "2.5D Diorama · AO & cascades at 1x–2x, Rei 2D at 3x–4x",
-    paint: (samples, { zoom } = {}) => paintRelief(samples, zoom, true),
+    paint: (samples, { zoom, cols } = {}) => paintRelief(samples, zoom, true, cols),
   }),
   Object.freeze({
     id: "rei2d",
@@ -103,7 +94,7 @@ export const SURFACE_ENGINES = Object.freeze([
     projection: "2D",
     icon: "map",
     option: "Rei 2D Satellite · pure top-down + contours",
-    paint: (samples, { zoom } = {}) => paintRei2D(samples, zoom),
+    paint: (samples, { zoom, cols } = {}) => paintRei2D(samples, zoom, cols),
   }),
 ]);
 

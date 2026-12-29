@@ -1,10 +1,10 @@
-import { tileCell } from "./map_relief.js";
+import { tileCell, lookOf, overlay, setCell, WATER_CELLS } from "./map_relief.js";
 import { miniView, materialOf, gridToText } from "./map.js";
 import { samplePlane } from "./map_work.js";
-import { wallTile, oreTier, oreClass, poiClass, TIER_COLOR, oreGlyph } from "./sonar.js";
+import { carvedMap, wallCell, oreTier, oreClass, poiClass, TIER_COLOR, oreGlyph } from "./sonar.js";
 import { nearbyMobs, drawMobIcons, bodyOf } from "./mobs.js";
 import { isPassThrough } from "./util.js";
-import { tileFor, WATER_TILES, SONAR } from "./map_atlas.js";
+import { SONAR } from "./map_atlas.js";
 
 // Side view (sagittal slice): shown while you crouch.
 // Keep cell() / paint() / FWD / NAMES / sidePlacer() unchanged for sidemap.js.
@@ -14,7 +14,6 @@ export const NAMES = ["S", "W", "N", "E"];
 
 const ORE = TIER_COLOR;
 const STONE = "§7", BROWN = "§n", SAND = "§h", GRASS = "§q", LEAF = "§2";
-const UNKNOWN_CELL = { t: "unk" };
 const AIR = ["§0", "█"];
 const LAVA = ["§4", "█"];
 const UNKNOWN = ["§8", "█"];
@@ -80,99 +79,101 @@ export function cell(dim, x, y, z, memo, dy = 0, marks = false) {
   return [p.col, "█"];
 }
 
+// ---- HUD slice. A cell value is one of these shared objects, never a fresh one per block.
+// `open` cells are carved (they give the rock its cyan rim); `sky` lights the block below it.
+const plain = (glyph, open = false, sky = false) => Object.freeze({ cell: tileCell(glyph), open, sky });
+const SKY = plain(SONAR.sky, false, true), CAVE = plain(SONAR.open_level, true), HOT = plain(SONAR.lava, true);
+const WET = WATER_CELLS.map((cell) => Object.freeze({ cell, open: true, sky: false }));
+const WATERY = /^(flowing_)?water$|kelp|seagrass|bubble_column/;
+const solids = new Map();
+
+function sliceKind(id) {
+  let k = solids.get(id);
+  if (!k) {
+    const short = id.replace("minecraft:", "");
+    const poi = poiClass(id), cls = oreClass(id), mat = materialOf(id);
+    if (/lava/.test(short)) k = HOT;
+    else if (WATERY.test(short)) k = { water: true };
+    else if (poi) k = plain(SONAR[`poi_${poi}`]);
+    else if (cls >= 0) k = plain(SONAR.ore[cls][0]);
+    else if (/^(air|cave_air|void_air)$/.test(short) || isPassThrough(id)) k = { air: true };
+    else k = { cell: lookOf(mat).top[1], lit: lookOf(mat).top[0], rock: mat === "stone" || mat === "cobble" || mat === "deepslate", ask: !paint(id).soft };
+    solids.set(id, k);
+  }
+  return k;
+}
+
 // Terraria-style true-color side-slice HUD renderer (sky silhouette, cyan-rimmed caves, glowing ores & POIs).
 export function renderSlice(player, cfg, view) {
   const dim = player.dimension;
-  const px = Math.floor(player.location.x);
-  const py = Math.floor(player.location.y);
-  const pz = Math.floor(player.location.z);
+  const loc = player.location;
+  const px = Math.floor(loc.x), py = Math.floor(loc.y), pz = Math.floor(loc.z);
   const { cols, rows } = view ?? miniView(cfg);
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
   let yaw = 0;
   try { yaw = ((player.getRotation().y % 360) + 360) % 360; } catch {}
   const [fx, fz] = FWD[Math.round(yaw / 90) % 4];
 
-  let tops, water;
-  const job = samplePlane(player.id, dim, {
-    kind: "slice", key: ["slice", cols, rows, px, py, pz, fx, fz].join("/"),
-    cols, rows, ttl: 30, refresh: 10,
-    position: (c, r) => [px + fx * (hc - c), pz + fz * (hc - c), py + hr - r],
-    invalidate: (x, z) => {
-      tops?.delete(x + "," + z);
-      water?.delete(x + "," + z);
-    },
-    read: (reader, x, z, y) => {
-      try {
-        const b = reader.getBlock({ x, y, z });
-        if (!b) return null;
-        const id = b.typeId;
-        if (b.isLiquid || /kelp|seagrass|bubble_column/.test(id)) {
-          if (/lava/.test(id)) return { t: "lava" };
-          const key = x + "," + z;
-          water ??= new Map();
-          let info = water.get(key);
-          if (!info || y > info.top || y < info.bottom - 1) {
-            let top = y, open = false;
-            while (top - y < 7) {
-              const u = reader.getBlock({ x, z, y: top + 1 });
-              if (!u || !(u.isLiquid || /kelp|seagrass|bubble_column/.test(u.typeId)) || /lava/.test(u.typeId)) {
-                open = u?.isAir || u?.isSolid === false && !u?.isLiquid;
-                break;
+  const job = samplePlane(player.id, dim, ["slice", cols, rows, px, py, pz, fx, fz].join("/"), () => {
+    // One entry per map column, for the length of one pass.
+    const tops = new Array(cols), water = new Array(cols);
+    return {
+      kind: "slice", cols, rows, ttl: 30, refresh: 10,
+      x0: px + fx * hc, z0: pz + fz * hc, fx, fz, y0: py + hr,
+      same: (a, b) => a === b,
+      begin: () => { tops.fill(undefined); water.fill(undefined); },
+      invalidate: () => { tops.fill(undefined); water.fill(undefined); },
+      read: (rd, x, z, y, c) => {
+        try {
+          const b = rd.at(x, y, z);
+          if (!b) return null;
+          const k = sliceKind(b.typeId);
+          if (k.water) {
+            let info = water[c];
+            if (!info || y > info.top || y < info.bottom - 1) {
+              let top = y, open = false;
+              while (top - y < 7) {
+                const u = rd.at(x, top + 1, z);
+                const above = u && sliceKind(u.typeId);
+                if (!above?.water) {
+                  open = !!above && above !== HOT && (above.air || u.isSolid === false);
+                  break;
+                }
+                top++;
               }
-              top++;
+              info = water[c] = { top, open, bottom: y };
             }
-            info = { top, open, bottom: y };
-            water.set(key, info);
+            info.bottom = Math.min(info.bottom, y);
+            return WET[info.open ? Math.min(7, info.top - y) : 7];
           }
-          info.bottom = Math.min(info.bottom, y);
-          return { t: "water", idx: info.open ? Math.min(7, info.top - y) : 7 };
-        }
-        const poi = poiClass(id);
-        if (poi) return { t: "poi", poi };
-        const cls = oreClass(id);
-        if (cls >= 0) return { t: "ore", cls };
-        if (b.isAir || isPassThrough(id) || b.isSolid === false && !paint(id).soft) {
-          const key = x + "," + z;
-          tops ??= new Map();
-          if (!tops.has(key)) {
-            const tb = reader.getTopmostBlock({ x, z });
-            tops.set(key, tb?.y ?? tb?.location?.y ?? -Infinity);
+          if (k.air || k.ask && b.isSolid === false) {
+            if (tops[c] === undefined) {
+              const tb = rd.top(x, z);
+              tops[c] = tb?.y ?? tb?.location?.y ?? -Infinity;
+            }
+            return y > tops[c] ? SKY : CAVE;
           }
-          return { t: y > tops.get(key) ? "sky" : "cave" };
-        }
-        const mat = materialOf(id);
-        return { t: "solid", mat, rock: mat === "stone" || mat === "cobble" || mat === "deepslate" };
-      } catch { return null; }
-    },
+          return k;
+        } catch { return null; }
+      },
+    };
   });
-  const raw = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) =>
-    job.cells[r * cols + c]?.value ?? UNKNOWN_CELL));
 
-  // Pass 2: convert to true-color E2 tiles with Terraria cyan-rimmed underground walls
-  const isCaveAir = (rr, cc) => { const x = raw[rr]?.[cc]; return !!x && (x.t === "cave" || x.t === "lava" || x.t === "water"); };
-  const grid = [];
-  for (let r = 0; r < rows; r++) {
-    const row = [];
-    for (let c = 0; c < cols; c++) {
-      const s = raw[r][c];
-      let g = SONAR.wall_deep;
-      if (s.t === "unk") g = SONAR.unknown;
-      else if (s.t === "sky") g = SONAR.sky;
-      else if (s.t === "cave") g = SONAR.open_level;
-      else if (s.t === "lava") g = SONAR.lava;
-      else if (s.t === "water") g = WATER_TILES[s.idx];
-      else if (s.t === "poi") g = SONAR[`poi_${s.poi}`];
-      else if (s.t === "ore") g = SONAR.ore[s.cls][0];
-      else if (s.rock) {
-        g = raw[r - 1]?.[c]?.t === "sky" ? tileFor(s.mat, 0) : wallTile(isCaveAir, r, c);
-      } else {
-        const topAir = raw[r - 1]?.[c]?.t === "sky";
-        g = tileFor(s.mat, topAir ? 0 : 1);
+  if (!job.base) {
+    const { values } = job, w = cols + 2, picture = [];
+    const open = carvedMap(cols, rows, (i) => values[i]?.open);
+    const unknown = tileCell(SONAR.unknown);
+    for (let r = 0, i = 0; r < rows; r++) {
+      const row = new Array(cols);
+      for (let c = 0; c < cols; c++, i++) {
+        const s = values[i];
+        row[c] = !s ? unknown : s.lit && r && values[i - cols]?.sky ? s.lit : s.rock ? wallCell(open, (r + 1) * w + c + 1, w) : s.cell;
       }
-      row.push(tileCell(g));
+      picture.push(row);
     }
-    grid.push(row);
+    job.base = { grid: picture, text: [] };
   }
+  const grid = overlay(job.base.grid, job.base.text);
 
   if ((cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1)) > 0) {
     const place = sidePlacer(px, py, pz, fx, fz, hc, hr);
@@ -186,8 +187,8 @@ export function renderSlice(player, cfg, view) {
     });
   }
   if ((cfg.mapPointer ?? 2) > 0) {
-    if (grid[hr - 1]?.[hc]) grid[hr - 1][hc] = [null, SONAR.player_head];
-    if (grid[hr]?.[hc]) grid[hr][hc] = [null, SONAR.player_body];
+    if (grid[hr - 1]?.[hc]) setCell(grid, hr - 1, hc, tileCell(SONAR.player_head));
+    if (grid[hr]?.[hc]) setCell(grid, hr, hc, tileCell(SONAR.player_body));
   }
   return gridToText(grid);
 }
