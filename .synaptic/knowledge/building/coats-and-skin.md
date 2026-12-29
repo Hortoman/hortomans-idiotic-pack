@@ -18,7 +18,7 @@ They are different kinds of hair, not better and worse. Look at the real animal,
 |---|---|---|
 | Short dense fur | three thin skins with holes, each a little further out than the one below | bodies, short-haired animals, down |
 | Long shaggy locks | wide flat plates that end in pointed tufts, plus fins along the back | manes, beards, sloths |
-| Broad stiff filaments | single bands with a pale midline, over two of those skins | tails, where there are few corners |
+| Broad stiff filaments | single bands, over two of those skins. **Never in even rows or with a clear midline: then they read as feathers** | tails, where there are few corners |
 | Real feathers | a closed plate with a thin shaft, a round end and a dark tip | birds, show tails |
 
 Mixing works well: short fur on the body, broad filaments on the tail.
@@ -48,9 +48,27 @@ From the front, below, behind and the side; whole, close, and small as in play; 
 
 - No separate texture pack is needed: the add-on carries its own.
 - Microsoft's [budget](https://learn.microsoft.com/en-us/minecraft/creator/documents/texturebudgets) for the weakest devices is 150 MB of texture per add-on, four bytes a texel. This Therizinosaurus takes about 5 MB: texture is not the problem, boxes are.
-- **It has 951 boxes, 203 of them turned plates; the look before it, with a simpler coat, 625.** The limit of the [remodel guide](../../../tools/remodel/README.md) is 430. So this one is a study of how it should look, not a model to build: cut it to the limit first, then try one on a phone before any other animal gets a coat.
+- Drawn without counting it had 951 boxes. The limit of the [remodel guide](../../../tools/remodel/README.md) is 430, and now it has 430: next part. Not yet tried on a phone: do that before many animals get a coat.
 - Edges are cut hard (`entity_alphatest`), no half transparency: the drawing of the edge does the work.
 - The way with skins and fins is [known from games in general](https://hhoppe.com/proj/fur/). We found no Bedrock add-on that explains its own.
+
+## From 951 boxes to 430, almost the same look
+
+Without any hair 556 were left: **the coat was not the whole weight.** What worked:
+
+| Part | Before | Now |
+|---|---|---|
+| Fur | three skins | two, a little denser, in long pieces; none where there is no hair |
+| Filaments of the tail | one box each | about ten painted on one plate of short fur; each with its own place, length, width, tone and slant. Plates overlap like tiles, each a little askew |
+| Trunk | many thin slices | short slices only where it narrows, one turned plate to smooth the breast |
+| Claws, toes | two or three boxes for each piece | one |
+| Teeth | one box each | one plate on each side, cut out |
+| Left limbs | drawn apart | the right ones in a mirror, sharing their texture |
+
+- **Compare close and at playing size.** What is lost is the ragged edge of the back; small, nobody sees it.
+- Texture: one 1024 x 1024 sheet, about half full. The other looks of this animal use 512 x 512.
+- **Trap when exporting:** `tools/megafauna/source/export.py` takes a skin with holes for a solid box and leaves out the faces under it, 357 here: one would see through the animal. Count as cover only boxes without holes. The looks of the Therizinosaurus already in the zoo were checked: none lost a face.
+- Mirrored texture is hardly used in the pack: look at it first when it reaches the game.
 
 ## What fossils say
 
