@@ -88,6 +88,8 @@ export const RADAR = {
   cross: "\uE2C5",
   aim: "\uE2C6",
   neutral: "\uE2ED",
+  player_edge: "\uE2FB",
+  threat_edge: "\uE2FC",
 };
 
 export const SONAR = {

@@ -84,54 +84,120 @@ ok(colored >= 168, `glyph_E2.png contains >=168 non-white true-color tiles (${co
 const idiotSrc = readFileSync(`${BP}/scripts/idiot.js`, "utf8");
 ok(!idiotSrc.includes("\\uE100") && !idiotSrc.includes("\\uE2") && idiotSrc.includes("█"), "idiot.js meterBar stays on █ (zero PUA glyphs)");
 
-// 2. Flattened HUD JSON (zero 100%sm/100%c/stack_panel/toggle), fixed [82,98,114], additive layers
+// 2. Unified 13-panel HUD JSON (zero 100%sm/100%c/stack_panel/toggle), calibrated [76,94,110], 16-frame compass, 9 bezels
 const hudRaw = readFileSync(`${RP}/ui/hud_screen.json`, "utf8");
 ok(!hudRaw.includes("100%sm") && !hudRaw.includes("100%c") && !hudRaw.includes('"stack_panel"') && !hudRaw.includes('"type": "toggle"'),
   "hud_screen.json has zero 100%sm, 100%c, stack_panel, or toggle buttons");
 const hud = JSON.parse(hudRaw);
-ok(JSON.stringify(hud.qol_map_tr_co?.size) === "[82,82]", "tr_co fixed size [82,82]");
-ok(JSON.stringify(hud.qol_map_tr_mo?.size) === "[98,98]", "tr_mo fixed size [98,98]");
-ok(JSON.stringify(hud.qol_map_tr_lo?.size) === "[114,114]", "tr_lo fixed size [114,114]");
+ok(Object.keys(hud).filter((k) => /^qol_map_(tl|tr|bl|br|huge)/.test(k)).length === 13,
+  "hud_screen.json unified down to 13 map panels (12 corner + 1 huge)");
+ok(JSON.stringify(hud.qol_map_tr_c?.size) === "[76,76]", "tr_c calibrated size [76,76]");
+ok(JSON.stringify(hud.qol_map_tr_m?.size) === "[94,94]", "tr_m calibrated size [94,94]");
+ok(JSON.stringify(hud.qol_map_tr_l?.size) === "[110,110]", "tr_l calibrated size [110,110]");
 ok(JSON.stringify(hud.qol_map_huge?.size) === "[216,140]", "huge map fixed size [216,140]");
 
-const rootLayer = hud.qol_map_tr_co.layer;
+const rootLayer = hud.qol_map_tr_c.layer;
 const byChild = (arr, name) => arr.find((o) => o[name])?.[name];
-const bg = byChild(hud.qol_map_tr_co.controls, "map_bg");
-const clip = byChild(hud.qol_map_tr_co.controls, "map_clip");
+const bgC = byChild(hud.qol_map_tr_c.controls, "map_bg_circ");
+const bgH = byChild(hud.qol_map_tr_c.controls, "map_bg_hex");
+const bgS = byChild(hud.qol_map_tr_c.controls, "map_bg_sq");
+const clip = byChild(hud.qol_map_tr_c.controls, "map_clip");
 const grid0 = byChild(clip.controls, "map_grid");
 const grid1 = byChild(clip.controls, "map_grid_x");
-const bezel = byChild(hud.qol_map_tr_co.controls, "map_bezel");
-const nLab = byChild(hud.qol_map_tr_co.controls, "compass_n");
-const arrow0 = byChild(hud.qol_map_tr_co.controls, "arrow_00");
+const bezelW = byChild(hud.qol_map_tr_c.controls, "map_bezel_circ_white");
+const bezelB = byChild(hud.qol_map_tr_c.controls, "map_bezel_hex_brass");
+const bezelC = byChild(hud.qol_map_tr_c.controls, "map_bezel_sq_cyan");
+const nLab = byChild(hud.qol_map_tr_c.controls, "compass_n_std");
+const dial0 = byChild(hud.qol_map_tr_c.controls, "compass_00");
+const arrow0 = byChild(hud.qol_map_tr_c.controls, "arrow_00");
 const effGrid = rootLayer + clip.layer + grid0.layer;
-const effBezel = rootLayer + bezel.layer;
+const effBezel = rootLayer + bezelW.layer;
 const effCompass = rootLayer + nLab.layer;
+const effDial = rootLayer + dial0.layer;
 const effArrow = rootLayer + arrow0.layer;
 ok(clip.clips_children === true && grid0 && grid1 && !byChild(clip.controls, "map_grid_y"), "map_clip clips 2 horizontal seam-closing grid copies");
-ok(effArrow > effCompass && effCompass > effBezel && effBezel > effGrid && effGrid > rootLayer + bg.layer,
-  `additive layers ordered: arrow(${effArrow}) > compass(${effCompass}) > bezel(${effBezel}) > grid(${effGrid})`);
+ok(bgC && bgH && bgS &&
+  JSON.stringify(bgC.bindings).includes("§e§0") &&
+  JSON.stringify(bgH.bindings).includes("§e§1") &&
+  JSON.stringify(bgS.bindings).includes("§e§2"),
+  "3 shape backdrops bound to §e§0..§e§2");
+ok(bezelW && bezelB && bezelC &&
+  JSON.stringify(bezelW.bindings).includes("§b§0") &&
+  JSON.stringify(bezelB.bindings).includes("§b§4") &&
+  JSON.stringify(bezelC.bindings).includes("§b§8"),
+  "9 shape x style frame overlays bound to §b§0..§b§8 (style 3 = Borderless)");
+ok(effArrow > effDial && effDial > effCompass && effCompass > effBezel && effBezel > effGrid && effGrid > rootLayer + bgC.layer,
+  `additive layers ordered: arrow(${effArrow}) > dial(${effDial}) > compass(${effCompass}) > bezel(${effBezel}) > grid(${effGrid})`);
 ok(nLab.color[0] === 1.0 && nLab.color[1] < 0.4 && nLab.color[2] < 0.4, "Rei-style compass N is red");
-ok(hud.qol_bar_tr_c && hud.qol_bar_tr_c_x && hud.qol_bar_tr_c_y && hud.qol_bar_tr_c_xy, "4-copy fake-bold qol_bar_tr_c exists");
-ok(["co", "mo", "lo", "cq", "mq", "lq"].every((v) => hud[`qol_map_tr_${v}`]), "hud_screen.json has all 6 minimap variants");
-ok(existsSync(`${RP}/textures/ui/qol_map_frame_sq.png`) && existsSync(`${RP}/textures/ui/qol_map_frame_circ.png`), "bezel frame textures exist");
+ok(hud.qol_bar_tr_c && hud.qol_bar_tr_c.shadow === true && hud.qol_bar_tr_c.text_alignment === "right" &&
+  hud.qol_bar_tr_c.offset[0] < -90 && hud.qol_bar_tr_c.offset[1] === 36 &&
+  hud.qol_bar_tr_c_x && hud.qol_bar_tr_c_y && hud.qol_bar_tr_c_xy,
+  "TR 4-copy bar sits below animated compass left of minimap with shadow=true on primary copy");
+ok(["circ", "hex", "sq", "huge"].every((sh) => ["white", "brass", "cyan"].every((st) => existsSync(`${RP}/textures/ui/qol_map_frame_${sh}_${st}.png`))),
+  "all 12 shape x style frame textures exist");
 ok([...Array(16).keys()].every((i) => existsSync(`${RP}/textures/ui/qol_map_arrow_${String(i).padStart(2, "0")}.png`)), "all 16 directional arrow textures exist");
+ok([...Array(16).keys()].every((i) => existsSync(`${RP}/textures/ui/qol_compass_${String(i).padStart(2, "0")}.png`)), "all 16 animated compass dial textures exist");
+
+// Automated arrow & compass orientation check (prevents 180-degree inversion regressions!)
+function redExtent(filePath) {
+  const im = readPngRgba(filePath);
+  let minX = im.w, maxX = -1, minY = im.h, maxY = -1;
+  for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) {
+    const i = (y * im.w + x) * 4;
+    if (im.data[i + 3] > 200 && im.data[i] > 200 && im.data[i + 1] < 130 && im.data[i + 2] < 130) {
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+  }
+  return { minX, maxX, minY, maxY, cx: im.w / 2, cy: im.h / 2 };
+}
+const a0 = redExtent(`${RP}/textures/ui/qol_map_arrow_00.png`);
+const a4 = redExtent(`${RP}/textures/ui/qol_map_arrow_04.png`);
+const a8 = redExtent(`${RP}/textures/ui/qol_map_arrow_08.png`);
+const a12 = redExtent(`${RP}/textures/ui/qol_map_arrow_12.png`);
+ok((a0.maxY - a0.cy) > (a0.cy - a0.minY) && (a4.cx - a4.minX) > (a4.maxX - a4.cx) &&
+   (a8.cy - a8.minY) > (a8.maxY - a8.cy) && (a12.maxX - a12.cx) > (a12.cx - a12.minX),
+  `arrow sharp tip matches yaw S/W/N/E (a0.maxY=${a0.maxY}, a4.minX=${a4.minX}, a8.minY=${a8.minY}, a12.maxX=${a12.maxX})`);
+// Ignore top fixed red N tick on compass (y <= 14 on 48x48) by comparing y > 16 or horizontal shift
+const compassNeedle = (i) => {
+  const im = readPngRgba(`${RP}/textures/ui/qol_compass_${String(i).padStart(2, "0")}.png`);
+  let sx = 0, sy = 0, n = 0;
+  for (let y = 16; y < im.h; y++) for (let x = 0; x < im.w; x++) {
+    const k = (y * im.w + x) * 4;
+    if (im.data[k + 3] > 200 && im.data[k] > 200 && im.data[k + 1] < 130 && im.data[k + 2] < 130) { sx += x; sy += y; n++; }
+  }
+  return n ? [sx / n, sy / n] : [0, 0];
+};
+const [, cy0] = compassNeedle(0);
+const [cx4] = compassNeedle(4);
+const [, cy8] = compassNeedle(8);
+const [cx12] = compassNeedle(12);
+ok(cy0 > 26 && cx4 < 24 && cy8 < 25 && cx12 > 24,
+  `compass needle centroids match yaw S/W/N/E (cy0=${cy0.toFixed(1)}, cx4=${cx4.toFixed(1)}, cy8=${cy8.toFixed(1)}, cx12=${cx12.toFixed(1)})`);
 
 for (const size of ["c", "m", "l"]) {
-  const panel = hud["qol_map_tr_" + size + "o"];
+  const panel = hud["qol_map_tr_" + size];
   const mask = byChild(panel.controls, "map_clip");
   const normal = byChild(mask.controls, "map_grid"), seam = byChild(mask.controls, "map_grid_x");
   ok(mask.clips_children && mask.size[0] === panel.size[0] - 8 &&
-    normal.line_padding === -1 && seam.line_padding === -1 && seam.offset[0] === 0.26 &&
+    normal.line_padding === -1 && seam.line_padding === -1 && seam.offset[0] === 0.19 &&
     normal.font_scale_factor === seam.font_scale_factor &&
-    [...Array(16).keys()].every(i => byChild(panel.controls, "arrow_" + String(i).padStart(2, "0")).layer > nLab.layer),
-    size + " ring clip, seam, padding and 16 arrow layers");
+    [...Array(16).keys()].every(i => byChild(panel.controls, "arrow_" + String(i).padStart(2, "0")).layer > nLab.layer) &&
+    [...Array(16).keys()].every(i => byChild(panel.controls, "compass_" + String(i).padStart(2, "0")).bindings.some(b => String(b.source_property_name).includes("§c§"))),
+    size + " ring clip, seam, padding, 16 arrows & 16 compass frames");
 }
 
-// 3. server_form.json enlarges menus to 94%x92% max [900,560] + keeps icons & 4096-char input
+// 3. server_form.json widens root main_screen_content to 100%x100% + dark arcade 2-col grid + 4096-char input
 const sf = JSON.parse(readFileSync(`${RP}/ui/server_form.json`, "utf8"));
-ok(JSON.stringify(sf.long_form?.size) === '["94%","92%"]' && JSON.stringify(sf.long_form?.max_size) === "[900,560]", "server_form.json enlarges long_form to 94%x92% max [900,560]");
-ok(JSON.stringify(sf.custom_form?.size) === '["94%","92%"]' && sf.custom_input?.$max_text_edit_length >= 3800, "custom_form 94%x92% & custom_input >= 3800");
-ok(sf.dynamic_button?.type === "panel" && JSON.stringify(sf.dynamic_button).includes("#form_button_texture") && JSON.stringify(sf.dynamic_button).includes("button.form_button_click"), "dynamic_button overlays #form_button_texture inside clickable button");
+const listDlg = sf["qol_list_dialog@common_dialogs.main_panel_no_buttons"];
+const gridDlg = sf["qol_grid_dialog@common_dialogs.main_panel_no_buttons"];
+ok(JSON.stringify(sf.main_screen_content?.size) === '["100%","100%"]', "main_screen_content fills 100%x100% (fixes Android 49% width cap)");
+ok(JSON.stringify(listDlg?.size) === '["92%","92%"]' && JSON.stringify(listDlg?.max_size) === "[540,320]", "qol_list_dialog 92%x92% max [540,320]");
+ok(JSON.stringify(sf.custom_form?.size) === '["92%","92%"]' && sf.custom_input?.$max_text_edit_length >= 3800, "custom_form 92%x92% & custom_input >= 3800");
+ok(Boolean(gridDlg && sf.qol_grid_card && sf.long_form?.controls?.some((c) => Object.keys(c)[0].startsWith("qol_grid_3"))), "server_form routes §q§2..§q§6 into 2-column arcade card grids");
+ok(sf.dynamic_button?.type === "panel" && JSON.stringify(sf.dynamic_button).includes("dark_content_button") &&
+  JSON.stringify(sf.qol_list_row_content).includes("#form_button_texture") && JSON.stringify(sf.dynamic_button).includes("button.form_button_click"),
+  "dark_content_button list rows cleanly separate #form_button_texture from left-aligned label");
 
 // 4. Glass roof transparency over grass AND water + 4-level relief + zoom + cache invalidation
 const w = new World();
@@ -193,14 +259,19 @@ const beforeSz = M.mapCacheSize();
 globalThis.__fire("after", "playerBreakBlock", { block: { dimension: w, location: { x: 2, y: 63, z: 2 } } });
 ok(M.mapCacheSize() <= beforeSz - 9, `block break invalidates 3x3 cache columns (${beforeSz} -> ${M.mapCacheSize()})`);
 
-// 5. Tight circular mask & zero § codes in E2 map text
+// 5. Tight circular & hex masks + zero § codes in E2 map text
 const resCirc = M.renderMapHud(pl, cfg, M.MINI[1], "circle");
 const lines = resCirc.gridText.split("\n");
 const widths = lines.map((l) => [...l].length);
 ok(lines.length === 45 && !resCirc.gridText.includes("§") && !/[\uE100-\uE1FF]/.test(resCirc.gridText),
   "circular 45x45 E2 map emits zero § codes and zero E1 glyphs");
-ok(widths[0] > 0 && widths[1] > widths[0] && widths[1] < widths[22] && widths[1] === widths[43] && widths[22] === 45 && widths[44] === widths[0],
-  `circular 45x45 trims tightly & symmetrically (${widths[0]},${widths[1]}..${widths[22]}..${widths[43]},${widths[44]})`);
+ok(widths[0] === 0 && widths[1] > 0 && widths[1] < widths[22] && widths[1] === widths[43] && widths[22] === 43 && widths[44] === 0,
+  `circular 45x45 trims tightly inside rim (${widths[0]},${widths[1]}..${widths[22]}..${widths[43]},${widths[44]})`);
+const hexGrid = Array.from({ length: 37 }, () => Array.from({ length: 37 }, () => [null, MA.tileFor("grass", 1)]));
+M.maskShape(hexGrid, "hex");
+ok(hexGrid[0][0][1] === "" && hexGrid[0][18][1] === "" && hexGrid[18][0][1] === "" && hexGrid[18][18][1] !== "" &&
+  hexGrid[3][18][1] !== "" && hexGrid[3][3][1] === "",
+  "flat-top hex mask clips corners cleanly while keeping center & flat edges");
 ok(M.facing8(pl) === "NE" && M.arrowIndex(pl) === 10, "facing8/arrowIndex match yaw 225 -> NE (10)");
 
 // 6. Mob Radar archetypes & 2x2 Boss/Megafauna emblems
@@ -219,6 +290,17 @@ MB.drawMobIcons(g45, mobs, (e) => [e.location.x + 22, e.location.z + 22], { styl
 const txt45 = M.gridToText(g45);
 ok(txt45.includes(MA.RADAR.creeper) && txt45.includes(MA.RADAR.passive) && txt45.includes(MA.RADAR.boss2_tl) && txt45.includes(MA.RADAR.mega2_tl),
   "45x45 Archetype radar draws creeper, passive, 2x2 boss & 2x2 megafauna emblems");
+
+// Edge-clamped rim tracking for off-screen players & threats
+const gEdge = Array.from({ length: 37 }, () => Array.from({ length: 37 }, () => [null, MA.tileFor("grass", 1)]));
+const farEntities = [
+  makeMob("op1", "minecraft:player", 80, 0, false),
+  makeMob("th1", "minecraft:creeper", -80, 0, true),
+];
+MB.drawMobIcons(gEdge, farEntities, (e) => [e.location.x + 18, e.location.z + 18], { style: 1, shape: "hex", edgeTrack: true });
+const txtEdge = M.gridToText(gEdge);
+ok(txtEdge.includes(MA.RADAR.player_edge) && txtEdge.includes(MA.RADAR.threat_edge),
+  "hex rim edge tracking draws player_edge & threat_edge beacons");
 
 // 7. Terraria Underground Scanner (cave wall outlines + Spelunker ores + POIs + Metal Detector) & crouch side slice
 const cw = new World();
@@ -272,7 +354,7 @@ ok(M.materialOf("minecraft:bedrock") === "obsidian" && M.materialOf("minecraft:s
 ok(MB.radarClassOf("minecraft:wither_skeleton", true).kind === "skeleton", "wither skeleton is not a boss");
 const rim = Array.from({length:45}, () => Array.from({length:45}, () => [null, MA.tileFor("grass")]));
 MB.drawMobIcons(rim, mobs.slice(1,3), e => e.id === "m2" ? [44,22] : [22,22], {style:1, use2x2:true, circular:true, pointer:2});
-ok(rim[22][44][1] === MA.RADAR.boss && rim[22][22][1] === MA.tileFor("grass"), "rim fallback and arrow exclusion");
+ok(rim[22][43][1] === MA.RADAR.boss && rim[22][22][1] === MA.tileFor("grass"), "rim fallback and arrow exclusion");
 ok(cfg.mapProjection === 0 && resCirc.modeLabel.includes("2.5D"), "default surface badge is 2.5D");
 ok(SN.pickDetector([{x:0,y:72,z:0,cls:0}],0,64,0)?.dir === "", "vertical detector does not invent a south bearing");
 
@@ -322,10 +404,11 @@ for (let i = 0; i < 10 && !ping; i++) {
 }
 ok(ping && !ping.includes(MA.SONAR.unknown) && ping.split("\n").length === 55, "ping advances only with complete layers");
 let bounds = 0;
-for (let i=0;i<251;i++) for (const [x,y] of [[0,0],[9,15]]) {
+for (let i = 0; i < 253; i++) for (const [x,y] of [[0,0],[9,15]]) {
   if (png.data[4 * (((i >> 4) * 16 + y) * 256 + (i % 16) * 16 + x) + 3] !== 255) bounds++;
 }
-ok(!bounds && MA.SONAR.wall_corner.charCodeAt(0) === 0xE2FA, "all 251 assigned tiles have opaque 10x16 bounds");
+ok(!bounds && MA.SONAR.wall_corner.charCodeAt(0) === 0xE2FA && MA.RADAR.player_edge.charCodeAt(0) === 0xE2FB && MA.RADAR.threat_edge.charCodeAt(0) === 0xE2FC,
+  "all 253 assigned tiles have opaque 10x16 bounds including edge-tracking beacons");
 
 // A diagonal refinement probe discovers a one-block stream between stride samples.
 const stream = new World();
@@ -365,9 +448,37 @@ for (let t=0;t<12;t++) {
   HUD.hudTick(probe, ++system.currentTick);
   peak = Math.max(peak, reads);
 }
-ok(peak <= 640 && titles.length >= 2 && titles.length < 12 && titles[0].title.startsWith("qolmapTRlo") &&
-  titles[0].opts.subtitle.includes("§a§a") && PD.collectPackDiag(probe).hud.projection === "2D",
+ok(peak <= 640 && titles.length >= 2 && titles.length < 12 && titles[0].title.startsWith("qolmapTRl") &&
+  titles[0].opts.subtitle.includes("§a§a") && titles[0].opts.subtitle.includes("§c§a") &&
+  PD.collectPackDiag(probe).hud.projection === "2D",
   "HUD pumps bounded work without sending a title every tick, even with text hidden");
+// Dual-speed responsiveness check: turning updates arrow + compass with 0 block reads within 2 ticks; walking triggers full refresh within 2 ticks!
+const liveProbe = mkPlayer("livepos", cold, 0, 0);
+const liveTitles = [];
+liveProbe.onScreenDisplay.setTitle = (title, opts) => liveTitles.push({ title, opts });
+liveProbe.getRotation = () => ({ y: 0 });
+Object.assign(CFG.getCfg(liveProbe), { mapSize: 0, mapShape: 1, mapView: 1, mapZoom: 1, mapCompass: true, mapCoords: true, mobHp: 0 });
+HUD.hudForget(liveProbe.id);
+reads = 0;
+HUD.hudTick(liveProbe, ++system.currentTick);
+const hexReads = reads;
+const sqProbe = mkPlayer("sqpos", cold, 0, 0);
+sqProbe.onScreenDisplay.setTitle = () => {};
+Object.assign(CFG.getCfg(sqProbe), { mapSize: 0, mapShape: 2, mapView: 1, mapZoom: 1, mobHp: 0 });
+reads = 0;
+HUD.hudTick(sqProbe, ++system.currentTick);
+const sqReads = reads;
+ok(hexReads <= sqReads && hexReads <= 640, `hex shape skips wasted corner reads (hex=${hexReads}, sq=${sqReads})`);
+liveProbe.getRotation = () => ({ y: 90 });
+reads = 0;
+system.currentTick += 2;
+HUD.hudTick(liveProbe, system.currentTick);
+ok(reads === 0 && liveTitles.at(-1).opts.subtitle.includes("§a§4") && liveTitles.at(-1).opts.subtitle.includes("§c§4"),
+  "turning yaw 0->90 updates arrow & compass in 2 ticks with 0 block reads");
+liveProbe.location.x += 2;
+system.currentTick += 2;
+HUD.hudTick(liveProbe, system.currentTick);
+ok(liveTitles.at(-1).opts.subtitle.includes("2, "), "walking 2 blocks updates live HUD coordinates within 2 ticks");
 probe.isSneaking = true;
 HUD.hudTick(probe, ++system.currentTick);
 ok(!titles.at(-1).opts.subtitle.includes("§a§a") && PD.collectPackDiag(probe).hud.projection === "Slice", "slice removes arrow token and reports live mode");
@@ -385,16 +496,19 @@ const missing = ZOO.mobs.filter((m) => !allGrouped.includes(m.id)).map((m) => m.
 ok(!missing.length && allGrouped.includes("chicken_jockey") && ZOO.mobs.length === 72 && allGrouped.length === 73,
   `72 ZOO.mobs + chicken_jockey = 73 grouped (${allGrouped.length})`);
 
-// 10. Root menu has 7 buttons including Pack Diagnostics; unified Map & Scanner form has Map Zoom slider
+// 10. Root menu is a 6-card Arcade Grid (Sort, Dump, Map, Settings, Cheats, Diag); Layout & Projection includes Map Zoom + Border + Edge Tracking
 globalThis.__shown = [];
 globalThis.__answers = [];
 MENU.openMenu(pl);
 await Promise.resolve();
 system.__flush();
 const root = globalThis.__shown[0];
-ok(root && root.buttons.length === 7 && root.buttons[6].replace(/§./g, "").startsWith("Pack Diagnostics"),
-  "root menu exposes 7 buttons including Pack Diagnostics at top level");
-ok(root.icons.every((ic) => typeof ic === "string" && ic.length > 0), "every root button carries an icon");
+ok(root && root.title.startsWith("§q§3") && root.buttons.length === 6 &&
+  root.buttons[0].replace(/§./g, "").startsWith("Sort Inventory") &&
+  root.buttons[1].replace(/§./g, "").startsWith("Dump to Chests") &&
+  root.buttons[5].replace(/§./g, "").startsWith("Pack Diagnostics"),
+  "root menu exposes 6 arcade grid cards (Sort, Dump, Map, Settings, Cheats, Diag)");
+ok(root.icons.every((ic) => typeof ic === "string" && ic.length > 0), "every root card carries an icon");
 
 globalThis.__shown = [];
 globalThis.__modals = [];
@@ -405,16 +519,19 @@ for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
 const msForm = globalThis.__modals.find((m) => m.title === "Layout & Projection");
 const zoomSlider = msForm?.controls.find((c) => c[0] === "sl" && String(c[1]).includes("Map Zoom"));
 ok(Boolean(msForm && zoomSlider), "compact Layout & Projection form includes Map Zoom slider");
-ok(msForm?.controls.some((c) => String(c[1]).includes("Projection")), "projection control in Layout & Projection form");
+ok(msForm?.controls.some((c) => String(c[1]).includes("Border style")) &&
+  msForm?.controls.some((c) => String(c[1]).includes("Edge tracking")) &&
+  msForm?.controls.some((c) => String(c[1]).includes("Projection")),
+  "Border style, Edge tracking & Projection controls in Layout & Projection form");
 
-// 11. Quick Control simplification (<= 9 buttons + Playstyle Presets subpage)
+// 11. Settings & Cheats arcade grids
 globalThis.__shown = [];
-globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Quick Control")) })];
+globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Settings")) })];
 MENU.openMenu(pl);
 for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
-const quick = globalThis.__shown.find((s) => s.title === "Quick Control & Profiles");
-ok(Boolean(quick && quick.buttons.length <= 9 && quick.buttons.some((b) => b.includes("Playstyle Presets"))),
-  `Quick Control simplified to ${quick?.buttons?.length} buttons with Playstyle Presets subpage`);
+const settingsPage = globalThis.__shown.find((s) => s.title.replace(/^§q§\d/, "") === "Settings");
+ok(Boolean(settingsPage && settingsPage.title.startsWith("§q§") && settingsPage.buttons.some((b) => b.includes("Ecosystem"))),
+  "Settings renders as arcade grid containing mod systems");
 
 // 12. Fullmap dedicated 3:2 frame, centered qol_bar_hr_h, zoom-aware 2.5D/2D, 2x step=3 relief & null layer guard
 const hudJson = JSON.parse(readFileSync(`${RP}/ui/hud_screen.json`, "utf8"));
@@ -448,7 +565,9 @@ HUD.hudTick(pPin, ++system.currentTick);
 ok(!pinTitles.some((x) => String(x.t).includes("null")), "hudTick ignores null incomplete pinned layer instead of sending qolmapHRhnull");
 
 const diagJson = JSON.parse(PD.formatPackDiagJson(pl));
-ok(diagJson.hud.projection === "2.5D", "projection diagnostics");
+ok(diagJson.hud.projection === "2.5D" && diagJson.hud.shape === "Round" && diagJson.hud.frameStyle === "White HUD" &&
+  diagJson.hud.edgeTrack === true && diagJson.hud.compass === true,
+  "projection, shape, frameStyle, edgeTrack & compass diagnostics");
 ok(diagJson.pack === "2.58.0" && diagJson.hud.zoom === 1 && typeof diagJson.hud.cache === "number" && diagJson.spawns && diagJson.zoo,
   "pack_diag JSON reports v2.58.0, hud.zoom & hud.cache");
 

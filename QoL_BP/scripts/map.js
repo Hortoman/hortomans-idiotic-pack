@@ -149,10 +149,10 @@ function surface(dim, x, z) {
   } catch { return null; }
 }
 
-// ---- Incremental surface cache (cap 10000, evict oldest 1000, TTL 200 ticks, refresh budget per render)
-const CACHE_CAP = 10000;
-const CACHE_EVICT = 1000;
-const CACHE_TTL = 200;
+// ---- Incremental surface cache (cap 20000, evict oldest 2000, TTL 600 ticks / 30s; live edits invalidate immediately)
+const CACHE_CAP = 20000;
+const CACHE_EVICT = 2000;
+const CACHE_TTL = 600;
 
 const surfaceCache = new Map();
 
@@ -293,21 +293,75 @@ export function gridToText(grid) {
   }).join("\n");
 }
 
-export function maskCircle(grid) {
+// Unified shape geometry for Round ("circle"), Flat-top Hexagon ("hex"), and Square ("square").
+const HEX_SQRT3 = 1.7320508;
+const HEX_HALF_SQRT3 = 0.8660254;
+
+export function shapeName(mapShape) {
+  return mapShape === 1 ? "hex" : mapShape === 2 ? "square" : "circle";
+}
+
+export function shapeRadius(hc, hr, shape) {
+  if (shape === "circle") return Math.max(0.5, Math.min(hc, hr) - 0.15);
+  if (shape === "hex") return Math.max(0.5, Math.min(hc, hr) - 0.1);
+  return Math.max(0.5, Math.min(hc, hr));
+}
+
+export function insideShape(dx, dy, hc, hr, shape = "circle") {
+  if (shape === "square") return Math.abs(dx) <= hc && Math.abs(dy) <= hr;
+  const r = shapeRadius(hc, hr, shape);
+  if (shape === "hex") {
+    const adx = Math.abs(dx), ady = Math.abs(dy);
+    return ady <= r * HEX_HALF_SQRT3 && adx + ady / HEX_SQRT3 <= r;
+  }
+  return dx * dx + dy * dy <= r * r;
+}
+
+export function clampToShape(dx, dy, hc, hr, shape = "circle", inset = 0.35) {
+  if (shape === "square") {
+    const maxX = Math.max(0.5, hc - inset), maxY = Math.max(0.5, hr - inset);
+    const sx = Math.abs(dx) > 1e-6 ? maxX / Math.abs(dx) : Infinity;
+    const sy = Math.abs(dy) > 1e-6 ? maxY / Math.abs(dy) : Infinity;
+    const t = Math.min(1, sx, sy);
+    return [dx * t, dy * t];
+  }
+  const r = Math.max(0.5, shapeRadius(hc, hr, shape) - inset);
+  if (shape === "hex") {
+    const adx = Math.abs(dx), ady = Math.abs(dy);
+    const k1 = ady > 1e-6 ? (r * HEX_HALF_SQRT3) / ady : Infinity;
+    const k2 = (adx + ady / HEX_SQRT3) > 1e-6 ? r / (adx + ady / HEX_SQRT3) : Infinity;
+    const t = Math.min(1, k1, k2);
+    return [dx * t, dy * t];
+  }
+  const dist = Math.hypot(dx, dy);
+  if (dist <= r || dist < 1e-6) return [dx, dy];
+  return [(dx / dist) * r, (dy / dist) * r];
+}
+
+export function maskShape(grid, shape = "circle") {
+  if (shape === "square") return grid;
   const rows = grid.length, cols = grid[0]?.length ?? 0;
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
-  const rLim = Math.max(0.5, Math.min(hc, hr) + 0.25);
-  const r2 = rLim * rLim;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const dx = c - hc, dy = r - hr;
-      if (dx * dx + dy * dy > r2) grid[r][c] = [null, ""];
+      if (!insideShape(c - hc, r - hr, hc, hr, shape)) grid[r][c] = [null, ""];
     }
   }
   return grid;
 }
 
-function putMarker(grid, half, halfRows, px, pz, x, z, ch, clamp, circular = false, zoom = 1, lifts = null, reserved = null) {
+export function maskCircle(grid) {
+  return maskShape(grid, "circle");
+}
+
+function resolveShape(shape) {
+  if (shape === true) return "circle";
+  if (shape === false || !shape) return "square";
+  return shape;
+}
+
+function putMarker(grid, half, halfRows, px, pz, x, z, ch, clamp, shapeArg = "circle", zoom = 1, lifts = null, reserved = null) {
+  const shape = resolveShape(shapeArg);
   let dx = (Math.floor(x) - px) / zoom, dz = (Math.floor(z) - pz) / zoom;
   const col = (snap(x, zoom) - px) / zoom;
   const row = (snap(z, zoom) - pz) / zoom;
@@ -315,14 +369,9 @@ function putMarker(grid, half, halfRows, px, pz, x, z, ch, clamp, circular = fal
     dx = col;
     dz = row - lifts[row + halfRows][col + half];
   }
-  if (circular) {
-    const maxR = Math.max(0.5, Math.min(half, halfRows) - 0.5);
-    const dist = Math.hypot(dx, dz);
-    if (dist > Math.min(half, halfRows) + 0.25) {
-      if (!clamp) return;
-      dx = (dx / dist) * maxR;
-      dz = (dz / dist) * maxR;
-    }
+  if (!insideShape(dx, dz, half, halfRows, shape)) {
+    if (!clamp) return;
+    [dx, dz] = clampToShape(dx, dz, half, halfRows, shape, 0.55);
   }
   let c = Math.round(dx) + half;
   let r = Math.round(dz) + halfRows;
@@ -354,32 +403,25 @@ export function dot(grid, r, c) {
   grid[r][c] = [LAVA_COLS.has(under[0]) ? "§0" : "§c", "█"];
 }
 
-function stampEdgeAim(grid, half, player, halfRows, circular) {
+function stampEdgeAim(grid, half, player, halfRows, shapeArg) {
+  const shape = resolveShape(shapeArg);
   let yaw = 0;
   try { yaw = (((player.getRotation().y % 360) + 360) % 360); } catch {}
   const rad = (yaw * Math.PI) / 180;
   const dx = -Math.sin(rad), dz = Math.cos(rad);
-  let r, c;
-  if (circular) {
-    const radLim = Math.max(0.5, Math.min(half, halfRows) - 0.5);
-    c = Math.round(half + dx * radLim);
-    r = Math.round(halfRows + dz * radLim);
-  } else {
-    const t = Math.min(half / Math.max(Math.abs(dx), 1e-6), halfRows / Math.max(Math.abs(dz), 1e-6));
-    c = Math.round(half + dx * t);
-    r = Math.round(halfRows + dz * t);
-  }
-  c = Math.min((grid[0]?.length ?? 1) - 1, Math.max(0, c));
-  r = Math.min(grid.length - 1, Math.max(0, r));
+  const far = Math.max(half, halfRows) * 4;
+  const [ex, ez] = clampToShape(dx * far, dz * far, half, halfRows, shape, 0.55);
+  const c = Math.min((grid[0]?.length ?? 1) - 1, Math.max(0, Math.round(half + ex)));
+  const r = Math.min(grid.length - 1, Math.max(0, Math.round(halfRows + ez)));
   grid[r][c] = [null, RADAR.aim];
 }
 
-export function stampPlayer(grid, half, player, mode = 2, halfRows = half, circular = false) {
+export function stampPlayer(grid, half, player, mode = 2, halfRows = half, shape = "circle") {
   if (mode <= 0) return;
   if (mode === 1) {
     if (grid[halfRows]?.[half]) grid[halfRows][half] = [null, GLYPH_CROSS];
   } else if (mode >= 3) {
-    stampEdgeAim(grid, half, player, halfRows, circular);
+    stampEdgeAim(grid, half, player, halfRows, shape);
   }
 }
 
@@ -388,14 +430,16 @@ export function projectionMode(cfg, giant = false, dimId = "") {
     (cfg?.mapZoom ?? 1) <= 2 ? "2.5D" : "2D";
 }
 
-function terrainFrame(dim, py, cols, rows, px, pz, z, raised, id) {
+function terrainFrame(dim, py, cols, rows, px, pz, z, raised, id, shape = "square") {
   const hc = cols >> 1, hr = rows >> 1;
+  const fhc = (cols - 1) / 2, fhr = (rows - 1) / 2;
   const nether = dim.id === "minecraft:nether";
   const kind = nether ? "floor:" + py : "surface:" + z;
   const key = ([x, wz]) => cacheKey(dim.id, x, wz);
+  const skip = shape === "square" ? null : (c, r) => !insideShape(c - fhc, r - fhr, fhc, fhr, shape);
   const job = samplePlane(id, dim, {
-    kind, key: [kind, cols, rows, px, pz, z].join("/"), cols, rows,
-    ttl: nether ? 40 : CACHE_TTL, refresh: 10,
+    kind, key: [kind, shape, cols, rows, px, pz, z].join("/"), cols, rows,
+    ttl: nether ? 60 : CACHE_TTL, refresh: 40, skip,
     position: (c, r) => [px + (c - hc) * z, pz + (r - hr) * z],
     lookup: nether ? null : pos => {
       const hit = surfaceCache.get(key(pos));
@@ -459,6 +503,20 @@ export function bearingText(px, pz, tx, tz) {
   return { dist, dir };
 }
 
+export function otherPlayersInDim(player) {
+  const out = [];
+  try {
+    const dimId = player.dimension?.id;
+    const all = typeof world.getAllPlayers === "function" ? world.getAllPlayers() : [];
+    for (const op of all) {
+      if (!op || op.id === player.id) continue;
+      if (op.dimension?.id !== dimId) continue;
+      out.push(op);
+    }
+  } catch {}
+  return out;
+}
+
 export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector = null) {
   const px = Math.floor(player.location.x);
   const py = Math.floor(player.location.y);
@@ -487,6 +545,15 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector 
         const b = bearingText(px, pz, wp.x, wp.z);
         if (b.dist < bestD) { bestD = b.dist; marker = `§b★ ${b.dist}m ${b.dir}`; }
       }
+      if (!marker) {
+        const others = otherPlayersInDim(player);
+        let nearP = null, nearPD = Infinity;
+        for (const op of others) {
+          const b = bearingText(px, pz, op.location.x, op.location.z);
+          if (b.dist < nearPD) { nearPD = b.dist; nearP = { name: String(op.name ?? "Player").slice(0, 12), ...b }; }
+        }
+        if (nearP) marker = `§b☺ ${nearP.name} ${nearP.dist}m ${nearP.dir}`;
+      }
       if (!marker && cfg?.mapSpawn) {
         try {
           const sp = player.getSpawnPoint();
@@ -503,23 +570,23 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector 
   return lines.join("\n");
 }
 
-function drawWaypoints(grid, player, cfg, hc, hr, circular, zoom, lifts, reserved) {
+function drawWaypoints(grid, player, cfg, hc, hr, shape, zoom, lifts, reserved) {
   const dim = player.dimension;
   const px = snap(player.location.x, zoom);
   const pz = snap(player.location.z, zoom);
   if (cfg.mapSpawn) {
     try {
       const sp = player.getSpawnPoint();
-      if (sp && sp.dimension?.id === dim.id) putMarker(grid, hc, hr, px, pz, sp.x, sp.z, GLYPH_SPAWN, true, circular, zoom, lifts, reserved);
+      if (sp && sp.dimension?.id === dim.id) putMarker(grid, hc, hr, px, pz, sp.x, sp.z, GLYPH_SPAWN, true, shape, zoom, lifts, reserved);
     } catch {}
   }
   const wp = getWaypoint(player);
   if (wp && wp.dim === dim.id) {
-    putMarker(grid, hc, hr, px, pz, wp.x, wp.z, GLYPH_WP, true, circular, zoom, lifts, reserved);
+    putMarker(grid, hc, hr, px, pz, wp.x, wp.z, GLYPH_WP, true, shape, zoom, lifts, reserved);
   }
   const death = getDeath(player);
   if (cfg.deathCoords && death && death.dim === dim.id && deathFresh(death)) {
-    putMarker(grid, hc, hr, px, pz, death.x, death.z, GLYPH_DEATH, true, circular, zoom, lifts, reserved);
+    putMarker(grid, hc, hr, px, pz, death.x, death.z, GLYPH_DEATH, true, shape, zoom, lifts, reserved);
   }
 }
 
@@ -536,38 +603,51 @@ export function renderMapHud(player, cfg, view, shape = "circle") {
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
   const zoom = Math.max(1, Math.min(4, Math.round(Number(cfg?.mapZoom) || 1)));
   const px = snap(player.location.x, zoom), pz = snap(player.location.z, zoom);
-  const circular = shape === "circle" && !view?.giant;
+  const activeShape = view?.giant ? "square" : resolveShape(shape);
 
   const projection = projectionMode(cfg, view?.giant, dim.id);
-  const { grid, lifts } = terrainFrame(dim, py, cols, rows, px, pz, zoom, projection === "2.5D", player.id);
+  const { grid, lifts } = terrainFrame(dim, py, cols, rows, px, pz, zoom, projection === "2.5D", player.id, activeShape);
   const reserved = {
     cells: new Set(),
     radius: (cfg.mapPointer ?? 2) >= 2 ? 2.6 : cfg.mapPointer === 1 ? 1 : 0,
   };
-  drawWaypoints(grid, player, cfg, hc, hr, circular, zoom, lifts, reserved);
-  stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, circular);
+  drawWaypoints(grid, player, cfg, hc, hr, activeShape, zoom, lifts, reserved);
+  stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape);
 
-  const mobs = nearbyMobs(player, Math.max(hc, hr) * zoom * 1.45);
+  const mobs = nearbyMobs(player, Math.max(Math.max(hc, hr) * zoom * 1.45, 64));
+  const seenIds = new Set(mobs.map((e) => e.id));
+  for (const op of otherPlayersInDim(player)) {
+    if (!seenIds.has(op.id)) { mobs.push(op); seenIds.add(op.id); }
+  }
   const hostiles = countHostiles(mobs);
   const entityStyle = cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1);
   if (entityStyle > 0) {
     drawMobIcons(grid, mobs, (e) => {
       const l = e.location;
-      if (Math.abs(l.y - py) > 24 + zoom * 4) return null;
+      const isPlayer = e.typeId === "minecraft:player";
+      if (!isPlayer && Math.abs(l.y - py) > 24 + zoom * 4) return null;
       const cx = (snap(l.x, zoom) - px) / zoom + hc;
       let cz = (snap(l.z, zoom) - pz) / zoom + hr;
-      cz -= lifts[cz]?.[cx] ?? 0;
-      return cx < -1 || cz < -1 || cx > cols + 1 || cz > rows + 1 ? null : [cx, cz];
-    }, { style: entityStyle, use2x2: cols >= 45 && rows >= 45, circular, reserved: reserved.cells, pointer: cfg.mapPointer ?? 2 });
+      const li = lifts[Math.round(cz)]?.[Math.round(cx)];
+      if (li != null) cz -= li;
+      return [cx, cz];
+    }, {
+      style: entityStyle,
+      use2x2: cols >= 45 && rows >= 45,
+      shape: activeShape,
+      edgeTrack: cfg.mapEdgeTrack !== false,
+      reserved: reserved.cells,
+      pointer: cfg.mapPointer ?? 2,
+    });
   }
 
-  if (circular) maskCircle(grid);
+  maskShape(grid, activeShape);
 
   return { gridText: gridToText(grid), hostiles, modeLabel: dimLabel(dim.id) + " " + projection, projection, detector: null };
 }
 
 export function renderTerrain(player, cfg, view) {
-  const { gridText } = renderMapHud(player, cfg, view, cfg?.mapShape === 1 ? "square" : "circle");
+  const { gridText } = renderMapHud(player, cfg, view, shapeName(cfg?.mapShape ?? 0));
   const px = Math.floor(player.location.x);
   const py = Math.floor(player.location.y);
   const pz = Math.floor(player.location.z);

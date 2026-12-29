@@ -1,5 +1,5 @@
 import { samplePlane, forgetPlane } from "./map_work.js";
-import { miniView, bearingText, stampPlayer, maskCircle, gridToText } from "./map.js";
+import { miniView, bearingText, stampPlayer, maskShape, insideShape, shapeName, otherPlayersInDim, gridToText } from "./map.js";
 import { nearbyMobs, drawMobIcons, countHostiles } from "./mobs.js";
 import { isPassThrough } from "./util.js";
 import { SONAR } from "./map_atlas.js";
@@ -212,13 +212,14 @@ export function renderSonarHud(player, cfg, tick, view, shape = "circle") {
   const pz = Math.floor(player.location.z);
   const { cols, rows } = view ?? miniView(cfg);
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
-  const circular = shape === "circle" && !view?.giant;
+  const activeShape = view?.giant ? "square" : (shape === true ? "circle" : shape === false ? "square" : shape);
 
   const full = cfg.sonarHazards !== false;
   const kind = "scanner:" + py + ":" + full;
+  const skip = activeShape === "square" ? null : (c, r) => !insideShape(c - hc, r - hr, hc, hr, activeShape);
   const job = samplePlane(player.id, dim, {
-    kind, key: [kind, cols, rows, px, pz].join("/"), cols, rows,
-    ttl: RESCAN, refresh: 10,
+    kind, key: [kind, activeShape, cols, rows, px, pz].join("/"), cols, rows,
+    ttl: RESCAN, refresh: 30, skip,
     position: (c, r) => [px + c - hc, pz + r - hr],
     read: (reader, x, z) => inspect(reader, x, py, z, full),
     retain: (cell, old) => {
@@ -237,7 +238,7 @@ export function renderSonarHud(player, cfg, tick, view, shape = "circle") {
   const raw = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => {
     const cell = job.cells[r * cols + c]?.value;
     if (!cell) return { k: UNK };
-    if (!circular || Math.hypot(c - hc, r - hr) <= Math.min(hc, hr) + 0.25) {
+    if (insideShape(c - hc, r - hr, hc, hr, activeShape)) {
       if (cell.pending) hits.push(...cell.pending);
       for (const h of cell.hits) if (h.y >= py + BELOW && h.y <= py + ABOVE) hits.push(h);
     }
@@ -273,26 +274,36 @@ export function renderSonarHud(player, cfg, tick, view, shape = "circle") {
   }
 
   mergeHits(grid, hazardMask, hits, py, cfg.oreArrows !== false, (h) => [h.z - pz + hr, h.x - px + hc]);
-  stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, circular);
-  const mobs = nearbyMobs(player, Math.max(hc, hr) * 1.45);
+  stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape);
+  const mobs = nearbyMobs(player, Math.max(Math.max(hc, hr) * 1.45, 64));
+  const seenIds = new Set(mobs.map((e) => e.id));
+  for (const op of otherPlayersInDim(player)) {
+    if (!seenIds.has(op.id)) { mobs.push(op); seenIds.add(op.id); }
+  }
   const hostiles = countHostiles(mobs);
   const entityStyle = cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1);
   if (entityStyle > 0) {
     drawMobIcons(grid, mobs, (e) => {
       const l = e.location;
-      if (Math.abs(l.y - py) > ABOVE + 1) return null;
-      const cx = Math.floor(l.x) - px + hc, cz = Math.floor(l.z) - pz + hr;
-      return cx < -1 || cz < -1 || cx > cols + 1 || cz > rows + 1 ? null : [cx, cz];
-    }, { style: entityStyle, use2x2: cols >= 45 && rows >= 45, circular, pointer: cfg.mapPointer ?? 2 });
+      const isPlayer = e.typeId === "minecraft:player";
+      if (!isPlayer && Math.abs(l.y - py) > ABOVE + 1) return null;
+      return [Math.floor(l.x) - px + hc, Math.floor(l.z) - pz + hr];
+    }, {
+      style: entityStyle,
+      use2x2: cols >= 45 && rows >= 45,
+      shape: activeShape,
+      edgeTrack: cfg.mapEdgeTrack !== false,
+      pointer: cfg.mapPointer ?? 2,
+    });
   }
 
-  if (circular) maskCircle(grid);
+  maskShape(grid, activeShape);
   const detector = pickDetector(hits, px, py, pz);
   return { gridText: gridToText(grid), hostiles, modeLabel: "§bScanner", detector };
 }
 
 export function renderSonar(player, cfg, tick, view) {
-  const { gridText } = renderSonarHud(player, cfg, tick, view, cfg?.mapShape === 1 ? "square" : "circle");
+  const { gridText } = renderSonarHud(player, cfg, tick, view, shapeName(cfg?.mapShape ?? 0));
   const px = Math.floor(player.location.x);
   const py = Math.floor(player.location.y);
   const pz = Math.floor(player.location.z);
@@ -307,11 +318,12 @@ export function renderLayer(player, cfg, y, view, label = "Layer", shape = "squa
   const pz = Math.floor(player.location.z);
   const { cols, rows } = view ?? miniView(cfg);
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
-  const circular = shape === "circle" && !view?.giant;
+  const activeShape = view?.giant ? "square" : (shape === true ? "circle" : shape === false ? "square" : shape);
 
   const kind = "layer:" + y;
+  const skip = activeShape === "square" ? null : (c, r) => !insideShape(c - hc, r - hr, hc, hr, activeShape);
   const job = samplePlane(player.id, dim, {
-    kind, key: [kind, cols, rows, px, pz].join("/"), cols, rows, ttl: 30, refresh: 10,
+    kind, key: [kind, activeShape, cols, rows, px, pz].join("/"), cols, rows, ttl: 30, refresh: 30, skip,
     position: (c, r) => [px + c - hc, pz + r - hr],
     read: (reader, x, z) => {
       const found = [];
@@ -343,8 +355,8 @@ export function renderLayer(player, cfg, y, view, label = "Layer", shape = "squa
     }
     grid.push(row);
   }
-  if (label !== "Ping" || y === py || y === py + 1) stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, circular);
-  if (circular) maskCircle(grid);
+  if (label !== "Ping" || y === py || y === py + 1) stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape);
+  maskShape(grid, activeShape);
   return gridToText(grid);
 }
 

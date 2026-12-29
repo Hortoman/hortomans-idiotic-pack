@@ -72,6 +72,7 @@ export function advancePlane(id) {
     }
     const i = dirty ? job.dirty.pop() : job.order[job.cursor++];
     const pos = job.positions[i];
+    if (job.skip && job.skip(i % job.cols, Math.floor(i / job.cols))) continue;
     let cell = job.cells[i];
     if (dirty || !job.pass) {
       if (!dirty && cell && tick - cell.tick < (cell.value == null ? 12 : job.ttl)) continue;
@@ -89,12 +90,16 @@ export function advancePlane(id) {
 }
 
 export function samplePlane(id, dim, spec) {
-  const { key, kind, cols, rows, position, lookup } = spec;
+  const { key, kind, cols, rows, position, lookup, skip } = spec;
+  const makeOrder = () => {
+    const base = order(cols, rows);
+    return skip ? base.filter((i) => !skip(i % cols, Math.floor(i / cols))) : base;
+  };
   const prev = jobs.get(id);
   if (prev?.key === key && prev.dim.id === dim.id) {
     // Reuse the spatial index and cell storage for stationary refreshes.
     if (prev.done && system.currentTick - prev.finished >= spec.refresh) {
-      Object.assign(prev, spec, { cursor: 0, pass: 0, done: false });
+      Object.assign(prev, spec, { order: makeOrder(), cursor: 0, pass: 0, done: false });
     }
   } else {
     const positions = [], cells = [], columns = new Map(), index = new Map();
@@ -105,13 +110,17 @@ export function samplePlane(id, dim, spec) {
       const loc = pos.length === 2 ? column : column + "," + pos[2];
       const i = positions.length;
       positions.push(pos);
+      if (skip && skip(c, r)) {
+        cells.push(undefined);
+        continue;
+      }
       if (!columns.has(column)) columns.set(column, []);
       columns.get(column).push(i);
       index.set(loc, i);
       const prior = reuse ? prev.cells[prev.index.get(loc)] : undefined;
       cells.push(prior ?? lookup?.(pos));
     }
-    jobs.set(id, { ...spec, dim, positions, cells, columns, index, order: order(cols, rows),
+    jobs.set(id, { ...spec, dim, positions, cells, columns, index, order: makeOrder(),
       cursor: 0, pass: 0, dirty: [], done: false });
   }
   advancePlane(id);

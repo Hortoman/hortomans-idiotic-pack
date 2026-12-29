@@ -34,7 +34,7 @@ export function paintRelief(samples, zoom, raised) {
     const west = samples[r][Math.max(0, c - 1)] ?? s;
     const dn = s.y - north.y, dw = s.y - west.y;
     let shade = dn <= -2 || dw <= -2 || dn + dw <= -2 ? 3 :
-      dn >= 2 || dw >= 2 || dn + dw > 0 ? 0 : dn + dw < 0 ? 2 : 1;
+      dn >= 2 || dw >= 2 || dn + dw >= 2 ? 0 : dn + dw < 0 ? 2 : 1;
     // Cast along the light vector, not along entire rows/columns.
     for (let k = 1; k <= 3 && k <= c && k <= r; k++) {
       const caster = samples[r - k][c - k];

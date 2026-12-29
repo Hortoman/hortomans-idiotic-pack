@@ -13,6 +13,8 @@ import { getRecentWarnings, warnOnce } from "./util.js";
 export const PACK_VERSION = "2.58.0";
 const MAX_JSON = 3800;
 const CHAT_CHUNK = 180;
+const SHAPE_LABELS = ["Round", "Hex", "Square"];
+const FRAME_LABELS = ["White HUD", "Iron & Brass", "Tactical Cyan", "Borderless"];
 
 export function collectPackDiag(player) {
   const cfg = player ? getCfg(player) : {};
@@ -39,7 +41,10 @@ export function collectPackDiag(player) {
     hud: {
       minimap: !!cfg.minimap,
       corner: cfg.mapCorner ?? 1,
-      shape: cfg.mapShape ?? 0,
+      shape: SHAPE_LABELS[cfg.mapShape ?? 0] ?? "Round",
+      frameStyle: FRAME_LABELS[cfg.mapFrameStyle ?? 0] ?? "White HUD",
+      edgeTrack: cfg.mapEdgeTrack !== false,
+      compass: cfg.mapCompass !== false,
       size: cfg.mapSize ?? 0,
       zoom: cfg.mapZoom ?? 1,
       projection: !cfg.minimap && !cfg.giantMap ? "Off" : live?.projection && live.projection !== "Off" ? live.projection :
@@ -92,14 +97,14 @@ export function formatPackDiagSummary(player) {
   const z = d.zoo ?? {};
   const lines = [
     `§f§lPack:§r §7v${d.pack}  ·  ${d.player.dim} (${d.player.x}, ${d.player.y}, ${d.player.z})`,
-    `§f§lHUD:§r ${h.minimap ? "§aON" : "§cOFF"} §7c=${h.corner} sh=${h.shape} sz=${h.size} z=${h.zoom}x ${h.projection} cache=${h.cache} · ${h.live?.prefix ?? "none"} · Idiot=${h.idiotOn ? h.idiotScore : "off"}`,
+    `§f§lHUD:§r ${h.minimap ? "§aON" : "§cOFF"} §7c=${h.corner} sh=${h.shape} fr=${h.frameStyle} sz=${h.size} z=${h.zoom}x ${h.projection} cache=${h.cache} · ${h.live?.prefix ?? "none"} · Idiot=${h.idiotOn ? h.idiotScore : "off"}`,
     `§f§lSpawns:§r ${s.enabled ? "§aON" : "§cOFF"} §7${s.rateName} · wild=${s.wild} prot=${s.prot} vanilla=${s.vanillaAnimals}`,
     `§7+allow=${s.stats.allowed} -block=${s.stats.blocked} +assist=${s.stats.assisted} clr=${s.stats.cleared}${s.stats.lastErr ? ` · err=${s.stats.lastErr.slice(0, 40)}` : ""}`,
     `§f§lZoo:§r ${z.ok === true ? "§aOK" : z.ok === false ? "§cFAIL" : "§7NONE"} §7(${z.stage ?? "none"})`,
     `§f§lWarnings:§r §7${d.warns.length}`,
   ];
   for (const [tag, msg] of d.warns.slice(-3)) {
-    lines.push(`§8- [${tag}]§r §7${msg.slice(0, 72)}`);
+    lines.push(`§7- [${tag}] ${msg.slice(0, 72)}`);
   }
   return lines.join("\n");
 }
@@ -133,11 +138,11 @@ export function showPackDiagnostics(player, onBack, runProbeFn) {
   const f = new ActionFormData()
     .title("Pack Diagnostics")
     .body(formatPackDiagSummary(player))
-    .button("§lCopy Full Pack JSON§r\n§8HUD, spawns, zoo & warnings (up to 4096 chars)", "textures/ui/menu/json")
-    .button("§lSend Pack JSON to Chat§r\n§8Numbered lines for copy or screenshot", "textures/ui/menu/diag")
-    .button("§lTest Overworld Spawn Roll§r\n§8Forces one habitat-matched ambient spawn check", "textures/ui/menu/mobs")
-    .button("§lRun 5s Zoo Probe§r\n§8Tests dimension, tickingarea & chunk load", "textures/ui/menu/probe")
-    .button("§lBack", "textures/ui/menu/back");
+    .button("§f§lCopy Full Pack JSON§r\n§7HUD, spawns, zoo & warnings (up to 4096 chars)", "textures/ui/menu/json")
+    .button("§f§lSend Pack JSON to Chat§r\n§7Numbered lines for copy or screenshot", "textures/ui/menu/diag")
+    .button("§f§lTest Overworld Spawn Roll§r\n§7Forces one habitat-matched ambient spawn check", "textures/ui/menu/mobs")
+    .button("§f§lRun 5s Zoo Probe§r\n§7Tests dimension, tickingarea & chunk load", "textures/ui/menu/probe")
+    .button("§f§lBack", "textures/ui/menu/back");
 
   f.show(player).then((res) => {
     if (res.canceled) { onBack?.(); return; }

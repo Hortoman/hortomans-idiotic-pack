@@ -1,6 +1,8 @@
 // Mob sprites (for side map) and true-color E2 radar archetypes (for HUD minimap / scanner).
 // Keep bodyOf / spriteOf / nearbyMobs / drawMobs intact for sidemap.js.
+import { system } from "@minecraft/server";
 import { RADAR } from "./map_atlas.js";
+import { insideShape, clampToShape } from "./map.js";
 
 const BODIES = [
   [/^(chicken|rabbit|bat|silverfish|endermite|bee|parrot|cat|ocelot|fox|tadpole|cod|salmon|tropicalfish|pufferfish|axolotl|frog|allay|cave_spider|magma_cube|slime|vex|turtle|armadillo)$/, 1, 1, 1],
@@ -25,9 +27,20 @@ const ARTHROPOD = /(spider|cave_spider|silverfish|endermite|scorpion|amblypygid|
 const SKELETON = /(skeleton|stray|bogged|wither_skeleton)/;
 const VILLAGER = /(villager|wandering_trader)/;
 
+const hostileCache = new Map();
+const nearbyCache = new Map();
+
 function hostile(e) {
-  try { return !!e.getComponent("minecraft:type_family")?.hasTypeFamily("monster"); } catch { return false; }
+  const id = e?.typeId;
+  if (id === "minecraft:player") return false;
+  if (id && hostileCache.has(id)) return hostileCache.get(id);
+  let res = false;
+  try { res = !!e.getComponent("minecraft:type_family")?.hasTypeFamily("monster"); } catch { res = false; }
+  if (id) hostileCache.set(id, res);
+  return res;
 }
+
+export function mobsForget(id) { nearbyCache.delete(id); }
 
 export function countHostiles(mobs) {
   let n = 0;
@@ -67,7 +80,14 @@ export function spriteOf(e, view = "top") {
   return alongX(e) ? { w: L, h: W, col } : { w: W, h: L, col };
 }
 
-export function nearbyMobs(player, range, max = 80) {
+export function nearbyMobs(player, range, max = 48) {
+  const dimId = player?.dimension?.id ?? "";
+  const tick = system?.currentTick ?? 0;
+  const hit = nearbyCache.get(player.id);
+  // Reuse for up to 2 ticks on strictly advancing game ticks (never return stale data on same-tick tests).
+  if (hit && hit.dim === dimId && Math.abs(hit.range - range) <= 4 && tick > hit.tick && tick - hit.tick < 3) {
+    return hit.list;
+  }
   const out = [];
   try {
     for (const e of player.dimension.getEntities({ location: player.location, maxDistance: range })) {
@@ -77,6 +97,7 @@ export function nearbyMobs(player, range, max = 80) {
       if (out.length >= max) break;
     }
   } catch {}
+  nearbyCache.set(player.id, { dim: dimId, range, tick, list: out });
   return out;
 }
 
@@ -126,6 +147,8 @@ function dotGlyphFor(cls) {
 
 /**
  * Draws pre-colored E2 radar archetype icons (zero § codes) onto `grid`.
+ * Supports unified shape masking ("circle" | "hex" | "square") and rim-clamped
+ * edge tracking for off-screen players, bosses, and up to 4 nearest hostiles.
  * - style 0: off
  * - style 1: Archetype Icons (2x2 Boss/Megafauna emblems on >=45x45, 1x1 archetypes otherwise)
  * - style 2: Clean 1x1 dots
@@ -135,19 +158,25 @@ export function drawMobIcons(grid, mobs, place, opts = {}) {
   if (style === 0) return;
   const rows = grid.length, cols = grid[0]?.length ?? 0;
   const hc = (cols - 1) / 2, hr = (rows - 1) / 2;
-  const rLim = Math.max(0.5, Math.min(hc, hr) + 0.25);
-  const r2 = rLim * rLim;
-  const inside = (r, c) => !opts.circular || ((c - hc) ** 2 + (r - hr) ** 2) <= r2;
+  const shape = opts.shape ?? (opts.circular ? "circle" : "square");
+  const edgeTrack = opts.edgeTrack !== false;
+  const inside = (r, c) => insideShape(c - hc, r - hr, hc, hr, shape);
   const allow2x2 = style === 1 && !!opts.use2x2 && cols >= 45 && rows >= 45;
 
   const list = [];
+  const offscreen = [];
   for (const e of mobs) {
     const p = place(e);
     if (!p) continue;
     const evil = hostile(e);
     const cls = radarClassOf(e.typeId, evil);
-    const d2 = (p[0] - hc) ** 2 + (p[1] - hr) ** 2;
-    list.push({ cls, cx: p[0], cy: p[1], d2 });
+    const dx = p[0] - hc, dy = p[1] - hr;
+    const d2 = dx * dx + dy * dy;
+    if (insideShape(dx, dy, hc, hr, shape)) {
+      list.push({ cls, cx: p[0], cy: p[1], d2 });
+    } else if (edgeTrack && (cls.kind === "player" || cls.kind === "boss" || evil)) {
+      offscreen.push({ cls, dx, dy, d2 });
+    }
   }
 
   // Reserve complete footprints, highest priority first. Never tear an emblem
@@ -175,5 +204,23 @@ export function drawMobIcons(grid, mobs, place, opts = {}) {
       put(top + 1, left, RADAR[`${pfx}_bl`]);
       put(top + 1, left + 1, RADAR[`${pfx}_br`]);
     } else put(r, c, style === 2 ? dotGlyphFor(m.cls) : m.cls.glyph);
+  }
+
+  // Edge-clamped rim indicators: all off-screen players, all bosses, and up to 4 closest hostiles.
+  if (edgeTrack && offscreen.length) {
+    const rank = (k) => (k === "player" ? 3 : k === "boss" ? 2 : 1);
+    offscreen.sort((a, b) => rank(b.cls.kind) - rank(a.cls.kind) || a.d2 - b.d2);
+    let threatCount = 0;
+    for (const m of offscreen) {
+      const rnk = rank(m.cls.kind);
+      if (rnk === 1 && threatCount >= 4) continue;
+      const [ex, ez] = clampToShape(m.dx, m.dy, hc, hr, shape, 0.55);
+      const c = Math.min(cols - 1, Math.max(0, Math.round(hc + ex)));
+      const r = Math.min(rows - 1, Math.max(0, Math.round(hr + ez)));
+      if (!free(r, c)) continue;
+      const glyph = rnk === 3 ? RADAR.player_edge : rnk === 2 ? RADAR.boss : RADAR.threat_edge;
+      put(r, c, glyph);
+      if (rnk === 1) threatCount++;
+    }
   }
 }

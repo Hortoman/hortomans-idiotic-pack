@@ -75,12 +75,12 @@ MATERIALS = [
 ]
 assert len(MATERIALS) == 42, f"Expected 42 materials, got {len(MATERIALS)}"
 
-# 4 cartographic elevation shades with warm-sun / cool-shadow shifts & edge bevels
+# 4 cartographic elevation shades with warm-sun / cool-shadow shifts (zero harsh 1px tile-grid borders on sun!)
 SHADE_CFG = (
-    (1.22, (10, 7, -3),  "sun"),     # 0: sunlit rise / ridge (+22% warm + 1px bright top-left bevel)
-    (1.00, (0, 0, 0),    "flat"),    # 1: flat plateau
-    (0.80, (-8, -4, 6),  "shade"),   # 2: gentle cool shadow
-    (0.62, (-12, -8, 10), "cliff"),  # 3: steep cliff drop (-38% cool + 2px dark top/left contour)
+    (1.24, (12, 8, -4),   "sun"),    # 0: sunlit rise / ridge (+24% warm, smooth organic surface)
+    (1.00, (0, 0, 0),     "flat"),   # 1: flat plateau
+    (0.80, (-8, -4, 6),   "shade"),  # 2: gentle cool shadow
+    (0.62, (-12, -8, 10), "cliff"),  # 3: steep cliff drop (-38% cool + subtle top contour only)
 )
 
 
@@ -149,10 +149,8 @@ def make_material_tile(rgb, delta, pattern, seed, mode="flat") -> Image.Image:
             else:  # smooth
                 d = (h - 0.5) * delta
             r, g, b = clamp_rgb(rgb[0] + d, rgb[1] + d, rgb[2] + d)
-            if mode == "sun" and (y == 0 or x == 0):
-                r, g, b = clamp_rgb(r + 28, g + 26, b + 16)
-            elif mode == "cliff" and (y <= 1 or x == 0):
-                r, g, b = clamp_rgb(r * 0.55, g * 0.58, b * 0.66)
+            if mode == "cliff" and y <= 1:
+                r, g, b = clamp_rgb(r * 0.56, g * 0.60, b * 0.68)
             px[x, y] = (r, g, b, 255)
     return im
 
@@ -266,6 +264,23 @@ def make_radar_tiles():
     d.ellipse([1, 4, 8, 11], fill=(218, 224, 234, 255))
     d.point((3, 5), fill=WHITE)
     tiles["neutral"] = im
+
+    # player_edge: vivid electric-cyan rim chevron/diamond with white core (off-screen players)
+    im, d = new_cell()
+    d.polygon([(4, 0), (9, 7), (4, 15), (0, 7)], fill=OUTLINE)
+    d.polygon([(4, 2), (8, 7), (4, 13), (1, 7)], fill=WHITE)
+    d.polygon([(4, 4), (7, 7), (4, 11), (2, 7)], fill=(28, 224, 255, 255))
+    d.point((4, 7), fill=WHITE)
+    tiles["player_edge"] = im
+
+    # threat_edge: vivid crimson-orange warning beacon with white core (off-screen bosses / threats)
+    im, d = new_cell()
+    d.polygon([(4, 0), (9, 7), (4, 15), (0, 7)], fill=OUTLINE)
+    d.polygon([(4, 2), (8, 7), (4, 13), (1, 7)], fill=(255, 198, 56, 255))
+    d.polygon([(4, 4), (7, 7), (4, 11), (2, 7)], fill=(238, 34, 42, 255))
+    d.rectangle([4, 5, 4, 8], fill=WHITE)
+    d.point((4, 10), fill=WHITE)
+    tiles["threat_edge"] = im
 
     # 2x2 boss crest (crowned crimson/gold)
     def draw_boss2(d):
@@ -445,20 +460,25 @@ def build_atlas_and_js():
             cur += 1
     assert cur == 0xE2A8, f"Expected 0xE2A8 after terrain, got {hex(cur)}"
 
-    # 2. 8-step Overworld Water Depth Ramp (0xE2A8..0xE2AF)
+    # 2. 8-step Overworld Water Depth Ramp (0xE2A8..0xE2AF) — crisp shallow turquoise foam -> abyssal sapphire
     ow_water_rgbs = [
-        (112, 216, 248),
-        (88, 188, 240),
-        (68, 158, 228),
-        (52, 130, 212),
-        (40, 104, 192),
-        (30, 82, 170),
-        (22, 62, 142),
-        (14, 42, 114),
+        (124, 228, 248),
+        (92, 196, 242),
+        (68, 162, 232),
+        (50, 132, 214),
+        (38, 104, 192),
+        (28, 80, 168),
+        (20, 58, 140),
+        (14, 40, 112),
     ]
     water_tiles = []
     for i, rgb in enumerate(ow_water_rgbs):
-        put_tile(atlas, cur, make_material_tile(rgb, 10, "wave", 810 + i))
+        wt = make_material_tile(rgb, 10 if i > 0 else 8, "wave", 810 + i)
+        if i == 0:
+            wd = ImageDraw.Draw(wt)
+            for fx, fy in ((1, 2), (2, 2), (6, 9), (7, 9), (4, 13)):
+                wd.point((fx, fy), fill=(214, 248, 255, 255))
+        put_tile(atlas, cur, wt)
         water_tiles.append(cur)
         cur += 1
     assert cur == 0xE2B0
@@ -529,31 +549,68 @@ def build_atlas_and_js():
     put_tile(atlas, cur, r_tiles["neutral"])
     radar["neutral"] = cur
     cur += 1
-    # Stable append-only allocation. Each material family gets a lit upper
-    # course and a darker footing; a quiet half-rim seals diagonal cave corners.
+    # Stable append-only allocation. Each material family gets rich distinct pixel craft:
+    # grass overhangs on earth, dappled foliage on canopy, masonry strata on rock/brick/pale, warm cottage windows on timber.
     faces = {}
     for family, rgb, pattern in (
-        ("rock", (100, 102, 117), "brick"), ("earth", (131, 84, 47), "noise"),
-        ("timber", (196, 132, 72), "plank"), ("brick", (153, 72, 50), "brick"),
-        ("pale", (193, 174, 135), "noise"), ("canopy", (37, 79, 45), "leaf"),
+        ("rock", (102, 106, 120), "brick"), ("earth", (134, 88, 50), "noise"),
+        ("timber", (196, 134, 72), "plank"), ("brick", (158, 76, 52), "brick"),
+        ("pale", (202, 182, 142), "noise"), ("canopy", (38, 86, 46), "leaf"),
     ):
         faces[family] = [cur, cur + 1]
         for course in range(2):
             color = tint_rgb(rgb, 1.0 if not course else 0.72)
-            tile = make_material_tile(color, 18, pattern, cur)
+            tile = make_material_tile(color, 16, pattern, cur)
             d = ImageDraw.Draw(tile)
-            d.line((0, 0, 9, 0), fill=(*tint_rgb(color, 1.2), 255))
-            d.line((0, 14, 9, 14), fill=(*tint_rgb(color, 0.6), 255), width=2)
-            if family == "timber":
+            if family == "earth":
+                if course == 0:
+                    # Lush grassy overhang lip dripping onto warm stratified soil
+                    d.rectangle((0, 0, 9, 2), fill=(92, 168, 56, 255))
+                    for gx in (1, 2, 5, 6, 8):
+                        d.point((gx, 3), fill=(72, 138, 44, 255))
+                    d.line((0, 4, 9, 4), fill=(74, 48, 28, 255))
+                    d.line((0, 9, 9, 9), fill=(104, 68, 38, 255))
+                else:
+                    d.line((0, 0, 9, 0), fill=(96, 62, 34, 255))
+                    d.line((0, 14, 9, 15), fill=(58, 36, 20, 255))
+            elif family == "canopy":
+                for bx, by in ((1, 2), (6, 4), (2, 9), (7, 11)):
+                    d.rectangle((bx, by, bx + 1, by + 1), fill=(*tint_rgb(color, 1.32 if not course else 1.12), 255))
+                for bx, by in ((4, 6), (0, 13), (8, 13)):
+                    d.rectangle((bx, by, bx + 1, by + 1), fill=(*tint_rgb(color, 0.58), 255))
+            elif family == "pale":
+                d.line((0, 0, 9, 0), fill=(*tint_rgb(color, 1.18), 255))
+                d.line((0, 5, 9, 5), fill=(*tint_rgb(color, 0.86), 255))
+                d.line((0, 10, 9, 10), fill=(*tint_rgb(color, 0.78), 255))
+                d.line((0, 14, 9, 15), fill=(*tint_rgb(color, 0.62), 255))
+            elif family == "brick":
+                d.line((0, 0, 9, 0), fill=(*tint_rgb(color, 1.16), 255))
+                d.line((0, 6, 9, 6), fill=(196, 112, 68, 255) if not course else (128, 62, 42, 255))
+                d.line((0, 12, 9, 12), fill=(116, 48, 36, 255))
+                d.line((0, 14, 9, 15), fill=(*tint_rgb(color, 0.58), 255))
+            elif family == "timber":
+                d.line((0, 0, 9, 0), fill=(*tint_rgb(color, 1.2), 255))
                 d.rectangle((0, 0, 1, 15), fill=(84, 47, 33, 255))
-                d.rectangle((4, 4, 7, 9), fill=(69, 42, 30, 255))
-                d.rectangle((5, 5, 6, 8), fill=(252, 205, 103, 255))
+                d.rectangle((8, 0, 9, 15), fill=(84, 47, 33, 255))
+                if course == 0:
+                    d.rectangle((3, 4, 6, 9), fill=(69, 42, 30, 255))
+                    d.rectangle((4, 5, 5, 8), fill=(252, 208, 106, 255))
+                else:
+                    d.line((0, 14, 9, 15), fill=(62, 34, 22, 255))
+            else:  # rock
+                d.line((0, 0, 9, 0), fill=(*tint_rgb(color, 1.22), 255))
+                d.line((0, 7, 9, 7), fill=(*tint_rgb(color, 0.72), 255))
+                d.line((0, 14, 9, 15), fill=(*tint_rgb(color, 0.56), 255))
             put_tile(atlas, cur, tile)
             cur += 1
     sonar["wall_corner"] = cur
     put_tile(atlas, cur, make_material_tile((59, 90, 106), 8, "noise", 711))
     cur += 1
-    assert cur == 0xE2FB and cur <= 0xE300, f"Unexpected next slot: {hex(cur)}"
+    for ek in ("player_edge", "threat_edge"):
+        put_tile(atlas, cur, r_tiles[ek])
+        radar[ek] = cur
+        cur += 1
+    assert cur == 0xE2FD and cur <= 0xE300, f"Unexpected next slot: {hex(cur)}"
     assert all(atlas.getpixel((x, y))[3] == 0 for x in range(256) for y in range(256) if x % 16 >= 10)
 
     # Save glyph_E2.png
@@ -601,48 +658,212 @@ def build_atlas_and_js():
     return atlas, mat_base, water_tiles, radar, sonar, sonar_ores, sonar_water
 
 
+def _hex_points(cx, cy, r):
+    return [(cx + r * math.cos(math.radians(60 * k)), cy + r * math.sin(math.radians(60 * k))) for k in range(6)]
+
+
+def _in_hex(x, y, cx, cy, r):
+    dx, dy = abs(x - cx), abs(y - cy)
+    return dy <= r * 0.8660254 and (dx + dy / 1.7320508) <= r
+
+
 def build_frames_and_arrows():
+    """Generate exact-geometry frames aligned to inner opening ratio 68/76=0.895
+    across 3 shapes (circ, hex, sq) + huge (256x166) and 3 styles (white, brass, cyan),
+    matching translucent dark backdrops, and crisp 16-direction white-outlined crimson arrows.
+    """
     ui = RP / "textures" / "ui"
     ui.mkdir(parents=True, exist_ok=True)
+    S2 = 256  # 2x supersample for 128x128 square/circ/hex frames
+    CX2 = CY2 = 127.5
+    R_IN2 = 114.0  # 57/64 = 0.890625 ~ exact 68/76 opening!
+    R_OUT2 = 125.0
 
-    # Thin metallic circular ring (128x128, drawn at 2x then downsampled cleanly; r=55..63)
-    circ2 = Image.new("RGBA", (256, 256), TRANS)
-    cd = ImageDraw.Draw(circ2)
-    cd.ellipse([2, 2, 253, 253], outline=(16, 18, 22, 255), width=6)
-    cd.ellipse([6, 6, 249, 249], outline=(126, 134, 146, 255), width=8)
-    cd.arc([6, 6, 249, 249], start=200, end=325, fill=(224, 232, 242, 255), width=4)
-    cd.arc([6, 6, 249, 249], start=20, end=145, fill=(58, 64, 74, 255), width=4)
-    cd.ellipse([14, 14, 241, 241], outline=(14, 16, 20, 255), width=4)
-    circ2.resize((128, 128), Image.LANCZOS).save(ui / "qol_map_frame_circ.png")
+    # --- 1. Backdrops (strictly clipped inside the inner opening so zero bleed in Borderless mode)
+    bg_circ = Image.new("RGBA", (S2, S2), TRANS)
+    ImageDraw.Draw(bg_circ).ellipse([CX2 - R_IN2, CY2 - R_IN2, CX2 + R_IN2, CY2 + R_IN2], fill=(12, 16, 22, 178))
+    bg_circ.resize((128, 128), Image.LANCZOS).save(ui / "qol_map_bg_circ.png")
 
-    # Crisp 4px beveled square metallic frame (128x128)
-    sq = Image.new("RGBA", (128, 128), TRANS)
-    sd = ImageDraw.Draw(sq)
-    sd.rectangle([0, 0, 127, 127], outline=(14, 16, 20, 255), width=2)
-    sd.rectangle([1, 1, 126, 126], outline=(128, 136, 148, 255), width=3)
-    sd.line([(1, 1), (126, 1)], fill=(224, 230, 238, 255), width=1)
-    sd.line([(1, 1), (1, 126)], fill=(224, 230, 238, 255), width=1)
-    sd.line([(1, 126), (126, 126)], fill=(58, 64, 72, 255), width=1)
-    sd.line([(126, 1), (126, 126)], fill=(58, 64, 72, 255), width=1)
-    sd.rectangle([4, 4, 123, 123], outline=(14, 16, 20, 255), width=1)
-    sq.save(ui / "qol_map_frame_sq.png")
-
-    # Dark translucent backings
-    bg_circ = Image.new("RGBA", (128, 128), TRANS)
-    ImageDraw.Draw(bg_circ).ellipse([8, 8, 119, 119], fill=(12, 16, 22, 210))
-    bg_circ.save(ui / "qol_map_bg_circ.png")
+    bg_hex = Image.new("RGBA", (S2, S2), TRANS)
+    ImageDraw.Draw(bg_hex).polygon(_hex_points(CX2, CY2, R_IN2), fill=(12, 16, 22, 178))
+    bg_hex.resize((128, 128), Image.LANCZOS).save(ui / "qol_map_bg_hex.png")
 
     bg_sq = Image.new("RGBA", (128, 128), TRANS)
-    ImageDraw.Draw(bg_sq).rectangle([4, 4, 123, 123], fill=(12, 16, 22, 210))
+    ImageDraw.Draw(bg_sq).rectangle([7, 7, 120, 120], fill=(12, 16, 22, 178))
     bg_sq.save(ui / "qol_map_bg_sq.png")
 
-    # Bolder white-outlined crimson player arrow (32x32, 16 rotations)
+    bg_huge = Image.new("RGBA", (256, 166), TRANS)
+    ImageDraw.Draw(bg_huge).rectangle([9, 9, 246, 156], fill=(12, 16, 22, 185))
+    bg_huge.save(ui / "qol_map_bg_huge.png")
+
+    # --- 2. Style 0: Clean White HUD (minimal non-textured 2px white line + 1px dark outer shadow)
+    def save_white():
+        c = Image.new("RGBA", (S2, S2), TRANS)
+        d = ImageDraw.Draw(c)
+        d.ellipse([CX2 - R_IN2 - 6, CY2 - R_IN2 - 6, CX2 + R_IN2 + 6, CY2 + R_IN2 + 6], outline=(14, 18, 24, 215), width=6)
+        d.ellipse([CX2 - R_IN2 - 3, CY2 - R_IN2 - 3, CX2 + R_IN2 + 3, CY2 + R_IN2 + 3], outline=(248, 250, 252, 255), width=4)
+        c.resize((128, 128), Image.LANCZOS).save(ui / "qol_map_frame_circ_white.png")
+
+        h = Image.new("RGBA", (S2, S2), TRANS)
+        hd = ImageDraw.Draw(h)
+        hd.polygon(_hex_points(CX2, CY2, R_IN2 + 6), outline=(14, 18, 24, 215), width=6)
+        hd.polygon(_hex_points(CX2, CY2, R_IN2 + 2.5), outline=(248, 250, 252, 255), width=4)
+        h.resize((128, 128), Image.LANCZOS).save(ui / "qol_map_frame_hex_white.png")
+
+        s = Image.new("RGBA", (128, 128), TRANS)
+        sd = ImageDraw.Draw(s)
+        sd.rectangle([4, 4, 123, 123], outline=(14, 18, 24, 215), width=2)
+        sd.rectangle([5, 5, 122, 122], outline=(248, 250, 252, 255), width=2)
+        s.save(ui / "qol_map_frame_sq_white.png")
+
+        hg = Image.new("RGBA", (256, 166), TRANS)
+        hgd = ImageDraw.Draw(hg)
+        hgd.rectangle([6, 6, 249, 159], outline=(14, 18, 24, 215), width=2)
+        hgd.rectangle([7, 7, 248, 158], outline=(248, 250, 252, 255), width=2)
+        hg.save(ui / "qol_map_frame_huge_white.png")
+
+    # --- 3. Style 1: Forged Iron & Brass (cohesive brushed metallic bezels + rivets + lugs)
+    def brass_tone(x, y, cx, cy, base_iron=(92, 98, 110), gold=(206, 164, 86)):
+        ang = math.atan2(y - cy, x - cx)
+        # Warm lit upper-left, cool slate lower-right
+        lit = 0.5 - 0.5 * math.cos(ang + 2.35)
+        n = (_hash(int(x), int(y), 919) - 0.5) * 18
+        mix = 0.15 + 0.55 * lit
+        r = base_iron[0] * (1 - mix) + gold[0] * mix + n
+        g = base_iron[1] * (1 - mix) + gold[1] * mix + n
+        b = base_iron[2] * (1 - mix) + gold[2] * mix + n
+        return (*clamp_rgb(r, g, b), 255)
+
+    def draw_rivet(d, x, y, rad=4):
+        d.ellipse([x - rad, y - rad, x + rad, y + rad], fill=(38, 34, 30, 255))
+        d.ellipse([x - rad + 1, y - rad + 1, x + rad - 1, y + rad - 1], fill=(224, 188, 108, 255))
+        d.point((x - 1, y - 1), fill=(255, 246, 206, 255))
+
+    def save_brass():
+        c = Image.new("RGBA", (S2, S2), TRANS)
+        px = c.load()
+        for y in range(S2):
+            for x in range(S2):
+                dist = math.hypot(x - CX2, y - CY2)
+                if R_IN2 <= dist <= R_OUT2:
+                    if dist < R_IN2 + 2.5 or dist > R_OUT2 - 2.5:
+                        px[x, y] = (18, 20, 26, 255)
+                    else:
+                        px[x, y] = brass_tone(x, y, CX2, CY2)
+        cd = ImageDraw.Draw(c)
+        for lx, ly in ((CX2, 8), (CX2, S2 - 8), (8, CY2), (S2 - 8, CY2)):
+            cd.rounded_rectangle([lx - 10, ly - 8, lx + 10, ly + 8], radius=3, fill=(84, 86, 98, 255), outline=(18, 20, 26, 255), width=2)
+        for deg in (45, 135, 225, 315):
+            rad = math.radians(deg)
+            draw_rivet(cd, int(CX2 + math.cos(rad) * 119.5), int(CY2 + math.sin(rad) * 119.5), 4)
+        c128 = c.resize((128, 128), Image.LANCZOS)
+        c128.save(ui / "qol_map_frame_circ_brass.png")
+        c128.save(ui / "qol_map_frame_circ.png")
+
+        h = Image.new("RGBA", (S2, S2), TRANS)
+        hpx = h.load()
+        for y in range(S2):
+            for x in range(S2):
+                in_out = _in_hex(x, y, CX2, CY2, R_OUT2)
+                in_in = _in_hex(x, y, CX2, CY2, R_IN2)
+                if in_out and not in_in:
+                    on_edge = not _in_hex(x, y, CX2, CY2, R_OUT2 - 2.5) or _in_hex(x, y, CX2, CY2, R_IN2 + 2.5)
+                    hpx[x, y] = (18, 20, 26, 255) if on_edge else brass_tone(x, y, CX2, CY2)
+        hd = ImageDraw.Draw(h)
+        for vx, vy in _hex_points(CX2, CY2, 119.5):
+            draw_rivet(hd, int(vx), int(vy), 4)
+        h.resize((128, 128), Image.LANCZOS).save(ui / "qol_map_frame_hex_brass.png")
+
+        s = Image.new("RGBA", (128, 128), TRANS)
+        spx = s.load()
+        for y in range(128):
+            for x in range(128):
+                inside_out = 1 <= x <= 126 and 1 <= y <= 126
+                inside_in = 7 <= x <= 120 and 7 <= y <= 120
+                if inside_out and not inside_in:
+                    edge = x in (1, 6, 121, 126) or y in (1, 6, 121, 126)
+                    spx[x, y] = (18, 20, 26, 255) if edge else brass_tone(x, y, 63.5, 63.5)
+        sd = ImageDraw.Draw(s)
+        for rx, ry in ((4, 4), (123, 4), (4, 123), (123, 123)):
+            draw_rivet(sd, rx, ry, 1)
+        s.save(ui / "qol_map_frame_sq_brass.png")
+        s.save(ui / "qol_map_frame_sq.png")
+
+        hg = Image.new("RGBA", (256, 166), TRANS)
+        hgpx = hg.load()
+        for y in range(166):
+            for x in range(256):
+                inside_out = 2 <= x <= 253 and 2 <= y <= 163
+                inside_in = 9 <= x <= 246 and 9 <= y <= 156
+                if inside_out and not inside_in:
+                    edge = x in (2, 8, 247, 253) or y in (2, 8, 157, 163)
+                    hgpx[x, y] = (18, 20, 26, 255) if edge else brass_tone(x, y, 127.5, 82.5)
+        hgd = ImageDraw.Draw(hg)
+        for rx, ry in ((5, 5), (250, 5), (5, 160), (250, 160), (127, 5), (127, 160)):
+            draw_rivet(hgd, rx, ry, 2)
+        hg.save(ui / "qol_map_frame_huge_brass.png")
+        hg.save(ui / "qol_map_frame_huge.png")
+
+    # --- 4. Style 2: Tactical Slate & Glowing Cyan
+    def save_cyan():
+        SLATE = (22, 30, 44, 245)
+        DARK = (10, 14, 22, 255)
+        RIM = (42, 118, 148, 255)
+        CYAN = (56, 232, 255, 255)
+
+        c = Image.new("RGBA", (S2, S2), TRANS)
+        d = ImageDraw.Draw(c)
+        d.ellipse([CX2 - R_OUT2 + 2, CY2 - R_OUT2 + 2, CX2 + R_OUT2 - 2, CY2 + R_OUT2 - 2], outline=SLATE, width=10)
+        d.ellipse([CX2 - R_OUT2 + 2, CY2 - R_OUT2 + 2, CX2 + R_OUT2 - 2, CY2 + R_OUT2 - 2], outline=DARK, width=2)
+        d.ellipse([CX2 - R_IN2 - 2, CY2 - R_IN2 - 2, CX2 + R_IN2 + 2, CY2 + R_IN2 + 2], outline=RIM, width=3)
+        for st in (25, 115, 205, 295):
+            d.arc([CX2 - R_OUT2 + 4, CY2 - R_OUT2 + 4, CX2 + R_OUT2 - 4, CY2 + R_OUT2 - 4], start=st, end=st + 40, fill=CYAN, width=5)
+        c.resize((128, 128), Image.LANCZOS).save(ui / "qol_map_frame_circ_cyan.png")
+
+        h = Image.new("RGBA", (S2, S2), TRANS)
+        hd = ImageDraw.Draw(h)
+        hd.polygon(_hex_points(CX2, CY2, R_OUT2 - 2), outline=SLATE, width=10)
+        hd.polygon(_hex_points(CX2, CY2, R_IN2 + 1), outline=RIM, width=3)
+        pts = _hex_points(CX2, CY2, R_OUT2 - 4)
+        for k, (vx, vy) in enumerate(pts):
+            nx, ny = pts[(k + 1) % 6]
+            px_, py_ = pts[(k - 1) % 6]
+            hd.line([(vx, vy), (vx + (nx - vx) * 0.2, vy + (ny - vy) * 0.2)], fill=CYAN, width=5)
+            hd.line([(vx, vy), (vx + (px_ - vx) * 0.2, vy + (py_ - vy) * 0.2)], fill=CYAN, width=5)
+        h.resize((128, 128), Image.LANCZOS).save(ui / "qol_map_frame_hex_cyan.png")
+
+        s = Image.new("RGBA", (128, 128), TRANS)
+        sd = ImageDraw.Draw(s)
+        sd.rectangle([3, 3, 124, 124], outline=SLATE, width=4)
+        sd.rectangle([2, 2, 125, 125], outline=DARK, width=1)
+        sd.rectangle([6, 6, 121, 121], outline=RIM, width=1)
+        for cx0, cy0, dx, dy in ((3, 3, 18, 18), (124, 3, -18, 18), (3, 124, 18, -18), (124, 124, -18, -18)):
+            sd.line([(cx0, cy0), (cx0 + dx, cy0)], fill=CYAN, width=3)
+            sd.line([(cx0, cy0), (cx0, cy0 + dy)], fill=CYAN, width=3)
+        s.save(ui / "qol_map_frame_sq_cyan.png")
+
+        hg = Image.new("RGBA", (256, 166), TRANS)
+        hgd = ImageDraw.Draw(hg)
+        hgd.rectangle([4, 4, 251, 161], outline=SLATE, width=5)
+        hgd.rectangle([3, 3, 252, 162], outline=DARK, width=1)
+        hgd.rectangle([8, 8, 247, 157], outline=RIM, width=1)
+        for cx0, cy0, dx, dy in ((4, 4, 26, 22), (251, 4, -26, 22), (4, 161, 26, -22), (251, 161, -26, -22)):
+            hgd.line([(cx0, cy0), (cx0 + dx, cy0)], fill=CYAN, width=3)
+            hgd.line([(cx0, cy0), (cx0, cy0 + dy)], fill=CYAN, width=3)
+        hg.save(ui / "qol_map_frame_huge_cyan.png")
+
+    save_white()
+    save_brass()
+    save_cyan()
+
+    # --- 5. Razor-sharp high-contrast crimson + pure-white inner outline + dark shadow 16-dir arrows
+    # Convention: index 0 = South (down, yaw=0), 4 = West (left, yaw=90), 8 = North (up, yaw=180), 12 = East (right, yaw=270).
     base = Image.new("RGBA", (128, 128), TRANS)
     bd = ImageDraw.Draw(base)
-    bd.polygon([(64, 112), (24, 22), (64, 48), (104, 22)], fill=(255, 255, 255, 255))
-    bd.polygon([(64, 102), (34, 32), (64, 54), (94, 32)], fill=(24, 6, 8, 255))
-    bd.polygon([(64, 92), (42, 42), (64, 60), (86, 42)], fill=(228, 32, 36, 255))
-    bd.polygon([(64, 92), (42, 42), (64, 60)], fill=(255, 92, 92, 255))
+    bd.polygon([(64, 114), (20, 20), (64, 46), (108, 20)], fill=(12, 14, 18, 255))
+    bd.polygon([(64, 106), (28, 28), (64, 52), (100, 28)], fill=(255, 255, 255, 255))
+    bd.polygon([(64, 96), (38, 38), (64, 58), (90, 38)], fill=(239, 38, 56, 255))
+    bd.polygon([(64, 96), (38, 38), (64, 58)], fill=(255, 107, 116, 255))
 
     for i in range(16):
         rot = base.rotate(-(i * 22.5), resample=Image.BICUBIC, expand=False)
@@ -653,6 +874,72 @@ def build_frames_and_arrows():
                 r, g, b, a = px[x, y]
                 px[x, y] = (r, g, b, 255 if a >= 96 else 0)
         out.save(ui / f"qol_map_arrow_{i:02d}.png")
+
+    # --- 6. 16-frame animated pixel-art brass pocket compass (48x48 RGBA, 2x supersampled)
+    # Convention matches arrowIndex: 0=South (red tip down), 4=West (left), 8=North (up -> red N), 12=East (right).
+    S_C = 96
+    ccx, ccy = 48.0, 52.0
+    dial = Image.new("RGBA", (S_C, S_C), TRANS)
+    dd = ImageDraw.Draw(dial)
+    # Top suspension ring
+    dd.ellipse([38, 2, 58, 22], outline=(18, 20, 26, 255), width=6)
+    dd.ellipse([40, 4, 56, 20], outline=(218, 174, 82, 255), width=3)
+    dd.rectangle([42, 14, 54, 21], fill=(176, 134, 52, 255), outline=(18, 20, 26, 255), width=2)
+    # Outer metallic casing & midnight-navy face
+    dpx = dial.load()
+    for y in range(S_C):
+        for x in range(S_C):
+            dist = math.hypot(x - ccx, y - ccy)
+            if 33.0 <= dist <= 41.5:
+                if dist < 35.0 or dist > 39.8:
+                    dpx[x, y] = (18, 20, 26, 255)
+                else:
+                    dpx[x, y] = brass_tone(x, y, ccx, ccy, base_iron=(128, 96, 48), gold=(240, 200, 102))
+            elif dist < 33.0:
+                dpx[x, y] = (16, 24, 38, 255)
+    # Inner faint compass ring + glass highlight arc
+    dd.ellipse([ccx - 28, ccy - 28, ccx + 28, ccy + 28], outline=(36, 52, 74, 255), width=2)
+    dd.arc([ccx - 29, ccy - 29, ccx + 29, ccy + 29], start=205, end=255, fill=(104, 152, 198, 140), width=3)
+    # Minor 45° ticks
+    for deg in (45, 135, 225, 315):
+        rad = math.radians(deg)
+        dd.line([
+            (ccx + math.cos(rad) * 24, ccy + math.sin(rad) * 24),
+            (ccx + math.cos(rad) * 29, ccy + math.sin(rad) * 29),
+        ], fill=(138, 152, 174, 255), width=2)
+    # Cardinal ticks: vivid crimson N at top (12 o'clock), warm gold E/S/W
+    dd.rectangle([45, 21, 51, 29], fill=(242, 48, 64, 255), outline=(18, 10, 12, 255), width=1)
+    dd.rectangle([46, 75, 50, 81], fill=(224, 192, 104, 255))
+    dd.rectangle([19, 50, 25, 54], fill=(224, 192, 104, 255))
+    dd.rectangle([71, 50, 77, 54], fill=(224, 192, 104, 255))
+
+    # Needle drawn on square canvas centered at (ccx, ccy), red tip pointing SOUTH (down) for i=0
+    needle_base = Image.new("RGBA", (S_C, S_C), TRANS)
+    nd = ImageDraw.Draw(needle_base)
+    # Outer obsidian outline
+    nd.polygon([(ccx, ccy + 26), (ccx - 8, ccy), (ccx, ccy - 24), (ccx + 8, ccy)], fill=(12, 14, 20, 255))
+    # Vivid crimson South-pointing tip (rotates clockwise with -(i * 22.5))
+    nd.polygon([(ccx, ccy + 22), (ccx - 5.5, ccy), (ccx + 5.5, ccy)], fill=(242, 44, 61, 255))
+    nd.polygon([(ccx, ccy + 22), (ccx - 5.5, ccy), (ccx, ccy)], fill=(255, 110, 118, 255))
+    # Cool silver-white opposite tail
+    nd.polygon([(ccx, ccy - 20), (ccx - 5.5, ccy), (ccx + 5.5, ccy)], fill=(216, 228, 242, 255))
+    nd.polygon([(ccx, ccy - 20), (ccx - 5.5, ccy), (ccx, ccy)], fill=(246, 250, 255, 255))
+
+    for i in range(16):
+        frame = dial.copy()
+        nrot = needle_base.rotate(-(i * 22.5), resample=Image.BICUBIC, center=(ccx, ccy))
+        frame.alpha_composite(nrot)
+        fd = ImageDraw.Draw(frame)
+        # Golden center rivet pin
+        fd.ellipse([ccx - 4, ccy - 4, ccx + 4, ccy + 4], fill=(18, 20, 26, 255))
+        fd.ellipse([ccx - 2.5, ccy - 2.5, ccx + 2.5, ccy + 2.5], fill=(248, 214, 112, 255))
+        out = frame.resize((48, 48), Image.LANCZOS)
+        opx = out.load()
+        for y in range(48):
+            for x in range(48):
+                r, g, b, a = opx[x, y]
+                opx[x, y] = (r, g, b, 255 if a >= 100 else 0)
+        out.save(ui / f"qol_compass_{i:02d}.png")
 
 
 def build_preview(atlas, mat_base, water_tiles, radar, sonar, sonar_ores, sonar_water):
@@ -770,7 +1057,7 @@ console.log(JSON.stringify(result.grid.map(row => row.map(cell => cell[1].charCo
         g1[r][c] = radar[name]
     for r in range(n):
         for c in range(n):
-            if math.hypot(c - hc, r - hc) > hc + .25:
+            if math.hypot(c - hc, r - hc) > hc - 0.15:
                 g1[r][c] = None
     panel(0, "01    Oblique surface   /   1x", "2.5D    ·    Village terraces and riverbed", g1, True)
     panel(1, "02    Top-down surface   /   4x", "2D    ·    Wide terrain and cast shadows", landscape(4))
@@ -863,7 +1150,7 @@ console.log(JSON.stringify(result.grid.map(row => row.map(cell => cell[1].charCo
     panel(3, "04    Crouch side slice", "Forward  <    ·    Y 42    ·    >  Back", g3, arrow=False)
 
     cd.line((48, 1096, 1032, 1096), fill=(56, 76, 96))
-    cd.text((48, 1128), "glyph_E2.png    /    251 of 256 tiles", fill=WHITE, font=font(18, True), anchor="lm")
+    cd.text((48, 1128), "glyph_E2.png    /    253 of 256 tiles", fill=WHITE, font=font(18, True), anchor="lm")
     cd.text((1032, 1128), "10 × 16 INK    ·    6 CLEAR COLUMNS", fill=dim, font=font(14, True), anchor="rm")
     for i in range(256):
         x, y = 60 + (i % 64) * 15, 1158 + (i // 64) * 20
@@ -1028,11 +1315,11 @@ console.log(JSON.stringify(result.grid.map(row => row.map(cell => cell[1].charCo
 
 def main():
     out = build_atlas_and_js()
-    if "--rebuild-procedural-frames" in sys.argv:
+    if "--skip-frames" not in sys.argv:
         build_frames_and_arrows()
     build_preview(*out[:1], *out[1:])
     build_zoom_fullmap_preview(out[0], out[3])
-    print(f"Generated glyph_E2.png ({len(MATERIALS)} materials x 4 shades + 8 water + 10 radar + 2x2 boss/mega + Terraria scanner + 7x3 ores + 12 faces + corner; 251/256 slots), map_atlas.js & previews.")
+    print(f"Generated glyph_E2.png ({len(MATERIALS)} materials x 4 shades + 8 water + 10 radar + 2 edge + 2x2 boss/mega + Terraria scanner + 7x3 ores + 12 faces + corner; 253/256 slots), frames (white/brass/cyan x circ/hex/sq/huge), arrows, 16 compass frames, map_atlas.js & previews.")
 
 
 if __name__ == "__main__":

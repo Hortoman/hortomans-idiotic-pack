@@ -14,7 +14,10 @@ const DEFAULTS = {
   minimap: true,
   mapCorner: 1, // 0 top-left, 1 top-right (open corner on Android), 2 bottom-left, 3 bottom-right
   mapView: 0,   // 0 auto (sonar underground, overworld map outside), 1 overworld map, 2 sonar
-  mapShape: 0,  // 0 circle (Rei style), 1 square
+  mapShape: 0,  // 0 circle (Round), 1 hex (Hexagon), 2 square (Square)
+  mapFrameStyle: 0, // 0 Clean White HUD, 1 Iron & Brass, 2 Tactical Cyan, 3 Borderless
+  mapEdgeTrack: true, // clamp off-screen players & nearby threats/bosses onto the rim
+  mapCompass: true,   // animated 16-dir pixel-art brass pocket compass beside minimap
   mapSize: 0,   // minimap size: 0 Compact 37x37, 1 Medium 45x45, 2 Large 55x55 (index into MINI in map.js)
   mapProjection: 0, // 0 auto relief (1x/2x surface only), 1 always top-down
   mapZoom: 1,   // zoom stride: 1..4 blocks per map pixel
@@ -86,7 +89,10 @@ export function getCfg(player) {
   if (!(c.mapSize >= 0 && c.mapSize <= 2)) c.mapSize = 0;
   c.mapProjection = c.mapProjection === 1 ? 1 : 0;
   c.mapZoom = Math.max(1, Math.min(4, Math.round(Number(c.mapZoom) || 1)));
-  if (!(c.mapShape >= 0 && c.mapShape <= 1)) c.mapShape = 0;
+  if (!(c.mapShape >= 0 && c.mapShape <= 2)) c.mapShape = 0;
+  if (!(c.mapFrameStyle >= 0 && c.mapFrameStyle <= 3)) c.mapFrameStyle = 0;
+  if (typeof c.mapEdgeTrack !== "boolean") c.mapEdgeTrack = true;
+  if (typeof c.mapCompass !== "boolean") c.mapCompass = true;
   if (!(c.mapEntityStyle >= 0 && c.mapEntityStyle <= 2)) c.mapEntityStyle = 1;
   c.mapEntities = c.mapEntityStyle !== 0;
   delete c.fsView; // the fullscreen map and its view slider were removed in 1.8.6
