@@ -99,7 +99,8 @@ def to_joint(m, joint):
     if plain_:
         p2 = R.T @ (P - t); m.b[joint][2].clear(); M.bone(m, f"~{len(m.b)}", joint, tuple(p2), [moved(c, p2 - P) for c in plain_], angles(R.T))
 
-HAND = "curled"     # "curved", "curled" (two folded fingers as well) or "talons"
+FINGER, CLAW, GIRTH = .7, 1.5, 1.05     # length of the fingers, length of the claws, thickness
+HAND = "talons"     # "curved", "curled" (two folded fingers as well) or "talons"
 
 def shape(m, K):
     """one side is enough: what has a twin is copied to it. The right side is +x"""
@@ -209,10 +210,12 @@ def shape(m, K):
     for n, knuckle, end, w, tip in (("claw1", (15, 27.4, -23.6), (15, 24.6, -29.2), 2.3, (15.1, 19.4, -30.6)),       # pointer
                                     ("claw0", (8.8, 17.6, -21.8), (9.6, 16, -27.4), 2.8, (13.6, 17, -30.4)),        # thumb
                                     ("claw2", (21.8, 20.4, -23), (21.6, 19, -28.6), 2.2, (17.2, 18.4, -30.4))):     # middle
-        knuckle, end, tip = (np.array(v, float) for v in (knuckle, end, tip)); w *= thick
+        knuckle, end, tip = (np.array(v, float) for v in (knuckle, end, tip)); w *= thick * GIRTH
+        base = np.array((15, 20.2, -21.)); claw_ = tip - end                  # proportions: finger length and claw length on their own
+        knuckle, end = base + (knuckle - base) * FINGER, base + (end - base) * FINGER; tip = end + claw_ * CLAW
         root = np.array((15, 20.2, -21)) + (knuckle - np.array((15, 20.2, -21))) * .18
         chain(n + "Ra", curve3(root, knuckle, end, 5), w * 1.15, w * .72, S)
-        run_on = end + (end - knuckle) / np.linalg.norm(end - knuckle) * (5.2 if HAND == "talons" else 3.8)
+        run_on = end + (end - knuckle) / np.linalg.norm(end - knuckle) * (5.2 if HAND == "talons" else 3.8) * CLAW
         if HAND == "talons": tip = end + (tip - end) * 1.3
         chain(n + "Rb", curve3(end, run_on, tip, 6), w * (.8 if HAND == "talons" else .68), .75, lambda i: HORN_DARK if i < (3 if HAND == "talons" else 4) else HORN_TIP, .3)
     if HAND == "curled":                                                     # ring and little finger folded into the palm, as in his photo
