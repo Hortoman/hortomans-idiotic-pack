@@ -56,7 +56,7 @@ def draw1(job):
     im.save(path)
 FL = moves.tiles(0)
 def main():
-    R = json.load(open(sys.argv[1])); cur = None; MELT = {"walk": 6, "back": 6, "run": 6, "idle": 4}
+    R = json.load(open(sys.argv[1])); cur = None; MELT = {"turn_r": 4, "turn_l": 4, "walk": 6, "back": 6, "run": 6, "idle": 4}
     for x in R:
         if not x: cur = None; continue
         if cur and cur["ph"] == x["ph"] and cur["act"] != x["act"]: cur["was"], cur["n"] = (cur["act"], cur["t"]), 0
@@ -71,7 +71,7 @@ def main():
             f = R[i]
             if f is None: f = next((x for x in reversed(R[:i]) if x), None)
             f = dict(f); near = [x for x in R[i:i + 2] if x]; f["hit"] = any(x["hit"] for x in near + [x for x in R[max(0, i - 2):i] if x]); bolt = .85 if any(x["bolt"] for x in near) else bolt * .55; f["bolt"] = bolt if bolt > .08 else 0; o = R[max(0, i - 2)] or f; f["mv"] = math.hypot(o["px"] - f["px"], o["pz"] - f["pz"]) > .1
-            show = f["ph"] in "1234"; mx, mz = (-(f["x"] * .6 + f["px"] * .4) / K, -(f["z"] * .6 + f["pz"] * .4) / K) if show else (-f["x"] / K, -f["z"] / K); d = math.hypot(f["x"] - f["px"], f["z"] - f["pz"]); ang = math.degrees(math.atan2(-(f["px"] - f["x"]), f["pz"] - f["z"])) if show else f["yaw"]; sc = 3.4 if not show else max(1.8, min(2.75, 3.1 - d * .1))
+            show = f["ph"] in "1234"; mx, mz = (-(f["x"] * .6 + f["px"] * .4) / K, -(f["z"] * .6 + f["pz"] * .4) / K) if show else (-f["x"] / K, -f["z"] / K); d = math.hypot(f["x"] - f["px"], f["z"] - f["pz"]); ang = math.degrees(math.atan2(-(f["px"] - f["x"]), f["pz"] - f["z"])) if show else f["yaw"]; sc = 3.4 if not show else max(1.8, min(2.75, 3.1 - d * .1)) * (1.22 if f["ph"] == "3" else 1)
             if ph0(f): sc, hy = 2.6, 66
             else: hy = 36 if show else 24
             if cam is None: cam = [mx, mz, ang, sc, hy]

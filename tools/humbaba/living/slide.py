@@ -11,7 +11,7 @@ def low(f):
         n = z["name"]
         if TIP(n) and abs(np.linalg.det(P[n][0])) > 1e-6: r, p = P[n]; c = V(*z["pivot"]); out[n] = R @ (F @ (r @ c + p)) + T
     return out
-TIP = lambda n: any(k in n.lower() for k in ("foot", "toe", "hand", "palm", "knuckle"))
+TIP = lambda n: any(k in n.lower() for k in ("foot", "toe", "hand", "palm", "knuckle", "stilt"))
 def main():
     D = collections.defaultdict(list)
     for a in sys.argv[1:]:
