@@ -28,6 +28,14 @@ class Act:
             if i <= b or j == len(F) - 1: s.M.leg(P, q, (p[0], y, p[1]), 0 if i < b - 5 or j == len(F) - 1 else 26 * mj(i, b - 5, b), yw, -14); continue
             a1, _, p1, yw1, h_ = F[j + 1]; w = (i - b) / (a1 - b); e = mj(w); d = math.hypot(p1[0] - p[0], p1[1] - p[1]); s.M.leg(P, q, (p[0] + (p1[0] - p[0]) * e, y + h_ * math.sin(math.pi * w) ** 2, p[1] + (p1[1] - p[1]) * e), 26 * (1 - mj(w, 0, .8)) + 10 * math.sin(math.pi * w) ** 2 * min(1, d / 14), yw + (yw1 - yw) * e, -14 - 6 * math.sin(math.pi * w))
     def run(s):
+        """draws; lets balance.py judge; draws again with the weight where it must be"""
+        import balance as BL
+        s.heavy = np.zeros((s.n, 2)); s.give = np.zeros((s.n, 3)); F = s.draw(); held = s.M.phase == 3 or s.k.get("weightless") or getattr(s, "no_weight", False)
+        if held or (type(s).feet is not getattr(s.feet, "__func__", None) and not s.k.get("carried")): return F
+        s.give = BL.thuds(s); sup = s.k.get("carried")
+        for _ in range(3): s.heavy = np.clip(s.heavy + .85 * BL.settle(s, F, loop=s.loop, sup=sup), -12, 12); F = s.draw()
+        s.off = BL.off(s, F, sup, s.loop); return F
+    def draw(s):
         M, k, n = s.M, s.k, s.n; b = s.curve("body"); c0, c1 = s.curve("chest"), s.curve("chest", 2.0); hd, jw_ = s.curve("head", 3.0), s.curve("jaw"); look = s.curve("look", 1.0) if isinstance(k["look"], list) else None; arms = {}
         for q in "RL":
             A = {"flex": [(0, 0)], **HOME(M)[q], **k[q]}; f = [(a, f19(v)) for a, v in A["fingers"]]; F = [s.curve("f", 3.0 + 1.1 * (3 - j) , src={"f": f}) for j in range(4)]; G = np.stack([F[min(3, j // 3)][:, j] if j < 12 else F[j - 12][:, j] if j < 16 else F[2][:, j] for j in range(19)], 1)
@@ -40,8 +48,8 @@ class Act:
             for i in range(n):
                 t = i / FPS; w = 2 * math.pi / (n / FPS); br = k["breath"]; sway = lambda m, p: math.sin(w * m * t + p) if s.loop else math.sin(2 * math.pi * m * max(1, round(n / 112)) * i / (n - 1) + p)          # whole waves, so a move ends in the pose it began in
                 tic = sum(a * (bump(np.array(float(i)), f, .75) - .7 * bump(np.array(float(i)), f + 3, .9)) for f, a in k["twitch"])
-                x, y, z, nod, yaw, roll = b[i]; ch = c0[i] * .38, c1[i] * .62; at = (x + br * .8 * sway(1, .4), y + br * .55 * sway(2, 0), z + br * .5 * sway(1, 2) + (s.shift[i] if s.shift is not None else 0)); s.i = i
-                mk = lambda cl: M.body(at, (nod + br * .8 * sway(2, .7), yaw, roll + br * .8 * sway(1, 0)), ch[0] + (br * .5 * sway(2, .3), 0, 0), ch[1] + (br * 1.0 * sway(2, -.2), 0, tic * 3), hd[i] + V(5 * tic, 17 * tic, 24 * tic) + br * V(.8 * sway(2, 1.4), 1.2 * sway(1, 1), 1.2 * sway(1, 2.2)), float(jw_[i][0]) + br * 1.2 * sway(2, 2) + 7 * abs(tic), cl)
+                x, y, z, nod, yaw, roll = b[i]; hx, hz = s.heavy[i]; gv = s.give[i]; x, y, z = x + hx, y + gv[0], z + hz; roll += -.55 * hx; nod += .35 * hz; ch = c0[i] * .38, c1[i] * .62 + V(gv[1] - .25 * hz, 0, .45 * hx); at = (x + br * .8 * sway(1, .4), y + br * .55 * sway(2, 0), z + br * .5 * sway(1, 2) + (s.shift[i] if s.shift is not None else 0)); s.i = i
+                mk = lambda cl: M.body(at, (nod + br * .8 * sway(2, .7), yaw, roll + br * .8 * sway(1, 0)), ch[0] + (br * .5 * sway(2, .3), 0, 0), ch[1] + (br * 1.0 * sway(2, -.2), 0, tic * 3), hd[i] + V(gv[2], 0, 0) + V(5 * tic, 17 * tic, 24 * tic) + br * V(.8 * sway(2, 1.4), 1.2 * sway(1, 1), 1.2 * sway(1, 2.2)), float(jw_[i][0]) + br * 1.2 * sway(2, 2) + 7 * abs(tic), cl)
                 P = mk(((0, 0, 0), (0, 0, 0))); goal = {}
                 for q, sd in (("R", -1), ("L", 1)):
                     A = arms[q]; az, el, r = A.swing[i]; full = sum(M.S[j]["L"] for j in M.J[q]); T = P.seat(M.J[q][0]) + ball(az, el, sd) * full * r + br * V(.5 * sway(2, 1 + sd), .6 * sway(1, sd), .5 * sway(2, 2 * sd)); wt = 0.0; H_ = None
@@ -98,11 +106,11 @@ def on_spot(F, x):
     for P, z in zip(F, x["travel"]): P.H = {k: v - (0, 0, z) for k, v in P.H.items()}
     return F
 # ---- 1
-def idle(M, n=124):
-    """six seconds: he sways like something hung from above, one hand opens and shuts, the head holds the look. One twitch, not in the middle"""
-    A = Act(M, n, True, body=[(0, (0, 10.5, 6, -10, 0, 0)), (34, (-4.0, 11.4, 7, -6, 7, 4)), (70, (1.5, 9.2, 5.5, -14, -3, -2)), (98, (4.0, 10.8, 6.5, -9, -8, -4))], chest=[(0, (-6, 0, 0)), (40, (-2, -7, -5)), (76, (-11, 4, 3)), (102, (-5, 8, 5))],
-        head=[(0, (4, 0, -8)), (30, (5, 2, -12)), (62, (2, -1, -6)), (84, (2, -1, -5)), (92, (6, 3, -28)), (112, (6, 2, -25))], jaw=[(0, 4), (50, 8), (84, 3), (96, 12)], twitch=[(81, 1.0)], breath=1.0,
-        R=dict(swing=[(0, (34, -58, .88)), (44, (44, -52, .92)), (88, (28, -60, .85))], fingers=[(0, "rest"), (40, "claw"), (58, "splay"), (80, "rest")]), L=dict(swing=[(0, (38, -48, .78)), (36, (48, -40, .84)), (84, (30, -54, .74))], fingers=[(0, "claw"), (26, "limp"), (60, "claw"), (96, "splay")]))
+def idle(M, n=156):
+    """he cannot stand still: his weight hangs in one hip, then he heaves it over into the other and sets a foot anew. One hand opens and shuts, the head holds the look. One twitch, not in the middle"""
+    A = Act(M, n, True, body=[(0, (-4.6, 9.8, 6, -11, 3, 3.5)), (30, (-5.4, 10.8, 6.5, -8, 5, 4.5)), (56, (-4.8, 9.6, 6, -12, 2, 3)), (72, (4.8, 10.2, 5.2, -10, -4, -4)), (100, (5.6, 11.0, 6, -7, -6, -5)), (128, (4.6, 9.7, 6, -12, -2, -3)), (144, (-2.5, 10, 6, -11, 1, 1))], chest=[(0, (-6, -3, -4)), (32, (-2, -7, -6)), (60, (-9, -2, -3)), (78, (-8, 5, 5)), (104, (-3, 8, 6)), (132, (-9, 3, 3))],
+        head=[(0, (4, 0, -8)), (34, (5, 2, -14)), (74, (2, -1, -4)), (104, (2, -1, -3)), (112, (6, 3, -28)), (136, (6, 2, -24))], jaw=[(0, 4), (32, 10), (58, 3), (100, 11), (130, 3)], twitch=[(93, 1.0)], breath=1.0, feetR=[(-64, 68, (-12, 9), 16, 0), (76, 9999, (-12, 9), 16, 2.6)], feetL=[(-20, 138, (8, -1), -14, 0), (146, 9999, (8, -1), -14, 2.4)],
+        R=dict(swing=[(0, (34, -58, .88)), (40, (30, -60, .90)), (84, (44, -52, .90)), (116, (36, -58, .86))], fingers=[(0, "rest"), (40, "claw"), (66, "splay"), (96, "rest")]), L=dict(swing=[(0, (42, -44, .80)), (44, (50, -40, .84)), (86, (32, -54, .76)), (120, (36, -50, .78))], fingers=[(0, "claw"), (26, "limp"), (70, "claw"), (120, "splay")]))
     return done(M, A.run(), "idle", loop=True)
 # ---- 2
 def walk_(M): F, g = walk(M); return done(M, F, "walk", loop=True, speed=SPEED)
@@ -122,7 +130,7 @@ def flat(M, q, wrist, turn=0.0, claw=0.0):
 def overhead(M, n=92):
     """the long arm goes up over him until it is a pole, waits there leaning, and falls: the open hand slaps the ground 6 blocks away, then claws its way back with whatever is under it"""
     f = dict(R=[(0, 14, (-12, 9), 16, 0), (26, 70, (-15, 15), 22, 5), (84, 999, (-12, 9), 16, 4)], L=[(0, 30, (8, -1), -14, 0), (41, 72, (9, -12), -12, 7), (86, 999, (8, -1), -14, 5)])
-    path = lambda i: flat(M, "R", V(-9 + 3 * mj(i, 47, 68), 0, -46.5 + 23 * mj(i, 47, 70)), 6, mj(i, 45, 53))
+    path = lambda i: flat(M, "R", V(-9 + 3 * mj(i, 47, 68), 0, -43.5 + 20 * mj(i, 47, 70)), 6, mj(i, 45, 53))
     A = Act(M, n, body=[(0, (0, 10.5, 6, -10, 0, 0)), (24, (2, 12, 10, 8, 8, -5)), (36, (3, 12.5, 12, 13, 12, -6)), (42, (0, 4, 3, -38, -4, 0)), (47, (0, 2.5, 1, -43, -6, 2)), (58, (0, 4, 3, -37, -2, 2)), (70, (0, 6, 5, -26, 2, 2)), (n - 1, (0, 10.5, 6, -10, 0, 0))], chest=[(0, (-6, 0, 0)), (26, (10, 10, -10)), (37, (14, 13, -12)), (44, (-20, -8, 4)), (56, (-16, -6, 4)), (72, (-8, 4, 2)), (n - 1, (-6, 0, 0))],
         head=[(0, (4, 0, -8)), (26, (-4, 0, 10)), (37, (-8, 0, 18)), (46, (16, 0, -14)), (58, (14, 2, -26)), (n - 1, (4, 0, -8))], jaw=[(0, 5), (34, 4), (43, 34), (56, 14), (n - 1, 5)], feetR=f["R"], feetL=f["L"], sharp=[(42, 7, .9)], twitch=[(31, .8)],
         R=dict(swing=[(0, (34, -58, .88)), (12, (30, -8, .90)), (22, (22, 58, .96)), (34, (12, 102, .99)), (37, (10, 106, .99)), (40, (6, 40, 1)), (42, (4, -14, 1)), (45, (4, -44, 1)), (72, (16, -52, .82)), (n - 1, (34, -58, .88))], palm=[(0, (.55, -.1, .8)), (20, (.2, -.3, -1)), (35, (0, .5, -1)), (43, (0, -1, -.3)), (72, (.2, -.5, .8)), (n - 1, (.55, -.1, .8))], flex=[(0, 6), (22, -20), (36, -30), (43, 0), (76, 12), (n - 1, 6)], fingers=[(0, "rest"), (22, "limp"), (34, "splay"), (45, "splay"), (52, "claw"), (68, "hook"), (82, "rest")], hold=[(44, 70, 3, 12, path)]),
@@ -279,6 +287,9 @@ def burst(M, n=116):
     ev = [dict(frame=a, what=w, at=spot(b, a), bone=b, count=c, force=v) for a, w, b, c, v in ((26, "drip", "spine", 6, 4), (36, "crack", "chest", 10, 12), (44, "crack", "neck1", 10, 14), (50, "crack", "spine", 14, 16), (55, "crack", "chest", 18, 18), (swap, "burst", "chest", 90, 55), (swap, "burst", "spine", 60, 45), (swap + 1, "skin_rags", "chest", 24, 38), (swap + 2, "mist", "chest", 40, 14), (72, "rain", "chest", 40, 0))]
     return done(M, F, "burst", (20, 62), [hit(M, F, swap + 2, "R", (9, 4, 9), 6, at=ground(F[swap + 2]) + (0, 12, -46))], plants=f, swap=swap, events=ev)
 # ---- 11
+def carried(g, n):
+    """what carries a walker, picture by picture, from the plan of his steps"""
+    return [[(p[0], p[2] - (2 if k[:4] == "foot" else 0), max(0.0, g.load(k, i / FPS))) for k in g.limbs for p in (g.foot(k, i / FPS)[0],) if g.foot(k, i / FPS)[1]] for i in range(n)]
 def lord_walk(M, n=52):
     """phase 4: he walks as if he had never done anything else. Two long legs, a level head, both hands ready; the sword does not swing, the body goes round it"""
     sp = 27.0; g = Glide(sp, n / FPS, footL=[(0, 1.58, (10, 1.9, -15), 5)], footR=[(1.3, 2.88, (-10, 1.9, -15), 5)])
@@ -286,7 +297,7 @@ def lord_walk(M, n=52):
         R=dict(swing=[(0, (38, -46, .84)), (26, (30, -52, .86))], blade=[(0, (.35, .15, .30, -.9))]), L=dict(swing=[(0, (28, -50, .82)), (26, (40, -40, .84))], fingers=[(0, "claw"), (18, "splay"), (34, "claw")]))
     def feet(P, i):
         for q, yw in (("R", 8), ("L", -8)): p, down, x, _ = g.foot("foot" + q, i / FPS); M.leg(P, q, p, 34 * mj(x, .55, 1) if down else 34 * (1 - mj(x, 0, .85)) + 6 * math.sin(math.pi * x) ** 2, yw, -8 - 8 * x if down else -16 + 8 * mj(x))
-    A.feet = feet; F = A.run(); toe = lambda P, q: P.at("foot" + q, M.S["foot" + q]["head"] + (0, -1.4, -5.0)); print("lord_walk: worst slip", round(max(float(np.linalg.norm(toe(F[i + 1], q) - toe(F[i], q) - (0, 0, sp / FPS))) for q in "RL" for i in range(n - 1) if all(g.foot("foot" + q, j / FPS)[1] for j in (i, i + 1))), 3))
+    A.feet = feet; A.k["carried"] = carried(g, n); F = A.run(); toe = lambda P, q: P.at("foot" + q, M.S["foot" + q]["head"] + (0, -1.4, -5.0)); print("lord_walk: worst slip", round(max(float(np.linalg.norm(toe(F[i + 1], q) - toe(F[i], q) - (0, 0, sp / FPS))) for q in "RL" for i in range(n - 1) if all(g.foot("foot" + q, j / FPS)[1] for j in (i, i + 1))), 3))
     return done(M, F, "lord_walk", loop=True, speed=sp)
 # ---- 12
 def blade_sweep(M, n=86):

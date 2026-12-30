@@ -7,7 +7,7 @@ from chains import *
 from mesh import Quad, Body
 def free(M):
     import fight
-    F = fight.tears(M, A_idle(M)); return F
+    F = fight.tears(M, A_idle(M)); T = np.array([-24.0 * mj(i, 26, 46) for i in range(len(F))]); on_spot(F, dict(travel=T)); return F, T
 def A_idle(M): return idle(M)[0][0]
 def opened(M1, M2):
     import fight

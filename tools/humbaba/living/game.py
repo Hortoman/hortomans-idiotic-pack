@@ -3,7 +3,7 @@ humbaba_phase<n>.geo.json, .animation.json, .entity.json, qol_humbaba_phase<n>_a
 One picture is one tick (20 a second), so a script can count. All moves begin and end in the same stance but for the falls and what is hung. Read back and measured at every tick; never opened in the game"""
 import importlib.util as iu, json, sys, math
 from moves import *
-import attacks as A, bedrock as K, phases as PH, engine as E, ends as N, chains as CH, gaits as GT, changes as CG
+import attacks as A, bedrock as K, phases as PH, engine as E, ends as N, chains as CH, gaits as GT, changes as CG, basics as BA
 OUT = HERE / "models" / "game"; SCALE = 1.55                         # 62 units are 6 blocks: the game counts 16 to a block
 FINE = ("hips", "spine", "chest", "clav", "upper", "mid", "fore", "hand", "thigh", "shin", "meta", "foot", "neck", "head", "jaw", "heel", "stilt")
 def tol(b): return (.35, .05) if b.startswith(FINE) else (1.3, .10)     # degrees and units a key may be off; loose for ropes and fingers
@@ -54,7 +54,9 @@ BASIC = ("long_swipe", "overhead", "lunge", "frenzy", "skitter", "grab_high", "g
 def moves_of(ph):
     """name in the game -> the function that draws it. Every body: idle, walk, stagger, roar. 1 and 2: seven attacks. 3 and 4: the sword, its chain, and the grab that hangs on it (three outcomes)"""
     b = {n: A.ALL[n] for n in BASIC}; c = {"chain_grab": lambda M: CH.chain_grab(M, "high"), "chain_grab_low": lambda M: CH.chain_grab(M, "low"), "chain_miss": lambda M: CH.chain_grab(M, "miss")}; e = dict(stagger=GT.stagger, roar=GT.roar)
-    return {0: {}, 1: dict(idle=A.idle, walk=A.walk_, **b, **e, burst=A.burst), 2: dict(idle=A.idle, walk=GT.hunt, **b, **e), 3: dict(idle=GT.idle3, walk=GT.hauled, flail=GT.flail, drop=GT.drop, **c, **e), 4: dict(idle=GT.idle4, walk=A.lord_walk, blade_sweep=A.blade_sweep, cleave=GT.cleave, whirl=GT.whirl, **c, **e, rise=CG.risen)}[ph]
+    b1, b3, b4 = BA.BASIC[1], BA.BASIC[3], BA.BASIC[4]; L = lambda f, at, k: lambda M: BA.late(f(M), at, k)          # the late ones begin exactly like the others
+    return {0: {}, 1: dict(idle=A.idle, walk=A.walk_, **b1, **b, overhead_late=L(A.overhead, 34, 13), lunge_late=L(A.lunge, 29, 12), **e, burst=A.burst), 2: dict(idle=A.idle, walk=GT.hunt, **b1, **b, overhead_late=L(A.overhead, 34, 13), lunge_late=L(A.lunge, 29, 12), **e),
+        3: dict(idle=GT.idle3, walk=GT.hauled, **b3, flail=GT.flail, drop=GT.drop, **c, **e), 4: dict(idle=GT.idle4, walk=A.lord_walk, **b4, blade_sweep=A.blade_sweep, cleave=GT.cleave, cleave_late=L(GT.cleave, 34, 13), pounce_late=L(BA.pounce, 27, 12), whirl=GT.whirl, **c, **e, rise=CG.risen)}[ph]
 LOOSE = ("away", "seg", "stilt", "pool", "wisp")
 def held(x, n):
     """where the victim's feet are and how he is turned, tick by tick: x, y, z in blocks before him at size SCALE, and yaw"""
@@ -92,6 +94,28 @@ def falling(G, M, B, before, seconds, seed, **k):
 def stilts(G, M):
     """pool and stilts as bones of their own under no one: they stand on the ground and stretch"""
     Sh = PH.Shade(M); [G.add(n, None, (0, 0, 0)) for n in dict.fromkeys(q.bone for q in Sh.B.quads)]; [G.q[q.bone].append(q) for q in Sh.B.quads]; return Sh
+def stretched(T):
+    out = {}
+    for n, (A_, p) in T.items(): L = float(np.linalg.norm(A_[:, 1])); R = A_ / np.maximum(np.linalg.norm(A_, axis=0), 1e-9); R[:, 2] = np.cross(R[:, 0], R[:, 1]); out[n] = (R, p, L)
+    return out
+JOINTS = ("head", "snout", "neck", "chest", "hips", "shR", "elR", "wrR", "tipR", "shL", "elL", "wrL", "tipL", "knR", "hoR", "toR", "knL", "hoL", "toL", "grip", "point")
+def joints(M, P, t=0.0):
+    """where the joints are, in blocks; x as in the drawing (his right is -x), y up, his front is -z. The fight script measures blows and hits against them"""
+    S = M.S; P.need("footL"); P.need("footR"); at = lambda b: P.at(b, S[b]["head"]); f = lambda q: np.mean([P.tail(g[-1]) for g in M.B.hands[q].fingers], 0)
+    w = [P.at("head", h(0, -1.5, -2)), P.at("head", h(0, -7, -11)), at("neck1"), P.at("chest", (S["chest"]["head"] + S["chest"]["tail"]) / 2), at("hips"), at("upperR"), at("foreR"), at("handR"), f("R"), at("upperL"), at("foreL"), at("handL"), f("L"), at("shinR"), at("metaR"), P.at("footR", S["footR"]["head"] + (0, -1.4, -5)), at("shinL"), at("metaL"), P.at("footL", S["footL"]["head"] + (0, -1.4, -5))]
+    if "sword" in S.b: u = unit(S["sword"]["tail"] - S["sword"]["head"]); w += [at("sword"), P.at("sword", S["sword"]["head"] + u * 34 + unit(M.B.hands["R"].along) * 3)]
+    else: w += [w[7], w[8]]
+    return [[round(float(v) * SCALE / 16, 2) for v in (q[0], q[1], q[2] - t)] for q in w]
+LIMB = {"R": ((6, 7, .40), (7, 8, .50)), "L": ((10, 11, .40), (11, 12, .50)), "blade": ((19, 20, .42),), "footL": ((16, 17, .4), (17, 18, .5))}
+def strikes(ph, a, J, x):
+    """for each blow: from which tick to which it bites, with which limb, and how hard. A limb bites while its end moves fast, round the picture of the hit"""
+    out = []; T = [np.array(j) for j in J]
+    for h_ in x.get("hits", ()):
+        f, q = h_["frame"], h_.get("tip", "R"); q = q if q in LIMB else "R"; e = LIMB[q][-1][1]; v = [0.0] + [float(np.linalg.norm(T[i][e] - T[i - 1][e])) for i in range(1, len(T))]; f = max(range(max(1, f - 8), min(len(v), f + 3)), key=lambda i: v[i]); a_, b_ = f, f
+        while a_ > 1 and f - a_ < 4 and v[a_ - 1] > .34 * v[f]: a_ -= 1
+        while b_ < len(v) - 1 and b_ - f < 4 and v[b_ + 1] > .30 * v[f]: b_ += 1
+        out.append(dict(a=a_, b=b_, limb=q, power=h_["power"], fast=round(v[f], 2)))
+    return out
 def shade_at(Sh, P, t):
     out = {}
     for n, (A_, p) in Sh.at(P, t).items(): L = float(np.linalg.norm(A_[:, 1])); R = A_ / np.maximum(np.linalg.norm(A_, axis=0), 1e-9); R[:, 2] = np.cross(R[:, 0], R[:, 1]); out[n] = (R, p, L)
@@ -104,15 +128,17 @@ def make(ph):
     if ph == 3: Sh = stilts(G, M)
     if ph == 4: G.add("pool", "away", (0, 0, 0)); [G.q["pool"].append(q) for q in PH.Shade(E.cast(3, True)).B.quads if q.bone == "pool"]; stance(4)
     HIDE, SHOW = (np.eye(3), np.zeros(3), 1e-3), (np.eye(3), np.zeros(3))
-    poses = {}
+    poses, J, info_x = {}, {}, {}
     for a, fn in moves_of(ph).items():
         F, x = fn(M); poses[a] = F; v = held(x, len(F)); road = [round(float(z) * SCALE / 16, 2) for z in x["travel"]]; W = [p.bones() for p in F]
-        if ph == 3: W = [{**w, **shade_at(Sh, p, i / 20)} for i, (w, p) in enumerate(zip(W, F))]
+        if ph == 3: W = [{**w, **(stretched(x["shades"](i)) if "shades" in x else shade_at(Sh, p, i / 20))} for i, (w, p) in enumerate(zip(W, F))]
+        J[a] = [joints(M, p, t) for p, t in zip(F, x["travel"])]; info_x[a] = x
         if "plus" in x: W = [{**w, "away": SHOW, **{b: (w[b][0], w[b][1], z[2]) if b == "link1" else z for b, z in x["plus"](i).items() if b == "link1" or not b.startswith("link")}} for i, w in enumerate(W)]
         if a == "rise": W = [{**w, "away": SHOW, "pool": CG.pool_at(i, len(W)), **{f"seg{k}": HIDE for k in range(CH.NSEG)}} for i, w in enumerate(W)]
         if "plus" in x and ph == 4: W = [{**w, "pool": HIDE} for w in W]
+        if abs(road[-1]) > .1: W = [{n: (v[0], v[1] - V(0, 0, t), *v[2:]) if not (G.par.get(n) == "away") else v for n, v in w.items()} for w, t in zip(W, x["travel"])]          # on the spot: the script moves the mob along `road`
         put(a, W, x, bool(x["loop"]))
-        for k in ("events", "coats", "open", "speed"):
+        for k in ("events", "coats", "open", "speed", "links", "tells", "behind"):
             if x.get(k): info[a][k] = x[k] if k != "events" else [{z: e[z] for z in ("frame", "what", "at", "bone", "power", "to_blocks") if z in e} for e in x[k]]
         if x["loop"] and x.get("speed"): info[a]["blocks_a_second"] = round(x["speed"] * SCALE / 16, 2)
         if abs(road[-1]) > .1: info[a]["road"] = road
@@ -124,8 +150,8 @@ def make(ph):
         def lit(P, o): B = P.bones(); R, t = EY.at(P, (0, 18, -90), 1.0)["eyeR"]; B["eye"] = (R, t, max(1e-3, o)); return B
         put("wake", [lit(P, ease(i, 4, 10)) for i, P in enumerate(hs)], {}, False); C["idle"] = ([lit(GB.hung(M, i / 20, 0), 0) for i in range(L)], True)
         P = GB.post(); G.add("post", None, (0, 0, 0)); [G.q["post"].append(q) for q in P.quads]
-    if ph == 1: put("break_free", [p.bones() for p in CG.free(M)], dict(events=[dict(frame=34, what="off_the_post"), dict(frame=45, what="lands")]), False); info["break_free"]["note"] = "begins on the post; ends 24 units before it"
-    if ph == 2: f, _, sw = CG.opened(E.cast(1, True), M); stance(2); put("opened", [p.bones() for p in f], {}, False); info["opened"]["note"] = f"takes over from burst of phase 1 at picture {sw}; the skin is humbaba_skin"
+    if ph == 1: bf, bt = CG.free(M); J["break_free"] = [joints(M, p) for p in bf]; put("break_free", [p.bones() for p in bf], dict(events=[dict(frame=34, what="off_the_post"), dict(frame=45, what="lands")]), False); info["break_free"]["road"] = [round(float(z) * SCALE / 16, 2) for z in bt]
+    if ph == 2: f, _, sw = CG.opened(E.cast(1, True), M); stance(2); J["opened"] = [joints(M, p) for p in f]; put("opened", [p.bones() for p in f], {}, False); info["opened"]["note"] = f"takes over from burst of phase 1 at picture {sw}; the skin is humbaba_skin"
     if ph in (2, 3):
         B = C["idle"][0]; f = falling(G, M, B[0], B[1], 4.0, 1 if ph == 2 else 7, **({} if ph == 2 else dict(legs=False)))
         if ph == 3:                                                    # the stilts let go and sink into the pool, and the pool stays
@@ -138,7 +164,7 @@ def make(ph):
     an = {f"animation.{name}.{k}": clip(G, F, l) for k, (F, l) in C.items()}
     for k, (F, l) in C.items(): w = readback(G, an[f"animation.{name}.{k}"], F); info[k]["off"] = w[0]; print(f"   {k:12s} {len(F) / 20:5.1f} s  {len(json.dumps(an[f'animation.{name}.{k}'], separators=(',', ':'))) / 1000:6.0f} KB  worst {w}", flush=True)
     an.setdefault(f"animation.{name}.walk", {"loop": True, "animation_length": 1.0, "bones": {}})                # who never walks still needs the name
-    dump = lambda p, x: p.write_text(json.dumps(x, separators=(",", ":"))); dump(d / f"{name}.geo.json", geo); dump(d / f"{name}.animation.json", {"format_version": "1.8.0", "animations": an}); (d / f"{name}.moves.json").write_text(json.dumps(info)); Image.fromarray(im).save(d / f"qol_{name}_a.png", optimize=True)
+    dump = lambda p, x: p.write_text(json.dumps(x, separators=(",", ":"))); dump(d / f"{name}.geo.json", geo); dump(d / f"{name}.animation.json", {"format_version": "1.8.0", "animations": an}); [info[a].__setitem__("strikes", strikes(ph, a, J[a], info_x[a])) for a in J if a in info_x]; (d / f"{name}.moves.json").write_text(json.dumps(info)); (d / f"{name}.joints.json").write_text(json.dumps(J)); Image.fromarray(im).save(d / f"qol_{name}_a.png", optimize=True)
     if ph == 4:
         for j, T in enumerate(CG.tar_sheets(M)):                         # the coats of the climb
             keep = [q.tex for q in M.B.quads]

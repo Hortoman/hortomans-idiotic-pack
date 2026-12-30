@@ -19,7 +19,7 @@ def hunt(M, n=44):
     for q in "RL": A.k[q]["hold"] = [(-5, 999, 1, 0, paw(q))]
     def feet(P, i):
         for q, yw in (("R", 14), ("L", -15)): p, down, x, _ = g.foot("foot" + q, i / FPS); M.leg(P, q, p, 40 * mj(x, .45, 1) if down else 40 * (1 - mj(x, 0, .9)) + 14 * math.sin(math.pi * x) ** 2, yw, -10 - 10 * x if down else -20 + 10 * mj(x))
-    A.feet = feet; return done(M, A.run(), "hunt", loop=True, speed=sp)
+    A.feet = feet; A.k["carried"] = carried(g, n); return done(M, A.run(), "hunt", loop=True, speed=sp)
 def with_shade(M, F, x):
     from phases import Shade
     Sh = M.shade = getattr(M, "shade", None) or Shade(M); x["shade"] = Sh; old = x.get("more"); x["more"] = lambda i: (old(i) if old else []) + [(Sh.B.quads, Sh.at(F[i], i / FPS))]; return F, x
