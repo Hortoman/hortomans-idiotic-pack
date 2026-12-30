@@ -8,7 +8,7 @@ tags: [building, bosses, animation, code]
 
 # Boss fights, the manual
 
-Ordered by the owner for Humbaba (2026-12-30): principles, no copies. **Marked [S]: found in a source below. Marked [M]: my choice, to be tuned by play.** First user: `QoL_BP/scripts/humbaba.js`; the part any boss can use is `boss_brain.js`.
+Ordered by the owner for Humbaba (2026-12-30): principles, no copies. **Marked [S]: found in a source below. Marked [M]: my choice, to be tuned by play.** First user: `QoL_BP/scripts/humbaba.js`; what any boss can use is `boss_brain.js` and `boss_kit.js`.
 
 ## 1. One blow has five parts
 
@@ -70,7 +70,7 @@ How these games choose [S2, S3]: at each decision a table is filled with **weigh
 - **Aim ahead, then lock.** Without a lead whoever runs in a circle is never hit; without a lock nobody can get away.
 - **One lonely move at a distance becomes the whole fight.** Every distance needs two moves or a way to leave it. Never the same move more than three times.
 - **Play the script and draw it** (`replay.py`). Dead time, repetition and wrong distances are seen at once.
-- Generic parts to reuse: `boss_brain.js` (choice, distance of limbs), the pattern of `humbaba.js` (`setAct`, `pose`, `bite`, `playMove`).
+- How to make the next one, with the shared kit and lab: [boss pipeline](boss-pipeline.md).
 
 ## Sources
 

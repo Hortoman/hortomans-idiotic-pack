@@ -27,14 +27,14 @@ export const PART_NAME = { armR: "right arm", armL: "left arm", legR: "right leg
 const beast = (quick) => ({
   swat: { at: [3.2, 5.6], w: 26, cd: 40, cost: 1, any: true }, hooks: { at: [3.2, 7], w: 20, cd: 120, cost: 2 }, long_swipe: { at: [3.2, 6], w: 16, cd: 110, cost: 2 }, overhead: { at: [2.8, 6.8], w: 11, cd: 130, cost: 2, heavy: true },
   overhead_late: { at: [3.2, 7], w: quick ? 10 : 5, cd: 200, cost: 2, heavy: true }, lunge: { at: [6.8, 11.4], w: 22, cd: 110, cost: 2, heavy: true, far: true, soft: 5 }, lunge_late: { at: [6.8, 11.4], w: quick ? 13 : 7, cd: 200, cost: 2, heavy: true, far: true, soft: 5 },
-  grab: { strikes: [], at: [2.4, 6], w: 26, cd: 220, cost: 2, heavy: true }, frenzy: { at: [2, 6.3], w: quick ? 16 : 4, cd: 320, cost: 4 }, skitter: { then: { p: 0.6, move: quick ? "lunge" : "lunge_late" }, at: [0, 3.2], w: 14, cd: 220, cost: 1, any: true },
+  grab: { strikes: [], danger: [43, 50], at: [2.4, 6], w: 26, cd: 220, cost: 2, heavy: true }, frenzy: { at: [2, 6.3], w: quick ? 16 : 4, cd: 320, cost: 4 }, skitter: { then: { p: 0.6, move: quick ? "lunge" : "lunge_late" }, at: [0, 3.2], w: 14, cd: 220, cost: 1, any: true },
   backhand: { round: { turn: 2.4, room: 4.8 }, at: [2, 6], w: 20, cd: 90, cost: 1, behind: true }, kick: { at: [0, 2.6], w: 22, cd: 90, cost: 1, behind: true },
 });
 export const MOVES = {
   1: beast(false), 2: beast(true),
-  3: { glide: { at: [0, 4.6], w: 24, cd: 110, cost: 0, any: true, go: 0.3, for: 17 }, jab: { at: [5, 9], w: 24, cd: 40, cost: 1, any: true }, flail: { at: [4.8, 9], w: 22, cd: 130, cost: 3 }, yank: { at: [7.6, 14], w: 18, cd: 130, cost: 2, heavy: true, far: true, soft: 5 }, drop: { strikes: [], at: [0, 4.6], w: 16, cd: 200, cost: 2, heavy: true, any: true }, chain: { hands: true, lock: 5, fit: { d: 9.9, by: 0.09 }, stretch: 0.5, at: [7, 12.6], w: 30, cd: 190, cost: 2, heavy: true, far: true, soft: 3 }, reel: { round: { turn: 2.4, room: 6.2 }, at: [0, 8.4], w: 30, cd: 90, cost: 1, behind: true } },
+  3: { glide: { at: [0, 4.6], w: 24, cd: 110, cost: 0, any: true, go: 0.3, for: 17 }, jab: { at: [5, 9], w: 24, cd: 40, cost: 1, any: true }, flail: { at: [4.8, 9], w: 22, cd: 130, cost: 3 }, yank: { at: [7.6, 14], w: 18, cd: 130, cost: 2, heavy: true, far: true, soft: 5 }, drop: { strikes: [], danger: [52, 54], at: [0, 4.6], w: 16, cd: 200, cost: 2, heavy: true, any: true }, chain: { hands: true, danger: [56, 60], lock: 5, fit: { d: 9.9, by: 0.09 }, stretch: 0.5, at: [7, 12.6], w: 30, cd: 190, cost: 2, heavy: true, far: true, soft: 3 }, reel: { round: { turn: 2.4, room: 6.2 }, at: [0, 8.4], w: 30, cd: 90, cost: 1, behind: true } },
   4: { slash: { at: [4, 6.4], w: 24, cd: 36, cost: 1, any: true }, combo: { at: [3.8, 8.4], w: 22, cd: 130, cost: 3 }, blade_sweep: { at: [3.8, 8], w: 14, cd: 120, cost: 2 }, cleave: { at: [3.6, 8.2], w: 10, cd: 140, cost: 2, heavy: true }, cleave_late: { at: [3.6, 8.2], w: 9, cd: 190, cost: 2, heavy: true },
-    pounce: { at: [8, 16.5], w: 20, cd: 130, cost: 2, heavy: true, far: true, soft: 4 }, pounce_late: { at: [8, 16.5], w: 11, cd: 200, cost: 2, heavy: true, far: true, soft: 4 }, whirl: { strikes: [[44, 92, "blade", 9]], again: 14, at: [0, 9.4], w: 9, cd: 380, cost: 3, any: true }, chain: { hands: true, lock: 5, fit: { d: 11, by: 0.05 }, stretch: 0.5, at: [8.6, 13], w: 26, cd: 180, cost: 2, heavy: true, far: true, soft: 3 }, turn_cut: { round: { turn: 2.4, room: 6.2 }, at: [2, 8.4], w: 30, cd: 80, cost: 1, behind: true } },
+    pounce: { at: [8, 16.5], w: 20, cd: 130, cost: 2, heavy: true, far: true, soft: 4 }, pounce_late: { at: [8, 16.5], w: 11, cd: 200, cost: 2, heavy: true, far: true, soft: 4 }, whirl: { strikes: [[44, 92, "blade", 9]], again: 14, at: [0, 9.4], w: 9, cd: 380, cost: 3, any: true }, chain: { hands: true, danger: [56, 60], lock: 5, fit: { d: 11, by: 0.05 }, stretch: 0.5, at: [8.6, 13], w: 26, cd: 180, cost: 2, heavy: true, far: true, soft: 3 }, turn_cut: { round: { turn: 2.4, room: 6.2 }, at: [2, 8.4], w: 30, cd: 80, cost: 1, behind: true } },
 };
 // his temper: how long he thinks [from, to] ticks, how far he likes to be, how fast he walks and turns, breath before he must rest, and how likely a string goes on
 export const TEMPER = {
@@ -59,7 +59,7 @@ const K = bossKit({
     broken: (f, part, q) => { sound(f, "mob.zombie.woodbreak", f.loc, 0.5, 4); gore(f, q ?? { x: f.loc.x, y: f.loc.y + 2, z: f.loc.z }, 0, 7); shake(f, f.loc, 0.25, 0.4); } },
 });
 export const { fights, act, setAct, pose, body, extra, drop, ready, watch, see, begin, playMove, rest, harm, bite, slam, freeHeld, limbUnder, wound, onStruck, onSwing, limbAt, step } = K;
-export const bossSong = K.songFor, start = (dim, base, opts = {}) => K.start(dim, base, { stage: "hung", post: opts.id ? 1.6 : undefined, ...opts });
+export const kit = K, bossSong = K.songFor, start = (dim, base, opts = {}) => K.start(dim, base, { stage: "hung", post: opts.id ? 1.6 : undefined, ...opts });
 const RAGE = { 1: "He has stopped being careful.", 2: "It hurts him. Good for nobody.", 3: "The threads pull harder.", 4: "He is not playing any more." };
 /** What he says before a blow. The grab and the chain each have a voice of their own; a late blow sounds like the early one, that is its trick. */
 function cue(f, m) {

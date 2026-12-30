@@ -1,0 +1,6 @@
+// Not a test: writes one fight for drawing, and the table of reach.   sh tests/run_tests.sh boss_look.mjs     SEED=3 BOT=mixed OUT=/tmp/fight.json      REACH=1 for the table
+import { lab } from "./boss_lab.mjs"; import * as H from "./scripts/humbaba.js"; import { ARENA_Y } from "./scripts/babel_rooms.js";
+const Y = ARENA_Y + 1, L = lab(H.kit, { y: Y, ring: 23, post: 9 }), E = process.env;
+if (E.REACH) for (const q of L.reach(18)) console.log(`${q.ph} ${q.name.padEnd(14)} hits ${String(q.from).padStart(2)} to ${String(q.to).padStart(2)}   table ${JSON.stringify(q.at)}   ${q.row.map((v) => Math.round(v * 9)).join("")}`);
+else { const r = L.whole(() => { const g = H.start(L.dim, { x: 0, y: Y, z: 0 }, { id: "t" }); H.hang(g); H.wake(g); return g; }, E.BOT ?? "mixed"); console.log(E.SEED ?? 1, L.line(E.BOT ?? "mixed", r), Object.entries(r.used).filter(([k]) => /pant|roar|bites|_head|_held/.test(k)).join(" ")); L.save(E.OUT ?? "/tmp/fight.json", r); if (E.LIST) { let last, st = 0; const o = []; [...r.rows, {}].forEach((f, i) => { const k = f ? f.ph + f.act : "-"; if (k !== last) { if (last && !/idle|walk|-/.test(last)) o.push(`${Math.round(st / 20)}:${last}`); last = k; st = i; } }); console.log(o.join(" ")); } }
+process.exit(0);

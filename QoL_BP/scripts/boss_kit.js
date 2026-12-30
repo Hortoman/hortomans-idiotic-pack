@@ -5,6 +5,7 @@
 //   moves    body -> name -> { at: [near, far] blocks, w weight, cd ticks, cost breath, heavy, far, stretch, soft, any, behind,
 //              aim: how far before you a leap lands, strikes: in place of the drawn ones, again: ticks until the same blow may hit again, lock: ticks before the blow at which he stops turning,
 //              fit: { d, by } blocks at which it lands and how far he shifts for that in a tick,
+//              danger: [from, to] ticks at which it catches or crushes when no drawn blow says so (only the lab reads it),
 //              hands: he aims until the end of the clip (something is thrown), round: { turn, room } for blows to his back, go/for: he is slid away, then: { p, move } what follows }
 //   temper   body -> { think: [a, b], ring, pace, turn, breath, rest: [a, b], on, lead, stand, mix: { p, light } }
 //   on       cue(f, move, name), event(f, what, power), during(f, p, move), ended(f, p, move) -> true if handled, change(f), lost(f), hurt(f, part, at), broken(f, part, at), swing(f, strike, at, first), step(f, at, joint), tired(f), rage(f), slam(f, at, r), bit(f, p), stage(f, a) -> true if the tick is done
