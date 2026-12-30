@@ -43,7 +43,7 @@ def cut(M, name, s0, s1, n, mid, blows=(), step=0.0, go=(0, 1), walk=(None, None
     win = np.array([mj(i, 0, 6) * (1 - mj(i, n - 8, n - 1)) for i in range(n)])[:, None]; A.k["window"] = win; F = A.run()
     tip = lambda i: (F[i].at("sword", M.tip) if M.phase == 4 else None); hits = []
     for (a, b, q, size, pw, how) in blows:
-        at = (lambda i: tip(i)) if q == "blade" else (lambda i: hand_at(M, F[i], q)); f = min(range(a, b), key=(lambda i: abs(at(i)[0])) if how == "cross" else (lambda i: at(i)[1]) if how == "down" else (lambda i: at(i)[2] - T[i])); hits.append(hit(M, F, f, q, size, pw))
+        at = (lambda i: tip(i)) if q == "blade" else (lambda i: hand_at(M, F[i], q)); f = min(range(a, b), key=(lambda i: abs(at(i)[0])) if how == "cross" else (lambda i: at(i)[1]) if how == "down" else (lambda i: at(i)[2] - T[i])); hits.append({**hit(M, F, f, q, size, pw), **({"thrust": True} if how == "far" else {})})
     F, y = done(M, F, name, x.get("tell", (0, 0)), hits, travel=T, plants=dict(R=A.k["feetR"], L=A.k["feetL"]), **{z: v for z, v in x.items() if z != "tell"}); y["frm"], y["to"] = s0, s1; return on_spot_keep(F, y)
 def on_spot_keep(F, y): return F, y
 # ---- the four kinds, each for the limb that does it. Beasts: a is the end of the right arm's cut, b of the left's. The lord: a is the blade on his left, b on his right

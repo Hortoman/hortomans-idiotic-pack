@@ -109,7 +109,7 @@ export function bossKit(S) {
   function ready(f) { f.stage = "fight"; f.mode = "think"; f.wait = 24; f.mem = { breath: TEMPER[f.ph].breath, broken: new Set() }; f.parts = {}; f.back = f.away = f.shots = 0; setAct(f, "idle"); }
 
   /** He is heavy: the turn begins slowly and does not stop at once. */
-  function swivel(f, to, max) { const want = Math.max(-max, Math.min(max, angle(f.yaw, to) * 0.6)), k = max / (S.sway ?? 4); f.spin = (f.spin ?? 0) + Math.max(-k, Math.min(k, want - (f.spin ?? 0))); f.yaw += f.spin; }
+  function swivel(f, to, max) { const want = Math.max(-max, Math.min(max, angle(f.yaw, to) * 0.8)), k = max / (S.sway ?? 3); f.spin = (f.spin ?? 0) + Math.max(-k, Math.min(k, want - (f.spin ?? 0))); f.yaw += f.spin; }
   /** Speed comes and goes by his own weight, never at once. */
   function roll(f, vx, vz) { const h = TEMPER[f.ph].heft ?? 9, dx = vx - (f.vx ?? 0), dz = vz - (f.vz ?? 0), n = Math.hypot(dx, dz), k = n > h ? h / n : 1; f.vx = (f.vx ?? 0) + dx * k; f.vz = (f.vz ?? 0) + dz * k; drive(f, f.vx, f.vz); return Math.hypot(f.vx, f.vz); }
   // ---- what he sees
@@ -193,7 +193,7 @@ export function bossKit(S) {
       if (m?.behind) {                                                               // a blow for his back: the body goes round with the arm, and he makes himself room
         const r = m.round; if (r && t > 8 && t <= first?.[1]) { f.yaw -= r.turn; const x = f.loc.x - p.location.x, z = f.loc.z - p.location.z, d = Math.hypot(x, z) || 1; if (d < r.room && t < first[0]) { dx = x / d * 0.13; dz = z / d * 0.13; } }
       } else if (t < until) swivel(f, facing(f, ahead(f, p, Math.min(14, (first ? (first[0] + first[1]) / 2 : a.n + 1) - t))), T.turn * (B.indexOf(first) > 0 ? 0.55 : m?.from ? 0.8 : 1)); else if (Math.abs(f.spin ?? 0) > 0.05) { f.spin *= 0.6; f.yaw += f.spin; }          // the turn he was in dies away, it is not cut off
-      if (a.road && t <= Math.max(0, until) && a.road[a.n - 1] > 1) { const d = Math.hypot(p.location.x - f.loc.x, p.location.z - f.loc.z); f.k = Math.max(m?.link ? 0.35 : 0.25, Math.min(m?.link ? 1.2 : 1.45, (d - (m?.aim ?? T.aim ?? 5)) / a.road[a.n - 1])); }          // a leap ends where you were, not always equally far
+      if (a.road && t <= Math.max(0, until) && a.road[a.n - 1] > 1) { const to = ahead(f, p, Math.min(14, first ? first[1] - t : 0) * (S.leapLead ?? 0.45)), d = Math.hypot(to.x - f.loc.x, to.z - f.loc.z); f.k = Math.max(m?.link ? 0.35 : 0.25, Math.min(m?.link ? 1.2 : 1.55, (d - (m?.aim ?? T.aim ?? 5)) / a.road[a.n - 1])); }          // a leap ends where you were, not always equally far
     }
     if (mine?.fit && p && t > 6 && t < a.n - lock) { const q = Math.hypot(p.location.x - f.loc.x, p.location.z - f.loc.z), v = Math.max(-mine.fit.by, Math.min(mine.fit.by, (q - mine.fit.d) * 0.15)); if (q > 0.5) { dx = (p.location.x - f.loc.x) / q * v; dz = (p.location.z - f.loc.z) / q * v; } }          // what he throws has one length: he shifts until you stand at its end
     if (a.road && t > 0) { const go = (a.road[Math.min(t, a.n - 1)] - a.road[Math.min(t - 1, a.n - 1)]) * f.k, r = f.yaw * Math.PI / 180; dx = -Math.sin(r) * go; dz = Math.cos(r) * go; }

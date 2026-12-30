@@ -119,6 +119,7 @@ def strikes(ph, a, J, x):
         while a_ > 1 and f - a_ < 4 and v[a_ - 1] > .34 * v[f]: a_ -= 1
         while b_ < len(v) - 1 and b_ - f < 4 and v[b_ + 1] > .30 * v[f]: b_ += 1
         while x.get('behind') and q != 'footL' and b_ < len(v) - 1 and b_ - f < 11 and v[b_ + 1] > .16 * v[f]: b_ += 1          # it comes all the way round
+        if h_.get("thrust"): b_ = min(len(v) - 1, max(b_, h_["frame"] + 3))          # a stab is dangerous until it is all the way out, also when it hardly moves any more
         y_ = lambda i: float(T[i][e][1])
         while b_ < len(v) - 1 and b_ - f < 8 and y_(b_) > .9 and y_(b_ + 1) < y_(b_) - .25: b_ += 1          # what falls is dangerous until it lies on the floor
         out.append(dict(a=a_, b=b_, limb=q, power=h_["power"], fast=round(v[f], 2)))
