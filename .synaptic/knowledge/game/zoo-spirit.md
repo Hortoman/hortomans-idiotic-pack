@@ -1,0 +1,43 @@
+---
+description: "Read before any change to the zoo dimension: what it is for, what is sacred, where things go, how it grows. His words, condensed"
+type: note
+status: active
+updated: "2026-12-30"
+tags: [zoo, rules]
+---
+
+# The spirit of the zoo
+
+He asked for this page (2026-12-30): "Condense and clean up the 'spirit of the zoo dimension' so every future tweak takes it to heart". Details live in [museum](museum-v2.md), [safari](safari.md) and [zoo island](zoo-island.md).
+
+**What it is.** The place where everything in the pack can be seen and tried without searching a world for it. It updates itself: what the pack gains appears here on the next visit. It should feel like a real institution in a real landscape, not a test map: a Victorian natural history museum on an island where four worlds meet.
+
+**The three ways to meet an animal**
+1. **Museum**, above ground: still scenes behind glass. Look and compare: every age, every design, a small story.
+2. **Safari**, below: the same animals alive, together, in whole ecosystems you walk into.
+3. **Amenities**, outside: do something with them. Race, fight, swim, fly, climb, measure.
+
+**Sacred**
+- **The layout.** Hub at 0 0; four wings on the axes, two floors, families kept together; the basement for monsters and people.
+- **Growth.** Everything grows in its own direction and never into another's. Wings: outwards in their corridor (28 to each side), to the edge and past it. Safari: 32 rooms on four levels under the hub. New amenities: the eight numbered plots. **A room, a slot, a plot is a number with a fixed place: never renumber, never move.**
+- **The amenities.** Each keeps its place and its level ground. Changing one never costs another.
+- **The four lands.** Each keeps its natural terrain; all stand on one bedrock (y -64) and meet the island at one height (y 64).
+- **The phone.** Animals exist only near someone. Land is made one tile at a time. No feature may need everything at once.
+
+**Who owns which ground** (`tests/island_test.mjs` fails when two overlap)
+
+| Ground | Belongs to |
+|---|---|
+| x or z within 28 of the axis, y 60 up | the wings, for ever |
+| x -100 to 98, z -40 to 66, y -50 to 45 | the safari (`RESERVE`) |
+| x -147 to -105, z -87 to 75, y 29 to 59 | the sewer; under the west corridor only the plain vault |
+| within 128 of the hub, outside the corridors | the amenities (`PADS`) |
+| the ring from the road to the edge | plots, woods, gates |
+| solid rock below all that | free: say here who takes it |
+
+**Before a change, ask**
+1. Does it still work when there are ten times as many animals?
+2. Whose ground is it? Add a line to the table if it is new.
+3. Does it look as if it belonged: cut into the land, worn at the edges, no straight lines in nature, no bare boxes?
+4. Can one walk there from the hub, and see something on the way?
+5. After it: tests, then the map (`python3 tools/zoo_map.py`), then this page if a rule changed.

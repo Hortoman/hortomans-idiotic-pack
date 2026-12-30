@@ -8,6 +8,8 @@ tags: [zoo, museum]
 
 # Museum, version 3
 
+First read [the spirit of the zoo](zoo-spirit.md).
+
 Proposals P42 and P43. **Built and released in 2.69.0 (2026-12-30), mock-tested, waits for his test (T35).**
 
 ## As built
@@ -16,6 +18,15 @@ Proposals P42 and P43. **Built and released in 2.69.0 (2026-12-30), mock-tested,
 - Arched glass barrel roofs replaced the domes (I told him; he did not object). Say so if he asks for domes.
 - Spawning by distance: `tend` in `zoo.js`, `NEAR_IN` 26, `NEAR_OUT` 40.
 - Look at it without the game: `python3 tools/zoo_view.py OUTDIR` (four views), `python3 tools/zoo_map.py` (the map).
+
+## Dioramas (T39, built 2026-12-30: the whole east wing, 11 scenes)
+His design: still models in action poses like the American Museum of Natural History, "a small scene and every age, mixed. A humanoid or another animal may join"; one wing first.
+- `make_stills.py` makes a second entity `qol:still_<mob>` for 20 mobs: same model and skins, no mind, no weight, cannot be hurt; its poses are moments of the mob's own moves frozen into numbers (58 poses).
+- `zoo_dioramas.js`: one entry per scene, in the visitor's terms (left to right, steps in from the glass). An exhibit whose title stands there shows the scene; its button still gives a tame living one. Another wing: write its scenes, add its animals to a safari room first, so that nobody is lost.
+- Look: `python3 tools/diorama_view.py OUTDIR` draws them with the real models (`tools/mob_raster.py`) and says what sticks out of a room.
+- Scenes are my choice: he can swap any.
+- **Every exhibit** now has a painted distance on its back wall (`backdrop`, `VIEW`).
+- **Settled into the land, richer inside:** beds, hedges and flowers along the walls, a patterned hall floor, tubs between the columns, a compass rose in the hub.
 
 ## What he decided (2026-12-29)
 - A second floor like a mall: terraced walkways, open down the middle, looking down on the first floor.
