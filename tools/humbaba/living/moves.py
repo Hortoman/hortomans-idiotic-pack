@@ -234,12 +234,12 @@ def report(M, F, g, st, k):
     print("worst slip of a planted limb", round(w, 3), "| worst target missed by", round(max(max(p.miss.values()) for p in F), 2))
 def _shot(j): kw, path = JOBS[j]; from PIL import Image; Image.fromarray(scene(**kw)).save(path)
 JOBS = []
-def film():
+def film(stills=False):
     """pictures/walks.mp4, grab.mp4, sheet.png, jaw.png and models/"""
     import subprocess, multiprocessing as mp, bedrock as K; from PIL import Image, ImageDraw, ImageFont
     T = Path("/tmp/living"); T.mkdir(exist_ok=True); [f.unlink() for f in T.glob("*.png")]; P_ = HERE / "pictures"; f_ = lambda n: ImageFont.truetype("DejaVuSans-Bold.ttf", n); M = Humbaba(); Q = M.B.quads; w_, g = walk(M); report_steps(M, w_, g); Mn = man(); ma, men, bl = maul(M, Mn); add = lambda name, **k: JOBS.append((k, T / name))
-    for i, p in enumerate(w_): fl = tiles(SPEED * i / 20); b = p.bones(); add(f"w_a{i:03d}.png", quads=Q, bones=b, yaw=116, pitch=8, sc=10.4, W=1080, H=600, at=(0, 26, -6), floor=fl); add(f"w_b{i:03d}.png", quads=Q, bones=b, yaw=166, pitch=11, sc=10.4, W=1080, H=600, at=(0, 26, -8), floor=fl)
-    for i, (p, (q, d)) in enumerate(zip(ma, men)):
+    for i, p in enumerate(w_ if not stills else []): fl = tiles(SPEED * i / 20); b = p.bones(); add(f"w_a{i:03d}.png", quads=Q, bones=b, yaw=116, pitch=8, sc=10.4, W=1080, H=600, at=(0, 26, -6), floor=fl); add(f"w_b{i:03d}.png", quads=Q, bones=b, yaw=166, pitch=11, sc=10.4, W=1080, H=600, at=(0, 26, -8), floor=fl)
+    for i, (p, (q, d)) in enumerate(zip(ma, men) if not stills else []):
         b, more = p.bones(), [(Mn[1].quads, q.bones()), (bl.B.quads, d)]; m = p.at("head", h(0, -4.5, -9)); u = ease(i, 40, 58) * (1 - ease(i, 112, 126)); add(f"m_a{i:03d}.png", quads=Q, bones=b, yaw=115, pitch=7, sc=8.2, W=1080, H=560, at=(0, 30, -34), floor=tiles(0), more=more); add(f"m_b{i:03d}.png", quads=Q, bones=b, yaw=205, pitch=4, sc=10.5 + 8 * u, W=1080, H=720, at=m * u + V(0, 31, -26) * (1 - u), floor=tiles(0), more=more)
     def still(jaw, aside=False): p = M.body(jaw=jaw); M.eyes(p, (0, 26, -90), .2 - .8 * (jaw > 20)); [M.leg(p, n, M.S["foot" + n]["head"]) for n in "RL"]; [curl(p, M.B.hands[n], *FINGERS["rest" if jaw < 20 else "claw"]) for n in "RL"]; aside and [M.arm(p, n, M.S["hand" + n]["head"] + V(-10 if n == "R" else 10, 0, 10), (V(0, -1, 0), V(0, 0, -1)), "rest") for n in "RL"]; M.finish([p], False); return p.bones()
     r, ra, o = still(3), still(3, True), still(36, True)
@@ -252,10 +252,10 @@ def film():
         for j, i in enumerate(order):
             a, b = (Image.open(T / f"{k}_{x}{i:03d}.png") for x in "ab"); g_ = Image.new("RGB", (1080, bar + a.height + b.height), ink); ImageDraw.Draw(g_).text((16, 9), caption(i), font=f_(24), fill=(240, 232, 220)); g_.paste(a, (0, bar)); g_.paste(b, (0, bar + a.height)); g_.save(T / f"out_{name}_{j:03d}.png")
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "20", "-i", str(T / f"out_{name}_%03d.png"), "-c:v", "libx264", "-crf", "25", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(P_ / f"{name}.mp4")], check=True)
-    join("walks", "w", list(range(len(w_))) * 2, lambda i: "On three: he skips, the left hand held up" if 3.5 <= i / 20 < 6.98 else "On four: the left arm is late and gives way")
-    join("grab", "m", list(range(len(ma))) + [len(ma) - 1] * 10, lambda i: "He stops" if i < 20 else "Up, arms thrown wide" if i < 41 else "The lunge, the clap" if i < 54 else "Bite on bite" if i < 92 else "He shakes" if i < 108 else "And throws away the rest")
+    if not stills: join("walks", "w", list(range(len(w_))) * 2, lambda i: "On three: he skips, the left hand held up" if 3.5 <= i / 20 < 6.98 else "On four: the left arm is late and gives way")
+    if not stills: join("grab", "m", list(range(len(ma))) + [len(ma) - 1] * 10, lambda i: "He stops" if i < 20 else "Up, arms thrown wide" if i < 41 else "The lunge, the clap" if i < 54 else "Bite on bite" if i < 92 else "He shakes" if i < 108 else "And throws away the rest")
     g_ = Image.new("RGB", (1800, 1000 + 760 + 446), ink); [g_.paste(Image.open(T / f"s{k}.png"), p) for k, p in enumerate(((0, 0), (900, 0), (0, 1000), (600, 1000), (1200, 1000)))]; d = ImageDraw.Draw(g_)
     for k, f in enumerate(SHOW): g_.paste(Image.open(T / f"h{k}.png"), (300 * k, 1806)); d.text((300 * k + 14, 1768), f.capitalize(), font=f_(24), fill=(240, 232, 220))
     g_.save(P_ / "sheet.png"); g_ = Image.new("RGB", (1800, 1240), ink); [g_.paste(Image.open(T / f"j{k}.png"), (k % 3 * 600, k // 3 * 620)) for k in range(6)]; g_.save(P_ / "jaw.png")
     mv = {"walk": (w_, LOOP, True), "maul": (ma, (len(ma) - 1) / 20, False)}; print("texture", K.write(HERE / "models", "humbaba_binding", M.S, M.B, mv), "| files read back, worst corner off by", K.check(HERE / "models", "humbaba_binding", M.S, M.B, mv), "| faces", len(Q), "bones", len(M.S.b))
-if __name__ == "__main__": film()
+if __name__ == "__main__": film("stills" in sys.argv)          # stills: pictures and game files, no films
