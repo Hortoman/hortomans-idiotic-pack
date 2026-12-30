@@ -12,7 +12,7 @@ def wj(p, d):
 
 # qol:row picks the painted name; scripts/zoo_lab.js uses the same order (LABELS there, checked by tests/lab_test.mjs)
 LABELS = ["NOW", "EMPTY HALL", "MAP OFF", "10 COWS", "10 DIPROTODON", "10 MEGAFAUNA", "10 THERIZINO", "10 SOLIFUGES", "30 MIXED", "EMPTY AGAIN", "",
-          "5 OF THEM", "10 OF THEM", "20 OF THEM", "30 OF THEM", "40 OF THEM"]
+          "5 OF THEM", "10 OF THEM", "20 OF THEM", "30 OF THEM", "40 OF THEM", "30 DIPROTODON", "5 AND 4 GROUPS"]
 HEAD = LABELS.index("")
 HEADS = [("FPS", 9), ("WORST", 35), ("SECS", 67)]          # where each heading starts on its strip, in pixels
 W, TW, TH = 93, 128, 32                                    # a row's width in 1/16 block; the texture

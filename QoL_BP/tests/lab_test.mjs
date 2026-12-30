@@ -47,11 +47,14 @@ ok(geo.bones.filter((b) => b.name !== "text").every((b) => parts[b.name]) && rc.
 
 // what the tests put in
 const own = new Set(readdirSync(BP + "/entities").map((f) => json(BP + "/entities/" + f)["minecraft:entity"].description.identifier));
-for (const k of ["all", "one"]) {
+for (const k of ["all", "one", "herd"]) {
   const st = X.stepsOf(k, "qol:kangaroo");
   ok(st.length <= 9 && st.every((s) => X.LABELS.includes(s.label)) && !st[0].ids.length && !st.at(-1).ids.length, `${k}: ${st.length} rows, the empty hall first and last, about ${X.minutes(k)} min`);
-  ok(st.every((s) => s.ids.every((i) => i === "minecraft:cow" || own.has(i)) && (!/^\d/.test(s.label) || parseInt(s.label) === s.ids.length)), `${k}: every animal exists, as many as the row says`);
+  ok(st.every((s) => s.ids.every((i) => i === "minecraft:cow" || own.has(i)) && (!/^\d/.test(s.label) || (/GROUPS/.test(s.label) ? parseInt(s.label) + 4 : parseInt(s.label)) === s.ids.length)), `${k}: every animal exists, as many as the row says`);
 }
+
+const SEVEN_AT = JSON.parse(readFileSync("./scripts/herds.js", "utf8").match(/SPOTS = (\[\[.*?\]\])/)[1]), mixed = X.stepsOf("herd")[2], heads = mixed.at.flatMap((q, i) => (mixed.ids[i] === "qol:far_herd" ? SEVEN_AT.map(([a, b]) => ({ x: q.x + a, z: q.z + b })) : [q]));
+ok(heads.length === 33 && heads.every((s) => at(s.x, F + 1, s.z) === "air" && at(s.x, F + 2, s.z) === "air" && at(s.x, F, s.z) !== "air" && s.x > B.pen.x0 + 1 && s.x < B.pen.x1 && s.z > B.pen.z0 && s.z < B.z1 - 1) && heads.every((a, i) => heads.every((b, j) => i === j || Math.hypot(a.x - b.x, a.z - b.z) > 2)), "herd: 5 real ones and 4 groups of seven, all inside the pen, on its floor, in free air and two blocks apart");
 
 // a whole run
 const w = new World(); w.id = "qol:zoo"; w.runCommand = () => ({}); globalThis.__dim = w; world.getDimension = () => w;
@@ -97,6 +100,15 @@ ok(boards().filter((e) => e.props["qol:go"] === 2).length === 9 && p.msgs.some((
 const qr = X.labQrPayload(p, "2.70.100"); ok(qr.startsWith("QOLP v=2.70.100 k=all") && / 9=/.test(qr) && qr.length <= Q.QR_MAX_BYTES, `the QR holds every row (${qr.length} bytes): ${qr}`);
 const slow = { ...res, kind: "one", id: "qol:look_therizinosaurus_canon", device: { os: "Desktop", mem: 4, view: 96, gfx: "Deferred" }, rows: X.stepsOf("one", "x").map((s) => ({ l: s.label, n: 40, s: 40, a: 39, avg: 12.34, max: 100, tps: 11.1, gap: 1234, mv: true })) };
 const q = mk("b", 0, 0); q.props["qol:lab_last"] = JSON.stringify(slow); ok(/ 9=/.test(X.labQrPayload(q, "2.70.100")), "even a long one"); q.props["qol:lab_last"] = "{"; X.labForget("b"); ok(X.lastTest(q) === null && /none=1/.test(X.labQrPayload(q, "1")), "a broken record is no record");
+
+// the herd test, from the post
+refuse = ""; const before = { world: JSON.stringify(wp), pack: JSON.stringify({ ...p.props, "qol:lab_last": undefined }), maps: [cfg.minimap, cfg.giantMap] }, H = await import("./scripts/herds.js"), kinds = [];
+globalThis.__shown = []; globalThis.__answers = [(f) => ({ selection: f.buttons.findIndex((b) => /Herd Test/.test(b)) })]; X.openPost(p); for (let i = 0; i < 12; i++) await Promise.resolve();
+ok(X.labState().run?.kind === "herd", "one button at the post starts it"); seen = -1; let ticks = 0;
+for (; ticks < 3000 && X.labState().run; ticks++) { const r = X.labState().run; if (r.i !== seen) { seen = r.i; kinds.push([herd().filter((e) => /diprotodon/.test(e.typeId)).length, herd().filter((e) => e.typeId === "qol:far_herd").length].join("+")); } tickOnce(); }
+ok(kinds.join() === "0+0,30+0,5+4,0+0" && ticks < 1300, `empty, thirty real, five and four groups, empty, in ${ticks / 20} s: ${kinds}`);
+ok(!herd().length && !H.herdsOn() && JSON.stringify(wp) === before.world && JSON.stringify({ ...p.props, "qol:lab_last": undefined }) === before.pack && cfg.minimap === before.maps[0] && cfg.giantMap === before.maps[1], "afterwards the hall is empty, the map is his own again, the herds are still off and nothing is saved in the world");
+ok(boards().filter((e) => e.props["qol:go"] === 2).map((e) => X.LABELS[e.props["qol:row"]]).join() === "EMPTY HALL,30 DIPROTODON,5 AND 4 GROUPS,EMPTY AGAIN", "its four answers hang together on the board"); ok(/k=herd/.test(X.labQrPayload(p, "1")) && /drawn in groups/.test(X.labLines(p)[0]), "and the results page and the QR say which test it was");
 
 // stopping
 refuse = ""; X.startTest(p, "one", "qol:kangaroo"); for (let i = 0; i < 140 + 270 * 2; i++) tickOnce();

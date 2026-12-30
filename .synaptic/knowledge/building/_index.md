@@ -40,6 +40,7 @@ tags: [building]
 - [testing](testing.md): what can be checked from here and what cannot
 - [measuring performance](performance.md): what the pack costs, who can see it, and how to count real frames
 - [the world that remembers](ecosystem.md): records by region, traces on arrival, the budget of animals near a player (off by default)
+- [large scale](large-scale.md): what an animal really costs, travelling herds, groups drawn as one thing, a director (prototypes, off by default)
 - [helpers write](helpers.md): sending subagents: who writes down what they learn, and the line for their brief
 - [video feedback playbook](video-feedback-playbook.md): audio-first, <0.1%-frame pipeline for narrated phone playtest recordings & in-video QR diagnostics
 - [brain troubles](brain-troubles.md): when the brain failed, and the fix

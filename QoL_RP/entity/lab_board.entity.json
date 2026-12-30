@@ -22,7 +22,9 @@
     "t12": "textures/entity/lab_board/12",
     "t13": "textures/entity/lab_board/13",
     "t14": "textures/entity/lab_board/14",
-    "t15": "textures/entity/lab_board/15"
+    "t15": "textures/entity/lab_board/15",
+    "t16": "textures/entity/lab_board/16",
+    "t17": "textures/entity/lab_board/17"
    },
    "geometry": {
     "default": "geometry.qol_lab_board"

@@ -39,12 +39,15 @@ The world kept 20 of 20 and our scripts 5 to 6 ms a tick: **drawing gives way fi
 
 **A new question** (another animal, another module) is a line in `stepsOf` of `zoo_lab.js` and a name in `LABELS`, there and in `make_zoo_lab.py`. A thing that is switched off for its row, like the map, is switched in memory and never saved.
 
+**The herd test** (first button at the post, `startTest(player, "herd")`): 30 real Diprotodon against 5 and four `qol:far_herd` ([large scale](large-scale.md)), 33 heads. The pen is nearer than such groups are ever drawn outside, and four of them have to stand between one another there: it compares cost, not looks. Not yet run on a phone.
+
 **Ways to spend less.** Counted on the files; what each gives on a phone is not measured yet.
 - *A plain body from afar* (`tools/light/far.py`). The render controller chooses the geometry with `query.distance_from_camera`: same bones, moves and sheet, only the boxes that show. Diprotodon 330 to 180 boxes from 14 blocks, ants 95 to 60 from 8 and 12. No picture is added. Run the tool again after a new body, new moves, `looks_to_zoo.py` or `make_ants.py`. On a new animal, look at it from three sides: a chain of boxes (sting, feeler, leg) must keep every link, and left and right lose the same boxes.
 - *Material `entity`* for a body with no hole in its paint: back faces are not drawn. Plates cut by a hole (hair, claws) need `entity_alphatest`, so the seven megafauna cannot have it.
 - *`minecraft:conditional_bandwidth_optimization`*: moves are sent less often when nobody is near.
 - *`scan_interval`* on every search for a target: 20 for the ants. The megafauna search for nothing, so there it saves nothing.
 - *Moves without spare keys* (`tools/light/tidy.py`, after `looks_to_zoo.py`). The Therizinosaurus had a key every twentieth of a second: 584 to 206 KB, no joint off by more than .014 blocks. It also closes the moves that jumped when they repeat, and lets the kings blink while they walk. The engine of the seven already thins its own.
+- *Fewer animals, not lazier ones*: standing costs the server what walking costs ([large scale](large-scale.md)).
 - *Faces nobody can see* (`tools/light/unseen.py` counts them): 24 of 871 on the Diprotodon. Not worth cutting.
 
 What an animal may cost before it is drawn: [bodies](mob-bodies.md).

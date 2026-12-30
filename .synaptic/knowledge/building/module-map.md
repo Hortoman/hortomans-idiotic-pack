@@ -137,6 +137,8 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | queen.js | the queen: eats, lays, defends herself |
 | nests.js | anthills that rise in the world, when their nest is dug, the finder |
 | ecosystem.js | off by default: a record of prey, plants and ants for each region, traces on arrival, and the budget `spawns.js` asks before adding an animal ([how](ecosystem.md)) |
+| herds.js | off by default: herds that travel as a record, a few heads real near a player, the rest drawn seven at a time by `qol:far_herd` ([how](large-scale.md)) |
+| director.js | off by default: who may turn up near a player: a deck without repeats, a pause, a ceiling by the memory of the device ([how](large-scale.md)) |
 | anthill.js | mound, plan and digging of the nest |
 | aliens.js | aliens living on Mars, doors, beds, glasses |
 

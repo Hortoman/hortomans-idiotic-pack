@@ -66,3 +66,12 @@ ok(pang > 2600 && pang < 3150, `much ant, little grass: the pangolin turns up mo
 world.getAllPlayers = () => [p]; day = 60; E.feedLand(() => [9, 2, 1]); p.location = { x: 4000, y: 64, z: 4000 }; walk(); for (let i = 0; i < 40; i++) { day++; walk(1); }
 r = E.recordAt(4000, 4000).v; ok(r[0] > 6 && r[1] < 4.5 && r[2] < 4, `a biome gives its own numbers: ${r}`); E.feedLand();
 E.setEco(false); before = w.writes; day = 90; walk(5); ok(w.writes === before, "switched off again: still");
+
+// With herds walking through (walkers), a region's days no longer depend on when somebody looks.
+const daily = (visits, id) => { world.setDynamicProperty("qol:eco", undefined); E.forgetEco(); E.setEco(true); const v = new World(); v.id = "minecraft:overworld"; p.dimension = v; v.getTopmostBlock = () => { throw new Error("not loaded"); }; p.location = { x: id * REGION + 9, y: 64, z: 9 }; for (const d of visits) { day = d; walk(1); } return JSON.stringify(E.recordAt(p.location.x, 9).v); };
+let equal = 0, moved = 0; E.walkers((rx, rz, d) => (d % 24 === 3 ? 0.8 : 0));
+for (let id = 1; id <= 20; id++) if (daily(Array.from({ length: 19 }, (_, i) => 201 + i), id) === daily([201, 219], id)) equal++;
+ok(equal === 20, `the same numbers whether looked at every day or only at the end: ${equal} of 20 regions`);
+E.walkers((rx, rz, d) => 0); const without = Array.from({ length: 20 }, (_, i) => JSON.parse(daily([240, 243], i + 1))[0]); E.walkers((rx, rz, d) => (d === 243 ? 1 : 0));
+Array.from({ length: 20 }, (_, i) => JSON.parse(daily([240, 243], i + 1))[0]).forEach((v, i) => { if (v > without[i]) moved++; });
+ok(moved === 20, `a herd that crossed today is felt: more prey in ${moved} of 20 regions`); E.walkers(null);
