@@ -30,6 +30,13 @@ tags: [building, performance, bedrock]
 
 **A new question** (another animal, another module) is a line in `stepsOf` of `zoo_lab.js` and a name in `LABELS`, there and in `make_zoo_lab.py`. A thing that is switched off for its row, like the map, is switched in memory and never saved.
 
+**Ways to spend less.** Counted on the files; what each gives on a phone is not measured yet.
+- *A plain body from afar* (`tools/light/far.py`). The render controller chooses the geometry with `query.distance_from_camera`: same bones, moves and sheet, only the boxes that show. Diprotodon 330 to 180 boxes from 14 blocks, ants 95 to 60 from 8 and 12. No picture is added. Run the tool again after a new body, new moves, `looks_to_zoo.py` or `make_ants.py`. On a new animal, look at it from three sides: a chain of boxes (sting, feeler, leg) must keep every link, and left and right lose the same boxes.
+- *Material `entity`* for a body with no hole in its paint: back faces are not drawn. Plates cut by a hole (hair, claws) need `entity_alphatest`, so the seven megafauna cannot have it.
+- *`minecraft:conditional_bandwidth_optimization`*: moves are sent less often when nobody is near.
+- *`scan_interval`* on every search for a target: 20 for the ants. The megafauna search for nothing, so there it saves nothing.
+- *Faces nobody can see* (`tools/light/unseen.py` counts them): 24 of 871 on the Diprotodon. Not worth cutting.
+
 What an animal may cost before it is drawn: [bodies](mob-bodies.md).
 
 Related: [module map](module-map.md) · [testing](testing.md) · [Bedrock traps](bedrock-traps.md)
