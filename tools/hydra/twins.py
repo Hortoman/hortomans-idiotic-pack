@@ -70,6 +70,7 @@ class Twins(Y.Hydra):
             for sd in (1, -1): r = [x[3] for x in s.teeth if x[0] == part and x[1] == sd and x[2] > s.c0 - 8]; o[part, sd] = (len(r), round(min(r), 1), round(max(r), 1))
         return o, "faces of teeth", sum(q.part in ("bone", "rib") for q in s.q), "longer than the other half is thick:", sum(t[3] > float(s.at(t[2])[2]) * .95 for t in s.teeth)
     # ---- standing
+    AIMED = True
     BENDS = dict(look=[(0, .45, .9), (0, .9, .5), (0, 1, .1), (.25, 1, 0), (.7, .75, .05), (1, .0, .2), (.62, -.78, .2), (.16, -1, .12)],
                  grab=[(0, .35, 1), (0, .75, .7), (0, 1, .4), (.15, .9, .6), (.5, .35, .8), (.75, -.2, .6), (.5, -.8, .45), (.10, -1, .30)],
                  drop=[(0, 1, .5), (0, 1, .1), (0, 1, 0), (0, 1, -.2), (.1, .8, -.7), (.1, .15, -1), (0, -.35, -1), (0, -.62, -.9)])       # every bone of the neck from the shoulders up: inwards, up, forward
@@ -78,7 +79,7 @@ class Twins(Y.Hydra):
         for i, l in enumerate(LINE): rs.append([x0, l[0], H0 + ([2, 1, 0, -1, -3, -7, -13, -20, -27, -34, -38][i - 9] if i > 8 else 3), 0.])
         for i, d in zip(range(7, -1, -1), s.BENDS[kind]): d = unit(d) * (ROWL[i+1] - ROWL[i]); n = rs[i+1]; rs[i] = [n[0] - sd * d[0], n[1] - d[2], n[2] + d[1], 0.]
         rs.end = -90 * sd
-        if kind != "drop":                                                        # whatever the neck does, the last bones turn the eye to the player
+        if s.AIMED and kind != "drop":                                                        # whatever the neck does, the last bones turn the eye to the player
             for _ in range(2):
                 p, X, V, T, _f = s.bend(rs); to = unit(np.array(aim, float) - p[0]); d = math.degrees(math.atan2(sd * V[0] @ to, sd * X[0] @ to))
                 for i, k in enumerate((1, 1, .82, .62, .42, .24, .10)): rs[i][3] += d * k

@@ -57,6 +57,13 @@
 
 **The tongue** (his answer, 2026-12-30): goes limp when the **neck** splits; the four-way mouth still has two living tongues.
 
+## The changes of phase, drawn as stills (2026-12-31)
+
+- **His answers:** teeth **A, the grinders**. The twins turn on each other because **you bait them**: each bite that hits the other instead of you makes them angrier, so good dodging ends it sooner. **They eat each other**: "a double accidental head in the woodchipper, or an ouroboros disaster", both sink into muck. The transformations: "show them so I can decide".
+- `python3 tools/hydra/changes.py` draws two moments of each: head [stitches snap](../../../tools/hydra/pictures/change_1.jpg), [one mouth, four ways](../../../tools/hydra/pictures/change_2.jpg); neck [parts under you](../../../tools/hydra/pictures/change_3.jpg), [throws you off](../../../tools/hydra/pictures/change_4.jpg); chest [parts under you](../../../tools/hydra/pictures/change_5.jpg), [breathes in](../../../tools/hydra/pictures/change_6.jpg); parting [both fall](../../../tools/hydra/pictures/change_7.jpg), [one stands](../../../tools/hydra/pictures/change_8.jpg); [the end](../../../tools/hydra/pictures/change_9.jpg).
+- All nine are the same model in other poses: no phase needs a body of its own. Side by side and head to tail, each neck reaches the other's back.
+- **Waits for his word.** Then: bones, export, and the changes as game animations.
+
 ## The twins: three designs of the last phase (2026-12-31)
 
 - **Body round four: accepted** ("Yes but"). His words, tidied: the twins look at the player with their eye as in phase 1; the head's tilt a bit less, it is on the right side now but too far over. **They want to grab the player with their jaws lying sideways, like mandibles, and drop him into their open back.** Vertebra and rib teeth nearer in size; neck and body teeth more intricate. Three designs, only the fully split version shown, as all phases are one body in different stages.
@@ -166,7 +173,7 @@ Only as game animations, never as film. Order as in his fight above.
 
 ## Asked and still to ask
 
-Waiting: which teeth for the twins (A, B, C), and his word on the transformations. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
+Waiting: his word on the changes of phase, seen as stills. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
 
 ## Stations
 
