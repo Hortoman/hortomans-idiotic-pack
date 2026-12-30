@@ -18,7 +18,9 @@ def read(c, im):
         out = []
         for f, q in sorted(c["uv"].items()): (x, y), (w, h) = q["uv"], q["uv_size"]; t = im[min(y, y + h):max(y, y + h), min(x, x + w):max(x, x + w)]; out.append(t[::-1 if h < 0 else 1, ::-1 if w < 0 else 1])
         return out
-    (x, y), (w, h, d) = c["uv"], (math.ceil(v) for v in c["size"]); return [im[y:y + d, x + d:x + d + 2 * w], im[y + d:y + d + h, x:x + 2 * (w + d)]]
+    (x, y), (w, h, d) = c["uv"], (math.ceil(v) for v in c["size"])
+    if any(v != int(v) for v in c["size"]): return [im[y:y + d + h, x:x + 2 * (w + d)]]            # rounded up or down, the net lies in here
+    return [im[y:y + d, x + d:x + d + 2 * w], im[y + d:y + d + h, x:x + 2 * (w + d)]]
 def same(a, b): return a.shape == b.shape and (a == b).all() or b.shape[:2] == (1, 1) and a.size > 0 and (a == b).all()
 def one(job):
     ref, tex, files = job; bad, faces, pics, worst = [], 0, 0, 0; new = {t: sheet((RP / f"{t}.png").read_bytes()) for t in tex}; old = {t: sheet(before(ref, RP / f"{t}.png")) for t in tex}; name = files[0].stem

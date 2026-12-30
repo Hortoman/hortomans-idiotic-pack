@@ -4,7 +4,7 @@
     ... --check                                                                    only says what it would win
 Run it after any generator (they write the big sheet again), when tools/trim_sheets.py has run. Then the proof: tools/light/same_paint.py.
 Faces with a rectangle each: every rectangle goes on its own, twins once, flat ones as one texel. Boxes with one corner of paint: the whole net moves as it is, with its gap of one texel, so nothing
-hangs on how the game reads a net; other nets may stand in its empty corners. Bodies that wear the same coats (young, far, statue) move together.
+hangs on how the game reads a net; other nets may stand in its empty corners, but not in those of a box with a broken size (2.5), whose net the game may round up or down. Bodies that wear the same coats (young, far, statue) move together.
 Left alone: whatever trim_sheets.py does not understand, sheets under 128 texels, those that would grow, the test bodies, the paintings, and the boss of Babel."""
 import json, math, re, sys
 from concurrent.futures import ProcessPoolExecutor
@@ -19,7 +19,7 @@ def nets(cubes, ims):
     """whole nets: [(mask, corner, boxes)] laid by the first free place, the biggest first"""
     deep = np.concatenate(ims, 2); H, W = deep.shape[:2]; T = {}
     for c in cubes:
-        x, y, w, h, d = net(c); m = np.zeros((d + h, 2 * (w + d)), bool); m[d:] = True; m[:d, d:d + 2 * w] = True; t = np.zeros((*m.shape, deep.shape[2]), np.uint8); q = deep[y:y + d + h, x:x + 2 * (w + d)]; t[:q.shape[0], :q.shape[1]] = q
+        x, y, w, h, d = net(c); m = np.zeros((d + h, 2 * (w + d)), bool); m[d:] = True; m[:d, d:d + 2 * w] = True; m |= any(v != int(v) for v in c["size"]); t = np.zeros((*m.shape, deep.shape[2]), np.uint8); q = deep[y:y + d + h, x:x + 2 * (w + d)]; t[:q.shape[0], :q.shape[1]] = q
         T.setdefault((w, h, d, t[m].tobytes()), (m, t, []))[2].append(c)
     T = sorted(T.values(), key=lambda t: (-t[0].shape[0], -t[0].shape[1])); best = None
     for wide in (64, 128, 256, 512, 1024):
@@ -48,6 +48,7 @@ def one(job):
         a = {"g": {"bones": [b for g in G for b in g["bones"]], "description": {}}, "ims": ims}; lean.pack(a); new = a["ims"]
     elif kinds == {list}: new = nets(cubes, ims)
     else: return name, "two kinds of paint"
+    if new: new = [np.pad(i, ((0, -len(i) % trim_sheets.ROWS), (0, 0), (0, 0))) for i in new]         # whole blocks of 16 rows, as trim_sheets.py wants
     if new is None or new[0].size >= ims[0].size: return name, "would not get smaller"
     H, W = new[0].shape[:2]; was = ims[0].shape
     if not check:

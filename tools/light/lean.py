@@ -249,7 +249,9 @@ def fine(a, b, zones=("neck,nape", "back", "flank", "tail", "head,jaw"), px=16, 
         if q.shape[1] > 500: out[n] = (int(round(q[1].std() / q[0].std() * 100)), int(round(np.corrcoef(q)[0, 1] * 100)))
     return out
 def save(a, name, coats, out, ident):
-    out = Path(out); out.mkdir(parents=True, exist_ok=True); g = a["g"]; g["description"]["identifier"] = f"geometry.{ident}"; tidy = lambda v: round(v, 4) if isinstance(v, float) else [tidy(x) for x in v] if isinstance(v, list) else {k: tidy(x) for k, x in v.items()} if isinstance(v, dict) else v
+    out = Path(out); out.mkdir(parents=True, exist_ok=True); g = a["g"]; high = len(a["ims"][0]); more = -high % 16 if max(a["ims"][0].shape[:2]) >= 128 else 0      # whole blocks of 16 rows, as tools/trim_sheets.py wants
+    if more: a["ims"] = [np.pad(i, ((0, more), (0, 0), (0, 0))) for i in a["ims"]]; g["description"]["texture_height"] = high + more
+    g["description"]["identifier"] = f"geometry.{ident}"; tidy = lambda v: round(v, 4) if isinstance(v, float) else [tidy(x) for x in v] if isinstance(v, list) else {k: tidy(x) for k, x in v.items()} if isinstance(v, dict) else v
     (out / f"{name}.geo.json").write_text(json.dumps({"format_version": "1.12.0", "minecraft:geometry": [tidy(g)]}, separators=(",", ":")) + "\n"); [Image.fromarray(i).save(out / f"{c}.png", optimize=True) for c, i in zip(coats, a["ims"])]
 def of(mob):
     """an animal of the pack: (animal, names of its coats). Its heaviest body, if it has several"""

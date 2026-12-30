@@ -5,7 +5,7 @@
       "description": {
         "identifier": "geometry.qol_tree_lurker",
         "texture_width": 128,
-        "texture_height": 113,
+        "texture_height": 128,
         "visible_bounds_width": 6,
         "visible_bounds_height": 7,
         "visible_bounds_offset": [

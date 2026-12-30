@@ -5,7 +5,7 @@
       "description": {
         "identifier": "geometry.qol_trilobite",
         "texture_width": 256,
-        "texture_height": 45,
+        "texture_height": 48,
         "visible_bounds_width": 3,
         "visible_bounds_height": 2,
         "visible_bounds_offset": [

@@ -79,7 +79,8 @@ def shape(m, K):
     m.on("ring0", box(0, e_[1] - .9, e_[1] + .9, e_[2] + 1, e_[2] + 1.6, 2.2, plain(K.stripe, 0, .3, 2)))
     at = lambda z, i: float(np.interp(z, [q[0] for q in R5], [q[i] for q in R5])) / 2; e = G[-1]; tube(m, "ring0", [e, (e[0], e[1], e[2] + 1.6, 2.6, 2.2)], 4, lambda P, N: ramp(K.stripe, .3 + .4 * noise(P[..., 0], P[..., 1], P[..., 2])), 2)
     for z0, z1 in ((8, 26), (25, 44)):
-        c, L = (z0 + z1) / 2, (z1 - z0) / 2; y = 18 - (c - 6) * .075; sheet_(m, "ring0", (0, y - 1.5, c), (1, 0, 0), (0, -.075, 1), 30, 2 * L + 5, bristles(hair, lambda b, c=c: at(c + b, 1), L, 5.4, 4.2, 3 + z0, .6, skin=B), 2.5)
+        c, L = (z0 + z1) / 2, (z1 - z0) / 2; y = 18 - (c - 6) * .075; side = lambda b, c=c: (at(c + b, 1) + at(c + b, 2)) / 2      # two slanted rows over the back: a level one shows its edge to whoever stands beside it
+        for x in (-1, 1): sheet_(m, "ring0", (0, y, c), (.75 * x, .66, 0), (0, -.075, 1), 30, 2 * L + 5, bristles(hair, side, L, 5.4, 4.2, 3 + z0 + x, .6, 1, B), 2.5)
         sheet_(m, "ring0", (1.2, y, c), (0, 1, 0), (0, -.075, 1), 26, 2 * L + 5, bristles(hair, lambda b, c=c: at(c + b, 2), L, 5, 4, 5 + z0, .6, 1, B), 2.5)
     # head: a dome, widest in front
     HD = horny(H, 19.5, 6.6, H[0] * .45, [(-19.4, 1.1), (-5.4, 1.5)], glow=.7)

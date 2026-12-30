@@ -5,7 +5,7 @@
       "description": {
         "identifier": "geometry.qol_maip_c",
         "texture_width": 512,
-        "texture_height": 98,
+        "texture_height": 112,
         "visible_bounds_width": 12,
         "visible_bounds_height": 9,
         "visible_bounds_offset": [
