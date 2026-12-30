@@ -82,4 +82,4 @@ def lowM(ph=1):
     if old != mark: print(f"low_{ph}: the heavy body has changed since this was baked ({old} -> {mark}); run bake.py {ph}")
     return M
 def low(ph=1): return lowM(ph).B
-if __name__ == "__main__": [bake(int(a)) for a in sys.argv[1:] or "1243"]
+if __name__ == "__main__": [bake(int(a)) for a in sys.argv[1:] or "12430"]
