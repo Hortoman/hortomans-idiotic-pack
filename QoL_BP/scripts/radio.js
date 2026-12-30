@@ -4,6 +4,7 @@ import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { STATIONS, BABEL_THEME, BABEL_REACH } from "./radio_data.js";
 import { babelSites } from "./babel.js";
+import { askForm } from "./forms.js";
 import { warnOnce } from "./util.js";
 import { timed } from "./ruler.js";
 
@@ -64,7 +65,7 @@ export function openRadio(player, block) {
   const f = new ActionFormData().title("Radio").body("Stations");
   for (const s of STATIONS) f.button(s.songs.length ? s.name : `${s.name}\n§8no songs yet`);
   f.button("Off");
-  return f.show(player).then((r) => {
+  return askForm(player, f).then((r) => {
     if (r.canceled) return;
     const s = STATIONS[r.selection];
     if (block) setBlock(block, s?.id); else player.setDynamicProperty(OWN, s?.id);

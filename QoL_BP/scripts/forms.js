@@ -20,3 +20,6 @@ export function showForm(player, form, onResult, onError) {
   }).catch((e) => { onError?.(e); });
   ask(TRIES);
 }
+
+/** The same as a promise, for menus written with await. A form overtaken by a newer one never answers. */
+export const askForm = (player, form) => new Promise((done, fail) => showForm(player, form, done, fail));
