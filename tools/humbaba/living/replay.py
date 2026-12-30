@@ -17,13 +17,19 @@ def post():
         R = spin(a * 90); q = Quad(); q.o, q.eu, q.ev, q.n = R @ V(-w / 2, 0, -w / 2), R @ V(w, 0, 0), V(0, h, 0), R @ V(0, 0, -1); t = np.repeat(r.uniform(.75, 1.05, (16, 1)), 208, 1)[..., None] * np.array((104, 84, 66.)) * r.uniform(.9, 1.08, (16, 208, 1)); q.tex, q.bone, q.two, q.res, q.f, q.src = t.clip(0, 255).astype(np.uint8), "post", True, 1, None, None; out.append(q)
     return out
 POST = post()
-def body(b, m, t, coat, R, T):
+def clod():
+    r = np.random.default_rng(4); out = []; s = .30 / K
+    for a in range(6):
+        R = spin(a * 90) if a < 4 else np.array(((1, 0, 0), (0, 0, 1), (0, -1, 0.))) if a == 4 else np.array(((1, 0, 0), (0, 0, -1), (0, 1, 0.))); q = Quad(); q.o, q.eu, q.ev, q.n = R @ V(-s / 2, -s / 2, -s / 2), R @ V(s, 0, 0), R @ V(0, s, 0), R @ V(0, 0, -1); q.tex, q.bone, q.two, q.res, q.f, q.src = (r.uniform(.6, 1.3, (4, 4, 1)) * np.array((98, 64, 26.))).clip(0, 255).astype(np.uint8), "clod", True, 1, None, None; out.append(q)
+    return out
+CLOD = clod()
+def body(b, m, t, coat, R, T, lean=0):
     if b not in C: C[b] = (load(b), {})
     (nn, bones, an, info, coats), qs = C[b]
     if m == "back": m, t = "walk", 1e4 * an[f"animation.{nn}.walk"]["animation_length"] * 20 - t          # the packer turns the walk round for it
     A = an[f"animation.{nn}.{m}"]; mv = info.get(m, {}); ch = mv.get("coats"); c = [z["coat"] for z in ch if z["frame"] <= t][-1] if ch else ("a" if "a" in coats else "s1")
     if c not in qs: qs[c] = quads(bones, coats[c])
-    L = A["animation_length"]; s = (t / 20) % L if mv.get("loop") else min(t / 20, L); w = {k: (F @ r, F @ p) for k, (r, p) in pose(bones, A, s).items()}
+    L = A["animation_length"]; s = (t / 20) % L if mv.get("loop") else min(t / 20, L); w = {k: (F @ r, F @ p) for k, (r, p) in pose(bones, A, s, (an[f"animation.{nn}.lean"], lean) if lean else None).items()}
     q = [a for a in qs[c] if (w[a.bone][0] @ (a.o + (a.eu + a.ev) / 2) + w[a.bone][1])[1] > -.6 and abs(np.linalg.det(w[a.bone][0])) > 1e-6]
     for a in q: a.two = True
     return q, {k: (R @ r, R @ p + T) for k, (r, p) in w.items()}
@@ -38,7 +44,7 @@ def melt(bones, v, w, u):                                                      #
     return out
 def draw1(job):
     i, f, cam, path = job; mid = V(cam[0], 0, cam[1]); tr = lambda x, y, z: V(-x / K, y / K, -z / K) - mid; ph = f["ph"]; b = NAME.get(ph, ph)
-    q, w = body(b, f["act"], f["t"], 0, spin(f["yaw"]), tr(f["x"], 0, f["z"])); more = []
+    q, w = body(b, f["act"], f["t"], 0, spin(f["yaw"]), tr(f["x"], 0, f["z"]), f.get("lean", 0)); more = []
     if f.get("was"):                                                          # the game melts one move into the next (MELT in tools/boss/pack_boss.py): so does this
         act, t, u = f["was"]; _, v = body(b, act, t, 0, spin(f["yaw"]), tr(f["x"], 0, f["z"])); w = melt(C[b][0][1], v, w, u)
     a = math.degrees(math.atan2(-(f["x"] - f["px"]), f["z"] - f["pz"])); Rm = spin(a); g = i * 9 / FPS_ if f["mv"] else 0; pm = {}
@@ -48,9 +54,10 @@ def draw1(job):
         pm[n] = (Rm @ r, Rm @ t + tr(f["px"], f["py"], f["pz"]))
     more.append((Bm.quads, pm))
     if abs(cam[0]) + abs(cam[1]) < 150: more.append((POST, {"post": (np.eye(3), tr(0, 0, 0))}))
+    for j, (x, y, z) in enumerate(f.get("air") or ()): more.append((CLOD, {"clod": (spin(i * 40 + j * 70), tr(x, y, z))}))
     def floor(x, z): return FL(x + mid[0], z + mid[2])
     im = Image.fromarray(scene(q, w, yaw=cam[2], pitch=14, sc=cam[3], W=W_, H=H_, ss=1, at=(0, cam[4], 0), floor=floor, more=more)); d = ImageDraw.Draw(im); fo = ImageFont.truetype("DejaVuSans-Bold.ttf", 17)
-    d.text((10, 8), f"Body {SONG.get(ph, ph)}" if ph in "1234" else {"0": "The post", "dying": "The end", "erased": "The end"}.get(ph, "What is left"), fill=(255, 255, 255), font=fo); d.text((10, H_ - 28), f["act"].replace("_", " ") + ("  (out of breath)" if f["tired"] else ""), fill=(235, 220, 190), font=fo)
+    d.text((10, 8), f"Body {SONG.get(ph, ph)}" if ph in "1234" else {"0": "The post", "dying": "The end", "erased": "The end"}.get(ph, "What is left"), fill=(255, 255, 255), font=fo); d.text((10, H_ - 28), f["act"].replace("_", " ") + ("  (out of breath)" if f["tired"] else "") + ("     you: slowed, poisoned" if f.get("slow") else ""), fill=(235, 220, 190), font=fo)
     if f["hit"]: d.rectangle((0, 0, W_ - 1, H_ - 1), outline=(210, 30, 30), width=9)
     if f["bolt"]: im = Image.blend(im, Image.new("RGB", im.size, (255, 255, 255)), f["bolt"])
     im.save(path)

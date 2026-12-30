@@ -6,7 +6,7 @@ def low(f):
     q, w = None, None; b = NAME[f["ph"]]
     if b not in C: C[b] = (load(b), {})
     (nn, bones, an, info, _), _q = C[b]; back = f["act"] == "back"; a = "walk" if back else f["act"]; A = an[f"animation.{nn}.{a}"]; mv = info.get(a, {}); L = A["animation_length"]; s = (-f["t"] if back else f["t"]) / 20 % L if mv.get("loop") else min(f["t"] / 20, L)
-    P = pose(bones, A, s); R = spin(f["yaw"]); T = V(-f["x"] / K, 0, -f["z"] / K); out = {}
+    P = pose(bones, A, s, (an[f"animation.{nn}.lean"], f["lean"]) if f.get("lean") else None); R = spin(f["yaw"]); T = V(-f["x"] / K, 0, -f["z"] / K); out = {}
     for z in bones:
         n = z["name"]
         if TIP(n) and abs(np.linalg.det(P[n][0])) > 1e-6: r, p = P[n]; c = V(*z["pivot"]); out[n] = R @ (F @ (r @ c + p)) + T

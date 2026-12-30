@@ -6,9 +6,10 @@
     stagger(M)   all: struck hard, he loses his footing. For the end of a miss, a parry, a phase
 python3 gaits.py [name ...] -> contact sheets in /tmp/moves"""
 from chains import *
+import curve as CV
 def hunt(M, n=44):
     sp, T = 52.0, n / FPS; b = T / 2; hR = [(0, .34 * b, (-15, 0, -45), 13), (b, 1.34 * b, (-17, 0, -43), 13)]; hL = [(.13 * b, .44 * b, (14, 0, -47), 12), (1.10 * b, 1.30 * b, (17, 0, -40), 12)]; fL = [(.50 * b, .82 * b, (8, 1.9, -13), 8), (1.48 * b, 1.80 * b, (8, 1.9, -13), 8)]; fR = [(.60 * b, .90 * b, (-9, 1.9, -15), 8), (1.60 * b, 1.90 * b, (-10, 1.9, -15), 8)]
-    g = Glide(sp, T, handR=hR, handL=hL, footL=fL, footR=fR); h_ = n / 2; k = lambda a: a * n / 44
+    g = Glide(sp, T, handR=hR, handL=hL, footL=fL, footR=fR); g = CV.bent(g); h_ = n / 2; k = lambda a: a * n / 44
     body = [(k(0), (-1, 6, 2, -34, -5, 3)), (k(4), (0, 2.5, 4, -40, 0, -2)), (k(9), (1, 6.5, 8, -30, 4, -3)), (k(13), (0, 3, 9, -20, 3, 0)), (k(17), (0, 6, 5, -17, -2, 2)), (k(22), (-2, 6, 2, -34, -6, 4)), (k(26), (2, 1.0, 4, -43, 4, 8)), (k(31), (2, 5, 8, -30, 6, 4)), (k(35), (0, 3, 9, -20, 2, 0)), (k(39), (0, 6.5, 5, -16, -3, 0))]
     A = Act(M, n, True, soft=1.7, body=body, chest=[(0, (-14, -8, 0)), (k(5), (-4, 2, 0)), (k(12), (8, 6, 0)), (k(18), (-6, -2, 0)), (k(22), (-14, -8, 0)), (k(27), (-10, 10, 10)), (k(34), (8, 4, 0)), (k(40), (-6, -4, 0))], head=[(0, (6, 0, -6)), (k(10), (0, 2, -14)), (k(22), (6, 0, -6)), (k(27), (14, -14, 24)), (k(33), (0, 6, -20))], jaw=[(0, 22), (k(8), 8), (k(18), 26), (k(27), 40), (k(34), 10)], breath=.3, look=(0, 16, -110), clavmax=34,
         R=dict(fingers=[(0, "knuckles"), (k(12), "claw"), (k(22), "knuckles"), (k(34), "claw")], hold=[(-5, 999, 1, 0, None)]), L=dict(fingers=[(0, "knuckles"), (k(14), "claw"), (k(24), "knuckles"), (k(30), "limp"), (k(38), "claw")], hold=[(-5, 999, 1, 0, None)]))
@@ -19,7 +20,7 @@ def hunt(M, n=44):
     for q in "RL": A.k[q]["hold"] = [(-5, 999, 1, 0, paw(q))]
     def feet(P, i):
         for q, yw in (("R", 14), ("L", -15)): p, down, x, _ = g.foot("foot" + q, i / FPS); M.leg(P, q, p, 40 * mj(x, .45, 1) if down else 40 * (1 - mj(x, 0, .9)) + 14 * math.sin(math.pi * x) ** 2, yw, -10 - 10 * x if down else -20 + 10 * mj(x))
-    A.feet = feet; A.k["carried"] = carried(g, n); return done(M, A.run(), "hunt", loop=True, speed=sp)
+    CV.bank(A); A.feet = feet; A.k["carried"] = carried(g, n); return done(M, A.run(), "hunt", loop=True, speed=sp)
 def with_shade(M, F, x):
     from phases import Shade
     Sh = M.shade = getattr(M, "shade", None) or Shade(M); x["shade"] = Sh; old = x.get("more"); x["more"] = lambda i: (old(i) if old else []) + [(Sh.B.quads, Sh.at(F[i], i / FPS))]; return F, x

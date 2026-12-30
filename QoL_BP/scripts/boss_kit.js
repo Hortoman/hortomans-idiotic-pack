@@ -106,7 +106,7 @@ export function bossKit(S) {
     const old = f.e; f.ph = ph; f.loc = { ...loc };
     f.e = f.dim.spawnEntity(BODIES[ph].id, loc); try { f.e.teleport(loc, { rotation: { x: 0, y: f.yaw } }); } catch {}
     if (old && alive(old)) { try { old.remove(); } catch {} }
-    f.carried = f.carried ?? false; f.coat = f.paced = undefined; f.rate = 1; f.stuck = 0; f.want = 0; f.from = undefined; setAct(f, name); return f.e;
+    f.carried = f.carried ?? false; f.coat = f.paced = f.leaned = undefined; f.rate = 1; f.stuck = 0; f.want = 0; f.from = undefined; setAct(f, name); return f.e;
   }
   const extra = (f, kind, name, loc, ticks) => { try { const e = f.dim.spawnEntity(BODIES[kind].id, loc); e.teleport(loc, { rotation: { x: 0, y: f.yaw } }); set(e, "qol:act", BODIES[kind].acts[name].i); f.more.push({ e, until: f.clock + ticks }); return e; } catch (x) { warnOnce("boss-extra", x); } };
   function start(dim, base, opts = {}) {
@@ -114,7 +114,7 @@ export function bossKit(S) {
     fights.set(opts.id ?? `here${dim.id}`, f); return f;
   }
   function drop(f) { for (const m of f.more) if (alive(m.e)) try { m.e.remove(); } catch {} if (alive(f.e)) try { f.e.remove(); } catch {} freeHeld(f); for (const [k, v] of fights) if (v === f) fights.delete(k); }
-  function ready(f) { f.stage = "fight"; f.mode = "think"; f.wait = 24; f.mem = { breath: TEMPER[f.ph].breath, broken: new Set() }; f.parts = {}; f.back = f.away = f.shots = 0; f.runs = f.prowl = f.tired = f.rev = false; f.revAt = f.legsAt = undefined; f.drift = f.move = f.vx = f.vz = undefined; f.spin = f.dull = 0; setAct(f, "idle"); }          // a new body remembers nothing of the last one
+  function ready(f) { f.stage = "fight"; f.mode = "think"; f.wait = 24; f.mem = { breath: TEMPER[f.ph].breath, broken: new Set() }; f.parts = {}; f.back = f.away = f.shots = 0; f.runs = f.prowl = f.tired = f.rev = false; f.revAt = f.legsAt = undefined; f.drift = f.move = f.vx = f.vz = undefined; f.spin = f.dull = f.tilt = 0; f.air = []; f.stuckOn = undefined; setAct(f, "idle"); }          // a new body remembers nothing of the last one
 
   /** He is heavy: the turn begins slowly and does not stop at once. */
   function swivel(f, to, max) { const want = Math.max(-max, Math.min(max, angle(f.yaw, to) * 0.8)), k = max / (S.sway ?? 3); f.spin = (f.spin ?? 0) + Math.max(-k, Math.min(k, want - (f.spin ?? 0))); f.yaw += f.spin; }
@@ -133,6 +133,7 @@ export function bossKit(S) {
     const a = pivot ? spin > 0 ? "turn_r" : "turn_l" : all < (f.act === "idle" ? 0.035 : 0.015) ? "idle" : hurry && A.run && v > A.run.pace / 20 * (f.act === "run" ? 0.3 : 0.5) ? "run" : A.back && v > 0.02 && on < v * (f.act === "back" ? 0 : -0.35) ? "back" : "walk";
     const swap = f.act !== a && (a === "idle" || !(f.act in LEGS) || f.clock - (f.legsAt ?? -99) > 11), b = swap ? a : f.act; if (swap) { setAct(f, a); f.legsAt = f.clock; } if (b === "idle") { f.rate = 1; return; }          // he keeps to a gait for half a second: a heavy one does not dither
     const pace = Math.max(3, Math.min(16, Math.round((A[b].turns ? Math.abs(spin) / A[b].turns : all / ((A[b].pace ?? 2) / 20)) * 10))); f.rate = pace / 10; if (f.paced !== pace) { f.paced = pace; set(f.e, "qol:pace", pace); }
+    if (b === "run" && A.run.lean) { const to = Math.max(-1.3, Math.min(1.3, spin / (A.run.lean * f.rate))); f.tilt = swap ? 0 : (f.tilt ?? 0) + (to - (f.tilt ?? 0)) * 0.6; const l = Math.round(f.tilt * 10); if (f.leaned !== l) { f.leaned = l; set(f.e, "qol:lean", l); } }          // into the bend, and the feet with it
   }
   // ---- what he sees
   /** He aims at where you will be, not at where you are. Who keeps running in one circle is met; who turns back in time is not. */
@@ -203,7 +204,7 @@ export function bossKit(S) {
       if (go) { const x = dx * near - dz * side, z = dz * near + dx * side, n = Math.hypot(x, z) || 1, v = f.runs || f.prowl ? R.pace / 20 : T.pace * (!R && s.d > 13 ? 1.5 : 1); vx = x / n * v; vz = z / n * v; }
     }
     [vx, vz] = bend(f, vx, vz); const moves = Math.hypot(vx, vz) > 0.01, fast = f.runs || f.prowl, way = moves ? Math.atan2(-vx, vz) * 180 / Math.PI : want, lim = fast ? 85 : 62, d = angle(want, way), head = !moves || close || Math.abs(d) > 120 ? want : want + Math.max(-lim, Math.min(lim, d));
-    swivel(f, head, T.turn * (f.tired ? 0.3 : fast ? 0.42 : 0.8)); steer(f, vx, vz); gait(f, f.vx, f.vz, fast && moves);
+    swivel(f, head, T.turn * (f.tired ? 0.3 : fast ? 0.52 : 0.8)); steer(f, vx, vz); gait(f, f.vx, f.vz, fast && moves);
   }
 
   // ---- a move, tick by tick
@@ -211,7 +212,7 @@ export function bossKit(S) {
     const a = act(f), T = TEMPER[f.ph], m = moveOf(f), mine = f.act === f.move ? m : undefined, B = mine?.strikes ?? a.hit ?? [], t = f.t, first = B.find(([, b]) => t <= b), lock = mine?.lock ?? 5;
     let dx = 0, dz = 0;
     if (p && !f.held) {                                                              // he turns with you until shortly before he strikes; then what is thrown is thrown
-      const until = mine?.hands ? a.n - lock : first ? first[0] - lock : -1;
+      const until = mine?.until ?? (mine?.hands ? a.n - lock : first ? first[0] - lock : -1);
       if (m?.behind) {                                                               // a blow for his back: the body goes round with the arm, and he makes himself room
         const r = m.round; if (r && t > 8 && t <= first?.[1]) { f.yaw -= r.turn; const x = f.loc.x - p.location.x, z = f.loc.z - p.location.z, d = Math.hypot(x, z) || 1; if (d < r.room && t < first[0]) { dx = x / d * 0.13; dz = z / d * 0.13; } }
       } else if (t < until) swivel(f, facing(f, ahead(f, p, Math.min(14, (first ? (first[0] + first[1]) / 2 : a.n + 1) - t))), T.turn * (B.indexOf(first) > 0 ? 0.55 : m?.from ? 0.8 : 1)); else if (Math.abs(f.spin ?? 0) > 0.05) { f.spin *= 0.6; f.yaw += f.spin; }          // the turn he was in dies away, it is not cut off
@@ -256,6 +257,17 @@ export function bossKit(S) {
   function touch(p, limb, now, was) {
     const [a, b] = hitBox(p); for (const [j, k, r] of LIMB[limb]) for (let s = 0; s <= 3; s++) if (nearest(mix(was[j], now[j], s / 3), mix(was[k], now[k], s / 3), a, b).d < r + 0.34) return true;
     return false;
+  }
+  /** Something he throws: from q ([x, y, z]) with speed v (blocks a tick), falling by o.fall. o: size, trail(q) every tick, meets(p, q) once for each player of o.met, lands(q) on a block. */
+  function toss(f, q, v, o) { (f.air ??= []).push({ q: [...q], v: [...v], o: { size: 0.75, fall: 0.045, met: new Set(), ...o }, t: 0 }); }
+  function flying(f) {
+    if (!f.air?.length) return; const left = [];
+    for (const g of f.air) {
+      const was = g.q, o = g.o; g.v[1] -= o.fall; g.q = [was[0] + g.v[0], was[1] + g.v[1], was[2] + g.v[2]]; let gone = ++g.t > 80;
+      for (const p of around(f, 60)) { if (gone || o.met.has(p.id) || !fair(p)) continue; const l = p.location; for (const k of [0.33, 0.67, 1]) { const x = was[0] + g.v[0] * k, y = was[1] + g.v[1] * k, z = was[2] + g.v[2] * k; if (Math.hypot(x - l.x, z - l.z) < o.size && y > l.y - 0.3 && y < l.y + 2.1) { o.met.add(p.id); try { o.meets(p, [x, y, z]); } catch (e) { warnOnce("boss-toss", e); } gone = true; break; } } }
+      if (!gone && solid(f.dim, xyz(g.q))) { gone = true; o.lands?.(was); } if (!gone) { o.trail?.(g.q); left.push(g); }
+    }
+    f.air = left;
   }
   const meets = (f, p, limb) => { const now = pose(f), was = pose(f, Math.max(0, f.t - 1), f.before ?? f.loc, f.yawBefore ?? f.yaw); return !!now && touch(p, limb, now, was); };
   /** A foot or a hand that comes down while he walks: on.step. */
@@ -352,7 +364,7 @@ export function bossKit(S) {
     let spent = false; try { spent = f.e.getProperty("qol:beaten") === true; } catch {}
     if (spent) return on.change?.(f);
     if (p) { watch(f, p); const s = see(f, p); f.back = Math.abs(s.a) > 115 && s.d < 6 ? f.back + 1 : Math.max(0, f.back - 2); f.away = s.d > 12.5 ? f.away + 1 : 0; if (f.clock % 60 === 0) f.shots = Math.max(0, f.shots - 1); }
-    on.tick?.(f, p); steps(f);
+    on.tick?.(f, p); steps(f); flying(f);
     if (f.mode === "glide" && p) glide(f, p); else if (f.mode === "act") playMove(f, p); else if (p) { think(f, p); if (f.mode === "think") f.t += f.act === "idle" ? 1 : f.rate ?? 1; } else { drive(f, 0, 0); if (f.act !== "idle") setAct(f, "idle"); f.t++; }
     if (f.act === "stagger" && f.mode === "act" && f.t >= act(f).n) rest(f, 26);
   }
@@ -363,5 +375,5 @@ export function bossKit(S) {
   }
   /** The song of the fight, null for silence, undefined when the boss has nothing to say here (radio.js). */
   const songFor = (p) => { for (const f of fights.values()) if (f.song !== undefined && p.dimension.id === f.dim.id && Math.hypot(p.location.x - f.base.x, p.location.z - f.base.z) < 64 && Math.abs(p.location.y - f.base.y) < 40) return f.song; return undefined; };
-  return { S, fights, act, setAct, pose, drive, body, extra, start, drop, ready, watch, see, begin, playMove, rest, harm, bite, meets, vigour, slam, holdOn, freeHeld, limbUnder, wound, onStruck, onSwing, onShot, limbAt, step, listen, songFor };
+  return { toss, flying, S, fights, act, setAct, pose, drive, body, extra, start, drop, ready, watch, see, begin, playMove, rest, harm, bite, meets, vigour, slam, holdOn, freeHeld, limbUnder, wound, onStruck, onSwing, onShot, limbAt, step, listen, songFor };
 }

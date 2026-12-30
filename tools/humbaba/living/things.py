@@ -50,6 +50,8 @@ def main():
     ball = lambda r: {"minecraft:emitter_shape_sphere": {"radius": r, "direction": "outwards"}}; ring = {"minecraft:emitter_shape_disc": {"radius": .5, "direction": [ "variable.particle_random_2-0.5", .35, "variable.particle_random_3-0.5"]}}
     dot("qol_gore", [(112, 14, 14), (142, 26, 20), (82, 8, 12), (160, 52, 40)], 1); dot("qol_dust", [(118, 108, 96), (142, 132, 118), (92, 84, 76)], 2, .35); dot("qol_violet", [(168, 84, 232), (214, 150, 255), (110, 40, 176)], 3)
     part("gore", "qol_gore", 12, ball(.25), "2+3*variable.particle_random_2", "0.5+0.6*variable.particle_random_3", [0, -13, 0], .07); part("dust_ring", "qol_dust", 9, ring, "1.5+2*variable.particle_random_4", "0.5+0.5*variable.particle_random_3", [0, -2, 0], .16, 2.2, grow="1+variable.particle_age/variable.particle_lifetime")
+    dot("qol_muck", [(74, 46, 18), (98, 64, 26), (52, 30, 12), (128, 96, 40)], 5, .3)          # what bodies 1 and 2 sling
+    part("muck", "qol_muck", 4, ball(.16), .5, "0.25+0.3*variable.particle_random_3", [0, -9, 0], .15); part("muck_splat", "qol_muck", 16, ball(.2), "2.2+3*variable.particle_random_2", "0.7+0.9*variable.particle_random_3", [0, -12, 0], .11)
     part("violet", "qol_violet", 7, ball(.3), .8, "0.3+0.4*variable.particle_random_3", [0, 1.2, 0], .06, 1)
     eye().save(RP / "textures/items/humbaba_eye.png"); sword(1).save(RP / "textures/items/chainsword_glimmer.png"); sword(2).save(RP / "textures/items/chainsword_awake.png")
     p = RP / "textures/item_texture.json"; t = json.loads(p.read_text())

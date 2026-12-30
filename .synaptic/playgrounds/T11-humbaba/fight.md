@@ -53,6 +53,17 @@
 - Body 3 is weakest right under him on purpose: his blade is long. Only the backspring, the drop and the spin answer there.
 - Still weak: body 1 and 4 slide 1 to 3 blocks a second in tight running curves.
 
+## Fifth round (2026-12-30, 16:14 "continue iterating and updating the pipeline", 16:20 his own film), HELD
+
+**His order:** an attack for bodies 1 and 2 from two films of himself: Humbaba defecates into his hand and throws it in a swoop in front of him; slows the player for two seconds and adds a bit of poison; "don't take the poses as literal but rather as a movement base from idle"; it can chain with the grab thanks to the slow.
+
+- **Built as `fling`:** 4.6 s in body 1, 3.7 s in body 2. 15 clods in a fan, 3 to 10 blocks, stopped by blocks. Damage 2 (his scale), Slowness III for 2 s, Poison I for 3 s (about one heart). Standing in front is always hit; 3 (body 1) and 5 (body 2) of 12 directions save who runs half a second before.
+- **The chain:** hit and in reach, 8 times in 10 the quick grab `grab_now` follows (further than 8 blocks: the lunge). Slowed players still get out in 5 to 9 of 12 directions.
+- My choice, his to change: Slowness III, poison 3 s, 8 in 10.
+- **Bends:** bodies 1, 2 and 4 lean into a curve when they run, and their feet follow the arc.
+- **Changes:** the crouch before the burst jolts with every crack; the bones of 2 and 3 are dragged into the shadow instead of lying about for three seconds.
+- 67 of 67 test files, 10 of 10 seeded fights clean, openings 41 to 44 %.
+
 ## State (2026-12-30, second round done): the whole fight is built and HELD
 
 **Where:** the branch `hold/humbaba-fight` holds the pack with the fight in it (up to date with 2.83.0). Tools, moves and notes are on main. **No new version before his word.** To release: merge that branch into main, then the release steps.

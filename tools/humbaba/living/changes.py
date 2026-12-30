@@ -61,6 +61,19 @@ def gathered(M2, M3, Sh, G, owner, Pz, secs=4.0):
         out.append(W)
     return out
 def E_stand(M): return PH.stand(M)[0].bones()
+def dragged(last, G, n=42):
+    """what lay on the ground is fetched: a jerk, a halt, a jerk, and under it goes in the middle, the nearest first. Every loose piece moves as one, with all its bones"""
+    def piece(b):
+        while b and G.owner.get(b, -1) < 0: b = G.par.get(b)
+        return G.owner[b] if b else -1
+    at = {b: v[0] @ G.piv[b] + v[1] for b, v in last.items()}; own = {b: piece(b) for b in last}; ids = sorted(set(own.values())); C = {j: np.mean([at[b] for b in last if own[b] == j], 0) * (1, 0, 1) for j in ids}; far = {j: float(np.linalg.norm(C[j])) for j in ids}; rank = {j: k / max(1, len(ids) - 1) for k, j in enumerate(sorted(ids, key=lambda j: far[j]))}; out = []
+    for i in range(n):
+        W = {}
+        for b, v in last.items():
+            j = own[b]; c = C[j]; t0 = 2 + 16 * rank[j]; a = .5 * mj(i, t0, t0 + 4) + .4 * mj(i, t0 + 8, t0 + 13); down = 50 * mj(i, t0 + 11, t0 + 24) ** 1.2; tug = mj(i, t0, t0 + 3) * (1 - mj(i, t0 + 4, t0 + 8)) + mj(i, t0 + 8, t0 + 11); d = unit(-c) if far[j] > 1 else V(0, 0, 1); ax = np.cross(V(0, 1, 0), d); th = math.radians(-16 * tug); K = np.array(((0, -ax[2], ax[1]), (ax[2], 0, -ax[0]), (-ax[1], ax[0], 0))); Q = np.eye(3) + math.sin(th) * K + (1 - math.cos(th)) * K @ K
+            W[b] = (Q @ v[0], Q @ (v[1] - c) + c * (1 - a) + V(0, 1.5 * tug - down, 0), *v[2:])
+        out.append(W)
+    return out
 def sinks(last, n=26):
     """what lay on the ground goes under, the nearest first: the floor hides it"""
     out = []
