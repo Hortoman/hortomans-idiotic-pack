@@ -36,7 +36,7 @@ Grievous and Flint are other people's characters: taken is what he wants from th
 
 **His word on the third round (2026-12-30, 21:56):** "More biologically grown into something only tangentially mechanic, give it a move that drops some tentacles that start moving as their own mobs, that lunge at the player after recoiling like the worms in Bloodborne, the move improves each phase. Reiterate the design and start building more moves, then phase 2."
 
-**What he is now, fourth round** ([both bodies](../../../tools/nyarlathotep/living/pictures/bodies.png), [crown and roar](../../../tools/nyarlathotep/living/pictures/king.png), [chest: shut, open, second body](../../../tools/nyarlathotep/living/pictures/cage.png), [worm](../../../tools/nyarlathotep/living/pictures/worm.png); films: [first body](../../../tools/nyarlathotep/living/pictures/phase1.mp4), [second body](../../../tools/nyarlathotep/living/pictures/phase2.mp4)). My choice until he says so:
+**What he is now, fourth round** ([both bodies](../../../tools/nyarlathotep/living/pictures/bodies.png), [worm](../../../tools/nyarlathotep/living/pictures/worm.png); films: [first body](../../../tools/nyarlathotep/living/pictures/phase1.mp4), [second body](../../../tools/nyarlathotep/living/pictures/phase2.mp4)). My choice until he says so:
 - **Signature:** the place of his head is empty, framed by a broken sun. He carries the skull by its own torn spine, stiff as a sceptre or soft as a flail. In the crown he lifts it into the sun and is whole for as long as it stays there.
 - **Skeleton:** grown, not built: twisted strands, sinew at both ends, meat that clings, torn skin between ribs and between the bones of forearm and shin, double knuckles. Of the machine only faint rings here and there. The sun is bone with gold leaf coming off. No cloth.
 - **Skull** (his word: narrow, angular, strong, evil): a long wedge of flat planes, slit eyes that burn, needle teeth, pointed chin.
@@ -76,6 +76,15 @@ The spring: gathers (0.6 s), rears and trembles (0.6 s, the warning), goes (0.3 
 | Bodies 1 and 2 | **Darker and wetter**; and "apply the joint and tendon logics to polish it, as it's a bit less detailed and clean than it could" be |
 
 **His words (2026-12-30, 23:21 to 23:36):** not body 3 yet; iterate on the designs, no moves; use the newest way of texturing; reimagine the skull. Then: he likes the new direction of the head (three skulls in clay) "but make it more **anglerfish, viperfish, with giant abyssal eyes rather than insectoid**, and build **phase 1** from there. Max effort on phase 1, focus only on it." And: save what the insect face taught, for the mob texturer and the boss pipeline (done: [clay heads](../../knowledge/building/clay-heads.md)).
+
+**Then (23:39):** "It should still be a skull and the eyes should be void and cold."
+
+**First body, fifth round, the abyssal king (2026-12-30, 23:50)** ([front](../../../tools/nyarlathotep/living/pictures/king.png), [round](../../../tools/nyarlathotep/living/pictures/king_round.png), [skull](../../../tools/nyarlathotep/living/pictures/face.png), [details](../../../tools/nyarlathotep/living/pictures/details.png)). Head: `abyss.py`, paints: `tools/ik/brush.py`. My choice until he says so:
+- Skull of a viperfish king: fangs outside its own face, jutting jaw, gill plates, great slanted sockets with one cold point far inside. The serpent on the brow is now a **light on a stalk**, the crown a torn fin with gold rays.
+- **Cold light is his, fire belongs to the thing in his chest.** Small cold lights along the ribs.
+- Gills where the head was torn off; fins on forearms, calves and back; the broken sun has skin between its rays.
+- Weight: 4804 faces before `slim.py` (3734 before this round), 109 bones, 1.34 million texels. To be brought down once he likes it: the head alone has some 890.
+- **Only stills.** Moves, exported files and films of bodies 1 and 2 still show the old look; body 2, the last body and the puppet have not followed yet (the puppet still wears skull C of the insect round).
 
 **Files:** `tools/nyarlathotep/living/`: `king.py` both bodies (`King(phase=1|2)`), `skull.py` face, `stance.py` pose, hanging and waking arms, `moves.py`, `leech.py` the worm, `slim.py 1|2` (after every change of shape or move), `game.py 1|2` and `leech.py game` (write `models/game/`, read it back: 1.2 of a unit off at worst), `film.py out.mp4 1|2 [moves]`; `chaos.py` and `orphan.py` have their own bench (`slim`, `game`, or names of moves for sheets), `leech.py game [fat]`, `film4.py out.mp4`. The first drawings (`../skull.py`, `../phase1.py`) stay as history.
 

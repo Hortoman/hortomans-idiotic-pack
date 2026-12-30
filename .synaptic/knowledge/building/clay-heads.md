@@ -34,6 +34,16 @@ For a head with sockets, cheekbones, brows and jaws: any mob or boss. Learned on
 | eyes like small lamps | even discs of light | a pupil, a ring, a dark rim, a wet spot; light falls off outwards |
 | **insect** | small slit or round eyes, narrow planes like shell plates, several eyes in a row, rays like feelers | for fish or beast: one great eye each side, long mouth, gill plates, soft hide between the bones |
 
+## Second use: a viperfish king (the same night)
+
+[His head](../../../tools/nyarlathotep/living/pictures/face.png), [body](../../../tools/nyarlathotep/living/pictures/king.png), source [`abyss.py`](../../../tools/nyarlathotep/living/abyss.py).
+
+- **`twin=True`** sculpts one half and mirrors it. Without it the thinning made the two sockets different and mangled their bones. The seam in the middle keeps its own line, or a peak grows on the skull.
+- **A ring of bone in a round socket is an owl; a bright ring is a cat.** Emptiness needs: a slanted hole pointed at both ends, a heavy brow across its upper third, nothing lit in it but one small cold point far back.
+- Fangs that pass **outside** the own face say viperfish at once, more than any texture.
+- Give the grid room: a brow cut off by its edge became square corners.
+- **One temperature for the whole body.** The skull was cold and the limbs butcher-red: two creatures. Red only in the gills, fire only in the chest.
+
 ## Brushes with height
 
 Colour alone looks like printed cloth. Each brush also gives a height: rings, veins, fibres, pits. The light is worked out from it once and baked. Three things do most of the work: **blood red in the half shade** (never grey), **two glints** (a broad faint one, a small hard one) only where it is wet, and **materials far apart in tone**: pale joints, dark meat, near black hide. Before, all three were the same mid brown and nothing could be read.
