@@ -62,6 +62,16 @@ How these games choose [S2, S3]: at each decision a table is filled with **weigh
 - Rest is never even: one hip carries, then he heaves himself over to the other.
 - Speed of the ground under the feet = speed of the mob. The script knows both.
 
+## What the first fight built by these rules taught (Humbaba, 2026-12-30, mock-tested)
+
+- **Measure the reach of every move, do not guess it.** Stand made-up players at 1 to 13 blocks and count who is hit; the distances in the table of moves come from that. Several of my guesses were wrong, and two blows meant for his back touched nobody there.
+- **A limb that falls is dangerous until it lies on the floor.** The window of the blow closed while the hand was still over the player's head.
+- **The fairness test:** standing still must be hit; starting to run 11 ticks before must have several ways out. Below 2 of 12 it is unfair, 12 of 12 it is decoration.
+- **Aim ahead, then lock.** Without a lead whoever runs in a circle is never hit; without a lock nobody can get away.
+- **One lonely move at a distance becomes the whole fight.** Every distance needs two moves or a way to leave it. Never the same move more than three times.
+- **Play the script and draw it** (`replay.py`). Dead time, repetition and wrong distances are seen at once.
+- Generic parts to reuse: `boss_brain.js` (choice, distance of limbs), the pattern of `humbaba.js` (`setAct`, `pose`, `bite`, `playMove`).
+
 ## Sources
 
 - S1 [Anatomy of an Enemy Attack in Dark Souls 3](https://www.gamedeveloper.com/game-platforms/anatomy-of-an-enemy-attack-in-dark-souls-3), measured in milliseconds.

@@ -46,7 +46,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T26 | [ ] | `(him)` Mount whistle built in 2.49.0, waits for his test | playgrounds/T26-whistle/tasks.md | P24 | | 2026-12-28 |
 | T27 | [ ] | `(him)` Tome (field guide) built in 2.50.0, waits for his test | playgrounds/T27-field-guide/tasks.md | P25 | | 2026-12-28 |
 | T28 | [ ] | `(him)` Audit of Babel and zoo: leftovers removed, double build fixed (2.50.2), waits for his test | inline | — | [babel](../knowledge/game/babel.md) | 2026-12-28 |
-| T11 | [ ] | `(him)` Humbaba, the boss on top of Babel: five bodies in the zoo (2.81.0). HELD, no new version until he says so; saved on main in `tools/humbaba`: the full set of moves, sword thrown on its chain, changes of phase, death that leaves eye and hilt. He answered everything on 2026-12-30 10:37 (`fight.md`): the fight is being built, no release before his word | playgrounds/T11-humbaba/tasks.md | — | | 2026-12-30 |
+| T11 | [ ] | `(him)` Humbaba, the boss on top of Babel: **the whole fight is built, mock-tested and HELD** on the branch `hold/humbaba-fight` (offering, four bodies, grabs, lightning, eye in the chainsword). No new version until he says so. Next: he looks at the video of a played fight and says what to change, or says "publish" | playgrounds/T11-humbaba/fight.md | — | | 2026-12-30 |
 
 **Current batch:** 2.40.0 pushed (the zoo, waiting for his test). Testing on hold, he will say when (2026-12-28). Mars terrain and red forests done (2.44.0); parked by him (2026-12-28). Zoo hold lifted by his racetrack and arena order (2026-12-29). Harpooner and Sailrunner removed in 2.47.0; ants finished in 2.48.0 (T9), waiting for his test.
 
