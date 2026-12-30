@@ -144,6 +144,6 @@ folk = []; for (let i = 0; i < 5; i++) tend(); ok(!herd().length && !X.labState(
 folk = [p]; p.location = { x: 0.5, y: F + 1, z: 0.5 }; wp["qol:zoo_pending"] = "[[96,96]]"; X.testFromAnywhere(p);
 for (let i = 0; i < 30; i++) { system.currentTick += 1000; tend(); } ok(X.labState().waiting === 1 && !X.labState().run && p.location.x < 1, "while the zoo is built it waits, however long");
 wp["qol:zoo_pending"] = "[]"; ok(X.labState().waiting === 1 && !X.labState().run, "from the hub it is only asked for");
-tend(); tend(); ok(X.labState().run?.player === p && Math.abs(p.location.x - B.stand.x) < 1, "then it goes to the hall and starts by itself");
+tend(); tend(); ok(X.labState().run?.player === p && X.labState().run.kind === "cost" && Math.abs(p.location.x - B.stand.x) < 1, "then it goes to the hall and starts by itself");
 let use = 0; const ev = { block: { typeId: X.POST }, player: p, cancel: false }; for (const f of __subs["before.playerInteractWithBlock"] ?? []) { f(ev); use++; } ok(use && ev.cancel, "a tap on the post opens it");
 process.exit(bad ? 1 : 0);

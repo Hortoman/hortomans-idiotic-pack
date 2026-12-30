@@ -240,7 +240,7 @@ export function labQrPayload(player, pack) {
 // ---- the post, and the way here from the diagnostics
 /** One button from anywhere: goes to the hall, waits for it to be built if need be, and starts. */
 export function testFromAnywhere(player) {
-  if (near(player, 4) && ready()) return startTest(player);
+  if (near(player, 4) && ready()) return startTest(player, "cost");
   if (player.dimension.id !== ZOO_ID && !zooEnter(player, "lab")) return false;
   waiting.set(player.id, { player, until: system.currentTick + WAITING });
   say(player, "§bThe performance test starts by itself when you get to the hall.");
@@ -252,7 +252,7 @@ function arrivals() {
     if (zoo && !ready()) { w.until = system.currentTick + WAITING; continue; }   // a zoo being built can take long: that time does not count
     if (system.currentTick > w.until) { waiting.delete(id); say(w.player, "§7The performance test was not started: you did not get to the hall."); continue; }
     if (!zoo) continue;
-    if (near(w.player, 0)) { if (open(hall())) { waiting.delete(id); startTest(w.player); } } else zooEnter(w.player, "lab");
+    if (near(w.player, 0)) { if (open(hall())) { waiting.delete(id); startTest(w.player, "cost"); } } else zooEnter(w.player, "lab");
   }
 }
 
