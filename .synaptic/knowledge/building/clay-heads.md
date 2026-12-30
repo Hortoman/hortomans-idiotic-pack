@@ -34,7 +34,7 @@ For a head with sockets, cheekbones, brows and jaws: any mob or boss. Learned on
 | eyes like small lamps | even discs of light | a pupil, a ring, a dark rim, a wet spot; light falls off outwards |
 | **insect** | small slit or round eyes, narrow planes like shell plates, several eyes in a row, rays like feelers | for fish or beast: one great eye each side, long mouth, gill plates, soft hide between the bones |
 
-## Second use: a viperfish king (the same night)
+## Second use: a king from deep water (the same night)
 
 [His head](../../../tools/nyarlathotep/living/pictures/face.png), [body](../../../tools/nyarlathotep/living/pictures/king.png), source [`abyss.py`](../../../tools/nyarlathotep/living/abyss.py).
 
@@ -43,6 +43,8 @@ For a head with sockets, cheekbones, brows and jaws: any mob or boss. Learned on
 - Fangs that pass **outside** the own face say viperfish at once, more than any texture.
 - Give the grid room: a brow cut off by its edge became square corners.
 - **One temperature for the whole body.** The skull was cold and the limbs butcher-red: two creatures. Red only in the gills, fire only in the chest.
+
+**Third round, "less on the nose":** when he names an animal, take its **proportions and its feeling, not its props**. Lure, fins, gills and glow spots made a costume. Kept: sockets too large, jaw too long, teeth that do not close. Without the props three things had to carry it, or it turned into a grey alien (high dome, round eyes, small chin): a low crown swept back, a brow that cuts the socket, heavy cheekbones and jaw. Cut the nose **after** all joins, or a brow fills it again.
 
 ## Brushes with height
 

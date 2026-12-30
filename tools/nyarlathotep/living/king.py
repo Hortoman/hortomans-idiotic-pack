@@ -106,13 +106,11 @@ class King:
         # ---- spine: discs on a shaft, each with its fin; a pair of hoses runs up beside it
         for k in range(14):
             i = int(1 + k * 57 / 13); c = C[i]; u, f = fr(i); b = name(c[1]); w = 5.0 - 1.0 * abs(k - 6) / 8; go(b, [c - u * 1.5, c + u * .1, c + u * 1.4 + V(.3 * math.sin(k * 2.3), 0, 0)], [w * .9, w * .62, w * 1.06], gb, [w * .95, w * .64, w], 6, f)
-            L = (4.4 + 3.6 * math.sin(math.pi * k / 13)) * (1.55 + .35 * (k % 2)); tip = c - f * (2 + L) - u * (1.4 + .22 * L); go(b, [c - f * 1.6, c - f * (2 + L * .5) - u * .6, tip], [1.6 + .4 * math.sin(k * 1.9), 1.0, .12], bn, [2.8 + .6 * math.sin(k * 1.3), 1.5, .2], 4, u, solid=False)
-            if k and two is False: q0, t0 = fin_; h_ = (.80, .62, .9)[k % 3]; B.sheet(b, (q0, c - f * 1.8, c - f * 1.8 + (tip - c + f * 1.8) * h_, q0 + (t0 - q0) * h_), finpaint(), 4.8, (1, 0, 0))
-            fin_ = (c - f * 1.8, tip)
+            L = (4.4 + 3.6 * math.sin(math.pi * k / 13)) * (1.05 + .45 * (k % 2)); tip = c - f * (2 + L) - u * (1.4 + .22 * L); go(b, [c - f * 1.6, c - f * (2 + L * .5) - u * .6, tip], [1.6 + .4 * math.sin(k * 1.9), 1.0, .12], bn, [2.8 + .6 * math.sin(k * 1.3), 1.5, .2], 4, u, solid=False)
         for e in (-1, 1):
             I = [int(x) for x in np.linspace(2, 56, 9)]; Q = [C[i] - fr(i)[1] * 2.2 + V(e * (3.4 + .5 * (j % 2)), 0, 0) for j, i in enumerate(I)]; go(lambda i, n, Q=Q: name((Q[i][1] + Q[min(i + 1, n)][1]) / 2), Q, 1.7, hose, None, 5, (e, 0, 0), solid=False)
         # ---- the cage: blades that sweep round from the spine and end in two rails. It is a gate, and it does not open outwards by itself
-        tips, ribs = {-1: [], 1: []}, {-1: [], 1: []}; ribp = (biopaint(.40, lume=3.1), gb)
+        tips, ribs = {-1: [], 1: []}, {-1: [], 1: []}; ribp = (biopaint(.40), gb)
         for k, (y, w, dip) in enumerate(((76.2, 8.4, 2.2), (73.0, 11.6, 4.2), (69.6, 13.2, 6.0), (66.0, 13.8, 7.2), (62.4, 13.2, 7.6), (59.0, 11.4, 6.6))):
             c = C[int(np.argmin(np.abs(C[:, 1] - y)))]; ra = (.44, .36, .36, .37, .38, .42)[k]
             for e in (-1, 1):
@@ -136,8 +134,6 @@ class King:
             def wind(b, r0, r1, w, turns, a0=0.0):
                 p, q = S[b]["head"], S[b]["tail"]; d = unit(q - p); x = unit(np.cross(d, V(0, 0, 1))); y = np.cross(d, x); A = np.linspace(0, 1, 9); go(b, [p + (q - p) * t + (x * math.cos(a0 + turns * 2 * math.pi * t) + y * math.sin(a0 + turns * 2 * math.pi * t)) * (r0 + (r1 - r0) * t) for t in A], [w * (.7 + .5 * math.sin(math.pi * t)) for t in A], fleshpaint(.42, 1.2), None, 6, d, solid=False)
             wind("upperR", 2.6, 2.4, 3.0, 1.6); wind("foreR", 2.8, 2.0, 2.6, 1.4, 1.5); wind("thighL", 3.4, 2.6, 3.2, 1.3, .6); wind("shinR", 2.6, 1.9, 2.4, 1.5, 2.0); wind("upperL", 2.6, 2.4, 2.0, 1.1, 2.6)
-        for e in (-1, 1) if not two else ():                                                       # where the head was torn off the gills are left: three arcs a side, and they still work
-            for i in range(3): z = 2.6 - i * 3.2; Q = [V(e * (4.2 - .3 * i), 76.6, z + 1.4), V(e * (8.4 - .5 * i), 79.8, z + 1.8), V(e * (8.0 - .5 * i), 84.2 - .3 * i, z - .6), V(e * (4.0 - .3 * i), 86.6 - .6 * i, z - 3.0)]; go("neck", Q, [1.4, 1.7, 1.5, .5], bn, [1.4, 1.8, 1.5, .5], 5, (e, 0, 0), smooth=5, solid=False); C_ = curve_(Q, 4); [B.sheet("neck", (C_[j], C_[j + 1], C_[j + 1] + V(-e * 1.4, -.4, 3.4), C_[j] + V(-e * 1.4, -.4, 3.4)), gillpaint(), 5.4, (e, 0, 0)) for j in range(3)]
         s.limbs(go, bn, gb, hose); s.royal(go, bn, gb); s.sleepers(go); s.sceptre(go, bn, gb)
         for (row, pts), w in zip(s.tend, (3.3, 2.9, 2.5) if not two else (4.2, 3.6, 5.0)):
             W = np.linspace(w, .35, 5); [go(b, [pts[j], (pts[j] + pts[j + 1]) / 2 + V(.2, .2, 0), pts[j + 1]], [W[j], (W[j] + W[j + 1]) / 2, W[j + 1]], fleshpaint(.44, 1.2), None, 6, (0, .4, -1), (.8, 0), solid=False) for j, b in enumerate(row)]
@@ -172,7 +168,7 @@ class King:
             go("fore" + n, [J[1] - d * 3.6 - ff * 1.0, J[1] - d * 1.0 - ff * 1.5 + o * .4, J[1] + d * 2.6 + o * .9, J[1] + d * L * .40 + o * 1.7, J[1] + d * L * .78 + o * 1.6, J[2] - d * .6 + o * 1.1], [1.0, 2.8, 2.6, 1.6, 1.5, 2.1], gb, [1.2, 2.6, 2.8, 1.8, 1.6, 1.9], 6, f); go("fore" + n, [J[1] + d * 1.0 - o * 1.3, J[1] + d * 3.2 - o * 1.4, J[1] + d * L * .42 - o * 2.0, J[1] + d * L * .78 - o * 1.8, J[2] - d * .4 - o * 1.0], [2.4, 1.7, 1.25, 1.5, 2.5], bn, None, 6, f)
             for a, b_ in ((.20, .48), (.48, .78)): web("fore" + n, (J[1] + d * L * a + o * 1.4, J[1] + d * L * a - o * 1.6, J[1] + d * L * b_ - o * 1.8, J[1] + d * L * b_ + o * 1.6), f)
             cord("fore" + n, (J[1] + d * 2.4 + f * 1.8, J[1] + d * L * .34 + f * 2.7, J[1] + d * L * .66 + f * 1.8, J[2] - d * .8 + f * 1.5), (1.3, 2.7, 1.2, 1.0), red, .8, f); go("fore" + n, [J[1] + d * L * t for t in (.865, .955)], [5.2, 4.9], goldpaint(.50, lines=1.1), [4.1, 3.9], 8, f)
-            if s.phase == 1: s.fin("fore" + n, [(J[1] - d * 1.6 - ff * 1.4, unit(-ff * .9 - d * .75 + V(e * .5, 0, 0)), 12.5), (J[1] + d * 2.6 - ff * 1.2, unit(-ff - d * .30 + V(e * .5, 0, 0)), 11.0), (J[1] + d * L * .38 - ff * 1.4, unit(-ff + d * .05 + V(e * .5, 0, 0)), 8.0), (J[1] + d * L * .62 - ff * 1.2, unit(-ff + d * .35 + V(e * .5, 0, 0)), 4.6)], bn)
+            if s.phase == 1: s.fin("fore" + n, [(J[1] - d * 1.6 - ff * 1.4, unit(-ff * .9 - d * .75 + V(e * .5, 0, 0)), 5.6), (J[1] + d * 2.6 - ff * 1.2, unit(-ff - d * .30 + V(e * .5, 0, 0)), 4.4), (J[1] + d * L * .38 - ff * 1.4, unit(-ff + d * .05 + V(e * .5, 0, 0)), 3.2), (J[1] + d * L * .62 - ff * 1.2, unit(-ff + d * .35 + V(e * .5, 0, 0)), 2.0)], bn)
             F, th, fw, bk, sd = s.fing[n]; w = J[2]; roller("hand" + n, w + fw * .2, sd, 4.6, 2.5); go("hand" + n, [w + fw * .8, w + fw * 2.2], [3.6, 4.4], bn, [2.0, 1.9], 6, bk)
             for i, row in enumerate(F):
                 h = S[row[0]]["head"]; k = (h - w) @ sd; go("hand" + n, [w + fw * 1.8 + sd * k * .62, w + fw * 3.4 + sd * k * .82, h - fw * .2], [1.5, .85, 1.5], bn, [1.5, .95, 1.5], 5, bk, solid=False); go("hand" + n, [w + fw * .4 + bk * 1.4 + sd * k * .40, h + bk * 1.0 - fw * .4], [.60, .50], ten, .45, 3, bk, solid=False)
@@ -186,16 +182,15 @@ class King:
             cord("thigh" + n, (hp + d0 * 2 + o * 1.8, hp + d0 * LT * .36 + o * 3.7, hp + d0 * LT * .74 + o * 2.6, kn + o * 2.4 - d0 * 1.4), (1.6, 4.0, 1.9, 1.3), red, .8, o); go("thigh" + n, [kn + o * 2.3 - d0 * 1.9, kn + o * 3.1 - d0 * .2, kn + o * 2.5 + d1 * 1.3], [1.1, 3.1, 1.0], bn, [.7, 1.3, .7], 7, o, solid=False)                 # the great cord, and the kneecap in it
             cord("thigh" + n, (hp + d0 * 2.4 - o * 2.0, hp + d0 * LT * .45 - o * 3.4 + x * .8, kn - o * 2.0 - d0 * 1.2), (1.4, 2.6, 1.1), ten, .8, -o); cord("shin" + n, (kn + o * 2.3 + d1 * .6, kn + o * 2.1 + d1 * 2.8, kn + d1 * 5.4 + o * 1.5), (1.0, .9, 1.7), ten, .5, o)
             go("shin" + n, [kn + d1 * .8 + x * .5, kn + d1 * 3.0 + x * .5 + o * .5, kn + d1 * LS * .36 + x * .7 + o * .5, kn + d1 * LS * .76 + x * .6, hk - d1 * .6 + x * .3], [4.6, 3.3, 1.9, 1.8, 2.7], gb, [3.4, 3.2, 2.2, 1.9, 2.2], 6, o); go("shin" + n, [kn + d1 * 1.6 - x * 2.2, kn + d1 * LS * .4 - x * 2.3, kn + d1 * LS * .8 - x * 1.9, hk - d1 * .8 - x * 1.3], [1.8, .95, 1.0, 1.7], bn, None, 5, o); web("shin" + n, (kn + d1 * LS * .22 + x * .4, kn + d1 * LS * .22 - x * 2.1, kn + d1 * LS * .8 - x * 1.8, kn + d1 * LS * .8 + x * .5), o)
-            if s.phase == 1: y_ = V(e, 0, 0); s.fin("shin" + n, [(kn + d1 * 2.4 + y_ * 2.0, unit(y_ * .8 - o * .5 - d1 * .75), 9.0), (kn + d1 * LS * .34 + y_ * 1.8, unit(y_ * .8 - o * .6 - d1 * .35), 8.4), (kn + d1 * LS * .60 + y_ * 1.6, unit(y_ * .8 - o * .6 + d1 * .1), 5.0)], bn)
+            if s.phase == 1: y_ = V(e, 0, 0); s.fin("shin" + n, [(kn + d1 * 2.4 + y_ * 2.0, unit(y_ * .8 - o * .5 - d1 * .75), 4.2), (kn + d1 * LS * .34 + y_ * 1.8, unit(y_ * .8 - o * .6 - d1 * .35), 3.2), (kn + d1 * LS * .60 + y_ * 1.6, unit(y_ * .8 - o * .6 + d1 * .1), 2.0)], bn)
             roller("shin" + n, hk, x, 4.8, 3.0); tip = s.heel[n]; post = unit(-d2 + d1 * (d2 @ d1)); top = S["heel" + n]["head"]; ax = tip - top; go("heel" + n, [top - ax * .02, top + ax * .22 + post * .8, top + ax * .55 + post * .15, top + ax * .88, tip], [1.0, 2.9, 1.0, .85, 1.5], ten, [.9, 2.3, .9, .8, 1.2], 6, post, solid=False)                                                    # calf and heel cord
             go("meta" + n, [tip + d2 * .1, hk - d2 * 1.8 + post * .1, hk + d2 * 1.0, hk + d2 * LM * .5, ft - d2 * .8], [1.4, 2.0, 3.2, 2.0, 3.0], gb, [1.6, 1.9, 2.8, 1.9, 2.3], 6, (0, 0, -1)); roller("foot" + n, ft + V(0, .1, 0), V(1, 0, 0), 4.6, 2.5)
             for k in (-1, 0, 1): go("meta" + n, [hk + d2 * 1.8 + V(k * .7, 0, -1.5), ft - d2 * .6 + V(k * 1.3, .9, -.9)], [.65, .55], ten, .5, 3, (0, .4, -1), solid=False)
             for i in (-1, 0, 1):
                 y = ft + V(i * 2.7 + e * .4, -.9, -5.0 - (i == 0) * 1.4); m_ = (ft + y) / 2 + V(i * .2, 1.0, 0); go("foot" + n, [ft + V(i * 1.0, 0, -.4), m_, y + V(0, 0, .4)], [1.8, 1.25, 1.5], bn, None, 5, (0, 1, 0)); go("foot" + n, [y + V(0, 0, .8), y + V(0, .15, 0), y - V(0, 0, .8)], [.9, 2.0, 1.1], cap, None, 6, (0, 1, 0), solid=False); z = y + V(i * .8, .1, -3.0); go("foot" + n, [y - V(0, 0, .5), (y + z) / 2 + V(0, .7, 0), z], [1.4, 1.0, 1.4], bn, None, 5, (0, 1, 0), solid=False); go("foot" + n, [z + V(0, 0, .6), z + V(i * .3, .5, -1.5), z + V(i * .7, -1.3, -4.4)], [1.7, 1.5, .12], goldpaint(.50, 4.6, .9), None, 5, (0, 1, 0), solid=False)
     def fin(s, b, R, bn):
-        """rays that stand off a limb, and the torn skin between them. R: (foot, direction, length)"""
+        """a few short spurs along a limb. R: (foot, direction, length)"""
         for p, d, L in R: s.B.loft(b, [p, p + d * L * .5 + V(0, .3, 0), p + d * L], [1.5, .9, .1], bn, None, 4, (0, 0, -1), solid=False)
-        for i, ((p, d, L), (q, g, M)) in enumerate(zip(R, R[1:])): h = (.84, .66, .9)[i % 3]; s.B.sheet(b, (p, q, q + g * M * h, p + d * L * h), finpaint(), 4.8, np.cross(q - p, d))
     def royal(s, go, bn, gb):
         """the broken sun is all the gold that has not been taken from him"""
         c, R = V(0, 89.5, 4.6), 14.0; at = lambda a, r: c + V(r * math.sin(a), r * math.cos(a) * .98, -r * math.cos(a) * .16); N = 18; gone = (3, 4)                                                                                   # the sun behind the empty place, with a piece out of it
@@ -203,11 +198,9 @@ class King:
             if i in gone: continue
             a0, a1 = (2 * math.pi * (i + k) / N for k in (-.02, 1.02)); rr = lambda a: R * (1 + .035 * math.sin(3 * a + 1) + .02 * math.sin(7 * a)); ww = lambda a: 3.0 + .9 * math.sin(5 * a + .6); go("sun", [at(a0, rr(a0)), at(a1, rr(a1))], [ww(a0), ww(a1)], leafpaint(), [2.0, 2.0], 5, (0, .16, 1), turn=.5, solid=True)
         for i in range(24):
-            a = 2 * math.pi * i / 24 + .13; L = (11.5, 7.0)[i % 2] * (1 + .22 * math.sin(i * 7.7)) if s.phase == 1 else (6.4, 3.6)[i % 2] * (1 + .25 * math.sin(i * 7.7))
+            a = 2 * math.pi * i / 24 + .13; L = (8.0, 4.2)[i % 2] * (1 + .25 * math.sin(i * 7.7))
             if .95 < a < 1.75 or 2.75 < a < 3.6: continue
             if i in (9, 17): L *= .45
-            now_ = (i, at(a, R + .9), at(a + .16 + .05 * math.sin(i * 3), R + .8 + L)); old, s.ray = getattr(s, 'ray', None), now_
-            if s.phase == 1 and old and old[0] == i - 1: h_ = (.72, .9, .58, .84)[i % 4]; s.B.sheet('sun', (old[1], now_[1], now_[1] + (now_[2] - now_[1]) * h_, old[1] + (old[2] - old[1]) * h_), finpaint(), 4.8, (0, .16, 1))
             go("sun", [at(a, R + .4), at(a + .05, R + .8 + L * .55), at(a + .16 + .05 * math.sin(i * 3), R + .8 + L)], [2.3, 1.3, .15], leafpaint(), [1.6, 1.0, .15], 3, (0, .16, 1), solid=False)
         for e in (-1, 1): go("sun", [V(e * 6.5, 74, 8.4), V(e * 7.4, 77.5, 7.6), at(math.pi - e * .52, R)], [2.2, 1.8, 2.2], leafpaint(), 1.4, 5, (0, 0, 1))
     def sceptre(s, go, bn, gb):

@@ -79,12 +79,14 @@ The spring: gathers (0.6 s), rears and trembles (0.6 s, the warning), goes (0.3 
 
 **Then (23:39):** "It should still be a skull and the eyes should be void and cold."
 
-**First body, fifth round, the abyssal king (2026-12-30, 23:50)** ([front](../../../tools/nyarlathotep/living/pictures/king.png), [round](../../../tools/nyarlathotep/living/pictures/king_round.png), [skull](../../../tools/nyarlathotep/living/pictures/face.png), [details](../../../tools/nyarlathotep/living/pictures/details.png)). Head: `abyss.py`, paints: `tools/ik/brush.py`. My choice until he says so:
-- Skull of a viperfish king: fangs outside its own face, jutting jaw, gill plates, great slanted sockets with one cold point far inside. The serpent on the brow is now a **light on a stalk**, the crown a torn fin with gold rays.
-- **Cold light is his, fire belongs to the thing in his chest.** Small cold lights along the ribs.
-- Gills where the head was torn off; fins on forearms, calves and back; the broken sun has skin between its rays.
-- Weight: 4804 faces before `slim.py` (3734 before this round), 109 bones, 1.34 million texels. To be brought down once he likes it: the head alone has some 890.
-- **Only stills.** Moves, exported files and films of bodies 1 and 2 still show the old look; body 2, the last body and the puppet have not followed yet (the puppet still wears skull C of the insect round).
+**Then (23:53), on the first abyssal king** (lure, fins, gills, small lights): "Iterate again, less on the nose, especially no lure light." All of that is out; do not bring it back.
+
+**First body, sixth round, the hollow king (2026-12-31)** ([front](../../../tools/nyarlathotep/living/pictures/king.png), [round](../../../tools/nyarlathotep/living/pictures/king_round.png), [skull](../../../tools/nyarlathotep/living/pictures/face.png), [details](../../../tools/nyarlathotep/living/pictures/details.png)). Head: `abyss.py`, paints: `tools/ik/brush.py`, pictures: `stills.py`. My choice until he says so:
+- No animal is quoted. Of the deep only proportions are left: sockets far too large, slanted, empty but for one faint cold point; a jaw too long; teeth that never quite close.
+- Skull: low crown drawn out backwards, heavy brow, big cheekbones and jaw, narrow nose cavity. A seam of gold along the crest is all the crown there is; no serpent, no light.
+- Body: cold bone and dark sinew, short bone spurs instead of fins, black arms from his back with small mouths barely seen. Fire only in the chest.
+- Weight: 4490 faces before `slim.py`, 109 bones, 1.17 million texels; the skull 710. To be brought down once he likes it.
+- **Only stills.** Moves, exported files and films still show the old look; body 2, the last body and the puppet have not followed.
 
 **Files:** `tools/nyarlathotep/living/`: `king.py` both bodies (`King(phase=1|2)`), `skull.py` face, `stance.py` pose, hanging and waking arms, `moves.py`, `leech.py` the worm, `slim.py 1|2` (after every change of shape or move), `game.py 1|2` and `leech.py game` (write `models/game/`, read it back: 1.2 of a unit off at worst), `film.py out.mp4 1|2 [moves]`; `chaos.py` and `orphan.py` have their own bench (`slim`, `game`, or names of moves for sheets), `leech.py game [fat]`, `film4.py out.mp4`. The first drawings (`../skull.py`, `../phase1.py`) stay as history.
 

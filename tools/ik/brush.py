@@ -70,7 +70,7 @@ def hosepaint(tone=.36, per=1.6, R=None, hot=None, res=5.0, flesh=True):
         P = loc(q); W = np.maximum(q.W, .5); wob = fb(P, 5, 105, 2) - .5; y = q.s / (per * 2.1) + .10 * np.sin(q.th) + .9 * wob; x = np.mod(y, 1); k = np.floor(y); own = np.mod(np.sin(k * 78.2 + q.seed) * 43758.5, 1); deep = sm(fb(P, 6, 107, 2), .34, .58) * (.45 + .55 * own); dome = np.sqrt(np.clip(1 - (2 * x - 1) ** 2, 0, 1)); under = sm(-np.cos(q.th), .45, .95)
         c, h, w = hide(P, tone + .02 + .10 * (dome - .6) * deep, under * .85); fold = sm(dome, .55, .10) * deep; c = c * (1 - fold[..., None] * np.array((.70, .78, .74))); h = h + .55 * dome * deep
         if W.max() > 2.4:                                                                         # the small mouths of the belly
-            a = (np.abs(np.abs(q.th) - np.pi) * W / 2 - W * .17) / (W * .13); z = np.mod(q.s / (W * .42) + .5 * (q.th > 0), 1) - .5; r = np.hypot(a, z / .34); k_ = under > .02; ring_ = np.exp(-((r - .85) / .22) ** 2) * k_; pit = sm(r, .72, .40) * k_; c = mix(c, (168, 154, 142), ring_ * .65); c = mix(c, (40, 6, 12), pit * .9); h = h + .45 * ring_ - .6 * pit
+            a = (np.abs(np.abs(q.th) - np.pi) * W / 2 - W * .17) / (W * .13); z = np.mod(q.s / (W * .42) + .5 * (q.th > 0), 1) - .5; r = np.hypot(a, z / .34); k_ = (under > .02) * .45; ring_ = np.exp(-((r - .85) / .22) ** 2) * k_; pit = sm(r, .72, .40) * k_; c = mix(c, (168, 154, 142), ring_ * .65); c = mix(c, (40, 6, 12), pit * .9); h = h + .45 * ring_ - .6 * pit
         if hot is not None: h_ = hot(q.P); b = np.clip(h_ * 1.25 - .15, 0, 1) * np.clip(sm(dome, .62, .18) * (.35 + .65 * deep) + .8 * sm(vein(P, 2.6, 109), .035, .008), 0, 1); c = mix(c, (150, 30, 14), np.clip(h_, 0, 1) * .30); c = c * (1 - b[..., None]) + ramp(FIRE, .22 + .55 * b * (.7 + .5 * h_)) * 1.15 * b[..., None]; w = w * (1 - b)
         return c, h, w
     return paint_(f, res, .3)
@@ -96,7 +96,7 @@ def toothpaint(gold=False):
 def pitch(t=.3): return paint_(lambda q: (ramp(hx("030103", "0c0508", "22090f", "44141a"), t * .6 + .9 * (fb(q.P, 2, 125, 3) - .5) + .1), .4 * fb(q.P, 1.6, 127, 3), .9 + 0 * q.P[..., 0]), 4, 0)
 def glasspaint():
     """teeth one can see through: dark core, cold clear point, dirty at the root"""
-    def f(q): P = loc(q); l = fb(P * (1, .14, 1), .5, 231, 3) - .5; c = ramp(hx("1c100e", "4a3428", "8a7a62", "c0bda4", "dfe9d8", "f6fff6"), .20 + .66 * sm(q.v, .02, .75) + .26 * l); core = np.exp(-(np.sin(q.th) / .5) ** 2) * sm(q.v, .9, .3); c = mix(c, (44, 62, 62), core * .40); c = mix(c, (70, 18, 18), sm(q.v, .16, 0) * .85); return c, .2 * l, 1.7 + 0 * l
+    def f(q): P = loc(q); l = fb(P * (1, .14, 1), .5, 231, 3) - .5; c = ramp(hx("120b0a", "38281f", "6e5c48", "a3957a", "cfc5aa", "efe8d2"), .18 + .62 * sm(q.v, .02, .75) + .26 * l); core = np.exp(-(np.sin(q.th) / .5) ** 2) * sm(q.v, .9, .3); c = mix(c, (44, 62, 62), core * .40); c = mix(c, (30, 18, 16), sm(q.v, .28, .08) * .85); return c, .2 * l, 1.7 + 0 * l
     return paint_(f, 6, .05, .3)
 def finpaint(rays=0):
     """the skin of a fin: dark, thin, torn at the edge, light seeps through"""
