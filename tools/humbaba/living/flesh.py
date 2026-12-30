@@ -123,7 +123,7 @@ def living(tone=.5):
     return soiled(mat(f, 3.6), .5)
 def sinew(tone=.55):
     """a joint of the living: smooth pale cord and capsule over a round bone, a little blood shining through"""
-    def f(q): fib = along_noise(q, .4, 8, 421) - .5; c = shade(SINEW_, tone - .08 + .6 * fib + .14 * q.N[..., 1] + .5 * (smooth(q.P, 2.6, 423) - .5)); c = over(c, (168, 44, 38), np.clip((smooth(q.P, 2.2, 425) - .36) * 4, 0, 1) * .66); c = c * np.where(np.abs(fib) < .03, .62, 1)[..., None]; return over(c, (255, 244, 230), np.clip((q.N @ np.array((-.33, .8, -.5)) - .55) * 3, 0, 1) * (smooth(q.P, .8, 427) > .62) * .5)
+    def f(q): fib = along_noise(q, .4, 8, 421) - .5; c = shade(SINEW_, tone - .08 + .6 * fib + .14 * q.N[..., 1] + .5 * (smooth(q.P, 2.6, 423) - .5)); c = over(c, (168, 44, 38), np.clip((smooth(q.P, 2.2, 425) - .44) * 2.4, 0, 1) * .60); c = c * np.where(np.abs(fib) < .03, .62, 1)[..., None]; return over(c, (255, 244, 230), np.clip((q.N @ np.array((-.33, .8, -.5)) - .55) * 3, 0, 1) * (smooth(q.P, .8, 427) > .62) * .5)
     return soiled(mat(f, 3.6), .25)
 def skinned():
     """what the knife showed: red meat under a torn white sheath, lumps of yellow fat, bruises going blue"""
@@ -133,7 +133,7 @@ def skinned():
     return soiled(mat(f, 3.6), .85)
 def ragpaint(hole):
     """his own skin, cut loose and hanging: grey outside, red where it folds, the edge gone to threads"""
-    def f(q): c = shade(SKIN_, .52 + (fractal(q.P, 2.0, 451) - .5) * 1.3 + .10 * np.sin(q.s * 2.2)); c = over(c, (112, 14, 14), np.clip((fractal(q.P * (1, .4, 1), 1.8, 453) - .44) * 6, 0, .85)); return put(c, along_noise(q, .5, 5, 455) < hole * (.25 + .95 * q.v), NOT)
+    def f(q): c = shade(SKIN_, .40 + (fractal(q.P, 2.0, 451) - .5) * 1.3 + .10 * np.sin(q.s * 2.2)); c = over(c, (112, 14, 14), np.clip((fractal(q.P * (1, .4, 1), 1.8, 453) - .40) * 6, 0, .85)); return put(c, along_noise(q, .5, 5, 455) < hole * (.25 + .95 * q.v), NOT)
     return soiled(mat(f, 4), .8)
 def deadbone():
     """the third phase: bone long dead and broken. Grey-yellow, flaked, split; the splits are black, for something lives in them"""
@@ -143,7 +143,7 @@ def deadbone():
         return over(c, (74, 24, 16), np.clip((smooth(P * (1, .4, 1), 1.9, 757) - .60) * 5, 0, .62))
     return mat(f, 4)
 # ---- filth, the way Half-Life and Postal 2 got theirs: a photograph is uneven at every size at once, so the paint must be too; dirt is multiplied into the hollows, faint stains lie over one another, contrast goes up, and few colours are left at the end
-GUT_ = hexs("14070a", "35131a", "5c2a2e", "7c4a46", "946a5e", "b09482")
+GUT_ = hexs("1a060a", "46131a", "7e2c31", "ad4f49", "cd7f6e", "eab8a0")
 BILE_ = hexs("24170f", "574322", "8c7644", "ab9a62", "c4b880", "d4ca9e"); ROT_ = hexs("14170f", "2f3524", "525a3c", "767d56", "999d74", "b9bb93")      # waxy yellow; grey-green
 def fractal(P, k, seed, n=4): return sum(smooth(P, k / 2.1 ** i, seed + 7 * i) * .56 ** i for i in range(n)) / sum(.56 ** i for i in range(n))
 def overlay(c, g, a):
@@ -404,7 +404,7 @@ def burstings(B, marks):
     """phase 2: where a bowel has given way. The wall turned out, and what was in it running down"""
     muckp = soiled(mat(lambda q: put(muckcolour(q.P, q.N, .06), smooth(q.P, .8, 671) < .10 + .25 * np.clip(q.v - .75, 0, 1), NOT), 4.6), .5); wall = lambda q: put(over(shade(BILE_, .5 + (fractal(q.P, 2.2, 311) - .5) * 1.4), (96, 10, 12), np.clip((fractal(q.P, 1.6, 313) - .5) * 6, 0, .8)), fractal(q.P, 1.9, 315, 3) < .3 * (.55 + .75 * q.v), NOT); B.burst = []
     for k, (bn, p, out, w0, L) in enumerate(marks):
-        o_ = unit(V(*out)); sd_ = unit(np.cross(o_, V(0, 1, 0))); up_o = np.cross(sd_, o_); B.burst.append((p + o_ * .5, 2.6 + L * .45, .85)); B.lean(bn, [p - o_ * .4, p + o_ * w0 * .55, p + o_ * w0 * .75 + (.1, -L * .3, 0), p + o_ * w0 * .55 + (-.2, -L * .66, .1), p + o_ * w0 * .45 + (.1, -L, .1)], [w0 * .9, w0 * 1.15, w0 * .95, w0 * .55, w0 * .12], muckp, [w0 * .8, w0 * .95, w0 * .7, w0 * .45, w0 * .1], 7, o_ + (0, .01, 0), solid=False, form=lambda v, th: 1 + .22 * math.sin(v * 17 + k) + .14 * math.sin(3 * th + v * 11 + k))
+        o_ = unit(V(*out)); sd_ = unit(np.cross(o_, V(0, 1, 0))); up_o = np.cross(sd_, o_); B.burst.append((p + o_ * .5, 2.4 + L * .34, .62)); B.lean(bn, [p - o_ * .4, p + o_ * w0 * .55, p + o_ * w0 * .75 + (.1, -L * .3, 0), p + o_ * w0 * .55 + (-.2, -L * .66, .1), p + o_ * w0 * .45 + (.1, -L, .1)], [w0 * .9, w0 * 1.15, w0 * .95, w0 * .55, w0 * .12], muckp, [w0 * .8, w0 * .95, w0 * .7, w0 * .45, w0 * .1], 7, o_ + (0, .01, 0), solid=False, form=lambda v, th: 1 + .22 * math.sin(v * 17 + k) + .14 * math.sin(3 * th + v * 11 + k))
         for i in range(2): a = i * 3.1 + .9 + k; d = sd_ * math.sin(a) + up_o * math.cos(a); e = p + d * w0 * .34; t = np.cross(o_, d); B.sheet(bn, (e - t * w0 * .5, e + t * w0 * .5, e + t * w0 * .28 + d * w0 * .62 + o_ * w0 * .70, e - t * w0 * .22 + d * w0 * .70 + o_ * w0 * .55), mat(wall, 4), 4, o_)
 hide_ = None
 def build(paint=True, phase=1):

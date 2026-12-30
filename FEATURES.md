@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.80.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.81.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -302,15 +302,17 @@ A **radio block** (6 planks, redstone, tantalum) plays for everyone within 24 bl
 ## 3. Dimensions and places
 
 ### Mars (2.11.0, works in the owner's test, 2026-12-27; needs Minecraft 26.50 or newer)
-![Mars, the whole map](images/mars_map.png)
+**From orbit:**
+![Mars from orbit, with close-ups of the landing, Olympus, a red forest and broken land](images/mars_satellite.jpg)
 
-![where the landforms are](images/mars_forms.png)
+**Biomes:**
+![the biomes of Mars, with every alien town](images/mars_biomes.png)
+
+**Below the ground:**
 
 ![Mars below the ground: caves, lava tubes, hell](images/mars_under.png)
 
-![the land round the landing](images/mars_landing.png)
-
-*Drawn from the code of the pack: 155 alien towns and the one at the landing, every red forest, cave and lava tube.*
+*Drawn from the code of the pack, not screenshots: 155 alien towns and the one at the landing, every red forest, cave and lava tube. The map of the temple is further down.*
 
 One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data. It wraps east to west; ice walls north and south. Orange sky. Land is built as you go (5 chunks each way); what you dig stays dug.
 * Deepest ground about y 6; Olympus Mons tops out about y 310, about 210 blocks above its plain; Valles Marineris about 130 deep at the landing.
@@ -345,7 +347,9 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
   * **Inside:** a columned hall with a false door; two equal stairs down to two equal tombs, one of which bites; loose gravel to the room of the scales; a hidden ladder; a gallery of 44 steps up; the hall of the coffin, right under the black pyramid. He stands there without a head. Before his feet the floor is torn open and a stair of bones goes down to the gate of hell.
   * **Hell (2.77.0, untested)**, behind that gate: one hall 256 x 320 and about 85 high, dug under the plateau south of the black pyramid, with red air of its own. A balcony; a stair that is a spine; an avenue of ribs; swords, gibbets and cages; four falls of blood; a frozen black lake with an island, nine black needles and an empty armor stand (where Nyarlathotep's skull will go; he is not in the game yet); a town that never stops burning; a horned skull 70 high; a cathedral hanging upside down from the roof. 7 chests: 3 in the mouth of the skull, 4 near the town. Nothing lives there yet.
   * The aliens' camp (cells, bunks, store, hatchery, workshop) is east of the columned hall. Abducted, you wake up in a cell.
-![the way from the landing to the summoning place, from the side and from above](images/mars_layout.png)
+
+**Map of the temple complex** (green is the way to walk):
+![the temple complex from the air, its lower and upper storey, a cut from the side, and hell](images/mars_temple_map.png)
 
 ![hell: from the balcony, the ribs, the summoning place, the skull, the swords, looking back](images/mars_hell.png)
 
@@ -359,6 +363,8 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 ### The zoo (2.57.0, untested)
 **Play > Go to Zoo**, or **World & Cheats > Zoo & Worlds** (or `/qol:zoo`, `/qol:diag` for full pack diagnostics), Minecraft 26.50 or newer. A dimension of its own: a floating island loaded Hub-first with sequential `64x64` streaming and copyable JSON diagnostics. You arrive in the exact centre, under a stained-glass skylight, with supply chests (refilled every visit) and utility blocks. The museum leaves it in four wings, all **65** animals behind glass in every size (young, teenage, grown), water animals in tanks, including the look previews of Therizinosaurus (four grown ones), Baryonyx (the concept and the fossil, at life size; 2.66.0), Megafauna, beetles and termites (tap: next move, crouch + tap: next colour). In the four corners: cliffs, a forest with a trail, a large pond, a race track with hay hurdles, platforms and a tower, and water running off the edges into the void. Animals are shown at their size and named; a missing one comes back when you return. "Leave the zoo" puts you where you stood. When the pack gains content the zoo rebuilds on the next visit. Random events never start there; triggered ones run outside. Babel and anthills still need the overworld.
+
+**Humbaba to look at (2.81.0, untested).** Seven bodies in the large hall, and in Cheats > Spawn Mobs: hung skeleton, starved (ten clips), flayed (ten), held by the shadow, whole, dying, erased. About 6 blocks tall, the post 13: outdoors there is more room. Tap: next move. Crouch and tap the erased one: next of eight stages. 40 health, no attack: only the looks and moves of the boss, not the fight.
 
 ![the fossil Baryonyx of the zoo, moments of its moves](tools/baryonyx/fossil/pictures/moves.png)
 
@@ -392,7 +398,7 @@ Not timed: it generates with the world in plains, deserts and savannas (2.72.0, 
 
 **Inside: 35 floors, a maze on each** (cisterns, granaries, a labyrinth, crypts, chambers, vaults, a shrine). The way up is the dead end furthest from where you arrive. Some halls are two floors high and you look down into them. **Hidden treasure:** 1 to 3 walled-up cells on every floor, reached only by a ladder and trapdoor from the floor above or below, and a chest at the far side of each garden; both hold better loot. Mobs get nastier and chests richer as you climb, and there are fewer lamps.
 
-**The summit.** A dead cedar grove, 53 blocks across: burnt trunks, four horned towers, a post in the middle and four cold fires. Humbaba is not in the game yet.
+**The summit.** A dead cedar grove, 53 blocks across: burnt trunks, four horned towers, a post in the middle and four cold fires. Humbaba does not come here yet: he can be looked at in the zoo and from Spawn Mobs (2.81.0, untested).
 
 **The ruined town (2.73.0, untested).** Round the pit, up to 250 mud-brick houses stand wall to wall along crooked lanes, some round a court, a few entered by the roof. Near the pit about a third are nearly whole; further out come bare walls, then foundations, then nothing. A processional way lined with pillars leads to the north gate; a dry canal with plank bridges, dead fields, a stepped shrine, wells, kilns, palms and pieces of a town wall lie around it. Every tower has another town. It follows the ground, keeps off water, cliffs and anything a player built, and builds itself within 90 blocks of you as you walk. Nobody lives there.
 
