@@ -1090,6 +1090,7 @@ const ITEMS_PAGE = page("Give Mod Items", "Split into 3 groups", ICON("items"), 
     give("Creaturepedia (Tome)", "Field guide & King dossiers", "textures/items/qol_tome", (p) => giveChain(p, TOME)),
     give("Chainsword", "Throw, lunge or recall", "textures/items/qol_chainsword", (p) => giveChain(p, SWORD)),
     give("Broken Hilt", "Crafts chainsword", "textures/items/qol_broken_hilt", (p) => giveChain(p, HILT)),
+    give("Boogie Bomb", "Throw it: everyone near it dances", "textures/items/qol_boogie_bomb", (p) => giveChain(p, "qol:boogie_bomb", 16)),
     give("Splash Foreskin Potion", "Regrows everyone it hits", ICON("potion"), (p) => giveChain(p, "qol:splash_regen_potion", 8)),
   ]),
   page("Mars & Lasers", "Guns, ammo, ores & alien gear", ICON("mars"), [

@@ -58,7 +58,7 @@ export function ridden(player) {
 let mountTest = () => false;
 export function setMountTest(fn) { mountTest = fn; }
 
-/** The map button was dead before 2.85.0, and the pack told people to switch it off, or did it by itself: it comes back on, once. */
+/** The map button was dead before 2.86.1, and the pack told people to switch it off, or did it by itself: it comes back on, once. */
 function reviveMapButton(player, cfg) {
   if (cfg.mapButton !== false || flag(player, REVIVED)) return;
   try { player.setDynamicProperty(REVIVED, true); cfg.mapButton = true; saveCfg(player); } catch (e) { warnOnce("map-button", e); }

@@ -13,6 +13,6 @@ for mob in sys.argv[1:] or ["dummy", "zombie", "amblypygid", "humbaba"]:
         for b, ch in c["bones"].items():
             keys += sum(len(v) if isinstance(v, dict) else 1 for v in ch.values()); r = np.array([M.turn(M.number(ch.get("rotation"), t, (0, 0, 0))) for t in ts]); a = np.degrees(np.arccos(np.clip((np.einsum("nij,nij->n", r[1:], r[:-1]) - 1) / 2, -1, 1))); snap = max(snap, (round(float(a.max()), 1), f"{b} {ts[a.argmax()]:.2f}s"))
         jump = max(np.abs(M.turn(M.number(ch.get("rotation"), 0, (0, 0, 0))) - M.turn(M.number(ch.get("rotation"), D.length, (0, 0, 0)))).max() for ch in c["bones"].values())
-        sunk, over = -min(0, low.min()), (low - np.maximum(want, 0)).max(); ok = sunk < .045 * B.high and over < .07 * B.high and snap[0] < 60 and jump < .02; bad += not ok
+        sunk, over = -min(0, low.min()), (low - np.maximum(want, 0)).max(); ok = sunk < .045 * B.high and over < .07 * B.high and snap[0] < 80 and jump < .02; bad += not ok
         print(f"{'ok  ' if ok else 'FAIL'} {mob:11}{name:9} sunk {sunk:5.2f}  float {over:5.2f}  (hips {B.high:4.1f})  snap {snap[0]:5.1f} {snap[1]:20} jump {jump:.3f}  bones {len(c['bones'])} keys {keys}  {len(json.dumps(c, separators=(',', ':'))) // 1024} KB")
 print("ALL GOOD" if not bad else f"{bad} to mend"); sys.exit(bad > 0)

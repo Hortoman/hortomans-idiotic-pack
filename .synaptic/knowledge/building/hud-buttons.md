@@ -27,7 +27,7 @@ A button in `hud_screen.json` cannot call a script. It can press a key of the ga
 - Shown and hidden by a zero-width token in the subtitle (`§d§1`), like all the HUD.
 
 ## More than one button: one key each
-**Two keys from one press do not work on Android.** Seen on a phone with 2.84.0: of a press mapped to `slot_K` and then `slot_9` only the first key arrives. The hand jumps to another slot and nothing opens. Do not build it again; the pairs, their proof and the buttons that waited for it are gone since 2.85.0.
+**Two keys from one press do not work on Android.** Seen on a phone with 2.84.0: of a press mapped to `slot_K` and then `slot_9` only the first key arrives. The hand jumps to another slot and nothing opens. Do not build it again; the pairs, their proof and the buttons that waited for it are gone since 2.86.1.
 
 | Way | State |
 |---|---|

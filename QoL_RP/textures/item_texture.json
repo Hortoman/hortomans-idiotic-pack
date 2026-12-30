@@ -41,6 +41,9 @@
     "qol_chainsword_out": {
       "textures": "textures/items/qol_chainsword_out"
     },
+    "qol_boogie_bomb": {
+      "textures": "textures/items/qol_boogie_bomb"
+    },
     "qol_broken_hilt": {
       "textures": "textures/items/qol_broken_hilt"
     },
