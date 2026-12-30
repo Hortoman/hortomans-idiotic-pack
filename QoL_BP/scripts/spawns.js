@@ -2,7 +2,8 @@
 // Zero world.* access at import time so load_test.mjs passes.
 import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
-import { ecoOn, ecoPick, mayEnter } from "./ecosystem.js";
+import { ecoOn, ecoPick, mayEnter, CEILING } from "./ecosystem.js";
+import { directorOn, ceilingFor, resting, arrived, deal } from "./director.js";
 
 export const SPAWN_FAMILIES = [
   {
@@ -383,7 +384,7 @@ function pickHabitatEntity(groundId, y, isDay, cfg, player) {
     const famId = familyOfEntity(id);
     return famId && !cfg.off[famId];
   });
-  if (allowed.length) return ecoPick(allowed, player);
+  if (allowed.length) return directorOn() ? deal(allowed, player) : ecoPick(allowed, player);
 
   const fallback = [];
   for (const fam of SPAWN_FAMILIES) {
@@ -404,7 +405,8 @@ export function tryAmbientSpawn(player, force = false) {
   const enabledFams = SPAWN_FAMILIES.filter((f) => !cfg.off[f.id]);
   if (!enabledFams.length) return { ok: false, reason: "all families OFF" };
 
-  const remembers = ecoOn();
+  if (!force && resting(player)) return { ok: false, reason: "the land rests" };
+  const remembers = ecoOn() || directorOn();
   const rep = remembers ? null : nearbyEcosystem(player, 64);
   if (rep?.wild >= 6) return { ok: false, reason: `wild cap reached (${rep.wild}/6)` };
 
@@ -413,6 +415,7 @@ export function tryAmbientSpawn(player, force = false) {
     if (mult < 1.0 && Math.random() >= mult) return { ok: false, reason: "rate skip" };
   }
 
+  let used = 0;
   const dim = player.dimension;
   const loc = player.location;
   const minD = force ? 12 : 26;
@@ -439,12 +442,14 @@ export function tryAmbientSpawn(player, force = false) {
     const entityId = pickHabitatEntity(tid, top.y, isDay, cfg, player);
     if (!entityId) return { ok: false, reason: "no enabled entity" };
     if (remembers) {
-      const room = mayEnter(entityId, player);
+      const room = mayEnter(entityId, player, ceilingFor(player, CEILING));
       if (!room.ok) return { ok: false, reason: `budget full (${room.used}/${room.ceiling})` };
+      used = room.used;
     }
     try {
       dim.spawnEntity(entityId, { x: x + 0.5, y: top.y + 1, z: z + 0.5 });
       spawnStats.assisted++;
+      arrived(entityId, player, used);
       spawnStats.lastErr = "";
       return { ok: true, id: entityId, x, y: top.y + 1, z };
     } catch (err) {

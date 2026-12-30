@@ -117,17 +117,18 @@ export function ecoStep() {
 
 // ---- the budget of actors: what each class costs a phone, and how much fits round one player
 // Measured on one phone (2.71.0): 5 stars cost nothing that shows, 10 cost 8 frames a second. The rest is a guess.
-const COST = { star: 4, herd: 2, swarm: 0.5 }, CEILING = 24, REACH = 64;
+const COST = { star: 4, herd: 2, swarm: 0.5 }, REACH = 64;
+export const CEILING = 24;
 const SWARM = /^qol:(worker_ant|soldier_ant|ant_larva|trilobite|sharovipteryx|microraptor|seagull|shrew)$/;
 const HERD = /^qol:(kangaroo|pelican|frigatebird|komodo|spitter|scorpion|amblypygid|uropygid|devils_horse|mantis_male|tree_lurker|rock_troll|look_beetle_adult|look_rhino_(fe)?male)$/;
 /** star, herd or swarm; null for what is not of the pack */
 export const classOf = (id) => (!String(id).startsWith("qol:") ? null : SWARM.test(id) ? "swarm" : HERD.test(id) ? "herd" : "star");
 const things = /^qol:(ant_queen|lab_board|beam|cat_shot|laser_|ufo|alien_dome|chainsword|splash|foreskin)/;
 /** Asked before an animal is added near a player: { ok, used }. One search, only when asked. */
-export function mayEnter(id, player) {
+export function mayEnter(id, player, ceiling = CEILING) {
   let used = 0;
   for (const e of player.dimension.getEntities({ location: player.location, maxDistance: REACH })) if (!things.test(e.typeId)) used += COST[classOf(e.typeId)] ?? 0;
-  return { ok: used + (COST[classOf(id)] ?? 0) <= CEILING, used, ceiling: CEILING };
+  return { ok: used + (COST[classOf(id)] ?? 0) <= ceiling, used, ceiling };
 }
 
 // ---- who turns up: a little more often where there is what it lives on
