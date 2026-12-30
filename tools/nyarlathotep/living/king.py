@@ -114,7 +114,7 @@ class King:
         for k, (y, w, dip) in enumerate(((76.2, 8.4, 2.2), (73.0, 11.6, 4.2), (69.6, 13.2, 6.0), (66.0, 13.8, 7.2), (62.4, 13.2, 7.6), (59.0, 11.4, 6.6))):
             c = C[int(np.argmin(np.abs(C[:, 1] - y)))]; ra = (.44, .36, .36, .37, .38, .42)[k]
             for e in (-1, 1):
-                A = np.linspace(2.72, ra, 7); A = A[:7 if not two else (4, 6, 4, 5, 3, 5)[(k + (e > 0) * 2) % 6]]; Q = [V(e * (w + (two and a < 1.9) * 2.5 * (1.9 - a)) * math.sin(a) ** .85, y + .5 * math.sin(a * 3 + k * 2 + e) - dip * ((2.72 - a) / 2.4) ** 1.4, c[2] - 7.2 - 8.4 * math.cos(a)) for a in A]; T = np.linspace(0, 1, len(Q)); go("ribR" if e < 0 else "ribL", Q, (2.5 + .5 * math.sin(k * 2.1 + e) - .9 * np.abs(T - .45) * 2) * (1 - .8 * T ** 4 * two), ribp[k % 2], (1.5 - .3 * T) * (1 - .6 * T ** 4 * two), 4, (0, 1, 0), smooth=6 if not two else len(Q), turn=0 if k % 2 else .5, solid=False); tips[e].append(Q[-1]); ribs[e].append(Q)
+                A = np.linspace(2.72, ra, 7); A = A[:7 if not two else (4, 6, 4, 5, 3, 5)[(k + (e > 0) * 2) % 6]]; Q = [V(e * (w + (two and a < 1.9) * 2.5 * (1.9 - a)) * math.sin(a) ** .85, y + .5 * math.sin(a * 3 + k * 2 + e) - dip * ((2.72 - a) / 2.4) ** 1.4, c[2] - 7.2 - 8.4 * math.cos(a)) for a in A]; T = np.linspace(0, 1, len(Q)); go("ribR" if e < 0 else "ribL", Q, (2.5 + .5 * math.sin(k * 2.1 + e) - .9 * np.abs(T - .45) * 2) * (1 - .8 * T ** 4 * two), ribp[k % 2], (1.6 - .3 * T) * (1 - .6 * T ** 4 * two), 4 if k in (1, 2, 3) else 3, (0, 1, 0), smooth=5 if not two else len(Q), turn=0 if k % 2 else .5, solid=False); tips[e].append(Q[-1]); ribs[e].append(Q)
         for e in (-1, 1):
             for k in range(5):                                                                    # skin between the ribs, what is left of it
                 a, b = ribs[e][k], ribs[e][k + 1]; n = min(len(a), len(b)) - 1; [web("ribR" if e < 0 else "ribL", (a[i], a[j], b[j], b[i]), unit(V(e, 0, -.4))) for i, j in ((1, 3), (3, 5)) if j <= n and (k + i + e) % 4]
@@ -150,7 +150,7 @@ class King:
         for c, (row, P) in s.cape.items():
             W = np.array((4.8, 4.7, 4.2, 3.5, 2.7, 1.7, .15)) * (1.0 if s.phase == 1 else 1.22) * (1.12 if c == 2 else 1.0 if c in (1, 3) else .86)
             for j, b in enumerate(row):
-                d = P[j + 1] - P[j]; go(b, [P[j] - d * .10, P[j + 1] + d * (.08 if j < 5 else 0)], [W[j], W[j + 1]], fleshpaint(.40, 1.9), None, 8, (0, 0, 1), (.5 if j else 0, 0), s0=j * 13.0)
+                d = P[j + 1] - P[j]; go(b, [P[j] - d * .10, P[j + 1] + d * (.08 if j < 5 else 0)], [W[j], W[j + 1]], fleshpaint(.40, 1.9), None, 8 if c in (1, 2, 3) and j < 3 else 6, (0, 0, 1), (.5 if j else 0, 0), s0=j * 13.0)
     def limbs(s, go, bn, gb, hose):
         """bone, joint, tendon, each its own piece (rules: mob-bodies.md). A shaft is thin and its ends flare; a pale roller lies across every hinge, a little wider than the limb; the tendon crosses in front or behind and widens where it takes hold;
         the point of the elbow belongs to the forearm; the heel bone goes on past the hock and its tendon runs up the calf with air behind it (bones heelR, heelL)"""
@@ -175,8 +175,9 @@ class King:
             for row, t in [(r_, 0) for r_ in F] + [(th, 1)]:
                 for j, b in enumerate(row):
                     p, q = S[b]["head"], S[b]["tail"]; u = unit(q - p); x = S[b]["F"][:, 2]; w0 = (1.95, 1.68, 1.42)[j] * (1.1 if t else 1)
-                    if j < 2: go(b, [p - u * .75, p + u * .15, p + u * .95], [w0 * .55, w0 * 1.28, w0 * .70], cap, None, 6, x, solid=False); go(b, [p + u * .7, (p + q) / 2, q - u * .35], [w0 * .84, w0 * .56, w0 * .92], bn, None, 5, x, solid=False)
-                    else: go(b, [p - u * .7, p + u * .1, p + u * .8], [w0 * .55, w0 * 1.24, w0 * .8], cap, None, 6, x, solid=False); go(b, [p + u * .5, q, q + u * 2.4 - x * .3, q + u * 5.2 - x * 1.5], [w0 * 1.04, w0 * .98, w0 * .62, .12], goldpaint(.52, 4.6, .9), None, 5, x, solid=False)
+                    if j == 0: go(b, [p - u * .75, p + u * .15, p + u * .95], [w0 * .55, w0 * 1.28, w0 * .70], cap, None, 5, x, solid=False)
+                    if j < 2: go(b, [p + u * (.7 if j == 0 else -.5), (p + q) / 2, q + u * .2], [w0 * (.84 if j == 0 else 1.12), w0 * .56, w0 * 1.08], bn, None, 5, x, solid=False)
+                    else: go(b, [p - u * .5, q, q + u * 2.4 - x * .3, q + u * 5.2 - x * 1.5], [w0 * 1.14, w0 * .98, w0 * .62, .12], goldpaint(.52, 4.6, .9), None, 5, x, solid=False)
             hp, kn, hk, ft = [V(*p) for p in s.LEG[e]]; d0, d1, d2 = unit(kn - hp), unit(hk - kn), unit(ft - hk); o = unit(d0 - d1); x = unit(np.cross(d0, d1)); LT, LS, LM = (float(np.linalg.norm(a - b)) for a, b in ((kn, hp), (hk, kn), (ft, hk)))
             roller("hips", hp + V(e * .8, 0, 0), V(1, 0, 0), 5.4, 5.2); shaft("thigh" + n, hp + d0 * 1.0, kn - d0 * .8, 5.4, (0, .4, -1), gb, bow=.9); roller("thigh" + n, kn, x, 6.6, 4.2)
             cord("thigh" + n, (hp + d0 * 2 + o * 1.8, hp + d0 * LT * .36 + o * 3.7, hp + d0 * LT * .74 + o * 2.6, kn + o * 2.4 - d0 * 1.4), (1.6, 4.0, 1.9, 1.3), red, .8, o); go("thigh" + n, [kn + o * 2.3 - d0 * 1.9, kn + o * 3.1 - d0 * .2, kn + o * 2.5 + d1 * 1.3], [1.1, 3.1, 1.0], bn, [.7, 1.3, .7], 7, o, solid=False)                 # the great cord, and the kneecap in it
@@ -187,7 +188,7 @@ class King:
             go("meta" + n, [tip + d2 * .1, hk - d2 * 1.8 + post * .1, hk + d2 * 1.0, hk + d2 * LM * .5, ft - d2 * .8], [1.4, 2.0, 3.2, 2.0, 3.0], gb, [1.6, 1.9, 2.8, 1.9, 2.3], 6, (0, 0, -1)); roller("foot" + n, ft + V(0, .1, 0), V(1, 0, 0), 4.6, 2.5)
             for k in (-1, 0, 1): go("meta" + n, [hk + d2 * 1.8 + V(k * .7, 0, -1.5), ft - d2 * .6 + V(k * 1.3, .9, -.9)], [.65, .55], ten, .5, 3, (0, .4, -1), solid=False)
             for i in (-1, 0, 1):
-                y = ft + V(i * 2.7 + e * .4, -.9, -5.0 - (i == 0) * 1.4); m_ = (ft + y) / 2 + V(i * .2, 1.0, 0); go("foot" + n, [ft + V(i * 1.0, 0, -.4), m_, y + V(0, 0, .4)], [1.8, 1.25, 1.5], bn, None, 5, (0, 1, 0)); go("foot" + n, [y + V(0, 0, .8), y + V(0, .15, 0), y - V(0, 0, .8)], [.9, 2.0, 1.1], cap, None, 6, (0, 1, 0), solid=False); z = y + V(i * .8, .1, -3.0); go("foot" + n, [y - V(0, 0, .5), (y + z) / 2 + V(0, .7, 0), z], [1.4, 1.0, 1.4], bn, None, 5, (0, 1, 0), solid=False); go("foot" + n, [z + V(0, 0, .6), z + V(i * .3, .5, -1.5), z + V(i * .7, -1.3, -4.4)], [1.7, 1.5, .12], goldpaint(.50, 4.6, .9), None, 5, (0, 1, 0), solid=False)
+                y = ft + V(i * 2.7 + e * .4, -.9, -5.0 - (i == 0) * 1.4); m_ = (ft + y) / 2 + V(i * .2, 1.0, 0); go("foot" + n, [ft + V(i * 1.0, 0, -.4), m_, y + V(0, 0, .4)], [1.8, 1.25, 1.95], bn, None, 5, (0, 1, 0)); z = y + V(i * .8, .1, -3.0); go("foot" + n, [y - V(0, 0, .5), (y + z) / 2 + V(0, .7, 0), z], [1.4, 1.0, 1.4], bn, None, 5, (0, 1, 0), solid=False); go("foot" + n, [z + V(0, 0, .6), z + V(i * .3, .5, -1.5), z + V(i * .7, -1.3, -4.4)], [1.7, 1.5, .12], goldpaint(.50, 4.6, .9), None, 5, (0, 1, 0), solid=False)
     def fin(s, b, R, bn):
         """a few short spurs along a limb. R: (foot, direction, length)"""
         for p, d, L in R: s.B.loft(b, [p, p + d * L * .5 + V(0, .3, 0), p + d * L], [1.5, .9, .1], bn, None, 4, (0, 0, -1), solid=False)
@@ -205,9 +206,9 @@ class King:
         for e in (-1, 1): go("sun", [V(e * 6.5, 74, 8.4), V(e * 7.4, 77.5, 7.6), at(math.pi - e * .52, R)], [2.2, 1.8, 2.2], leafpaint(), 1.4, 5, (0, 0, 1))
     def sceptre(s, go, bn, gb):
         up, g = s.rod, s.grip; vb = biopaint(.54, 2.7, .3); red = tendrilpaint(.42)
-        def vert(b, c, u, w): f = unit(V(0, 0, -1) - u * u[2] * -1); go(b, [c - u * 1.15, c, c + u * 1.15], [w, w * .72, w], vb, None, 6, f); [go(b, [c, c + unit(np.cross(u, f)) * e * w * .95 - f * .5], [1.2, .5], vb, .8, 3, u, solid=False) for e in (-1, 1)]; go(b, [c - f * w * .3, c - f * w * 1.15 - u * .9], [1.1, .3], vb, [1.6, .4], 4, u, solid=False)
+        def vert(b, c, u, w, wings=True): f = unit(V(0, 0, -1) - u * u[2] * -1); go(b, [c - u * 1.15, c, c + u * 1.15], [w, w * .72, w], vb, None, 6, f); [go(b, [c, c + unit(np.cross(u, f)) * e * w * .95 - f * .5], [1.2, .5], vb, .8, 3, u, solid=False) for e in (-1, 1) if wings]; go(b, [c - f * w * .3, c - f * w * 1.15 - u * .9], [1.1, .3], vb, [1.6, .4], 4, u, solid=False)
         for i in range(0, 5): h = i * 2.75 - .6; vert("scep" if h < 4.5 else "sc1" if h < 8.5 else "sc2", g + up * h, up, 3.6 + .1 * i)
-        for b, p, q, w in zip(("tail1", "tail2", "tail3"), s.tail, s.tail[1:], (3.3, 2.9, 2.4)): u = unit(q - p); vert(b, p + u * .9, -u, w); vert(b, p + u * 3.2, -u, w * .92)
+        for b, p, q, w in zip(("tail1", "tail2", "tail3"), s.tail, s.tail[1:], (3.3, 2.9, 2.4)): u = unit(q - p); vert(b, p + u * .9, -u, w); vert(b, p + u * 3.2, -u, w * .92, False)
         q = s.tail[-1]; go("tail3", [q - (0, 0, .6), q + V(.8, -3, .8), q + V(.4, -6, 2.4), q + V(1.6, -8.4, 2.2)], [1.6, 1.0, .8, .2], red, None, 5, (0, 0, -1), smooth=5, solid=False)
         A = np.linspace(0, 3.4 * math.pi, 12); go("sc1", [g + up * (3.4 + 9.6 * t / A[-1]) + V(math.cos(t), 0, math.sin(t)) * 2.3 for t in A], np.linspace(.9, 1.3, 12), red, None, 3, (0, 1, 0), solid=False)                                                                    # what holds it together
         s.skull.build(s.B)

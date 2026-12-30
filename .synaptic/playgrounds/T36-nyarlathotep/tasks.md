@@ -36,7 +36,7 @@ Grievous and Flint are other people's characters: taken is what he wants from th
 
 **His word on the third round (2026-12-30, 21:56):** "More biologically grown into something only tangentially mechanic, give it a move that drops some tentacles that start moving as their own mobs, that lunge at the player after recoiling like the worms in Bloodborne, the move improves each phase. Reiterate the design and start building more moves, then phase 2."
 
-**What he is now, fourth round** ([both bodies](../../../tools/nyarlathotep/living/pictures/bodies.png), [worm](../../../tools/nyarlathotep/living/pictures/worm.png); films: [first body](../../../tools/nyarlathotep/living/pictures/phase1.mp4), [second body](../../../tools/nyarlathotep/living/pictures/phase2.mp4)). My choice until he says so:
+**What he is now, fourth round** ([both bodies](../../../tools/nyarlathotep/living/pictures/bodies.png), [worm](../../../tools/nyarlathotep/living/pictures/worm.png)). My choice until he says so:
 - **Signature:** the place of his head is empty, framed by a broken sun. He carries the skull by its own torn spine, stiff as a sceptre or soft as a flail. In the crown he lifts it into the sun and is whole for as long as it stays there.
 - **Skeleton:** grown, not built: twisted strands, sinew at both ends, meat that clings, torn skin between ribs and between the bones of forearm and shin, double knuckles. Of the machine only faint rings here and there. The sun is bone with gold leaf coming off. No cloth.
 - **Skull** (his word: narrow, angular, strong, evil): a long wedge of flat planes, slit eyes that burn, needle teeth, pointed chin.
@@ -85,8 +85,14 @@ The spring: gathers (0.6 s), rears and trembles (0.6 s, the warning), goes (0.3 
 - No animal is quoted. Of the deep only proportions are left: sockets far too large, slanted, empty but for one faint cold point; a jaw too long; teeth that never quite close.
 - Skull: low crown drawn out backwards, heavy brow, big cheekbones and jaw, narrow nose cavity. A seam of gold along the crest is all the crown there is; no serpent, no light.
 - Body: cold bone and dark sinew, short bone spurs instead of fins, black arms from his back with small mouths barely seen. Fire only in the chest.
-- Weight: 4490 faces before `slim.py`, 109 bones, 1.17 million texels; the skull 710. To be brought down once he likes it.
-- **Only stills.** Moves, exported files and films still show the old look; body 2, the last body and the puppet have not followed.
+- **His word (2026-12-31, 00:00): "Good, continue or ask as needed."** So this is the look of body 1.
+- **Slimmed and moving:** 3614 faces (4490 before; compared side by side, same look), 109 bones, one sheet of 2048 x 1024, some 8 MB in memory: over the guide of 5, to be brought down with the last bodies. His 16 moves run on the new shape, exported, read back 0.7 of a unit off at worst.
+- `clash.py 1` measures whether the skull meets floor, chest or sun: he rests the hand further out, holds the head clear of the sand when he pants, and in [the crown](../../../tools/nyarlathotep/living/pictures/crown.png) it slides into the sun from the front.
+- The two old films are deleted: they showed the old look, and he wants no films.
+
+**His order for bodies 2 and 4 (2026-12-31, 00:28), tidied; it replaces what stands above about them:** in phase 2 the **worm controls the skull**, he no longer carries it as a sceptre. By phase 4 that **worm takes the skull and is a new creature of its own**, while the **skeleton is taken by the Nyarlathotep built of many tendrils**.
+
+What follows from it (mine): body 2 has both hands free, so mace, flail, stab and reap with the sceptre fall away there and need new blows. In body 4 the braided puppet body (`orphan.py`) falls away: the skull's body is the worm itself. The many-tendril one (`chaos.py`) carries the headless skeleton.
 
 **Files:** `tools/nyarlathotep/living/`: `king.py` both bodies (`King(phase=1|2)`), `skull.py` face, `stance.py` pose, hanging and waking arms, `moves.py`, `leech.py` the worm, `slim.py 1|2` (after every change of shape or move), `game.py 1|2` and `leech.py game` (write `models/game/`, read it back: 1.2 of a unit off at worst), `film.py out.mp4 1|2 [moves]`; `chaos.py` and `orphan.py` have their own bench (`slim`, `game`, or names of moves for sheets), `leech.py game [fat]`, `film4.py out.mp4`. The first drawings (`../skull.py`, `../phase1.py`) stay as history.
 

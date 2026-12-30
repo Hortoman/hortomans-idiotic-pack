@@ -2,9 +2,9 @@
     python3 stance.py [out.png]"""
 from king import *
 FOOT = {"R": V(-11.6, 2.4, -6.5), "L": V(10.6, 2.4, 6.0)}
-STAND = dict(hips=V(0, -2.6, 1.0), hipturn=(4, 5, 0), bow=(9, 10, 12), twist=0.0, tilt=5.0, armR=V(-23, 25, -9), poleR=V(-1, .25, .7), armL=V(28, 42, -19), poleL=V(1, -.15, .9), rod=V(.13, 1, -.07), limp=0.0, lag=0.0, axis=V(1, 0, 0), face=(4, -8, 0), jaw=0.0, neck=(4, 0, 0), handR=(0, 0, 0), curlR=0.0, cage=0.0, maw=0.0, bite=(0, 0, 0, 0), a0=(0, 0, 0, 0), a1=(0, 0, 0, 0), a2=(0, 0, 0, 0), a3=(0, 0, 0, 0), a4=(0, 0, 0, 0), short=(0, 0, 0, 0, 0), feet=FOOT)
+STAND = dict(hips=V(0, -2.6, 1.0), hipturn=(4, 5, 0), bow=(9, 10, 12), twist=0.0, tilt=5.0, armR=V(-23, 25, -9), poleR=V(-1, .25, .7), armL=V(31, 41, -23), poleL=V(1, -.15, .9), rod=V(.13, 1, -.07), limp=0.0, lag=0.0, axis=V(1, 0, 0), face=(2, -4, 0), jaw=0.0, neck=(4, 0, 0), handR=(0, 0, 0), curlR=0.0, cage=0.0, maw=0.0, bite=(0, 0, 0, 0), a0=(0, 0, 0, 0), a1=(0, 0, 0, 0), a2=(0, 0, 0, 0), a3=(0, 0, 0, 0), a4=(0, 0, 0, 0), short=(0, 0, 0, 0, 0), feet=FOOT)
 # the second body: it carries him more than he carries it. The arms of his back are awake (a0..a4: where each tip wants to be, and how much), the hand he does not use hangs
-STAND2 = {**STAND, **dict(hips=V(0, -4.5, 2.0), hipturn=(8, 3, 0), bow=(15, 17, 9), tilt=-6.0, armR=V(-24, 21, -13), curlR=20.0, face=(12, -14, 15), jaw=10.0, cage=14.0, bite=(-7, 60, -40, 1), a0=(-47, 34, -24, 1), a1=(-37, 92, -20, 1), a2=(6, 114, -22, 1), a3=(37, 88, -18, 1), a4=(49, 30, -18, 1))}
+STAND2 = {**STAND, **dict(armL=V(28, 42, -19), hips=V(0, -4.5, 2.0), hipturn=(8, 3, 0), bow=(15, 17, 9), tilt=-6.0, armR=V(-24, 21, -13), curlR=20.0, face=(12, -14, 15), jaw=10.0, cage=14.0, bite=(-7, 60, -40, 1), a0=(-47, 34, -24, 1), a1=(-37, 92, -20, 1), a2=(6, 114, -22, 1), a3=(37, 88, -18, 1), a4=(49, 30, -18, 1))}
 stand = lambda M: STAND2 if M.phase == 2 else STAND
 def king(M, **k):
     q = {**stand(M), **k}; S = M.S; P = Pose(S); hx, hy, hz = q["hipturn"]; P.root("hips", ry(hy) @ rz(hz) @ rx(-hx), S["hips"]["head"] + q["hips"]); b = q["bow"]; tw = q["twist"] / 3

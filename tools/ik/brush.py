@@ -75,7 +75,7 @@ def hosepaint(tone=.36, per=1.6, R=None, hot=None, res=5.0, flesh=True):
         return c, h, w
     return paint_(f, res, .3)
 def railpaint():
-    def f(q): P = loc(q); m = fb(P, 2.6, 111, 3) - .5; c, h, w = bone(P, .46, lon=(1, .5, 1)); p = fb(warpP(P, 2, 1.2, 113), 2.0, 115, 2) + .16 * np.cos(q.th); g = sm(p, .61, .72); c = mix(c, (96, 22, 14), sm(p, .52, .64) * .7); c = c * (1 - g[..., None]) + ramp(FIRE, .26 + (p - .61) * 3.0) * g[..., None]; return c, h - .8 * g, w * (1 - g)
+    def f(q): P = loc(q); m = fb(P, 2.6, 111, 3) - .5; c, h, w = bone(P, .46, lon=(1, .5, 1)); p = fb(warpP(P, 2, 1.2, 113), 2.0, 115, 2) + .16 * np.cos(q.th); g = sm(p, .61, .72); c = mix(c, (96, 22, 14), sm(p, .52, .64) * .7); c = c * (1 - g[..., None]) + ramp(FIRE, np.minimum(.24 + (p - .61) * 2.4, .66)) * g[..., None]; return c, h - .8 * g, w * (1 - g)
     return paint_(f, 5.4, .1)
 def goldpaint(tone=.62, res=5.0, lines=0.0):
     def f(q):
