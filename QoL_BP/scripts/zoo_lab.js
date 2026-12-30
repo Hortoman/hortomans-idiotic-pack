@@ -22,19 +22,24 @@ export const ARRIVE = 200, SETTLE = 60, MEASURE = 200, MOST = 40;   // ticks for
 const COOLING = 60, WAITING = 12000;
 // The painted names of the board, in the order of LABELS in make_zoo_lab.py.
 export const LABELS = ["NOW", "EMPTY HALL", "MAP OFF", "10 COWS", "10 DIPROTODON", "10 MEGAFAUNA", "10 THERIZINO", "10 SOLIFUGES", "30 MIXED", "EMPTY AGAIN", "",
-  "5 OF THEM", "10 OF THEM", "20 OF THEM", "30 OF THEM", "40 OF THEM"];
+  "5 OF THEM", "10 OF THEM", "20 OF THEM", "30 OF THEM", "40 OF THEM", "30 DIPROTODON", "5 AND 4 GROUPS"];
 const HEAD = LABELS.indexOf("");
 const look = (n) => `qol:look_${n}_adult`, SEVEN = ["diprotodon", "thylacoleo", "megatherium", "palorchestes", "whollydooleya", "pangolin", "echidna"].map(look);
 const THERIZINO = "qol:look_therizinosaurus_canon", MOUNT = "qol:solifuge", COW = "minecraft:cow";
 const MIXED = [...SEVEN, THERIZINO, "qol:baryonyx", MOUNT];
+const GROUP = "qol:far_herd";                                 // seven Diprotodon drawn as one thing, made for herds.js
+// Where five real ones and four groups fit in the pen, all 33 at least two blocks apart: x and z from its corner.
+const HERD_AT = [[20.8, 14.5], [12.7, 1.6], [3.1, 13.6], [8.2, 12.6], [9.3, 4.5], [13.7, 8.7], [12.2, 6.9], [10.9, 8.8], [9.6, 7]];
 const many = (ids, n) => Array.from({ length: n }, (_, i) => ids[i % ids.length]);
 /** What each kind of test puts in the hall, row by row. */
 export function stepsOf(kind, id) {
-  const rows = kind === "one"
+  const rows = kind === "herd"
+    ? [["EMPTY HALL", []], ["30 DIPROTODON", many([SEVEN[0]], 30)], ["5 AND 4 GROUPS", [...many([SEVEN[0]], 5), ...many([GROUP], 4)], true, HERD_AT.map(([x, z]) => ({ x: LAB.pen.x0 + x, y: FLOOR + 1, z: LAB.pen.z0 + z }))], ["EMPTY AGAIN", []]]
+    : kind === "one"
     ? [["EMPTY HALL", []], ...[5, 10, 20, 30, 40].map((n) => [`${n} OF THEM`, many([id], n)]), ["EMPTY AGAIN", []]]
     : [["EMPTY HALL", []], ["MAP OFF", [], false], ["10 COWS", many([COW], 10)], ["10 DIPROTODON", many([SEVEN[0]], 10)], ["10 MEGAFAUNA", many(SEVEN, 10)],
       ["10 THERIZINO", many([THERIZINO], 10)], ["10 SOLIFUGES", many([MOUNT], 10)], ["30 MIXED", many(MIXED, 30)], ["EMPTY AGAIN", []]];
-  return rows.map(([label, ids, map = true]) => ({ label, ids, map }));
+  return rows.map(([label, ids, map = true, at]) => ({ label, ids, map, at }));
 }
 export const minutes = (kind) => Math.round((ARRIVE - SETTLE + stepsOf(kind, COW).length * (SETTLE + MEASURE)) / 120) / 10;
 
@@ -89,12 +94,13 @@ export function spots(n) {
 }
 const herd = (dim) => dim.getEntities({ tags: [TAG] }).filter((e) => e.typeId !== BOARD);
 function empty(dim) { try { for (const e of herd(dim)) e.remove(); } catch (e) { warnOnce("lab-clear", e); } }
-function fill(dim, ids) {
+function fill(dim, ids, places = spots(ids.length)) {
   let done = 0;
-  spots(ids.length).forEach((at, i) => {
+  places.forEach((at, i) => {
     try {
       const e = dim.spawnEntity(ids[i], at);
       e.addTag(TAG); done++;
+      if (ids[i] === GROUP) { e.setRotation({ x: 0, y: 0 }); e.setProperty("qol:look_coat", i % 5); }
       for (const fx of ["resistance", "weakness"]) try { e.addEffect(fx, 1000000, { amplifier: 255, showParticles: false }); } catch {}   // nobody hurts anybody
       system.run(() => { try { if (e.getProperty("qol:stage") !== undefined) e.triggerEvent("qol:adult"); } catch {} });
     } catch (err) { warnOnce("lab-spawn-" + ids[i], err); }
@@ -121,7 +127,7 @@ function stop(why = "") {
   if (why) { say(r.player, `§ePerformance test stopped: §7${why}`); for (let i = 1; i < 10; i++) if (wanted[i].go === 1) setRow(i, wanted[i].row, 0); }
 }
 
-/** kind "all" (every group) or "one" (more and more of one animal). */
+/** kind "all" (every group), "one" (more and more of one animal) or "herd" (30 real, or 5 real and 28 drawn in four groups; needs no switch). */
 export function startTest(player, kind = "all", id = COW) {
   const dim = hall();
   if (!dim || !near(player, 12)) { say(player, "§7The performance test runs in the zoo's hall, beside the platforms."); return false; }
@@ -146,7 +152,7 @@ function next() {
   if (!s) { finish(); return; }
   r.player.teleport(LAB.stand, { dimension: dim, rotation: { x: -6, y: 0 } });
   setMaps(r.player, s.map ? (r.maps.includes(true) ? r.maps : [true, false]) : [false, false]);   // his own map, or the small one if he has none
-  r.spawned = fill(dim, s.ids);
+  r.spawned = fill(dim, s.ids, s.at);
   r.at = system.currentTick; r.measuring = false;
 }
 
@@ -215,14 +221,14 @@ export function verdict(rows) {
 export function labLines(player) {
   const r = lastTest(player);
   if (!r) return ["§fNo performance test yet."];
-  return [`§b${r.kind === "one" ? `More and more: ${nameOf(r.id)}` : "Full test"}`, verdict(r.rows), "§7world speed · longest tick (50 is perfect) · our scripts",
+  return [`§b${r.kind === "one" ? `More and more: ${nameOf(r.id)}` : r.kind === "herd" ? "A herd: real, or drawn in groups" : "Full test"}`, verdict(r.rows), "§7world speed · longest tick (50 is perfect) · our scripts",
     ...r.rows.map((x) => { const p = pct(x.tps); return `§f${x.l}: ${p >= 97 ? "§a" : p >= 80 ? "§e" : "§c"}${p}% §7· ${x.gap > 150 ? "§6" : "§f"}${x.gap} ms §7· §f${x.avg} ms${x.s < x.n ? ` §conly ${x.s} of ${x.n} spawned` : ""}${x.a < x.s ? ` §c${x.s - x.a} gone by the end` : ""}${x.mv ? " §6you moved" : ""}`; })];
 }
 export function labQrPayload(player, pack) {
   const r = lastTest(player);
   if (!r) return qrPayload("QOLP", [["v", pack], ["none", 1]]);
   const d = r.device ?? {};
-  return qrPayload("QOLP", [["v", pack], ["k", r.kind === "one" ? r.id.replace("qol:", "") : "all", 24], ["d", [d.os ?? "", d.mem ?? "", d.view ?? "", d.gfx ?? ""].join(","), 24],
+  return qrPayload("QOLP", [["v", pack], ["k", r.kind === "one" ? r.id.replace("qol:", "") : r.kind, 24], ["d", [d.os ?? "", d.mem ?? "", d.view ?? "", d.gfx ?? ""].join(","), 24],
     ...r.rows.map((x) => [String(LABELS.indexOf(x.l)), `${x.avg}/${x.gap}${x.tps < 19.5 ? `w${x.tps}` : ""}${x.a < x.n ? `a${x.a}` : ""}${x.mv ? "m" : ""}`])]);   // row=loops/longest tick, w world when slow, a animals left when some are missing, m moved
 }
 
@@ -283,7 +289,8 @@ export function openResults(player, back) {
 export function openPost(player) {
   const again = () => openPost(player), last = lastTest(player), rows = [];
   if (run) rows.push([`§f§lStop the Test§r\n§7Step ${run.i + 1} of ${run.steps.length}`, "back", () => stop("stopped at the post.")]);
-  else rows.push([`§f§lFull Test§r\n§7Nine steps by itself, ${minutes("all")} min`, "probe", () => startTest(player)],
+  else rows.push([`§f§lHerd Test§r\n§730 real, or 5 and 4 drawn groups, ${minutes("herd")} min`, "probe", () => startTest(player, "herd")],
+    [`§f§lFull Test§r\n§7Nine steps by itself, ${minutes("all")} min`, "probe", () => startTest(player)],
     [`§f§lOne Animal, More and More§r\n§75, 10, 20, 30 and 40 of it, ${minutes("one")} min`, "probe", () => pickAnimal(player, "One Animal, More and More", (id) => startTest(player, "one", id))],
     ["§f§lBy Hand§r\n§7Any animal, any number, live figures", "mobs", () => pickAnimal(player, "By Hand", (id) => howMany(player, id))]);
   if (byHand) rows.push([`§f§lEmpty the Hall§r\n§7${byHand.n} × ${nameOf(byHand.id)} in it now`, "clear_wild", () => { const d = hall(); if (d) empty(d); byHand = null; }]);
