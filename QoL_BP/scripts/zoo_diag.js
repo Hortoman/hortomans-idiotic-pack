@@ -1,8 +1,10 @@
 // ZOO DIAGNOSTICS: structured JSON snapshot of the latest zoo load / build / probe run,
-// plus an Android-friendly viewer (summary screenshot, copyable JSON box, chunked chat dump).
+// plus a viewer led by what works on Android: QR code, screenshot card, Content Log line.
 import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { warnOnce } from "./util.js";
+import { qrPayload, qrText } from "./diag_qr.js";
+import { PACK_VERSION, isDiagHudOn, toggleDiagHud } from "./pack_diag.js";
 
 const DIAG_KEY = "qol:zoo_diag";
 const MAX_JSON = 3800;
@@ -169,15 +171,118 @@ export function formatDiagSummary(d = getLastDiag()) {
   return lines.join("\n");
 }
 
+const zooWord = (ok) => (ok === true ? "OK" : ok === false ? "FAIL" : "NONE");
+
+export function formatZooDiagCard(d = getLastDiag()) {
+  const color = d.ok === true ? "§a" : d.ok === false ? "§c" : "§e";
+  const corners = (list) => (list ?? []).join("");
+  const lines = [
+    `§b§lZoo v${PACK_VERSION}§r §f${d.player?.mode || "?"}/${d.player?.diff || "?"} tick=${d.ts ?? 0}`,
+    `§fStatus: ${color}${zooWord(d.ok)} §fstage=§e${d.stage || "none"}`,
+    ...(d.reason ? [`§fReason: §e${d.reason}`] : []),
+    `§fDim: ${d.dim?.ok ? "§aYES" : "§cNO"} §f${d.dim?.id ?? "qol:zoo"} y=${d.dim?.minY ?? "?"}..${d.dim?.maxY ?? "?"}`,
+    `§fAPI: taMgr=${d.api?.taMgr ? "yes" : "no"} cap=${d.api?.taCap ?? "?"} load=${d.loadMode || "-"}`,
+    `§bTile: §f${d.tile?.i ?? 0}/${d.tile?.n ?? 0} (${d.tile?.x ?? 0}, ${d.tile?.z ?? 0}) corners=${corners(d.tile?.corners)} tries=${d.tile?.tries ?? 0} ${d.tile?.elapsed ?? 0}s`,
+    ...(d.tile?.taErr ? [`§cTile error: ${d.tile.taErr}`] : []),
+    `§bBuild: §f${d.build?.done ?? 0}/${d.build?.total ?? 0} fail=${d.build?.fail ?? 0}`,
+    ...(d.build?.firstErr ? [`§cBuild error: ${d.build.firstErr}`] : []),
+    `§bHub: §fcorners=${corners(d.hub?.corners)} tries=${d.hub?.tries ?? 0}`,
+    ...(d.hub?.ta0Err || d.hub?.ta1Err ? [`§cHub error: ${d.hub.ta0Err || d.hub.ta1Err}`] : []),
+    `§bMobs: §f${d.mobs?.loaded ?? 0}/${d.mobs?.total ?? 0} empty=${d.mobs?.empty?.length ?? 0}`,
+    `${d.errs?.length ? "§c" : "§a"}Errors: ${d.errs?.length ?? 0}`,
+    ...(d.errs ?? []).slice(0, 4).map(([st, msg]) => `§c[${st}] §f${String(msg).slice(0, 80)}`),
+  ];
+  return lines.join("\n");
+}
+
+export function zooQrPayload(d = getLastDiag()) {
+  return qrPayload("QOLZOO", [
+    ["v", PACK_VERSION],
+    ["ok", zooWord(d.ok)],
+    ["st", d.stage, 16],
+    ["dim", `${d.dim?.ok ? 1 : 0},${String(d.dim?.id ?? "").replace(/^\w+:/, "")},${d.dim?.minY ?? "?"},${d.dim?.maxY ?? "?"}`],
+    ["ta", `${d.api?.taMgr ? 1 : 0},${d.api?.taCap === null || d.api?.taCap === undefined ? "?" : d.api.taCap ? 1 : 0}`],
+    ["load", d.loadMode, 14],
+    ["tile", `${d.tile?.i ?? 0}/${d.tile?.n ?? 0},${(d.tile?.corners ?? []).join("")},${d.tile?.tries ?? 0}`],
+    ["build", `${d.build?.done ?? 0}/${d.build?.total ?? 0},${d.build?.fail ?? 0}`],
+    ["hub", `${(d.hub?.corners ?? []).join("")},${d.hub?.tries ?? 0}`],
+    ["mobs", `${d.mobs?.loaded ?? 0}/${d.mobs?.total ?? 0}`],
+    ["errs", d.errs?.length ?? 0],
+    ["why", d.reason, 36],
+    ["taErr", d.tile?.taErr || d.hub?.ta0Err || d.hub?.ta1Err, 24],
+    ["bErr", d.build?.firstErr, 24],
+    ["e1", (d.errs?.[0] ?? []).join(":"), 40],
+  ]);
+}
+
+export function logZooDiagJson(d = getLastDiag()) {
+  const raw = formatDiagJson(d);
+  try { console.warn("[QOL_ZOO_JSON] " + raw); } catch {}
+  return raw;
+}
+
+// A form asked for while chat or another form is still closing comes back as UserBusy.
+export function showWithRetry(player, form, onResult, onError, attempt = 0) {
+  form.show(player).then((res) => {
+    if (res.canceled && res.cancelationReason === "UserBusy" && attempt < 20) {
+      system.runTimeout(() => showWithRetry(player, form, onResult, onError, attempt + 1), 10);
+      return;
+    }
+    onResult(res);
+  }).catch((e) => {
+    onError?.(e);
+  });
+}
+
+// Shows a form of [label, icon, action] rows. An action that returns true leads elsewhere; any other answer goes to `back`.
+export function showActions(player, tag, title, body, rows, back) {
+  const f = new ActionFormData().title(title).body(body);
+  for (const [label, icon] of rows) f.button(label, `textures/ui/menu/${icon}`);
+  showWithRetry(player, f, (res) => {
+    if (!res.canceled && rows[res.selection]?.[2]?.() === true) return;
+    system.runTimeout(back, 1);
+  }, (e) => {
+    warnOnce(tag, e);
+    system.runTimeout(back, 1);
+  });
+}
+
+function logRow(player, d, again) {
+  return ["§f§lLog Content Log", "json", () => {
+    logZooDiagJson(d);
+    try { player.sendMessage("§aWrote [QOL_ZOO_JSON] to the Content Log §f(Settings > Creator shows it on screen)."); } catch {}
+    system.runTimeout(again, 1);
+    return true;
+  }];
+}
+
+function openZooQr(player, d, reopen) {
+  const again = () => openZooQr(player, d, reopen);
+  showActions(player, "zoo-diag-qr", "§q§x§rZoo Diagnostic QR", qrText(zooQrPayload(d)), [
+    ["§f§lScreenshot Card", "diag", () => { system.runTimeout(() => openZooCard(player, d, reopen), 1); return true; }],
+    [`§f§lLive HUD: ${isDiagHudOn(player.id) ? "§aON" : "§cOFF"}`, "probe", () => { toggleDiagHud(player); system.runTimeout(again, 1); return true; }],
+    logRow(player, d, again),
+    ["§f§lBack", "back"],
+  ], reopen);
+}
+
+function openZooCard(player, d, reopen) {
+  showActions(player, "zoo-diag-card", "Zoo Card (Screenshot)", formatZooDiagCard(d), [
+    ["§f§lQR Code", "diag", () => { system.runTimeout(() => openZooQr(player, d, reopen), 1); return true; }],
+    logRow(player, d, () => openZooCard(player, d, reopen)),
+    ["§f§lBack", "back"],
+  ], reopen);
+}
+
 function openCopyJsonModal(player, d, reopen) {
   const f = new ModalFormData().title("Zoo Diagnostic JSON");
-  if (typeof f.header === "function") f.header("Copy Zoo Diagnostic JSON");
-  if (typeof f.label === "function") f.label("Tap the box below -> Select All -> Copy, or take a screenshot:");
+  if (typeof f.header === "function") f.header("Copy Zoo JSON (PC keyboard only)");
+  if (typeof f.label === "function") f.label("Ctrl+A then Ctrl+C. Android cannot copy from this box: use the QR code.");
   f.textField("Diagnostic JSON", "", { defaultValue: formatDiagJson(d) });
   try { f.submitButton("Done"); } catch {}
-  f.show(player).then(() => {
+  showWithRetry(player, f, () => {
     system.runTimeout(reopen, 1);
-  }).catch((e) => {
+  }, (e) => {
     warnOnce("zoo-diag-copy", e);
     system.runTimeout(reopen, 1);
   });
@@ -199,20 +304,26 @@ export function showZooDiagnostics(player, onBack, runProbeFn) {
   const f = new ActionFormData()
     .title("Zoo Diagnostics")
     .body(formatDiagSummary(d))
-    .button("Copy JSON\n§8Selectable text box (Select All -> Copy)", "textures/ui/menu/json")
-    .button("Send JSON to Chat\n§8Numbered lines for chat copy/screenshot", "textures/ui/menu/diag")
-    .button("Run 5s Zoo Probe\n§8Tests dimension, tickingarea & chunk load", "textures/ui/menu/probe")
-    .button("Back", "textures/ui/menu/back");
+    .button("§f§lZoo QR Code§r\n§7Scan it, or send a screenshot of it", "textures/ui/menu/diag")
+    .button("§f§lZoo Screenshot Card§r\n§7Every zoo value on one bright page", "textures/ui/menu/diag")
+    .button("§f§lLog JSON to Content Log§r\n§7Writes one [QOL_ZOO_JSON] line", "textures/ui/menu/json")
+    .button("§f§lRun 5s Zoo Probe§r\n§7Tests dimension, tickingarea & chunk load", "textures/ui/menu/probe")
+    .button("§f§lSend JSON to Chat§r\n§7Numbered lines for a screenshot", "textures/ui/menu/diag")
+    .button("§f§lCopy JSON (PC Only)§r\n§7Text field for Ctrl+A / Ctrl+C", "textures/ui/menu/json")
+    .button("§f§lBack", "textures/ui/menu/back");
 
-  f.show(player).then((res) => {
+  showWithRetry(player, f, (res) => {
     if (res.canceled) { onBack?.(); return; }
-    if (res.selection === 0) openCopyJsonModal(player, d, reopen);
-    else if (res.selection === 1) { dumpJsonToChat(player, d); system.runTimeout(reopen, 1); }
-    else if (res.selection === 2) {
+    if (res.selection === 0) openZooQr(player, d, reopen);
+    else if (res.selection === 1) openZooCard(player, d, reopen);
+    else if (res.selection === 2) logRow(player, d, reopen)[2]();
+    else if (res.selection === 3) {
       if (typeof runProbeFn === "function") runProbeFn(player, reopen);
       else { try { player.sendMessage("§7Probe unavailable."); } catch {} system.runTimeout(reopen, 1); }
-    } else onBack?.();
-  }).catch((e) => {
+    } else if (res.selection === 4) { dumpJsonToChat(player, d); system.runTimeout(reopen, 1); }
+    else if (res.selection === 5) openCopyJsonModal(player, d, reopen);
+    else onBack?.();
+  }, (e) => {
     warnOnce("zoo-diag-ui", e);
     onBack?.();
   });

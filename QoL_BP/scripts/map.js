@@ -326,7 +326,7 @@ const DWELL = 20, COVER_TICKS = 20;
 
 const covers = (b) => !!b && !b.isAir && !b.isLiquid && !isSkippableTop(b.typeId) && !TREE.test(b.typeId.replace("minecraft:", ""));
 
-const ROOF_DIAGS = [[3, 3], [-3, 3], [3, -3], [-3, -3]];
+const ROOF_DIAGS = [[3, 2], [-2, 3], [-3, -2], [2, -3]];
 
 function colCovered(rd, cells, x, py, z, maxY, hintY) {
   if (hintY >= py + 2 && hintY <= maxY && covers(rd.at(x, hintY, z))) return hintY;

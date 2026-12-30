@@ -56,6 +56,7 @@ const VIEW_SHORT = ["Auto", "Surface", "Cave"];
 const VIEW_ICON = ["view_auto", "view_surface", "view_scanner"];
 const SHAPE_SHORT = ["Round", "Hex", "Square"];
 const SHAPE_ICON = ["shape_round", "shape_hex", "shape_square"];
+const FRAME_ICON = ["frame_white", "frame_brass", "frame_cyan", "frame_none"];
 
 // Known Tome portraits available in QoL_RP/textures/ui/tome/
 const TOME_ICONS = new Set([
@@ -347,7 +348,7 @@ export function cycleMapZoom(player) {
   const next = (Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1))) % 4) + 1;
   cfg.mapZoom = next;
   saveCfg(player);
-  const eng = next <= 2 && cfg.mapProjection !== 1 ? "2.5D" : "Rei 2D";
+  const eng = projectionMode(cfg, false, player?.dimension?.id) === "2.5D" ? "2.5D" : "Rei 2D";
   try { player.onScreenDisplay.setActionBar(`§fMap zoom: §b${next}x §7(${eng})`); } catch {}
   return next;
 }
@@ -546,7 +547,7 @@ function confirmResetDialog(player, back) {
 }
 
 function openPackDiagAction(player, back) {
-  showPackDiagnostics(player, () => system.runTimeout(back, 1), (p, done) => runZooProbe(p, done));
+  showPackDiagnostics(player, () => system.runTimeout(back, 1), (p, done) => runZooProbe(p, done), () => leaveMenuMode(player.id));
   return "async";
 }
 
@@ -556,7 +557,7 @@ function fullmapSub(cfg, player) {
   return `${81 * z}×${61 * z} · ${z}x ${projectionMode(cfg, true, player?.dimension?.id)}`;
 }
 
-// ---- Tab 2: Map (6 cards — fits on 1 Android screen without scrolling)
+// ---- Tab 2: Map (8 cards — 4 rows x 2 columns, zero dock duplicates, live shape & border state icons)
 const MAP_PAGE = page(
   "Minimap & Fullmap",
   (cfg, player) => (cfg.minimap ? activeMapSummary(cfg, player) : "Hidden"),
@@ -568,6 +569,16 @@ const MAP_PAGE = page(
       cfg.mapView = ((cfg.mapView ?? 0) + 1) % 3;
       saveCfg(player);
       try { player.onScreenDisplay.setActionBar(`§fMap mode: ${VIEW_SHORT[cfg.mapView]}`); } catch {}
+    }),
+    action((cfg) => `Shape: ${SHAPE_SHORT[cfg.mapShape ?? 0] ?? "Round"}`, "Round / Hex / Square", (cfg) => ICON(SHAPE_ICON[cfg.mapShape ?? 0] ?? "shape_round"), (player, cfg) => {
+      cfg.mapShape = ((cfg.mapShape ?? 0) + 1) % 3;
+      saveCfg(player);
+      try { player.onScreenDisplay.setActionBar(`§fMap shape: ${SHAPE_SHORT[cfg.mapShape]}`); } catch {}
+    }),
+    action((cfg) => `Border: ${FRAME_SHORT[cfg.mapFrameStyle ?? 0] ?? "White"}`, "White / Brass / Cyan / None", (cfg) => ICON(FRAME_ICON[cfg.mapFrameStyle ?? 0] ?? "frame_white"), (player, cfg) => {
+      cfg.mapFrameStyle = ((cfg.mapFrameStyle ?? 0) + 1) % 4;
+      saveCfg(player);
+      try { player.onScreenDisplay.setActionBar(`§fMap border: ${FRAME_SHORT[cfg.mapFrameStyle]}`); } catch {}
     }),
     form("Appearance & Zoom", "Zoom, engine, shape, border, size & radar", ICON("options"), [
       hdr("Engine, Zoom & Frame"), F.mapZoom, F.mapProjection, F.mapShape, F.mapFrameStyle, F.mapSize, F.mapCorner,
@@ -1252,7 +1263,7 @@ export function openMapMenu(player) { open(player, MAP_PAGE, []); }
 export function openZooMenu(player) { open(player, buildZooPage(), [buildCheatsPage()]); }
 export function openDiagMenu(player) {
   enterMenuMode(player.id);
-  showPackDiagnostics(player, () => leaveMenuMode(player.id), (p, done) => runZooProbe(p, done));
+  showPackDiagnostics(player, () => leaveMenuMode(player.id), (p, done) => runZooProbe(p, done), () => leaveMenuMode(player.id));
 }
 export function openTomeMenu(player) {
   enterMenuMode(player.id);
@@ -1342,6 +1353,7 @@ export function openQuickWheel(player) {
 
 // Floating top-bar HUD button bridge: Slot 9 carrying qol:mod_menu springs back & opens Quick Wheel.
 const lastHudBtn = new Map();
+const lastCompassClose = new Map();
 export function handleHotbarSlotSelect(ev) {
   try {
     const player = ev?.player;
@@ -1432,10 +1444,12 @@ export function initMenu() {
         else openQuickWheel(player);
       } else if (id === "minecraft:compass") {
         const cfg = getCfg(player);
+        const now = system.currentTick ?? 0;
         if (cfg.giantMap || cfg.giantLayer != null) {
           closeGiant(player);
+          lastCompassClose.set(player.id, now);
           try { player.onScreenDisplay.setActionBar("§7Fullmap OFF"); } catch {}
-        } else {
+        } else if (now - (lastCompassClose.get(player.id) ?? -20) >= 10) {
           toggleMinimap(player, cfg);
         }
       }

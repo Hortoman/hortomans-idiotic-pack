@@ -214,7 +214,7 @@ export function drawMobIcons(grid, mobs, place, opts = {}) {
   if (occupied.length < rows * cols) occupied = new Uint8Array(rows * cols);
   else occupied.fill(0, 0, rows * cols);
   if (opts.reserved) for (const i of opts.reserved) occupied[i] = 1;
-  const radius = opts.pointer >= 2 ? 2.6 : opts.pointer === 1 ? 1 : 0;
+  const radius = opts.pointer >= 1 ? 2.6 : 0;
   const free = (r, c) => r >= 0 && c >= 0 && r < rows && c < cols && inside(r, c) &&
     (r - hr) ** 2 + (c - hc) ** 2 >= radius ** 2 &&
     !occupied[r * cols + c] && grid[r][c][1] !== RADAR.aim;

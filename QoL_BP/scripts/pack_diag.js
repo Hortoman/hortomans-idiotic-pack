@@ -3,18 +3,19 @@
 import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { getCfg } from "./config.js";
-import { getHudDiag } from "./hud.js";
+import { getHudDiag, setMenuOpen, registerDiagHud } from "./hud.js";
 import { mapCacheSize, projectionMode } from "./map.js";
 import { resolveSurfaceEngine } from "./map_engines.js";
 import { idiotScore } from "./idiot.js";
 import { getSpawnCfg, spawnStats, nearbyEcosystem, countVanillaAnimals, tryAmbientSpawn, SPAWN_RATES } from "./spawns.js";
-import { getLastDiag } from "./zoo_diag.js";
+import { getLastDiag, showActions, showWithRetry } from "./zoo_diag.js";
+import { qrPayload, qrText } from "./diag_qr.js";
 import { getRecentWarnings, warnOnce } from "./util.js";
 import { probeUiCaps } from "./ddui_probe.js";
 
 export const PACK_VERSION = "2.66.0";
 const MAX_JSON = 3800;
-const CHAT_CHUNK = 180;
+const HUD_LINE_TICKS = 10;
 const SHAPE_LABELS = ["Round", "Hex", "Square"];
 const FRAME_LABELS = ["White HUD", "Iron & Brass", "Tactical Cyan", "Borderless"];
 
@@ -117,31 +118,150 @@ export function formatPackDiagSummary(player) {
   return lines.join("\n");
 }
 
+const zooWord = (z) => (z?.ok === true ? "OK" : z?.ok === false ? "FAIL" : "NONE");
+const zooColor = (z) => (z?.ok === true ? "§a" : z?.ok === false ? "§c" : "§e");
+const onOff = (on) => (on ? "§aON" : "§cOFF");
+
 export function formatPackDiagCard(player) {
   const d = collectPackDiag(player);
   const h = d.hud;
   const p = h.perf;
+  const caps = Object.entries(d.uiCaps ?? {});
+  const names = (on) => caps.filter(([, v]) => !!v === on).map(([k]) => k).join(", ") || "none";
+  return [
+    `§b§lPack v${d.pack}§r §ftick=${d.tick} ${d.player.mode}/${d.player.diff}`,
+    `§fPos: §e${d.player.dim} (${d.player.x}, ${d.player.y}, ${d.player.z})`,
+    `§bMap: ${onOff(h.minimap)} §fcorner=${h.corner} ${h.shape} ${h.frameStyle} size=${h.size} zoom=${h.zoom}x`,
+    `§fEngine: §e${h.engine} §fview=§e${h.projection} §fcache=${h.cache} prefix=${h.live?.prefix ?? "none"}`,
+    `§bPerf: §eavg=${p.avgMs}ms p95=${p.p95Ms}ms max=${p.maxMs}ms §flast=${p.lastMs}ms`,
+    `§fframes=${p.frames} over10ms=${p.slow10} over20ms=${p.slow20} pace=${p.pace}t`,
+    `§bControls: §fpointer=${h.ptr} hudButton=${onOff(h.hudButton)} §fjade=${onOff(h.jadeHud)} §fcompass=${onOff(h.compass)}`,
+    `§fIdiot meter=${h.idiotOn ? h.idiotScore : "off"} event timer=${onOff(h.timer)}`,
+    `§bUI Caps: §a${names(true)}`,
+    `§fMissing: §e${names(false)}`,
+    `§bPage 2: §fSpawns: ${onOff(d.spawns.enabled)} §fZoo: ${zooColor(d.zoo)}${zooWord(d.zoo)} §fWarnings: ${d.warns.length ? "§c" : "§a"}${d.warns.length}`,
+  ].join("\n");
+}
+
+export function formatPackDiagCardPage2(player) {
+  const d = collectPackDiag(player);
   const s = d.spawns;
   const z = d.zoo ?? {};
-  const caps = d.uiCaps ?? {};
-  const capFlags = Object.entries(caps).map(([k, v]) => `${k}=${v ? "Y" : "N"}`).join(" ");
-  const lines = [
-    `§f§lPack v${d.pack}§r §7tick=${d.tick} ${d.player.mode}/${d.player.diff}`,
-    `§fPos:§r §7${d.player.dim} (${d.player.x}, ${d.player.y}, ${d.player.z})`,
-    `§fMap:§r ${h.minimap ? "§aON" : "§cOFF"} §7c=${h.corner} sh=${h.shape} fr=${h.frameStyle} sz=${h.size} z=${h.zoom}x eng=${h.engine} proj=${h.projection}`,
-    `§fHUD:§r §7pfx=${h.live?.prefix ?? "none"} cache=${h.cache} btn=${h.hudButton ? 1 : 0} jade=${h.jadeHud ? 1 : 0} idiot=${h.idiotOn ? h.idiotScore : "off"}`,
-    `§fPerf:§r §7last=${p.lastMs}ms avg=${p.avgMs}ms p95=${p.p95Ms}ms max=${p.maxMs}ms`,
-    `§7  frames=${p.frames} s10=${p.slow10} s20=${p.slow20} pace=${p.pace}t`,
-    `§fUI Caps:§r §7${capFlags || "n/a"}`,
-    `§fSpawns:§r ${s.enabled ? "§aON" : "§cOFF"} §7${s.rateName} wild=${s.wild} prot=${s.prot} van=${s.vanillaAnimals}`,
-    `§7  +a=${s.stats.allowed} -b=${s.stats.blocked} +as=${s.stats.assisted} clr=${s.stats.cleared} off=${s.off.length}`,
-    ...(s.stats.lastErr ? [`§c  spawnErr: ${s.stats.lastErr.slice(0, 64)}`] : []),
-    `§fZoo:§r ${z.ok === true ? "§aOK" : z.ok === false ? "§cFAIL" : "§7NONE"} §7stage=${z.stage ?? "none"}${z.reason ? ` (${String(z.reason).slice(0, 40)})` : ""}`,
-    ...((z.errs ?? []).slice(0, 2).map((e) => `§7  zErr: ${String(e).slice(0, 68)}`)),
-    `§fWarnings (${d.warns.length}):§r`,
-    ...(d.warns.length ? d.warns.slice(-4).map(([tag, msg]) => `§7- [${tag}] ${String(msg).slice(0, 64)}`) : ["§7  none"]),
+  return [
+    `§b§lPack v${d.pack}§r §ftick=${d.tick}`,
+    `§bSpawns: ${onOff(s.enabled)} §f${s.rateName} families off=${s.off.length}`,
+    `§fNearby: wild=§e${s.wild} §fprotected=§e${s.prot} §fvanilla=§e${s.vanillaAnimals}`,
+    `§fallowed=${s.stats.allowed} blocked=${s.stats.blocked} assisted=${s.stats.assisted} cleared=${s.stats.cleared}`,
+    ...(s.stats.lastErr ? [`§cSpawn error: ${s.stats.lastErr.slice(0, 80)}`] : []),
+    `§bZoo: ${zooColor(z)}${zooWord(z)} §fstage=§e${z.stage ?? "none"} §fbuild=${z.build?.done ?? 0}/${z.build?.total ?? 0} fail=${z.build?.fail ?? 0}`,
+    ...(z.reason ? [`§fReason: §e${String(z.reason).slice(0, 80)}`] : []),
+    ...(z.errs ?? []).slice(0, 3).map(([st, msg]) => `§cZoo error: [${st}] §f${String(msg).slice(0, 72)}`),
+    `§bWarnings: ${d.warns.length ? "§c" : "§a"}${d.warns.length}`,
+    ...d.warns.slice(-5).map(([tag, msg]) => `§e[${tag}] §f${String(msg).slice(0, 72)}`),
+  ].join("\n");
+}
+
+// Four readable lines: the body of the menu and the chat summary of a bug clip.
+function briefLines(player) {
+  const d = collectPackDiag(player);
+  const h = d.hud, s = d.spawns, p = h.perf;
+  return [
+    `§b[DIAG] §fPack ${d.pack} §e${d.player.dim.replace("minecraft:", "")} (${d.player.x}, ${d.player.y}, ${d.player.z})`,
+    `§fMap ${onOff(h.minimap)} §f${h.projection}/${h.engine} ${h.zoom}x §eavg=${p.avgMs} p95=${p.p95Ms} max=${p.maxMs}ms pace=${p.pace}t`,
+    `§fSpawns ${onOff(s.enabled)} §fwild=${s.wild} vanilla=${s.vanillaAnimals} · Zoo ${zooColor(d.zoo)}${zooWord(d.zoo)} §f(${d.zoo?.stage ?? "none"})`,
+    `§fWarnings ${d.warns.length ? "§c" : "§a"}${d.warns.length} §f${d.warns.slice(-3).map(([tag]) => tag).join(", ")}`,
   ];
-  return lines.join("\n");
+}
+
+const CAP_LETTERS = { customForm: "c", messageBox: "m", observable: "o", image: "i", multiButtonRow: "r", modalTooltip: "t", actionHeader: "h" };
+const bit = (v) => (v ? 1 : 0);
+
+export function packQrPayload(player, page = 0) {
+  const d = collectPackDiag(player);
+  const h = d.hud, p = h.perf, s = d.spawns, z = d.zoo ?? {};
+  if (page === 0) {
+    return qrPayload("QOL1/2", [
+      ["v", d.pack],
+      ["dim", d.player.dim.replace("minecraft:", ""), 12],
+      ["pos", `${d.player.x},${d.player.y},${d.player.z}`],
+      ["map", bit(h.minimap)],
+      ["c", h.corner],
+      ["sh", h.shape, 6],
+      ["fs", FRAME_LABELS.indexOf(h.frameStyle)],
+      ["sz", h.size],
+      ["z", h.zoom],
+      ["eng", h.engine, 8],
+      ["proj", h.projection, 8],
+      ["ptr", h.ptr],
+      ["btn", bit(h.hudButton)],
+      ["jade", bit(h.jadeHud)],
+      ["cmp", bit(h.compass)],
+      ["idiot", h.idiotOn ? h.idiotScore : "off"],
+      ["avg", p.avgMs],
+      ["p95", p.p95Ms],
+      ["max", p.maxMs],
+      ["pace", p.pace],
+      ["ui", Object.keys(CAP_LETTERS).filter((k) => d.uiCaps?.[k]).map((k) => CAP_LETTERS[k]).join("") || "none"],
+      ["fr", p.frames],
+    ]);
+  }
+  return qrPayload("QOL2/2", [
+    ["v", d.pack],
+    ["sp", bit(s.enabled)],
+    ["rate", s.rate],
+    ["wild", s.wild],
+    ["prot", s.prot],
+    ["van", s.vanillaAnimals],
+    ["al", s.stats.allowed],
+    ["bl", s.stats.blocked],
+    ["as", s.stats.assisted],
+    ["clr", s.stats.cleared],
+    ["off", s.off.length],
+    ["zoo", zooWord(z)],
+    ["st", z.stage, 14],
+    ["b", `${z.build?.done ?? 0}/${z.build?.total ?? 0}`],
+    ["fail", z.build?.fail ?? 0],
+    ["zerr", z.errs?.length ?? 0],
+    ["W", d.warns.length],
+    ["w", d.warns.slice(-3).map(([tag]) => tag.slice(0, 12)).join(","), 38],
+    ["err", s.stats.lastErr, 24],
+    ["why", z.reason, 40],
+  ]);
+}
+
+// ---- Live strip under the map, for screen recordings
+const hudOn = new Map(); // player id -> { tick, line } of the last strip
+
+export function isDiagHudOn(id) { return hudOn.has(id); }
+export function setDiagHud(id, on) {
+  if (on) hudOn.set(id, { tick: -Infinity, line: "" });
+  else hudOn.delete(id);
+}
+export function forgetDiagHud(id) { hudOn.delete(id); }
+
+export function toggleDiagHud(player) {
+  const on = !isDiagHudOn(player.id);
+  setDiagHud(player.id, on);
+  try { player.onScreenDisplay.setActionBar(`§fLive HUD Diag: ${onOff(on)}`); } catch {}
+}
+
+// The strip travels in the subtitle, where two colour codes in a row are commands for hud_screen.json: keep text between them.
+export function formatDiagHudLine(player) {
+  const last = hudOn.get(player.id);
+  if (!last) return "";
+  const tick = system.currentTick ?? 0;
+  if (tick - last.tick < HUD_LINE_TICKS) return last.line;
+  const cfg = getCfg(player);
+  const live = getHudDiag(player.id);
+  const perf = live.perf;
+  const warns = getRecentWarnings();
+  const tag = warns.length ? ` ${warns.at(-1)[0].replace(/\u00a7/g, "").slice(0, 14)}` : "";
+  const view = !cfg.minimap && !cfg.giantMap ? "Off" : live.projection ?? "?";
+  last.tick = tick;
+  last.line =
+    `§b[DIAG] §f${PACK_VERSION.split(".").slice(0, 2).join(".")} §e${perf.avgMs}/${perf.p95Ms}ms ${perf.pace}t §7${view}/${live.engine} ${cfg.mapZoom ?? 1}x\n` +
+    `§fptr=${cfg.mapPointer ?? 2} btn=${bit(cfg.hudButton !== false)} jade=${bit(cfg.jadeHud !== false)} sp=${bit(getSpawnCfg().enabled)} zoo=${zooWord(getLastDiag())} §cW=${warns.length}${tag}`;
+  return last.line;
 }
 
 export function logPackDiagJson(player) {
@@ -151,40 +271,50 @@ export function logPackDiagJson(player) {
   return raw;
 }
 
-function showWithRetry(player, form, onResult, onError, attempt = 0) {
-  form.show(player).then((res) => {
-    if (res.canceled && res.cancelationReason === "UserBusy" && attempt < 20) {
-      system.runTimeout(() => showWithRetry(player, form, onResult, onError, attempt + 1), 10);
-      return;
-    }
-    onResult(res);
-  }).catch((e) => {
-    onError?.(e);
-  });
+function recordBugClip(player, onClose) {
+  setDiagHud(player.id, true);
+  for (const line of briefLines(player)) { try { player.sendMessage(line); } catch {} }
+  try { player.onScreenDisplay.setActionBar("§aLive HUD Diag ON §f- start recording now"); } catch {}
+  setMenuOpen(player.id, false); // no form follows, and the HUD stays blank for as long as a menu counts as open
+  onClose?.();
 }
 
-function openTelemetryCard(player, reopen) {
-  const f = new ActionFormData()
-    .title("Telemetry Card (Screenshot)")
-    .body(formatPackDiagCard(player))
-    .button("§f§lLog JSON to Content Log", "textures/ui/menu/json")
-    .button("§f§lBack", "textures/ui/menu/back");
-  showWithRetry(player, f, (res) => {
-    if (!res.canceled && res.selection === 0) {
-      logPackDiagJson(player);
-      try { player.sendMessage("§aSaved [QOL_DIAG_JSON] to Content Log. Enable Content Log File in Creator settings on Android."); } catch {}
-    }
-    system.runTimeout(reopen, 1);
-  }, (e) => {
-    warnOnce("pack-diag-card", e);
-    system.runTimeout(reopen, 1);
-  });
+function logRow(player, again) {
+  return ["§f§lLog Content Log", "json", () => {
+    logPackDiagJson(player);
+    try { player.sendMessage("§aWrote [QOL_DIAG_JSON] to the Content Log §f(Settings > Creator shows it on screen)."); } catch {}
+    system.runTimeout(again, 1);
+    return true;
+  }];
+}
+
+function openPackQr(player, reopen, page = 0) {
+  const go = (fn) => () => { system.runTimeout(fn, 1); return true; };
+  const again = () => openPackQr(player, reopen, page);
+  showActions(player, "pack-diag-qr", `§q§x§rPack Diagnostic QR ${page + 1}/2`, qrText(packQrPayload(player, page)), [
+    [`§f§l${page ? "Prev QR (1/2)" : "Next QR (2/2)"}`, "diag", go(() => openPackQr(player, reopen, 1 - page))],
+    ["§f§lScreenshot Card", "diag", go(() => openPackCard(player, reopen, page))],
+    [`§f§lLive HUD: ${onOff(isDiagHudOn(player.id))}`, "probe", () => { toggleDiagHud(player); return go(again)(); }],
+    logRow(player, again),
+    ["§f§lBack", "back"],
+  ], reopen);
+}
+
+function openPackCard(player, reopen, page = 0) {
+  const go = (fn) => () => { system.runTimeout(fn, 1); return true; };
+  const body = page ? formatPackDiagCardPage2(player) : formatPackDiagCard(player);
+  showActions(player, "pack-diag-card", `Telemetry Card ${page + 1}/2 (Screenshot)`, body, [
+    [`§f§l${page ? "Previous Page" : "Next Page"}`, "diag", go(() => openPackCard(player, reopen, 1 - page))],
+    ["§f§lQR Code", "diag", go(() => openPackQr(player, reopen, page))],
+    logRow(player, () => openPackCard(player, reopen, page)),
+    ["§f§lBack", "back"],
+  ], reopen);
 }
 
 function openCopyJsonModal(player, reopen) {
   const f = new ModalFormData().title("Pack Diagnostic JSON");
   if (typeof f.header === "function") f.header("Copy Full Pack JSON (PC / Keyboard)");
-  if (typeof f.label === "function") f.label("Ctrl+A then Ctrl+C (Android touch copy is blocked by Bedrock):");
+  if (typeof f.label === "function") f.label("Ctrl+A then Ctrl+C (Android touch copy is blocked by Bedrock: use the QR code):");
   f.textField("Diagnostic JSON", "", { defaultValue: formatPackDiagJson(player) });
   try { f.submitButton("Done"); } catch {}
   showWithRetry(player, f, () => {
@@ -195,38 +325,29 @@ function openCopyJsonModal(player, reopen) {
   });
 }
 
-function dumpJsonToChat(player) {
-  const raw = formatPackDiagJson(player);
-  const parts = [];
-  for (let i = 0; i < raw.length; i += CHAT_CHUNK) parts.push(raw.slice(i, i + CHAT_CHUNK));
-  for (let k = 0; k < parts.length; k++) {
-    try { player.sendMessage(`§7[DIAG ${k + 1}/${parts.length}] §f${parts[k]}`); } catch {}
-  }
-  try { player.onScreenDisplay.setActionBar(`§aSent ${parts.length} JSON line(s) to chat`); } catch {}
-}
-
-export function showPackDiagnostics(player, onBack, runProbeFn) {
-  const reopen = () => showPackDiagnostics(player, onBack, runProbeFn);
+// onBack: return to the page before. onClose: everything is closed, nothing follows.
+export function showPackDiagnostics(player, onBack, runProbeFn, onClose) {
+  const reopen = () => showPackDiagnostics(player, onBack, runProbeFn, onClose);
   const f = new ActionFormData()
     .title("Pack Diagnostics")
-    .body(formatPackDiagSummary(player))
-    .button("§f§lScreenshot Telemetry Card§r\n§7One-screen summary for Android screenshots", "textures/ui/menu/diag")
-    .button("§f§lLog JSON to Content Log§r\n§7Writes [QOL_DIAG_JSON] to ContentLog__*.txt", "textures/ui/menu/json")
-    .button("§f§lSend Pack JSON to Chat§r\n§7Numbered lines for copy or screenshot", "textures/ui/menu/diag")
+    .body(briefLines(player).join("\n"))
+    .button("§f§lDiagnostic QR Code§r\n§7Scan it, or send a screenshot of it", "textures/ui/menu/diag")
+    .button(`§f§lLive HUD Diag: ${onOff(isDiagHudOn(player.id))}§r\n§7Two live lines by the map, for recordings`, "textures/ui/menu/probe")
+    .button("§f§lRecord Bug Clip (HUD + Chat)§r\n§7Turns the live lines on and closes this menu", "textures/ui/menu/diag")
+    .button("§f§lScreenshot Cards (Page 1 & 2)§r\n§7Every value in bright text", "textures/ui/menu/diag")
     .button("§f§lTest Overworld Spawn Roll§r\n§7Forces one habitat-matched ambient spawn check", "textures/ui/menu/mobs")
     .button("§f§lRun 5s Zoo Probe§r\n§7Tests dimension, tickingarea & chunk load", "textures/ui/menu/probe")
-    .button("§f§lCopy JSON (PC keyboard only)§r\n§7Text field for Ctrl+A / Ctrl+C (up to 4096 chars)", "textures/ui/menu/json")
+    .button("§f§lLog JSON to Content Log§r\n§7Writes one [QOL_DIAG_JSON] line", "textures/ui/menu/json")
+    .button("§f§lCopy JSON (PC Keyboard Only)§r\n§7Text field for Ctrl+A / Ctrl+C", "textures/ui/menu/json")
     .button("§f§lBack", "textures/ui/menu/back");
 
   showWithRetry(player, f, (res) => {
     if (res.canceled) { onBack?.(); return; }
-    if (res.selection === 0) openTelemetryCard(player, reopen);
-    else if (res.selection === 1) {
-      logPackDiagJson(player);
-      try { player.sendMessage("§aSaved [QOL_DIAG_JSON] to Content Log. On Android, enable Creator -> Content Log File to read ContentLog__*.txt."); } catch {}
-      system.runTimeout(reopen, 1);
-    } else if (res.selection === 2) { dumpJsonToChat(player); system.runTimeout(reopen, 1); }
-    else if (res.selection === 3) {
+    if (res.selection === 0) openPackQr(player, reopen);
+    else if (res.selection === 1) { toggleDiagHud(player); system.runTimeout(reopen, 1); }
+    else if (res.selection === 2) recordBugClip(player, onClose);
+    else if (res.selection === 3) openPackCard(player, reopen);
+    else if (res.selection === 4) {
       const r = tryAmbientSpawn(player, true);
       try {
         player.sendMessage(r.ok
@@ -234,13 +355,16 @@ export function showPackDiagnostics(player, onBack, runProbeFn) {
           : `§eSpawn roll skipped: §7${r.reason}`);
       } catch {}
       system.runTimeout(reopen, 1);
-    } else if (res.selection === 4) {
+    } else if (res.selection === 5) {
       if (typeof runProbeFn === "function") runProbeFn(player, reopen);
       else { try { player.sendMessage("§7Probe unavailable."); } catch {} system.runTimeout(reopen, 1); }
-    } else if (res.selection === 5) openCopyJsonModal(player, reopen);
+    } else if (res.selection === 6) logRow(player, reopen)[2]();
+    else if (res.selection === 7) openCopyJsonModal(player, reopen);
     else onBack?.();
   }, (e) => {
     warnOnce("pack-diag-ui", e);
     onBack?.();
   });
 }
+
+registerDiagHud(formatDiagHudLine, forgetDiagHud);

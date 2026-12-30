@@ -777,10 +777,12 @@ await Promise.resolve();
 system.__flush();
 const nMenu = globalThis.__shown[0];
 ok(ME.SURFACE_ENGINES[0].label === "2.5D Diorama" &&
-   nMenu?.title === "§q§3§rMinimap & Fullmap" &&
+   nMenu?.title === "§q§4§rMinimap & Fullmap" &&
    nMenu?.body?.includes("Rei 2D") && !nMenu?.body?.includes("2.5D") &&
-   nMenu?.buttons?.some((b) => b.includes("Zoom: 1x") && b.includes("2D")),
-  "Nether 6-card MAP_PAGE body & Zoom subtitle accurately report Rei 2D / 2D fallback");
+   nMenu?.buttons?.some((b) => b.includes("Zoom: 1x") && b.includes("2D")) &&
+   nMenu?.buttons?.some((b) => b.includes("Shape:")) &&
+   nMenu?.buttons?.some((b) => b.includes("Border:")),
+  "Nether 8-card MAP_PAGE body, Zoom, Shape & Border cards accurately report Rei 2D / 2D fallback");
 
 const owWorld = new World();
 owWorld.id = "minecraft:overworld";
@@ -1489,8 +1491,12 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   };
   ribWorld.getTopmostBlock = ({ x, z }) => ({ typeId: (x === 0 || z === 0) ? "minecraft:quartz_block" : "minecraft:glass", y: 85 });
   const ribP = mkPlayer("rib_p", ribWorld, 0, 0);
-  ribP.location = { x: 0.5, y: 65, z: 0.5 };
-  const ribView = M.pickView(ribP, { mapView: 0 });
+  const ribSpots = [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]];
+  const ribViews = ribSpots.map(([rx, rz]) => {
+    M.mapForget(ribP.id);
+    ribP.location = { x: rx + 0.5, y: 65, z: rz + 0.5 };
+    return M.pickView(ribP, { mapView: 0 });
+  });
   const caveWorld = new World();
   caveWorld.id = "test:real_cave_y0";
   caveWorld.heightRange = { min: -64, max: 128 };
@@ -1499,10 +1505,10 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   const caveP = mkPlayer("cave_y0_p", caveWorld, 0, 0);
   caveP.location = { x: 0.5, y: -2, z: 0.5 };
   const caveView = M.pickView(caveP, { mapView: 0 });
-  ok(ribView === "over" && caveView === "sonar",
-    `Round 3: Zoo X-rib stays over (${ribView}) & y=0 solid cave switches to sonar (${caveView})`);
+  ok(ribViews.every((v) => v === "over") && caveView === "sonar",
+    `Round 3: Zoo X-rib stays over across 5 hub spots (${ribViews.join(",")}) & y=0 solid cave switches to sonar (${caveView})`);
 
-  // 4. Instant 1-action Fullmap close via Slot-9 HUD button, Compass & look-up+sneak gesture
+  // 4. Instant 1-action Fullmap close via Slot-9 HUD button, Compass (with debounce) & look-up+sneak gesture
   const G = await import("./scripts/gestures.js");
   const exP = mkPlayer("exit_fullmap", ww, 0, 0);
   Object.assign(CFG.getCfg(exP), { minimap: true, giantMap: true, hudButton: true, gestures: true });
@@ -1514,6 +1520,12 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   CFG.getCfg(exP).giantMap = true;
   globalThis.__fire("after", "itemUse", { source: exP, itemStack: { typeId: "minecraft:compass" } });
   const compClosed = CFG.getCfg(exP).giantMap === false && CFG.getCfg(exP).minimap === true;
+  globalThis.__fire("after", "itemUse", { source: exP, itemStack: { typeId: "minecraft:compass" } });
+  const compDebounced = CFG.getCfg(exP).minimap === true;
+  system.currentTick += 12;
+  globalThis.__fire("after", "itemUse", { source: exP, itemStack: { typeId: "minecraft:compass" } });
+  const compAfterDelay = CFG.getCfg(exP).minimap === false;
+  CFG.getCfg(exP).minimap = true;
   CFG.getCfg(exP).giantMap = true;
   exP.isSneaking = false;
   exP.isOnGround = true;
@@ -1524,8 +1536,10 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   globalThis.__shown = [];
   G.gestureTick(exP, ++system.currentTick);
   const gestClosed = CFG.getCfg(exP).giantMap === false && globalThis.__shown.length === 0;
-  ok(slot9Closed && compClosed && gestClosed,
-    `Round 3: Fullmap closes in 1 action via Slot-9 (${slot9Closed}), Compass (${compClosed}) & look-up+sneak (${gestClosed})`);
+  const overlayLayersOk = sf.qol_semantic_overlays?.controls?.every((c) => Object.values(c)[0]?.layer === 0);
+  const hudNoCircular = !/from\s+["']\.\/pack_diag\.js["']/.test(readFileSync(`${BP}/scripts/hud.js`, "utf8"));
+  ok(slot9Closed && compClosed && compDebounced && compAfterDelay && gestClosed && overlayLayersOk && hudNoCircular,
+    `Round 3: Fullmap close (${slot9Closed},${compClosed},${compDebounced},${compAfterDelay},${gestClosed}), overlays layer=0 (${overlayLayersOk}) & acyclic hud.js (${hudNoCircular})`);
 }
 
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");

@@ -97,7 +97,8 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | colony.js | the ant nest's hunt: soldiers carry prey home, group kill, sharing the drops |
 | whistle.js | mount whistles: who owns which mount, calling near and far |
 | spawns.js | world-level Overworld spawn controller (`qol:spawns`), density/family filters, safety guards, capped ambient spawner, vanilla counter & cleanup |
-| pack_diag.js | pack-wide JSON diagnostics (HUD `engine`/`projection`/`shape`/`frameStyle`/`edgeTrack`/`compass`/`zoom`/`cache`/`perf`, DDUI `uiCaps`, spawns, vanilla cap, zoo, warnings), copyable modal, chat dump & test spawn roll |
+| diag_qr.js | QR encoder for the diagnostics (byte mode, level L, V3-V10), drawn with two solid tiles of glyph_E2.png; payloads cut at 220 bytes |
+| pack_diag.js | pack-wide Android-first diagnostics (QR 1/2 & 2/2, Live HUD strip via `registerDiagHud`, Record Bug Clip, 2-page Screenshot Cards, Content Log JSON, PC-only copy modal, test spawn roll) |
 | growth.js | gives animals from before 2.37.0 their grown-up parts, so they breed |
 | ddui_probe.js | runtime `@minecraft/server-ui` capability probe (detects `2.0.0` vs DDUI `2.1–2.5+` `CustomForm`/`MessageBox`/`Observable*`/`image`/`multiButtonRow`) |
 | wheel.js | reusable 6-slot contextual radial wheel (`§q§w`) for Quick HUD Wheel and tamed animal / mount command wheels (`Stay`/`Follow`, `Call Here`, `Ability`, `Pin Map`, `Guide`); a slot that returns `"stay"` keeps the wheel open |

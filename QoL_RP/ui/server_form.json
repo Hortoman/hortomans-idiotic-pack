@@ -114,6 +114,20 @@
             }
           ]
         }
+      },
+      {
+        "qol_diag_qr_form@server_form.qol_diag_qr_dialog": {
+          "bindings": [
+            {
+              "binding_name": "#title_text"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#title_text - '\u00a7q\u00a7x') = #title_text))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
       }
     ]
   },
@@ -133,7 +147,7 @@
             "100%",
             "100%"
           ],
-          "layer": 11,
+          "layer": 0,
           "bindings": [
             {
               "binding_name": "#form_button_text",
@@ -156,7 +170,7 @@
             "100%",
             "100%"
           ],
-          "layer": 11,
+          "layer": 0,
           "bindings": [
             {
               "binding_name": "#form_button_text",
@@ -179,7 +193,7 @@
             "100%",
             "100%"
           ],
-          "layer": 11,
+          "layer": 0,
           "bindings": [
             {
               "binding_name": "#form_button_text",
@@ -3413,6 +3427,260 @@
           "bindings": [
             {
               "binding_name": "#form_text"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "qol_diag_qr_title_label": {
+    "type": "label",
+    "text": "#text",
+    "color": "$title_text_color",
+    "size": [
+      "100% - 24px",
+      10
+    ],
+    "max_size": [
+      "100% - 24px",
+      10
+    ],
+    "anchor_from": "center",
+    "anchor_to": "center",
+    "text_alignment": "center",
+    "layer": 4,
+    "bindings": [
+      {
+        "binding_name": "#title_text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((#title_text - '\u00a7q\u00a7x\u00a7r') - '\u00a7q\u00a7x')",
+        "target_property_name": "#text"
+      }
+    ]
+  },
+  "qol_diag_qr_dialog@common_dialogs.main_panel_no_buttons": {
+    "$title_size": [
+      "100% - 15px",
+      10
+    ],
+    "$title_max_size": [
+      "100% - 15px",
+      10
+    ],
+    "size": [
+      "94%",
+      "92%"
+    ],
+    "max_size": [
+      540,
+      320
+    ],
+    "min_size": [
+      280,
+      200
+    ],
+    "$text_name": "#title_text",
+    "$title_text_binding_type": "none",
+    "$child_control": "server_form.qol_diag_qr_panel",
+    "anims": [
+      "@server_form.qol_anim_slide",
+      "@server_form.qol_anim_fade"
+    ],
+    "layer": 2,
+    "$use_custom_title_control": true,
+    "$custom_title_label": "server_form.qol_diag_qr_title_label"
+  },
+  "qol_diag_qr_panel": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "chrome_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_dialog_bg",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "layer": 0
+        }
+      },
+      {
+        "qr_left_col": {
+          "type": "panel",
+          "size": [
+            "64% - 6px",
+            "100% - 8px"
+          ],
+          "anchor_from": "left_middle",
+          "anchor_to": "left_middle",
+          "offset": [
+            4,
+            0
+          ],
+          "layer": 2,
+          "controls": [
+            {
+              "qol_diag_qr_box@server_form.qol_diag_qr_box": {}
+            }
+          ]
+        }
+      },
+      {
+        "qr_right_col": {
+          "type": "panel",
+          "size": [
+            "36% - 6px",
+            "100% - 8px"
+          ],
+          "anchor_from": "right_middle",
+          "anchor_to": "right_middle",
+          "offset": [
+            -4,
+            0
+          ],
+          "layer": 2,
+          "controls": [
+            {
+              "qr_button_stack": {
+                "type": "stack_panel",
+                "orientation": "vertical",
+                "size": [
+                  "100%",
+                  "100%c"
+                ],
+                "anchor_from": "center",
+                "anchor_to": "center",
+                "collection_name": "form_buttons",
+                "factory": {
+                  "name": "buttons",
+                  "control_name": "server_form.qol_diag_qr_button"
+                },
+                "bindings": [
+                  {
+                    "binding_name": "#form_button_length",
+                    "binding_name_override": "#collection_length"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "qol_diag_qr_box": {
+    "type": "image",
+    "texture": "textures/ui/qol_flash",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "qr_grid": {
+          "type": "label",
+          "text": "#form_text",
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "shadow": false,
+          "text_alignment": "center",
+          "font_scale_factor": 0.34,
+          "line_padding": -1,
+          "size": [
+            "default",
+            "default"
+          ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "layer": 2,
+          "bindings": [
+            {
+              "binding_name": "#form_text"
+            }
+          ]
+        }
+      },
+      {
+        "qr_grid_x": {
+          "type": "label",
+          "text": "#form_text",
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "shadow": false,
+          "text_alignment": "center",
+          "font_scale_factor": 0.34,
+          "line_padding": -1,
+          "size": [
+            "default",
+            "default"
+          ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0.34,
+            0
+          ],
+          "layer": 2,
+          "bindings": [
+            {
+              "binding_name": "#form_text"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "qol_diag_qr_button": {
+    "type": "panel",
+    "size": [
+      "100%",
+      32
+    ],
+    "controls": [
+      {
+        "form_button@common_buttons.dark_content_button": {
+          "$pressed_button_name": "button.form_button_click",
+          "$hover_button_texture": "textures/ui/button_borderless_dark",
+          "$dark_border_hover_color": [
+            0.45,
+            0.52,
+            0.62
+          ],
+          "$pressed_button_texture": "textures/ui/button_borderless_dark",
+          "$dark_border_pressed_color": [
+            0.84,
+            0.68,
+            0.38
+          ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "size": [
+            "100%",
+            29
+          ],
+          "$button_content": "server_form.qol_list_row_content",
+          "bindings": [
+            {
+              "binding_type": "collection_details",
+              "binding_collection_name": "form_buttons"
             }
           ]
         }

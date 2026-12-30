@@ -85,7 +85,7 @@ ok(pl.msgs.some((m) => m.includes("Diagnostics")), "failure chat message points 
 // 4. Diagnostics viewer: Copy JSON modal + chunked chat dump
 globalThis.__shown = [];
 globalThis.__modals = [];
-globalThis.__answers = [() => ({ selection: 0 })]; // tap Copy JSON
+globalThis.__answers = [() => ({ selection: 5 })]; // tap Copy JSON (PC Only)
 globalThis.__modalAnswers = [() => ({ canceled: true })];
 D.showZooDiagnostics(pl, () => {}, () => {});
 await Promise.resolve();
@@ -94,7 +94,7 @@ system.__flush();
 ok(globalThis.__modals[0]?.controls?.some((c) => c[0] === "text" && String(c[3]?.defaultValue ?? "").includes('"stage":"tile-load"')), "Copy JSON opens selectable textField with full JSON");
 
 pl.msgs.length = 0;
-globalThis.__answers = [() => ({ selection: 1 })]; // tap Send JSON to Chat
+globalThis.__answers = [() => ({ selection: 4 })]; // tap Send JSON to Chat
 D.showZooDiagnostics(pl, () => {}, () => {});
 await Promise.resolve();
 system.__flush();

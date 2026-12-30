@@ -14,6 +14,13 @@ import { eventBanner, eventBannerKind, eventTimerLeft } from "./events.js";
 import { meterBar, idiotDirty, idiotFx, idiotFxLevel, idiotMsgActive } from "./idiot.js";
 import { isZooBuilding } from "./zoo.js";
 
+// Hoisted with var so pack_diag.js can register safely even if zoo.js evaluates it before hud.js finishes.
+var diagHudLine, diagHudForget;
+export function registerDiagHud(lineFn, forgetFn) {
+  diagHudLine = typeof lineFn === "function" ? lineFn : null;
+  diagHudForget = typeof forgetFn === "function" ? forgetFn : null;
+}
+
 // Unified HUD controller (13 fixed-size panels total -> ~65% smaller HUD JSON):
 // - Title channel: "qolmap<CORNER><sizeCode>" + pure grid text (or "qolmapHRh" for centered Huge Map)
 // - Subtitle channel: "qolbar<CORNER><sizeCode>" + coords/context pill (+ optional idiot meter & event timer)
@@ -68,6 +75,10 @@ function composeBar(ctxText, player, tick, code, szCode = "0") {
     const t = getCfg(player).eventTimer === false ? -1 : eventTimerLeft(player.id);
     if (t >= 0) parts.push(`§7Event §e${Math.floor(t / 1200)}:${String(Math.floor((t % 1200) / 20)).padStart(2, "0")}`);
   } catch (e) { warnOnce("timer-line", e); }
+  try {
+    const diag = diagHudLine?.(player);
+    if (diag) parts.push(diag);
+  } catch (e) { warnOnce("diag-hud", e); }
   if (!parts.length) return "";
   return `qolbar${code}${szCode}${parts.join("\n")}`;
 }
@@ -154,6 +165,7 @@ export function hudForget(id) {
   lastTitle.delete(id); lastDiag.delete(id); lastMode.delete(id); shown.delete(id);
   menuOpen.delete(id); crouch.delete(id); pings.delete(id); jadeLast.delete(id); costs.delete(id); perfWin.delete(id);
   mobsForget(id);
+  diagHudForget?.(id);
 }
 
 export function setMenuOpen(id, on) {
