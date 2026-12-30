@@ -31,6 +31,7 @@ tags: [building]
 - [release steps](release-steps.md): everything a new version needs
 - [module map](module-map.md): what each script does. Read the row before touching the file
 - [Bedrock traps](bedrock-traps.md): what fails silently in the game
+- [HUD buttons](hud-buttons.md): how a button on the game screen reaches a script, what is proved and what is not
 - [testing](testing.md): what can be checked from here and what cannot
 - [measuring performance](performance.md): what the pack costs, who can see it, and how to count real frames
 - [helpers write](helpers.md): sending subagents: who writes down what they learn, and the line for their brief

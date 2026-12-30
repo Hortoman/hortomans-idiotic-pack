@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { World, mkPlayer } from "./world_mock.mjs";
 import { world, system, __subs } from "@minecraft/server";
 let clock = 5000; Date.now = () => clock;
-const X = await import("./scripts/zoo_lab.js"), L = await import("./scripts/zoo_land.js"), Z = await import("./scripts/zoo.js"), C = await import("./scripts/config.js"), Q = await import("./scripts/diag_qr.js");
+const X = await import("./scripts/zoo_lab.js"), ZD = await import("./scripts/zoo_data.js"), L = await import("./scripts/zoo_land.js"), Z = await import("./scripts/zoo.js"), C = await import("./scripts/config.js"), Q = await import("./scripts/diag_qr.js");
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? "ok   " : "FAIL ") + t); };
 const B = L.LAB, F = L.FLOOR, RP = process.env.QOL_RP, BP = process.env.QOL_BP, json = (p) => JSON.parse(readFileSync(p, "utf8"));
 
@@ -91,6 +91,8 @@ ok(maps.join() === "true,false,true,true,true,true,true,true,true" && !cfg.minim
 ok(res.rows[0].tps > 19.5 && res.rows[7].tps > 12 && res.rows[7].tps < 13 && res.rows[7].gap === 80 && res.rows[0].gap === 50, `each row has its own figures: the slow one ran at ${res.rows[7].tps}, longest tick ${res.rows[7].gap} ms`);
 ok(res.rows[3].mv && res.rows.filter((r) => r.mv).length === 1, "a row where the player looked away says so");
 ok(res.rows[5].a === 8 && res.rows[6].s === 0 && /only 0 of 10 spawned/.test(X.labLines(p).join()) && /2 gone by the end/.test(X.labLines(p).join()), "animals that did not come or did not stay are told");
+ok(/slowed down with §f30 MIXED \(6\d%\)/.test(X.verdict(res.rows)) && /full speed/.test(X.verdict(res.rows.slice(0, 5))), "one sentence says which step was slow: " + X.verdict(res.rows));
+ok(p.msgs.length < 12, `the chat stays short: ${p.msgs.length} lines`);
 ok(boards().filter((e) => e.props["qol:go"] === 2).length === 9 && p.msgs.some((m) => /picture of the board/.test(m)), "the board keeps its nine answers, and he is told to take the picture");
 const qr = X.labQrPayload(p, "2.70.100"); ok(qr.startsWith("QOLP v=2.70.100 k=all") && / 9=/.test(qr) && qr.length <= Q.QR_MAX_BYTES, `the QR holds every row (${qr.length} bytes): ${qr}`);
 const slow = { ...res, kind: "one", id: "qol:look_therizinosaurus_canon", device: { os: "Desktop", mem: 4, view: 96, gfx: "Deferred" }, rows: X.stepsOf("one", "x").map((s) => ({ l: s.label, n: 40, s: 40, a: 39, avg: 12.34, max: 100, tps: 11.1, gap: 1234, mv: true })) };
@@ -113,9 +115,16 @@ for (let i = 0; i < 260; i++) tickOnce(); ok(X.labState().run.measuring, "then i
 p.location = { x: 0, y: F + 1, z: 0 }; tickOnce(); p.location = { ...B.stand }; T.terrainTick(w, [p], plan); ok(!X.labState().run && asked > 0, "and the land goes on afterwards"); T.terrainReset(); w.runCommand = areas; p.location = { ...B.stand };
 
 // by hand, and the way here
-globalThis.__answers = [(f) => ({ selection: f.buttons.findIndex((b) => /By hand/.test(b)) }), (f) => ({ selection: f.buttons.indexOf("Kangaroo") })]; globalThis.__modalAnswers = [() => ({ formValues: [25] })];
+const KANGAROO = X.familyName(ZD.ZOO.mobs.find((m) => m.id === "qol:kangaroo").family), FAMILY_OF = new RegExp("^§f§l" + KANGAROO);
+globalThis.__shown = [];
+globalThis.__answers = [(f) => ({ selection: f.buttons.findIndex((b) => /By Hand/.test(b)) }), (f) => ({ selection: f.buttons.findIndex((b) => FAMILY_OF.test(b)) }), (f) => ({ selection: f.buttons.indexOf("Kangaroo") })]; globalThis.__modalAnswers = [() => ({ formValues: [25] })];
 X.openPost(p); for (let i = 0; i < 12; i++) await Promise.resolve();
 ok(herd().length === 25 && X.labState().byHand.n === 25, "by hand: 25 kangaroos stay");
+globalThis.__answers = [(f) => ({ selection: f.buttons.findIndex((b) => /Last Results/.test(b)) }), (f) => ({ selection: f.buttons.findIndex((b) => /QR Code/.test(b)) })]; globalThis.__shown = [];
+X.openPost(p); for (let i = 0; i < 12; i++) await Promise.resolve();
+const pages = globalThis.__shown; ok(pages[0].buttons.some((b) => /Empty the Hall§r\n§725 × Kangaroo/.test(b)) && /Last test/.test(pages[0].body) && /EMPTY HALL/.test(pages[1].body) && /Device/.test(pages[1].body) && /QR/.test(pages[2].title), `the post says what is in the hall and how the last test went, then the page, then its QR: ${pages.map((f) => f.title)}`);
+globalThis.__answers = [(f) => ({ selection: f.buttons.findIndex((b) => /By Hand/.test(b)) }), (f) => ({ selection: f.buttons.findIndex((b) => /The same as before/.test(b)) })]; globalThis.__modalAnswers = [() => ({ formValues: [3] })];
+X.openPost(p); for (let i = 0; i < 12; i++) await Promise.resolve(); ok(herd().length === 3 && herd()[0].typeId === "qol:kangaroo", "the animal of the last time is one tap away");
 folk = []; for (let i = 0; i < 5; i++) tend(); ok(!herd().length && !X.labState().byHand, "and go when nobody is left in the hall");
 folk = [p]; p.location = { x: 0.5, y: F + 1, z: 0.5 }; wp["qol:zoo_pending"] = "[[96,96]]"; X.testFromAnywhere(p);
 for (let i = 0; i < 30; i++) { system.currentTick += 1000; tend(); } ok(X.labState().waiting === 1 && !X.labState().run && p.location.x < 1, "while the zoo is built it waits, however long");

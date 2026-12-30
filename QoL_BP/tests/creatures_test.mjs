@@ -8,6 +8,14 @@ const root = (() => { for (const b of [process.cwd() + "/../..", process.cwd() +
 const J = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 if (root) {
   const BPd = root + "/QoL_BP", RPd = root + "/QoL_RP";
+  // Seconds, named by the file's format: {min, max} from 1.26, {range_min, range_max} before. With a bare number a 1.26 file is dropped whole.
+  const odd = [];
+  for (const f of fs.readdirSync(`${BPd}/entities`)) {
+    const file = J(`${BPd}/entities/${f}`), late = file.format_version.split(".").map(Number)[1] >= 26, low = late ? "min" : "range_min", high = late ? "max" : "range_max";
+    const walk = (o) => { if (!o || typeof o !== "object") return; for (const [k, v] of Object.entries(o)) { const t = k === "minecraft:behavior.nearest_attackable_target" ? v.attack_interval : undefined; if (t !== undefined && !(t[low] >= 0 && t[high] >= t[low])) odd.push(f); walk(v); } };
+    walk(file);
+  }
+  ok(!odd.length, `attack_interval of nearest_attackable_target is written as the file's format wants it: ${odd.join(", ") || "all"}`);
   for (const n of ["alien_gun", "alien_dome", "alien_cat", "tree_lurker", "devils_horse", "idiot", "laser_red", "laser_green", "laser_blue"]) {
     const bp = J(`${BPd}/entities/${n}.json`)["minecraft:entity"], ce = J(`${RPd}/entity/${n}.entity.json`)["minecraft:client_entity"].description;
     ok(bp.description.identifier === `qol:${n}` && ce.identifier === `qol:${n}`, `${n}: same identifier in BP and RP`);

@@ -93,7 +93,10 @@
         "priority": 4,
         "within_radius": 12,
         "must_see": true,
-        "attack_interval": 40,
+        "attack_interval": {
+          "min": 2,
+          "max": 2
+        },
         "entity_types": [
           {
             "max_dist": 12,

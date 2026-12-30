@@ -8,7 +8,13 @@ His order (2026-12-30): check all generated structures (museum, zoo island, mart
 - [x] T40.4 Babel built and released, 2.72.0 (`tests/babel_test.mjs`, proofs in `babel_tower.py`)
 - [ ] T40.4b The whole tower from world generation: test on the official server, [how](../../knowledge/game/babel.md)
 - [x] T40.5 Babel's town, 2.73.0 (`tests/babel_test.mjs`): ruined, follows the land, lanes, clustered houses, dry canals and fields, thinning out (his answer)
-- [ ] T40.6 Then the martian temple, Mars houses, anthill, zoo island, museum: look, ask, build, one at a time
+- [ ] T40.6 The martian temple (Tomb of the Iron Pharaoh): looked at (`python3 tools/tomb_view.py OUTDIR`), questions asked 2026-12-30, then build
+- [ ] T40.7 Then Mars houses, anthill, zoo island, museum: look, ask, build, one at a time
+
+## What I found in the Tomb (2026-12-30)
+- The front is a flat slab whose west side and top stand clear of the canyon wall like a crate; the causeway from the landing is a plain sandstone wall over 30 high; the stairs down hang in the air on that side.
+- Four equal colossi, no wear, no rubble; walls inside are one flat block; the hall ends in a blank wall.
+- The Pharaoh's room is 17 x 17 and 9 high: too small for the fight of Nyarlathotep (T36), who is summoned there by his skull on an armor stand.
 
 ## Technique (sources read 2026-12-30)
 - Gradients: order blocks by shade, never skip a step, no even sprinkling ("smallpox"), no flat layers. Wear where water runs: openings, corners, foot. [WesterosCraft](https://westeroscraft.com/docs/building/fundamentals/gradients)
