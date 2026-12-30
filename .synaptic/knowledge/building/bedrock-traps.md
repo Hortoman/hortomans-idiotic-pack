@@ -30,7 +30,7 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 **Entities, tried on the official server 1.26.71 with boxes (2026-12-27 and 28). How it feels to a player is untested**
 - **The panda's habits need the panda's engine.** On another animal `behavior.roll` never ends and `random_sitting` never gets up. With `"runtime_identifier": "minecraft:panda"` they work and the body stays ours. Price: Mojang does not promise it, and an animal can borrow only one.
 - **Whoever stands on a mob's back is left behind when it walks.** To travel, sit.
-- A solid body stops others only while it stands still.
+- A solid body (`minecraft:is_collidable`) stops others only while it stands still; Microsoft's page says so too. One upright box that does not turn: a long body needs several solid pieces ([plan](../../playgrounds/T50-pale-hydra/fight.md), untried).
 - `move_to_block` never sets out for a block above its head. A hidden lure at the foot, hunted with `melee_attack` at 0 damage, works.
 - To end a grudge, `melee_attack` must leave with the anger group. Removing the tag and the target goal is not enough.
 - The game cannot tell from which side a blow comes: a script tags whoever is behind, `damage_sensor` reads the tag. There `deals_damage` is `false`; `"no"` was ignored without a warning.
