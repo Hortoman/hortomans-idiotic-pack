@@ -42,7 +42,7 @@ Grievous and Flint are other people's characters: taken is what he wants from th
 - **Skull** (his word: narrow, angular, strong, evil): a long wedge of flat planes, slit eyes that burn, needle teeth, pointed chin.
 - **The lodger:** wound round his spine, embers between its rings, a head that is one upright mouth, behind a gate of two rib leaves (`ribR`, `ribL`). It breathes, he does not. Five of its arms hang asleep from his back.
 - **Second body:** the gate is torn off, the ribs are stumps. The head is out on a long neck and half as big again. The five arms are awake; the outer two walk along like legs. It has wound itself round the arm he does not use, and that arm hangs.
-- Weight: 3321 and 3395 faces (guide 2500: over, to be cut once he likes the look), 107 and 109 bones (135), a sheet of 1024 x 1024 each. Worm: 281 faces, 9 bones, 256 x 256.
+- Weight: 3321 and 3396 faces (guide 2500: over, to be cut once he likes the look), 107 and 109 bones (135), a sheet of 1024 x 1024 each. Worm: 281 faces, 9 bones, 256 x 256.
 
 **Moves.** Both bodies: idle, walk, rake, reap (rake and back), mace, late (the mace held longer), flail, stab (reach), leap (for whoever keeps away), lash (behind him), embrace (at his belly: the chest bites), shed, roar (once, half spent), stagger, pant. Only the first: crown. Only the second: birth (the change), spears (four arms one after the other, the last one late).
 
