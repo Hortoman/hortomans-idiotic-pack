@@ -73,3 +73,4 @@ it["texture_data"]["qol_kippa"] = {"textures": "textures/items/qol_kippa"}; wj(p
 p = RP + "/texts/en_US.lang"; L = [l for l in open(p).read().split("\n") if "kippa" not in l.lower() or not l.startswith("item.")]
 i = max(j for j, l in enumerate(L) if l.startswith("item.")); L.insert(i + 1, "item.qol:kippa=Kippa"); open(p, "w").write("\n".join(L))
 print("kippa rebuilt")
+__import__("subprocess").run([__import__("sys").executable, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "make_icons.py")], check=True)   # 2.87.0: every icon is drawn there

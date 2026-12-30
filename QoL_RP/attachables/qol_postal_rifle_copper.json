@@ -1,0 +1,47 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "qol:postal_rifle_copper",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/attachable/qol_postal_rifle_copper"
+      },
+      "geometry": {
+        "default": "geometry.qol_laser_postal_rifle"
+      },
+      "animations": {
+        "first": "animation.qol_laser_gun.first",
+        "third": "animation.qol_laser_gun.third",
+        "shot": "animation.qol_laser_gun.shot"
+      },
+      "scripts": {
+        "pre_animation": [
+          "v.on = q.main_hand_item_use_duration > 0.0;",
+          "v.t = v.on ? math.max(0.0, q.main_hand_item_max_duration - (q.main_hand_item_use_duration - q.frame_alpha + 1.0)) : 0.0;",
+          "v.t = math.mod(v.t, 172.0);",
+          "v.rest = v.t > 133.0 ? 1.0 : 0.0;",
+          "v.shot = math.floor(v.t / 3.0);",
+          "v.k = (v.on && !v.rest) ? math.max(0.0, 1.0 - math.mod(v.t, 3.0) / 3.0) : 0.0;",
+          "v.k = v.k * 1.0;",
+          "v.push = 0.55;",
+          "v.climb = 1.6;"
+        ],
+        "animate": [
+          "shot",
+          {
+            "first": "context.is_first_person == 1.0"
+          },
+          {
+            "third": "context.is_first_person == 0.0"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_laser_gun"
+      ]
+    }
+  }
+}

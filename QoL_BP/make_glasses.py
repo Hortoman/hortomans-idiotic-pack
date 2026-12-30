@@ -39,3 +39,4 @@ p = RP + "/textures/item_texture.json"; it = json.load(open(p)); it["texture_dat
 p = RP + "/texts/en_US.lang"; L = [l for l in open(p).read().split("\n") if not l.startswith("item.qol:glasses=")]
 i = max(j for j, l in enumerate(L) if l.startswith("item.")); L.insert(i + 1, "item.qol:glasses=Glasses"); open(p, "w").write("\n".join(L))
 print("glasses made")
+__import__("subprocess").run([__import__("sys").executable, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "make_icons.py")], check=True)   # 2.87.0: every icon is drawn there

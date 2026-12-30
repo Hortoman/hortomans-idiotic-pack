@@ -14,10 +14,22 @@
       },
       "animations": {
         "first": "animation.qol_laser_gun.first",
-        "third": "animation.qol_laser_gun.third"
+        "third": "animation.qol_laser_gun.third",
+        "shot": "animation.qol_laser_gun.shot"
       },
       "scripts": {
+        "pre_animation": [
+          "v.on = q.main_hand_item_use_duration > 0.0;",
+          "v.t = v.on ? math.max(0.0, q.main_hand_item_max_duration - (q.main_hand_item_use_duration - q.frame_alpha + 1.0)) : 0.0;",
+          "v.rest = 0.0;",
+          "v.shot = math.floor(v.t / 10.0);",
+          "v.k = (v.on && !v.rest) ? math.max(0.0, 1.0 - math.mod(v.t, 10.0) / 6.0) : 0.0;",
+          "v.k = v.k * v.k;",
+          "v.push = 0.9;",
+          "v.climb = 7;"
+        ],
         "animate": [
+          "shot",
           {
             "first": "context.is_first_person == 1.0"
           },

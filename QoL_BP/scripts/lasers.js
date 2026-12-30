@@ -73,17 +73,6 @@ export function bloom(dir, deg, rnd = Math.random) {
   return { x: out.x / n, y: out.y / n, z: out.z / n };
 }
 
-// a dotted-line BEAM: a particle every TRAIL_STEP blocks between the last and the current position
-function trail(dim, color, id, l) {
-  const p = last.get(id); last.set(id, { x: l.x, y: l.y, z: l.z });
-  const name = `qol:laser_trail_${color}`;
-  try {
-    if (!p) { dim.spawnParticle(name, l); return; }
-    const dx = l.x - p.x, dy = l.y - p.y, dz = l.z - p.z, d = Math.hypot(dx, dy, dz), n = Math.min(24, Math.max(1, Math.round(d / TRAIL_STEP)));
-    for (let i = 1; i <= n; i++) dim.spawnParticle(name, { x: p.x + (dx * i) / n, y: p.y + (dy * i) / n, z: p.z + (dz * i) / n });
-  } catch (err) { warnOnce("laser-trail", err); }
-}
-
 const add = (a, d, k) => ({ x: a.x + d.x * k, y: a.y + d.y * k, z: a.z + d.z * k });
 const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
 const len = (v) => Math.hypot(v.x, v.y, v.z);
@@ -135,31 +124,57 @@ function cast(dim, from, dir, range, shooter, skip) {
   } catch (e) { warnOnce("laser-ray-entity", e); }
   return { dist, hit };
 }
+// A hurt mob cannot be hurt again for half a second, so of a fast gun's shots two out of three would be lost. What lands in that time is saved up and dealt at its end (2.87.0).
+export const WINDOW = 10;
+const wounds = new Map();      // id of the target -> { until, owed, due }
+export function wound(e, damage, shooter) {
+  const now = system.currentTick, w = wounds.get(e.id) ?? { until: -1, owed: 0, due: false }; wounds.set(e.id, w); w.owed += damage;
+  if (now >= w.until && !w.due) { pay(e, w, shooter); return; }
+  if (w.due) return;
+  w.due = true;
+  system.runTimeout(() => { w.due = false; pay(e, w, shooter); }, Math.max(1, w.until - now));
+}
+function pay(e, w, shooter) {
+  const n = Math.round(w.owed); w.until = system.currentTick + WINDOW;
+  system.runTimeout(() => { if (!w.due && system.currentTick >= w.until) wounds.delete(e.id); }, WINDOW + 1);
+  if (n < 1) return;
+  w.owed -= n;
+  try { if (e.isValid === false) return; } catch { return; }
+  hurtBy(e, n, shooter);
+}
+/** Did the ray meet the head? Only on what stands tall enough to have one apart from its back. */
+export function atHead(e, from, dir, dist) {
+  try { const y = e.location.y, tall = e.getHeadLocation().y - y; return tall >= 1.2 && from.y + dir.y * dist - y >= tall * 0.85; } catch { return false; }
+}
+const isDown = (e) => { try { return e.isValid === false || e.getComponent("minecraft:health")?.currentValue <= 0; } catch { return true; } };
+/** The ray alone, without a shot: what would it meet? */
+export const look = (dim, from, dir, range, shooter, skip) => cast(dim, from, dir, range, shooter, skip);
 function hurtBy(e, damage, shooter) { try { e.applyDamage(damage, shooter ? { cause: "entityAttack", damagingEntity: shooter } : { cause: "entityAttack" }); } catch (err) { warnOnce("laser-damage", err); } }
 
 /** Hitscan. A ray from `from` along the unit vector `dir`: stops at the first solid block or living thing, which is hurt.
- *  opts: { shooter, damage, colour, start (where the drawn beam begins), skip(entity) }. Returns { end, hit } (hit = the entity or undefined). */
-export function shoot(dim, from, dir, { shooter, damage = 1, colour = "red", start, skip } = {}) {
+ *  opts: { shooter, damage, colour, start (where the drawn beam begins), skip(entity), head (how many times the damage on a head) }. Returns { end, hit, crit, kill } (hit = the entity or undefined). */
+export function shoot(dim, from, dir, { shooter, damage = 1, colour = "red", start, skip, head = 1 } = {}) {
   const { dist, hit } = cast(dim, from, dir, RANGE, shooter, skip);
-  if (hit) hurtBy(hit, damage, shooter);
+  const crit = !!hit && head > 1 && atHead(hit, from, dir, dist);
+  if (hit) wound(hit, damage * (crit ? head : 1), shooter);
   const end = add(from, dir, dist);
   drawBeam(dim, start ?? from, end, colour);
   light(dim, add(from, dir, Math.max(0, dist - 0.6)));
-  return { end, hit };
+  return { end, hit, crit, kill: !!hit && isDown(hit) };
 }
 
 /** A SHOTGUN blast: `pellets` rays scattered in a cone of `spread` degrees. A hurt mob cannot be hurt again for half a second, so the pellets that land on one target are ADDED UP and dealt at once.
  *  Returns { hits: [{ e, damage, distance }], end (where an unscattered shot would stop) }. */
-export function blast(dim, from, dir, { shooter, damage = 1, pellets = 8, spread = 7, range = 24, colour = "red", start, rnd = Math.random } = {}) {
+export function blast(dim, from, dir, { shooter, damage = 1, pellets = 8, spread = 7, range = 24, colour = "red", start, skip, rnd = Math.random } = {}) {
   const tally = new Map();
   for (let i = 0; i < pellets; i++) {
-    const d = bloom(dir, spread, rnd), { dist, hit } = cast(dim, from, d, range, shooter);
+    const d = bloom(dir, spread, rnd), { dist, hit } = cast(dim, from, d, range, shooter, skip);
     if (hit) { const t = tally.get(hit.id) ?? { e: hit, damage: 0, distance: dist }; t.damage += damage; tally.set(hit.id, t); }
     drawBeam(dim, start ?? from, add(from, d, dist), colour);
   }
   const hits = [...tally.values()];
-  for (const h of hits) hurtBy(h.e, Math.round(h.damage), shooter);
-  const mid = cast(dim, from, dir, range, shooter).dist;
+  for (const h of hits) { wound(h.e, h.damage, shooter); h.kill = isDown(h.e); }
+  const mid = cast(dim, from, dir, range, shooter, skip).dist;
   light(dim, add(from, dir, Math.max(0, mid - 0.6)));
   return { hits, end: add(from, dir, mid) };
 }

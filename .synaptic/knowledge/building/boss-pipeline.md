@@ -98,6 +98,7 @@ Blows stop turning 5 ticks before they land. Health: 40 to 55 s of a diamond swo
 - **Angles count on.** Yaw is never wrapped, and in JavaScript the rest of a negative number is negative: `(b - a + 540) % 360 - 180` breaks after two turns. Use `angle` of boss_brain.js, and test it with 720, -1080 and 3600.
 - **Look at the picture for sense, not only for beauty:** the leap in the wrong direction passed all tests and was seen in one preview.
 - **Every rule needs a way out.** "Never the same move three times" left him without an answer for somebody at his back. Play one bot who does nothing but the most annoying thing and count what the boss does all that time.
+- **Two chats, one main:** before a held branch gives its files to main, list what others changed in them since (`git diff --name-only`) and **stop** if the list is not empty: merge those three ways. I once read the list and pushed anyway; `make_dances.py` lost an afternoon's change for five minutes.
 - **State that outlives a body:** `runs` leaked into a body that has no run clip and the fight crashed. `ready()` forgets everything.
 - **A sweep that looks for FAIL misses a crash.** `sh tests/sweep.sh humbaba_test.mjs 1 10` counts only runs that reach the last line.
 - **A long stab whose window shuts before the arm is out** never hits. Its window runs until the arm is straight.

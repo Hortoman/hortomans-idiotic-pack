@@ -12,6 +12,8 @@ tags: [building, release]
 
 0. **Did an old mob generator run** (`make_mantis.py`, `make_claws.py`...)? It writes today's body over a new one: `python3 tools/remodel/remodel.py apply` puts back every new body in `tools/remodel/applied.txt`. No such file: nothing to do. Then `python3 tools/trim_sheets.py`: those generators draw on a 1024 or 512 square sheet painted only at the top, and the game unpacks all of it in memory (`sheets_test` fails when one is left).
 1. **Zoo list:** `python3 QoL_BP/make_zoo.py`, after any generator (the zoo shows what it writes; `zoo_test` fails when it is stale). A new animal, or a new body: its row in `tools/roster.json` (place in the museum, page of Spawn Mobs, state), then `python3 tools/roster.py`, which writes [its table](mob-status.md).
+   **Its dance:** `tools/dance/make_dances.py` (5 minutes) after a new body or changed bones; `handoff_check.py` names every mob without a dance or a reason.
+   **Icons:** every item icon is drawn in `QoL_BP/make_icons.py` and nowhere else; what is held, in `QoL_BP/design/held.py`. Pictures: `python3 tools/held_view.py`.
    **Tests:** run the mock tests of what changed, and count the `FAIL` lines: [testing](testing.md).
 2. **Version, the same in seven places:** `PACK_VERSION` in `QoL_BP/scripts/pack_diag.js`; `QoL_BP/manifest.json` header, script module, data module and the dependency on the resource pack; `QoL_RP/manifest.json` header and module. **UUIDs never change.**
 3. **`CHANGELOG.md`:** one line at the top, `- **X.Y.Z**: what changed. Untested in game.` It is the only release log.
