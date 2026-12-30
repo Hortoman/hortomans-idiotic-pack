@@ -238,7 +238,7 @@ export function showActions(player, tag, title, body, rows, back) {
 }
 
 function logRow(player, d, again) {
-  return ["§f§lLog Content Log", "json", () => {
+  return ["§f§lWrite JSON to the Content Log", "json", () => {
     logZooDiagJson(d);
     try { player.sendMessage("§aWrote [QOL_ZOO_JSON] to the Content Log §f(Settings > Creator shows it on screen)."); } catch {}
     system.runTimeout(again, 1);
@@ -296,7 +296,7 @@ export function showZooDiagnostics(player, onBack, runProbeFn) {
     .body(formatDiagSummary(d))
     .button("§f§lZoo QR Code§r\n§7Scan it, or send a screenshot of it", "textures/ui/menu/diag")
     .button("§f§lZoo Screenshot Card§r\n§7Every zoo value on one bright page", "textures/ui/menu/diag")
-    .button("§f§lLog JSON to Content Log§r\n§7Writes one [QOL_ZOO_JSON] line", "textures/ui/menu/json")
+    .button("§f§lWrite JSON to the Content Log§r\n§7Writes one [QOL_ZOO_JSON] line", "textures/ui/menu/json")
     .button("§f§lRun 5s Zoo Probe§r\n§7Tests dimension, tickingarea & chunk load", "textures/ui/menu/probe")
     .button("§f§lSend JSON to Chat§r\n§7Numbered lines for a screenshot", "textures/ui/menu/diag")
     .button("§f§lCopy JSON (PC Only)§r\n§7Text field for Ctrl+A / Ctrl+C", "textures/ui/menu/json")

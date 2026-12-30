@@ -135,7 +135,7 @@ UTIL.warnOnce("diag-§ctest-warning", new Error("boom"));
 {
   const p1 = PD.packQrPayload(pl, 0), p2 = PD.packQrPayload(pl, 1), z = ZD.zooQrPayload();
   const has = (s, keys) => keys.every((k) => s.includes(` ${k}=`));
-  ok(p1.startsWith(`QOL1/2 v=${PD.PACK_VERSION} `) && has(p1, ["dim", "pos", "map", "c", "sh", "fs", "sz", "z", "eng", "proj", "ptr", "btn", "jade", "cmp", "idiot", "avg", "p95", "max", "pace", "ui", "fr"]), `Pack QR 1/2 carries map, controls, perf and UI caps (${p1.length} bytes)`);
+  ok(p1.startsWith(`QOL1/2 v=${PD.PACK_VERSION} `) && has(p1, ["dim", "pos", "map", "c", "sh", "fs", "sz", "z", "eng", "proj", "ptr", "btn", "jade", "cmp", "idiot", "avg", "p95", "max", "pace", "ui", "key", "fr"]), `Pack QR 1/2 carries map, controls, perf and UI caps (${p1.length} bytes)`);
   ok(p2.startsWith(`QOL2/2 v=${PD.PACK_VERSION} `) && has(p2, ["sp", "rate", "wild", "prot", "van", "al", "bl", "as", "clr", "off", "zoo", "st", "b", "fail", "zerr", "W", "w"]) && p2.includes("w=diag-test-"), `Pack QR 2/2 carries spawns, zoo and warning tags (${p2.length} bytes)`);
   ok(z.startsWith(`QOLZOO v=${PD.PACK_VERSION} ok=NONE`) && has(z, ["st", "dim", "ta", "tile", "build", "hub", "mobs", "errs"]), `Zoo QR carries stage, dimension, tile, build and mobs (${z.length} bytes)`);
 
@@ -209,7 +209,7 @@ const run = async (fn, ...answers) => {
   let backs = 0;
   const open = () => PD.showPackDiagnostics(pl, () => { backs++; });
   let s = await run(open);
-  ok(s[0].buttons.map((b) => plain(b).split("\n")[0]).join("|") === "Diagnostic QR Code|Live HUD Diag: OFF|Record Bug Clip (HUD + Chat)|Screenshot Cards (Page 1 & 2)|Test Overworld Spawn Roll|Run 5s Zoo Probe|Log JSON to Content Log|Copy JSON (PC Keyboard Only)|Performance|Back" && backs === 1, "pack menu leads with phone actions, PC copy last");
+  ok(s[0].buttons.map((b) => plain(b).split("\n")[0]).join("|") === "Diagnostic QR Code|Live HUD Diag: OFF|Record Bug Clip (HUD + Chat)|Screenshot Cards (Page 1 & 2)|Test Overworld Spawn Roll|Run 5s Zoo Probe|Write JSON to the Content Log|Copy JSON (PC Keyboard Only)|Performance|Back" && backs === 1, "pack menu leads with phone actions, PC copy last");
 
   s = await run(open, pick("Diagnostic QR"), pick("Next QR"), pick("Prev QR"), pick("Live HUD: OFF"), pick("Screenshot Card"), pick("Next Page"), pick("QR Code"), pick("Back"));
   const titles = s.map((f) => f.title);
@@ -222,7 +222,7 @@ const run = async (fn, ...answers) => {
 
   const warn = console.warn; let logged = "";
   console.warn = (m) => { logged = String(m); };
-  s = await run(open, pick("Diagnostic QR"), pick("Log Content Log"));
+  s = await run(open, pick("Diagnostic QR"), pick("Write JSON"));
   console.warn = warn;
   ok(logged.startsWith("[QOL_DIAG_JSON] ") && JSON.parse(logged.slice(16)).v === 2 && s[2]?.title === s[1].title, "Log Content Log writes the JSON and stays on the QR");
 
@@ -267,7 +267,7 @@ const run = async (fn, ...answers) => {
   const no = () => { busy++; return { canceled: true, cancelationReason: "UserBusy" }; };
   let s = await run(open, no, no, () => ({ canceled: true, cancelationReason: "UserClosed" }));
   ok(busy === 2 && backs === 1 && s.length === 3, "zoo menu tries again on UserBusy");
-  ok(s[0].buttons.map((b) => plain(b).split("\n")[0]).join("|") === "Zoo QR Code|Zoo Screenshot Card|Log JSON to Content Log|Run 5s Zoo Probe|Send JSON to Chat|Copy JSON (PC Only)|Back", "zoo menu order");
+  ok(s[0].buttons.map((b) => plain(b).split("\n")[0]).join("|") === "Zoo QR Code|Zoo Screenshot Card|Write JSON to the Content Log|Run 5s Zoo Probe|Send JSON to Chat|Copy JSON (PC Only)|Back", "zoo menu order");
   backs = 0;
   s = await run(open, ...Array(40).fill(() => ({ canceled: true, cancelationReason: "UserBusy" })));
   await settle(60);
@@ -280,7 +280,7 @@ const run = async (fn, ...answers) => {
 
   const warn = console.warn; let logged = "";
   console.warn = (m) => { logged = String(m); };
-  await run(open, pick("Log JSON"));
+  await run(open, pick("Write JSON"));
   console.warn = warn;
   ok(logged.startsWith("[QOL_ZOO_JSON] ") && JSON.parse(logged.slice(15)).stage === "tile-load", "zoo JSON goes to the Content Log");
   pl.msgs.length = 0;

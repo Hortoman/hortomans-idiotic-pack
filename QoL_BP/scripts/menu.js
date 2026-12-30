@@ -677,20 +677,7 @@ function buildEcosystemReportPage() {
     "Nearby Ecosystem Report",
     "Counts within 64 blocks",
     ICON("probe"),
-    [
-      action("Test Overworld Spawn Roll", "Forces one habitat-matched ambient spawn check", ICON("spawn_roll"), (player) => {
-        const r = tryAmbientSpawn(player, true);
-        try {
-          player.sendMessage(r.ok
-            ? `§aSpawned: §f${r.id} §7at (${r.x}, ${r.y}, ${r.z})`
-            : `§7Spawn skipped: ${r.reason}`);
-        } catch {}
-      }),
-      action("Clear Disabled Wild Mobs (96b)", "Protects zoo, named, tamed, manual & eggs", ICON("clear_wild"), (player) => {
-        const n = clearDisabledWild(player, 96);
-        try { player.sendMessage(n ? `§aRemoved ${n} wild mob(s) from disabled families.` : "§7No disabled wild mobs found within 96 blocks."); } catch {}
-      }),
-    ],
+    [],
     (cfg, player) => {
       const rep = nearbyEcosystem(player, 64);
       const sc = getSpawnCfg();

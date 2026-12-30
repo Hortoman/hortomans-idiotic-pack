@@ -136,3 +136,26 @@ for (const os of ["Desktop", "Console", null]) { const p = player({ os }); settl
   ok(!bad.length && n === 30, `the ${n} two-key buttons press what hud_buttons.js reads (${bad})`); 
   const art = JSON.stringify(hud).match(/textures\/ui\/qol_(btn|sign)_\w+/g), { existsSync } = await import("node:fs");
   ok(art.every((t) => existsSync(`${RP}/${t}.png`)), "every picture of theirs exists"); }
+
+// ---- places: nothing lies over anything else (HUD units, a phone of 571 x 256)
+const box = (cx, cy, [w, h]) => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+{ const W = 571, H = 256, bad = [], android = [W / 2 - 28.6, 1, W / 2 + 28.6, 19.5], hotbar = [W / 2 - 91, H - 40, W / 2 + 91, H];
+  const top = ["qol_hud_btn", "qol_extra_btn_6"].map((n) => { const b = hud[n], x = W / 2 + b.offset[0]; return [x - 9, b.offset[1], x + 9, b.offset[1] + 18]; });
+  const maps = Object.entries(hud).filter(([n]) => /^qol_map_btn_.._._4$/.test(n)).map(([n, b]) => [n, box((/right/.test(b.anchor_from) ? W : 0) + b.offset[0], (/bottom/.test(b.anchor_from) ? H : 0) + b.offset[1], b.size)]);
+  for (const t of top) if (hit(t, android)) bad.push("top/android");
+  for (const [n, m] of maps) { for (const o of [...top, android, hotbar]) if (hit(m, o)) bad.push(n); if (m[0] < 0 || m[1] < 0 || m[2] > W || m[3] > H) bad.push(n + " outside"); }
+  ok(!bad.length && maps.length === 12, `the buttons are clear of Android's, of the hotbar and of each other in every corner and size (${bad})`); }
+{ const all = {}; JSON.stringify(form, (k, v) => { const i = /^qol_wheel_mount_(\d)$/.exec(k)?.[1]; if (i) all[i] = v; return v; });
+  const boxes = Object.entries(all).map(([i, m]) => [i, box(...m.offset, m.size)]), bad = [];
+  for (const [i, a] of boxes) for (const [j, b] of boxes) if (i < j && hit(a, b)) bad.push(i + "/" + j);
+  ok(boxes.length === WH.MAX_SLOTS && !bad.length && boxes.every(([i]) => form[`qol_wheel_item_${i}`] && form[`qol_wheel_content_${i}`]), `the wheel has a place for each of its ${WH.MAX_SLOTS} buttons, none over another (${bad})`); }
+
+// ---- the three buttons in the middle of the wheel stay in it
+{ const p = player(), cfg = CFG.getCfg(p); fresh(); cfg.minimap = true; const nv = !!cfg.nightVision;
+  globalThis.__answers = [() => ({ canceled: false, selection: 6 }), () => ({ canceled: false, selection: 7 }), () => ({ canceled: true, cancelationReason: "UserClosed" })];
+  MENU.openQuickWheel(p); await tick(8);
+  ok(cfg.minimap === false && !!cfg.nightVision === !nv && globalThis.__shown.length === 3, "Map and Night switch from the middle, and the wheel stays open"); }
+
+// ---- the diagnosis tells which presses the game sends
+{ const p = player(); ok(/ key=0,0,0,0,0 /.test(PD.packQrPayload(p, 0) + " "), "no press yet"); fresh(); choose(p, 8); await tick(2);
+  ok(/ key=0,1,0,0,0 /.test(PD.packQrPayload(p, 0) + " "), `one press of slot 9 is counted (${/key=\S+/.exec(PD.packQrPayload(p, 0))})`); }

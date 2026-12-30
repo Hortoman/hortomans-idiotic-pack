@@ -6,7 +6,8 @@ import { ActionFormData } from "@minecraft/server-ui";
 import { showForm } from "./forms.js";
 import { warnOnce } from "./util.js";
 
-const RING = 6, MAX_SLOTS = 9;
+const RING = 6;
+export const MAX_SLOTS = 9;
 const BACK_SLOT = 4;
 // server_form.json builds these texts with string subtraction, and a result that started with a digit ("2.5D") drew blank on Android.
 const notNumeric = (t) => (/^\d/.test(t) ? `§f${t}` : t);
