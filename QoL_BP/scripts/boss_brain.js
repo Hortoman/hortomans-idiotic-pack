@@ -9,8 +9,8 @@ export function weights(moves, see, mem, now) {
   for (const [name, m] of Object.entries(moves)) {
     if (m.behind ? !see.behind : see.behind && !m.any) continue;
     if (m.when && !m.when(see, mem)) continue;
-    let w = m.w * band(see.d, m.at, m.soft);
-    if (now < (mem.ready?.[name] ?? 0)) w *= 0.05;
+    let w = m.w * band(see.d, m.far && see.away ? [m.at[0], m.at[1] + 9] : m.at, m.soft);          // who stays away is leapt after, even if one leap is not enough
+    if (now < (mem.ready?.[name] ?? 0)) w *= m.far && see.away ? 0.3 : 0.05;
     const last = mem.last ?? [];
     if (last[0] === name) w *= 0.15; else if (last[1] === name) w *= 0.5;
     if (m.far && see.away) w *= 3;

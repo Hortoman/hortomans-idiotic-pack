@@ -22,24 +22,25 @@ const FLESH = [[0, 1, 0.55, "head"], [2, 0, 0.45, "head"], [3, 4, 0.75, "trunk"]
 const GONE = { 3: new Set(["armL", "legR"]) };
 export const PART_NAME = { armR: "right arm", armL: "left arm", legR: "right leg", legL: "left leg", head: "head" };
 
-// ---- what he can do. at: the distances it is good for, in blocks from his hips. The grabs decide their end themselves
+// ---- what he can do. at: the distances it is good for, in blocks from his hips, as measured by the test (not guessed). The grabs decide their end themselves
 const beast = (quick) => ({
-  swat: { at: [2.5, 6.4], w: 26, cd: 40, cost: 1, any: true }, hooks: { at: [2.5, 6.6], w: 20, cd: 120, cost: 2 }, long_swipe: { at: [3, 6.6], w: 16, cd: 110, cost: 2 }, overhead: { at: [4, 7], w: 11, cd: 130, cost: 2, heavy: true },
-  overhead_late: { at: [4, 7], w: quick ? 10 : 5, cd: 200, cost: 2, heavy: true }, lunge: { at: [7, 13], w: 22, cd: 110, cost: 2, heavy: true, far: true, soft: 5 }, lunge_late: { at: [7, 13], w: quick ? 13 : 7, cd: 200, cost: 2, heavy: true, far: true, soft: 5 },
-  grab: { at: [4, 6.8], w: 13, cd: 300, cost: 2, heavy: true }, frenzy: { at: [3, 6.4], w: quick ? 16 : 4, cd: 320, cost: 4 }, skitter: { at: [0, 3.2], w: 14, cd: 220, cost: 1, any: true },
-  backhand: { at: [0, 6], w: 20, cd: 90, cost: 1, behind: true }, kick: { at: [0, 3], w: 22, cd: 90, cost: 1, behind: true },
+  swat: { at: [3.2, 5.6], w: 26, cd: 40, cost: 1, any: true }, hooks: { at: [3.2, 7], w: 20, cd: 120, cost: 2 }, long_swipe: { at: [3.2, 6], w: 16, cd: 110, cost: 2 }, overhead: { at: [2.8, 6.8], w: 11, cd: 130, cost: 2, heavy: true },
+  overhead_late: { at: [3.2, 7], w: quick ? 10 : 5, cd: 200, cost: 2, heavy: true }, lunge: { at: [6.8, 11.4], w: 22, cd: 110, cost: 2, heavy: true, far: true, soft: 5 }, lunge_late: { at: [6.8, 11.4], w: quick ? 13 : 7, cd: 200, cost: 2, heavy: true, far: true, soft: 5 },
+  grab: { at: [3.4, 6], w: 13, cd: 300, cost: 2, heavy: true }, frenzy: { at: [2, 6.3], w: quick ? 16 : 4, cd: 320, cost: 4 }, skitter: { at: [0, 3.2], w: 14, cd: 220, cost: 1, any: true },
+  backhand: { at: [2, 6], w: 20, cd: 90, cost: 1, behind: true }, kick: { at: [0, 2.6], w: 22, cd: 90, cost: 1, behind: true },
 });
 export const MOVES = {
   1: beast(false), 2: beast(true),
-  3: { jab: { at: [3, 9.3], w: 24, cd: 40, cost: 1, any: true }, flail: { at: [3, 8.8], w: 22, cd: 130, cost: 3 }, yank: { at: [8, 15], w: 18, cd: 130, cost: 2, heavy: true, far: true, soft: 5 }, drop: { at: [0, 4.4], w: 18, cd: 170, cost: 2, heavy: true, any: true }, chain: { at: [8, 13], w: 26, cd: 190, cost: 2, heavy: true, far: true, soft: 3 }, reel: { at: [0, 8], w: 30, cd: 90, cost: 1, behind: true } },
-  4: { slash: { at: [2.5, 6.8], w: 24, cd: 36, cost: 1, any: true }, combo: { at: [3, 8.4], w: 22, cd: 130, cost: 3 }, blade_sweep: { at: [3, 8.4], w: 14, cd: 120, cost: 2 }, cleave: { at: [4, 8.4], w: 10, cd: 140, cost: 2, heavy: true }, cleave_late: { at: [4, 8.4], w: 9, cd: 190, cost: 2, heavy: true },
-    pounce: { at: [9, 18], w: 20, cd: 130, cost: 2, heavy: true, far: true, soft: 4 }, pounce_late: { at: [9, 18], w: 11, cd: 200, cost: 2, heavy: true, far: true, soft: 4 }, whirl: { at: [0, 9.4], w: 9, cd: 380, cost: 3, any: true }, chain: { at: [8.5, 15], w: 24, cd: 180, cost: 2, heavy: true, far: true, soft: 3 }, turn_cut: { at: [0, 7.8], w: 30, cd: 80, cost: 1, behind: true } },
+  3: { jab: { at: [5, 9], w: 24, cd: 40, cost: 1, any: true }, flail: { at: [4.8, 9], w: 22, cd: 130, cost: 3 }, yank: { at: [7.6, 14], w: 18, cd: 130, cost: 2, heavy: true, far: true, soft: 5 }, drop: { at: [0, 4.6], w: 18, cd: 170, cost: 2, heavy: true, any: true }, chain: { at: [8, 13], w: 26, cd: 190, cost: 2, heavy: true, far: true, soft: 3 }, reel: { at: [0, 8.4], w: 30, cd: 90, cost: 1, behind: true } },
+  4: { slash: { at: [4, 6.4], w: 24, cd: 36, cost: 1, any: true }, combo: { at: [3.8, 8.4], w: 22, cd: 130, cost: 3 }, blade_sweep: { at: [3.8, 8], w: 14, cd: 120, cost: 2 }, cleave: { at: [3.6, 8.2], w: 10, cd: 140, cost: 2, heavy: true }, cleave_late: { at: [3.6, 8.2], w: 9, cd: 190, cost: 2, heavy: true },
+    pounce: { at: [8, 16.5], w: 20, cd: 130, cost: 2, heavy: true, far: true, soft: 4 }, pounce_late: { at: [8, 16.5], w: 11, cd: 200, cost: 2, heavy: true, far: true, soft: 4 }, whirl: { at: [0, 9.4], w: 9, cd: 380, cost: 3, any: true }, chain: { at: [8.5, 15], w: 24, cd: 180, cost: 2, heavy: true, far: true, soft: 3 }, turn_cut: { at: [2, 8.4], w: 30, cd: 80, cost: 1, behind: true } },
 };
 // his temper: how long he thinks [from, to] ticks, how far he likes to be, how fast he walks and turns, breath before he must rest, and how likely a string goes on
 export const TEMPER = {
-  1: { think: [22, 54], ring: 7.5, pace: 0.105, turn: 4.5, breath: 7, rest: [54, 76], on: 0.55, stand: 0.45 }, 2: { think: [8, 30], ring: 8.5, pace: 0.2, turn: 7, breath: 9, rest: [44, 62], on: 0.72, stand: 0.15 },
-  3: { think: [16, 44], ring: 9, pace: 0.07, turn: 5.5, breath: 7, rest: [50, 72], on: 0.6, stand: 0.4 }, 4: { think: [6, 26], ring: 6.5, pace: 0.125, turn: 8, breath: 10, rest: [40, 58], on: 0.8, stand: 0.35 },
+  1: { think: [22, 54], ring: 7.5, turn: 4.5, breath: 7, rest: [54, 76], on: 0.55, lead: 0.55, stand: 0.45 }, 2: { think: [8, 30], ring: 8.5, turn: 7, breath: 9, rest: [44, 62], on: 0.72, lead: 0.75, stand: 0.15 },
+  3: { think: [16, 44], ring: 9, turn: 5.5, breath: 7, rest: [50, 72], on: 0.6, lead: 0.7, stand: 0.4 }, 4: { think: [6, 26], ring: 6.5, turn: 8, breath: 10, rest: [40, 58], on: 0.8, lead: 0.95, stand: 0.35 },
 };
+for (const n of "1234") TEMPER[n].pace = (BODIES[n].acts.walk.pace ?? 2) / 20;          // exactly as fast as his feet: then they do not slide
 const LOCK = { chain: 9, chain_held: 0 };
 export const SONG = { 1: "music.qol.raining_blood", 2: "music.qol.blood_and_thunder", 3: "music.qol.repulsive", 4: "music.qol.through_silver" };
 export const OFFERINGS = { pact: ["qol:dark_pact"], kippah: ["qol:kippa", "qol:qol_kippa"], mecca: ["qol:mecca_block"], communion: ["qol:communion"] };
@@ -94,6 +95,9 @@ function drive(f, vx, vz) {
   f.shown = f.yaw; f.moving = v > 0.001; f.want = (f.want ?? 0) + Math.hypot(vx, vz);
   if (f.want > 2) { const gone = Math.hypot(f.loc.x - (f.from?.x ?? f.loc.x), f.loc.z - (f.from?.z ?? f.loc.z)); if (f.from && gone < 0.3 && !f.carried) { if (++f.stuck >= 2) f.carried = true; } else f.stuck = 0; f.want = 0; f.from = { ...f.loc }; }
 }
+/** He aims at where you will be, not at where you are. Who keeps running in one circle is met; who turns back in time is not. */
+const ahead = (f, p, ticks) => { const v = f.pace?.id === p.id ? f.pace : { x: 0, z: 0 }, k = ticks * TEMPER[f.ph].lead; return { x: p.location.x + v.x * k, z: p.location.z + v.z * k }; };
+export function watch(f, p) { const l = p.location, w = f.pace; if (w?.id !== p.id) { f.pace = { id: p.id, x: 0, z: 0, l: { ...l } }; return; } const dx = l.x - w.l.x, dz = l.z - w.l.z, j = Math.hypot(dx, dz) > 1 ? 0 : 1; w.x += (dx * j - w.x) * 0.25; w.z += (dz * j - w.z) * 0.25; w.l = { ...l }; }
 const facing = (f, p) => Math.atan2(-(p.x - f.loc.x), p.z - f.loc.z) * 180 / Math.PI;
 
 // ---- lightning, always on the tick of what it does
@@ -215,14 +219,16 @@ function stroll(f, p, s, T, close) {
 }
 
 // ---- a move, tick by tick
-const strikesOf = (f) => (f.ph === "4" && f.act === "whirl" ? [[44, 92, "blade", 9]] : f.act === "drop" ? [] : act(f).hit ?? []);
+const strikesOf = (f) => (f.ph === "4" && f.act === "whirl" ? [[44, 92, "blade", 9]] : f.act === "drop" || f.act === "grab" ? [] : act(f).hit ?? []);
 export function playMove(f, p) {
   const a = act(f), T = TEMPER[f.ph], S = strikesOf(f), t = f.t, m = MOVES[f.ph][f.move], first = S.find(([, b]) => t <= b), lock = LOCK[f.act] ?? 5;
   let dx = 0, dz = 0;
   if (p && !f.held) {                                                              // he turns with you until shortly before he strikes; then what is thrown is thrown
     const until = f.act === "chain" ? a.n - lock : first ? first[0] - lock : -1;
-    if (t < until && !a.behind) f.yaw = turn(f.yaw, facing(f, p.location), T.turn * (S.indexOf(first) > 0 ? 0.55 : 1));
-    if (a.road && t <= Math.max(0, until) && a.road[a.n - 1] > 1) { const d = Math.hypot(p.location.x - f.loc.x, p.location.z - f.loc.z); f.k = Math.max(0.25, Math.min(1.45, (d - (f.ph === "4" ? 7 : f.ph === "3" ? 7.6 : 5.4)) / a.road[a.n - 1])); }          // a leap ends where you were, not always equally far
+    if (m?.behind) {                                                               // his arm comes round over his right: the body goes with it, and he makes himself room
+      if (f.act !== "kick" && t > 8 && t <= first?.[1]) { f.yaw -= 2.4; const x = f.loc.x - p.location.x, z = f.loc.z - p.location.z, d = Math.hypot(x, z) || 1; if (d < (f.ph < "3" ? 4.8 : 6.2) && t < first[0]) { dx = x / d * 0.13; dz = z / d * 0.13; } }
+    } else if (t < until) f.yaw = turn(f.yaw, facing(f, ahead(f, p, Math.min(14, (first ? (first[0] + first[1]) / 2 : a.n + 8) - t))), T.turn * (S.indexOf(first) > 0 ? 0.55 : 1));
+    if (a.road && t <= Math.max(0, until) && a.road[a.n - 1] > 1) { const d = Math.hypot(p.location.x - f.loc.x, p.location.z - f.loc.z); f.k = Math.max(0.25, Math.min(1.45, (d - (f.ph === "4" ? 6 : f.ph === "3" ? 7.4 : 5.2)) / a.road[a.n - 1])); }          // a leap ends where you were, not always equally far
   }
   if (a.road && t > 0) { const go = (a.road[Math.min(t, a.n - 1)] - a.road[Math.min(t - 1, a.n - 1)]) * f.k, r = f.yaw * Math.PI / 180; dx = -Math.sin(r) * go; dz = Math.cos(r) * go; }
   drive(f, dx, dz);
@@ -245,16 +251,16 @@ function linked(f, p, m) {
 }
 function rest(f, more = 0) { const T = TEMPER[f.ph]; f.mode = "think"; f.held = undefined; f.wait = Math.round(rnd(...T.think)) + more; f.drift = undefined; setAct(f, "idle"); }
 function endMove(f, p, m) {
-  if (f.act === "grab") { const v = f.caught; f.caught = undefined; if (v) { f.held = v; v.from = undefined; f.landed = true; setAct(f, weak(v.p, 11) ? "grab_head" : "grab_bites"); } else setAct(f, "grab_empty"); return; }
+  if (f.act === "grab") { const v = f.caught; f.caught = undefined; if (v) { f.held = v; v.from = undefined; f.landed = true; setAct(f, weak(v.p) ? "grab_head" : "grab_bites"); } else setAct(f, "grab_empty"); return; }
   if (f.act === "chain") {                                                         // the hand opens: who still stands on the line is caught
     const far = BODIES[f.ph].acts.chain_held.held[8], reach = -far[2]; let v;
     for (const q of around(f, 40).filter(fair)) { const s = see(f, q), r = s.a * Math.PI / 180, on = Math.cos(r) * s.d, off = Math.abs(Math.sin(r) * s.d); if (off < 1.15 && on > reach - 4 && on < reach + 3 && s.up < 16 && (!v || on < v.on)) v = { q, on }; }
-    f.landed = !!v; if (v) { f.coming = { p: v.q }; setAct(f, weak(v.q, 12) ? "chain_head" : "chain_held"); } else setAct(f, "chain_floor"); return;
+    f.landed = !!v; if (v) { f.coming = { p: v.q }; setAct(f, weak(v.q) ? "chain_head" : "chain_held"); } else setAct(f, "chain_floor"); return;
   }
   if (f.act === "skitter" && Math.random() < 0.6) { const n = f.ph === "2" ? "lunge" : "lunge_late"; begin(f, n); return; }          // it leaves in order to come back
   freeHeld(f); rest(f, (m?.heavy && !f.landed ? 16 : 0) + (f.landed ? 0 : 5));
 }
-const weak = (p, n) => health(p) <= n * HARM * 0.55;
+const weak = (p) => health(p) <= 8;          // four hearts or less when he has you: then it is the head
 const hitBox = (p) => { const l = p.location, h = p.isSneaking ? 1.3 : 1.65; return [[l.x, l.y + 0.2, l.z], [l.x, l.y + h, l.z]]; };
 export function harm(f, p, n, dir, up = 0.25, force = 0.5) {
   try { if (p.applyDamage(n * HARM * (f.weakArm ? 0.75 : 1), { cause: "entityAttack", damagingEntity: f.e }) === false) return false; } catch (e) { warnOnce("humbaba-harm", e); return false; }
@@ -371,7 +377,7 @@ export function step(f) {
   if (!p) { if (++f.alone > 100) lost(f); } else f.alone = 0;
   let spent = false; try { spent = f.e.getProperty("qol:beaten") === true; } catch {}
   if (spent) return change(f);
-  if (p) { const s = see(f, p); f.back = Math.abs(s.a) > 115 && s.d < 6 ? f.back + 1 : Math.max(0, f.back - 2); f.away = s.d > 12.5 ? f.away + 1 : 0; if (f.clock % 60 === 0) f.shots = Math.max(0, f.shots - 1); }
+  if (p) { watch(f, p); const s = see(f, p); f.back = Math.abs(s.a) > 115 && s.d < 6 ? f.back + 1 : Math.max(0, f.back - 2); f.away = s.d > 12.5 ? f.away + 1 : 0; if (f.clock % 60 === 0) f.shots = Math.max(0, f.shots - 1); }
   if (f.coming && f.t >= 8) { const v = f.coming; f.coming = undefined; if (alive(v.p) && fair(v.p)) { f.held = { p: v.p }; harm(f, v.p, 3, undefined); } }
   if (f.mode === "act") playMove(f, p); else if (p) { think(f, p); if (f.mode === "think") f.t++; } else { drive(f, 0, 0); if (f.act !== "idle") setAct(f, "idle"); f.t++; }
   if (f.act === "stagger" && f.mode === "act" && f.t >= act(f).n) rest(f, 26);
@@ -391,7 +397,8 @@ export function summitTick() {
     if (f) continue;
     try { if (!dim.getBlock({ x: s.x, y: ARENA_Y, z: s.z })) continue; } catch { continue; }
     for (const e of dim.getEntities({ families: [FAMILY], location: base, maxDistance: 60 })) try { e.remove(); } catch {}          // left over from a world that was closed in the middle
-    if (!st.post) { raisePost(dim, { x: s.x, y: ARENA_Y + 1, z: s.z }); keep(id, { ...st, post: 1 }); }
+    let top; try { top = dim.getBlock({ x: s.x, y: ARENA_Y + POST_HIGH, z: s.z }); } catch {}
+    if (top?.isAir) { raisePost(dim, { x: s.x, y: ARENA_Y + 1, z: s.z }); for (const o of st.o) cmd(dim, `setblock ${o.x} ${ARENA_Y + 1} ${o.z} campfire ["extinguished"=false]`); }          // new, or a tower that was rebuilt: what was given still burns
     const l = close[0].location, yaw = Math.round(Math.atan2(-(l.x - s.x), l.z - s.z) * 2 / Math.PI) * 90; hang(start(dim, base, { id, yaw }));
   }
 }
