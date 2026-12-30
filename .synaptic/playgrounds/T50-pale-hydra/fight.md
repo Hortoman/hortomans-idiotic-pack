@@ -1,6 +1,6 @@
 # The pale hydra, the fight
 
-**The plan and the state of this boss.** **Row:** T50 · **Status:** head C, the grin, in its fourth round, with a light version of 411 faces for all phases together (2026-12-30); not exported, not in the pack. Next: S neck and body. How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
+**The plan and the state of this boss.** **Row:** T50 · **Status:** head C, the grin, in its fifth round, with a light version of 454 faces for all phases together (2026-12-30); not exported, not in the pack. Next: S neck and body. How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
 
 ## His words (2026-12-30), tidied
 
@@ -56,6 +56,14 @@
 "Only info for now", he says: nothing of the fight is built.
 
 **The tongue** (his answer, 2026-12-30): goes limp when the **neck** splits; the four-way mouth still has two living tongues.
+
+## The Grin, round five: mended (2026-12-30)
+
+- **His words:** great, but it needs to be rebaked, some parts clip and float.
+- **What it was:** the upper teeth had taken the lower ones into their picture; the gum behind them cut corners; the skin never touched the head in front and above; its strings were painted on the skull; staples were two fences seen through each other; where three rows of faces meet two, a slit.
+- **Now:** a face looks only at its own part of the sculpt; neighbours share the direction in which they look (`NK`); skin is closed with a wall in front and a skirt above; strings are strips of their own; staples a low roof, half on each side.
+- **Meter:** `faults` in `light.py` compares light head and sculpt from 21 sides. Hanging in the air .03 % (four-way .2 %), sticking out 1.8 to 2.8 %, see-through 1.0 to 1.4 %. The worst view is the front, where the light head is simply plainer. Use it for the body.
+- **Weight:** 343 shut, 411 four-way, 422 split, **454 for everything**, some 663,000 texels: one sheet of 1024. Pictures: [eight angles](../../../tools/hydra/pictures/grin_angles.jpg).
 
 ## The Grin, round four (2026-12-30)
 

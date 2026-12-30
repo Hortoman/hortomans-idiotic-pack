@@ -313,7 +313,7 @@ class Head:
             s.rope((c + np.array(((0, .1, -.3), (.15, -.9, .2), (.05, -2.2, .5)))) * M, [.3, .28, .18], "cord", "up", sd, 4); s.rope((c + np.array(((-.1, -.55, 0), (.1, 0, 0), (.1, .55, 0)))) * M, [.3, .72, .3], "cord", "up", sd, 5)
     def ear(s, sd):
         """a horse's ear laid back, cropped or torn: a hollow leaf of two rows of faces"""
-        kind = s.v["ears"]; M = np.array((sd, 1, 1.)); root = np.array((6.2, 23.4, -3.0)); ln, back, out = {1: (10.5, .85, .30), 2: (7.0, 1.25, .25), 3: (6.5, .9, 1.1)}[kind]
+        kind = s.v["ears"]; M = np.array((sd, 1, 1.)); root = np.array((6.0, 22.2, -3.2)); ln, back, out = {1: (10.5, .85, .30), 2: (9.6, 1.05, .28), 3: (6.5, .9, 1.1)}[kind]
         if kind == 1 and sd < 0: ln = 6.0
         ax = np.array((out, 1, back)); ax /= np.linalg.norm(ax); sdv = np.cross(ax, (0, 0, 1.)); sdv = np.array((.75, -.2, -.62)); sdv -= ax * (sdv @ ax); sdv /= np.linalg.norm(sdv); nn = np.cross(ax, sdv); nn *= np.sign(-nn[2]); W = np.array([1.7, 2.7, 2.9, 2.3, 1.3 if ln > 8 else 2.0]); g = np.zeros((5, 5, 3))
         for i in range(5):

@@ -62,3 +62,13 @@ Our proposal, from Microsoft's [150 MB](https://learn.microsoft.com/en-us/minecr
 - **Name the animals you make anew.** `tools/looks_to_zoo.py` without names writes every one and undoes later work on the others. After the two kings, `tools/light/tidy.py` with their names; a coat drawn at birth is `any_coat` in its table since 2.81.1.
 - **Size is three numbers:** `scale`, `box` and `step` in that table. One alone and the feet slide (`kings_test`).
 - **Keys of a move are seconds, not shares of a turn.** Five walks were written from 0 to 1 and lasted .7 to .9: the game cut each step and it jumped (`clips_test`). Mended by letting the clip last as long as its keys, so the pace he has seen stays.
+
+## Baking a sculpt onto a plain body: what goes wrong
+
+Learned on the pale hydra's head, 2026-12-30, drawn only ([`light.py`](../../../tools/hydra/light.py)).
+
+- Let each face see **only its own part**, or the lower teeth end up in the picture of the upper ones.
+- Neighbouring faces share the direction in which their common corners look, or cracks open between them.
+- Where many rows meet few, the odd corner lies **on** the longer edge.
+- What stands off the body needs a wall back to it; look from the front and from above.
+- Look at sculpt and bake side by side from eight angles, and measure with `faults`, **before** he sees it.
