@@ -6,10 +6,11 @@ import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import * as G from "./marsgeo.js";
 import { land, FLOOR, HALF } from "./zoo_land.js";
+import { rank, spotOf, rushing, rushReady, rushJob, rushNeed } from "./rush.js";
 import { MARS_AT, MARS_DY, BED, marsAt } from "./zoo_island.js";
 
 export const SIZE = 64;                  // a tile: 4 x 4 chunks, copied in one go
-export const AHEAD = 96;                 // how far round a player the ground is made
+export const AHEAD = 96, RUSH_AHEAD = 256;  // how far round a player the ground is made; while everybody stands still (rush.js)
 const MIN_Y = -64, MAX_Y = 319, STRUCT = "qol:zoo_chunk", OLD_KEY = "qol:zoo_land_", KEY = "qol:zoo_land2_", DY_KEY = "qol:zoo_end_dy", SRC_KEY = "qol:zoo_over_src";
 const SRC_AREA = "qolzoosrc", DST_AREA = "qolzooland", CMDS = 100;
 // ONE BEDROCK, ONE HEIGHT (T40.13, his order 2026-12-30): every land keeps its own terrain, its bedrock lies at -64 and its ground meets the island at 64.
@@ -64,14 +65,14 @@ export function openChunks(tx, tz, p) {
   }
   return out;
 }
-/** Tiles round these positions still to be made, nearest first. */
-export function wanted(spots, p) {
+/** Tiles round these positions still to be made, in the order of `rank` (rush.js). */
+export function wanted(spots, p, reach = AHEAD) {
   const out = new Map();
   for (const s of spots) {
-    for (let tx = Math.floor((s.x - AHEAD) / SIZE); tx <= Math.floor((s.x + AHEAD) / SIZE); tx++)
-      for (let tz = Math.floor((s.z - AHEAD) / SIZE); tz <= Math.floor((s.z + AHEAD) / SIZE); tz++) {
+    for (let tx = Math.floor((s.x - reach) / SIZE); tx <= Math.floor((s.x + reach) / SIZE); tx++)
+      for (let tz = Math.floor((s.z - reach) / SIZE); tz <= Math.floor((s.z + reach) / SIZE); tz++) {
         if (isDone(tx, tz) || !openChunks(tx, tz, p).length) continue;
-        const d = Math.hypot(tx * SIZE + SIZE / 2 - s.x, tz * SIZE + SIZE / 2 - s.z), k = tx + "," + tz;
+        const d = rank(tx * SIZE, tz * SIZE, SIZE, s), k = tx + "," + tz;
         if (!(out.get(k)?.d <= d)) out.set(k, { tx, tz, d, q: quarterAt(tx * SIZE, tz * SIZE) });
       }
   }
@@ -170,11 +171,12 @@ export function rim(tx, tz) {
   return out;
 }
 
-let job;                                 // the one tile being made: { tx, tz }
-let held = false;
+let job;                                 // the one tile being made: { tx, tz, area }
+let after;                               // while everybody stands still: the next one, already loading in areas of its own
+let held = false, todo = 0;
 /** The performance hall stops the making of ground during a test, and waits for the tile in hand: its work would count as the animals'. */
 export const holdTerrain = (on) => { held = on; };
-export const terrainBusy = () => !!job;
+export const terrainBusy = () => !!job || !!after;
 function* copyChunk(zoo, src, q, x, z, dy) {
   const sm = world.structureManager, lo = Math.max(q.y0, MIN_Y - dy), hi = Math.min(q.y1, MAX_Y - dy);
   try { sm.delete(STRUCT); } catch {}
@@ -183,24 +185,25 @@ function* copyChunk(zoo, src, q, x, z, dy) {
   sm.delete(STRUCT);
   yield;
 }
-function make(zoo, t, p) {
+function make(zoo, t, p, slot = "") {
   const q = t.q === "overworld" ? { ...QUARTERS.overworld, ...overworldSource() } : QUARTERS[t.q], old = wasDone(t.tx, t.tz), x = t.tx * SIZE, z = t.tz * SIZE, chunks = openChunks(t.tx, t.tz, p);
-  job = t;
-  const end = () => { drop(zoo, DST_AREA); if (src) drop(src, SRC_AREA); job = undefined; };
+  t.slot = slot; if (job) after = t; else job = t;
+  const DST = DST_AREA + slot, SRC = SRC_AREA + slot;
+  const end = () => { drop(zoo, DST); if (src) drop(src, SRC); if (after === t) after = undefined; else if (job === t) { job = after; after = undefined; job?.go?.(); } };
   const fail = (e) => { end(); warnOnce("zoo-land-" + t.q, e); };
   let src;
   try {
     if (q.dim) src = world.getDimension(q.dim);
-    drop(zoo, DST_AREA);
-    run(zoo, `tickingarea add ${x - 16} 0 ${z - 16} ${x + SIZE + 15} 0 ${z + SIZE + 15} ${DST_AREA}`);      // one chunk wider, for the rim
+    drop(zoo, DST);
+    run(zoo, `tickingarea add ${x - 16} 0 ${z - 16} ${x + SIZE + 15} 0 ${z + SIZE + 15} ${DST}`);      // one chunk wider, for the rim
     const checks = chunks.map(([a, b]) => [zoo, a, b]);
     if (src) {
-      drop(src, SRC_AREA);       // one chunk wider all round, so that trees and the like are finished at the edges
-      run(src, `tickingarea add ${x + q.dx - 16} 0 ${z + q.dz - 16} ${x + q.dx + SIZE + 15} 0 ${z + q.dz + SIZE + 15} ${SRC_AREA}`);
+      drop(src, SRC);            // one chunk wider all round, so that trees and the like are finished at the edges
+      run(src, `tickingarea add ${x + q.dx - 16} 0 ${z + q.dz - 16} ${x + q.dx + SIZE + 15} 0 ${z + q.dz + SIZE + 15} ${SRC}`);
       checks.push(...chunks.map(([a, b]) => [src, a + q.dx, b + q.dz]));
     }
-    whenLoaded(checks, () => system.runTimeout(() => {
-      system.runJob((function* () {
+    const go = () => {
+      rushJob((function* () {
         try {
           const dy = t.q === "end" ? endShift(src) : q.dy, beside = (a, b) => a <= HALF + SEAM && a + 15 >= -HALF - SEAM && b <= HALF + SEAM && b + 15 >= -HALF - SEAM;
           for (const [a, b] of chunks) {
@@ -221,7 +224,8 @@ function make(zoo, t, p) {
           end();
         } catch (e) { fail(e); }
       })());
-    }, src ? 60 : 2), fail);
+    };
+    whenLoaded(checks, () => system.runTimeout(() => { if (job === t) go(); else if (after === t) t.go = go; }, src ? 60 : 2), fail);       // its turn comes when the one before is finished
   } catch (e) { fail(e); }
 }
 
@@ -239,9 +243,11 @@ export function terrainTick(zoo, players, p) {
       if (back) pl.teleport(back, { dimension: zoo });
     } catch (e) { warnOnce("zoo-land-hold", e); }
   }
-  if (job || held) return;
-  const next = wanted(players.map((pl) => pl.location), p)[0];
-  if (next?.q === "overworld" && !overworldSource()) { job = next; scout(world.getDimension("overworld"), players); }
+  if (held || (job && (after || !rushing() || job.scouting))) { if (job) rushNeed(todo, "the land", todo * 8); return; }
+  const list = wanted(players.map((pl) => spotOf(pl)), p, rushReady() ? RUSH_AHEAD : AHEAD).filter((t) => t.tx !== job?.tx || t.tz !== job?.tz), next = list[0];
+  todo = list.length + (job ? 1 : 0); if (todo) rushNeed(todo, "the land", todo * 8);
+  if (job) { if (next && (next.q !== "overworld" || overworldSource())) make(zoo, next, p, job.slot ? "" : "2nd"); return; }
+  if (next?.q === "overworld" && !overworldSource()) { job = next; job.scouting = true; scout(world.getDimension("overworld"), players); }
   else if (next) make(zoo, next, p);
 }
-export function terrainReset() { done.clear(); safe.clear(); job = undefined; held = false; }   // test hook
+export function terrainReset() { done.clear(); safe.clear(); job = after = undefined; held = false; todo = 0; }   // test hook

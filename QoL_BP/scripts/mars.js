@@ -12,9 +12,10 @@ import { warnOnce } from "./util.js";
 import * as G from "./marsgeo.js";
 import * as C from "./mars_complex.js";
 import * as T from "./mars_towns.js";
+import { rank, spotOf, rushReady, rushRun, rushNeed, rushHeld } from "./rush.js";
 
 export const MARS_ID = "qol:mars", FOG_ID = "qol:mars_fog", BUILT_KEY = "qol:mars3_", HOME_KEY = "qol:mars_home", ON_KEY = "qol:on_mars";
-export const RADIUS = 5, CMDS_PER_TICK = 200, HOVER_LIMIT = 1200, SEAM_NEAR = 200, SEAM_AREA = "qolmarsseam", VISTA_AREA = "qolmarsvista";
+export const RADIUS = 5, RUSH_RADIUS = 10, RUSH_AREA = "qolmarsrush", CMDS_PER_TICK = 200, HOVER_LIMIT = 1200, SEAM_NEAR = 200, SEAM_AREA = "qolmarsseam", VISTA_AREA = "qolmarsvista";
 export const PAD = { x: Math.floor(G.LANDING.x), z: Math.floor(G.LANDING.z) };
 
 export function marsDim() {
@@ -40,12 +41,12 @@ export function saveBuilt() { for (const k of changed) { try { world.setDynamicP
 
 // ---- the builder: one chunk at a time, CMDS_PER_TICK commands per tick
 let queue = [], job;
-export function plan(spots, far = []) {   // chunks wanted around the given positions [{x, z, r}], nearest first; far = chunks for afterwards
+export function plan(spots, far = []) {   // chunks wanted around the given positions [{x, z, r, yaw}], in the order of `rank` (rush.js); far = chunks for afterwards
   const want = new Map();
   for (const s of spots) {
     const cx = Math.floor(s.x / 16), cz = Math.floor(s.z / 16);
     for (let dx = -s.r; dx <= s.r; dx++) for (let dz = -s.r; dz <= s.r; dz++) {
-      const x = cx + dx, z = cz + dz, k = x + "," + z, d = dx * dx + dz * dz;
+      const x = cx + dx, z = cz + dz, k = x + "," + z, d = rank(x * 16, z * 16, 16, s) - (Math.abs(dx) < 2 && Math.abs(dz) < 2 ? 1000 : 0);   // the nine under and round his feet before all: a held player is let down on them
       if (G.inMap(x * 16 + 8, z * 16 + 8) && !isBuilt(x, z) && !(want.get(k)?.d <= d)) want.set(k, { cx: x, cz: z, d });
     }
   }
@@ -59,10 +60,10 @@ export function buildTick(dim) {
   if (job && !loaded(dim, job.cx, job.cz)) job = undefined;   // walked away: started again later
   if (!job) {
     const i = queue.findIndex((q) => !isBuilt(q.cx, q.cz) && loaded(dim, q.cx, q.cz));
-    if (i < 0) return;
+    if (i < 0) return false;
     const [q] = queue.splice(i, 1);
     const c = G.chunkBoxes(q.cx, q.cz, (a, b) => T.boxesFor(a, b));
-    if (!c) return;
+    if (!c) return false;
     const [x, z] = [q.cx * 16, q.cz * 16], wipe = C.wiped(PAD).some(([a, b]) => a === q.cx && b === q.cz) ? [[1, 100], [101, 210]].map(([a, b]) => [x, a, z, x + 15, b, z + 15, "air"]) : [];
     job = { cx: q.cx, cz: q.cz, boxes: [...wipe, ...c.boxes], at: 0, failed: 0 };
   }
@@ -227,8 +228,26 @@ export function marsLeave(player) {
   return true;
 }
 
+// While everybody stands still, land beyond the game's own reach is made too: the two best patches of 4 x 4 chunks that are not loaded are held by ticking areas until they are built.
+const patches = new Map();               // patch "px,pz" -> its area's name
+const PATCH = 4, SLOTS = 2;
+let swept = false;                       // areas left over from before a restart are taken away once
+export function rushAreas(dim, want = rushReady()) {
+  if (!swept) { swept = true; for (let i = 0; i < SLOTS; i++) try { dim.runCommand(`tickingarea remove ${RUSH_AREA}${i}`); } catch {} }
+  const todo = want ? new Set(queue.map((q) => (q.cx >> 2) + "," + (q.cz >> 2))) : new Set(); if (want && job) todo.add((job.cx >> 2) + "," + (job.cz >> 2));
+  for (const [k, name] of patches) if (!todo.has(k)) { patches.delete(k); try { dim.runCommand(`tickingarea remove ${name}`); } catch {} }
+  if (!want) return;
+  for (const q of queue) {
+    if (patches.size >= SLOTS) return;
+    const px = q.cx >> 2, pz = q.cz >> 2, k = px + "," + pz; if (patches.has(k) || loaded(dim, q.cx, q.cz)) continue;
+    const name = RUSH_AREA + [0, 1].find((i) => ![...patches.values()].includes(RUSH_AREA + i)), x = px * PATCH * 16, z = pz * PATCH * 16, w = PATCH * 16 - 1;
+    patches.set(k, name); try { dim.runCommand(`tickingarea add ${x} 0 ${z} ${x + w} 0 ${z + w} ${name}`); } catch (e) { warnOnce("mars-rush", e); }
+  }
+}
+
 // ---- on Mars
 function holding(p, h, tick) {
+  rushHeld(p.id);
   if (tick % 2 === 0) { try { p.teleport({ x: h.x, y: h.y, z: h.z }); } catch {} }
   if (tick % 20 === 0) soft(p, 100);
   const r = ready(h.x, h.z, 1);
@@ -297,14 +316,18 @@ function marsPlayer(p, dim, tick) {
 export function marsTick(tick) {
   const players = world.getAllPlayers(), there = players.filter((p) => p.dimension.id === MARS_ID);
   if (tick % 20 === 0) for (const p of players) { try { if (p.dimension.id !== MARS_ID && p.getDynamicProperty(ON_KEY) === true) leftMars(p); } catch {} }
-  if (!there.length) { if (tick % 100 === 0) { saveBuilt(); const d = seam || vistaOn ? marsDim() : undefined; if (d) { seamArea(d, []); vista(d, []); } } return; }
+  if (!there.length) { if (tick % 100 === 0) { saveBuilt(); const d = seam || vistaOn || patches.size ? marsDim() : undefined; if (d) { seamArea(d, []); vista(d, []); rushAreas(d, false); } } return; }
   const dim = marsDim(); if (!dim) return;
   for (const p of there) { try { marsPlayer(p, dim, tick); } catch (e) { warnOnce("mars-player", e); } }
-  if (tick % 10 === 0) plan(there.flatMap((p) => { const h = hover.get(p.id), l = p.location; if (h) return [{ x: h.x, z: h.z, r: 1 }, { x: h.x, z: h.z, r: RADIUS }];
-    const o = otherSide(l); return o === undefined ? [{ x: l.x, z: l.z, r: RADIUS }] : [{ x: l.x, z: l.z, r: RADIUS }, { x: o, z: l.z, r: RADIUS }]; }), vista(dim, there));
+  if (tick % 10 === 0) {
+    const r = rushReady() ? RUSH_RADIUS : RADIUS;
+    plan(there.flatMap((p) => { const h = hover.get(p.id), s = { ...spotOf(p, h), r }, o = h ? undefined : otherSide(p.location); return o === undefined ? [s] : [s, { ...s, x: o }]; }), vista(dim, there));
+    rushAreas(dim);
+  }
+  if (pendingJobs()) rushNeed(pendingJobs(), "Mars");
   if (tick % 20 === 0) seamArea(dim, there);
   if (tick % 5 === 0 && !job) olderGround(dim, there);
-  try { buildTick(dim); } catch (e) { warnOnce("mars-build", e); }
+  try { if (!rushRun(() => buildTick(dim))) buildTick(dim); } catch (e) { warnOnce("mars-build", e); }
   if (tick % 100 === 0) saveBuilt();
 }
 export function marsForget(id) { hover.delete(id); below.delete(id); }
@@ -317,4 +340,4 @@ export function initMars() {
   });
 }
 // test hook: forget everything in memory (the saved world properties stay)
-export function marsReset() { seam = undefined; vistaOn = undefined; regions.clear(); changed.clear(); queue = []; job = undefined; hover.clear(); }
+export function marsReset() { seam = undefined; vistaOn = undefined; patches.clear(); swept = false; regions.clear(); changed.clear(); queue = []; job = undefined; hover.clear(); }

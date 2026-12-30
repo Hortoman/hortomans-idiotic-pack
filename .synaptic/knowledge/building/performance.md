@@ -50,4 +50,11 @@ The world kept 20 of 20 and our scripts 5 to 6 ms a tick: **drawing gives way fi
 
 What an animal may cost before it is drawn: [bodies](mob-bodies.md).
 
+**Making land: the order and the pace (2.83.0, T43).** `rush.js`.
+- *The order* (`rank`): the piece under the feet, then by the distance of its nearest edge, and what lies where he looks counts as up to 45 % nearer. `tools/rush_sim.py`: he waits, then walks off somewhere near where he was looking. How far he gets before the ground ends, mean and worst tenth, blocks: rows 0 and 0; square blocks with a Hilbert curve (what the server tool Chunky recommends, for its disk) 121 and 12; square rings 191 and 72; nearest edge 200 and 92; **ours 258 and 116**. More than 60 % leaves too little behind him. A simulation, not the game.
+- *The pace.* The game stops a script after 3000 ms in one tick, not for being slow on average. While everybody in the world stands still and has agreed, a tick may work 220 ms (`BUDGET`), otherwise Mars does 200 commands a tick and the zoo what `system.runJob` allows. A step, a turn, a blow, digging or using something ends it at the next tick.
+- *The reach* while still: Mars ten chunks each way in place of five, the four lands 256 blocks in place of 96. Only loaded chunks can be filled, so two extra ticking areas hold what lies beyond, and in the zoo the next tile loads while this one is laid. All let go when he moves.
+- *Not touched:* animals and dioramas, 26 blocks in and 40 out. A new land maker uses `rank`, `rushNeed`, and `rushRun` or `rushJob`; nothing that spawns may.
+- How much faster on a phone: not measured. On Mars the gentle pace is already heavy, so the gain there may be small on a slow device; in the zoo it should be large.
+
 Related: [module map](module-map.md) · [testing](testing.md) · [Bedrock traps](bedrock-traps.md)

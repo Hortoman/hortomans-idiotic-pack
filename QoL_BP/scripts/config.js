@@ -57,6 +57,7 @@ const DEFAULTS = {
   // Shortcuts
   gestures: true,
   hudButton: true,    // the menu button at the top of the screen, see hud_buttons.js
+  rush: null,         // land is made in bursts while everybody stands still, see rush.js: null = not asked yet
   mapButton: true,    // the compass beside the minimap opens the Map page
   menuItem: null,     // the Pack Menu item in the bag: null = not chosen (off on phones, on elsewhere)
   jadeHud: true,      // top-center Jade-style entity inspector pill (avoids actionbar clashes)
@@ -105,6 +106,7 @@ export function getCfg(player) {
   if (typeof c.hudButton !== "boolean") c.hudButton = true;
   if (typeof c.mapButton !== "boolean") c.mapButton = true;
   if (typeof c.menuItem !== "boolean") c.menuItem = null;
+  if (typeof c.rush !== "boolean") c.rush = null;
   if (typeof c.jadeHud !== "boolean") c.jadeHud = true;
   if (typeof c.petWheel !== "boolean") c.petWheel = false;
   if (!(c.mapEntityStyle >= 0 && c.mapEntityStyle <= 2)) c.mapEntityStyle = 1;

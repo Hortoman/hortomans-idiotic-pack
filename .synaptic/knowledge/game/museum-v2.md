@@ -20,6 +20,7 @@ Proposals P42 and P43. **Built and released in 2.69.0 (2026-12-30), mock-tested,
 - Look at it without the game: `python3 tools/zoo_view.py OUTDIR` (four views), `python3 tools/zoo_map.py` (the map).
 
 ## Dioramas (T39, built 2026-12-30: the whole east wing, 11 scenes)
+- **Dioramas replace the exhibits, in every wing** (his words, 2026-12-30: "the dioramas are a replacement to the zoo exhibits"). The east wing is only the first one done; north, south and west still show the old live exhibits until T39 is finished. The living animals live in the safari below.
 His design: still models in action poses like the American Museum of Natural History, "a small scene and every age, mixed. A humanoid or another animal may join"; one wing first.
 - `make_stills.py` makes a second entity `qol:still_<mob>` for 20 mobs: same model and skins, no mind, no weight, cannot be hurt; its poses are moments of the mob's own moves frozen into numbers (58 poses).
 - `zoo_dioramas.js`: one entry per scene, in the visitor's terms (left to right, steps in from the glass). An exhibit whose title stands there shows the scene; its button still gives a tame living one. Another wing: write its scenes, add its animals to a safari room first, so that nobody is lost.
