@@ -19,6 +19,7 @@ His order (2026-12-30): check all generated structures (museum, zoo island, mart
   - Nest inside: a real colony (branching tunnels, fungus gardens, rubbish room, store of stolen things, larva rooms, queen), "but check alfaros notes on the megafauna biome intersctions to implement on his new ants, its been totally revised".
   - Zoo island: "The spirit of the museum layout and future proofing ideas are sacred to the zoo dimension, so are the amenities, any change must make sure nothing is broken or will conflict, an overhaul to the island in size and scope is due but the spirit of it has to be maintained from the current iteration which is functional enough."
   - Museum: dioramas (start with one wing), settle it into the land, richer decoration inside.
+- [x] T40.11 Anthill, version 3: on branch `hold/anthill-zoo-museum` (`tests/nest_test.mjs`, `nests_test.mjs`), [ants](../../knowledge/game/ants.md)
 - [ ] T40.7 Then anthill, zoo island, museum: look, ask, build, one at a time. **No release until all three are done** (his order above)
 
 ## Technique (sources read 2026-12-30)

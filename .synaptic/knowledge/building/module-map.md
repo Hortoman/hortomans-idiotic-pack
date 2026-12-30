@@ -150,6 +150,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | mars_flora.js | pure maths of the red weed and red forests |
 | mars_data.js | GENERATED heights, `make_mars_data.py` |
 | mars_complex.js | the temple on Mars: loot, places, which piece belongs to which chunk |
+| mound.js | what an anthill looks like outside, by biome; trail, black earth |
 | mars_forms.js | landforms of Mars: badlands, broken land, dunes, dry rivers and lakes |
 | mars_spots.js | where the towns of Mars stand, imports nothing |
 | mars_deep.js | the green underworld of Mars, its trees, the hollows in the lowlands |

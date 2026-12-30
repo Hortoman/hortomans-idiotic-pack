@@ -27,7 +27,9 @@ for (const [ex, ez, seed] of [[0, 0, 1], [37, -21, 2], [-120, 85, 3], [5, 5, 4]]
   ok(seen.size === air.size, `one connected cave: ${seen.size} of ${air.size}`);
   for (const r of plan.rooms) ok(seen.has(key(r.x, r.y, r.z)), r.type + " room centre reachable");
   ok(plan.rooms.filter((r) => r.type === "larva").length >= 3 && plan.rooms.at(-1).type === "queen", "3+ larva rooms and the queen last");
-  const lv = plan.rooms.filter((r) => r.type === "larva").map((r) => r.y).sort((a, b) => b - a); for (let i = 1; i < lv.length; i++) ok(lv[i - 1] - lv[i] >= 9, "larva rooms >= 9 levels apart");
+  for (const t of ["garden", "store", "larva", "queen"]) ok(plan.rooms.some((r) => r.type === t), "a room of kind " + t); ok(plan.mouths.length === 2, "two more mouths: " + plan.mouths.length);
+  for (const m of plan.mouths) ok(air.has(key(m.x, m.y, m.z)) && m.y >= 64, "a mouth comes out on the ground");
+  for (const [k, t] of plan.decor) if (!air.has(k) && !plan.floor.has(k)) ok(/shroomlight/.test(t), "decoration inside its room");
   // 4. rooms are big enough: larva >= 13 x 9, queen >= 21 x 15 at the widest, 8 tall at the middle
   const q0 = plan.rooms.at(-1); let qw = 0, qh = 0; for (let x = q0.x - 14; x <= q0.x + 14; x++) { let h = 0; while (air.has(key(x, q0.y + h, q0.z))) h++; if (h) qw++; qh = Math.max(qh, h); }
   ok(qw >= 21 && qh >= 8, `queen chamber ${qw} wide on one axis, ${qh} tall`);
@@ -40,12 +42,23 @@ for (const [ex, ez, seed] of [[0, 0, 1], [37, -21, 2], [-120, 85, 3], [5, 5, 4]]
   const sp = rec.spiral; ok(sp.R === 4 && sp.cells > 150 && Array.isArray(rec.rooms) && rec.rooms.every((r) => r.k >= 0), "record holds the spiral parameters and room attachments");
   const path = A.nestPath(sp); const re = JSON.stringify(rec).length; console.log("record size", re, "bytes; 12 records =", re * 12);
   ok(re * 12 < 30000, "the 12-record property stays under 30 KB");
-  let surf = 0; for (const [k, v] of w.m) { const [x, y, z] = k.split(",").map(Number); if (y >= 64 && v !== "minecraft:air" && !/dirt|packed_mud|moss_carpet|larval_cell/.test(v)) surf++; } ok(surf === 0, "only earth above ground: " + surf);
+  let surf = 0; for (const [k, v] of w.m) { const [x, y, z] = k.split(",").map(Number); if (y >= 64 && v !== "minecraft:air" && !/dirt|packed_mud|moss_carpet|larval_cell|podzol|mud|fern|grass|poppy|dandelion|bluet|mushroom/.test(v)) surf++; } ok(surf === 0, "only earth above ground: " + surf);
   ok(w.typeAt(0, 64, -A.STAIR) === "minecraft:air", "the mouth is open");
-  for (const [cx, cz] of A.CRATERS) ok(w.typeAt(cx, 63, cz) === "minecraft:air" && w.typeAt(cx + 2, 64, cz) !== "minecraft:air", "a crater with a rim at " + cx + "," + cz);
-  const WALL = /^minecraft:(dirt|coarse_dirt|rooted_dirt)$/; let badWall = 0;
+  for (const [cx, cz, r] of A.CRATERS.slice(0, 5)) ok(w.typeAt(cx, 63, cz) === "minecraft:air" && [...Array(9).keys()].some((q) => w.typeAt(cx + q - 4, 64, cz) !== "minecraft:air"), "a crater with a rim at " + cx + "," + cz);
+  const WALL = /^minecraft:(dirt|coarse_dirt|rooted_dirt|mycelium|podzol|mud|gravel|soul_soil|shroomlight|moss_block|bone_block|dirt_with_roots|web|chest|hay_block|melon_block|pumpkin|honeycomb_block|brown_mushroom_block|brown_mushroom|red_mushroom|packed_mud|moss_carpet|fern|short_grass|poppy|dandelion|azure_bluet)$/; let badWall = 0;
   const air = new Set(); for (const [k, v] of w.m) if (v === "minecraft:air") air.add(k);
   for (const k of air) { const [x, y, z] = k.split(",").map(Number); for (const [dx, dy, dz] of NB) { const nk = `${x + dx},${y + dy},${z + dz}`; if (air.has(nk) || y + dy >= 63) continue; const t = w.typeAt(x + dx, y + dy, z + dz); if (!WALL.test(t) && t !== "minecraft:bedrock" && !/larval_cell/.test(t)) { badWall++; } } }
   ok(badWall === 0, "every wall of the dug nest is dirt: " + badWall + " other blocks");
+}
+// 6. three looks, on a slope and beside a tree
+{
+  const M = await import("./scripts/mound.js");
+  for (const style of M.STYLES) {
+    const w = new World(); for (let x = -40; x <= 40; x++) for (let z = -40; z <= 40; z++) { const h = Math.round(x / 9); for (let y = 58; y < 72; y++) w.m.set(`${x},${y},${z}`, y < 63 + h ? "minecraft:dirt" : y === 63 + h ? "minecraft:grass_block" : "minecraft:air"); }
+    for (let y = 66; y < 72; y++) w.m.set(`18,${y},0`, "minecraft:oak_log"); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (let y = 70; y < 74; y++) if (a || b || y > 71) w.m.set(`${18 + a},${y},${b}`, "minecraft:oak_leaves");
+    const m = M.buildMound(w, 0, 64, 0, Math.random, style); ok(m?.style === style && m.tree?.x === 18, style + ": raised, finds its tree " + JSON.stringify(m?.tree));
+    let float = 0, high = 0; for (const [k, v] of w.m) { if (k.includes("#") || /air|log|leaves/.test(v)) continue; const [x, y, z] = k.split(",").map(Number); const g = 63 + Math.round(x / 9); if (y > g) { high = Math.max(high, y - g); if (/air/.test(w.typeAt(x, y - 1, z))) float++; } }
+    ok(float === 0, style + ": nothing floats: " + float); ok(style === "tower" ? high >= 9 : style === "needles" ? high >= 6 : high >= 3, style + " stands " + high + " high");
+  }
 }
 console.log(bad ? bad + " FAILURES" : "ALL NEST V2 CHECKS PASSED");

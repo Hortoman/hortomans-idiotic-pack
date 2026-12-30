@@ -32,3 +32,9 @@ const before = d.set.size; N.nestStep(); ok(d.set.size === before, "only once");
 N.forgetNests(); ok(N.loadNests()[k].s === 2, "remembered in the world");
 ok(antEvent.start(p, () => {}, { manual: true }) && antEvent.active(p), "the raid starts without any anthill");
 ok(msgs.some((m) => m.includes("raiding column")), "and says so");
+
+// the leaves: a living colony thins its tree and feeds a garden, a dying one lets it recover
+{ const n = N.loadNests()[k]; n.t = [n.x + 20, 64, n.z]; delete n.b; const leaves = new Set(); for (let a = -4; a <= 4; a++) for (let y = 66; y < 74; y++) for (let b = -4; b <= 4; b++) d.set.set(`${n.t[0] + a},${y},${n.t[2] + b}`, "minecraft:oak_leaves"); p.location = { x: n.x + 30, y: 64, z: n.z };
+  let ants = 9; d.getEntities = () => Array(ants).fill({}); const count = () => [...d.set.values()].filter((v) => v === "minecraft:oak_leaves").length, all = count(), shrooms = () => [...d.set.values()].filter((v) => /_mushroom$/.test(v)).length, s0 = shrooms();
+  for (let i = 0; i < 60; i++) N.forageStep(); ok(all - count() === N.TAKEN, `the tree is thinned by ${all - count()}, no more`); ok(shrooms() > s0, "and the fungus grows: " + (shrooms() - s0));
+  ants = 1; for (let i = 0; i < 60; i++) N.forageStep(); ok(count() === all, "with hardly an ant left the tree recovers"); world.gameRules = { mobGriefing: false }; ants = 9; N.forageStep(); ok(count() === all, "mob griefing off: hands off"); }
