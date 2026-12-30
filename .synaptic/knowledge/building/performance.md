@@ -39,7 +39,7 @@ The world kept 20 of 20 and our scripts 5 to 6 ms a tick: **drawing gives way fi
 
 **A new question** (another animal, another module) is a line in `stepsOf` of `zoo_lab.js` and a name in `LABELS`, there and in `make_zoo_lab.py`. A thing that is switched off for its row, like the map, is switched in memory and never saved.
 
-**What costs: the button *What Costs* of the hall.** Thirty copies of one made-up body (`make_cost_bodies.py`), and each row changes one thing: 2.5 times the faces, twice the boxes, five times the bones, paint with holes, a sheet of 1024 in place of 128, back faces not drawn. The row that drops most below PLAIN BODY names what to save first. Not run on a phone yet.
+**What costs: the button *What Costs* of the hall.** Thirty copies of one made-up body (`make_cost_bodies.py`), and each row changes one thing: 2.5 times the faces, twice the boxes, five times the bones, paint with holes, a sheet of 1024 in place of 128, back faces not drawn. The row that drops most below PLAIN BODY names what to save first. The big sheet asks what it costs to **draw** from one, not what all the sheets of the pack weigh in memory: a flat row there does not clear them. Once answered, take the seven bodies out: the big sheet alone is 4 MB unpacked. Not run on a phone yet.
 
 **Ways to spend less.** Counted on the files; what each gives on a phone is not measured yet.
 - *A plain body from afar* (`tools/light/far.py`). The render controller chooses the geometry with `query.distance_from_camera`: same bones, moves and sheet, only the boxes that show. Diprotodon 330 to 180 boxes from 14 blocks, ants 95 to 60 from 8 and 12. No picture is added. Run the tool again after a new body, new moves, `looks_to_zoo.py` or `make_ants.py`. On a new animal, look at it from three sides: a chain of boxes (sting, feeler, leg) must keep every link, and left and right lose the same boxes.
@@ -48,7 +48,7 @@ The world kept 20 of 20 and our scripts 5 to 6 ms a tick: **drawing gives way fi
 - *`scan_interval`* on every search for a target: 20 for the ants. The megafauna search for nothing, so there it saves nothing.
 - *Moves without spare keys* (`tools/light/tidy.py`, after `looks_to_zoo.py`). The Therizinosaurus had a key every twentieth of a second: 584 to 206 KB, no joint off by more than .014 blocks. It also closes the moves that jumped when they repeat, and lets the kings blink while they walk. The engine of the seven already thins its own.
 - *Faces nobody can see* (`tools/light/unseen.py` counts them): 24 of 871 on the Diprotodon. Not worth cutting.
-- *Faces whose loss hardly shows, empty sheets, bones nobody moves* (`tools/light/lean.py`): 40 % of the faces for under 1 % of outline; 67 MB of sheets become 46 without a pixel changed. How, and what did not work: [more detail for less](lean-bodies.md).
+- *Faces whose loss hardly shows, empty sheets, bones nobody moves* (`tools/light/lean.py`): 40 % of the faces for under 1 % of outline; the sheets of 56 animals go from 67 to 46 MB without a pixel changed. How, and what did not work: [more detail for less](lean-bodies.md).
 
 What an animal may cost before it is drawn: [bodies](mob-bodies.md).
 

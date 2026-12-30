@@ -24,7 +24,7 @@ The first two are kept in [`tools/light/models`](../../../tools/light/models), b
 
 - **The look is good and the body heavy** (Baryonyx, Therizinosaurus): lighten it, minutes. `python3 tools/light/lean.py <animal> --faces 1300 --hold jaw,mouth,eye --care head,jaw,claw=4 --out DIR`. The accepted files are not touched.
 - **The look is old** (one texel a unit, bristles of boxes): draw it anew. Lightening alone saves as much but leaves the old look.
-- **Neither now:** only pack the sheet (same command, without `--faces`). Over 56 animals 67 MB become 46 and not one pixel changes.
+- **Neither now:** only pack the sheet (same command, without `--faces`). Of 57 animals, 56 shrink, 67 MB to 46, and not one pixel changes; the Thylacoleo is already tight and would grow by .08.
 
 ## A new body of single plates
 
@@ -34,7 +34,7 @@ Example to copy: [`solifuge.py`](../../../tools/remodel/mobs/solifuge.py). Expor
 2. **Hair, bristles, teeth, claws and fringes are cut plates** (`sheet_`, `bristles`): one plate through the axis carries a whole row on both edges. 335 boxes with 2,010 faces became 84 plates with 84. The material must be `entity_alphatest`, which draws both sides.
 3. **The plate goes through the corners of the limb,** not through the middle of its sides: there the roots show as slits. Thick at the root, dark to pale, fewer and unbroken: thin ones become dotted lines.
 4. **No plate may cross what names the animal.** Bristles of the feeler lay over the jaws like stitches; the renderer said whose they were. Measure the trait: jaws 18 % of the front view before, 24 % after.
-5. **Only the joints that a clip or a script names are bones.** Everything else is a turned box in its parent (`fold`): no corner moved by .001 units in any clip. Bones with a locator stay; those named by a script, a look-at or `part_visibility` go in `--keep`.
+5. **Only the joints that a clip or a script names are bones.** Everything else is a turned box in its parent (`fold`): no corner moved by .001 units in any clip, and nothing in the pack names the 44 that went. Bones with a locator stay; those named by a script, a look-at or `part_visibility` go in `--keep`.
 6. **Ramps stretch the colour:** compare the finished animal with today's coat, not the hex values.
 7. Look at it after every round, front, side, above and in the walk. A limb wider than the old one gets pierced by its neighbour's knee.
 
@@ -47,7 +47,7 @@ Example to copy: [`solifuge.py`](../../../tools/remodel/mobs/solifuge.py). Expor
 
 ## Tried, and not worth it
 
-- **Shadow baked into the paint** by rays: 2 steps of 255, hardly seen, at any distance. Shade painted by hand on the part does more.
+- **Shadow baked into the paint** by rays: 2 steps of 255, hardly seen, at any distance. Shade painted by hand on the part does more. Off by default in `lean_export.py`; the kept solifuge was made with `--shade .55`.
 - **Coats by tint** in place of a sheet each: one multiplier a coat leaves the solifuge 12 to 17 steps of 255 off, because jaws and body change differently. Only for coats that differ by one hue. Whether the game multiplies at all was only read, not tried.
 - **Several animals in one sheet:** .38 MB against .39 when each is packed. Packing gives it all, sharing nothing.
 - **Left and right with the same paint** saves 35 % on a body drawn so from the start, 9 to 12 % on a finished one.

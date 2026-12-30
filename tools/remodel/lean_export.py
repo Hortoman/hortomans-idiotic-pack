@@ -1,5 +1,5 @@
 """Writes a mob of mobs/ as light Bedrock files: every look on one layout, no hidden face, few bones, shadow in the paint, left and right sharing it. Nothing goes into the pack.
-    python3 tools/remodel/lean_export.py solifuge --out DIR [--faces 900] [--shade .55]
+    python3 tools/remodel/lean_export.py solifuge --out DIR [--faces 900] [--shade .55]    shade: shadow baked into the paint, off because it is hardly seen; the solifuge kept in tools/light/models has it
 The kit draws, tools/light/lean.py does the rest. Needs numpy, pillow and scipy."""
 import argparse, sys
 from pathlib import Path
@@ -24,7 +24,7 @@ def raw(mob):
     d = next(g for g in load(files()[client(q.OLD)["geometry"]["default"]])["minecraft:geometry"])["description"]
     return {"g": {"description": {**d, "texture_width": 1024, "texture_height": sheets[0].shape[0]}, "bones": geo}, "ims": sheets, "clips": lean.of(q.OLD)[0]["clips"]}, [Path(p).stem for p in client(q.OLD)["textures"].values()]
 if __name__ == "__main__":
-    q = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); q.add_argument("mob"); q.add_argument("--out", required=True); q.add_argument("--faces", type=int); q.add_argument("--shade", type=float, default=.55); q.add_argument("--care", default="head,jaw,fang"); o = q.parse_args()
+    q = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); q.add_argument("mob"); q.add_argument("--out", required=True); q.add_argument("--faces", type=int); q.add_argument("--shade", type=float, default=0); q.add_argument("--care", default="head,jaw,fang"); o = q.parse_args()
     a, coats = raw(o.mob); print("drawn", lean.count(a)); lean.fold(a); print("folded", lean.count(a)["bones"], "bones")
     if o.shade: lean.shade(a, o.shade)
     lean.spare(a, o.faces or 0, tuple(o.care.split(",")), hold=None, free=not o.faces); lean.pack(a); print("is   ", lean.count(a)); lean.save(a, f"{o.mob}_lean", [f"{c}_lean" for c in coats], o.out, f"qol_{o.mob}_lean")
