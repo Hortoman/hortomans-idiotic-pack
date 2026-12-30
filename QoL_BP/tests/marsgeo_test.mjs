@@ -77,23 +77,13 @@ for (const [k, id] of world) { if (id === "moss_block") moss++; if (id !== "wate
 ok(water > 100 && moss > 100 && !leaks, "tube has water and moss and does not leak (" + water + " water, " + leaks + " leaks)");
 ok(tubeMost < 1500, "tube chunks: most " + tubeMost + " commands");
 console.log("      nearest tube to the landing: x", found.x, "y", found.y, "z", found.z, "distance", Math.round(bestD));
-// the complex: walk from the abduction cell
-const pad = { x: Math.floor(G.LANDING.x), z: Math.floor(G.LANDING.z) }, groundAt = (dx, dz) => G.heightIn(pad.x + dx + 0.5 - G.X0, pad.z + dz + 0.5 - G.Z0);
-const cells = new Map();
-for (let cx = (pad.x - 56) >> 4; cx <= (pad.x + 56) >> 4; cx++) for (let cz = (pad.z - 24) >> 4; cz <= (pad.z + 168) >> 4; cz++) {
-  const x0 = cx * 16, z0 = cz * 16, c = G.chunkBoxes(cx, cz, (a, b) => C.boxesFor(a, b, pad, groundAt), C.deepFor(x0, z0, pad)); maxBoxes = Math.max(maxBoxes, c.boxes.length);
-  for (const [x1, y1, z1, x2, y2, z2, id] of c.boxes) for (let x = x1; x <= x2; x++) for (let y = y1; y <= y2; y++) for (let z = z1; z <= z2; z++) { const k = (x - pad.x) + "," + y + "," + (z - pad.z); if (id === "air") cells.delete(k); else cells.set(k, id); }
-}
-const pass = (x, y, z) => { const b = cells.get(x + "," + y + "," + z); return !b || ["rail", "red_carpet", "soul_lantern", "gravel", "candle"].includes(b); };
-const stand = (x, y, z) => { const u = cells.get(x + "," + (y - 1) + "," + z); return pass(x, y, z) && pass(x, y + 1, z) && !!u && !["iron_bars", "oak_fence", "rail", "soul_lantern"].includes(u); };
-const start = [C.CELL.dx, C.CELL.y, C.CELL.dz], seen = new Set([start.join()]), q = [start];
-for (let n = 0; n < q.length; n++) { const [x, y, z] = q[n]; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let dy = 2; dy >= -3; dy--) { const t = [x + dx, y + dy, z + dz], k = t.join(); if (seen.has(k) || t[0] < -45 || t[0] > 40 || t[2] < -16 || t[2] > 158 || !stand(...t)) continue; if (dy > 0 && !(pass(x, y + 2, z) && (dy < 2 || pass(x, y + 3, z)))) continue; if (dy < 0 && !pass(t[0], y + 1, t[2])) continue; seen.add(k); q.push(t); } }
-const near = (x, y, z, r) => q.some(([a, b, c]) => Math.abs(a - x) <= r && Math.abs(c - z) <= r && Math.abs(b - y) <= 1);
-ok(stand(...start) && near(0, G.LAND_Y + 1, 0, 3), "from the abduction cell you can walk out to the pad");
-const lost = C.chests.filter((c) => !near(c.dx, c.y === 83 + C.DY ? c.y + 1 : c.y, c.dz, 3));
-ok(!lost.length, "every chest can be reached (" + C.chests.length + ") " + lost.map((c) => c.loot).join());
-const { SITES } = { SITES: { stairs: [-2, 22, 185], hall: [-1, 29, 100], cell: [C.CELL.dx, C.CELL.dz, 100], pharaoh: [10, 27, 84], mines: [1, 118, 100] } };
-for (const [k, [x, z, y]] of Object.entries(SITES)) ok(pass(x, y + C.DY, z) && pass(x, y + C.DY + 1, z) && cells.has(x + "," + (y + C.DY - 1) + "," + z), "jump " + k + " lands in free space on a floor");
+// the temple: built by mars_tomb.py, which proves the walks; here only that it stands on this map
+const pad = { x: Math.floor(G.LANDING.x), z: Math.floor(G.LANDING.z) };
+for (const [cx, cz] of C.chunksOf(pad)) { const c = G.chunkBoxes(cx, cz); maxBoxes = Math.max(maxBoxes, c.boxes.length); }
+const from = G.heightIn(pad.x + C.PLACES.stairs[0] + 0.5 - G.X0, pad.z + C.PLACES.stairs[2] + 0.5 - G.Z0);
+ok(from === C.PLACES.stairs[1], `the gorge begins at the surface the temple was made for (${from})`);
+ok(C.chunksOf(pad).every(([x, z]) => { const p = C.pieceAt(x, z, pad); return p && p.x === x * 16 && p.y > 0; }) && !C.pieceAt(0, 0, pad), "every piece of the temple has its chunk");
+ok(C.chests.every((c) => C.LOOT[c.loot]) && [...C.chests, ...C.spawns].every((c) => C.pieceAt(Math.floor((pad.x + c.dx) / 16), Math.floor((pad.z + c.dz) / 16), pad)), "every chest has loot, and it and every alien stand in a chunk of the temple");
 console.log("      most fill commands per chunk:", maxBoxes, " slowest ground chunk (ms, node):", maxMs);
 ok(maxBoxes < 1500, "commands per chunk reasonable");
 process.exit(fails ? 1 : 0);

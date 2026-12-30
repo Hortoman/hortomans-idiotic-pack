@@ -77,6 +77,13 @@ def block(name, **states):
 
 ROLE_RC = {"c": (1, 1), "n": (0, 1), "s": (2, 1), "w": (1, 0), "e": (1, 2), "nw": (0, 0), "ne": (0, 2), "sw": (2, 0), "se": (2, 2)}   # the nine pieces, (row, col); the same table is TOWER_ROLES in scripts/babel.js
 
+def structure(ids, blocks):
+    """ids: [x, y, z] of int32 indexes into `blocks` (-1 = leave the world as it is) -> .mcstructure bytes"""
+    sx, sy, sz = ids.shape; n = ids.size; head = struct.pack("<bi", INT, n); void = b"\xff" * (4 * n)
+    palette = lst(COMP, [comp({"name": string(b["name"]), "states": comp(b["states"]), "version": i32(BLOCK_VERSION)}) for b in blocks])
+    return nbt_file({"format_version": i32(1), "size": lst(INT, [i32(v) for v in (sx, sy, sz)]), "structure_world_origin": lst(INT, [i32(0)] * 3),
+        "structure": comp({"block_indices": T(LIST, struct.pack("<bi", LIST, 2) + _payload(T(LIST, head + ids.astype("<i4").tobytes(order="C"))) + _payload(T(LIST, head + void))), "entities": lst(COMP, []), "palette": comp({"default": comp({"block_palette": palette, "block_position_data": comp({})})})})})
+
 # ---------------- worldgen JSON ----------------
 FV = "1.21.20"
 def biome(tag): return [{"test": "has_biome_tag", "operator": "==", "value": tag}]
@@ -111,6 +118,8 @@ def build():
     js("worldgen/structures/babel.json", structure_json("qol:babel", "qol:babel_c", WORLD))
     js("worldgen/structure_sets/babel.json", set_json("qol:babel_set", "qol:babel", 20261906))
     babel_tower.emit()
+    import mars_tomb
+    mars_tomb.emit()
 
 # ---------------- self-test ----------------
 def check_structure(path, expect_size):

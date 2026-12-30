@@ -15,7 +15,7 @@ def notes(v):
 def files():
     """what git knows of the two packs and the game opens, and the structures, which are too big for git"""
     made = sorted((ROOT / "QoL_BP" / "structures").rglob("*.mcstructure"))
-    if len(made) != 9: sys.exit(f"{len(made)} of 9 Babel structures: run babel_gen.py first")
+    if sum(f.name.startswith("babel_") for f in made) != 9 or not any(f.name.startswith("tomb_") for f in made): sys.exit(f"{len(made)} structures, not all of Babel and the temple: run babel_gen.py first")
     known = subprocess.run(["git", "ls-files", "-z", "QoL_BP", "QoL_RP"], cwd=ROOT, capture_output=True, check=True).stdout.decode().split("\0"); return [n for n in known if n and played(n)] + [str(p.relative_to(ROOT)) for p in made]
 if __name__ == "__main__":
     v = version(); text = notes(v); OUT.mkdir(exist_ok=True)
