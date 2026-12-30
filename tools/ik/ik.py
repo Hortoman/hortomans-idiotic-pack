@@ -6,6 +6,7 @@
     P.aim(name, direction, front)   P.turn(name, R)   P.blend((names), R)     point a bone; turn it on its parent; share one turn along a neck
     curl(...)   grip(...)                                         fingers: joint by joint; closing until they touch
     Gait(...)                                                     who is on the ground when, and where. The feet command: they do not slide
+    Steps(...)                                                    the same for a walk that is never twice alike: skips, stumbles, a hand that stays up
     Strands(...)                                                  what hangs: guts, chains, hair. Weight, lag and a memory of its shape
     slides(...)                                                   the check: how far planted feet move, how far targets were missed"""
 import math
@@ -129,6 +130,15 @@ class Gait:
     def load(s, name, u):
         """how much weight it carries: rises after it lands, gone before it leaves"""
         _, down, x = s.foot(name, u); return math.sin(math.pi * min(1, max(0, x))) ** .6 if down else 0.0
+class Steps:
+    """a walk that changes its mind: every footfall written down, (lands, leaves, where, how high it was carried there), in seconds and in units from the body when it lands. One speed of the ground, so nothing slides; `loop` seconds later it all begins again"""
+    def __init__(s, speed, loop, **limbs): s.speed, s.loop, s.limbs = speed, loop, {k: sorted((a, b, V(*p), h) for a, b, p, h in v) for k, v in limbs.items()}
+    def foot(s, name, t):
+        """(where, down?, 0..1 inside its phase, seconds this swing takes)"""
+        F = s.limbs[name]; t %= s.loop; F = [(a + k * s.loop, b + k * s.loop, p, h) for k in (-1, 0, 1) for a, b, p, h in F]; i = max(j for j, f in enumerate(F) if f[0] <= t + 1e-9); a, b, p, _ = F[i]
+        if t < b: return p + V(0, 0, s.speed * (t - a)), True, (t - a) / (b - a), 0.0
+        a1, _, p1, h = F[i + 1]; w = (t - b) / (a1 - b); e = w * w * (3 - 2 * w); p0 = p + V(0, 0, s.speed * (b - a)); return p0 * (1 - e) + p1 * e + V(0, h * math.sin(math.pi * w) ** .8, 0), False, w, a1 - b
+    def load(s, name, t): _, down, x, _ = s.foot(name, t); return math.sin(math.pi * min(1, max(0, x))) ** .6 if down else 0.0
 def periodic(keys, n):
     """a smooth closed curve through (u, value)"""
     k = sorted(keys); u = [a for a, _ in k] + [k[0][0] + 1]; v = [np.atleast_1d(np.array(b, float)) for _, b in k]; v.append(v[0]); c = CubicSpline(u, np.array(v), bc_type="periodic"); return [c(k[0][0] + ((i / n - k[0][0]) % 1)) for i in range(n)]

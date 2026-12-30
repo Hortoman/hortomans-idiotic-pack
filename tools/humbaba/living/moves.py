@@ -1,7 +1,9 @@
 """Humbaba's moves, asked of his skeleton through ../../ik. python3 moves.py -> pictures/ and models/
-four()   the knuckle-walk on four, broken: long right arm like a crutch, the left one with an elbow too many comes late, takes little weight and, every second stride, gives way
+walk()   the walk he uses: two strides on four, three skips on three, and back, as apes do
+maul()   the grab, after the Blood-starved Beast
+four()   the first study: the knuckle-walk on four, broken: long right arm like a crutch, the left one with an elbow too many comes late, takes little weight and, every second stride, gives way
 three()  the same beast on three: the left hand is busy, the right arm vaults the body over itself, the legs hop after it, one of them dragged
-seize()  the hand finds a man, closes until every finger touches, lifts him to the eyes
+seize()  a study of one hand: it finds a man, closes until every finger touches, lifts him to the eyes
 hands()  what the fingers can say"""
 import sys, math
 from flesh import *
@@ -12,14 +14,15 @@ FINGERS = {  # (knuckle, middle, end) of the four fingers from -x to +x; fan; th
     "rest": ([(12, 18, 9), (9, 20, 9), (13, 22, 10), (18, 27, 12)], (-7, -2, 3, 8), (8, 12, 10)), "splay": ([(-24, 10, 6)] * 4, (-20, -7, 7, 20), (-14, 0, -6)), "hook": ([(-16, 80, 54)] * 4, (-10, -3, 4, 11), (18, 24, 34)),
     "fist": ([(80, 102, 62)] * 4, (0, 0, 0, 0), (74, 38, 44)), "knuckles": ([(-26, 98, 60)] * 4, (-5, -1, 2, 5), (24, 22, 24)), "limp": ([(34, 30, 16), (40, 36, 18), (38, 40, 20), (30, 34, 18)], (-3, -1, 1, 3), (20, 16, 14)), "claw": ([(4, 46, 34)] * 4, (-13, -4, 5, 14), (14, 22, 30))}
 def mixh(a, b, t): f = lambda x, y: np.array(x, float) * (1 - t) + np.array(y, float) * t; return tuple(f(x, y) for x, y in zip(a if not isinstance(a, str) else FINGERS[a], b if not isinstance(b, str) else FINGERS[b]))
-def ripple(h_, u, amp=14, lag=.12): """the fingers one after the other: what makes a hand look alive"""; f, sp, th = h_; f = np.array(f, float); return np.array([[a + amp * k * math.sin(2 * math.pi * (u - i * lag)) for a, k in zip(x, (.6, 1, .7))] for i, x in enumerate(f)]), sp, th
+def ripple(h_, u, amp=14, lag=.12): """the fingers one after the other: what makes a hand look alive"""; f, sp, th = FINGERS[h_] if isinstance(h_, str) else h_; f = np.array(f, float); return np.array([[a + amp * k * math.sin(2 * math.pi * (u - i * lag)) for a, k in zip(x, (.6, 1, .7))] for i, x in enumerate(f)]), sp, th
 class Humbaba:
     def __init__(s, paint=True):
         s.S, s.B = build(paint); s.J = {"R": ("upperR", "foreR"), "L": ("upperL", "midL", "foreL")}; S = s.S; s.hand0 = {n: np.stack((np.cross(s.B.hands[n].back, s.B.hands[n].along), s.B.hands[n].along, s.B.hands[n].back), 1) for n in "RL"}; s.meta0 = {n: S["shin" + n]["tail"] - S["meta" + n]["tail"] for n in "RL"}; s.pole = {n: unit(S["thigh" + n]["tail"] - (S["thigh" + n]["head"] + S["shin" + n]["tail"]) / 2) for n in "RL"}
         s.knuckle = {n: s.reach_of(n) for n in "RL"}
-    def body(s, at=(0, 0, 0), hips=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), jaw=0, clav=((0, 0, 0), (0, 0, 0))):
+    def body(s, at=(0, 0, 0), hips=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), jaw=0, clav=((0, 0, 0), (0, 0, 0)), split=None):
         """turns in degrees (nod back +, look to +x -, lean); hips and head in the world, spine and chest on what carries them"""
         T = lambda a: ry(a[1]) @ rx(a[0]) @ rz(a[2]); P = Pose(s.S); P.root("hips", T(hips), s.S["hips"]["head"] + at); P.turn("spine", T(spine)); P.turn("chest", T(chest)); P.blend(("neck1", "neck2", "head"), T(head)); P.turn("jaw", TILT @ rx(-jaw) @ TILT.T)
+        sp = max(0.0, (jaw - 6) * .5) if split is None else split; [P.turn("jaw" + n, TILT @ ry(-k * sp) @ rz(k * sp * .35) @ TILT.T) for n, k in (("R", -1), ("L", 1))]
         for n, a in zip("RL", clav): P.turn("clav" + n, T(a))
         return P
     def eyes(s, P, at, lids=0.0):
@@ -81,6 +84,43 @@ def three(M, n=N3, held=None):
         c = P.at("chest", wrong((5.5, 38, -7.5))); jig = V(.5 * math.sin(4 * math.pi * u), .8 * math.sin(4 * math.pi * u + 1), 0); C = P.R["chest"]; w = c + C @ V(5.5, -3.0, -8.5) + jig; M.arm(P, "L", w, (C @ V(-.80, .34, .16), C @ V(-.2, -.25, -1)), ripple(mixh("claw", "limp", .35), 2 * u, 15), (.8, -.2, .3))              # the free hand, held to the breast, never still
         M.eyes(P, (-6, 26, -90), .3 - .6 * vault); poses.append(P)
     return M.finish(poses), g, STRIDE3
+# ---- the walk he uses: four, then three, then four again, as apes do
+SPEED, LOOP = 20.0, 7.3
+def steps():
+    R, L, fR, fL = (-14.5, 0), (13.5, 0), (-8, 1.9), (7.5, 1.9); at = lambda k, z: (k[0], k[1], z)
+    return Steps(SPEED, LOOP,
+        footL=[(0, .96, at(fL, 5), 5), (1.70, 2.64, at(fL, 5), 5.5), (3.08, 3.56, at(fL, 9), 4), (4.02, 4.56, at(fL, 6), 10), (5.30, 5.86, at(fL, 5), 12), (6.56, 7.04, at(fL, 7), 10)],
+        footR=[(.86, 1.70, at(fR, 8), 5), (2.56, 3.42, at(fR, 8), 4), (4.16, 4.62, at(fR, 10), 9), (5.46, 5.90, at(fR, 9.5), 10), (6.76, 7.42, at(fR, 9), 8)],
+        handR=[(.34, 1.42, at(R, -31), 9), (2.04, 3.06, at(R, -31), 9), (3.46, 4.16, at(R, -30), 12), (4.74, 5.42, at(R, -32), 15), (6.02, 6.72, at(R, -31), 13)],
+        handL=[(1.34, 1.94, at(L, -24), 9), (3.02, 3.46, at(L, -23), 8), (6.98, 7.20, at(L, -18), 9)])          # on three from 3.5 to 7: the left hand stays up. It touches once, too early, before it dares
+def walk(M, fps=20):
+    g, n = steps(), round(LOOP * fps); T = np.arange(n) / fps; W = {k: smoothed([g.load(k, t) for t in T], 1.6) for k in g.limbs}; ev = lambda c, w: bump((T - c + LOOP / 2) % LOOP - LOOP / 2, 0, w); three_ = np.clip((T - 3.5) / .35, 0, 1) * np.clip((7.0 - T) / .3, 0, 1); three_ = smoothed(three_, 2); F, B = W["handR"] + W["handL"], W["footR"] + W["footL"]
+    slip = ev(1.62, .17); vault = ev(3.92, .20) + 1.15 * ev(5.14, .22) + ev(6.46, .20); drop = ev(4.42, .15) + ev(5.72, .16) + ev(7.02, .15); b = {"x": -3.4 * W["handR"] + 2.6 * W["handL"] + 1.6 * (W["footL"] - W["footR"]), "y": -5.0 + 1.6 * W["handR"] - 2.0 * W["handL"] - 4.0 * slip + 6.5 * vault - 1.6 * drop, "z": 7 + 3.2 * vault - 2.0 * drop, "nod": -30 + 2.5 * W["handR"] - 4 * W["handL"] - 4.5 * slip - 11 * vault + 9 * drop, "yaw": 7 * np.sin(2 * np.pi * (T / 1.7 + .08)) * (1 - three_) - 11 * three_ * np.cos(2 * np.pi * (T - 3.5) / 1.27), "roll": 5 * (W["footR"] - W["footL"]) * (1 - .5 * three_) + 4 * vault, "tw": 9 * (W["handR"] - .5) * (1 - three_) - 9 * W["handL"] - 9 * slip}
+    b = {k: smoothed(v, 1.8) for k, v in b.items()}; late = {k: np.roll(v, 3) for k, v in b.items()}
+    look = through([(0, (0, 0)), (17, (0, 0)), (21, (-20, 9)), (39, (-18, 8)), (43, (6, -5)), (60, (5, -4)), (74, (4, 0)), (78, (22, -10)), (96, (20, -10)), (100, (-4, 3)), (126, (-3, 2)), (131, (0, 0)), (n, (0, 0))], n + 1)      # he looks somewhere, holds it, looks elsewhere
+    tic = ev(2.42, .045) - .8 * ev(2.53, .04) + .7 * ev(4.93, .04); poses = []
+    for i, t in enumerate(T):
+        q = {k: float(v[i]) for k, v in b.items()}; l = {k: float(v[i]) for k, v in late.items()}; th, sl, va = float(three_[i]), float(slip[i]), float(vault[i]); ly, lr = look[i]
+        P = M.body((q["x"], q["y"], q["z"]), (q["nod"], q["yaw"], q["roll"]), (-4 - 3 * sl + 5 * va, -q["yaw"] * .4, -q["roll"] * .4), (-3 + 4 * va, -q["tw"] * .7 - q["yaw"] * .3 * th, -q["roll"] * .4 - q["tw"] * .35), (8 + (l["y"] + 5.0) * 1.2 + 12 * sl, l["yaw"] * .35 + ly + 22 * tic[i], -4 + lr - l["tw"] * .4 + 26 * tic[i]), 5 + 3 * math.sin(2 * math.pi * t / 1.46) + 20 * sl + 11 * va + 8 * abs(tic[i]), ((0, 0, 8 * W["handR"][i] - 4 + 5 * va), (0, 8 * th, 6 - 10 * sl - 8 * th)))
+        for n_ in "RL":
+            p, down, x, d = g.foot("foot" + n_, t); drag = .55 if n_ == "R" else 0; yw = 12 if n_ == "R" else -13
+            if down: M.leg(P, n_, p, 34 * ease(x, .6, 1), yw, 8 - 15 * x)
+            else: M.leg(P, n_, p, 34 * (1 - ease(x, 0, .5)) + 17 * math.sin(math.pi * x) * (1 - drag) + 18 * drag * (1 - ease(x, .5, .95)), yw, -7 + 15 * x)
+        p, down, x, _ = g.foot("handR", t); k = 0 if down else ease(x, 0, .4) * (1 - ease(x, .62, .95)); M.planted(P, "R", p, -22 + 48 * x if down else 26 - 48 * ease(x, .35, 1) + 36 * k, mixh("knuckles", mixh("rest", "claw", th), k), yaw=7)
+        p, down, x, d = g.foot("handL", t)                                              # the left one: on the ground, on its way, or held up and busy
+        k = 0 if down else ease(x, 0, .4) * (1 - ease(x, .62, .95)); up = 0.0 if down or d < 2 else ease(x * d, .05, .45) * (1 - ease(x * d, d - .42, d - .02)); Q = ry(-26 + 18 * k) @ rx(-(-20 + 44 * x if down else 24 - 44 * ease(x, .35, 1) + 40 * k)); al, bk = Q @ V(0, -1, 0), Q @ V(0, 0, -1); R = np.stack((np.cross(bk, al), al, bk), 1) @ M.hand0["L"].T; w = p + (0, .95 * HS * .75, 0) - R @ M.knuckle["L"]
+        if up > 0:
+            C = P.R["chest"]; reach = ev(5.45, .22)[i]; j = V(.6 * math.sin(9 * t), .9 * math.sin(7 * t + 1), .5 * math.sin(11 * t)); hold = P.at("chest", wrong((5.5, 38, -7.5))) + C @ V(6.0 + 2 * reach, -3.0 + 7 * reach, -8.5 - 7 * reach) + j; al2, bk2 = C @ V(-.80 + .5 * reach, .34 + .5 * reach, .16 - .9 * reach), C @ V(-.2, -.25 + .9 * reach, -1 + .6 * reach); w = w * (1 - up) + hold * up; al, bk = unit(al * (1 - up) + unit(al2) * up), unit(bk * (1 - up) + unit(bk2) * up)
+        f = mixh(mixh("knuckles", "limp", k), ripple(mixh("claw", "splay", float(ev(5.45, .22)[i])), t * 1.55, 16), up); M.arm(P, "L", w, (al, bk), f, unit(V(.7, .3, .5) * (1 - up) + V(.8, -.2, .3) * up)); M.eyes(P, (ly * -1.2, 23, -90), .25 - .9 * sl - .5 * va); poses.append(P)
+    return M.finish(poses), g
+def report_steps(M, F, g, fps=20):
+    mid = lambda n: (lambda P: np.mean([(P.H[f[1]] + P.tail(f[1])) / 2 for f in M.B.hands[n].fingers[1:3]], 0)); toe = lambda n: (lambda P: P.at("foot" + n, M.S["foot" + n]["head"] + (0, -1.4, -5.0))); w = 0
+    for a in g.limbs:
+        at = (mid if a[:4] == "hand" else toe)(a[-1])
+        for i in range(len(F) - 1):
+            x, y = g.foot(a, i / fps), g.foot(a, (i + 1) / fps)
+            if x[1] and y[1] and y[2] > x[2]: w = max(w, float(np.linalg.norm(at(F[i + 1]) - at(F[i]) - V(0, 0, g.speed / fps))))
+    print("walk: worst slip", round(w, 3), "| worst target missed by", round(max(max(p.miss.values()) for p in F), 2))
 # ---- a man, 1.8 blocks to his 6
 def man():
     B = Body(); S = Skeleton(); S.add("man", None, (0, 9, 0), (0, 18, 0)); sh, tr, sk = [mat(lambda q, R=R: shade(R, .5 + (smooth(q.P, .8, 3) - .5) * .35 + .12 * q.N[..., 1]), 3) for R in (hexs("1c5a66", "2b8a93", "45b0b4"), hexs("26275c", "383b86", "5054a8"), hexs("7c5238", "b07c5a", "cf9d78"))]; hair_ = mat(lambda q: shade(hexs("20130c", "3a2416", "553722"), .5 + (smooth(q.P, .7, 4) - .5)), 3)
@@ -106,6 +146,67 @@ def seize(M, Mn, n=96):
         Q = Pose(Sm); Q.root("man", R, H_ + R @ V(0, 9, 0)); kick = ease(t, .5, .6) * 26; Q.turn("legA", rx(kick * math.sin(t * 52))); Q.turn("legB", rx(-kick * math.sin(t * 52 + .5))); Q.turn("skull", rx((14 if t < .5 else 26) * ease(t, .15, .4)) @ ry(kick * .8 * math.sin(t * 46))); men.append(Q)
         M.eyes(P, H_ + R @ V(0, 17, 0), -.7 * bump(np.array(t), .12, .05) + .55 * ease(t, .7, .8) - .9 * bump(np.array(t), .86, .05)); poses.append(P)
     return M.finish(poses, False), men
+class Blood:
+    """drops with weight: thrown at a moment, gone when they reach the ground"""
+    def __init__(s, n=90): s.B, s.n = Body(), n; paint = mat(lambda q: shade(hexs("3a0407", "6a0a0e", "9a1618"), .5 + (smooth(q.P, .5, 3) - .5)), 3); s.d = []; [s.B.loft(f"d{i}", [(0, -.5 - .5 * (i % 3 == 0), 0), (0, .5, 0)], .5 + .5 * (i % 4 == 0), paint, None, 4, (0, 0, -1), solid=False) for i in range(n)]; s.B.paint(); s.k = 0
+    def burst(s, t, p, way, n, force=26, seed=0):
+        g = np.random.default_rng(seed + int(t * 100))
+        for _ in range(n): s.d.append((s.k % s.n, t, np.array(p) + g.normal(size=3) * .6, unit(np.array(way, float) + g.normal(size=3) * .55) * force * g.uniform(.4, 1.1))); s.k += 1
+    def at(s, t):
+        o = {f"d{i}": (np.eye(3) * 1e-6, np.array((0, -500, 0.))) for i in range(s.n)}
+        for i, t0, p, v in s.d:
+            a = t - t0
+            if 0 <= a < 1.6:
+                x = p + v * a + V(0, -45 * a * a, 0); u = v + V(0, -90 * a, 0)
+                if x[1] < .15: x = np.array((x[0], .15, x[2])); o[f"d{i}"] = (np.diag((1.5, .15, 1.5)), x)
+                else: o[f"d{i}"] = (frame(u, V(0, 0, -1)), x)
+        return o
+def maul(M, Mn, fps=20):
+    """the grab, after the Blood-starved Beast: a breath with no movement, up on the hind legs, arms thrown out at the height of a man, the lunge, the clap; then bite on bite, a shake, and the rest thrown away"""
+    Sm, Bm = Mn; n = 138; K = lambda *k: through([(f, v) for f, v in k], n); man_z = -66.0; C0 = V(0, 0, man_z); go = -25.0; blood = Blood()
+    #      picture   x   y     z      nod  yaw roll
+    bd = K((0, (0, -5, 5, -22, 0, 0)), (9, (0, -7, 6, -27, 0, 2)), (19, (0, -7, 6, -27, 0, 2)), (31, (0, 4.6, 3, 24, 0, 0)), (39, (0, 5.2, 4, 28, 0, 0)), (43, (0, -3, -4, -8, 0, 0)), (46, (0, -5, go + 3, -34, 0, 0)), (49, (0, -7, go, -38, 0, 0)), (54, (0, -6, go, -34, 0, 0)), (63, (0, -2, go + 4, -12, 3, 2)), (108, (0, -2, go + 4, -13, -3, -2)), (113, (0, -1, go + 6, -2, 22, 4)), (118, (0, -5, go + 1, -26, -34, -8)), (124, (0, -5, go + 1, -25, -30, -6)), (137, (0, -5, go + 5, -22, 0, 0)))
+    hd = K((0, (4, 0, -8)), (9, (6, 0, -20)), (19, (6, 0, -20)), (31, (20, 0, -8)), (39, (24, 0, -4)), (46, (2, 0, -20)), (54, (0, 0, -24)), (62, (6, 6, -26)), (108, (4, 4, -28)), (113, (16, 26, -20)), (118, (-6, -30, -24)), (126, (-4, -22, -20)), (137, (4, 0, -8)))
+    jw_ = [(0, 4), (10, 2), (19, 2), (31, 22), (39, 40), (47, 44), (54, 40)]; bites = ((62, 0), (70, 1), (82, 0), (90, 1)); t0 = 54; hold = (3, 6, 3, 15)                  # four bites, never in time; the last one stays shut and shakes
+    for (f, _), hl in zip(bites, hold): jw_ += [(f - 3, 36), (f, -4), (f + hl, -5)]
+    jw_ += [(108, -4), (113, 6), (117, 40), (126, 26), (137, 5)]; jaw = K(*jw_); shake = np.zeros(n); snap = np.zeros(n)
+    for (f, _), hl in zip(bites, hold):
+        snap += bump(np.arange(n), f + .5, 1.6)
+        if hl > 8: k = np.arange(n) - f - 2; shake += np.where((k > 0) & (k < 15), np.sin(k * 1.35) * np.exp(-np.maximum(k, 0) / 8.0), 0)
+    pull = np.interp(np.arange(n), (0, 54, 59, 62, 65, 67, 70, 76, 79, 82, 85, 87, 90, 104, 108), (0, 0, 1, 0, .1, 1, 0, .1, 1, 0, .1, 1, 0, 0, 0)); got = 49; poses, men, rel = [], [], None; spread = K((0, 0), (22, 0), (33, 1), (43, 1), (49, 0)); poses_R = {}
+    def base(i): b = bd[i]; P = M.body(b[:3], (b[3], b[4], b[5]), (b[3] * .18, b[4] * .2, 0), (b[3] * .22, b[4] * .3, 0), hd[i] + V(-10 * snap[i], 12 * shake[i], 30 * shake[i]), float(jaw[i][0])); return P
+    def feet(P, i):
+        for q, k in (("R", -1), ("L", 1)):
+            f0 = M.S["foot" + q]["head"] + (k * 1.5, 0, 6 if q == "R" else 9); s0, s1 = (40, 47) if q == "R" else (41, 49); x = ease(i, s0, s1); f = f0 + V(0, 5 * math.sin(math.pi * min(1, max(0, (i - s0) / (s1 - s0)))), (go + 2) * x); push = 26 * bump(np.array(float(i)), s0, 2.2); M.leg(P, q, f, push, -k * 12, 4)
+    def standing(i): return np.eye(3) @ ry(180), C0
+    R0, H0 = standing(0); torso = lambda R, o: [(o + R @ V(x, 9, 0), o + R @ V(x, 14.4, 0), 1.35) for x in (-1.3, 1.3)] + [(o + R @ V(x * 2.95, 8, 0), o + R @ V(x * 2.95, 14.6, 0), 1.2) for x in (-1.3, 1.3)]; clap = {"R": (H0 + (-7.0, 11.4, 5.2), (V(.18, .05, -1), V(-1, .1, -.18))), "L": (H0 + (7.0, 10.6, 5.2), (V(-.18, .05, -1), V(1, .1, -.18)))}; full = {}
+    P = base(got); feet(P, got)
+    for q in "RL": M.arm(P, q, clap[q][0], clap[q][1], "splay", (-1, .5, .3) if q == "R" else (1, .5, .3)); a, th = grip(P, M.B.hands[q], torso(R0, H0), (-5, -2, 2, 5)); full[q] = (a, (-5, -2, 2, 5), th); rel = rel or {}; rel[q] = (R0.T @ (clap[q][0] - H0), R0.T @ P.R["hand" + q])
+    print("maul, the clap:", {q: [tuple(round(float(x)) for x in f) for f in full[q][0]] for q in "RL"}, "miss", round(max(P.miss.values()), 2))
+    for i in range(n):
+        t = i / fps; P = base(i); feet(P, i); mouth = P.at("head", h(0, -6.4, -9.5)); Hh = P.R["head"]
+        if i <= got + 1: R, H_ = R0, H0
+        else:
+            u = ease(i, got + 1, 60); tip = rx(8) @ rz(24); want = Hh @ TILT @ rz(-27) @ ry(180) @ rx(-16) @ rz(30); R1 = between(R0, want, u * .8); neck = V(1.6, 14.6, 0); out = P.R["head"] @ (TILT @ V(.25, -.35, -1)) * (6.5 * pull[i]); H1 = mouth + out - R1 @ neck; a = V(*H0) * (1 - u) + H1 * u; R, H_ = R1, a + V(0, 3 * math.sin(math.pi * u), 0)
+        if i > 114:
+            k = i - 114; R, H_ = men[113][0] if False else R, H_
+        if i >= 117: a = (i - 117) / fps; R = last[0] @ rx(-420 * a) @ rz(160 * a); H_ = last[1] + V(46, 20, -26) * a + V(0, -62 * a * a, 0); y = min((H_ + R @ V(x, yy, 0))[1] for x in (-4, 4) for yy in (0, 20)); H_ = H_ + V(0, max(0, .8 - y), 0)
+        else: last = (R, H_)
+        gone = ease(i, 116, 119); s_ = float(spread[i][0]); dread = .5 * math.sin(i * 2.1) * (30 < i < 41)
+        for q, k in (("R", -1), ("L", 1)):
+            rest_ = M.S["hand" + q]["head"] + V(0, 1.5 if q == "R" else -4, -3 if q == "R" else 2) + V(0, 0, bd[i][2] - 5); wide = V(k * 33, 21 + dread, bd[i][2] - 19); al_r, bk_r = V(0, -.95, -.3), V(0, .3, -.95); al_w, bk_w = V(k * .30, .06, -1), V(k * .95, .25, .25); w0 = rest_ * (1 - s_) + wide * s_; al, bk = unit(al_r * (1 - s_) + al_w * s_), unit(bk_r * (1 - s_) + bk_w * s_); c = ease(i, 42.5, got - .5)
+            held = i > got - 2 and i < 117; wm, Rm = H_ + R @ rel[q][0], R @ rel[q][1]
+            if i < got: cw = clap[q][0]; arc = V(k * 9, 2, 0) * math.sin(math.pi * c); w = w0 * (1 - c) + cw * c + arc; al, bk = unit(al * (1 - c) + unit(clap[q][1][0]) * c), unit(bk * (1 - c) + unit(clap[q][1][1]) * c); f = mixh(mixh("rest", ripple("claw", t, 10), min(1, i / 19)), "splay", s_); f = mixh(f, "splay", c)
+            elif i < 117: w = wm; E = Rm @ M.hand0[q]; al, bk = E[:, 1], E[:, 2]; f = mixh("splay", full[q], ease(i, got, got + 2.5)); sq = 1 + .05 * snap[i]; f = (np.array(f[0]) * sq, f[1], np.array(f[2]) * sq); keep = (w.copy(), al.copy(), bk.copy()); M.last = getattr(M, "last", {}); M.last[q] = keep
+            else: kw, ka, kb = M.last[q]; x = ease(i, 117, 134); throw = V(9, 1, -7) * math.sin(math.pi * min(1, (i - 117) / 9)) * (i < 126); w = kw * (1 - x) + rest_ * x + throw; al, bk = unit(ka * (1 - x) + al_r * x), unit(kb * (1 - x) + bk_r * x); f = mixh(full[q] if i < 118 else mixh("splay", "rest", ease(i, 120, 134)), mixh("splay", "rest", ease(i, 120, 134)), gone)
+            bow = unit(V(k, .5, .4)) if i > 20 else ((-.5, .55, .75) if q == "R" else (.7, .3, .5)); M.arm(P, q, w, (al, bk), f, bow)
+        for (f_, big), hl in zip(bites, hold):
+            if i in (f_, f_ + 1): blood.burst(t, mouth, Hh @ (TILT @ V(0, -.2, -1)), 13, 25, 7)
+            if hl > 8 and f_ + 2 < i < f_ + 15 and i % 2 == 0: blood.burst(t, mouth, V(math.copysign(1, shake[i]), .3, -.4), 5, 30, 3)
+        if i in (112, 113, 114): blood.burst(t, mouth, V(-.3, .6, -.8), 9, 32, 5)
+        Q = Pose(Sm); Q.root("man", R, H_ + R @ V(0, 9, 0)); al_ = 1 if got < i < 96 else .15 if i < 117 else 0; kick = 30 * al_; run_ = 0 if i < 40 or i > got else 1; Q.turn("legA", rx(kick * math.sin(i * 1.15) + 16 * run_)); Q.turn("legB", rx(-kick * math.sin(i * 1.15 + .6) - 16 * run_)); Q.turn("armA", rx((60 * al_ if i > got else 0)) @ np.eye(3) if False else np.eye(3)); Q.turn("armB", np.eye(3)); Q.turn("skull", rx(ease(i, 24, 34) * 20 * (i <= got) + (i > 62) * -22) @ ry(18 * al_ * math.sin(i * .9))); men.append((Q, blood.at(t)))
+        M.eyes(P, H_ + R @ V(0, 16, 0), (.1 - .9 * ease(i, 9, 12)) * (i < 55) + (i >= 55) * (.55 - 1.4 * (float(jaw[i][0]) > 24))); poses.append(P)
+    print("maul: worst target missed by", round(max(max(p.miss.values()) for p in poses), 2)); return M.finish(poses, False), men, blood
 def sit(M, i, n, fingers):
     P = M.body((0, .4 * math.sin(2 * math.pi * i / n), 0)); [M.leg(P, q, M.S["foot" + q]["head"]) for q in "RL"]; return P
 SHOW = ("rest", "splay", "claw", "hook", "fist", "knuckles")
@@ -124,30 +225,27 @@ def report(M, F, g, st, k):
 def _shot(j): kw, path = JOBS[j]; from PIL import Image; Image.fromarray(scene(**kw)).save(path)
 JOBS = []
 def film():
-    """pictures/walks.mp4, grab.mp4, sheet.png and ../living/models"""
+    """pictures/walks.mp4, grab.mp4, sheet.png, jaw.png and models/"""
     import subprocess, multiprocessing as mp, bedrock as K; from PIL import Image, ImageDraw, ImageFont
-    T = Path("/tmp/living"); T.mkdir(exist_ok=True); P_ = HERE / "pictures"; f_ = lambda n: ImageFont.truetype("DejaVuSans-Bold.ttf", n); M = Humbaba(); Q = M.B.quads; f4, g4, s4 = four(M); f3, g3, s3 = three(M); Mn = man(); fs, men = seize(M, Mn); report(M, f4, g4, s4, 2); report(M, f3, g3, s3, 1)
-    for nm, F, st, k in (("four", f4, s4, 2), ("three", f3, s3, 1)):
-        for i, p in enumerate(F):
-            fl = tiles(st * k * i / len(F)); b = p.bones(); JOBS.append((dict(quads=Q, bones=b, yaw=116, pitch=8, sc=9.0, W=640, H=560, at=(0, 25, -4), floor=fl), T / f"{nm}_a{i:03d}.png")); JOBS.append((dict(quads=Q, bones=b, yaw=168, pitch=11, sc=8.0, W=440, H=560, at=(0, 24, -6), floor=fl), T / f"{nm}_b{i:03d}.png"))
-    for i, (p, m) in enumerate(zip(fs, men)): b, more = p.bones(), [(Mn[1].quads, m.bones())]; c = p.at("handR", M.S["handR"]["tail"]) * .5 + (m.at("man", (0, 12, 0)) if i > 40 else p.at("handR", M.S["handR"]["tail"])) * .5; JOBS.append((dict(quads=Q, bones=b, yaw=152, pitch=8, sc=8.8, W=600, H=640, at=(-2, 31, -10), floor=tiles(0), more=more), T / f"grab_a{i:03d}.png")); JOBS.append((dict(quads=Q, bones=b, yaw=152 - 14, pitch=8, sc=22, W=480, H=640, at=c, floor=tiles(0), more=more), T / f"grab_b{i:03d}.png"))
-    rest = Pose(M.S); rest.root("hips", np.eye(3), M.S["hips"]["head"]); M.eyes(rest, (0, 26, -90), .2); Strands(M.S, M.B.chains, damp=.9).run([rest], False); b = rest.bones()
-    for k, (y, p, sc, at, W, H_) in enumerate(((146, 5, 14.6, (1, 32, -2), 900, 1000), (150, 3, 30, h(0, -1.5, -5), 900, 1000), (322, 8, 12.4, (0, 32, 0), 600, 760), (180, 3, 12.4, (0, 32, 0), 600, 760), (90, 4, 12.4, (0, 32, 0), 600, 760))): JOBS.append((dict(quads=Q, bones=b, yaw=y, pitch=p, sc=sc, W=W, H=H_, at=at), T / f"s{k}.png"))
-    for k, f in enumerate(SHOW):
-        p = Pose(M.S); p.root("hips", np.eye(3), M.S["hips"]["head"]); curl(p, M.B.hands["R"], *FINGERS[f]); only = [q for q in Q if q.bone in M.B.hands["R"].thumb + sum(M.B.hands["R"].fingers, []) + ["handR", "foreR"]]; JOBS.append((dict(quads=only, bones=p.bones(), yaw=158 if f != "fist" else 215, pitch=5, sc=20, W=300, H=400, at=p.at("handR", M.S["handR"]["head"] + (.5, -6.5, -3))), T / f"h{k}.png"))
+    T = Path("/tmp/living"); T.mkdir(exist_ok=True); [f.unlink() for f in T.glob("*.png")]; P_ = HERE / "pictures"; f_ = lambda n: ImageFont.truetype("DejaVuSans-Bold.ttf", n); M = Humbaba(); Q = M.B.quads; w_, g = walk(M); report_steps(M, w_, g); Mn = man(); ma, men, bl = maul(M, Mn); add = lambda name, **k: JOBS.append((k, T / name))
+    for i, p in enumerate(w_): fl = tiles(SPEED * i / 20); b = p.bones(); add(f"w_a{i:03d}.png", quads=Q, bones=b, yaw=116, pitch=8, sc=10.4, W=1080, H=600, at=(0, 26, -6), floor=fl); add(f"w_b{i:03d}.png", quads=Q, bones=b, yaw=166, pitch=11, sc=10.4, W=1080, H=600, at=(0, 26, -8), floor=fl)
+    for i, (p, (q, d)) in enumerate(zip(ma, men)):
+        b, more = p.bones(), [(Mn[1].quads, q.bones()), (bl.B.quads, d)]; m = p.at("head", h(0, -4.5, -9)); u = ease(i, 40, 58) * (1 - ease(i, 112, 126)); add(f"m_a{i:03d}.png", quads=Q, bones=b, yaw=115, pitch=7, sc=8.2, W=1080, H=560, at=(0, 30, -34), floor=tiles(0), more=more); add(f"m_b{i:03d}.png", quads=Q, bones=b, yaw=205, pitch=4, sc=10.5 + 8 * u, W=1080, H=720, at=m * u + V(0, 31, -26) * (1 - u), floor=tiles(0), more=more)
+    def still(jaw): p = M.body(jaw=jaw); M.eyes(p, (0, 26, -90), .2 - .8 * (jaw > 20)); [M.leg(p, n, M.S["foot" + n]["head"]) for n in "RL"]; [curl(p, M.B.hands[n], *FINGERS["rest" if jaw < 20 else "claw"]) for n in "RL"]; Strands(M.S, M.B.chains, damp=.9).run([p], False); return p.bones()
+    r, o = still(0), still(36)
+    for k, (b, y, p, sc, at, W, H_) in enumerate(((r, 146, 5, 14.6, (1, 32, -2), 900, 1000), (r, 180, 3, 14.6, (1, 32, 0), 900, 1000), (r, 322, 8, 11.6, (0, 32, 0), 600, 760), (r, 90, 4, 11.6, (0, 32, -4), 600, 760), (r, 36, 6, 11.6, (0, 32, 0), 600, 760))): add(f"s{k}.png", quads=Q, bones=b, yaw=y, pitch=p, sc=sc, W=W, H=H_, at=at)
+    for k, (b, y, p) in enumerate(((r, 146, 4), (r, 182, -28), (r, 325, 4), (r, 96, 2), (o, 160, -12), (o, 96, 2))): add(f"j{k}.png", quads=Q, bones=b, yaw=y, pitch=p, sc=26 if k < 4 else 23, W=600, H=620, at=h(0, -3.4, -4))
+    for k, f in enumerate(SHOW): p = Pose(M.S); p.root("hips", np.eye(3), M.S["hips"]["head"]); curl(p, M.B.hands["R"], *FINGERS[f]); only = [q for q in Q if q.bone in M.B.hands["R"].thumb + sum(M.B.hands["R"].fingers, []) + ["handR", "foreR"]]; add(f"h{k}.png", quads=only, bones=p.bones(), yaw=158 if f != "fist" else 215, pitch=5, sc=20, W=300, H=400, at=p.at("handR", M.S["handR"]["head"] + (.5, -6.5, -3)))
     with mp.get_context("fork").Pool(2) as pool: pool.map(_shot, range(len(JOBS)), 8)
     ink = (30, 27, 27)
-    def join(name, n, rows, W, bar=46):
-        """rows: (caption, prefix, pictures in it)"""
-        for i in range(n):
-            y, ims = 0, [(c, [Image.open(T / f"{q}_{ab}{i % m:03d}.png") for ab in "ab"]) for c, q, m in rows]; g = Image.new("RGB", (W, sum(a[0].height + bar for _, a in ims)), ink); d = ImageDraw.Draw(g)
-            for c, a in ims: d.text((16, y + 9), c, font=f_(24), fill=(240, 232, 220)); g.paste(a[0], (0, y + bar)); g.paste(a[1], (a[0].width, y + bar)); y += a[0].height + bar
-            g.save(T / f"out_{name}_{i:03d}.png")
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "20", "-i", str(T / f"out_{name}_%03d.png"), "-c:v", "libx264", "-crf", "21", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(P_ / f"{name}.mp4")], check=True)
-    join("walks", 228, (("On four: the left arm is late and gives way", "four", len(f4)), ("On three: he vaults over the long arm", "three", len(f3))), 1080); [f.unlink() for f in T.glob("out_grab*")]
-    for i in range(len(fs), len(fs) + 14): [Image.open(T / f"grab_{ab}{len(fs) - 1:03d}.png").save(T / f"grab_{ab}{i:03d}.png") for ab in "ab"]
-    join("grab", len(fs) + 14, (("The hand closes until every finger touches", "grab", 999),), 1080)
-    g = Image.new("RGB", (1800, 1000 + 760 + 400 + 46), ink); [g.paste(Image.open(T / f"s{k}.png"), p) for k, p in enumerate(((0, 0), (900, 0), (0, 1000), (600, 1000), (1200, 1000)))]; d = ImageDraw.Draw(g)
-    for k, f in enumerate(SHOW): g.paste(Image.open(T / f"h{k}.png"), (300 * k, 1806)); d.text((300 * k + 14, 1768), f.capitalize(), font=f_(24), fill=(240, 232, 220))
-    g.save(P_ / "sheet.png"); mv = {"walk_four": (f4, 3.8, True), "walk_three": (f3, 2.3, True), "grab": (fs, 4.8, False)}; print("texture", K.write(HERE / "models", "humbaba_binding", M.S, M.B, mv), "| files read back, worst corner off by", K.check(HERE / "models", "humbaba_binding", M.S, M.B, mv), "| faces", len(Q), "bones", len(M.S.b))
+    def join(name, k, order, caption, bar=46):
+        for j, i in enumerate(order):
+            a, b = (Image.open(T / f"{k}_{x}{i:03d}.png") for x in "ab"); g_ = Image.new("RGB", (1080, bar + a.height + b.height), ink); ImageDraw.Draw(g_).text((16, 9), caption(i), font=f_(24), fill=(240, 232, 220)); g_.paste(a, (0, bar)); g_.paste(b, (0, bar + a.height)); g_.save(T / f"out_{name}_{j:03d}.png")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "20", "-i", str(T / f"out_{name}_%03d.png"), "-c:v", "libx264", "-crf", "25", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(P_ / f"{name}.mp4")], check=True)
+    join("walks", "w", list(range(len(w_))) * 2, lambda i: "On three: he skips, the left hand held up" if 3.5 <= i / 20 < 6.98 else "On four: the left arm is late and gives way")
+    join("grab", "m", list(range(len(ma))) + [len(ma) - 1] * 10, lambda i: "He stops" if i < 20 else "Up, arms thrown wide" if i < 41 else "The lunge, the clap" if i < 54 else "Bite on bite" if i < 92 else "He shakes" if i < 108 else "And throws away the rest")
+    g_ = Image.new("RGB", (1800, 1000 + 760 + 446), ink); [g_.paste(Image.open(T / f"s{k}.png"), p) for k, p in enumerate(((0, 0), (900, 0), (0, 1000), (600, 1000), (1200, 1000)))]; d = ImageDraw.Draw(g_)
+    for k, f in enumerate(SHOW): g_.paste(Image.open(T / f"h{k}.png"), (300 * k, 1806)); d.text((300 * k + 14, 1768), f.capitalize(), font=f_(24), fill=(240, 232, 220))
+    g_.save(P_ / "sheet.png"); g_ = Image.new("RGB", (1800, 1240), ink); [g_.paste(Image.open(T / f"j{k}.png"), (k % 3 * 600, k // 3 * 620)) for k in range(6)]; g_.save(P_ / "jaw.png")
+    mv = {"walk": (w_, LOOP, True), "maul": (ma, (len(ma) - 1) / 20, False)}; print("texture", K.write(HERE / "models", "humbaba_binding", M.S, M.B, mv), "| files read back, worst corner off by", K.check(HERE / "models", "humbaba_binding", M.S, M.B, mv), "| faces", len(Q), "bones", len(M.S.b))
 if __name__ == "__main__": film()
