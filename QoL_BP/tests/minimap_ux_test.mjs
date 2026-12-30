@@ -503,7 +503,7 @@ const missing = ZOO.mobs.filter((m) => !allGrouped.includes(m.id)).map((m) => m.
 ok(!missing.length && allGrouped.includes("chicken_jockey") && ZOO.mobs.length >= 60 && allGrouped.length === ZOO.mobs.length + 1,
   `all ${ZOO.mobs.length} ZOO.mobs + chicken_jockey grouped cleanly (${allGrouped.length})`);
 
-// 10. Play tab is a 6-card Arcade Grid (Sort, Dump, Fullmap, Waypoint, Wheel, Zoo); Appearance & Zoom includes Map Zoom + Border + Edge Tracking
+// 10. Play tab is a 6-card Arcade Grid (zero dock duplicates); Appearance & Zoom uses Map Zoom dropdown + zero tooltips
 globalThis.__shown = [];
 globalThis.__answers = [];
 MENU.openMenu(pl);
@@ -515,11 +515,13 @@ const rootCards = (root?.buttons ?? []).map((b, i) => ({ b, ic: root.icons[i] })
 const rootDockIcons = (root?.buttons ?? []).map((b, i) => ({ b, ic: root.icons[i] }))
   .filter(({ b }) => b.startsWith("§d"));
 ok(root && root.title.startsWith("§q§3§r") && rootCards.length === 6 &&
-  rootCards[0].b.replace(/§./g, "").startsWith("Sort Inventory") &&
-  rootCards[1].b.replace(/§./g, "").startsWith("Dump to Chests") &&
-  rootCards[2].b.replace(/§./g, "").startsWith("Fullmap") &&
-  rootCards[5].b.replace(/§./g, "").startsWith("Go to Zoo"),
-  "Play root exposes 6 arcade grid cards with zero tab duplicates");
+  rootCards[0].b.replace(/§./g, "").startsWith("Minimap") &&
+  rootCards[1].b.replace(/§./g, "").startsWith("Zoom: 1x") &&
+  rootCards[2].b.replace(/§./g, "").startsWith("Set Waypoint") &&
+  rootCards[3].b.replace(/§./g, "").startsWith("Creaturepedia") &&
+  rootCards[4].b.replace(/§./g, "").startsWith("Go to Zoo") &&
+  rootCards[5].b.replace(/§./g, "").startsWith("Night Vision"),
+  "Play root exposes 6 arcade grid cards with zero dock duplicates");
 ok(rootCards.every(({ ic }) => typeof ic === "string" && ic.length > 0) &&
   rootDockIcons.length === 4 && new Set(rootDockIcons.map(({ ic }) => ic)).size === 4 &&
   rootDockIcons.every(({ ic }) => typeof ic === "string" && ic.length > 0), "every Play card has an icon and all 4 dock buttons have distinct icons");
@@ -531,8 +533,9 @@ globalThis.__modalAnswers = [() => ({ canceled: true })];
 MENU.openMapMenu(pl);
 for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
 const msForm = globalThis.__modals.find((m) => m.title === "Appearance & Zoom");
-const zoomSlider = msForm?.controls.find((c) => c[0] === "sl" && String(c[1]).includes("Map Zoom"));
-ok(Boolean(msForm && zoomSlider), "compact Appearance & Zoom form includes Map Zoom slider");
+const zoomDd = msForm?.controls.find((c) => c[0] === "dd" && String(c[1]).includes("Map Zoom"));
+const hasTooltip = msForm?.controls.some((c) => c.some((v) => v && typeof v === "object" && "tooltip" in v));
+ok(Boolean(msForm && zoomDd && !hasTooltip), "Appearance & Zoom uses Map Zoom dropdown with zero auto-opening tooltips");
 ok(msForm?.controls.some((c) => String(c[1]).includes("Border style")) &&
   msForm?.controls.some((c) => String(c[1]).includes("Edge tracking")) &&
   msForm?.controls.some((c) => String(c[1]).includes("Map Engine")),
@@ -776,8 +779,8 @@ const nMenu = globalThis.__shown[0];
 ok(ME.SURFACE_ENGINES[0].label === "2.5D Diorama" &&
    nMenu?.title === "§q§3§rMinimap & Fullmap" &&
    nMenu?.body?.includes("Rei 2D") && !nMenu?.body?.includes("2.5D") &&
-   nMenu?.buttons?.some((b) => b.includes("Fullmap") && b.includes("1x 2D")),
-  "Nether 6-card MAP_PAGE body & Fullmap subtitle accurately report Rei 2D / 2D fallback");
+   nMenu?.buttons?.some((b) => b.includes("Zoom: 1x") && b.includes("2D")),
+  "Nether 6-card MAP_PAGE body & Zoom subtitle accurately report Rei 2D / 2D fallback");
 
 const owWorld = new World();
 owWorld.id = "minecraft:overworld";
@@ -964,13 +967,16 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
     JSON.stringify(sf.qol_codex_scrolling_content).includes('"#form_text"') &&
     sf["qol_list_dialog@common_dialogs.main_panel_no_buttons"]?.$child_control === "server_form.qol_list_panel" &&
     JSON.stringify(sf.qol_list_panel).includes("qol_dialog_bg");
-  const wheelHub = sf.qol_wheel_dialog?.controls?.find((c) => c.wheel_hub)?.wheel_hub;
-  const wheelMountsOk = [...Array(6).keys()].every((i) => {
-    const m = wheelHub?.controls?.find((c) => c[`qol_wheel_mount_${i}`])?.[`qol_wheel_mount_${i}`];
-    const it = sf[`qol_wheel_item_${i}`];
-    return m?.type === "stack_panel" && m.factory?.control_name === `server_form.qol_wheel_item_${i}` &&
-      JSON.stringify(it?.size) === "[78,44]" && JSON.stringify(it).includes(`§w${i}`);
-  }) && !JSON.stringify(sf.qol_wheel_dialog).includes("wheel_slots_panel");
+  const wheelMountsOk = JSON.stringify(sf.qol_wheel_dialog?.size) === "[240,214]" &&
+    [...Array(6).keys()].every((i) => {
+      const m = sf.qol_wheel_dialog?.controls?.find((c) => c[`qol_wheel_mount_${i}`])?.[`qol_wheel_mount_${i}`];
+      const it = sf[`qol_wheel_item_${i}`];
+      const ct = sf[`qol_wheel_content_${i}`];
+      const sbg = ct?.controls?.find((c) => c.slot_bg)?.slot_bg;
+      return m?.type === "stack_panel" && m.factory?.control_name === `server_form.qol_wheel_item_${i}` &&
+        JSON.stringify(it?.size) === "[78,44]" && JSON.stringify(it).includes(`§w${i}`) &&
+        sbg?.texture === "textures/ui/qol_dock_btn" && sbg?.alpha === 0.88 && sbg?.layer === 9;
+    }) && !JSON.stringify(sf.qol_wheel_dialog).includes("wheel_slots_panel");
   ok(sf.qol_anim_slide?.anim_type === "offset" && sf.qol_anim_fade?.anim_type === "alpha" &&
      noVarInArrays && noFillScroll && fixedBars && cellSizes && customTitles && formTextBound && wheelMountsOk &&
      sf.qol_tab_item && sf.qol_dock_item && sf.qol_semantic_overlays &&
@@ -1005,7 +1011,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
      qw0.buttons[5] === "§w5§rFull Menu" &&
      new Set(qw0.icons).size === 6 &&
      mw1?.title === "§q§w§rMap Modes" && mw1.buttons?.[0] === "§w0§rAuto" &&
-     mw1.buttons?.[1] === "§w1§r§f2.5D Map" && mw1.buttons?.[5] === "§w5§rBack" &&
+     mw1.buttons?.[1] === "§w1§r§f2.5D Map" && mw1.buttons?.[4]?.startsWith("§w4§rZoom:") && mw1.buttons?.[5] === "§w5§rBack" &&
      mwStay?.title === "§q§w§rMap Modes" &&
      qw2?.title === "§q§w§rQuick Wheel",
     "UI Lab v2.2: Quick Wheel slot 5 is safe Full Menu, Map Modes starts at Auto, stays on pick & pops Back cleanly");
@@ -1154,13 +1160,13 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
     [0, 1, 2, 3].every((i) => Boolean(sf[`qol_codex_card_${i}@server_form.qol_codex_card`])) &&
     JSON.stringify(sf.qol_grid_scrolling_content).includes('"bottom_pad"') &&
     JSON.stringify(sf.qol_codex_scrolling_content).includes('"bottom_pad"') &&
-    JSON.stringify(sf.qol_wheel_dialog).includes('"wheel_backdrop@common_buttons.light_content_button"') &&
-    JSON.stringify(sf.qol_wheel_dialog).includes('"wheel_absorber@common_buttons.light_content_button"') &&
+    !JSON.stringify(sf.qol_wheel_dialog).includes('"wheel_backdrop') &&
+    !JSON.stringify(sf.qol_wheel_dialog).includes('"wheel_absorber') &&
     JSON.stringify(sf.qol_wheel_dialog).includes('"wheel_close@common_buttons.dark_content_button"') &&
     JSON.stringify(sf.qol_wheel_dialog).includes('"button.menu_exit"') &&
     JSON.stringify(sf.dynamic_button).includes("$pressed_button_texture") &&
     JSON.stringify(sf.qol_semantic_overlays).includes("[World]");
-  ok(stackColumnsAndWheelOk, "Round 2: server_form.json uses §w§8/§w§9 columns, light_content_button backdrop/absorber, 28x28 close & pressed overrides");
+  ok(stackColumnsAndWheelOk, "Round 3: server_form.json uses §w§8/§w§9 columns, translucent [240,214] wheel (×-only, no backdrop/absorber) & pressed overrides");
 
   // Merge-readiness: groupedMobs honors custom m.icon from zoo_data.js (v2.64.0+ / fossil Baryonyx portraits)
   const customMobGroup = MENU.groupedMobs([{ id: "qol:alien_cat", name: "Alien Cat", icon: "textures/ui/tome/alien_cat" }]);
@@ -1436,6 +1442,90 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   const missingPortraits = kingPortraits.filter((n) => !existsSync(`${RP}/textures/ui/tome/${n}.png`));
   ok(hasFichaRoute && hasAllFichaKeys && fichaNoFill && missingPortraits.length === 0,
     `Creaturepedia: §q§f ficha template valid & 10 King portraits present (missing=${missingPortraits.join(",") || "none"})`);
+
+  // ---------------------------------------------------------------- Round 3 regression suite
+  // 1. ModalFormData undefined slots from header/divider/label must never shift fields (e.g. mapPointer -> boolean)
+  const shiftP = mkPlayer("modal_shift", ww, 0, 0);
+  CFG.forgetCfg(shiftP.id);
+  globalThis.__modals = [];
+  globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Appearance & Zoom")) })];
+  // Matches: hdr, mapZoom, mapProjection, mapShape, mapFrameStyle, mapSize, mapCorner, div, hdr,
+  //          mapEntityStyle, mapEdgeTrack, mapPointer, mapCompass, mapCoords, mapContext
+  globalThis.__modalAnswers = [() => ({
+    canceled: false,
+    formValues: [undefined, 2, 1, 0, 0, 0, 1, undefined, undefined, 1, true, 1, true, true, true],
+  })];
+  MENU.openMapMenu(shiftP);
+  for (let i = 0; i < 6; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const scfg = CFG.getCfg(shiftP);
+  ok(scfg.mapZoom === 3 && scfg.mapProjection === 1 && scfg.mapPointer === 1 && scfg.mapCompass === true && scfg.mapCoords === true && scfg.mapContext === true,
+    `Round 3: ModalFormData undefined slots do not shift Appearance & Zoom fields (zoom=${scfg.mapZoom}, proj=${scfg.mapProjection}, ptr=${scfg.mapPointer})`);
+
+  // 2. Crosshair texture, §a§g token, menu/zoom.png & Fullmap top clearance
+  const chWorld = new World();
+  chWorld.base = (x, y) => y < 64 ? "minecraft:stone" : y === 64 ? "minecraft:grass_block" : "minecraft:air";
+  const chP = mkPlayer("crosshair_p", chWorld, 0.5, 0.5);
+  chP.location = { x: 0.5, y: 65, z: 0.5 };
+  const chSent = [];
+  chP.onScreenDisplay = { ...chP.onScreenDisplay, setTitle(t, o) { chSent.push({ t, s: o?.subtitle ?? "" }); }, setActionBar() {} };
+  Object.assign(CFG.getCfg(chP), { minimap: true, giantMap: false, mapPointer: 1, mapView: 1, mapZoom: 1, mobHp: 0 });
+  HUD.hudForget(chP.id);
+  HUD.hudTick(chP, ++system.currentTick, [chP]);
+  const chControl = byChild(hud.qol_map_tr_c?.controls, "crosshair");
+  ok(chSent.at(-1)?.s.includes("§a§g") && chControl?.texture === "textures/ui/qol_map_crosshair" &&
+     JSON.stringify(chControl?.bindings).includes("§a§g") &&
+     existsSync(`${RP}/textures/ui/qol_map_crosshair.png`) &&
+     existsSync(`${RP}/textures/ui/menu/zoom.png`) &&
+     hud.qol_map_huge?.offset?.[1] === 28 && hud.qol_bar_hr_h?.offset?.[1] === 172,
+    `Round 3: crosshair emits §a§g, textures exist & Fullmap clears HUD button (y=${hud.qol_map_huge?.offset?.[1]}, bar=${hud.qol_bar_hr_h?.offset?.[1]})`);
+
+  // 3. Zoo (0,0) quartz cross-rib surrounded by glass dome stays "over"; solid cave (including y=0 roof) stays "sonar"
+  const ribWorld = new World();
+  ribWorld.id = "test:zoo_rib_auto";
+  ribWorld.base = (x, y, z) => {
+    if (y === 85 && (x === 0 || z === 0)) return "minecraft:quartz_block"; // X-rib intersection at (0,0)
+    if (y === 85) return "minecraft:glass";
+    return y < 65 ? "minecraft:stone" : "minecraft:air";
+  };
+  ribWorld.getTopmostBlock = ({ x, z }) => ({ typeId: (x === 0 || z === 0) ? "minecraft:quartz_block" : "minecraft:glass", y: 85 });
+  const ribP = mkPlayer("rib_p", ribWorld, 0, 0);
+  ribP.location = { x: 0.5, y: 65, z: 0.5 };
+  const ribView = M.pickView(ribP, { mapView: 0 });
+  const caveWorld = new World();
+  caveWorld.id = "test:real_cave_y0";
+  caveWorld.heightRange = { min: -64, max: 128 };
+  caveWorld.base = (x, y) => (y >= 0 ? "minecraft:stone" : y <= -5 ? "minecraft:stone" : "minecraft:air");
+  caveWorld.getTopmostBlock = () => ({ typeId: "minecraft:stone", y: 40 });
+  const caveP = mkPlayer("cave_y0_p", caveWorld, 0, 0);
+  caveP.location = { x: 0.5, y: -2, z: 0.5 };
+  const caveView = M.pickView(caveP, { mapView: 0 });
+  ok(ribView === "over" && caveView === "sonar",
+    `Round 3: Zoo X-rib stays over (${ribView}) & y=0 solid cave switches to sonar (${caveView})`);
+
+  // 4. Instant 1-action Fullmap close via Slot-9 HUD button, Compass & look-up+sneak gesture
+  const G = await import("./scripts/gestures.js");
+  const exP = mkPlayer("exit_fullmap", ww, 0, 0);
+  Object.assign(CFG.getCfg(exP), { minimap: true, giantMap: true, hudButton: true, gestures: true });
+  exP.selectedSlotIndex = 1;
+  system.currentTick += 20;
+  globalThis.__shown = [];
+  MENU.handleHotbarSlotSelect({ player: exP, newSlotSelected: 8, previousSlotSelected: 1, itemStack: { typeId: MENU.MENU_ITEM } });
+  const slot9Closed = CFG.getCfg(exP).giantMap === false && exP.selectedSlotIndex === 1 && globalThis.__shown.length === 0;
+  CFG.getCfg(exP).giantMap = true;
+  globalThis.__fire("after", "itemUse", { source: exP, itemStack: { typeId: "minecraft:compass" } });
+  const compClosed = CFG.getCfg(exP).giantMap === false && CFG.getCfg(exP).minimap === true;
+  CFG.getCfg(exP).giantMap = true;
+  exP.isSneaking = false;
+  exP.isOnGround = true;
+  exP.getVelocity = () => ({ x: 0, y: 0, z: 0 });
+  exP.getRotation = () => ({ x: -85, y: 0 });
+  G.gestureTick(exP, ++system.currentTick);
+  exP.isSneaking = true;
+  globalThis.__shown = [];
+  G.gestureTick(exP, ++system.currentTick);
+  const gestClosed = CFG.getCfg(exP).giantMap === false && globalThis.__shown.length === 0;
+  ok(slot9Closed && compClosed && gestClosed,
+    `Round 3: Fullmap closes in 1 action via Slot-9 (${slot9Closed}), Compass (${compClosed}) & look-up+sneak (${gestClosed})`);
 }
 
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");

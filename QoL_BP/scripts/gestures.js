@@ -1,9 +1,9 @@
 import { getCfg } from "./config.js";
-import { openMenu, openMapMenu } from "./menu.js";
+import { openMenu, openMapMenu, closeGiant } from "./menu.js";
 
 // No items needed. Works the same with touch (sneak is a toggle button) and keyboard:
 //   standing still, look straight DOWN and press sneak -> open the settings menu
-//   standing still, look straight UP and press sneak   -> the Map page of the menu (minimap, giant map, sonar, full side map)
+//   standing still, look straight UP and press sneak   -> close Fullmap if open, else open the Map page
 const state = new Map();
 const PITCH = 75;
 
@@ -21,7 +21,12 @@ export function gestureTick(player, tick) {
   if (pitch >= PITCH) {
     openMenu(player);
   } else if (pitch <= -PITCH) {
-    openMapMenu(player);
+    if (cfg.giantMap || cfg.giantLayer != null) {
+      closeGiant(player);
+      try { player.onScreenDisplay.setActionBar("§7Fullmap OFF"); } catch {}
+    } else {
+      openMapMenu(player);
+    }
   }
 }
 

@@ -1362,6 +1362,30 @@
             }
           ]
         }
+      },
+      {
+        "crosshair": {
+          "type": "image",
+          "texture": "textures/ui/qol_map_crosshair",
+          "size": [
+            14,
+            14
+          ],
+          "keep_ratio": true,
+          "layer": 16,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7a\u00a7g') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
       }
     ],
     "bindings": [
@@ -2737,6 +2761,30 @@
             }
           ]
         }
+      },
+      {
+        "crosshair": {
+          "type": "image",
+          "texture": "textures/ui/qol_map_crosshair",
+          "size": [
+            14,
+            14
+          ],
+          "keep_ratio": true,
+          "layer": 16,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7a\u00a7g') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
       }
     ],
     "bindings": [
@@ -4108,6 +4156,30 @@
             {
               "binding_type": "view",
               "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7a\u00a7f') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "crosshair": {
+          "type": "image",
+          "texture": "textures/ui/qol_map_crosshair",
+          "size": [
+            14,
+            14
+          ],
+          "keep_ratio": true,
+          "layer": 16,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7a\u00a7g') = #hud_subtitle_text_string))",
               "target_property_name": "#visible"
             }
           ]
@@ -5919,6 +5991,30 @@
             }
           ]
         }
+      },
+      {
+        "crosshair": {
+          "type": "image",
+          "texture": "textures/ui/qol_map_crosshair",
+          "size": [
+            14,
+            14
+          ],
+          "keep_ratio": true,
+          "layer": 16,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7a\u00a7g') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
       }
     ],
     "bindings": [
@@ -7294,6 +7390,30 @@
             }
           ]
         }
+      },
+      {
+        "crosshair": {
+          "type": "image",
+          "texture": "textures/ui/qol_map_crosshair",
+          "size": [
+            14,
+            14
+          ],
+          "keep_ratio": true,
+          "layer": 16,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7a\u00a7g') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
       }
     ],
     "bindings": [
@@ -8665,6 +8785,30 @@
             {
               "binding_type": "view",
               "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7a\u00a7f') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "crosshair": {
+          "type": "image",
+          "texture": "textures/ui/qol_map_crosshair",
+          "size": [
+            14,
+            14
+          ],
+          "keep_ratio": true,
+          "layer": 16,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7a\u00a7g') = #hud_subtitle_text_string))",
               "target_property_name": "#visible"
             }
           ]
@@ -10620,6 +10764,30 @@
             }
           ]
         }
+      },
+      {
+        "crosshair": {
+          "type": "image",
+          "texture": "textures/ui/qol_map_crosshair",
+          "size": [
+            14,
+            14
+          ],
+          "keep_ratio": true,
+          "layer": 16,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7a\u00a7g') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
       }
     ],
     "bindings": [
@@ -11995,6 +12163,30 @@
             }
           ]
         }
+      },
+      {
+        "crosshair": {
+          "type": "image",
+          "texture": "textures/ui/qol_map_crosshair",
+          "size": [
+            14,
+            14
+          ],
+          "keep_ratio": true,
+          "layer": 16,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7a\u00a7g') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
       }
     ],
     "bindings": [
@@ -13366,6 +13558,30 @@
             {
               "binding_type": "view",
               "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7a\u00a7f') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "crosshair": {
+          "type": "image",
+          "texture": "textures/ui/qol_map_crosshair",
+          "size": [
+            14,
+            14
+          ],
+          "keep_ratio": true,
+          "layer": 16,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7a\u00a7g') = #hud_subtitle_text_string))",
               "target_property_name": "#visible"
             }
           ]
@@ -15177,6 +15393,30 @@
             }
           ]
         }
+      },
+      {
+        "crosshair": {
+          "type": "image",
+          "texture": "textures/ui/qol_map_crosshair",
+          "size": [
+            14,
+            14
+          ],
+          "keep_ratio": true,
+          "layer": 16,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7a\u00a7g') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
       }
     ],
     "bindings": [
@@ -16548,6 +16788,30 @@
             {
               "binding_type": "view",
               "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7a\u00a7f') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "crosshair": {
+          "type": "image",
+          "texture": "textures/ui/qol_map_crosshair",
+          "size": [
+            14,
+            14
+          ],
+          "keep_ratio": true,
+          "layer": 16,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7a\u00a7g') = #hud_subtitle_text_string))",
               "target_property_name": "#visible"
             }
           ]
@@ -17927,6 +18191,30 @@
             }
           ]
         }
+      },
+      {
+        "crosshair": {
+          "type": "image",
+          "texture": "textures/ui/qol_map_crosshair",
+          "size": [
+            14,
+            14
+          ],
+          "keep_ratio": true,
+          "layer": 16,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7a\u00a7g') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
       }
     ],
     "bindings": [
@@ -18383,7 +18671,7 @@
     "anchor_to": "top_middle",
     "offset": [
       0,
-      18
+      28
     ],
     "controls": [
       {
@@ -19012,6 +19300,30 @@
             }
           ]
         }
+      },
+      {
+        "crosshair": {
+          "type": "image",
+          "texture": "textures/ui/qol_map_crosshair",
+          "size": [
+            14,
+            14
+          ],
+          "keep_ratio": true,
+          "layer": 16,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7a\u00a7g') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
       }
     ],
     "bindings": [
@@ -19043,7 +19355,7 @@
     "anchor_to": "top_middle",
     "offset": [
       0.0,
-      162.0
+      172.0
     ],
     "bindings": [
       {
@@ -19079,7 +19391,7 @@
     "anchor_to": "top_middle",
     "offset": [
       0.45,
-      162.0
+      172.0
     ],
     "bindings": [
       {
@@ -19115,7 +19427,7 @@
     "anchor_to": "top_middle",
     "offset": [
       0.0,
-      162.45
+      172.45
     ],
     "bindings": [
       {
@@ -19151,7 +19463,7 @@
     "anchor_to": "top_middle",
     "offset": [
       0.45,
-      162.45
+      172.45
     ],
     "bindings": [
       {

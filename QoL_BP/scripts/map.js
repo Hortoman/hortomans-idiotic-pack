@@ -326,21 +326,37 @@ const DWELL = 20, COVER_TICKS = 20;
 
 const covers = (b) => !!b && !b.isAir && !b.isLiquid && !isSkippableTop(b.typeId) && !TREE.test(b.typeId.replace("minecraft:", ""));
 
+const ROOF_DIAGS = [[3, 3], [-3, 3], [3, -3], [-3, -3]];
+
+function colCovered(rd, cells, x, py, z, maxY, hintY) {
+  if (hintY >= py + 2 && hintY <= maxY && covers(rd.at(x, hintY, z))) return hintY;
+  const known = cells?.get(columnKey(x, z));
+  if (known && system.currentTick - known.tick < CACHE_TTL && known.y < py + 2) return null;
+  const top = rd.top(x, z);
+  if (!top) return null;
+  const end = Math.min(maxY, top.y ?? top.location?.y ?? maxY);
+  if (end < py + 2) return null;
+  for (let y = py + 2; y <= end; y++) if (covers(rd.at(x, y, z))) return y;
+  return null;
+}
+
 function overhead(player, dim, st, px, py, pz) {
   try {
     const rd = planeReader(player.id, dim);
     const maxY = Math.min(py + 32, rd.max - 1);
-    // The ceiling that covered you a block ago usually still does.
-    if (st.roof >= py + 2 && st.roof <= maxY && covers(rd.at(px, st.roof, pz))) return true;
-    // Nothing solid stands above the topmost block, whatever the engine chose to skip.
-    const top = rd.top(px, pz);
-    if (!top) return false;
-    const end = Math.min(maxY, top.y ?? top.location?.y ?? maxY);
-    if (end < py + 2) return false;
-    // Under glass the map already looked down this column: nothing above what it found can be a roof.
-    const known = surfaces.get(dim.id)?.cells.get(columnKey(px, pz));
-    if (known && system.currentTick - known.tick < CACHE_TTL && known.y < py + 2) return false;
-    for (let y = py + 2; y <= end; y++) if (covers(rd.at(px, y, pz))) { st.roof = y; return true; }
+    const cells = surfaces.get(dim.id)?.cells;
+    const cRoof = colCovered(rd, cells, px, py, pz, maxY, st.roof);
+    if (cRoof === null) return false;
+    st.roof = cRoof;
+    // Narrow ribs/arches (such as the Zoo glass-dome cross-ribs at 0,0) must not flip Auto to Cave Scanner.
+    let hits = 0;
+    for (let i = 0; i < ROOF_DIAGS.length; i++) {
+      if (colCovered(rd, cells, px + ROOF_DIAGS[i][0], py, pz + ROOF_DIAGS[i][1], maxY, cRoof) !== null) {
+        if (++hits >= 2) return true;
+      } else if (hits + (ROOF_DIAGS.length - 1 - i) < 2) {
+        return false;
+      }
+    }
   } catch {}
   return false;
 }

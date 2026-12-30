@@ -122,8 +122,28 @@ def make_wheel_bg() -> Image.Image:
     return img
 
 
+def make_crosshair() -> Image.Image:
+    """28x28 crisp white reticle with 1px dark outline and 4x4 open center hole."""
+    s = 28
+    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    ink = (10, 12, 19, 255)
+    white = (255, 255, 255, 255)
+    # Dark 1px outline around each arm, keeping pixels 12..15 open at the center
+    d.rectangle([12, 3, 15, 11], fill=ink)
+    d.rectangle([12, 16, 15, 24], fill=ink)
+    d.rectangle([3, 12, 11, 15], fill=ink)
+    d.rectangle([16, 12, 24, 15], fill=ink)
+    # 2px white core arms
+    d.rectangle([13, 4, 14, 10], fill=white)
+    d.rectangle([13, 17, 14, 23], fill=white)
+    d.rectangle([4, 13, 10, 14], fill=white)
+    d.rectangle([17, 13, 23, 14], fill=white)
+    return img
+
+
 def make_hud_btn(pressed: bool = False) -> Image.Image:
-    """24x24 top-bar Pack Hub / Quick Wheel icon matching vanilla Android top-center buttons."""
+    """24x24 top-bar Pack Quick Menu button matching vanilla Android top-center buttons."""
     s = 24
     img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -135,19 +155,15 @@ def make_hud_btn(pressed: bool = False) -> Image.Image:
     d.rectangle([1, 1, s - 2, s - 2], fill=rim)
     d.line([(1, 1), (s - 2, 1)], fill=hi)
     d.line([(1, s - 2), (s - 2, s - 2)], fill=sh)
-    d.rectangle([3, 3, s - 4, s - 4], fill=bg)
-    # 4-point cyan compass star (shifted down 1px when pressed)
-    cy = 12 if not pressed else 13
-    cx = 12
-    star = [
-        (cx, cy - 6), (cx + 2, cy - 2),
-        (cx + 6, cy), (cx + 2, cy + 2),
-        (cx, cy + 6), (cx - 2, cy + 2),
-        (cx - 6, cy), (cx - 2, cy - 2),
-    ]
-    d.polygon(star, fill=(56, 189, 248, 255), outline=(224, 242, 254, 255))
-    # Bright brass center jewel
-    d.rectangle([cx - 1, cy - 1, cx + 1, cy + 1], fill=(245, 202, 102, 255))
+    d.rectangle([3, 3, s - 4, s - 4], fill=bg, outline=(28, 68, 96, 255) if pressed else (42, 118, 158, 255))
+    # Crisp 3-bar Quick Menu glyph (shifted down 1px when pressed)
+    dy = 1 if pressed else 0
+    for by in (6, 11, 16):
+        y = by + dy
+        d.rectangle([6, y + 2, 17, y + 2], fill=(10, 12, 19, 245))
+        d.rectangle([6, y, 17, y + 1], fill=(244, 248, 255, 255))
+    # Small gold marker on left edge of the middle bar
+    d.rectangle([6, 11 + dy, 7, 12 + dy], fill=(245, 202, 102, 255))
     return img
 
 
@@ -475,10 +491,26 @@ def ic_potion(img):
     sprite(img, glass)
 
 
+def ic_zoom(img):
+    def handle(d):
+        d.line([(18, 18), (25, 25)], fill=WOOD[1], width=3)
+        d.line([(17, 17), (19, 19)], fill=GOLD[1], width=3)
+        d.line([(23, 24), (25, 26)], fill=WOOD[2], width=1)
+    def lens(d):
+        d.ellipse([6, 6, 20, 20], fill=STEEL[1])
+        d.arc([6, 6, 20, 20], 190, 320, fill=STEEL[0], width=1)
+        d.arc([6, 6, 20, 20], 20, 140, fill=STEEL[2], width=1)
+        d.ellipse([8, 8, 18, 18], fill=CYAN[1])
+        d.arc([8, 8, 18, 18], 180, 300, fill=CYAN[0], width=1)
+        d.arc([8, 8, 18, 18], 10, 120, fill=CYAN[2], width=1)
+        dots(d, WHITE, (10, 10), (11, 10), (10, 11))
+    sprite(img, handle); sprite(img, lens)
+
+
 MENU_ICONS = (
     "map_markers", "map_side", "presets", "controls", "shortcuts", "preset_full", "preset_explorer", "preset_clean",
     "preset_minimal", "reset", "calendar", "night_vision", "durability", "ecosystem", "zoo_grounds", "zoo_rebuild",
-    "density", "spawn_roll", "clear_wild", "lasers", "drain", "weapons", "potion",
+    "density", "spawn_roll", "clear_wild", "lasers", "drain", "weapons", "potion", "zoom",
 )
 
 
@@ -504,7 +536,8 @@ def make_chrome():
     make_wheel_bg().save(os.path.join(OUT_DIR, "qol_wheel_bg.png"), "PNG")
     make_hud_btn(False).save(os.path.join(OUT_DIR, "qol_hud_btn.png"), "PNG")
     make_hud_btn(True).save(os.path.join(OUT_DIR, "qol_hud_btn_pressed.png"), "PNG")
-    print("generated 10 UI Lab textures in", OUT_DIR)
+    make_crosshair().save(os.path.join(OUT_DIR, "qol_map_crosshair.png"), "PNG")
+    print("generated 11 UI Lab textures in", OUT_DIR)
 
 
 def main():

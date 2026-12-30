@@ -1558,364 +1558,322 @@
   "qol_wheel_dialog": {
     "type": "panel",
     "size": [
-      "100%",
-      "100%"
+      240,
+      214
     ],
     "anchor_from": "center",
     "anchor_to": "center",
     "layer": 4,
+    "anims": [
+      "@server_form.qol_anim_slide",
+      "@server_form.qol_anim_fade"
+    ],
     "controls": [
       {
-        "wheel_backdrop@common_buttons.light_content_button": {
+        "wheel_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_wheel_bg",
           "size": [
-            "100%",
-            "100%"
-          ],
-          "layer": 0,
-          "alpha": 0.0,
-          "$focus_enabled": false,
-          "$pressed_button_name": "button.menu_exit",
-          "$button_content": "common.empty_panel"
-        }
-      },
-      {
-        "wheel_hub": {
-          "type": "panel",
-          "size": [
-            240,
-            214
+            196,
+            196
           ],
           "anchor_from": "center",
           "anchor_to": "center",
-          "layer": 4,
-          "anims": [
-            "@server_form.qol_anim_slide",
-            "@server_form.qol_anim_fade"
+          "layer": 1
+        }
+      },
+      {
+        "wheel_center": {
+          "type": "panel",
+          "size": [
+            86,
+            54
           ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "layer": 3,
           "controls": [
             {
-              "wheel_bg": {
+              "center_bg": {
                 "type": "image",
-                "texture": "textures/ui/qol_wheel_bg",
+                "texture": "textures/ui/qol_dialog_bg",
                 "size": [
-                  196,
-                  196
+                  "100%",
+                  "100%"
                 ],
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "layer": 1
+                "layer": 0
               }
             },
             {
-              "wheel_absorber@common_buttons.light_content_button": {
-                "size": [
-                  196,
-                  196
+              "center_title": {
+                "type": "label",
+                "text": "#text",
+                "color": [
+                  1,
+                  1,
+                  1
                 ],
-                "anchor_from": "center",
-                "anchor_to": "center",
+                "shadow": true,
+                "font_scale_factor": 0.85,
+                "text_alignment": "center",
+                "size": [
+                  "100% - 8px",
+                  "default"
+                ],
+                "max_size": [
+                  "100% - 8px",
+                  16
+                ],
+                "anchor_from": "top_middle",
+                "anchor_to": "top_middle",
+                "offset": [
+                  0,
+                  7
+                ],
                 "layer": 2,
-                "alpha": 0.0,
-                "$focus_enabled": false,
-                "$pressed_button_name": "button.focus_filler",
-                "$button_content": "common.empty_panel"
-              }
-            },
-            {
-              "wheel_center": {
-                "type": "panel",
-                "size": [
-                  86,
-                  54
-                ],
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "layer": 3,
-                "controls": [
+                "bindings": [
                   {
-                    "center_bg": {
-                      "type": "image",
-                      "texture": "textures/ui/qol_dialog_bg",
-                      "size": [
-                        "100%",
-                        "100%"
-                      ],
-                      "layer": 0
-                    }
+                    "binding_name": "#title_text"
                   },
                   {
-                    "center_title": {
-                      "type": "label",
-                      "text": "#text",
-                      "color": [
-                        1,
-                        1,
-                        1
-                      ],
-                      "shadow": true,
-                      "font_scale_factor": 0.85,
-                      "text_alignment": "center",
-                      "size": [
-                        "100% - 8px",
-                        "default"
-                      ],
-                      "max_size": [
-                        "100% - 8px",
-                        16
-                      ],
-                      "anchor_from": "top_middle",
-                      "anchor_to": "top_middle",
-                      "offset": [
-                        0,
-                        7
-                      ],
-                      "layer": 2,
-                      "bindings": [
-                        {
-                          "binding_name": "#title_text"
-                        },
-                        {
-                          "binding_type": "view",
-                          "source_property_name": "((#title_text - '\u00a7q\u00a7w\u00a7r') - '\u00a7q\u00a7w')",
-                          "target_property_name": "#text"
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "center_body": {
-                      "type": "label",
-                      "text": "#form_text",
-                      "color": [
-                        0.76,
-                        0.82,
-                        0.9
-                      ],
-                      "shadow": true,
-                      "font_scale_factor": 0.78,
-                      "text_alignment": "center",
-                      "size": [
-                        "100% - 10px",
-                        "default"
-                      ],
-                      "max_size": [
-                        "100% - 10px",
-                        26
-                      ],
-                      "anchor_from": "bottom_middle",
-                      "anchor_to": "bottom_middle",
-                      "offset": [
-                        0,
-                        -6
-                      ],
-                      "layer": 2,
-                      "bindings": [
-                        {
-                          "binding_name": "#form_text"
-                        }
-                      ]
-                    }
+                    "binding_type": "view",
+                    "source_property_name": "((#title_text - '\u00a7q\u00a7w\u00a7r') - '\u00a7q\u00a7w')",
+                    "target_property_name": "#text"
                   }
                 ]
               }
             },
             {
-              "wheel_close@common_buttons.dark_content_button": {
-                "$pressed_button_name": "button.menu_exit",
-                "$focus_enabled": false,
-                "$hover_button_texture": "textures/ui/button_borderless_dark",
-                "$dark_border_hover_color": [
-                  0.45,
-                  0.52,
-                  0.62
+              "center_body": {
+                "type": "label",
+                "text": "#form_text",
+                "color": [
+                  0.76,
+                  0.82,
+                  0.9
                 ],
-                "$pressed_button_texture": "textures/ui/button_borderless_dark",
-                "$dark_border_pressed_color": [
-                  0.84,
-                  0.68,
-                  0.38
-                ],
+                "shadow": true,
+                "font_scale_factor": 0.78,
+                "text_alignment": "center",
                 "size": [
-                  28,
-                  28
+                  "100% - 10px",
+                  "default"
                 ],
-                "anchor_from": "top_right",
-                "anchor_to": "top_right",
-                "offset": [
-                  -2,
-                  2
+                "max_size": [
+                  "100% - 10px",
+                  26
                 ],
-                "layer": 6,
-                "$button_content": "server_form.qol_wheel_close_content"
-              }
-            },
-            {
-              "qol_wheel_mount_0": {
-                "type": "stack_panel",
-                "orientation": "horizontal",
-                "size": [
-                  78,
-                  44
-                ],
-                "anchor_from": "center",
-                "anchor_to": "center",
+                "anchor_from": "bottom_middle",
+                "anchor_to": "bottom_middle",
                 "offset": [
                   0,
-                  -78
+                  -6
                 ],
-                "layer": 4,
-                "collection_name": "form_buttons",
-                "factory": {
-                  "name": "buttons",
-                  "control_name": "server_form.qol_wheel_item_0"
-                },
+                "layer": 2,
                 "bindings": [
                   {
-                    "binding_name": "#form_button_length",
-                    "binding_name_override": "#collection_length"
+                    "binding_name": "#form_text"
                   }
                 ]
               }
-            },
+            }
+          ]
+        }
+      },
+      {
+        "wheel_close@common_buttons.dark_content_button": {
+          "$pressed_button_name": "button.menu_exit",
+          "$focus_enabled": false,
+          "$hover_button_texture": "textures/ui/button_borderless_dark",
+          "$dark_border_hover_color": [
+            0.45,
+            0.52,
+            0.62
+          ],
+          "$pressed_button_texture": "textures/ui/button_borderless_dark",
+          "$dark_border_pressed_color": [
+            0.84,
+            0.68,
+            0.38
+          ],
+          "size": [
+            28,
+            28
+          ],
+          "anchor_from": "top_right",
+          "anchor_to": "top_right",
+          "offset": [
+            -2,
+            2
+          ],
+          "layer": 6,
+          "$button_content": "server_form.qol_wheel_close_content"
+        }
+      },
+      {
+        "qol_wheel_mount_0": {
+          "type": "stack_panel",
+          "orientation": "horizontal",
+          "size": [
+            78,
+            44
+          ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            -78
+          ],
+          "layer": 4,
+          "collection_name": "form_buttons",
+          "factory": {
+            "name": "buttons",
+            "control_name": "server_form.qol_wheel_item_0"
+          },
+          "bindings": [
             {
-              "qol_wheel_mount_1": {
-                "type": "stack_panel",
-                "orientation": "horizontal",
-                "size": [
-                  78,
-                  44
-                ],
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  82,
-                  -39
-                ],
-                "layer": 4,
-                "collection_name": "form_buttons",
-                "factory": {
-                  "name": "buttons",
-                  "control_name": "server_form.qol_wheel_item_1"
-                },
-                "bindings": [
-                  {
-                    "binding_name": "#form_button_length",
-                    "binding_name_override": "#collection_length"
-                  }
-                ]
-              }
-            },
+              "binding_name": "#form_button_length",
+              "binding_name_override": "#collection_length"
+            }
+          ]
+        }
+      },
+      {
+        "qol_wheel_mount_1": {
+          "type": "stack_panel",
+          "orientation": "horizontal",
+          "size": [
+            78,
+            44
+          ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            82,
+            -39
+          ],
+          "layer": 4,
+          "collection_name": "form_buttons",
+          "factory": {
+            "name": "buttons",
+            "control_name": "server_form.qol_wheel_item_1"
+          },
+          "bindings": [
             {
-              "qol_wheel_mount_2": {
-                "type": "stack_panel",
-                "orientation": "horizontal",
-                "size": [
-                  78,
-                  44
-                ],
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  82,
-                  39
-                ],
-                "layer": 4,
-                "collection_name": "form_buttons",
-                "factory": {
-                  "name": "buttons",
-                  "control_name": "server_form.qol_wheel_item_2"
-                },
-                "bindings": [
-                  {
-                    "binding_name": "#form_button_length",
-                    "binding_name_override": "#collection_length"
-                  }
-                ]
-              }
-            },
+              "binding_name": "#form_button_length",
+              "binding_name_override": "#collection_length"
+            }
+          ]
+        }
+      },
+      {
+        "qol_wheel_mount_2": {
+          "type": "stack_panel",
+          "orientation": "horizontal",
+          "size": [
+            78,
+            44
+          ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            82,
+            39
+          ],
+          "layer": 4,
+          "collection_name": "form_buttons",
+          "factory": {
+            "name": "buttons",
+            "control_name": "server_form.qol_wheel_item_2"
+          },
+          "bindings": [
             {
-              "qol_wheel_mount_3": {
-                "type": "stack_panel",
-                "orientation": "horizontal",
-                "size": [
-                  78,
-                  44
-                ],
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  0,
-                  78
-                ],
-                "layer": 4,
-                "collection_name": "form_buttons",
-                "factory": {
-                  "name": "buttons",
-                  "control_name": "server_form.qol_wheel_item_3"
-                },
-                "bindings": [
-                  {
-                    "binding_name": "#form_button_length",
-                    "binding_name_override": "#collection_length"
-                  }
-                ]
-              }
-            },
+              "binding_name": "#form_button_length",
+              "binding_name_override": "#collection_length"
+            }
+          ]
+        }
+      },
+      {
+        "qol_wheel_mount_3": {
+          "type": "stack_panel",
+          "orientation": "horizontal",
+          "size": [
+            78,
+            44
+          ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            78
+          ],
+          "layer": 4,
+          "collection_name": "form_buttons",
+          "factory": {
+            "name": "buttons",
+            "control_name": "server_form.qol_wheel_item_3"
+          },
+          "bindings": [
             {
-              "qol_wheel_mount_4": {
-                "type": "stack_panel",
-                "orientation": "horizontal",
-                "size": [
-                  78,
-                  44
-                ],
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  -82,
-                  39
-                ],
-                "layer": 4,
-                "collection_name": "form_buttons",
-                "factory": {
-                  "name": "buttons",
-                  "control_name": "server_form.qol_wheel_item_4"
-                },
-                "bindings": [
-                  {
-                    "binding_name": "#form_button_length",
-                    "binding_name_override": "#collection_length"
-                  }
-                ]
-              }
-            },
+              "binding_name": "#form_button_length",
+              "binding_name_override": "#collection_length"
+            }
+          ]
+        }
+      },
+      {
+        "qol_wheel_mount_4": {
+          "type": "stack_panel",
+          "orientation": "horizontal",
+          "size": [
+            78,
+            44
+          ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            -82,
+            39
+          ],
+          "layer": 4,
+          "collection_name": "form_buttons",
+          "factory": {
+            "name": "buttons",
+            "control_name": "server_form.qol_wheel_item_4"
+          },
+          "bindings": [
             {
-              "qol_wheel_mount_5": {
-                "type": "stack_panel",
-                "orientation": "horizontal",
-                "size": [
-                  78,
-                  44
-                ],
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  -82,
-                  -39
-                ],
-                "layer": 4,
-                "collection_name": "form_buttons",
-                "factory": {
-                  "name": "buttons",
-                  "control_name": "server_form.qol_wheel_item_5"
-                },
-                "bindings": [
-                  {
-                    "binding_name": "#form_button_length",
-                    "binding_name_override": "#collection_length"
-                  }
-                ]
-              }
+              "binding_name": "#form_button_length",
+              "binding_name_override": "#collection_length"
+            }
+          ]
+        }
+      },
+      {
+        "qol_wheel_mount_5": {
+          "type": "stack_panel",
+          "orientation": "horizontal",
+          "size": [
+            78,
+            44
+          ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            -82,
+            -39
+          ],
+          "layer": 4,
+          "collection_name": "form_buttons",
+          "factory": {
+            "name": "buttons",
+            "control_name": "server_form.qol_wheel_item_5"
+          },
+          "bindings": [
+            {
+              "binding_name": "#form_button_length",
+              "binding_name_override": "#collection_length"
             }
           ]
         }
@@ -2237,6 +2195,18 @@
     ],
     "controls": [
       {
+        "slot_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_dock_btn",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "alpha": 0.88,
+          "layer": 9
+        }
+      },
+      {
         "semantic@server_form.qol_semantic_overlays": {}
       },
       {
@@ -2375,6 +2345,18 @@
       "100%"
     ],
     "controls": [
+      {
+        "slot_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_dock_btn",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "alpha": 0.88,
+          "layer": 9
+        }
+      },
       {
         "semantic@server_form.qol_semantic_overlays": {}
       },
@@ -2515,6 +2497,18 @@
     ],
     "controls": [
       {
+        "slot_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_dock_btn",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "alpha": 0.88,
+          "layer": 9
+        }
+      },
+      {
         "semantic@server_form.qol_semantic_overlays": {}
       },
       {
@@ -2653,6 +2647,18 @@
       "100%"
     ],
     "controls": [
+      {
+        "slot_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_dock_btn",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "alpha": 0.88,
+          "layer": 9
+        }
+      },
       {
         "semantic@server_form.qol_semantic_overlays": {}
       },
@@ -2793,6 +2799,18 @@
     ],
     "controls": [
       {
+        "slot_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_dock_btn",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "alpha": 0.88,
+          "layer": 9
+        }
+      },
+      {
         "semantic@server_form.qol_semantic_overlays": {}
       },
       {
@@ -2931,6 +2949,18 @@
       "100%"
     ],
     "controls": [
+      {
+        "slot_bg": {
+          "type": "image",
+          "texture": "textures/ui/qol_dock_btn",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "alpha": 0.88,
+          "layer": 9
+        }
+      },
       {
         "semantic@server_form.qol_semantic_overlays": {}
       },

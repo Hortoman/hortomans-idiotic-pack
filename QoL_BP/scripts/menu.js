@@ -47,6 +47,7 @@ const FRAME_SHORT = ["White", "Brass", "Cyan", "None"];
 const ENTITY_STYLES = ["Off", "Archetype Icons (2x2 Bosses)", "Clean Dots"];
 const MOB_HP = ["Off", "HP bar", "HP bar + tags"];
 const TREE_MODES = ["Off", "Fell tree", "Fell + replant", "Fell + replant + leaves"];
+const ZOOM_OPTS = ["1x (2.5D Close)", "2x (2.5D Wide)", "3x (Rei 2D Wide)", "4x (Rei 2D Far)"];
 const RANDOM_IDS = EVENT_IDS.filter((id) => !eventShelved(id));
 
 const badge = (on) => (on ? "§a● ON§r" : "§c○ OFF§r");
@@ -279,7 +280,11 @@ const F = {
   mapEdgeTrack: { k: "mapEdgeTrack", t: "toggle", l: "§f§lEdge tracking§r §7(off-screen players & threats)" },
   mapSize: { k: "mapSize", t: "choice", l: "§f§lSize", opts: MINI.map((m) => m.name) },
   mapProjection: { k: "mapProjection", t: "choice", l: "§f§lMap Engine", opts: SURFACE_ENGINES.map((e) => e.option), tip: "2.5D Diorama runs at 1x-2x outside Nether; Rei 2D runs everywhere." },
-  mapZoom: { k: "mapZoom", t: "slider", l: "§f§lMap Zoom§r §7(1x–2x 2.5D · 3x–4x Rei 2D)", min: 1, max: 4, step: 1, tip: "1x–2x fits Android 4-chunk view best; 3x–4x uses Rei 2D wide view." },
+  mapZoom: {
+    k: "mapZoom", t: "choice", l: "§f§lMap Zoom§r §7(1x–2x 2.5D · 3x–4x Rei 2D)", opts: ZOOM_OPTS,
+    get: (c) => Math.min(3, Math.max(0, Math.round(Number(c.mapZoom) || 1) - 1)),
+    set: (c, i) => { c.mapZoom = i + 1; },
+  },
   mapCorner: { k: "mapCorner", t: "choice", l: "§f§lScreen corner", opts: CORNER_NAMES, tip: "Top right clears Hunger, Night Vision and Android Jump." },
   mapView: { k: "mapView", t: "choice", l: "§f§lView mode", opts: VIEWS },
   mapEntityStyle: { k: "mapEntityStyle", t: "choice", l: "§f§lEntity markers", opts: ENTITY_STYLES },
@@ -337,6 +342,23 @@ export function cycleMapPreset(player) {
   return next;
 }
 
+export function cycleMapZoom(player) {
+  const cfg = getCfg(player);
+  const next = (Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1))) % 4) + 1;
+  cfg.mapZoom = next;
+  saveCfg(player);
+  const eng = next <= 2 && cfg.mapProjection !== 1 ? "2.5D" : "Rei 2D";
+  try { player.onScreenDisplay.setActionBar(`§fMap zoom: §b${next}x §7(${eng})`); } catch {}
+  return next;
+}
+
+const zoomCard = () => action(
+  (cfg) => `Zoom: ${Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)))}x`,
+  (cfg, player) => `${projectionMode(cfg, false, player?.dimension?.id)} · tap to cycle 1x–4x`,
+  ICON("zoom"),
+  (player) => { cycleMapZoom(player); },
+);
+
 const sortQuick = (player) => {
   try { sortInventory(player); player.sendMessage("§aInventory sorted."); } catch (e) { warnOnce("sort", e); }
 };
@@ -377,7 +399,7 @@ function leaveMenuMode(id) {
   if (activeMenus.delete(id)) setMenuOpen(id, false);
 }
 
-function closeGiant(player) {
+export function closeGiant(player) {
   const cfg = getCfg(player);
   if (cfg.giantMap || cfg.giantLayer != null) {
     cfg.giantMap = false;
@@ -413,8 +435,8 @@ function showSideMap(player, back) {
   try { f.submitButton("Open layer scan"); } catch {}
   present(player, f, (res) => {
     if (res.canceled) { system.runTimeout(back, 1); return; }
-    const valIdx = typeof f.label === "function" ? 0 : 1;
-    const y = Number(res.formValues?.[valIdx] ?? res.formValues?.[1]);
+    const vals = (res.formValues ?? []).filter((v) => v !== undefined);
+    const y = Number(vals.at(-1));
     if (!Number.isFinite(y)) { system.runTimeout(back, 1); return; }
     let chance = 0;
     try { chance = surfaceChance(player, y, minY); } catch (e) { warnOnce("surface-chance", e); }
@@ -541,16 +563,16 @@ const MAP_PAGE = page(
   (cfg) => ICON(SHAPE_ICON[cfg.mapShape ?? 0] ?? "shape_round"),
   [
     action((cfg) => `Minimap ${badge(cfg.minimap)}`, (cfg) => (cfg.minimap ? `${CORNER_NAMES[cfg.mapCorner ?? 1]} · tap to hide` : "Hidden · tap to show"), (cfg) => ICON(cfg.minimap ? "toggle_on" : "toggle_off"), toggleMinimap),
-    action((cfg) => `Fullmap ${badge(cfg.giantMap)}`, fullmapSub, ICON("map"), toggleGiant),
+    zoomCard(),
     action((cfg) => `Mode: ${VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"}`, "Auto / Surface / Cave", (cfg) => ICON(VIEW_ICON[cfg.mapView ?? 0] ?? "view_auto"), (player, cfg) => {
       cfg.mapView = ((cfg.mapView ?? 0) + 1) % 3;
       saveCfg(player);
       try { player.onScreenDisplay.setActionBar(`§fMap mode: ${VIEW_SHORT[cfg.mapView]}`); } catch {}
     }),
     form("Appearance & Zoom", "Zoom, engine, shape, border, size & radar", ICON("options"), [
-      F.mapZoom, F.mapProjection, F.mapShape, F.mapFrameStyle, F.mapSize, F.mapCorner,
+      hdr("Engine, Zoom & Frame"), F.mapZoom, F.mapProjection, F.mapShape, F.mapFrameStyle, F.mapSize, F.mapCorner,
       div(),
-      F.mapEntityStyle, F.mapEdgeTrack, F.mapPointer, F.mapCompass, F.mapCoords, F.mapContext,
+      hdr("Markers, Pointer & Readouts"), F.mapEntityStyle, F.mapEdgeTrack, F.mapPointer, F.mapCompass, F.mapCoords, F.mapContext,
     ]),
     form("Scanner & Markers", "Crouch slice, hazards, ores, ping & deaths", ICON("map_markers"), [
       F.mapSlice, F.sonarHazards, F.oreArrows, F.sonarPing,
@@ -575,7 +597,7 @@ function showSpawnFamiliesForm(player, back) {
   try { f.submitButton("Save [World]"); } catch {}
   present(player, f, (res) => {
     if (res.canceled) { system.runTimeout(back, 1); return; }
-    const vals = res.formValues ?? [];
+    const vals = (res.formValues ?? []).filter((v) => v !== undefined);
     const nextOff = {};
     SPAWN_FAMILIES.forEach((fam, idx) => {
       if (vals[idx] === false) nextOff[fam.id] = true;
@@ -748,12 +770,12 @@ const SHORTCUTS_PAGE = page(
   ICON("shortcuts"),
   [],
   "§f§lPack Menu item:§r §7Use = Quick Wheel · Sneak + use = Full Menu\n" +
-  "§f§lHUD button:§r §7Shown top-bar ONLY when Pack Menu is in Slot 9\n" +
-  "§f§lCompass:§r §7Use = Show / hide minimap (keeps layout)\n" +
+  "§f§lHUD button:§r §7Shown top-bar ONLY when Pack Menu is in Slot 9 (also closes Fullmap in 1 tap)\n" +
+  "§f§lCompass:§r §7Use = Close Fullmap if open, else show / hide minimap (keeps layout)\n" +
   "§f§lClock:§r §7Vanilla item (no pack shortcut)\n" +
   "§f§lMount Wheel:§r §7Use Pack Menu on a tamed mount (or sneak + Reins/Whistle)\n" +
   "§f§lSlash commands:§r §7/qol:menu · /qol:wheel · /qol:map · /qol:zoo · /qol:diag · /qol:tome\n" +
-  "§f§lGestures:§r §7ON by default · stand still, look down + sneak = Menu, look up + sneak = Map (toggle in Controls & HUD)\n" +
+  "§f§lGestures:§r §7ON by default · stand still, look down + sneak = Menu, look up + sneak = Map / Close Fullmap\n" +
   "§f§lCrouch Slice:§r §7OFF by default (enable in Map > Scanner & Markers)",
 );
 
@@ -1053,9 +1075,8 @@ function buildRoot() {
     "",
     ICON("map"),
     [
-      action("Sort Inventory", "Organize items now", ICON("sort_inv"), sortQuick),
-      action("Dump to Chests", "Move matching nearby", ICON("dump_chests"), dumpQuick),
-      action((cfg) => `Fullmap ${badge(cfg.giantMap)}`, fullmapSub, ICON("map"), toggleGiant),
+      action((cfg) => `Minimap ${badge(cfg.minimap)}`, (cfg) => (cfg.minimap ? `${CORNER_NAMES[cfg.mapCorner ?? 1]} · tap to hide` : "Hidden · tap to show"), (cfg) => ICON(cfg.minimap ? "toggle_on" : "toggle_off"), toggleMinimap),
+      zoomCard(),
       action((cfg, player) => (getWaypoint(player) ? "Clear Waypoint" : "Set Waypoint"), (cfg, player) => {
         const wp = getWaypoint(player);
         return wp ? `${wp.x}, ${wp.y}, ${wp.z}` : "Pin current spot";
@@ -1070,6 +1091,12 @@ function buildRoot() {
       action("Go to Zoo", () => zooStatusText(), ICON("zoo"), (player) => {
         open(player, buildZooPage(), [buildRoot()]);
         return "async";
+      }),
+      action((cfg) => `Night Vision ${badge(cfg.nightVision)}`, (cfg) => (cfg.nightVision ? "Fullbright ON" : "Fullbright OFF"), ICON("night_vision"), (player, cfg) => {
+        cfg.nightVision = !cfg.nightVision;
+        saveCfg(player);
+        if (!cfg.nightVision) { try { player.removeEffect?.("night_vision"); } catch {} }
+        try { player.onScreenDisplay.setActionBar(cfg.nightVision ? "§aNight vision ON" : "§7Night vision OFF"); } catch {}
       }),
     ],
     (cfg, player) =>
@@ -1088,9 +1115,9 @@ function buildForm(title, fields, cfg, submit = "Save") {
     if (fd.t === "header") { if (typeof f.header === "function") f.header(fd.l); continue; }
     if (fd.t === "label") { if (typeof f.label === "function") f.label(fd.l); continue; }
     if (fd.t === "divider") { if (typeof f.divider === "function") f.divider(); continue; }
-    if (fd.t === "toggle") f.toggle(fd.l, { defaultValue: !!current(fd, cfg), ...(fd.tip ? { tooltip: fd.tip } : {}) });
-    else if (fd.t === "choice") f.dropdown(fd.l, fd.opts, { defaultValueIndex: Math.min(fd.opts.length - 1, Math.max(0, Number(current(fd, cfg)) || 0)), ...(fd.tip ? { tooltip: fd.tip } : {}) });
-    else f.slider(fd.l, fd.min, fd.max, { valueStep: fd.step, defaultValue: current(fd, cfg), ...(fd.tip ? { tooltip: fd.tip } : {}) });
+    if (fd.t === "toggle") f.toggle(fd.l, { defaultValue: !!current(fd, cfg) });
+    else if (fd.t === "choice") f.dropdown(fd.l, fd.opts, { defaultValueIndex: Math.min(fd.opts.length - 1, Math.max(0, Number(current(fd, cfg)) || 0)) });
+    else f.slider(fd.l, fd.min, fd.max, { valueStep: fd.step, defaultValue: current(fd, cfg) });
     activeFields.push(fd);
   }
   try { f.submitButton(submit); } catch {}
@@ -1098,10 +1125,10 @@ function buildForm(title, fields, cfg, submit = "Save") {
 }
 
 function applyValues(fields, cfg, values) {
-  let idx = 0;
-  for (const fd of fields) {
-    if (values[idx] === undefined) { idx++; continue; }
-    const v = values[idx++];
+  const vals = (values ?? []).filter((v) => v !== undefined);
+  for (let i = 0; i < fields.length && i < vals.length; i++) {
+    const fd = fields[i];
+    const v = vals[i];
     if (fd.set) {
       if (fd.get && fd.get(cfg) === v) continue;
       fd.set(cfg, v);
@@ -1281,9 +1308,9 @@ export function openQuickWheel(player) {
           },
         },
         {
-          label: "Side Map",
-          icon: ICON("map_side"),
-          run: (pl) => { showSideMap(pl, () => openQuickWheel(pl)); return "async"; },
+          label: `Zoom: ${Math.max(1, Math.min(4, Math.round(Number(c.mapZoom) || 1)))}x`,
+          icon: ICON("zoom"),
+          run: (pl) => { cycleMapZoom(pl); return "stay"; },
         },
       ],
     };
@@ -1328,6 +1355,12 @@ export function handleHotbarSlotSelect(ev) {
     const now = system.currentTick ?? 0;
     if (now - (lastHudBtn.get(player.id) ?? -20) < 10) return false;
     lastHudBtn.set(player.id, now);
+    const cfg = getCfg(player);
+    if (cfg.giantMap || cfg.giantLayer != null) {
+      closeGiant(player);
+      try { player.onScreenDisplay.setActionBar("§7Fullmap OFF"); } catch {}
+      return true;
+    }
     openQuickWheel(player);
     return true;
   } catch (e) {
@@ -1398,7 +1431,13 @@ export function initMenu() {
         if (player.isSneaking) openMenu(player);
         else openQuickWheel(player);
       } else if (id === "minecraft:compass") {
-        toggleMinimap(player, getCfg(player));
+        const cfg = getCfg(player);
+        if (cfg.giantMap || cfg.giantLayer != null) {
+          closeGiant(player);
+          try { player.onScreenDisplay.setActionBar("§7Fullmap OFF"); } catch {}
+        } else {
+          toggleMinimap(player, cfg);
+        }
       }
     } catch (err) { warnOnce("use", err); }
   });

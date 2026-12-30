@@ -52,7 +52,7 @@ SIZES = {
 #   banners: §[fghijmnpqstw]§[a-e]
 #   flash:   §u§[a-e]
 #   baal:    §v§[a-e]
-#   arrow:   §a§[0-9a-f]  (16-dir red center arrow)
+#   arrow:   §a§[0-9a-f]  (16-dir red center arrow) · crosshair: §a§g (crisp 28x28 reticle)
 #   compass: §c§[0-9a-f]  (16-frame animated pixel-art pocket compass beside minimap)
 #   shape:   §e§[0-2]     (0=circ, 1=hex, 2=sq backdrop & N/S hug)
 #   bezel:   §b§[0-8]     (shape*3 + frameStyle; omitted when style 3 = Borderless; Huge uses 0..2)
@@ -106,6 +106,18 @@ def arrow_controls():
                 "bindings": contains_binding("#hud_subtitle_text_string", tok),
             }
         })
+    ctrls.append({
+        "crosshair": {
+            "type": "image",
+            "texture": "textures/ui/qol_map_crosshair",
+            "size": [14, 14],
+            "keep_ratio": True,
+            "layer": 16,  # eff 40 + 16 = 56
+            "anchor_from": "center",
+            "anchor_to": "center",
+            "bindings": contains_binding("#hud_subtitle_text_string", "\u00a7a\u00a7g"),
+        }
+    })
     return ctrls
 
 
@@ -408,7 +420,7 @@ def build():
         "layer": 40,
         "anchor_from": "top_middle",
         "anchor_to": "top_middle",
-        "offset": [0, 18],
+        "offset": [0, 28],
         "controls": unified_map_controls("qolmapHRh", 216, 140, 0.224, HUGE_DX, "HR", is_huge=True),
         "bindings": contains_binding("#hud_title_text_string", "qolmapHRh"),
     }
@@ -429,7 +441,7 @@ def build():
             "layer": 46,
             "anchor_from": "top_middle",
             "anchor_to": "top_middle",
-            "offset": [round(dx, 3), round(162 + dy, 3)],
+            "offset": [round(dx, 3), round(172 + dy, 3)],
             "bindings": [
                 {"binding_name": "#hud_subtitle_text_string"},
                 {

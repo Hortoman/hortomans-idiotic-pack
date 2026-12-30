@@ -22,14 +22,14 @@ import { isZooBuilding } from "./zoo.js";
 //     banners: §[fghijmnpqstw]§[a-e]
 //     flash:   §u§[a-e]
 //     baal:    §v§[a-e]
-//     arrow:   §a§[0-9a-f]  (16-dir red center arrow)
+//     arrow:   §a§[0-9a-f]  (16-dir red center arrow) · crosshair: §a§g (crisp reticle)
 //     compass: §c§[0-9a-f]  (16-frame animated pixel-art pocket compass beside minimap)
 //     shape:   §e§[0-2]     (0=circ, 1=hex, 2=sq backdrop & N/S hug)
 //     bezel:   §b§[0-8]     (shape*3 + frameStyle; omitted on Borderless style 3; Huge uses 0..2)
 //     hudBtn:  §d§1         (floating top-bar Slot-9 springback quick-wheel button)
 const JADE_MARK = "\u00a7q\u00a7j\u00a7r"; // zero-width; hud_screen.json moves lines that start with it to the top-center pill
 const JADE_CLEAR = "\u00a7q\u00a7r"; // non-empty zero-width clear so Android spawns/replaces the factory cleanly
-const ARROW_CODES = "0123456789abcdef";
+const ARROW_CODES = "0123456789abcdefg";
 const TITLE_OPTS = { fadeInDuration: 0, stayDuration: 45, fadeOutDuration: 0 };
 const HUGE = { cols: 81, rows: 61, giant: true };
 
@@ -168,11 +168,16 @@ function clearMapTokens(id) {
   bezelLast.set(id, -1);
 }
 
+function pointerTokenIdx(cfg, isSlice, curArrow) {
+  if (isSlice) return -1;
+  const m = cfg.mapPointer ?? 2;
+  return m >= 2 ? curArrow : m === 1 ? 16 : -1;
+}
+
 function setMapTokens(id, cfg, giant, isSlice, shapeIdx, curArrow) {
-  const showArrow = !isSlice && (cfg.mapPointer ?? 2) >= 2;
   const showCompass = !isSlice && !giant && cfg.mapCompass !== false;
   const style = cfg.mapFrameStyle ?? 0;
-  arrowLast.set(id, showArrow ? curArrow : -1);
+  arrowLast.set(id, pointerTokenIdx(cfg, isSlice, curArrow));
   compassLast.set(id, showCompass ? curArrow : -1);
   shapeLast.set(id, giant ? -1 : shapeIdx);
   bezelLast.set(id, style >= 3 ? -1 : (giant ? style : shapeIdx * 3 + style));
@@ -246,7 +251,7 @@ function pingTick(player, cfg, tick, view, out, roster) {
       pg.i++;
       const py = Math.floor(player.location.y);
       const curArrow = arrowIndex(player);
-      const showPtr = (y === py || y === py + 1) && (cfg.mapPointer ?? 2) >= 2;
+      const showPtr = (y === py || y === py + 1) && (cfg.mapPointer ?? 2) >= 1;
       setMapTokens(player.id, cfg, pg.giant, !showPtr && !pg.giant && (cfg.mapCompass === false), shapeIdx, curArrow);
       if (!showPtr) arrowLast.set(player.id, -1);
       if (!pg.giant && cfg.mapCompass !== false) compassLast.set(player.id, curArrow);
@@ -394,7 +399,7 @@ function drawTick(player, tick, roster) {
     (engineLast.get(id) ?? "") !== activeEngine ||
     prevHudBtn !== wantHudBtn ||
     ((compassLast.get(id) ?? -1) >= 0) !== (!isSlice && !giant && cfg.mapCompass !== false);
-  const wantArrow = !isSlice && (cfg.mapPointer ?? 2) >= 2 ? curArrow : -1;
+  const wantArrow = pointerTokenIdx(cfg, isSlice, curArrow);
   const wantCompass = !isSlice && !giant && cfg.mapCompass !== false ? curArrow : -1;
   const turned = wantArrow !== (arrowLast.get(id) ?? -1) || wantCompass !== (compassLast.get(id) ?? -1);
 
