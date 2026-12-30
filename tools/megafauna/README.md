@@ -75,6 +75,12 @@ They wait in [questions for him](../../.synaptic/playgrounds/T4-questions/tasks.
 4. **The echidna sinks in its film, its collision box does not:** a component group makes the box low while it is down.
 5. The pangolin closes with one model and rolls with another: swap at the end of `close`.
 
+## A finished body in place of the old one
+
+`python3 tools/megafauna/join.py <exports> <animal> ...` checks the files, cuts the empty foot of the sheet, puts body, coats and forms in `models/<animal>/adult/`, and remakes its look in the zoo and its place in the wild. The body it replaces stays in `models/<animal>/archive/first-round/`; `--back <animal>` brings it back. New moves come with `--clips`. `QoL_BP/tests/looks_test.mjs` reads the result. Not seen in the game.
+
+**Forms:** all of one animal share its five pictures. The giant echidna has four in the zoo (usual, crest, thorns, young): crouch and tap past the last coat for the next one.
+
 ## Changing a model
 
 `source/` draws and exports everything. A colour, a number of spines, a size: change it there and export again. Needs Python with `numpy` and `pillow`; from `source/`:
