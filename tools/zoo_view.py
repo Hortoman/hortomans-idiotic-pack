@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Renders the museum from eye height, from the same fill list the game builds, in half-block voxels (so stairs and slabs show their shape).
-Flat colours, no textures: it is a check of shape and layout, not a screenshot.   python3 tools/zoo_view.py OUTDIR"""
+Flat colours, no textures: it is a check of shape and layout, not a screenshot.   python3 tools/zoo_view.py OUTDIR          the museum
+                                             python3 tools/zoo_view.py OUTDIR safari   the rooms under it"""
 import json, os, subprocess, sys
 import numpy as np
 from PIL import Image
@@ -8,7 +9,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from zoo_common import dump, color
 
 d = dump(); ops = d["ops"]; F = 64
-X0, X1, Y0, Y1, Z0, Z1 = -110, 110, F - 10, F + 34, -110, 110
+SAFARI = "safari" in sys.argv[2:]
+X0, X1, Y0, Y1, Z0, Z1 = (-70, 20, 20, 48, -45, 20) if SAFARI else (-110, 110, F - 10, F + 34, -110, 110)
 nx, ny, nz = (X1 - X0) * 2, (Y1 - Y0) * 2, (Z1 - Z0) * 2
 grid = np.zeros((nx, ny, nz), np.uint8); names = [""]
 def index(n):
@@ -20,7 +22,7 @@ for a, b, c, e, f, g, t in ops:
     lo = [max(a, X0), max(b, Y0), max(c, Z0)]; hi = [min(e, X1 - 1), min(f, Y1 - 1), min(g, Z1 - 1)]
     if any(l > h for l, h in zip(lo, hi)): continue
     s = (slice((lo[0] - X0) * 2, (hi[0] - X0 + 1) * 2), slice((lo[1] - Y0) * 2, (hi[1] - Y0 + 1) * 2), slice((lo[2] - Z0) * 2, (hi[2] - Z0 + 1) * 2))
-    if n == "air": grid[s] = 0; continue
+    if n == "air" or n.startswith("light_block"): grid[s] = 0; continue
     cell = np.ones((2, 2, 2), bool)
     if n.endswith("_slab"): cell[:, 0 if '"top"' in t else 1, :] = False
     elif n.endswith("_stairs"):
@@ -28,7 +30,7 @@ for a, b, c, e, f, g, t in ops:
         cell[:] = False; cell[:, 1 if up else 0, :] = True
         xs, zs = SIDE[way]
         cell[xs if xs is not None else slice(None), 0 if up else 1, zs if zs is not None else slice(None)] = True
-    elif n in ("iron_chain", "deepslate_tile_wall", "lantern", "stone_button", "wall_sign"): cell[:] = False; cell[0, :1 if n in ("lantern", "stone_button") else 2, 0] = True
+    elif n in ("iron_chain", "deadbush", "dark_oak_fence", "fence_gate", "deepslate_tile_wall", "lantern", "stone_button", "wall_sign"): cell[:] = False; cell[0, :1 if n in ("lantern", "stone_button") else 2, 0] = True
     block = np.where(cell, index(n), 0).astype(np.uint8)
     grid[s] = np.tile(block, (hi[0] - lo[0] + 1, hi[1] - lo[1] + 1, hi[2] - lo[2] + 1))
 pal = np.array([(0, 0, 0)] + [color(n) for n in names[1:]], np.float32)
@@ -70,6 +72,7 @@ def view(eye, look, w=900, h=600, fov=84):
 
 out = sys.argv[1] if len(sys.argv) > 1 else "."
 E = d["p"]["ends"]
-for name, eye, look in [("hall", (15.5, F + 2.6, 0.5), (60, F + 7, 0.5)), ("gallery", (-13.5, F + 12.6, -9.5), (6, F + 17, 4)),
-                        ("upstairs", (26, F + 12.6, 4.6), (60, F + 7, -5)), ("outside", (100, F + 33, -70), (28, F + 8, 6))]:
-    view(eye, look).save(os.path.join(out, f"museum_{name}.png")); print(name)
+VIEWS = [("safari_door", (-25.5, 26.6, 8.0), (-25, 26, -20)), ("safari_lookout", (-41.5, 30.6, 5.5), (-18, 25, -26)), ("safari_back", (-6, 33, -36), (-34, 25, -8))] if SAFARI else [("hall", (15.5, F + 2.6, 0.5), (60, F + 7, 0.5)), ("gallery", (-13.5, F + 12.6, -9.5), (6, F + 17, 4)),
+                        ("upstairs", (26, F + 12.6, 4.6), (60, F + 7, -5)), ("outside", (100, F + 33, -70), (28, F + 8, 6))]
+for name, eye, look in VIEWS:
+    view(eye, look).save(os.path.join(out, f"{name}.png" if SAFARI else f"museum_{name}.png")); print(name)

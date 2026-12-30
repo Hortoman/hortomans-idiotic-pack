@@ -21,6 +21,7 @@ Numbers players see live in `FEATURES.md`; these notes keep decisions, limits an
 - [new beasts](new-beasts.md): sea reptiles, the giant pterosaur and two small gliders, asked, not designed
 - [aliens](aliens.md): the three aliens, their towns, taming, War of the Worlds
 - [rom](rom.md): Rom and Moonside Lake, only planned
+- [safari](safari.md): the ecosystems under the zoo, fixed room slots, his diorama plan
 - [museum, version 3](museum-v2.md): two floors, Victorian style, built in 2.69.0, how it is made and checked
 
 **Places**

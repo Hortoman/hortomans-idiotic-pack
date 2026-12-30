@@ -75,10 +75,16 @@ cd = ImageDraw.Draw(low)
 for e in down:
     cd.text((((e["x0"] + e["x1"]) / 2 + 36) * 7, ((e["z0"] + e["z1"]) / 2 + 8) * 7), str(num[e["title"]]), font=font(24), anchor="mm", fill="white", stroke_width=3, stroke_fill="black")
 
+# the safari, level 0, its roof off
+wild = plan_of(-99, 97, -40, 66, 29, 23, 7, (24, 26, 34))
+wd = ImageDraw.Draw(wild)
+for r in p["safari"]:
+    wd.text((((r["x0"] + r["x1"]) / 2 + 99) * 7, ((r["z0"] + r["z1"]) / 2 + 40) * 7), f"{r['n'] + 1}  {r['title'].split(chr(10))[0] if r['members'] else 'empty'}", font=font(30), anchor="mm", fill="white", stroke_width=3, stroke_fill="black")
+
 W = big.width
 cols, per = 4, (len(order) + 3) // 4
 list_h = per * 36 + 60
-height = 80 + big.height + 80 + upper.height + list_h + 80 + low.height + 30
+height = 80 + big.height + 80 + upper.height + list_h + 80 + low.height + 80 + wild.height + 30
 sheet = Image.new("RGB", (W, height), (24, 26, 34)); s = ImageDraw.Draw(sheet)
 y = 0
 def title(t):
@@ -90,6 +96,7 @@ title("Exhibits")
 for i, e in enumerate(order):
     s.text((30 + (i // per) * (W // cols), y + (i % per) * 36), f"{num[e['title']]}  {e['title']}", font=font(28, False), fill="white")
 y += list_h
-title("Basement, under the hub"); sheet.paste(low, (30, y))
+title("Basement, under the hub"); sheet.paste(low, (30, y)); y += low.height
+title("Safari, deep under the basement (8 rooms, the next 8 go a level lower)"); sheet.paste(wild, ((W - wild.width) // 2, y))
 sheet.save(os.path.join(ROOT, "images", "zoo_map.png"), optimize=True)
 print(sheet.size, len(up), "exhibits up,", len(down), "below")

@@ -57,3 +57,5 @@ His words: "havent been able to see an aquatic mob in the zoos yet, not sure if 
 
 - **Checked on the plan** (fills of `zoo_land.js` laid out block by block, 2.67.0 to 2.69.0): all six water exhibits have water, closed sides and floor, and every animal's spot is in water. They are not in the `monster` family, so Peaceful does not remove them. **Why he saw none: not found**; "they fell out" is not confirmed.
 - **Fault found, 2.69.0 only:** upstairs floors of sand, red sand or gravel are one layer with air under it: Trilobite (a water tank), Pelican, Frigatebird, Seagull, Chupacabra. The missing support is confirmed on the plan; that the floor then falls, and the tank empties into the room below, is inferred from how sand works. The mock test does not look for it. Repair: a solid layer under them, or sandstone.
+
+2.70.0: the upstairs sand, red sand and gravel floors are now sandstone, red sandstone and andesite, with a mock check (part of T37; the water animals are still unexplained).
