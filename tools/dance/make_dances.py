@@ -109,7 +109,7 @@ def look(out, todo):
             img, dep = np.full((130, 130, 3), 215.), np.full((130, 130), 1e9); f = B.floor; F = F + [(np.array([(-900, f, -900), (900, f, -900), (900, f, 900), (-900, f, 900)], float), np.array([[(150, 120, 190, 255)]], np.uint8))]; M.put(img, dep, F, np.zeros(3), 0, 1, M.camera(mid + np.array(y) / np.linalg.norm(y) * r * 4.2, mid, 28)); im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)[:, ::-1]); ImageDraw.Draw(im).text((2, 1), n.split(":")[1][:20], fill="black"); cells.append(np.asarray(im))
     rows = [np.concatenate(cells[i:i + 12], 1) for i in range(0, len(cells), 12)]; rows[-1] = np.concatenate([rows[-1], np.full((130, 1560 - rows[-1].shape[1], 3), 255, np.uint8)], 1); Image.fromarray(np.concatenate(rows)).save(out)
 if __name__ == "__main__":
-    from multiprocessing import Pool
+    from multiprocessing import get_context
     todo = [("qol:" + n, G, k) for n, G, k, _ in ours() if k] + ([("minecraft:" + n, G, k) for n, G, k, _ in vanilla() if k] if sys.argv[1:2] != ["add"] else [])
     if sys.argv[1:2] == ["look"]: look(sys.argv[2], [q for q in todo if len(sys.argv) < 4 or any(a in q[0] for a in sys.argv[3:])]); sys.exit()
     add = sys.argv[1:2] == ["add"]                                                              # add NAME ...: only these, everybody else keeps his clip
@@ -123,7 +123,7 @@ if __name__ == "__main__":
         try:
             c, B = clips(G, k); f = n.split(":")[1]; [a["bones"].__setitem__(b, {"scale": .001}) for a in (c or {}).values() for b in HIDDEN.get(f, ()) if n.startswith("qol:")]; return n, c, "" if c else "goes through the ground"
         except Exception as e: return n, None, repr(e)[:80]
-    with Pool(2) as p: done = p.map(one, todo, 1)
+    with get_context("fork").Pool(2) as p: done = p.map(one, todo, 1)          # fork: a Mac starts helpers afresh, they never find one() and it waits for ever
     who, seen, size = {}, {}, 0
     if add: who = json.loads("{" + open(BP + "/scripts/dance_data.js").read().split("CLIP = {")[1].split("};")[0].strip().rstrip(",") + "}")
     else: [os.remove(f) for f in glob.glob(RP + "/animations/dance_*.animation.json")]
