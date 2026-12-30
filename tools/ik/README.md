@@ -18,4 +18,4 @@ Say where a hand or a foot must be; the limb finds its way. The game cannot do t
 
 ## Weight
 
-A face costs a sixth of a whole box to draw. Humbaba: 7,897 faces, as much as 1,320 full boxes; the pack's guide says 430. **Never opened in the game or on a phone.** Cheaper: fewer `sides`, fewer rings, `one` ring on hidden bowels. The files are checked only by our own reader.
+A face costs a sixth of a whole box to draw. Humbaba: 7,747 faces in phase 1, as much as 1,290 full boxes; the pack's guide says 430. **Never opened in the game or on a phone.** Cheaper: fewer `sides`, fewer rings, `one` ring on hidden bowels. The files are checked only by our own reader.

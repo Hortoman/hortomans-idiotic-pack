@@ -16,29 +16,29 @@ FINGERS = {  # (knuckle, middle, end) of the four fingers from -x to +x; fan; th
 def mixh(a, b, t): f = lambda x, y: np.array(x, float) * (1 - t) + np.array(y, float) * t; return tuple(f(x, y) for x, y in zip(a if not isinstance(a, str) else FINGERS[a], b if not isinstance(b, str) else FINGERS[b]))
 def ripple(h_, u, amp=14, lag=.12): """the fingers one after the other: what makes a hand look alive"""; f, sp, th = FINGERS[h_] if isinstance(h_, str) else h_; f = np.array(f, float); return np.array([[a + amp * k * math.sin(2 * math.pi * (u - i * lag)) for a, k in zip(x, (.6, 1, .7))] for i, x in enumerate(f)]), sp, th
 class Humbaba:
-    def __init__(s, paint=True):
-        s.S, s.B = build(paint); s.J = {"R": ("upperR", "foreR"), "L": ("upperL", "midL", "foreL")}; S = s.S; s.hand0 = {n: np.stack((np.cross(s.B.hands[n].back, s.B.hands[n].along), s.B.hands[n].along, s.B.hands[n].back), 1) for n in "RL"}; s.meta0 = {n: S["shin" + n]["tail"] - S["meta" + n]["tail"] for n in "RL"}; s.pole = {n: unit(S["thigh" + n]["tail"] - (S["thigh" + n]["head"] + S["shin" + n]["tail"]) / 2) for n in "RL"}
+    def __init__(s, paint=True, phase=1):
+        s.phase = phase; s.S, s.B = build(paint, phase); s.J = {"R": ("upperR", "foreR"), "L": ("upperL", "foreL") if phase == 4 else ("upperL", "midL", "foreL")}; S = s.S; s.hand0 = {n: np.stack((np.cross(s.B.hands[n].back, s.B.hands[n].along), s.B.hands[n].along, s.B.hands[n].back), 1) for n in "RL"}; s.meta0 = {n: S["shin" + n]["tail"] - S["meta" + n]["tail"] for n in "RL"}; s.pole = {n: unit(S["thigh" + n]["tail"] - (S["thigh" + n]["head"] + S["shin" + n]["tail"]) / 2) for n in "RL"}
         s.knuckle = {n: s.reach_of(n) for n in "RL"}
     def body(s, at=(0, 0, 0), hips=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), jaw=0, clav=((0, 0, 0), (0, 0, 0)), split=None):
         """turns in degrees (nod back +, look to +x -, lean); hips and head in the world, spine and chest on what carries them"""
-        T = lambda a: ry(a[1]) @ rx(a[0]) @ rz(a[2]); P = Pose(s.S); P.root("hips", T(hips), s.S["hips"]["head"] + at); P.turn("spine", T(spine)); P.turn("chest", T(chest)); P.blend(("neck1", "neck2", "head"), T(head)); P.turn("jaw", TILT @ rx(-jaw) @ TILT.T)
+        stance(s.phase); T = lambda a: ry(a[1]) @ rx(a[0]) @ rz(a[2]); P = Pose(s.S); P.root("hips", T(hips), s.S["hips"]["head"] + at); P.turn("spine", T(spine)); P.turn("chest", T(chest)); P.blend(("neck1", "neck2", "head"), T(head)); P.turn("jaw", TILT @ rx(-jaw) @ TILT.T)
         P.jaw = (15 * min(1, max(0, (jaw + 5) / 9)) + max(0.0, (jaw - 6) * .55) if split is None else split, min(1, max(0, (jaw + 5) / 9))); s.halves(P)
         for n, a in zip("RL", clav): P.turn("clav" + n, T(a))
         return P
     def halves(s, P, drop=(0, 0)):
         """the two halves of the jaw, each on its own hinge: how far apart, and how far each has dropped. The left one hangs lower and twisted; shut, they come together like pincers"""
         sp, free = P.jaw
-        for i, (n, k) in enumerate((("R", -1), ("L", 1))): P.turn("jaw" + n, TILT @ ry(-k * sp * (1.0 if k > 0 else .85)) @ rz(k * sp * (.62 if k > 0 else .30)) @ rx(-((9 if k > 0 else 1) + drop[i]) * free) @ TILT.T)
+        for i, (n, k) in enumerate((("R", -1), ("L", 1))): P.turn("jaw" + n, TILT @ ry(-k * sp * (1.0 if k > 0 or s.phase == 4 else .85)) @ rz(k * sp * (.30 if k < 0 or s.phase == 4 else .62)) @ rx(-((0 if s.phase == 4 else (26 if s.phase == 3 else 9) if k > 0 else 1) + drop[i]) * free) @ TILT.T)
     def eyes(s, P, at, lids=0.0):
-        """both eyes find a place; lids: -1 wide, 1 almost shut"""
+        """both eyes find a place; lids: no longer used, he has none"""
         for n, k in (("R", -1), ("L", 1)):
-            e = "eye" + n; c = P.seat(e); P.turn(e); f = P.R["head"] @ (s.S[e]["tail"] - s.S[e]["head"]); d = unit(V(*at) - c); d = unit(d + P.R["head"] @ (TILT @ V(.20, -.13, 0))) if n == "L" else d; g = math.degrees(math.acos(np.clip(unit(f) @ d, -1, 1))); d = d if g < 32 else unit(unit(f) + (d - unit(f)) * 32 / g); P.aim(e, d, P.R["head"] @ (TILT @ V(0, 1, 0))); ax = TILT @ V(1, 0, 0); P.turn("lid" + n, spin(ax, 17 * lids) @ spin(TILT @ V(0, 0, 1), 5 * k * max(0, lids)))
+            e = "eye" + n; c = P.seat(e); P.turn(e); f = P.R["head"] @ (s.S[e]["tail"] - s.S[e]["head"]); d = unit(V(*at) - c); d = unit(d + P.R["head"] @ (TILT @ V(.20, -.13, 0))) if n == "L" and s.phase < 4 else d; g = math.degrees(math.acos(np.clip(unit(f) @ d, -1, 1))); d = d if g < 32 else unit(unit(f) + (d - unit(f)) * 32 / g); P.aim(e, d, P.R["head"] @ (TILT @ V(0, 1, 0)))
     def reach_of(s, n, fingers="knuckles"):
         """from the wrist to where the bent middle fingers touch the ground, in the axes of the hand at rest"""
         T = Pose(s.S); T.root("hand" + n, np.eye(3), (0, 0, 0)); curl(T, s.B.hands[n], *FINGERS[fingers]); return np.mean([(T.H[f[1]] + T.tail(f[1])) / 2 for f in s.B.hands[n].fingers[1:3]], 0)
     def arm(s, P, n, wrist, hand, fingers, bow=None):
         """hand: (along, back) of the hand in the world"""
-        names = s.J[n]; w = P.limb(names, wrist, bow if bow is not None else (-.5, .55, .75)) if n == "R" else P.chain(names, wrist, bow if bow is not None else (.7, .3, .5), .35)
+        names = s.J[n]; w = P.limb(names, wrist, bow if bow is not None else (-.5, .55, .75)) if n == "R" or s.phase == 4 else P.chain(names, wrist, bow if bow is not None else (.7, .3, .5), .35)
         a, b = unit(V(*hand[0])), V(*hand[1]); b = unit(b - a * (a @ b)); P.world("hand" + n, np.stack((np.cross(b, a), a, b), 1) @ s.hand0[n].T); curl(P, s.B.hands[n], *(FINGERS[fingers] if isinstance(fingers, str) else fingers)); return w
     def planted(s, P, n, ground, tilt, fingers="knuckles", bow=None, yaw=0):
         """on its knuckles: the middle of the bent fingers stays on `ground` while the hand rolls over it"""

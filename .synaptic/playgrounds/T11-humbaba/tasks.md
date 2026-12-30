@@ -42,7 +42,7 @@ The green giant was dropped. Use his model sheet (`images/refs_humbaba_phase1_2.
 - [x] T11.1 Three directions · `design/humbaba_sheet.py`, `images/humbaba_round1.png`
 - [x] T11.2 He picks · A, his own sheet (`images/refs_humbaba_phase1_2.jpg`), 2026-12-24
 - [ ] T11.3 Draw the phase 3 skull. His picture stays out of the repository
-- [ ] T11.4 Models of the three phases from one skeleton
+- [ ] T11.4 Models of the phases from one skeleton: drawn 2026-12-30 (`living/flesh.py`, `build(phase=1..4)`), waits for his word
 - [ ] T11.5 Talk the fight through with him
 - [ ] T11.6 Build, one phase at a time
 - [ ] T11.7 He tests it
@@ -98,3 +98,8 @@ The green giant was dropped. Use his model sheet (`images/refs_humbaba_phase1_2.
   - **Filth:** [the recipe](../../knowledge/building/mob-grime.md). Bowels uneven, bruised, some burst, thin skins hanging from them.
   - **My choice:** one eye is clouded and strays, the other stays on you. Easy to undo.
   - Weight: 7,897 faces, 103 bones, texture 1024 x 512 (was 512 x 512). Still only mock-tested.
+- [2026-12-30] His words: no eyebrows; even more sunken eyes; iterate the next phases from this one with what is known of his wishes. Done, waits for his word. Phase 1: brows and lids gone, eyes smaller at the back of a pit. All four now come from the same calls in `living/flesh.py`; `living/phases.py` poses and films them (`pictures/phases.png`, `faces.png`, `phases.mp4`):
+  - **2 flayed:** the bowels that bound his limbs are gone, limbs are wet bone (two bones in the forearm and shin) with scraps of muscle, flayed trunk with ribs showing, waist down to the spine, belly spilled. It uses the walk of phase 1.
+  - **3 the shadow's puppet:** bare broken skeleton, empty sockets, one horn snapped, left arm a stump, right leg gone, left half of the jaw hanging. Pool and six stilts holding wrist, elbow, nape, upper back, hips and knee; they pull one after another. Hilt with the light blade in its hand, chain and hook.
+  - **4 whole:** upright on both sides alike, muscle and bowels worn as mantle and girdle (mantle and girdle are my choice), matched horns, the jaw opens in two as if made for it (my reading), same hilt, blade and chain.
+- [2026-12-30] **Weight:** faces 7,747 / 8,069 / 6,290 / 8,623. Only phase 1 has game files (walk, grab). 2 to 4 are drawings and previews; the stilts stretch, which in the game needs a scale key on the bone, not tried. The notes say try one phase on a phone before going on: he asked for the drawings first, so the test comes before any export of 2 to 4.
