@@ -1,6 +1,6 @@
 # The pale hydra, the fight
 
-**The plan and the state of this boss.** **Row:** T50 · **Status:** idea and viability only, nothing drawn or built; waits for his answers. How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
+**The plan and the state of this boss.** **Row:** T50 · **Status:** three heads drawn as models (2026-12-30), not exported, not in the pack; waits for his pick. How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
 
 ## His words (2026-12-30), tidied
 
@@ -14,7 +14,7 @@
 - S8: only the head is equine. Neck like Baryonyx or Lagiacrus, able to snap, curved over a flattish body with splayed legs.
 - S9: order of work: first whether a Shadow of the Colossus style fight can occur at all, then the look, with every feature the fight needs in mind.
 
-**His drawing, described** (side view, looks left): long low head; upper and lower front teeth very tall, the upper ones to the height of the nose, set apart by a bare toothless bar; lips gone; a small oval in the middle of the face, a large oval far back inside a panel of cheek whose skin is pulled to knots at its upper front and lower back corner; thin lower jaw; the neck leaves from the back of the skull. Not settled: which oval is the eye.
+**His drawing, described** (side view, looks left): long low head; upper and lower front teeth very tall, the upper ones to the height of the nose, set apart by a bare toothless bar; lips gone; a small oval in the middle of the face, a large oval far back inside a panel of cheek whose skin is pulled to knots at its upper front and lower back corner; thin lower jaw; the neck leaves from the back of the skull. The large oval is the eye (his answer).
 
 **Mine, not his:** Lagiacrus and the Cenobites belong to others. We take posture and mood, our own design.
 
@@ -24,7 +24,7 @@
 |---|---|---|
 | Walk on it while staggered | **yes** | `minecraft:is_collidable`. Microsoft: unreliable on a moving mob, use it on a still one. Our server test of 2026-12-27/28 says the same. The happy ghast obeys the same rule: it stops when somebody stands on it |
 | Walk on it while it walks | **no** | whoever stands on a moving back is left behind (our test) |
-| Hold on while it thrashes | yes, by a trick | crouch at a stake and you **sit** on it; the seat moves with the body, not with a bone: a seat on a wildly drawn neck will float |
+| Hold on while it thrashes (he chose: no, it always throws you off) | yes, by a trick | crouch at a stake and you **sit** on it; the seat moves with the body, not with a bone: a seat on a wildly drawn neck will float |
 | A long, bent body | yes, in pieces | a collision box is one upright box and does not turn. So the collapsed body lays down a row of invisible solid plates that follow back and neck, taken away again before it rises. Slopes are steps of half a block |
 | If plates feel bad | plan B | invisible barrier blocks for the length of the stagger: surely solid, but only whole blocks |
 | Stakes to break | yes | each one a small target of its own with health |
@@ -37,13 +37,30 @@
 
 **What this asks of the look:** it falls the same way each time, belly down with the neck laid out as a **ramp**; a broad flat back at least 3 wide; stakes big enough to be read from above on a phone; the seam visible from the first minute; the inside drawn (bones, pipes) for both halves and the chest; teeth painted, only their tips in the outline.
 
-## To ask him, all at once
+## His answers and corrections (2026-12-30)
 
-Asked 2026-12-30: grey dummy now or later; which oval is the eye; size; sewn from one animal or several; where it lives; holding on while it thrashes. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
+- Dummy to walk on first, while we design; 24 blocks long; one animal cut in half; a cavern made for it; **when it wakes with you on top it always throws you off** (so no seat on a stake). He then asked for the heads first.
+- **The eye is not inside skin:** it sits bare in the empty space between the peeled skin and the string. His colour code: grey pale skin, yellow peeled skin drawn back, red bare gored bone. Not final colours.
+- **"Pipes" are its organs.** The cut through the middle shows everything, as in Damien Hirst's halved cow and calf (his reference photo, not kept): skin, bone, brain, nose, tongue, spine, windpipe.
+- **Feeling:** a congenitally deformed, blind, albino creature that was *made* into this living nightmare, **not a jumble of parts**.
+- **Skin:** pale, very detailed, light seeming to pass through it: slight redness, veins, arteries, capillaries, slimy wet, dirt on the underside and limbs, old dried blood and pus along the cut, most detail round the head.
+- **After the first look** ("truly strong start"): more horse, less vulture; less pink; teeth angular, less rounded, jumbling over each other a bit.
+
+## The heads, round one
+
+`python3 tools/hydra/head.py` draws [A the patient](../../../tools/hydra/pictures/head_A.jpg), [B the stillborn](../../../tools/hydra/pictures/head_B.jpg), [C the grin](../../../tools/hydra/pictures/head_C.jpg): side, front shut, front split, inside. One model, three warps and sets of teeth.
+
+- **Mine, not his:** torn horse ears, a deep round jowl and a straight nose: they are what turned the vulture into a horse. Rusty staples along the seam.
+- **Vulture, what caused it:** drooping snout tip, bulging crown, pink ringed neck, thin jaw without a jowl.
+- **Weight, to solve before export:** 1,944 to 2,148 faces and some 1.7 million texels for head and piece of neck, cut included. The budget of a whole boss is 2,500 faces. So: fewer rings, cords and knots painted or far simpler, a coarser sheet on the neck. Then write it as game files and read it back.
+
+## Asked and still to ask
+
+Waiting: which head (mixing allowed). Still to ask before the fight: songs, death and leaving, loot, what wakes it.
 
 ## Stations
 
 - [ ] 0. Grey dummy: plates laid out like a collapsed body, to walk on in the game
-- [ ] 1. Ask him
-- [ ] 2. Bodies: head first, three versions
+- [ ] 1. Ask him (first round answered 2026-12-30)
+- [ ] 2. Bodies: head first, three versions drawn, waits for his pick; then neck and body
 - [ ] 3 to 14: see the [pipeline](../../knowledge/building/boss-pipeline.md)
