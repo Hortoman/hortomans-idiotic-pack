@@ -9,7 +9,10 @@ const COLS = [-49, 0, -98, 49];                   // nearest the middle first
 const HALL = { z0: 9, z1: 17 };                   // the corridor's two walls, which are the rooms' front walls
 export const ECOSYSTEMS = [
   { slot: 0, key: "outback", name: "The Outback", animals: [["kangaroo", 4], ["look_diprotodon_adult", 2], ["look_megatherium_adult", 1], ["look_palorchestes_adult", 2],
-    ["look_thylacoleo_adult", 2], ["look_whollydooleya_adult", 2], ["look_pangolin_adult", 2], ["look_echidna_adult", 3]] },
+    ["look_thylacoleo_adult", 2], ["look_whollydooleya_adult", 2], ["look_pangolin_adult", 2], ["look_echidna_adult", 3],
+    ["worker_ant", 6, [[35, 16], [38, 15], [42, 17], [35, 19], [39, 22], [33, 17]]], ["soldier_ant", 2, [[35, 21], [41, 20]]], ["look_termite_worker", 4, [[13, 17], [18, 18], [18, 15], [15, 20]]], ["look_termite_jaws", 2, [[13, 19], [18, 20]]]] },
+  // ASLEEP: "the biomes are only for special biomes alfaro will craft, you can keep the ones that exist but only the outback megafauna biome will actually exist (with ants included)" (his word, 2026-12-30).
+  // The six rooms below keep their scenery and stand empty; their animals are in the dioramas, whose buttons give living ones. To wake a room: take its key out of ASLEEP.
   // built 2026-12-30, my choice of rooms and herds. [animal, how many, [a, d] places in the room (zoo_biomes.js), how high above the ground]
   { slot: 1, key: "valley", name: "The Valley\nof the Claws", animals: [["therizinosaurus", 2, [[12, 20], [40, 34]]], ["baryonyx", 2, [[20, 31], [38, 19]]], ["deinocheirus", 2, [[17, 37], [27, 39]]], ["gigantoraptor", 1, [[31, 15]]], ["saurophaganax", 1, [[8, 28]]], ["maip", 1, [[37, 9]]]] },
   { slot: 2, key: "sea", name: "The Old Sea", animals: [["mosasaur", 1, [[36, 18]], 7], ["elasmosaur", 1, [[12, 29]], 8], ["anomalocaris", 2, [[14, 12], [35, 43]], 4], ["jaekelopterus", 1, [[34, 34]], 2], ["mixopterus", 2, [[16, 5], [14, 43]], 2], ["trilobite", 4, [[31, 21], [16, 18], [32, 3], [30, 44]], 1]] },
@@ -18,6 +21,7 @@ export const ECOSYSTEMS = [
   { slot: 5, key: "cliffs", name: "The Cliffs", animals: [["hatzegopteryx", 1, [[25, 20]]], ["pelican", 2, [[17, 12], [26, 36]]], ["frigatebird", 2, [[37, 17], [42, 31]]], ["seagull", 4, [[22, 9], [27, 13], [24, 43], [39, 36]]]] },
   { slot: 6, key: "wood", name: "The Old Wood", animals: [["microraptor", 3, [[25, 14], [9, 21], [34, 29]]], ["sharovipteryx", 3, [[36, 9], [28, 39], [17, 33]]], ["shrew", 4, [[21, 27], [40, 31], [8, 40], [32, 21]]]] },
 ];
+export const ASLEEP = new Set(["valley", "sea", "night", "undergrowth", "cliffs", "wood"]);
 export const BUILT_SLOTS = 8;
 /** The block of ground that belongs to the safari: four levels, 32 rooms, down to the bedrock. Nothing else may be dug in it (tests/island_test.mjs). */
 export const RESERVE = { x0: -100, x1: 98, y0: -50, y1: DEPTH + HIGH + 1, z0: HALL.z0 - SIZE - 1, z1: HALL.z1 + SIZE + 1 };
@@ -30,17 +34,17 @@ export function slot(n) {
 export function safariPlan(data) {
   return Array.from({ length: BUILT_SLOTS }, (_, n) => {
     const r = slot(n), eco = ECOSYSTEMS.find((e) => e.slot === n), members = [];
-    for (const [id, count, places, up = 0] of eco?.animals ?? []) {
+    for (const [id, count, places, up = 0] of (eco && !ASLEEP.has(eco.key) && eco.animals) || []) {
       const mob = data.mobs.find((m) => m.id === "qol:" + id && !m.stage);
       for (let i = 0; mob && i < count; i++) {
-        const k = members.length, a = 6 + (k % 6) * 7, d = 10 + Math.floor(k / 6) * 6, at = places?.[i], S = SCENES[eco.key], c = at && S.ground(at[0], at[1]);          // without places: in rows on the dry ground, before the water
+        const k = members.length, a = 6 + (k % 6) * 7, d = 10 + Math.floor(k / 6) * 6, at = places?.[i], S = SCENES[eco.key], c = at && (S?.ground(at[0], at[1]) ?? { h: 0 });          // without places: in rows on the dry ground, before the water
         if (at) { members.push({ ...mob, stage: undefined, tag: `qolzoo_safari_${eco.key}_${id}_${i}`, x0: r.x0, x1: r.x1 + 1, z0: r.z0, z1: r.z1 + 1, y: r.y + Math.max(c.h, c.wet ?? 0) + 1 + up, spot: { x: r.x0 + at[0] + 0.5, z: r.front + r.into * (at[1] + 1) + 0.5 }, place: at }); continue; }
         members.push({ ...mob, stage: undefined, tag: `qolzoo_safari_${eco.key}_${id}_${i}`, x0: r.x0, x1: r.x1 + 1, z0: r.z0, z1: r.z1 + 1, y: r.y + 1,
           spot: { x: r.x0 + a + 0.5, z: r.front + r.into * d + 0.5 } });
       }
     }
     return { ...r, key: eco?.key, members, x1: r.x1 + 1, z1: r.z1 + 1, end: { x1: r.x1, z1: r.z1 },
-      title: eco?.name ?? `Safari room ${n + 1}\nempty`, sign: { x: r.x0 + 25, y: r.y + 2, z: r.front - r.into }, face: r.into < 0 ? 3 : 2 };
+      title: eco ? eco.name + (ASLEEP.has(eco.key) ? "\n§7no animals yet" : "") : `Safari room ${n + 1}\nempty`, sign: { x: r.x0 + 25, y: r.y + 2, z: r.front - r.into }, face: r.into < 0 ? 3 : 2 };
   });
 }
 
@@ -105,6 +109,10 @@ function room(box, r, { stair, noise }) {
     for (const [da, dd, dy] of [[0, 0, 1], [-1, 0, 0], [1, 1, 0], [0, -1, -1]]) at(Math.max(1, a + da - 1), Math.max(0, d + dd - 1), Math.min(46, a + da + 1), Math.min(46, d + dd + 1), h + dy, h + dy, `acacia_leaves ["persistent_bit"=true]`);
   }
   for (const [a, d] of [[8, 4], [14, 15], [19, 23], [27, 12], [34, 19], [39, 4], [12, 29], [28, 28], [40, 29], [6, 19], [33, 11], [46, 36], [17, 5], [37, 24]]) at(a, d, a, d, 1, 1, "deadbush");
+  // the ants' hill and the termites' mound (2026-12-30, "with ants included")
+  for (let y = 1; y <= 3; y++) for (let a = -3; a <= 3; a++) for (let d = -3; d <= 3; d++) if (Math.hypot(a, d) < 3.6 - y * 0.9) at(38 + a, 18 + d, 38 + a, 18 + d, y, y, (a * 5 + d * 3 + y) % 4 ? "coarse_dirt" : "red_sand".replace("sand", "sandstone"));
+  at(38, 18, 38, 18, 3, 3, "black_concrete");
+  for (const [a, d, h] of [[16, 18, 6], [15, 18, 4], [16, 17, 5], [17, 18, 3], [16, 19, 3], [15, 17, 2]]) at(a, d, a, d, 1, h, (a + d) % 2 ? "packed_mud" : "brown_terracotta");
   // the lookout, left of the door: a deck you climb to, over the animals
   at(5, 1, 15, 5, 4, 4, "dark_oak_planks");
   for (const [a, d] of [[5, 5], [15, 5], [5, 1], [15, 1]]) at(a, d, a, d, 1, 3, "stripped_acacia_log");

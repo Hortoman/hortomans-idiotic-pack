@@ -8,7 +8,8 @@ import { warnOnce } from "./util.js";
 import { MOUNTS, tame as tameMount } from "./mounts.js";
 import { FLOOR, WINGS, CHESTS, HALF, CORE, LAB, plan as layout, land, design as buildings, nameplate } from "./zoo_land.js";
 import { country, wholeLand } from "./zoo_island.js";
-import { terrainTick, forget } from "./zoo_terrain.js";
+import { tendSettlers } from "./zoo_mars.js";
+import { terrainTick, forget, isDone } from "./zoo_terrain.js";
 import { rank, spotOf, rushing, rushJob, rushNeed, rushHeld } from "./rush.js";
 import { startDiag, markStage, recordErr, finishDiag, getLastDiag } from "./zoo_diag.js";
 
@@ -18,7 +19,7 @@ let kept;                                // the list of buildings costs a phone 
 const buildingsOf = (p) => (kept?.key === signature() ? kept.ops : (kept = { key: signature(), ops: buildings(p) }).ops);
 /** Everything at once, the land first: for tests and pictures. The game asks for one tile at a time. */
 export const design = (p) => [...wholeLand(p), ...buildings(p)];
-const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 18;
+const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 19;
 const TILE = 64, OFFSET = -32, CLEAR_TOP = FLOOR + 64, WAIT_Y = FLOOR + 70, MAX_FILL = 32768, SKY = 319, DEEP = -64, HELD = 144;
 const LOAD_MAX_TRIES = 120, STREAM_MAX_TRIES = 60;
 const tagOf = (e) => e.tag ?? "qolzoo_" + e.id.split(":")[1] + (e.stage ? "_" + e.stage : "");
@@ -624,6 +625,7 @@ export function zooTick(tick) {
   try { terrainTick(dim, inside, p); } catch (e) { warnOnce("zoo-terrain", e); }
   if (tick % 40 !== 0) return;
   tend(dim, p, inside.map((q) => q.location));
+  try { tendSettlers(dim, inside.map((q) => q.location), NEAR_IN, NEAR_OUT, (x, z) => isDone(Math.floor(x / 64), Math.floor(z / 64))); } catch (e) { warnOnce("zoo-settlers", e); }
 }
 export const zooForget = (id) => {
   busy.delete(id);

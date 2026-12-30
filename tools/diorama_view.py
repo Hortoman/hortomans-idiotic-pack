@@ -14,7 +14,7 @@ ANIM, SCALE = {}, {"young": 0, "teen": 1, "adult": 2}
 def still(m):
     n = m["id"].split(":")[1]; s = m["still"]; a = json.load(open(f"{RP}/animations/{n}.animation.json"))["animations"]; e = json.load(open(f"{ROOT}/QoL_BP/entities/{n}.json"))["minecraft:entity"]; pose = list(a.values())[s["pose"]]["bones"]; k = e["components"].get("minecraft:scale", {"value": 1})["value"]
     if s.get("age"): k = e["component_groups"]["qol:" + s["age"]]["minecraft:scale"]["value"]
-    return faces(n, s["coat"], pose), k * float(client(n).get("scripts", {}).get("scale", 1))
+    return faces(n, s["coat"], pose), k * float(str(client(n).get("scripts", {}).get("scale", 1)).split(":")[-1])
 def view(d, e, w=1100, h=620):
     """from the walkway, a little to the side"""
     x0, x1, z0, z1, y = e["x0"], e["x1"], e["z0"], e["z1"], e["y"]; hall = 0 if abs(z0 + z1) > abs(x0 + x1) * 0 and e["wing"] in ("east", "west") else 1; lo = (x0 - 9, y - 1, z0 - 9); hi = (x1 + 10, y + (10 if e["floor"] == 0 else 8), z1 + 10); g, names = halves(d["ops"], lo[0], hi[0], lo[1], hi[1], lo[2], hi[2])

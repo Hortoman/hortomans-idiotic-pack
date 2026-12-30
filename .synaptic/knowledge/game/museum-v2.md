@@ -19,15 +19,14 @@ Proposals P42 and P43. **Built and released in 2.69.0 (2026-12-30), mock-tested,
 - Spawning by distance: `tend` in `zoo.js`, `NEAR_IN` 26, `NEAR_OUT` 40.
 - Look at it without the game: `python3 tools/zoo_view.py OUTDIR` (four views), `python3 tools/zoo_map.py` (the map).
 
-## Dioramas (T39, built 2026-12-30: the whole east wing, 11 scenes)
-- **Dioramas replace the exhibits, in every wing** (his words, 2026-12-30: "the dioramas are a replacement to the zoo exhibits"). The east wing is only the first one done; north, south and west still show the old live exhibits until T39 is finished. The living animals live in the safari below.
-His design: still models in action poses like the American Museum of Natural History, "a small scene and every age, mixed. A humanoid or another animal may join"; one wing first.
-- `make_stills.py` makes a second entity `qol:still_<mob>` for 20 mobs: same model and skins, no mind, no weight, cannot be hurt; its poses are moments of the mob's own moves frozen into numbers (58 poses).
-- `zoo_dioramas.js`: one entry per scene, in the visitor's terms (left to right, steps in from the glass). An exhibit whose title stands there shows the scene; its button still gives a tame living one. Another wing: write its scenes, add its animals to a safari room first, so that nobody is lost.
-- Look: `python3 tools/diorama_view.py OUTDIR` draws them with the real models (`tools/mob_raster.py`) and says what sticks out of a room.
-- Scenes are my choice: he can swap any.
-- **Every exhibit** now has a painted distance on its back wall (`backdrop`, `VIEW`).
-- **Settled into the land, richer inside:** beds, hedges and flowers along the walls, a patterned hall floor, tubs between the columns, a compass rose in the hub.
+## Dioramas (T39: east wing 2.82.0, everything else 2.84.0; 46 scenes)
+- **They replace the exhibits everywhere, one per species** (his words, 2026-12-30: "the dioramas are a replacement to the zoo exhibits"; "We only need one set of exhibits per species"). Designs of one species share its room (`GROUPS` in `zoo_catalog.js`); the extra designs are only in Spawn Mobs (my reading).
+- His design: still models in action poses like the American Museum of Natural History, "a small scene and every age, mixed. A humanoid or another animal may join".
+- `make_stills.py` makes a second entity `qol:still_<mob>`: same model and skins, no mind, no weight, cannot be hurt; its poses are moments of the mob's own moves frozen into numbers. 68 stills, 177 poses. Look at all poses: `python3 tools/pose_sheet.py OUT.png [mob]`.
+- `zoo_dioramas.js`: one entry per scene, in the visitor's terms (left to right, steps in from the glass). `sea` = height of the water, `raised` = upstairs scene with water (its bed needs a block under it, or it runs into the room below).
+- **A new animal** without a scene still appears, alive, behind glass as before. To give it one: poses in `make_stills.py`, a scene in `zoo_dioramas.js`, then `python3 QoL_BP/make_stills.py`, `python3 QoL_BP/make_zoo.py`. **If a model or its moves change** (Humbaba is being worked on elsewhere), run `make_stills.py` again.
+- Look: `python3 tools/diorama_view.py OUTDIR [title ...]` draws them with the real models and says what sticks out of a room (6 s each).
+- Scenes are my choice: he can swap any. The Idiot is a flat card: turn him to the visitor (face near 0).
 
 ## What he decided (2026-12-29)
 - A second floor like a mall: terraced walkways, open down the middle, looking down on the first floor.

@@ -12,6 +12,7 @@
 import { exhibitGroups } from "./zoo_catalog.js";
 import { safari, safariPlan } from "./zoo_safari.js";
 import { DIORAMAS, cast, cell, stage, backdrop } from "./zoo_dioramas.js";
+import * as O from "./zoo_outdoors.js";
 export const FLOOR = 64;
 const F = FLOOR;
 export const WINGS = ["east", "west", "north", "south"];
@@ -82,8 +83,9 @@ export function plan(data, wings = WINGS) {
     }
   }
   groups.filter((g) => g.basement).forEach((g, i) => {
-    const x0 = -32 + i * ROOM, mine = spread(g.members, x0 + 1, x0 + ROOM, 19, 27, F - 8);
-    exhibits.push({ ...g, shows: g.members.map((m) => m.id), wing: "basement", floor: -1, y: F - 9, members: mine, x0, x1: x0 + ROOM, z0: 16, z1: 28, sign: { x: x0 + 4, y: F - 7, z: 15 }, button: { x: x0 + 4, y: F - 8, z: 15 }, face: 2 });
+    const x0 = -32 + i * ROOM, scene = cast({ title: g.title, wing: "basement", side: 1, floor: -1, u0: x0, u1: x0 + ROOM, y: F - 9 }, 16);
+    const mine = scene?.map((m) => ({ ...m, x0, x1: x0 + ROOM + 1, z0: 16, z1: 29 })) ?? spread(g.members, x0 + 1, x0 + ROOM, 19, 27, F - 8);
+    exhibits.push({ ...g, shows: g.members.map((m) => m.id), still: !!scene, water: g.water && !scene, side: 1, u0: x0, u1: x0 + ROOM, wing: "basement", floor: -1, y: F - 9, members: mine, x0, x1: x0 + ROOM, z0: 16, z1: 28, sign: { x: x0 + 4, y: F - 7, z: 15 }, button: { x: x0 + 4, y: F - 8, z: 15 }, face: 2 });
     boxes.push(...mine);
   });
   const wild = safariPlan(data);
@@ -299,6 +301,7 @@ function museum(p, box) {
     if (e.still) {
       const at = cell(e, front), turned = (t) => (e.wing === "east" || e.wing === "west" ? t : t.replace('"pillar_axis"="x"', '"pillar_axis"="z"'));
       stage(e.title, (x, v, x2, v2, y0, y1, t) => { const [ax, az] = at(x, v), [bx, bz] = at(x2, v2); box(Math.min(ax, bx), y + y0, Math.min(az, bz), Math.max(ax, bx), y + y1, Math.max(az, bz), firm(turned(t))); }, u1 - u0 - 1, BACK - 2 - front, top - y);
+      if (DIORAMAS[e.title].sea) for (let u = u0 + 2; u < u1; u += 3) for (let v = front + 2; v < BACK - 1; v += 3) { part(u, u, s * v, s * v, top - 1, top - 1, "sea_lantern"); const g = y + Math.max(0, DIORAMAS[e.title].ground(0, v - front - 1)); part(u, u, s * v, s * v, g, g, "sea_lantern"); }   // light from above, as from the surface, and between the sand
     } else if (!e.water) {
       const tree = (u, v, high) => { at(u, v, y + 1, y + high, b.trunk); if (b.leaves) { part(u - 1, u + 1, s * (v - 1), s * (v + 1), y + high, y + high, leaf(b.leaves)); at(u, v, y + high + 1, y + high + 1, leaf(b.leaves)); } };
       if (b.trunk) { tree(u0 + 2, 16, floor ? 3 : 5); if (e.size !== "small") tree(u1 - 2, 17, floor ? 2 : 4); }
@@ -326,15 +329,21 @@ function basement(p, box) {
   box(-32, F - 8, 11, x1 - 1, F - 2, 15, "air");
   for (let x = -28; x < x1; x += 8) box(x, F - 9, 13, x, F - 9, 13, "sea_lantern");
   box(-32, F - 4, 13, x1 - 1, F - 4, 13, "light_block_15");
+  let i0 = 7;
   for (const e of rooms) {
     const b = BIOMES[e.biome];
     box(e.x0 + 1, F - 9, 17, e.x1 - 1, F - 9, 28, b.floor);
     box(e.x0 + 1, F - 8, 17, e.x1 - 1, F - 2, 28, "air");
     box(e.x0 + 1, F - 4, 22, e.x1 - 1, F - 4, 22, "light_block_15");
     box(e.x0 + 1, F - 8, 16, e.x1 - 1, F - 2, 16, "glass");
-    box(e.x0 + 1, F - 8, 28, e.x1 - 1, F - 2, 28, b.sky);
+    if (e.still) {
+      const D = DIORAMAS[e.title], y = F - 9, at = cell(e, 16);
+      backdrop((i, y0, y1, t) => box(e.x0 + 1 + i, y + y0, 28, e.x0 + 1 + i, y + y1, 28, t), ROOM - 1, 7, D.sky, D.far, i0++);
+      stage(e.title, (x, v, x2, v2, y0, y1, t) => { const [ax, az] = at(x, v), [bx, bz] = at(x2, v2); box(Math.min(ax, bx), y + y0, Math.min(az, bz), Math.max(ax, bx), y + y1, Math.max(az, bz), t); }, ROOM - 1, 11, 8);
+      for (const x of [e.x0 + 2, e.x1 - 2]) box(x, F - 2, 18, x, F - 2, 18, "sea_lantern");
+    } else box(e.x0 + 1, F - 8, 28, e.x1 - 1, F - 2, 28, b.sky);
     box(e.x0 + 4, F - 8, 16, e.x0 + 4, F - 7, 16, "smooth_quartz");
-    for (const x of [e.x0 + 2, e.x1 - 2]) box(x, F - 9, 24, x, F - 9, 24, "sea_lantern");
+    if (!e.still) for (const x of [e.x0 + 2, e.x1 - 2]) box(x, F - 9, 24, x, F - 9, 24, "sea_lantern");
     sign(box, e);
   }
   for (let i = 0; i <= 8; i++) {                                              // the stairs
@@ -370,48 +379,19 @@ function hubFittings(p, box) {
 }
 
 // The residence, north-east: a terrace, the main house with a porch, two guest cottages, a pool and a garden shelter. My own design.
-function villas(box) {
-  const house = (x0, x1, z0, z1, high, roof) => {
-    box(x0, F + 1, z0, x1, F + high, z1, "white_concrete");
-    box(x0 + 1, F + 1, z0 + 1, x1 - 1, F + high, z1 - 1, "air");
-    box(x0, F, z0, x1, F, z1, "oak_planks");
-    for (let y = F + 2; y < F + high; y += 5) {             // a band of windows on each floor
-      for (const z of [z0, z1]) box(x0 + 2, y, z, x1 - 2, y + 1, z, "glass");
-      for (const x of [x0, x1]) box(x, y, z0 + 2, x, y + 1, z1 - 2, "glass");
-    }
-    const door = Math.floor((x0 + x1) / 2);
-    box(door - 1, F + 1, z1, door + 1, F + 3, z1, "air");
-    for (let i = 0; i < 3; i++) box(x0 - 1 + i * 2, F + high + 1 + i, z0 - 1 + i * 2, x1 + 1 - i * 2, F + high + 1 + i, z1 + 1 - i * 2, roof);
-    box(x0 + 2, F, z0 + 2, x0 + 2, F, z0 + 2, "sea_lantern"); box(x1 - 2, F, z0 + 2, x1 - 2, F, z0 + 2, "sea_lantern");
-  };
-  box(42, F, -66, 120, F, -32, "smooth_sandstone");
-  box(34, F, -36, 42, F, -34, "grass_path");
-  house(66, 92, -64, -50, 9, "red_terracotta");
-  box(67, F + 5, -63, 91, F + 5, -51, "oak_planks");       // the upper floor, with its ladder
-  box(68, F + 1, -63, 68, F + 5, -63, 'ladder ["facing_direction"=3]');
-  box(66, F + 5, -49, 92, F + 5, -45, "smooth_quartz");    // the porch roof, a balcony on top
-  for (let x = 66; x <= 92; x += 13) box(x, F + 1, -45, x, F + 4, -45, "quartz_pillar");
-  house(46, 56, -56, -46, 4, "orange_terracotta");
-  house(104, 114, -56, -46, 4, "orange_terracotta");
-  box(68, F, -42, 90, F, -34, "smooth_quartz");
-  box(70, F - 1, -41, 88, F, -35, "water");
-  for (const [x, z] of [[100, -40], [108, -40], [100, -34], [108, -34]]) box(x, F + 1, z, x, F + 3, z, "stripped_oak_log");
-  box(99, F + 4, -41, 109, F + 4, -33, "dark_oak_planks");
-  for (let x = 44; x <= 118; x += 12) box(x, F, -33, x, F, -33, "sea_lantern");
-}
-
 // ---- the four corners. Everything here keeps CORRIDOR blocks away from both axes, whatever the wings do.
 export function grounds() {
   const { ops, box } = list();
   const water = (x0, x1, y, z0, z1) => box(x0, y, z0, x1, y, z1, "water");
 
   // north-east: the cliffs' tiers are land (zoo_island.js); here the walls to climb, the stair to the first tier and the waterfall
-  for (const [x, h] of [[50, 5], [66, 7], [100, 4], [114, 6]]) box(x, F + 1, -80, x + 4, F + h, -79, "cobblestone");
-  for (let i = 1; i <= 8; i++) box(35 + i, F + 1, -100, 35 + i, F + i, -96, "stone");
+  const tools = { box, stair, slab, F };
+  O.crags(tools);
+  for (let i = 1; i <= 8; i++) { if (i > 1) box(35 + i, F + 1, -100, 35 + i, F + i - 1, -96, "stone_bricks"); box(35 + i, F + i, -100, 35 + i, F + i, -96, stair("stone_brick", "+x", false)); }
   water(83, 85, F + 24, -112, -102); water(82, 86, F + 16, -101, -94); water(82, 86, F + 8, -93, -84);
   water(80, 88, F, -83, -72);
   water(34, 40, F, -112, -106); 
-  villas(box);
+  O.residence(tools);
 
   water(-124, -117, F, -64, -56);                          // the woods' pond, north-west; woods, trail and the lake in the south-west are land
 
@@ -433,17 +413,10 @@ export function grounds() {
   for (let x = mx - 3; x <= mx + 3; x++) for (let z = mz - 3; z <= mz + 3; z++) if (Math.round(Math.hypot(x - mx, z - mz)) === 3) line(x, z, x, z);
   box(mx, F + 1, c.z0 - 2, mx, F + 1, c.z0 - 2, "qol:arena_post");
 
+  O.track(tools, t); O.stands(tools, c, t); box(mx, F + 1, c.z0 - 2, mx, F + 1, c.z0 - 2, "qol:arena_post");
+
   // ... and platforms: widening gaps, rising steps, high pads to glide from, a tower with a ladder
-  let x = 44;
-  for (let gap = 1; gap <= 6; gap++) { box(x, F + 3, 90, x + 3, F + 3, 94, "smooth_stone"); x += 4 + gap; }
-  box(41, F + 1, 90, 41, F + 1, 94, "smooth_stone"); box(42, F + 1, 90, 43, F + 2, 94, "smooth_stone");
-  for (let i = 0; i < 6; i++) box(44 + i * 8, F + 1 + i * 2, 102, 48 + i * 8, F + 1 + i * 2, 106, "smooth_quartz");
-  box(48, F + 14, 114, 54, F + 14, 120, "quartz_block");
-  box(84, F + 20, 114, 90, F + 20, 120, "quartz_block");
-  box(70, F + 1, 118, 70, F + 24, 118, "stone_bricks");
-  box(68, F + 25, 116, 72, F + 25, 120, "stone_bricks");
-  box(69, F + 1, 116, 69, F + 25, 116, 'ladder ["facing_direction"=4]');
-  box(70, F + 1, 116, 70, F + 24, 116, "stone_bricks");    // what the ladder hangs on
+  O.ruins(tools);
 
   // ... and the performance hall: closed and plain, so that only what the test puts in it costs anything
   const l = LAB, roof = F + l.high, half = (l.x0 + l.x1) / 2;

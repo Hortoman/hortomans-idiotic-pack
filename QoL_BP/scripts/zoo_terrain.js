@@ -6,6 +6,7 @@ import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import * as G from "./marsgeo.js";
 import { land, FLOOR, HALF } from "./zoo_land.js";
+import { townBoxes, hasTown, stock } from "./zoo_mars.js";
 import { rank, spotOf, rushing, rushReady, rushJob, rushNeed } from "./rush.js";
 import { MARS_AT, MARS_DY, BED, marsAt } from "./zoo_island.js";
 
@@ -45,15 +46,18 @@ const region = (tx, tz) => {
 };
 /** Something of an older version stands on this tile: it is cleared first. */
 const wasDone = (tx, tz) => { try { const s = world.getDynamicProperty(OLD_KEY + (tx >> 4) + "_" + (tz >> 4)); return typeof s === "string" && s[(tz & 15) * 16 + (tx & 15)] === "1"; } catch { return false; } };
-export const isDone = (tx, tz) => { const r = region(tx, tz); return r.bits[r.i] === "1"; };
-const setDone = (tx, tz) => { const r = region(tx, tz); r.bits[r.i] = "1"; world.setDynamicProperty(r.k, r.bits.join("")); };
+const towns = new Map();                 // "tx,tz" -> does a town of the zoo's Mars stand there?
+const town = (tx, tz) => { if (tx < 0 || tz >= 0) return false; const k = tx + "," + tz; if (!towns.has(k)) towns.set(k, hasTown(tx * SIZE, tz * SIZE, SIZE)); return towns.get(k); };
+/** "2" = made. "1" = made before 2.84.0, when Mars had no towns here: such a tile is made again if one stands on it. */
+export const isDone = (tx, tz) => { const r = region(tx, tz), b = r.bits[r.i]; return b === "2" || (b === "1" && !town(tx, tz)); };
+const setDone = (tx, tz) => { const r = region(tx, tz); r.bits[r.i] = "2"; world.setDynamicProperty(r.k, r.bits.join("")); };
 
 /** After the museum is rebuilt: ground that an arm no longer covers was left open, so those tiles are made again. */
 export function forget(rects) {
   for (const r of rects) for (let tx = Math.floor(r.x0 / SIZE); tx <= Math.floor(r.x1 / SIZE); tx++)
     for (let tz = Math.floor(r.z0 / SIZE); tz <= Math.floor(r.z1 / SIZE); tz++) {
       const g = region(tx, tz);
-      if (g.bits[g.i] === "1") { g.bits[g.i] = "0"; world.setDynamicProperty(g.k, g.bits.join("")); }
+      if (g.bits[g.i] !== "0") { g.bits[g.i] = "0"; world.setDynamicProperty(g.k, g.bits.join("")); }
     }
 }
 /** The chunks [x, z] of a tile that are open ground: not the central island, not under a museum wing. */
@@ -81,7 +85,7 @@ export function wanted(spots, p, reach = AHEAD) {
 
 /** Mars fills for the zoo chunk at x, z. The map goes round east to west; past its northern ice there is nothing. */
 export function marsFills(x, z) {
-  const mx = (((MARS_AT.x + x) % G.W) + G.W) % G.W, c = G.chunkBoxes((G.X0 + mx) / 16, (G.Z0 + MARS_AT.z + z) / 16, () => []), sx = G.X0 + mx - x, sz = G.Z0 + MARS_AT.z;
+  const mx = (((MARS_AT.x + x) % G.W) + G.W) % G.W, c = G.chunkBoxes((G.X0 + mx) / 16, (G.Z0 + MARS_AT.z + z) / 16, townBoxes), sx = G.X0 + mx - x, sz = G.Z0 + MARS_AT.z;
   if (!c) return [];
   const out = c.boxes.map((b) => [b[0] - sx, Math.max(MIN_Y, b[1] + MARS_DY), b[2] - sz, b[3] - sx, Math.min(MAX_Y, b[4] + MARS_DY), b[5] - sz, b[6]]).filter((b) => b[1] <= b[4]);
   // where Mars lies a little lower than the island, a slope of sand
@@ -217,7 +221,7 @@ function make(zoo, t, p, slot = "") {
             }
             let n = 0;
             for (const f of marsFills(a, b)) { run(zoo, `fill ${f.join(" ")}`); if (++n % CMDS === 0) yield; }
-            yield;
+            stock(zoo, a, b); yield;
           }
           setDone(t.tx, t.tz);
           if (t.q === "nether") for (const f of rim(t.tx, t.tz)) run(zoo, `fill ${f.join(" ")} nether_brick`);
