@@ -52,6 +52,8 @@ export const MOUNTS = {
            attack: (m, p) => pinch(m, p), ability: (m, p) => squirt(m, p) },
 };
 
+// a wild soldier ant is not in the family qol_mount: it joins when tamed
+const WILD_MOUNTS = [{ families: ["qol_mount"] }, { type: "qol:soldier_ant", excludeFamilies: ["qol_mount"] }];
 const fed = new Map();        // mount id -> { n, at }
 const calm = new Map();       // mount id -> tick until which it does not hunt
 const lastPos = new Map();    // player id -> location at the last feed check
@@ -84,12 +86,12 @@ export function feedStep() {
   for (const p of world.getAllPlayers()) {
     const was = lastPos.get(p.id), still = !!was && dist(was, p.location) < STILL;
     lastPos.set(p.id, { x: p.location.x, y: p.location.y, z: p.location.z });
-    for (const type of Object.keys(MOUNTS)) {
+    for (const q of WILD_MOUNTS) {
       let near = [];
-      try { near = p.dimension.getEntities({ type, location: p.location, maxDistance: 12 }); } catch { continue; }
+      try { near = p.dimension.getEntities({ ...q, location: p.location, maxDistance: 12 }); } catch { continue; }
       for (const m of near) {
-        if (!valid(m) || tamed(m)) continue;
-        const def = MOUNTS[type];
+        const def = MOUNTS[m.typeId];
+        if (!def || !valid(m) || tamed(m)) continue;
         const lit = !!def.calms?.(p, m);
         let meat;
         try { meat = p.dimension.getEntities({ type: "minecraft:item", location: m.location, maxDistance: 4 }).find((i) => def.food.has(i.getComponent("minecraft:item")?.itemStack?.typeId)); } catch { meat = undefined; }

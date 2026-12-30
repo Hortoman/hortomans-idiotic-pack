@@ -5,7 +5,7 @@ const M = await import("./scripts/mounts.js");
 const BP = process.env.QOL_BP, RP = process.env.QOL_RP, rd = (p) => JSON.parse(readFileSync(p, "utf8"));
 const ok = (c, m) => console.log((c ? "ok   " : "FAIL ") + m);
 const ents = [], msgs = [], events = [];
-const dim = { getEntities: (o) => ents.filter((e) => !e.gone && (!o.type || e.typeId === o.type) && (!o.families || e.family === "monster") && Math.hypot(e.location.x - o.location.x, e.location.z - o.location.z) <= o.maxDistance), spawnItem: (s, l) => ents.push(item(s, l)) };
+const dim = { getEntities: (o) => ents.filter((e) => !e.gone && (!o.type || e.typeId === o.type) && (!o.families || e.family === "monster" || (e === soli && o.families.includes("qol_mount"))) && Math.hypot(e.location.x - o.location.x, e.location.z - o.location.z) <= o.maxDistance), spawnItem: (s, l) => ents.push(item(s, l)) };
 const item = (stack, location) => ({ id: "i" + Math.random(), typeId: "minecraft:item", location, getComponent: () => ({ itemStack: stack }), remove() { this.gone = true; } });
 let owner;
 const soli = { id: "s", typeId: "qol:solifuge", isValid: true, dimension: dim, location: { x: 3, y: 64, z: 0 }, tame: false, props: {},
