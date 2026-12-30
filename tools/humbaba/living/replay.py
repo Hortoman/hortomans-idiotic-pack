@@ -1,12 +1,13 @@
 """Draws a fight that the real script has played (replay.json, written by a test run) from the game files. For checking: sliding, facing, dead time. Not a cinematic.
-python3 replay.py /tmp/replay.json out.mp4 [from-to,from-to ... in seconds] [still=t1,t2]"""
+python3 replay.py /tmp/replay.json out.mp4 [from-to,from-to ... in seconds] [still=t1,t2]
+FPS=20 for smooth, 10 for quick looks"""
 import json, math, os, subprocess, sys, multiprocessing as mp, numpy as np
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from seegame import *
 import moves
 from mesh import look
-K = 1.55 / 16; NAME = {"0": "phase0", "1": "phase1", "2": "phase2", "3": "phase3", "4": "phase4"}; W_, H_, FPS_ = 640, 440, 10
+K = 1.55 / 16; NAME = {"0": "phase0", "1": "phase1", "2": "phase2", "3": "phase3", "4": "phase4"}; W_, H_, FPS_ = 640, 440, int(os.environ.get("FPS", 10))
 Sm, Bm = moves.man(); C = {}; F = np.diag((-1, 1, 1)); SONG = {"1": "1 Raining Blood", "2": "2 Blood and Thunder", "3": "3 Repulsive", "4": "4 Through Silver in Blood"}
 def spin(a): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); return np.array(((c, 0, -s), (0, 1, 0), (s, 0, c)))
 SIGN = 1 if np.allclose(look(115 + 40, 0) @ spin(40), look(115, 0), atol=1e-6) else -1
@@ -40,7 +41,7 @@ def draw1(job):
     q, w = body(b, f["act"], f["t"], 0, spin(f["yaw"]), tr(f["x"], 0, f["z"])); more = []
     if f.get("was"):                                                          # the game melts one move into the next (MELT in tools/boss/pack_boss.py): so does this
         act, t, u = f["was"]; _, v = body(b, act, t, 0, spin(f["yaw"]), tr(f["x"], 0, f["z"])); w = melt(C[b][0][1], v, w, u)
-    a = math.degrees(math.atan2(-(f["x"] - f["px"]), f["z"] - f["pz"])); Rm = spin(a); g = i * .9 if f["mv"] else 0; pm = {}
+    a = math.degrees(math.atan2(-(f["x"] - f["px"]), f["z"] - f["pz"])); Rm = spin(a); g = i * 9 / FPS_ if f["mv"] else 0; pm = {}
     for n in {z.bone for z in Bm.quads}:
         r, t = np.eye(3), np.zeros(3)
         if n in ("legA", "legB", "armA", "armB") and not f["held"]: h_ = Sm[n]["head"]; e = math.sin(g) * .6 * (1 if n in ("legA", "armB") else -1); r = np.array(((1, 0, 0), (0, math.cos(e), -math.sin(e)), (0, math.sin(e), math.cos(e)))); t = h_ - r @ h_
@@ -75,7 +76,7 @@ def main():
             else: hy = 36 if show else 24
             if cam is None: cam = [mx, mz, ang, sc, hy]
             else:
-                da = (ang - cam[2] + 540) % 360 - 180; cam = [cam[0] + (mx - cam[0]) * .16, cam[1] + (mz - cam[1]) * .16, cam[2] + max(-3, min(3, da * .06)), cam[3] + (sc - cam[3]) * .08, cam[4] + (hy - cam[4]) * .12]
+                da = (ang - cam[2] + 540) % 360 - 180; cam = [cam[0] + (mx - cam[0]) * 1.6 / FPS_, cam[1] + (mz - cam[1]) * 1.6 / FPS_, cam[2] + max(-3, min(3, da * .06)) * 10 / FPS_, cam[3] + (sc - cam[3]) * .8 / FPS_, cam[4] + (hy - cam[4]) * 1.2 / FPS_]
             J.append((len(J), f, (cam[0], cam[1], 115 + SIGN * cam[2], cam[3], cam[4]), str(O / f"{len(J):05d}.png")))
     print(len(J), "pictures", flush=True)
     with mp.get_context("fork").Pool(os.cpu_count()) as p: p.map(draw1, J, 8)
