@@ -39,6 +39,7 @@ The words do not have to be exact. If a message mixes ideas, results and orders,
 1. Did the game change? Make a [release](knowledge/building/release-steps.md): he can only try what he can download. Changes of one answer share one version. Only notes changed: no release.
 2. Update its row or its `tasks.md`. `[x]` needs proof: for a step, the file or the mock test; for the row, his word that it works in the game. Until then the row is `(him)`. `[-]` needs a reason.
 3. Save what he decided or rejected in the area's note, with the date. A guess of mine is marked "my choice".
+   Sent helpers (subagents)? What they learned is saved too: [helpers write](knowledge/building/helpers.md). Decide it when you send them, not after.
 4. Tell him what changed and **why**, with one plain sentence on how that thing works inside only if it is interesting right then (no lessons, no jargon), and what was not tested. New checks go to the [game tests](playgrounds/T3-game-tests/tasks.md); do not send him to test after each change. Offer a good idea in one line whenever there is one. Last line: the `Brain:` line of [CLAUDE.md](../CLAUDE.md).
 5. **Did the brain let us down** (skipped it, could not find something, a wrong note, he had to repeat himself)? Fix the cause and add a dated line to [brain troubles](knowledge/building/brain-troubles.md).
 
