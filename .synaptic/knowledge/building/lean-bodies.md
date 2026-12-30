@@ -18,7 +18,7 @@ Two trials and four proofs, **counted on the files, not seen in the game**. What
 | Scorpion, lightened | 1,422 to 900 | 60 | 1.28 to .37 | .01 / .09 % |
 | Anomalocaris, lightened | 2,256 to 1,100 | 59 | .39 to .07 | .16 / .41 % |
 
-The first two are kept in [`tools/light/models`](../../../tools/light/models), beside the accepted ones. The solifuge also stands in the zoo, across the aisle from today's (`look_solifuge_redrawn`); the light Baryonyx is not wired into the game. `lean_test` holds them to the joints of the originals.
+The first two are kept in [`tools/light/models`](../../../tools/light/models), beside the accepted ones. The solifuge is also an animal of the pack with its own egg, to be put beside today's (`look_solifuge_redrawn`); the light Baryonyx is not wired into the game. `lean_test` holds them to the joints of the originals.
 
 ## The skin comes first
 
