@@ -178,13 +178,23 @@ function alienShot(owner, dim) {
     skip: (e) => family(e, "qol_alien") || (tamed && e.typeId === "minecraft:player") });
 }
 
+// The game says when a laser appears, so the worlds are searched only around a shot. Until it has said so once, a look every 10 ticks (a laser lives 30);
+// one found that way unannounced means this game does not tell, and then every tick is searched as before.
+const SHOT_FOR = 40;
+let shotAt = -99, told = false, untold = false;
+export function initLasers() {
+  world.afterEvents.entitySpawn.subscribe((e) => { try { if (e.entity?.typeId === LASERS.red) { told = true; shotAt = system.currentTick; } } catch { /* already gone */ } });
+}
 export function lasersTick() {
+  const now = system.currentTick, quiet = now - shotAt > SHOT_FOR;
+  if (quiet && !untold && (told || now % 10)) return;
   const dims = new Set(); for (const p of world.getAllPlayers()) dims.add(p.dimension);
   for (const dim of dims) {
     let list = []; try { list = dim.getEntities({ type: LASERS.red }); } catch { continue; }
     for (const e of list) {
       try {
         const owner = ownerOf(e, dim); if (!owner) continue;   // summoned by hand: leave it
+        if (quiet) untold = true;
         if (!jamCheck(e, dim, owner)) { alienShot(owner, dim); e.remove(); }
       } catch (err) { warnOnce("laser-alien", err); }
     }
