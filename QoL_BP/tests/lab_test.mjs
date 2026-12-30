@@ -73,21 +73,21 @@ ok(boards().length === 12 && boards().every((e) => e.rot.y === 180 && e.tags.has
 ok(!/qolzoo_lab/.test(readFileSync("./scripts/zoo.js", "utf8")), "a rebuild of the zoo clears them like any exhibit");
 wp["qol:zoo_pending"] = "[[96,96]]"; ok(!X.startTest(p) && /still being built/.test(p.msgs.at(-1)), "not while the zoo is being built"); wp["qol:zoo_pending"] = "[]";
 
-const cfg = C.getCfg(p); cfg.minimap = true; const maps = [], most = [], saved = JSON.stringify(p.props);
+const cfg = C.getCfg(p); cfg.minimap = false; cfg.giantMap = true; const maps = [], most = [], saved = JSON.stringify(p.props);
 const tickOnce = (ms = 50) => { system.currentTick++; clock += ms; globalThis.__timeouts?.splice(0).forEach((f) => f()); const l = globalThis.__intervals.at(-1); l[0](); };
-refuse = "qol:soldier_ant";
+refuse = "qol:solifuge";
 ok(X.startTest(p), "it starts on the spot");
 let seen = -1, went = false;
-for (let t = 0; t < 9 * 260 + 5 && X.labState().run; t++) {
+for (let t = 0; t < 9 * 260 + 150 && X.labState().run; t++) {
   const r = X.labState().run;
-  if (r.i !== seen) { seen = r.i; maps.push(cfg.minimap); most.push(herd().length); p.location = { ...p.location }; }
+  if (r.i !== seen) { seen = r.i; maps.push(cfg.minimap || cfg.giantMap); most.push(herd().length); p.location = { ...p.location }; }
   if (seen === 3 && r.measuring && !went) { p.rot = { x: -6, y: 120 }; went = true; }
   if (seen === 5 && r.measuring) for (const e of herd().slice(8)) e.remove();
   tickOnce(seen === 7 ? 80 : 50);
 }
 const res = X.lastTest(p);
 ok(!X.labState().run && res.rows.length === 9 && most.join() === "0,0,10,10,10,10,0,27,0", `nine steps, the right animals in each, then an empty hall: ${most}`);
-ok(maps.join() === "true,false,true,true,true,true,true,true,true" && cfg.minimap === true && JSON.stringify({ ...p.props, "qol:lab_last": undefined }) === saved, "the map goes off for its row only, comes back, and nothing is saved in the settings");
+ok(maps.join() === "true,false,true,true,true,true,true,true,true" && !cfg.minimap && cfg.giantMap && JSON.stringify({ ...p.props, "qol:lab_last": undefined }) === saved, "the map goes off for its row only, comes back, and nothing is saved in the settings");
 ok(res.rows[0].tps > 19.5 && res.rows[7].tps > 12 && res.rows[7].tps < 13 && res.rows[7].gap === 80 && res.rows[0].gap === 50, `each row has its own figures: the slow one ran at ${res.rows[7].tps}, longest tick ${res.rows[7].gap} ms`);
 ok(res.rows[3].mv && res.rows.filter((r) => r.mv).length === 1, "a row where the player looked away says so");
 ok(res.rows[5].a === 8 && res.rows[6].s === 0 && /only 0 of 10 spawned/.test(X.labLines(p).join()) && /2 gone by the end/.test(X.labLines(p).join()), "animals that did not come or did not stay are told");
@@ -97,19 +97,29 @@ const slow = { ...res, kind: "one", id: "qol:look_therizinosaurus_canon", device
 const q = mk("b", 0, 0); q.props["qol:lab_last"] = JSON.stringify(slow); ok(/ 9=/.test(X.labQrPayload(q, "2.70.100")), "even a long one"); q.props["qol:lab_last"] = "{"; X.labForget("b"); ok(X.lastTest(q) === null && /none=1/.test(X.labQrPayload(q, "1")), "a broken record is no record");
 
 // stopping
-refuse = ""; X.startTest(p, "one", "qol:kangaroo"); for (let i = 0; i < 270 * 2; i++) tickOnce();
+refuse = ""; X.startTest(p, "one", "qol:kangaroo"); for (let i = 0; i < 140 + 270 * 2; i++) tickOnce();
 ok(herd().length === 10 && herd().every((e) => e.typeId === "qol:kangaroo"), "more and more of one: ten in the third step");
 ok(boards().filter((e) => e.location.y < F).length === 2, "rows with nothing to say wait under the floor");
 folk = [p, q]; q.location = { ...B.stand }; ok(!X.startTest(q) && /Somebody else/.test(q.msgs.at(-1)), "one test at a time");
-cfg.minimap = false; p.location = { x: 0, y: F + 1, z: 0 }; tickOnce(); ok(!X.labState().run && !herd().length && cfg.minimap === true && /you left/.test(p.msgs.at(-1)), "walking out stops it, clears the hall and gives the map back");
+p.location = { x: 0, y: F + 1, z: 0 }; tickOnce(); ok(!X.labState().run && !herd().length && !cfg.minimap && cfg.giantMap && /you left/.test(p.msgs.at(-1)), "walking out stops it, clears the hall and gives the map back");
 p.location = { ...B.stand }; X.startTest(p); p.isValid = false; X.labForget("a"); ok(!X.labState().run && !herd().length, "so does leaving the game"); p.isValid = true;
+
+// the land outside
+const T = await import("./scripts/zoo_terrain.js"); let asked = 0; const areas = w.runCommand; w.runCommand = (c) => { if (c.startsWith("tickingarea add")) asked++; return areas(c); };
+const plan = Z.plan(); T.terrainReset(); T.terrainTick(w, [p], plan); ok(asked > 0 && T.terrainBusy(), "a piece of land is being made as he arrives");
+X.startTest(p); for (let i = 0; i < 400; i++) { system.currentTick++; clock += 50; globalThis.__intervals.at(-1)[0](); } ok(!X.labState().run.measuring && X.labState().run.i === 0 && /land outside/.test(p.bar), "the first row waits for it");
+T.terrainReset(); T.holdTerrain(true); asked = 0; T.terrainTick(w, [p], plan); ok(!asked, "no new land during a test");
+for (let i = 0; i < 260; i++) tickOnce(); ok(X.labState().run.measuring, "then it measures");
+p.location = { x: 0, y: F + 1, z: 0 }; tickOnce(); p.location = { ...B.stand }; T.terrainTick(w, [p], plan); ok(!X.labState().run && asked > 0, "and the land goes on afterwards"); T.terrainReset(); w.runCommand = areas; p.location = { ...B.stand };
 
 // by hand, and the way here
 globalThis.__answers = [(f) => ({ selection: f.buttons.findIndex((b) => /By hand/.test(b)) }), (f) => ({ selection: f.buttons.indexOf("Kangaroo") })]; globalThis.__modalAnswers = [() => ({ formValues: [25] })];
 X.openPost(p); for (let i = 0; i < 12; i++) await Promise.resolve();
 ok(herd().length === 25 && X.labState().byHand.n === 25, "by hand: 25 kangaroos stay");
 folk = []; for (let i = 0; i < 5; i++) tend(); ok(!herd().length && !X.labState().byHand, "and go when nobody is left in the hall");
-folk = [p]; p.location = { x: 0.5, y: F + 1, z: 0.5 }; X.testFromAnywhere(p); ok(X.labState().waiting === 1 && !X.labState().run, "from the hub it is only asked for");
+folk = [p]; p.location = { x: 0.5, y: F + 1, z: 0.5 }; wp["qol:zoo_pending"] = "[[96,96]]"; X.testFromAnywhere(p);
+for (let i = 0; i < 30; i++) { system.currentTick += 1000; tend(); } ok(X.labState().waiting === 1 && !X.labState().run && p.location.x < 1, "while the zoo is built it waits, however long");
+wp["qol:zoo_pending"] = "[]"; ok(X.labState().waiting === 1 && !X.labState().run, "from the hub it is only asked for");
 tend(); tend(); ok(X.labState().run?.player === p && Math.abs(p.location.x - B.stand.x) < 1, "then it goes to the hall and starts by itself");
 let use = 0; const ev = { block: { typeId: X.POST }, player: p, cancel: false }; for (const f of __subs["before.playerInteractWithBlock"] ?? []) { f(ev); use++; } ok(use && ev.cancel, "a tap on the post opens it");
 process.exit(bad ? 1 : 0);

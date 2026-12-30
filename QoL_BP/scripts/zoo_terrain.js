@@ -98,6 +98,10 @@ export function rim(tx, tz) {
 }
 
 let job;                                 // the one tile being made: { tx, tz }
+let held = false;
+/** The performance hall stops the making of ground during a test, and waits for the tile in hand: its work would count as the animals'. */
+export const holdTerrain = (on) => { held = on; };
+export const terrainBusy = () => !!job;
 function* copyChunk(zoo, src, q, x, z, dy) {
   const sm = world.structureManager, lo = Math.max(q.y0, MIN_Y - dy), hi = Math.min(q.y1, MAX_Y - dy);
   try { sm.delete(STRUCT); } catch {}
@@ -155,8 +159,8 @@ export function terrainTick(zoo, players, p) {
       if (back) pl.teleport(back, { dimension: zoo });
     } catch (e) { warnOnce("zoo-land-hold", e); }
   }
-  if (job) return;
+  if (job || held) return;
   const next = wanted(players.map((pl) => pl.location), p)[0];
   if (next) make(zoo, next, p);
 }
-export function terrainReset() { done.clear(); safe.clear(); job = undefined; }   // test hook
+export function terrainReset() { done.clear(); safe.clear(); job = undefined; held = false; }   // test hook

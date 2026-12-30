@@ -11,7 +11,7 @@ def wj(p, d):
     with open(p, "w") as f: json.dump(d, f, indent=1)
 
 # qol:row picks the painted name; scripts/zoo_lab.js uses the same order (LABELS there, checked by tests/lab_test.mjs)
-LABELS = ["NOW", "EMPTY HALL", "MAP OFF", "10 COWS", "10 DIPROTODON", "10 MEGAFAUNA", "10 THERIZINO", "10 BIG ANTS", "30 MIXED", "EMPTY AGAIN", "",
+LABELS = ["NOW", "EMPTY HALL", "MAP OFF", "10 COWS", "10 DIPROTODON", "10 MEGAFAUNA", "10 THERIZINO", "10 SOLIFUGES", "30 MIXED", "EMPTY AGAIN", "",
           "5 OF THEM", "10 OF THEM", "20 OF THEM", "30 OF THEM", "40 OF THEM"]
 HEAD = LABELS.index("")
 HEADS = [("FPS", 9), ("WORST", 35), ("SECS", 67)]          # where each heading starts on its strip, in pixels
@@ -23,17 +23,15 @@ BAR = {"a": (0, 6, 3.6, 0.9), "g": (0, 3.05, 3.6, 0.9), "d": (0, 0.1, 3.6, 0.9),
 PLACES = [("f2", 48), ("f1", 52.8), ("f0", 57.6), ("w2", 66), ("w1", 70.8), ("w0", 75.6), ("s1", 84), ("s0", 88.8)]
 PATCH = [1, 25]
 
-def both(x, y, w, h, uv, size):
-    """A flat piece readable from the front (-z) and from behind; x counts from the reader's left."""
-    x0 = round(x - W / 2, 3)
-    return [{"origin": [x0, y, -0.6], "size": [w, h, 0], "uv": {"north": {"uv": uv, "uv_size": size}}},
-            {"origin": [round(-x0 - w, 3), y, 0.6], "size": [w, h, 0], "uv": {"south": {"uv": uv, "uv_size": size}}}]
+def flat(x, y, w, h, uv, size):
+    """A flat piece on the front (-z); x counts from the reader's left. No copy for the back: this material draws both sides, so it would shine through."""
+    return [{"origin": [round(x - W / 2, 3), y, -0.6], "size": [w, h, 0], "uv": {"north": {"uv": uv, "uv_size": size}}}]
 
 def geometry():
-    bones = [{"name": "text", "pivot": [0, 0, 0], "cubes": both(0, 1, 50.4, 4.8, [0, 0], [84, 8]) + both(48, 1, 46, 4, [0, 9], [92, 8])}]
+    bones = [{"name": "text", "pivot": [0, 0, 0], "cubes": flat(0, 1, 50.4, 4.8, [0, 0], [84, 8]) + flat(48, 1, 46, 4, [0, 9], [92, 8])}]
     for name, x in PLACES:
         for bar, (bx, by, bw, bh) in BAR.items():
-            bones.append({"name": f"{name}{bar}", "parent": "text", "pivot": [0, 0, 0], "cubes": both(x + bx, by + 0.3, bw, bh, PATCH, [2, 2])})
+            bones.append({"name": f"{name}{bar}", "parent": "text", "pivot": [0, 0, 0], "cubes": flat(x + bx, by + 0.3, bw, bh, PATCH, [2, 2])})
     return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.qol_lab_board", "texture_width": TW, "texture_height": TH,
         "visible_bounds_width": 8, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.3, 0]}, "bones": bones}]}
 

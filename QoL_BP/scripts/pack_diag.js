@@ -262,6 +262,7 @@ export function toggleDiagHud(player) {
   try { player.onScreenDisplay.setActionBar(`§fLive HUD Diag: ${onOff(on)}`); } catch {}
 }
 
+// Second line: script loops average/worst, world ticks of 20, then p pointer, b HUD button, j Jade pill, s spawns.
 // The strip travels in the subtitle, where two colour codes in a row are commands for hud_screen.json: keep text between them.
 export function formatDiagHudLine(player) {
   const last = hudOn.get(player.id);
@@ -277,7 +278,7 @@ export function formatDiagHudLine(player) {
   last.tick = tick;
   last.line =
     `§b[DIAG] §f${PACK_VERSION.split(".").slice(0, 2).join(".")} §e${perf.avgMs}/${perf.p95Ms}ms ${perf.pace}t §7${view}/${live.engine} ${cfg.mapZoom ?? 1}x\n` +
-    `§fscripts=§e${loops.avgMs}/${loops.maxMs}ms §fworld=§e${loops.tps} §fzoo=${zooWord(getLastDiag())} §cW=${warns.length}${tag}`;
+    `§fscripts=§e${loops.avgMs}/${loops.maxMs}ms §fworld=§e${loops.tps} §fp${cfg.mapPointer ?? 2}b${bit(cfg.hudButton !== false)}j${bit(cfg.jadeHud !== false)}s${bit(getSpawnCfg().enabled)} zoo=${zooWord(getLastDiag())} §cW=${warns.length}${tag}`;
   return last.line;
 }
 

@@ -8,6 +8,7 @@ import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { ZOO } from "./zoo_data.js";
 import { FLOOR, LAB } from "./zoo_land.js";
 import { ZOO_ID, zooEnter, isZooBuilding, zooPendingCount } from "./zoo.js";
+import { holdTerrain, terrainBusy } from "./zoo_terrain.js";
 import { showActions, showWithRetry } from "./zoo_diag.js";
 import { qrPayload } from "./diag_qr.js";
 import { getCfg } from "./config.js";
@@ -16,25 +17,25 @@ import { warnOnce } from "./util.js";
 
 export const POST = "qol:lab_post", BOARD = "qol:lab_board";
 const TAG = "qolzoo_lab", LAST = "qol:lab_last";               // a rebuild of the zoo clears whatever carries the tag; the board comes back by itself
-export const SETTLE = 60, MEASURE = 200, MOST = 40;            // ticks to land and calm down, ticks measured, animals by hand
+export const ARRIVE = 200, SETTLE = 60, MEASURE = 200, MOST = 40;   // ticks for the place to load before the first row, to land and calm down before the others, measured; animals by hand
 const COOLING = 60, WAITING = 12000;
 // The painted names of the board, in the order of LABELS in make_zoo_lab.py.
-export const LABELS = ["NOW", "EMPTY HALL", "MAP OFF", "10 COWS", "10 DIPROTODON", "10 MEGAFAUNA", "10 THERIZINO", "10 BIG ANTS", "30 MIXED", "EMPTY AGAIN", "",
+export const LABELS = ["NOW", "EMPTY HALL", "MAP OFF", "10 COWS", "10 DIPROTODON", "10 MEGAFAUNA", "10 THERIZINO", "10 SOLIFUGES", "30 MIXED", "EMPTY AGAIN", "",
   "5 OF THEM", "10 OF THEM", "20 OF THEM", "30 OF THEM", "40 OF THEM"];
 const HEAD = LABELS.indexOf("");
 const look = (n) => `qol:look_${n}_adult`, SEVEN = ["diprotodon", "thylacoleo", "megatherium", "palorchestes", "whollydooleya", "pangolin", "echidna"].map(look);
-const THERIZINO = "qol:look_therizinosaurus_canon", ANT = "qol:soldier_ant", COW = "minecraft:cow";
-const MIXED = [...SEVEN, THERIZINO, "qol:baryonyx", ANT];
+const THERIZINO = "qol:look_therizinosaurus_canon", MOUNT = "qol:solifuge", COW = "minecraft:cow";
+const MIXED = [...SEVEN, THERIZINO, "qol:baryonyx", MOUNT];
 const many = (ids, n) => Array.from({ length: n }, (_, i) => ids[i % ids.length]);
 /** What each kind of test puts in the hall, row by row. */
 export function stepsOf(kind, id) {
   const rows = kind === "one"
     ? [["EMPTY HALL", []], ...[5, 10, 20, 30, 40].map((n) => [`${n} OF THEM`, many([id], n)]), ["EMPTY AGAIN", []]]
     : [["EMPTY HALL", []], ["MAP OFF", [], false], ["10 COWS", many([COW], 10)], ["10 DIPROTODON", many([SEVEN[0]], 10)], ["10 MEGAFAUNA", many(SEVEN, 10)],
-      ["10 THERIZINO", many([THERIZINO], 10)], ["10 BIG ANTS", many([ANT], 10)], ["30 MIXED", many(MIXED, 30)], ["EMPTY AGAIN", []]];
+      ["10 THERIZINO", many([THERIZINO], 10)], ["10 SOLIFUGES", many([MOUNT], 10)], ["30 MIXED", many(MIXED, 30)], ["EMPTY AGAIN", []]];
   return rows.map(([label, ids, map = true]) => ({ label, ids, map }));
 }
-export const minutes = (kind) => Math.round((stepsOf(kind, COW).length * (SETTLE + MEASURE)) / 120) / 10;
+export const minutes = (kind) => Math.round((ARRIVE - SETTLE + stepsOf(kind, COW).length * (SETTLE + MEASURE)) / 120) / 10;
 
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
 const bar = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch {} };
@@ -105,14 +106,16 @@ let run = null, loop = null, byHand = null, away = 0;
 const waiting = new Map();                                     // player id -> { player, until }: asked for the test from somewhere else
 export const labState = () => ({ run, byHand, waiting: waiting.size });
 
-function map(player, on) { try { getCfg(player).minimap = on; } catch {} }   // in memory only: never saved, so a crash cannot leave the map off
+const MAPS = ["minimap", "giantMap"];
+const maps = (player) => MAPS.map((k) => getCfg(player)[k]);
+function setMaps(player, on) { try { const c = getCfg(player); MAPS.forEach((k, i) => { c[k] = on[i]; }); } catch {} }   // in memory only: never saved, so a crash cannot leave the map off
 
 function stop(why = "") {
   if (!run) return;
   const r = run; run = null;
   if (loop !== null) { system.clearRun(loop); loop = null; }
-  rulerStop();
-  if (r.player.isValid !== false) map(r.player, r.map);       // asking for the settings of somebody who has left would store fresh ones under their name
+  rulerStop(); holdTerrain(false);
+  if (r.player.isValid !== false) setMaps(r.player, r.maps);  // asking for the settings of somebody who has left would store fresh ones under their name
   const dim = hall(); if (dim) empty(dim);
   if (why) { say(r.player, `§ePerformance test stopped: §7${why}`); for (let i = 1; i < 10; i++) if (wanted[i].go === 1) setRow(i, wanted[i].row, 0); }
 }
@@ -128,7 +131,8 @@ export function startTest(player, kind = "all", id = COW) {
   try { hang(dim); } catch (e) { warnOnce("lab-board", e); }
   const steps = stepsOf(kind, id);
   list(steps);
-  run = { player, kind, id, steps, at: 0, i: -1, rows: [], map: getCfg(player).minimap };
+  run = { player, kind, id, steps, at: 0, i: -1, rows: [], maps: maps(player) };
+  holdTerrain(true);
   say(player, `§bPerformance test: §f${steps.length} steps, about ${minutes(kind)} minutes. §7Stand still and look at the board; you are put back on the spot at every step. Walk out to stop it.`);
   next();
   loop = system.runInterval(timed("zoo_lab", () => { try { step(); } catch (e) { warnOnce("lab-step", e); stop("an error, see the warnings in the diagnostics"); } }), 1);
@@ -140,7 +144,7 @@ function next() {
   empty(dim);
   if (!s) { finish(); return; }
   r.player.teleport(LAB.stand, { dimension: dim, rotation: { x: -6, y: 0 } });
-  map(r.player, s.map);
+  setMaps(r.player, s.map ? (r.maps.includes(true) ? r.maps : [true, false]) : [false, false]);   // his own map, or the small one if he has none
   r.spawned = fill(dim, s.ids);
   r.at = system.currentTick; r.measuring = false;
 }
@@ -155,8 +159,10 @@ function step() {
   if (!near(r.player, 12)) { stop("you left the hall."); return; }
   const t = system.currentTick - r.at, s = r.steps[r.i];
   if (!r.measuring) {
+    if (terrainBusy()) { r.at = system.currentTick; if (r.at % 10 === 0) bar(r.player, "§7Finishing the land outside first..."); return; }
     if (t % 10 === 0) bar(r.player, `§b${r.i + 1}/${r.steps.length} §f${s.label} §7get ready`);
-    if (t < SETTLE) return;
+    if (t < (r.i ? SETTLE : ARRIVE)) return;
+    r.at = system.currentTick - SETTLE;
     r.measuring = true; r.pose = pose(r.player); r.gap = 0; r.moved = false; r.last = Date.now();
     rulerStart(); setRow(r.i + 1, LABELS.indexOf(s.label), 1);
     return;
@@ -224,8 +230,9 @@ export function testFromAnywhere(player) {
 function arrivals() {
   for (const [id, w] of waiting) {
     let zoo = false; try { zoo = w.player.isValid !== false && w.player.dimension.id === ZOO_ID; } catch { waiting.delete(id); continue; }
-    if (system.currentTick > w.until) { waiting.delete(id); continue; }
-    if (!zoo || !ready()) continue;
+    if (zoo && !ready()) { w.until = system.currentTick + WAITING; continue; }   // a zoo being built can take long: that time does not count
+    if (system.currentTick > w.until) { waiting.delete(id); say(w.player, "§7The performance test was not started: you did not get to the hall."); continue; }
+    if (!zoo) continue;
     if (near(w.player, 0)) { if (open(hall())) { waiting.delete(id); startTest(w.player); } } else zooEnter(w.player, "lab");
   }
 }

@@ -174,7 +174,7 @@ UTIL.warnOnce("diag-§ctest-warning", new Error("boom"));
   pl.dimension.getEntities = (...a) => { reads.n++; return real?.apply(pl.dimension, a) ?? []; };
   const line = PD.formatDiagHudLine(pl);
   pl.dimension.getEntities = real;
-  ok(line.split("\n").length === 2 && /^\[DIAG\] \d+\.\d+ [\d.]+\/\d+ms \dt \S+\/\S+ \dx\nscripts=[\d.]+\/\d+ms world=[\d.]+ zoo=(OK|FAIL|NONE) W=\d+ \S+$/.test(plain(line)), `strip has 2 compact lines (${plain(line).replace("\n", " | ")})`);
+  ok(line.split("\n").length === 2 && /^\[DIAG\] \d+\.\d+ [\d.]+\/\d+ms \dt \S+\/\S+ \dx\nscripts=[\d.]+\/\d+ms world=[\d.]+ p\db\dj\ds\d zoo=(OK|FAIL|NONE) W=\d+ \S+$/.test(plain(line)), `strip has 2 compact lines (${plain(line).replace("\n", " | ")})`);
   ok(reads.n === 0, "strip runs no entity query");
   ok(!/§.§./.test(line), "strip never forms a two-code subtitle command");
   const on = draw(pl), foreign = draw(other);

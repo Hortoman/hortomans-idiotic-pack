@@ -20,8 +20,11 @@ tags: [building, performance, bedrock]
 - Show the seconds counted beside the answer: about ten in a ten-second row proves that the row was in sight all the time.
 - The counter must be near and in view. Whether the game updates far entities less often is not known.
 - The board costs a little itself, the same in every row.
+- `entity_alphatest` draws both sides of a face: a mirrored copy for the back would shine through the front.
 
 **Reading it.** One row alone says nothing: compare with the empty hall of the same run. It is measured first and last, because a phone gets slower as it warms up; if the two differ much, let it cool and repeat. A phone that shows 60 at most hides small savings: look at WORST, or at the row with 40.
+
+**What else works at the same time.** The land outside the island is made as people come near; the hall waits for the piece in hand and stops the rest during a test (`holdTerrain`). Ants do not hunt or nest inside the zoo, so they are no measure of the ants outside.
 
 **One version, not three.** Different packages only answer which change saved how much. For that the hall has a row for each question.
 
