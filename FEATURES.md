@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.84.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.85.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -271,6 +271,8 @@ Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it 
 
 ### Coltan, tantalum and the way home
 **Coltan** is on Mars only (large veins in the plain terracotta layers, the complex's mines, furnaces in alien towns) and drops **raw coltan**; smelt it into **tantalum**. **Martian Beacon:** 8 tantalum round 1 redstone; stand on it under open sky for 3 seconds: from Mars home, from Earth to the Mars spot you were last at. Your first abduction leaves one on Earth.
+
+**Boogie Bomb (2.85.0, untested).** Throw it: everything alive within 8 blocks dances, except you; up to 40 at once. Each one picks its own dance at random, the Fortnite default dance (6.4 s), Gangnam Style (7.3 s) or the Carlton (5.5 s), and does it twice. Meanwhile it cannot walk or hurt, its arrows vanish and creepers do not blow up. 82 kinds of mob have the real dance fitted to their own body, cows, horses, scorpions and dinosaurs included: whoever has no arms stands up on its last pair of legs and uses the others. Everybody else hops and turns on the beat. A mount with somebody on it is left alone. Other players dance too. It plays a beat of its own, 14.5 s of small animals in trouble. **No recipe, on purpose:** too strong. Cheats > Give Mod Items > Pack & Weapons (16), or the creative inventory.
 
 **Mars minerals:** one ore per terracotta colour: iron in red, gold in cream, redstone in dark brown, coltan in plain. Player guns have no spread and fire full auto while held. The splash Foreskin potion (potion + gunpowder) regrows everyone within 4 blocks.
 

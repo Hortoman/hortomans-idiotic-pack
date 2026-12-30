@@ -17,23 +17,29 @@ His request of 2026-12-30, tidied:
 - [x] T45.2 Inverse kinematics for any body · `fit.py`; `check.py` says ALL GOOD on 4 bodies x 3 dances (2026-12-30)
 - [x] T45.3 Humbaba, whip spider, vanilla zombie · film sent to him 2026-12-30
 - [x] T45.3b His second round: a hip of its own, assigned like hands and feet · `fit.py`, `check.py` ALL GOOD, new film sent 2026-12-30
-- [ ] T45.4 (him) He looks at the film and says what to change
-- [ ] T45.5 The bomb: item, throw, reach, seconds, sound. Questions Q1 to Q3
-- [ ] T45.6 One vanilla mob dances in the game on the official server, before making the rest: see "To prove"
-- [ ] T45.7 One line in `bodies.py` for every other mob, ours and vanilla. Bodies with the same skeleton share one clip: humanoids first
-- [ ] T45.8 Release
+- [x] T45.4 He looked at the films: "works great"; asked for solifuge, new Baryonyx, new Therizinosaurus and a kippah alien, sent 2026-12-30
+- [x] T45.5 The bomb · `scripts/boogie.js`, `items/boogie_bomb.json`, `tests/boogie_test.mjs`
+- [-] T45.6 One vanilla mob on the official server first: its download is not allowed from here, and a server draws nothing anyway. It goes to his test, T3.107
+- [x] T45.7 All other mobs · `guess.py` finds hands, feet and hip alone; `make_dances.py`: 82 mobs, 62 skeletons, 5 MB (about 1 in the download)
+- [x] T45.8 Release · 2.85.0
+- [ ] T45.9 (him) T3.107: does it work in the game
 
-## To prove before T45.7
+## Decided (2026-12-30)
 
-- My plan: a script calls `entity.playAnimation` with the clip of that mob, so no vanilla file is replaced. The clips carry `override_previous_animation` so that walking does not add itself to the dance. **Neither tried in the game.**
-- Players could dance too, by the same call. Not tried.
-- Vanilla bodies turned at rest (cow, pig, spider) are not covered: whether the game adds or multiplies a rest turn and a moving one is not proved, and `fit.py` stops on them on purpose.
+- **No recipe for now:** too strong (his word).
+- **Each mob its own random dance, done twice** (his word; replaces my "everybody the same, five seconds").
+- **Music:** three beats of ours in the spirit of "Alvin the chipmunk is getting skinned alive"; he asked for the three in one: `beats.py`, `boogie`, 132 beats a minute. All dances were set to that pace, so everybody is on the beat whatever he dances.
+- My choices: 8 blocks, 40 dancers, the thrower does not dance, hits do not stop it.
 
-## Questions for him
+## Why there is a clip for each skeleton
 
-- Q1: how long: A* 5 seconds, as in Fortnite · B one whole dance (6 to 7) · C 10 seconds
-- Q2: which dance: A* one at random for everybody, together · B each mob its own
-- Q3: music: he attaches the three songs, or A* a beat of ours until then
+He wanted none. The game has no inverse kinematics and scripts cannot turn a bone, so a move must be written for the names and lengths of each body. Nobody draws them: a dance is written once, `make_dances.py` writes the files. A new mob or a new dance: run it again (5 minutes).
+
+## If it fails in the game
+
+- Arms stretched out, or walking inside the dance: `override_previous_animation` does not reach what the mob's own file plays. Then the clip has to subtract it.
+- Nothing moves: `playAnimation` wants other options; try it without `controller`.
+- **No clip, so they hop:** ant queen, termite queen, frigatebird, seagull, echidna, beetle with ball, Jaekelopterus, Mixopterus, whip scorpion, swimmers; vanilla: the ones in `APART`, and whoever has a skin drawn lying down (`bind_pose_rotation`).
 
 ## Log
 

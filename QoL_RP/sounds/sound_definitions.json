@@ -11,6 +11,16 @@
         }
       ]
     },
+    "qol.boogie": {
+      "category": "record",
+      "max_distance": 40,
+      "sounds": [
+        {
+          "name": "sounds/qol/boogie",
+          "volume": 1.0
+        }
+      ]
+    },
     "qol.chicken_jockey": {
       "category": "hostile",
       "max_distance": 48,

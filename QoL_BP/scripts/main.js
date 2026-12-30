@@ -63,6 +63,7 @@ import { initArena } from "./zoo_arena.js";
 import { initLab, labForget } from "./zoo_lab.js";
 import { initRadio, radioForget } from "./radio.js";
 import { initWhistle } from "./whistle.js";
+import { initBoogie, boogieTick } from "./boogie.js";
 import { initTome, tomeForget } from "./tome.js";
 import { initSpawns, spawnsTick } from "./spawns.js";
 import { initEcosystem } from "./ecosystem.js";
@@ -71,7 +72,7 @@ import { laps } from "./ruler.js";
 import { warnOnce } from "./util.js";
 
 // Each module is set up on its own so one unsupported API can't take the rest down.
-for (const [name, init] of [["rush", initRush], ["harvest", initHarvest], ["hp", initHp], ["extras", initExtras], ["menu", initMenu], ["map", initMap], ["spawns", initSpawns], ["autotool", initAutoTool], ["refill", initRefill], ["lasers", initLasers], ["organize", initOrganize], ["stalks", initStalks], ["fill", initFill], ["days", initDays], ["voice", initVoice], ["idiot", initIdiot], ["trail", initTrail], ["events", initEvents], ["ants", initAnts], ["nests", initNests], ["mounts", initMounts], ["mantis", initMantis], ["claws", initClaws], ["gliders", initGliders], ["scorpion", initScorpion], ["spitter", initSpitter], ["astronauts", initAstronauts], ["whistle", initWhistle], ["tome", initTome], ["zoo", initZoo], ["race", initRace], ["arena", initArena], ["lab", initLab], ["radio", initRadio], ["faith", initFaith], ["shear", initShear], ["communion", initCommunion], ["mecca", initMecca], ["satanist", initSatanist], ["daybuff", initDaybuff], ["diet", initDiet], ["babel", initBabel], ["baal", initBaal], ["kippa", initKippa], ["chocolate", initChocolate], ["idiots", initIdiots], ["lurkers", initLurkers], ["paintings", initPaintings], ["lurkerspawn", initLurkerSpawns], ["chainsword", initChainsword], ["lasergun", initLaserGuns], ["portal", initPortal], ["pouch", initPouch], ["birds", initBirds], ["queen", initQueen], ["mars", initMars], ["aliens", () => { onHouse(moveIn); initAliens(); }]]) {
+for (const [name, init] of [["rush", initRush], ["harvest", initHarvest], ["hp", initHp], ["extras", initExtras], ["menu", initMenu], ["map", initMap], ["spawns", initSpawns], ["autotool", initAutoTool], ["refill", initRefill], ["lasers", initLasers], ["organize", initOrganize], ["stalks", initStalks], ["fill", initFill], ["days", initDays], ["voice", initVoice], ["idiot", initIdiot], ["trail", initTrail], ["events", initEvents], ["ants", initAnts], ["nests", initNests], ["mounts", initMounts], ["mantis", initMantis], ["claws", initClaws], ["gliders", initGliders], ["scorpion", initScorpion], ["spitter", initSpitter], ["astronauts", initAstronauts], ["whistle", initWhistle], ["tome", initTome], ["zoo", initZoo], ["race", initRace], ["arena", initArena], ["lab", initLab], ["radio", initRadio], ["faith", initFaith], ["shear", initShear], ["communion", initCommunion], ["boogie", initBoogie], ["mecca", initMecca], ["satanist", initSatanist], ["daybuff", initDaybuff], ["diet", initDiet], ["babel", initBabel], ["baal", initBaal], ["kippa", initKippa], ["chocolate", initChocolate], ["idiots", initIdiots], ["lurkers", initLurkers], ["paintings", initPaintings], ["lurkerspawn", initLurkerSpawns], ["chainsword", initChainsword], ["lasergun", initLaserGuns], ["portal", initPortal], ["pouch", initPouch], ["birds", initBirds], ["queen", initQueen], ["mars", initMars], ["aliens", () => { onHouse(moveIn); initAliens(); }]]) {
   try { init(); } catch (e) { warnOnce(`init-${name}`, e); }
 }
 try { initEcosystem(); } catch (e) { warnOnce("init-ecosystem", e); }
@@ -95,6 +96,7 @@ system.runInterval(() => {
   try { idiotsTick(tick); } catch (e) { warnOnce("idiotsTick", e); } lap("idiots");
   try { growthTick(tick); } catch (e) { warnOnce("growthTick", e); } lap("growth");
   try { zooTick(tick); } catch (e) { warnOnce("zooTick", e); } lap("zoo");
+  try { boogieTick(tick); } catch (e) { warnOnce("boogieTick", e); } lap("boogie");
   try { spawnsTick(tick); } catch (e) { warnOnce("spawnsTick", e); } lap("spawns");
   const players = world.getAllPlayers();
   for (const p of players) {

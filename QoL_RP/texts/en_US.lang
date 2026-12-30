@@ -256,3 +256,5 @@ entity.qol:still_astronaut_husk.name=Dead Astronaut (husk), still
 entity.qol:still_astronaut_parched.name=Old Astronaut (parched), still
 entity.qol:still_idiot.name=Idiot, still
 entity.qol:still_devils_horse.name=devils_horse, still
+item.qol:boogie_bomb=Boogie Bomb
+entity.qol:boogie_thrown.name=Boogie Bomb
