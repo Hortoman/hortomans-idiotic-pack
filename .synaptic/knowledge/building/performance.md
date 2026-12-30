@@ -48,7 +48,8 @@ The world kept 20 of 20 and our scripts 5 to 6 ms a tick: **drawing gives way fi
 - *`scan_interval`* on every search for a target: 20 for the ants. The megafauna search for nothing, so there it saves nothing.
 - *Moves without spare keys* (`tools/light/tidy.py`, after `looks_to_zoo.py`). The Therizinosaurus had a key every twentieth of a second: 584 to 206 KB, no joint off by more than .014 blocks. It also closes the moves that jumped when they repeat, and lets the kings blink while they walk. The engine of the seven already thins its own.
 - *Faces nobody can see* (`tools/light/unseen.py` counts them): 24 of 871 on the Diprotodon. Not worth cutting.
-- *Faces whose loss hardly shows, empty sheets, bones nobody moves* (`tools/light/lean.py`): 40 % of the faces for under 1 % of outline; the sheets of 56 animals go from 67 to 46 MB without a pixel changed. How, and what did not work: [more detail for less](lean-bodies.md).
+- *Faces whose loss hardly shows, empty sheets, bones nobody moves* (`tools/light/lean.py`): 27 to 51 % of the faces for under 1 % of outline. How, what it must never touch (painted skin), and what did not work: [more detail for less](lean-bodies.md).
+- *Paint laid closer on the sheets* (`tools/light/repack.py`): 52 animals, 56.1 to 38.3 MB unpacked, in the pack itself. `tools/light/same_paint.py <commit>` reads every face of every body in every coat and says that it shows the same. The four that would not shrink stay as they are, and so do the boss of Babel, the paintings and the test bodies. Old generators write the big sheet again: run it after them. To look at in the game: thin lines of a wrong colour along edges, since pieces now stand closer (the looks touched already on 46 to 82 % of their edges; the box animals keep their gap of one texel).
 
 What an animal may cost before it is drawn: [bodies](mob-bodies.md).
 
