@@ -84,11 +84,29 @@ def stagger(M, n=52):
     A = Act(M, n, soft=1.8, body=add(B0, (5, (-3, -1, 8, 24, -14, 7)), (13, (-2, -5, 13, 8, -8, 9)), (22, (1, -4, 12, -10, 6, -4)), (34, (0, -2, 5, -8, 2, 0))), chest=add(C0, (5, (22, -14, 6)), (14, (6, -8, 0)), (24, (-14, 6, 0))), head=add(H0, (5, (34, -20, 26)), (13, (-4, 16, -14)), (22, (-22, -8, 4)), (36, (-6, 0, 0))), jaw=[(0, j0), (6, 40), (18, 24), (32, 12), (e, j0)], sharp=[(3, 4, .8)], breath=.6, R=arm("R", 1.0), L=arm("L", .8), **k)
     if ph == 3: A.feet = dangling(M, n, (3, 14))
     F = A.run(); x = done(M, F, "stagger"); return with_shade(M, *x) if ph == 3 else x
-MORE = {2: dict(walk=hunt), 3: dict(walk=hauled, flail=flail, drop=drop), 4: dict(whirl=whirl, cleave=cleave)}
+def idle3(M, n=88):
+    """held, not standing: tugged at, never at an even beat"""
+    J = (6, 30, 47, 70); yk = lambda i, a, w=8.0: (lambda d: math.exp(-d / w) * (1 - math.exp(-d / 1.6)) * 1.7)((i - a) % n); hm = HOME(M); B0, C0, S0 = V(*hm["body"][0][1]), V(*hm["chest"][0][1]), V(*hm["R"]["swing"][0][1]); g = lambda i: 1 - max(0, 1 - min(i, n - i) / 6.0)          # it begins and ends in the common stance
+    I = range(0, n, 2); w = lambda i: 2 * math.pi * i / n
+    A = Act(M, n, True, soft=1.0, body=[(i, B0 + g(i) * V(1.5 * math.sin(w(i)) + 2.5 * yk(i, 70), 3.6 * yk(i, 6) - 2.0 * yk(i, 47) + .7 * math.sin(2 * w(i)), 1.2 * math.sin(w(i) + 1), 8 * yk(i, 6) - 5 * yk(i, 47), 6 * math.sin(w(i)) - 10 * yk(i, 70), 6 * yk(i, 47) - 4 * yk(i, 30))) for i in I], chest=[(i, C0 + g(i) * V(12 * yk(i - 2, 30) - 5 * yk(i - 2, 47), -7 * math.sin(w(i)), -8 * yk(i - 2, 30))) for i in I],
+        head=[(i, V(-14, -8, -16) + g(i) * V(5 * math.sin(w(i)) - 14 * yk(i - 3, 47) + 26 * yk(i - 3, 30), 20 * yk(i - 3, 70), -12 * yk(i - 3, 6) + 12 * yk(i - 3, 70))) for i in I], jaw=[(i, 14 + g(i) * (14 * yk(i - 2, 30) + 5 * yk(i - 2, 6))) for i in I], breath=.5, look=(0, 14, -80), R=dict(swing=[(i, S0 + g(i) * V(6 * yk(i, 70), 26 * yk(i, 30) + 8 * yk(i, 70), .03 * yk(i, 30))) for i in I]))
+    A.feet = dangling(M, n, ()); F = A.run(); return with_shade(M, *done(M, F, "idle", loop=True))
+def idle4(M, n=100):
+    """he waits, and he has time: deep breath, the sword turned over once in the fist, one finger after the other"""
+    hm = HOME(M); a, b = hm["R"], hm["L"]; A = Act(M, n, True, body=[(0, hm["body"][0][1]), (26, (-1.6, 8.2, 5, 0, 3, 1.5)), (52, (0, 6.4, 5, -4, 0, 0)), (78, (1.8, 7.8, 5, -1, -4, -1.5))], chest=[(0, hm["chest"][0][1]), (28, (3, -4, 0)), (54, (-4, 0, 0)), (80, (2, 5, 0))], head=[(0, (0, 0, 0)), (30, (2, 2, 5)), (56, (-2, 0, -3)), (82, (2, -2, -6))], jaw=[(0, 3), (28, 9), (54, 3), (80, 8)], breath=.8, look=(0, 20, -90),
+        R=dict(swing=[(0, a["swing"][0][1]), (40, (40, -46, .87)), (74, (30, -52, .85))], blade=[(0, a["blade"][0][1]), (22, (.35, .10, .10, -1)), (44, (.30, -.10, .55, -.75)), (70, (.35, .30, .25, -.9))]), L=dict(swing=[(0, b["swing"][0][1]), (36, (40, -40, .82)), (72, (28, -52, .85))], fingers=[(0, "claw"), (24, "splay"), (44, "claw"), (66, "limp"), (86, "claw")]))
+    return done(M, A.run(), "idle", loop=True)
+def roar(M, n=66):
+    hm = HOME(M); ph = M.phase; e = n - 1; B0, C0 = V(*hm["body"][0][1]), V(*hm["chest"][0][1]); H0 = V(0, 0, 0) if ph == 4 else V(-14, -8, -16) if ph == 3 else V(4, 0, -8); j0 = {3: 14, 4: 3}.get(ph, 5); I = range(22, 48, 2); a, b = hm["R"]["swing"][0][1], hm["L"]["swing"][0][1]; sh_ = lambda i, k: k * math.sin(i * 2.7)
+    A = Act(M, n, soft=1.8, body=[(0, B0), (11, B0 + V(0, -4, 3, -14, 0, 0)), (19, B0 + V(0, 3, 1, 14, 0, 0)), (46, B0 + V(0, 3, 1, 12, 0, 0)), (e, B0)], chest=[(0, C0), (11, C0 + V(-10, 0, 0)), (19, C0 + V(20, 0, 0)), (46, C0 + V(18, 0, 0)), (e, C0)], head=[(0, H0), (11, H0 * .4 + V(-14, 0, 0)), (19, V(10, 0, 0))] + [(i, V(12 + sh_(i, 1.5), sh_(i + 1, 5), sh_(i, 5))) for i in I] + [(e, H0)], jaw=[(0, j0), (11, 0), (18, 46)] + [(i, 44 + sh_(i, 4)) for i in I] + [(e, j0)], sharp=[(17, 6, .9), (34, 14, .7)], breath=.3, look=(0, 18, -90),
+        R=dict(swing=[(0, a), (11, (16, -56, .70)), (20, (86, 2, .96)), (46, (84, -2, .95)), (e, a)], palm=[(0, hm["R"]["palm"][0][1]), (20, (0, 0, -1)), (46, (0, 0, -1)), (e, hm["R"]["palm"][0][1])]), L=dict(swing=[(0, b), (11, (14, -50, .62)), (20, (88, 6, .95)), (46, (86, 2, .94)), (e, b)] if ph != 3 else [(0, b), (e, b)], palm=[(0, (-.5, -.5, .6)), (20, (0, 0, -1)), (46, (0, 0, -1)), (e, (-.5, -.5, .6))], fingers=[(0, "claw"), (19, "splay"), (46, "splay"), (e, "claw")] if ph != 3 else [(0, "limp")]))
+    if ph == 3: A.feet = dangling(M, n, (14,))
+    F = A.run(); x = done(M, F, "roar", (0, 18), events=[dict(frame=18, what="roar")]); return with_shade(M, *x) if ph == 3 else x
+MORE = {1: {}, 2: dict(walk=hunt), 3: dict(idle=idle3, walk=hauled, flail=flail, drop=drop), 4: dict(idle=idle4, whirl=whirl, cleave=cleave)}
 if __name__ == "__main__":
     import engine
     for ph, d in MORE.items():
-        todo = {k: v for k, v in {**d, "stagger": stagger}.items() if not sys.argv[1:] or f"{k}{ph}" in sys.argv[1:]}
+        todo = {k: v for k, v in {**d, "stagger": stagger, "roar": roar}.items() if not sys.argv[1:] or f"{k}{ph}" in sys.argv[1:]}
         if not todo: continue
         M = engine.cast(ph, True); M.phase = ph; stance(ph)
         for k, fn in todo.items(): F, x = fn(M); check(M, F, x); m = len(F); print(look(M, F, x, out=f"{k}{ph}", frames=[round(j * (m - 1 if not x["loop"] else m) / (15 if not x["loop"] else 15)) for j in range(15 + (not x["loop"]) * 0)], sc=2.6, at=(0, 36, -24)), flush=True)

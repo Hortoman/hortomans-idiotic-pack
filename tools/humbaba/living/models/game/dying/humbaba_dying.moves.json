@@ -1,1 +1,1 @@
-{"idle": {"seconds": 7.0, "loop": false, "note": "then the entity changes to humbaba_erased; the hilt drops at 9.0 s"}}
+{"idle": {"seconds": 9.8, "loop": false, "events": [{"frame": 0, "what": "struck"}, {"frame": 11, "what": "first_strip"}, {"frame": 112, "what": "blade_out"}], "note": "then the entity changes to humbaba_erased"}}
