@@ -5,7 +5,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[2]; BP, RP = ROOT / "QoL_BP", ROOT / "QoL_RP"; SRC = HERE / "models" / "game"; SCALE = 1.55
 BODY = {"0": "phase0", "1": "phase1", "2": "phase2", "3": "phase3", "4": "phase4", "dying": "dying", "erased": "erased", "remains": "remains", "skin": "skin"}
 NAME = {"0": "Hung Bones", "1": "Humbaba, the Starved", "2": "Humbaba, the Flayed", "3": "Humbaba, the Held", "4": "Humbaba", "dying": "Humbaba", "erased": "Humbaba", "remains": "What is left of Humbaba", "skin": "Skin of Humbaba"}
-HEALTH = {"1": 300, "2": 260, "3": 260, "4": 400}; BOX = {"0": (1.2, 6.0), "1": (1.7, 4.6), "2": (1.6, 4.4), "3": (1.6, 4.4), "4": (1.8, 5.2)}          # first guesses: he said health and damage come later
+HEALTH = {"1": 600, "2": 520, "3": 520, "4": 800}; BOX = {"0": (1.2, 6.0), "1": (1.7, 4.6), "2": (1.6, 4.4), "3": (1.6, 4.4), "4": (1.8, 5.2)}          # first guesses: he said health and damage come later
 def load(p): return json.loads(p.read_text())
 def save(p, d): p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(d, separators=(",", ":")) + "\n")
 def pack(J):

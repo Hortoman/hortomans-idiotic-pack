@@ -13,7 +13,7 @@ import { bigTargets } from "./chainsword.js";
 import { weights, draw, note, near as nearest, mix, turn, angle } from "./boss_brain.js";
 
 export const HARM = 2.0;                 // his blows times this, before armour. He said: numbers later
-export const JOINTS = 21, HAND = 4, POST_HIGH = 13, OUT = 1.65, HOME_R = 23, SEEN = 60;
+export const JOINTS = 21, HAND = 4, POST_HIGH = 13, OUT = 1.65, HOME_R = 17, SEEN = 60;
 const FAMILY = "qol_humbaba", KEY = "qol:humbaba";
 const LIMB = { R: [[6, 7, 0.4], [7, 8, 0.5]], L: [[10, 11, 0.4], [11, 12, 0.5]], blade: [[19, 20, 0.42]], footL: [[16, 17, 0.4], [17, 18, 0.5]] };
 // what of him can be struck: [from joint, to joint, radius, part]. The third body has no left arm and no right leg
@@ -26,14 +26,14 @@ export const PART_NAME = { armR: "right arm", armL: "left arm", legR: "right leg
 const beast = (quick) => ({
   swat: { at: [3.2, 5.6], w: 26, cd: 40, cost: 1, any: true }, hooks: { at: [3.2, 7], w: 20, cd: 120, cost: 2 }, long_swipe: { at: [3.2, 6], w: 16, cd: 110, cost: 2 }, overhead: { at: [2.8, 6.8], w: 11, cd: 130, cost: 2, heavy: true },
   overhead_late: { at: [3.2, 7], w: quick ? 10 : 5, cd: 200, cost: 2, heavy: true }, lunge: { at: [6.8, 11.4], w: 22, cd: 110, cost: 2, heavy: true, far: true, soft: 5 }, lunge_late: { at: [6.8, 11.4], w: quick ? 13 : 7, cd: 200, cost: 2, heavy: true, far: true, soft: 5 },
-  grab: { at: [3.4, 6], w: 13, cd: 300, cost: 2, heavy: true }, frenzy: { at: [2, 6.3], w: quick ? 16 : 4, cd: 320, cost: 4 }, skitter: { at: [0, 3.2], w: 14, cd: 220, cost: 1, any: true },
+  grab: { at: [2.4, 6], w: 26, cd: 220, cost: 2, heavy: true }, frenzy: { at: [2, 6.3], w: quick ? 16 : 4, cd: 320, cost: 4 }, skitter: { at: [0, 3.2], w: 14, cd: 220, cost: 1, any: true },
   backhand: { at: [2, 6], w: 20, cd: 90, cost: 1, behind: true }, kick: { at: [0, 2.6], w: 22, cd: 90, cost: 1, behind: true },
 });
 export const MOVES = {
   1: beast(false), 2: beast(true),
-  3: { jab: { at: [5, 9], w: 24, cd: 40, cost: 1, any: true }, flail: { at: [4.8, 9], w: 22, cd: 130, cost: 3 }, yank: { at: [7.6, 14], w: 18, cd: 130, cost: 2, heavy: true, far: true, soft: 5 }, drop: { at: [0, 4.6], w: 18, cd: 170, cost: 2, heavy: true, any: true }, chain: { at: [8, 13], w: 26, cd: 190, cost: 2, heavy: true, far: true, soft: 3 }, reel: { at: [0, 8.4], w: 30, cd: 90, cost: 1, behind: true } },
+  3: { glide: { at: [0, 4.6], w: 24, cd: 110, cost: 0, any: true, go: 0.3, for: 17 }, jab: { at: [5, 9], w: 24, cd: 40, cost: 1, any: true }, flail: { at: [4.8, 9], w: 22, cd: 130, cost: 3 }, yank: { at: [7.6, 14], w: 18, cd: 130, cost: 2, heavy: true, far: true, soft: 5 }, drop: { at: [0, 4.6], w: 16, cd: 200, cost: 2, heavy: true, any: true }, chain: { stretch: 1, at: [5.4, 13], w: 30, cd: 190, cost: 2, heavy: true, far: true, soft: 3 }, reel: { at: [0, 8.4], w: 30, cd: 90, cost: 1, behind: true } },
   4: { slash: { at: [4, 6.4], w: 24, cd: 36, cost: 1, any: true }, combo: { at: [3.8, 8.4], w: 22, cd: 130, cost: 3 }, blade_sweep: { at: [3.8, 8], w: 14, cd: 120, cost: 2 }, cleave: { at: [3.6, 8.2], w: 10, cd: 140, cost: 2, heavy: true }, cleave_late: { at: [3.6, 8.2], w: 9, cd: 190, cost: 2, heavy: true },
-    pounce: { at: [8, 16.5], w: 20, cd: 130, cost: 2, heavy: true, far: true, soft: 4 }, pounce_late: { at: [8, 16.5], w: 11, cd: 200, cost: 2, heavy: true, far: true, soft: 4 }, whirl: { at: [0, 9.4], w: 9, cd: 380, cost: 3, any: true }, chain: { at: [8.5, 15], w: 24, cd: 180, cost: 2, heavy: true, far: true, soft: 3 }, turn_cut: { at: [2, 8.4], w: 30, cd: 80, cost: 1, behind: true } },
+    pounce: { at: [8, 16.5], w: 20, cd: 130, cost: 2, heavy: true, far: true, soft: 4 }, pounce_late: { at: [8, 16.5], w: 11, cd: 200, cost: 2, heavy: true, far: true, soft: 4 }, whirl: { at: [0, 9.4], w: 9, cd: 380, cost: 3, any: true }, chain: { stretch: 0.5, at: [5.4, 14.5], w: 26, cd: 180, cost: 2, heavy: true, far: true, soft: 3 }, turn_cut: { at: [2, 8.4], w: 30, cd: 80, cost: 1, behind: true } },
 };
 // his temper: how long he thinks [from, to] ticks, how far he likes to be, how fast he walks and turns, breath before he must rest, and how likely a string goes on
 export const TEMPER = {
@@ -144,7 +144,7 @@ export function wake(f) {
   if (f.stage !== "hung") return false;
   const p = around(f, 40)[0]; f.stage = "eye"; f.song = null; f.t = 0; setAct(f, "wake"); sound(f, "mob.warden.heartbeat", f.base, 0.6); for (const t of [22, 44, 62, 76, 86]) later(f, t, () => { sound(f, "mob.warden.heartbeat", f.base, 0.7 + t / 200); shake(f, f.base, 0.08, 0.2); });
   later(f, 92, () => {                                                             // THE FIRST BOLT: flesh
-    const top = { x: f.base.x, y: f.base.y + POST_HIGH, z: f.base.z }; bolt(f, top); white(f, 0.9); f.song = SONG[1]; body(f, "1", "break_free", { ...f.base }); f.stage = "change"; f.road = 1; sound(f, "mob.ravager.roar", f.base, 0.6, 4);
+    const top = { x: f.base.x, y: f.base.y + POST_HIGH, z: f.base.z }; bolt(f, top); white(f, 0.9); f.song = SONG[1]; body(f, "1", "break_free", postFront(f)); f.stage = "change"; f.road = 1; sound(f, "mob.ravager.roar", f.base, 0.6, 4);
   });
   if (p) say(p, "§e§oIt sees you."); return true;
 }
@@ -192,7 +192,9 @@ function pickTarget(f) {
   f.target = best.id; f.until = f.clock + rnd(160, 320); f.hurtBy.clear(); return best;
 }
 export function begin(f, name) {
-  const m = MOVES[f.ph][name]; note(f.mem, name, m, f.clock); f.mode = "act"; f.move = name; f.landed = false; f.k = 1; f.locked = false; f.chainOf = 0; setAct(f, name);
+  const m = MOVES[f.ph][name]; note(f.mem, name, m, f.clock);
+  if (m.go) { f.mode = "glide"; f.move = name; f.t = 0; f.side = Math.random() < 0.5 ? 1 : -1; setAct(f, "walk"); sound(f, "mob.slime.squish", f.loc, 0.4, 3); return; }          // the shadow under him runs, and he is taken along
+  f.mode = "act"; f.move = name; f.landed = false; f.k = 1; f.locked = false; f.chainOf = 0; setAct(f, name);
   sound(f, m.heavy ? "mob.ravager.roar" : "mob.hoglin.angry", f.loc, f.ph === "4" ? 0.55 : 0.8 + Math.random() * 0.2, 2);
 }
 function think(f, p) {
@@ -201,10 +203,19 @@ function think(f, p) {
   if (--f.wait > 0) return stroll(f, p, s, T);
   f.tired = false;
   const w = weights(MOVES[f.ph], s, m, f.clock); if (s.up > 3.4) for (const k of Object.keys(w)) if (!MOVES[f.ph][k].far) delete w[k];         // flying, or on a pillar: the chain, the leap, or nothing
+  const best = Math.max(0, ...Object.values(w));                                  // only things he has just done, or that would hardly reach: then he walks instead of repeating himself
+  if (best < 1.6 && (f.dull = (f.dull ?? 0) + 1) < 5) { f.wait = 9; return stroll(f, p, s, T, s.d > T.ring); } f.dull = 0;
   const name = draw(w);
   if (!name) { f.wait = 6; f.go = 30; return stroll(f, p, s, T, true); }
   if (!MOVES[f.ph][name].behind && Math.abs(s.a) > 28) { f.wait = 1; f.yaw = turn(f.yaw, facing(f, p.location), T.turn); return drive(f, 0, 0); }          // first he turns to you
   begin(f, name);
+}
+/** Away from you and round to one side, eyes on you, and then at once the next thing: distance is what the long arm needs. */
+function glide(f, p) {
+  const m = MOVES[f.ph][f.move], a = Math.atan2(f.loc.z - p.location.z, f.loc.x - p.location.x), out = Math.hypot(f.loc.x - f.base.x, f.loc.z - f.base.z), home = Math.atan2(f.base.z - f.loc.z, f.base.x - f.loc.x);
+  const way = out > f.reach - 5 ? home : a + f.side * 0.6, v = m.go * Math.min(1, (f.t + 1) / 4, (m.for - f.t) / 5); f.yaw = turn(f.yaw, facing(f, p.location), TEMPER[f.ph].turn); drive(f, Math.cos(way) * v, Math.sin(way) * v); if (f.t % 4 === 0) dust(f, "qol:violet", { x: f.loc.x, y: f.loc.y + 0.3, z: f.loc.z });
+  if (++f.t < m.for) return; const s = see(f, p), far = Object.fromEntries(Object.entries(MOVES[f.ph]).filter(([, q]) => q.at[0] >= 4).map(([k, q]) => [k, { ...q, soft: 5 }])), n = Math.abs(s.a) < 50 && draw(weights(far, { ...s, behind: false }, f.mem, f.clock));
+  if (n) begin(f, n); else { f.mode = "think"; f.wait = 3; f.drift = undefined; setAct(f, "idle"); }
 }
 /** Between two moves: he circles, sways, looks. This is when he can be hurt. */
 function stroll(f, p, s, T, close) {
@@ -212,7 +223,7 @@ function stroll(f, p, s, T, close) {
   const want = facing(f, p.location); let vx = 0, vz = 0;
   if (!f.tired) {
     const dx = (p.location.x - f.loc.x) / (s.d || 1), dz = (p.location.z - f.loc.z) / (s.d || 1), near = Math.max(-0.7, Math.min(1, (s.d - (close ? 5 : T.ring)) / 2.5)), side = close ? 0 : f.drift * 0.8, go = Math.abs(near) > 0.35 || side;
-    if (go) { const x = dx * near - dz * side, z = dz * near + dx * side, n = Math.hypot(x, z) || 1; vx = x / n * T.pace; vz = z / n * T.pace; }
+    if (go) { const x = dx * near - dz * side, z = dz * near + dx * side, n = Math.hypot(x, z) || 1; const v = T.pace * (s.d > 13 ? 1.5 : 1); vx = x / n * v; vz = z / n * v; }
   }
   const moves = Math.hypot(vx, vz) > 0.01, way = moves ? Math.atan2(-vx, vz) * 180 / Math.PI : want, head = moves && !close ? want + Math.max(-55, Math.min(55, angle(want, way))) * (Math.abs(angle(want, way)) > 110 ? 0 : 0.8) : want;
   f.yaw = turn(f.yaw, head, T.turn * (f.tired ? 0.3 : 0.8)); drive(f, vx, vz); const a = moves ? "walk" : "idle"; if (f.act !== a) setAct(f, a);
@@ -254,10 +265,11 @@ function endMove(f, p, m) {
   if (f.act === "grab") { const v = f.caught; f.caught = undefined; if (v) { f.held = v; v.from = undefined; f.landed = true; setAct(f, weak(v.p) ? "grab_head" : "grab_bites"); } else setAct(f, "grab_empty"); return; }
   if (f.act === "chain") {                                                         // the hand opens: who still stands on the line is caught
     const far = BODIES[f.ph].acts.chain_held.held[8], reach = -far[2]; let v;
-    for (const q of around(f, 40).filter(fair)) { const s = see(f, q), r = s.a * Math.PI / 180, on = Math.cos(r) * s.d, off = Math.abs(Math.sin(r) * s.d); if (off < 1.15 && on > reach - 4 && on < reach + 3 && s.up < 16 && (!v || on < v.on)) v = { q, on }; }
+    for (const q of around(f, 40).filter(fair)) { const s = see(f, q), r = s.a * Math.PI / 180, on = Math.cos(r) * s.d, off = Math.abs(Math.sin(r) * s.d); if (off < 1.15 && on > 3 && on < reach + 3 && s.up < 16 && (!v || on < v.on)) v = { q, on }; }
     f.landed = !!v; if (v) { f.coming = { p: v.q }; setAct(f, weak(v.q) ? "chain_head" : "chain_held"); } else setAct(f, "chain_floor"); return;
   }
   if (f.act === "skitter" && Math.random() < 0.6) { const n = f.ph === "2" ? "lunge" : "lunge_late"; begin(f, n); return; }          // it leaves in order to come back
+  if (m?.far && !f.landed && p && f.mem.breath > 0) { const d = see(f, p); if (d.away && d.d > 9) { freeHeld(f); rest(f); f.wait = 5; return; } }          // fell short of a shooter: up and after him, no pause for thought
   freeHeld(f); rest(f, (m?.heavy && !f.landed ? 16 : 0) + (f.landed ? 0 : 5));
 }
 const weak = (p) => health(p) <= 8;          // four hearts or less when he has you: then it is the head
@@ -305,8 +317,8 @@ function happens(f, what, power) {
 }
 // ---- caught
 function seize(f) {
-  if (f.caught) return; const s = BODIES[f.ph].acts.grab_bites.held[0], q = at(f, ...s);
-  for (const p of around(f, 40)) if (fair(p) && Math.hypot(p.location.x - q.x, p.location.z - q.z) < 1.75 && Math.abs(p.location.y - q.y) < 1.8) { f.caught = { p }; harm(f, p, 2, undefined); return; }
+  if (f.caught) return; const s = BODIES[f.ph].acts.grab_bites.held[0], q = at(f, ...s), z = at(f, s[0] * 0.4, s[1], s[2] * 0.45), A = [q.x, 0, q.z], B = [z.x, 0, z.z];
+  for (const p of around(f, 40)) if (fair(p) && nearest(A, B, [p.location.x, 0, p.location.z], [p.location.x, 0, p.location.z]).d < 1.35 && Math.abs(p.location.y - q.y) < 1.8) { f.caught = { p }; harm(f, p, 2, undefined); return; }
 }
 function holdOn(f, a) {
   const v = f.held, h = a.held; if (!h) return;
@@ -330,8 +342,8 @@ export function sharp(item) {
 /** So much of a limb's share of his health, and it gives way: he staggers, and what that limb does is weaker until the next body. */
 export function wound(f, part, n, p) {
   if (f.stage !== "fight" || !part || part === "trunk") return; const v = (f.parts[part] ?? 0) + n; f.parts[part] = v;
-  if (v < BODIES[f.ph].health * (part === "head" ? 0.2 : 0.16) || f.mem.broken.has(part) || f.held) return;
-  f.mem.broken.add(part); f.weakArm = f.mem.broken.has("armR"); f.mode = "act"; f.move = undefined; f.landed = true; setAct(f, "stagger"); f.mem.breath = 0; sound(f, "mob.zombie.woodbreak", f.loc, 0.5, 4); gore(f, p ?? { x: f.loc.x, y: f.loc.y + 2, z: f.loc.z }, 0, 7); shake(f, f.loc, 0.25, 0.4);
+  if (v < BODIES[f.ph].health * (part === "head" ? 0.27 : 0.23) || f.mem.broken.has(part) || f.held || f.clock < (f.mem.steady ?? 0)) return;
+  f.mem.broken.add(part); f.mem.steady = f.clock + 360; f.weakArm = f.mem.broken.has("armR"); f.mode = "act"; f.move = undefined; f.landed = true; setAct(f, "stagger"); f.mem.breath = 0; sound(f, "mob.zombie.woodbreak", f.loc, 0.5, 4); gore(f, p ?? { x: f.loc.x, y: f.loc.y + 2, z: f.loc.z }, 0, 7); shake(f, f.loc, 0.25, 0.4);
 }
 const eye = (p) => { const h = p.getHeadLocation(); return [h.x, h.y, h.z]; }, look = (p) => { const v = p.getViewDirection(); return [v.x, v.y, v.z]; };
 export function onStruck(e) {
@@ -379,7 +391,7 @@ export function step(f) {
   if (spent) return change(f);
   if (p) { watch(f, p); const s = see(f, p); f.back = Math.abs(s.a) > 115 && s.d < 6 ? f.back + 1 : Math.max(0, f.back - 2); f.away = s.d > 12.5 ? f.away + 1 : 0; if (f.clock % 60 === 0) f.shots = Math.max(0, f.shots - 1); }
   if (f.coming && f.t >= 8) { const v = f.coming; f.coming = undefined; if (alive(v.p) && fair(v.p)) { f.held = { p: v.p }; harm(f, v.p, 3, undefined); } }
-  if (f.mode === "act") playMove(f, p); else if (p) { think(f, p); if (f.mode === "think") f.t++; } else { drive(f, 0, 0); if (f.act !== "idle") setAct(f, "idle"); f.t++; }
+  if (f.mode === "glide" && p) glide(f, p); else if (f.mode === "act") playMove(f, p); else if (p) { think(f, p); if (f.mode === "think") f.t++; } else { drive(f, 0, 0); if (f.act !== "idle") setAct(f, "idle"); f.t++; }
   if (f.act === "stagger" && f.mode === "act" && f.t >= act(f).n) rest(f, 26);
 }
 /** Nobody left to kill: back on the post. What was offered stays offered. */
