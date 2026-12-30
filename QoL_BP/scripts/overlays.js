@@ -11,7 +11,7 @@ export const IDLE_AFTER = 160, IDLE_REST = 600, FRAME_TICKS = 2;
 /** First frame and how many, in the order of hud_gen.py; `gap` = ticks without a picture before it. The mock test compares them with tools/overlay/frames.json. */
 export const CLIPS = { drink: [0, 67], smoke: [67, 84], breath: [151, 62] };
 export const SHOWS = [[["drink", 0]], [["smoke", 0], ["breath", 18]]];
-export const FACE_HOLD = 6, FACE_FADE = 3, FACE_REST = 60;
+export const FACE_HOLD = 6, FACE_FADE = 3, FACE_REST = 60, LEAST = 4;   // LEAST: the fall should have taken two hearts (7 blocks), his word
 
 const idle = new Map();     // player -> { show, t0 } while it plays, { until } while it rests
 /** The number of the picture of the hands to show now, -1 for none. `free` = nothing else covers his screen. */
@@ -53,7 +53,7 @@ const spared = (p) => { try { const g = String(p.getGameMode()).toLowerCase(); i
 /** What the game takes for so many blocks, without anything to soften it. */
 export const fallDamage = (blocks) => Math.max(0, Math.floor(blocks - 2.9));
 /** Was he saved? `took` = what the fall took from him, `hp` = what he had before it. He is alive. */
-export function saved(blocks, hp, took) { const raw = fallDamage(blocks); return raw >= 1 && (took <= 0 || raw > hp || (raw === hp && took < raw)); }
+export function saved(blocks, hp, took) { const raw = fallDamage(blocks); return raw >= LEAST && (took <= 0 || raw > hp || (raw === hp && took < raw)); }
 
 export function fallTick(player, tick) {
   const id = player.id, l = player.location, d = player.dimension.id; let s = falls.get(id);
