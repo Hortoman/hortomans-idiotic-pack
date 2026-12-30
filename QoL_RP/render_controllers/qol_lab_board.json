@@ -1,0 +1,212 @@
+{
+ "format_version": "1.10.0",
+ "render_controllers": {
+  "controller.render.qol_lab_board": {
+   "arrays": {
+    "textures": {
+     "Array.names": [
+      "Texture.t0",
+      "Texture.t1",
+      "Texture.t2",
+      "Texture.t3",
+      "Texture.t4",
+      "Texture.t5",
+      "Texture.t6",
+      "Texture.t7",
+      "Texture.t8",
+      "Texture.t9",
+      "Texture.t10",
+      "Texture.t11",
+      "Texture.t12",
+      "Texture.t13",
+      "Texture.t14",
+      "Texture.t15"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.names[q.property('qol:row')]"
+   ],
+   "part_visibility": [
+    {
+     "*": true
+    },
+    {
+     "f2a": "v.lab_f2 < 10 && v.lab_f2 != 1 && v.lab_f2 != 4"
+    },
+    {
+     "f2g": "v.lab_f2 < 10 && v.lab_f2 != 0 && v.lab_f2 != 1 && v.lab_f2 != 7"
+    },
+    {
+     "f2d": "v.lab_f2 < 10 && v.lab_f2 != 1 && v.lab_f2 != 4 && v.lab_f2 != 7"
+    },
+    {
+     "f2f": "v.lab_f2 < 10 && v.lab_f2 != 1 && v.lab_f2 != 2 && v.lab_f2 != 3 && v.lab_f2 != 7"
+    },
+    {
+     "f2b": "v.lab_f2 < 10 && v.lab_f2 != 5 && v.lab_f2 != 6"
+    },
+    {
+     "f2e": "v.lab_f2 < 10 && (v.lab_f2 == 0 || v.lab_f2 == 2 || v.lab_f2 == 6 || v.lab_f2 == 8)"
+    },
+    {
+     "f2c": "v.lab_f2 < 10 && v.lab_f2 != 2"
+    },
+    {
+     "f1a": "v.lab_f1 < 10 && v.lab_f1 != 1 && v.lab_f1 != 4"
+    },
+    {
+     "f1g": "v.lab_f1 < 10 && v.lab_f1 != 0 && v.lab_f1 != 1 && v.lab_f1 != 7"
+    },
+    {
+     "f1d": "v.lab_f1 < 10 && v.lab_f1 != 1 && v.lab_f1 != 4 && v.lab_f1 != 7"
+    },
+    {
+     "f1f": "v.lab_f1 < 10 && v.lab_f1 != 1 && v.lab_f1 != 2 && v.lab_f1 != 3 && v.lab_f1 != 7"
+    },
+    {
+     "f1b": "v.lab_f1 < 10 && v.lab_f1 != 5 && v.lab_f1 != 6"
+    },
+    {
+     "f1e": "v.lab_f1 < 10 && (v.lab_f1 == 0 || v.lab_f1 == 2 || v.lab_f1 == 6 || v.lab_f1 == 8)"
+    },
+    {
+     "f1c": "v.lab_f1 < 10 && v.lab_f1 != 2"
+    },
+    {
+     "f0a": "v.lab_f0 < 10 && v.lab_f0 != 1 && v.lab_f0 != 4"
+    },
+    {
+     "f0g": "v.lab_f0 < 10 && v.lab_f0 != 0 && v.lab_f0 != 1 && v.lab_f0 != 7"
+    },
+    {
+     "f0d": "v.lab_f0 < 10 && v.lab_f0 != 1 && v.lab_f0 != 4 && v.lab_f0 != 7"
+    },
+    {
+     "f0f": "v.lab_f0 < 10 && v.lab_f0 != 1 && v.lab_f0 != 2 && v.lab_f0 != 3 && v.lab_f0 != 7"
+    },
+    {
+     "f0b": "v.lab_f0 < 10 && v.lab_f0 != 5 && v.lab_f0 != 6"
+    },
+    {
+     "f0e": "v.lab_f0 < 10 && (v.lab_f0 == 0 || v.lab_f0 == 2 || v.lab_f0 == 6 || v.lab_f0 == 8)"
+    },
+    {
+     "f0c": "v.lab_f0 < 10 && v.lab_f0 != 2"
+    },
+    {
+     "w2a": "v.lab_w2 < 10 && v.lab_w2 != 1 && v.lab_w2 != 4"
+    },
+    {
+     "w2g": "v.lab_w2 < 10 && v.lab_w2 != 0 && v.lab_w2 != 1 && v.lab_w2 != 7"
+    },
+    {
+     "w2d": "v.lab_w2 < 10 && v.lab_w2 != 1 && v.lab_w2 != 4 && v.lab_w2 != 7"
+    },
+    {
+     "w2f": "v.lab_w2 < 10 && v.lab_w2 != 1 && v.lab_w2 != 2 && v.lab_w2 != 3 && v.lab_w2 != 7"
+    },
+    {
+     "w2b": "v.lab_w2 < 10 && v.lab_w2 != 5 && v.lab_w2 != 6"
+    },
+    {
+     "w2e": "v.lab_w2 < 10 && (v.lab_w2 == 0 || v.lab_w2 == 2 || v.lab_w2 == 6 || v.lab_w2 == 8)"
+    },
+    {
+     "w2c": "v.lab_w2 < 10 && v.lab_w2 != 2"
+    },
+    {
+     "w1a": "v.lab_w1 < 10 && v.lab_w1 != 1 && v.lab_w1 != 4"
+    },
+    {
+     "w1g": "v.lab_w1 < 10 && v.lab_w1 != 0 && v.lab_w1 != 1 && v.lab_w1 != 7"
+    },
+    {
+     "w1d": "v.lab_w1 < 10 && v.lab_w1 != 1 && v.lab_w1 != 4 && v.lab_w1 != 7"
+    },
+    {
+     "w1f": "v.lab_w1 < 10 && v.lab_w1 != 1 && v.lab_w1 != 2 && v.lab_w1 != 3 && v.lab_w1 != 7"
+    },
+    {
+     "w1b": "v.lab_w1 < 10 && v.lab_w1 != 5 && v.lab_w1 != 6"
+    },
+    {
+     "w1e": "v.lab_w1 < 10 && (v.lab_w1 == 0 || v.lab_w1 == 2 || v.lab_w1 == 6 || v.lab_w1 == 8)"
+    },
+    {
+     "w1c": "v.lab_w1 < 10 && v.lab_w1 != 2"
+    },
+    {
+     "w0a": "v.lab_w0 < 10 && v.lab_w0 != 1 && v.lab_w0 != 4"
+    },
+    {
+     "w0g": "v.lab_w0 < 10 && v.lab_w0 != 0 && v.lab_w0 != 1 && v.lab_w0 != 7"
+    },
+    {
+     "w0d": "v.lab_w0 < 10 && v.lab_w0 != 1 && v.lab_w0 != 4 && v.lab_w0 != 7"
+    },
+    {
+     "w0f": "v.lab_w0 < 10 && v.lab_w0 != 1 && v.lab_w0 != 2 && v.lab_w0 != 3 && v.lab_w0 != 7"
+    },
+    {
+     "w0b": "v.lab_w0 < 10 && v.lab_w0 != 5 && v.lab_w0 != 6"
+    },
+    {
+     "w0e": "v.lab_w0 < 10 && (v.lab_w0 == 0 || v.lab_w0 == 2 || v.lab_w0 == 6 || v.lab_w0 == 8)"
+    },
+    {
+     "w0c": "v.lab_w0 < 10 && v.lab_w0 != 2"
+    },
+    {
+     "s1a": "v.lab_s1 < 10 && v.lab_s1 != 1 && v.lab_s1 != 4"
+    },
+    {
+     "s1g": "v.lab_s1 < 10 && v.lab_s1 != 0 && v.lab_s1 != 1 && v.lab_s1 != 7"
+    },
+    {
+     "s1d": "v.lab_s1 < 10 && v.lab_s1 != 1 && v.lab_s1 != 4 && v.lab_s1 != 7"
+    },
+    {
+     "s1f": "v.lab_s1 < 10 && v.lab_s1 != 1 && v.lab_s1 != 2 && v.lab_s1 != 3 && v.lab_s1 != 7"
+    },
+    {
+     "s1b": "v.lab_s1 < 10 && v.lab_s1 != 5 && v.lab_s1 != 6"
+    },
+    {
+     "s1e": "v.lab_s1 < 10 && (v.lab_s1 == 0 || v.lab_s1 == 2 || v.lab_s1 == 6 || v.lab_s1 == 8)"
+    },
+    {
+     "s1c": "v.lab_s1 < 10 && v.lab_s1 != 2"
+    },
+    {
+     "s0a": "v.lab_s0 < 10 && v.lab_s0 != 1 && v.lab_s0 != 4"
+    },
+    {
+     "s0g": "v.lab_s0 < 10 && v.lab_s0 != 0 && v.lab_s0 != 1 && v.lab_s0 != 7"
+    },
+    {
+     "s0d": "v.lab_s0 < 10 && v.lab_s0 != 1 && v.lab_s0 != 4 && v.lab_s0 != 7"
+    },
+    {
+     "s0f": "v.lab_s0 < 10 && v.lab_s0 != 1 && v.lab_s0 != 2 && v.lab_s0 != 3 && v.lab_s0 != 7"
+    },
+    {
+     "s0b": "v.lab_s0 < 10 && v.lab_s0 != 5 && v.lab_s0 != 6"
+    },
+    {
+     "s0e": "v.lab_s0 < 10 && (v.lab_s0 == 0 || v.lab_s0 == 2 || v.lab_s0 == 6 || v.lab_s0 == 8)"
+    },
+    {
+     "s0c": "v.lab_s0 < 10 && v.lab_s0 != 2"
+    }
+   ],
+   "ignore_lighting": true
+  }
+ }
+}

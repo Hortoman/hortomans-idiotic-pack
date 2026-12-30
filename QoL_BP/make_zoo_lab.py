@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""The zoo's performance hall (scripts/zoo_lab.js): the post's block and `qol:lab_board`, one row of the board that counts the frames of whoever looks at it.
+Scripts cannot read the frame rate, but the client works out an entity's variables on every frame it draws: the row adds up query.delta_time while the script
+says "measuring" (qol:go 1), keeps the answer after (2) or shows it live (3). So each player reads the figures of their own device. Run from QoL_BP."""
+import json, os
+from PIL import Image, ImageDraw
+import make_t34 as posts
+H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")
+def wj(p, d):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w") as f: json.dump(d, f, indent=1)
+
+# qol:row picks the painted name; scripts/zoo_lab.js uses the same order (LABELS there, checked by tests/lab_test.mjs)
+LABELS = ["NOW", "EMPTY HALL", "MAP OFF", "10 COWS", "10 DIPROTODON", "10 MEGAFAUNA", "10 THERIZINO", "10 BIG ANTS", "30 MIXED", "EMPTY AGAIN", "",
+          "5 OF THEM", "10 OF THEM", "20 OF THEM", "30 OF THEM", "40 OF THEM"]
+HEAD = LABELS.index("")
+HEADS = [("FPS", 9), ("WORST", 35), ("SECS", 67)]          # where each heading starts on its strip, in pixels
+W, TW, TH = 93, 128, 32                                    # a row's width in 1/16 block; the texture
+
+# ---- seven-segment digits: which digits light each bar
+LIT = {"a": "02356789", "b": "01234789", "c": "013456789", "d": "0235689", "e": "0268", "f": "045689", "g": "2345689"}
+BAR = {"a": (0, 6, 3.6, 0.9), "g": (0, 3.05, 3.6, 0.9), "d": (0, 0.1, 3.6, 0.9), "f": (0, 3.6, 0.9, 3.2), "b": (2.7, 3.6, 0.9, 3.2), "e": (0, 0.3, 0.9, 3.2), "c": (2.7, 0.3, 0.9, 3.2)}
+PLACES = [("f2", 48), ("f1", 52.8), ("f0", 57.6), ("w2", 66), ("w1", 70.8), ("w0", 75.6), ("s1", 84), ("s0", 88.8)]
+PATCH = [1, 25]
+
+def both(x, y, w, h, uv, size):
+    """A flat piece readable from the front (-z) and from behind; x counts from the reader's left."""
+    x0 = round(x - W / 2, 3)
+    return [{"origin": [x0, y, -0.6], "size": [w, h, 0], "uv": {"north": {"uv": uv, "uv_size": size}}},
+            {"origin": [round(-x0 - w, 3), y, 0.6], "size": [w, h, 0], "uv": {"south": {"uv": uv, "uv_size": size}}}]
+
+def geometry():
+    bones = [{"name": "text", "pivot": [0, 0, 0], "cubes": both(0, 1, 50.4, 4.8, [0, 0], [84, 8]) + both(48, 1, 46, 4, [0, 9], [92, 8])}]
+    for name, x in PLACES:
+        for bar, (bx, by, bw, bh) in BAR.items():
+            bones.append({"name": f"{name}{bar}", "parent": "text", "pivot": [0, 0, 0], "cubes": both(x + bx, by + 0.3, bw, bh, PATCH, [2, 2])})
+    return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.qol_lab_board", "texture_width": TW, "texture_height": TH,
+        "visible_bounds_width": 8, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.3, 0]}, "bones": bones}]}
+
+def shown(name, bar):
+    v, on = f"v.lab_{name}", LIT[bar]
+    off = [d for d in "0123456789" if d not in on]
+    return f"{v} < 10 && " + (" && ".join(f"{v} != {d}" for d in off) if len(off) < len(on) else "(" + " || ".join(f"{v} == {d}" for d in on) + ")")
+
+def digits(var, places):
+    """The digits of a whole number, zeros in front left dark (10 = nothing lit)."""
+    out = []
+    for i, name in enumerate(places):
+        ten = 10 ** (len(places) - 1 - i)
+        out.append(f"v.lab_{name} = v.lab_go == 0{f' || {var} < {ten}' if ten > 1 else ''} ? 10 : math.mod(math.floor({var} / {ten}), 10);")
+    return out
+
+FRAME = ["v.lab_go = q.property('qol:go');", "v.lab_d = q.delta_time > 0 && q.delta_time < 2 ? q.delta_time : 0;",
+         "v.lab_n = v.lab_go == 1 ? v.lab_n + (v.lab_d > 0 ? 1 : 0) : (v.lab_go == 2 ? v.lab_n : 0);",
+         "v.lab_t = v.lab_go == 1 ? v.lab_t + v.lab_d : (v.lab_go == 2 ? v.lab_t : 0);",
+         "v.lab_top = v.lab_go == 1 ? math.max(v.lab_top, v.lab_d) : (v.lab_go == 2 ? v.lab_top : (v.lab_go == 3 ? math.max(v.lab_d, v.lab_top * 0.99) : 0));",
+         "v.lab_ease = v.lab_ease + (v.lab_d > 0 ? (v.lab_d - v.lab_ease) * 0.04 : 0);",
+         "v.lab_fps = math.min(999, math.round(v.lab_go == 3 ? 1 / math.max(v.lab_ease, 0.001) : v.lab_n / math.max(v.lab_t, 0.001)));",
+         "v.lab_worst = math.min(999, math.round(v.lab_top * 1000));", "v.lab_secs = math.min(99, math.round(v.lab_t));",
+         *digits("v.lab_fps", ["f2", "f1", "f0"]), *digits("v.lab_worst", ["w2", "w1", "w0"]),
+         *[d.replace("v.lab_go == 0", "(v.lab_go == 0 || v.lab_go == 3)") for d in digits("v.lab_secs", ["s1", "s0"])]]
+START = [f"v.lab_{k} = 0;" for k in ("n", "t", "top")] + ["v.lab_ease = 0.0166;", "v.lab_go = 0;"] + [f"v.lab_{name} = 10;" for name, _ in PLACES]
+
+def board():
+    prop = lambda top: {"type": "int", "range": [0, top], "default": 0, "client_sync": True}
+    wj(f"{H}/entities/lab_board.json", {"format_version": "1.21.0", "minecraft:entity": {
+        "description": {"identifier": "qol:lab_board", "is_spawnable": False, "is_summonable": True, "is_experimental": False, "properties": {"qol:row": prop(len(LABELS) - 1), "qol:go": prop(3)}},
+        "components": {"minecraft:type_family": {"family": ["qol_board"]}, "minecraft:collision_box": {"width": 0.01, "height": 0.01}, "minecraft:physics": {"has_gravity": False, "has_collision": False},
+            "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False}, "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": False}]}, "minecraft:persistent": {}}}})
+    wj(f"{RP}/models/entity/qol_lab_board.geo.json", geometry())
+    wj(f"{RP}/render_controllers/qol_lab_board.json", {"format_version": "1.10.0", "render_controllers": {"controller.render.qol_lab_board": {
+        "arrays": {"textures": {"Array.names": [f"Texture.t{i}" for i in range(len(LABELS))]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}],
+        "textures": ["Array.names[q.property('qol:row')]"], "part_visibility": [{"*": True}, *[{f"{n}{b}": shown(n, b)} for n, _ in PLACES for b in BAR]], "ignore_lighting": True}}})
+    wj(f"{RP}/entity/lab_board.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": "qol:lab_board",
+        "materials": {"default": "entity_alphatest"}, "textures": {f"t{i}": f"textures/entity/lab_board/{i}" for i in range(len(LABELS))}, "geometry": {"default": "geometry.qol_lab_board"},
+        "scripts": {"initialize": START, "pre_animation": FRAME}, "render_controllers": ["controller.render.qol_lab_board"]}}})
+    os.makedirs(f"{RP}/textures/entity/lab_board", exist_ok=True)
+    for i, name in enumerate(LABELS): paint(name).save(f"{RP}/textures/entity/lab_board/{i}.png")
+
+FONT = {"A": "01110 10001 10001 11111 10001 10001 10001", "B": "11110 10001 10001 11110 10001 10001 11110", "C": "01111 10000 10000 10000 10000 10000 01111",
+        "D": "11110 10001 10001 10001 10001 10001 11110", "E": "11111 10000 10000 11110 10000 10000 11111", "F": "11111 10000 10000 11110 10000 10000 10000",
+        "G": "01111 10000 10000 10011 10001 10001 01111", "H": "10001 10001 10001 11111 10001 10001 10001", "I": "01110 00100 00100 00100 00100 00100 01110",
+        "L": "10000 10000 10000 10000 10000 10000 11111", "M": "10001 11011 10101 10101 10001 10001 10001", "N": "10001 11001 10101 10011 10001 10001 10001",
+        "O": "01110 10001 10001 10001 10001 10001 01110", "P": "11110 10001 10001 11110 10000 10000 10000", "R": "11110 10001 10001 11110 10100 10010 10001",
+        "S": "01111 10000 10000 01110 00001 00001 11110", "T": "11111 00100 00100 00100 00100 00100 00100", "U": "10001 10001 10001 10001 10001 10001 01110",
+        "W": "10001 10001 10001 10101 10101 11011 10001", "X": "10001 10001 01010 00100 01010 10001 10001", "Y": "10001 10001 01010 00100 00100 00100 00100",
+        "Z": "11111 00001 00010 00100 01000 10000 11111", "0": "01110 10001 10011 10101 11001 10001 01110", "1": "00100 01100 00100 00100 00100 00100 01110",
+        "2": "01110 10001 00001 00110 01000 10000 11111", "3": "11110 00001 00001 01110 00001 00001 11110", "4": "10010 10010 10010 11111 00010 00010 00010",
+        "5": "11111 10000 11110 00001 00001 10001 01110"}
+def write(im, x, y, text, rgb):
+    for n, letter in enumerate(text):
+        for py, line in enumerate(FONT.get(letter, "").split()):
+            for px, bit in enumerate(line):
+                if bit == "1": im.putpixel((x + n * 6 + px, y + py), rgb + (255,))
+
+def paint(name):
+    im = Image.new("RGBA", (TW, TH), (0, 0, 0, 0))
+    write(im, 0, 0, name, (120, 230, 255) if name == "NOW" else (240, 240, 232))
+    if not name:
+        write(im, 0, 0, "TEST", (150, 156, 166))
+        for text, x in HEADS: write(im, x, 9, text, (150, 156, 166))
+    ImageDraw.Draw(im).rectangle([0, 24, 3, 27], fill=(120, 230, 255, 255) if name == "NOW" else (255, 196, 48, 255))
+    return im
+
+def gauge():
+    """The post: a round dial on a stand, its needle in the red."""
+    cube = posts.cube
+    c = [cube(-5, 0, -3, 10, 1, 6, "dark"), cube(-1, 1, -1, 2, 3, 2, "steel")]
+    for y, half in ((4, 4), (5, 6), (7, 7), (9, 7), (11, 6), (13, 4)):
+        c.append(cube(-half, y, -2, half * 2, 1 if y in (4, 13) else 2, 4, "dark"))
+    c += [cube(-5, 6, -2.3, 10, 6, 0.3, "white"), cube(-4, 12, -2.3, 8, 1, 0.3, "white")]
+    c += [cube(x, y, -2.5, 1.4, 1.4, 0.2, k) for x, y, k in ((-4.6, 7, "green"), (-3.8, 9.6, "green"), (-1.6, 11.2, "gold"), (0.8, 11.2, "gold"), (2.6, 9.6, "red"), (3.4, 7, "red"))]
+    return c + [cube(0, 7, -2.7, 1, 1, 0.2, "dark"), cube(0.7, 7.8, -2.7, 1, 1, 0.2, "red"), cube(1.5, 8.6, -2.7, 1, 1, 0.2, "red"), cube(-0.7, 6.3, -2.8, 1.4, 1.4, 0.3, "dark")]
+
+def main():
+    board(); posts.block("qol_lab_post", gauge(), "#2c2e36")
+    names = {"tile.qol:lab_post.name": "Performance Post", "entity.qol:lab_board.name": "Performance Board"}
+    p = f"{RP}/texts/en_US.lang"; rows = [l for l in open(p, encoding="utf-8").read().split("\n") if l.split("=")[0] not in names and l.strip()]
+    with open(p, "w", encoding="utf-8") as f: f.write("\n".join(rows + [f"{k}={v}" for k, v in names.items()]) + "\n")
+    print("lab made:", len(LABELS), "names,", len(PLACES) * len(BAR), "bars a row")
+
+if __name__ == "__main__":
+    main()

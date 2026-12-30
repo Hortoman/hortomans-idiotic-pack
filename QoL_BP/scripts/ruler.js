@@ -5,20 +5,21 @@ import { system } from "@minecraft/server";
 const WINDOW = 600;                       // ticks, 30 s: the figures cover the last 30 to 60 s
 const SLOW = 10, OVER = 50;               // ms: a tick worth a look; a tick that makes the world late
 const fresh = () => ({ sum: new Map(), ticks: [], began: Date.now(), first: system.currentTick ?? 0 });
-let now, old, tick = -1, spent = 0;
+let now, old, tick = -1, spent = 0, shot = null;
 
-export function rulerReset() { now = old = undefined; tick = -1; spent = 0; }
+export function rulerReset() { now = old = undefined; tick = -1; spent = 0; shot = null; }
 
 export function add(name, ms) {
   const t = system.currentTick ?? 0;
   now ??= fresh();
   if (t !== tick) {
-    if (tick >= 0) now.ticks.push(spent);
+    if (tick >= 0) { now.ticks.push(spent); if (shot && tick > shot.first) shot.ticks.push(spent); }
     if (t - now.first >= WINDOW) { old = { ...now, ended: Date.now(), last: t }; now = fresh(); }
     tick = t; spent = 0;
   }
   spent += ms;
   now.sum.set(name, (now.sum.get(name) ?? 0) + ms);
+  if (shot && t > shot.first) shot.sum.set(name, (shot.sum.get(name) ?? 0) + ms);
 }
 
 // Wraps a function given to runInterval.
@@ -31,8 +32,13 @@ export function laps() {
 }
 
 const round = (v) => Math.round(v * 100) / 100;
-export function rulerSummary() {
-  const both = [old, now].filter(Boolean), ticks = both.flatMap((w) => w.ticks), n = ticks.length;
+// One stretch on its own, for a test: rulerStart(), and rulerStop() gives the same figures for what ran in between.
+export function rulerStart() { shot = fresh(); }
+export function rulerStop() { const s = shot; shot = null; return figures(s ? [s] : []); }
+
+export const rulerSummary = () => figures([old, now].filter(Boolean));
+function figures(both) {
+  const ticks = both.flatMap((w) => w.ticks), n = ticks.length;
   if (!n) return { avgMs: 0, p95Ms: 0, maxMs: 0, slow: 0, over: 0, tps: 0, ticks: 0, top: [] };
   const sorted = [...ticks].sort((a, b) => a - b), sum = new Map();
   for (const w of both) for (const [k, v] of w.sum) sum.set(k, (sum.get(k) ?? 0) + v);

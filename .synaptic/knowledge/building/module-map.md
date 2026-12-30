@@ -98,7 +98,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | whistle.js | mount whistles: who owns which mount, calling near and far |
 | spawns.js | world-level Overworld spawn controller (`qol:spawns`), density/family filters, safety guards, capped ambient spawner, vanilla counter & cleanup |
 | diag_qr.js | QR encoder for the diagnostics (byte mode, level L, V3-V10), drawn with two solid tiles of glyph_E2.png; payloads cut at 220 bytes |
-| ruler.js | times every script loop for `/qol:diag`: average, p95 and worst tick, world ticks a second, the five dearest parts. Wrap a new `system.runInterval` with `timed("<module>", fn)`; in the main loop add a `lap("<name>")` after the call |
+| ruler.js | times every script loop for `/qol:diag`: average, p95 and worst tick, world ticks a second, the five dearest parts. Wrap a new `system.runInterval` with `timed("<module>", fn)`; in the main loop add a `lap("<name>")` after the call. `rulerStart()` and `rulerStop()` time one stretch on its own |
 | pack_diag.js | pack-wide Android-first diagnostics (QR 1/2 & 2/2, Live HUD strip via `registerDiagHud`, Record Bug Clip, 2-page Screenshot Cards, Content Log JSON, PC-only copy modal, test spawn roll) |
 | growth.js | gives animals from before 2.37.0 their grown-up parts, so they breed |
 | ddui_probe.js | runtime `@minecraft/server-ui` capability probe (detects `2.0.0` vs DDUI `2.1–2.5+` `CustomForm`/`MessageBox`/`Observable*`/`image`/`multiButtonRow`) |
@@ -113,6 +113,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | radio_data.js | the songs of the two stations (empty until they arrive) |
 | zoo_pick.js | the pictured pick list of the race and arena posts |
 | zoo_catalog.js | museum: who shares an exhibit and each one's biome (hall, family and order are in tools/roster.json) |
+| zoo_lab.js | the zoo's performance hall: post menu, the test that runs by itself (`stepsOf`), the board of rows `qol:lab_board` (made by `make_zoo_lab.py`), results and their QR; place and size: `LAB` in zoo_land.js. See [measuring performance](performance.md) |
 | zoo_race.js | the zoo race track: race post menu, animals moved along their lanes by script, your own lap time (lap line and track box: `TRACK` in zoo_land.js) |
 | zoo_terrain.js | the four lands round the zoo island: copies chunks from Overworld, Nether, End, builds Mars |
 | zoo_data.js | written by `make_zoo.py`: what the zoo shows |

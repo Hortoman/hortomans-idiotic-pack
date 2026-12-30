@@ -10,11 +10,12 @@ import { idiotScore } from "./idiot.js";
 import { getSpawnCfg, spawnStats, nearbyEcosystem, countVanillaAnimals, tryAmbientSpawn, SPAWN_RATES } from "./spawns.js";
 import { getLastDiag, showActions, showWithRetry } from "./zoo_diag.js";
 import { qrPayload, qrText } from "./diag_qr.js";
-import { loadedMobs, rulerSummary } from "./ruler.js";
+import { loadedMobs, rulerReset, rulerSummary } from "./ruler.js";
+import { device, deviceLine, labLines, labQrPayload, lastTest, testFromAnywhere } from "./zoo_lab.js";
 import { getRecentWarnings, warnOnce } from "./util.js";
 import { probeUiCaps } from "./ddui_probe.js";
 
-export const PACK_VERSION = "2.70.3";
+export const PACK_VERSION = "2.70.100";
 const MAX_JSON = 3800;
 const HUD_LINE_TICKS = 10;
 const SHAPE_LABELS = ["Round", "Hex", "Square"];
@@ -269,14 +270,14 @@ export function formatDiagHudLine(player) {
   if (tick - last.tick < HUD_LINE_TICKS) return last.line;
   const cfg = getCfg(player);
   const live = getHudDiag(player.id);
-  const perf = live.perf;
+  const perf = live.perf, loops = rulerSummary();
   const warns = getRecentWarnings();
   const tag = warns.length ? ` ${warns.at(-1)[0].replace(/\u00a7/g, "").slice(0, 14)}` : "";
   const view = !cfg.minimap && !cfg.giantMap ? "Off" : live.projection ?? "?";
   last.tick = tick;
   last.line =
     `§b[DIAG] §f${PACK_VERSION.split(".").slice(0, 2).join(".")} §e${perf.avgMs}/${perf.p95Ms}ms ${perf.pace}t §7${view}/${live.engine} ${cfg.mapZoom ?? 1}x\n` +
-    `§fptr=${cfg.mapPointer ?? 2} btn=${bit(cfg.hudButton !== false)} jade=${bit(cfg.jadeHud !== false)} sp=${bit(getSpawnCfg().enabled)} zoo=${zooWord(getLastDiag())} §cW=${warns.length}${tag}`;
+    `§fscripts=§e${loops.avgMs}/${loops.maxMs}ms §fworld=§e${loops.tps} §fzoo=${zooWord(getLastDiag())} §cW=${warns.length}${tag}`;
   return last.line;
 }
 
@@ -327,6 +328,33 @@ function openPackCard(player, reopen, page = 0) {
   ], reopen);
 }
 
+// Everything about speed on one page, and the test that measures it.
+export function formatPerformancePage(player) {
+  const d = collectPackDiag(player), p = d.hud.perf;
+  return [
+    ...loopLines(d),
+    `§fMap: §eavg=${p.avgMs} p95=${p.p95Ms} max=${p.maxMs}ms §fevery ${p.pace} ticks (inside the loops above)`,
+    deviceLine(device(player)),
+    "§fScripts are only part of it: drawing and the animals' own minds are not in these figures. The test hall counts real frames.",
+    ...labLines(player),
+  ].join("\n");
+}
+
+function openPerformance(player, reopen, onClose) {
+  const again = () => openPerformance(player, reopen, onClose), go = (fn) => () => { system.runTimeout(fn, 1); return true; };
+  showActions(player, "pack-diag-perf", "Performance", formatPerformancePage(player), [
+    ["§f§lRun the Performance Test§r\n§7Takes you to the zoo's test hall, 2 minutes", "probe", () => {
+      setMenuOpen(player.id, false);                       // no form follows: the HUD must be back for the test
+      onClose?.(); testFromAnywhere(player);
+      return true;
+    }],
+    ...(lastTest(player) ? [["§f§lQR Code of the Last Test", "diag", go(() => showActions(player, "pack-diag-lab-qr", "§q§x§rPerformance Test QR", qrText(labQrPayload(player, PACK_VERSION)), [["§f§lBack", "back"]], again))]] : []),
+    ["§f§lCount From Now§r\n§7Forgets the figures of the last minute", "diag", () => { rulerReset(); return go(again)(); }],
+    [`§f§lLive HUD: ${onOff(isDiagHudOn(player.id))}`, "probe", () => { toggleDiagHud(player); return go(again)(); }],
+    ["§f§lBack", "back"],
+  ], reopen);
+}
+
 function openCopyJsonModal(player, reopen) {
   const f = new ModalFormData().title("Pack Diagnostic JSON");
   if (typeof f.header === "function") f.header("Copy Full Pack JSON (PC / Keyboard)");
@@ -355,6 +383,7 @@ export function showPackDiagnostics(player, onBack, runProbeFn, onClose) {
     .button("§f§lRun 5s Zoo Probe§r\n§7Tests dimension, tickingarea & chunk load", "textures/ui/menu/probe")
     .button("§f§lLog JSON to Content Log§r\n§7Writes one [QOL_DIAG_JSON] line", "textures/ui/menu/json")
     .button("§f§lCopy JSON (PC Keyboard Only)§r\n§7Text field for Ctrl+A / Ctrl+C", "textures/ui/menu/json")
+    .button("§f§lPerformance§r\n§7Scripts, device, and the test hall in the zoo", "textures/ui/menu/probe")
     .button("§f§lBack", "textures/ui/menu/back");
 
   showWithRetry(player, f, (res) => {
@@ -376,6 +405,7 @@ export function showPackDiagnostics(player, onBack, runProbeFn, onClose) {
       else { try { player.sendMessage("§7Probe unavailable."); } catch {} system.runTimeout(reopen, 1); }
     } else if (res.selection === 6) logRow(player, reopen)[2]();
     else if (res.selection === 7) openCopyJsonModal(player, reopen);
+    else if (res.selection === 8) openPerformance(player, reopen, onClose);
     else onBack?.();
   }, (e) => {
     warnOnce("pack-diag-ui", e);

@@ -174,7 +174,7 @@ UTIL.warnOnce("diag-§ctest-warning", new Error("boom"));
   pl.dimension.getEntities = (...a) => { reads.n++; return real?.apply(pl.dimension, a) ?? []; };
   const line = PD.formatDiagHudLine(pl);
   pl.dimension.getEntities = real;
-  ok(line.split("\n").length === 2 && /^\[DIAG\] \d+\.\d+ [\d.]+\/\d+ms \dt \S+\/\S+ \dx\nptr=\d btn=\d jade=\d sp=\d zoo=(OK|FAIL|NONE) W=\d+ \S+$/.test(plain(line)), `strip has 2 compact lines (${plain(line).replace("\n", " | ")})`);
+  ok(line.split("\n").length === 2 && /^\[DIAG\] \d+\.\d+ [\d.]+\/\d+ms \dt \S+\/\S+ \dx\nscripts=[\d.]+\/\d+ms world=[\d.]+ zoo=(OK|FAIL|NONE) W=\d+ \S+$/.test(plain(line)), `strip has 2 compact lines (${plain(line).replace("\n", " | ")})`);
   ok(reads.n === 0, "strip runs no entity query");
   ok(!/§.§./.test(line), "strip never forms a two-code subtitle command");
   const on = draw(pl), foreign = draw(other);
@@ -182,11 +182,12 @@ UTIL.warnOnce("diag-§ctest-warning", new Error("boom"));
   ok(!foreign.s.includes("[DIAG]"), "other players do not see it");
   const seenTick = system.currentTick;
   const cached = PD.formatDiagHudLine(pl);
-  CFG.getCfg(pl).mapPointer = 0;
+  CFG.getCfg(pl).mapZoom = 3;
   system.currentTick = seenTick + 5;
   const soon = PD.formatDiagHudLine(pl);
   system.currentTick = seenTick + 40;
-  ok(soon === cached && PD.formatDiagHudLine(pl).includes("ptr=0"), "strip refreshes at most every 10 ticks");
+  ok(soon === cached && PD.formatDiagHudLine(pl).includes(" 3x"), "strip refreshes at most every 10 ticks");
+  CFG.getCfg(pl).mapZoom = 1;
   CFG.getCfg(pl).minimap = false;
   const bare = draw(pl);
   ok(bare.t === "qolmapOFF" && bare.s.startsWith("qolbarTR0§b[DIAG]") && bare.s.includes("Off/"), "strip shows without the map");
@@ -208,7 +209,7 @@ const run = async (fn, ...answers) => {
   let backs = 0;
   const open = () => PD.showPackDiagnostics(pl, () => { backs++; });
   let s = await run(open);
-  ok(s[0].buttons.map((b) => plain(b).split("\n")[0]).join("|") === "Diagnostic QR Code|Live HUD Diag: OFF|Record Bug Clip (HUD + Chat)|Screenshot Cards (Page 1 & 2)|Test Overworld Spawn Roll|Run 5s Zoo Probe|Log JSON to Content Log|Copy JSON (PC Keyboard Only)|Back" && backs === 1, "pack menu leads with phone actions, PC copy last");
+  ok(s[0].buttons.map((b) => plain(b).split("\n")[0]).join("|") === "Diagnostic QR Code|Live HUD Diag: OFF|Record Bug Clip (HUD + Chat)|Screenshot Cards (Page 1 & 2)|Test Overworld Spawn Roll|Run 5s Zoo Probe|Log JSON to Content Log|Copy JSON (PC Keyboard Only)|Performance|Back" && backs === 1, "pack menu leads with phone actions, PC copy last");
 
   s = await run(open, pick("Diagnostic QR"), pick("Next QR"), pick("Prev QR"), pick("Live HUD: OFF"), pick("Screenshot Card"), pick("Next Page"), pick("QR Code"), pick("Back"));
   const titles = s.map((f) => f.title);
@@ -227,6 +228,15 @@ const run = async (fn, ...answers) => {
 
   await run(open, pick("Copy JSON"));
   ok(JSON.parse(globalThis.__modals[0].controls.find((c) => c[0] === "text")[3].defaultValue).pack === PD.PACK_VERSION, "PC copy box holds the full JSON");
+}
+
+{
+  let s = await run(() => MENU.openDiagMenu(pl), pick("Performance"), pick("Count From Now"), pick("Live HUD"), pick("Back"));
+  ok(s.map((f) => f.title).join("|") === "Pack Diagnostics|Performance|Performance|Performance|Pack Diagnostics" && /Script loops:/.test(s[1].body) && /Device:/.test(s[1].body) && /No performance test yet/.test(s[1].body) && !/§[078]/.test(s[1].body), "the performance page: loops, device and test, in bright colours");
+  ok(PD.isDiagHudOn(pl.id), "its Live HUD button works"); PD.setDiagHud(pl.id, false);
+  pl.msgs.length = 0;
+  s = await run(() => MENU.openDiagMenu(pl), pick("Performance"), pick("Run the Performance Test"));
+  ok(s.length === 2 && draw(pl) && draw(pl).t.startsWith("qolmapTR"), "starting the test leaves no form open and brings the HUD back");
 }
 
 // 7. Record Bug Clip, from /qol:diag and from inside the Control Center

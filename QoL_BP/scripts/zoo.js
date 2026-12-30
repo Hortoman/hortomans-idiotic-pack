@@ -6,13 +6,13 @@ import { world, system, ItemStack } from "@minecraft/server";
 import { ZOO } from "./zoo_data.js";
 import { warnOnce } from "./util.js";
 import { MOUNTS, tame as tameMount } from "./mounts.js";
-import { FLOOR, WINGS, CHESTS, HALF, plan as layout, land, design, nameplate } from "./zoo_land.js";
+import { FLOOR, WINGS, CHESTS, HALF, LAB, plan as layout, land, design, nameplate } from "./zoo_land.js";
 import { terrainTick, forget } from "./zoo_terrain.js";
 import { startDiag, markStage, recordErr, finishDiag, getLastDiag } from "./zoo_diag.js";
 
 export const ZOO_ID = "qol:zoo";
 export { FLOOR, design };
-const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 12;
+const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 13;
 const TILE = 64, OFFSET = -32, CLEAR_TOP = FLOOR + 45, WAIT_Y = FLOOR + 55, MAX_FILL = 32768, SKY = 319, DEEP = -64, HELD = 144;
 const LOAD_MAX_TRIES = 120, STREAM_MAX_TRIES = 60;
 const tagOf = (e) => e.tag ?? "qolzoo_" + e.id.split(":")[1] + (e.stage ? "_" + e.stage : "");
@@ -390,7 +390,11 @@ const cmdResult = (dim, c, stage = "cmd") => {
   }
 };
 const cmd = (dim, c) => cmdResult(dim, c, "zoo-command");
-const SPOTS = { hall: { x: 0.5, y: FLOOR + 1, z: 0.5 }, yard: { x: 29.5, y: FLOOR + 1, z: 29.5 } };
+const SPOTS = { hall: { x: 0.5, y: FLOOR + 1, z: 0.5 }, yard: { x: 29.5, y: FLOOR + 1, z: 29.5 }, lab: LAB.stand };
+function goTo(player, dim, where) {
+  if (where === "lab" && zooPendingCount()) { say(player, "§7The performance hall is still being built: please wait here."); where = "hall"; }
+  player.teleport(SPOTS[where], where === "lab" ? { dimension: dim, rotation: { x: -6, y: 0 } } : { dimension: dim });
+}
 const unload = (dim) => {
   for (const name of [...mgrAreas]) {
     try { world.tickingAreaManager?.removeTickingArea?.(name); } catch {}
@@ -491,7 +495,7 @@ export function zooEnter(player, where = "hall", rebuild = false) {
   if (busy.has(player.id)) return false;
   if (building) { say(player, "§7The zoo is being built, try again in a moment (or Menu > Zoo > Cancel Stuck Build)."); return false; }
   const p = plan(), sig = signature(), fresh = rebuild || world.getDynamicProperty(BUILT_KEY) !== sig;
-  if (!fresh && player.dimension.id === ZOO_ID) { player.teleport(SPOTS[where], { dimension: dim }); return true; }
+  if (!fresh && player.dimension.id === ZOO_ID) { goTo(player, dim, where); return true; }
   busy.add(player.id);
   startDiag(player, dim, { stage: fresh ? "enter-build" : "enter-open" });
   // remember the way back, once, before the first step inside
@@ -515,7 +519,7 @@ export function zooEnter(player, where = "hall", rebuild = false) {
     try {
       markStage("arrive");
       stock(dim);
-      player.teleport(SPOTS[where], { dimension: dim });
+      goTo(player, dim, where);
       system.runTimeout(() => {
         try { tend(dim, p, [SPOTS[where]]); } catch (e) { warnOnce("zoo-populate", e); recordErr("populate", e); }
         busy.delete(player.id);

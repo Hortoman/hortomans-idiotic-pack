@@ -1,0 +1,71 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "qol:lab_board",
+   "materials": {
+    "default": "entity_alphatest"
+   },
+   "textures": {
+    "t0": "textures/entity/lab_board/0",
+    "t1": "textures/entity/lab_board/1",
+    "t2": "textures/entity/lab_board/2",
+    "t3": "textures/entity/lab_board/3",
+    "t4": "textures/entity/lab_board/4",
+    "t5": "textures/entity/lab_board/5",
+    "t6": "textures/entity/lab_board/6",
+    "t7": "textures/entity/lab_board/7",
+    "t8": "textures/entity/lab_board/8",
+    "t9": "textures/entity/lab_board/9",
+    "t10": "textures/entity/lab_board/10",
+    "t11": "textures/entity/lab_board/11",
+    "t12": "textures/entity/lab_board/12",
+    "t13": "textures/entity/lab_board/13",
+    "t14": "textures/entity/lab_board/14",
+    "t15": "textures/entity/lab_board/15"
+   },
+   "geometry": {
+    "default": "geometry.qol_lab_board"
+   },
+   "scripts": {
+    "initialize": [
+     "v.lab_n = 0;",
+     "v.lab_t = 0;",
+     "v.lab_top = 0;",
+     "v.lab_ease = 0.0166;",
+     "v.lab_go = 0;",
+     "v.lab_f2 = 10;",
+     "v.lab_f1 = 10;",
+     "v.lab_f0 = 10;",
+     "v.lab_w2 = 10;",
+     "v.lab_w1 = 10;",
+     "v.lab_w0 = 10;",
+     "v.lab_s1 = 10;",
+     "v.lab_s0 = 10;"
+    ],
+    "pre_animation": [
+     "v.lab_go = q.property('qol:go');",
+     "v.lab_d = q.delta_time > 0 && q.delta_time < 2 ? q.delta_time : 0;",
+     "v.lab_n = v.lab_go == 1 ? v.lab_n + (v.lab_d > 0 ? 1 : 0) : (v.lab_go == 2 ? v.lab_n : 0);",
+     "v.lab_t = v.lab_go == 1 ? v.lab_t + v.lab_d : (v.lab_go == 2 ? v.lab_t : 0);",
+     "v.lab_top = v.lab_go == 1 ? math.max(v.lab_top, v.lab_d) : (v.lab_go == 2 ? v.lab_top : (v.lab_go == 3 ? math.max(v.lab_d, v.lab_top * 0.99) : 0));",
+     "v.lab_ease = v.lab_ease + (v.lab_d > 0 ? (v.lab_d - v.lab_ease) * 0.04 : 0);",
+     "v.lab_fps = math.min(999, math.round(v.lab_go == 3 ? 1 / math.max(v.lab_ease, 0.001) : v.lab_n / math.max(v.lab_t, 0.001)));",
+     "v.lab_worst = math.min(999, math.round(v.lab_top * 1000));",
+     "v.lab_secs = math.min(99, math.round(v.lab_t));",
+     "v.lab_f2 = v.lab_go == 0 || v.lab_fps < 100 ? 10 : math.mod(math.floor(v.lab_fps / 100), 10);",
+     "v.lab_f1 = v.lab_go == 0 || v.lab_fps < 10 ? 10 : math.mod(math.floor(v.lab_fps / 10), 10);",
+     "v.lab_f0 = v.lab_go == 0 ? 10 : math.mod(math.floor(v.lab_fps / 1), 10);",
+     "v.lab_w2 = v.lab_go == 0 || v.lab_worst < 100 ? 10 : math.mod(math.floor(v.lab_worst / 100), 10);",
+     "v.lab_w1 = v.lab_go == 0 || v.lab_worst < 10 ? 10 : math.mod(math.floor(v.lab_worst / 10), 10);",
+     "v.lab_w0 = v.lab_go == 0 ? 10 : math.mod(math.floor(v.lab_worst / 1), 10);",
+     "v.lab_s1 = (v.lab_go == 0 || v.lab_go == 3) || v.lab_secs < 10 ? 10 : math.mod(math.floor(v.lab_secs / 10), 10);",
+     "v.lab_s0 = (v.lab_go == 0 || v.lab_go == 3) ? 10 : math.mod(math.floor(v.lab_secs / 1), 10);"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.qol_lab_board"
+   ]
+  }
+ }
+}

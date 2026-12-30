@@ -15,6 +15,8 @@ const F = FLOOR;
 export const WINGS = ["east", "west", "north", "south"];
 export const TRACK = { x0: 34, x1: 122, z0: 34, z1: 80, wide: 6, line: 50, hurdles: [54, 68, 82, 96, 110] };   // the race track (zoo_race.js)
 export const COURT = { x0: 64, x1: 92, z0: 49, z1: 63 };   // the fighting court inside the race track (zoo_arena.js)
+export const LAB = { x0: 97, x1: 123, z0: 85, z1: 121, high: 10, board: 99, front: 101, stand: { x: 110.5, y: F + 1, z: 88.5 }, post: { x: 107, y: F + 1, z: 90 },
+  pen: { x0: 99, x1: 121, z0: 103, z1: 118 } };   // the performance hall beside the platforms (zoo_lab.js): stand at the north end and look south
 export const HALF = 128;                         // the central square is -HALF .. HALF - 1 both ways
 export const CORRIDOR = 28;                      // half width reserved for a wing
 export const DOME = { half: 20, high: 10, cap: 6 };     // the roof: half width, rise above the walls, how far the porch reaches
@@ -463,6 +465,21 @@ export function grounds() {
   box(68, F + 25, 116, 72, F + 25, 120, "stone_bricks");
   box(69, F + 1, 116, 69, F + 25, 116, 'ladder ["facing_direction"=4]');
   box(70, F + 1, 116, 70, F + 24, 116, "stone_bricks");    // what the ladder hangs on
+
+  // ... and the performance hall: closed and plain, so that only what the test puts in it costs anything
+  const l = LAB, roof = F + l.high, half = (l.x0 + l.x1) / 2;
+  box(l.x0, F, l.z0, l.x1, roof, l.z1, "stone_bricks"); box(l.x0 + 1, F + 1, l.z0 + 1, l.x1 - 1, roof - 1, l.z1 - 1, "gray_concrete");
+  box(l.x0 + 2, F + 1, l.z0 + 2, l.x1 - 2, roof - 1, l.z1 - 2, "air"); box(l.x0 + 2, F, l.z0 + 2, l.x1 - 2, F, l.z1 - 2, "light_gray_concrete");
+  for (let z = l.front; z < l.z1 - 1; z += 5) box(l.x0 + 2, F, z, l.x1 - 2, F, z, "white_concrete");   // a line every five blocks, to judge sizes by
+  for (let x = half - 10; x <= half + 10; x += 5) box(x, F, l.front, x, F, l.z1 - 2, "white_concrete");
+  for (let z = l.z0 + 5; z < l.z1 - 2; z += 5) for (const x of [half - 7, half, half + 7]) box(x, roof - 1, z, x, roof - 1, z, "sea_lantern");
+  for (const [x, z] of [[l.x0, l.z0], [l.x1, l.z0], [l.x0, l.z1], [l.x1, l.z1], [half - 3, l.z0], [half + 3, l.z0]]) box(x, F + 1, z, x, roof, z, "polished_andesite");
+  box(half - 1, F + 1, l.z0, half + 1, F + 3, l.z0 + 1, "air"); box(half - 1, F, l.z0 - 4, half + 1, F, l.z0 + 1, "smooth_stone");   // the way in, from the race track
+  ["lime_concrete", "yellow_concrete", "red_concrete"].forEach((c, i) => box(half + 2 - i * 3, F + 5, l.z0, half + 4 - i * 3, F + 5, l.z0, c));   // a gauge over the door
+  box(half - 6, F + 5, l.board, half + 6, F + 8, l.board, "black_concrete");                                    // the board hangs from the roof
+  for (const x of [half - 5, half + 5]) box(x, F + 9, l.board, x, F + 9, l.board, "iron_chain");
+  box(l.x0 + 2, F + 1, l.front, l.x1 - 2, roof - 1, l.front, "barrier");                                         // nobody walks out of the test
+  box(l.post.x, l.post.y, l.post.z, l.post.x, l.post.y, l.post.z, "qol:lab_post");
   return ops;
 }
 

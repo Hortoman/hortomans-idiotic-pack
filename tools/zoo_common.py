@@ -13,7 +13,7 @@ COLORS = {"grass_block": (96, 152, 62), "moss_block": (78, 122, 48), "podzol": (
   "sand": (219, 205, 150), "red_sand": (188, 102, 40), "gravel": (135, 132, 130), "stone": (128, 128, 128), "tuff": (105, 108, 100), "red_sandstone": (176, 90, 36),
   "water": (56, 110, 210), "glass": (190, 232, 245), "quartz_block": (236, 232, 224), "smooth_quartz": (240, 236, 228), "smooth_stone": (165, 165, 165), "sea_lantern": (200, 235, 225),
   "grass_path": (170, 140, 80), "brown_terracotta": (120, 80, 55), "black_concrete": (20, 20, 20), "white_concrete": (235, 235, 235), "hay_block": (210, 175, 40),
-  "oak_planks": (170, 135, 80), "dark_oak_planks": (75, 50, 28), "red_terracotta": (150, 60, 45), "orange_terracotta": (175, 90, 40), "blue_terracotta": (72, 82, 140),
+  "oak_planks": (170, 135, 80), "dark_oak_planks": (75, 50, 28), "red_terracotta": (150, 60, 45), "red_concrete": (142, 32, 32), "light_gray_concrete": (125, 125, 115), "orange_terracotta": (175, 90, 40), "blue_terracotta": (72, 82, 140),
   "smooth_sandstone": (215, 200, 150), "cobblestone": (112, 112, 112), "stone_bricks": (122, 122, 122), "prismarine": (90, 160, 145), "cactus": (45, 120, 40),
   "spruce_planks": (105, 78, 46), "mossy_stone_bricks": (105, 120, 90), "packed_mud": (140, 108, 78), "sandstone": (205, 190, 135), "mud_bricks": (125, 100, 78),
   "deepslate_bricks": (68, 68, 74), "smooth_red_sandstone": (170, 86, 34), "stripped_oak_log": (180, 145, 90), "light_blue_concrete": (80, 165, 215), "lime_concrete": (105, 170, 45),

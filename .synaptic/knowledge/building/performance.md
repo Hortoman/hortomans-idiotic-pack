@@ -1,0 +1,30 @@
+---
+description: "How to measure what the pack costs: which tool shows what, how to read it, and the way to count real frames"
+type: technique
+status: active
+updated: "2026-12-30"
+tags: [building, performance, bedrock]
+---
+
+# Measuring performance
+
+**Not tried in the game yet**, only on the stand-in. The files of `@minecraft/server` 2.5.0 have every script call used here.
+
+| What costs | Who sees it | Where |
+|---|---|---|
+| Our script loops | scripts | `ruler.js`, `/qol:diag` > Performance |
+| Animals' own minds (walking, looking for a target) | scripts, only when a tick takes over 50 ms | world speed and longest tick, results of the hall |
+| Drawing: boxes, paint, animations | only the device of whoever looks | the board of the zoo's performance hall |
+
+**Counting frames.** Scripts cannot read the frame rate. An entity can: the client runs its `pre_animation` lines for each frame it draws, so a variable that adds up `query.delta_time` and another that counts give frames and seconds. An entity property says when to count and when to hold; digits are bars shown by `part_visibility`. The sum stays on that device: it reaches us in a picture, never in a script, a QR or a chat line.
+- Show the seconds counted beside the answer: about ten in a ten-second row proves that the row was in sight all the time.
+- The counter must be near and in view. Whether the game updates far entities less often is not known.
+- The board costs a little itself, the same in every row.
+
+**Reading it.** One row alone says nothing: compare with the empty hall of the same run. It is measured first and last, because a phone gets slower as it warms up; if the two differ much, let it cool and repeat. A phone that shows 60 at most hides small savings: look at WORST, or at the row with 40.
+
+**One version, not three.** Different packages only answer which change saved how much. For that the hall has a row for each question.
+
+**A new question** (another animal, another module) is a line in `stepsOf` of `zoo_lab.js` and a name in `LABELS`, there and in `make_zoo_lab.py`. A thing that is switched off for its row, like the map, is switched in memory and never saved.
+
+Related: [module map](module-map.md) · [testing](testing.md) · [Bedrock traps](bedrock-traps.md)

@@ -1214,6 +1214,7 @@ export const ZOO = {
   "qol:arena_post",
   "qol:brown_terracotta_redstone_ore",
   "qol:coltan_ore",
+  "qol:lab_post",
   "qol:larval_cell",
   "qol:mecca_block",
   "qol:race_post",

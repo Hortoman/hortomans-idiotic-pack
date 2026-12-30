@@ -45,6 +45,9 @@
     },
     "qol_radio": {
       "textures": "textures/blocks/qol_radio"
+    },
+    "qol_lab_post": {
+      "textures": "textures/blocks/qol_lab_post"
     }
   }
 }

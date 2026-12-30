@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.70.3. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.70.100. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -332,7 +332,14 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 **The fighting arena (2.62.0, untested).** A court in the race track's infield with a red and a blue end. Tap the **arena post**: tap up to four picks in the pictured list (1 and 3 red, 2 and 4 blue), then start. They are set on each other at once and fight **for real**: the game's own attacks, shots and health. Pick only one and it waits until you step into the other half, then goes for you. Winners stay standing; 3 minutes without a winner is a draw.
 
-**The four lands (2.54.0).** Past the island the ground goes on for ever and appears as you walk: Overworld north-west, Nether south-west (without its roof), Mars north-east, End south-east (the outer islands). Overworld, Nether and End are copied from your world, far from spawn; Mars is our own. If you outrun it you are held back until it arrives. The island also has a villa terrace with a main house, two guest cottages and a pool.
+**The performance hall (2.70.100, untested).** South-east corner, beside the platforms, with a green, yellow and red bar over the door. Tap the **performance post**, or from anywhere `/qol:diag` > **Performance** > **Run the Performance Test**: it takes you there and starts by itself.
+- **Full test**, 2 minutes: the empty hall, the map off, 10 cows, 10 Diprotodons, 10 of the seven megafauna, 10 of the biggest Therizinosaurus, 10 soldier ants, 30 mixed, and the empty hall again. **More and more of one:** 5, 10, 20, 30 and 40 of an animal you choose. **By hand:** any animal, 1 to 40, with live figures.
+- **The board** counts on **your own device**: FPS, the worst single frame in thousandths of a second (17 is 60 a second) and the seconds counted (about 10, or do not trust the row). Compare each row with EMPTY HALL. Take a picture before you walk away: the figures are not stored anywhere.
+- **Last results** (post or Performance page, with a QR code): script time, world speed and longest tick of each row, and whether animals were missing or you moved.
+
+![The performance hall, a drawing with made-up figures](images/performance_hall.png)
+
+**The four lands (2.54.0). Past the island the ground goes on for ever and appears as you walk: Overworld north-west, Nether south-west (without its roof), Mars north-east, End south-east (the outer islands). Overworld, Nether and End are copied from your world, far from spawn; Mars is our own. If you outrun it you are held back until it arrives. The island also has a villa terrace with a main house, two guest cottages and a pool.
 
 ### Tower of Babel
 Not timed: it generates with the world in plains, deserts and savannas (new chunks only; repaired in 2.70.1, waits for the owner's test). 192 x 192, 38 storeys, mobs get nastier and chests get richer higher up. At first only its middle stands, in ground that was never dug. Come near and the whole tower appears at once (a short freeze is possible), then the ground sinks layer by layer from the top, the old surface riding down, for about two minutes (estimate). Around the rim: about 60 mud-brick houses with a ladder up the outside and the way in through the roof. **The big structure files are not in this repo.**
@@ -401,7 +408,7 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 * **Quick wheel:** floating translucent panel with a `×` button (`28×28`): `Fullmap`/`Close Map`, `Map Modes` (`Auto`, `2.5D Map`, `Rei 2D`, `Cave Scan`, `Zoom: Nx`), `Gear & Tools` (`Sort Inv`, `Dump Chests`, `Night Vision`, `Waypoint`, `Pin Menu` in Slot 9), `Worlds & Tome` (`Go to Zoo`, `Zoo Grounds`, `Leave Zoo`, `Creaturepedia`, `Babel Menu`), `Diagnostics`, and `Full Menu`. With the Pack Menu in Slot 9 **or** Slot 9 empty, a 3-bar button at the top opens it too (returning to your previous slot). Fullmap also has its own top-right `×` close button (`24×24`), closing regardless of what sits in Slot 9.
 * **Wheel for your mounts:** tap a tamed one with the Pack Menu in hand, or crouch and tap with the reins or a whistle: stay or follow, come here, its ability when it has one, pin, guide.
 * **Plate at the top:** name and health of what you look at, on its own actionbar factory host. It hides while an event banner or Fullmap is up.
-* **Diagnostics (`/qol:diag`):** built for Android screenshots and recordings — scannable QR codes (Pack 1/2, 2/2 and Zoo), an opt-in 2-line Live HUD strip, 1-tap Record Bug Clip, and high-contrast 2-page Screenshot Cards (PC text copy is last). It also times the script loops of the pack: average, p95 and worst tick, how fast the world really runs (20 is full speed), animals loaded and the five dearest parts.
+* **Diagnostics (`/qol:diag`):** built for Android screenshots and recordings — scannable QR codes (Pack 1/2, 2/2 and Zoo), an opt-in 2-line Live HUD strip, 1-tap Record Bug Clip, and high-contrast 2-page Screenshot Cards (PC text copy is last). It also times the script loops of the pack: average, p95 and worst tick, how fast the world really runs (20 is full speed), animals loaded and the five dearest parts. The **Performance** page gathers all of it with what the game tells about your device, and starts the test of the zoo's performance hall.
 * To turn off, in Settings, Controls & HUD: the small button, the plate, the wheel by crouching with any item, and the look + sneak gestures. The new look of the menus has no switch.
 
 ### Minimap (2.64.0, untested in game)

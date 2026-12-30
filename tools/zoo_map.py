@@ -35,7 +35,8 @@ def plan_of(x0, x1, z0, z1, cut, bottom, S, base, inside=lambda x, z: True):
     return img.resize((img.width * S, img.height * S), Image.NEAREST)
 
 ends = p["ends"]
-def under(x, z):  # the museum: cut its roof off
+def under(x, z):  # the museum and the performance hall: cut the roof off
+    if 97 <= x <= 123 and 85 <= z <= 121: return True
     if max(abs(x), abs(z)) <= 21: return True
     return (abs(z) <= 21 and 14 <= abs(x) <= ends["east" if x > 0 else "west"] + 2) or (abs(x) <= 21 and 14 <= abs(z) <= ends["south" if z > 0 else "north"] + 2)
 
@@ -53,7 +54,7 @@ S = 6
 ground = plan_of(-X, X, -Z, Z, F + 7, F, S, (44, 66, 40), under)
 numbers(ground, 0, -X, -Z, S, 26)
 dr = ImageDraw.Draw(ground)
-for x, z, t in [(0, -9, "HUB"), (78, 72, "race track"), (78, 56, "arena"), (81, -54, "residence"), (83, -102, "cliffs and falls"), (-78, -88, "forest and trail"), (-77, 66, "deep pond"), (66, 108, "platforms")]:
+for x, z, t in [(0, -9, "HUB"), (78, 72, "race track"), (78, 56, "arena"), (81, -54, "residence"), (83, -102, "cliffs and falls"), (-78, -88, "forest and trail"), (-77, 66, "deep pond"), (66, 108, "platforms"), (110, 110, "performance")]:
     dr.text(((x + X) * S, (z + Z) * S), t, font=font(22), anchor="mm", fill="white", stroke_width=3, stroke_fill="black")
 # the four endless lands round the island (made in game, so only their place and kind are shown)
 M = 90
