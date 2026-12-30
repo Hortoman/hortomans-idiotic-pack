@@ -8,15 +8,25 @@ One dance, written once; any mob dances it. First use: the boogie bomb ([T45](..
 |---|---|
 | `steps.py` | the dances: where hips, chest, head, hands, feet, elbows and knees are, measured in arms and legs, not in units |
 | `fit.py` | `Body(geometry, hands, feet).dance(...)`: the clip for that body, by [inverse kinematics](../ik/README.md) |
-| `bodies.py` | who can dance. **A new dancer is one line: its hands and its feet** |
+| `bodies.py` | who can dance. **A new dancer is one line: its hands, its feet and its hip** |
 | `check.py` | sinks into the ground, floats, joints that snap, loops that jump |
 | `film.py` | pictures and films, with a plain drum beat |
 
 ## A new dancer
 
 1. In `bodies.py`: `hands=[[right, left]]`, `feet=[right, left]`: the **last** bone of each limb. No arms: the last pair of legs are the feet, every other pair is a pair of hands, front pair first. It stands up by itself.
+   `hip=`: the bone the legs hang from; or a point `(x, y, z)` when there is none; or an abdomen, which then swings. Left out, it is guessed: the bone both legs share, `waist` in the game's humanoids.
 2. `python3 check.py name`, then look at a `film.py sheet`.
-3. Only if it looks wrong: `tilt` (how far it stands up, degrees), `rise` (stand taller than at rest), `loose` (bones that hang), `tail`, `knee`.
+3. Only if it looks wrong: `tilt` (how far it stands up, degrees), `rise` (stand taller than at rest), `loose` (bones that hang), `tail`, `knee`, `sway` (0: the trunk goes wherever the hip goes; 1: the shoulders stay where they are).
+
+## The hip (2026-12-30, his idea)
+
+It is found in the order of a dancer: feet, hip, trunk, hands, head.
+
+- It goes a little over the foot that carries, and comes as near as both feet need, sideways too.
+- It rises on the side of the leg that is lifted and turns with the foot that goes ahead. The chest does not.
+- The shoulders follow only part of its way: the trunk bends between the two. That is what makes it look like dancing and not like a plank on legs.
+- The game's humanoids carry their legs on the trunk. With `hip="waist"` the legs hang from the waist and the trunk leans apart: the clip moves the legs with position keys.
 
 ## What the rig decides alone
 
@@ -32,4 +42,5 @@ One dance, written once; any mob dances it. First use: the boogie bomb ([T45](..
 - Watched on public clips, picture by picture (41 for the default dance), and written by hand. No motion file of a game is copied and no song is here.
 - `mob_raster.py` draws a **mirror image** (left and right changed). Harmless for its other pictures; `film.py` turns it back.
 - The zombie's model and skin are Mojang's and stay out of the repository: `VANILLA=<bedrock-samples>/resource_pack` (cloning it works).
-- 4 to 21 KB a dance on a zombie, 20 to 78 KB on Humbaba.
+- 6 to 34 KB a dance on a zombie, 20 to 87 KB on Humbaba. Worked out here, not in the game: there it is a clip like any other.
+- **One clip can serve many mobs:** the clip only knows names of bones. Player, zombie, husk, drowned, zombified piglin, skeleton, stray, bogged, wither skeleton and zombie villager have the same names and the same joints within .1 units (Mojang's files, 2026-12-30). Not tried on each.

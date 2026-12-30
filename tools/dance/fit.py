@@ -1,8 +1,9 @@
 """Puts a dance of steps.py on any body: say which bones are the hands and which the feet, the rest is found.
-    B = Body(geometry, hands=[["handR", "handL"], ...], feet=["footR", "footL"])      geometry: the dictionary of the game's file; several pairs of hands may dance, each a little later than the one before
+    B = Body(geometry, hands=[["handR", "handL"], ...], feet=["footR", "footL"], hip="hips")      geometry: the dictionary of the game's file; several pairs of hands may dance, each a little later than the one before
     clip = B.dance(DANCES["carlton"])                                                 a clip for the game; B.geo is the geometry it goes with (it may have gained hinges)
 How: each limb is cut in two at its best joint, whatever its number of bones, and the two halves keep their rest shape; the hand or the foot goes where the dance says and the joint bends to the side it is told.
 A limb of one bone (the game's own humanoids) takes a direction half way between its thigh and its foot, and the body goes up or down until the lowest foot stands.
+The hip has a target of its own as well: it goes over the foot that carries, comes as near as both feet need, tips and turns with them, and the trunk bends to keep the shoulders over it.
 A body that lies along the ground is stood up on its last pair of legs."""
 import copy, math, os, sys
 import numpy as np
@@ -19,7 +20,7 @@ def modern(g):
     return {"description": {"texture_width": g.get("texturewidth", 64), "texture_height": g.get("textureheight", 64)}, "bones": copy.deepcopy(g["bones"])}
 class Limb: pass
 class Body:
-    def __init__(s, geo, hands, feet, head=None, tilt=None, stand=.74, loose=(), knee=(1, .7, .25), tail=(), fan=.22, spread=.3, rise=1.0):
+    def __init__(s, geo, hands, feet, head=None, tilt=None, stand=.74, loose=(), knee=(1, .7, .25), tail=(), fan=.22, spread=.3, rise=1.0, hip=None, sway=.55):
         s.geo = modern(geo); s.b = {b["name"]: b for b in s.geo["bones"]}; s.loose, s.tail, s.fan = loose, tail, fan; side_of = lambda n: s.corners(s.under(n))[:, 0].mean()
         hands, feet = [sorted(p, key=side_of) for p in hands], sorted(feet, key=side_of); s.pairs = hands; s.feetn = feet       # which is the right one is seen, not read: our models name their sides in two ways
         s.limbs = {}; pairs = [("hand", p) for p in hands] + [("foot", feet)]
@@ -28,7 +29,13 @@ class Body:
         L = [s.limbs[n] for n in feet]; A = [s.limbs[n] for n in hands[0]]; s.hips, s.chest = L[0].top, A[0].top
         if s.hips in s.up(s.chest): s.spine = s.up(s.chest)[:s.up(s.chest).index(s.hips)][::-1]
         else: s.hips, s.spine = next(a for a in s.up(s.hips) if a in s.up(s.chest)), []          # legs hang from a branch of their own
-        s.Hc = (L[0].at + L[1].at) / 2; Sc = (A[0].at + A[1].at) / 2; d = unit(Sc - s.Hc); s.crawls = d[1] < .6
+        # the hip. A bone over the legs and the trunk, or a point: the legs hang from it and the trunk goes its own way. A bone behind or below the legs (an abdomen): it swings as one
+        s.sway, one = sway, s.hips == s.chest; hip = "waist" if hip is None and one and "waist" in s.up(s.hips)[1:] else hip
+        s.hipb = hip if isinstance(hip, str) else None; assert s.hipb is None or s.hipb in s.b, (hip, "no such bone")
+        s.swing = s.hipb if s.hipb and s.hipb not in s.up(s.feetn[0]) else None; s.split = one and hip is not None and not s.swing and s.hipb != s.hips
+        s.Hc = (L[0].at + L[1].at) / 2
+        if hip is not None and not s.swing: s.Hc = s.pivot(s.hipb) if s.hipb else V(*hip)
+        Sc = (A[0].at + A[1].at) / 2; s.Sc = Sc; d = unit(Sc - s.Hc); s.crawls = d[1] < .6
         s.tilt = (90 if s.crawls else 0) if tilt is None else tilt; s.B = rx(s.tilt); s.wide = abs(A[0].at[0] - A[1].at[0]) / 2
         s.floor = min(q.sole for q in L); s.high = s.Hc[1] - s.floor if not s.crawls else stand * min(q.len for q in L)
         s.stand = V(s.Hc[0], s.floor + s.high * rise, s.Hc[2]) if not s.crawls else V(0, s.floor + s.high, 0)
@@ -73,10 +80,11 @@ class Body:
             d = unit(tip - q.at); off = (q.joint - q.at) - d * (d @ (q.joint - q.at))
             if np.linalg.norm(off) > .07 * q.len: q.pole, q.bent = unit(off), True
         return q
+    def hang(s, W, q): return s.pelvis if s.split and q.kind == "foot" else W[s.b[q.line[0]]["parent"]]
     def place(s, W, q, target, pole):
         """the limb to its target; returns how far it stayed from it"""
         def carry(n, R, p): W[n] = (R, p - R @ s.pivot(n))
-        R, t = W[s.b[q.line[0]]["parent"]]; p = R @ q.at + t; v = target - p; L = np.linalg.norm(v); u = v / max(L, 1e-9); e = pole - u * (u @ pole); sure = np.linalg.norm(e) / np.linalg.norm(pole); e = unit(e); old = s.was.get(q.line[0])
+        R, t = s.hang(W, q); p = R @ q.at + t; v = target - p; L = np.linalg.norm(v); u = v / max(L, 1e-9); e = pole - u * (u @ pole); sure = np.linalg.norm(e) / np.linalg.norm(pole); e = unit(e); old = s.was.get(q.line[0])
         if old is not None:                                                                    # where the limb nearly points where its joint should, the joint keeps the side it had and comes over slowly
             o = old - u * (u @ old)
             if np.linalg.norm(o) > .05: o = unit(o); a = math.atan2(u @ np.cross(o, e), o @ e); most = math.radians(8 + 26 * sure); e = o * math.cos(x := min(max(a, -most), most)) + np.cross(u, o) * math.sin(x)
@@ -88,23 +96,43 @@ class Body:
         for i, n in enumerate(q.line): (carry(n, Ra, p + Ra @ (s.pivot(n) - q.at)) if i < q.cut else carry(n, Rc, k + Rc @ (s.pivot(n) - q.joint)))
         return max(0.0, L - q.len * .997)
     def pose(s, D, t):
-        c = D.at(t); g = s.high; W = {}; Dh = lean(c["turn"]); Dc = Dh @ lean(c["chest"]); one = s.hips == s.chest; low = 0.0; s.now = {}; lifts = min(c["RF"][1], c["LF"][1], 1)
-        for _ in range(4):
-            Rh = (between(Dh, Dc, .7) if one else Dh) @ s.B; centre = s.stand + V(c["hip"][0], c["hip"][1], -c["hip"][2]) * g + V(0, low, 0); W = {}
-            for n in s.up(s.hips)[1:]: W[n] = (np.eye(3), np.zeros(3))
-            W[s.hips] = (Rh, centre - Rh @ s.Hc)
-            for i, n in enumerate(s.spine): Rp, tp = W[s.b[n]["parent"]]; R = between(Dh, Dc, (i + 1) / len(s.spine)) @ s.B; W[n] = (R, Rp @ s.pivot(n) + tp - R @ s.pivot(n))
-            s.fill(W, [s.b[s.limbs[n].line[0]]["parent"] for n in s.limbs]); miss, soles = 0.0, []
-            for n, a, k in ((s.feetn[0], "RF", "RK"), (s.feetn[1], "LF", "LK")):
-                q = s.limbs[n]; f, pole = c[a], c[k]; goal = q.home + V(q.side * f[0], max(0, f[1]), -f[2]) * g; Dy = ry(-c["turn"][0])
+        """the order is that of a dancer: feet, then the hip that has to serve them, then the trunk that has to stay over the hip, then hands and head"""
+        c = D.at(t); g = s.high; s.now = {}; tight = lambda a, m: m * math.tanh(a / m); flat = V(1, 0, 1); low = 0.0
+        feet = [(s.limbs[n], c[a], c[k]) for n, a, k in ((s.feetn[0], "RF", "RK"), (s.feetn[1], "LF", "LK"))]; goals = [q.home + V(q.side * f[0], max(0, f[1]), -f[2]) * g for q, f, _ in feet]
+        up, ahead = c["RF"][1] - c["LF"][1], c["RF"][2] - c["LF"][2]; Dt = lean(c["turn"]); Dc = Dt @ lean(c["chest"])
+        Dh = Dt @ lean((tight(16 * ahead, 9), 0, tight(24 * up, 9)))                            # the hip rises on the side of the leg that leaves the ground and turns with the foot that goes ahead; the chest does not
+        want = s.stand + V(c["hip"][0], c["hip"][1], -c["hip"][2]) * g; w = [max(0, 1 - max(0, f[1]) / .15) for _, f, _ in feet]
+        if sum(w) > 0: want = want + .22 * min(1, sum(w)) * flat * (sum(a * (y - q.home) for a, y, (q, _, _) in zip(w, goals, feet)) / sum(w))          # and goes over the foot that carries
+        one = s.hips == s.chest; Rh = (Dh if s.split or not one else between(Dh, Dc, .5)) @ s.B; hub = want.copy()
+        for _ in range(12):                                                                    # inverse kinematics of the hip: it comes as near as both feet need, sideways too and not only down
+            pull = [(v, np.linalg.norm(v) - .985 * q.len) for (q, _, _), y in zip(feet, goals) if q.cut for v in [y - hub - Rh @ (q.at - s.Hc)]]; pull = [unit(v) * m for v, m in pull if m > 0]
+            if not pull: break
+            hub = hub + sum(pull) / len(pull) * 1.05
+        for _ in range(5):
+            H = hub + V(0, low, 0); s.pelvis = (Rh, H - Rh @ s.Hc); W = {}; top = s.hipb if s.split and s.hipb else s.hips
+            for n in s.up(top)[1:]: W[n] = (np.eye(3), np.zeros(3))
+            if not (s.split and not s.hipb): W[top] = s.pelvis
+            # the shoulders follow only part of the hip's way to the side: the trunk bends between the two
+            r = s.Sc - s.Hc; spot = H + Dc @ s.B @ r - s.sway * flat * (H - s.stand)
+            if one:
+                a, z = unit(Dc @ s.B @ r), unit(spot - H); ax = np.cross(a, z); A = Rot.from_rotvec(unit(ax) * math.atan2(np.linalg.norm(ax), a @ z)).as_matrix() if np.linalg.norm(ax) > 1e-7 else np.eye(3); R = A @ (Dc if s.split else between(Dh, Dc, .7)) @ s.B; W[s.hips] = (R, H - R @ s.Hc); Rh = Rh if s.split else R
+            else:
+                A = np.eye(3); m = len(s.spine)
+                for _ in range(5):
+                    for i, n in enumerate(s.spine): Rp, tp = W[s.b[n]["parent"]]; R = between(np.eye(3), A, 1 if i < m - 1 else .45) @ between(Dh, Dc, (i + 1) / m) @ s.B; W[n] = (R, Rp @ s.pivot(n) + tp - R @ s.pivot(n))
+                    R, tt = W[s.chest]; a, z = unit(R @ s.Sc + tt - H), unit(spot - H); ax = np.cross(a, z)
+                    if np.linalg.norm(ax) < 1e-4: break
+                    A = Rot.from_rotvec(unit(ax) * math.atan2(np.linalg.norm(ax), a @ z)).as_matrix() @ A
+            s.fill(W, [s.b[s.limbs[n].line[0]]["parent"] for n in s.limbs]); s.miss, soles = 0.0, []
+            for (q, f, pole), goal, k in zip(feet, goals, ("RK", "LK")):
+                Dy = ry(-c["turn"][0])
                 if s.crawls: w = s.knee + (pole - V(*REST[k])) * .5; pole = V(q.side * w[0], w[1], -w[2])
                 elif q.bent: d = pole - V(*REST[k]); pole = q.pole + V(q.side * d[0], d[1], -d[2]) * .7
                 else: pole = V(q.side * pole[0], pole[1], -pole[2])
-                m = s.place(W, q, goal, Dy @ pole); miss = max(miss, m if f[1] < .03 else 0)
+                s.miss = max(s.miss, s.place(W, q, goal, Dy @ pole))
                 if q.flat: R = Dy @ rx(-min(35, f[1] * 110)); R0, t0 = W[q.flat]; p = R0 @ s.pivot(q.flat) + t0; W[q.flat] = (R, p - R @ s.pivot(q.flat))
                 if not q.cut: R, tt = W[q.line[0]]; soles.append((s.corners([q.line[-1]]) @ R.T + tt)[:, 1].min())
-            if soles: step = s.floor + max(0, lifts) * g - min(soles)
-            else: step = -miss * 1.02
+            step = s.floor + max(0, min(f[1] for _, f, _ in feet)) * g - min(soles) if soles else 0.0        # legs of one bone cannot bend: the body takes the height they give
             if abs(step) < .01: break
             low += step
         for i, pair in enumerate(s.pairs):                                                      # the first pair dances; every pair behind it repeats it a little later and lower
@@ -116,9 +144,12 @@ class Body:
                 if s.crawls: e = e + V(.7, .5, 0)
                 R, tt = W[s.b[q.line[0]]["parent"]]; p = R @ q.at + tt; goal = p + C @ V(q.side * x, h[1] * A, -h[2] * A); goal[1] = max(goal[1], s.floor + .02 * g + q.over); s.place(W, q, goal, C @ V(q.side * e[0], e[1], -e[2]))
         if s.head and s.head in s.b:
-            Hd = (Dc if not one else between(Dh, Dc, .7)) @ lean(c["head"]) ; Hd = between(np.eye(3), Hd, .85); base = W[s.b[(s.neck or [s.head])[0]]["parent"]][0]; goal = Hd @ (np.eye(3) if s.crawls else rx(s.tilt * .6))
+            Hd = (Dc if not one or s.split else between(Dh, Dc, .7)) @ lean(c["head"]) ; Hd = between(np.eye(3), Hd, .85); base = W[s.b[(s.neck or [s.head])[0]]["parent"]][0]; goal = Hd @ (np.eye(3) if s.crawls else rx(s.tilt * .6))
             for i, n in enumerate(s.neck + [s.head]): R = between(base, goal, (i + 1) / (len(s.neck) + 1)); Rp, tp = W[s.b[n]["parent"]]; W[n] = (R, Rp @ s.pivot(n) + tp - R @ s.pivot(n))
         for i, n in enumerate(s.tail): Rp, tp = W[s.b[n]["parent"]]; a = 2 * math.pi * t / D.length * round(D.length / .66); R = Rp @ rx(12) @ ry(7 * math.sin(a - .7 * i)); W[n] = (R, Rp @ s.pivot(n) + tp - R @ s.pivot(n))
+        if s.swing:                                                                             # an abdomen: thrown to the side the hip goes, back when the body drops, under when it rises
+            n = s.swing; Rp, tp = W[s.b[n]["parent"]]; h = c["hip"]; R = rz(tight(300 * h[0], 32)) @ rx(tight(-150 * h[1] + 60 * h[2], 20)) @ Rp; p = Rp @ s.pivot(n) + tp; line = s.tail if n not in s.tail else s.tail[1:]; W = {k: v for k, v in W.items() if k not in s.under(n)}; W[n] = (R, p - R @ s.pivot(n))
+            for i, k in enumerate(line): Rq, tq = W[s.b[k]["parent"]]; R = rz(tight(300 * D.at(t - .05 * (i + 1))["hip"][0], 32) * .35) @ Rq @ rx(6); W[k] = (R, Rq @ s.pivot(k) + tq - R @ s.pivot(k))
         s.fill(W, s.b); s.was = s.now; return W
     def fill(s, W, names):
         for n in names:

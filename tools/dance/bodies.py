@@ -18,9 +18,9 @@ def ours(name): return next(g for f in glob.glob(RP + "/models/entity/*.geo.json
 def vanilla(root, file, name): return json.load(open(os.path.join(root, "models/entity", file)))[name]
 CORDS = "cordA1 cordA2 cordA3 cordA4 cordB1 cordB2 cordB3 cordC1 cordC2 cordD1 cordD2 tongue1 tongue2 tongue3 tongue4 gut1 gut2 gut3".split()
 MOBS = {
-    "dummy": dict(hands=[["handR", "handL"]], feet=["footR", "footL"]),
-    "zombie": dict(hands=[["rightArm", "leftArm"]], feet=["rightLeg", "leftLeg"]),
-    "humbaba": dict(hands=[["handR", "handL"]], feet=["footR", "footL"], tilt=34, rise=1.14, loose=CORDS),
-    "amblypygid": dict(hands=[["clawR", "clawL"], ["tarsus0", "tarsus1"], ["tarsus2", "tarsus3"]], feet=["tarsus4", "tarsus5"], tilt=78, tail=["ring0", "ring1", "ring2", "ring3"])}
+    "dummy": dict(hands=[["handR", "handL"]], feet=["footR", "footL"], hip="hips"),
+    "zombie": dict(hands=[["rightArm", "leftArm"]], feet=["rightLeg", "leftLeg"], hip="waist"),
+    "humbaba": dict(hands=[["handR", "handL"]], feet=["footR", "footL"], hip="hips", tilt=34, rise=1.14, loose=CORDS),
+    "amblypygid": dict(hands=[["clawR", "clawL"], ["tarsus0", "tarsus1"], ["tarsus2", "tarsus3"]], feet=["tarsus4", "tarsus5"], hip="ring0", tilt=78, tail=["ring0", "ring1", "ring2", "ring3"])}
 GEO = {"dummy": dummy, "humbaba": lambda: ours("qol_look_humbaba_phase1"), "amblypygid": lambda: ours("qol_amblypygid")}
 PAINT = {"humbaba": "textures/entity/look_humbaba_phase1_a.png", "amblypygid": "textures/entity/qol_amblypygid_umber.png"}

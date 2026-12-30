@@ -47,7 +47,7 @@ if __name__ == "__main__":
     else:
         from multiprocessing import Pool
         out, *mobs = sys.argv[2:]; fps, w, h = 24, 360, 480; stars = [Star(m) for m in mobs]; plan, sound = [], []; across = 2 if len(mobs) > 1 else 1
-        for dance, rounds, beat in (("default", 2, 6.42 / 12), ("gangnam", 1, 60 / 132), ("carlton", 6, .66)):
+        for dance, rounds, beat in (("default", 1, 6.42 / 12), ("gangnam", 1, 60 / 132), ("carlton", 5, .66)):
             n = round(DANCES[dance].length * rounds * fps); plan += [(dance, i / fps, i / n) for i in range(n)]; sound.append(drums(n / fps, beat)); [s.faces(dance, 0) for s in stars]
         boxes = {(m, d): s.frame([d]) for m, s in zip(mobs, stars) for d in DANCES}
         def one(q):
