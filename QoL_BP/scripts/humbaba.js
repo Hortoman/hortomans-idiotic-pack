@@ -1,5 +1,5 @@
 // HUMBABA, the boss on top of Babel (T11). His orders and answers: .synaptic/playgrounds/T11-humbaba/fight.md. How a fight is made: .synaptic/knowledge/building/boss-fights.md
-//   the offering   four cold fires, one each of Dark Pact, kippah, Mecca block, Communion. Lightning lights each. The fourth opens the eye
+//   the offering   four altars with an item frame, one each of Dark Pact, kippah, Mecca block, Communion. Lightning burns each gift into the fire before its altar, and the fire runs along the lines of the pentagram. The fourth closes it, and the eye opens (humbaba_summit.js draws it)
 //   the fight      four bodies, one after the other. This script moves him, chooses, and measures every blow limb by limb against humbaba_data.js (written from the drawn moves: never by hand)
 //   the changes    a bolt for each: he is given flesh; the skin bursts; twice he falls apart; and at the end it breaks what is left of him into two things to pick up
 // NOT TESTED IN GAME.
@@ -9,13 +9,14 @@ import { timed } from "./ruler.js";
 import { babelSites } from "./babel.js";
 import { ARENA_Y } from "./babel_rooms.js";
 import { BODIES } from "./humbaba_data.js";
+import * as S from "./humbaba_summit.js";
 import { bigTargets } from "./chainsword.js";
 import { isDancing } from "./boogie.js";
 import { near as nearest } from "./boss_brain.js";
-import { bossKit, rnd, xyz, cmd, set, say, sound, dust, shake, later, health, fair, around, at, facing, white, push, bolt, CLEAR } from "./boss_kit.js";
+import { bossKit, rnd, xyz, cmd, set, say, sound, dust, shake, later, health, fair, around, prey, at, facing, white, push, bolt, CLEAR } from "./boss_kit.js";
 
 export const HARM = 2.0;                 // his blows times this, before armour. He said: numbers later
-export const JOINTS = 21, HAND = 4, POST_HIGH = 13, OUT = 1.65, HOME_R = 17, SEEN = 60;
+export const JOINTS = 21, HAND = 4, OUT = 1.65, HOME_R = 17, SEEN = 96;
 const FAMILY = "qol_humbaba", KEY = "qol:humbaba";
 const LIMB = { R: [[6, 7, 0.4], [7, 8, 0.5]], L: [[10, 11, 0.4], [11, 12, 0.5]], blade: [[19, 20, 0.42]], footL: [[16, 17, 0.4], [17, 18, 0.5]] };
 // what of him can be struck: [from joint, to joint, radius, part]. The third body has no left arm and no right leg
@@ -70,7 +71,13 @@ const K = bossKit({
     broken: (f, part, q) => { sound(f, "mob.zombie.woodbreak", f.loc, 0.5, 4); gore(f, q ?? { x: f.loc.x, y: f.loc.y + 2, z: f.loc.z }, 0, 7); shake(f, f.loc, 0.25, 0.4); } },
 });
 export const { fights, act, setAct, pose, body, extra, drop, ready, watch, see, begin, playMove, rest, harm, bite, slam, freeHeld, limbUnder, wound, onStruck, onSwing, limbAt, step } = K;
-export const kit = K, bossSong = K.songFor, start = (dim, base, opts = {}) => K.start(dim, base, { stage: "hung", post: opts.id ? 1.6 : undefined, ...opts });
+export const kit = K, bossSong = K.songFor, start = (dim, base, opts = {}) => K.start(dim, base, { stage: "hung", ...opts });
+/** On a laid summit (c: the block in its middle): the post on the northern point, he looks at the middle, and he goes round what stands there. */
+export function standing(dim, c, opts = {}) {
+  const r = opts.r ?? S.R, [px, pz] = S.points(r)[0], pole = { x: c.x + px + 0.5, y: c.y, z: c.z + pz + 0.5 }, posts = [{ x: pole.x, z: pole.z, r: 1.6 }]; if (opts.altars !== false) for (let i = 1; i < 5; i++) { const a = S.altar(i, r); posts.push({ x: c.x + a.x + 0.5, z: c.z + a.z + 0.5, r: 1.5 }); }
+  if (opts.altars !== false) for (const s of [-4, 4]) posts.push({ x: pole.x + s, z: pole.z - 2, r: 1.2 });
+  const f = start(dim, { x: c.x + 0.5, y: c.y, z: c.z + 0.5 }, { yaw: 0, posts, ...opts }); f.pole = pole; f.star = { c, r, altars: opts.altars !== false }; return f;
+}
 const RAGE = { 1: "He has stopped being careful.", 2: "It hurts him. Good for nobody.", 3: "The threads pull harder.", 4: "He is not playing any more." };
 /** What he says before a blow. The grab and the chain each have a voice of their own; a late blow sounds like the early one, that is its trick. */
 function cue(f, m) {
@@ -88,7 +95,7 @@ function ended(f) {
 /** The sword on its way down: the blade itself must touch you. Until then you can still step aside. */
 function flying(f) {
   const go = BODIES[f.ph].acts.chain.ev?.find((e) => e[1] === "sword_flies")?.[0] ?? 52; if (f.t <= go || f.caught) return;
-  const p = around(f, 40).find((q) => fair(q) && K.meets(f, q, "blade")); if (p) f.caught = { p };
+  const p = prey(f, 40).find((q) => fair(q) && K.meets(f, q, "blade")); if (p) f.caught = { p };
 }
 const weak = (p) => health(p) <= 8;          // four hearts or less when he has you: then it is the head
 
@@ -99,23 +106,16 @@ const keep = (id, v) => { try { world.setDynamicProperty(KEY, JSON.stringify({ .
 const idOf = (s) => `${s.x},${s.z}`;
 
 // ---- the post and the bones on it
-const postFront = (f) => ({ x: f.base.x + -Math.sin(f.yaw * Math.PI / 180) * OUT, y: f.base.y, z: f.base.z + Math.cos(f.yaw * Math.PI / 180) * OUT });
-/** Only blocks the game has: his post is raised with the wood it is made of, and gets a foot of stone stairs. */
-export function raisePost(dim, b) {
-  const x = Math.floor(b.x), y = Math.floor(b.y), z = Math.floor(b.z); let wood = "minecraft:dark_oak_log"; try { const t = dim.getBlock({ x, y: y + 2, z })?.typeId; if (/_log|_wood|_stem|hyphae/.test(t ?? "")) wood = t; } catch {}
-  for (let i = 0; i < POST_HIGH; i++) try { const q = dim.getBlock({ x, y: y + i, z }); if (q && q.typeId !== wood) q.setType(wood); } catch (e) { warnOnce("humbaba-post", e); }
-  for (const [dx, dz, w] of [[1, 0, 1], [-1, 0, 0], [0, 1, 3], [0, -1, 2]]) cmd(dim, `setblock ${x + dx} ${y} ${z + dz} polished_blackstone_brick_stairs ["weirdo_direction"=${w}]`);
-  for (const [dx, dz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) cmd(dim, `setblock ${x + dx} ${y} ${z + dz} polished_blackstone_brick_slab`);
-}
+const pole = (f) => f.pole ?? f.base, postFront = (f) => ({ x: pole(f).x + -Math.sin(f.yaw * Math.PI / 180) * OUT, y: f.base.y, z: pole(f).z + Math.cos(f.yaw * Math.PI / 180) * OUT });
 export function hang(f) {
-  f.stage = "hung"; f.song = undefined; f.mem = {}; f.parts = {}; f.held = undefined; f.target = undefined; f.q = []; body(f, "0", "idle", postFront(f));
+  f.stage = "hung"; f.busy = f.waits = false; f.song = undefined; f.mem = {}; f.parts = {}; f.held = undefined; f.target = undefined; f.q = []; body(f, "0", "idle", postFront(f));
 }
 /** The four are given: an eye opens; he looks; and then the sky gives him his flesh back. */
 export function wake(f) {
   if (f.stage !== "hung") return false;
-  const p = around(f, 40)[0]; f.stage = "eye"; f.song = null; f.t = 0; setAct(f, "wake"); sound(f, "mob.warden.heartbeat", f.base, 0.6); for (const t of [22, 44, 62, 76, 86]) later(f, t, () => { sound(f, "mob.warden.heartbeat", f.base, 0.7 + t / 200); shake(f, f.base, 0.08, 0.2); });
+  const p = around(f, 40)[0]; f.stage = "eye"; f.song = null; f.t = 0; setAct(f, "wake"); sound(f, "mob.warden.heartbeat", pole(f), 0.6); for (const t of [22, 44, 62, 76, 86]) later(f, t, () => { sound(f, "mob.warden.heartbeat", pole(f), 0.7 + t / 200); shake(f, pole(f), 0.08, 0.2); });
   later(f, 92, () => {                                                             // THE FIRST BOLT: flesh
-    const top = { x: f.base.x, y: f.base.y + POST_HIGH, z: f.base.z }; bolt(f, top); white(f, 0.9); f.song = SONG[1]; body(f, "1", "break_free", postFront(f)); f.stage = "change"; f.road = 1; sound(f, "mob.ravager.roar", f.base, 0.6, 4);
+    const top = { x: pole(f).x, y: f.base.y + S.POST_HIGH, z: pole(f).z }; bolt(f, top); white(f, 0.9); f.song = SONG[1]; body(f, "1", "break_free", postFront(f)); f.stage = "change"; f.road = 1; sound(f, "mob.ravager.roar", pole(f), 0.6, 4);
   });
   if (p) say(p, "§e§oIt sees you."); return true;
 }
@@ -139,10 +139,10 @@ export function change(f) {
     later(f, d + e.n + 50, () => {                                                 // THE LAST BOLT: two things to pick up
       const spots = [["hilt", "qol:broken_hilt"], ["eye", "qol:humbaba_eye"]].map(([k, item]) => { const v = BODIES.remains[k]; return [at(f, v[0], v[1] + 0.2, v[2]), item]; }), mid = { x: (spots[0][0].x + spots[1][0].x) / 2, y: f.loc.y, z: (spots[0][0].z + spots[1][0].z) / 2 };
       bolt(f, mid); white(f, 1.1); try { f.e.remove(); } catch {}
-      later(f, CLEAR, () => { for (const [p, item] of spots) { dust(f, "qol:gore", p); try { const it = f.dim.spawnItem(new ItemStack(item, 1), p); it.clearVelocity?.(); it.applyImpulse?.({ x: 0, y: 0.25, z: 0 }); } catch (x) { warnOnce("humbaba-drop", x); } } });          // after the fire is out: lightning burns what lies on the ground
-      if (f.id) keep(f.id, { ...towerState(f.id), dead: 1 });
+      if (!f.show) later(f, CLEAR, () => { for (const [p, item] of spots) { dust(f, "qol:gore", p); try { const it = f.dim.spawnItem(new ItemStack(item, 1), p); it.clearVelocity?.(); it.applyImpulse?.({ x: 0, y: 0.25, z: 0 }); } catch (x) { warnOnce("humbaba-drop", x); } } });          // after the fire is out: lightning burns what lies on the ground
+      if (f.star) goesCold(f); if (f.id) keep(f.id, { ...towerState(f.id), dead: 1 });
       for (const p of around(f, 60)) { try { p.onScreenDisplay.setTitle("§4Humbaba is no more", { fadeInDuration: 10, stayDuration: 70, fadeOutDuration: 30 }); } catch {} }
-      f.song = undefined; f.stage = "over"; later(f, 60, () => drop(f));
+      f.song = undefined; f.stage = "over"; later(f, 60, () => { drop(f); f.after?.(); });
     });
   }
 }
@@ -156,7 +156,7 @@ function happens(f, what, power) {
   if (what === "push") { const q = pose(f)?.[8]; sound(f, "mob.slime.squish", l, 0.45 + Math.random() * 0.15, 3); sound(f, "mob.pig.death", l, 0.3, 1.2); if (q) dust(f, "qol:muck", xyz(q)); return; }
   if (what === "sling") return sling(f, power);
   if (what === "mess") {                                                          // who has it in the face is waited for by nobody
-    const p = f.stuckOn && around(f, 40).find((q) => q.id === f.stuckOn.id && f.clock - f.stuckOn.at < 40); f.stuckOn = undefined; if (!p || Math.random() > 0.8) return;
+    const p = f.stuckOn && prey(f, 40).find((q) => q.id === f.stuckOn.id && f.clock - f.stuckOn.at < 40); f.stuckOn = undefined; if (!p || Math.random() > 0.8) return;
     const s = see(f, p); if (Math.abs(s.a) < 70) begin(f, s.d < 8 ? "grab_now" : "lunge"); return;
   }
   if (what === "jerk") return sound(f, "hit.chain", l, 0.5);
@@ -175,7 +175,7 @@ function happens(f, what, power) {
 // ---- caught
 function seize(f) {
   if (f.caught) return; const s = BODIES[f.ph].acts.grab_bites.held[0], q = at(f, ...s), z = at(f, s[0] * 0.4, s[1], s[2] * 0.45), A = [q.x, 0, q.z], B = [z.x, 0, z.z];
-  for (const p of around(f, 40)) if (fair(p) && nearest(A, B, [p.location.x, 0, p.location.z], [p.location.x, 0, p.location.z]).d < 1.35 && Math.abs(p.location.y - q.y) < 1.8) { f.caught = { p }; harm(f, p, 2, undefined); return; }
+  for (const p of prey(f, 40)) if (fair(p) && nearest(A, B, [p.location.x, 0, p.location.z], [p.location.x, 0, p.location.z]).d < 1.35 && Math.abs(p.location.y - q.y) < 1.8) { f.caught = { p }; harm(f, p, 2, undefined); return; }
 }
 /** One fifth of the swoop: three clods, near, middle, far, in the direction the hand has at this tick. The middle fifth goes straight at you. */
 function sling(f, k) {
@@ -190,52 +190,87 @@ function sling(f, k) {
 }
 /** Nobody left to kill: back on the post. What was offered stays offered. */
 export function lost(f) {
-  freeHeld(f); if (!f.id) return drop(f); for (const p of around(f, 90)) say(p, "§8§oHe hangs again, and waits."); f.loc = { ...f.base }; hang(f);
+  if (f.foes) { f.alone = 0; return; } freeHeld(f); if (!f.id) { drop(f); f.after?.(); return; } for (const p of around(f, 90)) say(p, "§8§oHe hangs again, and waits."); f.yaw = f.pole ? 0 : f.yaw; f.loc = { ...f.base }; hang(f);
 }
 
-// ---- the summit
-const spots = (s) => [[5, 0], [-5, 0], [0, 5], [0, -5]].map(([a, b]) => ({ x: s.x + a, y: ARENA_Y + 1, z: s.z + b }));
+// ---- the summit: the gifts, the fires, the pentagram
+const middle = (s) => ({ x: s.x, y: ARENA_Y + 1, z: s.z }), RUN = 26, BURNS = 18;
+const fireAt = (c, i, r = S.R) => { const [x, z] = S.points(r)[i]; return { x: c.x + x + 0.5, y: c.y, z: c.z + z + 0.5 }; };
+/** The fire goes along the two lines of point i, to their middles. */
+function runs(g, i) { const { c, r } = g.star, n = S.length(r); let was = 0; for (let t = 1; t <= RUN; t += 2) later(g, t, () => { const to = Math.ceil(n * t / (RUN - 1)); for (const q of S.run(g.dim, c, i, was, to, true, r)) dust(g, "minecraft:basic_flame_particle", q); was = to; if (t % 6 === 1) sound(g, "mob.blaze.shoot", fireAt(c, i, r), 0.5 + t / 60, 0.7); }); }
+/** A gift is taken: the bolt goes into the fire before its altar, the fire burns, and the lines run. The fourth reaches the post, and there it goes up. */
+export function strike(g, i, last) {
+  const { c, r, altars } = g.star, q = fireAt(c, i, r); if (altars) { S.frame(g.dim, c, i, r); const a = S.altar(i, r); for (let k = 0; k < 8; k++) dust(g, "minecraft:basic_flame_particle", { x: c.x + a.frame.x + rnd(0.2, 0.8), y: c.y + 1 + rnd(0.2, 0.9), z: c.z + a.frame.z + rnd(0.2, 0.8) }); }
+  bolt(g, q); S.fire(g.dim, c, i, true, r); runs(g, i); if (!last) return;
+  later(g, RUN + 2, () => runs(g, 0));                                             // the star closes: from his own point the last two lines
+  later(g, RUN * 2 + 6, () => { sound(g, "mob.warden.sonic_boom", pole(g), 0.5, 4); shake(g, pole(g), 0.35, 0.8, 40); for (let k = 0; k < 5; k++) { const p = k ? fireAt(c, k, r) : { x: pole(g).x, y: c.y, z: pole(g).z }; for (let h = 0; h < (k ? 8 : 26); h++) dust(g, "minecraft:basic_flame_particle", { x: p.x + rnd(-0.7, 0.7), y: p.y + 0.3 + h * (k ? 0.35 : 0.5), z: p.z + rnd(-0.7, 0.7) }); } });
+  later(g, RUN * 2 + 26, () => wake(g));
+}
+/** He is dead: the lines go out, the fires too. */
+function goesCold(f) { const { c, r } = f.star, n = S.length(r); for (let t = 0; t < 20; t += 2) later(f, 20 + t, () => { for (let i = 0; i < 5; i++) S.run(f.dim, c, i, Math.floor(n * (1 - (t + 2) / 20)), Math.ceil(n * (1 - t / 20)), false, r); }); later(f, 42, () => { for (let i = 1; i < 5; i++) S.fire(f.dim, c, i, false, r); }); }
+/** What was given before. A gift from the version with four bare fires has no number: it gets the next free one. */
+export const given = (st) => { const free = [1, 2, 3, 4].filter((i) => !st.o.some((q) => q.i === i)); return st.o.map((q) => q.i ? q : { ...q, i: free.shift() }); };
 export function summitTick() {
   for (const s of babelSites()) {
     if (s.st !== "done") continue; const id = idOf(s), st = towerState(id); if (st.dead) continue;
-    const dim = world.getDimension("overworld"), base = { x: s.x + 0.5, y: ARENA_Y + 1, z: s.z + 0.5 }, close = world.getAllPlayers().filter((p) => p.dimension.id === dim.id && Math.hypot(p.location.x - s.x, p.location.z - s.z) < SEEN && p.location.y > ARENA_Y - 24);
-    const f = fights.get(id); if (!close.length) { if (f && f.stage === "hung") drop(f); continue; }
-    if (f) continue;
-    try { if (!dim.getBlock({ x: s.x, y: ARENA_Y, z: s.z })) continue; } catch { continue; }
-    for (const e of dim.getEntities({ families: [FAMILY], location: base, maxDistance: 60 })) try { e.remove(); } catch {}          // left over from a world that was closed in the middle
-    let top; try { top = dim.getBlock({ x: s.x, y: ARENA_Y + POST_HIGH, z: s.z }); } catch {}
-    if (top?.isAir) { raisePost(dim, { x: s.x, y: ARENA_Y + 1, z: s.z }); for (const o of st.o) cmd(dim, `setblock ${o.x} ${ARENA_Y + 1} ${o.z} campfire ["extinguished"=false]`); }          // new, or a tower that was rebuilt: what was given still burns
-    const l = close[0].location, yaw = Math.round(Math.atan2(-(l.x - s.x), l.z - s.z) * 2 / Math.PI) * 90; hang(start(dim, base, { id, yaw }));
+    const dim = world.getDimension("overworld"), c = middle(s), close = world.getAllPlayers().some((p) => p.dimension.id === dim.id && Math.hypot(p.location.x - s.x, p.location.z - s.z) < SEEN);
+    const f = fights.get(id); if (!close) { if (f && f.stage === "hung") drop(f); continue; }
+    if (f) { if (f.stage === "hung" && !f.busy) for (let i = 1; i < 5; i++) if (!S.framed(dim, c, i)) S.frame(dim, c, i); continue; }          // a frame that was knocked off comes back
+    const [px, pz] = S.points()[0], corners = [[px, pz - 2], ...[1, 2, 3, 4].map((i) => { const a = S.altar(i); return [a.x, a.z]; })]; try { if (corners.some(([x, z]) => !dim.getBlock({ x: c.x + x, y: c.y, z: c.z + z }))) continue; } catch { continue; }          // all of the summit must be awake
+    for (const e of dim.getEntities({ families: [FAMILY], location: c, maxDistance: 60 })) try { e.remove(); } catch {}          // left over from a world that was closed in the middle
+    let top; try { top = dim.getBlock({ x: c.x + px, y: c.y + S.POST_HIGH - 1, z: c.z + pz }); } catch {}
+    if (!top || top.isAir) S.lay(dim, c);          // new, or a tower that was rebuilt
+    const G = given(st).map((q) => q.i); for (const i of G) { S.fire(dim, c, i, true); S.run(dim, c, i, 0, 99); } if (G.length === 4) S.run(dim, c, 0, 0, 99);          // what was given still burns
+    hang(standing(dim, c, { id }));
   }
 }
 const kindOf = (id) => Object.keys(OFFERINGS).find((k) => OFFERINGS[k].some((q) => id === q || id === `${q}_b` || id === `${q}_c`));
-/** Something is laid on a fire of the summit. Returns what happened. */
-export function offer(player, site, spot, typeId) {
-  const id = idOf(site), st = towerState(id), f = fights.get(id), k = kindOf(typeId ?? "");
-  if (st.dead) return "dead"; if (st.o.length >= 4) return f?.stage === "hung" ? (wake(f), "wake") : "no";
-  if (!k) { say(player, "§7§oThe fire is cold. It wants something holy, or something that is not."); return "no"; }
-  if (st.o.some((q) => q.k === k)) { say(player, `§7§o${OFFER_NAME[k][0].toUpperCase()}${OFFER_NAME[k].slice(1)} has been given already.`); return "again"; }
-  if (st.o.some((q) => q.x === spot.x && q.z === spot.z)) { say(player, "§7§oThis fire burns already."); return "burns"; }
-  try { if (String(player.getGameMode?.()).toLowerCase() !== "creative") { const c = player.getComponent("minecraft:inventory").container, i = player.selectedSlotIndex, it = c.getItem(i); if (it.amount > 1) { it.amount--; c.setItem(i, it); } else c.setItem(i, undefined); } } catch (e) { warnOnce("humbaba-take", e); }
-  const o = [...st.o, { k, x: spot.x, z: spot.z }]; keep(id, { ...st, o }); const g = f ?? { dim: player.dimension, q: [], clock: 0 };
-  bolt(g, { x: spot.x + 0.5, y: spot.y, z: spot.z + 0.5 }); cmd(player.dimension, `setblock ${spot.x} ${spot.y} ${spot.z} campfire ["extinguished"=false]`);
-  if (o.length === 4 && f) later(f, 50, () => wake(f)); else say(player, `§6§o${o.length} of 4.`); return "given";
+/** May this lie on altar i? "" or why not. */
+function refused(st, i, typeId) {
+  const k = kindOf(typeId ?? ""), G = given(st); if (G.some((q) => q.i === i)) return "This fire burns already.";
+  if (!k) return "The frame is empty. It wants something holy, or something that is not."; return G.some((q) => q.k === k) ? `${OFFER_NAME[k][0].toUpperCase()}${OFFER_NAME[k].slice(1)} has been given already.` : "";
 }
+/** Something is given at altar i. hung: the game has put it into the frame itself; else it is taken from the hand here. Returns what happened. */
+export function offer(player, site, i, typeId, hung = false) {
+  const id = idOf(site), st = towerState(id), f = fights.get(id), k = kindOf(typeId ?? ""); if (st.dead) return "dead"; if (!f || f.stage !== "hung") return "no"; if (f.busy) return "busy";
+  if (st.o.length >= 4) { wake(f); return "wake"; } const no = refused(st, i, typeId); if (no) { say(player, "§7§o" + no); return "no"; }
+  if (!hung) try { if (String(player.getGameMode?.()).toLowerCase() !== "creative") { const c = player.getComponent("minecraft:inventory").container, n = player.selectedSlotIndex, it = c.getItem(n); if (it.amount > 1) { it.amount--; c.setItem(n, it); } else c.setItem(n, undefined); } } catch (e) { warnOnce("humbaba-take", e); }
+  const o = [...given(st), { k, i }], last = o.length === 4; keep(id, { ...st, o }); f.busy = true; sound(f, "respawn_anchor.charge", fireAt(f.star.c, i), 0.6, 2); say(player, last ? "§4§oThat was the last one." : `§6§o${o.length} of 4.`);
+  later(f, BURNS, () => { f.busy = false; strike(f, i, last); if (last) f.busy = true; });          // it hangs there for a moment, and then the sky takes it
+  return "given";
+}
+/** The frame, the stone behind it and the fire before it all mean the same altar: on a phone nobody hits a frame at the first try. */
 export function onUse(e) {
-  const b = e.block; if (!b || Math.abs(b.y - ARENA_Y - 5) > 12) return; const s = babelSites().find((q) => Math.abs(q.x - b.x) <= 6 && Math.abs(q.z - b.z) <= 6); if (!s || e.isFirstEvent === false) return;
-  const id = idOf(s), st = towerState(id), fire = spots(s).find((q) => q.x === b.x && q.z === b.z && q.y === b.y), post = b.x === s.x && b.z === s.z;
-  if (fire && !st.dead) { e.cancel = true; const it = e.itemStack?.typeId, player = e.player; system.run(() => { try { offer(player, s, fire, it); } catch (x) { warnOnce("humbaba-offer", x); } }); }
-  else if (post && st.o.length === 4 && fights.get(id)?.stage === "hung") { e.cancel = true; system.run(() => wake(fights.get(id))); }
+  const b = e.block; if (!b || Math.abs(b.y - ARENA_Y - 5) > 12) return; const s = babelSites().find((q) => Math.abs(q.x - b.x) <= 18 && Math.abs(q.z - b.z) <= 18); if (!s) return;
+  const id = idOf(s), st = towerState(id), c = middle(s), P = S.points(), x = b.x - c.x, z = b.z - c.z, y = b.y - c.y, player = e.player, it = e.itemStack?.typeId, f = fights.get(id); if (st.dead) return;
+  for (let i = 1; i < 5; i++) {
+    const a = S.altar(i), inFrame = x === a.frame.x && z === a.frame.z && y === 1; if (!inFrame && !(x === a.x && z === a.z && y >= 0 && y < 4) && !(x === P[i][0] && z === P[i][1] && y === 0)) continue;
+    const ok = f?.stage === "hung" && !f.busy && !f.waits && e.isFirstEvent !== false && (st.o.length >= 4 || !refused(st, i, it)), hang = ok && inFrame && st.o.length < 4; if (!hang) e.cancel = true;          // only the right thing gets into a frame at all
+    if (hang) { f.waits = true; const slot = player.selectedSlotIndex, had = count(player, slot, it); system.runTimeout(() => { f.waits = false; try { offer(player, s, i, it, had === undefined || count(player, slot, it) < had); } catch (q) { warnOnce("humbaba-offer", q); } }, 2); }
+    else if (e.isFirstEvent !== false) system.run(() => { try { offer(player, s, i, it); } catch (q) { warnOnce("humbaba-offer", q); } }); return;
+  }
+  if (x === P[0][0] && z === P[0][1] && st.o.length >= 4 && f?.stage === "hung" && !f.busy) { e.cancel = true; system.run(() => wake(f)); }
+}
+/** How many lie in that place of the hand; undefined for somebody whose hand never empties. */
+function count(p, slot, id) { try { if (String(p.getGameMode?.()).toLowerCase() === "creative") return undefined; const it = p.getComponent("minecraft:inventory").container.getItem(slot); return it?.typeId === id ? it.amount : 0; } catch { return undefined; } }
+/** All of it by itself, wherever you like: star, post, four bolts, the eye. What stood there is written down and comes back afterwards (cheat, and the zoo's court). */
+const UNDO = "qol:humbaba_undo", undone = () => { try { return JSON.parse(world.getDynamicProperty(UNDO) ?? "{}"); } catch { return {}; } };
+export function restore(dim) { const all = undone(), was = all[dim.id]; if (!was) return; const left = S.undo(dim, was); if (left.length) all[dim.id] = left; else delete all[dim.id]; try { world.setDynamicProperty(UNDO, JSON.stringify(all)); } catch (e) { warnOnce("humbaba-undo", e); } }
+export function ceremony(dim, c, opts = {}) {
+  restore(dim); const was = []; S.lay(dim, c, { r: opts.r, altars: opts.altars, was }); try { world.setDynamicProperty(UNDO, JSON.stringify({ ...undone(), [dim.id]: [...(undone()[dim.id] ?? []), ...was] })); } catch (e) { warnOnce("humbaba-undo", e); }
+  const f = standing(dim, c, opts); f.show = true; f.after = () => restore(dim); hang(f); [1, 2, 3, 4].forEach((i, n) => later(f, 40 + n * 44, () => strike(f, i, n === 3))); return f;
 }
 /** Cheats: any part of the fight, right here, without a tower. */
 export function fightHere(player, ph = "1") {
-  const l = player.location, v = player.getViewDirection(), n = Math.hypot(v.x, v.z) || 1, base = { x: Math.floor(l.x + v.x / n * 12) + 0.5, y: Math.floor(l.y), z: Math.floor(l.z + v.z / n * 12) + 0.5 }, key = `here${player.dimension.id}`; const old = fights.get(key); if (old) drop(old);
+  const l = player.location, v = player.getViewDirection(), n = Math.hypot(v.x, v.z) || 1, base = { x: Math.floor(l.x + v.x / n * 12) + 0.5, y: Math.floor(l.y), z: Math.floor(l.z + v.z / n * 12) + 0.5 }, key = `here${player.dimension.id}`; const old = fights.get(key); if (old) drop(old); restore(player.dimension);
   const f = start(player.dimension, base, { reach: 40 }); f.yaw = facing(f, l); f.song = SONG[ph]; body(f, String(ph), "roar"); f.stage = "change"; later(f, BODIES[ph].acts.roar.n, () => ready(f)); return f;
 }
-export function stopHere(player) { let n = 0; for (const f of [...fights.values()]) if (f.dim.id === player.dimension.id && !f.id) { drop(f); n++; } for (const e of player.dimension.getEntities({ families: [FAMILY], location: player.location, maxDistance: 90 })) if (![...fights.values()].some((f) => f.e?.id === e.id)) try { e.remove(); } catch {} return n; }
+export function stopHere(player) { let n = 0; for (const f of [...fights.values()]) if (f.dim.id === player.dimension.id && !f.id && !f.foes) { drop(f); n++; } for (const e of player.dimension.getEntities({ families: [FAMILY], location: player.location, maxDistance: 90 })) if (![...fights.values()].some((f) => f.e?.id === e.id)) try { e.remove(); } catch {} restore(player.dimension); return n; }
+/** Cheats: the whole of it from the first bolt, here, where you look. */
+export function summonHere(player) { stopHere(player); const l = player.location, v = player.getViewDirection(), n = Math.hypot(v.x, v.z) || 1; return ceremony(player.dimension, { x: Math.floor(l.x + v.x / n * 6), y: Math.floor(l.y), z: Math.floor(l.z + v.z / n * 6) }, { reach: 15 }); }
 export function toSummit(player) {
   const s = babelSites().filter((q) => q.st === "done").sort((a, b) => Math.hypot(a.x - player.location.x, a.z - player.location.z) - Math.hypot(b.x - player.location.x, b.z - player.location.z))[0]; if (!s) return false;
-  player.teleport({ x: s.x + 0.5, y: ARENA_Y + 1.1, z: s.z + 12.5 }, { dimension: world.getDimension("overworld"), facingLocation: { x: s.x, y: ARENA_Y + 6, z: s.z } }); return true;
+  player.teleport({ x: s.x + 0.5, y: ARENA_Y + 1.1, z: s.z + 12.5 }, { dimension: world.getDimension("overworld"), facingLocation: { x: s.x, y: ARENA_Y + 6, z: s.z - S.R } }); return true;
 }
 export function humbabaReset() { fights.clear(); }
 export function initHumbaba() {

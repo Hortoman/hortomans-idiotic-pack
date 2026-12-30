@@ -409,7 +409,7 @@ def furnish(g, f, A, rng):
 
 # ---------------- the summit ----------------
 def arena(g, rng):
-    """A dead cedar grove round an open court (his pick): burnt trunks at the edge, a post in the middle for Humbaba, four cold fires for the four offerings."""
+    """A dead cedar grove round an open court (his pick): burnt trunks at the edge. Humbaba's post, the four altars with their fires and the pentagram are laid by scripts/humbaba_summit.js."""
     L = ARENA; r0 = M.STAGES[-1][1]
     for k, y in enumerate(range(L - 7, L + 1)):                                        # the top flares out on corbels
         m = SQ <= r0 + np.minimum(4, (k + 1) // 2 + (AT % 4 < 2)); fresh = m & (SQ >= r0 - 2) & np.isin(g[:, :, y], [0, AIR]); g[:, :, y][fresh] = shade(RAMPS[6], tone(y))[fresh]
@@ -448,8 +448,6 @@ def arena(g, rng):
     for a in range(-4, 5):
         for b in range(-4, 5):
             if a * a + b * b <= 18: g[a + X0, b + X0, L] = ID["blackb" if (a + b) % 2 else "wart" if a * a + b * b < 5 else "blackc"]
-    for q in range(1, 10): g[X0, X0, L + q] = ID["log"]                                 # the post
-    for a, b in ((5, 0), (-5, 0), (0, 5), (0, -5)): g[a + X0, b + X0, L] = ID["blackb"]; g[a + X0, b + X0, L + 1] = ID["fire0"]
     for a in range(-2, 2):
         for b in range(-2, 2): g[a + X0, b + X0, MARK] = ID["gold"]
 

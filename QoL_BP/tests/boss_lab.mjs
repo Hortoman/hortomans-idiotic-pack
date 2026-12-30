@@ -10,12 +10,12 @@ Math.random = () => { s0 = (s0 * 1103515245 + 12345) % 2147483648; return s0 / 2
 export const warned = []; console.warn = (...a) => warned.push(a.join(" "));
 let bad = 0; export const ok = (c, m) => { if (!c) { bad++; console.log("FAIL", m); } else console.log("ok  ", m); }; export const finish = () => { ok(!warned.length, "no warnings" + (warned.length ? ": " + warned.slice(0, 5).join(" | ") : "")); process.exit(bad ? 1 : 0); };
 const rad = Math.PI / 180;
-export function lab(K, { y = 0, ring = 23, post = 0, size = 1.25 } = {}) {
+export function lab(K, { y = 0, note, ring = 23, post, size = 1.25 } = {}) {
   const BODIES = K.S.bodies, Y = y; let nid = 0, tick = 0;
   class Dim {
     constructor() { this.id = "minecraft:overworld"; this.ents = []; this.cmds = []; this.blocks = new Map(); this.bolts = []; this.items = []; this.sounds = {}; this.dusts = 0; }
-    getBlock({ x, y, z }) { const k = `${x},${y},${z}`, d = this, t = this.blocks.get(k) ?? (y < Y ? "minecraft:stone" : x === 0 && z === 0 && y < Y + post ? "minecraft:pale_oak_log" : "minecraft:air"); return { x, y, z, typeId: t, isAir: t === "minecraft:air", isLiquid: false, location: { x, y, z }, dimension: d, setType(q) { d.blocks.set(k, q); } }; }
-    runCommand(c) { this.cmds.push(c); return { successCount: 1 }; }
+    getBlock({ x, y, z }) { const k = `${x},${y},${z}`, d = this, t = this.blocks.get(k) ?? (y < Y ? "minecraft:stone" : post && x === post.x && z === post.z && y < Y + post.high ? "minecraft:pale_oak_log" : "minecraft:air"); return { x, y, z, typeId: t, isAir: t === "minecraft:air", isLiquid: false, location: { x, y, z }, dimension: d, setType(q) { d.blocks.set(k, q); } }; }
+    runCommand(c) { this.cmds.push(c); const m = /^setblock (-?\d+) (-?\d+) (-?\d+) (\S+)(.*)/.exec(c); if (m) this.blocks.set(`${m[1]},${m[2]},${m[3]}`, "minecraft:" + m[4].replace("minecraft:", "") + (/"extinguished"=false/.test(m[5]) ? "_burning" : "")); return { successCount: 1 }; }
     playSound(id) { this.sounds[id] = (this.sounds[id] ?? 0) + 1; } spawnParticle() { this.dusts++; }
     spawnItem(i, l) { this.items.push({ id: i.typeId, l, tick: system.currentTick }); return { clearVelocity() {}, applyImpulse() {} }; }
     spawnEntity(id, l) {
@@ -66,20 +66,20 @@ export function lab(K, { y = 0, ring = 23, post = 0, size = 1.25 } = {}) {
   // one who does a bit of everything, eight seconds each: for looking at
   BOTS.mixed = (f) => { const k = Math.floor(tick / 160) % 5, p = players[0]; BOTS[["learner", "backer", "circler", "archer", "greedy"][k]](f); if (k === 3) swing(p, f, 12); };
   function clear() { K.fights.clear(); dim.ents = []; dim.items = []; dim.bolts = []; dim.sounds = {}; waiting.length = 0; }
-  function whole(begin, bot, { mortal = false, limit = 24000, from = [0, 14] } = {}) {
+  function whole(begin, bot, { mortal = false, limit = 24000, stop, from = [0, 14] } = {}) {
     clear(); players = [mk("p", ...from)]; const p = players[0]; p.mortal = mortal; const g = begin(), s = { used: {}, act: 0, think: 0, open: 0, ticks: 0, far: 0, bodies: [], order: [], rows: [], caught: 0, tries: 0, longest: 0 }; let last, was, dry = 0;
     while (K.fights.size && s.ticks < limit) {
       const h = p.hits, b = dim.bolts.length; go(g, g.stage === "fight" ? BOTS[bot] : undefined); s.ticks++;
       if (g.ph !== last) { s.bodies.push([g.ph, s.ticks]); last = g.ph; }
-      if (g.e) s.rows.push({ ph: g.ph, act: g.act, t: g.t, x: +g.e.location.x.toFixed(2), z: +g.e.location.z.toFixed(2), yaw: +g.yaw.toFixed(1), px: +p.location.x.toFixed(2), py: +(p.location.y - Y).toFixed(2), pz: +p.location.z.toFixed(2), hit: p.hits > h, bolt: dim.bolts.length > b, held: !!g.held, tired: !!g.tired, air: g.air?.length ? g.air.map((q) => [+(q.q[0]).toFixed(2), +(q.q[1] - Y).toFixed(2), +(q.q[2]).toFixed(2)]) : undefined, slow: p.slow > system.currentTick, lean: BODIES[g.ph].acts[g.act]?.lean ? +(g.tilt ?? 0).toFixed(2) : 0, mode: g.mode, stage: g.stage, hp: g.e.fights ? +(g.e.hp / BODIES[g.ph].health).toFixed(3) : 0 }); else s.rows.push(null);
+      if (g.e) s.rows.push({ ...note?.(g, dim), ph: g.ph, act: g.act, t: g.t, x: +g.e.location.x.toFixed(2), z: +g.e.location.z.toFixed(2), yaw: +g.yaw.toFixed(1), px: +p.location.x.toFixed(2), py: +(p.location.y - Y).toFixed(2), pz: +p.location.z.toFixed(2), hit: p.hits > h, bolt: dim.bolts.length > b, held: !!g.held, tired: !!g.tired, air: g.air?.length ? g.air.map((q) => [+(q.q[0]).toFixed(2), +(q.q[1] - Y).toFixed(2), +(q.q[2]).toFixed(2)]) : undefined, slow: p.slow > system.currentTick, lean: BODIES[g.ph].acts[g.act]?.lean ? +(g.tilt ?? 0).toFixed(2) : 0, mode: g.mode, stage: g.stage, hp: g.e.fights ? +(g.e.hp / BODIES[g.ph].health).toFixed(3) : 0 }); else s.rows.push(null);
       if (mortal && p.hp <= 0) { s.died = g.ph; break; }
-      if (g.stage !== "fight") { was = undefined; continue; }
+      if (stop?.(g, s)) break; if (g.stage !== "fight") { was = undefined; continue; }
       const o = BODIES[g.ph].acts[g.act]?.open, open = g.mode === "think" || g.act === "stagger" || g.act === "pant" || (o && g.t >= o[0] && g.t <= o[1]); if (open) { s.open++; dry = 0; } else s.longest = Math.max(s.longest, ++dry);
       if (g.mode === "think") s.think++; else s.act++;
       const name = g.mode === "glide" ? g.move : g.act; if (g.mode !== "think" && (was !== name || g.t <= 1 && s.t > 2)) { s.used[g.ph + name] = (s.used[g.ph + name] ?? 0) + 1; if (g.move === name) s.order.push(g.ph + name); if (K.S.moves[g.ph]?.[name]?.danger) s.tries++; } was = g.mode === "think" ? undefined : name; s.t = g.t;
       if (g.held && !s.was) s.caught++; s.was = !!g.held; if (Math.hypot(g.loc.x, g.loc.z) > g.reach + 9) s.far++;
       const L = s.legs ??= { yaw: g.yaw, x: g.e?.location.x, z: g.e?.location.z, n: 0 }, still = g.mode === "think" && ["walk", "run", "back"].includes(g.act) && g.e && Math.hypot(g.e.location.x - L.x, g.e.location.z - L.z) < 0.01 && Math.abs(g.yaw - L.yaw) < 0.6; L.n = still ? L.n + 1 : 0; s.mill = Math.max(s.mill ?? 0, L.n); L.yaw = g.yaw; L.x = g.e?.location.x; L.z = g.e?.location.z;          // legs that go while he stands
- if (post && Math.hypot(g.loc.x, g.loc.z) < 1.3) s.post = (s.post ?? 0) + 1;
+ if (post && g.stage === "fight" && Math.hypot(g.loc.x - post.x - 0.5, g.loc.z - post.z - 0.5) < 1.1) s.post = (s.post ?? 0) + 1;
     }
     let run = 0, w; for (const k of s.order) { run = k === w ? run + 1 : 1; w = k; s.same = Math.max(s.same ?? 0, run); }
     s.taken = p.taken; s.hits = p.hits; s.struck = p.struck ?? 0; s.f = g; return s;
