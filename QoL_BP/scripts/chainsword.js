@@ -49,9 +49,9 @@ function count(player, c, i, it, n, at) {
   return "breaks";
 }
 /** A blow has landed with this blade: the eye in it has seen another one. */
-export function fed(player, at) {
+export function fed(player, at, away = false) {
   try {
-    const c = bag(player), i = [player.selectedSlotIndex ?? 0, ...Array(c.size).keys()].find((k) => { const it = c.getItem(k); return FEEDS.includes(it?.typeId === OUT ? read(it, "qol:blade") : it?.typeId); });
+    const c = bag(player), i = away ? [...Array(c.size).keys()].find((k) => { const it = c.getItem(k); return it?.typeId === OUT && FEEDS.includes(read(it, "qol:blade")); }) : FEEDS.includes(c.getItem(player.selectedSlotIndex ?? 0)?.typeId) ? player.selectedSlotIndex ?? 0 : undefined;   // the one that struck, also when he owns two
     if (i === undefined) return undefined; const it = c.getItem(i);
     return count(player, c, i, it, (read(it, USED) ?? 0) + 1, at);
   } catch (e) { warnOnce("chain-fed", e); }
@@ -158,7 +158,7 @@ function victim(dim, at, player, s) {
 function strike(player, t, s) {
   s.hit.add(t.id);
   const n = force(s.blade).damage; try { t.applyDamage(n, { cause: "entityAttack", damagingEntity: player }); if (s.big?.e === t) s.big.struck(n, player, s.pos); } catch (e) { warnOnce("chain-hit", e); }
-  if (FEEDS.includes(s.blade)) { const w = fed(player, s.pos); if (w) { s.blade = { opens: GLIMMER, falls: BREAKING, breaks: AWAKE }[w]; show(s.e, s.blade); } } else if (s.blade === AWAKE) try { player.dimension.spawnParticle("qol:violet", s.pos); } catch {}
+  if (FEEDS.includes(s.blade)) { const w = fed(player, s.pos, true); if (w) { s.blade = { opens: GLIMMER, falls: BREAKING, breaks: AWAKE }[w]; show(s.e, s.blade); } } else if (s.blade === AWAKE) try { player.dimension.spawnParticle("qol:violet", s.pos); } catch {}
 }
 const solid = (dim, p) => { try { const b = dim.getBlock({ x: Math.floor(p.x), y: Math.floor(p.y), z: Math.floor(p.z) }); return !!b && !b.isAir && !b.isLiquid; } catch { return false; } };
 function fly(player, dim, s) {
@@ -186,8 +186,8 @@ export function step(player, s, tick) {
     const d = sub(chest(player), s.pos), n = len(d), BACK_SPEED = force(s.blade).back;
     if (n <= BACK_SPEED) return retrieve(player);
     s.vel = { x: (d.x / n) * BACK_SPEED, y: (d.y / n) * BACK_SPEED, z: (d.z / n) * BACK_SPEED };
-    s.pos = add(s.pos, s.vel);
-    const t = victim(dim, s.pos, player, s); if (t) strike(player, t, s);
+    const from = s.pos, bits = Math.ceil(BACK_SPEED / 1.8), way = s.vel;            // looked at every 1.8 blocks: Humbaba's comes back so fast that it passed over whoever stood between
+    for (let i = 1; i <= bits; i++) { s.pos = add(from, way, i / bits); const t = victim(dim, s.pos, player, s); if (t) strike(player, t, s); }
   } else if (s.mode === "swing") {
     swing(player, s);
     if (flying.get(player.id) !== s) return;
