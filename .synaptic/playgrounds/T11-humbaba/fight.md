@@ -38,7 +38,7 @@
 | The eye | Chainsword + Eye of Humbaba in the crafting table. Nothing to see for 90 landed blows, then violet shows; at 240 it breaks: 15 damage instead of 10, chain 38 instead of 24, half again as fast. The count stays in the sword |
 | Cheats | Menu, Tower of Babel, Humbaba: to his post, any body here, take him away. Give: Eye, awake sword |
 
-**Fairness, measured:** for every blow a player who stands still is hit, and one who starts to run half a second before it has at least 4 of 12 directions that save him.
+**Fairness, measured:** a player who stands still is hit (always in front, two times in three or more behind him), and one who starts to run half a second before it has at least 4 of 12 directions that save him.
 
 **To look at first in the game** (what no mock can say): does he glide or stutter when he walks; do the blows hurt where they are seen; does a swing at an arm count; is the caught player held in the hand; do the four bolts come in the right picture; does the music change and stop.
 
