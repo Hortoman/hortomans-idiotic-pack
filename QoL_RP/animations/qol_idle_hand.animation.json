@@ -1,0 +1,16 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.qol.idle_hand.away": {
+      "loop": true,
+      "bones": {
+        "rightarm": { "scale": "variable.is_first_person ? 0.0 : 1.0", "position": [0, "variable.is_first_person ? -200.0 : 0.0", 0] },
+        "leftarm": { "scale": "variable.is_first_person ? 0.0 : 1.0", "position": [0, "variable.is_first_person ? -200.0 : 0.0", 0] }
+      }
+    },
+    "animation.qol.idle_hand.back": {
+      "animation_length": 0.05,
+      "bones": { "rightarm": { "scale": 1.0 }, "leftarm": { "scale": 1.0 } }
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.91.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.91.1. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -590,8 +590,9 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 ### Pictures over the screen (2.89.0, untested)
 ![drinking, smoking, and the face after a survived fall](images/f_overlays.webp)
 
-* **Idle hands (2.89.0, untested):** stand completely still for 8 seconds and gloved hands open a bottle and drink (7 s) or smoke (16 s), at random. Moving, looking about or a blow ends it at once; then half a minute of peace. Your own hand stays visible under them: the game does not let a pack hide it.
-* **Saved (2.89.0, untested):** when a fall should have cost at least 2 hearts (7 blocks and more) and took nothing at all, whatever saved you (water, a mount, a boat, slime; the chainsword's chain only if it catches you in the last block before the ground), a face fills the screen for 0.3 s and fades. The same when hay, a bed or armour took only part of it but without them you would be dead. Not in creative, with wings, on ladders, after teleports; at most once in 3 seconds. Both have a switch in Chaos Settings.
+* **Idle hands (2.89.0, work in the owner's test, 2026-12-30):** stand completely still for 8 seconds and gloved hands open a bottle and drink (7 s) or smoke (16 s), at random. Your own hand and what it holds leave the screen meanwhile (2.91.1, untested). Moving, looking about or a blow ends it at once; then half a minute of peace.
+* **Saved (2.89.0, mended in 2.91.1, untested):** a face fills the screen for 0.3 s and fades when a fall should have cost at least 2 hearts (7 blocks and more) and **something caught you**: water, lava, powder snow, a web, a ladder or vines, slime, honey, hay, a bed, a mount or vehicle, or the chainsword's chain in the last block before the ground. It must have taken all of the damage, or so much that you live where you would have died. Plain ground never shows it, however good your boots. Not in creative, with wings, or in a world without fall damage.
+* Both have a switch in Chaos Settings.
 
 ### Stand still and the land is made faster (2.83.0, untested in game)
 ![which piece of land comes first, and how far it reaches](images/f_order.webp)

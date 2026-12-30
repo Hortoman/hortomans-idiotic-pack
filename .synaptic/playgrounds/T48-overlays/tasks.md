@@ -32,3 +32,7 @@ Green light: build and release, clip and picture may be in the public repository
 **Same version:** the chain counts only in the last block of a fall, not at every swing. At high speed that is the last tick before the ground, up to 4 blocks (`lastMoment`).
 
 My choice: 30 s of rest between clips, the face at most once in 3 s, nothing over menus, the big map or event banners.
+
+**2.91.1, his test (2026-12-30, 21:09):** the clips work great. Two orders: the face came with **any** fall, only saves should show it; and his own hand should be hidden while a clip runs.
+- Face: "no damage was heard of" is no proof in the game (a stutter in the air ended the fall early, the damage can be told late; which of the two it was is my guess). Now `cushion()` must name what caught him, a fall ends only on ground, water, a mount or a cushion, and his hearts are a second witness. Armour is no save (my choice). A mace blow or a wind charge that cancels a fall shows nothing: no block to see.
+- Hand: the earlier word "the game does not let a pack hide it" was wrong. An animation played on the player reaches the first person arms and can ask `variable.is_first_person`: `qol_idle_hand.animation.json`. A `stopExpression` brings the hand back on his own device at the first step.
