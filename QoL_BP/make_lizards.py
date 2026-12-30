@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """2.24.0 LIZARDS (docs/LIZARDS.md), from design/lizard.py: KOMODO DRAGON = look A without the frill (poison bite), SPITTER = look B (frill, poison spit).
 Joint angles and the folded frill are the geometry's own bone rotations; the animations only add movement. Run from QoL_BP: python3 make_lizards.py (also draws images/lizards.gif)."""
+if __name__ == "__main__": __import__("guard").old(__file__)
 import base64, json, math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont

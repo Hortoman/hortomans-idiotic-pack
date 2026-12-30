@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """2.23.0 CARGO BIRDS + SEAGULL (docs/CARGO_BIRDS.md): pack files from the models he picked (design/birds.py: pelican C, frigatebird C, herring gull).
 Run from QoL_BP: python3 make_birds.py. Also writes mobspecs/{pelican,frigatebird,seagull}.mobspec.json (openable in Mob Forge)."""
+if __name__ == "__main__": __import__("guard").old(__file__)
 import base64, json, os, sys
 H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")
 sys.path.insert(0, H); sys.path.insert(0, os.path.join(H, "design"))

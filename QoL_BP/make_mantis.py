@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """2.31.0 THE MANTIS (T2), his picks of 2026-12-26: one body, three colours, head 1. Female (rideable, tamed with her head on yours), male (smaller, faster,
 weaker), and the head you wear. Behaviour: scripts/mantis.js and scripts/mounts.js. Run from QoL_BP: python3 make_mantis.py"""
+if __name__ == "__main__": __import__("guard").old(__file__)
 import base64, io, json, os, sys
 H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")
 sys.path.insert(0, H); sys.path.insert(0, os.path.join(H, "design"))

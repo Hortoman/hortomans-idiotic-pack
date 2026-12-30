@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generates the ant item icons, the larval cell texture + model and the BP block / item definitions (pixel art drawn in code).
 Run from QoL_BP: python3 make_ant_assets.py"""
+if __name__ == "__main__": __import__("guard").old(__file__)
 import json, os, random
 from PIL import Image
 

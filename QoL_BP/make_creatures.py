@@ -4,6 +4,7 @@ Run from QoL_BP:  python3 make_creatures.py   (the aliens and the tree lurker co
 Laser = a custom arrow made of a bare shaft (no quills, no head), one solid colour, no gravity, very fast. Bedrock has no coloured light, so the colour
 comes from the texture and the hitscan beam, and the light itself is a script-placed light block that follows the laser (scripts/lasers.js).
 Idiot = the pack logo as a flat sprite (no volume): ONE flat double-sided plane (2.6.0), turned to face the player by scripts/idiots.js."""
+if __name__ == "__main__": __import__("guard").old(__file__)
 import json, os
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(HERE, "..", "QoL_RP")

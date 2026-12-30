@@ -7,6 +7,7 @@ artisan bezels, compass dials, arrows, hand-made menu icons, or archived v2.57 U
 Run with Pillow:
   uv run -q --with pillow python QoL_BP/make_ui_lab_assets.py [--icons-only]
 """
+if __name__ == "__main__": __import__("guard").old(__file__)
 import json
 import math
 import os

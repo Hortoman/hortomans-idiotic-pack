@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """2.20.0 THE KANGAROO (docs/KANGAROO.md): Mob Forge mobspec, pouch walls, the pouch dimension, spawn rules, names, and the design sheet. Run: python3 make_kangaroo.py
 then: python3 mob_import.py mobspecs/kangaroo.mobspec.json"""
+if __name__ == "__main__": __import__("guard").old(__file__)
 import json, os, random
 from PIL import Image
 from make_mobs import Mob, swing, bob

@@ -4,6 +4,7 @@ Until the Content Log (Settings > Creator) says why, every recipe also exists in
  B = format 1.20.10 with `unlock: AlwaysUnlocked` (the form Microsoft's own troubleshooting page shows, plus an explicit unlock)
  C = format 1.12 (the oldest form of the wiki examples) with `priority: 0`
 Variant A files are the master: edit those, then run `python3 make_recipes.py`.  Files named *_b.json / *_c.json are generated and overwritten."""
+if __name__ == "__main__": __import__("guard").old(__file__)
 import json, glob, os
 HERE = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(HERE, "recipes")
 def variants(a):

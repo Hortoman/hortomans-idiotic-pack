@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """2.29.0 TRILOBITE (docs/ARTHROPODS.md): design A, one flat slab, turtle-sized. A harmless wild animal: not tameable, not a mount.
 It crawls the sea floor and the beaches. Run from QoL_BP: python3 make_trilobite.py"""
+if __name__ == "__main__": __import__("guard").old(__file__)
 import base64, json, os, sys
 H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")
 sys.path.insert(0, H); sys.path.insert(0, os.path.join(H, "design"))

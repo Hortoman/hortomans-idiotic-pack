@@ -3,6 +3,7 @@
 2.2.10: PLACEHOLDER art + sound for the Chocolate Rain and Baal events (the user will send the real Baal image and the chocolate rain song;
 drop them over the same file names and rebuild: textures/ui/qol_baal.png, qol_banner_baal.png, qol_banner_chocolate_rain.png, sounds/qol/chocolate_rain.ogg).
 Run from QoL_BP: python3 make_event_assets.py  (needs Pillow, numpy, ffmpeg). Offline tool, not shipped logic."""
+if __name__ == "__main__": __import__("guard").old(__file__)
 import os, math, subprocess, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont

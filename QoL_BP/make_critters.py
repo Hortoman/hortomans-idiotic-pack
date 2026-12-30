@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """2.32.0 (T21 to T23), his picks of 2026-12-27: the brown shrew, Jaekelopterus (rideable water mount, three colours), Mixopterus (small wild spiny sea
 scorpion, three colours). Models: design/critters.py. Run from QoL_BP: python3 make_critters.py"""
+if __name__ == "__main__": __import__("guard").old(__file__)
 import base64, json, os, sys
 H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")
 sys.path.insert(0, H); sys.path.insert(0, os.path.join(H, "design"))

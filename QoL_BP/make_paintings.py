@@ -5,6 +5,7 @@ PAINTING: Bedrock gives an add-on no way to add NEW vanilla painting variants, s
 Six pictures are ORIGINAL pixel art drawn by this script; variant 2 (the pig) is one the owner allows. 2.21.0 removed the others at his request: they must never come back.
 NECKLACE: item only (the effect is scripts/necklace.js).
 Run from QoL_BP:  python3 make_paintings.py"""
+if __name__ == "__main__": __import__("guard").old(__file__)
 import json, math, os
 from PIL import Image, ImageDraw
 H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")

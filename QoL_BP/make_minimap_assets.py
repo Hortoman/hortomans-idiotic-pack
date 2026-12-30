@@ -5,6 +5,7 @@ menu icons, the qol:mod_menu item/recipe/icon, and an optional preview sheet.
 Run from QoL_BP (or anywhere):
     uv run -q --with pillow python QoL_BP/make_minimap_assets.py
 """
+if __name__ == "__main__": __import__("guard").old(__file__)
 import json
 import math
 import os

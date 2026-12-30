@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """T27: the tome. Writes its item, recipe, icon, the study boss bar, one picture per animal and scripts/tome_data.js. Run from QoL_BP."""
+if __name__ == "__main__": __import__("guard").old(__file__)
 import glob, json, math, os
 from PIL import Image, ImageDraw
 import sys

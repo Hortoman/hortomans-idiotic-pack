@@ -3,6 +3,7 @@
 ONE item `qol:kippa` (the 16 colour items are gone): format 1.21.60, `minecraft:dyeable` (dye it in a crafting grid / cauldron like leather armour), wearable head slot, durability/enchantable/repairable like the leather helmet.
 Look: attachable with material `entity_alphatest_change_color` (the dye tint), a GREY texture, and a render controller whose colour comes from `query.armor_color_slot(0, n)` (pattern of the community Dyeable-Armor template and Microsoft's docs).
 NOT TESTED IN GAME. Guesses: slot index 0 = head; if the worn cap shows black/uncoloured, try slot 1 or ask for the Content Log. Run: python3 make_kippa.py  (deletes every old kippa file first)."""
+if __name__ == "__main__": __import__("guard").old(__file__)
 import json, glob, os
 from PIL import Image, ImageDraw
 H = os.path.dirname(os.path.abspath(__file__)); BP = H; RP = os.path.join(os.path.dirname(H), "QoL_RP")

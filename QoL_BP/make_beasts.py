@@ -2,6 +2,7 @@
 """2.30.0 THE NEW BEASTS, step 1 (T14 to T17): his look 1 of each, as wild creatures.
 2.31.0: mosasaur, elasmosaur and Hatzegopteryx are tamed with thrown food and ridden (controls in scripts/mounts.js).
 The models come from design/beasts.py. Run from QoL_BP: python3 make_beasts.py"""
+if __name__ == "__main__": __import__("guard").old(__file__)
 import base64, json, math, os, sys
 H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")
 sys.path.insert(0, H); sys.path.insert(0, os.path.join(H, "design"))

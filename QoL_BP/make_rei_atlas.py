@@ -10,6 +10,7 @@ width consistently. Verify the resulting pitch on device.
 Usage:
     uv run -q --with pillow python QoL_BP/make_rei_atlas.py
 """
+if __name__ == "__main__": __import__("guard").old(__file__)
 import json
 import subprocess
 import sys
