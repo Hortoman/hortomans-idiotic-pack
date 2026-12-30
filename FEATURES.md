@@ -310,7 +310,7 @@ A **radio block** (6 planks, redstone, tantalum) plays for everyone within 24 bl
 
 **Below the ground:**
 
-![Mars below the ground: caves, lava tubes, hell](images/mars_under.png)
+![Mars with the crust taken off: the green underworld with every tree, its lakes, the red forest below, lava tubes, hell, and four close-ups](images/mars_under.jpg)
 
 *Drawn from the code of the pack, not screenshots: 155 alien towns and the one at the landing, every red forest, cave and lava tube. The map of the temple is further down.*
 
