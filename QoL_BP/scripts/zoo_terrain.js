@@ -5,12 +5,13 @@
 import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import * as G from "./marsgeo.js";
-import { FLOOR, land } from "./zoo_land.js";
+import { land, FLOOR } from "./zoo_land.js";
+import { MARS_DY, MARS_SOUTH } from "./zoo_island.js";
 
 export const SIZE = 64;                  // a tile: 4 x 4 chunks, copied in one go
 export const AHEAD = 96;                 // how far round a player the ground is made
 const MIN_Y = -64, MAX_Y = 319, STRUCT = "qol:zoo_chunk", KEY = "qol:zoo_land_", DY_KEY = "qol:zoo_over_dy";
-const SRC_AREA = "qolzoosrc", DST_AREA = "qolzooland", CMDS = 100, MARS_SOUTH = 400;
+const SRC_AREA = "qolzoosrc", DST_AREA = "qolzooland", CMDS = 100;
 // where each quarter's ground is taken from: zoo position + offset (whole tiles), source heights y0..y1 and how far they are moved up
 export const QUARTERS = {
   overworld: { name: "Overworld", dim: "overworld", dx: -48000, dz: -48000, y0: -64, y1: 255 },
@@ -62,7 +63,7 @@ export function wanted(spots, p) {
 
 /** Mars fills for the zoo chunk at x, z: the map 400 blocks south of the landing field (higher, with the canyon in reach), set down so that its ground meets the island. */
 export function marsFills(x, z) {
-  const sx = Math.floor(G.LANDING.x / 16) * 16, sz = Math.floor((G.LANDING.z + MARS_SOUTH) / 16) * 16, dy = FLOOR - G.heightIn(G.LANDING.mx + 64, G.LANDING.mz + MARS_SOUTH - 64);
+  const sx = Math.floor(G.LANDING.x / 16) * 16, sz = Math.floor((G.LANDING.z + MARS_SOUTH) / 16) * 16, dy = MARS_DY;
   const c = G.chunkBoxes((sx + x) / 16, (sz + z) / 16, () => []);
   if (!c) return [];
   return c.boxes.map((b) => [b[0] - sx, Math.max(MIN_Y, b[1] + dy), b[2] - sz, b[3] - sx, Math.min(MAX_Y, b[4] + dy), b[5] - sz, b[6]]).filter((b) => b[1] <= b[4]);

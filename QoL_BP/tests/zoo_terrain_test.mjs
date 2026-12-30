@@ -6,14 +6,14 @@ const ok = (c, n) => console.log((c ? "ok   " : "FAIL ") + n);
 const { ZOO: all } = await import("./scripts/zoo_data.js");
 const p = Z.plan({ ...all, mobs: all.mobs.filter((m) => !m.large).slice(0, 24).map((m) => ({ ...m, stages: [] })) });   // a museum that fits the island
 ok(["overworld", "nether", "mars", "end"].join() === [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, z]) => T.quarterAt(x * 500, z * 500)).join(), "north-west Overworld, south-west Nether, north-east Mars, south-east End");
-ok([-2, -1, 0, 1].every((x) => [-2, -1, 0, 1].every((z) => !T.openChunks(x, z, p).length)), "nothing is copied over the central island");
+ok([-3, -2, -1, 0, 1, 2].every((x) => [-3, -2, -1, 0, 1, 2].every((z) => !T.openChunks(x, z, p).length)), "nothing is copied over the central island");
 const { ZOO } = await import("./scripts/zoo_data.js");
 const big = Z.plan({ ...ZOO, mobs: Array.from({ length: 600 }, (_, i) => ({ ...ZOO.mobs[i % ZOO.mobs.length], id: "qol:x" + i, name: "x" + i })) });
-ok([[2, -1], [-3, 0], [0, 2], [-1, -3]].every(([x, z]) => T.openChunks(x, z, big).length === 8 && T.openChunks(x, z, p).length === 16), "a long arm is left alone, the ground beside it is made");
+ok([[4, -1], [-5, 0], [0, 4], [-1, -5]].every(([x, z]) => T.openChunks(x, z, big).length === 8 && T.openChunks(x, z, p).length === 16), "a long arm is left alone, the ground beside it is made");
 for (const q of Object.values(T.QUARTERS)) if (q.dim) ok(q.dx % 64 === 0 && q.dz % 64 === 0 && q.y0 < q.y1, `${q.name} is taken in whole tiles`);
 const m = T.marsFills(400, -400);
 ok(m.length > 0 && m.every((b) => b[0] >= 400 && b[3] <= 415 && b[2] >= -400 && b[5] <= -385 && b[1] >= -64 && b[4] <= 319), "a Mars chunk lands in its place and inside the dimension: " + m.length);
-const tops = T.marsFills(128, -144).map((b) => b[4]);
+const tops = T.marsFills(224, -144).map((b) => b[4]);
 ok(Math.abs(Math.max(...tops) - L.FLOOR) < 25, "Mars ground is about level with the island: " + Math.max(...tops));
 
 const dims = {}; const real = world.getDimension;

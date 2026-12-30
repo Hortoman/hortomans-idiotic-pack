@@ -6,14 +6,17 @@ import { world, system, ItemStack } from "@minecraft/server";
 import { ZOO } from "./zoo_data.js";
 import { warnOnce } from "./util.js";
 import { MOUNTS, tame as tameMount } from "./mounts.js";
-import { FLOOR, WINGS, CHESTS, HALF, LAB, plan as layout, land, design, nameplate } from "./zoo_land.js";
+import { FLOOR, WINGS, CHESTS, HALF, CORE, LAB, plan as layout, land, design as buildings, nameplate } from "./zoo_land.js";
+import { country, wholeLand } from "./zoo_island.js";
 import { terrainTick, forget } from "./zoo_terrain.js";
 import { startDiag, markStage, recordErr, finishDiag, getLastDiag } from "./zoo_diag.js";
 
 export const ZOO_ID = "qol:zoo";
-export { FLOOR, design };
-const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 15;
-const TILE = 64, OFFSET = -32, CLEAR_TOP = FLOOR + 45, WAIT_Y = FLOOR + 55, MAX_FILL = 32768, SKY = 319, DEEP = -64, HELD = 144;
+export { FLOOR };
+/** Everything at once, the land first: for tests and pictures. The game asks for one tile at a time. */
+export const design = (p) => [...wholeLand(p), ...buildings(p)];
+const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 16;
+const TILE = 64, OFFSET = -32, CLEAR_TOP = FLOOR + 64, WAIT_Y = FLOOR + 70, MAX_FILL = 32768, SKY = 319, DEEP = -64, HELD = 144;
 const LOAD_MAX_TRIES = 120, STREAM_MAX_TRIES = 60;
 const tagOf = (e) => e.tag ?? "qolzoo_" + e.id.split(":")[1] + (e.stage ? "_" + e.stage : "");
 const exhibitTag = (t) => t.startsWith("qolzoo_") && t !== "qolzoo_race" && t !== "qolzoo_fight";   // racers and fighters stay
@@ -59,12 +62,14 @@ export function clip([x0, y0, z0, x1, y1, z1, type], [tx, tz]) {
   const a = Math.max(x0, tx), b = Math.min(x1, tx + TILE - 1), c = Math.max(z0, tz), d = Math.min(z1, tz + TILE - 1);
   return a > b || c > d ? null : [a, y0, c, b, y1, d, type];
 }
-function* buildTile(dim, tile, ops, old, onProgress) {
+function* buildTile(dim, tile, p, ops, old, onProgress) {
   // only the island itself, the lands round it stay. An arm may grow into them, so past the central square it is cleared to the sky
-  const arm = (r) => r.x1 >= HALF || r.x0 < -HALF || r.z1 >= HALF || r.z0 < -HALF;
-  const clear = old.map((r) => [r.x0, arm(r) ? DEEP : 0, r.z0, r.x1, arm(r) ? SKY : CLEAR_TOP, r.z1, "air"]);
-  const cmds = [];
-  for (const op of [...clear, ...ops]) {
+  // (that square was CORE until 2.81.0: the copied lands may already lie on the ring round it)
+  const [tx, tz] = tile, ring = tx < -CORE || tx + TILE > CORE || tz < -CORE || tz + TILE > CORE;
+  const clear = old.map((r) => [r.x0, ring ? DEEP : 0, r.z0, r.x1, ring ? SKY : CLEAR_TOP, r.z1, "air"]);
+  const cmds = [], grown = [];
+  for (const op of country(p, tile)) { if (op) grown.push(op); else yield; }
+  for (const op of [...clear, ...grown, ...ops]) {
     const part = clip(op, tile);
     if (part) for (const c of commands(part)) cmds.push(c);
   }
@@ -162,7 +167,7 @@ function tileDistSq([tx, tz], x, z) {
 
 /** Builds ONLY the Hub tile [-32,-32] first so the player enters fast; outer tiles stream sequentially in zooTick. */
 function buildHubFirst(dim, p, player, done, fail) {
-  const ops = design(p), now = land(p).map(({ x0, x1, z0, z1 }) => ({ x0, x1, z0, z1 })), all = [...now, ...oldLand()];
+  const ops = buildings(p), now = land(p).map(({ x0, x1, z0, z1 }) => ({ x0, x1, z0, z1 })), all = [...now, ...oldLand()];
   const queue = tiles(all).sort((a, b) => tileDistSq(a, 0, 0) - tileDistSq(b, 0, 0));
   const hubTile = queue[0];
   const rest = queue.slice(1);
@@ -199,7 +204,7 @@ function buildHubFirst(dim, p, player, done, fail) {
             if (buildHover) buildHover.detail = `${dCount}/${tot}`;
             bar(player, `§bZoo §fhub §7· placing ${dCount}/${tot}`);
           };
-          yield* buildTile(dim, hubTile, ops, all, onProg);
+          yield* buildTile(dim, hubTile, p, ops, all, onProg);
           unload(dim);
           if (!rest.length) {
             forget(all.filter((r) => !now.some((n) => r.x0 >= n.x0 && r.x1 <= n.x1 && r.z0 >= n.z0 && r.z1 <= n.z1)));
@@ -236,7 +241,7 @@ function streamNextTile(dim, inside, p, pending) {
   }
   const tile = pending[bestIdx];
   const [x, z] = tile, far = [x + TILE - 1, z + TILE - 1];
-  const ops = design(p);
+  const ops = buildings(p);
   const now = land(p).map(({ x0, x1, z0, z1 }) => ({ x0, x1, z0, z1 }));
   const old = readJsonProp(OLD_KEY, now);
   const total = Number(world.getDynamicProperty(TOTAL_KEY)) || pending.length;
@@ -259,7 +264,7 @@ function streamNextTile(dim, inside, p, pending) {
         try {
           for (const m of dim.getEntities({})) if (m.location.x >= x && m.location.x < x + TILE && m.location.z >= z && m.location.z < z + TILE && m.getTags().some(exhibitTag)) m.remove();
         } catch (e) { recordErr("stream-old-animals", e); }
-        yield* buildTile(dim, tile, ops, Array.isArray(old) && old.length ? old : now);
+        yield* buildTile(dim, tile, p, ops, Array.isArray(old) && old.length ? old : now);
         const left = getPendingTiles().filter(([tx, tz]) => !(tx === x && tz === z));
         world.setDynamicProperty(PENDING_KEY, JSON.stringify(left));
         if (!left.length) {

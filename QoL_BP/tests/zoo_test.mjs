@@ -213,7 +213,7 @@ ok(cmds.slice(-7).every((c) => c.startsWith("tickingarea remove qolzoo")), "nobo
 const full = new Set(L.CHESTS.map((c) => `${c.x},${c.y},${c.z}`));
 ok(full.size === 32 && Object.values(Z.supplies(many(420))).reduce((n, ids) => n + Math.ceil(ids.length / 27), 0) <= full.size, "there are chests enough for ten times the animals");
 
-for (const n of [200, 600, 2000]) {
+for (const n of [420, 600, 2000]) {
   const g = Z.plan(many(n)), lands = L.land(g), ops = Z.design(g);
   const chunked = lands.slice(1).every((r) => [r.x0, r.z0, r.x1 + 1, r.z1 + 1].every((v) => v % 16 === 0));
   ok(lands.length === 5 && chunked && ops.every(([x0, , z0, x1, , z1]) => lands.some((r) => x1 >= r.x0 && x0 <= r.x1 && z1 >= r.z0 && z0 <= r.z1)), `${n} animals: all four arms grow past the island, on whole chunks (longest ${Math.max(...Object.values(g.ends))})`);

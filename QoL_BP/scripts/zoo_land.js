@@ -17,7 +17,8 @@ export const TRACK = { x0: 34, x1: 122, z0: 34, z1: 80, wide: 6, line: 50, hurdl
 export const COURT = { x0: 64, x1: 92, z0: 49, z1: 63 };   // the fighting court inside the race track (zoo_arena.js)
 export const LAB = { x0: 97, x1: 123, z0: 85, z1: 121, high: 10, board: 99, front: 101, stand: { x: 110.5, y: F + 1, z: 88.5 }, post: { x: 107, y: F + 1, z: 90 },
   pen: { x0: 99, x1: 121, z0: 103, z1: 118 } };   // the performance hall beside the platforms (zoo_lab.js): stand at the north end and look south
-export const HALF = 128;                         // the central square is -HALF .. HALF - 1 both ways
+export const CORE = 128;
+export const HALF = 224;           // the island is -HALF .. HALF - 1 both ways (T40.7: 128 until 2.81.0); the amenities stand inside CORE. Its land: zoo_island.js
 export const CORRIDOR = 28;                      // half width reserved for a wing
 export const DOME = { half: 20, high: 10, cap: 6 };     // the roof: half width, rise above the walls, how far the porch reaches
 export const UP = F + 10, SPRING = F + 18;               // the upper floor's slab; where the roof starts to curve
@@ -100,9 +101,9 @@ export function land(p) {
   return out;
 }
 
+/** Bare ground under a wing that has grown out of the island. The island itself: country() in zoo_island.js. */
 function ground(p, box) {
-  const parts = land(p);
-  for (const r of parts) {
+  for (const r of land(p).slice(1)) {
     box(r.x0, F - 4, r.z0, r.x1, F - 4, r.z1, "stone");
     box(r.x0, F - 3, r.z0, r.x1, F - 1, r.z1, "dirt");
     box(r.x0, F, r.z0, r.x1, F, r.z1, "grass_block");
@@ -384,60 +385,16 @@ function villas(box) {
 export function grounds() {
   const { ops, box } = list();
   const water = (x0, x1, y, z0, z1) => box(x0, y, z0, x1, y, z1, "water");
-  const hill = (cx, cz, r) => { for (let i = 0; i < r - 2; i += 2) box(cx - r + i, F + 1 + i / 2, cz - r + i + 2, cx + r - i, F + 1 + i / 2, cz + r - i - 2, "grass_block"); };
 
-  // north-east: cliffs, three sheer tiers with a stair to the first, and a waterfall
-  let base = 1;
-  for (const [x0, x1, z0, z1, top] of [[44, 122, -118, -84, 8], [58, 106, -116, -94, 16], [74, 94, -114, -102, 24]]) {
-    for (let x = x0; x <= x1; x++) {
-      const edge = z1 + (x >= 80 && x <= 90 ? 0 : noise(x >> 2, top) % 4);
-      box(x, F + base, z0, x, F + top - 1, edge, "stone");
-      box(x, F + top, z0, x, F + top, edge, "grass_block");
-    }
-    base = top + 1;
-  }
+  // north-east: the cliffs' tiers are land (zoo_island.js); here the walls to climb, the stair to the first tier and the waterfall
   for (const [x, h] of [[50, 5], [66, 7], [100, 4], [114, 6]]) box(x, F + 1, -80, x + 4, F + h, -79, "cobblestone");
   for (let i = 1; i <= 8; i++) box(35 + i, F + 1, -100, 35 + i, F + i, -96, "stone");
   water(83, 85, F + 24, -112, -102); water(82, 86, F + 16, -101, -94); water(82, 86, F + 8, -93, -84);
   water(80, 88, F, -83, -72);
-  water(89, HALF - 8, F, -74, -72);                        // every waterway ends on the island: nothing pours into the void
-  water(34, 40, F, -112, -106); water(36, 38, F, -HALF + 6, -113);
+  water(34, 40, F, -112, -106); 
   villas(box);
 
-  // north-west: forest, hills and a trail
-  const trail = [[-30, -30], [-60, -30], [-60, -54], [-36, -54], [-36, -82], [-74, -82], [-74, -112], [-110, -112], [-110, -34], [-60, -34]];
-  const onTrail = (x, z) => trail.some((q, i) => i && x >= Math.min(q[0], trail[i - 1][0]) - 2 && x <= Math.max(q[0], trail[i - 1][0]) + 3 && z >= Math.min(q[1], trail[i - 1][1]) - 2 && z <= Math.max(q[1], trail[i - 1][1]) + 3);
-  for (let i = 1; i < trail.length; i++) {
-    const [ax, az] = trail[i - 1], [bx, bz] = trail[i];
-    box(Math.min(ax, bx), F, Math.min(az, bz), Math.max(ax, bx) + 1, F, Math.max(az, bz) + 1, "grass_path");
-  }
-  water(-124, -117, F, -64, -56);
-  hill(-90, -60, 11); hill(-48, -104, 9);
-  const forest = (x0, x1, z0, z1) => {
-    for (let gx = x0; gx <= x1; gx += 9) for (let gz = z0; gz <= z1; gz += 9) {
-      const n = noise(gx, gz);
-      if (n % 7 === 0) continue;                             // a clearing
-      const x = gx + (n % 5) - 2, z = gz + ((n >>> 3) % 5) - 2, h = 4 + ((n >>> 6) % 3), k = ["oak", "birch", "spruce"][(n >>> 9) % 3];
-      if (onTrail(x, z) || (x <= -114 && z >= -68 && z <= -52) || (Math.hypot(x + 90, z + 60) < 13) || (Math.hypot(x + 48, z + 104) < 11)) continue;
-      const leaves = `${k}_leaves ["persistent_bit"=true]`;
-      box(x - 2, F + h - 2, z - 2, x + 2, F + h - 1, z + 2, leaves);
-      box(x - 1, F + h, z - 1, x + 1, F + h + 1, z + 1, leaves);
-      box(x, F + 1, z, x, F + h, z, `${k}_log`);
-    }
-  };
-  forest(-123, -34, -123, -34);
-
-  // south-west: a large deep pond, and woods behind it
-  const q = { x0: -118, x1: -36, z0: 36, z1: 98 }, depth = 10, bed = F - depth;
-  const cx = (q.x0 + q.x1) / 2, cz = (q.z0 + q.z1) / 2, rows = [];
-  for (let z = q.z0; z <= q.z1; z++) {
-    const half = Math.max(8, Math.round(((q.x1 - q.x0) / 2) * Math.sqrt(1 - ((z - cz) / ((q.z1 - q.z0) / 2 + 1)) ** 2)));
-    rows.push([z, Math.round(cx - half), Math.round(cx + half)]);
-  }
-  for (const [z, a, b] of rows) box(a - 1, bed, z - 1, b + 1, F - 1, z + 1, "stone");       // the whole shell first, then the water
-  for (const [z, a, b] of rows) { box(a, bed, z, b, bed, z, "sand"); box(a, bed + 1, z, b, F, z, "water"); }
-  water(-78, -76, F, q.z1 + 1, HALF - 8);                  // the pond's overflow
-  forest(-123, -90, 108, 123); forest(-62, -34, 108, 123);
+  water(-124, -117, F, -64, -56);                          // the woods' pond, north-west; woods, trail and the lake in the south-west are land
 
   // south-east: the race track (hay hurdles, a chequered start) ...
   const t = TRACK, w = t.wide;
