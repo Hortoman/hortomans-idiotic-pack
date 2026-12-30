@@ -20,77 +20,84 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 
 | Animal | Boxes | Sheet | Colours | Lives | |
 |---|---|---|---|---|---|
-| Therizinosaurus | 91 | 1024x256 | 3 | events, places | its new body is drawn (Canon); waits for a yes to take its place |
-| Baryonyx | 119 | 1024x256 | 3 | events, places | two new bodies in the zoo (concept, fossil); one to be chosen |
-| Deinocheirus | 111 | 1024x256 | 3 | wild |  |
-| Gigantoraptor | 114 | 1024x256 | 3 | wild |  |
-| Saurophaganax | 100 | 1024x256 | 3 | wild |  |
-| Maip | 131 | 1024x256 | 3 | wild |  |
-| Hatzegopteryx | 72 | 1024x256 | 1 | wild |  |
-| Mosasaur | 105 | 1024x128 | 1 | wild |  |
-| Elasmosaur | 107 | 1024x128 | 1 | wild |  |
+| Therizinosaurus | 91 | 1024x160 | 3 | events, places | its new body is drawn (Canon); waits for a yes to take its place |
+| Baryonyx | 119 | 1024x144 | 3 | events, places | two new bodies in the zoo (concept, fossil); one to be chosen |
+| Deinocheirus | 111 | 1024x224 | 3 | wild |  |
+| Gigantoraptor | 114 | 1024x144 | 3 | wild |  |
+| Saurophaganax | 100 | 1024x160 | 3 | wild |  |
+| Maip | 131 | 1024x144 | 3 | wild |  |
+| Hatzegopteryx | 72 | 1024x144 | 1 | wild |  |
+| Mosasaur | 105 | 1024x96 | 1 | wild |  |
+| Elasmosaur | 107 | 1024x112 | 1 | wild |  |
 | Komodo Dragon | 93 | 512x64 | 1 | wild |  |
-| Anomalocaris | 376 | 512x256 | 1 | wild |  |
-| Jaekelopterus | 126 | 1024x128 | 3 | wild |  |
-| Mixopterus | 126 | 512x128 | 3 | wild |  |
-| Trilobite | 81 | 512x128 | 1 | wild |  |
-| Microraptor | 136 | 512x64 | 1 | wild |  |
+| Anomalocaris | 376 | 512x192 | 1 | wild |  |
+| Jaekelopterus | 126 | 1024x80 | 3 | wild |  |
+| Mixopterus | 126 | 512x80 | 3 | wild |  |
+| Trilobite | 81 | 512x80 | 1 | wild |  |
+| Microraptor | 136 | 512x48 | 1 | wild |  |
 | Sharovipteryx | 101 | 512x64 | 2 | wild |  |
 
 ## To redo with the new way, later (17)
 
 | Animal | Boxes | Sheet | Colours | Lives | |
 |---|---|---|---|---|---|
-| Giant Mantis | 140 | 512x256 | 3 | wild | a new body is drawn in tools/remodel; waits for a yes |
+| Giant Mantis | 140 | 512x144 | 3 | wild | a new body is drawn in tools/remodel; waits for a yes |
 | Giant Mantis (male) | 140 | 512x64 | 3 | wild | a new body is drawn in tools/remodel; waits for a yes |
-| Giant Scorpion | 237 | 512x256 | 3 | wild |  |
-| Giant Solifuge | 425 | 512x256 | 3 | wild |  |
-| Whip Spider | 288 | 512x256 | 3 | wild |  |
-| Whip Scorpion | 250 | 512x256 | 3 | wild |  |
-| Chupacabra | 188 | 512x128 | 3 | wild | a new body is drawn in tools/remodel; waits for a yes |
-| Spitter | 145 | 512x128 | 1 | wild |  |
-| Kangaroo | 34 | 128x128 | 1 | wild |  |
-| Ant Queen | 102 | 256x128 | 1 | events, places | bodies finished in 2.48.0 |
+| Giant Scorpion | 237 | 512x208 | 3 | wild |  |
+| Giant Solifuge | 425 | 512x208 | 3 | wild |  |
+| Whip Spider | 288 | 512x176 | 3 | wild |  |
+| Whip Scorpion | 250 | 512x176 | 3 | wild |  |
+| Chupacabra | 188 | 512x80 | 3 | wild | a new body is drawn in tools/remodel; waits for a yes |
+| Spitter | 145 | 512x80 | 1 | wild |  |
+| Kangaroo | 34 | 128x96 | 1 | wild |  |
+| Ant Queen | 102 | 256x112 | 1 | events, places | bodies finished in 2.48.0 |
 | Soldier Ant | 95 | 128x128 | 1 | events, places | bodies finished in 2.48.0 |
-| Worker Ant | 95 | 128x128 | 1 | events, places | bodies finished in 2.48.0 |
+| Worker Ant | 95 | 128x112 | 1 | events, places | bodies finished in 2.48.0 |
 | Ant Larva | 4 | 64x32 | 1 | events, places | bodies finished in 2.48.0 |
-| Pelican | 36 | 256x128 | 1 | wild |  |
+| Pelican | 36 | 256x80 | 1 | wild |  |
 | Frigatebird | 44 | 256x64 | 1 | wild |  |
-| Seagull | 22 | 128x64 | 1 | wild |  |
-| Shrew | 34 | 512x64 | 1 | wild |  |
+| Seagull | 22 | 128x48 | 1 | wild |  |
+| Shrew | 34 | 512x48 | 1 | wild |  |
 
 ## Good body, to paint again (7)
 
 | Animal | Boxes | Sheet | Colours | Lives | |
 |---|---|---|---|---|---|
-| New Diprotodon | 267 | 512x512 | 5 | wild |  |
-| New Megatherium | 245 | 512x512 | 5 | wild |  |
-| New Thylacoleo | 256 | 256x256 | 5 | wild |  |
-| New Whollydooleya | 268 | 256x128 | 5 | wild |  |
-| New Palorchestes | 288 | 512x256 | 5 | wild |  |
-| New Pangolin | 299 | 256x256 | 5 | wild |  |
-| New Echidna | 218 | 256x128 | 5 | wild |  |
+| New Diprotodon | 330 | 512x352 | 5 | wild |  |
+| New Megatherium | 292 | 512x473 | 5 | wild |  |
+| New Thylacoleo | 293 | 1024x128 | 5 | wild |  |
+| New Whollydooleya | 282 | 256x511 | 5 | wild |  |
+| New Palorchestes | 309 | 512x251 | 5 | wild |  |
+| New Pangolin | 308 | 512x244 | 5 | wild |  |
+| New Echidna | 327 | 256x327 | 5 | wild |  |
 
-## Done with the new way (16)
+## Done with the new way (23)
 
 | Animal | Boxes | Sheet | Colours | Lives | |
 |---|---|---|---|---|---|
-| New Therizinosaurus: Canon | 502 | 1024x1024 | 3 | wild | main look: three coats, three sets of claws |
-| New Therizinosaurus: Condor | 422 | 1024x1024 | 1 | zoo only |  |
-| New Therizinosaurus: Cassowary | 394 | 1024x512 | 1 | zoo only |  |
-| New Therizinosaurus: Crane | 432 | 1024x1024 | 1 | zoo only |  |
-| New Baryonyx: Concept | 462 | 1024x1024 | 3 | wild | the owner's concept, polished: three coats, ten moves |
-| New Baryonyx: Fossil | 452 | 1024x512 | 1 | wild | the animal the bones allow; five more readings in tools/baryonyx/fossil |
-| New Termite: Queen | 90 | 256x256 | 1 | zoo only |  |
-| New Termite: King | 81 | 128x128 | 1 | zoo only |  |
-| New Termite: Jaw soldier | 72 | 128x128 | 1 | zoo only |  |
-| New Termite: Glue soldier | 72 | 128x128 | 1 | zoo only |  |
-| New Termite: Worker | 73 | 128x128 | 1 | zoo only |  |
-| New Dung beetle | 96 | 256x128 | 1 | wild |  |
-| New Dung beetle: With ball | 122 | 512x256 | 1 | zoo only |  |
-| New Rhinoceros beetle: Male | 99 | 256x128 | 1 | wild |  |
-| New Rhinoceros beetle: Female | 90 | 256x128 | 1 | wild |  |
-| New Rhinoceros beetle: Grub | 18 | 128x128 | 1 | zoo only |  |
+| New Therizinosaurus: Canon | 502 | 1024x720 | 3 | wild | main look: three coats, three sets of claws |
+| New Therizinosaurus: Condor | 422 | 1024x704 | 1 | zoo only |  |
+| New Therizinosaurus: Cassowary | 394 | 1024x496 | 1 | zoo only |  |
+| New Therizinosaurus: Crane | 432 | 1024x560 | 1 | zoo only |  |
+| New Baryonyx: Concept | 462 | 1024x608 | 3 | wild | the owner's concept, polished: three coats, ten moves |
+| New Baryonyx: Fossil | 452 | 1024x352 | 1 | wild | the animal the bones allow; five more readings in tools/baryonyx/fossil |
+| New Termite: Queen | 90 | 256x176 | 1 | zoo only |  |
+| New Termite: King | 81 | 128x80 | 1 | zoo only |  |
+| New Termite: Jaw soldier | 72 | 128x96 | 1 | zoo only |  |
+| New Termite: Glue soldier | 72 | 128x96 | 1 | zoo only |  |
+| New Termite: Worker | 73 | 128x80 | 1 | zoo only |  |
+| New Dung beetle | 96 | 256x96 | 1 | wild |  |
+| New Dung beetle: With ball | 122 | 512x192 | 1 | zoo only |  |
+| New Rhinoceros beetle: Male | 99 | 256x96 | 1 | wild |  |
+| New Rhinoceros beetle: Female | 90 | 256x96 | 1 | wild |  |
+| New Rhinoceros beetle: Grub | 18 | 128x64 | 1 | zoo only |  |
+| New Humbaba: Hung skeleton | 1639 | 512x368 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: hung on his post |
+| New Humbaba: Starved | 2375 | 1024x384 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: ten moves |
+| New Humbaba: Flayed | 2279 | 1024x416 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: nine moves, falls apart |
+| New Humbaba: Held by the shadow | 2399 | 1024x352 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: held by the shadow |
+| New Humbaba: Whole | 2357 | 1024x400 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: the true demon, blade and chain |
+| New Humbaba: Dying | 3794 | 1024x576 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: his flesh streams off |
+| New Humbaba: Erased | 1437 | 512x336 | 8 | zoo only | Humbaba, the boss of Babel, to look at only: eight stages, crouch and tap |
 
 ## Another theme, left as they are (9)
 
@@ -102,6 +109,6 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 | Dead Astronaut (husk) | 40 | 512x512 | 2 | events, places |  |
 | Old Astronaut (parched) | 34 | 512x512 | 2 | events, places |  |
 | Tree Lurker | 44 | 256x128 | 1 | wild |  |
-| rock_troll | 9 | 64x128 | 1 | wild |  |
+| rock_troll | 9 | 64x80 | 1 | wild |  |
 | devils_horse | 11 | 64x64 | 1 | wild |  |
 | Idiot | 1 | 64x64 | 1 | events, places |  |
