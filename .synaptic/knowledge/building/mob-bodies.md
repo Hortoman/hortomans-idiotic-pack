@@ -1,0 +1,51 @@
+---
+description: "Bodies with weight: trunk without steps, legs, feet, claws, and what a body costs in boxes, bones, faces and memory"
+type: playbook
+status: draft
+updated: "2026-12-30"
+tags: [building, mobs, looks, performance]
+---
+
+# Bodies and what they cost
+
+From the seven megafauna and two dinosaurs. **Not seen in the game, and no frame rate measured yet.** Ready pieces (`loft`, `haunch`, `claw`, `toe`): [pieces](../../../tools/remodel/pieces/README.md).
+
+## Shape
+
+- **Look at the black silhouette first.** If the animal cannot be named by it, no paint will help. A new *look* needs another head and outline; colours are coats.
+- **Weight goes to neck, thigh, shin and foot.** A big head on thin limbs reads as a toy, unless starving is the point: then let the joints be the thick part.
+- **A trunk is rings joined by flat plates, not a pile of slabs.** Same number of boxes (48 against 56 on the Diprotodon), and the steps on the back are gone. Neighbouring rings keep the same slope at the corners, or the plates twist and gape.
+- **Shoulder and thigh grow out of the body:** their upper edge drowns in the flank and takes its colour and light. Paint alone does not hide the edge of a board.
+- **What names the animal is part of the body,** never patches on it, and keeps the lead after every repaint: measure it, old against new, at 5 blocks.
+
+## Feet and claws
+
+- The foot carries the picture: heel, a tendon as its own box with a hollow before the shin, toes that part with a dark crease. A flat slab under a thin shin floats.
+- **A claw is a small roof:** two plates that lean on each other, a bright straight ridge above, the lower edge cut to a curve. Four plates for a long one, so that it bends. Solid bars, however many, stay piano keys.
+- Horn is dark at the root and never brighter than the face. Plates at least .3 units thick, or the export drops their edge.
+- Fingers spread and curl by different amounts. All parallel, it is a glove.
+
+## What it costs
+
+| For one animal | Aim | Above this, a phone test first |
+|---|---|---|
+| Boxes, the heaviest state, **with every hidden piece** | 350 | 430 |
+| Bones | 70 | 90 |
+| Painted faces | 1,800 | 2,200 |
+| Faces with holes | few | 300 |
+| Sheets, all coats and forms together | 2.5 MB | 5 MB |
+
+Our proposal, from Microsoft's [150 MB](https://learn.microsoft.com/en-us/minecraft/creator/documents/texturebudgets) for the whole add-on on weak devices and from what the pack already runs.
+
+- **Memory is the scarce thing for the whole pack:** each sheet counts width x height x 4, seen or not. Empty rows at the foot count too: cutting them saved about 30 MB. A side need not be a power of two.
+- **Bones are joints, not boxes.** A box can carry its own turn inside a bone. The finished Thylacoleo has 293 boxes, 201 of them turned, on 58 bones.
+- **Where detail pays:** texels per unit 3 on the head, 4 or 5 on eye and lids, 2 on hands, 1.25 to 2 on the body, 1 inside. In play 1, 2 and 3 look the same.
+- **Faces that no pose shows** get one flat colour and cost one texel. Do it last, and look at sleep, bite and scream first.
+- Left and right limbs in a mirror share their paint. Forms that share the sheet cost no memory; each coat is a whole sheet.
+- A plain animal costs almost no script time. One with a script searches once a second, not every tick, within 16 to 24 blocks.
+
+## Check
+
+- Holes against a **magenta** ground, both sides of thin plates drawn (the game does), at 20 pixels a unit for the joints.
+- **The worst picture, not the average:** an ankle came apart in a walk with a mean error of .29 units and a worst of 4.56.
+- **Export the first day**, not the last: it takes seconds and shows what the drawing hides.

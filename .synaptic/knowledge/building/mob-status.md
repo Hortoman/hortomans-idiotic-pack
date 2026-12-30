@@ -10,7 +10,7 @@ tags: [building, mobs, looks]
 
 Only the **body and the paint**; behaviour has its own rows in the [tasks](../../tasks/INDEX.md). The tables are written by `python3 tools/roster.py` from `tools/roster.json`: change the row there, not here. The same file gives the museum its order and Spawn Mobs its pages, so **a new animal needs a row** (without one it goes last, by its size).
 
-**The new way** is [mob looks](mob-looks.md) and [coats and skin](coats-and-skin.md): one signature part, a head from the real skull, light, creases and lips painted on the boxes, a body that moves with the walk. An animal drawn before it is not "to be polished": it **waits to go through all of it**, keeping its behaviour, size and colours unless its owner says otherwise.
+**The new way** is [mob looks](mob-looks.md), with its notes for each part, and [coats and skin](coats-and-skin.md): one signature part, a head from the real skull, light, creases and lips painted on the boxes, a body that moves with the walk. An animal drawn before it is not "to be polished": it **waits to go through all of it**, keeping its behaviour, size and colours unless its owner says otherwise.
 
 - **To repaint** is less: the body was accepted, only the paint is done again.
 - When a new body takes the place of an old one, the old one goes whole to `tools/<animal>/archive/<round>/`. It is never deleted.

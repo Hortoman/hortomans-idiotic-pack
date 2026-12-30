@@ -14,7 +14,7 @@ His idea: each mob is **reasoned into existence** from a name, a description, a 
 
 1. **Collect.** Size (small, medium, large) and food, for `SIZES` in `make_growth.py` (his rule, 2026-12-27: [growth](../game/growth.md)). His words and pictures. Real animal: check [science](../science/_index.md) first. Upgrade: pin the current mob and what to keep ([study card](mob-study.md)). Do not ask what can be decided.
 2. **Reason.** Silhouette, **one signature feature nobody forgets**, and one playable verb with a clear tell. Check the [mechanic glossary](mob-mechanics.md) and existing pieces before inventing anything new; check Bedrock limits now.
-3. **Three versions, all realistic** unless he says otherwise (his rule, 2026-12-27) — or three one-variable passes (`A/B/C`) for an upgrade. Apply [mob looks](mob-looks.md) (definition before detail, eye/tooth contrast) and shoot the same camera and scale (`design/<mob>.py` to `images/`). Nothing enters the pack yet.
+3. **Three versions, all realistic** unless he says otherwise (his rule, 2026-12-27) — or three one-variable passes (`A/B/C`) for an upgrade. Apply [mob looks](mob-looks.md), for a boss also [boss checks](boss-checks.md) (definition before detail, eye/tooth contrast) and shoot the same camera and scale (`design/<mob>.py` to `images/`). Nothing enters the pack yet.
 4. **He points.** Mixing is allowed. One question: which one. Write the pick and the date.
 5. **Build** in small steps, each one playable: model and walk; wild behaviour; attacks; taming or riding. Then spawn place, spawn button, `FEATURES.md`, one mock test.
 6. **He plays,** on a day he chooses. What to look at goes to the [game tests](../../playgrounds/T3-game-tests/tasks.md). The row waits as `(him)` and work goes on with the next one.
@@ -31,4 +31,5 @@ When a mob is done, propose **at most one** change, in one line: what cost time 
 - A change **replaces** text here or in a piece. This page stays under 400 words.
 
 **Lessons waiting:**
+- Step 5: export the first drawing the same day and read it back (megafauna, 2026-12-30).
 - Step 3: compare versions of a part (fur, claw) on the whole animal, never on a loose piece (Therizinosaurus, 2026-12-29).

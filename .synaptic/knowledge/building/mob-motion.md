@@ -1,0 +1,50 @@
+---
+description: "Moves with weight: feet first, trunk driven by the stride, a head with its own beat, strikes, and the faults of legs"
+type: playbook
+status: draft
+updated: "2026-12-30"
+tags: [building, mobs, animation]
+---
+
+# Motion
+
+Built in this order: **feet, trunk, head, gesture, loose parts.** Learned on two dinosaurs and four-legged animals. **Drawn and read back from files, not seen in the game.** Films and hit boxes: [mob looks](mob-looks.md), "Moves".
+
+## The body
+
+- **Everything takes its beat from the feet;** neck, arms and tail follow, each stretch a little later than the one before.
+- **A trunk that rolls and swerves surfs, it does not run.** On the Baryonyx, end to end: roll 24° down to 3, swerve 111 units down to 22.
+- The thigh drives. The foot stays down until it is far behind, the heel peels off, the toes leave last.
+- **The weight goes over the leg that carries before the other one lifts.** In a blow the feet step, brace or leave the ground; the hand is last.
+- An animal with great claws walks on its knuckles, claws folded in.
+- A film where only one part moves is not understood.
+
+## The head is the soul
+
+- It keeps its aim in the world: nothing in its tilt comes from the step.
+- **It has its own beat,** not the feet's: every second or two it darts to a new look in about 4 pictures, goes a little past, and **holds**.
+- Each look says something: it looks ahead; it finds you and the pupil shuts to a needle; it leans to see you better; it comes closer with the mouth ajar.
+- The neck carries and does not lead: it gives from its base like a spring, each hinge above gives less. If one watches the neck and not the eye, take movement out of the neck.
+
+## Blows and gestures
+
+- Out in 2 or 3 pictures, back in about 7. Wind-up, blow, a hold, recovery.
+- **One gesture at a time, with rests.** A twitch that comes at the same second of every loop is a clock: put it in a clip of its own, or in a length that does not divide into the idle (11 and 13 seconds).
+- **Life is a clip of its own:** breath, blink, gaze, one ear.
+- What dangles moves by sines, each piece later than the one above, and comes to rest late.
+- Keep the showy part for its moment: white eyes, red throat, raised arms.
+
+## Legs: the faults that make a move look rough
+
+- **A knee bends one way only.** A solver that works from the foot back has two answers for a leg nearly straight and jumps between them: up to 150° from one key to the next in six of our seven animals.
+- **Turns of 179 to -179 between two keys** are a full spin in the game. Look for jumps in the written file, not in the drawing.
+- Knee, ankle and toes are hinges: a bone that turns about its own length more than 15 to 25° looks broken.
+- A planted foot stays (under 1 unit of slide). A clip on the spot brings its feet home by steps, never by sliding.
+- **Between two postures** (standing, crouched, lying) put a clip, not a blend. Inside one posture a blend of .1 to .15 s is enough.
+- A state that waits for a clip to end needs a way out by time, and never waits beside a longer clip.
+
+Ready: legs in `tools/megafauna/source/legs.py`; the head's beat, `look` and `spring` in [`cadence.py`](../../../tools/remodel/pieces/README.md).
+
+## Prove the check itself
+
+Put a fault in on purpose and see it caught. Numbers do not replace the eye: look at the film picture by picture once.
