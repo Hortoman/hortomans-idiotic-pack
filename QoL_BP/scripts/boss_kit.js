@@ -114,7 +114,7 @@ export function bossKit(S) {
     fights.set(opts.id ?? `here${dim.id}`, f); return f;
   }
   function drop(f) { for (const m of f.more) if (alive(m.e)) try { m.e.remove(); } catch {} if (alive(f.e)) try { f.e.remove(); } catch {} freeHeld(f); for (const [k, v] of fights) if (v === f) fights.delete(k); }
-  function ready(f) { f.stage = "fight"; f.mode = "think"; f.wait = 24; f.mem = { breath: TEMPER[f.ph].breath, broken: new Set() }; f.parts = {}; f.back = f.away = f.shots = 0; f.runs = f.prowl = f.tired = f.rev = false; f.revAt = f.legsAt = undefined; f.drift = f.move = f.vx = f.vz = undefined; f.spin = f.dull = f.tilt = 0; f.pivot = false; f.air = []; f.stuckOn = undefined; setAct(f, "idle"); }          // a new body remembers nothing of the last one
+  function ready(f) { f.stage = "fight"; f.mode = "think"; f.wait = 24; f.mem = { breath: TEMPER[f.ph].breath, broken: new Set() }; f.parts = {}; f.back = f.away = f.shots = 0; f.runs = f.prowl = f.tired = f.rev = false; f.revAt = f.legsAt = undefined; f.drift = f.move = f.vx = f.vz = undefined; f.spin = f.dull = f.tilt = 0; f.pivot = false; f.glued = f.flee = 0; f.air = []; f.stuckOn = undefined; setAct(f, "idle"); }          // a new body remembers nothing of the last one
 
   /** He is heavy: the turn begins slowly and does not stop at once. */
   function swivel(f, to, max) { const want = Math.max(-max, Math.min(max, angle(f.yaw, to) * 0.8)), k = max / (S.sway ?? 3); f.spin = (f.spin ?? 0) + Math.max(-k, Math.min(k, want - (f.spin ?? 0))); f.yaw += f.spin; }
@@ -176,6 +176,13 @@ export function bossKit(S) {
       m.breath = T.breath; if (BODIES[f.ph].acts.pant) { f.mode = "act"; f.move = undefined; f.tired = true; f.landed = true; setAct(f, "pant"); on.tired?.(f); f.vx = f.vz = undefined; drive(f, 0, 0); return; }
       f.wait = Math.round(rnd(...T.rest)); f.tired = true; f.drift = 0;
     }
+    // somebody hangs at his back and will not leave it: he does not spin after him for ever. He breaks out straight ahead and comes about
+    f.glued = Math.abs(s.a) > 85 && s.d < 6.5 ? (f.glued ?? 0) + 1 : Math.max(0, (f.glued ?? 0) - 1);
+    if (f.flee > 0 || f.glued > 46 && BODIES[f.ph].acts.run && !f.tired) {
+      if (!(f.flee > 0)) { f.flee = 30; f.glued = 0; on.cue?.(f, { heavy: true }, "flee"); }
+      const R = BODIES[f.ph].acts.run, y = f.yaw * Math.PI / 180, hx = f.base.x - f.loc.x, hz = f.base.z - f.loc.z, h = Math.hypot(hx, hz) || 1, k = Math.max(0, h / f.reach - 0.55) * 2; let x = -Math.sin(y) + hx / h * k, z = Math.cos(y) + hz / h * k; const n = Math.hypot(x, z) || 1; x /= n; z /= n;
+      swivel(f, Math.atan2(-x, z) * 180 / Math.PI, T.turn * 0.4); steer(f, x * R.pace / 20 * 1.15, z * R.pace / 20 * 1.15); gait(f, f.vx, f.vz, true); if (--f.flee === 0) f.wait = 1; return;
+    }
     if (--f.wait > 0) return stroll(f, p, s, T);
     f.tired = false;
     const w = weights(free(f.ph), s, m, f.clock); if (s.up > 3.4) for (const k of Object.keys(w)) if (!MOVES[f.ph][k].far) delete w[k];         // flying, or on a pillar: what reaches far, or nothing
@@ -183,7 +190,7 @@ export function bossKit(S) {
     if (best < 1.6 && (f.dull = (f.dull ?? 0) + 1) < 5) { f.wait = 9; return stroll(f, p, s, T, s.d > T.ring); } f.dull = 0;
     const name = draw(w);
     if (!name) { f.wait = 6; return stroll(f, p, s, T, true); }
-    if (!MOVES[f.ph][name].behind && Math.abs(s.a) > 28) { f.wait = 1; swivel(f, facing(f, p.location), T.turn * Math.max(0.3, Math.min(1, 1.25 - Math.abs(f.sp ?? 0) / (T.pace * 1.6))));          // he brakes before he whips round
+    if (!MOVES[f.ph][name].behind && !MOVES[f.ph][name].all && Math.abs(s.a) > 28) { f.wait = 1; swivel(f, facing(f, p.location), T.turn * Math.max(0.3, Math.min(1, 1.25 - Math.abs(f.sp ?? 0) / (T.pace * 1.6))));          // he brakes before he whips round
       const y = f.yaw * Math.PI / 180, v = s.d > 4 && !(BODIES[f.ph].acts.turn_r && Math.abs(s.a) > 14) ? T.pace * 0.5 : 0; steer(f, -Math.sin(y) * v, Math.cos(y) * v); return gait(f, f.vx, f.vz); }          // first he turns to you, on his feet
     begin(f, name);
   }
@@ -361,6 +368,10 @@ export function bossKit(S) {
     if (!alive(f.e)) { if (f.clock > 2) drop(f); return; }
     f.before = f.loc; f.yawBefore = f.yaw; f.loc = { ...f.e.location };
     const a = act(f); if (a.coat) { let c = a.coat[0][1]; for (const [t, n] of a.coat) if (f.t >= t) c = n; if (c !== f.coat) { f.coat = c; set(f.e, "qol:coat", c); } }
+    if (f.stage === "fight" && on.busy?.(f)) {                                       // something else moves him (he dances): his own will waits, and so does his end
+      if (f.mode !== "think" || f.act !== "idle") { freeHeld(f); f.mode = "think"; f.move = undefined; f.tired = false; f.landed = true; setAct(f, "idle"); }
+      f.wait = 14; f.vx = f.vz = undefined; f.runs = f.prowl = f.pivot = false; f.spin = 0; f.t++; try { f.yaw = f.e.getRotation().y; } catch {} flying(f); return;
+    }
     if (f.stage !== "fight") { if (on.stage?.(f, a)) return; if (f.stage === "change") { drive(f, 0, 0); for (const e of a.ev ?? []) if (e[0] === f.t) on.event?.(f, e[1], e[2]); } f.t++; return; }
     const p = pickTarget(f);
     if (!p) { if (++f.alone > 100) on.lost?.(f); } else f.alone = 0;

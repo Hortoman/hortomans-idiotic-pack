@@ -71,6 +71,16 @@
 - 67 of 67 test files, 12 of 12 seeded fights clean.
 - Not redrawn, still good: turn cut, three-cut combo, cleave.
 
+## Seventh round (2026-12-30, 18:00), HELD
+
+**His word on the Boogie Bomb:** "Boogie bombs will not be craftable so there's no risk of game breaking op cheesing. They're a creative feature." So no immunity: Humbaba dances like everybody.
+
+- **He dances** with clips of his own in bodies 1, 2 and 4 (`tools/dance`, `add`); body 3 has too few limbs and hops. His fight script waits meanwhile, and if his health runs out he finishes the dance first.
+- **Redrawn in bodies 1 and 2:** *swat* (a step and the whole body in it), *mule kick* (rump up over the hands, hoof out behind him), *long swipe* and *lunge* (they carry him on after the blow). Hooks, overhead, frenzy, backhand and skitter stay.
+- **An old bug:** after some two full circles in one body he took the long way round and could strike or leap away from you. Mended in `angle` (boss_brain.js).
+- **At his back:** he spun after you for up to 44 s. Now blows for his back may repeat, whirl and drop need no facing, and after some 2.5 s glued to him he breaks out in a run and comes about. Hits taken there in a fight: 5 to 7 before, 7 to 12 now. It is still a good place, on purpose.
+- 68 of 68 test files, 12 of 12 seeded fights clean.
+
 ## State (2026-12-30, second round done): the whole fight is built and HELD
 
 **Where:** the branch `hold/humbaba-fight` holds the pack with the fight in it (up to date with 2.83.0). Tools, moves and notes are on main. **No new version before his word.** To release: merge that branch into main, then the release steps.
@@ -98,5 +108,3 @@
 **Not built, only noted:** the summon of the Demiurge; the new look of the sword.
 
 **How to look at it without the game:** a test run writes a fight tick by tick, `tools/humbaba/living/replay.py` draws it from the game files. It found what numbers did not: body 3 repeating one move seventeen times, a player under him flung out to the blade, walking through his own post.
-
-**Open question for him (2026-12-30):** the Boogie Bomb (2.86) would also hit Humbaba; he would turn and hop while his own script moves him, in the middle of a blow. My advice: he does not dance, except in the last body when he is out of breath, once, as a joke with an opening in it. Until he answers it must at least be kept off him before a release (`NEVER` in `boogie.js`).
