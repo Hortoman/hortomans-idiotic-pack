@@ -324,13 +324,13 @@ const cp = mkPlayer("p2", cw, 0, 0);
 cp.location = { x: 0, y: 64, z: 0 };
 cp.getRotation = () => ({ x: 0, y: 0 });
 const sRes = SN.renderSonarHud(cp, cfg, 100, M.MINI[0], "square");
-ok(sRes.modeLabel === "§bCave view" && !sRes.gridText.includes("§"), "Scanner emits pure E2 grid with §bCave view modeLabel");
+ok(sRes.modeLabel === "§bCave View" && !sRes.gridText.includes("§"), "Scanner emits pure E2 grid with §bCave View modeLabel");
 ok(sRes.gridText.includes(MA.SONAR.wall_edge) && sRes.gridText.includes(MA.SONAR.wall_deep) && sRes.gridText.includes(MA.SONAR.open_level),
   "Scanner outlines cave corridors with wall_edge vs wall_deep & open_level");
 const lum = (ch) => { const i = ch.charCodeAt(0) - 0xE200; let t = 0; for (let y = 0; y < 16; y++) for (let x = 0; x < 10; x++) { const o = (((i >> 4) * 16 + y) * 256 + (i & 15) * 16 + x) * 4; t += png.data[o] * 0.3 + png.data[o + 1] * 0.59 + png.data[o + 2] * 0.11; } return t / 160; };
 ok(lum(MA.SONAR.open_step) > lum(MA.SONAR.wall_edge) + 25 && lum(MA.SONAR.open_level) > lum(MA.SONAR.open_step) && lum(MA.SONAR.wall_edge) > lum(MA.SONAR.wall_deep) + 25 && lum(MA.SONAR.void_drop) < 45,
   "Cave view reads like a map: floor is light, rock is dark, its rim in between");
-ok(cp.msgs.filter((m) => /Cave view/.test(m)).length === 1, "the signs are explained once, the first time it comes up");
+ok(cp.msgs.filter((m) => /Cave View/.test(m)).length === 1, "the signs are explained once, the first time it comes up");
 const legend = CL.legendText(); ok([...["open_level", "open_step", "void_drop", "wall_edge", "wall_deep", "unknown", "lava", "poi_chest", "poi_spawner", "poi_portal"].map((k) => MA.SONAR[k]), ...MA.SONAR.ore.map((o) => o[0]), ...MA.SONAR.ore[0]].every((g) => legend.includes(g)), "the legend shows every sign of the cave view");
 ok(sRes.gridText.includes(MA.SONAR.ore[0][0]) && sRes.gridText.includes(MA.SONAR.poi_chest) && sRes.gridText.includes(MA.SONAR.lava),
   "Scanner draws Spelunker diamond, chest POI & lava");

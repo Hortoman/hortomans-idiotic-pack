@@ -33,6 +33,7 @@ import { showPackDiagnostics } from "./pack_diag.js";
 import { openMountWheel, openWheelStack } from "./wheel.js";
 import { openCreaturepedia, TOME } from "./tome.js";
 import { ZOO } from "./zoo_data.js";
+import { ecoOn, setEco, tellEco } from "./ecosystem.js";
 import { SPAWN_FAMILIES, SPAWN_RATES, getSpawnCfg, saveSpawnCfg, nearbyEcosystem, spawnStats, clearDisabledWild, tryAmbientSpawn } from "./spawns.js";
 
 // 4-tab Control Center (Play, Map, Settings, World & Cheats) with Pack Menu item (qol:mod_menu),
@@ -291,7 +292,7 @@ const F = {
     get: (c) => Math.min(3, Math.max(0, Math.round(Number(c.mapZoom) || 1) - 1)),
     set: (c, i) => { c.mapZoom = i + 1; },
   },
-  mapCorner: { k: "mapCorner", t: "choice", l: "§f§lScreen corner", opts: CORNER_NAMES, tip: "Top right clears Hunger, Night Vision and Android Jump." },
+  mapCorner: { k: "mapCorner", t: "choice", l: "§f§lScreen corner", opts: CORNER_NAMES, tip: "Top right clears Hunger and Night Vision; medium and large cover part of the phone's fly button." },
   mapView: { k: "mapView", t: "choice", l: "§f§lView", opts: VIEWS },
   mapEntityStyle: { k: "mapEntityStyle", t: "choice", l: "§f§lEntity markers", opts: ENTITY_STYLES },
   mapPointer: { k: "mapPointer", t: "choice", l: "§f§lPlayer pointer", opts: POINTER_MODES },
@@ -749,6 +750,18 @@ function buildEcosystemPage() {
         } catch {}
       }),
       buildEcosystemReportPage(),
+      action(() => `Living Land [World, test] ${badge(ecoOn())}`, "Bones, paths, bare earth while you are away", () => ICON(ecoOn() ? "toggle_on" : "toggle_off"), (player, cfg, back) => {
+        const on = !ecoOn();
+        confirmActionDialog(player, {
+          title: "Living Land [World]",
+          body: `§f§lTurn the living land ${on ? "§aON" : "§cOFF"}§f for ALL players?§r\n§7Each region keeps how much prey, plants and ants it has. When you come back after days, you may find bones, a beaten path or bare earth. Still a test.`,
+          confirmLabel: on ? "Turn ON" : "Turn OFF",
+          onConfirm: () => { setEco(on); if (on) tellEco(player); },
+          onCancel: back,
+        });
+        return "async";
+      }),
+      action("What This Land Remembers", "Prey, plants and ants here, in the chat", ICON("ecosystem"), (player) => tellEco(player)),
       action("Clear Disabled Wild (96b)", "Protects zoo, named, tamed & manual", ICON("clear_wild"), (player) => {
         const n = clearDisabledWild(player, 96);
         try { player.sendMessage(n ? `§aRemoved ${n} wild mob(s) from disabled families.` : "§7No disabled wild mobs found within 96 blocks."); } catch {}

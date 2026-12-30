@@ -239,6 +239,8 @@ The game's husk and parched in broken spacesuits, wandering Mars: up to 4 around
 
 The lurkers still ambush lumberjacks, miners and swimmers. In the Overworld, the Kings spawn the new `look_therizinosaurus_canon` (forests/plains), `look_baryonyx_concept`, and wild `look_baryonyx_fossil_mix` (rivers/swamps) looks instead of the legacy Kings. Aliens stay on Mars, ants come from their event, Idiots from the idiot meter.
 
+**The living land (2.76.0, off by default, untested).** World & Cheats, Ecosystem & Spawns. Each region of land keeps how much prey, plants and ants it has. When you come back after days, you may find what happened: bones, a beaten path, bare earth. No animal is made for it: only the trace is real. With it on, animals turn up a little more often where there is what they live on.
+
 ## 2. Items and crafting
 
 Crafting table recipes.
@@ -408,38 +410,40 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 ## 6. Menu, HUD and quality of life
 
 ### The idiot meter and HUD
-* Top right. 25 points = 1 bar of 10. At **250** it resets and plants a sign: "<name> became a total idiot right here", facing Mecca. Goes down one bar per in-game day.
+* One line under the map (bottom right when the map is at the top right), also at 0; in Creative it says that it rests. 25 points = 1 bar of 10. At **250** it resets and plants a sign: "<name> became a total idiot right here", facing Mecca. Goes down one bar per in-game day.
 * Some causes: self-damage (up to 50), death +25 (more for stupid deaths), killing pets or villagers +4, rotten food +4, breaking a tool +2.
 * Shows "Next event m:ss".
 
 ### Menu
-**Pack Menu** (every player gets one, in the ninth slot when that is free): use it for the quick wheel, crouch and use it for the whole menu. Or `/qol:menu`, `/qol:wheel`, `/qol:tome`. Without items (on by default since 2.68.0, toggleable in Controls & HUD): stand still, look straight down and crouch for the menu, or look up and crouch for the Map page (or to close Fullmap).
+**Pack Menu** (given on computers and consoles, in the ninth slot when that is free; on phones the square button at the top does its work, and the item can be asked for in Settings, Controls & HUD): use it for the quick wheel, crouch and use it for the whole menu. Or `/qol:menu`, `/qol:wheel`, `/qol:tome`. Without items (on by default since 2.68.0, toggleable in Controls & HUD): stand still, look straight down and crouch for the menu, or look up and crouch for the Map page (or to close Full Map).
 
 | Tab (2.68.0, untested in game) | What is in it |
 |---|---|
 | **Play** | minimap on/off, zoom 1x–4x, waypoint, Creaturepedia, go to the zoo, night vision on/off |
-| **Map** | minimap on/off, zoom 1x–4x, mode (auto, surface, cave), shape, border, appearance & zoom, scanner & markers, cave view legend, full side map |
+| **Map** | minimap on/off, zoom, view (automatic, surface, cave), cave view legend, compass, shape, border, map settings, cave view settings, full side map |
 | **Settings** | only yours: presets, gathering and combat, events, religion, controls, guide of shortcuts |
 | **World & Cheats** | zoo and worlds, animals of the wild, spawn mobs by family, give items, trigger events, change religion, pack diagnostics |
 
-* **Every page:** the 4 icon tabs above (`Play`, `Map`, `Settings`, `World & Cheats`), fixed buttons below built as stack-panel columns for phones: `Sort`, `Chests`, `Fullmap`/`Close Map`, and `Close` on root tabs (`Back` on sub-pages). Green border: on. Amber: changes the world for everybody. Red: careful. The main switches for wild animals and for events ask first; the density of animals does not.
+* **Every page:** the 4 icon tabs above (`Play`, `Map`, `Settings`, `World & Cheats`), fixed buttons below built as stack-panel columns for phones: `Sort`, `Chests`, `Full Map`/`Close Map`, and `Close` on root tabs (`Back` on sub-pages). Green border: on. Amber: changes the world for everybody. Red: careful. The main switches for wild animals and for events ask first; the density of animals does not.
 * **Presets** change only your own settings, never the animals of the world.
 * **Spawn Mobs:** the animals by picture, four in a row (all 65 zoo portraits covered).
-* **Quick wheel:** floating translucent panel with fixed slot positions (`0=N .. 5=NW`, `Back` locked to `SW`), a `40×40` `×` button at bottom-right, and live state/corner/engine in the centre plate: `Worlds & Tome` (`Go to Zoo`, `Zoo Grounds`, `Creaturepedia`, `Babel Menu`, `Leave Zoo`), `Map Modes` (`Auto`, `Zoom: Nx`, single `View: 2.5D ↔ 2D Pro` toggle, `Cave Scan`, clockwise `Corner: TL/TR/BR/BL`), `Fullmap`/`Close Map` (`SE`), `Diagnostics` (`S`), `Gear & Tools` (`Waypoint`, `Dump Chests`, `Sort Inv`, `Pin Menu`, `Night Vision`), and `Full Menu`. With the Pack Menu in Slot 9 **or** Slot 9 empty, a 3-bar button at the top opens it too (returning to your previous slot). Fullmap also has its own top-right `×` close button (`24×24`), closing regardless of what sits in Slot 9.
+* **Quick wheel:** floating translucent panel with fixed slot positions (`0=N .. 5=NW`, `Back` locked to `SW`), a `40×40` `×` button at bottom-right, and live state/corner/engine in the centre plate: `Worlds & Tome` (`Go to Zoo`, `Zoo Grounds`, `Creaturepedia`, `Babel Menu`, `Leave Zoo`, only in the zoo), `Map Options` (`Auto`, `Zoom: Nx`, single `Surface: 2.5D ↔ Rei 2D` toggle, `Cave View`, clockwise `Corner: TL/TR/BR/BL`), `Full Map`/`Close Map` (`SE`), `Diagnostics` (`S`), `Gear & Tools` (`Waypoint`, `Dump Chests`, `Sort Inv`, `Pin Menu`, `Night Vision`), and `Full Menu`. With the Pack Menu in Slot 9 **or** Slot 9 empty, a square button at the top opens it too (returning to your previous slot). Full Map also has its own top-right `×` close button (`24×24`), closing regardless of what sits in Slot 9.
+* **In the centre of the wheel (2.76.0):** `Map`, `Night` and `Pin` switch without closing it.
+* **Buttons on the screen (2.76.0, untested):** the square one beside the phone's own opens the wheel; the compass opens the Map page. Riding, in the zoo or with the Full Map open, one more appears, once your device has shown that a tap can send it. `/qol:diag`, first QR, counts the presses that arrive.
 * **Wheel for your mounts:** tap a tamed one with the Pack Menu in hand, or crouch and tap with the reins or a whistle: fixed 4-slot layout (`NE`/`SE`/`SW`/`NW`) when there is no ability, with Ability locked to `S` when present so buttons never shift.
-* **Plate at the top:** name and health of what you look at, on its own actionbar factory host. It hides while an event banner or Fullmap is up.
+* **Plate at the top:** name and health of what you look at, on its own actionbar factory host. It hides while an event banner or Full Map is up.
 * **Diagnostics (`/qol:diag`):** built for Android screenshots and recordings — scannable QR codes (Pack 1/2, 2/2 and Zoo), an opt-in 2-line Live HUD strip, 1-tap Record Bug Clip, and high-contrast 2-page Screenshot Cards (PC text copy is last). It also times the script loops of the pack: average, p95 and worst tick, how fast the world really runs (20 is full speed), animals loaded and the five dearest parts. The **Performance** page gathers all of it with what the game tells about your device, and starts the test of the zoo's performance hall.
-* To turn off, in Settings, Controls & HUD: the small button, the plate, the wheel by crouching with any item, and the look + sneak gestures. The new look of the menus has no switch.
+* To turn off, in Settings, Controls & HUD: the small button, the map button, the Pack Menu item, the idiot meter, the event countdown, the plate, the wheel by crouching with any item, and the look + sneak gestures. The new look of the menus has no switch.
 
 ### Minimap (2.64.0, untested in game)
 * **Surface, two engines, swapped with one tap:** 2.5D Diorama (heights, shadows, waterfalls; at zoom 1x and 2x) and Rei 2D (from straight above). At 3x, 4x and in the Nether it is always Rei 2D.
-* **Cave view (scanner):** a cut through the ground at your height: light is floor, dark is rock, red hatching is a drop; ores, hazards, a metal detector. The signs are in Map > Cave View Legend; crouch for a cut seen from the side (off since 2.66.0, in Scanner & Markers). Auto mode ignores the narrow quartz cross-ribs over the zoo hub.
-* Round, hexagonal or square; white, brass, cyan or no border; compass; zoom 1x to 4x; open-center crosshair reticle (`§a§g`). The full-screen map shows 81 x 61 blocks at 1x, clears the top menu button, and closes in 1 action (top-right `×` button, Fullmap dock button, Compass, look up + sneak, or taking damage).
+* **Cave view (scanner):** a cut through the ground at your height: light is floor, dark is rock, red hatching is a drop; ores, hazards, a metal detector. The signs are in Map > Cave View Legend; crouch for a cut seen from the side (off since 2.66.0, in Cave View Settings). Auto mode ignores the narrow quartz cross-ribs over the zoo hub.
+* Round, hexagonal or square; white, brass, cyan or no border; compass; zoom 1x to 4x; open-center crosshair reticle (`§a§g`). The full-screen map shows 81 x 61 blocks at 1x, clears the top menu button, and closes in 1 action (top-right `×` button, Full Map dock button, Compass, look up + sneak, or taking damage).
 
 ### Quality of life
 | Feature | What it does |
 |---|---|
-| Quick Wheel / map menu (on since 2.68.0) | stand still, press sneak while looking straight down (Quick Wheel) or straight up (Map page / close Fullmap) |
+| Quick Wheel / map menu (on since 2.68.0) | stand still, press sneak while looking straight down (Quick Wheel) or straight up (Map page / close Full Map) |
 | Auto tool | picks the best tool or weapon, then switches back |
 | Tree capitator | fells natural trees, one durability per log, max 128 blocks (16-256), replants |
 | Vein miner | takes the whole ore vein (20 blocks), with XP |

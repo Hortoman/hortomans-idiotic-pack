@@ -332,7 +332,7 @@ function caveHint(player) {
   try {
     if (player.getDynamicProperty(HINT)) return;
     player.setDynamicProperty(HINT, true);
-    player.sendMessage(`§bCave view: §flight is floor, dark is rock, ${SONAR.void_drop}§r§f is a drop. §7All the signs: Map > Cave View Legend.`);
+    player.sendMessage(`§bCave View: §flight is floor, dark is rock, ${SONAR.void_drop}§r§f is a drop. §7All the signs: Map > Cave View Legend.`);
   } catch (e) { warnOnce("cave-hint", e); }
 }
 
@@ -409,7 +409,7 @@ export function renderSonarHud(player, cfg, tick, view, shape = "circle", others
   }
 
   maskShape(grid, activeShape);
-  return { gridText: gridToText(grid), hostiles, modeLabel: "§bCave view", detector: picture.detector };
+  return { gridText: gridToText(grid), hostiles, modeLabel: "§bCave View", detector: picture.detector };
 }
 
 export function renderSonar(player, cfg, tick, view) {
