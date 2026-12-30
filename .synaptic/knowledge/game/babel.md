@@ -2,7 +2,7 @@
 description: "The Tower of Babel: how it generates, the pit, floors, houses, and the traps that cost most"
 type: knowledge
 status: active
-updated: "2026-12-27"
+updated: "2026-12-30"
 tags: [game, babel]
 ---
 
@@ -16,9 +16,16 @@ His rule here: **concept, architecture and inspiration win; exact numbers do not
 - **Menu:** Cheats > Babel: build it here, where is it, dig the nearest tower again, drain the water.
 - **Next there:** the arena of [Humbaba](../../playgrounds/T11-humbaba/tasks.md).
 
-## The repair of 2.39.0 (2026-12-28, untested in game)
+## The repair of 2.39.0 (2026-12-28; still broken, 2026-12-30)
 
 Two faults found by reading the code, not seen by him as such: the crown is only readable within simulation distance (about 64 blocks), so the dig did not start from the rim; and a dig resumed after walking away left the last surface layer floating. Now tall sandstone or a distant crown makes ticking areas load the rest, the last layer is redone on resume, and Cheats > Babel > Dig the nearest tower again repairs an old one. Where the tower stands (fixed height) and the houses are unchanged: if houses still look wrong, he needs to say how.
+
+## Still broken (2026-12-30)
+
+His words: "Babel doesnt dig its stairwell". Version, place and how the tower was made (found or built from Cheats) unknown. My reading: the stepped pit round the tower, as on 2026-12-27; it could also mean the spiral stair inside, whose part below ground is cleared by the same dig.
+
+- **Checked:** `babel_test` passes on 2.69.0: in the fake game the dig starts and leaves no pit cell filled. The dig's plan includes the inner stairwell. So the fault is something the fake game does not show; **cause not found**.
+- **Lead, inferred:** `digTick` waits until the ground of all nine pieces is loaded, with no time limit and no message. If the game refuses or never fills the two ticking areas, he reads "The sand under the great tower begins to move" and nothing follows. First step of the repair: make it say what it waits for, and try again.
 
 ## Audit of 2.50.2 (2026-12-28, his order, lamarck2)
 

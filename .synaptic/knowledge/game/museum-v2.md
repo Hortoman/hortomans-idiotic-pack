@@ -50,3 +50,10 @@ The game has no domes or ribs; fake them.
 - `minecraft:copper_bars` and `copper_chain` exist (Microsoft's block list); bars for railings, chains only hang straight.
 - Odd widths, so each bay and arch has a centre block.
 - Stair, slab and block names and states are not verifiable without the game: his look decides.
+
+## Water animals not seen (2026-12-30)
+
+His words: "havent been able to see an aquatic mob in the zoos yet, not sure if it was because they fell out and is now fixed". Version unknown; 2.69.0 came out minutes before he wrote. Task T37.
+
+- **Checked on the plan** (fills of `zoo_land.js` laid out block by block, 2.67.0 to 2.69.0): all six water exhibits have water, closed sides and floor, and every animal's spot is in water. They are not in the `monster` family, so Peaceful does not remove them. **Why he saw none: not found**; "they fell out" is not confirmed.
+- **Fault found, 2.69.0 only:** upstairs floors of sand, red sand or gravel are one layer with air under it: Trilobite (a water tank), Pelican, Frigatebird, Seagull, Chupacabra. The missing support is confirmed on the plan; that the floor then falls, and the tank empties into the room below, is inferred from how sand works. The mock test does not look for it. Repair: a solid layer under them, or sandstone.

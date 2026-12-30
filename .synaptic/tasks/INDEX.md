@@ -5,6 +5,8 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
 | T36 | [ ] | `(him)` Nyarlathotep, boss in the Mars temple: skull first; pick one of three | [tasks](../playgrounds/T36-nyarlathotep/tasks.md) | — | [mars](../knowledge/game/mars.md) | 2026-12-29 |
+| T13 | [ ] | Babel still does not dig its stairwell (2026-12-30), after the repair of 2.39.0; cause not found yet | inline | — | [babel](../knowledge/game/babel.md#still-broken-2026-12-30) | 2026-12-30 |
+| T37 | [ ] | No water animal seen in the zoo (2026-12-30); also sand floors upstairs with nothing under them | inline | — | [museum](../knowledge/game/museum-v2.md#water-animals-not-seen-2026-12-30) | 2026-12-30 |
 | T35 | [ ] (him) | Museum, two floors, version 3 (2.69.0), waits for his test | playgrounds/T35-museum/tasks.md | — | | 2026-12-30 |
 | T30 | [ ] (him) | FEATURES.md ordered by type, done 2026-12-29: waits for his word that it reads well | inline | — | | 2026-12-29 |
 | T31 | [ ] (him) | Zoo racetrack: lap timer and animal races (2.58.0), waits for his test | playgrounds/T31-racetrack/tasks.md | — | | 2026-12-29 |
@@ -17,11 +19,11 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T6 | [ ] | `(him)` Anomalocaris, rideable swimmer (2.33.0), waits for his test | inline | — | | 2026-12-27 |
 | T14 | [ ] | `(him)` Mosasaur rideable with leap (2.31.0), waits for his test | inline | — | | 2026-12-27 |
 | T15 | [ ] | `(him)` Elasmosaur rideable with leap, no fishing (2.31.0), waits for his test | inline | — | | 2026-12-27 |
-| T16 | [ ] | `(him)` Hatzegopteryx rideable, throat pouch (2.31.0), waits for his test | inline | — | | 2026-12-27 |
+| T16 | [x] | Hatzegopteryx rideable, throat pouch (2.31.0): works, he says (2026-12-30) | inline | — | | 2026-12-30 |
 | T17 | [ ] | `(him)` Perch and glide: sharovipteryx and microraptor (2.34.0), waits for his test | inline | — | [new beasts](../knowledge/game/new-beasts.md) | 2026-12-27 |
 | T18 | [ ] | `(him)` Chupacabra: new body drawn (2026-12-28), he said do not add it yet (2026-12-28); behaviour (2.31.0) waits for his test | inline | — | [claw mobs](../knowledge/game/claw-mobs.md) | 2026-12-28 |
-| T19 | [ ] | `(him)` Claw giants, three colours each (2.31.0), waits for his test | inline | — | | 2026-12-27 |
-| T20 | [ ] | `(him)` Claw hunters, three colours each (2.31.0), waits for his test | inline | — | | 2026-12-27 |
+| T19 | [x] | Claw giants, three colours each (2.31.0): works, he says (2026-12-30) | inline | — | | 2026-12-30 |
+| T20 | [x] | Claw hunters, three colours each (2.31.0): works, he says (2026-12-30) | inline | — | | 2026-12-30 |
 | T21 | [ ] | `(him)` Brown shrew (2.32.0), waits for his test | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
 | T22 | [ ] | `(him)` Jaekelopterus mount, three colours (2.32.0), waits for his test | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
 | T23 | [ ] | `(him)` Mixopterus, three colours (2.32.0), waits for his test | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
@@ -30,11 +32,10 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T3 | [ ] | `(him)` Tests only he can do, all together on the day he chooses | playgrounds/T3-game-tests/tasks.md | — | | 2026-12-27 |
 | T4 | [ ] | `(him)` Questions only he can answer, one test with options | playgrounds/T4-questions/tasks.md | — | | 2026-12-27 |
 | T5 | [ ] | `(him)` Trilobite, in 2.29.0 | inline | — |  | 2026-12-27 |
-| T7 | [ ] | `(him)` Whip spider and whip scorpion, in 2.29.0 | inline | — | | 2026-12-27 |
-| T8 | [ ] | `(him)` Dead astronauts on Mars, in 2.29.0 | inline | — | | 2026-12-27 |
+| T7 | [x] | Whip spider and whip scorpion, in 2.29.0: works, he says (2026-12-30) | inline | — | | 2026-12-30 |
+| T8 | [x] | Dead astronauts on Mars, in 2.29.0: works, he says (2026-12-30) | inline | — | | 2026-12-30 |
 | T24 | [ ] | `(him)` Growth stages and breeding (2.37.0), waits for his test | playgrounds/T24-growth/tasks.md | — | [growth](../knowledge/game/growth.md) | 2026-12-27 |
-| T12 | [ ] | `(him)` Rope swing with the chainsword (2.38.0), waits for his test | inline | P1 | [chainsword](../knowledge/game/chainsword.md) | 2026-12-27 |
-| T13 | [ ] | `(him)` Babel dig repaired (2.39.0), waits for his test; houses unchanged | inline | — | [babel](../knowledge/game/babel.md) | 2026-12-28 |
+| T12 | [x] | Rope swing with the chainsword (2.38.0): works, he says (2026-12-30) | inline | P1 | [chainsword](../knowledge/game/chainsword.md) | 2026-12-30 |
 | T25 | [ ] (him) | Zoo dimension, a testing museum from the Cheats menu (his order of 2026-12-28; built in 2.40.0, island and dome in 2.51.0) | playgrounds/T25-zoo/tasks.md | — | | 2026-12-28 |
 | T26 | [ ] | `(him)` Mount whistle built in 2.49.0, waits for his test | playgrounds/T26-whistle/tasks.md | P24 | | 2026-12-28 |
 | T27 | [ ] | `(him)` Tome (field guide) built in 2.50.0, waits for his test | playgrounds/T27-field-guide/tasks.md | P25 | | 2026-12-28 |
