@@ -19,6 +19,8 @@ A mouth is a machine: teeth of one shape, a hinge, an order in which things meet
 5. A cutting tooth has a **hollow edge**, higher at both ends. A straight one reads as a ruler.
 6. Redraw a tooth and it must still be as large as before at 5 blocks. One hunter lost five sixths of its teeth under fine new lips and nobody noticed at once.
 
+7. **Long bared teeth painted as stripes on one round snout read as a pumpkin.** Give each a plate of its own, cut out by its paint, curved from socket to bite, two faces wide with a ridge, and a darker second row behind (pale hydra, 2026-12-30, drawn only).
+
 ## Lips
 
 - Dark outside, pink only behind them: with a pink outer lip the mouth reads as open when it is shut.

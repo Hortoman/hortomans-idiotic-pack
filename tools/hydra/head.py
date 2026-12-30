@@ -150,7 +150,7 @@ def head_paint(P, N, v, part, S):
     if part != "neck":
         B, hb, wb = bone(P, v)
         if part == "up":                                                                  # nostril: a hole in the bone, where he drew it, pushed back by the teeth
-            nz, ny = (-37.5, 13.6) if v["top"][0] < 40 else (-29.5, 14.2); q = np.hypot((z - nz + (y - ny) * .35) / 2.9, (y - ny) / 1.75) + e * .10; B = mix(B, (14, 3, 4), sm(q, 1.0, .72)); B = mix(B, (108, 26, 28), sm(np.abs(q - 1.12), .22, 0) * .75); hb = hb - 2.0 * sm(q, 1.05, .6) + .7 * sm(np.abs(q - 1.22), .3, 0)
+            nz, ny = v.get('nostril') or ((-37.5, 13.6) if v["top"][0] < 40 else (-29.5, 14.2)); q = np.hypot((z - nz + (y - ny) * .35) / 2.9, (y - ny) / 1.75) + e * .10; B = mix(B, (14, 3, 4), sm(q, 1.0, .72)); B = mix(B, (108, 26, 28), sm(np.abs(q - 1.12), .22, 0) * .75); hb = hb - 2.0 * sm(q, 1.05, .6) + .7 * sm(np.abs(q - 1.22), .3, 0)
             for fz, fy, r in ((-31.5, 7.6, .8), (-27.2, 18.0, .5), (-42.5, 8.4, .45)): q = np.hypot(z - fz, y - fy) / r; B = mix(B, (22, 5, 6), sm(q, 1.1, .7)); hb = hb - .9 * sm(q, 1.1, .6)
         B, hb, wb = teeth(P, v, low, B, hb, wb); near = np.exp(-np.maximum(zs - z, 0) / 1.8); B, hb, wb = crust(B, hb, wb, P, near * .85, 3, .5)                        # the knife's edge
         k = ~onskin; c[k], h[k], wet[k] = B[k], hb[k], wb[k]
@@ -298,6 +298,7 @@ class Head:
             d, at = seg(P, pts)
             if kind in ("roll", "hem"): c, h, w = skin(P, s.v, np.full(d.shape, .55), 0 * d); c = c * np.array(s.v["hue"]); return crust(c, h, w, P, np.full(d.shape, .10 if kind == "roll" else .30), 41, .8)
             if kind == "steel": k = fb(P, .8, 421, 3); c = ramp([(34, 26, 24), (84, 74, 70), (140, 134, 130), (196, 194, 190)], .62 + .5 * (k - .5)); ru = sm(fb(P, 1.1, 423, 3), .46, .58); c = mix(c, (112, 52, 24), ru * .8); return c, .3 * k + .3 * ru, np.full(k.shape, 1.2)
+            if kind == "flesh": c, h, w = raw(P, .05); return mix(c, (196, 160, 136), sm(fb(P * (1, .3, 1), .8, 445, 2), .54, .66) * .5), h, w
             if kind == "slime": c = ramp([(120, 30, 34), (190, 96, 84), (232, 196, 160)], fb(P * (1, .5, 1), 1.2, 425, 3)); return c, 0 * d, np.full(d.shape, 2.0)
             if kind == "ear": return skin(P, s.v, np.full(d.shape, .75), 0 * d)
             tw = np.mod(at / .85 + np.arctan2(*(np.moveaxis(N, -1, 0)[:2])) / (2 * np.pi), 1); c = ramp([(44, 28, 22), (98, 72, 52), (146, 118, 90), (176, 152, 122)], .30 + .75 * np.sin(np.pi * tw) + .5 * (fb(P, .7, 427, 2) - .5)); c = mix(c, (92, 16, 16), sm(fb(P, 2.4, 429, 3), .47, .60) * .75); return c, .8 * np.sin(np.pi * tw), np.full(d.shape, .7)

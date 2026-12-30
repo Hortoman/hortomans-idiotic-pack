@@ -1,6 +1,6 @@
 # The pale hydra, the fight
 
-**The plan and the state of this boss.** **Row:** T50 · **Status:** three heads drawn as models (2026-12-30), not exported, not in the pack; waits for his pick. How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
+**The plan and the state of this boss.** **Row:** T50 · **Status:** he picked head C, the grin; its second round is drawn (2026-12-30), not exported, not in the pack; waits for his word on it. How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
 
 ## His words (2026-12-30), tidied
 
@@ -54,13 +54,21 @@
 - **Vulture, what caused it:** drooping snout tip, bulging crown, pink ringed neck, thin jaw without a jowl.
 - **Weight, to solve before export:** 1,944 to 2,148 faces and some 1.7 million texels for head and piece of neck, cut included. The budget of a whole boss is 2,500 faces. So: fewer rings, cords and knots painted or far simpler, a coarser sheet on the neck. Then write it as game files and read it back.
 
+## The Grin, round two (his pick, 2026-12-30)
+
+- **His words, tidied:** iterate from the third; teeth curve sensibly and grow out of the receded socket, so that most of the mouth is tooth; lean into the grin, a bit twisted; no more pumpkin teeth; sensible detail in the inside, which was mostly a placeholder; a split tongue, serpentine in phase 1, hanging limp from each mouth from phase 2 on.
+- `python3 tools/hydra/grin.py` draws [the look](../../../tools/hydra/pictures/grin_look.jpg) and [the inside](../../../tools/hydra/pictures/grin_inside.jpg); the organs are in `tools/hydra/anatomy.py`, after a horse's middle section.
+- **Why pumpkin:** stripes painted on one round shell. Now each tooth is its own curved plate, shape cut by its paint, with a second crooked row behind. Still mostly paint, as he asked; the plates give the outline.
+- **Mine, not his:** the twist is wry nose, a real birth defect of foals; torn cheek cords at the corner of the mouth; the fork of the tongue **is** the cut going on, so phase 2 only has to let the halves go.
+- **Weight:** 2,800 to 3,200 faces and 3.4 million texels, more than a whole boss may have. Before export: bake to a simple body, teeth beyond the front eight a side as strips of several, strings and staples thin, the cut one flat sheet.
+
 ## Asked and still to ask
 
-Waiting: which head (mixing allowed). Still to ask before the fight: songs, death and leaving, loot, what wakes it.
+Waiting: his word on the grin. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
 
 ## Stations
 
 - [ ] 0. Grey dummy: plates laid out like a collapsed body, to walk on in the game
 - [ ] 1. Ask him (first round answered 2026-12-30)
-- [ ] 2. Bodies: head first, three versions drawn, waits for his pick; then neck and body
+- [ ] 2. Bodies: head first, three versions drawn, he picked C; round two drawn, waits for his word; then neck and body
 - [ ] 3 to 14: see the [pipeline](../../knowledge/building/boss-pipeline.md)
