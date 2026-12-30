@@ -34,8 +34,8 @@ function region(cx, cz) {
   if (!r) { let s; try { s = world.getDynamicProperty(k); } catch {} r = typeof s === "string" && s.length === 1024 ? s.split("") : new Array(1024).fill("0"); regions.set(k, r); }
   return r;
 }
-export const isBuilt = (cx, cz) => region(cx, cz)[(cz & 31) * 32 + (cx & 31)] === "1";
-function setBuilt(cx, cz) { region(cx, cz)[(cz & 31) * 32 + (cx & 31)] = "1"; changed.add(keyOf(cx, cz)); }
+export const isBuilt = (cx, cz) => region(cx, cz)[(cz & 31) * 32 + (cx & 31)] !== "0";   // "1" ground, "2" ground and the land below it
+function setBuilt(cx, cz, v = "1") { region(cx, cz)[(cz & 31) * 32 + (cx & 31)] = v; changed.add(keyOf(cx, cz)); }
 export function saveBuilt() { for (const k of changed) { try { world.setDynamicProperty(k, regions.get(k).join("")); changed.delete(k); } catch (e) { warnOnce("mars-save", e); } } }
 
 // ---- the builder: one chunk at a time, CMDS_PER_TICK commands per tick
@@ -72,21 +72,45 @@ export function buildTick(dim) {
   if (job.at >= job.boxes.length) {
     const piece = C.pieceAt(job.cx, job.cz, PAD);
     if (piece) { try { world.structureManager.place(piece.id, dim, { x: piece.x, y: piece.y, z: piece.z }); } catch (e) { warnOnce("mars-temple", e); } }
-    setBuilt(job.cx, job.cz); try { furnish(dim, job.cx, job.cz); } catch (e) { warnOnce("mars-furnish", e); } job = undefined; }
+    setBuilt(job.cx, job.cz); digBelow(dim, job.cx, job.cz); try { furnish(dim, job.cx, job.cz); } catch (e) { warnOnce("mars-furnish", e); } job = undefined; }
+}
+// 2.77.0: the land below the temple, laid into the finished ground
+function digBelow(dim, cx, cz) {
+  const b = C.belowAt(cx, cz, PAD); if (!b) return;
+  const x = cx * 16, z = cz * 16;
+  for (const [y1, y2] of b.air) { try { dim.runCommand(command([x, y1, z, x + 15, y2, z + 15, "air"])); } catch (e) { warnOnce("mars-below", e); } }
+  for (const [id, y] of b.pieces) { try { world.structureManager.place(id, dim, { x, y, z }); } catch (e) { warnOnce("mars-below", e); } }
+  setBuilt(cx, cz, "2");
+}
+// ground from before 2.77.0 gets it too, when somebody comes near: one chunk at a time
+export function olderGround(dim, players) {
+  for (const p of players) {
+    const cx = Math.floor(p.location.x / 16), cz = Math.floor(p.location.z / 16);
+    for (let dx = -RADIUS; dx <= RADIUS; dx++) for (let dz = -RADIUS; dz <= RADIUS; dz++) {
+      const x = cx + dx, z = cz + dz; if (!C.belowAt(x, z, PAD) || region(x, z)[(z & 31) * 32 + (x & 31)] !== "1" || !loaded(dim, x, z)) continue;
+      digBelow(dim, x, z);
+      const [gx, gy, gz] = C.HELL, a = Math.max(x * 16, PAD.x + gx - 2), b = Math.min(x * 16 + 15, PAD.x + gx + 2);   // the gate was still shut in 2.76.0
+      if (a <= b && Math.floor((PAD.z + gz + 2) / 16) === z) { try { dim.runCommand(command([a, gy, PAD.z + gz + 2, b, gy + 5, PAD.z + gz + 3, "air"])); } catch (e) { warnOnce("mars-gate", e); } }
+      try { furnish(dim, x, z, true); } catch (e) { warnOnce("mars-furnish", e); } return true;
+    }
+  }
+  return false;
 }
 let settler;   // aliens.js hands in how a house gets its alien (it imports this file, so not the other way round)
 export const onHouse = (fn) => { settler = fn; };
 // chests and aliens of the complex and of the towns that stand in this chunk (a chunk is built once, so this happens once)
-function furnish(dim, cx, cz) {
+function furnish(dim, cx, cz, onlyBelow = false) {
   const inChunk = (x, z) => Math.floor(x / 16) === cx && Math.floor(z / 16) === cz;
+  const skip = (at) => !inChunk(at.x, at.z) || (onlyBelow && !C.isBelow(at, PAD));
   for (const c of C.chests) {
-    const at = { x: PAD.x + c.dx, y: c.y, z: PAD.z + c.dz }; if (!inChunk(at.x, at.z)) continue;
+    const at = { x: PAD.x + c.dx, y: c.y, z: PAD.z + c.dz }; if (skip(at)) continue;
     try { const b = dim.getBlock(at); if (b && b.typeId !== "minecraft:chest") b.setType?.("minecraft:chest"); const inv = b?.getComponent("minecraft:inventory")?.container; if (inv) for (const [id, n] of C.LOOT[c.loot]) inv.addItem(new ItemStack(id, n)); } catch (e) { warnOnce("mars-chest", e); }
   }
   for (const s of C.spawns) {
-    const at = { x: PAD.x + s.dx, y: s.y, z: PAD.z + s.dz }; if (!inChunk(at.x, at.z)) continue;
+    const at = { x: PAD.x + s.dx, y: s.y, z: PAD.z + s.dz }; if (skip(at)) continue;
     try { dim.spawnEntity(s.id, at); } catch (e) { warnOnce("mars-alien", e); }
   }
+  if (onlyBelow) return;
   for (const s of T.stocksIn(cx, cz)) {   // 2.17.0: what a town leaves lying about: coltan in the furnaces, redstone in the barrel
     try { const inv = dim.getBlock(s.at)?.getComponent("minecraft:inventory")?.container; if (inv) for (const [slot, id, n] of s.items) inv.setItem(slot, new ItemStack(id, n)); } catch (e) { warnOnce("mars-stock", e); }
   }
@@ -138,7 +162,7 @@ export function marsEnter(player, home, cell, spot) {
 // Sights (menu): [title, latitude, longitude]
 export const SPOTS = { olympus: ["Olympus Mons", 17.2, 226.2], canyon: ["The canyon floor", -10.5, 287], hellas: ["Hellas basin", -42, 70], pole: ["The north pole", 85, 280] };
 // Test jumps inside the temple: [title, key of its place in mars_tomb_data.js]
-export const SITES = { stairs: ["The balcony over the canyon", "stairs"], court: ["The court of the temple", "court"], hall: ["The great hall", "hall"], cell: ["The aliens' cells", "cell"], pharaoh: ["The hall of the coffin", "coffin"], gate: ["The gate under the coffin", "gate"], mines: ["The mines", "mines"] };
+export const SITES = { stairs: ["The balcony over the canyon", "stairs"], court: ["The court of the temple", "court"], hall: ["The great hall", "hall"], cell: ["The aliens' cells", "cell"], pharaoh: ["The hall of the coffin", "coffin"], gate: ["The gate under the coffin", "gate"], below: ["Below. Mind your step", "balcony"], stand: ["The summoning place", "stand"], skull: ["The skull", "skull"], mines: ["The mines", "mines"] };
 /** Cheats > Mars > "Rebuild the temple": its chunks are forgotten, so the ground and today's temple are laid again as somebody comes near. */
 export function rebuildTemple(player) {
   const dim = marsDim();
@@ -162,7 +186,7 @@ export function marsGo(player, key) {
 }
 function leftMars(player) {   // effects and fog off, whatever way he got out (pad, death, command)
   try { player.setDynamicProperty(ON_KEY, false); } catch {}
-  run(player, "fog @s remove qol_mars");
+  run(player, "fog @s remove qol_mars"); run(player, "fog @s remove qol_hell"); below.delete(player.id);
   try { player.removeEffect("jump_boost"); } catch {}
   hover.delete(player.id);
 }
@@ -222,6 +246,7 @@ export function overSeam(p, dim) {
   soft(p, 20);
   return true;
 }
+const HELL_FOG = "qol:hell_fog", below = new Set();   // player ids
 function marsPlayer(p, dim, tick) {
   const h = hover.get(p.id);
   if (h) return holding(p, h, tick);
@@ -232,6 +257,10 @@ function marsPlayer(p, dim, tick) {
     const x = ok ? l.x : Math.max(G.X0 + 3, Math.min(G.X0 + G.W - 3, l.x)), z = ok ? l.z : Math.max(G.Z0 + 3, Math.min(G.Z0 + G.HZ - 3, l.z));
     if (tick % 10 === 0 && goTo(p, dim, x, z)) say(p, "§7The void gives you back.");
     return;
+  }
+  if (tick % 20 === 0) {   // below the temple the air is another
+    const down = C.isBelow(l, PAD);
+    if (down !== below.has(p.id)) { if (down) below.add(p.id); else below.delete(p.id); run(p, down ? `fog @s push ${HELL_FOG} qol_hell` : "fog @s remove qol_hell"); }
   }
   if (tick % 40 === 0) { try { p.addEffect("jump_boost", 100, { amplifier: 1, showParticles: false }); } catch {} }
 }
@@ -244,10 +273,11 @@ export function marsTick(tick) {
   if (tick % 10 === 0) plan(there.flatMap((p) => { const h = hover.get(p.id), l = p.location; if (h) return [{ x: h.x, z: h.z, r: 1 }, { x: h.x, z: h.z, r: RADIUS }];
     const o = otherSide(l); return o === undefined ? [{ x: l.x, z: l.z, r: RADIUS }] : [{ x: l.x, z: l.z, r: RADIUS }, { x: o, z: l.z, r: RADIUS }]; }), vista(dim, there));
   if (tick % 20 === 0) seamArea(dim, there);
+  if (tick % 5 === 0 && !job) olderGround(dim, there);
   try { buildTick(dim); } catch (e) { warnOnce("mars-build", e); }
   if (tick % 100 === 0) saveBuilt();
 }
-export function marsForget(id) { hover.delete(id); }
+export function marsForget(id) { hover.delete(id); below.delete(id); }
 
 export function initMars() {
   system.afterEvents.scriptEventReceive.subscribe((ev) => {

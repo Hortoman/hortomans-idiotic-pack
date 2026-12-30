@@ -1,11 +1,13 @@
-# T41: the hell under the martian temple (concept, NOT to be built yet)
+# T41: the hell under the martian temple (built, 2.77.0)
 
 His words, 2026-12-30: "Try snd make the temple complex lead to a massive underground space that resembles the garden of earthly delights (hell) and the south of heaven album srt feom slayer. Show me but dont add yet."
 
-- [x] T41.1 Sketch in `tools/hell_view.py` (`python3 tools/hell_view.py OUTDIR [view]`), pictures: [concept.png](concept.png). Nothing of it is in the pack.
+- [x] T41.1 Sketch in the first `tools/hell_view.py`, pictures: [concept.png](concept.png). Nothing of it is in the pack.
 - [x] T41.2 His answers (2026-12-30), below; second sketch drawn after them
-- [ ] T41.3 `(him)` Yes to the second sketch
-- [ ] T41.4 Only after his yes: build it. The coffin, the hole and a sealed gate exist since 2.76.0. First move the sketch so that its near wall is at the gate (dx 0, y 62, dz 212: it can be walked, no teleport; check the surface above and shut out caves), then the hell, then his skull stand
+- [x] T41.3 "Build it please", 2026-12-30
+- [x] T41.4 Built, 2.77.0: `QoL_BP/mars_hell.py` (proofs in it), `tests/mars_test.mjs`
+- [ ] T41.5 `(him)` Game test T3.94
+- [ ] T41.6 Later, on his word: small Bosch demons, the bird king as mini-boss; the skull and the fight are T36 (the stand is there: site `stand`)
 
 ## His answers (2026-12-30)
 - "Nyaralanthotep lays in his coffin, and the summoning stand is in hell. The entrance should be right in front of the coffin to make it obvious to go inside."

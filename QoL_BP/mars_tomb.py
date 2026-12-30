@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The landing, the town and the temple of the black pharaoh on Mars (T40.8), one line from north to south. Python + numpy + node (the ground comes from the game's own marsgeo.js).
 Cells are dx, dz from the landing pad and y as in the world. The axis is x 0: town and landing (z -20..30) | steps down the north wall (to z 46) | bridge | terrace with sphinxes and pyramids
-(z 82..117) | front, z 118 | great hall | the two stairs down | room of the scales | gallery up | hall of the coffin, under the great pyramid on the mesa | the hole, down to a sealed gate (HELL).
+(z 82..117) | front, z 118 | great hall | the two stairs down | room of the scales | gallery up | hall of the coffin, under the great pyramid on the mesa | the hole, down to the gate of the land below (HELL; mars_hell.py).
 What is cut away is air, so the layers of the cliff run on over columns and statues. The parts drawn for the first temple keep their old numbers and go through at(): old (18, 40) is (0, 118) now.
 babel_gen.py calls emit(): one small structure per chunk (scripts/mars.js places it when the ground of that chunk is there) and scripts/mars_tomb_data.js.
 python3 mars_tomb.py [grid.npz]   builds it and runs the proofs. Pictures: python3 tools/tomb_view.py OUTDIR"""
@@ -16,7 +16,7 @@ XA, ZA, NX, NZ, NY = 80, 33, 160, 272, 192              # index = dx + 80, dz + 
 CX, FRONT, FLOOR = 18, 40, 57                           # in the old numbers: the axis and the plane of the front. FLOOR: bridge, terrace and great hall
 FZ = 118                                                # the plane of the front today
 LOW, HIGH = 45, 84                                      # floors of the room of the scales and of the hall of the coffin
-HELL = (0, 62, 210)                                     # before the sealed gate: the land below begins behind it (T41)
+HELL = (0, 62, 210)                                     # before the gate: the land below begins behind it (T41, mars_hell.py)
 CELL = (32, 58, 144)                                    # where the abducted wake up
 
 names, states, RGB = ["", "air"], [None, {}], {"air": (0, 0, 0)}
@@ -38,6 +38,17 @@ fs.writeFileSync(process.env.TOMB_OUT, Buffer.concat([Buffer.from(a), Buffer.fro
     info = json.load(open(out + ".json")); raw = np.fromfile(out, np.uint8).reshape(2, NX, NZ, NY); lut = np.array([1 if t == "air" else ident(t) for t in info["ids"]], np.uint8)
     assert (info["P"]["x"] - XA) % 16 == 0 and (info["P"]["z"] - ZA) % 16 == 0
     ground, rock = lut[raw[0]], lut[raw[1]]; ground[raw[0] == 0] = 1; heights = np.array(info["h"]).reshape(NX, NZ); grid = np.zeros((NX, NZ, NY), np.uint8)
+
+def surface_of(H):
+    """Heights of the ground over the land below, from the game's own marsgeo.js, and proof that no cave or tube of Mars comes near it."""
+    sim = '''const G = await import("./scripts/marsgeo.js"), fs = await import("node:fs"), x0 = Math.floor(G.LANDING.x) + %d, z0 = Math.floor(G.LANDING.z) + %d, h = []; let holes = 0;
+for (let x = 0; x < %d; x++) for (let z = 0; z < %d; z++) h.push(G.heightIn(x0 + x + 0.5 - G.X0, z0 + z + 0.5 - G.Z0));
+for (let i = 0; i < %d; i += 16) for (let j = 0; j < %d; j += 16) holes += G.chunkBoxes((x0 + i) >> 4, (z0 + j) >> 4).boxes.filter((b) => b[6] === "air" || b[6] === "water").length;
+fs.writeFileSync(process.env.TOMB_OUT, JSON.stringify({ h, holes }));''' % (H.OX, H.OZ, H.NX, H.NZ, H.NX, H.NZ)
+    out, probe = os.path.join(tempfile.mkdtemp(), "h"), os.path.join(HERE, "tests", "zz_hell.mjs"); open(probe, "w").write(sim)
+    try: subprocess.run(["sh", "tests/run_tests.sh", "zz_hell.mjs"], cwd=HERE, check=True, capture_output=True, text=True, env={**os.environ, "TOMB_OUT": out})
+    finally: os.remove(probe)
+    v = json.load(open(out)); assert v["holes"] == 0, ("caves over the land below", v["holes"]); return np.array(v["h"]).reshape(H.NX, H.NZ)
 
 def rng(a, b): return (min(a, b), max(a, b))
 OLD = False
@@ -519,7 +530,8 @@ def coffin():
     z = zs + n; f2 = HELL[1] - 1; air(-4, f2 + 1, z, 4, f2 + 9, HELL[2] + 1); box(-4, f2, z, 4, f2, HELL[2] + 1, "polished_blackstone")
     for x in range(-4, 5):
         for q in range(1, 10): one(x, f2 + q, HELL[2] + 2, "obsidian" if abs(x) == 4 or q == 9 else "crying_obsidian" if (abs(x) + q * 2) % 5 == 0 else "blackstone"); one(x, f2 + q, HELL[2] + 3, "obsidian")
-    for x, q in ((0, 5), (-2, 7), (2, 7), (-1, 3), (1, 3)): one(x, f2 + q, HELL[2] + 2, "shroomlight")
+    air(-2, f2 + 1, HELL[2] + 2, 2, f2 + 6, HELL[2] + 3); box(-2, f2, HELL[2] + 2, 2, f2, HELL[2] + 3, "polished_blackstone")      # open since 2.77.0: mars_hell.py begins behind it
+    for x, q in ((0, 8), (-2, 7), (2, 7), (-3, 5), (3, 5)): one(x, f2 + q, HELL[2] + 2, "shroomlight")
 
 # ---------------- the aliens' camp: they found it open and moved in ----------------
 def camp():

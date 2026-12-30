@@ -82,7 +82,7 @@ const pad = { x: Math.floor(G.LANDING.x), z: Math.floor(G.LANDING.z) };
 for (const [cx, cz] of C.chunksOf(pad)) { const c = G.chunkBoxes(cx, cz); maxBoxes = Math.max(maxBoxes, c.boxes.length); }
 ok(C.GROUND.every(([x, z, y]) => G.heightIn(pad.x + x + 0.5 - G.X0, pad.z + z + 0.5 - G.Z0) === y), `the ground is still the one the temple and its town were made for (${C.GROUND.length} places)`);
 ok(C.chunksOf(pad).every(([x, z]) => { const p = C.pieceAt(x, z, pad); return p && p.x === x * 16 && p.y > 0; }) && !C.pieceAt(0, 0, pad), "every piece of the temple has its chunk");
-ok(C.chests.every((c) => C.LOOT[c.loot]) && [...C.chests, ...C.spawns].every((c) => C.pieceAt(Math.floor((pad.x + c.dx) / 16), Math.floor((pad.z + c.dz) / 16), pad)), "every chest has loot, and it and every alien stand in a chunk of the temple");
+ok(C.chests.every((c) => C.LOOT[c.loot]) && [...C.chests, ...C.spawns].every((c) => [C.pieceAt, C.belowAt].some((f) => f(Math.floor((pad.x + c.dx) / 16), Math.floor((pad.z + c.dz) / 16), pad))), "every chest has loot, and it and every alien stand in a chunk of the temple");
 console.log("      most fill commands per chunk:", maxBoxes, " slowest ground chunk (ms, node):", maxMs);
 ok(maxBoxes < 1500, "commands per chunk reasonable");
 process.exit(fails ? 1 : 0);

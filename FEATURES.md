@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.76.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.77.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -314,8 +314,13 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
   * **The way:** steps cut into the rim, a balcony over the canyon, then a passage on either side down to the bridge (some 85 blocks lower). Between the two passages the door of the mines (3 floors, 6 chests).
   * **The bridge** is the way over, 38 blocks long, with 4 gun aliens on its towers.
   * **The court:** 2 sphinxes, 2 obelisks, 2 pyramids and 4 seated kings, the same on both sides. On the plateau above, a black pyramid 34 high between two pale ones.
-  * **Inside:** a columned hall with a false door; two equal stairs down to two equal tombs, one of which bites; loose gravel to the room of the scales; a hidden ladder; a gallery of 44 steps up; the hall of the coffin, right under the black pyramid. He stands there without a head. Before his feet the floor is torn open and a stair of bones goes down to a gate that does not open yet.
+  * **Inside:** a columned hall with a false door; two equal stairs down to two equal tombs, one of which bites; loose gravel to the room of the scales; a hidden ladder; a gallery of 44 steps up; the hall of the coffin, right under the black pyramid. He stands there without a head. Before his feet the floor is torn open and a stair of bones goes down to the gate of hell.
+  * **Hell (2.77.0, untested)**, behind that gate: one hall 256 x 320 and about 85 high, dug under the plateau south of the black pyramid, with red air of its own. A balcony; a stair that is a spine; an avenue of ribs; swords, gibbets and cages; four falls of blood; a frozen black lake with an island, nine black needles and an empty armor stand (where Nyarlathotep's skull will go; he is not in the game yet); a town that never stops burning; a horned skull 70 high; a cathedral hanging upside down from the roof. 7 chests: 3 in the mouth of the skull, 4 near the town. Nothing lives there yet.
   * The aliens' camp (cells, bunks, store, hatchery, workshop) is east of the columned hall. Abducted, you wake up in a cell.
+![the way from the landing to the summoning place, from the side and from above](images/mars_layout.png)
+
+![hell: from the balcony, the ribs, the summoning place, the skull, the swords, looking back](images/mars_hell.png)
+
 * Mars visited before 2.76.0 keeps the old temple until World & Cheats > Zoo & Worlds > Mars > Rebuild temple & town. That wipes what stands there, the landing field included.
 * **Abduction** wakes you in a cell; one bar is gravel.
 * Get there: World & Cheats > Zoo & Worlds > Mars, or be abducted. That page also has test jumps to each part, to Olympus, the canyon floor, Hellas, the north pole and the wrap line.

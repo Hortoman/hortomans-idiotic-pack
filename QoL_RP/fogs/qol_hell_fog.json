@@ -1,0 +1,9 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": { "identifier": "qol:hell_fog" },
+    "distance": {
+      "air": { "fog_start": 30, "fog_end": 230, "fog_color": "#4a120a", "render_distance_type": "fixed" }
+    }
+  }
+}

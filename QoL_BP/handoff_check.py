@@ -96,6 +96,7 @@ print("info: exports nobody imports (dead-code candidates):",
 import glob
 towers = glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "structures", "qol", "babel_*.mcstructure"))
 tombs = glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "structures", "qol", "tomb_*.mcstructure"))
+if not glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "structures", "qol", "hell_*.mcstructure")): bad("no pieces of the land below the temple: run babel_gen.py before building")
 if not tombs: bad("no pieces of the temple on Mars: run babel_gen.py before building")
 if len(towers) != 9: bad(f"{len(towers)} of 9 Babel structures: run babel_gen.py before building")
 # FEATURES.md is ordered by type: a new top-level section means something was recorded in the wrong place

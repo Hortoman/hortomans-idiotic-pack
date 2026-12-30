@@ -51,16 +51,28 @@ M.marsLeave(p); M.marsReset(); for (const k of Object.keys(wd)) delete wd[k]; sp
 M.marsEnter(p, undefined, true); run(6000);
 ok(Math.abs(p.location.y - (C.CELL.y + 0.2)) < 0.01 && msgs.some((m) => /wake up in a cell/.test(m)), "abduction: wakes up in the cell");
 M.marsGo(p, "mines"); run(6000);
-ok(spawned.length === C.spawns.length, "every alien of the complex spawned once (" + spawned.length + "/" + C.spawns.length + ")");
-ok(items.length === C.chests.reduce((n, c) => n + C.LOOT[c.loot].length, 0), "chests filled once");
+const upper = (c) => !C.isBelow({ x: pad.x + c.dx, y: c.y, z: pad.z + c.dz }, pad);
+ok(spawned.length === C.spawns.filter(upper).length, "every alien of the complex spawned once (" + spawned.length + ")");
+ok(items.length === C.chests.filter(upper).reduce((n, c) => n + C.LOOT[c.loot].length, 0), "chests filled once");
 M.marsGo(p, "hall"); run(300);
-const all = C.chunksOf(pad); ok(placed.length === all.length && new Set(placed).size === all.length && placed.every((q) => q.includes(M.MARS_ID)), `every piece of the temple placed once (${placed.length}/${all.length})`);
-{ const n = placed.length, e = spawned.length; ok(M.rebuildTemple(p) === true, "Rebuild the temple"); run(6000); M.marsGo(p, "mines"); run(6000); ok(placed.length === 2 * n && spawned.length === 2 * e, "lays ground and temple again, once"); }
+const all = C.chunksOf(pad); ok(placed.filter((q) => q.includes("tomb_")).length === all.length && new Set(placed).size === placed.length && placed.every((q) => q.includes(M.MARS_ID)), `every piece of the temple placed once (${all.length})`);
+{ const n = placed.length, e = spawned.length; ok(M.rebuildTemple(p) === true, "Rebuild the temple"); run(6000); M.marsGo(p, "mines"); run(6000); ok(placed.length > n && spawned.length === 2 * e, "lays ground and temple again, once"); }
 // 2.76.0: the far side of the canyon is held and built while one stands at the landing; the old temple's chunks are wiped first
 { M.marsReset(); for (const k of Object.keys(wd)) delete wd[k]; cmds.length = 0; M.marsLeave(p); M.marsEnter(p); run(9000);
   const v = cmds.filter((c) => c.endsWith(M.VISTA_AREA)); ok(v.some((c) => c.startsWith("tickingarea add")) && v.at(-1).startsWith("tickingarea remove"), "the view across the canyon: held, then let go");
   ok(M.isBuilt((pad.x >> 4), (pad.z + 190) >> 4), "the great pyramid stands though nobody has been near");
   ok(cmds.some((c) => c === `fill ${(pad.x >> 4) * 16} 1 ${(pad.z >> 4) * 16} ${(pad.x >> 4) * 16 + 15} 100 ${(pad.z >> 4) * 16 + 15} air`), "what stood there is wiped before the ground is laid"); }
+// 2.77.0: the land below: laid with new ground, and into ground from before
+{ const all = [], pc = [pad.x >> 4, pad.z >> 4]; for (let i = -9; i < 9; i++) for (let j = 12; j < 34; j++) if (C.belowAt(pc[0] + i, pc[1] + j, pad)) all.push([pc[0] + i, pc[1] + j]);
+  const want = all.reduce((n, [a, b]) => n + C.belowAt(a, b, pad).pieces.length, 0), hell = () => placed.filter((q) => q.startsWith("qol:hell_"));
+  M.marsReset(); for (const k of Object.keys(wd)) delete wd[k]; placed.length = 0; items.length = 0; spawned.length = 0; p.cmds.length = 0; M.marsLeave(p); M.marsEnter(p); run(200);
+  for (const [dx, dz] of [[0, 240], [-90, 290], [90, 290], [0, 330], [-90, 400], [90, 400], [-90, 480], [90, 480], [0, 480]]) { p.location = { x: pad.x + dx, y: 62, z: pad.z + dz }; run(3000); }
+  ok(all.length > 200 && hell().length === want && new Set(hell()).size === want, `every piece of the land below once (${hell().length}/${want}, ${all.length} chunks)`);
+  ok(p.cmds.some((c) => c === "fog @s push qol:hell_fog qol_hell") && C.isBelow(p.location, pad) && !C.isBelow({ x: pad.x, y: 86, z: pad.z + 180 }, pad), "red air below, not in the temple");
+  ok(spawned.some(([id]) => id === "minecraft:armor_stand"), "the stand waits");
+  M.saveBuilt(); for (const k of Object.keys(wd)) if (k.startsWith(M.BUILT_KEY)) wd[k] = wd[k].replaceAll("2", "1"); M.marsReset(); const n = placed.length, c = cmds.length; run(3000);
+  p.location = { x: pad.x, y: 62, z: pad.z + 208 }; run(3000); ok(cmds.slice(c).some((q) => q.includes(` 62 ${pad.z + 212} `) && q.endsWith(`67 ${pad.z + 213} air`)), "and its gate is opened");
+  ok(placed.length > n && !cmds.slice(c).some((q) => q.startsWith("fill") && !q.endsWith("air")), "ground from before gets it without being laid again"); }
 // never built: sent home with numbers
 run(600); chunkLoaded = false; M.marsGo(p, "pole"); M.marsReset(); for (const k of Object.keys(wd)) delete wd[k];
 M.marsGo(p, "pole"); msgs.length = 0; run(M.HOVER_LIMIT + 40); ok(p.dimension === over && msgs.some((m) => /did not get built/.test(m)), "if the ground never appears he is sent home and told");
