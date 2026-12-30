@@ -3,14 +3,12 @@
 His order (2026-12-30): check all generated structures (museum, zoo island, martian temple, Babel, anthill, Mars and Babel houses), upgrade them, make them change the terrain near them and their own generation so they fit naturally and look alive; study building techniques; **start with Babel**; ask him about the spirit and intent of every build, for example the Humbaba arena on top.
 
 - [x] T40.1 Look at Babel as built (`python3 tools/babel_view.py OUTDIR`)
-- [x] T40.2 Three shapes, `babel_shapes.png` (`python3 tools/babel_shapes.py OUT.png`)
-- [ ] T40.3 His answers on Babel
-- [ ] T40.4 Babel built and released
-- [ ] T40.5 Babel's houses, then martian temple, Mars houses, anthill, zoo island, museum: look, ask, build, one at a time
-
-## What I found in Babel (2026-12-30)
-- 38 copies of one storey with a needle on top, 8 wide: **no room for the arena** (Humbaba is about 6 tall). One flat wall material, no buttresses, no wear, a ruler-straight rim, no change to the land around.
-- **A way round the broken dig (T13), not proven in game:** generation places blocks but not air. Fill the pit's air with an invisible block you can walk through (`light_block_0`) and generation carves the pit itself, at once; a script may turn it into air later, near players, in any order. Water needs its own cells: it may not flow through that block.
+- [x] T40.2 Three shapes, `babel_shapes.png`
+- [x] T40.3 His answers on Babel: in [its note](../../knowledge/game/babel.md)
+- [x] T40.4 Babel built and released, 2.72.0 (`tests/babel_test.mjs`, proofs in `babel_tower.py`)
+- [ ] T40.4b The whole tower from world generation: test on the official server, [how](../../knowledge/game/babel.md)
+- [ ] T40.5 Babel's town: ruined, follows the land, lanes, clustered houses, dry canals and fields, thinning out (his answer)
+- [ ] T40.6 Then the martian temple, Mars houses, anthill, zoo island, museum: look, ask, build, one at a time
 
 ## Technique (sources read 2026-12-30)
 - Gradients: order blocks by shade, never skip a step, no even sprinkling ("smallpox"), no flat layers. Wear where water runs: openings, corners, foot. [WesterosCraft](https://westeroscraft.com/docs/building/fundamentals/gradients)

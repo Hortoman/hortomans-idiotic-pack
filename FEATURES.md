@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.71.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.72.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -342,7 +342,19 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 **The four lands (2.54.0). Past the island the ground goes on for ever and appears as you walk: Overworld north-west, Nether south-west (without its roof), Mars north-east, End south-east (the outer islands). Overworld, Nether and End are copied from your world, far from spawn; Mars is our own. If you outrun it you are held back until it arrives. The island also has a villa terrace with a main house, two guest cottages and a pool.
 
 ### Tower of Babel
-Not timed: it generates with the world in plains, deserts and savannas (new chunks only; repaired in 2.70.1, waits for the owner's test). 192 x 192, 38 storeys, mobs get nastier and chests get richer higher up. At first only its middle stands, in ground that was never dug. Come near and the whole tower appears at once (a short freeze is possible), then the ground sinks layer by layer from the top, the old surface riding down, for about two minutes (estimate). Around the rim: about 60 mud-brick houses with a ladder up the outside and the way in through the roof. **The big structure files are not in this repo.**
+Not timed: it generates with the world in plains, deserts and savannas (2.72.0, untested, new chunks only). First only its middle stands on the horizon. Come near and the whole tower appears around it with its pit already open, in about 20 seconds (short freezes are possible); then the land around slopes to meet the rim. 192 x 192, from bedrock to the build limit.
+
+![the pit and tower, the first gardens, the broken blue stage, and the summit](images/babel_v3.png)
+
+*Drawn from the build's own blocks on made-up hills, not screenshots.*
+
+**Outside.** A stepped pit you walk down, wet stone at the bottom, sandstone at the top. In it a ziggurat of seven stages: mud brick, red brick, sandstone, white stone, scorched brown, broken blue glaze, black. Hanging gardens and waterfalls on the lower ones; higher up the plants are dead and pieces of wall are missing. Nothing outside helps you climb.
+
+**Inside: 35 floors, a maze on each** (cisterns, granaries, a labyrinth, crypts, chambers, vaults, a shrine). The way up is the dead end furthest from where you arrive. Some halls are two floors high and you look down into them. **Hidden treasure:** 1 to 3 walled-up cells on every floor, reached only by a ladder and trapdoor from the floor above or below, and a chest at the far side of each garden; both hold better loot. Mobs get nastier and chests richer as you climb, and there are fewer lamps.
+
+**The summit.** A dead cedar grove, 53 blocks across: burnt trunks, four horned towers, a post in the middle and four cold fires. Humbaba is not in the game yet.
+
+Around the rim: about 60 mud-brick houses with a ladder up the outside and the way in through the roof. An older tower stays as it was until **Cheats > Babel > Rebuild nearest tower**, which wipes whatever stands in its place. **The big structure files are not in this repo.**
 
 ![rim houses](images/babel_houses.png)
 

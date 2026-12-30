@@ -69,7 +69,7 @@
 - [x] T3.28 **2.38.0.** Rope swing: throw up into a ceiling or cliff, jump or fall below it. Smooth or jumpy? Do walk keys push the right way? Does crouch throw you onward, and does the fall hurt too much? · works, 2026-12-30
 
 - [-] T3.29 **2.39.0 Babel.** Find a tower in new land: does the dig start as you come near, and say how many layers are left? Walk away mid-dig and come back. Cheats > Babel > Dig the nearest tower again on the broken one. · broken, 2026-12-30: test again after T13
-- [ ] T3.12b **2.70.1 Babel, the dig repaired (T13).** Go to a tower the world made (an old one will do): does the rest of it appear, and does the pit get dug? If not, what do the chat and the line above the hotbar say?
+- [-] T3.12b **2.70.1 Babel, the dig repaired (T13).** Go to a tower the world made (an old one will do): does the rest of it appear, and does the pit get dug? If not, what do the chat and the line above the hotbar say? · replaced by T3.90
 - [ ] T3.30 **2.40.0 the zoo.** *It builds, takes you in and brings you back, 2026-12-30. Water animals not seen: T37.* Left: every box filled, any animal outside its box, any tank leaking? Chests full? (Peaceful difficulty leaves monster boxes empty.)
 - [ ] T3.31 **2.47.0 ants.** In a nest: does a soldier bring a mob down, do the ants kill it, does the queen eat the meat? Are your pets left alone?
 - [ ] T3.32 **2.48.0 rideable soldier.** Pheromone, then sugar three times: tamed? Sitting right on it? Does it walk, jump, bite, lunge, wait, follow?
@@ -97,3 +97,4 @@
 - L2 [2026-12-27] His answers to the test grid of the questionnaire. He marked whole areas, so the areas are closed and their unasked details went to T3.19. The necklace (T3.16) is the one he left as not tried.
 - [ ] T3.70 **2.69.0 museum.** Does it build fully? Both staircases walkable up and down? Do the arches and stairs face the right way, or are some turned? Do animals appear as you come near and leave behind you? Anything leaking upstairs? Lag? Does the Tome map still behave inside?
 - [ ] T3.80 **2.70.0 safari.** Basement passage west: do the stairs go down to the corridor? Is it lit? Does the gate open and shut? Outback: all 18 there, moving, none escaped? Upstairs trilobite tank and bird floors in place?
+- [ ] T3.90 **2.72.0 Babel, version 3.** Easiest: Cheats > Babel > Build Babel here in a flat place. Does the whole tower with its pit come, how long is the freeze? Do the stairs inside face the right way, do ladders and trapdoors open? Water where it should be? Is the edge natural? Lag near it? Are the mazes fun or too long? Then a tower the world made.

@@ -48,6 +48,7 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 - A tree bigger than a vanilla one: `structure_template_feature`, five blocks of trunk below the ground, and `block_intersection` with the blocks it may touch, so trees never stand in each other or in water.
 - `getTopmostBlock` skips water, lava, leaves, cobweb, carpet, snow layers and short plants; it does return glass, ice and slabs (measured by others on 1.26.71: [wiki](https://github.com/mcbe-dev/wiki/pull/25)). To know what is on the ground, read the block above its answer. Its second argument is the height where the search **starts**, not a floor. In an unloaded column it throws, or gives a block that throws when read. Our test mocks do not copy this unless they say so.
 - Two titles sent in one tick: only the last is drawn.
+- **Names that do not exist fail without a word in a fill:** `terracotta` is `hardened_clay`, `rooted_dirt` is `dirt_with_roots`. Run `python3 tools/check_blocks.py`.
 - Generated structures do not dig: air leaves the ground. New structures need new chunks. `/locate structure` finds ours on 1.26.71.
 - **Of a jigsaw structure of nine 64 x 384 x 64 pieces only the first is generated** (server 1.26.71). `structureManager.place` places all nine.
 - **The official server runs here:** `https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-<version>.zip` (the host must be allowed), `online-mode=false` and `allow-list=false`, the pack in `development_behavior_packs`, and a script that plays the player. Try what the mocks cannot show there before telling him it is mended.
@@ -86,7 +87,7 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 - Every feature fails alone: `try/catch` and `warnOnce(tag, e)`. One feature must never take down the rest.
 - A new setting: default in `config.js`, its own switch in `menu.js`. A deleted one is removed in `getCfg`.
 - Count ticks with a counter, not `tick % N`.
-- **Generated files are never edited by hand:** `babel_pit.js`, `babel_rooms.js`, `mars_data.js`, `hud_screen.json`. Edit their generator.
+- **Generated files are never edited by hand:** `babel_rooms.js`, `mars_data.js`, `hud_screen.json`. Edit their generator.
 - `slice.js:paint` looks unused but the tests need it.
 
 If something still fails without a reason, the game's own list says it: Settings > Creator > Content Log. Ask him for **one** screenshot, once.

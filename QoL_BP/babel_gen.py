@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tower of Babel generator: writes the nine .mcstructure pieces, the worldgen JSON and babel_pit.js / babel_rooms.js, then self-tests.
+"""Tower of Babel generator: writes the nine .mcstructure pieces, the worldgen JSON and babel_rooms.js, then self-tests.
 Run from QoL_BP:  python3 babel_gen.py          build and self-test
                   python3 babel_gen.py --check  self-test the files already on disk
 The .mcstructure files (little-endian NBT) are written by hand. Nothing here is tested in game."""
@@ -75,13 +75,7 @@ def block(name, **states):
         st[k] = i8(v) if isinstance(v, bool) else i32(v) if isinstance(v, int) else string(v)
     return dict(name=name, states=st)
 
-# ---------------- the 3 x 3 jigsaw tree: the centre starts, four edge pieces hang off it, each corner off an east / west piece ----------------
-ROLE_RC = {"c": (1, 1), "n": (0, 1), "s": (2, 1), "w": (1, 0), "e": (1, 2), "nw": (0, 0), "ne": (0, 2), "sw": (2, 0), "se": (2, 2)}   # (row, col); the same table is TOWER_ROLES in scripts/babel.js
-SIDE = {"n": (2, 0, -1), "s": (3, 0, 1), "w": (4, -1, 0), "e": (5, 1, 0)}     # facing_direction, dx, dz (north is -z)
-TREE = {"c": ["n", "e", "s", "w"], "e": ["n", "s"], "w": ["n", "s"]}          # piece role -> sides that carry a jigsaw to a child
-CHILD = {("c", "n"): "n", ("c", "e"): "e", ("c", "s"): "s", ("c", "w"): "w",
-         ("e", "n"): "ne", ("e", "s"): "se", ("w", "n"): "nw", ("w", "s"): "sw"}
-PARENT_SIDE = {"n": "s", "e": "w", "s": "n", "w": "e", "ne": "s", "se": "n", "nw": "s", "sw": "n"}   # which side of a child faces its parent
+ROLE_RC = {"c": (1, 1), "n": (0, 1), "s": (2, 1), "w": (1, 0), "e": (1, 2), "nw": (0, 0), "ne": (0, 2), "sw": (2, 0), "se": (2, 2)}   # the nine pieces, (row, col); the same table is TOWER_ROLES in scripts/babel.js
 
 # ---------------- worldgen JSON ----------------
 FV = "1.21.20"
@@ -113,7 +107,7 @@ def build():
     import babel_tower
     for d in ("worldgen", "structures/qol"): shutil.rmtree(os.path.join(HERE, d), ignore_errors=True)
     def js(path, obj): write(path, json.dumps(obj, indent=2) + "\n", "w")
-    for r in ROLE_RC: js("worldgen/template_pools/babel_%s.json" % r, pool_json("qol:babel_%s" % r, "qol/babel_%s" % r))
+    js("worldgen/template_pools/babel_c.json", pool_json("qol:babel_c", "qol/babel_c"))      # only the middle: the game never made the other eight (official server 1.26.71), the script places them
     js("worldgen/structures/babel.json", structure_json("qol:babel", "qol:babel_c", WORLD))
     js("worldgen/structure_sets/babel.json", set_json("qol:babel_set", "qol:babel", 20261906))
     babel_tower.emit()
@@ -133,17 +127,9 @@ def check_structure(path, expect_size):
     return root, pal
 
 def selftest():
-    names, targets = {}, []
     for role in ROLE_RC:
         root, pal = check_structure("structures/qol/babel_%s.mcstructure" % role, (64, 384, 64))
-        assert not any(p["name"] == "minecraft:air" for p in pal), role      # air stays void: world generation must not carve
-        assert any(p["name"] == "minecraft:jigsaw" for p in pal), role
-        for ent in root["structure"]["palette"]["default"]["block_position_data"].values():
-            e = ent["block_entity_data"]; names[e["name"]] = role
-            if e["target"] != "minecraft:empty": targets.append((role, e["target"], e["target_pool"]))
-    # every jigsaw finds its partner, and every non-centre piece is asked for exactly once (no overlaps)
-    assert len(targets) == 8 and len(set(t for _, t, _ in targets)) == 8, targets
-    for role, t, pool in targets: assert t in names and pool == "qol:babel_%s" % names[t], (role, t, pool)
+        assert any(p["name"] == "minecraft:air" for p in pal) and not any("jigsaw" in p["name"] for p in pal), role      # the pit is air in the pieces: placing them opens it
     ids = set()
     for d in ("template_pools", "structure_sets", "structures"):
         for fn in sorted(os.listdir(os.path.join(HERE, "worldgen", d))):
@@ -153,7 +139,7 @@ def selftest():
             if "elements" in body:
                 loc = body["elements"][0]["element"]["location"]; assert os.path.exists(os.path.join(HERE, "structures", loc + ".mcstructure")), loc
             if "start_pool" in body: assert body["start_pool"] in ids, body["start_pool"]
-    print("babel_gen self-test: OK (%d identifiers, 9 pieces, 8 jigsaw links)" % len(ids))
+    print("babel_gen self-test: OK (%d identifiers, 9 pieces)" % len(ids))
 
 if __name__ == "__main__":
     if "--check" not in sys.argv: build()

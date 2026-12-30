@@ -251,7 +251,7 @@ function atrium(p, box) {
 const BIOMES = {
   meadow: { floor: "grass_block", patch: "moss_block", wall: "stripped_oak_log", sky: "light_blue_concrete", bush: "azalea_leaves_flowered", trunk: "oak_log", leaves: "oak_leaves" },
   forest: { floor: "grass_block", patch: "podzol", wall: "spruce_planks", sky: "light_blue_concrete", bush: "mossy_cobblestone", trunk: "spruce_log", leaves: "spruce_leaves" },
-  jungle: { floor: "moss_block", patch: "rooted_dirt", wall: "mossy_stone_bricks", sky: "lime_concrete", bush: "jungle_leaves", trunk: "jungle_log", leaves: "jungle_leaves" },
+  jungle: { floor: "moss_block", patch: "dirt_with_roots", wall: "mossy_stone_bricks", sky: "lime_concrete", bush: "jungle_leaves", trunk: "jungle_log", leaves: "jungle_leaves" },
   savanna: { floor: "grass_block", patch: "coarse_dirt", wall: "packed_mud", sky: "yellow_concrete", bush: "hay_block", trunk: "acacia_log", leaves: "acacia_leaves" },
   desert: { floor: "sand", patch: "red_sand", wall: "sandstone", sky: "orange_concrete", bush: "cactus", trunk: "stripped_acacia_log" },
   swamp: { floor: "mud", patch: "moss_block", wall: "mud_bricks", sky: "green_concrete", bush: "brown_mushroom_block", trunk: "mangrove_log", leaves: "mangrove_leaves", pool: true },

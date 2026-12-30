@@ -9,7 +9,7 @@ def dump():
     finally: os.remove(probe)
     return json.loads(next(l for l in out.splitlines() if l.startswith("@@"))[2:])
 
-COLORS = {"grass_block": (96, 152, 62), "moss_block": (78, 122, 48), "podzol": (110, 80, 45), "rooted_dirt": (135, 100, 72), "coarse_dirt": (132, 98, 66), "mud": (64, 58, 62),
+COLORS = {"grass_block": (96, 152, 62), "moss_block": (78, 122, 48), "podzol": (110, 80, 45), "dirt_with_roots": (135, 100, 72), "coarse_dirt": (132, 98, 66), "mud": (64, 58, 62),
   "sand": (219, 205, 150), "red_sand": (188, 102, 40), "gravel": (135, 132, 130), "stone": (128, 128, 128), "tuff": (105, 108, 100), "red_sandstone": (176, 90, 36),
   "water": (56, 110, 210), "glass": (190, 232, 245), "quartz_block": (236, 232, 224), "smooth_quartz": (240, 236, 228), "smooth_stone": (165, 165, 165), "sea_lantern": (200, 235, 225),
   "grass_path": (170, 140, 80), "brown_terracotta": (120, 80, 55), "black_concrete": (20, 20, 20), "white_concrete": (235, 235, 235), "hay_block": (210, 175, 40),
@@ -18,7 +18,7 @@ COLORS = {"grass_block": (96, 152, 62), "moss_block": (78, 122, 48), "podzol": (
   "spruce_planks": (105, 78, 46), "mossy_stone_bricks": (105, 120, 90), "packed_mud": (140, 108, 78), "sandstone": (205, 190, 135), "mud_bricks": (125, 100, 78),
   "deepslate_bricks": (68, 68, 74), "smooth_red_sandstone": (170, 86, 34), "stripped_oak_log": (180, 145, 90), "light_blue_concrete": (80, 165, 215), "lime_concrete": (105, 170, 45),
   "yellow_concrete": (232, 180, 40), "orange_concrete": (220, 105, 20), "green_concrete": (75, 92, 38), "blue_concrete": (48, 52, 140), "gray_concrete": (60, 63, 68),
-  "brown_concrete": (96, 60, 34), "terracotta": (152, 94, 68), "shroomlight": (245, 170, 80), "deadbush": (150, 118, 70), "stripped_birch_log": (205, 190, 140),
+  "brown_concrete": (96, 60, 34), "hardened_clay": (152, 94, 68), "shroomlight": (245, 170, 80), "deadbush": (150, 118, 70), "stripped_birch_log": (205, 190, 140),
   "acacia_leaves": (96, 128, 52), "dark_oak_fence": (75, 50, 28), "fence_gate": (160, 125, 75), "stripped_acacia_log": (170, 90, 55), "hay": (210, 175, 40)}
 def color(t):
     t = t.split(" ")[0]

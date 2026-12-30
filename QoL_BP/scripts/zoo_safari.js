@@ -77,7 +77,7 @@ function room(box, r, { stair, noise }) {
     if (n < 3) at(a, d, a, d, 0, 0, n ? "coarse_dirt" : "orange_terracotta");
   }
   // the great red rock, stepped like Uluru
-  [[28, 31, 44, 42, 1, 2], [29, 32, 43, 41, 3, 4], [31, 32, 42, 41, 5, 6], [33, 33, 40, 40, 7, 7]].forEach(([a, d, a2, d2, lo, hi], i) => at(a, d, a2, d2, lo, hi, i % 2 ? "orange_terracotta" : "terracotta"));
+  [[28, 31, 44, 42, 1, 2], [29, 32, 43, 41, 3, 4], [31, 32, 42, 41, 5, 6], [33, 33, 40, 40, 7, 7]].forEach(([a, d, a2, d2, lo, hi], i) => at(a, d, a2, d2, lo, hi, i % 2 ? "orange_terracotta" : "hardened_clay"));
   for (let a = 30; a <= 42; a += 3) at(a, 31, a, 31, 1, 4, "brown_terracotta");     // the gullies down its face
   // the billabong, its muddy shore first
   at(5, 30, 20, 43, 0, 0, "coarse_dirt"); at(7, 32, 18, 41, 0, 0, "water"); at(9, 31, 15, 42, 0, 0, "water");

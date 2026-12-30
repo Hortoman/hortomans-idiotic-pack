@@ -16,7 +16,7 @@ import { sortInventory } from "./extras.js";
 import { dumpMatching } from "./organize.js";
 import { FAITHS, FAITH_LABEL, getFaith, getCirc, setFaith, setCirc } from "./faith.js";
 import { giveKippa } from "./kippa.js";
-import { placeTower, whereBabel, drainBabel, redigBabel } from "./babel.js";
+import { placeTower, whereBabel, rebuildBabel } from "./babel.js";
 import { giveMecca } from "./mecca.js";
 import { fireLaser } from "./lasers.js";
 import { giveSatanItem, DEAD_BAT, DARK_PACT } from "./satanist.js";
@@ -959,10 +959,9 @@ const MARS_PAGE = page("Mars", "Needs Minecraft 26.50+", ICON("mars"), [
   action("Come home", "Back where you left", ICON("back"), (player) => { try { marsLeave(player); } catch (e) { warnOnce("mars-home", e); } return "close"; }),
 ]);
 
-const BABEL_PAGE = page("Tower of Babel", "Build, repair, drain & locate", ICON("babel"), [
+const BABEL_PAGE = page("Tower of Babel", "Build, rebuild & locate", ICON("babel"), [
   action("Build Babel here", "120 blocks east (brief freeze)", ICON("babel"), (player) => { placeTower(player); return "close"; }),
-  action("Dig nearest tower again", "Repairs half-dug pit", ICON("tools"), (player) => { redigBabel(player); return "close"; }),
-  action("Drain the water", "Seals pit walls", ICON("drain"), (player) => { drainBabel(player); return "close"; }),
+  action("Rebuild nearest tower", "Puts today's tower in its place", ICON("tools"), (player) => { rebuildBabel(player); return "close"; }),
   action("Where is Babel?", "Nearest tower coordinates", ICON("waypoint"), (player) => { whereBabel(player); return "close"; }),
 ]);
 

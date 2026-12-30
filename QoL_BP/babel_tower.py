@@ -1,427 +1,571 @@
 #!/usr/bin/env python3
-"""Tower of Babel, the build: pure Python + numpy, offline. `master()` turns the parameters of babel_calc.py into every block of the
-192 x 192 x 384 structure (cells x -96..95, z -96..95, y -64..319); `pieces()` cuts it into 3 x 3 pieces of 64 x 384 x 64.
-babel_gen.py calls `emit()`. Nothing here is tested in game."""
-import struct
-import sys
+"""The Tower of Babel, version 3 (T40): a ziggurat of seven stages with hanging gardens, one maze a floor, a dead cedar grove on top. Pure Python + numpy, offline.
+`master()` makes every block of the 192 x 192 x 384 build: g[x + 96, z + 96, y + 64]. The tower is centred on block 0, 0 (odd widths), the pit round it is the one of babel_calc.py.
+babel_maze.py plans the floors, this file builds them. babel_gen.py calls `emit()`. Pictures: `python3 tools/babel_view.py OUTDIR`."""
+import random, struct, sys
 from collections import deque
 import numpy as np
 import babel_calc as C
-import babel_floors as F
 import babel_gen as G
+import babel_maze as M
 
-X0 = 96                                   # array index = coordinate + 96
-NX = NZ = 192; NY = 10 * C.STOREYS + 4                   # y index = Y + 64
-GROUND_IDX = C.GROUND + 64                # layer index of Y 64
-AIR_TOP = 10 * C.STOREYS + 3                        # air is carved up to Y 110 over the pit opening
-SEAM_Y = 45                               # jigsaw height inside every piece (local layer; Y -19: air in the master, checked)
+X0, NX, NZ, NY = 96, 192, 192, 384
+G0 = C.GROUND + 64                          # layer of Y 64: where you stand on the rim
+AIR_TOP = 174                               # over the pit the land is cut away up to Y 110
+ARENA = M.FIRST + M.FLOOR_H * sum(s[0] for s in M.STAGES)     # the summit's floor layer
+MARK = ARENA - 3                            # layer of the hidden gold the script finds the tower by (4 x 4 cells, -2 .. 1)
 
-# ---------------- palette ----------------
-BL = {}                                   # key -> palette entry
-def reg(key, b): BL[key] = b; return b
-reg("air", G.block("minecraft:air")); reg("stone", G.block("minecraft:stone"))
-reg("cut", G.block("minecraft:cut_sandstone")); reg("smooth", G.block("minecraft:smooth_sandstone"))
-reg("sand", G.block("minecraft:sandstone")); reg("brick", G.block("minecraft:stone_bricks"))
-reg("orange", G.block("minecraft:orange_terracotta")); reg("cyan", G.block("minecraft:cyan_terracotta"))
-reg("gold", G.block("minecraft:gold_block")); reg("moss", G.block("minecraft:moss_block"))
-reg("lamp", G.block("minecraft:sea_lantern"))
-reg("azalea", G.block("minecraft:azalea_leaves", persistent_bit=True, update_bit=False))
-reg("fazalea", G.block("minecraft:flowering_azalea_leaves", persistent_bit=True, update_bit=False))
-reg("mossy", G.block("minecraft:mossy_stone_bricks")); reg("cracked", G.block("minecraft:cracked_stone_bricks"))
-reg("cobble", G.block("minecraft:cobblestone")); reg("deep", G.block("minecraft:deepslate_bricks")); reg("web", G.block("minecraft:web"))
-reg("carpet", G.block("minecraft:red_carpet")); reg("shelf", G.block("minecraft:bookshelf"))
-reg("lapis", G.block("minecraft:lapis_block")); reg("water", G.block("minecraft:water", liquid_depth=0))
-for d, name in enumerate(("E", "W", "S", "N")):        # weirdo_direction 0 east 1 west 2 south 3 north = direction of ASCENT (tall side)
-    reg("stair" + name, G.block("minecraft:sandstone_stairs", weirdo_direction=d, upside_down_bit=False))
-KEYS = list(BL)                           # id 0 = void (keeps the world); id i+1 = KEYS[i]
-ID = {k: i + 1 for i, k in enumerate(KEYS)}
-AIRID = ID["air"]
+# ---------------- palette: name -> block, and its colour for the pictures ----------------
+BL, RGB = {}, {}
+def reg(key, ident, rgb, **states): BL[key] = G.block("minecraft:" + ident, **states); RGB[key] = rgb
+reg("air", "air", (0, 0, 0))
+for k, i, c in [("stone", "stone", (125, 125, 125)), ("cobble", "cobblestone", (122, 121, 121)), ("mossyc", "mossy_cobblestone", (110, 118, 94)), ("tuff", "tuff_bricks", (98, 103, 95)), ("brick", "stone_bricks", (122, 121, 122)), ("mossy", "mossy_stone_bricks", (115, 121, 105)), ("crackb", "cracked_stone_bricks", (118, 117, 118)),
+    ("mud", "mud_bricks", (137, 103, 79)), ("packed", "packed_mud", (142, 106, 79)), ("browntc", "brown_terracotta", (77, 51, 35)), ("terra", "hardened_clay", (152, 94, 67)), ("redtc", "red_terracotta", (143, 61, 46)), ("bricks", "brick_block", (150, 97, 83)), ("orangetc", "orange_terracotta", (161, 83, 37)), ("whitetc", "white_terracotta", (209, 178, 161)),
+    ("sand", "sandstone", (216, 203, 155)), ("cut", "cut_sandstone", (217, 206, 159)), ("smooth", "smooth_sandstone", (223, 214, 170)), ("chisel", "chiseled_sandstone", (216, 202, 154)), ("calcite", "calcite", (223, 224, 220)), ("diorite", "polished_diorite", (192, 193, 194)), ("quartz", "smooth_quartz", (235, 229, 222)),
+    ("dripst", "dripstone_block", (134, 107, 92)), ("soulsoil", "soul_soil", (75, 57, 46)), ("deept", "deepslate_tiles", (54, 54, 55)), ("deepb", "deepslate_bricks", (70, 70, 71)), ("lapis", "lapis_block", (30, 67, 140)), ("bluetc", "blue_terracotta", (74, 59, 91)), ("bluec", "blue_concrete", (44, 46, 143)), ("cyantc", "cyan_terracotta", (86, 91, 91)), ("warped", "warped_planks", (43, 104, 99)), ("gold", "gold_block", (246, 208, 61)), ("yellow", "yellow_terracotta", (186, 133, 35)),
+    ("blackst", "blackstone", (42, 35, 40)), ("blackb", "polished_blackstone_bricks", (48, 42, 49)), ("blackc", "cracked_polished_blackstone_bricks", (44, 37, 43)), ("wart", "nether_wart_block", (114, 2, 2)), ("crying", "crying_obsidian", (32, 10, 60)), ("magma", "magma", (142, 63, 31)),
+    ("moss", "moss_block", (89, 109, 45)), ("grass", "grass_block", (110, 146, 70)), ("coarse", "coarse_dirt", (119, 85, 59)), ("rooted", "dirt_with_roots", (144, 103, 76)), ("podzol", "podzol", (91, 63, 24)), ("palemoss", "pale_moss_block", (106, 112, 105)), ("gravel", "gravel", (131, 127, 126)),
+    ("lamp", "sea_lantern", (200, 230, 220)), ("frog", "ochre_froglight", (250, 245, 206)), ("shelf", "bookshelf", (117, 94, 59)), ("web", "web", (228, 233, 234)), ("spawnless", "smooth_basalt", (72, 72, 78)), ("coal", "coal_block", (16, 16, 16)), ("mosscarpet", "moss_carpet", (89, 109, 45)), ("redcarpet", "red_carpet", (160, 39, 34)), ("bars", "iron_bars", (136, 139, 135)), ("chain", "iron_chain", (60, 65, 80)),
+    ("jar", "decorated_pot", (124, 68, 53)), ("azalea", "azalea", (101, 124, 47)), ("fazalea", "flowering_azalea", (112, 121, 64)), ("fern", "fern", (100, 140, 70)), ("shortgrass", "short_grass", (110, 150, 70)), ("dead", "deadbush", (107, 78, 40)), ("poppy", "poppy", (190, 50, 40)), ("mudwall", "mud_brick_wall", (137, 103, 79)), ("sandwall", "sandstone_wall", (216, 203, 155)), ("blackwall", "polished_blackstone_brick_wall", (48, 42, 49))]: reg(k, i, c)
+for k, i, c in [("leaf", "azalea_leaves", (90, 114, 44)), ("fleaf", "azalea_leaves_flowered", (125, 115, 80)), ("oakleaf", "oak_leaves", (75, 115, 40)), ("jungleleaf", "jungle_leaves", (62, 120, 30))]: reg(k, i, c, persistent_bit=True, update_bit=False)
+for k, i, c in [("hay", "hay_block", (166, 139, 12)), ("log", "stripped_dark_oak_log", (96, 76, 49)), ("burnt", "dark_oak_wood", (60, 46, 26)), ("palm", "jungle_wood", (85, 67, 25)), ("bone", "bone_block", (229, 225, 207)), ("basalt", "basalt", (73, 72, 77)), ("pillar", "quartz_pillar", (235, 230, 224))]: reg(k, i, c, pillar_axis="y")
+reg("water", "water", (55, 95, 190), liquid_depth=0); reg("fall", "water", (90, 130, 215), liquid_depth=8)
+reg("lantern", "lantern", (250, 200, 110), hanging=False); reg("lanternh", "lantern", (250, 200, 110), hanging=True); reg("soul", "soul_lantern", (110, 220, 225), hanging=False); reg("soulh", "soul_lantern", (110, 220, 225), hanging=True)
+reg("fire0", "campfire", (90, 70, 50), extinguished=True); reg("palehang", "pale_hanging_moss", (106, 112, 105), tip=False); reg("barrel", "barrel", (134, 100, 58), facing_direction=1, open_bit=False)
+reg("trap", "trapdoor", (124, 99, 56), direction=0, open_bit=False, upside_down_bit=True)
+for d, (n, f) in enumerate([("E", 5), ("W", 4), ("S", 3), ("N", 2)]): reg("ladder" + n, "ladder", (124, 96, 54), facing_direction=f)        # named by the side it looks to
+STAIRS = {"mud": "mud_brick_stairs", "sand": "sandstone_stairs", "brick": "stone_brick_stairs", "black": "polished_blackstone_brick_stairs", "deep": "deepslate_brick_stairs"}
+for m, ident in STAIRS.items():
+    for d, n in enumerate("EWSN"): reg(m + n, ident, RGB[{"mud": "mud", "sand": "sand", "brick": "brick", "black": "blackb", "deep": "deepb"}[m]], weirdo_direction=d, upside_down_bit=False)      # n = where it climbs to
+JOIN = {}                                   # bars and low walls: one block for every set of neighbours (bits: east, west, south, north), chosen by connect()
+for k, kind in (("bars", 0), ("mudwall", 1), ("sandwall", 1), ("blackwall", 1)):
+    ident = BL[k]["name"][10:]; JOIN[k] = []
+    for bits in range(16):
+        on = {n: bool(bits >> i & 1) for i, n in enumerate(("east", "west", "south", "north"))}; key = f"{k}{bits}"; JOIN[k].append(key)
+        if kind: reg(key, ident, RGB[k], wall_post_bit=bits not in (3, 12), **{"wall_connection_type_" + n: "short" if v else "none" for n, v in on.items()})
+        else: reg(key, ident, RGB[k], **{"minecraft:connection_" + n: v for n, v in on.items()})
+KEYS = list(BL); ID = {k: i + 1 for i, k in enumerate(KEYS)}; AIR = ID["air"]
+THIN = {ID[k] for k in KEYS if k in ("mosscarpet", "redcarpet", "fern", "shortgrass", "dead", "poppy", "lanternh", "soulh", "web", "trap", "palehang") or k.startswith("ladder")}      # you walk through these
+LOWWALL = [ID[k] for k in KEYS if "wall" in k]; assert len(KEYS) < 255
 
-def new_grid(): return np.zeros((NX, NZ, NY), dtype=np.uint8)      # [x, z, y]
+# ---------------- ground tools ----------------
+cx = np.arange(NX) - X0; XX, ZZ = np.meshgrid(cx, cx, indexing="ij"); AX, AZ = np.abs(XX), np.abs(ZZ)
+SQ = np.maximum(AX, AZ); TAN = np.where(AX >= AZ, ZZ, XX); AT = np.abs(TAN)          # ring round block 0, 0; position along a face
+RING = np.maximum(np.where(XX >= 0, XX, -XX - 1), np.where(ZZ >= 0, ZZ, -ZZ - 1))    # the pit's rings (even width)
+def smooth_noise(seed, cell, shape=(NX, NZ, NY)):
+    """Soft random field, 0 .. 1, made of blobs about `cell` blocks wide."""
+    r = np.random.default_rng(seed); a = r.random([s // cell + 3 for s in shape]).astype(np.float32)
+    for ax, s in enumerate(shape):
+        p = np.arange(s) / cell; i = p.astype(int); w = (p - i).astype(np.float32); w = w * w * (3 - 2 * w); w = w.reshape([-1 if k == ax else 1 for k in range(3)])
+        a = np.take(a, i, ax) * (1 - w) + np.take(a, i + 1, ax) * w
+    return np.clip((a - .5) * 1.7 + .5, 0, 1)
+class Field: pass
+N = Field()
+def fields():
+    N.big, N.mid = smooth_noise(1, 17), smooth_noise(2, 7); N.fine = np.random.default_rng(3).random((NX, NZ, NY), dtype=np.float32); N.wear = smooth_noise(4, 9)
+def shade(ramp, value):
+    """Blocks ordered dark to light, picked by a value 0 .. 1: neighbours are always one step apart, never sprinkled."""
+    ids = np.array([ID[k] for k in ramp], np.uint8); return ids[np.clip((value * len(ids)).astype(int), 0, len(ids) - 1)]
+def tone(y, lift=0.0): return N.big[:, :, y] * .55 + N.mid[:, :, y] * .35 + N.fine[:, :, y] * .1 + lift
 
-# ---------------- the master function ----------------
-def column_info(x, z):
-    """(standing height S or None, ramp info or None) for the cell (x, z); mirrors babel_calc.surface() but also tells the ramp axis."""
-    r, ax, az = C.ring(x, z)
-    s = C.surface(x, z)
-    if s is None or r > C.R[C.TIERS]: return s, None
-    k = 1
-    while C.R[k] < r: k += 1
-    if r >= C.R[k] - 1 and abs(ax - az) >= 4:
-        a = min(ax, az)
-        if ax > az: inc = 2 if z >= 0 else 3            # east / west face: the strip runs along z
-        else: inc = 0 if x >= 0 else 1                  # north / south face: along x
-        up_f = C.ramp_s(a + 1, k) - C.ramp_s(a, k); up_b = C.ramp_s(a - 1, k) - C.ramp_s(a, k)
-        if up_f == 1: face = inc
-        elif up_b == 1: face = {0: 1, 1: 0, 2: 3, 3: 2}[inc]
-        else: face = None
-        return s, face
-    return s, None
-
+# ---------------- the pit ----------------
+PIT_LOW, PIT_MID, PIT_TOP = ["deepb", "tuff", "mossyc", "mossy", "brick", "cobble"], ["mud", "packed", "mud", "terra", "packed"], ["sand", "cut", "smooth"]
 def pit(g):
-    """Solid fill, ledges, ramps, moat, rim, parapet, air above the opening."""
-    HALF = C.HALF_OUT
-    tower_r = C.P["B"] // 2; moat_r = tower_r + C.MOAT
-    for x in range(-HALF, HALF):
-        for z in range(-HALF, HALF):
-            i, j = x + X0, z + X0
-            r, ax, az = C.ring(x, z)
-            s, face = column_info(x, z)
-            if s is None:                                          # parapet: solid to the ground, two layers above
-                g[i, j, 0:GROUND_IDX] = ID["stone"]; g[i, j, GROUND_IDX - 2:GROUND_IDX] = ID["cut"]
-                g[i, j, GROUND_IDX:GROUND_IDX + C.PAR] = ID["cut"]
-                continue
-            top = s - 1 + 64                                       # layer index of the topmost solid block
-            if tower_r <= r < moat_r:                              # the moat: bed at the world floor, one layer of water
-                g[i, j, 0] = ID["stone"]; g[i, j, 1] = ID["water"]; top = 1
-            else:
-                g[i, j, 0:top + 1] = ID["stone"]
-                lo = max(0, top - max(C.rise.values()) - 1)
-                kk = 1
-                while kk < C.TIERS and C.R[kk] < r: kk += 1
-                g[i, j, lo:top] = ID["brick"] if kk % 2 == 0 else ID["cut"]          # 2.2.8 (B8): risers alternate stone brick / cut sandstone
-                if face is None: g[i, j, top] = ID["smooth"]
-                else: g[i, j, top] = ID["stair" + "EWSN"[face]]
-                if face is None and r >= moat_r and ax % 8 == 4 and az % 8 == 4: g[i, j, top] = ID["lamp"]   # ledge lanterns on an 8 grid
-            up = min(top + 1, NY - 1)
-            g[i, j, up:AIR_TOP + 1] = AIRID                        # air above: nothing can roof the pit over
-    # four bridges over the moat, flush with the quay, and quay-level deck
+    surf = np.full((NX, NZ), -1); face = np.full((NX, NZ), -1)
+    for i in range(NX):
+        for j in range(NZ):
+            s = C.surface(i - X0, j - X0)
+            if s is not None: surf[i, j] = s - 1 + 64
+    for i in range(1, NX - 1):
+        for j in range(1, NZ - 1):
+            r = RING[i, j]; k = next((k for k in C.R if C.R[k] >= r), None)
+            if k is None or surf[i, j] < 0 or r < C.R[k] - 1: continue
+            a, b = (0, 1) if AX[i, j] < AZ[i, j] or (AX[i, j] == AZ[i, j]) else (1, 0)
+            for d, (dx, dz) in enumerate(((1, 0), (-1, 0), (0, 1), (0, -1))):
+                if RING[i + dx, j + dz] == r and surf[i + dx, j + dz] == surf[i, j] + 1: face[i, j] = d
+    tr, mr = C.P["B"] // 2, C.P["B"] // 2 + C.MOAT
+    moat = (RING >= tr) & (RING < mr); surf[moat] = 0
+    for y in range(0, G0 + 1):
+        h = y / G0; solid = surf >= y; v = tone(y)
+        look = shade(PIT_LOW, v) if h < .34 + 0 else shade(PIT_MID, v)
+        mixed = N.big[:, :, y] * .22 + N.fine[:, :, y] * .07 + .12 + h * 1.5                                          # the change from wet stone to mud brick to sandstone wanders up and down
+        pick = np.where(mixed < .72, shade(PIT_LOW, v), np.where(mixed < 1.42, shade(PIT_MID, v), shade(PIT_TOP, v)))
+        deep = surf > y + 13; g[:, :, y][solid] = pick[solid]; g[:, :, y][deep & solid] = ID["stone"]
+        edge = (surf == y) & ~moat & (y > 0)
+        green = edge & (N.wear[:, :, y] > .6 + h * .12); g[:, :, y][edge & (face < 0)] = np.where(green, ID["moss"], np.where(mixed < .72, shade(["mossy", "brick", "cobble"], v), np.where(mixed < 1.42, shade(["mud", "packed"], v), shade(["cut", "smooth"], v))))[edge & (face < 0)]
+        for d in range(4):
+            st = edge & (face == d); g[:, :, y][st] = np.where(mixed < .72, ID["brick" + "EWSN"[d]], np.where(mixed < 1.42, ID["mud" + "EWSN"[d]], ID["sand" + "EWSN"[d]]))[st]
+        g[:, :, y][(surf >= 0) & (surf < y) & ~moat] = AIR; g[:, :, y][moat & (y > 0)] = AIR
+    g[:, :, 0][moat] = ID["stone"]; g[:, :, 1][moat] = ID["water"]
+    for a in range(-2, 3):                                                             # four bridges, flush with the quay
+        for r in range(tr - 2, mr + 1):
+            for x, z in ((a, r), (a, -r), (r, a), (-r, a)): g[x + X0, z + X0, 1] = ID["mossy" if (a + r) % 3 else "brick"]; g[x + X0, z + X0, 0] = ID["stone"]
+    # niches in the walls where the stairs reach their lowest point: a lamp, a jar, a fall of leaves
+    for k in range(2, C.TIERS + 1):
+        base = C.walk[k] - 1 + 64; h = C.rise[k]
+        if h < 10: continue
+        for a in range(6, C.R[k] - 4):
+            if C.ramp_s(a, k) or C.ramp_s(a + 1, k): continue
+            for side in range(4):
+                for sg in (0, 1):
+                    kind = (a * 7 + k * 5 + side * 3 + sg) % 4; w = C.R[k] + 1
+                    for b in range(a - 1, a + 3):
+                        for y in range(base + 4, base + (8 if b in (a, a + 1) else 7)):
+                            for r in (w, w + 1):
+                                t = b if sg == 0 else -b - 1; x, z = ((r, t), (-r - 1, t), (t, r), (t, -r - 1))[side]
+                                g[x + X0, z + X0, y] = AIR
+                    t = a if sg == 0 else -a - 1; x, z = ((w, t), (-w - 1, t), (t, w), (t, -w - 1))[side]
+                    g[x + X0, z + X0, base + 4] = ID[("lantern", "jar", "fazalea", "lantern")[kind]]
+                    if kind == 2: g[x + X0, z + X0, base + 3] = ID["moss"]
+    # gardens in the corners of every ledge, where no stair runs
+    for k in range(2, C.TIERS + 1):
+        base = C.walk[k] - 1 + 64
+        for sx in (0, 1):
+            for sz in (0, 1):
+                r = C.R[k]; pt = lambda p, q: (p if sx else -p - 1, q if sz else -q - 1)
+                for p in range(r - 2, r + 1):
+                    for q in range(r - 2, r + 1):
+                        x, z = pt(p, q); g[x + X0, z + X0, base] = ID["grass"]
+                        if p == r or q == r: g[x + X0, z + X0, base + 1] = ID["leaf" if (p + q + k) % 3 else "fleaf"]
+                if k % 2 == 0:
+                    x, z = pt(r, r)
+                    for y in range(base + 1, base + 6): g[x + X0, z + X0, y] = ID["palm"]
+                    for p in range(-2, 1):
+                        for q in range(-2, 1):
+                            u, v = pt(r + p, r + q)
+                            if p + q > -4: g[u + X0, v + X0, base + 5 + (p + q > -2)] = ID["oakleaf"]
+    rim(g)
+
+def rim(g):
+    """The edge is no ruler line: the wall is broken, soil hangs in, and above it the land is cut back in an uneven slope."""
+    for i in range(NX):
+        for j in range(NZ):
+            r = RING[i, j]; n = N.mid[i, j, G0]; w = N.wear[i, j, G0]
+            if r > C.R[C.TIERS] + 2:                                # the old parapet
+                g[i, j, max(0, G0 - 14):G0] = ID["packed"]; g[i, j, :G0 - 14] = ID["stone"]; g[i, j, G0 - 1] = ID["grass" if n > .45 else "coarse" if n > .25 else "cut"]; g[i, j, G0 - 4:G0 - 1] = ID["rooted" if n > .4 else "mud"]
+                up = 0 if w > .6 else 1 if w > .42 else 2 if w > .3 else 3
+                if r == 94 and up: g[i, j, G0 - 1] = ID["cut"]; g[i, j, G0:G0 + up] = ID["cut" if up < 3 else "sand"]
+            elif r > C.R[C.TIERS]: g[i, j, G0 - 1] = ID["grass" if w > .62 else "coarse" if w > .52 else "smooth" if n > .5 else "cut"]
+            cut = r - 91 - 2.4 * n                                  # how far up the ground may stay, further out
+            low = G0 if r <= 93 else G0 + 3
+            for y in range(low, AIR_TOP + 1):
+                if g[i, j, y] == 0 and (y - G0) > (cut * 1.6 if r > 93 else -1) + (3 if r > 93 else 0): g[i, j, y] = AIR
+    # leaves over the edge
+    for i in range(NX):
+        for j in range(NZ):
+            if RING[i, j] == C.R[C.TIERS] and N.wear[i, j, G0 - 3] > .55 and abs(AX[i, j] - AZ[i, j]) > 12:
+                for y in range(G0 - 1, G0 - 2 - int(6 * N.fine[i, j, 9]), -1):
+                    if g[i, j, y] == AIR and g[i, j, y - 3] == AIR and g[i, j, y - 2] == AIR: g[i, j, y] = ID["leaf" if N.fine[i, j, y] > .3 else "fleaf"]
+
+# ---------------- the outside of the tower ----------------
+RAMPS = [["mud", "packed", "mud", "terra", "packed"], ["redtc", "bricks", "terra", "bricks", "orangetc"], ["sand", "cut", "smooth", "sand"], ["whitetc", "diorite", "calcite", "quartz"], ["soulsoil", "browntc", "dripst", "mud"], ["cyantc", "lapis", "lapis", "lapis", "warped"], ["blackst", "blackb", "deept", "blackc", "spawnless"]]
+FRIEZE = [("orangetc", "cut", "yellow"), ("cut", "warped", "yellow"), ("warped", "bluec", "yellow"), ("lapis", "yellow", "warped"), ("redtc", "bone", "blackst"), ("cut", "lapis", "yellow"), ("wart", "bone", "blackst")]
+CORE = ["mud", "packed", "mud", "packed", "browntc", "mud", "blackst"]
+STAGE_Y = []; _y = M.FIRST
+for _n, _r, _h, _k in M.STAGES: STAGE_Y.append((_y, _y + _n * M.FLOOR_H)); _y += _n * M.FLOOR_H
+
+def outside(g):
+    for s, (count, r, half, kind) in enumerate(M.STAGES):
+        y0, y1 = STAGE_Y[s]; H = y1 - y0; bay = np.abs((AT - 9) % 12 - 6); inbay = (AT >= 9) & (AT <= r - 4); mid = H // 2
+        for y in range(y0, y1):
+            f = y - y0; dep = np.zeros((NX, NZ), int); at = AT
+            dep[inbay & (bay <= 4) & (f >= 5) & (f <= H - 9)] = 1
+            for low, high in ((7, mid - 4), (mid + 1, H - 11)):                       # two rows of tall arched niches
+                crown = high - np.array([0, 0, 1, 3, 99, 99, 99])[bay]
+                if low <= f <= high: dep[inbay & (bay <= 3) & (f <= crown)] = 2
+            axis = at <= 7; dep[axis] = -1                                            # the great bay in the middle of every side stands forward ...
+            tall = H - 13 - np.array([0, 0, 0, 1, 2, 99, 99, 99])[np.minimum(at, 7)]
+            dep[(at <= 4) & (f >= 13) & (f <= tall)] = 1; dep[(at <= 3) & (f >= 14) & (f <= tall - 2)] = 2 if r - half >= 4 else 1     # ... with a giant niche in it
+            if f < 4: dep[~axis] = -1 if s else 0
+            face = np.full((NX, NZ), r) + (1 if f == H - 3 else 2 if f >= H - 2 else 0); dep[:] = np.where(f >= H - 3, 0, dep)
+            body = SQ <= face - dep
+            if s >= 4:                                                                # wrong above: pieces of the skin have fallen, corners first
+                loss = (N.wear[:, :, y] - (.74 - .09 * (s - 4))) * 11 + np.maximum(0, AT - (r - 5)) * .35; body &= SQ <= face - dep - np.clip(loss, 0, min(3, r - half - 2)).astype(int)
+            v = tone(y, .14 * (f / H - .5) - .10 * (f < 5) - .12 * (dep >= 1) - (.12 if f % 10 == 8 else 0)); skin = shade(RAMPS[s], v)
+            if s == 5: skin = np.where(N.mid[:, :, y] * .6 + N.wear[:, :, y] * .4 > .63, shade(["browntc", "mud", "packed"], v), skin)     # the blue glaze has come off in sheets
+            a, b, c = FRIEZE[s]
+            if H - 8 <= f <= H - 5: skin = np.where((f == H - 8) | (f == H - 5), ID[a], np.where((AT + f) % 4 == 0, ID[c], np.where(AT % 4 == 2, ID[a], ID[b])))
+            if s < 3: skin = np.where((f < 6) & (N.wear[:, :, y] > .52), ID["moss"], skin)
+            g[:, :, y][body] = skin[body]; g[:, :, y][body & (SQ < face - dep - 1)] = ID[CORE[s]]
+        lamp = "lantern" if s < 4 else "soul"
+        for t in [k for k in range(15, r - 3, 12)]:                                    # lamps in the niches
+            for low in (7, mid + 1):
+                for x, z in around(r - 1, t):
+                    if N.fine[x + X0, z + X0, low] < (.8 if s < 4 else .4) and g[x + X0, z + X0, y0 + low - 1] not in (0, AIR): g[x + X0, z + X0, y0 + low] = ID[lamp]
+def around(r, t): return [(sx * r, st * t) for sx in (1, -1) for st in (1, -1)] + [(st * t, sx * r) for sx in (1, -1) for st in (1, -1)]
+
+def gardens(g):
+    """On every ledge between two stages: a path, a bed of plants, and greenery hanging over the edge. Green and flowering low, withered high."""
+    for s in range(6):
+        r, inner = M.STAGES[s][1] + 2, M.STAGES[s + 1][1]; y = STAGE_Y[s][1]
+        ring = (SQ <= r) & (SQ > inner); path = ring & (SQ <= inner + 2); bed = ring & ~path & (SQ < r); lip = ring & (SQ == r); v = tone(y)
+        g[:, :, y][ring] = shade(RAMPS[s], v)[ring]; g[:, :, y][path] = shade(["mud", "packed"] if s < 4 else ["deept", "blackb"], v)[path]
+        g[:, :, y][bed] = np.where(v > .5, ID["grass"], ID["moss"])[bed] if s < 3 else np.where(v > .5, ID["podzol"], ID["coarse"])[bed] if s < 5 else ID["soulsoil"]
+        whole = lip & (N.wear[:, :, y] < (.95 if s < 4 else .5)); g[:, :, y + 1][whole] = shade(RAMPS[s], v)[whole]
+        n = N.fine[:, :, y + 1]; w = N.mid[:, :, y]
+        if s < 4:
+            for lo, hi, k in ((0, .13, "azalea"), (.13, .24, "fazalea"), (.24, .5, "leaf"), (.5, .58, "fleaf"), (.58, .7, "fern"), (.7, .8, "shortgrass"), (.8, .86, "poppy")):
+                m = bed & (n >= lo) & (n < hi); g[:, :, y + 1][m] = ID[k if s < 3 or n is None or k in ("leaf", "azalea") else "dead"]
+        else: g[:, :, y + 1][bed & (n < .25)] = ID["dead"]
+        for t in [0, 9, 21, 33]:                                                       # palms, and higher up only their trunks
+            if t > inner - 2: continue
+            for x, z in set(around(r - 1, t)):
+                h = 4 + int(3 * N.fine[x + X0, z + X0, y]); 
+                if s >= 4 and h > 5: continue
+                for q in range(y + 1, y + 1 + h): g[x + X0, z + X0, q] = ID["palm" if s < 4 else "burnt"]
+                g[x + X0, z + X0, y] = ID["grass" if s < 4 else "soulsoil"]
+                if s < 4:
+                    for a in range(-2, 3):
+                        for b in range(-2, 3):
+                            d = abs(a) + abs(b); u, w2 = x + a + X0, z + b + X0
+                            if d <= 2 and max(abs(x + a), abs(z + b)) > inner and g[u, w2, y + h + 1 - (d == 2)] in (0, AIR): g[u, w2, y + h + 1 - (d == 2)] = ID["jungleleaf"]
+        out = (SQ == r + 1) & (AT <= r)                                                # the hanging part, one block out from the cornice
+        for i, j in zip(*np.nonzero(out)):
+            m, q = N.mid[i, j, y], N.fine[i, j, y]
+            if s < 4 and m * .7 + q * .3 > .46:
+                for k in range(int(3 + 15 * m * (.4 + .6 * q))): g[i, j, y + 1 - k] = ID["leaf" if N.fine[i, j, y - k] < .5 else "oakleaf" if N.fine[i, j, y - k] < .88 else "fleaf"]
+            elif s >= 4 and q > .93:
+                for k in range(int(4 + 9 * m)): g[i, j, y - k] = ID["chain"]
+            elif s >= 3 and q > .8:
+                g[i, j, y + 1] = ID["palemoss"]
+                for k in range(int(3 + 6 * m)): g[i, j, y - k] = ID["palehang"]
+
+def falls(g):
+    """Water down the niches 27 blocks from the middle of each side, stage by stage, into a basin on the ledge below."""
+    for s in range(3):
+        r = M.STAGES[s][1]; y0, y1 = STAGE_Y[s]; top = y0 + (y1 - y0) // 2 - 6
+        for x, z in around(r - 1, 27):
+            i, j = x + X0, z + X0; ox, oz = (int(np.sign(x)), 0) if abs(x) > abs(z) else (0, int(np.sign(z)))
+            g[i, j, top] = ID["water"]
+            for q in range(y0 + 1, top): g[i, j, q] = ID["fall"]
+            g[i, j, y0] = ID["water"]; g[i, j, y0 - 1] = ID[CORE[s]]
+            for k in (-1, 1): g[i + k * oz, j + k * ox, y0 + 1:y0 + 7] = ID[RAMPS[s][1]]; g[i + k * oz, j + k * ox, top] = ID[RAMPS[s][1]]
+            g[i + ox, j + oz, top] = ID["cut"]; g[i, j, top + 1] = ID["cut"]
+            for k in (1, 2):
+                if s == 0 and k == 2: continue
+                g[i + k * ox, j + k * oz, y0 + 1:y0 + 7] = AIR
+                if s: g[i + k * ox, j + k * oz, y0] = ID["water"]; g[i + k * ox, j + k * oz, y0 - 1] = ID[CORE[s]]
+
+# ---------------- inside ----------------
+LOOK = {  # floor ramp, walls ramp, ceiling, stair, lamp hanging, share of cells lit, column
+    "cistern": (["mossyc", "mud", "packed"], ["mud", "packed", "mud", "terra"], "packed", "mud", "lanternh", .75, "cut"), "granary": (["terra", "bricks"], ["redtc", "bricks", "terra"], "mud", "mud", "lanternh", .65, "terra"),
+    "labyrinth": (["sand", "smooth"], ["sand", "cut", "smooth"], "cut", "sand", "lanternh", .45, "chisel"), "crypt": (["diorite", "tuff"], ["whitetc", "calcite", "diorite"], "tuff", "brick", "lanternh", .3, "bone"),
+    "chamber": (["soulsoil", "coarse"], ["browntc", "dripst", "mud"], "browntc", "mud", "soulh", .3, "basalt"), "vault": (["deept", "cyantc"], ["bluetc", "bluec", "lapis", "bluec"], "deept", "deep", "soulh", .28, "chisel"),
+    "shrine": (["blackst", "blackc"], ["blackst", "blackb", "blackc"], "blackst", "black", "soulh", .22, "bone")}
+BAND = {"cistern": ("terra", "cut"), "granary": ("cut", "orangetc"), "labyrinth": ("chisel", "smooth"), "crypt": ("tuff", "bone"), "chamber": ("redtc", "bone"), "vault": ("cut", "yellow"), "shrine": ("wart", "bone")}      # a course of two blocks round every room, over the doors
+SPIRAL = [(-2, -2), (-1, -2), (0, -2), (1, -2), (2, -2), (2, -1), (2, 0), (2, 1), (2, 2), (1, 2), (0, 2), (-1, 2), (-2, 2), (-2, 1), (-2, 0), (-2, -1)]      # its open side is -x
+TURN = [lambda u, v: (-u, -v), lambda u, v: (u, v), lambda u, v: (-v, -u), lambda u, v: (v, u)]      # so that the open side looks to +x, -x, +z, -z
+def mid_of(c): return 6 * c[0] + 3, 6 * c[1] + 3
+def span(h): return 6 * h[0] + 1, 6 * h[1] + 1, 6 * h[2] - 1, 6 * h[3] - 1             # x, z, width, depth of a hall's open floor
+
+FLOORS = []                                 # for scripts/babel_rooms.js: [n, floor Y, letter, rooms, chests, secret chests]
+def inside(g, floors, rng):
+    A = lambda x0, z0, w, d, y0, y1, v: g.__setitem__((slice(x0 + X0, x0 + w + X0), slice(z0 + X0, z0 + d + X0), slice(y0, y1 + 1)), v)
+    FLOORS.clear()
+    for f in floors:                                                                  # the solid block of the floor, then its open cells
+        L, h = f.Lf, f.half; ground, walls, *_ = LOOK[f.kind]; box = SQ <= h
+        for y in range(L, L + 10): g[:, :, y][box] = shade(ground if y == L else walls, tone(y, -.35 if y == L + 1 else 0))[box]
+        g[:, :, L + 6][box] = np.where((XX + ZZ) % 3 == 0, ID[BAND[f.kind][1]], ID[BAND[f.kind][0]])[box]
+    for f in floors:
+        L = f.Lf; ground, walls, ceil, st, lamp, lit, column = LOOK[f.kind]; vault = ID[ceil]; special = {f.up[0]} | ({f.start[0]} if f.start else set())
+        for c in f.live | {c for h in f.guards for c in M.rect(h)}:
+            if f.hall_of(c): continue
+            x, z = 6 * c[0] + 1, 6 * c[1] + 1; A(x, z, 5, 5, L + 1, L + 9, AIR)
+            if c in special: continue
+            for a, b, w, d in ((0, 0, 5, 1), (0, 4, 5, 1), (0, 0, 1, 5), (4, 0, 1, 5)): A(x + a, z + b, w, d, L + 9, L + 9, vault)      # a low vault: ribs along the walls, corners lower
+            for a, b in ((0, 0), (0, 4), (4, 0), (4, 4)): A(x + a, z + b, 1, 1, L + 7, L + 9, vault)
+        for h in f.halls:
+            x, z, w, d = span(h); A(x, z, w, d, L + 1, L + 9, AIR); low = h in f.tall_down; high = h in f.tall_up
+            if not low and not high:                                                  # columns with capitals, beams from one to the next
+                for a in range(1, h[2]): A(x + 6 * a - 1, z, 1, d, L + 9, L + 9, vault)
+                for b in range(1, h[3]): A(x, z + 6 * b - 1, w, 1, L + 9, L + 9, vault)
+                for a in range(1, h[2]):
+                    for b in range(1, h[3]):
+                        p, q = x + 6 * a - 1, z + 6 * b - 1; A(p - 1, q, 3, 1, L + 8, L + 8, ID[BAND[f.kind][0]]); A(p, q - 1, 1, 3, L + 8, L + 8, ID[BAND[f.kind][0]]); A(p, q, 1, 1, L + 1, L + 9, ID[column])
+            if not high:
+                for a, b, ww, dd in ((0, 0, w, 1), (0, d - 1, w, 1), (0, 0, 1, d), (w - 1, 0, 1, d)): A(x + a, z + b, ww, dd, L + 9, L + 9, vault)
+            if low:                                                                   # you look down into the hall below
+                A(x + 2, z + 2, w - 4, d - 4, L, L, AIR); rail = ID["mudwall" if f.stage < 2 else "sandwall" if f.stage < 4 else "blackwall"]
+                for a in range(1, w - 1):
+                    for b in (1, d - 2): A(x + a, z + b, 1, 1, L + 1, L + 1, rail)
+                for b in range(1, d - 1):
+                    for a in (1, w - 2): A(x + a, z + b, 1, 1, L + 1, L + 1, rail)
+        for key, wide in f.doors.items():
+            a, b = sorted(key); x, z = mid_of(a); along = a[1] == b[1]; k = wide // 2; top = 5 if wide == 3 else 3
+            for t in range(-k, k + 1):
+                hi = top - (abs(t) == 1)
+                A(x + 3, z + t, 1, 1, L + 1, L + hi, AIR) if along else A(x + t, z + 3, 1, 1, L + 1, L + hi, AIR)
+    for f in floors:                                                                  # the way up, open to the next floor
+        L = f.Lf; (c, d) = f.up; x, z = mid_of(c); st = LOOK[f.kind][3]; pts = [tuple(np.add((x, z), TURN[d](*p))) for p in SPIRAL]
+        A(x - 1, z - 1, 3, 3, L + 1, L + 9, ID[LOOK[f.kind][6]] if f.kind != "vault" else ID["lapis"]); A(x - 1, z - 1, 3, 3, L + 10, L + 10, ID[LOOK[f.kind][0][0]])
+        for i in range(10):
+            (px, pz), (qx, qz) = pts[i], pts[i + 1]; way = "EWSN"[M.DIRS.index((qx - px, qz - pz))]
+            A(px, pz, 1, 1, L + 1, L + i, ID[LOOK[f.kind][1][0]]) if i else None
+            A(px, pz, 1, 1, L + 1 + i, L + 1 + i, ID[st + way]); A(px, pz, 1, 1, L + 2 + i, L + 5 + i, AIR)
+        for i in (2, 6):
+            for q in (5, 6): pass
+        ex, ez = pts[14]; g[x + X0 + int(np.sign(ex - x)), z + X0 + int(np.sign(ez - z)), L + 6] = ID["frog"]      # a light in the pillar, towards the door
+        if f.n + 1 == len(floors): pass
+    for f in floors:                                                                  # ladders to the walled-up cells
+        for c, d, low in f.shafts:
+            if not low: continue
+            x, z = mid_of(c); lx, lz = x + 2 * M.DIRS[d][0], z + 2 * M.DIRS[d][1]; back = "EWSN"[[1, 0, 3, 2][d]]
+            A(lx, lz, 1, 1, f.Lf + 1, f.Lf + 9, ID["ladder" + back]); A(lx, lz, 1, 1, f.Lf + 10, f.Lf + 10, ID["trap"]); A(lx, lz, 1, 1, f.Lf + 11, f.Lf + 13, AIR)
+            for a in range(1, 8): 
+                if g[lx + M.DIRS[d][0] + X0, lz + M.DIRS[d][1] + X0, f.Lf + a] == AIR: A(lx + M.DIRS[d][0], lz + M.DIRS[d][1], 1, 1, f.Lf + a, f.Lf + a, ID[LOOK[f.kind][1][0]])
+    for f in floors: openings(g, f, A); furnish(g, f, A, rng)
+
+def openings(g, f, A):
+    """Slits that let the sun in, the four gates, and one door to each hanging garden."""
+    L, r, k = f.Lf, M.STAGES[f.stage][1], f.half // 6
+    for c in f.live:
+        if f.node[c] != c or c in (f.up[0], (f.start or [None])[0]) or c in f.secret: continue
+        for d in range(4):
+            if f.inside(M.step(c, d)): continue
+            x, z = mid_of(c); t = z if d < 2 else x; dx, dz = M.DIRS[d]
+            if abs(t) not in (15, 27, 39) or abs(t) > r - 4: continue
+            garden = f.garden == (c, d)
+            for q in range(3, r + 2 - abs(x if d < 2 else z) + (2 if garden else 0)):
+                px, pz = x + dx * q, z + dz * q
+                if garden:
+                    for w in (-1, 0, 1): A(px + w * abs(dz), pz + w * abs(dx), 1, 1, L + 1, L + (4 if w == 0 else 3), AIR)
+                    for w in (-1, 0, 1):
+                        if g[px + w * abs(dz) + X0, pz + w * abs(dx) + X0, L] in (0, AIR): A(px + w * abs(dz), pz + w * abs(dx), 1, 1, L, L, ID["mud"])
+                elif (c[0] * 5 + c[1] * 3 + f.n) % 3: A(px, pz, 1, 1, L + 4, L + 6, AIR)
+            if not garden and (c[0] * 5 + c[1] * 3 + f.n) % 3: A(x + 3 * dx, z + 3 * dz, 1, 1, L + 4, L + 6, ID["bars"])
+    if f.n == 0:
+        for d in range(4):
+            dx, dz = M.DIRS[d]
+            for q in range(f.half - 1, r + 3):
+                for t in range(-3, 4):
+                    A(dx * q + t * abs(dz), dz * q + t * abs(dx), 1, 1, L + 1, L + 9 - max(0, abs(t) - 1), AIR)
+            q = r + 1
+            for t in range(-5, 6):                                                    # the Ishtar gate frame
+                for y in range(L + 1, L + 12):
+                    if abs(t) <= 3 and y <= L + 9 - max(0, abs(t) - 1): continue
+                    A(dx * q + t * abs(dz), dz * q + t * abs(dx), 1, 1, y, y, ID["gold" if (y - L) % 4 == 0 and abs(t) == 5 or y == L + 11 and t % 2 == 0 else "bluec" if (y + t) % 5 else "lapis"])
+
+def furnish(g, f, A, rng):
+    L = f.Lf; ground, walls, ceil, st, lamp, lit, column = LOOK[f.kind]; special = {f.up[0]} | ({f.start[0]} if f.start else set()); shaft = {c for c, *_ in f.shafts}
+    rooms, chests, hidden = [], [], []; put = lambda x, z, y, k: g.__setitem__((x + X0, z + X0, y), ID[k])
+    clear = lambda x, z: g[x + X0, z + X0, L + 1] == AIR and g[x + X0, z + X0, L] not in (0, AIR)
+    way = set(f.way)
+    for h in f.halls:
+        x, z, w, d = span(h); low = h in f.tall_down; rooms.append([x, z, w, d, "hall"]); cxm, czm = x + w // 2, z + d // 2
+        if low: continue
+        for a in range(2, w - 1, 6):
+            for b in range(2, d - 1, 6):
+                if h not in f.tall_up: put(x + a, z + b, L + 9, "chain"); put(x + a, z + b, L + 8, lamp)
+        for a, b in ((0, 0), (w - 1, 0), (0, d - 1), (w - 1, d - 1)): A(x + a, z + b, 1, 1, L + 1, L + 8, ID[column])
+        if min(w, d) < 11: 
+            if h in f.guards: chests.append([cxm, czm]); put(cxm, czm, L, "gold")
+            continue
+        pool = (x + 3, z + 3, w - 6, d - 6) if h in f.tall_up else None
+        if f.kind == "cistern" and h in f.tall_up:                                    # an indoor pool under the tall hall, plants round it
+            A(pool[0], pool[1], pool[2], pool[3], L, L, ID["water"]); A(pool[0], pool[1], pool[2], pool[3], L - 1, L - 1, ID["mud"]) if f.n == 0 or g[pool[0] + X0, pool[1] + X0, L - 1] != AIR else None
+        elif f.kind == "cistern" and f.n not in (0,) and not any(M.rect(h) and set(M.rect(h)) & set(M.rect(o)) for o in PLAN[f.n - 1].halls):      # a tank between the columns
+            p, q = x + 1 + 6 * ((h[2] - 1) // 2), z + 1 + 6 * ((h[3] - 1) // 2); A(p, q, 3, 3, L, L, ID["water"]); A(p, q, 3, 3, L - 1, L - 1, ID["mud"])
+            for a, b in ((-1, -1), (3, -1), (-1, 3), (3, 3)):
+                if clear(p + a, q + b): put(p + a, q + b, L + 1, rng.choice(["azalea", "fazalea", "jar"])); put(p + a, q + b, L, "moss")
+        elif f.kind == "granary":
+            for a in range(1, w - 1, 2):
+                if clear(x + a, z) and rng.random() < .6: put(x + a, z, L + 1, rng.choice(["barrel", "hay", "jar"]))
+        elif f.kind in ("crypt", "chamber"):
+            for a in (3, w - 4):
+                for b in range(2, d - 2, 3):
+                    if clear(x + a, z + b): A(x + a, z + b, 1, 2, L + 1, L + 1, ID["bone" if f.kind == "crypt" else "dripst"])
+        elif f.kind == "shrine":
+            for a in (-3, 3):
+                for b in (-3, 3):
+                    if clear(cxm + a, czm + b): put(cxm + a, czm + b, L, "magma"); put(cxm + a, czm + b, L + 1, "air")
+        if h not in f.tall_up and len(chests) < 4 and rng.random() < .5:
+            q = (x + 1, z + d // 2 + 1)
+            if clear(*q): chests.append(list(q))
+    for c in sorted(f.live - special):
+        if f.node[c] != c: continue
+        x, z = mid_of(c); dead = f.degree(c) == 1 and c not in f.secret
+        if c in f.secret:
+            put(x, z, L, "gold"); hidden.append([x, z]); put(x, z, L + 9, "chain"); put(x, z, L + 8, lamp); continue
+        if rng.random() < lit and c not in shaft: put(x, z, L + 9, "chain"); put(x, z, L + 8, lamp)
+        if dead and c not in shaft and c != (f.garden or [None])[0]:
+            if rng.random() < .5: rooms.append([x - 2, z - 2, 5, 5, "crypt" if f.kind in ("crypt", "chamber") else "maze"])
+            if rng.random() < .3: chests.append([x, z])
+        elif c not in shaft and rng.random() < .12: rooms.append([x - 2, z - 2, 5, 5, "maze"])
+        spots = [(x + a, z + b) for a in (-2, 2) for b in (-2, 2)]
+        for q in spots:                                                               # corners only: the way through stays open
+            if not clear(*q) or rng.random() > .22 or c in shaft: continue
+            put(*q, L + 1, {"cistern": rng.choice(["jar", "azalea", "fazalea"]), "granary": rng.choice(["jar", "barrel", "hay", "shelf"]), "labyrinth": rng.choice(["jar", "sand", "chisel"]), "crypt": rng.choice(["bone", "web", "jar"]), "chamber": rng.choice(["bone", "dripst", "web"]), "vault": rng.choice(["jar", "lapis", "barrel"]), "shrine": rng.choice(["bone", "wart", "web"])}[f.kind])
+            if f.kind == "cistern": put(*q, L, "moss")
+        if f.kind == "crypt" and rng.random() < .5:                                    # graves in the walls
+            for d in range(4):
+                dx, dz = M.DIRS[d]
+                if frozenset((c, M.step(c, d))) in f.doors or not f.inside(M.step(c, d)) or c in shaft or M.step(c, d) in shaft | special: continue
+                A(x + 3 * dx - abs(dz), z + 3 * dz - abs(dx), 1 + 2 * abs(dz), 1 + 2 * abs(dx), L + 2, L + 2, ID["bone"]); break
+        if f.kind == "shrine" and rng.random() < .5:
+            for a in range(-2, 3): g[x + a + X0, z + rng.randint(-2, 2) + X0, L] = ID["wart"]
+    if f.garden:                                                                      # the garden's own treasure, on the far side of the tower
+        c, d = f.garden; r = M.STAGES[f.stage][1]; x, z = mid_of(c); q = (-int(np.sign(x)) * (r + 1), 3) if d < 2 else (3, -int(np.sign(z)) * (r + 1)); hidden.append(list(q)); put(*q, L + 1, "air"); put(*q, L + 2, "air")
+    FLOORS.append([f.n + 1, L - 64, "ABCDEFG"[f.stage], rooms, chests, hidden])
+
+# ---------------- the summit ----------------
+def arena(g, rng):
+    """A dead cedar grove round an open court (his pick): burnt trunks at the edge, a post in the middle for Humbaba, four cold fires for the four offerings."""
+    L = ARENA; r0 = M.STAGES[-1][1]
+    for k, y in enumerate(range(L - 7, L + 1)):                                        # the top flares out on corbels
+        m = SQ <= r0 + np.minimum(4, (k + 1) // 2 + (AT % 4 < 2)); fresh = m & (SQ >= r0 - 2) & np.isin(g[:, :, y], [0, AIR]); g[:, :, y][fresh] = shade(RAMPS[6], tone(y))[fresh]
+    R = r0 + 4; v = tone(L); top = SQ <= R - 1
+    floor = np.where(v < .40, ID["soulsoil"], np.where(v < .47, ID["palemoss"], np.where((v > .7), ID["palemoss"], shade(["blackst", "blackc", "blackb", "deept"], tone(L + 5))))); g[:, :, L][top] = floor[top]
+    for y in range(L + 1, NY): g[:, :, y][SQ <= R] = AIR
+    edge = (SQ == R) | (SQ == R - 1) & (N.wear[:, :, L] < .3); g[:, :, L][SQ == R] = ID["blackb"]
+    for up in range(1, 5): m = edge & (N.mid[:, :, L] > .22 + up * .13); g[:, :, L + up][m] = shade(RAMPS[6], tone(L + up))[m]
+    for n, (sx, sz) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):                # four horned towers, one of them broken
+        px, pz, high = sx * (R - 3), sz * (R - 3), 24 if n != 2 else 9
+        for q in range(high):
+            w = 3 if q < 8 else 2 if q < 17 else 1; m = (np.abs(XX - px) <= w) & (np.abs(ZZ - pz) <= w) & ((q < high - 3) | (N.fine[:, :, L + q] > .4)); col = shade(["bluec", "lapis", "bluec"], tone(L + 1 + q)); col = np.where(N.wear[:, :, L + q] > .55, ID["blackb"], col)
+            g[:, :, L + 1 + q][m] = ID["gold"] if q in (7, 16) else col[m]
+        if high > 20:
+            for q in range(4): g[px + sx * (q // 2) + X0, pz + X0, L + 25 + q] = ID["bone"]; g[px + X0, pz + sz * (q // 2) + X0, L + 25 + q] = ID["bone"]
+    spots, tries = [], 0
+    while len(spots) < 15 and tries < 4000:                                           # the cedars: tall, bare, burnt
+        tries += 1; a = rng.uniform(0, 6.283); d = rng.uniform(17, 24); x, z = int(round(np.cos(a) * d)), int(round(np.sin(a) * d))
+        if any((x - p) ** 2 + (z - q) ** 2 < 25 for p, q in spots) or max(abs(x), abs(z)) > R - 3 or (abs(x) > R - 9 and abs(z) > R - 9): continue
+        spots.append((x, z)); high = rng.randint(8, 19); wood = "burnt" if rng.random() < .7 else "log"; lx, lz = rng.choice([(1, 0), (-1, 0), (0, 1), (0, -1), (0, 0)])
+        if len(spots) % 5 == 0:                                                       # one in five has fallen
+            for q in range(min(high, 11)):
+                p, w = x + int(np.sign(-x)) * 0 + q * (1 if z > 0 else -1), z
+                if max(abs(p), abs(w)) < R - 1 and p * p + w * w > 200: g[p + X0, w + X0, L + 1] = ID[wood]
+            continue
+        for q in range(high):
+            ox, oz = (lx, lz) if q > high * .55 else (0, 0); g[x + ox + X0, z + oz + X0, L + 1 + q] = ID["coal" if q < 2 else wood]
+            if q == 0:
+                for p, w in M.DIRS:
+                    if rng.random() < .7: g[x + p + X0, z + w + X0, L + 1] = ID[wood]
+            if q > 4 and rng.random() < .55:
+                p, w = rng.choice(M.DIRS)
+                for e in range(1, rng.randint(2, 4)):
+                    if g[x + ox + p * e + X0, z + oz + w * e + X0, L + 1 + q] == AIR and max(abs(x + ox + p * e), abs(z + oz + w * e)) <= R: g[x + ox + p * e + X0, z + oz + w * e + X0, L + 1 + q] = ID[wood]
+                    if e == 2 and rng.random() < .4 and g[x + ox + p * e + X0, z + oz + w * e + X0, L + q] == AIR: g[x + ox + p * e + X0, z + oz + w * e + X0, L + q] = ID["palehang"]
+    for a in range(-4, 5):
+        for b in range(-4, 5):
+            if a * a + b * b <= 18: g[a + X0, b + X0, L] = ID["blackb" if (a + b) % 2 else "wart" if a * a + b * b < 5 else "blackc"]
+    for q in range(1, 10): g[X0, X0, L + q] = ID["log"]                                 # the post
+    for a, b in ((5, 0), (-5, 0), (0, 5), (0, -5)): g[a + X0, b + X0, L] = ID["blackb"]; g[a + X0, b + X0, L + 1] = ID["fire0"]
     for a in range(-2, 2):
-        for rr in range(tower_r, moat_r):
-            for (x, z) in ((a, rr), (a, -rr - 1), (rr, a), (-rr - 1, a)):
-                g[x + X0, z + X0, 1] = ID["cut"]
+        for b in range(-2, 2): g[a + X0, b + X0, MARK] = ID["gold"]
 
-def ring_grid():
-    ix = np.arange(-X0, X0); AX = np.where(ix >= 0, ix, -ix - 1)
-    return np.maximum(AX[:, None], AX[None, :])                # ring r(x, z)
+def connect(g):
+    solid = np.ones(256, bool); solid[[0, AIR, ID["water"], ID["fall"], ID["jar"], ID["azalea"], ID["fazalea"], *THIN]] = False
+    for k, keys in JOIN.items():
+        family = solid.copy(); family[[ID[q] for q in KEYS if "wall" in q or q.startswith("bars")]] = False; family[[ID[k]] + [ID[q] for q in keys]] = True
+        for x, z, y in zip(*np.nonzero(g == ID[k])):
+            g[x, z, y] = ID[keys[sum(int(family[g[x + dx, z + dz, y]]) << i for i, (dx, dz) in enumerate(((1, 0), (-1, 0), (0, 1), (0, -1))))]]
 
-RING = [(-2, -2), (-1, -2), (0, -2), (0, -1), (0, 0), (0, 1), (-1, 1), (-2, 1), (-2, 0), (-2, -1)]   # 3 x 4 outline = 10 cells = one storey
-CORE = [(-1, -1), (-1, 0)]
-def toward(a, b):                                              # weirdo direction from cell a to cell b
-    dx, dz = b[0] - a[0], b[1] - a[1]
-    return {(1, 0): 0, (-1, 0): 1, (0, 1): 2, (0, -1): 3}[(dx, dz)]
-
-def tower(g):
-    R = ring_grid()
-    for n in range(1, C.STOREYS + 1):
-        y0, _, W = C.storey(n); L0 = y0 + 64; half = W // 2
-        t = 3 if W >= 10 else 2
-        body = R < half; wall = body & (R >= half - t)
-        # --- block material
-        mat = ID["brick"] if n <= 3 else ID["cut"]          # B8: the foot of the tower is stone brick
-        for ly in range(L0, L0 + 10):
-            sl = g[:, :, ly]
-            sl[body] = ID["air"]; sl[wall] = mat
-        g[:, :, L0][body] = ID["smooth"]                       # floor slab of this storey
-        band = ID["cyan"] if n % 3 == 0 else ID["orange"]
-        g[:, :, L0 + 9][wall] = band                           # accent band on top of the walls
-        # --- terrace: the ring outside the NEXT storey on this roof is a garden (the roof is the next floor layer)
-        # (done when the next storey is placed; see below)
-        # --- arches
-        for ax_dir in (0, 1):                                  # 0: faces at +-x (windows run along z), 1: faces at +-z
-            for a in range(-half + 5, half - 5):
-                if (a % 8) in (2, 3, 4, 5):
-                    rows = (2, 3, 4, 5) if (a % 8) in (2, 5) else (2, 3, 4, 5, 6)
-                    for dy in rows:
-                        for e in range(half - t, half):
-                            for sgn in (e, -e - 1):
-                                (xx, zz) = (sgn, a) if ax_dir == 0 else (a, sgn)
-                                g[xx + X0, zz + X0, L0 + dy] = AIRID
-        if n == 1:                                             # four gates, 6 wide, 7 high, rounded top
-            for a in range(-3, 3):
-                for dy in range(1, 8 if -2 <= a <= 1 else 7):
-                    for e in range(half - t, half):
-                        for (xx, zz) in ((e, a), (-e - 1, a), (a, e), (a, -e - 1)):
-                            g[xx + X0, zz + X0, L0 + dy] = AIRID
-            for (sd, sg) in ((0, 1), (0, -1), (1, 1), (1, -1)):      # B8: Ishtar-style frame, turquoise with gold studs, around each gate
-                e = half - 1 if sg > 0 else -half
-                for a in range(-4, 4):
-                    for dy in range(1, 9):
-                        if -3 <= a <= 2 and dy <= 7 and not (dy == 7 and a in (-3, 2)): continue
-                        mat2 = ID["gold"] if (dy % 3 == 0 and a in (-4, 3)) else ID["cyan"]
-                        if dy == 8 and a in (-1, 0): mat2 = ID["gold"]
-                        xx, zz = (e, a) if sd == 0 else (a, e)
-                        g[xx + X0, zz + X0, L0 + dy] = mat2
-        # --- floor lamps on an 8 grid (the halls stay lit: nothing spawns), never on the stair core
-        for xx in range(-half + t + 2, half - t - 1, 8):
-            for zz in range(-half + t + 2, half - t - 1, 8):
-                if abs(xx) > 4 or abs(zz) > 4: g[xx + X0, zz + X0, L0] = ID["lamp"]
-    # --- terraces / roofs: roof of storey n = floor layer of storey n+1; the strip outside the storey n+1 body is moss
-    for n in range(1, C.STOREYS):
-        y0, _, W = C.storey(n); _, _, W2 = C.storey(n + 1)
-        Lr = y0 + 64 + 10; sl = g[:, :, Lr]
-        strip = (R < W // 2) & (R >= W2 // 2)
-        sl[strip] = ID["moss"]
-        xs, zs = np.nonzero(strip)                                  # B8: hanging-gardens planting, a fixed pseudo-random scatter
-        for xi, zi in zip(xs, zs):
-            h = (int(xi) * 7 + int(zi) * 13 + n * 5) % 11
-            if h in (0, 4): g[xi, zi, Lr + 1] = ID["azalea"]
-            elif h == 7: g[xi, zi, Lr + 1] = ID["fazalea"]
-    # --- the helix stair (10 cells per storey), the core pillar, holes in the slabs above the climb
-    # 2.2.7: the user reported "the hole through the floor is too small". Open the whole stairwell (the 5 x 6 block around the core)
-    # through every floor slab and ceiling, so the climber never meets an underside; then the stairs go in.
-    for n in range(1, C.STOREYS + 1):
-        y0, _, W = C.storey(n); L0 = y0 + 64; half = W // 2; t = 3 if W >= 10 else 2
-        for xx in range(-3, 2):
-            for zz in range(-3, 3):
-                if (xx, zz) in CORE: continue
-                if xx in (-3, 1) or zz in (-3, 2): continue        # 2.3.1: the rim of the stairwell keeps its floor: it is the landing where you step off the stair onto a storey
-                if max(xx if xx >= 0 else -xx - 1, zz if zz >= 0 else -zz - 1) < half - t:
-                    if n > 1: g[xx + X0, zz + X0, L0] = AIRID          # storey 1's floor is the ground: it stays
-                    if n < C.STOREYS: g[xx + X0, zz + X0, L0 + 10] = AIRID
-    for gi in range(0, 10 * (C.STOREYS - 1)):
-        cell = RING[gi % 10]; nxt = RING[(gi + 1) % 10]; L = -64 + 64 + 1 + gi           # layer index of this stair block (Y = -63 + gi)
-        g[cell[0] + X0, cell[1] + X0, L] = ID["stair" + "EWSN"[toward(cell, nxt)]]
-        g[cell[0] + X0, cell[1] + X0, L + 1:L + 5] = AIRID                       # 2.2.7: FOUR air layers of head room (was 2: the slab above clipped the player's head)
-    top_layer = 64 + C.storey(C.STOREYS)[0] + 9
-    for c in CORE: g[c[0] + X0, c[1] + X0, 1:top_layer + 1] = ID["cut"]
-    # --- roof of the top storey and the crown
-    y0, _, W = C.storey(C.STOREYS); Lr = y0 + 64 + 10; half = W // 2
-    g[:, :, Lr][R < half] = ID["cut"]
-    for k, (cy, rr) in enumerate(((1, 2), (2, 2), (3, 1))):
-        g[:, :, Lr + cy][R < rr] = ID["gold"]
-
-PX = range(-9, 9); PZ = range(-96, -83)           # the north plateau: x -9..8, z -96..-84 (rings 83..95)
-LANE = (-1, 0)                                      # the 2-wide waterfall lane on the north axis
+# ---------------- all of it ----------------
+PLAN = []
 def north_works(g):
-    """B7 (2.2.8): a rim-level plateau over tiers 11-13 on the north axis with the pavilion, its pool, and a waterfall that cascades
-    tier by tier (a 2-wide lane of water sources set into every ledge) down to the moat.  The other three faces keep their ramps."""
-    G0 = GROUND_IDX
-    for x in PX:
-        for z in PZ:
-            i, j = x + X0, z + X0
-            g[i, j, 0:G0 - 3] = ID["stone"]; g[i, j, G0 - 3:G0 - 1] = ID["cut"]; g[i, j, G0 - 1] = ID["smooth"]
-            g[i, j, G0:G0 + 14] = AIRID
-            if z == -84:                                    # the front cliff face, from tier 10's floor up
-                lo = C.walk[10] - 1 + 64
-                g[i, j, lo:G0 - 1] = ID["brick"]
-                g[i, j, G0 - 2] = ID["cyan"]; g[i, j, G0 - 1] = ID["cut"]
-    # pool and the spill cell: water at floor level, fed everywhere by sources (it cannot drain)
-    for x in range(-3, 3):
-        for z in range(-90, -83): g[x + X0, z + X0, G0 - 1] = ID["water"]
-    for x in range(-4, 4):                                  # coping around the pool
-        for z in (-91,):
-            g[x + X0, z + X0, G0 - 1] = ID["gold"] if x in (-4, 3) else ID["cut"]
-    for x in (-4, 3):
-        for z in range(-90, -83): g[x + X0, z + X0, G0 - 1] = ID["cut"]
-    for x in LANE:
-        g[x + X0, -84 + X0, G0 - 1] = ID["water"]
-    # the lane in every ledge, tiers 10 .. 2, plus the quay (tier 1) so it joins the moat
+    """The pavilion on the north rim and the water that steps down the pit from it (2.2.8), in the new stones."""
+    top = G0 - 1; old = lambda x, z: (x + X0, z + X0)
+    for x in range(-9, 9):
+        for z in range(-96, -83):
+            i, j = old(x, z); g[i, j, 0:G0 - 3] = ID["stone"]; g[i, j, G0 - 3:top] = ID["cut"]; g[i, j, top] = ID["smooth" if N.mid[i, j, top] > .4 else "cut"]; g[i, j, G0:G0 + 14] = AIR
+            if z == -84:
+                for y in range(C.walk[10] - 1 + 64, top): g[i, j, y] = shade(PIT_MID, tone(y))[i, j]
+                g[i, j, top - 1] = ID["bluec"]
+    for x in range(-4, 4):
+        for z in range(-91, -83): g[old(x, z) + (top,)] = ID["water"] if -3 <= x < 3 and z > -91 else ID["gold" if (x + z) % 4 == 0 else "cut"]
+    for x in range(-3, 3): g[old(x, -84) + (top,)] = ID["water" if x in (-1, 0) else "cut"]
     for k in range(1, 11):
         r_in = C.R[k - 1] + 1 if k > 1 else C.P["B"] // 2 + C.MOAT
         for r in range(r_in, C.R[k] + 1):
-            for x in LANE:
-                i, j = x + X0, -r - 1 + X0
-                top = C.walk[k] - 1 + 64
-                if k == 1: top = 1
-                g[i, j, top] = ID["water"]
-    # the pavilion: colonnade, back wall, flat roof with a turquoise frieze, gold finial, lanterns on the column heads
-    for x in (-8, -4, 3, 7):
-        for z in (-94, -90, -86):
-            if x in (-4, 3) and z in (-90, -86): continue    # keep the pool free
-            col = g[x + X0, z + X0]
-            col[G0:G0 + 6] = ID["cut"]; col[G0 + 6] = ID["gold"]; col[G0 + 7] = ID["lamp"]
-    for x in PX:
-        for y in range(G0, G0 + 8): g[x + X0, -95 + X0, y] = ID["brick"] if y < G0 + 6 else ID["cut"]
-        g[x + X0, -95 + X0, G0 + 5] = ID["cyan"]
-    for x in PX:
-        for z in range(-95, -84):
-            edge = x in (-9, 8) or z in (-95, -85)
-            g[x + X0, z + X0, G0 + 8] = ID["cyan"] if edge else ID["smooth"]
-    for x in range(-2, 2):
-        for z in range(-91, -88): g[x + X0, z + X0, G0 + 9] = ID["cut"]
-    g[-1 + X0, -90 + X0, G0 + 10] = ID["gold"]; g[0 + X0, -90 + X0, G0 + 10] = ID["gold"]
-
-ROOMS = []                                   # filled by master(): the floor data for scripts/babel_rooms.js
-def gatehouse(g):
-    """2.3.1 (user): a small room in the north pavilion and THE entrance of the whole complex from outside: a gate through the pavilion's back wall (z -95) on the
-    north axis (x -1..0), reached from the row z -96 at the edge of the footprint.  The room (the 'gatehouse', west end of the colonnade, door towards the pool path)
-    is lit, carpeted and lined with bookshelves; a chest is added by script (babel_rooms.js PAVILION_CHEST)."""
-    G0 = GROUND_IDX
-    for x in range(-9, -4):                                   # walls x -9..-5, z -95..-90, 5 high, roof at G0+5
-        for z in range(-95, -89):
-            for y in range(G0, G0 + 5): g[x + X0, z + X0, y] = ID["brick"]
-            g[x + X0, z + X0, G0 + 5] = ID["cut"]
-    for x in range(-8, -5):                                   # interior x -8..-6, z -94..-91
-        for z in range(-94, -90):
-            g[x + X0, z + X0, G0:G0 + 5] = AIRID
-            g[x + X0, z + X0, G0] = ID["carpet"]
-            g[x + X0, z + X0, G0 - 1] = ID["smooth"]
-    for z in range(-94, -90):
-        g[-8 + X0, z + X0, G0 + 1] = ID["shelf"]; g[-8 + X0, z + X0, G0 + 2] = ID["shelf"]; g[-8 + X0, z + X0, G0] = ID["shelf"]
-    g[-7 + X0, -92 + X0, G0 + 4] = ID["lamp"]
-    for z in (-92, -91):                                      # door on the east wall, 2 wide, 3 high
-        for y in range(G0, G0 + 3): g[-5 + X0, z + X0, y] = AIRID
-        g[-5 + X0, z + X0, G0] = ID["carpet"]
-    g[-6 + X0, -94 + X0, G0] = ID["shelf"]                     # (the chest goes on the carpet at x -7, z -93)
-    # the outside gate: x -1..0, 4 high with a cyan / gold frame, a lantern over it, and two gold posts outside
-    for x in (-1, 0):
-        for y in range(G0, G0 + 4): g[x + X0, -95 + X0, y] = AIRID
-        g[x + X0, -95 + X0, G0 - 1] = ID["cut"]
-    for y in range(G0, G0 + 5):
-        for x in (-2, 1): g[x + X0, -95 + X0, y] = ID["cyan"] if y % 2 else ID["gold"]
-    for x in (-2, -1, 0, 1): g[x + X0, -95 + X0, G0 + 4] = ID["gold"]
-    for x in (-2, 1):
-        for y in range(G0, G0 + 4): g[x + X0, -96 + X0, y] = ID["cut"]
-        g[x + X0, -96 + X0, G0 + 4] = ID["lamp"]
+            for x in (-1, 0): g[old(x, -r - 1) + (1 if k == 1 else C.walk[k] - 1 + 64,)] = ID["water"]
+    for x in (-9, -5, 4, 8):
+        for z in (-95, -90, -85):
+            i, j = old(x, z); g[i, j, G0:G0 + 7] = ID["pillar"]; g[i, j, G0 + 6] = ID["gold"]
+    for x in range(-9, 9):
+        for z in range(-96, -84):
+            i, j = old(x, z); rimmed = x in (-9, 8) or z in (-96, -85)
+            if (x + 4) ** 2 / 20 + (z + 90) ** 2 / 9 > 1 and N.wear[i, j, G0] < .8: g[i, j, G0 + 7] = ID["bluec" if rimmed else "sand"]        # the roof has a hole over the pool
+            if rimmed and N.wear[i, j, G0] < .6: g[i, j, G0 + 8] = ID["cut"]
+    for x in (-7, 6): g[old(x, -88) + (G0 + 6,)] = ID["lanternh"]
+    for x in (-7, 6):
+        for z in (-94, -87): g[old(x, z) + (G0,)] = ID["fazalea"]; g[old(x, z) + (top,)] = ID["moss"]
 
 def master():
-    g = new_grid(); pit(g); north_works(g); gatehouse(g); tower(g)
-    ROOMS[:] = F.populate(sys.modules[__name__], g)
+    fields(); g = np.zeros((NX, NZ, NY), np.uint8); rng = random.Random(77); pit(g); north_works(g)
+    core = SQ <= 48; g[:, :, 2:][core] = AIR; g[:, :, 1][SQ <= M.STAGES[0][1]] = ID["mud"]
+    outside(g); PLAN[:] = M.plans(); inside(g, PLAN, rng); gardens(g); falls(g)
+    f = [p for p in PLAN if p.garden]
+    A = lambda x0, z0, w, d, y0, y1, v: g.__setitem__((slice(x0 + X0, x0 + w + X0), slice(z0 + X0, z0 + d + X0), slice(y0, y1 + 1)), v)
+    for p in f:                                                                       # the garden door again, through the plants
+        c, d = p.garden; r = M.STAGES[p.stage][1]; x, z = mid_of(c); dx, dz = M.DIRS[d]
+        for q in range(3, r + 3 - abs(x if d < 2 else z)):
+            for w in (-1, 0, 1): A(x + dx * q + w * abs(dz), z + dz * q + w * abs(dx), 1, 1, p.Lf + 1, p.Lf + 3, AIR)
+    arena(g, rng)
+    last = PLAN[-1]; (c, d) = last.up; x, z = mid_of(c); pts = [tuple(np.add((x, z), TURN[d](*p))) for p in SPIRAL]       # the last stair comes out among the trees
+    for i in range(10): A(pts[i][0], pts[i][1], 1, 1, last.Lf + 2 + i, last.Lf + 5 + i, AIR)
+    for i in range(9, 16): A(pts[i][0], pts[i][1], 1, 1, ARENA + 1, ARENA + 3, AIR)
+    for i in range(10, 16): A(pts[i][0], pts[i][1], 1, 1, ARENA, ARENA, ID["blackb"])
+    A(x - 1, z - 1, 3, 3, ARENA + 1, ARENA + 3, AIR); A(x - 1, z - 1, 3, 3, ARENA, ARENA, ID["blackc"])
+    dx, dz = M.DIRS[d]
+    for q in range(3, 5): A(x + dx * q - abs(dz), z + dz * q - abs(dx), 1 + 2 * abs(dz), 1 + 2 * abs(dx), ARENA + 1, ARENA + 3, AIR)
+    connect(g)
     return g
 
-# ---------------- checks on the finished grid ----------------
-def check_floors(g):
-    """2.3.1 proof: from the rim a player can stand in EVERY room and on EVERY chest spot of every storey (feet one layer above the floor block)."""
-    S = check.seen; bad = []; rooms = 0
-    for f in ROOMS:
-        L = f["y"] + 64 + 1
-        for (x0, z0, w, d, k) in f["rooms"]:
-            ok = any(S[x + X0, z + X0, L] for x in range(x0, x0 + w) for z in range(z0, z0 + d)); rooms += 1
-            if not ok: bad.append((f["n"], "room", x0, z0))
-        for (x, z) in f["chests"]:
-            # a chest sits ON the feet layer, so the player stands next to it
-            if not any(S[x + dx + X0, z + dz + X0, L] for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))): bad.append((f["n"], "chest", x, z))
-    assert not bad, bad[:10]
-    return rooms
-
-def check(g):
-    """Proofs on the REAL blocks (not on the model): stair continuity and head room; a walk from the rim to the quay."""
-    solid = lambda v: v not in (0, AIRID, ID["water"])
-    # helix: every stair has 2 air blocks above it and the next stair is one layer up at the neighbouring cell
-    for gi in range(0, 10 * (C.STOREYS - 1)):
-        cell = RING[gi % 10]; L = 1 + gi
-        i, j = cell[0] + X0, cell[1] + X0
-        assert g[i, j, L] == ID["stair" + "EWSN"[toward(cell, RING[(gi + 1) % 10])]], ("stair", gi)
-        assert all(g[i, j, L + k] == AIRID for k in (1, 2, 3, 4)), ("head room", gi)
-        n2 = RING[(gi + 1) % 10]; assert solid(g[n2[0] + X0, n2[1] + X0, L + 1]) or gi == 10 * (C.STOREYS - 1) - 1, ("next stair", gi)
-    # walk: 3D flood fill over STANDABLE cells (solid below, two air layers at the feet and head, no water), steps of at most 1 up or down,
-    # started on the rim at Y 64. Stairs count as solid (a step of 1). Reports where the player can get to.
-    air = np.isin(g, [0, AIRID])
-    below = ~air & (g != ID["water"])
-    stand = np.zeros(g.shape, dtype=bool)
-    stand[:, :, 1:-2] = below[:, :, :-3] & air[:, :, 1:-2] & air[:, :, 2:-1]
-    flat = stand.ravel(); seen = np.zeros(flat.size, dtype=bool)
-    sz = NZ * NY                                        # strides: x = sz, z = NY, y = 1
-    start = (X0) * sz + (X0 + C.R[C.TIERS] + 1) * NY + GROUND_IDX
-    assert flat[start], "the rim start cell is not standable"
-    q = deque([start]); seen[start] = True
-    ymin, ymax = 10**9, -1
-    steps = [dx * sz + dz * NY + dy for (dx, dz) in ((1, 0), (-1, 0), (0, 1), (0, -1)) for dy in (-1, 0, 1)]
-    n = flat.size
+# ---------------- proofs, on the finished blocks ----------------
+START = (0, C.R[C.TIERS] + 1, G0)
+def walk(g, shut=None):
+    """Where a player gets from the rim: one step up or down at a time, two blocks high, ladders. `shut`: a cell list made solid first."""
+    if shut: g = g.copy(); [g.__setitem__((x + X0, z + X0, y), ID["stone"]) for x, z, y in shut]
+    passable = np.zeros(256, bool); passable[[0, AIR, *THIN]] = True; wet = np.isin(np.arange(256), [ID["water"], ID["fall"]]); lad = np.zeros(256, bool); lad[[ID["ladder" + d] for d in "EWSN"] + [ID["trap"]]] = True
+    P = passable[g]; Ld = lad[g]; tallw = np.isin(g, LOWWALL)
+    stand = np.zeros(g.shape, bool); below = ~P & ~wet[g] & ~tallw; stand[:, :, 1:-1] = (below[:, :, :-2] | Ld[:, :, 1:-1] | Ld[:, :, :-2]) & P[:, :, 1:-1] & P[:, :, 2:]
+    flat = stand.ravel(); seen = np.zeros(flat.size, bool); L = Ld.ravel(); sx, sz = NZ * NY, NY
+    s = (START[0] + X0) * sx + (START[1] + X0) * sz + START[2]; assert flat[s], "the rim start is blocked"
+    seen[s] = True; q = deque([s]); moves = [d + v for d in (sx, -sx, sz, -sz) for v in (-1, 0, 1)]; Pf = P.ravel()
     while q:
-        p = q.popleft(); y = p % NY
-        ymin = min(ymin, y); ymax = max(ymax, y)
-        xx = p // sz; zz = (p // NY) % NZ
-        for k, st in enumerate(steps):
-            q2 = p + st
-            if q2 < 0 or q2 >= n or seen[q2] or not flat[q2]: continue
-            dx, dz = ((1, 0), (-1, 0), (0, 1), (0, -1))[k // 3]
-            if not (0 <= xx + dx < NX and 0 <= zz + dz < NZ): continue
-            seen[q2] = True; q.append(q2)
-    check.seen = seen.reshape(g.shape)                    # [x, z, y] of every cell a player can stand on and walk to from the rim
-    gs = lambda x, z, y: bool(seen[(x + X0) * sz + (z + X0) * NY + y])
-    assert gs(0, -96, GROUND_IDX), "the outside gate row is not reachable"
-    assert gs(0, -94, GROUND_IDX) and (gs(-7, -92, GROUND_IDX) or gs(-7, -92, GROUND_IDX + 1)), "the gate / gatehouse is not reachable"
-    return int(seen.sum()), ymin - 64, ymax - 64          # standable cells reached, lowest and highest standing layer (Y of the feet)
+        p = q.popleft()
+        for m in moves:
+            n = p + m
+            if 0 <= n < flat.size and flat[n] and not seen[n] and (m not in (sx + 1, 1 - sx, sz + 1, 1 - sz) or Pf[p + 2]): seen[n] = True; q.append(n)
+        if L[p] or L[p - 1]:
+            for n in (p + 1, p - 1):
+                if flat[n] and not seen[n]: seen[n] = True; q.append(n)
+    return seen.reshape(g.shape)
+
+def check(g, thorough=True):
+    seen = walk(g); at = lambda x, z, y: seen[x + X0, z + X0, y]; bad = []
+    for f, (n, fy, _, rooms, chests, hidden) in zip(PLAN, FLOORS):
+        L = fy + 64 + 1
+        for x, z, w, d, k in rooms:
+            if not seen[x + X0:x + w + X0, z + X0:z + d + X0, L].any(): bad.append((n, k, x, z))
+        for x, z in chests + hidden:
+            if not any(at(x + a, z + b, L) for a, b in M.DIRS): bad.append((n, "chest", x, z))
+    top = seen[:, :, ARENA + 1].sum(); assert not bad, bad[:12]; assert top > 800, ("the summit is not reached", top)
+    if thorough:                                                                      # no short cut: with one stair walled up, nothing above it can be reached, inside or outside
+        for n in (0, 5, 6, 10, 15, 20, 25, 30, 33):
+            f = PLAN[n]; x, z = mid_of(f.up[0]); s2 = walk(g, [(a, b, y) for a in range(x - 2, x + 3) for b in range(z - 2, z + 3) for y in range(f.Lf + 7, f.Lf + 9)])
+            above = PLAN[n + 1].Lf + 2; assert not s2[:, :, above + 4:].any() or above + 4 <= G0 + 4 and not s2[X0 - 40:X0 + 40, X0 - 40:X0 + 40, above + 4:].any(), ("a way round the stair of floor", n + 1)
+    return int(seen.sum()), int(top), sum(len(f[3]) for f in FLOORS), sum(len(f[4]) + len(f[5]) for f in FLOORS)
 
 # ---------------- cut into pieces and write ----------------
-def pieces(g):
-    out = {}
-    for role, (row, col) in G.ROLE_RC.items():
-        sub = g[col * 64:(col + 1) * 64, row * 64:(row + 1) * 64, :]       # [x, z, y]
-        out[role] = np.ascontiguousarray(sub.transpose(0, 2, 1))           # [x, y, z]
-    return out
-
-def jigsaw_cells(role, tag):
-    """(x, y, z, facing, name, target, pool) for the jigsaw blocks of one piece (the tree in babel_gen.py)."""
-    res = []
-    sides = list(G.TREE.get(role, []))
-    if role in G.PARENT_SIDE: sides.append(G.PARENT_SIDE[role])
-    m = 32
-    for sd in sides:
-        f, dx, dz = G.SIDE[sd]; x = {-1: 0, 0: m, 1: 63}[dx]; z = {-1: 0, 0: m, 1: 63}[dz]
-        if sd == G.PARENT_SIDE.get(role): name, target, pool = "qol:%s_in%s" % (tag, role), "minecraft:empty", "minecraft:empty"
-        else:
-            child = G.CHILD[(role, sd)]; name, target, pool = "qol:%s_%s%s" % (tag, role, sd), "qol:%s_in%s" % (tag, child), "qol:%s_%s" % (tag, child)
-        res.append((x, SEAM_Y, z, f, name, target, pool))
-    return res
-
-def piece_bytes(arr, role, tag):
-    """arr [x, y, z] of palette ids (0 = void) -> .mcstructure bytes; jigsaw blocks added at the seams (they turn into air)."""
-    sx, sy, sz = arr.shape; n = sx * sy * sz
-    arr = arr.copy()
-    jig = jigsaw_cells(role, tag)
-    # palette: void -> -1 ; ids 1.. -> index into a local palette (all blocks), jigsaw appended last
-    used = sorted(set(int(v) for v in np.unique(arr) if v != 0))
-    local = {gid: idx for idx, gid in enumerate(used)}
-    palette_entries = [BL[KEYS[gid - 1]] for gid in used]
-    jig_index = {}
-    for (x, y, z, f, *_rest) in jig:
-        key = f
-        if key not in jig_index: jig_index[key] = len(palette_entries); palette_entries.append(G.block("minecraft:jigsaw", facing_direction=f, rotation=0))
-    lut = np.full(256, -1, dtype=np.int32)
-    for gid, idx in local.items(): lut[gid] = idx
-    flat = lut[arr].astype("<i4")                                          # -1 where void
-    ents = {}
-    for (x, y, z, f, name, target, pool) in jig:
-        flat[x, y, z] = jig_index[f]
-        ents[str((x * sy + y) * sz + z)] = G.comp({"block_entity_data": G.comp({
-            "id": G.string("JigsawBlock"), "isMovable": G.i8(1), "x": G.i32(x), "y": G.i32(y), "z": G.i32(z),
-            "name": G.string(name), "target": G.string(target), "target_pool": G.string(pool),
-            "joint": G.string("rollable"), "final_state": G.string("minecraft:air")})})
-    palette = G.lst(G.COMP, [G.comp({"name": G.string(b["name"]), "states": G.comp(b["states"]), "version": G.i32(G.BLOCK_VERSION)}) for b in palette_entries])
-    head = struct.pack("<bi", G.INT, n)
-    l0 = G.T(G.LIST, head + flat.tobytes()); l1 = G.T(G.LIST, head + np.full(n, -1, dtype="<i4").tobytes())
-    root = {"format_version": G.i32(1), "size": G.lst(G.INT, [G.i32(sx), G.i32(sy), G.i32(sz)]),
-            "structure_world_origin": G.lst(G.INT, [G.i32(0), G.i32(0), G.i32(0)]),
-            "structure": G.comp({"block_indices": G.T(G.LIST, struct.pack("<bi", G.LIST, 2) + G._payload(l0) + G._payload(l1)),
-                                 "entities": G.lst(G.COMP, []),
-                                 "palette": G.comp({"default": G.comp({"block_palette": palette, "block_position_data": G.comp(ents)})})})}
-    return G.nbt_file(root)
-
-TAG = "babel"
-PIT_TOP = 110          # the highest layer the script digs (the carved air over the pit opening ends there)
-
-def layer_rects(g, block_id):
-    """Per layer Y -64..PIT_TOP: the cells holding `block_id`, as greedy rectangles (x1, z1, x2, z2) of array indexes."""
-    layers = []
-    for ly in range(0, PIT_TOP + 64 + 1):
-        m = (g[:, :, ly] == block_id).copy(); rects = []
-        for x in range(NX):
-            z = 0
-            while z < NZ:
-                if not m[x, z]: z += 1; continue
-                z2 = z
-                while z2 + 1 < NZ and m[x, z2 + 1]: z2 += 1
-                x2 = x
-                while x2 + 1 < NX and m[x2 + 1, z:z2 + 1].all(): x2 += 1
-                m[x:x2 + 1, z:z2 + 1] = False; rects.append((x, z, x2, z2)); z = z2 + 1
-        layers.append(rects)
-    return layers
-
-def pit_js(g):
-    seams = {role: [[x, y - 64, z] for (x, y, z, *_r) in jigsaw_cells(role, TAG)] for role in G.ROLE_RC}
-    def hexed(block_id): return ",\n".join('"' + "".join("%02x%02x%02x%02x" % r for r in layer) + '"' for layer in layer_rects(g, block_id))
-    return ("// GENERATED by babel_tower.py (2.13.0). Do not edit by hand.\n"
-            "// PIT[i] = the cells of layer Y PIT_Y0 + i that are air in the finished tower: 8 hex digits per rectangle (x1 z1 x2 z2), 0..191 = cell + 96.\n"
-            "// SEAMS = the jigsaw block of every piece as [local x, world Y, local z] (cleared after a script placement).\n"
-            "export const PIT_Y0 = -64;\nexport const SEAMS = " + G.json.dumps(seams, separators=(",", ":")) + ";\nexport const PIT = [\n" + hexed(AIRID) + "];\nexport const WATER = [\n" + hexed(ID["water"]) + "];\n")
-
+def pieces(g): return {role: np.ascontiguousarray(g[c * 64:(c + 1) * 64, r * 64:(r + 1) * 64, :].transpose(0, 2, 1)) for role, (r, c) in G.ROLE_RC.items()}
+def piece_bytes(arr):
+    """arr [x, y, z] of palette ids (0 = leave the world as it is) -> .mcstructure bytes"""
+    sx, sy, sz = arr.shape; n = arr.size; used = sorted(int(v) for v in np.unique(arr) if v); lut = np.full(256, -1, "<i4")
+    for k, v in enumerate(used): lut[v] = k
+    blocks = [BL[KEYS[v - 1]] for v in used]; head = struct.pack("<bi", G.INT, n)
+    palette = G.lst(G.COMP, [G.comp({"name": G.string(b["name"]), "states": G.comp(b["states"]), "version": G.i32(G.BLOCK_VERSION)}) for b in blocks])
+    l0, l1 = G.T(G.LIST, head + lut[arr].astype("<i4").tobytes()), G.T(G.LIST, head + np.full(n, -1, "<i4").tobytes())
+    return G.nbt_file({"format_version": G.i32(1), "size": G.lst(G.INT, [G.i32(v) for v in (sx, sy, sz)]), "structure_world_origin": G.lst(G.INT, [G.i32(0)] * 3),
+        "structure": G.comp({"block_indices": G.T(G.LIST, struct.pack("<bi", G.LIST, 2) + G._payload(l0) + G._payload(l1)), "entities": G.lst(G.COMP, []), "palette": G.comp({"default": G.comp({"block_palette": palette, "block_position_data": G.comp({})})})})})
+def rooms_js():
+    dump = lambda v: G.json.dumps(v, separators=(",", ":"))
+    return ("// GENERATED by babel_tower.py. Do not edit by hand.\n// A floor: [n, floor Y, stage A to G, [[x, z, w, d, kind], ...], [[chest x, z], ...], [[hidden chest x, z], ...]]; x, z from the tower's middle block, feet at floor Y + 1.\n"
+            f"export const MARK_Y = {MARK - 64}, ARENA_Y = {ARENA - 64};   // the hidden gold (cells -2 .. 1) the script finds the tower by; the summit's floor\nexport const FLOORS = [\n" + ",\n".join("  " + dump(f) for f in FLOORS) + "];\n")
 def emit():
-    """The nine pieces WORLD GENERATION places (solids and jigsaws only: air stays void, so the pit is ordinary ground until scripts/babel.js digs it)."""
-    g = master()
-    proof = check(g)
-    print("floors proven walkable:", check_floors(g), "rooms")
-    solids = g.copy(); solids[solids == AIRID] = 0
-    for role, arr in pieces(solids).items():
-        G.write("structures/qol/%s_%s.mcstructure" % (TAG, role), piece_bytes(arr, role, TAG))
-    G.write("scripts/babel_rooms.js", F.js(ROOMS) + "export const PAVILION_CHEST = [-7, -93];   // the gatehouse chest, relative to the tower centre, at the rim height\nexport const GATE = [0, -96];            // the outside gate: the row in front of it (x, z relative to the tower centre)\n", "w")
-    G.write("scripts/babel_pit.js", pit_js(g), "w")
-    print("emitted storeys", C.STOREYS, "height", NY, "proof", proof)
+    g = master(); print("proofs (cells walked, on the summit, rooms, chests):", check(g))
+    for role, arr in pieces(g).items(): G.write(f"structures/qol/babel_{role}.mcstructure", piece_bytes(arr))
+    G.write("scripts/babel_rooms.js", rooms_js(), "w")
 
 if __name__ == "__main__":
-    g = master()
-    print("master grid built;", "cells:", g.size, "non-void:", int((g != 0).sum()))
-    print("real-block proofs: (reachable columns from the rim, lowest standing Y) =", check(g))
-    print("floors proven walkable:", check_floors(g), "rooms")
+    g = master(); np.save(sys.argv[1], g) if len(sys.argv) > 1 else None; print("cells:", int((g > 1).sum()), "blocks,", len(KEYS), "kinds"); print("proofs (cells walked, on the summit, rooms, chests):", check(g, "--quick" not in sys.argv))
