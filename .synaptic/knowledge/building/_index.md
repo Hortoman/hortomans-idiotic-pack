@@ -24,6 +24,7 @@ tags: [building]
 - [eyes](mob-eyes.md) · [mouths and teeth](mob-mouths.md) · [bodies and what they cost](mob-bodies.md) · [motion](mob-motion.md): how each part is drawn and moved, with [ready pieces](../../../tools/remodel/pieces/README.md)
 - [mob-grime.md](mob-grime.md): dirt, blood and gore that do not look clean: how Half-Life got it, the recipe, the traps
 - [boss checks](boss-checks.md): what of all this may serve an imagined boss, to pick from
+- **[Boss pipeline](boss-pipeline.md): from first idea to release, station by station, with the shared kit, lab and packer. Start here for any boss**
 - [Boss fights](boss-fights.md): attack windows, random but fair moves, true hit boxes, phases, weight. For any boss
 - [inverse kinematics and cut faces](../../../tools/ik/README.md): limbs that find their target, hands that close on things, walks whose feet do not slide, round bodies, and the files for the game
 - [creature page](creature-page.md): an illustrated page for one animal, front and back
@@ -42,3 +43,4 @@ tags: [building]
 - [helpers write](helpers.md): sending subagents: who writes down what they learn, and the line for their brief
 - [video feedback playbook](video-feedback-playbook.md): audio-first, <0.1%-frame pipeline for narrated phone playtest recordings & in-video QR diagnostics
 - [brain troubles](brain-troubles.md): when the brain failed, and the fix
+- [generation hand-over](generation-handoff.md): where the builds of 2.72.0 to 2.84.0 stand, the tools to look at them, his taste, what is left

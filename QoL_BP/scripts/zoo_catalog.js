@@ -4,7 +4,7 @@ const GROUPS = [
   [/^(worker_ant|soldier_ant|ant_queen|ant_larva)$/, "Leafcutter ants"],
   [/^look_termite_/, "Termites"], [/^look_beetle_/, "Dung beetles"], [/^look_rhino_/, "Rhinoceros beetles"],
   [/^mantis(_male)?$/, "Mantis"],
-  [/^look_humbaba_/, "Humbaba"], [/^look_baryonyx_/, "Baryonyx designs"], [/^look_therizinosaurus_/, "Therizinosaurus designs"],
+  [/^look_humbaba_/, "Humbaba"], [/^(look_)?baryonyx/, "Baryonyx"], [/^(look_)?therizinosaurus/, "Therizinosaurus"],   // one exhibit per species, however many designs (his word, 2026-12-30)
   [/^alien_/, "Aliens"], [/^astronaut_/, "Astronauts"],
 ];
 const BIOMES = {

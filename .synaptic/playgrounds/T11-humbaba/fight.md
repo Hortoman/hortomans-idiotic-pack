@@ -19,3 +19,42 @@
 | What was missing | **Lightning well timed** to: the refleshing, the first transformation, both times the skeleton breaks apart, and a last bolt that "breaks" the eye and the hilt into dropped items |
 
 **The hilt and the eye:** hilt + netherite + chain = today's chainsword (to be reskinned later). **The eye upgrades that sword.** Nothing to see at first; with use it begins to show the purple energy of the fight; after it "breaks" the energy is set free for good: stronger, and the chain reaches further and faster. **The price of using the eye:** it is then missing for the other thing it is meant for, a summon for the final boss of the mod, **the Demiurge**. Four bosses in all must exist before that item matters: noted, not built.
+
+## His word on the first video (2026-12-30, 12:11)
+
+"Iterate again and build it into a boss pipeline for future reference." "It's a very good direction, I just want maximum polish and effort." Done: the [boss pipeline](../../knowledge/building/boss-pipeline.md), and a second round on the fight:
+
+- **Out of breath can be seen:** drawn for each body. 1 props himself on the long arm, 2 the same and shaking, 3 hangs slack on his threads, 4 leans on the planted sword.
+- **The chain must touch.** It used to decide when it left his hand, while the blade was still flying overhead. Now until it arrives you can step aside, and he shifts while swinging so that you stand at its end.
+- **His lightning hurts nobody** and no longer burns the hilt and the eye: they fall when the fire is out.
+- **Fury:** the less a body has left the less he thinks and the longer his strings; at 45 % he roars, once.
+- **Voices:** steps, limb through the air, wounds, breath, one sound of its own for the grab and one for the chain. The late blows sound like the early ones on purpose.
+- He turns on his feet, not like a lamp. Longer blends out of the walk.
+
+## State (2026-12-30, second round done): the whole fight is built and HELD
+
+**Where:** the branch `hold/humbaba-fight` holds the pack with the fight in it (up to date with 2.83.0). Tools, moves and notes are on main. **No new version before his word.** To release: merge that branch into main, then the release steps.
+**Tested:** all mock test files pass, `humbaba_test.mjs` among them (whole fights by five kinds of made-up players). **Never opened in the game.**
+
+| Part | How it is |
+|---|---|
+| Beginning | The post grows to 13 logs of its own wood with a foot of stone stairs and slabs. Each cold fire takes one gift (Dark Pact, kippah, Mecca block, Communion), lightning lights it. After the fourth the eye opens, silence, a bolt, and he has flesh |
+| Four bodies | 600, 520, 520, 800 health (my first guess). 12, 12, 7 and 10 moves. Each thinks for a different time, walks as fast as his feet, aims at where you will be, and stops turning 5 ticks before a blow |
+| Your windows | While he thinks (a third of the fight), after a miss, and when he is out of breath (3 to 4 seconds, a pose of its own). Measured: open a third of the time, never more than 12 seconds without. A limb struck often enough (23 % of his health, head 27 %) makes him stagger |
+| Hits, both ways | Limb by limb, from the drawn moves. The thrown chainsword sticks in the limb it meets |
+| Grabs | Bodies 1 and 2 by hand, 3 and 4 with the sword on its chain. At four hearts or less it is the head |
+| Shooters, backs | Who stays away is leapt after, or caught with the chain if he keeps running the same way. Behind him: backhand, kick, spin; only after a second at his back |
+| Lightning | Flesh, burst, twice falling apart, and the last one that breaks him into Broken Hilt and Eye |
+| You die or leave | He hangs again, the gifts stay, touch a fire and it begins |
+| The eye | Chainsword + Eye of Humbaba in the crafting table. Nothing to see for 90 landed blows, then violet shows; at 240 it breaks: 15 damage instead of 10, chain 38 instead of 24, half again as fast. The count stays in the sword |
+| Cheats | Menu, Tower of Babel, Humbaba: to his post, any body here, take him away. Give: Eye, awake sword |
+
+**Fairness, measured:** a player who stands still is hit (always in front, two times in three or more behind him), and one who starts to run half a second before it has at least 4 of 12 directions that save him.
+
+**To look at first in the game** (what no mock can say): does he glide or stutter when he walks; do the blows hurt where they are seen; does a swing at an arm count; is the caught player held in the hand; do the four bolts come in the right picture; does the music change and stop.
+
+**Guesses of mine that are his to change:** health, damage (all blows times 2.0), 90 and 240 blows for the eye, 4 hearts for the head.
+
+**Not built, only noted:** the summon of the Demiurge; the new look of the sword.
+
+**How to look at it without the game:** a test run writes a fight tick by tick, `tools/humbaba/living/replay.py` draws it from the game files. It found what numbers did not: body 3 repeating one move seventeen times, a player under him flung out to the blade, walking through his own post.

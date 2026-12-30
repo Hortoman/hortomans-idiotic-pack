@@ -87,7 +87,7 @@ for n, s in src.items():
             name = part.strip().split(" as ")[0].strip()
             if not name: continue
             imported[target].add(name)
-            if name not in exports[target]: bad(f"{n} imports {name} which {target} does not export")
+            if name not in exports[target] and not re.search(rf"(?m)^export (?:const|let) .*[, ]{name}\s*=|^export \{{[^}}]*\b{name}\b", src[target]): bad(f"{n} imports {name} which {target} does not export")
             if len(re.findall(r"\b%s\b" % re.escape(part.strip().split(" as ")[-1]), s)) < 2:
                 print(f"info: {n} imports {name} but never uses it")
 print("info: exports nobody imports (dead-code candidates):",

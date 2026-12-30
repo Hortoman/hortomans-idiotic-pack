@@ -54,7 +54,7 @@ for (const k of ["all", "one", "herd"]) {
 }
 
 const SEVEN_AT = JSON.parse(readFileSync("./scripts/herds.js", "utf8").match(/SPOTS = (\[\[.*?\]\])/)[1]), mixed = X.stepsOf("herd")[2], heads = mixed.at.flatMap((q, i) => (mixed.ids[i] === "qol:far_herd" ? SEVEN_AT.map(([a, b]) => ({ x: q.x + a, z: q.z + b })) : [q]));
-ok(heads.length === 33 && heads.every((s) => s.x > B.pen.x0 + 1 && s.x < B.pen.x1 && s.z > B.pen.z0 && s.z < B.z1 - 1) && heads.every((a, i) => heads.every((b, j) => i === j || Math.hypot(a.x - b.x, a.z - b.z) > 2)), "herd: 5 real ones and 4 groups of seven, all inside the pen and two blocks apart");
+ok(heads.length === 33 && heads.every((s) => at(s.x, F + 1, s.z) === "air" && at(s.x, F + 2, s.z) === "air" && at(s.x, F, s.z) !== "air" && s.x > B.pen.x0 + 1 && s.x < B.pen.x1 && s.z > B.pen.z0 && s.z < B.z1 - 1) && heads.every((a, i) => heads.every((b, j) => i === j || Math.hypot(a.x - b.x, a.z - b.z) > 2)), "herd: 5 real ones and 4 groups of seven, all inside the pen, on its floor, in free air and two blocks apart");
 
 // a whole run
 const w = new World(); w.id = "qol:zoo"; w.runCommand = () => ({}); globalThis.__dim = w; world.getDimension = () => w;

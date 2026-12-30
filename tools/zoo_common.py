@@ -2,10 +2,20 @@
 import json, os, subprocess
 BP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "QoL_BP")
 
+def lands(R, step):
+    """What the script itself makes of the lands round the island, every `step` blocks up to R: Mars (height, top block), the Nether's cut and scree."""
+    probe = os.path.join(BP, "tests", "zz_zoo_lands.mjs")
+    open(probe, "w").write('const G = await import("./scripts/marsgeo.js"), T = await import("./scripts/zoo_terrain.js"), I = await import("./scripts/zoo_island.js"); const R = %d, S = %d, mars = [], nether = [];'
+      'for (let z = -R; z < 0; z += S) for (let x = 0; x < R; x += S) { const h = I.marsAt(x, z), s = Math.max(Math.abs(I.marsAt(x + 1, z) - h), Math.abs(I.marsAt(x, z + 1) - h)), mx = (((I.MARS_AT.x + x) %% G.W) + G.W) %% G.W + 0.5, g = G.ground(mx, I.MARS_AT.z + z + 0.5, s); mars.push([h, g.surf || G.strata(g.rock, mx, h - I.MARS_DY, I.MARS_AT.z + z + 0.5)]); }'
+      'for (let z = 0; z < R; z += S) for (let x = -R; x < 0; x += S) { const a = T.apron(x, z); nether.push([Math.max(T.netherTop(x, z), a ? a.h : -99), a && a.h >= T.netherTop(x, z) ? (a.way ? 2 : 1) : 0]); } console.log("@@" + JSON.stringify({ mars, nether }));\n' % (R, step))
+    try: out = subprocess.run(["sh", "tests/run_tests.sh", "zz_zoo_lands.mjs"], cwd=BP, capture_output=True, text=True, check=True).stdout
+    finally: os.remove(probe)
+    return json.loads(next(l for l in out.splitlines() if l.startswith("@@"))[2:])
+
 def dump():
-    probe = os.path.join(BP, "tests", "zz_zoo_dump.mjs")
+    probe = os.path.join(BP, "tests", f"zz_zoo_dump{os.getpid()}.mjs")
     open(probe, "w").write('const Z = await import("./scripts/zoo.js"), L = await import("./scripts/zoo_land.js"), I = await import("./scripts/zoo_island.js"); const p = Z.plan(); console.log("@@" + JSON.stringify({ p, ops: Z.design(p), land: L.land(p), plots: I.PLOTS, gates: I.GATES }));\n')
-    try: out = subprocess.run(["sh", "tests/run_tests.sh", "zz_zoo_dump.mjs"], cwd=BP, capture_output=True, text=True, check=True).stdout
+    try: out = subprocess.run(["sh", "tests/run_tests.sh", os.path.basename(probe)], cwd=BP, capture_output=True, text=True, check=True).stdout
     finally: os.remove(probe)
     return json.loads(next(l for l in out.splitlines() if l.startswith("@@"))[2:])
 
@@ -35,3 +45,5 @@ COLORS.update({"deepslate_tiles": (54, 54, 60), "deepslate_tile_stairs": (54, 54
   "yellow_stained_glass": (235, 205, 50), "orange_stained_glass": (225, 130, 35), "blue_stained_glass": (55, 75, 180), "light_blue_stained_glass": (90, 165, 220), "wall_sign": (130, 98, 58), "stone_button": (100, 100, 100),
   "ladder": (150, 115, 60), "red_nether_brick": (90, 20, 20), "netherrack": (110, 50, 50), "dripstone_block": (135, 108, 92), "cobbled_deepslate": (80, 80, 84), "brain_coral_block": (210, 100, 160), "brown_mushroom_block": (150, 112, 84),
   "dirt": (134, 96, 67), "furnace": (100, 100, 100), "blast_furnace": (90, 90, 95), "smoker": (100, 85, 65), "anvil": (60, 60, 60), "grindstone": (130, 130, 130), "brewing_stand": (170, 150, 80), "loom": (160, 130, 90), "ender_chest": (30, 60, 60), "quartz_pillar": (232, 228, 218), "azalea_leaves_flowered": (90, 130, 70), "mangrove_log": (100, 55, 40)})
+
+COLORS.update({"red_wool": (161, 39, 35), "white_wool": (233, 236, 236), "yellow_wool": (248, 198, 40), "lime_wool": (112, 185, 26), "blue_wool": (53, 57, 157), "red_carpet": (161, 39, 35)})
