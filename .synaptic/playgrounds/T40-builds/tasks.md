@@ -9,7 +9,8 @@ His order (2026-12-30): check all generated structures (museum, zoo island, mart
 - [ ] T40.4b The whole tower from world generation: test on the official server, [how](../../knowledge/game/babel.md)
 - [x] T40.5 Babel's town, 2.73.0 (`tests/babel_test.mjs`): ruined, follows the land, lanes, clustered houses, dry canals and fields, thinning out (his answer)
 - [x] T40.6 The martian temple, 2.75.0 (proofs in `mars_tomb.py`, `tests/mars_test.mjs`): [mars](../../knowledge/game/mars.md)
-- Mars towns, his answer 2026-12-30: alien settlers, lived in; domes half dug in, lights, farms; the same aliens as in the temple.
+- [x] T40.8 Landing, town and temple on one line, 2.76.0 (his order 2026-12-30; proofs in `mars_tomb.py`): [mars](../../knowledge/game/mars.md)
+- Mars towns (the one at the landing is done; the other four kinds can take its domes and greenhouses), his answer 2026-12-30: alien settlers, lived in; domes half dug in, lights, farms; the same aliens as in the temple.
 - [ ] T40.7 Then Mars houses, anthill, zoo island, museum: look, ask, build, one at a time
 
 ## Technique (sources read 2026-12-30)

@@ -1,5 +1,5 @@
 ---
-description: "Mars today: one flat map that wraps, the temple of the black pharaoh, travel, and what he wants next"
+description: "Mars today: one flat map that wraps, the landing town and the temple of the black pharaoh, travel, and what he wants next"
 type: knowledge
 status: active
 updated: "2026-12-30"
@@ -23,17 +23,21 @@ tags: [game, mars]
 
 - **Fauna:** none. The Harpooner and Sailrunner of 2.45.0 were removed in 2.47.0: "they were a failure" (his words, 2026-12-28).
 
-## The temple of the black pharaoh (2.75.0, T40; before: the Tomb of the Iron Pharaoh)
+## The landing, the town and the temple (2.76.0, T40; 2.75.0 had the temple in the north wall, before that the Tomb of the Iron Pharaoh)
 
-**His answers (2026-12-30):** the black pharaoh built it for Nyarlathotep, the aliens moved in later; carved out of the living cliff; a descent with tricks, one real way down; "improve temple" for the boss room (my reading: a vast hall at the bottom); "Fix the outer staircase too as its too ugly" (I took it as the stairs beside the front: now a gorge).
+**His orders:** 2026-12-30, first: the black pharaoh built it for Nyarlathotep, the aliens moved in later; carved out of the living cliff; a descent with tricks. Then: "Redo the temple interior so the layout can make it work, also the exterior layout to make more sense": symmetrical sphinxes, an alien town at the landing, the temple on the other side of the canyon "so the bridge actually gets used", pyramids with the sphinxes and the town. "I liked the old sphynx design though. But the black pyrammid in the distance looks very cool": the sphinx is the first temple's, block for block; keep both.
 
-- **Files:** `mars_tomb.py` makes every block on the game's own ground (it runs `marsgeo.js` in node) and proves the walks; run by `babel_gen.py`. One structure per chunk, `structures/qol/tomb_<x>_<z>`; `mars.js` places it when that chunk's ground is laid. `mars_complex.js` the loot and places, `mars_tomb_data.js` generated. Pictures: `python3 tools/tomb_view.py OUTDIR`.
-- **Cut, not built:** what is cut away is air, so the layers of the rock run on over columns and statues. Only trim, floors and what the aliens brought are blocks.
-- **Proofs:** from the pad every chest and place is walked to; with the gravel in the descending corridor left alone the hall at the bottom is not reached; a cell is shut but for its gravel, and leads home.
-- **For the fight (T36):** the hall's floor is y 8, middle 18, -2 from the pad, `DAIS` in the data; free for 11 blocks round, 11 high under the point of the hanging pyramid. The armor stand is not there yet.
+- **One line, dx 0 from north to south** (all in `mars_tomb.py`, numbers at its top): town, steps, bridge at y 57, court, front at dz 118, hall, false tombs y 45, scales, gallery up, coffin y 84 (dz 164..208) under the great pyramid, hole, sealed gate at dz 212, y 62.
+- **Behind the gate:** the hell of [T41](../../playgrounds/T41-hell/tasks.md); solid rock from there south. The export `HELL` is the place before the gate. The summoning stand comes there, not in the temple (his answer).
+- **Going up inside** (my choice): from y 45 no room was left to go lower and still look down into hell from above; the coffin under the pyramid gives the pyramid a reason.
+- **Files:** `mars_tomb.py` makes every block on the game's own ground (it runs `marsgeo.js` in node) and proves the walks; run by `babel_gen.py`. One structure per chunk, `structures/qol/tomb_<x>_<z>`; `mars.js` places it when that chunk's ground is laid. `mars_complex.js` loot and places, `mars_tomb_data.js` generated. Pictures: `python3 tools/tomb_view.py OUTDIR`. Parts drawn for the first temple keep their old numbers inside `with old():`.
+- **Cut, not built:** what is cut away is air, so the layers of the rock run on over columns and statues.
+- **Proofs:** from the pad every chest, place and doormat is walked to; with the gravel left alone the coffin is not reached; a cell is shut but for its gravel and leads home; the court is the same on both sides.
+- **The town's houses** are ordinary ones for the game: `HOME` in `mars_towns.js`, `housesNear` for all towns together. The other towns still have the old look.
+- **Seen from the landing:** the far side is beyond the chunks the game keeps, so `vista()` in `mars.js` holds 10 x 10 chunks with a ticking area until they are built once.
+- **Old worlds:** "Rebuild temple & town" forgets today's chunks and those of the first temple (`wiped()`); every such chunk is emptied before its ground is laid.
 - **The clue:** observers are the carved faces; they look at the real way.
-- Land built before keeps the old Tomb; "Rebuild the temple" forgets its 47 chunks.
-- If `marsgeo.js` changes, run `babel_gen.py` again; `marsgeo_test` tells when the gorge no longer begins at the surface.
+- If `marsgeo.js` changes, run `babel_gen.py` again; `marsgeo_test` tells when the ground no longer fits.
 
 ## Travel
 

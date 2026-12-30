@@ -1,7 +1,7 @@
 // THE TEMPLE OF THE BLACK PHARAOH on Mars (T40.6): what the game side needs of it. The build itself is made by ../mars_tomb.py: one structure per chunk, which mars.js places when the
 // ground of that chunk is there. Cells are dx, dz from the landing pad; y as in the world.
-import { CORNER, PIECES, CHESTS, SPAWNS, SITES as PLACES, CELL as START, LEDGE, DAIS } from "./mars_tomb_data.js";
-export { LEDGE, DAIS, PLACES };
+import { CORNER, PIECES, CHESTS, SPAWNS, SITES as PLACES, CELL as START, LEDGE, HELL, GROUND } from "./mars_tomb_data.js";
+export { LEDGE, HELL, GROUND, PLACES };
 export const CELL = { dx: START[0], y: START[1], dz: START[2] };             // where the abducted wake up
 export const chests = CHESTS.map(([dx, y, dz, loot]) => ({ dx, y, dz, loot }));
 export const spawns = SPAWNS.map(([id, dx, y, dz]) => ({ id, dx, y, dz }));
@@ -12,6 +12,16 @@ export function pieceAt(cx, cz, pad) {
   return p && { id: p.id, x: cx * 16, y: p.y, z: cz * 16 };
 }
 export const chunksOf = (pad) => PIECES.map(([i, j]) => [(pad.x + CORNER[0]) / 16 + i, (pad.z + CORNER[1]) / 16 + j]);
+
+// 2.76.0: the first temple stood in the north wall; everything it ever touched is wiped before the ground is laid here
+const OLD = [-5, 4, -6, 8];   // chunks round the pad's own: from x, to x, from z, to z
+export function wiped(pad) {
+  const px = pad.x >> 4, pz = pad.z >> 4, out = new Map(chunksOf(pad).map((c) => [c.join(), c]));
+  for (let i = OLD[0]; i <= OLD[1]; i++) for (let j = OLD[2]; j <= OLD[3]; j++) out.set([px + i, pz + j].join(), [px + i, pz + j]);
+  return [...out.values()];
+}
+// what one sees across the canyon from the landing: 10 x 10 chunks, the most one ticking area may hold
+export const VISTA = { x: -80, z: 63, chunks: 10 };
 
 // ---- what goes into the chests: [item, amount] per slot
 export const LOOT = {

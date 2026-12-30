@@ -48,7 +48,7 @@ export function disturbed(e, tick) {
 // shut unless somebody is at it
 export function doorTick(dim, player) {
   const p = player.location;
-  for (const t of T.townsNear(p.x, p.z, 60)) for (const h of T.build(t).houses) {
+  for (const h of T.housesNear(p.x, p.z, 60)) {
     const d = h.door; if (Math.abs(d.x - p.x) > 40 || Math.abs(d.z - p.z) > 40) continue;
     const b = dim.getBlock(d); if (!b || b.typeId !== "minecraft:iron_trapdoor") continue;
     const near = dim.getEntities({ location: { x: d.x + 0.5, y: d.y, z: d.z + 0.5 }, maxDistance: DOOR_NEAR }).some((e) => e.typeId === "minecraft:player" || e.typeId.startsWith("qol:alien_"));

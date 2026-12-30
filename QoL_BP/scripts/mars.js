@@ -14,7 +14,7 @@ import * as C from "./mars_complex.js";
 import * as T from "./mars_towns.js";
 
 export const MARS_ID = "qol:mars", FOG_ID = "qol:mars_fog", BUILT_KEY = "qol:mars3_", HOME_KEY = "qol:mars_home", ON_KEY = "qol:on_mars";
-export const RADIUS = 5, CMDS_PER_TICK = 200, HOVER_LIMIT = 1200, SEAM_NEAR = 200, SEAM_AREA = "qolmarsseam";
+export const RADIUS = 5, CMDS_PER_TICK = 200, HOVER_LIMIT = 1200, SEAM_NEAR = 200, SEAM_AREA = "qolmarsseam", VISTA_AREA = "qolmarsvista";
 export const PAD = { x: Math.floor(G.LANDING.x), z: Math.floor(G.LANDING.z) };
 
 export function marsDim() {
@@ -40,7 +40,7 @@ export function saveBuilt() { for (const k of changed) { try { world.setDynamicP
 
 // ---- the builder: one chunk at a time, CMDS_PER_TICK commands per tick
 let queue = [], job;
-export function plan(spots) {   // chunks wanted around the given positions [{x, z, r}], nearest first
+export function plan(spots, far = []) {   // chunks wanted around the given positions [{x, z, r}], nearest first; far = chunks for afterwards
   const want = new Map();
   for (const s of spots) {
     const cx = Math.floor(s.x / 16), cz = Math.floor(s.z / 16);
@@ -49,6 +49,7 @@ export function plan(spots) {   // chunks wanted around the given positions [{x,
       if (G.inMap(x * 16 + 8, z * 16 + 8) && !isBuilt(x, z) && !(want.get(k)?.d <= d)) want.set(k, { cx: x, cz: z, d });
     }
   }
+  for (const [x, z] of far) if (!want.has(x + "," + z) && !isBuilt(x, z)) want.set(x + "," + z, { cx: x, cz: z, d: 1e6 });
   queue = [...want.values()].sort((a, b) => a.d - b.d);
   return queue.length;
 }
@@ -62,7 +63,8 @@ export function buildTick(dim) {
     const [q] = queue.splice(i, 1);
     const c = G.chunkBoxes(q.cx, q.cz, (a, b) => T.boxesFor(a, b));
     if (!c) return;
-    job = { cx: q.cx, cz: q.cz, boxes: c.boxes, at: 0, failed: 0 };
+    const [x, z] = [q.cx * 16, q.cz * 16], wipe = C.wiped(PAD).some(([a, b]) => a === q.cx && b === q.cz) ? [[1, 100], [101, 210]].map(([a, b]) => [x, a, z, x + 15, b, z + 15, "air"]) : [];
+    job = { cx: q.cx, cz: q.cz, boxes: [...wipe, ...c.boxes], at: 0, failed: 0 };
   }
   for (let k = 0; k < CMDS_PER_TICK && job.at < job.boxes.length; k++, job.at++) {
     try { dim.runCommand(command(job.boxes[job.at])); } catch (e) { job.failed++; warnOnce("mars-fill", e); }
@@ -127,7 +129,7 @@ export function marsEnter(player, home, cell, spot) {
   const went = cell
     ? goTo(player, dim, PAD.x + C.CELL.dx + 0.5, PAD.z + C.CELL.dz + 0.5, 180, "§8§oYou wake up in a cell. One of the bars feels loose.", C.CELL.y + 0.2)
     : spot ? goTo(player, dim, spot.x, spot.z, undefined, "§c§lMARS.§r §7Back where you left off.", spot.y)
-    : goTo(player, dim, PAD.x + 0.5, PAD.z + 0.5, 0, "§c§lMARS.§r §7The canyon is south of you. To get home: coltan in a furnace, then a §bMartian Beacon§7 (8 tantalum round 1 redstone).");
+    : goTo(player, dim, PAD.x + 0.5, PAD.z + 0.5, 0, "§c§lMARS.§r §7Walk south between the sphinxes: steps, the bridge, the temple. To get home: coltan in a furnace, then a §bMartian Beacon§7 (8 tantalum round 1 redstone).");
   if (!went) return false;
   try { player.setDynamicProperty(ON_KEY, true); } catch {}
   run(player, `fog @s push ${FOG_ID} qol_mars`);
@@ -136,12 +138,12 @@ export function marsEnter(player, home, cell, spot) {
 // Sights (menu): [title, latitude, longitude]
 export const SPOTS = { olympus: ["Olympus Mons", 17.2, 226.2], canyon: ["The canyon floor", -10.5, 287], hellas: ["Hellas basin", -42, 70], pole: ["The north pole", 85, 280] };
 // Test jumps inside the temple: [title, key of its place in mars_tomb_data.js]
-export const SITES = { stairs: ["The way down", "stairs"], hall: ["The great hall", "hall"], cell: ["The aliens' cells", "cell"], pharaoh: ["The hall at the bottom", "deep"], mines: ["The mines", "mines"] };
+export const SITES = { stairs: ["The balcony over the canyon", "stairs"], court: ["The court of the temple", "court"], hall: ["The great hall", "hall"], cell: ["The aliens' cells", "cell"], pharaoh: ["The hall of the coffin", "coffin"], gate: ["The gate under the coffin", "gate"], mines: ["The mines", "mines"] };
 /** Cheats > Mars > "Rebuild the temple": its chunks are forgotten, so the ground and today's temple are laid again as somebody comes near. */
 export function rebuildTemple(player) {
   const dim = marsDim();
   if (!dim || player.dimension.id !== MARS_ID) { say(player, "§7Go to Mars first."); return false; }
-  for (const [cx, cz] of C.chunksOf(PAD)) { region(cx, cz)[(cz & 31) * 32 + (cx & 31)] = "0"; changed.add(keyOf(cx, cz)); }
+  for (const [cx, cz] of C.wiped(PAD)) { region(cx, cz)[(cz & 31) * 32 + (cx & 31)] = "0"; changed.add(keyOf(cx, cz)); }
   saveBuilt();
   return goTo(player, dim, PAD.x + 0.5, PAD.z + 0.5, 0, "§7The temple rises again. Go towards it: it is built as you come near.");
 }
@@ -197,6 +199,20 @@ function seamArea(dim, players) {
   if (want) { try { dim.runCommand(`tickingarea add circle ${want} 4 ${SEAM_AREA}`); } catch (e) { warnOnce("mars-seam", e); } }
   seam = want;
 }
+// 2.76.0: from the landing one looks across the canyon at the temple, farther than the game keeps loaded: held by a ticking area until it is built once
+let vistaOn;   // undefined = unknown after a restart
+const farSide = () => { const out = [], x = (PAD.x + C.VISTA.x) >> 4, z = (PAD.z + C.VISTA.z) >> 4; for (let i = 0; i < C.VISTA.chunks; i++) for (let j = 0; j < C.VISTA.chunks; j++) out.push([x + i, z + j]); return out; };
+export function vista(dim, players) {
+  const near = players.some((p) => { const l = hover.get(p.id) ?? p.location; return Math.abs(l.x - PAD.x) < 130 && l.z - PAD.z > -90 && l.z - PAD.z < 130; });
+  const todo = near ? farSide().filter(([x, z]) => !isBuilt(x, z)) : [], want = todo.length > 0;
+  if (want !== vistaOn) {
+    if (vistaOn !== false) { try { dim.runCommand(`tickingarea remove ${VISTA_AREA}`); } catch {} }
+    const x = PAD.x + C.VISTA.x, z = PAD.z + C.VISTA.z, w = C.VISTA.chunks * 16 - 1;
+    if (want) { try { dim.runCommand(`tickingarea add ${x} 0 ${z} ${x + w} 0 ${z + w} ${VISTA_AREA}`); } catch (e) { warnOnce("mars-vista", e); } }
+    vistaOn = want;
+  }
+  return todo;
+}
 const otherSide = (l) => (l.x - G.X0 < SEAM_NEAR ? l.x + G.W : l.x - G.X0 > G.W - SEAM_NEAR ? l.x - G.W : undefined);
 export function overSeam(p, dim) {
   const l = p.location, x = G.wrapX(l.x);
@@ -222,11 +238,11 @@ function marsPlayer(p, dim, tick) {
 export function marsTick(tick) {
   const players = world.getAllPlayers(), there = players.filter((p) => p.dimension.id === MARS_ID);
   if (tick % 20 === 0) for (const p of players) { try { if (p.dimension.id !== MARS_ID && p.getDynamicProperty(ON_KEY) === true) leftMars(p); } catch {} }
-  if (!there.length) { if (tick % 100 === 0) { saveBuilt(); if (seam) { const d = marsDim(); if (d) seamArea(d, []); } } return; }
+  if (!there.length) { if (tick % 100 === 0) { saveBuilt(); const d = seam || vistaOn ? marsDim() : undefined; if (d) { seamArea(d, []); vista(d, []); } } return; }
   const dim = marsDim(); if (!dim) return;
   for (const p of there) { try { marsPlayer(p, dim, tick); } catch (e) { warnOnce("mars-player", e); } }
   if (tick % 10 === 0) plan(there.flatMap((p) => { const h = hover.get(p.id), l = p.location; if (h) return [{ x: h.x, z: h.z, r: 1 }, { x: h.x, z: h.z, r: RADIUS }];
-    const o = otherSide(l); return o === undefined ? [{ x: l.x, z: l.z, r: RADIUS }] : [{ x: l.x, z: l.z, r: RADIUS }, { x: o, z: l.z, r: RADIUS }]; }));
+    const o = otherSide(l); return o === undefined ? [{ x: l.x, z: l.z, r: RADIUS }] : [{ x: l.x, z: l.z, r: RADIUS }, { x: o, z: l.z, r: RADIUS }]; }), vista(dim, there));
   if (tick % 20 === 0) seamArea(dim, there);
   try { buildTick(dim); } catch (e) { warnOnce("mars-build", e); }
   if (tick % 100 === 0) saveBuilt();
@@ -241,4 +257,4 @@ export function initMars() {
   });
 }
 // test hook: forget everything in memory (the saved world properties stay)
-export function marsReset() { seam = undefined; regions.clear(); changed.clear(); queue = []; job = undefined; hover.clear(); }
+export function marsReset() { seam = undefined; vistaOn = undefined; regions.clear(); changed.clear(); queue = []; job = undefined; hover.clear(); }
