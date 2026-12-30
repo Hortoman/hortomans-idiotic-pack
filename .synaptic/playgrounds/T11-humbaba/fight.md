@@ -109,6 +109,17 @@
 - 70 of 70 test files. In one of six other seeds one player type saw the same move four times running (limit three): chance, left alone.
 - Seen: the eye that falls is golden, its item (2.88.0) is violet. Ask him together with the next questions.
 
+## His word on the second look (2026-12-30, 19:22): RELEASED as 2.90.0
+
+"The eye must match Humbaba's … only that it's consistent." The flesh shall dissolve right during a bolt; then he looks **desperate and pleading** instead of shocked while the skeleton crumbles to dust; sword and eye fall when each has nothing supporting it, "and not float like Wile E. Coyote". "I feel it can be implemented and tested for now as stable, unless I forget anything." That is his signal.
+
+- **One eye:** golden with a slit, in the skull, on the ground, as item and in the hilt of the sword (`iris` in make_icons.py and design/held.py). The violet stays for the energy in the blade.
+- **The fifth bolt** (six in all) comes half a second after the killing blow and takes the flesh in under a second. It pushes back who stands under him.
+- **Pleading:** he sinks on his haunches, open hand out, bows and looks up, head on one side, trembling, whimpering. He goes on with it until there is nothing left of him.
+- **Dust, in an order in which nothing hangs in the air:** begging hand, sword hand (the sword falls), arms, skull (the eye falls), trunk from above down, feet.
+- Killing blow to last bolt: 8.5 s.
+- **Test in the game: T3.112.** The branch `hold/humbaba-fight` is merged; work goes on on main.
+
 ## State (2026-12-30, second round done): the whole fight is built and HELD
 
 **Where:** the branch `hold/humbaba-fight` holds the pack with the fight in it (up to date with 2.83.0). Tools, moves and notes are on main. **No new version before his word.** To release: merge that branch into main, then the release steps.
