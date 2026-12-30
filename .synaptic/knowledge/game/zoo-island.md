@@ -47,3 +47,7 @@ New for it: a river in the north-west (`RIVER`), from a spring near the edge to 
 `zoo_outdoors.js`, called from `grounds()`: `stands`, `track`, `ruins`, `crags`, `residence`. His rule: "you only need a single set of stands for the race track and arena as they are concentrical". Lanes, court, posts, gaps and heights did not move; `tests/zoo_mars_test.mjs` holds them. Look: `python3 tools/amenity_view.py OUTDIR`. Left plain on purpose: the performance hall (it measures) and the kangaroo's pouch. Free: eight plots, safari room 8.
 
 Look: `python3 tools/zoo_island_view.py OUTDIR` (pictures), `python3 tools/zoo_map.py` (the one map, `images/zoo_map.png`, redrawn 2026-12-30: whole dimension, cut, every floor, sewer, safari; gold numbers are dioramas. The Overworld and End on it are only sketched, they are copies of his world). Unknown until he plays: how long building takes on his phone.
+
+## The court, with bosses (2026-12-30, held with T11)
+
+Humbaba and five of the game's own (`GUESTS`) can be picked at the arena post. Animals now look for a family **or a tag** of the same name (`make_arena.py`), because the game's own creatures cannot get a family. Details: [fight](../../playgrounds/T11-humbaba/fight.md).

@@ -45,10 +45,13 @@ def cube(x0, y0, z0, x1, y1, z1, c, seed=1):
     for ax, side in ((0, 0), (0, 1), (1, 1), (2, 0), (2, 1)):
         u, v = [(2, 1), (0, 2), (0, 1)][ax]; q = Quad(); o = A.copy(); o[ax] += S_[ax] * side; eu, ev, n = np.zeros(3), np.zeros(3), np.zeros(3); eu[u], ev[v], n[ax] = S_[u], S_[v], 1 if side else -1; t = g.uniform(.82, 1.12, (max(2, int(S_[v] * K * 8)), max(2, int(S_[u] * K * 8)), 1)) * np.array(c, float); q.o, q.eu, q.ev, q.n = o, eu, ev, n; q.tex, q.bone, q.two, q.res, q.f, q.src = t.clip(0, 255).astype(np.uint8), "s", True, 1, None, None; out.append(q)
     return out
+ENT = Path(__file__).resolve().parents[3] / "QoL_BP" / "entities"
+BAR = {n: (lambda c: (c["minecraft:boss"]["name"], c["minecraft:health"]["max"]))(json.load(open(ENT / f"humbaba_phase{n}.json"))["minecraft:entity"]["components"]) for n in "1234"}
 def stone(f, i_):
     r = f["star"]; P = star(r); out = []; W, B, C_ = (104, 84, 66), (54, 48, 58), (206, 196, 170); x, z = P[0]; mid = lambda a, b, y0, y1, c, w=.5, s=1: cube(a - w, y0, b - w, a + w, y1, b + w, c, s)
     out += mid(x, z, 0, 13, W); [out.extend(mid(x + a, z + b, 0, .5, B, .5, 3 + a + 3 * b)) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
-    if r > 8:
+    far = f["ph"] == "0" or f["act"] == "break_free"          # later they would only stand in the picture
+    if r > 8 and far:
         for s in (-1, 1):
             for y, a in enumerate((4, 4, 4, 4, 4, 4, 3, 3, 3, 2)): out += mid(x + s * a, z - 2, y, y + 1, (120, 92, 40) if y == 6 else C_ if y > 7 else B, .5, y)
     for i in range(1, 5):
@@ -56,7 +59,7 @@ def stone(f, i_):
         if f["fires"][i]:
             g = np.random.default_rng(i_ // 2 * 7 + i)
             for _ in range(9): a, b, h, w = *g.uniform(-.28, .28, 2), g.uniform(.5, 1.5), g.uniform(.06, .17); out += cube(x + a - w, .2, z + b - w, x + a + w, h, z + b + w, ((255, 190, 60), (255, 120, 20), (255, 230, 140))[_ % 3], _)
-        if r <= 8: continue
+        if r <= 8 or not far: continue
         k = (r + 3.4) / math.hypot(x, z); a, b = rnd_(x * k), rnd_(z * k); dx, dz = (-math.copysign(1, a), 0) if abs(a) > abs(b) else (0, -math.copysign(1, b)); out += mid(a, b, 0, 3, B, .5, i) + mid(a, b, 3, 4, C_, .5, i)
         for s in (-1, 1): p, q = a + (s if dz else 0), b + (s if dx else 0); out += mid(p, q, 0, 1, B, .25, i) + mid(p, q, 1, 1.45, (90, 200, 205), .18, i)
         cx, cz = a + dx * .55, b + dz * .55; e = lambda w, h, t, c: cube(cx - (w if dz else t), 1.5 - h, cz - (w if dx else t), cx + (w if dz else t), 1.5 + h, cz + (w if dx else t), c, i); out += e(.42, .42, .05, (150, 104, 56)) + e(.33, .33, .07, (96, 70, 44))
@@ -102,6 +105,8 @@ def draw1(job):
     def floor(x, z): return under(x + mid[0], z + mid[2])
     im = Image.fromarray(scene(q, w, yaw=cam[2], pitch=cam[5] if len(cam) > 5 else 14, fog=(170, 90) if f.get("star") else (58, 34), sc=cam[3], W=W_, H=H_, ss=1, at=(0, cam[4], 0), floor=floor, more=more)); d = ImageDraw.Draw(im); fo = ImageFont.truetype("DejaVuSans-Bold.ttf", 17)
     d.text((10, 8), f"Body {SONG.get(ph, ph)}" if ph in "1234" else {"0": "The post and the four gifts" if f["act"] != "wake" else "The eye opens", "dying": "The end", "erased": "The end"}.get(ph, "What is left"), fill=(255, 255, 255), font=fo); d.text((10, H_ - 28), f["act"].replace("_", " ") + ("  (out of breath)" if f["tired"] else "") + ("     you: slowed, poisoned" if f.get("slow") else ""), fill=(235, 220, 190), font=fo)
+    if f.get("hp") is not None and ph in "1234":                                  # the bar over the screen, as minecraft:boss draws it
+        n, mx = BAR[ph]; d.text((W_ / 2 - d.textlength(n, font=fo) / 2, 34), n, fill=(255, 255, 255), font=fo); d.rectangle((W_ / 2 - 130, 58, W_ / 2 + 130, 64), fill=(60, 20, 60)); d.rectangle((W_ / 2 - 130, 58, W_ / 2 - 130 + 260 * max(0, min(1, f["hp"])), 64), fill=(214, 40, 190))
     if f["hit"]: d.rectangle((0, 0, W_ - 1, H_ - 1), outline=(210, 30, 30), width=9)
     if f["bolt"]: im = Image.blend(im, Image.new("RGB", im.size, (255, 255, 255)), f["bolt"])
     im.save(path)
@@ -126,7 +131,7 @@ def main():
             if ph0(f): sc, hy = 2.6, 66
             else: hy = 36 if show else 24
             wide = f.get("star") and f["ph"] == "0" and f["act"] != "wake"; pi = 14
-            if wide: mx, mz, sc, hy, pi = 0, 25, 1.62, 34, 27
+            if wide: mx, mz, sc, hy, pi, ang = 0, 25, 1.62, 34, 27, 52 * SIGN
             if cam is None: cam = [mx, mz, ang, sc, hy, pi]
             else:
                 da = (ang - cam[2] + 540) % 360 - 180; cam = [cam[0] + (mx - cam[0]) * 1.6 / FPS_, cam[1] + (mz - cam[1]) * 1.6 / FPS_, cam[2] + max(-3, min(3, da * .06)) * 10 / FPS_, cam[3] + (sc - cam[3]) * .8 / FPS_, cam[4] + (hy - cam[4]) * 1.2 / FPS_, cam[5] + (pi - cam[5]) * 1.2 / FPS_]
