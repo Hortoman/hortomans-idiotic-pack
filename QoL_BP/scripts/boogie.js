@@ -28,14 +28,23 @@ export function dance(e, to, name = NAMES[Math.floor(Math.random() * NAMES.lengt
   return true;
 }
 
+/** where the dance floor lies: the ground below, at most six blocks down */
+function floorUnder(dim, at) {
+  for (let y = Math.floor(at.y + 0.01), k = 0; k < 7; y--, k++) try { const b = dim.getBlock({ x: at.x, y: y - 1, z: at.z }); if (b && !b.isAir && !b.isLiquid) return y; } catch { break; }
+  return Math.floor(at.y + 0.01);
+}
+
 export function boom(dim, at, thrower) {
   let n = 0;
   for (const e of dim.getEntities({ location: at, maxDistance: R, closest: MOST + 10 })) {
     if (n >= MOST) break;
     try { if (e.id !== thrower?.id && dance(e, thrower && valid(thrower) ? thrower.location : at)) n++; } catch (err) { warnOnce("boogie-one", err); }
   }
-  try { dim.playSound("qol.boogie", at, { volume: 2 }); } catch (err) { warnOnce("boogie-sound", err); }
-  for (let i = 0; i < 12; i++) try { dim.spawnParticle("minecraft:totem_particle", { x: at.x + Math.cos(i * 0.524) * 1.5, y: at.y + 0.6 + (i % 3) * 0.4, z: at.z + Math.sin(i * 0.524) * 1.5 }); } catch {}
+  const near = `${at.x.toFixed(1)} ${at.y.toFixed(1)} ${at.z.toFixed(1)}`;
+  try { dim.runCommand(`execute positioned ${near} run stopsound @a[r=48] qol.boogie`); } catch {}          // a second bomb starts the song over, it does not sing on top of the first
+  try { dim.playSound("qol.boogie", at, { volume: 2.5 }); } catch (err) { warnOnce("boogie-sound", err); }
+  try { dim.spawnParticle("qol:boogie_burst", { x: at.x, y: at.y + 0.6, z: at.z }); } catch (err) { warnOnce("boogie-burst", err); }
+  if (n) try { dim.spawnParticle("qol:boogie_floor", { x: at.x, y: floorUnder(dim, at) + 0.06, z: at.z }); } catch (err) { warnOnce("boogie-floor", err); }
   return n;
 }
 
@@ -44,11 +53,13 @@ export function boogieTick(tick) {
   for (const [id, d] of dancing) {
     if (tick >= d.until || !valid(d.e)) { dancing.delete(id); continue; }
     if (d.clip && d.again && tick >= d.again) { d.again = 0; play(d.e, d.clip, d.name, 2); }
+    const beat = Math.floor((tick - d.from) / BEAT);
+    if (beat !== d.sung && beat % 2 === 0) { d.sung = beat; try { const h = d.e.getHeadLocation(); d.e.dimension.spawnParticle("qol:boogie_note", { x: h.x, y: h.y + 0.6, z: h.z }); } catch {} }
     if (d.man) continue;                                                       // a player keeps his own eyes
     try {
       if (d.clip) { if (tick % 2 === 0) d.e.setRotation({ x: 0, y: d.yaw }); }
       else {
-        const b = Math.floor((tick - d.from) / BEAT);
+        const b = beat;
         if (b !== d.beat) { d.beat = b; d.e.setRotation({ x: b % 2 ? 20 : -20, y: d.yaw + (b % 8 > 3 ? (b % 4) * 90 : b % 2 ? 40 : -40) }); if (d.e.isOnGround) d.e.applyImpulse({ x: 0, y: 0.25, z: 0 }); }
       }
       if (d.e.typeId === "minecraft:creeper" && tick % 5 === 0) d.e.triggerEvent("minecraft:stop_exploding");

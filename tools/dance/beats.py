@@ -1,5 +1,5 @@
-"""The beats of the boogie bomb: three he heard on 2026-12-30, and `boogie`, the three in one that he asked for and the pack plays, made of nothing but sums: no recording, no song, no real voice. All 14.545 s, two rounds of the longest dance.
-    python3 beats.py OUT_FOLDER        boogie.wav, yoinky.wav, skinned.wav, hoedown.wav"""
+"""The beats of the boogie bomb: three he heard on 2026-12-30, `boogie`, the three in one, and `party`, its energetic end made whole, which is what the pack plays, made of nothing but sums: no recording, no song, no real voice. All 14.545 s, two rounds of the longest dance.
+    python3 beats.py OUT_FOLDER        party.wav, boogie.wav, yoinky.wav, skinned.wav, hoedown.wav"""
 import sys, wave
 import numpy as np
 from scipy.signal import butter, sosfilt
@@ -79,7 +79,23 @@ def boogie():
         if bar in (1, 3): m(o + 3.25, voice(.33, [(0, 900), (.35, 2100), (1, 700)], "iau", scream=.4), .5, .2)
         if bar == 7: m(o + 2, voice(.88, [(0, 900), (.1, 1760), (.5, 1500), (.8, 1950), (1, 500)], "iaea", scream=1.0, vib=(11, .06)), .7)
     return m.out()
-BEATS = {"boogie": boogie, "yoinky": yoinky, "skinned": skinned, "hoedown": hoedown}
+def party():
+    """the energetic end of `boogie`, all fourteen seconds of it (his order, 2026-12-30): four chords twice, and the harmony no longer stops: long chords under everything, a second voice over them from the fifth bar"""
+    m = Mix(132); root = (33, 29, 36, 31); ch = [(57, 64, 69, 72, 76), (53, 60, 65, 69, 72), (60, 67, 72, 76, 79), (55, 62, 67, 71, 74)]; line = [[76, 79, 81, 79, 76, 74, 76, 72], [77, 79, 81, 79, 77, 76, 72, 69], [79, 84, 83, 79, 76, 79, 76, 74], [79, 83, 86, 83, 79, 78, 74, 71]]; b = m.b
+    duck = lambda x: x * (1 - .55 * np.exp(-((np.arange(len(x)) / SR) % b) * 9))               # the choir breathes with the kick
+    for bar in range(8):
+        o, r, c = bar * 4, root[bar % 4], ch[bar % 4]; two, last = bar > 3, bar == 7
+        [m(o + p, kick(1.8), .95) for p in (0, 1, 2, 2.75, 3.5)]; [m(o + p, low(note(r), .4, 5), .6) for p in (0, 2, 2.75)]; m(o + 3.5, low(note(r + 12), .2, 6, note(r)), .5); [m(o + p, clap(), .55) for p in (1, 3)]; [m(o + i / 4, hat(i % 4 == 2), .24, .4 * (-1) ** i) for i in range(16)]
+        for i, n in enumerate(c): m(o, duck(voice(4 * b, [(0, note(n) * .97), (.03, note(n)), (1, note(n))], "oaoa" if i % 2 else "aeae", tiny=1.4, vib=(5.5 + i * .3, .012))), .15, .8 * (i - 2) / 2)                    # the harmony, held through the bar
+        [[m(o + p, voice(.24, [(0, note(n + 12) * .96), (.15, note(n + 12)), (1, note(n + 12))], "ei"), .13, .6 * (1 - i)) for i, n in enumerate(c[2:])] for p in ((1.5, 2.5, 3.5) if two else (1.5, 3.5))]
+        [m(o + i * .5, voice(.2, [(0, note(n) * .9), (.2, note(n)), (1, note(n) * .97)], "ia" if i % 2 else "e"), .42, -.15) for i, n in enumerate(line[bar % 4]) if i not in (3, 6)]
+        if two: [m(o + i * .5, voice(.2, [(0, note(n + 4 if n % 12 in (0, 5, 7) else n + 3) * .95), (.2, note(n + 4 if n % 12 in (0, 5, 7) else n + 3)), (1, note(n + 4 if n % 12 in (0, 5, 7) else n + 3) * .98)], "a" if i % 2 else "i"), .26, .35) for i, n in enumerate(line[bar % 4]) if i not in (3, 6)]
+        [m(o + p, boing(note(r + 12)), .3, q) for p, q in ((.5, -.5), (1.5, .5), (3.5, -.3))]; [m(o + p, sploink(f), .38, q) for p, f, q in ((.75, 420, -.6), (1.75, 620, .6), (2.25, 520, -.3), (3.75, 980, -.5))]
+        if bar % 2: m(o + 3.25, voice(.33, [(0, 900), (.35, 2100), (1, 700)], "iau", scream=.4), .42, .2)
+        else: m(o + 2.5, yoink(), .48, .35)
+        if bar in (3, 7): m(o + 1.9, voice(.9, [(0, 880), (.1, 1760), (.5, 1568), (.8, 1976), (1, 880)], "iaea", scream=.95, vib=(11, .05)), .5)
+    return m.out()
+BEATS = {"party": party, "boogie": boogie, "yoinky": yoinky, "skinned": skinned, "hoedown": hoedown}
 def save(path, x):
     with wave.open(path, "wb") as f: f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((x.T * 32000).astype("<i2").tobytes())
 if __name__ == "__main__":

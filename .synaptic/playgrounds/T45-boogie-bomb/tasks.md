@@ -21,14 +21,15 @@ His request of 2026-12-30, tidied:
 - [x] T45.5 The bomb · `scripts/boogie.js`, `items/boogie_bomb.json`, `tests/boogie_test.mjs`
 - [-] T45.6 One vanilla mob on the official server first: its download is not allowed from here, and a server draws nothing anyway. It goes to his test, T3.107
 - [x] T45.7 All other mobs · `guess.py` finds hands, feet and hip alone; `make_dances.py`: 82 mobs, 62 skeletons, 5 MB (about 1 in the download)
-- [x] T45.8 Release · 2.85.0
+- [x] T45.8 Release · 2.85.0, effects and song 2.86.0
 - [ ] T45.9 (him) T3.107: does it work in the game
 
 ## Decided (2026-12-30)
 
 - **No recipe for now:** too strong (his word).
 - **Each mob its own random dance, done twice** (his word; replaces my "everybody the same, five seconds").
-- **Music:** three beats of ours in the spirit of "Alvin the chipmunk is getting skinned alive"; he asked for the three in one: `beats.py`, `boogie`, 132 beats a minute. All dances were set to that pace, so everybody is on the beat whatever he dances.
+- **Music:** three beats of ours in the spirit of "Alvin the chipmunk is getting skinned alive"; he asked for the three in one, then for its end only: `beats.py`, `party`, 132 beats a minute. All dances were set to that pace, so everybody is on the beat whatever he dances.
+- **2.86.0:** he asked for the energetic end of `boogie` as the whole song with the harmony extended (`party` in `beats.py`), and for icon, behaviour and effect to be ready to ship. Effects are mine: `boogie_burst`, `boogie_floor`, `boogie_note`.
 - My choices: 8 blocks, 40 dancers, the thrower does not dance, hits do not stop it.
 
 ## Why there is a clip for each skeleton

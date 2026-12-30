@@ -4,7 +4,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
-| T45 | [ ] | `(him)` Boogie bomb: built, 2.85.0, 82 mobs dance; waits for his test (T3.107) | [tasks](../playgrounds/T45-boogie-bomb/tasks.md) | — | [tool](../../tools/dance/README.md) | 2026-12-30 |
+| T45 | [ ] | `(him)` Boogie bomb: built, 2.86.0, 82 mobs dance; waits for his test (T3.107) | [tasks](../playgrounds/T45-boogie-bomb/tasks.md) | — | [tool](../../tools/dance/README.md) | 2026-12-30 |
 | T43 | [ ] | `(him)` Stand still and the land is made faster: built, 2.83.0; waits for his test | [tasks](../playgrounds/T43-stand-still/tasks.md) | — | [performance](../knowledge/building/performance.md) | 2026-12-30 |
 | T42 | [ ] | `(him)` Mars, better land: underworld and tubes (2.79.0), landforms and towns (2.80.0) built; waits for his test | [tasks](../playgrounds/T42-mars-land/tasks.md) | — | [mars](../knowledge/game/mars.md) | 2026-12-30 |
 | T41 | [ ] | `(him)` The hell under the martian temple: built, 2.77.0; waits for his test | [tasks](../playgrounds/T41-hell/tasks.md) | — | [mars](../knowledge/game/mars.md) | 2026-12-30 |
