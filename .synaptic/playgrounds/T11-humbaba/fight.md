@@ -38,11 +38,20 @@
 **Third round, done, mock-tested, HELD:**
 
 - Strings for bodies 1, 2 and 4: 12 new blows each that begin and end in a stance, not in standing. Openers, links, slam (also late), long reach, letting go.
-- Second gaits: body 4 on three limbs with the sword trailing, body 1 loping on its right arm, body 2 creeping near you and hunting far away. Body 3 has only its one crawl and no strings.
+- Second gaits: body 4 on three limbs with the sword trailing, body 1 loping on its right arm, body 2 creeping near you and hunting far away. Body 3 came in the fourth round.
 - Weight: speed and turning come and go slowly, he goes where he points, legs match his speed, own backward gait. This also removed a real fault: he ran on the spot at the edge of his ground.
 - 66 of 66 test files, 12 of 12 seeded fights clean. Openings 38 to 44 % of the time.
 - Still weak: feet slide about 2 to 3 blocks a second in a fast turn on the spot; body 3 is the least worked on.
 - **To look at first in the game now:** do the legs keep time with the body (`qol:pace`), that is a thing no mock can say.
+
+## Fourth round (2026-12-30, 15:43: "Good direction you can do another round"), HELD
+
+- **Body 3 has its strings:** the same 14 cuts, but the shadow does them with him: jerk, dead stop, loose, on an uneven beat. A slam in three pulls, each a storey higher.
+- **Body 3 has a second way of going:** the stilts climb out of the pool and walk like an insect with him hanging underneath.
+- **Turning on the spot** has a clip of its own in bodies 1, 2 and 4: the planted foot stays where it is.
+- 67 of 67 test files, 12 of 12 seeded fights clean, openings 41 to 45 %.
+- Body 3 is weakest right under him on purpose: his blade is long. Only the backspring, the drop and the spin answer there.
+- Still weak: body 1 and 4 slide 1 to 3 blocks a second in tight running curves.
 
 ## State (2026-12-30, second round done): the whole fight is built and HELD
 

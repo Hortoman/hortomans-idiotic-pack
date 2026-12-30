@@ -7,7 +7,7 @@ joints.json, per move: for every tick the joints in blocks, x to one side, y up,
 import json, shutil, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]; BP, RP = ROOT / "QoL_BP", ROOT / "QoL_RP"
-GAIT = ("walk", "back", "run"); MELT = {"walk": .3, "back": .3, "run": .3, "idle": .2}          # seconds in which one move becomes the next: longest out of the walk, whose hands may be anywhere
+GAIT = ("walk", "back", "run", "turn_r", "turn_l"); MELT = {"turn_r": .2, "turn_l": .2, "walk": .3, "back": .3, "run": .3, "idle": .2}          # seconds in which one move becomes the next: longest out of the walk, whose hands may be anywhere
 def load(p): return json.loads(p.read_text())
 def save(p, d): p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(d, separators=(",", ":")) + "\n")
 def pack(J):
@@ -58,7 +58,7 @@ def pack_boss(B):
             if m.get("road"): x["road"] = [round(-v, 2) for v in m["road"]]
             if m.get("held"): x["held"] = [q[:3] for q in m["held"]]
             if m.get("events"): x["ev"] = [[e["frame"], e["what"]] + ([e["power"]] if e.get("power") else []) for e in m["events"]]
-            for k in ("open", "links", "tells", "frm", "to"):
+            for k in ("open", "links", "tells", "frm", "to", "turns"):
                 if m.get(k): x[k] = m[k]
             if m.get("behind"): x["behind"] = 1
             if m.get("coats"): x["coat"] = [[c["frame"], coats.index(c["coat"])] for c in m["coats"]]

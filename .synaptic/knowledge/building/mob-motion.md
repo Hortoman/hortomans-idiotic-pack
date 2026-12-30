@@ -79,3 +79,8 @@ Put a fault in on purpose and see it caught. Numbers do not replace the eye: loo
 - One hand stays planted while **both legs swing past it, one after the other**. Never more than three on the ground. Trunk forward and low, weight on the knuckles; the free arm trails what it holds.
 - Last body: 1.3 s a cycle, 5.2 blocks/s, sword dragged behind. First body: 1.6 s, 3.9 blocks/s, on the right arm. Hips up and the hand closer in, or thighs and elbows flip over.
 - Tie the clip to the real speed (`anim_time_update` with a property the script sets). A clip at fixed speed slides whenever he starts, stops or turns.
+
+## A thing carried by legs that are not his (Humbaba 3, 2026-12-30)
+
+- Six stilts walk in two sets of three (front and back of one side with the middle of the other), each down for 60 % of the time. They do all the work; the body swings underneath, a beat late, and the head later still.
+- What makes a puppet: the carrier goes first (5 ticks), every blow is **jerk, dead stop, then it breaks loose**, and no two beats are equal (one link 8 ticks of warning, the other 17).
