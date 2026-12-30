@@ -94,6 +94,14 @@ The spring: gathers (0.6 s), rears and trembles (0.6 s, the warning), goes (0.3 
 
 What follows from it (mine): body 2 has both hands free, so mace, flail, stab and reap with the sceptre fall away there and need new blows. In body 4 the braided puppet body (`orphan.py`) falls away: the skull's body is the worm itself. The many-tendril one (`chaos.py`) carries the headless skeleton.
 
+**Second body, rebuilt on his order (2026-12-31, 01:00)** ([whole](../../../tools/nyarlathotep/living/pictures/two.png), [skull](../../../tools/nyarlathotep/living/pictures/two_face.png), [four key poses](../../../tools/nyarlathotep/living/pictures/two_poses.png); `stills2.py`). My choice until he says so:
+- The worm comes out of the torn ribs in a long S (`maw0` to `maw6`) and wears the skull; his own neck stays empty behind it. His backbone rides along on the worm's back, its roots hold the skull from outside.
+- **One eye burns, the other is still his and cold.** That is the state of the takeover, to be read in one look.
+- Both hands are free and hang; the body is a carrier. In a pose, `bite` is where the neck ends (world), `face` where the skull looks.
+- 4060 faces before `slim.py`, 107 bones.
+- **What the poses promise:** it rears over you; it strikes at the floor some four blocks out; it looks behind him, so his back is no longer safe; his hands grab while it bites.
+- **Out of date now:** `moves_of(2)` and `models/game/phase2` still belong to the body with the sceptre. New moves come next, straight as game animations.
+
 **Files:** `tools/nyarlathotep/living/`: `king.py` both bodies (`King(phase=1|2)`), `skull.py` face, `stance.py` pose, hanging and waking arms, `moves.py`, `leech.py` the worm, `slim.py 1|2` (after every change of shape or move), `game.py 1|2` and `leech.py game` (write `models/game/`, read it back: 1.2 of a unit off at worst), `film.py out.mp4 1|2 [moves]`; `chaos.py` and `orphan.py` have their own bench (`slim`, `game`, or names of moves for sheets), `leech.py game [fat]`, `film4.py out.mp4`. The first drawings (`../skull.py`, `../phase1.py`) stay as history.
 
 **Next:** body 3 (between 2 and 4: it carries the skeleton), the change from 3 to 4; his word on the look, then fewer faces; strings in stances `a` and `b`, reach, script. Not tried in the game, not even in a mock fight.

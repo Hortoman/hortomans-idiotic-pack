@@ -41,11 +41,11 @@ def FANG(e):
     """foot, along the way, point, thickness, which bone. Not the same left and right"""
     k = .35 * e; return [("jaw", (1.9, -4.4, -12.6), (2.5, -.6, -13.6), (2.6, 2.6, -13.5), (2.2 + k, 6.0 + k * 3, -12.5), .72), ("jaw", (3.6, -3.2, -8.4), (4.3, -.6, -9.0), (4.4, 1.4, -8.9), (4.1, 3.6 - k * 2, -8.0), .55),
         ("skull", (.75, 2.0, -11.9), (.85, .2, -12.4), (.85, -1.2, -12.3), (.6, -2.8 + k * 2, -11.8), .46), ("skull", (2.7, 2.2, -9.8), (3.0, -1.0, -11.0), (3.0, -3.6, -11.0), (2.5, -6.6 - k * 3, -9.8), .78), ("skull", (3.6, 2.4, -6.2), (3.8, .2, -7.0), (3.8, -1.4, -7.0), (3.5, -3.4 + k, -6.4), .52)]
-def lookabyss(tone=.36, eyes=None):
-    base = None
+def lookabyss(tone=.36, host=False):
+    """host: somebody else looks out of the one eye, and he burns"""
     def look(nm, P, N, e, o):
         if nm == "void":                                                                       # nothing. And very far back in it, something cold
-            X = half(P) - EYE_ + LOOK_ * 2.0; n = X / (np.linalg.norm(X, axis=-1, keepdims=True) + 1e-9); a = np.arccos(np.clip(n @ LOOK_, -1, 1)); g = .13 * np.exp(-(a / .36) ** 1.4) + .62 * np.exp(-(a / .062) ** 2); g = g * (X @ LOOK_ > 2.6); return ramp(COLD, g), 0 * e, 0 * e
+            X = half(P) - EYE_ + LOOK_ * 2.0; n = X / (np.linalg.norm(X, axis=-1, keepdims=True) + 1e-9); a = np.arccos(np.clip(n @ LOOK_, -1, 1)); g = .13 * np.exp(-(a / .36) ** 1.4) + .62 * np.exp(-(a / .062) ** 2); g = g * (X @ LOOK_ > 2.6); c = ramp(COLD, g * (.55 if host else 1)); hot = np.clip(1.5 * np.exp(-(a / .20) ** 2) + .42 * np.exp(-(a / .62) ** 2) + .25 * (fb(P, 1.1, 269, 2) - .5) * np.exp(-(a / .8) ** 2), 0, .84); return np.where((host & (P[..., 0] < 0))[..., None], ramp(FIRE, hot), c), 0 * e, 0 * e
         if nm == "fire": r = fb(P, .5, 271, 2) - .5; return ramp(COLD, .84 + .3 * r - .30 * np.clip(o - .5, 0, 1)), 0 * e, 0 * e
         if nm == "gills": c, h, w = fibre(P[..., 1] * 3.4 + P[..., 2] * 1.7, P[..., 2], P, 9, 0, .40, .1); return mix(c, (20, 2, 6), np.clip(o - .2, 0, .8)), h, 1.6 + 0 * e
         if nm == "gold": c, h, w = gilt(P, .56); m = fb(warpP(P, 1.6, 1, 285), 2.4, 287, 3); k = sm(m, .47, .49)[..., None]; b_, hb, wb = bone(P, tone, (1, .5, .28), e, 0 * o, .2, 5); return b_ * (1 - k) + c * k, h, w
@@ -57,12 +57,12 @@ def lookabyss(tone=.36, eyes=None):
 class Abyss:
     """what king.py asks of a skull"""
     faces = dict(skull=250, jaw=84)
-    def __init__(s, at, R, k, kind=None): s.at, s.R, s.k = np.array(at, float), R, k; s.O = rx(-3); s.jaw = lambda *p: s(*(HINGE + s.O @ (np.array(p, float) - HINGE))); s.hinge = s(*HINGE)
+    def __init__(s, at, R, k, host=False): s.host = host; s.at, s.R, s.k = np.array(at, float), R, k; s.O = rx(-3); s.jaw = lambda *p: s(*(HINGE + s.O @ (np.array(p, float) - HINGE))); s.hinge = s(*HINGE)
     def __call__(s, *p): return s.at + s.R @ (np.array(p, float) * s.k)
     def back(s, P): return (P - s.at) @ s.R / s.k
     def dirv(s, *p): return s.R @ np.array(p, float)
     def build(s, B, open_=0):
-        lk = lookabyss(); J = lambda *p: s.jaw(*p); RJ = s.R @ s.O; k = s.k; F = Abyss.faces; near_black = None
+        lk = lookabyss(host=s.host); J = lambda *p: s.jaw(*p); RJ = s.R @ s.O; k = s.k; F = Abyss.faces; near_black = None
         S = Clay([("bone", upperbone), ("void", void), ("plate", plates), ("gold", lambda P: cap(P, *SEAM))]); V_, T = S.mesh((-11.5, -6, -18), (11.5, 30, 27), .85, int(F["skull"] * 1.62), twin=True); S.dress(B, "skull", V_, T, s, s.R, k, lk, 6.2)
         S = Clay([("bone", underjaw), ("skin", throat)]); V_, T = S.mesh((-8.5, -16.5, -19), (8.5, 9, 12), .75, int(F["jaw"] * 1.7), twin=True); S.dress(B, "jaw", V_, T, J, RJ, k, lk, 6.2)
         for e in (-1, 1):
@@ -72,6 +72,10 @@ class Abyss:
             R = [(along(tab, t), g.uniform(1.0, 2.5) * (1 - .3 * abs(t)), g.uniform(.30, .44), g.uniform(-.25, .25)) for t in np.linspace(-.94, .94, 27)]; S = Clay([("tooth", lambda P, R=R, sg=sg: needles(P, R, sg))]); ts = np.linspace(-.97, .97, 7); m = len(ts); Vs = np.array([along(tab, t) + V(0, y, .05) for y in (-.35 * sg, 2.9 * sg) for t in ts]); nv = {}
             for i in range(2 * m): a = along(tab, min(.97, ts[i % m] + .06)) - along(tab, max(-.97, ts[i % m] - .06)); n = np.array((-a[2], 0, a[0])); n = n if n @ (Vs[i] - V(0, Vs[i][1], -5)) > 0 else -n; nv[i] = nrm_(n)
             tl = lambda nm, P, N, e, o: ((lambda l: mix(ramp(hx("150e0c", "46362a", "857660", "bcb096", "e6dfc8"), .55 + .5 * l - .6 * o + .3 * e), (60, 20, 20), sm(o, .4, .8) * .6))(fb(P * (1, .16, 1), .45, 281, 2) - .5), 0 * e, 1.5 + 0 * e); S.dress(B, b, Vs, [[i, i + 1, i + 1 + m, i + m] for i in range(m - 1)], pl, rot, k, tl, 6.5, .9, 2.2, hole=True, two=True, NV=nv)
+        if s.host:                                                                                # and it holds on to him with its roots
+            up_ = lambda *p: onto(upperbone, p, .35); lo_ = lambda *p: onto(underjaw, p, .30)
+            for b, m, L, w in (("skull", s, [V(-3, -1.5, 5), up_(-5.4, 4, 5.4), up_(-7.6, 9, 2), up_(-7.4, 13.4, -1.6), up_(-7.2, 12.8, -5.6), V(-4.8, 11.8, -7.4)], 2.3), ("skull", s, [V(-1.5, 0, 6), up_(-5, 9, 8), up_(-5, 16, 7), up_(-3.4, 21, 3), up_(-1.2, 21, -4), up_(.8, 17.6, -8.4)], 2.0), ("skull", s, [V(3, -1.5, 5), up_(5.2, 4.6, 5.6), up_(7.4, 9.4, 1.4), up_(7.2, 8.4, -5)], 1.7), ("jaw", J, [V(-3.4, 1.6, 4), lo_(-6.8, -1.6, 1), lo_(-6.0, -5.6, -5), lo_(-4.0, -8.0, -10), lo_(-1.6, -9.6, -13.6)], 1.8), ("jaw", J, [V(3.4, 1.6, 4), lo_(6.8, -2.4, 1.4), lo_(6.2, -4.4, -4)], 1.5)):
+                n = len(L); B.loft(b, [m(*p) for p in L], np.linspace(w, .25, n) * k, hosepaint(.38, .9), None, 5, s.dirv(0, 0, -1), smooth=n + 1, solid=False)
         for c, h in ((s(0, 13, 0), (4.4, 5, 7)), (s(0, 8, -8), (2.4, 3.4, 4))): B.occ.append(("skull", s.R, c, -np.array(h) * k * .8, np.array(h) * k * .8))
         return s
 def along(tab, t): Q = np.array(tab, float); Q = np.concatenate((Q[:0:-1] * (-1, 1, 1), Q)); a = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]; return np.array([np.interp((t * .5 + .5) * a[-1], a, Q[:, i]) for i in range(3)])
