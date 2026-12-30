@@ -57,6 +57,17 @@
 
 **The tongue** (his answer, 2026-12-30): goes limp when the **neck** splits; the four-way mouth still has two living tongues.
 
+## The twins: three designs of the last phase (2026-12-31)
+
+- **Body round four: accepted** ("Yes but"). His words, tidied: the twins look at the player with their eye as in phase 1; the head's tilt a bit less, it is on the right side now but too far over. **They want to grab the player with their jaws lying sideways, like mandibles, and drop him into their open back.** Vertebra and rib teeth nearer in size; neck and body teeth more intricate. Three designs, only the fully split version shown, as all phases are one body in different stages.
+- **Standing:** teeth to the sky, as drawn.
+- **How this phase is fought, his answer:** they are so chaotic that there is **no hope of hitting the head; you only survive long enough for them to turn on each other.** (It replaces my three proposals. Whether one is left, and how it dies, is still to ask.)
+- He could not see the draft of the transformations behind the card; sent again as text, **still waits for his word**.
+- `python3 tools/hydra/twins.py` draws, for A, B and C: [the twins](../../../tools/hydra/pictures/twins_A_1.jpg), [back and neck A](../../../tools/hydra/pictures/twins_A_2.jpg), [B](../../../tools/hydra/pictures/twins_B_2.jpg), [C](../../../tools/hydra/pictures/twins_C_2.jpg), [the drop](../../../tools/hydra/pictures/twins_A_3.jpg).
+- **A, grinders:** a horse's teeth, chipped slantwise, a crooked small one behind; 2,483 faces. **B, barbed bone:** the vertebra itself grown out, a wing each side, thorns inwards; 2,611 faces, some 110 must go. **C, forked fangs:** one root, two prongs of unlike length, skin hanging between them; 2,474 faces.
+- **Sizes:** spine teeth of the chest 12 to 14, ribs 13 to 15 (they were 6 to 10 and 12 to 18). Neck teeth stay shorter: they may not be longer than the thin other half they fit into.
+- **How it stands:** the neck arches sideways like a swan's, so nothing is twisted, the eye faces the player and the jaws open left and right. `aim` turns the last bones to the player by itself.
+
 ## One skin, two lives: body round four (2026-12-30)
 
 - **His words, tidied:** pretty good, but future-proof it. After it is completely split there is **one more phase: each half goes sideways and moves on its two legs, like the runner of Darwin 4 that has only a front and a back leg**. Keep the overall shape. Blend head and body, texture and idea, without altering either much. The right side had broken vertebral teeth and ribs, too short here, too long there. Polish the neck and chest mouths. Cord, grease and tail stub may stay; **heart and guts in the chest: not chosen, gone.**
@@ -155,7 +166,7 @@ Only as game animations, never as film. Order as in his fight above.
 
 ## Asked and still to ask
 
-Waiting: his word on round four, on "sideways", and on the transformations. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
+Waiting: which teeth for the twins (A, B, C), and his word on the transformations. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
 
 ## Stations
 

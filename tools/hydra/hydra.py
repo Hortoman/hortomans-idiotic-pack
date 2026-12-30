@@ -127,6 +127,8 @@ class Hydra(U.Unborn):
             for a in Ah: c, u, t, (w, hu, hd, p) = s.frame(a); tp, bt = float(s.roof(a)), float(s.floor(a)); deep = .72 * w * math.sin(np.clip((s.c1 + 5 - a) / 26, .28, 1) * math.pi / 2); R.append([c + np.array((sd * (.1 + deep * math.sin(x) ** .72), 0, 0)) + u * ((tp + bt) / 2 + (tp - bt) / 2 * math.copysign(abs(math.cos(x)) ** .8, math.cos(x))) for x in th])
             R = np.array(R); s.net(R, wall, 2.6, lambda j: sd, "chest", .14); e = R[-1]; m = e.mean(0) * (.5, 1, 1) + (0, 0, 5); black = s.keep("end", lambda P, N, u, v_: (np.full(u.shape + (3,), 1.) * (16, 6, 8) * (1 + .8 * fb(P, 5, 983, 3))[..., None], 0 * u, 1 + 0 * u))
             for j in (0, 2, 4): s.quad([e[j], e[j+1], e[j+2], m], [(0, 0, -1.)] * 4, black, "chest", sd, 1.4, .2)
+        s.grow()
+    def grow(s):
         # teeth of bone: root in a socket of gum, belly, point. v runs from root to point
         def paint(i, n, seed):
             def f(P, N, u, v_):
