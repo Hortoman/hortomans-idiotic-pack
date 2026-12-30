@@ -4,6 +4,7 @@ import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { getCfg } from "./config.js";
 import { getHudDiag, setMenuOpen, registerDiagHud } from "./hud.js";
+import { pairsProved, pressCounts } from "./hud_buttons.js";
 import { mapCacheSize, projectionMode } from "./map.js";
 import { resolveSurfaceEngine } from "./map_engines.js";
 import { idiotScore } from "./idiot.js";
@@ -52,6 +53,7 @@ export function collectPackDiag(player) {
       compass: cfg.mapCompass !== false,
       hudButton: cfg.hudButton !== false,
       jadeHud: cfg.jadeHud !== false,
+      keys: player ? { ...pressCounts(player.id), proved: pairsProved(player) } : { pair: 0, nine: 0, late: 0, lone: 0, proved: false },
       size: cfg.mapSize ?? 0,
       zoom: cfg.mapZoom ?? 1,
       engine: resolveSurfaceEngine(cfg, player?.dimension?.id).id,
@@ -150,6 +152,7 @@ export function formatPackDiagCard(player) {
     `§bPerf: §eavg=${p.avgMs}ms p95=${p.p95Ms}ms max=${p.maxMs}ms §flast=${p.lastMs}ms`,
     `§fframes=${p.frames} over10ms=${p.slow10} over20ms=${p.slow20} pace=${p.pace}t`,
     `§bControls: §fpointer=${h.ptr} hudButton=${onOff(h.hudButton)} §fjade=${onOff(h.jadeHud)} §fcompass=${onOff(h.compass)}`,
+    `§fButton presses: §etwo keys=${h.keys.pair} slot 9=${h.keys.nine} reversed=${h.keys.late} first key only=${h.keys.lone} §fproved=${onOff(h.keys.proved)}`,
     `§fIdiot meter=${h.idiotOn ? h.idiotScore : "off"} event timer=${onOff(h.timer)}`,
     `§bUI Caps: §a${names(true)}`,
     `§fMissing: §e${names(false)}`,
@@ -217,6 +220,7 @@ export function packQrPayload(player, page = 0) {
       ["max", p.maxMs],
       ["pace", p.pace],
       ["ui", Object.keys(CAP_LETTERS).filter((k) => d.uiCaps?.[k]).map((k) => CAP_LETTERS[k]).join("") || "none"],
+      ["key", `${h.keys.pair},${h.keys.nine},${h.keys.late},${h.keys.lone},${bit(h.keys.proved)}`],
       ["fr", p.frames],
     ]);
   }
@@ -298,7 +302,7 @@ function recordBugClip(player, onClose) {
 }
 
 function logRow(player, again) {
-  return ["§f§lLog Content Log", "json", () => {
+  return ["§f§lWrite JSON to the Content Log", "json", () => {
     logPackDiagJson(player);
     try { player.sendMessage("§aWrote [QOL_DIAG_JSON] to the Content Log §f(Settings > Creator shows it on screen)."); } catch {}
     system.runTimeout(again, 1);
@@ -378,11 +382,11 @@ export function showPackDiagnostics(player, onBack, runProbeFn, onClose) {
     .body(briefLines(player).join("\n"))
     .button("§f§lDiagnostic QR Code§r\n§7Scan it, or send a screenshot of it", "textures/ui/menu/diag")
     .button(`§f§lLive HUD Diag: ${onOff(isDiagHudOn(player.id))}§r\n§7Two live lines by the map, for recordings`, "textures/ui/menu/probe")
-    .button("§f§lRecord Bug Clip (HUD + Chat)§r\n§7Turns the live lines on and closes this menu", "textures/ui/menu/diag")
+    .button("§f§lRecord Bug Clip (HUD + Chat)§r\n§7Turns the live lines on and closes this menu", "textures/ui/menu/quick")
     .button("§f§lScreenshot Cards (Page 1 & 2)§r\n§7Every value in bright text", "textures/ui/menu/diag")
-    .button("§f§lTest Overworld Spawn Roll§r\n§7Forces one habitat-matched ambient spawn check", "textures/ui/menu/mobs")
+    .button("§f§lTest Overworld Spawn Roll§r\n§7Forces one habitat-matched ambient spawn check", "textures/ui/menu/spawn_roll")
     .button("§f§lRun 5s Zoo Probe§r\n§7Tests dimension, tickingarea & chunk load", "textures/ui/menu/probe")
-    .button("§f§lLog JSON to Content Log§r\n§7Writes one [QOL_DIAG_JSON] line", "textures/ui/menu/json")
+    .button("§f§lWrite JSON to the Content Log§r\n§7Writes one [QOL_DIAG_JSON] line", "textures/ui/menu/json")
     .button("§f§lCopy JSON (PC Keyboard Only)§r\n§7Text field for Ctrl+A / Ctrl+C", "textures/ui/menu/json")
     .button("§f§lPerformance§r\n§7Scripts, device, and the test hall in the zoo", "textures/ui/menu/probe")
     .button("§f§lBack", "textures/ui/menu/back");

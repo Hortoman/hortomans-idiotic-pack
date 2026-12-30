@@ -13,6 +13,8 @@ import { baalStep } from "./baal.js";
 import { eventBanner, eventBannerKind, eventTimerLeft } from "./events.js";
 import { meterBar, idiotDirty, idiotFx, idiotFxLevel, idiotMsgActive } from "./idiot.js";
 import { isZooBuilding } from "./zoo.js";
+import { buttonCodes, buttonsForget } from "./hud_buttons.js";
+import { formForget } from "./forms.js";
 
 // Hoisted with var so pack_diag.js can register safely even if zoo.js evaluates it before hud.js finishes.
 var diagHudLine, diagHudForget;
@@ -34,7 +36,8 @@ export function registerDiagHud(lineFn, forgetFn) {
 //     shape:   §e§[0-2]     (0=circ, 1=hex, 2=sq backdrop & N/S hug)
 //     bezel:   §b§[0-8]     (shape*3 + frameStyle; omitted on Borderless style 3; Huge uses 0..2)
 //     plate:   §h§[1-8]     (line count of the bottom-right readout, sizes its backdrop)
-//     hudBtn:  §d§1         (floating top-bar quick-wheel button; Slot 9 must hold the Pack Menu or be empty)
+//     buttons: §d§[1-7]     (which HUD buttons show and which key each presses, see hud_buttons.js) · §d§c compass on the map button
+//              §d§d mount, §d§e zoo: the sign of the third button
 const JADE_MARK = "\u00a7q\u00a7j\u00a7r"; // zero-width; hud_screen.json moves lines that start with it to the top-center pill
 const JADE_CLEAR = "\u00a7q\u00a7r"; // non-empty zero-width clear so Android spawns/replaces the factory cleanly
 const ARROW_CODES = "0123456789abcdefg";
@@ -92,7 +95,7 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
   const cp = compassLast.get(id) ?? -1;
   const sh = shapeLast.get(id) ?? -1;
   const bz = bezelLast.get(id) ?? -1;
-  const hb = hudBtnLast.get(id) === true;
+  const hb = hudBtnLast.get(id) ?? "";
   const plate = bar.startsWith("qolbarTR") ? Math.min(8, bar.split("\n").length) : 0;
   const subtitle =
     `${bar}` +
@@ -105,7 +108,7 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
     `${sh >= 0 ? `\u00a7r\u00a7e\u00a7${sh}` : ""}` +
     `${bz >= 0 ? `\u00a7r\u00a7b\u00a7${bz}` : ""}` +
     `${plate ? `\u00a7r\u00a7h\u00a7${plate}` : ""}` +
-    `${hb ? "\u00a7r\u00a7d\u00a71" : ""}`;
+    [...hb].map((c) => `\u00a7r\u00a7d\u00a7${c}`).join("");
   const prev = lastTitle.get(id);
   // Compare the wire payload, not just the grid: all animation tokens live
   // in the subtitle. Short-lived blanks must never suppress a normal title.
@@ -122,7 +125,8 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
     compass: compassLast.get(id) ?? -1,
     shape: shapeLast.get(id) ?? -1,
     bezel: bezelLast.get(id) ?? -1,
-    hudBtn: hudBtnLast.get(id) === true,
+    hudBtn: !!hudBtnLast.get(id),
+    buttons: hudBtnLast.get(id) ?? "",
     engine: engineLast.get(id) ?? "relief",
     menuOpen: menuOpen.has(id),
     mode: lastMode.get(id) ?? "flat",
@@ -167,10 +171,11 @@ export function hudForget(id) {
   lastPos.delete(id); lastGridTick.delete(id); lastRotTick.delete(id); lastCtxBase.delete(id);
   lastTitle.delete(id); lastDiag.delete(id); lastMode.delete(id); shown.delete(id);
   menuOpen.delete(id); crouch.delete(id); pings.delete(id); jadeLast.delete(id); costs.delete(id); perfWin.delete(id);
-  mobsForget(id);
+  mobsForget(id); buttonsForget(id); formForget(id);
   diagHudForget?.(id);
 }
 
+export const isMenuOpen = (id) => menuOpen.has(id);
 export function setMenuOpen(id, on) {
   if (on) menuOpen.add(id);
   else { menuOpen.delete(id); lastMode.delete(id); }
@@ -200,7 +205,7 @@ function setMapTokens(id, cfg, giant, isSlice, shapeIdx, curArrow) {
 
 function blank(out, tick, id) {
   clearMapTokens(id);
-  hudBtnLast.set(id, false);
+  hudBtnLast.set(id, "");
   jadeLast.delete(id);
   try { send(out, id, tick, "qolmapOFF", { fadeInDuration: 0, stayDuration: 1, fadeOutDuration: 0 }, ""); } catch {}
 }
@@ -304,16 +309,6 @@ export function hudTick(player, tick, roster) {
   }
 }
 
-// False when the inventory cannot be read, so an unreadable slot never counts as an empty one.
-function slot9OpensMenu(player) {
-  try {
-    const inv = player.getComponent("minecraft:inventory")?.container;
-    if (!inv) return false;
-    const item = inv.getItem(8);
-    return !item || item.typeId === "qol:mod_menu";
-  } catch { return false; }
-}
-
 // Faces, banners, flash and Baal live in subtitle tokens. True when the screen needs them sent.
 function effectStep(player, tick) {
   const id = player.id;
@@ -379,8 +374,8 @@ function drawTick(player, tick, roster) {
     if (shown.delete(id)) blank(out, tick, id);
     return;
   }
-  const wantHudBtn = cfg.hudButton !== false && slot9OpensMenu(player);
-  const prevHudBtn = hudBtnLast.get(id) === true;
+  const wantHudBtn = buttonCodes(player, { mini: !!cfg.minimap && !giant, giant, compass: !isSlice && !giant && cfg.mapCompass !== false });
+  const buttonsChanged = (hudBtnLast.get(id) ?? "") !== wantHudBtn;
   hudBtnLast.set(id, wantHudBtn);
   if (pingTick(player, cfg, tick, view, out, roster)) return;
 
@@ -415,7 +410,6 @@ function drawTick(player, tick, roster) {
   const visualChanged = (shapeLast.get(id) ?? -1) !== (giant ? -1 : activeShapeIdx) ||
     (bezelLast.get(id) ?? -1) !== wantBezel ||
     (engineLast.get(id) ?? "") !== activeEngine ||
-    prevHudBtn !== wantHudBtn ||
     ((compassLast.get(id) ?? -1) >= 0) !== (!isSlice && !giant && cfg.mapCompass !== false);
   const wantArrow = pointerTokenIdx(cfg, isSlice, curArrow);
   const wantCompass = !isSlice && !giant && cfg.mapCompass !== false ? curArrow : -1;
@@ -431,7 +425,7 @@ function drawTick(player, tick, roster) {
 
   if (!needFull) {
     const lt = lastTitle.get(id);
-    if ((dirtyIdiot || rotationDue) && lt) {
+    if ((dirtyIdiot || rotationDue || buttonsChanged) && lt) {
       const info = mapPrefixAndShape(cfg, giant);
       const ctxBase = lastCtxBase.get(id) ?? { modeLabel: "", hostiles: 0, detector: null };
       if (!isSlice) setMapTokens(id, cfg, giant, false, info.shapeIdx, curArrow);

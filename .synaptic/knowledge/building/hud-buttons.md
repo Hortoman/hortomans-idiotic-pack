@@ -33,11 +33,24 @@ There is one key and many wishes. In order of trust:
 |---|---|
 | The button opens a wheel, and the wheel has the choices | proved |
 | Same button, other meaning by situation (full map open: it closes it) | proved |
-| **Pair of keys:** one press mapped to `slot_K` and then `slot_9`; the script sees K come and go within a tick and knows which button it was | **an idea**: no screen of the game was found that sends two keys from one press, and the phone may report only the last slot |
+| **Pair of keys** (built, waits for its proof)**:** one press mapped to `slot_K` and then `slot_9`; the script sees K come and go within a tick and knows which button it was | **an idea**: no screen of the game was found that sends two keys from one press, and the phone may report only the last slot |
+
+**How the proof runs (`hud_buttons.js`, stand-in tested only).** One button, beside the minimap, is drawn from the start and sends the pair; the others wait.
+- K and then the ninth: the pair is proved, a mark is kept on the player (`qol:hud_pairs`) and the other two-key buttons appear.
+- Only the ninth: the wheel opens, as with the main button.
+- Only K, four times: the map button switches itself off and says so.
+- The counts are on the Pack Diagnostics card and in the first QR as `key=pair,nine,reversed,first only,proved`. **Read them before writing one more button of this kind.**
 
 For the pair: take K from the middle of the bar, never beside the ninth, because a mouse wheel passes there; two values for each button, so that it is never the slot in hand; no `consume_event` on the first key. If only the ninth arrives, the wheel opens: nobody is left with a dead button. Show the buttons that depend on it only to a player for whom it has been seen to work.
 
 ## Not a way
 A sneak, a jump or an item in the hand are heard too, but they do something else in the game. Keyboard and pad cannot press a HUD button: they need the item, the command or the gesture.
+
+## Faults found by reading, mended in one place
+- **The hand resting on an empty ninth slot kills the button:** no change, no event. The hand is stepped off after a second.
+- **A menu asked for while the chat is open** was retried, and two taps queued two menus. Now the newest wins (`forms.js`).
+- **"A menu is open" was kept in three places** and could stay true after the menu was gone: the HUD stayed blank. One truth, in `hud.js`.
+- Changing only which buttons show must resend the subtitle alone, never the map.
+- A button needs its own picture for pressed: without it nobody knows if the tap arrived.
 
 Related: [traps](bedrock-traps.md) · [menus and maps](../game/tools-maps.md) · [testing](testing.md)

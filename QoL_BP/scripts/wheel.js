@@ -1,17 +1,20 @@
-// Reusable 6-slot contextual radial wheel backed by server_form.json §q§w layout.
+// Reusable wheel, six places round and three small ones under its centre text, backed by server_form.json §q§w layout.
 // Used for both Quick HUD Wheel and Tamed Animal / Mount Command Wheel.
 // Zero world.* access at import time so load_test.mjs passes.
 import { system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
+import { showForm } from "./forms.js";
 import { warnOnce } from "./util.js";
 
-const MAX_SLOTS = 6;
+const RING = 6;
+export const MAX_SLOTS = 9;
 const BACK_SLOT = 4;
 // server_form.json builds these texts with string subtraction, and a result that started with a digit ("2.5D") drew blank on Android.
 const notNumeric = (t) => (/^\d/.test(t) ? `§f${t}` : t);
 
-// Slots are positions clockwise from the top: 0=N 1=NE 2=SE 3=S 4=SW 5=NW, matching the §w0..§w5 filters in server_form.json.
-// An entry with `slot` stays there; the rest fill free positions in order, and unused positions stay empty.
+// Slots are positions clockwise from the top: 0=N 1=NE 2=SE 3=S 4=SW 5=NW, then the centre: 6=left 7=middle 8=right (icon and one short word),
+// matching the §w0..§w8 filters in server_form.json.
+// An entry with `slot` stays there; the rest fill free positions of the ring in order, and unused positions stay empty.
 function placeSlots(title, slots, hasBack) {
   const placed = new Array(MAX_SLOTS).fill(undefined);
   if (hasBack) placed[BACK_SLOT] = { label: "Back", icon: "textures/ui/menu/back", isBack: true };
@@ -25,7 +28,7 @@ function placeSlots(title, slots, hasBack) {
     floating.push(s);
   }
   for (const s of floating) {
-    const free = placed.findIndex((x) => !x);
+    const free = placed.findIndex((x, i) => !x && i < RING);
     if (free < 0) problems.push(`no room for ${s.label}`);
     else placed[free] = s;
   }
@@ -33,7 +36,7 @@ function placeSlots(title, slots, hasBack) {
   return placed.map((s, slot) => (s ? { ...s, slot } : undefined)).filter(Boolean);
 }
 
-export function openRadialWheel(player, { title, center = "", slots = [], onOpen, onClose, onBack, onStay, attempt = 0 }) {
+export function openRadialWheel(player, { title, center = "", slots = [], onOpen, onClose, onBack, onStay }) {
   const hasBack = typeof onBack === "function";
   const rendered = placeSlots(title, slots, hasBack);
   const form = new ActionFormData().title(`§q§w§r${notNumeric(String(title ?? "Quick Wheel").slice(0, 22))}`);
@@ -43,12 +46,8 @@ export function openRadialWheel(player, { title, center = "", slots = [], onOpen
     if (s.icon) form.button(label, s.icon);
     else form.button(label);
   }
-  if (attempt === 0) onOpen?.();
-  form.show(player).then((res) => {
-    if (res.canceled && res.cancelationReason === "UserBusy" && attempt < 20) {
-      system.runTimeout(() => openRadialWheel(player, { title, center, slots, onOpen, onClose, onBack, onStay, attempt: attempt + 1 }), 10);
-      return;
-    }
+  onOpen?.();
+  showForm(player, form, (res) => {
     if (res.canceled) { onClose?.(); return; }
     const pick = rendered[res.selection];
     if (pick?.isBack && typeof onBack === "function") {
@@ -69,7 +68,7 @@ export function openRadialWheel(player, { title, center = "", slots = [], onOpen
       }
     }
     onClose?.();
-  }).catch((e) => {
+  }, (e) => {
     onClose?.();
     warnOnce("wheel-ui", e);
   });

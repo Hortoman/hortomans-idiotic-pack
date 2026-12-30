@@ -3,7 +3,7 @@ import { openQuickWheel, openMapMenu, closeGiant } from "./menu.js";
 
 // No items needed. Works the same with touch (sneak is a toggle button) and keyboard:
 //   standing still, look straight DOWN and press sneak -> open the Quick Wheel
-//   standing still, look straight UP and press sneak   -> close Fullmap if open, else open the Map page
+//   standing still, look straight UP and press sneak   -> close the Full Map if open, else open the Map page
 const state = new Map();
 const PITCH = 75;
 
@@ -23,7 +23,7 @@ export function gestureTick(player, tick) {
   } else if (pitch <= -PITCH) {
     if (cfg.giantMap || cfg.giantLayer != null) {
       closeGiant(player);
-      try { player.onScreenDisplay.setActionBar("§7Fullmap OFF"); } catch {}
+      try { player.onScreenDisplay.setActionBar("§7Full Map closed"); } catch {}
     } else {
       openMapMenu(player);
     }

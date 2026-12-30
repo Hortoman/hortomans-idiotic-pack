@@ -142,29 +142,99 @@ def make_crosshair() -> Image.Image:
     return img
 
 
-def make_hud_btn(pressed: bool = False) -> Image.Image:
-    """24x24 top-bar Pack Quick Menu button matching vanilla Android top-center buttons."""
-    s = 24
+# ---------------------------------------------------------------- buttons of the HUD, one texture pixel a HUD unit like Android's own
+BTN_INK, BTN_FACE, BTN_LIP = (17, 16, 16, 255), (121, 119, 116, 236), (72, 70, 69, 245)
+
+
+def make_btn_plate(s: int, pressed: bool = False, hole: float = 0.0) -> Image.Image:
+    """The bevel of Android's top buttons: cut corners, dark rim, a lip below that goes in when pressed. hole = radius left open."""
     img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    bg = (14, 20, 30, 235) if pressed else (22, 28, 39, 225)
-    rim = (108, 86, 46, 255) if pressed else (168, 132, 68, 255)
-    hi = (66, 80, 102, 200) if pressed else (224, 190, 114, 255)
-    sh = (22, 28, 39, 240) if pressed else (10, 12, 16, 245)
-    d.rectangle([0, 0, s - 1, s - 1], fill=(10, 12, 16, 245))
-    d.rectangle([1, 1, s - 2, s - 2], fill=rim)
-    d.line([(1, 1), (s - 2, 1)], fill=hi)
-    d.line([(1, s - 2), (s - 2, s - 2)], fill=sh)
-    d.rectangle([3, 3, s - 4, s - 4], fill=bg, outline=(28, 68, 96, 255) if pressed else (42, 118, 158, 255))
-    # Crisp 3-bar Quick Menu glyph (shifted down 1px when pressed)
-    dy = 1 if pressed else 0
-    for by in (6, 11, 16):
-        y = by + dy
-        d.rectangle([6, y + 2, 17, y + 2], fill=(10, 12, 19, 245))
-        d.rectangle([6, y, 17, y + 1], fill=(244, 248, 255, 255))
-    # Small gold marker on left edge of the middle bar
-    d.rectangle([6, 11 + dy, 7, 12 + dy], fill=(245, 202, 102, 255))
+    d.rectangle([1, 0, s - 2, s - 1], fill=BTN_INK)
+    d.rectangle([0, 1, s - 1, s - 2], fill=BTN_INK)
+    d.rectangle([1, 1, s - 2, s - 2], fill=(150, 148, 144, 240) if pressed else BTN_FACE)
+    if pressed:
+        d.line([(1, 1), (s - 2, 1)], fill=BTN_LIP)
+    else:
+        d.rectangle([1, s - 3, s - 2, s - 2], fill=BTN_LIP)
+    for x in (1, s - 2):
+        for y in (1, s - 2):
+            d.point((x, y), fill=BTN_INK)
+    if hole:
+        c = (s - 1) / 2
+        for y in range(s):
+            for x in range(s):
+                if (x - c) ** 2 + (y - c) ** 2 < hole ** 2:
+                    img.putpixel((x, y), (255, 255, 255, 60) if pressed else (0, 0, 0, 0))
     return img
+
+
+def sign(s: int, rows, colours) -> Image.Image:
+    """Pixel art from text, centred on a plate whose lip takes the two rows below."""
+    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    ox, oy = (s - len(rows[0])) // 2, (s - 2 - len(rows)) // 2 + 1
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                img.putpixel((ox + x, oy + y), colours[ch])
+    return img
+
+
+SIGN_COLOURS = {"#": BTN_INK, "g": (244, 190, 72, 255), "w": (236, 232, 222, 255), "r": (214, 54, 48, 255), "b": (72, 120, 176, 255), "n": (96, 148, 82, 255)}
+SIGN_WHEEL = (
+    "....####....",
+    "....####....",
+    ".##......##.",
+    "####....####",
+    ".##..gg..##.",
+    ".....gg.....",
+    ".....gg.....",
+    ".##..gg..##.",
+    "####....####",
+    ".##......##.",
+    "....####....",
+    "....####....",
+)
+SIGN_MOUNT = (
+    "...##..##...",
+    "...##..##...",
+    "##.##..##.##",
+    "##........##",
+    "##..####..##",
+    "...######...",
+    "..########..",
+    "..########..",
+    "..###..###..",
+)
+SIGN_ZOO = (
+    "...######...",
+    "..##gggg##..",
+    ".##......##.",
+    ".#..#..#..#.",
+    ".#..#..#..#.",
+    ".##########.",
+    ".#..#..#..#.",
+    ".#..#..#..#.",
+    ".##########.",
+    ".#..#..#..#.",
+    ".#..#..#..#.",
+)
+SIGN_MAP = (
+    "####............",
+    "#ww####...####..",
+    "#wwwww#####nn###",
+    "#wnnww#wwwwnnnw#",
+    "#wnnww#wwwwwnnw#",
+    "#wwnww#wwrwwwww#",
+    "#wwwww#wrrrwwbb#",
+    "#bwwww#wwrwwbbb#",
+    "#bbwww#wwwwwwbb#",
+    "#bbbww#wnnwwwww#",
+    "#bbwww#wnnnwwww#",
+    "###www#wwnww####",
+    "..#####wwww##...",
+    "......######....",
+)
 
 
 # ---------------------------------------------------------------- 32x32 menu icons (textures/ui/menu)
@@ -491,6 +561,15 @@ def ic_potion(img):
     sprite(img, glass)
 
 
+def ic_legend(img):
+    def rows(d):
+        for y, col in ((6, (214, 196, 158)), (12, (58, 130, 232)), (18, (246, 104, 34)), (24, (72, 206, 242))):
+            d.rectangle([6, y - 1, 10, y + 2], fill=INK)
+            d.rectangle([7, y, 9, y + 1], fill=col)
+            d.line([(13, y), (24, y)], fill=WHITE)
+    sprite(img, rows)
+
+
 def ic_zoom(img):
     def handle(d):
         d.line([(18, 18), (25, 25)], fill=WOOD[1], width=3)
@@ -510,7 +589,7 @@ def ic_zoom(img):
 MENU_ICONS = (
     "map_markers", "map_side", "presets", "controls", "shortcuts", "preset_full", "preset_explorer", "preset_clean",
     "preset_minimal", "reset", "calendar", "night_vision", "durability", "ecosystem", "zoo_grounds", "zoo_rebuild",
-    "density", "spawn_roll", "clear_wild", "lasers", "drain", "weapons", "potion", "zoom",
+    "density", "spawn_roll", "clear_wild", "lasers", "drain", "weapons", "potion", "zoom", "legend",
 )
 
 
@@ -524,6 +603,15 @@ def make_menu_icons():
     print("generated", len(MENU_ICONS), "menu icons in", menu_dir)
 
 
+def make_hud_buttons():
+    save = lambda name, img: img.save(os.path.join(OUT_DIR, f"{name}.png"), "PNG")
+    for tail, pressed in (("", False), ("_pressed", True)):
+        save(f"qol_btn_top{tail}", make_btn_plate(18, pressed))
+        save(f"qol_btn_ring{tail}", make_btn_plate(26, pressed, 11.2))
+    for name, s, rows in (("wheel", 18, SIGN_WHEEL), ("mount", 18, SIGN_MOUNT), ("zoo", 18, SIGN_ZOO), ("map", 26, SIGN_MAP)):
+        save(f"qol_sign_{name}", sign(s, rows, SIGN_COLOURS))
+
+
 def make_chrome():
     os.makedirs(OUT_DIR, exist_ok=True)
     save_nineslice("qol_dialog_bg", make_dialog_bg(), 8)
@@ -534,13 +622,15 @@ def make_chrome():
     save_nineslice("qol_tab_active", make_tab_active(), 6)
     save_nineslice("qol_dock_btn", make_dock_btn(), 6)
     make_wheel_bg().save(os.path.join(OUT_DIR, "qol_wheel_bg.png"), "PNG")
-    make_hud_btn(False).save(os.path.join(OUT_DIR, "qol_hud_btn.png"), "PNG")
-    make_hud_btn(True).save(os.path.join(OUT_DIR, "qol_hud_btn_pressed.png"), "PNG")
+    make_hud_buttons()
     make_crosshair().save(os.path.join(OUT_DIR, "qol_map_crosshair.png"), "PNG")
     print("generated 11 UI Lab textures in", OUT_DIR)
 
 
 def main():
+    if "--buttons-only" in sys.argv[1:]:
+        make_hud_buttons()
+        return
     if "--icons-only" not in sys.argv[1:]:
         make_chrome()
     make_menu_icons()

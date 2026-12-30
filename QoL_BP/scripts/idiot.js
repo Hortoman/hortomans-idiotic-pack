@@ -348,25 +348,24 @@ export function idiotTick(player, tick) {
   }
 }
 
-// The meter, or "" when it is hidden (score 0 and nothing holding): a label line plus a BAR two map rows tall and 20 cells
-// wide, ONE full-block glyph per half cell, so it grows in half-cell steps (0.5, 1, 1.5 ... 10) as one piece. Since 1.9.12 the
-// whole filled part has ONE colour, the colour of the level it shows (1-2 dark red, 3-4 red, 5-6 yellow, 7-8 green, 9 blue,
-// 10 purple, flashing at the end), and the empty part is dark gray. hud.js draws it with its own labels (subtitle channel)
-// that close the gaps between the glyphs; the text here is just the lines.
-const BAR_ROWS = 2;
-export const METER_LINES = 1 + BAR_ROWS;
+// The meter: one short line of the readout under the map, ten cells, one for each level. It stands there at 0 too, so that it never looks lost;
+// where points are not counted (Creative, Spectator) the line says so. Its filled part has ONE colour, the colour of its level (1-2 dark red,
+// 3-4 red, 5-6 yellow, 7-8 green, 9 blue, 10 purple, flashing at the end). "" only when the setting is off.
+// Text always stands between two colour codes: two in a row are commands for hud_screen.json.
+const CELLS = 10, LEVEL_POINTS = 25;
 export function meterBar(player, tick) {
-  const cfg = getCfg(player);
-  if (cfg.idiotMeter === false) return "";
+  if (getCfg(player).idiotMeter === false) return "";
   const s = state.get(player.id) ?? st(player);
   const holding = tick < s.holdUntil && s.score <= 0; // the flashing 10 only shows while nothing new was earned: stacking restarts at once
+  if (!active(player) && !holding) {
+    let mode = ""; try { mode = String(player.getGameMode()); } catch { /* */ }
+    return `§7Idiot meter: rests in ${mode.toLowerCase() === "spectator" ? "Spectator" : "Creative"}`;
+  }
   const score = holding ? MAX : s.score;
-  if (score <= 0) return "";
-  const halves = Math.min(20, Math.floor(score / 12.5)); // half cells, 0..20
-  const i = Math.min(10, Math.max(1, halves >> 1)); // the level colour: the whole level shown (half cells do not count yet), 1..10
+  const level = Math.min(CELLS, Math.floor(score / LEVEL_POINTS));
   const flashing = tick < s.flashUntil || holding;
   const purple = flashing ? ((Math.floor(tick / 10) % 2) ? "§d" : "§5") : "§5";
-  const col = i <= 2 ? "§4" : i <= 4 ? "§c" : i <= 6 ? "§e" : i <= 8 ? "§a" : i === 9 ? "§9" : purple;
-  const row = halves > 0 ? `${col}${"█".repeat(halves)}${halves < 20 ? `§8${"█".repeat(20 - halves)}` : ""}` : `§8${"█".repeat(20)}`;
-  return `§7Idiot meter\n${Array(BAR_ROWS).fill(row).join("\n")}`;
+  const col = level <= 2 ? "§4" : level <= 4 ? "§c" : level <= 6 ? "§e" : level <= 8 ? "§a" : level === 9 ? "§9" : purple;
+  const full = level ? `${col}${"█".repeat(level)}` : "", rest = level < CELLS ? `§8${"█".repeat(CELLS - level)}` : "";
+  return `§7Idiot ${full}${rest} §f${level}`;
 }

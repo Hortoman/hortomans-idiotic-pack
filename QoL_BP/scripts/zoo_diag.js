@@ -2,6 +2,7 @@
 // plus a viewer led by what works on Android: QR code, screenshot card, Content Log line.
 import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
+import { showForm } from "./forms.js";
 import { warnOnce } from "./util.js";
 import { qrPayload, qrText } from "./diag_qr.js";
 import { PACK_VERSION, isDiagHudOn, toggleDiagHud } from "./pack_diag.js";
@@ -221,24 +222,13 @@ export function logZooDiagJson(d = getLastDiag()) {
   return raw;
 }
 
-// A form asked for while chat or another form is still closing comes back as UserBusy.
-export function showWithRetry(player, form, onResult, onError, attempt = 0) {
-  form.show(player).then((res) => {
-    if (res.canceled && res.cancelationReason === "UserBusy" && attempt < 20) {
-      system.runTimeout(() => showWithRetry(player, form, onResult, onError, attempt + 1), 10);
-      return;
-    }
-    onResult(res);
-  }).catch((e) => {
-    onError?.(e);
-  });
-}
+export function showWithRetry(player, form, onResult, onError) { showForm(player, form, onResult, onError); }
 
 // Shows a form of [label, icon, action] rows. An action that returns true leads elsewhere; any other answer goes to `back`.
 export function showActions(player, tag, title, body, rows, back) {
   const f = new ActionFormData().title(title).body(body);
   for (const [label, icon] of rows) f.button(label, `textures/ui/menu/${icon}`);
-  showWithRetry(player, f, (res) => {
+  showForm(player, f, (res) => {
     if (!res.canceled && rows[res.selection]?.[2]?.() === true) return;
     system.runTimeout(back, 1);
   }, (e) => {
@@ -248,7 +238,7 @@ export function showActions(player, tag, title, body, rows, back) {
 }
 
 function logRow(player, d, again) {
-  return ["§f§lLog Content Log", "json", () => {
+  return ["§f§lWrite JSON to the Content Log", "json", () => {
     logZooDiagJson(d);
     try { player.sendMessage("§aWrote [QOL_ZOO_JSON] to the Content Log §f(Settings > Creator shows it on screen)."); } catch {}
     system.runTimeout(again, 1);
@@ -280,7 +270,7 @@ function openCopyJsonModal(player, d, reopen) {
   if (typeof f.label === "function") f.label("Ctrl+A then Ctrl+C. Android cannot copy from this box: use the QR code.");
   f.textField("Diagnostic JSON", "", { defaultValue: formatDiagJson(d) });
   try { f.submitButton("Done"); } catch {}
-  showWithRetry(player, f, () => {
+  showForm(player, f, () => {
     system.runTimeout(reopen, 1);
   }, (e) => {
     warnOnce("zoo-diag-copy", e);
@@ -306,13 +296,13 @@ export function showZooDiagnostics(player, onBack, runProbeFn) {
     .body(formatDiagSummary(d))
     .button("§f§lZoo QR Code§r\n§7Scan it, or send a screenshot of it", "textures/ui/menu/diag")
     .button("§f§lZoo Screenshot Card§r\n§7Every zoo value on one bright page", "textures/ui/menu/diag")
-    .button("§f§lLog JSON to Content Log§r\n§7Writes one [QOL_ZOO_JSON] line", "textures/ui/menu/json")
+    .button("§f§lWrite JSON to the Content Log§r\n§7Writes one [QOL_ZOO_JSON] line", "textures/ui/menu/json")
     .button("§f§lRun 5s Zoo Probe§r\n§7Tests dimension, tickingarea & chunk load", "textures/ui/menu/probe")
     .button("§f§lSend JSON to Chat§r\n§7Numbered lines for a screenshot", "textures/ui/menu/diag")
     .button("§f§lCopy JSON (PC Only)§r\n§7Text field for Ctrl+A / Ctrl+C", "textures/ui/menu/json")
     .button("§f§lBack", "textures/ui/menu/back");
 
-  showWithRetry(player, f, (res) => {
+  showForm(player, f, (res) => {
     if (res.canceled) { onBack?.(); return; }
     if (res.selection === 0) openZooQr(player, d, reopen);
     else if (res.selection === 1) openZooCard(player, d, reopen);
