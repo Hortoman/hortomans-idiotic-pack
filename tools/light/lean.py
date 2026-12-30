@@ -1,7 +1,8 @@
 """Makes a finished animal lighter from its own files (model, coats, moves), however it was made. Nothing in the pack is written over: the result goes to a folder.
     python3 tools/light/lean.py look_baryonyx_concept --faces 1200 --out DIR            at most so many faces
     python3 tools/light/lean.py solifuge --out DIR                                      only packs the sheet: not one texel seen changes
-    options: --fold            bones that no clip and no --keep names go into their parent, their boxes stay where they are
+    options: --fold            bones that no clip and no --keep names, and that hold no locator, go into their parent; their boxes stay where they are. A bone that a script, a look-at
+                              or part_visibility names must be given in --keep
              --density head=4,=2    texels a unit at most, by the beginning of a bone's name, first match counts; nothing before the = is all the rest. Faces with holes keep theirs: their edge is the outline
              --care head,jaw=3      what is seen of these counts so many times when faces are taken
              --hold jaw,mouth       bones that lose only faces nobody ever sees
@@ -102,7 +103,7 @@ def spare(a, most, care=(), times=3., say=print, hold=(), free=False):
 # ---- bones
 def fold(a, keep=()):
     """takes out the bones nobody names; their boxes hang from the parent with the turn they had"""
-    named = {b for c in a["clips"].values() for b in c.get("bones", {})} | set(keep); B = {b["name"]: b for b in a["g"]["bones"]}; T = pose(a["g"], {}, 0); home = {}
+    named = {b for c in a["clips"].values() for b in c.get("bones", {})} | {b["name"] for b in a["g"]["bones"] if b.get("locators")} | set(keep); B = {b["name"]: b for b in a["g"]["bones"]}; T = pose(a["g"], {}, 0); home = {}
     def to(n): return n if n in named or not B[n].get("parent") else to(B[n]["parent"])
     out = []
     for b in a["g"]["bones"]:

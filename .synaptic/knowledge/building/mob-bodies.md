@@ -46,6 +46,7 @@ From Humbaba, 2026-12-30 (his remark: a heel that sticks out behind the foot "br
 
 Our proposal, from Microsoft's [150 MB](https://learn.microsoft.com/en-us/minecraft/creator/documents/texturebudgets) for the whole add-on on weak devices and from what the pack already runs.
 
+- **How to stay below it with more detail:** [more detail for less](lean-bodies.md). A new body can aim at 600 to 1,100 faces.
 - **Memory is the scarce thing for the whole pack:** each sheet counts width x height x 4, seen or not. Empty rows at the foot count too: cutting them saved about 30 MB. A side need not be a power of two.
 - **Bones are joints, not boxes.** A box can carry its own turn inside a bone. The finished Thylacoleo has 293 boxes, 201 of them turned, on 58 bones.
 - **Where detail pays:** texels per unit 3 on the head, 4 or 5 on eye and lids, 2 on hands, 1.25 to 2 on the body, 1 inside. In play 1, 2 and 3 look the same.

@@ -44,7 +44,7 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 | Giant Mantis | 140 | 512x144 | 3 | wild | a new body is drawn in tools/remodel; waits for a yes |
 | Giant Mantis (male) | 140 | 512x64 | 3 | wild | a new body is drawn in tools/remodel; waits for a yes |
 | Giant Scorpion | 237 | 512x208 | 3 | wild |  |
-| Giant Solifuge | 425 | 512x208 | 3 | wild |  |
+| Giant Solifuge | 425 | 512x208 | 3 | wild | a new body is drawn in tools/remodel, light files in tools/light/models; waits for a yes |
 | Whip Spider | 288 | 512x176 | 3 | wild |  |
 | Whip Scorpion | 250 | 512x176 | 3 | wild |  |
 | Chupacabra | 188 | 512x80 | 3 | wild | a new body is drawn in tools/remodel; waits for a yes |
