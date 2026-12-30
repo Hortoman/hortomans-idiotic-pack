@@ -102,6 +102,17 @@ What follows from it (mine): body 2 has both hands free, so mace, flail, stab an
 - **What the poses promise:** it rears over you; it strikes at the floor some four blocks out; it looks behind him, so his back is no longer safe; his hands grab while it bites.
 - **Out of date now:** `moves_of(2)` and `models/game/phase2` still belong to the body with the sceptre. New moves come next, straight as game animations.
 
+**His answers (2026-12-31, 00:55); they replace the older ones on the same points:**
+
+| Asked | He said |
+|---|---|
+| Body 3 shows | **The body is dragged:** his legs dangle, the tendrils of the back walk, both eyes burn, worms feast on you and heal him |
+| The headless skeleton | In phase 3 the tendrils **wear it in the chest** like a trapped puppet, arms still clawing at you. In phase 4 it is **completely buried**: nothing of it is seen |
+| The worm with the skull, phase 4 | **Grows its own legs:** many small tendrils, it runs like a centipede. Careful: he does not want it insect-like in the face |
+| Winning phase 4 | **Both must die, in any order; the survivor rages** |
+
+**Order of work now:** new moves of body 2 (as game animations, no films) · body 3 · the skull worm on its own legs · body 4 without a trace of the skeleton (`chaos.py` loses the bony arms, ribs and gold) · the changes between them.
+
 **Files:** `tools/nyarlathotep/living/`: `king.py` both bodies (`King(phase=1|2)`), `skull.py` face, `stance.py` pose, hanging and waking arms, `moves.py`, `leech.py` the worm, `slim.py 1|2` (after every change of shape or move), `game.py 1|2` and `leech.py game` (write `models/game/`, read it back: 1.2 of a unit off at worst), `film.py out.mp4 1|2 [moves]`; `chaos.py` and `orphan.py` have their own bench (`slim`, `game`, or names of moves for sheets), `leech.py game [fat]`, `film4.py out.mp4`. The first drawings (`../skull.py`, `../phase1.py`) stay as history.
 
 **Next:** body 3 (between 2 and 4: it carries the skeleton), the change from 3 to 4; his word on the look, then fewer faces; strings in stances `a` and `b`, reach, script. Not tried in the game, not even in a mock fight.
