@@ -4,9 +4,8 @@ import os, sys
 import numpy as np
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from zoo_common import dump, color, COLORS
+from zoo_common import dump, color
 from voxel_view import shoot
-COLORS.update({"andesite": (136, 136, 137), "snow": (244, 248, 250), "clay": (160, 166, 179), "netherrack": (104, 42, 40), "crimson_nylium": (138, 30, 30), "blackstone": (46, 40, 46), "soul_soil": (76, 58, 46), "end_stone": (220, 222, 158), "obsidian": (24, 16, 36), "purpur_block": (170, 126, 170), "purpur_pillar": (174, 130, 174), "end_bricks": (218, 224, 162), "cherry_leaves": (232, 170, 200), "cherry_log": (56, 34, 44), "birch_leaves": (110, 146, 72), "spruce_leaves": (52, 86, 56), "oak_leaves": (66, 116, 40), "birch_log": (214, 210, 200), "nether_wart_block": (116, 8, 10), "warped_wart_block": (24, 122, 124), "crimson_stem": (100, 30, 60), "warped_stem": (50, 100, 100), "mossy_cobblestone": (100, 116, 84), "polished_blackstone_bricks": (50, 44, 52), "chiseled_red_sandstone": (180, 96, 34), "short_grass": (110, 160, 70), "fern": (92, 142, 62), "poppy": (200, 40, 30), "dandelion": (240, 210, 40), "azure_bluet": (220, 226, 216), "cornflower": (70, 100, 200), "oxeye_daisy": (230, 230, 220), "waterlily": (50, 120, 40), "spruce_fence": (105, 78, 46), "end_rod": (240, 230, 220), "crimson_roots": (150, 20, 40), "crimson_fungus": (190, 40, 30), "grass_path": (158, 132, 74), "gravel": (134, 128, 126), "cobblestone_wall": (112, 112, 112), "spruce_log": (62, 42, 24)})
 THIN = {"short_grass", "fern", "deadbush", "waterlily", "poppy", "dandelion", "azure_bluet", "cornflower", "oxeye_daisy", "crimson_roots", "crimson_fungus", "iron_chain", "iron_bars", "spruce_fence", "lantern", "ladder", "wall_sign", "stone_button"}
 Y0, Y1 = 48, 128
 def grid_of(d):

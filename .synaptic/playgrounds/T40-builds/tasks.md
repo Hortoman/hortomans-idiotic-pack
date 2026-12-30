@@ -21,6 +21,7 @@ His order (2026-12-30): check all generated structures (museum, zoo island, mart
   - Museum: dioramas (start with one wing), settle it into the land, richer decoration inside.
 - [x] T40.11 Anthill, version 3: on branch `hold/anthill-zoo-museum` (`tests/nest_test.mjs`, `nests_test.mjs`), [ants](../../knowledge/game/ants.md)
 - **Held work lies on the branch `hold/anthill-zoo-museum`**, not on main, because every chat releases from main and he wants these three out together. Continue there; merge it when all three are done. Done on it: anthill (T40.11). Next: zoo island, then museum.
+- [x] T40.12 Zoo island: on branch `hold/anthill-zoo-museum` (`tests/island_test.mjs`), [zoo island](../../knowledge/game/zoo-island.md)
 - [ ] T40.7 Then anthill, zoo island, museum: look, ask, build, one at a time. **No release until all three are done** (his order above)
 
 ## Technique (sources read 2026-12-30)

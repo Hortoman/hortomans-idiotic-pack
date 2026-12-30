@@ -18,6 +18,7 @@ def plan_of(x0, x1, z0, z1, cut, bottom, S, base, inside=lambda x, z: True):
     top = {}
     for a, b, c, e, f, g, t in ops:
         name = t.split(" ")[0]
+        if name.startswith("light_block"): name = "air"
         for x in range(max(a, x0), min(e, x1) + 1):
             for z in range(max(c, z0), min(g, z1) + 1):
                 hi = cut if inside(x, z) else 999
@@ -40,7 +41,7 @@ def under(x, z):  # the museum and the performance hall: cut the roof off
     if max(abs(x), abs(z)) <= 21: return True
     return (abs(z) <= 21 and 14 <= abs(x) <= ends["east" if x > 0 else "west"] + 2) or (abs(x) <= 21 and 14 <= abs(z) <= ends["south" if z > 0 else "north"] + 2)
 
-X = max(128, ends["east"] + 24, ends["west"] + 24); Z = max(128, ends["north"] + 24, ends["south"] + 24)
+X = max(224, ends["east"] + 24, ends["west"] + 24); Z = max(224, ends["north"] + 24, ends["south"] + 24)
 up = [e for e in p["exhibits"] if e["wing"] != "basement"]; down = [e for e in p["exhibits"] if e["wing"] == "basement"]
 order = sorted(up, key=lambda e: (["east", "north", "south", "west"].index(e["wing"]), e["floor"], e["u0"], e["side"])) + down
 num = {e["title"]: i + 1 for i, e in enumerate(order)}
@@ -50,12 +51,12 @@ def numbers(img, floor, x0, z0, S, size):
         if e["floor"] == floor:
             dr.text((((e["x0"] + e["x1"]) / 2 - x0) * S, ((e["z0"] + e["z1"]) / 2 - z0) * S), str(num[e["title"]]), font=font(size), anchor="mm", fill="white", stroke_width=3, stroke_fill="black")
 
-S = 6
+S = 4
 ground = plan_of(-X, X, -Z, Z, F + 7, F, S, (44, 66, 40), under)
-numbers(ground, 0, -X, -Z, S, 26)
+numbers(ground, 0, -X, -Z, S, 20)
 dr = ImageDraw.Draw(ground)
-for x, z, t in [(0, -9, "HUB"), (78, 72, "race track"), (78, 56, "arena"), (81, -54, "residence"), (83, -102, "cliffs and falls"), (-78, -88, "forest and trail"), (-77, 66, "deep pond"), (66, 108, "platforms"), (110, 110, "performance")]:
-    dr.text(((x + X) * S, (z + Z) * S), t, font=font(22), anchor="mm", fill="white", stroke_width=3, stroke_fill="black")
+for x, z, t in [(0, -9, "HUB"), (78, 72, "race track"), (78, 56, "arena"), (81, -54, "residence"), (83, -102, "cliffs and falls"), (88, -160, "mountain, road tunnel below"), (-84, -76, "woods and trail"), (-84, 80, "lake"), (66, 108, "platforms"), (110, 110, "hall"), (140, 20, "road"), (0, -170, "avenue"), (0, 170, "avenue"), (180, 0, "avenue"), (-180, 0, "avenue")] + [(g["x"], g["z"], "gate") for g in d["gates"]] + [((q["x0"] + q["x1"]) / 2, (q["z0"] + q["z1"]) / 2, f"plot {q['n']}\n{q.get('use') or 'free'}") for q in d["plots"]]:
+    dr.multiline_text(((x + X) * S, (z + Z) * S), t, font=font(22), anchor="mm", align="center", fill="white", stroke_width=3, stroke_fill="black")
 # the four endless lands round the island (made in game, so only their place and kind are shown)
 M = 90
 sheet_w = ground.width + 2 * M
