@@ -31,66 +31,67 @@ def cave():
     N1, N2 = smooth_noise(5, 23, (NX, NZ, NY)).transpose(0, 2, 1), smooth_noise(6, 8, (NX, NZ, NY)).transpose(0, 2, 1); x, y, z = np.meshgrid(np.arange(NX), np.arange(NY), np.arange(NZ), indexing="ij", sparse=True)
     fx, fz = np.meshgrid(np.arange(NX), np.arange(NZ), indexing="ij"); u, w = (fx - 128) / 122, (fz - 160) / 154; edge = np.maximum(np.abs(u) ** 3 + np.abs(w) ** 4, 0)
     floor = 13 + 7 * N1[:, 20, :] + 3 * N2[:, 20, :] + 34 * np.clip(edge - .62, 0, 1) ** 1.3 * 1.6
-    lake = ((fx - 130) / (52 + 16 * N1[:, 50, :])) ** 2 + ((fz - 150) / (50 + 12 * N1[:, 70, :])) ** 2; river = np.abs(fx - 128 - 26 * np.sin(fz / 31) - 10 * np.sin(fz / 13)) + 60 * (fz < 190)
+    lake = ((fx - 130) / (52 + 16 * N1[:, 50, :])) ** 2 + ((fz - 192) / (44 + 10 * N1[:, 70, :])) ** 2; river = np.abs(fx - 128 - 26 * np.sin(fz / 31) - 10 * np.sin(fz / 13)) + 60 * (fz < 225)
     floor = np.where(lake < 1.25, np.minimum(floor, 12 + 14 * np.clip(lake - 1, 0, 1)), floor); floor = np.where(river < 9, np.minimum(floor, 11 + np.maximum(0, river - 4)), floor)
     roof = 96 - 9 * N1[:, 90, :] - 5 * N2[:, 90, :] - 60 * np.clip(edge - .55, 0, 1.2)
     f, r = floor[:, None, :], roof[:, None, :]; g = np.zeros((NX, NY, NZ), np.uint8); solid = (y <= f) | (y >= r)
-    v = N2 * .6 + N1 * .4; g[solid] = np.array([K["black"], K["ash"], K["rock"], K["rust"], K["rock"]], np.uint8)[np.clip((v * 5).astype(int), 0, 4)][solid]
+    v = N2 * .6 + N1 * .4; g[solid] = np.array([K["black"], K["black"], K["ash"], K["rock"], K["rust"]], np.uint8)[np.clip((v * 5).astype(int), 0, 4)][solid]
     m = (lake < 1)[:, None, :] & (y <= 12); g[np.broadcast_to(m, g.shape)] = K["ice"]; m = (lake < .96)[:, None, :] & (y == 12) & (N2 > .62); g[np.broadcast_to(m, g.shape)] = K["black"]
     m = (river < 5)[:, None, :] & (y <= 10) & (lake >= 1)[:, None, :]; g[np.broadcast_to(m, g.shape)] = K["blood"]
     m = (river < 5)[:, None, :] & (y > 10) & (y < 14) & (lake >= 1)[:, None, :]; g[np.broadcast_to(m, g.shape)] = 0
 
 def ground(x, z): return int(floor[min(NX - 1, max(0, x)), min(NZ - 1, max(0, z))])
 
-def tree_man(cx=126, cz=160):
-    """Seen from the way in as in the painting: the broken egg of his body open on the left, and the face looking back at you from the right."""
-    b = Block(cx, 12, cz, 52, 74, 36); b.x = -b.x                                    # east is on your left when you look south
-    for sx in (-1, 1):                                                                 # two boats, two hollow trunks for legs
-        o = 11 * sx; b.put((b.ball(o, 1, -2, 7, 5, 16) <= 1) & (b.y <= 2), "wood"); b.put((b.ball(o, 2, -2, 5, 4, 14) <= 1) & (b.y > 0), "air"); b.put(b.bar((o, 0, -15), (o, 9, -20), 1), "wood")
-        b.put(b.bar((o, 0, 0), (o * .85, 27, 2), 5, 4), "bark"); b.put(b.bar((o * 1.02, 8, -5), (o * .9, 17, -5), 1.5), "black")
-        for k in range(5): a = k * 1.26 + sx; b.put(b.bar((o, 4, 0), (o + 9 * math.cos(a), -1, 9 * math.sin(a)), 1.7, .8), "bark")
-        for dx, dy, dz in ((11, 14, -9), (6, 23, -13), (13, 6, 8), (3, 26, 14)): b.put(b.bar((o * .85, 24, 2), (o * .85 + sx * dx, 24 + dy, 2 + dz), 1.6, .5), "bark"); b.put(b.bar((o * .85 + sx * dx * .6, 24 + dy * .6, 2 + dz * .6), (o * .85 + sx * dx * 1.1, 24 + dy * .7, 2 + dz * 1.3), .8, .4), "bark")
-    shell = b.ball(-1, 38, 4, 25, 14, 16); edge = -11 + 3 * np.sin(b.y * .9) + 2.5 * np.sin(b.z * 1.1); b.put(shell <= 1, "pale"); b.put((shell <= .8) & (b.x < 12), "stone"); b.put((shell <= .74) & (b.x < 10), "air"); b.put((shell <= 1.06) & (b.x < edge), "air")
-    b.put((shell <= .78) & (b.y <= 29) & (b.y > 27) & (b.x < 12), "wood"); b.put((abs(b.x) <= 4) & (abs(b.z - 4) <= 2) & (b.y == 32), "wood"); b.put((b.ball(7, 33, 8, 3) <= 1), "fire"); b.put((abs(b.x + 2) < 5) & (b.x % 4 == 0) & (b.z == 4) & (b.y == 33), "lamp"); b.put((abs(b.x) < 6) & (b.x % 5 == 0) & (abs(b.z - 4) == 4) & (b.y > 29) & (b.y < 33), "skin"); b.put(b.ball(4, 33, 13, 3, 3, 2) <= 1, "red")      # the tavern in his belly
-    for q in (-3, 3): b.put(b.bar((-34, 0, 2 + q), (-14, 29, 4 + q * .8), .6), "wood")     # the ladder up to it
-    for k in range(2, 29, 3): t = k / 29; b.put((b.y == k) & (abs(b.x + 34 - 20 * t) < 1) & (abs(b.z - 2 - 2 * t) < 3), "wood")
-    b.put(b.bar((-14, 40, 4), (-16, 62, 4), .6), "wood"); b.put((abs(b.x + 21) <= 5) & (abs(b.z - 4) <= 0) & (b.y > 53) & (b.y < 61), "red")
-    hx, hy, hz = 27, 44, -9; b.put(b.bar((18, 39, 1), (hx, hy - 5, hz + 2), 7.5, 6), "pale"); f = (b.ball(hx, hy + 2, hz, 9, 9, 9) <= 1) | (b.ball(hx - .6, hy - 5, hz - 1.4, 6.6, 8, 7) <= 1); b.put(f, "pale")      # the head
-    for sx, ex in ((-1, hx - 4.4), (1, hx + 3.4)):
-        b.put((b.ball(ex, hy + 2, hz - 8, 2.8, 2, 1.8) <= 1), "bone2"); b.put(b.ball(ex, hy + 1.9, hz - 8.5, 2.3, 1.2, 1.9) <= 1, "bone"); b.put(b.ball(ex - 1, hy + 1.9, hz - 10, 1.1, 1.3, 1.2) <= 1, "black"); b.put(b.bar((ex - 2.4, hy + 3.4, hz - 9.4), (ex + 2.4, hy + 3, hz - 9), .75), "skin"); b.put(b.bar((ex - 2.6, hy + 4.2 + (sx < 0) * .3, hz - 8.2), (ex + 2.6, hy + 4.4 + (sx > 0) * .3, hz - 8), .8), "bark"); b.put(b.ball(ex + sx * .8, hy - 3.4, hz - 6.4, 2.6, 2.6, 2) <= 1, "pale")
-    b.put(b.bar((hx - .6, hy + 3, hz - 8.6), (hx - 1, hy - 2.6, hz - 10.6), .9, 1.7), "pale"); b.put(b.bar((hx - 3.2, hy - 6.6, hz - 8.2), (hx + 1.6, hy - 6.3, hz - 8.6), .7), "pink"); b.put(b.ball(hx + 9, hy, hz + 1, 1.6, 3, 2.4) <= 1, "pink"); b.put(b.ball(hx - 9.4, hy, hz + 1, 1.6, 3, 2.4) <= 1, "pink"); b.put((f) & (b.z > hz + 2) & (b.y > hy - 3), "bark")
-    disc = np.sqrt((b.x - hx) ** 2 + (b.z - hz) ** 2); b.put((disc <= 17) & (b.y >= hy + 10) & (b.y <= hy + 11), "stone"); b.put((disc <= 17.4) & (disc > 15.8) & (b.y == hy + 12), "bone2")      # the millstone he wears, and his bagpipes
-    b.put(b.ball(hx, hy + 17, hz, 7, 6, 6) <= 1, "pink"); b.put(b.bar((hx + 3, hy + 20, hz), (hx + 10, hy + 26, hz - 4), 1), "wood"); b.put(b.bar((hx - 3, hy + 20, hz), (hx - 9, hy + 27, hz + 4), 1), "wood"); b.put(b.bar((hx, hy + 15, hz - 5), (hx - 1, hy + 13, hz - 14), 1.1, 1.8), "wood")
-    for k in range(9): a = k * .7; p = Block(round(cx - hx - 14 * math.cos(a)), 12 + hy + 12, round(cz + hz + 14 * math.sin(a)), 1, 4, 1, 0); p.put((p.x == 0) & (p.z == 0) & (p.y < 3), "skin"); p.put((p.x == 0) & (p.z == 0) & (p.y == 3), "bone" if k % 2 else "red")
+def ribs():
+    """The way from the stairs to the lake runs through the chest of something that died here."""
+    for k in range(7):
+        z = 98 + k * 9; h = 40 - abs(k - 3) * 3; b = Block(128, 12, z, 34, 52, 8, 4)
+        for sx in (-1, 1):
+            last = None
+            for q in range(15): a = q / 14 * 2.75; p = (sx * (25 * math.sin(a) ** .8 if a < 3.1 else 0), h * (1 + math.cos(a)) / 2 + 1, 3 * math.sin(a * 1.4) - q * .2); last and b.put(b.bar(last, p, 2.3 - q * .09), "bone2" if (q + k) % 5 else "bone", True); last = p
+        b.put(b.ball(0, h + 2, 0, 4, 4, 3.4) <= 1, "bone2"); b.put(b.bar((0, h + 3, 0), (0, h + 11, 3), 1.8, .6), "bone2")
 
-def ears(cx=58, cz=214):
-    y = ground(cx, cz); b = Block(cx, y, cz, 24, 50, 44, 6)
-    for sx in (-1, 1):
-        o = 7 * sx; r = np.sqrt((b.y - 22) ** 2 / 1.7 + (b.z - (b.y - 22) * .12) ** 2); body = (r <= 15) & (abs(b.x - o) <= 3); low = b.ball(o, 6, -2, 4, 8, 8) <= 1; b.put(body | low, "pink")
-        rim = (r <= 15) & (r > 12.2) & (abs(b.x - o - 1.5 * sx) <= 4); b.put(rim, "pale"); b.put((r <= 11) & ((b.x - o) * sx > 1), "air", False); b.put((abs(r - 8) < 1.3) & (abs(b.x - o) <= 3) & (b.z > -5), "pale"); b.put(((b.y - 18) ** 2 + (b.z + 3) ** 2 < 9) & (abs(b.x - o) <= 4), "black")
-    blade = (abs(b.x) <= 1) & (b.z < -4) & (b.z > -42) & (b.y < 26) & (b.y > 13 + np.maximum(0, (-b.z - 28)) * .9); b.put(blade, "iron"); b.put((abs(b.x) <= 0) & (b.z < -4) & (b.z > -42) & (b.y == 13), "bone"); b.put((abs(b.x) <= 2) & (b.z >= -4) & (b.z < 26) & (abs(b.y - 21) < 3), "wood")
-    b.put((abs(b.x) == 1) & (abs(b.z + 12) < 3) & (abs(b.y - 21) < 3), "gold"); b.put(b.bar((0, 30, 5), (0, 48, 9), .8), "wood")
+def altar(cx=128, cz=196):
+    """The summoning place: an island in the frozen lake, the stand for his skull in the middle, nine black needles chained to the roof."""
+    b = Block(cx, 12, cz, 30, 88, 30, 4); r = np.sqrt(b.x ** 2 + b.z ** 2); on = np.arctan2(b.z, b.x)
+    for k in range(5): b.put((r <= 23 - k * 3.4 + 1.2 * np.sin(on * 9 + k)) & (b.y <= 1 + k) & (b.y > k - 4), "black" if k % 2 else "ash")
+    b.put((r < 9.4) & (r > 8) & (b.y == 5), "blood"); b.put((np.abs(np.sin(on * 4.5)) < .12) & (r > 9) & (r < 22) & (b.y <= 5) & (b.y > 0), "blood")
+    for k in range(9):
+        a = k * 2 * math.pi / 9 + .35; x, z = 18 * math.cos(a), 18 * math.sin(a); h = 25 + 7 * (k % 3); t = np.clip(b.y / h, 0, 1); e = np.maximum(abs(b.x - x), abs(b.z - z)); b.put((e <= 2.8 * (1 - t) + .4) & (b.y >= 0) & (b.y < h), "black"); b.put((e <= 3) & (b.y == 9) & (e > 1), "dark iron"); b.put(b.bar((x, h - 4, z), (x * .35, 72, z * .35), .5), "dark iron", True); b.put((abs(b.x - x * .8) < 1) & (abs(b.z - z * .8) < 1) & (b.y > 3) & (b.y < 7), "fire", True)
+    b.put((np.maximum(abs(b.x), abs(b.z)) <= 2) & (b.y <= 7) & (b.y > 4), "stone"); b.put((r < .8) & (b.y > 7) & (b.y < 12), "wood"); b.put((abs(b.x) <= 1) & (b.z == 0) & (b.y == 10), "wood"); b.put(b.ball(0, 13, 0, 1.6, 1.6, 1.8) <= 1, "bone")
+    for sx in (-1, 1):                                                                 # a high back of blades behind the stand
+        for k in range(6): b.put(b.bar((sx * (1.5 + k * 1.2), 4, 6), (sx * (3 + k * 3.4), 30 - k * 3.6, 9 - k * .6), 1, .3), "iron" if k % 2 else "dark iron")
 
-def bird_king(cx=206, cz=96):
-    y = ground(cx, cz); b = Block(cx, y, cz, 24, 62, 24, 8)
-    for dx in (-8, 8):
-        for dz in (-6, 8): b.put(b.bar((dx, -4, dz), (dx * .9, 20, dz * .9), 1.3), "gold")
-    b.put((abs(b.x) <= 9) & (abs(b.z - 1) <= 8) & (abs(b.y - 20) <= 1), "wood"); b.put((abs(b.x) <= 9) & (b.z >= 8) & (b.z <= 9) & (b.y > 20) & (b.y < 48), "wood"); b.put((abs(b.x) <= 9) & (b.z >= 8) & (b.z <= 9) & (b.y >= 44) & ((b.x + b.y) % 4 == 0), "gold")
-    b.put(b.ball(0, 30, 3, 7.5, 12, 6) <= 1, "robe"); b.put(b.ball(0, 23, -2, 7, 4.5, 8) <= 1, "robe")
-    for sx in (-1, 1): b.put(b.bar((4 * sx, 22, -8), (4.4 * sx, 6, -11), 2.6, 1.7), "robe"); b.put(b.ball(4.4 * sx, 4, -12, 3, 2.6, 4.6) <= 1, "stone"); b.put(b.bar((6 * sx, 37, 2), (8 * sx, 29, -6), 1.9, 1.5), "robe")
-    b.put(b.bar((8, 29, -6), (3, 40, -14), 1.5, 1.2), "robe"); b.put(b.ball(0, 45, 0, 5, 5.5, 6) <= 1, "robe"); b.put(b.bar((0, 46, -4), (0, 41, -16), 3, .8), "dark iron"); b.put(b.bar((0, 43, -5), (0, 38.6, -13), 1.8, .6), "dark iron")
-    for sx in (-1, 1): b.put(b.ball(4 * sx, 47, -2.6, 1.5) <= 1, "lamp")
-    r = np.sqrt(b.x ** 2 + (b.z - .5) ** 2); b.put((r <= 6.6) & (b.y >= 50) & (b.y <= 57), "dark iron"); b.put((r <= 5) & (b.y >= 53) & (b.y <= 57), "air"); [b.put(b.bar((5 * sx, 57, 0), (8 * sx, 60, 0), .9), "dark iron") for sx in (-1, 1)]      # a cauldron for a crown
-    b.put(b.bar((2, 39, -14), (0, 33, -20), 1.4, 1), "skin"); [b.put(b.bar((s, 33, -20), (s * 2.4, 26, -21), .8), "skin") for s in (-1, 1)]      # what he eats
-    pit = np.sqrt(b.x ** 2 + (b.z + 1) ** 2); b.put((pit <= 5.5) & (b.y <= 0), "black"); b.put((pit <= 7) & (pit > 5.5) & (b.y <= 1) & (b.y > -2), "bone2"); b.put((b.ball(0, 9, 0, 5.6, 7, 5.6) <= 1) & (b.ball(0, 9, 0, 4.6, 6, 4.6) > 1), "glass")
+def falls():
+    """Blood out of the roof, down the side walls, into two pools."""
+    for x, z, w in ((30, 150, 5), (226, 176, 6), (40, 232, 4), (214, 96, 4)):
+        y = ground(x, z); b = Block(x, y, z, 14, 96, 14, 4); r = np.sqrt(b.x ** 2 + b.z ** 2); b.put((r <= 12 + 2 * np.sin(np.arctan2(b.z, b.x) * 5)) & (b.y <= 0) & (b.y > -3), "blood"); b.put((abs(b.x) <= w * .5) & (abs(b.z + np.round(1.4 * np.sin(b.y / 7))) <= w) & ((b.z * 7 + b.y // 9) % 5 != 0) & (b.y > 0), "blood", True)
 
-def music(cx=52, cz=88):
-    y = ground(cx, cz); b = Block(cx, y, cz, 40, 70, 34, 8)
-    b.put((b.ball(4, 9, 6, 13, 9, 17) <= 1), "wood"); b.put((b.ball(4, 9, 6, 13, 9, 17) <= 1) & (b.y > 12), "air"); b.put((((b.x - 4) / 12.4) ** 2 + ((b.z - 6) / 16.4) ** 2 <= 1) & (b.y == 12), "bark"); b.put(((b.x - 4) ** 2 + (b.z - 4) ** 2 <= 14) & (b.y == 12), "black"); b.put(b.bar((4, 12, -8), (4, 17, -30), 2.4), "wood"); [b.put(b.bar((4 + s, 13.6, 16), (4 + s, 19, -29), .5), "string") for s in (-1, 1)]      # a lute
-    b.put(b.bar((-6, 4, 12), (-6, 58, 20), 2.2, 1.6), "gold"); b.put(b.bar((-6, 4, 12), (-6, 40, -20), 3.2, 2), "wood"); b.put(b.bar((-6, 58, 20), (-6, 52, 4), 2.2), "gold"); b.put(b.bar((-6, 52, 4), (-6, 40, -20), 2.2), "gold")      # a harp grown out of it
-    for k in range(1, 12): t = k / 12; b.put(b.bar((-6, 4 + 36 * t, 12 - 32 * t), (-6, 57 - 16 * t, 18 - 36 * t), .45), "string", True)
-    b.put(b.ball(-6, 34, 3, 2, 2.4, 1.6) <= 1, "skin"); b.put(b.bar((-6, 32, 3), (-6, 25, 5), 1.6, 1), "skin"); [b.put(b.bar((-6, 31, 3), (-6, 36, 3 + s * 7), .8), "skin") for s in (-1, 1)]; [b.put(b.bar((-6, 26, 5), (-6, 18, 5 + s * 3), .9), "skin") for s in (-1, 1)]      # somebody strung in it
-    r = np.sqrt((b.y - 9) ** 2 + (b.z + 14) ** 2); b.put((r <= 10) & (b.x > 18) & (b.x < 32), "red"); b.put((r <= 10) & ((b.x == 18) | (b.x == 32)), "bone"); b.put((r <= 10.6) & (r > 9) & ((b.x == 19) | (b.x == 31)), "gold")      # a drum
+def gallows():
+    """Both sides of the way: gibbets, stakes, wheels, and swords as high as houses stuck in the ground."""
+    for k in range(34):
+        x, z = R.choice((R.randint(24, 92), R.randint(164, 232))), R.randint(48, 246); y = ground(x, z); kind = R.random(); b = Block(x, y, z, 12, 44, 12, 5)
+        if kind < .4: h = R.randint(14, 24); b.put(b.bar((0, -2, 0), (0, h, 0), 1.1), "wood"); b.put(b.bar((0, h, 0), (8, h, 0), .9), "wood"); b.put(b.bar((0, h - 6, 0), (5, h, 0), .6), "wood"); b.put((b.x == 7) & (b.z == 0) & (b.y < h) & (b.y > h - 6), "dark iron"); e = np.maximum(abs(b.x - 7), abs(b.z)); b.put((e == 1) & ((b.x + b.z) % 2 == 0) & (b.y > h - 11) & (b.y <= h - 6), "iron"); b.put((e == 0) & (b.y > h - 11) & (b.y < h - 7), "bone")
+        elif kind < .65:
+            h = R.randint(26, 38); d = R.uniform(-6, 6); m = b.bar((0, -3, 0), (d, h * .7, 0), 1.9, 2.5) & (abs(b.z) <= 1); b.put(m, "iron"); b.put(m & (abs(b.x - d * b.y / (h * .7)) < 1), "dark iron"); b.put(b.bar((d - 7, h * .7, 0), (d + 7, h * .7 + 1, 0), 1.3), "black"); b.put(b.bar((d, h * .7, 0), (d * 1.4, h, 0), 1), "red"); b.put(b.ball(d * 1.4, h, 0, 2) <= 1, "black")
+        else:
+            for q in range(5): u, v, h = R.randint(-8, 8), R.randint(-8, 8), R.randint(7, 15); b.put((b.x == u) & (b.z == v) & (b.y < h) & (b.y > -4), "black"); b.put(b.ball(u, h - 1, v, 1.3, 1.5, 1.3) <= 1, "bone")
+
+def temple_hall():
+    """Seen apart: the bottom hall of the temple. His coffin at the end, and right in front of it the floor torn open: you cannot miss the way down."""
+    global g
+    g = np.zeros((72, 48, 96), np.uint8); x, y, z = np.meshgrid(np.arange(72) - 36, np.arange(48) - 16, np.arange(96), indexing="ij"); n1 = smooth_noise(9, 11, (72, 96, 48)).transpose(0, 2, 1)
+    wall = (abs(x) > 27) | (y > 25) | (z > 82) | (z < 3) | (y <= 0); g[wall] = K["rust"]; g[wall & (n1 > .5)] = K["rock"]; g[(y == 0) & (abs(x) <= 27)] = K["ash"]; g[(y == 0) & (abs(x) <= 6) & (z < 50)] = K["black"]; g[(y == 0) & (abs(x) == 6) & (z < 50)] = K["gold"]
+    for k in range(5):
+        for sx in (-1, 1): r = np.maximum(abs(x - 19 * sx), abs(z - 14 - k * 14)); g[(r <= 3) & (y > 0) & (y < 26)] = K["rock"]; g[(r <= 4) & ((y < 3) | (y > 22)) & (y > 0) & (y < 26)] = K["black"]; g[(abs(x - 14 * sx) <= 0) & (abs(z - 14 - k * 14) <= 0) & (y > 0) & (y < 4)] = K["dark iron"]; g[(abs(x - 14 * sx) <= 0) & (abs(z - 14 - k * 14) <= 0) & (y == 4)] = K["fire"]
+    for k in range(4): g[(abs(x) <= 13 - k * 2) & (z > 66 + k * 2) & (y <= k + 1) & (y > 0)] = K["black" if k % 2 else "stone"]                  # the steps of the coffin
+    lie = (z - 75) / 6.5; wide = 3.6 - 1.6 * np.abs(x * 0) - .0; cof = (abs(x) <= np.where((y - 5) / 14 > .66, 4.4 - ((y - 5) / 14 - .66) * 5, 2.6 + (y - 5) / 14 * 2.7)) & (y >= 5) & (y <= 19) & (z >= 75) & (z <= 79)      # upright, leaning on the wall behind it, open
+    g[cof] = K["gold"]; inner = cof & (abs(x) <= np.where((y - 5) / 14 > .66, 3 - ((y - 5) / 14 - .66) * 4, 1.4 + (y - 5) / 14 * 2.4)) & (y > 5) & (y < 18) & (z < 78); g[inner] = 0; g[inner & (z == 77)] = K["black"]
+    body = (((x / 1.7) ** 2 + ((y - 10.5) / 5) ** 2 + ((z - 77) / 1.3) ** 2) <= 1); g[body] = K["bone2"]; g[body & (y % 3 == 0)] = K["bark"]; g[(abs(x) <= 2) & (y == 12) & (z == 75)] = K["gold"]                      # his body wrapped, and no head on it
+    for sx in (-1, 1): g[(abs(x - 9 * sx) <= 1) & (abs(z - 76) <= 1) & (y > 4) & (y < 17)] = K["black"]; g[(abs(x - 9 * sx) <= 1) & (abs(z - 76) <= 1) & (y >= 17) & (y < 19)] = K["fire"]
+    hole = ((x / 10.5) ** 2 + ((z - 53) / 9.5) ** 2) + .5 * (n1 - .5); g[(hole < 1) & (y <= 0) & (y > -16)] = 0; g[(hole < 1.35) & (hole >= 1) & (y == 0)] = K["red"]; g[(hole < 1.12) & (hole >= 1) & (y == 1) & ((x + z) % 3 == 0)] = K["bone"]; g[(hole < 1) & (y <= -15)] = K["ember"]
+    for k in range(15): g[(abs(x) <= 3) & (np.abs(z - 45 - k) <= 0) & (y <= -k) & (y > -k - 2)] = K["bone"]                                 # a stair of bones going into it
+    return g
 
 def city():
     """Along the far end: a town that has been burning for ever, black against its own light."""
@@ -126,8 +127,8 @@ def heaven():
         if k in (0, 6): b.put((abs(b.x) <= 26) & (abs(b.z) <= 3) & (up < 30 - abs(b.x) * .5) & (up > -9), "stone")
         b.put((abs(abs(b.x) - 24) <= 1) & (up < 20) & (up > -9), "stone"); b.put((abs(abs(b.x) - 24) <= 1) & (abs(b.z) < 3) & (up > 3) & (up < 15), "window"); b.put((abs(b.x) - 24 + up * .9 > 18) & (abs(b.x) < 40) & (abs(b.z) < 2) & (up < 14) & (up > -9) & (abs(b.x) > 24), "stone")
         b.put((up >= 20) & (up <= 20 + (24 - abs(b.x)) * .5) & (up >= 18.4 + (24 - abs(b.x)) * .5) & (abs(b.x) <= 25), "ash")
-    for x, z, h, w in ((104, 108, 36, 6), (152, 108, 40, 6), (128, 206, 36, 8), (86, 200, 34, 4), (170, 200, 36, 4), (60, 130, 26, 4), (200, 150, 30, 4), (212, 220, 24, 3), (40, 250, 26, 3)):
-        b = Block(x, 60, z, 12, 43, 12, 60); up = -b.y + 34; e = np.maximum(abs(b.x), abs(b.z)); cone = np.where(up < h * .55, w, w * (1 - (up - h * .55) / (h * .45))); b.put((e <= cone) & (up <= h) & (up > -9), "stone"); b.put((e == w) & (up > 4) & (up < h * .5) & (np.minimum(abs(b.x), abs(b.z)) <= 1) & (up % 9 < 5), "window"); b.put((e <= .5) & (up > h) & (up < h + 7), "gold"); b.put(((b.x == 0) & (abs(b.z) < 3) | (b.z == 0) & (abs(b.x) < 3)) & (np.round(up) == round(h + 4)), "gold")
+    for x, z, h, w in ((104, 108, 36, 6), (152, 108, 40, 6), (128, 196, 34, 8), (86, 200, 34, 4), (170, 200, 36, 4), (60, 130, 26, 4), (200, 150, 30, 4), (212, 220, 24, 3), (40, 250, 26, 3)):
+        b = Block(x, 60, z, 12, 43, 12, 60); up = -b.y + 34; e = np.maximum(abs(b.x), abs(b.z)); cone = np.where(up < h * .55, w, w * (1 - (up - h * .55) / (h * .45))); b.put((e <= cone) & (up <= h) & (up > -9), "stone"); b.put((e == w) & (up > 4) & (up < h * .5) & (np.minimum(abs(b.x), abs(b.z)) <= 1) & (up % 9 < 5), "window"); b.put((e <= .5) & (up > h) & (up < h + 9), "iron")
     for k in range(22):                                                                # chains, cages on some
         x, z, l = R.randint(30, 226), R.randint(50, 250), R.randint(16, 48); b = Block(x, 60, z, 3, 42, 3, 46); up = -b.y + 34; b.put((b.x == 0) & (b.z == 0) & (up < l) & (up > -9), "dark iron", True)
         if k % 2: e = np.maximum(abs(b.x), abs(b.z)); b.put((e == 2) & ((b.x + b.z) % 2 == 0) & (up >= l) & (up < l + 6), "iron"); b.put((e <= 2) & ((up == l) | (up == l + 6)), "dark iron"); b.put((e == 0) & (up > l + 3) & (up < l + 6), "lamp" if k % 4 == 1 else "bone")
@@ -152,10 +153,12 @@ def litter():
         elif k < .9: b.put(b.bar((0, 0, 0), (0, 10, 0), .5), "wood"); r = np.sqrt(b.x ** 2 + b.z ** 2); b.put((r <= 4.2) & (r > 3) & (b.y == 10), "wood"); b.put((b.x == 0) & (b.z == 0) & (b.y == 11), "skin")      # wheels on poles
         else: b.put(b.ball(0, 1, 0, 3, 3, 3.6) <= 1, "bone"); [b.put(b.ball(1.3 * s, 2, -3, 1) <= 1, "black") for s in (-1, 1)]
 
-def build(): cave(); way_in(); litter(); city(); skull(); heaven(); music(); ears(); bird_king(); tree_man(); return g
-VIEWS = {"arrival": ((128, 63, 17), (131, 40, 170)), "tree_man": ((128, 30, 88), (124, 50, 160)), "gate": ((116, 24, 206), (129, 42, 276)), "king": ((172, 26, 58), (208, 50, 100)), "ears": ((90, 24, 160), (54, 40, 214)), "music": ((66, 34, 34), (48, 36, 92)), "heaven": ((92, 20, 84), (134, 82, 172))}
+def build(): cave(); way_in(); litter(); falls(); city(); skull(); heaven(); ribs(); gallows(); altar(); return g
+VIEWS = {"arrival": ((128, 65, 17), (128, 34, 170)), "ribs": ((131, 19, 88), (127, 30, 190)), "altar": ((140, 36, 162), (127, 24, 198)), "gate": ((116, 24, 222), (129, 42, 276)), "gallows": ((58, 34, 70), (96, 28, 190)), "coffin": ((40, 25, 14), (36, 19, 66))}
 if __name__ == "__main__":
-    out = sys.argv[1]; build(); print("blocks", int((g > 0).sum())); pal = [(*C[k], 0 if k == "air" else .45 if k == "glass" else 1) for k in C]; light = glow_of(g, LAMPS, 4, 9, .42)
-    for n, (e, l) in VIEWS.items():
-        if len(sys.argv) > 2 and n not in sys.argv[2:]: continue
-        shoot(g, pal, [c + .5 for c in e], [c + .5 for c in l], 1100, 720, 82, sun=(.2, .8, -.5), haze=250, sky=np.array((96, 34, 22), np.float32), ambient=.42, direct=.2, glow=light).save(os.path.join(out, f"hell_{n}.png")); print(n, flush=True)
+    out = sys.argv[1]; names = sys.argv[2:] or list(VIEWS); pal = [(*C[k], 1 if i else 0) for i, k in enumerate(C)]
+    for hall in (True, False):
+        todo = [n for n in names if (n == "coffin") == hall]
+        if not todo: continue
+        temple_hall() if hall else build(); light = glow_of(g, LAMPS, 4, 9, .42)
+        for n in todo: e, l = VIEWS[n]; shoot(g, pal, [c + .5 for c in e], [c + .5 for c in l], 1100, 720, 82, sun=(.2, .8, -.5), haze=230, sky=np.array((80, 24, 16), np.float32), ambient=.4, direct=.18, glow=light).save(os.path.join(out, f"hell_{n}.png")); print(n, flush=True)

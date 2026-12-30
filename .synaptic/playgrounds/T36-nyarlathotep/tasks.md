@@ -6,6 +6,7 @@
 
 - S1: its skull first.
 - S2: summoning is propping the skull on an armor stand already in the temple, centred and surrounded by decoration.
+- S2 changed by him, 2026-12-30: his body lies in a coffin in the temple; the summoning stand is in the [hell](../T41-hell/tasks.md) below, entered right in front of the coffin.
 - S3: phase 1 is skeletal, but not like a vanilla skeleton, and carries the skull.
 - S4: the last phase is like Lovecraft's depiction.
 - S5: the two phases between show the tendrils taking over the body.
