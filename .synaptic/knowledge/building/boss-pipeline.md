@@ -52,6 +52,9 @@ Ordered by the owner on 2026-12-30: "build it into a boss pipeline for future re
 
 A big boss is worked on a branch `hold/<boss>`, with tools and notes on main at once.
 
+**Strings** (between moves and wiring): draw them in `strings.py` with stances `a` and `b`; in `MOVES` say `from`, `to`, `link`, `ender`, `stop`; how long they get is `strings` and `lets` in `TEMPER`. The kit chooses the end by where you stand.
+**Gaits** (the same station): `walk` (near) and, if he has one, `run` (far). The packer makes `back` out of `walk` and ties all three to `qol:pace`, tenths of the drawn speed. `heft` = speed gained per tick, `prowl` = how often he circles in the far gait.
+
 ## Numbers to begin with (guesses that worked in mocks)
 
 | | slow first body | wild | strange | last |
@@ -76,5 +79,12 @@ Blows stop turning 5 ticks before they land. Health: 40 to 55 s of a diamond swo
 - **Count the FAIL lines, not the exit code.** Two tests outside the boss (sheets, zoo list) had been failing in silence after new textures and items. After packing: `python3 QoL_BP/make_zoo.py`, then all tests.
 - A test with real chance fails once in twenty for nothing. The lab is seeded: `SEED=n`.
 - Splitting code out of a finished boss: record fights before, compare after. It must be the same to the last tick.
+
+- **Legs that run while the body stands.** At the edge of his ground the speed was set to nothing and the clip went on, for up to a fifth of all walking. No picture showed it, because the camera goes with him. `slide.py <fight.json>` does: planted feet, in blocks per second. Straight ahead it must be near 0; pivoting on the spot stays around 2 to 3. The lab now fails when legs go for 12 ticks while he stands.
+- **State that outlives a body:** `runs` leaked into a body that has no run clip and the fight crashed. `ready()` forgets everything.
+- **A sweep that looks for FAIL misses a crash.** `sh tests/sweep.sh humbaba_test.mjs 1 10` counts only runs that reach the last line.
+- **A long stab whose window shuts before the arm is out** never hits. Its window runs until the arm is straight.
+- **A leap that aims all the way ahead** cannot be escaped; one that aims at where you are never catches a shooter. Humbaba: 45 % ahead (`leapLead`).
+- **Preview blends joint by joint.** Blending finished places tore the hand off the arm for a picture; the game does not.
 
 Related: [boss fights](boss-fights.md) · [from animals to a boss](boss-checks.md) · [motion](mob-motion.md) · [testing](testing.md)

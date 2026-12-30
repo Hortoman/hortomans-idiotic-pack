@@ -58,11 +58,13 @@ export function lab(K, { y = 0, ring = 23, post = 0, size = 1.25 } = {}) {
       const p = players[0], act = BODIES[f.ph]?.acts[f.act], S = K.S.moves[f.ph]?.[f.act]?.strikes ?? act?.hit ?? [], one = K.S.moves[f.ph]?.[f.act]?.danger, soon = f.mode === "act" && (S.some(([a, b]) => f.t > a - 11 && f.t <= b) || (one && f.t > one[0] - 14 && f.t < one[1])), a = Math.atan2(p.location.z - f.loc.z, p.location.x - f.loc.x);
       if (soon) { p.side ??= Math.random() < 0.5 ? 1 : -1; toward(p, f.loc.x + Math.cos(a + p.side * 0.9) * 8.5, f.loc.z + Math.sin(a + p.side * 0.9) * 8.5, 0.29); } else { p.side = undefined; const free = f.mode !== "act" || !S.some(([q]) => q > f.t); toward(p, f.loc.x + Math.cos(a) * (free ? 2.6 : 7), f.loc.z + Math.sin(a) * (free ? 2.6 : 7), 0.26); if (free) swing(p, f, 12); }
     },
+    // the commonest of all: walks straight back when something comes, and in again
+    backer: (f) => { const p = players[0], act = BODIES[f.ph]?.acts[f.act], S = K.S.moves[f.ph]?.[f.act]?.strikes ?? act?.hit ?? [], a = Math.atan2(p.location.z - f.loc.z, p.location.x - f.loc.x), coming = f.mode === "act" && S.some(([q, b]) => f.t > q - 10 && f.t <= b), d = coming ? 9 : 3; toward(p, f.loc.x + Math.cos(a) * d, f.loc.z + Math.sin(a) * d, coming ? 0.24 : 0.22); if (!coming) swing(p, f, 12); },
     archer: (f) => { const p = players[0], a = Math.atan2(p.location.z - f.loc.z, p.location.x - f.loc.x); toward(p, f.loc.x + Math.cos(a + 0.03) * 13, f.loc.z + Math.sin(a + 0.03) * 13, tick % 30 < 18 ? 0.07 : 0.26); if (tick % 30 === 17) { f.shots = Math.min(6, f.shots + 1); f.e?.applyDamage(8); } },
     behind: (f) => { const p = players[0], r = (f.yaw + 180) * rad; toward(p, f.loc.x - Math.sin(r) * 2.4, f.loc.z + Math.cos(r) * 2.4, 0.27); swing(p, f, 12); },
   };
   // one who does a bit of everything, eight seconds each: for looking at
-  BOTS.mixed = (f) => { const k = Math.floor(tick / 160) % 5, p = players[0]; BOTS[["learner", "circler", "learner", "archer", "greedy"][k]](f); if (k === 3) swing(p, f, 12); };
+  BOTS.mixed = (f) => { const k = Math.floor(tick / 160) % 5, p = players[0]; BOTS[["learner", "backer", "circler", "archer", "greedy"][k]](f); if (k === 3) swing(p, f, 12); };
   function clear() { K.fights.clear(); dim.ents = []; dim.items = []; dim.bolts = []; dim.sounds = {}; waiting.length = 0; }
   function whole(begin, bot, { mortal = false, limit = 24000, from = [0, 14] } = {}) {
     clear(); players = [mk("p", ...from)]; const p = players[0]; p.mortal = mortal; const g = begin(), s = { used: {}, act: 0, think: 0, open: 0, ticks: 0, far: 0, bodies: [], order: [], rows: [], caught: 0, tries: 0, longest: 0 }; let last, was, dry = 0;
@@ -75,7 +77,9 @@ export function lab(K, { y = 0, ring = 23, post = 0, size = 1.25 } = {}) {
       const o = BODIES[g.ph].acts[g.act]?.open, open = g.mode === "think" || g.act === "stagger" || g.act === "pant" || (o && g.t >= o[0] && g.t <= o[1]); if (open) { s.open++; dry = 0; } else s.longest = Math.max(s.longest, ++dry);
       if (g.mode === "think") s.think++; else s.act++;
       const name = g.mode === "glide" ? g.move : g.act; if (g.mode !== "think" && (was !== name || g.t <= 1 && s.t > 2)) { s.used[g.ph + name] = (s.used[g.ph + name] ?? 0) + 1; if (g.move === name) s.order.push(g.ph + name); if (K.S.moves[g.ph]?.[name]?.danger) s.tries++; } was = g.mode === "think" ? undefined : name; s.t = g.t;
-      if (g.held && !s.was) s.caught++; s.was = !!g.held; if (Math.hypot(g.loc.x, g.loc.z) > g.reach + 9) s.far++; if (post && Math.hypot(g.loc.x, g.loc.z) < 1.3) s.post = (s.post ?? 0) + 1;
+      if (g.held && !s.was) s.caught++; s.was = !!g.held; if (Math.hypot(g.loc.x, g.loc.z) > g.reach + 9) s.far++;
+      const L = s.legs ??= { yaw: g.yaw, x: g.e?.location.x, z: g.e?.location.z, n: 0 }, still = g.mode === "think" && ["walk", "run", "back"].includes(g.act) && g.e && Math.hypot(g.e.location.x - L.x, g.e.location.z - L.z) < 0.01 && Math.abs(g.yaw - L.yaw) < 0.6; L.n = still ? L.n + 1 : 0; s.mill = Math.max(s.mill ?? 0, L.n); L.yaw = g.yaw; L.x = g.e?.location.x; L.z = g.e?.location.z;          // legs that go while he stands
+ if (post && Math.hypot(g.loc.x, g.loc.z) < 1.3) s.post = (s.post ?? 0) + 1;
     }
     let run = 0, w; for (const k of s.order) { run = k === w ? run + 1 : 1; w = k; s.same = Math.max(s.same ?? 0, run); }
     s.taken = p.taken; s.hits = p.hits; s.struck = p.struck ?? 0; s.f = g; return s;

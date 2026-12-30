@@ -20,7 +20,7 @@ class Act:
     def __init__(s, M, n, loop=False, **k): s.M, s.n, s.loop = M, n, loop; s.k = dict(head=[(0, (4, 0, -8))], jaw=[(0, 5)], sharp=(), twitch=(), soft=3.0, look=(0, 16, -66), clavmax=26, **HOME(M), breath=1.0); s.k.update(k); s.after, s.shift = [], None          # shift: how far he has travelled, picture by picture
     def curve(s, key, late=0.0, soft=None, src=None):
         q = sorted((src or s.k)[key], key=lambda a: a[0]); n = s.n; c = flow(q, n, soft or s.k["soft"], [(f + late, h_, m) for f, h_, m in s.k["sharp"]], s.loop, late)
-        if not s.loop: ends = [np.atleast_1d(np.array(q[j][1], float)) for j in (0, -1)]; I = np.arange(n); c = c + (ends[0] - c[0]) * np.array([1 - mj(i, 0, 12) for i in I])[:, None] + (ends[1] - c[-1]) * np.array([mj(i, n - 15, n - 2) for i in I])[:, None]          # begins and ends exactly in the pose that was written
+        if not s.loop: ends = [np.atleast_1d(np.array(q[j][1], float)) for j in (0, -1)]; I = np.arange(n); k0, k1 = s.k.get("lock", (12, 15)); c = c + (ends[0] - c[0]) * np.array([1 - mj(i, 0, k0) for i in I])[:, None] + (ends[1] - c[-1]) * np.array([mj(i, n - k1, n - 2) for i in I])[:, None]          # begins and ends exactly in the pose that was written
         return c
     def feet(s, P, i):
         for q in "RL":
@@ -32,8 +32,8 @@ class Act:
         import balance as BL
         s.heavy = np.zeros((s.n, 2)); s.give = np.zeros((s.n, 3)); F = s.draw(); held = s.M.phase == 3 or s.k.get("weightless") or getattr(s, "no_weight", False)
         if held or (type(s).feet is not getattr(s.feet, "__func__", None) and not s.k.get("carried")): return F
-        s.give = BL.thuds(s); sup = s.k.get("carried")
-        for _ in range(3): s.heavy = np.clip(s.heavy + .85 * BL.settle(s, F, loop=s.loop, sup=sup), -12, 12); F = s.draw()
+        s.give = BL.thuds(s) * s.k.get("window", 1); sup = s.k.get("carried")
+        for _ in range(3): s.heavy = np.clip(s.heavy + .85 * BL.settle(s, F, loop=s.loop, sup=sup), -12, 12) * s.k.get("window", 1); F = s.draw()
         s.off = BL.off(s, F, sup, s.loop); return F
     def draw(s):
         M, k, n = s.M, s.k, s.n; b = s.curve("body"); c0, c1 = s.curve("chest"), s.curve("chest", 2.0); hd, jw_ = s.curve("head", 3.0), s.curve("jaw"); look = s.curve("look", 1.0) if isinstance(k["look"], list) else None; arms = {}

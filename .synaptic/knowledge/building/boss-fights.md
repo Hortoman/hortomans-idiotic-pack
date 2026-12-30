@@ -62,6 +62,26 @@ How these games choose [S2, S3]: at each decision a table is filled with **weigh
 - Rest is never even: one hip carries, then he heaves himself over to the other.
 - Speed of the ground under the feet = speed of the mob. The script knows both.
 
+## 7. How short blows grow into long strings
+
+Read about, not guessed; then built for Humbaba (mock-tested, never in the game).
+
+- The Souls way is simple: he does not pick a string, he picks a **first blow**, then zero to a few **links**, then an **ender**. The chained version of a blow winds up shorter than the same blow from standing.
+- **The same opener has different ends.** So you cannot count to three and then hit. That is most of what makes a hunter's beast feel clever.
+- **Where you stand decides the end:** still close, another link or the slam; you stepped back, the long reach; you slipped to his side, he lets go and steps away.
+- One end is sometimes **late**. Never more than one late blow in a string.
+- What makes it a string and not a row of blows is the **stance**: a blow ends with the arm crossed over, and that is where the next begins. No return to standing in between. Humbaba has two: `a` (right arm has crossed) and `b` (the other way round).
+- Each link carries him about one block forward, a foot under every blow.
+- Lengths: the slow body mostly 1 or 2 links, the wild and the last one 2 to 5. After each string he is open.
+
+## 8. Going is half of the weight
+
+- **He goes where his body points.** He turns first, and gathers speed as he comes about. Never sideways on legs that walk forward.
+- **The legs go exactly as fast as he does,** each tick. Turning on the spot is stepping. Going backwards is a gait of its own (the walk, seen from its end). At the edge of his ground he goes along it.
+- He begins to run out of the walk, once he has the speed, and keeps a gait at least half a second.
+- Two gaits a body: near and far. Now and then he circles you in the far one, low. That says "he is choosing" better than any thought in the code.
+- The speed he had goes into the blow.
+
 ## What the first fight built by these rules taught (Humbaba, 2026-12-30, mock-tested)
 
 - **Measure the reach of every move, do not guess it.** Stand made-up players at 1 to 13 blocks and count who is hit; the distances in the table of moves come from that. Several of my guesses were wrong, and two blows meant for his back touched nobody there.
@@ -79,3 +99,6 @@ How these games choose [S2, S3]: at each decision a table is filled with **weigh
 - S4 [Blood-starved Beast](https://www.bloodborne-wiki.com/2015/03/blood-starved-beast.html) · S5 [a breakdown of it](https://parryeverything.com/2022/02/18/boss-breakdown-bloodbornes-blood-starved-beast/) · S6 [Cleric Beast](https://bloodborne.wiki.fextralife.com/Cleric+Beast)
 - S7 [How elephants move their weight](https://pmc.ncbi.nlm.nih.gov/articles/PMC2705974)
 - Nobody has looked at Bloodborne's own files: what is said of its beasts comes from players' guides.
+- [The low-tech AI of Elden Ring](https://bittide.aicompass.dev): first blow, repeat, finisher, and the faster chained version
+- [Bloodborne, the attacks of the dungeon bosses from the files](http://www.bloodborne-wiki.com/2020/01/data-mined-dungeon-boss-attacks.html): one opener, several ends
+- Vereecke and others 2006, how gibbons go: on three limbs one hand stays planted while both legs swing past it

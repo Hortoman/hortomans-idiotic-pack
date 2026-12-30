@@ -31,6 +31,19 @@
 - **Voices:** steps, limb through the air, wounds, breath, one sound of its own for the grab and one for the chain. The late blows sound like the early ones on purpose.
 - He turns on his feet, not like a lamp. Longer blends out of the walk.
 
+## His word on the second video (2026-12-30, 14:54)
+
+"The animations look very good and looks like it's choosing moves based on the situation very well." Now: how Bloodborne grows short attacks into long lines; polish with the weight of the creature in mind; the fourth form on three limbs sometimes; analyse and revamp movement; improve the boss pipeline. **"Only show me a preview and what phase it was, I will eventually tell you when to release."** So: no questions, no version.
+
+**Third round, done, mock-tested, HELD:**
+
+- Strings for bodies 1, 2 and 4: 12 new blows each that begin and end in a stance, not in standing. Openers, links, slam (also late), long reach, letting go.
+- Second gaits: body 4 on three limbs with the sword trailing, body 1 loping on its right arm, body 2 creeping near you and hunting far away. Body 3 has only its one crawl and no strings.
+- Weight: speed and turning come and go slowly, he goes where he points, legs match his speed, own backward gait. This also removed a real fault: he ran on the spot at the edge of his ground.
+- 66 of 66 test files, 12 of 12 seeded fights clean. Openings 38 to 44 % of the time.
+- Still weak: feet slide about 2 to 3 blocks a second in a fast turn on the spot; body 3 is the least worked on.
+- **To look at first in the game now:** do the legs keep time with the body (`qol:pace`), that is a thing no mock can say.
+
 ## State (2026-12-30, second round done): the whole fight is built and HELD
 
 **Where:** the branch `hold/humbaba-fight` holds the pack with the fight in it (up to date with 2.83.0). Tools, moves and notes are on main. **No new version before his word.** To release: merge that branch into main, then the release steps.

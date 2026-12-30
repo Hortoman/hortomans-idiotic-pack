@@ -74,3 +74,8 @@ Put a fault in on purpose and see it caught. Numbers do not replace the eye: loo
 - Coming out of the ground costs nothing: draw the body lower, the blocks hide the rest.
 - Draw every move again from the finished files before showing it (`tools/humbaba/living/seegame.py`).
 
+## Going on three limbs (Humbaba, 2026-12-30)
+
+- One hand stays planted while **both legs swing past it, one after the other**. Never more than three on the ground. Trunk forward and low, weight on the knuckles; the free arm trails what it holds.
+- Last body: 1.3 s a cycle, 5.2 blocks/s, sword dragged behind. First body: 1.6 s, 3.9 blocks/s, on the right arm. Hips up and the hand closer in, or thighs and elbows flip over.
+- Tie the clip to the real speed (`anim_time_update` with a property the script sets). A clip at fixed speed slides whenever he starts, stops or turns.
