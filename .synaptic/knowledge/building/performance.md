@@ -44,6 +44,7 @@ The world kept 20 of 20 and our scripts 5 to 6 ms a tick: **drawing gives way fi
 - *Material `entity`* for a body with no hole in its paint: back faces are not drawn. Plates cut by a hole (hair, claws) need `entity_alphatest`, so the seven megafauna cannot have it.
 - *`minecraft:conditional_bandwidth_optimization`*: moves are sent less often when nobody is near.
 - *`scan_interval`* on every search for a target: 20 for the ants. The megafauna search for nothing, so there it saves nothing.
+- *Moves without spare keys* (`tools/light/tidy.py`, after `looks_to_zoo.py`). The Therizinosaurus had a key every twentieth of a second: 584 to 206 KB, no joint off by more than .014 blocks. It also closes the moves that jumped when they repeat, and lets the kings blink while they walk. The engine of the seven already thins its own.
 - *Faces nobody can see* (`tools/light/unseen.py` counts them): 24 of 871 on the Diprotodon. Not worth cutting.
 
 What an animal may cost before it is drawn: [bodies](mob-bodies.md).
