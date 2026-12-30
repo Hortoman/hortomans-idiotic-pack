@@ -4,6 +4,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
+| T47 | [ ] | `(him)` The sword with the eye, breaking in three stages into Humbaba's Cursed Chainsword; four questions asked before building | [chainsword](../knowledge/game/chainsword.md#the-eye-in-the-sword-t47) | him, 2026-12-30 | [fight](../playgrounds/T11-humbaba/fight.md) | 2026-12-30 |
 | T46 | [ ] | `(him)` Assault rifle with its cat, better shooting, new models in the hand, all icons: built, 2.87.0; waits for his test (T3.109) | inline | P3 | [guns](../knowledge/game/guns.md) | 2026-12-30 |
 | T45 | [ ] | `(him)` Boogie bomb: built, 2.86.0, 85 mobs dance; waits for his test (T3.107) | [tasks](../playgrounds/T45-boogie-bomb/tasks.md) | — | [tool](../../tools/dance/README.md) | 2026-12-30 |
 | T43 | [ ] | `(him)` Stand still and the land is made faster: built, 2.83.0; waits for his test | [tasks](../playgrounds/T43-stand-still/tasks.md) | — | [performance](../knowledge/building/performance.md) | 2026-12-30 |
