@@ -51,6 +51,7 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 - Generated structures do not dig: air leaves the ground. New structures need new chunks. `/locate structure` finds ours on 1.26.71.
 - **Of a jigsaw structure of nine 64 x 384 x 64 pieces only the first is generated** (server 1.26.71). `structureManager.place` places all nine.
 - **The official server runs here:** `https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-<version>.zip` (the host must be allowed), `online-mode=false` and `allow-list=false`, the pack in `development_behavior_packs`, and a script that plays the player. Try what the mocks cannot show there before telling him it is mended.
+- **`attack_interval` of `nearest_attackable_target` must be an object** in seconds, such as `{"min": 2, "max": 2}` (official reference), not a number: with a number the game drops the whole creature, and the mocks do not see it. Found on the official server 1.26.71 on 2026-12-30, in 2.70.1 and still in 2.71.0: **anomalocaris, mosasaur, elasmosaur, jaekelopterus, mixopterus and the shrew do not load, nor can they be summoned.** The number is written by `make_beasts.py` and `make_critters.py`. Not mended yet.
 - Scripts can only build in loaded chunks: ticking areas first.
 - A powered iron trapdoor stands upright: shut.
 - Dimensions are registered only when the world starts, and are empty.

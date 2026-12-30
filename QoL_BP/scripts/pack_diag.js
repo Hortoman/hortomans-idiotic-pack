@@ -15,7 +15,7 @@ import { device, deviceLine, labLines, labQrPayload, lastTest, testFromAnywhere 
 import { getRecentWarnings, warnOnce } from "./util.js";
 import { probeUiCaps } from "./ddui_probe.js";
 
-export const PACK_VERSION = "2.70.101";
+export const PACK_VERSION = "2.71.0";
 const MAX_JSON = 3800;
 const HUD_LINE_TICKS = 10;
 const SHAPE_LABELS = ["Round", "Hex", "Square"];
