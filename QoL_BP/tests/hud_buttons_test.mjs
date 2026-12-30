@@ -159,3 +159,10 @@ const box = (cx, cy, [w, h]) => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]
 // ---- the diagnosis tells which presses the game sends
 { const p = player(); ok(/ key=0,0,0,0,0 /.test(PD.packQrPayload(p, 0) + " "), "no press yet"); fresh(); choose(p, 8); await tick(2);
   ok(/ key=0,1,0,0,0 /.test(PD.packQrPayload(p, 0) + " "), `one press of slot 9 is counted (${/key=\S+/.exec(PD.packQrPayload(p, 0))})`); }
+
+// ---- the wheel leads to the legend and back, and nothing counts as open after it
+{ const p = player(), pick = (w) => (f) => ({ canceled: false, selection: f.buttons.findIndex((b) => b.includes(w)) }), shut = () => ({ canceled: true, cancelationReason: "UserClosed" });
+  fresh(); globalThis.__answers = [pick("Map Options"), pick("Legend"), pick("Back"), shut]; MENU.openQuickWheel(p); await tick(30);
+  const t = titles(); ok(/Legend/.test(t[2] ?? "") && /Quick Wheel/.test(t[3] ?? "") && t.length === 4 && !HUD.getHudDiag(p.id).menuOpen, `wheel, map options, legend, Back: the wheel again, and closed is closed (${t})`);
+  fresh(); globalThis.__answers = [pick("Map Options"), pick("Legend"), shut, shut]; MENU.openQuickWheel(p); await tick(30);
+  ok(/Legend/.test(titles()[2] ?? "") && globalThis.__shown.length === 4 && !HUD.getHudDiag(p.id).menuOpen, `legend closed with its cross: same (${titles()})`); }
