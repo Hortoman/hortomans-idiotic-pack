@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import distance_transform_edt, binary_erosion
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "..", "QoL_RP", "textures", "items"); N, K = 16, 16
 ramp = lambda *h: [tuple(int(x[i:i + 2], 16) for i in (0, 2, 4)) for x in h]                       # outline, dark, middle, light, shine
-R = dict(gold=ramp("5e3208", "a8620f", "e0a01f", "f8d24a", "fff6b8"), bronze=ramp("43200c", "87481c", "bd7631", "e0a35a", "ffdda0"), iron=ramp("2b2d36", "6a6d7a", "a3a7b3", "d5d9e0", "ffffff"), copper=ramp("4a1c0e", "9a4a2c", "cf7349", "f09c70", "ffd0ac"),
+R = dict(violet=ramp("2b0f5c", "5a2bb0", "8b52e6", "c39cff", "f3eaff"), ball=ramp("4a2c34", "a88e88", "d6c8bc", "eee4da", "ffffff"), gold=ramp("5e3208", "a8620f", "e0a01f", "f8d24a", "fff6b8"), bronze=ramp("43200c", "87481c", "bd7631", "e0a35a", "ffdda0"), iron=ramp("2b2d36", "6a6d7a", "a3a7b3", "d5d9e0", "ffffff"), copper=ramp("4a1c0e", "9a4a2c", "cf7349", "f09c70", "ffd0ac"),
          leather=ramp("2c120a", "5a2a18", "834428", "a9623c", "d08a5a"), wood=ramp("2e1a0a", "5c3a1a", "86592c", "ad7d45", "d3a869"), bone=ramp("4d4430", "a89b78", "d9cfae", "f2ebd2", "ffffff"), gun=ramp("0f1016", "343748", "565b70", "7d8299", "b0b5c8"), rubber=ramp("08080c", "17171e", "26262f", "383844", "55556a"),
          flesh=ramp("6e2a2c", "b45a55", "e08f82", "f7b9a8", "ffe3d6"), bat=ramp("0b0812", "1d1628", "33284a", "4d3f6b", "74639a"), green=ramp("17300c", "3a6a1a", "5f9a2a", "8fc83f", "ccf07a"), navy=ramp("0b1430", "1c3166", "2d4f98", "4c78cc", "8db4f2"), coltan=ramp("1c2748", "3b5088", "6483bd", "9ab8e6", "e2efff"),
          wine=ramp("4a0a22", "93183f", "d42f63", "f7648e", "ffc0d0"), glass=ramp("26303c", "7f97a8", "b9d0dc", "e3f1f6", "ffffff"), amber=ramp("5c2a06", "c06a0c", "f0a01c", "ffcb4a", "fff0b0"), cloth=ramp("3c3f4a", "9ea3b2", "cdd1dc", "eef0f5", "ffffff"), cat=ramp("4a2208", "a85a1c", "dc8a38", "f5ad5c", "ffdba0"), cork=ramp("3a2412", "7d5530", "a97a48", "cfa26a", "ecca98"), egg=ramp("6b5232", "c2a878", "e6d6ab", "f7eecf", "ffffff"),
@@ -52,6 +52,25 @@ def grip(i):
 def chainsword():
     i = Icon(); i.tube([(7, 9), (9.4, 7.2), (12, 7.4), (14, 5.6), (13.9, 3), (11.6, 1.5)], 3.5, "bronze", 2.6); i.px("bronze", 4, (14, 5), (14, 4), (14, 3), (13, 2), (12, 1)).px("bronze", 3, (12, 8), (13, 7), (14, 6), (11, 8)).px("bronze", 1, (10, 7), (11, 6), (12, 5), (12, 4), (11, 3)); grip(i)
     i.tube([(4.9, 7.3), (8.7, 11.1)], 2.2, "gold"); i.px("iron", 3, (0, 15), (1, 14)).px("iron", 1, (0, 14)); return i
+def eyed(stage):
+    """1: the eye in the hilt, shut; 2: it opens, cracks; 3: the blade in pieces; 4: Humbaba's, all light"""
+    path = [(7, 9), (9.4, 7.2), (12, 7.4), (14, 5.6), (13.9, 3), (11.6, 1.5)]
+    if stage < 4: i = chainsword()
+    else:
+        i = Icon(); i.tube(path, 3.7, "violet", 2.6, bulge=1.4); i.px("violet", 4, (14, 5), (14, 4), (14, 3), (13, 2), (12, 1), (10, 7), (12, 7)).px("violet", 1, (11, 6), (12, 5), (12, 4)); grip(i); i.tube([(4.9, 7.3), (8.7, 11.1)], 2.2, "gold"); i.px("gun", 3, (0, 15), (1, 14)).px("gun", 1, (0, 14))
+    if stage == 2: i.px("violet", 3, (10, 8), (11, 7), (13, 6), (13, 5), (14, 3), (12, 2)).px("violet", 1, (10, 7), (12, 6), (13, 3))
+    if stage == 3:
+        i.px("violet", 3, (9, 8), (10, 8), (10, 7), (12, 7), (12, 6), (13, 6), (13, 4), (13, 3), (12, 2), (12, 1)).px("violet", 4, (11, 7), (13, 5)).px("violet", 1, (9, 6), (11, 9), (14, 6), (14, 2))
+        for x, y in ((15, 4), (15, 5), (11, 0)): i.a[y, x] = 0
+        i.px("bronze", 2, (15, 7), (9, 4), (15, 1))
+    x, y = 6, 9; i.px("ball", 0, (x, y - 1), (x + 1, y - 1), (x - 1, y), (x - 1, y + 1), (x + 2, y), (x + 2, y + 1), (x, y + 2), (x + 1, y + 2))
+    if stage == 1: i.px("flesh", 1, (x, y), (x + 1, y)).px("flesh", 0, (x, y + 1), (x + 1, y + 1))
+    else: i.px("ball", 4, (x, y), (x + 1, y + 1)).px("violet", 2 if stage == 2 else 3, (x + 1, y), (x, y + 1))
+    return i
+def eye():
+    """torn out, seen a little from above: the ball, its veins, a violet iris with a slit, the nerve still on it"""
+    i = Icon(); i.tube([(10, 10), (12.4, 11.6), (13, 13.4), (15, 14.6)], 2.4, "flesh", 1.2); i.px("wine", 1, (12, 12), (13, 14)); i.ball(6.9, 7, 6.2, "ball", bulge=2.6); i.ball(5.8, 7.2, 3.1, "violet", line=False); i.px("violet", 0, (3, 5), (3, 9), (8, 5), (8, 9), (5, 4), (6, 4), (5, 10), (6, 10)).px("black", 0, (5, 5), (5, 6), (5, 7), (5, 8), (5, 9), (6, 6), (6, 7), (6, 8)).px("ball", 4, (4, 5), (4, 4))
+    i.px("red", 1, (10, 3), (10, 4), (11, 5), (9, 11), (8, 12), (11, 8), (11, 9), (3, 11), (4, 12)).px("red", 2, (11, 4), (10, 9), (5, 12)); return i
 def chain_out():
     """only the chain: the sword is away, handle and all. Open rings and rings seen from the side, by turns"""
     i = Icon(); ring = [(2, 0, 4), (3, 0, 4), (4, 0, 3), (1, 1, 4), (4, 1, 2), (0, 2, 4), (4, 2, 2), (0, 3, 3), (3, 3, 1), (0, 4, 2), (1, 4, 1), (2, 4, 1)]
@@ -130,7 +149,7 @@ def larva():
 def painting():
     """his painting stays as it is; only the frame is new"""
     old = Image.open(os.path.join(HERE, "banners_src", "..", "design", "foreskin_painting_16.png")) if os.path.exists(os.path.join(HERE, "design", "foreskin_painting_16.png")) else Image.open(os.path.join(OUT, "qol_foreskin_painting.png")); a = np.asarray(old.convert("RGBA")); i = Icon(); i.poly([(0, 1), (16, 1), (16, 15), (0, 15)], "gold", bulge=2); i.a[3:13, 2:14] = a[3:13, 2:14]; i.px("gold", 0, *line(2, 3, 13, 3), *line(2, 3, 2, 12)).px("gold", 4, (0, 1), (1, 2), (15, 14), (8, 1), (7, 2)).px("gold", 1, *line(2, 13, 13, 13), *line(14, 3, 14, 12)); return i
-ICONS = {"chainsword": chainsword, "chainsword_out": chain_out, "broken_hilt": broken_hilt, "communion": communion, "foreskin": foreskin, "kippa": kippa, "dark_pact": dark_pact, "dead_bat": dead_bat, "regen_potion": lambda: bottle(False), "splash_regen_potion": lambda: bottle(True), "pheromone": pheromone, "tome": tome, "mod_menu": menu, "portable_radio": radio,
+ICONS = {"chainsword": chainsword, "chainsword_out": chain_out, "humbaba_eye": eye, "chainsword_eyed": lambda: eyed(1), "chainsword_glimmer": lambda: eyed(2), "chainsword_breaking": lambda: eyed(3), "chainsword_awake": lambda: eyed(4), "broken_hilt": broken_hilt, "communion": communion, "foreskin": foreskin, "kippa": kippa, "dark_pact": dark_pact, "dead_bat": dead_bat, "regen_potion": lambda: bottle(False), "splash_regen_potion": lambda: bottle(True), "pheromone": pheromone, "tome": tome, "mod_menu": menu, "portable_radio": radio,
          "copper_whistle": lambda: whistle("copper"), "gold_whistle": lambda: whistle("gold"), "reins": reins, "glasses": glasses, "mantis_head": mantis, "raw_coltan": raw_coltan, "tantalum": tantalum, "tantalum_nugget": nugget, "ant_egg": ant_egg, "larva": larva, "foreskin_painting": painting, "totem": necklace,
          **{f"{k}_{m}": (lambda f=f, m=m: f(m)) for k, f in (("laser_gun", gun), ("laser_shotgun", shotgun), ("postal_shotgun", postal), ("laser_rifle", rifle), ("postal_rifle", lambda m: postal(m, rifle))) for m in SHOT}}
 def main(sheet=None):

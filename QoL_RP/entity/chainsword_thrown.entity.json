@@ -4,13 +4,22 @@
     "description": {
       "identifier": "qol:chainsword_thrown",
       "materials": {
-        "default": "entity_alphatest"
+        "default": "entity_alphatest",
+        "lit": "entity_emissive_alpha"
       },
       "textures": {
-        "default": "textures/entity/qol_chainsword"
+        "default": "textures/entity/qol_chainsword",
+        "eyed": "textures/entity/qol_chainsword_eyed",
+        "glimmer": "textures/entity/qol_chainsword_glimmer",
+        "breaking": "textures/entity/qol_chainsword_breaking",
+        "awake": "textures/entity/qol_chainsword_awake"
       },
       "geometry": {
-        "default": "geometry.qol_chainsword"
+        "default": "geometry.qol_chainsword",
+        "eyed": "geometry.qol_chainsword_eyed",
+        "glimmer": "geometry.qol_chainsword_glimmer",
+        "breaking": "geometry.qol_chainsword_breaking",
+        "awake": "geometry.qol_chainsword_awake"
       },
       "animations": {
         "point": "animation.qol_chainsword.point"
@@ -21,7 +30,7 @@
         ]
       },
       "render_controllers": [
-        "controller.render.default"
+        "controller.render.qol_chainsword"
       ]
     }
   }

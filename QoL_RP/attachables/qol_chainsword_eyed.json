@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "qol:chainsword_eyed",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/qol_chainsword_eyed"
+      },
+      "geometry": {
+        "default": "geometry.qol_chainsword_eyed_held"
+      },
+      "animations": {
+        "first": "animation.qol_laser_gun.first",
+        "third": "animation.qol_laser_gun.third",
+        "lift_first": "animation.qol_held_sword.first",
+        "lift_third": "animation.qol_held_sword.third"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "first": "context.is_first_person == 1.0"
+          },
+          {
+            "third": "context.is_first_person == 0.0"
+          },
+          {
+            "lift_first": "context.is_first_person == 1.0"
+          },
+          {
+            "lift_third": "context.is_first_person == 0.0"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_laser_gun"
+      ]
+    }
+  }
+}

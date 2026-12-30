@@ -149,7 +149,8 @@ export function atHead(e, from, dir, dist) {
 const isDown = (e) => { try { return e.isValid === false || e.getComponent("minecraft:health")?.currentValue <= 0; } catch { return true; } };
 /** The ray alone, without a shot: what would it meet? */
 export const look = (dim, from, dir, range, shooter, skip) => cast(dim, from, dir, range, shooter, skip);
-function hurtBy(e, damage, shooter) { try { e.applyDamage(damage, shooter ? { cause: "entityAttack", damagingEntity: shooter } : { cause: "entityAttack" }); } catch (err) { warnOnce("laser-damage", err); } }
+function hurtBy(e, damage, shooter) { let by; try { by = shooter && shooter.isValid !== false; } catch { by = false; }   // who shot may be gone when saved-up damage is dealt
+  try { e.applyDamage(damage, by ? { cause: "entityAttack", damagingEntity: shooter } : { cause: "entityAttack" }); } catch (err) { warnOnce("laser-damage", err); } }
 
 /** Hitscan. A ray from `from` along the unit vector `dir`: stops at the first solid block or living thing, which is hurt.
  *  opts: { shooter, damage, colour, start (where the drawn beam begins), skip(entity), head (how many times the damage on a head) }. Returns { end, hit, crit, kill } (hit = the entity or undefined). */

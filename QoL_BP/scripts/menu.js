@@ -1,7 +1,7 @@
 import * as Server from "@minecraft/server";
 const { world, system, ItemStack } = Server;
 import { ModalFormData, ActionFormData, MessageFormData } from "@minecraft/server-ui";
-import { giveChain, SWORD, HILT } from "./chainsword.js";
+import { giveChain, giveEyes, SWORD, HILT } from "./chainsword.js";
 import { startEvent, EVENT_IDS, eventTitle, spawnTestMob, spawnEntityById, eventShelved, eventNote, eventTimerLeft, eventTimerSkip } from "./events.js";
 import { DAILY, DAILY_IDS, WORLD_DAILY_IDS, FAITH_EVENTS, WEEKDAYS, dailyAllowed, setDailyAllowed, triggerDaily, todayLine } from "./days.js";
 import { CONCEPT_EVENTS, CONCEPT_MOBS } from "./concepts.js";
@@ -1095,6 +1095,8 @@ const ITEMS_PAGE = page("Give Mod Items", "Split into 3 groups", ICON("items"), 
     action("Give Pack Menu", "Opens this menu anytime", "textures/items/qol_mod_menu", (p) => { getCfg(p).menuItem = true; saveCfg(p); giveMenuItem(p); return "close"; }),
     give("Creaturepedia (Tome)", "Field guide & King dossiers", "textures/items/qol_tome", (p) => giveChain(p, TOME)),
     give("Chainsword", "Throw, lunge or recall", "textures/items/qol_chainsword", (p) => giveChain(p, SWORD)),
+    give("Eye of Humbaba", "Goes into the chainsword", "textures/items/qol_humbaba_eye", (p) => giveChain(p, "qol:humbaba_eye")),
+    give("Chainsword with the eye", "All stages; the third breaks after 10 hits", "textures/items/qol_chainsword_awake", giveEyes),
     give("Broken Hilt", "Crafts chainsword", "textures/items/qol_broken_hilt", (p) => giveChain(p, HILT)),
     give("Boogie Bomb", "Throw it: everyone near it dances", "textures/items/qol_boogie_bomb", (p) => giveChain(p, "qol:boogie_bomb", 16)),
     give("Splash Foreskin Potion", "Regrows everyone it hits", ICON("potion"), (p) => giveChain(p, "qol:splash_regen_potion", 8)),
@@ -1102,6 +1104,7 @@ const ITEMS_PAGE = page("Give Mod Items", "Split into 3 groups", ICON("items"), 
   page("Mars & Lasers", "Guns, ammo, ores & alien gear", ICON("mars"), [
     give("Laser Handguns", "Iron, copper & gold", "textures/items/qol_laser_gun_iron", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_gun_" + m))[0]),
     give("Laser Shotguns", "Iron, copper & gold", "textures/items/qol_laser_shotgun_copper", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_shotgun_" + m))[0]),
+    give("Laser Assault Rifles", "Iron, copper & gold", "textures/items/qol_laser_rifle_copper", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_rifle_" + m))[0]),
     give("64 Tantalum Nuggets", "Laser ammo", "textures/items/qol_tantalum_nugget", (p) => giveChain(p, "qol:tantalum_nugget", 64)),
     give("Mars Ore Blocks", "Coltan, iron, gold & redstone ores", "textures/blocks/qol_coltan_ore", (p) => ["coltan_ore", "red_terracotta_iron_ore", "white_terracotta_gold_ore", "brown_terracotta_redstone_ore"].map((b) => giveChain(p, "qol:" + b, 4))[0]),
     give("Coltan & Tantalum", "8 coltan, 8 tantalum, 1 redstone", "textures/items/qol_raw_coltan", (p) => { giveChain(p, "qol:raw_coltan", 8); giveChain(p, "qol:tantalum", 8); return giveChain(p, "minecraft:redstone"); }),

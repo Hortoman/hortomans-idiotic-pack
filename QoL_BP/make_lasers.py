@@ -104,7 +104,10 @@ for i in list(GUNS) + ["tantalum_nugget"]: t["texture_data"]["qol_" + i] = {"tex
 t["texture_data"]["qol_laser_blaster"] = {"textures": "textures/items/qol_laser_gun_iron"}   # the retired blaster until it is swapped
 wj(p, t)
 names = {**{f"item.qol:{g}": v[0] for g, v in GUNS.items()}, "tile.qol:return_pad.name": "Martian Beacon", "item.qol:laser_blaster": "Alien Blaster (old)", "item.qol:tantalum_nugget": "Tantalum Nugget", "entity.qol:cat_shot.name": "Cat"}
-p = RP + "/texts/en_US.lang"; L = [l for l in open(p).read().split("\n") if l.split("=")[0] not in names and l.strip()]
-open(p, "w").write("\n".join(L + [f"{k}={v}" for k, v in names.items()]) + "\n")
+p = RP + "/texts/en_US.lang"; L = open(p).read().rstrip("\n").split("\n"); had = {l.split("=")[0]: j for j, l in enumerate(L)}
+for k, v in names.items():
+    if k in had: L[had[k]] = f"{k}={v}"
+    else: L.append(f"{k}={v}")
+open(p, "w").write("\n".join(L) + "\n")
 print("lasers made")
 __import__("subprocess").run([__import__("sys").executable, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "make_icons.py")], check=True)   # 2.87.0: every icon is drawn there

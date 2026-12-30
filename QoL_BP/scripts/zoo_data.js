@@ -1306,6 +1306,10 @@ export const ZOO = {
  "items": [
   "qol:boogie_bomb",
   "qol:broken_hilt",
+  "qol:chainsword_awake",
+  "qol:chainsword_breaking",
+  "qol:chainsword_eyed",
+  "qol:chainsword_glimmer",
   "qol:communion",
   "qol:copper_whistle",
   "qol:dark_pact",
@@ -1315,6 +1319,7 @@ export const ZOO = {
   "qol:gilgamesh_chainsword",
   "qol:glasses",
   "qol:gold_whistle",
+  "qol:humbaba_eye",
   "qol:kippa",
   "qol:larva",
   "qol:laser_blaster",

@@ -26,6 +26,7 @@ Numbers and recipes: `FEATURES.md`, "Guns". Here, the decisions.
 - **Kick and flash** are drawn by the attachable alone, out of `q.main_hand_item_use_duration` as Mojang's bow does; the same numbers stand in `make_lasers.py` (`kick`) and `lasergun.js`, and `guns_test` compares them. An empty gun kicks too: the attachable does not know.
 - The hand pose is still the one set on his screenshot; new guns keep the old grip, and only the muzzle of the rifle lies further out.
 - Help for thumbs, heads and passing through pets are my choice. If he does not like one: `HELP`, `HEAD`, `isFriend`.
+- **2.88.1:** the help for thumbs leaves endermen and zombified piglins alone; saved-up damage still lands when the shooter is gone.
 
 **Kept as they are** (his answer, 2026-12-27): shotgun recipe and alien damage at half a heart. **My choice, not confirmed:** aliens drop the iron gun 1 time in 4.
 **Tested in game:** guns and shotguns work, he says (2026-12-27). Before 2.19.0 they "work strange".
