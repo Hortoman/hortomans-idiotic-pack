@@ -1,8 +1,8 @@
 // The zoo's performance hall (beside the platforms). One button at the post, and the test does everything by itself: put the phone down and come back.
-// It stands the player on one spot and works through the rows. Each row is a ramp: the empty hall first, then more and more of one thing. The board stays until he walks out. Two kinds of figures:
+// It stands the player on one spot and works through the rows. A row is one question in four columns: the thing as it is, changed, changed, as it is again. The board stays until he walks out. Two kinds of figures:
 // - the board (qol:lab_board, made by make_zoo_lab.py) counts frames on each player's own device. Scripts never see those numbers: take a picture of it, whenever.
 // - the results page has what a script can time: our loops, the world's speed and the longest tick. Animals' own minds only show in the last two, and only past 50 ms a tick.
-// Every row has its own empty hall because a phone slows down as it warms up, and a ramp because a phone stops at 60 frames: one figure of 60 says nothing. Only mock-tested.
+// Old, new, new, old: a phone slows down as it warms up, and this way it weighs the same on both sides. An empty hall cannot show the heat, because a phone stops at 60 frames. How to read the picture: performance.md, or tools/phone_ruler.py --read.
 import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { ZOO } from "./zoo_data.js";
@@ -18,28 +18,45 @@ import { warnOnce } from "./util.js";
 
 export const POST = "qol:lab_post", BOARD = "qol:lab_board";
 const TAG = "qolzoo_lab", LAST = "qol:lab_last";               // a rebuild of the zoo clears whatever carries the tag; the board comes back by itself
-// ticks: for the place to load before the first row; after a new number of things; after the first of a kind, when the device reads its model and paint; measured; between the end of a count and the next change
-export const ARRIVE = 200, SETTLE = 40, FIRST = 100, MEASURE = 80, HOLD = 5, MOST = 40;   // MOST: animals by hand
-const COOLING = 60, WAITING = 12000;
+// ticks: for the place to load before the first row; after things only changed their looks; after some came or went; after the first of a kind, when the device reads its model and paint; measured; between the end of a count and the next change
+export const ARRIVE = 200, SETTLE = 40, CAME = 60, FIRST = 100, MEASURE = 110, HOLD = 5, MOST = 40;   // MOST: animals by hand
+const PHOTO = { x: LAB.stand.x, y: LAB.stand.y, z: 93.9 }, LOW = 4.4;   // where he stands for the picture, and how far the board comes down for it: right before his eyes. From the spot of the test one dot of a letter is one dot of a picture sent by chat
+const COOLING = 60, WAITING = 12000, STALL = 1500;            // STALL: ms without a tick, somebody was called or the screen went off
 // The painted names of the board, in the order of LABELS in make_zoo_lab.py.
-export const LABELS = ["NOW", "PLAIN BODY", "MORE FACES", "MORE BOXES", "MORE BONES", "BONES STILL", "HOLES", "BACKS CUT", "MAP OFF", "PLAIN AGAIN",
-  "DIPROTODON", "GROUPS 7 TO 35", "BARYONYX", "THERIZINO", "SOLIFUGE", "NEW SOLIFUGE", "YOUR ANIMAL", "BODIES", "ANIMALS"];
-// How many are in the hall after the empty column: the same figures head the two halves of the board.
-export const BODIES = [10, 20, 40, 80], ANIMALS = [5, 10, 20, 40], GROUPS = [1, 2, 3, 5], COLUMNS = 5;
-const DIPROTODON = "qol:look_diprotodon_adult", GROUP = "qol:far_herd", COST = "qol:cost_body";   // GROUP: seven Diprotodon drawn as one thing, made for herds.js
+export const LABELS = ["NOW FPS", "MORE FACES", "MORE BOXES", "MORE BONES", "BONES STILL", "HOLES", "SOLID SKIN", "BIG SHEET", "0 10 20 40", "FAR BODY", "BARE THINGS", "GROUPS", "FIGURES", "MAP ON", "ARRIVAL",
+  "YOUR ANIMAL", "MS A FRAME", "THIS MANY"];
+// The builds of the made-up body, in the order of BUILDS in make_cost_bodies.py.
+export const BUILDS = ["base", "faces", "boxes", "bones", "still", "holes", "culled", "sheet", "bare", "full", "far"];
+export const COLUMNS = 4, ANIMALS = [5, 10, 20, 40];
+const DIPROTODON = "qol:look_diprotodon_adult", STILL = "qol:still_look_diprotodon_adult", BARYONYX = "qol:look_baryonyx_concept", GROUP = "qol:far_herd", COST = "qol:cost_body";   // GROUP: seven Diprotodon drawn as one thing, made for herds.js
 // Where five groups fit in the pen, all 35 heads at least two blocks apart: x and z from its corner.
 const HERD_AT = [[10.6, 8.2], [11.4, 6.2], [12.9, 8.2], [13.5, 6.2], [9.3, 6.2]];
-/** The rows of a test, in the order they run: "auto" is everything, "one" more and more of one animal. */
+const some = (id, n) => [{ id, n }], bodies = (build, n) => ({ id: COST, build: BUILDS.indexOf(build), n }), beside = (id, n) => [bodies("base", PLAIN), ...some(id, n)];
+const PLAIN = 40, BARE = 80;                                   // PLAIN: bodies that stand beside the light things, or the device would not feel those at all: it stops at 60 frames
+/** The rows of a test, in the order they run: "auto" is everything, "one" more and more of one animal. A column says what stands in the hall; map: with the map; every: they come during the count, so many ticks apart, and the longest frame is shown. */
 export function stepsOf(kind, id) {
-  const row = (label, s) => ({ label, loads: ANIMALS, map: true, ...s }), body = (label, build, s) => row(label, { id: COST, build, loads: BODIES, ...s });
-  if (kind === "one") return [row("YOUR ANIMAL", { id })];
-  return [...["PLAIN BODY", "MORE FACES", "MORE BOXES", "MORE BONES", "BONES STILL", "HOLES", "BACKS CUT"].map((l, i) => body(l, i)),   // one made-up body, in the order of BUILDS in make_cost_bodies.py
-    body("MAP OFF", 0, { map: false }), row("DIPROTODON", { id: DIPROTODON }), row("GROUPS 7 TO 35", { id: GROUP, loads: GROUPS }),
-    row("BARYONYX", { id: "qol:look_baryonyx_concept" }), row("THERIZINO", { id: "qol:look_therizinosaurus_canon" }), row("SOLIFUGE", { id: "qol:solifuge" }), row("NEW SOLIFUGE", { id: "qol:look_solifuge_redrawn" }),
-    body("PLAIN AGAIN", 0)];
+  const row = (label, cols, more) => ({ label, cols: cols.map((of) => ({ of, ...more })) }), twice = (label, a, b) => row(label, [a, b, b, a]);
+  const change = (label, a, b) => row(label, [[a, 40], [b, 40], [b, 80], [a, 80]].map((c) => [bodies(...c)]));
+  if (kind === "one") return [row("YOUR ANIMAL", ANIMALS.map((n) => some(id, n)))];
+  const map = row("MAP ON", [20, 20, 40, 40].map((n) => some(BARYONYX, n))), come = row("ARRIVAL", Array(4).fill(some(BARYONYX, 10)));
+  [1, 2].forEach((k) => { map.cols[k].map = true; }); come.cols.forEach((c, k) => { c.every = k % 3 ? 20 : 0; });
+  return [row("0 10 20 40", [0, 10, 20, 40].map((n) => [bodies("base", n)])), change("MORE FACES", "base", "faces"), change("MORE BOXES", "base", "boxes"), change("MORE BONES", "base", "bones"), change("BONES STILL", "base", "still"),
+    change("HOLES", "base", "holes"), change("SOLID SKIN", "base", "culled"), change("BIG SHEET", "base", "sheet"), twice("BARE THINGS", [bodies("base", PLAIN)], [bodies("base", PLAIN), bodies("bare", BARE)]), change("FAR BODY", "full", "far"),
+    twice("GROUPS", beside(DIPROTODON, 35), beside(GROUP, 5)), twice("FIGURES", beside(DIPROTODON, 35), beside(STILL, 35)), map, come];
 }
-const ROW_TICKS = COLUMNS * (HOLD + MEASURE) + SETTLE * (COLUMNS - 1) + FIRST;
-export const minutes = (kind) => Math.max(1, Math.round((ARRIVE + stepsOf(kind).length * ROW_TICKS) / 1200));
+const COMING = 240;                                            // ticks a column of the arrivals is counted
+/** The columns one after another, each with the ticks it waits for the device to be done with the change, and the ticks it is counted. */
+export function planOf(steps) {
+  const met = new Set(); let last = "";
+  return steps.flatMap((s, i) => s.cols.map((c, k) => {
+    const kinds = c.of.filter((g) => g.n).map((g) => `${g.id} ${g.build}`), fresh = kinds.some((x) => !met.has(x)), now = c.of.map((g) => `${g.id} ${g.n}`).join();
+    kinds.forEach((x) => met.add(x));
+    const wait = !i && !k ? ARRIVE : fresh ? FIRST : c.every === undefined && now === last ? SETTLE : CAME; last = now;
+    return { ...c, i, k, label: s.label, wait, count: c.every === undefined ? MEASURE : COMING };
+  }));
+}
+const ticks = (plan) => plan.reduce((t, c) => t + HOLD + c.wait + c.count, 0);
+export const minutes = (kind) => Math.max(1, Math.round(ticks(planOf(stepsOf(kind))) / 1200));
 
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
 const bar = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch {} };
@@ -51,19 +68,24 @@ const ready = () => !isZooBuilding() && !zooPendingCount();
 const open = (dim) => { try { return dim.getBlock(LAB.post)?.typeId === POST && !!dim.getBlock({ x: LAB.pen.x1, y: FLOOR, z: LAB.pen.z1 }); } catch { return false; } };
 const nameOf = (id) => ZOO.mobs.find((m) => m.id === id)?.name ?? id;
 
-// ---- the board: the bodies in the left half, the animals and the live row in the right one, a heading over each
-const LINE = 0.395, SIDE = 3.05, SLOTS = LABELS.indexOf("YOUR ANIMAL") + 2, LEFT = LABELS.indexOf("PLAIN AGAIN"), HEADINGS = ["BODIES", "ANIMALS"];
-/** Where row n hangs, 0 the live one and the last two the headings; a row hangs in the place of its name. The left half is the east one: the reader looks south. */
+// ---- the board: what the bodies say in the left half, the rest in the right one, a heading over each
+const LINE = 0.495, SIDE = 3.25, HALVES = 7, ROWS = LABELS.indexOf("YOUR ANIMAL"), SLOTS = ROWS + 2;
+/** Where row n hangs. 1 to 14 are the rows, 0 the live one (it takes the place of the first on the right, so it shows only when no test does), the last two the headings. The left half is the east one: the reader looks south. */
 export function slot(n) {
-  const right = !n || n === SLOTS - 1 || (n > LEFT && n < SLOTS - 2), up = n >= SLOTS - 2 ? LEFT : !n ? 0 : right ? LEFT * 2 - n : LEFT - n;
+  const right = !n || n === SLOTS - 1 || (n > HALVES && n < ROWS), up = n >= ROWS ? HALVES : !n ? HALVES - 1 : HALVES - 1 - ((n - 1) % HALVES);
   return { x: LAB.stand.x + (right ? -SIDE : SIDE), y: FLOOR + 5.02 + up * LINE, z: LAB.board - 0.1 };
 }
-const placeOf = (label) => (label === "YOUR ANIMAL" ? LEFT + 1 : LABELS.indexOf(label));
+const placeOf = (label) => (label === "YOUR ANIMAL" ? 1 : LABELS.indexOf(label));
 let board = null, wanted = Array.from({ length: SLOTS }, () => ({ row: 0, go: 0, off: true }));
 function setRow(n, row, go) { wanted[n] = { ...wanted[n], row, go }; paint(n); }
 // A row with nothing to say waits under the floor, so that the painted heading does not repeat.
-const STAY = 6, LIVE = 7;                                      // qol:go: 0 dark, 1 to 5 counting that column, then these two
-const place = (n) => (wanted[n].off ? { ...slot(n), y: FLOOR - 3 } : slot(n));
+const STAY = 9, LIVE = 10, LONGEST = 4;                        // qol:go: 0 dark, 1 to 4 counting that column, 5 to 8 its longest frame, then these two
+let low = false;
+const place = (n) => { const at = slot(n); return wanted[n].off ? { ...at, y: FLOOR - 3 } : low ? { ...at, y: at.y - LOW } : at; };
+function rehang(down) {
+  low = down;
+  board?.forEach((e, n) => { try { e.teleport(place(n), { rotation: { x: 0, y: 180 } }); } catch (err) { warnOnce("lab-row-place", err); } });
+}
 function paint(n) {
   const e = board?.[n];
   try { for (const [k, v] of [["qol:row", wanted[n].row], ["qol:go", wanted[n].go]]) if (e.getProperty(k) !== v) e.setProperty(k, v); } catch (err) { if (e) warnOnce("lab-row", err); }
@@ -79,13 +101,15 @@ function hang(dim) {
 }
 // Dark names of what will run; go 0 also clears the figures of the last time.
 function list(steps) {
-  const say = new Map([[0, "NOW"], ...HEADINGS.map((h, i) => [SLOTS - 2 + i, h]), ...steps.map((s) => [placeOf(s.label), s.label])]);
-  if (steps.length === 1) say.delete(SLOTS - 2);
+  const say = new Map(steps.map((s) => [placeOf(s.label), s.label]));
+  if (steps.length < 2) say.set(0, "NOW FPS");
+  if (steps.length) say.set(ROWS, steps.length === 1 ? "THIS MANY" : "MS A FRAME");
+  if (steps.length > 1) say.set(ROWS + 1, "MS A FRAME");
   for (let n = 0; n < SLOTS; n++) {
     wanted[n].off = !say.has(n);
-    setRow(n, LABELS.indexOf(say.get(n) ?? "NOW"), n || !say.has(n) ? 0 : LIVE);
-    try { board[n].teleport(place(n), { rotation: { x: 0, y: 180 } }); } catch (e) { warnOnce("lab-row-place", e); }
+    setRow(n, LABELS.indexOf(say.get(n) ?? "NOW FPS"), n || !say.has(n) ? 0 : LIVE);
   }
+  rehang(false);
 }
 
 // ---- the animals
@@ -94,34 +118,37 @@ export function spots(n) {
   const p = LAB.pen, wide = Math.ceil(Math.sqrt(n * 1.5)), deep = Math.ceil(n / wide), at = (a, b, i, of) => a + ((b - a) * (i + 0.5)) / of;
   return Array.from({ length: n }, (_, i) => ({ x: at(p.x0, p.x1, i % wide, wide), y: FLOOR + 1, z: at(p.z0, p.z1, Math.floor(i / wide), deep) }));
 }
-/** The same places for every row, in one mixed order, so that few stand as spread out as many. */
-export function places(s) {
-  if (s.id === GROUP) return HERD_AT.map(([x, z]) => ({ x: LAB.pen.x0 + x, y: FLOOR + 1, z: LAB.pen.z0 + z }));
-  const all = spots(s.loads.at(-1)), out = [];
+/** The same places for every row, in one mixed order, so that few stand as spread out as many: 120 for the bodies, 40 for the animals. */
+export function places(id) {
+  if (id === GROUP) return HERD_AT.map(([x, z]) => ({ x: LAB.pen.x0 + x, y: FLOOR + 1, z: LAB.pen.z0 + z }));
+  const all = spots(id === COST ? PLAIN + BARE : MOST), out = [];
   for (let i = 0, k = 0; out.length < all.length; i++) { k = (k * 5 + 7) % 128; if (all[k] && !out.includes(all[k])) out.push(all[k]); }
   return out;
 }
 const many = (ids, n) => Array.from({ length: n }, (_, i) => ids[i % ids.length]);
 const herd = (dim) => dim.getEntities({ tags: [TAG] }).filter((e) => e.typeId !== BOARD);
 function empty(dim) { try { for (const e of herd(dim)) e.remove(); } catch (e) { warnOnce("lab-clear", e); } }
-function fill(dim, { ids, at = spots(ids.length), build, from = 0 }) {
-  let done = 0;
-  at.forEach((at, i) => {
-    try {
-      const e = dim.spawnEntity(ids[i], at);
-      e.addTag(TAG); done++;
-      if (ids[i] === GROUP) { e.setRotation({ x: 0, y: 0 }); e.setProperty("qol:look_coat", (from + i) % 5); }
-      if (build !== undefined) e.setProperty("qol:build", build);
-      for (const fx of ["resistance", "weakness"]) try { e.addEffect(fx, 1000000, { amplifier: 255, showParticles: false }); } catch {}   // nobody hurts anybody
-      system.run(() => { try { if (e.getProperty("qol:stage") !== undefined) e.triggerEvent("qol:adult"); } catch {} });
-    } catch (err) { warnOnce("lab-spawn-" + ids[i], err); }
-  });
-  return done;
+function put(dim, id, at, n) {
+  try {
+    const e = dim.spawnEntity(id, at);
+    e.addTag(TAG);
+    if (id === GROUP) { e.setRotation({ x: 0, y: 0 }); e.setProperty("qol:look_coat", n % 5); }
+    if (id !== COST) for (const fx of ["resistance", "weakness"]) try { e.addEffect(fx, 1000000, { amplifier: 255, showParticles: false }); } catch {}   // nobody hurts anybody
+    system.run(() => { try { if (e.getProperty("qol:stage") !== undefined) e.triggerEvent("qol:adult"); } catch {} });
+    return e;
+  } catch (err) { warnOnce("lab-spawn-" + id, err); return undefined; }
+}
+/** Makes the hall hold what a column wants. Whoever is there stays and only changes its build, so that nothing has to come for the change to be seen. */
+function crowd(dim, r, of) {
+  const want = of.flatMap((g) => Array.from({ length: g.n }, () => g));
+  r.herd = r.herd.filter((e, n) => { const stays = n < want.length && e?.isValid && e.typeId === want[n].id; if (!stays) try { e?.remove(); } catch {} return stays; });
+  for (let n = r.herd.length; n < want.length; n++) { const id = want[n].id, k = n - want.findIndex((g) => g.id === id); r.herd.push(put(dim, id, places(id)[k], k)); }
+  want.forEach((g, n) => { const e = r.herd[n]; if (g.build !== undefined && e) try { if (e.getProperty("qol:build") !== g.build) e.setProperty("qol:build", g.build); } catch (err) { warnOnce("lab-build", err); } });
+  return r.herd.filter(Boolean).length;
 }
 
 // ---- the test that runs by itself
-let run = null, loop = null, byHand = null, away = 0, finished = null;   // finished: whose board is waiting for its picture
-const DONE = "§aFinished. §fOne picture of this board is all we need";
+let run = null, loop = null, byHand = null, away = 0, finished = null;   // finished: whose board is waiting for its picture, and the line under it
 const waiting = new Map();                                     // player id -> { player, until }: asked for the test from somewhere else
 export const labState = () => ({ run, byHand, waiting: waiting.size });
 
@@ -150,22 +177,23 @@ export function startTest(player, kind = "auto", id = DIPROTODON, told = false) 
   try { hang(dim); } catch (e) { warnOnce("lab-board", e); }
   const steps = stepsOf(kind, id);
   list(steps);
-  run = { player, kind, id, told, steps, i: 0, k: 0, at: system.currentTick, set: false, measuring: false, rows: [], maps: maps(player), spawned: 0, moved: false };
-  clearFor(dim);
+  run = { player, kind, id, told, steps, plan: planOf(steps), i: 0, at: system.currentTick, set: false, measuring: false, rows: [], again: new Set(), maps: maps(player), herd: [], row: null };
+  begin(dim);
   holdTerrain(true);
-  say(player, `§bAutomatic test: §f${steps.length === 1 ? nameOf(id) : `${steps.length} rows`}, about ${minutes(kind)} min, all by itself. §7Put the device down with the screen on (charger, long screen timeout) and come back when you like: the board stays, one picture is enough. Walk out to stop it.`);
+  say(player, `§bAutomatic test: §f${steps.length === 1 ? nameOf(id) : `${steps.length} rows`}, about ${minutes(kind)} min, all by itself. §7Put the device down with the screen on and do not touch it. A sound tells when it is over: then one picture of the board is enough. If the screen goes off the board may be lost. Walk out to stop it.`);
   loop = system.runInterval(timed("zoo_lab", () => { try { step(); } catch (e) { warnOnce("lab-step", e); stop("an error, see the warnings in the diagnostics"); } }), 1);
   return true;
 }
 const mark = (r, t) => { if (r.told) try { console.log(`[lab] ${t}`); } catch {} };
 
-/** The empty hall a row begins with. */
-function clearFor(dim) {
-  const r = run, s = r.steps[r.i];
-  empty(dim); r.places = places(s); r.spawned = 0; r.moved = false;
+/** Where a row begins: him on his spot, looking at everything, and nothing counted yet. */
+function begin(dim) {
+  const r = run;
+  r.row = { avg: 0, max: 0, tps: 20, gap: 0, n: 0, s: 0, a: 0, mv: false, top: "" };   // the worst of its columns; n, s and a: things in the column that lacked most: wanted, come, left at the end
   r.player.teleport(LAB.stand, { dimension: dim, rotation: { x: -6, y: 0 } });
-  setMaps(r.player, s.map ? (r.maps.includes(true) ? r.maps : [true, false]) : [false, false]);   // his own map, or the small one if he has none
 }
+/** The map draws a mark for each animal, so it is only there for its own row: his own map, or the small one if he has none. */
+const mapFor = (r, on) => setMaps(r.player, on ? (r.maps.includes(true) ? r.maps : [true, false]) : [false, false]);
 
 const pose = (p) => { const a = p.location, b = p.getRotation?.() ?? { x: 0, y: 0 }; return [a.x, a.y, a.z, b.x, b.y]; };
 const turned = (a, b) => Math.abs((((a - b) % 360) + 540) % 360 - 180);
@@ -175,45 +203,55 @@ function step() {
   const r = run;
   if (!r) return;
   if (!near(r.player, 12)) { stop("you left the hall."); return; }
-  const t = system.currentTick - r.at, s = r.steps[r.i], n = r.k ? s.loads[r.k - 1] : 0, place = placeOf(s.label);
-  if (system.currentTick % 20 === 0) bar(r.player, terrainBusy() ? "§7Finishing the land outside first..." : `§b${r.i + 1}/${r.steps.length} §f${s.label}: ${n} §7about ${Math.max(1, Math.ceil(((r.steps.length - r.i) * ROW_TICKS - r.k * (ROW_TICKS / COLUMNS)) / 1200))} min left, no need to touch anything`);
+  const c = r.plan[r.i], t = system.currentTick - r.at, n = c.of.reduce((q, g) => q + g.n, 0), row = placeOf(c.label);
+  if (system.currentTick % 20 === 0) bar(r.player, terrainBusy() ? "§7Finishing the land outside first..." : `§b${c.i + 1}/${r.steps.length} §f${c.label}: ${n} §7about ${Math.max(1, Math.ceil(ticks(r.plan.slice(r.i)) / 1200))} min left, no need to touch anything`);
   if (!r.measuring) {
     if (terrainBusy()) { r.at = system.currentTick - Math.min(t, HOLD); return; }
     if (!r.set && t >= HOLD) {                                  // the count of the column before is over on every device by now
-      r.set = true;
-      if (r.k) { const had = s.loads[r.k - 2] ?? 0; r.spawned += fill(hall(), { ids: many([s.id], n - had), at: r.places.slice(had, n), build: s.build, from: had }); }
-      else if (r.i) clearFor(hall());
+      r.set = true; mapFor(r, c.map);
+      r.came = crowd(hall(), r, c.every === undefined ? c.of : []);
     }
-    if (t < HOLD + (r.k === 1 ? FIRST : r.k || r.i ? SETTLE : ARRIVE)) return;
-    r.at = system.currentTick; r.measuring = true; r.pose = pose(r.player); r.gap = 0; r.last = Date.now();
-    rulerStart(); setRow(place, LABELS.indexOf(s.label), r.k + 1); mark(r, `${s.label} ${n}`);
+    if (t < HOLD + c.wait) return;
+    r.at = system.currentTick; r.measuring = true; r.pose = pose(r.player); r.last = Date.now();
+    rulerStart(); setRow(row, LABELS.indexOf(c.label), c.k + 1 + (c.every === undefined ? 0 : LONGEST)); mark(r, `${c.label} ${c.k + 1}`);
     return;
   }
-  const now = Date.now(); r.gap = Math.max(r.gap, now - r.last); r.last = now;
-  if (t % 20 === 0) r.moved ||= moved(pose(r.player), r.pose);
-  if (t < MEASURE) return;
-  const f = rulerStop(); setRow(place, LABELS.indexOf(s.label), STAY); mark(r, "-");
-  r.at = system.currentTick; r.measuring = r.set = false;
-  if (++r.k < COLUMNS) return;
-  r.rows.push({ l: s.label, n: s.loads.at(-1), s: r.spawned, a: herd(hall()).filter((e) => e.isValid).length, avg: f.avgMs, max: f.maxMs, tps: f.tps, gap: r.gap, mv: r.moved, top: f.top[0]?.[0] ?? "" });   // of the fullest hall
-  r.k = 0;
-  if (++r.i === r.steps.length) { mark(r, "done"); finish(); }
+  const now = Date.now(); r.row.gap = Math.max(r.row.gap, now - r.last); r.last = now;
+  if (t % 20 === 0) r.row.mv ||= moved(pose(r.player), r.pose);
+  if (c.every !== undefined && t >= 20 && r.herd.length < n && (t - 20) >= r.herd.length * c.every) {
+    crowd(hall(), r, [{ ...c.of[0], n: c.every ? r.herd.length + 1 : n }]);
+    r.came = r.herd.filter(Boolean).length;
+  }
+  if (t < c.count) return;
+  const f = rulerStop(), q = r.row; setRow(row, LABELS.indexOf(c.label), STAY); mark(r, "-");
+  const left = r.herd.filter((e) => e?.isValid).length;
+  if (!c.k || n - left > q.n - q.a || (n - left === q.n - q.a && n > q.n)) { q.n = n; q.s = r.came; q.a = left; }
+  if (f.avgMs >= q.avg) { q.avg = f.avgMs; q.top = f.top[0]?.[0] ?? ""; }
+  q.max = Math.max(q.max, f.maxMs); q.tps = Math.min(q.tps, f.tps);
+  r.at = system.currentTick; r.measuring = r.set = false; r.i++;
+  if (c.k + 1 < COLUMNS) return;
+  if ((q.mv || q.gap > STALL) && !r.again.has(c.label)) { r.again.add(c.label); r.i -= COLUMNS; begin(hall()); return; }   // he looked away, or the game stood still: once more
+  r.rows.push({ l: c.label, ...q });
+  if (r.i === r.plan.length) { mark(r, "done"); finish(); } else begin(hall());
 }
 
 function finish() {
   const r = run, p = r.player;
   const out = { kind: r.kind, id: r.id, rows: r.rows, device: device(p) };
-  stop(); finished = p.id;
-  try { p.teleport(LAB.stand, { dimension: hall(), rotation: { x: -20, y: 0 } }); } catch (e) { warnOnce("lab-look", e); }   // the board in the middle of the picture, clear of the map
+  stop(); finished = { id: p.id, line: photoLine(out) };
+  rehang(true);
+  try { p.teleport(PHOTO, { dimension: hall(), rotation: { x: 0, y: 0 } }); } catch (e) { warnOnce("lab-look", e); }
   results.set(p.id, out);
   try { p.setDynamicProperty(LAST, JSON.stringify(out)); } catch (e) { warnOnce("lab-save", e); }
-  bar(p, DONE); try { p.playSound("random.levelup"); } catch {}
-  say(p, "§aAutomatic test done. §fTake one picture of the board: its figures are your device's, and they stay until you walk out or start another test.");
-  say(p, verdict(out.rows));
-  say(p, "§7Step by step, and the QR code: tap the post, or Diagnostics > Performance.");
+  bar(p, finished.line); try { p.playSound("random.levelup"); } catch {}                     // nothing in the chat: it would lie over the board
 }
 
 // ---- what is left of it
+/** Under the board, so that one picture has everything: what the frames cannot be compared without. */
+export function photoLine(r) {
+  const d = r.device ?? {}, not = (f, t) => { const n = r.rows.filter(f).length; return n ? ` §c${n} ${t}` : ""; };
+  return `§aFinished: one picture of this is all we need\n§f${PACK_VERSION} · ${d.os ?? "?"} · ${TIERS[d.mem] ?? "?"} · graphics ${d.gfx ?? "?"} · world ${pct(Math.min(...r.rows.map((x) => x.tps)))}% · longest tick ${Math.max(...r.rows.map((x) => x.gap))} ms${not((x) => x.mv, "moved")}${not((x) => x.gap > STALL, "stopped")}${not((x) => x.a < x.n, "incomplete")}`;
+}
 const results = new Map();
 export function lastTest(player) {
   let r = results.get(player.id);
@@ -239,7 +277,7 @@ export function verdict(rows) {
 export function labLines(player) {
   const r = lastTest(player);
   if (!r) return ["§fNo performance test yet."];
-  return [`§b${r.kind === "one" ? `More and more: ${nameOf(r.id)}` : "Automatic test"}`, verdict(r.rows), "§7with the hall at its fullest: world speed · longest tick (50 is perfect) · our scripts",
+  return [`§b${r.kind === "one" ? `More and more: ${nameOf(r.id)}` : "Automatic test"}`, verdict(r.rows), "§7the worst of each row: world speed · longest tick (50 is perfect) · our scripts",
     ...r.rows.map((x) => { const p = pct(x.tps); return `§f${x.l}: ${p >= 97 ? "§a" : p >= 80 ? "§e" : "§c"}${p}% §7· ${x.gap > 150 ? "§6" : "§f"}${x.gap} ms §7· §f${x.avg} ms${x.s < x.n ? ` §conly ${x.s} of ${x.n} spawned` : ""}${x.a < x.s ? ` §c${x.s - x.a} gone by the end` : ""}${x.mv ? " §6you moved" : ""}`; })];
 }
 export function labQrPayload(player, pack) {
@@ -280,7 +318,7 @@ function byHandNow(player, ids) {
   if (run) stop("animals put in by hand.");
   empty(dim); list([]); finished = null;
   byHand = { n: ids.length, id: ids[0] };
-  const got = fill(dim, { ids });
+  const got = spots(ids.length).filter((at, n) => put(dim, ids[n], at, n)).length;
   say(player, `§a${got} × ${nameOf(ids[0])}. §7The NOW row counts live; they stay until you clear them or leave.`);
 }
 const animals = () => ZOO.mobs.filter((m) => !m.water).sort((a, b) => a.name.localeCompare(b.name));
@@ -312,14 +350,14 @@ export function openResults(player, back) {
 }
 export function openPost(player) {
   const again = () => openPost(player), last = lastTest(player), rows = [];
-  if (run) rows.push([`§f§lStop the Test§r\n§7Row ${run.i + 1} of ${run.steps.length}`, "back", () => stop("stopped at the post.")]);
+  if (run) rows.push([`§f§lStop the Test§r\n§7Row ${run.plan[run.i].i + 1} of ${run.steps.length}`, "back", () => stop("stopped at the post.")]);
   else rows.push([`§f§lAutomatic Test§r\n§7Everything by itself, ${minutes("auto")} min, one picture`, "probe", () => startTest(player)],
     [`§f§lOne Animal, More and More§r\n§75, 10, 20 and 40 of it, ${minutes("one")} min`, "probe", () => pickAnimal(player, "One Animal, More and More", (id) => startTest(player, "one", id))],
     ["§f§lBy Hand§r\n§7Any animal, any number, live figures", "mobs", () => pickAnimal(player, "By Hand", (id) => howMany(player, id))]);
   if (byHand) rows.push([`§f§lEmpty the Hall§r\n§7${byHand.n} × ${nameOf(byHand.id)} in it now`, "clear_wild", () => { const d = hall(); if (d) empty(d); byHand = null; }]);
   if (last) rows.push(["§f§lLast Results§r\n§7Step by step, and the QR code", "diag", () => openResults(player, again)]);
   const f = new ActionFormData().title("Performance Post")
-    .body(`${last ? `§fLast test: ${verdict(last.rows)}\n\n` : ""}§fThe board counts the frames a second of §lyour§r§f device: each row begins with the empty hall and goes on with more and more of one thing.\n§7Put the device down with the screen on. The board waits for you: one picture, whenever you are back.`);
+    .body(`${last ? `§fLast test: ${verdict(last.rows)}\n\n` : ""}§fThe board shows how long §lyour§r§f device takes for a frame: less is better, 16.7 is 60 a second. Each row: as it is, changed, changed, as it is.\n§7Put the device down with the screen on. A sound tells when it is over: one picture.`);
   for (const [label, icon] of rows) f.button(label, `textures/ui/menu/${icon}`);
   showWithRetry(player, f, (a) => { if (!a.canceled) rows[a.selection]?.[2](); }, (e) => warnOnce("lab-post", e));
 }
@@ -327,7 +365,7 @@ export function openPost(player) {
 function tend() {
   if (waiting.size) arrivals();
   const inside = world.getAllPlayers().filter((p) => near(p, 0));
-  if (!inside.length) { finished = null; if (byHand && ++away > COOLING / 20) { const d = hall(); if (d) empty(d); byHand = null; } return; }
+  if (!inside.length) { finished = null; if (low) rehang(false); if (byHand && ++away > COOLING / 20) { const d = hall(); if (d) empty(d); byHand = null; } return; }
   away = 0;
   if (!ready()) { board = null; return; }
   const dim = hall();
@@ -335,8 +373,8 @@ function tend() {
   if (!board) { if (!run && !byHand) empty(dim); hang(dim); if (!run) list(stepsOf("auto")); }
   else if (board.some((e) => !e.isValid)) hang(dim);
   for (let n = 0; n < SLOTS; n++) paint(n);
-  const him = !run && finished && inside.find((p) => p.id === finished);
-  if (him) bar(him, DONE);
+  const him = !run && finished && inside.find((p) => p.id === finished.id);
+  if (him) bar(him, finished.line);
 }
 export function labForget(id) {
   if (run?.player.id === id) stop(); results.delete(id); waiting.delete(id); chosen.delete(id);
