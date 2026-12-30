@@ -79,19 +79,19 @@ def nine(p, w, h, k, b=6):
         for y0, y1, Y0, Y1 in ((0, b, 0, b * k), (b, Hh - b, b * k, h - b * k), (Hh - b, Hh, h - b * k, h)): out.paste(im.crop((x0, y0, x1, y1)).resize((max(1, X1 - X0), max(1, Y1 - Y0)), 0), (X0, Y0))
     return out
 def wheel():
-    """the quick wheel, at the places server_form.json gives its tiles"""
-    k = 3; C = json.load(open(RP + "/ui/server_form.json"))["qol_wheel_dialog"]["controls"]; at = {}
-    for c in C:
-        for n, v in c.items():
-            if n.split("@")[0].startswith("qol_wheel_mount_"): at[int(n.split("@")[0][16:])] = (v["size"], v["offset"])
-    S = ground(1200, 700); cx, cy = 600, 330; m = lambda n: f"{RP}/textures/ui/menu/{n}.png"; d = ImageDraw.Draw(S)
-    head = nine("qol_dialog_bg", 336 * k, 26 * k, k); S.paste(head, (cx - head.width // 2, cy - 96 * k - head.height // 2), head); words(d, (cx, cy - 96 * k), "Quick Wheel", 26)
-    say = [("zoo", "Worlds & Tome"), ("view_surface", "Map\nOptions"), ("map", "Full Map"), ("diag", "Diagnostics"), ("tools", "Gear\n& Tools"), ("options", "Full\nMenu"), ("preset_minimal", "Minimap"), ("night_vision", "Night"), ("waypoint", "Waypoint"), ("sort_inv", "Sort")]
-    for i, (pic_, t) in enumerate(say):
-        (w, h), (ox, oy) = at[i]; w, h = w * k, h * k; X, Y = cx + ox * k - w // 2, cy + oy * k - h // 2; b = nine(("qol_tile_on" if i in (6, 7) else "qol_tile") if i > 5 else "qol_dock_btn", w, h, k); S.paste(b, (X, Y), b); q = Image.open(m(pic_)).convert("RGBA").resize((60, 60), 0 if Image.open(m(pic_)).width <= 32 else Image.LANCZOS)
-        if i < 6: S.paste(q, (X + 18, Y + h // 2 - 30), q); d.multiline_text((X + 90, Y + h // 2), t, fill="white", font=font(24), anchor="lm", stroke_width=2, stroke_fill=INK)
-        else: S.paste(q, (X + w // 2 - 30, Y + 15), q); words(d, (X + w // 2, Y + h - 24), t, 20)
-    return S.crop((60, 0, 1140, 690))
+    """the quick wheel, with the places and pictures server_form.json gives its keys"""
+    k = 3; F = json.load(open(RP + "/ui/server_form.json")); C = {n.split("@")[0]: v for c in F["qol_wheel_dialog"]["controls"] for n, v in c.items()}; S = ground(1200, 760); cx, cy = 600, 380; d = ImageDraw.Draw(S)
+    def face(t, w, h): t = os.path.basename(t); return nine(t, w * k, h * k, k) if os.path.exists(f"{RP}/textures/ui/{t}.json") else Image.open(f"{RP}/textures/ui/{t}.png").convert("RGBA").resize((w * k, h * k), 0)
+    def put(im, x, y): S.paste(im, (int(cx + x * k - im.width / 2), int(cy + y * k - im.height / 2)), im)
+    for n in ("wheel_shade", "wheel_bg"): put(face(C[n]["texture"], *C[n]["size"]), *C[n].get("offset", (0, 0)))
+    (w, h), (x, y) = C["wheel_head"]["size"], C["wheel_head"]["offset"]; put(nine("qol_dialog_bg", w * k, h * k, k), x, y); words(d, (cx, cy + y * k), "Quick Wheel", 26)
+    say = dict(zip("0123456789h", [("zoo", "World & Cheats"), ("view_surface", "Map Options"), ("map", "Full Map"), ("../../items/qol_tome", "Creaturepedia"), ("tools", "Gear & Tools"), ("options", "Full Menu"), ("preset_minimal", "Minimap\nON"), ("night_vision", "Night\nON"), ("waypoint", "Waypoint"), ("sort_inv", "Sort"), ("hub_close", "")]))
+    for i, (pic_, t) in say.items():
+        (w, h), (x, y) = C["qol_wheel_mount_" + i]["size"], C["qol_wheel_mount_" + i]["offset"]; c = {n: v for e in F["qol_wheel_content_" + i]["controls"] for n, v in e.items()}; put(face(c["slot_lit" if "ON" in t else "slot_bg"]["texture"], w, h), x, y)
+        q = Image.open(f"{RP}/textures/ui/menu/{pic_}.png").convert("RGBA"); I = c["slot_icon"]; s = I["size"][0]; q = q.resize((s * k, s * k), 0 if q.width <= 32 else Image.LANCZOS); (a, b), side = I["offset"], I["anchor_from"]
+        put(q, *((x - w / 2 + a + s / 2, y) if side == "left_middle" else (x, y) if side == "center" else (x + a, y - h / 2 + b + s / 2)))
+        if t: a, b = c["slot_label"]["offset"]; d.multiline_text((cx + (x + a) * k, cy + (y + b) * k), t, fill="white", font=font(20), anchor="mm", align="center", spacing=2, stroke_width=2, stroke_fill=INK)
+    return S.crop((40, 20, 1160, 740))
 def minimap():
     """four views, with the pack's own map tiles; the scene is made up"""
     import tempfile, importlib; sys.path.insert(0, os.path.join(ROOT, "QoL_BP")); t = tempfile.mkdtemp(); os.environ["QOL_PREVIEW_OUT"] = t + "/m.png"; import make_rei_atlas as R; from pathlib import Path

@@ -1343,10 +1343,16 @@ export function openTomeMenu(player) {
   }).finally(() => leaveMenuMode(player.id));
 }
 
+// Four wheels with the same order in all of them: NW is always the whole page of the subject, the hub always one step out,
+// the grid in the middle the quick things, and no place is ever empty. The second line tells the state, in the same colours as the pages:
+// green ON (and the key lit), red OFF, blue the choice you are on, grey only a word of help.
 export function openQuickWheel(player) {
-  const lit = (word, on, off = "OFF") => `${word}\n${on ? "§aON" : `§7${off}`}`;
+  const lit = (word, on, off = "OFF") => `${word}\n${on ? "§aON" : `§c${off}`}`, pick = (word, value) => `${word}\n§b${value}`;
+  const flip = (slot, word, key, icon) => (p) => ({ slot, label: lit(word, getCfg(p)[key]), icon, run: (pl) => { const c = getCfg(pl); c[key] = !c[key]; saveCfg(pl); return "stay"; } });
   const mapSwitch = (p) => ({ slot: 6, label: lit("Minimap", getCfg(p).minimap), icon: ICON("preset_minimal"), run: (pl) => { toggleMinimap(pl, getCfg(pl)); return "stay"; } });
   const toPage = (page, parents = () => []) => (pl) => { open(pl, page(), parents()); return "async"; };
+  const fullMap = (slot) => (p) => ({ slot, label: getCfg(p).giantMap || getCfg(p).giantLayer != null ? "Close Map" : "Full Map", icon: ICON("map"), run: (pl) => toggleGiant(pl, getCfg(pl)) });
+  const whole = (page, parents) => ({ slot: 5, label: "More\n§7Whole page", icon: ICON("options"), run: toPage(page, parents) });
 
   const mapWheelSpec = (p) => {
     const c = getCfg(p);
@@ -1364,11 +1370,10 @@ export function openQuickWheel(player) {
           icon: ICON("view_auto"),
           run: (pl) => { MAP_PRESETS[0].apply(getCfg(pl)); saveCfg(pl); return "stay"; },
         },
-        { slot: 1, label: cave ? "Zoom: 1x\n§7Cave: fixed" : `Zoom: ${zoomOf(c)}x`, icon: ICON("zoom"), run: (pl) => { if (!inCaveView(getCfg(pl), pl)) cycleMapZoom(pl); return "stay"; } },
         {
-          slot: 2,
-          label: card("Surface", view === 1, inNether ? "Nether: 2D" : view === 1 ? `Style: ${engine}` : "Always"),
-          icon: engine === "2.5D" ? ICON("view_surface") : ICON("map"),
+          slot: 1,
+          label: card("Surface", view === 1, inNether ? "Nether: 2D" : view === 1 ? `§bStyle: ${engine}` : "Always"),
+          icon: ICON("view_surface"),
           run: (pl) => {
             const mc = getCfg(pl);
             const nether = pl.dimension?.id === "minecraft:nether";
@@ -1385,7 +1390,7 @@ export function openQuickWheel(player) {
           },
         },
         {
-          slot: 3,
+          slot: 2,
           label: card("Cave View", view === 2, view === 2 ? "At your height" : "Always"),
           icon: ICON("view_scanner"),
           run: (pl) => {
@@ -1395,9 +1400,17 @@ export function openQuickWheel(player) {
             return "stay";
           },
         },
+        fullMap(3)(p),
+        { slot: 4, label: "Legend\n§7Cave colours", icon: ICON("legend"), run: (pl) => { openCaveLegend(pl, () => openQuickWheel(pl)); return "async"; } },
+        whole(() => MAP_PAGE),
+        mapSwitch(p),
+        cave   // the Cave View is always 1x: the key does something else there
+          ? { slot: 7, label: pick("Size", MINI[c.mapSize ?? 0]?.name.split(" ")[0] ?? "Compact"), icon: ICON("zoom"), run: (pl) => { const mc = getCfg(pl); mc.mapSize = ((mc.mapSize ?? 0) + 1) % MINI.length; saveCfg(pl); return "stay"; } }
+          : { slot: 7, label: pick("Zoom", `${zoomOf(c)}x`), icon: ICON("zoom"), run: (pl) => { cycleMapZoom(pl); return "stay"; } },
+        { slot: 8, label: pick("Shape", SHAPE_SHORT[c.mapShape ?? 0] ?? "Round"), icon: ICON(SHAPE_ICON[c.mapShape ?? 0] ?? "shape_round"), run: (pl) => { const mc = getCfg(pl); mc.mapShape = ((mc.mapShape ?? 0) + 1) % 3; saveCfg(pl); return "stay"; } },
         {
-          slot: 5,
-          label: `Corner\n§7${CORNER_NAMES[corner] ?? CORNER_NAMES[1]}`,
+          slot: 9,
+          label: pick("Corner", CORNER_NAMES[corner] ?? CORNER_NAMES[1]),
           icon: ICON(CORNER_ICON[corner] ?? CORNER_ICON[1]),
           run: (pl) => {
             const mc = getCfg(pl);
@@ -1407,43 +1420,55 @@ export function openQuickWheel(player) {
             return "stay";
           },
         },
-        mapSwitch(p),
-        { slot: 7, label: `Shape\n§7${SHAPE_SHORT[c.mapShape ?? 0] ?? "Round"}`, icon: ICON(SHAPE_ICON[c.mapShape ?? 0] ?? "shape_round"), run: (pl) => { const mc = getCfg(pl); mc.mapShape = ((mc.mapShape ?? 0) + 1) % 3; saveCfg(pl); return "stay"; } },
-        { slot: 8, label: "Legend\n§7Colours", icon: ICON("legend"), run: (pl) => { openCaveLegend(pl, () => openQuickWheel(pl)); return "async"; } },
-        { slot: 9, label: "More\n§7Settings", icon: ICON("options"), run: toPage(() => MAP_PAGE) },
       ],
     };
   };
 
   const gearWheelSpec = (p) => {
-    const c = getCfg(p);
-    const wp = getWaypoint(p);
+    const c = getCfg(p), wp = getWaypoint(p);
     return {
       title: "Gear & Tools",
-      center: wp ? `§7Waypoint\n§b${wp.x}, ${wp.y}, ${wp.z}` : "§7Waypoint\n§bNone",
+      center: wp ? `§7Waypoint at §b${wp.x}, ${wp.y}, ${wp.z}` : "§7Lit = it works for you now. Tap to switch",
       slots: [
-        { slot: 0, label: wp ? `Clear Waypoint\n${badge(true)}` : "Set Waypoint", icon: ICON("waypoint"), run: (pl) => { toggleWaypoint(pl); return "stay"; } },
-        { slot: 1, label: "Dump Chests", icon: ICON("dump_chests"), run: dumpQuick },
-        { slot: 2, label: "Sort Inv", icon: ICON("sort_inv"), run: sortQuick },
+        { slot: 0, label: "Dump Chests\n§7Into those near", icon: ICON("dump_chests"), run: dumpQuick },
+        { slot: 1, label: c.mobHp ? pick("Health bars", c.mobHp === 2 ? "Bar + tags" : "Bar") : lit("Health bars", false), icon: ICON("hp"), run: (pl) => { const mc = getCfg(pl); mc.mobHp = ((mc.mobHp ?? 0) + 1) % 3; saveCfg(pl); return "stay"; } },
+        flip(2, "Area tools", "fillMode", ICON("fill"))(p),
         wantsItem(p)
-          ? { slot: 3, label: "Pin Menu\n§7(Slot 9)", icon: ICON("shortcuts"), run: (pl) => { pinMenuItem(pl); return "stay"; } }
+          ? { slot: 3, label: "Pin Menu\n§7To slot 9", icon: ICON("shortcuts"), run: (pl) => { pinMenuItem(pl); return "stay"; } }
           : { slot: 3, label: "Controls\n§7& HUD", icon: ICON("controls"), run: toPage(() => CONTROLS_FORM, () => [buildSettingsPage()]) },
-        { slot: 5, label: `Night Vision\n${badge(c.nightVision)}`, icon: ICON("night_vision"), run: (pl) => { toggleNightVision(pl, getCfg(pl)); return "stay"; } },
+        { slot: 4, label: pick("Presets", PROFILE_LABEL[c.profile] ?? "Custom"), icon: ICON("presets"), run: toPage(buildPresetsPage, () => [buildSettingsPage()]) },
+        whole(() => QOL_HARVEST_PAGE, () => [buildSettingsPage()]),
+        flip(6, "Auto tool", "autoTool", ICON("tools"))(p),
+        flip(7, "Refill", "autoRefill", ICON("inventory"))(p),
+        flip(8, "Trees", "treeCap", ICON("harvest"))(p),
+        flip(9, "Veins", "veinMiner", ICON("durability"))(p),
       ],
     };
   };
 
-  const worldsWheelSpec = (p) => ({
-    title: "Worlds & Tome",
-    center: `§7Zoo\n${zooStatusText()}`,
-    slots: [
-      { slot: 0, label: "Go to Zoo", icon: ICON("zoo"), run: (pl) => goZoo(pl, "hall") },
-      { slot: 1, label: "Zoo Grounds", icon: ICON("zoo_grounds"), run: (pl) => goZoo(pl, "yard") },
-      { slot: 2, label: "Creaturepedia", icon: "textures/ui/tome/look_therizinosaurus_canon", run: (pl) => { openTomeMenu(pl); return "async"; } },
-      { slot: 3, label: "Babel Menu", icon: ICON("babel"), run: (pl) => { open(pl, BABEL_PAGE, [buildCheatsPage(), buildWorldsPage()]); return "async"; } },
-      ...(p.dimension?.id === "qol:zoo" ? [{ slot: 5, label: "Leave Zoo", icon: ICON("back"), run: leaveZoo }] : []),
-    ],
-  });
+  const worldsWheelSpec = (p) => {
+    const inZoo = p.dimension?.id === "qol:zoo", onMars = p.dimension?.id === "qol:mars";
+    const world = () => [buildCheatsPage(), buildWorldsPage()], cheats = () => [buildCheatsPage()];
+    const mars = (run) => (pl) => { try { run(pl); } catch (e) { warnOnce("mars-wheel", e); } return "close"; };
+    return {
+      title: "World & Cheats",
+      center: `§7Zoo: ${zooStatusText()}`,
+      slots: [
+        inZoo ? { slot: 0, label: "Leave Zoo", icon: ICON("back"), run: leaveZoo } : { slot: 0, label: "Go to Zoo", icon: ICON("zoo"), run: (pl) => goZoo(pl, "hall") },
+        { slot: 1, label: "Zoo Grounds", icon: ICON("zoo_grounds"), run: (pl) => goZoo(pl, "yard") },
+        onMars ? { slot: 2, label: "Come Home\n§7From Mars", icon: ICON("back"), run: mars(marsLeave) } : { slot: 2, label: "Go to Mars", icon: ICON("mars"), run: mars(marsEnter) },
+        { slot: 3, label: "Babel Menu", icon: ICON("babel"), run: toPage(() => BABEL_PAGE, world) },
+        inZoo
+          ? { slot: 4, label: "Zoo Map\n§7Find an animal", icon: ICON("zoom"), run: (pl) => { system.runTimeout(() => openGuide(pl), 1); return "close"; } }
+          : { slot: 4, label: "Anthills", icon: "textures/items/qol_pheromone", run: toPage(() => ANTHILLS_PAGE, world) },
+        whole(buildCheatsPage),
+        { slot: 6, label: "Spawn\n§7Mobs", icon: ICON("mobs"), run: toPage(buildSpawnPage, cheats) },
+        { slot: 7, label: "Events\n§7Start one", icon: ICON("events"), run: toPage(() => TRIGGERS_PAGE, cheats) },
+        { slot: 8, label: "Items\n§7Give", icon: ICON("items"), run: toPage(() => ITEMS_PAGE, cheats) },
+        { slot: 9, label: "Religion\n§7Change", icon: ICON("religion"), run: toPage(() => FAITH_PAGE, cheats) },
+      ],
+    };
+  };
 
   const rootWheelSpec = (p) => {
     const cfg = getCfg(p);
@@ -1452,18 +1477,18 @@ export function openQuickWheel(player) {
       title: "Quick Wheel",
       center: `§7${Math.floor(loc.x)}, ${Math.floor(loc.y)}, ${Math.floor(loc.z)}  ${cfg.minimap ? `§b${liveMapLine(cfg, p)}` : mapModeLine(cfg)}`,
       slots: [
-        { slot: 0, label: "Worlds & Tome", icon: ICON("zoo"), subWheel: worldsWheelSpec },
+        { slot: 0, label: "World & Cheats", icon: ICON("zoo"), subWheel: worldsWheelSpec },
         { slot: 1, label: "Map Options", icon: ICON("view_surface"), subWheel: mapWheelSpec },
-        { slot: 2, label: cfg.giantMap || cfg.giantLayer != null ? "Close Map" : "Full Map", icon: ICON("map"), run: (pl) => toggleGiant(pl, getCfg(pl)) },
+        fullMap(2)(p),
         ridden(p)
-          ? { slot: 3, label: "Your Mount", icon: "textures/ui/qol_sign_mount", run: (pl) => { openRiddenWheel(pl); return "async"; } }
-          : { slot: 3, label: "Diagnostics", icon: ICON("diag"), run: (pl) => { openDiagMenu(pl); return "async"; } },
+          ? { slot: 3, label: "Your Mount", icon: "textures/ui/qol_sign_mount", run: (pl) => { openRiddenWheel(pl, true); return "async"; } }
+          : { slot: 3, label: "Creaturepedia", icon: "textures/items/qol_tome", run: (pl) => { openTomeMenu(pl); return "async"; } },
         { slot: 4, label: "Gear & Tools", icon: ICON("tools"), subWheel: gearWheelSpec },
         { slot: 5, label: "Full Menu", icon: ICON("options"), run: (pl) => { openMenu(pl); return "async"; } },
         mapSwitch(p),
-        { slot: 7, label: lit("Night vision", cfg.nightVision), icon: ICON("night_vision"), run: (pl) => { toggleNightVision(pl, getCfg(pl)); return "stay"; } },
+        { slot: 7, label: lit("Night", cfg.nightVision), icon: ICON("night_vision"), run: (pl) => { toggleNightVision(pl, getCfg(pl)); return "stay"; } },
         { slot: 8, label: lit("Waypoint", !!getWaypoint(p), "Not set"), icon: ICON("waypoint"), run: (pl) => { toggleWaypoint(pl); return "stay"; } },
-        { slot: 9, label: "Sort\n§7Inventory", icon: ICON("sort_inv"), run: sortQuick },
+        { slot: 9, label: "Sort\n§7Bag", icon: ICON("sort_inv"), run: sortQuick },
       ],
     };
   };
@@ -1480,10 +1505,10 @@ const lastPress = new Map();
 const lastCompassClose = new Map();
 setMountTest((m) => !!MOUNTS[m.typeId] && !!m.getComponent("minecraft:is_tamed"));
 
-export function openRiddenWheel(player) {
+export function openRiddenWheel(player, fromWheel = false) {
   const m = ridden(player);
   if (!m) { openQuickWheel(player); return; }
-  openMountWheel(player, m, { MOUNTS, spotFor, setWaypoint, onOpen: () => enterMenuMode(player.id), onClose: () => leaveMenuMode(player.id) });
+  openMountWheel(player, m, { MOUNTS, spotFor, setWaypoint, onOpen: () => enterMenuMode(player.id), onClose: () => leaveMenuMode(player.id), ...(fromWheel ? { path: ["Quick Wheel"], onBack: () => openQuickWheel(player) } : {}) });
 }
 
 export function handleHotbarSlotSelect(ev) {
@@ -1528,7 +1553,7 @@ function registerSlashCommands() {
         const perm = Server.CommandPermissionLevel?.Any ?? 0;
         const defs = [
           ["qol:menu", "Open Hortoman Pack Menu", openMenu],
-          ["qol:wheel", "Open 6-Slot Quick Wheel", openQuickWheel],
+          ["qol:wheel", "Open the Quick Wheel", openQuickWheel],
           ["qol:map", "Open Minimap Quick-Menu", openMapMenu],
           ["qol:zoo", "Open Zoo & Diagnostics", openZooMenu],
           ["qol:diag", "Open Pack Diagnostics JSON", openDiagMenu],
