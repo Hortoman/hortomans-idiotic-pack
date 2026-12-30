@@ -34,6 +34,7 @@ for (const f of list("entity")) {
   for (const i of Object.values(d.animations)) if (clips[i]) used.clips.add(i); else if (ctls[i]) used.controllers.add(i); else say(`no clip ${i}`);
   for (const a of d.scripts.animate) if (!d.animations[a]) say(`plays ${a}, which has no name`);
   for (const i of Object.values(d.animations).filter((i) => ctls[i])) for (const [n, s] of Object.entries(ctls[i].states)) {
+    s.animations = s.animations.map((c) => (typeof c === "string" ? c : Object.keys(c)[0]));   // a clip may come with a weight
     const run = [...new Set([...s.animations, ...d.scripts.animate])].map((a) => clips[d.animations[a]]).filter(Boolean);
     played += run.length;
     for (const a of s.animations) if (!d.animations[a]) say(`${n} plays ${a}, which has no name`);

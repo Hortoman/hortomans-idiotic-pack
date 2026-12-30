@@ -25,10 +25,10 @@ def room(ds):
     return dict(visible_bounds_width=max(d["visible_bounds_width"] for d in ds), visible_bounds_height=round(hi - lo, 4), visible_bounds_offset=[0, round((hi + lo) / 2, 4), 0])
 def clips(a, n, folder):
     """the new moves under the names of the pack, and their controller"""
-    an = load(folder / a / f"{a}.animation.json"); ctl = load(folder / a / f"look_{a}_adult.animation_controllers.json"); new = {k.rsplit(".", 1)[1]: v for k, v in an["animations"].items()}; states = next(iter(ctl["animation_controllers"].values()))["states"]; used = {c for s in states.values() for c in s["animations"]}
+    an = load(folder / a / f"{a}.animation.json"); ctl = load(folder / a / f"look_{a}_adult.animation_controllers.json"); new = {k.rsplit(".", 1)[1]: v for k, v in an["animations"].items()}; states = next(iter(ctl["animation_controllers"].values()))["states"]; played = lambda s: [next(iter(c)) if isinstance(c, dict) else c for c in s["animations"]]; used = {c for s in states.values() for c in played(s)}          # a clip may come with a weight: {"walk": "variable.step >= 1.9"}
     if used - set(new): sys.exit(f"{a}: the controller asks for clips that are not there: {', '.join(sorted(used - set(new)))}")
     for s in states.values():          # clips that run together are added up: only the last one of a state may write a bone that changes size (lids, pupils)
-        *under, top = s["animations"]
+        *under, top = played(s)
         for c in under: [new[c]["bones"].pop(b, None) for b, t in new[top]["bones"].items() if "scale" in t]
     return {"format_version": an["format_version"], "animations": {f"animation.qol_{n}.{c}": new[c] for c in new if c in used}}, ctl
 def join(a, exports, moves):
