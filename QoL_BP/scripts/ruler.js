@@ -1,4 +1,4 @@
-// What the pack's own code costs, tick by tick, and how fast the world runs. Shown in /qol:diag.
+// What the loops of the pack cost, tick by tick, and how fast the world runs. Shown in /qol:diag. The map is inside. Not counted: answers to events (a hit, a tap), and the long jobs (harvest, anthill, zoo, trail).
 // The clock counts whole milliseconds, so one tick says little; the average over a window is right.
 import { system } from "@minecraft/server";
 

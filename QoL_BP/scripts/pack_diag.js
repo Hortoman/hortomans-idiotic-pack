@@ -125,7 +125,7 @@ export function formatPackDiagSummary(player) {
 function loopLines(d, colour = "§f") {
   const l = d.loop;
   return [
-    `§bAll scripts: §eavg=${l.avgMs} p95=${l.p95Ms} max=${l.maxMs}ms ${colour}world=§e${l.tps}/20 ${colour}(${Math.round(l.ticks / 20)}s)`,
+    `§bScript loops: §eavg=${l.avgMs} p95=${l.p95Ms} max=${l.maxMs}ms ${colour}world=§e${l.tps}/20 ${colour}(${Math.round(l.ticks / 20)}s)`,
     `${colour}Slow ticks: ${l.slow} of 10ms+, ${l.over} of 50ms+ · animals loaded=§e${l.mobs.all} ${colour}within 32=§e${l.mobs.near}`,
     `${colour}Most: §e${l.top.map(([n, v]) => `${n} ${v}`).join(", ") || "none"}`,
   ];

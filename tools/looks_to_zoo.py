@@ -7,8 +7,8 @@ They only stand, stroll and show their moves. Nobody is hurt and today's animals
 The others stay as they are. For the megafauna and the small ones run QoL_BP/make_spawns.py afterwards: it gives them back their place in the wild.
 Read from the folder of a shape, when they are there (tools/megafauna/join.py writes them): a clip `calm`, eyes open and at rest, which runs beside every other; <name>.<form>.geo.json, more bodies for the same pictures, reached after the last coat;
 <name>.controller.json, a finished controller: then its states m1, m2... say the moves, and its clips keep their own loop and pace.
-Runs trim_sheets.py and make_zoo.py at the end (needs pillow). The rest of a release is in .synaptic/knowledge/building/release-steps.md."""
-import json, shutil, subprocess, sys
+Runs make_zoo.py at the end, and trim_sheets.py if this Python has pillow (else it says how to run it). The rest of a release is in .synaptic/knowledge/building/release-steps.md."""
+import importlib.util, json, shutil, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; BP, RP = ROOT / "QoL_BP", ROOT / "QoL_RP"; LANG = RP / "texts" / "en_US.lang"; MARK = "look_"
 # box: the one proposed for each new body; step: blocks of ground for one turn of the walk; young: size of the young against the adult
@@ -94,4 +94,6 @@ if __name__ == "__main__":
     else: lines = [l for a, s in pick for l in put(a, s)]
     if any((BP / "entities").glob(f"{MARK}*")): lines += [f"{k}={v}" for k, v in TEXTS.items()]
     with open(LANG, "a", encoding="utf-8") as f: f.writelines(l + "\n" for l in lines)
-    for tool in (ROOT / "tools" / "trim_sheets.py", BP / "make_zoo.py"): subprocess.run([sys.executable, str(tool)], check=True)
+    subprocess.run([sys.executable, str(BP / "make_zoo.py")], check=True)
+    if importlib.util.find_spec("PIL"): subprocess.run([sys.executable, str(ROOT / "tools" / "trim_sheets.py")], check=True)
+    else: print("The new sheets keep their empty rows: this Python has no pillow. Run: uv run --with pillow python tools/trim_sheets.py")
