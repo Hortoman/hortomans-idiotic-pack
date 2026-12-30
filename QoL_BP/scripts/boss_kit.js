@@ -265,8 +265,9 @@ export function bossKit(S) {
     if (m?.far && !f.landed && p && f.mem.breath > 0) { const d = see(f, p); if (d.away && d.d > 9) { freeHeld(f); rest(f); f.wait = 5; return; } }          // fell short of a shooter: up and after him, no pause for thought
     freeHeld(f); rest(f, m?.stop ? 6 : (m?.heavy && !f.landed ? 16 : 0) + (f.landed ? 0 : 5));
   }
+  /** Beasts (f.foes) take more: they have the health of ten players and never step aside, so they stand under his belly where few blows reach. */
   function harm(f, p, n, dir, up = 0.25, force = 0.5) {
-    try { if (p.applyDamage(n * S.harm * (f.weakArm ? 0.75 : 1), { cause: "entityAttack", damagingEntity: f.e }) === false) return false; } catch (e) { warnOnce("boss-harm", e); return false; }
+    try { if (p.applyDamage(n * S.harm * (f.weakArm ? 0.75 : 1) * (isPlayer(p) ? 1 : S.beasts ?? 2.5), { cause: "entityAttack", damagingEntity: f.e }) === false) return false; } catch (e) { warnOnce("boss-harm", e); return false; }
     if (dir) { const d = Math.hypot(dir.x, dir.z) || 1; try { p.applyKnockback({ x: dir.x / d * force, z: dir.z / d * force }, up); } catch {} }
     on.bit?.(f, p); return true;
   }
