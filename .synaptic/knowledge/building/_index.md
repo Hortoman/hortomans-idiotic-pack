@@ -2,7 +2,7 @@
 description: "Index of how things are made: mobs, releases, traps, tests, code"
 type: moc
 status: active
-updated: "2026-12-29"
+updated: "2026-12-30"
 tags: [building]
 ---
 
@@ -22,6 +22,7 @@ tags: [building]
 - [coats and skin](coats-and-skin.md): fur, feathers, scales, lips and folds: which kind, rules, weight
 - **[components](components.md): the library of ready parts with their cost and class, and the recipe for a new family from nothing**
 - [eyes](mob-eyes.md) · [mouths and teeth](mob-mouths.md) · [bodies and what they cost](mob-bodies.md) · [motion](mob-motion.md): how each part is drawn and moved, with [ready pieces](../../../tools/remodel/pieces/README.md)
+- **[more detail for less](lean-bodies.md): bodies of single plates and the tool that lightens a finished one.** Read it before drawing or exporting any body
 - [mob-grime.md](mob-grime.md): dirt, blood and gore that do not look clean: how Half-Life got it, the recipe, the traps
 - [boss checks](boss-checks.md): what of all this may serve an imagined boss, to pick from
 - **[Boss pipeline](boss-pipeline.md): from first idea to release, station by station, with the shared kit, lab and packer. Start here for any boss**
@@ -40,6 +41,7 @@ tags: [building]
 - [testing](testing.md): what can be checked from here and what cannot
 - [measuring performance](performance.md): what the pack costs, who can see it, and how to count real frames
 - [the world that remembers](ecosystem.md): records by region, traces on arrival, the budget of animals near a player (off by default)
+- [large scale](large-scale.md): what an animal really costs, travelling herds, groups drawn as one thing, a director (prototypes, off by default)
 - [helpers write](helpers.md): sending subagents: who writes down what they learn, and the line for their brief
 - [video feedback playbook](video-feedback-playbook.md): audio-first, <0.1%-frame pipeline for narrated phone playtest recordings & in-video QR diagnostics
 - [brain troubles](brain-troubles.md): when the brain failed, and the fix

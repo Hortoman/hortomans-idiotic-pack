@@ -28,6 +28,7 @@ import { fireLaser } from "./lasers.js";
 import { giveSatanItem, DEAD_BAT, DARK_PACT } from "./satanist.js";
 import { warnOnce } from "./util.js";
 import { marsEnter, marsLeave, marsGo, rebuildTemple } from "./mars.js";
+import { openGuide } from "./zoo_mural.js";
 import { zooEnter, zooLeave, zooStatus, cancelZooBuild, runZooProbe } from "./zoo.js";
 import { showZooDiagnostics } from "./zoo_diag.js";
 import { openCaveLegend } from "./cave_legend.js";
@@ -75,7 +76,7 @@ const TOME_ICONS = new Set([
   "shrew", "soldier_ant", "solifuge", "spitter", "therizinosaurus", "tree_lurker", "trilobite",
   "uropygid", "worker_ant", "astronaut_husk", "astronaut_parched",
   "look_beetle_adult", "look_beetle_ball", "look_diprotodon_adult", "look_echidna_adult", "look_megatherium_adult",
-  "look_palorchestes_adult", "look_pangolin_adult", "look_rhino_female", "look_rhino_grub", "look_rhino_male",
+  "look_palorchestes_adult", "look_pangolin_adult", "look_rhino_female", "look_rhino_grub", "look_rhino_male", "look_solifuge_redrawn",
   "look_termite_glue", "look_termite_jaws", "look_termite_king", "look_termite_queen", "look_termite_worker",
   "look_thylacoleo_adult", "look_whollydooleya_adult",
 ]);
@@ -947,6 +948,11 @@ function buildZooPage() {
   const items = [
     zooGo("Go to the Zoo (Hub)", "Fast Hub-first load; outer tiles stream", ICON("zoo"), "hall"),
     zooGo("Go to the Grounds", "Test villas, cliffs, pond & track", ICON("zoo_grounds"), "yard"),
+    action("Map of the Zoo", "In the zoo: choose an animal or a place", ICON("zoom"), (player, cfg, back) => {
+      if (player.dimension?.id !== "qol:zoo") { try { player.sendMessage("§7The map leads you once you are in the zoo."); } catch {} return "close"; }
+      system.runTimeout(() => openGuide(player), 1);
+      return "async";
+    }),
     zooGo("Rebuild the Zoo", "Rebuilds Hub first, streams island", ICON("zoo_rebuild"), "hall", true),
     action("Leave the Zoo", "Return to your previous spot", ICON("waypoint"), leaveZoo),
     action("Diagnostics & Copy JSON", "View summary, copy JSON or send to chat", ICON("diag"), (player, cfg, back) => {

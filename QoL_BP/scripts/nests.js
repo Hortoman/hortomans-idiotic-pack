@@ -34,11 +34,11 @@ function salt() {
   if (typeof s !== "number") { s = Math.floor(Math.random() * 1e9); try { world.setDynamicProperty(SALT, s); } catch { /* */ } }
   return s;
 }
-const hash = (rx, rz, n) => { let h = (seedAt(rx, rz) ^ salt() ^ Math.imul(n, 0x27d4eb2d)) >>> 0; h = Math.imul(h ^ (h >>> 15), 0x85ebca6b) >>> 0; h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+export const chance = (rx, rz, n) => { let h = (seedAt(rx, rz) ^ salt() ^ Math.imul(n, 0x27d4eb2d)) >>> 0; h = Math.imul(h ^ (h >>> 15), 0x85ebca6b) >>> 0; h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 // the spot the region's anthill wants, or null
 export function siteOf(rx, rz) {
-  if (hash(rx, rz, 1) >= SHARE) return null;
-  return { x: rx * REGION + 40 + Math.floor(hash(rx, rz, 2) * (REGION - 80)), z: rz * REGION + 40 + Math.floor(hash(rx, rz, 3) * (REGION - 80)) };
+  if (chance(rx, rz, 1) >= SHARE) return null;
+  return { x: rx * REGION + 40 + Math.floor(chance(rx, rz, 2) * (REGION - 80)), z: rz * REGION + 40 + Math.floor(chance(rx, rz, 3) * (REGION - 80)) };
 }
 
 const TRIES = [[0, 0], [9, 3], [-7, 8], [4, -11], [-10, -6], [14, -2], [-3, 15]];

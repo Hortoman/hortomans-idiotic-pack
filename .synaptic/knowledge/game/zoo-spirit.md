@@ -40,4 +40,4 @@ He asked for this page (2026-12-30): "Condense and clean up the 'spirit of the z
 2. Whose ground is it? Add a line to the table if it is new.
 3. Does it look as if it belonged: cut into the land, worn at the edges, no straight lines in nature, no bare boxes?
 4. Can one walk there from the hub, and see something on the way?
-5. After it: tests, then the map (`python3 tools/zoo_map.py`), then this page if a rule changed.
+5. After it: tests, then the map (`python3 tools/zoo_map.py`) and the one on the hub's wall (`python3 tools/zoo_mural.py`, needs numpy and pillow; `tests/mural_test.mjs` says when it is old), then this page if a rule changed.

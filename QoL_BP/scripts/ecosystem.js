@@ -2,7 +2,7 @@
 // Prey, plants and ants go from 1 to 10. They move a little once a day, worked out when somebody arrives: nothing runs for land where nobody is.
 // What happened meanwhile is never acted: the player finds its trace, on loaded wild ground near him. Off unless switched on. Only mock-tested; the numbers marked "guess" wait for the game.
 import { world, system } from "@minecraft/server";
-import { REGION, GROUND, WILD, siteOf } from "./nests.js";
+import { REGION, GROUND, WILD, siteOf, chance } from "./nests.js";
 import { timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
 
@@ -37,6 +37,12 @@ const held = (v) => Math.round(Math.min(HIGH, Math.max(LOW, v)) * 10) / 10;
 const usual = (x, z, nest) => [5, 5, nest ? 5 : 2];
 let restOf = usual;
 export const feedLand = (fn) => { restOf = fn ?? usual; };
+// What walks through: walkers((rx, rz, day) => 0 to 1, how much of a herd crossed that region) or nothing. With it the days of a region also stop depending on when somebody comes to look.
+let passing = null;
+export const walkers = (fn) => { passing = fn ?? null; };
+const lotOf = (rx, rz, day) => { let n = 0; return () => chance(rx + day * 7919, rz - day * 104729, 100 + n++); };   // the luck of one region on one day, always the same
+const WAVE = 60, SWING = 1.5;                                 // guess: days of a dry and a green season, and how far they move the plants
+const seasonOf = (rx, day) => SWING * Math.sin((day / WAVE + rx / 16) * Math.PI * 2);
 /** One day: each number goes back towards its rest, pushed by the other two and by luck. The weights are guesses. */
 export function dayPasses(r, luck = Math.random, rest = [5, 5, 5]) {
   const [prey, plants, ants] = r.v, chance = () => (luck() - 0.5) * 1.2;
@@ -54,17 +60,19 @@ const EVENTS = [
   { id: "herd", may: (v) => v[PLANTS] >= 3, does: [0.5, -1, 0] },
   { id: "ants", may: (v, nest) => nest && v[ANTS] >= 4, does: [0, -1, 0.5] },
 ];
-function catchUp(r, today, away, nest, rest) {
+function catchUp(r, today, away, nest, rest, rx, rz) {
   let found = null;
   if (r.d > today) r.d = today;                              // the clock was set back
   for (let i = Math.min(MOST_DAYS, today - r.d); i > 0; i--) {
-    dayPasses(r, Math.random, rest);
-    if (!away || Math.random() >= LUCK) continue;
-    const can = EVENTS.filter((e) => e.may(r.v, nest)), e = can[Math.floor(Math.random() * can.length)];
+    const day = today - i + 1, luck = passing ? lotOf(rx, rz, day) : Math.random, herd = passing?.(rx, rz, day) ?? 0;
+    dayPasses(r, luck, passing ? [rest[PREY], held(rest[PLANTS] + seasonOf(rx, day)), rest[ANTS]] : rest);
+    if (herd) { r.v = r.v.map((n, k) => held(n + [3, -1.5, 0.5][k] * herd)); found = "herd"; }
+    if ((!away && !passing) || luck() >= LUCK) continue;
+    const can = EVENTS.filter((e) => e.may(r.v, nest)), e = can[Math.floor(luck() * can.length)];
     if (e) { r.v = r.v.map((n, k) => held(n + e.does[k])); found = e.id; }
   }
   r.d = today;
-  return found;                                              // only the newest leaves a trace
+  return away ? found : null;                                // only the newest leaves a trace
 }
 
 // ---- traces
@@ -105,9 +113,9 @@ export function ecoStep() {
   if (!r || r.d !== today) {
     const away = last.get(p.id) !== k && !players.some((o) => o !== p && last.get(o.id) === k);
     const [rx, rz] = k.split(",").map(Number), nest = !!siteOf(rx, rz), rest = restOf((rx + 0.5) * REGION, (rz + 0.5) * REGION, nest);
-    r ??= { v: rest.map((n) => held(n - 2 + Math.random() * 4)), d: today - PAST };
+    r ??= passing ? { v: rest.map(held), d: today - MOST_DAYS } : { v: rest.map((n) => held(n - 2 + Math.random() * 4)), d: today - PAST };
     delete all[k]; all[k] = r;                               // the newest last: the oldest are dropped first
-    const found = catchUp(r, today, away, nest, rest);
+    const found = catchUp(r, today, away, nest, rest, rx, rz);
     if (found) waiting.set(k, found);
     save();
   }
@@ -117,17 +125,18 @@ export function ecoStep() {
 
 // ---- the budget of actors: what each class costs a phone, and how much fits round one player
 // Measured on one phone (2.71.0): 5 stars cost nothing that shows, 10 cost 8 frames a second. The rest is a guess.
-const COST = { star: 4, herd: 2, swarm: 0.5 }, CEILING = 24, REACH = 64;
+const COST = { star: 4, herd: 2, swarm: 0.5 }, REACH = 64;
+export const CEILING = 24;
 const SWARM = /^qol:(worker_ant|soldier_ant|ant_larva|trilobite|sharovipteryx|microraptor|seagull|shrew)$/;
-const HERD = /^qol:(kangaroo|pelican|frigatebird|komodo|spitter|scorpion|amblypygid|uropygid|devils_horse|mantis_male|tree_lurker|rock_troll|look_beetle_adult|look_rhino_(fe)?male)$/;
+const HERD = /^qol:(kangaroo|pelican|frigatebird|komodo|spitter|scorpion|amblypygid|uropygid|devils_horse|mantis_male|tree_lurker|rock_troll|look_beetle_adult|look_rhino_(fe)?male|far_herd)$/;
 /** star, herd or swarm; null for what is not of the pack */
 export const classOf = (id) => (!String(id).startsWith("qol:") ? null : SWARM.test(id) ? "swarm" : HERD.test(id) ? "herd" : "star");
-const things = /^qol:(ant_queen|lab_board|beam|cat_shot|laser_|ufo|alien_dome|chainsword|splash|boogie|foreskin)/;
+const things = /^qol:(ant_queen|lab_board|zoo_mural|far_herd|beam|cat_shot|laser_|ufo|alien_dome|chainsword|splash|boogie|foreskin)/;
 /** Asked before an animal is added near a player: { ok, used }. One search, only when asked. */
-export function mayEnter(id, player) {
+export function mayEnter(id, player, ceiling = CEILING) {
   let used = 0;
   for (const e of player.dimension.getEntities({ location: player.location, maxDistance: REACH })) if (!things.test(e.typeId)) used += COST[classOf(e.typeId)] ?? 0;
-  return { ok: used + (COST[classOf(id)] ?? 0) <= CEILING, used, ceiling: CEILING };
+  return { ok: used + (COST[classOf(id)] ?? 0) <= ceiling, used, ceiling };
 }
 
 // ---- who turns up: a little more often where there is what it lives on

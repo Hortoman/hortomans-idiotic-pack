@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""What does a drawn animal cost? One made-up body, `qol:cost_body`, in seven builds that look the same and differ in ONE thing each: rows of the automatic test in the
+zoo's performance hall (scripts/zoo_lab.js). "still" has the many bones of "bones" and moves only the few: the two together tell a bone from a moving bone. Its skin is thin plates: the big side is seen, the edges have next to no area, so more faces do not mean more paint on the screen.
+BUILDS is in the order of BUILDS in zoo_lab.js; tests/cost_test.mjs counts the files. Run from QoL_BP. Needs numpy and pillow."""
+import json, os
+import numpy as np
+from PIL import Image
+H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")
+BUILDS = ["base", "faces", "boxes", "bones", "still", "holes", "culled"]
+TILE, THICK, SHEET = 3, .2, 128                                   # units a plate; its edge; side of the sheet
+PARTS = {"trunk": ((-6, 14, -14), (12, 12, 27)), "neck": ((-3, 23, -23), (6, 9, 9)), "head": ((-4.5, 26, -36), (9, 9, 13)), "tail": ((-1.5, 17, 13), (3, 6, 15)),
+         **{f"leg{i}": ((x, 0, z), (6, 14, 6)) for i, (x, z) in enumerate(((-7, -13), (1, -13), (-7, 6), (1, 6)))}}
+OUT = {"west": (0, 1), "east": (0, 0), "up": (1, 1), "down": (1, 0), "south": (2, 1), "north": (2, 0)}      # side of a box: axis, far end. In the file x runs against the game: west is the far x
+def wj(p, d):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w") as f: json.dump(d, f, separators=(",", ":")); f.write("\n")
+def plates():
+    """(part, side that shows, corner, size) of every plate of the skin"""
+    out = []
+    for name, (o, s) in PARTS.items():
+        for side, (ax, far) in OUT.items():
+            i, j = [k for k in range(3) if k != ax]; ni, nj = round(s[i] / TILE), round(s[j] / TILE)
+            for a in range(ni):
+                for b in range(nj):
+                    c, z = list(o), [0, 0, 0]; c[i] += a * s[i] / ni; c[j] += b * s[j] / nj; c[ax] += s[ax] - THICK if far else 0; z[i], z[j], z[ax] = s[i] / ni, s[j] / nj, THICK; out.append((name, side, c, z))
+    return out
+def body(kind):
+    boxes, k = {}, 0
+    for n, (part, side, o, s) in enumerate(plates()):
+        ax = OUT[side][0]; edges = [f for f in OUT if OUT[f][0] != ax]; shown = [side, edges[0]] if kind != "faces" else [side, *edges]; u, v = n % 40 * 3, n // 40 * 125 // 12               # all over the sheet
+        uv = {f: {"uv": [u, v], "uv_size": [3, 3] if f == side else [3, 1]} for f in shown}; cube = lambda f: {"origin": [round(q, 3) for q in o], "size": [round(q, 3) for q in s], "uv": f}
+        boxes.setdefault(part, []).extend([cube({f: q}) for f, q in uv.items()] if kind == "boxes" else [cube(uv)])
+    many, bones = 15 if kind == "bones" else 3, [{"name": "body", "pivot": [0, 14, 0]}]
+    for part, (o, s) in PARTS.items():
+        c = boxes[part]
+        for i in range(many): bones.append({"name": f"{part}_{i}", "parent": "body", "pivot": [o[q] + s[q] / 2 for q in range(3)], "cubes": c[len(c) * i // many:len(c) * (i + 1) // many]})
+    return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": f"geometry.qol_cost_{kind}", "texture_width": SHEET, "texture_height": SHEET, "visible_bounds_width": 5, "visible_bounds_height": 4, "visible_bounds_offset": [0, 1, 0]}, "bones": bones}]}
+def sheets():
+    r = np.random.default_rng(7); im = np.zeros((SHEET, SHEET, 4), np.uint8); g = r.integers(-14, 14, (SHEET, SHEET, 1)); im[..., :3] = np.clip(np.array([150, 116, 74]) + g, 0, 255); im[..., 3] = 255; hole = im.copy(); y, x = np.mgrid[:SHEET, :SHEET]; hole[(x + y) % 2 == 0] = 0
+    return {"small": im, "holes": hole}
+def main():
+    for k in BUILDS[:4]: wj(f"{RP}/models/entity/qol_cost_{k}.geo.json", body(k))
+    for n, im in sheets().items(): Image.fromarray(im).save(f"{RP}/textures/entity/qol_cost_{n}.png", optimize=True)
+    sway = lambda geo, only=None: {"loop": True, "animation_length": 2, "bones": {b["name"]: {"rotation": ["math.sin(query.anim_time * 180) * 2", 0, 0]} for b in geo["minecraft:geometry"][0]["bones"][1:] if not only or b["name"] in only}}   # the same small move for every bone there is; the few are in every build by name
+    wj(f"{RP}/animations/cost_body.animation.json", {"format_version": "1.8.0", "animations": {"animation.qol_cost.few": sway(body("base")), "animation.qol_cost.many": sway(body("bones"))}})
+    pick = lambda what, f: {f"Array.{what}": [f(k) for k in BUILDS]}; q = "[query.property('qol:build')]"
+    wj(f"{RP}/render_controllers/cost_body.render_controllers.json", {"format_version": "1.10.0", "render_controllers": {"controller.render.qol_cost_body": {
+        "arrays": {"geometries": pick("bodies", lambda k: f"Geometry.{dict(still='bones').get(k, k if k in BUILDS[:4] else 'base')}"), "textures": pick("sheets", lambda k: f"Texture.{'holes' if k == 'holes' else 'small'}"), "materials": pick("skins", lambda k: f"Material.{'culled' if k == 'culled' else 'default'}")},
+        "geometry": f"Array.bodies{q}", "materials": [{"*": f"Array.skins{q}"}], "textures": [f"Array.sheets{q}"]}}})
+    wj(f"{RP}/entity/cost_body.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": "qol:cost_body", "materials": {"default": "entity_alphatest", "culled": "entity"},
+        "textures": {n: f"textures/entity/qol_cost_{n}" for n in ("small", "holes")}, "geometry": {k: f"geometry.qol_cost_{k}" for k in BUILDS[:4]}, "animations": {"few": "animation.qol_cost.few", "many": "animation.qol_cost.many"},
+        "scripts": {"animate": [{"few": f"query.property('qol:build') != {BUILDS.index('bones')}"}, {"many": f"query.property('qol:build') == {BUILDS.index('bones')}"}]}, "render_controllers": ["controller.render.qol_cost_body"]}}})
+    wj(f"{H}/entities/cost_body.json", {"format_version": "1.21.0", "minecraft:entity": {"description": {"identifier": "qol:cost_body", "is_spawnable": False, "is_summonable": True, "is_experimental": False,
+        "properties": {"qol:build": {"type": "int", "range": [0, len(BUILDS) - 1], "default": 0, "client_sync": True}}}, "components": {"minecraft:type_family": {"family": ["qol_still", "inanimate"]}, "minecraft:health": {"value": 20, "max": 20}, "minecraft:collision_box": {"width": .9, "height": 1.4},
+        "minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False}, "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}}}})
+    p = f"{RP}/texts/en_US.lang"; key = "entity.qol:cost_body.name"; rows = [l for l in open(p, encoding="utf-8").read().split("\n") if l.split("=")[0] != key and l.strip()]
+    with open(p, "w", encoding="utf-8") as f: f.write("\n".join([*rows, f"{key}=Test Body"]) + "\n")
+    for k in BUILDS[:4]: b = body(k)["minecraft:geometry"][0]["bones"]; c = [q for x in b for q in x.get("cubes", [])]; print(k, len(c), "boxes", sum(len(q["uv"]) for q in c), "faces", len(b), "bones")
+if __name__ == "__main__": main()

@@ -28,6 +28,9 @@ Proposals P42 and P43. **Built and released in 2.69.0 (2026-12-30), mock-tested,
 - Look: `python3 tools/diorama_view.py OUTDIR [title ...]` draws them with the real models and says what sticks out of a room (6 s each).
 - Scenes are my choice: he can swap any. The Idiot is a flat card: turn him to the visitor (face near 0).
 
+## The map on the wall
+West of the north wing's door, 12 by 6.75 blocks, seen from the hub. Left the island from above with sun and shadows, right the portraits by wing, basement and safari: all read from the plan, nothing typed by hand but the names of the places outside (`PLACES`). One picture of 1280 x 720 (3.7 MB unpacked) on one flat sheet, so it costs a phone next to nothing. `zoo_mural.js` hangs it when somebody is in the hub; it comes back by itself after a rebuild of the zoo. Full as it is now: one more row of portraits fits, after that they get smaller (`step`). Proposed and built by the guest side, he has not seen it yet.
+
 ## What he decided (2026-12-29)
 - A second floor like a mall: terraced walkways, open down the middle, looking down on the first floor.
 - **Taller domes** rather than lower rooms.

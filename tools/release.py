@@ -5,7 +5,7 @@ import json, subprocess, sys, zipfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; OUT = ROOT / "dist"; NAME = "Hortomans_Idiotic_Pack.mcaddon"
 # what makes the pack but the game never opens: it stays in the repository, not in the download
-WORKSHOP = {"banners_src", "design", "docs", "mobspecs", "tests"}; SOURCES = {"QoL_RP/textures/ui/qol_idiot.png"}   # make_faces.py draws the ten faces from this one
+WORKSHOP = {"banners_src", "design", "docs", "mobspecs", "tests"}; SOURCES = {f"QoL_RP/textures/ui/qol_{n}.png" for n in ("idiot", "map_frame_circ", "map_frame_sq", "map_frame_huge", "map_pill_bg", "map_btn_open", "map_btn_closed", "hud_btn_pressed")}   # drawn from or tested, never shown
 def played(n): p = Path(n); return not (n in SOURCES or p.suffix in (".py", ".md") or (p.parts[0] == "QoL_BP" and p.parts[1] in WORKSHOP))
 def version(): return ".".join(map(str, json.loads((ROOT / "QoL_BP" / "manifest.json").read_text(encoding="utf-8"))["header"]["version"]))
 def notes(v):

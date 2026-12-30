@@ -1,0 +1,78 @@
+// The map of the zoo on the front of the north wing, west of its door: seen from the hub. The picture is `qol:zoo_mural`, painted by tools/zoo_mural.py from the plan the game builds.
+// Under it stands a map table: a tap on it (or on the wall behind the picture) asks where to, and the minimap leads there (zoo_guide.js). Both are put back when missing, so a rebuild of the zoo costs nothing. Only mock-tested.
+import { world, system } from "@minecraft/server";
+import { ActionFormData } from "@minecraft/server-ui";
+import { FLOOR } from "./zoo_land.js";
+import { ZOO } from "./zoo_data.js";
+import { ZOO_ID, plan, isZooBuilding } from "./zoo.js";
+import { guide, goalOf, placeName, setGoal, there, usePlan } from "./zoo_guide.js";
+import { showForm } from "./forms.js";
+import { timed } from "./ruler.js";
+import { warnOnce } from "./util.js";
+
+export const MURAL = "qol:zoo_mural", TABLE = "minecraft:cartography_table";
+export const WALL = { x0: -19, x1: -5, y0: FLOOR + 1, y1: FLOOR + 9, z: -23 };                    // the stone front it hangs on
+export const HANG = { x: -11.5, y: FLOOR + 2.12, z: WALL.z + 1.03 }, DESK = { x: -12, y: FLOOR + 1, z: WALL.z + 2 };
+const TAG = "qolzoo_mural", NEAR = 40;
+const say = (p, t) => { try { p.sendMessage(t); } catch {} };
+const hub = () => { try { return world.getDimension(ZOO_ID); } catch { return undefined; } };
+
+function hang(dim) {
+  const wall = dim.getBlock({ x: WALL.x0 + 1, y: WALL.y0, z: WALL.z }), desk = dim.getBlock(DESK);
+  if (!wall || !desk || wall.isAir) return;                    // not loaded, or not built yet
+  const all = dim.getEntities({ type: MURAL });
+  for (const e of all.slice(1)) e.remove();                     // one that came back late with its chunk
+  const e = all[0] ?? dim.spawnEntity(MURAL, HANG);
+  if (!all.length) { e.addTag(TAG); e.setRotation({ x: 0, y: 0 }); }
+  if (desk.isAir) desk.setType(TABLE);
+}
+
+function arrive(p) {
+  const g = goalOf(p.id);
+  if (!g || p.dimension.id !== ZOO_ID || !there(g, p.location)) return;
+  setGoal(p.id); say(p, `§aHere you are: §f${g.title}`);
+  try { p.playSound("random.orb"); } catch {}
+}
+export function muralTick() {
+  const inZoo = world.getAllPlayers().filter((p) => { try { return p.dimension.id === ZOO_ID; } catch { return false; } });
+  for (const p of inZoo) arrive(p);
+  if (isZooBuilding() || !inZoo.some((p) => Math.abs(p.location.x) < NEAR && Math.abs(p.location.z) < NEAR && p.location.y > FLOOR - 2)) return;
+  const dim = hub(); if (dim) hang(dim);
+}
+
+const DIRS = ["south", "south-west", "west", "north-west", "north", "north-east", "east", "south-east"];
+function lead(p, g) {
+  setGoal(p.id, g);
+  const l = p.location, dx = g.x - l.x, dz = g.z - l.z, deg = (Math.atan2(-dx, dz) * 180 / Math.PI + 360) % 360;
+  say(p, `§e${g.title}§f: ${Math.round(Math.hypot(dx, dz))} blocks ${DIRS[Math.round(deg / 45) % 8]}, ${g.note}. §7The star on your minimap leads you there.`);
+}
+function list(p, title, body, rows, back) {
+  const f = new ActionFormData().title(title).body(body);
+  for (const [label, icon] of rows) if (icon) f.button(label, icon); else f.button(label);
+  showForm(p, f, (a) => { if (a.canceled) back?.(); else rows[a.selection]?.[2](); }, (e) => warnOnce("mural-form", e));
+}
+const iconOf = (ids) => ids.map((id) => ZOO.mobs.find((m) => m.id === id)?.icon).find(Boolean);
+/** Where to? First the part of the zoo, then the animal or the place. */
+export function openGuide(p, back) {
+  const l = p.location, now = goalOf(p.id), again = () => openGuide(p, back);
+  list(p, "Map of the Zoo", `§fYou are here: §e${placeName(l.x, l.y, l.z)}${now ? `\n§fOn your way to: §e${now.title}` : ""}\n§7Choose, and the star on your minimap leads you there.`, [
+    ...(now ? [["§f§lStop Leading Me", "textures/ui/menu/reset", () => { setGoal(p.id); say(p, "§7No goal any more."); }]] : []),
+    ...guide().filter((part) => part.goals.length).map((part) => [`§f§l${part.title}§r\n§7${part.goals.length} ${part.key === "outside" ? "places" : part.key === "safari" ? "lands with animals" : "animals"}`, iconOf(part.goals.flatMap((g) => g.ids)) ?? "textures/ui/menu/zoo_grounds",
+      () => list(p, part.title, "Where to?", part.goals.map((g) => [`§f§l${g.title}§r\n§7${g.note}`, iconOf(g.ids), () => lead(p, g)]), again)]),
+  ], back);
+}
+
+const isWall = (l) => l.z === WALL.z && l.x >= WALL.x0 && l.x <= WALL.x1 && l.y >= WALL.y0 && l.y <= WALL.y1, isDesk = (l) => l.x === DESK.x && l.y === DESK.y && l.z === DESK.z;
+export function initMural() {
+  usePlan(plan);
+  world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
+    try {
+      const l = e.block.location;
+      if (!(isDesk(l) || (isWall(l) && e.player.location.z > WALL.z)) || e.player.dimension.id !== ZOO_ID) return;
+      e.cancel = true;
+      if (e.isFirstEvent === false) return;
+      const p = e.player; system.run(() => openGuide(p));
+    } catch (err) { warnOnce("mural-use", err); }
+  });
+  system.runInterval(timed("zoo_mural", () => { try { muralTick(); } catch (e) { warnOnce("mural", e); } }), 20);
+}

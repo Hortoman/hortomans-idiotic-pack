@@ -32,6 +32,7 @@ LOOKS = [
     ("look_termite_king",        "a",         140.0, 30.0),
     ("look_termite_queen",       "a",         134.0, 28.0),
     ("look_termite_worker",      "a",         140.0, 30.0),
+    ("look_solifuge_redrawn",    "a",         130.0, 24.0),
     ("look_thylacoleo_adult",    "a_tawny",   124.0, 12.0),
     ("look_whollydooleya_adult", "a_rust",    124.0, 12.0),
 ]

@@ -99,6 +99,9 @@ tombs = glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "stru
 if not glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "structures", "qol", "hell_*.mcstructure")): bad("no pieces of the land below the temple: run babel_gen.py before building")
 if not tombs: bad("no pieces of the temple on Mars: run babel_gen.py before building")
 if len(towers) != 9: bad(f"{len(towers)} of 9 Babel structures: run babel_gen.py before building")
+# one name for one thing: a merge once left two names for the cursed sword, and the old one could win (2.91.0)
+_names = [l.split("=")[0] for l in read(os.path.join(repo, "QoL_RP", "texts", "en_US.lang")).split("\n") if "=" in l and not l.startswith("#")]
+if len(_names) != len(set(_names)): bad(f"en_US.lang names something twice: {sorted({n for n in _names if _names.count(n) > 1})}")
 # every mob dances (2.87.0): a clip that fits its bones, or a line with the reason in tools/dance/hops.json
 def every_mob_dances():
     rp = os.path.join(repo, "QoL_RP"); clip = dict(re.findall(r'"([\w:]+)": "(\w+)"', read(os.path.join(here, "scripts", "dance_data.js")).split("CLIP", 2)[-1])); hops = json.load(open(os.path.join(repo, "tools", "dance", "hops.json")))

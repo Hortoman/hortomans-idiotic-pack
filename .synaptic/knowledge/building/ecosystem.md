@@ -19,6 +19,8 @@ tags: [building, mobs, performance]
 - an event: a row in `EVENTS` (what it needs, what it moves) and one in `TRACES` (what it leaves)
 - an animal: its class in `SWARM` or `HERD` (the rest are stars), what it lives on in `NEEDS`
 
+**With travelling herds on** (`herds.js`) the days of a region no longer depend on who looks when, and a herd that crosses is felt: [large scale](large-scale.md).
+
 **Not covered:** animals that the game adds by its own spawn rules do not ask the budget. Scenes with a cast near the player are not built: the megafauna have no behaviour yet.
 
 Related: [megafauna](megafauna-family.md) · [measuring performance](performance.md) · [mob families](mob-families.md)

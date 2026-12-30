@@ -348,7 +348,7 @@ export function formatPerformancePage(player) {
 function openPerformance(player, reopen, onClose) {
   const again = () => openPerformance(player, reopen, onClose), go = (fn) => () => { system.runTimeout(fn, 1); return true; };
   showActions(player, "pack-diag-perf", "Performance", formatPerformancePage(player), [
-    ["§f§lRun the Performance Test§r\n§7Takes you to the zoo's test hall, 2 minutes", "probe", () => {
+    ["§f§lRun the Performance Test§r\n§7Takes you to the zoo's hall and does it all by itself", "probe", () => {
       setMenuOpen(player.id, false);                       // no form follows: the HUD must be back for the test
       onClose?.(); testFromAnywhere(player);
       return true;
