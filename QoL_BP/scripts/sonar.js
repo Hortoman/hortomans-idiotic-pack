@@ -2,12 +2,12 @@ import { tileCell, overlay } from "./map_relief.js";
 import { samplePlane, forgetPlane } from "./map_work.js";
 import { miniView, bearingText, stampPlayer, maskShape, insideShape, shapeName, otherPlayersInDim, radarMobs, gridToText } from "./map.js";
 import { drawMobIcons, countHostiles } from "./mobs.js";
-import { isPassThrough } from "./util.js";
+import { isPassThrough, warnOnce } from "./util.js";
 import { SONAR } from "./map_atlas.js";
 
-// Terraria-style Underground Scanner (glyph_E2.png true-color tiles):
-//   - Cyan-rimmed cave walls (`wall_edge`) outline tunnels & caverns against muted charcoal rock (`wall_deep`)
-//   - Dark indigo walkable cave floors (`open_level`), steps (`open_step`), abyssal drops (`void_drop`)
+// The cave view (glyph_E2.png true-color tiles; what each one means to the player is in cave_legend.js):
+//   - light floor where you can walk (`open_level`), treads for a step (`open_step`), red hatching for a drop (`void_drop`)
+//   - dark rock (`wall_deep`) with a paler line where it meets the cave (`wall_edge`, `wall_corner`)
 //   - 7 Spelunker ore classes x 3 height shapes (`level`, `above`, `below`)
 //   - Dungeon/treasure POIs: chest, spawner, portal
 //   - Metal Detector readout returning the highest-value nearby ore or POI with distance, bearing & ▲/▼/• arrow.
@@ -324,6 +324,18 @@ TILE[VOID] = tileCell(SONAR.void_drop);
 TILE[STEP] = tileCell(SONAR.open_step);
 TILE[O] = tileCell(SONAR.open_level);
 
+const HINT = "qol:cave_hint", told = new Set();
+// One line in the chat, once per player and world, the first time the cave view comes up.
+function caveHint(player) {
+  if (told.has(player.id)) return;
+  told.add(player.id);
+  try {
+    if (player.getDynamicProperty(HINT)) return;
+    player.setDynamicProperty(HINT, true);
+    player.sendMessage(`§bCave view: §flight is floor, dark is rock, ${SONAR.void_drop}§r§f is a drop. §7All the signs: Map > Cave View Legend.`);
+  } catch (e) { warnOnce("cave-hint", e); }
+}
+
 export function renderSonarHud(player, cfg, tick, view, shape = "circle", others, needCount = true) {
   const dim = player.dimension;
   const at = player.location;
@@ -373,6 +385,7 @@ export function renderSonarHud(player, cfg, tick, view, shape = "circle", others
     }
     picture = job.base = { marks, grid: maskShape(rowsOut, activeShape), text: [], detector: pickDetector(hits, px, py, pz) };
   }
+  caveHint(player);
   const grid = overlay(picture.grid, picture.text);
 
   stampPlayer(grid, hc, player, cfg.mapPointer ?? 2, hr, activeShape);
@@ -396,7 +409,7 @@ export function renderSonarHud(player, cfg, tick, view, shape = "circle", others
   }
 
   maskShape(grid, activeShape);
-  return { gridText: gridToText(grid), hostiles, modeLabel: "§bScanner", detector: picture.detector };
+  return { gridText: gridToText(grid), hostiles, modeLabel: "§bCave view", detector: picture.detector };
 }
 
 export function renderSonar(player, cfg, tick, view) {

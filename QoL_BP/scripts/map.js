@@ -719,7 +719,7 @@ function dyTag(targetY, py) {
 export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector = null, others) {
   const at = player.location;
   const px = Math.floor(at.x), py = Math.floor(at.y), pz = Math.floor(at.z);
-  const zoom = /Scanner|Ping|Layer|Slice/.test(modeLabel) ? 1 : Math.max(1, Math.min(4, Math.round(Number(cfg?.mapZoom) || 1)));
+  const zoom = /Cave view|Ping|Layer|Slice/.test(modeLabel) ? 1 : Math.max(1, Math.min(4, Math.round(Number(cfg?.mapZoom) || 1)));
   const lines = [];
   if (cfg?.mapCoords !== false) {
     lines.push(`§f${px}, ${py}, ${pz}  §7${facing8(player)}${zoom > 1 ? `  §b${zoom}x` : ""}`);
