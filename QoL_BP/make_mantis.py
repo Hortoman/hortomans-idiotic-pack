@@ -133,3 +133,4 @@ def check():
 if __name__ == "__main__":
     female = resources("mantis", "female", ("#5c8c2a", "#e24628")); resources("mantis_male", "male", ("#96aa40", "#2e5418"))
     behaviour("mantis", True); behaviour("mantis_male", False); head(female); lang(); check(); print("mantis made")
+__import__("subprocess").run([__import__("sys").executable, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "make_icons.py")], check=True)   # 2.87.0: every icon is drawn there

@@ -40,10 +40,11 @@ He wanted none. The game has no inverse kinematics and scripts cannot turn a bon
 
 - Arms stretched out, or walking inside the dance: `override_previous_animation` does not reach what the mob's own file plays. Then the clip has to subtract it.
 - Nothing moves: `playAnimation` wants other options; try it without `controller`.
-- **No clip, so they hop:** ant queen, termite queen, frigatebird, seagull, echidna, beetle with ball, Jaekelopterus, Mixopterus, whip scorpion, swimmers; vanilla: the ones in `APART`, and whoever has a skin drawn lying down (`bind_pose_rotation`).
+- **No clip, so they hop:** ours, each with its reason, in [hops.json](../../../tools/dance/hops.json); vanilla: the ones in `APART`, and whoever has a skin drawn lying down (`bind_pose_rotation`).
 
 ## Log
 
 - [2026-12-30] Vilemaw's own video does not play from here. A list of League dances names his as the Carlton; the steps come from clips of Alfonso Ribeiro, so "Vilemaw exactly" is not proved.
 - [2026-12-30] The pack was not touched: no new version.
 - [2026-12-30] His words on the first film: "It works great"; the assigning could improve with inverse kinematics on an assigned hip. Done. The Carlton's hip swing was made about 1.7 times wider (my choice).
+- [2026-12-30] His order: every new mob gets its dance. Step 5 of the mob recipe, and `handoff_check.py` fails on a mob without a dance or a reason, or whose dance moves bones it no longer has. Three more dance with one line each: old Baryonyx, fossil Baryonyx, Humbaba phase 4.
