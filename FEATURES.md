@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.74.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.75.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -304,11 +304,17 @@ A **radio block** (6 planks, redstone, tantalum) plays for everyone within 24 bl
 One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data. It wraps east to west; ice walls north and south. Orange sky. Land is built as you go (5 chunks each way); what you dig stays dug.
 * Deepest ground about y 6; Olympus Mons tops out about y 310, about 210 blocks above its plain; Valles Marineris about 130 deep at the landing.
 * Polar ice, dark volcanoes, layered canyon walls, dark basalt regions, pale dust basins.
-* **The Tomb of the Iron Pharaoh**, in the canyon wall under the landing pad:
+* **The temple of the black pharaoh (2.75.0, untested)**, carved out of the canyon wall under the landing pad:
 
-![the facade, a render](images/mars_complex_front.png)
+![the front, the gorge down to it, the columned hall, the room of the scales and the hall at the bottom](images/mars_temple.png)
 
-* Great hall, 6 cells, living quarters, the Pharaoh's room (a buried double chest of 1,728 bones), an iron bridge with two towers, three mine levels. 19 chests, 17 aliens (they are still hostile).
+*Drawn from its real blocks in the real canyon, not screenshots.*
+
+* **Way in:** past two black pylons a narrow gorge, open to the sky, goes down 77 blocks through the rock in three runs of stairs to the ledge. Three seated kings 36 high, a fourth broken and fallen.
+* **Inside:** a columned hall with a grand false door, a robbed side tomb, and a corridor down to a treasure room (watch the floor). The one real way down is hidden; the carved faces on the walls know where. Below it a room of four doors, then a passage that winds round and round and slowly stops looking Egyptian.
+* **At the bottom:** a black hall 43 across, bone ribs, a heap of gold, and a pyramid hanging point down over an empty dais. Nyarlathotep is not in the game yet.
+* **The aliens' camp**, off the great hall: 6 cells, bunks, mess, store, hatchery, workshop; outside, the iron bridge over the canyon and three mine levels. In all 21 chests, 16 aliens (still hostile) and 5 husks.
+* Mars visited before 2.75.0 keeps the old temple until World & Cheats > Zoo & Worlds > Mars > Rebuild the temple. That wipes what stands there, the landing field included.
 * **Abduction** wakes you in a cell; one bar is gravel.
 * Get there: World & Cheats > Zoo & Worlds > Mars, or be abducted. That page also has test jumps to each part, to Olympus, the canyon floor, Hellas, the north pole and the wrap line.
 * Underground (2.41.0, untested): solid down to bedrock, level sediment layers, ores set by depth and rare near the surface.

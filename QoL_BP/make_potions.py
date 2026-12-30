@@ -29,7 +29,7 @@ wj(H + "/entities/splash_regen.json", {"format_version": "1.21.0", "minecraft:en
 wj(RP + "/entity/splash_regen.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": "qol:splash_regen", "materials": {"default": "snowball"},
     "textures": {"default": "textures/items/qol_splash_regen_potion"}, "geometry": {"default": "geometry.item_sprite"}, "render_controllers": ["controller.render.item_sprite"],
     "animations": {"flying": "animation.actor.billboard"}, "scripts": {"animate": ["flying"]}}}})
-for suffix, fv, extra in (("", "1.21.60", {"unlock": [{"context": "AlwaysUnlocked"}]}), ("_b", "1.20.10", {"unlock": [{"context": "AlwaysUnlocked"}]}), ("_c", "1.12", {"priority": 0})):
+for suffix, fv, extra in (("", "1.21.60", {"unlock": {"context": "AlwaysUnlocked"}}), ("_b", "1.20.10", {"unlock": {"context": "AlwaysUnlocked"}}), ("_c", "1.12", {"priority": 0})):
     wj(f"{H}/recipes/qol_splash_regen{suffix}.json", {"format_version": fv, "minecraft:recipe_shapeless": {"description": {"identifier": f"qol:qol_splash_regen{suffix}"}, "tags": ["crafting_table"],
         "ingredients": [{"item": "qol:regen_potion"}, {"item": "minecraft:gunpowder"}], "result": {"item": "qol:splash_regen_potion", "count": 1}, **extra}})
 p = RP + "/textures/item_texture.json"; t = rj(p); t["texture_data"]["qol_splash_regen_potion"] = {"textures": "textures/items/qol_splash_regen_potion"}; wj(p, t)

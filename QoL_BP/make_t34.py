@@ -50,7 +50,7 @@ def block(name, cubes, colour):
 
 def recipe(name, pattern, key):
     wj(f"{H}/recipes/qol_{name}.json", {"format_version": "1.21.60", "minecraft:recipe_shaped": {"description": {"identifier": "qol:" + name}, "tags": ["crafting_table"],
-        "unlock": [{"context": "AlwaysUnlocked"}], "pattern": pattern, "key": {k: {"item": v} for k, v in key.items()}, "result": {"item": "qol:" + name, "count": 1}}})
+        "unlock": {"context": "AlwaysUnlocked"}, "pattern": pattern, "key": {k: {"item": v} for k, v in key.items()}, "result": {"item": "qol:" + name, "count": 1}}})
 
 def main():
     block("qol_race_post", stopwatch(), "#bcc4ce"); block("qol_arena_post", bell(), "#e8b838"); block("qol_radio", radio(), "#7c502c")

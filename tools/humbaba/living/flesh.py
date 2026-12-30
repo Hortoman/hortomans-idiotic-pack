@@ -41,8 +41,9 @@ def bowelpaint(tone, per, R=GUT_, res=3.4):
     """the rings are really there in the shape; the paint adds the pinch, vessels that branch, a line of fat, and the wet"""
     def f(q):
         x = np.mod(q.s / per, 1); pinch = np.exp(-(np.minimum(x, 1 - x) / .12) ** 2); swell = np.sin(np.pi * x); t = tone - .30 * pinch + .12 * swell + .16 * q.N[..., 1] + (smooth(q.P, 3.4, 22) - .5) * .24 + (smooth(q.P, .9, 27) - .5) * .05; c = shade(R, t)
-        v1, v2 = np.abs(smooth(q.P, 2.6, 23) - .5), np.abs(smooth(q.P, 1.3, 26) - .5); c = over(c, (104, 22, 40), np.maximum((v1 < .02) * .38, (v2 < .022) * (smooth(q.P, 3, 29) > .52) * .22)); fat = np.clip((np.cos(q.th - 2.6) - .55) * 3, 0, 1) * np.clip((smooth(q.P, 1.5, 24) - .48) * 6, 0, 1); c = over(c, (214, 172, 112), fat * .7)
-        g = np.clip(q.N @ np.array((-.33, .8, -.5)) - .70, 0, 1) * 4; c = over(c, (255, 236, 226), g * (smooth(q.P, .8, 25) > .5) * .55 * (1 - pinch)); return c
+        v1, v2 = np.abs(smooth(q.P, 2.6, 23) - .5), np.abs(smooth(q.P, 1.3, 26) - .5); c = over(c, (104, 22, 40), np.maximum((v1 < .02) * .38, (v2 < .022) * (smooth(q.P, 3, 29) > .52) * .22)); fat = np.clip((np.cos(q.th - 2.6) - .55) * 3, 0, 1) * np.clip((smooth(q.P, 1.5, 24) - .48) * 6, 0, 1); c = over(c, (158, 130, 88), fat * .6); m = smooth(q.P, 4.2, 221)[..., None]
+        c = c * np.where(m > .60, (.68, .60, .68), np.where(m < .36, (.80, .78, .62), 1.0)); rip = smooth(q.P, 2.3, 223) + .22 * (smooth(q.P, .7, 224) - .5); c = over(c, (124, 14, 14), np.clip((rip - .74) * 22, 0, .9)); c = over(c, (10, 2, 3), np.clip((rip - .79) * 30, 0, 1))      # livid, gone off; and where it has burst
+        g = np.clip(q.N @ np.array((-.33, .8, -.5)) - .62, 0, 1) * 4; return over(c, (240, 214, 184), g * (smooth(q.P, .55, 25) > .74) * .75 * (1 - pinch))
     return mat(f, res)
 def raw(tone=.4):
     def f(q): c = shade(MEAT, tone + (along_noise(q, .5, 8, 31) - .5) * .95 + (smooth(q.P, 3, 32) - .5) * .35); c = over(c, (214, 158, 138), (np.abs(along_noise(q, 1.4, 9, 33) - .5) < .024) * .5); c = over(c, (30, 3, 6), np.clip((smooth(q.P, 2.1, 36) - .56) * 5, 0, .82)); return over(c, (255, 206, 192), np.clip((q.N @ np.array((-.33, .8, -.5)) - .62) * 3, 0, 1) * (smooth(q.P, .6, 34) > .62) * .4)
@@ -60,6 +61,7 @@ def torn(tone, holes):
     def f(q):
         fib = along_noise(q, .42, 8, 71); c = shade(MEAT, tone + (fib - .5) * 1.0 + (smooth(q.P, 2.2, 72) - .5) * .3); c = over(c, (226, 184, 160), (np.abs(along_noise(q, 1.0, 9, 73) - .5) < .035) * .7); c = over(c, (38, 4, 7), np.clip((smooth(q.P, 1.6, 74) - .6) * 5, 0, .8)); c = over(c, (255, 220, 208), (smooth(q.P, .55, 75) > .84) * .35); return put(c, along_noise(q, .55, 6, 76) < holes * np.clip((q.v - .42) * 2.6, 0, 1.6) + .02, NOT)
     return mat(f, 4.4)
+def soiled(m, k): m.soil = k; return m
 def shred(holes): return mat(lambda q: put(shade(MEAT, .34 + .8 * (smooth(np.stack((q.th * 2.4, q.s * .3, 0 * q.s + q.seed), -1), 1, 77) - .5) + .2 * q.v), smooth(np.stack((q.th * 3.2, q.s * .4, 0 * q.s + q.seed), -1), 1, 78) < holes * (.4 + 1.1 * q.v), NOT), 5)
 def ivory(): return mat(lambda q: over(shade(hexs("3a2a18", "6e5330", "a58450", "cfb27a", "e9d6a6", "f6ecca"), .16 + .85 * np.clip(q.v * 1.35, 0, 1) + (along_noise(q, .45, 6, 61) - .5) * .35 + .1 * np.cos(q.th * 2)), (70, 14, 14), np.clip(.80 - q.v * 2.2 + .4 * (smooth(q.P, .7, 62) - .5), 0, .9)), 4)
 def nail(sheath=.22):
@@ -72,12 +74,35 @@ def hornpaint():
     def f(q):
         x = np.mod(q.s / 1.55, 1); rid = np.clip((.80 - q.v) / .2, 0, 1); t = .40 + rid * np.where(x < .24, -.28, np.where(x < .62, .20, .02)) + (along_noise(q, .5, 6, 52) - .5) * .34 + .34 * np.clip((q.v - .55) / .45, 0, 1); c = shade(HORN_, t); crack = np.abs(along_noise(q, 1.2, 10, 53) - .5) < .02; return np.where(crack[..., None], c * .6, c)
     return mat(f, 3.4)
-def eyepaint(C, r, axes):
+def eyepaint(C, r, axes, blind=False):
     def f(q):
-        l = (q.P - C) @ axes / r; x, y = l[..., 0], l[..., 1]; m = np.hypot(x, y); c = shade(hexs("7a2c12", "c9862a", "f0d468", "fff2b8"), 1.12 - .95 * np.clip(m / .98, 0, 1) ** 2.2); a = np.arctan2(y, x); c = np.where((m < .74)[..., None], c * (1 + .10 * np.sin(a * 17 + 3 * np.sin(a * 5))[..., None] * (m > .3)[..., None]), c)
-        c = over(c, (150, 26, 18), (np.abs(np.sin(a * 4.5 + 3.5 * m)) < .14) * (m > .66) * .75); c = put(c, np.maximum(np.abs(x) * 1.25, np.abs(y) * .85) < .33, np.array((6, 2, 2.))); return put(c, np.hypot(x + .30, y - .42) < .12, np.array((255, 255, 250.)))
+        l = (q.P - C) @ axes / r; x, y = l[..., 0], l[..., 1]; m = np.hypot(x, y); a = np.arctan2(y, x); c = shade(hexs("4a0f08", "a04a12", "e09a1c", "f4cf4a", "e6d07c"), 1.08 - .95 * np.clip(m / .96, 0, 1) ** 1.9 + (smooth(q.P, .55, 301) - .5) * .4)
+        for k_, w_ in ((4.5, .13), (7.5, .09)): c = over(c, (122, 12, 10), (np.abs(np.sin(a * k_ + 3.5 * m + 2 * smooth(q.P, .8, 303))) < w_) * (m > .42) * .85)
+        c = over(c, (52, 26, 10), np.clip(1 - np.abs(m - .43) / .07, 0, 1) * .8); pup = np.maximum(np.abs(x) * (1.5 if blind else 1.7), np.abs(y) * .85) < (.30 if blind else .31); c = put(c, pup, np.array((96, 92, 84.) if blind else (4, 1, 1.)))
+        if blind: c = over(c, (150, 148, 132), np.clip(1.0 - m * 1.2, 0, 1) * .75)
+        return put(c, np.hypot(x + .34, y - .44) < .07, np.array((226, 206, 170.)))
     return mat(f, 8, True)
 black = lambda: mat(lambda q: shade(hexs("060203", "120507", "24080c"), .4 + (smooth(q.P, 1.5, 65) - .5)), 2, True)
+# ---- filth, the way Half-Life and Postal 2 got theirs: a photograph is uneven at every size at once, so the paint must be too; dirt is multiplied into the hollows, faint stains lie over one another, contrast goes up, and few colours are left at the end
+GUT_ = hexs("14070a", "35131a", "5c2a2e", "7c4a46", "946a5e", "b09482")
+def fractal(P, k, seed, n=4): return sum(smooth(P, k / 2.1 ** i, seed + 7 * i) * .56 ** i for i in range(n)) / sum(.56 ** i for i in range(n))
+def overlay(c, g, a):
+    """light lightens, dark darkens, middle grey does nothing"""
+    x = np.clip(c, 0, 255) / 255; g = np.clip(g, 0, 1)[..., None]; return 255 * (x * (1 - a) + a * np.where(x < .5, 2 * x * g, 1 - 2 * (1 - x) * (1 - g)))
+def filth(spots):
+    """spots: (where, how far, how much) blood comes from; it also runs down from there"""
+    def f(c, q, o, eye, soil):
+        P = q.P; big, fine = fractal(P, 5.2, 201), fractal(P, 1.7, 231); run = smooth(P * (1, .13, 1), .62, 251) * .7 + smooth(P * (1, .10, 1), 1.5, 257) * .3
+        if eye: return c * (1 - .55 * np.clip(o * 1.1 + (fine - .5), 0, 1))[..., None]
+        c = overlay(c, .5 + (fine - .5) * 1.9 + (big - .5) * 1.3, .58)
+        dirt = np.clip(o * 1.05 + (big - .47) * 2.6 + (run - .5) * .9 - .10, 0, 1) * (.55 + .9 * fine); c = c * (1 - np.clip(dirt, 0, 1)[..., None] * np.array((.50, .57, .66)))                 # brown, and into the hollows first
+        rot = np.clip((fractal(P, 6.5, 271) - .56) * 7, 0, 1) * .5; g = c.mean(-1, keepdims=True); c = c * (1 - rot[..., None]) + g * np.array((.92, 1.0, .62)) * rot[..., None]                 # patches gone off, greenish
+        c = over(c, (12, 9, 8), np.clip((smooth(P, .55, 281) - .88) * 16, 0, 1) * (big > .47) * .8)                                                                                       # specks
+        w = sum(np.maximum(0, 1 - np.linalg.norm((P - s_) * np.stack((np.ones(P.shape[:-1]), np.where(P[..., 1] < s_[1], .45, 1.3), np.ones(P.shape[:-1])), -1), axis=-1) / r) * a for s_, r, a in spots); b = np.clip(w, 0, 1.1); b = b * soil; wet = b * .72 + (run - .5) * 1.9 + (fine - .5) * .9 - .50                 # near a wound all of it, further off only the runs
+        a = np.clip(wet * 5, 0, 1); dry = np.clip(1 - np.abs(wet - .03) / .06, 0, 1) * (b > .03); c = c * (1 - a[..., None] * .80) + a[..., None] * (np.where((big > .52)[..., None], np.array((104, 10, 9.)), np.array((66, 17, 11.))) * (.35 + 1.0 * fine)[..., None]); c = over(c, (30, 7, 5), dry * .75); c = over(c, (22, 2, 4), np.clip((wet - .42) * 3, 0, .75))      # red where it is fresh, a dry brown rim, black where it clots
+        dots = smooth(P, .8, 291) > .93 - .08 * np.clip(b, 0, 1); c = np.where((dots & (b > .04))[..., None], np.array((74, 8, 7.)), c)
+        glint = np.clip((q.N @ np.array((-.33, .8, -.5)) - .45) * 3, 0, 1) * (smooth(P, .5, 295) > .80) * np.clip(a, 0, 1); return over(c, (232, 188, 160), glint * .7)                       # a hard flash, orange, as in a cheap photograph
+    return f
 # ---- shape
 def wrong(p):
     x, y, z = p; up = max(0, y - 25); x += 3.4 * math.sin(up / 7.2) - .6 * min(up, 4) * .3; a = math.radians(max(-6, min(30, (y - 30) * 2.2))); x, z = x * math.cos(a) + (z - 4) * math.sin(a), 4 - x * math.sin(a) + (z - 4) * math.cos(a); return np.array((x, y - p[0] * .3 * min(1, max(0, (y - 34) / 6)), z))
@@ -150,18 +175,17 @@ def build(paint=True):
         for i in (-1, 0, 1): x = ft + (-s * .5 + i * 1.45, -.7, -4.2); B.loft("foot" + n, [x, x + (i * .5, .35, -1.5), x + (i * .8, .05, -2.8)], [1.5, 1.35, 1.2], hide(None, .54, lambda q: .55 + 0 * q.v, .5, joints=(.4,), sores=0, res=4), [1.4, 1.35, 1.1], 6, up, (.8, .8)); y = x + (i * .8, .05, -2.6); B.loft("foot" + n, [y, y + (i * .3, .25, -1.4), y + (i * .4, -.9, -2.9)], [1.0, .85, .08], nail(), [1.2, 1.0, .1], 4, up)
     # ---- head
     S.add("head", "neck2", h(0, 2.4, 4.6), h(0, .5, -10), TILT @ V(0, 1, 0)); S.add("jaw", "head", h(*HINGE), jw(0, -10.3, -13), TILT @ V(0, 1, 0)); Hu, Hf = TILT @ V(0, 1, 0), TILT @ V(0, 0, -1)
-    z = lambda *w: [x * Z_ for x in w]; rm, gm, tooth_ = raw(.14), gumpaint(), ivory()
+    z = lambda *w: [x * Z_ for x in w]; rm, gm, tooth_ = raw(.14), gumpaint(), soiled(ivory(), .42)
     B.loft("head", [h(0, 2.2, 5.6), h(0, 3.0, 2.2), h(0, 2.7, -1.6), h(0, 1.6, -4.8), h(0, .5, -8), h(0, -.5, -11.0)], z(5.4, 8.0, 8.2, 4.4, 3.9, 3.0), rm, z(5.2, 7.0, 6.8, 5.2, 3.8, 2.4), 9, Hu, (.8, .7), smooth=7)
     for s in (-1, 1):
         o = .35 * s; B.loft("head", [h(4.4 * s, 1.0, .8), h(4.7 * s, -.4 + o, -2.6), h(2.9 * s, -.9, -6.0)], z(1.9, 1.9, 1.2), rm, None, 6, TILT @ V(s, 0, 0), smooth=5); c = h(s * 3.35, 1.8 + o, -4.35); n = "R" if s < 0 else "L"; r = 1.72 * Z_; look_ = unit(TILT @ V(s * .20, 0, -1)); X = unit(np.cross(Hu, look_)) * -1; Y = np.cross(look_, X); Y = Y if Y @ Hu > 0 else -Y
-        B.loft("head", [c - look_ * 1.6, c - look_ * .3, c + look_ * .55], [r * 2.2, r * 2.5, r * 2.55], black(), None, 8, Hu, solid=False); S.add("eye" + n, "head", c, c + look_ * r, Hu); t = np.array((0, .4, .72, .92, 1.0)); B.loft("eye" + n, [c + look_ * r * k for k in t], [2 * r * math.sqrt(max(0, 1.0004 - k * k)) for k in t], eyepaint(c, r, np.stack((X, Y, look_), 1)), None, 8, Hu, solid=False, res=8)
+        B.loft("head", [c - look_ * 1.6, c - look_ * .3, c + look_ * .55], [r * 2.2, r * 2.5, r * 2.55], black(), None, 8, Hu, solid=False); S.add("eye" + n, "head", c, c + look_ * r, Hu); t = np.array((0, .4, .72, .92, 1.0)); B.loft("eye" + n, [c + look_ * r * k for k in t], [2 * r * math.sqrt(max(0, 1.0004 - k * k)) for k in t], eyepaint(c, r, np.stack((X, Y, look_), 1), s > 0), None, 8, Hu, solid=False, res=8)
     # ---- the jaw: flayed. Two bare half-jaws that were never joined at the chin and part when he opens wide, torn chewing muscle, a throat hanging open behind
-    gore, gum_, flesh_, deep = goredbone(), gumpaint(dark=.22), raw(.44), raw(.20); J_ = lambda x, y, w: jw(x, y, w)
+    gore, gum_, flesh_, deep = soiled(goredbone(), .55), soiled(gumpaint(dark=.22), .6), raw(.44), raw(.20); J_ = lambda x, y, w: jw(x, y, w)
     U = [(-3.2, -1.3, -2.2), (-2.8, -1.8, -6.4), (-1.6, -2.1, -10.0), (0, -2.3, -11.0), (1.6, -2.1, -10.0), (2.8, -1.8, -6.4), (3.2, -1.3, -2.2)]; B.loft("head", [h(*p) for p in U], z(1.3, 1.5, 1.6, 1.5, 1.6, 1.5, 1.3), gum_, z(2.4, 2.0, 2.3, 2.0, 2.3, 2.0, 2.4), 6, -Hu, (1, 1), smooth=10)
     B.loft("head", [h(0, 1.0, -1.0), h(0, -1.6, -1.6), h(0, -2.0, -7.6)], z(6.4, 5.6, 3.0), deep, z(2.4, 1.6, 1.0), 6, Hf, smooth=4)                                                      # roof of the mouth
     B.loft("jaw", [jw(0, -2.2, .4), jw(0, -5.4, -.2), jw(0, -8.4, -3.0)], z(5.6, 6.0, 4.6), black(), z(1.6, 1.8, 1.4), 6, Hf, smooth=4)
-    B.loft("jaw", [jw(0, -8.0, -3.6), jw(0, -9.6, -6.4), jw(.2, -9.9, -10.4)], z(5.6, 4.6, 1.8), gum_, z(1.6, 1.5, .8), 7, Hu, (1, .6), smooth=5)                                       # floor of the mouth
-    B.loft("jaw", [jw(.2, -9.9, -6.8), jw(-.2, -10.8, -4.0), jw(0, -10.0, -.6), jw(0, -7.4, 2.4), jw(0, -3.6, 4.4), jw(0, .2, 5.4)], z(2.0, 4.0, 5.2, 5.4, 5.0, 3.6), raw(.36), z(1.4, 2.6, 3.4, 3.6, 3.4, 2.6), 8, [-Hu, -Hu, -Hu, -Hf, -Hf, -Hf], (1, .6), smooth=9, form=lambda v, th: 1 + .10 * math.sin(v * 44) * (abs(th) < 1.2) + .10 * math.sin(th * 3 + v * 9))   # the sagging throat: closes the back, ringed like a windpipe
+    B.loft("jaw", [jw(.1, -8.2, -4.2), jw(-.2, -9.9, -2.4), jw(0, -9.6, -.2), jw(0, -7.4, 2.4), jw(0, -3.6, 4.4), jw(0, .2, 5.4)], z(2.2, 4.4, 5.2, 5.4, 5.0, 3.6), torn(.34, .16), z(1.0, 2.2, 3.2, 3.6, 3.4, 2.6), 8, [-Hu, -Hu, -Hu, -Hf, -Hf, -Hf], (1, .6), smooth=9, form=lambda v, th: 1 + .10 * math.sin(v * 44) * (abs(th) < 1.2) + .10 * math.sin(th * 3 + v * 9))   # the sagging throat: closes the back, ringed like a windpipe
     for x, y0, w0 in ((-2.6, 3.4, 3.4), (-1.0, 4.6, 3.8), (.8, 4.8, 3.8), (2.5, 3.6, 3.4), (-3.6, .6, 3.0), (3.6, .8, 3.0)):                                                            # cords of the nape, torn off the shoulders
         e = h(x * .62, y0 * .55 - .2, 9.6 + .8 * math.sin(x * 5)); B.loft("head", [h(x, y0, w0), h(x * .92, y0 * .9, 6.4), e], z(2.3, 1.9, .9), raw(.40 + .05 * math.sin(x * 9)), z(1.8, 1.5, .7), 5, Hu, (1, 1), smooth=4)
     row = {}
@@ -172,6 +196,8 @@ def build(paint=True):
         P_ = [m(4.7, -7.4, -.9), m(4.35, -8.9, -3.6), m(3.5, -9.9, -7.0), m(2.35, -10.6, -10.4), m(1.15, -10.7, -13.0), m(.75, -9.7, -14.4)]; wd = lambda v, th: 1 + .13 * math.sin(v * 23 + s) * (abs(th) > 1.8) + .08 * math.sin(v * 41 + 2 * th)
         B.loft(q, P_, z(1.3, 1.4, 1.5, 1.6, 1.5, .5), gore, z(3.0, 2.7, 2.3, 2.3, 2.0, .6), 7, Hu, (.6, 1), smooth=11, form=wd); up_ = lambda p, k: p + TILT @ OPEN @ V(0, 1, 0) * k * Z_
         B.loft(q, [up_(P_[1], 1.0), up_(P_[2], 1.0), up_(P_[3], .95), up_(P_[4], .8)], z(1.35, 1.5, 1.6, 1.0), gum_, z(1.0, 1.1, 1.2, .8), 5, Hu, (1, 1), smooth=7)
+        B.loft(q, [m(3.3, -7.9, -3.2), m(2.8, -9.2, -6.2), m(2.0, -9.9, -9.4), m(1.3, -10.2, -11.8)], z(2.2, 2.4, 1.7, .8), gum_, z(1.0, 1.1, 1.0, .6), 6, Hu, (1, 1), smooth=6)                       # each keeps its own half of the floor of the mouth
+        for i, (x, y, w, L, dw) in enumerate(((2.0, -8.8, -4.4, 2.6, 1.0), (1.7, -9.3, -6.4, 4.6 if s > 0 else 3.0, 1.1), (1.2, -9.9, -8.6, 2.4 if s > 0 else 5.2, .9), (.7, -10.3, -10.8, 3.4, .8))): p = m(x, y, w); B.sheet(q, (p + (0, 0, -dw), p + (0, 0, dw), p + (-.5 * s, -L, dw * .6), p + (-.3 * s, -L, -dw * .5)), shred(.46), 4, (s, 0, 0))     # and the rags of where it was one
         # chewing muscle, torn through: one stump hangs from the cheek, the other stands on the jaw and slides behind it
         B.loft("head", [h(4.7 * s, .9, -2.6), h(5.3 * s, -1.6, -2.4), h(5.4 * s, -4.4, -1.5), h(5.2 * s, -6.6, -.9)], z(3.2, 3.6, 2.8, .7), torn(.50, .30), z(1.3, 1.5, 1.1, .4), 6, TILT @ V(s, 0, 0), (1, 0), smooth=6); B.loft(q, [m(4.9, -8.2, -1.2), m(5.0, -6.0, -1.3), m(4.7, -3.6, -1.6), m(4.4, -1.8, -1.8)], z(3.6, 3.3, 2.4, .6), torn(.36, .22), z(1.2, 1.3, .9, .4), 6, X, (1, 0), smooth=5)
         for x, w, L, dx in ((3.3, -5.0, 4.4, .2), (2.2, -9.4, 3.2, -.3), (1.2, -12.6, 5.4, .1)):                                                                                     # meat still clinging under the bone
@@ -196,7 +222,8 @@ def build(paint=True):
     # ---- the bowels. Rings are in the shape: each swelling closes on the next
     def bowel(bone, pts, w, k, taper=1.0, F=(0, .2, 1), ends=(1, 1), part=None, per=1.35, sides=5, cap=1, full=False):
         per_ = per * w * (1 + taper) / 2; Q = curve(pts, 90); run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]; n = max(1, round(run[-1] / per_)); per_ = run[-1] / n; t = np.sort(np.r_[np.arange(n + 1), np.arange(n) + .27, np.arange(n) + .73] if full else np.r_[np.arange(n + 1), np.arange(n) + .5]) * per_; P = np.stack([np.interp(t, run, Q[:, i]) for i in range(3)], 1); f = t / run[-1]
-        w_ = w * (1 - (1 - taper) * f) * np.where(np.abs(t / per_ - np.round(t / per_)) < .01, .80, 1.05 if full else 1.10); B.loft(bone, P, w_, bowelpaint((.66, .52, .40)[k], per_), None, sides, F, ends, cap=cap)
+        w_ = w * (1 - (1 - taper) * f) * np.where(np.abs(t / per_ - np.round(t / per_)) < .01, .80, 1.05 if full else 1.10); rg = np.random.default_rng(int(abs(P[0] @ (17., 31., 47.)) * 100) + n); lump = np.repeat(rg.uniform(.80, 1.20, n + 1), 3 if full else 2)[:len(t)]; pinched = np.abs(t / per_ - np.round(t / per_)) < .01; w_ = w_ * np.where(pinched, rg.uniform(.78, 1.02, len(t)), lump); P = P + rg.normal(0, .055, P.shape) * w * (~pinched)[:, None]                 # no two swellings alike, or it is a toy
+        B.loft(bone, P, w_, bowelpaint((.66, .52, .40)[k], per_), None, sides, F, ends, cap=cap)
     def strand(name, par, pts, w, k, n, taper=.5, F=(0, 0, -1)):
         Q = curve(pts, n * 12 + 1); W = lambda t: w * (1 - (1 - taper) * t); names = []
         for i in range(n): b = f"{name}{i + 1}"; S.add(b, par, Q[i * 12], Q[(i + 1) * 12], F); par = b; names.append(b); bowel(b, Q[max(0, i * 12 - (2 if i else 0)):(i + 1) * 12 + 1:2], W(i / n), k, W((i + 1) / n) / W(i / n), F, (.7, 1), cap=2 if i == n - 1 else 1, sides=6)
@@ -208,9 +235,20 @@ def build(paint=True):
         n = "R" if s < 0 else "L"; o = .35 * s; p = [h(.6 * s, 2.6 + o, -7.4), h(3.4 * s, 3.9 + o, -6.8), h(6.2 * s, 4.3 + o, -4.0)]; S.add("lid" + n, "head", h(3.35 * s, 1.8 + o, -4.35), p[1], Hu); bowel("lid" + n, p, 1.95 * Z_, 1, F=Hf, sides=7, full=True)
     S_ = lambda x, y, w, dx, L, fwd=1.2: [h(x, y, w), h(x + dx * .6, y - L * .3, w - fwd), h(x + dx, y - L * .68, w - fwd * .6), h(x + dx * .8, y - L, w + .8)]
     strand("cordA", "head", S_(-5.6, -1, -5.0, -1.8, 17), 2.0 * Z_, 0, 5, F=Hf); strand("cordB", "head", S_(5.7, -1, -5.0, 1.6, 14), 2.0 * Z_, 1, 4, F=Hf); strand("cordC", "head", S_(-2.6, -1, -10.2, -2.2, 10), 1.5 * Z_, 1, 3, F=Hf); strand("cordD", "head", S_(2.6, -1, -10.2, 2.2, 8), 1.5 * Z_, 0, 3, F=Hf)
-    Q = curve([jw(.2, -6.4, -3), jw(.4, -8.4, -7), jw(1.0, -8.0, -11.4), jw(1.9, -10.6, -14.8), jw(2.2, -15.2, -15.0)], 37); par = "jaw"; W = np.interp(range(37), (0, 14, 26, 36), z(2.9, 2.5, 1.9, .5)); names = []; tp = mat(lambda q: over(over(shade(hexs("35101a", "6a2530", "9a454b", "c0716c", "dba096"), .56 + (smooth(q.P, .7, 91) - .5) * .4 + .16 * q.N[..., 1]) * np.where((np.abs(q.th) < .16) & (q.N[..., 1] > 0), .62, 1)[..., None], (70, 26, 44), np.clip(q.v - .5, 0, 1) * .5 * (q.P[..., 1] < 25)), (255, 226, 218), (smooth(q.P, .8, 92) > .74) * .5), 3.6)
-    for i in range(3): b = f"tongue{i + 1}"; S.add(b, par, Q[i * 12], Q[(i + 1) * 12], Hu); par = b; names.append(b); j = np.arange(max(0, i * 12 - 1), (i + 1) * 12 + 1, 3); B.loft(b, Q[j], W[j], tp, W[j] * .5, 6, Hu, (1, 1), solid=False)
-    B.chains.append(names)
+    # the tongue: out through the gap between the halves and hanging under them, ripped lengthwise; one strip is held by a thread
+    def tonguepaint(hole):
+        def f(q):
+            c = shade(hexs("26090d", "5a1c26", "8a3a40", "ab5f58", "c49a82"), .62 + (fractal(q.P, 1.5, 91) - .5) * 1.1 + .14 * q.N[..., 2]); c = over(c, (150, 132, 92), np.clip((smooth(q.P, 1.1, 93) - .60) * 5, 0, 1) * .55 * (np.abs(q.th) < 1.4)); cut = np.abs(smooth(q.P * (1, .45, 1), 1.5, 94) - .5); c = over(c, (128, 12, 12), np.clip(1 - cut / .06, 0, 1) * .9); c = over(c, (12, 2, 3), np.clip(1 - cut / .022, 0, 1))
+            return put(c, smooth(q.P * (1.2, .5, 1.2), 1.0, 95) < hole * np.clip(q.v * 1.6 - .1, 0, 1) + .01, NOT)
+        return soiled(mat(f, 4.4), .45)
+    r0 = jw(.2, -9.8, -8.2); P = [jw(0, -5.8, -1.4), jw(.1, -7.4, -4.8), jw(.2, -8.6, -7.2), r0 + (0, -2.4, -.5), r0 + (.4, -6.0, -.1), r0 + (.2, -9.4, .2)]; Q = curve(P, 49); Tw = lambda t: float(np.interp(t, (0, .3, .55, .8, 1), z(3.0, 3.4, 4.1, 3.9, 3.0))); par, names = "jaw", []; ragged = lambda v, th: 1 + .16 * math.sin(v * 9 + 2.1 * th) + .10 * math.sin(v * 23 + th)
+    for i in range(4): b = f"tongue{i + 1}"; S.add(b, par, Q[i * 12], Q[(i + 1) * 12], Hf); par = b; names.append(b); j = np.arange(max(0, i * 12 - 1), (i + 1) * 12 + 1, 3); B.loft(b, Q[j], [Tw(k / 48) for k in j], tonguepaint(.10 + .10 * i), [Tw(k / 48) * (.42 - .003 * k) for k in j], 7, Hf, (1, 1), solid=False, form=ragged)
+    e = Q[-1]; ends = [(-.95, 5.4, 1.9, "tongueR"), (.85, 3.0, 1.7, "tongueL")]; B.chains.append(names)
+    for x, L, w_, nm in ends:
+        par, nn = "tongue4", []; pts = curve([e + (x * .8, .8, 0), e + (x * 1.5, -L * .5, -.4), e + (x * 1.3, -L, .3)], 13)
+        for i in range(2): b = f"{nm}{i + 1}"; S.add(b, par, pts[i * 6], pts[(i + 1) * 6], Hf); par = b; nn.append(b); j = np.arange(i * 6, (i + 1) * 6 + 1, 2); B.loft(b, pts[j], [w_ * Z_ * (1 - .85 * (k / 12) ** 1.8) for k in j], tonguepaint(.32), [w_ * Z_ * .42 * (1 - .8 * (k / 12) ** 1.8) for k in j], 5, Hf, (1, 1), solid=False, form=ragged)
+        B.chains.append(nn)
+    p0 = Q[26] + (1.7 * Z_, 0, 0); S.add("tonguerag1", "tongue2", p0, p0 + (1.0, -1.6, 0), Hf); S.add("tonguerag2", "tonguerag1", p0 + (1.0, -1.6, 0), p0 + (1.2, -6.6, .2), Hf); B.loft("tonguerag1", [p0, p0 + (1.0, -1.6, 0)], [.7, .3], torn(.5, .1), None, 4, Hf, solid=False); B.loft("tonguerag2", [p0 + (1.0, -1.4, 0), p0 + (1.3, -2.8, 0), p0 + (1.0, -4.8, .1), p0 + (1.2, -6.6, .2)], [.3, 1.7, 1.5, .15], tonguepaint(.22), [.3, .7, .6, .1], 5, Hf, solid=False, form=ragged); B.chains.append(["tonguerag1", "tonguerag2"])
     # wound round the limbs, piece by piece, so that each belongs to one bone
     def wind(p, q, r, turns, n, start, grow=0.):
         v = q - p; u = unit(v); e = unit(np.cross(u, V(0, 0, 1) if abs(u[2]) < .8 else V(1, 0, 0))); g = np.cross(u, e); return [p + v * t + (e * math.cos(start + t * turns * 2 * math.pi) + g * math.sin(start + t * turns * 2 * math.pi)) * (r + grow * t) for t in np.linspace(0, 1, n)]
@@ -219,14 +257,16 @@ def build(paint=True):
     for s in (-1, 1): X = wrong((s * 4, 48, 1)); a = arms[s][0]; b = arms[s][1]; bowel("clav" + ("R" if s < 0 else "L"), [X, (X + a) / 2 + (0, 2.0, 0), a + (b - a) * .1 + unit(np.cross(b - a, V(0, 0, 1))) * 1.6], 2.3, 0 if s < 0 else 1)
     w = lambda *P: [wrong(p) for p in P]; bowel("chest", w((-4, 48, 1), (-6, 45.4, -4.6), (-1, 40.4, -2.4), (5.8, 36.6, 1), (4.8, 33.6, 7.6)), 2.6, 0, F=fr); bowel("spine", w((4.8, 33.8, 7.4), (0, 32, 10.0), (-3.4, 31, 7.0), (-4.4, 29, 3)), 2.4, 0, F=fr); bowel("hips", w((-4.5, 29.2, 3.2), (-3.0, 27.4, .4), (0, 26, -.4), (3.4, 27, 1.6)), 2.5, 0, F=fr); bowel("chest", w((4, 48, 1), (6.6, 44, 7), (0, 39.5, 10), (-6.6, 36, 6.4), (-4.6, 33.4, 2.0)), 2.6, 2)
     p = wrong((0, 26, -.6)); strand("gut", "hips", [p, p + (-1.6, -5, -1.4), p + (.6, -10, -1.6), p + (-.8, -15, -1.8)], 2.4, 1, 4, .6)
+    film_ = lambda hole: mat(lambda q: put(over(shade(hexs("2a0b0c", "5e2622", "94644c", "c0a070"), .5 + (fractal(q.P, 2.2, 311) - .5) * 1.5), (96, 10, 12), (np.abs(smooth(q.P, 1.6, 313) - .5) < .035) * .9), fractal(q.P, 1.9, 315, 3) < hole * (.55 + .75 * q.v), NOT), 4)        # the thin skin that held it all together
+    for bn, p, d, L, sd in (("head", h(-3.4, -1.6, -6.6), (1.5, .2, -.4), 5.0, 0), ("head", h(3.6, -1.4, -6.2), (1.4, -.2, .8), 3.8, 0), ("head", h(-6.2, 2.0, -1.0), (.3, 0, 1.9), 7.5, 1), ("head", h(6.2, 2.0, -.6), (.3, 0, 1.8), 6.0, 1), ("chest", wrong((-5.6, 37, 0)), (1.8, 0, .4), 7.0, 0), ("chest", wrong((4.2, 36, -1)), (1.7, 0, .2), 5.0, 0), ("hips", wrong((-3.4, 26.4, -.6)), (1.7, 0, -.2), 7.5, 0), ("hips", wrong((3.2, 26.6, 0)), (1.6, 0, .3), 5.6, 0), ("upperR", arms[-1][0] * .55 + arms[-1][1] * .45, unit(arms[-1][1] - arms[-1][0]) * 2.4, 7.0, 1), ("upperL", arms[1][0] * .5 + arms[1][1] * .5, unit(arms[1][1] - arms[1][0]) * 2.2, 5.0, 1), ("foreL", arms[1][2] * .6 + arms[1][3] * .4, unit(arms[1][3] - arms[1][2]) * 1.9, 5.2, 1)): d = V(*d); B.sheet(bn, (p - d, p + d, p + d * .45 + (.3, -L, .3), p - d * .5 + (.2, -L * .92, .2)), film_(.52), 4, (1, 0, 0) if sd else (0, 0, -1))
     # ---- Gilgamesh's hilt in the back, and its chain
     a, g, t = V(1.2, 45.5, 3.0), V(2.6, 51.5, 7.4), V(3.6, 56.6, 10.6); gold, steel, grip_ = metal(GOLD_), metal(STEEL_), metal(GRIP_, .7); gold.res = steel.res = grip_.res = 3.2; sq = dict(turn=.5, solid=False)
     B.loft("chest", [a, g], 2.8 * 1.41, steel, 1.2 * 1.41, 4, fr, **sq); B.loft("chest", [g + (-4.8, 1, -.3), g + (-3.9, .8, -.2), g, g + (3.9, -.8, .2), g + (4.8, -1, .3)], [3.0, 2.2, 2.6, 2.2, 3.0], gold, None, 6, fr, (.6, .6), solid=False); B.loft("chest", [g, t], 1.8, grip_, None, 7, fr, solid=False); B.loft("chest", [t + (0, -.4, 0), t + (.2, .8, .5), t + (.4, 1.9, 1.1)], [2.6, 3.4, 2.2], gold, None, 7, fr, (.6, .8), solid=False)
     c, par, names = t + (.3, 1, .9), "chest", []
     for i in range(8): nx = c + (.6 * math.sin(i * .9), -3.0 if i > 1 else -.6, 2.0 if i < 3 else .15); b = f"link{i + 1}"; S.add(b, par, c, nx, fr); par = b; names.append(b); f = V(0, 0, 1) if i % 2 else V(1, 0, 0); B.loft(b, [c - (nx - c) * .12, c + (nx - c) * .15, nx - (nx - c) * .15, nx + (nx - c) * .12], [1.0, 2.2, 2.2, 1.0], steel, .7, 4, f + unit(nx - c) * .01, solid=False); c = nx
     B.chains.append(names); B.links = names
-    B.buried = B.prune()
-    if paint: B.paint()
+    B.last = filth([(h(0, -7, -9), 15, 1.15), (h(0, 1.5, -1), 9, .55), (arms[-1][-1] + (0, -8, -2), 13, .95), (arms[1][-1] + (0, -6, -5), 12, .95), (a, 10, 1.0), (wrong((0, 27, -1)), 11, .8), (wrong((0, 38, -3)), 9, .45), (legs[-1][1], 6, .5), (arms[1][1], 6, .55), (arms[-1][1], 6, .55)]); B.buried = B.prune()
+    if paint: B.paint().few(160, ("eyeR", "eyeL"))
     return S, B
 if __name__ == "__main__":
     import time; from collections import Counter; from mesh import scene; from PIL import Image

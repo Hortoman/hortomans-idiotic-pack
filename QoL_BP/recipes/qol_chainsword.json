@@ -21,10 +21,8 @@
     "result": {
       "item": "qol:gilgamesh_chainsword"
     },
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ]
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
   }
 }

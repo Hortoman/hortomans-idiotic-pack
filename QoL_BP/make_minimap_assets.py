@@ -593,7 +593,7 @@ def build_mod_menu_item():
         "minecraft:recipe_shapeless": {
             "description": {"identifier": "qol:mod_menu"},
             "tags": ["crafting_table"],
-            "unlock": [{"context": "AlwaysUnlocked"}],
+            "unlock": {"context": "AlwaysUnlocked"},
             "ingredients": [
                 {"item": "minecraft:paper"},
                 {"item": "minecraft:stick"},

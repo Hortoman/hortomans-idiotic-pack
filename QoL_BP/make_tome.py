@@ -195,7 +195,7 @@ if data_only:
 wj(f"{H}/items/tome.json", {"format_version": "1.21.60", "minecraft:item": {"description": {"identifier": "qol:tome", "menu_category": {"category": "equipment"}},
     "components": {"minecraft:icon": {"textures": {"default": "qol_tome"}}, "minecraft:max_stack_size": 1}}})
 wj(f"{H}/recipes/qol_tome.json", {"format_version": "1.21.60", "minecraft:recipe_shapeless": {"description": {"identifier": "qol:tome"}, "tags": ["crafting_table"],
-    "unlock": [{"context": "AlwaysUnlocked"}], "ingredients": [{"item": "minecraft:book"}, {"item": "minecraft:feather"}], "result": {"item": "qol:tome", "count": 1}}})
+    "unlock": {"context": "AlwaysUnlocked"}, "ingredients": [{"item": "minecraft:book"}, {"item": "minecraft:feather"}], "result": {"item": "qol:tome", "count": 1}}})
 im = Image.new("RGBA", (16, 16), (0,0,0,0)); d = ImageDraw.Draw(im)
 d.rectangle([3,1,13,14], fill=(92,46,30,255), outline=(40,18,12,255)); d.rectangle([4,12,12,13], fill=(232,222,190,255))
 d.line([(5,2),(5,11)], fill=(60,28,18,255)); d.polygon([(9,4),(11,6),(9,8),(7,6)], fill=(232,190,60,255))

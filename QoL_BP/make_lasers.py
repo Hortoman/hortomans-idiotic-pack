@@ -15,7 +15,7 @@ for m, (n, colour, ingot, tint) in METALS.items():
     GUNS[f"postal_shotgun_{m}"] = ("Is this a postal reference?", colour, "postal", m)
 RGB = {"red": (230, 40, 40), "green": (60, 220, 80), "blue": (60, 140, 255)}
 def recipe3(name, body, kind, extra_c=None):
-    for suffix, fv, extra in (("", "1.21.60", {"unlock": [{"context": "AlwaysUnlocked"}]}), ("_b", "1.20.10", {"unlock": [{"context": "AlwaysUnlocked"}]}), ("_c", "1.12", {"priority": 0})):
+    for suffix, fv, extra in (("", "1.21.60", {"unlock": {"context": "AlwaysUnlocked"}}), ("_b", "1.20.10", {"unlock": {"context": "AlwaysUnlocked"}}), ("_c", "1.12", {"priority": 0})):
         wj(f"{H}/recipes/qol_{name}{suffix}.json", {"format_version": fv, kind: {"description": {"identifier": f"qol:qol_{name}{suffix}"}, **body, **extra}})
 # ---- items and recipes
 def item(ident, icon, comps=None, category="equipment"):

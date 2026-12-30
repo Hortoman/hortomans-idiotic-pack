@@ -36,8 +36,10 @@ def save(p, d):
 def patch(name, size, food):
     path = os.path.join(H, "entities", name + ".json"); d = load(path); e = d["minecraft:entity"]
     base = e["components"]; groups = e.setdefault("component_groups", {}); events = e.setdefault("events", {})
+    mate = "qol:" + PARENTS.get(name, name); new = tuple(map(int, d["format_version"].split("."))) >= (1, 26, 0)     # from 1.26 on, who mates and what is born are two components
+    if new: base["minecraft:offspring"] = {"offspring_pairs": {mate: "qol:" + name}}
     breed = {"minecraft:breedable": {"require_tame": False, "require_full_health": False, "allow_sitting": True, "breed_items": food,
-                                     "breeds_with": {"mate_type": "qol:" + PARENTS.get(name, name), "baby_type": "qol:" + name}},
+                                     "breeds_with": {mate: {}} if new else {"mate_type": mate, "baby_type": "qol:" + name}},
              "minecraft:behavior.breed": {"priority": 3, "speed_multiplier": 1.0}}
     stages = STAGES[size]
     if not stages:                       # small: nothing to grow, so it can sit on the animal itself

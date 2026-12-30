@@ -4,6 +4,7 @@
     "description": {
       "identifier": "qol:regen_potion"
     },
+    "unlock": { "context": "AlwaysUnlocked" },
     "tags": [
       "crafting_table"
     ],

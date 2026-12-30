@@ -4,6 +4,7 @@
     "description": {
       "identifier": "qol:qol_kippa"
     },
+    "unlock": { "context": "AlwaysUnlocked" },
     "tags": [
       "crafting_table"
     ],

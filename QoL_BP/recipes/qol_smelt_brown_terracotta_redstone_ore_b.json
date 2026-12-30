@@ -10,10 +10,8 @@
     ],
     "input": "qol:brown_terracotta_redstone_ore",
     "output": "minecraft:redstone",
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ]
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
   }
 }

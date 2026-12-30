@@ -8,6 +8,11 @@
       "is_experimental": false
     },
     "components": {
+      "minecraft:offspring": {
+        "offspring_pairs": {
+          "qol:shrew": "qol:shrew"
+        }
+      },
       "minecraft:type_family": {
         "family": [
           "qol_shrew",
@@ -114,9 +119,8 @@
           "minecraft:wheat_seeds"
         ],
         "breeds_with": {
-          "mate_type": "qol:shrew",
-          "baby_type": "qol:shrew"
-        }
+            "qol:shrew": {}
+          }
       },
       "minecraft:behavior.breed": {
         "priority": 3,

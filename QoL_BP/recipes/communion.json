@@ -4,6 +4,7 @@
     "description": {
       "identifier": "qol:communion"
     },
+    "unlock": { "context": "AlwaysUnlocked" },
     "tags": [
       "crafting_table"
     ],
