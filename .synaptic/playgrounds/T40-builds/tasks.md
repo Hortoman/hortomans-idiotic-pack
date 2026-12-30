@@ -12,6 +12,7 @@ His order (2026-12-30): check all generated structures (museum, zoo island, mart
 - [x] T40.8 Landing, town and temple on one line, 2.76.0 (his order 2026-12-30; proofs in `mars_tomb.py`): [mars](../../knowledge/game/mars.md)
 - Mars towns (the one at the landing is done; the other four kinds can take its domes and greenhouses), his answer 2026-12-30: alien settlers, lived in; domes half dug in, lights, farms; the same aliens as in the temple.
 - [x] T40.9 (2.79.0) Mended: the straight northern edge of the red forests ([mars](../../knowledge/game/mars.md))
+- **His order, 2026-12-30 09:03:** "Finish mars and ship it then well continue with the generation updates but will hold off on pushing them until all are finished". So: Mars (T42.4 and the other Mars towns) in one release; then anthill, zoo island and museum built one after the other, committed when tested but with NO new version number until all three are done.
 - [ ] T40.7 Then Mars houses, anthill, zoo island, museum: look, ask, build, one at a time
 
 ## Technique (sources read 2026-12-30)
