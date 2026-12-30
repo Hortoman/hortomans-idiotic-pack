@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.72.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.73.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -354,11 +354,13 @@ Not timed: it generates with the world in plains, deserts and savannas (2.72.0, 
 
 **The summit.** A dead cedar grove, 53 blocks across: burnt trunks, four horned towers, a post in the middle and four cold fires. Humbaba is not in the game yet.
 
-Around the rim: about 60 mud-brick houses with a ladder up the outside and the way in through the roof. An older tower stays as it was until **Cheats > Babel > Rebuild nearest tower**, which wipes whatever stands in its place. **The big structure files are not in this repo.**
+**The ruined town (2.73.0, untested).** Round the pit, up to 250 mud-brick houses stand wall to wall along crooked lanes, some round a court, a few entered by the roof. Near the pit about a third are nearly whole; further out come bare walls, then foundations, then nothing. A processional way lined with pillars leads to the north gate; a dry canal with plank bridges, dead fields, a stepped shrine, wells, kilns, palms and pieces of a town wall lie around it. Every tower has another town. It follows the ground, keeps off water, cliffs and anything a player built, and builds itself within 90 blocks of you as you walk. Nobody lives there.
 
-![rim houses](images/babel_houses.png)
+An older tower stays as it was until **Cheats > Babel > Rebuild nearest tower**, which wipes whatever stands in its place. **The big structure files are not in this repo.**
 
-*A drawing made from the script's own build commands, not a screenshot.*
+![the ruined town from the air, on the way to the gate, and among its houses](images/babel_town.png)
+
+*Built by the game's own script on made-up hills, then drawn; not screenshots.*
 
 ## 4. Events
 

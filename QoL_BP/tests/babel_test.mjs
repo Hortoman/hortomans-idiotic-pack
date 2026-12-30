@@ -4,6 +4,7 @@ import { world, system } from "@minecraft/server";
 import * as B from "./scripts/babel.js";
 import { FLOORS, MARK_Y, ARENA_Y } from "./scripts/babel_rooms.js";
 import { floorsTick, DONE } from "./scripts/babel_floors.js";
+import { townPlan, townElement, HALF, LANE, WAY } from "./scripts/babel_town.js";
 
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
 /** Hills with a generated middle at `c` (gold at height `goldY`). Remembers single-column fills. */
@@ -43,10 +44,18 @@ const hills = (x, z) => 68 + Math.round(6 * Math.sin(x / 19) + 5 * Math.cos(z / 
   ok(Math.max(...steep) <= 3, `outward it never steps more than ${Math.max(...steep)}`);
   ok([...w.wrote.keys()].every((k) => { const [x, , z] = k.split(",").map(Number); return Math.max(x - c.x - 95, c.x - 96 - x, z - c.z - 95, c.z - 96 - z) >= 1; }), "nothing inside the pit is touched by it");
   let grass = 0, all = 0; for (let a = -110; a < 110; a++) { all++; if (w.typeAt(c.x + a, w.topY(c.x + a, c.z + 101), c.z + 101) === "minecraft:grass_block") grass++; } ok(grass === all, "the slope wears the land's own grass");
-  // houses
-  const list = B.houseList(s); ok(list.length > 30 && list.every((q) => Math.max(q.x1 - c.x, c.x - q.x2 - 1, q.z1 - c.z, c.z - q.z2 - 1) >= 98), `a village of ${list.length} houses, all outside the pit`);
-  ok(!list.some((q) => q.z2 < c.z && q.x1 < c.x + 16 && q.x2 > c.x - 16), "the north gate stays open");
-  for (let k = 0; k < 60; k++) B.housesTick(); ok(B.babelSites()[0].h === "1".repeat(list.length), "every house gets built");
+  // the town
+  const plan = townPlan(s); ok(plan.list.filter((q) => q.t === "house").length > 150 && plan.list.every((q) => q.t === "ground" || Math.max(-q.x2 - 1, q.x1, -q.z2 - 1, q.z1) >= 97), `a town of ${plan.list.filter((q) => q.t === "house").length} houses, all outside the pit`);
+  const solid = plan.list.filter((q) => q.t !== "ground"); ok(solid.every((q, i) => solid.every((r, j) => i >= j || q.x2 < r.x1 || r.x2 < q.x1 || q.z2 < r.z1 || r.z2 < q.z1)), "nothing stands in anything else");
+  ok(solid.every((q) => { for (let x = q.x1; x <= q.x2; x++) for (let z = q.z1; z <= q.z2; z++) if ([LANE, WAY].includes(plan.ground[(x + HALF) * HALF * 2 + z + HALF])) return false; return true; }), "and nothing on a lane");
+  const before = w.log.length; for (let k = 0; k < 4000; k++) B.townTick(); const near1 = B.babelSites()[0].t, n1 = [...near1].filter((c) => c === "1").length;
+  ok(n1 > 40 && n1 < plan.list.length, `only what is near him is built (${n1} of ${plan.list.length})`);
+  const done1 = w.log.length; for (let k = 0; k < 200; k++) B.townTick(); ok(w.log.length === done1, "and nothing twice");
+  const at0 = { ...p.location }; for (const [a, b] of [[110, -130], [110, 0], [110, 130], [0, 130], [-110, 130], [-130, 0], [-110, -130], [0, -150], [190, -190], [190, 0], [190, 190], [0, 190], [-190, 190], [-190, 0], [-190, -190], [0, -200], [100, -200], [-100, -200], [100, 200], [-100, 200], [200, 100], [200, -100], [-200, 100], [-200, -100]]) { p.location = { x: c.x + a, y: 80, z: c.z + b }; for (let k = 0; k < 9000; k++) B.townTick(); }
+  ok([...B.babelSites()[0].t].every((c) => c === "1"), "walking round it builds all of it");
+  const mine = w.log.slice(before); ok(mine.every((s) => vol(s) <= 32768) && !mine.some((s) => /undefined|NaN/.test(s)), `${mine.length} commands, all well formed`);
+  const D = JSON.parse(readFileSync(`${process.env.QOL_BP}/../tools/blocks.json`, "utf8")), ids = new Set(mine.map((s) => s.match(/^(?:fill(?: \S+){6}|setblock(?: \S+){3}) ([a-z_0-9]+)/)[1])); ok([...ids].every((i) => D.blocks[i]), "of blocks the game knows " + [...ids].filter((i) => !D.blocks[i]));
+  const pit = (m) => m && [[m[0], m[2]], [m[3] ?? m[0], m[5] ?? m[2]]].every(([x, z]) => Math.max(Math.abs(+x + 0.5 - c.x), Math.abs(+z + 0.5 - c.z)) < 96); ok(!mine.some((s) => pit(s.split(" ").slice(1, 7))), "never in the pit"); p.location = at0;
   B.whereBabel(p); ok(/x 1008, z -512/.test(p.msgs.at(-1)), "Where is Babel names it");
   B.babelReset(); find(3); ok(!B.building(), "a known tower is not built twice");
 }
@@ -63,6 +72,12 @@ const hills = (x, z) => 68 + Math.round(6 * Math.sin(x / 19) + 5 * Math.cos(z / 
   w.dim.runCommand = (s) => { if (/add .* qolbabelp/.test(s)) open = true; if (/add .* qolbabel0/.test(s)) full = true; return cmd(s); };
   find(40); ok(open && B.building()?.s.x === c.x, "from 98 blocks away: its height is seen, its middle loaded, the tower found"); run(); ok(B.babelSites()[0].st === "done", "and built");
 }
+{ // the town keeps off water, off what a player built, and off cliffs
+  const s = { x: 0, z: 0 }, plan = townPlan(s), q = plan.list.find((e) => e.t === "house"), flat = (id, over = "minecraft:air") => () => ({ y: 70, id, roof: 70, over });
+  ok(townElement(s, plan, q, flat("minecraft:grass_block")).length > 30 && !townElement(s, plan, q, flat("minecraft:sand", "minecraft:water")).length && !townElement(s, plan, q, flat("minecraft:oak_planks")).length && !townElement(s, plan, q, flat("minecraft:stone_bricks")).length, "a house on grass, none in a lake, none on somebody's floor");
+  ok(!townElement(s, plan, q, (x) => ({ y: 70 + (x - q.x1) * 3, id: "minecraft:dirt", roof: 90 })).length && townElement(s, plan, q, () => undefined) === undefined, "none on a cliff; and it waits for land that is not loaded");
+}
+{ const c = { x: 0, z: 0 }, w = mk(c, () => 66), p = player(w.dim, 100, 0); setup(w.dim, p); world.setDynamicProperty("qol:babelSites", JSON.stringify([{ ...c, rot: 0, v: 3, st: "done", rim: 64, h: "111" }])); for (let k = 0; k < 50; k++) B.townTick(); ok(!w.log.length, "where the houses of 2.72.0 stand, no town is laid over them"); }
 { // ground that does not come, and a game that refuses
   const c = { x: 0, z: 0 }, w = mk(c, () => 66), p = player(w.dim, 60, 0); setup(w.dim, p); const get = w.dim.getBlock, cmd = w.dim.runCommand; let gone = true;
   w.dim.getBlock = (q) => (gone && q.x < -64 ? undefined : get(q)); w.dim.runCommand = (s) => { if (s.startsWith("tickingarea add")) throw new Error("The maximum number of ticking areas has been reached"); return cmd(s); };

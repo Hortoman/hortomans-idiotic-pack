@@ -3,7 +3,8 @@ import { warnOnce } from "./util.js";
 import { showBanner } from "./events.js";
 import { floorsTick, rotate } from "./babel_floors.js";
 import { MARK_Y } from "./babel_rooms.js";
-import { graded, column, levelOf, REACH } from "./blend.js";
+import { graded, column } from "./blend.js";
+import { HALF, UNDER, townPlan, townElement } from "./babel_town.js";
 import { timed } from "./ruler.js";
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -11,7 +12,7 @@ import { timed } from "./ruler.js";
 //   1. WORLD GENERATION places the middle piece of nine (it never makes the other eight, seen on the official server 1.26.71), so the tower stands on the horizon.
 //   2. This script finds it by the gold hidden under the summit's floor, loads its ground, and places all nine whole pieces: tower AND open pit, since a piece placed by script
 //      takes the ground away where it holds air. Nothing is dug layer by layer any more.
-//   3. The land round the rim is eased down or up to it, houses go up, and the mazes are filled as players come near (babel_floors.js).
+//   3. The land round the rim is eased down or up to it, a ruined town grows round it (babel_town.js), and the mazes are filled as players come near (babel_floors.js).
 export const TOWER_ROLES = { c: [1, 1], n: [0, 1], s: [2, 1], w: [1, 0], e: [1, 2], nw: [0, 0], ne: [0, 2], sw: [2, 0], se: [2, 2] };   // [row (z), col (x)]
 export const TOWER_ORDER = ["c", "n", "s", "w", "e", "nw", "ne", "sw", "se"];
 export const VERSION = 3, RIM = 64, OLD_CROWN_Y = 317, SCAN_R = 112, SCAN_CHUNKS = 24, NEAR = 220, TALL_Y = 150, WAIT = 1200, PIECE_EVERY = 20, SKIRT = 15, SKIRT_PER_TICK = 60;
@@ -106,7 +107,7 @@ export function startTower(site) {
   if (job) return false;
   const s = { x: site.x, z: site.z, rot: 0, v: VERSION };
   job = { s, waited: 0, wait: 0, step: site.v === VERSION ? site.n ?? 0 : 0, skirt: 0 };
-  putSite({ ...s, st: "building", n: job.step, rim: RIM, lv: undefined, from: undefined, looked: undefined });
+  putSite({ ...s, st: "building", n: job.step, rim: RIM, lv: undefined, from: undefined, looked: undefined, h: undefined, t: site.v === VERSION ? site.t : undefined });
   areas(overworld(), s, true);
   for (const p of near(s, 160)) say(p, "§7§oThe ground under the great tower begins to move.");
   return true;
@@ -144,70 +145,23 @@ export function easeColumn(dim, s, [cx, cz, r]) {
   for (const [y1, y2, b] of column(n.y, y, id, UNDER[id] ?? id, n.roof)) cmd(dim, `fill ${x} ${y1} ${z} ${x} ${y2} ${z} ${b}`);
 }
 
-// ---- the houses around the rim: flat mud-brick rooms joined in clusters, entered through the roof (Catalhoyuk / pueblo)
-export function houseList(s) {
-  let seed = (Math.abs(s.x * 73856093 ^ s.z * 19349663) % 2147483647) || 1;
-  const r = (n) => { seed = (seed * 48271) % 2147483647; return seed % n; };
-  const out = [];
-  for (let side = 0; side < 4; side++) for (let along = -92; along < 88;) {
-    const w = 5 + r(3), depth = 5 + r(2), off = 98 + r(4), h = 3 + r(2), gap = r(3) === 0 ? 7 + r(9) : 1 + r(2);
-    if (!(side === 0 && along + w > -16 && along < 16)) {   // the north gate stays open
-      const [x1, z1, x2, z2] = side === 0 ? [along, -off - depth, along + w - 1, -off - 1] : side === 1 ? [off, along, off + depth - 1, along + w - 1] : side === 2 ? [along, off, along + w - 1, off + depth - 1] : [-off - depth, along, -off - 1, along + w - 1];
-      const a = rotate(x1, z1, s.rot), b = rotate(x2, z2, s.rot);
-      out.push({ x1: s.x + Math.min(a[0], b[0]), z1: s.z + Math.min(a[1], b[1]), x2: s.x + Math.max(a[0], b[0]), z2: s.z + Math.max(a[1], b[1]), h, upper: r(3) === 0, wall: ["packed_mud", "mud_bricks", "brown_terracotta", "hardened_clay"][r(4)] });
-    }
-    along += w + gap;
-  }
-  return out;
-}
-const UNDER = { grass_block: "dirt", podzol: "dirt", mycelium: "dirt", sand: "sandstone", red_sand: "red_sandstone", gravel: "stone", snow: "dirt", grass_path: "dirt" };
-const wet = (dim, x, z) => /water|ice$/.test(top(dim, x, z)?.typeId ?? "");
-// 2.16.0: the ground is eased into the house's base, one block a step (blend.js), never into the pit or a neighbour
-function easeGround(dim, pad, site, others) {
-  for (let x = pad.x1 - REACH; x <= pad.x2 + REACH; x++) for (let z = pad.z1 - REACH; z <= pad.z2 + REACH; z++) {
-    if (x >= pad.x1 && x <= pad.x2 && z >= pad.z1 && z <= pad.z2) continue;
-    if (site && Math.max(Math.abs(x + 0.5 - site.x), Math.abs(z + 0.5 - site.z)) < 97) continue;
-    if (others.some((o) => x >= o.x1 - 1 && x <= o.x2 + 1 && z >= o.z1 - 1 && z <= o.z2 + 1)) continue;
-    const n = groundAt(dim, x, z); if (!n || wet(dim, x, z)) continue;
-    const to = graded([pad], x, z, n.y); if (to === n.y) continue;
-    const id = n.id.replace("minecraft:", "");
-    for (const [y1, y2, b] of column(n.y, to, id, UNDER[id] ?? id, n.roof)) cmd(dim, `fill ${x} ${y1} ${z} ${x} ${y2} ${z} ${b}`);
-  }
-}
-export function buildHouse(dim, q, site, list = []) {
-  const spots = [];
-  for (let x = q.x1; x <= q.x2; x += 2) for (let z = q.z1; z <= q.z2; z += 2) spots.push(groundAt(dim, x, z));
-  if (spots.some((g) => !g)) return false;                              // not loaded yet
-  if ([[q.x1, q.z1], [q.x2, q.z1], [q.x1, q.z2], [q.x2, q.z2]].some(([x, z]) => wet(dim, x, z))) return true;   // on a lake: no house here
-  const low = Math.min(...spots.map((s) => s.y)), high = Math.max(...spots.map((s) => s.roof ?? s.y)), g = levelOf(spots.map((s) => s.y)), { x1, z1, x2, z2, h, wall } = q, roof = g + h + 1;
-  easeGround(dim, { x1, x2: x2 + 1, z1, z2, g }, site, list.filter((o) => o !== q));
-  const F = (a, b, c, d2, e, f, id) => cmd(dim, `fill ${a} ${b} ${c} ${d2} ${e} ${f} ${id}`), S = (x, y, z, id) => cmd(dim, `setblock ${x} ${y} ${z} ${id}`);
-  F(x1, low - 1, z1, x2 + 1, g, z2, wall);                              // foundation down to the lowest ground
-  F(x1, g + 1, z1, x2, roof, z2, wall); F(x1 + 1, g + 1, z1 + 1, x2 - 1, g + h, z2 - 1, "air");
-  F(x1, roof + 1, z1, x2 + 1, Math.max(roof + h + 3, high), z2, "air"); F(x2 + 1, g + 1, z1, x2 + 1, roof, z2, "air");
-  S(x1, g + h, z1 + 2, "stripped_spruce_log"); S(x2, g + h, z1 + 2, "stripped_spruce_log"); S(x1, g + h, z2 - 2, "stripped_spruce_log"); S(x2, g + h, z2 - 2, "stripped_spruce_log");   // roof beams
-  S(x1 + 2, g + 2, z2, "air");                                          // a small window
-  // inside: ladder up to the roof hole, a hearth and stores
-  for (let y = g + 1; y <= roof; y++) S(x1 + 1, y, z1 + 1, 'ladder ["facing_direction"=3]');
-  S(x2 - 1, g + 1, z1 + 1, "furnace"); S(x2 - 1, g + 1, z2 - 1, "barrel"); S(x1 + 1, g + 1, z2 - 1, "decorated_pot"); S(x2 - 2, g + 1, z2 - 1, "crafting_table");
-  F(x1 + 2, g + 1, z1 + 2, x2 - 2, g + 1, z2 - 2, "brown_carpet"); S(x2 - 2, g + h, z1 + 2, 'lantern ["hanging"=true]');
-  // outside: a ladder on the east wall up to the roof (the only way in is from above)
-  for (let y = g + 1; y <= roof; y++) { S(x2 + 1, y, z1 + 1, "air"); S(x2 + 1, y, z1 + 1, 'ladder ["facing_direction"=5]'); }
-  F(x1, roof + 1, z1, x2, roof + 1, z1, `${wall === "mud_bricks" ? "mud_brick" : "sandstone"}_slab`);       // low parapet on the back edge
-  if (q.upper && x2 - x1 >= 4) { F(x1, roof + 1, z1 + 2, x1 + 3, roof + 3, z2, wall); F(x1 + 1, roof + 1, z1 + 3, x1 + 2, roof + 2, z2 - 1, "air"); F(x1 + 3, roof + 1, z2 - 1, x1 + 3, roof + 2, z2 - 1, "air"); }   // a room on the roof, clear of the hole the ladder comes out of
-  return true;
-}
-export function housesTick() {
+// ---- the ruined town round the pit (babel_town.js plans and builds it, one element at a time, the nearest to a player first)
+export const TOWN_NEAR = 90, TOWN_PER_TICK = 60;
+let town;                        // the element being built: { s, i, queue }
+const wet = (dim, x, z) => /water|ice$/.test(block(dim, x, top(dim, x, z)?.y + 1, z)?.typeId ?? "") || /water|ice$/.test(top(dim, x, z)?.typeId ?? "");
+const look = (dim) => (x, z) => { const g = groundAt(dim, x, z); return g && { ...g, over: block(dim, x, g.y + 1, z)?.typeId }; };
+export function townTick() {
+  const dim = overworld();
+  if (town) { for (let k = 0; k < TOWN_PER_TICK && town.queue.length; k++) cmd(dim, town.queue.shift()); if (town.queue.length) return; town = undefined; return; }
   for (const s of babelSites()) {
-    if (s.st !== "done" || s.rot === undefined || !near(s, NEAR).length) continue;
-    const list = houseList(s), got = (s.h ?? "0".repeat(list.length)).split(""), dim = overworld();
-    let made = 0;
-    for (let i = 0; i < list.length && made < 2; i++) {
-      const q = list[i];
-      if (got[i] === "1" || !block(dim, q.x1, 0, q.z1) || !block(dim, q.x2 + 1, 0, q.z2)) continue;
-      if (buildHouse(dim, q, s, list)) { got[i] = "1"; made++; }
+    if (s.st !== "done" || s.v !== VERSION || s.h || !near(s, HALF + TOWN_NEAR).length) continue;      // `h`: the ring of houses of 2.72.0 stands there
+    const plan = townPlan(s), got = s.t ?? "", who = near(s, HALF + TOWN_NEAR), far = (q) => Math.min(...who.map((p) => Math.hypot(p.location.x - s.x - (q.x1 + q.x2) / 2, p.location.z - s.z - (q.z1 + q.z2) / 2)));
+    const next = plan.list.map((q, i) => [got[i] === "1" ? 1e9 : far(q), i]).filter(([d]) => d < TOWN_NEAR).sort((a, b) => a[0] - b[0]);
+    for (const [, i] of next.slice(0, 12)) {
+      const queue = townElement(s, plan, plan.list[i], look(dim)); if (!queue) continue;                // its ground is not loaded: another one first
+      putSite({ ...s, t: (got.padEnd(plan.list.length, "0").slice(0, i) + "1" + got.padEnd(plan.list.length, "0").slice(i + 1)) });      // noted first: half a wall is better than a house built twice
+      town = { s, i, queue }; return;
     }
-    if (made) putSite({ ...s, h: got.join("") });
   }
 }
 
@@ -259,7 +213,7 @@ export function whereBabel(player) {
   say(player, `§6A mighty tower: x ${best.s.x}, z ${best.s.z}, about ${Math.round(best.d)} blocks ${dir} of you.`);
 }
 
-export function babelReset() { scanned.clear(); job = tall = probe = undefined; }   // test hook
+export function babelReset() { scanned.clear(); town = job = tall = probe = undefined; }   // test hook
 export const building = () => job;
 export function initBabel() {
   let first = true, n = 0;
@@ -268,8 +222,7 @@ export function initBabel() {
       if (first) { first = false; try { const d = overworld(); for (let k = 0; k < 2; k++) cmd(d, `tickingarea remove qolbabel${k}`); cmd(d, "tickingarea remove qolbabelp"); } catch {} }   // leftovers of an interrupted build
       scanTick();
       if (++n % 2 === 0) floorsTick(babelSites());       // fill the rooms near the players (every 40 ticks)
-      housesTick();
     } catch (e) { warnOnce("babel-tick", e); }
   }), 20);
-  system.runInterval(timed("babel", () => { try { towerTick(); } catch (e) { warnOnce("babel-build", e); } }), 1);
+  system.runInterval(timed("babel", () => { try { towerTick(); if (!job && system.currentTick % 4 === 0) townTick(); } catch (e) { warnOnce("babel-build", e); } }), 1);
 }

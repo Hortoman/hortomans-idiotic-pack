@@ -12,12 +12,13 @@ His rule here: **concept, architecture and inspiration win; exact numbers do not
 
 ## Version 3 (2.72.0, T40; mock-tested, waits for his test)
 
-**His decisions (2026-12-30):** the ziggurat shape (A) with the hanging gardens of C; calm below, wrong above; the summit a dead cedar grove; the pit already there when found, no sinking ("we made it sink because we couldnt generate such a big structure"); every floor a dungeon plan or maze that makes sense to the next one, stairs taken into account; **no outside stairs, no help to skip the mazes**; use the height of a stage to hide treasure and stairs; around the pit **a ruined town that follows the land** (not built yet, T40.5).
+**His decisions (2026-12-30):** the ziggurat shape (A) with the hanging gardens of C; calm below, wrong above; the summit a dead cedar grove; the pit already there when found, no sinking ("we made it sink because we couldnt generate such a big structure"); every floor a dungeon plan or maze that makes sense to the next one, stairs taken into account; **no outside stairs, no help to skip the mazes**; use the height of a stage to hide treasure and stairs; around the pit **a ruined town that follows the land** (2.73.0).
 
 - **Files:** `babel_calc.py` the pit's numbers; `babel_maze.py` the 35 plans; `babel_tower.py` every block, and the proofs; `babel_gen.py` writes the pieces and `scripts/babel_rooms.js`. Pictures: `python3 tools/babel_view.py OUTDIR`. Block names: `python3 tools/check_blocks.py`.
 - **Proofs at every build:** from the rim every room, chest and the summit is walked to; with the stair of one floor walled up (nine floors tried) nothing above is reached, outside included.
 - **Generation:** only the middle piece comes from the world (the game never makes the other eight, below). `babel.js` finds the 4 x 4 gold hidden at `MARK_Y`, loads the ground, clears what is above the pit, places nine pieces a second apart. The pieces hold air, so the pit is open at once. Then `easeColumn` slopes 15 blocks of land to the rim.
-- **Kept from before:** `rotate`, houses, one filling per room; the record is now one world property per tower.
+- **The town (2.73.0):** `babel_town.js`, pure. `townPlan(site)` draws it from the site's place (lanes, canal, fields, then houses along lanes), `townElement` gives the commands of one element on the real ground; `townTick` in babel.js builds the nearest first and notes each in the site's `t`. A house is refused on water, on made blocks, and where the ground differs by more than 6. Sites with `h` (the ring of houses of 2.72.0) get no town until rebuilt. Look: `python3 tools/town_view.py OUTDIR`.
+- **Kept from before:** `rotate`, one filling per room; the record is now one world property per tower.
 - **For Humbaba (T11):** summit floor `ARENA_Y`, post at 0, 0 (nine logs), cold campfires at 5 blocks on each axis, some 15 blocks free all round.
 - Gold frames and hidden cells hold about 400 gold blocks, the blue stage about 20000 lapis blocks. My choice; say so if it spoils mining.
 
