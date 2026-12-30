@@ -87,7 +87,7 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 - Every feature fails alone: `try/catch` and `warnOnce(tag, e)`. One feature must never take down the rest.
 - A new setting: default in `config.js`, its own switch in `menu.js`. A deleted one is removed in `getCfg`.
 - Count ticks with a counter, not `tick % N`.
-- **Generated files are never edited by hand:** `babel_rooms.js`, `mars_data.js`, `hud_screen.json`. Edit their generator.
+- **Generated files are never edited by hand:** `babel_rooms.js`, `mars_tomb_data.js`, `mars_data.js`, `hud_screen.json`. Edit their generator.
 - `slice.js:paint` looks unused but the tests need it.
 
 If something still fails without a reason, the game's own list says it: Settings > Creator > Content Log. Ask him for **one** screenshot, once.

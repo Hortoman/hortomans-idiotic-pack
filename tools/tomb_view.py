@@ -1,35 +1,23 @@
 #!/usr/bin/env python3
-"""The Tomb of the Iron Pharaoh on Mars, in the canyon wall it is built into: the ground and the build come from the game's own scripts.   python3 tools/tomb_view.py OUTDIR [view ...]"""
-import json, os, subprocess, sys
+"""The temple of the black pharaoh on Mars in the real canyon, from its own blocks.   python3 tools/tomb_view.py OUTDIR [view ...]   (TOMB=grid.npz skips the build)"""
+import os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); BP = os.path.join(HERE, "..", "QoL_BP"); sys.path[:0] = [HERE, BP]
 from voxel_view import shoot
-SIM = r'''
-const G = await import("./scripts/marsgeo.js"), C = await import("./scripts/mars_complex.js"), fs = await import("node:fs"); const PAD = { x: Math.round(G.LANDING.x), z: Math.round(G.LANDING.z) }, groundAt = (x, z) => G.heightIn(PAD.x + x - G.X0, PAD.z + z - G.Z0), out = [];
-for (let cx = (PAD.x >> 4) - 7; cx <= (PAD.x >> 4) + 7; cx++) for (let cz = (PAD.z >> 4) - 6; cz <= (PAD.z >> 4) + 11; cz++) { const q = G.chunkBoxes(cx, cz, (a, b) => C.boxesFor(a, b, PAD, groundAt)); for (const b of q.boxes ?? q ?? []) out.push(b); }
-fs.writeFileSync(process.env.OUT, JSON.stringify({ PAD, DY: C.DY, out })); console.log(out.length, C.DY, PAD);
-'''
-def build():
-    probe = os.path.join(BP, "tests", "zz_tomb.mjs"); open(probe, "w").write(SIM)
-    try: r = subprocess.run(["sh", "tests/run_tests.sh", "zz_tomb.mjs"], cwd=BP, capture_output=True, text=True, env={**os.environ, "OUT": "/tmp/tomb.json"}); print(r.stdout.strip(), r.stderr[-600:])
-    finally: os.remove(probe)
-    return json.load(open("/tmp/tomb.json"))
-RGB = {"red_sand": (190, 102, 33), "red_sandstone": (186, 99, 29), "smooth_red_sandstone": (181, 97, 31), "cut_red_sandstone": (189, 101, 31), "chiseled_red_sandstone": (183, 96, 27), "hardened_clay": (152, 94, 67), "orange_terracotta": (161, 83, 37), "red_terracotta": (143, 61, 46), "white_terracotta": (209, 178, 161), "brown_terracotta": (77, 51, 35), "yellow_terracotta": (186, 133, 35), "light_gray_terracotta": (135, 106, 97),
-       "smooth_sandstone": (223, 214, 170), "cut_sandstone": (217, 206, 159), "gold_block": (246, 208, 61), "lapis_block": (30, 67, 140), "iron_block": (220, 220, 220), "iron_bars": (136, 139, 135), "verdant_froglight": (229, 244, 228), "ochre_froglight": (250, 245, 206), "soul_lantern": (110, 220, 225), "blackstone": (42, 35, 40), "basalt": (73, 72, 77), "smooth_basalt": (72, 72, 78), "clay": (160, 166, 179), "oak_planks": (162, 130, 78), "deepslate": (80, 80, 82), "stone": (125, 125, 125), "gravel": (131, 127, 126), "sea_lantern": (200, 230, 220), "blue_ice": (116, 167, 253), "packed_ice": (141, 180, 250)}
+RGB = {"red_sand": (190, 102, 33), "red_sandstone": (186, 99, 29), "smooth_red_sandstone": (181, 97, 31), "cut_red_sandstone": (189, 101, 31), "chiseled_red_sandstone": (183, 96, 27), "hardened_clay": (152, 94, 67), "orange_terracotta": (161, 83, 37), "red_terracotta": (143, 61, 46), "white_terracotta": (209, 178, 161), "brown_terracotta": (77, 51, 35), "yellow_terracotta": (186, 133, 35), "light_gray_terracotta": (135, 106, 97), "blue_terracotta": (74, 59, 91),
+       "gold_block": (246, 208, 61), "raw_gold_block": (221, 169, 46), "lapis_block": (30, 67, 140), "iron_block": (220, 220, 220), "iron_bars": (136, 139, 135), "verdant_froglight": (229, 244, 228), "ochre_froglight": (250, 245, 206), "soul_lantern": (110, 220, 225), "shroomlight": (245, 160, 80), "sea_lantern": (200, 230, 220), "blackstone": (42, 35, 40), "polished_blackstone": (53, 48, 56), "polished_blackstone_bricks": (48, 42, 49), "cracked_polished_blackstone_bricks": (44, 37, 43), "gilded_blackstone": (90, 66, 40), "obsidian": (18, 12, 28), "crying_obsidian": (50, 15, 95), "black_concrete": (10, 12, 16),
+       "smooth_basalt": (72, 72, 78), "basalt": (73, 72, 77), "deepslate_tiles": (54, 54, 55), "sculk": (13, 32, 38), "nether_wart_block": (114, 3, 2), "bone_block": (229, 225, 207), "oak_planks": (162, 130, 78), "gravel": (131, 127, 126), "bedrock": (85, 85, 85), "granite": (149, 103, 86), "smooth_stone": (158, 158, 158), "polished_andesite": (132, 135, 133), "cobbled_deepslate": (77, 77, 80), "red_wool": (160, 39, 34), "iron_chain": (60, 65, 80), "observer": (98, 98, 98), "chiseled_stone_bricks": (120, 119, 120), "infested_chiseled_stone_bricks": (120, 119, 120), "web": (228, 233, 234)}
 def scene():
-    d = build(); W, H, D = 200, 256, 280; ox, oz = d["PAD"]["x"] - 100, d["PAD"]["z"] - 80; v = np.zeros((W, H, D), np.uint8); names = [""]; odd = {}
-    for a, b, c, e, f, g, t in d["out"]:
-        n = t.split(" ")[0].replace("minecraft:", ""); 
-        if n == "air": i = 0
-        else:
-            if n not in names: names.append(n)
-            i = names.index(n)
-        lo = max(a - ox, 0), max(b, 0), max(c - oz, 0); v[lo[0]:max(0, e - ox + 1), lo[1]:min(H, f + 1), lo[2]:max(0, g - oz + 1)] = i
-    pal = [(0, 0, 0, 0)] + [(*RGB.get(n, (170, 100, 60)), .5 if n == "iron_bars" else 1) for n in names[1:]]; print([n for n in names[1:] if n not in RGB]); return v, pal, d["DY"]
-#        eye and look, from the landing pad (x east, z south), heights as written in mars_complex.js
-VIEWS = {"front": ((4, 118, 108), (0, 124, 44)), "side": ((-75, 150, 92), (5, 112, 50)), "air": ((70, 230, 150), (-5, 120, 45)), "pad": ((6, 194, -16), (-6, 187, 20)), "hall": ((0, 102.6, 43), (-1, 103, 27)), "pharaoh": ((7.5, 87, 41), (-3, 84, 30))}
+    if os.environ.get("TOMB"): z = np.load(os.environ["TOMB"]); g, names = z["grid"], list(z["names"])
+    else:
+        import mars_tomb as T; T.master(); g, names = np.where(T.grid > 0, T.grid, T.ground), T.names
+    base = [n.split("{")[0] for n in names]; odd = {b for b in base if b not in RGB and b not in ("", "air")}; print("plain colour:", *sorted(odd)[:60])
+    pal = [(0, 0, 0, 0), (0, 0, 0, 0)] + [(*next((RGB[k] for k in (b, b.replace("_slab", ""), b.replace("_stairs", "")) if k in RGB), (150, 100, 70)), .5 if b in ("iron_bars", "iron_chain", "web") else 1) for b in base[2:]]
+    return g.transpose(0, 2, 1), pal
+#        eye and look: dx, y, dz from the landing pad
+VIEWS = {"far": ((26, 92, 112), (17, 86, 40)), "front": ((27, 63, 66), (13, 84, 40)), "air": ((70, 165, 110), (8, 88, 36)), "rim": ((4, 150, -14), (-14, 141, 12)), "gorge_top": ((-20, 137.6, 7), (-19.7, 126, 22)), "gorge": ((-8, 63.5, 29), (-8.2, 90, -2)), "ledge": ((-9, 59.6, 44), (22, 72, 43)), "hall": ((18, 60, 35), (18, 64, 13)), "judge": ((19.5, 50, -1), (9, 47.5, -10)), "deep": ((18, 15, 14), (17, 17, -14)), "camp": ((38, 59.6, 25), (56, 60, 25)), "bridge": ((18, 60, 106), (18, 76, 44))}
 if __name__ == "__main__":
-    out = sys.argv[1]; v, pal, dy = scene()
+    out = sys.argv[1]; v, pal = scene()
     for n, (e, l) in VIEWS.items():
         if len(sys.argv) > 2 and n not in sys.argv[2:]: continue
-        shoot(v, pal, (e[0] + 100, e[1] + dy, e[2] + 80), (l[0] + 100, l[1] + dy, l[2] + 80), 900, 640, sun=(.35, .7, .6)).save(os.path.join(out, f"tomb_{n}.png")); print(n, flush=True)
+        shoot(v, pal, (e[0] + 64.5, e[1], e[2] + 81.5), (l[0] + 64.5, l[1], l[2] + 81.5), 900, 640, sun=(.35, .75, .55)).save(os.path.join(out, f"tomb_{n}.png")); print(n, end=" ", flush=True)

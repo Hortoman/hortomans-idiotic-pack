@@ -22,3 +22,4 @@ His pictures, described and not kept (not ours): a hooded, many-eyed, long-tooth
 
 - **His pick (2026-12-29): C, the black pharaoh.** Finished with a gold circlet, lapis and a rearing serpent.
 - **Phase 1 drawn** ([picture](../../../tools/nyarlathotep/pictures/phase1.png), `tools/nyarlathotep/phase1.py`): my reading of "carry the skull" is that he is headless and holds it at his hip. Bowed spine, too many open ribs, very long arms with doubled forearms, beast heels, broken gold collar, burial linen, a few red tendrils already at the neck stump and ribs. 552 boxes. Waits for his word, then phase 4 (Lovecraft's), then 2 and 3.
+- **2026-12-30:** the temple was rebuilt (2.74.0) with a hall for this fight at the bottom: size and place in [mars](../../knowledge/game/mars.md). The armor stand for his skull belongs on its dais.

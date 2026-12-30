@@ -2,7 +2,7 @@
 import { system, world } from "@minecraft/server";
 import fs from "node:fs";
 const M = await import("./scripts/mars.js"); const G = await import("./scripts/marsgeo.js"); const C = await import("./scripts/mars_complex.js");
-const spawned = [], items = [];
+const spawned = [], items = [], placed = []; world.structureManager = { place: (id, d, at) => placed.push([id, d.id, at.x, at.y, at.z].join()) };
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
 const BP = process.env.QOL_BP, RP = process.env.QOL_RP;
 const dj = JSON.parse(fs.readFileSync(BP + "/dimensions/mars.json"))["minecraft:dimension"], h = dj.components["minecraft:dimension_height"];
@@ -43,17 +43,19 @@ ok(p.location.x === G.X0 + G.SEAM_PAST + 1 && p.location.y === y && p.location.z
 const spot = { ...p.location }; run(20); ok(p.location.x === spot.x, "no ping-pong");
 // every sight and room can be reached
 for (const k of Object.keys(M.SPOTS)) { M.marsGo(p, k); run(900); const t = M.topAt(p.location.x, p.location.z); ok(Math.abs(p.location.y - t - 1.2) < 1 && M.isBuilt(Math.floor(p.location.x / 16), Math.floor(p.location.z / 16)), "shortcut " + k + " lands on built ground (y " + t + ")"); }
-for (const k of Object.keys(M.SITES)) { M.marsGo(p, k); run(900); ok(Math.abs(p.location.y - (M.SITES[k][3] + C.DY + 0.2)) < 0.01, "jump " + k + " puts him in the room"); }
+for (const k of Object.keys(M.SITES)) { M.marsGo(p, k); run(900); ok(Math.abs(p.location.y - (C.PLACES[M.SITES[k][1]][1] + 0.2)) < 0.01, "jump " + k + " puts him in the room"); }
 p.location = { x: 5, y: 100, z: 5 }; msgs.length = 0; run(30); ok(msgs.some((m) => /gives you back/.test(m)) && G.inMap(p.location.x, p.location.z), "lost in the void: brought back");
 ok(p.dimension === mars, "stays on Mars");
 // the complex is furnished once, when its chunks are built
-M.marsLeave(p); M.marsReset(); for (const k of Object.keys(wd)) delete wd[k]; spawned.length = 0; items.length = 0;
+M.marsLeave(p); M.marsReset(); for (const k of Object.keys(wd)) delete wd[k]; spawned.length = 0; items.length = 0; placed.length = 0;
 M.marsEnter(p, undefined, true); run(6000);
 ok(Math.abs(p.location.y - (C.CELL.y + 0.2)) < 0.01 && msgs.some((m) => /wake up in a cell/.test(m)), "abduction: wakes up in the cell");
 M.marsGo(p, "mines"); run(6000);
 ok(spawned.length === C.spawns.length, "every alien of the complex spawned once (" + spawned.length + "/" + C.spawns.length + ")");
 ok(items.length === C.chests.reduce((n, c) => n + C.LOOT[c.loot].length, 0), "chests filled once");
 M.marsGo(p, "hall"); run(300);
+const all = C.chunksOf(pad); ok(placed.length === all.length && new Set(placed).size === all.length && placed.every((q) => q.includes(M.MARS_ID)), `every piece of the temple placed once (${placed.length}/${all.length})`);
+{ const n = placed.length, e = spawned.length; ok(M.rebuildTemple(p) === true, "Rebuild the temple"); run(6000); M.marsGo(p, "mines"); run(6000); ok(placed.length === 2 * n && spawned.length === 2 * e, "lays ground and temple again, once"); }
 // never built: sent home with numbers
 run(600); chunkLoaded = false; M.marsGo(p, "pole"); M.marsReset(); for (const k of Object.keys(wd)) delete wd[k];
 M.marsGo(p, "pole"); msgs.length = 0; run(M.HOVER_LIMIT + 40); ok(p.dimension === over && msgs.some((m) => /did not get built/.test(m)), "if the ground never appears he is sent home and told");

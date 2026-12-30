@@ -25,7 +25,7 @@ Numbers players see live in `FEATURES.md`; these notes keep decisions, limits an
 - [museum, version 3](museum-v2.md): two floors, Victorian style, built in 2.69.0, how it is made and checked
 
 **Places**
-- [mars](mars.md): the flat map, the Tomb of the Iron Pharaoh, travel, what is next
+- [mars](mars.md): the flat map, the temple of the black pharaoh, travel, what is next
 - [babel](babel.md): the tower, the pit, floors, houses, how it generates
 
 **Things and rules**
