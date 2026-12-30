@@ -46,6 +46,7 @@ class Humbaba:
     def leg(s, P, n, foot, pitch=0.0, yaw=0.0, heel=0.0):
         """foot: where the ankle would be if the sole lay flat. pitch lifts the heel about the toes; heel leans the long foot"""
         toe = V(0, -1.4, -5.0); Q = ry(yaw); F = Q @ rx(-pitch); ankle = V(*foot) + Q @ toe - F @ toe; hock = ankle + Q @ rx(-pitch * .55 + heel) @ s.meta0[n]; e = P.limb(("thigh" + n, "shin" + n), hock, P.R["hips"] @ s.pole[n] * .5 + s.pole[n] * .5); P.aim("meta" + n, ankle - e, F @ V(0, 0, -1)); P.world("foot" + n, F)
+        if hasattr(s.B, "tips"): b = "heel" + n; P.turn(b); P.aim(b, P.at("meta" + n, s.B.tips[n]) - P.seat(b), P.R["shin" + n] @ s.S[b]["F"][:, 2])          # the tendon follows the heel bone
     def finish(s, poses, loop=True):
         """what hangs: first the halves of the jaw, thrown about by the head, each at its own pace; then every rope"""
         n = len(poses); y = np.array([P.at("head", h(0, -6, -8)) for P in poses]); order = list(range(n)) * (3 if loop else 1); x, v = np.zeros(2), np.zeros(2); k, c = np.array((.16, .095)), np.array((.80, .87))
