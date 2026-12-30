@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.89.1. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.89.2. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -509,7 +509,7 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 
 ### The idiot meter and HUD
 * **Idle hands (2.89.0, untested):** stand completely still for 8 seconds and gloved hands open a bottle and drink (7 s) or smoke (16 s), at random. Moving, looking about or a blow ends it at once; then half a minute of peace. Your own hand stays visible under them: the game does not let a pack hide it.
-* **Saved (2.89.0, untested):** when a fall should have hurt (4 blocks and more) and took nothing at all, whatever saved you (water, a mount, a boat, slime; the chainsword's chain only if it catches you in the last block before the ground), a face fills the screen for 0.3 s and fades. The same when hay, a bed or armour took only part of it but without them you would be dead. Not in creative, with wings, on ladders, after teleports; at most once in 3 seconds. Both have a switch in Chaos Settings.
+* **Saved (2.89.0, untested):** when a fall should have cost at least 2 hearts (7 blocks and more) and took nothing at all, whatever saved you (water, a mount, a boat, slime; the chainsword's chain only if it catches you in the last block before the ground), a face fills the screen for 0.3 s and fades. The same when hay, a bed or armour took only part of it but without them you would be dead. Not in creative, with wings, on ladders, after teleports; at most once in 3 seconds. Both have a switch in Chaos Settings.
 * One line under the map (bottom right when the map is at the top right), also at 0; in Creative it says that it rests. 25 points = 1 bar of 10. At **250** it resets and plants a sign: "<name> became a total idiot right here", facing Mecca. Goes down one bar per in-game day.
 * Some causes: self-damage (up to 50), death +25 (more for stupid deaths), killing pets or villagers +4, rotten food +4, breaking a tool +2.
 * Shows "Next event m:ss".
