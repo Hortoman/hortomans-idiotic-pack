@@ -1,5 +1,5 @@
 import { World, mkPlayer } from "./world_mock.mjs";
-const A = await import("./scripts/anthill.js");
+const A = await import("./scripts/anthill.js"), MD = await import("./scripts/mound.js");
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log("FAIL", m); } };
 const NB = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 for (const [ex, ez, seed] of [[0, 0, 1], [37, -21, 2], [-120, 85, 3], [5, 5, 4]]) {
@@ -37,14 +37,14 @@ for (const [ex, ez, seed] of [[0, 0, 1], [37, -21, 2], [-120, 85, 3], [5, 5, 4]]
 // 5. the dig: everything walled in dirt, nothing above the surface touched, how many writes
 {
   const w = new World(); globalThis.__dim = w; const p = mkPlayer("p", w, 0, 0); globalThis.__shown = [];
-  A.buildMound(w, 0, 64, 0); A.digNest(w, { x: 0, y: 64, z: 0 });
+  MD.buildMound(w, 0, 64, 0); A.digNest(w, { x: 0, y: 64, z: 0 });
   const rec = A.recordAt("minecraft:overworld", 0, 64, 0); ok(!!rec, "nest recorded"); console.log("dig writes:", w.writes);
   const sp = rec.spiral; ok(sp.R === 4 && sp.cells > 150 && Array.isArray(rec.rooms) && rec.rooms.every((r) => r.k >= 0), "record holds the spiral parameters and room attachments");
   const path = A.nestPath(sp); const re = JSON.stringify(rec).length; console.log("record size", re, "bytes; 12 records =", re * 12);
   ok(re * 12 < 30000, "the 12-record property stays under 30 KB");
   let surf = 0; for (const [k, v] of w.m) { const [x, y, z] = k.split(",").map(Number); if (y >= 64 && v !== "minecraft:air" && !/dirt|packed_mud|moss_carpet|larval_cell|podzol|mud|fern|grass|poppy|dandelion|bluet|mushroom/.test(v)) surf++; } ok(surf === 0, "only earth above ground: " + surf);
   ok(w.typeAt(0, 64, -A.STAIR) === "minecraft:air", "the mouth is open");
-  for (const [cx, cz, r] of A.CRATERS.slice(0, 5)) ok(w.typeAt(cx, 63, cz) === "minecraft:air" && [...Array(9).keys()].some((q) => w.typeAt(cx + q - 4, 64, cz) !== "minecraft:air"), "a crater with a rim at " + cx + "," + cz);
+  for (const [cx, cz, r] of MD.CRATERS.slice(0, 5)) ok(w.typeAt(cx, 63, cz) === "minecraft:air" && [...Array(9).keys()].some((q) => w.typeAt(cx + q - 4, 64, cz) !== "minecraft:air"), "a crater with a rim at " + cx + "," + cz);
   const WALL = /^minecraft:(dirt|coarse_dirt|rooted_dirt|mycelium|podzol|mud|gravel|soul_soil|shroomlight|moss_block|bone_block|dirt_with_roots|web|chest|hay_block|melon_block|pumpkin|honeycomb_block|brown_mushroom_block|brown_mushroom|red_mushroom|packed_mud|moss_carpet|fern|short_grass|poppy|dandelion|azure_bluet)$/; let badWall = 0;
   const air = new Set(); for (const [k, v] of w.m) if (v === "minecraft:air") air.add(k);
   for (const k of air) { const [x, y, z] = k.split(",").map(Number); for (const [dx, dy, dz] of NB) { const nk = `${x + dx},${y + dy},${z + dz}`; if (air.has(nk) || y + dy >= 63) continue; const t = w.typeAt(x + dx, y + dy, z + dz); if (!WALL.test(t) && t !== "minecraft:bedrock" && !/larval_cell/.test(t)) { badWall++; } } }

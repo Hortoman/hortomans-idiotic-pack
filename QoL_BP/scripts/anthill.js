@@ -4,8 +4,7 @@
 // It is never dug through anything built: then the mound stays empty.
 import { world, system, ItemStack } from "@minecraft/server";
 import { warnOnce } from "./util.js";
-import { short, surf, SURFACE, buildMound, CRATERS } from "./mound.js";
-export { buildMound, CRATERS };
+import { short, surf, SURFACE } from "./mound.js";
 
 const KEY = "qol:anthills";
 const RING = 4;            // spiral = the boundary of a (2R+1)^2 square: 32 path cells per turn

@@ -1,8 +1,8 @@
 // Natural anthills. The world is cut into regions, some of them get one mound, raised on natural ground when a player first comes near enough for it
 // to be loaded; its nest is then dug and filled by itself (anthill.js). The ant raid is a separate random event.
 import { world, system } from "@minecraft/server";
-import { buildMound, digNest, seedAt, recordAt } from "./anthill.js";
-import { REACH, short } from "./mound.js";
+import { digNest, seedAt, recordAt } from "./anthill.js";
+import { REACH, buildMound, short } from "./mound.js";
 import { warnOnce } from "./util.js";
 import { timed } from "./ruler.js";
 
