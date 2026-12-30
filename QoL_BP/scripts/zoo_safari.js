@@ -11,6 +11,8 @@ export const ECOSYSTEMS = [
     ["look_thylacoleo_adult", 2], ["look_whollydooleya_adult", 2], ["look_pangolin_adult", 2], ["look_echidna_adult", 3]] },
 ];
 export const BUILT_SLOTS = 8;
+/** The block of ground that belongs to the safari: four levels, 32 rooms, down to the bedrock. Nothing else may be dug in it (tests/island_test.mjs). */
+export const RESERVE = { x0: -100, x1: 98, y0: -50, y1: DEPTH + HIGH + 1, z0: HALL.z0 - SIZE - 1, z1: HALL.z1 + SIZE + 1 };
 /** Where a slot is. `front` is the z of its glass wall, `into` the way from there into the room. */
 export function slot(n) {
   const level = Math.floor(n / PER_LEVEL), north = n % 2 === 0, x0 = COLS[Math.floor((n % PER_LEVEL) / 2)];

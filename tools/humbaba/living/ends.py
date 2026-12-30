@@ -29,6 +29,7 @@ def fragments(M, cut=True):
         if b[:4] == "hand" or (b[0] == "f" and b[1].isdigit()) or b[:2] in ("ta", "tb", "tc"): return "hand" + b[-1]
         if b[:4] == "heel": return "shin" + b[-1]
         if b[:4] == "link": return b
+        if b == "sword": return "hilt"
         if b[-1].isdigit() and not b.startswith("neck"): return b.rstrip("0123456789") + str((int(b[-1]) + 1) // 2)          # ropes: two lengths at a time
         return b
     of = [name(b) for b in nm]

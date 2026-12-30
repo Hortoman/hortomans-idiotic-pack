@@ -64,3 +64,13 @@ Put a fault in on purpose and see it caught. Numbers do not replace the eye: loo
 - Unnaturally smooth: keys melted into one another, narrower only at the blow; speed never jumps. Carry a swinging foot over the ground, not along with the body.
 - **Falling apart, not crumbling:** let go from the hands inwards, drop the trunk as one piece, cap the speed bones inherit from a blow.
 - **As game files** (`tools/humbaba/living/game.py`): one picture is one tick; loose tolerance for ropes and fingers cuts the keys; a thing that stretches takes a scale key on a bone of its own; flesh that leaves is cut into strips with their own bones.
+
+## Weapons and things that let go (Humbaba, 2026-12-30)
+
+- **What may ever leave the hand is a bone of its own from the start**, child of the hand, with its rope or chain hanging on it and not on the hand.
+- A long chain: 14 short lengths, each two crossed sheets with holes, shrunk to nothing until they are paid out. One parent bone (`away`) hides them all with one key in every move that does not need them.
+- **Size is inherited in the game**: shrink a bone and its children shrink too. So shrink only the first link, and hide a whole body under the floor, not by size.
+- A victim on a blade hangs from the point where it went in; the hand is worked out from him, not he from the hand.
+- Coming out of the ground costs nothing: draw the body lower, the blocks hide the rest.
+- Draw every move again from the finished files before showing it (`tools/humbaba/living/seegame.py`).
+

@@ -3,7 +3,7 @@ humbaba_phase<n>.geo.json, .animation.json, .entity.json, qol_humbaba_phase<n>_a
 One picture is one tick (20 a second), so a script can count. All moves begin and end in the same stance but for the falls and what is hung. Read back and measured at every tick; never opened in the game"""
 import importlib.util as iu, json, sys, math
 from moves import *
-import attacks as A, bedrock as K, phases as PH, engine as E, ends as N
+import attacks as A, bedrock as K, phases as PH, engine as E, ends as N, chains as CH, gaits as GT, changes as CG
 OUT = HERE / "models" / "game"; SCALE = 1.55                         # 62 units are 6 blocks: the game counts 16 to a block
 FINE = ("hips", "spine", "chest", "clav", "upper", "mid", "fore", "hand", "thigh", "shin", "meta", "foot", "neck", "head", "jaw", "heel", "stilt")
 def tol(b): return (.35, .05) if b.startswith(FINE) else (1.3, .10)     # degrees and units a key may be off; loose for ropes and fingers
@@ -50,7 +50,12 @@ def readback(G, an, frames):
                 if e > worst[0]: worst = (round(e, 2), b, i)
     return worst
 # ---- what each phase can do
-MOVES = {0: (), 1: ("idle", "walk", "long_swipe", "overhead", "lunge", "frenzy", "skitter", "grab_high", "grab_low", "burst"), 2: ("idle", "walk", "long_swipe", "overhead", "lunge", "frenzy", "skitter", "grab_high", "grab_low"), 3: ("chain_cast",), 4: ("lord_walk", "blade_sweep", "chain_throw")}
+BASIC = ("long_swipe", "overhead", "lunge", "frenzy", "skitter", "grab_high", "grab_low")
+def moves_of(ph):
+    """name in the game -> the function that draws it. Every body: idle, walk, stagger, roar. 1 and 2: seven attacks. 3 and 4: the sword, its chain, and the grab that hangs on it (three outcomes)"""
+    b = {n: A.ALL[n] for n in BASIC}; c = {"chain_grab": lambda M: CH.chain_grab(M, "high"), "chain_grab_low": lambda M: CH.chain_grab(M, "low"), "chain_miss": lambda M: CH.chain_grab(M, "miss")}; e = dict(stagger=GT.stagger, roar=GT.roar)
+    return {0: {}, 1: dict(idle=A.idle, walk=A.walk_, **b, **e, burst=A.burst), 2: dict(idle=A.idle, walk=GT.hunt, **b, **e), 3: dict(idle=GT.idle3, walk=GT.hauled, flail=GT.flail, drop=GT.drop, **c, **e), 4: dict(idle=GT.idle4, walk=A.lord_walk, blade_sweep=A.blade_sweep, cleave=GT.cleave, whirl=GT.whirl, **c, **e, rise=CG.risen)}[ph]
+LOOSE = ("away", "seg", "stilt", "pool", "wisp")
 def held(x, n):
     """where the victim's feet are and how he is turned, tick by tick: x, y, z in blocks before him at size SCALE, and yaw"""
     out = []
@@ -75,6 +80,7 @@ def falling(G, M, B, before, seconds, seed, **k):
     for i in range(round(seconds * 20)):
         X, R = F.frame(i / 20); W = {}
         for b in G.names:
+            if b.startswith(LOOSE): continue
             if b.endswith("_blade"): q = max(.01, 1 - i / 7) if i % 3 != 1 else .01; W[b] = (*W[G.par[b]][:2], (q, q, q)); continue
             src = b if b in B0 else G.par[b]
             if src is None: continue
@@ -82,7 +88,7 @@ def falling(G, M, B, before, seconds, seed, **k):
             if owner.get(b, -1) >= 0: l = owner[b]; D = R[l] @ R0[l].T; W[b] = (D @ r, D @ (t - X0[l]) + X[l])
             else: p = G.par[b]; W[b] = (W[p][0] @ B0[p][0].T @ r, W[p][0] @ B0[p][0].T @ (t - B0[p][1]) + W[p][1]) if p and p in B0 else (r, t)
         out.append(W)
-    return out
+    G.owner = owner; return out
 def stilts(G, M):
     """pool and stilts as bones of their own under no one: they stand on the ground and stretch"""
     Sh = PH.Shade(M); [G.add(n, None, (0, 0, 0)) for n in dict.fromkeys(q.bone for q in Sh.B.quads)]; [G.q[q.bone].append(q) for q in Sh.B.quads]; return Sh
@@ -93,29 +99,51 @@ def shade_at(Sh, P, t):
 def make(ph):
     M = E.cast(ph, True); M.phase = ph; stance(ph); name = f"humbaba_phase{ph}"; G = Rig(M); C, info = {}, {}
     def put(n, F, x, loop): C[n] = (F, loop); info[n] = dict(seconds=round(len(F) / 20, 2), loop=loop, warning=list(x.get("tell", (0, 0))), blows=[{k: h_[k] for k in ("frame", "at", "size", "power") if k in h_} | {"blocks": round(math.hypot(h_["at"][0], h_["at"][2]) * SCALE / 16, 1)} for h_ in x.get("hits", [])], **({"travel_blocks": round(float(x["travel"][-1]) * SCALE / 16, 1)} if "travel" in x and abs(float(np.ravel(x["travel"])[-1])) > 1 else {}))
-    for a in MOVES[ph]:
-        F, x = A.ALL[a](M); v = held(x, len(F)); road = [round(float(z) * SCALE / 16, 2) for z in x["travel"]]; loop = bool(x["loop"]); put("walk" if a == "lord_walk" else a, [p.bones() for p in F], x, loop)
-        if abs(road[-1]) > .1: info["walk" if a == "lord_walk" else a]["road"] = road
+    if ph > 2:                                                       # the long chain (and in phase 4 the pool he climbs out of): one bone hides them all in every move that does not use them
+        G.add("away", None, (0, 0, 0)); [G.add(f"seg{k}", "away", (0, 0, 0)) for k in range(CH.NSEG)]; [G.q[q.bone].append(q) for q in CH.chain_quads()]
+    if ph == 3: Sh = stilts(G, M)
+    if ph == 4: G.add("pool", "away", (0, 0, 0)); [G.q["pool"].append(q) for q in PH.Shade(E.cast(3, True)).B.quads if q.bone == "pool"]; stance(4)
+    HIDE, SHOW = (np.eye(3), np.zeros(3), 1e-3), (np.eye(3), np.zeros(3))
+    poses = {}
+    for a, fn in moves_of(ph).items():
+        F, x = fn(M); poses[a] = F; v = held(x, len(F)); road = [round(float(z) * SCALE / 16, 2) for z in x["travel"]]; W = [p.bones() for p in F]
+        if ph == 3: W = [{**w, **shade_at(Sh, p, i / 20)} for i, (w, p) in enumerate(zip(W, F))]
+        if "plus" in x: W = [{**w, "away": SHOW, **{b: (w[b][0], w[b][1], z[2]) if b == "link1" else z for b, z in x["plus"](i).items() if b == "link1" or not b.startswith("link")}} for i, w in enumerate(W)]
+        if a == "rise": W = [{**w, "away": SHOW, "pool": CG.pool_at(i, len(W)), **{f"seg{k}": HIDE for k in range(CH.NSEG)}} for i, w in enumerate(W)]
+        if "plus" in x and ph == 4: W = [{**w, "pool": HIDE} for w in W]
+        put(a, W, x, bool(x["loop"]))
+        for k in ("events", "coats", "open", "speed"):
+            if x.get(k): info[a][k] = x[k] if k != "events" else [{z: e[z] for z in ("frame", "what", "at", "bone", "power", "to_blocks") if z in e} for e in x[k]]
+        if x["loop"] and x.get("speed"): info[a]["blocks_a_second"] = round(x["speed"] * SCALE / 16, 2)
+        if abs(road[-1]) > .1: info[a]["road"] = road
         if v: info[a]["held"] = v
-        if ph == 1 and a == "idle": pass
         print("  ", a, len(F), flush=True)
     if ph == 0:
         import gibbet as GB
-        L = round(GB.LOOP * 20); put("idle", [GB.hung(M, i / 20, 0).bones() for i in range(L)], {}, True); put("wake", [GB.hung(M, i / 20, ease(i, 10, 70), V(0, 18, -90)).bones() for i in range(90)], {}, False)
+        L = round(GB.LOOP * 20); put("idle", [GB.hung(M, i / 20, 0).bones() for i in range(L)], {}, True); EY = GB.Eye(M); G.add("eye", "head", EY.c); G.q["eye"] = list(EY.B.quads); hs = [GB.hung(M, i / 20, ease(i, 10, 70), V(0, 18, -90)) for i in range(90)]
+        def lit(P, o): B = P.bones(); R, t = EY.at(P, (0, 18, -90), 1.0)["eyeR"]; B["eye"] = (R, t, max(1e-3, o)); return B
+        put("wake", [lit(P, ease(i, 4, 10)) for i, P in enumerate(hs)], {}, False); C["idle"] = ([lit(GB.hung(M, i / 20, 0), 0) for i in range(L)], True)
         P = GB.post(); G.add("post", None, (0, 0, 0)); [G.q["post"].append(q) for q in P.quads]
-    if ph == 3:
-        Sh = stilts(G, M); F = PH.puppet(M); put("idle", [{**p.bones(), **shade_at(Sh, p, i / 20)} for i, p in enumerate(F)], {}, True); F, x = A.ALL["chain_cast"](M); C["chain_cast"] = ([{**p.bones(), **shade_at(Sh, p, i / 20)} for i, p in enumerate(F)], False)
-    if ph == 4: put("idle", [p.bones() for p in PH.lord(M)], {}, True)
+    if ph == 1: put("break_free", [p.bones() for p in CG.free(M)], dict(events=[dict(frame=34, what="off_the_post"), dict(frame=45, what="lands")]), False); info["break_free"]["note"] = "begins on the post; ends 24 units before it"
+    if ph == 2: f, _, sw = CG.opened(E.cast(1, True), M); stance(2); put("opened", [p.bones() for p in f], {}, False); info["opened"]["note"] = f"takes over from burst of phase 1 at picture {sw}; the skin is humbaba_skin"
     if ph in (2, 3):
         B = C["idle"][0]; f = falling(G, M, B[0], B[1], 4.0, 1 if ph == 2 else 7, **({} if ph == 2 else dict(legs=False)))
         if ph == 3:                                                    # the stilts let go and sink into the pool, and the pool stays
             for i, W in enumerate(f): q = max(.01, 1 - i / 8); W.update({n: (v[0], v[1], v[2] * (q if n.startswith(("stilt", "wisp")) else 1)) for n, v in {k: B[0][k] for k in B[0] if k.startswith(("stilt", "wisp", "pool"))}.items()})
-        put("fall_apart", f, {}, False)
+        put("fall_apart", f, {}, False); put("sink", CG.sinks({k: v for k, v in f[-1].items() if k != "pool"}) if ph == 2 else [{**w, "pool": f[-1]["pool"]} for w in CG.sinks({k: v for k, v in f[-1].items() if k != "pool"})], {}, False)
+        if ph == 3: M2 = E.cast(2, True); put("gather", CG.gathered(M2, M, Sh, G, G.owner, poses["idle"]), {}, False)
+    if ph > 2:
+        for n, (F, l) in C.items(): [W.setdefault("away", HIDE) for W in F]
     d = OUT / f"phase{ph}"; d.mkdir(parents=True, exist_ok=True); geo, im = G.geometry(name); from PIL import Image
     an = {f"animation.{name}.{k}": clip(G, F, l) for k, (F, l) in C.items()}
     for k, (F, l) in C.items(): w = readback(G, an[f"animation.{name}.{k}"], F); info[k]["off"] = w[0]; print(f"   {k:12s} {len(F) / 20:5.1f} s  {len(json.dumps(an[f'animation.{name}.{k}'], separators=(',', ':'))) / 1000:6.0f} KB  worst {w}", flush=True)
     an.setdefault(f"animation.{name}.walk", {"loop": True, "animation_length": 1.0, "bones": {}})                # who never walks still needs the name
     dump = lambda p, x: p.write_text(json.dumps(x, separators=(",", ":"))); dump(d / f"{name}.geo.json", geo); dump(d / f"{name}.animation.json", {"format_version": "1.8.0", "animations": an}); (d / f"{name}.moves.json").write_text(json.dumps(info)); Image.fromarray(im).save(d / f"qol_{name}_a.png", optimize=True)
+    if ph == 4:
+        for j, T in enumerate(CG.tar_sheets(M)):                         # the coats of the climb
+            keep = [q.tex for q in M.B.quads]
+            for q, o, a_ in zip(M.B.quads, M.mesh.off, M.mesh.ni * M.mesh.nj): z = T[o:o + a_].reshape(q.tex.shape).copy(); z[np.isnan(q.tex[..., 0])] = np.nan; q.tex = z
+            Image.fromarray(G.geometry(name)[1]).save(d / f"qol_{name}_t{j + 1}.png", optimize=True); [setattr(q, "tex", t_) for q, t_ in zip(M.B.quads, keep)]
     dump(d / f"{name}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": f"qol:{name}", "scripts": {"scale": str(SCALE)}}}})
     print(name, "faces", sum(map(len, G.q.values())), "bones", len(G.names), "sheet", im.shape[1], "x", im.shape[0], "| animations", round((d / f"{name}.animation.json").stat().st_size / 1000), "KB", flush=True)
 def quads_of(m, keep=None):
@@ -127,7 +155,7 @@ def quads_of(m, keep=None):
     return out
 def flay(M, D, F, seconds):
     """the flesh as strips, each a bone of its own on the bone it covered. It lets go at the end that lies outward, stands away, curls and is drawn up, smaller and smaller, as if somebody wanted it"""
-    G = Rig(M); rng = np.random.default_rng(11); strip = {}; skin = {id(q) for q, k in zip(M.B.quads, D.flesh) if k}
+    G = Rig(M); rng = np.random.default_rng(11); strip = {}; skin = {id(q) for q, k in zip(M.B.quads, D.flesh) if k and q.bone != "sword" and not q.bone.startswith("link")}
     for b in list(G.names):
         f = [q for q in G.q[b] if id(q) in skin]
         if not f: continue
@@ -138,7 +166,7 @@ def flay(M, D, F, seconds):
             m_ = C[k == j].mean(0); out_ = m_ - C.mean(0); out_ = out_ - ax * (out_ @ ax); out_ = unit(out_) if np.linalg.norm(out_) > .2 else x; low = C[k == j][np.argmin(C[k == j] @ ax)]; nb = f"flesh_{b}" + "abcde"[j]; G.add(nb, b, low); G.q[nb] = g; r = next((N.FLAY[z] for z in sorted(N.FLAY, key=len, reverse=True) if b.startswith(z)), 1.2); strip[nb] = (b, out_, ax, r + rng.uniform(0, .7), rng.uniform(.8, 1.25), rng.uniform(-1, 1, 3))
     out = []
     for i in range(round(seconds * 20)):
-        P = F[min(i, len(F) - 1)]; W = dict(P.bones()); t = i / 20
+        P = F[min(i, len(F) - 1)]; W = dict(P.bones()); t = (i / 20 - CG.WAIT) / CG.SLOW
         for nb, (b, o_, ax, t0, sp, w) in strip.items():
             R, T = W[b]; u = max(0.0, t - t0) * sp; c = G.piv[nb]; p = R @ c + T
             if u <= 0: W[nb] = (R, T); continue
@@ -146,19 +174,29 @@ def flay(M, D, F, seconds):
         out.append(W)
     return G, out
 def last():
-    """the end: `dying` (flesh streams off, he sees his hands) and `erased` (bones only; eight sheets, each with more of him gone, s1 to s8)"""
-    import fight, engine; from PIL import Image
-    M = E.cast(4, True); M0 = E.cast(0, True); stance(4); D = N.Death(M, M0); idle = PH.lord(M); F = fight.dying(M, idle[0], 150); S0 = quads_of(D.sk, D.when); eye = quads_of(D.eye); G, W = flay(M, D, F, 7.0); [G.q[q.bone].append(q) for q in S0 + eye]
-    save("humbaba_dying", G, {"idle": (W, False)}, {"idle": dict(seconds=7.0, loop=False, note="then the entity changes to humbaba_erased; the hilt drops at 9.0 s")})
-    G = Rig(M, True); [G.q[q.bone].append(q) for q in S0]; pose = F[-1].bones(); hold = [p.bones() for p in F[-12:]]; hold = hold + hold[::-1]; sheets = []
-    for k, e in enumerate((-1, .10, .24, .38, .53, .68, .82, .94)):
-        full = {id(q): q.tex for q in S0}
-        for q in S0: T = q.tex.copy(); T[q.src <= e] = np.nan; rim = (q.src > e) & (q.src < e + .02) & ~np.isnan(T[..., 0]); T[rim] = (214, 214, 226); q.tex = T if e > 0 else q.tex
-        for n in G.q: G.q[n] = [q for q in S0 if q.bone == n]
-        for q in eye: G.q["head"].append(q)
+    """the end: `dying` (flesh streams off, the blade goes out, he sees his hands), `erased` (bones only, nine sheets s1 to s9, each with more of him gone; the hilt falls, then the eye) and `remains` (hilt and eye on the ground: two things to pick up)"""
+    M = E.cast(4, True); M0 = E.cast(0, True); M.phase = 4; stance(4); D = N.Death(M, M0); first = GT.idle4(M)[0][0]; F = CG.dying(M, first); S0 = quads_of(D.sk, D.when); X = CG.Remains(M, M0, F[-1], D); n = len(F)
+    G, W = flay(M, D, F, n / 20); [G.q[q.bone].append(q) for q in S0]; lit = {id(q) for q, z in zip(M.B.quads, M.mesh.kind) if z == 2 and q.bone == "sword"}; blade = [q for q in G.q["sword"] if id(q) in lit]; G.q["sword"] = [q for q in G.q["sword"] if id(q) not in lit]; G.add("blade", "sword", M.S["sword"]["head"]); G.q["blade"] = blade; G.add("eye", "head", X.eye.c); G.q["eye"] = list(X.eye.q); OUTB = 112
+    for i, w in enumerate(W): k = 1.0 if i < OUTB - 14 else (.92 if i % 5 else .3) if i < OUTB else max(1e-3, 1 - (i - OUTB) / 5) if i % 2 else 1e-3; w["blade"] = (*w["sword"][:2], (k, k, k)); w["eye"] = w["head"]
+    save("humbaba_dying", G, {"idle": (W, False)}, {"idle": dict(seconds=round(n / 20, 2), loop=False, events=[dict(frame=0, what="struck"), dict(frame=11, what="first_strip"), dict(frame=OUTB, what="blade_out")], note="then the entity changes to humbaba_erased")})
+    G = Rig(M, True); hl = {id(q) for q in X.hilt}; lk = sorted({q.bone for q in X.links})
+    for q in X.links: q.src = np.full(q.tex.shape[:2], .10 + .22 * (len(lk) - 1 - lk.index(q.bone)) / len(lk)) + np.random.default_rng(3).uniform(0, .03, q.tex.shape[:2])
+    G.add("eye", None, X.eye.c); base = X.B; R_ = []
+    for i in range(X.n):
+        w = {b: v for b, v in base.items()}; br = V(0, .35 * math.sin(i * .11), 0); w = {b: (v[0], v[1] + br * (1 if b[:4] not in ("foot", "meta", "shin") else 0)) for b, v in w.items()}; w["sword"] = X.hilt_at(i); w["eye"] = X.eye_at(i)[:2]; R_.append(w)
+    sheets, all_ = [], S0 + X.links; full = {id(q): q.tex for q in all_}; [G.q[q.bone].append(q) for q in all_ + X.hilt]; G.q["eye"] = list(X.eye.q)
+    for e in CG.SHEETS:
+        for q in all_:
+            T = full[id(q)].copy()
+            if e > 0: T[q.src <= e] = np.nan; rim = (q.src > e) & (q.src < e + .02) & ~np.isnan(T[..., 0]); T[rim] = (214, 214, 226)
+            q.tex = T
         sheets.append(G.geometry("humbaba_erased")[1])
-        for q in S0: q.tex = full[id(q)]
-    save("humbaba_erased", G, {"idle": (hold, True)}, {"idle": dict(seconds=1.2, loop=True, note="one sheet every 7 ticks, s1 to s8; the eye stays .9 s longer")}, sheets)
+    for q in all_: q.tex = full[id(q)]
+    save("humbaba_erased", G, {"idle": (R_, False)}, {"idle": dict(seconds=round(X.n / 20, 2), loop=False, coats=[dict(frame=0 if k == 0 else X.FIRST + X.STEP * (k - 1), coat=f"s{k + 1}") for k in range(len(sheets))], events=[dict(frame=X.drop_h, what="hilt_falls"), dict(frame=X.gone, what="only_the_eye"), dict(frame=X.drop_e, what="eye_falls")], note="then humbaba_remains")}, sheets)
+    G = Rig(M, True); G.names, G.par, G.piv, G.q = [], {}, {}, {}; G.add("hilt", None, X.hc); G.add("eye", None, X.eye.c); G.q["hilt"], G.q["eye"] = X.hilt, list(X.eye.q); H_, Ey = X.rest(); L = 200; look = [(0, (0, 0)), (34, (0, 0)), (38, (-34, 4)), (70, (-34, 4)), (73, (26, 10)), (96, (26, 10)), (99, (0, 26)), (132, (0, 26)), (136, (0, 0)), (L - 4, (0, 0))]; T = []; LK = flow(look, L, .7, loop=True)
+    for i in range(L): a, b = LK[i]; R = ry(a) @ rx(b) @ Ey[0]; c = Ey[2]; T.append({"hilt": H_, "eye": (R, c - R @ X.eye.c)})
+    pl = lambda p: [round(float(v) * SCALE / 16, 2) for v in p]; save("humbaba_remains", G, {"idle": (T, True)}, {"idle": dict(seconds=L / 20, loop=True, hilt_at=pl(H_[0] @ X.hc + H_[1]), eye_at=pl(Ey[2]), note="hilt and eye: one item each")})
+    M1 = E.cast(1, True); stance(1); F, x = A.burst(M1); sk = CG.Skin(M1, F[x["swap"] - 1]); G = Rig(M1, True); G.names, G.par, G.piv, G.q = [], {}, {}, {}; [G.add(f"rag{i}", None, sk.c[i]) for i in range(sk.n)]; [G.q[q.bone].append(q) for q in sk.q]; save("humbaba_skin", G, {"idle": ([sk.at(i / 20 + .02) for i in range(48)], False)}, {"idle": dict(seconds=2.4, loop=False, note="spawned with phase 2, gone after 2.4 s")})
 def save(name, G, C, info, sheets=None):
     d = OUT / name.split("_", 1)[1]; d.mkdir(parents=True, exist_ok=True); from PIL import Image
     if sheets is None: geo, im = G.geometry(name); sheets = [im]

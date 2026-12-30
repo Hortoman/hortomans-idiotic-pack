@@ -6,7 +6,7 @@
 // The land is worked out column by column, one tile at a time (country), so that a phone never has to do all of it at once.
 import { FLOOR as F, HALF, LAB, TRACK, DOME } from "./zoo_land.js";
 import * as G from "./marsgeo.js";
-import { sewer, SINK } from "./zoo_sewer.js";
+import { sewer, SINK, AXIS, HALL } from "./zoo_sewer.js";
 
 const TILE = 64;
 /** How high the endless land of Mars is at a place of the zoo: the island rises to meet it. */
@@ -18,7 +18,7 @@ export const MARS_DY = BED;
 export const marsAt = (x, z) => G.heightIn((((MARS_AT.x + x) % G.W) + G.W) % G.W + 0.5, MARS_AT.z + z + 0.5) + MARS_DY;
 
 export const PLOTS = [[152, -76], [157, -142], [152, 37], [37, 152], [-129, 152], [-191, 37], [-191, -76], [-76, -191]].map(([x0, z0], i) => ({ n: i + 1, x0, z0, x1: x0 + 39, z1: z0 + 39, use: undefined }));
-const PADS = [[-40, 40, -40, 40], [TRACK.x0 - 3, TRACK.x1 + 3, TRACK.z0 - 3, TRACK.z1 + 3], [38, 96, 83, 124], [LAB.x0 - 3, LAB.x1 + 3, LAB.z0 - 6, LAB.z1 + 3], [40, 122, -68, -31], [48, 121, -83, -69], [33, 43, -104, -92], [32, 42, -124, -104], [-127, -114, -67, -53]];
+const PADS = [[-40, 40, -40, 40], [TRACK.x0 - 3, TRACK.x1 + 3, TRACK.z0 - 3, TRACK.z1 + 3], [38, 96, 83, 124], [LAB.x0 - 3, LAB.x1 + 3, LAB.z0 - 6, LAB.z1 + 3], [40, 122, -68, -31], [48, 121, -83, -69], [33, 43, -104, -92], [32, 42, -124, -104], [-127, -114, -67, -53], [AXIS - 4, AXIS + 4, HALL - 4, HALL + 4]];
 export const TRAIL = [[-30, -30], [-60, -30], [-60, -54], [-36, -54], [-36, -82], [-74, -82], [-74, -112], [-110, -112], [-110, -34], [-60, -34]];
 const STREAMS = [[[86, -73], [120, -73], [134, -84], [158, -93], [184, -90]], [[-72, 118], [-72, 134], [-60, 152], [-70, 172], [-66, 184]]];
 /** The river of the north-west: from a spring near the edge to the sinkhole, from there through the sewer to the lake. */
@@ -182,7 +182,7 @@ export function* country(p, [tx, tz]) {
     const t = c.strange === "nether" ? (r < 0.12 ? "crimson_roots" : r < 0.17 ? "crimson_fungus" : 0) : c.strange === "end" ? 0 : c.strange === "mars" ? (r < 0.1 ? "deadbush" : 0) : r < 0.34 ? "short_grass" : r < 0.4 && c.q === "overworld" ? "fern" : r < 0.5 ? FLOWERS[(wave(x, z, 12, 113) * 5) | 0] : 0;
     if (t && (!c.body && !c.skin && c.h - Math.min(at(x - 1, z).h, at(x + 1, z).h, at(x, z - 1).h, at(x, z + 1).h) < 2 && c.peak < 20 || c.strange)) if (!(c.strange === "nether" && c.skin !== "crimson_nylium") && !(c.strange === "mars" && c.skin === "blackstone")) ops.unshift([x, c.h + 1, z, x, c.h + 1, z, t]);
   } yield; }
-  if (tx < -96 && tz < 96 && tz + N > -96) { const far = doorOf(p, "west") > 122; for (const [x, y1, z, x1, y2, z1, t] of yield* sewer()) if (!far || y2 < F - 4) cut(x, y1, z, x1, y2, z1, t); yield; }      // a wing that long stands on the light shaft
+  if (tx < -96 && tz < 96 && tz + N > -96) { for (const [x, y1, z, x1, y2, z1, t] of yield* sewer(lakeAt)) cut(x, y1, z, x1, y2, z1, t); yield; }
   for (const [x, y1, z, x1, y2, z1, t] of furniture(p, near)) cut(x, y1, z, x1, y2, z1, t);
   yield* ops;
 }
