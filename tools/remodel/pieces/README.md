@@ -20,7 +20,7 @@ Taken from the finished megafauna and the two kings. They run on [`paint.py`](..
 
 ![The demon as drawn, and with these eyes and fangs](pictures/on_a_demon.webp)
 
-A trial on Humbaba G, the binding rounded (2026-12-30): left as drawn, then the living eye with a needle pupil, then wide with half-shut lids. **A trial, not a change to it**; the small side fangs still need their place. 771 boxes became 799. Under the head the background still shows from the side: a dark gum has to close it.
+**A proof that the pieces fit a model made another way, not a change to it**: a copy of Humbaba as of 2026-12-30 (`845dd22`), as drawn, then with the living eye and cut fangs, then with a wide pupil and half-shut lids. 28 boxes more. The demon's own files are untouched.
 
 `add` makes both eyes as mirror images across x = 0. So give the head one real bone and hang the pieces on it upright; the tilt and the offset belong to that bone:
 

@@ -1,5 +1,5 @@
 ---
-description: "What the animals taught that serves an imagined boss, checked on Humbaba's drawing G, the binding rounded: look, moves, damage, cost"
+description: "What the animals taught that may serve an imagined boss: look, moves, damage, cost. A list to pick from"
 type: playbook
 status: draft
 updated: "2026-12-30"
@@ -8,77 +8,62 @@ tags: [building, mobs, looks, performance]
 
 # From animals to a boss
 
-For [Humbaba](../../playgrounds/T11-humbaba/tasks.md) and any creature that never lived. Looked at on G of 2026-12-30: his pick, F the binding, rounded. **These are checks and offers, not verdicts: his taste rules a boss.** Rules made for real animals (nothing the fossils deny, no spikes for show, one clean outline) do not bind it.
+For any creature that never lived. **A list to pick from, not a review of anybody's drawing.** The boss belongs to whoever draws it, and his taste rules. Rules made for real animals (nothing the fossils deny, no spikes for show, one clean outline) do not bind it.
 
-**Keep, it already works:** the wrung posture, eyes that read from afar, the great hands, tendons and ribs painted instead of built, the twitch, and what G brought: ball joints, bowels that close at their ends, hands dark towards the fingers.
+## The look, in the order that paid most on the animals
 
-## The look, in the order that pays most
+| Part | What worked |
+|---|---|
+| **Dark and light by areas** | what lies below or behind goes two tones darker, what stands out is lit. Paint only |
+| **Long soft shapes** (bowels, tails, cords) | one tone that runs along the whole length, rings uneven and fading, one wet light on top that crosses the joints. Paint only |
+| **Eye** | the [living eye](mob-eyes.md): needle when it finds you, wide in the strike |
+| **Teeth** | cut fangs, and a dark gum behind them so that the sky does not show through the mouth ([mouths](mob-mouths.md)) |
+| **Feet and fingers** | heel, tendon, toes that part; each finger with its own spread and curl ([bodies](mob-bodies.md)) |
 
-| Look at | On G | Offer |
-|---|---|---|
-| **Dark and light by areas** | bowels, brow and cheeks share one pink; only the eye sockets are dark | bowels under the brow, behind the jaw and in the ribs two tones darker, the ones on top lit. Paint only |
-| **Bowels** | a dark ring at every box: seen as links or bricks | one tone that runs along the whole bowel, rings uneven and fading, **one** wet light along the top that crosses the joints. Paint only |
-| **Eye** | a flat plate, a square pupil; seen from the side it is gone | [living eye](mob-eyes.md): needle when it finds you, wide in the strike. [Tried on G](../../../tools/remodel/pieces/README.md): eyes and fangs together, 28 boxes more |
-| **Teeth** | straight sticks with square ends; from three quarters the sky shows through the mouth | cut fangs, and a dark gum behind them to close the hole |
-| **Feet** | small slabs under a flat shin, beside enormous hands | heel, tendon, toes that part ([bodies](mob-bodies.md)) |
-| **Fingers** | parallel, like a glove | each its own spread and curl, one of them wrong |
+**Fierce or unsettling:** a slanting lid is fierce. A whole round eye that stares is uncanny. One at rest and the other in anger gives both.
 
-## Round without paying three for one
+## Round, and how many boxes it takes
 
-He wants it less boxy, at the level of the megafauna. The seven animals get there with **282 to 330 boxes**: their roundness is mostly paint. G builds it (three slabs for one limb) and stands at 771. Both ways work together:
+The seven megafauna look round with **282 to 330 boxes**, because most of it is paint. A limb of three slabs turned 60 degrees is truly round and costs three boxes for one. Both work together:
 
-- **Build it round where the outline shows it or the player stares:** eye rings, brow, jaw, horns, fingertips, knees and elbows.
-- **Paint it round everywhere else:** along a limb, light on the upper face, middle tone on the sides, dark below, the same across every box of that limb ([bodies](mob-bodies.md)). Thin bones and far bowels need one box, not three.
+- **Build it round where the outline shows it or the player stares:** head, horns, fingertips, knees and elbows.
+- **Paint it round everywhere else:** along a limb, light on the upper face, middle tone on the sides, dark below, the same across all its boxes.
 
-| G drawn at | Boxes | Outline shared with G, six blocks away |
-|---|---|---|
-| `fine` 1.5, as it is | 771 | 100 % |
-| 2 | 631 | 97 % |
-| **head at 1.5, the rest at 3** | **551** | **94 to 96 %** |
-| 3 | 471 | 93 % |
-| 5 | 355 | 86 %: the horn breaks, the eye gets covered |
+**Tried as a proof, not as a proposal**, with a copy of the Humbaba model of 2026-12-30 (`845dd22`): head as drawn and the rest at `fine` 3 gives 551 boxes instead of 771, with 94 to 96 % of the same outline at six blocks. It says that two finishes can live in one body.
 
 ![As drawn, head fine and body plain, all plain](../../../tools/remodel/pieces/pictures/two_finishes.webp)
 
-**Offer:** the row in bold, plus the fingers, which are what one misses in it. `build` takes one `fine` for the whole body today; it needs one for each part.
-
-**Fierce or unsettling:** the slanting lid of bowel makes it fierce. For the uncanny he asked for, let the lid lift at rest so that the whole round eye stares, and come down only in anger.
-
 ## The moves
 
-- **The twitch** comes at the same picture of every loop: after three it is a clock. Same twitch, uneven times, now and then two; and between twitches the head **holds still, looking at the player** ([motion](mob-motion.md)).
-- **The long arm** swings like an oar: forearm and hand in one line. Elbow first, wrist a little later, fingers open last.
+- **A twitch** at the same picture of every loop is a clock after three times. Uneven times, now and then two; between them the head **holds still, looking at the player** ([motion](mob-motion.md)).
+- **A long arm:** elbow first, wrist a little later, fingers open last.
 - **Grab and bites:** the *prong and hold* row of [mouths](mob-mouths.md): shut in 3 pictures, hold, shake that dies out.
-- **At export**, look for knees and elbows that flip. `rig.py` bends a limb from the hand back (`reach`), and that leaves two answers for a limb nearly straight.
-- Keep something for each phase: if the first one already shows the red throat, the white eyes and the raised arms, the next has nothing to add.
+- **At export**, look for knees and elbows that flip: a limb solved from the hand back has two answers when it is nearly straight.
+- Keep something for each phase: what the first one already shows, the next cannot add.
 
 ## Shadow baked into the paint
 
-It gives the body depth for free, and it stays where it was painted when an arm leaves. **Offer:** work it out in groups that move together (trunk with neck, head with jaw, each arm, each leg), and between groups paint only a soft dark at the joint. The test is the lunge, not the resting pose.
+It gives a body depth for free, and it stays where it was painted when a limb leaves. It helps to work it out in groups that move together (trunk with neck, head with jaw, each arm, each leg), with only a soft dark at the joint between them. The test is the widest move, not the resting pose.
 
-## Damage by parts and phases inside one another
+## Damage by parts, and phases
 
-- Count the boxes **with every hidden layer**. What a hidden bone costs in the game is not known here. At the finish of G, each phase kept inside the same body adds hundreds of boxes.
-- **Offer:** one body for each phase, changed under the lightning that is already there; inside a phase only pieces that show or hide (a strip of skin, a loose bowel, a bone below), some 40 boxes in all.
-- The bowels wound round arms and thighs are ready made for this: they come loose one by one and leave the bone bare.
+- Count the boxes **with every hidden layer**. What a hidden bone costs in the game is not known here.
+- One way: one body for each phase, changed under a flash; inside a phase only pieces that show or hide, some 40 boxes in all.
 
-## Cost, counted on G
+## Cost
 
-| | F | G | Aim |
-|---|---|---|---|
-| Boxes | 426 | 771 | about 550 for a boss that comes alone; 430 is the mark for the others |
-| Bones, nearly one a box today | 376 | 598 | **30 to 50 joints**, fingers and loose bowels included; the boxes go into them with their own turn |
-| Painted faces | 2,556 | 4,626 | about 3,000: in the resting pose 900 are never seen, from 26 sides. Look again in the lunge before dropping any |
-| Texels | 153,000 | 229,000 | fine: one sheet of 512 x 512, 1 MB, packed tight |
+A boss comes alone, so it may weigh more than a herd animal: how much more, only a phone says. The marks for animals and why are in [bodies](mob-bodies.md). In the order that costs the look least:
 
-These aims are ours, from [what the animals cost](mob-bodies.md), and no phone has measured them. **Bones first:** it takes nothing from the look. Then the boxes of thin limbs and bowels. Paint is cheap here.
+1. **Bones:** many boxes in one bone, each with its own turn. Joints only where something moves, 30 to 50 with fingers.
+2. **Boxes** of thin limbs and of what lies far or behind.
+3. **Faces no pose ever shows:** flat colour. Look in the widest move too before dropping one.
 
-**Before drawing phases 2 to 4 at this finish**, one phase exported and tried on a phone, as his task says.
+Paint is cheap here.
 
 ## Before calling a version done
 
 1. Small, black and still: can one tell what it is?
-2. Head from the front, the side and **below**: the player looks up at six blocks of height.
-3. Bright ground behind the mouth and between the ribs.
-4. The lunge, picture by picture: shadow, elbows, hand through the face.
-5. Exported and read back **on the first day**, one phase, before drawing the next.
+2. Head from the front, the side and **below**: the player looks up at a tall boss.
+3. Bright ground behind the mouth and any gap in the body.
+4. The widest move, picture by picture: shadow, elbows, hand through the face.
+5. One phase exported, read back and tried on a phone **before** drawing the next at the same finish.
