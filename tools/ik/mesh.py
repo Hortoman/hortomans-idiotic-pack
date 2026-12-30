@@ -136,13 +136,8 @@ def seen(quads, bones, views, sc=7.0, N=620):
     return best
 def shadow(quads, bones, size=60, step=1.0):
     """where the body stands between the sky and the ground"""
-    n = int(2 * size / step); g = np.zeros((n, n), np.float32)
-    for q in quads:
-        R, t = bones[q.bone]; o = R @ q.o + t; a, b = R @ q.eu, R @ q.ev
-        for u in (.2, .5, .8):
-            for v in (.2, .5, .8):
-                p = o + a * u + b * v; i, j = int((p[0] + size) / step), int((p[2] + size) / step)
-                if 0 <= i < n and 0 <= j < n: g[i, j] = max(g[i, j], 1.0 - min(.75, max(0, p[1]) / 60))
+    n = int(2 * size / step); g = np.zeros((n, n), np.float32); A = np.array([(q.o, q.eu, q.ev) for q in quads], float); names = {b: i for i, b in enumerate(bones)}; ix = np.array([names[q.bone] for q in quads]); R = np.array([bones[b][0] for b in names], float)[ix]; t = np.array([bones[b][1] for b in names], float)[ix]; A = np.einsum("nij,nkj->nki", R, A); A[:, 0] += t
+    p = np.concatenate([A[:, 0] + A[:, 1] * u + A[:, 2] * v for u in (.2, .5, .8) for v in (.2, .5, .8)]); i, j = ((p[:, 0] + size) / step).astype(int), ((p[:, 2] + size) / step).astype(int); k = (i >= 0) & (i < n) & (j >= 0) & (j < n); np.maximum.at(g, (i[k], j[k]), (1 - np.minimum(.75, np.maximum(0, p[k, 1]) / 60)).astype(np.float32))
     return gaussian_filter(g, 1.6 / step)
 def scene(quads, bones, yaw=142, pitch=8, sc=6, W=600, H=560, at=(0, 24, 0), floor=None, ss=2, sky=(92, 88, 90), more=(), fog=(58, 34)):
     """one picture. at: what the camera looks at; floor: f(x, z) -> colours of the ground, or None"""

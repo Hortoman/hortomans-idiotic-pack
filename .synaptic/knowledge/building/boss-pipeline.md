@@ -114,6 +114,8 @@ Turning stops 5 ticks before the blow. Health: 40 to 55 s of a diamond sword tha
 - Legs that run while the body stands: `slide.py`; the lab fails after 12 ticks.
 - Drawings call right (-x) what the game calls left, everywhere alike; it bites only where a drawing must agree with a turn.
 - A face turned by exactly 90 degrees round y lost its other two turns in the export, up to 2.6 units off; mended in `tools/ik/bedrock.py` (2026-12-30, Nyarlathotep). Humbaba's files are older: export again if a face of his looks wrong.
+- A tentacle of four bones bends like the leg of an insect; six look soft and cost fewer faces, one ring each (Nyarlathotep, 2026-12-30). A limb that is torn off and grows again: slide its last bones back into the one before.
+- Films were slow because of the floor and the shadow, not the body: work the floor out once (`sand_` in `moves.py`); the shadow in `mesh.py` is done in one go now.
 - Cloth in several ribbons parts where two bones meet: let each face lie a third over its neighbour, pull neighbours together, and drop scraps that hang on nothing (`king.py`, `stance.py`).
 - (x, y, z) and (x + 180, 180 - y, z + 180) are the same turn: take the nearer before subtracting. Yaw is never wrapped: `angle` of boss_brain.js.
 - Blend joint by joint, never finished places. **The preview must draw what the game shows:** both bodies in a change, items, no ghost of what is gone.

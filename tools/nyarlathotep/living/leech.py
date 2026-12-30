@@ -1,0 +1,71 @@
+"""What he sheds: a piece of the thing in his chest, as long as two blocks, that goes on by itself. It lies curled, it draws itself back like a spring, it trembles, and then all of it is where you were.
+A body is a line of points on the ground, tail first; the bones lie along it (lay). Moves as in moves.py: 30 pictures a second, travel forward (-z).
+    W = Leech(); LMOVES[name](W) -> (poses, info)          python3 leech.py: sheets in /tmp/leech; python3 leech.py game: files of the game, read back"""
+from king import *
+from flesh import curve; sys.path.insert(0, str(HERE))
+from scipy.interpolate import PchipInterpolator as Pc
+N, SEG = 7, 5.0
+class Leech:
+    def __init__(s, paint=True):
+        s.S = Skeleton(); s.B = Skin((-16, -4, -30), (16, 16, 30), .7); a = s.S.add; P = [V(0, 2.6, N * SEG / 2 - SEG * i) for i in range(N + 1)]; s.P = P
+        for i in range(N): a(f"w{i}", f"w{i-1}" if i else None, P[i], P[i + 1], (0, 1, 0))
+        h = P[-1]; [a("jaw" + n, f"w{N-1}", h + V(e * 1.3, 0, 1.6), h + V(e * 1.6, 0, -3.6), (0, 1, 0)) for e, n in ((-1, "R"), (1, "L"))]
+        go = s.B.loft; W = (1.2, 3.2, 4.4, 5.0, 5.2, 5.0, 4.8, 4.6); hot = lambda q: np.clip(1 - np.abs(q[..., 2] + 6) / 12, 0, 1) * .42
+        skin = lambda t=.36: hosepaint(t, 1.5, BEAST_, hot, 4.4, True)
+        for i in range(N):
+            d = P[i + 1] - P[i]; go(f"w{i}", [P[i] - d * .10, P[i] + d * .5, P[i + 1] + d * (.08 if i < N - 1 else -.1)], [W[i], (W[i] + W[i + 1]) / 2 + .3, W[i + 1]], skin(), [W[i] * .92, (W[i] + W[i + 1]) / 2 + .2, W[i + 1] * 1.05], 8, (0, 1, 0), (.6 if i else 0, 0), s0=i * SEG)
+            if 1 < i < N: [go(f"w{i}", [P[i] + V(e * W[i] * .40, -.6, 0), P[i] + V(e * (W[i] * .5 + 1.6), -.9, .8), P[i] + V(e * (W[i] * .5 + 2.6), -2.2, 1.8)], [1.3, .8, .1], biopaint(.56), None, 4, (0, 1, 0), solid=False) for e in (-1, 1)]      # stumps of ribs it took along
+        for k, z in enumerate((9, 3, -3, -9)): i = min(N - 1, int((P[0][2] - z) / SEG)); go(f"w{i}", [V(0, 4.4, z), V(.3, 7.0 - .4 * k, z + 1.8)], [1.6, .1], biopaint(.50), [2.2, .2], 4, (0, 0, 1), solid=False)                                                                                       # and a row of its spine
+        go(f"w{N-1}", [h + V(0, 0, 2.4), h + V(0, 0, .4)], [4.0, 2.6], pitch(.2), [4.4, 3.4], 6, (0, 1, 0), solid=False)
+        for e, n in ((-1, "R"), (1, "L")):                                                         # the mouth stands upright, so the jaws open sideways
+            b = "jaw" + n; go(b, [h + V(e * 1.3, 0, 2.2), h + V(e * 2.3, 0, -.6), h + V(e * 1.8, 0, -3.0), h + V(e * .6, 0, -4.8)], [2.0, 2.2, 1.7, .5], skin(.44), [4.4, 5.6, 5.0, 2.0], 7, (0, 1, 0), (.5, 0), solid=False)
+            B_ = V(e * 1.35, 0, -1.2); K = [h + V(e * 1.25, y, z) for y, z in ((-1.9, 1.2), (1.9, 1.2), (1.7, -3.8), (-1.7, -3.8))]; s.B.face(b, K, sum(K) / 4 + V(e, 0, 0), mat(lambda q: shade(hexs("2a0608", "7a1a14", "d0561c", "ffb050"), .75 - .8 * np.abs(q.u * 2 - 1) + .3 * (smooth(q.P, .8, 161) - .5)), 5, True), lambda u, v, e=e: NS(N=np.broadcast_to(V(-e, 0, 0), u.shape + (3,)).copy(), s=v, v=v, L=1., th=u, W=1., l=np.stack((u, v, u), -1), seed=0, end=False, u=u), 5)
+            for y, z, L in ((2.3, -.6, 1.6), (2.1, -2.4, 2.2), (1.2, -4.2, 1.9), (0, -4.7, 2.6), (-1.2, -4.2, 1.9), (-2.1, -2.4, 2.2), (-2.3, -.6, 1.6)): go(b, [h + V(e * 1.5, y, z), h + V(e * (1.3 - L), y * .92, z - .5)], [.9, .06], toothpaint(), .8, 3, (0, 1, 0), solid=False)
+        s.B.prune(); s.B.last = dust([(V(0, 3, 16), 12, 1.1), (V(0, 3, -17), 5, .6)]); (s.B.paint() and s.B.few(90)) if paint else None
+def lay(W, C, gape=0.0, roll=0.0, up=(0, 1, 0)):
+    """the bones on a line: as much of it as he is long, measured from the head back"""
+    Q = curve(C, 60)[::-1]; a = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]; at = lambda x: np.array([np.interp(x, a, Q[:, k]) for k in range(3)]) + (0 if x <= a[-1] else (Q[-1] - Q[-6]) / np.linalg.norm(Q[-1] - Q[-6]) * (x - a[-1])); X = [at(SEG * (N - i)) for i in range(N + 1)]; P = Pose(W.S); f = np.array(up, float); p = X[0]
+    for i in range(N):
+        d = unit(X[i + 1] - p); f = unit(np.array(up, float) * .5 + f * .5 - d * (d @ f) * .5); R = spin(d, roll * (i + 1) / N) @ frame(d, f) @ W.S[f"w{i}"]["F"].T; (P.root if i == 0 else lambda n, R, h: P.world(n, R))(f"w{i}", R, p); p = P.tail(f"w{i}")
+    P.turn("jawR", ry(gape)); P.turn("jawL", ry(-gape)); return P
+def play(W, n, C, gape=((0, 4),), roll=((0, 0),), loop=False, travel=None, shiver=None):
+    """C: [(picture, five or more points)]"""
+    k = lambda ks: Pc([a for a, _ in ks], np.array([b for _, b in ks], float), axis=0)(np.clip(np.arange(n), ks[0][0], ks[-1][0])) if len(ks) > 1 else np.repeat(np.array([ks[0][1]], float), n, 0); X, G, Ro = k(C), k(gape), k(roll); out = []
+    for i in range(n):
+        c = X[i].copy()
+        if shiver and shiver[0] <= i < shiver[1]: c[-3:, 0] += .7 * math.sin(i * 2.9); c[-2:, 1] += .4 * math.sin(i * 3.7)
+        c[:, 1] = np.maximum(c[:, 1], 2.3); out.append(lay(W, c, float(G[i]), float(Ro[i])))
+    return out, dict(loop=loop, travel=np.zeros(n) if travel is None else k(travel))
+LIE = ((5, 2.4, 17), (-6, 2.4, 13), (5, 2.5, 5), (-4, 2.5, -4), (0, 3.4, -13)); REAR = ((5, 2.4, 9), (-4, 2.4, 9), (-4, 2.5, 2), (1, 6, 1), (2, 14, 6), (0, 18, -1)); LIE6 = ((5, 2.4, 17), (-5, 2.4, 14), (4, 2.5, 7), (-3, 2.5, 0), (2, 2.6, -7), (0, 3.4, -14))
+def fall(W, n=62):
+    """torn off: it hits the floor, thrashes, and finds out which end is the head"""
+    F = lambda s, h=2.4: ((s * 9, h, 9), (s * 2, h + 1, 15), (-s * 8, h, 6), (-s * 3, h, -5), (s * 7, h + 1.5, -3), (s * 3, h + 3, -13)); return play(W, n, [(0, ((1, 5, 18), (0, 7, 12), (0, 8, 5), (0, 7, -2), (0, 5, -9), (0, 3, -16))), (6, F(1)), (12, F(-1.1)), (18, F(1.2)), (25, F(-1)), (33, F(.7)), (44, LIE6), (n - 1, LIE6)], gape=[(0, 10), (8, 46), (16, 10), (24, 40), (40, 6)], roll=[(0, 0), (8, 70), (16, -80), (25, 50), (40, 0)])
+def crawl(W, n=32):
+    """it does not glide, it hauls itself: the back rises, the head reaches, the tail is fetched"""
+    out = []
+    for i in range(n):
+        u = i / n; X = []
+        for j in range(9): s_ = j / 8; ph = 2 * math.pi * (u - s_ * .85); X.append((5.6 * math.sin(ph) * (1 - .65 * s_ ** 3), 2.4 + 3.4 * max(0, math.sin(2 * ph + 1)) * math.sin(math.pi * s_), 15 - 30 * s_ + 1.6 * math.cos(2 * math.pi * u)))
+        X[-1] = (X[-1][0], 4.6 + 1.2 * math.sin(2 * math.pi * u), X[-1][2]); out.append(lay(W, X, 7 + 6 * math.sin(2 * math.pi * u)))
+    return out, dict(loop=True, travel=np.arange(n) / n * 16.0)
+def spring(W, n=88, hold=0):
+    """gathers itself (0 to 20), draws the head back over its own coils and trembles (20 to 36: this is the warning), goes (37 to 45), lies there emptied (46 to 72: this is your turn)"""
+    h = hold; n += h; far = 82; fly = ((0, 7, 19), (0, 10, 12), (0, 12, 4), (0, 13, -4), (0, 12.5, -11), (0, 11, -18)); hit = ((1, 3, 18), (-1, 5, 12), (1, 4, 5), (0, 3, -2), (0, 2.5, -9), (0, 2.4, -16)); slack = ((5, 2.4, 16), (-3, 2.4, 13), (3, 2.4, 6), (-2, 2.4, -1), (3, 2.4, -7), (1, 2.3, -14)); deep = ((5, 2.4, 9), (-4, 2.4, 9), (-4, 2.6, 3), (0, 7, 4), (3, 13, 11), (0, 15, 4))
+    P, x = play(W, n, [(0, LIE6), (18, REAR), (33 + h, REAR), (37 + h, deep), (40 + h, ((3, 5, 17), (-2, 8, 12), (1, 11, 5), (0, 13, -3), (0, 14, -10), (0, 13, -17))), (43 + h, fly), (48 + h, hit), (55 + h, slack), (72 + h, slack), (n - 1, LIE6)], gape=[(0, 6), (16, 8), (30 + h, 30), (37 + h, 14), (41 + h, 58), (46 + h, 58), (48 + h, 0), (72 + h, 3), (n - 1, 6)], travel=[(0, 0), (37 + h, 0), (39 + h, 8), (47 + h, far), (52 + h, far + 6), (n - 1, far + 6)], shiver=(20, 37 + h)); x.update(tell=(14, 37 + h), hits=[(40 + h, 48 + h, "head")], open=(50 + h, 74 + h)); return P, x
+def twice(W):
+    """from the second body on: the same spring, but it holds the tremble longer, and you will have rolled"""
+    return spring(W, hold=11)
+def wither(W, n=54):
+    """dies as worms do: it knots itself, and then the knot lets go"""
+    K = ((2, 2.4, 5), (7, 3, 1), (2, 5, -5), (-5, 4, -3), (-4, 6, 4), (2, 7, 3)); return play(W, n, [(0, LIE6), (5, ((8, 3, 12), (-6, 8, 9), (3, 12, 2), (-3, 10, -4), (4, 8, -8), (0, 14, -9))), (15, K), (32, K), (44, ((4, 2.3, 9), (7, 2.3, 3), (3, 2.3, -4), (-4, 2.3, -3), (-5, 2.4, 4), (1, 2.4, 5))), (n - 1, ((4, 2.3, 9), (7, 2.3, 3), (3, 2.3, -4), (-4, 2.3, -3), (-5, 2.4, 4), (1, 2.4, 5)))], gape=[(0, 10), (5, 60), (15, 20), (36, 4)], roll=[(0, 0), (15, 60), (44, 110)])
+LMOVES = dict(fall=fall, crawl=crawl, spring=spring, late=twice, wither=wither)
+if __name__ == "__main__":
+    from PIL import Image; from moves import sand_, shifted
+    W = Leech(); print("faces", len(W.B.quads), "bones", len(W.S.b)); G = sand_(); out = Path("/tmp/leech"); out.mkdir(exist_ok=True)
+    if sys.argv[1:] == ["game"]:
+        import bedrock, json; mv, info = {}, {}
+        for k, f in LMOVES.items(): P, x = f(W); mv[k] = (P, len(P) / 30 if x["loop"] else (len(P) - 1) / 30, x["loop"]); info[k] = {a: (np.round(b, 2).tolist() if isinstance(b, np.ndarray) else b) for a, b in x.items()}
+        D = HERE / "models" / "game" / "leech"; print("sheet", bedrock.write(D, "nyarlathotep_leech", W.S, W.B, mv), "furthest corner", bedrock.check(D, "nyarlathotep_leech", W.S, W.B, mv)); (D / "nyarlathotep_leech.moves.json").write_text(json.dumps(info, separators=(",", ":"))); sys.exit()
+    for k, f in LMOVES.items():
+        P, x = f(W); T = x["travel"]; idx = np.linspace(0, len(P) - 1, 12 if not x["loop"] else 6).round().astype(int); ims = [scene(W.B.quads, shifted(P[i], -T[i] * (not x["loop"])), 125, 14, 5.2, 420, 260, (0, 8, -26 if not x["loop"] else 0), G, 2, (74, 62, 62)) for i in idx]; Image.fromarray(np.concatenate([np.concatenate(ims[a:a + 6], 1) for a in range(0, len(ims), 6)], 0)).save(out / f"{k}.png")
+    P = Pose(W.S); P.root("w0", np.eye(3), W.S["w0"]["head"]); P.turn("jawR", ry(24)); P.turn("jawL", ry(-24)); T = P.bones(); Image.fromarray(np.concatenate([scene(W.B.quads, T, y, p, sc, 560, 420, at, G if p > 0 else None, 2, (104, 98, 100)) for y, p, sc, at in ((180, 4, 26, (0, 4, -14)), (142, 14, 15, (0, 3, -6)), (92, 6, 12, (0, 4, 0)))], 1)).save(out / "body.png")
