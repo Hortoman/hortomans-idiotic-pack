@@ -98,3 +98,5 @@
 **Not built, only noted:** the summon of the Demiurge; the new look of the sword.
 
 **How to look at it without the game:** a test run writes a fight tick by tick, `tools/humbaba/living/replay.py` draws it from the game files. It found what numbers did not: body 3 repeating one move seventeen times, a player under him flung out to the blade, walking through his own post.
+
+**Open question for him (2026-12-30):** the Boogie Bomb (2.86) would also hit Humbaba; he would turn and hop while his own script moves him, in the middle of a blow. My advice: he does not dance, except in the last body when he is out of breath, once, as a joke with an opening in it. Until he answers it must at least be kept off him before a release (`NEVER` in `boogie.js`).
