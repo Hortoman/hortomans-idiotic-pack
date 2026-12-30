@@ -34,6 +34,11 @@
       }
     },
     "components": {
+      "minecraft:offspring": {
+        "offspring_pairs": {
+          "qol:elasmosaur": "qol:elasmosaur"
+        }
+      },
       "minecraft:type_family": {
         "family": [
           "qol_elasmosaur",
@@ -271,8 +276,7 @@
             "minecraft:salmon"
           ],
           "breeds_with": {
-            "mate_type": "qol:elasmosaur",
-            "baby_type": "qol:elasmosaur"
+            "qol:elasmosaur": {}
           }
         },
         "minecraft:behavior.breed": {

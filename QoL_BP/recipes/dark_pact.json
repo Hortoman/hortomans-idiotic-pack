@@ -4,6 +4,7 @@
     "description": {
       "identifier": "qol:dark_pact"
     },
+    "unlock": { "context": "AlwaysUnlocked" },
     "tags": [
       "crafting_table"
     ],

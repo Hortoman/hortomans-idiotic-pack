@@ -34,6 +34,11 @@
       }
     },
     "components": {
+      "minecraft:offspring": {
+        "offspring_pairs": {
+          "qol:mosasaur": "qol:mosasaur"
+        }
+      },
       "minecraft:type_family": {
         "family": [
           "qol_mosasaur",
@@ -281,8 +286,7 @@
             "minecraft:salmon"
           ],
           "breeds_with": {
-            "mate_type": "qol:mosasaur",
-            "baby_type": "qol:mosasaur"
+            "qol:mosasaur": {}
           }
         },
         "minecraft:behavior.breed": {

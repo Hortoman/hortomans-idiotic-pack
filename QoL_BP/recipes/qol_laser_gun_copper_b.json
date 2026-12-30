@@ -25,10 +25,8 @@
     "result": {
       "item": "qol:laser_gun_copper"
     },
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ]
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
   }
 }

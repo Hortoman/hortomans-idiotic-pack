@@ -19,6 +19,11 @@
       }
     },
     "components": {
+      "minecraft:offspring": {
+        "offspring_pairs": {
+          "qol:mixopterus": "qol:mixopterus"
+        }
+      },
       "minecraft:type_family": {
         "family": [
           "qol_mixopterus",
@@ -181,8 +186,7 @@
             "minecraft:salmon"
           ],
           "breeds_with": {
-            "mate_type": "qol:mixopterus",
-            "baby_type": "qol:mixopterus"
+            "qol:mixopterus": {}
           }
         },
         "minecraft:behavior.breed": {

@@ -34,6 +34,11 @@
       }
     },
     "components": {
+      "minecraft:offspring": {
+        "offspring_pairs": {
+          "qol:hatzegopteryx": "qol:hatzegopteryx"
+        }
+      },
       "minecraft:type_family": {
         "family": [
           "qol_hatzegopteryx",
@@ -82,7 +87,7 @@
       "minecraft:damage_sensor": {
         "triggers": {
           "cause": "fall",
-          "deals_damage": false
+          "deals_damage": "no"
         }
       },
       "minecraft:behavior.float": {
@@ -281,8 +286,7 @@
             "minecraft:rabbit"
           ],
           "breeds_with": {
-            "mate_type": "qol:hatzegopteryx",
-            "baby_type": "qol:hatzegopteryx"
+            "qol:hatzegopteryx": {}
           }
         },
         "minecraft:behavior.breed": {

@@ -10,10 +10,8 @@
     ],
     "input": "qol:red_terracotta_iron_ore",
     "output": "minecraft:iron_ingot",
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ]
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
   }
 }

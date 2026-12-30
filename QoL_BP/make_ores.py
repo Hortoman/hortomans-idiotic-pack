@@ -7,7 +7,7 @@ def wj(p, d): os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(d, open(
 def rj(p): return json.load(open(p))
 def png(p, im): os.makedirs(os.path.dirname(p), exist_ok=True); im.save(p)
 def recipe3(name, body):
-    for suffix, fv, extra in (("", "1.21.60", {"unlock": [{"context": "AlwaysUnlocked"}]}), ("_b", "1.20.10", {"unlock": [{"context": "AlwaysUnlocked"}]}), ("_c", "1.12", {"priority": 0})):
+    for suffix, fv, extra in (("", "1.21.60", {"unlock": {"context": "AlwaysUnlocked"}}), ("_b", "1.20.10", {"unlock": {"context": "AlwaysUnlocked"}}), ("_c", "1.12", {"priority": 0})):
         wj(f"{H}/recipes/qol_{name}{suffix}.json", {"format_version": fv, "minecraft:recipe_furnace": {"description": {"identifier": f"qol:qol_{name}{suffix}"}, "tags": ["furnace", "blast_furnace"], **body, **extra}})
 # 2.20.0 (owner): ONE ore per colour: red = iron, cream (white terracotta) = gold, dark (brown) = redstone, plain = coltan. Vanilla-style flecks, drawn here (not Mojang's files).
 CLAY = {"plain": ((152, 94, 68), "#98503c"), "red": ((143, 61, 47), "#8f3d2f"), "white": ((210, 178, 161), "#d2b2a1"), "brown": ((77, 51, 36), "#4d3324")}

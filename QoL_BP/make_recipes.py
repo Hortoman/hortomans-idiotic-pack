@@ -9,7 +9,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); D = os.path.join(HERE, "recip
 def variants(a):
     body = a["minecraft:recipe_shapeless"]
     out = {}
-    for suffix, fv, extra in (("b", "1.20.10", {"unlock": [{"context": "AlwaysUnlocked"}]}), ("c", "1.12", {"priority": 0})):
+    for suffix, fv, extra in (("b", "1.20.10", {"unlock": {"context": "AlwaysUnlocked"}}), ("c", "1.12", {"priority": 0})):
         b = json.loads(json.dumps(body)); b["description"]["identifier"] += "_" + suffix; b.update(extra)
         out[suffix] = {"format_version": fv, "minecraft:recipe_shapeless": b}
     return out
