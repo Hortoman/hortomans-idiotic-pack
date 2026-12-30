@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "qol:qol_laser_rifle_iron"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "MMM",
+      "TRT",
+      "M  "
+    ],
+    "key": {
+      "M": {
+        "item": "minecraft:iron_ingot"
+      },
+      "R": {
+        "item": "minecraft:redstone"
+      },
+      "T": {
+        "item": "qol:tantalum"
+      }
+    },
+    "result": {
+      "item": "qol:laser_rifle_iron"
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

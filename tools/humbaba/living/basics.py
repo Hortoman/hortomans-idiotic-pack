@@ -11,12 +11,13 @@ def beast(M, n, body, chest, head, jaw, R, L, fR=None, fL=None, **k):
     fd = {**({"feetR": fR} if fR else {}), **({"feetL": fL} if fL else {})}
     return Act(M, n, body=w(b0, body), chest=w(c0, chest), head=w((4, 0, -8), head), jaw=w(5, jaw), R=arm(R, r0, pr, "rest"), L=arm(L, l0, pl, "claw"), **fd, **k)
 ST = dict(R=(-12, 9), L=(8, -1))
-def swat(M, n=46):
-    """the short one: the left hand comes up across his face, a breath, and out it goes, flat, at a man's head"""
-    A = beast(M, n, [(9, (3, 9, 9, -4, -20, -4)), (12, (3, 8.5, 9, -5, -23, -4)), (17, (-3, 6, 3, -22, 16, 5)), (24, (-4, 6, 3, -21, 24, 6)), (34, (-1, 9, 5, -13, 6, 2))], [(10, (0, -22, -5)), (13, (0, -24, -5)), (18, (-10, 18, 4)), (25, (-9, 24, 5))], [(10, (6, 4, 6)), (18, (2, -2, -16)), (28, (4, -6, -14))], [(10, 2), (17, 26), (28, 10)],
-        dict(swing=[(10, (46, -50, .86)), (18, (70, -40, .88)), (28, (54, -48, .86))]), dict(swing=[(8, (-20, -6, .60)), (12, (-34, 0, .58)), (15, (10, -20, .92)), (17, (46, -28, 1.02)), (20, (84, -20, .96)), (27, (92, -24, .86))], palm=[(11, (.2, -.2, 1)), (17, (.4, -.1, -1)), (24, (.3, -.2, -1))], flex=[(11, 34), (17, -14), (25, -20)], fingers=[(11, "hook"), (16, "splay"), (24, "claw")]),
-        fL=[(0, 11, ST["L"], -14, 0), (17, 30, (12, -9), -4, 5), (39, 999, ST["L"], -14, 3)], sharp=[(16, 4, .8)], thud=[(18, .5)])
-    F = A.run(); f = min(range(14, 21), key=lambda i: abs(hand_at(M, F[i], "L")[0] - 8)); return done(M, F, "swat", (3, 13), [hit(M, F, f, "L", (5, 2, 2.5), 4)], plants=dict(R=A.k["feetR"], L=A.k["feetL"]), links=[26])
+def swat(M, n=52):
+    """the short one, but all of him: the left hand comes up across his face while he sits back on the right leg; then he throws himself onto the left one and the hand is only the end of that. It misses or it does not: he goes on with it, and the long arm drags behind"""
+    go = -8.0; T = np.array([go * mj(i, 11, 20) for i in range(n)])
+    A = beast(M, n, [(9, (-5, 8.4, 11, -5, -25, -7)), (12, (-5.6, 7.4, 11.6, -6, -30, -8)), (17, (3, 4.6, 1, -26, 14, 7)), (22, (6, 3.8, 0, -28, 30, 11)), (27, (6.6, 4.4, .5, -27, 36, 12)), (37, (2.4, 8, 4, -16, 14, 4))], [(10, (-2, -26, -6)), (13, (-3, -31, -7)), (18, (-13, 14, 5)), (24, (-12, 30, 8)), (29, (-10, 32, 8))], [(10, (8, 10, 8)), (18, (4, -6, -18)), (27, (8, -20, -6)), (38, (6, -4, -14))], [(10, 2), (17, 32), (28, 14)],
+        dict(swing=[(10, (30, -54, .84)), (17, (58, -44, .90)), (23, (96, -40, .92)), (30, (108, -44, .90)), (40, (62, -56, .88))], flex=[(24, -16)], fingers=[(20, "limp"), (38, "claw")]), dict(swing=[(8, (-20, -6, .60)), (12, (-40, 2, .58)), (15, (4, -18, .92)), (17, (46, -28, 1.03)), (20, (90, -20, 1.0)), (24, (112, -18, .94)), (30, (110, -30, .86))], palm=[(11, (.2, -.2, 1)), (17, (.4, -.1, -1)), (24, (.3, -.2, -1))], flex=[(11, 34), (17, -14), (25, -24)], fingers=[(11, "hook"), (16, "splay"), (30, "claw")]),
+        fR=[(0, 15, ST["R"], 16, 0), (26, 999, (ST["R"][0], ST["R"][1] + go), 16, 5)], fL=[(0, 10, ST["L"], -14, 0), (17, 36, (15, -11 + go), -8, 7), (47, 999, (ST["L"][0], ST["L"][1] + go), -14, 4)], sharp=[(16, 4, .85)], thud=[(18, 1.0)])
+    A.shift = T; F = A.run(); f = min(range(14, 21), key=lambda i: abs(hand_at(M, F[i], "L")[0] - 8)); return done(M, F, "swat", (3, 13), [hit(M, F, f, "L", (5, 2, 2.5), 4)], travel=T, plants=dict(R=A.k["feetR"], L=A.k["feetL"]), links=[31])
 def hooks(M, n=104):
     """right, left, and then he waits. The third one comes over the top when the hand has already said it would not"""
     A = beast(M, n, [(12, (-4, 10, 10, -4, 26, 5)), (20, (3, 5, 3, -27, -20, -5)), (30, (4, 6, 5, -22, -28, -6)), (38, (-3, 5, 2, -28, 20, 5)), (46, (-3, 8, 6, -16, 24, 5)), (56, (0, 12, 9, 6, 4, 0)), (64, (0, 12.6, 9.6, 9, 3, 0)), (70, (0, 2.5, 1, -38, 0, 0)), (82, (0, 4, 3, -32, 0, 0))], [(13, (0, 22, 6)), (21, (-12, -20, -5)), (31, (-8, -26, -5)), (39, (-13, 20, 5)), (47, (-6, 22, 4)), (58, (10, 4, -4)), (65, (13, 4, -5)), (71, (-19, 0, 2)), (84, (-13, 0, 2))],
@@ -31,18 +32,20 @@ def backhand(M, n=62):
         dict(swing=[(12, (-16, -36, .74)), (18, (-28, -32, .70)), (22, (50, -26, .96)), (25, (104, -36, 1.02)), (28, (146, -42, 1.0)), (34, (176, -44, .96)), (46, (92, -48, .86))], palm=[(16, (.5, 0, .9)), (25, (-.2, -.1, 1)), (34, (0, -.4, 1))], flex=[(17, 30), (25, -20), (34, -26)], fingers=[(16, "hook"), (24, "splay"), (36, "claw")]), dict(swing=[(14, (60, -36, .8)), (26, (20, -40, .7)), (40, (30, -48, .76))]),
         fR=[(0, 16, ST["R"], 16, 0), (25, 46, (-17, 17), 58, 5), (56, 999, ST["R"], 16, 4)], fL=[(0, 26, ST["L"], -14, 0), (34, 42, (9, 5), 20, 4), (51, 999, ST["L"], -14, 4)], sharp=[(24, 5, .85)], thud=[(27, .8)], look=[(0, (0, 16, -66)), (10, (-40, 10, 40)), (34, (-44, 8, 44)), (50, (0, 16, -66)), (n - 1, (0, 16, -66))])
     F = A.run(); f = max(range(22, 34), key=lambda i: float(hand_at(M, F[i], "R")[2])); return done(M, F, "backhand", (4, 20), [hit(M, F, f, "R", (6, 2, 5), 7)], plants=dict(R=A.k["feetR"], L=A.k["feetL"]), behind=True)
-def kick(M, n=50):
-    """a mule's answer: down on both hands, and the left foot goes out behind him"""
-    fold = lambda q: flat(M, q, V(-13 if q == "R" else 13, 0, -27), 8 if q == "R" else -8, .25)
-    A = beast(M, n, [(10, (-1, 0, -2, -36, 0, 0)), (15, (-2, -1, -3, -38, 0, 0)), (20, (-3, 5, -7, -48, 0, 4)), (25, (-3, 5, -6, -46, 0, 4)), (36, (0, 3, 3, -26, 0, 0))], [(12, (-10, 0, 0)), (20, (-4, 0, 0)), (38, (-8, 0, 0))], [(9, (0, -40, 0)), (16, (0, -46, 0)), (24, (10, 0, -10)), (38, (6, 0, -20))], [(16, 4), (20, 30), (34, 8)],
-        dict(swing=[(12, (20, -56, .9)), (34, (22, -58, .88))], hold=[(11, 30, 8, 12, lambda i: fold("R"))], fingers=[(10, "splay"), (32, "claw")]), dict(swing=[(12, (24, -52, .9)), (34, (28, -54, .84))], hold=[(11, 30, 8, 12, lambda i: fold("L"))], fingers=[(10, "splay"), (32, "claw")]), fR=[(0, 999, ST["R"], 16, 0)], fL=[(0, 11, ST["L"], -14, 0), (36, 999, ST["L"], -14, 6)], sharp=[(20, 4, .8)], thud=[(21, .7), (37, .9)])
+def kick(M, n=60):
+    """a mule's answer: he drops on both hands, the rump goes up over them, the knee comes to the belly, and the whole leg goes off behind him. It throws him forward onto his hands, and he has to find that leg again"""
+    fold = lambda q: flat(M, q, V(-13 if q == "R" else 13, 0, -29), 8 if q == "R" else -8, .25)
+    A = beast(M, n, [(8, (-2, -1.5, -1, -34, 0, 0)), (13, (-4, 7, -3, -52, -5, 4)), (17, (-4.6, 9, -3, -56, -7, 5)), (21, (-5, 14, -8, -70, 5, 10)), (26, (-5, 12.6, -9, -67, 6, 11)), (32, (-3, 3, -7, -50, 2, 5)), (37, (-2, 1, -4, -40, 0, 0)), (46, (0, 5, 3, -24, 0, 0))], [(12, (-8, 0, 0)), (17, (-16, 0, 0)), (21, (6, 0, 0)), (32, (-14, 0, 3)), (44, (-8, 0, 0))], [(7, (0, -44, 0)), (16, (4, -52, 0)), (22, (24, -10, -12)), (32, (-14, 4, 10)), (44, (6, 0, -20))], [(16, 3), (20, 36), (34, 10)],
+        dict(swing=[(10, (20, -56, .9)), (42, (22, -58, .88))], hold=[(9, 38, 7, 10, lambda i: fold("R"))], fingers=[(8, "splay"), (40, "claw")]), dict(swing=[(10, (24, -52, .9)), (42, (28, -54, .84))], hold=[(9, 38, 7, 10, lambda i: fold("L"))], fingers=[(8, "splay"), (40, "claw")]), fR=[(0, 999, ST["R"], 16, 0)], fL=[(0, 10, ST["L"], -14, 0), (41, 999, ST["L"], -14, 6)], sharp=[(20, 4, .85)], thud=[(9, .6), (21, 1.0), (33, 1.0)])
     old = A.feet
     def feet(P, i):
         old(P, i)
-        if 11 < i < 37:
-            u = mj(i, 11, 19) * (1 - mj(i, 27, 37)); out_ = mj(i, 15, 23) * (1 - mj(i, 23, 33)); s = P.seat("thighL"); p = V(8, 1.9, -1) * (1 - u) + (s + V(3, -14 - 4 * (1 - out_), -6 + 36 * out_)) * u; M.leg(P, "L", (p[0], max(1.9, p[1]), p[2]), 30 * u - 70 * out_, -10, -20 + 40 * out_)
-    A.feet = feet; A.k["carried"] = [[(-12, 7, 1.0), (-13, -27, .8 * mj(i, 5, 11) * (1 - mj(i, 28, 34))), (13, -27, .8 * mj(i, 5, 11) * (1 - mj(i, 28, 34))), (8, -3, 1 - mj(i, 10, 14) + mj(i, 34, 38))] for i in range(n)]
-    F = A.run(); toe = lambda P: P.at("footL", M.S["footL"]["head"] + (0, -1.4, -5.0)); f = max(range(16, 27), key=lambda i: float(toe(F[i])[2])); return done(M, F, "kick", (3, 16), [hit(M, F, f, "footL", (2, 2, 2.5), 6, at=toe(F[f]))], behind=True)
+        if 10 < i < 42:
+            u = mj(i, 10, 16) * (1 - mj(i, 32, 42)); out_ = mj(i, 17, 22) * (1 - mj(i, 26, 35)); s = P.seat("thighL"); hock = P.at("metaL", M.S["metaL"]["head"]); toe_ = P.at("footL", M.S["footL"]["head"])          # from where the standing leg is, to the belly, and out: the knee looks forward, then down, never through the leg itself
+            P.limb(("thighL", "shinL"), hock * (1 - u) + (s + V(2.5, -9 - 5 * out_, -9 + 27 * out_)) * u, unit(V(.15, 0, -1) * (1 - out_ * u) + V(.1, -1, -.1) * out_ * u)); P.aim("metaL", unit(unit(toe_ - hock) * (1 - u) + unit(V(0, -1 + .65 * out_, .25 + 1.0 * out_)) * u), V(0, 0, -1) if out_ * u < .02 else unit(V(0, -out_ * u, -1 + out_ * u)))
+            P.world("footL", ry(14) @ rx(-(58 * u + 34 * out_ * u)))
+    A.feet = feet; A.k["carried"] = [[(-12, 7, 1.0), (-13, -29, .9 * mj(i, 4, 9) * (1 - mj(i, 36, 42))), (13, -29, .9 * mj(i, 4, 9) * (1 - mj(i, 36, 42))), (8, -3, 1 - mj(i, 9, 13) + mj(i, 39, 44))] for i in range(n)]
+    F = A.run(); toe = lambda P: P.at("footL", M.S["footL"]["head"] + (0, -1.4, -5.0)); f = max(range(16, 27), key=lambda i: float(toe(F[i])[2])); return done(M, F, "kick", (3, 17), [hit(M, F, f, "footL", (2, 2, 2.5), 6, at=toe(F[f]))], behind=True)
 # ---- 3: the shadow does it with him
 def shade_act(M, n, body, chest, head, jaw, R, jerks, **k):
     hm, r0, _, b0, c0 = ends_(M); e = n - 1; bl = hm["R"]["blade"][0][1]; w = lambda v, q: [(0, v)] + list(q) + [(e, v)]; A = Act(M, n, soft=1.9, body=w(b0, body), chest=w(c0, chest), head=w((-14, -8, -16), head), jaw=w(14, jaw), breath=.7, look=(0, 14, -80), R=dict(swing=w(r0, R["swing"]), blade=w(bl, R["blade"])), sharp=[(j + 1, 4, .7) for j in jerks], **k); A.feet = dangling(M, n, jerks); return A

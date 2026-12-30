@@ -4,7 +4,9 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
-| T45 | [ ] | `(him)` Boogie bomb: built, 2.86.0, 82 mobs dance; waits for his test (T3.107) | [tasks](../playgrounds/T45-boogie-bomb/tasks.md) | — | [tool](../../tools/dance/README.md) | 2026-12-30 |
+| T47 | [ ] | `(him)` The sword with the eye, breaking in three stages into Humbaba's Cursed Chainsword; four questions asked before building | [chainsword](../knowledge/game/chainsword.md#the-eye-in-the-sword-t47) | him, 2026-12-30 | [fight](../playgrounds/T11-humbaba/fight.md) | 2026-12-30 |
+| T46 | [ ] | `(him)` Assault rifle with its cat, better shooting, new models in the hand, all icons: built, 2.87.0; waits for his test (T3.109) | inline | P3 | [guns](../knowledge/game/guns.md) | 2026-12-30 |
+| T45 | [ ] | `(him)` Boogie bomb: built, 2.86.0, 85 mobs dance; waits for his test (T3.107) | [tasks](../playgrounds/T45-boogie-bomb/tasks.md) | — | [tool](../../tools/dance/README.md) | 2026-12-30 |
 | T43 | [ ] | `(him)` Stand still and the land is made faster: built, 2.83.0; waits for his test | [tasks](../playgrounds/T43-stand-still/tasks.md) | — | [performance](../knowledge/building/performance.md) | 2026-12-30 |
 | T42 | [ ] | `(him)` Mars, better land: underworld and tubes (2.79.0), landforms and towns (2.80.0) built; waits for his test | [tasks](../playgrounds/T42-mars-land/tasks.md) | — | [mars](../knowledge/game/mars.md) | 2026-12-30 |
 | T41 | [ ] | `(him)` The hell under the martian temple: built, 2.77.0; waits for his test | [tasks](../playgrounds/T41-hell/tasks.md) | — | [mars](../knowledge/game/mars.md) | 2026-12-30 |
@@ -48,7 +50,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T26 | [ ] | `(him)` Mount whistle built in 2.49.0, waits for his test | playgrounds/T26-whistle/tasks.md | P24 | | 2026-12-28 |
 | T27 | [ ] | `(him)` Tome (field guide) built in 2.50.0, waits for his test | playgrounds/T27-field-guide/tasks.md | P25 | | 2026-12-28 |
 | T28 | [ ] | `(him)` Audit of Babel and zoo: leftovers removed, double build fixed (2.50.2), waits for his test | inline | — | [babel](../knowledge/game/babel.md) | 2026-12-28 |
-| T11 | [ ] | `(him)` Humbaba, the boss on top of Babel: **the whole fight is built, polished six times (strings and two gaits for every body, weight, planted feet, his own filmed throw), mock-tested and HELD** on the branch `hold/humbaba-fight`. The way to make the next boss is in the [boss pipeline](../knowledge/building/boss-pipeline.md). No new version until he says so. Next: he looks at the sixth preview (body 4's redrawn attacks); he says himself when to release, do not ask | playgrounds/T11-humbaba/fight.md | — | | 2026-12-30 |
+| T11 | [ ] | `(him)` Humbaba, the boss on top of Babel: **the whole fight is built, polished seven times (strings and two gaits for every body, weight, planted feet, his own filmed throw), mock-tested and HELD** on the branch `hold/humbaba-fight`. The way to make the next boss is in the [boss pipeline](../knowledge/building/boss-pipeline.md). No new version until he says so. Next: he looks at the seventh preview (body 1's older attacks, and he dances); he says himself when to release, do not ask | playgrounds/T11-humbaba/fight.md | — | | 2026-12-30 |
 
 **Current batch:** 2.40.0 pushed (the zoo, waiting for his test). Testing on hold, he will say when (2026-12-28). Mars terrain and red forests done (2.44.0); parked by him (2026-12-28). Zoo hold lifted by his racetrack and arena order (2026-12-29). Harpooner and Sailrunner removed in 2.47.0; ants finished in 2.48.0 (T9), waiting for his test.
 

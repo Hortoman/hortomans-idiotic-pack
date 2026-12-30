@@ -111,3 +111,4 @@ L = [l for l in L if not l.startswith(("item.qol:foreskin_painting", "item.qol:f
 L += ["item.qol:foreskin_painting=Foreskin Painting", "item.totem.name=Foreskin Necklace", "entity.qol:foreskin_painting.name=Foreskin Painting"]
 open(lp, "w").write("\n".join(L) + "\n")
 print("painting sizes px", sizes)
+__import__("subprocess").run([__import__("sys").executable, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "make_icons.py")], check=True)   # 2.87.0: every icon is drawn there

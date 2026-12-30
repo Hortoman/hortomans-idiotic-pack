@@ -11,7 +11,7 @@ const json = (f) => JSON.parse(fs.readFileSync(`${process.env.QOL_BP}/${f}`, "ut
 
 const booms = [], beams0 = [], hurt = [], slots = Array(9).fill(undefined);
 let wall, inRay = [];
-const mob = (id, fam, distance) => ({ distance, entity: { id, typeId: id, getComponent: (c) => (c === "minecraft:health" ? (fam === "item" ? undefined : {}) : { hasTypeFamily: (f) => f === fam }), applyDamage: (n, o) => hurt.push([id, n, o]) } });
+const mob = (id, fam, distance) => ({ distance, entity: { id, typeId: id, getComponent: (c) => (c === "minecraft:health" ? (fam === "item" ? undefined : {}) : c !== "minecraft:type_family" ? undefined : { hasTypeFamily: (f) => f === fam }), applyDamage: (n, o) => hurt.push([id, n, o]) } });
 const dim = { id: "minecraft:overworld", runCommand() {}, getBlock: () => undefined, getEntities: () => [], createExplosion: (at, r, o) => booms.push([r, o]),
   getBlockFromRay: () => wall, getEntitiesFromRay: () => inRay,
   spawnEntity: (id, at) => { const e = { typeId: id, at, props: {}, gone: false, setRotation() {}, setProperty: (k, v) => { e.props[k] = v; }, remove: () => { e.gone = true; } }; beams0.push(e); return e; } };

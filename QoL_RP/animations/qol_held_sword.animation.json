@@ -1,0 +1,30 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.qol_held_sword.first": {
+      "loop": true,
+      "bones": {
+        "tilt": {
+          "rotation": [
+            -52,
+            -12,
+            0
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.qol_held_sword.third": {
+      "loop": true,
+      "bones": {
+        "tilt": {
+          "rotation": [
+            -38,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

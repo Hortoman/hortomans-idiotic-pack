@@ -35,6 +35,31 @@
           ]
         }
       }
+    },
+    "animation.qol_laser_gun.shot": {
+      "loop": true,
+      "bones": {
+        "kick": {
+          "position": [
+            0,
+            "v.k * v.push * 0.15",
+            "v.k * v.push"
+          ],
+          "rotation": [
+            "-v.k * v.climb + v.rest * 14",
+            0,
+            "v.rest * 6"
+          ]
+        },
+        "flash": {
+          "scale": "v.k > 0.55 ? 1 : 0",
+          "rotation": [
+            0,
+            0,
+            "v.shot * 70"
+          ]
+        }
+      }
     }
   }
 }

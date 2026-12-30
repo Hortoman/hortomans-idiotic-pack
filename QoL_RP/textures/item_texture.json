@@ -86,9 +86,6 @@
     "qol_tantalum_nugget": {
       "textures": "textures/items/qol_tantalum_nugget"
     },
-    "qol_laser_blaster": {
-      "textures": "textures/items/qol_laser_gun_iron"
-    },
     "qol_ant_egg": {
       "textures": "textures/items/qol_ant_egg"
     },
@@ -112,6 +109,27 @@
     },
     "qol_portable_radio": {
       "textures": "textures/items/qol_portable_radio"
+    },
+    "qol_laser_rifle_iron": {
+      "textures": "textures/items/qol_laser_rifle_iron"
+    },
+    "qol_postal_rifle_iron": {
+      "textures": "textures/items/qol_postal_rifle_iron"
+    },
+    "qol_laser_rifle_copper": {
+      "textures": "textures/items/qol_laser_rifle_copper"
+    },
+    "qol_postal_rifle_copper": {
+      "textures": "textures/items/qol_postal_rifle_copper"
+    },
+    "qol_laser_rifle_gold": {
+      "textures": "textures/items/qol_laser_rifle_gold"
+    },
+    "qol_postal_rifle_gold": {
+      "textures": "textures/items/qol_postal_rifle_gold"
+    },
+    "qol_laser_blaster": {
+      "textures": "textures/items/qol_laser_gun_iron"
     }
   }
 }

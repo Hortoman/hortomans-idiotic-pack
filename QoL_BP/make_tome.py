@@ -214,3 +214,4 @@ names = {"item.qol:tome": "Tome", "entity.qol:study_bar.name": "Investigation"}
 p = f"{RP}/texts/en_US.lang"; L = [l for l in open(p).read().split("\n") if l.split("=")[0] not in names and l.strip()]
 open(p, "w").write("\n".join(L + [f"{k}={v}" for k, v in names.items()]) + "\n")
 print(len(data), "animals,", sum(d["tame"] for d in data), "tameable")
+__import__("subprocess").run([__import__("sys").executable, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "make_icons.py")], check=True)   # 2.87.0: every icon is drawn there

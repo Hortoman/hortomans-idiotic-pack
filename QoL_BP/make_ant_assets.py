@@ -87,3 +87,4 @@ for line in ("tile.qol:larval_cell.name=Larval Cell", "item.qol:larva=Ant Larva"
     if line.split("=")[0] not in s: s = s.rstrip("\n") + "\n" + line + "\n"
 open(lang, "w").write(s)
 print("ant assets written")
+__import__("subprocess").run([__import__("sys").executable, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "make_icons.py")], check=True)   # 2.87.0: every icon is drawn there

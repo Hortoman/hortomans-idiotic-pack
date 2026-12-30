@@ -23,3 +23,4 @@ wj(os.path.join(RP, "particles", "qol_spit.json"), {"format_version": "1.10.0", 
         "minecraft:particle_lifetime_expression": {"max_lifetime": 0.3}, "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, -3, 0]},
         "minecraft:particle_appearance_billboard": {"size": [0.16, 0.16], "facing_camera_mode": "rotate_xyz", "uv": {"texture_width": 8, "texture_height": 8, "uv": [0, 0], "uv_size": [8, 8]}}}}})
 print("reins and spit particle made")
+__import__("subprocess").run([__import__("sys").executable, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "make_icons.py")], check=True)   # 2.87.0: every icon is drawn there

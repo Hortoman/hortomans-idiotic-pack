@@ -5,6 +5,7 @@ import json, os, random, sys
 from PIL import Image, ImageDraw, ImageFont
 H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")
 sys.path.insert(0, os.path.join(H, "design"))
+import held
 import humbaba_sheet as D   # the box renderer of the design sheets
 LOOK = "A"
 def wj(p, d): os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(d, open(p, "w"), indent=2)
@@ -94,20 +95,18 @@ def main():
        "materials": {"default": "entity_alphatest"}, "textures": {"default": "textures/entity/qol_chainsword"}, "geometry": {"default": "geometry.qol_chainsword"},
        "animations": {"point": "animation.qol_chainsword.point"}, "scripts": {"animate": ["point"]}, "render_controllers": ["controller.render.default"]}}})
     wj(RP + "/animations/qol_chainsword.animation.json", {"format_version": "1.8.0", "animations": {"animation.qol_chainsword.point": {"loop": True, "bones": {"body": {"rotation": ["-query.target_x_rotation", "-query.target_y_rotation", 0.0]}}}}})
-    wj(RP + "/models/entity/qol_chainsword.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.qol_chainsword", "texture_width": 64, "texture_height": 8,
-       "visible_bounds_width": 4, "visible_bounds_height": 3, "visible_bounds_offset": [0, 0.5, 0]}, "bones": [{"name": "body", "pivot": [0, 4, 0], "cubes": geometry(LOOKS[LOOK][1]())}]}]})
-    rnd = random.Random(5); t = Image.new("RGBA", (64, 8), (0, 0, 0, 0))
-    D.PAL.setdefault("tooth", [(235, 228, 205)])
-    for i, m in enumerate(MATS):
-        for x in range(8):
-            for y in range(8): t.putpixel((i * 8 + x, y), tuple(rnd.choice(D.PAL[m])) + (255,))
-    t.save(RP + "/textures/entity/qol_chainsword.png")
-    # icons, chain link particle, lang
-    icon(LOOK).save(RP + "/textures/items/qol_chainsword.png")
-    o = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(o); d.line([(2, 13), (6, 9)], fill=(112, 52, 38, 255), width=2)
-    for x, y in ((7, 7), (10, 4), (13, 1)): d.ellipse([x - 1, y - 1, x + 1, y + 1], outline=(158, 160, 168, 255))
-    o.save(RP + "/textures/items/qol_chainsword_out.png")
-    hilt_icon().save(RP + "/textures/items/qol_broken_hilt.png")
+    # 2.87.0: painted boxes (design/held.py). One sword for the throw and, smaller, for the hand; when it is thrown it goes with its handle, and the hand keeps only the chain (his word, 2026-12-30)
+    full, rest = held.sword(), held.chain(); cubes, W, Hh = full.cubes(); c2, W2, H2 = rest.cubes(); full.image().save(RP + "/textures/entity/qol_chainsword.png"); rest.image().save(RP + "/textures/attachable/qol_chainsword_out.png")
+    desc = lambda n, w, h: {"identifier": "geometry." + n, "texture_width": w, "texture_height": h, "visible_bounds_width": 4, "visible_bounds_height": 3, "visible_bounds_offset": [0, 0.5, 0]}
+    wj(RP + "/models/entity/qol_chainsword.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": desc("qol_chainsword", W, Hh), "bones": [{"name": "body", "pivot": [0, 4, 0], "cubes": cubes}]}]})
+    # in the hand: `gun` is held exactly like the laser guns, which he saw and approved; `tilt` raises the blade from there; `blade` turns its edge down
+    P = list(held.REST)
+    for n, cu, w, h in (("qol_chainsword_held", cubes, W, Hh), ("qol_chainsword_out_held", c2, W2, H2)): wj(f"{RP}/models/entity/{n}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [{"description": desc(n, w, h),
+        "bones": [{"name": "gun", "pivot": [0, 0, 0], "binding": "q.item_slot_to_bone_name(context.item_slot)"}, {"name": "tilt", "parent": "gun", "pivot": P}, {"name": "blade", "parent": "tilt", "pivot": P, **({"rotation": [0, 0, 90]} if n.endswith("sword_held") else {}), "cubes": held.in_hand(cu)}]}]})
+    wj(RP + "/animations/qol_held_sword.animation.json", {"format_version": "1.8.0", "animations": {"animation.qol_held_sword.first": {"loop": True, "bones": {"tilt": {"rotation": [-52, -12, 0], "scale": 0.8}}}, "animation.qol_held_sword.third": {"loop": True, "bones": {"tilt": {"rotation": [-38, 0, 0]}}}}})
+    for item, g, t in (("gilgamesh_chainsword", "qol_chainsword_held", "textures/entity/qol_chainsword"), ("chainsword_out", "qol_chainsword_out_held", "textures/attachable/qol_chainsword_out")): wj(f"{RP}/attachables/qol_{item}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {"identifier": "qol:" + item,
+        "materials": {"default": "entity_alphatest"}, "textures": {"default": t}, "geometry": {"default": "geometry." + g}, "animations": {"first": "animation.qol_laser_gun.first", "third": "animation.qol_laser_gun.third", **({"lift_first": "animation.qol_held_sword.first", "lift_third": "animation.qol_held_sword.third"} if item[0] == "g" else {})},
+        "scripts": {"animate": [{"first": "context.is_first_person == 1.0"}, {"third": "context.is_first_person == 0.0"}] + ([{"lift_first": "context.is_first_person == 1.0"}, {"lift_third": "context.is_first_person == 0.0"}] if item[0] == "g" else [])}, "render_controllers": ["controller.render.qol_laser_gun"]}}})
     link = Image.new("RGBA", (8, 8), (0, 0, 0, 0)); d = ImageDraw.Draw(link); d.ellipse([1, 1, 6, 6], outline=(150, 152, 162, 255), width=2); os.makedirs(RP + "/textures/particle", exist_ok=True); link.save(RP + "/textures/particle/qol_chain.png")
     wj(RP + "/particles/qol_chain_link.json", {"format_version": "1.10.0", "particle_effect": {"description": {"identifier": "qol:chain_link",
        "basic_render_parameters": {"material": "particles_alpha", "texture": "textures/particle/qol_chain"}},
@@ -124,3 +123,4 @@ def main():
     if os.path.isdir(img): sheet(os.path.join(img, "chainsword_round1.png"))
     print("chainsword made, look", LOOK)
 if __name__ == "__main__": main()
+__import__("subprocess").run([__import__("sys").executable, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "make_icons.py")], check=True)   # 2.87.0: every icon is drawn there

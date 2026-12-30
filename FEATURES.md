@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.86.101. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.87.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -251,12 +251,17 @@ Book + feather, or `/qol:tome`. Opens the Creaturepedia hub with portrait King f
 ### Mount whistle (2.49.0, untested)
 Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it once: it is then yours. Blow: the last ridden comes. Crouch + blow: pick from the list. Water mounts need water near you; other dimensions do not hear it. A far mount takes a few seconds.
 
-### Guns (2.22.0, works in the owner's test, 2026-12-27)
+### Guns (2.22.0, works in the owner's test, 2026-12-27; rifle, new models and handling 2.87.0, untested)
 | Gun | Craft | Per shot | Damage |
 |---|---|---|---|
 | Iron / gold / copper **handgun** | 3 metal, redstone, tantalum (`MMM` / `RT`) | 1 tantalum nugget, 2 a second | 1 / 1.5 / 2 hearts |
 | Iron / gold / copper **shotgun** | 4 metal, redstone, tantalum (`MMM` / `MRT`) | 4 nuggets, 1 every 1.5 s | 8 pellets, up to 4 / 6 / 8 hearts point blank |
+| Iron / gold / copper **assault rifle** | 4 metal, redstone, 2 tantalum (`MMM` / `TRT` / `M`) | 1 nugget for 4 shots, 6.7 a second | 0.5 / 0.75 / 1 heart |
 | **"Is this a postal reference?"** | use a shotgun on a cat or ocelot at arm's length (the cat is used up) | 4 nuggets | like the shotgun, tighter spread, cat cry, flying cat |
+| **"Is this still a postal reference?"** | use an assault rifle on a cat or ocelot (the cat is used up) | like the rifle | like the rifle, half the spread, 45 shots before it is too hot; the cat cries higher the hotter it gets, and one flies with every tenth shot |
+
+**Heat.** The rifle starts almost straight (0.4 degrees) and spreads to 3 as it heats; crouching halves that. After 30 shots in a row (about 4.4 s) it is too hot for 2 seconds, then goes on by itself. Letting go cools it.
+**For all guns.** A head counts 1.5 times (not for shotguns, nor on animals that carry no head above their back). Shots pass through your mount and every tamed animal. On a touch screen or a controller, a shot that would miss a monster by 2.5 degrees or less is turned onto it, up to 32 blocks. The hit sound is higher for a head and low for a kill. The gun kicks and flashes in the hand.
 
 1 tantalum makes 9 nuggets. Aliens carry the iron gun and drop it 1 death in 4.
 
@@ -265,16 +270,22 @@ Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it 
 ### Gilgamesh's chainsword (2.15.0, works in the owner's test, 2026-12-27)
 **Broken Hilt + chain + netherite ingot.** Swung: 10 damage. Used: thrown on a 24-block chain, 10 damage to what it hits (other players included). Stuck in a block or a mob, use it to be pulled right to it; still in the air, use it to call it back. The hilt is from World & Cheats > Give Mod Items until Humbaba exists. **Rope swing** (2.38.0, untested in game): stick the blade into a block at least 3 above you and be falling below it, and you swing from the chain. Walk keys push, crouch lets go (you keep your speed, the sword returns), use pulls you up, touching ground ends it. Look A, the khopesh, is in the pack.
 
-![three looks](images/chainsword_round1.png)
+Since 2.87.0 it is a model in the hand (untested); while the sword is away you hold only its chain.
+
+![sword and chain](images/chainsword_held.png) ![three looks](images/chainsword_round1.png)
 
 *Drawings of the models, not screenshots.*
 
 ### Coltan, tantalum and the way home
 **Coltan** is on Mars only (large veins in the plain terracotta layers, the complex's mines, furnaces in alien towns) and drops **raw coltan**; smelt it into **tantalum**. **Martian Beacon:** 8 tantalum round 1 redstone; stand on it under open sky for 3 seconds: from Mars home, from Earth to the Mars spot you were last at. Your first abduction leaves one on Earth.
 
-**Boogie Bomb (2.86.0, untested).** Throw it: everything alive within 8 blocks dances, except you; up to 40 at once. Each one picks its own dance at random, the Fortnite default dance (6.4 s), Gangnam Style (7.3 s) or the Carlton (5.5 s), and does it twice. Meanwhile it cannot walk or hurt, its arrows vanish and creepers do not blow up. 82 kinds of mob have the real dance fitted to their own body, cows, horses, scorpions and dinosaurs included: whoever has no arms stands up on its last pair of legs and uses the others. Everybody else hops and turns on the beat. A mount with somebody on it is left alone. Other players dance too. It bursts into coloured glitter, lights the ground like a dance floor for the length of the song, and notes rise from the dancers on the beat. The song is its own: 14.5 s, a choir of very small animals in trouble. **No recipe, on purpose:** too strong. Cheats > Give Mod Items > Pack & Weapons (16), or the creative inventory.
+**All item icons** were drawn anew in one style in 2.87.0:
 
-**Mars minerals:** one ore per terracotta colour: iron in red, gold in cream, redstone in dark brown, coltan in plain. Player guns have no spread and fire full auto while held. The splash Foreskin potion (potion + gunpowder) regrows everyone within 4 blocks.
+![item icons](images/item_icons.png)
+
+**Boogie Bomb (2.86.0, untested).** Throw it: everything alive within 8 blocks dances, except you; up to 40 at once. Each one picks its own dance at random, the Fortnite default dance (6.4 s), Gangnam Style (7.3 s) or the Carlton (5.5 s), and does it twice. Meanwhile it cannot walk or hurt, its arrows vanish and creepers do not blow up. 85 kinds of mob have the real dance fitted to their own body, cows, horses, scorpions and dinosaurs included: whoever has no arms stands up on its last pair of legs and uses the others. Everybody else hops and turns on the beat. A mount with somebody on it is left alone. Other players dance too. It bursts into coloured glitter, lights the ground like a dance floor for the length of the song, and notes rise from the dancers on the beat. The song is its own: 14.5 s, a choir of very small animals in trouble. **No recipe, on purpose:** too strong. Cheats > Give Mod Items > Pack & Weapons (16), or the creative inventory.
+
+**Mars minerals:** one ore per terracotta colour: iron in red, gold in cream, redstone in dark brown, coltan in plain. The handguns have no spread; every gun fires on while held. The splash Foreskin potion (potion + gunpowder) regrows everyone within 4 blocks.
 
 ![Mars ores, coltan items and potions](images/mars_ores.png)
 

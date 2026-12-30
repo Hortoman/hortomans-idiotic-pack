@@ -99,6 +99,23 @@ tombs = glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "stru
 if not glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "structures", "qol", "hell_*.mcstructure")): bad("no pieces of the land below the temple: run babel_gen.py before building")
 if not tombs: bad("no pieces of the temple on Mars: run babel_gen.py before building")
 if len(towers) != 9: bad(f"{len(towers)} of 9 Babel structures: run babel_gen.py before building")
+# every mob dances (2.87.0): a clip that fits its bones, or a line with the reason in tools/dance/hops.json
+def every_mob_dances():
+    rp = os.path.join(repo, "QoL_RP"); clip = dict(re.findall(r'"([\w:]+)": "(\w+)"', read(os.path.join(here, "scripts", "dance_data.js")).split("CLIP", 2)[-1])); hops = json.load(open(os.path.join(repo, "tools", "dance", "hops.json")))
+    bones = {g["description"]["identifier"]: {b["name"].lower() for b in g.get("bones", [])} for f in glob.glob(rp + "/models/**/*.json", recursive=True) for g in json.load(open(f)).get("minecraft:geometry", [])}
+    for f in sorted(glob.glob(here + "/entities/*.json")):
+        e = json.load(open(f))["minecraft:entity"]; i = e["description"]["identifier"]; c = e.get("components", {}); family = c.get("minecraft:type_family", {}).get("family", [])
+        if "minecraft:health" not in c or "inanimate" in family: continue
+        if i not in clip:
+            if i not in hops: bad(f"{i} has no dance and no reason in tools/dance/hops.json: the mob recipe, step 5")
+            continue
+        n = i.split(":")[1]; look = os.path.join(rp, "entity", n + ".entity.json"); moves = os.path.join(rp, "animations", f"dance_{clip[i]}.animation.json")
+        if not os.path.exists(moves): bad(f"{i}: its dance {clip[i]} has no file"); continue
+        if not os.path.exists(look): continue
+        g = json.load(open(look))["minecraft:client_entity"]["description"]["geometry"]; g = g.get("suit") or g.get("default") or next(iter(g.values()))
+        lost = {b.lower() for a in json.load(open(moves))["animations"].values() for b in a["bones"]} - bones.get(g, set())
+        if g in bones and lost: bad(f"{i}: its dance moves bones the model no longer has ({', '.join(sorted(lost)[:4])}): run tools/dance/make_dances.py")
+every_mob_dances()
 # FEATURES.md is ordered by type: a new top-level section means something was recorded in the wrong place
 FEATURE_SECTIONS = ["1. Mobs", "2. Items and crafting", "3. Dimensions and places", "4. Events", "5. Religion", "6. Menu, HUD and quality of life"]
 found = [l[3:] for l in read(os.path.join(repo, "FEATURES.md")).split("\n") if l.startswith("## ")]

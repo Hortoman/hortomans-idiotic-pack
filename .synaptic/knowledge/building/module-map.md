@@ -146,8 +146,8 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 
 | File | What it does |
 |---|---|
-| lasers.js | the ray, the beam, the alien's shot, jam |
-| lasergun.js | the player's guns and shotguns |
+| lasers.js | the ray, the beam, saved-up damage, the alien's shot, jam |
+| lasergun.js | the player's guns, shotguns and rifles: heat, heads, friends, help for thumbs |
 | portal.js | the Martian Beacon |
 | boss_brain.js | What any boss needs to choose: weights by distance, cooldown, repetition; limb-to-body distance. Pure, no game calls |
 | boss_kit.js | The engine of any boss fight: body, driving, aiming, strings, true limbs, catching, breath, fury, broken parts, harmless lightning. Boss-specific things come in through `bossKit({...})`. [Pipeline](boss-pipeline.md) |
