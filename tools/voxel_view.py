@@ -19,7 +19,8 @@ def march(grid, o, dirs, steps, solid=None):
         live = live[~(hit | out)]
     return vid > 0, t, ax, vid
 
-def shoot(grid, pal, eye, look, w=960, h=600, fov=75, sun=(0.55, 0.75, 0.35), haze=520, steps=900):
+def shoot(grid, pal, eye, look, w=960, h=600, fov=75, sun=(0.55, 0.75, 0.35), haze=520, steps=900, sky=SKY, ambient=0.46, direct=0.62, glow=None):
+    """Underground: sky = the colour of the haze, small ambient and direct, glow = glow_of(grid, lamps). Palette entries of lamps shine by themselves."""
     pal = np.array(pal, np.float32); solid = pal[:, 3] > 0; solid[0] = False; opaque = pal[:, 3] >= 1; opaque[0] = False
     eye = np.array(eye, np.float64); f = np.array(look, float) - eye; f /= np.linalg.norm(f)
     r = np.cross(f, (0, 1, 0)); r /= np.linalg.norm(r); u = np.cross(r, f); k = np.tan(np.radians(fov / 2))
@@ -33,13 +34,27 @@ def shoot(grid, pal, eye, look, w=960, h=600, fov=75, sun=(0.55, 0.75, 0.35), ha
         p = o[i] + d[i] * t[:, None]; nrm = np.zeros_like(p); nrm[np.arange(len(i)), ax] = -np.sign(d[i, ax])
         lit = nrm @ S; s = np.tile(S, (len(i), 1)); sh = np.zeros(len(i), bool); up = lit > 0
         if up.any(): sh[up] = march(grid, (p + nrm * 0.02)[up], s[up], 260, opaque)[0]
-        light = 0.46 + 0.12 * nrm[:, 1] + 0.62 * np.where(sh, 0, np.maximum(lit, 0))
+        light = ambient + 0.12 * (ambient / 0.46) * nrm[:, 1] + direct * np.where(sh, 0, np.maximum(lit, 0)); light = light[:, None]
+        if glow is not None:
+            vol, lamps, cell = glow; g = np.clip(((p + nrm * 1.5) / cell).astype(int), 0, np.array(vol.shape[:3]) - 1); light = light + vol[g[:, 0], g[:, 1], g[:, 2]]; light = np.where(lamps[v][:, None], 1.5, light)
         fr = np.abs(p - np.round(p)); fr[np.arange(len(i)), ax] = 1
         edge = np.where((fr.min(1) < 0.03) & (t < 90), 0.9, 1.0)
         c = np.floor(p - nrm * 0.5).astype(int); grain = 0.94 + 0.12 * (((c[:, 0] * 73 ^ c[:, 1] * 19 ^ c[:, 2] * 83) & 7) / 7)
         fog = np.exp(-(t / haze) ** 2)[:, None]; a = pal[v, 3]
-        col[i] += (left[i] * a)[:, None] * (pal[v, :3] * (light * edge * grain)[:, None] * fog + SKY * (1 - fog)); left[i] *= 1 - a
+        col[i] += (left[i] * a)[:, None] * (pal[v, :3] * light * (edge * grain)[:, None] * fog + sky * (1 - fog)); left[i] *= 1 - a
         see = a < 1; todo = i[see]; o[todo] = p[see] - nrm[see] * 0.01; mask = opaque
         if not len(todo): break
-    col += left[:, None] * SKY
+    col += left[:, None] * np.array(sky, np.float32)
     return Image.fromarray(np.clip(col, 0, 255).reshape(h, w, 3).astype(np.uint8))
+
+def glow_of(grid, lamps, cell=4, reach=5, power=1.0):
+    """Soft coloured light round the lamps. lamps: {id: (r, g, b) from 0 to 1}. -> what shoot(glow=...) wants"""
+    shape = [s // cell + 1 for s in grid.shape]; vol = np.zeros((*shape, 3), np.float32)
+    for k, c in lamps.items():
+        w = np.argwhere(grid == k) // cell; np.add.at(vol, (w[:, 0], w[:, 1], w[:, 2]), np.array(c, np.float32))
+    vol = np.minimum(vol, 6); out = np.zeros_like(vol)
+    for n in range(reach):
+        for ax in range(3): vol = (np.roll(vol, 1, ax) + vol * 1.2 + np.roll(vol, -1, ax)) / 3.2
+        out += vol * (0.5 + n * .35)
+    flag = np.zeros(256, bool); flag[list(lamps)] = True
+    return np.minimum(out * power, 1.6), flag, cell
