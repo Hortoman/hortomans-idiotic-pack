@@ -101,6 +101,18 @@ def make_dock_btn() -> Image.Image:
     return img
 
 
+def make_tile(on=False) -> Image.Image:
+    """24x24 bronze key for the grid in the middle of the wheel; lit green while its switch is on."""
+    s = 24
+    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    fill, rim, top, low = ((22, 58, 42), (74, 200, 118), (150, 240, 180), (12, 34, 25)) if on else ((46, 38, 29), (124, 97, 53), (190, 152, 86), (24, 19, 14))
+    d.rounded_rectangle([0, 0, s - 1, s - 1], radius=3, fill=(*fill, 255), outline=(*rim, 255), width=1)
+    d.line([(2, 1), (s - 3, 1)], fill=(*top, 255))
+    d.rectangle([2, s - 3, s - 3, s - 2], fill=(*low, 255))
+    return img
+
+
 def make_wheel_bg() -> Image.Image:
     """192x192 translucent obsidian radial disc with concentric brass rings & 6 hex ticks."""
     s = 192
@@ -635,6 +647,8 @@ def make_chrome():
     save_nineslice("qol_card_danger", make_glow_card((239, 68, 68), (239, 68, 68), 26, 210), 6)
     save_nineslice("qol_tab_active", make_tab_active(), 6)
     save_nineslice("qol_dock_btn", make_dock_btn(), 6)
+    save_nineslice("qol_tile", make_tile(), 6)
+    save_nineslice("qol_tile_on", make_tile(True), 6)
     make_wheel_bg().save(os.path.join(OUT_DIR, "qol_wheel_bg.png"), "PNG")
     make_hud_buttons()
     make_crosshair().save(os.path.join(OUT_DIR, "qol_map_crosshair.png"), "PNG")

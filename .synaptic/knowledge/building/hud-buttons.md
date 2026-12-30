@@ -42,8 +42,16 @@ A button in `hud_screen.json` cannot call a script. It can press a key of the ga
 - `/qol:diag`, first QR: `key=<ninth>,<eighth>`, how many presses of each arrived.
 - Who had switched the map button off because it was dead gets it back once (`qol:map_button_one_key`).
 
-## The middle of the wheel
-Three rows, picture on the left, two short lines on the right. Three small squares side by side were too narrow: on the phone the picture lay over the word, though our drawing and the overlap test had passed, because the drawing used another font. **Measure words with the game's own letter widths** (`hud_buttons_test.mjs` does), and believe only a screenshot. A title that ends with `§r§8` asks `server_form.json` for the lower plate and the rows.
+## The wheel: one set of lines
+A title bar on top, a ring of six, and in the middle a grid of four.
+
+- **The title says where you are** (`Quick Wheel > Map Options`), with one line of state under it. So the middle is free for keys.
+- **The ring goes to places, the grid acts at once:** switches and quick deeds. The grid has a finish of its own, bronze in a brass frame, and a key that is on lights up green (`qol_tile`, `qol_tile_on`). It lights when its text holds `§aON`.
+- **Edges in line, gaps of 4 everywhere.** `hud_buttons_test.mjs` measures it: change a size and it names the edge that moved. The whole is 336 x 218; do not pass 340, a tablet has no more.
+- Ring: picture left, words right, both centred in height, so one line and two lines look alike. Grid: picture above, words below, never side by side with another picture.
+- A title that ends with `§r§8` asks `server_form.json` for the grid; without it the text stands in a plate in the middle.
+
+**Measure words with the game's own letter widths** (the test does), and believe only a screenshot: once a picture lay over its word on the phone though our drawing and the overlap test had passed.
 
 A setting with states shows its state in the picture too (the four `corner_*` pictures), and says what it does in the wheel itself: "Auto" was tapped for weeks without anybody knowing what it did.
 

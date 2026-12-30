@@ -995,15 +995,15 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
     JSON.stringify(sf.qol_codex_scrolling_content).includes('"#form_text"') &&
     sf["qol_list_dialog@common_dialogs.main_panel_no_buttons"]?.$child_control === "server_form.qol_list_panel" &&
     JSON.stringify(sf.qol_list_panel).includes("qol_dialog_bg");
-  const wheelMountsOk = JSON.stringify(sf.qol_wheel_dialog?.size) === "[240,214]" &&
+  const wheelMountsOk = JSON.stringify(sf.qol_wheel_dialog?.size) === "[336,218]" &&
     [...Array(6).keys()].every((i) => {
       const m = sf.qol_wheel_dialog?.controls?.find((c) => c[`qol_wheel_mount_${i}`])?.[`qol_wheel_mount_${i}`];
       const it = sf[`qol_wheel_item_${i}`];
       const ct = sf[`qol_wheel_content_${i}`];
       const sbg = ct?.controls?.find((c) => c.slot_bg)?.slot_bg;
       return m?.type === "stack_panel" && m.factory?.control_name === `server_form.qol_wheel_item_${i}` &&
-        JSON.stringify(it?.size) === "[78,44]" && JSON.stringify(it).includes(`§w${i}`) &&
-        sbg?.texture === "textures/ui/qol_dock_btn" && sbg?.alpha === 0.88 && sbg?.layer === 9;
+        JSON.stringify(it?.size) === (i % 3 ? "[98,52]" : "[132,36]") && JSON.stringify(it).includes(`§w${i}`) &&
+        sbg?.texture === "textures/ui/qol_dock_btn" && sbg?.alpha === 0.92 && sbg?.layer === 9;
     }) && !JSON.stringify(sf.qol_wheel_dialog).includes("wheel_slots_panel");
   ok(sf.qol_anim_slide?.anim_type === "offset" && sf.qol_anim_fade?.anim_type === "alpha" &&
      noVarInArrays && noFillScroll && fixedBars && cellSizes && customTitles && formTextBound && wheelMountsOk &&
@@ -1034,14 +1034,14 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   const mw1 = globalThis.__shown[1];
   const mwStay = globalThis.__shown[2];
   const qw2 = globalThis.__shown[3];
-  ok(qw0?.title === "§q§w§rQuick Wheel§r§8" && qw0.buttons?.length === 9 &&
+  ok(qw0?.title === "§q§w§rQuick Wheel§r§8" && qw0.buttons?.length === 10 &&
      qw0.buttons.every((b, i) => b.startsWith(`§w${i}`)) &&
      qw0.buttons[5] === "§w5§rFull Menu" &&
-     new Set(qw0.icons).size === 9 &&
-     mw1?.title === "§q§w§rMap Options§r§8" && /^§w0§rAuto §aON\n§7Now: (Surface|Cave View)$/.test(mw1.buttons?.[0]) &&
+     new Set(qw0.icons).size === 10 &&
+     mw1?.title === "§q§w§r§7Quick Wheel > §fMap Options§r§8" && /^§w0§rAuto §aON\n§7Now: (Surface|Cave View)$/.test(mw1.buttons?.[0]) &&
      mw1.buttons?.[1] === "§w1§rZoom: 1x" && mw1.buttons?.[2] === "§w2§rSurface\n§7Always" &&
      mw1.buttons?.[4] === "§w4§rBack" && mw1.buttons?.[5]?.startsWith("§w5§rCorner\n§7") &&
-     mwStay?.title === "§q§w§rMap Options§r§8" &&
+     mwStay?.title === "§q§w§r§7Quick Wheel > §fMap Options§r§8" &&
      qw2?.title === "§q§w§rQuick Wheel§r§8",
     "UI Lab v2.2: Quick Wheel slot 5 is safe Full Menu, Map Modes uses fixed slots, View toggle, Corner & SW Back");
 
@@ -1195,7 +1195,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
     JSON.stringify(sf.qol_wheel_dialog).includes('"button.menu_exit"') &&
     JSON.stringify(sf.dynamic_button).includes("$pressed_button_texture") &&
     JSON.stringify(sf.qol_semantic_overlays).includes("[World]");
-  ok(stackColumnsAndWheelOk, "Round 3: server_form.json uses §w§8/§w§9 columns, translucent [240,214] wheel (×-only, no backdrop/absorber) & pressed overrides");
+  ok(stackColumnsAndWheelOk, "Round 3: server_form.json uses §w§8/§w§9 columns, translucent wheel (×-only, no backdrop/absorber) & pressed overrides");
 
   // Merge-readiness: groupedMobs honors custom m.icon from zoo_data.js (v2.64.0+ / fossil Baryonyx portraits)
   const customMobGroup = MENU.groupedMobs([{ id: "qol:alien_cat", name: "Alien Cat", icon: "textures/ui/tome/alien_cat" }]);
@@ -1597,7 +1597,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   const rootForm = globalThis.__shown[0];
   const gearForm = globalThis.__shown[1];
   const emptyOk = emptyOpened === true && r4P.selectedSlotIndex === 2 &&
-    rootForm?.title?.startsWith("§q§w§r") && rootForm?.buttons?.length === 9 &&
+    rootForm?.title?.startsWith("§q§w§r") && rootForm?.buttons?.length === 10 &&
     rootForm.buttons.some((b) => b.includes("Gear & Tools")) &&
     rootForm.buttons.some((b) => b.includes("Worlds & Tome")) &&
     rootForm.buttons.some((b) => b.includes("Diagnostics")) &&
@@ -1619,7 +1619,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   for (let i = 0; i < 4; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const gestRoot = globalThis.__shown[0];
   const worldsForm = globalThis.__shown[1];
-  const gestWheelOk = gestRoot?.title?.startsWith("§q§w§r") && gestRoot?.buttons?.length === 9 &&
+  const gestWheelOk = gestRoot?.title?.startsWith("§q§w§r") && gestRoot?.buttons?.length === 10 &&
     worldsForm?.buttons?.length === 5 && worldsForm.buttons[4].includes("Back");
 
   globalThis.__shown = [];
@@ -1802,10 +1802,10 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   ok(pNoAb === "§w1,§w2,§w4,§w5" && pWithAb === "§w1,§w2,§w3,§w4,§w5",
     `Round 5: Mount wheel keeps fixed positions (${pNoAb} | ${pWithAb})`);
 
-  // 3. 40x40 bottom-right wheel_close, 4 distinct tab icons, round/hex map vertical centering & §h§ plate token
+  // 3. 40x36 bottom-right wheel_close, 4 distinct tab icons, round/hex map vertical centering & §h§ plate token
   const sf5 = JSON.parse(readFileSync(`${RP}/ui/server_form.json`, "utf8"));
   const wcStr = JSON.stringify(sf5).match(/"wheel_close@common_buttons\.dark_content_button":\{[^}]*"layer":6/)?.[0] ?? "";
-  const wcOk = wcStr.includes('"size":[40,40]') && wcStr.includes('"anchor_from":"bottom_right"') && wcStr.includes('"offset":[-2,-1]');
+  const wcOk = wcStr.includes('"size":[40,36]') && wcStr.includes('"anchor_from":"bottom_right"') && wcStr.includes('"offset":[0,0]');
   const tabContentOk = JSON.stringify(sf5.qol_tab_content).includes("#form_button_texture") &&
     JSON.stringify(sf5.qol_tab_content).includes("tab_icon_wrap");
   globalThis.__shown = [];
@@ -1832,7 +1832,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   HUD5.hudTick(p5, ++system.currentTick, [p5]);
   const plateTokOk = hSent.some((s) => /§h§[1-8]/.test(s));
   ok(wcOk && tabContentOk && tabsIconOk && centerOk && plateTokOk,
-    `Round 5: wheel_close 40x40 (${wcOk}), tab icons (${tabsIconOk},${tabContentOk}), centering (${centerOk}) & §h§ plate (${plateTokOk})`);
+    `Round 5: wheel_close 40x36 (${wcOk}), tab icons (${tabsIconOk},${tabContentOk}), centering (${centerOk}) & §h§ plate (${plateTokOk})`);
 }
 
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");

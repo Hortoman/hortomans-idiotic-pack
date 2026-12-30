@@ -8,7 +8,7 @@ import { CONCEPT_EVENTS, CONCEPT_MOBS } from "./concepts.js";
 import { giveAntItems } from "./ants.js";
 import { tellNearest, nestHere } from "./nests.js";
 import { getCfg, saveCfg, resetCfg, getWaypoint, setWaypoint } from "./config.js";
-import { MINI, POINTER_MODES, surfaceChance, projectionMode, pickView, CORNERS } from "./map.js";
+import { MINI, POINTER_MODES, surfaceChance, projectionMode, pickView } from "./map.js";
 import { SURFACE_ENGINES, surfaceEngineByIndex, resolveSurfaceEngine } from "./map_engines.js";
 import { renderSide, heightRange } from "./sidemap.js";
 import { isMenuOpen, setMenuOpen } from "./hud.js";
@@ -472,7 +472,7 @@ function activeMapSummary(cfg, player) {
 const zoomOf = (cfg) => Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)));
 const engineName = (cfg, player) => (projectionMode(cfg, false, player?.dimension?.id) === "2.5D" ? "2.5D" : "Rei 2D");
 const liveMapLine = (cfg, player) =>
-  `${inCaveView(cfg, player) ? "Cave View · 1x" : `${engineName(cfg, player)} · ${zoomOf(cfg)}x`} · ${CORNERS[cfg.mapCorner ?? 1] ?? "TR"}`;
+  `${inCaveView(cfg, player) ? "Cave View · 1x" : `${engineName(cfg, player)} · ${zoomOf(cfg)}x`}`;
 const mapModeLine = (cfg) => (cfg.minimap ? `§f${cfg.mapView === 2 ? "Always on" : VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"}` : "§cMap OFF");
 // Corners are stored as TL, TR, BL, BR; this walks them clockwise on the screen.
 const NEXT_CORNER = [1, 3, 0, 2], CORNER_ICON = ["corner_tl", "corner_tr", "corner_bl", "corner_br"];
@@ -1321,7 +1321,7 @@ export function openTomeMenu(player) {
 
 export function openQuickWheel(player) {
   const lit = (word, on, off = "OFF") => `${word}\n${on ? "§aON" : `§7${off}`}`;
-  const mapSwitch = (p) => ({ slot: 6, label: lit("Minimap", getCfg(p).minimap), icon: ICON(SHAPE_ICON[getCfg(p).mapShape ?? 0] ?? "shape_round"), run: (pl) => { toggleMinimap(pl, getCfg(pl)); return "stay"; } });
+  const mapSwitch = (p) => ({ slot: 6, label: lit("Minimap", getCfg(p).minimap), icon: ICON("preset_minimal"), run: (pl) => { toggleMinimap(pl, getCfg(pl)); return "stay"; } });
   const toPage = (page, parents = () => []) => (pl) => { open(pl, page(), parents()); return "async"; };
 
   const mapWheelSpec = (p) => {
@@ -1332,7 +1332,7 @@ export function openQuickWheel(player) {
     const now = cave ? "Cave View" : "Surface";
     return {
       title: "Map Options",
-      center: ["§7Indoors: Cave\n§7Outside: Surface", `§7Surface, always\n§b${engine} · ${zoomOf(c)}x`, "§7Cave View, always\n§7At your height"][view] ?? "§cThe minimap is off",
+      center: ["§7Under a roof: Cave View. Outside: Surface", `§7Surface, always  §b${engine} · ${zoomOf(c)}x`, "§7Cave View, always, at your height"][view] ?? "§cThe minimap is off",
       slots: [
         {
           slot: 0,
@@ -1343,7 +1343,7 @@ export function openQuickWheel(player) {
         { slot: 1, label: cave ? "Zoom: 1x\n§7Cave: fixed" : `Zoom: ${zoomOf(c)}x`, icon: ICON("zoom"), run: (pl) => { if (!inCaveView(getCfg(pl), pl)) cycleMapZoom(pl); return "stay"; } },
         {
           slot: 2,
-          label: card("Surface", view === 1, inNether ? "Nether: only 2D" : view === 1 ? `Style: ${engine}` : "Always"),
+          label: card("Surface", view === 1, inNether ? "Nether: 2D" : view === 1 ? `Style: ${engine}` : "Always"),
           icon: engine === "2.5D" ? ICON("view_surface") : ICON("map"),
           run: (pl) => {
             const mc = getCfg(pl);
@@ -1384,8 +1384,9 @@ export function openQuickWheel(player) {
           },
         },
         mapSwitch(p),
-        { slot: 7, label: "Legend\n§7Cave colours", icon: ICON("legend"), run: (pl) => { openCaveLegend(pl, () => openQuickWheel(pl)); return "async"; } },
-        { slot: 8, label: "More\n§7Settings", icon: ICON("options"), run: toPage(() => MAP_PAGE) },
+        { slot: 7, label: `Shape\n§7${SHAPE_SHORT[c.mapShape ?? 0] ?? "Round"}`, icon: ICON(SHAPE_ICON[c.mapShape ?? 0] ?? "shape_round"), run: (pl) => { const mc = getCfg(pl); mc.mapShape = ((mc.mapShape ?? 0) + 1) % 3; saveCfg(pl); return "stay"; } },
+        { slot: 8, label: "Legend\n§7Colours", icon: ICON("legend"), run: (pl) => { openCaveLegend(pl, () => openQuickWheel(pl)); return "async"; } },
+        { slot: 9, label: "More\n§7Settings", icon: ICON("options"), run: toPage(() => MAP_PAGE) },
       ],
     };
   };
@@ -1425,7 +1426,7 @@ export function openQuickWheel(player) {
     const loc = p.location ?? { x: 0, y: 64, z: 0 };
     return {
       title: "Quick Wheel",
-      center: `§7${Math.floor(loc.x)}, ${Math.floor(loc.y)}, ${Math.floor(loc.z)}\n${cfg.minimap ? `§b${liveMapLine(cfg, p)}` : mapModeLine(cfg)}`,
+      center: `§7${Math.floor(loc.x)}, ${Math.floor(loc.y)}, ${Math.floor(loc.z)}  ${cfg.minimap ? `§b${liveMapLine(cfg, p)}` : mapModeLine(cfg)}`,
       slots: [
         { slot: 0, label: "Worlds & Tome", icon: ICON("zoo"), subWheel: worldsWheelSpec },
         { slot: 1, label: "Map Options", icon: ICON("view_surface"), subWheel: mapWheelSpec },
@@ -1438,6 +1439,7 @@ export function openQuickWheel(player) {
         mapSwitch(p),
         { slot: 7, label: lit("Night vision", cfg.nightVision), icon: ICON("night_vision"), run: (pl) => { toggleNightVision(pl, getCfg(pl)); return "stay"; } },
         { slot: 8, label: lit("Waypoint", !!getWaypoint(p), "Not set"), icon: ICON("waypoint"), run: (pl) => { toggleWaypoint(pl); return "stay"; } },
+        { slot: 9, label: "Sort\n§7Inventory", icon: ICON("sort_inv"), run: sortQuick },
       ],
     };
   };

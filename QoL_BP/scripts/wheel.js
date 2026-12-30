@@ -1,4 +1,4 @@
-// Reusable wheel, six places round and three rows in its middle under the text, backed by server_form.json §q§w layout.
+// Reusable wheel: a title bar on top that says where you are, six places round and a grid of four keys in the middle, backed by server_form.json §q§w layout.
 // Used for both Quick HUD Wheel and Tamed Animal / Mount Command Wheel.
 // Zero world.* access at import time so load_test.mjs passes.
 import { system } from "@minecraft/server";
@@ -7,15 +7,15 @@ import { showForm } from "./forms.js";
 import { warnOnce } from "./util.js";
 
 const RING = 6;
-export const MAX_SLOTS = 9;
+export const MAX_SLOTS = 10;
 const BACK_SLOT = 4;
-// Closes the title of a wheel with rows in its middle: server_form.json then draws the text higher and lower in height.
-const ROWS = "§r§8";
+// Closes the title of a wheel with the grid: server_form.json then writes the text (one line) under the title and not in the middle.
+const GRID = "§r§8";
 // server_form.json builds these texts with string subtraction, and a result that started with a digit ("2.5D") drew blank on Android.
 const notNumeric = (t) => (/^\d/.test(t) ? `§f${t}` : t);
 
-// Slots are positions clockwise from the top: 0=N 1=NE 2=SE 3=S 4=SW 5=NW, then the middle, top to bottom: 6 7 8 (icon and two short lines),
-// matching the §w0..§w8 filters in server_form.json.
+// Slots are positions clockwise from the top: 0=N 1=NE 2=SE 3=S 4=SW 5=NW, then the grid, row by row: 6 7 / 8 9 (icon and two short lines, lit while it says §aON),
+// matching the §w0..§w9 filters in server_form.json.
 // An entry with `slot` stays there; the rest fill free positions of the ring in order, and unused positions stay empty.
 function placeSlots(title, slots, hasBack) {
   const placed = new Array(MAX_SLOTS).fill(undefined);
@@ -38,10 +38,10 @@ function placeSlots(title, slots, hasBack) {
   return placed.map((s, slot) => (s ? { ...s, slot } : undefined)).filter(Boolean);
 }
 
-export function openRadialWheel(player, { title, center = "", slots = [], onOpen, onClose, onBack, onStay }) {
+export function openRadialWheel(player, { title, path = [], center = "", slots = [], onOpen, onClose, onBack, onStay }) {
   const hasBack = typeof onBack === "function";
   const rendered = placeSlots(title, slots, hasBack);
-  const form = new ActionFormData().title(`§q§w§r${notNumeric(String(title ?? "Quick Wheel").slice(0, 22))}${rendered.some((s) => s.slot >= RING) ? ROWS : ""}`);
+  const form = new ActionFormData().title(`§q§w§r${path.map((t) => `§7${t} > `).join("")}${path.length ? "§f" : ""}${notNumeric(String(title ?? "Quick Wheel").slice(0, 22))}${rendered.some((s) => s.slot >= RING) ? GRID : ""}`);
   if (center && typeof form.body === "function") form.body(center);
   for (const s of rendered) {
     const label = `§w${s.slot}§r${notNumeric(String(s.label ?? ""))}`;
@@ -79,7 +79,7 @@ export function openRadialWheel(player, { title, center = "", slots = [], onOpen
 // Nested radial wheel stack: any slot may define subWheel(player) => { title, center, slots }.
 // Nested wheels get an automatic Back at slot 4 (SW), so a sub-wheel defines at most 5 actions and never its own Back.
 export function openWheelStack(player, rootSpec, { onOpen, onClose } = {}) {
-  const showSpec = (specFn, parents) => {
+  const showSpec = (specFn, parents) => {   // parents: [{ specFn, title }], the way back and the path in the title bar
     let spec;
     try { spec = typeof specFn === "function" ? specFn(player) : specFn; } catch (e) { warnOnce("wheel-spec", e); }
     if (!spec) { onClose?.(); return; }
@@ -88,16 +88,17 @@ export function openWheelStack(player, rootSpec, { onOpen, onClose } = {}) {
       return {
         ...s,
         run: () => {
-          system.runTimeout(() => showSpec(s.subWheel, [...parents, specFn]), 1);
+          system.runTimeout(() => showSpec(s.subWheel, [...parents, { specFn, title: spec.title }]), 1);
           return "async";
         },
       };
     });
     const onBack = parents.length
-      ? () => showSpec(parents[parents.length - 1], parents.slice(0, -1))
+      ? () => showSpec(parents[parents.length - 1].specFn, parents.slice(0, -1))
       : undefined;
     openRadialWheel(player, {
       title: spec.title,
+      path: parents.map((x) => x.title),
       center: spec.center ?? "",
       slots,
       onOpen: parents.length === 0 ? onOpen : undefined,
