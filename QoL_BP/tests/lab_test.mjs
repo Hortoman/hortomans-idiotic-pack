@@ -47,7 +47,7 @@ ok(geo.bones.filter((b) => b.name !== "text").every((b) => parts[b.name]) && rc.
 
 // what the tests put in
 const own = new Set(readdirSync(BP + "/entities").map((f) => json(BP + "/entities/" + f)["minecraft:entity"].description.identifier));
-for (const k of ["all", "one"]) {
+for (const k of ["all", "one", "cost"]) {
   const st = X.stepsOf(k, "qol:kangaroo");
   ok(st.length <= 9 && st.every((s) => X.LABELS.includes(s.label)) && !st[0].ids.length && !st.at(-1).ids.length, `${k}: ${st.length} rows, the empty hall first and last, about ${X.minutes(k)} min`);
   ok(st.every((s) => s.ids.every((i) => i === "minecraft:cow" || own.has(i)) && (!/^\d/.test(s.label) || parseInt(s.label) === s.ids.length)), `${k}: every animal exists, as many as the row says`);
@@ -103,6 +103,9 @@ refuse = ""; X.startTest(p, "one", "qol:kangaroo"); for (let i = 0; i < 140 + 27
 ok(herd().length === 10 && herd().every((e) => e.typeId === "qol:kangaroo"), "more and more of one: ten in the third step");
 ok(boards().filter((e) => e.location.y < F).length === 2, "rows with nothing to say wait under the floor");
 folk = [p, q]; q.location = { ...B.stand }; ok(!X.startTest(q) && /Somebody else/.test(q.msgs.at(-1)), "one test at a time");
+X.startTest(p, "cost"); for (let i = 0; i < 140 + 270 * 3; i++) tickOnce();
+ok(herd().length === X.CROWD && herd().every((e) => e.typeId === "qol:cost_body" && e.props["qol:build"] === 2), "what costs: the fourth row holds the third build of the test body");
+X.startTest(p, "one", "qol:kangaroo"); tickOnce();
 p.location = { x: 0, y: F + 1, z: 0 }; tickOnce(); ok(!X.labState().run && !herd().length && !cfg.minimap && cfg.giantMap && /you left/.test(p.msgs.at(-1)), "walking out stops it, clears the hall and gives the map back");
 p.location = { ...B.stand }; X.startTest(p); p.isValid = false; X.labForget("a"); ok(!X.labState().run && !herd().length, "so does leaving the game"); p.isValid = true;
 
