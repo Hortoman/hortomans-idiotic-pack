@@ -27,6 +27,7 @@ tags: [building]
 - **[Boss pipeline](boss-pipeline.md): from first idea to release, station by station, with the shared kit, lab and packer. Start here for any boss**
 - [Boss fights](boss-fights.md): attack windows, random but fair moves, true hit boxes, phases, weight. For any boss
 - [inverse kinematics and cut faces](../../../tools/ik/README.md): limbs that find their target, hands that close on things, walks whose feet do not slide, round bodies, and the files for the game
+- [dances for any body](../../../tools/dance/README.md): tell it the hands and the feet of a mob and it dances; also the way to put one move on many bodies
 - [creature page](creature-page.md): an illustrated page for one animal, front and back
 - [model from picture](model-from-picture.md): turning his photo or drawing into boxes
 - [Mob Forge](mob-forge.md): his mob editor, a separate project, and the file both share
