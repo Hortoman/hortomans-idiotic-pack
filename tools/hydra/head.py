@@ -330,7 +330,7 @@ class Head:
         r = np.random.default_rng(7); zs = list(np.linspace(-20.5, -2, s.v["staples"])) + list(np.arange(3, 38, 30 / s.v["staples"] * 1.1)) + ([-46, -38, -30] if s.k != "C" else [-23.6])
         for z in zs:
             G = UP if z < -1 else NECK; w = 1.9 + .5 * r.random(); y = float(G["T"](z)); yy = lambda x: float(ring(G, z, np.array([np.arcsin(min(.99, (x / float(G["W"](z)))**(1 / G["p"])))]))[0, 1]); a = (r.random() - .5) * 1.3; L = lambda x, up: np.array((x, yy(abs(x)) + up, z + a * x / w))
-            if s.split:
+            if s.split and not (getattr(s, 'mode', '') == 'four' and z > -1):
                 for sd in (1, -1): s.rope([L(sd * w, -.6), L(sd * w, .75), L(sd * w * .45, 1.3 + r.random()), L(sd * .1, 2.2 + 1.4 * r.random())], .30, "steel", "up" if z < -1 else "neck", sd, 4)
             else: s.rope([L(-w, -.6), L(-w, .7), L(0, .95), L(w, .7), L(w, -.6)], .32, "steel", "up" if z < -1 else "neck", 0, 4)
     def cut(s):
@@ -357,14 +357,15 @@ def _tri(img, zb, X, Y, Zi, U, Vv, tex, sh):
             if t0 < -.5: continue
             zb[j, i] = iz; img[j, i, 0] = t0*sh; img[j, i, 1] = tex[p, q, 1]*sh; img[j, i, 2] = tex[p, q, 2]*sh
 def rot(y=0, x=0): a, b = math.radians(y), math.radians(x); return np.array([[1, 0, 0], [0, math.cos(b), -math.sin(b)], [0, math.sin(b), math.cos(b)]]) @ np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]])
-def shot(hd, W, H, yaw, pitch, sc, at, apart=0, turn=0, jaw=0, only=0, dist=330, ss=2):
+def shot(hd, W, H, yaw, pitch, sc, at, apart=0, turn=0, jaw=0, only=0, dist=330, ss=2, pv=6, mv=None):
     """ordinary game light: every face one tone by where it looks, what is wet or deep is paint. apart, turn: how the halves part"""
     w, h = W * ss, H * ss; gy, gx = np.mgrid[0:h, 0:w]; r = np.hypot((gx / w - .5) * 1.1, gy / h - .46); im = np.empty((h, w, 3), np.float32); im[:] = np.array((62, 72, 70)) - np.clip(r * 1.25, 0, 1)[..., None] * np.array((44, 50, 48)); zb = np.zeros((h, w)); cam = rot(yaw, pitch); at = np.array(at, float); f = sc * ss * dist; piv = warp(np.array((0, 1.0, -8)), hd.k)
     for q in hd.q:
         if only and q.side != only: continue
         K = q.K
         if jaw and q.part == "jaw": K = (K - piv) @ rot(0, -jaw).T + piv
-        if apart and q.side: K = (K - (0, 0, 6)) @ rot(q.side * turn * TS, 0).T + (0, 0, 6) + (q.side * apart, 0, 0)
+        if apart and q.side: K = (K - (0, 0, pv)) @ rot(q.side * turn * TS, 0).T + (0, 0, pv) + (q.side * apart, 0, 0)
+        if mv: K = mv(q, K)
         C = (K - at) @ cam.T; Z = dist - C[:, 2]; X, Y = w / 2 + C[:, 0] / Z * f, h / 2 - C[:, 1] / Z * f; n = np.cross(K[2] - K[0], K[3] - K[1]); n = n / (np.linalg.norm(n) + 1e-9); nc = cam @ n; mid = C.mean(0) - (0, 0, dist); n = n if nc @ mid < 0 else -n; sh = .90 + .13 * n[1] + .05 * abs(n[0]) 
         for t in ((0, 1, 2), (0, 2, 3)): i = np.array(t); _tri(im, zb, X[i], Y[i], 1 / Z[i], np.array((0, 1, 1, 0.))[i], np.array((0, 0, 1, 1.))[i], q.tex, sh)
     return Image.fromarray(np.clip(im.reshape(H, ss, W, ss, 3).mean((1, 3)), 0, 255).astype(np.uint8))

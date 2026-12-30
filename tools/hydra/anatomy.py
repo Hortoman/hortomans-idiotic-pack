@@ -26,12 +26,15 @@ class Canvas:
         if rim is not None: c = mix(c, rim, sm(d, rw, rw * .35) * .85)
         s.c[b][M] = c[M]; s.t[b][M] = (base + puff * (1 - np.exp(-d / .45)) + h)[M]; s.wet[b][M] = wet; s.a[b] |= M; return m
 # ---- matters
-def fibres(ang, tone=.5, bundle=1.5, fan=None, pale=.5):
+def fibres(ang, tone=.5, bundle=1.5, fan=None, pale=.5, ends='lr', sinew=.20):
     def f(P, d):
         z, y = P[..., 2], P[..., 1]
         if fan: a = np.arctan2(y - fan[1], z - fan[0]); r = np.hypot(z - fan[0], y - fan[1]); A, B = a * 14, r * .30
         else: c, s_ = np.cos(ang), np.sin(ang); wob = 1.1 * (fb(P, 7, 501, 2) - .5) * 2; A, B = (-z * s_ + y * c) + wob, (z * c + y * s_)
-        Q = np.stack((0 * A, A, B * .13), -1); fi = fb(Q, .34, 503, 3); bu = vn(Q, bundle, 505); ed = np.abs(np.mod(A / bundle + .35 * fb(P, 3, 507, 2), 1) - .5) * 2; c = ramp([(58, 22, 20), (104, 44, 38), (146, 78, 64), (180, 114, 94), (212, 160, 134)], tone + .75 * (fi - .5) + .35 * (bu - .5)); c = mix(c, (216, 192, 166), sm(ed, .90, .985) * pale); return c, .5 * (fi - .5) - .45 * sm(ed, .82, 1) + .25 * np.sqrt(np.clip(1 - ed, 0, 1))
+        Q = np.stack((0 * A, A, B * .13), -1); fi = fb(Q, .34, 503, 3); bu = vn(Q, bundle, 505); ed = np.abs(np.mod(A / bundle + .35 * fb(P, 3, 507, 2), 1) - .5) * 2; c = ramp([(58, 22, 20), (104, 44, 38), (146, 78, 64), (180, 114, 94), (212, 160, 134)], tone + .75 * (fi - .5) + .35 * (bu - .5)); c = mix(c, (30, 10, 10), sm(ed, .80, .90) * sm(ed, .99, .92) * .7); c = mix(c, (222, 206, 182), sm(ed, .93, .985) * pale); bel = np.sqrt(np.clip(1 - ed, 0, 1)); c = c * (.86 + .22 * bel)[..., None]
+        web = sm(fb(np.stack((0 * A, A * .8, B * .35), -1), 1.1, 509, 3), .56, .66); c = mix(c, (200, 172, 150), web * .34)                                     # torn sheath left lying on it
+        i = d > 0; b0, b1 = np.percentile(B[i], (1, 99)) if i.any() else (0, 1); b = (B - b0) / (b1 - b0 + 1e-6); e = np.minimum(b if 'l' in ends else 9 + b * 0, 1 - b if 'r' in ends else 9 + b * 0); st = fb(np.stack((0 * A, A * 2.2, B * .10), -1), .5, 510, 2); te = sm(e + .30 * (st - .5), sinew, sinew * .25); tc = ramp([(128, 104, 84), (186, 170, 146), (220, 212, 192), (240, 236, 222)], .55 + 1.3 * (st - .5)); c = c * (1 - te[..., None]) + tc * te[..., None]                       # fibre by fibre it turns to tendon
+        return c, .5 * (fi - .5) - .55 * sm(ed, .82, 1) + .45 * bel + te * (.35 + .5 * (st - .5))
     return f
 def spongy(P, d, table=.38):
     """bone cut through: a hard pale rind, inside a net of beams with marrow in the holes"""
@@ -65,8 +68,11 @@ def dentine(P, d): c = ramp([(150, 112, 70), (196, 162, 112), (224, 200, 156), (
 def pulp(P, d): return ramp([(44, 8, 10), (110, 26, 28), (160, 66, 58)], .3 + .8 * fb(P, .6, 571)), 0 * d
 def sheath(P, d): return ramp([(150, 120, 104), (196, 170, 150), (222, 204, 184)], .5 + .8 * (fb(P, .7, 573) - .5)), 0 * d
 CORD = lambda z: np.interp(z, [-3, 1, 5, 12, 22, 32, 42], [13.4, 12.4, 11.2, 8.9, 6.4, 4.8, 4.2])
-def upper(tooth):
+VERT = []                                          # (number, kind, outline) of every bone of the neck, for the spikes
+def hollow(P, d): c, h = spongy(P, d, .30); k = sm(d, .25, .75)[..., None]; q, g = cave(P, d); return c * (1 - k) + mix(q, (70, 22, 20), .25 + .5 * fb(P, .8, 591)) * k, h * (1 - k[..., 0]) - 2.0 * k[..., 0]
+def upper(tooth, odd=0):
     """skull and neck in one piece"""
+    VERT.clear(); M_ = lambda i: spongy if i % 2 == odd else hollow
     C = Canvas(); q = np.linspace(-64, 1, 60); n = np.linspace(1, 42, 40); T = lambda z: np.where(z < 1, H.UP["T"](np.clip(z, -64, 1)), H.NECK["T"](np.clip(z, -6, 40)) + .8 * sm(z, 5, 1)); B = lambda z: np.where(z < 1, H.UP["B"](np.clip(z, -64, 1)), H.NECK["B"](np.clip(z, -6, 40)) + 3.5 * sm(z, 6, 1)); al = np.r_[q, n]; out = np.r_[np.stack((al, T(al)), 1), np.stack((al, B(al)), 1)[::-1]]
     L = C.lay; body = L(out, fibres(-.22, .48), .2, soft=False); band = lambda a, b, z0, z1, n=30: (lambda z: np.r_[np.stack((z, T(z) - a), 1), np.stack((z, T(z) - b), 1)[::-1]])(np.linspace(z0, z1, n))
     kw = dict(only=body)
@@ -74,18 +80,20 @@ def upper(tooth):
     L([(2, 21.6), (14, 18.6), (28, 15.4), (42, 13.6), (42, 6.5), (28, 8.8), (14, 12.6), (3, 15.6)], fibres(-.62, .50, 1.3), .3, **kw); L([(6, 13.8), (18, 10.6), (42, 6.8), (42, 5.6), (18, 8.6), (6, 12)], fibres(.35, .42, .9), .3, **kw)
     for z in np.arange(5, 40, 3.1): L([(z, CORD(z) + 2.8), (z - 3.4, CORD(z) + 6.2), (z - 5.8, float(T(np.array(z - 5.8))) - 2.6)], rope(-1.1), .3, width=[.35, .9, .6], shade=.35, **kw)      # sheets of the neck band down to each spine
     L([(-1.5, 23.4), (6, 20.2), (16, 17.4), (28, 14.6), (42, 13.0)], rope(-.22), .9, width=[1.2, 1.9, 1.8, 1.6, 1.5], rim=(120, 92, 60), **kw)
-    L([(4, 7.4), (14, 4.6), (28, 1.6), (42, .2), (42, -2.6), (28, -1.4), (14, 1.2), (5, 4.4)], fibres(-.16, .46, 1.1), .4, **kw)                               # under the spine
+    L([(4, 7.4), (14, 4.6), (28, 1.6), (42, .2), (42, -2.6), (28, -1.4), (14, 1.2), (5, 4.4)], fibres(-.16, .46, 1.1, sinew=.07), .4, **kw)                               # under the spine
     L([(1, -5.4), (12, -8.4), (42, -10.4), (42, -9.0), (12, -6.8), (2, -4)], fibres(-.05, .5, .7), .4, **kw)                                                       # straps in front of the windpipe
     L([(a, float(CORD(a))) for a in (1, 5, 12, 22, 32, 42)], cave, 0, width=2.7, **kw)
-    first = L([(2.0, 15.6), (4.6, 14.6), (4.9, 13.1), (2.6, 13.8)], spongy, .5, rim=(214, 194, 158), **kw); L([(2.2, 9.9), (4.9, 9.2), (4.7, 7.7), (2.4, 8.2)], spongy, .5, rim=(214, 194, 158), **kw)              # atlas: two arches, no body
-    edges = [5.4, 13.0, 20.2, 27.4, 34.6, 41.8]
+    VERT.append((-1, 'arch', [(2.0, 15.6), (4.6, 14.6), (4.9, 13.1), (2.6, 13.8)])); L([(2.0, 15.6), (4.6, 14.6), (4.9, 13.1), (2.6, 13.8)], M_(-1), .5, rim=(214, 194, 158), **kw); L([(2.2, 9.9), (4.9, 9.2), (4.7, 7.7), (2.4, 8.2)], spongy, .5, rim=(214, 194, 158), **kw)              # atlas: two arches, no body
+    edges = [5.4, 11.8, 17.2, 22.6, 28.0, 33.4, 38.8]
     for i, (a, b) in enumerate(zip(edges[:-1], edges[1:])):
         ya, yb = float(CORD(a)) - 1.55, float(CORD(b)) - 1.55; m = (a + b) / 2; ym = float(CORD(m)) - 1.6
         body_ = [(a - .75, ya - 1.5), (a, ya - .15), (m, ym - .1), (b - .55, yb - .1), (b - .95, yb - 1.4), (b - .35, yb - 3.0), (m, ym - 2.3), (a + .2, ya - 2.9)]
-        L(body_, spongy, .65, rim=(222, 202, 168), rw=.30, **kw)
+        VERT.append((i, 'body', body_)); L(body_, M_(i), .65, rim=(222, 202, 168), rw=.30, **kw)
         if i == 0: L([(3.4, 11.0), (4.4, 11.4), (5.8, 10.6), (5.8, 8.6), (4.2, 9.2)], spongy, .6, rim=(222, 202, 168), rw=.3, **kw)                                  # the tooth of the axis
         if b < 41: L([(b - .75, yb - .35), (b - .15, yb - .4), (b + .02, yb - 1.5), (b - .1, yb - 2.8), (b - .62, yb - 2.75), (b - .95, yb - 1.5)], gristle, .7, **kw)
-        ta, tb = float(CORD(a + 1)) + 1.5, float(CORD(b - 1.2)) + 1.5; sp = [(a + .6, ta), (a - .2, ta + 3.4), (a + 2.6, ta + 4.3), (b + 1.2, tb + 3.6), (b + .5, tb + 1.4), (b - 1.4, tb)] if i == 0 else [(a + 1.2, ta), (m - .6, ta + 2.7), (m + 1.6, tb + 2.7), (b - 1.2, tb)]; L(sp, spongy, .6, rim=(222, 202, 168), rw=.28, **kw)
+        ta, tb = float(CORD(a + 1)) + 1.5, float(CORD(b - 1.2)) + 1.5; sp = [(a + .6, ta), (a - .2, ta + 3.4), (a + 2.6, ta + 4.3), (b + 1.2, tb + 3.6), (b + .5, tb + 1.4), (b - 1.4, tb)] if i == 0 else [(a + 1.2, ta), (m - .6, ta + 2.7), (m + 1.6, tb + 2.7), (b - 1.2, tb)]; VERT.append((i, 'spine', sp)); L(sp, M_(i), .6, rim=(222, 202, 168), rw=.28, **kw)
+    for a, b, w_ in (([(5, 5.6), (16, 2.6), (30, -.2), (42, -1.6)], sheath, .55), ([(3, 3.0), (14, .2), (28, -2.0), (42, -2.6)], pulp, .85), ([(9, -7.6), (24, -8.6), (42, -9.4)], pulp, .6)): L(a, b, .8, width=[w_ * .5, w_, w_ * .8], rim=(96, 40, 38), rw=.1, **kw)
+    for z in np.arange(7, 41, 4.4): yy = float(CORD(z)); L([(z, yy - 5.6), (z + 1.6, yy - 7.0), (z + 4.2, yy - 8.2)], fibres(-.5, .8, .3, sinew=.6), .5, width=[.9, .5, .15], shade=.6, **kw)                 # a tendon to the foot of each bone
     # ---- throat, windpipe, gullet
     TR = [(8, -5.0), (16, -5.6), (28, -6.2), (42, -7.0)]; L(TR, lining(.5), .2, width=4.0, **kw)
     for z in np.arange(8.6, 42, 1.75): y = np.interp(z, *zip(*TR)); [L([(z - .52, y + k * 1.72 + .42), (z + .52, y + k * 1.72 + .42), (z + .55, y + k * 1.72 - .38), (z - .55, y + k * 1.72 - .38)], gristle, .7, **kw) for k in (1, -1)]

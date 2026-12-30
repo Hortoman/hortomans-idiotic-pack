@@ -1,6 +1,6 @@
 # The pale hydra, the fight
 
-**The plan and the state of this boss.** **Row:** T50 · **Status:** he picked head C, the grin; its second round is drawn (2026-12-30), not exported, not in the pack; waits for his word on it. How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
+**The plan and the state of this boss.** **Row:** T50 · **Status:** head C, the grin, in its third round, with a light version of 350 to 470 faces (2026-12-30); not exported, not in the pack; waits for his word. Next: S neck and body. How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
 
 ## His words (2026-12-30), tidied
 
@@ -46,6 +46,26 @@
 - **Skin:** pale, very detailed, light seeming to pass through it: slight redness, veins, arteries, capillaries, slimy wet, dirt on the underside and limbs, old dried blood and pus along the cut, most detail round the head.
 - **After the first look** ("truly strong start"): more horse, less vulture; less pink; teeth angular, less rounded, jumbling over each other a bit.
 
+## The order of the fight, as he has it now (2026-12-30, 22:05; replaces S4 to S7 where they differ)
+
+1. **Phase 1, crack the head.** Only the head can be hurt. Hit it until it splits; then it acts as **one four-way mouth** (he names a creature of a famous show; ours is our own: two halves, each with its upper and lower jaw, round one throat).
+2. **Phase 2, the first climb.** Staggered by enough blows to the head, or baited into walls. On its back you unleash the hydra: the neck parts.
+3. **Phase 3, two heads that think for themselves.** Each has to be staggered, by blows or into a wall, to climb the body again and split the chest.
+4. **Then again, but together:** the heads work as one to bring you into the hollow of the chest. How it dies: S7 still stands.
+
+"Only info for now", he says: nothing of the fight is built.
+
+**My reading, to confirm:** the tongue lives in both halves of phase 1 and hangs limp once the neck has parted. He said "from phase 2 on" before this order existed.
+
+## The Grin, round three (2026-12-30)
+
+- **His words, tidied:** the pulled skin clips itself, clean it; vertebrae a bit like teeth: each side alternates which one stands out and which is missing a bit, so they close together like a bigger mouth, **and so will the ribs later**; polish muscles and tendons; then shrink the detail into texture, so that the head is small enough to go with a long S-shaped neck and a large decrepit body.
+- **Pictures:** [look](../../../tools/hydra/pictures/grin_look.jpg), [skin](../../../tools/hydra/pictures/grin_skin.jpg), [neck](../../../tools/hydra/pictures/grin_neck.jpg), [inside](../../../tools/hydra/pictures/grin_inside.jpg), [four-way mouth](../../../tools/hydra/pictures/grin_fourway.jpg), [light head](../../../tools/hydra/pictures/grin_light.jpg).
+- **Clean skin:** `field` measures how far out the head reaches at each place, `drape` lays a sheet over it and never under. Use it for every cloth, string and flap of the body.
+- **Spikes:** `VERT` in `anatomy.py` lists each neck bone with its outline; even numbers stand out on one half, odd ones on the other, the partner has the hole. Ribs: the same rule.
+- **Light head** (`light.py`): plain faces look at the sculpt and take its colours. 348 faces shut, 421 as four-way mouth, 466 split; about .9 million texels, so one sheet of 1024. Strings, sockets and vessels are paint; teeth, staples and cheek are cut-out strips. It leaves some 2,000 of 2,500 faces for neck and body.
+- **Four-way mouth costs no new model:** the cut and the jaw are the four quarters; only bones that turn, and the throat behind.
+
 ## The heads, round one
 
 `python3 tools/hydra/head.py` draws [A the patient](../../../tools/hydra/pictures/head_A.jpg), [B the stillborn](../../../tools/hydra/pictures/head_B.jpg), [C the grin](../../../tools/hydra/pictures/head_C.jpg): side, front shut, front split, inside. One model, three warps and sets of teeth.
@@ -64,7 +84,7 @@
 
 ## Asked and still to ask
 
-Waiting: his word on the grin. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
+Waiting: his word on the light head and on when the tongue goes limp. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
 
 ## Stations
 

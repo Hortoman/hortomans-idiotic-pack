@@ -86,3 +86,7 @@ Without any hair 556 were left: **the coat was not the whole weight.** What work
 ## What fossils say
 
 Fibres and broad filaments are known in a relative, fibres and scales on one body in dinosaurs further away: skin and feathers in the [Therizinosaurus sheet](../science/therizinosaurus.md). Bare patches and colours are ours.
+
+## Loose skin and strings that must not cut through the body
+
+Measure first how far out the body reaches at every place of the side view, lay the sheet there with a small gap, smooth it, push out again, a dozen times (`field`, `drape` in [`tools/hydra/grin.py`](../../../tools/hydra/grin.py)). Strings afterwards, over the sheet. Edges between two ties are drawn **in**, never out. Pale hydra, 2026-12-30, drawn only.
