@@ -123,7 +123,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | radio_data.js | the songs of the two stations (empty until they arrive) |
 | zoo_pick.js | the pictured pick list of the race and arena posts |
 | zoo_catalog.js | museum: who shares an exhibit and each one's biome (hall, family and order are in tools/roster.json) |
-| zoo_lab.js | the zoo's performance hall: post menu, the test that runs by itself (`stepsOf`), the board of rows `qol:lab_board` (made by `make_zoo_lab.py`), results and their QR; place and size: `LAB` in zoo_land.js. See [measuring performance](performance.md) |
+| zoo_lab.js | the zoo's performance hall: post menu, the test that runs by itself (`stepsOf`), the board of rows `qol:lab_board` (made by `make_zoo_lab.py`), "What Costs" and its bodies (made by `make_cost_bodies.py`), results and their QR; place and size: `LAB` in zoo_land.js. See [measuring performance](performance.md) |
 | zoo_race.js | the zoo race track: race post menu, animals moved along their lanes by script, your own lap time (lap line and track box: `TRACK` in zoo_land.js) |
 | rush.js | land is made in bursts while everybody stands still and has agreed; the order in which land is made (`rank`) |
 | zoo_mars.js | alien towns on the zoo's Mars: their houses, stores and settlers |

@@ -27,7 +27,9 @@ def xf(s, n, P):
 def scaled(m):
     """calm: what a bone does when a pose does not name it. Lids and third lid are away, so old poses work as they are"""
     m.xf = types.MethodType(xf, m); m.calm = getattr(m, "calm", {}); return m
-def angles(R): return tuple(math.degrees(a) for a in (math.atan2(R[2, 1], R[2, 2]), math.asin(max(-1, min(1, -R[2, 0]))), math.atan2(R[1, 0], R[0, 0])))
+def angles(R):
+    if abs(R[2, 0]) > 1 - 1e-9: return math.degrees(math.atan2(-R[1, 2], R[1, 1])), math.degrees(math.asin(max(-1, min(1, -R[2, 0])))), 0.     # a face straight to the side: only the sum of the other two is known
+    return tuple(math.degrees(a) for a in (math.atan2(R[2, 1], R[2, 2]), math.asin(max(-1, min(1, -R[2, 0]))), math.atan2(R[1, 0], R[0, 0])))
 def unit(v): v = np.asarray(v, float); return v / np.linalg.norm(v)
 # ---- shapes, in the plane of the eye: u towards the snout, v up, 1 = the radius ----------------------------------------------------------------
 def opening(u, v, corner=.3):

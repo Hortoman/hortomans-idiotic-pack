@@ -24,7 +24,14 @@
     "t14": "textures/entity/lab_board/14",
     "t15": "textures/entity/lab_board/15",
     "t16": "textures/entity/lab_board/16",
-    "t17": "textures/entity/lab_board/17"
+    "t17": "textures/entity/lab_board/17",
+    "t18": "textures/entity/lab_board/18",
+    "t19": "textures/entity/lab_board/19",
+    "t20": "textures/entity/lab_board/20",
+    "t21": "textures/entity/lab_board/21",
+    "t22": "textures/entity/lab_board/22",
+    "t23": "textures/entity/lab_board/23",
+    "t24": "textures/entity/lab_board/24"
    },
    "geometry": {
     "default": "geometry.qol_lab_board"
