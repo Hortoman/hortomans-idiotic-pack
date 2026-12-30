@@ -11,18 +11,19 @@ SETS = {  # what sets the three apart, in numbers
     "B": dict(H=(2.5, 38.5, -13.5), size=1.06, jaw=-3, limb=1.06, waist=1.12, hand=1.12),
     "C": dict(H=(3.0, 38.5, -15.0), size=1.12, jaw=13, limb=.8, waist=.72, hand=1.38)}
 # round two (2026-12-30): his pick was a mix. Body of C, bowels of B, eyes of A; D, E and F differ in what the bowels do
-SETS |= {k: dict(H=(3.0, 38.5, -15.0), size=1.12, jaw=13, limb=.72, waist=.66, hand=1.36) for k in "DEF"}
+SETS |= {k: dict(H=(3.0, 38.5, -15.0), size=1.12, jaw=13, limb=.72, waist=.66, hand=1.36) for k in "DEFG"}
 def joints(V):
-    X = "C" if V in "DEF" else V
+    X = "C" if V in "DEFG" else V
     arms = {-1: [wrong((-7.8, 44, 0)), (-16, 40, 10), (-12.5, 10.5, -3)], 1: [wrong((7.8, 44, 0)), (13, 27, -4), (17.5, 22, 7), (10, 19, -12)]}
     legs = {-1: [(-3.4, 26, 4.5), (-11.5, 19.5, -2), (-3.5, 8.5, 8), (-8.5, 1.6, 2)], 1: [(3.4, 26, 4.5), (2.5, 15, -9), (8.5, 10, 2), (4.5, 1.6, -4)]}
     if X == "C":
         arms = {-1: [wrong((-8.4, 44, 0)), (-20, 46.5, 11), (-16.5, 12.5, -5)], 1: [wrong((8.4, 44, 0)), (16, 28, -3), (22, 25, 9), (13, 21, -15)]}
         legs = {-1: [(-3.4, 26, 4.5), (-13.5, 21, -4), (-4.5, 9, 9), (-10, 1.6, 1)], 1: [(3.4, 26, 4.5), (3.5, 16, -11), (9.5, 11, 3), (5.5, 1.6, -5)]}
     return tuple({s: [np.array(p, float) for p in J] for s, J in q.items()} for q in (arms, legs))
-def build(V):
-    X = "C" if V in "DEF" else V; new = V in "DEF"
-    K = SETS[V]; b = Beast(V); H = np.array(K["H"]); ARMS, LEGS = joints(V); up, front, lm = (0, 1, 0), (0, 0, -1), K["limb"]; hornm, teeth, claw_ = horn_mat(), tooth(), claw(); gutA, gutB, gutC = gut(.66), gut(.52), gut(.38)
+def build(V, fine=1.5):
+    fine = fine if V == "G" else False
+    X = "C" if V in "DEFG" else V; new = V in "DEFG"; G2 = V == "G"; VEINS[0] = 0.0 if G2 else 1.0; rd = dict(round_=True, k=1.05) if G2 else {}
+    K = SETS[V]; b = Beast(V, fine); H = np.array(K["H"]); ARMS, LEGS = joints(V); up, front, lm = (0, 1, 0), (0, 0, -1), K["limb"]; hornm, teeth, claw_ = horn_mat(), tooth(), claw(); gutA, gutB, gutC = gut(.66), gut(.52), gut(.38)
     # ---- trunk: one tube from the hips to the skull
     neck0 = np.array((-2.5, 40, -7.)) if X != "C" else np.array((-3, 40.5, -8.)); skull = H + TILT @ (np.array((0, 2.4, 4.6)) * K["size"])
     path = [wrong((0, 24, 4)), wrong((0, 27.5, 5)), wrong((0, 32.5, 6.2)), wrong((0, 37, 5.2)), wrong((0, 41.5, 3.2)), wrong((0, 45, -.6)), wrong((0, 45.2, -5)), (neck0 * .4 + skull * .6) + (0, 2.4, 0), skull]
@@ -39,54 +40,59 @@ def build(V):
     tr = lambda q: .55 * bump(np.abs(q.th), 1.2, .5) * bump(q.v, .3, .05)
     b.tube("chest", path, wid, skin(trunk, .6, flush=tr), dep, n=12, F=Fs, cross=[1] * 9 + [1, 0, 0], skip=(4, 5, 6) if V == "E" else ())
     sk_hi = skin(tone=.74, bruise=.2, vein=.1); knob = skin(folds(.5, .3, 5, .1), .72, flush=lambda q: .35 * np.ones(q.s.shape), vein=.1)
+    if G2: knob = skin(lambda q: .12 * bump(q.th, 0, .6), .66, bruise=.2)
     # spine: what sticks out of a back with nothing on it
     fins = X == "C"
     for i, (y, z) in enumerate(((27, 8), (30, 8.6), (33, 8.9), (36, 9.2), (39, 9.4), (42, 8.6), (45, 6.6), (47.6, 2.4), (48.2, -2.6))):
         p = wrong((0, y, z)); g = i / 8; back = np.array((0, (.8 if X == "C" else .25) + .9 * g ** 2, 1 - .7 * g)); back /= np.linalg.norm(back)
-        if fins: L_ = 4.4 + 4.2 * math.sin(math.pi * min(1, .15 + g * .9)); b.tube("spine", [p - back * 1.6, p + back * L_ * .3, p + back * L_ * .65 + (0, -.4, 0), p + back * L_ + (0, -1.4, 0)], [3.2, 1.7, .7, .1], mat(lambda q: over(skin(tone=.7)(q), shade(BONE_, .35 + .4 * smooth(q.P, 1.2, 44)), np.clip((q.v - .5) * 4, 0, 1) * .9)), [3.4, 2.4, 1.0, .1], F=up, n=2 if new else 3)
+        if fins: L_ = 4.4 + 4.2 * math.sin(math.pi * min(1, .15 + g * .9)); b.tube("spine", [p - back * 1.6, p + back * L_ * .3, p + back * L_ * .65 + (0, -.4, 0), p + back * L_ + (0, -1.4, 0)], [3.2, 1.7, .7, .1], mat(lambda q: over(skin(tone=.7)(q), shade(BONE_, .35 + .4 * smooth(q.P, 1.2, 44)), np.clip((q.v - .5) * 4, 0, 1) * .9)), [3.4, 2.4, 1.0, .1], F=up, n=2 if new else 3, one=True, k=1.3)
         else: b.tube("spine", [p + (0, 1.1, -.4), p + (0, -1.1, -.4)], 2.0 - .5 * (i < 3), sk_hi, 2.2, F=(0, 0, 1))
     for s in (-1, 1):
         S = lambda *p: wrong((s * p[0], p[1], p[2]))
-        b.tube("blade", [S(2, 47, 3.6), S(4.4, 43.5, 6.6), S(3.4, 38.6, 8.4)], [2.4, 5.2, 1.8], skin(lambda q: .22 * bump(np.abs(q.th), 1.5, .5) - .12 * bump(q.th, 0, .7), .62), [1.4, 1.8, 1.2], F=(0, .3, 1))
+        b.tube("blade", [S(2, 47, 3.6), S(4.4, 43.5, 6.6), S(3.4, 38.6, 8.4)], [2.0, 3.6, 1.6] if G2 else [2.4, 5.2, 1.8], skin(lambda q: .22 * bump(np.abs(q.th), 1.5, .5) - .12 * bump(q.th, 0, .7), .62), [1.4, 1.8, 1.2], F=(0, .3, 1), one=True)
         b.tube("collar", [S(.6, 43.6, -4.4), S(4, 45.4, -4.6), S(8, 45.4, -1.2)], [1.2, 1.1, 1.5], sk_hi, F=front)
-        b.tube("hip", [S(1.6, 25.2, .9), S(4.6, 28.4, 2.0), S(5.2, 30, 6)], [1.8, 2.0, 1.4], sk_hi, F=front)
+        if not G2: b.tube("hip", [S(1.6, 25.2, .9), S(4.6, 28.4, 2.0), S(5.2, 30, 6)], [1.8, 2.0, 1.4], sk_hi, F=front)
         if X != "B" and V != "E":                                  # ribs that stand out for real, where the light catches them
             for i in range(4 if X == "A" else 5): y = 36.0 + i * 1.95; b.tube("rib", [S(1.4, y - .4, .7 - i * .95), S(4.9, y + .5, 1.2 - i * .95), S(6.0 - .2 * (i < 1), y + 1.8, 5.6 - i * .9)], [.7, .95, .7], sk_hi, F=front)
     # ---- arms
     for s, J in ARMS.items():
         a = "armR" if s < 0 else "armL"; N_ = len(J) - 1; red = lambda q: .8 * bump(q.v, 1, .1) + .5 * bump(q.v, 0, .08)
-        b.tube(a, [J[0] + (-s * 2.6, .6, 0), J[0], J[0] + (J[1] - J[0]) * .32], np.array([4.4, 5.4, 4.0]) * (.84 if new else 1), skin(lambda q: .12 * np.cos(q.th * 5), .66, bruise=.3), F=up, cross=True)     # shoulder
+        b.tube(a, [J[0] + (-s * 2.6, .6, 0), J[0], J[0] + (J[1] - J[0]) * .32], np.array([4.4, 5.4, 4.0]) * (.84 if new else 1), skin(lambda q: .12 * np.cos(q.th * 5), .66, bruise=.3), F=up, cross=True, **rd)     # shoulder
         for n in range(N_):
             p, q_ = J[n], J[n + 1]; v = q_ - p; m_ = (p + q_) / 2; F = (0, 0, -1) if abs(v[1]) > abs(v[2]) else (0, 1, 0); last = n == N_ - 1; thick = (3.7 - .35 * n) * lm
             bend = np.array((s * .7, .2, .9 - n * .8)); prof = [1.0, 1.24, 1.02, .74, .92] if not last else [1.1, 1.3, .98, .66, .82]
             pts = [p, p + v * .24 + bend * .8, p + v * .5 + bend, p + v * .78 + bend * .5, q_]
-            b.tube(a, pts, np.array(prof) * thick, skin(sinew(3 if n else 2, .2, .05, 1.05, .22, lines=.2), .6, flush=red, blood=(.5 if new else .9) if last else 0), np.array(prof) * thick * .92, n=4 if N_ == 2 or n == 0 else 3, F=F, cross=[1, 1, 0, 0] if N_ == 2 or n == 0 else [1, 1, 0])
+            b.tube(a, pts, np.array(prof) * thick, skin(sinew(3 if n else 2, .2, .05, 1.05, .22, lines=.2), .6, flush=red, blood=0 if G2 else (.5 if new else .9) if last else 0, soot=(lambda q: np.clip((q.v - .5) * .7, 0, .3)) if G2 and last else None), np.array(prof) * thick * .92, n=4 if N_ == 2 or n == 0 else 3, F=F, cross=[1, 1, 0, 0] if N_ == 2 or n == 0 else [1, 1, 0], **rd)
             if n < N_ - 1:                                        # the elbow: a bare knob of bone pushing the skin
-                d0, d1 = v / np.linalg.norm(v), (J[n + 2] - q_) / np.linalg.norm(J[n + 2] - q_); o = d0 - d1; o /= np.linalg.norm(o)
-                b.tube(a, [q_ - o * 1.4, q_ + o * (2.1 if X != "C" else 3.0)], 2.9 * lm ** .5, knob, 2.6 * lm ** .5, n=1, F=up if abs(o[1]) < .8 else front, cross=True)
+                d0, d1 = v / np.linalg.norm(v), (J[n + 2] - q_) / np.linalg.norm(J[n + 2] - q_); o = d0 - d1; o /= np.linalg.norm(o); tg = d0 + d1 + 1e-6; tg /= np.linalg.norm(tg)
+                b.tube(a, [q_ - tg * 1.5 - o * .8, q_ - tg * .6 + o * .1, q_ + tg * .6 + o * .1, q_ + tg * 1.5 - o * .8] if G2 else [q_ - o * 1.4, q_ + o * (2.1 if X != "C" else 3.0)], [2.1, 2.7, 2.7, 2.0] if G2 else 2.9 * lm ** .5, knob, [2.1, 2.7, 2.7, 2.0] if G2 else 2.6 * lm ** .5, n=2 if G2 else 1, F=o if G2 else up if abs(o[1]) < .8 else front, cross=True, **rd)
         # ---- hands: broad, long, ending in hooks
         wr = J[-1]; hd = "handR" if s < 0 else "handL"; hs = K["hand"]; low = s < 0
         fw = np.array((0, -.92, -.38)) if low else np.array((-s * .12, -.72, -.68)); fw /= np.linalg.norm(fw); sd = np.array((1., 0, 0)); sd -= fw * (sd @ fw); sd /= np.linalg.norm(sd); bk = np.cross(sd, fw); bk = bk if bk[2] < 0 or bk[1] > .5 else -bk
         at = lambda a_, x, o=0.: wr + (fw * a_ + sd * x + bk * o) * hs
         tend = skin(lambda q: .2 * np.cos(q.l[..., 0] * 3.6) * (np.abs(q.th) < 1.4), .58, flush=lambda q: .5 * bump(q.v, 1, .2), blood=.9, vein=.6)
+        if G2:
+            tend = skin(lambda q: .13 * np.cos(q.l[..., 0] * 2.6) * (np.abs(q.th) < 1.2) * np.clip(q.v * 3, 0, 1), .62, soot=lambda q: .18 + .4 * q.v, blood=.45, vein=0, bruise=0)
         b.tube(hd, [at(-.8, 0), at(2.0, 0, .3), at(4.0, 0)], np.array([2.7, 4.6, 5.2]) * hs, tend, np.array([2.3, 2.3, 1.9]) * hs, F=bk, cross=[1, 0])
         fing = skin(lambda q: folds(.36, .05, 5, .2)(q) + folds(.7, .05, 5, .2)(q) + .12 * bump(np.abs(q.th), 0, .7), .56, flush=lambda q: .7 * bump(q.v, .34, .07) + .7 * bump(q.v, .68, .07), blood=1., vein=0)
+        if G2:
+            fing = skin(lambda q: .2 * bump(q.v, .0, .09) + .22 * bump(q.v, .5, .1) + .12 * bump(q.th, 0, .7), .62, soot=lambda q: .5 + .4 * q.v, blood=.55, vein=0, bruise=0)
         reach_ = 1.0 if low else 1.12
         for i in range(4):
             j = i - 1.5; L = (3.6, 5.0, 5.6, 4.4)[i if s > 0 else 3 - i] * reach_; r0 = 3.9 + (.35 if i in (1, 2) else 0)
             curl = (.9, .2) if low else (.9, -1.6)
             P = [at(r0 - .5, j * 1.32), at(r0 + L * .5, j * 1.72, curl[0]), at(r0 + L, j * 2.0, curl[1])]
-            b.tube("finger" + a[-1], P, np.array([1.5, 1.2, 1.05]) * hs, fing, F=bk, n=2 if X != "B" else 2)
+            b.tube("finger" + a[-1], P, np.array([1.6, 1.25, 1.05] if G2 else [1.5, 1.2, 1.05]) * hs, fing, F=bk, n=2 if X != "B" else 2)
             e = P[-1]; b.tube("finger" + a[-1], [e - fw * .3, e + (fw * 1.7 - bk * .7 + sd * j * .15) * hs, e + (fw * 2.9 - bk * 2.4 + sd * j * .1) * hs], np.array([1.05, .8, .28]) * hs, claw_, F=bk)
         T_ = [at(1.0, -s * 2.0), at(2.8, -s * 3.9, -.6), at(5.4, -s * 4.3, -1.5)]; b.tube("thumb" + a[-1], T_, np.array([1.6, 1.3, 1.0]) * hs, fing, F=bk); b.tube("thumb" + a[-1], [T_[-1], T_[-1] + (fw * 2.4 - bk * 1.3 + sd * s * .5) * hs], np.array([.9, .4]) * hs, claw_, n=1, F=bk)
     # ---- legs
     for s, (hp_, kn, hk, ft) in LEGS.items():
         a = "legR" if s < 0 else "legL"; v = kn - hp_; w_ = hk - kn
-        b.tube(a, [hp_ + (-s * .8, .8, 0), hp_ + v * .3 + (s * .9, .8, -.4), hp_ + v * .65 + (s * .4, .4, -.6), kn], np.array([4.8, 5.4, 4.2, 3.4]) * lm, skin(sinew(3, .2, 0, 1, .06, lines=.2), .6, flush=lambda q: .4 * bump(q.v, 1, .12)), np.array([5, 6.0, 4.6, 3.6]) * lm, n=3, F=(0, .6, -.8), cross=[1, 1, 0])
-        d_ = v / np.linalg.norm(v) - w_ / np.linalg.norm(w_); d_ /= np.linalg.norm(d_); b.tube(a, [kn - d_ * 1.2, kn + d_ * 1.9], 3.3 * lm ** .5, knob, 3.2 * lm ** .5, n=1, F=up if abs(d_[1]) < .8 else front, cross=True)
-        b.tube(a, [kn, kn + w_ * .3 + (0, .1, 1.3), kn + w_ * .68 + (0, .2, .6), hk], np.array([2.9, 3.7, 2.2, 2.1]) * lm, skin(sinew(3, .2, .1, 1.1, .2, 0, .2), .6, flush=lambda q: .5 * bump(q.v, 1, .1)), np.array([3, 4.2, 2.5, 2.2]) * lm, n=3, F=front, cross=[1, 0, 0])
-        b.tube(a, [hk + (0, 1.2, 1.3), hk, (hk + ft) / 2 + (0, .3, .2), ft + (0, .4, 0)], np.array([1.7, 2.5, 1.9, 2.6]) * (lm + 1) / 2, skin(sinew(2, .16, .1, 1.1, .1), .54), n=2, F=front)
-        b.tube(a, [(ft[0], 1.9, ft[2] + 2.2), (ft[0] - s * .3, 1.7, ft[2] - .6), (ft[0] - s * .5, 1.2, ft[2] - 4)], [2.6, 3.9, 4.6], skin(lambda q: .18 * np.cos(q.l[..., 0] * 3.8), .5), [2.8, 2.6, 1.7], F=up)
+        b.tube(a, [hp_ + (-s * .8, .8, 0), hp_ + v * .3 + (s * .9, .8, -.4), hp_ + v * .65 + (s * .4, .4, -.6), kn], np.array([4.8, 5.4, 4.2, 3.4]) * lm, skin(sinew(3, .2, 0, 1, .06, lines=.2), .6, flush=lambda q: .4 * bump(q.v, 1, .12)), np.array([5, 6.0, 4.6, 3.6]) * lm, n=3, F=(0, .6, -.8), cross=[1, 1, 0], **rd)
+        d_ = v / np.linalg.norm(v) - w_ / np.linalg.norm(w_); d_ /= np.linalg.norm(d_); tg = v / np.linalg.norm(v) + w_ / np.linalg.norm(w_); tg /= np.linalg.norm(tg); b.tube(a, [kn - tg * 1.8 - d_ * .9, kn - tg * .7, kn + tg * .7, kn + tg * 1.8 - d_ * .9] if G2 else [kn - d_ * 1.2, kn + d_ * 1.9], [2.6, 3.3, 3.2, 2.3] if G2 else 3.3 * lm ** .5, knob, [2.6, 3.3, 3.2, 2.3] if G2 else 3.2 * lm ** .5, n=2 if G2 else 1, F=d_ if G2 else up if abs(d_[1]) < .8 else front, cross=True, **rd)
+        b.tube(a, [kn, kn + w_ * .3 + (0, .1, 1.3), kn + w_ * .68 + (0, .2, .6), hk], np.array([2.9, 3.7, 2.2, 2.1]) * lm, skin(sinew(3, .2, .1, 1.1, .2, 0, .2), .6, flush=lambda q: .5 * bump(q.v, 1, .1)), np.array([3, 4.2, 2.5, 2.2]) * lm, n=3, F=front, cross=[1, 0, 0], **rd)
+        b.tube(a, [hk + (0, 1.2, 1.3), hk, (hk + ft) / 2 + (0, .3, .2), ft + (0, .4, 0)], np.array([1.7, 2.5, 1.9, 2.6]) * (lm + 1) / 2, skin(sinew(2, .16, .1, 1.1, .1), .54), n=2, F=front, **rd)
+        b.tube(a, [(ft[0], 1.9, ft[2] + 2.2), (ft[0] - s * .3, 1.7, ft[2] - .6), (ft[0] - s * .5, 1.2, ft[2] - 4)], [2.6, 3.9, 4.6], skin(lambda q: (.1 if G2 else .18) * np.cos(q.l[..., 0] * 3.8), .5, soot=(lambda q: .6 + 0 * q.v) if G2 else None), [2.8, 2.6, 1.7], F=up)
         for i in (-1, 0, 1): x = ft[0] - s * .5 + i * 1.6; b.tube("claw", [(x, 1.2, ft[2] - 3.6), (x + i * .8, 1.6, ft[2] - 6.2), (x + i * 1.0, .2, ft[2] - 8.4)], [1.5, 1.2, .35], claw_, F=up, n=1 if new else 2)
     # ---- head, drawn straight and then cocked with TILT
     z_ = K["size"]; hinge = np.array((0, -1.6, -.4)); drop = rot(-K["jaw"], 0, 0); h = lambda *p: H + TILT @ (np.array(p, float) * z_); jw = lambda *p: h(*(hinge + drop @ (np.array(p, float) - hinge))); inv = lambda P: (P - H) @ TILT / z_
@@ -104,27 +110,29 @@ def build(V):
         def f(q): t, soot = face(q.P); c = base(q); c = np.where(t[..., None] < 0, c * (1 + t[..., None] * 1.5), c + (255 - c) * t[..., None] * .5); c = over(c, (30, 9, 10), soot * .95); l = inv(q.P); return over(c, (132, 36, 38), lip * np.clip((-.6 - l[..., 1]) * .8, 0, .75) * (l[..., 2] < -3) * (.5 + .6 * smooth(q.P, 1.5, 78)) + raw_ * smooth(q.P, 2, 77))   # raw lip
         return mat(f)
     hs_, dark_, gm = head_skin(), void(), gumflesh()
+    if G2: hs_ = meat(-.12, .1)
     b.tube("head", [h(0, 2.2, 5.4), h(0, 3.0, 2.2), h(0, 2.7, -1.6), h(0, 1.7, -4.8), h(0, .5, -8), h(0, -.5, -11.2)], np.array([5.4, 8.2, 8.6, 4.4, 3.9, 3.2]) * z_, hs_, np.array([5.4, 7.2, 7.0, 5.4, 3.9, 2.6]) * z_, n=6, F=Hu, cross=[1, 1, 1, 1, 0, 0])
     for s in (-1, 1):
         o = .35 * s
-        if new: b.tube("gut", [h(.5 * s, 2.7 + o, -7.0), h(3.2 * s, 4.1 + o, -6.4), h(5.9 * s, 4.7 + o, -3.4)], np.array([1.7, 2.3, 2.0]) * z_, gut(.6), F=Hf)      # the lid is bowel too, heavy, slanting to the nose
+        if new: b.tube("gut", [h(.5 * s, 2.7 + o, -7.0), h(3.2 * s, 4.1 + o, -6.4), h(5.9 * s, 4.7 + o, -3.4)], (np.array([1.2, 2.1, 1.5]) if G2 else np.array([1.7, 2.3, 2.0])) * z_, gut(.6), F=Hf)      # the lid is bowel too, heavy, slanting to the nose
         else: b.tube("brow", [h(.7 * s, 2.9 + o, -6.4), h(3.2 * s, 4.2 + o, -5.9), h(5.6 * s, 4.7 + o, -2.6)], np.array([1.5, 2.1, 1.5]) * z_, head_skin(.74), np.array([1.4, 1.9, 2.2]) * z_, F=Hf)          # the brow slants down to the nose
-        b.tube("cheek", [h(4.6 * s, 1.0, .4), h(4.7 * s, -.4 + o, -2.6), h(2.9 * s, -.9, -6.0)], np.array([1.7, 1.8, 1.2]) * z_, head_skin(.76), F=TILT @ np.array((s, 0, 0.)))
+        b.tube("cheek", [h(4.6 * s, 1.0, .4), h(4.7 * s, -.4 + o, -2.6), h(2.9 * s, -.9, -6.0)], np.array([1.7, 1.8, 1.2]) * z_, hs_ if G2 else head_skin(.76), F=TILT @ np.array((s, 0, 0.)))
         e = np.array((s * 3.35, 1.75 + o, 0)); r_ = 2.9 if X != "C" or new else 2.5
         b.tube("socket", [h(*(e + (0, 1.7, -4.6))), h(*(e + (0, -1.7, -4.6)))], 3.5 * z_, dark_, 1.6 * z_, n=1, F=Hf, gap=0)
         b.tube("eye", [h(*(e + (0, r_ / 2, -5.7))), h(*(e + (0, -r_ / 2, -5.7)))], r_ * z_, pale_eye(r_ * z_, .36 if X != "C" or new else .27), .35, n=1, F=Hf, gap=0, solid=False)
     # mouth: gums peeled bare above, a mandible hanging below, threads of cheek between
-    b.tube("gum", [h(*p) for p in ((-3.1, -1.5, -2.6), (-2.7, -1.9, -6.6), (-1.5, -2.2, -10.4), (0, -2.4, -11.4), (1.5, -2.2, -10.4), (2.7, -1.9, -6.6), (3.1, -1.5, -2.6))], 1.5 * z_, gm, 1.9 * z_, n=6, F=-Hu)
+    b.tube("gum", [h(*p) for p in ((-3.1, -1.5, -2.6), (-2.7, -1.9, -6.6), (-1.5, -2.2, -10.4), (0, -2.4, -11.4), (1.5, -2.2, -10.4), (2.7, -1.9, -6.6), (3.1, -1.5, -2.6))], 1.5 * z_, gm, 1.9 * z_, n=6, F=-Hu, one=True)
     b.tube("maw", [h(0, -1.2, -1.2), h(0, -4.2, -1.2), jw(0, -8, -3.4)], np.array([6, 6.2, 5.0]) * z_, dark_, 2.4 * z_, F=Hf)
     jaw_skin = skin(lambda q: .16 * bump(q.th, 0, .5) - .16 * (np.abs(np.sin(q.s * 1.5)) < .2) * (np.abs(q.th) > .6), .6, vein=.3, flush=lambda q: .9 * bump(np.abs(q.th), 0, .7) * np.clip((q.v - .15) * 9, 0, 1) * np.clip((.85 - q.v) * 9, 0, 1)); low = [(-4.3, -1.2, -.2), (-4.0, -7.4, -2.6), (-3.0, -10.3, -8.2), (-1.4, -10.5, -12.2), (0, -10.3, -13.0), (1.4, -10.5, -12.2), (3.0, -10.3, -8.2), (4.0, -7.4, -2.6), (4.3, -1.2, -.2)]
     b.tube("jaw", [jw(*p) for p in low], np.array([1.7, 2.0, 2.0, 2.0, 2.2, 2.0, 2.0, 2.0, 1.7]) * z_, jaw_skin, np.array([3.4, 3.4, 2.6, 2.4, 2.4, 2.4, 2.6, 3.4, 3.4]) * z_, n=8, F=[Hf, Hf, Hu, Hu, Hu, Hu, Hu, Hf, Hf], curve=False)
-    b.tube("jaw", [jw(x * .8, y + 1.3, z + .5) for x, y, z in low[1:-1]], 1.35 * z_, gm, 1.5 * z_, n=6, F=Hu, curve=False)
-    b.tube("jaw", [jw(0, -7.4, -2.4), jw(0, -10, -7), jw(0, -10.2, -11.4)], np.array([6.4, 5, 2.2]) * z_, gm, .9 * z_, F=Hu)                                                                                # floor of the mouth
+    b.tube("jaw", [jw(x * .8, y + 1.3, z + .5) for x, y, z in low[1:-1]], 1.35 * z_, gm, 1.5 * z_, n=6, F=Hu, curve=False, one=True)
+    b.tube("jaw", [jw(0, -7.4, -2.4), jw(0, -10, -7), jw(0, -10.2, -11.4)], np.array([6.4, 5, 2.2]) * z_, gm, .9 * z_, F=Hu, one=True)                                                                                # floor of the mouth
     if X != "B": b.tube("jaw", [jw(.2, -6.4, -3), jw(.4, -8.6, -7), jw(1.0, -8.3, -11.2), jw(1.9, -10.8, -14.6), jw(2.2, -14.4 if X == "C" else -13.2, -14.8)], np.array([2.8, 2.6, 2.1, 1.6, .8]) * z_, gut(.5, .8), np.array([1.4, 1.3, 1.1, .9, .6]) * z_, F=Hu)      # a tongue too long for him
     def fang(at_, x, y, z, dx, dy, dz, w, two=False):
         part = "jaw" if at_ is jw else "tooth"
         a_, e_ = at_(x, y, z), at_(x + dx, y + dy, z + dz); w *= z_
-        if two: m_ = a_ + (e_ - a_) * .55 + (at_(0, 0, -.35) - at_(0, 0, 0)); b.tube(part, [a_, m_, e_], [w, w * .85, w * .25], teeth, F=Hf)
+        if two and G2: q_ = [a_ + (e_ - a_) * t + (at_(0, 0, -.8) - at_(0, 0, 0)) * math.sin(math.pi * t) for t in (0, .3, .55, .78, 1)]; b.tube(part, q_, [w * 1.05, w * 1.0, w * .84, w * .6, w * .25], teeth, F=Hf)
+        elif two: m_ = a_ + (e_ - a_) * .55 + (at_(0, 0, -.35) - at_(0, 0, 0)); b.tube(part, [a_, m_, e_], [w, w * .85, w * .25], teeth, F=Hf)
         else: b.tube(part, [a_, e_], [w, w * .55], teeth, n=1, F=Hf)
     for s in (-1, 1):
         fang(h, 1.95 * s, -2.7, -10.0, .55 * s, -5.6 - .5 * s, -.7, 1.45, True); fang(jw, 2.6 * s, -9.2, -10.2, .5 * s, 5.4 + .5 * s, -.7, 1.35, True)
@@ -143,7 +151,10 @@ def build(V):
     def end(part, pts, w, g, n=4): b.tube(part, pts, np.linspace(w, w * .55, len(pts)), g, n=n, F=(0, 0, 1))
     if new:
         B_ = [gut(.7), gut(.56), gut(.42)]
-        def bowel(part, pts, w, k, n=None, F=(0, .2, 1), cross=False, taper=1.): W = np.linspace(w, w * taper, len(pts)); b.tube(part, pts, W, B_[k], n=n, F=F, cross=cross, swell=.07)
+        def bowel(part, pts, w, k, n=None, F=(0, .2, 1), cross=False, taper=1.): 
+            W = np.linspace(w, w * taper, len(pts))
+            if G2 and taper < 1: pts = list(pts); e_, d_ = np.array(pts[-1], float), np.array(pts[-1], float) - pts[-2]; d_ /= np.linalg.norm(d_); pts += [e_ + d_ * w * taper * .45]; W = np.append(W, w * taper * .5)
+            b.tube(part, pts, W, B_[k], n=n, F=F, cross=cross, swell=.07)
         def on(*p): return h(*p)
         # the mask: one unbroken bowel, twice round each eye, wrinkled over the nose; it leaves the teeth alone
         ring = lambda s: [(s * .5, 5.9, -4.6), (s * 2.6, 6.5, -4.6), (s * 5.5, 5.2, -3.6), (s * 6.3, 1.9, -3.6), (s * 5.2, -.9, -5.0), (s * 3.0, -1.2, -6.6), (s * 1.5, .6, -7.2), (s * 1.3, 3.4, -6.7)]
@@ -183,7 +194,7 @@ def build(V):
         bowel("hair", [frame(.6)[0] - frame(.6)[3] * 4, frame(.5)[0] - frame(.5)[3] * 9.6, frame(.2)[0] - frame(.5)[3] * 9 - (0, 5, 0), frame(.2)[0] - frame(.5)[3] * 4 - (0, 4, 1)], 2.5, 0, 6, front)
         c_ = frame(.1); p = c_[0] + c_[2] * 1.2; bowel("rag", [p, p + (-2.6, -4.6, -2.6), p + (1.4, -8, -4.4), p + (3.4, -4.6, -4.0), p + (.6, -5.6, -4.8), p + (-1.2, -13, -4.0), p + (.6, -19, -3.6)], 2.6, 0, 9, front, False, .6)
         p = c_[0] - c_[2] * 1.0; bowel("rag", [p + (2, 0, 0), p + (3.4, -5, 1.2), p + (1.6, -11, 1.0), p + (2.8, -16, .6)], 2.4, 2, 4, front, False, .6)
-    if V == "F":
+    if V in "FG":
         # the binding: he has no muscle left, so the bowels have wound themselves round the bones and move him
         for x, z, dx, L, w, k in ((-5.6, -5.0, -1.8, 17, 2.0, 0), (5.7, -5.0, 1.6, 13, 2.0, 1), (-2.6, -10.2, -2.2, 10, 1.5, 1), (2.6, -10.2, 2.2, 7, 1.5, 0)): strand(x, -1.0, z, dx, L, w, k, 3)
         a, c_, d_ = J[-1]; v = d_ - c_; sh = wrong((-4, 48, 1))
