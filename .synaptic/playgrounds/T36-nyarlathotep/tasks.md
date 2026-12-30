@@ -52,12 +52,21 @@ Grievous and Flint are other people's characters: taken is what he wants from th
 |---|---|---|
 | 1 | two arms rise, slam down, hold on; he tears himself away. The stumps grow again | crawls, one spring, lies there emptied: your turn |
 | 2 | three, thrown at you | a fifth bigger; trembles longer before it springs (`late`), so a roll by habit comes too early |
-| 3 | four, they go into the floor and come up under you | lives on: whoever is not killed crawls back and heals him |
+| 3 | four, they go into the floor and come up under you | one that has bitten and drunk from you crawls back fat and heals him; one that has not cannot (his rule) |
 | 4 | he sheds with every heavy blow | they join: two worms make a bigger one |
 
 The spring: gathers (0.6 s), rears and trembles (0.6 s, the warning), goes (0.3 s, some 5 to 6 blocks before scaling), lies emptied (0.8 s). All in `leech.py`.
 
 **How it takes over (my plan):** body 3: it carries the skeleton, the legs hang. Body 4: the middle arm of the neck has become the long head, the mouth of the chest has climbed into it, the skull is dropped or swallowed; ribbed arms for legs. After the two paintings he sent, ideas only.
+
+**His answers (2026-12-30, 22:40):**
+
+| Asked | He said |
+|---|---|
+| The skull in body 4 | It fights beside the creature: **tendrils control it and give it a body** |
+| How body 4 moves | It **walks on tentacles** |
+| Worms of body 3 heal him? | Yes, **but they can only return after feasting on you** |
+| Bodies 1 and 2 | **Darker and wetter**; and "apply the joint and tendon logics to polish it, as it's a bit less detailed and clean than it could" be |
 
 **Files:** `tools/nyarlathotep/living/`: `king.py` both bodies (`King(phase=1|2)`), `skull.py` face, `stance.py` pose, hanging and waking arms, `moves.py`, `leech.py` the worm, `slim.py 1|2` (after every change of shape or move), `game.py 1|2` and `leech.py game` (write `models/game/`, read it back: 0.8 of a unit off at worst), `film.py out.mp4 1|2 [moves]`. The first drawings (`../skull.py`, `../phase1.py`) stay as history.
 
