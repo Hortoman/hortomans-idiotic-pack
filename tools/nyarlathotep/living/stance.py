@@ -1,0 +1,59 @@
+"""How he stands, and the one function every move goes through: king(M, **what) -> Pose. Cloth and tendrils follow afterwards: finish(M, poses, loop).
+    python3 stance.py [out.png]"""
+from king import *
+FOOT = {"R": V(-11.6, 2.4, -6.5), "L": V(10.6, 2.4, 6.0)}
+STAND = dict(hips=V(0, -2.6, 1.0), hipturn=(4, 5, 0), bow=(9, 10, 12), twist=0.0, tilt=5.0, armR=V(-23, 25, -9), poleR=V(-1, .25, .7), armL=V(28, 42, -19), poleL=V(1, -.15, .9), rod=V(.13, 1, -.07), limp=0.0, lag=0.0, axis=V(1, 0, 0), face=(4, -8, 0), jaw=0.0, neck=(4, 0, 0), handR=(0, 0, 0), curlR=0.0, feet=FOOT)
+def king(M, **k):
+    q = {**STAND, **k}; S = M.S; P = Pose(S); hx, hy, hz = q["hipturn"]; P.root("hips", ry(hy) @ rz(hz) @ rx(-hx), S["hips"]["head"] + q["hips"]); b = q["bow"]; tw = q["twist"] / 3
+    for n, a in zip(("spine1", "spine2", "chest"), b): P.turn(n, ry(tw) @ rx(-a) @ rz(q["tilt"] / 3))
+    P.turn("neck", ry(q["neck"][1]) @ rx(sum(b) * .55 - q["neck"][0]) @ rz(q["neck"][2])); yaw = math.degrees(math.atan2(P.R["chest"][0, 2], P.R["chest"][2, 2])); up_ = ry(yaw) @ rx(-(b[0] + b[1] + b[2]) * .20) @ rz(-9); P.world("sun", between(P.R["chest"], up_, .92))
+    for e, n in ((-1, "R"), (1, "L")): P.turn("clav" + n, rz(q.get("shrug" + n, 0) * e) @ ry(q.get("push" + n, 0) * e)); P.limb(("upper" + n, "fore" + n), q["arm" + n], q["pole" + n])
+    foreR = P.R["foreR"]; P.world("handR", foreR @ rx(-q["handR"][0]) @ rz(q["handR"][2]) @ ry(q["handR"][1])); P.world("handL", frame(q["rod"], unit(P.tail("foreL") - P.H["foreL"]) * .7 + V(0, 0, -.45)) @ frame(M.rod, M.fing["L"][2]).T)
+    F, th = M.fing["R"][:2]; ax = np.cross(M.fing["R"][2], -M.fing["R"][3])
+    for i, row in enumerate(F): [P.turn(n, spin(ax, q["curlR"] * (1, .9, .6)[j] + (3, -2, 1, 5)[i] * (j == 0))) for j, n in enumerate(row)]
+    f = q["face"]; P.look, P.limp, P.lag, P.jaw = ry(f[1]) @ rx(-f[0]) @ rz(f[2]), float(q["limp"]), float(q["lag"]), float(q["jaw"]); P.axis = np.asarray(q["axis"], float); P.rod = P.R["handL"]; rope(M, P, [P.rod] * 4)
+    for e, n in ((-1, "R"), (1, "L")):
+        ft = q["feet"][n]; ft, yaw, roll = (ft, 0, 0) if isinstance(ft, np.ndarray) else ft; Y = ry(yaw); toe = np.asarray(ft, float); hock = toe + Y @ rx(roll) @ (S["meta" + n]["head"] - S["meta" + n]["tail"]); P.limb(("thigh" + n, "shin" + n), hock, Y @ V(e * .25, .1, -1)); P.aim("meta" + n, toe - P.tail("shin" + n), Y @ V(0, 0, -1)); P.world("foot" + n, Y @ rx(roll * .0))
+    return P
+def rope(M, P, R):
+    """the torn spine and what sits on it. R: how the hand was turned now and a little while ago, once for each joint. limp 0: the skull looks where it likes; 1: it goes where the spine throws it, face first when it is swung round `axis`"""
+    P.turn("scep"); [P.world(n, R[i + 1]) for i, n in enumerate(("sc1", "sc2"))]; d = unit(R[3] @ M.rod); P.world("skull", between(P.look, frame(d, np.cross(d, unit(P.axis)) + 1e-3) @ frame(M.rod, V(0, 0, -1)).T, P.limp)); P.turn("jaw", spin(M.skull.R @ V(1, 0, 0), -P.jaw))
+# ---- what hangs. Each chain wants its own shape, turned less than the chest is, and gets there late
+HANG = [("cape%d" % c, 4, .72, .30) for c in range(5)] + [("stoleR", 3, .8, .34), ("stoleL", 3, .8, .34), ("kiltF", 3, .85, .36), ("kiltR", 3, .7, .34), ("kiltL", 3, .7, .34), ("kiltB", 3, .8, .32)]
+def finish(M, poses, loop=False, dt=1 / 30, seed=1, wild=1.0):
+    """gravity, drag and the memory of a shape; the floor and his own legs push the cloth away"""
+    S = M.S; n = len(poses)
+    for i, P in enumerate(poses):
+        if P.lag:                                                                                # a whip: every joint does what the hand did a moment ago
+            def ago(d): x = i - d; x = x % n if loop else max(0, x); a = int(math.floor(x)); return between(poses[a].rod, poses[(a + 1) % n if loop else min(n - 1, a + 1)].rod, x - a)
+            rope(M, P, [P.rod] + [ago(P.lag * k) for k in (.33, .66, 1.0)])
+    order = list(range(n)) * (3 if loop else 1); order = [0] * 24 + order; X = {}; Vv = {}; keep = {}
+    for step, i in enumerate(order):
+        P = poses[i]
+        for name, m, hang, lag in HANG:
+            par = S[name + "0"]["par"]; root = P.at(par, S[name + "0"]["head"]); R = P.R[par]; prev = root; yaw = math.atan2(R[0, 2], R[2, 2]); Y = ry(math.degrees(yaw))
+            for j in range(m):
+                b = f"{name}{j}"; d0 = S[b]["tail"] - S[b]["head"]; L = S[b]["L"]; want = unit((R @ d0) * (1 - hang) + (Y @ d0) * hang); x = X.get(b, prev + want * L); v = Vv.get(b, V(0, 0, 0)); goal = prev + want * L; v = v * (.80 if j else .7) + (goal - x) * (lag * .5 / (1 + .45 * j)); x = x + v
+                if name[:4] == "cape":
+                    c = int(name[4]); near_ = [X[f"cape{m_}{j}"] + Y @ (S[b]["tail"] - S[f"cape{m_}{j}"]["tail"]) for m_ in (c - 1, c + 1) if f"cape{m_}{j}" in X]; x = x * .62 + sum(near_) / len(near_) * .38 if near_ else x                       # one cloth, not five ribbons
+                    ys, zs = zip(*sorted((P.at(g, S[g]["head"])[1], P.at(g, S[g]["head"])[2]) for g in ("hips", "spine1", "spine2", "chest"))); lim = float(np.interp(x[1], ys, zs)) + 10.5; x[2] = max(x[2], lim - (x[0] / 9.0) ** 2 * .9)
+                x[1] = max(x[1], 2.0); 
+                if name[:5] == "kiltF" or name[:5] == "stole":
+                    for q in ("R", "L"):
+                        kn = P.tail("thigh" + q); 
+                        if abs(kn[0] - x[0]) < 7: x[2] = min(x[2], kn[2] - 3.4 + max(0, abs(kn[1] - x[1]) - 4) * .35)
+                x = prev + unit(x - prev) * L; Vv[b] = v; X[b] = x; prev = x
+        if step >= len(order) - n: keep[i] = {k: v.copy() for k, v in X.items()}
+    for i, P in enumerate(poses):
+        for name, m, _, _ in HANG:
+            par = S[name + "0"]["par"]; F0 = P.R[par]
+            for j in range(m):
+                b = f"{name}{j}"; d0 = unit(S[b]["tail"] - S[b]["head"]); head = P.at(par, S[b]["head"]) if j == 0 else P.tail(f"{name}{j-1}"); d = unit(keep[i][b] - head); cur = F0 @ d0; ax = np.cross(cur, d); g = math.degrees(math.atan2(np.linalg.norm(ax), cur @ d)); P.H[b] = head; P.R[b] = (spin(ax, g) if g > .01 else np.eye(3)) @ F0; F0 = P.R[b]
+        t = i / max(1, n) if loop else i * dt / 3.2                                             # the living things in the neck: each on its own time, whole turns in a loop
+        for a, (row, _) in enumerate(M.tend):
+            for j, b in enumerate(row): ph = 2 * math.pi * (t * (1 + a % 2) + .31 * a - .13 * j); P.turn(b, rx(wild * (4 + 5 * j) * math.sin(ph)) @ rz(wild * (3 + 4.5 * j) * math.cos(ph + a)))
+        for j in range(3):                                                                       # the lower end hangs, a little behind the hand
+            past = poses[(i - 3 - 2 * j) % n if loop else max(0, i - 3 - 2 * j)]; d = unit((past.H["handL"] - P.H["handL"]) * .10 + V(.12 * math.sin(2 * math.pi * t - j), -1, .15) + .5 * (P.rod @ (S["tail1"]["tail"] - S["tail1"]["head"])) / 4); P.aim(f"tail{j+1}", between(P.rod, np.eye(3), .3 + .3 * j) @ unit(S[f"tail{j+1}"]["tail"] - S[f"tail{j+1}"]["head"]) * .5 + d * .8, V(0, 0, -1))
+    return poses
+if __name__ == "__main__":
+    import time; o = sys.argv[1] if len(sys.argv) > 1 else "/tmp/stance.png"; M = King(); print("faces", len(M.B.quads), "bones", len(M.S.b)); P = finish(M, [king(M, jaw=8)])[0]; print({k: round(v, 2) for k, v in P.miss.items() if v > .1}); sheet(M, o, P, at=(0, 48, -3), W=640); c = P.at("skull", M.skull(0, 7, -2)); sheet(M, o.replace(".png", "_face.png"), P, views=((180, 2), (146, 4), (214, -14), (95, 3)), sc=17, W=500, H=560, at=c)

@@ -7,7 +7,9 @@ import numpy as np
 from PIL import Image
 from scipy.spatial.transform import Rotation as Rot
 num = lambda v: round(float(v), 3) + 0.0
-def euler(R): return np.degrees([math.atan2(R[2, 1], R[2, 2]), math.asin(float(np.clip(-R[2, 0], -1, 1))), math.atan2(R[1, 0], R[0, 0])])
+def euler(R):
+    if abs(R[2, 0]) > .999999: return np.array((0.0, -90.0 * np.sign(R[2, 0]), math.degrees(math.atan2(-R[0, 1], R[1, 1]))))          # looking straight along the axis two of the three turns are one: give it all to the last
+    return np.degrees([math.atan2(R[2, 1], R[2, 2]), math.asin(float(np.clip(-R[2, 0], -1, 1))), math.atan2(R[1, 0], R[0, 0])])
 def near(R, last):
     a = euler(R); b = np.array((a[0] + 180, 180 - a[1], a[2] + 180)); return min((q + 360 * np.round((last - q) / 360) for q in (a, b)), key=lambda q: np.abs(q - last).sum())
 def pack(texs):
