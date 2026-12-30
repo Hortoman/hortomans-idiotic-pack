@@ -1,16 +1,17 @@
 """What he sheds: a piece of the thing in his chest, as long as two blocks, that goes on by itself. It lies curled, it draws itself back like a spring, it trembles, and then all of it is where you were.
 A body is a line of points on the ground, tail first; the bones lie along it (lay). Moves as in moves.py: 30 pictures a second, travel forward (-z).
-    W = Leech(); LMOVES[name](W) -> (poses, info)          python3 leech.py: sheets in /tmp/leech; python3 leech.py game: files of the game, read back"""
+    W = Leech(); LMOVES[name](W) -> (poses, info)          python3 leech.py [fat]: sheets in /tmp/leech; python3 leech.py game [fat]: files of the game, read back"""
 from king import *
 from flesh import curve; sys.path.insert(0, str(HERE))
 from scipy.interpolate import PchipInterpolator as Pc
 N, SEG = 7, 5.0
 class Leech:
-    def __init__(s, paint=True):
+    def __init__(s, paint=True, fat=False):
+        """fat: after it has drunk. Same bones, same moves, another skin: stretched thin, and what it took shines through"""
         s.S = Skeleton(); s.B = Skin((-16, -4, -30), (16, 16, 30), .7); a = s.S.add; P = [V(0, 2.6, N * SEG / 2 - SEG * i) for i in range(N + 1)]; s.P = P
         for i in range(N): a(f"w{i}", f"w{i-1}" if i else None, P[i], P[i + 1], (0, 1, 0))
         h = P[-1]; [a("jaw" + n, f"w{N-1}", h + V(e * 1.3, 0, 1.6), h + V(e * 1.6, 0, -3.6), (0, 1, 0)) for e, n in ((-1, "R"), (1, "L"))]
-        go = s.B.loft; W = (1.2, 3.2, 4.4, 5.0, 5.2, 5.0, 4.8, 4.6); hot = lambda q: np.clip(1 - np.abs(q[..., 2] + 6) / 12, 0, 1) * .42
+        go = s.B.loft; W = (1.4, 5.0, 8.6, 10.4, 10.2, 8.0, 5.8, 4.8) if fat else (1.2, 3.2, 4.4, 5.0, 5.2, 5.0, 4.8, 4.6); hot = lambda q: np.clip(1 - np.abs(q[..., 2] - (2 if fat else -6)) / 14, 0, 1) * (.95 if fat else .42)
         skin = lambda t=.36: hosepaint(t, 1.5, BEAST_, hot, 4.4, True)
         for i in range(N):
             d = P[i + 1] - P[i]; go(f"w{i}", [P[i] - d * .10, P[i] + d * .5, P[i + 1] + d * (.08 if i < N - 1 else -.1)], [W[i], (W[i] + W[i + 1]) / 2 + .3, W[i + 1]], skin(), [W[i] * .92, (W[i] + W[i + 1]) / 2 + .2, W[i + 1] * 1.05], 8, (0, 1, 0), (.6 if i else 0, 0), s0=i * SEG)
@@ -58,14 +59,28 @@ def twice(W):
 def wither(W, n=54):
     """dies as worms do: it knots itself, and then the knot lets go"""
     K = ((2, 2.4, 5), (7, 3, 1), (2, 5, -5), (-5, 4, -3), (-4, 6, 4), (2, 7, 3)); return play(W, n, [(0, LIE6), (5, ((8, 3, 12), (-6, 8, 9), (3, 12, 2), (-3, 10, -4), (4, 8, -8), (0, 14, -9))), (15, K), (32, K), (44, ((4, 2.3, 9), (7, 2.3, 3), (3, 2.3, -4), (-4, 2.3, -3), (-5, 2.4, 4), (1, 2.4, 5))), (n - 1, ((4, 2.3, 9), (7, 2.3, 3), (3, 2.3, -4), (-4, 2.3, -3), (-5, 2.4, 4), (1, 2.4, 5)))], gape=[(0, 10), (5, 60), (15, 20), (36, 4)], roll=[(0, 0), (15, 60), (44, 110)])
-LMOVES = dict(fall=fall, crawl=crawl, spring=spring, late=twice, wither=wither)
+def feast(W, n=48):
+    """it has you. The mouth is at (0, 18, -14) and stays there (the game hangs it on the player); the rest of it hangs down, and swallows: a lump runs from the head to the tail, twice in a round"""
+    out = []
+    for i in range(n):
+        u = i / n; w = lambda p, f=1: math.sin(2 * math.pi * (f * u + p)); g = max(0, w(0, 2)); X = [(3.5 * w(.1), 2.6 + 1.5 * max(0, w(.4)), 6 + 2 * w(.2)), (2.5 * w(.2), 5.5, 4 + 1.5 * w(.3)), (2 * w(.3), 9.5 + g, 1.5 + 2.4 * w(.35, 2)), (1.4 * w(.4), 14 + g, -3 + 1.8 * w(.2, 2)), (0, 18, -8 + .8 * g), (0, 18, -14)]; out.append(lay(W, X, 34 - 20 * g, 10 * w(.1)))
+    return out, dict(loop=True, travel=np.zeros(n), drinks=[0, n // 2])
+def home(W, n=44):
+    """full: it drags itself back to him, slower than you walk. This is the time to kill it, or he gets it back"""
+    out = []
+    for i in range(n):
+        u = i / n; push = .5 - .5 * math.cos(2 * math.pi * u); X = []
+        for j in range(9): s_ = j / 8; X.append((3.0 * math.sin(2 * math.pi * (u - s_ * .7)) * (1 - .4 * s_), 4.4 + 2.4 * math.sin(math.pi * s_) * (.4 + .6 * math.sin(2 * math.pi * (u - s_) + .6)), 15 - 30 * s_ + 2.4 * math.cos(2 * math.pi * u) * (1 - s_)))
+        X[-1] = (X[-1][0], 5.4 - 1.6 * push, X[-1][2]); out.append(lay(W, X, 6 + 10 * push))
+    return out, dict(loop=True, travel=np.arange(n) / n * 9.0)
+LMOVES = dict(fall=fall, crawl=crawl, spring=spring, late=twice, feast=feast, home=home, wither=wither)
 if __name__ == "__main__":
     from PIL import Image; from moves import sand_, shifted
-    W = Leech(); print("faces", len(W.B.quads), "bones", len(W.S.b)); G = sand_(); out = Path("/tmp/leech"); out.mkdir(exist_ok=True)
+    fat = "fat" in sys.argv; sys.argv = [a for a in sys.argv if a != "fat"]; W = Leech(fat=fat); print("faces", len(W.B.quads), "bones", len(W.S.b)); G = sand_(); out = Path("/tmp/leech" + "_fat" * fat); out.mkdir(exist_ok=True); LMOVES = {k: LMOVES[k] for k in (("home", "feast", "wither") if fat else LMOVES)}
     if sys.argv[1:] == ["game"]:
-        import bedrock, json; mv, info = {}, {}
+        N_ = "nyarlathotep_leech" + "_fat" * fat; import bedrock, json; mv, info = {}, {}
         for k, f in LMOVES.items(): P, x = f(W); mv[k] = (P, len(P) / 30 if x["loop"] else (len(P) - 1) / 30, x["loop"]); info[k] = {a: (np.round(b, 2).tolist() if isinstance(b, np.ndarray) else b) for a, b in x.items()}
-        D = HERE / "models" / "game" / "leech"; print("sheet", bedrock.write(D, "nyarlathotep_leech", W.S, W.B, mv), "furthest corner", bedrock.check(D, "nyarlathotep_leech", W.S, W.B, mv)); (D / "nyarlathotep_leech.moves.json").write_text(json.dumps(info, separators=(",", ":"))); sys.exit()
+        D = HERE / "models" / "game" / ("leech" + "_fat" * fat); print("sheet", bedrock.write(D, N_, W.S, W.B, mv), "furthest corner", bedrock.check(D, N_, W.S, W.B, mv)); (D / f"{N_}.moves.json").write_text(json.dumps(info, separators=(",", ":"))); sys.exit()
     for k, f in LMOVES.items():
         P, x = f(W); T = x["travel"]; idx = np.linspace(0, len(P) - 1, 12 if not x["loop"] else 6).round().astype(int); ims = [scene(W.B.quads, shifted(P[i], -T[i] * (not x["loop"])), 125, 14, 5.2, 420, 260, (0, 8, -26 if not x["loop"] else 0), G, 2, (74, 62, 62)) for i in idx]; Image.fromarray(np.concatenate([np.concatenate(ims[a:a + 6], 1) for a in range(0, len(ims), 6)], 0)).save(out / f"{k}.png")
     P = Pose(W.S); P.root("w0", np.eye(3), W.S["w0"]["head"]); P.turn("jawR", ry(24)); P.turn("jawL", ry(-24)); T = P.bones(); Image.fromarray(np.concatenate([scene(W.B.quads, T, y, p, sc, 560, 420, at, G if p > 0 else None, 2, (104, 98, 100)) for y, p, sc, at in ((180, 4, 26, (0, 4, -14)), (142, 14, 15, (0, 3, -6)), (92, 6, 12, (0, 4, 0)))], 1)).save(out / "body.png")

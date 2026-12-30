@@ -1,6 +1,6 @@
 # Nyarlathotep
 
-**Goal:** a boss like Humbaba, in the temple on Mars (the [Tomb of the Iron Pharaoh](../../knowledge/game/mars.md)). · **Row:** T36 · **Status:** first and second body, 18 moves and the worm drawn and exported, not in the pack; waits for his word · **Recipe:** [mob recipe](../../knowledge/building/mob-recipe.md)
+**Goal:** a boss like Humbaba, in the temple on Mars (the [Tomb of the Iron Pharaoh](../../knowledge/game/mars.md)). · **Row:** T36 · **Status:** bodies 1, 2 and 4, his skull's own body and the worm drawn and exported, body 3 is missing; not in the pack · **Recipe:** [mob recipe](../../knowledge/building/mob-recipe.md)
 
 ## His order (2026-12-29), tidied
 
@@ -42,11 +42,12 @@ Grievous and Flint are other people's characters: taken is what he wants from th
 - **Skull** (his word: narrow, angular, strong, evil): a long wedge of flat planes, slit eyes that burn, needle teeth, pointed chin.
 - **The lodger:** wound round his spine, embers between its rings, a head that is one upright mouth, behind a gate of two rib leaves (`ribR`, `ribL`). It breathes, he does not. Five of its arms hang asleep from his back.
 - **Second body:** the gate is torn off, the ribs are stumps. The head is out on a long neck and half as big again. The five arms are awake; the outer two walk along like legs. It has wound itself round the arm he does not use, and that arm hangs.
-- Weight: 3321 and 3396 faces (guide 2500: over, to be cut once he likes the look), 107 and 109 bones (135), a sheet of 1024 x 1024 each. Worm: 281 faces, 9 bones, 256 x 256.
+- After his answers (22:40): darker, wet, and every limb by the rules of [mob bodies](../../knowledge/building/mob-bodies.md): rollers in the hinges, kneecaps, a heel with its own tendon (`heelR`, `heelL`), cords over the hand.
+- Weight: 3734 and 3817 faces (guide 2500: over, to be cut once he likes the look), 109 and 111 bones (135), a sheet of 1024 x 1024 each. Worm: 281 faces, 9 bones, 256 x 256; the fed one (`leech_fat`) is the same worm in another skin.
 
 **Moves.** Both bodies: idle, walk, rake, reap (rake and back), mace, late (the mace held longer), flail, stab (reach), leap (for whoever keeps away), lash (behind him), embrace (at his belly: the chest bites), shed, roar (once, half spent), stagger, pant. Only the first: crown. Only the second: birth (the change), spears (four arms one after the other, the last one late).
 
-**Shed, and how it grows** (bodies 3 and 4 are my plan, not drawn):
+**Shed, and how it grows** (the rules of bodies 3 and 4 are my plan):
 
 | Body | How they come | Worm |
 |---|---|---|
@@ -55,9 +56,15 @@ Grievous and Flint are other people's characters: taken is what he wants from th
 | 3 | four, they go into the floor and come up under you | one that has bitten and drunk from you crawls back fat and heals him; one that has not cannot (his rule) |
 | 4 | he sheds with every heavy blow | they join: two worms make a bigger one |
 
-The spring: gathers (0.6 s), rears and trembles (0.6 s, the warning), goes (0.3 s, some 5 to 6 blocks before scaling), lies emptied (0.8 s). All in `leech.py`.
+The spring: gathers (0.6 s), rears and trembles (0.6 s, the warning), goes (0.3 s, some 5 to 6 blocks before scaling), lies emptied (0.8 s). All in `leech.py`. Since 22:40 also `feast` (hangs on you and swallows, two gulps a round) and `home` (fat, slower than you walk: kill it now or he gets it back).
 
-**How it takes over (my plan):** body 3: it carries the skeleton, the legs hang. Body 4: the middle arm of the neck has become the long head, the mouth of the chest has climbed into it, the skull is dropped or swallowed; ribbed arms for legs. After the two paintings he sent, ideas only.
+**How it takes over:** body 3 (my plan, not drawn): it carries the skeleton, the legs hang.
+
+**Body 4, drawn 2026-12-30, 23:20** ([both](../../../tools/nyarlathotep/living/pictures/last.png), [faces](../../../tools/nyarlathotep/living/pictures/last_faces.png), [film](../../../tools/nyarlathotep/living/pictures/phase4.mp4)). Ideas from the two paintings, the design is mine:
+- **The thing** (`chaos.py`): walks on six tentacles, 11 blocks high. A long head with nothing in it but one upright mouth with fire behind; the crest bends back into a ring with rays, the sun it broke. Four arms that remember his, his ribs bent open to hooks, fires down the chest, splinters of the gold sun in its neck. 3186 faces, 95 bones. Moves: idle, walk, sweep, stomp (two front legs), bite (head to the floor), scream (a pillar of fire dragged across), shed, pant.
+- **His skull on its cord** (`orphan.py`): ropes of the thing, braided into a crude body, 5 blocks high, held by a cord out of the back of the skull. The cord moves first, then the head, then the rest. 1560 faces, 26 bones. Moves: idle, walk, slash, yank (thrown at you by the cord), drop, rise.
+- **The rule between them (mine):** when the thing is down (`pant`), nobody holds the strings: he drops and lies there. That is the great opening of the last body.
+- The cord between the two and the fire are only drawn in the film (`film4.py`); in the game they must be particles or a model of their own.
 
 **His answers (2026-12-30, 22:40):**
 
@@ -68,6 +75,6 @@ The spring: gathers (0.6 s), rears and trembles (0.6 s, the warning), goes (0.3 
 | Worms of body 3 heal him? | Yes, **but they can only return after feasting on you** |
 | Bodies 1 and 2 | **Darker and wetter**; and "apply the joint and tendon logics to polish it, as it's a bit less detailed and clean than it could" be |
 
-**Files:** `tools/nyarlathotep/living/`: `king.py` both bodies (`King(phase=1|2)`), `skull.py` face, `stance.py` pose, hanging and waking arms, `moves.py`, `leech.py` the worm, `slim.py 1|2` (after every change of shape or move), `game.py 1|2` and `leech.py game` (write `models/game/`, read it back: 0.8 of a unit off at worst), `film.py out.mp4 1|2 [moves]`. The first drawings (`../skull.py`, `../phase1.py`) stay as history.
+**Files:** `tools/nyarlathotep/living/`: `king.py` both bodies (`King(phase=1|2)`), `skull.py` face, `stance.py` pose, hanging and waking arms, `moves.py`, `leech.py` the worm, `slim.py 1|2` (after every change of shape or move), `game.py 1|2` and `leech.py game` (write `models/game/`, read it back: 1.2 of a unit off at worst), `film.py out.mp4 1|2 [moves]`; `chaos.py` and `orphan.py` have their own bench (`slim`, `game`, or names of moves for sheets), `leech.py game [fat]`, `film4.py out.mp4`. The first drawings (`../skull.py`, `../phase1.py`) stay as history.
 
-**Next:** his word on both bodies; then body 4 (so that 3 has something to grow towards), body 3, strings in stances `a` and `b`, reach, script. Not tried in the game, not even in a mock fight.
+**Next:** body 3 (between 2 and 4: it carries the skeleton), the change from 3 to 4; his word on the look, then fewer faces; strings in stances `a` and `b`, reach, script. Not tried in the game, not even in a mock fight.
