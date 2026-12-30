@@ -1,0 +1,21 @@
+# Inverse kinematics and skin of cut faces, for any mob
+
+Say where a hand or a foot must be; the limb finds its way. The game cannot do this, so moves are worked out here and written as ordinary keys. Needs `numpy`, `scipy`, `pillow`. First user and example: [the living Humbaba](../humbaba/living/moves.py).
+
+| File | What it gives |
+|---|---|
+| `ik.py` | `Skeleton`, `Pose` (`limb` two bones, `chain` three or more, `aim`, `blend` for a neck), `Hand` with `curl` and `grip` (closes until it touches), `Gait` (feet command, so they do not slide), `Strands` (what hangs) |
+| `mesh.py` | `Body.loft`: closed limbs of flat faces that share corners and really taper, after Alfaromega's `facet`. Shadow baked in, buried faces left out, a camera with ground and shadow |
+| `bedrock.py` | `write`: geometry, texture, animations. `check`: reads the files back and measures how far each corner is from the drawing |
+
+## A mob in five steps
+
+1. `S.add(bone, parent, from, to, front)` for each bone, at rest, front of the mob to -z.
+2. `B.loft(bone, points, widths, paint)` for each piece. A limb closes like a ball at both ends (`dome`), so a joint can bend without a gap. Nothing winds across a joint: cut it there.
+3. A `Gait`: for each foot its mark, when it lands (`phase`), how long it stays (`duty`). **A limp is a short stay.** Then the body: it leans to whoever carries weight (`load`), and the head follows late.
+4. `limb` or `chain` to the foot; hands with `grip` or a named pose; last, `Strands.run`.
+5. `write`, then `check`. Look at the slip and at `Pose.miss`: over 1 unit the limb is too short for what was asked; bring the body nearer.
+
+## Weight
+
+A face costs a sixth of a whole box to draw. Humbaba: 6,723 faces, as much as 1,120 full boxes; the pack's guide says 430. **Never opened in the game or on a phone.** Cheaper: fewer `sides`, fewer rings, `one` ring on hidden bowels. The files are checked only by our own reader.

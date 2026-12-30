@@ -1,0 +1,195 @@
+"""Humbaba phase 1, the binding, on a skeleton that can be asked for things (../../ik). Design: G of ../phase1/model.py, his pick of 2026-12-30.
+Paint: the brushes of ../phase1/body.py with Alfaromega's on top (../../baryonyx/polished): domed skin, folds with a lit edge, cords and their hollows, round bone ends, warm and cold patches."""
+import sys, math
+from pathlib import Path
+import numpy as np
+HERE = Path(__file__).resolve().parent; [sys.path.insert(0, str(p)) for p in (HERE.parents[1] / "ik", HERE.parent / "phase1")]
+from body import smooth, shade, over, bump, wrap, along_noise, mat, SKIN_, GUT_, MEAT, BONE_, HORN_, GOLD_, STEEL_, GRIP_, metal, hexs, put, NOT
+from mesh import Body, unit as nrm
+from ik import *
+# ---- Alfaromega's brushes, for skin that is not scaly
+def lattice(c, s): return np.mod(np.sin(c[..., 0] * 127.1 + c[..., 1] * 311.7 + c[..., 2] * 74.7 + s * 53.3) * 43758.5453, 1)
+def domes(P, k, up=(0, 1, -.3), seed=0):
+    """skin as low domes: tone of each, the side that takes light, a soft seam"""
+    P = P / k + seed; base = np.floor(P); f1 = np.full(P.shape[:-1], 9.0); f2 = f1.copy(); tone = f1 * 0; hi = f1 * 0; up = unit(np.array(up, float))
+    for i in (-1, 0, 1):
+        for j in (-1, 0, 1):
+            for l in (-1, 0, 1):
+                c = base + (i, j, l); q = P - c - .15 - .7 * np.stack([lattice(c, s) for s in (1, 2, 3)], -1); d = np.linalg.norm(q, axis=-1); near = d < f1; f2 = np.where(near, f1, np.minimum(f2, d)); tone = np.where(near, lattice(c, 4), tone); hi = np.where(near, q @ up, hi); f1 = np.where(near, d, f1)
+    return tone - .5, np.clip(hi, -.6, .6), np.clip((f2 - f1) / .2, 0, 1)
+def hide(form=None, tone=.6, soot=None, grain=.95, rough=1.0, cords=(), knobs=(), joints=(), sores=0, rays=0, blood=0., res=3.2):
+    """cords: (angle, from, to) tendons standing out; knobs: (v, angle, radius) bone ends under the skin; joints: v where it folds; rays: bones side by side, for the back of a hand"""
+    def f(q):
+        to, hi, se = domes(q.P, grain, seed=3); cloud = smooth(q.P, 6, 3) - .5; streak = along_noise(q, 1.3, 5, 1) - .5; t = tone + .26 * cloud + .09 * streak + rough * (.05 * to + .10 * hi) + .06 * q.N[..., 1]; gain = np.ones(t.shape); a_ = np.abs(q.th)
+        if form is not None: t = t + form(q)
+        for a, v0, v1 in cords:                                # a cord, and the hollow on each side of it
+            x = wrap(q.th - a - .12 * np.sin(q.v * 5)); w = np.clip((q.v - v0) / .14, 0, 1) * np.clip((v1 - q.v) / .14, 0, 1); gain = gain * (1 + w * (.34 * bump(x, 0, .17) - .34 * bump(np.abs(x), .42, .16)))
+        for v, a, r in knobs:
+            d = np.hypot((q.v - v) * q.L, wrap(q.th - a) * q.W / 2) / r; gain = gain * (1 + .30 * np.exp(-(d / .7) ** 2) - .34 * np.exp(-((d - 1.2) / .25) ** 2))
+        if rays: w = np.clip(q.v * 3 - .3, 0, 1) * (np.cos(q.th) > .15); x = q.l[..., 0] / (q.W / 2) * rays / 2; gain = gain * (1 + w * (.24 * np.cos(x * 2 * np.pi) - .06))
+        for v in joints: w = np.exp(-((q.v - v) * q.L / 1.5) ** 2); m = np.mod((q.s + .35 * np.sin(q.th * 2 + 1)) / .78, 1); gain = gain * np.where(m < .26, 1 - .42 * w, np.where(m < .52, 1 + .20 * w, 1))
+        wr = np.mod(q.s * .55 + 2.2 * smooth(q.P, 3, 17) + .3 * np.sin(q.th), 1); gain = gain * np.where(wr < .10, .84, np.where(wr < .22, 1.07, 1))              # long loose folds
+        c = shade(SKIN_, t) * gain[..., None] * (1 - .15 * rough * (1 - se))[..., None]; warm = np.clip((smooth(q.P, 7, 31) - .45) / .3, 0, 1)[..., None]; c = c * (np.array((.95, .97, 1.03)) * (1 - warm) + np.array((1.13, 1.0, .82)) * warm)
+        c = over(c, (92, 56, 76), (smooth(q.P, 5, 33) - .6) * 2.6); vein = np.abs(smooth(q.P, 4.6, 4) - .5); c = np.where((vein < .017)[..., None], c * np.array((.72, .80, .88)), np.where((vein < .032)[..., None], c * 1.07, c))
+        if soot is not None: c = over(c, (43, 32, 29), np.clip(soot(q) * (.75 + .5 * smooth(q.P, 2.4, 16)) - .25 * np.clip(hi, 0, 1) - .3 * np.clip(gain - 1, 0, 1), 0, .88))
+        if sores: s_ = smooth(q.P, 2.3, 41) - (.88 - .05 * sores); raw = s_ > 0; c = np.where((raw & (s_ < .035))[..., None], c * .55, c); c = put(c, s_ > .035, shade(MEAT, .30 + .7 * (smooth(q.P, .8, 42) - .5)) * np.array((.86, .9, .9))); c = np.where(((s_ < 0) & (s_ > -.03))[..., None], c * 1.14, c)
+        g = np.clip((12 - q.P[..., 1]) / 12, 0, 1) * (.3 + .7 * smooth(q.P, 2.4, 6)); c = over(c, (49, 34, 28), g * .75)
+        if blood: c = over(c, (94, 11, 13), np.clip((along_noise(q, 1.0, 7, 7) - .70 + .3 * (q.v - .7)) * 7, 0, .85) * blood)
+        return c
+    return mat(f, res)
+def bowelpaint(tone, per, R=GUT_, res=3.4):
+    """the rings are really there in the shape; the paint adds the pinch, vessels that branch, a line of fat, and the wet"""
+    def f(q):
+        x = np.mod(q.s / per, 1); pinch = np.exp(-(np.minimum(x, 1 - x) / .12) ** 2); swell = np.sin(np.pi * x); t = tone - .30 * pinch + .12 * swell + .16 * q.N[..., 1] + (smooth(q.P, 3.4, 22) - .5) * .24 + (smooth(q.P, .9, 27) - .5) * .05; c = shade(R, t)
+        v1, v2 = np.abs(smooth(q.P, 2.6, 23) - .5), np.abs(smooth(q.P, 1.3, 26) - .5); c = over(c, (104, 22, 40), np.maximum((v1 < .02) * .38, (v2 < .022) * (smooth(q.P, 3, 29) > .52) * .22)); fat = np.clip((np.cos(q.th - 2.6) - .55) * 3, 0, 1) * np.clip((smooth(q.P, 1.5, 24) - .48) * 6, 0, 1); c = over(c, (214, 172, 112), fat * .7)
+        g = np.clip(q.N @ np.array((-.33, .8, -.5)) - .70, 0, 1) * 4; c = over(c, (255, 236, 226), g * (smooth(q.P, .8, 25) > .5) * .55 * (1 - pinch)); return c
+    return mat(f, res)
+def raw(tone=.4): return mat(lambda q: over(over(shade(MEAT, tone + (along_noise(q, .6, 7, 31) - .5) * .8 + (smooth(q.P, 3, 32) - .5) * .3), (222, 168, 150), (np.abs(along_noise(q, 1.4, 9, 33) - .5) < .03) * .5), (255, 214, 200), (smooth(q.P, .8, 34) > .77) * .4), 3.2)
+def gumpaint(): return mat(lambda q: over(shade(hexs("1f0509", "3d0d16", "642028", "8f3c45", "b86a6b"), .52 + (along_noise(q, .7, 2, 63) - .5) * .4 + .2 * np.cos(q.s * 3.4) * (q.N[..., 1] < .5)), (255, 210, 204), (smooth(q.P, .7, 64) > .76) * .5), 3.6)
+def ivory(): return mat(lambda q: over(shade(BONE_, .30 + .75 * np.clip(q.v * 1.6, 0, 1) + (along_noise(q, .45, 6, 61) - .5) * .35 + .1 * np.cos(q.th * 2)), (78, 28, 18), np.clip(.62 - q.v * 2.4 + .4 * (smooth(q.P, .7, 62) - .5), 0, .9)), 4)
+def nail(sheath=.22):
+    """a claw as he paints them: skin folded over the root, a dark core with growth lines, a groove down each side, a worn pale point"""
+    def f(q):
+        long_ = along_noise(q, .5, 7, 9) - .5; n = smooth(q.P, .8, 5) - .5; c = shade(HORN_, .10 + .62 * q.v ** 1.5 + .3 * long_ + .12 * (np.abs(q.th) < .6)); c = np.where((np.abs(np.abs(q.th) - 1.5) < .28)[..., None], c * .66, c); c = np.where((np.mod(q.s / .9 + .1 * np.cos(q.th), 1) < .16)[..., None] & (q.v < .65)[..., None], c * .8, c)
+        c = put(c, q.v > .88 + .1 * n, shade(HORN_, .95 + .2 * long_)); m = np.mod(q.s / .5, 1); sk = shade(SKIN_, .34 + .2 * np.sin(m * 3.14)) * np.where(m < .25, .6, 1)[..., None]; return np.where((np.abs(q.v - sheath) < .04)[..., None], c * .4, put(c, q.v < sheath + .08 * n, sk))
+    return mat(f, 4)
+def hornpaint():
+    def f(q):
+        x = np.mod(q.s / 1.55, 1); rid = np.clip((.80 - q.v) / .2, 0, 1); t = .40 + rid * np.where(x < .24, -.28, np.where(x < .62, .20, .02)) + (along_noise(q, .5, 6, 52) - .5) * .34 + .34 * np.clip((q.v - .55) / .45, 0, 1); c = shade(HORN_, t); crack = np.abs(along_noise(q, 1.2, 10, 53) - .5) < .02; return np.where(crack[..., None], c * .6, c)
+    return mat(f, 3.4)
+def eyepaint(C, r, axes):
+    def f(q):
+        l = (q.P - C) @ axes / r; x, y = l[..., 0], l[..., 1]; m = np.hypot(x, y); c = shade(hexs("7a2c12", "c9862a", "f0d468", "fff2b8"), 1.12 - .95 * np.clip(m / .98, 0, 1) ** 2.2); a = np.arctan2(y, x); c = np.where((m < .74)[..., None], c * (1 + .10 * np.sin(a * 17 + 3 * np.sin(a * 5))[..., None] * (m > .3)[..., None]), c)
+        c = over(c, (150, 26, 18), (np.abs(np.sin(a * 4.5 + 3.5 * m)) < .14) * (m > .66) * .75); c = put(c, np.maximum(np.abs(x) * 1.25, np.abs(y) * .85) < .33, np.array((6, 2, 2.))); return put(c, np.hypot(x + .30, y - .42) < .12, np.array((255, 255, 250.)))
+    return mat(f, 8, True)
+black = lambda: mat(lambda q: shade(hexs("060203", "120507", "24080c"), .4 + (smooth(q.P, 1.5, 65) - .5)), 2, True)
+# ---- shape
+def wrong(p):
+    x, y, z = p; up = max(0, y - 25); x += 3.4 * math.sin(up / 7.2) - .6 * min(up, 4) * .3; a = math.radians(max(-6, min(30, (y - 30) * 2.2))); x, z = x * math.cos(a) + (z - 4) * math.sin(a), 4 - x * math.sin(a) + (z - 4) * math.cos(a); return np.array((x, y - p[0] * .3 * min(1, max(0, (y - 34) / 6)), z))
+TILT = rz(27) @ ry(-14) @ rx(8); H = np.array((3.0, 38.5, -15.0)); Z_ = 1.12; OPEN = rx(-13); HINGE = np.array((0, -1.6, -.4)); HS = 1.36
+def h(*p): return H + TILT @ (np.array(p, float) * Z_)
+def jw(*p): return h(*(HINGE + OPEN @ (np.array(p, float) - HINGE)))
+def curve(pts, n):
+    P = np.array(pts, float)
+    if len(P) < 3: return np.array([P[0] + (P[-1] - P[0]) * t for t in np.linspace(0, 1, n)])
+    a = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; T = np.empty_like(P); T[1:-1] = (P[2:] - P[:-2]) / (a[2:] - a[:-2])[:, None]; T[0], T[-1] = (P[1] - P[0]) / a[1], (P[-1] - P[-2]) / (a[-1] - a[-2])
+    q = np.linspace(0, a[-1], 400); i = np.clip(np.searchsorted(a, q, "right") - 1, 0, len(P) - 2); g = (a[i + 1] - a[i])[:, None]; u = (q - a[i])[:, None] / g; C = (2 * u ** 3 - 3 * u ** 2 + 1) * P[i] + (u ** 3 - 2 * u ** 2 + u) * g * T[i] + (-2 * u ** 3 + 3 * u ** 2) * P[i + 1] + (u ** 3 - u ** 2) * g * T[i + 1]
+    b = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; t = np.linspace(0, b[-1], n); return np.stack([np.interp(t, b, C[:, k]) for k in range(3)], 1)
+def build(paint=True):
+    S, B = Skeleton(), Body(); fr, up = (0, 0, -1), (0, 1, 0); B.chains = []
+    arms = {-1: [wrong((-8.4, 44, 0)), V(-20, 46.5, 11), V(-16.5, 12.5, -5)], 1: [wrong((8.4, 44, 0)), V(16, 28, -3), V(22, 25, 9), V(13, 21, -15)]}; legs = {-1: [V(-3.4, 26, 4.5), V(-13.5, 21, -4), V(-4.5, 9, 9), V(-10, 1.9, 1)], 1: [V(3.4, 26, 4.5), V(3.5, 16, -11), V(9.5, 11, 3), V(5.5, 1.9, -5)]}
+    # ---- trunk
+    neck0, skull = V(-3, 40.5, -8), H + TILT @ (V(0, 2.4, 4.6) * Z_); path = [wrong(p) for p in ((0, 24, 4), (0, 27.5, 5), (0, 32.5, 6.2), (0, 37, 5.2), (0, 41.5, 3.2), (0, 45, -.6), (0, 45.2, -5))] + [neck0 * .4 + skull * .6 + (0, 2.4, 0), skull]
+    wid, dep = [6.6, 9.4, 3.6, 9.0, 12.4, 10.6, 6.6, 5.0, 5.6], [5, 6, 3.2, 7.4, 8.8, 7.2, 5.4, 4.6, 5.0]; side = [wrong(V(1, y, 4)) - wrong(V(0, y, 4)) for y in (24, 27.5, 32.5, 37, 41.5, 45, 45.5, 45, 45)]; tg = np.gradient(np.array(path), axis=0); Fs = [np.cross(a, b) for a, b in zip(side, tg)]; Fs = [f * (-1 if f[2] > 0 or (abs(f[2]) < .3 * np.linalg.norm(f) and f[1] > 0) else 1) for f in Fs]
+    N = 121; C = curve(path, N); a_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; key = [int(np.argmin(np.linalg.norm(C - p, axis=1))) for p in path]; from scipy.interpolate import PchipInterpolator as Pc; key[0], key[-1] = 0, N - 1; W_, D_ = Pc(key, wid)(range(N)), Pc(key, dep)(range(N)); F_ = np.stack([np.interp(range(N), key, np.array(Fs)[:, i]) for i in range(3)], 1)
+    u = lambda k: C[int(round(k * (N - 1)))]
+    S.add("hips", None, u(.09), u(.24)); S.add("spine", "hips", u(.24), u(.36)); S.add("chest", "spine", u(.36), u(.64)); S.add("neck1", "chest", u(.64), u(.80), up); S.add("neck2", "neck1", u(.80), u(1), up)
+    def trunk(q):
+        v = q.v; cage = np.clip((v - .30) / .05, 0, 1) * np.clip((.63 - v) / .05, 0, 1); a = np.abs(q.th); x = np.mod((q.s + 2.4 * np.cos(q.th)) / 2.25, 1); r = np.where(x < .28, -.36, np.where(x < .42, .02, np.where(x < .72, .20, .02))); t = 1.1 * cage * r * (a > .2) * (a < 2.75) + .16 * bump(a, 0, .16) * cage - .12 * bump(a, .3, .12) * cage + .2 * bump(a, np.pi, .2) * np.sin(q.s * 2.9) - .16 * bump(a, 2.6, .25)
+        return t - .22 * bump(v, .235, .06) * bump(a, .5, .8) + .13 * np.clip((v - .66) / .05, 0, 1) * np.cos(q.th * 7 + smooth(q.P, 3, 14) * 3)
+    tp = hide(trunk, .58, grain=1.15, sores=1.0); ribbed = lambda v, th: 1 + .035 * math.sin(v * 70) * (.3 < v < .62) * (abs(th) > .3)
+    for bone, a, b, n, k in (("hips", 0, .27, 6, 1), ("spine", .20, .38, 5, .985), ("chest", .33, .67, 10, 1), ("neck1", .60, .83, 6, .97), ("neck2", .76, 1, 6, .94)):
+        i = np.linspace(a * (N - 1), b * (N - 1), n).round().astype(int); B.loft(bone, C[i], W_[i] * k, tp, D_[i] * k, 10, F_[i], (1.1 if a == 0 else 0, 0), L=a_[-1], s0=a_[i[0]], form=ribbed if bone == "chest" else None)
+    ridge = hide(lambda q: .16 * bump(q.th, 0, .7), .70, grain=.8, sores=0)
+    for i, (y, z) in enumerate(((27, 8), (30, 8.2), (33, 8.2), (36, 8.8), (39, 9.2), (42, 8.6), (45, 6.6), (47.6, 2.4), (48.2, -2.6))):        # thorns of the back: skin to the middle, then bare bone
+        p = wrong((0, y, z)); g = i / 8; bk = unit(V(0, .8 + .9 * g ** 2, 1 - .7 * g)); L_ = 4.6 + 4.4 * math.sin(math.pi * min(1, .15 + g * .9)); bone = "hips" if i < 2 else "spine" if i < 3 else "chest" if i < 7 else "neck1"
+        B.loft(bone, [p - bk * 1.8, p + bk * L_ * .25, p + bk * L_ * .62 + (0, -.4, 0), p + bk * L_ + (0, -1.6, 0)], [3.0, 1.9, 1.1, .12], mat(lambda q: over(shade(SKIN_, .6 + .3 * (smooth(q.P, 1.5, 3) - .5)), shade(BONE_, .45 + .5 * q.v + .3 * (smooth(q.P, .9, 44) - .5)), np.clip((q.v - .38 + .2 * (smooth(q.P, .8, 45) - .5)) * 9, 0, 1)), 3.4), [3.6, 2.6, 1.4, .15], 5, up)
+    for s in (-1, 1):
+        X = lambda *p: wrong((s * p[0], p[1], p[2])); n = "R" if s < 0 else "L"; J = arms[s]; S.add("clav" + n, "chest", X(2.6, 45, .5), J[0], up)
+        for i in range(5): y = 36.0 + i * 1.95; B.loft("chest", [X(1.2, y - .6, .4 - i * .95), X(4.0, y + .2, .6 - i * .95), X(5.9, y + 1.0, 3.0 - i * .9), X(5.6 - .2 * (i < 1), y + 2.0, 6.4 - i * .9)], [.5, .95, 1.0, .6], ridge, [.6, .8, .8, .5], 5, [(0, 0, -1), (s * .5, 0, -1), (s, 0, 0), (s, 0, .5)], smooth=4, solid=False)
+        B.loft("clav" + n, [X(.6, 44.2, -3.4), X(4, 45.8, -4.2), X(7.6, 45.4, -1.8)], [1.2, 1.2, 1.6], ridge, None, 6, fr, (1, 1), smooth=4, solid=False)
+        B.loft("clav" + n, [X(1.6, 46.6, 1.2), X(4.6, 46.4, 1.0), J[0], J[0] + (J[1] - J[0]) * .16], [6.0, 5.2, 4.7, 3.7], hide(lambda q: .12 * np.cos(q.th * 5) * q.v, .60, cords=((.6, .1, .95), (-.7, .1, .95)), knobs=((.72, 0, 1.7),)), [5.0, 4.8, 4.5, 3.6], 8, up, (0, .5), smooth=7)
+        B.loft("clav" + n, [X(2, 47, 4.0), X(4.2, 43.5, 6.8), X(3.2, 38.4, 8.6)], [1.6, 4.0, 1.2], hide(lambda q: .2 * bump(np.abs(q.th), 1.5, .5) - .1 * bump(q.th, 0, .6), .60, grain=1.1), [1.6, 1.9, 1.0], 6, (0, .3, 1), (1, 1), smooth=6)
+    # ---- arms, hands
+    B.hands = {}
+    for s, J in arms.items():
+        n = "R" if s < 0 else "L"; seg_ = [("upper", J[0], J[1])] + ([("mid", J[1], J[2])] if len(J) > 3 else []) + [("fore", J[-2], J[-1])]; par = "clav" + n
+        for i, (b, p, q) in enumerate(seg_):
+            v = q - p; F = V(0, 0, -1) if abs(v[1]) > abs(v[2]) else V(0, 1, 0); last = b == "fore"; S.add(b + n, par, p, q, F); par = b + n; w = {"upper": 3.0, "mid": 2.6, "fore": 2.7}[b]; bow = V(s * .7, .2, .9 - i * .8) * (.8 if last else 1)
+            prof = ((-.03, 1.0), (.10, 1.22), (.3, 1.30), (.55, .96), (.78, .78), (1.0, .90)) if last else ((-.03, 1.0), (.18, 1.22), (.42, 1.16), (.7, .82), (1.0, .98)); hollow = (lambda v, th: 1 - .10 * bump(abs(abs(th) - 1.5), 0, .5) * (v > .3)) if last else (lambda v, th: 1 + .10 * bump(th, 0, .8) * bump(v, .35, .25))
+            B.loft(b + n, [p + v * t + bow * math.sin(math.pi * min(1, max(0, t))) for t, _ in prof], [w * k for _, k in prof], hide(lambda q: .16 * bump(wrap(q.th - np.pi), 0, .4), .60, (lambda q: np.clip((q.v - .55) * 1.1, 0, .45)) if last else None, cords=((.5, .25, 1.05), (-.5, .35, 1.05), (1.9, .1, .8), (-1.9, .15, .7)), knobs=((.97, 1.5, 1.2), (.97, -1.5, 1.2), (.03, np.pi, 1.4)), joints=(.02, .98), blood=.3 if last else 0), [w * k * .95 for _, k in prof], 8, F, (1, 1), smooth=7 if last else 6, form=hollow)
+            if i: d0, d1 = unit(p - seg_[i - 1][1]), unit(v); o = unit(d0 - d1); B.loft(b + n, [p - o * .6, p + o * .7 + d0 * .2, p + o * 1.8 + d0 * .8], [2.4, 2.4, 1.7], hide(None, .68, grain=1.1, rough=.4), None, 7, d1, (0, 1), cap=2)        # the point of the elbow
+        wr = J[-1]; fw = unit(V(0, -.92, -.38) if s < 0 else V(-.12, -.72, -.68)); sd = V(1, 0, 0); sd = unit(sd - fw * (sd @ fw)); bk = np.cross(sd, fw); bk = bk if bk[2] < 0 or bk[1] > .5 else -bk; at = lambda a, x, o=0.: wr + (fw * a + sd * x + bk * o) * HS
+        S.add("hand" + n, "fore" + n, wr, at(4.1, 0), bk); glove = lambda k: (lambda q: k + .25 * q.v); skinh = hide(None, .62, glove(.40), .62, 1.1, rays=4, knobs=((.02, 1.5, 1.1), (.02, -1.5, 1.1)), sores=.3, blood=.2, res=4)
+        B.loft("hand" + n, [at(-.7, 0), at(.5, 0, .15), at(2.0, 0, .42), at(3.4, 0, .30), at(4.4, 0, .05)], [w_ * HS for w_ in (2.1, 2.8, 4.3, 5.2, 4.7)], skinh, [w_ * HS for w_ in (2.0, 2.0, 1.95, 1.75, 1.35)], 10, bk, (.8, .5), smooth=7)
+        B.loft("hand" + n, [at(.6, -s * 1.1, -.5), at(1.6, -s * 1.9, -.7), at(2.7, -s * 2.2, -.7)], [1.6 * HS, 2.0 * HS, 1.3 * HS], hide(None, .60, glove(.4), .6, sores=0, res=4), None, 6, bk, (1, 1), smooth=4)                          # ball of the thumb
+        fing = []; pad = lambda k: hide(lambda q: -.12 * (np.abs(q.th) > 2.2) + .16 * bump(q.th, 0, .5), .60, lambda q: k + .15 * q.v, .5, .9, joints=(.04,), knobs=((.06, 0, .9),), sores=0, blood=.3, res=4.2)
+        for i in range(4):
+            j = i - 1.5; L = (4.9, 6.6, 7.2, 5.9)[i if s > 0 else 3 - i]; d = unit(fw + sd * j * .10 + bk * .02); p = at(4.05 + (.35 if i in (1, 2) else 0), j * 1.30, .12); f = []; pn = "hand" + n
+            for m, (sh, w0, w1) in enumerate(((.46, 1.46, 1.12), (.31, 1.26, 1.0), (.23, 1.08, .82))):
+                q = p + d * L * sh * HS; b = f"f{i}{'abc'[m]}{n}"; S.add(b, pn, p, q, bk); pn = b; f.append(b); ln = L * sh * HS
+                B.loft(b, [p, p + d * ln * .18, p + d * ln * .55 - bk * .06, q], [w0 * HS, w0 * 1.06 * HS, (w0 + w1) * .43 * HS, w1 * HS], pad(.44 + .16 * m), [w0 * HS, w0 * 1.08 * HS, (w0 + w1) * .45 * HS, w1 * HS], 6, bk, (.9, .8)); p = q
+            B.loft(f[-1], [p - d * .7, p + d * 1.1 + bk * .12, p + d * 2.7 - bk * .5, p + d * 4.0 - bk * 2.0], [1.15, 1.2, .82, .08], nail(), [1.35, 1.45, 1.0, .1], 5, bk); fing.append(f)
+        p, t = at(1.5, -s * 2.1, -.45), []; pn = "hand" + n; d = unit(fw * .62 - sd * s * .72 - bk * .22)
+        for m, (ln, w0, w1) in enumerate(((2.9, 1.7, 1.35), (3.4, 1.42, 1.12), (2.7, 1.2, .9))):
+            q = p + d * ln * HS * .82; b = f"t{'abc'[m]}{n}"; S.add(b, pn, p, q, unit(bk - sd * s * .6)); pn = b; t.append(b); L_ = ln * HS * .82; B.loft(b, [p, p + d * L_ * .2, p + d * L_ * .55, q], [w0 * HS, w0 * 1.05 * HS, (w0 + w1) * .44 * HS, w1 * HS], pad(.42 + .14 * m), None, 6, bk, (.9, .8)); p = q; d = unit(d + fw * .28)
+        pt = unit(d); B.loft(t[-1], [p - pt * .7, p + pt * 1.0, p + pt * 2.4 - bk * .5, p + pt * 3.4 - bk * 1.7], [1.2, 1.25, .8, .08], nail(), [1.4, 1.45, .95, .1], 5, bk); B.hands[n] = Hand("hand" + n, fing, t, fw, bk, -s * sd, .85)
+    # ---- legs
+    for s, (hp, kn, hk, ft) in legs.items():
+        n = "R" if s < 0 else "L"; S.add("thigh" + n, "hips", hp, kn, (0, .6, -.8)); S.add("shin" + n, "thigh" + n, kn, hk, fr); S.add("meta" + n, "shin" + n, hk, ft, fr); S.add("foot" + n, "meta" + n, ft, ft + (-s * .5, -.6, -5.0), up); v, w = kn - hp, hk - kn
+        B.loft("thigh" + n, [hp + (-s * 1.2, .6, 0), hp + v * .18 + (s * .5, .5, -.2), hp + v * .42 + (s * .7, .6, -.5), hp + v * .74 + (s * .2, .3, -.4), kn], [3.4, 4.1, 3.9, 2.8, 2.9], hide(None, .59, cords=((.5, .2, 1), (-.7, .3, 1), (2.3, .3, 1)), knobs=((.96, 1.4, 1.4), (.96, -1.4, 1.4)), joints=(.98,)), [3.8, 4.8, 4.5, 3.1, 3.0], 8, (0, .6, -.8), (1, 1), smooth=6)
+        B.loft("shin" + n, [kn, kn + w * .14 + (0, 0, .5), kn + w * .34 + (0, .1, 1.2), kn + w * .66 + (0, .2, .6), hk], [2.8, 2.7, 2.8, 1.7, 1.9], hide(lambda q: .2 * bump(q.th, 0, .3), .59, cords=((2.7, .4, 1.05), (-2.7, .4, 1.05)), knobs=((.05, 0, 1.6), (.97, 1.5, 1.0), (.97, -1.5, 1.0)), joints=(.02,)), [3.0, 3.1, 3.4, 2.1, 2.0], 8, fr, (1, 1), smooth=6, form=lambda v_, th: 1 + .14 * bump(th, 0, .45))
+        o = unit(unit(v) - unit(w)); B.loft("shin" + n, [kn + o * .2 + unit(v) * .3, kn + o * 1.2 + unit(w) * .5, kn + o * 1.3 + unit(w) * 1.9], [2.5, 2.4, 1.2], hide(None, .68, grain=1.1, rough=.4), [1.8, 1.7, .9], 7, o, (1, 1))
+        B.loft("meta" + n, [hk + unit(hk - ft) * 1.0 + (0, .2, 1.2), hk, (hk * .5 + ft * .5) + (0, .3, .2), ft + (0, .5, 0)], [1.3, 2.1, 1.7, 2.3], hide(None, .54, lambda q: .15 + .3 * q.v, .7, cords=((2.8, .1, .9),), joints=(.95,)), [1.5, 2.4, 1.8, 2.2], 8, fr, (1, 1), smooth=5)
+        B.loft("foot" + n, [ft + (0, .2, 2.0), ft + (-s * .2, .1, -.4), ft + (-s * .4, -.4, -3.0), ft + (-s * .5, -.8, -4.6)], [2.0, 3.2, 4.2, 4.2], hide(None, .54, lambda q: .5 + 0 * q.v, .6, rays=3, sores=0, res=4), [2.2, 2.7, 1.9, 1.3], 8, up, (1, .7), smooth=6)
+        for i in (-1, 0, 1): x = ft + (-s * .5 + i * 1.45, -.7, -4.2); B.loft("foot" + n, [x, x + (i * .5, .35, -1.5), x + (i * .8, .05, -2.8)], [1.5, 1.35, 1.2], hide(None, .54, lambda q: .55 + 0 * q.v, .5, joints=(.4,), sores=0, res=4), [1.4, 1.35, 1.1], 6, up, (.8, .8)); y = x + (i * .8, .05, -2.6); B.loft("foot" + n, [y, y + (i * .3, .25, -1.4), y + (i * .4, -.9, -2.9)], [1.0, .85, .08], nail(), [1.2, 1.0, .1], 4, up)
+    # ---- head
+    S.add("head", "neck2", h(0, 2.4, 4.6), h(0, .5, -10), TILT @ V(0, 1, 0)); S.add("jaw", "head", h(*HINGE), jw(0, -10.3, -13), TILT @ V(0, 1, 0)); Hu, Hf = TILT @ V(0, 1, 0), TILT @ V(0, 0, -1)
+    z = lambda *w: [x * Z_ for x in w]; rm, gm, tooth_ = raw(.14), gumpaint(), ivory()
+    B.loft("head", [h(0, 2.2, 5.6), h(0, 3.0, 2.2), h(0, 2.7, -1.6), h(0, 1.6, -4.8), h(0, .5, -8), h(0, -.5, -11.0)], z(5.4, 8.0, 8.2, 4.4, 3.9, 3.0), rm, z(5.2, 7.0, 6.8, 5.2, 3.8, 2.4), 9, Hu, (.8, .7), smooth=7)
+    for s in (-1, 1):
+        o = .35 * s; B.loft("head", [h(4.4 * s, 1.0, .8), h(4.7 * s, -.4 + o, -2.6), h(2.9 * s, -.9, -6.0)], z(1.9, 1.9, 1.2), rm, None, 6, TILT @ V(s, 0, 0), smooth=5); c = h(s * 3.35, 1.8 + o, -4.35); n = "R" if s < 0 else "L"; r = 1.72 * Z_; look_ = unit(TILT @ V(s * .20, 0, -1)); X = unit(np.cross(Hu, look_)) * -1; Y = np.cross(look_, X); Y = Y if Y @ Hu > 0 else -Y
+        B.loft("head", [c - look_ * 1.6, c - look_ * .3, c + look_ * .55], [r * 2.2, r * 2.5, r * 2.55], black(), None, 8, Hu, solid=False); S.add("eye" + n, "head", c, c + look_ * r, Hu); t = np.array((0, .4, .72, .92, 1.0)); B.loft("eye" + n, [c + look_ * r * k for k in t], [2 * r * math.sqrt(max(0, 1.0004 - k * k)) for k in t], eyepaint(c, r, np.stack((X, Y, look_), 1)), None, 8, Hu, solid=False, res=8)
+    # skinny gums, a jaw that hangs, teeth that really come to a point
+    U = [(-3.1, -1.5, -2.6), (-2.7, -1.9, -6.6), (-1.5, -2.2, -10.2), (0, -2.4, -11.2), (1.5, -2.2, -10.2), (2.7, -1.9, -6.6), (3.1, -1.5, -2.6)]; B.loft("head", [h(*p) for p in U], 1.5 * Z_, gm, 1.9 * Z_, 6, -Hu, (1, 1), smooth=8); B.loft("jaw", [h(0, -1.2, -1.2), h(0, -4.2, -1.4), jw(0, -8, -3.4)], z(6, 6.2, 5.0), black(), 2.2 * Z_, 6, Hf, smooth=4)
+    low = [(-4.3, -1.2, -.2), (-4.0, -7.2, -2.6), (-3.0, -10.1, -8.2), (-1.5, -10.5, -12.0), (0, -10.3, -13.0), (1.5, -10.5, -12.0), (3.0, -10.1, -8.2), (4.0, -7.2, -2.6), (4.3, -1.2, -.2)]
+    B.loft("jaw", [jw(*p) for p in low], z(1.6, 1.9, 1.9, 2.0, 2.2, 2.0, 1.9, 1.9, 1.6), hide(lambda q: .12 * bump(q.th, 0, .5), .60, grain=.8, joints=(.12, .88)), z(3.0, 3.5, 2.7, 2.4, 2.4, 2.4, 2.7, 3.5, 3.0), 8, [Hf, Hf, Hu, Hu, Hu, Hu, Hu, Hf, Hf], (1, 1), smooth=13)
+    B.loft("jaw", [jw(x * .82, y + 1.25, w + .4) for x, y, w in low[1:-1]], 1.35 * Z_, gm, 1.5 * Z_, 6, Hu, (1, 1), smooth=8); B.loft("jaw", [jw(0, -7.4, -2.4), jw(0, -10, -7), jw(0, -10.2, -11.4)], z(6.2, 5, 2.2), gm, 1.0 * Z_, 6, Hu, smooth=4)
+    def fang(bone, at, x, y, w, dx, dy, dz, r): a = V(x, y, w); B.loft(bone, [at(*(a + V(dx, dy, dz) * t + V(0, 0, -.9 * abs(dy) / 5) * math.sin(math.pi * t))) for t in ((-.08, .22, .5, .78, 1) if abs(dy) > 4 else (-.08, .45, 1))], [r * Z_ * k for k in ((.95, 1.0, .82, .5, .06) if abs(dy) > 4 else (1.0, .84, .08))], tooth_, None, 5 if abs(dy) > 4 else 4, Hf, solid=False)
+    for s in (-1, 1):
+        fang("head", h, 1.95 * s, -2.7, -9.8, .6 * s, -5.9 - .5 * s, -.6, 1.55); fang("jaw", jw, 2.6 * s, -9.2, -10.2, .5 * s, 5.4 + .5 * s, -.6, 1.4)
+        for x, w, L in ((.55, -11.2, 2.0), (2.6, -8.0, 2.8), (2.8, -6.1, 1.7), (3.05, -4.3, 2.3)): fang("head", h, x * s, -2.4, w, .15 * s, -L, -.35, .9)
+        for x, y, w, L in ((.6, -9.3, -12.6, 2.8), (1.55, -9.3, -12.1, 2.0), (2.95, -8.7, -7.4, 3.0), (3.25, -7.6, -5.2, 2.1)): fang("jaw", jw, x * s, y, w, .25 * s, L, -.6, .9)
+    for s, turns, L in ((-1, 2.4, 25.8), (1, 2.15, 22.4)):
+        b0 = H + V(s * 3.3, 5.0, 1.2) * Z_; ax = unit(V(s * .55, .78, .30)); e1 = unit(np.cross(ax, V(0, 0, 1))); e2 = np.cross(ax, e1); T = np.linspace(0, 1, 21); P = [TILT @ (b0 + ax * L * t + V(s * 2.5 * t * t, 0, 4.5 * t * t) + (e1 * math.cos(s * t * turns * 2 * math.pi) + e2 * math.sin(s * t * turns * 2 * math.pi)) * 1.9 * math.sin(math.pi * min(1, t * 1.15)) - H) + H for t in T]; P = curve(P, 21); run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+        W = [(3.6 - 3.5 * t ** .85)  for t, r_ in zip(T, run)]; B.loft("head", P, W, hornpaint(), None, 6, fr)
+        B.loft("head", [TILT @ (b0 - ax * 1.6 - H) + H, TILT @ (b0 + ax * .2 - H) + H, TILT @ (b0 + ax * 1.5 - H) + H], [5.2, 5.0, 3.9], raw(.36), None, 8, fr, solid=False)
+    # ---- the bowels. Rings are in the shape: each swelling closes on the next
+    def bowel(bone, pts, w, k, taper=1.0, F=(0, .2, 1), ends=(1, 1), part=None, per=1.35, sides=5, cap=1, full=False):
+        per_ = per * w * (1 + taper) / 2; Q = curve(pts, 90); run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]; n = max(1, round(run[-1] / per_)); per_ = run[-1] / n; t = np.sort(np.r_[np.arange(n + 1), np.arange(n) + .27, np.arange(n) + .73] if full else np.r_[np.arange(n + 1), np.arange(n) + .5]) * per_; P = np.stack([np.interp(t, run, Q[:, i]) for i in range(3)], 1); f = t / run[-1]
+        w_ = w * (1 - (1 - taper) * f) * np.where(np.abs(t / per_ - np.round(t / per_)) < .01, .80, 1.05 if full else 1.10); B.loft(bone, P, w_, bowelpaint((.66, .52, .40)[k], per_), None, sides, F, ends, cap=cap)
+    def strand(name, par, pts, w, k, n, taper=.5, F=(0, 0, -1)):
+        Q = curve(pts, n * 12 + 1); W = lambda t: w * (1 - (1 - taper) * t); names = []
+        for i in range(n): b = f"{name}{i + 1}"; S.add(b, par, Q[i * 12], Q[(i + 1) * 12], F); par = b; names.append(b); bowel(b, Q[max(0, i * 12 - (2 if i else 0)):(i + 1) * 12 + 1:2], W(i / n), k, W((i + 1) / n) / W(i / n), F, (.7, 1), cap=2 if i == n - 1 else 1, sides=6)
+        B.chains.append(names); return names
+    ring = lambda s: [(s * .5, 5.9, -4.6), (s * 2.6, 6.5, -4.6), (s * 5.7, 5.2, -3.6), (s * 6.5, 1.9, -3.8), (s * 5.4, -1.1, -5.2), (s * 3.1, -1.3, -6.9), (s * 1.5, .6, -7.5), (s * 1.3, 3.4, -6.9)]
+    for s, k in ((-1, 0), (1, 0)): bowel("head", [h(*p) for p in ring(s)], 2.5 * Z_, k, F=Hf, sides=7, full=True)
+    bowel("head", [h(*p) for p in ((-5.8, 5.4, -.4), (-3.2, 7.4, -1.2), (0, 7.7, -2.0), (3.2, 7.4, -1.2), (5.8, 5.4, -.4))], 2.6 * Z_, 1, F=Hf, sides=7, full=True); bowel("head", [h(*p) for p in ((-6.0, 3.0, 1.6), (-4.0, 6.6, 1.8), (0, 7.4, 1.4), (4.0, 6.6, 1.8), (6.0, 3.0, 1.6))], 2.5 * Z_, 0, F=Hf, sides=6, full=True); bowel("head", [h(*p) for p in ((-2.6, -1.0, -8.4), (-1.3, 1.7, -8.8), (1.3, 1.7, -8.8), (2.6, -1.0, -8.4))], 2.0 * Z_, 1, F=Hf); bowel("head", [h(*p) for p in ((-2.4, -1.4, -10.4), (0, 0, -11.9), (2.4, -1.4, -10.4))], 1.8 * Z_, 0, F=Hf)
+    for s in (-1, 1):
+        n = "R" if s < 0 else "L"; o = .35 * s; p = [h(.6 * s, 2.6 + o, -7.4), h(3.4 * s, 3.9 + o, -6.8), h(6.2 * s, 4.3 + o, -4.0)]; S.add("lid" + n, "head", h(3.35 * s, 1.8 + o, -4.35), p[1], Hu); bowel("lid" + n, p, 1.95 * Z_, 1, F=Hf, sides=7, full=True)
+    S_ = lambda x, y, w, dx, L, fwd=1.2: [h(x, y, w), h(x + dx * .6, y - L * .3, w - fwd), h(x + dx, y - L * .68, w - fwd * .6), h(x + dx * .8, y - L, w + .8)]
+    strand("cordA", "head", S_(-5.6, -1, -5.0, -1.8, 17), 2.0 * Z_, 0, 5, F=Hf); strand("cordB", "head", S_(5.7, -1, -5.0, 1.6, 14), 2.0 * Z_, 1, 4, F=Hf); strand("cordC", "head", S_(-2.6, -1, -10.2, -2.2, 10), 1.5 * Z_, 1, 3, F=Hf); strand("cordD", "head", S_(2.6, -1, -10.2, 2.2, 8), 1.5 * Z_, 0, 3, F=Hf)
+    Q = curve([jw(.2, -6.4, -3), jw(.4, -8.4, -7), jw(1.0, -8.0, -11.4), jw(1.9, -10.6, -14.8), jw(2.2, -15.2, -15.0)], 37); par = "jaw"; W = np.interp(range(37), (0, 14, 26, 36), z(2.9, 2.5, 1.9, .5)); names = []; tp = mat(lambda q: over(over(shade(hexs("35101a", "6a2530", "9a454b", "c0716c", "dba096"), .56 + (smooth(q.P, .7, 91) - .5) * .4 + .16 * q.N[..., 1]) * np.where((np.abs(q.th) < .16) & (q.N[..., 1] > 0), .62, 1)[..., None], (70, 26, 44), np.clip(q.v - .5, 0, 1) * .5 * (q.P[..., 1] < 25)), (255, 226, 218), (smooth(q.P, .8, 92) > .74) * .5), 3.6)
+    for i in range(3): b = f"tongue{i + 1}"; S.add(b, par, Q[i * 12], Q[(i + 1) * 12], Hu); par = b; names.append(b); j = np.arange(max(0, i * 12 - 1), (i + 1) * 12 + 1, 3); B.loft(b, Q[j], W[j], tp, W[j] * .5, 6, Hu, (1, 1), solid=False)
+    B.chains.append(names)
+    # wound round the limbs, piece by piece, so that each belongs to one bone
+    def wind(p, q, r, turns, n, start, grow=0.):
+        v = q - p; u = unit(v); e = unit(np.cross(u, V(0, 0, 1) if abs(u[2]) < .8 else V(1, 0, 0))); g = np.cross(u, e); return [p + v * t + (e * math.cos(start + t * turns * 2 * math.pi) + g * math.sin(start + t * turns * 2 * math.pi)) * (r + grow * t) for t in np.linspace(0, 1, n)]
+    a, c, d = arms[-1]; bowel("upperR", wind(a + (c - a) * .12, c - (c - a) * .06, 2.0, 1.2, 14, 1.0), 2.2, 0); bowel("foreR", wind(c + (d - c) * .04, c + (d - c) * .80, 1.95, 2.0, 24, .4, -.55), 2.3, 1, .72); a, c, d, e = arms[1]; bowel("upperL", wind(a + (c - a) * .12, c - (c - a) * .05, 1.95, 1.5, 16, 2.0), 2.2, 1); bowel("midL", wind(c + (d - c) * .1, c + (d - c) * .9, 1.8, .9, 9, 1.0), 1.9, 0); bowel("foreL", wind(d + (e - d) * .06, d + (e - d) * .82, 1.8, 1.4, 16, 0., -.5), 2.1, 0, .72)
+    for s in (-1, 1): hp, kn, *_ = legs[s]; bowel("thigh" + ("R" if s < 0 else "L"), wind(hp + (kn - hp) * .14, hp + (kn - hp) * .88, 2.7, 1.15, 13, 1.0 * s, -.7), 2.4, 0 if s > 0 else 1, .8)
+    for s in (-1, 1): X = wrong((s * 4, 48, 1)); a = arms[s][0]; b = arms[s][1]; bowel("clav" + ("R" if s < 0 else "L"), [X, (X + a) / 2 + (0, 2.0, 0), a + (b - a) * .1 + unit(np.cross(b - a, V(0, 0, 1))) * 1.6], 2.3, 0 if s < 0 else 1)
+    w = lambda *P: [wrong(p) for p in P]; bowel("chest", w((-4, 48, 1), (-6, 45.4, -4.6), (-1, 40.4, -2.4), (5.8, 36.6, 1), (4.8, 33.6, 7.6)), 2.6, 0, F=fr); bowel("spine", w((4.8, 33.8, 7.4), (0, 32, 10.0), (-3.4, 31, 7.0), (-4.4, 29, 3)), 2.4, 0, F=fr); bowel("hips", w((-4.5, 29.2, 3.2), (-3.0, 27.4, .4), (0, 26, -.4), (3.4, 27, 1.6)), 2.5, 0, F=fr); bowel("chest", w((4, 48, 1), (6.6, 44, 7), (0, 39.5, 10), (-6.6, 36, 6.4), (-4.6, 33.4, 2.0)), 2.6, 2)
+    p = wrong((0, 26, -.6)); strand("gut", "hips", [p, p + (-1.6, -5, -1.4), p + (.6, -10, -1.6), p + (-.8, -15, -1.8)], 2.4, 1, 4, .6)
+    # ---- Gilgamesh's hilt in the back, and its chain
+    a, g, t = V(1.2, 45.5, 3.0), V(2.6, 51.5, 7.4), V(3.6, 56.6, 10.6); gold, steel, grip_ = metal(GOLD_), metal(STEEL_), metal(GRIP_, .7); gold.res = steel.res = grip_.res = 3.2; sq = dict(turn=.5, solid=False)
+    B.loft("chest", [a, g], 2.8 * 1.41, steel, 1.2 * 1.41, 4, fr, **sq); B.loft("chest", [g + (-4.8, 1, -.3), g + (-3.9, .8, -.2), g, g + (3.9, -.8, .2), g + (4.8, -1, .3)], [3.0, 2.2, 2.6, 2.2, 3.0], gold, None, 6, fr, (.6, .6), solid=False); B.loft("chest", [g, t], 1.8, grip_, None, 7, fr, solid=False); B.loft("chest", [t + (0, -.4, 0), t + (.2, .8, .5), t + (.4, 1.9, 1.1)], [2.6, 3.4, 2.2], gold, None, 7, fr, (.6, .8), solid=False)
+    c, par, names = t + (.3, 1, .9), "chest", []
+    for i in range(8): nx = c + (.6 * math.sin(i * .9), -3.0 if i > 1 else -.6, 2.0 if i < 3 else .15); b = f"link{i + 1}"; S.add(b, par, c, nx, fr); par = b; names.append(b); f = V(0, 0, 1) if i % 2 else V(1, 0, 0); B.loft(b, [c - (nx - c) * .12, c + (nx - c) * .15, nx - (nx - c) * .15, nx + (nx - c) * .12], [1.0, 2.2, 2.2, 1.0], steel, .7, 4, f + unit(nx - c) * .01, solid=False); c = nx
+    B.chains.append(names); B.links = names
+    B.buried = B.prune()
+    if paint: B.paint()
+    return S, B
+if __name__ == "__main__":
+    import time; from collections import Counter; from mesh import scene; from PIL import Image
+    t = time.time(); S, B = build(); P = Pose(S); P.root("hips", np.eye(3), S["hips"]["head"]); T = P.bones(); print(len(S.b), "bones", len(B.quads), "faces,", B.buried, "buried", B.texels(), "texels", round(time.time() - t, 1), "s"); print(Counter("".join(c for c in q.bone if not c.isdigit()) for q in B.quads).most_common(30))
+    ims = [scene(B.quads, T, y, p, 12.2, 900, 900, (0, 31, 0)) for y, p in ((180, 4), (142, 6), (325, 8))]; ims.append(scene(B.quads, T, 146, 4, 26, 900, 900, h(0, -1.5, -5))); Image.fromarray(np.vstack((np.hstack(ims[:2]), np.hstack(ims[2:])))).save("/tmp/L.png")

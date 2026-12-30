@@ -22,6 +22,7 @@ tags: [building]
 - [coats and skin](coats-and-skin.md): fur, feathers, scales, lips and folds: which kind, rules, weight
 - [eyes](mob-eyes.md) · [mouths and teeth](mob-mouths.md) · [bodies and what they cost](mob-bodies.md) · [motion](mob-motion.md): how each part is drawn and moved, with [ready pieces](../../../tools/remodel/pieces/README.md)
 - [boss checks](boss-checks.md): what of all this may serve an imagined boss, to pick from
+- [inverse kinematics and cut faces](../../../tools/ik/README.md): limbs that find their target, hands that close on things, walks whose feet do not slide, round bodies, and the files for the game
 - [creature page](creature-page.md): an illustrated page for one animal, front and back
 - [model from picture](model-from-picture.md): turning his photo or drawing into boxes
 - [Mob Forge](mob-forge.md): his mob editor, a separate project, and the file both share
