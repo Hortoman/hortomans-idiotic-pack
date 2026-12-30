@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The zoo's performance hall (scripts/zoo_lab.js): the post's block and `qol:lab_board`, one row of the board that counts the frames of whoever looks at it.
 Scripts cannot read the frame rate, but the client works out an entity's variables on every frame it draws: the row adds up query.delta_time while the script
-says "measuring" (qol:go 1), keeps the answer after (2) or shows it live (3). So each player reads the figures of their own device. Run from QoL_BP."""
+names a column (qol:go 1 to 5), keeps the answers after (6) or shows the rate live (7); 0 clears the row. So each player reads the figures of their own device. Run from QoL_BP."""
 import json, os
 from PIL import Image, ImageDraw
 import make_t34 as posts
@@ -11,17 +11,17 @@ def wj(p, d):
     with open(p, "w") as f: json.dump(d, f, indent=1)
 
 # qol:row picks the painted name; scripts/zoo_lab.js uses the same order (LABELS there, checked by tests/lab_test.mjs)
-LABELS = ["NOW", "EMPTY HALL", "MAP OFF", "10 COWS", "10 DIPROTODON", "10 MEGAFAUNA", "10 THERIZINO", "10 SOLIFUGES", "30 MIXED", "EMPTY AGAIN", "",
-          "5 OF THEM", "10 OF THEM", "20 OF THEM", "30 OF THEM", "40 OF THEM", "30 DIPROTODON", "5 AND 4 GROUPS",
-          "PLAIN BODY", "MORE FACES", "MORE BOXES", "MORE BONES", "HOLES", "BIG SHEET", "BACKS CUT"]
-HEAD = LABELS.index("")
-HEADS = [("FPS", 9), ("WORST", 35), ("SECS", 67)]          # where each heading starts on its strip, in pixels
-W, TW, TH = 93, 128, 32                                    # a row's width in 1/16 block; the texture
+LABELS = ["NOW", "PLAIN BODY", "MORE FACES", "MORE BOXES", "MORE BONES", "BONES STILL", "HOLES", "BACKS CUT", "MAP OFF", "PLAIN AGAIN",
+          "DIPROTODON", "GROUPS 7 TO 35", "BARYONYX", "THERIZINO", "SOLIFUGE", "NEW SOLIFUGE", "YOUR ANIMAL", "BODIES", "ANIMALS"]
+HEADS = {"BODIES": [0, 10, 20, 40, 80], "ANIMALS": [0, 5, 10, 20, 40]}      # how many are in the hall at each column
+W, TW, TH = 90, 128, 32                                    # a row's width in 1/16 block; the texture
 
 # ---- seven-segment digits: which digits light each bar
 LIT = {"a": "02356789", "b": "01234789", "c": "013456789", "d": "0235689", "e": "0268", "f": "045689", "g": "2345689"}
-BAR = {"a": (0, 6, 3.6, 0.9), "g": (0, 3.05, 3.6, 0.9), "d": (0, 0.1, 3.6, 0.9), "f": (0, 3.6, 0.9, 3.2), "b": (2.7, 3.6, 0.9, 3.2), "e": (0, 0.3, 0.9, 3.2), "c": (2.7, 0.3, 0.9, 3.2)}
-PLACES = [("f2", 48), ("f1", 52.8), ("f0", 57.6), ("w2", 66), ("w1", 70.8), ("w0", 75.6), ("s1", 84), ("s0", 88.8)]
+BIG = 0.78
+BAR = {k: tuple(v * BIG for v in b) for k, b in {"a": (0, 6, 3.6, 0.9), "g": (0, 3.05, 3.6, 0.9), "d": (0, 0.1, 3.6, 0.9), "f": (0, 3.6, 0.9, 3.2), "b": (2.7, 3.6, 0.9, 3.2), "e": (0, 0.3, 0.9, 3.2), "c": (2.7, 0.3, 0.9, 3.2)}.items()}
+COLUMNS, FIRST, STEP = 5, 44, 9.6
+PLACES = [(f"c{k + 1}{d}", FIRST + STEP * k + 3.7 * i) for k in range(COLUMNS) for i, d in enumerate("to")]      # tens and ones of each column
 PATCH = [1, 25]
 
 def flat(x, y, w, h, uv, size):
@@ -29,10 +29,10 @@ def flat(x, y, w, h, uv, size):
     return [{"origin": [round(x - W / 2, 3), y, -0.6], "size": [w, h, 0], "uv": {"north": {"uv": uv, "uv_size": size}}}]
 
 def geometry():
-    bones = [{"name": "text", "pivot": [0, 0, 0], "cubes": flat(0, 1, 50.4, 4.8, [0, 0], [84, 8]) + flat(48, 1, 46, 4, [0, 9], [92, 8])}]
+    bones = [{"name": "text", "pivot": [0, 0, 0], "cubes": flat(0, 0.8, 42, 4, [0, 0], [84, 8]) + flat(FIRST - 1, 0.8, 47, 4, [0, 9], [94, 8])}]
     for name, x in PLACES:
         for bar, (bx, by, bw, bh) in BAR.items():
-            bones.append({"name": f"{name}{bar}", "parent": "text", "pivot": [0, 0, 0], "cubes": flat(x + bx, by + 0.3, bw, bh, PATCH, [2, 2])})
+            bones.append({"name": f"{name}{bar}", "parent": "text", "pivot": [0, 0, 0], "cubes": flat(x + bx, round(by + 0.3, 3), round(bw, 3), round(bh, 3), PATCH, [2, 2])})
     return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.qol_lab_board", "texture_width": TW, "texture_height": TH,
         "visible_bounds_width": 8, "visible_bounds_height": 2, "visible_bounds_offset": [0, 0.3, 0]}, "bones": bones}]}
 
@@ -41,29 +41,20 @@ def shown(name, bar):
     off = [d for d in "0123456789" if d not in on]
     return f"{v} < 10 && " + (" && ".join(f"{v} != {d}" for d in off) if len(off) < len(on) else "(" + " || ".join(f"{v} == {d}" for d in on) + ")")
 
-def digits(var, places):
-    """The digits of a whole number, zeros in front left dark (10 = nothing lit)."""
-    out = []
-    for i, name in enumerate(places):
-        ten = 10 ** (len(places) - 1 - i)
-        out.append(f"v.lab_{name} = v.lab_go == 0{f' || {var} < {ten}' if ten > 1 else ''} ? 10 : math.mod(math.floor({var} / {ten}), 10);")
-    return out
-
+COL = range(1, COLUMNS + 1)
+# A state can be over before the client hears of it, so nothing waits for one: the count starts anew at any change, and a column is written while it is measured.
 FRAME = ["v.lab_go = q.property('qol:go');", "v.lab_d = q.delta_time > 0 && q.delta_time < 2 ? q.delta_time : 0;",
-         "v.lab_n = v.lab_go == 1 ? v.lab_n + (v.lab_d > 0 ? 1 : 0) : (v.lab_go == 2 ? v.lab_n : 0);",
-         "v.lab_t = v.lab_go == 1 ? v.lab_t + v.lab_d : (v.lab_go == 2 ? v.lab_t : 0);",
-         "v.lab_top = v.lab_go == 1 ? math.max(v.lab_top, v.lab_d) : (v.lab_go == 2 ? v.lab_top : (v.lab_go == 3 ? math.max(v.lab_d, v.lab_top * 0.99) : 0));",
+         "v.lab_n = v.lab_go == v.lab_was ? v.lab_n + (v.lab_d > 0 ? 1 : 0) : 0;", "v.lab_t = v.lab_go == v.lab_was ? v.lab_t + v.lab_d : 0;", "v.lab_was = v.lab_go;",
          "v.lab_ease = v.lab_ease + (v.lab_d > 0 ? (v.lab_d - v.lab_ease) * 0.04 : 0);",
-         "v.lab_fps = math.min(999, math.round(v.lab_go == 3 ? 1 / math.max(v.lab_ease, 0.001) : v.lab_n / math.max(v.lab_t, 0.001)));",
-         "v.lab_worst = math.min(999, math.round(v.lab_top * 1000));", "v.lab_secs = math.min(99, math.round(v.lab_t));",
-         *digits("v.lab_fps", ["f2", "f1", "f0"]), *digits("v.lab_worst", ["w2", "w1", "w0"]),
-         *[d.replace("v.lab_go == 0", "(v.lab_go == 0 || v.lab_go == 3)") for d in digits("v.lab_secs", ["s1", "s0"])]]
-START = [f"v.lab_{k} = 0;" for k in ("n", "t", "top")] + ["v.lab_ease = 0.0166;", "v.lab_go = 0;"] + [f"v.lab_{name} = 10;" for name, _ in PLACES]
+         "v.lab_fps = math.min(99, math.round(v.lab_go == 7 ? 1 / math.max(v.lab_ease, 0.001) : v.lab_n / math.max(v.lab_t, 0.001)));",
+         *[f"v.lab_c{k} = v.lab_go == 0 ? -1 : (v.lab_n > 0 && (v.lab_go == {k}{' || v.lab_go == 7' if k == 1 else ''}) ? v.lab_fps : v.lab_c{k});" for k in COL],
+         *[f"v.lab_c{k}t = v.lab_c{k} < 10 ? 10 : math.floor(v.lab_c{k} / 10);" for k in COL], *[f"v.lab_c{k}o = v.lab_c{k} < 0 ? 10 : math.mod(v.lab_c{k}, 10);" for k in COL]]
+START = ["v.lab_n = 0;", "v.lab_t = 0;", "v.lab_was = 0;", "v.lab_ease = 0.0166;", "v.lab_go = 0;"] + [f"v.lab_c{k} = -1;" for k in COL] + [f"v.lab_{name} = 10;" for name, _ in PLACES]
 
 def board():
     prop = lambda top: {"type": "int", "range": [0, top], "default": 0, "client_sync": True}
     wj(f"{H}/entities/lab_board.json", {"format_version": "1.21.0", "minecraft:entity": {
-        "description": {"identifier": "qol:lab_board", "is_spawnable": False, "is_summonable": True, "is_experimental": False, "properties": {"qol:row": prop(len(LABELS) - 1), "qol:go": prop(3)}},
+        "description": {"identifier": "qol:lab_board", "is_spawnable": False, "is_summonable": True, "is_experimental": False, "properties": {"qol:row": prop(len(LABELS) - 1), "qol:go": prop(7)}},
         "components": {"minecraft:type_family": {"family": ["qol_board"]}, "minecraft:collision_box": {"width": 0.01, "height": 0.01}, "minecraft:physics": {"has_gravity": False, "has_collision": False},
             "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False}, "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": False}]}, "minecraft:persistent": {}}}})
     wj(f"{RP}/models/entity/qol_lab_board.geo.json", geometry())
@@ -74,6 +65,7 @@ def board():
         "materials": {"default": "entity_alphatest"}, "textures": {f"t{i}": f"textures/entity/lab_board/{i}" for i in range(len(LABELS))}, "geometry": {"default": "geometry.qol_lab_board"},
         "scripts": {"initialize": START, "pre_animation": FRAME}, "render_controllers": ["controller.render.qol_lab_board"]}}})
     os.makedirs(f"{RP}/textures/entity/lab_board", exist_ok=True)
+    for old in os.listdir(f"{RP}/textures/entity/lab_board"): os.remove(f"{RP}/textures/entity/lab_board/{old}")
     for i, name in enumerate(LABELS): paint(name).save(f"{RP}/textures/entity/lab_board/{i}.png")
 
 FONT = {"A": "01110 10001 10001 11111 10001 10001 10001", "B": "11110 10001 10001 11110 10001 10001 11110", "C": "01111 10000 10000 10000 10000 10000 01111",
@@ -85,7 +77,7 @@ FONT = {"A": "01110 10001 10001 11111 10001 10001 10001", "B": "11110 10001 1000
         "W": "10001 10001 10001 10101 10101 11011 10001", "X": "10001 10001 01010 00100 01010 10001 10001", "Y": "10001 10001 01010 00100 00100 00100 00100",
         "Z": "11111 00001 00010 00100 01000 10000 11111", "0": "01110 10001 10011 10101 11001 10001 01110", "1": "00100 01100 00100 00100 00100 00100 01110",
         "2": "01110 10001 00001 00110 01000 10000 11111", "3": "11110 00001 00001 01110 00001 00001 11110", "4": "10010 10010 10010 11111 00010 00010 00010",
-        "5": "11111 10000 11110 00001 00001 10001 01110"}
+        "5": "11111 10000 11110 00001 00001 10001 01110", "7": "11111 00001 00010 00100 00100 00100 00100", "8": "01110 10001 10001 01110 10001 10001 01110"}
 def write(im, x, y, text, rgb):
     for n, letter in enumerate(text):
         for py, line in enumerate(FONT.get(letter, "").split()):
@@ -94,10 +86,8 @@ def write(im, x, y, text, rgb):
 
 def paint(name):
     im = Image.new("RGBA", (TW, TH), (0, 0, 0, 0))
-    write(im, 0, 0, name, (120, 230, 255) if name == "NOW" else (240, 240, 232))
-    if not name:
-        write(im, 0, 0, "TEST", (150, 156, 166))
-        for text, x in HEADS: write(im, x, 9, text, (150, 156, 166))
+    write(im, 0, 0, name, (120, 230, 255) if name == "NOW" else (150, 156, 166) if name in HEADS else (240, 240, 232))
+    for k, n in enumerate(HEADS.get(name, [])): write(im, round((STEP * k + 1) * 2) + (6 if n < 10 else 0), 9, str(n), (150, 156, 166))
     ImageDraw.Draw(im).rectangle([0, 24, 3, 27], fill=(120, 230, 255, 255) if name == "NOW" else (255, 196, 48, 255))
     return im
 

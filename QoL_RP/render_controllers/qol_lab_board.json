@@ -23,13 +23,7 @@
       "Texture.t15",
       "Texture.t16",
       "Texture.t17",
-      "Texture.t18",
-      "Texture.t19",
-      "Texture.t20",
-      "Texture.t21",
-      "Texture.t22",
-      "Texture.t23",
-      "Texture.t24"
+      "Texture.t18"
      ]
     }
    },
@@ -47,172 +41,214 @@
      "*": true
     },
     {
-     "f2a": "v.lab_f2 < 10 && v.lab_f2 != 1 && v.lab_f2 != 4"
+     "c1ta": "v.lab_c1t < 10 && v.lab_c1t != 1 && v.lab_c1t != 4"
     },
     {
-     "f2g": "v.lab_f2 < 10 && v.lab_f2 != 0 && v.lab_f2 != 1 && v.lab_f2 != 7"
+     "c1tg": "v.lab_c1t < 10 && v.lab_c1t != 0 && v.lab_c1t != 1 && v.lab_c1t != 7"
     },
     {
-     "f2d": "v.lab_f2 < 10 && v.lab_f2 != 1 && v.lab_f2 != 4 && v.lab_f2 != 7"
+     "c1td": "v.lab_c1t < 10 && v.lab_c1t != 1 && v.lab_c1t != 4 && v.lab_c1t != 7"
     },
     {
-     "f2f": "v.lab_f2 < 10 && v.lab_f2 != 1 && v.lab_f2 != 2 && v.lab_f2 != 3 && v.lab_f2 != 7"
+     "c1tf": "v.lab_c1t < 10 && v.lab_c1t != 1 && v.lab_c1t != 2 && v.lab_c1t != 3 && v.lab_c1t != 7"
     },
     {
-     "f2b": "v.lab_f2 < 10 && v.lab_f2 != 5 && v.lab_f2 != 6"
+     "c1tb": "v.lab_c1t < 10 && v.lab_c1t != 5 && v.lab_c1t != 6"
     },
     {
-     "f2e": "v.lab_f2 < 10 && (v.lab_f2 == 0 || v.lab_f2 == 2 || v.lab_f2 == 6 || v.lab_f2 == 8)"
+     "c1te": "v.lab_c1t < 10 && (v.lab_c1t == 0 || v.lab_c1t == 2 || v.lab_c1t == 6 || v.lab_c1t == 8)"
     },
     {
-     "f2c": "v.lab_f2 < 10 && v.lab_f2 != 2"
+     "c1tc": "v.lab_c1t < 10 && v.lab_c1t != 2"
     },
     {
-     "f1a": "v.lab_f1 < 10 && v.lab_f1 != 1 && v.lab_f1 != 4"
+     "c1oa": "v.lab_c1o < 10 && v.lab_c1o != 1 && v.lab_c1o != 4"
     },
     {
-     "f1g": "v.lab_f1 < 10 && v.lab_f1 != 0 && v.lab_f1 != 1 && v.lab_f1 != 7"
+     "c1og": "v.lab_c1o < 10 && v.lab_c1o != 0 && v.lab_c1o != 1 && v.lab_c1o != 7"
     },
     {
-     "f1d": "v.lab_f1 < 10 && v.lab_f1 != 1 && v.lab_f1 != 4 && v.lab_f1 != 7"
+     "c1od": "v.lab_c1o < 10 && v.lab_c1o != 1 && v.lab_c1o != 4 && v.lab_c1o != 7"
     },
     {
-     "f1f": "v.lab_f1 < 10 && v.lab_f1 != 1 && v.lab_f1 != 2 && v.lab_f1 != 3 && v.lab_f1 != 7"
+     "c1of": "v.lab_c1o < 10 && v.lab_c1o != 1 && v.lab_c1o != 2 && v.lab_c1o != 3 && v.lab_c1o != 7"
     },
     {
-     "f1b": "v.lab_f1 < 10 && v.lab_f1 != 5 && v.lab_f1 != 6"
+     "c1ob": "v.lab_c1o < 10 && v.lab_c1o != 5 && v.lab_c1o != 6"
     },
     {
-     "f1e": "v.lab_f1 < 10 && (v.lab_f1 == 0 || v.lab_f1 == 2 || v.lab_f1 == 6 || v.lab_f1 == 8)"
+     "c1oe": "v.lab_c1o < 10 && (v.lab_c1o == 0 || v.lab_c1o == 2 || v.lab_c1o == 6 || v.lab_c1o == 8)"
     },
     {
-     "f1c": "v.lab_f1 < 10 && v.lab_f1 != 2"
+     "c1oc": "v.lab_c1o < 10 && v.lab_c1o != 2"
     },
     {
-     "f0a": "v.lab_f0 < 10 && v.lab_f0 != 1 && v.lab_f0 != 4"
+     "c2ta": "v.lab_c2t < 10 && v.lab_c2t != 1 && v.lab_c2t != 4"
     },
     {
-     "f0g": "v.lab_f0 < 10 && v.lab_f0 != 0 && v.lab_f0 != 1 && v.lab_f0 != 7"
+     "c2tg": "v.lab_c2t < 10 && v.lab_c2t != 0 && v.lab_c2t != 1 && v.lab_c2t != 7"
     },
     {
-     "f0d": "v.lab_f0 < 10 && v.lab_f0 != 1 && v.lab_f0 != 4 && v.lab_f0 != 7"
+     "c2td": "v.lab_c2t < 10 && v.lab_c2t != 1 && v.lab_c2t != 4 && v.lab_c2t != 7"
     },
     {
-     "f0f": "v.lab_f0 < 10 && v.lab_f0 != 1 && v.lab_f0 != 2 && v.lab_f0 != 3 && v.lab_f0 != 7"
+     "c2tf": "v.lab_c2t < 10 && v.lab_c2t != 1 && v.lab_c2t != 2 && v.lab_c2t != 3 && v.lab_c2t != 7"
     },
     {
-     "f0b": "v.lab_f0 < 10 && v.lab_f0 != 5 && v.lab_f0 != 6"
+     "c2tb": "v.lab_c2t < 10 && v.lab_c2t != 5 && v.lab_c2t != 6"
     },
     {
-     "f0e": "v.lab_f0 < 10 && (v.lab_f0 == 0 || v.lab_f0 == 2 || v.lab_f0 == 6 || v.lab_f0 == 8)"
+     "c2te": "v.lab_c2t < 10 && (v.lab_c2t == 0 || v.lab_c2t == 2 || v.lab_c2t == 6 || v.lab_c2t == 8)"
     },
     {
-     "f0c": "v.lab_f0 < 10 && v.lab_f0 != 2"
+     "c2tc": "v.lab_c2t < 10 && v.lab_c2t != 2"
     },
     {
-     "w2a": "v.lab_w2 < 10 && v.lab_w2 != 1 && v.lab_w2 != 4"
+     "c2oa": "v.lab_c2o < 10 && v.lab_c2o != 1 && v.lab_c2o != 4"
     },
     {
-     "w2g": "v.lab_w2 < 10 && v.lab_w2 != 0 && v.lab_w2 != 1 && v.lab_w2 != 7"
+     "c2og": "v.lab_c2o < 10 && v.lab_c2o != 0 && v.lab_c2o != 1 && v.lab_c2o != 7"
     },
     {
-     "w2d": "v.lab_w2 < 10 && v.lab_w2 != 1 && v.lab_w2 != 4 && v.lab_w2 != 7"
+     "c2od": "v.lab_c2o < 10 && v.lab_c2o != 1 && v.lab_c2o != 4 && v.lab_c2o != 7"
     },
     {
-     "w2f": "v.lab_w2 < 10 && v.lab_w2 != 1 && v.lab_w2 != 2 && v.lab_w2 != 3 && v.lab_w2 != 7"
+     "c2of": "v.lab_c2o < 10 && v.lab_c2o != 1 && v.lab_c2o != 2 && v.lab_c2o != 3 && v.lab_c2o != 7"
     },
     {
-     "w2b": "v.lab_w2 < 10 && v.lab_w2 != 5 && v.lab_w2 != 6"
+     "c2ob": "v.lab_c2o < 10 && v.lab_c2o != 5 && v.lab_c2o != 6"
     },
     {
-     "w2e": "v.lab_w2 < 10 && (v.lab_w2 == 0 || v.lab_w2 == 2 || v.lab_w2 == 6 || v.lab_w2 == 8)"
+     "c2oe": "v.lab_c2o < 10 && (v.lab_c2o == 0 || v.lab_c2o == 2 || v.lab_c2o == 6 || v.lab_c2o == 8)"
     },
     {
-     "w2c": "v.lab_w2 < 10 && v.lab_w2 != 2"
+     "c2oc": "v.lab_c2o < 10 && v.lab_c2o != 2"
     },
     {
-     "w1a": "v.lab_w1 < 10 && v.lab_w1 != 1 && v.lab_w1 != 4"
+     "c3ta": "v.lab_c3t < 10 && v.lab_c3t != 1 && v.lab_c3t != 4"
     },
     {
-     "w1g": "v.lab_w1 < 10 && v.lab_w1 != 0 && v.lab_w1 != 1 && v.lab_w1 != 7"
+     "c3tg": "v.lab_c3t < 10 && v.lab_c3t != 0 && v.lab_c3t != 1 && v.lab_c3t != 7"
     },
     {
-     "w1d": "v.lab_w1 < 10 && v.lab_w1 != 1 && v.lab_w1 != 4 && v.lab_w1 != 7"
+     "c3td": "v.lab_c3t < 10 && v.lab_c3t != 1 && v.lab_c3t != 4 && v.lab_c3t != 7"
     },
     {
-     "w1f": "v.lab_w1 < 10 && v.lab_w1 != 1 && v.lab_w1 != 2 && v.lab_w1 != 3 && v.lab_w1 != 7"
+     "c3tf": "v.lab_c3t < 10 && v.lab_c3t != 1 && v.lab_c3t != 2 && v.lab_c3t != 3 && v.lab_c3t != 7"
     },
     {
-     "w1b": "v.lab_w1 < 10 && v.lab_w1 != 5 && v.lab_w1 != 6"
+     "c3tb": "v.lab_c3t < 10 && v.lab_c3t != 5 && v.lab_c3t != 6"
     },
     {
-     "w1e": "v.lab_w1 < 10 && (v.lab_w1 == 0 || v.lab_w1 == 2 || v.lab_w1 == 6 || v.lab_w1 == 8)"
+     "c3te": "v.lab_c3t < 10 && (v.lab_c3t == 0 || v.lab_c3t == 2 || v.lab_c3t == 6 || v.lab_c3t == 8)"
     },
     {
-     "w1c": "v.lab_w1 < 10 && v.lab_w1 != 2"
+     "c3tc": "v.lab_c3t < 10 && v.lab_c3t != 2"
     },
     {
-     "w0a": "v.lab_w0 < 10 && v.lab_w0 != 1 && v.lab_w0 != 4"
+     "c3oa": "v.lab_c3o < 10 && v.lab_c3o != 1 && v.lab_c3o != 4"
     },
     {
-     "w0g": "v.lab_w0 < 10 && v.lab_w0 != 0 && v.lab_w0 != 1 && v.lab_w0 != 7"
+     "c3og": "v.lab_c3o < 10 && v.lab_c3o != 0 && v.lab_c3o != 1 && v.lab_c3o != 7"
     },
     {
-     "w0d": "v.lab_w0 < 10 && v.lab_w0 != 1 && v.lab_w0 != 4 && v.lab_w0 != 7"
+     "c3od": "v.lab_c3o < 10 && v.lab_c3o != 1 && v.lab_c3o != 4 && v.lab_c3o != 7"
     },
     {
-     "w0f": "v.lab_w0 < 10 && v.lab_w0 != 1 && v.lab_w0 != 2 && v.lab_w0 != 3 && v.lab_w0 != 7"
+     "c3of": "v.lab_c3o < 10 && v.lab_c3o != 1 && v.lab_c3o != 2 && v.lab_c3o != 3 && v.lab_c3o != 7"
     },
     {
-     "w0b": "v.lab_w0 < 10 && v.lab_w0 != 5 && v.lab_w0 != 6"
+     "c3ob": "v.lab_c3o < 10 && v.lab_c3o != 5 && v.lab_c3o != 6"
     },
     {
-     "w0e": "v.lab_w0 < 10 && (v.lab_w0 == 0 || v.lab_w0 == 2 || v.lab_w0 == 6 || v.lab_w0 == 8)"
+     "c3oe": "v.lab_c3o < 10 && (v.lab_c3o == 0 || v.lab_c3o == 2 || v.lab_c3o == 6 || v.lab_c3o == 8)"
     },
     {
-     "w0c": "v.lab_w0 < 10 && v.lab_w0 != 2"
+     "c3oc": "v.lab_c3o < 10 && v.lab_c3o != 2"
     },
     {
-     "s1a": "v.lab_s1 < 10 && v.lab_s1 != 1 && v.lab_s1 != 4"
+     "c4ta": "v.lab_c4t < 10 && v.lab_c4t != 1 && v.lab_c4t != 4"
     },
     {
-     "s1g": "v.lab_s1 < 10 && v.lab_s1 != 0 && v.lab_s1 != 1 && v.lab_s1 != 7"
+     "c4tg": "v.lab_c4t < 10 && v.lab_c4t != 0 && v.lab_c4t != 1 && v.lab_c4t != 7"
     },
     {
-     "s1d": "v.lab_s1 < 10 && v.lab_s1 != 1 && v.lab_s1 != 4 && v.lab_s1 != 7"
+     "c4td": "v.lab_c4t < 10 && v.lab_c4t != 1 && v.lab_c4t != 4 && v.lab_c4t != 7"
     },
     {
-     "s1f": "v.lab_s1 < 10 && v.lab_s1 != 1 && v.lab_s1 != 2 && v.lab_s1 != 3 && v.lab_s1 != 7"
+     "c4tf": "v.lab_c4t < 10 && v.lab_c4t != 1 && v.lab_c4t != 2 && v.lab_c4t != 3 && v.lab_c4t != 7"
     },
     {
-     "s1b": "v.lab_s1 < 10 && v.lab_s1 != 5 && v.lab_s1 != 6"
+     "c4tb": "v.lab_c4t < 10 && v.lab_c4t != 5 && v.lab_c4t != 6"
     },
     {
-     "s1e": "v.lab_s1 < 10 && (v.lab_s1 == 0 || v.lab_s1 == 2 || v.lab_s1 == 6 || v.lab_s1 == 8)"
+     "c4te": "v.lab_c4t < 10 && (v.lab_c4t == 0 || v.lab_c4t == 2 || v.lab_c4t == 6 || v.lab_c4t == 8)"
     },
     {
-     "s1c": "v.lab_s1 < 10 && v.lab_s1 != 2"
+     "c4tc": "v.lab_c4t < 10 && v.lab_c4t != 2"
     },
     {
-     "s0a": "v.lab_s0 < 10 && v.lab_s0 != 1 && v.lab_s0 != 4"
+     "c4oa": "v.lab_c4o < 10 && v.lab_c4o != 1 && v.lab_c4o != 4"
     },
     {
-     "s0g": "v.lab_s0 < 10 && v.lab_s0 != 0 && v.lab_s0 != 1 && v.lab_s0 != 7"
+     "c4og": "v.lab_c4o < 10 && v.lab_c4o != 0 && v.lab_c4o != 1 && v.lab_c4o != 7"
     },
     {
-     "s0d": "v.lab_s0 < 10 && v.lab_s0 != 1 && v.lab_s0 != 4 && v.lab_s0 != 7"
+     "c4od": "v.lab_c4o < 10 && v.lab_c4o != 1 && v.lab_c4o != 4 && v.lab_c4o != 7"
     },
     {
-     "s0f": "v.lab_s0 < 10 && v.lab_s0 != 1 && v.lab_s0 != 2 && v.lab_s0 != 3 && v.lab_s0 != 7"
+     "c4of": "v.lab_c4o < 10 && v.lab_c4o != 1 && v.lab_c4o != 2 && v.lab_c4o != 3 && v.lab_c4o != 7"
     },
     {
-     "s0b": "v.lab_s0 < 10 && v.lab_s0 != 5 && v.lab_s0 != 6"
+     "c4ob": "v.lab_c4o < 10 && v.lab_c4o != 5 && v.lab_c4o != 6"
     },
     {
-     "s0e": "v.lab_s0 < 10 && (v.lab_s0 == 0 || v.lab_s0 == 2 || v.lab_s0 == 6 || v.lab_s0 == 8)"
+     "c4oe": "v.lab_c4o < 10 && (v.lab_c4o == 0 || v.lab_c4o == 2 || v.lab_c4o == 6 || v.lab_c4o == 8)"
     },
     {
-     "s0c": "v.lab_s0 < 10 && v.lab_s0 != 2"
+     "c4oc": "v.lab_c4o < 10 && v.lab_c4o != 2"
+    },
+    {
+     "c5ta": "v.lab_c5t < 10 && v.lab_c5t != 1 && v.lab_c5t != 4"
+    },
+    {
+     "c5tg": "v.lab_c5t < 10 && v.lab_c5t != 0 && v.lab_c5t != 1 && v.lab_c5t != 7"
+    },
+    {
+     "c5td": "v.lab_c5t < 10 && v.lab_c5t != 1 && v.lab_c5t != 4 && v.lab_c5t != 7"
+    },
+    {
+     "c5tf": "v.lab_c5t < 10 && v.lab_c5t != 1 && v.lab_c5t != 2 && v.lab_c5t != 3 && v.lab_c5t != 7"
+    },
+    {
+     "c5tb": "v.lab_c5t < 10 && v.lab_c5t != 5 && v.lab_c5t != 6"
+    },
+    {
+     "c5te": "v.lab_c5t < 10 && (v.lab_c5t == 0 || v.lab_c5t == 2 || v.lab_c5t == 6 || v.lab_c5t == 8)"
+    },
+    {
+     "c5tc": "v.lab_c5t < 10 && v.lab_c5t != 2"
+    },
+    {
+     "c5oa": "v.lab_c5o < 10 && v.lab_c5o != 1 && v.lab_c5o != 4"
+    },
+    {
+     "c5og": "v.lab_c5o < 10 && v.lab_c5o != 0 && v.lab_c5o != 1 && v.lab_c5o != 7"
+    },
+    {
+     "c5od": "v.lab_c5o < 10 && v.lab_c5o != 1 && v.lab_c5o != 4 && v.lab_c5o != 7"
+    },
+    {
+     "c5of": "v.lab_c5o < 10 && v.lab_c5o != 1 && v.lab_c5o != 2 && v.lab_c5o != 3 && v.lab_c5o != 7"
+    },
+    {
+     "c5ob": "v.lab_c5o < 10 && v.lab_c5o != 5 && v.lab_c5o != 6"
+    },
+    {
+     "c5oe": "v.lab_c5o < 10 && (v.lab_c5o == 0 || v.lab_c5o == 2 || v.lab_c5o == 6 || v.lab_c5o == 8)"
+    },
+    {
+     "c5oc": "v.lab_c5o < 10 && v.lab_c5o != 2"
     }
    ],
    "ignore_lighting": true
