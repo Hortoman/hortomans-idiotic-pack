@@ -4,7 +4,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
-| T42 | [ ] | Mars, better land: underworld and dead tubes built (2.79.0); next the surface: badlands, dunes, dry rivers, broken land | [tasks](../playgrounds/T42-mars-land/tasks.md) | — | [mars](../knowledge/game/mars.md) | 2026-12-30 |
+| T42 | [ ] | `(him)` Mars, better land: underworld and tubes (2.79.0), landforms and towns (2.80.0) built; waits for his test | [tasks](../playgrounds/T42-mars-land/tasks.md) | — | [mars](../knowledge/game/mars.md) | 2026-12-30 |
 | T41 | [ ] | `(him)` The hell under the martian temple: built, 2.77.0; waits for his test | [tasks](../playgrounds/T41-hell/tasks.md) | — | [mars](../knowledge/game/mars.md) | 2026-12-30 |
 | T40 | [ ] | Every build looked at and rebuilt better, Babel first (his order, 2026-12-30) | [tasks](../playgrounds/T40-builds/tasks.md) | — | [babel](../knowledge/game/babel.md) | 2026-12-30 |
 | T36 | [ ] | `(him)` Nyarlathotep, boss in the Mars temple: skull first; pick one of three | [tasks](../playgrounds/T36-nyarlathotep/tasks.md) | — | [mars](../knowledge/game/mars.md) | 2026-12-29 |

@@ -20,11 +20,11 @@ for (const v of T.VARIANTS) {   // build one of each into a block map
   ok(houses.length >= 6 && houses.every((h) => at(h.door.x, h.door.y, h.door.z) === "iron_trapdoor" && at(h.door.x, h.door.y + 1, h.door.z) !== "air" && at(h.door.x, h.door.y - 1, h.door.z) !== "air"), `${v}: ${houses.length} houses, each doorway one block high`);
   ok(houses.every((h) => at(h.bed.x, h.bed.y, h.bed.z) === "bed" && at(h.bed.x + 1, h.bed.y, h.bed.z) === "bed" && Math.floor(h.bed.x / 16) === Math.floor((h.bed.x + 1) / 16)), `${v}: a two-block bed in each, never split between chunks`);
   // an alien (one block tall) walks from the plaza to every bed: flood fill with single-block steps
-  const solid = (x, y, z) => !["air", "stone_pressure_plate", "iron_trapdoor", "bed"].includes(at(x, y, z)), stand = (x, y, z) => !solid(x, y, z) && solid(x, y - 1, z);
+  const solid = (x, y, z) => !["air", "stone_pressure_plate", "iron_trapdoor", "bed", "wheat", "beetroot"].includes(at(x, y, z)), stand = (x, y, z) => !solid(x, y, z) && solid(x, y - 1, z);
   let start; for (let y = t.top; y > t.bottom; y--) if (stand(t.x, y, t.z)) { start = [t.x, y, t.z]; break; }
   const seen = new Set([start.join()]), q = [start];
   while (q.length) { const [x, y, z] = q.pop(); for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const dy of [0, 1, -1]) {
-    const a = x + dx, b = y + dy, c = z + dz; if (Math.abs(a - t.x) > 20 || Math.abs(c - t.z) > 20 || seen.has(`${a},${b},${c}`) || !stand(a, b, c)) continue; if (dy === 1 && solid(x, y + 1, z)) continue; seen.add(`${a},${b},${c}`); q.push([a, b, c]); } }
+    const a = x + dx, b = y + dy, c = z + dz; if (Math.abs(a - t.x) > 22 || Math.abs(c - t.z) > 22 || seen.has(`${a},${b},${c}`) || !stand(a, b, c)) continue; if (dy === 1 && solid(x, y + 1, z)) continue; seen.add(`${a},${b},${c}`); q.push([a, b, c]); } }
   ok(houses.every((h) => seen.has(`${h.bed.x},${h.bed.y},${h.bed.z}`) && seen.has(`${Math.floor(h.spawn.x)},${h.spawn.y},${Math.floor(h.spawn.z)}`)), `${v}: every bed can be walked to from the middle`);
   // the chunk pieces add up to the town
   let clipped = 0; const cells = new Set();
@@ -38,6 +38,8 @@ for (const v of T.VARIANTS) {   // build one of each into a block map
   ok(free > 80, `${v}: ${free} columns left as nature made them (no platform)`);
 }
 
+{ let most = 0; for (const t of all.filter((_, i) => i % 5 === 0)) for (let a = -2; a <= 1; a++) for (let b = -2; b <= 1; b++) most = Math.max(most, G.chunkBoxes(t.x / 16 + a, t.z / 16 + b, (p, q) => T.boxesFor(p, q)).boxes.length); ok(most < 2400, "chunks with a town: most " + most + " commands"); }
+{ let bad = 0; for (const t of all) { const hs = T.build(t).houses; for (const h of hs) if (!(Math.floor(h.bed.x / 16) === Math.floor((h.bed.x + 1) / 16))) bad++; } ok(!bad, "no bed split in any of " + all.length + " towns"); }
 // colonists
 const alien = (kind = "gun", fam = []) => { const e = { id: "a" + Math.random(), typeId: "qol:alien_" + kind, tags: new Set(), props: {}, events: [], location: { x: 0, y: 100, z: 0 },
   getComponent: (c) => (c === "minecraft:type_family" ? { hasTypeFamily: (f) => ["qol_alien", ...fam].includes(f) } : undefined),

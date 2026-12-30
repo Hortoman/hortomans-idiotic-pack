@@ -19,6 +19,7 @@ function sheet(name, x0, z0, w, d, step) {
   }
   fs.writeFileSync(`${out}/${name}.h`, Buffer.from(H.buffer)); fs.writeFileSync(`${out}/${name}.s`, S); fs.writeFileSync(`${out}/${name}.r`, R);
 }
+const FK = ["", "bad", "broken", "dune", "dry", "slide"], FF = new Uint8Array(2048 * 1024); for (let j = 0; j < 1024; j++) for (let i = 0; i < 2048; i++) FF[j * 2048 + i] = FK.indexOf(G.forms.kindAt(i * 4 + 2, j * 4 + 2).kind); fs.writeFileSync(out + "/forms.d", FF);
 const L = { x: Math.floor(G.LANDING.mx), z: Math.floor(G.LANDING.mz) };
 sheet("all", 0, 0, 2048, 1024, 4); sheet("near", L.x - 512, L.z - 230, 1024, 800, 1);
 const hh = (x, z) => G.heightIn((x + G.W) % G.W, Math.max(0.5, Math.min(G.HZ - 0.5, z))), tubes = [], caves = [], doors = [];
@@ -71,6 +72,12 @@ def main(out):
     x, z = q(lx, lz); mark(g, x, z + 30, (30, 26, 32), "p"); word(g, x + 24, z + 34, "LANDING, TEMPLE, HELL", 21, (255, 214, 60), "lm")
     leg = [((30, 26, 32), "p", "landing, black pyramid, hell")] + [(c, "o", f"{count[k]} alien towns {t}") for k, (c, t) in KINDS.items()] + [((128, 14, 30), "s", "red forest"), ((190, 90, 60), "s", "red weed"), ((74, 72, 78), "s", "basalt"), ((244, 248, 250), "s", "ice")]
     frame(img, "MARS", "8192 x 4096 blocks. Pale is high, dark is low. North is up; the left and right edges are the same place.", leg, i, 0, 0, .25, 1024, 2).save(out + "/mars_map.png")
+    ff = np.fromfile(d + "/forms.d", np.uint8).reshape(1024, 2048); pic = paint(H, S, R, i["surf"], 4, 2.2).astype(float); pic = pic.mean(-1, keepdims=True) * .55 + pic * .25; tint = {1: (255, 90, 60), 2: (190, 90, 255), 3: (255, 214, 90), 4: (90, 190, 255), 5: (255, 130, 200)}
+    for k, c in tint.items(): m = ff == k; pic[m] = pic[m] * .45 + np.array(c) * .5
+    img = Image.fromarray(np.clip(pic, 0, 255).astype(np.uint8)); g = ImageDraw.Draw(img)
+    for t in i["towns"]: mark(g, *q(t[0], t[1]), (255, 255, 255), "o", 4)
+    x, z = q(lx, lz); mark(g, x, z + 30, (30, 26, 32), "p")
+    frame(img, "MARS, WHAT THE LAND IS LIKE", "Where the landforms are. Each lies where the real planet has it.", [(tint[1], "s", "badlands"), (tint[2], "s", "broken land"), (tint[3], "s", "dunes"), (tint[4], "s", "dry rivers and lakes"), (tint[5], "s", "landslides"), ((255, 255, 255), "o", "alien towns")], i, 0, 0, .25, 1024, 1).save(out + "/mars_forms.png")
     # below the ground
     base = np.array(Image.fromarray(paint(H, S, R, i["surf"], 4, 2.2)).convert("L"), float); img = np.stack([base * .22 + 16, base * .19 + 13, base * .2 + 18], -1); deep = np.zeros((1024, 2048)); tall = np.zeros((1024, 2048)); a, b = np.clip(caves[:, 0] // 4, 0, 2047), np.clip(caves[:, 1] // 4, 0, 1023)
     top = H[b, a]; t = np.clip((top - caves[:, 2]) / 90, 0, 1); img[b, a] = np.stack([255 - 175 * t, 190 - 100 * t, 90 + 130 * t], -1)

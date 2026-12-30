@@ -178,13 +178,22 @@ export function wonder(key, x, z) {
     for (let i = 0; i < 32; i++) for (let j = 0; j < 16; j++) { const t = G.tubeAt(i, j); if (!t) continue; const [a, y, b] = t.pts[2], X = i * 256 + a, Z = j * 256 + b, n = Math.hypot(X - mx, Z - mz); if (n < d) { d = n; best = { x: G.X0 + X, y: y + 2, z: G.Z0 + Z }; } }
     return best;
   }
+  if (LANDFORMS.includes(key)) {
+    for (let r = 0; r <= 4200 && !best; r += 40) for (let a = 0; a < Math.max(1, r / 7); a++) {
+      const t = (a / Math.max(1, r / 7)) * 6.283, X = Math.floor(mx + r * Math.cos(t)) + 0.5, Z = Math.floor(mz + r * Math.sin(t)) + 0.5; if (Z < 80 || Z > G.HZ - 80) continue;
+      const f = G.forms.kindAt(X, Z); if (f.w < 0.9 || f.kind !== (key === "lake" ? "dry" : key) || (key === "lake" && G.forms.skin(X, Z, 0)?.under !== "white_terracotta")) continue;
+      best = { x: G.X0 + X, y: G.heightIn(((X % G.W) + G.W) % G.W, Z) + 3, z: G.Z0 + Z }; break;
+    }
+    return best;
+  }
   for (let r = 0; r <= 4000 && !best; r += 32) for (let a = 0; a < Math.max(1, r / 6); a++) {
     const t = (a / Math.max(1, r / 6)) * 6.283, X = Math.floor(mx + r * Math.cos(t)), Z = Math.floor(mz + r * Math.sin(t)); if (Z < 60 || Z > G.HZ - 60) continue;
     const c = G.deep.at(X, Z); if (c && !c.lake && (key === "hollow" ? c.open && c.floor < 40 : !c.open && c.room > 34)) { best = { x: G.X0 + X, y: c.floor + 1.2, z: G.Z0 + Z }; break; }
   }
   return best;
 }
-export const WONDERS = { tube: "A lava tube. It goes a long way down", deep: "The green underworld", hollow: "Red forest above, green below" };
+export const LANDFORMS = ["bad", "broken", "dune", "lake"];
+export const WONDERS = { bad: "Badlands on the canyon rim", broken: "Broken land", dune: "Dunes", lake: "A lake that dried up long ago", tube: "A lava tube. It goes a long way down", deep: "The green underworld", hollow: "Red forest above, green below" };
 export function marsGo(player, key) {
   const dim = marsDim();
   if (!dim || player.dimension.id !== MARS_ID) { say(player, "§7Go to Mars first."); return false; }

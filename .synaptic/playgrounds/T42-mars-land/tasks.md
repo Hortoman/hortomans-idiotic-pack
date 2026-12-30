@@ -5,8 +5,8 @@ His words, 2026-12-30: "Think of any terrain upgrades for mars that keep the dea
 - [x] T42.1 Ideas and sketches: `tools/mars_ideas.py`, [picture](ideas.png)
 - [x] T42.2 He picked (2026-12-30), below
 - [x] T42.3 Tubes, green underworld, hollows, forest edge: 2.79.0 (`mars_deep.js`, `mars_tubes.js`, `tests/marsgeo_test.mjs`)
-- [ ] T42.4 The surface: badlands, dune seas, dry rivers and lakes, broken land, each where the real map has it
-- [ ] T42.5 `(him)` Game test T3.96
+- [x] T42.4 (2.80.0, `mars_forms.js`) The surface: badlands, dune seas, dry rivers and lakes, broken land, each where the real map has it
+- [ ] T42.5 `(him)` Game tests T3.96, T3.97
 
 ## His answers (2026-12-30)
 - Tubes: "Bigger and connected to the caves so its like a true voyage to the centre of the earth type deal, considering making them dead and connect to an entire nether like subterranean green ecosystem"

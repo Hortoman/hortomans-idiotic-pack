@@ -6,6 +6,8 @@ import { HW, HH, RW, RH, H, RIM } from "./mars_data.js";
 import { carve } from "./mars_caves.js";
 import { carveTubes, tubeOf } from "./mars_tubes.js";
 import { growFlora } from "./mars_flora.js";
+import { makeForms } from "./mars_forms.js";
+import { toTown } from "./mars_spots.js";
 import { makeDeep, WATER } from "./mars_deep.js";
 
 export const W = 8192, HZ = 4096, X0 = 40960, Z0 = 40960, MARGIN = 384, WEST = 100;   // 22.75 blocks per degree; X0 / Z0 keep clear of older builds and are multiples of 16
@@ -67,17 +69,25 @@ function craters(P, chance) {
 export const LAND_LAT = -8.5, LAND_LON = 291.25;
 export const LANDING = place(LAND_LAT, LAND_LON);
 export const LAND_Y = Math.round(BASE_Y + (elevation(LAND_LAT, LAND_LON) / 1000) * PER_KM);
+const DARK = [[10, 68, 13], [45, 330, 16], [-30, 150, 22], [-22, 350, 14]];   // the dark basalt regions seen from Earth: Syrtis, Acidalium, Cimmerium, Erythraeum
+// the landing with the temple and the land below it, the towns and the menu's sights keep the ground of the real map: 0 there, 1 away from them
+const SIGHTS = [[17.2, 226.2], [-10.5, 287], [-42, 70], [85, 280]].map(([a, o]) => place(a, o));
+function wild(mx, mz) {
+  const dx = Math.abs(mx - LANDING.mx), dz = Math.abs(mz - LANDING.mz - 215); let d = Math.min(Math.max(dx - 200, dz - 380) / 40, (toTown(mx, mz) - 34) / 16, (mz - 60) / 40, (HZ - 60 - mz) / 40);
+  for (const s of SIGHTS) d = Math.min(d, (Math.hypot(mx - s.mx, mz - s.mz) - 10) / 12); return clamp(d, 0, 1);
+}
+export const forms = makeForms({ fbm, pointOf, latLonOf, elevation, W, shy: wild, base: (e) => BASE_Y + (e / 1000) * PER_KM, rim: (lat, lon) => smooth(RIM, RW, RH, lat, lon),
+  dark: (lat, lon) => { let d = -1; for (const [a, o, r] of DARK) if (Math.abs(lat - a) < r) d = Math.max(d, 1 - degrees(lat, lon, a, o) / r); return d; } });
 export function heightIn(mx, mz) {
   const P = pointOf(mx, mz), [lat, lon] = latLonOf(mx, mz), e = elevation(lat, lon);
   const rough = e > 0 && lat < 20 ? 1 : 0.4;   // southern highlands are rough, northern plains smooth
   let h = BASE_Y + (e / 1000) * PER_KM + (fbm(P, 1 / 24, 3, 11) - 0.5) * (2 + 6 * rough) + craters(P, 0.1 + 0.25 * rough);
   const d = Math.hypot(mx - LANDING.mx, mz - LANDING.mz); if (d < 22) h = LAND_Y + (h - LAND_Y) * sm(clamp((d - 9) / 13, 0, 1));
-  return clamp(Math.round(h), MIN_TOP, MAX_TOP);
+  return clamp(Math.round(forms.shape(mx, mz, h, e)), MIN_TOP, MAX_TOP);
 }
 
 // ---- geology
 const VOLCANOES = [[18.65, 226.2, 9], [-8.4, 239.9, 5], [1.5, 247, 4], [11.9, 255.5, 4.5], [25, 147, 6]];   // Olympus, Arsia, Pavonis, Ascraeus, Elysium (lat, lon, radius in degrees)
-const DARK = [[10, 68, 13], [45, 330, 16], [-30, 150, 22], [-22, 350, 14]];   // the dark basalt regions seen from Earth: Syrtis, Acidalium, Cimmerium, Erythraeum
 // 2.41.0 (owner: no "unconformities"): ONE sediment column for the whole planet. Lava and ice only lie on top of it.
 const SEDIMENT = ["red_sandstone", "red_terracotta", "orange_terracotta", "hardened_clay", "brown_terracotta", "red_sandstone", "white_terracotta", "red_terracotta", "granite", "orange_terracotta", "hardened_clay", "brown_terracotta"];
 const LAVA = ["basalt", "smooth_basalt", "basalt", "blackstone", "basalt"];
@@ -88,6 +98,8 @@ export function ground(mx, mz, slope) {
   const P = pointOf(mx, mz), [lat, lon] = latLonOf(mx, mz), e = elevation(lat, lon), n = fbm(P, 1 / 17, 2, 41), wide = fbm(P, 1 / 90, 3, 7);
   const warped = Math.abs(lat) + (fbm(P, 1 / 60, 3, 5) - 0.5) * 16;
   if (warped > (lat > 0 ? 77 : 80)) return { rock: "ice", surf: "snow", under: "packed_ice" };
+  const skin = forms.skin(mx, mz, slope); if (skin && skin.surf) return { rock: "rock", ...skin };
+  if (skin) slope = Math.max(slope, 3);
   const canyon = lat < 4 && lat > -22 && lon > 255 && lon < 333 && smooth(RIM, RW, RH, lat, lon) - e > 1500;
   const volcano = e > 5000 && VOLCANOES.some(([a, o, r]) => degrees(lat, lon, a, o) < r);
   const rock = canyon ? "canyon" : volcano ? "basalt" : "rock";
@@ -221,7 +233,7 @@ export function chunkBoxes(cx, cz, extra) {
   });
   merge(low.slice(), H2, slab, x0, z0, names, boxes);
   if (!town) {   // no plants in a chunk that holds a town or the Tomb
-    const H3 = H2 + 16, flora = new Uint8Array(256 * H3), kinds = [""];
+    const H3 = H2 + 44, flora = new Uint8Array(256 * H3), kinds = [""];
     growFlora(mx0, mz0, W, (mx, mz) => heightIn(mx + 0.5, clamp(mz + 0.5, 0.5, HZ - 0.5)), redZone,
       (i, k) => { const c = cols[k * 16 + i]; return c.red && !c.green && !air[at(i, c.t, k)] && !low[at(i, c.t, k)] ? c.t : undefined; },
       (i, y, k, id) => {
@@ -234,6 +246,7 @@ export function chunkBoxes(cx, cz, extra) {
       let m = kinds.indexOf(n); if (m < 0) m = kinds.push(n) - 1; const f = ((c.t + 1 - slab) * 16 + c.z) * 16 + c.x; if (!flora[f]) flora[f] = m;
     }
     if (cols.some((c) => c.red)) deep.growAbove(mx0, mz0, (i, y, k, id) => { const c = cols[k * 16 + i]; if (c.wall || y <= c.t || y - slab >= H3) return; let n = kinds.indexOf(id); if (n < 0) n = kinds.push(id) - 1; flora[((y - slab) * 16 + k) * 16 + i] = n; });
+    forms.furnish(mx0, mz0, groundAt, (x, y, z) => strata("rock", wrapMx(x) + 0.5, y, z + 0.5), (i, y, k, id) => { const c = cols[k * 16 + i]; if (c.wall || y <= c.t || y - slab >= H3 || low[at(i, c.t, k)]) return; let n = kinds.indexOf(id); if (n < 0) n = kinds.push(id) - 1; flora[((y - slab) * 16 + k) * 16 + i] = n; });
     merge(flora, H3, slab, x0, z0, kinds, boxes);
   }
   boxes.push(...built);

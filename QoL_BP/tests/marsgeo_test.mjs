@@ -86,6 +86,10 @@ let deepMost = 0; const cells = new Set(); for (const [x, , z] of near) for (let
 ok(deepMost < 2000, "deepest chunks: most " + deepMost + " commands");
 { let bad = 0; for (let x = -190; x <= 190; x += 10) for (let z = -120; z <= 560; z += 10) if (G.deep.at(Math.floor(G.LANDING.mx) + x, Math.floor(G.LANDING.mz) + z)) bad++; ok(!bad, "nothing of it under the landing, the temple or hell"); }
 { let same = 0, n = 0; for (let z = 300; z < 3800; z += 50) for (const x of [0, 5, 12]) { const a = JSON.stringify(G.deep.at(x, z)), b = JSON.stringify(G.deep.at(x + G.W, z)); n++; if (a === b) same++; } ok(same === n, "the deep matches across the wrap"); }
+// landforms (2.80.0): all of them exist, the towns, sights and landing keep the ground of the real map, and from far off the planet is the same
+{ const n = {}; let far = 0, c = 0; for (let x = 8; x < 8192; x += 24) for (let z = 100; z < 4000; z += 24) { c++; const f = G.forms.kindAt(x + 0.5, z + 0.5); n[f.kind] = (n[f.kind] || 0) + 1; const [lat, lon] = G.latLonOf(x + 0.5, z + 0.5); if (Math.abs(G.heightIn(x + 0.5, z + 0.5) - (G.BASE_Y + G.elevation(lat, lon) / 100)) > 32) far++; }
+  ok(["bad", "broken", "dune", "dry", "slide"].every((k) => n[k] > 20), "landforms: " + JSON.stringify(n)); ok(far < c * 0.01, "still the real map: " + (far / c * 100).toFixed(2) + "% of it is more than 32 off");
+  const TW = await import("./scripts/mars_towns.js"); ok(TW.allTowns().every((t) => !G.forms.kindAt(t.mx, t.mz).kind && !G.forms.kindAt(t.mx + 24, t.mz - 24).kind), "no landform cuts into a town"); }
 // the temple: built by mars_tomb.py, which proves the walks; here only that it stands on this map
 const pad = { x: Math.floor(G.LANDING.x), z: Math.floor(G.LANDING.z) };
 for (const [cx, cz] of C.chunksOf(pad)) { const c = G.chunkBoxes(cx, cz); maxBoxes = Math.max(maxBoxes, c.boxes.length); }

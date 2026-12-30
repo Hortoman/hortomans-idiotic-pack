@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.79.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.80.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -166,7 +166,7 @@ Sharovipteryx and microraptor have no powered flight. From a raised spot they gl
 ![gun alien](images/model_alien_gun.png) ![dome alien](images/model_alien_dome.png) ![cat alien](images/model_alien_cat.png) ![lasers](images/lasers.png)
 
 #### Alien towns and pets (2.14.0, towns work in the owner's test, 2026-12-27; pets untested)
-Four kinds of town on Mars (plain, cliff, polar, mountain), 6 to 10 houses each, one-block doors that fold down for aliens. Aliens on Mars ignore you until hit and go to bed at night. Tame a gun alien with **glasses**, a dome alien with a **Kippa**, a cat alien with a **Dead Bat**; tap a pet to make it wait. A pet gun alien shoots monsters, straighter, and never jams. **Glasses** (2 sticks + 2 glass): an atheist gets the Kippa's two golden hearts, and everyone who puts them on is a nerd idiot (+10).
+155 alien towns on Mars of four kinds (plain, cliff, polar, mountain); since 2.80.0 (untested) 6 or 7 round shells half buried in sand, a glass farm with wheat and beetroot, lamps and a workshop. One-block doors fold down for aliens. Aliens on Mars ignore you until hit and go to bed at night. Tame a gun alien with **glasses**, a dome alien with a **Kippa**, a cat alien with a **Dead Bat**; tap a pet to make it wait. A pet gun alien shoots monsters, straighter, and never jams. **Glasses** (2 sticks + 2 glass): an atheist gets the Kippa's two golden hearts, and everyone who puts them on is a nerd idiot (+10).
 
 Each house stands at its own height on the land, with paths between (2.16.0).
 
@@ -304,6 +304,8 @@ A **radio block** (6 planks, redstone, tantalum) plays for everyone within 24 bl
 ### Mars (2.11.0, works in the owner's test, 2026-12-27; needs Minecraft 26.50 or newer)
 ![Mars, the whole map](images/mars_map.png)
 
+![where the landforms are](images/mars_forms.png)
+
 ![Mars below the ground: caves, lava tubes, hell](images/mars_under.png)
 
 ![the land round the landing](images/mars_landing.png)
@@ -313,6 +315,15 @@ A **radio block** (6 planks, redstone, tantalum) plays for everyone within 24 bl
 One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data. It wraps east to west; ice walls north and south. Orange sky. Land is built as you go (5 chunks each way); what you dig stays dug.
 * Deepest ground about y 6; Olympus Mons tops out about y 310, about 210 blocks above its plain; Valles Marineris about 130 deep at the landing.
 * Polar ice, dark volcanoes, layered canyon walls, dark basalt regions, pale dust basins.
+* **Landforms (2.80.0, untested),** each where the real planet has it; the altitude data stay:
+  * **Badlands** along the rims of Valles Marineris: gullies up to 25 deep in steps, rock towers with dark caps, arches.
+  * **Broken land** east of the canyon and in Noctis Labyrinthus: sunken blocks some 30 wide with gaps 4 wide between them.
+  * **Dunes** up to about 17 high: dark ones on the basalt lands, red ones below the north polar ice and in the far south.
+  * **Dry rivers and lakes** in the old highlands: beds 8 deep, pale cracked lake floors with old shorelines.
+  * Landslides at the foot of the canyon walls, boulders.
+
+![badlands, broken land, dunes, a dry lake, a town on the plains, a town at the pole](images/mars_land.png)
+
 * **The green underworld (2.79.0, untested):** galleries and halls under about half of the planet, floors at about y 14 to 38, roofs up to about y 70, lakes at y 22. Moss, trees up to 22 high with teal trunks, hanging glow berries, lamps in the roof and under the water, and its own dark green air.
 * **Lava tubes (rebuilt in 2.79.0, untested):** 225 of them, dead and black, about 18 to 28 wide. Each begins on the highlands where its roof has fallen in, slopes down for 230 to 350 blocks and ends on a ridge of old lava inside the underworld. The nearest begins about 440 blocks from the landing.
 * **Where they meet (2.79.0, untested):** the red forests of the lowlands stand right on top of the underworld. There its roof has fallen in: one walks down slopes from red to green, red trees grow below and green ones have come up among the red.
