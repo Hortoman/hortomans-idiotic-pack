@@ -10,7 +10,8 @@ import { FLOOR, LAB } from "./zoo_land.js";
 import { ZOO_ID, zooEnter, isZooBuilding, zooPendingCount } from "./zoo.js";
 import { holdTerrain, terrainBusy } from "./zoo_terrain.js";
 import { showActions, showWithRetry } from "./zoo_diag.js";
-import { qrPayload } from "./diag_qr.js";
+import { qrPayload, qrText } from "./diag_qr.js";
+import { PACK_VERSION } from "./pack_diag.js";
 import { getCfg } from "./config.js";
 import { rulerStart, rulerStop, timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
@@ -184,8 +185,8 @@ function finish() {
   try { p.setDynamicProperty(LAST, JSON.stringify(out)); } catch (e) { warnOnce("lab-save", e); }
   bar(p, "§aDone! §fTake a picture of the board now");
   say(p, "§aPerformance test done. §fTake a picture of the board §lnow§r§f: its figures are your device's and go when you walk away.");
-  for (const line of labLines(p)) say(p, line);
-  say(p, "§7The same list, and its QR code: tap the post, or Diagnostics > Performance.");
+  say(p, verdict(out.rows));
+  say(p, "§7Step by step, and the QR code: tap the post, or Diagnostics > Performance.");
 }
 
 // ---- what is left of it
@@ -204,11 +205,18 @@ export function device(player) {
 }
 const TIERS = ["up to 1.5 GB", "up to 2 GB", "up to 4 GB", "up to 8 GB", "over 8 GB"];
 export const deviceLine = (d) => `§fDevice: §e${d.os ?? "?"} §fmemory=§e${TIERS[d.mem] ?? d.mem ?? "?"} §flongest view=§e${d.view ?? "?"} §fgraphics=§e${d.gfx ?? "?"}`;
+const pct = (tps) => Math.min(100, Math.round(tps * 5));
+/** The test in one sentence. */
+export function verdict(rows) {
+  const slow = rows.filter((x) => pct(x.tps) < 97).sort((a, b) => a.tps - b.tps), jerk = rows.filter((x) => x.gap > 150).sort((a, b) => b.gap - a.gap);
+  return (slow.length ? `§6The world slowed down with §f${slow.slice(0, 3).map((x) => `${x.l} (${pct(x.tps)}%)`).join(", ")}§6.` : "§aThe world kept its full speed in every step.")
+    + (jerk.length ? ` §6Longest jerk: §f${jerk[0].gap} ms, ${jerk[0].l}§6.` : "");
+}
 export function labLines(player) {
   const r = lastTest(player);
   if (!r) return ["§fNo performance test yet."];
-  return [`§b${r.kind === "one" ? `More and more: ${nameOf(r.id)}` : "Performance test"} §f(scripts ms a tick / worst, world out of 20, longest tick)`,
-    ...r.rows.map((x) => `§f${x.l}: §e${x.avg}/${x.max}ms §fworld=§e${x.tps} §flongest=§e${x.gap}ms${x.s < x.n ? ` §conly ${x.s} of ${x.n} spawned` : ""}${x.a < x.s ? ` §c${x.s - x.a} gone by the end` : ""}${x.mv ? " §6moved" : ""}`)];
+  return [`§b${r.kind === "one" ? `More and more: ${nameOf(r.id)}` : "Full test"}`, verdict(r.rows), "§7world speed · longest tick (50 is perfect) · our scripts",
+    ...r.rows.map((x) => { const p = pct(x.tps); return `§f${x.l}: ${p >= 97 ? "§a" : p >= 80 ? "§e" : "§c"}${p}% §7· ${x.gap > 150 ? "§6" : "§f"}${x.gap} ms §7· §f${x.avg} ms${x.s < x.n ? ` §conly ${x.s} of ${x.n} spawned` : ""}${x.a < x.s ? ` §c${x.s - x.a} gone by the end` : ""}${x.mv ? " §6you moved" : ""}`; })];
 }
 export function labQrPayload(player, pack) {
   const r = lastTest(player);
@@ -246,25 +254,42 @@ function byHandNow(player, ids) {
   say(player, `§a${got} × ${nameOf(ids[0])}. §7The NOW row counts live; they stay until you clear them or leave.`);
 }
 const animals = () => ZOO.mobs.filter((m) => !m.water).sort((a, b) => a.name.localeCompare(b.name));
+const FAMILY = { kings: "The Two Kings", clawed: "Hunters", sky: "Sky", misc: "Others" };
+export const familyName = (k) => FAMILY[k] ?? k.replace(/^./, (c) => c.toUpperCase()).replace(/_/g, " ");
+const chosen = new Map();                                      // player id -> the last animal picked: the next test is usually about the same one
 function pickAnimal(player, title, then) {
-  const all = animals(), f = new ActionFormData().title(title).body("Which animal?");
-  for (const m of all) f.button(m.name, m.icon);
-  showWithRetry(player, f, (a) => { if (a.canceled) openPost(player); else then(all[a.selection].id); }, (e) => warnOnce("lab-pick", e));
+  const all = animals(), last = all.find((m) => m.id === chosen.get(player.id)), families = [...new Set(all.map((m) => m.family))].sort((a, b) => familyName(a).localeCompare(familyName(b)));
+  const go = (m) => { chosen.set(player.id, m.id); then(m.id); return true; }, back = () => pickAnimal(player, title, then);
+  showList(player, title, "Which animal?", [
+    ...(last ? [[`§f§l${last.name}§r\n§7The same as before`, last.icon, () => go(last)]] : []),
+    ...families.map((k) => { const of = all.filter((m) => m.family === k); return [`§f§l${familyName(k)}§r\n§7${of.length} animals`, of[0].icon, () => showList(player, familyName(k), "Which animal?", of.map((m) => [m.name, m.icon, () => go(m)]), back)]; }),
+  ], () => openPost(player));
+}
+function showList(player, title, body, rows, back) {
+  const f = new ActionFormData().title(title).body(body);
+  for (const [label, icon] of rows) f.button(label, icon);
+  showWithRetry(player, f, (a) => { if (a.canceled) back(); else rows[a.selection][2](); }, (e) => warnOnce("lab-pick", e));
 }
 function howMany(player, id) {
   const f = new ModalFormData().title(nameOf(id)).slider("How many", 1, MOST, { defaultValue: 10, valueStep: 1 });
   showWithRetry(player, f, (a) => { if (!a.canceled) byHandNow(player, many([id], Math.round(a.formValues[0]))); }, (e) => warnOnce("lab-many", e));
 }
+export function openResults(player, back) {
+  const again = () => openResults(player, back), r = lastTest(player);
+  showActions(player, "lab-last", "Performance Results", [...labLines(player), "", deviceLine(r?.device ?? device(player)), "§7Frames per second are only on the board: your device counts them, and scripts cannot read them."].join("\n"), [
+    ...(r ? [["§f§lQR Code§r\n§7One picture with every figure", "diag", () => { showActions(player, "lab-qr", "§q§x§rPerformance Test QR", qrText(labQrPayload(player, PACK_VERSION)), [["§f§lBack", "back"]], again); return true; }]] : []),
+    ["§f§lBack", "back"]], back);
+}
 export function openPost(player) {
-  const again = () => openPost(player), rows = [];
-  if (run) rows.push(["§f§lStop the test", "back", () => { stop("stopped at the post."); return true; }]);
-  else rows.push([`§f§lFull test§r\n§7Nine steps by itself, ${minutes("all")} min`, "probe", () => { startTest(player); return true; }],
-    [`§f§lMore and more of one§r\n§75 to 40 of an animal, ${minutes("one")} min`, "probe", () => { pickAnimal(player, "More and more of one", (id) => startTest(player, "one", id)); return true; }],
-    ["§f§lBy hand§r\n§7Any animal, any number, live figures", "mobs", () => { pickAnimal(player, "By hand", (id) => howMany(player, id)); return true; }],
-    ["§f§lClear the hall", "back", () => { const d = hall(); if (d) empty(d); byHand = null; return true; }],
-    ["§f§lLast results", "diag", () => { showActions(player, "lab-last", "Performance results", [...labLines(player), deviceLine(lastTest(player)?.device ?? device(player))].join("\n"), [["§f§lBack", "back"]], again); return true; }]);
+  const again = () => openPost(player), last = lastTest(player), rows = [];
+  if (run) rows.push([`§f§lStop the Test§r\n§7Step ${run.i + 1} of ${run.steps.length}`, "back", () => stop("stopped at the post.")]);
+  else rows.push([`§f§lFull Test§r\n§7Nine steps by itself, ${minutes("all")} min`, "probe", () => startTest(player)],
+    [`§f§lOne Animal, More and More§r\n§75, 10, 20, 30 and 40 of it, ${minutes("one")} min`, "probe", () => pickAnimal(player, "One Animal, More and More", (id) => startTest(player, "one", id))],
+    ["§f§lBy Hand§r\n§7Any animal, any number, live figures", "mobs", () => pickAnimal(player, "By Hand", (id) => howMany(player, id))]);
+  if (byHand) rows.push([`§f§lEmpty the Hall§r\n§7${byHand.n} × ${nameOf(byHand.id)} in it now`, "clear_wild", () => { const d = hall(); if (d) empty(d); byHand = null; }]);
+  if (last) rows.push(["§f§lLast Results§r\n§7Step by step, and the QR code", "diag", () => openResults(player, again)]);
   const f = new ActionFormData().title("Performance Post")
-    .body("The board shows YOUR device: FPS, the WORST frame in thousandths of a second (17 is 60 a second), and the SECS counted (about 10, or the row is not to be trusted).\nCompare every row with EMPTY HALL, and take a picture before you walk away.");
+    .body(`${last ? `§fLast test: ${verdict(last.rows)}\n\n` : ""}§fThe board shows §lyour§r§f device: §eFPS§f, the §eWORST§f frame (17 is smooth, 50 is a jerk) and the §eSECS§f counted.\n§7Compare each row with EMPTY HALL, and take a picture of the board before you walk away.`);
   for (const [label, icon] of rows) f.button(label, `textures/ui/menu/${icon}`);
   showWithRetry(player, f, (a) => { if (!a.canceled) rows[a.selection]?.[2](); }, (e) => warnOnce("lab-post", e));
 }
@@ -282,7 +307,7 @@ function tend() {
   for (let n = 0; n < SLOTS; n++) paint(n);
 }
 export function labForget(id) {
-  if (run?.player.id === id) stop(); results.delete(id); waiting.delete(id);
+  if (run?.player.id === id) stop(); results.delete(id); waiting.delete(id); chosen.delete(id);
 }
 export function initLab() {
   world.beforeEvents.playerInteractWithBlock.subscribe((e) => {

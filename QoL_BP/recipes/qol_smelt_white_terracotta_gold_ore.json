@@ -10,10 +10,8 @@
     ],
     "input": "qol:white_terracotta_gold_ore",
     "output": "minecraft:gold_ingot",
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ]
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
   }
 }

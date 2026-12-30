@@ -61,10 +61,8 @@ function room(box, r, { stair, noise }) {
   box(x0 + 4, y + 1, front, x0 + 21, y + 5, front, "glass"); box(x0 + 27, y + 1, front, x0 + 44, y + 5, front, "glass");
   box(x0 + 23, y + 1, front, x0 + 23, y + 1, front, "fence_gate");          // one wide: you fit, a diprotodon does not
   box(x0 + 23, y + 2, front, x0 + 23, y + 2, front, "air");
-  for (let a = 5; a < SIZE; a += 12) for (let d = 5; d < SIZE; d += 12) {
-    if (open) at(a, d, a, d, 0, 0, "sea_lantern");
-    at(a, d, a, d, 9, 9, "light_block_15");           // light nobody sees
-  }
+  if (open) for (let a = 5; a < SIZE; a += 12) for (let d = 5; d < SIZE; d += 12) at(a, d, a, d, 0, 0, "sea_lantern");
+  for (const high of [5, 11]) for (let a = 2; a < SIZE; a += 6) at(a, 0, a, SIZE - 1, high, high, "light_block_15");   // light nobody sees
   if (!out) return;
   // the painted desert: three walls of bands under a blue sky, with far-off mesas and a low sun
   for (const [a, a2, d, d2] of [[0, 0, 0, 47], [47, 47, 0, 47], [1, 46, 47, 47]]) {

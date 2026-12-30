@@ -16,10 +16,8 @@
       "item": "qol:tantalum_nugget",
       "count": 9
     },
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ]
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
   }
 }

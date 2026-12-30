@@ -8,6 +8,11 @@
       "is_experimental": false
     },
     "components": {
+      "minecraft:offspring": {
+        "offspring_pairs": {
+          "qol:shrew": "qol:shrew"
+        }
+      },
       "minecraft:type_family": {
         "family": [
           "qol_shrew",
@@ -82,7 +87,10 @@
         "priority": 4,
         "within_radius": 12,
         "must_see": true,
-        "attack_interval": 40,
+        "attack_interval": {
+          "min": 2,
+          "max": 2
+        },
         "entity_types": [
           {
             "max_dist": 12,
@@ -111,9 +119,8 @@
           "minecraft:wheat_seeds"
         ],
         "breeds_with": {
-          "mate_type": "qol:shrew",
-          "baby_type": "qol:shrew"
-        }
+            "qol:shrew": {}
+          }
       },
       "minecraft:behavior.breed": {
         "priority": 3,

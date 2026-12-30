@@ -287,7 +287,8 @@ function museum(p, box) {
       if (b.trunk) { tree(u0 + 2, 16, floor ? 3 : 5); if (e.size !== "small") tree(u1 - 2, 17, floor ? 2 : 4); }
       for (const [u, v] of [[u1 - 1, front + 3], [u0 + 1, 12], [mid, 17]]) at(u, v, y + 1, y + 1, b.bush.endsWith("leaves") || b.bush.endsWith("flowered") ? leaf(b.bush) : b.bush);
     } else for (const [u, v] of [[u0 + 2, 15], [u1 - 2, front + 4], [mid, 17]]) at(u, v, y + 1, y + 1 + (noise(u, v) % (floor ? 2 : 3)), b.bush);
-    for (let v = front + 3; v <= 15; v += 6) at(mid, v, y, y, "sea_lantern");
+    if (!e.water) for (let v = front + 3; v <= 15; v += 6) at(mid, v, y, y, "sea_lantern");
+    else for (let u = u0 + 2; u < u1; u += 3) for (let v = front + 2; v < BACK - 1; v += 3) at(u, v, y, y, "sea_lantern");   // water eats light: a lamp every three blocks
     sign(box, e);
   }
   // iron columns under the walkways, never in front of a sign
@@ -306,10 +307,12 @@ function basement(p, box) {
   box(-33, F - 9, 10, x1, F - 1, 29, "stone_bricks");
   box(-32, F - 8, 11, x1 - 1, F - 2, 15, "air");
   for (let x = -28; x < x1; x += 8) box(x, F - 9, 13, x, F - 9, 13, "sea_lantern");
+  box(-32, F - 4, 13, x1 - 1, F - 4, 13, "light_block_15");
   for (const e of rooms) {
     const b = BIOMES[e.biome];
     box(e.x0 + 1, F - 9, 17, e.x1 - 1, F - 9, 28, b.floor);
     box(e.x0 + 1, F - 8, 17, e.x1 - 1, F - 2, 28, "air");
+    box(e.x0 + 1, F - 4, 22, e.x1 - 1, F - 4, 22, "light_block_15");
     box(e.x0 + 1, F - 8, 16, e.x1 - 1, F - 2, 16, "glass");
     box(e.x0 + 1, F - 8, 28, e.x1 - 1, F - 2, 28, b.sky);
     box(e.x0 + 4, F - 8, 16, e.x0 + 4, F - 7, 16, "smooth_quartz");
@@ -468,11 +471,12 @@ export function grounds() {
 
   // ... and the performance hall: closed and plain, so that only what the test puts in it costs anything
   const l = LAB, roof = F + l.high, half = (l.x0 + l.x1) / 2;
-  box(l.x0, F, l.z0, l.x1, roof, l.z1, "stone_bricks"); box(l.x0 + 1, F + 1, l.z0 + 1, l.x1 - 1, roof - 1, l.z1 - 1, "gray_concrete");
+  box(l.x0, F, l.z0, l.x1, roof, l.z1, "stone_bricks"); box(l.x0 + 1, F + 1, l.z0 + 1, l.x1 - 1, roof - 1, l.z1 - 1, "white_concrete");
   box(l.x0 + 2, F + 1, l.z0 + 2, l.x1 - 2, roof - 1, l.z1 - 2, "air"); box(l.x0 + 2, F, l.z0 + 2, l.x1 - 2, F, l.z1 - 2, "light_gray_concrete");
   for (let z = l.front; z < l.z1 - 1; z += 5) box(l.x0 + 2, F, z, l.x1 - 2, F, z, "white_concrete");   // a line every five blocks, to judge sizes by
   for (let x = half - 10; x <= half + 10; x += 5) box(x, F, l.front, x, F, l.z1 - 2, "white_concrete");
   for (let z = l.z0 + 5; z < l.z1 - 2; z += 5) for (const x of [half - 7, half, half + 7]) box(x, roof - 1, z, x, roof - 1, z, "sea_lantern");
+  for (const y of [F + 4, F + 7]) for (const x of [half - 9, half - 3, half + 3, half + 9]) box(x, y, l.z0 + 2, x, y, l.z1 - 2, "light_block_15");
   for (const [x, z] of [[l.x0, l.z0], [l.x1, l.z0], [l.x0, l.z1], [l.x1, l.z1], [half - 3, l.z0], [half + 3, l.z0]]) box(x, F + 1, z, x, roof, z, "polished_andesite");
   box(half - 1, F + 1, l.z0, half + 1, F + 3, l.z0 + 1, "air"); box(half - 1, F, l.z0 - 4, half + 1, F, l.z0 + 1, "smooth_stone");   // the way in, from the race track
   ["lime_concrete", "yellow_concrete", "red_concrete"].forEach((c, i) => box(half + 2 - i * 3, F + 5, l.z0, half + 4 - i * 3, F + 5, l.z0, c));   // a gauge over the door
@@ -483,10 +487,20 @@ export function grounds() {
   return ops;
 }
 
+/** Light nobody sees: lines of light blocks along every wing and across the hub. It goes in first, so that walls, water and plants take its place. */
+const GLOW = "light_block_15", GLOW_ACROSS = [-14, -9, -4, 0, 4, 9, 14], GLOW_UP = [F + 5, UP + 4, SPRING + 3];
+function glow(p, box) {
+  for (const y of GLOW_UP) {
+    for (const wing of p.wings) for (const v of GLOW_ACROSS) wingPart(box, wing)(BOX0 - 2, p.ends[wing], v, v, y, y, GLOW);
+    for (const v of GLOW_ACROSS) box(-19, y, v, 19, y, v, GLOW);
+  }
+}
+
 export function design(p) {
   const { ops, box } = list();
   ground(p, box);
   ops.push(...grounds());
+  glow(p, box);
   shell(p, box);
   atrium(p, box);
   hubFittings(p, box);

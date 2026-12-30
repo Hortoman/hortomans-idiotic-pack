@@ -82,7 +82,7 @@ def main():
     wj(H + "/items/gilgamesh_chainsword.json", base("qol:gilgamesh_chainsword", "qol_chainsword", {"minecraft:hand_equipped": True, "minecraft:damage": 10}))
     wj(H + "/items/chainsword_out.json", base("qol:chainsword_out", "qol_chainsword_out", {"minecraft:hand_equipped": True, "minecraft:damage": 1}))
     wj(H + "/items/broken_hilt.json", base("qol:broken_hilt", "qol_broken_hilt", {}, "items"))
-    for suffix, fv, chain, extra in (("", "1.21.60", "minecraft:iron_chain", {"unlock": [{"context": "AlwaysUnlocked"}]}), ("_b", "1.20.10", "minecraft:chain", {"unlock": [{"context": "AlwaysUnlocked"}]}), ("_c", "1.12", "minecraft:chain", {"priority": 0})):
+    for suffix, fv, chain, extra in (("", "1.21.60", "minecraft:iron_chain", {"unlock": {"context": "AlwaysUnlocked"}}), ("_b", "1.20.10", "minecraft:chain", {"unlock": {"context": "AlwaysUnlocked"}}), ("_c", "1.12", "minecraft:chain", {"priority": 0})):
         wj(H + f"/recipes/qol_chainsword{suffix}.json", {"format_version": fv, "minecraft:recipe_shapeless": {"description": {"identifier": "qol:qol_chainsword" + suffix}, "tags": ["crafting_table"],
            "ingredients": [{"item": "qol:broken_hilt"}, {"item": chain}, {"item": "minecraft:netherite_ingot"}], "result": {"item": "qol:gilgamesh_chainsword"}, **extra}})
     # the thrown sword: a script moves it (scripts/chainsword.js), so no physics, no damage to it

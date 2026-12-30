@@ -8,7 +8,7 @@ wj(H + "/items/glasses.json", {"format_version": "1.21.60", "minecraft:item": {
   "description": {"identifier": "qol:glasses", "menu_category": {"category": "equipment", "group": "minecraft:itemGroup.name.helmet"}},
   "components": {"minecraft:icon": {"textures": {"default": "qol_glasses"}}, "minecraft:max_stack_size": 1,
                  "minecraft:wearable": {"slot": "slot.armor.head", "protection": 0}}}})
-for suffix, fv, extra in (("", "1.21.60", {"unlock": [{"context": "AlwaysUnlocked"}]}), ("_b", "1.20.10", {"unlock": [{"context": "AlwaysUnlocked"}]}), ("_c", "1.12", {"priority": 0})):
+for suffix, fv, extra in (("", "1.21.60", {"unlock": {"context": "AlwaysUnlocked"}}), ("_b", "1.20.10", {"unlock": {"context": "AlwaysUnlocked"}}), ("_c", "1.12", {"priority": 0})):
     wj(H + f"/recipes/qol_glasses{suffix}.json", {"format_version": fv, "minecraft:recipe_shaped": {
         "description": {"identifier": "qol:qol_glasses" + suffix}, "tags": ["crafting_table"], "pattern": ["S S", "G G"],
         "key": {"S": {"item": "minecraft:stick"}, "G": {"item": "minecraft:glass"}}, "result": {"item": "qol:glasses"}, **extra}})

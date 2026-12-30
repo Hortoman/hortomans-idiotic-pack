@@ -21,9 +21,10 @@ import { giveMecca } from "./mecca.js";
 import { fireLaser } from "./lasers.js";
 import { giveSatanItem, DEAD_BAT, DARK_PACT } from "./satanist.js";
 import { warnOnce } from "./util.js";
-import { marsEnter, marsLeave, marsGo } from "./mars.js";
+import { marsEnter, marsLeave, marsGo, rebuildTemple } from "./mars.js";
 import { zooEnter, zooLeave, zooStatus, cancelZooBuild, runZooProbe } from "./zoo.js";
 import { showZooDiagnostics } from "./zoo_diag.js";
+import { openCaveLegend } from "./cave_legend.js";
 import { showPackDiagnostics } from "./pack_diag.js";
 import { openWheelStack } from "./wheel.js";
 import { openCreaturepedia, TOME } from "./tome.js";
@@ -605,7 +606,7 @@ function fullmapSub(cfg, player) {
   return `${81 * z}×${61 * z} · ${z}x ${projectionMode(cfg, true, player?.dimension?.id)}`;
 }
 
-// ---- Tab 2: Map (8 cards — 4 rows x 2 columns, zero dock duplicates, live shape & border state icons)
+// ---- Tab 2: Map (9 cards — 5 rows x 2 columns, zero dock duplicates, live shape & border state icons)
 const MAP_PAGE = page(
   "Minimap & Fullmap",
   (cfg, player) => (cfg.minimap ? activeMapSummary(cfg, player) : "Hidden"),
@@ -638,6 +639,7 @@ const MAP_PAGE = page(
       div(),
       F.mapSpawn, F.deathCoords, F.deathTrail,
     ]),
+    action("Cave View Legend", "What each colour underground means", ICON("view_scanner"), (player, cfg, back) => { openCaveLegend(player, back); return "async"; }),
     action("Full Side Map", "Cross-section & layer scan", ICON("map_side"), (player, cfg, back) => { showSideMap(player, back); return "async"; }),
   ],
   (cfg, player) => `§f§lMinimap:§r ${mapStatusText(cfg, player)}\n§71x–2x fits Android 4-chunk view · 3x–4x runs Rei 2D.`,
@@ -954,7 +956,8 @@ function buildZooPage() {
 
 const MARS_PAGE = page("Mars", "Needs Minecraft 26.50+", ICON("mars"), [
   action("Go to Mars", "Builds landing field first", ICON("mars"), (player) => { try { marsEnter(player); } catch (e) { warnOnce("mars-go", e); } return "close"; }),
-  ...[["stairs", "Way down"], ["hall", "Great hall"], ["cell", "Cells"], ["pharaoh", "Pharaoh's room"], ["mines", "Mines"], ["olympus", "Olympus Mons"], ["canyon", "Canyon floor"], ["hellas", "Hellas basin"], ["pole", "North pole"], ["seam", "Wrap line"]].map(([k, t]) => action(`Jump: ${t}`, "On Mars only", ICON("mars"), (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-jump", e); } return "close"; })),
+  action("Rebuild the temple", "On Mars: wipes what stands there", ICON("tools"), (player) => { try { rebuildTemple(player); } catch (e) { warnOnce("mars-temple", e); } return "close"; }),
+  ...[["stairs", "Way down"], ["hall", "Great hall"], ["cell", "Cells"], ["pharaoh", "Bottom hall"], ["mines", "Mines"], ["olympus", "Olympus Mons"], ["canyon", "Canyon floor"], ["hellas", "Hellas basin"], ["pole", "North pole"], ["seam", "Wrap line"]].map(([k, t]) => action(`Jump: ${t}`, "On Mars only", ICON("mars"), (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-jump", e); } return "close"; })),
   ...["plain", "cliff", "polar", "mountain"].map((k) => action(`Town: ${k}`, "Nearest alien town", ICON("mars"), (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-town", e); } return "close"; })),
   action("Come home", "Back where you left", ICON("back"), (player) => { try { marsLeave(player); } catch (e) { warnOnce("mars-home", e); } return "close"; }),
 ]);

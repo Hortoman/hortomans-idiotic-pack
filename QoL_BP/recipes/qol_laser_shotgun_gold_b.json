@@ -25,10 +25,8 @@
     "result": {
       "item": "qol:laser_shotgun_gold"
     },
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ]
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
   }
 }

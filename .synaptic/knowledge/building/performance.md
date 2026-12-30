@@ -8,7 +8,7 @@ tags: [building, performance, bedrock]
 
 # Measuring performance
 
-**Not tried in the game yet**, only on the stand-in. The files of `@minecraft/server` 2.5.0 have every script call used here.
+**The board works on an Android phone** (2.71.0, 2026-12-30): names the right way round, ten seconds counted in every row. The files of `@minecraft/server` 2.5.0 have every script call used here.
 
 | What costs | Who sees it | Where |
 |---|---|---|
@@ -25,6 +25,15 @@ tags: [building, performance, bedrock]
 **Reading it.** One row alone says nothing: compare with the empty hall of the same run. It is measured first and last, because a phone gets slower as it warms up; if the two differ much, let it cool and repeat. A phone that shows 60 at most hides small savings: look at WORST, or at the row with 40.
 
 **What else works at the same time.** The land outside the island is made as people come near; the hall waits for the piece in hand and stops the rest during a test (`holdTerrain`). Ants do not hunt or nest inside the zoo, so they are no measure of the ants outside.
+
+**First figures, one Android phone, 2.71.0, "more and more" with the Baryonyx:**
+
+| | empty | 5 | 10 | 20 | 30 | 40 | empty again |
+|---|---|---|---|---|---|---|---|
+| FPS | 59 | 58 | 51 | 43 | 39 | 35 | 60 |
+| worst frame, ms | 36 | 30 | 45 | 41 | 38 | 80 | 24 |
+
+The world kept 20 of 20 and our scripts 5 to 6 ms a tick: **drawing gives way first, not thinking.** Five big animals in sight cost nothing that shows, ten cost about 8 frames. Ten Diprotodon, by hand: 56 FPS. One phone, one run: a guide, not a law.
 
 **One version, not three.** Different packages only answer which change saved how much. For that the hall has a row for each question.
 

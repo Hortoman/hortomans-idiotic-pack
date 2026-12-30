@@ -4,6 +4,7 @@
     "description": {
       "identifier": "qol:mecca_block"
     },
+    "unlock": { "context": "AlwaysUnlocked" },
     "tags": [
       "crafting_table"
     ],

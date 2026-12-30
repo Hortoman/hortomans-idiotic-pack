@@ -10,10 +10,8 @@
     ],
     "input": "qol:coltan_ore",
     "output": "qol:tantalum",
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ]
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
   }
 }

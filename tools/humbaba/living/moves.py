@@ -22,13 +22,17 @@ class Humbaba:
     def body(s, at=(0, 0, 0), hips=(0, 0, 0), spine=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), jaw=0, clav=((0, 0, 0), (0, 0, 0)), split=None):
         """turns in degrees (nod back +, look to +x -, lean); hips and head in the world, spine and chest on what carries them"""
         T = lambda a: ry(a[1]) @ rx(a[0]) @ rz(a[2]); P = Pose(s.S); P.root("hips", T(hips), s.S["hips"]["head"] + at); P.turn("spine", T(spine)); P.turn("chest", T(chest)); P.blend(("neck1", "neck2", "head"), T(head)); P.turn("jaw", TILT @ rx(-jaw) @ TILT.T)
-        sp = max(0.0, (jaw - 6) * .5) if split is None else split; [P.turn("jaw" + n, TILT @ ry(-k * sp) @ rz(k * sp * .35) @ TILT.T) for n, k in (("R", -1), ("L", 1))]
+        P.jaw = (15 * min(1, max(0, (jaw + 5) / 9)) + max(0.0, (jaw - 6) * .55) if split is None else split, min(1, max(0, (jaw + 5) / 9))); s.halves(P)
         for n, a in zip("RL", clav): P.turn("clav" + n, T(a))
         return P
+    def halves(s, P, drop=(0, 0)):
+        """the two halves of the jaw, each on its own hinge: how far apart, and how far each has dropped. The left one hangs lower and twisted; shut, they come together like pincers"""
+        sp, free = P.jaw
+        for i, (n, k) in enumerate((("R", -1), ("L", 1))): P.turn("jaw" + n, TILT @ ry(-k * sp * (1.0 if k > 0 else .85)) @ rz(k * sp * (.62 if k > 0 else .30)) @ rx(-((9 if k > 0 else 1) + drop[i]) * free) @ TILT.T)
     def eyes(s, P, at, lids=0.0):
         """both eyes find a place; lids: -1 wide, 1 almost shut"""
         for n, k in (("R", -1), ("L", 1)):
-            e = "eye" + n; c = P.seat(e); P.turn(e); f = P.R["head"] @ (s.S[e]["tail"] - s.S[e]["head"]); d = unit(V(*at) - c); g = math.degrees(math.acos(np.clip(unit(f) @ d, -1, 1))); d = d if g < 32 else unit(unit(f) + (d - unit(f)) * 32 / g); P.aim(e, d, P.R["head"] @ (TILT @ V(0, 1, 0))); ax = TILT @ V(1, 0, 0); P.turn("lid" + n, spin(ax, 17 * lids) @ spin(TILT @ V(0, 0, 1), 5 * k * max(0, lids)))
+            e = "eye" + n; c = P.seat(e); P.turn(e); f = P.R["head"] @ (s.S[e]["tail"] - s.S[e]["head"]); d = unit(V(*at) - c); d = unit(d + P.R["head"] @ (TILT @ V(.20, -.13, 0))) if n == "L" else d; g = math.degrees(math.acos(np.clip(unit(f) @ d, -1, 1))); d = d if g < 32 else unit(unit(f) + (d - unit(f)) * 32 / g); P.aim(e, d, P.R["head"] @ (TILT @ V(0, 1, 0))); ax = TILT @ V(1, 0, 0); P.turn("lid" + n, spin(ax, 17 * lids) @ spin(TILT @ V(0, 0, 1), 5 * k * max(0, lids)))
     def reach_of(s, n, fingers="knuckles"):
         """from the wrist to where the bent middle fingers touch the ground, in the axes of the hand at rest"""
         T = Pose(s.S); T.root("hand" + n, np.eye(3), (0, 0, 0)); curl(T, s.B.hands[n], *FINGERS[fingers]); return np.mean([(T.H[f[1]] + T.tail(f[1])) / 2 for f in s.B.hands[n].fingers[1:3]], 0)
@@ -42,7 +46,13 @@ class Humbaba:
     def leg(s, P, n, foot, pitch=0.0, yaw=0.0, heel=0.0):
         """foot: where the ankle would be if the sole lay flat. pitch lifts the heel about the toes; heel leans the long foot"""
         toe = V(0, -1.4, -5.0); Q = ry(yaw); F = Q @ rx(-pitch); ankle = V(*foot) + Q @ toe - F @ toe; hock = ankle + Q @ rx(-pitch * .55 + heel) @ s.meta0[n]; e = P.limb(("thigh" + n, "shin" + n), hock, P.R["hips"] @ s.pole[n] * .5 + s.pole[n] * .5); P.aim("meta" + n, ankle - e, F @ V(0, 0, -1)); P.world("foot" + n, F)
-    def finish(s, poses, loop=True): return Strands(s.S, s.B.chains, damp=.93, weight=.42).run(poses, loop, sub=3)
+    def finish(s, poses, loop=True):
+        """what hangs: first the halves of the jaw, thrown about by the head, each at its own pace; then every rope"""
+        n = len(poses); y = np.array([P.at("head", h(0, -6, -8)) for P in poses]); order = list(range(n)) * (3 if loop else 1); x, v = np.zeros(2), np.zeros(2); k, c = np.array((.16, .095)), np.array((.80, .87))
+        for m, i in enumerate(order):
+            j, l = ((i - 1) % n, (i + 1) % n) if loop else (max(0, i - 1), min(n - 1, i + 1)); push = float(np.clip((y[l] - 2 * y[i] + y[j])[1], -2, 2)); v = v * c - k * x + np.array((1.7, 2.6)) * push; x = np.clip(x + v, -12, 24)
+            if m >= len(order) - n: s.halves(poses[i], x)
+        return Strands(s.S, s.B.chains, damp=.93, weight=.42, floor=.5).run(poses, loop, sub=3)
 def smoothed(x, k, loop=True): return gaussian_filter1d(np.array(x, float), k, axis=0, mode="wrap" if loop else "nearest")
 STRIDE4, N4 = 33.0, 76
 def gait4(): return Gait(STRIDE4, footL=Limb((7.5, 1.9, 13), .00, .64, 11, 5.5), handR=Limb((-15, 0, -17), .17, .66, 13, 9), footR=Limb((-8.5, 1.9, 14), .53, .60, 10, 6.5, .3), handL=Limb((14, 0, -15), .80, .40, 8, 10, .75, .35))
@@ -231,10 +241,10 @@ def film():
     for i, p in enumerate(w_): fl = tiles(SPEED * i / 20); b = p.bones(); add(f"w_a{i:03d}.png", quads=Q, bones=b, yaw=116, pitch=8, sc=10.4, W=1080, H=600, at=(0, 26, -6), floor=fl); add(f"w_b{i:03d}.png", quads=Q, bones=b, yaw=166, pitch=11, sc=10.4, W=1080, H=600, at=(0, 26, -8), floor=fl)
     for i, (p, (q, d)) in enumerate(zip(ma, men)):
         b, more = p.bones(), [(Mn[1].quads, q.bones()), (bl.B.quads, d)]; m = p.at("head", h(0, -4.5, -9)); u = ease(i, 40, 58) * (1 - ease(i, 112, 126)); add(f"m_a{i:03d}.png", quads=Q, bones=b, yaw=115, pitch=7, sc=8.2, W=1080, H=560, at=(0, 30, -34), floor=tiles(0), more=more); add(f"m_b{i:03d}.png", quads=Q, bones=b, yaw=205, pitch=4, sc=10.5 + 8 * u, W=1080, H=720, at=m * u + V(0, 31, -26) * (1 - u), floor=tiles(0), more=more)
-    def still(jaw): p = M.body(jaw=jaw); M.eyes(p, (0, 26, -90), .2 - .8 * (jaw > 20)); [M.leg(p, n, M.S["foot" + n]["head"]) for n in "RL"]; [curl(p, M.B.hands[n], *FINGERS["rest" if jaw < 20 else "claw"]) for n in "RL"]; Strands(M.S, M.B.chains, damp=.9).run([p], False); return p.bones()
-    r, o = still(0), still(36)
+    def still(jaw, aside=False): p = M.body(jaw=jaw); M.eyes(p, (0, 26, -90), .2 - .8 * (jaw > 20)); [M.leg(p, n, M.S["foot" + n]["head"]) for n in "RL"]; [curl(p, M.B.hands[n], *FINGERS["rest" if jaw < 20 else "claw"]) for n in "RL"]; aside and [M.arm(p, n, M.S["hand" + n]["head"] + V(-10 if n == "R" else 10, 0, 10), (V(0, -1, 0), V(0, 0, -1)), "rest") for n in "RL"]; M.finish([p], False); return p.bones()
+    r, ra, o = still(3), still(3, True), still(36, True)
     for k, (b, y, p, sc, at, W, H_) in enumerate(((r, 146, 5, 14.6, (1, 32, -2), 900, 1000), (r, 180, 3, 14.6, (1, 32, 0), 900, 1000), (r, 322, 8, 11.6, (0, 32, 0), 600, 760), (r, 90, 4, 11.6, (0, 32, -4), 600, 760), (r, 36, 6, 11.6, (0, 32, 0), 600, 760))): add(f"s{k}.png", quads=Q, bones=b, yaw=y, pitch=p, sc=sc, W=W, H=H_, at=at)
-    for k, (b, y, p) in enumerate(((r, 146, 4), (r, 182, -28), (r, 325, 4), (r, 96, 2), (o, 160, -12), (o, 96, 2))): add(f"j{k}.png", quads=Q, bones=b, yaw=y, pitch=p, sc=26 if k < 4 else 23, W=600, H=620, at=h(0, -3.4, -4))
+    for k, (b, y, p) in enumerate(((ra, 205, 2), (ra, 180, -24), (ra, 325, 4), (ra, 96, 2), (o, 205, 2), (o, 160, -14))): add(f"j{k}.png", quads=Q, bones=b, yaw=y, pitch=p, sc=17.5, W=600, H=620, at=h(0, -7, -6))
     for k, f in enumerate(SHOW): p = Pose(M.S); p.root("hips", np.eye(3), M.S["hips"]["head"]); curl(p, M.B.hands["R"], *FINGERS[f]); only = [q for q in Q if q.bone in M.B.hands["R"].thumb + sum(M.B.hands["R"].fingers, []) + ["handR", "foreR"]]; add(f"h{k}.png", quads=only, bones=p.bones(), yaw=158 if f != "fist" else 215, pitch=5, sc=20, W=300, H=400, at=p.at("handR", M.S["handR"]["head"] + (.5, -6.5, -3)))
     with mp.get_context("fork").Pool(2) as pool: pool.map(_shot, range(len(JOBS)), 8)
     ink = (30, 27, 27)

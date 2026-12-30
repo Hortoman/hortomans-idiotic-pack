@@ -76,7 +76,8 @@ const f = json("recipes/qol_tantalum_raw.json")["minecraft:recipe_furnace"]; ok(
 const t = T.nearestTown("plain", G.X0, G.Z0), town = T.build(t);
 const count = (id) => town.stocks.reduce((n, s) => n + s.items.filter((i) => i[1] === id).reduce((a, i) => a + i[2], 0), 0);
 ok(count("qol:raw_coltan") >= 8 && count("minecraft:redstone") >= 1 && town.boxes.some((b) => b[6] === "crafting_table"), `every town: ${count("qol:raw_coltan")} raw coltan in furnaces, redstone, a crafting table`);
-ok(C.ops.some((o) => o[6] === "qol:coltan_ore") && C.LOOT.treasure.some((i) => i[0] === "qol:tantalum") && C.ops.some((o) => o[6] === "furnace"), "the complex: exposed coltan, tantalum in the treasure, a furnace");
+const fsT = await import("node:fs"), dirT = `${process.env.QOL_BP}/structures/qol/`, inTomb = (id) => fsT.readdirSync(dirT).some((f) => f.startsWith("tomb_") && fsT.readFileSync(dirT + f).includes(id));
+ok(inTomb("qol:coltan_ore") && C.LOOT.treasure.some((i) => i[0] === "qol:tantalum") && inTomb("minecraft:furnace"), "the complex: exposed coltan, tantalum in the treasure, a furnace");
 let veins = 0; for (let x = 0; x < 64; x++) for (let y = 40; y < 72; y++) for (let z = 0; z < 64; z++) if (G.coltanAt(x, y, z)) veins++;
 ok(veins > 2000 && veins < 15000, `large coltan veins: ${veins} blocks in a 64 x 32 x 64 sample`);
 let biggest = 0; for (let cx = 0; cx < 6; cx++) for (let cz = 0; cz < 6; cz++) { let n = 0; for (let x = 0; x < 11; x++) for (let y = 0; y < 11; y++) for (let z = 0; z < 11; z++) if (G.coltanAt(cx * 11 + x, 44 + y, cz * 11 + z)) n++; biggest = Math.max(biggest, n); }

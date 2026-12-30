@@ -351,26 +351,29 @@ def make_marker_tiles():
     return out
 
 
+FLOOR_RGB = (178, 154, 118)
+
+
 def make_sonar_tiles():
     base = {}
-    base["wall_deep"] = make_material_tile((46, 50, 58), 6, "brick", 701)
+    # The scanner reads like a drawn map: light is where you can walk, dark is rock, a pale line is the wall between them.
+    base["wall_deep"] = make_material_tile((30, 32, 40), 4, "brick", 701)
+    base["wall_edge"] = make_material_tile((74, 80, 96), 8, "brick", 702)
 
-    # wall_edge: bright cyan-rimmed cave outline so corridors pop like Terraria
-    im = make_material_tile((82, 142, 166), 10, "noise", 702)
-    px = im.load()
-    for y in range(GH):
-        for x in range(GW):
-            if y in (0, 15) or x in (0, 9):
-                px[x, y] = (176, 212, 232, 255)
-    base["wall_edge"] = im
-
-    base["open_level"] = make_material_tile((22, 28, 42), 4, "smooth", 703)
-    base["open_step"] = make_material_tile((14, 18, 30), 3, "smooth", 704)
-
-    im = make_material_tile((7, 7, 11), 2, "smooth", 705)
+    base["open_level"] = make_material_tile(FLOOR_RGB, 7, "smooth", 703)
+    # open_step: the same floor with two treads, one block up or down
+    im = make_material_tile((132, 112, 84), 7, "smooth", 704)
     d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, GW - 1, 0], fill=(42, 16, 20, 255))
-    d.rectangle([0, GH - 1, GW - 1, GH - 1], fill=(42, 16, 20, 255))
+    for y in (4, 11):
+        d.rectangle([0, y, GW - 1, y], fill=(96, 80, 58, 255))
+        d.rectangle([0, y + 1, GW - 1, y + 1], fill=(158, 136, 104, 255))
+    base["open_step"] = im
+
+    # void_drop: a black hole with a red cross-hatch, never to be taken for floor or rock
+    im = make_material_tile((10, 8, 12), 2, "smooth", 705)
+    d = ImageDraw.Draw(im)
+    for k in range(-GH, GW, 8):
+        d.line([(k, GH - 1), (k + GH - 1, 0)], fill=(150, 34, 40, 255))
     base["void_drop"] = im
 
     # lava: volcanic glow with molten yellow core
@@ -380,11 +383,11 @@ def make_sonar_tiles():
     d.point((4, 7), fill=(255, 246, 178, 255))
     base["lava"] = im
 
-    base["unknown"] = make_material_tile((34, 36, 44), 6, "noise", 707)
+    base["unknown"] = make_material_tile((16, 17, 22), 2, "smooth", 707)
 
     # poi_chest: gleaming golden Terraria treasure chest
     im, d = new_cell()
-    d.rectangle([0, 0, GW - 1, GH - 1], fill=(22, 28, 42, 255))
+    d.rectangle([0, 0, GW - 1, GH - 1], fill=(*FLOOR_RGB, 255))
     d.rectangle([0, 2, 9, 13], fill=(56, 32, 12, 255))
     d.rectangle([1, 3, 8, 12], fill=(242, 184, 36, 255))
     d.rectangle([1, 3, 8, 5], fill=(255, 232, 112, 255))
@@ -411,7 +414,7 @@ def make_sonar_tiles():
 
     # side-slice player & sky tiles
     im, d = new_cell()
-    d.rectangle([0, 0, GW - 1, GH - 1], fill=(22, 28, 42, 255))
+    d.rectangle([0, 0, GW - 1, GH - 1], fill=(*FLOOR_RGB, 255))
     d.rectangle([1, 2, 8, 13], fill=OUTLINE)
     d.rectangle([2, 3, 7, 12], fill=(238, 44, 52, 255))
     d.rectangle([2, 6, 7, 8], fill=WHITE)
@@ -419,7 +422,7 @@ def make_sonar_tiles():
     base["player_head"] = im
 
     im, d = new_cell()
-    d.rectangle([0, 0, GW - 1, GH - 1], fill=(22, 28, 42, 255))
+    d.rectangle([0, 0, GW - 1, GH - 1], fill=(*FLOOR_RGB, 255))
     d.rectangle([1, 1, 8, 14], fill=OUTLINE)
     d.rectangle([2, 2, 7, 13], fill=(212, 32, 42, 255))
     d.rectangle([3, 4, 6, 9], fill=(255, 104, 96, 255))
@@ -604,7 +607,7 @@ def build_atlas_and_js():
             put_tile(atlas, cur, tile)
             cur += 1
     sonar["wall_corner"] = cur
-    put_tile(atlas, cur, make_material_tile((59, 90, 106), 8, "noise", 711))
+    put_tile(atlas, cur, make_material_tile((50, 54, 66), 6, "brick", 711))
     cur += 1
     for ek in ("player_edge", "threat_edge"):
         put_tile(atlas, cur, r_tiles[ek])

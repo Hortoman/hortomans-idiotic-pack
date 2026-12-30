@@ -21,6 +21,7 @@ tags: [building]
 - [mob looks](mob-looks.md): signature part, faces, coat, claws, skull, footprints, moves
 - [coats and skin](coats-and-skin.md): fur, feathers, scales, lips and folds: which kind, rules, weight
 - [eyes](mob-eyes.md) · [mouths and teeth](mob-mouths.md) · [bodies and what they cost](mob-bodies.md) · [motion](mob-motion.md): how each part is drawn and moved, with [ready pieces](../../../tools/remodel/pieces/README.md)
+- [mob-grime.md](mob-grime.md): dirt, blood and gore that do not look clean: how Half-Life got it, the recipe, the traps
 - [boss checks](boss-checks.md): what of all this may serve an imagined boss, to pick from
 - [inverse kinematics and cut faces](../../../tools/ik/README.md): limbs that find their target, hands that close on things, walks whose feet do not slide, round bodies, and the files for the game
 - [creature page](creature-page.md): an illustrated page for one animal, front and back
@@ -31,6 +32,7 @@ tags: [building]
 - [release steps](release-steps.md): everything a new version needs
 - [module map](module-map.md): what each script does. Read the row before touching the file
 - [Bedrock traps](bedrock-traps.md): what fails silently in the game
+- [HUD buttons](hud-buttons.md): how a button on the game screen reaches a script, what is proved and what is not
 - [testing](testing.md): what can be checked from here and what cannot
 - [measuring performance](performance.md): what the pack costs, who can see it, and how to count real frames
 - [the world that remembers](ecosystem.md): records by region, traces on arrival, the budget of animals near a player (off by default)

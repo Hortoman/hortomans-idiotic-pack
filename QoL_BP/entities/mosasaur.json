@@ -34,6 +34,11 @@
       }
     },
     "components": {
+      "minecraft:offspring": {
+        "offspring_pairs": {
+          "qol:mosasaur": "qol:mosasaur"
+        }
+      },
       "minecraft:type_family": {
         "family": [
           "qol_mosasaur",
@@ -115,7 +120,10 @@
           "priority": 4,
           "within_radius": 16,
           "must_see": true,
-          "attack_interval": 40,
+          "attack_interval": {
+            "min": 2,
+            "max": 2
+          },
           "entity_types": [
             {
               "max_dist": 16,
@@ -278,8 +286,7 @@
             "minecraft:salmon"
           ],
           "breeds_with": {
-            "mate_type": "qol:mosasaur",
-            "baby_type": "qol:mosasaur"
+            "qol:mosasaur": {}
           }
         },
         "minecraft:behavior.breed": {

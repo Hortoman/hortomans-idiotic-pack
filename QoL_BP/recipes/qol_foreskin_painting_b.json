@@ -39,10 +39,8 @@
     "result": {
       "item": "qol:foreskin_painting"
     },
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ]
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
   }
 }

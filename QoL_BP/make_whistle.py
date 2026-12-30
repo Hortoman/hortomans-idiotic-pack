@@ -10,7 +10,7 @@ for metal, mid, light, dark, title in (("copper", (196, 110, 74), (238, 160, 116
     wj(f"{H}/items/{i}.json", {"format_version": "1.21.60", "minecraft:item": {"description": {"identifier": "qol:" + i, "menu_category": {"category": "equipment"}},
         "components": {"minecraft:icon": {"textures": {"default": "qol_" + i}}, "minecraft:max_stack_size": 1}}})
     wj(f"{H}/recipes/qol_{i}.json", {"format_version": "1.21.60", "minecraft:recipe_shapeless": {"description": {"identifier": "qol:" + i}, "tags": ["crafting_table"],
-        "unlock": [{"context": "AlwaysUnlocked"}], "ingredients": [{"item": "minecraft:bone"}, {"item": f"minecraft:{metal}_nugget"}], "result": {"item": "qol:" + i, "count": 1}}})
+        "unlock": {"context": "AlwaysUnlocked"}, "ingredients": [{"item": "minecraft:bone"}, {"item": f"minecraft:{metal}_nugget"}], "result": {"item": "qol:" + i, "count": 1}}})
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     bone, shade, line = (232, 226, 204, 255), (186, 176, 148, 255), (86, 78, 62, 255)
     d.polygon([(2, 11), (10, 3), (13, 6), (5, 14)], fill=bone, outline=line); d.line([(5, 12), (11, 6)], fill=shade)

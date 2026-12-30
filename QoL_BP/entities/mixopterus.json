@@ -19,6 +19,11 @@
       }
     },
     "components": {
+      "minecraft:offspring": {
+        "offspring_pairs": {
+          "qol:mixopterus": "qol:mixopterus"
+        }
+      },
       "minecraft:type_family": {
         "family": [
           "qol_mixopterus",
@@ -93,7 +98,10 @@
         "priority": 4,
         "within_radius": 12,
         "must_see": true,
-        "attack_interval": 40,
+        "attack_interval": {
+          "min": 2,
+          "max": 2
+        },
         "entity_types": [
           {
             "max_dist": 12,
@@ -178,8 +186,7 @@
             "minecraft:salmon"
           ],
           "breeds_with": {
-            "mate_type": "qol:mixopterus",
-            "baby_type": "qol:mixopterus"
+            "qol:mixopterus": {}
           }
         },
         "minecraft:behavior.breed": {

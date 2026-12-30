@@ -16,7 +16,6 @@ import * as T from "./mars_towns.js";
 export const MARS_ID = "qol:mars", FOG_ID = "qol:mars_fog", BUILT_KEY = "qol:mars3_", HOME_KEY = "qol:mars_home", ON_KEY = "qol:on_mars";
 export const RADIUS = 5, CMDS_PER_TICK = 200, HOVER_LIMIT = 1200, SEAM_NEAR = 200, SEAM_AREA = "qolmarsseam";
 export const PAD = { x: Math.floor(G.LANDING.x), z: Math.floor(G.LANDING.z) };
-const groundAt = (dx, dz) => G.heightIn(PAD.x + dx + 0.5 - G.X0, PAD.z + dz + 0.5 - G.Z0);
 
 export function marsDim() {
   try { const d = world.getDimension(MARS_ID); return d && d.id === MARS_ID ? d : undefined; } catch { return undefined; }
@@ -61,14 +60,17 @@ export function buildTick(dim) {
     const i = queue.findIndex((q) => !isBuilt(q.cx, q.cz) && loaded(dim, q.cx, q.cz));
     if (i < 0) return;
     const [q] = queue.splice(i, 1);
-    const c = G.chunkBoxes(q.cx, q.cz, (a, b) => [...C.boxesFor(a, b, PAD, groundAt), ...T.boxesFor(a, b)]);
+    const c = G.chunkBoxes(q.cx, q.cz, (a, b) => T.boxesFor(a, b));
     if (!c) return;
     job = { cx: q.cx, cz: q.cz, boxes: c.boxes, at: 0, failed: 0 };
   }
   for (let k = 0; k < CMDS_PER_TICK && job.at < job.boxes.length; k++, job.at++) {
     try { dim.runCommand(command(job.boxes[job.at])); } catch (e) { job.failed++; warnOnce("mars-fill", e); }
   }
-  if (job.at >= job.boxes.length) { setBuilt(job.cx, job.cz); try { furnish(dim, job.cx, job.cz); } catch (e) { warnOnce("mars-furnish", e); } job = undefined; }
+  if (job.at >= job.boxes.length) {
+    const piece = C.pieceAt(job.cx, job.cz, PAD);
+    if (piece) { try { world.structureManager.place(piece.id, dim, { x: piece.x, y: piece.y, z: piece.z }); } catch (e) { warnOnce("mars-temple", e); } }
+    setBuilt(job.cx, job.cz); try { furnish(dim, job.cx, job.cz); } catch (e) { warnOnce("mars-furnish", e); } job = undefined; }
 }
 let settler;   // aliens.js hands in how a house gets its alien (it imports this file, so not the other way round)
 export const onHouse = (fn) => { settler = fn; };
@@ -77,7 +79,7 @@ function furnish(dim, cx, cz) {
   const inChunk = (x, z) => Math.floor(x / 16) === cx && Math.floor(z / 16) === cz;
   for (const c of C.chests) {
     const at = { x: PAD.x + c.dx, y: c.y, z: PAD.z + c.dz }; if (!inChunk(at.x, at.z)) continue;
-    try { const inv = dim.getBlock(at)?.getComponent("minecraft:inventory")?.container; if (inv) for (const [id, n] of C.LOOT[c.loot]) inv.addItem(new ItemStack(id, n)); } catch (e) { warnOnce("mars-chest", e); }
+    try { const b = dim.getBlock(at); if (b && b.typeId !== "minecraft:chest") b.setType?.("minecraft:chest"); const inv = b?.getComponent("minecraft:inventory")?.container; if (inv) for (const [id, n] of C.LOOT[c.loot]) inv.addItem(new ItemStack(id, n)); } catch (e) { warnOnce("mars-chest", e); }
   }
   for (const s of C.spawns) {
     const at = { x: PAD.x + s.dx, y: s.y, z: PAD.z + s.dz }; if (!inChunk(at.x, at.z)) continue;
@@ -133,8 +135,16 @@ export function marsEnter(player, home, cell, spot) {
 }
 // Sights (menu): [title, latitude, longitude]
 export const SPOTS = { olympus: ["Olympus Mons", 17.2, 226.2], canyon: ["The canyon floor", -10.5, 287], hellas: ["Hellas basin", -42, 70], pole: ["The north pole", 85, 280] };
-// Test jumps inside the complex: [title, dx, dz (from the pad), y at a landing field of 185]
-export const SITES = { stairs: ["The way down", -2, 22, 185], hall: ["The great hall", -1, 29, 100], cell: ["The cells", C.CELL.dx, C.CELL.dz, 100], pharaoh: ["The Pharaoh's room", 10, 27, 84], mines: ["The mines", 1, 118, 100] };
+// Test jumps inside the temple: [title, key of its place in mars_tomb_data.js]
+export const SITES = { stairs: ["The way down", "stairs"], hall: ["The great hall", "hall"], cell: ["The aliens' cells", "cell"], pharaoh: ["The hall at the bottom", "deep"], mines: ["The mines", "mines"] };
+/** Cheats > Mars > "Rebuild the temple": its chunks are forgotten, so the ground and today's temple are laid again as somebody comes near. */
+export function rebuildTemple(player) {
+  const dim = marsDim();
+  if (!dim || player.dimension.id !== MARS_ID) { say(player, "§7Go to Mars first."); return false; }
+  for (const [cx, cz] of C.chunksOf(PAD)) { region(cx, cz)[(cz & 31) * 32 + (cx & 31)] = "0"; changed.add(keyOf(cx, cz)); }
+  saveBuilt();
+  return goTo(player, dim, PAD.x + 0.5, PAD.z + 0.5, 0, "§7The temple rises again. Go towards it: it is built as you come near.");
+}
 export function marsGo(player, key) {
   const dim = marsDim();
   if (!dim || player.dimension.id !== MARS_ID) { say(player, "§7Go to Mars first."); return false; }
@@ -144,7 +154,7 @@ export function marsGo(player, key) {
     return goTo(player, dim, t.x + 0.5, t.z + 0.5, undefined, `§7A ${key} town. If it is missing, the land here was built before 2.14.`, t.y + 1.2);
   }
   if (key === "seam") return goTo(player, dim, G.X0 + G.W - 12.5, G.Z0 + G.HZ / 2 + 0.5, -90, "§7The wrap line is a few steps ahead. Walk east: nothing should change.");
-  if (SITES[key]) { const [title, dx, dz, y] = SITES[key]; return goTo(player, dim, PAD.x + dx + 0.5, PAD.z + dz + 0.5, undefined, `§7${title}.`, y + C.DY + 0.2); }
+  if (SITES[key]) { const [title, place] = SITES[key], [dx, y, dz] = C.PLACES[place]; return goTo(player, dim, PAD.x + dx + 0.5, PAD.z + dz + 0.5, undefined, `§7${title}.`, y + 0.2); }
   const [title, lat, lon] = SPOTS[key], p = G.place(lat, lon);
   return goTo(player, dim, Math.floor(p.x) + 0.5, Math.floor(p.z) + 0.5, undefined, `§7${title}.`);
 }

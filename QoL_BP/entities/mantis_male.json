@@ -34,6 +34,11 @@
       }
     },
     "components": {
+      "minecraft:offspring": {
+        "offspring_pairs": {
+          "qol:mantis": "qol:mantis_male"
+        }
+      },
       "minecraft:health": {
         "value": 32,
         "max": 32
@@ -244,8 +249,7 @@
             "minecraft:rabbit"
           ],
           "breeds_with": {
-            "mate_type": "qol:mantis",
-            "baby_type": "qol:mantis_male"
+            "qol:mantis": {}
           }
         },
         "minecraft:behavior.breed": {

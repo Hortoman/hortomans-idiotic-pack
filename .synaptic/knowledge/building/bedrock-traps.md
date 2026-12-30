@@ -52,7 +52,10 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 - Generated structures do not dig: air leaves the ground. New structures need new chunks. `/locate structure` finds ours on 1.26.71.
 - **Of a jigsaw structure of nine 64 x 384 x 64 pieces only the first is generated** (server 1.26.71). `structureManager.place` places all nine.
 - **The official server runs here:** `https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-<version>.zip` (the host must be allowed), `online-mode=false` and `allow-list=false`, the pack in `development_behavior_packs`, and a script that plays the player. Try what the mocks cannot show there before telling him it is mended.
-- **`attack_interval` of `nearest_attackable_target` must be an object** in seconds, such as `{"min": 2, "max": 2}` (official reference), not a number: with a number the game drops the whole creature, and the mocks do not see it. Found on the official server 1.26.71 on 2026-12-30, in 2.70.1 and still in 2.71.0: **anomalocaris, mosasaur, elasmosaur, jaekelopterus, mixopterus and the shrew do not load, nor can they be summoned.** The number is written by `make_beasts.py` and `make_critters.py`. Not mended yet.
+- **`attack_interval` of `nearest_attackable_target` is in seconds and its shape follows the format of the file:** `{"min": 2, "max": 2}` from 1.26, `{"range_min": 2, "range_max": 2}` before. With a bare number a 1.26 file is dropped whole, and the mocks do not see it. Six creatures never loaded for that reason until 2.74 (anomalocaris, mosasaur, elasmosaur, jaekelopterus, mixopterus, shrew); mended and summoned on the official server 1.26.71. `creatures_test` watches it. **Before a release, load the pack on that server and summon every creature:** the count must equal the number of files marked `is_summonable`.
+- **Breeding changed shape in format 1.26:** `breeds_with` is `{"qol:mate": {}}` and what is born goes in the component `minecraft:offspring`, `offspring_pairs: {"qol:mate": "qol:baby"}`, as in the game's own cow and horse. The old `mate_type`/`baby_type` is refused there and still right in older files. Nine animals had it wrong. `make_growth.py` writes both.
+- **A recipe's `unlock` is an object, `{"context": "AlwaysUnlocked"}`, not a list with one.** As a list the server prints two errors per recipe; without it, one. 54 of 78 recipes. `deals_damage` is `"no"`, not `false`, from 1.26; the particle of a hit is `crit`, not `critical`.
+- **Read the server's log to the last line.** 124 errors were taken for normal noise for days, and six animals that never loaded were among them. On 2026-12-30 it was brought to none of ours: from now on, one line is news.
 - Scripts can only build in loaded chunks: ticking areas first.
 - A powered iron trapdoor stands upright: shut.
 - Dimensions are registered only when the world starts, and are empty.
@@ -60,7 +63,7 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 
 **HUD & UI (`hud_screen.json`, `server_form.json`, Android)**
 - Vanilla `server_form.json` sets `main_screen_content` `size: [0, 0]`, capping `long_form` percentage widths (~49% on Android) until overridden to `["100%", "100%"]`.
-- `hud_screen.json` buttons cannot call `@minecraft/server` scripts or commands (use items, commands, or gestures instead).
+- **A HUD button can only press a key; a script hears the key.** Ours works on Android: how, and what else it opens, in [HUD buttons](hud-buttons.md).
 - Avoid `100%sm`, `100%c`, `stack_panel`, and `"toggle"` in `hud_screen.json`; use fixed pixel frames with `clips_children`.
 - `glyph_E1.png` collides with Mojang's E1 HUD range; use `glyph_E2.png` with pixels strictly in `x=0..9` (`10×16`), `x=10..15` `alpha=0`, and `(0,0)/(9,15)` `alpha=255` so auto-trim is deterministic and bleed-free.
 - Title keepalive (`stayDuration: 45`) only needs wire-payload renewal every ~30 ticks; keep bar-only updates (`idiotDirty`) and 2-tick rotation updates off the terrain scan path.
@@ -87,7 +90,7 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 - Every feature fails alone: `try/catch` and `warnOnce(tag, e)`. One feature must never take down the rest.
 - A new setting: default in `config.js`, its own switch in `menu.js`. A deleted one is removed in `getCfg`.
 - Count ticks with a counter, not `tick % N`.
-- **Generated files are never edited by hand:** `babel_rooms.js`, `mars_data.js`, `hud_screen.json`. Edit their generator.
+- **Generated files are never edited by hand:** `babel_rooms.js`, `mars_tomb_data.js`, `mars_data.js`, `hud_screen.json`. Edit their generator.
 - `slice.js:paint` looks unused but the tests need it.
 
 If something still fails without a reason, the game's own list says it: Settings > Creator > Content Log. Ask him for **one** screenshot, once.
