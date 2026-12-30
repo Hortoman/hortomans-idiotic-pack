@@ -1,4 +1,5 @@
 // What the zoo looks like, as plain lists of block fills [x0, y0, z0, x1, y1, z1, block] in the order they are placed. Pure: no game, so the test can read it.
+// READ .synaptic/knowledge/game/zoo-spirit.md BEFORE CHANGING ANYTHING IN THE ZOO: what is sacred and who owns which ground.
 // THE PLAN THAT LETS IT GROW FOR EVER (his order, 2026-12-28):
 //   - The hub (spawn, supply chests, utilities) is the exact centre, 0 0.
 //   - Museum wings leave the hub along the four axes. A wing only ever gets longer, inside a corridor CORRIDOR blocks to each side of its axis.
@@ -10,6 +11,7 @@
 // All four wings are open (2026-12-29). Which animal goes where: WHERE below, from hall and family in tools/roster.json. No upper limit here.
 import { exhibitGroups } from "./zoo_catalog.js";
 import { safari, safariPlan } from "./zoo_safari.js";
+import { DIORAMAS, cast, cell, stage, backdrop } from "./zoo_dioramas.js";
 export const FLOOR = 64;
 const F = FLOOR;
 export const WINGS = ["east", "west", "north", "south"];
@@ -72,15 +74,16 @@ export function plan(data, wings = WINGS) {
       const r = rect(wing, u0, u1, side * front, side * BACK), mid = Math.floor((u0 + u1) / 2);
       const [sx, sz] = TURN[wing](mid, side * (front - 1)), [dx, dz] = TURN[wing](0, -side);
       const inner = rect(wing, u0 + 1, u1 - 1, side * (front + 2), side * 16);
-      const mine = spread(g.members, inner.x0, inner.x1 + 1, inner.z0, inner.z1 + 1, y + 1);
-      exhibits.push({ ...g, members: mine, side, u0, u1, mid, ...r, y, sign: { x: sx, y: y + 2, z: sz }, button: { x: sx, y: y + 1, z: sz }, face: facing(dx, dz) });
+      // a diorama shows stills in place of its animals; where they live now: zoo_safari.js
+      const scene = cast({ title: g.title, wing, side, floor, u0, u1, y }, front), mine = scene?.map((m) => ({ ...m, x0: r.x0, x1: r.x1 + 1, z0: r.z0, z1: r.z1 + 1 })) ?? spread(g.members, inner.x0, inner.x1 + 1, inner.z0, inner.z1 + 1, y + 1);
+      exhibits.push({ ...g, shows: g.members.map((m) => m.id), still: !!scene, water: g.water && !scene, members: mine, side, u0, u1, mid, ...r, y, sign: { x: sx, y: y + 2, z: sz }, button: { x: sx, y: y + 1, z: sz }, face: facing(dx, dz) });
       boxes.push(...mine);
       ends[wing] = Math.max(ends[wing], u1);
     }
   }
   groups.filter((g) => g.basement).forEach((g, i) => {
     const x0 = -32 + i * ROOM, mine = spread(g.members, x0 + 1, x0 + ROOM, 19, 27, F - 8);
-    exhibits.push({ ...g, wing: "basement", floor: -1, y: F - 9, members: mine, x0, x1: x0 + ROOM, z0: 16, z1: 28, sign: { x: x0 + 4, y: F - 7, z: 15 }, button: { x: x0 + 4, y: F - 8, z: 15 }, face: 2 });
+    exhibits.push({ ...g, shows: g.members.map((m) => m.id), wing: "basement", floor: -1, y: F - 9, members: mine, x0, x1: x0 + ROOM, z0: 16, z1: 28, sign: { x: x0 + 4, y: F - 7, z: 15 }, button: { x: x0 + 4, y: F - 8, z: 15 }, face: 2 });
     boxes.push(...mine);
   });
   const wild = safariPlan(data);
@@ -150,6 +153,9 @@ function shell(p, box) {
   for (const wing of p.wings) {
     const end = p.ends[wing], part = wingPart(box, wing);
     part(17, end, -4, 4, F, F, "polished_andesite");
+    // the hall's floor: dark borders, and a star of pale stone every twelve steps round a lamp
+    for (const v of [-4, 4]) part(17, end, v, v, F, F, DARK);
+    for (let u = BOX0; u <= end; u += 12) for (let q = -3; q <= 3; q++) { const e = 3 - Math.abs(q); part(Math.max(17, u - e), Math.min(end, u + e), q, q, F, F, Math.abs(q) === 3 || e === 0 ? "smooth_quartz" : "polished_diorite"); part(Math.max(17, u - e), Math.max(17, u - e), q, q, F, F, "smooth_quartz"); part(Math.min(end, u + e), Math.min(end, u + e), q, q, F, F, "smooth_quartz"); }
     for (let u = BOX0; u <= end; u += 6) part(u, u, 0, 0, F, F, "sea_lantern");
     for (const s of [-1, 1]) {
       const at = (u0, u1, v0, v1, y0, y1, type) => part(u0, u1, s * v0, s * v1, y0, y1, type);
@@ -164,6 +170,10 @@ function shell(p, box) {
           at(u - 1, u + 1, BACK + 1, BACK + 1, y0 - 1, y0 - 1, slab("deepslate_tile", true));
         }
       }
+      // settled into the land: beds along the foot of the walls, a clipped hedge before them with gaps, flowers between the pilasters
+      at(22, end, BACK + 1, BACK + 1, F, F, "podzol"); at(22, end, BACK + 2, BACK + 2, F, F, "podzol");
+      for (let u = BOX0; u + 7 <= end; u += 8) { at(u + 1, u + 7, BACK + 1, BACK + 1, F + 1, F + 1, ["azalea", "flowering_azalea", "fern", "azalea"][(u >> 3) & 3]); at(u + 2, u + 6, BACK + 2, BACK + 2, F + 1, F + 1, ["oxeye_daisy", "cornflower", "poppy", "azure_bluet"][((u >> 3) + (s > 0 ? 2 : 0)) & 3]); at(u + 1, u + 6, BACK + 4, BACK + 4, F + 1, F + 1, 'azalea_leaves ["persistent_bit"=true]'); }
+      for (const v of [4, 9]) { at(end + 3, end + 3, v, v, F + 1, F + 1, "polished_deepslate"); at(end + 3, end + 3, v, v, F + 2, F + 2, v === 4 ? "lantern" : 'azalea_leaves_flowered ["persistent_bit"=true]'); }      // urns and lamps before the far door
       // the upper floor: the walkway, and the deck that roofs the ground rooms
       at(17, end, 3, 6, UP, UP, "dark_oak_planks");
       at(BOX0, end, 7, BACK - 1, UP, UP, "polished_andesite");
@@ -261,6 +271,8 @@ const BIOMES = {
   cave: { floor: "stone", patch: "tuff", wall: "deepslate_bricks", sky: "gray_concrete", bush: "dripstone_block", trunk: "cobbled_deepslate" },
   mars: { floor: "red_sandstone", patch: "red_sand", wall: "smooth_red_sandstone", sky: "brown_concrete", bush: "netherrack", trunk: "red_nether_brick" },
 };
+// what is painted behind each biome: sky and far country (backdrop in zoo_dioramas.js)
+const VIEW = { meadow: ["day", "hills"], forest: ["day", "forest"], jungle: ["dawn", "jungle"], savanna: ["evening", "mesa"], desert: ["day", "dunes"], swamp: ["storm", "jungle"], shore: ["day", "sea"], sea: ["night", "sea"], cave: ["storm", "hills"], mars: ["evening", "mesa"] };
 const sign = (box, e) => {
   box(e.sign.x, e.sign.y, e.sign.z, e.sign.x, e.sign.y, e.sign.z, `wall_sign ["facing_direction"=${e.face}]`);
   box(e.button.x, e.button.y, e.button.z, e.button.x, e.button.y, e.button.z, `stone_button ["facing_direction"=${e.face}]`);
@@ -273,7 +285,8 @@ function museum(p, box) {
     const firm = (t) => (floor ? { sand: "sandstone", red_sand: "red_sandstone", gravel: "andesite" }[t] ?? t : t);   // loose blocks upstairs would fall through
     part(u0, u1, s * front, s * (BACK - 1), y, y, firm(b.floor));
     for (let u = u0 + 1; u < u1; u++) for (let v = front + 1; v <= BACK - 2; v++) if (noise(u * s, v + floor) % 6 === 0) at(u, v, y, y, firm(b.patch));
-    part(u0, u1, s * (BACK - 1), s * (BACK - 1), y + 1, top, b.sky);                    // the painted sky
+    const V = VIEW[e.biome], back = wingPart(box, e.wing);                              // the painted distance on the back wall
+    backdrop((i, y0, y1, t) => back(u0 + i, u0 + i, s * (BACK - 1), s * (BACK - 1), y + y0, y + y1, t), u1 - u0 + 1, top - y, ...(e.still ? [DIORAMAS[e.title].sky, DIORAMAS[e.title].far] : V), u0 + floor);
     if (e.water) for (let v = front + 1; v < BACK - 1; v++) part(u0 + 1, u1 - 1, s * v, s * v, y + 1, y + (floor ? 3 : 6), "water");
     else if (b.pool && !floor) part(u0 + 2, u1 - 2, s * 12, s * 15, y, y, "water");
     for (const u of [u0, u1]) part(u, u, s * front, s * (BACK - 2), y + 1, top, b.wall);
@@ -283,13 +296,16 @@ function museum(p, box) {
     for (const [u, towards] of [[u0 + 1, -1], [u1 - 1, 1]]) at(u, front, top - 1, top - 1, stair(BUFF, dirOf(e.wing, towards, 0), true));
     for (const u of [u0, u1]) at(u, front, y + 1, top, BUFF);
     at(mid, front, y + 1, y + 2, "smooth_quartz");                                        // what the sign and button hang on
-    if (!e.water) {
+    if (e.still) {
+      const at = cell(e, front), turned = (t) => (e.wing === "east" || e.wing === "west" ? t : t.replace('"pillar_axis"="x"', '"pillar_axis"="z"'));
+      stage(e.title, (x, v, x2, v2, y0, y1, t) => { const [ax, az] = at(x, v), [bx, bz] = at(x2, v2); box(Math.min(ax, bx), y + y0, Math.min(az, bz), Math.max(ax, bx), y + y1, Math.max(az, bz), firm(turned(t))); }, u1 - u0 - 1, BACK - 2 - front, top - y);
+    } else if (!e.water) {
       const tree = (u, v, high) => { at(u, v, y + 1, y + high, b.trunk); if (b.leaves) { part(u - 1, u + 1, s * (v - 1), s * (v + 1), y + high, y + high, leaf(b.leaves)); at(u, v, y + high + 1, y + high + 1, leaf(b.leaves)); } };
       if (b.trunk) { tree(u0 + 2, 16, floor ? 3 : 5); if (e.size !== "small") tree(u1 - 2, 17, floor ? 2 : 4); }
       for (const [u, v] of [[u1 - 1, front + 3], [u0 + 1, 12], [mid, 17]]) at(u, v, y + 1, y + 1, b.bush.endsWith("leaves") || b.bush.endsWith("flowered") ? leaf(b.bush) : b.bush);
     } else for (const [u, v] of [[u0 + 2, 15], [u1 - 2, front + 4], [mid, 17]]) at(u, v, y + 1, y + 1 + (noise(u, v) % (floor ? 2 : 3)), b.bush);
-    if (!e.water) for (let v = front + 3; v <= 15; v += 6) at(mid, v, y, y, "sea_lantern");
-    else for (let u = u0 + 2; u < u1; u += 3) for (let v = front + 2; v < BACK - 1; v += 3) at(u, v, y, y, "sea_lantern");   // water eats light: a lamp every three blocks
+    if (!e.water && !e.still) for (let v = front + 3; v <= 15; v += 6) at(mid, v, y, y, "sea_lantern");
+    else if (e.water) for (let u = u0 + 2; u < u1; u += 3) for (let v = front + 2; v < BACK - 1; v += 3) at(u, v, y, y, "sea_lantern");   // water eats light: a lamp every three blocks
     sign(box, e);
   }
   // iron columns under the walkways, never in front of a sign
@@ -298,6 +314,7 @@ function museum(p, box) {
     const part = wingPart(box, wing);
     part(u, u, s * 3, s * 3, F + 1, UP - 1, "deepslate_tile_wall");
     part(u, u, s * 2, s * 2, UP - 1, UP - 1, stair("deepslate_tile", dirOf(wing, 0, s), true));
+    if (u + 4 < p.ends[wing] - 2 && !p.exhibits.some((e) => e.wing === wing && e.floor === 0 && e.side === s && Math.abs(e.mid - u - 4) <= 2)) { part(u + 4, u + 4, s * 3, s * 3, F + 1, F + 1, "polished_deepslate"); part(u + 4, u + 4, s * 3, s * 3, F + 2, F + 2, 'azalea_leaves_flowered ["persistent_bit"=true]'); }      // a tub between two columns
   }
 }
 // The basement under the hub, for those who are not animals: stairs down beside the east chests, a passage, a room each behind glass.
@@ -333,6 +350,8 @@ export const CHESTS = [F + 1, F + 3].flatMap((y) => [-11, 11].flatMap((x) => [-9
 function hubFittings(p, box) {
   box(-20, F, -20, 20, F, 20, "quartz_block");
   box(-3, F, -3, 3, F, 3, "water"); box(-3, F, -1, 3, F, 1, "smooth_stone"); box(-1, F, -3, 1, F, 3, "smooth_stone");   // a fountain, four ways across it
+  // a compass rose round the fountain: long points along the wings, short ones between
+  for (let x = -9; x <= 9; x++) for (let z = -9; z <= 9; z++) { const a = Math.abs(x), b = Math.abs(z), r = Math.hypot(x, z); if (r < 4.6) continue; const long = Math.min(a, b) <= (9.5 - Math.max(a, b)) * 0.45, short = Math.abs(a - b) <= 1 && r < 8.2, ring = r > 8.8 && r < 9.8; if (long || short || ring) box(x, F, z, x, F, z, long ? ((x > 0) === (z > 0) || !x || !z ? "blue_terracotta" : DARK) : short ? "polished_deepslate" : "yellow_terracotta"); }
   box(0, F, 0, 0, F, 0, "sea_lantern");
   const spots = [-11, 11].flatMap((z) => [-7, -5, -3, 3, 5, 7].map((x) => [x, z]));
   UTILITIES.forEach((type, i) => { const [x, z] = spots[i]; box(x, F + 1, z, x, F + 1, z, type); });

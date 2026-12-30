@@ -8,6 +8,8 @@ tags: [zoo, safari]
 
 # Safari
 
+First read [the spirit of the zoo](zoo-spirit.md).
+
 ## What he decided (2026-12-30)
 - The museum's exhibits become **still models in action poses**, like the dioramas of the American Museum of Natural History. Not built yet: T39.
 - The **living** animals move to a new part under the basement, akin to a safari. No lack of space there: **whole ecosystems**, so their complex interactions can be seen.
@@ -24,6 +26,20 @@ tags: [zoo, safari]
 - Way in: basement passage west, stairs down. Rooms: glass front, one gate (1 wide, so large animals stay in), light blocks.
 - Level 1 needs: its own stairs from the corridor, and `BUILT_SLOTS` raised. Below y 0 the rebuild's clearing (`buildTile` in zoo.js) must reach lower.
 - Outback: kangaroo and all seven megafauna. They stay together (his word).
+
+## The rooms (six more built 2026-12-30, his order; which and with whom is my choice)
+| Slot | Room | Who lives there |
+|---|---|---|
+| 0 | The Outback | kangaroos, all seven megafauna |
+| 1 | The Valley of the Claws | Therizinosaurus, Baryonyx, Deinocheirus, Gigantoraptor, Saurophaganax, Maip |
+| 2 | The Old Sea | Mosasaur, Elasmosaur, Anomalocaris, Jaekelopterus, Mixopterus, trilobites; a glass tunnel leads in |
+| 3 | The Dry Night | scorpions, solifuges, whip scorpion, chupacabras |
+| 4 | The Undergrowth | mantes, whip spiders, whip scorpion, Komodo, spitters, ants, beetles; the wood floor at their size |
+| 5 | The Cliffs | Hatzegopteryx, pelicans, frigatebirds, seagulls |
+| 6 | The Old Wood | Microraptor, Sharovipteryx, shrews |
+| 7 | empty | kept for the next one |
+
+Scenery: `zoo_biomes.js`, one entry per room; places of the animals in `ECOSYSTEMS`. Pictures: `python3 tools/safari_view.py OUTDIR`. `RESERVE` is the safari's ground.
 
 ## Not done
 - **Interactions.** The megafauna are still look-only models that wander (tap: next move). Hunting, drinking, herding and the like are new behaviour work, per species.

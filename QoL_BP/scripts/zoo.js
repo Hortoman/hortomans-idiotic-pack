@@ -15,7 +15,7 @@ export const ZOO_ID = "qol:zoo";
 export { FLOOR };
 /** Everything at once, the land first: for tests and pictures. The game asks for one tile at a time. */
 export const design = (p) => [...wholeLand(p), ...buildings(p)];
-const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 17;
+const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 18;
 const TILE = 64, OFFSET = -32, CLEAR_TOP = FLOOR + 64, WAIT_Y = FLOOR + 70, MAX_FILL = 32768, SKY = 319, DEEP = -64, HELD = 144;
 const LOAD_MAX_TRIES = 120, STREAM_MAX_TRIES = 60;
 const tagOf = (e) => e.tag ?? "qolzoo_" + e.id.split(":")[1] + (e.stage ? "_" + e.stage : "");
@@ -347,6 +347,10 @@ export function report(player, dim, p = plan(), boxes = p.boxes) {
 function resize(m, stage = "adult") {
   try { const now = m.getProperty("qol:stage"); if (now !== undefined && now !== STAGE_NO[stage]) m.triggerEvent("qol:" + stage); } catch {}
 }
+/** A diorama's figure: its pose, coat and size, turned the way the scene wants it. */
+function setStill(m, s) {
+  try { m.setProperty("qol:pose", s.pose); m.setProperty("qol:coat", s.coat); if (s.age) m.triggerEvent("qol:" + s.age); m.setRotation({ x: 0, y: s.yaw }); } catch (e) { warnOnce("zoo-still", e); }
+}
 /** Every box has its animal: missing ones are spawned (named, so they never despawn), extra ones removed. */
 export function populate(dim, p = plan(), boxes = loadedBoxes(dim, p.boxes)) {
   for (const x of [...p.exhibits, ...p.safari]) label(dim, x);
@@ -355,10 +359,12 @@ export function populate(dim, p = plan(), boxes = loadedBoxes(dim, p.boxes)) {
     const tag = tagOf(e);
     let have = []; try { have = dim.getEntities({ type: e.id, tags: [tag] }); } catch {}
     for (const extra of have.slice(1)) { try { extra.remove(); } catch {} }
-    if (have.length) { calm(have[0]); resize(have[0], e.stage); continue; }
+    if (have.length) { if (e.still) setStill(have[0], e.still); else { calm(have[0]); resize(have[0], e.stage); } continue; }
     try {
       const m = dim.spawnEntity(e.id, centre(e));
-      m.addTag(tag); m.nameTag = e.name; calm(m);
+      m.addTag(tag); m.nameTag = e.name;
+      if (e.still) { system.run(() => setStill(m, e.still)); continue; }
+      calm(m);
       system.run(() => resize(m, e.stage));
     } catch (err) { failed.set(e.id, String(err?.message ?? err)); warnOnce("zoo-spawn-" + e.id, err); recordErr("spawn", err); }
   }
@@ -625,7 +631,7 @@ export const zooForget = (id) => {
 export function tameAt(player, dim, at) {
   const x = plan().exhibits.find((e) => e.button.x === at.x && e.button.y === at.y && e.button.z === at.z);
   if (!x) return false;
-  const pick = x.members.find((m) => !m.stage) ?? x.members[0];
+  const pick = x.still ? { id: x.members[0].alive, name: x.title } : x.members.find((m) => !m.stage) ?? x.members[0];
   try { for (const old of dim.getEntities({ tags: [TAME] })) old.remove(); } catch (e) { warnOnce("zoo-tame-old", e); }
   let m;
   try { m = dim.spawnEntity(pick.id, { x: 0.5, y: FLOOR + 1, z: -5.5 }); } catch (e) { say(player, `§cCould not spawn ${pick.name}: ${e?.message ?? e}`); return false; }

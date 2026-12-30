@@ -8,6 +8,8 @@ tags: [zoo, island]
 
 # Zoo island
 
+First read [the spirit of the zoo](zoo-spirit.md).
+
 **His word (2026-12-30):** the spirit of the museum layout, the future-proofing and the amenities are sacred; nothing may break or conflict; the island is due an overhaul in size and scope. Then: "build the changes and then well iterate if necessary". Built on branch `hold/anthill-zoo-museum`, mock-tested, not released.
 
 ## What stayed
@@ -30,7 +32,8 @@ Every land keeps its own terrain, has its bedrock at y -64 and meets the island 
 - Ground of an older version is cleared and made again (`qol:zoo_land2_`).
 
 ## The sewer (`zoo_sewer.js`), his design
-"Both entrances would be underwater (a cave in the lake and the sinkhole where the river ends) and somewhere inside it it opens to a huge tunnel with advanced block greeble techniques ... big enough to carry both water and air." Under the west avenue, 120 long, 23 wide, 25 high from bed to crown; channel 11 wide and 7 deep, walks on both sides, ribs, eight bays of four kinds (drain, pipes and valve, workmen's niche, fallen wall), two bridges, a round hall with a great valve and a light shaft to a grating in the avenue. Its water stands at y 38 and both caves come in below that line, so nothing can run out. A west wing longer than 122 covers the light shaft; the rest stays.
+"Both entrances would be underwater (a cave in the lake and the sinkhole where the river ends) and somewhere inside it it opens to a huge tunnel with advanced block greeble techniques ... big enough to carry both water and air." Under the west avenue, 120 long, 23 wide, 25 high from bed to crown; channel 11 wide and 7 deep, walks on both sides, ribs, eight bays of four kinds (drain, pipes and valve, workmen's niche, fallen wall), two bridges, a round hall with a great valve. Its water stands at y 38 and both caves come in below that line, so nothing can run out.
+**His question (2026-12-30): does it get in the way of the safari or of the museum?** The safari: no, all 32 rooms stay 5 blocks clear. The museum: the round hall stood under the west corridor and its light shaft would have come up inside the wing after about five more exhibits. So the hall moved north of the corridor (`HALL`, z -38), its grating lies in the grass there, and under the corridor only the plain vault runs, below y 59. Swapping the falls was not needed.
 New for it: a river in the north-west (`RIVER`), from a spring near the edge to the sinkhole.
 
 ## Rules for growth

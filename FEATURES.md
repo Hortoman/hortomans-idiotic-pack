@@ -368,11 +368,11 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 ![the fossil Baryonyx of the zoo, moments of its moves](tools/baryonyx/fossil/pictures/moves.png)
 
-**The island (new, untested).** 448 blocks across instead of 256, with real land: hills, a snowy mountain behind the cliffs, a deep lake with a jetty, woods, two streams. A road runs all the way round and through the mountain; an avenue leads from the far door of each wing to the edge. Towards the edge the ground turns into the land that begins there (Overworld, Mars, Nether, End), each with its gate. Eight level plots wait for future amenities. Everything that was there before is where it was.
+**The island (2.82.0, untested).** 448 blocks across instead of 256, with real land: hills, a snowy mountain behind the cliffs, a deep lake with a jetty, woods, two streams. A road runs all the way round and through the mountain; an avenue leads from the far door of each wing to the edge. Towards the edge the ground turns into the land that begins there (Overworld, Mars, Nether, End), each with its gate. Eight level plots wait for future amenities. Everything that was there before is where it was.
 
 **Underground.** The island is solid down to bedrock. A river in the north-west ends in a sinkhole; dive in and swim through to a huge old sewer, with walks, bridges, copper pipes and a round hall, and out again through a cave in the lake. It is wide and deep enough for the big swimmers.
 
-![the sewer: the long vault, the round hall, the bays, from the water; the view over Mars; the way down into the Nether](images/zoo_sewer.png)
+![the sewer: the long vault, the round hall, the bays, from the water; the view over Mars; the way down into the Nether](images/zoo_sewer.jpg)
 
 **The four lands, all at one height.** Each keeps its real terrain, stands on the same bedrock and begins level with the island. The Overworld is taken from a place that is as high as the island. Mars begins on the rim of its great canyon, some 120 blocks deep: mind the step behind the gate. The Nether has lost its whole roof: you look down on its lowlands and walk down to the lava sea, 97 blocks below. The End is the real middle of the End, with its pillars just outside the gate, and void below.
 
@@ -380,9 +380,25 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 ![the whole zoo from above, one plan per floor, drawn from the build plan, not an in-game screenshot](images/zoo_map.png)
 
-**The museum (2.69.0, untested).** A Victorian hall of stone, iron and glass with **two floors**. Four wings leave the hub: **east** kings and claws, **north** the sea, **south** crawlers, **west** giants and small wings. Large animals live downstairs in tall rooms; upstairs are walkways with bridges, open down the middle so you can look down, mostly for the small ones. At the hub two staircases go up to a gallery, under a hanging skeleton and a stained-glass skylight. Each exhibit has one glass front, its animal's biome and every size of it, side by side with its family; nothing in there hurts anybody. **Its animals appear only when you come near and leave when you go**, to spare the phone. Under each **sign**, a **button** gives you a tame one at the museum's centre (the last one leaves; what cannot be tamed comes harmless). The wings grow longer as animals are added. **Basement** (stairs east of the hub): aliens, astronauts, idiot, rock troll, lurkers. Waterways end on the island, and the Nether ground beyond it has a brick rim against its lava.
+**The museum (2.69.0, untested).** A Victorian hall of stone, iron and glass with **two floors**. Four wings leave the hub: **east** kings and claws, **north** the sea, **south** crawlers, **west** giants and small wings. Large animals live downstairs in tall rooms; upstairs are walkways with bridges, open down the middle so you can look down, mostly for the small ones. At the hub two staircases go up to a gallery, under a hanging skeleton and a stained-glass skylight. Each exhibit has one glass front, its animal's biome and every size of it, side by side with its family; nothing in there hurts anybody. Since 2.82.0 a distance is painted on every back wall, the halls have patterned floors and plants, and beds and hedges run along the walls outside. **Its animals appear only when you come near and leave when you go**, to spare the phone. Under each **sign**, a **button** gives you a tame one at the museum's centre (the last one leaves; what cannot be tamed comes harmless). The wings grow longer as animals are added. **Basement** (stairs east of the hub): aliens, astronauts, idiot, rock troll, lurkers. Waterways end on the island, and the Nether ground beyond it has a brick rim against its lava.
 
-**The safari (2.70.0, untested).** Deep under the zoo: go down to the basement and follow its passage west, then down the long stairs. Eight rooms, 48 x 48 and 20 high, each to be one ecosystem you walk into through a small gate. **The Outback** is the first: red ground, a great red rock, a billabong, gum trees, a lookout deck, and 4 kangaroos, 2 Diprotodons, a Megatherium, 2 Palorchestes, 2 Thylacoleos, 2 Whollydooleyas, 2 giant pangolins and 3 giant echidnas wandering it, harmless. They do not yet interact with one another. The other seven rooms are empty.
+**The dioramas (2.82.0, untested): the whole east wing.** Eleven frozen scenes with figures in mid-action, every age among them: a Therizinosaurus between her young and a Maip, a Baryonyx with its catch, two Saurophaganax over a carcass, a Maip pack and a kangaroo, a shrew robbing a Gigantoraptor's nest, a chupacabra above a sleeping alien, wrestling Komodo dragons and more. The living ones moved to the safari. The button under the sign still gives you a tame living one.
+
+![six of the dioramas, drawn from the pack's own models](images/zoo_dioramas.jpg)
+
+**The safari (six more rooms in 2.82.0, untested).** Deep under the zoo: go down to the basement and follow its passage west, then down the long stairs. Eight rooms, 48 x 48 and 20 high, each an ecosystem with living, harmless animals that you walk into through a small gate:
+* **The Outback:** kangaroos and all seven megafauna round a billabong.
+* **The Valley of the Claws:** a river under giant trees, with Therizinosaurus, Baryonyx, Deinocheirus, Gigantoraptor, Saurophaganax and Maip.
+* **The Old Sea:** a room full of water; a glass tunnel leads to a dome in the middle of it. Mosasaur, Elasmosaur, Anomalocaris, both sea scorpions, trilobites.
+* **The Dry Night:** dunes under a moon, two dens, the ribs of something large. Scorpions, solifuges, a whip scorpion, chupacabras.
+* **The Undergrowth:** the wood floor at the size of its hunters: grass like towers, mushrooms like houses, a hollow log to walk through. Mantes, whip spiders, a whip scorpion, a Komodo dragon, spitters, ants, beetles.
+* **The Cliffs:** a beach with a wreck and a wall of ledges. Hatzegopteryx, pelicans, frigatebirds, seagulls.
+* **The Old Wood:** trunks up to the roof with boughs to land on. Microraptors, sharovipteryx, shrews.
+* One room is still empty.
+
+They do not yet interact with one another.
+
+![the safari's new rooms, each from its gate, from above and from the side](images/zoo_safari.jpg)
 
 **The race track (2.58.0, untested).** South-east corner. Tap the **race post** beside the chequered line: tap up to four animals in the pictured list (the same one as often as you like, swimmers too), then start. They appear in their lanes, wait 3 seconds, run one lap at their own speed (swimmers swim it, fliers fly low) and wait at the line until you run it again or choose others. They cannot hurt anyone. **Your own lap:** cross the line and go round; the time runs on screen and your best is kept.
 

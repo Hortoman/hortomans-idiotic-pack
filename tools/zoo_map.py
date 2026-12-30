@@ -57,6 +57,14 @@ numbers(ground, 0, -X, -Z, S, 20)
 dr = ImageDraw.Draw(ground)
 for x, z, t in [(0, -9, "HUB"), (78, 72, "race track"), (78, 56, "arena"), (81, -54, "residence"), (83, -102, "cliffs and falls"), (88, -160, "mountain, road tunnel below"), (-84, -76, "woods and trail"), (-84, 80, "lake"), (66, 108, "platforms"), (110, 110, "hall"), (140, 20, "road"), (0, -170, "avenue"), (0, 170, "avenue"), (180, 0, "avenue"), (-180, 0, "avenue")] + [(g["x"], g["z"], "gate") for g in d["gates"]] + [((q["x0"] + q["x1"]) / 2, (q["z0"] + q["z1"]) / 2, f"plot {q['n']}\n{q.get('use') or 'free'}") for q in d["plots"]]:
     dr.multiline_text(((x + X) * S, (z + Z) * S), t, font=font(22), anchor="mm", align="center", fill="white", stroke_width=3, stroke_fill="black")
+# what lies below, as dashed outlines
+def dashed(pts, col, wide=4, step=14):
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        n = max(1, int(((x2 - x1) ** 2 + (y2 - y1) ** 2) ** .5 // step))
+        for i in range(0, n, 2): dr.line([(x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n), (x1 + (x2 - x1) * (i + 1) / n, y1 + (y2 - y1) * (i + 1) / n)], fill=col, width=wide)
+q = lambda *p: [((x + X) * S, (z + Z) * S) for x, z in p]
+dashed(q((-100, -40), (98, -40), (98, 66), (-100, 66), (-100, -40)), (255, 150, 60)); dashed(q((-141, -60), (-115, -60), (-115, 60), (-141, 60), (-141, -60)), (90, 240, 230)); dashed(q((-128, 60), (-126, 67), (-107, 70)), (90, 240, 230)); dashed(q((-128, -60), (-128, -84)), (90, 240, 230))
+for x, z, t, c in [(-1, 47, "below: safari", (255, 190, 120)), (-128, 24, "below:\nsewer", (170, 250, 245))]: dr.multiline_text(((x + X) * S, (z + Z) * S), t, font=font(20), anchor="mm", align="center", fill=c, stroke_width=3, stroke_fill="black")
 # the four endless lands round the island (made in game, so only their place and kind are shown)
 M = 90
 sheet_w = ground.width + 2 * M
@@ -81,7 +89,7 @@ for e in down:
 wild = plan_of(-99, 97, -40, 66, 29, 23, 7, (24, 26, 34))
 wd = ImageDraw.Draw(wild)
 for r in p["safari"]:
-    wd.text((((r["x0"] + r["x1"]) / 2 + 99) * 7, ((r["z0"] + r["z1"]) / 2 + 40) * 7), f"{r['n'] + 1}  {r['title'].split(chr(10))[0] if r['members'] else 'empty'}", font=font(30), anchor="mm", fill="white", stroke_width=3, stroke_fill="black")
+    wd.text((((r["x0"] + r["x1"]) / 2 + 99) * 7, ((r["z0"] + r["z1"]) / 2 + 40) * 7), f"{r['n'] + 1}  {r['title'].replace(chr(10), ' ') if r['members'] else 'empty'}", font=font(30), anchor="mm", fill="white", stroke_width=3, stroke_fill="black")
 
 W = big.width
 cols, per = 4, (len(order) + 3) // 4
