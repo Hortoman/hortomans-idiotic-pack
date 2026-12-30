@@ -76,60 +76,6 @@ def surf(B, bone, G, paint, inside, res=None, close=False):
                 A = lambda x: (x[i, j] * (1 - u[..., None]) + x[i, j + 1] * u[..., None]) * (1 - v[..., None]) + (x[i + 1, j] * (1 - u[..., None]) + x[i + 1, j + 1] * u[..., None]) * v[..., None]
                 return NS(N=nrm(A(N)), s=(i + v) * 1.3, v=(i + v) / (n - 1), L=n * 1.3, th=((j + u) / (m - 1) * 2 - 1) * 1.8, W=8.0, l=np.stack((u, v, u), -1), seed=seed, end=False, u=u)
             K = (G[i, j], G[i, j + 1], G[i + 1, j + 1], G[i + 1, j]); B.face(bone, K, sum(K) / 4 - N[i, j] * 2, paint, args, res, grow=.14)
-# ---- the skull, in its own measure: the hole of the neck at 0, face to -z, about 21 high without the jaw
-class Skull:
-    """at: where its neck hole is; R: how it is turned; k: size"""
-    HOLES = ((-3.45, 9.3, 2.75, 2.25, -.30), (3.0, 9.0, 1.75, 1.45, .35), (5.75, 10.6, .95, 1.25, .2), (3.7, 12.6, 1.25, .95, .3), (1.35, 14.4, .75, 1.05, 0), (6.0, 7.5, .65, .75, 0), (5.5, 14.3, .85, .70, .4), (3.2, 16.2, .8, .6, .2))
-    def __init__(s, at, R, k): s.at, s.R, s.k = np.array(at, float), R, k
-    def __call__(s, *p): return s.at + s.R @ (np.array(p, float) * s.k)
-    def back(s, P): return (P - s.at) @ s.R / s.k
-    def dirv(s, *p): return s.R @ np.array(p, float)
-    def hole(s, x, y):
-        """1 in the middle of a socket, 0 at its rim, below 0 outside; the nearest one"""
-        out = np.full(np.shape(x), -9.0)
-        for hx, hy, a, b, t in s.HOLES: c, z = math.cos(t), math.sin(t); u, v = x - hx, y - hy; out = np.maximum(out, 1 - np.sqrt(((u * c + v * z) / a) ** 2 + ((-u * z + v * c) / b) ** 2))
-        n = 1 - np.maximum(np.abs(x) / (.35 + np.clip((6.6 - y) / 3.0, 0, 1) * 1.25), np.abs(y - 4.9) / 1.75); return np.maximum(out, np.where(np.abs(x) < .16, np.minimum(n, -.02), n))
-    def build(s, B, open_=16):
-        k = s.k; go = B.loft; w_ = lambda *a: [x * k for x in a]; base = bonepaint(.60, .52, .3, 4.4); up, fw = s.dirv(0, 1, 0), s.dirv(0, 0, -1)
-        def facepaint(q):
-            l = s.back(q.P); x, y = l[..., 0], l[..., 1]; h = s.hole(x, y); front = l[..., 2] < -1.0; c = base(q); c = c * np.where(front & (h > -.34), .62 + .38 * np.clip(-h / .34, 0, 1), 1)[..., None]; c = np.where((front & (h > -.55) & (h < -.26) & (q.N @ up > -.2))[..., None], c * 1.22, c)
-            for x0, y0, x1, y1 in ((-1.6, 13.2, -6.4, 16.0), (-1.4, 14.8, -4.6, 18.0), (-2.6, 5.8, -6.0, 3.4), (2.2, 6.2, 5.6, 4.2)): u = np.clip(((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1); d = np.hypot(x - x0 - u * (x1 - x0), y - y0 - u * (y1 - y0)) - .28 * np.sin(np.pi * u); c = np.where((front & (d < .12))[..., None], c * .32, np.where((front & (d < .42))[..., None], c * 1.18, c))          # furrows
-            return put(c, front & (h > -.02), shade(hexs("020102", "080407", "160b0e", "2c1716"), .55 - .75 * np.clip(h, 0, 1) + .25 * (smooth(q.P, .8, 73) - .5)))
-        fp = mat(facepaint, 4.6); fp.soil = .55
-        Y = np.array((-.2, 1.6, 3.2, 4.9, 6.6, 8.0, 9.4, 10.8, 12.2, 13.8, 15.4, 17.0, 18.2, 19.0)); wd = np.interp(Y, (-.2, 1.6, 3.2, 5, 6.8, 8.4, 10.4, 13, 15.5, 18, 20.2), (4.3, 4.8, 4.7, 6.0, 8.1, 8.3, 7.0, 7.8, 7.3, 5.6, 3.6)); dp = np.interp(Y, (-.2, 1.6, 3.2, 5, 7, 9, 11, 13, 16, 18, 20.2), (10.4, 10.6, 10.0, 8.8, 7.8, 7.2, 8.0, 7.8, 6.4, 3.4, .8)); A = np.radians(np.array((-104, -84, -66, -52, -40, -29, -18, -7, 0, 7, 18, 29, 40, 52, 66, 84, 104)))
-        G = np.empty((len(Y), len(A), 3))
-        for i, y in enumerate(Y):
-            for j, a in enumerate(A):
-                x = wd[i] * math.copysign(abs(math.sin(a)) ** .86, a); z = -dp[i] * math.copysign(abs(math.cos(a)) ** .80, math.cos(a)); h = float(s.hole(np.array(x), np.array(y))) if z < 0 else -1; z += 2.6 * np.clip(h * 1.6 + .10, 0, 1)
-                brow = math.exp(-((y - 11.7 - (.30 * abs(x) - .9) * (1 if x < 0 else .5)) / .85) ** 2) * (abs(x) < 7) * (.4 + .6 * min(1, abs(x) / 1.5)) * (h < .02); z -= 1.25 * brow * (z < 0); z -= .8 * math.exp(-(x / 1.0) ** 2 - ((y - 7.3) / 1.3) ** 2); z += .7 * math.exp(-((abs(x) - 5.2) / 1.4) ** 2 - ((y - 4.4) / 1.3) ** 2); G[i, j] = s(x, y, z)
-        surf(B, "skull", G, fp, s(0, 9, 0))
-        B.occ.append(("skull", s.R, s(0, 0, 0), np.array((-7.0, 1, -3.2)) * k, np.array((7.4, 18, 6)) * k))
-        # the head drawn out backwards, as they bound the heads of the royal children
-        go("skull", [s(0, 11.0, -3.4), s(0, 11.4, -.4), s(0, 12.2, 4.5), s(0, 15.0, 10), s(0, 19.0, 15.4), s(0, 22.8, 19.2), s(0, 24.8, 20.8)], w_(11.0, 15.0, 15.8, 13.8, 10.2, 6.0, 2.4), base, w_(13.0, 16.4, 16.2, 13.2, 9.8, 6.0, 2.4), 9, up, smooth=8)
-        for t0, w, d in ((s(0, 14.0, 8.2), 15.0, 14.6), (s(0, 17.8, 13.8), 11.8, 11.6)): ax = s.R @ unit(V(0, .52, .85)); go("skull", [t0 - ax * .75 * k, t0 + ax * .75 * k], w_(w, w * .94), goldpaint(.55, lines=.75), w_(d, d * .94), 9, up)                                                       # gold bands round it
-        for e in (-1, 1):
-            go("skull", [s(6.6 * e, 6.4, -5.2), s(8.4 * e, 6.7, -2.6), s(8.7 * e, 6.8, .6), s(7.2 * e, 7.4, 3.4)], w_(2.3, 1.7, 1.3, 1.6), base, w_(1.5, 1.1, 1.0, 1.4), 5, up, solid=False)                                                                                            # cheek arch, with air behind it
-            hx = 3.45 if e < 0 else 3.0; r0 = 2.7 if e < 0 else 1.8; go("skull", [s(e * .5, 10.9 if e < 0 else 10.2, -8.6), s(e * hx, 12.0 if e < 0 else 10.9, -8.8), s(e * (hx + r0), 13.4 if e < 0 else 11.8, -6.6), s(e * (hx + r0 + 1.0), 13.6 if e < 0 else 11.6, -4.2)], w_(1.0, 1.9, 1.7, .9), base, w_(1.6, 2.0, 1.8, 1.0), 5, fw, (.8, 0), solid=False)            # the scowl
-        gum = mat(lambda q: over(shade(BLACK_, .30 + .3 * (np.cos(q.s * 2.6 / k)) * .4 + .4 * (smooth(q.P, 1, 75) - .5)), (70, 20, 18), .25 * (smooth(q.P, 1.5, 77) > .5)), 4)
-        arc = lambda a, w, d, z0: (w * math.sin(a), -d * math.cos(a) + z0)
-        go("skull", [s(*(lambda p: (p[0], -.1, p[1]))(arc(a, 4.7, 7.2, -3.0))) for a in np.linspace(-1.55, 1.55, 8)], w_(*[1.7] * 8), gum, w_(*[1.7] * 8), 4, up, solid=False); go("skull", [s(0, .4, -9.2), s(0, .8, -5), s(0, 1.4, .5)], w_(6.0, 7.0, 6.0), pitch(.35), w_(.5, .7, .6), 4, up)
-        def tooth(b, at, d, L, r, gold=False, bend=0): p = np.array(at, float); d = np.array(d, float); F = s if b == "skull" else s.jaw; go(b, [F(*(p - d * .15 * L)), F(*(p + d * L * .55 + V(0, 0, bend))), F(*(p + d * L + V(0, 0, bend * 2.6)))], w_(r * 1.05, r * .82, .10), toothpaint(gold), w_(r * 1.15, r * .9, .10), 4, fw, solid=False)
-        for i, (a, L, r, g) in enumerate(((-1.35, 2.0, 1.1, 0), (-1.08, 2.7, 1.2, 0), (-.80, 5.9, 1.75, 0), (-.50, 2.3, 1.2, 1), (-.24, 3.0, 1.25, 0), (.03, 2.2, 1.15, 0), (.27, 3.3, 1.25, 0), (.53, 2.1, 1.2, 0), (.80, 4.4, 1.7, 1), (1.10, 2.9, 1.2, 0), (1.36, 1.7, 1.05, 0))): x, z = arc(a, 4.7, 7.2, -3.0); tooth("skull", (x, -.4, z), (x * .035, -1, -.05), L, r, g, .28 if L > 4 else .05)
-        # the jaw
-        hinge = V(0, 5.2, .6); O = rx(-open_); s.jaw = lambda *p: s(*(hinge + O @ (np.array(p, float) - hinge))); s.hinge = s(*hinge); J = s.jaw
-        for e in (-1, 1): go("jaw", [J(7.3 * e, 5.6, .8), J(7.5 * e, 2.4, .9), J(7.1 * e, -1.6, .4), J(6.3 * e, -3.6, -1.4)], w_(1.6, 3.2, 3.8, 2.6), base, w_(1.2, .9, 1.0, 1.5), 4, s.dirv(e, 0, 0), solid=False)
-        go("jaw", [J(x, y, z) for x, y, z in ((-6.6, -2.8, .2), (-6.1, -3.7, -3.0), (-5.0, -4.2, -6.4), (-2.9, -4.7, -9.4), (0, -4.9, -10.5), (2.9, -4.7, -9.4), (5.0, -4.2, -6.4), (6.1, -3.7, -3.0), (6.6, -2.8, .2))], w_(2.4, 2.5, 2.6, 3.0, 3.4, 3.0, 2.6, 2.5, 2.4), base, w_(1.5, 1.6, 1.7, 1.9, 2.1, 1.9, 1.7, 1.6, 1.5), 5, up, solid=False)
-        for a, L, r, g in ((-1.30, 1.7, 1.0, 0), (-1.02, 3.6, 1.45, 0), (-.72, 2.0, 1.1, 0), (-.42, 2.6, 1.1, 0), (-.13, 1.8, 1.05, 1), (.15, 2.5, 1.1, 0), (.45, 1.9, 1.05, 0), (.74, 2.3, 1.1, 0), (1.02, 4.3, 1.5, 0), (1.30, 1.9, 1.0, 0)): x, z = arc(a, 4.9, 7.4, -2.6); tooth("jaw", (x, -3.6, z), (x * .03, 1, 0), L, r, g, .12 if L > 3 else 0)
-        # behind the teeth it is dark, and something lies in there
-        go("jaw", [J(0, -3.4, -9.0), J(0, -3.7, -5), J(0, -3.0, -.2)], w_(5.4, 9.0, 11.0), pitch(.30), w_(.6, .7, .6), 4, up); go("skull", [s(0, .6, .2), s(0, -3.0, .9), s(0, -6.8, .4)], w_(11.5, 11.0, 8.0), pitch(.24), w_(.8, .8, .5), 4, fw, solid=False); go("jaw", [J(.3, -2.0, -.6), J(-.3, -2.2, -4.0), J(.5, -1.8, -7.2), J(1.3, -.6, -9.6)], w_(3.6, 3.4, 2.4, .5), tendrilpaint(.40), w_(1.8, 1.7, 1.2, .4), 5, up, smooth=5, solid=False)
-        # circlet and serpent
-        for a0, a1 in zip(np.linspace(-1.75, 1.75, 9)[:-1], np.linspace(-1.75, 1.75, 9)[1:]):
-            p = [s(7.9 * math.sin(a), 16.0 + .4 * math.cos(a), -7.2 * math.cos(a) + .2) for a in (a0, a1)]; go("skull", p, w_(.9, .9), goldpaint(.54), w_(2.2, 2.2), 4, up, turn=.5, solid=False)
-        for a in (-1.1, -.55, .55, 1.1): p = V(8.3 * math.sin(a), 16.0 + .4 * math.cos(a), -7.6 * math.cos(a) + .2); go("skull", [s(*(p - (0, .75, 0))), s(*(p + (0, .75, 0)))], w_(1.3, 1.3), mat(lambda q: shade(LAPIS_, .62 + .3 * q.N[..., 1] + .4 * (smooth(q.P, .7, 79) - .5)), 5), w_(.7, .7), 4, fw, solid=False)
-        go("skull", [s(0, 15.6, -7.5), s(0, 17.4, -8.9), s(0, 19.6, -8.9), s(0, 21.6, -8.1), s(0, 23.0, -8.6), s(0, 23.3, -10.6)], w_(1.5, 2.2, 3.6, 2.6, 1.7, .9), goldpaint(.60, lines=.8), w_(1.3, 1.2, 1.0, 1.0, 1.4, .8), 6, fw, smooth=7, solid=False)
-        for hx, hy, r in ((-3.45, 9.2, .85), (3.0, 9.0, .60), (5.6, 10.6, .36), (3.7, 12.6, .42), (1.35, 14.4, .30)):                                                            # what still looks out of it
-            z = -4.9 if hx < 0 else -5.5 if r > .5 else -4.9 if hx > 5 else -5.5; c = s(hx, hy, z); X, U = s.dirv(1, 0, 0) * r * k, s.dirv(0, 1, 0) * r * k; B.face("skull", (c - X - U, c + X - U, c + X + U, c - X + U), c - fw, ember(), lambda u, v: NS(N=np.broadcast_to(fw, u.shape + (3,)).copy(), s=v, v=v, L=1., th=u, W=1., l=np.stack((u, v, u), -1), seed=0, end=False, u=u), 7)
-        return s
 LEAN = True
 class Skin(Body):
     """one side less on every limb, three on what is thin, no rings where nothing bends: the paint is what makes it round. LEAN = False gives the heavy body"""
@@ -163,7 +109,7 @@ class King:
             s.fing[n] = (F, row, fw, bk, sd)
             hp, kn, hk, ft = [V(*p) for p in s.LEG[e]]; a("thigh" + n, "hips", hp, kn); a("shin" + n, "thigh" + n, kn, hk); a("meta" + n, "shin" + n, hk, ft); a("foot" + n, "meta" + n, ft, ft + (0, -1, -8), (0, 1, 0))
         F, _, fw, bk, sd = s.fing["L"]; g = V(*s.ARM[1][2]) + fw * 6.3 - bk * 2.3; s.grip = g; up = unit(V(-.02, 1, -.10)); s.rod = up                                   # the torn spine runs through the fist
-        a("scep", "handL", g, g + up * 5, (0, 0, -1)); a("sc1", "scep", g + up * 5, g + up * 9); a("sc2", "sc1", g + up * 9, g + up * 13); top = g + up * 13.6; s.skull = Skull(top, ry(6) @ rx(4), .92); a("skull", "sc2", top, s.skull(0, 12, 0)); a("jaw", "skull", s.skull(0, 5.2, .6), s.skull(0, -4, -9))
+        a("scep", "handL", g, g + up * 5, (0, 0, -1)); a("sc1", "scep", g + up * 5, g + up * 9); a("sc2", "sc1", g + up * 9, g + up * 13); top = g + up * 13.6; from skull import Wedge; s.skull = Wedge(top, ry(6) @ rx(4), 1.04); a("skull", "sc2", top, s.skull(0, 12, 0)); a("jaw", "skull", s.skull(0, 5.2, .6), s.skull(0, -4, -9))
         q = [g - up * 3.5, g - up * 7.5 + (.4, 0, .8), g - up * 11.2 + (1.4, 0, 2.2), g - up * 14.0 + (2.8, 0, 4.0)]; a("tail1", "scep", q[0], q[1]); a("tail2", "tail1", q[1], q[2]); a("tail3", "tail2", q[2], q[3]); s.tail = q
         # tendrils in the neck, cloth
         s.tend = []

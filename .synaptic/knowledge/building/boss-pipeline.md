@@ -113,6 +113,8 @@ Turning stops 5 ticks before the blow. Health: 40 to 55 s of a diamond sword tha
 - A pose that is not there cannot be read (`pant`). Look for **sense**, not only beauty: a leap the wrong way passed all tests.
 - Legs that run while the body stands: `slide.py`; the lab fails after 12 ticks.
 - Drawings call right (-x) what the game calls left, everywhere alike; it bites only where a drawing must agree with a turn.
+- A face turned by exactly 90 degrees round y lost its other two turns in the export, up to 2.6 units off; mended in `tools/ik/bedrock.py` (2026-12-30, Nyarlathotep). Humbaba's files are older: export again if a face of his looks wrong.
+- Cloth in several ribbons parts where two bones meet: let each face lie a third over its neighbour, pull neighbours together, and drop scraps that hang on nothing (`king.py`, `stance.py`).
 - (x, y, z) and (x + 180, 180 - y, z + 180) are the same turn: take the nearer before subtracting. Yaw is never wrapped: `angle` of boss_brain.js.
 - Blend joint by joint, never finished places. **The preview must draw what the game shows:** both bodies in a change, items, no ghost of what is gone.
 
