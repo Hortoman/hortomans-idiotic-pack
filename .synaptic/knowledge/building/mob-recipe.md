@@ -33,3 +33,4 @@ When a mob is done, propose **at most one** change, in one line: what cost time 
 **Lessons waiting:**
 - Step 5: export the first drawing the same day and read it back (megafauna, 2026-12-30).
 - Step 3: compare versions of a part (fur, claw) on the whole animal, never on a loose piece (Therizinosaurus, 2026-12-29).
+- Step 5: sculpt heavy, then bake onto a simple body: half the faces went with little to be seen. Joint rollers and kneecaps stay separate pieces; look for unseen faces with every attack (Humbaba, 2026-12-30). Tool: `tools/ik/bake.py`.

@@ -57,3 +57,10 @@ Learned on the giant echidna. **Tried on the stand-in only.**
 ## Prove the check itself
 
 Put a fault in on purpose and see it caught. Numbers do not replace the eye: look at the film picture by picture once.
+
+## From Humbaba (2026-12-30, mock drawings)
+
+- **Reach comes from a low, leaning chest and a turning shoulder,** not from a longer arm. Draw a man at the distance of the blow: wrong hit pictures show at once.
+- Unnaturally smooth: keys melted into one another, narrower only at the blow; speed never jumps. Carry a swinging foot over the ground, not along with the body.
+- **Falling apart, not crumbling:** let go from the hands inwards, drop the trunk as one piece, cap the speed bones inherit from a blow.
+- **As game files** (`tools/humbaba/living/game.py`): one picture is one tick; loose tolerance for ropes and fingers cuts the keys; a thing that stretches takes a scale key on a bone of its own; flesh that leaves is cut into strips with their own bones.

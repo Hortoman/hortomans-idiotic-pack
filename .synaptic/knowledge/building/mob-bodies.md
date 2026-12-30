@@ -58,6 +58,6 @@ Our proposal, from Microsoft's [150 MB](https://learn.microsoft.com/en-us/minecr
 - Holes against a **magenta** ground, both sides of thin plates drawn (the game does), at 20 pixels a unit for the joints.
 - **The worst picture, not the average:** an ankle came apart in a walk with a mean error of .29 units and a worst of 4.56.
 - **Export the first day**, not the last: it takes seconds and shows what the drawing hides.
-- **Name the animals you make anew.** `tools/looks_to_zoo.py` without names writes every one and undoes later work on the others. After the two kings, `tools/light/tidy.py` with their names; a coat drawn at birth is `any_coat` in its table since 2.80.1.
+- **Name the animals you make anew.** `tools/looks_to_zoo.py` without names writes every one and undoes later work on the others. After the two kings, `tools/light/tidy.py` with their names; a coat drawn at birth is `any_coat` in its table since 2.81.1.
 - **Size is three numbers:** `scale`, `box` and `step` in that table. One alone and the feet slide (`kings_test`).
 - **Keys of a move are seconds, not shares of a turn.** Five walks were written from 0 to 1 and lasted .7 to .9: the game cut each step and it jumped (`clips_test`). Mended by letting the clip last as long as its keys, so the pace he has seen stays.

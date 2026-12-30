@@ -4,7 +4,7 @@ const GROUPS = [
   [/^(worker_ant|soldier_ant|ant_queen|ant_larva)$/, "Leafcutter ants"],
   [/^look_termite_/, "Termites"], [/^look_beetle_/, "Dung beetles"], [/^look_rhino_/, "Rhinoceros beetles"],
   [/^mantis(_male)?$/, "Mantis"],
-  [/^look_baryonyx_/, "Baryonyx designs"], [/^look_therizinosaurus_/, "Therizinosaurus designs"],
+  [/^look_humbaba_/, "Humbaba"], [/^look_baryonyx_/, "Baryonyx designs"], [/^look_therizinosaurus_/, "Therizinosaurus designs"],
   [/^alien_/, "Aliens"], [/^astronaut_/, "Astronauts"],
 ];
 const BIOMES = {
@@ -15,7 +15,7 @@ const BIOMES = {
   swamp: ["deinocheirus", "look_whollydooleya", "jaekelopterus", "mixopterus"],
   shore: ["pelican", "frigatebird", "seagull"],
   sea: ["mosasaur", "elasmosaur", "anomalocaris", "trilobite"],
-  cave: ["amblypygid", "rock_troll"],
+  cave: ["look_humbaba", "amblypygid", "rock_troll"],
   mars: ["alien_", "astronaut_"],
   meadow: ["look_beetle", "idiot"],
 };

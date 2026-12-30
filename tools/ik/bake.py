@@ -47,7 +47,7 @@ class Heavy_:
                 h += (np.isnan(q.tex[..., 0]) & inn).sum(); t += inn.sum()
             p["torn"] = h > .03 * max(1, t)
     # ---- the plain body
-    def shell(s, ps, m=5, tol=.3, axis=None, most=99, fit=.55, ends=(None, None), turn=None, res=None, dense=0, keep=None, wide=1.0, trim=.30, part=.16, least=.12, cap=(0, 0), full=None, most_=.9):
+    def shell(s, ps, m=5, tol=.3, axis=None, most=99, fit=.55, ends=(None, None), turn=None, res=None, dense=0, keep=None, wide=1.0, trim=.30, part=.16, least=.12, cap=(0, 0), full=None, most_=.9, tip=0.0, open_end=False):
         """m sides. tol: how far (units) the outline may stray before another ring is spent. fit: 0 corners on the sculpt, 1 faces on it. keep(centre, normal): which sides to make"""
         main = max(ps, key=lambda p: p["area"] if p["axis"] is not None else 0); A = np.array(main["axis"] if axis is None else axis, float); A = A[np.r_[True, np.linalg.norm(np.diff(A, axis=0), axis=1) > 1e-4]]
         w = np.array([(0, 0), (1, 0), (0, 1), (1, 1), (.5, 0), (.5, 1), (0, .5), (1, .5), (.5, .5)]); X = np.concatenate([k[0] * ((1 - w[:, :1]) * (1 - w[:, 1:])) + k[1] * (w[:, :1] * (1 - w[:, 1:])) + k[2] * w.prod(1, keepdims=True) + k[3] * ((1 - w[:, :1]) * w[:, 1:]) for p in ps for k in p["K"]])
@@ -66,6 +66,7 @@ class Heavy_:
             l = l @ R2.T; h0, h1 = l.min(0), l.max(0); c, r = (h0 + h1) / 2, np.maximum((h1 - h0) / 2, .02); z = (l - c) / r; rad = np.clip((z @ U.T).max(0), .55, 1.42) * (k_ if m > 4 else 1); rad = np.where(rad * (1 if m > 4 else k_) > (1.42 if m > 3 else 1.9), 1.42 if m > 3 else 1.9, rad * (1 if m > 4 else k_)); q = (c + U * rad[:, None] * r) @ R2; V[k] = P[k] + q[:, :1] * g[k] + q[:, 1:] * f[k]; Cn[k] = V[k].mean(0)
         if len(ps) > 1 and len(G) > 4:                                                            # several pieces: calm the outline between slices
             Vc = V.copy(); V[1:-1] = Vc[1:-1] * .5 + (Vc[:-2] + Vc[2:]) * .25; Cn = V.mean(1)
+        if tip: w0 = float(np.linalg.norm(V[0] - Cn[0], axis=1).mean()); V[-1] = Cn[-1] + (V[-1] - Cn[-1]) * max(1, tip * w0 / max(1e-6, float(np.linalg.norm(V[-1] - Cn[-1], axis=1).mean())))          # a blunt point: a straight side then has the belly of the curved one
         on = [0, len(G) - 1]
         for end in (0, 1):                                                                        # close an end like a ball, one ring more
             if not cap[end]: continue
@@ -81,7 +82,7 @@ class Heavy_:
         for i, k in zip(I[:-1], I[1:]):
             for j in range(m):
                 q = (j + 1) % m; K = np.array((V[i, j], V[i, q], V[k, q], V[k, j])); C = (Cn[i] + Cn[k]) / 2; d = np.array([unit(p - o - t * ((p - o) @ t)) for p, o, t in zip(K, (Cn[i], Cn[i], Cn[k], Cn[k]), (T[i], T[i], T[k], T[k]))])
-                if keep is None or keep(K.mean(0), unit(K.mean(0) - C)): out.append(dict(bone=bone, K=K, C=C, D=d, src=src, torn=torn and not (cap[0] and i == 0 or cap[1] and k == len(G) - 1), res=res, full=full, most=most_, least=least, trim=trim, part=min(part, .1) if i in (0, I[-2]) and k in (I[1], I[-1]) else part, ids=[p["id"] for p in ps]))
+                if keep is None or keep(K.mean(0), unit(K.mean(0) - C)): out.append(dict(bone=bone, K=K, C=C, D=d, src=src, torn=torn and not (cap[0] and i == 0 or cap[1] and k == len(G) - 1), res=res, full=None if open_end and k == I[-1] else full, most=most_, least=least, trim=trim, part=min(part, .1) if i in (0, I[-2]) and k in (I[1], I[-1]) else part, ids=[p["id"] for p in ps]))
         return out
     # ---- and what it wears
     def ask(s, O, D, far, src, both=False):
@@ -110,7 +111,7 @@ class Heavy_:
             for src in (F["src"], np.nonzero(s.bone == F["bone"])[0]):                                  # what the slanted ray missed: straight in, then whatever else the bone has there
                 m = np.nonzero(st == 0)[0]
                 if len(m) and not F.get("flat"): c2, n2, s2 = s.ask(P.reshape(-1, 3)[m] + n * .5, np.broadcast_to(n, (len(m), 3)), np.full(len(m), .5 + 1.1 * R), src); g2 = s2 == 1; col[m[g2]], N[m[g2]], st[m[g2]] = c2[g2], n2[g2], 1
-            if (st == 1)[~cut.ravel()].mean() < F.get("least", .12): s.lost += 1; continue              # nothing painted under it: a face nobody sees
+            if cut.all() or (st == 1)[~cut.ravel()].mean() < F.get("least", .12): s.lost += 1; continue              # nothing painted under it: a face nobody sees
             L = light(n); lamp = lambda x: .62 + .44 * np.maximum(0, x @ L); f = np.clip(1 + relief * (lamp(N) / lamp(n) - 1), .60, 1.18); col = (col * f[:, None]).reshape(ni, nj, 3); st = st.reshape(ni, nj); good = st == 1
             j = distance_transform_edt(~good, return_distances=False, return_indices=True); col = col[j[0], j[1]]; hole = cut | ((st == 3) if F["torn"] else False) | ((st == 0) if F.get("flat") else False); hole &= hole.mean() > F.get('stray', .04); col = np.clip(col, 0, 255); col[hole] = np.nan
             if hole.all(): continue

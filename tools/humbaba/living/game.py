@@ -114,6 +114,7 @@ def make(ph):
     d = OUT / f"phase{ph}"; d.mkdir(parents=True, exist_ok=True); geo, im = G.geometry(name); from PIL import Image
     an = {f"animation.{name}.{k}": clip(G, F, l) for k, (F, l) in C.items()}
     for k, (F, l) in C.items(): w = readback(G, an[f"animation.{name}.{k}"], F); info[k]["off"] = w[0]; print(f"   {k:12s} {len(F) / 20:5.1f} s  {len(json.dumps(an[f'animation.{name}.{k}'], separators=(',', ':'))) / 1000:6.0f} KB  worst {w}", flush=True)
+    an.setdefault(f"animation.{name}.walk", {"loop": True, "animation_length": 1.0, "bones": {}})                # who never walks still needs the name
     dump = lambda p, x: p.write_text(json.dumps(x, separators=(",", ":"))); dump(d / f"{name}.geo.json", geo); dump(d / f"{name}.animation.json", {"format_version": "1.8.0", "animations": an}); (d / f"{name}.moves.json").write_text(json.dumps(info)); Image.fromarray(im).save(d / f"qol_{name}_a.png", optimize=True)
     dump(d / f"{name}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": f"qol:{name}", "scripts": {"scale": str(SCALE)}}}})
     print(name, "faces", sum(map(len, G.q.values())), "bones", len(G.names), "sheet", im.shape[1], "x", im.shape[0], "| animations", round((d / f"{name}.animation.json").stat().st_size / 1000), "KB", flush=True)
@@ -145,7 +146,7 @@ def flay(M, D, F, seconds):
         out.append(W)
     return G, out
 def last():
-    """the end: `dying` (flesh streams off, he sees his hands) and `erased` (bones only; eight sheets, each with more of him gone, a_ to h_)"""
+    """the end: `dying` (flesh streams off, he sees his hands) and `erased` (bones only; eight sheets, each with more of him gone, s1 to s8)"""
     import fight, engine; from PIL import Image
     M = E.cast(4, True); M0 = E.cast(0, True); stance(4); D = N.Death(M, M0); idle = PH.lord(M); F = fight.dying(M, idle[0], 150); S0 = quads_of(D.sk, D.when); eye = quads_of(D.eye); G, W = flay(M, D, F, 7.0); [G.q[q.bone].append(q) for q in S0 + eye]
     save("humbaba_dying", G, {"idle": (W, False)}, {"idle": dict(seconds=7.0, loop=False, note="then the entity changes to humbaba_erased; the hilt drops at 9.0 s")})
@@ -157,12 +158,12 @@ def last():
         for q in eye: G.q["head"].append(q)
         sheets.append(G.geometry("humbaba_erased")[1])
         for q in S0: q.tex = full[id(q)]
-    save("humbaba_erased", G, {"idle": (hold, True)}, {"idle": dict(seconds=1.2, loop=True, note="one sheet every 7 ticks, a_ to h_; the eye stays .9 s longer")}, sheets)
+    save("humbaba_erased", G, {"idle": (hold, True)}, {"idle": dict(seconds=1.2, loop=True, note="one sheet every 7 ticks, s1 to s8; the eye stays .9 s longer")}, sheets)
 def save(name, G, C, info, sheets=None):
     d = OUT / name.split("_", 1)[1]; d.mkdir(parents=True, exist_ok=True); from PIL import Image
     if sheets is None: geo, im = G.geometry(name); sheets = [im]
     else: geo, _ = G.geometry(name)
-    an = {f"animation.{name}.{k}": clip(G, F, l) for k, (F, l) in C.items()}; an.setdefault(f"animation.{name}.walk", {"loop": True, "animation_length": 1.0, "bones": {}}); dump = lambda p, x: p.write_text(json.dumps(x, separators=(",", ":"))); dump(d / f"{name}.geo.json", geo); dump(d / f"{name}.animation.json", {"format_version": "1.8.0", "animations": an}); (d / f"{name}.moves.json").write_text(json.dumps(info)); [Image.fromarray(im).save(d / f"qol_{name}_{'abcdefgh'[i]}.png", optimize=True) for i, im in enumerate(sheets)]
+    an = {f"animation.{name}.{k}": clip(G, F, l) for k, (F, l) in C.items()}; an.setdefault(f"animation.{name}.walk", {"loop": True, "animation_length": 1.0, "bones": {}}); dump = lambda p, x: p.write_text(json.dumps(x, separators=(",", ":"))); dump(d / f"{name}.geo.json", geo); dump(d / f"{name}.animation.json", {"format_version": "1.8.0", "animations": an}); (d / f"{name}.moves.json").write_text(json.dumps(info)); [Image.fromarray(im).save(d / f"qol_{name}_{'a' if len(sheets) == 1 else f's{i + 1}'}.png", optimize=True) for i, im in enumerate(sheets)]
     dump(d / f"{name}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": f"qol:{name}", "scripts": {"scale": str(SCALE)}}}}); print(name, "faces", sum(map(len, G.q.values())), "bones", len(G.names), "sheets", len(sheets), sheets[0].shape[:2], "| animations", round((d / f"{name}.animation.json").stat().st_size / 1000), "KB", flush=True); return an
 if __name__ == "__main__":
     for a in sys.argv[1:] or "01234e": last() if a == "e" else make(int(a))
