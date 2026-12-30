@@ -1,5 +1,6 @@
 // The radio block and the portable radio (T34), one menu for both. A block plays to everyone near it; the portable one plays to whoever
 // carries it, from anywhere in the inventory or off hand, and wins over a block. Everyone on a station hears the same song.
+import { bossSong } from "./humbaba.js";
 import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { STATIONS, BABEL_THEME, BABEL_REACH } from "./radio_data.js";
@@ -53,8 +54,8 @@ export function songAt(station, tick) {
 }
 export const atBabel = (p) => p.dimension.id.replace("minecraft:", "") === "overworld" && babelSites().some((s) => Math.abs(p.location.x - s.x) < BABEL_REACH && Math.abs(p.location.z - s.z) < BABEL_REACH);
 export function radioStep(p) {
-  const station = stationFor(p), was = playing.get(p.id);
-  const now = station ? songAt(station, system.currentTick) : atBabel(p) ? { song: { id: BABEL_THEME }, key: "babel", loop: true } : undefined;
+  const station = stationFor(p), was = playing.get(p.id), boss = bossSong(p);   // the fight has its own songs, and its own silence
+  const now = boss !== undefined ? (boss ? { song: { id: boss }, key: `boss${boss}`, loop: true } : undefined) : station ? songAt(station, system.currentTick) : atBabel(p) ? { song: { id: BABEL_THEME }, key: "babel", loop: true } : undefined;
   if (now?.key === was) return;
   if (was) try { p.stopMusic(); } catch {}
   if (!now) { playing.delete(p.id); return; }

@@ -109,6 +109,15 @@
     },
     "qol_portable_radio": {
       "textures": "textures/items/qol_portable_radio"
+    },
+    "humbaba_eye": {
+      "textures": "textures/items/humbaba_eye"
+    },
+    "chainsword_glimmer": {
+      "textures": "textures/items/chainsword_glimmer"
+    },
+    "chainsword_awake": {
+      "textures": "textures/items/chainsword_awake"
     }
   }
 }

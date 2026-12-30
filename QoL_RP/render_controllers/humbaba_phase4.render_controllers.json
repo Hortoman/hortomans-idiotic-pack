@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","render_controllers":{"controller.render.qol_humbaba_phase4":{"arrays":{"textures":{"Array.coats":["Texture.a","Texture.t1","Texture.t2","Texture.t3","Texture.t4","Texture.t5","Texture.t6"]}},"geometry":"Geometry.default","materials":[{"*":"Material.default"}],"textures":["Array.coats[query.property('qol:coat')]"]}}}

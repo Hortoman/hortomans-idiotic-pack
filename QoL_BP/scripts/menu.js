@@ -1,7 +1,8 @@
 import * as Server from "@minecraft/server";
 const { world, system, ItemStack } = Server;
 import { ModalFormData, ActionFormData, MessageFormData } from "@minecraft/server-ui";
-import { giveChain, SWORD, HILT } from "./chainsword.js";
+import { giveChain, AWAKE, SWORD, HILT } from "./chainsword.js";
+import { fightHere, stopHere, toSummit } from "./humbaba.js";
 import { startEvent, EVENT_IDS, eventTitle, spawnTestMob, spawnEntityById, eventShelved, eventNote, eventTimerLeft, eventTimerSkip } from "./events.js";
 import { DAILY, DAILY_IDS, WORLD_DAILY_IDS, FAITH_EVENTS, WEEKDAYS, dailyAllowed, setDailyAllowed, triggerDaily, todayLine } from "./days.js";
 import { CONCEPT_EVENTS, CONCEPT_MOBS } from "./concepts.js";
@@ -970,7 +971,13 @@ const MARS_PAGE = page("Mars", "Needs Minecraft 26.50+", ICON("mars"), [
   action("Come home", "Back where you left", ICON("back"), (player) => { try { marsLeave(player); } catch (e) { warnOnce("mars-home", e); } return "close"; }),
 ]);
 
+const HUMBABA_PAGE = page("Humbaba", "The boss on top of Babel", "textures/items/humbaba_eye", [
+  action("To his post", "On top of the nearest finished tower", ICON("babel"), (player) => { if (!toSummit(player)) try { player.sendMessage("§cNo finished tower is known yet."); } catch {} return "close"; }),
+  ...[["1", "The Starved"], ["2", "The Flayed"], ["3", "The Held"], ["4", "Whole again"]].map(([n, name]) => action(`Body ${n}: ${name}`, "Fight from here on, 12 blocks ahead", ICON("tools"), (player) => { fightHere(player, n); return "close"; })),
+  action("Take him away", "Ends a fight started from here", ICON("back"), (player) => { stopHere(player); return "close"; }),
+]);
 const BABEL_PAGE = page("Tower of Babel", "Build, rebuild & locate", ICON("babel"), [
+  HUMBABA_PAGE,
   action("Build Babel here", "120 blocks east (brief freeze)", ICON("babel"), (player) => { placeTower(player); return "close"; }),
   action("Rebuild nearest tower", "Puts today's tower in its place", ICON("tools"), (player) => { rebuildBabel(player); return "close"; }),
   action("Where is Babel?", "Nearest tower coordinates", ICON("waypoint"), (player) => { whereBabel(player); return "close"; }),
@@ -1087,6 +1094,8 @@ const ITEMS_PAGE = page("Give Mod Items", "Split into 3 groups", ICON("items"), 
     action("Give Pack Menu", "Opens this menu anytime", "textures/items/qol_mod_menu", (p) => { getCfg(p).menuItem = true; saveCfg(p); giveMenuItem(p); return "close"; }),
     give("Creaturepedia (Tome)", "Field guide & King dossiers", "textures/items/qol_tome", (p) => giveChain(p, TOME)),
     give("Chainsword", "Throw, lunge or recall", "textures/items/qol_chainsword", (p) => giveChain(p, SWORD)),
+    give("Eye of Humbaba", "Goes into the chainsword", "textures/items/humbaba_eye", (p) => giveChain(p, "qol:humbaba_eye")),
+    give("Chainsword, eye broken", "What it becomes with use", "textures/items/chainsword_awake", (p) => giveChain(p, AWAKE)),
     give("Broken Hilt", "Crafts chainsword", "textures/items/qol_broken_hilt", (p) => giveChain(p, HILT)),
     give("Splash Foreskin Potion", "Regrows everyone it hits", ICON("potion"), (p) => giveChain(p, "qol:splash_regen_potion", 8)),
   ]),
