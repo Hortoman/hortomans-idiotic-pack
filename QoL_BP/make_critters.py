@@ -42,7 +42,7 @@ def resources(mob):
 
 def behaviour(mob):
     title, fn, table, keys, size, box, hp, dmg, egg = MOBS[mob]
-    prey = lambda *f: {"priority": 4, "within_radius": 12, "must_see": True, "attack_interval": 40, "entity_types": [{"max_dist": 12, "filters": {"any_of": [{"test": "is_family", "subject": "other", "value": v} for v in f]}}]}
+    prey = lambda *f: {"priority": 4, "within_radius": 12, "must_see": True, "attack_interval": {"min": 2, "max": 2}, "entity_types": [{"max_dist": 12, "filters": {"any_of": [{"test": "is_family", "subject": "other", "value": v} for v in f]}}]}
     c = {"minecraft:type_family": {"family": [f"qol_{mob}", "mob"] + (["lightweight"] if mob == "shrew" else ["aquatic", "arthropod"])}, "minecraft:health": {"value": hp, "max": hp},
          "minecraft:collision_box": {"width": box[0], "height": box[1]}, "minecraft:physics": {}, "minecraft:pushable": {"is_pushable": True, "is_pushable_by_piston": True},
          "minecraft:nameable": {}, "minecraft:despawn": {"despawn_from_distance": {}}, "minecraft:conditional_bandwidth_optimization": {},

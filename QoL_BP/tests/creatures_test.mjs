@@ -8,6 +8,10 @@ const root = (() => { for (const b of [process.cwd() + "/../..", process.cwd() +
 const J = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 if (root) {
   const BPd = root + "/QoL_BP", RPd = root + "/QoL_RP";
+  // The game drops a whole creature when this one is a bare number of ticks; it wants {min, max} in seconds.
+  const bare = [], walk = (o, f) => { if (!o || typeof o !== "object") return; for (const [k, v] of Object.entries(o)) { if (k === "minecraft:behavior.nearest_attackable_target" && typeof v.attack_interval === "number") bare.push(f); walk(v, f); } };
+  for (const f of fs.readdirSync(`${BPd}/entities`)) walk(J(`${BPd}/entities/${f}`), f);
+  ok(!bare.length, `attack_interval of nearest_attackable_target is never a bare number: ${bare.join(", ") || "none"}`);
   for (const n of ["alien_gun", "alien_dome", "alien_cat", "tree_lurker", "devils_horse", "idiot", "laser_red", "laser_green", "laser_blue"]) {
     const bp = J(`${BPd}/entities/${n}.json`)["minecraft:entity"], ce = J(`${RPd}/entity/${n}.entity.json`)["minecraft:client_entity"].description;
     ok(bp.description.identifier === `qol:${n}` && ce.identifier === `qol:${n}`, `${n}: same identifier in BP and RP`);
