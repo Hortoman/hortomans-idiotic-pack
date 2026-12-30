@@ -43,7 +43,7 @@ const DEFAULTS = {
   creeperLeap: true,  // Beta (2.1.4): creepers leap at a player above them, see creeper.js
   faith: true,        // Beta: religion system switch (2.1.8; stays on the Beta page until the user has tested it, then M11 moves it to crazyst), see faith.js and docs/RELIGION.md
   eventTimer: true, // 2.5.0: the "Next event m:ss" line under the idiot meter
-  idiotMeter: true,   // hidden Beta feature (no menu entry): stupidity meter, see idiot.js
+  idiotMeter: true,   // the line under the map, see idiot.js
   eventOff: {},       // Beta: events switched off, id -> true (an off event never starts by itself; the menu can still trigger it)
   autoCrossbow: true, // after firing a crossbow, swap in another one from the bar / inventory
   autoRefill: true,   // refill the hotbar slot when a block stack, food or a tool runs out
@@ -56,7 +56,9 @@ const DEFAULTS = {
   nightVision: true,
   // Shortcuts
   gestures: true,
-  hudButton: true,    // floating top-bar quick-wheel button (Slot-9 springback bridge)
+  hudButton: true,    // the menu button at the top of the screen, see hud_buttons.js
+  mapButton: true,    // the compass beside the minimap opens the Map page
+  menuItem: null,     // the Pack Menu item in the bag: null = not chosen (off on phones, on elsewhere)
   jadeHud: true,      // top-center Jade-style entity inspector pill (avoids actionbar clashes)
   petWheel: false,    // crouch + tap tamed mount opens 6-slot wheel (also opens with Pack Menu/Reins/Whistle)
   profile: "full",
@@ -101,6 +103,8 @@ export function getCfg(player) {
   if (typeof c.mapEdgeTrack !== "boolean") c.mapEdgeTrack = true;
   if (typeof c.mapCompass !== "boolean") c.mapCompass = true;
   if (typeof c.hudButton !== "boolean") c.hudButton = true;
+  if (typeof c.mapButton !== "boolean") c.mapButton = true;
+  if (typeof c.menuItem !== "boolean") c.menuItem = null;
   if (typeof c.jadeHud !== "boolean") c.jadeHud = true;
   if (typeof c.petWheel !== "boolean") c.petWheel = false;
   if (!(c.mapEntityStyle >= 0 && c.mapEntityStyle <= 2)) c.mapEntityStyle = 1;

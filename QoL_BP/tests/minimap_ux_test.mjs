@@ -499,7 +499,7 @@ CFG.getCfg(probe).mapSlice = false;
 IDIOT.idiotForget(pl.id);
 IDIOT.addIdiot(pl, 50, "test", pl.location);
 const bar = IDIOT.meterBar(pl, 0);
-ok(bar.includes("Idiot meter") && bar.includes("█") && !/[\uE100-\uE2FF]/.test(bar), "idiot.js meterBar renders solid █ bar");
+ok(bar.includes("Idiot ") && bar.includes("█") && !/[\uE100-\uE2FF]/.test(bar), "idiot.js meterBar renders solid █ bar");
 
 // 9. All 72 ZOO.mobs + chicken_jockey grouped cleanly
 const fams = MENU.groupedMobs(ZOO.mobs);
@@ -508,7 +508,7 @@ const missing = ZOO.mobs.filter((m) => !allGrouped.includes(m.id)).map((m) => m.
 ok(!missing.length && allGrouped.includes("chicken_jockey") && ZOO.mobs.length >= 60 && allGrouped.length === ZOO.mobs.length + 1,
   `all ${ZOO.mobs.length} ZOO.mobs + chicken_jockey grouped cleanly (${allGrouped.length})`);
 
-// 10. Play tab is a 6-card Arcade Grid (zero dock duplicates); Appearance & Zoom uses Map Zoom dropdown + zero tooltips
+// 10. Play tab is a 6-card Arcade Grid (zero dock duplicates); Map Settings uses Map Zoom dropdown + zero tooltips
 globalThis.__shown = [];
 globalThis.__answers = [];
 MENU.openMenu(pl);
@@ -533,18 +533,18 @@ ok(rootCards.every(({ ic }) => typeof ic === "string" && ic.length > 0) &&
 
 globalThis.__shown = [];
 globalThis.__modals = [];
-globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Appearance & Zoom")) })];
+globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Map Settings")) })];
 globalThis.__modalAnswers = [() => ({ canceled: true })];
 MENU.openMapMenu(pl);
 for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
-const msForm = globalThis.__modals.find((m) => m.title === "Appearance & Zoom");
+const msForm = globalThis.__modals.find((m) => m.title === "Map Settings");
 const zoomDd = msForm?.controls.find((c) => c[0] === "dd" && String(c[1]).includes("Map Zoom"));
 const hasTooltip = msForm?.controls.some((c) => c.some((v) => v && typeof v === "object" && "tooltip" in v));
-ok(Boolean(msForm && zoomDd && !hasTooltip), "Appearance & Zoom uses Map Zoom dropdown with zero auto-opening tooltips");
+ok(Boolean(msForm && zoomDd && !hasTooltip), "Map Settings uses Map Zoom dropdown with zero auto-opening tooltips");
 ok(msForm?.controls.some((c) => String(c[1]).includes("Border style")) &&
   msForm?.controls.some((c) => String(c[1]).includes("Edge tracking")) &&
-  msForm?.controls.some((c) => String(c[1]).includes("Map Engine")),
-  "Border style, Edge tracking & Map Engine controls in Appearance & Zoom form");
+  msForm?.controls.some((c) => String(c[1]).includes("Look of the Surface")),
+  "Border style, Edge tracking & Look of the Surface controls in Map Settings form");
 
 // 11. Settings (personal only) & World & Cheats arcade grids
 globalThis.__shown = [];
@@ -782,7 +782,7 @@ await Promise.resolve();
 system.__flush();
 const nMenu = globalThis.__shown[0];
 ok(ME.SURFACE_ENGINES[0].label === "2.5D Diorama" &&
-   nMenu?.title === "§q§4§rMinimap & Fullmap" &&
+   nMenu?.title === "§q§5§rMinimap & Full Map" &&
    nMenu?.body?.includes("Rei 2D") && !nMenu?.body?.includes("2.5D") &&
    nMenu?.buttons?.some((b) => b.includes("Zoom: 1x") && b.includes("2D")) &&
    nMenu?.buttons?.some((b) => b.includes("Shape:")) &&
@@ -1028,14 +1028,14 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   const mw1 = globalThis.__shown[1];
   const mwStay = globalThis.__shown[2];
   const qw2 = globalThis.__shown[3];
-  ok(qw0?.title === "§q§w§rQuick Wheel" && qw0.buttons?.length === 6 &&
+  ok(qw0?.title === "§q§w§rQuick Wheel" && qw0.buttons?.length === 9 &&
      qw0.buttons.every((b, i) => b.startsWith(`§w${i}`)) &&
      qw0.buttons[5] === "§w5§rFull Menu" &&
-     new Set(qw0.icons).size === 6 &&
-     mw1?.title === "§q§w§rMap Modes" && mw1.buttons?.[0] === "§w0§rAuto\n§a● ON§r" &&
-     mw1.buttons?.[1] === "§w1§rZoom: 1x" && mw1.buttons?.[2]?.startsWith("§w2§rView: ") &&
+     new Set(qw0.icons).size === 9 &&
+     mw1?.title === "§q§w§rMap Options" && mw1.buttons?.[0] === "§w0§rAuto\n§a● ON§r" &&
+     mw1.buttons?.[1] === "§w1§rZoom: 1x" && mw1.buttons?.[2]?.startsWith("§w2§rSurface: ") &&
      mw1.buttons?.[4] === "§w4§rBack" && mw1.buttons?.[5]?.startsWith("§w5§rCorner: ") &&
-     mwStay?.title === "§q§w§rMap Modes" &&
+     mwStay?.title === "§q§w§rMap Options" &&
      qw2?.title === "§q§w§rQuick Wheel",
     "UI Lab v2.2: Quick Wheel slot 5 is safe Full Menu, Map Modes uses fixed slots, View toggle, Corner & SW Back");
 
@@ -1119,7 +1119,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
     globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.replace(/§./g, "") === label) })];
     MENU.openMenu(wpPlayer);
     for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
-    const wantTitle = label === "Map" ? "Minimap & Fullmap" : label;
+    const wantTitle = label === "Map" ? "Minimap & Full Map" : label;
     const pg = globalThis.__shown.find((s) => s.title.replace(/^§q§\d§r/, "") === wantTitle);
     const tabs = (pg?.buttons ?? []).filter((b) => b.startsWith("§T") || b.startsWith("§t"));
     const dock = (pg?.buttons ?? []).filter((b) => b.startsWith("§d"));
@@ -1319,7 +1319,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   MENU.initMenu();
   const fmP = mkPlayer("fm_toggle", ww, 0, 0);
   CFG.forgetCfg(fmP.id);
-  globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Fullmap")) })];
+  globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Full Map")) })];
   MENU.openMenu(fmP);
   for (let i = 0; i < 4; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const fmOn = CFG.getCfg(fmP).giantMap === true;
@@ -1471,18 +1471,19 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   const shiftP = mkPlayer("modal_shift", ww, 0, 0);
   CFG.forgetCfg(shiftP.id);
   globalThis.__modals = [];
-  globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Appearance & Zoom")) })];
-  // Matches: hdr, mapZoom, mapProjection, mapShape, mapFrameStyle, mapSize, mapCorner, div, hdr,
-  //          mapEntityStyle, mapEdgeTrack, mapPointer, mapCompass, mapCoords, mapContext
+  globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Map Settings")) })];
+  // Matches: hdr, mapView, mapZoom, mapProjection, mapShape, mapFrameStyle, mapSize, mapCorner, div, hdr,
+  //          mapEntityStyle, mapEdgeTrack, mapPointer, mapSpawn, deathCoords, deathTrail, div, hdr,
+  //          mapCompass, mapCoords, mapContext
   globalThis.__modalAnswers = [() => ({
     canceled: false,
-    formValues: [undefined, 2, 1, 0, 0, 0, 1, undefined, undefined, 1, true, 1, true, true, true],
+    formValues: [undefined, 0, 2, 1, 0, 0, 0, 1, undefined, undefined, 1, true, 1, true, true, true, undefined, undefined, true, true, true],
   })];
   MENU.openMapMenu(shiftP);
   for (let i = 0; i < 6; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const scfg = CFG.getCfg(shiftP);
   ok(scfg.mapZoom === 3 && scfg.mapProjection === 1 && scfg.mapPointer === 1 && scfg.mapCompass === true && scfg.mapCoords === true && scfg.mapContext === true,
-    `Round 3: ModalFormData undefined slots do not shift Appearance & Zoom fields (zoom=${scfg.mapZoom}, proj=${scfg.mapProjection}, ptr=${scfg.mapPointer})`);
+    `Round 3: ModalFormData undefined slots do not shift Map Settings fields (zoom=${scfg.mapZoom}, proj=${scfg.mapProjection}, ptr=${scfg.mapPointer})`);
 
   // 2. Crosshair texture, §a§g token, menu/zoom.png & Fullmap top clearance
   const chWorld = new World();
@@ -1590,7 +1591,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   const rootForm = globalThis.__shown[0];
   const gearForm = globalThis.__shown[1];
   const emptyOk = emptyOpened === true && r4P.selectedSlotIndex === 2 &&
-    rootForm?.title?.startsWith("§q§w§r") && rootForm?.buttons?.length === 6 &&
+    rootForm?.title?.startsWith("§q§w§r") && rootForm?.buttons?.length === 9 &&
     rootForm.buttons.some((b) => b.includes("Gear & Tools")) &&
     rootForm.buttons.some((b) => b.includes("Worlds & Tome")) &&
     rootForm.buttons.some((b) => b.includes("Diagnostics")) &&
@@ -1612,8 +1613,8 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   for (let i = 0; i < 4; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const gestRoot = globalThis.__shown[0];
   const worldsForm = globalThis.__shown[1];
-  const gestWheelOk = gestRoot?.title?.startsWith("§q§w§r") && gestRoot?.buttons?.length === 6 &&
-    worldsForm?.buttons?.length === 6 && worldsForm.buttons[4].includes("Back");
+  const gestWheelOk = gestRoot?.title?.startsWith("§q§w§r") && gestRoot?.buttons?.length === 9 &&
+    worldsForm?.buttons?.length === 5 && worldsForm.buttons[4].includes("Back");
 
   globalThis.__shown = [];
   r4P.selectedSlotIndex = 3;
@@ -1749,7 +1750,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   for (let i = 0; i < 16; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const afterModeForms = globalThis.__shown.slice(1);
   const cAfter = CFG.getCfg(p5);
-  const caveBackOk = afterModeForms[1]?.buttons?.[2]?.includes("2D Pro") && afterModeForms[2]?.buttons?.[2]?.includes("2.5D");
+  const caveBackOk = afterModeForms[1]?.buttons?.[2]?.includes("Rei 2D") && afterModeForms[2]?.buttons?.[2]?.includes("2.5D");
   const cornerCycle = [4, 5, 6, 7].map((idx) => afterModeForms[idx]?.buttons?.[5]?.split("Corner: ")[1]);
   const viewToggleOk = caveBackOk && cAfter.minimap === true && cAfter.mapView === 1 && cAfter.mapProjection === 1 && cAfter.mapZoom === 2;
   const cornerOk = cAfter.mapCorner === 0 && cornerCycle.join(",") === "TR,BR,BL,TL";

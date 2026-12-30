@@ -35,10 +35,10 @@ BLANK_ROW_LIFT = 5.25
 BAR_SCALE = 0.58
 BAR_LINE_PADDING = 1
 BAR_LINE_H = (10 + BAR_LINE_PADDING) * BAR_SCALE
-BAR_HALF_W = round(91 * BAR_SCALE, 2)  # half of the 20-cell Idiot Meter, whose cells are 9.1 font px each
+BAR_HALF_W = round(91 * BAR_SCALE, 2)  # half of the widest line of the readout
 # TR and map-off readout: right of the hotbar.
 BAR_BOTTOM_RIGHT = (-24, -2)
-# Its backdrop: one fixed plate per line count. Four lines or more usually hold the meter, which needs the wide one.
+# Its backdrop: one fixed plate per line count. Four lines or more usually hold the diagnostics, which need the wide one.
 PLATE_ROWS = range(1, 9)
 PLATE_W, PLATE_W_METER = 88, 112
 PLATE_PAD = 3
@@ -68,7 +68,8 @@ SIZES = {
 #   shape:   §e§[0-2]     (0=circ, 1=hex, 2=sq backdrop & N/S hug)
 #   bezel:   §b§[0-8]     (shape*3 + frameStyle; omitted when style 3 = Borderless; Huge uses 0..2)
 #   plate:   §h§[1-8]     (line count of the bottom-right readout, sizes its backdrop; banners use §h§[a-e])
-#   hudBtn:  §d§1         (floating top-bar Slot-9 quick-wheel button; hidden on the Huge Map)
+#   buttons: §d§1 main by slot 9 · §d§2-3 main, §d§4-5 map, §d§6-7 third button, each by a pair of keys
+#            §d§c compass drawn on the map button · §d§d mount, §d§e zoo: the sign of the third button
 ARROW_CODES = "0123456789abcdef"
 SHAPES = ((0, "circ"), (1, "hex"), (2, "sq"))
 FRAME_STYLES = ((0, "white"), (1, "brass"), (2, "cyan"))
@@ -443,6 +444,124 @@ def slot9_button(size, offset):
     }
 
 
+# Two hotbar keys for each button, as slot indices: hud.js shows the one that differs from the slot in the hand.
+# hud_buttons.js holds the same table and reads which button it was.
+PAIRS = {"main": ((2, "2"), (3, "3")), "map": ((4, "4"), (5, "5")), "extra": ((1, "6"), (6, "7"))}
+SUB, TITLE = "#hud_subtitle_text_string", "#hud_title_text_string"
+
+
+def has(prop: str, token: str):
+    return f"(not (({prop} - '{token}') = {prop}))"
+
+
+def visible_when(*conditions):
+    return [
+        {"binding_name": TITLE},
+        {"binding_name": SUB},
+        {"binding_type": "view", "source_property_name": f"({' and '.join(conditions)})", "target_property_name": "#visible"},
+    ]
+
+
+def pair_button(size, offset, slot: int, anchor_from="top_middle", anchor_to="top_middle"):
+    """slot9_button that presses another hotbar key first. Not proved in the game: no vanilla screen sends two keys from one press."""
+    b = slot9_button(size, offset)
+    b["anchor_from"], b["anchor_to"] = anchor_from, anchor_to
+    b["button_mappings"] = [
+        {"from_button_id": "button.menu_select", "to_button_id": f"button.slot_{slot + 1}", "mapping_type": "pressed"},
+        *b["button_mappings"],
+    ]
+    return b
+
+
+def plate_states(size, plate: str, signs=()):
+    """The three looks of a button: a bevel plate, and signs (texture, size, token that shows it or None, shown without it)."""
+    out = []
+    for state, tex, dy in (("def", plate, 0), ("hvr", plate, 0), ("prs", f"{plate}_pressed", 1)):
+        ctrls = []
+        for i, (texture, s, token, inverse) in enumerate(signs):
+            img = {
+                "type": "image", "texture": f"textures/ui/{texture}", "size": s, "layer": 1,
+                "anchor_from": "center", "anchor_to": "center", "offset": [0, dy],
+            }
+            if token:
+                img["bindings"] = (not_contains_binding if inverse else contains_binding)(SUB, token)
+            ctrls.append({f"sign_{i}": img})
+        out.append({state: {"type": "panel", "size": size, "layer": 1, "controls": [
+            {"plate": {"type": "image", "texture": f"textures/ui/{tex}", "size": size, "layer": 0}}, *ctrls]}})
+    return out
+
+
+# Android's own three buttons are 18 x 18, 19.4 apart, one unit below the edge: ours are the next to the right and to the left.
+TOP_SIZE, TOP_X, TOP_Y = [18, 18], 39, 1
+MAP_BTN = 26  # around the 22 px compass
+COMPASS, COMPASS_GAP = 22, 4
+
+
+def map_button_place(corner: str, size_px: int):
+    """Centre of the compass that stands beside the map, as anchor and offset of a control centred there."""
+    anchor, ox, oy, _ = CORNERS[corner]
+    beside = size_px + COMPASS_GAP + COMPASS / 2
+    x = ox + beside if "left" in anchor else ox - beside
+    y = oy + COMPASS / 2 if "top" in anchor else oy - size_px + COMPASS / 2
+    return anchor, [x, y]
+
+
+def add_buttons(d, ctrl):
+    def add(name, control):
+        d[name] = control
+        ctrl.append({f"{name}@hud.{name}": {}})
+
+    not_huge = f"(({TITLE} - 'qolmapHRh') = {TITLE})"
+    # The main button. Everything but size, offset, pictures and visibility is as proved on Android.
+    add("qol_hud_btn", {
+        **slot9_button(TOP_SIZE, [TOP_X, TOP_Y]),
+        "controls": plate_states(TOP_SIZE, "qol_btn_top", [("qol_sign_wheel", TOP_SIZE, None, False)]),
+        "bindings": visible_when(has(SUB, "\u00a7d\u00a71"), not_huge),
+    })
+    for slot, code in PAIRS["main"]:
+        add(f"qol_hud_btn_{code}", {
+            **pair_button(TOP_SIZE, [TOP_X, TOP_Y], slot),
+            "controls": plate_states(TOP_SIZE, "qol_btn_top", [("qol_sign_wheel", TOP_SIZE, None, False)]),
+            "bindings": visible_when(has(SUB, f"\u00a7d\u00a7{code}"), not_huge),
+        })
+    for slot, code in PAIRS["extra"]:
+        add(f"qol_extra_btn_{code}", {
+            **pair_button(TOP_SIZE, [-TOP_X, TOP_Y], slot),
+            "controls": plate_states(TOP_SIZE, "qol_btn_top", [
+                ("qol_sign_mount", TOP_SIZE, "\u00a7d\u00a7d", False), ("qol_sign_zoo", TOP_SIZE, "\u00a7d\u00a7e", False)]),
+            "bindings": visible_when(has(SUB, f"\u00a7d\u00a7{code}"), not_huge),
+        })
+    # The three looks are the same for all 24 places, so they are written once.
+    looks = plate_states([MAP_BTN, MAP_BTN], "qol_btn_ring", [("qol_sign_map", [MAP_BTN, MAP_BTN], "\u00a7d\u00a7c", True)])
+    for state in looks:
+        for k, v in state.items():
+            d[f"qol_map_btn_{k}"] = v
+    # The map button: a ring plate round the compass (drawn above it, open in the middle), or a map sign when the compass is off.
+    size = [MAP_BTN, MAP_BTN]
+    for c in CORNERS:
+        code_c = CORNERS[c][3]
+        for sz_code, (size_px, _) in SIZES.items():
+            anchor, (x, y) = map_button_place(c, size_px)
+            for slot, code in PAIRS["map"]:
+                add(f"qol_map_btn_{c}_{sz_code}_{code}", {
+                    **pair_button(size, [round(x, 2), round(y, 2)], slot, anchor, "center"),
+                    "controls": [{f"{k}@hud.qol_map_btn_{k}": {}} for k in ("def", "hvr", "prs")],
+                    "bindings": visible_when(has(SUB, f"\u00a7d\u00a7{code}"), has(TITLE, f"qolmap{code_c}{sz_code}")),
+                })
+    # Full Map open: its options, over the top-left corner of the frame, facing the close button.
+    for slot, code in PAIRS["map"]:
+        add(f"qol_fullmap_opt_btn_{code}", {
+            **pair_button([24, 24], [-114, 28], slot),
+            "controls": [
+                {state: {"type": "image", "texture": f"textures/ui/{tex}", "size": [24, 24], "layer": 1, "controls": [
+                    {"sign": {"type": "image", "texture": "textures/ui/menu/options", "size": [18, 18], "layer": 1,
+                              "anchor_from": "center", "anchor_to": "center"}}]}}
+                for state, tex in (("def", "qol_dock_btn"), ("hvr", "qol_dock_btn"), ("prs", "qol_tab_active"))
+            ],
+            "bindings": visible_when(has(SUB, f"\u00a7d\u00a7{code}"), has(TITLE, "qolmapHRh")),
+        })
+
+
 def close_state(state: str, texture: str, color):
     return {
         state: {
@@ -570,35 +689,7 @@ def build():
         }
         ctrl.append({f"{name}@hud.{name}": {}})
 
-    # Floating top-bar Pack Hub / Quick Wheel button. The Huge Map has its own close button.
-    hud_btn_marker = "\u00a7d\u00a71"
-    d["qol_hud_btn"] = {
-        **slot9_button([22, 22], [50, 4]),
-        "controls": [
-            {
-                state: {
-                    "type": "image",
-                    "texture": f"textures/ui/{texture}",
-                    "size": [22, 22],
-                    "layer": 1,
-                }
-            }
-            for state, texture in (("def", "qol_hud_btn"), ("hvr", "qol_hud_btn"), ("prs", "qol_hud_btn_pressed"))
-        ],
-        "bindings": [
-            {"binding_name": "#hud_title_text_string"},
-            {"binding_name": "#hud_subtitle_text_string"},
-            {
-                "binding_type": "view",
-                "source_property_name": (
-                    f"((not ((#hud_subtitle_text_string - '{hud_btn_marker}') = #hud_subtitle_text_string))"
-                    " and ((#hud_title_text_string - 'qolmapHRh') = #hud_title_text_string))"
-                ),
-                "target_property_name": "#visible",
-            },
-        ],
-    }
-    ctrl.append({"qol_hud_btn@hud.qol_hud_btn": {}})
+    add_buttons(d, ctrl)
 
     # Huge Map close button: x 102..126 from the center, over the frame's top-right corner and outside the map cells
     d["qol_fullmap_close_btn"] = {

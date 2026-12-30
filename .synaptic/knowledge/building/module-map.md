@@ -17,6 +17,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | main.js | starts every module, each on its own `try/catch`; one loop per tick; cleans up when a player leaves |
 | config.js | `DEFAULTS` of every setting (`profile` included), `resetCfg`, saved per player in `qol:cfg`. A changed default does not reach who already saved |
 | menu.js | Control Center of four tabs (Play, Map, Settings, World & Cheats) with a fixed dock; the main switches of spawns and events ask for a yes, `Map Engine`/`Map Zoom` slider, presets, `/qol:diag`, `MessageFormData` reset dialog |
+| forms.js | `showForm`: opens any menu, retries while the game is busy, and the newest menu wins |
 | gestures.js | look down + sneak = menu; look up + sneak = map page. Off by default since 2.66.0 |
 | util.js | `warnOnce`, `isPassThrough`, `prettyName`, place of death |
 | concepts.js | ideas shown under "Coming soon". When one is built, delete it here |
@@ -26,12 +27,14 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | File | What it does |
 |---|---|
 | hud.js | unified 13-panel HUD controller; dual-speed scheduler (2-tick live pos, 2-tick 0-read arrow+compass, bar-only `idiotDirty`, 30-tick keepalive, 0-read `engineLast` swap) and complete ping layers |
+| hud_buttons.js | the buttons of the HUD: which ones show and with what sign, reading a press (slot 9 alone, or a pair of keys), the proof of the pairs (`qol:hud_pairs`), press counts for the diagnosis, and the Pack Menu item |
 | map.js | surface sampling (one typeId read per block, engine search below glass), zoom stride, cache invalidation (20k/600t), shape masks, marker anchors, rim-clamped tracking and detector context |
 | map_work.js | per-player center-first plane sampler over flat arrays: shared tick and clock budget, shifts instead of re-reading, dirty columns, optional detail pass |
 | map_relief.js | pure height-field painter (`paintRelief`): clamped slopes, SE shadows, 5×5 median anchor, 1-row thin-ridge cap, capped oblique projection and material faces; also used by the preview |
 | map_engines.js | swappable surface engine registry (`2.5D Relief` + perfected `Rei 2D Satellite` with terrace hillshade, drop-off rims, bank water shadows and zero lifts) |
 | map_atlas.js | generated `U+E200..U+E2FF` tile table (`tileFor`, `WATER_TILES`, `FACES`, `RADAR`, `SONAR`) for `QoL_RP/font/glyph_E2.png` (made by `make_rei_atlas.py`) |
 | sonar.js | Terraria-style underground scanner (`wallTile` outlines and diagonal corners, progressive ore sweep, 7 Spelunker ore classes x 3 heights, chest/spawner/portal POIs, Metal Detector) |
+| cave_legend.js | the page that says what each colour underground means |
 | slice.js | Terraria-style true-color side cross-section while crouching (legacy `cell()` kept for `sidemap.js`) |
 | sidemap.js | full side map in a form |
 | mobs.js | side-map sprites (`drawMobs`) and true-color E2 radar archetypes / 2x2 boss & megafauna emblems (`drawMobIcons`) |
@@ -102,7 +105,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | pack_diag.js | pack-wide Android-first diagnostics (QR 1/2 & 2/2, Live HUD strip via `registerDiagHud`, Record Bug Clip, 2-page Screenshot Cards, Content Log JSON, PC-only copy modal, test spawn roll) |
 | growth.js | gives animals from before 2.37.0 their grown-up parts, so they breed |
 | ddui_probe.js | runtime `@minecraft/server-ui` capability probe (detects `2.0.0` vs DDUI `2.1–2.5+` `CustomForm`/`MessageBox`/`Observable*`/`image`/`multiButtonRow`) |
-| wheel.js | reusable 6-slot contextual radial wheel (`§q§w`) for Quick HUD Wheel and tamed animal / mount command wheels (`Stay`/`Follow`, `Call Here`, `Ability`, `Pin Map`, `Guide`); a slot that returns `"stay"` keeps the wheel open |
+| wheel.js | reusable contextual radial wheel (`§q§w`), six slots around and up to three in the centre for Quick HUD Wheel and tamed animal / mount command wheels (`Stay`/`Follow`, `Call Here`, `Ability`, `Pin Map`, `Guide`); a slot that returns `"stay"` keeps the wheel open |
 | zoo.js | the zoo dimension: Hub-first `64x64` tiling, sequential streaming, hover/preload, chests, exhibits (animals only near a player: `tend`), probe |
 | zoo_diag.js | structured JSON diagnostics for zoo load/build/probe runs, summary view, copyable JSON modal & chat dump |
 | zoo_land.js | the zoo's layout as a list of block fills: island, two-floor museum, grounds. After changing it, redraw the map on the features page: `python3 tools/zoo_map.py`, and look at it with `python3 tools/zoo_view.py OUTDIR` (`tools/zoo_common.py` reads the plan and block colours for both) |
