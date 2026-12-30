@@ -23,6 +23,51 @@ def clod():
         R = spin(a * 90) if a < 4 else np.array(((1, 0, 0), (0, 0, 1), (0, -1, 0.))) if a == 4 else np.array(((1, 0, 0), (0, 0, -1), (0, 1, 0.))); q = Quad(); q.o, q.eu, q.ev, q.n = R @ V(-s / 2, -s / 2, -s / 2), R @ V(s, 0, 0), R @ V(0, s, 0), R @ V(0, 0, -1); q.tex, q.bone, q.two, q.res, q.f, q.src = (r.uniform(.6, 1.3, (4, 4, 1)) * np.array((98, 64, 26.))).clip(0, 255).astype(np.uint8), "clod", True, 1, None, None; out.append(q)
     return out
 CLOD = clod()
+# ---- the summit (humbaba_summit.js): the star on the floor, the fires, the altars, in blocks; x and z are turned over, as in the drawing
+def rnd_(v): return math.floor(v + .5)
+def star(r): return [(rnd_(math.sin(i * .4 * math.pi) * r), rnd_(-math.cos(i * .4 * math.pi) * r)) for i in range(5)]
+def rays(i, r):
+    P = star(r); out = []
+    for k in (2, 3): (x0, z0), (x1, z1) = P[i], P[(i + k) % 5]; n = max(abs(x1 - x0), abs(z1 - z0)); out.append([(rnd_(x0 + (x1 - x0) * q / n), rnd_(z0 + (z1 - z0) * q / n)) for q in range(1, math.ceil(n / 2) + 1)])
+    return out
+def ground(f):
+    r = f["star"]; g = np.random.default_rng(5); G = np.array(((38, 34, 38), (52, 46, 42), (44, 40, 40), (60, 54, 44.)))[g.integers(0, 4, (61, 61))]; put = lambda x, z, c: G.__setitem__((x + 30, z + 30), c)
+    for a in range(0, 720): put(rnd_(math.sin(a / 2 * math.pi / 180) * r), rnd_(math.cos(a / 2 * math.pi / 180) * r), (62, 56, 66))
+    for i in range(5):
+        for w, n in zip(rays(i, r), f["lit"][i]):
+            for q, c in enumerate(w): put(*c, (205, 24, 10) if q < n else (78, 12, 14))
+    def floor(x, z):
+        x, z = -x * K + .5, -z * K + .5; X, Z = np.floor(x).astype(int), np.floor(z).astype(int); ok = (abs(X) < 30) & (abs(Z) < 30); c = G[np.clip(X, -30, 30) + 30, np.clip(Z, -30, 30) + 30]; e = ((x - X) < .06) | ((z - Z) < .06); n = np.mod(np.sin(np.floor(x * 8) * 12.9 + np.floor(z * 8) * 78.2) * 43758.5, 1); return c * np.where(e, .72, .86 + .28 * n)[..., None] * np.where(ok, 1, .5)[..., None]
+    return floor
+def cube(x0, y0, z0, x1, y1, z1, c, seed=1):
+    """a box in blocks, its corners given; c: its colour"""
+    g = np.random.default_rng(abs(seed)); A = np.array((-x1, y0, -z1)) / K; S_ = np.array((x1 - x0, y1 - y0, z1 - z0)) / K; out = []
+    for ax, side in ((0, 0), (0, 1), (1, 1), (2, 0), (2, 1)):
+        u, v = [(2, 1), (0, 2), (0, 1)][ax]; q = Quad(); o = A.copy(); o[ax] += S_[ax] * side; eu, ev, n = np.zeros(3), np.zeros(3), np.zeros(3); eu[u], ev[v], n[ax] = S_[u], S_[v], 1 if side else -1; t = g.uniform(.82, 1.12, (max(2, int(S_[v] * K * 8)), max(2, int(S_[u] * K * 8)), 1)) * np.array(c, float); q.o, q.eu, q.ev, q.n = o, eu, ev, n; q.tex, q.bone, q.two, q.res, q.f, q.src = t.clip(0, 255).astype(np.uint8), "s", True, 1, None, None; out.append(q)
+    return out
+ENT = Path(__file__).resolve().parents[3] / "QoL_BP" / "entities"
+BAR = {n: (lambda c: (c["minecraft:boss"]["name"], c["minecraft:health"]["max"]))(json.load(open(ENT / f"humbaba_phase{n}.json"))["minecraft:entity"]["components"]) for n in "1234"}
+def stone(f, i_):
+    r = f["star"]; P = star(r); out = []; W, B, C_ = (104, 84, 66), (54, 48, 58), (206, 196, 170); x, z = P[0]; mid = lambda a, b, y0, y1, c, w=.5, s=1: cube(a - w, y0, b - w, a + w, y1, b + w, c, s)
+    out += mid(x, z, 0, 13, W); [out.extend(mid(x + a, z + b, 0, .5, B, .5, 3 + a + 3 * b)) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
+    far = f["ph"] == "0" or f["act"] == "break_free"          # later they would only stand in the picture
+    if r > 8 and far:
+        for s in (-1, 1):
+            for y, a in enumerate((4, 4, 4, 4, 4, 4, 3, 3, 3, 2)): out += mid(x + s * a, z - 2, y, y + 1, (120, 92, 40) if y == 6 else C_ if y > 7 else B, .5, y)
+    for i in range(1, 5):
+        x, z = P[i]; out += [q for a in (-.3, .3) for q in cube(x + a - .13, 0, z - .5, x + a + .13, .25, z + .5, (92, 66, 38), i)]
+        if f["fires"][i]:
+            g = np.random.default_rng(i_ // 2 * 7 + i)
+            for _ in range(9): a, b, h, w = *g.uniform(-.28, .28, 2), g.uniform(.5, 1.5), g.uniform(.06, .17); out += cube(x + a - w, .2, z + b - w, x + a + w, h, z + b + w, ((255, 190, 60), (255, 120, 20), (255, 230, 140))[_ % 3], _)
+        if r <= 8 or not far: continue
+        k = (r + 3.4) / math.hypot(x, z); a, b = rnd_(x * k), rnd_(z * k); dx, dz = (-math.copysign(1, a), 0) if abs(a) > abs(b) else (0, -math.copysign(1, b)); out += mid(a, b, 0, 3, B, .5, i) + mid(a, b, 3, 4, C_, .5, i)
+        for s in (-1, 1): p, q = a + (s if dz else 0), b + (s if dx else 0); out += mid(p, q, 0, 1, B, .25, i) + mid(p, q, 1, 1.45, (90, 200, 205), .18, i)
+        cx, cz = a + dx * .55, b + dz * .55; e = lambda w, h, t, c: cube(cx - (w if dz else t), 1.5 - h, cz - (w if dx else t), cx + (w if dz else t), 1.5 + h, cz + (w if dx else t), c, i); out += e(.42, .42, .05, (150, 104, 56)) + e(.33, .33, .07, (96, 70, 44))
+        if f.get("gift") == i: out += e(.2, .2, .14, ((168, 30, 40), (40, 60, 150), (24, 24, 26), (226, 214, 180))[i - 1])
+    if f["bolt"] > .2 and f.get("at"):
+        g = np.random.default_rng(int(f["bolt"] * 100)); x, z = f["at"][0] - .5, f["at"][1] - .5; y = 0
+        while y < 40: a, b = x + g.uniform(-.7, .7), z + g.uniform(-.4, .4); out += cube(min(x, a) - .09, y, min(z, b) - .09, max(x, a) + .09, y + 1.6, max(z, b) + .09, (250, 250, 255), 1); x, z, y = a, b, y + 1.5
+    return out
 def body(b, m, t, coat, R, T, lean=0):
     if b not in C: C[b] = (load(b), {})
     (nn, bones, an, info, coats), qs = C[b]
@@ -53,11 +98,15 @@ def draw1(job):
         if n in ("legA", "legB", "armA", "armB") and not f["held"]: h_ = Sm[n]["head"]; e = math.sin(g) * .6 * (1 if n in ("legA", "armB") else -1); r = np.array(((1, 0, 0), (0, math.cos(e), -math.sin(e)), (0, math.sin(e), math.cos(e)))); t = h_ - r @ h_
         pm[n] = (Rm @ r, Rm @ t + tr(f["px"], f["py"], f["pz"]))
     more.append((Bm.quads, pm))
-    if abs(cam[0]) + abs(cam[1]) < 150: more.append((POST, {"post": (np.eye(3), tr(0, 0, 0))}))
+    if f.get("star"): more.append((stone(f, i), {"s": (np.eye(3), -mid)}))
+    elif abs(cam[0]) + abs(cam[1]) < 150: more.append((POST, {"post": (np.eye(3), tr(0, 0, 0))}))
     for j, (x, y, z) in enumerate(f.get("air") or ()): more.append((CLOD, {"clod": (spin(i * 40 + j * 70), tr(x, y, z))}))
-    def floor(x, z): return FL(x + mid[0], z + mid[2])
-    im = Image.fromarray(scene(q, w, yaw=cam[2], pitch=14, sc=cam[3], W=W_, H=H_, ss=1, at=(0, cam[4], 0), floor=floor, more=more)); d = ImageDraw.Draw(im); fo = ImageFont.truetype("DejaVuSans-Bold.ttf", 17)
-    d.text((10, 8), f"Body {SONG.get(ph, ph)}" if ph in "1234" else {"0": "The post", "dying": "The end", "erased": "The end"}.get(ph, "What is left"), fill=(255, 255, 255), font=fo); d.text((10, H_ - 28), f["act"].replace("_", " ") + ("  (out of breath)" if f["tired"] else "") + ("     you: slowed, poisoned" if f.get("slow") else ""), fill=(235, 220, 190), font=fo)
+    under = ground(f) if f.get("star") else FL
+    def floor(x, z): return under(x + mid[0], z + mid[2])
+    im = Image.fromarray(scene(q, w, yaw=cam[2], pitch=cam[5] if len(cam) > 5 else 14, fog=(170, 90) if f.get("star") else (58, 34), sc=cam[3], W=W_, H=H_, ss=1, at=(0, cam[4], 0), floor=floor, more=more)); d = ImageDraw.Draw(im); fo = ImageFont.truetype("DejaVuSans-Bold.ttf", 17)
+    d.text((10, 8), f"Body {SONG.get(ph, ph)}" if ph in "1234" else {"0": "The post and the four gifts" if f["act"] != "wake" else "The eye opens", "dying": "The end", "erased": "The end"}.get(ph, "What is left"), fill=(255, 255, 255), font=fo); d.text((10, H_ - 28), f["act"].replace("_", " ") + ("  (out of breath)" if f["tired"] else "") + ("     you: slowed, poisoned" if f.get("slow") else ""), fill=(235, 220, 190), font=fo)
+    if f.get("hp") is not None and ph in "1234":                                  # the bar over the screen, as minecraft:boss draws it
+        n, mx = BAR[ph]; d.text((W_ / 2 - d.textlength(n, font=fo) / 2, 34), n, fill=(255, 255, 255), font=fo); d.rectangle((W_ / 2 - 130, 58, W_ / 2 + 130, 64), fill=(60, 20, 60)); d.rectangle((W_ / 2 - 130, 58, W_ / 2 - 130 + 260 * max(0, min(1, f["hp"])), 64), fill=(214, 40, 190))
     if f["hit"]: d.rectangle((0, 0, W_ - 1, H_ - 1), outline=(210, 30, 30), width=9)
     if f["bolt"]: im = Image.blend(im, Image.new("RGB", im.size, (255, 255, 255)), f["bolt"])
     im.save(path)
@@ -81,10 +130,12 @@ def main():
             show = f["ph"] in "1234"; mx, mz = (-(f["x"] * .6 + f["px"] * .4) / K, -(f["z"] * .6 + f["pz"] * .4) / K) if show else (-f["x"] / K, -f["z"] / K); d = math.hypot(f["x"] - f["px"], f["z"] - f["pz"]); ang = math.degrees(math.atan2(-(f["px"] - f["x"]), f["pz"] - f["z"])) if show else f["yaw"]; sc = 3.4 if not show else max(1.8, min(2.75, 3.1 - d * .1)) * (1.22 if f["ph"] == "3" else 1)
             if ph0(f): sc, hy = 2.6, 66
             else: hy = 36 if show else 24
-            if cam is None: cam = [mx, mz, ang, sc, hy]
+            wide = f.get("star") and f["ph"] == "0" and f["act"] != "wake"; pi = 14
+            if wide: mx, mz, sc, hy, pi, ang = 0, 25, 1.62, 34, 27, 52 * SIGN
+            if cam is None: cam = [mx, mz, ang, sc, hy, pi]
             else:
-                da = (ang - cam[2] + 540) % 360 - 180; cam = [cam[0] + (mx - cam[0]) * 1.6 / FPS_, cam[1] + (mz - cam[1]) * 1.6 / FPS_, cam[2] + max(-3, min(3, da * .06)) * 10 / FPS_, cam[3] + (sc - cam[3]) * .8 / FPS_, cam[4] + (hy - cam[4]) * 1.2 / FPS_]
-            J.append((len(J), f, (cam[0], cam[1], 115 + SIGN * cam[2], cam[3], cam[4]), str(O / f"{len(J):05d}.png")))
+                da = (ang - cam[2] + 540) % 360 - 180; cam = [cam[0] + (mx - cam[0]) * 1.6 / FPS_, cam[1] + (mz - cam[1]) * 1.6 / FPS_, cam[2] + max(-3, min(3, da * .06)) * 10 / FPS_, cam[3] + (sc - cam[3]) * .8 / FPS_, cam[4] + (hy - cam[4]) * 1.2 / FPS_, cam[5] + (pi - cam[5]) * 1.2 / FPS_]
+            J.append((len(J), f, (cam[0], cam[1], 115 + SIGN * cam[2], cam[3], cam[4], cam[5]), str(O / f"{len(J):05d}.png")))
     print(len(J), "pictures", flush=True)
     with mp.get_context("fork").Pool(os.cpu_count()) as p: p.map(draw1, J, 8)
     subprocess.run(f"ffmpeg -y -loglevel error -framerate {FPS_} -i {O}/%05d.png -c:v libx264 -crf 25 -pix_fmt yuv420p -movflags +faststart {outp}", shell=True, check=True); print(outp)

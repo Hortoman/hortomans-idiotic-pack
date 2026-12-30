@@ -81,6 +81,23 @@
 - **At his back:** he spun after you for up to 44 s. Now blows for his back may repeat, whirl and drop need no facing, and after some 2.5 s glued to him he breaks out in a run and comes about. Hits taken there in a fight: 5 to 7 before, 7 to 12 now. It is still a good place, on purpose.
 - 68 of 68 test files, 12 of 12 seeded fights clean.
 
+## Eighth round: the summit, the court, the test kit (2026-12-30, 18:34), HELD
+
+**His order, tidied:** Humbaba stands on the tower from the start. Item frames make the lightning strike into the fires; the fires and Humbaba are the corners of a pentagram (4+1), and arena, pillar, fires and altars are designed for it. Check health bar and changes of body. Show him the spawn and every transformation. A cheat that gives all the gear to test bosses. The zoo's combat arena starts Humbaba with his whole summoning, and gets the vanilla bosses and the iron golem. He gives the signal for the release; the drops were the other chat's (T47).
+
+- **The summit** (`humbaba_summit.js`): five points 11 blocks from the middle. North his post between two horns of black stone; on the others a fire, and 3 blocks behind each an altar with an item frame at eye height, facing the middle. Star of red nether brick, 81 blocks; what burns is redstone block. The script lays it, so **towers that stand already get it**, and gifts given before still count.
+- **A gift:** any of the four into any frame. It hangs there for a second, the bolt goes into the fire before it, the gift is burnt out of the frame, and the fire runs along that point's two lines to their middles. The fourth closes the star up to the post; then the eye. Wrong things do not get into a frame. The altar's stone and the fire work as well as the frame: a phone hardly hits a frame. That is also the way out if the frame does nothing in the game.
+- **Afterwards:** you die or leave, all stays lit. He dies: lines and fires go out.
+- **From the start:** he is there as soon as somebody is within 96 blocks of the tower's middle, at any height (was 60, near the top only).
+- **Health bar:** name and bar for each of the four bodies, seen from 55 blocks; none while he hangs or dies. Each body starts full.
+- **The court** (`zoo_arena.js`): a small star without altars, four bolts by themselves, about 21 s until he fights. The others come when he is off his post. With an enemy team he leaves players alone; alone he goes for you. He leaves no hilt or eye there, and the court is put back. Blows on beasts count 2.5 times: a beast never steps aside.
+- **Guests:** iron golem, Wither, Warden, Elder Guardian, Ravager. **No Ender Dragon:** as far as I know she does not fight outside the End but flies off; say so if he asks. Nothing on the court can be broken while they are there.
+- **Boss kit** (`boss_gear.js`, World & Cheats and the Humbaba page): what he asked for, and as my additions sharpness sword, cursed chainsword, bow, shield, three totems, steak, milk, tantalum.
+- **Cheat "The whole summoning, here":** all of it on any flat ground, put back by "Take him away".
+- 70 of 70 test files; court 8 of 8 seeds.
+- **Only the game can say:** does the frame look the right way and take the gift (`facing_direction`), do the guests turn on each other (`goad`), does the bar show.
+- **Seen by the way:** who stands right under his belly in body 1 is hardly ever hit (0 hits in 45 s once). For the round about difficulty.
+
 ## State (2026-12-30, second round done): the whole fight is built and HELD
 
 **Where:** the branch `hold/humbaba-fight` holds the pack with the fight in it (up to date with 2.83.0). Tools, moves and notes are on main. **No new version before his word.** To release: merge that branch into main, then the release steps.

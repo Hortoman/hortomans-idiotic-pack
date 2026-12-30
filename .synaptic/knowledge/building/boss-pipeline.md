@@ -106,3 +106,12 @@ Blows stop turning 5 ticks before they land. Health: 40 to 55 s of a diamond swo
 - **Preview blends joint by joint.** Blending finished places tore the hand off the arm for a picture; the game does not.
 
 Related: [boss fights](boss-fights.md) · [from animals to a boss](boss-checks.md) · [motion](mob-motion.md) · [testing](testing.md)
+
+## The place, the summoning, the showdown (eighth round)
+
+- **The boss stands on the edge, not in the middle.** A post in the middle is in the way of every fight. `standing(dim, middle, opts)`: his ground is measured from the middle, `pole` is where he hangs, `posts` is what he walks round, `box` a court with corners.
+- **The script lays the place** as pure lists of cells (`humbaba_summit.js`) and writes down what stood there: the same star works in old worlds, in the zoo and as a cheat, and `undo` gives the ground back. Lines last, or the frames of the fires cut into them.
+- **A summoning is one function per gift** (`strike`), called by the player's hand or by the clock (`ceremony`). Then the cheat, the zoo and the video show exactly the real thing.
+- **Altars:** let the frame, the stone and the fire mean the same. Take the gift only when it has really left the hand.
+- **Against beasts:** `opts.foes` names whom he strikes (`prey` in boss_kit.js), players are then left alone; `opts.tags` marks every body. Beasts take `S.beasts` times the harm, or a golem under his belly wins.
+- **Looking at it:** `SUMMON=1 OUT=x.json sh tests/run_tests.sh boss_look.mjs`, then `replay.py`: star, altars, bolts and health bar are drawn.

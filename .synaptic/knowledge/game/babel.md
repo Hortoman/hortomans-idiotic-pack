@@ -19,7 +19,7 @@ His rule here: **concept, architecture and inspiration win; exact numbers do not
 - **Generation:** only the middle piece comes from the world (the game never makes the other eight, below). `babel.js` finds the 4 x 4 gold hidden at `MARK_Y`, loads the ground, clears what is above the pit, places nine pieces a second apart. The pieces hold air, so the pit is open at once. Then `easeColumn` slopes 15 blocks of land to the rim.
 - **The town (2.73.0):** `babel_town.js`, pure. `townPlan(site)` draws it from the site's place (lanes, canal, fields, then houses along lanes), `townElement` gives the commands of one element on the real ground; `townTick` in babel.js builds the nearest first and notes each in the site's `t`. A house is refused on water, on made blocks, and where the ground differs by more than 6. Sites with `h` (the ring of houses of 2.72.0) get no town until rebuilt. Look: `python3 tools/town_view.py OUTDIR`.
 - **Kept from before:** `rotate`, one filling per room; the record is now one world property per tower.
-- **For Humbaba (T11):** summit floor `ARENA_Y`, post at 0, 0 (nine logs), cold campfires at 5 blocks on each axis, some 15 blocks free all round.
+- **For Humbaba (T11, held):** `scripts/humbaba_summit.js` lays everything of his on the summit floor (`ARENA_Y`): pentagram of radius 11, post on its northern point, four fires, four altars. The generator only leaves the ground free, some 16 blocks round the middle; the stair comes out at -13, 13.
 - Gold frames and hidden cells hold about 400 gold blocks, the blue stage about 20000 lapis blocks. My choice; say so if it spoils mining.
 
 ## The whole tower from the world: the test still to run

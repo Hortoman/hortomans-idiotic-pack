@@ -29,13 +29,15 @@ export const later = (f, ticks, fn) => f.q.push({ at: f.clock + ticks, fn });
 export const health = (p) => { try { return p.getComponent("minecraft:health")?.currentValue ?? 0; } catch { return 0; } };
 export const fair = (p) => { try { const m = String(p.getGameMode?.() ?? "survival").toLowerCase(); return m !== "creative" && m !== "spectator" && health(p) > 0; } catch { return true; } };
 export const around = (f, r) => { try { return world.getAllPlayers().filter((p) => p.dimension.id === f.dim.id && Math.hypot(p.location.x - f.base.x, p.location.z - f.base.z) < r && Math.abs(p.location.y - f.base.y) < 26); } catch { return []; } };
+/** Whom he may strike: the players near him, or whoever f.foes() names (then he leaves the players alone: the zoo's court). */
+export const prey = (f, r) => f.foes ? f.foes().filter((e) => alive(e) && e.dimension.id === f.dim.id && Math.hypot(e.location.x - f.base.x, e.location.z - f.base.z) < r) : around(f, r);
 export const solid = (dim, p) => { try { const b = dim.getBlock({ x: Math.floor(p.x), y: Math.floor(p.y), z: Math.floor(p.z) }); return !!b && !b.isAir && !b.isLiquid; } catch { return true; } };
 /** From the drawing (x to one side, front is -z) into the world. */
 const place = (x, y, z, l, c, s) => [l.x - x * c + z * s, l.y + y, l.z - x * s - z * c];
 export const at = (f, x, y, z) => xyz(place(x, y, z, f.loc, Math.cos(f.yaw * Math.PI / 180), Math.sin(f.yaw * Math.PI / 180)));
 export const facing = (f, p) => Math.atan2(-(p.x - f.loc.x), p.z - f.loc.z) * 180 / Math.PI;
 export function white(f, out = 0.6) { for (const p of around(f, 40)) { try { p.camera.fade({ fadeColor: { red: 1, green: 1, blue: 1 }, fadeTime: { fadeInTime: 0, holdTime: 0.08, fadeOutTime: out } }); } catch {} } }
-export function push(f, r, k) { for (const p of around(f, 40)) { const dx = p.location.x - f.loc.x, dz = p.location.z - f.loc.z, d = Math.hypot(dx, dz) || 1; if (d < r) try { p.applyKnockback({ x: dx / d * k, z: dz / d * k }, 0.35); } catch {} } }
+export function push(f, r, k) { for (const p of prey(f, 40)) { const dx = p.location.x - f.loc.x, dz = p.location.z - f.loc.z, d = Math.hypot(dx, dz) || 1; if (d < r) try { p.applyKnockback({ x: dx / d * k, z: dz / d * k }, 0.35); } catch {} } }
 /** Lightning for the eye only: it hurts nobody, burns nothing, and is gone. Whoever stands near is covered first; what must lie there afterwards is laid down later than `CLEAR` ticks. */
 export const CLEAR = 12;
 export function bolt(f, p) {
@@ -51,7 +53,10 @@ export function sharp(item) {
 }
 const held = (p) => { try { return p.getComponent("minecraft:equippable")?.getEquipment("Mainhand"); } catch { return undefined; } };
 const eye = (p) => { const h = p.getHeadLocation(); return [h.x, h.y, h.z]; }, look = (p) => { const v = p.getViewDirection(); return [v.x, v.y, v.z]; };
-const hitBox = (p) => { const l = p.location, h = p.isSneaking ? 1.3 : 1.65; return [[l.x, l.y + 0.2, l.z], [l.x, l.y + h, l.z]]; };
+const isPlayer = (p) => p.typeId === "minecraft:player";
+/** Beasts are of every size: how far from its middle one still touches it. */
+const girth = (p) => { if (isPlayer(p)) return 0.34; try { return Math.max(0.34, Math.min(2.2, p.getAABB().extent.x)); } catch { return 0.7; } };
+const hitBox = (p) => { if (!isPlayer(p)) { const l = p.location; let h = 1.8; try { h = Math.max(0.8, p.getHeadLocation().y - l.y); } catch {} return [[l.x, l.y + 0.2, l.z], [l.x, l.y + h, l.z]]; } const l = p.location, h = p.isSneaking ? 1.3 : 1.65; return [[l.x, l.y + 0.2, l.z], [l.x, l.y + h, l.z]]; };
 
 export function bossKit(S) {
   const { bodies: BODIES, joints: N, limb: LIMB, flesh: FLESH, moves: MOVES, temper: TEMPER } = S, on = S.on ?? {}, HAND = S.hand ?? 4, fights = new Map();
@@ -76,9 +81,10 @@ export function bossKit(S) {
     if (out > f.reach && out > Math.hypot(f.loc.x - b.x, f.loc.z - b.z)) {          // the edge of his ground: along it, never dead against it
       const x = f.loc.x - b.x, z = f.loc.z - b.z, d = Math.hypot(x, z) || 1, k = (vx * x + vz * z) / (d * d); vx -= x * (k + 0.004 / d); vz -= z * (k + 0.004 / d); if (Math.hypot(vx, vz) < 0.02) vx = vz = 0;
     }
-    if (f.post) {                                                                  // something stands in the middle of his ground: he goes round it, not into it
-      const x = f.loc.x - b.x, z = f.loc.z - b.z, d = Math.hypot(x, z) || 1, n = Math.hypot(x + vx, z + vz);
-      if (n < f.post && n < d) { const k = (vx * x + vz * z) / (d * d), tx = vx - x * k, tz = vz - z * k, t = Math.hypot(tx, tz), go = Math.hypot(vx, vz); if (t > 0.01) { vx = tx / t * go; vz = tz / t * go; } else { vx = -z / d * go; vz = x / d * go; } }
+    if (f.box) { const x = f.loc.x + vx - b.x, z = f.loc.z + vz - b.z; if (Math.abs(x) > f.box.x && x * vx > 0) vx = 0; if (Math.abs(z) > f.box.z && z * vz > 0) vz = 0; }          // a court has corners
+    for (const o of f.posts) {                                                     // something stands on his ground: he goes round it, not into it
+      const x = f.loc.x - o.x, z = f.loc.z - o.z, d = Math.hypot(x, z) || 1, n = Math.hypot(x + vx, z + vz);
+      if (n < o.r && n < d) { const k = (vx * x + vz * z) / (d * d), tx = vx - x * k, tz = vz - z * k, t = Math.hypot(tx, tz), go = Math.hypot(vx, vz); if (t > 0.01) { vx = tx / t * go; vz = tz / t * go; } else { vx = -z / d * go; vz = x / d * go; } }
     }
     return [vx, vz];
   }
@@ -105,12 +111,13 @@ export function bossKit(S) {
   function body(f, ph, name, loc = f.loc) {
     const old = f.e; f.ph = ph; f.loc = { ...loc };
     f.e = f.dim.spawnEntity(BODIES[ph].id, loc); try { f.e.teleport(loc, { rotation: { x: 0, y: f.yaw } }); } catch {}
+    for (const t of f.tags ?? []) try { f.e.addTag(t); } catch {}
     if (old && alive(old)) { try { old.remove(); } catch {} }
     f.carried = f.carried ?? false; f.coat = f.paced = f.leaned = undefined; f.rate = 1; f.stuck = 0; f.want = 0; f.from = undefined; setAct(f, name); return f.e;
   }
   const extra = (f, kind, name, loc, ticks) => { try { const e = f.dim.spawnEntity(BODIES[kind].id, loc); e.teleport(loc, { rotation: { x: 0, y: f.yaw } }); set(e, "qol:act", BODIES[kind].acts[name].i); f.more.push({ e, until: f.clock + ticks }); return e; } catch (x) { warnOnce("boss-extra", x); } };
   function start(dim, base, opts = {}) {
-    const f = { dim, base, id: opts.id, yaw: opts.yaw ?? 0, loc: { ...base }, clock: 0, q: [], more: [], mem: {}, stage: opts.stage ?? "wait", reach: opts.reach ?? S.reach, post: opts.post, parts: {}, alone: 0, song: undefined, hurtBy: new Map(), back: 0, away: 0, shots: 0 };
+    const f = { dim, base, id: opts.id, yaw: opts.yaw ?? 0, loc: { ...base }, clock: 0, q: [], more: [], mem: {}, stage: opts.stage ?? "wait", reach: opts.reach ?? S.reach, posts: opts.posts ?? (opts.post ? [{ x: base.x, z: base.z, r: opts.post }] : []), box: opts.box, foes: opts.foes, tags: opts.tags, parts: {}, alone: 0, song: undefined, hurtBy: new Map(), back: 0, away: 0, shots: 0 };
     fights.set(opts.id ?? `here${dim.id}`, f); return f;
   }
   function drop(f) { for (const m of f.more) if (alive(m.e)) try { m.e.remove(); } catch {} if (alive(f.e)) try { f.e.remove(); } catch {} freeHeld(f); for (const [k, v] of fights) if (v === f) fights.delete(k); }
@@ -144,7 +151,7 @@ export function bossKit(S) {
     return { d, a, behind: Math.abs(a) > 115 && f.back > 22, up: l.y - f.loc.y, away: f.away > 60 || f.shots >= 3 };
   }
   function pickTarget(f) {
-    const all = around(f, 44).filter(fair); if (!all.length) return undefined;
+    const all = prey(f, 44).filter(fair); if (!all.length) return undefined;
     if (f.target && f.clock < f.until) { const p = all.find((q) => q.id === f.target); if (p) return p; }
     const score = (p) => (f.hurtBy.get(p.id) ?? 0) * 0.4 - Math.hypot(p.location.x - f.loc.x, p.location.z - f.loc.z) + rnd(0, 5), best = all.sort((a, b) => score(b) - score(a))[0];
     f.target = best.id; f.until = f.clock + rnd(160, 320); f.hurtBy.clear(); return best;
@@ -258,14 +265,15 @@ export function bossKit(S) {
     if (m?.far && !f.landed && p && f.mem.breath > 0) { const d = see(f, p); if (d.away && d.d > 9) { freeHeld(f); rest(f); f.wait = 5; return; } }          // fell short of a shooter: up and after him, no pause for thought
     freeHeld(f); rest(f, m?.stop ? 6 : (m?.heavy && !f.landed ? 16 : 0) + (f.landed ? 0 : 5));
   }
+  /** Beasts (f.foes) take more: they have the health of ten players and never step aside, so they stand under his belly where few blows reach. */
   function harm(f, p, n, dir, up = 0.25, force = 0.5) {
-    try { if (p.applyDamage(n * S.harm * (f.weakArm ? 0.75 : 1), { cause: "entityAttack", damagingEntity: f.e }) === false) return false; } catch (e) { warnOnce("boss-harm", e); return false; }
+    try { if (p.applyDamage(n * S.harm * (f.weakArm ? 0.75 : 1) * (isPlayer(p) ? 1 : S.beasts ?? 2.5), { cause: "entityAttack", damagingEntity: f.e }) === false) return false; } catch (e) { warnOnce("boss-harm", e); return false; }
     if (dir) { const d = Math.hypot(dir.x, dir.z) || 1; try { p.applyKnockback({ x: dir.x / d * force, z: dir.z / d * force }, up); } catch {} }
     on.bit?.(f, p); return true;
   }
   /** Does this limb, on its way from the last tick to this one, meet the body of this player? */
   function touch(p, limb, now, was) {
-    const [a, b] = hitBox(p); for (const [j, k, r] of LIMB[limb]) for (let s = 0; s <= 3; s++) if (nearest(mix(was[j], now[j], s / 3), mix(was[k], now[k], s / 3), a, b).d < r + 0.34) return true;
+    const [a, b] = hitBox(p); for (const [j, k, r] of LIMB[limb]) for (let s = 0; s <= 3; s++) if (nearest(mix(was[j], now[j], s / 3), mix(was[k], now[k], s / 3), a, b).d < r + girth(p)) return true;
     return false;
   }
   /** Something he throws: from q ([x, y, z]) with speed v (blocks a tick), falling by o.fall. o: size, trail(q) every tick, meets(p, q) once for each player of o.met, lands(q) on a block. */
@@ -274,7 +282,7 @@ export function bossKit(S) {
     if (!f.air?.length) return; const left = [];
     for (const g of f.air) {
       const was = g.q, o = g.o; g.v[1] -= o.fall; g.q = [was[0] + g.v[0], was[1] + g.v[1], was[2] + g.v[2]]; let gone = ++g.t > 80;
-      for (const p of around(f, 60)) { if (gone || o.met.has(p.id) || !fair(p)) continue; const l = p.location; for (const k of [0.33, 0.67, 1]) { const x = was[0] + g.v[0] * k, y = was[1] + g.v[1] * k, z = was[2] + g.v[2] * k; if (Math.hypot(x - l.x, z - l.z) < o.size && y > l.y - 0.3 && y < l.y + 2.1) { o.met.add(p.id); try { o.meets(p, [x, y, z]); } catch (e) { warnOnce("boss-toss", e); } gone = true; break; } } }
+      for (const p of prey(f, 60)) { if (gone || o.met.has(p.id) || !fair(p)) continue; const l = p.location; for (const k of [0.33, 0.67, 1]) { const x = was[0] + g.v[0] * k, y = was[1] + g.v[1] * k, z = was[2] + g.v[2] * k; if (Math.hypot(x - l.x, z - l.z) < o.size && y > l.y - 0.3 && y < l.y + 2.1) { o.met.add(p.id); try { o.meets(p, [x, y, z]); } catch (e) { warnOnce("boss-toss", e); } gone = true; break; } } }
       if (!gone && solid(f.dim, xyz(g.q))) { gone = true; o.lands?.(was); } if (!gone) { o.trail?.(g.q); left.push(g); }
     }
     f.air = left;
@@ -289,7 +297,7 @@ export function bossKit(S) {
   /** The limb itself, swept from the last tick to this one, against each player's body. What does not touch does not hurt. */
   function bite(f, [, , limb, power], i) {
     const now = pose(f), was = pose(f, Math.max(0, f.t - 1), f.before ?? f.loc, f.yawBefore ?? f.yaw); if (!now) return;
-    for (const p of around(f, 40)) {
+    for (const p of prey(f, 40)) {
       if (!fair(p) || f.hits.has(`${i}:${p.id}`) || p.id === f.held?.p.id) continue;
       if (!touch(p, limb, now, was)) continue;
       const e = LIMB[limb][LIMB[limb].length - 1][1], dir = { x: now[e][0] - was[e][0], z: now[e][2] - was[e][2] };
@@ -302,7 +310,7 @@ export function bossKit(S) {
   }
   function slam(f, q, r, power) {
     q.y = f.loc.y + 0.1; on.slam?.(f, q, r);
-    for (const p of around(f, 40)) { const l = p.location, d = Math.hypot(l.x - q.x, l.z - q.z); if (d < r && l.y - q.y < 0.7 && fair(p) && ![...f.hits].some((h) => h.endsWith(p.id))) { if (harm(f, p, power * (1 - d / r * 0.5), { x: l.x - q.x, z: l.z - q.z }, 0.4, 0.45)) f.landed = true; } }
+    for (const p of prey(f, 40)) { const l = p.location, d = Math.hypot(l.x - q.x, l.z - q.z); if (d < r && l.y - q.y < 0.7 && fair(p) && ![...f.hits].some((h) => h.endsWith(p.id))) { if (harm(f, p, power * (1 - d / r * 0.5), { x: l.x - q.x, z: l.z - q.z }, 0.4, 0.45)) f.landed = true; } }
   }
   // ---- caught
   function holdOn(f, a) {

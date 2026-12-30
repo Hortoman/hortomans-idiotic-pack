@@ -144,12 +144,12 @@ def shadow(quads, bones, size=60, step=1.0):
                 p = o + a * u + b * v; i, j = int((p[0] + size) / step), int((p[2] + size) / step)
                 if 0 <= i < n and 0 <= j < n: g[i, j] = max(g[i, j], 1.0 - min(.75, max(0, p[1]) / 60))
     return gaussian_filter(g, 1.6 / step)
-def scene(quads, bones, yaw=142, pitch=8, sc=6, W=600, H=560, at=(0, 24, 0), floor=None, ss=2, sky=(92, 88, 90), more=()):
+def scene(quads, bones, yaw=142, pitch=8, sc=6, W=600, H=560, at=(0, 24, 0), floor=None, ss=2, sky=(92, 88, 90), more=(), fog=(58, 34)):
     """one picture. at: what the camera looks at; floor: f(x, z) -> colours of the ground, or None"""
     w, h, k = W * ss, H * ss, sc * ss; cam = look(yaw, pitch); im = np.empty((h, w, 3), np.float32); im[:] = sky; zb = np.full((h, w), -1e9, np.float32); c = cam @ np.array(at, float); cx, cy = w / 2 - c[0] * k, h / 2 + c[1] * k
     if floor is not None and pitch > 0:
         X, Y = np.meshgrid((np.arange(w) + .5 - cx) / k, -(np.arange(h) + .5 - cy) / k); inv = cam.T; d = inv @ np.array((0, 0, 1.)); p0 = X[..., None] * inv[:, 0] + Y[..., None] * inv[:, 1]; t = -p0[..., 1] / d[1]; G = p0 + t[..., None] * d; r = np.hypot(G[..., 0], G[..., 2]); col = floor(G[..., 0], G[..., 2]); sh = shadow(quads, bones); n = len(sh); i, j = np.clip((G[..., 0] + 60).astype(int), 0, n - 1), np.clip((G[..., 2] + 60).astype(int), 0, n - 1)
-        col = col * (1 - .6 * sh[i, j])[..., None]; f = np.clip((r - 58) / 34, 0, 1)[..., None]; im[:] = col * (1 - f) + im * f; zb[:] = t * k - .5
+        col = col * (1 - .6 * sh[i, j])[..., None]; f = np.clip((r - fog[0]) / fog[1], 0, 1)[..., None]; im[:] = col * (1 - f) + im * f; zb[:] = t * k - .5
     draw(im, zb, quads, bones, cam, cx, cy, k)
     for qs, bs in more: draw(im, zb, qs, bs, cam, cx, cy, k)
     im = im.reshape(H, ss, W, ss, 3).mean((1, 3)); return np.clip(im, 0, 255).astype(np.uint8)
