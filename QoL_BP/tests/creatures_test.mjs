@@ -26,6 +26,9 @@ if (root) {
     }
   }
   ok(!barren.length, "breeding is written the way each file's format wants" + (barren.length ? ": " + barren : ""));
+  // The game refuses a whole number whose range does not grow, and then drops every property of that animal.
+  const flat = fs.readdirSync(`${BPd}/entities`).filter((f) => Object.values(J(`${BPd}/entities/${f}`)["minecraft:entity"].description.properties ?? {}).some((v) => v.range && !(v.range[1] > v.range[0])));
+  ok(!flat.length, "every property has a range that grows " + flat.join(", "));
   const locked = fs.readdirSync(`${BPd}/recipes`).filter((f) => { const file = J(`${BPd}/recipes/${f}`), r = Object.values(file).find((v) => typeof v === "object"); return file.format_version.split(".").map(Number)[1] >= 20 && r.unlock?.context !== "AlwaysUnlocked"; });
   ok(!locked.length, "every recipe from 1.20 on is unlocked with an object, not a list" + (locked.length ? ": " + locked : ""));
   for (const n of ["alien_gun", "alien_dome", "alien_cat", "tree_lurker", "devils_horse", "idiot", "laser_red", "laser_green", "laser_blue"]) {
