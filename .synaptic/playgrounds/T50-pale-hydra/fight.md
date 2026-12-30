@@ -57,6 +57,16 @@
 
 **The tongue** (his answer, 2026-12-30): goes limp when the **neck** splits; the four-way mouth still has two living tongues.
 
+## The last coat (2026-12-31)
+
+- **His words, tidied:** do a final optimisation and repaint to improve the look, "but I think it's almost perfect". I take the changes of phase as accepted with that (my reading; told him).
+- `python3 tools/hydra/final.py` is **the hydra to export**: [waiting](../../../tools/hydra/pictures/final_1.jpg), [side](../../../tools/hydra/pictures/final_2.jpg), [head and neck](../../../tools/hydra/pictures/final_3.jpg), [back](../../../tools/hydra/pictures/final_4.jpg), [open](../../../tools/hydra/pictures/final_5.jpg), [the hollow](../../../tools/hydra/pictures/final_6.jpg), [the twins](../../../tools/hydra/pictures/final_7.jpg), [a twin from behind](../../../tools/hydra/pictures/final_8.jpg); [the sheet](../../../tools/hydra/sheet.png).
+- **One body for all phases:** 2,478 faces, laces included (hidden once it opens). Faces nobody ever sees, in five stances from all sides, are gone (`prune`).
+- **One sheet, 2048 x 1024, 95 % full** (`pack`), about 8 MB in memory. It replaces the hope for one of 1024: that would have cost half the detail. Pictures are drawn from the packed sheet, so they show what the game would get.
+- **Paint:** raw holes with rust and blood running down round every stake, shade where parts meet (`shade`), grain and veins follow the neck, neck paler, pores, one glaze over head and body (`grade`).
+- **Mended:** neck teeth came out through the hide; and a hairline crack where the ten-sided neck met the fourteen-sided body showed the inside. `python3 tools/hydra/poke.py` looks for both: nothing left waiting or lying down, a few dots in the squeeze and the strike.
+- **Next:** bones (at most 135), game files, read back and drawn again, then the moves and changes as game animations.
+
 ## The changes of phase, drawn as stills (2026-12-31)
 
 - **His answers:** teeth **A, the grinders**. The twins turn on each other because **you bait them**: each bite that hits the other instead of you makes them angrier, so good dodging ends it sooner. **They eat each other**: "a double accidental head in the woodchipper, or an ouroboros disaster", both sink into muck. The transformations: "show them so I can decide".
@@ -173,7 +183,7 @@ Only as game animations, never as film. Order as in his fight above.
 
 ## Asked and still to ask
 
-Waiting: his word on the changes of phase, seen as stills. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
+Nothing waits for him now. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
 
 ## Stations
 

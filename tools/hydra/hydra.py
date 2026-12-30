@@ -106,7 +106,7 @@ class Hydra(U.Unborn):
             for sd in (1, -1):
                 x = 8.4 + 1.2 * (i % 2); p, u, t = top(a + 2 * sd, x); lean = np.array((-.34 * (1 if i % 2 else -.4), 0, 0)) + t * g.uniform(-.28, .28); d = u + lean; d /= np.linalg.norm(d); hg = g.uniform(13, 18.5); s.keyed = a; s.limb_(np.array([p - d * 3, p + d * hg]), [2.3, 1.8], 4, iron, sd, 2.6, "stake"); s.limb_(np.array([p + d * (hg - .5), p + d * (hg + 1.9)]), [3.7, 3.3], 4, iron, sd, 2.6, "stake"); e = p + d * (hg + 1.9); xx = np.cross(d, (0, 0, 1.)); xx /= np.linalg.norm(xx); zz = np.cross(d, xx); q = np.array([e + (xx + zz) * 2.3, e + (xx - zz) * 2.3, e - (xx + zz) * 2.3, e + (zz - xx) * 2.3]) * (sd, 1, 1); s.quad(q, [d * (sd, 1, 1)] * 4, iron, "stake", sd, 2.6, .05); prev[i, sd] = (p + d * 4.5) * (sd, 1, 1)
         s.keyed = None
-        if not s.split:
+        if not s.split or getattr(s, "laced", False):
             for i in range(len(A_)):
                 for A1, B1 in ((prev[i, 1], prev[i, -1]),) + (((prev[i, 1], prev[i+1, -1]),) if i < len(A_) - 1 else ()): n = len(s.q); s.limb_(np.array([A1, B1]), [.8, .8], 3, rope, 1, 2.6, "lace"); [setattr(q, "side", 0) for q in s.q[n:]]
         s.nst = len(s.q) - n0

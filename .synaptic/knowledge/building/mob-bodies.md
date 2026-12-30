@@ -72,3 +72,5 @@ Learned on the pale hydra's head, 2026-12-30, drawn only ([`light.py`](../../../
 - Where many rows meet few, the odd corner lies **on** the longer edge.
 - What stands off the body needs a wall back to it; look from the front and from above.
 - Look at sculpt and bake side by side from eight angles, and measure with `faults`, **before** he sees it.
+
+- **Two tubes with different numbers of sides never meet exactly:** the crack shows the inside. Let one reach some units into the other. To find cracks and clipping, paint the inside loud and count its dots from all sides (`tools/hydra/poke.py`; hydra, 2026-12-31).
