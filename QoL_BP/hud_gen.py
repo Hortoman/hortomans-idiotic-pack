@@ -63,6 +63,7 @@ SIZES = {
 #   banners: §[fghijmnpqstw]§[a-e]
 #   flash:   §u§[a-e]
 #   baal:    §v§[a-e]
+#   hands:   §k§[0-9a-f]§r§o§[0-9a-f]  (idle hands, number of the picture) · face after a fall: §k§k§[a-d]
 #   arrow:   §a§[0-9a-f]  (16-dir red center arrow) · crosshair: §a§g (crisp 28x28 reticle)
 #   compass: §c§[0-9a-f]  (16-frame animated pixel-art pocket compass beside minimap)
 #   shape:   §e§[0-2]     (0=circ, 1=hex, 2=sq backdrop & N/S hug)
@@ -663,6 +664,20 @@ def build():
             "bindings": contains_binding("#hud_subtitle_text_string", tok),
         }
         ctrl.append({f"{name}@hud.{name}": {}})
+
+    # Idle hands and the face after a fall (T48, scripts/overlays.js, tools/overlay). As wide as the screen and standing on its lower edge: on a long phone the top is cut, never the sleeves
+    film = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "overlay", "frames.json")))["clips"]; hands = []; pct = lambda v: f"{round(v * 100, 3):g}%"
+    for name, c in film.items():
+        x, y, w, h = c["box"]
+        for uv in c["at"]:
+            i = len(hands); hands.append({f"hand_{i:03d}": {"type": "image", "texture": f"textures/ui/qol_idle_{name}", "uv": uv, "uv_size": c["size"], "bilinear": True, "size": [pct(w), pct(h)], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [pct(x), pct(y)],
+                "bindings": contains_binding("#hud_subtitle_text_string", f"\u00a7k\u00a7{ARROW_CODES[i >> 4]}\u00a7r\u00a7o\u00a7{ARROW_CODES[i & 15]}")}})
+    d["qol_idle_hands"] = {"type": "panel", "size": ["100%", "56.25%x"], "anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "layer": 1, "controls": hands}
+    ctrl.append({"qol_idle_hands@hud.qol_idle_hands": {}})
+    for k, a in enumerate((1.0, 0.75, 0.5, 0.25)):
+        d[f"qol_saved_{k}"] = {"type": "panel", "size": ["100%", "100%"], "layer": 64, "bindings": contains_binding("#hud_subtitle_text_string", f"\u00a7k\u00a7k\u00a7{'abcd'[k]}"), "controls": [
+            {"dark": {"type": "image", "texture": "textures/ui/qol_flash", "color": [0, 0, 0], "size": ["100%", "100%"], "alpha": a, "layer": 0}}, {"face": {"type": "image", "texture": "textures/ui/qol_saved", "size": ["100%", "100%"], "keep_ratio": True, "bilinear": True, "alpha": a, "layer": 1}}]}
+        ctrl.append({f"qol_saved_{k}@hud.qol_saved_{k}": {}})
 
     add_buttons(d, ctrl)
 

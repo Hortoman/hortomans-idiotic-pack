@@ -389,7 +389,7 @@ export function bossKit(S) {
       if (f.mode !== "think" || f.act !== "idle") { freeHeld(f); f.mode = "think"; f.move = undefined; f.tired = false; f.landed = true; setAct(f, "idle"); }
       f.wait = 14; f.vx = f.vz = undefined; f.runs = f.prowl = f.pivot = false; f.spin = 0; f.t++; try { f.yaw = f.e.getRotation().y; } catch {} flying(f); return;
     }
-    if (f.stage !== "fight") { if (on.stage?.(f, a)) return; if (f.stage === "change") { drive(f, 0, 0); for (const e of a.ev ?? []) if (e[0] === f.t) on.event?.(f, e[1], e[2]); } f.t++; return; }
+    if (f.stage !== "fight") { if (on.stage?.(f, a)) return; if (f.stage === "change" || f.stage === "dying") { drive(f, 0, 0); for (const e of a.ev ?? []) if (e[0] === f.t) on.event?.(f, e[1], e[2]); } f.t++; return; }
     const p = pickTarget(f);
     if (!p) { if (++f.alone > 100) on.lost?.(f); } else f.alone = 0;
     let spent = false; try { spent = f.e.getProperty("qol:beaten") === true; } catch {}

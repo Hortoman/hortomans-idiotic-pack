@@ -4,7 +4,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
-| T48 | [ ] | `(him)` Idle overlay (drink, smoke) and the face after a fall that should have killed: plan and preview sent, **nothing is built or pushed before his green light** | [tasks](../playgrounds/T48-overlays/tasks.md) | P4 | — | 2026-12-30 |
+| T48 | [ ] | `(him)` Idle hands (drink, smoke) and the face after a survived fall: built, 2.89.0; waits for his test (T3.111) | [tasks](../playgrounds/T48-overlays/tasks.md) | P4 | — | 2026-12-30 |
 | T47 | [ ] | `(him)` The sword with the eye, three stages, then Humbaba's Cursed Chainsword: built, 2.88.0; waits for his test (T3.110) | [chainsword](../knowledge/game/chainsword.md#the-eye-in-the-sword-t47) | him, 2026-12-30 | [fight](../playgrounds/T11-humbaba/fight.md) | 2026-12-30 |
 | T46 | [ ] | `(him)` Assault rifle with its cat, better shooting, new models in the hand, all icons: built, 2.87.0; waits for his test (T3.109) | inline | P3 | [guns](../knowledge/game/guns.md) | 2026-12-30 |
 | T45 | [ ] | `(him)` Boogie bomb: built, 2.86.0, 85 mobs dance; waits for his test (T3.107) | [tasks](../playgrounds/T45-boogie-bomb/tasks.md) | — | [tool](../../tools/dance/README.md) | 2026-12-30 |

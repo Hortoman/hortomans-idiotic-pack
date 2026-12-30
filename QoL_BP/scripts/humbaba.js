@@ -150,6 +150,9 @@ export function change(f) {
 const gore = (f, p, h, n) => { for (let i = 0; i < n; i++) dust(f, "qol:gore", { x: p.x + rnd(-1.2, 1.2), y: p.y + h + rnd(-1.5, 1.5), z: p.z + rnd(-1.2, 1.2) }); };
 function happens(f, what, power) {
   const l = f.loc;
+  if (what === "flesh_off") { bolt(f, { x: l.x, y: l.y + 4, z: l.z }); white(f, 0.7); push(f, 4.5, 0.9); gore(f, l, 3, 9); sound(f, "mob.slime.squish", l, 0.4, 4); sound(f, "random.explode", l, 0.8, 2); return; }          // THE FIFTH BOLT: it takes the flesh back
+  if (what === "begs") return sound(f, "mob.wolf.whine", l, 0.4 + Math.random() * 0.12, 3);
+  if (what === "dust") return dust(f, "qol:bone_dust", at(f, ...power));
   if (what === "crash") return slam(f, { ...l }, 4.6, 12);
   if (what === "roar") { sound(f, "mob.warden.roar", l, f.ph === "4" ? 0.6 : 0.85, 5); shake(f, l, 0.4, 1.1, 34); push(f, 5, 0.9); return; }
   if (what === "tug") { const q = pose(f)?.[20]; sound(f, "land.stone", l, 0.6, 2); if (q) dust(f, "qol:dust_ring", { x: q[0], y: f.loc.y + 0.2, z: q[2] }); return; }

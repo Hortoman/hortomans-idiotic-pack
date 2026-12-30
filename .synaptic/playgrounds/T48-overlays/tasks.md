@@ -16,10 +16,16 @@
 - The game's own files play picture strips with `flip_book`. Not used in the pack yet: try that first.
 - The film, the picture and their frames are not in this repository until he says yes: it is public.
 
-## Plan
+## His answers (2026-12-30, 19:15)
 
-- [ ] T48.1 One strip as `flip_book` in the HUD, started by a token
-- [ ] T48.2 Idle: counts stillness, plays, any move ends it at once
-- [ ] T48.3 Fall: highest point since the feet left the ground, minus 3, against the health at landing; alive two ticks later means saved, whatever saved him
-- [ ] T48.4 A switch for each in the menu, mock tests, release
-- [ ] T48.5 (him) game test
+Green light: build and release, clip and picture may be in the public repository. Face: **any total negation, and any partial one that would otherwise be lethal.** Hands: any time he stands still for 8 s; which clip is random.
+
+## Built, 2.89.0
+
+- [x] T48.1 Pictures · `tools/overlay/make.py` (source in `source/`), 213 frames, 10 a second, three sheets under 2048, 2.3 MB. **Not a `flip_book`:** every frame is a control of its own with a code in the subtitle, as the compass does, which is proved on his phone
+- [x] T48.2 Hands · `scripts/overlays.js` (`idleStep`), stillness from `rush.js`
+- [x] T48.3 Falls · `overlays.js` (`fallTick`): only what goes down faster than .35 a tick counts; damage expected = blocks - 3; what the fall really took comes from `entityHurt`
+- [x] T48.4 Switches `idleHands`, `fallFace`; `overlays_test.mjs`; `tools/overlay/screen.py` draws the screen from the HUD file
+- [ ] T48.5 (him) T3.111
+
+My choice: 30 s of rest between clips, the face at most once in 3 s, nothing over menus, the big map or event banners.

@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import distance_transform_edt, binary_erosion
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "..", "QoL_RP", "textures", "items"); N, K = 16, 16
 ramp = lambda *h: [tuple(int(x[i:i + 2], 16) for i in (0, 2, 4)) for x in h]                       # outline, dark, middle, light, shine
-R = dict(violet=ramp("2b0f5c", "5a2bb0", "8b52e6", "c39cff", "f3eaff"), ball=ramp("4a2c34", "a88e88", "d6c8bc", "eee4da", "ffffff"), gold=ramp("5e3208", "a8620f", "e0a01f", "f8d24a", "fff6b8"), bronze=ramp("43200c", "87481c", "bd7631", "e0a35a", "ffdda0"), iron=ramp("2b2d36", "6a6d7a", "a3a7b3", "d5d9e0", "ffffff"), copper=ramp("4a1c0e", "9a4a2c", "cf7349", "f09c70", "ffd0ac"),
+R = dict(iris=ramp("4a2c02", "8a5a04", "e0a80c", "ffd81e", "fffbd0"), violet=ramp("2b0f5c", "5a2bb0", "8b52e6", "c39cff", "f3eaff"), ball=ramp("4a2c34", "a88e88", "d6c8bc", "eee4da", "ffffff"), gold=ramp("5e3208", "a8620f", "e0a01f", "f8d24a", "fff6b8"), bronze=ramp("43200c", "87481c", "bd7631", "e0a35a", "ffdda0"), iron=ramp("2b2d36", "6a6d7a", "a3a7b3", "d5d9e0", "ffffff"), copper=ramp("4a1c0e", "9a4a2c", "cf7349", "f09c70", "ffd0ac"),
          leather=ramp("2c120a", "5a2a18", "834428", "a9623c", "d08a5a"), wood=ramp("2e1a0a", "5c3a1a", "86592c", "ad7d45", "d3a869"), bone=ramp("4d4430", "a89b78", "d9cfae", "f2ebd2", "ffffff"), gun=ramp("0f1016", "343748", "565b70", "7d8299", "b0b5c8"), rubber=ramp("08080c", "17171e", "26262f", "383844", "55556a"),
          flesh=ramp("6e2a2c", "b45a55", "e08f82", "f7b9a8", "ffe3d6"), bat=ramp("0b0812", "1d1628", "33284a", "4d3f6b", "74639a"), green=ramp("17300c", "3a6a1a", "5f9a2a", "8fc83f", "ccf07a"), navy=ramp("0b1430", "1c3166", "2d4f98", "4c78cc", "8db4f2"), coltan=ramp("1c2748", "3b5088", "6483bd", "9ab8e6", "e2efff"),
          wine=ramp("4a0a22", "93183f", "d42f63", "f7648e", "ffc0d0"), glass=ramp("26303c", "7f97a8", "b9d0dc", "e3f1f6", "ffffff"), amber=ramp("5c2a06", "c06a0c", "f0a01c", "ffcb4a", "fff0b0"), cloth=ramp("3c3f4a", "9ea3b2", "cdd1dc", "eef0f5", "ffffff"), cat=ramp("4a2208", "a85a1c", "dc8a38", "f5ad5c", "ffdba0"), cork=ramp("3a2412", "7d5530", "a97a48", "cfa26a", "ecca98"), egg=ramp("6b5232", "c2a878", "e6d6ab", "f7eecf", "ffffff"),
@@ -65,11 +65,11 @@ def eyed(stage):
         i.px("bronze", 2, (15, 7), (9, 4), (15, 1))
     x, y = 6, 9; i.px("ball", 0, (x, y - 1), (x + 1, y - 1), (x - 1, y), (x - 1, y + 1), (x + 2, y), (x + 2, y + 1), (x, y + 2), (x + 1, y + 2))
     if stage == 1: i.px("flesh", 1, (x, y), (x + 1, y)).px("flesh", 0, (x, y + 1), (x + 1, y + 1))
-    else: i.px("ball", 4, (x, y), (x + 1, y + 1)).px("violet", 2 if stage == 2 else 3, (x + 1, y), (x, y + 1))
+    else: i.px("ball", 4, (x, y), (x + 1, y + 1)).px("iris", 2 if stage == 2 else 3, (x + 1, y), (x, y + 1))
     return i
 def eye():
-    """torn out, seen a little from above: the ball, its veins, a violet iris with a slit, the nerve still on it"""
-    i = Icon(); i.tube([(10, 10), (12.4, 11.6), (13, 13.4), (15, 14.6)], 2.4, "flesh", 1.2); i.px("wine", 1, (12, 12), (13, 14)); i.ball(6.9, 7, 6.2, "ball", bulge=2.6); i.ball(5.8, 7.2, 3.1, "violet", line=False); i.px("violet", 0, (3, 5), (3, 9), (8, 5), (8, 9), (5, 4), (6, 4), (5, 10), (6, 10)).px("black", 0, (5, 5), (5, 6), (5, 7), (5, 8), (5, 9), (6, 6), (6, 7), (6, 8)).px("ball", 4, (4, 5), (4, 4))
+    """torn out, seen a little from above: the ball, its veins, his golden iris with a slit, as it opens on the post and falls at the end, the nerve still on it"""
+    i = Icon(); i.tube([(10, 10), (12.4, 11.6), (13, 13.4), (15, 14.6)], 2.4, "flesh", 1.2); i.px("wine", 1, (12, 12), (13, 14)); i.ball(6.9, 7, 6.2, "ball", bulge=2.6); i.ball(5.8, 7.2, 3.1, "iris", line=False); i.px("iris", 0, (3, 5), (3, 9), (8, 5), (8, 9), (5, 4), (6, 4), (5, 10), (6, 10)).px("black", 0, (5, 5), (5, 6), (5, 7), (5, 8), (5, 9), (6, 6), (6, 7), (6, 8)).px("ball", 4, (4, 5), (4, 4))
     i.px("red", 1, (10, 3), (10, 4), (11, 5), (9, 11), (8, 12), (11, 8), (11, 9), (3, 11), (4, 12)).px("red", 2, (11, 4), (10, 9), (5, 12)); return i
 def chain_out():
     """only the chain: the sword is away, handle and all. Open rings and rings seen from the side, by turns"""

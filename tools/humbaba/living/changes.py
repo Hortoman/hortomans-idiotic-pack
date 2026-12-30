@@ -151,19 +151,32 @@ def tar_sheets(M):
     for lim in (9, .82, .64, .47, .30, .13): on = (Y < lim + f); on |= (Y < lim + f + .30) & ((np.sin(P[:, 0] * 2.3 + 1.2 * np.sin(P[:, 2])) > .80)); out.append(np.where(on[:, None], T[:, :3], M.mesh.tex[:, :3]))
     return out
 # ---- the end
-SLOW, WAIT = 1.45, .55                                                    # the flesh goes slower than in the film, and only after a breath
-HASTE = 1.75                                                             # his word (2026-12-30): the dissolving faster. All of it, by so much
-def dying(M, first, n=112):
-    """struck, lifted by nothing; when the flesh is gone the blade goes out, he brings both hands before his eye, turns them, and looks up at you"""
+BOLT, STILL = 9, 92                                                      # his word (2026-12-30, 19:22): the flesh goes in a bolt; then he pleads, and is still pleading while he goes to dust
+def dying(M, first, n):
+    """struck; the bolt takes the flesh off him; what is left goes down on its haunches, holds out the broken sword to you and begs with the other hand, rocking, shaking its head, up into your face, until there is nothing left of it that could"""
     import fight
     out = []
     for i in range(n):
-        t = i / FPS * HASTE; a = float(N.sm(t, .15, 1.0)); b = float(N.sm(t, 5.9, 7.3)); up = float(N.sm(t, 8.6, 9.5)); r = 1 - b; tr = r * a * (.8 * math.sin(t * 31) + .6 * math.sin(t * 47)) * (1 - ease(t, 4.8, 5.8)); arch = a * r
-        P = M.body((0, -2.6 + 5.0 * arch + .3 * math.sin(t * 1.7) - 1.5 * b, 1.5 * a), (-5 + 14 * arch + tr * .5, 0, 0), (-3 + 7 * arch, tr, 0), (-3 + 14 * arch - 5 * b, 0, tr), (-2 + 30 * arch - 22 * b + 17 * up + tr, 5 * b * math.sin((t - 7) * 1.5) * (1 - up), 6 * b * (1 - up) + tr), 4 + 36 * arch + 7 * b)
-        for k, e in (("R", -1), ("L", 1)): M.leg(P, k, M.S["foot" + k]["head"] + (e * 2.5, 0, -2 if e < 0 else 3), 7 * arch, -e * 12, 4)
-        f = P.at("head", h(0, -6, -12)); wob = 1.2 * math.sin(t * 1.9) * b; wl = V(24, 21, -13) * (1 - a) + V(34, 32 + tr, -6) * a; wl = wl * r + (f + V(9.5, -15.0 + wob, -9) + V(3, -5, -3) * up) * b; wr = V(-24, 24, -13) * (1 - a) + V(-34, 29 + tr, -6) * a; wr = wr * r + (f + V(-11.5, -17.5 - wob, -8) + V(-3, -5, -2) * up) * b
-        M.arm(P, "L", wl, (unit(V(.35, -.3 + .5 * a, -.7) * r + V(-.18, 1, -.10) * b), unit(V(.5, .5, -.5) * r + V(.25 + .5 * math.sin(t * 1.3) * b, .1, -1) * b)), ripple(mixh("splay", "rest", b), t * .7, 9 + 9 * b), (.9, -.2, .5)); PH.sword(M, P, wr, V(.22 - .5 * a, .85, -.35) * r + V(-.40, .85, -.15) * b, V(-.15, -.5, -.6) * r + V(.55, .35, -.70) * b, (-.9, -.1, .5)); M.eyes(P, (0, 40, -90)); out.append(P)
-    out = [fight.mixed(M, first, P, ease(i, 0, 14)) if i < 14 else P for i, P in enumerate(out)]; return M.finish(out, False)
+        t = i / FPS; hit = mj(i, 0, BOLT) * (1 - mj(i, BOLT + 8, BOLT + 26)); d = mj(i, BOLT + 9, BOLT + 34); beg = mj(i, BOLT + 24, BOLT + 46); more = mj(i, STILL - 26, STILL + 6); sob = math.sin(t * 7.4) * beg; tr = (.9 * math.sin(t * 31) + .7 * math.sin(t * 47)) * (hit + .45 * beg + .5 * more); no = math.sin(t * 5.2) * beg; reach = .5 + .5 * math.sin(t * 2.9)
+        bow = beg * (.5 - .5 * math.cos(t * 2.3)) * (1 - .6 * more)                  # he bows to you and comes up again to see whether it helped
+        P = M.body((1.6 * no, -2.6 + 3.5 * hit - 17.5 * d + .8 * sob - 1.5 * bow, 1.5 * hit + 8 * d - 2.5 * more), (-5 + 14 * hit + 15 * d - 9 * bow + tr * .4, 0, 0), (-3 + 7 * hit + 12 * d - 7 * bow, tr * .6, 3 * no), (-3 + 14 * hit + 9 * d - 8 * bow + 1.6 * sob, 4 * no, tr), (-2 + 28 * hit + 10 * d + 6 * bow + 8 * more + 2.5 * sob + tr, 13 * no * (1 - .4 * more), 17 * d + 6 * d * math.sin(t * 1.35)), 4 + 30 * hit + 11 * beg + 7 * sob + 9 * more, ((0, 0, 12 * beg), (0, 0, -12 * beg)))          # shoulders drawn up, the head on one side and never still, always up at you
+        for k, e in (("R", -1), ("L", 1)): M.leg(P, k, M.S["foot" + k]["head"] + (e * 3.5, 0, -2 if e < 0 else 3), 7 * hit + 24 * d, -e * 14, 4)
+        z = d * .35 + beg * .65; wl0 = V(24, 21, -13) * (1 - hit) + V(34, 32, -6) * hit; wr0 = V(-24, 24, -13) * (1 - hit) + V(-34, 29, -6) * hit
+        wl = wl0 * (1 - z) + V(9 - 2 * more + tr * .5, 27 + 3 * reach * beg - 5 * bow + 4 * more + sob, -30 - 6 * reach * beg - 5 * bow - 5 * more) * z; wr = wr0 * (1 - z) + V(-9 + tr * .4, 25 + 1.2 * sob - 5 * bow + 2 * more, -27 - 5 * bow - 2 * more) * z
+        M.arm(P, "L", wl, (unit(V(.35, -.3 + .5 * hit, -.7) * (1 - z) + V(-.16, .42, -1) * z), unit(V(.5, .5, -.5) * (1 - z) + V(.12, -1, -.42) * z)), ripple(mixh("splay", "rest", .55 * beg), t * 1.1, 9 + 7 * beg), (.9, -.35, .4)); PH.sword(M, P, wr, V(.22 - .5 * hit, .85, -.35) * (1 - z) + V(.93, .22, -.30) * z, V(-.15, -.5, -.6) * (1 - z) + V(.18, .30, -.95) * z, (-.9, -.3, .4)); M.eyes(P, (0, 30, -90)); out.append(P)
+    out = [fight.mixed(M, first, P, ease(i, 0, 7)) if i < 7 else P for i, P in enumerate(out)]; return M.finish(out, False)
+# what goes to dust when. Nothing may hang in the air: the begging hand first, the sword hand, the arms up to the shoulders, the head, and then the trunk from above down to the feet
+ORDER = dict(handL=(.00, .10), foreL=(.08, .20), upperL=(.17, .28), clavL=(.26, .32), handR=(.13, .23), foreR=(.21, .32), upperR=(.29, .40), clavR=(.38, .44), jaw=(.34, .44), head=(.36, .55), neck2=(.52, .60), neck1=(.57, .66), chest=(.62, .78), spine=(.74, .84), hips=(.80, .90), thigh=(.85, .94), shin=(.90, .97), meta=(.93, .99), foot=(.95, 1.0))
+def crumbling(M, sk):
+    """for every texel of his bones the moment it goes, 0 to 1"""
+    P, q = sk.texel_rest(); names = [str(b) for b in sk.names]; out = np.zeros(len(P)); g = np.random.default_rng(4); which = sk.bone[q]
+    for i, b in enumerate(names):
+        k = which == i
+        if not k.any(): continue
+        z = "hand" + b[-1] if b[0] in "ft" and b[1].isdigit() or b.startswith(("ta", "tb", "tc")) else b; o = ORDER.get(z) or ORDER.get(z.rstrip("RL")) or next((v for n, v in ORDER.items() if z.startswith(n)), (.4, .6)); y = P[k, 1]; u = (y.max() - y) / max(1e-6, np.ptp(y))
+        if z.startswith(("hand", "fore", "upper", "clav")): S = M.S[b] if b in M.S.b else M.S["hand" + b[-1]]; a = unit(S["tail"] - S["head"]); w = (P[k] - S["head"]) @ a; u = (w.max() - w) / max(1e-6, np.ptp(w))
+        out[k] = o[0] + (o[1] - o[0]) * u
+    return np.clip(out + .045 * (N._noise(P, 2.4, 1) - .5) + .05 * (N._noise(P, 1.0, 2) - .5) + .03 * (N._noise(P, .34, 3) - .5), 0, .995)
 class Loose:
     """the eye, whole, with its root; for when nothing is round it any more"""
     def __init__(s, M4, M0):
@@ -184,19 +197,21 @@ def bounce(p0, v0, t, floor, e=(.42, .30), g=62.0, roll=5.0):
         if k == len(e): break
         v = V(v[0] * .6, vy * e[k], v[2] * .6); k += 1
     d = t - tt; s_ = (1 - math.exp(-3 * d)) / 3; return x + V(v[0], 0, v[2]) * .6 * s_, t - first, v * 0
-SHEETS = (-1, .08, .20, .33, .46, .59, .71, .82, .92, 9.0)
+SHEETS = (-1, .07, .15, .24, .33, .42, .51, .60, .70, .80, .90, 9.0)
 class Remains:
-    """M4's last pose: the skeleton goes sheet by sheet; the hilt drops when the hand that held it goes, the eye hangs there a second longer, looks at you, and falls too"""
-    FIRST, STEP, HANG = 4, 3, 9
-    def __init__(s, M, M0, P, D):
-        s.M, s.P, s.B = M, P, P.bones(); s.eye = Loose(M, M0); s.K = Blade(M); s.gone = s.FIRST + s.STEP * (len(SHEETS) - 2); s.drop_h = s.FIRST + s.STEP * 2 + 2; s.drop_e = s.gone + s.HANG; s.n = s.drop_e + 34
+    """the skeleton goes to dust sheet by sheet while he begs on. The sword falls when the hand that held it is gone, the eye when the skull round it is gone: at once, from where they are"""
+    FIRST, STEP = 3, 4
+    def __init__(s, M, M0, F, hand, skull):
+        """F: his poses from the first picture of this file on; hand, skull: when most of either has gone (0 to 1)"""
+        s.M, s.B = M, [P.bones() for P in F]; s.eye = Loose(M, M0); s.K = Blade(M); s.gone = s.FIRST + s.STEP * (len(SHEETS) - 2); at = lambda w: next(s.FIRST + s.STEP * (j - 1) for j, e in enumerate(SHEETS) if e >= w); s.drop_h, s.drop_e = at(hand), at(skull); s.n = max(s.gone + 6, s.drop_e + 30)
         k = M.mesh.kind; s.hilt = [q for q, z in zip(M.B.quads, k) if q.bone == "sword" and z != 2]; pts = np.concatenate([[q.o, q.o + q.eu, q.o + q.ev, q.o + q.eu + q.ev] for q in s.hilt]); K = s.K; nrm = np.cross(K.u, K.e); s.hc = pts.mean(0); s.th = float(np.ptp((pts - s.hc) @ nrm)) / 2; s.nrm = nrm; s.links = [q for q in M.B.quads if q.bone.startswith("link")]
+    def pose(s, i): return s.B[min(i, len(s.B) - 1)]
     def hilt_at(s, i):
-        R0, t0 = s.B["sword"]; c0 = R0 @ s.hc + t0; t = (i - s.drop_h) / 20
+        R0, t0 = s.pose(min(i, s.drop_h))["sword"]; c0 = R0 @ s.hc + t0; t = (i - s.drop_h) / 20
         if t <= 0: return R0, t0
-        x, a, _ = bounce(c0, V(-17, 5, -9), t, s.th + .1, (.32, .22)); flat = frame(V(-.75, 0, -.66), V(.66, 0, -.75)) @ s.K.A0.T; flat = flat if (flat @ s.nrm)[1] > 0 else flat; w = mj(0 if a is None else a, 0, .55); air = spin(V(.9, .2, -.4), 240 * min(t, .75)) @ R0; R = between(air, flat, w); return R, x - R @ s.hc
+        x, a, _ = bounce(c0, V(-5, 0, -4), t, s.th + .1, (.32, .22)); flat = frame(V(-.75, 0, -.66), V(.66, 0, -.75)) @ s.K.A0.T; flat = flat if (flat @ s.nrm)[1] > 0 else flat; w = mj(0 if a is None else a, 0, .5); air = spin(V(.9, .2, -.4), 170 * min(t, .6)) @ R0; R = between(air, flat, w); return R, x - R @ s.hc
     def eye_at(s, i, target=V(0, 18, -110)):
-        R0, t0 = s.B["head"]; c0 = R0 @ s.eye.c + t0; A0 = frame(s.eye.d, s.eye.up); cur = R0 @ s.eye.d; lk = unit(target - c0); w = mj(i, s.gone - 26, s.gone - 14); d = unit(cur * (1 - w) + lk * w); R = frame(d, V(0, 1, 0)) @ A0.T if w > .99 else between(R0, frame(lk, V(0, 1, 0)) @ A0.T, w); t = (i - s.drop_e) / 20
-        if t <= 0: c = c0 + V(0, .5 * math.sin(max(0, i - s.gone) * .35), 0); return R, c - R @ s.eye.c, c
-        x, a, _ = bounce(c0, V(5.0, 3, -15), t, s.eye.r + .05, (.45, .34)); go = float(np.linalg.norm((x - c0)[[0, 2]])); Rr = spin(np.cross(V(0, 1, 0), unit(V(5.0, 0, -15))), math.degrees(go / s.eye.r) * (1 if a else .5)) @ R; w = mj(t, .95, 1.6); fin = frame(unit(target - x), V(0, 1, 0)) @ A0.T; R = between(Rr, fin, w); return R, x - R @ s.eye.c, x
+        R0, t0 = s.pose(min(i, s.drop_e))["head"]; c0 = R0 @ s.eye.c + t0; A0 = frame(s.eye.d, s.eye.up); t = (i - s.drop_e) / 20
+        if t <= 0: return R0, t0, c0
+        x, a, _ = bounce(c0, V(2.0, 0, -6), t, s.eye.r + .05, (.45, .34)); go = float(np.linalg.norm((x - c0)[[0, 2]])); Rr = spin(np.cross(V(0, 1, 0), unit(V(2.0, 0, -6))), math.degrees(go / s.eye.r) * (1 if a else .5)) @ R0; w = mj(t, .85, 1.4); fin = frame(unit(target - x), V(0, 1, 0)) @ A0.T; R = between(Rr, fin, w); return R, x - R @ s.eye.c, x
     def rest(s): """where both lie in the end"""; return s.hilt_at(s.n + 60), s.eye_at(s.n + 60)

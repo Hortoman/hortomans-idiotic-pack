@@ -55,6 +55,7 @@ def main():
     part("violet", "qol_violet", 7, ball(.3), .8, "0.3+0.4*variable.particle_random_3", [0, 1.2, 0], .06, 1)
     dot("qol_eye_shard", [(255, 214, 40), (255, 240, 130), (240, 232, 200), (170, 30, 24)], 6, .5); dot("qol_hilt_shard", [(214, 164, 54), (250, 214, 110), (140, 96, 30), (96, 70, 44)], 7, .5)          # what the last bolt breaks
     for k in ("eye", "hilt"): part(f"{k}_shards", f"qol_{k}_shard", 22, ball(.15), "3+4*variable.particle_random_2", "0.6+0.7*variable.particle_random_3", [0, -14, 0], .09)
+    dot("qol_bone_dust", [(226, 218, 196), (198, 188, 164), (244, 240, 226), (158, 146, 124)], 8, .5); part("bone_dust", "qol_bone_dust", 9, ball(.3), "0.4+0.7*variable.particle_random_2", "0.9+0.9*variable.particle_random_3", [.4, -3.2, 0], .07, .6)          # what he becomes
     return   # the eye and the sword with it are in the pack since 2.88.0, drawn better: QoL_BP/make_chainsword.py, make_icons.py, design/held.py
     eye().save(RP / "textures/items/humbaba_eye.png"); sword(1).save(RP / "textures/items/chainsword_glimmer.png"); sword(2).save(RP / "textures/items/chainsword_awake.png")
     p = RP / "textures/item_texture.json"; t = json.loads(p.read_text())

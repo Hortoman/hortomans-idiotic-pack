@@ -87,6 +87,7 @@ def melt(bones, v, w, u):                                                      #
         M = l0[0] * (1 - u) + l1[0] * u; U, D, Vt = np.linalg.svd(M); size = lambda m: np.linalg.norm(m) / math.sqrt(3)
         R = ao[0] @ (U @ Vt * (size(l0[0]) * (1 - u) + size(l1[0]) * u)); x = ao[0] @ (l0[1] * (1 - u) + l1[1] * u) + ao[1]; out[n] = (R, x - R @ V(*b["pivot"]))
     return out
+DUST = [e for e in json.loads((Path(__file__).resolve().parent / "models/game/erased/humbaba_erased.moves.json").read_text())["idle"]["events"] if e["what"] == "dust"]
 def things(f):
     """hilt and eye as the game drops them: their icons, turning; and the splinters of the bolt"""
     out = []; R = Path(__file__).resolve().parents[3] / "QoL_RP/textures/items"; t = f["t"]
@@ -105,6 +106,12 @@ def draw1(job):
     if gone: q = []; more += [(things(f), {"s": (np.eye(3), -mid)})] if f["ph"] == "loot" else []
     for o in f.get("others") or ():                                               # the old body while it goes
         if o[1]: more.append(body(NAME.get(o[0], o[0]), o[1], o[2], 0, spin(o[5]), tr(o[3], 0, o[4])))
+    if f["ph"] == "erased":                                                      # the dust, as the script lets it out
+        g, D = np.random.default_rng(3), []
+        for e in DUST:
+            u = (f["t"] - e["frame"]) / 20
+            for _ in range(7): v, c, r = g.normal(size=3) * .45, .7 + .3 * g.random(), g.uniform(.03, .07); X = np.array(e["power"]) + v * (.35 + max(u, 0)) * .8 + (0, -1.4 * u * u, 0); D += cube(X[0] - r, X[1] - r, X[2] - r, X[0] + r, X[1] + r, X[2] + r, (226 * c, 218 * c, 196 * c), _) if 0 <= u < 1.1 and X[1] > 0 else []
+        c_, s_ = np.eye(3), tr(f["x"], 0, f["z"]); F2 = np.diag((-1., 1, -1.)); more.append((D, {"s": (spin(f["yaw"]) @ np.diag((-1., 1, 1)) @ np.diag((1., 1, -1.)) if False else spin(f["yaw"]) @ np.diag((-1., 1., -1.)), s_)}))
     if f.get("was"):                                                          # the game melts one move into the next (MELT in tools/boss/pack_boss.py): so does this
         act, t, u = f["was"]; _, v = body(b, act, t, 0, spin(f["yaw"]), tr(f["x"], 0, f["z"])); w = melt(C[b][0][1], v, w, u)
     a = math.degrees(math.atan2(-(f["x"] - f["px"]), f["z"] - f["pz"])); Rm = spin(a); g = i * 9 / FPS_ if f["mv"] else 0; pm = {}
@@ -145,7 +152,8 @@ def main():
             show = f["ph"] in "1234" or f["ph"] == "none"; mx, mz = (-(f["x"] * .6 + f["px"] * .4) / K, -(f["z"] * .6 + f["pz"] * .4) / K) if show else (-f["x"] / K, -f["z"] / K); d = math.hypot(f["x"] - f["px"], f["z"] - f["pz"]); ang = math.degrees(math.atan2(-(f["px"] - f["x"]), f["pz"] - f["z"])) if show else f["yaw"]; sc = 3.4 if not show else max(1.8, min(2.75, 3.1 - d * .1)) * (1.22 if f["ph"] == "3" else 1)
             if ph0(f): sc, hy = 2.6, 66
             else: hy = 36 if show else 24
-            if f["ph"] in ("loot", "remains") or f["ph"] == "erased" and f["t"] > 30: sc, hy = 6.2, 9          # close: two small things
+            if f["ph"] in ("dying", "erased", "remains", "loot"): ang = f["yaw"] + 38 * SIGN; sc, hy = (3.5, 27) if f["ph"] == "dying" else (4.1, 20)          # his face
+            if f["ph"] in ("loot", "remains"): sc, hy = 5.6, 9          # close: two small things
             wide = f.get("star") and f["ph"] == "0" and f["act"] != "wake"; pi = 14
             if wide: mx, mz, sc, hy, pi, ang = 0, 25, 1.62, 34, 27, 52 * SIGN
             if cam is None: cam = [mx, mz, ang, sc, hy, pi]

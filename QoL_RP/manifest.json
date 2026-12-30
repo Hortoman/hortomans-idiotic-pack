@@ -4,7 +4,7 @@
     "name": "Hortomans Idiotic Pack UI",
     "description": "HUD layer for the Hortomans Idiotic Pack map, sonar and idiot meter.",
     "uuid": "8a93472b-bf74-462b-b748-e3e03e3c7ccf",
-    "version": [2, 88, 1],
+    "version": [2, 89, 0],
     "min_engine_version": [
       1,
       21,
@@ -15,7 +15,7 @@
     {
       "type": "resources",
       "uuid": "098cdab4-8a19-4d65-99af-e56f4a3a8ccb",
-      "version": [2, 88, 1]
+      "version": [2, 89, 0]
     }
   ]
 }

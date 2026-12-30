@@ -236,10 +236,10 @@ def flay(M, D, F, seconds):
         for j in range(n):
             g = [q for q, z in zip(f, k) if z == j]
             if not g: continue
-            m_ = C[k == j].mean(0); out_ = m_ - C.mean(0); out_ = out_ - ax * (out_ @ ax); out_ = unit(out_) if np.linalg.norm(out_) > .2 else x; low = C[k == j][np.argmin(C[k == j] @ ax)]; nb = f"flesh_{b}" + "abcde"[j]; G.add(nb, b, low); G.q[nb] = g; r = next((N.FLAY[z] for z in sorted(N.FLAY, key=len, reverse=True) if b.startswith(z)), 1.2); strip[nb] = (b, out_, ax, r + rng.uniform(0, .7), rng.uniform(.8, 1.25), rng.uniform(-1, 1, 3))
+            m_ = C[k == j].mean(0); out_ = m_ - C.mean(0); out_ = out_ - ax * (out_ @ ax); out_ = unit(out_) if np.linalg.norm(out_) > .2 else x; low = C[k == j][np.argmin(C[k == j] @ ax)]; nb = f"flesh_{b}" + "abcde"[j]; G.add(nb, b, low); G.q[nb] = g; r = next((N.FLAY[z] for z in sorted(N.FLAY, key=len, reverse=True) if b.startswith(z)), 1.2); strip[nb] = (b, out_, ax, r * .10 + rng.uniform(0, .10), rng.uniform(3.0, 4.2), rng.uniform(-1, 1, 3))
     out = []
     for i in range(round(seconds * 20)):
-        P = F[min(i, len(F) - 1)]; W = dict(P.bones()); t = (i / 20 * CG.HASTE - CG.WAIT) / CG.SLOW
+        P = F[min(i, len(F) - 1)]; W = dict(P.bones()); t = (i - CG.BOLT) / 20
         for nb, (b, o_, ax, t0, sp, w) in strip.items():
             R, T = W[b]; u = max(0.0, t - t0) * sp; c = G.piv[nb]; p = R @ c + T
             if u <= 0: W[nb] = (R, T); continue
@@ -248,15 +248,18 @@ def flay(M, D, F, seconds):
     return G, out
 def last():
     """the end: `dying` (flesh streams off, the blade goes out, he sees his hands), `erased` (bones only, nine sheets s1 to s9, each with more of him gone; the hilt falls, then the eye) and `remains` (hilt and eye on the ground: two things to pick up)"""
-    M = E.cast(4, True); M0 = E.cast(0, True); M.phase = 4; stance(4); D = N.Death(M, M0); first = GT.idle4(M)[0][0]; F = CG.dying(M, first); S0 = quads_of(D.sk, D.when); X = CG.Remains(M, M0, F[-1], D); n = len(F)
-    G, W = flay(M, D, F, n / 20); [G.q[q.bone].append(q) for q in S0]; lit = {id(q) for q, z in zip(M.B.quads, M.mesh.kind) if z == 2 and q.bone == "sword"}; blade = [q for q in G.q["sword"] if id(q) in lit]; G.q["sword"] = [q for q in G.q["sword"] if id(q) not in lit]; G.add("blade", "sword", M.S["sword"]["head"]); G.q["blade"] = blade; G.add("eye", "head", X.eye.c); G.q["eye"] = list(X.eye.q); OUTB = round(112 / CG.HASTE)
+    M = E.cast(4, True); M0 = E.cast(0, True); M.phase = 4; stance(4); D = N.Death(M, M0); first = GT.idle4(M)[0][0]; when = CG.crumbling(M, D.sk); tb = np.array([str(b) for b in D.sk.names])[D.sk.bone[D.sk.texel_rest()[1]]]; late = lambda k, q: float(np.quantile(when[k], q)); hand_ = np.array([b == "handR" or b[0] in "ft" and b[1:2].isdigit() and b[-1] == "R" for b in tb]); skull_ = tb == "head"; n = CG.STILL; F_ = CG.dying(M, first, n + 80); F = F_[:n]; S0 = quads_of(D.sk, when); X = CG.Remains(M, M0, F_[n:], late(hand_, .75), late(skull_, .8))
+    G, W = flay(M, D, F, n / 20); [G.q[q.bone].append(q) for q in S0]; lit = {id(q) for q, z in zip(M.B.quads, M.mesh.kind) if z == 2 and q.bone == "sword"}; blade = [q for q in G.q["sword"] if id(q) in lit]; G.q["sword"] = [q for q in G.q["sword"] if id(q) not in lit]; G.add("blade", "sword", M.S["sword"]["head"]); G.q["blade"] = blade; G.add("eye", "head", X.eye.c); G.q["eye"] = list(X.eye.q); OUTB = CG.BOLT + 6
     for i, w in enumerate(W): k = 1.0 if i < OUTB - 14 else (.92 if i % 5 else .3) if i < OUTB else max(1e-3, 1 - (i - OUTB) / 5) if i % 2 else 1e-3; w["blade"] = (*w["sword"][:2], (k, k, k)); w["eye"] = w["head"]
-    save("humbaba_dying", G, {"idle": (W, False)}, {"idle": dict(seconds=round(n / 20, 2), loop=False, events=[dict(frame=0, what="struck"), dict(frame=round(11 / CG.HASTE), what="first_strip"), dict(frame=OUTB, what="blade_out")], note="then the entity changes to humbaba_erased")})
+    save("humbaba_dying", G, {"idle": (W, False)}, {"idle": dict(seconds=round(n / 20, 2), loop=False, events=[dict(frame=0, what="struck"), dict(frame=CG.BOLT, what="flesh_off"), dict(frame=CG.BOLT + 30, what="begs"), dict(frame=CG.BOLT + 62, what="begs")], note="then the entity changes to humbaba_erased")})
     G = Rig(M, True); hl = {id(q) for q in X.hilt}; lk = sorted({q.bone for q in X.links})
-    for q in X.links: q.src = np.full(q.tex.shape[:2], .10 + .22 * (len(lk) - 1 - lk.index(q.bone)) / len(lk)) + np.random.default_rng(3).uniform(0, .03, q.tex.shape[:2])
-    G.add("eye", None, X.eye.c); base = X.B; R_ = []
+    for q in X.links: q.src = np.full(q.tex.shape[:2], .10 + .10 * (len(lk) - 1 - lk.index(q.bone)) / len(lk)) + np.random.default_rng(3).uniform(0, .03, q.tex.shape[:2])
+    G.add("eye", None, X.eye.c); R_ = []; dusty = []; mid_ = np.array([D.sk.texel_rest()[0], ], float)[0]; names_ = tb
+    for j in range(1, len(CG.SHEETS)):                                       # where the dust comes from, sheet by sheet
+        k = np.nonzero((when > CG.SHEETS[j - 1]) & (when <= CG.SHEETS[j]))[0]; fr = X.FIRST + X.STEP * (j - 1); B_ = X.pose(fr); pick_ = np.random.default_rng(j).choice(k, 3) if len(k) else []
+        dusty += [dict(frame=fr, what="dust", power=[round(float(v) * SCALE / 16, 2) for v in B_[names_[z]][0] @ mid_[z] + B_[names_[z]][1]]) for z in pick_]
     for i in range(X.n):
-        w = {b: v for b, v in base.items()}; br = V(0, .35 * math.sin(i * .11), 0); w = {b: (v[0], v[1] + br * (1 if b[:4] not in ("foot", "meta", "shin") else 0)) for b, v in w.items()}; w["sword"] = X.hilt_at(i); w["eye"] = X.eye_at(i)[:2]; R_.append(w)
+        w = dict(X.pose(i)); w["sword"] = X.hilt_at(i); w["eye"] = X.eye_at(i)[:2]; R_.append(w)
     sheets, all_ = [], S0 + X.links; full = {id(q): q.tex for q in all_}; [G.q[q.bone].append(q) for q in all_ + X.hilt]; G.q["eye"] = list(X.eye.q)
     for e in CG.SHEETS:
         for q in all_:
@@ -265,7 +268,7 @@ def last():
             q.tex = T
         sheets.append(G.geometry("humbaba_erased")[1])
     for q in all_: q.tex = full[id(q)]
-    save("humbaba_erased", G, {"idle": (R_, False)}, {"idle": dict(seconds=round(X.n / 20, 2), loop=False, coats=[dict(frame=0 if k == 0 else X.FIRST + X.STEP * (k - 1), coat=f"s{k + 1}") for k in range(len(sheets))], events=[dict(frame=X.drop_h, what="hilt_falls"), dict(frame=X.gone, what="only_the_eye"), dict(frame=X.drop_e, what="eye_falls")], note="then humbaba_remains")}, sheets)
+    save("humbaba_erased", G, {"idle": (R_, False)}, {"idle": dict(seconds=round(X.n / 20, 2), loop=False, coats=[dict(frame=0 if k == 0 else X.FIRST + X.STEP * (k - 1), coat=f"s{k + 1}") for k in range(len(sheets))], events=[dict(frame=X.drop_h, what="hilt_falls"), dict(frame=X.gone, what="only_the_eye"), dict(frame=X.drop_e, what="eye_falls"), dict(frame=2, what="begs")] + dusty, note="then humbaba_remains")}, sheets)
     G = Rig(M, True); G.names, G.par, G.piv, G.q = [], {}, {}, {}; G.add("hilt", None, X.hc); G.add("eye", None, X.eye.c); G.q["hilt"], G.q["eye"] = X.hilt, list(X.eye.q); H_, Ey = X.rest(); L = 200; look = [(0, (0, 0)), (34, (0, 0)), (38, (-34, 4)), (70, (-34, 4)), (73, (26, 10)), (96, (26, 10)), (99, (0, 26)), (132, (0, 26)), (136, (0, 0)), (L - 4, (0, 0))]; T = []; LK = flow(look, L, .7, loop=True)
     for i in range(L): a, b = LK[i]; R = ry(a) @ rx(b) @ Ey[0]; c = Ey[2]; T.append({"hilt": H_, "eye": (R, c - R @ X.eye.c)})
     pl = lambda p: [round(float(v) * SCALE / 16, 2) for v in p]; save("humbaba_remains", G, {"idle": (T, True)}, {"idle": dict(seconds=L / 20, loop=True, hilt_at=pl(H_[0] @ X.hc + H_[1]), eye_at=pl(Ey[2]), note="hilt and eye: one item each")})

@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 FACES = ("north", "south", "east", "west", "up", "down"); LIGHT = {"up": 1.18, "north": 1.0, "south": .92, "east": .98, "west": .98, "down": .66}
 hexes = lambda *h: np.array([[int(x[i:i + 2], 16) for i in (0, 2, 4)] for x in h], float)
-RAMP = dict(steel=hexes("1c1e28", "343748", "4c5064", "6d728a", "9da2b8"), polymer=hexes("0c0c12", "1a1a22", "282832", "3a3a48", "585868"), iron=hexes("4a4d58", "7d818e", "a9adb8", "d3d7de", "ffffff"), copper=hexes("5e2814", "9a4a2c", "cf7349", "ee9a6e", "ffd0ac"), gold=hexes("6e3d0a", "ad6a12", "e0a01f", "f8d24a", "fff6b8"),
+RAMP = dict(iris=hexes("5a3a02", "a86e06", "e0a80c", "ffd81e", "fffbd0"), steel=hexes("1c1e28", "343748", "4c5064", "6d728a", "9da2b8"), polymer=hexes("0c0c12", "1a1a22", "282832", "3a3a48", "585868"), iron=hexes("4a4d58", "7d818e", "a9adb8", "d3d7de", "ffffff"), copper=hexes("5e2814", "9a4a2c", "cf7349", "ee9a6e", "ffd0ac"), gold=hexes("6e3d0a", "ad6a12", "e0a01f", "f8d24a", "fff6b8"),
             lime=hexes("0c5a20", "1fb040", "46f060", "b4ffb8", "ffffff"), blue=hexes("0c3080", "2468d8", "4a9cff", "b0dcff", "ffffff"), red=hexes("6a0c0c", "c42020", "ff4438", "ffb0a0", "ffffff"), cell=hexes("1c2748", "3b5088", "6483bd", "9ab8e6", "e8f2ff"), bronze=hexes("4a2410", "87481c", "b8712f", "daa05a", "ffdca0"), edge=hexes("a88054", "dcb884", "f6dfb4", "fff4dc", "ffffff"),
             leather=hexes("2c120a", "4e2314", "743a22", "965436", "b87650"), fur=hexes("7a3e10", "b8681f", "dc8a38", "f0a858", "ffd090"), stripe=hexes("4a2208", "7a3e10", "94501a", "ac6426", "c47c3a"), energy=hexes("2b0f5c", "5a2bb0", "8b52e6", "c39cff", "f3eaff"), ball=hexes("6a4a4c", "a88e88", "d6c8bc", "eee4da", "ffffff"), lid=hexes("3c1210", "6a2420", "96423a", "ba6a5a", "dc9a84"), chain=hexes("22222c", "3c3c4a", "5a5a6a", "82828f", "b0b0bc"),
             black=hexes("050507", "0c0c10", "141418", "202028", "e8e8f0"), pink=hexes("a04858", "d87888", "f09aa6", "ffc0c8", "ffe0e4"), white=hexes("a89c8c", "d8cfc0", "f0eadc", "fbf8f0", "ffffff"))
@@ -41,7 +41,7 @@ class Sheet:
         yy, xx = np.mgrid[0:h, 0:w].astype(float); u, v = (xx + .5) / w * 2 - 1, (yy + .5) / h * 2 - 1; lid = tone(RAMP["lid"], 2.1 - .5 * v + rnd.normal(0, .2, (h, w)) - .9 * ((yy + (xx % 3 == 0)) % 4 == 0)); s.lit = np.zeros((h, w), bool)
         if f not in ("up", "down"): return lid if wide < 4 else np.where((rnd.random((h, w)) < .3)[..., None], tone(RAMP["energy"], np.full((h, w), 3.)), lid)
         gap = {1: 0, 2: .5, 3: .85, 4: 1.2}[wide] * np.sqrt(np.clip(1.05 - u * u, 0, 1)); r = np.hypot(u, v); iris = {1: 0, 2: .55, 3: .62, 4: .8}[wide]; c = tone(RAMP["ball"], 2.9 - 1.4 * r + rnd.normal(0, .12, (h, w))); vein = rnd.random((h, w)) < .16; c = np.where((vein & (r > iris))[..., None], (178, 44, 44), c)
-        inside = r < iris; c = np.where(inside[..., None], tone(RAMP["energy"], np.clip(3.4 - 2.6 * r / max(iris, .1), .6, 4)), c); slit = (np.abs(u) < .5 / w * 2.2) & (np.abs(v) < iris * .85); c = np.where(slit[..., None], (10, 4, 16), c); s.lit = inside & ~slit & (np.abs(v) < gap)
+        inside = r < iris; c = np.where(inside[..., None], tone(RAMP["iris"], np.clip(3.4 - 2.6 * r / max(iris, .1), .6, 4)), c); slit = (np.abs(u) < .5 / w * 2.2) & (np.abs(v) < iris * .85); c = np.where(slit[..., None], (10, 4, 16), c); s.lit = inside & ~slit & (np.abs(v) < gap)
         if wide == 1: return np.where((np.abs(v - .1 * np.cos(u * 3)) < 1.3 / h)[..., None], RAMP["lid"][0], lid)
         return np.where((np.abs(v) < gap)[..., None], c, lid)
     def cubes(s):
