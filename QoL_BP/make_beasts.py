@@ -95,7 +95,7 @@ def behaviour(mob, scale, box, hp, dmg):
         c.update({"minecraft:attack": {"damage": dmg}, "minecraft:behavior.melee_box_attack": {"priority": 3, "speed_multiplier": 1.3, "track_target": True},
                   "minecraft:behavior.hurt_by_target": {"priority": 1}})
         if prey:
-            c["minecraft:behavior.nearest_attackable_target"] = {"priority": 4, "within_radius": 16, "must_see": True, "attack_interval": {"min": 2, "max": 2},
+            c["minecraft:behavior.nearest_attackable_target"] = {"priority": 4, "within_radius": 16, "must_see": True, "attack_interval": {"min": 2, "max": 2} if mob in SEATS else {"range_min": 2, "range_max": 2},
                 "entity_types": [{"max_dist": 16, "filters": {"any_of": [{"test": "is_family", "subject": "other", "value": v} for v in prey]}}]}
     if mob in ("mosasaur", "elasmosaur"):
         v = 0.14 if mob == "mosasaur" else 0.11

@@ -97,8 +97,8 @@
         "within_radius": 16,
         "must_see": true,
         "attack_interval": {
-          "min": 2,
-          "max": 2
+          "range_min": 2,
+          "range_max": 2
         },
         "entity_types": [
           {
