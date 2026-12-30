@@ -2,10 +2,12 @@
     python3 tools/trim_sheets.py            cuts what can be cut (run it after any make_*.py that draws animals: they write the big sheet again)
     python3 tools/trim_sheets.py --check    only says what it would cut
 No visible pixel changes: the picture and the size written in its geometry shrink together, and only down to where the last face reads.
-Left alone: the looks (tools/looks_to_zoo.py copies them from their source), and any sheet used in a way this script does not understand. Needs pillow."""
+The width is cut by halves; the height to the last row a face reads, rounded up to ROWS pixels (a sheet need not be a power of two: qol_ufo.png, 256x216, was never one).
+Left alone: any sheet used in a way this script does not understand. The looks are cut in the pack, not in their source: tools/looks_to_zoo.py calls this when it ends. Needs pillow."""
 import json, math, re, sys
 from pathlib import Path
 from PIL import Image
+ROWS = 16   # whole blocks of 16, so that the smaller copies a game may make of a sheet keep whole rows
 ROOT = Path(__file__).resolve().parents[1]; RP = ROOT / "QoL_RP"
 def load(p): return json.loads(re.sub(r"^\s*//.*$", "", p.read_text(encoding="utf-8-sig"), flags=re.M))
 def reach(g):
@@ -30,7 +32,7 @@ def groups():
         g = [{*tex}, {*ids}, bool(known)]
         for o in [o for o in out if o[0] & tex or o[1] & ids]: g = [g[0] | o[0], g[1] | o[1], g[2] and o[2]]; out.remove(o)
         out.append(g)
-    return [(sorted(t), [geo[i] for i in sorted(ids)]) for t, ids, known in out if known and not any("/look_" in x for x in t)]
+    return [(sorted(t), [geo[i] for i in sorted(ids)]) for t, ids, known in out if known]
 def trim(check=False):
     before = after = 0
     for tex, geos in groups():
@@ -38,12 +40,9 @@ def trim(check=False):
         if len(sizes) != 1 or len(units) != 1 or None in far: continue
         (W, H), (tw, th) = *sizes, *units; k = W / tw
         if k != H / th or k != int(k) or max(W, H) < 128: continue
-        size = []
-        for have, unit, need in ((W, tw, max(f[0] for f in far)), (H, th, max(f[1] for f in far))):
-            n = unit
-            while n % 2 == 0 and n // 2 >= need: n //= 2
-            size.append(n)
-        w, h = (int(v * k) for v in size); before += W * H * 4 * len(tex)
+        wide = tw; step = math.lcm(ROWS, int(k)) // int(k); high = min(th, math.ceil(max(f[1] for f in far) / step) * step)
+        while wide % 2 == 0 and wide // 2 >= max(f[0] for f in far): wide //= 2
+        size = [wide, high]; w, h = (int(v * k) for v in size); before += W * H * 4 * len(tex)
         after += w * h * 4 * len(tex)
         if (w, h) == (W, H): continue
         print(f"{Path(tex[0]).name} ({len(tex)}): {W}x{H} -> {w}x{h}")

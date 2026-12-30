@@ -5,7 +5,7 @@ They only stand, stroll and show their moves. Nobody is hurt and today's animals
     python3 tools/looks_to_zoo.py baryonyx_river     those in ASIDE only come back when named: baryonyx_river, therizinosaurus_female
     python3 tools/looks_to_zoo.py --out              takes every one of them out again (or only the animals named)
 The others stay as they are. For the megafauna and the small ones run QoL_BP/make_spawns.py afterwards: it gives them back their place in the wild.
-Runs make_zoo.py at the end. The rest of a release is in .synaptic/knowledge/building/release-steps.md."""
+Runs trim_sheets.py and make_zoo.py at the end (needs pillow). The rest of a release is in .synaptic/knowledge/building/release-steps.md."""
 import json, shutil, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; BP, RP = ROOT / "QoL_BP", ROOT / "QoL_RP"; LANG = RP / "texts" / "en_US.lang"; MARK = "look_"
@@ -79,4 +79,4 @@ if __name__ == "__main__":
     else: lines = [l for a, s in pick for l in put(a, s)]
     if any((BP / "entities").glob(f"{MARK}*")): lines += [f"{k}={v}" for k, v in TEXTS.items()]
     with open(LANG, "a", encoding="utf-8") as f: f.writelines(l + "\n" for l in lines)
-    subprocess.run([sys.executable, str(BP / "make_zoo.py")], check=True)
+    for tool in (ROOT / "tools" / "trim_sheets.py", BP / "make_zoo.py"): subprocess.run([sys.executable, str(tool)], check=True)

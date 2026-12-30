@@ -1,4 +1,4 @@
-// The sheets of the animals: no face reads outside its sheet, and no big sheet is mostly empty (the game unpacks all of it). Mended with tools/trim_sheets.py.
+// The sheets of the animals: no face reads outside its sheet, and no big sheet has empty rows at the foot (the game unpacks all of it). Mended with tools/trim_sheets.py.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 const RP = process.env.QOL_RP;
 const ok = (c, t) => console.log((c ? "ok   " : "FAIL ") + t);
@@ -30,7 +30,8 @@ for (const f of [...files("entity"), ...files("attachables")]) {
       const u = [g.description.texture_width, g.description.texture_height];
       if (W / u[0] !== H / u[1]) bent.push(d.identifier);
       if (need[0] > u[0] || need[1] > u[1]) out.push(d.identifier);
-      if (!d.identifier.includes("look_") && u.some((n, i) => n % 2 === 0 && n / 2 >= need[i])) empty.push(d.identifier);
+      if (u[0] % 2 === 0 && u[0] / 2 >= need[0]) empty.push(d.identifier);
+      if (H - Math.ceil(need[1] * H / u[1]) >= 16) empty.push(d.identifier);
     }
   }
 }
@@ -38,4 +39,4 @@ const list = (a) => [...new Set(a)].join(" ");
 ok(seen > 100, `big sheets read: ${seen}`);
 ok(!out.length, "every face reads inside its sheet " + list(out));
 ok(!bent.length, "the size in every geometry has the shape of its picture " + list(bent));
-ok(!empty.length, "no big sheet has an empty half (else run tools/trim_sheets.py) " + list(empty));
+ok(!empty.length, "no big sheet has 16 empty rows at the foot or an empty half (else run tools/trim_sheets.py) " + list(empty));

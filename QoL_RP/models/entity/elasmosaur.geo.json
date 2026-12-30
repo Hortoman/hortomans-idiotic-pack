@@ -5,7 +5,7 @@
       "description": {
         "identifier": "geometry.qol_elasmosaur",
         "texture_width": 1024,
-        "texture_height": 128,
+        "texture_height": 112,
         "visible_bounds_width": 20,
         "visible_bounds_height": 10,
         "visible_bounds_offset": [
