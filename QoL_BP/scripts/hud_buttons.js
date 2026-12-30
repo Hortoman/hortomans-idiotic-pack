@@ -2,14 +2,15 @@
 //   main button   slot 9 alone (proved on Android). It needs slot 9 empty or holding the Pack Menu.
 //   other buttons slot K, then slot 9, in one press. K says which button it was. NOT proved in the game yet, so it opens by stages:
 //                 at first only the map button uses it; once K and 9 have been seen together for a player, the buttons that depend on it appear.
-// If the client sends only the 9, the Quick Wheel opens, and the map is in it. If it sends only the K, the map button switches itself off.
+// If the client sends only the 9, the Quick Wheel opens, and the map is in it. If it sends only the K, the button does nothing but move the hand: one line says where to switch it off.
+// It never switches itself off: two blocks swapped by hand in slots 5 and 6, or a tool the pack picks by itself, look the same from here.
 import { world, system, ItemStack } from "@minecraft/server";
-import { getCfg, saveCfg } from "./config.js";
+import { getCfg } from "./config.js";
 import { warnOnce } from "./util.js";
 
 export const MENU_ITEM = "qol:mod_menu";
 export const MENU_SLOT = 8;
-const PROVED = "qol:hud_pairs", GOT = "qol:got_menu", TAKEN = "qol:menu_item_taken";
+const PROVED = "qol:hud_pairs", GOT = "qol:got_menu", LONE_TOLD = "qol:hud_lone_told", TAKEN = "qol:menu_item_taken";
 // Two keys for each button, so that one of them always differs from the slot in the hand. hud_gen.py holds the same table.
 export const PAIRS = { main: [2, 3], map: [4, 5], extra: [1, 6] };
 export const CODES = { nine: "1", main: ["2", "3"], map: ["4", "5"], extra: ["6", "7"], compass: "c", mount: "d", zoo: "e" };
@@ -19,7 +20,7 @@ const REST = 20, SAY_AFTER = 60, ONLY_K = 4;
 const live = new Map();
 const of = (id) => {
   let s = live.get(id);
-  if (!s) { s = { hand: 0, rest: 0, taken: 0, said: false, proved: undefined, last: null, nine: null, lone: 0, loneAt: -999, ride: undefined, rideAt: -999, n: { pair: 0, nine: 0, late: 0, lone: 0 } }; live.set(id, s); }
+  if (!s) { s = { hand: 0, rest: 0, taken: 0, said: false, proved: undefined, last: null, nine: null, lone: 0, loneAt: -999, ride: undefined, rideAt: -999, map: false, n: { pair: 0, nine: 0, late: 0, lone: 0 } }; live.set(id, s); }
   return s;
 };
 export function buttonsForget(id) { live.delete(id); }
@@ -71,6 +72,7 @@ export function buttonCodes(player, { mini, giant, compass }) {
   const s = of(player.id);
   let hand = 0;
   try { hand = player.selectedSlotIndex ?? 0; } catch {}
+  s.map = false;
   if (cfg.hudButton === false) { s.rest = s.taken = 0; return ""; }
   const nine = slotNine(player), proved = pairsProved(player);
   const pick = (name) => CODES[name][hand === PAIRS[name][0] ? 1 : 0];
@@ -90,7 +92,7 @@ export function buttonCodes(player, { mini, giant, compass }) {
     }
   }
   const pairs = nine === "free" || proved;
-  if (pairs && cfg.mapButton !== false && (mini || giant && proved)) out += pick("map") + (compass ? CODES.compass : "");
+  if (pairs && cfg.mapButton !== false && (mini || giant && proved)) { s.map = true; out += pick("map") + (compass ? CODES.compass : ""); }
   if (proved && !giant) { const c = circumstance(player); if (c) out += pick("extra") + CODES[c]; }
   return out;
 }
@@ -100,14 +102,13 @@ export function readPress(player, was, now, item) {
   const s = of(player.id), tick = system.currentTick ?? 0;
   if (now !== MENU_SLOT) {
     if (was === MENU_SLOT && s.nine && tick - s.nine.tick <= 1 && now !== s.nine.from && BUTTON_OF.has(now)) s.n.late++;
-    // The map button on a client that sends only the K: the hand jumps between its two slots and nothing opens.
-    if (!s.proved && BUTTON_OF.get(now) === "map" && getCfg(player).mapButton !== false) {
+    // What a map button that sends only the K would look like: the hand jumps between its two slots and nothing opens.
+    if (!s.proved && s.map && BUTTON_OF.get(now) === "map" && onTouch(player) !== false) {
       s.lone = tick - s.loneAt <= 60 && BUTTON_OF.get(was) === "map" ? s.lone + 1 : 1;
       s.loneAt = tick; s.n.lone = Math.max(s.n.lone, s.lone);
-      if (s.lone >= ONLY_K) {
-        s.lone = 0;
-        getCfg(player).mapButton = false; saveCfg(player);
-        say(player, "§eThe map button does not work on this device and was switched off. §7The map is in the wheel: tap the button at the top. Settings > Controls & HUD brings it back.");
+      if (s.lone === ONLY_K && !flag(player, LONE_TOLD)) {
+        try { player.setDynamicProperty(LONE_TOLD, true); } catch (e) { warnOnce("hud-lone", e); }
+        say(player, "§eDoes the map button only move your hand? §7Then it does not work on this device: switch it off in Settings > Controls & HUD. The map is in the wheel too.");
       }
     }
     s.last = { tick, was, now };
