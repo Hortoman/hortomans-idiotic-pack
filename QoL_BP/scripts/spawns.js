@@ -167,7 +167,7 @@ export function spawnsReset() {
   spawnStats.lastErr = "";
 }
 
-function isProtectedEntity(entity) {
+export function isProtectedEntity(entity) {
   try {
     if (entity.nameTag && String(entity.nameTag).length > 0) return true;
   } catch {}
@@ -238,6 +238,7 @@ export function initSpawns() {
       if (entity.isValid === false) return;
       if ((entity.dimension?.id ?? "") !== "minecraft:overworld") return;
       if (!isWildCause(e.cause)) return;
+      if (entity.hasTag?.("qol_herd")) return;                 // herds.js has asked already
       if (LEGACY_REPLACED_WILD.has(typeId)) {
         if (isProtectedEntity(entity)) {
           spawnStats.allowed++;
