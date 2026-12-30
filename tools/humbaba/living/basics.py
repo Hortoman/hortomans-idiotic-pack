@@ -111,7 +111,21 @@ def mixed_(S, a, b, w):
     from fight import mixed
     class Q: pass
     q = Q(); q.S = S; return mixed(q, a, b, w)
-BASIC = {1: dict(swat=swat, hooks=hooks, backhand=backhand, kick=kick), 3: dict(jab=jab, yank=yank, reel=reel), 4: dict(slash=slash, combo=combo, turn_cut=turn_cut, pounce=pounce)}
+def heel(M, n=56):
+    """the last body, for whoever has crept in behind the blade: he does not look round. Weight onto the right leg, the trunk goes down over it with the sword held out before him against the fall, the knee comes to the belly and the heel goes off behind him"""
+    hm = HOME(M); r0, b0 = hm["R"]["swing"][0][1], hm["R"]["blade"][0][1]; e = n - 1; a, c, d_, g = 9, 15, 21, 27
+    A = Act(M, n, body=[(0, (0, 7, 5, -3, 0, 0)), (7, (-5, 4, 4, -10, -7, -4)), (c, (-7.5, 4.5, 2, -30, -10, -6)), (d_, (-8.5, 7, -5, -50, -13, -5)), (g, (-8, 6, -5, -48, -12, -5)), (36, (-4, 3, 1, -26, -3, 0)), (45, (0, 5, 5, -10, 0, 0)), (e, (0, 7, 5, -3, 0, 0))], chest=[(0, (-2, 0, 0)), (c, (-14, 6, 0)), (d_, (8, -8, 0)), (36, (-12, 0, 0)), (e, (-2, 0, 0))], head=[(0, (0, 0, 0)), (6, (0, -40, 0)), (c, (4, -46, 6)), (d_, (22, -12, -8)), (36, (-10, 0, 6)), (e, (0, 0, 0))], jaw=[(0, 3), (c, 4), (d_, 34), (36, 8), (e, 3)],
+        feetR=[(0, 4, (-11, 4), 14, 0), (9, 44, (-9, 1), 10, 4), (54, 999, (-11, 4), 14, 3)], feetL=[(0, 9, (11, -4), -14, 0), (42, 999, (11, -4), -14, 5)], sharp=[(d_, 4, .85)], breath=.5, look=(0, 14, -80),
+        R=dict(swing=[(0, r0), (c, (24, -20, .88)), (d_, (16, 6, .96)), (g, (16, 4, .96)), (42, (36, -24, .86)), (e, r0)], blade=[(0, b0), (d_, (.2, .15, .8, .3)), (g, (.2, .15, .8, .3)), (e, b0)]), L=dict(swing=[(0, (34, -46, .84)), (c, (50, -30, .8)), (d_, (70, 10, .92)), (g, (68, 6, .92)), (42, (40, -40, .84)), (e, (34, -46, .84))], palm=[(0, (-.6, -.2, .5)), (e, (-.6, -.2, .5))], fingers=[(0, "claw"), (d_, "splay"), (g, "splay"), (e, "claw")]))
+    old = A.feet
+    def feet(P, i):
+        old(P, i)
+        if a < i < 42:
+            u = mj(i, a, c) * (1 - mj(i, 32, 42)); out_ = mj(i, c + 1, d_ + 1) * (1 - mj(i, g, 35)); s = P.seat("thighL"); hock = P.at("metaL", M.S["metaL"]["head"]); toe_ = P.at("footL", M.S["footL"]["head"])
+            P.limb(("thighL", "shinL"), hock * (1 - u) + (s + V(2.5, -10 - 3 * out_, -8 + 27 * out_)) * u, unit(V(.15, 0, -1) * (1 - out_ * u) + V(.1, -1, -.1) * out_ * u)); P.aim("metaL", unit(unit(toe_ - hock) * (1 - u) + unit(V(0, -1 + .65 * out_, .25 + 1.0 * out_)) * u), V(0, 0, -1) if out_ * u < .02 else unit(V(0, -out_ * u, -1 + out_ * u)))
+            P.world("footL", ry(-14 * (1 - u)) @ rx(-(58 * u + 34 * out_ * u)))
+    A.feet = feet; F = A.run(); toe = lambda P: P.at("footL", M.S["footL"]["head"] + (0, -1.4, -5.0)); f = max(range(16, 28), key=lambda i: float(toe(F[i])[2])); return done(M, F, "kick", (3, 16), [hit(M, F, f, "footL", (2, 2, 2.5), 6, at=toe(F[f]))], behind=True)
+BASIC = {1: dict(swat=swat, hooks=hooks, backhand=backhand, kick=kick), 3: dict(jab=jab, yank=yank, reel=reel), 4: dict(slash=slash, combo=combo, turn_cut=turn_cut, kick=heel, pounce=pounce)}
 if __name__ == "__main__":
     import engine
     for ph, d in BASIC.items():

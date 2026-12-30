@@ -1,0 +1,34 @@
+---
+description: "The order in which a creature is painted, mob or boss: ten steps, the tool for each, what he liked, and how a coat changes in play"
+type: playbook
+status: draft
+updated: "2026-12-30"
+tags: [building, mobs, bosses, looks]
+---
+
+# The order of paint
+
+One page over the notes on looks, so that mobs and bosses are painted by the same hand. Each step goes **on top of** the last; skip what the creature does not need. He called Humbaba's first body "perfect" in this order. Seen by him in pictures, not yet reported from the game.
+
+| # | Step | How | Note and tool |
+|---|---|---|---|
+| 1 | **Base by areas:** two to four materials, each with its own place | below and behind two tones darker, what stands out lit | [looks](mob-looks.md), `light` in [`flesh.py`](../../../tools/remodel/pieces/README.md) |
+| 2 | **Direction:** hair, muscle, scales, wrinkles run with the limb | along long soft shapes one tone the whole length, rings uneven | [coats](coats-and-skin.md) |
+| 3 | **Folds before detail** | dark line, lit edge below it | [coats](coats-and-skin.md#lips-folds-and-light-on-a-face) |
+| 4 | **Shadow baked in,** by groups that move together | look at the widest move, not the resting pose | [boss checks](boss-checks.md), `mesh.py` |
+| 5 | **Uneven at every size:** noise of four sizes as overlay | this is what takes the plastic away | [grime](mob-grime.md) |
+| 6 | **Dirt into the hollows, then runs downwards** | multiplied; the baked shadow says where | [grime](mob-grime.md) |
+| 7 | **Blood, bile, mud from a named place** | red near the wound, runs further off, a brown rim. Bone and teeth get half | [grime](mob-grime.md) |
+| 8 | **Few colours at the end** | 160 for a body; keep eyes and gold out of it | `few` in [`mesh.py`](../../../tools/ik/README.md) |
+| 9 | **Eyes, teeth, claws last,** untouched by the dirt | the strongest contrast sits in the face | [eyes](mob-eyes.md), [mouths](mob-mouths.md) |
+| 10 | **What glows** | alpha 130 of 255 with `entity_emissive_alpha`; first use in the swords, not seen in the game | [chainsword](../game/chainsword.md) |
+
+**For a mob** 1 to 4 and 9 usually do. 5 and 8 are cheap and worth a try on every older animal that looks like plastic. **For something that should frighten,** all ten.
+
+## Coats that change in play
+
+One body, several sheets, chosen by a number the script sets (`qol:coat`): whole and bloody, tar that runs off in six pictures, bones that go to dust in eleven. Made by one rule over all texels ("gone when its moment is past"), so the edge runs over the whole body. A rim one texel wide in a pale colour makes it read as burning or crumbling. A sheet of 512 x 512 takes 1 MB in memory: some twelve are fine for a body that is there for seconds, not for a herd. A wound, a season, an age or a mud bath of an animal can use the same.
+
+## Check
+
+Small, black and still · front, side, below · beside the last thing he liked, same camera · bright ground behind the mouth · one frame of the widest move. **One thing, one look:** what appears on the creature, on the ground, as item and in the hand is painted from the same ramp.

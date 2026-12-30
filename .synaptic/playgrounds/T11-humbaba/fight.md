@@ -120,6 +120,18 @@
 - Killing blow to last bolt: 8.5 s.
 - **Test in the game: T3.112.** The branch `hold/humbaba-fight` is merged; work goes on on main.
 
+## The holes the report card found (2026-12-30, 19:51), 2.90.1
+
+His order: gather everything learnt in the [pipeline](../../knowledge/building/boss-pipeline.md) and the [combat system](../../knowledge/building/boss-fights.md), let them work with the mob recipe and its painting, then iterate if I find it interesting. I did: a report card for any boss (`boss_card.mjs`), and it found three safe places at once.
+
+| Place | Struck a minute before | now | How |
+|---|---|---|---|
+| behind the last body | 0.0 | 2.8 | a new move, `kick`: the heel goes off behind him (`heel` in basics.py) |
+| at the belly of the first | 1.9 | 5.1 | `close` in the brain: grab, frenzy, drop, whirl come after 2 s of leaning |
+| far off with a bow, first body | 1.8 | 3.1 | each shot taken makes him aim 5 % further ahead |
+
+12 fights with each player. Still long in safety for a good shooter (up to 91 s in the first body): on purpose, his rule is "not truly punishing". 71 of 71 test files.
+
 ## State (2026-12-30, second round done): the whole fight is built and HELD
 
 **Where:** the branch `hold/humbaba-fight` holds the pack with the fight in it (up to date with 2.83.0). Tools, moves and notes are on main. **No new version before his word.** To release: merge that branch into main, then the release steps.

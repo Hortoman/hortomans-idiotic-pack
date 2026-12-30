@@ -508,7 +508,7 @@ The boss of the Tower of Babel. He hangs from his post on the summit from the st
 - **Wake him:** four altars with an item frame. One each of Dark Pact, kippah, Mecca block and Communion, in any order. Lightning burns each gift into its fire; the fourth closes the pentagram.
 - **Four bodies,** each with its own name and health bar: the Starved (600), the Flayed (520), the Held (520), Humbaba (800). Killing blows, transformations and the end each have their lightning, which hurts nobody.
 - **He chooses his moves** by distance and by what you do, in strings of one to five blows. **Strike when** he misses, thinks, staggers or is out of breath. Only what touches you hurts, and every arm, leg and the head can be struck and broken.
-- **Watch for:** the grab (with little health left it takes your head), a handful of his own dung (Slowness III for 2 s, Poison for 3), the chain with the sword on it. Shooting from far or staying behind him works for a while.
+- **Watch for:** the grab (with little health left it takes your head), a handful of his own dung (Slowness III for 2 s, Poison for 3), the chain with the sword on it. Shooting from far, clinging to his back or leaning on his belly works for a while, then he answers: he aims further ahead, kicks, grabs.
 - **You die or leave:** he goes back on his post, and what you gave stays given.
 - **He leaves** the Broken Hilt and the Eye of Humbaba, in the flash of the last bolt.
 - **The songs** are not in this download (Raining Blood, Blood and Thunder, Repulsive, Through Silver in Blood): they play only with the separate music pack turned on.

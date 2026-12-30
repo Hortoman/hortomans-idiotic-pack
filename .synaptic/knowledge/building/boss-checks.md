@@ -8,7 +8,7 @@ tags: [building, mobs, looks, performance]
 
 # From animals to a boss
 
-For any creature that never lived. **A list to pick from, not a review of anybody's drawing.** The boss belongs to whoever draws it, and his taste rules. Rules made for real animals (nothing the fossils deny, no spikes for show, one clean outline) do not bind it.
+For any creature that never lived. **A list to pick from, not a review of anybody's drawing.** The boss belongs to whoever draws it, and his taste rules. **In use since Humbaba:** the [order of paint](paint-order.md) and the [boss pipeline](boss-pipeline.md). Rules made for real animals (nothing the fossils deny, no spikes for show, one clean outline) do not bind it.
 
 ## The look, in the order that paid most on the animals
 

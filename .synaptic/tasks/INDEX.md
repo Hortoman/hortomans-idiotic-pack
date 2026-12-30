@@ -4,6 +4,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
+| T49 | [ ] | `(him)` Everything joined, checked for undone changes, feature page with one current picture an entry: 2.91.0; waits for his test (T3.113 to T3.115). Seen, not changed: the wild megafauna all wear their first coat, the design wanted four at random and a rare opal | inline | him, 2026-12-30 | [release steps](../knowledge/building/release-steps.md) | 2026-12-30 |
 | T48 | [ ] | `(him)` Idle hands (drink, smoke) and the face after a survived fall: built, 2.89.0; waits for his test (T3.111) | [tasks](../playgrounds/T48-overlays/tasks.md) | P4 | — | 2026-12-30 |
 | T47 | [ ] | `(him)` The sword with the eye, three stages, then Humbaba's Cursed Chainsword: built, 2.88.0; waits for his test (T3.110) | [chainsword](../knowledge/game/chainsword.md#the-eye-in-the-sword-t47) | him, 2026-12-30 | [fight](../playgrounds/T11-humbaba/fight.md) | 2026-12-30 |
 | T46 | [ ] | `(him)` Assault rifle with its cat, better shooting, new models in the hand, all icons: built, 2.87.0; waits for his test (T3.109) | inline | P3 | [guns](../knowledge/game/guns.md) | 2026-12-30 |
@@ -51,7 +52,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T26 | [ ] | `(him)` Mount whistle built in 2.49.0, waits for his test | playgrounds/T26-whistle/tasks.md | P24 | | 2026-12-28 |
 | T27 | [ ] | `(him)` Tome (field guide) built in 2.50.0, waits for his test | playgrounds/T27-field-guide/tasks.md | P25 | | 2026-12-28 |
 | T28 | [ ] | `(him)` Audit of Babel and zoo: leftovers removed, double build fixed (2.50.2), waits for his test | inline | — | [babel](../knowledge/game/babel.md) | 2026-12-28 |
-| T11 | [ ] | `(him)` Humbaba, the boss on top of Babel: **released in 2.90.0**, mock-tested, never opened in the game. The way to make the next boss is in the [boss pipeline](../knowledge/building/boss-pipeline.md). Next: his test (T3.112), then difficulty, health and damage | playgrounds/T11-humbaba/fight.md | — | | 2026-12-30 |
+| T11 | [ ] | `(him)` Humbaba, the boss on top of Babel: **released in 2.90.0, holes closed in 2.90.1**, mock-tested, never opened in the game. The way to make the next boss is in the [boss pipeline](../knowledge/building/boss-pipeline.md). Next: his test (T3.112), then difficulty, health and damage | playgrounds/T11-humbaba/fight.md | — | | 2026-12-30 |
 
 **Current batch:** 2.40.0 pushed (the zoo, waiting for his test). Testing on hold, he will say when (2026-12-28). Mars terrain and red forests done (2.44.0); parked by him (2026-12-28). Zoo hold lifted by his racetrack and arena order (2026-12-29). Harpooner and Sailrunner removed in 2.47.0; ants finished in 2.48.0 (T9), waiting for his test.
 
