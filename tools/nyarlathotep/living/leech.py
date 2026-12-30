@@ -36,7 +36,7 @@ def play(W, n, C, gape=((0, 4),), roll=((0, 0),), loop=False, travel=None, shive
         if shiver and shiver[0] <= i < shiver[1]: c[-3:, 0] += .7 * math.sin(i * 2.9); c[-2:, 1] += .4 * math.sin(i * 3.7)
         c[:, 1] = np.maximum(c[:, 1], 2.3); out.append(lay(W, c, float(G[i]), float(Ro[i])))
     return out, dict(loop=loop, travel=np.zeros(n) if travel is None else k(travel))
-LIE = ((5, 2.4, 17), (-6, 2.4, 13), (5, 2.5, 5), (-4, 2.5, -4), (0, 3.4, -13)); REAR = ((9, 2.4, 13), (-9, 2.4, 13), (-7, 2.5, 2), (3, 4.5, 3), (4, 15, 9), (0, 20, 1)); LIE6 = ((5, 2.4, 17), (-5, 2.4, 14), (4, 2.5, 7), (-3, 2.5, 0), (2, 2.6, -7), (0, 3.4, -14))
+LIE = ((5, 2.4, 17), (-6, 2.4, 13), (5, 2.5, 5), (-4, 2.5, -4), (0, 3.4, -13)); REAR = ((5, 2.4, 9), (-4, 2.4, 9), (-4, 2.5, 2), (1, 6, 1), (2, 14, 6), (0, 18, -1)); LIE6 = ((5, 2.4, 17), (-5, 2.4, 14), (4, 2.5, 7), (-3, 2.5, 0), (2, 2.6, -7), (0, 3.4, -14))
 def fall(W, n=62):
     """torn off: it hits the floor, thrashes, and finds out which end is the head"""
     F = lambda s, h=2.4: ((s * 9, h, 9), (s * 2, h + 1, 15), (-s * 8, h, 6), (-s * 3, h, -5), (s * 7, h + 1.5, -3), (s * 3, h + 3, -13)); return play(W, n, [(0, ((1, 5, 18), (0, 7, 12), (0, 8, 5), (0, 7, -2), (0, 5, -9), (0, 3, -16))), (6, F(1)), (12, F(-1.1)), (18, F(1.2)), (25, F(-1)), (33, F(.7)), (44, LIE6), (n - 1, LIE6)], gape=[(0, 10), (8, 46), (16, 10), (24, 40), (40, 6)], roll=[(0, 0), (8, 70), (16, -80), (25, 50), (40, 0)])
@@ -50,7 +50,7 @@ def crawl(W, n=32):
     return out, dict(loop=True, travel=np.arange(n) / n * 16.0)
 def spring(W, n=88, hold=0):
     """gathers itself (0 to 20), draws the head back over its own coils and trembles (20 to 36: this is the warning), goes (37 to 45), lies there emptied (46 to 72: this is your turn)"""
-    h = hold; n += h; far = 82; fly = ((0, 7, 19), (0, 10, 12), (0, 12, 4), (0, 13, -4), (0, 12.5, -11), (0, 11, -18)); hit = ((1, 3, 18), (-1, 5, 12), (1, 4, 5), (0, 3, -2), (0, 2.5, -9), (0, 2.4, -16)); slack = ((5, 2.4, 16), (-3, 2.4, 13), (3, 2.4, 6), (-2, 2.4, -1), (3, 2.4, -7), (1, 2.3, -14)); deep = ((9, 2.4, 13), (-9, 2.4, 14), (-9, 2.5, 4), (2, 4, 5), (6, 13, 15), (0, 17, 9))
+    h = hold; n += h; far = 82; fly = ((0, 7, 19), (0, 10, 12), (0, 12, 4), (0, 13, -4), (0, 12.5, -11), (0, 11, -18)); hit = ((1, 3, 18), (-1, 5, 12), (1, 4, 5), (0, 3, -2), (0, 2.5, -9), (0, 2.4, -16)); slack = ((5, 2.4, 16), (-3, 2.4, 13), (3, 2.4, 6), (-2, 2.4, -1), (3, 2.4, -7), (1, 2.3, -14)); deep = ((5, 2.4, 9), (-4, 2.4, 9), (-4, 2.6, 3), (0, 7, 4), (3, 13, 11), (0, 15, 4))
     P, x = play(W, n, [(0, LIE6), (18, REAR), (33 + h, REAR), (37 + h, deep), (40 + h, ((3, 5, 17), (-2, 8, 12), (1, 11, 5), (0, 13, -3), (0, 14, -10), (0, 13, -17))), (43 + h, fly), (48 + h, hit), (55 + h, slack), (72 + h, slack), (n - 1, LIE6)], gape=[(0, 6), (16, 8), (30 + h, 30), (37 + h, 14), (41 + h, 58), (46 + h, 58), (48 + h, 0), (72 + h, 3), (n - 1, 6)], travel=[(0, 0), (37 + h, 0), (39 + h, 8), (47 + h, far), (52 + h, far + 6), (n - 1, far + 6)], shiver=(20, 37 + h)); x.update(tell=(14, 37 + h), hits=[(40 + h, 48 + h, "head")], open=(50 + h, 74 + h)); return P, x
 def twice(W):
     """from the second body on: the same spring, but it holds the tremble longer, and you will have rolled"""
