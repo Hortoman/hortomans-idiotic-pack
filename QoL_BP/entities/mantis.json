@@ -353,6 +353,7 @@
           "must_see": false,
           "reselect_targets": true,
           "within_radius": 40,
+          "scan_interval": 20,
           "entity_types": [
             {
               "filters": {
@@ -388,12 +389,22 @@
           "must_see": false,
           "reselect_targets": true,
           "within_radius": 40,
+          "scan_interval": 20,
           "entity_types": [
             {
               "filters": {
-                "test": "is_family",
-                "subject": "other",
-                "value": "qol_arena_blue"
+                "any_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "qol_arena_blue"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "qol_arena_blue"
+                  }
+                ]
               },
               "max_dist": 40
             }
@@ -404,9 +415,18 @@
           "entity_types": [
             {
               "filters": {
-                "test": "is_family",
-                "subject": "other",
-                "value": "qol_arena_blue"
+                "any_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "qol_arena_blue"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "qol_arena_blue"
+                  }
+                ]
               }
             }
           ]
@@ -423,12 +443,22 @@
           "must_see": false,
           "reselect_targets": true,
           "within_radius": 40,
+          "scan_interval": 20,
           "entity_types": [
             {
               "filters": {
-                "test": "is_family",
-                "subject": "other",
-                "value": "qol_arena_red"
+                "any_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "qol_arena_red"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "qol_arena_red"
+                  }
+                ]
               },
               "max_dist": 40
             }
@@ -439,9 +469,18 @@
           "entity_types": [
             {
               "filters": {
-                "test": "is_family",
-                "subject": "other",
-                "value": "qol_arena_red"
+                "any_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "qol_arena_red"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "qol_arena_red"
+                  }
+                ]
               }
             }
           ]
@@ -458,6 +497,7 @@
           "must_see": false,
           "reselect_targets": true,
           "within_radius": 40,
+          "scan_interval": 20,
           "entity_types": [
             {
               "filters": {

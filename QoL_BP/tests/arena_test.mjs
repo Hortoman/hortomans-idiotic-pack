@@ -14,7 +14,8 @@ const make = w.spawnEntity.bind(w);
 w.spawnEntity = (id, at) => { const e = make(id, at); e.addEffect = () => {}; e.getProperty = () => undefined; e.hp = 20; e.getComponent = () => ({ currentValue: e.hp, resetToMaxValue: () => { e.hp = 20; } }); return e; };
 ok(C.x0 > T.x0 + T.wide && C.x1 < T.x1 - T.wide && C.z0 - 2 > T.z0 + T.wide && C.z1 < T.z1 - T.wide, "the court and its post sit inside the race track's infield");
 ok(L.grounds().some((o) => o[6] === "qol:arena_post"), "the arena post is built");
-const id = (n) => "qol:" + n, list = A.fighters();
+const id = (n) => "qol:" + n, whole = A.fighters(), list = whole.filter((m) => !m.boss && !m.guest);
+ok(["qol:humbaba", "minecraft:iron_golem", "minecraft:wither", "minecraft:warden"].every((n) => whole.some((m) => m.id === n)), "Humbaba, the golem and the game's bosses are on the list");
 ok(["kangaroo", "seagull", "trilobite", "mosasaur"].every((n) => list.some((m) => m.id === id(n))), "the peaceful and the swimmers can fight: " + list.length);
 ok(!list.some((m) => m.id === id("ant_queen")) && list.every((m) => A.damageOf(m) > 0), "everyone on the list can hurt");
 
@@ -43,4 +44,4 @@ ok(w.ents.length === 0 && !A.startBout(p), "nobody picked cannot start");
 A.choose([]);
 globalThis.__answers = [() => ({ selection: 1 }), () => ({ selection: 1 }), () => ({ selection: 3 }), () => ({ selection: 0 })];
 await A.openPost(p); await new Promise((r) => setTimeout(r, 10));
-ok(A.picked().join() === [list[0].id, list[1].id].join(), "the post's list picks in order");
+ok(A.picked().join() === [whole[0].id, whole[1].id].join(), "the post's list picks in order");

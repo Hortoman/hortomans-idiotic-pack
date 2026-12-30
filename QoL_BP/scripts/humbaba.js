@@ -190,7 +190,7 @@ function sling(f, k) {
 }
 /** Nobody left to kill: back on the post. What was offered stays offered. */
 export function lost(f) {
-  if (f.foes) { f.alone = 0; return; } freeHeld(f); if (!f.id) { drop(f); f.after?.(); return; } for (const p of around(f, 90)) say(p, "§8§oHe hangs again, and waits."); f.yaw = f.pole ? 0 : f.yaw; f.loc = { ...f.base }; hang(f);
+  if (f.foes) { f.alone = 0; return; } f.won = true; freeHeld(f); if (!f.id) { drop(f); f.after?.(); return; } for (const p of around(f, 90)) say(p, "§8§oHe hangs again, and waits."); f.yaw = f.pole ? 0 : f.yaw; f.loc = { ...f.base }; hang(f);
 }
 
 // ---- the summit: the gifts, the fires, the pentagram
@@ -265,7 +265,7 @@ export function fightHere(player, ph = "1") {
   const l = player.location, v = player.getViewDirection(), n = Math.hypot(v.x, v.z) || 1, base = { x: Math.floor(l.x + v.x / n * 12) + 0.5, y: Math.floor(l.y), z: Math.floor(l.z + v.z / n * 12) + 0.5 }, key = `here${player.dimension.id}`; const old = fights.get(key); if (old) drop(old); restore(player.dimension);
   const f = start(player.dimension, base, { reach: 40 }); f.yaw = facing(f, l); f.song = SONG[ph]; body(f, String(ph), "roar"); f.stage = "change"; later(f, BODIES[ph].acts.roar.n, () => ready(f)); return f;
 }
-export function stopHere(player) { let n = 0; for (const f of [...fights.values()]) if (f.dim.id === player.dimension.id && !f.id && !f.foes) { drop(f); n++; } for (const e of player.dimension.getEntities({ families: [FAMILY], location: player.location, maxDistance: 90 })) if (![...fights.values()].some((f) => f.e?.id === e.id)) try { e.remove(); } catch {} restore(player.dimension); return n; }
+export function stopHere(player) { let n = 0; for (const f of [...fights.values()]) if (f.dim.id === player.dimension.id && !f.id && !f.arena) { drop(f); n++; } for (const e of player.dimension.getEntities({ families: [FAMILY], location: player.location, maxDistance: 90 })) if (![...fights.values()].some((f) => f.e?.id === e.id)) try { e.remove(); } catch {} restore(player.dimension); return n; }
 /** Cheats: the whole of it from the first bolt, here, where you look. */
 export function summonHere(player) { stopHere(player); const l = player.location, v = player.getViewDirection(), n = Math.hypot(v.x, v.z) || 1; return ceremony(player.dimension, { x: Math.floor(l.x + v.x / n * 6), y: Math.floor(l.y), z: Math.floor(l.z + v.z / n * 6) }, { reach: 15 }); }
 export function toSummit(player) {

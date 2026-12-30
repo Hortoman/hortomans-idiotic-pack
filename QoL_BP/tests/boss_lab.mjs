@@ -21,12 +21,13 @@ export function lab(K, { y = 0, note, ring = 23, post, size = 1.25 } = {}) {
     spawnEntity(id, l) {
       if (/lightning/.test(id)) { this.bolts.push({ l, tick: system.currentTick }); for (const p of players) if (Math.hypot(p.location.x - l.x, p.location.z - l.z) < 4 && !(p.cover > system.currentTick)) p.struck = (p.struck ?? 0) + 1; return {}; }
       const b = Object.values(BODIES).find((q) => q.id === id), d = this, e = { id: `e${++nid}`, typeId: id, location: { ...l }, isValid: true, dimension: d, hp: b?.health ?? 20, props: { "qol:beaten": false }, v: { x: 0, y: 0, z: 0 }, rot: 0, fights: (b?.health ?? 0) > 0,
+        tags: [], events: [], addTag(t) { this.tags.push(t); }, getTags() { return this.tags; }, triggerEvent(t) { this.events.push(t); }, addEffect() {}, extinguishFire() {}, applyKnockback(h) { this.v = { x: h.x * 0.6, y: 0, z: h.z * 0.6 }; }, getHeadLocation() { return { x: this.location.x, y: this.location.y + 2, z: this.location.z }; }, getRotation() { return { x: 0, y: this.rot }; },
         setProperty(k, v) { this.props[k] = v; }, getProperty(k) { return this.props[k]; }, remove() { this.isValid = false; d.ents = d.ents.filter((q) => q !== this); }, teleport(p, o) { this.location = { x: p.x, y: p.y, z: p.z }; if (o?.rotation) this.rot = o.rotation.y; }, setRotation(r) { this.rot = r.y; },
-        getComponent(n) { const e = this; return /health/.test(n) ? { get currentValue() { return e.hp; } } : undefined; }, getVelocity() { return this.v; }, clearVelocity() { this.v = { x: 0, y: 0, z: 0 }; }, applyImpulse(v) { this.v = { x: v.x, y: v.y, z: v.z }; },
-        applyDamage(n) { if (this.ouch > system.currentTick) return false; this.ouch = system.currentTick + 10; if (this.hp - n <= 0) { this.props["qol:beaten"] = true; return true; } this.hp -= n; return true; } };
+        getComponent(n) { const e = this; return /health/.test(n) ? { get currentValue() { return e.hp; }, setCurrentValue(v) { e.hp = v; }, resetToMaxValue() {} } : undefined; }, getVelocity() { return this.v; }, clearVelocity() { this.v = { x: 0, y: 0, z: 0 }; }, applyImpulse(v) { this.v = { x: v.x, y: v.y, z: v.z }; },
+        applyDamage(n, o) { if (this.ouch > system.currentTick) return false; this.ouch = system.currentTick + 10; this.by = o?.damagingEntity ?? this.by; if (!b && this.hp - n <= 0) { this.hp = 0; this.remove(); return true; } if (this.hp - n <= 0) { this.props["qol:beaten"] = true; return true; } this.hp -= n; return true; } };
       this.ents.push(e); return e;
     }
-    getEntities() { return this.ents.filter((e) => e.typeId.startsWith("qol:")); }
+    getEntities(q) { return this.ents.filter((e) => q?.tags ? q.tags.every((t) => e.tags.includes(t)) : e.typeId.startsWith("qol:")); }
   }
   const dim = new Dim(); world.getDimension = () => dim; let players = []; world.getAllPlayers = () => players;
   const mk = (id, x, z) => ({ id, typeId: "minecraft:player", isValid: true, dimension: dim, location: { x, y: Y, z }, hp: 20, taken: 0, hits: 0, v: { x: 0, z: 0 }, bag: [], selectedSlotIndex: 0, camera: { fade() {} }, onScreenDisplay: { setActionBar() {}, setTitle() {} }, look: [0, 0, 1],
@@ -98,5 +99,5 @@ export function lab(K, { y = 0, note, ring = 23, post, size = 1.25 } = {}) {
   function reach(max = 20) { const out = []; for (const ph of Object.keys(K.S.moves)) for (const [n, m] of blows(ph)) { const row = []; for (let d = 1; d <= max; d++) { const q = sidesOf(m).map((s) => one(ph, n, d, s)); row.push(q.reduce((a, b) => a + b, 0) / q.length); } const first = row.findIndex((v) => v > 0.5), last = row.length - 1 - [...row].reverse().findIndex((v) => v > 0.5); out.push({ ph, name: n, at: m.at, row, from: first + 1, to: last + 1 }); } return out; }
   function fairness() { const out = []; for (const ph of Object.keys(K.S.moves)) for (const [n, m] of blows(ph)) { const lo = Math.max(1.4, m.at[0]), hi = m.at[1], all = []; for (const q of [0.15, 0.5, 0.85]) for (const s of sidesOf(m)) { const d = lo + (hi - lo) * q; all.push([one(ph, n, d, s), [...Array(12).keys()].filter((i) => !one(ph, n, d, s, i / 12 * 6.2832)).length]); } out.push({ ph, name: n, still: all.reduce((a, q) => a + q[0], 0) / all.length, ways: Math.min(...all.map((q) => q[1])) }); } return out; }
   const save = (path, r) => writeFileSync(path, JSON.stringify(r.rows));
-  return { K, dim, Y, mk, BOTS, go, clear, whole, line, reach, fairness, save, props, seed, get players() { return players; }, set players(v) { players = v; }, get tick() { return tick; } };
+  return { K, dim, Y, mk, BOTS, go, now, clear, whole, line, reach, fairness, save, props, seed, get players() { return players; }, set players(v) { players = v; }, get tick() { return tick; } };
 }

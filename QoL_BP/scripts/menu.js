@@ -2,7 +2,8 @@ import * as Server from "@minecraft/server";
 const { world, system, ItemStack } = Server;
 import { ModalFormData, ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import { giveChain, giveEyes, SWORD, HILT } from "./chainsword.js";
-import { fightHere, stopHere, toSummit } from "./humbaba.js";
+import { fightHere, stopHere, toSummit, summonHere } from "./humbaba.js";
+import { bossGear } from "./boss_gear.js";
 import { startEvent, EVENT_IDS, eventTitle, spawnTestMob, spawnEntityById, eventShelved, eventNote, eventTimerLeft, eventTimerSkip } from "./events.js";
 import { DAILY, DAILY_IDS, WORLD_DAILY_IDS, FAITH_EVENTS, WEEKDAYS, dailyAllowed, setDailyAllowed, triggerDaily, todayLine } from "./days.js";
 import { CONCEPT_EVENTS, CONCEPT_MOBS } from "./concepts.js";
@@ -973,8 +974,11 @@ const MARS_PAGE = page("Mars", "Needs Minecraft 26.50+", ICON("mars"), [
   action("Come home", "Back where you left", ICON("back"), (player) => { try { marsLeave(player); } catch (e) { warnOnce("mars-home", e); } return "close"; }),
 ]);
 
+const BOSS_KIT = action("Boss kit", "Armour worn, every laser gun, potions, apples", "textures/items/netherite_chestplate", (player) => { try { bossGear(player); player.sendMessage("§aYou are ready. §7What found no room lies at your feet."); } catch (e) { warnOnce("boss-kit", e); } return "close"; });
 const HUMBABA_PAGE = page("Humbaba", "The boss on top of Babel", "textures/items/qol_humbaba_eye", [
   action("To his post", "On top of the nearest finished tower", ICON("babel"), (player) => { if (!toSummit(player)) try { player.sendMessage("§cNo finished tower is known yet."); } catch {} return "close"; }),
+  BOSS_KIT,
+  action("The whole summoning, here", "Star, post, four bolts, the eye. Flat ground, 25 blocks wide", ICON("babel"), (player) => { summonHere(player); return "close"; }),
   ...[["1", "The Starved"], ["2", "The Flayed"], ["3", "The Held"], ["4", "Whole again"]].map(([n, name]) => action(`Body ${n}: ${name}`, "Fight from here on, 12 blocks ahead", ICON("tools"), (player) => { fightHere(player, n); return "close"; })),
   action("Take him away", "Ends a fight started from here", ICON("back"), (player) => { stopHere(player); return "close"; }),
 ]);
@@ -1138,6 +1142,7 @@ function buildCheatsPage() {
     buildEcosystemPage(),
     buildSpawnPage(),
     ITEMS_PAGE,
+    BOSS_KIT,
     TRIGGERS_PAGE,
     FAITH_PAGE,
     action("Pack Diagnostics", "Card, Log, HUD, Spawns & Zoo", ICON("diag"), (player, cfg, stay) => openPackDiagAction(player, stay)),

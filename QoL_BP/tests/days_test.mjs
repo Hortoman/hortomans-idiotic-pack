@@ -184,7 +184,7 @@ ok(D.todayLine().startsWith("Wednesday"), "todayLine: " + D.todayLine());
   const relToggle = relModal?.controls.find((c) => c[0] === "toggle" && String(c[1]).replace(/§./g, "").startsWith("Religion system"));
   const relLabel = relModal?.controls.find((c) => c[0] === "label")?.[1] || "";
   ok(Boolean(relModal && relToggle && ["Holy Sunday", "Science Day", "Jumu'ah", "Sabbath", "Black Sabbath"].every((n) => relLabel.includes(n))), "Religion System modal has the switch and all five faith days");
-  const lab = (await walk(["World & Cheats"]))[1].buttons; ok(lab.join() === "Zoo & Worlds,Ecosystem & Spawns [World],Spawn Mobs (by Family),Give Mod Items,Trigger Events,Change Religion,Pack Diagnostics,Coming Soon,Play,Map,Settings,World & Cheats,Sort,Chests,Full Map,Close", "World & Cheats pages (" + lab.join() + ")");
+  const lab = (await walk(["World & Cheats"]))[1].buttons; ok(lab.join() === "Zoo & Worlds,Ecosystem & Spawns [World],Spawn Mobs (by Family),Give Mod Items,Boss kit,Trigger Events,Change Religion,Pack Diagnostics,Coming Soon,Play,Map,Settings,World & Cheats,Sort,Chests,Full Map,Close", "World & Cheats pages (" + lab.join() + ")");
   const trig = (await walk(["World & Cheats", "Trigger Events"]))[2].buttons; ok(["Trigger Chicken Jockey", "Trigger War of the Worlds", "Trigger Fuck You Day", "Trigger Sabbath"].every((n) => trig.includes(n)), "every event can be triggered from one page");
 }
 

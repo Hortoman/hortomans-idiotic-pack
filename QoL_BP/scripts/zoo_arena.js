@@ -1,6 +1,8 @@
 // The zoo's fighting arena (T32, T34): a court in the race track's infield. An arena post picks up to four fighters; they are spawned and fight with
 // the game's own AI and their own health (groups from make_arena.py): red goes for blue, blue for red. One picked alone goes for the player
-// who steps into the other half. The script only starts the fight, keeps them on the court and says who won. Only mock-tested.
+// who steps into the other half. The game's own fighters (GUESTS: iron golem, Wither, Warden ...) have no such groups: the script sets them on
+// their enemy with a blow in his name that takes no health (goad). Humbaba begins with his whole summoning, and the others come when he is off
+// his post; he strikes whoever is on the other side, or, alone, the players. The script only starts the fight, keeps them on the court and says who won. Only mock-tested.
 import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { ZOO } from "./zoo_data.js";
@@ -9,32 +11,74 @@ import { pickMenu } from "./zoo_pick.js";
 import { askForm } from "./forms.js";
 import { warnOnce } from "./util.js";
 import { timed } from "./ruler.js";
+import { ceremony, restore, kit } from "./humbaba.js";
 
 export const POST = "qol:arena_post", TAG = "qolzoo_fight";
 const ZOO_ID = "qol:zoo", PICK = "qol:arena_pick", LONGEST = 3600;
 const TEAMS = ["§cRed", "§9Blue"], NEVER = ["qol:ant_queen", "qol:ant_larva"];          // the queen would lay eggs on the court
+export const HUMBABA = "qol:humbaba";
+/** From the game itself. egg: the picture; up: how far above the court it appears. The Ender Dragon is not among them: outside the End she only flies away. */
+export const GUESTS = [["iron_golem", "Iron Golem", 100], ["wither", "Wither", 600, 1], ["warden", "Warden", 500], ["elder_guardian", "Elder Guardian", 80], ["ravager", "Ravager", 100]].map(([k, name, hp, up = 0]) => ({ id: "minecraft:" + k, name, hp, up, guest: true, icon: `textures/items/spawn_eggs/spawn_egg_${k}` }));
+const EXTRA = [{ id: HUMBABA, name: "Humbaba", hp: 2440, boss: true, icon: "textures/items/qol_humbaba_eye" }, ...GUESTS], GRIEF = "qol:arena_grief";
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
 const zoo = () => { try { return world.getDimension(ZOO_ID); } catch { return undefined; } };
 const watchers = () => world.getAllPlayers().filter((p) => p.dimension.id === ZOO_ID && Math.hypot(p.location.x - (COURT.x0 + COURT.x1) / 2, p.location.z - (COURT.z0 + COURT.z1) / 2) < 40);
 
-export const fighters = (data = ZOO) => data.mobs.filter((m) => m.hp > 0 && !m.id.startsWith("qol:look_") && !NEVER.includes(m.id)).sort((a, b) => a.name.localeCompare(b.name));
+export const fighters = (data = ZOO) => [...EXTRA, ...data.mobs.filter((m) => m.hp > 0 && !m.id.startsWith("qol:look_") && !m.id.startsWith("qol:humbaba") && !NEVER.includes(m.id)).sort((a, b) => a.name.localeCompare(b.name))];
 export const damageOf = (m) => m.bite || Math.max(1, Math.round(m.hp / 10));            // one that never bites still kicks
 const spot = (team, i, many) => ({ x: team ? COURT.x1 - 3.5 : COURT.x0 + 4.5, y: FLOOR + 1, z: (COURT.z0 + COURT.z1 + 1) / 2 + (many > 1 ? (i ? 3.5 : -3.5) : 0) });
 
 let bout = null, loop = null;
+const boss = kit.fights;
 export const boutState = () => bout;
 /** Up to four picks in order: 1 and 3 are red, 2 and 4 blue. */
 export const picked = () => {
   let ids = []; try { ids = JSON.parse(world.getDynamicProperty(PICK) ?? "[]"); } catch {}
-  return ids.filter((id) => fighters().some((m) => m.id === id)).slice(0, 4);
+  const known = fighters(), one = ids.indexOf(HUMBABA); return ids.filter((id, i) => known.some((m) => m.id === id) && (id !== HUMBABA || i === one)).slice(0, 4);          // there is only one of him
 };
 export function choose(ids) { clearBout(); world.setDynamicProperty(PICK, JSON.stringify(ids.filter(Boolean).slice(0, 4))); }
 const sidesOf = (ids) => [0, 1].map((team) => ids.filter((_, i) => i % 2 === team));
 
+/** While the Wither or a ravager is here nothing on the court is broken; what the world's rule was is written down. */
+function peace(on) {
+  try {
+    const was = world.getDynamicProperty(GRIEF);
+    if (on && was === undefined) { world.setDynamicProperty(GRIEF, world.gameRules.mobGriefing ? "t" : "f"); world.gameRules.mobGriefing = false; }
+    if (!on && was !== undefined) { world.gameRules.mobGriefing = was === "t"; world.setDynamicProperty(GRIEF, undefined); }
+  } catch (e) { warnOnce("arena-grief", e); }
+}
 export function clearBout() {
   bout = null;
   if (loop !== null) { system.clearRun(loop); loop = null; }
+  for (const f of [...boss.values()]) if (f.arena) kit.drop(f);
+  const dim = zoo(); if (dim) { restore(dim); peace(false); }
   try { for (const m of zoo()?.getEntities({ tags: [TAG] }) ?? []) m.remove(); } catch (e) { warnOnce("arena-clear", e); }
+}
+
+const TEAM_TAG = ["qol_arena_red", "qol_arena_blue"];
+/** The fighters come onto the court. False when a side stays empty. */
+function enter(player, all) {
+  const dim = zoo(), refused = [], solo = bout.solo;
+  for (const f of all) {
+    const { mob, team, at } = f;
+    try {
+      const e = f.e = dim.spawnEntity(mob.id, { ...at, y: at.y + (mob.up ?? 0) });
+      e.addTag(TAG); if (!solo) e.addTag(TEAM_TAG[team]); e.nameTag = `${TEAMS[team]}§r ${mob.name}`;
+      try { e.addEffect("water_breathing", 1000000, { showParticles: false }); } catch {}
+      if (!mob.guest) system.run(() => { try { if (e.getProperty("qol:stage") !== undefined) e.triggerEvent("qol:adult"); e.triggerEvent("qol:arena_" + (solo ? "wait" : team ? "blue" : "red")); } catch (err) { warnOnce("arena-wait", err); } });
+      bout.list.push(f);
+    } catch (err) { refused.push(`${mob.name} (${String(err?.message ?? err).slice(0, 80)})`); warnOnce("arena-spawn-" + mob.id, err); }
+  }
+  if (refused.length) for (const p of player ? [player] : watchers()) say(p, `§cCould not spawn: ${refused.join(", ")}`);
+  if (!bout.list.some((f) => f.team === 0) || (!solo && !bout.list.some((f) => f.team === 1))) { clearBout(); return false; }
+  return true;
+}
+/** The game's own fighters are made angry: a blow in the enemy's name, and the health it takes is given back. */
+function goad(f) {
+  const foes = bout.list.filter((q) => q.team !== f.team && alive(q)).map((q) => q.boss ? q.boss.e : q.e).filter((e) => e?.isValid), l = f.e.location; if (!foes.length) return;
+  try { if (foes.some((e) => e.id === f.e.target?.id)) return; } catch {}
+  const foe = foes.sort((a, b) => Math.hypot(a.location.x - l.x, a.location.z - l.z) - Math.hypot(b.location.x - l.x, b.location.z - l.z))[0];
+  try { const h = f.e.getComponent("minecraft:health"), was = h.currentValue; if (was <= 2) return; f.e.applyDamage(1, { cause: "entityAttack", damagingEntity: foe }); system.run(() => { try { if (h.currentValue > 0 && h.currentValue < was) h.setCurrentValue(Math.min(was, h.currentValue + 1)); } catch {} }); } catch (e) { warnOnce("arena-goad", e); }
 }
 
 export function startBout(player) {
@@ -43,35 +87,32 @@ export function startBout(player) {
   const sides = sidesOf(ids), solo = ids.length === 1;   // one picked: it waits for a player
   if (!ids.length) { say(player, "§7Choose the fighters first."); return false; }
   clearBout();
-  const list = [], refused = [];
-  sides.forEach((side, team) => side.forEach((id, i) => {
-    const mob = fighters().find((m) => m.id === id);
-    try {
-      const at = spot(team, i, side.length), e = dim.spawnEntity(id, at);
-      e.addTag(TAG); e.nameTag = `${TEAMS[team]}§r ${mob.name}`;
-      try { e.addEffect("water_breathing", 1000000, { showParticles: false }); } catch {}
-      system.run(() => { try { if (e.getProperty("qol:stage") !== undefined) e.triggerEvent("qol:adult"); e.triggerEvent("qol:arena_" + (solo ? "wait" : team ? "blue" : "red")); } catch (err) { warnOnce("arena-wait", err); } });
-      list.push({ e, mob, team, at });
-    } catch (err) { refused.push(`${mob.name} (${String(err?.message ?? err).slice(0, 80)})`); warnOnce("arena-spawn-" + id, err); }
-  }));
-  if (refused.length) say(player, `§cCould not spawn: ${refused.join(", ")}`);
-  if (!list.some((f) => f.team === 0) || (!solo && !list.some((f) => f.team === 1))) { clearBout(); return false; }
-  bout = { list, t0: system.currentTick, winner: null, solo, foe: null };
-  if (solo) say(player, `§e${list[0].mob.name} waits. Step into the other half to fight it.`);
+  const known = fighters(), all = sides.flatMap((side, team) => side.map((id, i) => ({ mob: known.find((m) => m.id === id), team, at: spot(team, i, side.length) }))), big = all.find((f) => f.mob.boss);
+  if (all.some((f) => f.mob.guest)) peace(true);
+  bout = { list: [], t0: system.currentTick, winner: null, solo, foe: null, long: big || all.some((f) => f.mob.guest) ? LONGEST * 4 : LONGEST };
+  if (big) {                                                                       // first he, with all his lightning; the others when he has left the post
+    const c = { x: Math.floor(MID), y: FLOOR + 1, z: Math.floor((COURT.z0 + COURT.z1) / 2) }, mine = bout;
+    try { big.boss = ceremony(dim, c, { r: 6, altars: false, reach: 15, box: { x: 12, z: 6.5 }, tags: [TAG, TEAM_TAG[big.team]], foes: solo ? undefined : () => mine.list.filter((f) => f.team !== big.team && alive(f)).map((f) => f.e) }); big.boss.arena = true; }
+    catch (err) { warnOnce("arena-humbaba", err); say(player, "§cHumbaba could not be raised here."); clearBout(); return false; }
+    bout.list.push(big); bout.waits = all.filter((f) => f !== big);
+  } else if (!enter(player, all)) return false;
+  if (solo && !big) say(player, `§e${bout.list[0].mob.name} waits. Step into the other half to fight it.`);
   loop = system.runInterval(timed("zoo_arena", () => { try { step(); } catch (e) { warnOnce("arena-step", e); } }), 1);
   return true;
 }
 
 const hpOf = (e) => { try { return e.getComponent("minecraft:health")?.currentValue; } catch { return undefined; } };
-const alive = (f) => f.e.isValid && hpOf(f.e) !== 0;
-const send = (f, what) => { try { f.e.triggerEvent("qol:arena_" + what); } catch (e) { warnOnce("arena-event", e); } };
+const alive = (f) => f.boss ? [...boss.values()].includes(f.boss) && !["dying", "over"].includes(f.boss.stage) : !!f.e?.isValid && hpOf(f.e) !== 0;
+const send = (f, what) => { if (f.boss || f.mob.guest) return; try { f.e.triggerEvent("qol:arena_" + what); } catch (e) { warnOnce("arena-event", e); } };
 const MID = (COURT.x0 + COURT.x1 + 1) / 2;
 const onCourt = (p, m = 0) => p.dimension.id === ZOO_ID && p.location.x >= COURT.x0 - m && p.location.x <= COURT.x1 + 1 + m && p.location.z >= COURT.z0 - m && p.location.z <= COURT.z1 + 1 + m && p.location.y < FLOOR + 6;
 const end = (watching, winner, text) => { bout.winner = winner; for (const f of bout.list.filter(alive)) send(f, "wait"); for (const p of watching) say(p, text); };
 
 function soloStep(watching) {
   const f = bout.list[0];
-  if (!alive(f)) { end(watching, 1, "§a§lYou win!"); return; }
+  if (!alive(f)) { if (f.boss?.won) end(watching, 0, `§l${f.mob.name} wins!`); else end(watching, 1, "§a§lYou win!"); return; }
+  if (f.boss) return;          // he looks for you himself, and leaves when nobody is left
+  if (f.mob.guest) return;          // so does the game's own beast
   if (!bout.foe) {
     const p = world.getAllPlayers().find((q) => onCourt(q) && q.location.x >= MID && hpOf(q) !== 0);
     if (p) { bout.foe = p; send(f, "solo"); say(p, "§a§lFIGHT!"); }
@@ -93,9 +134,14 @@ function step() {
   const t = system.currentTick - bout.t0;
   if (t % 5 !== 0) return;
   const watching = watchers();
+  if (bout.waits) {                                                                // until he is off his post
+    const h = bout.list[0].boss; if (!["change", "fight"].includes(h.stage) || h.ph !== "1") { if (!alive(bout.list[0])) clearBout(); return; }
+    const all = bout.waits; bout.waits = undefined; bout.t0 = system.currentTick; if (all.length && !enter(undefined, all)) return;
+  }
+  if (t % 30 === 0) for (const f of bout.list) if (f.mob.guest && alive(f) && !bout.solo) goad(f);
   if (bout.solo) { soloStep(watching); return; }
   const left = [0, 1].map((team) => bout.list.some((f) => f.team === team && alive(f)));
-  if (!left[0] || !left[1] || t >= LONGEST) {
+  if (!left[0] || !left[1] || t >= bout.long) {
     const w = left[0] && !left[1] ? 0 : left[1] && !left[0] ? 1 : -1;
     end(watching, w, w < 0 ? "§eA draw." : `§l${TEAMS[w]} §r§lwins!`);
   }
@@ -106,6 +152,7 @@ export function chooseForm(player) {
     .then(() => openPost(player)).catch((e) => warnOnce("arena-choose", e));
 }
 export function openPost(player) {
+  if (!bout) clearBout();          // the world was closed in the middle of a fight
   const ids = picked(), name = (id) => fighters().find((m) => m.id === id)?.name;
   const [red, blue] = sidesOf(ids).map((s) => s.map(name).join(" and "));
   const f = new ActionFormData().title("Arena post")
@@ -120,6 +167,8 @@ export function openPost(player) {
 }
 
 export function initArena() {
+  system.runTimeout(() => { if (!bout) peace(false); }, 60);
+  try { world.beforeEvents.explosion.subscribe((e) => { try { if (bout && e.dimension.id === ZOO_ID) e.setImpactedBlocks([]); } catch (x) { warnOnce("arena-boom", x); } }); } catch (x) { warnOnce("arena-noboom", x); }          // a Wither's birth and its skulls break nothing here
   world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
     try {
       if (e.block.typeId !== POST) return;

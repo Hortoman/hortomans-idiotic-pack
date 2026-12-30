@@ -15,3 +15,4 @@ export class ItemStack { constructor(id, n) { early("ItemStack"); this.typeId = 
 export const BlockPermutation = { resolve: (id, st) => (early("BlockPermutation"), { type: { id }, states: { ...st }, getState(k) { return this.states[k]; } }) };
 globalThis.__fire = (grp, name, e) => { for (const f of subs[grp + "." + name] || []) f(e); };
 export const ItemLockMode = { inventory: "inventory", none: "none", slot: "slot" };
+export class EnchantmentType { constructor(id) { this.id = id; } }
