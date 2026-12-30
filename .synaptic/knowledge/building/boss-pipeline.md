@@ -73,6 +73,7 @@ Blows stop turning 5 ticks before they land. Health: 40 to 55 s of a diamond swo
 - One move alone at a distance becomes the whole fight.
 - Two things in one place: he walked into his own post (`post` in `K.start`), and began inside it.
 - A comment at the end of a long line swallowed the code after it. The lab caught it, `node --check` did not.
+- **Count the FAIL lines, not the exit code.** Two tests outside the boss (sheets, zoo list) had been failing in silence after new textures and items. After packing: `python3 QoL_BP/make_zoo.py`, then all tests.
 - A test with real chance fails once in twenty for nothing. The lab is seeded: `SEED=n`.
 - Splitting code out of a finished boss: record fights before, compare after. It must be the same to the last tick.
 

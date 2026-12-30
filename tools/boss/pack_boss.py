@@ -4,7 +4,7 @@ BOSS: name, src (folder), folder(body) -> name of its folder and files, bodies {
 In each folder: <boss>_<x>.geo.json, .animation.json, .moves.json, .joints.json and one <picture>_<coat>.png per coat, "a" first.
 moves.json, per move: seconds, loop, blocks_a_second, strikes [{a, b, limb, power}], road, held, events [{frame, what, power}], open, links, tells, behind, coats [{frame, coat}]
 joints.json, per move: for every tick the joints in blocks, x to one side, y up, front -z, in the order the boss's script names them"""
-import json, shutil, sys
+import json, shutil, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]; BP, RP = ROOT / "QoL_BP", ROOT / "QoL_RP"
 MELT = {"walk": .3, "idle": .2}          # seconds in which one move becomes the next: longest out of the walk, whose hands may be anywhere
@@ -59,4 +59,5 @@ def pack_boss(B):
     if "after" in B: B["after"](out)
     (BP / f"scripts/{N}_data.js").write_text(f"// Written by {B['by']} from the drawn moves. Never edit by hand.\n// acts: i number of the clip, n ticks, hit [from, to, limb, power], road blocks forward at each tick, held where a caught one hangs, ev [tick, what], open [from, to] when he can be punished, links ticks where a string may end, j joints of every second tick (21 of them, see JOINTS)\nexport const BODIES = " + json.dumps(out, separators=(",", ":"), ensure_ascii=False) + ";\n", encoding="utf-8")
     L = RP / "texts/en_US.lang"; t = [l for l in L.read_text(encoding="utf-8").splitlines() if not l.startswith(f"entity.qol:{N}_")]; L.write_text("\n".join(t + lang) + "\n", encoding="utf-8")
+    subprocess.run([sys.executable, str(ROOT / "tools/trim_sheets.py")], check=True, stdout=subprocess.DEVNULL)          # the game unpacks every empty row of a sheet into memory
     print("data", round((BP / f"scripts/{N}_data.js").stat().st_size / 1000), "KB;", {b: list(v["acts"]) for b, v in out.items()})
