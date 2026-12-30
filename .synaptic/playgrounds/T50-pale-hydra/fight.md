@@ -1,6 +1,6 @@
 # The pale hydra, the fight
 
-**The plan and the state of this boss.** **Row:** T50 · **Status:** head C, the grin, in its fifth round, with a light version of 454 faces for all phases together (2026-12-30); not exported, not in the pack. **Body: he picked C, the starved; then asked for less lizard: third round, the unborn, drawn (2026-12-30); waits for his word.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
+**The plan and the state of this boss.** **Row:** T50 · **Status:** head C, the grin, in its fifth round, with a light version of 454 faces for all phases together (2026-12-30); not exported, not in the pack. **Body: he picked C, the starved; then asked for less lizard: third round, the unborn; "looks pretty good"; fourth round, one skin, new mouths, ready to be parted, drawn (2026-12-30); waits for his word.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
 
 ## His words (2026-12-30), tidied
 
@@ -56,6 +56,26 @@
 "Only info for now", he says: nothing of the fight is built.
 
 **The tongue** (his answer, 2026-12-30): goes limp when the **neck** splits; the four-way mouth still has two living tongues.
+
+## One skin, two lives: body round four (2026-12-30)
+
+- **His words, tidied:** pretty good, but future-proof it. After it is completely split there is **one more phase: each half goes sideways and moves on its two legs, like the runner of Darwin 4 that has only a front and a back leg**. Keep the overall shape. Blend head and body, texture and idea, without altering either much. The right side had broken vertebral teeth and ribs, too short here, too long there. Polish the neck and chest mouths. Cord, grease and tail stub may stay; **heart and guts in the chest: not chosen, gone.**
+- `python3 tools/hydra/hydra.py` draws [waiting](../../../tools/hydra/pictures/hydra_1.jpg), [one skin](../../../tools/hydra/pictures/hydra_3.jpg), [open](../../../tools/hydra/pictures/hydra_5.jpg), [the mouths](../../../tools/hydra/pictures/hydra_6.jpg), [the inner side](../../../tools/hydra/pictures/hydra_7.jpg), [on two legs](../../../tools/hydra/pictures/hydra_8.jpg).
+- **The broken side, why:** halves were opened face by face, so a tooth could be torn between two places. Now every tooth hangs on one place of the spine and follows one rule of length (`reach`); `check()` counts 14 spine teeth and 6 ribs **on each side**, none broken, none longer than the other half is thick.
+- **The cut** is one painting from nape to tail (`Section`), and the chest is a closed hollow with a lip: each half is whole by itself.
+- **Neck painted straight, bent afterwards** (`straight`): painted in its S it showed streaks.
+- **Limbs** find their own joints for any foot (`Leg`): on two legs they are stretched 40 to 50 %, so there is room for long strides.
+- **My reading of "sideways", to be confirmed:** rolled a quarter turn, outer arm and leg underneath, cut and teeth to the sky, neck up.
+- **Weight:** 1,560 faces whole, 2,181 open, of 2,500. Paint: .8 million dots whole, **1.7 open, too much for one sheet of 1024**; to shrink at export. Nothing is a game file yet.
+
+### The transformations, first draft (mine, for him to change)
+
+Only as game animations, never as film. Order as in his fight above.
+
+1. **Shut to four-way mouth.** Stitches of the snout snap one by one from the nose back, the eyes drift apart, the shut grin opens along the wrong line. Two tongues.
+2. **The neck parts,** you on its back. Staples fly from the nape down towards you; both halves peel away; vertebra teeth unlock left, right, left; tongues fall limp. It throws you off.
+3. **The chest parts,** you on it again. Laces tear, stakes lean outwards, ribs open like a jaw; it breathes in once, and the hollow becomes a mouth.
+4. **The parting.** The hips tear last. Both halves fall over, outwards, and lie still; one twitches, puts a hand down, gets up on two legs. Then the other.
 
 ## The Unborn: body round three (2026-12-30)
 
@@ -135,7 +155,7 @@
 
 ## Asked and still to ask
 
-Waiting: his word on the unborn body, and what comes next. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
+Waiting: his word on round four, on "sideways", and on the transformations. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
 
 ## Stations
 

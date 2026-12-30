@@ -14,6 +14,8 @@ Ordered by the owner (2026-12-30: "build it into a boss pipeline"; 19:51: gather
 
 ## Stations
 
+**Never animate as video. Only game animations are ever made** (his rule, 2026-12-30). To design a move or a change of phase: words and single still pictures; then straight to the game file.
+
 **Done when the gate is true, not when it looks good.** Each leaves something that works, saved.
 
 | # | Station | Gate |
@@ -26,7 +28,7 @@ Ordered by the owner (2026-12-30: "build it into a boss pipeline"; 19:51: gather
 | 6 | **The script**, from the template; into `main.js`, `radio.js`, `menu.js`, module map | runs in the lab to the end with every player |
 | 7 | **Fairness** (`L.fairness()`) | standing: hit. Running from 11 ticks before: at least 2 of 12 ways out |
 | 8 | **Report card.** `BOSS=<name> FIGHTS=12 sh tests/run_tests.sh boss_card.mjs` | nothing left under LOOK AT without a reason written down |
-| 9 | **Look at a fight:** `SEED=3 OUT=/tmp/f.json sh tests/run_tests.sh boss_look.mjs`, then `tools/humbaba/living/replay.py /tmp/f.json out.mp4 [from-to,...]` | sent to him; sliding, dead time, jumps, floating things mended |
+| 9 | **Look at a fight, in the game.** For me only, still sheets: `SEED=3 OUT=/tmp/f.json sh tests/run_tests.sh boss_look.mjs`. **Never a film for him, ever** (his rule, 2026-12-30): what moves is made as a game animation and he sees it in the game | sliding, dead time, jumps, floating things mended on the sheets; then he tries it |
 | 10 | **Senses.** A voice for each kind of move, whoosh, steps, wounds, breath; a song for each body, silence before the first | names checked against the game's own list |
 | 11 | **Edges:** you die, you leave, the world closes in the middle, two players, a rebuilt place, creative | a line in the test for each |
 | 12 | **Changes and the end** (below) | nothing moves, vanishes or hangs without something that does it |
@@ -72,7 +74,8 @@ When a mob or a boss is finished: one line back into the table's note, or nothin
 
 - He stands **on the edge, not in the middle.** `base` is the middle of his ground, `pole` where he hangs, `posts` what he walks round, `box` a court with corners.
 - The script lays the place as pure lists of cells and writes down what stood there (`humbaba_summit.js`): old worlds, the zoo and the cheat use the same, `undo` gives the ground back.
-- **One function per gift** (`strike`), called by a hand or by the clock (`ceremony`): cheat, court and video show the real thing.
+- **A body that will be cut or parted:** every tooth, spike and staple belongs to **one** place of the spine; paint it laid out straight and bend afterwards; count both sides in code (learnt on the hydra, T50).
+- **One function per gift** (`strike`), called by a hand or by the clock (`ceremony`): cheat and court show the real thing.
 - Let frame, stone and fire mean the same altar; take the gift only when it has left the hand.
 - Against beasts: `foes`, `tags`; they take `S.beasts` times the harm, for they never step aside.
 
