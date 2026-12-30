@@ -2,6 +2,7 @@
 // Zero world.* access at import time so load_test.mjs passes.
 import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
+import { ecoOn, ecoPick, mayEnter } from "./ecosystem.js";
 
 export const SPAWN_FAMILIES = [
   {
@@ -371,7 +372,7 @@ export function countVanillaAnimals(player, range = 64) {
   return n;
 }
 
-function pickHabitatEntity(groundId, y, isDay, cfg) {
+function pickHabitatEntity(groundId, y, isDay, cfg, player) {
   const short = String(groundId ?? "").replace("minecraft:", "");
   let pool;
   if (/^(red_)?sand$|terracotta|hardened_clay/.test(short)) pool = DESERT_POOL;
@@ -382,7 +383,7 @@ function pickHabitatEntity(groundId, y, isDay, cfg) {
     const famId = familyOfEntity(id);
     return famId && !cfg.off[famId];
   });
-  if (allowed.length) return allowed[Math.floor(Math.random() * allowed.length)];
+  if (allowed.length) return ecoPick(allowed, player);
 
   const fallback = [];
   for (const fam of SPAWN_FAMILIES) {
@@ -403,8 +404,9 @@ export function tryAmbientSpawn(player, force = false) {
   const enabledFams = SPAWN_FAMILIES.filter((f) => !cfg.off[f.id]);
   if (!enabledFams.length) return { ok: false, reason: "all families OFF" };
 
-  const rep = nearbyEcosystem(player, 64);
-  if (rep.wild >= 6) return { ok: false, reason: `wild cap reached (${rep.wild}/6)` };
+  const remembers = ecoOn();
+  const rep = remembers ? null : nearbyEcosystem(player, 64);
+  if (rep?.wild >= 6) return { ok: false, reason: `wild cap reached (${rep.wild}/6)` };
 
   if (!force) {
     const mult = RATE_MULT[cfg.rate] ?? 1.0;
@@ -434,8 +436,12 @@ export function tryAmbientSpawn(player, force = false) {
       const b2 = dim.getBlock?.({ x, y: top.y + 2, z });
       if (!b1 || !b2 || !b1.isAir || !b2.isAir) continue;
     } catch { continue; }
-    const entityId = pickHabitatEntity(tid, top.y, isDay, cfg);
+    const entityId = pickHabitatEntity(tid, top.y, isDay, cfg, player);
     if (!entityId) return { ok: false, reason: "no enabled entity" };
+    if (remembers) {
+      const room = mayEnter(entityId, player);
+      if (!room.ok) return { ok: false, reason: `budget full (${room.used}/${room.ceiling})` };
+    }
     try {
       dim.spawnEntity(entityId, { x: x + 0.5, y: top.y + 1, z: z + 0.5 });
       spawnStats.assisted++;
