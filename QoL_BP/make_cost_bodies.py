@@ -27,7 +27,7 @@ def plates():
 def body(kind):
     boxes, k = {}, 0
     for n, (part, side, o, s) in enumerate(plates()):
-        ax = OUT[side][0]; edges = [f for f in OUT if OUT[f][0] != ax]; shown = [side, edges[0]] if kind != "faces" else [side, *edges]; u, v = n % 40 * 3, n // 40 * 3
+        ax = OUT[side][0]; edges = [f for f in OUT if OUT[f][0] != ax]; shown = [side, edges[0]] if kind != "faces" else [side, *edges]; u, v = n % 40 * 3, n // 40 * 10                 # all over the sheet, so that a big one is really read
         uv = {f: {"uv": [u, v], "uv_size": [3, 3] if f == side else [3, 1]} for f in shown}; cube = lambda f: {"origin": [round(q, 3) for q in o], "size": [round(q, 3) for q in s], "uv": f}
         boxes.setdefault(part, []).extend([cube({f: q}) for f, q in uv.items()] if kind == "boxes" else [cube(uv)])
     many, bones = 15 if kind == "bones" else 3, [{"name": "body", "pivot": [0, 14, 0]}]
