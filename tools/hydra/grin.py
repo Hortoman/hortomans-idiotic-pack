@@ -103,32 +103,36 @@ class Grin(H.Head):
             s.lay(g, sd, f, part)
     def flap(s, sd):
         """the peeled skin: one clean sheet stretched from its fold to the knot, edges drawn in by the pull, its own thickness at the rim, a round lip where it turns over"""
-        def sheet(E, tip, half, part, n, m, seed):
-            E = np.array(E, float); t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(E, axis=0), axis=1))]; E = H.Pc(t, E)(np.linspace(0, t[-1], n + 1)); E[1:-1, 0] += np.array([.55, -.35, .45, -.5, .3])[:n - 1]; tip = np.array(tip); d = E[-1] - E[0]; d /= np.linalg.norm(d); w = np.linspace(0, 1, m + 1); zy = np.array([[E[i] * (1 - a) + (tip + d * half * (2 * i / n - 1)) * a for a in w] for i in range(n + 1)]); mid = zy.mean(0, keepdims=True); bow = np.abs(np.linspace(-1, 1, n + 1))[:, None, None] ** 2; zy = zy + (mid - zy) * .30 * bow * np.sin(np.pi * w ** .8)[None, :, None]
-            g = s.drape(sd, zy, np.full(zy.shape[:2], 0.), .42); g[:, -1, 0] = g[:, -1, 0].max() + .25; c3 = np.array((g[0, -1, 0], tip[1], tip[0]))
+        def sheet(E, T_, ties, part, n, m, seed, tent):
+            """E: the fold it hangs from. T_: the far edge, held at `ties` places and drawn back in between, like a hide on a frame"""
+            c_ = lambda p, k: (lambda p, t: H.Pc(t, p)(np.linspace(0, t[-1], k + 1)) if len(p) > 2 else np.linspace(p[0], p[1], k + 1))(np.array(p, float), np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.array(p, float), axis=0), axis=1))])
+            E, F_ = c_(E, n), c_(T_, n); E[1:-1, 0] += np.array([.6, -.4, .5, -.6, .4])[:n - 1]; w = np.linspace(0, 1, m + 1); held = np.min([np.abs(np.arange(n + 1) - k) for k in ties], 0); pull = np.where(held > 0, .17, 0); ww = w[None] * (1 - pull[:, None] * w[None] ** 2); zy = E[:, None] * (1 - ww[..., None]) + F_[:, None] * ww[..., None]; mid = zy.mean(0, keepdims=True); bow = np.abs(np.linspace(-1, 1, n + 1))[:, None, None] ** 2; bow = bow * np.linspace(.7, 1.75 if part == 'up' else 1.2, n + 1)[:, None, None]; zy = zy + (mid - zy) * .24 * bow * np.sin(np.pi * w ** .8)[None, :, None]
+            ridge = np.where(held == 0, 1.0, .25)[:, None]; x0 = np.array(s.F[sd](zy[..., 0], zy[..., 1])) + .5 + tent * np.sin(np.pi * np.clip(w * .92 + .04, 0, 1))[None] * (.55 + .45 * ridge) * np.linspace(1.1, .45, n + 1)[:, None]; g = s.drape(sd, zy, np.zeros(zy.shape[:2]), .55); g[..., 0] = np.maximum(g[..., 0], x0) ; g[:, -1, 0] += .35 * (held == 0); K_ = [g[k, -1] for k in ties]
             def f(P, N, u, v_):
-                q = P * (sd, 1, 1); a = np.arctan2(P[..., 1] - tip[1], tip[0] - P[..., 2] + 1.5); c, h, wet = H.flayed(P, a * 1.2); fw = np.mod(u * 4.6 + .5 * fb(P, 4, 661 + seed, 2) + .13 * np.sin(v_ * 5), 1); fold = np.where(fw < .22, -1 + fw / .11, 1 - (fw - .22) / .39) * sm(v_, .02, .5); h = .5 * h + 1.1 * fold; c = c * (1 + .20 * fold)[..., None]; c = mix(c, (92, 44, 34), sm(np.abs(fw - .02), .06, 0) * sm(v_, .1, .6) * .6); e = np.minimum(u, 1 - u); c = mix(c, (228, 214, 200), sm(e, .05, .015) * .8); c = mix(c, (132, 30, 28), sm(np.minimum(e, .12), .10, .03) * .35); k = np.linalg.norm(q - c3, axis=-1); c = mix(c, (120, 26, 26), sm(k, 3.0, .8) * .6); c = mix(c, (30, 8, 8), sm(k, .75, .5) * .9); return H.crust(c, h, wet * .8, P, .42 * sm(k, 3, .5) + .16 * sm(v_, .16, 0), 31 + seed, .4)
+                q = P * (sd, 1, 1); c, h, wet = H.flayed(P, P[..., 1] * .12); c = mix(c, (226, 190, 158), np.full(u.shape, .22)); U = u * n; kd = np.min([np.abs(U - k) for k in ties], 0); ray = np.cos(np.clip(kd, 0, 1.5) / 1.5 * np.pi * 2.0 + .8 * fb(P, 3, 661 + seed, 2)) * sm(v_, .10, .8); fine = np.sin((U + .6 * fb(P, 3, 663, 2)) * 9 * (1.25 - .5 * v_)) * sm(v_, .15, .9); fold = .8 * ray + .45 * fine; h = .5 * h + 1.25 * fold; c = c * (1 + .19 * fold)[..., None]; c = mix(c, (110, 48, 38), sm(fold, -.55, -1.1) * .6)
+                thin = sm(v_, .25, .75) * sm(kd, .3, 1.2); c = mix(c, (214, 112, 84), thin * .30); vs = np.maximum(sm(vein(P, 5.5, 667), .020, .004), .7 * sm(vein(P, 2.6, 669), .016, .003)); c = mix(c, (118, 26, 32), vs * .7); h = h + .35 * vs; e = np.minimum(np.minimum(u, 1 - u) * n * .5, (1 - v_) * m * .5); c = mix(c, (236, 224, 210), sm(e, .20, .06) * .85); c = mix(c, (128, 26, 26), sm(np.abs(e - .34), .16, .03) * .5)
+                k = np.min([np.linalg.norm(q - p, axis=-1) for p in K_], 0); c = mix(c, (122, 24, 24), sm(k, 2.8, .7) * .65); c = mix(c, (24, 6, 6), sm(k, .62, .42) * .95); return H.crust(c, h, wet * .8, P, .36 * sm(k, 2.6, .4) + .16 * sm(v_, .12, 0), 31 + seed, .4)
             s.lay(g, sd, f, part)
-            hide_ = lambda P, N, u, v_: (lambda c, h, w: (c * (1 - .25 * v_)[..., None], h, w))(*H.skin(P, s.v, np.full(u.shape, .35), 0 * u))
-            for i in (0, n): e = np.stack((g[i], g[i] - (.55, 0, 0)), 0); s.lay(np.swapaxes(e, 0, 1), sd, hide_, part, res=8)          # the thickness of the cut
-            return g
-        yy = [19.6, 17, 13.5, 10, 6.5, 3.4]; up = sheet([(float(H.foldz(y)) + .2, y) for y in yy], (-12.8, 17.2), .55, "up", 5, 5, 1); lo = sheet([(-19.2, 1.2), (-19.8, -3), (-19.4, -7.2), (-18.0, -11.6)], (-7.4, .4), .5, "jaw", 4, 4, 2); s.tips = up[2:4, -1].mean(0), lo[2, -1]
+            hide_ = lambda P, N, u, v_: (lambda c, h, w: (c * (1 - .3 * v_)[..., None], h, w))(*H.skin(P, s.v, np.full(u.shape, .35), 0 * u))
+            for k in (0, n): e = np.stack((g[k], g[k] - (.6, 0, 0)), 0); s.lay(np.swapaxes(e, 0, 1), sd, hide_, part, res=8)          # the thickness of the cut
+            return g, K_
+        up, ku = sheet([(float(H.foldz(y)) + .1, y) for y in (21.6, 18.5, 15, 11, 7, 2.8)], [(-3.6, 23.4), (-5.2, 19.8), (-8.4, 16.6)], (0, 3, 6), "up", 6, 5, 1, 2.3); lo, kl = sheet([(-20.6, .9), (-21.2, -3), (-20.8, -7.0), (-19.2, -12.0)], [(-5.4, .4), (-5.8, -3.6)], (0, 4), "jaw", 4, 4, 2, 1.7); s.tips = ku, kl
         def lip(E, out, fwd, part):
             """half a tube along the fold"""
-            r_ = .62; a = np.radians([0, 55, 110, 165]); g = np.array([[p + o * r_ * (math.cos(b) - 1) + f_ * r_ * math.sin(b) for b in a] for p, o, f_ in zip(E, out, fwd)])
+            r_ = 1.0; a = np.radians([0, 55, 110, 165]); s.lips = getattr(s, 'lips', []) + [(sd, part, E, out, fwd)]; g = np.array([[p + o * r_ * (math.cos(b) - 1) + f_ * r_ * math.sin(b) for b in a] for p, o, f_ in zip(E, out, fwd)])
             def f(P, N, u, v_): c, h, w = H.skin(P, s.v, np.full(u.shape, .30), 0 * u); return H.crust(c, h, w, P, .55 * sm(v_, .62, 1.0) + .05, 41, .4)
             s.lay(g, sd, f, part)
         z_ = lambda y: float(H.foldz(y)); top = []; 
         for a in (3, 16, 30, 44): z = -24.3; R = ring(UP, z, np.array([math.radians(a)]))[0]; R2 = ring(UP, z, np.array([math.radians(a + 2)]))[0]; t = R2 - R; o = np.array((-t[1], t[0], 0)); o = -o if o[1] < 0 else o; top.append((R + o / np.linalg.norm(o) * .75, o / np.linalg.norm(o)))
         top = [t for t in top if t[0][1] > up[0, 0, 1] + .8]; E = np.array([t[0] for t in top] + list(up[:, 0])); O = np.array([t[1] for t in top] + [(1, 0, 0)] * len(up)); F_ = np.tile((0, 0, -1.), (len(E), 1)); lip(E, O, F_, "up"); lip(lo[:, 0], np.tile((1., 0, 0), (len(lo), 1)), np.tile((0, 0, -1.), (len(lo), 1)), "jaw")
     def strings(s, sd):
-        M = np.array((sd, 1, 1.)); F = s.F[sd]; T, L = s.tips; kn, cr = s.kn, s.crown; P = [[T, (0, 20.0, -9), (0, 22.0, -4.6), cr], [T, (0, 13.5, -16.2), (0, 8, -17.6), (0, 3.2, -16.6)], [(0, 3.2, -16.6), (0, 1.8, -12), kn], [kn, (11.4, 8, -.6), (9.2, 16.5, .4), cr], [L, kn]]
+        M = np.array((sd, 1, 1.)); F = s.F[sd]; T, L = s.tips; kn, cr = s.kn, s.crown; P = [[T[0], cr], [T[1], (0, 20.2, -2.4), (7.6, 21.0, .2)], [T[2], (0, 16.4, -4.6), (9.4, 16.6, .3)], [kn, (11.4, 8, -.6), (9.2, 16.5, .4), cr], [L[0], kn], [L[1], (0, -1.6, -4.0), kn], [(0, 2.6, -18.6), (0, 1.9, -12), kn]]
         for k, l in enumerate(P):
             l = np.array([np.array(p, float) for p in l]); t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(l[:, 1:], axis=0), axis=1))]; q = H.Pc(t, l)(np.linspace(0, t[-1], max(3, int(t[-1] / 2.0)))) if len(l) > 2 else np.linspace(l[0], l[-1], 4); f = np.array([float(F(np.array(p[2]), np.array(p[1]))) for p in q]); w = q[:, 0] * (l[:, 0].min() > .1 if k == 3 else 0); x = np.maximum(w, f + .55); x[0] = max(x[0], l[0, 0] + .3) if l[0, 0] else x[0]
             for _ in range(6): x[1:-1] = np.maximum(.3 * x[1:-1] + .35 * (x[:-2] + x[2:]), f[1:-1] + .5)
-            q[:, 0] = np.where(q[:, 1] > 21.5, np.maximum(q[:, 0], f + .3), x); s.rope(q * M, .36, "cord", "jaw" if k == 4 else "up", sd, 5)
+            q[:, 0] = np.where(q[:, 1] > 21.5, np.maximum(q[:, 0], f + .3), x); s.rope(q * M, .36, "cord", "jaw" if k in (4, 5) else "up", sd, 5)
         t = np.linspace(0, 2 * np.pi, 8)
-        for c, r1, a in ((T + (.5, 0, .3), .95, .5), (np.array((float(F(np.array(-3.4), np.array(.6))) + .6, .4, -3.2)), 1.25, -.5), (cr + (.2, .5, .3), .9, 1.1)):
+        for c, r1, a in ((T[0] + (.5, 0, .3), .8, .5), (T[1] + (.5, 0, .3), .8, .9), (T[2] + (.5, 0, .3), 1.0, .2), (L[1] + (.5, 0, .3), .8, -.4), (np.array((float(F(np.array(-3.4), np.array(.6))) + .6, .4, -3.2)), 1.25, -.5), (cr + (.2, .5, .3), .9, 1.1)):
             ca, sa = math.cos(a), math.sin(a); lp = np.stack((.3 * np.sin(t), r1 * np.sin(t) * .62, r1 * np.cos(t)), -1); lp = np.stack((lp[:, 0], lp[:, 1] * ca - lp[:, 2] * sa, lp[:, 1] * sa + lp[:, 2] * ca), -1); s.rope((c + (.35, 0, .8) + lp) * M, .28, "cord", "up", sd, 4); s.rope((c + np.array(((0, -.5, 0), (.15, 0, 0), (0, .5, 0)))) * M, [.35, .75, .35], "cord", "up", sd, 5); s.rope((c + np.array(((.2, -.3, .2), (.35, -1.4, .5), (.2, -2.6, .7)))) * M, [.3, .27, .15], "cord", "up", sd, 4)
     def gullet(s):
         """what the four jaws open round: the end of the neck, flesh drawn together about a hole, the stump of the cord above it"""
@@ -158,7 +162,7 @@ class Grin(H.Head):
                 fr = lambda P, N, u, v_, i=i, j=j: f(P, N, (j + u) / cols, (i + v_) / m); A = [g[i, j], g[i, j+1], g[i+1, j+1], g[i+1, j]]; B = [Ng(j)[i], Ng(j+1)[i], Ng(j+1)[i+1], Ng(j)[i+1]]; s.quad([p * M for p in A], [p * M for p in B], fr, "jaw" if low else "up", sd, 8, ao=.05 + .20 * t["row"] + (.12 if i == 0 else 0)); q_ = s.q[-1]; 
     def liner(s, low, sd):
         """behind the teeth: gum gone dark, so no daylight shows between them; from inside, their backs"""
-        S = np.linspace(.0, LEN - 9.5, 12); V_ = [0, 4, 8]; g = np.array([[path(a, low)[j] for j in V_] for a in S]); g = g * (.86, 1, 1) + np.array((0, 0, 1.3)); g[:, 2, 1] += .9 if not low else -.9; g[0, :, 0] = .05; M = np.array((sd, 1, 1.))
+        S = np.linspace(.0, LEN - 5.5, 12); V_ = [0, 4, 8]; g = np.array([[path(a, low)[j] for j in V_] for a in S]); g = g * (.86, 1, 1) + np.array((0, 0, 1.3)); g[:, 2, 1] += .9 if not low else -.9; g[0, :, 0] = .05; M = np.array((sd, 1, 1.))
         def f(P, N, u, v_): n = fb(P, 1.3, 611, 3); r = np.abs(np.sin((P[..., 2] * .95 + np.abs(P[..., 0]) * .5) * .9)); c = ramp([(18, 7, 8), (46, 18, 17), (84, 42, 36), (120, 76, 60)], .34 + .8 * (n - .5) + .18 * r); return c, .8 * r + .4 * n, np.full(u.shape, 1.1)
         for i in range(len(S) - 1):
             for j in range(2): s.quad([g[i, j] * M, g[i+1, j] * M, g[i+1, j+1] * M, g[i, j+1] * M], [(sd, 0, -.3)] * 4, f, "jaw" if low else "up", sd, 5, ao=.25)
@@ -209,6 +213,6 @@ def fourpage(f, file, title, small=None):
     for m, p, t in ((H.shot(f, 1200, 1000, 180, 2, 7.7, (1, -6, -30), mv=four()), (0, 90), "from the front"), (H.shot(f, 598, 720, 138, 8, 4.9, (0, -4, -38), mv=four()), (0, 1094), "three quarters"), (H.shot(f, 598, 720, 180, 2, 7.6, (2, 5, -30), mv=four(7, 2, 6)), (602, 1094), "beginning to crack")): im.paste(m, p); label(d, p, t)
     im.save(HERE / "pictures" / file, quality=93)
 def pictures():
-    fourpage(Grin("four").bake(), "grin_fourway.jpg", "Phase 1, second half: the four-way mouth"); a, o, b = Grin("shut").bake(), Grin("open").bake(), Grin("split").bake(); page(a, o, b, "grin_look.jpg", "THE GRIN, round three", "clean skin, vertebrae that interlock, muscles that end in tendon")
+    fourpage(Grin("four").bake(), "grin_fourway.jpg", "Phase 1, second half: the four-way mouth"); a, o, b = Grin("shut").bake(), Grin("open").bake(), Grin("split").bake(); page(a, o, b, "grin_look.jpg", "THE GRIN, round four", "the skin peeled back like a hide on a frame")
     n = H.shot(b, 1900, 1160, 90, 2, 15.4, (0, 1, -20), jaw=10, only=H.INNER); label(ImageDraw.Draw(n), (0, 0), "the inside of one half", 30); n.save(HERE / "pictures/grin_inside.jpg", quality=93); k = H.shot(a, 1300, 900, 108, 6, 25, (8, 7, -14)); k.save(HERE / "pictures/grin_skin.jpg", quality=93); z = H.shot(b, 1300, 900, 180, 50, 19, (0, 6, 17), 6.4, 4, 12, pv=44); label(ImageDraw.Draw(z), (0, 0), "the neck from above, opening: where one side has a bone, the other has its hole", 24); z.save(HERE / "pictures/grin_neck.jpg", quality=93); print("faces", len(a.q), len(o.q), len(b.q)); return a, o, b
 if __name__ == "__main__": pictures()

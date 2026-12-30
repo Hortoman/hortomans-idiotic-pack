@@ -1,6 +1,6 @@
 # The pale hydra, the fight
 
-**The plan and the state of this boss.** **Row:** T50 · **Status:** head C, the grin, in its third round, with a light version of 350 to 470 faces (2026-12-30); not exported, not in the pack; waits for his word. Next: S neck and body. How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
+**The plan and the state of this boss.** **Row:** T50 · **Status:** head C, the grin, in its fourth round, with a light version of 411 faces for all phases together (2026-12-30); not exported, not in the pack. Next: S neck and body. How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
 
 ## His words (2026-12-30), tidied
 
@@ -55,7 +55,14 @@
 
 "Only info for now", he says: nothing of the fight is built.
 
-**My reading, to confirm:** the tongue lives in both halves of phase 1 and hangs limp once the neck has parted. He said "from phase 2 on" before this order existed.
+**The tongue** (his answer, 2026-12-30): goes limp when the **neck** splits; the four-way mouth still has two living tongues.
+
+## The Grin, round four (2026-12-30)
+
+- **His words:** make the pulled skin bigger and more evident, and optimise even more.
+- **Skin:** a hide on a frame. The upper sheet reaches from the crown to the corner of the mouth and is tied in three places to the string behind the head, the lower in two; between ties the edge draws in; it stands off the head, so it shows from the front; thick pale lip, vessels, folds to each tie. It must leave the eye free (his rule of the empty space).
+- **Second diet:** 300 faces shut, 368 four-way, 380 split, **411 for everything in one model**, some 560,000 texels (one sheet of 768 x 768, just). How: fewer rings, `visible` drops what is not seen from any side in any pose, `tight` cuts the empty border off faces with holes. The 411 count one tongue: the limp one must be the living one, posed.
+- **Known, to mend at export:** thin slits between the strips of the front teeth.
 
 ## The Grin, round three (2026-12-30)
 
@@ -84,7 +91,7 @@
 
 ## Asked and still to ask
 
-Waiting: his word on the light head and on when the tongue goes limp. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
+Next to show him: three necks with bodies. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
 
 ## Stations
 
