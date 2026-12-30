@@ -83,7 +83,7 @@ FAT_ = [(86, 56, 40), (142, 106, 76), (186, 154, 114), (212, 188, 148), (230, 21
 def skin(P, v, sore, dirt):
     """pale, thin, blind-cave skin: blood shines through where it is thin, veins lie at two depths, capillaries break near the wounds"""
     big = fb(P, 9, 3); mid = fb(P, 2.6, 9); pore = vn(P, .42, 21); cell = vn(warpP(P, 1.2, .8, 5), .9, 23)
-    wr = np.abs(fb(warpP(P * (1, .55, 1.5), 3, 2, 31), 2.2, 33, 3) - .5); crease = sm(wr, .045, 0)
+    wr = np.abs(fb(warpP(P * (1, .55, 1.5), 3, 2, 31), 2.2, 33, 3) - .5); crease = sm(wr, .045, 0) * v.get('crease', 1)
     neck = sm(P[..., 2], -2, 9); fold = np.mod(P[..., 2] * .27 + .10 * P[..., 1] * np.sin(P[..., 2]*.2) * .4 + 1.5 * fb(P, 8, 41, 2), 1); fd = np.exp(-(np.minimum(fold, 1-fold) / .09)**2) * neck
     h = .55 * (mid - .5) + .10 * (pore - .5) + .16 * (cell - .5) - .22 * crease - .5 * fd + .25 * np.sin(np.pi * fold) * neck + .9 * np.sin(1.1 * P[..., 1] + 2.2 * fb(P * (1, 1, .3), 6, 43, 2) * 3) * neck * .5
     c = ramp(SKIN_, .70 + .42 * (big - .5) + .24 * (mid - .5) + .05 * (pore - .5) - .16 * crease - .16 * fd)

@@ -1,6 +1,6 @@
 # The pale hydra, the fight
 
-**The plan and the state of this boss.** **Row:** T50 · **Status:** head C, the grin, in its fifth round, with a light version of 454 faces for all phases together (2026-12-30); not exported, not in the pack. **Body: he picked C, the starved; its second round, misborn, with poses, is drawn (2026-12-30); waits for his word.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
+**The plan and the state of this boss.** **Row:** T50 · **Status:** head C, the grin, in its fifth round, with a light version of 454 faces for all phases together (2026-12-30); not exported, not in the pack. **Body: he picked C, the starved; then asked for less lizard: third round, the unborn, drawn (2026-12-30); waits for his word.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
 
 ## His words (2026-12-30), tidied
 
@@ -56,6 +56,16 @@
 "Only info for now", he says: nothing of the fight is built.
 
 **The tongue** (his answer, 2026-12-30): goes limp when the **neck** splits; the four-way mouth still has two living tongues.
+
+## The Unborn: body round three (2026-12-30)
+
+- **His words, tidied:** less lizard, more malformed foetus. The head tilted so that it **crosses over to the other side of the neck**; it was receding to the same side.
+- **The warning before the strike, his order:** first the teeth chatter, then the neck squeezes tighter. Then it strikes.
+- `python3 tools/hydra/unborn.py` draws `tools/hydra/pictures/unborn_1.jpg` to `unborn_8.jpg`: [waiting](../../../tools/hydra/pictures/unborn_1.jpg), [warning](../../../tools/hydra/pictures/unborn_5.jpg), [the climb](../../../tools/hydra/pictures/unborn_7.jpg), [open](../../../tools/hydra/pictures/unborn_8.jpg).
+- **What said lizard:** long tail, elbows above the back, claws, cracks like scales. Gone. **What says foetus:** head 16 % bigger, spine as beads, ribs and organs seen through thin skin, limbs drawn up, paddles with grown-together digits, white grease, a torn cord. It goes on elbows and knees; the left leg is dragged.
+- **Mine, not his:** the cord, the grease, the tail as a curled stub.
+- **Weight:** 1,813 faces whole, 2,450 open: at the limit of 2,500. Before anything is added something must go (staples and stakes, 550, are the first place).
+- **Pictures for him:** single ones of 1200 x 560 to 860. Tall sheets glitched on his phone.
 
 ## The Starved, misborn: body round two (2026-12-30)
 
@@ -125,7 +135,7 @@
 
 ## Asked and still to ask
 
-Waiting: his word on the misborn body. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
+Waiting: his word on the unborn body, and what comes next. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
 
 ## Stations
 

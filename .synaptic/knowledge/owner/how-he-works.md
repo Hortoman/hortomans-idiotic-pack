@@ -17,6 +17,7 @@ tags: [owner]
 - All versions of a mob are realistic unless he says otherwise (2026-12-27; it replaces sensible, strange, frightening).
 - Why: one plain sentence about how the thing works inside, only if interesting right then; no lessons, no jargon (2026-12-27).
 - Everything goes straight to main, no pull requests; answers in English (2026-12-27).
+- **Pictures:** single ones, no taller than wide. A sheet of 1200 x 3000 glitched on his phone (2026-12-30).
 - **Questions:** on a real multiple-choice card he can tap, not as letters in the text (2026-12-30). All together, as a multiple-choice test, my recommendation marked; remind him if he does not answer (2026-12-27; it used to be one at a time).
 - **Testing** takes him some setup, so he does it on days he chooses, everything at once (2026-12-27).
 - Going into GitHub is tedious for him: give direct links.
