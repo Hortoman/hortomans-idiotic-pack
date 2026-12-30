@@ -1,3 +1,11 @@
+---
+description: "Dirt, blood and gore that do not look clean: how Half-Life got it, the recipe, the traps"
+type: playbook
+status: draft
+updated: "2026-12-30"
+tags: [building, mobs, looks]
+---
+
 # Dirt and gore that do not look clean
 
 Read when a mob looks too tidy or too cute. Used first on Humbaba: `filth`, `fractal`, `overlay` in [flesh.py](../../../tools/humbaba/living/flesh.py), `few` in [mesh.py](../../../tools/ik/mesh.py). Researched 2026-12-30.
