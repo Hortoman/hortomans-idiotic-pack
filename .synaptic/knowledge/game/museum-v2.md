@@ -33,3 +33,13 @@ Proposals P42 and P43. **Not built; waits for his order.** It replaces the 2.67.
 - Real heights of the tallest models; room height follows.
 - Room is for upstairs animals too: signs, tame buttons, the basement and `tools/zoo_map.py` (one plan per floor).
 - Build time and lag on a phone: more blocks, 65+ animals. The zoo itself is still untested by him.
+
+## Block technique (2026-12-30, he asked for a polished build that follows the game's logic)
+The game has no domes or ribs; fake them.
+- Curve: sample the arch in half blocks, then turn each block into a full block, a bottom or top slab, or a stair. Only those shapes. A study of one 41-wide arch used 25 full, 14 slab, 22 stair and reads as a curve.
+- Depth: ribs every few blocks standing in front, glass one block behind them (also hides the notches of stairs), walls set back from columns.
+- Glass in the curve: full blocks, not panes (panes leave gaps on steps).
+- Palette of three: darker base, buff body, dark trim for ribs. Corbels (top slabs) under walkways.
+- `minecraft:copper_bars` and `copper_chain` exist (Microsoft's block list); bars for railings, chains only hang straight.
+- Odd widths, so each bay and arch has a centre block.
+- Still to do at build time: stair states per direction, check in a mock test that every op is a real block and state, and his look in game.
