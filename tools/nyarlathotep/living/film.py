@@ -2,7 +2,7 @@
 import subprocess, multiprocessing as mp
 from moves import *
 from PIL import Image, ImageDraw, ImageFont
-W, H, SC = 640, 640, 4.75
+W, H, SC = 640, 640, 4.2
 def man():
     B = Body(step=1.0); c = lambda *a: mat(lambda q: shade(hexs(*a), .5 + .3 * q.N[..., 1]), 1, True)
     for x, y0, y1, w, d, m in ((-2, 0, 12, 4, 4, c("20264a", "3c4680")), (2, 0, 12, 4, 4, c("20264a", "3c4680")), (0, 12, 24, 8, 4, c("0c5a5c", "18a0a0")), (-6, 12, 24, 4, 4, c("8a5c44", "c89474")), (6, 12, 24, 4, 4, c("8a5c44", "c89474")), (0, 24, 32, 8, 8, c("8a5c44", "c89474"))): B.loft("m", [V(x, y0, 0), V(x, y1, 0)], [w * 1.414] * 2, m, [d * 1.414] * 2, 4)
@@ -17,7 +17,7 @@ def beams(P):
 def frame_(j):
     name, i, yaw, _ = j; P, x = ALL[name]; T = x["travel"]; p = P[i]; O = (np.eye(3), np.zeros(3)); m = [(MAN, {"m": (ry(200), V(-40, 0, -34))})]
     if name == "crown" and 63 <= i <= 92: m.append((beams(p), {"b": O}))
-    dz = 0 if x["loop"] else -T[i]; fl = (lambda a, b: sand(a, b - (T[i] + j[3]))) if x["loop"] else sand; im = Image.fromarray(scene(M.B.quads, shifted(p, dz), yaw, 6, SC, W, H, (-6, 50, -8), fl, 2, (58, 42, 44), m if name != "walk" else ())); d = ImageDraw.Draw(im); d.text((18, 14), NAMES[name], font=F, fill=(236, 214, 170)); return np.asarray(im)
+    dz = 0 if x["loop"] else -T[i]; fl = (lambda a, b: sand(a, b - (T[i] + j[3]))) if x["loop"] else sand; im = Image.fromarray(scene(M.B.quads, shifted(p, dz), yaw, 6, SC, W, H, (-2, 56, -8), fl, 2, (58, 42, 44), m if name != "walk" else ())); d = ImageDraw.Draw(im); d.text((18, 14), NAMES[name], font=F, fill=(236, 214, 170)); return np.asarray(im)
 NAMES = dict(idle="idle: only the skull is awake", walk="walk", rake="rake (quick)", mace="mace: he hits you with his face", flail="flail: the spine goes soft", crown="crown: whole for a moment", pant="out of breath: hit him now")
 if __name__ == "__main__":
     F = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 22); out = sys.argv[1]; names = sys.argv[2:] or list(MOVES); M = King(); MAN = man(); ALL = {k: MOVES[k](M) for k in names}; J = []

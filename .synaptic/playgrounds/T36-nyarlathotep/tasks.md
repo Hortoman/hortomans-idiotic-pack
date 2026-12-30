@@ -28,15 +28,21 @@ His pictures, described and not kept (not ours): a hooded, many-eyed, long-tooth
 
 ## First body, second round (2026-12-30, evening)
 
-**His order:** start the whole fight, "first the first model", and iterate with the boss and mob pipelines. Then, on the skull: "resemble this kind of narrow skull or the look of General Grievous and dont take the current models too literally, i want an angular strong evil face".
+**His order:** start the whole fight, "first the first model", and iterate with the boss and mob pipelines. Then, on the skull (second round): "resemble this kind of narrow skull or the look of General Grievous and dont take the current models too literally, i want an angular strong evil face".
 
 Grievous and Flint are other people's characters: taken is what he wants from them (narrow, hard planes, cruel; heavy cloth, slumped), not their masks or clothes.
 
-**What he is now** ([both poses](../../../tools/nyarlathotep/living/pictures/king.png), [face](../../../tools/nyarlathotep/living/pictures/face.png), [film](../../../tools/nyarlathotep/living/pictures/moves.mp4)). All of it my choice until he says so:
-- **Signature:** the place of his head is empty, framed by a broken gold sun. He carries the skull by its own torn spine, stiff as a sceptre or soft as a flail. In one move he lifts it into the sun and is whole for as long as it stays there.
-- **Skull:** a long wedge cut from flat planes, pale along the edges, slit eyes that burn under a blade of a brow, needle teeth, pointed chin, crown drawn back with a keel. One side has three more slits, one of them alight: what is left of option C.
-- Mantle, broad collar with one plate slipped, vulture shoulders, gold finger stalls, linen, beast heels, red living things in the ribs and the neck.
-- About 5 blocks to the shoulder, before any scaling in the game. 2584 faces (guide: 2500), 110 bones (135), one sheet 1024 x 512.
+**His word on the second round (2026-12-30, 21:16):** "The moves are cool". The look needs polish: no clothing, a skeleton that is easily seen and biotechnic in the manner of Giger, and more of the thing in his chest, for it must take over in the last body. For that he sent two paintings (not ours, not kept): a faceless giant whose head is one long arm with an upright screaming mouth in it; and a many-armed one, ribbed arms everywhere, embers down the middle of the chest.
+
+**What he is now, third round** ([both poses](../../../tools/nyarlathotep/living/pictures/king.png), [cage shut and open](../../../tools/nyarlathotep/living/pictures/cage.png), [face](../../../tools/nyarlathotep/living/pictures/face.png), [film](../../../tools/nyarlathotep/living/pictures/moves.mp4)). My choice until he says so:
+- **Signature:** the place of his head is empty, framed by a broken gold sun. He carries the skull by its own torn spine, stiff as a sceptre or soft as a flail. In one move (crown) he lifts it into the sun and is whole for as long as it stays there.
+- **Skeleton:** bone that somebody has built: stretches polished like a gun and stretches ribbed like a windpipe, round bearings at the joints, sliding rods, hoses. All cloth, the collar and the shoulder plates are gone; gold is only sun, crown, wrists and claws.
+- **Skull:** a long wedge cut from flat planes, slit eyes that burn, needle teeth, pointed chin; hoses plugged in behind the cheek.
+- **The lodger:** wound round his spine from the pelvis up, embers between its rings. Its head has no eyes, only an upright mouth, and looks out between two rails of glowing vertebrae: the ribs are a gate of two leaves (`ribR`, `ribL`). It breathes, he does not. The gate opens in the crown and gives way when he is out of breath.
+- **Five of its arms** hang asleep from his back and are dragged, where a king wears a mantle. More of it stands at the shoulders and out of the neck.
+- Some 5 blocks to the shoulder before scaling. 3212 faces (guide 2500: over, to be cut once he likes the look), 97 bones, one sheet 1024 x 1024.
+
+**How it takes over (my plan, not drawn):** body 2: the gate is torn off, the sleeping arms wake and strike by themselves. Body 3: it carries the skeleton, the legs hang, he no longer rules his hands. Body 4: the middle arm of the neck has become the long head, the mouth of the cage has climbed into it, the skull is dropped or swallowed; ribbed arms for legs. Everything it needs is in the first body already, only small.
 
 **Moves:** idle (only the skull is awake), walk, rake, mace, flail, crown (the look that burns), pant (skull hangs upside down and still looks at you).
 

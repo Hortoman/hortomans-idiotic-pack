@@ -20,7 +20,7 @@ class Wedge:
                 K = [F(e * table[n][0], *table[n][1:]) for n in f.split()]; K = K if e > 0 else [K[1], K[0], K[3], K[2]]; m = sum(K) / 4; n = nrm(np.cross(K[2] - K[0], K[3] - K[1])); c = F(*inside); n = n if n @ (m - c) > 0 else -n; n = -n if dark else n; B.seed += 1; sd = B.seed; L = float(np.linalg.norm(K[3] - K[0]) + np.linalg.norm(K[2] - K[1])) / 2; w = float(np.linalg.norm(K[1] - K[0]) + np.linalg.norm(K[2] - K[3])) / 2
                 B.face(bone, K, m - n * 2, paint, lambda u, v, n=n, sd=sd, L=L, w=w: NS(N=np.broadcast_to(n, u.shape + (3,)).copy(), s=v * L, v=v, L=L, th=(u - .5) * 2, W=max(w, 1.), l=np.stack((u, v, u), -1), seed=sd, end=False, u=u, w=w), 4.8, grow=.10)
     def build(s, B, open_=0):
-        k = s.k; go = B.loft; w_ = lambda *a: [x * k for x in a]; up, fw = s.dirv(0, 1, 0), s.dirv(0, 0, -1); base = bonepaint(.56, .40, .2, 4.8); hull = bonepaint(.50, .55, .2, 4.2)
+        k = s.k; go = B.loft; w_ = lambda *a: [x * k for x in a]; up, fw = s.dirv(0, 1, 0), s.dirv(0, 0, -1); base = biopaint(.58, 9.0, .30, 4.8, 0); hull = biopaint(.48, 3.0, .40, 4.4)
         def cutpaint(q):
             c = base(q); l = s.back(q.P); edge = np.minimum(np.minimum(q.u, 1 - q.u) * q.w, np.minimum(q.v, 1 - q.v) * q.L) / k; chip = edge + .35 * (smooth(q.P, .8, 401) - .5); c = np.where((chip < .26)[..., None], c * 1.30 + (20, 15, 9), np.where((chip < .55)[..., None], c * 1.10, c * .90)); c = c * (.92 + .006 * np.clip(l[..., 1], 0, 12))[..., None]
             for e, x0, y0, x1, y1, w, hot in CUTS:
@@ -47,6 +47,7 @@ class Wedge:
         # eyes: two slits that burn, longer than they are high
         for e in (-1, 1):
             K = [s(e * x, y, z) for x, y, z in ((1.45, 9.95, -7.4), (4.75, 13.15, -5.2), (4.85, 12.75, -5.2), (2.9, 9.7, -6.9))]; K = K if e > 0 else K[::-1]; B.face("skull", (K[0], K[1], K[2], K[3]), sum(K) / 4 - fw, mat(lambda q: shade(hexs("6a1402", "e0560a", "ffa426", "ffe48a", "fffbe4"), 1.12 - 1.0 * np.abs(q.v * 2 - 1) ** 1.3 - .95 * np.clip(q.u - .22, 0, 1) - .8 * np.clip(.12 - q.u, 0, 1) * 5 + .5 * (smooth(q.P, .6, 405) - .5)), 8, True), lambda u, v: NS(N=np.broadcast_to(fw, u.shape + (3,)).copy(), s=v, v=v, L=1., th=u, W=1., l=np.stack((u, v, u), -1), seed=0, end=False, u=u), 8)
+        for e in (-1, 1): [go("skull", [s(e * x0, y0, z0), s(e * (x0 + 1.5), y0 - 1.6, z0 + 3.4), s(e * (x0 + .8), y0 + 1.2, z0 + 7.4), s(e * 3.4, y0 + 5.0, z0 + 10.5)], w_(1.5, 1.6, 1.5, 1.2), hosepaint(.28), None, 4, s.dirv(e, 0, 0), smooth=5, solid=False) for x0, y0, z0 in ((4.0, 8.4, -1.2), (3.8, 11.2, 1.6))]                 # what fed him, plugged in behind the cheek
         # crown: a band as sharp as the bone, a gold blade down to the brow, and the serpent
         gp = goldpaint(.56, 4.4); R_ = [(-5.0, 19.4, 3.6), (-5.1, 18.8, -.8), (-3.5, 18.6, -5.9), (0, 18.2, -8.2), (3.5, 18.6, -5.9), (5.1, 18.8, -.8), (5.0, 19.4, 3.6)]
         for p, q in zip(R_, R_[1:]): go("skull", [s(*p), s(*q)], w_(.8, .8), gp, w_(2.2, 2.2), 4, up, solid=False)
