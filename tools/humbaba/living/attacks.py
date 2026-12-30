@@ -87,10 +87,10 @@ def hilt(M):
     P = M.body(); keep_ = {}; import phases; c = phases.curl; phases.curl = lambda P_, h_, *a: (keep_.setdefault("f", a), c(P_, h_, *a))
     try: sword(M, P, M.S["handR"]["head"], (1, 0, 0), (0, -1, 0), (-1, .3, .4))
     finally: phases.curl = c
-    pts = np.concatenate([[q.o, q.o + q.eu + q.ev] for q in M.B.quads if q.bone == "handR"]); return keep_["f"], pts[np.argmax(pts[:, 0])]
+    pts = np.concatenate([[q.o, q.o + q.eu + q.ev] for q in M.B.quads if q.bone == "sword"]); return keep_["f"], pts[np.argmax(pts[:, 0])]
 def hand_at(M, P, q): """the middle of the outer joints of its fingers"""; return np.mean([P.tail(f[1]) for f in M.B.hands[q].fingers], 0)
 def ground(P): return V(P.H["hips"][0], 0, P.H["hips"][2])
-def hit(M, F, i, q="R", size=(3, 2, 3), power=8, at=None): p = ((F[i].at("handR", M.tip) if q == "blade" else hand_at(M, F[i], q)) if at is None else V(*at)) - ground(F[i]); return dict(frame=i, at=tuple(round(float(x), 1) for x in p), blocks=round(float(math.hypot(p[0], p[2])) / BLOCK, 1), tip=q, size=size, power=power)
+def hit(M, F, i, q="R", size=(3, 2, 3), power=8, at=None): p = ((F[i].at("sword", M.tip) if q == "blade" else hand_at(M, F[i], q)) if at is None else V(*at)) - ground(F[i]); return dict(frame=i, at=tuple(round(float(x), 1) for x in p), blocks=round(float(math.hypot(p[0], p[2])) / BLOCK, 1), tip=q, size=size, power=power)
 def front(M, F, a, b, q="R", x=0.0): """the picture in which the hand crosses the line straight ahead of him"""; return min(range(a, b), key=lambda i: abs(hand_at(M, F[i], q)[0] - x))
 def done(M, F, name, tell=(0, 0), hits=(), loop=False, travel=None, **k): return F, dict(name=name, seconds=round(len(F) / FPS, 2), frames=len(F), loop=loop, tell=tell, hits=list(hits), travel=np.zeros(len(F)) if travel is None else np.asarray(travel, float), **k)
 def on_spot(F, x):
@@ -295,7 +295,7 @@ def blade_sweep(M, n=86):
     A = Act(M, n, body=[(0, (0, 7, 5, -3, 0, 0)), (26, (-3, 3, 9, -6, 28, 5)), (37, (-4, 2.4, 10, -7, 34, 6)), (44, (0, 1.5, 1, -24, -6, -3)), (50, (3, 2, 0, -24, -34, -6)), (62, (2, 3.5, 2, -18, -26, -3)), (n - 1, (0, 7, 5, -3, 0, 0))], chest=[(0, (-2, 0, 0)), (28, (-2, 26, 4)), (38, (-2, 32, 5)), (45, (-12, -10, -3)), (52, (-10, -32, -5)), (64, (-6, -16, 0)), (n - 1, (-2, 0, 0))], head=[(0, (0, 0, 0)), (30, (4, 0, 6)), (46, (4, 0, -4)), (n - 1, (0, 0, 0))], jaw=[(0, 3), (36, 1), (44, 34), (56, 12), (n - 1, 3)], feetR=f["R"], feetL=f["L"], sharp=[(43, 7, .9)], breath=.6, look=(0, 18, -80),
         R=dict(swing=[(0, (34, -50, .86)), (16, (72, -24, .90)), (28, (112, -6, .97)), (38, (122, -4, .99)), (41, (70, -20, 1)), (43, (22, -30, 1.02)), (45, (-24, -30, 1)), (50, (-66, -18, .88)), (64, (-20, -34, .82)), (n - 1, (34, -50, .86))], blade=[(0, (.35, .15, .30, -.9)), (20, (.5, -.6, .55, -.2)), (30, (.75, -.3, .30, .35)), (38, (.8, -.2, .28, .40)), (42, (.9, -.35, .42, -.2)), (45, (.9, .20, .46, -.35)), (52, (.8, .5, .35, -.1)), (66, (.4, .4, .5, -.6)), (n - 1, (.35, .15, .30, -.9))]),
         L=dict(swing=[(0, (34, -46, .84)), (30, (10, -20, .74)), (39, (0, -14, .72)), (46, (90, -2, .92)), (58, (110, 0, .92)), (n - 1, (34, -46, .84))], palm=[(0, (-.6, -.2, .5)), (34, (-.4, -.8, -.4)), (50, (0, -.9, -.4)), (n - 1, (-.6, -.2, .5))], fingers=[(0, "claw"), (30, "splay"), (60, "limp"), (n - 1, "claw")]))
-    F = A.run(); c = min(range(39, 50), key=lambda i: abs(F[i].at("handR", M.tip)[0])); return done(M, F, "blade_sweep", (12, 38), [hit(M, F, c, "blade", (12, 1.5, 6), 14)], plants=f)
+    F = A.run(); c = min(range(39, 50), key=lambda i: abs(F[i].at("sword", M.tip)[0])); return done(M, F, "blade_sweep", (12, 38), [hit(M, F, c, "blade", (12, 1.5, 6), 14)], plants=f)
 # ---- 13
 class Chain:
     """a chain with a hook, paid out of a hand. at(A, B, sag) -> bones to draw. In the game: a row of small links or a beam, plus the hook as a thrown thing"""

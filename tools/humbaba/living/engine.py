@@ -70,11 +70,11 @@ def touch(Q):
 def same(M, heavy):
     """what is hilt or blade on a simple body: whatever lies nearest on the full one"""
     from scipy.spatial import cKDTree
-    m, H = M.mesh, heavy.mesh; sb = "handR" if M.phase > 2 else "chest"; a, b = np.array(m.names)[m.bone] == sb, np.array(H.names)[H.bone] == sb; mid = lambda x: x.o + (x.eu + x.ev) / 2; j = cKDTree(mid(H)[b]).query(mid(m)[a])[1]; k = H.kind[b][j]; k = np.where(np.isin(k, (1, 2)), k, 0); m.kind[a] = np.where(k > 0, k, np.where(m.kind[a] == 4, 4, 0)); m.glow[a] = np.where(k == 2, 1.0, 0.0)
+    m, H = M.mesh, heavy.mesh; sb = "sword" if M.phase > 2 else "chest"; a, b = np.array(m.names)[m.bone] == sb, np.array(H.names)[H.bone] == sb; mid = lambda x: x.o + (x.eu + x.ev) / 2; j = cKDTree(mid(H)[b]).query(mid(m)[a])[1]; k = H.kind[b][j]; k = np.where(np.isin(k, (1, 2)), k, 0); m.kind[a] = np.where(k > 0, k, np.where(m.kind[a] == 4, 4, 0)); m.glow[a] = np.where(k == 2, 1.0, 0.0)
 def mark(M):
     """what is hilt, blade, chain: found by place and colour, so it holds for any body"""
     m = M.mesh; c = m.mean(); nm = np.array(m.names)[m.bone]; link = np.char.startswith(nm, "link"); m.kind[link] = 3; sat = c.max(1) - c.min(1); violet = (c[:, 2] > c[:, 0] * 1.12) & (c[:, 2] > c[:, 1] * 1.3) & (sat > 12)
-    sb = "handR" if M.phase > 2 else "chest"; hold = nm == sb
+    sb = "sword" if M.phase > 2 else "chest"; hold = nm == sb
     if M.phase > 2 and hold.any():
         B, w = M.B.hands["R"], M.S["handR"]["head"]; mid = w + B.along * 5.6 * 1.36 - B.back * 1.7 * 1.36; sd = np.cross(B.back, B.along); sd = sd / np.linalg.norm(sd); p = m.o + (m.eu + m.ev) / 2 - mid
         for l in np.unique(m.part[hold]):
