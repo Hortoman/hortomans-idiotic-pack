@@ -4,7 +4,7 @@ import { World, mkPlayer } from "./world_mock.mjs";
 const T = await import("./scripts/zoo_terrain.js"), Z = await import("./scripts/zoo.js"), L = await import("./scripts/zoo_land.js");
 const ok = (c, n) => console.log((c ? "ok   " : "FAIL ") + n);
 const { ZOO: all } = await import("./scripts/zoo_data.js");
-const p = Z.plan({ ...all, mobs: all.mobs.slice(0, 40).map((m) => ({ ...m, stages: [] })) });   // a museum that fits the island
+const p = Z.plan({ ...all, mobs: all.mobs.filter((m) => !m.large).slice(0, 24).map((m) => ({ ...m, stages: [] })) });   // a museum that fits the island
 ok(["overworld", "nether", "mars", "end"].join() === [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, z]) => T.quarterAt(x * 500, z * 500)).join(), "north-west Overworld, south-west Nether, north-east Mars, south-east End");
 ok([-2, -1, 0, 1].every((x) => [-2, -1, 0, 1].every((z) => !T.openChunks(x, z, p).length)), "nothing is copied over the central island");
 const { ZOO } = await import("./scripts/zoo_data.js");
@@ -45,3 +45,7 @@ system.__flush();
 T.terrainReset(); world.setDynamicProperty("qol:zoo_land_0_0", "1".repeat(256));
 T.forget([{ x0: 128, x1: 255, z0: -32, z1: 31 }]);
 ok(!T.isDone(2, 0) && !T.isDone(3, 0) && T.isDone(5, 5), "ground under an arm that shrank is made again");
+
+// the Nether's brick rim (T35): just outside a new tile, only where nothing is made yet, under the island's floor
+const rim = T.rim(-40, 40);
+ok(rim.length === 4 && rim.every(([x0, y0, z0, x1, y1, z1]) => y1 < L.FLOOR && y0 > 0 && (x1 < -40 * T.SIZE || x0 >= -39 * T.SIZE || z1 < 40 * T.SIZE || z0 >= 41 * T.SIZE)), "a brick rim round a lone Nether tile");

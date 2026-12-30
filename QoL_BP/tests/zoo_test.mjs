@@ -29,8 +29,8 @@ ok(!ZOO.mobs.some((m) => /probe/.test(m.id)), "the old ant test models are gone"
 ok(clear(L.grounds()), "no amenity is in a corridor any wing could ever use");
 for (const [name, p] of [["today", Z.plan()], ["four wings", Z.plan(ZOO, ["east", "west", "north", "south"])], ["ten times the animals, four wings", Z.plan(many(420), ["east", "west", "north", "south"])], ["ten times, one wing", Z.plan(many(420))]]) {
   const ops = Z.design(p);
-  ok(p.boxes.every((a, i) => p.boxes.every((b, j) => i === j || !overlap(a, b))), `${name}: boxes do not overlap (${p.boxes.length})`);
-  ok(p.boxes.every((b) => (b.wing === "east" || b.wing === "west" ? Math.max(Math.abs(b.z0), Math.abs(b.z1)) : Math.max(Math.abs(b.x0), Math.abs(b.x1))) < L.CORRIDOR), `${name}: every box stays in its corridor`);
+  ok(p.exhibits.every((a, i) => p.exhibits.every((b, j) => i === j || (a.wing === "basement") !== (b.wing === "basement") || !overlap(a, b))), `${name}: boxes do not overlap (${p.exhibits.length})`);
+  ok(p.exhibits.filter((b) => b.wing !== "basement").every((b) => (b.wing === "east" || b.wing === "west" ? Math.max(Math.abs(b.z0), Math.abs(b.z1)) : Math.max(Math.abs(b.x0), Math.abs(b.x1))) < L.CORRIDOR), `${name}: every box stays in its corridor`);
   const lands = L.land(p);
   ok(ops.every(([x0, y0, z0, x1, y1, z1]) => x0 <= x1 && y0 <= y1 && z0 <= z1 && y0 >= 0 && y1 < 128 && lands.some((r) => x1 >= r.x0 && x0 <= r.x1 && z1 >= r.z0 && z0 <= r.z1)), `${name}: every fill is on the island and inside the dimension`);
   const ts = Z.tiles(lands), total = ops.reduce((n, [x0, y0, z0, x1, y1, z1]) => n + (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1), 0);
@@ -39,33 +39,46 @@ for (const [name, p] of [["today", Z.plan()], ["four wings", Z.plan(ZOO, ["east"
 }
 
 const p = Z.plan(), ops = Z.design(p);
-ok(p.boxes.length === Z.exhibits().length, "one box per animal and size: " + p.boxes.length + " / " + Object.values(p.ends));
-const wingsOf = (list) => [...new Set(list.map((b) => b.wing))], hall = (h) => wingsOf(p.boxes.filter((b) => b.hall === h)).sort().join();
-ok(hall("large") === "east" && hall("medium") === "north,south" && hall("small") === "west", "one wing for the large, two for the medium, one for the small");
-const split = (key) => [...Map.groupBy(p.boxes, key)].filter(([, l]) => wingsOf(l).length > 1 || l.some((b) => Math.abs(p.boxes.indexOf(b) - p.boxes.indexOf(l[0])) >= l.length)).map(([k]) => k);
-ok(!split((b) => b.id).length, "all the ages of an animal stand together " + split((b) => b.id));
-ok(!split((b) => b.hall + " " + b.family).length, "a family is never split " + split((b) => b.hall + " " + b.family));
-ok(p.boxes.filter((b) => b.hall === "basement").every((b) => p.boxes.every((o) => o.hall === "basement" || o.wing !== b.wing || o.u0 <= b.u0)), "the ones waiting for the basement come last in their wing");
+const arms = Object.values(p.ends);
+ok(p.boxes.length === Z.exhibits().length && arms.length === 4, "one place per animal and size: " + p.boxes.length + " in " + p.exhibits.length + " exhibits / " + arms);
+const of = (n) => p.exhibits.find((e) => e.members.some((m) => m.id === "qol:" + n));
+ok(of("therizinosaurus").wing === "east" && of("shrew").wing === "west" && ["north", "south"].includes(of("chupacabra").wing) && of("idiot").wing === "basement" && of("alien_cat") === of("alien_gun"), "large east, small west, medium north and south, the others in the basement");
+ok(of("worker_ant") === of("ant_queen") && of("mantis") === of("mantis_male") && of("therizinosaurus").members.length === 3, "ants together, both mantes together, every size in one exhibit");
+for (const wing of p.wings) for (const side of [-1, 1]) { const r = p.exhibits.filter((e) => e.wing === wing && e.side === side).map((e) => e.place); ok(r.every((v, i) => !i || r[i - 1] <= v), `${wing} ${side}: in the roster's order`); }
 const lone = L.plan({ mobs: [{ ...ZOO.mobs[0], hall: undefined, family: undefined, place: undefined }] });
-ok(lone.boxes.length === 1, "an animal without a row in the roster still gets a box");
+ok(lone.boxes.length === 1, "an animal without a row in the roster still gets an exhibit");
+for (const wing of p.wings) ok(p.exhibits.filter((e) => e.wing === wing).every((e) => p.exhibits.every((o) => o.family !== e.family || o.hall !== e.hall || o.wing === wing)), wing + ": a family is never split between wings");
 const w = new World(); w.base = () => "minecraft:air"; w.id = "qol:zoo";
 for (const [x0, y0, z0, x1, y1, z1, t] of ops) w.fill(x0, y0, z0, x1, y1, z1, "minecraft:" + t.split(" ")[0]);
 const is = (x, y, z, t) => w.typeAt(x, y, z) === "minecraft:" + t;
-let open = [];
+const shut = [], blocked = [], unsigned = [];
 for (const b of p.boxes) {
-  const mz = Math.floor((b.z0 + b.z1) / 2), mx = Math.floor((b.x0 + b.x1) / 2);
-  for (let y = F + 1; y <= F + b.high; y++) for (const [x, z] of [[b.x0, mz], [b.x1, mz], [mx, b.z0], [mx, b.z1]]) if (!is(x, y, z, "glass")) open.push(b.name);
-  if (!is(mx, F + b.high + 1, mz, "glass")) open.push(b.name + " roof");
-  if (!is(mx, F + 1, mz, b.water ? "water" : "air")) open.push(b.name + (b.water ? " dry" : " blocked"));
+  const x = Math.floor(b.spot.x), z = Math.floor(b.spot.z);
+  if (!is(x, b.y, z, b.water ? "water" : "air")) blocked.push(b.name);
 }
-ok(!open.length, "every box is closed, wet or dry as it should be " + [...new Set(open)]);
+for (const e of p.exhibits) {
+  if (!is(e.sign.x, e.sign.y, e.sign.z, "wall_sign") || !is(e.button.x, e.button.y, e.button.z, "stone_button")) unsigned.push(e.title);
+  // flood from an animal: it must never reach the hallway, the sky or another exhibit
+  const m = e.members[0], seen = new Set(), todo = [[Math.floor(m.spot.x), m.y, Math.floor(m.spot.z)]];
+  while (todo.length && seen.size < 20000) {
+    const [x, y, z] = todo.pop(), k = key(x, y, z);
+    if (seen.has(k) || !(is(x, y, z, "air") || is(x, y, z, "water"))) continue;
+    seen.add(k);
+    todo.push([x + 1, y, z], [x - 1, y, z], [x, y + 1, z], [x, y - 1, z], [x, y, z + 1], [x, y, z - 1]);
+  }
+  if (seen.size >= 20000 || [...seen].some((k) => { const [x, , z] = k.split(",").map(Number); return x < e.x0 || x > e.x1 || z < e.z0 || z > e.z1; })) shut.push(e.title);
+}
+ok(!blocked.length, "everyone stands free, swimmers in water " + blocked);
+ok(!shut.length, "every exhibit is closed " + shut);
+ok(!unsigned.length, "every exhibit has its sign and button " + unsigned);
+ok([...Array(9).keys()].every((i) => is(14, F - i, 3 + i, "air") && is(14, F - i - 1, 3 + i, "smooth_quartz")), "stairs lead down to the basement");
 const walk = (dx, dz, n) => [...Array(n).keys()].every((i) => ["air"].some((t) => is(i * dx, F + 1, i * dz, t)));
 ok([["east", 1, 0], ["west", -1, 0], ["south", 0, 1], ["north", 0, -1]].every(([n, x, z]) => walk(x, z, p.ends[n] + L.DOME.cap - 1)), "from spawn you can walk all four wings and out of their far ends");
 ok([[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([x, z]) => walk(x, z, 29)), "and diagonally to all four corners");
 ok(L.CHESTS.every((c) => is(c.x, c.y, c.z, "air") || w.typeAt(c.x, c.y, c.z) === "minecraft:air"), "the chest places are free: " + L.CHESTS.length);
 ok(["crafting_table", "furnace", "anvil", "enchanting_table", "ender_chest"].every((t) => ops.some((o) => o[6] === t && Math.abs(o[0]) <= 11 && Math.abs(o[2]) <= 11)), "utilities stand round the spawn");
 ok(is(-77, F - 8, 66, "water"), "the pond is large and deep");
-ok(is(37, F, -128, "water") && is(-77, F, 127, "water") && is(127, F, -73, "water") && is(-128, F, -60, "water"), "water runs off all four edges");
+ok(!is(37, F, -128, "water") && !is(-77, F, 127, "water") && !is(127, F, -73, "water") && !is(-128, F, -60, "water"), "no water reaches an edge");
 
 const cmds1 = ops.flatMap(Z.commands), vol = (c) => { const n = c.split(" ").slice(1, 7).map(Number); return (n[3] - n[0] + 1) * (n[4] - n[1] + 1) * (n[5] - n[2] + 1); };
 ok(cmds1.every((c) => vol(c) <= 32768), `fills are cut to the game's limit (${cmds1.length} commands)`);
@@ -83,6 +96,16 @@ ok(!Z.report(mkPlayer("r", w, 1, 1), w, p).length, "nothing reported empty when 
 ok(["qol:mosasaur", "qol:elasmosaur", "qol:anomalocaris", "qol:jaekelopterus"].every((i) => ZOO.mobs.find((m) => m.id === i).water), "the swimmers get water boxes");
 w.ents[0].remove(); ok(Z.report(mkPlayer("r2", w, 1, 1), w, p).length === 1, "an empty box is reported"); Z.populate(w, p);
 ok(w.ents.length === Z.exhibits().length, "a missing one is replaced, the rest are not doubled");
+
+// the button under a sign
+system.afterEvents ??= {};
+const visitor = mkPlayer("v", w, 0, 0); const shown = of("therizinosaurus");
+const before2 = w.ents.length;
+ok(Z.tameAt(visitor, w, shown.button), "the button answers"); system.__flush();
+Z.tameAt(visitor, w, of("kangaroo").button); system.__flush();
+ok(w.ents.length === before2 + 1 && w.ents.some((e) => e.nameTag === "Kangaroo (yours)") && !w.ents.some((e) => e.nameTag === "Therizinosaurus (yours)"), "one tame at a time, the new press replaces the old");
+ok(!Z.tameAt(visitor, w, { x: 0, y: 0, z: 0 }), "any other button is ignored");
+w.ents.find((e) => e.nameTag === "Kangaroo (yours)").remove();
 
 // the whole way in and out
 const over = new World(), dims = { "qol:zoo": w, overworld: over };

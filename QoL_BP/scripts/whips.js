@@ -57,7 +57,7 @@ export function wildSprayStep(calm) {
     let near = []; try { near = p.dimension.getEntities({ type: URO, location: p.location, maxDistance: 10 }); } catch { continue; }
     for (const m of near) {
       let tame = false; try { tame = !!m.getComponent("minecraft:is_tamed"); } catch { /* */ }
-      if (!valid(m) || tame || calm(m) || m.hasTag?.("qolzoo_fight")) continue;
+      if (!valid(m) || tame || calm(m) || m.hasTag?.("qolzoo_fight") || m.hasTag?.("qolzoo_calm")) continue;
       const d = { x: p.location.x - m.location.x, y: p.location.y - m.location.y, z: p.location.z - m.location.z };
       if (Math.hypot(d.x, d.z) < 4 || !open(p.dimension, { x: m.location.x, y: m.location.y + 1, z: m.location.z }, { x: p.location.x, y: p.location.y + 1.4, z: p.location.z })) continue;
       spray(m, d, (v) => v.typeId === "minecraft:player" && prey(v));

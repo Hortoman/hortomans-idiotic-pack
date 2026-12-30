@@ -5,13 +5,14 @@
 import { world, system, ItemStack } from "@minecraft/server";
 import { ZOO } from "./zoo_data.js";
 import { warnOnce } from "./util.js";
+import { MOUNTS, tame as tameMount } from "./mounts.js";
 import { FLOOR, WINGS, CHESTS, HALF, plan as layout, land, design } from "./zoo_land.js";
 import { terrainTick, forget } from "./zoo_terrain.js";
 import { startDiag, markStage, recordErr, finishDiag, getLastDiag } from "./zoo_diag.js";
 
 export const ZOO_ID = "qol:zoo";
 export { FLOOR, design };
-const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 9;
+const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 10;
 const TILE = 64, OFFSET = -32, CLEAR_TOP = FLOOR + 45, WAIT_Y = FLOOR + 55, MAX_FILL = 32768, NEAR = 48, SKY = 319, DEEP = -64, HELD = 144;
 const LOAD_MAX_TRIES = 120, STREAM_MAX_TRIES = 60;
 const tagOf = (e) => "qolzoo_" + e.id.split(":")[1] + (e.stage ? "_" + e.stage : "");
@@ -24,7 +25,7 @@ const GEAR = ["minecraft:netherite_sword", "minecraft:netherite_pickaxe", "minec
 
 // Every size of an animal has its own box (his order): young, teenage where there is one, grown.
 const STAGE_NO = { young: 0, teen: 1, adult: 2 }, STAGE_NAME = { young: "young", teen: "teenage" };
-export const exhibits = (data = ZOO) => data.mobs.flatMap((m) => [...(m.stages ?? []).map((s) => ({ ...m, stage: s, name: `${m.name} (${STAGE_NAME[s]})`, large: false })), m]);
+export const exhibits = (data = ZOO) => data.mobs.flatMap((m) => [...(m.stages ?? []).map((s) => ({ ...m, stage: s, name: `${m.name} (${STAGE_NAME[s]})`, large: false, w: (m.w ?? 1) / 2, h: (m.h ?? 1) / 2 })), m]);
 export const plan = (data = ZOO, wings = WINGS) => layout({ ...data, mobs: exhibits(data) }, wings);
 export function supplies(data = ZOO) {
   return { "Mod items": data.items, "Mod blocks": data.blocks, "Spawn eggs": data.mobs.map((m) => m.id + "_spawn_egg"), "Food and lures": data.foods, "Gear": GEAR };
@@ -306,7 +307,16 @@ export function stock(dim) {
 }
 
 const failed = new Map();   // id -> why the game refused to spawn it
-const centre = (e) => ({ x: (e.x0 + e.x1) / 2 + 0.5, y: FLOOR + 1, z: (e.z0 + e.z1) / 2 + 0.5 });
+const centre = (e) => ({ x: e.spot.x, y: e.y, z: e.spot.z });
+const CALM = "qolzoo_calm", TAME = "qolzoo_tame";
+/** Exhibits hurt nobody, not each other and not a visitor. */
+function calm(m) {
+  try { m.addTag(CALM); } catch {}
+  for (const fx of ["resistance", "weakness"]) try { m.addEffect(fx, 1000000, { amplifier: 255, showParticles: false }); } catch {}
+}
+function label(dim, x) {
+  try { dim.getBlock(x.sign)?.getComponent("minecraft:sign")?.setText?.(x.title); } catch (e) { warnOnce("zoo-sign", e); }
+}
 const loadedBoxes = (dim, boxes) => boxes.filter((e) => { const c = centre(e); return loadedAt(dim, Math.floor(c.x), Math.floor(c.z)); });
 /** Says which loaded boxes are still empty, so he can pass it on. */
 export function report(player, dim, p = plan()) {
@@ -334,14 +344,15 @@ function resize(m, stage = "adult") {
 }
 /** Every box has its animal: missing ones are spawned (named, so they never despawn), extra ones removed. */
 export function populate(dim, p = plan(), boxes = loadedBoxes(dim, p.boxes)) {
+  for (const x of p.exhibits) label(dim, x);
   for (const e of boxes) {
     const tag = tagOf(e);
     let have = []; try { have = dim.getEntities({ type: e.id, tags: [tag] }); } catch {}
     for (const extra of have.slice(1)) { try { extra.remove(); } catch {} }
-    if (have.length) { resize(have[0], e.stage); continue; }
+    if (have.length) { calm(have[0]); resize(have[0], e.stage); continue; }
     try {
       const m = dim.spawnEntity(e.id, centre(e));
-      m.addTag(tag); m.nameTag = e.name;
+      m.addTag(tag); m.nameTag = e.name; calm(m);
       system.run(() => resize(m, e.stage));
     } catch (err) { failed.set(e.id, String(err?.message ?? err)); warnOnce("zoo-spawn-" + e.id, err); recordErr("spawn", err); }
   }
@@ -588,3 +599,31 @@ export const zooForget = (id) => {
   busy.delete(id);
   if (buildHover?.player?.id === id) buildHover = null;
 };
+
+// ---- the button under each sign: a tame one of that animal, at the museum's centre, replacing the last
+export function tameAt(player, dim, at) {
+  const x = plan().exhibits.find((e) => e.button.x === at.x && e.button.y === at.y && e.button.z === at.z);
+  if (!x) return false;
+  const pick = x.members.find((m) => !m.stage) ?? x.members[0];
+  try { for (const old of dim.getEntities({ tags: [TAME] })) old.remove(); } catch (e) { warnOnce("zoo-tame-old", e); }
+  let m;
+  try { m = dim.spawnEntity(pick.id, { x: 0.5, y: FLOOR + 1, z: -5.5 }); } catch (e) { say(player, `§cCould not spawn ${pick.name}: ${e?.message ?? e}`); return false; }
+  m.addTag(TAME); m.nameTag = `${pick.name} (yours)`;
+  system.run(() => {
+    try { resize(m, "adult"); } catch {}
+    if (MOUNTS[m.typeId]) return tameMount(m, player);
+    let tamed = false;
+    try { const t = m.getComponent("minecraft:tameable"); if (t) { t.tame(player); m.triggerEvent("qol:tamed"); tamed = true; } } catch (e) { warnOnce("zoo-tame", e); }
+    if (!tamed) { calm(m); say(player, `§7${pick.name} cannot be tamed: here is a harmless one at the centre.`); }
+    else say(player, `§a${pick.name} is yours, at the museum's centre.`);
+  });
+  return true;
+}
+export function initZoo() {
+  world.afterEvents.buttonPush.subscribe((e) => {
+    try {
+      const player = e.source;
+      if (e.dimension.id === ZOO_ID && player?.typeId === "minecraft:player") tameAt(player, e.dimension, e.block.location);
+    } catch (err) { warnOnce("zoo-button", err); }
+  });
+}

@@ -4,7 +4,10 @@
 //   - Museum wings leave the hub along the four axes. A wing only ever gets longer, inside a corridor CORRIDOR blocks to each side of its axis.
 //   - Everything else is in the four corners between the corridors, inside a central square of HALF blocks, so no wing can ever reach it.
 //   - Paths leave the hub diagonally, so they never cross a wing.
-// All four wings are open (2026-12-29). Which wing an animal goes to, and its place in it: tools/roster.json. No upper limit in this file.
+// The museum (T35): the dome itself is the enclosure. A hallway down the middle, exhibits either side out to the dome, solid walls between, glass only
+// toward the hallway. East: large animals; north and south: medium; west: small. Monsters and people: the basement under the hub.
+// All four wings are open (2026-12-29). Which hall an animal goes to, its family and its place in the order: tools/roster.json. No upper limit here.
+import { exhibitGroups } from "./zoo_catalog.js";
 export const FLOOR = 64;
 const F = FLOOR;
 export const WINGS = ["east", "west", "north", "south"];
@@ -32,29 +35,49 @@ const list = () => {
   return { ops, box, walls };
 };
 
-// One wing for the large, two for the medium, one for the small (his order). The ones waiting for a basement go last, wherever there is room.
-const HALLS = { large: ["east"], medium: ["north", "south"], small: ["west"] };
-/** Where every exhibit goes, in the order of tools/roster.json: a family is never split between wings, and the ages of an animal stand together. */
+const LENGTH = { small: 8, medium: 11, large: 16 }, FRONT = 3, BACK = 19, ROOM = 8;
+/** Where the animals of one exhibit stand, spread over its floor. */
+function spread(members, x0, x1, z0, z1, y) {
+  const cols = Math.ceil(Math.sqrt(members.length)), rows = Math.ceil(members.length / cols);
+  return members.map((m, i) => ({ ...m, x0, x1, z0, z1, y: y + (m.water ? 1 : 0),
+    spot: { x: Math.floor(x0 + ((x1 - x0) * ((i % cols) + 1)) / (cols + 1)) + 0.5, z: Math.floor(z0 + ((z1 - z0) * (Math.floor(i / cols) + 1)) / (rows + 1)) + 0.5 } }));
+}
+const facing = (dx, dz) => (dz < 0 ? 2 : dz > 0 ? 3 : dx < 0 ? 4 : 5);
+/** Where every exhibit goes: the wing by size, the order along it by family, the side by whichever is shorter. */
 export function plan(data, wings = WINGS) {
-  const turn = (m) => { const n = Object.keys(HALLS).indexOf(m.hall); return n < 0 ? 9 : n; };
-  const order = [...data.mobs].sort((a, b) => turn(a) - turn(b) || a.place - b.place);
-  const sides = wings.flatMap((wing) => [-1, 1].map((side) => ({ wing, side, end: BOX0 })));
-  const shortest = (list) => list.reduce((a, b) => (b.end < a.end ? b : a));
-  const wingEnd = (wing) => ({ wing, end: Math.max(...sides.filter((s) => s.wing === wing).map((s) => s.end)) });
-  let kin, wing;
-  const boxes = order.map((m) => {
-    if (kin !== m.hall + m.family) {
-      const open = wings.filter((w) => HALLS[m.hall]?.includes(w));
-      wing = shortest((open.length ? open : wings).map(wingEnd)).wing; kin = m.hall + m.family;
+  const groups = exhibitGroups(data.mobs), has = (w) => (wings.includes(w) ? w : wings[0]);
+  const up = groups.filter((g) => !g.basement);
+  const length = { north: 0, south: 0 };
+  let family, wing;
+  for (const g of up) {
+    if (g.hall === "large") g.wing = has("east");
+    else if (g.hall === "small") g.wing = has("west");
+    else {                                                     // the two medium wings: a family stays in one, the shorter takes the next
+      if (g.family !== family) { family = g.family; wing = length.south < length.north ? "south" : "north"; }
+      length[wing] += LENGTH.medium; g.wing = has(wing);
     }
-    const s = shortest(sides.filter((q) => q.wing === wing));
-    const inner = m.large ? 9 : 5, high = m.large ? 8 : 4, u0 = s.end, u1 = u0 + inner + 1;
-    s.end = u1;
-    const v0 = s.side < 0 ? -3 - inner - 1 : 3, v1 = v0 + inner + 1;
-    return { ...m, wing: s.wing, side: s.side, u0, u1, v0, v1, high, ...rect(s.wing, u0, u1, v0, v1) };
+  }
+  const ends = Object.fromEntries(wings.map((w) => [w, BOX0])), exhibits = [], boxes = [];
+  for (const wing of wings) {
+    const sides = [-1, 1].map((side) => ({ side, end: BOX0 }));
+    for (const g of up.filter((e) => e.wing === wing)) {
+      const at = sides[1].end < sides[0].end ? sides[1] : sides[0], side = at.side, u0 = at.end, u1 = u0 + LENGTH[g.hall];
+      at.end = u1;
+      const r = rect(wing, u0, u1, side * FRONT, side * (BACK + 1)), mid = Math.floor((u0 + u1) / 2);
+      const [sx, sz] = TURN[wing](mid, side * (FRONT - 1)), [dx, dz] = TURN[wing](0, -side);
+      const inner = rect(wing, u0 + 1, u1 - 1, side * (FRONT + 2), side * 15);
+      const mine = spread(g.members, inner.x0, inner.x1 + 1, inner.z0, inner.z1 + 1, F + 1);
+      exhibits.push({ ...g, members: mine, side, u0, u1, mid, ...r, sign: { x: sx, y: F + 2, z: sz }, button: { x: sx, y: F + 1, z: sz }, face: facing(dx, dz) });
+      boxes.push(...mine);
+    }
+    ends[wing] = Math.max(sides[0].end, sides[1].end);
+  }
+  groups.filter((g) => g.basement).forEach((g, i) => {
+    const x0 = -32 + i * ROOM, mine = spread(g.members, x0 + 1, x0 + ROOM, 19, 27, F - 8);
+    exhibits.push({ ...g, wing: "basement", members: mine, x0, x1: x0 + ROOM, z0: 16, z1: 28, sign: { x: x0 + 4, y: F - 7, z: 15 }, button: { x: x0 + 4, y: F - 8, z: 15 }, face: 2 });
+    boxes.push(...mine);
   });
-  const ends = Object.fromEntries(wings.map((w) => [w, Math.max(...sides.filter((s) => s.wing === w).map((s) => s.end))]));
-  return { boxes, wings, ends };
+  return { boxes, exhibits, wings, ends };
 }
 
 /** The island: the central square, plus a strip under any wing that has grown out of it. */
@@ -107,22 +130,72 @@ function domes(p, box) {
   }
 }
 
-function museum(p, box, walls) {
+// floor, patches, partition and painted sky of each biome; decorate() stands things along the back and the sides, out of the way of the view
+const BIOMES = {
+  meadow: { floor: "grass_block", patch: "moss_block", wall: "stripped_oak_log", sky: "light_blue_concrete", bush: "azalea_leaves_flowered", trunk: "oak_log", leaves: "oak_leaves" },
+  forest: { floor: "grass_block", patch: "podzol", wall: "spruce_planks", sky: "light_blue_concrete", bush: "mossy_cobblestone", trunk: "spruce_log", leaves: "spruce_leaves" },
+  jungle: { floor: "moss_block", patch: "rooted_dirt", wall: "mossy_stone_bricks", sky: "lime_concrete", bush: "jungle_leaves", trunk: "jungle_log", leaves: "jungle_leaves" },
+  savanna: { floor: "grass_block", patch: "coarse_dirt", wall: "packed_mud", sky: "yellow_concrete", bush: "hay_block", trunk: "acacia_log", leaves: "acacia_leaves" },
+  desert: { floor: "sand", patch: "red_sand", wall: "sandstone", sky: "orange_concrete", bush: "cactus", trunk: "stripped_acacia_log" },
+  swamp: { floor: "mud", patch: "moss_block", wall: "mud_bricks", sky: "green_concrete", bush: "brown_mushroom_block", trunk: "mangrove_log", leaves: "mangrove_leaves", pool: true },
+  shore: { floor: "sand", patch: "gravel", wall: "cobblestone", sky: "light_blue_concrete", bush: "stripped_oak_log", pool: true },
+  sea: { floor: "sand", patch: "gravel", wall: "prismarine", sky: "blue_concrete", bush: "brain_coral_block" },
+  cave: { floor: "stone", patch: "tuff", wall: "deepslate_bricks", sky: "gray_concrete", bush: "dripstone_block", trunk: "cobbled_deepslate" },
+  mars: { floor: "red_sandstone", patch: "red_sand", wall: "smooth_red_sandstone", sky: "brown_concrete", bush: "netherrack", trunk: "red_nether_brick" },
+};
+const sign = (box, e) => {
+  box(e.sign.x, e.sign.y, e.sign.z, e.sign.x, e.sign.y, e.sign.z, `wall_sign ["facing_direction"=${e.face}]`);
+  box(e.button.x, e.button.y, e.button.z, e.button.x, e.button.y, e.button.z, `stone_button ["facing_direction"=${e.face}]`);
+};
+function museum(p, box) {
+  const leaf = (t) => `${t} ["persistent_bit"=true]`;
   for (const wing of p.wings) {
     const end = p.ends[wing], part = (u0, u1, v0, v1, y0, y1, type) => { const r = rect(wing, u0, u1, v0, v1); box(r.x0, y0, r.z0, r.x1, y1, r.z1, type); };
     part(HALL0, end, -2, 2, F, F, "smooth_stone");
     for (let u = BOX0; u <= end; u += 6) part(u, u, 0, 0, F, F, "sea_lantern");
-    for (const side of [-1, 1]) {                                            // glass where one side is shorter
-      const stop = Math.max(BOX0, ...p.boxes.filter((e) => e.wing === wing && e.side === side).map((e) => e.u1));
-      if (stop < end) part(stop, end, 3 * side, 3 * side, F + 1, F + 2, "glass");
+    const h = (u, v) => vault(v);
+    for (const e of p.exhibits.filter((x) => x.wing === wing)) {
+      const b = BIOMES[e.biome], s = e.side, { u0, u1, mid } = e, at = (u, v, y0, y1, type) => part(u, u, s * v, s * v, y0, y1, type);
+      part(u0, u1, s * FRONT, s * BACK, F, F, b.floor);
+      for (let u = u0 + 1; u < u1; u++) for (let v = FRONT + 1; v <= BACK; v++) if (noise(u * s, v) % 6 === 0) at(u, v, F, F, b.patch);
+      if (e.water) for (let v = FRONT + 1; v < BACK; v++) part(u0 + 1, u1 - 1, s * v, s * v, F + 1, F + Math.min(6, vault(v) - 1), "water");
+      else if (b.pool) part(u0 + 2, u1 - 2, s * 12, s * 16, F, F, "water");
+      for (let v = 13; v <= DOME.half; v++) part(u0, u1, s * v, s * v, F + low(h, u0, v), F + vault(v), b.sky);   // the painted sky
+      for (let v = FRONT; v <= BACK; v++) for (const u of [u0, u1]) if (vault(v) > 1) at(u, v, F + 1, F + vault(v) - 1, b.wall);
+      part(u0 + 1, u1 - 1, s * FRONT, s * FRONT, F + 1, F + vault(FRONT) - 1, "glass");
+      at(mid, FRONT, F + 1, F + 2, "smooth_quartz");                        // what the sign and button hang on
+      // the scenery: something at the back, something in each back corner
+      if (!e.water) {
+        const tree = (u, v, high) => { at(u, v, F + 1, F + high, b.trunk); if (b.leaves) { part(u - 1, u + 1, s * (v - 1), s * (v + 1), F + high, F + high, leaf(b.leaves)); at(u, v, F + high + 1, F + high + 1, leaf(b.leaves)); } };
+        if (b.trunk) { tree(u0 + 2, 16, 3); if (e.size !== "small") tree(u1 - 2, 17, 2); }
+        for (const [u, v] of [[u1 - 1, 7], [u0 + 1, 11], [mid, 17]]) at(u, v, F + 1, F + 1, b.bush.endsWith("leaves") || b.bush.endsWith("flowered") ? leaf(b.bush) : b.bush);
+      } else for (const [u, v] of [[u0 + 2, 15], [u1 - 2, 9], [mid, 17]]) at(u, v, F + 1, F + 1 + (noise(u, v) % 3), b.bush);
+      for (let v = 6; v <= 12; v += 6) at(mid, v, F, F, "sea_lantern");
+      sign(box, e);
     }
   }
-  for (const e of p.boxes) {
-    box(e.x0, F, e.z0, e.x1, F, e.z1, e.water ? "sand" : "grass_block");
-    walls(e.x0, F + 1, e.z0, e.x1, F + e.high, e.z1, "glass");
-    box(e.x0, F + e.high + 1, e.z0, e.x1, F + e.high + 1, e.z1, "glass");
-    if (e.water) box(e.x0 + 1, F + 1, e.z0 + 1, e.x1 - 1, F + e.high, e.z1 - 1, "water");
-    for (const x of [e.x0 + 1, e.x1 - 1]) for (const z of [e.z0 + 1, e.z1 - 1]) box(x, F, z, x, F, z, "sea_lantern");
+}
+// The basement under the hub, for those who are not animals: stairs down beside the east chests, a passage, a room each behind glass.
+function basement(p, box) {
+  const rooms = p.exhibits.filter((e) => e.wing === "basement");
+  if (!rooms.length) return;
+  const x1 = Math.max(17, ...rooms.map((e) => e.x1 + 1));
+  box(-33, F - 9, 10, x1, F - 1, 29, "stone_bricks");
+  box(-32, F - 8, 11, x1 - 1, F - 2, 15, "air");
+  for (let x = -28; x < x1; x += 8) box(x, F - 9, 13, x, F - 9, 13, "sea_lantern");
+  for (const e of rooms) {
+    const b = BIOMES[e.biome];
+    box(e.x0 + 1, F - 9, 17, e.x1 - 1, F - 9, 28, b.floor);
+    box(e.x0 + 1, F - 8, 17, e.x1 - 1, F - 2, 28, "air");
+    box(e.x0 + 1, F - 8, 16, e.x1 - 1, F - 2, 16, "glass");
+    box(e.x0 + 1, F - 8, 28, e.x1 - 1, F - 2, 28, b.sky);
+    box(e.x0 + 4, F - 8, 16, e.x0 + 4, F - 7, 16, "smooth_quartz");
+    for (const x of [e.x0 + 2, e.x1 - 2]) box(x, F - 9, 24, x, F - 9, 24, "sea_lantern");
+    sign(box, e);
+  }
+  for (let i = 0; i <= 8; i++) {                                              // the stairs
+    box(13, F - 9, 3 + i, 15, F - 1 - i, 3 + i, "smooth_quartz");
+    box(13, F - i, 3 + i, 15, F - i + 3, 3 + i, "air");
   }
 }
 
@@ -201,8 +274,8 @@ export function grounds() {
   for (let i = 1; i <= 8; i++) box(35 + i, F + 1, -100, 35 + i, F + i, -96, "stone");
   water(83, 85, F + 24, -112, -102); water(82, 86, F + 16, -101, -94); water(82, 86, F + 8, -93, -84);
   water(80, 88, F, -83, -72);
-  water(89, HALF - 1, F, -74, -72);                        // off the east edge
-  water(34, 40, F, -112, -106); water(36, 38, F, -HALF, -113);   // off the north edge
+  water(89, HALF - 8, F, -74, -72);                        // every waterway ends on the island: nothing pours into the void
+  water(34, 40, F, -112, -106); water(36, 38, F, -HALF + 6, -113);
   villas(box);
 
   // north-west: forest, hills and a trail
@@ -212,7 +285,7 @@ export function grounds() {
     const [ax, az] = trail[i - 1], [bx, bz] = trail[i];
     box(Math.min(ax, bx), F, Math.min(az, bz), Math.max(ax, bx) + 1, F, Math.max(az, bz) + 1, "grass_path");
   }
-  water(-124, -117, F, -64, -56); water(-HALF, -125, F, -61, -59);   // off the west edge
+  water(-124, -117, F, -64, -56);
   hill(-90, -60, 11); hill(-48, -104, 9);
   const forest = (x0, x1, z0, z1) => {
     for (let gx = x0; gx <= x1; gx += 9) for (let gz = z0; gz <= z1; gz += 9) {
@@ -237,7 +310,7 @@ export function grounds() {
   }
   for (const [z, a, b] of rows) box(a - 1, bed, z - 1, b + 1, F - 1, z + 1, "stone");       // the whole shell first, then the water
   for (const [z, a, b] of rows) { box(a, bed, z, b, bed, z, "sand"); box(a, bed + 1, z, b, F, z, "water"); }
-  water(-78, -76, F, q.z1 + 1, HALF - 1);                  // the pond overflows off the south edge
+  water(-78, -76, F, q.z1 + 1, HALF - 8);                  // the pond's overflow
   forest(-123, -90, 108, 123); forest(-62, -34, 108, 123);
 
   // south-east: the race track (hay hurdles, a chequered start) ...
@@ -273,11 +346,12 @@ export function grounds() {
 }
 
 export function design(p) {
-  const { ops, box, walls } = list();
+  const { ops, box } = list();
   ground(p, box);
   ops.push(...grounds());
   domes(p, box);
   hubFittings(p, box);
-  museum(p, box, walls);
+  basement(p, box);
+  museum(p, box);
   return ops;
 }

@@ -21,6 +21,7 @@ Numbers players see live in `FEATURES.md`; these notes keep decisions, limits an
 - [new beasts](new-beasts.md): sea reptiles, the giant pterosaur and two small gliders, asked, not designed
 - [aliens](aliens.md): the three aliens, their towns, taming, War of the Worlds
 - [rom](rom.md): Rom and Moonside Lake, only planned
+- [museum, next version](museum-v2.md): two floors, Victorian style, designed with him, not yet ordered
 
 **Places**
 - [mars](mars.md): the flat map, the Tomb of the Iron Pharaoh, travel, what is next
