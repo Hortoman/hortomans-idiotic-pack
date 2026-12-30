@@ -36,7 +36,8 @@ const durLeft = (item) => {
 export function refillTick(player) {
   const cfg = getCfg(player);
   if (!cfg.autoRefill) return;
-  try { armorTick(player); } catch (err) { warnOnce("refill-armor", err); }
+  const now = system.currentTick;
+  if (now % 20 === 0 || now - (hurtAt.get(player.id) ?? -99) <= 3) try { armorTick(player); } catch (err) { warnOnce("refill-armor", err); }
   const c = player.getComponent("minecraft:inventory").container;
   const slot = player.selectedSlotIndex;
   const it = c.getItem(slot);
@@ -56,7 +57,7 @@ export function refillTick(player) {
   arr[slot] = it;
 }
 
-// Armor: remember each worn piece every tick; when one vanishes right after damage while it was nearly used up,
+// Armor: remember each worn piece once a second and after every hit; when one vanishes right after damage while it was nearly used up,
 // it broke, so the best matching piece from the main inventory is put on.
 function armorTick(player) {
   const eq = player.getComponent("minecraft:equippable");
