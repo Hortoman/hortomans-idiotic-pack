@@ -2,13 +2,15 @@
 description: "How to make a mob readable and alive: signature first, faces, coat, claws, skull under the head, footprints, moves, checks"
 type: playbook
 status: draft
-updated: "2026-12-29"
+updated: "2026-12-30"
 tags: [building, mobs, looks]
 ---
 
 # Mob looks
 
 Learned on six preview models of the [megafauna](../science/_index.md) and several rounds of corrections by the family's designer. Seen in pictures only, never in the game. Steps: [mob recipe](mob-recipe.md).
+
+**One note for each part:** [eyes](mob-eyes.md) · [mouths and teeth](mob-mouths.md) · [bodies, feet, claws, cost](mob-bodies.md) · [motion](mob-motion.md) · [coats and skin](coats-and-skin.md) · [boss or imagined creature](boss-checks.md). Pieces ready to use: [pieces](../../../tools/remodel/pieces/README.md).
 
 **Order of work**
 1. **One signature part, bigger than life.** Say what it is before the first box: side blades, a grabbing tongue, long claws. Small and plain was the first thing rejected.
@@ -21,12 +23,11 @@ Learned on six preview models of the [megafauna](../science/_index.md) and sever
 - Teeth are the palest thing near a mouth. A pale coat next to them reads as more teeth: put a dark edge between, or move the pale back.
 - Parts next to each other do not share one flat colour. Jaw, muzzle and legs all black went flat from the front; one step lighter gave depth.
 - Living skin never uses the bone colours: from afar a white face looks like a skull.
-- The eye must contrast with what is round it.
 - Colour changes along a limb, not at the joint.
 - A marking may repeat elsewhere, dimmer: strong on the tail, weak on back and neck.
 - **Look at the head from the front and from below:** a player looks up at a tall animal. Thin plates that seem right in profile hang loose from the front.
 - Start a new head from the real skull: beak, mouth line, nostril. Lips and cheeks are seldom known: say so on its page. Cheek skin needs its own bone, moved in every film that opens the jaw.
-- **A fierce face** is a brow that slants down to the beak, a small pupil with a ring, a lid that cuts the eye at a slant. A new coat on a calm head has no character: draw the head first.
+- **Fierce or unsettling** are two different faces: [eyes](mob-eyes.md). A new coat on a calm head has no character: draw the head first.
 - **A hooked beak in steps:** write it as a table (place, width, bottom, top), with slices that overlap, longer at the hook. Loose short steps come apart at the tip.
 - Fur, feathers, lips, folds and scaly skin have their own note: [coats and skin](coats-and-skin.md).
 
@@ -42,7 +43,7 @@ Learned on six preview models of the [megafauna](../science/_index.md) and sever
 - **The body goes with the blow.** An arm that waves on a still trunk is a statue.
 - Each animal its own walk: one walk for seven read as one animal in seven sizes.
 - In a lunge the animal travels, not the drawing, or it leaves its hit box behind.
-- Plan eyelids with the head. The seven megafauna have none and sleep with their eyes open.
+- Plan eyelids with the head, or it sleeps with its eyes open, as the first megafauna did.
 
 **Detail and size**
 - Model at 2 or 3 units per pixel and shrink with `scripts.scale` in the client entity (1/2, 1/3). Five animals of 239 to 288 boxes, each with its skull, fit textures of 256x128 to 512x512. Speed on a phone is not known.

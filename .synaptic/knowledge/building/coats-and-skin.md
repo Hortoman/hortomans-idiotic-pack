@@ -59,7 +59,7 @@ From the front, below, behind and the side; whole, close, and small as in play; 
 ## Weight
 
 - No separate texture pack is needed: the add-on carries its own.
-- Microsoft's [budget](https://learn.microsoft.com/en-us/minecraft/creator/documents/texturebudgets) for the weakest devices is 150 MB of texture per add-on, four bytes a texel. This Therizinosaurus takes about 5 MB: texture is not the problem, boxes are.
+- Microsoft's [budget](https://learn.microsoft.com/en-us/minecraft/creator/documents/texturebudgets) for the weakest devices is 150 MB of texture per add-on, four bytes a texel. This Therizinosaurus takes about 5 MB: for one animal boxes are the problem. For the whole pack it is the sheets: [what a body costs](mob-bodies.md).
 - Drawn without counting it had 951 boxes. The limit of the [remodel guide](../../../tools/remodel/README.md) is 430, and now it has 430: next part. Not yet tried on a phone: do that before many animals get a coat.
 - Edges are cut hard (`entity_alphatest`), no half transparency: the drawing of the edge does the work.
 - The way with skins and fins is [known from games in general](https://hhoppe.com/proj/fur/). We found no Bedrock add-on that explains its own.

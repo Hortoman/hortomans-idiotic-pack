@@ -8,6 +8,8 @@ tags: [building, mobs]
 
 # Piece: jaws
 
+For teeth and biting mouths: [mouths](mob-mouths.md).
+
 From the solifuge: `design/arthropods.py` (`solifuge`) for the model, `scripts/mounts.js` (`chew`) for the bite.
 
 - Two jaws, each its own bone with a moving finger, that open and close in turns; a dark wet mouth behind. The jaws are what scares: make them big for the head.

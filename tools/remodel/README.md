@@ -23,6 +23,8 @@ Needs `numpy` and `pillow` (`uv run --with pillow --with numpy python remodel.py
 4. **Paint:** `shell`, `scales`, `fur`, `feathers`, `horn`, `wing`, `eye`. Each shades itself. Four or five colours for each look, one of them used only on the part to be noticed.
 5. **All looks share the boxes** when they share the model in the pack. A part only one look has (the leaf flaps of the brown mantis) is there in all and painted as a hole in the others: `only`.
 
+**Eyes with depth, fangs, claws, a trunk without steps** are ready made: [pieces](pieces/README.md).
+
 ## What to look for in the picture
 
 - The small one in the corner: can you still tell what it is? If not, the shape is wrong, not the paint.

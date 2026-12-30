@@ -53,7 +53,7 @@ class Beast:
             cubes.append([lo + p, size, Paint(f, res or getattr(mat, "res", 2.5)), {}])
         s.m.bone(f"{part}.{s.n}", None, tuple(p), cubes, turn)
         if solid_: s.occ.append((Q, p, np.array((-w / 2, -(L + e1), -d / 2)), np.array((w / 2, e0, d / 2))))
-    def tube(s, part, pts, W, mat, D_=None, n=None, F=(0, 0, -1), cross=False, solid=True, res=None, curve=True, gap=.12):
+    def tube(s, part, pts, W, mat, D_=None, n=None, F=(0, 0, -1), cross=False, solid=True, res=None, curve=True, gap=.12, skip=(), swell=0):
         """a bending limb: pts and widths W (and depths D_) are given at the joints, n boxes are laid along the curve; F says where its front is"""
         pts = np.array(pts, float); K = len(pts); W = np.full(K, W, float) if np.isscalar(W) else np.array(W, float); D_ = W if D_ is None else np.full(K, D_, float) if np.isscalar(D_) else np.array(D_, float)
         F = np.array(F, float); F = np.tile(F, (K, 1)) if F.ndim == 1 else F; n = n or K - 1
@@ -69,7 +69,10 @@ class Beast:
             if not 0 <= j < n: return gap
             c = np.clip(dirs[i] @ dirs[j], -1, 1); return gap + min(.32 * min(w[i], d[i]), .42 * max(w[i], d[i]) * math.tan(math.acos(c) / 2))
         cr = cross if hasattr(cross, "__len__") else [cross] * n
-        for i in range(n): s._seg(part, P[i], P[i + 1], w[i], d[i], f[i], mat, b[i], b[-1], ext(i, i - 1), ext(i, i + 1), cr[i % len(cr)], solid, res)
+        if swell: k_ = 1 + swell * (-1.0) ** np.arange(n); w, d = w * k_, d * k_
+        for i in range(n):
+            if i in skip: continue
+            s._seg(part, P[i], P[i + 1], w[i], d[i], f[i], mat, b[i], b[-1], ext(i, i - 1), ext(i, i + 1), cr[i % len(cr)], solid, res)
         return P
     # shadow: how much of the body stands round a point
     G0, G1, GS = np.array((-46, -4, -46.)), np.array((46, 80, 40.)), .8
@@ -88,6 +91,13 @@ class Beast:
         o = s.hidden_(g.P, g.N) * (.5 if g.end else 1); k = .9 + .17 * g.N[..., 1] - .05 * g.N[..., 2]
         return c * k[..., None] * (1 - o[..., None] * np.array((.62, .76, .74)))
     def items(s, P={}): return D.items(s.m, P)
+def wind(pts, r, turns, n, start=0., grow=0.):
+    """a path wound round a limb: pts its axis, r how far out"""
+    pts = np.array(pts, float); a = np.concatenate(([0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1)))); o = []
+    for t in np.linspace(0, 1, n + 1):
+        P = np.array([np.interp(t * a[-1], a, pts[:, i]) for i in range(3)]); k = min(np.searchsorted(a, t * a[-1], "right") - 1, len(pts) - 2); u = (pts[k + 1] - pts[k]) / (a[k + 1] - a[k])
+        e = np.cross(u, (0, 0, 1.) if abs(u[2]) < .8 else (1., 0, 0)); e /= np.linalg.norm(e); g = np.cross(u, e); q = start + t * turns * 2 * np.pi; o.append(P + (e * np.cos(q) + g * np.sin(q)) * (r + grow * t))
+    return o
 def self_curve(a, pts, t):
     """Catmull-Rom through the joints"""
     T = np.empty_like(pts); T[1:-1] = (pts[2:] - pts[:-2]) / (a[2:] - a[:-2])[:, None]; T[0] = (pts[1] - pts[0]) / (a[1] - a[0]); T[-1] = (pts[-1] - pts[-2]) / (a[-1] - a[-2]); i = np.clip(np.searchsorted(a, t, "right") - 1, 0, len(a) - 2); h = (a[i + 1] - a[i])[:, None]; u = ((t - a[i])[:, None]) / h
@@ -155,5 +165,5 @@ def pale_eye(size, pupil=.3):
     """a round eye cut out of one flat box: sour yellow, a burnt rim, a small dead pupil"""
     def f(q):
         x, y = q.l[..., 0], q.l[..., 1] + size / 2; r_ = np.maximum(np.hypot(x, y), .92 * np.maximum(abs(x), abs(y))) / (size / 2); c = shade(hexs("8c3a14", "d99a2c", "f4dc7c", "fff6c8"), 1.15 - .95 * r_ ** 2)
-        c = put(c, np.hypot(x, y * .72) / (size / 2) < pupil, np.array((8, 2, 2.))); return put(c, r_ > 1.03, NOT)
+        c = put(c, np.maximum(np.abs(x) * 1.25, np.abs(y) * .85) / (size / 2) < pupil, np.array((8, 2, 2.))); return put(c, r_ > 1.03, NOT)
     return mat(f, 5, True)
