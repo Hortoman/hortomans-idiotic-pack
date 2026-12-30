@@ -442,7 +442,7 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 * Jump Boost II. Home: a Martian Beacon (see crafting), or the same Mars page > Come home.
 
 ### The zoo (2.57.0, untested)
-**Play > Go to Zoo**, or **World & Cheats > Zoo & Worlds** (or `/qol:zoo`, `/qol:diag` for full pack diagnostics), Minecraft 26.50 or newer. A dimension of its own: a floating island loaded Hub-first with sequential `64x64` streaming and copyable JSON diagnostics. You arrive in the exact centre, under a stained-glass skylight, with supply chests (refilled every visit) and utility blocks. The museum leaves it in four wings, all **65** animals behind glass as dioramas since 2.84.0 (below). In the four corners: cliffs, woods with a trail, a lake, a race track with hay hurdles round an arena, ruins to jump. "Leave the zoo" puts you where you stood. When the pack gains content the zoo rebuilds on the next visit. Random events never start there; triggered ones run outside. Babel and anthills still need the overworld.
+**`Go to Zoo`** in the wheel, or **World & Cheats > Zoo & Worlds** (or `/qol:zoo`, `/qol:diag` for full pack diagnostics), Minecraft 26.50 or newer. A dimension of its own: a floating island loaded Hub-first with sequential `64x64` streaming and copyable JSON diagnostics. You arrive in the exact centre, under a stained-glass skylight, with supply chests (refilled every visit) and utility blocks. The museum leaves it in four wings, all **65** animals behind glass as dioramas since 2.84.0 (below). In the four corners: cliffs, woods with a trail, a lake, a race track with hay hurdles round an arena, ruins to jump. "Leave the zoo" puts you where you stood. When the pack gains content the zoo rebuilds on the next visit. Random events never start there; triggered ones run outside. Babel and anthills still need the overworld.
 
 **Humbaba to look at (2.81.0, untested).** One diorama in the west wing (since 2.84.0); all seven bodies in Cheats > Spawn Mobs: hung skeleton, starved (ten clips), flayed (ten), held by the shadow, whole, dying, erased. About 6 blocks tall, the post 13: outdoors there is more room. Tap: next move. Crouch and tap the erased one: next of eight stages. 40 health, no attack: only the looks and moves of the boss, not the fight.
 
@@ -592,7 +592,7 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 
 * **Idle hands (2.89.0, work in the owner's test, 2026-12-30):** stand completely still for 8 seconds and gloved hands open a bottle and drink (7 s) or smoke (16 s), at random. Your own hand and what it holds leave the screen meanwhile (2.91.1, untested). Moving, looking about or a blow ends it at once; then half a minute of peace.
 * **Saved (2.89.0, mended in 2.91.1, untested):** a face fills the screen for 0.3 s and fades when a fall should have cost at least 2 hearts (7 blocks and more) and **something caught you**: water, lava, powder snow, a web, a ladder or vines, slime, honey, hay, a bed, a mount or vehicle, or the chainsword's chain in the last block before the ground. It must have taken all of the damage, or so much that you live where you would have died. Plain ground never shows it, however good your boots. Not in creative, with wings, or in a world without fall damage.
-* Both have a switch in Chaos Settings.
+* Both have a switch in Settings > Events & Chaos.
 
 ### Stand still and the land is made faster (2.83.0, untested in game)
 ![which piece of land comes first, and how far it reaches](images/f_order.webp)
@@ -609,13 +609,14 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 
 **Pack Menu** (given on computers and consoles, in the ninth slot when that is free; on phones the square button at the top does its work, and the item can be asked for in Settings, Controls & HUD): use it for the quick wheel, crouch and use it for the whole menu. Or `/qol:menu`, `/qol:wheel`, `/qol:tome`. Without items (on by default since 2.68.0, toggleable in Controls & HUD): stand still, look straight down and crouch for the menu, or look up and crouch for the Map page (or to close Full Map).
 
-| Tab (2.68.0, untested in game) | What is in it |
+| Tab (this order untested in game) | What is in it |
 |---|---|
-| **Play** | minimap on/off, zoom 1x–4x, waypoint, Creaturepedia, go to the zoo, night vision on/off |
-| **Map** | minimap on/off, zoom, view (automatic, surface, cave), cave view legend, compass, shape, border, map settings, cave view settings, full side map |
-| **Settings** | only yours: presets, gathering and combat, events, religion, controls, guide of shortcuts |
-| **World & Cheats** | zoo and worlds, animals of the wild, spawn mobs by family, give items, trigger events, change religion, pack diagnostics |
+| **Play** | what you switch while playing, each with its state on the card: night vision, health bars, auto tool, refill, trees, veins, area tools, crossbow swap, low gear warning; also waypoint, Creaturepedia and `Tool Details` (limits, replant, crops, drops, chests) |
+| **Map** | minimap on/off, view (automatic, surface, cave), zoom, size, shape, border, corner, compass, map settings (look of the surface, markers, readout), cave view settings, cave view legend, full side map |
+| **Settings** | only yours: presets, events and chaos, religion, controls and HUD, guide of shortcuts, reset |
+| **World & Cheats** | zoo and worlds, animals of the wild, spawn mobs by family, give items, boss kit, trigger events, the daily events of everybody, change religion, pack diagnostics, coming soon |
 
+* **One home for each thing:** inside the menu a setting is in one place only, with the word, the picture and the colours of the wheel: green ON, red OFF, blue the choice you are on. The map and the exit of the zoo appear only in the zoo, the jumps of Mars only on Mars. `tests/menu_homes_test.mjs` walks all of it.
 * **Every page:** the 4 icon tabs above (`Play`, `Map`, `Settings`, `World & Cheats`), fixed buttons below built as stack-panel columns for phones: `Sort`, `Chests`, `Full Map`/`Close Map`, and `Close` on root tabs (`Back` on sub-pages). Green border: on. Amber: changes the world for everybody. Red: careful. The main switches for wild animals and for events ask first; the density of animals does not.
 * **Presets** change only your own settings, never the animals of the world.
 * **Spawn Mobs:** the animals by picture, four in a row (all 65 zoo portraits covered).

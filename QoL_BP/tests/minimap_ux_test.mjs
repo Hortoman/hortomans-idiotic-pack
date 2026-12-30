@@ -514,7 +514,7 @@ const missing = ZOO.mobs.filter((m) => !allGrouped.includes(m.id)).map((m) => m.
 ok(!missing.length && allGrouped.includes("chicken_jockey") && ZOO.mobs.length >= 60 && allGrouped.length === ZOO.mobs.length + 1,
   `all ${ZOO.mobs.length} ZOO.mobs + chicken_jockey grouped cleanly (${allGrouped.length})`);
 
-// 10. Play tab is a 6-card Arcade Grid (zero dock duplicates); Map Settings uses Map Zoom dropdown + zero tooltips
+// 10. Play tab is a grid of 12 with the state on each card; Map Settings holds only what has no card
 globalThis.__shown = [];
 globalThis.__answers = [];
 MENU.openMenu(pl);
@@ -525,14 +525,9 @@ const rootCards = (root?.buttons ?? []).map((b, i) => ({ b, ic: root.icons[i] })
   .filter(({ b }) => !b.startsWith("§t") && !b.startsWith("§T") && !b.startsWith("§d"));
 const rootDockIcons = (root?.buttons ?? []).map((b, i) => ({ b, ic: root.icons[i] }))
   .filter(({ b }) => b.startsWith("§d"));
-ok(root && root.title.startsWith("§q§3§r") && rootCards.length === 6 &&
-  rootCards[0].b.replace(/§./g, "").startsWith("Minimap") &&
-  rootCards[1].b.replace(/§./g, "").startsWith("Zoom: 1x") &&
-  rootCards[2].b.replace(/§./g, "").startsWith("Set Waypoint") &&
-  rootCards[3].b.replace(/§./g, "").startsWith("Creaturepedia") &&
-  rootCards[4].b.replace(/§./g, "").startsWith("Go to Zoo") &&
-  rootCards[5].b.replace(/§./g, "").startsWith("Night Vision"),
-  "Play root exposes 6 arcade grid cards with zero dock duplicates");
+ok(root && root.title.startsWith("§q§6§r") && rootCards.length === 12 &&
+  rootCards.filter(({ b }) => /● ON|○ OFF/.test(b)).length === 9 && new Set(rootCards.map(({ ic }) => ic)).size === 12,
+  "Play root exposes 12 cards, 9 of them switches with their state, each with its own picture");
 ok(rootCards.every(({ ic }) => typeof ic === "string" && ic.length > 0) &&
   rootDockIcons.length === 4 && new Set(rootDockIcons.map(({ ic }) => ic)).size === 4 &&
   rootDockIcons.every(({ ic }) => typeof ic === "string" && ic.length > 0), "every Play card has an icon and all 4 dock buttons have distinct icons");
@@ -544,13 +539,11 @@ globalThis.__modalAnswers = [() => ({ canceled: true })];
 MENU.openMapMenu(pl);
 for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
 const msForm = globalThis.__modals.find((m) => m.title === "Map Settings");
-const zoomDd = msForm?.controls.find((c) => c[0] === "dd" && String(c[1]).includes("Map Zoom"));
 const hasTooltip = msForm?.controls.some((c) => c.some((v) => v && typeof v === "object" && "tooltip" in v));
-ok(Boolean(msForm && zoomDd && !hasTooltip), "Map Settings uses Map Zoom dropdown with zero auto-opening tooltips");
-ok(msForm?.controls.some((c) => String(c[1]).includes("Border style")) &&
-  msForm?.controls.some((c) => String(c[1]).includes("Edge tracking")) &&
+ok(Boolean(msForm && !hasTooltip) && !msForm.controls.some((c) => /Zoom|Shape|Border|Size|corner|Compass|§lView/.test(String(c[1]))), "Map Settings repeats no card of its page and has zero auto-opening tooltips");
+ok(msForm?.controls.some((c) => String(c[1]).includes("Edge tracking")) &&
   msForm?.controls.some((c) => String(c[1]).includes("Look of the Surface")),
-  "Border style, Edge tracking & Look of the Surface controls in Map Settings form");
+  "Edge tracking & Look of the Surface controls in Map Settings form");
 
 // 11. Settings (personal only) & World & Cheats arcade grids
 globalThis.__shown = [];
@@ -788,12 +781,12 @@ await Promise.resolve();
 system.__flush();
 const nMenu = globalThis.__shown[0];
 ok(ME.SURFACE_ENGINES[0].label === "2.5D Diorama" &&
-   nMenu?.title === "§q§5§rMinimap & Full Map" && nMenu.buttons.some((b) => b.includes("Cave View Legend")) &&
+   nMenu?.title === "§q§6§rMinimap & Full Map" && nMenu.buttons.some((b) => b.includes("Cave View Legend")) &&
    nMenu?.body?.includes("Rei 2D") && !nMenu?.body?.includes("2.5D") &&
-   nMenu?.buttons?.some((b) => b.includes("Zoom: 1x") && b.includes("2D")) &&
+   nMenu?.buttons?.some((b) => b.includes("Zoom: §b1x") && b.includes("2D")) &&
    nMenu?.buttons?.some((b) => b.includes("Shape:")) &&
    nMenu?.buttons?.some((b) => b.includes("Border:")),
-  "Nether 9-card MAP_PAGE body, Zoom, Shape & Border cards accurately report Rei 2D / 2D fallback");
+  "Nether 12-card MAP_PAGE body, Zoom, Shape & Border cards accurately report Rei 2D / 2D fallback");
 
 const owWorld = new World();
 owWorld.id = "minecraft:overworld";
@@ -1133,7 +1126,6 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   }
   for (const [tabLabel, childLabel] of [
     ["Settings", "Playstyle Presets"],
-    ["Settings", "QoL & Harvest"],
     ["Settings", "Events & Chaos"],
     ["World & Cheats", "Zoo & Worlds"],
     ["World & Cheats", "Ecosystem & Spawns [World]"],
@@ -1150,7 +1142,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
     const dock = (pg?.buttons ?? []).filter((b) => b.startsWith("§d"));
     gridPagesOk.push(Boolean(pg && tabs.length === 4 && dock.length === 4));
   }
-  ok(gridPagesOk.every(Boolean), `UI Lab v2.2: all 8 tab/sub-grid pages emit 4 tabs & 4 dock buttons (${gridPagesOk.join(",")})`);
+  ok(gridPagesOk.every(Boolean), `UI Lab v2.2: all 7 tab/sub-grid pages emit 4 tabs & 4 dock buttons (${gridPagesOk.join(",")})`);
 
   // Fullmap renders 81x61 and suppresses idiot-meter face tokens while normal minimap keeps them
   const fxBigWorld = new World();
@@ -1478,18 +1470,16 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   CFG.forgetCfg(shiftP.id);
   globalThis.__modals = [];
   globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Map Settings")) })];
-  // Matches: hdr, mapView, mapZoom, mapProjection, mapShape, mapFrameStyle, mapSize, mapCorner, div, hdr,
-  //          mapEntityStyle, mapEdgeTrack, mapPointer, mapSpawn, deathCoords, deathTrail, div, hdr,
-  //          mapCompass, mapCoords, mapContext
+  // Matches: hdr, mapProjection, div, hdr, mapEntityStyle, mapEdgeTrack, mapPointer, mapSpawn, deathCoords, deathTrail, div, hdr, mapCoords, mapContext
   globalThis.__modalAnswers = [() => ({
     canceled: false,
-    formValues: [undefined, 0, 2, 1, 0, 0, 0, 1, undefined, undefined, 1, true, 1, true, true, true, undefined, undefined, true, true, true],
+    formValues: [undefined, 1, undefined, undefined, 2, true, 1, true, true, true, undefined, undefined, false, true],
   })];
   MENU.openMapMenu(shiftP);
   for (let i = 0; i < 6; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const scfg = CFG.getCfg(shiftP);
-  ok(scfg.mapZoom === 3 && scfg.mapProjection === 1 && scfg.mapPointer === 1 && scfg.mapCompass === true && scfg.mapCoords === true && scfg.mapContext === true,
-    `Round 3: ModalFormData undefined slots do not shift Map Settings fields (zoom=${scfg.mapZoom}, proj=${scfg.mapProjection}, ptr=${scfg.mapPointer})`);
+  ok(scfg.mapProjection === 1 && scfg.mapEntityStyle === 2 && scfg.mapPointer === 1 && scfg.mapCoords === false && scfg.mapContext === true,
+    `Round 3: ModalFormData undefined slots do not shift Map Settings fields (proj=${scfg.mapProjection}, ptr=${scfg.mapPointer})`);
 
   // 2. Crosshair texture, §a§g token, menu/zoom.png & Fullmap top clearance
   const chWorld = new World();

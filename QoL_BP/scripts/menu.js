@@ -48,21 +48,17 @@ const ICON = (name) => `textures/ui/menu/${name}`;
 const CORNER_NAMES = ["Top left", "Top right", "Bottom left", "Bottom right"];
 const MAX_BLOCKS = [16, 32, 64, 128, 256];
 const FILL_MAX = [64, 128, 256, 512];
-const VIEWS = ["Auto (Cave View under a roof)", "Surface always", "Cave View always"];
-const SHAPES = ["Round (Circle)", "Hex (Hexagon)", "Square"];
-const FRAME_STYLES = ["Clean White HUD", "Iron & Brass", "Tactical Cyan", "Borderless"];
 const FRAME_SHORT = ["White", "Brass", "Cyan", "None"];
 const ENTITY_STYLES = ["Off", "Archetype Icons (2x2 Bosses)", "Clean Dots"];
-const MOB_HP = ["Off", "HP bar", "HP bar + tags"];
-const TREE_MODES = ["Off", "Fell tree", "Fell + replant", "Fell + replant + leaves"];
-const ZOOM_OPTS = ["1x (2.5D Close)", "2x (2.5D Wide)", "3x (Rei 2D Wide)", "4x (Rei 2D Far)"];
+const MOB_HP = ["Off", "Bar", "Bar + tags"];
+const TREE_AFTER = ["Nothing more", "Replant it", "Replant + clear its leaves"];
 const RANDOM_IDS = EVENT_IDS.filter((id) => !eventShelved(id));
 
 const badge = (on) => (on ? "§a● ON§r" : "§c○ OFF§r");
-const statusWord = (on) => (on ? "§a● ON§r" : "§c○ OFF§r");
 const VIEW_SHORT = ["Auto", "Surface", "Cave View"];
 const VIEW_SUB = ["Surface outside, Cave View under a roof", "The land from above, always", "Rooms and tunnels at your height"];
 const VIEW_ICON = ["view_auto", "view_surface", "view_scanner"];
+const SIZE_SHORT = MINI.map((m) => m.name.split(" ")[0]);
 const SHAPE_SHORT = ["Round", "Hex", "Square"];
 const SHAPE_ICON = ["shape_round", "shape_hex", "shape_square"];
 const FRAME_ICON = ["frame_white", "frame_brass", "frame_cyan", "frame_none"];
@@ -268,38 +264,20 @@ const lbl = (text) => ({ t: "label", l: text });
 const div = () => ({ t: "divider" });
 
 const F = {
-  autoTool: { k: "autoTool", t: "toggle", l: "§f§lAuto tool§r §7(best hotbar tool / weapon)" },
-  autoCrossbow: { k: "autoCrossbow", t: "toggle", l: "§f§lCrossbow swap§r §7(auto-swap loaded)" },
-  tree: { k: "_tree", t: "choice", l: "§f§lTree capitator§r §7(axe)", opts: TREE_MODES,
-    get: (c) => (!c.treeCap ? 0 : c.replant ? (c.leafDecay ? 3 : 2) : 1),
-    set: (c, i) => { c.treeCap = i > 0; c.replant = i >= 2; c.leafDecay = i === 3; } },
-  veinMiner: { k: "veinMiner", t: "toggle", l: "§f§lVein miner§r §7(pickaxe)" },
+  treeAfter: { k: "_tree", t: "choice", l: "§f§lAfter felling a tree", opts: TREE_AFTER,
+    get: (c) => (c.replant ? (c.leafDecay ? 2 : 1) : 0),
+    set: (c, i) => { c.replant = i >= 1; c.leafDecay = i === 2; } },
   maxBlocks: { k: "maxBlocks", t: "choice", l: "§f§lMax blocks per job", opts: MAX_BLOCKS.map(String), get: (c) => Math.max(0, MAX_BLOCKS.indexOf(c.maxBlocks)), set: (c, i) => { c.maxBlocks = MAX_BLOCKS[i]; } },
   sneakToActivate: { k: "sneakToActivate", t: "toggle", l: "§f§lRequire sneak for tree / vein" },
   dropsToPlayer: { k: "dropsToPlayer", t: "toggle", l: "§f§lSend drops straight to inventory" },
-  fillMode: { k: "fillMode", t: "toggle", l: "§f§lArea tools§r §7(crouch-mark 2 corners)" },
   fillMax: { k: "fillMax", t: "choice", l: "§f§lMax blocks per area job", opts: FILL_MAX.map(String), get: (c) => Math.max(0, FILL_MAX.indexOf(c.fillMax)), set: (c, i) => { c.fillMax = FILL_MAX[i]; } },
   cropHarvest: { k: "cropHarvest", t: "toggle", l: "§f§lRight-click crops§r §7(harvest + replant)" },
   stalkHarvest: { k: "stalkHarvest", t: "toggle", l: "§f§lBreak stalks§r §7(cane, bamboo, kelp)" },
-  autoRefill: { k: "autoRefill", t: "toggle", l: "§f§lAuto refill§r §7(blocks, food, tools, armor)" },
   chestSneak: { k: "chestSneak", t: "toggle", l: "§f§lSneak + empty hand dumps into chest" },
-  mobHp: { k: "mobHp", t: "choice", l: "§f§lMob HP bar", opts: MOB_HP },
-  minimap: { k: "minimap", t: "toggle", l: "§f§lMinimap enabled" },
-  mapShape: { k: "mapShape", t: "choice", l: "§f§lShape", opts: SHAPES },
-  mapFrameStyle: { k: "mapFrameStyle", t: "choice", l: "§f§lBorder style", opts: FRAME_STYLES },
   mapEdgeTrack: { k: "mapEdgeTrack", t: "toggle", l: "§f§lEdge tracking§r §7(off-screen players & threats)" },
-  mapSize: { k: "mapSize", t: "choice", l: "§f§lSize", opts: MINI.map((m) => m.name) },
   mapProjection: { k: "mapProjection", t: "choice", l: "§f§lLook of the Surface", opts: SURFACE_ENGINES.map((e) => e.option), tip: "2.5D Diorama runs at 1x-2x outside Nether; Rei 2D runs everywhere." },
-  mapZoom: {
-    k: "mapZoom", t: "choice", l: "§f§lMap Zoom§r §7(1x–2x 2.5D · 3x–4x Rei 2D)", opts: ZOOM_OPTS,
-    get: (c) => Math.min(3, Math.max(0, Math.round(Number(c.mapZoom) || 1) - 1)),
-    set: (c, i) => { c.mapZoom = i + 1; },
-  },
-  mapCorner: { k: "mapCorner", t: "choice", l: "§f§lScreen corner", opts: CORNER_NAMES, tip: "Top right clears Hunger and Night Vision; medium and large cover part of the phone's fly button." },
-  mapView: { k: "mapView", t: "choice", l: "§f§lView", opts: VIEWS },
   mapEntityStyle: { k: "mapEntityStyle", t: "choice", l: "§f§lEntity markers", opts: ENTITY_STYLES },
   mapPointer: { k: "mapPointer", t: "choice", l: "§f§lPlayer pointer", opts: POINTER_MODES },
-  mapCompass: { k: "mapCompass", t: "toggle", l: "§f§lCompass§r §7(needle beside the minimap)" },
   mapCoords: { k: "mapCoords", t: "toggle", l: "§f§lCoordinates & facing" },
   mapContext: { k: "mapContext", t: "toggle", l: "§f§lSecond line§r §7(view, threats, nearest marker)" },
   mapSlice: { k: "mapSlice", t: "toggle", l: "§f§lSide slice while crouching" },
@@ -309,8 +287,6 @@ const F = {
   sonarHazards: { k: "sonarHazards", t: "toggle", l: "§f§lShow drops, steps & low ceilings" },
   oreArrows: { k: "oreArrows", t: "toggle", l: "§f§lOre depth marks§r §7(above / below)" },
   sonarPing: { k: "sonarPing", t: "toggle", l: "§f§lSweep when you stop crouching§r §7(layer by layer; short crouch: only near you)" },
-  durabilityWarn: { k: "durabilityWarn", t: "toggle", l: "§f§lLow durability warning" },
-  nightVision: { k: "nightVision", t: "toggle", l: "§f§lNight vision§r §7(fullbright)" },
   gestures: { k: "gestures", t: "toggle", l: "§f§lLook + sneak gestures§r §7(down: Quick Wheel, up: Map)", tip: "ON by default. Stand still, then sneak: looking straight down opens the Quick Wheel, straight up opens the Map Menu (or closes Full Map). Turn off here if it bothers you while building." },
   hudButton: { k: "hudButton", t: "toggle", l: "§f§lMenu button§r §7(top of the screen: Quick Wheel)" },
   mapButton: { k: "mapButton", t: "toggle", l: "§f§lMap button§r §7(the compass; keep slot 8 empty)" },
@@ -321,16 +297,31 @@ const F = {
   idiotMeter: { k: "idiotMeter", t: "toggle", l: "§f§lIdiot meter§r §7(line under the map)" },
   eventTimer: { k: "eventTimer", t: "toggle", l: "§f§lEvent countdown§r §7(line under the map)" },
   faith: { k: "faith", t: "toggle", l: "§f§lReligion system§r §7(BETA)" },
-  schizo: { k: "schizo", t: "toggle", l: "§f§lSchizophrenia§r §7(vanishing mobs + flash)" },
-  idleHands: { k: "idleHands", t: "toggle", l: "§f§lDrink & smoke when idle§r §7(8 s without moving)" },
-  fallFace: { k: "fallFace", t: "toggle", l: "§f§lFace after a survived fall" },
-  creeperLeap: { k: "creeperLeap", t: "toggle", l: "§f§lJumping creepers" },
 };
 
 // ---- Helpers
 const page = (title, sub, icon, items, body = "", grid = false, extra = {}) => ({ kind: "page", title, sub, icon, items, body, grid, ...extra });
 const form = (title, sub, icon, fields, opts = {}) => ({ kind: "form", title, sub, icon, fields, ...opts });
 const action = (title, sub, icon, run) => ({ kind: "action", title, sub, icon, run });
+// Inside the big menu a setting has one home. What is only on or off is a card that switches on tap; a form keeps the rest.
+// Same words and pictures as the quick wheel; green ON, red OFF, blue the choice you are on.
+const switchCard = (title, key, sub, icon) => action(
+  (cfg) => `${title} ${badge(cfg[key])}`, sub, icon,
+  (player, cfg) => {
+    cfg[key] = !cfg[key];
+    saveCfg(player);
+    try { player.onScreenDisplay.setActionBar(cfg[key] ? `§a${title} ON` : `§7${title} OFF`); } catch {}
+  },
+);
+const choiceCard = (title, key, names, sub, icon, next = (i) => (i + 1) % names.length) => action(
+  (cfg) => `${title}: §b${names[cfg[key]] ?? names[0]}`, sub, icon,
+  (player, cfg) => {
+    cfg[key] = next(cfg[key] ?? 0);
+    saveCfg(player);
+    try { player.onScreenDisplay.setActionBar(`§f${title}: §b${names[cfg[key]]}`); } catch {}
+  },
+);
+const onlyIn = (dim, item) => ({ ...item, when: (cfg, player) => player?.dimension?.id === dim });
 const text = (x, cfg, player) => (typeof x === "function" ? x(cfg, player) : x);
 const current = (f, cfg, player) => (f.get ? f.get(cfg, player) : cfg[f.k]);
 
@@ -373,7 +364,7 @@ function inCaveView(cfg, player) {
   try { return pickView(player, cfg) === "sonar"; } catch (e) { warnOnce("cave-view", e); return false; }
 }
 const zoomCard = () => action(
-  (cfg, player) => `Zoom: ${inCaveView(cfg, player) ? 1 : zoomOf(cfg)}x`,
+  (cfg, player) => `Zoom: §b${inCaveView(cfg, player) ? 1 : zoomOf(cfg)}x`,
   (cfg, player) => (inCaveView(cfg, player) ? "The Cave View is always 1x" : `${projectionMode(cfg, false, player?.dimension?.id)} · tap to cycle 1x–4x`),
   ICON("zoom"),
   (player, cfg) => { if (!inCaveView(cfg, player)) cycleMapZoom(player); },
@@ -611,45 +602,31 @@ function fullmapSub(cfg, player) {
   return `${81 * z}×${61 * z} · ${z}x ${projectionMode(cfg, true, player?.dimension?.id)}`;
 }
 
-// ---- Tab 2: Map (10 cards in 2 columns, no dock duplicates, live shape & border state icons)
+// ---- Tab 2: Map (12 cards, everything one tap away; the form keeps the look of the Surface, the markers and the readout)
 const MAP_PAGE = page(
   "Minimap & Full Map",
   (cfg, player) => (cfg.minimap ? activeMapSummary(cfg, player) : "Hidden"),
   (cfg) => ICON(SHAPE_ICON[cfg.mapShape ?? 0] ?? "shape_round"),
   [
-    action((cfg) => `Minimap ${badge(cfg.minimap)}`, (cfg) => (cfg.minimap ? `${CORNER_NAMES[cfg.mapCorner ?? 1]} · tap to hide` : "Hidden · tap to show"), (cfg) => ICON(cfg.minimap ? "toggle_on" : "toggle_off"), toggleMinimap),
+    action((cfg) => `Minimap ${badge(cfg.minimap)}`, "Show or hide it", ICON("preset_minimal"), toggleMinimap),
+    choiceCard("View", "mapView", VIEW_SHORT, (cfg) => VIEW_SUB[cfg.mapView ?? 0] ?? VIEW_SUB[0], (cfg) => ICON(VIEW_ICON[cfg.mapView ?? 0] ?? "view_auto")),
     zoomCard(),
-    action((cfg) => `View: ${VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"}`, (cfg) => VIEW_SUB[cfg.mapView ?? 0] ?? VIEW_SUB[0], (cfg) => ICON(VIEW_ICON[cfg.mapView ?? 0] ?? "view_auto"), (player, cfg) => {
-      cfg.mapView = ((cfg.mapView ?? 0) + 1) % 3;
-      saveCfg(player);
-      try { player.onScreenDisplay.setActionBar(`§fMap view: ${VIEW_SHORT[cfg.mapView]}`); } catch {}
-    }),
-    action("Cave View Legend", "What its colours mean", ICON("legend"), (player, cfg, back) => { openCaveLegend(player, back); return "async"; }),
-    action((cfg) => `Compass ${badge(cfg.mapCompass !== false)}`, "The needle beside the minimap", (cfg) => ICON(cfg.mapCompass !== false ? "toggle_on" : "toggle_off"), (player, cfg) => {
-      cfg.mapCompass = cfg.mapCompass === false;
-      saveCfg(player);
-      try { player.onScreenDisplay.setActionBar(cfg.mapCompass ? "§aCompass ON" : "§7Compass OFF"); } catch {}
-    }),
-    action((cfg) => `Shape: ${SHAPE_SHORT[cfg.mapShape ?? 0] ?? "Round"}`, "Round / Hex / Square", (cfg) => ICON(SHAPE_ICON[cfg.mapShape ?? 0] ?? "shape_round"), (player, cfg) => {
-      cfg.mapShape = ((cfg.mapShape ?? 0) + 1) % 3;
-      saveCfg(player);
-      try { player.onScreenDisplay.setActionBar(`§fMap shape: ${SHAPE_SHORT[cfg.mapShape]}`); } catch {}
-    }),
-    action((cfg) => `Border: ${FRAME_SHORT[cfg.mapFrameStyle ?? 0] ?? "White"}`, "White / Brass / Cyan / None", (cfg) => ICON(FRAME_ICON[cfg.mapFrameStyle ?? 0] ?? "frame_white"), (player, cfg) => {
-      cfg.mapFrameStyle = ((cfg.mapFrameStyle ?? 0) + 1) % 4;
-      saveCfg(player);
-      try { player.onScreenDisplay.setActionBar(`§fMap border: ${FRAME_SHORT[cfg.mapFrameStyle]}`); } catch {}
-    }),
-    form("Map Settings", "Size, corner, look, markers & readout", ICON("map_markers"), [
-      hdr("Look & Place"), F.mapView, F.mapZoom, F.mapProjection, F.mapShape, F.mapFrameStyle, F.mapSize, F.mapCorner,
+    choiceCard("Size", "mapSize", SIZE_SHORT, (cfg) => (MINI[cfg.mapSize] ?? MINI[0]).name.split(" ")[1], ICON("density")),
+    choiceCard("Shape", "mapShape", SHAPE_SHORT, "Round / Hex / Square", (cfg) => ICON(SHAPE_ICON[cfg.mapShape ?? 0] ?? "shape_round")),
+    choiceCard("Border", "mapFrameStyle", FRAME_SHORT, "White / Brass / Cyan / None", (cfg) => ICON(FRAME_ICON[cfg.mapFrameStyle ?? 0] ?? "frame_white")),
+    choiceCard("Corner", "mapCorner", CORNER_NAMES, "Top right clears Hunger & Night Vision", (cfg) => ICON(CORNER_ICON[cfg.mapCorner] ?? CORNER_ICON[1]), (i) => NEXT_CORNER[i] ?? 1),
+    switchCard("Compass", "mapCompass", "The needle beside the minimap", ICON("preset_explorer")),
+    form("Map Settings", "Look of the Surface, markers & readout", ICON("map_markers"), [
+      hdr("The Surface"), F.mapProjection,
       div(),
       hdr("Markers"), F.mapEntityStyle, F.mapEdgeTrack, F.mapPointer, F.mapSpawn, F.deathCoords, F.deathTrail,
       div(),
-      hdr("Beside & Under the Map"), F.mapCompass, F.mapCoords, F.mapContext,
+      hdr("Under the Map"), F.mapCoords, F.mapContext,
     ]),
     form("Cave View Settings", "Drops & headroom, ores, sweep, side slice", ICON("options"), [
       F.sonarHazards, F.oreArrows, F.sonarPing, F.mapSlice,
     ]),
+    action("Cave View Legend", "What its colours mean", ICON("legend"), (player, cfg, back) => { openCaveLegend(player, back); return "async"; }),
     action("Full Side Map", "Cross-section & layer scan", ICON("map_side"), (player, cfg, back) => { showSideMap(player, back); return "async"; }),
   ],
   (cfg, player) => `§f§lMinimap:§r ${mapStatusText(cfg, player)}\n§71x–2x fits Android 4-chunk view · 3x–4x runs Rei 2D.`,
@@ -694,7 +671,7 @@ function buildEcosystemReportPage() {
         "",
         ...SPAWN_FAMILIES.map((fam) => {
           const on = sc.enabled && !sc.off[fam.id];
-          return `${statusWord(on)} §f${fam.title}: §7${rep.byFamily[fam.id] ?? 0}`;
+          return `${badge(on)} §f${fam.title}: §7${rep.byFamily[fam.id] ?? 0}`;
         }),
       ];
       return lines.join("\n");
@@ -705,7 +682,7 @@ function buildEcosystemReportPage() {
 function buildEcosystemPage() {
   return page(
     "Ecosystem & Spawns [World]",
-    () => (getSpawnCfg().enabled ? `ON · ${SPAWN_RATES[getSpawnCfg().rate]}` : "OFF"),
+    spawnStatusText,
     ICON("ecosystem"),
     [
       action(
@@ -731,7 +708,7 @@ function buildEcosystemPage() {
         },
       ),
       action(
-        () => `Density: ${SPAWN_RATES[getSpawnCfg().rate]}`,
+        () => `Density: §b${SPAWN_RATES[getSpawnCfg().rate]}`,
         "Rare (35%) / Light (65%) / Normal (100%)",
         ICON("density"),
         (player) => {
@@ -802,7 +779,7 @@ const RELIGION_FORM = form("Religion System", "Master toggle (BETA) & holy day n
 
 const CHAOS_PAGE = page(
   "Events & Chaos",
-  (cfg) => `Chaos: ${chaosIsOn(cfg) ? "ON" : "OFF"} · Timer: ${cfg.eventTimer !== false ? "ON" : "OFF"}`,
+  (cfg) => `${chaosIsOn(cfg) ? "§aON" : "§cOFF"}§7 · for you only`,
   ICON("crazyst"),
   [
     action(
@@ -822,8 +799,10 @@ const CHAOS_PAGE = page(
       },
     ),
     form("Random Events", "Enable / disable each event", ICON("events"), [hdr("Automatic Events"), ...RANDOM_IDS.map(allowField)]),
-    form("Daily Events [World]", "Monday, Tuesday & Thursday", ICON("calendar"), [hdr("Weekly Calendar"), ...WORLD_DAILY_IDS.map(dayField)]),
-    form("Chaos Settings", "Schizo, creepers, idiot meter & timer", ICON("crazyst"), [hdr("Chaos"), F.schizo, F.creeperLeap, F.idiotMeter, F.eventTimer, F.idleHands, F.fallFace]),
+    switchCard("Schizophrenia", "schizo", "Vanishing mobs + flash", ICON("crazyst")),
+    switchCard("Jumping Creepers", "creeperLeap", "They leap at you", ICON("quick")),
+    switchCard("Idle Hands", "idleHands", "Drink & smoke after 8 s standing", ICON("potion")),
+    switchCard("Fall Face", "fallFace", "After a fall you survive", ICON("drain")),
   ],
   (cfg, player) => {
     const t = eventTimerLeft(player?.id);
@@ -833,6 +812,8 @@ const CHAOS_PAGE = page(
   true,
   { tabs: hubTabs("settings"), dock: fixedDock(false) },
 );
+
+const DAILY_FORM = form("Daily Events [World]", "Monday, Tuesday & Thursday", ICON("calendar"), [hdr("Weekly Calendar"), ...WORLD_DAILY_IDS.map(dayField)]);
 
 const SHORTCUTS_PAGE = page(
   "Shortcuts Guide",
@@ -865,10 +846,6 @@ function buildPresetsPage() {
       profileBtn("ecosystem", "QoL + Minimap · Chaos OFF · keeps world", ICON("preset_explorer")),
       profileBtn("clean", "Pure QoL + Minimap · Chaos OFF · keeps world", ICON("preset_clean")),
       profileBtn("minimal", "Minimal HUD, manual tools · keeps world", ICON("preset_minimal")),
-      action("Reset My Settings", "Personal defaults (keeps world spawns)", ICON("reset"), (player, cfg, back) => {
-        confirmResetDialog(player, back);
-        return "async";
-      }),
     ],
     (cfg) => `§f§lActive:§r §7${PROFILE_LABEL[cfg.profile] ?? "Custom"}\n§7Changes your own HUD, tools & chaos only; world Overworld spawns are never altered.`,
     true,
@@ -876,33 +853,13 @@ function buildPresetsPage() {
   );
 }
 
-const QOL_HARVEST_PAGE = page(
-  "QoL & Harvest",
-  (cfg) => `Tree/Vein: ${cfg.treeCap || cfg.veinMiner ? "ON" : "OFF"} · Area: ${cfg.fillMode ? "ON" : "OFF"}`,
-  ICON("harvest"),
-  [
-    form("Gathering & Building", (cfg) => `Tree: ${cfg.treeCap ? "ON" : "OFF"} · Vein: ${cfg.veinMiner ? "ON" : "OFF"} · Area: ${cfg.fillMode ? "ON" : "OFF"}`, ICON("harvest"), [
-      hdr("Trees & Veins"), F.tree, F.veinMiner, F.maxBlocks, F.sneakToActivate, F.dropsToPlayer,
-      div(), hdr("Crops & Stalks"), F.cropHarvest, F.stalkHarvest,
-      div(), hdr("Area Tools"), F.fillMode, F.fillMax,
-    ]),
-    form("Combat, Gear & Inventory", (cfg) => `HP: ${MOB_HP[cfg.mobHp] ?? "Off"} · Auto: ${cfg.autoTool ? "ON" : "OFF"}`, ICON("tools"), [
-      hdr("Combat & Info"), F.mobHp, F.autoCrossbow,
-      div(), hdr("Automation & Chests"), F.autoTool, F.autoRefill, F.chestSneak,
-    ]),
-    action((cfg) => `Night Vision ${badge(cfg.nightVision)}`, (cfg) => (cfg.nightVision ? "Fullbright ON" : "Fullbright OFF"), ICON("night_vision"), toggleNightVision),
-    action((cfg) => `Durability Warning ${badge(cfg.durabilityWarn)}`, (cfg) => (cfg.durabilityWarn ? "Alerts on low gear" : "Disabled"), ICON("durability"), (player, cfg) => {
-      cfg.durabilityWarn = !cfg.durabilityWarn;
-      saveCfg(player);
-      try { player.onScreenDisplay.setActionBar(cfg.durabilityWarn ? "§aDurability warning ON" : "§7Durability warning OFF"); } catch {}
-    }),
-  ],
-  "§7Per-player gathering, combat, and inventory automation.",
-  true,
-  { tabs: hubTabs("settings"), dock: fixedDock(false) },
-);
+const TOOL_DETAILS_FORM = form("Tool Details", "Limits, replant, crops, drops & chests", ICON("options"), [
+  hdr("Trees & Veins"), F.treeAfter, F.maxBlocks, F.sneakToActivate, F.dropsToPlayer,
+  div(), hdr("Crops & Stalks"), F.cropHarvest, F.stalkHarvest,
+  div(), hdr("Area Tools & Chests"), F.fillMax, F.chestSneak,
+]);
 
-const CONTROLS_FORM = form("Controls & HUD", "Screen buttons, menu item, meter & gestures", ICON("controls"), [
+const CONTROLS_FORM = form("Controls & HUD", "Buttons, meter, countdown & gestures", ICON("controls"), [
   hdr("Buttons & Item"), F.hudButton, F.mapButton, F.menuItem,
   lbl("§7The buttons need slot 9 empty or holding the Pack Menu. /qol:menu always works."),
   div(), hdr("On the Screen"), F.jadeHud, F.idiotMeter, F.eventTimer,
@@ -920,11 +877,14 @@ function buildSettingsPage() {
     ICON("options"),
     [
       buildPresetsPage(),
-      QOL_HARVEST_PAGE,
       CHAOS_PAGE,
       RELIGION_FORM,
       CONTROLS_FORM,
       SHORTCUTS_PAGE,
+      action("Reset My Settings", "Personal defaults (keeps world spawns)", ICON("reset"), (player, cfg, back) => {
+        confirmResetDialog(player, back);
+        return "async";
+      }),
     ],
     (cfg) => `§f§lPreset:§r §7${PROFILE_LABEL[cfg.profile] ?? "Custom"}  ·  §7Personal settings only (world spawns live in World & Cheats).`,
     true,
@@ -948,13 +908,12 @@ function buildZooPage() {
   const items = [
     zooGo("Go to the Zoo (Hub)", "Fast Hub-first load; outer tiles stream", ICON("zoo"), "hall"),
     zooGo("Go to the Grounds", "Test villas, cliffs, pond & track", ICON("zoo_grounds"), "yard"),
-    action("Map of the Zoo", "In the zoo: choose an animal or a place", ICON("zoom"), (player, cfg, back) => {
-      if (player.dimension?.id !== "qol:zoo") { try { player.sendMessage("§7The map leads you once you are in the zoo."); } catch {} return "close"; }
+    onlyIn("qol:zoo", action("Map of the Zoo", "Choose an animal or a place", ICON("zoom"), (player) => {
       system.runTimeout(() => openGuide(player), 1);
       return "async";
-    }),
+    })),
     zooGo("Rebuild the Zoo", "Rebuilds Hub first, streams island", ICON("zoo_rebuild"), "hall", true),
-    action("Leave the Zoo", "Return to your previous spot", ICON("waypoint"), leaveZoo),
+    onlyIn("qol:zoo", action("Leave the Zoo", "Return to your previous spot", ICON("back"), leaveZoo)),
     action("Diagnostics & Copy JSON", "View summary, copy JSON or send to chat", ICON("diag"), (player, cfg, back) => {
       showZooDiagnostics(player, () => system.runTimeout(back, 1), (p, done) => runZooProbe(p, done));
       return "async";
@@ -975,11 +934,13 @@ function buildZooPage() {
 }
 
 const MARS_PAGE = page("Mars", "Needs Minecraft 26.50+", ICON("mars"), [
-  action("Go to Mars", "Builds landing field first", ICON("mars"), (player) => { try { marsEnter(player); } catch (e) { warnOnce("mars-go", e); } return "close"; }),
-  action("Rebuild temple & town", "On Mars: wipes what stands there", ICON("tools"), (player) => { try { rebuildTemple(player); } catch (e) { warnOnce("mars-temple", e); } return "close"; }),
-  ...[["stairs", "Balcony"], ["court", "Temple court"], ["hall", "Great hall"], ["cell", "Cells"], ["pharaoh", "The coffin"], ["gate", "Gate below"], ["below", "Hell, balcony"], ["stand", "Hell, summoning place"], ["skull", "Hell, the skull"], ["mines", "Mines"], ["tube", "Nearest lava tube"], ["deep", "Green underworld"], ["hollow", "Nearest hollow"], ["bad", "Badlands"], ["broken", "Broken land"], ["dune", "Dunes"], ["lake", "Dry lake"], ["olympus", "Olympus Mons"], ["canyon", "Canyon floor"], ["hellas", "Hellas basin"], ["pole", "North pole"], ["seam", "Wrap line"]].map(([k, t]) => action(`Jump: ${t}`, "On Mars only", ICON("mars"), (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-jump", e); } return "close"; })),
-  ...["plain", "cliff", "polar", "mountain"].map((k) => action(`Town: ${k}`, "Nearest alien town", ICON("mars"), (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-town", e); } return "close"; })),
-  action("Come home", "Back where you left", ICON("back"), (player) => { try { marsLeave(player); } catch (e) { warnOnce("mars-home", e); } return "close"; }),
+  { ...action("Go to Mars", "Builds landing field first", ICON("mars"), (player) => { try { marsEnter(player); } catch (e) { warnOnce("mars-go", e); } return "close"; }), when: (cfg, player) => player?.dimension?.id !== "qol:mars" },
+  ...[
+    action("Come home", "Back where you left", ICON("back"), (player) => { try { marsLeave(player); } catch (e) { warnOnce("mars-home", e); } return "close"; }),
+    action("Rebuild temple & town", "Wipes what stands there", ICON("tools"), (player) => { try { rebuildTemple(player); } catch (e) { warnOnce("mars-temple", e); } return "close"; }),
+    ...[["stairs", "Balcony"], ["court", "Temple court"], ["hall", "Great hall"], ["cell", "Cells"], ["pharaoh", "The coffin"], ["gate", "Gate below"], ["below", "Hell, balcony"], ["stand", "Hell, summoning place"], ["skull", "Hell, the skull"], ["mines", "Mines"], ["tube", "Nearest lava tube"], ["deep", "Green underworld"], ["hollow", "Nearest hollow"], ["bad", "Badlands"], ["broken", "Broken land"], ["dune", "Dunes"], ["lake", "Dry lake"], ["olympus", "Olympus Mons"], ["canyon", "Canyon floor"], ["hellas", "Hellas basin"], ["pole", "North pole"], ["seam", "Wrap line"]].map(([k, t]) => action(`Jump: ${t}`, "Straight there", ICON("mars"), (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-jump", e); } return "close"; })),
+    ...["plain", "cliff", "polar", "mountain"].map((k) => action(`Town: ${k}`, "Nearest alien town", ICON("mars"), (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-town", e); } return "close"; })),
+  ].map((item) => onlyIn("qol:mars", item)),
 ]);
 
 const BOSS_KIT = action("Boss kit", "Armour worn, every laser gun, potions, apples", "textures/items/netherite_chestplate", (player) => { try { bossGear(player); player.sendMessage("§aYou are ready. §7What found no room lies at your feet."); } catch (e) { warnOnce("boss-kit", e); } return "close"; });
@@ -1152,13 +1113,14 @@ function buildCheatsPage() {
     ITEMS_PAGE,
     BOSS_KIT,
     TRIGGERS_PAGE,
+    DAILY_FORM,
     FAITH_PAGE,
     action("Pack Diagnostics", "Card, Log, HUD, Spawns & Zoo", ICON("diag"), (player, cfg, stay) => openPackDiagAction(player, stay)),
     SOON_PAGE,
   ], "§7World rules, sandbox tools & diagnostics.", true, { tabs: hubTabs("world"), dock: fixedDock(true) });
 }
 
-// ---- Tab 1: Play (6 cards — fits on 1 Android screen, zero tab duplicates)
+// ---- Tab 1: Play (what you switch while playing, each with its state on the card)
 function buildRoot() {
   const fams = groupedMobs(ZOO.mobs);
   const totalMobs = fams.reduce((n, f) => n + f.items.length, 0);
@@ -1167,24 +1129,27 @@ function buildRoot() {
     "",
     ICON("map"),
     [
-      action((cfg) => `Minimap ${badge(cfg.minimap)}`, (cfg) => (cfg.minimap ? `${CORNER_NAMES[cfg.mapCorner ?? 1]} · tap to hide` : "Hidden · tap to show"), (cfg) => ICON(cfg.minimap ? "toggle_on" : "toggle_off"), toggleMinimap),
-      zoomCard(),
+      action((cfg) => `Night Vision ${badge(cfg.nightVision)}`, "See in the dark", ICON("night_vision"), toggleNightVision),
+      action((cfg) => `Health Bars ${badge(cfg.mobHp)}`, (cfg) => (cfg.mobHp ? `§b${MOB_HP[cfg.mobHp]}` : "Of the mob you look at"), ICON("hp"), (player, cfg) => { cfg.mobHp = ((cfg.mobHp ?? 0) + 1) % 3; saveCfg(player); }),
+      switchCard("Auto Tool", "autoTool", "The best one of your hotbar", ICON("tools")),
+      switchCard("Refill", "autoRefill", "Blocks, food, tools, armor", ICON("inventory")),
+      switchCard("Trees", "treeCap", "One cut fells it whole (axe)", ICON("harvest")),
+      switchCard("Veins", "veinMiner", "One block takes the vein (pickaxe)", ICON("items")),
+      switchCard("Area Tools", "fillMode", "Crouch-mark 2 corners", ICON("fill")),
+      switchCard("Crossbow Swap", "autoCrossbow", "To a loaded one", ICON("weapons")),
+      switchCard("Low Gear Warning", "durabilityWarn", "Before something breaks", ICON("durability")),
       action((cfg, player) => (getWaypoint(player) ? "Clear Waypoint" : "Set Waypoint"), (cfg, player) => {
         const wp = getWaypoint(player);
         return wp ? `${wp.x}, ${wp.y}, ${wp.z}` : "Pin current spot";
       }, ICON("waypoint"), toggleWaypoint),
-      action("Creaturepedia", "Kings & Field Guide", "textures/ui/tome/look_therizinosaurus_canon", (player) => {
+      action("Creaturepedia", "Kings & Field Guide", "textures/items/qol_tome", (player) => {
         let wentBack = false;
         openCreaturepedia(player, {
           onBack: () => { wentBack = true; open(player, buildRoot(), []); },
         }).catch((e) => warnOnce("tome-root", e)).finally(() => { if (!wentBack) leaveMenuMode(player.id); });
         return "async";
       }),
-      action("Go to Zoo", () => zooStatusText(), ICON("zoo"), (player) => {
-        open(player, buildZooPage(), [buildRoot()]);
-        return "async";
-      }),
-      action((cfg) => `Night Vision ${badge(cfg.nightVision)}`, (cfg) => (cfg.nightVision ? "Fullbright ON" : "Fullbright OFF"), ICON("night_vision"), toggleNightVision),
+      TOOL_DETAILS_FORM,
     ],
     (cfg, player) =>
       `§f§lMinimap:§r ${mapStatusText(cfg, player)}  §7·  §f§lZoo:§r ${zooStatusText()}\n` +
@@ -1246,8 +1211,9 @@ function open(player, node, parents) {
     const hasDock = Array.isArray(node.dock) && node.dock.length > 0;
     const hasTabs = Array.isArray(node.tabs) && node.tabs.length > 0;
     const addGridBack = parents.length > 0 && !hasDock;
-    const primaryCount = node.items.length + (addGridBack ? 1 : 0);
-    const useCodex = !!node.codex && node.items.length >= 1 && node.items.length <= 32;
+    const items = node.items.filter((it) => !it.when || it.when(cfg, player));
+    const primaryCount = items.length + (addGridBack ? 1 : 0);
+    const useCodex = !!node.codex && items.length >= 1 && items.length <= 32;
     const useGrid = !useCodex && !!node.grid && primaryCount >= 2 && primaryCount <= 12;
     const codexRows = useCodex ? Math.max(2, Math.min(8, Math.ceil(primaryCount / 4))) : 0;
     const gridRows = useGrid ? Math.max(2, Math.min(6, Math.ceil(primaryCount / 2))) : 0;
@@ -1263,7 +1229,7 @@ function open(player, node, parents) {
       if (useGrid) return i % 2 ? "§w§9§r" : "§w§8§r";
       return "";
     };
-    for (const it of node.items) {
+    for (const it of items) {
       const t = text(it.title, cfg, player);
       const s = text(it.sub, cfg, player);
       const ic = text(it.icon, cfg, player);
@@ -1405,7 +1371,7 @@ export function openQuickWheel(player) {
         whole(() => MAP_PAGE),
         mapSwitch(p),
         cave   // the Cave View is always 1x: the key does something else there
-          ? { slot: 7, label: pick("Size", MINI[c.mapSize ?? 0]?.name.split(" ")[0] ?? "Compact"), icon: ICON("zoom"), run: (pl) => { const mc = getCfg(pl); mc.mapSize = ((mc.mapSize ?? 0) + 1) % MINI.length; saveCfg(pl); return "stay"; } }
+          ? { slot: 7, label: pick("Size", SIZE_SHORT[c.mapSize ?? 0] ?? SIZE_SHORT[0]), icon: ICON("density"), run: (pl) => { const mc = getCfg(pl); mc.mapSize = ((mc.mapSize ?? 0) + 1) % MINI.length; saveCfg(pl); return "stay"; } }
           : { slot: 7, label: pick("Zoom", `${zoomOf(c)}x`), icon: ICON("zoom"), run: (pl) => { cycleMapZoom(pl); return "stay"; } },
         { slot: 8, label: pick("Shape", SHAPE_SHORT[c.mapShape ?? 0] ?? "Round"), icon: ICON(SHAPE_ICON[c.mapShape ?? 0] ?? "shape_round"), run: (pl) => { const mc = getCfg(pl); mc.mapShape = ((mc.mapShape ?? 0) + 1) % 3; saveCfg(pl); return "stay"; } },
         {
@@ -1437,11 +1403,11 @@ export function openQuickWheel(player) {
           ? { slot: 3, label: "Pin Menu\n§7To slot 9", icon: ICON("shortcuts"), run: (pl) => { pinMenuItem(pl); return "stay"; } }
           : { slot: 3, label: "Controls\n§7& HUD", icon: ICON("controls"), run: toPage(() => CONTROLS_FORM, () => [buildSettingsPage()]) },
         { slot: 4, label: pick("Presets", PROFILE_LABEL[c.profile] ?? "Custom"), icon: ICON("presets"), run: toPage(buildPresetsPage, () => [buildSettingsPage()]) },
-        whole(() => QOL_HARVEST_PAGE, () => [buildSettingsPage()]),
+        { ...whole(() => TOOL_DETAILS_FORM, () => [buildRoot()]), label: "More\n§7Limits, crops" },
         flip(6, "Auto tool", "autoTool", ICON("tools"))(p),
         flip(7, "Refill", "autoRefill", ICON("inventory"))(p),
         flip(8, "Trees", "treeCap", ICON("harvest"))(p),
-        flip(9, "Veins", "veinMiner", ICON("durability"))(p),
+        flip(9, "Veins", "veinMiner", ICON("items"))(p),
       ],
     };
   };
