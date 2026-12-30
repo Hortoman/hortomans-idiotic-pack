@@ -98,6 +98,17 @@
 - **Only the game can say:** does the frame look the right way and take the gift (`facing_direction`), do the guests turn on each other (`goad`), does the bar show.
 - **Seen by the way:** who stands right under his belly in body 1 is hardly ever hit (0 hits in 45 s once). For the round about difficulty.
 
+## His word on the eighth preview (2026-12-30, 19:02), HELD
+
+"Make the bones stay on the ground until the tethers pick them, and the final dissolving faster so it's less janky. The eye and hilt do not break with the last bolt, when the intent is for the items to drop right then. **The rest looks good.**"
+
+- **Bones:** from body 2 to 3 every bone lies where it fell until a black tether grows out of the pool, takes it and carries it to its place; the arm and leg he no longer needs are pulled under. From 3 to 4 the tethers pull the pile under, nearest first, while he climbs out. The third body begins exactly in the second one's pile (`gathered(pile=)`, `handed`, `fetched` in changes.py).
+- **The end:** 9 s from the killing blow to the last bolt, was 20 (`HASTE`).
+- **The last bolt:** in its own tick eye and hilt splinter and jump up as items (`spill` in boss_kit.js). Lightning burns items: each is watched for a second and laid down again if it burnt and nobody picked it up.
+- The old video went on showing the two models after the bolt although they were gone; it now draws the items, the splinters and the old body while it goes.
+- 70 of 70 test files. In one of six other seeds one player type saw the same move four times running (limit three): chance, left alone.
+- Seen: the eye that falls is golden, its item (2.88.0) is violet. Ask him together with the next questions.
+
 ## State (2026-12-30, second round done): the whole fight is built and HELD
 
 **Where:** the branch `hold/humbaba-fight` holds the pack with the fight in it (up to date with 2.83.0). Tools, moves and notes are on main. **No new version before his word.** To release: merge that branch into main, then the release steps.

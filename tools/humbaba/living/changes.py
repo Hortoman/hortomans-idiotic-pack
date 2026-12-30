@@ -32,17 +32,74 @@ class Skin:
             R = Rot.from_rotvec(s.w[i] * tt).as_matrix(); k = 1.0 - ease(t, s.end[i] - .5, s.end[i]); R = R if not down else between(R, R, 0); fl = 1.0 if not down else .22
             o[f"rag{i}"] = (R, x - R @ s.c[i], (max(1e-3, k),) * 3 if not down else (max(1e-3, k), max(1e-3, k * 1.0), max(1e-3, k)))
         return o
-def gathered(M2, M3, Sh, G, owner, Pz, secs=4.0):
-    """the bones come up out of the pool and find each other. G, owner: from game.falling of phase 3: which bone of the file belongs to which whole bone"""
-    P0 = Pz[0].bones(); start = {n: b for n, b in E_stand(M2).items()}; F = N.Fall(M3, start, 1); Ga = N.Gather(M3, F, Sh, T=secs - .6); out = []; n = round(secs * 20); B0 = F.B0
+# ---- his word (2026-12-30): the bones stay on the ground until the tethers pick them
+THREADS = 34
+def threads(G):
+    """thin tethers of shadow, each one bone that stretches from the pool to what it holds. Children of `away`: whatever move does not show them has them hidden"""
+    for k in range(THREADS):
+        B = Body(); r = lambda v, th: 1 + .16 * math.sin(v * 23 + k); B.loft(f"thr{k}", [(0, 0, 0), (0, 5, 0), (0, 10, 0)], [1.9, 1.0, .7], PH.dark(), None, 4, (0, 0, -1), solid=False, form=r); B.paint(); G.add(f"thr{k}", "away", (0, 0, 0)); G.q[f"thr{k}"] += B.quads
+def tether(foot, top):
+    d = top - foot; L = max(.05, float(np.linalg.norm(d))); y = d / L if L > .06 else V(0, 1, 0); x = unit(np.cross(y, V(.02, 0, 1))); return np.stack((x, y, np.cross(x, y)), 1), foot, (1.0, L / 10, 1.0)
+HID = (np.eye(3), np.zeros(3), 1e-3)
+def foot_of(c, r=17.0): d = V(c[0], 0, c[2]); L = float(np.linalg.norm(d)); return d * min(.72, r / max(L, 1e-6)) + V(0, .2, 0)
+def taken(c, i, t0, take=15):
+    """a piece that is drawn in: held down at first, up with a pull, over to the middle, and under. -> how far it has gone, share of the tether"""
+    g = mj(i, t0 - 7, t0); a = mj(i, t0, t0 + take); down = mj(i, t0 + take * .55, t0 + take + 7) ** 1.3; up = 7 * math.sin(math.pi * min(1.0, a * 1.25)) if a < .8 else 0.0; return V(-c[0] * a, up - 52 * down, -c[2] * a), g, a, down
+def lying(G):
+    """whole pieces: bone -> number of its piece"""
+    def piece(b):
+        while b and G.owner.get(b, -1) < 0: b = G.par.get(b)
+        return G.owner[b] if b else -1
+    return piece
+def left_over(last, G2, M3):
+    """what the third body has no use for: an arm and a leg. -> piece -> middle, when it is taken"""
+    piece = lying(G2); has = {q.bone for q in M3.B.quads}; of = {}
+    for b in last:
+        if G2.q.get(b): of.setdefault(piece(b), []).append(b)
+    out = [j for j, bs in of.items() if not any(b in has or any(b.startswith(h_ + "_") for h_ in has) for b in bs)]; C = {j: np.mean([last[b][0] @ G2.piv[b] + last[b][1] for b in of[j]], 0) for j in out}; out.sort(key=lambda j: float(np.hypot(C[j][0], C[j][2]))); return {j: (C[j], 44 + 26 * k / max(1, len(out) - 1)) for k, j in enumerate(out)}
+def handed(last, G2, M3, n=100, swap=17):
+    """the second body's part of it: everything lies as it fell. What the third is made of changes hands without moving; the rest is fetched later"""
+    piece = lying(G2); L = left_over(last, G2, M3); out = []
+    for i in range(n):
+        W = {}
+        for b, v in last.items():
+            j = piece(b)
+            if j in L: c, t0 = L[j]; d, *_ = taken(c, i, t0); W[b] = (v[0], v[1] + d, *v[2:])
+            else: W[b] = v if i < swap else (v[0], v[1], (1e-3,) * 3)
+        out.append(W)
+    return out
+def fetched(last, G, n=62):
+    """the third body's bones, before the fourth climbs out: the tethers take them one by one, the nearest first, and pull them under"""
+    piece = lying(G); of = {}
+    for b in last:
+        if G.q.get(b) and not b.startswith(("thr", "seg", "stilt", "pool", "wisp")): of.setdefault(piece(b), []).append(b)
+    C = {j: np.mean([last[b][0] @ G.piv[b] + last[b][1] for b in bs], 0) for j, bs in of.items()}; o = sorted(C, key=lambda j: float(np.hypot(C[j][0], C[j][2]))); T0 = {j: 9 + 24 * k / max(1, len(o) - 1) for k, j in enumerate(o)}; out = []
+    for i in range(n):
+        W = {b: ((v[0], v[1] + taken(C[piece(b)], i, T0[piece(b)])[0], *v[2:]) if piece(b) in C else v) for b, v in last.items()}
+        for k in range(THREADS): W[f"thr{k}"] = HID
+        for k, j in enumerate(o[:THREADS]):
+            d, g, a, dn = taken(C[j], i, T0[j])
+            if g > .02 and dn < .55: f = foot_of(C[j]); W[f"thr{k}"] = tether(f, f + (C[j] + d - f) * g)
+        out.append(W)
+    return out
+def gathered(M2, M3, Sh, G, owner, Pz, secs=4.6, pile=None):
+    """pile: (last frame of the second body's fall, its rig): there the bones lie, and there they stay until a tether has hold of them.
+    the bones come up and find each other. G, owner: from game.falling of phase 3: which bone of the file belongs to which whole bone"""
+    P0 = Pz[0].bones(); start = {n: b for n, b in E_stand(M2).items()}; F = N.Fall(M3, start, 1); Ga = N.Gather(M3, F, Sh, T=secs - .6); out = []; n = round(secs * 20); B0 = F.B0; W2, G2 = pile; X_, R_ = (np.array(q) for q in F.frame(F.secs - .2)); left = left_over(W2, G2, M3)
+    for l in range(len(F.names)):
+        b = Ga.main[l]
+        while b not in W2: b = M3.S[b]["par"]
+        if Ga.main[l].startswith(("link", "sword")): continue          # the second body has no such thing: it lies where his own fall would have left it
+        D = W2[b][0] @ B0[b][0].T; X_[l] = D @ (F.X0[l] - B0[b][1]) + W2[b][1]; R_[l] = D @ F.R0[l]
+    print("   lies high:", [(F.names[l], Ga.main[l], Ga.main[l] in W2, [round(float(q)) for q in X_[l]]) for l in range(len(F.names)) if X_[l][1] > 9 or Ga.main[l] not in W2], flush=True); Ga.rest = (X_, R_); order = np.argsort(Ga.t0); more = list(left.values())
     for i in range(n):
         t = i / 20; P = Pz[(i - n) % len(Pz)]; A_, p, u = Ga.place(P, t); W = {}
         for b in G.names:
-            if b in ("away",) or b.startswith(("seg", "stilt", "pool", "wisp")): continue
+            if b in ("away",) or b.startswith(("seg", "thr", "stilt", "pool", "wisp")): continue
             src = b if b in B0 else G.par[b]; r, t0 = B0[src] if src in B0 else W[G.par[b]][:2]; l = owner.get(b, -1)
             if b.endswith("_blade"): k = float(N.sm(t, secs - .55, secs - .1)) * (1 if i % 3 else .15) if t < secs - .1 else 1.0; W[b] = (*W[G.par[b]][:2], (max(.001, k),) * 3); continue
             if l >= 0:
-                D = A_[l] @ F.R0[l].T; q = p[l].copy(); q[1] -= (18 + 14 * (u[l] <= 0)) * (1 - float(N.sm(u[l], 0, .30))); W[b] = (D @ r, D @ (t0 - F.X0[l]) + q)
+                D = A_[l] @ F.R0[l].T; q = p[l]; W[b] = (D @ r, D @ (t0 - F.X0[l]) + q)
             else: a = G.par[b]; W[b] = (W[a][0] @ B0[a][0].T @ r, W[a][0] @ B0[a][0].T @ (t0 - B0[a][1]) + W[a][1]) if a and a in B0 else (r, t0)
         # the last half second belongs to the pose itself, so that nothing jumps when the idle begins
         full = P.bones(); w = float(N.sm(t, secs - .5, secs - .1))
@@ -58,27 +115,19 @@ def gathered(M2, M3, Sh, G, owner, Pz, secs=4.0):
                 j = int(nm[5:]); bn, c, *_ = Sh.ties[j]; at = W[bn][0] @ np.asarray(c, float) + W[bn][1]; l = owner.get(bn, 0); g = float(N.sm(t, Ga.t0[l] - .75, Ga.t0[l] - .02)); d = (at - q); top = q + d * g + V(math.sin(9 * t + j) * 5, 20 * math.sin(math.pi * g), 0) * (1 - g); d = top - q; L = float(np.linalg.norm(d)); y = d / max(L, 1e-6) if L > .05 else V(0, 1, 0); x = unit(np.cross(y, V(0, 0, 1))); W[nm] = (np.stack((x, y, np.cross(x, y)), 1), q, max(1e-3, L / Sh.L0))
             elif nm == "pool": W[nm] = (R, q, (max(1e-3, pl), 1.0, max(1e-3, pl)))
             else: W[nm] = (R, q, max(1e-3, L * pl))
+        W["away"] = (np.eye(3), np.zeros(3))
+        for k in range(THREADS): W[f"thr{k}"] = HID
+        free_ = THREADS - len(more)
+        for k, l in enumerate(order):                                          # out of the pool to the bone, up with it to its place, and there it lets go
+            g = float(N.sm(t, Ga.t0[l] - .4, Ga.t0[l])); e = u[l]
+            if g <= .02 or e >= .93: continue
+            f = foot_of(X_[l]); W[f"thr{k % free_}"] = tether(f, f + (p[l] - f) * g)
+        for k, (c, t0) in enumerate(more):                                     # the arm and the leg he has no use for lie in the second body's file, which began twelve pictures earlier
+            d, g, a, dn = taken(c, i + 12, t0)
+            if g > .02 and dn < .55: f = foot_of(c); W[f"thr{free_ + k}"] = tether(f, f + (c + d - f) * g)
         out.append(W)
     return out
 def E_stand(M): return PH.stand(M)[0].bones()
-def dragged(last, G, n=42):
-    """what lay on the ground is fetched: a jerk, a halt, a jerk, and under it goes in the middle, the nearest first. Every loose piece moves as one, with all its bones"""
-    def piece(b):
-        while b and G.owner.get(b, -1) < 0: b = G.par.get(b)
-        return G.owner[b] if b else -1
-    at = {b: v[0] @ G.piv[b] + v[1] for b, v in last.items()}; own = {b: piece(b) for b in last}; ids = sorted(set(own.values())); C = {j: np.mean([at[b] for b in last if own[b] == j], 0) * (1, 0, 1) for j in ids}; far = {j: float(np.linalg.norm(C[j])) for j in ids}; rank = {j: k / max(1, len(ids) - 1) for k, j in enumerate(sorted(ids, key=lambda j: far[j]))}; out = []
-    for i in range(n):
-        W = {}
-        for b, v in last.items():
-            j = own[b]; c = C[j]; t0 = 2 + 16 * rank[j]; a = .5 * mj(i, t0, t0 + 4) + .4 * mj(i, t0 + 8, t0 + 13); down = 50 * mj(i, t0 + 11, t0 + 24) ** 1.2; tug = mj(i, t0, t0 + 3) * (1 - mj(i, t0 + 4, t0 + 8)) + mj(i, t0 + 8, t0 + 11); d = unit(-c) if far[j] > 1 else V(0, 0, 1); ax = np.cross(V(0, 1, 0), d); th = math.radians(-16 * tug); K = np.array(((0, -ax[2], ax[1]), (ax[2], 0, -ax[0]), (-ax[1], ax[0], 0))); Q = np.eye(3) + math.sin(th) * K + (1 - math.cos(th)) * K @ K
-            W[b] = (Q @ v[0], Q @ (v[1] - c) + c * (1 - a) + V(0, 1.5 * tug - down, 0), *v[2:])
-        out.append(W)
-    return out
-def sinks(last, n=26):
-    """what lay on the ground goes under, the nearest first: the floor hides it"""
-    out = []
-    for i in range(n): d = 46 * mj(i, 0, n - 1) ** 1.3; out.append({b: (v[0], v[1] - V(0, d, 0), *v[2:]) for b, v in last.items()})
-    return out
 TAR = (0, 62, 74, 84, 94, 103, 112)                                      # phase 4: the pictures in which the coat changes: all tar, then less and less of it
 def risen(M, n=146):
     """he climbs out of what held phase 3 up: a hand, the sword, the skull, two heaves; then the feet, and he stands up to his whole height for the first time and roars"""
@@ -103,12 +152,13 @@ def tar_sheets(M):
     return out
 # ---- the end
 SLOW, WAIT = 1.45, .55                                                    # the flesh goes slower than in the film, and only after a breath
-def dying(M, first, n=196):
+HASTE = 1.75                                                             # his word (2026-12-30): the dissolving faster. All of it, by so much
+def dying(M, first, n=112):
     """struck, lifted by nothing; when the flesh is gone the blade goes out, he brings both hands before his eye, turns them, and looks up at you"""
     import fight
     out = []
     for i in range(n):
-        t = i / FPS; a = float(N.sm(t, .15, 1.0)); b = float(N.sm(t, 5.9, 7.3)); up = float(N.sm(t, 8.6, 9.5)); r = 1 - b; tr = r * a * (.8 * math.sin(t * 31) + .6 * math.sin(t * 47)) * (1 - ease(t, 4.8, 5.8)); arch = a * r
+        t = i / FPS * HASTE; a = float(N.sm(t, .15, 1.0)); b = float(N.sm(t, 5.9, 7.3)); up = float(N.sm(t, 8.6, 9.5)); r = 1 - b; tr = r * a * (.8 * math.sin(t * 31) + .6 * math.sin(t * 47)) * (1 - ease(t, 4.8, 5.8)); arch = a * r
         P = M.body((0, -2.6 + 5.0 * arch + .3 * math.sin(t * 1.7) - 1.5 * b, 1.5 * a), (-5 + 14 * arch + tr * .5, 0, 0), (-3 + 7 * arch, tr, 0), (-3 + 14 * arch - 5 * b, 0, tr), (-2 + 30 * arch - 22 * b + 17 * up + tr, 5 * b * math.sin((t - 7) * 1.5) * (1 - up), 6 * b * (1 - up) + tr), 4 + 36 * arch + 7 * b)
         for k, e in (("R", -1), ("L", 1)): M.leg(P, k, M.S["foot" + k]["head"] + (e * 2.5, 0, -2 if e < 0 else 3), 7 * arch, -e * 12, 4)
         f = P.at("head", h(0, -6, -12)); wob = 1.2 * math.sin(t * 1.9) * b; wl = V(24, 21, -13) * (1 - a) + V(34, 32 + tr, -6) * a; wl = wl * r + (f + V(9.5, -15.0 + wob, -9) + V(3, -5, -3) * up) * b; wr = V(-24, 24, -13) * (1 - a) + V(-34, 29 + tr, -6) * a; wr = wr * r + (f + V(-11.5, -17.5 - wob, -8) + V(-3, -5, -2) * up) * b
@@ -137,9 +187,9 @@ def bounce(p0, v0, t, floor, e=(.42, .30), g=62.0, roll=5.0):
 SHEETS = (-1, .08, .20, .33, .46, .59, .71, .82, .92, 9.0)
 class Remains:
     """M4's last pose: the skeleton goes sheet by sheet; the hilt drops when the hand that held it goes, the eye hangs there a second longer, looks at you, and falls too"""
-    FIRST, STEP, HANG = 12, 8, 20
+    FIRST, STEP, HANG = 4, 3, 9
     def __init__(s, M, M0, P, D):
-        s.M, s.P, s.B = M, P, P.bones(); s.eye = Loose(M, M0); s.K = Blade(M); s.gone = s.FIRST + s.STEP * (len(SHEETS) - 2); s.drop_h = s.FIRST + s.STEP * 2 + 2; s.drop_e = s.gone + s.HANG; s.n = s.drop_e + 58
+        s.M, s.P, s.B = M, P, P.bones(); s.eye = Loose(M, M0); s.K = Blade(M); s.gone = s.FIRST + s.STEP * (len(SHEETS) - 2); s.drop_h = s.FIRST + s.STEP * 2 + 2; s.drop_e = s.gone + s.HANG; s.n = s.drop_e + 34
         k = M.mesh.kind; s.hilt = [q for q, z in zip(M.B.quads, k) if q.bone == "sword" and z != 2]; pts = np.concatenate([[q.o, q.o + q.eu, q.o + q.ev, q.o + q.eu + q.ev] for q in s.hilt]); K = s.K; nrm = np.cross(K.u, K.e); s.hc = pts.mean(0); s.th = float(np.ptp((pts - s.hc) @ nrm)) / 2; s.nrm = nrm; s.links = [q for q in M.B.quads if q.bone.startswith("link")]
     def hilt_at(s, i):
         R0, t0 = s.B["sword"]; c0 = R0 @ s.hc + t0; t = (i - s.drop_h) / 20
@@ -148,5 +198,5 @@ class Remains:
     def eye_at(s, i, target=V(0, 18, -110)):
         R0, t0 = s.B["head"]; c0 = R0 @ s.eye.c + t0; A0 = frame(s.eye.d, s.eye.up); cur = R0 @ s.eye.d; lk = unit(target - c0); w = mj(i, s.gone - 26, s.gone - 14); d = unit(cur * (1 - w) + lk * w); R = frame(d, V(0, 1, 0)) @ A0.T if w > .99 else between(R0, frame(lk, V(0, 1, 0)) @ A0.T, w); t = (i - s.drop_e) / 20
         if t <= 0: c = c0 + V(0, .5 * math.sin(max(0, i - s.gone) * .35), 0); return R, c - R @ s.eye.c, c
-        x, a, _ = bounce(c0, V(5.0, 3, -15), t, s.eye.r + .05, (.45, .34)); go = float(np.linalg.norm((x - c0)[[0, 2]])); Rr = spin(np.cross(V(0, 1, 0), unit(V(5.0, 0, -15))), math.degrees(go / s.eye.r) * (1 if a else .5)) @ R; w = mj(t, 1.35, 2.1); fin = frame(unit(target - x), V(0, 1, 0)) @ A0.T; R = between(Rr, fin, w); return R, x - R @ s.eye.c, x
+        x, a, _ = bounce(c0, V(5.0, 3, -15), t, s.eye.r + .05, (.45, .34)); go = float(np.linalg.norm((x - c0)[[0, 2]])); Rr = spin(np.cross(V(0, 1, 0), unit(V(5.0, 0, -15))), math.degrees(go / s.eye.r) * (1 if a else .5)) @ R; w = mj(t, .95, 1.6); fin = frame(unit(target - x), V(0, 1, 0)) @ A0.T; R = between(Rr, fin, w); return R, x - R @ s.eye.c, x
     def rest(s): """where both lie in the end"""; return s.hilt_at(s.n + 60), s.eye_at(s.n + 60)

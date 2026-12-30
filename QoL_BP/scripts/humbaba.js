@@ -13,7 +13,7 @@ import * as S from "./humbaba_summit.js";
 import { bigTargets } from "./chainsword.js";
 import { isDancing } from "./boogie.js";
 import { near as nearest } from "./boss_brain.js";
-import { bossKit, rnd, xyz, cmd, set, say, sound, dust, shake, later, health, fair, around, prey, at, facing, white, push, bolt, CLEAR } from "./boss_kit.js";
+import { bossKit, rnd, xyz, cmd, set, say, sound, dust, shake, later, health, fair, around, prey, at, facing, white, push, bolt, spill } from "./boss_kit.js";
 
 export const HARM = 2.0;                 // his blows times this, before armour. He said: numbers later
 export const JOINTS = 21, HAND = 4, OUT = 1.65, HOME_R = 17, SEEN = 96;
@@ -129,17 +129,18 @@ export function change(f) {
     const next = f.ph === "2" ? "3" : "4", n = BODIES[f.ph].acts.fall_apart.n;
     bolt(f, up()); white(f, 0.5); f.song = null; setAct(f, "fall_apart"); sound(f, "mob.skeleton.death", f.loc, 0.5, 4); for (const t of [14, 20, 26, 33, 41]) later(f, t, () => sound(f, "land.bone_block", f.loc, 0.6 + Math.random() * 0.4, 2));
     later(f, n - 14, () => {
-      f.song = SONG[next]; const old = f.e; set(old, "qol:act", BODIES[f.ph].acts.sink.i); f.e = undefined; f.more.push({ e: old, until: f.clock + BODIES[f.ph].acts.sink.n }); for (const t of [3, 9, 12, 17, 21, 26]) later(f, t, () => sound(f, "land.bone_block", f.loc, 0.35 + Math.random() * 0.2, 2)); f.ph = next; sound(f, "mob.warden.dig", f.loc, 0.5, 3);
-      later(f, next === "3" ? 12 : 26, () => { body(f, next, next === "3" ? "gather" : "rise"); const a = act(f); later(f, a.n, () => { if (next === "3") { setAct(f, "roar"); later(f, BODIES[3].acts.roar.n, () => ready(f)); } else ready(f); }); });
+      f.song = SONG[next]; const old = f.e; set(old, "qol:act", BODIES[f.ph].acts.sink.i); f.e = undefined; f.more.push({ e: old, until: f.clock + BODIES[f.ph].acts.sink.n }); for (const t of [34, 42, 49, 57, 66, 74]) later(f, t, () => sound(f, "land.bone_block", f.loc, 0.35 + Math.random() * 0.2, 2)); f.ph = next; sound(f, "mob.warden.dig", f.loc, 0.5, 3);
+      later(f, next === "3" ? 12 : 34, () => { body(f, next, next === "3" ? "gather" : "rise"); const a = act(f); later(f, a.n, () => { if (next === "3") { setAct(f, "roar"); later(f, BODIES[3].acts.roar.n, () => ready(f)); } else ready(f); }); });
     });
   } else {                                                                         // whole, and undone
     f.stage = "dying"; f.song = null; const d = BODIES.dying.acts.idle.n, e = BODIES.erased.acts.idle; body(f, "dying", "idle"); sound(f, "mob.warden.death", f.loc, 0.6, 4); shake(f, f.loc, 0.3, 0.6);
     later(f, d, () => body(f, "erased", "idle"));
     later(f, d + e.n, () => { body(f, "remains", "idle"); });
-    later(f, d + e.n + 50, () => {                                                 // THE LAST BOLT: two things to pick up
+    later(f, d + e.n + 8, () => {                                                 // THE LAST BOLT: two things to pick up
       const spots = [["hilt", "qol:broken_hilt"], ["eye", "qol:humbaba_eye"]].map(([k, item]) => { const v = BODIES.remains[k]; return [at(f, v[0], v[1] + 0.2, v[2]), item]; }), mid = { x: (spots[0][0].x + spots[1][0].x) / 2, y: f.loc.y, z: (spots[0][0].z + spots[1][0].z) / 2 };
-      bolt(f, mid); white(f, 1.1); try { f.e.remove(); } catch {}
-      if (!f.show) later(f, CLEAR, () => { for (const [p, item] of spots) { dust(f, "qol:gore", p); try { const it = f.dim.spawnItem(new ItemStack(item, 1), p); it.clearVelocity?.(); it.applyImpulse?.({ x: 0, y: 0.25, z: 0 }); } catch (x) { warnOnce("humbaba-drop", x); } } });          // after the fire is out: lightning burns what lies on the ground
+      bolt(f, mid); white(f, 0.5); try { f.e.remove(); } catch {}
+      for (const [p, item] of spots) { dust(f, /eye/.test(item) ? "qol:eye_shards" : "qol:hilt_shards", { x: p.x, y: p.y + 0.3, z: p.z }); dust(f, "qol:gore", p); } sound(f, "random.glass", mid, 0.6, 3); sound(f, "random.break", mid, 0.5, 3);
+      if (!f.show) spill(f, spots);                                                // in the very tick of the bolt they break and jump up as things to pick up
       if (f.star) goesCold(f); if (f.id) keep(f.id, { ...towerState(f.id), dead: 1 });
       for (const p of around(f, 60)) { try { p.onScreenDisplay.setTitle("§4Humbaba is no more", { fadeInDuration: 10, stayDuration: 70, fadeOutDuration: 30 }); } catch {} }
       f.song = undefined; f.stage = "over"; later(f, 60, () => { drop(f); f.after?.(); });

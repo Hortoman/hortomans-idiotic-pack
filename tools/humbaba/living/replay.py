@@ -87,9 +87,24 @@ def melt(bones, v, w, u):                                                      #
         M = l0[0] * (1 - u) + l1[0] * u; U, D, Vt = np.linalg.svd(M); size = lambda m: np.linalg.norm(m) / math.sqrt(3)
         R = ao[0] @ (U @ Vt * (size(l0[0]) * (1 - u) + size(l1[0]) * u)); x = ao[0] @ (l0[1] * (1 - u) + l1[1] * u) + ao[1]; out[n] = (R, x - R @ V(*b["pivot"]))
     return out
+def things(f):
+    """hilt and eye as the game drops them: their icons, turning; and the splinters of the bolt"""
+    out = []; R = Path(__file__).resolve().parents[3] / "QoL_RP/textures/items"; t = f["t"]
+    for k, (x, y, z, e) in enumerate(f["loot"]):
+        im = np.asarray(Image.open(R / ("qol_humbaba_eye.png" if e else "qol_broken_hilt.png")).convert("RGBA")).astype(float); a = t * .09 + k; w = np.array((math.cos(a), 0, math.sin(a))) * .8 / K; c = V(-x, y + .12 + .06 * math.sin(t * .15), -z) / K; tex = np.where(im[::-1, :, 3:] > 99, im[::-1, :, :3], np.nan); q = Quad(); q.o, q.eu, q.ev, q.n = c - w / 2, w, V(0, .8 / K, 0), np.array((-math.sin(a), 0, math.cos(a))); q.tex, q.bone, q.two, q.res, q.f, q.src = tex, "s", True, 1, None, None; out.append(q)
+        g = np.random.default_rng(k)
+        for _ in range(22 if t < 16 else 0):
+            v = g.normal(size=3); v = v / np.linalg.norm(v) * g.uniform(3, 7) / 20; X, Z = x + v[0] * t, z + v[2] * t; Yy = .4 + abs(v[1]) * t - .5 * 14 / 400 * t * t; s = .09 * (1 - t / 26)
+            if Yy > 0: out += cube(X - s, Yy, Z - s, X + s, Yy + 2 * s, Z + s, ((255, 226, 80), (244, 236, 200), (180, 34, 26))[_ % 3] if e else ((224, 174, 60), (250, 214, 110), (120, 84, 40))[_ % 3], _)
+    return out
 def draw1(job):
     i, f, cam, path = job; mid = V(cam[0], 0, cam[1]); tr = lambda x, y, z: V(-x / K, y / K, -z / K) - mid; ph = f["ph"]; b = NAME.get(ph, ph)
-    q, w = body(b, f["act"], f["t"], 0, spin(f["yaw"]), tr(f["x"], 0, f["z"]), f.get("lean", 0)); more = []
+    gone = f["ph"] in ("loot", "none")
+    if gone: b = "remains"
+    q, w = body(b, "idle" if gone else f["act"], 0 if gone else f["t"], 0, spin(f["yaw"]), tr(f["x"], 0, f["z"]), f.get("lean", 0)); more = []
+    if gone: q = []; more += [(things(f), {"s": (np.eye(3), -mid)})] if f["ph"] == "loot" else []
+    for o in f.get("others") or ():                                               # the old body while it goes
+        if o[1]: more.append(body(NAME.get(o[0], o[0]), o[1], o[2], 0, spin(o[5]), tr(o[3], 0, o[4])))
     if f.get("was"):                                                          # the game melts one move into the next (MELT in tools/boss/pack_boss.py): so does this
         act, t, u = f["was"]; _, v = body(b, act, t, 0, spin(f["yaw"]), tr(f["x"], 0, f["z"])); w = melt(C[b][0][1], v, w, u)
     a = math.degrees(math.atan2(-(f["x"] - f["px"]), f["z"] - f["pz"])); Rm = spin(a); g = i * 9 / FPS_ if f["mv"] else 0; pm = {}
@@ -97,14 +112,14 @@ def draw1(job):
         r, t = np.eye(3), np.zeros(3)
         if n in ("legA", "legB", "armA", "armB") and not f["held"]: h_ = Sm[n]["head"]; e = math.sin(g) * .6 * (1 if n in ("legA", "armB") else -1); r = np.array(((1, 0, 0), (0, math.cos(e), -math.sin(e)), (0, math.sin(e), math.cos(e)))); t = h_ - r @ h_
         pm[n] = (Rm @ r, Rm @ t + tr(f["px"], f["py"], f["pz"]))
-    more.append((Bm.quads, pm))
+    if not (gone and f["ph"] == "loot") and ph != "remains": more.append((Bm.quads, pm))          # he stood before the two things
     if f.get("star"): more.append((stone(f, i), {"s": (np.eye(3), -mid)}))
     elif abs(cam[0]) + abs(cam[1]) < 150: more.append((POST, {"post": (np.eye(3), tr(0, 0, 0))}))
     for j, (x, y, z) in enumerate(f.get("air") or ()): more.append((CLOD, {"clod": (spin(i * 40 + j * 70), tr(x, y, z))}))
     under = ground(f) if f.get("star") else FL
     def floor(x, z): return under(x + mid[0], z + mid[2])
     im = Image.fromarray(scene(q, w, yaw=cam[2], pitch=cam[5] if len(cam) > 5 else 14, fog=(170, 90) if f.get("star") else (58, 34), sc=cam[3], W=W_, H=H_, ss=1, at=(0, cam[4], 0), floor=floor, more=more)); d = ImageDraw.Draw(im); fo = ImageFont.truetype("DejaVuSans-Bold.ttf", 17)
-    d.text((10, 8), f"Body {SONG.get(ph, ph)}" if ph in "1234" else {"0": "The post and the four gifts" if f["act"] != "wake" else "The eye opens", "dying": "The end", "erased": "The end"}.get(ph, "What is left"), fill=(255, 255, 255), font=fo); d.text((10, H_ - 28), f["act"].replace("_", " ") + ("  (out of breath)" if f["tired"] else "") + ("     you: slowed, poisoned" if f.get("slow") else ""), fill=(235, 220, 190), font=fo)
+    d.text((10, 8), f"Body {SONG.get(ph, ph)}" if ph in "1234" else {"0": "The post and the four gifts" if f["act"] != "wake" else "The eye opens", "dying": "The end", "erased": "The end"}.get(ph, "He falls apart" if ph == "none" else "What is left"), fill=(255, 255, 255), font=fo); d.text((10, H_ - 28), f["act"].replace("_", " ") + ("  (out of breath)" if f["tired"] else "") + ("     you: slowed, poisoned" if f.get("slow") else ""), fill=(235, 220, 190), font=fo)
     if f.get("hp") is not None and ph in "1234":                                  # the bar over the screen, as minecraft:boss draws it
         n, mx = BAR[ph]; d.text((W_ / 2 - d.textlength(n, font=fo) / 2, 34), n, fill=(255, 255, 255), font=fo); d.rectangle((W_ / 2 - 130, 58, W_ / 2 + 130, 64), fill=(60, 20, 60)); d.rectangle((W_ / 2 - 130, 58, W_ / 2 - 130 + 260 * max(0, min(1, f["hp"])), 64), fill=(214, 40, 190))
     if f["hit"]: d.rectangle((0, 0, W_ - 1, H_ - 1), outline=(210, 30, 30), width=9)
@@ -127,14 +142,15 @@ def main():
             f = R[i]
             if f is None: f = next((x for x in reversed(R[:i]) if x), None)
             f = dict(f); near = [x for x in R[i:i + 2] if x]; f["hit"] = any(x["hit"] for x in near + [x for x in R[max(0, i - 2):i] if x]); bolt = .85 if any(x["bolt"] for x in near) else bolt * .55; f["bolt"] = bolt if bolt > .08 else 0; o = R[max(0, i - 2)] or f; f["mv"] = math.hypot(o["px"] - f["px"], o["pz"] - f["pz"]) > .1
-            show = f["ph"] in "1234"; mx, mz = (-(f["x"] * .6 + f["px"] * .4) / K, -(f["z"] * .6 + f["pz"] * .4) / K) if show else (-f["x"] / K, -f["z"] / K); d = math.hypot(f["x"] - f["px"], f["z"] - f["pz"]); ang = math.degrees(math.atan2(-(f["px"] - f["x"]), f["pz"] - f["z"])) if show else f["yaw"]; sc = 3.4 if not show else max(1.8, min(2.75, 3.1 - d * .1)) * (1.22 if f["ph"] == "3" else 1)
+            show = f["ph"] in "1234" or f["ph"] == "none"; mx, mz = (-(f["x"] * .6 + f["px"] * .4) / K, -(f["z"] * .6 + f["pz"] * .4) / K) if show else (-f["x"] / K, -f["z"] / K); d = math.hypot(f["x"] - f["px"], f["z"] - f["pz"]); ang = math.degrees(math.atan2(-(f["px"] - f["x"]), f["pz"] - f["z"])) if show else f["yaw"]; sc = 3.4 if not show else max(1.8, min(2.75, 3.1 - d * .1)) * (1.22 if f["ph"] == "3" else 1)
             if ph0(f): sc, hy = 2.6, 66
             else: hy = 36 if show else 24
+            if f["ph"] in ("loot", "remains") or f["ph"] == "erased" and f["t"] > 30: sc, hy = 6.2, 9          # close: two small things
             wide = f.get("star") and f["ph"] == "0" and f["act"] != "wake"; pi = 14
             if wide: mx, mz, sc, hy, pi, ang = 0, 25, 1.62, 34, 27, 52 * SIGN
             if cam is None: cam = [mx, mz, ang, sc, hy, pi]
             else:
-                da = (ang - cam[2] + 540) % 360 - 180; cam = [cam[0] + (mx - cam[0]) * 1.6 / FPS_, cam[1] + (mz - cam[1]) * 1.6 / FPS_, cam[2] + max(-3, min(3, da * .06)) * 10 / FPS_, cam[3] + (sc - cam[3]) * .8 / FPS_, cam[4] + (hy - cam[4]) * 1.2 / FPS_, cam[5] + (pi - cam[5]) * 1.2 / FPS_]
+                da = (ang - cam[2] + 540) % 360 - 180; cam = [cam[0] + (mx - cam[0]) * 1.6 / FPS_, cam[1] + (mz - cam[1]) * 1.6 / FPS_, cam[2] + max(-3, min(3, da * .06)) * 10 / FPS_, cam[3] + (sc - cam[3]) * (3 if sc > 5 else .8) / FPS_, cam[4] + (hy - cam[4]) * (3 if sc > 5 else 1.2) / FPS_, cam[5] + (pi - cam[5]) * 1.2 / FPS_]
             J.append((len(J), f, (cam[0], cam[1], 115 + SIGN * cam[2], cam[3], cam[4], cam[5]), str(O / f"{len(J):05d}.png")))
     print(len(J), "pictures", flush=True)
     with mp.get_context("fork").Pool(os.cpu_count()) as p: p.map(draw1, J, 8)

@@ -13,7 +13,7 @@
 // temper also: prowl: how often he circles with the "run" gait, strings: [[how many blows before the end, share], ...], heft: blocks a tick he can gain or lose in a tick (weight), run: pace of the clip "run", for when you are far
 // also: feet: body -> joints that make steps; fury: how much less he thinks when nearly spent; rage: the share of health at which he roars once
 // A fight f: stage "fight" is the only one in which he thinks; everything else belongs to the boss's own file. mode: think, act, glide. NOT TESTED IN GAME.
-import { world, system } from "@minecraft/server";
+import { world, system, ItemStack } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { weights, draw, note, near as nearest, mix, turn, angle } from "./boss_brain.js";
 
@@ -38,8 +38,7 @@ export const at = (f, x, y, z) => xyz(place(x, y, z, f.loc, Math.cos(f.yaw * Mat
 export const facing = (f, p) => Math.atan2(-(p.x - f.loc.x), p.z - f.loc.z) * 180 / Math.PI;
 export function white(f, out = 0.6) { for (const p of around(f, 40)) { try { p.camera.fade({ fadeColor: { red: 1, green: 1, blue: 1 }, fadeTime: { fadeInTime: 0, holdTime: 0.08, fadeOutTime: out } }); } catch {} } }
 export function push(f, r, k) { for (const p of prey(f, 40)) { const dx = p.location.x - f.loc.x, dz = p.location.z - f.loc.z, d = Math.hypot(dx, dz) || 1; if (d < r) try { p.applyKnockback({ x: dx / d * k, z: dz / d * k }, 0.35); } catch {} } }
-/** Lightning for the eye only: it hurts nobody, burns nothing, and is gone. Whoever stands near is covered first; what must lie there afterwards is laid down later than `CLEAR` ticks. */
-export const CLEAR = 12;
+/** Lightning for the eye only: it hurts nobody, burns nothing, and is gone. Whoever stands near is covered first; what shall lie there goes through `spill`. */
 export function bolt(f, p) {
   for (const q of around({ dim: f.dim, base: p }, 14)) try { q.addEffect("resistance", 24, { amplifier: 4, showParticles: false }); q.addEffect("fire_resistance", 80, { amplifier: 0, showParticles: false }); for (const t of [2, 6, 14, 24]) later(f, t, () => { if (alive(q)) q.extinguishFire?.(); }); } catch (e) { warnOnce("boss-cover", e); }
   try { f.dim.spawnEntity("minecraft:lightning_bolt", p); } catch (e) { warnOnce("boss-bolt", e); }
@@ -57,6 +56,16 @@ const isPlayer = (p) => p.typeId === "minecraft:player";
 /** Beasts are of every size: how far from its middle one still touches it. */
 const girth = (p) => { if (isPlayer(p)) return 0.34; try { return Math.max(0.34, Math.min(2.2, p.getAABB().extent.x)); } catch { return 0.7; } };
 const hitBox = (p) => { if (!isPlayer(p)) { const l = p.location; let h = 1.8; try { h = Math.max(0.8, p.getHeadLocation().y - l.y); } catch {} return [[l.x, l.y + 0.2, l.z], [l.x, l.y + h, l.z]]; } const l = p.location, h = p.isSneaking ? 1.3 : 1.65; return [[l.x, l.y + 0.2, l.z], [l.x, l.y + h, l.z]]; };
+
+/** Things that fall out in the very moment of a bolt: [place, id]. Lightning and its fire destroy what lies there, so each is watched until the fire is out: put out if it burns, laid down again if it is gone and nobody near has it. */
+export function spill(f, list) {
+  const has = (id) => { let n = 0; for (const p of around({ dim: f.dim, base: list[0][0] }, 12)) try { const c = p.getComponent("minecraft:inventory").container; for (let i = 0; i < c.size; i++) { const it = c.getItem(i); if (it?.typeId === id) n += it.amount; } } catch {} return n; };
+  const drop = (g, up) => { try { g.e = f.dim.spawnItem(new ItemStack(g.id, 1), g.p); g.e.clearVelocity?.(); if (up) g.e.applyImpulse?.({ x: rnd(-0.05, 0.05), y: 0.32, z: rnd(-0.05, 0.05) }); } catch (x) { warnOnce("boss-spill", x); } };
+  for (const [p, id] of list) {
+    const g = { id, p: { ...p }, had: has(id) }; drop(g, true);
+    for (const t of [1, 2, 3, 4, 6, 8, 10, 12, 15, 18, 22]) later(f, t, () => { if (g.done) return; if (g.e && g.e.isValid !== false) { try { g.p = { ...(g.e.location ?? g.p) }; g.e.extinguishFire?.(); } catch {} return; } if (has(id) > g.had) { g.done = true; return; } drop(g, false); });
+  }
+}
 
 export function bossKit(S) {
   const { bodies: BODIES, joints: N, limb: LIMB, flesh: FLESH, moves: MOVES, temper: TEMPER } = S, on = S.on ?? {}, HAND = S.hand ?? 4, fights = new Map();

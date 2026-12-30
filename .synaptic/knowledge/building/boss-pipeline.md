@@ -115,3 +115,5 @@ Related: [boss fights](boss-fights.md) · [from animals to a boss](boss-checks.m
 - **Altars:** let the frame, the stone and the fire mean the same. Take the gift only when it has really left the hand.
 - **Against beasts:** `opts.foes` names whom he strikes (`prey` in boss_kit.js), players are then left alone; `opts.tags` marks every body. Beasts take `S.beasts` times the harm, or a golem under his belly wins.
 - **Looking at it:** `SUMMON=1 OUT=x.json sh tests/run_tests.sh boss_look.mjs`, then `replay.py`: star, altars, bolts and health bar are drawn.
+- **One body into the next:** the new body begins in the very pile the old one left (give it the last frame of the fall), overlaps it for some five ticks, and nothing on the ground moves by itself: whatever takes it must be seen. Let the preview draw both bodies.
+- **Loot under a bolt:** `spill(f, [[place, id], ...])`, in the same tick.
