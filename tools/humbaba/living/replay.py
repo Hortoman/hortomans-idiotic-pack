@@ -27,6 +27,10 @@ def body(b, m, t, coat, R, T):
 def draw1(job):
     i, f, cam, path = job; mid = V(cam[0], 0, cam[1]); tr = lambda x, y, z: V(-x / K, y / K, -z / K) - mid; ph = f["ph"]; b = NAME.get(ph, ph)
     q, w = body(b, f["act"], f["t"], 0, spin(f["yaw"]), tr(f["x"], 0, f["z"])); more = []
+    if f.get("was"):                                                          # the game melts one move into the next (MELT in tools/boss/pack_boss.py): so does this
+        act, t, u = f["was"]; _, v = body(b, act, t, 0, spin(f["yaw"]), tr(f["x"], 0, f["z"]))
+        def melt(a, z): M = a[0] * (1 - u) + z[0] * u; U, D, Vt = np.linalg.svd(M); return U @ Vt * np.linalg.norm(z[0]) / math.sqrt(3), a[1] * (1 - u) + z[1] * u
+        w = {k: melt(v[k], z) if k in v and np.linalg.det(z[0]) > .5 and np.linalg.det(v[k][0]) > .5 else z for k, z in w.items()}
     a = math.degrees(math.atan2(-(f["x"] - f["px"]), f["z"] - f["pz"])); Rm = spin(a); g = i * .9 if f["mv"] else 0; pm = {}
     for n in {z.bone for z in Bm.quads}:
         r, t = np.eye(3), np.zeros(3)
@@ -42,7 +46,15 @@ def draw1(job):
     im.save(path)
 FL = moves.tiles(0)
 def main():
-    R = json.load(open(sys.argv[1])); outp = sys.argv[2]; spans = [tuple(float(q) for q in a.split("-")) for a in sys.argv[3].split(",")] if len(sys.argv) > 3 else [(0, len(R) / 20)]; O = Path("/tmp/replay_png"); O.mkdir(exist_ok=True); [p.unlink() for p in O.glob("*.png")]; J = []; bolt = 0
+    R = json.load(open(sys.argv[1])); cur = None; MELT = {"walk": 6, "run": 6, "idle": 4}
+    for x in R:
+        if not x: cur = None; continue
+        if cur and cur["ph"] == x["ph"] and cur["act"] != x["act"]: cur["was"], cur["n"] = (cur["act"], cur["t"]), 0
+        if not cur or cur["ph"] != x["ph"]: cur = dict(ph=x["ph"], act=x["act"], t=x["t"], n=99, was=None)
+        cur["act"], cur["t"] = x["act"], x["t"]; m = MELT.get(cur["was"][0], 3) if cur["was"] else 1
+        if cur["was"] and cur["n"] < m: x["was"] = (cur["was"][0], cur["was"][1] + cur["n"], (cur["n"] + 1) / (m + 1))
+        cur["n"] += 1
+     outp = sys.argv[2]; spans = [tuple(float(q) for q in a.split("-")) for a in sys.argv[3].split(",")] if len(sys.argv) > 3 else [(0, len(R) / 20)]; O = Path("/tmp/replay_png"); O.mkdir(exist_ok=True); [p.unlink() for p in O.glob("*.png")]; J = []; bolt = 0
     for a, b in spans:
         cam = None
         for i in range(int(a * 20), min(len(R), int(b * 20)), 20 // FPS_):

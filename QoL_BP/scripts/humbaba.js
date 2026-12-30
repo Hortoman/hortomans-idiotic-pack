@@ -45,8 +45,8 @@ export const MOVES = {
 };
 // his temper: how long he thinks [from, to] ticks, how far he likes to be, how fast he walks and turns, breath before he must rest, and how likely a string goes on
 export const TEMPER = {
-  1: { heft: 0.012, strings: [[1, 30], [2, 40], [3, 22], [4, 8]], lets: 0.3, think: [22, 54], ring: 7.5, aim: 5.2, turn: 4.5, breath: 7, rest: [54, 76], on: 0.55, lead: 0.55, stand: 0.45 }, 2: { heft: 0.03, strings: [[2, 28], [3, 32], [4, 24], [5, 16]], lets: 0.12, think: [8, 30], ring: 8.5, aim: 5.2, mix: { p: 0.3, light: true }, turn: 7, breath: 9, rest: [44, 62], on: 0.72, lead: 0.75, stand: 0.15 },
-  3: { heft: 0.01, think: [16, 44], ring: 9, aim: 7.4, turn: 5.5, breath: 7, rest: [50, 72], on: 0.6, lead: 0.7, stand: 0.4 }, 4: { heft: 0.02, strings: [[2, 24], [3, 34], [4, 26], [5, 16]], lets: 0.18, think: [6, 26], ring: 6.5, aim: 6, mix: { p: 0.3 }, turn: 8, breath: 10, rest: [40, 58], on: 0.8, lead: 0.95, stand: 0.35 },
+  1: { heft: 0.012, prowl: 0.2, strings: [[1, 30], [2, 40], [3, 22], [4, 8]], lets: 0.3, think: [22, 54], ring: 7.5, aim: 5.2, turn: 4.5, breath: 7, rest: [54, 76], on: 0.55, lead: 0.55, stand: 0.45 }, 2: { heft: 0.03, prowl: 0.4, strings: [[2, 28], [3, 32], [4, 24], [5, 16]], lets: 0.12, think: [8, 30], ring: 8.5, aim: 5.2, mix: { p: 0.3, light: true }, turn: 7, breath: 9, rest: [44, 62], on: 0.72, lead: 0.75, stand: 0.15 },
+  3: { heft: 0.01, think: [16, 44], ring: 9, aim: 7.4, turn: 5.5, breath: 7, rest: [50, 72], on: 0.6, lead: 0.7, stand: 0.4 }, 4: { heft: 0.02, prowl: 0.45, strings: [[2, 24], [3, 34], [4, 26], [5, 16]], lets: 0.18, think: [6, 26], ring: 6.5, aim: 6, mix: { p: 0.3 }, turn: 8, breath: 10, rest: [40, 58], on: 0.8, lead: 0.95, stand: 0.35 },
 };
 for (const n of "1234") TEMPER[n].pace = (BODIES[n].acts.walk.pace ?? 2) / 20;          // exactly as fast as his feet: then they do not slide
 export const SONG = { 1: "music.qol.raining_blood", 2: "music.qol.blood_and_thunder", 3: "music.qol.repulsive", 4: "music.qol.through_silver" };
