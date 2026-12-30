@@ -265,7 +265,7 @@ const run = async (fn, ...answers) => {
 
   s = await run(open, pick("Zoo QR Code"), pick("Screenshot Card"), pick("QR Code"), pick("Back"));
   const read = scan(s[1].body).text;
-  ok(s[1].title === "§q§x§rZoo Diagnostic QR" && read === ZD.zooQrPayload() && read.includes("ok=FAIL st=tile-load") && read.includes("e1=tile:Too_many_ticking_areas"), `zoo QR reads back (${read})`);
+  ok(s[1].title === "§q§x§rZoo Diagnostic QR" && read === ZD.zooQrPayload() && read.includes("ok=FAIL st=tile-load") && read.includes("e1=tile:Too_many_ticking_areas"), `zoo QR reads back (${read.length} bytes)`);
   ok(s[2].title === "Zoo Card (Screenshot)" && s[2].body.includes("Too many ticking areas") && s[4].title === "Zoo Diagnostics", "zoo card opens from the QR and Back returns to the menu");
 
   const warn = console.warn; let logged = "";
