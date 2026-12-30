@@ -39,6 +39,9 @@ def one(job):
     return name, len(files), len(tex), faces, pics, worst, sorted(set(bad))
 if __name__ == "__main__":
     ref = sys.argv[1] if len(sys.argv) > 1 else "HEAD"; moved = set(subprocess.run(["git", "diff", "--name-only", ref, "--", "QoL_RP"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()); jobs = [(ref, t, [p for p, _ in g]) for t, g in trim_sheets.groups() if any(p.relative_to(ROOT).as_posix() in moved for p, _ in g)]
+    had = set(subprocess.run(["git", "ls-tree", "-r", "--name-only", ref, "--", "QoL_RP"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")); known = lambda j: all(p.relative_to(ROOT).as_posix() in had for p in [*j[2], *(RP / f"{t}.png" for t in j[1])])
+    for j in jobs: known(j) or print("not in that commit, nothing to compare:", j[2][0].stem)
+    jobs = [j for j in jobs if known(j)]
     with ProcessPoolExecutor(lean.WORK) as pool: R = sorted(pool.map(one, jobs))
     for n, f, c, k, p, w, bad in R: print(f"{'FAIL' if bad or w else 'same'} {n}: {f} bodies, {c} coats, {k} faces read, {p} pictures, {w} pixels differ", *bad)
     fail = sum(bool(r[5] or r[6]) for r in R); print(f"{len(R)} animals, {sum(r[3] for r in R)} faces, {sum(r[4] for r in R)} pictures: " + (f"FAIL {fail}" if fail else "all the same")); sys.exit(bool(fail))
