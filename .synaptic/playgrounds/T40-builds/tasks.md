@@ -8,7 +8,7 @@ His order (2026-12-30): check all generated structures (museum, zoo island, mart
 - [x] T40.4 Babel built and released, 2.72.0 (`tests/babel_test.mjs`, proofs in `babel_tower.py`)
 - [ ] T40.4b The whole tower from world generation: test on the official server, [how](../../knowledge/game/babel.md)
 - [x] T40.5 Babel's town, 2.73.0 (`tests/babel_test.mjs`): ruined, follows the land, lanes, clustered houses, dry canals and fields, thinning out (his answer)
-- [x] T40.6 The martian temple, 2.74.0 (proofs in `mars_tomb.py`, `tests/mars_test.mjs`): [mars](../../knowledge/game/mars.md)
+- [x] T40.6 The martian temple, 2.75.0 (proofs in `mars_tomb.py`, `tests/mars_test.mjs`): [mars](../../knowledge/game/mars.md)
 - [ ] T40.7 Then Mars houses, anthill, zoo island, museum: look, ask, build, one at a time
 
 ## Technique (sources read 2026-12-30)

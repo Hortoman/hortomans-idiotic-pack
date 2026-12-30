@@ -23,7 +23,7 @@ tags: [game, mars]
 
 - **Fauna:** none. The Harpooner and Sailrunner of 2.45.0 were removed in 2.47.0: "they were a failure" (his words, 2026-12-28).
 
-## The temple of the black pharaoh (2.74.0, T40; before: the Tomb of the Iron Pharaoh)
+## The temple of the black pharaoh (2.75.0, T40; before: the Tomb of the Iron Pharaoh)
 
 **His answers (2026-12-30):** the black pharaoh built it for Nyarlathotep, the aliens moved in later; carved out of the living cliff; a descent with tricks, one real way down; "improve temple" for the boss room (my reading: a vast hall at the bottom); "Fix the outer staircase too as its too ugly" (I took it as the stairs beside the front: now a gorge).
 
