@@ -8,7 +8,7 @@ tags: [building, mobs, performance, looks]
 
 # More detail for less
 
-Two trials and four proofs, **counted on the files, not seen in the game**. What a face, a box, a bone, a hole or a big sheet costs on a phone is not known: the button *What Costs* of the performance hall asks exactly that ([measuring](performance.md)). Until it is answered, treat the savings as counts, not frames.
+Two trials and four proofs, **counted on the files, not seen in the game**. What a face, a box, a bone, a hole or a big sheet costs on a phone is not known: the *Automatic Test* of the performance hall asks exactly that ([measuring](performance.md)). Until it is answered, treat the savings as counts, not frames.
 
 | Animal | Faces | Bones | Sheets, MB | Outline off, mean / worst |
 |---|---|---|---|---|

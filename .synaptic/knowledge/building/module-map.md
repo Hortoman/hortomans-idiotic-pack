@@ -110,6 +110,8 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | wheel.js | reusable contextual radial wheel (`§q§w`), six slots around and up to three in the centre for Quick HUD Wheel and tamed animal / mount command wheels (`Stay`/`Follow`, `Call Here`, `Ability`, `Pin Map`, `Guide`); a slot that returns `"stay"` keeps the wheel open |
 | zoo.js | the zoo dimension: Hub-first `64x64` tiling, sequential streaming, hover/preload, chests, exhibits (animals only near a player: `tend`), probe |
 | zoo_diag.js | structured JSON diagnostics for zoo load/build/probe runs, summary view, copyable JSON modal & chat dump |
+| zoo_mural.js | the map on the hub's wall with its table: hangs both, asks where to. Picture, model and entity are made by `tools/zoo_mural.py` |
+| zoo_guide.js | where things are in the zoo, in words: `placeName` for the line under the minimap, `guide` (everything one can be led to) and the goal that map.js shows |
 | zoo_land.js | the zoo's layout as a list of block fills: island, two-floor museum, grounds. After changing it, redraw the map on the features page: `python3 tools/zoo_map.py`, and look at it with `python3 tools/zoo_view.py OUTDIR` (`tools/zoo_common.py` reads the plan and block colours for both) |
 | ../../tools/voxel_view.py | camera with sun and shadow for big builds; used by `tools/babel_view.py` (Babel), `tools/town_view.py` and `tools/tomb_view.py` (Mars). `tools/check_blocks.py` tells whether the game knows every block we name (`tools/blocks.json`, Mojang's list) |
 | zoo_island.js | the land of the zoo's island, tile by tile: hills, lake, road, avenues, plots, gates (note: zoo-island). Look: `tools/zoo_island_view.py` |
@@ -123,7 +125,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | radio_data.js | the songs of the two stations (empty until they arrive) |
 | zoo_pick.js | the pictured pick list of the race and arena posts |
 | zoo_catalog.js | museum: who shares an exhibit and each one's biome (hall, family and order are in tools/roster.json) |
-| zoo_lab.js | the zoo's performance hall: post menu, the test that runs by itself (`stepsOf`), the board of rows `qol:lab_board` (made by `make_zoo_lab.py`), "What Costs" and its bodies (made by `make_cost_bodies.py`), results and their QR; place and size: `LAB` in zoo_land.js. See [measuring performance](performance.md) |
+| zoo_lab.js | the zoo's performance hall: post menu, the test that runs by itself (`stepsOf`), the board of rows `qol:lab_board` (made by `make_zoo_lab.py`), the Automatic Test and its bodies (made by `make_cost_bodies.py`), results and their QR; place and size: `LAB` in zoo_land.js. See [measuring performance](performance.md) |
 | zoo_race.js | the zoo race track: race post menu, animals moved along their lanes by script, your own lap time (lap line and track box: `TRACK` in zoo_land.js) |
 | rush.js | land is made in bursts while everybody stands still and has agreed; the order in which land is made (`rank`) |
 | zoo_mars.js | alien towns on the zoo's Mars: their houses, stores and settlers |
