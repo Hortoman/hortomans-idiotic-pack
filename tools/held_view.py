@@ -22,4 +22,6 @@ if __name__ == "__main__":
     I, C, G = dict(metal="iron", shot="lime"), dict(metal="copper", shot="blue"), dict(metal="gold", shot="red"); a, b = (1, .35, .55), (-1, .4, .9)
     sheet([[("Handgun", held.handgun(), I, a), ("Shotgun", held.shotgun(), C, a)], [("Assault rifle", held.rifle(), C, a), ("Assault rifle", held.rifle(), G, b)], [("Is this a postal reference?", held.shotgun(True), G, a), ("Is this still a postal reference?", held.rifle(True), I, b)]], R + "/images/guns.png")
     sheet([[("Gilgamesh's Chainsword", held.sword(), {}, (1, .9, .1)), ("while it is away: the chain", held.chain(), {}, a)]], R + "/images/chainsword_held.png")
+    top, low = (.35, 1, -.12), (1, .5, .5)
+    sheet([[(n, held.sword(stage=k), {}, top), ("", held.sword(stage=k), {}, low)] for k, n in ((1, "1: the eye is shut"), (2, "2: it opens, the blade cracks"), (3, "3: falling apart"), (4, "Humbaba's Cursed Chainsword"))], R + "/images/chainsword_eye.png")
     import make_icons; print(make_icons.main(R + "/images/item_icons.png"), "icons")

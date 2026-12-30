@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.87.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.88.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -273,6 +273,24 @@ Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it 
 Since 2.87.0 it is a model in the hand (untested); while the sword is away you hold only its chain.
 
 ![sword and chain](images/chainsword_held.png) ![three looks](images/chainsword_round1.png)
+
+*Drawings of the models, not screenshots.*
+
+### Eye of Humbaba and the cursed chainsword (2.88.0, untested)
+**Chainsword + Eye of Humbaba**, in the crafting table. The same sword, 10 damage and a 24-block chain, now with an eye in its hilt and a durability bar as long as netherite's: one for every blow or throw that lands.
+
+| Landed blows | What you see |
+|---|---|
+| 0 | whole; the eye is shut |
+| 677 | the eye opens, violet shows through cracks |
+| 1354 | the blade is in splinters round a core of light |
+| 2031 | any other sword would be gone. This one becomes **Humbaba's Cursed Chainsword**, for good |
+
+**Humbaba's Cursed Chainsword:** 15 damage swung or thrown, a 48-block chain, flies, returns and pulls you twice as fast, never breaks. It is the sword he holds in his last body. The violet shines in the dark. Digging with the sword wears it too.
+
+The eye will drop from Humbaba; his fight is not in the pack yet, so until then: Cheats > Give Mod Items. "Chainsword with the eye" there gives every stage, the third one ten blows from the end.
+
+![the four stages](images/chainsword_eye.png)
 
 *Drawings of the models, not screenshots.*
 

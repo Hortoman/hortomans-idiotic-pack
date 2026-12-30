@@ -1,0 +1,23 @@
+{
+  "format_version": "1.12",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "qol:chainsword_eyed_c"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "qol:gilgamesh_chainsword"
+      },
+      {
+        "item": "qol:humbaba_eye"
+      }
+    ],
+    "result": {
+      "item": "qol:chainsword_eyed"
+    },
+    "priority": 0
+  }
+}

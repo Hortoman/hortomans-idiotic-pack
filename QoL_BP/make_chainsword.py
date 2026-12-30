@@ -96,17 +96,34 @@ def main():
        "animations": {"point": "animation.qol_chainsword.point"}, "scripts": {"animate": ["point"]}, "render_controllers": ["controller.render.default"]}}})
     wj(RP + "/animations/qol_chainsword.animation.json", {"format_version": "1.8.0", "animations": {"animation.qol_chainsword.point": {"loop": True, "bones": {"body": {"rotation": ["-query.target_x_rotation", "-query.target_y_rotation", 0.0]}}}}})
     # 2.87.0: painted boxes (design/held.py). One sword for the throw and, smaller, for the hand; when it is thrown it goes with its handle, and the hand keeps only the chain (his word, 2026-12-30)
-    full, rest = held.sword(), held.chain(); cubes, W, Hh = full.cubes(); c2, W2, H2 = rest.cubes(); full.image().save(RP + "/textures/entity/qol_chainsword.png"); rest.image().save(RP + "/textures/attachable/qol_chainsword_out.png")
+    # 2.88.0: five of them (T47): Gilgamesh's; with Humbaba's eye, whole, cracked and falling apart; Humbaba's own, all light. The violet shines in the dark (entity_emissive_alpha)
     desc = lambda n, w, h: {"identifier": "geometry." + n, "texture_width": w, "texture_height": h, "visible_bounds_width": 4, "visible_bounds_height": 3, "visible_bounds_offset": [0, 0.5, 0]}
-    wj(RP + "/models/entity/qol_chainsword.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": desc("qol_chainsword", W, Hh), "bones": [{"name": "body", "pivot": [0, 4, 0], "cubes": cubes}]}]})
+    first, third = "context.is_first_person == 1.0", "context.is_first_person == 0.0"; P = list(held.REST); bind = {"name": "gun", "pivot": [0, 0, 0], "binding": "q.item_slot_to_bone_name(context.item_slot)"}
     # in the hand: `gun` is held exactly like the laser guns, which he saw and approved; `tilt` raises the blade from there; `blade` turns its edge down
-    P = list(held.REST)
-    for n, cu, w, h in (("qol_chainsword_held", cubes, W, Hh), ("qol_chainsword_out_held", c2, W2, H2)): wj(f"{RP}/models/entity/{n}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [{"description": desc(n, w, h),
-        "bones": [{"name": "gun", "pivot": [0, 0, 0], "binding": "q.item_slot_to_bone_name(context.item_slot)"}, {"name": "tilt", "parent": "gun", "pivot": P}, {"name": "blade", "parent": "tilt", "pivot": P, **({"rotation": [0, 0, 90]} if n.endswith("sword_held") else {}), "cubes": held.in_hand(cu)}]}]})
+    def in_hand(item, n, sheet, pic, raised, material="entity_alphatest"):
+        cu, w, h = sheet.cubes(); wj(f"{RP}/models/entity/{n}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [{"description": desc(n, w, h), "bones": [bind, {"name": "tilt", "parent": "gun", "pivot": P}, {"name": "blade", "parent": "tilt", "pivot": P, **({"rotation": [0, 0, 90]} if raised else {}), "cubes": held.in_hand(cu)}]}]})
+        wj(f"{RP}/attachables/qol_{item}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {"identifier": "qol:" + item, "materials": {"default": material}, "textures": {"default": pic}, "geometry": {"default": "geometry." + n},
+            "animations": {"first": "animation.qol_laser_gun.first", "third": "animation.qol_laser_gun.third", **({"lift_first": "animation.qol_held_sword.first", "lift_third": "animation.qol_held_sword.third"} if raised else {})},
+            "scripts": {"animate": [{"first": first}, {"third": third}] + ([{"lift_first": first}, {"lift_third": third}] if raised else [])}, "render_controllers": ["controller.render.qol_laser_gun"]}}})
     wj(RP + "/animations/qol_held_sword.animation.json", {"format_version": "1.8.0", "animations": {"animation.qol_held_sword.first": {"loop": True, "bones": {"tilt": {"rotation": [-52, -12, 0], "scale": 0.8}}}, "animation.qol_held_sword.third": {"loop": True, "bones": {"tilt": {"rotation": [-38, 0, 0]}}}}})
-    for item, g, t in (("gilgamesh_chainsword", "qol_chainsword_held", "textures/entity/qol_chainsword"), ("chainsword_out", "qol_chainsword_out_held", "textures/attachable/qol_chainsword_out")): wj(f"{RP}/attachables/qol_{item}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {"identifier": "qol:" + item,
-        "materials": {"default": "entity_alphatest"}, "textures": {"default": t}, "geometry": {"default": "geometry." + g}, "animations": {"first": "animation.qol_laser_gun.first", "third": "animation.qol_laser_gun.third", **({"lift_first": "animation.qol_held_sword.first", "lift_third": "animation.qol_held_sword.third"} if item[0] == "g" else {})},
-        "scripts": {"animate": [{"first": "context.is_first_person == 1.0"}, {"third": "context.is_first_person == 0.0"}] + ([{"lift_first": "context.is_first_person == 1.0"}, {"lift_third": "context.is_first_person == 0.0"}] if item[0] == "g" else [])}, "render_controllers": ["controller.render.qol_laser_gun"]}}})
+    geos = []
+    for stage, (item, tail) in enumerate((("gilgamesh_chainsword", ""), ("chainsword_eyed", "_eyed"), ("chainsword_glimmer", "_glimmer"), ("chainsword_breaking", "_breaking"), ("chainsword_awake", "_awake"))):
+        sh = held.sword(stage=stage); cu, w, h = sh.cubes(); pic = "textures/entity/qol_chainsword" + tail; sh.image().save(f"{RP}/{pic}.png"); geos.append({"description": desc("qol_chainsword" + tail, w, h), "bones": [{"name": "body", "pivot": [0, 4, 0], "cubes": cu}]})
+        in_hand(item, f"qol_chainsword{tail}_held", sh, pic, True, "entity_emissive_alpha" if stage else "entity_alphatest")
+    wj(RP + "/models/entity/qol_chainsword.geo.json", {"format_version": "1.12.0", "minecraft:geometry": geos})
+    sh = held.chain(); sh.image().save(RP + "/textures/attachable/qol_chainsword_out.png"); in_hand("chainsword_out", "qol_chainsword_out_held", sh, "textures/attachable/qol_chainsword_out", False)
+    # the thrown one shows which sword it is
+    names = ["plain", "eyed", "glimmer", "breaking", "awake"]; tails = [""] + ["_" + n for n in names[1:]]; pick = lambda a: f"Array.{a}[q.property('qol:blade')]"
+    p = H + "/entities/chainsword_thrown.json"; e = json.load(open(p)); e["minecraft:entity"]["description"]["properties"] = {"qol:blade": {"type": "int", "range": [0, 4], "default": 0, "client_sync": True}}; wj(p, e)
+    p = RP + "/entity/chainsword_thrown.entity.json"; e = json.load(open(p)); d = e["minecraft:client_entity"]["description"]; d["materials"] = {"default": "entity_alphatest", "lit": "entity_emissive_alpha"}; d["textures"] = {("default" if not t else n): "textures/entity/qol_chainsword" + t for n, t in zip(names, tails)}
+    d["geometry"] = {("default" if not t else n): "geometry.qol_chainsword" + t for n, t in zip(names, tails)}; d["render_controllers"] = ["controller.render.qol_chainsword"]; wj(p, e); keys = ["default"] + names[1:]
+    wj(RP + "/render_controllers/qol_chainsword.json", {"format_version": "1.10.0", "render_controllers": {"controller.render.qol_chainsword": {"arrays": {"geometries": {"Array.geos": ["Geometry." + k for k in keys]}, "textures": {"Array.skins": ["Texture." + k for k in keys]}, "materials": {"Array.mats": ["Material.default"] + ["Material.lit"] * 4}},
+        "geometry": pick("geos"), "materials": [{"*": pick("mats")}], "textures": [pick("skins")]}}})
+    # the items: Humbaba's eye, and the sword it goes into. 2031 blows, as netherite; the bar has a little more, so that the game never breaks it before scripts/chainsword.js turns it
+    def item(i, comps, cat="equipment"): wj(f"{H}/items/{i}.json", {"format_version": "1.21.60", "minecraft:item": {"description": {"identifier": "qol:" + i, "menu_category": {"category": cat}}, "components": {"minecraft:icon": {"textures": {"default": "qol_" + i}}, "minecraft:max_stack_size": 1, **comps}}})
+    item("humbaba_eye", {}, "items"); worn = {"minecraft:hand_equipped": True, "minecraft:damage": 10, "minecraft:durability": {"max_durability": 2060}}
+    item("chainsword_eyed", worn); item("chainsword_glimmer", worn, "none"); item("chainsword_breaking", worn, "none"); item("chainsword_awake", {"minecraft:hand_equipped": True, "minecraft:damage": 15}, "none")
+    for x, fv, extra in (("", "1.21.60", {"unlock": {"context": "AlwaysUnlocked"}}), ("_b", "1.20.10", {"unlock": {"context": "AlwaysUnlocked"}}), ("_c", "1.12", {"priority": 0})): wj(f"{H}/recipes/chainsword_eyed{x}.json", {"format_version": fv, "minecraft:recipe_shapeless": {"description": {"identifier": f"qol:chainsword_eyed{x}"}, "tags": ["crafting_table"], "ingredients": [{"item": "qol:gilgamesh_chainsword"}, {"item": "qol:humbaba_eye"}], "result": {"item": "qol:chainsword_eyed"}, **extra}})
     link = Image.new("RGBA", (8, 8), (0, 0, 0, 0)); d = ImageDraw.Draw(link); d.ellipse([1, 1, 6, 6], outline=(150, 152, 162, 255), width=2); os.makedirs(RP + "/textures/particle", exist_ok=True); link.save(RP + "/textures/particle/qol_chain.png")
     wj(RP + "/particles/qol_chain_link.json", {"format_version": "1.10.0", "particle_effect": {"description": {"identifier": "qol:chain_link",
        "basic_render_parameters": {"material": "particles_alpha", "texture": "textures/particle/qol_chain"}},
@@ -114,11 +131,14 @@ def main():
                       "minecraft:particle_lifetime_expression": {"max_lifetime": 0.12},
                       "minecraft:particle_appearance_billboard": {"size": [0.14, 0.14], "facing_camera_mode": "lookat_xyz", "uv": {"texture_width": 8, "texture_height": 8, "uv": [0, 0], "uv_size": [8, 8]}}}}})
     p = RP + "/textures/item_texture.json"; it = json.load(open(p))
-    for k in ("qol_chainsword", "qol_chainsword_out", "qol_broken_hilt"): it["texture_data"][k] = {"textures": "textures/items/" + k}
+    it["texture_data"].update({"qol_chainsword": {"textures": "textures/items/qol_chainsword"}, **{"qol_" + k: {"textures": "textures/items/qol_" + k} for k in ("chainsword_out", "broken_hilt", "humbaba_eye", "chainsword_eyed", "chainsword_glimmer", "chainsword_breaking", "chainsword_awake")}})
     wj(p, it)
-    names = {"item.qol:gilgamesh_chainsword": "Gilgamesh's Chainsword", "item.qol:chainsword_out": "Gilgamesh's Chain", "item.qol:broken_hilt": "Broken Hilt", "entity.qol:chainsword_thrown.name": "Gilgamesh's Blade"}
-    p = RP + "/texts/en_US.lang"; L = [l for l in open(p).read().split("\n") if l.split("=")[0] not in names]
-    i = max(j for j, l in enumerate(L) if l.startswith("item.")); L[i + 1:i + 1] = [f"{k}={v}" for k, v in names.items()]; open(p, "w").write("\n".join(L))
+    names = {"item.qol:gilgamesh_chainsword": "Gilgamesh's Chainsword", "item.qol:chainsword_out": "Gilgamesh's Chain", "item.qol:broken_hilt": "Broken Hilt", "entity.qol:chainsword_thrown.name": "Gilgamesh's Blade", "item.qol:humbaba_eye": "Eye of Humbaba", **{f"item.qol:chainsword_{k}": "Gilgamesh's Chainsword" for k in ("eyed", "glimmer", "breaking")}, "item.qol:chainsword_awake": "Humbaba's Cursed Chainsword"}
+    p = RP + "/texts/en_US.lang"; L = open(p).read().rstrip("\n").split("\n"); had = {l.split("=")[0]: j for j, l in enumerate(L)}
+    for k, v in names.items():
+        if k in had: L[had[k]] = f"{k}={v}"
+        else: L.append(f"{k}={v}")
+    open(p, "w").write("\n".join(L) + "\n")
     img = os.path.join(os.path.dirname(H), "images")
     if os.path.isdir(img): sheet(os.path.join(img, "chainsword_round1.png"))
     print("chainsword made, look", LOOK)
