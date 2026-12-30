@@ -2,9 +2,19 @@
 import json, os, subprocess
 BP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "QoL_BP")
 
+def lands(R, step):
+    """What the script itself makes of the lands round the island, every `step` blocks up to R: Mars (height, top block), the Nether's cut and scree."""
+    probe = os.path.join(BP, "tests", "zz_zoo_lands.mjs")
+    open(probe, "w").write('const G = await import("./scripts/marsgeo.js"), T = await import("./scripts/zoo_terrain.js"), I = await import("./scripts/zoo_island.js"); const R = %d, S = %d, mars = [], nether = [];'
+      'for (let z = -R; z < 0; z += S) for (let x = 0; x < R; x += S) { const h = I.marsAt(x, z), s = Math.max(Math.abs(I.marsAt(x + 1, z) - h), Math.abs(I.marsAt(x, z + 1) - h)), mx = (((I.MARS_AT.x + x) %% G.W) + G.W) %% G.W + 0.5, g = G.ground(mx, I.MARS_AT.z + z + 0.5, s); mars.push([h, g.surf || G.strata(g.rock, mx, h - I.MARS_DY, I.MARS_AT.z + z + 0.5)]); }'
+      'for (let z = 0; z < R; z += S) for (let x = -R; x < 0; x += S) { const a = T.apron(x, z); nether.push([Math.max(T.netherTop(x, z), a ? a.h : -99), a && a.h >= T.netherTop(x, z) ? (a.way ? 2 : 1) : 0]); } console.log("@@" + JSON.stringify({ mars, nether }));\n' % (R, step))
+    try: out = subprocess.run(["sh", "tests/run_tests.sh", "zz_zoo_lands.mjs"], cwd=BP, capture_output=True, text=True, check=True).stdout
+    finally: os.remove(probe)
+    return json.loads(next(l for l in out.splitlines() if l.startswith("@@"))[2:])
+
 def dump():
     probe = os.path.join(BP, "tests", "zz_zoo_dump.mjs")
-    open(probe, "w").write('const Z = await import("./scripts/zoo.js"), L = await import("./scripts/zoo_land.js"); const p = Z.plan(); console.log("@@" + JSON.stringify({ p, ops: Z.design(p), land: L.land(p) }));\n')
+    open(probe, "w").write('const Z = await import("./scripts/zoo.js"), L = await import("./scripts/zoo_land.js"), I = await import("./scripts/zoo_island.js"); const p = Z.plan(); console.log("@@" + JSON.stringify({ p, ops: Z.design(p), land: L.land(p), plots: I.PLOTS, gates: I.GATES }));\n')
     try: out = subprocess.run(["sh", "tests/run_tests.sh", "zz_zoo_dump.mjs"], cwd=BP, capture_output=True, text=True, check=True).stdout
     finally: os.remove(probe)
     return json.loads(next(l for l in out.splitlines() if l.startswith("@@"))[2:])
@@ -27,6 +37,9 @@ def color(t):
         if key in t: return c
     return (150, 140, 130)
 
+COLORS.update({"mossy_stone_bricks": (110, 122, 92), "cracked_stone_bricks": (112, 110, 110), "chiseled_stone_bricks": (132, 131, 132), "polished_deepslate": (76, 76, 80), "deepslate": (74, 74, 80), "deepslate_brick_stairs": (68, 68, 74), "deepslate_brick_slab": (68, 68, 74), "stone_brick_stairs": (122, 122, 122), "stone_brick_slab": (122, 122, 122), "stone_brick_wall": (122, 122, 122), "mossy_stone_brick_stairs": (110, 122, 92), "waxed_oxidized_cut_copper": (82, 162, 134), "waxed_weathered_copper": (108, 153, 110), "waxed_oxidized_copper_grate": (82, 162, 134), "lightning_rod": (196, 112, 88), "moss_carpet": (89, 109, 45), "hanging_roots": (150, 110, 84), "barrel": (134, 100, 58), "web": (220, 224, 228), "granite": (149, 103, 86), "diorite": (188, 188, 189), "bedrock": (60, 60, 60), "polished_andesite": (142, 144, 142), "cobblestone_slab": (112, 112, 112), "spruce_slab": (105, 78, 46)})
+COLORS.update({"andesite": (136, 136, 137), "snow": (244, 248, 250), "clay": (160, 166, 179), "crimson_nylium": (138, 30, 30), "blackstone": (46, 40, 46), "soul_soil": (76, 58, 46), "end_stone": (220, 222, 158), "obsidian": (24, 16, 36), "purpur_block": (170, 126, 170), "purpur_pillar": (174, 130, 174), "end_bricks": (218, 224, 162), "cherry_leaves": (232, 170, 200), "cherry_log": (56, 34, 44), "birch_leaves": (110, 146, 72), "spruce_leaves": (52, 86, 56), "oak_leaves": (66, 116, 40), "birch_log": (214, 210, 200), "nether_wart_block": (116, 8, 10), "warped_wart_block": (24, 122, 124), "crimson_stem": (100, 30, 60), "warped_stem": (50, 100, 100), "mossy_cobblestone": (100, 116, 84), "polished_blackstone_bricks": (50, 44, 52), "chiseled_red_sandstone": (180, 96, 34),
+  "short_grass": (110, 160, 70), "fern": (92, 142, 62), "poppy": (200, 40, 30), "dandelion": (240, 210, 40), "azure_bluet": (220, 226, 216), "cornflower": (70, 100, 200), "oxeye_daisy": (230, 230, 220), "waterlily": (50, 120, 40), "spruce_fence": (105, 78, 46), "end_rod": (240, 230, 220), "crimson_roots": (150, 20, 40), "crimson_fungus": (190, 40, 30), "cobblestone_wall": (112, 112, 112), "spruce_log": (62, 42, 24)})
 COLORS.update({"deepslate_tiles": (54, 54, 60), "deepslate_tile_stairs": (54, 54, 60), "deepslate_tile_slab": (54, 54, 60), "deepslate_tile_wall": (62, 62, 68), "smooth_sandstone": (218, 204, 160), "smooth_sandstone_stairs": (218, 204, 160),
   "tuff_bricks": (100, 102, 94), "polished_andesite": (142, 144, 142), "dark_oak_planks": (72, 48, 28), "dark_oak_stairs": (72, 48, 28), "iron_bars": (60, 62, 66), "iron_chain": (50, 54, 66), "lantern": (255, 200, 90), "bone_block": (232, 226, 200),
   "yellow_stained_glass": (235, 205, 50), "orange_stained_glass": (225, 130, 35), "blue_stained_glass": (55, 75, 180), "light_blue_stained_glass": (90, 165, 220), "wall_sign": (130, 98, 58), "stone_button": (100, 100, 100),

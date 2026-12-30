@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.81.1. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.83.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -184,7 +184,7 @@ Tamed: glasses, Kippa, blood. They follow you.
 
 #### Ants (Beta, menu only)
 * Worker (8 health, bites 1, carries larvae), soldier (20 health, bites 3), queen (150 health, strolls around her chamber, lays eggs, fights back), larva (4 health, drops itself). Ants attack within 24 blocks unless you ate **pheromone** (5 real minutes). Hurting a larva angers every ant within 15 blocks.
-* **Anthills** (2.35.0, untested in game): about 6 of every 10 areas of 320 x 320 blocks has a field of leafcutter craters on grass, dirt or sand (about 19 blocks across, a trail leading off), with a stair going down under the middle dome. The nest (larva rooms above, the queen at y 0) digs and fills itself once the ground around it is loaded. Nothing is dug through buildings: that mound stays empty. World & Cheats > Zoo & Worlds > Anthills: Raise an anthill here, or Nearest anthill?
+* **Anthills** (rebuilt in 2.82.0, untested): about 6 of every 10 areas of 320 x 320 blocks have one. Outside it depends on the land: a field of craters about 30 wide on grass, a clay tower 10 to 14 high in deserts, savannas and badlands, a needle heap 7 high in woods. A trail leads to a real tree, which the colony strips leaf by leaf (24 at most) to feed its gardens; with few ants left the leaves grow back. Below, a colony with three ways in: winding tunnels to fungus gardens, larva rooms, a store with stolen things in a chest, a rubbish room and the queen at y 0. The nest digs and fills itself once the ground around it is loaded. Nothing is dug through buildings: that mound stays empty. World & Cheats > Zoo & Worlds > Anthills: Raise an anthill here, or Nearest anthill?
 * **My ANTagonist** (2.35.0): an ant raid, a random daytime event with no anthill. 20 ants come from 20-30 blocks away (at most 10 alive, 8 minute limit). The last one drops pheromone.
 
 #### Worker, soldier and queen (2.24.0, queen broken in the owner's test, 2026-12-27)
@@ -362,17 +362,43 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 * Jump Boost II. Home: a Martian Beacon (see crafting), or the same Mars page > Come home.
 
 ### The zoo (2.57.0, untested)
-**Play > Go to Zoo**, or **World & Cheats > Zoo & Worlds** (or `/qol:zoo`, `/qol:diag` for full pack diagnostics), Minecraft 26.50 or newer. A dimension of its own: a floating island loaded Hub-first with sequential `64x64` streaming and copyable JSON diagnostics. You arrive in the exact centre, under a stained-glass skylight, with supply chests (refilled every visit) and utility blocks. The museum leaves it in four wings, all **65** animals behind glass in every size (young, teenage, grown), water animals in tanks, including the look previews of Therizinosaurus (four grown ones), Baryonyx (the concept, a tenth under life size since 2.81.1, and the fossil at life size), Megafauna, beetles and termites (tap: next move, crouch + tap: next colour). In the four corners: cliffs, a forest with a trail, a large pond, a race track with hay hurdles, platforms and a tower, and water running off the edges into the void. Animals are shown at their size and named; a missing one comes back when you return. "Leave the zoo" puts you where you stood. When the pack gains content the zoo rebuilds on the next visit. Random events never start there; triggered ones run outside. Babel and anthills still need the overworld.
+**Play > Go to Zoo**, or **World & Cheats > Zoo & Worlds** (or `/qol:zoo`, `/qol:diag` for full pack diagnostics), Minecraft 26.50 or newer. A dimension of its own: a floating island loaded Hub-first with sequential `64x64` streaming and copyable JSON diagnostics. You arrive in the exact centre, under a stained-glass skylight, with supply chests (refilled every visit) and utility blocks. The museum leaves it in four wings, all **65** animals behind glass in every size (young, teenage, grown), water animals in tanks, including the look previews of Therizinosaurus (four grown ones), Baryonyx (the concept, a tenth under life size since 2.81.1, and the fossil at life size), Megafauna, beetles and termites (tap: next move, crouch + tap: next colour). In the four corners: cliffs, woods with a trail, a lake, a race track with hay hurdles, platforms and a tower. Animals are shown at their size and named; a missing one comes back when you return. "Leave the zoo" puts you where you stood. When the pack gains content the zoo rebuilds on the next visit. Random events never start there; triggered ones run outside. Babel and anthills still need the overworld.
 
 **Humbaba to look at (2.81.0, untested).** Seven bodies in the large hall, and in Cheats > Spawn Mobs: hung skeleton, starved (ten clips), flayed (ten), held by the shadow, whole, dying, erased. About 6 blocks tall, the post 13: outdoors there is more room. Tap: next move. Crouch and tap the erased one: next of eight stages. 40 health, no attack: only the looks and moves of the boss, not the fight.
 
 ![the fossil Baryonyx of the zoo, moments of its moves](tools/baryonyx/fossil/pictures/moves.png)
 
-![the whole zoo from above, one plan per floor, drawn from the build plan of 2.70.0, not an in-game screenshot](images/zoo_map.png)
+**The island (2.82.0, untested).** 448 blocks across instead of 256, with real land: hills, a snowy mountain behind the cliffs, a deep lake with a jetty, woods, two streams. A road runs all the way round and through the mountain; an avenue leads from the far door of each wing to the edge. Towards the edge the ground turns into the land that begins there (Overworld, Mars, Nether, End), each with its gate. Eight level plots wait for future amenities. Everything that was there before is where it was.
 
-**The museum (2.69.0, untested).** A Victorian hall of stone, iron and glass with **two floors**. Four wings leave the hub: **east** kings and claws, **north** the sea, **south** crawlers, **west** giants and small wings. Large animals live downstairs in tall rooms; upstairs are walkways with bridges, open down the middle so you can look down, mostly for the small ones. At the hub two staircases go up to a gallery, under a hanging skeleton and a stained-glass skylight. Each exhibit has one glass front, its animal's biome and every size of it, side by side with its family; nothing in there hurts anybody. **Its animals appear only when you come near and leave when you go**, to spare the phone. Under each **sign**, a **button** gives you a tame one at the museum's centre (the last one leaves; what cannot be tamed comes harmless). The wings grow longer as animals are added. **Basement** (stairs east of the hub): aliens, astronauts, idiot, rock troll, lurkers. Waterways end on the island, and the Nether ground beyond it has a brick rim against its lava.
+**Underground.** The island is solid down to bedrock. A river in the north-west ends in a sinkhole; dive in and swim through to a huge old sewer, with walks, bridges, copper pipes and a round hall, and out again through a cave in the lake. It is wide and deep enough for the big swimmers.
 
-**The safari (2.70.0, untested).** Deep under the zoo: go down to the basement and follow its passage west, then down the long stairs. Eight rooms, 48 x 48 and 20 high, each to be one ecosystem you walk into through a small gate. **The Outback** is the first: red ground, a great red rock, a billabong, gum trees, a lookout deck, and 4 kangaroos, 2 Diprotodons, a Megatherium, 2 Palorchestes, 2 Thylacoleos, 2 Whollydooleyas, 2 giant pangolins and 3 giant echidnas wandering it, harmless. They do not yet interact with one another. The other seven rooms are empty.
+![the sewer: the long vault, the round hall, the bays, from the water; the view over Mars; the way down into the Nether](images/zoo_sewer.jpg)
+
+**The four lands, all at one height.** Each keeps its real terrain, stands on the same bedrock and begins level with the island. The Overworld is taken from a place that is as high as the island. Mars begins on the rim of its great canyon, some 120 blocks deep: mind the step behind the gate. The Nether has lost its whole roof: you look down on its lowlands and walk down to the lava sea, 97 blocks below. The End is the real middle of the End, with its pillars just outside the gate, and void below.
+
+![the island: from the air, the lake, the mountain, the tunnel](images/zoo_island.png)
+
+![the whole zoo dimension: its four lands, a cut from west to east, the island, both museum floors, basement, sewer and safari; drawn from the build plan, not an in-game screenshot](images/zoo_map.png)
+
+**The museum (2.69.0, untested).** A Victorian hall of stone, iron and glass with **two floors**. Four wings leave the hub: **east** kings and claws, **north** the sea, **south** crawlers, **west** giants and small wings. Large animals live downstairs in tall rooms; upstairs are walkways with bridges, open down the middle so you can look down, mostly for the small ones. At the hub two staircases go up to a gallery, under a hanging skeleton and a stained-glass skylight. Each exhibit has one glass front, its animal's biome and every size of it, side by side with its family; nothing in there hurts anybody. Since 2.82.0 a distance is painted on every back wall, the halls have patterned floors and plants, and beds and hedges run along the walls outside. **Its animals appear only when you come near and leave when you go**, to spare the phone. Under each **sign**, a **button** gives you a tame one at the museum's centre (the last one leaves; what cannot be tamed comes harmless). The wings grow longer as animals are added. **Basement** (stairs east of the hub): aliens, astronauts, idiot, rock troll, lurkers. Waterways end on the island, and the Nether ground beyond it has a brick rim against its lava.
+
+**The dioramas (2.82.0, untested): the whole east wing.** Eleven frozen scenes with figures in mid-action, every age among them: a Therizinosaurus between her young and a Maip, a Baryonyx with its catch, two Saurophaganax over a carcass, a Maip pack and a kangaroo, a shrew robbing a Gigantoraptor's nest, a chupacabra above a sleeping alien, wrestling Komodo dragons and more. The living ones moved to the safari. The button under the sign still gives you a tame living one.
+
+![six of the dioramas, drawn from the pack's own models](images/zoo_dioramas.jpg)
+
+**The safari (six more rooms in 2.82.0, untested).** Deep under the zoo: go down to the basement and follow its passage west, then down the long stairs. Eight rooms, 48 x 48 and 20 high, each an ecosystem with living, harmless animals that you walk into through a small gate:
+* **The Outback:** kangaroos and all seven megafauna round a billabong.
+* **The Valley of the Claws:** a river under giant trees, with Therizinosaurus, Baryonyx, Deinocheirus, Gigantoraptor, Saurophaganax and Maip.
+* **The Old Sea:** a room full of water; a glass tunnel leads to a dome in the middle of it. Mosasaur, Elasmosaur, Anomalocaris, both sea scorpions, trilobites.
+* **The Dry Night:** dunes under a moon, two dens, the ribs of something large. Scorpions, solifuges, a whip scorpion, chupacabras.
+* **The Undergrowth:** the wood floor at the size of its hunters: grass like towers, mushrooms like houses, a hollow log to walk through. Mantes, whip spiders, a whip scorpion, a Komodo dragon, spitters, ants, beetles.
+* **The Cliffs:** a beach with a wreck and a wall of ledges. Hatzegopteryx, pelicans, frigatebirds, seagulls.
+* **The Old Wood:** trunks up to the roof with boughs to land on. Microraptors, sharovipteryx, shrews.
+* One room is still empty.
+
+They do not yet interact with one another.
+
+![the safari's new rooms, each from its gate, from above and from the side](images/zoo_safari.jpg)
 
 **The race track (2.58.0, untested).** South-east corner. Tap the **race post** beside the chequered line: tap up to four animals in the pictured list (the same one as often as you like, swimmers too), then start. They appear in their lanes, wait 3 seconds, run one lap at their own speed (swimmers swim it, fliers fly low) and wait at the line until you run it again or choose others. They cannot hurt anyone. **Your own lap:** cross the line and go round; the time runs on screen and your best is kept.
 
@@ -385,7 +411,7 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 ![The performance hall, a drawing with made-up figures](images/performance_hall.png)
 
-**The four lands (2.54.0). Past the island the ground goes on for ever and appears as you walk: Overworld north-west, Nether south-west (without its roof), Mars north-east, End south-east (the outer islands). Overworld, Nether and End are copied from your world, far from spawn; Mars is our own. If you outrun it you are held back until it arrives. The island also has a villa terrace with a main house, two guest cottages and a pool.
+**The four lands (2.54.0). Past the island the ground goes on for ever and appears as you walk: Overworld north-west, Nether south-west (without its roof), Mars north-east, End south-east (its middle, with the pillars). Overworld and Nether are copied from places far from your spawn, the End from its centre as it stands in your world, builds included; Mars is our own. If you outrun it you are held back until it arrives. The island also has a villa terrace with a main house, two guest cottages and a pool.
 
 ### Tower of Babel
 Not timed: it generates with the world in plains, deserts and savannas (2.72.0, untested, new chunks only). First only its middle stands on the horizon. Come near and the whole tower appears around it with its pit already open, in about 20 seconds (short freezes are possible); then the land around slopes to meet the rim. 192 x 192, from bedrock to the build limit.
@@ -451,6 +477,14 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 * One line under the map (bottom right when the map is at the top right), also at 0; in Creative it says that it rests. 25 points = 1 bar of 10. At **250** it resets and plants a sign: "<name> became a total idiot right here", facing Mecca. Goes down one bar per in-game day.
 * Some causes: self-damage (up to 50), death +25 (more for stupid deaths), killing pets or villagers +4, rotten food +4, breaking a tool +2.
 * Shows "Next event m:ss".
+
+### Stand still and the land is made faster (2.83.0, untested in game)
+* **Mars and the zoo** are laid by the pack while you play, gently, so that the game stays smooth. The first time you stand still there with much left to do, it asks whether it may go faster. Yes and No are both remembered; closing the question asks again next time you join. Change it in Settings, Controls & HUD.
+* **With a yes:** after 1.5 seconds without a step or a turn, each game tick may work up to 220 ms on land. The game stutters meanwhile; a line at the bottom says how much is left. Moving, turning, fighting, digging or using an item ends it at once.
+* **Farther out:** Mars ten chunks each way instead of five, the zoo's four lands 256 blocks instead of 96.
+* **With friends** everybody must stand still and have said yes, because one game tick belongs to all.
+* **The order, always:** under your feet, then the nearest edge, what lies ahead counting as up to 45 % nearer.
+* Animals and dioramas still appear only within 26 blocks and leave beyond 40.
 
 ### Menu
 **Pack Menu** (given on computers and consoles, in the ninth slot when that is free; on phones the square button at the top does its work, and the item can be asked for in Settings, Controls & HUD): use it for the quick wheel, crouch and use it for the whole menu. Or `/qol:menu`, `/qol:wheel`, `/qol:tome`. Without items (on by default since 2.68.0, toggleable in Controls & HUD): stand still, look straight down and crouch for the menu, or look up and crouch for the Map page (or to close Full Map).

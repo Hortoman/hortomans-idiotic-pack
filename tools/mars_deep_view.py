@@ -11,7 +11,9 @@ for (let cx = x0 >> 4; cx < (x0 + NX) >> 4; cx++) for (let cz = z0 >> 4; cz < (z
 fs.writeFileSync(process.env.OUT, a); fs.writeFileSync(process.env.OUT + ".json", JSON.stringify({ ids, at: [x0 - G.X0, z0 - G.Z0] }));'''
 def ask(sim, env):
     p = os.path.join(BP, "tests", f"zz_view{os.getpid()}.mjs"); open(p, "w").write(sim)
-    try: r = subprocess.run(["sh", "tests/run_tests.sh", os.path.basename(p)], cwd=BP, check=True, capture_output=True, text=True, env={**os.environ, **env}); return r.stdout
+    try:
+        r = subprocess.run(["sh", "tests/run_tests.sh", os.path.basename(p)], cwd=BP, check=True, capture_output=True, text=True, env={**os.environ, **env}); return r.stdout
+    except subprocess.CalledProcessError as e: raise SystemExit(e.stdout[-600:] + e.stderr[-900:])
     finally: os.remove(p)
 def world(mx, mz, nx, nz, ny=176):
     out = os.path.join(tempfile.mkdtemp(), "w"); ask(SIM, {"AT": f"{mx},{mz},{nx},{nz},{ny}", "OUT": out}); i = json.load(open(out + ".json")); return np.fromfile(out, np.uint8).reshape(nx, nz, ny).transpose(0, 2, 1), i["ids"], i["at"]

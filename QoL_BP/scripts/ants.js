@@ -25,7 +25,7 @@ const NEST_PHEROMONE = 0.2;         // nest workers (user: 20%)
 const GROW_P = 1 / 36, WRIGGLE_P = 1 / 48;   // per held larva per 5 s: grows into an adult (about 3 min) / wriggles out (about 4 min) (guess)
 const SOLDIER_SHARE = 0.1;          // user: only 10% of grown larvae become soldiers
 const ADD_HOLE_P = 0.04;            // per worker next to a cell per 5 s: the cell gets one more hole (user: "an ant randomly interacts")
-const DIRT = new Set(["dirt", "grass_block", "podzol", "coarse_dirt", "rooted_dirt", "mycelium", "moss_block", "mud"]);
+const DIRT = new Set(["dirt", "grass_block", "podzol", "coarse_dirt", "dirt_with_roots", "rooted_dirt", "mycelium", "moss_block", "mud"]);
 const short = (id) => id.replace("minecraft:", "");
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const dimOf = (id) => { try { return world.getDimension(id); } catch { return undefined; } };
@@ -249,6 +249,9 @@ export function populateNest(dim, plan) {
       }
       for (let i = 0; i < 2; i++) spawn(WORKER, r.x + rnd(-2, 2), r.y, r.z + rnd(-1, 1));
       if (Math.random() < 0.35) spawn(SOLDIER, r.x, r.y, r.z + 1);
+    } else if (r.type === "garden") { for (let i = 0; i < 2; i++) spawn(WORKER, r.x + rnd(-1, 1), r.y, r.z + rnd(-1, 1));   // they tend the fungus
+    } else if (r.type === "store") { spawn(SOLDIER, r.x, r.y, r.z);
+    } else if (r.type === "rubbish") { spawn(WORKER, r.x, r.y, r.z);
     } else if (r.type === "queen") {   // 2.24.0: the queen and her guards
       spawn("qol:ant_queen", r.x, r.y, r.z);
       for (let i = 0; i < 2; i++) spawn(SOLDIER, r.x + rnd(-3, 3), r.y, r.z + rnd(-2, 2));

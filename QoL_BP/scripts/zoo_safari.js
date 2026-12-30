@@ -3,14 +3,24 @@
 //   Level 0 (floor y 24): a corridor west to east with four rooms each side, 48 x 48 inside, 20 high. Slots 0-7.
 //   Slots 8-15 are the same plan one level down (floor y 0), 16-23 below that: LEVEL blocks apart.
 //   A new ecosystem is one entry in ECOSYSTEMS with the next free slot. An entry without animals is an empty room.
+import { SCENES, scene } from "./zoo_biomes.js";
 export const DEPTH = 24, LEVEL = 24, SIZE = 48, HIGH = 20, PER_LEVEL = 8;
 const COLS = [-49, 0, -98, 49];                   // nearest the middle first
 const HALL = { z0: 9, z1: 17 };                   // the corridor's two walls, which are the rooms' front walls
 export const ECOSYSTEMS = [
   { slot: 0, key: "outback", name: "The Outback", animals: [["kangaroo", 4], ["look_diprotodon_adult", 2], ["look_megatherium_adult", 1], ["look_palorchestes_adult", 2],
     ["look_thylacoleo_adult", 2], ["look_whollydooleya_adult", 2], ["look_pangolin_adult", 2], ["look_echidna_adult", 3]] },
+  // built 2026-12-30, my choice of rooms and herds. [animal, how many, [a, d] places in the room (zoo_biomes.js), how high above the ground]
+  { slot: 1, key: "valley", name: "The Valley\nof the Claws", animals: [["therizinosaurus", 2, [[12, 20], [40, 34]]], ["baryonyx", 2, [[20, 31], [38, 19]]], ["deinocheirus", 2, [[17, 37], [27, 39]]], ["gigantoraptor", 1, [[31, 15]]], ["saurophaganax", 1, [[8, 28]]], ["maip", 1, [[37, 9]]]] },
+  { slot: 2, key: "sea", name: "The Old Sea", animals: [["mosasaur", 1, [[36, 18]], 7], ["elasmosaur", 1, [[12, 29]], 8], ["anomalocaris", 2, [[14, 12], [35, 43]], 4], ["jaekelopterus", 1, [[34, 34]], 2], ["mixopterus", 2, [[16, 5], [14, 43]], 2], ["trilobite", 4, [[31, 21], [16, 18], [32, 3], [30, 44]], 1]] },
+  { slot: 3, key: "night", name: "The Dry Night", animals: [["scorpion", 2, [[14, 14], [36, 27]]], ["solifuge", 2, [[33, 9], [16, 25]]], ["uropygid", 1, [[26, 38]]], ["chupacabra", 2, [[20, 41], [30, 20]]]] },
+  { slot: 4, key: "undergrowth", name: "The Undergrowth", animals: [["mantis", 1, [[34, 23]]], ["mantis_male", 1, [[14, 12]]], ["amblypygid", 2, [[24, 38], [42, 41]]], ["uropygid", 1, [[32, 30]]], ["komodo", 1, [[28, 13]]], ["spitter", 2, [[9, 21], [21, 21]]], ["worker_ant", 4, [[37, 27], [38, 29], [36, 31], [39, 26]]], ["look_rhino_male", 1, [[9, 9]]], ["look_beetle_ball", 1, [[33, 5]]]] },
+  { slot: 5, key: "cliffs", name: "The Cliffs", animals: [["hatzegopteryx", 1, [[25, 20]]], ["pelican", 2, [[17, 12], [26, 36]]], ["frigatebird", 2, [[37, 17], [42, 31]]], ["seagull", 4, [[22, 9], [27, 13], [24, 43], [39, 36]]]] },
+  { slot: 6, key: "wood", name: "The Old Wood", animals: [["microraptor", 3, [[25, 14], [9, 21], [34, 29]]], ["sharovipteryx", 3, [[36, 9], [28, 39], [17, 33]]], ["shrew", 4, [[21, 27], [40, 31], [8, 40], [32, 21]]]] },
 ];
 export const BUILT_SLOTS = 8;
+/** The block of ground that belongs to the safari: four levels, 32 rooms, down to the bedrock. Nothing else may be dug in it (tests/island_test.mjs). */
+export const RESERVE = { x0: -100, x1: 98, y0: -50, y1: DEPTH + HIGH + 1, z0: HALL.z0 - SIZE - 1, z1: HALL.z1 + SIZE + 1 };
 /** Where a slot is. `front` is the z of its glass wall, `into` the way from there into the room. */
 export function slot(n) {
   const level = Math.floor(n / PER_LEVEL), north = n % 2 === 0, x0 = COLS[Math.floor((n % PER_LEVEL) / 2)];
@@ -20,10 +30,11 @@ export function slot(n) {
 export function safariPlan(data) {
   return Array.from({ length: BUILT_SLOTS }, (_, n) => {
     const r = slot(n), eco = ECOSYSTEMS.find((e) => e.slot === n), members = [];
-    for (const [id, count] of eco?.animals ?? []) {
+    for (const [id, count, places, up = 0] of eco?.animals ?? []) {
       const mob = data.mobs.find((m) => m.id === "qol:" + id && !m.stage);
       for (let i = 0; mob && i < count; i++) {
-        const k = members.length, a = 6 + (k % 6) * 7, d = 10 + Math.floor(k / 6) * 6;          // in rows on the dry ground, before the water
+        const k = members.length, a = 6 + (k % 6) * 7, d = 10 + Math.floor(k / 6) * 6, at = places?.[i], S = SCENES[eco.key], c = at && S.ground(at[0], at[1]);          // without places: in rows on the dry ground, before the water
+        if (at) { members.push({ ...mob, stage: undefined, tag: `qolzoo_safari_${eco.key}_${id}_${i}`, x0: r.x0, x1: r.x1 + 1, z0: r.z0, z1: r.z1 + 1, y: r.y + Math.max(c.h, c.wet ?? 0) + 1 + up, spot: { x: r.x0 + at[0] + 0.5, z: r.front + r.into * (at[1] + 1) + 0.5 }, place: at }); continue; }
         members.push({ ...mob, stage: undefined, tag: `qolzoo_safari_${eco.key}_${id}_${i}`, x0: r.x0, x1: r.x1 + 1, z0: r.z0, z1: r.z1 + 1, y: r.y + 1,
           spot: { x: r.x0 + a + 0.5, z: r.front + r.into * d + 0.5 } });
       }
@@ -47,22 +58,29 @@ function stairsDown(box, stair, top) {                // from the basement passa
 }
 
 function room(box, r, { stair, noise }) {
-  const { x0, y, z0, front, into } = r, x1 = r.end.x1, z1 = r.end.z1, open = !r.key, out = r.key === "outback";
+  const { x0, y, z0, front, into } = r, x1 = r.end.x1, z1 = r.end.z1, open = !r.key, out = r.key === "outback", drawn = SCENES[r.key];
   const at = (a, d, a2, d2, y0, y1, type) => {       // a = along the front from the room's west wall, d = steps in from the glass
     const z = [front + into * (d + 1), front + into * (d2 + 1)].sort((p, q) => p - q);
     box(x0 + a, y + y0, z[0], x0 + a2, y + y1, z[1], type);
   };
   box(x0 - 1, y - 1, z0 - 1, x1 + 1, y - 1, z1 + 1, out ? "red_sandstone" : "stone_bricks");       // what sand rests on
   box(x0, y, z0, x1, y, z1, out ? "red_sand" : "smooth_stone");
+  box(x0, y + 1, z0, x1, y + HIGH, z1, "air");                              // since the island is solid (T40.13) a room is dug
   for (const x of [x0 - 1, x1 + 1]) box(x, y, z0 - 1, x, y + HIGH, z1 + 1, "stone_bricks");
   for (const z of [z0 - 1, z1 + 1]) box(x0 - 1, y, z, x1 + 1, y + HIGH, z, "stone_bricks");
-  box(x0 - 1, y + HIGH + 1, z0 - 1, x1 + 1, y + HIGH + 1, z1 + 1, out ? "light_blue_concrete" : "stone_bricks");
+  box(x0 - 1, y + HIGH + 1, z0 - 1, x1 + 1, y + HIGH + 1, z1 + 1, out ? "light_blue_concrete" : drawn ? drawn.sky.at(-1)[2] : "stone_bricks");
   if (out) for (const [y0, y1, t] of [[1, 2, "red_sandstone"], [3, 4, "orange_terracotta"], [5, HIGH, "light_blue_concrete"]]) box(x0, y + y0, front, x1, y + y1, front, t);
   box(x0 + 4, y + 1, front, x0 + 21, y + 5, front, "glass"); box(x0 + 27, y + 1, front, x0 + 44, y + 5, front, "glass");
   box(x0 + 23, y + 1, front, x0 + 23, y + 1, front, "fence_gate");          // one wide: you fit, a diprotodon does not
   box(x0 + 23, y + 2, front, x0 + 23, y + 2, front, "air");
   if (open) for (let a = 5; a < SIZE; a += 12) for (let d = 5; d < SIZE; d += 12) at(a, d, a, d, 0, 0, "sea_lantern");
-  for (const high of [5, 11]) for (let a = 2; a < SIZE; a += 6) at(a, 0, a, SIZE - 1, high, high, "light_block_15");   // light nobody sees
+  for (const high of drawn ? [5, 11, 17] : [5, 11]) for (let a = 2; a < SIZE; a += 6) at(a, 0, a, SIZE - 1, high, high, "light_block_15");   // light nobody sees
+  if (drawn) {
+    scene(r.key, at, r.members.map((m) => m.place));
+    // the glass front and the gate again, where the sky was painted over them; light nobody sees, high in the room
+    box(x0 + 4, y + 1, front, x0 + 21, y + 5, front, "glass"); box(x0 + 27, y + 1, front, x0 + 44, y + 5, front, "glass");
+    return;
+  }
   if (!out) return;
   // the painted desert: three walls of bands under a blue sky, with far-off mesas and a low sun
   for (const [a, a2, d, d2] of [[0, 0, 0, 47], [47, 47, 0, 47], [1, 46, 47, 47]]) {

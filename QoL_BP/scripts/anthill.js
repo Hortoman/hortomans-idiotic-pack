@@ -2,8 +2,9 @@
 // ANTHILL. No entrance block since 2.35.0 (his order, 2026-12-27): a mound of loose earth with a stair going down under it, and the nest dug by
 // itself (nests.js). The nest is a thin spiral from a real nest cast: larva rooms above, the queen's chamber at the bottom (y 0), lined with dirt.
 // It is never dug through anything built: then the mound stays empty.
-import { world, system } from "@minecraft/server";
+import { world, system, ItemStack } from "@minecraft/server";
 import { warnOnce } from "./util.js";
+import { short, surf, SURFACE } from "./mound.js";
 
 const KEY = "qol:anthills";
 const RING = 4;            // spiral = the boundary of a (2R+1)^2 square: 32 path cells per turn
@@ -14,10 +15,9 @@ const WARN_BUILT = 3;      // built blocks that would be destroyed before we war
 const WARN_TOUCH = 8;      // built blocks the dirt walls would replace (outside the nest itself)
 
 // ---------- what counts as natural (everything else is "built") ----------
-const NATURAL = /^(air|cave_air|void_air|stone|granite|diorite|andesite|deepslate|tuff|calcite|dripstone_block|pointed_dripstone|amethyst_block|amethyst_cluster|budding_amethyst|(small|medium|large)_amethyst_bud|smooth_basalt|basalt|bedrock|dirt|grass_block|podzol|mycelium|coarse_dirt|rooted_dirt|mud|packed_mud|clay|gravel|sand|red_sand|sandstone|red_sandstone|terracotta|[a-z_]+_terracotta|snow|snow_layer|powder_snow|ice|packed_ice|blue_ice|water|flowing_water|lava|flowing_lava|[a-z_]+_ore|moss_block|moss_carpet|glow_lichen|[a-z_]*vine[a-z_]*|spore_blossom|[a-z_]*azalea[a-z_]*|[a-z_]*dripleaf[a-z_]*|hanging_roots|[a-z_]+_roots|[a-z_]+_leaves|[a-z_]+_log|[a-z_]+_wood|short_grass|tallgrass|fern|large_fern|double_plant|[a-z_]*flower|poppy|dandelion|[a-z_]*tulip|[a-z_]*orchid|allium|azure_bluet|oxeye_daisy|cornflower|lily_of_the_valley|wither_rose|lilac|rose_bush|peony|sunflower|brown_mushroom|red_mushroom|[a-z_]*mushroom_block|mushroom_stem|sugar_cane|cactus|bamboo[a-z_]*|dead_bush|seagrass|kelp|sweet_berry_bush|sea_pickle|[a-z_]+_sapling|pumpkin|melon_block|sculk[a-z_]*|obsidian|magma)$/;
+const NATURAL = /^(air|cave_air|void_air|stone|granite|diorite|andesite|deepslate|tuff|calcite|dripstone_block|pointed_dripstone|amethyst_block|amethyst_cluster|budding_amethyst|(small|medium|large)_amethyst_bud|smooth_basalt|basalt|bedrock|dirt|grass_block|podzol|mycelium|coarse_dirt|rooted_dirt|mud|packed_mud|clay|gravel|sand|red_sand|sandstone|red_sandstone|terracotta|[a-z_]+_terracotta|snow|snow_layer|powder_snow|ice|packed_ice|blue_ice|water|flowing_water|lava|flowing_lava|[a-z_]+_ore|moss_block|moss_carpet|glow_lichen|[a-z_]*vine[a-z_]*|spore_blossom|[a-z_]*azalea[a-z_]*|[a-z_]*dripleaf[a-z_]*|hanging_roots|[a-z_]+_roots|[a-z_]+_leaves|[a-z_]+_log|[a-z_]+_wood|short_grass|tallgrass|fern|large_fern|double_plant|[a-z_]*flower|poppy|dandelion|[a-z_]*tulip|[a-z_]*orchid|allium|azure_bluet|oxeye_daisy|cornflower|lily_of_the_valley|wither_rose|lilac|rose_bush|peony|sunflower|brown_mushroom|red_mushroom|[a-z_]*mushroom_block|mushroom_stem|sugar_cane|cactus|bamboo[a-z_]*|dead_bush|seagrass|kelp|sweet_berry_bush|sea_pickle|[a-z_]+_sapling|pumpkin|melon_block|sculk[a-z_]*|obsidian|magma|hardened_clay|dirt_with_roots|deadbush|leaf_litter|bush|firefly_bush|short_dry_grass|tall_dry_grass|soul_soil)$/;
 const KEYBLOCK = /chest|barrel|spawner|shulker_box|furnace|smoker|crafting_table|(^|_)bed$|beacon|end_portal|enchanting_table|anvil|brewing_stand|vault|trial_spawner|decorated_pot|bookshelf/;
-const WALL_OK = /^(dirt|coarse_dirt|rooted_dirt)$/;   // already a nest wall: left alone
-const short = (id) => String(id).replace(/^minecraft:/, "");
+const WALL_OK = /^(dirt|coarse_dirt|dirt_with_roots)$/;   // already a nest wall: left alone
 
 // ---------- small helpers ----------
 function mulberry32(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -60,7 +60,12 @@ export const nestCell = (sp, k) => {          // the path cell k of a nest: [x, 
 };
 export function nestPath(sp) { const out = []; for (let k = 0; k <= sp.cells; k++) { const [x, y, z] = nestCell(sp, k); out.push([x, y, z]); } return out; }
 
-export function planNest(ex, y0, ez, minY, seed) {
+// 2.81.0 (his answer 2026-12-30: "A real colony"): off the spiral wind tunnels to rooms of five kinds: larva rooms, fungus gardens (the leaves the ants carry in feed the fungus, the fungus feeds
+// them), a store of stolen things, a rubbish room low down as leafcutters have it, the queen at the bottom; two more mouths, and here and there a tunnel from room to room.
+// groundAt(x, z): first free height over the ground there (for the extra mouths); without it the land is taken as flat.
+const ROOMS = { larva: [7, 5.5, 4], garden: [8, 7, 7], store: [5.5, 5, 4], rubbish: [7, 6, 6] };
+const ORDER = ["garden", "larva", "store", "garden", "larva", "larva", "rubbish", "garden", "larva"];
+export function planNest(ex, y0, ez, minY, seed, groundAt = () => y0) {
   const rnd = mulberry32(seed);
   const dir = rnd() < 0.5 ? 1 : -1;
   const R = RING, ring = ringCells(R, dir), P = ring.length;
@@ -70,7 +75,7 @@ export function planNest(ex, y0, ez, minY, seed) {
   if (N < MIN_DEPTH) return null;
   const cx = ex - ring[0][0], cz = ez - ring[0][1];
   const sp = { ex, ez, cx, cz, dir, R, f0, steps: N, cells: SHAFT + (N - SHAFT + 1) * PER };
-  const air = new Set(), floor = new Set(), rooms = [];
+  const air = new Set(), floor = new Set(), rooms = [], decor = new Map(), mouths = [];
   const addAir = (x, y, z) => { if (y >= minY + 5) air.add(k3(x, y, z)); };
 
   // 1) the way down: a 1-wide shaft, then the 3 x 4 corridor (never above the first shaft cells: the ground stays shut over it)
@@ -107,23 +112,63 @@ export function planNest(ex, y0, ez, minY, seed) {
   };
   const kAt = (depth) => SHAFT - 1 + depth * PER;   // path cell at a given number of blocks below the first shaft cell
 
-  // larva rooms: the UPPER part of the nest, never closer than 9 levels
-  const zoneTop = 10, zoneBot = Math.floor(N * 0.55);
-  const n = Math.max(3, Math.min(5, Math.floor((zoneBot - zoneTop) / 10)));
-  const gap = (zoneBot - zoneTop) / n;
-  let lastD = -99;
-  for (let i = 0; i < n; i++) {
-    let d = Math.round(zoneTop + gap * i + (rnd() - 0.3) * Math.min(3, gap / 3));
-    d = Math.max(lastD + 10, Math.min(zoneBot, d)); lastD = d;
-    room(kAt(d), "larva", 7 + Math.floor(rnd() * 2), 5 + Math.floor(rnd() * 2), 4);
+  // 3) the winding tunnels and their rooms. Everything is worked out first and only kept when it touches nothing that is there already.
+  const own = new Set(air), clear = (cells, free = 0) => { let n = 0; for (const key of cells) { if (n++ < free) continue; if (own.has(key)) return false; const [x, y, z] = unk(key); if (own.has(k3(x, y - 1, z)) || own.has(k3(x, y + 1, z)) || own.has(k3(x + 1, y, z)) || own.has(k3(x - 1, y, z)) || own.has(k3(x, y, z + 1)) || own.has(k3(x, y, z - 1))) return false; } return true; };
+  const keep = (cells) => { for (const key of cells) { const [x, y, z] = unk(key); addAir(x, y, z); own.add(key); } };
+  const tube = (cells, px, F, pz, tall = TALL) => { for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (Math.hypot(a + Math.round(px) - px, b + Math.round(pz) - pz) <= 1.55) for (let y = F; y < F + tall; y++) cells.push(k3(Math.round(px) + a, y, Math.round(pz) + b)); };
+  // two more mouths: a stair straight out and up from the first turns of the spiral
+  for (const d of [9, 15]) for (let t = 0; t < 8; t++) {
+    const k = SHAFT - 1 + (d + t) * PER, [x, F, z, ri] = nestCell(sp, k), [rx, rz] = ring[ri], [dx, dz] = outward(rx, rz, R, rnd); if (dz < 0) continue;      // north is the main mouth's
+    const cells = [], steps = []; let out = null;
+    for (let j = 2; j < 34 && !out; j++) { const bx = x + dx * j, bz = z + dz * j, feet = F + Math.max(0, j - 4); for (let w = -1; w <= 1; w++) { const cx = bx + (dx ? 0 : w), cz2 = bz + (dz ? 0 : w); for (let y = feet; y < feet + 3; y++) cells.push(k3(cx, y, cz2)); steps.push(k3(cx, feet - 1, cz2)); } if (feet >= groundAt(bx, bz)) out = { x: bx, y: feet, z: bz, dx, dz }; }
+    if (!out || !clear(cells, 9)) continue;
+    keep(cells); steps.forEach((q) => floor.add(q)); mouths.push(out); break;
+  }
+  const chamber = (k, type) => {
+    const [x, F, z, ri] = nestCell(sp, k), [rx, rz] = ring[ri], [dx, dz] = outward(rx, rz, R, rnd), [a, b, hMax] = ROOMS[type], cells = [], to = Math.atan2(dz, dx); let px = x, pz = z, f = F, turn = to; const L = 8 + Math.floor(rnd() * 6);
+    for (let j = 1; j <= L; j++) { turn = Math.max(to - 0.7, Math.min(to + 0.7, turn + (rnd() - 0.5) * 0.5)); px += Math.cos(turn); pz += Math.sin(turn); if (j > 3 && j % 3 === 0) f--; tube(cells, px, f, pz); }
+    const first = 36, mx = Math.round(px + Math.cos(turn) * a), mz = Math.round(pz + Math.sin(turn) * a), c = Math.cos(turn), s2 = Math.sin(turn), base = []; if (f < Fq + 4) return false;
+    for (let ox = -9; ox <= 9; ox++) for (let oz = -9; oz <= 9; oz++) {
+      const u = (ox * c + oz * s2) / a, v = (-ox * s2 + oz * c) / b, r2 = u * u + v * v; if (r2 > 1) continue;
+      const h = Math.max(3, Math.round(hMax * Math.sqrt(1 - r2 * 0.85))); for (let dy = 0; dy < h; dy++) cells.push(k3(mx + ox, f + dy, mz + oz)); base.push([mx + ox, mz + oz, r2, h]);
+    }
+    if (!clear([...new Set(cells)], first)) return false;
+    keep(cells); base.forEach(([bx, bz]) => floor.add(k3(bx, f - 1, bz))); const r = { type, k, x: mx, y: f, z: mz, a, b, h: hMax, dx, dz }; rooms.push(r); furnish(r, base); return true;
+  };
+  const furnish = (r, base) => {
+    const put = (x, y, z, t) => decor.set(k3(x, y, z), "minecraft:" + t), some = (p) => base.filter((q) => q[2] < p), one = (l) => l[Math.floor(rnd() * l.length)];
+    if (r.type === "garden") {
+      for (const [x, z, r2] of base) { const q = rnd(); put(x, r.y - 1, z, q < 0.55 ? "mycelium" : q < 0.8 ? "podzol" : "coarse_dirt"); if (r2 < 0.8 && q < 0.13) put(x, r.y, z, q < 0.09 ? "brown_mushroom" : "red_mushroom"); }
+      for (let n = 0; n < 6; n++) { const [x, z] = one(some(0.55)); if (Math.hypot(x - r.x, z - r.z) < 1.5) continue; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [-1, 0]]) if (!(a + b) || rnd() < 0.6) put(x + a, r.y, z + b, "moss_block"); put(x, r.y + 1, z, rnd() < 0.5 ? "brown_mushroom_block" : "moss_block"); if (rnd() < 0.7) put(x, r.y + 2, z, "brown_mushroom"); }
+      for (let n = 0; n < 3; n++) { const [x, z, , h] = one(some(0.5)); put(x, r.y + h, z, "shroomlight"); }
+    } else if (r.type === "rubbish") {
+      for (const [x, z, r2] of base) { const q = rnd(); put(x, r.y - 1, z, q < 0.5 ? "mud" : q < 0.7 ? "gravel" : "soul_soil"); if (r2 > 0.35 && q < 0.45) { const h = 1 + Math.floor(rnd() * 2.4 * r2); for (let y = 0; y < h; y++) put(x, r.y + y, z, one(["bone_block", "mud", "dirt_with_roots", "coarse_dirt", "soul_soil"])); } else if (r2 > 0.6 && q > 0.93) put(x, r.y + 1, z, "web"); }
+    } else if (r.type === "store") {
+      const wall = base.filter((q) => q[2] > 0.5 && q[2] < 0.86).sort(() => rnd() - 0.5); wall.slice(0, 11).forEach(([x, z], n) => { put(x, r.y, z, n === 0 ? "chest" : one(["hay_block", "melon_block", "pumpkin", "honeycomb_block", "moss_block", "hay_block"])); }); if (wall.length) r.chest = [wall[0][0], r.y, wall[0][1]];
+    }
+  };
+  const count = Math.max(6, Math.min(9, Math.floor((N - 20) / 5.5))), step = (N - 24) / (count - 1);
+  ORDER.slice(0, count).forEach((type, i) => { for (let t = 0; t < 14; t++) if (chamber(kAt(Math.round(9 + step * i + (t >> 1) * (t & 1 ? 1 : -1) * 0.8)), type)) break; });
+  // 4) from one room to the next round the outside of the spiral, where nothing is in the way
+  let links = 0;
+  for (let i = 0; i < rooms.length && links < 2; i++) for (let j = i + 1; j < rooms.length && links < 2; j++) {
+    const A = rooms[i], B = rooms[j], pol = (r) => [Math.hypot(r.x - cx, r.z - cz), Math.atan2(r.z - cz, r.x - cx)], [ra, ta] = pol(A), [rb, tb] = pol(B); let dt = tb - ta; while (dt > Math.PI) dt -= 2 * Math.PI; while (dt < -Math.PI) dt += 2 * Math.PI;
+    const n = Math.ceil(Math.abs(dt) * (ra + rb) / 2), inA = (x, z) => Math.hypot(x - A.x, z - A.z) < A.b - 0.5, inB = (x, z) => Math.hypot(x - B.x, z - B.z) < B.b - 0.5, line = []; if (n < 14 || n > 60) continue;
+    for (let q = 0; q <= n; q++) { const r = ra + (rb - ra) * q / n, t = ta + dt * q / n; line.push([cx + r * Math.cos(t), cz + r * Math.sin(t)]); }
+    const from = line.findIndex(([x, z]) => !inA(x, z)), to = line.length - 1 - [...line].reverse().findIndex(([x, z]) => !inB(x, z)); if (from < 0 || to - from < 6 || Math.abs(A.y - B.y) > (to - from - 5) * 0.55) continue;
+    const cells = []; line.slice(from, to + 1).forEach(([x, z], q, l) => { const t = Math.max(0, Math.min(1, (q - 2) / (l.length - 5))); tube(cells, x, Math.round(A.y + (B.y - A.y) * t), z, 3); });
+    const inside = (key) => { const [x, , z] = unk(key); return Math.hypot(x - A.x, z - A.z) < A.a + 2.5 || Math.hypot(x - B.x, z - B.z) < B.a + 2.5; }; if (!clear(cells.filter((q) => !inside(q)))) continue;
+    if (cells.some((q) => { const [x, y, z] = unk(q); return floor.has(q) && inside(q) && y < Math.min(A.y, B.y) + 0 * x * z; })) continue;
+    keep(cells); links++;
   }
   // the queen's chamber: the very bottom, big (the queen is 3.4 blocks long, eggs go on the floor around her)
   room(sp.cells, "queen", 11, 8, 8);
 
-  for (const key of air) floor.delete(key);   // a stair hole in a floor stays open
+  for (const key of air) floor.delete(key);
+  for (const [key, t] of decor) if (!air.has(key) && !floor.has(key) && t !== "minecraft:shroomlight") decor.delete(key);   // a stair hole in a floor stays open
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, ya = Infinity, yb = -Infinity;
   for (const key of air) { const [x, y, z] = unk(key); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); ya = Math.min(ya, y); yb = Math.max(yb, y); }
-  return { air, floor, rooms, spiral: sp, queenY: Fq, ground: y0, box: [x0, ya, z0, x1, yb, z1], seed };
+  return { air, floor, rooms, decor, mouths, links, groundAt, spiral: sp, queenY: Fq, ground: y0, box: [x0, ya, z0, x1, yb, z1], seed };
 }
 
 // ---------- check the plan against the world: built blocks in the way, liquids / falling blocks to seal ----------
@@ -151,7 +196,7 @@ export function scanPlan(dim, plan, done) {
           const nid = short(nb.typeId);
           if (nid === "bedrock") continue;
           if (!NATURAL.test(nid)) { bump(res.touching, nid); if (KEYBLOCK.test(nid)) res.keyHit = true; }   // a structure block the wall replaces
-          if (ny < plan.ground && !WALL_OK.test(nid)) res.shell.push(nk);     // stone, ore, cave air, water, lava, structures...: all become dirt
+          if (ny < plan.groundAt(nx, nz) && !WALL_OK.test(nid)) res.shell.push(nk);     // stone, ore, cave air, water, lava, structures...: all become dirt
         }
         if (++n % 1200 === 0) yield;
       }
@@ -165,7 +210,7 @@ export const needsWarning = (scan) => total(scan.destroyed) >= WARN_BUILT || tot
 
 // ---------- carving ----------
 // Wall block by position: mostly dirt, some coarse dirt and a little rooted dirt (all dirt, so the nest reads as one).
-const wallBlock = (key) => { const [x, y, z] = unk(key); const h = (((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) >>> 0) % 100; return h < 62 ? "minecraft:dirt" : h < 92 ? "minecraft:coarse_dirt" : "minecraft:rooted_dirt"; };
+const wallBlock = (key) => { const [x, y, z] = unk(key); const h = (((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) >>> 0) % 100; return h < 62 ? "minecraft:dirt" : h < 92 ? "minecraft:coarse_dirt" : "minecraft:dirt_with_roots"; };   // the game's name; "rooted_dirt" is Java's and was never set
 
 function carve(dim, plan, scan, onDone) {
   system.runJob((function* () {
@@ -189,9 +234,25 @@ function carve(dim, plan, scan, onDone) {
         set(key, "minecraft:air");
         if (tick()) yield;
       }
+      for (const [key, type] of plan.decor) { set(key, type); if (tick()) yield; }
+      for (const r of plan.rooms) if (r.chest) loot(dim, r.chest);
+      for (const m of plan.mouths) rim(dim, m);
     } catch (e) { warnOnce("anthill-carve", e); }
     onDone(skipped);
   })());
+}
+
+// what the soldiers have dragged in over the years
+const STOLEN = [["minecraft:wheat", 9], ["minecraft:beetroot_seeds", 6], ["minecraft:apple", 5], ["minecraft:honeycomb", 4], ["minecraft:gold_nugget", 11], ["minecraft:bone", 7], ["minecraft:leather", 4], ["minecraft:iron_nugget", 13], ["minecraft:emerald", 2], ["minecraft:name_tag", 1], ["minecraft:golden_carrot", 3], ["qol:pheromone", 1]];
+function loot(dim, [x, y, z]) {
+  try { const inv = dim.getBlock({ x, y, z })?.getComponent?.("minecraft:inventory")?.container; if (!inv) return; for (const [id, n] of STOLEN) if (Math.random() < 0.55) inv.setItem(Math.floor(Math.random() * inv.size), new ItemStack(id, 1 + Math.floor(Math.random() * n))); } catch (e) { warnOnce("anthill-loot", e); }
+}
+// thrown-out soil round an extra mouth, open on the side it looks to
+function rim(dim, m) {
+  for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) {
+    const d = Math.hypot(a, b), ahead = a * m.dx + b * m.dz, side = Math.abs(a * m.dz) + Math.abs(b * m.dx); if (d < 2 || d > 3.5 || (ahead > 0 && side <= 1) || (ahead < 0 && side <= 1)) continue;
+    const y = surf(dim, m.x + a, m.z + b, m.y, 3, 4); if (y === undefined) continue; for (let h = 0; h < (d < 2.9 ? 2 : 1); h++) { try { const c = dim.getBlock({ x: m.x + a, y: y + h, z: m.z + b }); if (c && (c.isAir ?? /air$/.test(c.typeId))) c.setType(wallBlock(k3(m.x + a, y + h, m.z + b))); } catch { /* not loaded */ } }
+  }
 }
 
 // ---------- records (world property) ----------
@@ -214,7 +275,8 @@ export function digNest(dim, loc, done = () => {}) {
   if (busy.has(lk)) return done("busy");
   if (recordAt(dim.id, loc.x, loc.y, loc.z)) return done("done");
   let minY = -64; try { minY = dim.heightRange.min; } catch {}
-  const plan = planNest(loc.x, loc.y, loc.z, minY, seedAt(loc.x, loc.z));
+  const seen = new Map(), groundAt = (x, z) => { const k = x + "," + z; if (!seen.has(k)) seen.set(k, Math.hypot(x - loc.x, z - loc.z) < 11 ? loc.y : surf(dim, x, z, loc.y) ?? loc.y); return seen.get(k); };
+  const plan = planNest(loc.x, loc.y, loc.z, minY, seedAt(loc.x, loc.z), groundAt);
   if (!plan) return done("shallow");
   // cheap look first: with part of the area not loaded there is no point reading eleven thousand blocks
   const [x0, y0, z0, x1, y1, z1] = plan.box;
@@ -226,44 +288,12 @@ export function digNest(dim, loc, done = () => {}) {
       if (scan.unloaded > 0) return finish("unloaded");
       if (needsWarning(scan)) return finish("built");
       carve(dim, plan, scan, () => {
-        saveRecord({ id: lk, dim: dim.id, x: loc.x, y: loc.y, z: loc.z, depth: plan.spiral.steps, box: plan.box, spiral: plan.spiral, rooms: plan.rooms, queenY: plan.queenY });
+        saveRecord({ id: lk, dim: dim.id, x: loc.x, y: loc.y, z: loc.z, depth: plan.spiral.steps, box: plan.box, spiral: plan.spiral, rooms: plan.rooms, mouths: plan.mouths, queenY: plan.queenY });
         try { populator?.(dim, plan); } catch (e) { warnOnce("anthill-populate", e); }
         finish("done");
       });
     } catch (e) { warnOnce("anthill-flow", e); finish("unloaded"); }
   });
-}
-
-// ---------- the mound ----------
-const SURFACE = /^(grass_block|dirt|podzol|coarse_dirt|rooted_dirt|mycelium|moss_block|mud|sand|red_sand|gravel|clay|stone|andesite|diorite|granite|snow_block|packed_mud|terracotta|[a-z_]+_terracotta)$/;
-const SOFT = /^(air|cave_air|void_air|short_grass|tallgrass|tall_grass|fern|large_fern|double_plant|[a-z_]*flower|poppy|dandelion|[a-z_]*tulip|[a-z_]*orchid|allium|azure_bluet|oxeye_daisy|cornflower|lily_of_the_valley|lilac|rose_bush|peony|sunflower|dead_bush|snow_layer|sweet_berry_bush|brown_mushroom|red_mushroom|glow_lichen)$/;
-
-// Leafcutter craters (his pick, 2026-12-27, design/anthills.py 2): a low dome over the stair that starts under (x, y0, z) and comes out toward -z,
-// rings of thrown-out soil round shallow holes, and a worn trail with cut leaves leading away from the mouth. Only air, plants and ground change.
-export const CRATERS = [[-6, -7], [6, -8], [-7, 1], [6, 2], [0, 6]];
-export function buildMound(dim, x, y0, z, rnd = Math.random) {
-  const blk = (bx, by, bz) => { try { return dim.getBlock({ x: bx, y: by, z: bz }); } catch { return undefined; } };
-  const soft = (b) => !!b && SOFT.test(short(b.typeId));
-  if (!soft(blk(x, y0, z))) return null;
-  const pick = (list) => "minecraft:" + list[Math.floor(rnd() * list.length)];
-  const ground = (bx, bz, type) => { const b = blk(bx, y0 - 1, bz); if (b && SURFACE.test(short(b.typeId)) && soft(blk(bx, y0, bz))) b.setType(type); };
-  const pile = (bx, bz, h) => {
-    const under = blk(bx, y0 - 1, bz); if (!under || soft(under)) return;   // nothing floats over a drop
-    for (let dy = 0; dy < h; dy++) { const b = blk(bx, y0 + dy, bz); if (!soft(b)) return; b.setType(pick(["packed_mud", "packed_mud", "dirt", "coarse_dirt"])); }
-  };
-  for (let a = -9; a <= 9; a++) for (let b = -9; b <= 9; b++) if (Math.hypot(a, b) < 8.5 + rnd()) ground(x + a, z - 3 + b, pick(["coarse_dirt", "dirt", "packed_mud"]));
-  for (const [cx, cz] of CRATERS) for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
-    const d = Math.hypot(a, b);
-    if (d > 1 && d <= 2.6) pile(x + cx + a, z + cz + b, d < 2 ? 2 : 1);
-    else if (d <= 1) { const g = blk(x + cx + a, y0 - 1, z + cz + b); if (g && SURFACE.test(short(g.typeId))) g.setType("minecraft:air"); }
-  }
-  for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) { const r = Math.hypot(a, b) / 3.8; if (r <= 1) pile(x + a, z - 3 + b, Math.round((1 - r * r) * 3 + rnd() * 0.6)); }
-  for (let t = 8; t <= 15; t++) for (const a of [-1, 0]) {
-    ground(x + a, z - t, "minecraft:packed_mud");
-    const under = blk(x + a, y0 - 1, z - t), b = blk(x + a, y0, z - t);
-    if (rnd() < 0.3 && under && SURFACE.test(short(under.typeId)) && soft(b)) b.setType("minecraft:moss_carpet");
-  }
-  return { x, y: y0, z };
 }
 
 // A spot 20-30 blocks from the player on open natural ground (where a raid comes from).

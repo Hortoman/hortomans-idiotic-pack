@@ -313,6 +313,7 @@ const F = {
   hudButton: { k: "hudButton", t: "toggle", l: "§f§lMenu button§r §7(top of the screen: Quick Wheel)" },
   mapButton: { k: "mapButton", t: "toggle", l: "§f§lMap button§r §7(beside the minimap: Map page)" },
   menuItem: { k: "menuItem", t: "toggle", l: "§f§lPack Menu item§r §7(in your bag: use it for the wheel)", get: (c, p) => wantsItem(p) },
+  rush: { k: "rush", t: "toggle", l: "§f§lBuild land faster while I stand still§r §7(Mars, Zoo)", get: (c) => c.rush === true, tip: "The game stutters while it works; move or turn and it stops at once." },
   jadeHud: { k: "jadeHud", t: "toggle", l: "§f§lTarget at the top§r §7(name & health; off: above the hotbar)" },
   petWheel: { k: "petWheel", t: "toggle", l: "§f§lMount wheel on crouch + tap§r §7(off: wait / follow)", tip: "Off keeps instant Wait/Follow; Pack Menu/Reins/Whistle always open the wheel." },
   idiotMeter: { k: "idiotMeter", t: "toggle", l: "§f§lIdiot meter§r §7(line under the map)" },
@@ -902,6 +903,7 @@ const CONTROLS_FORM = form("Controls & HUD", "Screen buttons, menu item, meter &
   lbl("§7The buttons need slot 9 empty or holding the Pack Menu. /qol:menu always works."),
   div(), hdr("On the Screen"), F.jadeHud, F.idiotMeter, F.eventTimer,
   div(), hdr("Gestures & Mounts"), F.gestures, F.petWheel,
+  div(), hdr("Mars & Zoo"), F.rush,
 ], { then: (player) => {
   settleMenuItem(player, true);
   try { player.onScreenDisplay.setActionBar("§aSaved: Controls & HUD"); } catch {}
