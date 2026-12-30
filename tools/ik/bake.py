@@ -47,7 +47,7 @@ class Heavy_:
                 h += (np.isnan(q.tex[..., 0]) & inn).sum(); t += inn.sum()
             p["torn"] = h > .03 * max(1, t)
     # ---- the plain body
-    def shell(s, ps, m=5, tol=.3, axis=None, most=99, fit=.55, ends=(None, None), turn=None, res=None, dense=0, keep=None, wide=1.0, trim=.30, part=.16, least=.12, cap=(0, 0)):
+    def shell(s, ps, m=5, tol=.3, axis=None, most=99, fit=.55, ends=(None, None), turn=None, res=None, dense=0, keep=None, wide=1.0, trim=.30, part=.16, least=.12, cap=(0, 0), full=None, most_=.9):
         """m sides. tol: how far (units) the outline may stray before another ring is spent. fit: 0 corners on the sculpt, 1 faces on it. keep(centre, normal): which sides to make"""
         main = max(ps, key=lambda p: p["area"] if p["axis"] is not None else 0); A = np.array(main["axis"] if axis is None else axis, float); A = A[np.r_[True, np.linalg.norm(np.diff(A, axis=0), axis=1) > 1e-4]]
         w = np.array([(0, 0), (1, 0), (0, 1), (1, 1), (.5, 0), (.5, 1), (0, .5), (1, .5), (.5, .5)]); X = np.concatenate([k[0] * ((1 - w[:, :1]) * (1 - w[:, 1:])) + k[1] * (w[:, :1] * (1 - w[:, 1:])) + k[2] * w.prod(1, keepdims=True) + k[3] * ((1 - w[:, :1]) * w[:, 1:]) for p in ps for k in p["K"]])
@@ -81,7 +81,7 @@ class Heavy_:
         for i, k in zip(I[:-1], I[1:]):
             for j in range(m):
                 q = (j + 1) % m; K = np.array((V[i, j], V[i, q], V[k, q], V[k, j])); C = (Cn[i] + Cn[k]) / 2; d = np.array([unit(p - o - t * ((p - o) @ t)) for p, o, t in zip(K, (Cn[i], Cn[i], Cn[k], Cn[k]), (T[i], T[i], T[k], T[k]))])
-                if keep is None or keep(K.mean(0), unit(K.mean(0) - C)): out.append(dict(bone=bone, K=K, C=C, D=d, src=src, torn=torn and not (cap[0] and i == 0 or cap[1] and k == len(G) - 1), res=res, least=least, trim=trim, part=min(part, .1) if i in (0, I[-2]) and k in (I[1], I[-1]) else part, ids=[p["id"] for p in ps]))
+                if keep is None or keep(K.mean(0), unit(K.mean(0) - C)): out.append(dict(bone=bone, K=K, C=C, D=d, src=src, torn=torn and not (cap[0] and i == 0 or cap[1] and k == len(G) - 1), res=res, full=full, most=most_, least=least, trim=trim, part=min(part, .1) if i in (0, I[-2]) and k in (I[1], I[-1]) else part, ids=[p["id"] for p in ps]))
         return out
     # ---- and what it wears
     def ask(s, O, D, far, src, both=False):
@@ -98,11 +98,13 @@ class Heavy_:
             a0, b0, b1, a1 = K = F["K"]; m0, m1 = (a0 + b0) / 2, (a1 + b1) / 2; l = unit(m1 - m0); w = (b0 - a0) + (b1 - a1)
             if np.linalg.norm(w) < 1e-6 or np.linalg.norm(m1 - m0) < 1e-6: continue
             w = unit(w - l * (w @ l)); n = np.cross(l, w); mid = (m0 + m1) / 2; n = -n if n @ (mid - F["C"]) < 0 else n; k = np.array([((p - mid) @ w, (p - mid) @ l) for p in K]); g = min(grow, .07 * float(np.linalg.norm(b0 - a0) + np.linalg.norm(b1 - a1)) / 2 + .02); W, H = np.abs(k).max(0) + g; res = F["res"]; ni, nj = max(1, round(2 * W * res)), max(1, round(2 * H * res))
-            Ux, Ty = np.meshgrid(((np.arange(ni) + .5) / ni * 2 - 1) * W, ((np.arange(nj) + .5) / nj * 2 - 1) * H, indexing="ij"); area = sum(k[i][0] * k[(i + 1) % 4][1] - k[(i + 1) % 4][0] * k[i][1] for i in range(4)); kk = k if area > 0 else k[::-1]; over = np.zeros(Ux.shape)
+            xs = np.sort([[k[0][0], k[3][0]], [k[1][0], k[2][0]]], axis=1); xs = xs[np.argsort(xs.mean(1))]; full = F.get("full"); L_, R_ = (-W, W) if full is None else (xs[0, 1] + (xs[0, 0] - xs[0, 1]) * full - g, xs[1, 0] + (xs[1, 1] - xs[1, 0]) * full + g)          # full: the box is as wide as the middle of a tapering side, not as its wide end, and then nothing has to be cut
+            if full is not None and max(xs[0, 1] - xs[0, 0], xs[1, 1] - xs[1, 0]) * full > F.get("most", .9): L_, R_, full = -W, W, None
+            ni = max(1, round((R_ - L_) * res)); Ux, Ty = np.meshgrid(L_ + (np.arange(ni) + .5) / ni * (R_ - L_), ((np.arange(nj) + .5) / nj * 2 - 1) * H, indexing="ij"); area = sum(k[i][0] * k[(i + 1) % 4][1] - k[(i + 1) % 4][0] * k[i][1] for i in range(4)); kk = k if area > 0 else k[::-1]; over = np.zeros(Ux.shape)
             for (x0, y0), (x1, y1) in zip(kk, np.roll(kk, -1, 0)):
                 L = math.hypot(x1 - x0, y1 - y0)
                 if L > .03: over = np.maximum(over, -((x1 - x0) * (Ty - y0) - (y1 - y0) * (Ux - x0)) / L)
-            cut = over > max(g, .22 / res); cut &= over.max() > min(F.get('trim', trim), F.get('part', .16) * float(np.linalg.norm(b0 - a0) + np.linalg.norm(b1 - a1)))
+            cut = over > max(g, .22 / res); cut &= full is None and over.max() > min(F.get('trim', trim), F.get('part', .16) * float(np.linalg.norm(b0 - a0) + np.linalg.norm(b1 - a1)))
             y0, y1 = (k[0][1] + k[1][1]) / 2, (k[2][1] + k[3][1]) / 2; v = np.clip((Ty - y0) / (y1 - y0), 0, 1); xa, xb = k[0][0] + (k[3][0] - k[0][0]) * v, k[1][0] + (k[2][0] - k[1][0]) * v; u = np.clip((Ux - xa) / np.where(np.abs(xb - xa) < 1e-6, 1e-6, xb - xa), 0, 1); P = mid + Ux[..., None] * w + Ty[..., None] * l; d = F["D"]; u_, v_ = u[..., None], v[..., None]
             D = unit((d[0] * (1 - u_) + d[1] * u_) * (1 - v_) + (d[3] * (1 - u_) + d[2] * u_) * v_ + n * .15) if not F.get("flat") else np.broadcast_to(n, P.shape); R = float(np.linalg.norm(K - F["C"], axis=1).mean()); up = F.get("up", .5 + .35 * R); O, D = (P + D * up).reshape(-1, 3), np.array(D).reshape(-1, 3); far = np.full(len(O), up + F.get("deep", 1.05 * R + .3)); col, N, st = s.ask(O, D, far, F["src"])
             for src in (F["src"], np.nonzero(s.bone == F["bone"])[0]):                                  # what the slanted ray missed: straight in, then whatever else the bone has there
@@ -110,9 +112,9 @@ class Heavy_:
                 if len(m) and not F.get("flat"): c2, n2, s2 = s.ask(P.reshape(-1, 3)[m] + n * .5, np.broadcast_to(n, (len(m), 3)), np.full(len(m), .5 + 1.1 * R), src); g2 = s2 == 1; col[m[g2]], N[m[g2]], st[m[g2]] = c2[g2], n2[g2], 1
             if (st == 1)[~cut.ravel()].mean() < F.get("least", .12): s.lost += 1; continue              # nothing painted under it: a face nobody sees
             L = light(n); lamp = lambda x: .62 + .44 * np.maximum(0, x @ L); f = np.clip(1 + relief * (lamp(N) / lamp(n) - 1), .60, 1.18); col = (col * f[:, None]).reshape(ni, nj, 3); st = st.reshape(ni, nj); good = st == 1
-            j = distance_transform_edt(~good, return_distances=False, return_indices=True); col = col[j[0], j[1]]; hole = cut | ((st == 3) if F["torn"] else False) | ((st == 0) if F.get("flat") else False); col = np.clip(col, 0, 255); col[hole] = np.nan
+            j = distance_transform_edt(~good, return_distances=False, return_indices=True); col = col[j[0], j[1]]; hole = cut | ((st == 3) if F["torn"] else False) | ((st == 0) if F.get("flat") else False); hole &= hole.mean() > F.get('stray', .04); col = np.clip(col, 0, 255); col[hole] = np.nan
             if hole.all(): continue
-            q = Quad(); q.o, q.eu, q.ev, q.f, q.bone, q.tex, q.n, q.res, q.two = mid - w * W - l * H, w * 2 * W, l * 2 * H, None, F["bone"], col.astype(np.float32), n, res, F.get("two", False); quads.append(q); s.of[id(q)] = F["ids"][0]
+            q = Quad(); q.o, q.eu, q.ev, q.f, q.bone, q.tex, q.n, q.res, q.two = mid + w * L_ - l * H, w * (R_ - L_), l * 2 * H, None, F["bone"], col.astype(np.float32), n, res, F.get("two", False); quads.append(q); s.of[id(q)] = F["ids"][0]
         return quads
     def carve(s, quads, eye, look_, r, far=11.0):
         """an eye must see what it saw before: where the sculpt left it open and a plain face now stands in the way, that spot is cut out"""

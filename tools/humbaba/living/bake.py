@@ -7,16 +7,17 @@ import flesh, mesh
 import importlib.util as iu
 _s = iu.spec_from_file_location("ikbake", HERE.parents[1] / "ik" / "bake.py"); K = iu.module_from_spec(_s); _s.loader.exec_module(K)          # two files are called bake
 FILE = lambda ph: HERE / "models" / f"low_{ph}.npz"
+SKIN = ("hide", "flayed", "living", "skinned", "sinew"); BONE = ("goredbone", "deadbone", "oldbone"); SOLID = SKIN + BONE + ("bowelpaint", "raw", "gumpaint", "metal", "hornpaint", "dark", "<lambda>", "build")          # paints without tears in them
 LIMBS = ("upper", "mid", "fore", "thigh", "shin", "meta", "heel")
 def plan(H, ph, k=1.0):
     """which pieces become one, and how many sides and rings each may have. k: how coarse"""
     by = {}; F = []; [by.setdefault(p["bone"], []).append(p) for p in H.pieces if p["q"]]
     def go(ps, m, tol, **w):
         ps = [p for p in (ps if isinstance(ps, list) else [ps]) if p["live"] > 0 or len(ps) > 1]
-        if ps: F.extend(H.shell(ps, m, tol * k, **{**(dict(trim=.6, part=.40) if ps[0]["name"] in ("hide", "flayed", "bowelpaint") else {}), **w}))
+        if ps: F.extend(H.shell(ps, m, tol * k, **{**(dict(full=.72) if ps[0]["name"] in SOLID else {}), **w}))
     same = lambda p: F.extend(dict(quad=q) for q, i in zip(p["q"], p["i"]) if H.live[i])
     for bone, ps in by.items():
-        base = bone[:-1] if bone[-1] in "RL" else bone; skin = [p for p in ps if p["name"] in ("hide", "flayed")]; rest = [p for p in ps if p not in skin]; finger = base[0] in "ft" and len(base) in (2, 3) and base[-1] in "abc"
+        base = bone[:-1] if bone[-1] in "RL" else bone; skin = [p for p in ps if p["name"] in SKIN]; rest = [p for p in ps if p not in skin]; finger = base[0] in "ft" and len(base) in (2, 3) and base[-1] in "abc"
         big = max((p["area"] for p in skin), default=0)
         if base in LIMBS and skin:                                                                  # the roller across a joint stays its own piece, or the joint opens when it bends
             d = unit(H.S[bone]["tail"] - H.S[bone]["head"]); roll = [p for p in skin if p["area"] < .5 * big and p["axis"] is not None and abs(unit(p["axis"][-1] - p["axis"][0]) @ d) < .45]; go([p for p in skin if p not in roll], 5, .34, cap=(0, 0) if roll or ph != 4 else (1, 1)); [go(p, 5, .22, most=4, trim=.12) for p in roll]
@@ -31,7 +32,7 @@ def plan(H, ph, k=1.0):
             if n in ("sheet", "eyepaint", "loose"): same(p)
             elif n == "bowelpaint": go(p, 5 if bone == "head" else 4, .22 if bone == "head" else .26 if bone[:4] == "cord" or bone[:3] == "gut" else .55, fit=.28 if bone == "head" else .45, least=.35 if bone == "head" else .12)
             elif n == "nail": go(p, 4 if finger else 3, .25, most=3 if finger else 2, fit=.1 if finger else .55)
-            elif n == "ivory": go(p, 4, .2, most=3, fit=.75, trim=.08, res=5) if A > 14 else go(p, 4 if A > 5 else 3, .3, most=2, fit=.7, trim=.08, res=5.5)
+            elif n in ("ivory", "oldtooth"): go(p, 4 if A > 5 else 3, .2, most=3 if A > 14 else 2, fit=1.0, trim=.08, res=5)
             elif n == "hornpaint": go(p, 4, .32)
             elif bone[:6] == "tongue": go(p, 4, .35)
             elif bone[:5] == "drool": go(p, 3, .3, most=2)
@@ -39,7 +40,7 @@ def plan(H, ph, k=1.0):
             elif n == "metal": go(p, 4 if A > 60 else 5, .3)
             elif n == "torn" and A < 25: go(p, 3, .4, most=2)
             elif n == "build" and bone in ("hips", "spine", "chest", "neck1") and A < 60: go(p, 3 if A < 30 else 4, .4, most=3)
-            elif n == "goredbone" and bone == "head": go(p, 6 if A > 30 else 5, .22, fit=.1)
+            elif n in BONE and bone == "head": go(p, 6 if A > 30 else 5, .22, fit=.1)
             elif n == "raw" and bone == "head": go(p, 4 if A < 60 else 5, .4, fit=0)                        # the skull stays out of the eye sockets
             else: go(p, 4 if A < 60 else 5, .4)
     return F
@@ -56,14 +57,20 @@ def bare(ph):
     finally: del flesh.Flesh.face, flesh.Flesh.prune; mesh.Body.loft = old[2]
     return M, mark_of(seen_)
 def heavy(ph):
-    with K.Tap() as tap: M = Humbaba(phase=ph)
+    here, flesh.HERE = flesh.HERE, Path("/nowhere")                                           # all faces, also those that slim.py once left out: new moves may show them
+    try:
+        with K.Tap() as tap: M = Humbaba(phase=ph)
+    finally: flesh.HERE = here
     return M, tap.pieces, mark_of([p for p in tap.lofts])
 VIEWS = [(y, 8) for y in range(0, 360, 30)] + [(a, -28) for a in range(15, 360, 60)] + [(a, 48) for a in range(45, 360, 90)]
-def poses_of(M, ph):
-    """the poses in which a face has its chance to be seen"""
+MOVES = {1: ("long_swipe", "overhead", "lunge", "grab_high", "grab_low"), 2: ("long_swipe", "overhead", "lunge", "grab_high", "grab_low", "frenzy", "skitter"), 3: ("chain_cast",), 4: ("lord_walk", "blade_sweep", "chain_throw")}
+def poses_of(M, ph, each=4):
+    """the poses in which a face has its chance to be seen: standing, mouth wide open, and all he does in this phase"""
+    import attacks, phases
     P = M.body(jaw=3); M.finish([P], False); out = [P.bones()]; O = M.body(jaw=34); M.finish([O], False); out.append(O.bones())
-    if ph in (1, 2): w = walk(M)[0]; out += [w[i].bones() for i in range(5, len(w), 29)]
-    if ph == 1: m = maul(M, man())[0]; out += [m[i].bones() for i in (36, 62, 86, 113)]
+    if ph in (1, 2): w = walk(M)[0]; out += [w[i].bones() for i in range(5, len(w), 36)]
+    if ph == 3: w = phases.puppet(M); out += [w[i].bones() for i in range(4, len(w), 16)]
+    for a in MOVES.get(ph, ()): w = attacks.ALL[a](M)[0]; out += [w[int(len(w) * (i + .5) / each)].bones() for i in range(each)]
     return out
 def make(ph, k=1.0, got=None, speck=20, step=1):
     M, pieces, mark = got or heavy(ph); H = K.Heavy_(pieces, M.B.quads); H.S = M.S; quads = H.paint(plan(H, ph, k)); [H.carve(quads, M.S[e]["head"], unit(M.S[e]["tail"] - M.S[e]["head"]), float(np.linalg.norm(M.S[e]["tail"] - M.S[e]["head"]))) for e in ("eyeR", "eyeL") if any(q.bone == e for q in quads)]; n = np.zeros(len(quads), int)

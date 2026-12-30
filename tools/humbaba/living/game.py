@@ -69,10 +69,13 @@ def falling(G, M, B, before, seconds, seed, **k):
         for l in L:
             if l == main or l < 0: continue
             nb = f"{b}_{names[l].replace('.', '_')}"; nb in G.q or G.add(nb, b, M.S[b]["head"]); owner[nb] = int(l); move = [Q[i] for i in np.nonzero(k_ & (lab == l))[0]]; ids = {id(q) for q in move}; G.q[b] = [q for q in G.q[b] if id(q) not in ids]; G.q[nb] = move
+    glow = {id(q) for q, z in zip(Q, M.mesh.kind) if z == 2}; lit_ = [(b, [q for q in G.q[b] if id(q) in glow]) for b in list(G.names)]; lit_ = [(b, f) for b, f in lit_ if f]                   # the blade of light: a bone apart, so that it can go out
+    for b, f in lit_: G.add(f"{b}_blade", b, np.mean([q.o for q in f], 0)); G.q[f"{b}_blade"] = f; G.q[b] = [q for q in G.q[b] if id(q) not in glow]
     X0, R0 = F.frame(0); B0 = F.B0; out = []
     for i in range(round(seconds * 20)):
         X, R = F.frame(i / 20); W = {}
         for b in G.names:
+            if b.endswith("_blade"): q = max(.01, 1 - i / 7) if i % 3 != 1 else .01; W[b] = (*W[G.par[b]][:2], (q, q, q)); continue
             src = b if b in B0 else G.par[b]
             if src is None: continue
             r, t = B0[src] if src in B0 else W[G.par[b]]

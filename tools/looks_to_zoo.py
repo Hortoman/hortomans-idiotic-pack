@@ -32,6 +32,9 @@ KINGS |= {
     "rhino": dict(home="small/models/rhino", title="Rhinoceros beetle", box=(.9, .7), step=.436, speed=.06, egg=("#622614", "#bc6e4a"), names=dict(male="Male", female="Female", grub="Grub"), own=dict(grub=dict(box=(.7, .3), step=.25, speed=.03))),
     "termite": dict(home="small/models/termite", box=(.5, .3), step=.252, speed=.06, egg=("#e6d4b0", "#9a6428"), names=dict(worker="Worker", glue="Glue soldier", jaws="Jaw soldier", king="King", queen="Queen"), own=dict(queen=dict(box=(1., .6), speed=0.))),
 }
+# the boss of Babel, only to be looked at: he hurts nobody here. Written by tools/humbaba/living/game.py. step: blocks one round of his walk covers. erased: its coats a to h are the stages of being erased
+KINGS["humbaba"] = dict(home="humbaba/living/models/game", title="Humbaba", box=(1.8, 5.8), step=19.1, speed=.16, egg=("#cbbf8c", "#7a1512"), names=dict(phase0="Hung skeleton", phase1="Starved", phase2="Flayed", phase3="Held by the shadow", phase4="Whole", dying="Dying", erased="Erased"),
+    own=dict(phase0=dict(speed=0., step=1), phase3=dict(speed=0., step=1), phase4=dict(step=9.), dying=dict(speed=0., step=1), erased=dict(speed=0., step=1)))
 # replaced or waiting for a new drawing: an animal or a shape
 ASIDE = {"baryonyx_river", "baryonyx_mud", "baryonyx_heron", "baryonyx_young_river", "baryonyx_young_mud", "baryonyx_young_heron", "therizinosaurus_female", "therizinosaurus_young"}
 TEXTS = {"action.interact.qol_look_move": "Next move", "action.interact.qol_look_coat": "Next coat"}
