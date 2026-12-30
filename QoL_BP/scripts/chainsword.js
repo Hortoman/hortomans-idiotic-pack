@@ -1,4 +1,4 @@
-// FOR CLAUDE: read ../HANDOFF.md and docs/CHAINSWORD.md first. GILGAMESH'S CHAINSWORD (2.15.0, owner 2026-12-23): "trident-like (swing or throw), joined to the player by a visible leash;
+// FOR CLAUDE: read .synaptic/knowledge/game/chainsword.md first. GILGAMESH'S CHAINSWORD (2.15.0, owner 2026-12-23): "trident-like (swing or throw), joined to the player by a visible leash;
 // use again after throwing = lunge to the weapon; if it already hit the ground, it flies back to you instead."  REVERSED 2.16.0 (2026-12-24 21:10): lunge only when stuck (mob or block); in the air it comes back.
 // The item never leaves the hand: throwing swaps it for `qol:chainsword_out` (the chain), coming back swaps it again, so there is always exactly one. NOT TESTED IN GAME.
 import { world, system, ItemStack } from "@minecraft/server";
@@ -6,10 +6,10 @@ import { warnOnce } from "./util.js";
 
 export const SWORD = "qol:gilgamesh_chainsword", OUT = "qol:chainsword_out", THROWN = "qol:chainsword_thrown";
 export const HILT = "qol:broken_hilt", EYED = "qol:chainsword_eyed", GLIMMER = "qol:chainsword_glimmer", AWAKE = "qol:chainsword_awake";
-// THE EYE OF HUMBABA IN THE SWORD (T11, owner 2026-12-30): nothing to see at first; with use the violet begins to show; then it breaks, and what was in it stays free for good: harder, longer, faster.
-// One count per blow or throw that lands, kept in the sword itself. First guesses, both.
-export const SHOWS = 90, BREAKS = 240, BLADES = [SWORD, EYED, GLIMMER, AWAKE], USED = "qol:used";
-const FORCE = { out: 1.6, back: 1.8, chain: 24, damage: 10, lunge: 1.6 }, FREE = { out: 2.5, back: 2.8, chain: 38, damage: 15, lunge: 2.4 };
+// THE EYE OF HUMBABA IN THE SWORD (T47, owner 2026-12-30): the same sword with an eye in the hilt. It wears like netherite, with a bar, one for each blow or throw that lands. In three stages the energy inside
+// shows through the cracks; where any other weapon would break it turns for good into Humbaba's Cursed Chainsword: 15 damage, 48 blocks of chain, twice as fast (his numbers). The count is kept in the sword itself.
+export const BREAKING = "qol:chainsword_breaking", BREAKS = 2031, OPENS = 677, FALLS = 1354, BLADES = [SWORD, EYED, GLIMMER, BREAKING, AWAKE], FEEDS = [EYED, GLIMMER, BREAKING], USED = "qol:used";
+const FORCE = { out: 1.6, back: 1.8, chain: 24, damage: 10, lunge: 1.6 }, FREE = { out: 3.2, back: 3.6, chain: 48, damage: 15, lunge: 3.2 };
 export const force = (id) => id === AWAKE ? FREE : FORCE;
 export const bigTargets = [];   // for bodies far larger than their point on the floor: f(dim, at) -> { e, where(), struck(damage, player) } (humbaba.js)
 export const SPEED = 1.6, BACK_SPEED = 1.8, GRAVITY = 0.03, CHAIN = 24, DAMAGE = 10, HIT_R = 1.1, LUNGE_TICKS = 40, LUNGE_SPEED = 1.6, GIVE_UP = 600;
@@ -27,21 +27,39 @@ const rotOf = (v) => ({ x: (-Math.atan2(v.y, Math.hypot(v.x, v.z)) * 180) / Math
 // the same sword in another shape: what it has counted, its name and which blade it is go along
 const read = (it, k) => { try { return it?.getDynamicProperty?.(k); } catch { return undefined; } };
 export function like(it, to) {
-  const n = new ItemStack(to, 1); try { const u = read(it, USED), b = to === OUT ? it.typeId : undefined; if (u !== undefined) n.setDynamicProperty(USED, u); if (b && b !== SWORD) n.setDynamicProperty("qol:blade", b); if (it.nameTag) n.nameTag = it.nameTag; } catch (e) { warnOnce("chain-like", e); }
+  const n = new ItemStack(to, 1); try { const u = read(it, USED), b = to === OUT ? it.typeId : undefined; if (u !== undefined) n.setDynamicProperty(USED, u); if (b && b !== SWORD) n.setDynamicProperty("qol:blade", b); if (it.nameTag) n.nameTag = it.nameTag; if (FEEDS.includes(to) && u) wear(n, u); } catch (e) { warnOnce("chain-like", e); }
   return n;
 }
-/** A blow has landed with this blade: the eye in it has seen another one. Returns "shows" or "breaks" when something becomes visible. */
+/** Which sword it is after so many blows. */
+export const stageOf = (n) => n >= BREAKS ? AWAKE : n >= FALLS ? BREAKING : n >= OPENS ? GLIMMER : EYED;
+const wear = (it, n) => { try { const d = it.getComponent?.("minecraft:durability"); if (d) d.damage = Math.min(n, d.maxDurability - 1); } catch (e) { warnOnce("chain-wear", e); } };
+const later = (n, f) => system.runTimeout(() => { try { f(); } catch { /* he left */ } }, n);
+/** The sword in slot i (or its chain, while it is away) has now counted n blows. Returns "opens", "falls" or "breaks" when it turned into something else. */
+function count(player, c, i, it, n, at) {
+  const out = it.typeId === OUT, id = out ? read(it, "qol:blade") : it.typeId, next = stageOf(n);
+  it.setDynamicProperty(USED, n);
+  if (id !== EYED || next !== id) { try { player.dimension.spawnParticle("qol:violet", at ?? chest(player)); } catch {} }
+  if (next === id) { wear(it, n); c.setItem(i, it); return undefined; }
+  if (out) { it.setDynamicProperty("qol:blade", next); c.setItem(i, it); } else c.setItem(i, like(it, next));
+  const say = (t) => { try { player.onScreenDisplay.setActionBar(t); } catch {} };
+  if (next !== AWAKE) { sound(player.dimension, "respawn_anchor.charge", player.location, next === GLIMMER ? 0.6 : 0.45); say(next === GLIMMER ? "§5§oSomething in the hilt has opened its eye." : "§5§oThe blade is coming apart. Something inside is not."); return next === GLIMMER ? "opens" : "falls"; }
+  sound(player.dimension, "random.break", player.location, 0.8);                       // any other weapon would be gone now
+  later(8, () => { const l = chest(player); sound(player.dimension, "mob.warden.sonic_boom", player.location, 0.7); say("§d§lIt should have broken.");
+    for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283; player.dimension.spawnParticle("qol:violet", add(l, { x: Math.cos(a) * 1.4, y: Math.sin(a * 2) * 0.5, z: Math.sin(a) * 1.4 })); } });
+  return "breaks";
+}
+/** A blow has landed with this blade: the eye in it has seen another one. */
 export function fed(player, at) {
   try {
-    const c = bag(player), i = [player.selectedSlotIndex ?? 0, ...Array(c.size).keys()].find((k) => { const it = c.getItem(k), id = it?.typeId === OUT ? read(it, "qol:blade") : it?.typeId; return id === EYED || id === GLIMMER; });
-    if (i === undefined) return undefined; const it = c.getItem(i), out = it.typeId === OUT, id = out ? read(it, "qol:blade") : it.typeId, n = (read(it, USED) ?? 0) + 1, next = n >= BREAKS ? AWAKE : n >= SHOWS ? GLIMMER : EYED; it.setDynamicProperty(USED, n);
-    if (id === GLIMMER || next !== id) { try { player.dimension.spawnParticle("qol:violet", at ?? chest(player)); } catch {} }
-    if (next === id) { c.setItem(i, it); return undefined; }
-    if (out) { it.setDynamicProperty("qol:blade", next); c.setItem(i, it); } else c.setItem(i, like(it, next));
-    if (next === GLIMMER) { sound(player.dimension, "respawn_anchor.charge", player.location, 0.6); player.onScreenDisplay.setActionBar("§5§oSomething in the hilt has opened."); return "shows"; }
-    sound(player.dimension, "mob.warden.sonic_boom", player.location, 0.7); for (let k = 0; k < 14; k++) { const a = k / 14 * 6.283; try { player.dimension.spawnParticle("qol:violet", add(chest(player), { x: Math.cos(a) * 1.4, y: Math.sin(a * 2) * 0.5, z: Math.sin(a) * 1.4 })); } catch {} }
-    player.onScreenDisplay.setActionBar("§d§lThe eye breaks. It is out."); return "breaks";
+    const c = bag(player), i = [player.selectedSlotIndex ?? 0, ...Array(c.size).keys()].find((k) => { const it = c.getItem(k); return FEEDS.includes(it?.typeId === OUT ? read(it, "qol:blade") : it?.typeId); });
+    if (i === undefined) return undefined; const it = c.getItem(i);
+    return count(player, c, i, it, (read(it, USED) ?? 0) + 1, at);
   } catch (e) { warnOnce("chain-fed", e); }
+}
+/** Digging wears a sword too, and the game does that alone. Its own bar is let near the count, never past it, so that the game cannot break the sword before the eye does. */
+export function minded(player) {
+  const c = bag(player), i = player.selectedSlotIndex ?? 0, it = c.getItem(i); if (!FEEDS.includes(it?.typeId)) return;
+  const n = read(it, USED) ?? 0, d = it.getComponent?.("minecraft:durability")?.damage ?? n; if (d > n + 8) count(player, c, i, it, d);
 }
 // swap the first stack of `from` (the held slot first) for one `to`
 export function swap(player, from, to) {
@@ -55,11 +73,13 @@ export function retrieve(player) {
   try { s?.e.remove(); } catch {}
   if (swap(player, OUT, s?.blade ?? bladeIn(player))) sound(player.dimension, "item.trident.return", player.location);
 }
+const show = (e, blade) => { try { e.setProperty("qol:blade", Math.max(0, BLADES.indexOf(blade))); } catch (err) { warnOnce("chain-look", err); } };
 export function throwSword(player, blade = SWORD) {
   if (flying.has(player.id) || !swap(player, blade, OUT)) return false;
   const SPEED = force(blade).out;
   const dir = player.getViewDirection(), pos = add(player.getHeadLocation(), dir, 0.8), vel = { x: dir.x * SPEED, y: dir.y * SPEED, z: dir.z * SPEED };
   let e; try { e = player.dimension.spawnEntity(THROWN, pos); } catch (err) { warnOnce("chain-spawn", err); swap(player, OUT, blade); return false; }
+  show(e, blade);
   flying.set(player.id, { e, blade, dim: player.dimension.id, mode: "out", pos, vel, hit: new Set(), t0: system.currentTick });
   sound(player.dimension, "item.trident.throw", pos, 0.8);
   return true;
@@ -73,8 +93,12 @@ const free = (dim, p) => !solid(dim, p) && !solid(dim, { x: p.x, y: p.y + 1.5, z
 function pull(player, s) {
   const dim = player.dimension, from = player.location, goal = { x: s.pos.x, y: s.pos.y - 0.5, z: s.pos.z }, d = sub(goal, from), n = len(d);
   if (n < 0.4) return false;
-  const k = Math.min(1, force(s.blade).lunge / n), next = add(from, d, k);
-  const to = free(dim, next) ? next : free(dim, { ...next, y: next.y + 1 }) ? { ...next, y: next.y + 1 } : undefined;
+  const k = Math.min(1, force(s.blade).lunge / n), bits = Math.max(1, Math.ceil(n * k / 0.8)); let to, up = 0;
+  for (let i = 1; i <= bits; i++) {                                   // looked at every .8 blocks: at this speed a thin wall was jumped over
+    const next = add(from, d, k * i / bits); next.y += up;
+    if (!free(dim, next)) { if (!up && free(dim, { ...next, y: next.y + 1 })) { up = 1; next.y += 1; } else break; }
+    to = next;
+  }
   if (!to) return false;
   try { player.teleport(to); } catch (e) { warnOnce("chain-lunge", e); return false; }
   return k < 1;   // true while there is still way to go
@@ -134,7 +158,7 @@ function victim(dim, at, player, s) {
 function strike(player, t, s) {
   s.hit.add(t.id);
   const n = force(s.blade).damage; try { t.applyDamage(n, { cause: "entityAttack", damagingEntity: player }); if (s.big?.e === t) s.big.struck(n, player, s.pos); } catch (e) { warnOnce("chain-hit", e); }
-  if (s.blade === EYED || s.blade === GLIMMER) { const w = fed(player, s.pos); if (w) s.blade = w === "breaks" ? AWAKE : GLIMMER; } else if (s.blade === AWAKE) try { player.dimension.spawnParticle("qol:violet", s.pos); } catch {}
+  if (FEEDS.includes(s.blade)) { const w = fed(player, s.pos); if (w) { s.blade = { opens: GLIMMER, falls: BREAKING, breaks: AWAKE }[w]; show(s.e, s.blade); } } else if (s.blade === AWAKE) try { player.dimension.spawnParticle("qol:violet", s.pos); } catch {}
 }
 const solid = (dim, p) => { try { const b = dim.getBlock({ x: Math.floor(p.x), y: Math.floor(p.y), z: Math.floor(p.z) }); return !!b && !b.isAir && !b.isLiquid; } catch { return false; } };
 function fly(player, dim, s) {
@@ -172,16 +196,17 @@ export function step(player, s, tick) {
     if (tick - s.t0 > LUNGE_TICKS || !pull(player, s)) return retrieve(player);
   }
   try { s.e.teleport(s.pos, { rotation: rotOf(s.mode === "back" ? { x: -s.vel.x, y: -s.vel.y, z: -s.vel.z } : s.vel) }); } catch {}
-  if (tick % 2 === 0) { leash(dim, chest(player), s.pos); if (s.blade === AWAKE || (s.blade === GLIMMER && tick % 6 === 0)) try { dim.spawnParticle("qol:violet", s.pos); } catch {} }
+  if (tick % 2 === 0) { leash(dim, chest(player), s.pos); if (s.blade === AWAKE || (s.blade === BREAKING && tick % 4 === 0) || (s.blade === GLIMMER && tick % 8 === 0)) try { dim.spawnParticle("qol:violet", s.pos); } catch {} }
 }
 // the visible chain: links from the player to the blade
 export function leash(dim, a, b) {
-  const d = sub(b, a), n = Math.min(60, Math.ceil(len(d) / 0.45));
+  const d = sub(b, a), n = Math.min(80, Math.ceil(len(d) / 0.45));
   for (let i = 1; i < n; i++) { try { dim.spawnParticle("qol:chain_link", add(a, d, i / n)); } catch {} }
 }
 export function chainswordTick(tick) {
   const players = world.getAllPlayers();
   for (const p of players) { const s = flying.get(p.id); if (s) { try { step(p, s, tick); } catch (e) { warnOnce("chain-step", e); retrieve(p); } } }
+  if (tick % 20 === 0) for (const p of players) { try { minded(p); } catch (e) { warnOnce("chain-minded", e); } }
   if (tick % 100 === 0) {   // blades nobody owns (reload, the owner left)
     const owned = new Set([...flying.values()].map((s) => s.e.id));
     for (const id of new Set(players.map((p) => p.dimension))) { try { for (const e of id.getEntities({ type: THROWN })) if (!owned.has(e.id)) e.remove(); } catch {} }
@@ -189,7 +214,11 @@ export function chainswordTick(tick) {
 }
 export function chainswordForget(id) { const s = flying.get(id); flying.delete(id); try { s?.e.remove(); } catch {} }
 export function giveChain(player, id, n = 1) { try { bag(player).addItem(new ItemStack(id, n)); return true; } catch (e) { warnOnce("give-chain", e); return false; } }
+/** For trying them out: every stage, the third ten blows before its end. */
+export function giveEyes(player) {
+  try { for (const [id, n] of [[EYED, 0], [GLIMMER, OPENS], [BREAKING, BREAKS - 10], [AWAKE, 0]]) { const it = new ItemStack(id, 1); if (n) { it.setDynamicProperty(USED, n); wear(it, n); } bag(player).addItem(it); } return true; } catch (e) { warnOnce("give-eyes", e); return false; }
+}
 export function initChainsword() {
   world.afterEvents.itemUse.subscribe((ev) => { try { const id = ev.itemStack?.typeId; if (BLADES.includes(id) || id === OUT) use(ev.source, id); } catch (e) { warnOnce("chain-use", e); } });
-  world.afterEvents.entityHitEntity.subscribe((ev) => { try { const p = ev.damagingEntity; if (p?.typeId !== "minecraft:player") return; const id = bag(p).getItem(p.selectedSlotIndex ?? 0)?.typeId; if (id === EYED || id === GLIMMER) { const l = ev.hitEntity.location; fed(p, { x: l.x, y: l.y + 1, z: l.z }); } } catch (e) { warnOnce("chain-feed", e); } });
+  world.afterEvents.entityHitEntity.subscribe((ev) => { try { const p = ev.damagingEntity; if (p?.typeId !== "minecraft:player") return; const id = bag(p).getItem(p.selectedSlotIndex ?? 0)?.typeId; if (FEEDS.includes(id)) { const l = ev.hitEntity.location; fed(p, { x: l.x, y: l.y + 1, z: l.z }); } } catch (e) { warnOnce("chain-feed", e); } });
 }

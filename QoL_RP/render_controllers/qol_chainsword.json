@@ -1,0 +1,45 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.qol_chainsword": {
+      "arrays": {
+        "geometries": {
+          "Array.geos": [
+            "Geometry.default",
+            "Geometry.eyed",
+            "Geometry.glimmer",
+            "Geometry.breaking",
+            "Geometry.awake"
+          ]
+        },
+        "textures": {
+          "Array.skins": [
+            "Texture.default",
+            "Texture.eyed",
+            "Texture.glimmer",
+            "Texture.breaking",
+            "Texture.awake"
+          ]
+        },
+        "materials": {
+          "Array.mats": [
+            "Material.default",
+            "Material.lit",
+            "Material.lit",
+            "Material.lit",
+            "Material.lit"
+          ]
+        }
+      },
+      "geometry": "Array.geos[q.property('qol:blade')]",
+      "materials": [
+        {
+          "*": "Array.mats[q.property('qol:blade')]"
+        }
+      ],
+      "textures": [
+        "Array.skins[q.property('qol:blade')]"
+      ]
+    }
+  }
+}

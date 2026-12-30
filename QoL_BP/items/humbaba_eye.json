@@ -10,7 +10,7 @@
     "components": {
       "minecraft:icon": {
         "textures": {
-          "default": "humbaba_eye"
+          "default": "qol_humbaba_eye"
         }
       },
       "minecraft:max_stack_size": 1

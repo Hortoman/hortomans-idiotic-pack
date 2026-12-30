@@ -10,12 +10,15 @@
     "components": {
       "minecraft:icon": {
         "textures": {
-          "default": "qol_chainsword"
+          "default": "qol_chainsword_eyed"
         }
       },
       "minecraft:max_stack_size": 1,
       "minecraft:hand_equipped": true,
-      "minecraft:damage": 10
+      "minecraft:damage": 10,
+      "minecraft:durability": {
+        "max_durability": 2060
+      }
     }
   }
 }

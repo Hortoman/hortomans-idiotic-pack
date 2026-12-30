@@ -1,12 +1,12 @@
 // 2.15.0: the chainsword. Throw, hit, lunge, hit the ground, call back; never two, never zero. Mock only.
-import { world, system } from "@minecraft/server";
+import { world, system, ItemStack } from "@minecraft/server";
 import fs from "node:fs";
 import * as C from "./scripts/chainsword.js";
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
 
 let wall = 1e9, mobs = [], tick = 0;
 const particles = [];
-const dim = { id: "minecraft:overworld", spawnEntity: (id, at) => ({ id: "s" + Math.random(), typeId: id, isValid: true, removed: false, remove() { this.removed = true; this.isValid = false; }, teleport(l, o) { this.location = l; this.rot = o.rotation; } }),
+const dim = { id: "minecraft:overworld", spawnEntity: (id, at) => ({ id: "s" + Math.random(), typeId: id, isValid: true, removed: false, setProperty() {}, remove() { this.removed = true; this.isValid = false; }, teleport(l, o) { this.location = l; this.rot = o.rotation; } }),
   getBlock: ({ x, y }) => ({ isAir: x < wall && y >= 62, isLiquid: false }), spawnParticle: (n, at) => particles.push(at), runCommand() {},
   getEntities: (q) => mobs.filter((m) => !q.location || Math.hypot(m.location.x - q.location.x, m.location.y - q.location.y, m.location.z - q.location.z) <= q.maxDistance) };
 const slots = Array(9).fill(undefined);
@@ -58,4 +58,26 @@ dim.getBlock = roof; delete p.isOnGround; p.getViewDirection = () => ({ x: 1, y:
 const json = (f) => JSON.parse(fs.readFileSync(`${process.env.QOL_BP}/${f}`, "utf8"));
 ok(json("recipes/qol_chainsword.json")["minecraft:recipe_shapeless"].ingredients.map((i) => i.item).join() === "qol:broken_hilt,minecraft:iron_chain,minecraft:netherite_ingot", "hilt + chain + netherite ingot");
 ok(json("items/gilgamesh_chainsword.json")["minecraft:item"].components["minecraft:damage"] === 10, "swung: a heavy sword");
+{ // T47: Humbaba's eye in the sword
+  const N = C.BREAKS, clock = []; system.runTimeout = (f) => { clock.push(f); return 1; };
+  const made = (id, props = {}, damage = 0) => { const dur = C.FEEDS.includes(id) ? { damage, maxDurability: 2060 } : undefined; return { typeId: id, props, amount: 1, getDynamicProperty: (k) => props[k], setDynamicProperty: (k, v) => { props[k] = v; }, getComponent: (c) => (c === "minecraft:durability" ? dur : undefined) }; };
+  Object.assign(ItemStack.prototype, { getDynamicProperty(k) { return this.props?.[k]; }, setDynamicProperty(k, v) { (this.props ||= {})[k] = v; }, getComponent(c) { return c === "minecraft:durability" && C.FEEDS.includes(this.typeId) ? (this.dur ||= { damage: 0, maxDurability: 2060 }) : undefined; } });
+  const bars = [], shown = []; p.onScreenDisplay = { setActionBar: (x) => bars.push(x) }; const spawn = dim.spawnEntity; dim.spawnEntity = (a, b) => { const e = spawn(a, b); e.setProperty = (k, v) => shown.push([k, v]); return e; };
+  const hold = (id, n) => { reset(); slots[2] = made(id, n ? { "qol:used": n } : {}, n); }, n = () => slots[2].getDynamicProperty("qol:used");
+  hold(C.EYED); C.fed(p); ok(n() === 1 && slots[2].typeId === C.EYED && slots[2].getComponent("minecraft:durability").damage === 1, "a blow: one off the bar, the same sword");
+  hold(C.EYED, C.OPENS - 1); ok(C.fed(p) === "opens" && slots[2].typeId === C.GLIMMER && n() === C.OPENS, "after a third the eye opens; the count goes along");
+  hold(C.GLIMMER, C.FALLS - 1); ok(C.fed(p) === "falls" && slots[2].typeId === C.BREAKING, "after two thirds the blade comes apart");
+  hold(C.BREAKING, N - 1); ok(C.fed(p) === "breaks" && slots[2].typeId === C.AWAKE, "after 2031 it does not break: it is Humbaba's now"); clock.forEach((f) => f()); ok(bars.at(-1).includes("should have broken"), "and says so");
+  hold(C.AWAKE); ok(C.fed(p) === undefined && slots[2].typeId === C.AWAKE, "for good");
+  hold(C.SWORD); ok(C.fed(p) === undefined, "Gilgamesh's own sword never wears");
+  hold(C.GLIMMER, 700); slots[2].getComponent("minecraft:durability").damage = 702; C.minded(p); ok(n() === 700, "what the game takes off by itself for a blow is not counted twice"); slots[2].getComponent("minecraft:durability").damage = 760; C.minded(p); ok(n() === 760, "digging wears it as well");
+  hold(C.BREAKING, 1900); slots[2].getComponent("minecraft:durability").damage = 2040; C.minded(p); ok(slots[2].typeId === C.AWAKE, "nor can digging break it before its time");
+  const far = (id) => { hold(id); C.use(p, id); let m = 0; run(60, () => { m = Math.max(m, st().pos.x); return false; }); C.retrieve(p); return m; }; p.getHeadLocation = () => ({ x: 0, y: 90, z: 0 }); p.location = { x: 0, y: 88, z: 0 };
+  const speed = (id) => { hold(id); C.use(p, id); const a = st().pos.x; run(1); const v = st().pos.x - a; C.retrieve(p); return v; }; ok(Math.abs(speed(C.AWAKE) / speed(C.SWORD) - 2) < 0.02 && Math.abs(speed(C.EYED) - speed(C.SWORD)) < 1e-9, "Humbaba's flies twice as fast, the one with the eye like the plain one"); ok(C.force(C.AWAKE).chain === 48 && C.force(C.AWAKE).damage === 15 && C.force(C.BREAKING).chain === 24 && C.force(C.BREAKING).damage === 10, "48 blocks and 15 damage, and not before");
+  p.getHeadLocation = () => ({ x: 0, y: 65.6, z: 0 }); hold(C.BREAKING, N - 1); const foe = { id: "z", typeId: "minecraft:zombie", isValid: true, location: { x: 6, y: 64.6, z: 0 }, applyDamage() {}, getComponent: () => undefined }; mobs = [foe]; shown.length = 0; C.use(p, C.BREAKING); ok(slots[2].typeId === C.OUT && shown.at(-1)[1] === 3, "thrown: the blade in the air shows its stage"); run(20, () => st().mode === "mob"); ok(st().blade === C.AWAKE && shown.at(-1)[1] === 4, "it can turn in the air"); C.retrieve(p); ok(slots[2].typeId === C.AWAKE, "and comes back as Humbaba's");
+  reset(); wall = 40; slots[2] = made(C.AWAKE); C.use(p, C.AWAKE); run(40, () => st().mode === "ground"); wall = 1e9; const was = dim.getBlock; dim.getBlock = (b) => (b.x === 20 ? { isAir: false, isLiquid: false } : was(b)); C.use(p, C.OUT); run(60); ok(p.location.x < 20, "pulled at that speed he still stops at a wall one block thick: " + p.location.x.toFixed(1)); dim.getBlock = was;
+  reset(); slots.fill(undefined); C.giveEyes(p); ok(slots.filter(Boolean).length === 4, "all stages to try from the menu");
+}
+for (const [k, d] of [["eyed", 10], ["glimmer", 10], ["breaking", 10], ["awake", 15]]) { const c = json(`items/chainsword_${k}.json`)["minecraft:item"].components, dur = c["minecraft:durability"]; ok(c["minecraft:damage"] === d && (k === "awake" ? !dur : dur.max_durability > C.BREAKS), `${k}: ${d} damage, ${dur ? "a bar" : "no bar, it cannot break"}`); }
+ok(json("recipes/chainsword_eyed.json")["minecraft:recipe_shapeless"].ingredients.map((i) => i.item).join() === "qol:gilgamesh_chainsword,qol:humbaba_eye", "chainsword + Eye of Humbaba");
 console.log(fails ? `${fails} FAILED` : "ALL PASSED"); process.exit(fails ? 1 : 0);

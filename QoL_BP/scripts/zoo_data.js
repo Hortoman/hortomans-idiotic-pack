@@ -1290,6 +1290,7 @@ export const ZOO = {
   "qol:boogie_bomb",
   "qol:broken_hilt",
   "qol:chainsword_awake",
+  "qol:chainsword_breaking",
   "qol:chainsword_eyed",
   "qol:chainsword_glimmer",
   "qol:communion",

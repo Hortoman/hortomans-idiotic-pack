@@ -4,19 +4,18 @@
     "description": {
       "identifier": "qol:chainsword_awake",
       "menu_category": {
-        "category": "equipment"
+        "category": "none"
       }
     },
     "components": {
       "minecraft:icon": {
         "textures": {
-          "default": "chainsword_awake"
+          "default": "qol_chainsword_awake"
         }
       },
       "minecraft:max_stack_size": 1,
       "minecraft:hand_equipped": true,
-      "minecraft:damage": 15,
-      "minecraft:glint": true
+      "minecraft:damage": 15
     }
   }
 }

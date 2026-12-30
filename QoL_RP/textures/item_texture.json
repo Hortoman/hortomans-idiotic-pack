@@ -110,15 +110,6 @@
     "qol_portable_radio": {
       "textures": "textures/items/qol_portable_radio"
     },
-    "humbaba_eye": {
-      "textures": "textures/items/humbaba_eye"
-    },
-    "chainsword_glimmer": {
-      "textures": "textures/items/chainsword_glimmer"
-    },
-    "chainsword_awake": {
-      "textures": "textures/items/chainsword_awake"
-    },
     "qol_laser_rifle_iron": {
       "textures": "textures/items/qol_laser_rifle_iron"
     },
@@ -139,6 +130,21 @@
     },
     "qol_laser_blaster": {
       "textures": "textures/items/qol_laser_gun_iron"
+    },
+    "qol_humbaba_eye": {
+      "textures": "textures/items/qol_humbaba_eye"
+    },
+    "qol_chainsword_eyed": {
+      "textures": "textures/items/qol_chainsword_eyed"
+    },
+    "qol_chainsword_glimmer": {
+      "textures": "textures/items/qol_chainsword_glimmer"
+    },
+    "qol_chainsword_breaking": {
+      "textures": "textures/items/qol_chainsword_breaking"
+    },
+    "qol_chainsword_awake": {
+      "textures": "textures/items/qol_chainsword_awake"
     }
   }
 }

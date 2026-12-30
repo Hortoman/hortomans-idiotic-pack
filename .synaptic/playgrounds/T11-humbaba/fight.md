@@ -96,7 +96,7 @@
 | Shooters, backs | Who stays away is leapt after, or caught with the chain if he keeps running the same way. Behind him: backhand, kick, spin; only after a second at his back |
 | Lightning | Flesh, burst, twice falling apart, and the last one that breaks him into Broken Hilt and Eye |
 | You die or leave | He hangs again, the gifts stay, touch a fire and it begins |
-| The eye | Chainsword + Eye of Humbaba in the crafting table. Nothing to see for 90 landed blows, then violet shows; at 240 it breaks: 15 damage instead of 10, chain 38 instead of 24, half again as fast. The count stays in the sword |
+| The eye | Out since 2.88.0, by his new order (T47): [three stages, netherite's wear, 15 damage, 48 blocks, twice as fast](../../knowledge/game/chainsword.md#the-eye-in-the-sword-t47). The branch still holds the first form: at the merge main wins |
 | Cheats | Menu, Tower of Babel, Humbaba: to his post, any body here, take him away. Give: Eye, awake sword |
 
 **Fairness, measured:** a player who stands still is hit (always in front, two times in three or more behind him), and one who starts to run half a second before it has at least 4 of 12 directions that save him.
