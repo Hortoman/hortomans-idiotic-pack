@@ -6,6 +6,7 @@
              --density head=4,=2    texels a unit at most, by the beginning of a bone's name, first match counts; nothing before the = is all the rest. Faces with holes keep theirs: their edge is the outline
              --care head,jaw=3      what is seen of these counts so many times when faces are taken
              --hold jaw,mouth       bones that lose only faces nobody ever sees
+             --nest            paint that no pose shows gives its place on the sheet to other pieces: what shows keeps each texel. Not for an animal that also stands in poses its clips do not have
              --keep a,b             bones that stay whatever happens
 Faces. A face is worth what one would notice without it: at each pixel where it is in front, how far the colour of what stands behind it is from the first picture, and a lot more
 where there is only sky. The cheapest go first, a tenth at a time, then all are weighed again, over every clip and from all around. That takes the edges of plates and the insides of
@@ -100,6 +101,42 @@ def spare(a, most, care=(), times=3., say=print, hold=(), free=False):
             w = np.array([times if care and x.startswith(care) else 1. for x in names]); q = list(pool.map(_look, [(a, M[k::WORK], tmp, w) for k in range(WORK)])); total, worst = sum(t for t, _ in q), np.max([v for _, v in q], 0); score = total / len(M) + worst / 6; hold = hold or (); score[[bool(hold) and x.startswith(hold) and s > 0 for x, s in zip(names, score)]] = np.inf; first = np.flatnonzero(score == 0) if free else np.argsort(score, kind="stable")[:min(n - most, max(1, n // 12))]
             if not len(first): return a
             drop(a, set(first.tolist())); say(f"  {n} -> {n - len(first)} faces, the dearest of these cost {score[first[-1]]:.3f}", flush=True)
+# ---- paint that never shows
+def _shown(job):
+    a, part, n, side = job; S = list(sides()); H = np.zeros(a["ims"][0].shape[:2], bool); g0 = a["g"]
+    for i, (clip, t) in list(enumerate(moments(a["clips"], n)))[part::WORK]:
+        r = np.random.default_rng(i); a["g"] = g0 if i % 3 == 0 else {**g0, "bones": [{**b, "rotation": (np.array(b.get("rotation", [0, 0, 0]), float) + r.uniform(-5, 5, 3)).tolist()} for b in g0["bones"]]}        # between two moves the joints pass where no clip goes
+        P = posed(a, clip, t); mid, size = middle(P); who, tx, _ = raster(P, S[i * 11 % 48], side / size, (side, side), mid, a["ims"][0]); k = who[0] >= 0; H[tx[0][k][:, 0], tx[0][k][:, 1]] = True
+    return H
+def nest(a, n=360, side=760, margin=3):
+    """paint that no pose shows (the middle of a disc of which only the rim looks out) gives its place on the sheet to other tiles. What shows keeps each texel; holes count as shown"""
+    pack(a)
+    with ProcessPoolExecutor(WORK) as pool: H = np.any(list(pool.map(_shown, [(a, k, n, side) for k in range(WORK)])), 0)
+    a.pop("F", 0); a.pop("U", 0); on = a["ims"][0][..., 3] > 127; tiles = {}
+    for b in a["g"]["bones"]:
+        for c in b.get("cubes", []):
+            for q in c["uv"].values(): (x, y), (w, h) = q["uv"], q["uv_size"]; tiles.setdefault(tuple(int(round(v)) for v in (min(x, x + w), min(y, y + h), abs(w), abs(h))), []).append(q)
+    T = []
+    for (x, y, w, h), uses in tiles.items():                                                        # the margin stays inside the tile: its neighbour on the sheet is not its neighbour on the body
+        m = np.pad(H[y:y + h, x:x + w], margin); m = np.any([np.roll(m, (j, i), (0, 1)) for i in range(-margin, margin + 1) for j in range(-margin, margin + 1)], 0)[margin:margin + h, margin:margin + w] | ~on[y:y + h, x:x + w]; T.append((m, (x, y, w, h), uses))
+    T.sort(key=lambda t: (-t[0].sum(), -t[0].size)); best = None
+    for W in (256, 512, 1024):
+        if max(t[1][2] for t in T) > W or sum(t[0].sum() for t in T) > W * 1024: continue
+        full = np.zeros((1024, W), np.float32); at = []; F = np.fft.rfft2(full)
+        for m, (_, _, w, h), _ in T:
+            if m.sum() == 0: at.append((0, 0)); continue
+            M = np.zeros_like(full); M[:h, :w] = m; free = np.fft.irfft2(F * np.conj(np.fft.rfft2(M)), full.shape)[:1025 - h, :W + 1 - w] < .5
+            if not free.any(): at = None; break
+            y, x = np.unravel_index(free.argmax(), free.shape); at.append((int(x), int(y))); full[y:y + h, x:x + w] += m; F = np.fft.rfft2(full)
+        if at and (best is None or W * max(y + t[1][3] for t, (_, y) in zip(T, at)) < best[0]): best = (W * (H_ := max(y + t[1][3] for t, (_, y) in zip(T, at))), W, H_, at)
+    if not best: return a
+    _, W, high, at = best; deep = np.concatenate(a["ims"], 2); new = np.zeros((high, W, deep.shape[2]), np.uint8)
+    for care in (False, True):                                                                      # first whole tiles, so that what is left over still looks like skin; then what shows
+        for (m, (x, y, w, h), uses), (X, Y) in zip(T, at):
+            k = m if care else np.ones_like(m); new[Y:Y + h, X:X + w][k] = deep[y:y + h, x:x + w][k]
+    for (m, (x, y, w, h), uses), (X, Y) in zip(T, at):
+        for q in uses: q["uv"] = [q["uv"][0] - x + X, q["uv"][1] - y + Y]
+    a["ims"] = [new[..., i:i + 4] for i in range(0, new.shape[2], 4)]; a["g"]["description"].update(texture_width=W, texture_height=high); return a
 # ---- bones
 def fold(a, keep=()):
     """takes out the bones nobody names; their boxes hang from the parent with the turn they had"""
@@ -194,6 +231,23 @@ def compare(a, b, n=4, m=12, side=520):
             for x, p in ((a, P), (b, Q)): who, tx, _ = raster(p, V, side / size, (side, side), mid, x["ims"][0]); im.append((who[0] >= 0, colour(who[0], tx[0], x["ims"][0], light(p, V))))
             (o, c), (o2, c2) = im; out.append(((o ^ o2).sum() / o.sum() * 100, np.abs(c - c2)[o & o2].mean(), k, round(t, 2), j))
     e = np.array([q[:2] for q in out]); return {"outline %": round(e[:, 0].mean(), 2), "worst": round(e[:, 0].max(), 2), "colour": round(e[:, 1].mean(), 1), "worst colour": round(e[:, 1].max(), 1), "where": out[int(e[:, 0].argmax())][2:]}
+def fine(a, b, zones=("neck,nape", "back", "flank", "tail", "head,jaw"), px=16, clip=None, t=0.):
+    """what `compare` does not see: the fine drawing of the skin, by zone, close up (3 blocks). For each zone, in % of the first animal: how much contrast of fine detail is left, and how much of it is
+    the same drawing. Resampled paint loses both; paint given its contrast back keeps the first and loses the second. back and flank: the bones that begin with body, chest or hip, by the way they face"""
+    P, Q = posed(a, clip, t), posed(b, clip, t); mid, size = middle(P); W = int(size * px * .8); names = [f[0].lower() for f in a["F"]]; up = np.cross(P[1], P[2]); up = np.abs(up[:, 1]) / (np.linalg.norm(up, axis=1) + 1e-9); got = {z: [] for z in zones}
+    def kind(i): return next((z for z in zones if (z in ("back", "flank") and names[i].startswith(("body", "chest", "hip")) and (up[i] > .6) == (z == "back")) or names[i].startswith(tuple(z.split(",")))), None)
+    of_ = np.array([zones.index(kind(i)) if kind(i) else -1 for i in range(len(names))] + [-1])
+    def blur(x, n=5): c = np.pad(x, ((n // 2 + 1, n // 2), (n // 2 + 1, n // 2)), "edge").cumsum(0).cumsum(1); return (c[n:, n:] - c[:-n, n:] - c[n:, :-n] + c[:-n, :-n]) / n / n
+    for yaw, tip in ((90, 5), (215, 14), (35, 30)):
+        V = rot(-tip, 0, 0) @ rot(0, yaw, 0) @ np.diag([-1., 1, 1]); im = []
+        for x, p in ((a, P), (b, Q)): who, tx, _ = raster(p, V, px, (W, W), mid, x["ims"][0]); g = colour(who[0], tx[0], x["ims"][0], np.ones(len(p[0]))).mean(2).astype(np.float64); im.append((who[0], g - blur(g)))
+        z = of_[im[0][0]]; both = (blur((im[0][0] >= 0).astype(float)) > .99) & (im[1][0] >= 0)
+        for i, n in enumerate(zones): k = both & (z == i); got[n].append(np.stack([im[0][1][k], im[1][1][k]]))
+    out = {}
+    for n, q in got.items():
+        q = np.concatenate(q, 1)
+        if q.shape[1] > 500: out[n] = (int(round(q[1].std() / q[0].std() * 100)), int(round(np.corrcoef(q)[0, 1] * 100)))
+    return out
 def save(a, name, coats, out, ident):
     out = Path(out); out.mkdir(parents=True, exist_ok=True); g = a["g"]; g["description"]["identifier"] = f"geometry.{ident}"; tidy = lambda v: round(v, 4) if isinstance(v, float) else [tidy(x) for x in v] if isinstance(v, list) else {k: tidy(x) for k, x in v.items()} if isinstance(v, dict) else v
     (out / f"{name}.geo.json").write_text(json.dumps({"format_version": "1.12.0", "minecraft:geometry": [tidy(g)]}, separators=(",", ":")) + "\n"); [Image.fromarray(i).save(out / f"{c}.png", optimize=True) for c, i in zip(coats, a["ims"])]
@@ -202,8 +256,10 @@ def of(mob):
     d = load(RP / f"entity/{mob}.entity.json")["minecraft:client_entity"]["description"]; ids = set(d["geometry"].values()); G = [(p, g) for p in RP.glob("models/entity/*.json") for g in load(p).get("minecraft:geometry", []) if g["description"]["identifier"] in ids]; p = max(G, key=lambda q: sum(len(b.get("cubes", [])) for b in q[1]["bones"]))[0]; coats = [RP / f"{t}.png" for t in d["textures"].values()]; an = [f for f in RP.glob("animations/*.json") if set(load(f).get("animations", {})) & set(d.get("animations", {}).values())]
     return animal(p, coats, an), [c.stem for c in coats]
 if __name__ == "__main__":
-    q = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); q.add_argument("mob"); q.add_argument("--out", required=True); q.add_argument("--faces", type=int); q.add_argument("--fold", action="store_true"); q.add_argument("--density", default=""); q.add_argument("--care", default=""); q.add_argument("--keep", default=""); q.add_argument("--hold", default=""); o = q.parse_args()
+    q = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); q.add_argument("mob"); q.add_argument("--out", required=True); q.add_argument("--faces", type=int); q.add_argument("--fold", action="store_true"); q.add_argument("--density", default=""); q.add_argument("--care", default=""); q.add_argument("--keep", default=""); q.add_argument("--hold", default=""); q.add_argument("--nest", action="store_true"); o = q.parse_args()
     a, coats = of(o.mob); first, _ = of(o.mob); print("was", count(a)); care, _, times = o.care.partition("="); split = lambda s: tuple(v for v in s.lower().split(",") if v)
     if o.fold: fold(a, [v for v in o.keep.split(",") if v])
     if o.faces: spare(a, o.faces, split(care), float(times or 3), hold=split(o.hold))
-    pack(a, [(k, float(v)) for k, v in (s.split("=") for s in o.density.lower().split(",") if s)]); print("is ", count(a)); print("differs", compare(first, a)); save(a, f"{o.mob}_lean", [f"{c}_lean" for c in coats], o.out, f"qol_{o.mob.removeprefix('qol_')}_lean")
+    pack(a, [(k, float(v)) for k, v in (s.split("=") for s in o.density.lower().split(",") if s)])
+    if o.nest: nest(a)
+    print("is ", count(a)); print("differs", compare(first, a)); print("fine detail left, and the same drawing, %:", fine(first, a)); save(a, f"{o.mob}_lean", [f"{c}_lean" for c in coats], o.out, f"qol_{o.mob.removeprefix('qol_')}_lean")
