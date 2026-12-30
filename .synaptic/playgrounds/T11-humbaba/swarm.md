@@ -33,7 +33,8 @@ Order of play for the film: skeleton on the post, bolts light four campfires, on
 
 ## Third part (his words, 2026-12-30, 09:48): the full set of moves. HELD
 
-- **Nothing of this is published until he says so.** It lies on the local branch `hold/humbaba-moves`, with no new version number.
+- **No new version of the pack until he says so.** The work is on main under `tools/humbaba/living` only; nothing in `QoL_BP` or `QoL_RP` has changed, and the version number stays. Nobody runs `looks_to_zoo.py humbaba` before his word. (10:24: "I meant held back from updating the pack, you must always collude with brain.")
+- **Waiting for:** his result on the models and the animations (he has the video of all new moves, made from the game files), and which two items the eye and the hilt make (my proposal: hilt = his chainsword, eye = a charm that shows mobs through walls).
 - What he saw wrong: the sword never left the hand and only a chain took the victim; the sword seemed to be in the wrong hand. Cause: a hook was thrown by the empty left hand, and the sword was modelled as a part of the right one. Now `sword` is a bone of its own (`flesh.py`) with its chain on it.
 - His order: the sword sticks in the player, then Humbaba pulls on the chain; a walk for every phase; attacks and grabs; the grabs of phases 3 and 4 go by the chain; polish the deaths and the changes of phase. **After the fight only the eye and the hilt remain: they will make two different items.** Which two he has not said.
 - [2026-12-30] **Drawn and written as game files** (`living/chains.py`, `gaits.py`, `changes.py`, exporter `game.py`):
