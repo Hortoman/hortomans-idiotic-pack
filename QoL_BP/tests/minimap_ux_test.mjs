@@ -134,9 +134,12 @@ ok(nLab.color[0] === 1.0 && nLab.color[1] < 0.4 && nLab.color[2] < 0.4, "Rei-sty
 ok(hud.qol_bar_tr_c && hud.qol_bar_tr_c.shadow === true && hud.qol_bar_tr_c.text_alignment === "right" &&
   hud.qol_bar_tr_c.anchor_from === "bottom_right" && hud.qol_bar_tr_c.anchor_to === "bottom_right" &&
   hud.qol_bar_tr_c.offset[0] === -24 && hud.qol_bar_tr_c.offset[1] === -2 &&
-  hud.qol_bar_tr_c.font_scale_factor === 0.52 &&
-  hud.qol_bar_tr_c_x && hud.qol_bar_tr_c_y && hud.qol_bar_tr_c_xy,
-  "TR 4-copy bar sits at bottom-right [-24,-2] with BAR_SCALE=0.52 and shadow=true on primary copy");
+  hud.qol_bar_tr_c.font_scale_factor === 0.58 && hud.qol_bar_tr_c.line_padding === 1 &&
+  !hud.qol_bar_tr_c_x && !hud.qol_bar_tr_c_y && !hud.qol_bar_tr_c_xy &&
+  hud.qol_bar_plate_1 && hud.qol_bar_plate_8 &&
+  JSON.stringify(hud.qol_bar_plate_1.bindings).includes("§h§1") &&
+  JSON.stringify(hud.qol_bar_plate_8.bindings).includes("§h§8"),
+  "TR single crisp bar sits at bottom-right [-24,-2] with BAR_SCALE=0.58, line_padding=1 & §h§1..8 plates");
 ok(["circ", "hex", "sq", "huge"].every((sh) => ["white", "brass", "cyan"].every((st) => existsSync(`${RP}/textures/ui/qol_map_frame_${sh}_${st}.png`))),
   "all 12 shape x style frame textures exist");
 ok([...Array(16).keys()].every((i) => existsSync(`${RP}/textures/ui/qol_map_arrow_${String(i).padStart(2, "0")}.png`)), "all 16 directional arrow textures exist");
@@ -558,8 +561,8 @@ ok(Boolean(settingsPage && settingsPage.title.startsWith("§q§3§r") &&
 const hudJson = JSON.parse(readFileSync(`${RP}/ui/hud_screen.json`, "utf8"));
 ok(existsSync(`${RP}/textures/ui/qol_map_frame_huge.png`) && existsSync(`${RP}/textures/ui/qol_map_bg_huge.png`),
   "dedicated Fullmap 3:2 frame and bg textures exist");
-ok(JSON.stringify(hudJson.qol_map_huge).includes("qol_map_frame_huge") && hudJson.qol_bar_hr_h && hudJson.qol_bar_hr_h_xy,
-  "qol_map_huge uses qol_map_frame_huge and centered 4-copy qol_bar_hr_h bar");
+ok(JSON.stringify(hudJson.qol_map_huge).includes("qol_map_frame_huge") && hudJson.qol_bar_hr_h && !hudJson.qol_bar_hr_h_xy,
+  "qol_map_huge uses qol_map_frame_huge and centered single crisp qol_bar_hr_h bar");
 ok(M.projectionMode({ mapZoom: 1, mapProjection: 0 }, true, "minecraft:overworld") === "2.5D" &&
    M.projectionMode({ mapZoom: 2, mapProjection: 0 }, true, "minecraft:overworld") === "2.5D" &&
    M.projectionMode({ mapZoom: 3, mapProjection: 0 }, true, "minecraft:overworld") === "2D" &&
@@ -943,15 +946,20 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   const fc = hud.qol_fullmap_close_btn;
   const fcMap = fc?.button_mappings?.find?.((m) => m.to_button_id === "button.slot_9");
   ok(hb?.type === "button" && hb.focus_enabled === false &&
+     hb.default_focus_precedence === 10 && hb.always_handle_pointer === true &&
+     hb.consume_event === true && hb.prevent_touch_input === true &&
      !hb.collection_name && hb.collection_index === undefined &&
      hbMap?.from_button_id === "button.menu_select" && hbMap.mapping_type === "pressed" &&
-     hbMap.button_up_right_of_first_refusal === true &&
+     hbMap.consume_event === true && hbMap.button_up_right_of_first_refusal === undefined &&
      JSON.stringify(hb.bindings).includes("§d§1") && JSON.stringify(hb.bindings).includes("qolmapHRh") &&
-     fc?.type === "button" && fc.layer === 58 &&
+     fc?.type === "button" && fc.layer === 58 && fc.prevent_touch_input === true &&
+     fc.always_handle_pointer === true && fc.consume_event === true &&
+     fc.default_focus_precedence === 10 && fc.focus_enabled === false &&
      JSON.stringify(fc.size) === "[24,24]" && JSON.stringify(fc.offset) === "[114,28]" &&
      !fc.collection_name && fcMap?.from_button_id === "button.menu_select" &&
+     fcMap.consume_event === true && fcMap.button_up_right_of_first_refusal === undefined &&
      JSON.stringify(fc.bindings).includes("qolmapHRh"),
-    "UI Lab: qol_hud_btn & qol_fullmap_close_btn map button.menu_select -> button.slot_9 cleanly");
+    "UI Lab: qol_hud_btn & qol_fullmap_close_btn set prevent_touch_input=true and map to button.slot_9");
   ok(!hud.qol_jade_pill &&
      hud["qol_jade_pill@hud.hud_actionbar_text"]?.visible?.includes("§q§j§r") &&
      JSON.stringify(hud.qol_jade_area?.bindings).includes("qolmapHRh") &&
@@ -1011,7 +1019,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   globalThis.__answers = [
     () => ({ canceled: false, selection: 1 }), // Map Modes -> opens sub-wheel
     () => ({ canceled: false, selection: 0 }), // Auto -> stays in Map Modes sub-wheel!
-    () => ({ canceled: false, selection: 5 }), // Back -> returns to Quick Wheel
+    () => ({ canceled: false, selection: 4 }), // Back (fixed SW slot 4) -> returns to Quick Wheel
     () => ({ canceled: true }),
   ];
   MENU.openQuickWheel(wpPlayer);
@@ -1024,11 +1032,12 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
      qw0.buttons.every((b, i) => b.startsWith(`§w${i}`)) &&
      qw0.buttons[5] === "§w5§rFull Menu" &&
      new Set(qw0.icons).size === 6 &&
-     mw1?.title === "§q§w§rMap Modes" && mw1.buttons?.[0] === "§w0§rAuto" &&
-     mw1.buttons?.[1] === "§w1§r§f2.5D Map" && mw1.buttons?.[4]?.startsWith("§w4§rZoom:") && mw1.buttons?.[5] === "§w5§rBack" &&
+     mw1?.title === "§q§w§rMap Modes" && mw1.buttons?.[0] === "§w0§rAuto\n§a● ON§r" &&
+     mw1.buttons?.[1] === "§w1§rZoom: 1x" && mw1.buttons?.[2]?.startsWith("§w2§rView: ") &&
+     mw1.buttons?.[4] === "§w4§rBack" && mw1.buttons?.[5]?.startsWith("§w5§rCorner: ") &&
      mwStay?.title === "§q§w§rMap Modes" &&
      qw2?.title === "§q§w§rQuick Wheel",
-    "UI Lab v2.2: Quick Wheel slot 5 is safe Full Menu, Map Modes starts at Auto, stays on pick & pops Back cleanly");
+    "UI Lab v2.2: Quick Wheel slot 5 is safe Full Menu, Map Modes uses fixed slots, View toggle, Corner & SW Back");
 
   const fakeMount = {
     id: "m_wheel_1", typeId: "qol:solifuge", location: { x: 12, y: 70, z: 20 }, dimension: ww,
@@ -1319,11 +1328,11 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   MENU.openMenu(fmP);
   for (let i = 0; i < 4; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const fmOffDock = CFG.getCfg(fmP).giantMap === false;
-  globalThis.__answers = [(form) => ({ canceled: false, selection: 0 })];
+  globalThis.__answers = [(form) => ({ canceled: false, selection: 2 })];
   MENU.openQuickWheel(fmP);
   for (let i = 0; i < 4; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const fmWheelOn = CFG.getCfg(fmP).giantMap === true;
-  globalThis.__answers = [(form) => ({ canceled: false, selection: 0 })];
+  globalThis.__answers = [(form) => ({ canceled: false, selection: 2 })];
   MENU.openQuickWheel(fmP);
   for (let i = 0; i < 4; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const fmWheelOff = CFG.getCfg(fmP).giantMap === false;
@@ -1573,7 +1582,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   system.currentTick += 20;
   globalThis.__shown = [];
   globalThis.__answers = [
-    (form) => ({ canceled: false, selection: 2 }), // Gear & Tools
+    (form) => ({ canceled: false, selection: 4 }), // Gear & Tools
     () => ({ canceled: true }),
   ];
   const emptyOpened = MENU.handleHotbarSlotSelect({ player: r4P, newSlotSelected: 8, previousSlotSelected: 2, itemStack: undefined });
@@ -1585,11 +1594,11 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
     rootForm.buttons.some((b) => b.includes("Gear & Tools")) &&
     rootForm.buttons.some((b) => b.includes("Worlds & Tome")) &&
     rootForm.buttons.some((b) => b.includes("Diagnostics")) &&
-    gearForm?.buttons?.length === 6 && gearForm.buttons[5].includes("Back");
+    gearForm?.buttons?.length === 6 && gearForm.buttons[4].includes("Back");
 
   globalThis.__shown = [];
   globalThis.__answers = [
-    (form) => ({ canceled: false, selection: 3 }), // Worlds & Tome
+    (form) => ({ canceled: false, selection: 0 }), // Worlds & Tome
     () => ({ canceled: true }),
   ];
   system.currentTick += 20;
@@ -1604,7 +1613,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   const gestRoot = globalThis.__shown[0];
   const worldsForm = globalThis.__shown[1];
   const gestWheelOk = gestRoot?.title?.startsWith("§q§w§r") && gestRoot?.buttons?.length === 6 &&
-    worldsForm?.buttons?.length === 6 && worldsForm.buttons[5].includes("Back");
+    worldsForm?.buttons?.length === 6 && worldsForm.buttons[4].includes("Back");
 
   globalThis.__shown = [];
   r4P.selectedSlotIndex = 3;
@@ -1622,7 +1631,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   // Opening Fullmap while Slot 9 is selected bumps selectedSlotIndex off Slot 9
   Object.assign(CFG.getCfg(r4P), { giantMap: false, hudButton: true });
   r4P.selectedSlotIndex = 8;
-  globalThis.__answers = [(form) => ({ canceled: false, selection: 0 })];
+  globalThis.__answers = [(form) => ({ canceled: false, selection: 2 })];
   MENU.openQuickWheel(r4P);
   for (let i = 0; i < 4; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const bumpedOff9 = CFG.getCfg(r4P).giantMap === true && r4P.selectedSlotIndex === 0;
@@ -1708,6 +1717,114 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   const noTrailWarn = puffs === 0 && !U.getRecentWarnings().some(([t]) => t === "trail-particle");
   ok(noSpawnWarn && nestRes === "unloaded" && noTrailWarn,
     `Round 4: warning guards clean (spawns=${noSpawnWarn}, nests=${nestRes}, trailPuffs=${puffs}, noTrailWarn=${noTrailWarn})`);
+}
+
+// ---------------------------------------------------------------- Round 5 regressions (Video 5 HUD/wheel/tabs)
+{
+  const WH5 = await import("./scripts/wheel.js");
+  const HUD5 = await import("./scripts/hud.js");
+  const w5 = new World();
+  w5.id = "minecraft:overworld";
+  w5.base = (x, y) => (y < 64 ? "minecraft:stone" : y === 64 ? "minecraft:grass_block" : "minecraft:air");
+  const p5 = mkPlayer("r5_map_modes", w5, 0, 0);
+  Object.assign(CFG.getCfg(p5), { minimap: false, mapView: 2, mapProjection: 1, mapZoom: 3, mapCorner: 0 });
+
+  // 1. Map Modes: Cave -> View returns to Surface (stored 2D), toggle to 2.5D clamps zoom<=2, toggle to 2D keeps 2x; Corner cycles clockwise TL(0)->TR(1)->BR(3)->BL(2)->TL(0)
+  globalThis.__shown = [];
+  globalThis.__answers = [
+    () => ({ canceled: false, selection: 1 }), // Map Modes
+    () => ({ canceled: false, selection: 2 }), // View: Cave -> Surface (2D, zoom 3)
+    () => ({ canceled: false, selection: 2 }), // View: 2D -> 2.5D (zoom clamped to 2)
+    () => ({ canceled: false, selection: 2 }), // View: 2.5D -> 2D (zoom stays 2)
+    () => ({ canceled: false, selection: 5 }), // Corner: 0 -> 1
+    () => ({ canceled: false, selection: 5 }), // Corner: 1 -> 3
+    () => ({ canceled: false, selection: 5 }), // Corner: 3 -> 2
+    () => ({ canceled: false, selection: 5 }), // Corner: 2 -> 0
+    () => ({ canceled: true }),
+  ];
+  const corners = [];
+  const viewSteps = [];
+  const origSave = CFG.saveCfg;
+  MENU.openQuickWheel(p5);
+  for (let i = 0; i < 16; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const afterModeForms = globalThis.__shown.slice(1);
+  const cAfter = CFG.getCfg(p5);
+  const caveBackOk = afterModeForms[1]?.buttons?.[2]?.includes("2D Pro") && afterModeForms[2]?.buttons?.[2]?.includes("2.5D");
+  const cornerCycle = [4, 5, 6, 7].map((idx) => afterModeForms[idx]?.buttons?.[5]?.split("Corner: ")[1]);
+  const viewToggleOk = caveBackOk && cAfter.minimap === true && cAfter.mapView === 1 && cAfter.mapProjection === 1 && cAfter.mapZoom === 2;
+  const cornerOk = cAfter.mapCorner === 0 && cornerCycle.join(",") === "TR,BR,BL,TL";
+
+  // Nether View is a no-op
+  const nw5 = new World();
+  nw5.id = "minecraft:nether";
+  const np5 = mkPlayer("r5_nether", nw5, 0, 0);
+  Object.assign(CFG.getCfg(np5), { minimap: true, mapView: 1, mapProjection: 0, mapZoom: 1 });
+  globalThis.__shown = [];
+  globalThis.__answers = [
+    () => ({ canceled: false, selection: 1 }), // Map Modes
+    () => ({ canceled: false, selection: 2 }), // View in Nether -> no-op
+    () => ({ canceled: true }),
+  ];
+  MENU.openQuickWheel(np5);
+  for (let i = 0; i < 8; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const netherViewBtn = globalThis.__shown[1]?.buttons?.[2] ?? "";
+  const netherNoop = netherViewBtn.includes("Nether") && CFG.getCfg(np5).mapProjection === 0;
+  ok(viewToggleOk && cornerOk && netherNoop,
+    `Round 5: Map Modes View toggle (${viewToggleOk}), clockwise Corner (${cornerCycle.join(",")}), Nether no-op (${netherNoop})`);
+
+  // 2. Fixed 4-slot vs 5-slot Mount Wheel
+  const mkMount = (id) => ({
+    id, typeId: "qol:solifuge", location: { x: 2, y: 65, z: 0 }, dimension: w5,
+    props: { "qol:waiting": false, "qol:stage": 2 }, events: [],
+    hasTag: () => false, getDynamicProperty: () => undefined,
+    getProperty(k) { return this.props[k]; }, setProperty(k, v) { this.props[k] = v; },
+    triggerEvent(ev) { this.events.push(ev); },
+    getComponent: (k) => (k === "minecraft:health" ? { currentValue: 18, effectiveMax: 24 } : undefined),
+  });
+  globalThis.__shown = [];
+  globalThis.__answers = [() => ({ canceled: true })];
+  WH5.openMountWheel(p5, mkMount("m_no_ab"), { MOUNTS: { "qol:solifuge": { name: "solifuge", food: new Set(["minecraft:beef"]), hint: "h" } }, spotFor: () => ({ x: 1, y: 65, z: 0 }), setWaypoint: CFG.setWaypoint });
+  for (let i = 0; i < 4; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const pNoAb = (globalThis.__shown[0]?.buttons ?? []).map((b) => b.slice(0, 3)).join(",");
+  globalThis.__shown = [];
+  globalThis.__answers = [() => ({ canceled: true })];
+  WH5.openMountWheel(p5, mkMount("m_with_ab"), { MOUNTS: { "qol:solifuge": { name: "solifuge", food: new Set(["minecraft:beef"]), hint: "h", ability: () => {} } }, spotFor: () => ({ x: 1, y: 65, z: 0 }), setWaypoint: CFG.setWaypoint });
+  for (let i = 0; i < 4; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const pWithAb = (globalThis.__shown[0]?.buttons ?? []).map((b) => b.slice(0, 3)).join(",");
+  ok(pNoAb === "§w1,§w2,§w4,§w5" && pWithAb === "§w1,§w2,§w3,§w4,§w5",
+    `Round 5: Mount wheel keeps fixed positions (${pNoAb} | ${pWithAb})`);
+
+  // 3. 40x40 bottom-right wheel_close, 4 distinct tab icons, round/hex map vertical centering & §h§ plate token
+  const sf5 = JSON.parse(readFileSync(`${RP}/ui/server_form.json`, "utf8"));
+  const wcStr = JSON.stringify(sf5).match(/"wheel_close@common_buttons\.dark_content_button":\{[^}]*"layer":6/)?.[0] ?? "";
+  const wcOk = wcStr.includes('"size":[40,40]') && wcStr.includes('"anchor_from":"bottom_right"') && wcStr.includes('"offset":[-2,-1]');
+  const tabContentOk = JSON.stringify(sf5.qol_tab_content).includes("#form_button_texture") &&
+    JSON.stringify(sf5.qol_tab_content).includes("tab_icon_wrap");
+  globalThis.__shown = [];
+  globalThis.__answers = [() => ({ canceled: true })];
+  MENU.openMenu(p5);
+  for (let i = 0; i < 4; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const playShown = globalThis.__shown[0];
+  const tabIdxs = (playShown?.buttons ?? []).map((b, i) => (/^§[tT]/.test(b) ? i : -1)).filter((i) => i >= 0);
+  const tabIcons = tabIdxs.map((i) => playShown?.icons?.[i]);
+  const tabsIconOk = tabIcons.length === 4 && new Set(tabIcons).size === 4 &&
+    tabIcons.every((ic) => ic && existsSync(`${RP}/${ic}.png`));
+  const h5 = JSON.parse(readFileSync(`${RP}/ui/hud_screen.json`, "utf8"));
+  const clipOff = (panel, clipKey) => {
+    const entry = h5[panel]?.controls?.find((c) => c[clipKey])?.[clipKey];
+    return entry?.controls?.[0]?.map_grid?.offset?.[1];
+  };
+  const centerOk = clipOff("qol_map_tr_c", "map_clip") === -1.081 &&
+    clipOff("qol_map_tr_c", "map_clip_sq") === 0 &&
+    clipOff("qol_map_huge", "map_clip") === 0;
+  const hSent = [];
+  p5.onScreenDisplay = { ...p5.onScreenDisplay, setTitle(t, o) { hSent.push(o?.subtitle ?? ""); }, setActionBar() {} };
+  Object.assign(CFG.getCfg(p5), { minimap: true, mapCoords: true, mapCorner: 1, giantMap: false });
+  HUD5.hudForget(p5.id);
+  HUD5.hudTick(p5, ++system.currentTick, [p5]);
+  const plateTokOk = hSent.some((s) => /§h§[1-8]/.test(s));
+  ok(wcOk && tabContentOk && tabsIconOk && centerOk && plateTokOk,
+    `Round 5: wheel_close 40x40 (${wcOk}), tab icons (${tabsIconOk},${tabContentOk}), centering (${centerOk}) & §h§ plate (${plateTokOk})`);
 }
 
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");

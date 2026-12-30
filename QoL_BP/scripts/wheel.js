@@ -6,20 +6,40 @@ import { ActionFormData } from "@minecraft/server-ui";
 import { warnOnce } from "./util.js";
 
 const MAX_SLOTS = 6;
+const BACK_SLOT = 4;
 // server_form.json builds these texts with string subtraction, and a result that started with a digit ("2.5D") drew blank on Android.
 const notNumeric = (t) => (/^\d/.test(t) ? `§f${t}` : t);
 
+// Slots are positions clockwise from the top: 0=N 1=NE 2=SE 3=S 4=SW 5=NW, matching the §w0..§w5 filters in server_form.json.
+// An entry with `slot` stays there; the rest fill free positions in order, and unused positions stay empty.
+function placeSlots(title, slots, hasBack) {
+  const placed = new Array(MAX_SLOTS).fill(undefined);
+  if (hasBack) placed[BACK_SLOT] = { label: "Back", icon: "textures/ui/menu/back", isBack: true };
+  const floating = [];
+  const problems = [];
+  for (const s of slots) {
+    if (!s || (hasBack && s.isBack)) continue;
+    if (s.slot === undefined) { floating.push(s); continue; }
+    if (Number.isInteger(s.slot) && s.slot >= 0 && s.slot < MAX_SLOTS && !placed[s.slot]) { placed[s.slot] = s; continue; }
+    problems.push(`${s.label} cannot use slot ${s.slot}`);
+    floating.push(s);
+  }
+  for (const s of floating) {
+    const free = placed.findIndex((x) => !x);
+    if (free < 0) problems.push(`no room for ${s.label}`);
+    else placed[free] = s;
+  }
+  if (problems.length) warnOnce(`wheel-slots:${title}`, problems.join("; ").replace(/§./g, "").replace(/\n/g, " "));
+  return placed.map((s, slot) => (s ? { ...s, slot } : undefined)).filter(Boolean);
+}
+
 export function openRadialWheel(player, { title, center = "", slots = [], onOpen, onClose, onBack, onStay, attempt = 0 }) {
   const hasBack = typeof onBack === "function";
-  const active = slots.slice(0, hasBack ? MAX_SLOTS - 1 : MAX_SLOTS);
-  if (hasBack) {
-    active.push({ label: "Back", icon: "textures/ui/menu/back", isBack: true });
-  }
+  const rendered = placeSlots(title, slots, hasBack);
   const form = new ActionFormData().title(`§q§w§r${notNumeric(String(title ?? "Quick Wheel").slice(0, 22))}`);
   if (center && typeof form.body === "function") form.body(center);
-  for (let i = 0; i < active.length; i++) {
-    const s = active[i];
-    const label = `§w${i}§r${notNumeric(String(s.label ?? ""))}`;
+  for (const s of rendered) {
+    const label = `§w${s.slot}§r${notNumeric(String(s.label ?? ""))}`;
     if (s.icon) form.button(label, s.icon);
     else form.button(label);
   }
@@ -30,7 +50,7 @@ export function openRadialWheel(player, { title, center = "", slots = [], onOpen
       return;
     }
     if (res.canceled) { onClose?.(); return; }
-    const pick = active[res.selection];
+    const pick = rendered[res.selection];
     if (pick?.isBack && typeof onBack === "function") {
       system.runTimeout(() => onBack(), 1);
       return;
@@ -56,17 +76,16 @@ export function openRadialWheel(player, { title, center = "", slots = [], onOpen
 }
 
 // Nested radial wheel stack: any slot may define subWheel(player) => { title, center, slots }.
-// Nested wheels keep their last slot for an automatic Back, so a sub-wheel defines 5 slots at most and never its own Back.
+// Nested wheels get an automatic Back at slot 4 (SW), so a sub-wheel defines at most 5 actions and never its own Back.
 export function openWheelStack(player, rootSpec, { onOpen, onClose } = {}) {
   const showSpec = (specFn, parents) => {
     let spec;
     try { spec = typeof specFn === "function" ? specFn(player) : specFn; } catch (e) { warnOnce("wheel-spec", e); }
     if (!spec) { onClose?.(); return; }
-    const slots = (spec.slots ?? []).slice(0, MAX_SLOTS).map((s) => {
-      if (typeof s.subWheel !== "function") return s;
+    const slots = (spec.slots ?? []).map((s) => {
+      if (typeof s?.subWheel !== "function") return s;
       return {
-        label: s.label,
-        icon: s.icon,
+        ...s,
         run: () => {
           system.runTimeout(() => showSpec(s.subWheel, [...parents, specFn]), 1);
           return "async";
@@ -124,8 +143,10 @@ export function openMountWheel(player, mount, { MOUNTS, spotFor, setWaypoint, on
   ].filter(Boolean).join("\n");
 
   const icon = (name) => `textures/ui/menu/${name}`;
+  // Ability takes the S slot when the animal has one, so the other four never move.
   const slots = [
     {
+      slot: 1,
       label: waiting ? "Waiting\n§7Tap: Follow" : "§a● Following§r\n§7Tap: Stay",
       icon: icon(waiting ? "toggle_off" : "toggle_on"),
       run: (p) => {
@@ -137,6 +158,7 @@ export function openMountWheel(player, mount, { MOUNTS, spotFor, setWaypoint, on
       },
     },
     {
+      slot: 2,
       label: "Call Here",
       icon: icon("waypoint"),
       run: (p) => {
@@ -149,6 +171,7 @@ export function openMountWheel(player, mount, { MOUNTS, spotFor, setWaypoint, on
       },
     },
     ...(typeof def.ability === "function" ? [{
+      slot: 3,
       label: "Ability",
       icon: icon("cheats"),
       run: (p) => {
@@ -158,6 +181,7 @@ export function openMountWheel(player, mount, { MOUNTS, spotFor, setWaypoint, on
       },
     }] : []),
     {
+      slot: 4,
       label: "Pin Map",
       icon: icon("map"),
       run: (p) => {
@@ -167,6 +191,7 @@ export function openMountWheel(player, mount, { MOUNTS, spotFor, setWaypoint, on
       },
     },
     {
+      slot: 5,
       label: "Guide",
       icon: icon("diag"),
       run: (p) => {

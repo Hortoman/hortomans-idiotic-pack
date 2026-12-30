@@ -29,4 +29,5 @@ tags: [building]
 - [module map](module-map.md): what each script does. Read the row before touching the file
 - [Bedrock traps](bedrock-traps.md): what fails silently in the game
 - [testing](testing.md): what can be checked from here and what cannot
+- [video feedback playbook](video-feedback-playbook.md): audio-first, <0.1%-frame pipeline for narrated phone playtest recordings & in-video QR diagnostics
 - [brain troubles](brain-troubles.md): when the brain failed, and the fix

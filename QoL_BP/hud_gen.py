@@ -4,7 +4,7 @@
 (map 40 -> bg 41 -> clip 42 -> grid 43 -> bezel 48 -> compass text 52 -> dial 54 -> arrow 56),
 strictly fixed pixel sizes (zero 100%c / 100%sm / stack_panel / toggle),
 2-copy seam-closed true-color E2 minimap grids, 16-frame animated pixel-art compass,
-and 4-copy fake-bold bars (for █ Idiot Meter).
+and one crisp shadowed label per readout bar, with a row-sized backdrop on the bottom-right one.
 
 Run from QoL_BP: python3 hud_gen.py
 """
@@ -29,11 +29,19 @@ PIC_W, PIC_H = 176, 132
 
 GRID_DX = 0.19
 HUGE_DX = 0.25
-BAR_O = 0.45
-BAR_SCALE = 0.52
+# A round or hex map ends in blank rows, which gridToText sends as empty lines. The label's height leaves the last one
+# out, so the centered text hangs about half a line low. Measured on Android: 5.25 font px. A square map has no blank rows.
+BLANK_ROW_LIFT = 5.25
+BAR_SCALE = 0.58
+BAR_LINE_PADDING = 1
+BAR_LINE_H = (10 + BAR_LINE_PADDING) * BAR_SCALE
 BAR_HALF_W = round(91 * BAR_SCALE, 2)  # half of the 20-cell Idiot Meter, whose cells are 9.1 font px each
-# TR and map-off readout: right of the hotbar, under the touch buttons. Its six rows end about 2px short of them.
+# TR and map-off readout: right of the hotbar.
 BAR_BOTTOM_RIGHT = (-24, -2)
+# Its backdrop: one fixed plate per line count. Four lines or more usually hold the meter, which needs the wide one.
+PLATE_ROWS = range(1, 9)
+PLATE_W, PLATE_W_METER = 88, 112
+PLATE_PAD = 3
 
 # Android safe corner anchors & offsets (1600x718 @ 2.80x: TR clears Hunger y=25, Night Vision x=1545 & Jump y=242)
 CORNERS = {
@@ -59,6 +67,7 @@ SIZES = {
 #   compass: §c§[0-9a-f]  (16-frame animated pixel-art pocket compass beside minimap)
 #   shape:   §e§[0-2]     (0=circ, 1=hex, 2=sq backdrop & N/S hug)
 #   bezel:   §b§[0-8]     (shape*3 + frameStyle; omitted when style 3 = Borderless; Huge uses 0..2)
+#   plate:   §h§[1-8]     (line count of the bottom-right readout, sizes its backdrop; banners use §h§[a-e])
 #   hudBtn:  §d§1         (floating top-bar Slot-9 quick-wheel button; hidden on the Huge Map)
 ARROW_CODES = "0123456789abcdef"
 SHAPES = ((0, "circ"), (1, "hex"), (2, "sq"))
@@ -222,7 +231,7 @@ def compass_labels(is_huge: bool = False):
     return ctrls
 
 
-def map_grid_labels(strip_prefix: str, scale: float, dx: float):
+def map_grid_labels(strip_prefix: str, scale: float, dx: float, dy: float = 0.0):
     """2 horizontal copies close the ~1 font-px inter-glyph gap on true-color E2 tiles."""
     ctrls = []
     for suf, ox in (("", 0.0), ("_x", dx)):
@@ -239,7 +248,7 @@ def map_grid_labels(strip_prefix: str, scale: float, dx: float):
                 "layer": 1,  # eff 40 + 2 + 1 = 43
                 "anchor_from": "center",
                 "anchor_to": "center",
-                "offset": [round(ox, 3), 0.0],
+                "offset": [round(ox, 3), round(dy, 3)],
                 "bindings": [
                     {"binding_name": "#hud_title_text_string"},
                     {
@@ -281,17 +290,25 @@ def unified_map_controls(prefix: str, w: int, h: int, scale: float, dx: float, c
                     "bindings": contains_binding("#hud_subtitle_text_string", f"\u00a7e\u00a7{sidx}"),
                 }
             })
-    ctrls.append({
-        "map_clip": {
+
+    def clip(dy, **extra):
+        return {
             "type": "panel",
             "size": [inner_w, inner_h],
             "clips_children": True,
             "layer": 2,  # eff 42
             "anchor_from": "center",
             "anchor_to": "center",
-            "controls": map_grid_labels(prefix, scale, dx),
+            "controls": map_grid_labels(prefix, scale, dx, dy),
+            **extra,
         }
-    })
+
+    if is_huge:
+        ctrls.append({"map_clip": clip(0.0)})
+    else:
+        sub, square = "#hud_subtitle_text_string", "\u00a7e\u00a72"
+        ctrls.append({"map_clip": clip(-BLANK_ROW_LIFT * scale, bindings=not_contains_binding(sub, square))})
+        ctrls.append({"map_clip_sq": clip(0.0, bindings=contains_binding(sub, square))})
     if is_huge:
         for fidx, fname in FRAME_STYLES:
             ctrls.append({
@@ -344,39 +361,53 @@ def build_bar_panel(code: str, anchor: str, ox: int, oy: int, sz_code: str):
         bx = max(ox + size_px / 2, ox + BAR_HALF_W) if is_left else ox - size_px / 2
         by = oy + size_px + 3 if is_top else oy - size_px - 3
 
-    shifts = [("", 0.0, 0.0), ("_x", BAR_O, 0.0), ("_y", 0.0, BAR_O), ("_xy", BAR_O, BAR_O)]
-    items = []
-    for vsuf, dx, dy in shifts:
-        items.append({
-            f"qol_bar_{code.lower()}_{sz_code}{vsuf}": {
-                "type": "label",
-                "text": "#text",
-                "color": [1, 1, 1],
-                "shadow": vsuf == "",
-                "text_alignment": align,
-                "font_scale_factor": BAR_SCALE,
-                "line_padding": -1,
-                "alpha": 1.0,
-                "layer": 46,
-                "anchor_from": af,
-                "anchor_to": at,
-                "offset": [round(bx + dx, 3), round(by + dy, 3)],
-                "bindings": [
-                    {"binding_name": "#hud_subtitle_text_string"},
-                    {
-                        "binding_type": "view",
-                        "source_property_name": f"(#hud_subtitle_text_string - '{prefix}')",
-                        "target_property_name": "#text",
-                    },
-                    {
-                        "binding_type": "view",
-                        "source_property_name": f"(not ((#hud_subtitle_text_string - '{prefix}') = #hud_subtitle_text_string))",
-                        "target_property_name": "#visible",
-                    },
-                ],
-            }
-        })
-    return items
+    return {f"qol_bar_{code.lower()}_{sz_code}": bar_label(prefix, align, af, at, [round(bx, 3), round(by, 3)])}
+
+
+def bar_label(prefix: str, align: str, af: str, at: str, offset):
+    sub = "#hud_subtitle_text_string"
+    return {
+        "type": "label",
+        "text": "#text",
+        "color": [1, 1, 1],
+        "shadow": True,
+        "text_alignment": align,
+        "font_scale_factor": BAR_SCALE,
+        "line_padding": BAR_LINE_PADDING,
+        "alpha": 1.0,
+        "layer": 46,
+        "anchor_from": af,
+        "anchor_to": at,
+        "offset": offset,
+        "bindings": [
+            {"binding_name": sub},
+            {
+                "binding_type": "view",
+                "source_property_name": f"({sub} - '{prefix}')",
+                "target_property_name": "#text",
+            },
+            {
+                "binding_type": "view",
+                "source_property_name": f"(not (({sub} - '{prefix}') = {sub}))",
+                "target_property_name": "#visible",
+            },
+        ],
+    }
+
+
+def bar_plate(rows: int):
+    bx, by = BAR_BOTTOM_RIGHT
+    return {
+        "type": "image",
+        "texture": "textures/ui/qol_pill_bg",
+        "size": [PLATE_W_METER if rows >= 4 else PLATE_W, round(rows * BAR_LINE_H) + PLATE_PAD],
+        "alpha": 0.55,  # over the texture's own 0.87: about 0.48 on screen
+        "layer": 45,
+        "anchor_from": "bottom_right",
+        "anchor_to": "bottom_right",
+        "offset": [bx + PLATE_PAD, by + 2],
+        "bindings": contains_binding("#hud_subtitle_text_string", f"\u00a7h\u00a7{rows}"),
+    }
 
 
 def slot9_button(size, offset):
@@ -384,6 +415,7 @@ def slot9_button(size, offset):
 
     button.slot_9 is the 1-based id vanilla's hud_screen maps the 9 key to. Unlike button.hotbar_select it
     needs no hotbar_items collection, so it can be used outside hotbar_grid.
+    Without prevent_touch_input a tap falls through to the world on touch screens.
     """
     return {
         "type": "button",
@@ -393,6 +425,10 @@ def slot9_button(size, offset):
         "anchor_to": "top_middle",
         "offset": offset,
         "focus_enabled": False,
+        "default_focus_precedence": 10,
+        "always_handle_pointer": True,
+        "consume_event": True,
+        "prevent_touch_input": True,
         "default_control": "def",
         "hover_control": "hvr",
         "pressed_control": "prs",
@@ -401,7 +437,7 @@ def slot9_button(size, offset):
                 "from_button_id": "button.menu_select",
                 "to_button_id": "button.slot_9",
                 "mapping_type": "pressed",
-                "button_up_right_of_first_refusal": True,
+                "consume_event": True,
             }
         ],
     }
@@ -458,8 +494,7 @@ def build():
         for sz_code in ("0", "c", "m", "l"):
             if sz_code == "0" and code != "TR":
                 continue
-            for entry in build_bar_panel(code, anchor, ox, oy, sz_code):
-                k, v = next(iter(entry.items()))
+            for k, v in build_bar_panel(code, anchor, ox, oy, sz_code).items():
                 d[k] = v
                 ctrl.append({f"{k}@hud.{k}": {}})
 
@@ -476,37 +511,14 @@ def build():
     }
     ctrl.append({"qol_map_huge@hud.qol_map_huge": {}})
 
-    # Centered 4-copy bar directly under Huge Map (prefix: qolbarHRh)
-    for vsuf, dx, dy in (("", 0.0, 0.0), ("_x", BAR_O, 0.0), ("_y", 0.0, BAR_O), ("_xy", BAR_O, BAR_O)):
-        bname = f"qol_bar_hr_h{vsuf}"
-        d[bname] = {
-            "type": "label",
-            "text": "#text",
-            "color": [1, 1, 1],
-            "shadow": vsuf == "",
-            "text_alignment": "center",
-            "font_scale_factor": BAR_SCALE,
-            "line_padding": -1,
-            "alpha": 1.0,
-            "layer": 46,
-            "anchor_from": "top_middle",
-            "anchor_to": "top_middle",
-            "offset": [round(dx, 3), round(172 + dy, 3)],
-            "bindings": [
-                {"binding_name": "#hud_subtitle_text_string"},
-                {
-                    "binding_type": "view",
-                    "source_property_name": "(#hud_subtitle_text_string - 'qolbarHRh')",
-                    "target_property_name": "#text",
-                },
-                {
-                    "binding_type": "view",
-                    "source_property_name": "(not ((#hud_subtitle_text_string - 'qolbarHRh') = #hud_subtitle_text_string))",
-                    "target_property_name": "#visible",
-                },
-            ],
-        }
-        ctrl.append({f"{bname}@hud.{bname}": {}})
+    # Centered bar directly under Huge Map (prefix: qolbarHRh)
+    d["qol_bar_hr_h"] = bar_label("qolbarHRh", "center", "top_middle", "top_middle", [0, 172])
+    ctrl.append({"qol_bar_hr_h@hud.qol_bar_hr_h": {}})
+
+    for rows in PLATE_ROWS:
+        name = f"qol_bar_plate_{rows}"
+        d[name] = bar_plate(rows)
+        ctrl.append({f"{name}@hud.{name}": {}})
 
     # Idiot-meter face flashes (levels 1..10, 5 fade steps)
     for lv in range(1, 11):
