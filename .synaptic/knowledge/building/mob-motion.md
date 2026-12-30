@@ -43,7 +43,16 @@ Built in this order: **feet, trunk, head, gesture, loose parts.** Learned on two
 - **Between two postures** (standing, crouched, lying) put a clip, not a blend. Inside one posture a blend of .1 to .15 s is enough.
 - A state that waits for a clip to end needs a way out by time, and never waits beside a longer clip.
 
-Ready: legs in `tools/megafauna/source/legs.py`; the head's beat, `look` and `spring` in [`cadence.py`](../../../tools/remodel/pieces/README.md).
+Ready: the whole engine in [`quad.py`](../../../tools/remodel/pieces/README.md) (footholds first, legs worked out from them), with its check; the older legs in `tools/megafauna/source/legs.py`; the head's beat, `look` and `spring` in [`cadence.py`](../../../tools/remodel/pieces/README.md).
+
+## Small and low animals
+
+Learned on the giant echidna. **Tried on the stand-in only.**
+
+- With legs this short, height of the step is what reads: a foot that lifts 1.8 units and peels off by 10° is enough; the roll of the body does the rest.
+- A foot turned backwards at rest bends the other way: in sleep it stood up like a paddle until the sign was changed. Look at the soles.
+- What the animal is known by should move too, a little and late: here the spines rise in a wave from nape to rump with each breath.
+- Digging in: the hands work first, the body sinks in steps and not evenly, the spines close last.
 
 ## Prove the check itself
 
