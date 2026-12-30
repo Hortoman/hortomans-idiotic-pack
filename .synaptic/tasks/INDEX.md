@@ -4,13 +4,14 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
+| T43 | [ ] | `(him)` Stand still and the land is made faster: built, 2.83.0; waits for his test | [tasks](../playgrounds/T43-stand-still/tasks.md) | — | [performance](../knowledge/building/performance.md) | 2026-12-30 |
 | T42 | [ ] | `(him)` Mars, better land: underworld and tubes (2.79.0), landforms and towns (2.80.0) built; waits for his test | [tasks](../playgrounds/T42-mars-land/tasks.md) | — | [mars](../knowledge/game/mars.md) | 2026-12-30 |
 | T41 | [ ] | `(him)` The hell under the martian temple: built, 2.77.0; waits for his test | [tasks](../playgrounds/T41-hell/tasks.md) | — | [mars](../knowledge/game/mars.md) | 2026-12-30 |
 | T40 | [ ] (him) | All builds done, last in 2.82.0; open: whole Babel from world generation (T40.4b). Every build looked at and rebuilt better, Babel first (his order, 2026-12-30) | [tasks](../playgrounds/T40-builds/tasks.md) | — | [babel](../knowledge/game/babel.md) | 2026-12-30 |
 | T36 | [ ] | `(him)` Nyarlathotep, boss in the Mars temple: skull first; pick one of three | [tasks](../playgrounds/T36-nyarlathotep/tasks.md) | — | [mars](../knowledge/game/mars.md) | 2026-12-29 |
 | T13 | [ ] (him) | Babel: no dig any more, rebuilt in 2.72.0 with its pit open; waits for his test | inline | — | [babel](../knowledge/game/babel.md) | 2026-12-30 |
 | T37 | [ ] | No water animal seen in the zoo (2026-12-30); also sand floors upstairs with nothing under them | inline | — | [museum](../knowledge/game/museum-v2.md#water-animals-not-seen-2026-12-30) | 2026-12-30 |
-| T39 | [ ] (him) | East wing done in 2.82.0, waits for his look before the other wings. Museum exhibits become still models in action poses, like dioramas: a small scene with every age, others may join (his answer, 2026-12-30) | inline | — | [safari](../knowledge/game/safari.md) | 2026-12-30 |
+| T39 | [ ] | **Next.** The other three wings of the museum become dioramas too. His words (2026-12-30): "the dioramas are a replacement to the zoo exhibits". So everywhere, not an extra and not only the east wing (done in 2.82.0). First a living place for each animal in a safari room, then its scene: a small scene with every age, others may join | inline | — | [museum](../knowledge/game/museum-v2.md) | 2026-12-30 |
 | T38 | [ ] (him) | Safari under the zoo: seven rooms furnished (2.70.0, 2.82.0), waits for his look | playgrounds/T38-safari/tasks.md | — | [safari](../knowledge/game/safari.md) | 2026-12-30 |
 | T35 | [ ] (him) | Museum, two floors, version 3 (2.69.0), waits for his test | playgrounds/T35-museum/tasks.md | — | | 2026-12-30 |
 | T30 | [ ] (him) | FEATURES.md ordered by type, done 2026-12-29: waits for his word that it reads well | inline | — | | 2026-12-29 |

@@ -9,6 +9,7 @@ import { MOUNTS, tame as tameMount } from "./mounts.js";
 import { FLOOR, WINGS, CHESTS, HALF, CORE, LAB, plan as layout, land, design as buildings, nameplate } from "./zoo_land.js";
 import { country, wholeLand } from "./zoo_island.js";
 import { terrainTick, forget } from "./zoo_terrain.js";
+import { rank, spotOf, rushing, rushJob, rushNeed, rushHeld } from "./rush.js";
 import { startDiag, markStage, recordErr, finishDiag, getLastDiag } from "./zoo_diag.js";
 
 export const ZOO_ID = "qol:zoo";
@@ -199,7 +200,7 @@ function buildHubFirst(dim, p, player, done, fail) {
       try {
         for (const m of dim.getEntities({})) if (m.location.x >= x && m.location.x < x + TILE && m.location.z >= z && m.location.z < z + TILE && m.getTags().some(exhibitTag)) m.remove();
       } catch (e) { warnOnce("zoo-old-animals", e); recordErr("old-animals", e); }
-      system.runJob((function* () {
+      rushJob((function* () {
         try {
           const onProg = (dCount, tot, fCount, fErr) => {
             markStage("tile-build", { build: { done: dCount, total: tot, fail: fCount, firstErr: fErr } });
@@ -233,15 +234,11 @@ function buildHubFirst(dim, p, player, done, fail) {
   });
 }
 
+let ahead;                               // the tile after this one, already loading: { tile, name }
+const dropArea = (dim, name) => { try { world.tickingAreaManager?.removeTickingArea?.(name); } catch {} mgrAreas.delete(name); try { dim.runCommand(`tickingarea remove ${name}`); } catch {} };
 function streamNextTile(dim, inside, p, pending) {
-  let bestIdx = 0, bestDist = Infinity;
-  for (let i = 0; i < pending.length; i++) {
-    for (const pl of inside) {
-      const d = tileDistSq(pending[i], pl.location.x, pl.location.z);
-      if (d < bestDist) { bestDist = d; bestIdx = i; }
-    }
-  }
-  const tile = pending[bestIdx];
+  const spots = inside.map((pl) => spotOf(pl)), score = (t) => Math.min(...spots.map((s) => rank(t[0], t[1], TILE, s)));
+  const inOrder = pending.map((t) => [score(t), t]).sort((a, b) => a[0] - b[0]).map((e) => e[1]), tile = inOrder[0], next = inOrder[1];
   const [x, z] = tile, far = [x + TILE - 1, z + TILE - 1];
   const ops = buildingsOf(p);
   const now = land(p).map(({ x0, x1, z0, z1 }) => ({ x0, x1, z0, z1 }));
@@ -249,19 +246,19 @@ function streamNextTile(dim, inside, p, pending) {
   const total = Number(world.getDynamicProperty(TOTAL_KEY)) || pending.length;
   streamBusy = true;
   streamTile = tile;
-  const areaName = `${AREA}2`;
+  if (ahead && `${ahead.tile}` !== `${tile}`) { dropArea(dim, ahead.name); ahead = undefined; }
+  const waiting = !!ahead, areaName = ahead?.name ?? `${AREA}2`; ahead = undefined;
   const cleanup = () => {
-    try { world.tickingAreaManager?.removeTickingArea?.(areaName); } catch {}
-    mgrAreas.delete(areaName);
-    try { dim.runCommand(`tickingarea remove ${areaName}`); } catch {}
+    dropArea(dim, areaName);
     streamBusy = false;
     streamTile = null;
   };
-  addArea(dim, x, z, far[0], far[1], areaName, "stream-ta");
+  if (!waiting) addArea(dim, x, z, far[0], far[1], areaName, "stream-ta");
   const pts = [[x, z], [far[0], z], [x, far[1]], far];
   whenLoaded(dim, pts, () => {
     if (!streamBusy) return;
-    system.runJob((function* () {
+    if (rushing() && next) { ahead = { tile: next, name: areaName === `${AREA}2` ? `${AREA}3` : `${AREA}2` }; addArea(dim, next[0], next[1], next[0] + TILE - 1, next[1] + TILE - 1, ahead.name, "stream-ta-ahead"); }   // the game loads the next one meanwhile
+    rushJob((function* () {
       try {
         try {
           for (const m of dim.getEntities({})) if (m.location.x >= x && m.location.x < x + TILE && m.location.z >= z && m.location.z < z + TILE && m.getTags().some(exhibitTag)) m.remove();
@@ -378,10 +375,10 @@ const gap = (e, q) => Math.hypot(Math.max(e.x0 - q.x, 0, q.x - e.x1), Math.max(e
 /** The boxes of every exhibit within `range` blocks of any of these places. */
 export const nearBoxes = (p, places, range = NEAR_IN) => [...p.exhibits, ...p.safari].filter((e) => places.some((q) => gap(e, q) < range)).flatMap((e) => e.members);
 /** Fills the near ones, empties the far ones. The band between the two ranges stays as it is. */
-export function tend(dim, p, places) {
+export function tend(dim, p, places, open = () => true) {
   const keep = new Set(nearBoxes(p, places, NEAR_OUT).map(tagOf)), mine = new Set(p.boxes.map(tagOf));
   try { for (const m of dim.getEntities({})) if (m.getTags().some((t) => mine.has(t) && !keep.has(t))) m.remove(); } catch (e) { warnOnce("zoo-far", e); }
-  populate(dim, p, loadedBoxes(dim, nearBoxes(p, places)));
+  populate(dim, p, loadedBoxes(dim, nearBoxes(p, places)).filter(open));
 }
 
 // ---- going in and out
@@ -409,6 +406,7 @@ function goTo(player, dim, where) {
   player.teleport(SPOTS[where], where === "lab" ? { dimension: dim, rotation: { x: -6, y: 0 } } : { dimension: dim });
 }
 const unload = (dim) => {
+  ahead = undefined;
   for (const name of [...mgrAreas]) {
     try { world.tickingAreaManager?.removeTickingArea?.(name); } catch {}
     mgrAreas.delete(name);
@@ -589,6 +587,7 @@ export function zooLeave(player) {
 export function zooTick(tick) {
   if (building && buildHover) {
     const h = buildHover;
+    rushHeld(h.player.id); rushNeed(getPendingTiles().length + 1, "the zoo", 99);
     if (tick % 4 === 0) {
       try { h.player.teleport({ x: h.x, y: h.y, z: h.z }, { dimension: h.dim }); } catch {}
     }
@@ -600,7 +599,7 @@ export function zooTick(tick) {
     }
     return;
   }
-  if (tick % 10 !== 0 || busy.size || building) return;
+  if ((tick % 10 !== 0 && !rushing()) || busy.size || building) return;
   const dim = dimension();
   if (!dim) return;
   const inside = world.getAllPlayers().filter((p) => p.dimension.id === ZOO_ID);
@@ -609,10 +608,12 @@ export function zooTick(tick) {
   const p = plan();
   const pending = getPendingTiles();
   if (pending.length) {
+    rushNeed(pending.length, "the zoo", pending.length * 16);
     const total = Number(world.getDynamicProperty(TOTAL_KEY)) || pending.length;
     const doneCount = Math.max(0, total - pending.length);
+    if (tick % 40 === 0) tend(dim, p, inside.map((q) => q.location), (e) => { const c = centre(e); return !pending.some(([x, z]) => c.x >= x && c.x < x + TILE && c.z >= z && c.z < z + TILE); });   // animals where the ground is finished
     if (streamBusy) {
-      if (tick % 20 === 0) {
+      if (tick % 20 === 0 && !rushing()) {
         for (const pl of inside) bar(pl, `§bZoo §7expanding island (${doneCount}/${total})`);
       }
       return;

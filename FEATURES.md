@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.82.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.83.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -477,6 +477,14 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 * One line under the map (bottom right when the map is at the top right), also at 0; in Creative it says that it rests. 25 points = 1 bar of 10. At **250** it resets and plants a sign: "<name> became a total idiot right here", facing Mecca. Goes down one bar per in-game day.
 * Some causes: self-damage (up to 50), death +25 (more for stupid deaths), killing pets or villagers +4, rotten food +4, breaking a tool +2.
 * Shows "Next event m:ss".
+
+### Stand still and the land is made faster (2.83.0, untested in game)
+* **Mars and the zoo** are laid by the pack while you play, gently, so that the game stays smooth. The first time you stand still there with much left to do, it asks whether it may go faster. Yes and No are both remembered; closing the question asks again next time you join. Change it in Settings, Controls & HUD.
+* **With a yes:** after 1.5 seconds without a step or a turn, each game tick may work up to 220 ms on land. The game stutters meanwhile; a line at the bottom says how much is left. Moving, turning, fighting, digging or using an item ends it at once.
+* **Farther out:** Mars ten chunks each way instead of five, the zoo's four lands 256 blocks instead of 96.
+* **With friends** everybody must stand still and have said yes, because one game tick belongs to all.
+* **The order, always:** under your feet, then the nearest edge, what lies ahead counting as up to 45 % nearer.
+* Animals and dioramas still appear only within 26 blocks and leave beyond 40.
 
 ### Menu
 **Pack Menu** (given on computers and consoles, in the ninth slot when that is free; on phones the square button at the top does its work, and the item can be asked for in Settings, Controls & HUD): use it for the quick wheel, crouch and use it for the whole menu. Or `/qol:menu`, `/qol:wheel`, `/qol:tome`. Without items (on by default since 2.68.0, toggleable in Controls & HUD): stand still, look straight down and crouch for the menu, or look up and crouch for the Map page (or to close Full Map).
