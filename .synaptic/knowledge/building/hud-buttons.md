@@ -26,22 +26,34 @@ A button in `hud_screen.json` cannot call a script. It can press a key of the ga
 - The button is drawn only when the ninth slot is empty or holds the Pack Menu: otherwise a player who picks his ninth item would open the menu.
 - Shown and hidden by a zero-width token in the subtitle (`§d§1`), like all the HUD.
 
-## More than one button
-There is one key and many wishes. In order of trust:
+## More than one button: one key each
+**Two keys from one press do not work on Android.** Seen on a phone with 2.84.0: of a press mapped to `slot_K` and then `slot_9` only the first key arrives. The hand jumps to another slot and nothing opens. Do not build it again; the pairs, their proof and the buttons that waited for it are gone since 2.86.1.
 
 | Way | State |
 |---|---|
 | The button opens a wheel, and the wheel has the choices | proved |
 | Same button, other meaning by situation (full map open: it closes it) | proved |
-| **Pair of keys** (built, waits for its proof)**:** one press mapped to `slot_K` and then `slot_9`; the script sees K come and go within a tick and knows which button it was | **an idea**: no screen of the game was found that sends two keys from one press, and the phone may report only the last slot |
+| **A slot of its own for each button:** wheel = ninth, map = eighth | same mechanism as the proved one; the eighth **not yet seen on a phone** |
 
-**How the proof runs (`hud_buttons.js`, stand-in tested only).** One button, beside the minimap, is drawn from the start and sends the pair; the others wait.
-- K and then the ninth: the pair is proved, a mark is kept on the player (`qol:hud_pairs`) and the other two-key buttons appear.
-- Only the ninth: the wheel opens, as with the main button.
-- Only K, four times, on a phone: one line in the chat, once, says where to switch the button off. Until 2.81.1 it switched itself off, and swapping two blocks in slots 5 and 6, or a tool picked by the pack, looked just the same.
-- The counts are on the Pack Diagnostics card and in the first QR as `key=pair,nine,reversed,first only,proved`. **Read them before writing one more button of this kind.**
+**The price is a slot.** A slot counts as a button only while it is empty and its button is on the screen, never on a keyboard.
+- The eighth holds something: the compass presses the ninth and the wheel opens. No button is ever dead, and nobody's item opens a menu.
+- So two is about the limit. A third wish goes into the wheel.
+- Riding: "Your Mount" stands in the wheel in place of Diagnostics.
+- `/qol:diag`, first QR: `key=<ninth>,<eighth>`, how many presses of each arrived.
+- Who had switched the map button off because it was dead gets it back once (`qol:map_button_one_key`).
 
-For the pair: take K from the middle of the bar, never beside the ninth, because a mouse wheel passes there; two values for each button, so that it is never the slot in hand; no `consume_event` on the first key. If only the ninth arrives, the wheel opens: nobody is left with a dead button. Show the buttons that depend on it only to a player for whom it has been seen to work.
+## The wheel: one set of lines
+A title bar on top, a ring of six, and in the middle a grid of four.
+
+- **The title says where you are** (`Quick Wheel > Map Options`), with one line of state under it. So the middle is free for keys.
+- **The ring goes to places, the grid acts at once:** switches and quick deeds. The grid has a finish of its own, bronze in a brass frame, and a key that is on lights up green (`qol_tile`, `qol_tile_on`). It lights when its text holds `§aON`.
+- **Edges in line, gaps of 4 everywhere.** `hud_buttons_test.mjs` measures it: change a size and it names the edge that moved. The whole is 336 x 218; do not pass 340, a tablet has no more.
+- Ring: picture left, words right, both centred in height, so one line and two lines look alike. Grid: picture above, words below, never side by side with another picture.
+- A title that ends with `§r§8` asks `server_form.json` for the grid; without it the text stands in a plate in the middle.
+
+**Measure words with the game's own letter widths** (the test does), and believe only a screenshot: once a picture lay over its word on the phone though our drawing and the overlap test had passed.
+
+A setting with states shows its state in the picture too (the four `corner_*` pictures), and says what it does in the wheel itself: "Auto" was tapped for weeks without anybody knowing what it did.
 
 ## Not a way
 A sneak, a jump or an item in the hand are heard too, but they do something else in the game. Keyboard and pad cannot press a HUD button: they need the item, the command or the gesture.

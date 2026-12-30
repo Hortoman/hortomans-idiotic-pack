@@ -5,7 +5,7 @@ from PIL import Image
 from scipy.spatial.transform import Rotation as Rot
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); RP = os.path.join(ROOT, "QoL_RP")
 turn = lambda r: Rot.from_euler("xyz", (-r[0], r[1], -r[2]), degrees=True).as_matrix()          # in the axes of the file: X first, then Y, then Z (tools/ik/bedrock.py)
-GEO, ANIM = {}, {}
+GEO, ANIM = {}, {}; ADDED = False          # ADDED: a move is added to the turn a bone has at rest, channel by channel, as Mojang's Animations page says; the older pictures multiply the two
 def geometry(name):
     if not GEO:
         for f in glob.glob(RP + "/models/**/*.json", recursive=True):
@@ -34,7 +34,7 @@ def faces(mob, coat, pose):
     c = client(mob); pick = lambda d: d[sorted(d)[min(coat, len(d) - 1)]] if len(d) > 1 else next(iter(d.values())); suit = "suit" in c["geometry"]; g = geometry(c["geometry"]["suit"] if suit else pick(c["geometry"])); path = f"{RP}/{c['textures']['suit'] if suit else pick(c['textures'])}"; im = Image.open(path + (".png" if os.path.exists(path + ".png") else ".tga")).convert("RGBA"); k = im.width / g["description"].get("texture_width", im.width); im = np.asarray(im); W, out = {}, []
     up = {b["name"]: b.get("parent") for b in g["bones"]}; deep = lambda n: 0 if n is None else 1 + deep(up.get(n))
     for b in sorted(g["bones"], key=lambda b: deep(b["name"])):          # a parent may stand after its child
-        p = pose.get(b["name"], {}); c0 = np.array(b.get("pivot", (0, 0, 0)), float); r0 = turn(b.get("rotation", (0, 0, 0))); M = turn(p.get("rotation", (0, 0, 0))) @ r0 if any(b.get("rotation", ())) else turn(p.get("rotation", (0, 0, 0))); M = M @ np.diag(p.get("scale", (1, 1, 1))); Rp, tp = W[b["parent"]] if b.get("parent") else (np.eye(3), np.zeros(3)); Rb = Rp @ M; W[b["name"]] = (Rb, Rp @ (c0 + np.array(p.get("position", (0, 0, 0)), float) * (1, 1, 1)) + tp - Rb @ c0); R, t = W[b["name"]]
+        p = pose.get(b["name"], {}); c0 = np.array(b.get("pivot", (0, 0, 0)), float); r0 = turn(b.get("rotation", (0, 0, 0))); M = turn(np.add(p.get("rotation", (0, 0, 0)), b["rotation"])) if ADDED and b.get("rotation") else turn(p.get("rotation", (0, 0, 0))) @ r0 if any(b.get("rotation", ())) else turn(p.get("rotation", (0, 0, 0))); M = M @ np.diag(p.get("scale", (1, 1, 1))); Rp, tp = W[b["parent"]] if b.get("parent") else (np.eye(3), np.zeros(3)); Rb = Rp @ M; W[b["name"]] = (Rb, Rp @ (c0 + np.array(p.get("position", (0, 0, 0)), float) * (1, 1, 1)) + tp - Rb @ c0); R, t = W[b["name"]]
         for q in b.get("cubes", ()):
             o, s = np.array(q["origin"], float), np.array(q["size"], float); f = q.get("inflate", 0); lo, hi = o - f, o + s + f; cr = turn(q["rotation"]) if any(q.get("rotation", ())) else None; pv = np.array(q.get("pivot", b.get("pivot", (0, 0, 0))), float); w, h, d = np.floor(s); x0, y0, z0 = lo; x1, y1, z1 = hi
             F = {"north": [(x1, y1, z0), (x0, y1, z0), (x0, y0, z0), (x1, y0, z0)], "south": [(x0, y1, z1), (x1, y1, z1), (x1, y0, z1), (x0, y0, z1)], "east": [(x0, y1, z0), (x0, y1, z1), (x0, y0, z1), (x0, y0, z0)], "west": [(x1, y1, z1), (x1, y1, z0), (x1, y0, z0), (x1, y0, z1)], "up": [(x1, y1, z1), (x0, y1, z1), (x0, y1, z0), (x1, y1, z0)], "down": [(x1, y0, z0), (x0, y0, z0), (x0, y0, z1), (x1, y0, z1)]}

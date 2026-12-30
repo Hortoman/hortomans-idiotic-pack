@@ -1287,6 +1287,7 @@ export const ZOO = {
   }
  ],
  "items": [
+  "qol:boogie_bomb",
   "qol:broken_hilt",
   "qol:chainsword_awake",
   "qol:chainsword_eyed",

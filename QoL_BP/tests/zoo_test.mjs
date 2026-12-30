@@ -197,6 +197,7 @@ ok(!miss(Object.values(Z.supplies()).flat(), inChests).length, `everything is in
 Z.populate(w, p); system.__flush();
 ok(w.ents.length === p.boxes.length && w.ents.every((e) => e.nameTag), "every size of every animal spawned and named, and the safari herds: " + w.ents.length);
 ok(w.ents.filter((e) => e.typeId === "qol:still_trilobite").length >= 7 && DI.DIORAMAS.Trilobite.cast.some((c) => c[2] === "young"), "the trilobite is shown young and grown");
+ok(read("entities").every((e) => e.format_version !== "1.26.70" || !e["minecraft:entity"].components["minecraft:pushable"]), "no entity of format 1.26.70 has minecraft:pushable: the game would not load it");
 ok(!Z.report(mkPlayer("r", w, 1, 1), w, p).length, "nothing reported empty when all are there");
 ok(["qol:mosasaur", "qol:elasmosaur", "qol:anomalocaris", "qol:jaekelopterus"].every((i) => ZOO.mobs.find((m) => m.id === i).water), "the swimmers get water boxes");
 w.ents[0].remove(); ok(Z.report(mkPlayer("r2", w, 1, 1), w, p).length === 1, "an empty box is reported"); Z.populate(w, p);

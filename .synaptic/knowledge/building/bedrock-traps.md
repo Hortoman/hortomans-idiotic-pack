@@ -35,13 +35,16 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 - To end a grudge, `melee_attack` must leave with the anger group. Removing the tag and the target goal is not enough.
 - The game cannot tell from which side a blow comes: a script tags whoever is behind, `damage_sensor` reads the tag. There `deals_damage` is `false`; `"no"` was ignored without a warning.
 - Climbing walls and ceilings, rider included: a group without gravity, and a script that writes the speed every tick.
-- `minecraft:pushable` is not in the current schemas. `ItemStack.setDynamicProperty` throws on items that stack.
+- `minecraft:pushable` is not in the current schemas. In a file of `format_version` 1.26.70 the whole entity then fails to load (1.26.0 still takes it); `load_test` cannot see it, the official server says so. `ItemStack.setDynamicProperty` throws on items that stack.
 - Asking for a block below the bottom of the world throws.
 - **Boxes written by a script:** x runs the other way, so mirror x and write a turn (a, b, c) as (-a, -b, c), order Z, Y, X. With uv for each face, `down` is turned compared with box uv: look at the animal from below.
 - **Many thin parts that only lean** (scales, plates, spines): write each as a turned box, `pivot` and `rotation` on the cube, inside the bone that carries it. The giant pangolin needs 59 bones and not 198. Same signs as a bone. Checked with an independent reader of the format, not in the game; `qol_chainsword.geo.json` already has turned boxes.
 
 - **Sinking or rising in a film:** move the root bone. A shift added only by whoever draws the picture is lost on export. The collision box never follows a film.
 - **More than one hit box, not tried here:** `minecraft:custom_hit_test` takes a list of boxes for melee and ranged hits, apart from the collision box; the hoglin of the game uses it. Whether the boxes turn with the animal is not known (one unconfirmed report says no). Try it on a long animal first.
+
+- **A move is added to the resting turn of a bone,** x, y and z apart, and only then made into a turn (Mojang, Animations.html, read 2026-12-30). `tools/mob_raster.py` multiplies the two unless `ADDED` is set, and it draws a mirror image.
+- **`entity.playAnimation` can move a vanilla mob without replacing its file.** The clip needs its bone names. Its default end is after one round, looped or not: for two rounds call it twice. Not seen in the game yet (T45).
 
 **World**
 - **A biome of our own appears without experiments** (official server 1.26.71, 2026-12-28), in land nobody has visited. `minecraft:replace_biomes` wants full names, `minecraft:taiga`; one wrong name throws the whole biome away and the log names only the first. A low `noise_frequency_scale` gives big patches. How: [redwood valley](../../../tools/redwood/README.md).

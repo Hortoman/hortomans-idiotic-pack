@@ -4,7 +4,7 @@ import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { getCfg } from "./config.js";
 import { getHudDiag, setMenuOpen, registerDiagHud } from "./hud.js";
-import { pairsProved, pressCounts } from "./hud_buttons.js";
+import { pressCounts } from "./hud_buttons.js";
 import { mapCacheSize, projectionMode } from "./map.js";
 import { resolveSurfaceEngine } from "./map_engines.js";
 import { idiotScore } from "./idiot.js";
@@ -16,7 +16,7 @@ import { device, deviceLine, labLines, labQrPayload, lastTest, testFromAnywhere 
 import { getRecentWarnings, warnOnce } from "./util.js";
 import { probeUiCaps } from "./ddui_probe.js";
 
-export const PACK_VERSION = "2.84.0";
+export const PACK_VERSION = "2.86.1";
 const MAX_JSON = 3800;
 const HUD_LINE_TICKS = 10;
 const SHAPE_LABELS = ["Round", "Hex", "Square"];
@@ -53,7 +53,7 @@ export function collectPackDiag(player) {
       compass: cfg.mapCompass !== false,
       hudButton: cfg.hudButton !== false,
       jadeHud: cfg.jadeHud !== false,
-      keys: player ? { ...pressCounts(player.id), proved: pairsProved(player) } : { pair: 0, nine: 0, late: 0, lone: 0, proved: false },
+      keys: player ? pressCounts(player.id) : { nine: 0, map: 0 },
       size: cfg.mapSize ?? 0,
       zoom: cfg.mapZoom ?? 1,
       engine: resolveSurfaceEngine(cfg, player?.dimension?.id).id,
@@ -152,7 +152,7 @@ export function formatPackDiagCard(player) {
     `§bPerf: §eavg=${p.avgMs}ms p95=${p.p95Ms}ms max=${p.maxMs}ms §flast=${p.lastMs}ms`,
     `§fframes=${p.frames} over10ms=${p.slow10} over20ms=${p.slow20} pace=${p.pace}t`,
     `§bControls: §fpointer=${h.ptr} hudButton=${onOff(h.hudButton)} §fjade=${onOff(h.jadeHud)} §fcompass=${onOff(h.compass)}`,
-    `§fButton presses: §etwo keys=${h.keys.pair} slot 9=${h.keys.nine} reversed=${h.keys.late} first key only=${h.keys.lone} §fproved=${onOff(h.keys.proved)}`,
+    `§fButton presses: §ewheel (slot 9)=${h.keys.nine} map (slot 8)=${h.keys.map}`,
     `§fIdiot meter=${h.idiotOn ? h.idiotScore : "off"} event timer=${onOff(h.timer)}`,
     `§bUI Caps: §a${names(true)}`,
     `§fMissing: §e${names(false)}`,
@@ -220,7 +220,7 @@ export function packQrPayload(player, page = 0) {
       ["max", p.maxMs],
       ["pace", p.pace],
       ["ui", Object.keys(CAP_LETTERS).filter((k) => d.uiCaps?.[k]).map((k) => CAP_LETTERS[k]).join("") || "none"],
-      ["key", `${h.keys.pair},${h.keys.nine},${h.keys.late},${h.keys.lone},${bit(h.keys.proved)}`],
+      ["key", `${h.keys.nine},${h.keys.map}`],
       ["fr", p.frames],
     ]);
   }

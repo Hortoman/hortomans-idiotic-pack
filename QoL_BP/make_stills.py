@@ -91,7 +91,7 @@ def build(mob, poses):
     if e["components"].get("minecraft:scale"): comp["minecraft:scale"] = e["components"]["minecraft:scale"]
     d = {"description": {"identifier": f"qol:{n}", "is_spawnable": False, "is_summonable": True, "is_experimental": False, "properties": props}, "components": comp}
     if ages: d["component_groups"] = {f"qol:{a}": {"minecraft:scale": s} for a, s in ages.items()}; d["events"] = {f"qol:{a}": {"remove": {"component_groups": [f"qol:{b}" for b in ages if b != a]}, "add": {"component_groups": [f"qol:{a}"]}} for a in ages}
-    dump(f"{H}/entities/{n}.json", {"format_version": src["format_version"], "minecraft:entity": d})
+    dump(f"{H}/entities/{n}.json", {"format_version": min(src["format_version"], "1.26.0"), "minecraft:entity": d})
     # what is seen: the mob's own parts, the coat by property, one frozen pose at a time
     new = []
     for r in rcn:

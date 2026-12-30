@@ -269,3 +269,5 @@ entity.qol:humbaba_dying.name=Humbaba
 entity.qol:humbaba_erased.name=Humbaba
 entity.qol:humbaba_remains.name=What is left of Humbaba
 entity.qol:humbaba_skin.name=Skin of Humbaba
+item.qol:boogie_bomb=Boogie Bomb
+entity.qol:boogie_thrown.name=Boogie Bomb

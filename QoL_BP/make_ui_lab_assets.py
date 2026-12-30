@@ -101,6 +101,18 @@ def make_dock_btn() -> Image.Image:
     return img
 
 
+def make_tile(on=False) -> Image.Image:
+    """24x24 bronze key for the grid in the middle of the wheel; lit green while its switch is on."""
+    s = 24
+    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    fill, rim, top, low = ((22, 58, 42), (74, 200, 118), (150, 240, 180), (12, 34, 25)) if on else ((46, 38, 29), (124, 97, 53), (190, 152, 86), (24, 19, 14))
+    d.rounded_rectangle([0, 0, s - 1, s - 1], radius=3, fill=(*fill, 255), outline=(*rim, 255), width=1)
+    d.line([(2, 1), (s - 3, 1)], fill=(*top, 255))
+    d.rectangle([2, s - 3, s - 3, s - 2], fill=(*low, 255))
+    return img
+
+
 def make_wheel_bg() -> Image.Image:
     """192x192 translucent obsidian radial disc with concentric brass rings & 6 hex ticks."""
     s = 192
@@ -397,6 +409,19 @@ def ic_preset_minimal(img):
     sprite(img, lambda d: (disc(d, 20, 11, 2, CYAN[1]), dots(d, WHITE, (19, 10))))
 
 
+def ic_corner(img, right, low):
+    """a phone with the map in one of its corners"""
+    sprite(img, lambda d: d.rounded_rectangle([4, 8, 27, 23], radius=2, outline=STEEL[0], width=2))
+    x, y = (21 if right else 10), (18 if low else 13)
+    sprite(img, lambda d: (disc(d, x, y, 4, CYAN[1]), d.rectangle([x - 1, y - 1, x, y], fill=WHITE)))
+
+
+def ic_corner_tl(img): ic_corner(img, False, False)
+def ic_corner_tr(img): ic_corner(img, True, False)
+def ic_corner_bl(img): ic_corner(img, False, True)
+def ic_corner_br(img): ic_corner(img, True, True)
+
+
 def ic_reset(img):
     def turn(d):
         d.arc([6, 7, 25, 26], 235, 170, fill=RED[1], width=4)
@@ -590,6 +615,7 @@ MENU_ICONS = (
     "map_markers", "map_side", "presets", "controls", "shortcuts", "preset_full", "preset_explorer", "preset_clean",
     "preset_minimal", "reset", "calendar", "night_vision", "durability", "ecosystem", "zoo_grounds", "zoo_rebuild",
     "density", "spawn_roll", "clear_wild", "lasers", "drain", "weapons", "potion", "zoom", "legend",
+    "corner_tl", "corner_tr", "corner_bl", "corner_br",
 )
 
 
@@ -621,6 +647,8 @@ def make_chrome():
     save_nineslice("qol_card_danger", make_glow_card((239, 68, 68), (239, 68, 68), 26, 210), 6)
     save_nineslice("qol_tab_active", make_tab_active(), 6)
     save_nineslice("qol_dock_btn", make_dock_btn(), 6)
+    save_nineslice("qol_tile", make_tile(), 6)
+    save_nineslice("qol_tile_on", make_tile(True), 6)
     make_wheel_bg().save(os.path.join(OUT_DIR, "qol_wheel_bg.png"), "PNG")
     make_hud_buttons()
     make_crosshair().save(os.path.join(OUT_DIR, "qol_map_crosshair.png"), "PNG")
