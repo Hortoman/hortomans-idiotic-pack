@@ -1,5 +1,5 @@
 ---
-description: "Mars today: one flat map that wraps, the temple of the black pharaoh, travel, and what he wants next"
+description: "Mars today: one flat map that wraps, the landing town and the temple of the black pharaoh, travel, and what he wants next"
 type: knowledge
 status: active
 updated: "2026-12-30"
@@ -16,24 +16,28 @@ tags: [game, mars]
 - **Built by script** as you walk; you hover until the ground exists. Changes only reach land not visited before. Needs Minecraft 26.50.
 - **Ores:** one per terracotta colour, big coltan veins in the plain one (2.20.0). Since 2.41.0 set by depth (share of column height: iron middle, gold and redstone low, coltan low-middle) and rare just under the surface; the numbers are my choice (`DEPTH` in `marsgeo.js`). See [guns](guns.md).
 - **Underground (2.41.0):** solid to bedrock at y 0; one sediment sequence everywhere, basalt and ice only lie on top. Worst chunk 1097 fill commands of 1500, so caves have about 400 to spend.
-- **Magma tubes (2.43.0):** `mars_tubes.js`; one at most per 256 x 256 cell, level floor, lining and floor written over the worm caves. No entrance of their own: reached through caves or by digging. One lies about 390 south of the landing, floor y 83.
+- **Magma tubes (2.43.0):** `mars_tubes.js`; one at most per 256 x 256 cell, level floor, lining and floor written over the worm caves. No entrance of their own: reached through caves or by digging. The nearest lies about 460 from the landing, floor y 74 (moved 200 east in 2.77.0: it ran through the roof of hell).
 - **Caves (2.42.0):** `mars_caves.js`, cut as air after the ground. None where the ground is under 25 high or near the landing and Tomb. The map was not raised (my reading of his answer: basins get red forests instead).
 
 - **Red forests (2.44.0):** `mars_flora.js`, zones in `redZone` (`marsgeo.js`): northern lowlands and deep basins, never Marineris, at least 700 from the landing (nearest about 800, east-north-east). Vanilla crimson blocks (my choice).
 
 - **Fauna:** none. The Harpooner and Sailrunner of 2.45.0 were removed in 2.47.0: "they were a failure" (his words, 2026-12-28).
 
-## The temple of the black pharaoh (2.75.0, T40; before: the Tomb of the Iron Pharaoh)
+## The landing, the town and the temple (2.76.0, T40; 2.75.0 had the temple in the north wall, before that the Tomb of the Iron Pharaoh)
 
-**His answers (2026-12-30):** the black pharaoh built it for Nyarlathotep, the aliens moved in later; carved out of the living cliff; a descent with tricks, one real way down; "improve temple" for the boss room (my reading: a vast hall at the bottom); "Fix the outer staircase too as its too ugly" (I took it as the stairs beside the front: now a gorge).
+**His orders:** 2026-12-30, first: the black pharaoh built it for Nyarlathotep, the aliens moved in later; carved out of the living cliff; a descent with tricks. Then: "Redo the temple interior so the layout can make it work, also the exterior layout to make more sense": symmetrical sphinxes, an alien town at the landing, the temple on the other side of the canyon "so the bridge actually gets used", pyramids with the sphinxes and the town. "I liked the old sphynx design though. But the black pyrammid in the distance looks very cool": the sphinx is the first temple's, block for block; keep both.
 
-- **Files:** `mars_tomb.py` makes every block on the game's own ground (it runs `marsgeo.js` in node) and proves the walks; run by `babel_gen.py`. One structure per chunk, `structures/qol/tomb_<x>_<z>`; `mars.js` places it when that chunk's ground is laid. `mars_complex.js` the loot and places, `mars_tomb_data.js` generated. Pictures: `python3 tools/tomb_view.py OUTDIR`.
-- **Cut, not built:** what is cut away is air, so the layers of the rock run on over columns and statues. Only trim, floors and what the aliens brought are blocks.
-- **Proofs:** from the pad every chest and place is walked to; with the gravel in the descending corridor left alone the hall at the bottom is not reached; a cell is shut but for its gravel, and leads home.
-- **For the fight (T36):** the hall's floor is y 8, middle 18, -2 from the pad, `DAIS` in the data; free for 11 blocks round, 11 high under the point of the hanging pyramid. The armor stand is not there yet.
+- **One line, dx 0 from north to south** (all in `mars_tomb.py`, numbers at its top): town, steps, bridge at y 57, court, front at dz 118, hall, false tombs y 45, scales, gallery up, coffin y 84 (dz 164..208) under the great pyramid, hole, gate at dz 212, y 62.
+- **Behind the gate (2.77.0):** hell, `mars_hell.py` with its own cells (dx = x - 128, dz = z + 207), its answers and rejections in [T41](../../playgrounds/T41-hell/tasks.md). Pieces only where something is not plain air; plain air is dug with `fill` (`AIR` in the data). `digBelow` in `mars.js` lays it after the ground; a chunk is then "2" instead of "1", and `olderGround` adds it to ground built before 2.77.0. Its red air is the fog `qol:hell_fog`. Pictures `tools/hell_view.py`, map of the whole way `tools/mars_map.py`. The export `HELL` is the place before the gate. The summoning stand comes there, not in the temple (his answer).
+- **Going up inside** (my choice): from y 45 no room was left to go lower and still look down into hell from above; the coffin under the pyramid gives the pyramid a reason.
+- **Files:** `mars_tomb.py` makes every block on the game's own ground (it runs `marsgeo.js` in node) and proves the walks; run by `babel_gen.py`. One structure per chunk, `structures/qol/tomb_<x>_<z>`; `mars.js` places it when that chunk's ground is laid. `mars_complex.js` loot and places, `mars_tomb_data.js` generated. Pictures: `python3 tools/tomb_view.py OUTDIR`. Parts drawn for the first temple keep their old numbers inside `with old():`.
+- **Cut, not built:** what is cut away is air, so the layers of the rock run on over columns and statues.
+- **Proofs:** from the pad every chest, place and doormat is walked to; with the gravel left alone the coffin is not reached; a cell is shut but for its gravel and leads home; the court is the same on both sides.
+- **The town's houses** are ordinary ones for the game: `HOME` in `mars_towns.js`, `housesNear` for all towns together. The other towns still have the old look.
+- **Seen from the landing:** the far side is beyond the chunks the game keeps, so `vista()` in `mars.js` holds 10 x 10 chunks with a ticking area until they are built once.
+- **Old worlds:** "Rebuild temple & town" forgets today's chunks and those of the first temple (`wiped()`); every such chunk is emptied before its ground is laid.
 - **The clue:** observers are the carved faces; they look at the real way.
-- Land built before keeps the old Tomb; "Rebuild the temple" forgets its 47 chunks.
-- If `marsgeo.js` changes, run `babel_gen.py` again; `marsgeo_test` tells when the gorge no longer begins at the surface.
+- If `marsgeo.js` changes, run `babel_gen.py` again; `marsgeo_test` tells when the ground no longer fits.
 
 ## Travel
 
@@ -46,5 +50,7 @@ The Martian Beacon works both ways, under open sky, 3 seconds. The old gold plat
 
 **Tested in game:** the dimension loads and travel works (2.9.0). He later saw the alien towns badly placed on the ground (fixed in 2.16.0). Mars, its towns and the cell work, he says (2026-12-27). Wrap line, Tomb and ores: not confirmed one by one.
 
+Maps: `python3 tools/mars_atlas.py images` draws all Mars, what is below it and the land round the landing from the code itself (his order, 2026-12-30); run it again when towns, caves, forests or the temple change.
+Seen on that map, **to mend with the next release:** the northern forests end in a straight line at latitude 68 (`redZone` in `marsgeo.js`); warp that limit with noise.
 Files: `scripts/mars.js`, `marsgeo.js`, `mars_complex.js`, `mars_tomb.py`, `mars_data.js` (generated by `make_mars_data.py`).
 Originals: [MARS](../../references/raw/2026-12-26/docs/MARS.md) (section 7 is current, sources at the end), [MARS_COMPLEX](../../references/raw/2026-12-26/docs/MARS_COMPLEX.md) (sizes of each room)

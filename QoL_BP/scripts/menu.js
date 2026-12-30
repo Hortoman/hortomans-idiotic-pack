@@ -964,8 +964,8 @@ function buildZooPage() {
 
 const MARS_PAGE = page("Mars", "Needs Minecraft 26.50+", ICON("mars"), [
   action("Go to Mars", "Builds landing field first", ICON("mars"), (player) => { try { marsEnter(player); } catch (e) { warnOnce("mars-go", e); } return "close"; }),
-  action("Rebuild the temple", "On Mars: wipes what stands there", ICON("tools"), (player) => { try { rebuildTemple(player); } catch (e) { warnOnce("mars-temple", e); } return "close"; }),
-  ...[["stairs", "Way down"], ["hall", "Great hall"], ["cell", "Cells"], ["pharaoh", "Bottom hall"], ["mines", "Mines"], ["olympus", "Olympus Mons"], ["canyon", "Canyon floor"], ["hellas", "Hellas basin"], ["pole", "North pole"], ["seam", "Wrap line"]].map(([k, t]) => action(`Jump: ${t}`, "On Mars only", ICON("mars"), (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-jump", e); } return "close"; })),
+  action("Rebuild temple & town", "On Mars: wipes what stands there", ICON("tools"), (player) => { try { rebuildTemple(player); } catch (e) { warnOnce("mars-temple", e); } return "close"; }),
+  ...[["stairs", "Balcony"], ["court", "Temple court"], ["hall", "Great hall"], ["cell", "Cells"], ["pharaoh", "The coffin"], ["gate", "Gate below"], ["below", "Hell, balcony"], ["stand", "Hell, summoning place"], ["skull", "Hell, the skull"], ["mines", "Mines"], ["olympus", "Olympus Mons"], ["canyon", "Canyon floor"], ["hellas", "Hellas basin"], ["pole", "North pole"], ["seam", "Wrap line"]].map(([k, t]) => action(`Jump: ${t}`, "On Mars only", ICON("mars"), (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-jump", e); } return "close"; })),
   ...["plain", "cliff", "polar", "mountain"].map((k) => action(`Town: ${k}`, "Nearest alien town", ICON("mars"), (player) => { try { marsGo(player, k); } catch (e) { warnOnce("mars-town", e); } return "close"; })),
   action("Come home", "Back where you left", ICON("back"), (player) => { try { marsLeave(player); } catch (e) { warnOnce("mars-home", e); } return "close"; }),
 ]);

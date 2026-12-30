@@ -30,3 +30,11 @@ Read when a mob looks too tidy or too cute. Used first on Humbaba: `filth`, `fra
 - Blood everywhere hides teeth, tongue and shape. Teeth and bone get less than half (`soil`).
 - Cutting colours by how common they are turns the small bright things (gold, eyes) into meat. Use `MAXCOVERAGE`, and leave the eyes out.
 - Even swellings, clean pink and a bright round eye with a shine make it cute. Vary each swelling, mute the pink, dull the shine.
+
+## Rot instead of health (his order, 2026-12-30: guts "sickly pale and yellow, like bile and rot have begun, and not so rosy pink")
+
+- **Base:** dull waxy yellow, never bright. Too bright reads as gold or bone, too dark as wood: both happened.
+- **Bile** pools in every hollow and runs down thin. **Rot** in grey-green patches with a brown ring in front. **Marbling:** the vessels gone dark.
+- **Fine wrinkles round the tube** tell a gut from a bone, above all when the shape has few faces.
+- Less blood on the guts than on the meat, or the yellow is lost.
+- **Dung:** dark reddish brown, in clumps and runs. Mustard with bright specks reads as moss or gold. It needs clean gut and skin beside it: three colours (yellow, brown, red) must each keep their own place.

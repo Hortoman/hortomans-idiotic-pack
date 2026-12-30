@@ -193,7 +193,7 @@ export function chunkBoxes(cx, cz, extra) {
   merge(grid, H2, slab, x0, z0, ids, boxes);
   // caves: cut as air afterwards, which costs far fewer commands than splitting the ground around them
   const air = new Uint8Array(256 * H2);
-  const keep = Math.hypot(mx0 + 8 - LANDING.mx, mz0 + 8 - LANDING.mz - 72) < 130;   // the landing and the Tomb stay whole
+  const keep = Math.hypot(mx0 + 8 - LANDING.mx, mz0 + 8 - LANDING.mz - 95) < 160 || (Math.abs(mx0 + 8 - LANDING.mx) < 136 && mz0 + 8 - LANDING.mz > 200 && mz0 + 8 - LANDING.mz < 536);   // the landing, the temple and the land below it stay whole
   if (!keep) carve(mx0, mz0, W / 64, (mx, mz) => heightIn((mx + W) % W, clamp(mz, 0.5, HZ - 0.5)), (i, y, k, opens) => {
     const c = cols[k * 16 + i];
     if (c.wall || y > c.t || bedrockAt(Math.floor((c.mx + W) % W), y, z0 + k)) return;

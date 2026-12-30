@@ -1,0 +1,21 @@
+# Humbaba, the big round of 2026-12-30
+
+**His order, tidied:** swarm it. Retexture to look better with fewer boxes. Make the hung skeleton and improve all phases by the megafauna process: fewer boxes, amazing visuals. Animate the proof of concept and the other attacks. Make a version, then improve it myself. What he said on the way:
+
+- The skeleton must **fall apart**, not crumble to pieces: whole bones that let go of each other and drop.
+- He must use his **range**: he fights too close up now.
+- Moves **more gangly and unnaturally smooth**; he is too compact.
+- The **grab looks at the victim's health**: low enough, he rips the head off instead.
+- **Final death:** all his flesh flays off, then the skeleton erodes away as if psychically erased from existence.
+- Standing before this: the paint of phase 1 is "perfect" (its look must survive any slimming); sick yellow guts; no brows, sunken eyes; true digitigrade legs; walk that goes from four limbs to three.
+
+## Who does what (nobody edits another's file; only the main chat commits)
+
+| Helper | Files | Result |
+|---|---|---|
+| Bake | `living/bake.py`, `../../ik/bake.py`, `living/models/low_*` | simple bodies that wear the paint and shadow of the heavy ones |
+| Gibbet | `living/flesh.py` (only it), `living/gibbet.py` | phase 0: the whole skeleton pinned to its post, and waking |
+| Moves | `living/attacks.py`, `living/moves.py` (only it) | attacks at range, gangly walk, both grabs |
+| Film | `living/engine.py`, `living/fight.py`, `living/ends.py` | camera, light, falling apart, final death, the whole film |
+
+Order of play for the film: skeleton on the post, bolts light four campfires, one eye opens, bolt, phase 1 tears free, idle, attacks at range, burst to phase 2, uneven run, falls apart into whole bones, shadow gathers them into phase 3, falls apart again, shadow rises as phase 4, attack, death.

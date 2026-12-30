@@ -33,7 +33,7 @@ tags: [building, performance, bedrock]
 | FPS | 59 | 58 | 51 | 43 | 39 | 35 | 60 |
 | worst frame, ms | 36 | 30 | 45 | 41 | 38 | 80 | 24 |
 
-The world kept 20 of 20 and our scripts 5 to 6 ms a tick: **drawing gives way first, not thinking.** Five big animals in sight cost nothing that shows, ten cost about 8 frames. Ten Diprotodon, by hand: 56 FPS. One phone, one run: a guide, not a law.
+The world kept 20 of 20 and our scripts 5 to 6 ms a tick: **drawing gives way first, not thinking.** Five big animals in sight cost nothing that shows, ten cost about 8 frames. Ten Diprotodon, by hand: 56 FPS. One phone, one run: a guide, not a law. On 2026-12-30 the owner passed on that **Alfaro saw no slowing with 40 Baryonyx** (device, version and which body not known). It does not cancel the table: another device may simply have room to spare.
 
 **One version, not three.** Different packages only answer which change saved how much. For that the hall has a row for each question.
 

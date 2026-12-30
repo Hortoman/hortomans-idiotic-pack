@@ -120,6 +120,8 @@ def build():
     babel_tower.emit()
     import mars_tomb
     mars_tomb.emit()
+    import mars_hell
+    mars_hell.emit(mars_tomb.surface_of(mars_hell))
 
 # ---------------- self-test ----------------
 def check_structure(path, expect_size):

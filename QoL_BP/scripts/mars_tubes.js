@@ -10,7 +10,7 @@ function tube(cx, cz, cols, heightAt) {
   let n = 0; const R = () => hash(wx, cz, 900 + n++);
   let out = null;
   if (R() < 0.6) {
-    let x = 40 + R() * 176, z = 40 + R() * 176, yaw = R() * Math.PI * 2;
+    let x = 40 + R() * 176 + (wx === 16 && cz === 10 ? 200 : 0), z = 40 + R() * 176, yaw = R() * Math.PI * 2;
     const top = heightAt(cx * CELL + x, cz * CELL + z), floor = Math.max(9, Math.round(top - 24 - R() * 30));
     const len = 120 + R() * 120, wide = 6 + R() * 2.5, pts = [];
     for (let s = 0; s < len; s += 2) {

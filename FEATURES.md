@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.75.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.77.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -303,20 +303,34 @@ A **radio block** (6 planks, redstone, tantalum) plays for everyone within 24 bl
 
 ### Mars (2.11.0, works in the owner's test, 2026-12-27; needs Minecraft 26.50 or newer)
 ![Mars, the whole map](images/mars_map.png)
+
+![Mars below the ground: caves, lava tubes, hell](images/mars_under.png)
+
+![the land round the landing](images/mars_landing.png)
+
+*Drawn from the code of the pack: 155 alien towns and the one at the landing, every red forest, cave and lava tube.*
+
 One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data. It wraps east to west; ice walls north and south. Orange sky. Land is built as you go (5 chunks each way); what you dig stays dug.
 * Deepest ground about y 6; Olympus Mons tops out about y 310, about 210 blocks above its plain; Valles Marineris about 130 deep at the landing.
 * Polar ice, dark volcanoes, layered canyon walls, dark basalt regions, pale dust basins.
-* **The temple of the black pharaoh (2.75.0, untested)**, carved out of the canyon wall under the landing pad:
+* **The landing, the alien town and the temple of the black pharaoh (2.76.0, untested)**, one straight line from north to south:
 
-![the front, the gorge down to it, the columned hall, the room of the scales and the hall at the bottom](images/mars_temple.png)
+![the view from the landing, everything from the air, the front, his hall, the town and the hole](images/mars_temple.png)
 
 *Drawn from its real blocks in the real canyon, not screenshots.*
 
-* **Way in:** past two black pylons a narrow gorge, open to the sky, goes down 77 blocks through the rock in three runs of stairs to the ledge. Three seated kings 36 high, a fourth broken and fallen.
-* **Inside:** a columned hall with a grand false door, a robbed side tomb, and a corridor down to a treasure room (watch the floor). The one real way down is hidden; the carved faces on the walls know where. Below it a room of four doors, then a passage that winds round and round and slowly stops looking Egyptian.
-* **At the bottom:** a black hall 43 across, bone ribs, a heap of gold, and a pyramid hanging point down over an empty dais. Nyarlathotep is not in the game yet.
-* **The aliens' camp**, off the great hall: 6 cells, bunks, mess, store, hatchery, workshop; outside, the iron bridge over the canyon and three mine levels. In all 21 chests, 16 aliens (still hostile) and 5 husks.
-* Mars visited before 2.75.0 keeps the old temple until World & Cheats > Zoo & Worlds > Mars > Rebuild the temple. That wipes what stands there, the landing field included.
+  * **Town at the landing:** 10 domes half buried in sand with one alien each, 2 greenhouses, a workshop with a chest, 2 sphinxes and 2 small pyramids on both sides of the way down. The aliens are peaceful until hit.
+  * **The way:** steps cut into the rim, a balcony over the canyon, then a passage on either side down to the bridge (some 85 blocks lower). Between the two passages the door of the mines (3 floors, 6 chests).
+  * **The bridge** is the way over, 38 blocks long, with 4 gun aliens on its towers.
+  * **The court:** 2 sphinxes, 2 obelisks, 2 pyramids and 4 seated kings, the same on both sides. On the plateau above, a black pyramid 34 high between two pale ones.
+  * **Inside:** a columned hall with a false door; two equal stairs down to two equal tombs, one of which bites; loose gravel to the room of the scales; a hidden ladder; a gallery of 44 steps up; the hall of the coffin, right under the black pyramid. He stands there without a head. Before his feet the floor is torn open and a stair of bones goes down to the gate of hell.
+  * **Hell (2.77.0, untested)**, behind that gate: one hall 256 x 320 and about 85 high, dug under the plateau south of the black pyramid, with red air of its own. A balcony; a stair that is a spine; an avenue of ribs; swords, gibbets and cages; four falls of blood; a frozen black lake with an island, nine black needles and an empty armor stand (where Nyarlathotep's skull will go; he is not in the game yet); a town that never stops burning; a horned skull 70 high; a cathedral hanging upside down from the roof. 7 chests: 3 in the mouth of the skull, 4 near the town. Nothing lives there yet.
+  * The aliens' camp (cells, bunks, store, hatchery, workshop) is east of the columned hall. Abducted, you wake up in a cell.
+![the way from the landing to the summoning place, from the side and from above](images/mars_layout.png)
+
+![hell: from the balcony, the ribs, the summoning place, the skull, the swords, looking back](images/mars_hell.png)
+
+* Mars visited before 2.76.0 keeps the old temple until World & Cheats > Zoo & Worlds > Mars > Rebuild temple & town. That wipes what stands there, the landing field included.
 * **Abduction** wakes you in a cell; one bar is gravel.
 * Get there: World & Cheats > Zoo & Worlds > Mars, or be abducted. That page also has test jumps to each part, to Olympus, the canyon floor, Hellas, the north pole and the wrap line.
 * Underground (2.41.0, untested): solid down to bedrock, level sediment layers, ores set by depth and rare near the surface.

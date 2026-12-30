@@ -115,6 +115,25 @@ def draw(im, zb, quads, bones, cam, cx, cy, sc, up=0.0):
         X = np.arange(x0, x1) + .5 - ox; Y = (np.arange(y0, y1) + .5 - oy)[:, None]; u = (X * by - Y * bx) / E; v = (Y * ax - X * ay) / E; d = o[2] * sc + u * a[2] * sc + v * b[2] * sc; k = (u >= 0) & (u < 1) & (v >= 0) & (v < 1); zz = zb[y0:y1, x0:x1]; k &= d > zz
         if not k.any(): continue
         ni, nj = q.tex.shape[:2]; col = q.tex[(u[k] * ni).astype(int), (v[k] * nj).astype(int)]; ok = ~np.isnan(col[:, 0]); k[k] = ok; zz[k] = d[k]; im[y0:y1, x0:x1][k] = col[ok] * (.62 + .44 * max(0.0, float(n @ L)))
+def seen(quads, bones, views, sc=7.0, N=620):
+    """how many points of each face are ever visible, the best of all `bones` (poses) and `views` (yaw, pitch). What stays at 0 can be left out of the model"""
+    best = np.zeros(len(quads), int)
+    for T in bones:
+        mid = np.mean([T[q.bone][0] @ q.o + T[q.bone][1] for q in quads[::9]], 0)
+        for yaw, pitch in views:
+            cam = look(yaw, pitch); ids = np.full((N, N), -1, int); zb = np.full((N, N), -1e9, np.float32); c = cam @ mid; cx, cy = N / 2 - c[0] * sc, N / 2 + c[1] * sc
+            for i, q in enumerate(quads):
+                R, t = T[q.bone]; Rc = cam @ R; n = Rc @ q.n
+                if n[2] <= .0 and not q.two: continue
+                o = Rc @ q.o + cam @ t; a, b = Rc @ q.eu, Rc @ q.ev; ox, oy = cx + o[0] * sc, cy - o[1] * sc; ax, ay, bx, by = a[0] * sc, -a[1] * sc, b[0] * sc, -b[1] * sc; E = ax * by - ay * bx
+                if abs(E) < 1e-6: continue
+                x0, x1 = int(max(0, ox + min(0, ax, bx, ax + bx))), int(min(N, ox + max(0, ax, bx, ax + bx) + 2)); y0, y1 = int(max(0, oy + min(0, ay, by, ay + by))), int(min(N, oy + max(0, ay, by, ay + by) + 2))
+                if x0 >= x1 or y0 >= y1: continue
+                X = np.arange(x0, x1) + .5 - ox; Y = (np.arange(y0, y1) + .5 - oy)[:, None]; u = (X * by - Y * bx) / E; v = (Y * ax - X * ay) / E; d = o[2] + u * a[2] + v * b[2]; k = (u >= 0) & (u < 1) & (v >= 0) & (v < 1) & (d > zb[y0:y1, x0:x1])
+                if q.tex is not None and k.any(): ni, nj = q.tex.shape[:2]; k &= ~np.isnan(q.tex[np.clip((u * ni).astype(int), 0, ni - 1), np.clip((v * nj).astype(int), 0, nj - 1), 0])
+                zb[y0:y1, x0:x1][k] = d[k]; ids[y0:y1, x0:x1][k] = i
+            best = np.maximum(best, np.bincount(ids[ids >= 0], minlength=len(quads)))
+    return best
 def shadow(quads, bones, size=60, step=1.0):
     """where the body stands between the sky and the ground"""
     n = int(2 * size / step); g = np.zeros((n, n), np.float32)

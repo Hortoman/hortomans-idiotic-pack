@@ -1,5 +1,6 @@
 // FOR CLAUDE: read ../docs/ALIENS.md first. ALIEN TOWNS (2.14.0): pure data, NO game API (testable in node). Towns are a function of the map only, like the terrain.
 import * as G from "./marsgeo.js";
+import { HOUSES } from "./mars_tomb_data.js";
 import { graded, column, levelOf, ringOf } from "./blend.js";
 
 export const NX = 24, NZ = 12, CHANCE = 0.55, PAD_CLEAR = 300, POLAR_LAT = 68, CLIFF_RANGE = 13, MOUNTAIN_UP = 25;
@@ -147,6 +148,11 @@ export function boxesFor(x0, z0) {
   }
   return out;
 }
-export const housesIn = (cx, cz) => townsNear(cx * 16 + 8, cz * 16 + 8, 40).flatMap((t) => build(t).houses).filter((q) => Math.floor(q.spawn.x / 16) === cx && Math.floor(q.spawn.z / 16) === cz);
+// 2.76.0: the town at the landing is part of the temple's pieces (mars_tomb.py); its houses work like all others
+const PADX = Math.floor(G.LANDING.x), PADZ = Math.floor(G.LANDING.z), abs = ([x, y, z]) => ({ x: PADX + x, y, z: PADZ + z });
+export const HOME = HOUSES.map((h) => ({ door: abs(h.door), bed: abs(h.bed), spawn: abs(h.spawn), kind: h.kind }));
+/** Houses of all towns within about r of a place, the one at the landing too. */
+export const housesNear = (x, z, r) => [...HOME.filter((h) => Math.abs(h.door.x - x) <= r && Math.abs(h.door.z - z) <= r), ...townsNear(x, z, r).flatMap((t) => build(t).houses)];
+export const housesIn = (cx, cz) => housesNear(cx * 16 + 8, cz * 16 + 8, 40).filter((q) => Math.floor(q.spawn.x / 16) === cx && Math.floor(q.spawn.z / 16) === cz);
 export const stocksIn = (cx, cz) => townsNear(cx * 16 + 8, cz * 16 + 8, 40).flatMap((t) => build(t).stocks).filter((q) => Math.floor(q.at.x / 16) === cx && Math.floor(q.at.z / 16) === cz);
 export const deepFor = (x0, z0) => { const t = townsNear(x0 + 8, z0 + 8, 30)[0]; return t ? t.bottom : undefined; };

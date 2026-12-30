@@ -25,6 +25,15 @@ From the seven megafauna and two dinosaurs. **Not seen in the game, and no frame
 - Horn is dark at the root and never brighter than the face. Plates at least .3 units thick, or the export drops their edge.
 - Fingers spread and curl by different amounts. All parallel, it is a glove.
 
+## Joints that look alive
+
+From Humbaba, 2026-12-30 (his remark: a heel that sticks out behind the foot "breaks the digitigrade effect"):
+
+- **On toes, the heel is the hock, high up.** The foot starts right under the ankle; nothing shows behind it on the ground.
+- **The heel bone goes on past the hock**, in line with the long foot, and tapers. Alone it looks like a hammer: a tendon must run from its tip to the calf, on the **upper** side of the shin, and leave a thin triangle of air. Give the tendon a bone of its own that aims at the heel tip.
+- **A roller across every hinge** (knee, hock, elbow, wrist), a little wider than the limb: bent or straight, the joint stays round. Kneecap in front, with its cord to the shin.
+- **The upper arm stops at the elbow;** the point belongs to the forearm. Fingers: thick at the knuckle, thin between.
+
 ## What it costs
 
 | For one animal | Aim | Above this, a phone test first |
