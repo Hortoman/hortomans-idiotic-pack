@@ -253,5 +253,564 @@ export const STILLS = {
   "ages": [],
   "w": 1.6,
   "h": 2.7
+ },
+ "mosasaur": {
+  "poses": [
+   "swim",
+   "bite",
+   "turn"
+  ],
+  "coats": 1,
+  "ages": [
+   "young",
+   "teen",
+   "adult"
+  ],
+  "w": 2.4,
+  "h": 1.6
+ },
+ "elasmosaur": {
+  "poses": [
+   "swim",
+   "strike",
+   "turn"
+  ],
+  "coats": 1,
+  "ages": [
+   "young",
+   "teen",
+   "adult"
+  ],
+  "w": 2.6,
+  "h": 1.8
+ },
+ "anomalocaris": {
+  "poses": [
+   "swim",
+   "grab"
+  ],
+  "coats": 1,
+  "ages": [
+   "young",
+   "teen",
+   "adult"
+  ],
+  "w": 2.0,
+  "h": 1.6
+ },
+ "jaekelopterus": {
+  "poses": [
+   "walk",
+   "grab"
+  ],
+  "coats": 3,
+  "ages": [
+   "young",
+   "teen",
+   "adult"
+  ],
+  "w": 2.0,
+  "h": 0.9
+ },
+ "trilobite": {
+  "poses": [
+   "walk",
+   "turned"
+  ],
+  "coats": 1,
+  "ages": [
+   "young",
+   "adult"
+  ],
+  "w": 0.9,
+  "h": 0.35
+ },
+ "mantis": {
+  "poses": [
+   "threat",
+   "strike",
+   "walk"
+  ],
+  "coats": 3,
+  "ages": [
+   "young",
+   "teen",
+   "adult"
+  ],
+  "w": 1.4,
+  "h": 2.2
+ },
+ "mantis_male": {
+  "poses": [
+   "creep",
+   "jump"
+  ],
+  "coats": 3,
+  "ages": [
+   "young",
+   "teen",
+   "adult"
+  ],
+  "w": 1.0,
+  "h": 1.5
+ },
+ "scorpion": {
+  "poses": [
+   "threat",
+   "sting",
+   "walk"
+  ],
+  "coats": 3,
+  "ages": [
+   "young",
+   "teen",
+   "adult"
+  ],
+  "w": 2.0,
+  "h": 1.4
+ },
+ "solifuge": {
+  "poses": [
+   "run",
+   "bite"
+  ],
+  "coats": 3,
+  "ages": [
+   "young",
+   "teen",
+   "adult"
+  ],
+  "w": 1.6,
+  "h": 1.5
+ },
+ "amblypygid": {
+  "poses": [
+   "walk",
+   "grab"
+  ],
+  "coats": 3,
+  "ages": [
+   "young",
+   "teen",
+   "adult"
+  ],
+  "w": 1.4,
+  "h": 1.0
+ },
+ "uropygid": {
+  "poses": [
+   "walk",
+   "grab",
+   "spray"
+  ],
+  "coats": 3,
+  "ages": [
+   "young",
+   "teen",
+   "adult"
+  ],
+  "w": 1.6,
+  "h": 1.1
+ },
+ "worker_ant": {
+  "poses": [
+   "walk",
+   "carry",
+   "bite"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 0.5,
+  "h": 0.6
+ },
+ "soldier_ant": {
+  "poses": [
+   "guard",
+   "walk"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 0.9,
+  "h": 1.1
+ },
+ "ant_queen": {
+  "poses": [
+   "rest",
+   "rear"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 2.6,
+  "h": 1.7
+ },
+ "ant_larva": {
+  "poses": [
+   "lie",
+   "curl"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 0.4,
+  "h": 0.3
+ },
+ "look_termite_queen": {
+  "poses": [
+   "lay"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 1.0,
+  "h": 0.6
+ },
+ "look_termite_king": {
+  "poses": [
+   "bow"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 0.5,
+  "h": 0.3
+ },
+ "look_termite_jaws": {
+  "poses": [
+   "snap",
+   "drum"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 0.5,
+  "h": 0.3
+ },
+ "look_termite_glue": {
+  "poses": [
+   "squirt",
+   "walk"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 0.5,
+  "h": 0.3
+ },
+ "look_termite_worker": {
+  "poses": [
+   "gnaw",
+   "walk"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 0.5,
+  "h": 0.3
+ },
+ "look_beetle_adult": {
+  "poses": [
+   "dig",
+   "toss",
+   "walk"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 0.8,
+  "h": 0.6
+ },
+ "look_beetle_ball": {
+  "poses": [
+   "push",
+   "dance"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 1.0,
+  "h": 0.9
+ },
+ "look_rhino_male": {
+  "poses": [
+   "lift",
+   "brace",
+   "thrown"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 0.9,
+  "h": 0.7
+ },
+ "look_rhino_female": {
+  "poses": [
+   "dig"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 0.9,
+  "h": 0.7
+ },
+ "look_rhino_grub": {
+  "poses": [
+   "coil"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 0.7,
+  "h": 0.3
+ },
+ "hatzegopteryx": {
+  "poses": [
+   "stand",
+   "stalk",
+   "fly"
+  ],
+  "coats": 1,
+  "ages": [
+   "young",
+   "teen",
+   "adult"
+  ],
+  "w": 1.8,
+  "h": 3.6
+ },
+ "look_diprotodon_adult": {
+  "poses": [
+   "stand",
+   "charge",
+   "eat",
+   "walk"
+  ],
+  "coats": 5,
+  "ages": [],
+  "w": 1.3,
+  "h": 1.8
+ },
+ "look_megatherium_adult": {
+  "poses": [
+   "harvest",
+   "swipe",
+   "eat"
+  ],
+  "coats": 5,
+  "ages": [],
+  "w": 1.8,
+  "h": 2.5
+ },
+ "look_thylacoleo_adult": {
+  "poses": [
+   "drop",
+   "grab",
+   "climb",
+   "bite"
+  ],
+  "coats": 5,
+  "ages": [],
+  "w": 0.8,
+  "h": 1.2
+ },
+ "look_whollydooleya_adult": {
+  "poses": [
+   "scream",
+   "brawl",
+   "eat",
+   "attack"
+  ],
+  "coats": 5,
+  "ages": [],
+  "w": 0.6,
+  "h": 0.9
+ },
+ "look_palorchestes_adult": {
+  "poses": [
+   "rake",
+   "dig",
+   "eat",
+   "sleep"
+  ],
+  "coats": 5,
+  "ages": [],
+  "w": 1.2,
+  "h": 1.5
+ },
+ "look_pangolin_adult": {
+  "poses": [
+   "tongue",
+   "curl",
+   "walk"
+  ],
+  "coats": 5,
+  "ages": [],
+  "w": 0.9,
+  "h": 1.1
+ },
+ "look_echidna_adult": {
+  "poses": [
+   "walk",
+   "trunk",
+   "sink"
+  ],
+  "coats": 5,
+  "ages": [],
+  "w": 0.9,
+  "h": 0.9
+ },
+ "look_humbaba_phase0": {
+  "poses": [
+   "hang"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 1.8,
+  "h": 5.8
+ },
+ "look_humbaba_phase2": {
+  "poses": [
+   "swipe",
+   "overhead",
+   "lunge"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 1.8,
+  "h": 5.8
+ },
+ "look_humbaba_phase4": {
+  "poses": [
+   "stand",
+   "sweep",
+   "throw"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 1.8,
+  "h": 5.8
+ },
+ "microraptor": {
+  "poses": [
+   "stand",
+   "glide",
+   "cling"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 1.5,
+  "h": 1.6
+ },
+ "sharovipteryx": {
+  "poses": [
+   "stand",
+   "glide",
+   "cling"
+  ],
+  "coats": 2,
+  "ages": [],
+  "w": 1.1,
+  "h": 0.7
+ },
+ "pelican": {
+  "poses": [
+   "wait",
+   "fly",
+   "walk"
+  ],
+  "coats": 1,
+  "ages": [
+   "young",
+   "adult"
+  ],
+  "w": 0.9,
+  "h": 1.4
+ },
+ "frigatebird": {
+  "poses": [
+   "wait",
+   "fly",
+   "bank"
+  ],
+  "coats": 1,
+  "ages": [
+   "young",
+   "adult"
+  ],
+  "w": 0.8,
+  "h": 1.1
+ },
+ "seagull": {
+  "poses": [
+   "walk",
+   "fly",
+   "swoop"
+  ],
+  "coats": 1,
+  "ages": [
+   "young",
+   "adult"
+  ],
+  "w": 0.5,
+  "h": 0.7
+ },
+ "alien_cat": {
+  "poses": [
+   "sit",
+   "run"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 0.4,
+  "h": 0.75
+ },
+ "tree_lurker": {
+  "poses": [
+   "creep",
+   "reach"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 1.3,
+  "h": 5.0
+ },
+ "rock_troll": {
+  "poses": [
+   "walk",
+   "strain"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 1.1,
+  "h": 1.35
+ },
+ "astronaut_husk": {
+  "poses": [
+   "reach",
+   "look"
+  ],
+  "coats": 2,
+  "ages": [],
+  "w": 0.6,
+  "h": 1.9
+ },
+ "astronaut_parched": {
+  "poses": [
+   "sit",
+   "walk"
+  ],
+  "coats": 2,
+  "ages": [],
+  "w": 0.6,
+  "h": 1.9
+ },
+ "idiot": {
+  "poses": [
+   "stand",
+   "fall",
+   "tilt"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 0.4,
+  "h": 0.5
+ },
+ "devils_horse": {
+  "poses": [
+   "rear",
+   "walk"
+  ],
+  "coats": 1,
+  "ages": [],
+  "w": 1.0,
+  "h": 0.6
  }
 };

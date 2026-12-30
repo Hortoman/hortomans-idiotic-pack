@@ -42,3 +42,4 @@ tags: [building]
 - [helpers write](helpers.md): sending subagents: who writes down what they learn, and the line for their brief
 - [video feedback playbook](video-feedback-playbook.md): audio-first, <0.1%-frame pipeline for narrated phone playtest recordings & in-video QR diagnostics
 - [brain troubles](brain-troubles.md): when the brain failed, and the fix
+- [generation hand-over](generation-handoff.md): where the builds of 2.72.0 to 2.84.0 stand, the tools to look at them, his taste, what is left

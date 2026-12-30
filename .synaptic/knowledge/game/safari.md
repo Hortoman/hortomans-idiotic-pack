@@ -15,6 +15,11 @@ First read [the spirit of the zoo](zoo-spirit.md).
 - The **living** animals move to a new part under the basement, akin to a safari. No lack of space there: **whole ecosystems**, so their complex interactions can be seen.
 - First order: plan the underground for the future, some empty rooms to hold the space, one example room: the **Outback**, with the megafauna Alfaromega made.
 
+## His latest word (2026-12-30, for 2.84.0): only the Outback lives
+"the biomes are only for special biomes alfaro will craft, you can keep the ones that exist but only the outback megafauna biome will actually exist (with ants included)".
+- So: the Outback has its herd plus worker and soldier ants at a hill and termites at a mound. The six other rooms keep their scenery and stand empty (`ASLEEP` in `zoo_safari.js`; my reading of "keep"). To wake one: take its key out of `ASLEEP`, its herd is still listed.
+- New rooms are Alfaromega's special biomes. Do not invent more.
+
 ## His answers (2026-12-30, after 2.70.0)
 - Behaviour between the Outback animals: **wait for Alfaromega's full implementation**. Do not build interactions of my own.
 - The megafauna stay together, South American and Asian ones too: "They have been designed together".

@@ -46,8 +46,8 @@ X = max(224, ends["east"] + 24, ends["west"] + 24); Z = max(224, ends["north"] +
 up = [e for e in p["exhibits"] if e["wing"] != "basement"]; down = [e for e in p["exhibits"] if e["wing"] == "basement"]
 order = sorted(up, key=lambda e: (["east", "north", "south", "west"].index(e["wing"]), e["floor"], e["u0"], e["side"])) + down
 num = {e["title"]: i + 1 for i, e in enumerate(order)}
-GOLD, LIVE = (255, 214, 70), "white"
-hue = lambda e: GOLD if e.get("still") else LIVE     # a diorama already, or still the old exhibit with living animals
+GOLD = (255, 214, 70)
+hue = lambda e: GOLD if e.get("still") else "white"     # a diorama; white would be living animals behind glass
 def numbers(img, floor, x0, z0, S, size):
     dr = ImageDraw.Draw(img)
     for e in up:
@@ -58,7 +58,7 @@ S = 4
 ground = plan_of(-X, X, -Z, Z, F + 7, F, S, (44, 66, 40), under)
 numbers(ground, 0, -X, -Z, S, 20)
 dr = ImageDraw.Draw(ground)
-for x, z, t in [(0, -9, "HUB"), (78, 72, "race track"), (78, 56, "arena"), (81, -54, "residence"), (83, -102, "cliffs and falls"), (88, -160, "mountain, road tunnel below"), (-84, -76, "woods and trail"), (-84, 80, "lake"), (66, 108, "platforms"), (110, 110, "hall"), (140, 20, "road"), (0, -170, "avenue"), (0, 170, "avenue"), (180, 0, "avenue"), (-180, 0, "avenue")] + [(g["x"], g["z"], "gate") for g in d["gates"]] + [((q["x0"] + q["x1"]) / 2, (q["z0"] + q["z1"]) / 2, f"plot {q['n']}\n{q.get('use') or 'free'}") for q in d["plots"]]:
+for x, z, t in [(0, -9, "HUB"), (78, 72, "race track"), (78, 56, "arena, one ring of stands"), (81, -54, "residence"), (83, -102, "cliffs and falls"), (88, -160, "mountain, road tunnel below"), (-84, -76, "woods and trail"), (-84, 80, "lake"), (66, 98, "ruins to jump"), (110, 110, "hall"), (140, 20, "road"), (0, -170, "avenue"), (0, 170, "avenue"), (180, 0, "avenue"), (-180, 0, "avenue")] + [(g["x"], g["z"], "gate") for g in d["gates"]] + [((q["x0"] + q["x1"]) / 2, (q["z0"] + q["z1"]) / 2, f"plot {q['n']}\n{q.get('use') or 'free'}") for q in d["plots"]]:
     dr.multiline_text(((x + X) * S, (z + Z) * S), t, font=font(22), anchor="mm", align="center", fill="white", stroke_width=3, stroke_fill="black")
 # what lies below, as dashed outlines
 def dashed(pts, col, wide=4, step=14):
@@ -104,7 +104,8 @@ for r in p["safari"]:
         if row and len(row) + len(n) > 26: lines.append(row + ","); row = n
         else: row = f"{row}, {n}" if row else n
     at = ((r["x0"] + r["x1"] + 1) / 2 + 99) * 9, ((r["z0"] + r["z1"] + 1) / 2 + 40) * 9
-    wd.text((at[0], at[1] - 26), f"{r['n'] + 1}  {r['title'].replace(chr(10), ' ') if names else 'empty'}", font=font(28), anchor="mm", fill="white", stroke_width=3, stroke_fill="black")
+    wd.text((at[0], at[1] - 26), f"{r['n'] + 1}  {r['title'].replace(chr(10), ' ') if names else r['title'].split(chr(167))[0].replace(chr(10), ' ').strip() if r.get('key') else 'free'}", font=font(28), anchor="mm", fill="white", stroke_width=3, stroke_fill="black")
+    if not names and r.get("key"): wd.text((at[0], at[1] + 12), "scenery kept, no animals yet", font=font(20), anchor="mm", fill=(190, 190, 190), stroke_width=3, stroke_fill="black")
     if names: wd.multiline_text((at[0], at[1] + 2), "\n".join(lines + [row]), font=font(20), anchor="ma", align="center", fill=(255, 226, 170), stroke_width=3, stroke_fill="black")
 
 # ---- the whole dimension: island in the middle, a land in each quarter. Mars and the Nether's shape are what the script makes; the others are copies of his own world
@@ -134,6 +135,7 @@ tag(-440, -440, "NORTH-WEST: OVERWORLD", 34); tag(-440, -405, "copied from your 
 tag(440, -440, "NORTH-EAST: MARS", 34); tag(440, -405, "real shape: the rim of the great canyon", 20)
 tag(-440, 440, "SOUTH-WEST: NETHER", 34); tag(-440, 475, "roof peeled off, real shape of the cut; lava sea at y -33", 20)
 tag(440, 440, "SOUTH-EAST: THE END", 34); tag(440, 475, "copied from your End: main island, pillars, then void", 20)
+for tx, tz, t in [(544, -16, "alien town")]: o.rectangle((wx(tx - 14), wx(tz - 14), wx(tx + 14), wx(tz + 14)), outline=(150, 255, 170), width=4); tag(tx, tz - 34, t, 22, (190, 255, 200))
 tag(0, -238, "island, 448 x 448", 24); tag(0, 640, "All four lands go on as you walk: made 96 blocks ahead, 256 while you stand still", 24)
 
 # ---- cut open from west to east, seen from the south
@@ -157,8 +159,8 @@ for x, y, t in [(-278, 84, "Nether"), (278, 84, "The End, void\n(its island begi
 W = big.width
 cols, per = 4, (len(order) + 3) // 4
 list_h = per * 36 + 60
-parts = [("The zoo dimension from above (north is up)", world), ("Cut open from west to east", cut), ("The island, ground floor", big), ("Museum, upper floor", upper), ("Exhibits.  Gold: diorama already.  White: still the old exhibit", None),
-         ("Basement, under the hub", low), ("Sewer, west of the safari (north is left)", pipe), ("Safari, deep under the basement: the living animals (level 1 of 4)", wild)]
+parts = [("The zoo dimension from above (north is up)", world), ("Cut open from west to east", cut), ("The island, ground floor", big), ("Museum, upper floor", upper), ("Exhibits: every one a diorama, one per species", None),
+         ("Basement, under the hub", low), ("Sewer, west of the safari (north is left)", pipe), ("Safari, deep under the basement: the Outback lives, the rest waits (level 1 of 4)", wild)]
 height = sum(80 + (im.height if im else list_h) for _, im in parts) + 30
 sheet = Image.new("RGB", (W, height), (24, 26, 34)); s = ImageDraw.Draw(sheet); y = 0
 for t, im in parts:
