@@ -28,6 +28,8 @@ const beast = (quick) => ({
   swat: { at: [3.2, 5.6], w: 26, cd: 40, cost: 1, any: true }, hooks: { at: [3.2, 7], w: 20, cd: 120, cost: 2 }, long_swipe: { at: [3.2, 6], w: 16, cd: 110, cost: 2 }, overhead: { at: [2.8, 6.8], w: 11, cd: 130, cost: 2, heavy: true },
   overhead_late: { at: [3.2, 7], w: quick ? 10 : 5, cd: 200, cost: 2, heavy: true }, lunge: { stretch: 0.6, lock: quick ? 8 : 6, at: [6.8, 11.4], w: 22, cd: 110, cost: 2, heavy: true, far: true, soft: 1.5 }, lunge_late: { stretch: 0.6, lock: quick ? 8 : 6, at: [6.8, 11.4], w: quick ? 13 : 7, cd: 200, cost: 2, heavy: true, far: true, soft: 1.5 },
   grab: { strikes: [], danger: [43, 50], at: [2.4, 6], w: 26, cd: 220, cost: 2, heavy: true }, frenzy: { at: [2, 6.3], w: quick ? 16 : 4, cd: 320, cost: 4 }, skitter: { then: { p: 0.6, move: quick ? "lunge" : "lunge_late" }, at: [0, 3.2], w: 14, cd: 220, cost: 1, any: true },
+  // he showed me this one himself: into the hand, and slung in a swoop before him. Two seconds slow, a little poison; and while you wade, the hand comes (mess)
+  fling: { strikes: [], danger: quick ? [37, 48] : [47, 58], until: quick ? 28 : 37, at: [3, 9.6], w: quick ? 24 : 22, cd: 260, cost: 2, heavy: true }, grab_now: { strikes: [], danger: [31, 38], until: 18, fit: { d: 5, by: 0.09 }, at: [2.4, 6], w: 0, cd: 0, cost: 1, heavy: true },
   // the strings: two openings, two links, three ends for each side. How long one gets is drawn when it begins, and asked again at every joint
   open_a: { to: "a", at: [3.4, 6.4], w: quick ? 44 : 36, cd: 60, cost: 1 }, open_b: { to: "b", at: [3.4, 6.4], w: quick ? 44 : 36, cd: 60, cost: 1 },
   off_a: { to: "a", at: [0, 4.2], w: quick ? 24 : 18, cd: 110, cost: 1, any: true }, off_b: { to: "b", at: [0, 4.2], w: quick ? 24 : 18, cd: 110, cost: 1, any: true },
@@ -56,7 +58,7 @@ const OFFER_NAME = { pact: "the Dark Pact", kippah: "the kippah", mecca: "the Me
 
 const K = bossKit({
   family: FAMILY, bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, gone: GONE, moves: MOVES, temper: TEMPER, harm: HARM, reach: HOME_R, hand: HAND, fury: 0.4, rage: 0.45, feet: { 1: [8, 12, 15, 18], 2: [8, 12, 15, 18], 4: [12, 15, 18] },
-  on: { cue, event: happens, during: (f) => { if (f.act === "grab" && f.t >= 43) seize(f); else if (f.act === "chain") flying(f); }, ended, change: (f) => change(f), lost: (f) => lost(f), stage: (f) => { if (f.act !== "break_free" || f.stage !== "change") return false; K.playMove(f, undefined); if (f.act !== "break_free") K.ready(f); return true; },
+  on: { cue, event: happens, during: (f) => { if (f.act === "grab" && f.t >= 43 || f.act === "grab_now" && f.t >= 31) seize(f); else if (f.act === "chain") flying(f); }, ended, change: (f) => change(f), lost: (f) => lost(f), stage: (f) => { if (f.act !== "break_free" || f.stage !== "change") return false; K.playMove(f, undefined); if (f.act !== "break_free") K.ready(f); return true; },
     glide: (f) => { if (f.clock % 4 === 0) dust(f, "qol:violet", { x: f.loc.x, y: f.loc.y + 0.3, z: f.loc.z }); },
     bit: (f, p) => { const l = p.location; dust(f, "qol:gore", { x: l.x, y: l.y + 1.2, z: l.z }); sound(f, "mob.ravager.bite", l, 0.8); },
     slam: (f, q, r) => { sound(f, "mace.heavy_smash_ground", q, 0.7, 3); shake(f, q, 0.35, 0.35); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; dust(f, "qol:dust_ring", { x: q.x + Math.cos(a) * r * 0.5, y: q.y + 0.2, z: q.z + Math.sin(a) * r * 0.5 }); } },
@@ -73,12 +75,12 @@ const RAGE = { 1: "He has stopped being careful.", 2: "It hurts him. Good for no
 function cue(f, m) {
   if (m.go) return sound(f, "mob.slime.squish", f.loc, 0.4, 3);          // the shadow under him runs, and he is taken along
   if (m.from || m.to) return m.stop ? undefined : sound(f, m.ender ? "mob.ravager.roar" : "mob.hoglin.attack", f.loc, (f.ph === "4" ? 0.5 : 0.75) + Math.random() * 0.15, m.ender ? 2.2 : 1.6);          // one breath for each blow of a string
-  if (f.act === "grab") sound(f, "mob.warden.sonic_charge", f.loc, 1.3, 2.5); if (f.act === "chain") sound(f, "fall.chain", f.loc, 0.5, 4);
+  if (f.act === "fling") return sound(f, "mob.ravager.ambient", f.loc, 0.45, 3); if (f.act === "grab" || f.act === "grab_now") sound(f, "mob.warden.sonic_charge", f.loc, 1.3, 2.5); if (f.act === "chain") sound(f, "fall.chain", f.loc, 0.5, 4);
   sound(f, m.heavy ? "mob.ravager.roar" : "mob.hoglin.angry", f.loc, f.ph === "4" ? 0.55 : 0.8 + Math.random() * 0.2, 2);
 }
 /** The ends that are decided by luck and feet: the hand closes on somebody or on nothing, and so does the chain. */
 function ended(f) {
-  if (f.act === "grab") { const v = f.caught; f.caught = undefined; if (v) { f.held = v; v.from = undefined; f.landed = true; setAct(f, weak(v.p) ? "grab_head" : "grab_bites"); } else setAct(f, "grab_empty"); return true; }
+  if (f.act === "grab" || f.act === "grab_now") { const v = f.caught; f.caught = undefined; if (v) { f.held = v; v.from = undefined; f.landed = true; setAct(f, weak(v.p) ? "grab_head" : "grab_bites"); } else setAct(f, "grab_empty"); return true; }
   if (f.act !== "chain") return false;
   const v = f.caught; f.caught = undefined; f.landed = !!v; if (v) { f.held = { p: v.p }; harm(f, v.p, 3, undefined); setAct(f, weak(v.p) ? "chain_head" : "chain_held"); } else setAct(f, "chain_floor"); return true;
 }
@@ -125,9 +127,9 @@ export function change(f) {
   } else if (f.ph === "2" || f.ph === "3") {                                       // THE THIRD AND THE FOURTH: he falls apart
     const next = f.ph === "2" ? "3" : "4", n = BODIES[f.ph].acts.fall_apart.n;
     bolt(f, up()); white(f, 0.5); f.song = null; setAct(f, "fall_apart"); sound(f, "mob.skeleton.death", f.loc, 0.5, 4); for (const t of [14, 20, 26, 33, 41]) later(f, t, () => sound(f, "land.bone_block", f.loc, 0.6 + Math.random() * 0.4, 2));
-    later(f, n + 16, () => {
-      f.song = SONG[next]; const old = f.e; set(old, "qol:act", BODIES[f.ph].acts.sink.i); f.e = undefined; f.more.push({ e: old, until: f.clock + 27 }); f.ph = next; sound(f, "mob.warden.dig", f.loc, 0.5, 3);
-      later(f, next === "3" ? 6 : 24, () => { body(f, next, next === "3" ? "gather" : "rise"); const a = act(f); later(f, a.n, () => { if (next === "3") { setAct(f, "roar"); later(f, BODIES[3].acts.roar.n, () => ready(f)); } else ready(f); }); });
+    later(f, n - 14, () => {
+      f.song = SONG[next]; const old = f.e; set(old, "qol:act", BODIES[f.ph].acts.sink.i); f.e = undefined; f.more.push({ e: old, until: f.clock + BODIES[f.ph].acts.sink.n }); for (const t of [3, 9, 12, 17, 21, 26]) later(f, t, () => sound(f, "land.bone_block", f.loc, 0.35 + Math.random() * 0.2, 2)); f.ph = next; sound(f, "mob.warden.dig", f.loc, 0.5, 3);
+      later(f, next === "3" ? 12 : 26, () => { body(f, next, next === "3" ? "gather" : "rise"); const a = act(f); later(f, a.n, () => { if (next === "3") { setAct(f, "roar"); later(f, BODIES[3].acts.roar.n, () => ready(f)); } else ready(f); }); });
     });
   } else {                                                                         // whole, and undone
     f.stage = "dying"; f.song = null; const d = BODIES.dying.acts.idle.n, e = BODIES.erased.acts.idle; body(f, "dying", "idle"); sound(f, "mob.warden.death", f.loc, 0.6, 4); shake(f, f.loc, 0.3, 0.6);
@@ -148,6 +150,13 @@ function happens(f, what, power) {
   const l = f.loc;
   if (what === "crash") return slam(f, { ...l }, 4.6, 12);
   if (what === "roar") { sound(f, "mob.warden.roar", l, f.ph === "4" ? 0.6 : 0.85, 5); shake(f, l, 0.4, 1.1, 34); push(f, 5, 0.9); return; }
+  if (what === "belly") return sound(f, "mob.hoglin.ambient", l, 0.4, 3);
+  if (what === "push") { const q = pose(f)?.[8]; sound(f, "mob.slime.squish", l, 0.45 + Math.random() * 0.15, 3); sound(f, "mob.pig.death", l, 0.3, 1.2); if (q) dust(f, "qol:muck", xyz(q)); return; }
+  if (what === "sling") return sling(f, power);
+  if (what === "mess") {                                                          // who has it in the face is waited for by nobody
+    const p = f.stuckOn && around(f, 40).find((q) => q.id === f.stuckOn.id && f.clock - f.stuckOn.at < 40); f.stuckOn = undefined; if (!p || Math.random() > 0.8) return;
+    const s = see(f, p); if (Math.abs(s.a) < 70) begin(f, s.d < 8 ? "grab_now" : "lunge"); return;
+  }
   if (what === "jerk") return sound(f, "hit.chain", l, 0.5);
   if (what === "sword_flies") return sound(f, "item.trident.throw", l, 0.6, 3);
   if (what === "in_the_ground" || what === "in_the_victim") { const q = pose(f)?.[20]; if (q) { sound(f, "item.trident.hit_ground", xyz(q), 0.6, 3); dust(f, "qol:dust_ring", xyz(q)); } return; }
@@ -165,6 +174,17 @@ function happens(f, what, power) {
 function seize(f) {
   if (f.caught) return; const s = BODIES[f.ph].acts.grab_bites.held[0], q = at(f, ...s), z = at(f, s[0] * 0.4, s[1], s[2] * 0.45), A = [q.x, 0, q.z], B = [z.x, 0, z.z];
   for (const p of around(f, 40)) if (fair(p) && nearest(A, B, [p.location.x, 0, p.location.z], [p.location.x, 0, p.location.z]).d < 1.35 && Math.abs(p.location.y - q.y) < 1.8) { f.caught = { p }; harm(f, p, 2, undefined); return; }
+}
+/** One fifth of the swoop: three clods, near, middle, far, in the direction the hand has at this tick. The middle fifth goes straight at you. */
+function sling(f, k) {
+  const q = pose(f)?.[8]; if (!q) return; if (k === 1) { f.muck = new Set(); sound(f, "mob.phantom.swoop", f.loc, 0.5, 3); } 
+  for (const [far, n] of [[3.6, 5], [6, 7], [8.8, 9]]) {                             // where it shall come down to your belly, and in how many ticks
+    const a = ([46, 23, 0, -22, -44][k - 1] + rnd(-3, 3)) * Math.PI / 180, d = far * rnd(0.94, 1.06), t = at(f, -Math.sin(a) * d, 1.0, -Math.cos(a) * d);
+    K.toss(f, q, [(t.x - q[0]) / n, (t.y - q[1]) / n + 0.045 * (n + 1) / 2, (t.z - q[2]) / n], { met: f.muck, trail: (z) => dust(f, "qol:muck", xyz(z)), lands: (z) => { dust(f, "qol:muck_splat", xyz(z)); sound(f, "mob.slime.small", xyz(z), 0.6, 0.8); }, meets: (p, z) => {
+      dust(f, "qol:muck_splat", xyz(z)); sound(f, "mob.slime.attack", xyz(z), 0.6, 1.5); f.landed = true; f.stuckOn = { id: p.id, at: f.clock }; harm(f, p, 2, undefined);
+      try { p.addEffect("slowness", 40, { amplifier: 2 }); p.addEffect("poison", 60, { amplifier: 0 }); } catch (e) { warnOnce("humbaba-muck", e); }
+    } });
+  }
 }
 /** Nobody left to kill: back on the post. What was offered stays offered. */
 export function lost(f) {

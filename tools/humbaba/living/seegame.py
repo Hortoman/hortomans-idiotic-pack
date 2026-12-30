@@ -22,10 +22,11 @@ def value(ch, t, rest):
     if isinstance(ch, (int, float)): return np.full(3, float(ch))
     if isinstance(ch, list): return np.array(ch, float)
     k = sorted((float(a), v) for a, v in ch.items()); ts = [a for a, _ in k]; return np.array([np.interp(t, ts, [v[i] for _, v in k]) for i in range(3)])
-def pose(bones, an, t):
+def pose(bones, an, t, layer=None):
+    """layer: (clip, weight), added to the turns and places as the game does it"""
     W = {}
     for b in bones:
-        g = an["bones"].get(b["name"], {}); c = V(*b["pivot"]); M = _turn(value(g.get("rotation"), t, (0, 0, 0))) @ np.diag(value(g.get("scale"), t, (1, 1, 1))); x = value(g.get("position"), t, (0, 0, 0)); Rp, tp = W[b["parent"]] if b.get("parent") else (np.eye(3), np.zeros(3)); Rb = Rp @ M; W[b["name"]] = (Rb, Rp @ (c + x) + tp - Rb @ c)
+        g = an["bones"].get(b["name"], {}); c = V(*b["pivot"]); k = layer[0]["bones"].get(b["name"], {}) if layer else {}; M = _turn(value(g.get("rotation"), t, (0, 0, 0)) + (layer[1] * value(k.get("rotation"), t, (0, 0, 0)) if k else 0)) @ np.diag(value(g.get("scale"), t, (1, 1, 1))); x = value(g.get("position"), t, (0, 0, 0)) + (layer[1] * value(k.get("position"), t, (0, 0, 0)) if k else 0); Rp, tp = W[b["parent"]] if b.get("parent") else (np.eye(3), np.zeros(3)); Rb = Rp @ M; W[b["name"]] = (Rb, Rp @ (c + x) + tp - Rb @ c)
     return W
 def frames(body, move, fr, **k):
     n, bones, an, info, coats = load(body); A = an[f"animation.{n}.{move}"]; mv = info.get(move, {}); ch = mv.get("coats"); first = "a" if "a" in coats else "s1"; Q = {c: None for c in coats}; F = np.diag((-1, 1, 1)); out = []; k = {**dict(yaw=130, pitch=8, sc=2.6, W=400, H=340, ss=1), **k}; k["at"] = V(k.pop("x", 0), k.pop("y", 36), k.pop("z", -30)) if "at" not in k else k["at"]

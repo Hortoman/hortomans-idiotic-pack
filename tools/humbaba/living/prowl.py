@@ -5,6 +5,7 @@
 Three limbs, from apes that really do it (white-handed gibbon, Vereecke and others 2006): a hand down, both legs swing over it and land in turn, at most three on the ground at once, trunk well forward, on the knuckles.
 python3 prowl.py [name ...] -> /tmp/moves"""
 from gaits import *
+import curve as CV
 UP, FT, PEEL = dict(prowl=5.0, lope=5.0, creep=4.5), dict(prowl=5, lope=5, creep=5), dict(prowl=(26, 6), lope=(26, 6), creep=(24, 6))
 def paws(M, g, tilt=(7, -14)):
     def paw(q):
@@ -18,9 +19,9 @@ def legs(M, g, yaw=(14, -15), peel=40, lift=14):
     return feet
 def three(M, name, q, n, sp, high, hand, fR, fL, body, chest, head, jaw, arm, **k):
     """q: the hand that carries. Beats of one stride: hand, one leg past it, the other leg, a moment on both legs while the hand flies forward"""
-    g = Glide(sp, n / FPS, **{"hand" + q: [hand]}, footR=[fR], footL=[fL]); o = "L" if q == "R" else "R"; f = lambda a: a * n; A = Act(M, n, True, soft=2.0, body=[(f(a), (v[0], v[1] + high, *v[2:])) for a, v in body], chest=[(f(a), v) for a, v in chest], head=[(f(a), v) for a, v in head], jaw=[(f(a), v) for a, v in jaw], breath=.3, look=(0, 18, -110), clavmax=34,
+    g = Glide(sp, n / FPS, **{"hand" + q: [hand]}, footR=[fR], footL=[fL]); g = CV.bent(g); o = "L" if q == "R" else "R"; f = lambda a: a * n; A = Act(M, n, True, soft=2.0, body=[(f(a), (v[0], v[1] + high, *v[2:])) for a, v in body], chest=[(f(a), v) for a, v in chest], head=[(f(a), v) for a, v in head], jaw=[(f(a), v) for a, v in jaw], breath=.3, look=(0, 18, -110), clavmax=34,
         **{q: dict(fingers=[(0, "knuckles"), (f(.44), "knuckles"), (f(.66), "claw"), (f(.90), "knuckles")], hold=[(-5, 999, 1, 0, paws(M, g)(q))]), o: {c: [(f(a), v) for a, v in w] for c, w in arm.items()}}, **k)
-    A.feet = legs(M, g, peel=PEEL[name][0], lift=PEEL[name][1]); A.k["carried"] = carried(g, n); F = A.run(); return done(M, F, name, loop=True, speed=sp)
+    CV.bank(A); A.feet = legs(M, g, peel=PEEL[name][0], lift=PEEL[name][1]); A.k["carried"] = carried(g, n); F = A.run(); return done(M, F, name, loop=True, speed=sp)
 def prowl(M, n=26):
     T = n / FPS; return three(M, "prowl", "L", n, 54.0, UP["prowl"], (0, .44 * T, (13, 0, -36), 12), (.40 * T, .78 * T, (-10, 1.9, -17), FT["prowl"]), (.62 * T, 1.0 * T, (9, 1.9, -15), FT["prowl"]),
         [(0, (3, 1.6, 3, -30, -11, 6)), (.14, (4.5, .4, 4, -33, -4, 7)), (.34, (4, 4.2, 6, -29, 8, 3)), (.50, (0, 4.4, 5, -25, 12, -3)), (.68, (-3, 2.0, 4, -22, 4, -5)), (.86, (-1, 4.4, 2, -23, -8, 0))], [(0, (-10, -9, 5)), (.20, (-3, -2, 7)), (.45, (7, 9, 0)), (.72, (3, 7, -4)), (.90, (-8, -6, 0))], [(0, (2, 0, 2)), (.30, (-2, 0, 0)), (.60, (2, 0, -3))], [(0, 12), (.3, 5), (.62, 20)],
