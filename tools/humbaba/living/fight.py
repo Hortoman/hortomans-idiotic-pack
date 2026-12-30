@@ -72,7 +72,7 @@ def pack(x, F):
 def make():
     S = {}; M1, M2, M3, M4 = (body(k) for k in (1, 2, 3, 4)); B = lambda F: [P.bones() for P in F]
     def take(name, M, key=None): F, x = A.ALL[name](M); S[key or name] = dict(F=B(F), side=pack(x, F), hits=x["hits"], travel=x["travel"], swap=x.get("swap")); return F
-    idle = take("idle", M1); [take(n, M1) for n in ("long_swipe", "overhead", "grab_high")]; b = take("burst", M1); S["burst2"] = dict(F=B(carry(M2, b)))
+    idle = take("idle", M1); [take(n, M1) for n in ("long_swipe", "overhead", "lunge", "grab_high")]; take("frenzy", M2); take("grab_low", M2); b = take("burst", M1); S["burst2"] = dict(F=B(carry(M2, b)))
     S["tears"] = dict(F=B(tears(M1, idle[0]))); w = A.ALL["walk"](M2)[0]; T = track(M2, w); home = carry(M2, idle)[0]; T = [(mixed(M2, home, P, ease(i, 0, 8)) if i < 8 else mixed(M2, P, home, ease(i, RUN - 9, RUN - 1)) if i > RUN - 10 else P, Q, d) for i, (P, Q, d) in enumerate(T)]; S["run"] = dict(F=[turn(P.bones(), Q, d) for P, Q, d in T], at=[d for *_, d in T])
     c = take("chain_cast", M3); S["cast0"] = c[0]; S["shade"] = M3.shade if hasattr(M3, "shade") else PH.Shade(M3); s = take("blade_sweep", M4); t = take("chain_throw", M4); S["dying"] = dict(F=B(dying(M4, t[CUT_THROW - 1], 230))); Sm, Bm = man(); S["man"] = (Sm, Mesh(Bm.quads)); Sh = S["shade"]; Sh.B.occ, Sh.B.grid, Sh.B.last = [], None, None; [setattr(q, "f", None) for q in Sh.B.quads]; return S
 CUT_THROW = 104
@@ -109,6 +109,7 @@ def ring(at, a, n=70, col=(120, 110, 98), sp=62, seed=1):
     t = a / FPS; g = np.random.default_rng(seed); u = g.uniform(0, 6.3, n); v = g.uniform(.4, 1, n) * sp; up = g.uniform(8, 34, n); return boxes(np.stack((at[0] + np.cos(u) * (6 + v * t), np.maximum(.3, .4 + up * t - 60 * t * t), at[2] + np.sin(u) * (6 + v * t)), 1), g.uniform(.3, 1.1, n) * (1 - t / .9), col)
 def one(name, first=0, k=1, cam=None, man_=None):
     """a move of attacks.py from its picture `first` on, on the ground before the post"""
+    if hasattr(cam, 'first'): cam.first = first
     def f(i, T):
         S = show(); c = S[name]; F = c["F"]; j = min(i + first, len(F) - 1); W = [S["bare"], him(k, F[j]).shift(OFF)] + [q.shift(OFF) for q in side(name, j)]; d = dict(w=W, cam=cam(i, T) if cam else player(T), shake=0.0)
         for h_ in c["hits"]:
@@ -118,9 +119,16 @@ def one(name, first=0, k=1, cam=None, man_=None):
         return d
     return f
 def beside(eye, look, fov=50): return lambda i, T: Cam(V(*eye) + hand(T), V(*look) + hand(T + 5, .5), fov)
-def dodge(j):
+def close(name, k, cut, wide, eye=(46, 6, -34), look=(0, -2, -4), fov=46, back=9999):
+    """from picture `cut` of a move to `back` the camera is near his face, and goes with it slowly; otherwise the view `wide`"""
+    def cam(i, T):
+        j = i + cam.first
+        if not cut <= j < back: return wide(i, T)
+        F = show()[name]["F"]; stance(k); pt = lambda B: B["head"][0] @ h(0, -5, -9) + B["head"][1]; c = np.mean([pt(F[min(len(F) - 1, max(cut, a))]) for a in range(j - 8, j + 9)], 0) + OFF; return Cam(c + V(*eye) + hand(T, .7), c + V(*look) + hand(T + 5, .4), fov)
+    cam.first = 0; return cam
+def dodge(j, name="overhead"):
     """he stood where the fist comes down, and is no longer there"""
-    h_ = show()["overhead"]["hits"][0]; f = h_["frame"]; u = float(N.sm(j, f - 13, f + 1)); p = V(h_["at"][0], 0, h_["at"][2] + 11); return fig(p + V(20 * u, 6 * math.sin(math.pi * u), -13 * u), 180 + 50 * u * (1 - u) * 4 * .5, j * .9, math.sin(math.pi * u))
+    h_ = show()[name]["hits"][0]; f = h_["frame"]; u = float(N.sm(j, f - 13, f + 1)); p = V(h_["at"][0], 0, h_["at"][2] + 11 + min(0, float(np.ravel(show()[name]["travel"][f])[-1]))); return fig(p + V(20 * u, 6 * math.sin(math.pi * u), -13 * u), 180 + 50 * u * (1 - u) * 4 * .5, j * .9, math.sin(math.pi * u))
 def bursts(first=26):
     def f(i, T):
         S = show(); sw = S["burst"]["swap"]; j = i + first; new = j >= sw; F = S["burst2" if new else "burst"]["F"]; W = [S["bare"], him(2 if new else 1, F[min(j, len(F) - 1)]).shift(OFF)]; a = (j - sw) / FPS
@@ -128,7 +136,7 @@ def bursts(first=26):
         return dict(w=W, cam=player(T, z=-116), bolts=[((0, 58, -22), j - sw + 2, 41, 3.6)] if sw - 2 <= j < sw + 6 else [], white=.95 * math.exp(-((j - sw) / 1.5) ** 2), shake=(.9 * ease(j, sw - 26, sw - 6) if not new else 4.0 * math.exp(-(j - sw) / 6)))
     return f
 def runs(i, T):
-    S = show(); at = S["run"]["at"][i] + OFF; W = [S["bare"], him(2, S["run"]["F"][i]).shift(OFF)]; s = [S["run"]["at"][min(RUN - 1, max(0, i + k))] + OFF for k in range(-3, 4)]; m = np.mean(s, 0); return dict(w=W, cam=player(T, (m[0] * .72, 33, m[2] * .5), -122, fov=60), shake=.5)
+    S = show(); at = S["run"]["at"][i] + OFF; W = [S["bare"], him(2, S["run"]["F"][i]).shift(OFF)]; s = [S["run"]["at"][min(RUN - 1, max(0, i + k))] + OFF for k in range(-3, 4)]; m = np.mean(s, 0); return dict(w=W, cam=player(T, (m[0] * .72, 33, m[2] * .5), -104, fov=52), shake=.5)
 def falls(i, T):
     S = show(); F = memo("fall2", lambda: N.Fall(S["M2"], S["run"]["F"][-1], 1, S["run"]["F"][-2])); t = i / FPS - .15; L = F.land; return dict(w=[S["bare"], F.at(t).shift(OFF)] + [q.shift(OFF) for q in (F.dust(t),) if q is not None], cam=player(T, (0, 34 - 16 * ease(i, 8, 40), -26), -112), shake=2.6 * (t > L) * math.exp(-max(0, t - L) * 6))
 def gathers(i, T):
@@ -146,11 +154,16 @@ def rises(i, T):
     S = show(); t = i / FPS; F = memo("fall3", lambda: N.Fall(S["M3"], S["chain_cast"]["F"][CAST_END], 7, S["chain_cast"]["F"][CAST_END - 1], legs=False)); W = [S["bare"]] + [q.shift(OFF) for q in N.rise(S["M4"], S["blade_sweep"]["F"][0], t)]
     if t < 1.2: W.append(F.at(4 + t, down=lambda X: 18 * N.sm(t - np.hypot(X[:, 0], X[:, 2]) / 80, .05, .7)).shift(OFF))
     return dict(w=W, pool=(0, OFF[2], (28 + 8 * ease(t, 0, 1.2)) * (1 - ease(t, 3.2, 4.2))), cam=player(T, (0, 20 + 18 * ease(t, .2, 1.6), -26), -118), shake=1.1 * ease(t, .2, 1.2) * (1 - ease(t, 1.8, 2.4)), dim=.82 + .18 * ease(t, 2, 3.4))
+def whole_hilt(D, S):
+    """the hilt that stays behind is the full one, close to the eye as it is"""
+    if LIGHT: D.loot = N.Death(E.cast(4), S["M0"]).loot
+    return D
 def dies(i, T):
-    S = show(); t = i / FPS; D = memo("death", lambda: N.Death(S["M4"], S["M0"])); F = S["dying"]["F"]; j = min(i, len(F) - 1); W = [S["bare"]] + [q.shift(OFF) for q in D.at(F[j], t, F[min(len(F) - 1, int(D.drop_at() * FPS))])]; b = ease(t, 3.6, 5.4); e = ease(t, D.EYE + .1, D.EYE + 1.6); loot = D.loot(F[min(len(F) - 1, int(D.drop_at() * FPS))]); at = loot.X[-1][loot.names.index('hilt')] + OFF; return dict(w=W, cam=Cam(V(0, 17.6, -116 + 24 * b - 8 * e) + hand(T), V(0, 34 + 6 * b, -26) * (1 - e) + (at + V(0, 5, 0)) * e + hand(T + 5, .6), 56 - 8 * b - 18 * e), shake=1.3 * (1 - ease(t, 2.5, 4)) * ease(t, 0, .4), fires=[1 - .35 * ease(t, 6.4, 8)] * 4, dim=1 - .22 * ease(t, 6.4, 8.4))
+    S = show(); t = i / FPS; D = memo("death", lambda: whole_hilt(N.Death(S["M4"], S["M0"]), S)); F = S["dying"]["F"]; j = min(i, len(F) - 1); W = [S["bare"]] + [q.shift(OFF) for q in D.at(F[j], t, F[min(len(F) - 1, int(D.drop_at() * FPS))])]; b = ease(t, 3.6, 5.4); e = ease(t, D.EYE + .1, D.EYE + 1.6); loot = D.loot(F[min(len(F) - 1, int(D.drop_at() * FPS))]); at = loot.X[-1][loot.names.index('hilt')] + OFF; return dict(w=W, cam=Cam(V(0, 17.6, -116 + 24 * b - 8 * e) + hand(T), V(0, 34 + 6 * b, -26) * (1 - e) + (at + V(0, 5, 0)) * e + hand(T + 5, .6), 56 - 8 * b - 18 * e), shake=1.3 * (1 - ease(t, 2.5, 4)) * ease(t, 0, .4), fires=[1 - .35 * ease(t, 6.4, 8)] * 4, dim=1 - .22 * ease(t, 6.4, 8.4))
 CAST_END = 94
-SHOTS = [("he hangs on his post, four bolts, four fires, one eye", hang, SMITE), ("the great bolt: alive, he tears free", torn, 74), ("idle", one("idle"), 28), ("the long swipe", one("long_swipe", 4), 74), ("overhead, seen from the side", one("overhead", 12, cam=beside((-94, 22, -98), (4, 30, -50), 56), man_=dodge), 62), ("the grab", one("grab_high", 22, cam=beside((72, 25, -116), (-2, 33, -52), 44)), 104), ("the skin bursts", bursts(28), 72), ("phase 2 runs round the post", runs, RUN), ("he falls apart", falls, 60),
-         ("the shadow picks him up", gathers, 74), ("phase 3 throws the chain", shaded(one("chain_cast", 6, 3, beside((-78, 22, -128), (4, 34, -50), 58))), CAST_END - 6), ("he falls apart again", falls3, 48), ("the shadow takes his shape", rises, 80), ("the sweep of the blade", one("blade_sweep", 8, 4, lambda i, T: player(T, (0, 34, -24), -124)), 70), ("the hook", one("chain_throw", 26, 4, beside((84, 23, -128), (0, 32, -58), 56)), CUT_THROW - 26), ("the flesh goes, he sees his hands, he is erased; the hilt stays", dies, 262)]
+SHOTS = [("he hangs on his post, four bolts, four fires, one eye", hang, SMITE), ("the great bolt: alive, he tears free", torn, 74), ("idle", one("idle", cam=lambda i, T: player(T, (0, 36, -24), -100, 0, 54)), 34), ("the long swipe", one("long_swipe", 4, cam=lambda i, T: player(T, (0, 33, -26), -112, 6, 54)), 74), ("overhead, seen from the side", one("overhead", 12, cam=beside((-84, 20, -96), (4, 32, -48), 56), man_=dodge), 62), ("he leaps from far away", one("lunge", 8, cam=beside((96, 19, -112), (0, 28, -62), 58), man_=lambda j: dodge(j, "lunge")), 66),
+         ("the grab: strong enough to be eaten", one("grab_high", 22, cam=close("grab_high", 1, 62, beside((66, 22, -112), (-2, 33, -50), 46), (38, 3, -44), (0, -3, 0), 48)), 108), ("the skin bursts", bursts(28), 72), ("phase 2 runs round the post", runs, RUN), ("phase 2 rakes about", one("frenzy", 6, 2, cam=lambda i, T: player(T, (0, 30, -30), -118, -14, 54)), 72), ("the grab: too weak, he takes the head", one("grab_low", 30, 2, cam=close("grab_low", 2, 66, beside((66, 22, -112), (-2, 33, -50), 46), (56, -4, -58), (0, -2, 0), 50)), 140), ("he falls apart", falls, 60),
+         ("the shadow picks him up", gathers, 74), ("phase 3 throws the chain", shaded(one("chain_cast", 6, 3, beside((-84, 22, -132), (-2, 33, -60), 58))), CAST_END - 6), ("he falls apart again", falls3, 48), ("the shadow takes his shape", rises, 80), ("the sweep of the blade", one("blade_sweep", 8, 4, lambda i, T: player(T, (0, 36, -26), -112, 0, 54)), 70), ("the hook", one("chain_throw", 26, 4, beside((84, 23, -128), (0, 32, -58), 56)), CUT_THROW - 26), ("the flesh goes, he sees his hands, he is erased; the hilt stays", dies, 262)]
 START = np.cumsum([0] + [n for *_, n in SHOTS]); END = int(START[-1])
 def shoot(f):
     k = int(np.searchsorted(START, f, "right") - 1); T = f / FPS; d = SHOTS[k][1](f - int(START[k]), T); on = d.get("fires", [1] * 4); W = E.ruins() + sum((E.campfire(i, T, on[i]) for i in range(4)), []) + d["w"]; La = [E.fire(x, z, E.flicker(i, T) * on[i]) for i, (x, z) in enumerate(E.FIRES) if on[i] > 0] + [E.moon()]; sky = 0.0

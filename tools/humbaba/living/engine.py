@@ -61,12 +61,16 @@ def cast(phase, light=False):
             if light: import importlib.util as iu; sp = iu.spec_from_file_location("living_bake", HERE / "bake.py"); bk = iu.module_from_spec(sp); sp.loader.exec_module(bk); M = bk.lowM(phase)          # by its path: tools/ik has a bake.py too
             else: M = moves.Humbaba(phase=phase)
         finally: mesh.Body.loft, mesh.Body.face = loft, face
-        Q = M.B.quads; M.mesh = Mesh(Q, [lab.get(id(q), 0) for q in Q] if not light else touch(Q)); mark(M); M.B.occ, M.B.grid, M.B.last = [], None, None; [setattr(q, 'f', None) for q in Q]; return M
+        Q = M.B.quads; M.mesh = Mesh(Q, [lab.get(id(q), 0) for q in Q] if not light else touch(Q)); mark(M); light and phase and same(M, cast(phase)); M.B.occ, M.B.grid, M.B.last = [], None, None; [setattr(q, 'f', None) for q in Q]; return M
     return kept(f"body{'L' if light else ''}{phase}", key("flesh.py", *(("bake.py", f"models/low_{phase}.npz") if light else ())), make)
 def touch(Q):
     """pieces of a body that does not say what they are: faces of one bone that touch each other"""
     from scipy.spatial import cKDTree; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
     P = np.array([[q.o, q.o + q.eu, q.o + q.ev, q.o + q.eu + q.ev] for q in Q]).reshape(-1, 3); b = {n: i for i, n in enumerate({q.bone for q in Q})}; P = np.c_[P, np.repeat([b[q.bone] * 1e3 for q in Q], 4)]; e = cKDTree(P).query_pairs(.35, output_type="ndarray") // 4; return connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (len(Q),) * 2), False)[1] + 1
+def same(M, heavy):
+    """what is hilt or blade on a simple body: whatever lies nearest on the full one"""
+    from scipy.spatial import cKDTree
+    m, H = M.mesh, heavy.mesh; sb = "handR" if M.phase > 2 else "chest"; a, b = np.array(m.names)[m.bone] == sb, np.array(H.names)[H.bone] == sb; mid = lambda x: x.o + (x.eu + x.ev) / 2; j = cKDTree(mid(H)[b]).query(mid(m)[a])[1]; k = H.kind[b][j]; k = np.where(np.isin(k, (1, 2)), k, 0); m.kind[a] = np.where(k > 0, k, np.where(m.kind[a] == 4, 4, 0)); m.glow[a] = np.where(k == 2, 1.0, 0.0)
 def mark(M):
     """what is hilt, blade, chain: found by place and colour, so it holds for any body"""
     m = M.mesh; c = m.mean(); nm = np.array(m.names)[m.bone]; link = np.char.startswith(nm, "link"); m.kind[link] = 3; sat = c.max(1) - c.min(1); violet = (c[:, 2] > c[:, 0] * 1.12) & (c[:, 2] > c[:, 1] * 1.3) & (sat > 12)
