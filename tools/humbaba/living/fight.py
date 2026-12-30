@@ -8,7 +8,7 @@ import engine as E, ends as N
 from engine import np, World, Mesh, Cam, boxes, along, F4
 from moves import *
 import attacks as A, gibbet as GB, phases as PH
-LIGHT, SMALL = bool(os.environ.get("LIGHT")), bool(os.environ.get("SMALL")); FPS = 20; SIZE, SS, MAP = ((426, 240), 1, 384) if SMALL else ((854, 480), 2, 768); OUT = E.SCRATCH / ("frames_small" if SMALL else "frames"); OFF = V(0, 0, -24)          # he fights in front of the post
+LIGHT, SMALL = bool(os.environ.get("LIGHT")), bool(os.environ.get("SMALL")); FPS = 20; SIZE, SS, MAP = ((426, 240), 1, 384) if SMALL else ((854, 480), 2, 768); NAME = ("_light" if LIGHT else "") + ("_small" if SMALL else ""); OUT = E.SCRATCH / f"frames{NAME}"; OFF = V(0, 0, -24)          # he fights in front of the post
 def body(ph): return E.cast(ph, LIGHT and ph > 0)
 # ---- poses: everything is worked out once and kept
 def mixed(M, a, b, w, H=None):
@@ -18,8 +18,8 @@ def mixed(M, a, b, w, H=None):
         par = M.S[n]["par"]; loc = lambda Q: (Q.R[par].T @ Q.R[n]) if par else Q.R[n]; [q.need(n) for q in (a, b)]; r = between(loc(a), loc(b), w)
         if par is None: P.root(n, r, a.H[n] * (1 - w) + b.H[n] * w if H is None else H)
         else: P.turn(n, r)
-    return P
-def moved(P, d): Q = Pose(P.S); Q.R, Q.H = dict(P.R), {k: v + d for k, v in P.H.items()}; return Q
+    ja, jb = getattr(a, 'jaw', (0, 0)), getattr(b, 'jaw', (0, 0)); P.jaw = tuple(x * (1 - w) + y * w for x, y in zip(ja, jb)); return P
+def moved(P, d): Q = Pose(P.S); Q.R, Q.H = dict(P.R), {k: v + d for k, v in P.H.items()}; Q.jaw = getattr(P, 'jaw', (0, 0)); return Q
 def carry(M, F, loop=False):
     """the same poses on the body of another phase; what hangs from it hangs anew"""
     ropes = {b for c in M.B.chains for b in c}; out = []
@@ -74,12 +74,12 @@ def make():
     def take(name, M, key=None): F, x = A.ALL[name](M); S[key or name] = dict(F=B(F), side=pack(x, F), hits=x["hits"], travel=x["travel"], swap=x.get("swap")); return F
     idle = take("idle", M1); [take(n, M1) for n in ("long_swipe", "overhead", "grab_high")]; b = take("burst", M1); S["burst2"] = dict(F=B(carry(M2, b)))
     S["tears"] = dict(F=B(tears(M1, idle[0]))); w = A.ALL["walk"](M2)[0]; T = track(M2, w); home = carry(M2, idle)[0]; T = [(mixed(M2, home, P, ease(i, 0, 8)) if i < 8 else mixed(M2, P, home, ease(i, RUN - 9, RUN - 1)) if i > RUN - 10 else P, Q, d) for i, (P, Q, d) in enumerate(T)]; S["run"] = dict(F=[turn(P.bones(), Q, d) for P, Q, d in T], at=[d for *_, d in T])
-    c = take("chain_cast", M3); S["cast0"] = c[0]; S["shade"] = M3.shade if hasattr(M3, "shade") else PH.Shade(M3); s = take("blade_sweep", M4); t = take("chain_throw", M4); S["dying"] = dict(F=B(dying(M4, t[CUT_THROW - 1], 230))); Sm, Bm = man(); S["man"] = (Sm, Mesh(Bm.quads)); return S
+    c = take("chain_cast", M3); S["cast0"] = c[0]; S["shade"] = M3.shade if hasattr(M3, "shade") else PH.Shade(M3); s = take("blade_sweep", M4); t = take("chain_throw", M4); S["dying"] = dict(F=B(dying(M4, t[CUT_THROW - 1], 230))); Sm, Bm = man(); S["man"] = (Sm, Mesh(Bm.quads)); Sh = S["shade"]; Sh.B.occ, Sh.B.grid, Sh.B.last = [], None, None; [setattr(q, "f", None) for q in Sh.B.quads]; return S
 CUT_THROW = 104
 _S = {}
 def show(): 
     if not _S:
-        import hashlib; k = hashlib.md5((E.key("attacks.py", "moves.py", "phases.py", "fight.py", "gibbet.py") + str(LIGHT)).encode()).hexdigest()[:10]; _S.update(E.kept("show", k, make)); _S.update({f"M{i}": body(i) for i in range(5)}); G = Mesh(GB.post().quads); mid = G.o + (G.eu + G.ev) / 2; pin = (mid[:, 2] < GB.FRONT - 1.2) & (mid[:, 1] > GB.WRIST["R"][1] - 34); _S["post"], _S["bare"] = G.pose(GB.POST), G.pose(GB.POST, ~pin); _S["eye"] = GB.Eye(_S["M0"]); e = Mesh(_S["eye"].B.quads); e.glow[:] = 1.0; _S["eyemesh"] = e
+        import hashlib; k = hashlib.md5((E.key("attacks.py", "moves.py", "phases.py", "gibbet.py", "flesh.py") + str(LIGHT) + Path(__file__).read_text().split("# ---- the shots")[0]).encode()).hexdigest()[:10]; _S.update(E.kept("show", k, make)); _S.update({f"M{i}": body(i) for i in range(5)}); G = Mesh(GB.post().quads); mid = G.o + (G.eu + G.ev) / 2; pin = (mid[:, 2] < GB.FRONT - 1.2) & (mid[:, 1] > GB.WRIST["R"][1] - 34); _S["post"], _S["bare"] = G.pose(GB.POST), G.pose(GB.POST, ~pin); _S["eye"] = GB.Eye(_S["M0"]); e = Mesh(_S["eye"].B.quads); e.glow[:] = 1.0; _S["eyemesh"] = e
     return _S
 def him(k, B, tex=None): return show()[f"M{k}"].mesh.pose(B, tex=tex)
 def side(c, i, skip=()): m, r = show()[c]["side"]; return [m[j].pose(b) for j, b in r[i] if j not in skip]
@@ -147,23 +147,23 @@ def rises(i, T):
     if t < 1.2: W.append(F.at(4 + t, down=lambda X: 18 * N.sm(t - np.hypot(X[:, 0], X[:, 2]) / 80, .05, .7)).shift(OFF))
     return dict(w=W, pool=(0, OFF[2], (28 + 8 * ease(t, 0, 1.2)) * (1 - ease(t, 3.2, 4.2))), cam=player(T, (0, 20 + 18 * ease(t, .2, 1.6), -26), -118), shake=1.1 * ease(t, .2, 1.2) * (1 - ease(t, 1.8, 2.4)), dim=.82 + .18 * ease(t, 2, 3.4))
 def dies(i, T):
-    S = show(); t = i / FPS; D = memo("death", lambda: N.Death(S["M4"], S["M0"])); F = S["dying"]["F"]; j = min(i, len(F) - 1); W = [S["bare"]] + [q.shift(OFF) for q in D.at(F[j], t, F[min(len(F) - 1, int(D.drop_at() * FPS))])]; b = ease(t, 3.6, 5.4); e = ease(t, D.EYE + .1, D.EYE + 1.5); return dict(w=W, cam=Cam(V(0, 17.6, -116 + 24 * b - 8 * e) + hand(T), V(0 - 10 * e, 34 + 6 * b - 24 * e, -26) + hand(T + 5, .6), 56 - 8 * b - 6 * e), shake=1.3 * (1 - ease(t, 2.5, 4)) * ease(t, 0, .4), fires=[1 - .35 * ease(t, 6.4, 8)] * 4, dim=1 - .22 * ease(t, 6.4, 8.4))
+    S = show(); t = i / FPS; D = memo("death", lambda: N.Death(S["M4"], S["M0"])); F = S["dying"]["F"]; j = min(i, len(F) - 1); W = [S["bare"]] + [q.shift(OFF) for q in D.at(F[j], t, F[min(len(F) - 1, int(D.drop_at() * FPS))])]; b = ease(t, 3.6, 5.4); e = ease(t, D.EYE + .1, D.EYE + 1.6); loot = D.loot(F[min(len(F) - 1, int(D.drop_at() * FPS))]); at = loot.X[-1][loot.names.index('hilt')] + OFF; return dict(w=W, cam=Cam(V(0, 17.6, -116 + 24 * b - 8 * e) + hand(T), V(0, 34 + 6 * b, -26) * (1 - e) + (at + V(0, 5, 0)) * e + hand(T + 5, .6), 56 - 8 * b - 18 * e), shake=1.3 * (1 - ease(t, 2.5, 4)) * ease(t, 0, .4), fires=[1 - .35 * ease(t, 6.4, 8)] * 4, dim=1 - .22 * ease(t, 6.4, 8.4))
 CAST_END = 94
-SHOTS = [("he hangs on his post, four bolts, four fires, one eye", hang, SMITE), ("the great bolt: alive, he tears free", torn, 74), ("idle", one("idle"), 28), ("the long swipe", one("long_swipe", 4), 74), ("overhead, seen from the side", one("overhead", 12, cam=beside((-112, 24, -96), (6, 30, -52), 52), man_=dodge), 62), ("the grab", one("grab_high", 22, cam=beside((92, 22, -110), (0, 27, -52), 50)), 104), ("the skin bursts", bursts(28), 72), ("phase 2 runs round the post", runs, RUN), ("he falls apart", falls, 60),
+SHOTS = [("he hangs on his post, four bolts, four fires, one eye", hang, SMITE), ("the great bolt: alive, he tears free", torn, 74), ("idle", one("idle"), 28), ("the long swipe", one("long_swipe", 4), 74), ("overhead, seen from the side", one("overhead", 12, cam=beside((-94, 22, -98), (4, 30, -50), 56), man_=dodge), 62), ("the grab", one("grab_high", 22, cam=beside((72, 25, -116), (-2, 33, -52), 44)), 104), ("the skin bursts", bursts(28), 72), ("phase 2 runs round the post", runs, RUN), ("he falls apart", falls, 60),
          ("the shadow picks him up", gathers, 74), ("phase 3 throws the chain", shaded(one("chain_cast", 6, 3, beside((-78, 22, -128), (4, 34, -50), 58))), CAST_END - 6), ("he falls apart again", falls3, 48), ("the shadow takes his shape", rises, 80), ("the sweep of the blade", one("blade_sweep", 8, 4, lambda i, T: player(T, (0, 34, -24), -124)), 70), ("the hook", one("chain_throw", 26, 4, beside((84, 23, -128), (0, 32, -58), 56)), CUT_THROW - 26), ("the flesh goes, he sees his hands, he is erased; the hilt stays", dies, 262)]
 START = np.cumsum([0] + [n for *_, n in SHOTS]); END = int(START[-1])
 def shoot(f):
     k = int(np.searchsorted(START, f, "right") - 1); T = f / FPS; d = SHOTS[k][1](f - int(START[k]), T); on = d.get("fires", [1] * 4); W = E.ruins() + sum((E.campfire(i, T, on[i]) for i in range(4)), []) + d["w"]; La = [E.fire(x, z, E.flicker(i, T) * on[i]) for i, (x, z) in enumerate(E.FIRES) if on[i] > 0] + [E.moon()]; sky = 0.0
     for to, a, seed, w in d.get("bolts", ()):                                    # a bolt: two strokes, then dark; its light throws hard shadows
         q = (.75, 1.0, .35, .8, .42, .2, .1, .05, .02, .01, .01, .01)[min(a, 11)]; sky = max(sky, q * min(1.3, .45 + w * .22)); La.append(E.lightning(to[0] * 1.6 - 30, to[2] - 60, q * min(1.5, .5 + w * .25))); a < 5 and a != 2 and W.append(E.bolt(to, seed + a // 3, w * (1 - a * .12)))
-    cam = d["cam"]; s = d.get("shake", 0.0)
+    La.append(E.Lamp(d["cam"].eye + V(0, 26, 0), V(.62, .56, .54), 105, shade=0)); cam = d["cam"]; s = d.get("shake", 0.0)
     if s > .02: g = np.random.default_rng(f); a, b = g.uniform(-1, 1, 2) * s * .006; cam.f = E.unit(cam.f + cam.r * a + cam.u * b); cam.r = E.unit(np.cross(cam.f, (0, 1.0, 0))); cam.u = np.cross(cam.r, cam.f)
     dim = d.get("dim", 1.0) * min(1, f / 12) * min(1, (END - 1 - f) / 14); return E.shoot(W, cam, La, SIZE, SS, T, d.get("pool", (0, 0, 0)), sky, d.get("white", 0.0), dim, MAP, d.get("sprites", ()))
 def main(a):
     from PIL import Image, ImageDraw
     OUT.mkdir(exist_ok=True)
     if a[0] == "plan": [print(f"{int(s):5d} {int(s) / FPS:6.1f} s {n:4d}  {name}") for s, (name, _, n) in zip(START, SHOTS)]; print(END, "pictures,", END / FPS, "s"); return
-    if a[0] == "join": subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(OUT / "%04d.png"), "-c:v", "libx264", "-crf", "21", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(E.SCRATCH / ("fight_small.mp4" if SMALL else "fight.mp4"))], check=True); return
+    if a[0] == "join": subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(OUT / "%04d.png"), "-c:v", "libx264", "-crf", "21", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(E.SCRATCH / f"fight{NAME}.mp4")], check=True); return
     if a[0] == "sheet":
         st = int(a[1]) if len(a) > 1 else 20; lo, hi = (int(a[2]), int(a[3])) if len(a) > 3 else (0, END); fs = [f for f in range(lo, hi, st) if (OUT / f"{f:04d}.png").exists()]; c = 6; w, h_ = 320, 180; G = Image.new("RGB", (w * c, h_ * -(-len(fs) // c))); d = ImageDraw.Draw(G)
         for i, f in enumerate(fs): G.paste(Image.open(OUT / f"{f:04d}.png").resize((w, h_)), (i % c * w, i // c * h_)); d.text((i % c * w + 4, i // c * h_ + 2), str(f), fill=(255, 255, 255))

@@ -58,7 +58,7 @@ def cast(phase, light=False):
         def face_(s, *a, **k): n = len(s.quads); face(s, *a, **k); [lab.__setitem__(id(q), cnt[0]) for q in s.quads[n:]]
         mesh.Body.loft, mesh.Body.face = loft_, face_                                                 # every loft is one piece: a rib, a tooth, a muscle
         try:
-            if light: import bake; M = bake.lowM(phase)
+            if light: import importlib.util as iu; sp = iu.spec_from_file_location("living_bake", HERE / "bake.py"); bk = iu.module_from_spec(sp); sp.loader.exec_module(bk); M = bk.lowM(phase)          # by its path: tools/ik has a bake.py too
             else: M = moves.Humbaba(phase=phase)
         finally: mesh.Body.loft, mesh.Body.face = loft, face
         Q = M.B.quads; M.mesh = Mesh(Q, [lab.get(id(q), 0) for q in Q] if not light else touch(Q)); mark(M); M.B.occ, M.B.grid, M.B.last = [], None, None; [setattr(q, 'f', None) for q in Q]; return M

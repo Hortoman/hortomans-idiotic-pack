@@ -91,7 +91,7 @@ def _sim(X, R, V_, W, out, rel, mass, I, pts, npt, sph, nsp, core, steps, dt, ke
                     for q in range(nsp[b]):
                         cb = X[b] + R[b] @ sph[b, q, :3]; d = ca - cb; L = math.sqrt(d @ d) + 1e-6; o = sph[a, p, 3] + sph[b, q, 3] - L
                         if o > 0:
-                            k = d / L; M_ = mass[a] + mass[b]; push = min(o * 9, 30.) * dt * 9; V_[a] += k * push * mass[b] / M_; V_[b] -= k * push * mass[a] / M_
+                            k = d / L; k[1] *= .25; M_ = mass[a] + mass[b]; push = min(o * 9, 30.) * dt * 9; V_[a] += k * push * mass[b] / M_; V_[b] -= k * push * mass[a] / M_
         if s % keep == 0: outX[s // keep] = X; outR[s // keep] = R
 class Fall:
     RATE = 120
@@ -113,7 +113,7 @@ class Fall:
         f = np.isin(s.lab, trunk) if trunk else np.ones(len(s.lab), bool); body(n, C[f].reshape(-1, 3)); V_[n] = v[f].mean(0); rel[n] = (CORE if legs else .70) if trunk else 99.0
         for i in range(n):                                                    # what hangs on something that falls first goes with it
             if core[i] < 0 and rel[i] > rel[n] + .02 and not any(s.names[i].startswith(z) for z in LEGS): rel[i] = rel[n] + .02
-        s.T = rel.copy(); a_ = X[:n] - X[n]; a_[:, 1] = 0; a_ += rng.normal(size=a_.shape) * (3, 0, 3); a_ /= np.maximum(np.linalg.norm(a_, axis=1, keepdims=True), 3.0); s.push = a_ * np.array([rng.uniform(16, 30) if q == 'skull' else rng.uniform(9, 22) if q.startswith(('rib', 'jaw', 'clav')) or '.' in q else rng.uniform(4, 13) for q in s.names])[:, None] * wild; W_ = rng.normal(size=(n + 1, 3)) * .9 * wild; W_[n] = (-.55, .1, .25); V_[:, 1] = np.minimum(V_[:, 1], 5); steps = int(secs * 480); m = steps // 4 + 1; s.X, s.R, hitT = np.zeros((m, n + 1, 3)), np.zeros((m, n + 1, 3, 3)), np.zeros(1); s.X0, s.R0 = X.copy(), R.copy(); s.sphere = sph[:, 0, 3]
+        s.T = rel.copy(); a_ = X[:n] - X[n]; a_[:, 1] = 0; a_ += rng.normal(size=a_.shape) * (3, 0, 3); a_ /= np.maximum(np.linalg.norm(a_, axis=1, keepdims=True), 3.0); s.push = a_ * np.array([rng.uniform(8, 14) if q == 'skull' else rng.uniform(9, 22) if q.startswith(('rib', 'jaw', 'clav')) or '.' in q else rng.uniform(4, 13) for q in s.names])[:, None] * wild; W_ = rng.normal(size=(n + 1, 3)) * .9 * wild; W_[n] = (-.55, .1, .25); V_[:, 1] = np.minimum(V_[:, 1], 5); V_ *= np.minimum(1, 26 / np.maximum(np.linalg.norm(V_, axis=1, keepdims=True), 1e-6)); steps = int(secs * 480); m = steps // 4 + 1; s.X, s.R, hitT = np.zeros((m, n + 1, 3)), np.zeros((m, n + 1, 3, 3)), np.zeros(1); s.X0, s.R0 = X.copy(), R.copy(); s.sphere = sph[:, 0, 3]
         s.off, s.eu, s.ev, s.n = (np.einsum("nji,nj->ni", s.R0[s.lab], q) for q in (o - s.X0[s.lab], eu, ev, np.asarray(s.W.n, float))); _sim(X, R, V_, W_, np.r_[s.push, np.zeros((1, 3))], rel, mass, I, pts, npt, sph, nsp, core, steps, 1 / 480, 4, float(g), s.X, s.R, hitT); s.land = float(hitT[0]); s.secs = secs
     def frame(s, t):
         x = min(max(t, 0) * s.RATE, len(s.X) - 1.001); i = int(x); w = x - i; R = s.R[i] * (1 - w) + s.R[i + 1] * w; a = R[:, :, 0] / np.linalg.norm(R[:, :, 0], axis=1, keepdims=True); b = R[:, :, 1] - a * (a * R[:, :, 1]).sum(1, keepdims=True); b /= np.linalg.norm(b, axis=1, keepdims=True); return s.X[i] * (1 - w) + s.X[i + 1] * w, np.stack((a, b, np.cross(a, b)), 2)
@@ -191,7 +191,7 @@ def rise(M, pose, t, at=(0, 0, 0)):
         r = np.random.default_rng(7); n_ = 150; u = r.integers(0, len(c), n_); p0 = c[u] + n[u] * 2.2; s0 = r.uniform(.2, SWELL, n_)            # what it is made of climbs from the pool
         if t < HOLD: a = np.mod(t * .9 + r.uniform(0, 1, n_), 1); rad = 13 * (1 - a) ** .6 + 3; x = np.stack((mid[0] + np.cos(u + 5 * a) * rad, a * top * .8 * float(sm(t, 0, SWELL)), mid[2] + np.sin(u + 5 * a) * rad * .8), 1); out.append(boxes(x, np.stack((.5 + .7 * (1 - a), 1.2 + 1.6 * (1 - a), .5 + .7 * (1 - a)), 1) * float(1 - sm(t, SWELL, HOLD)) + 1e-3, (13, 7, 25)))
     if t > HOLD:                                                               # drops and long threads that run down and are drunk by the floor
-        r = np.random.default_rng(11); n_ = 520; u = r.integers(0, len(c), n_); s0 = HOLD + (POUR - HOLD) * np.clip(1.05 - ht[u], 0, 1) ** .74 * .9 + r.uniform(0, .3, n_); a = t - s0; k = (a > 0); p0 = c[u] + np.asarray(W.n, float)[u] * 1.6; yy = p0[:, 1] - 6 * a - 62 * a * a; k &= yy > -1.0; L = np.clip(.8 + 5 * a, .8, 3.6) * r.uniform(.5, 1.3, n_); w_ = r.uniform(.22, .55, n_)
+        r = np.random.default_rng(11); n_ = 520; u = r.integers(0, len(c), n_); s0 = HOLD + (POUR - HOLD) * np.clip(1.05 - ht[u], 0, 1) ** .74 * .9 + r.uniform(0, .3, n_); a = t - s0; k = (a > 0); p0 = c[u] + np.asarray(W.n, float)[u] * 1.6; yy = p0[:, 1] - 6 * a - 62 * a * a; k &= yy > .1; L = np.clip(.8 + 5 * a, .8, 3.6) * r.uniform(.5, 1.3, n_); L = np.minimum(L, np.maximum(yy, .1)); w_ = r.uniform(.22, .55, n_)
         if k.any(): x = np.stack((p0[:, 0], np.maximum(yy, L * .5) , p0[:, 2]), 1)[k]; out.append(boxes(x, np.stack((w_[k], L[k], w_[k]), 1), (24, 13, 46)))
     return out
 # ---- 4. the skin thrown off
