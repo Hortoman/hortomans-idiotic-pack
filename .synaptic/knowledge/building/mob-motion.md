@@ -54,6 +54,18 @@ Learned on the giant echidna. **Tried on the stand-in only.**
 - What the animal is known by should move too, a little and late: here the spines rise in a wave from nape to rump with each breath.
 - Digging in: the hands work first, the body sinks in steps and not evenly, the spines close last.
 
+## Rearing, closing, stopping
+
+Learned on the Megatherium and the giant pangolin. **Tried on the stand-in only.**
+
+- **Never stand on a nearly straight knee.** Lifting a foot by 5° folded it by 36, and every blend out of standing jumped. Stand a little lower: .75 of a unit was enough.
+- **Rearing has an order:** weight back, tail down as a prop, then the hands leave. Work the tail out again in every moment, or its tip dives into the ground.
+- **Long claws need a lift of their own,** at the root, before the hand leaves. To graze, the hands step back and apart, or they hide the mouth.
+- **A plated animal closes into a ball with its own body** if its joints turn about the plates of the back, not about the spine. No second model.
+- **A tail that passes under goes first and tightly rolled,** hips tipped forward. Loose, it lifted the whole animal 16 units, and no number said so: only the film did.
+- Stops (about 20 clips for each animal) take nearly half of all keys. Give them wider tolerances first when a file is too large.
+- A check planted with the same fault for every animal misses it on short legs. Scale the fault to the animal.
+
 ## Prove the check itself
 
 Put a fault in on purpose and see it caught. Numbers do not replace the eye: look at the film picture by picture once.
