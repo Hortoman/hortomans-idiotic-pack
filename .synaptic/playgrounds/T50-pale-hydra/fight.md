@@ -1,6 +1,6 @@
 # The pale hydra, the fight
 
-**The plan and the state of this boss.** **Row:** T50 · **Status:** head C, the grin, in its fifth round, with a light version of 454 faces for all phases together (2026-12-30); not exported, not in the pack. **Three necks with bodies drawn (2026-12-30): waits for his pick.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
+**The plan and the state of this boss.** **Row:** T50 · **Status:** head C, the grin, in its fifth round, with a light version of 454 faces for all phases together (2026-12-30); not exported, not in the pack. **Body: he picked C, the starved; its second round, misborn, with poses, is drawn (2026-12-30); waits for his word.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
 
 ## His words (2026-12-30), tidied
 
@@ -56,6 +56,16 @@
 "Only info for now", he says: nothing of the fight is built.
 
 **The tongue** (his answer, 2026-12-30): goes limp when the **neck** splits; the four-way mouth still has two living tongues.
+
+## The Starved, misborn: body round two (2026-12-30)
+
+- **His words, tidied:** iterate on the third; limbs deformed in development, ankles that point backwards and such. In the test: long limbs with every joint wrong, **but not so gangly**; backwards ankles, fused or missing fingers, an extra withered limb. It lurches and drags. **The neck is curved so that the asymmetry of the face makes it almost hug the neck, teeth pointing down, that one eye looking straight at the player, until the neck lunges forward. That position is not kept when the face splits.** The climb goes **over the neck, while it is staggered and lies completely on the ground**; flatten it a bit.
+- `python3 tools/hydra/misborn.py` draws [the look](../../../tools/hydra/pictures/misborn_look.jpg) and [the poses](../../../tools/hydra/pictures/misborn_poses.jpg). `pose` bends the finished body along new rows (x, z, y, roll) with the same paint; the head hangs with a roll of 93 degrees, one side to the player.
+- Back 3.9 blocks high standing, 4.2 wide; lying, the neck rises from about 1.6 blocks to a back of 2.2.
+- Hands: right two fused claws (each fused digit keeps both nails), left stumps; feet: right seven digits, left fused. Withered limb under the left of the chest.
+- **Weight:** 1,738 faces whole, 2,375 open, head included. Budget 2,500.
+- **Test format:** he wants questions as a real multiple-choice card, not letters in the text.
+- **Not done:** `faults`, bones, walk, textures cut to size.
 
 ## Neck and body, round one (2026-12-30)
 
@@ -115,7 +125,7 @@
 
 ## Asked and still to ask
 
-Waiting: which body (mixing allowed). Still to ask before the fight: songs, death and leaving, loot, what wakes it.
+Waiting: his word on the misborn body. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
 
 ## Stations
 
