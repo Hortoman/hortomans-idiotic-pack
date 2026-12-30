@@ -69,6 +69,7 @@
 - [x] T3.28 **2.38.0.** Rope swing: throw up into a ceiling or cliff, jump or fall below it. Smooth or jumpy? Do walk keys push the right way? Does crouch throw you onward, and does the fall hurt too much? · works, 2026-12-30
 
 - [-] T3.29 **2.39.0 Babel.** Find a tower in new land: does the dig start as you come near, and say how many layers are left? Walk away mid-dig and come back. Cheats > Babel > Dig the nearest tower again on the broken one. · broken, 2026-12-30: test again after T13
+- [ ] T3.12b **Babel, the dig repaired (T13).** Go to a tower, or Cheats > Babel > Build Babel here: does the pit get dug? If not, what do the chat and the line above the hotbar say?
 - [ ] T3.30 **2.40.0 the zoo.** *It builds, takes you in and brings you back, 2026-12-30. Water animals not seen: T37.* Left: every box filled, any animal outside its box, any tank leaking? Chests full? (Peaceful difficulty leaves monster boxes empty.)
 - [ ] T3.31 **2.47.0 ants.** In a nest: does a soldier bring a mob down, do the ants kill it, does the queen eat the meat? Are your pets left alone?
 - [ ] T3.32 **2.48.0 rideable soldier.** Pheromone, then sugar three times: tamed? Sitting right on it? Does it walk, jump, bite, lunge, wait, follow?

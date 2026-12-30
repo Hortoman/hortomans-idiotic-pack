@@ -24,8 +24,9 @@ Two faults found by reading the code, not seen by him as such: the crown is only
 
 His words: "Babel doesnt dig its stairwell". Version, place and how the tower was made (found or built from Cheats) unknown. My reading: the stepped pit round the tower, as on 2026-12-27; it could also mean the spiral stair inside, whose part below ground is cleared by the same dig.
 
-- **Checked:** `babel_test` passes on 2.69.0: in the fake game the dig starts and leaves no pit cell filled. The dig's plan includes the inner stairwell. So the fault is something the fake game does not show; **cause not found**.
-- **Lead, inferred:** `digTick` waits until the ground of all nine pieces is loaded, with no time limit and no message. If the game refuses or never fills the two ticking areas, he reads "The sand under the great tower begins to move" and nothing follows. First step of the repair: make it say what it waits for, and try again.
+- **A fault that fits, found 2026-12-30 (mock-tested, untested in game):** before digging, the script reads the surface of all 36,864 columns. It only checked the corners of the nine pieces first. Any other chunk not loaded yet can give a block that throws when it is read (see [traps](../building/bedrock-traps.md)); that killed the reading half way, and the dig then waited for it for ever, after saying "The sand under the great tower begins to move". The old code dies in exactly this way in the fake game. Whether it is what he saw, only his test can say.
+- **The repair:** every chunk is checked before the reading and before each layer; unreadable blocks count as not loaded; the script asks for the ground again every 10 seconds; the action bar shows how many chunks are missing, and once a minute the chat says why. At the end it looks into the pit and says so if it is still full. A tower that an older version called finished is looked at once, and dug if it was never dug. The tower is noticed from height 90, not 150, so it also starts from the rim with the shortest simulation distance.
+- **If it still fails:** the words he sees in the chat name the cause (chunks that do not load, the game's own refusal, or the two gate lamps not found). Ask him for those words, nothing else.
 
 ## Audit of 2.50.2 (2026-12-28, his order, lamarck2)
 

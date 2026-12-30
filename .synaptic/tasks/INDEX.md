@@ -5,7 +5,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
 | T36 | [ ] | `(him)` Nyarlathotep, boss in the Mars temple: skull first; pick one of three | [tasks](../playgrounds/T36-nyarlathotep/tasks.md) | — | [mars](../knowledge/game/mars.md) | 2026-12-29 |
-| T13 | [ ] | Babel still does not dig its stairwell (2026-12-30), after the repair of 2.39.0; cause not found yet | inline | — | [babel](../knowledge/game/babel.md#still-broken-2026-12-30) | 2026-12-30 |
+| T13 | [ ] | `(him)` Babel does not dig its stairwell (2026-12-30): likely cause found and repaired, mock-tested; waits for its release and his test | inline | — | [babel](../knowledge/game/babel.md#still-broken-2026-12-30) | 2026-12-30 |
 | T37 | [ ] | No water animal seen in the zoo (2026-12-30); also sand floors upstairs with nothing under them | inline | — | [museum](../knowledge/game/museum-v2.md#water-animals-not-seen-2026-12-30) | 2026-12-30 |
 | T35 | [ ] (him) | Museum, two floors, version 3 (2.69.0), waits for his test | playgrounds/T35-museum/tasks.md | — | | 2026-12-30 |
 | T30 | [ ] (him) | FEATURES.md ordered by type, done 2026-12-29: waits for his word that it reads well | inline | — | | 2026-12-29 |

@@ -119,6 +119,34 @@ for (let rot = 0; rot < 4; rot++) {
   p.location.x -= 9000; B.scanTick(); ok(!!B.digging(), "coming back resumes it"); run();
   ok(B.babelSites()[0].st === "done" && left(w.cells, 68) === 0, `and every pit cell ends as air (${left(w.cells, 68)} left, started at ${from})`);
 }
+// T13, 2026-12-30: ground that is not there. The game may return a block that throws when it is read.
+const holes = (w, bad) => { const get = w.dim.getBlock.bind(w.dim), topm = w.dim.getTopmostBlock.bind(w.dim), thrower = { get typeId() { throw new Error("LocationInUnloadedChunkError"); }, get y() { return 0; } };
+  w.dim.getBlock = (q) => (bad(q.x, q.z) ? thrower : get(q)); w.dim.getTopmostBlock = (q) => (bad(q.x, q.z) ? thrower : topm(q)); };
+{ // one chunk that is no corner of a piece comes in late
+  const c = { x: 0, z: 0 }, w = mk(c, 0, () => 68), p = player(w.dim, 100, 0); setup(w.dim, p); let late = true;
+  holes(w, (x, z) => late && x >= -80 && x < -64 && z >= -80 && z < -64);
+  B.startDig({ ...c, rot: 0 }); let n = 0; for (; n < 300; n++) B.digTick(n);
+  ok(!B.digging().ready && w.log.cmds.filter((s) => s.startsWith("fill")).length === 0, "a chunk that is not there yet: the dig waits");
+  ok(w.log.cmds.filter((s) => /tickingarea add .* qolbabel0/.test(s)).length > 1, "and asks the game for the ground again");
+  late = false; run(); ok(B.babelSites()[0].st === "done" && left(w.cells, 68) === 0, "it comes in: the whole pit is dug");
+}
+{ // the ground goes away in the middle of the dig, and comes back
+  const c = { x: 0, z: 0 }, w = mk(c, 0, () => 68), p = player(w.dim, 100, 0); setup(w.dim, p); let gone = false; holes(w, (x) => gone && x < -64);
+  B.startDig({ ...c, rot: 0 }); let n = 0; while (!(B.babelSites()[0].lv < 40)) B.digTick(n++);
+  const lv = B.digging().s.lv; gone = true; for (let k = 0; k < 400; k++) B.digTick(n++);
+  ok(B.digging()?.s.lv === lv, "ground lost half way: no layer is skipped"); gone = false; run(); ok(left(w.cells, 68) === 0, "and the rest is dug when it is back");
+}
+{ // the game refuses the ticking areas: the player is told why
+  const c = { x: 0, z: 0 }, w = mk(c, 0, () => 68), p = player(w.dim, 100, 0); setup(w.dim, p); holes(w, (x) => x < 0);
+  const run0 = w.dim.runCommand.bind(w.dim); w.dim.runCommand = (s) => { if (s.startsWith("tickingarea add")) throw new Error("The maximum number of ticking areas has been reached"); return run0(s); };
+  B.startDig({ ...c, rot: 0 }); for (let n = 0; n < 1500; n++) B.digTick(n);
+  ok(p.msgs.filter((m) => /do not load.*maximum number of ticking areas/.test(m)).length === 1, "refused ticking areas: he reads why, once a minute");
+}
+{ // a tower an older version called finished without digging it
+  const c = { x: 0, z: 0 }, w = mk(c, 0, () => 68), p = player(w.dim, 60, 0); setup(w.dim, p);
+  world.setDynamicProperty("qol:babelSites", JSON.stringify([{ ...c, rot: 0, st: "done", rim: 64 }]));
+  B.scanTick(); ok(!!B.digging(), "an old undug tower starts digging when he comes near"); run(); ok(left(w.cells, 68) === 0, "and is dug");
+}
 const lay = JSON.parse((await import("node:fs")).readFileSync(`${process.env.QOL_BP}/worldgen/structures/babel.json`, "utf8"));
 ok(lay["minecraft:jigsaw"].liquid_settings === "ignore_waterlogging", "the tower's slabs and stairs no longer soak up underground water");
 console.log(fails ? `${fails} FAILED` : "ALL PASSED"); process.exit(fails ? 1 : 0);
