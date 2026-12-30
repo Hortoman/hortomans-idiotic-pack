@@ -53,7 +53,7 @@ def readback(G, an, frames):
 BASIC = ("long_swipe", "overhead", "lunge", "frenzy", "skitter", "grab_high", "grab_low")
 def moves_of(ph):
     """name in the game -> the function that draws it. Every body: idle, walk, stagger, roar. 1 and 2: seven attacks. 3 and 4: the sword, its chain, and the grab that hangs on it (three outcomes)"""
-    b = {n: A.ALL[n] for n in BASIC}; c = {"chain_grab": lambda M: CH.chain_grab(M, "high"), "chain_grab_low": lambda M: CH.chain_grab(M, "low"), "chain_miss": lambda M: CH.chain_grab(M, "miss")}; e = dict(stagger=GT.stagger, roar=GT.roar)
+    b = {n: A.ALL[n] for n in BASIC}; c = {"chain_grab": lambda M: CH.chain_grab(M, "high"), "chain_grab_low": lambda M: CH.chain_grab(M, "low"), "chain_miss": lambda M: CH.chain_grab(M, "miss")}; e = dict(stagger=GT.stagger, roar=GT.roar, pant=GT.pant)
     b1, b3, b4 = BA.BASIC[1], BA.BASIC[3], BA.BASIC[4]; L = lambda f, at, k: lambda M: BA.late(f(M), at, k)          # the late ones begin exactly like the others
     return {0: {}, 1: dict(idle=A.idle, walk=A.walk_, **b1, **b, overhead_late=L(A.overhead, 34, 13), lunge_late=L(A.lunge, 29, 12), **e, burst=A.burst), 2: dict(idle=A.idle, walk=GT.hunt, **b1, **b, overhead_late=L(A.overhead, 34, 13), lunge_late=L(A.lunge, 29, 12), **e),
         3: dict(idle=GT.idle3, walk=GT.hauled, **b3, flail=GT.flail, drop=GT.drop, **c, **e), 4: dict(idle=GT.idle4, walk=A.lord_walk, **b4, blade_sweep=A.blade_sweep, cleave=GT.cleave, cleave_late=L(GT.cleave, 34, 13), pounce_late=L(BA.pounce, 27, 12), whirl=GT.whirl, **c, **e, rise=CG.risen)}[ph]
@@ -148,7 +148,8 @@ def pieces(ph, M, C, info, J, X, poses):
         g = 50; cut("grab", "grab_high", 0, g); cut("grab_bites", "grab_high", g - 1); cut("grab_head", "grab_low", g - 1); let_go("grab_empty", "grab_high", g - 1, 46); [z.pop(k) for z in (C, info, J) for k in ("grab_high", "grab_low")]
     if ph > 2:
         from chains import ways
-        W = ways(ph); r_, g = W.rel, W.got; cut("chain", "chain_miss", 0, r_ - 1); cut("chain_held", "chain_grab", r_ - 2); cut("chain_head", "chain_grab_low", r_ - 2); cut("chain_floor", "chain_miss", r_ - 2); [z.pop(k) for z in (C, info, J) for k in ("chain_grab", "chain_grab_low", "chain_miss")]
+        W = ways(ph); r_, g = W.rel, W.got; cut("chain", "chain_grab", 0, g); cut("chain_held", "chain_grab", g - 1); cut("chain_head", "chain_grab_low", g - 1); cut("chain_floor", "chain_miss", g - 1);          # cut where the sword arrives, not where it leaves: until then you can still step aside
+        [z.pop(k) for z in (C, info, J) for k in ("chain_grab", "chain_grab_low", "chain_miss")]
 def make(ph):
     M = E.cast(ph, True); M.phase = ph; stance(ph); name = f"humbaba_phase{ph}"; G = Rig(M); C, info = {}, {}
     def put(n, F, x, loop): C[n] = (F, loop); info[n] = dict(seconds=round(len(F) / 20, 2), loop=loop, warning=list(x.get("tell", (0, 0))), blows=[{k: h_[k] for k in ("frame", "at", "size", "power") if k in h_} | {"blocks": round(math.hypot(h_["at"][0], h_["at"][2]) * SCALE / 16, 1)} for h_ in x.get("hits", [])], **({"travel_blocks": round(float(x["travel"][-1]) * SCALE / 16, 1)} if "travel" in x and abs(float(np.ravel(x["travel"])[-1])) > 1 else {}))
