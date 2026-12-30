@@ -76,14 +76,14 @@ def hung(M, t=0.0, wake=0.0, look=(0, 18, -70)):
     return P
 # ---- the eye
 class Eye:
-    """one yellow eye with a slit, in the socket on his x+ side (bone "eyeL"). Shut by default: at(P) draws nothing. It does not blink and does not wander: give it the player's head and it looks there"""
+    """one yellow eye with a slit, in the socket on his x- side, his own left in the pictures and in the first film (bone "eyeR"). Shut by default: at(P) draws nothing. It does not blink and does not wander: give it the player's head and it looks there"""
     def __init__(s, M):
-        s.M = M; b = M.S["eyeL"]; s.c, s.d = b["head"], unit(b["tail"] - b["head"]); s.r = r = 1.25 * Z_; s.c = s.c - TILT @ V(0, .30, 0) + s.d * .25; s.B = B = Body(); X = unit(np.cross(TILT @ V(0, 1, 0), s.d)); Y = np.cross(s.d, X)
+        s.M = M; b = M.S["eyeR"]; s.c, s.d = b["head"], unit(b["tail"] - b["head"]); s.r = r = 1.25 * Z_; s.c = s.c - TILT @ V(0, .30, 0) + s.d * .25; s.B = B = Body(); X = unit(np.cross(TILT @ V(0, 1, 0), s.d)); Y = np.cross(s.d, X)
         def f(q): l = (q.P - s.c) / r; x, y = l @ X, l @ Y; m = np.hypot(x, y); c = shade(hexs("8a5a04", "e0a80c", "ffd81e", "fff06a", "fffbd0"), 1.02 - .95 * np.clip(m, 0, 1) ** 1.6 + (smooth(q.P, .4, 903) - .5) * .25); return put(c * 1.25, np.abs(x) * 2.6 + np.abs(y) * .62 < .50, np.array((14, 3, 0.)))
-        k = np.array((.15, .6, .88, 1.0)); B.loft("eyeL", [s.c + s.d * r * x for x in k], [2 * r * math.sqrt(max(.004, 1 - x * x)) for x in k], mat(f, 9, True), None, 8, TILT @ V(0, 1, 0), solid=False); B.paint()
+        k = np.array((.15, .6, .88, 1.0)); B.loft("eyeR", [s.c + s.d * r * x for x in k], [2 * r * math.sqrt(max(.004, 1 - x * x)) for x in k], mat(f, 9, True), None, 8, TILT @ V(0, 1, 0), solid=False); B.paint()
     def at(s, P, target=(0, 18, -70), open_=0.0):
         """bones for scene(more=...). open_: 0 dark, 1 lit; between, it grows out of the back of the socket"""
-        c = P.at("head", s.c); R = P.R["head"]; d = unit(V(*target) - c); f = R @ s.d; g = math.degrees(math.acos(np.clip(f @ d, -1, 1))); d = d if g < 34 else unit(f + (d - f) * 34 / g); Q = frame(d, R @ TILT @ V(0, 1, 0)) @ frame(s.d, TILT @ V(0, 1, 0)).T * max(1e-5, open_); return {"eyeL": (Q, c - R @ s.d * .35 * (1 - open_) - Q @ s.c)}
+        c = P.at("head", s.c); R = P.R["head"]; d = unit(V(*target) - c); f = R @ s.d; g = math.degrees(math.acos(np.clip(f @ d, -1, 1))); d = d if g < 34 else unit(f + (d - f) * 34 / g); Q = frame(d, R @ TILT @ V(0, 1, 0)) @ frame(s.d, TILT @ V(0, 1, 0)).T * max(1e-5, open_); return {"eyeR": (Q, c - R @ s.d * .35 * (1 - open_) - Q @ s.c)}
 def pictures(out="/tmp/gibbet", W=560, H=760, only=None):
     from PIL import Image
     out = Path(out); out.mkdir(exist_ok=True); M = Humbaba(phase=0); G = post(); E = Eye(M); Sm, Bm = man(); Mn = Pose(Sm); Mn.root("man", ry(180), V(-15, 9, -56)); eye = Mn.at("skull", (0, 17.5, 0)); print("faces: bones", len(M.B.quads), "post", len(G.quads), "eye", len(E.B.quads), "| texels", M.B.texels(), G.texels(), "| bones", len(M.S.b))
