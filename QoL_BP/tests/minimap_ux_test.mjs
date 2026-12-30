@@ -788,12 +788,12 @@ await Promise.resolve();
 system.__flush();
 const nMenu = globalThis.__shown[0];
 ok(ME.SURFACE_ENGINES[0].label === "2.5D Diorama" &&
-   nMenu?.title === "§q§4§rMinimap & Fullmap" &&
+   nMenu?.title === "§q§5§rMinimap & Fullmap" && nMenu.buttons.some((b) => b.includes("Cave View Legend")) &&
    nMenu?.body?.includes("Rei 2D") && !nMenu?.body?.includes("2.5D") &&
    nMenu?.buttons?.some((b) => b.includes("Zoom: 1x") && b.includes("2D")) &&
    nMenu?.buttons?.some((b) => b.includes("Shape:")) &&
    nMenu?.buttons?.some((b) => b.includes("Border:")),
-  "Nether 8-card MAP_PAGE body, Zoom, Shape & Border cards accurately report Rei 2D / 2D fallback");
+  "Nether 9-card MAP_PAGE body, Zoom, Shape & Border cards accurately report Rei 2D / 2D fallback");
 
 const owWorld = new World();
 owWorld.id = "minecraft:overworld";

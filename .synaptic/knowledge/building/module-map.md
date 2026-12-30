@@ -31,7 +31,8 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | map_relief.js | pure height-field painter (`paintRelief`): clamped slopes, SE shadows, 5×5 median anchor, 1-row thin-ridge cap, capped oblique projection and material faces; also used by the preview |
 | map_engines.js | swappable surface engine registry (`2.5D Relief` + perfected `Rei 2D Satellite` with terrace hillshade, drop-off rims, bank water shadows and zero lifts) |
 | map_atlas.js | generated `U+E200..U+E2FF` tile table (`tileFor`, `WATER_TILES`, `FACES`, `RADAR`, `SONAR`) for `QoL_RP/font/glyph_E2.png` (made by `make_rei_atlas.py`) |
-| sonar.js | Terraria-style underground scanner (`wallTile` outlines and diagonal corners, progressive ore sweep, 7 Spelunker ore classes x 3 heights, chest/spawner/portal POIs, Metal Detector) |
+| cave_legend.js | What each sign of the cave view means, drawn with the map's own tiles (Map > Cave View Legend) |
+| sonar.js | The cave view: light floor, dark rock (`wallTile` outlines and diagonal corners, progressive ore sweep, 7 Spelunker ore classes x 3 heights, chest/spawner/portal POIs, Metal Detector) |
 | slice.js | Terraria-style true-color side cross-section while crouching (legacy `cell()` kept for `sidemap.js`) |
 | sidemap.js | full side map in a form |
 | mobs.js | side-map sprites (`drawMobs`) and true-color E2 radar archetypes / 2x2 boss & megafauna emblems (`drawMobIcons`) |

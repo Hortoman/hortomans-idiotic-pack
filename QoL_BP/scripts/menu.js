@@ -24,6 +24,7 @@ import { warnOnce } from "./util.js";
 import { marsEnter, marsLeave, marsGo } from "./mars.js";
 import { zooEnter, zooLeave, zooStatus, cancelZooBuild, runZooProbe } from "./zoo.js";
 import { showZooDiagnostics } from "./zoo_diag.js";
+import { openCaveLegend } from "./cave_legend.js";
 import { showPackDiagnostics } from "./pack_diag.js";
 import { openWheelStack } from "./wheel.js";
 import { openCreaturepedia, TOME } from "./tome.js";
@@ -605,7 +606,7 @@ function fullmapSub(cfg, player) {
   return `${81 * z}×${61 * z} · ${z}x ${projectionMode(cfg, true, player?.dimension?.id)}`;
 }
 
-// ---- Tab 2: Map (8 cards — 4 rows x 2 columns, zero dock duplicates, live shape & border state icons)
+// ---- Tab 2: Map (9 cards — 5 rows x 2 columns, zero dock duplicates, live shape & border state icons)
 const MAP_PAGE = page(
   "Minimap & Fullmap",
   (cfg, player) => (cfg.minimap ? activeMapSummary(cfg, player) : "Hidden"),
@@ -638,6 +639,7 @@ const MAP_PAGE = page(
       div(),
       F.mapSpawn, F.deathCoords, F.deathTrail,
     ]),
+    action("Cave View Legend", "What each colour underground means", ICON("view_scanner"), (player, cfg, back) => { openCaveLegend(player, back); return "async"; }),
     action("Full Side Map", "Cross-section & layer scan", ICON("map_side"), (player, cfg, back) => { showSideMap(player, back); return "async"; }),
   ],
   (cfg, player) => `§f§lMinimap:§r ${mapStatusText(cfg, player)}\n§71x–2x fits Android 4-chunk view · 3x–4x runs Rei 2D.`,
