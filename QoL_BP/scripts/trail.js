@@ -163,8 +163,17 @@ function plan(player, st, goal) {
   system.runJob(run());
 }
 
-function puff(player, x, y, z) {
-  try { player.spawnParticle(PARTICLE, { x, y, z }); } catch { try { player.dimension.spawnParticle(PARTICLE, { x, y, z }); } catch (e) { warnOnce("trail-particle", e); } }
+// A path outlives the chunks it was searched in, and the straight line ignores the build limits: a particle in either place throws.
+function puffer(player) {
+  const dim = player.dimension, { min, max } = dim.heightRange ?? { min: -64, max: 320 };
+  let cx, cz, loaded = false;
+  return (x, y, z) => {
+    if (y < min || y >= max) return;
+    const at = { x, y, z }, nx = Math.floor(x / 16), nz = Math.floor(z / 16);
+    if (nx !== cx || nz !== cz) { cx = nx; cz = nz; loaded = dim.isChunkLoaded?.(at) ?? true; }
+    if (!loaded) return;
+    try { player.spawnParticle(PARTICLE, at); } catch (e) { warnOnce("trail-particle", e); }
+  };
 }
 
 export function trailTick(player, tick) {
@@ -206,6 +215,7 @@ export function trailTick(player, tick) {
   }
   if (!st.job && (!st.path || off || tick - st.planned > REPLAN_TICKS)) plan(player, st, { x: d.x, y: d.y, z: d.z });
   if (!st.path) return;
+  const puff = puffer(player);
   if (st.path.length > 1) {
     // nearest path cell at or after the last one you passed
     let bi = st.i, bm = 1e9;
@@ -215,11 +225,11 @@ export function trailTick(player, tick) {
       if (m < bm) { bm = m; bi = k; }
     }
     st.i = bi;
-    for (let k = st.i + 2; k < Math.min(st.path.length, st.i + AHEAD); k += 2) { const p = st.path[k]; puff(player, p[0] + 0.5, p[1] + 0.6, p[2] + 0.5); }
+    for (let k = st.i + 2; k < Math.min(st.path.length, st.i + AHEAD); k += 2) { const p = st.path[k]; puff(p[0] + 0.5, p[1] + 0.6, p[2] + 0.5); }
   } else {
     // no way found at all: a short straight line toward the spot
     const dx = d.x + 0.5 - l.x, dz = d.z + 0.5 - l.z, len = Math.hypot(dx, dz) || 1;
-    for (let t = 3; t <= 18; t += 2) puff(player, l.x + (dx / len) * t, l.y + 0.6, l.z + (dz / len) * t);
+    for (let t = 3; t <= 18; t += 2) puff(l.x + (dx / len) * t, l.y + 0.6, l.z + (dz / len) * t);
     if (!st.noted) { st.noted = true; try { player.sendMessage("§7No open path to your death spot found yet; the particles point the way."); } catch {} }
   }
 }

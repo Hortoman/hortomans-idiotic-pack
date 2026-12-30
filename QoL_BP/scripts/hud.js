@@ -33,7 +33,7 @@ export function registerDiagHud(lineFn, forgetFn) {
 //     compass: §c§[0-9a-f]  (16-frame animated pixel-art pocket compass beside minimap)
 //     shape:   §e§[0-2]     (0=circ, 1=hex, 2=sq backdrop & N/S hug)
 //     bezel:   §b§[0-8]     (shape*3 + frameStyle; omitted on Borderless style 3; Huge uses 0..2)
-//     hudBtn:  §d§1         (floating top-bar Slot-9 springback quick-wheel button)
+//     hudBtn:  §d§1         (floating top-bar quick-wheel button; Slot 9 must hold the Pack Menu or be empty)
 const JADE_MARK = "\u00a7q\u00a7j\u00a7r"; // zero-width; hud_screen.json moves lines that start with it to the top-center pill
 const JADE_CLEAR = "\u00a7q\u00a7r"; // non-empty zero-width clear so Android spawns/replaces the factory cleanly
 const ARROW_CODES = "0123456789abcdefg";
@@ -301,14 +301,17 @@ export function hudTick(player, tick, roster) {
   }
 }
 
-// Faces, banners, flash and Baal live in subtitle tokens. True when the screen needs them sent.
-function hasMenuInSlot9(player) {
+// False when the inventory cannot be read, so an unreadable slot never counts as an empty one.
+function slot9OpensMenu(player) {
   try {
     const inv = player.getComponent("minecraft:inventory")?.container;
-    return inv?.getItem?.(8)?.typeId === "qol:mod_menu";
+    if (!inv) return false;
+    const item = inv.getItem(8);
+    return !item || item.typeId === "qol:mod_menu";
   } catch { return false; }
 }
 
+// Faces, banners, flash and Baal live in subtitle tokens. True when the screen needs them sent.
 function effectStep(player, tick) {
   const id = player.id;
   const fx = idiotFx(player, tick);
@@ -373,7 +376,7 @@ function drawTick(player, tick, roster) {
     if (shown.delete(id)) blank(out, tick, id);
     return;
   }
-  const wantHudBtn = cfg.hudButton !== false && hasMenuInSlot9(player);
+  const wantHudBtn = cfg.hudButton !== false && slot9OpensMenu(player);
   const prevHudBtn = hudBtnLast.get(id) === true;
   hudBtnLast.set(id, wantHudBtn);
   if (pingTick(player, cfg, tick, view, out, roster)) return;

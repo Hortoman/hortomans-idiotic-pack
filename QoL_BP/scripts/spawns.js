@@ -232,6 +232,8 @@ export function initSpawns() {
       if (!entity) return;
       const typeId = String(entity.typeId ?? "");
       if (!typeId.startsWith("qol:")) return;
+      // Another listener may have removed it, or its chunk unloaded, before this event ran: only id and typeId stay readable.
+      if (entity.isValid === false) return;
       if ((entity.dimension?.id ?? "") !== "minecraft:overworld") return;
       if (!isWildCause(e.cause)) return;
       if (LEGACY_REPLACED_WILD.has(typeId)) {

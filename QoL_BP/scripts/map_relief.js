@@ -143,6 +143,13 @@ export function paintRelief(samples, zoom, raised, width) {
         const n = H[i - cols], s = H[i + cols];
         if (n !== GAP && s !== GAP && y - n >= 3 && y - s >= 3) max = 1;
       }
+      if (lift < 0) {
+        // The top of a round or hexagonal window is a frame too: ground sinks by at most the rows sampled north of it,
+        // or the cells it leaves would stay unpainted.
+        let room = 0;
+        for (let j = i - cols; room < max && j >= 0 && H[j] !== GAP; j -= cols) room++;
+        max = room;
+      }
       lifts[i] = lift > max ? max : lift < -max ? -max : lift;
     }
   }
@@ -156,6 +163,8 @@ export function paintRelief(samples, zoom, raised, width) {
   const lfCell = tileCell(DIORAMA.lavafall);
   const trCell = tileCell(DIORAMA.trunk);
   const reach = zoom * 2;
+  // Neighbours are one block apart only at 1x; farther apart, lighting every one-block rise would be noise.
+  const rise = zoom === 1 ? 1 : 2;
   for (let r = 0, i = 0; r < rows; r++) {
     const last = r + 1 >= rows;
     for (let c = 0; c < cols; c++, i++) {
@@ -176,13 +185,18 @@ export function paintRelief(samples, zoom, raised, width) {
       } else {
         const dn = y - ny, dw = y - wy;
         let shade = dn <= -2 || dw <= -2 || dn + dw <= -2 ? 3 :
-          dn >= 2 || dw >= 2 || dn + dw >= 2 ? 0 : dn + dw < 0 ? 2 : 1;
+          dn >= 2 || dw >= 2 || dn + dw >= rise ? 0 : dn + dw < 0 ? 2 : 1;
         if (shade === 1) {
           // Sunlit plateau/roof crest rim above a drop, then an atmospheric cue relative to the anchor median.
           const sy = last ? y : H[i + cols], ey = c + 1 < cols ? H[i + 1] : y;
           if (sy !== GAP && y - sy >= 2 || ey !== GAP && y - ey >= 2) shade = 0;
           else if (datum !== null && y - datum >= 9) shade = 0;
           else if (datum !== null && y - datum <= -7) shade = 2;
+          else if (look.contour) {
+            const band = y >> 3, bn = ny >> 3, bw = wy >> 3;
+            if (band > bn || band > bw) shade = 0;
+            else if (band < bn || band < bw) shade = 2;
+          }
         }
         // Contact AO cast onto this floor by a wall/cliff/tree directly north.
         if (cellAo > shade) shade = cellAo;
