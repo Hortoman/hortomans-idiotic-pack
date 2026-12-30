@@ -87,14 +87,15 @@ def main():
             a = (x0 + i % 10 * step, y); im.paste((38, 52, 62), (a[0], a[1], a[0] + step - 4, a[1] + step - 4))
             if "icon" not in mobs[one]: write(im, a[0] + 25, a[1] + 25, "?", rgb, 4, True); continue      # no portrait yet
             pic = Image.open(f"{RP}/{mobs[one]['icon']}.png").convert("RGBA"); pic = pic.crop(pic.getchannel("A").point(lambda v: 255 * (v > 40)).getbbox()); k = (step - 6) / max(pic.size); pic = pic.resize([max(1, round(v * k)) for v in pic.size], Image.LANCZOS); im.paste(pic, (a[0] + (step - 4 - pic.width) // 2, a[1] + (step - 4 - pic.height) // 2), pic)
-        y += step + 18
+        y += step + 10
     shown = {}
     for wing, (title, rgb) in WINGS.items():
         es = sorted((e for e in p["exhibits"] if e["wing"] == wing), key=lambda e: (e["floor"], e.get("u0", e["x0"]), e["side"])); shown[wing] = [e["title"] for e in es]; shelf(title, rgb, [owner(e, mobs) for e in es])
     for r in p["safari"]:
-        if r["members"]: ids = list(dict.fromkeys(m.get("alive", m["id"]) for m in r["members"])); shelf(SAFARI[0] + r["title"].split("\n")[0].split("§")[0].upper(), SAFARI[1], ids[:10]); shown["safari"] = ids
+        if r["members"]: ids = list(dict.fromkeys(m.get("alive", m["id"]) for m in r["members"])); shelf(SAFARI[0] + r["title"].split("\n")[0].split("§")[0].upper(), SAFARI[1], ids); shown["safari"] = ids
     write(im, x0, y + 4, "1 TO 8: GROUND KEPT FOR WHAT COMES", (150, 162, 160), 2)
     print("ends at", y, "of", H, {k: len(v) for k, v in shown.items()})
+    assert y + 18 < H - 8, "the shelves run off the picture"
     im.quantize(256, dither=Image.Dither.FLOYDSTEINBERG).save(f"{RP}/textures/entity/zoo_mural.png", optimize=True); files(shown)
 
 def disc(r): m = Image.new("L", (2 * r, 2 * r)); m.putdata([255 if (x - r + .5) ** 2 + (z - r + .5) ** 2 <= r * r else 0 for z in range(2 * r) for x in range(2 * r)]); return m
