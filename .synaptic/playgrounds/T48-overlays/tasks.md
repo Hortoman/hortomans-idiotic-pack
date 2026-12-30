@@ -28,4 +28,6 @@ Green light: build and release, clip and picture may be in the public repository
 - [x] T48.4 Switches `idleHands`, `fallFace`; `overlays_test.mjs`; `tools/overlay/screen.py` draws the screen from the HUD file
 - [ ] T48.5 (him) T3.111
 
+**2.89.1, his word (19:26):** the chain counts only in the last block of a fall, not at every swing. At high speed that is the last tick before the ground, up to 4 blocks (`lastMoment`).
+
 My choice: 30 s of rest between clips, the face at most once in 3 s, nothing over menus, the big map or event banners.

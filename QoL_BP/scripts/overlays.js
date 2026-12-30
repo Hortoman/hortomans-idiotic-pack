@@ -45,6 +45,10 @@ const falls = new Map();    // player -> { y, x, z, d, soft, acc, slow, hp, took
 const health = (p) => { let a = 0; try { const e = p.getEffect?.("absorption"); if (e) a = (e.amplifier + 1) * 4; } catch {} try { return (p.getComponent("minecraft:health")?.currentValue ?? 0) + a; } catch { return 0; } };
 const mounted = (p) => { try { return !!p.getComponent("minecraft:riding"); } catch { return false; } };
 const chained = (id) => { const m = flying.get(id)?.mode; return m === "swing" || m === "lunge"; };
+/** The chain counts only in the last block before the ground, or every swing would flash (his word, 2026-12-30). At full speed one tick is up to four blocks: then the last tick is the last block. */
+function lastMoment(p, speed) {
+  try { return !!p.dimension.getBlockFromRay({ x: p.location.x, y: p.location.y + 0.1, z: p.location.z }, { x: 0, y: -1, z: 0 }, { maxDistance: Math.max(1, speed) + 0.1, includeLiquidBlocks: false, includePassableBlocks: false }); } catch { return false; }
+}
 const spared = (p) => { try { const g = String(p.getGameMode()).toLowerCase(); if (g === "creative" || g === "spectator") return true; } catch {} try { return world.gameRules?.fallDamage === false; } catch { return false; } };
 /** What the game takes for so many blocks, without anything to soften it. */
 export const fallDamage = (blocks) => Math.max(0, Math.floor(blocks - 2.9));
@@ -53,7 +57,7 @@ export function saved(blocks, hp, took) { const raw = fallDamage(blocks); return
 
 export function fallTick(player, tick) {
   const id = player.id, l = player.location, d = player.dimension.id; let s = falls.get(id);
-  const fresh = () => { s = { y: l.y, x: l.x, z: l.z, d, soft: 0, crawl: 0, acc: 0, slow: 0, hp: 0, took: 0 }; falls.set(id, s); };
+  const fresh = () => { s = { y: l.y, x: l.x, z: l.z, d, soft: 0, crawl: 0, acc: 0, slow: 0, v: 0, hp: 0, took: 0 }; falls.set(id, s); };
   if (!s) return fresh();
   if (s.end !== undefined) {                       // it is over; the game may take its damage a moment later
     if (tick - s.end < WAIT) return;
@@ -63,9 +67,10 @@ export function fallTick(player, tick) {
   }
   const dy = s.y - l.y, far = Math.hypot(l.x - s.x, l.z - s.z) > 8 || Math.abs(dy) > 6 || s.d !== d; s.y = l.y; s.x = l.x; s.z = l.z;
   if (far || player.isGliding || player.isFlying || heldLately(id)) return fresh();            // a teleport, wings, or the pack itself holding him until there is ground
-  const caught = mounted(player) || chained(id);
-  if (caught) { if (s.acc > 0) s.end = tick; else { s.soft = s.crawl = 0; } return; }
-  if (dy > FAST) { if (!s.acc) { if (spared(player)) return fresh(); s.acc = s.soft; } s.acc += dy; s.slow = 0; if (!s.took) s.hp = health(player); return; }
+  const rope = chained(id);
+  if (rope && s.acc > 0 && !lastMoment(player, s.v)) return fresh();
+  if (rope || mounted(player)) { if (s.acc > 0) s.end = tick; else { s.soft = s.crawl = 0; } return; }
+  if (dy > FAST) { if (!s.acc) { if (spared(player)) return fresh(); s.acc = s.soft; } s.acc += dy; s.v = dy; s.slow = 0; if (!s.took) s.hp = health(player); return; }
   if (!s.acc) { if (dy > 0.001 && ++s.crawl <= 8) s.soft += dy; else if (dy <= 0.001 || s.crawl > 8) { s.soft = 0; if (dy <= 0.001) s.crawl = 0; } return; }
   s.slow++; if (dy > 0) s.acc += dy;
   if (player.isOnGround || player.isInWater || s.slow >= SLOW_END) s.end = tick;
