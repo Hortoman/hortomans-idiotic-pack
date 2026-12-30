@@ -4207,14 +4207,14 @@
     ],
     "shadow": true,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
     "anchor_from": "top_left",
     "anchor_to": "top_middle",
     "offset": [
-      42.0,
+      51.32,
       95.0
     ],
     "bindings": [
@@ -4243,14 +4243,14 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
     "anchor_from": "top_left",
     "anchor_to": "top_middle",
     "offset": [
-      42.45,
+      51.77,
       95.0
     ],
     "bindings": [
@@ -4279,14 +4279,14 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
     "anchor_from": "top_left",
     "anchor_to": "top_middle",
     "offset": [
-      42.0,
+      51.32,
       95.45
     ],
     "bindings": [
@@ -4315,14 +4315,14 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
     "anchor_from": "top_left",
     "anchor_to": "top_middle",
     "offset": [
-      42.45,
+      51.77,
       95.45
     ],
     "bindings": [
@@ -4351,14 +4351,14 @@
     ],
     "shadow": true,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
     "anchor_from": "top_left",
     "anchor_to": "top_middle",
     "offset": [
-      51.0,
+      51.32,
       113.0
     ],
     "bindings": [
@@ -4387,14 +4387,14 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
     "anchor_from": "top_left",
     "anchor_to": "top_middle",
     "offset": [
-      51.45,
+      51.77,
       113.0
     ],
     "bindings": [
@@ -4423,14 +4423,14 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
     "anchor_from": "top_left",
     "anchor_to": "top_middle",
     "offset": [
-      51.0,
+      51.32,
       113.45
     ],
     "bindings": [
@@ -4459,14 +4459,14 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
     "anchor_from": "top_left",
     "anchor_to": "top_middle",
     "offset": [
-      51.45,
+      51.77,
       113.45
     ],
     "bindings": [
@@ -4495,7 +4495,7 @@
     ],
     "shadow": true,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -4531,7 +4531,7 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -4567,7 +4567,7 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -4603,7 +4603,7 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -8835,16 +8835,16 @@
       1
     ],
     "shadow": true,
-    "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "text_alignment": "right",
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
-    "anchor_from": "top_right",
-    "anchor_to": "top_right",
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
     "offset": [
       -24.0,
-      10.0
+      -2.0
     ],
     "bindings": [
       {
@@ -8871,16 +8871,16 @@
       1
     ],
     "shadow": false,
-    "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "text_alignment": "right",
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
-    "anchor_from": "top_right",
-    "anchor_to": "top_right",
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
     "offset": [
       -23.55,
-      10.0
+      -2.0
     ],
     "bindings": [
       {
@@ -8907,16 +8907,16 @@
       1
     ],
     "shadow": false,
-    "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "text_alignment": "right",
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
-    "anchor_from": "top_right",
-    "anchor_to": "top_right",
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
     "offset": [
       -24.0,
-      10.45
+      -1.55
     ],
     "bindings": [
       {
@@ -8943,16 +8943,16 @@
       1
     ],
     "shadow": false,
-    "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "text_alignment": "right",
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
-    "anchor_from": "top_right",
-    "anchor_to": "top_right",
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
     "offset": [
       -23.55,
-      10.45
+      -1.55
     ],
     "bindings": [
       {
@@ -8980,15 +8980,15 @@
     ],
     "shadow": true,
     "text_alignment": "right",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
-    "anchor_from": "top_right",
-    "anchor_to": "top_right",
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
     "offset": [
-      -106.0,
-      40.0
+      -24.0,
+      -2.0
     ],
     "bindings": [
       {
@@ -9016,15 +9016,15 @@
     ],
     "shadow": false,
     "text_alignment": "right",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
-    "anchor_from": "top_right",
-    "anchor_to": "top_right",
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
     "offset": [
-      -105.55,
-      40.0
+      -23.55,
+      -2.0
     ],
     "bindings": [
       {
@@ -9052,15 +9052,15 @@
     ],
     "shadow": false,
     "text_alignment": "right",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
-    "anchor_from": "top_right",
-    "anchor_to": "top_right",
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
     "offset": [
-      -106.0,
-      40.45
+      -24.0,
+      -1.55
     ],
     "bindings": [
       {
@@ -9088,15 +9088,15 @@
     ],
     "shadow": false,
     "text_alignment": "right",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
-    "anchor_from": "top_right",
-    "anchor_to": "top_right",
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
     "offset": [
-      -105.55,
-      40.45
+      -23.55,
+      -1.55
     ],
     "bindings": [
       {
@@ -9124,15 +9124,15 @@
     ],
     "shadow": true,
     "text_alignment": "right",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
-    "anchor_from": "top_right",
-    "anchor_to": "top_right",
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
     "offset": [
-      -124.0,
-      40.0
+      -24.0,
+      -2.0
     ],
     "bindings": [
       {
@@ -9160,15 +9160,15 @@
     ],
     "shadow": false,
     "text_alignment": "right",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
-    "anchor_from": "top_right",
-    "anchor_to": "top_right",
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
     "offset": [
-      -123.55,
-      40.0
+      -23.55,
+      -2.0
     ],
     "bindings": [
       {
@@ -9196,15 +9196,15 @@
     ],
     "shadow": false,
     "text_alignment": "right",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
-    "anchor_from": "top_right",
-    "anchor_to": "top_right",
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
     "offset": [
-      -124.0,
-      40.45
+      -24.0,
+      -1.55
     ],
     "bindings": [
       {
@@ -9232,15 +9232,15 @@
     ],
     "shadow": false,
     "text_alignment": "right",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
-    "anchor_from": "top_right",
-    "anchor_to": "top_right",
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
     "offset": [
-      -123.55,
-      40.45
+      -23.55,
+      -1.55
     ],
     "bindings": [
       {
@@ -9268,15 +9268,15 @@
     ],
     "shadow": true,
     "text_alignment": "right",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
-    "anchor_from": "top_right",
-    "anchor_to": "top_right",
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
     "offset": [
-      -140.0,
-      40.0
+      -24.0,
+      -2.0
     ],
     "bindings": [
       {
@@ -9304,15 +9304,15 @@
     ],
     "shadow": false,
     "text_alignment": "right",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
-    "anchor_from": "top_right",
-    "anchor_to": "top_right",
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
     "offset": [
-      -139.55,
-      40.0
+      -23.55,
+      -2.0
     ],
     "bindings": [
       {
@@ -9340,15 +9340,15 @@
     ],
     "shadow": false,
     "text_alignment": "right",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
-    "anchor_from": "top_right",
-    "anchor_to": "top_right",
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
     "offset": [
-      -140.0,
-      40.45
+      -24.0,
+      -1.55
     ],
     "bindings": [
       {
@@ -9376,15 +9376,15 @@
     ],
     "shadow": false,
     "text_alignment": "right",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
-    "anchor_from": "top_right",
-    "anchor_to": "top_right",
+    "anchor_from": "bottom_right",
+    "anchor_to": "bottom_right",
     "offset": [
-      -139.55,
-      40.45
+      -23.55,
+      -1.55
     ],
     "bindings": [
       {
@@ -13609,14 +13609,14 @@
     ],
     "shadow": true,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
     "anchor_from": "bottom_left",
     "anchor_to": "bottom_middle",
     "offset": [
-      42.0,
+      51.32,
       -115.0
     ],
     "bindings": [
@@ -13645,14 +13645,14 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
     "anchor_from": "bottom_left",
     "anchor_to": "bottom_middle",
     "offset": [
-      42.45,
+      51.77,
       -115.0
     ],
     "bindings": [
@@ -13681,14 +13681,14 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
     "anchor_from": "bottom_left",
     "anchor_to": "bottom_middle",
     "offset": [
-      42.0,
+      51.32,
       -114.55
     ],
     "bindings": [
@@ -13717,14 +13717,14 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
     "anchor_from": "bottom_left",
     "anchor_to": "bottom_middle",
     "offset": [
-      42.45,
+      51.77,
       -114.55
     ],
     "bindings": [
@@ -13753,14 +13753,14 @@
     ],
     "shadow": true,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
     "anchor_from": "bottom_left",
     "anchor_to": "bottom_middle",
     "offset": [
-      51.0,
+      51.32,
       -133.0
     ],
     "bindings": [
@@ -13789,14 +13789,14 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
     "anchor_from": "bottom_left",
     "anchor_to": "bottom_middle",
     "offset": [
-      51.45,
+      51.77,
       -133.0
     ],
     "bindings": [
@@ -13825,14 +13825,14 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
     "anchor_from": "bottom_left",
     "anchor_to": "bottom_middle",
     "offset": [
-      51.0,
+      51.32,
       -132.55
     ],
     "bindings": [
@@ -13861,14 +13861,14 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
     "anchor_from": "bottom_left",
     "anchor_to": "bottom_middle",
     "offset": [
-      51.45,
+      51.77,
       -132.55
     ],
     "bindings": [
@@ -13897,7 +13897,7 @@
     ],
     "shadow": true,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -13933,7 +13933,7 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -13969,7 +13969,7 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -14005,7 +14005,7 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -18238,7 +18238,7 @@
     ],
     "shadow": true,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -18274,7 +18274,7 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -18310,7 +18310,7 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -18346,7 +18346,7 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -18382,7 +18382,7 @@
     ],
     "shadow": true,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -18418,7 +18418,7 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -18454,7 +18454,7 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -18490,7 +18490,7 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -18526,7 +18526,7 @@
     ],
     "shadow": true,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -18562,7 +18562,7 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -18598,7 +18598,7 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -18634,7 +18634,7 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -19347,7 +19347,7 @@
     ],
     "shadow": true,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -19383,7 +19383,7 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -19419,7 +19419,7 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -19455,7 +19455,7 @@
     ],
     "shadow": false,
     "text_alignment": "center",
-    "font_scale_factor": 0.42,
+    "font_scale_factor": 0.52,
     "line_padding": -1,
     "alpha": 1.0,
     "layer": 46,
@@ -22694,23 +22694,32 @@
       50,
       4
     ],
-    "prevent_touch_input": false,
-    "collection_name": "hotbar_items",
-    "collection_index": 8,
-    "$pressed_button_name": "button.hotbar_select",
+    "focus_enabled": false,
     "default_control": "def",
-    "hover_control": "def",
+    "hover_control": "hvr",
     "pressed_control": "prs",
     "button_mappings": [
       {
         "from_button_id": "button.menu_select",
-        "to_button_id": "button.hotbar_select",
-        "mapping_type": "pressed"
+        "to_button_id": "button.slot_9",
+        "mapping_type": "pressed",
+        "button_up_right_of_first_refusal": true
       }
     ],
     "controls": [
       {
         "def": {
+          "type": "image",
+          "texture": "textures/ui/qol_hud_btn",
+          "size": [
+            22,
+            22
+          ],
+          "layer": 1
+        }
+      },
+      {
+        "hvr": {
           "type": "image",
           "texture": "textures/ui/qol_hud_btn",
           "size": [
@@ -22734,15 +22743,142 @@
     ],
     "bindings": [
       {
-        "binding_type": "collection_details",
-        "binding_collection_name": "hotbar_items"
+        "binding_name": "#hud_title_text_string"
       },
       {
         "binding_name": "#hud_subtitle_text_string"
       },
       {
         "binding_type": "view",
-        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a71') = #hud_subtitle_text_string))",
+        "source_property_name": "((not ((#hud_subtitle_text_string - '\u00a7d\u00a71') = #hud_subtitle_text_string)) and ((#hud_title_text_string - 'qolmapHRh') = #hud_title_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_fullmap_close_btn": {
+    "type": "button",
+    "size": [
+      24,
+      24
+    ],
+    "layer": 58,
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "offset": [
+      114,
+      28
+    ],
+    "focus_enabled": false,
+    "default_control": "def",
+    "hover_control": "hvr",
+    "pressed_control": "prs",
+    "button_mappings": [
+      {
+        "from_button_id": "button.menu_select",
+        "to_button_id": "button.slot_9",
+        "mapping_type": "pressed",
+        "button_up_right_of_first_refusal": true
+      }
+    ],
+    "controls": [
+      {
+        "def": {
+          "type": "image",
+          "texture": "textures/ui/qol_dock_btn",
+          "size": [
+            24,
+            24
+          ],
+          "layer": 1,
+          "controls": [
+            {
+              "close_x": {
+                "type": "label",
+                "text": "\u00d7",
+                "color": [
+                  1,
+                  1,
+                  1
+                ],
+                "shadow": true,
+                "localize": false,
+                "font_scale_factor": 2.0,
+                "layer": 1,
+                "anchor_from": "center",
+                "anchor_to": "center"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "hvr": {
+          "type": "image",
+          "texture": "textures/ui/qol_dock_btn",
+          "size": [
+            24,
+            24
+          ],
+          "layer": 1,
+          "controls": [
+            {
+              "close_x": {
+                "type": "label",
+                "text": "\u00d7",
+                "color": [
+                  1,
+                  0.85,
+                  0.3
+                ],
+                "shadow": true,
+                "localize": false,
+                "font_scale_factor": 2.0,
+                "layer": 1,
+                "anchor_from": "center",
+                "anchor_to": "center"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "prs": {
+          "type": "image",
+          "texture": "textures/ui/qol_tab_active",
+          "size": [
+            24,
+            24
+          ],
+          "layer": 1,
+          "controls": [
+            {
+              "close_x": {
+                "type": "label",
+                "text": "\u00d7",
+                "color": [
+                  1,
+                  0.4,
+                  0.4
+                ],
+                "shadow": true,
+                "localize": false,
+                "font_scale_factor": 2.0,
+                "layer": 1,
+                "anchor_from": "center",
+                "anchor_to": "center"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_title_text_string - 'qolmapHRh') = #hud_title_text_string))",
         "target_property_name": "#visible"
       }
     ]
@@ -23403,6 +23539,9 @@
           },
           {
             "qol_hud_btn@hud.qol_hud_btn": {}
+          },
+          {
+            "qol_fullmap_close_btn@hud.qol_fullmap_close_btn": {}
           },
           {
             "qol_jade_area@hud.qol_jade_area": {}

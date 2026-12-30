@@ -117,6 +117,8 @@ function kindOf(id) {
       // Something that lies on the ground and has a colour of its own on the map (snow, moss, dyed carpet, bushes).
       cover: MAT_RULES.some((r) => r[0].test(short)),
       wet: /coral|sea_pickle/.test(short),
+      turf: short === "moss_block",
+      masonry: /terracotta|sandstone|brick|concrete/.test(short),
     };
     kinds.set(id, k);
   }
@@ -161,6 +163,12 @@ function onGround(rd, x, y, z, ground, up) {
     if (over.k === WATER) return liquid(rd, x, z, y + 2, over, y);
   }
   if (up.k === SOLID && up.cover) return up.leaves ? record(up, y + 1, 1, false) : record(up, y, 1, false);
+  // Every terrace of the Tower of Babel is a moss garden on a terracotta wall: seen from above it would be a green tower on
+  // green grass. Moss laid on masonry shows the masonry; natural moss lies on soil or stone and stays moss.
+  if (ground.turf && y > rd.min) {
+    const under = readKind(rd, x, y - 1, z);
+    if (under.masonry) return record(under, y, 1, false);
+  }
   return record(ground, y, 1, false);
 }
 

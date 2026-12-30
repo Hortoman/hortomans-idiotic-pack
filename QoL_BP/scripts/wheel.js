@@ -10,8 +10,9 @@ const MAX_SLOTS = 6;
 const notNumeric = (t) => (/^\d/.test(t) ? `§f${t}` : t);
 
 export function openRadialWheel(player, { title, center = "", slots = [], onOpen, onClose, onBack, onStay, attempt = 0 }) {
-  const active = slots.slice(0, MAX_SLOTS);
-  if (typeof onBack === "function" && active.length < MAX_SLOTS) {
+  const hasBack = typeof onBack === "function";
+  const active = slots.slice(0, hasBack ? MAX_SLOTS - 1 : MAX_SLOTS);
+  if (hasBack) {
     active.push({ label: "Back", icon: "textures/ui/menu/back", isBack: true });
   }
   const form = new ActionFormData().title(`§q§w§r${notNumeric(String(title ?? "Quick Wheel").slice(0, 22))}`);
@@ -55,10 +56,11 @@ export function openRadialWheel(player, { title, center = "", slots = [], onOpen
 }
 
 // Nested radial wheel stack: any slot may define subWheel(player) => { title, center, slots }.
-// Automatically appends/binds a seamless Back slot without closing menu mode between wheels.
+// Nested wheels keep their last slot for an automatic Back, so a sub-wheel defines 5 slots at most and never its own Back.
 export function openWheelStack(player, rootSpec, { onOpen, onClose } = {}) {
   const showSpec = (specFn, parents) => {
-    const spec = typeof specFn === "function" ? specFn(player) : specFn;
+    let spec;
+    try { spec = typeof specFn === "function" ? specFn(player) : specFn; } catch (e) { warnOnce("wheel-spec", e); }
     if (!spec) { onClose?.(); return; }
     const slots = (spec.slots ?? []).slice(0, MAX_SLOTS).map((s) => {
       if (typeof s.subWheel !== "function") return s;

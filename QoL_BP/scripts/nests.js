@@ -40,6 +40,10 @@ export function siteOf(rx, rz) {
 }
 
 const TRIES = [[0, 0], [9, 3], [-7, 8], [4, -11], [-10, -6], [14, -2], [-3, 15]];
+// the mound, its craters and its trail (buildMound) reach past the columns tested below: never raise half of one
+function footprintLoaded(dim, x, y, z) {
+  try { return [x - 9, x + 9].every((bx) => [z - 15, z, z + 8].every((bz) => !!dim.getBlock({ x: bx, y, z: bz })?.typeId)); } catch { return false; }
+}
 // raise the mound at or near (x, z): a record, "unloaded" (try again later) or null (no good ground here)
 export function raise(dim, x, z) {
   let unloaded = false;
@@ -47,12 +51,14 @@ export function raise(dim, x, z) {
     const cx = x + ox, cz = z + oz;
     let ok = true, y = 0;
     for (let dx = -4; dx <= 4 && ok; dx += 2) for (let dz = -4; dz <= 4 && ok; dz += 2) {
-      let top; try { top = dim.getTopmostBlock({ x: cx + dx, z: cz + dz }); } catch { top = undefined; }
-      if (!top) { unloaded = true; ok = false; }
-      else if (!WILD.test(top.typeId)) ok = false;
-      else if (!dx && !dz) { if (GROUND.test(top.typeId) && top.y + 1 >= MIN_Y) y = top.y + 1; else ok = false; }
+      // BUILD is farther than a phone's simulation distance: a column out there gives a block that throws once it is read.
+      let top, type; try { top = dim.getTopmostBlock({ x: cx + dx, z: cz + dz }); type = top?.typeId; } catch { type = undefined; }
+      if (!type) { unloaded = true; ok = false; }
+      else if (!WILD.test(type)) ok = false;
+      else if (!dx && !dz) { if (GROUND.test(type) && top.y + 1 >= MIN_Y) y = top.y + 1; else ok = false; }
     }
     if (!ok) continue;
+    if (!footprintLoaded(dim, cx, y, cz)) { unloaded = true; continue; }
     const m = buildMound(dim, cx, y, cz);
     if (m) return { s: 1, x: m.x, y: m.y, z: m.z };
   }

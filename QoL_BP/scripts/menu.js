@@ -34,6 +34,7 @@ import { SPAWN_FAMILIES, SPAWN_RATES, getSpawnCfg, saveSpawnCfg, nearbyEcosystem
 // compass visibility toggle, optional gestures/slice, slash commands (/qol:menu, /qol:wheel,
 // /qol:map, /qol:zoo, /qol:diag), fixed dock, personal-only presets & confirmed [World] toggles.
 export const MENU_ITEM = "qol:mod_menu";
+const MENU_SLOT = 8;
 const GOT_MENU_KEY = "qol:got_menu";
 
 const ICON = (name) => `textures/ui/menu/${name}`;
@@ -302,8 +303,8 @@ const F = {
   sonarPing: { k: "sonarPing", t: "toggle", l: "§f§lScanner sweep on release · tap for nearby layers" },
   durabilityWarn: { k: "durabilityWarn", t: "toggle", l: "§f§lLow durability warning" },
   nightVision: { k: "nightVision", t: "toggle", l: "§f§lNight vision§r §7(fullbright)" },
-  gestures: { k: "gestures", t: "toggle", l: "§f§lLook + sneak gestures§r §7(down=Menu, up=Map)", tip: "ON by default. Stand still, look straight down or up, then sneak. Turn off here if it bothers you while building." },
-  hudButton: { k: "hudButton", t: "toggle", l: "§f§lFloating HUD button§r §7(uses Slot 9 springback)", tip: "Tap top-bar icon when Pack Menu is in Slot 9 to open Quick Wheel." },
+  gestures: { k: "gestures", t: "toggle", l: "§f§lLook + sneak gestures§r §7(down=Quick Wheel, up=Map)", tip: "ON by default. Stand still, then sneak: looking straight down opens the Quick Wheel, straight up opens the Map Menu (or closes Fullmap). Turn off here if it bothers you while building." },
+  hudButton: { k: "hudButton", t: "toggle", l: "§f§lFloating HUD button§r §7(uses Slot 9 springback)", tip: "Tap the top-bar icon to open Quick Wheel. Needs Slot 9 empty or holding the Pack Menu." },
   jadeHud: { k: "jadeHud", t: "toggle", l: "§f§lTop-center Jade mob pill§r §7(keeps actionbar clean)", tip: "Moves crosshair mob HP into the top-center translucent pill." },
   petWheel: { k: "petWheel", t: "toggle", l: "§f§lCrouch + tap mount wheel§r §7(6-slot commands)", tip: "Off keeps instant Wait/Follow; Pack Menu/Reins/Whistle always open the wheel." },
   idiotMeter: { k: "idiotMeter", t: "toggle", l: "§f§lIdiot meter" },
@@ -400,6 +401,11 @@ function leaveMenuMode(id) {
   if (activeMenus.delete(id)) setMenuOpen(id, false);
 }
 
+// The Fullmap × taps Slot 9, and the game sends no change event if that slot is already selected.
+function freeMenuSlot(player) {
+  try { if (player.selectedSlotIndex === MENU_SLOT) player.selectedSlotIndex = 0; } catch {}
+}
+
 export function closeGiant(player) {
   const cfg = getCfg(player);
   if (cfg.giantMap || cfg.giantLayer != null) {
@@ -418,6 +424,7 @@ function toggleGiant(player, cfg) {
   cfg.giantMap = true;
   cfg.giantLayer = null;
   saveCfg(player);
+  freeMenuSlot(player);
   try { player.onScreenDisplay.setActionBar("§aFullmap ON §7(tap Fullmap again or take hit to close)"); } catch {}
   return "close";
 }
@@ -444,6 +451,7 @@ function showSideMap(player, back) {
     cfg.giantMap = true;
     cfg.giantLayer = chance > 0.7 ? "surface" : y;
     saveCfg(player);
+    freeMenuSlot(player);
     try { player.onScreenDisplay.setActionBar(cfg.giantLayer === "surface" ? `§fHuge surface map §7(y${y})` : `§fHuge layer scan y${y}`); } catch {}
     leaveMenuMode(player.id);
   }, 0, true);
@@ -492,6 +500,13 @@ function toggleMinimap(player, cfg) {
   try { player.onScreenDisplay.setActionBar(cfg.minimap ? "§aMinimap ON" : "§7Minimap OFF"); } catch {}
 }
 
+function toggleNightVision(player, cfg) {
+  cfg.nightVision = !cfg.nightVision;
+  saveCfg(player);
+  if (!cfg.nightVision) { try { player.removeEffect?.("night_vision"); } catch {} }
+  try { player.onScreenDisplay.setActionBar(cfg.nightVision ? "§aNight vision ON" : "§7Night vision OFF"); } catch {}
+}
+
 function giveMenuItem(player) {
   try {
     const c = player.getComponent("minecraft:inventory")?.container;
@@ -506,6 +521,27 @@ function giveMenuItem(player) {
     }
     return true;
   } catch (e) { warnOnce("give-menu-item", e); return false; }
+}
+
+// Swaps instead of overwriting, so whatever Slot 9 held is never lost; reuses a carried Pack Menu before giving a new one.
+function pinMenuItem(player) {
+  try {
+    const c = player.getComponent("minecraft:inventory")?.container;
+    if (!c) return;
+    const held = c.getItem(MENU_SLOT);
+    if (held?.typeId === MENU_ITEM) { player.sendMessage("§7Pack Menu is already in Slot 9."); return; }
+    let from = -1, empty = -1;
+    for (let i = 0; i < c.size; i++) {
+      const it = c.getItem(i);
+      if (it?.typeId === MENU_ITEM) { from = i; break; }
+      if (!it && empty < 0) empty = i;
+    }
+    if (from < 0 && !held) { giveMenuItem(player); return; }
+    if (from < 0 && empty < 0) { player.sendMessage("§cInventory full: free one slot to pin the Pack Menu."); return; }
+    if (from >= 0) c.swapItems(from, MENU_SLOT, c);
+    else { c.moveItem(MENU_SLOT, empty, c); c.setItem(MENU_SLOT, new ItemStack(MENU_ITEM, 1)); }
+    player.sendMessage(held ? "§aPack Menu pinned to Slot 9. §7Your other item moved to another slot." : "§aPack Menu pinned to Slot 9.");
+  } catch (e) { warnOnce("pin-menu-item", e); }
 }
 
 function toggleWaypoint(player) {
@@ -781,12 +817,12 @@ const SHORTCUTS_PAGE = page(
   ICON("shortcuts"),
   [],
   "§f§lPack Menu item:§r §7Use = Quick Wheel · Sneak + use = Full Menu\n" +
-  "§f§lHUD button:§r §7Shown top-bar ONLY when Pack Menu is in Slot 9 (also closes Fullmap in 1 tap)\n" +
+  "§f§lHUD button:§r §7Top bar, when Slot 9 is empty or holds the Pack Menu = Quick Wheel · with Fullmap open, Slot 9 always closes it\n" +
   "§f§lCompass:§r §7Use = Close Fullmap if open, else show / hide minimap (keeps layout)\n" +
   "§f§lClock:§r §7Vanilla item (no pack shortcut)\n" +
   "§f§lMount Wheel:§r §7Use Pack Menu on a tamed mount (or sneak + Reins/Whistle)\n" +
   "§f§lSlash commands:§r §7/qol:menu · /qol:wheel · /qol:map · /qol:zoo · /qol:diag · /qol:tome\n" +
-  "§f§lGestures:§r §7ON by default · stand still, look down + sneak = Menu, look up + sneak = Map / Close Fullmap\n" +
+  "§f§lGestures:§r §7ON by default · stand still, look down + sneak = Quick Wheel, look up + sneak = Map Menu / close Fullmap\n" +
   "§f§lCrouch Slice:§r §7OFF by default (enable in Map > Scanner & Markers)",
 );
 
@@ -831,12 +867,7 @@ const QOL_HARVEST_PAGE = page(
       hdr("Combat & Info"), F.mobHp, F.autoCrossbow,
       div(), hdr("Automation & Chests"), F.autoTool, F.autoRefill, F.chestSneak,
     ]),
-    action((cfg) => `Night Vision ${badge(cfg.nightVision)}`, (cfg) => (cfg.nightVision ? "Fullbright ON" : "Fullbright OFF"), ICON("night_vision"), (player, cfg) => {
-      cfg.nightVision = !cfg.nightVision;
-      saveCfg(player);
-      if (!cfg.nightVision) { try { player.removeEffect?.("night_vision"); } catch {} }
-      try { player.onScreenDisplay.setActionBar(cfg.nightVision ? "§aNight vision ON" : "§7Night vision OFF"); } catch {}
-    }),
+    action((cfg) => `Night Vision ${badge(cfg.nightVision)}`, (cfg) => (cfg.nightVision ? "Fullbright ON" : "Fullbright OFF"), ICON("night_vision"), toggleNightVision),
     action((cfg) => `Durability Warning ${badge(cfg.durabilityWarn)}`, (cfg) => (cfg.durabilityWarn ? "Alerts on low gear" : "Disabled"), ICON("durability"), (player, cfg) => {
       cfg.durabilityWarn = !cfg.durabilityWarn;
       saveCfg(player);
@@ -850,7 +881,7 @@ const QOL_HARVEST_PAGE = page(
 
 const CONTROLS_FORM = form("Controls & HUD", "HUD button, Jade pill, mount wheel & gestures", ICON("controls"), [
   hdr("HUD & Touch Controls"), F.hudButton, F.jadeHud, F.petWheel, F.gestures,
-  lbl("§7Pack Menu item & /qol:menu / /qol:wheel always work. HUD button shows only when Pack Menu is in Slot 9."),
+  lbl("§7Pack Menu item & /qol:menu / /qol:wheel always work. HUD button shows when Slot 9 is empty or holds the Pack Menu."),
 ]);
 
 function buildSettingsPage() {
@@ -873,10 +904,15 @@ function buildSettingsPage() {
 }
 
 // ---- Pillar 5: Zoo & Worlds
-const zooGo = (title, sub, icon, ...args) => action(title, sub, icon, (player) => {
+function goZoo(player, ...args) {
   try { zooEnter(player, ...args); } catch (e) { warnOnce("zoo-go", e); }
   return "close";
-});
+}
+function leaveZoo(player) {
+  try { zooLeave(player); } catch (e) { warnOnce("zoo-leave", e); }
+  return "close";
+}
+const zooGo = (title, sub, icon, ...args) => action(title, sub, icon, (player) => goZoo(player, ...args));
 
 function buildZooPage() {
   const s = zooStatus();
@@ -884,10 +920,7 @@ function buildZooPage() {
     zooGo("Go to the Zoo (Hub)", "Fast Hub-first load; outer tiles stream", ICON("zoo"), "hall"),
     zooGo("Go to the Grounds", "Test villas, cliffs, pond & track", ICON("zoo_grounds"), "yard"),
     zooGo("Rebuild the Zoo", "Rebuilds Hub first, streams island", ICON("zoo_rebuild"), "hall", true),
-    action("Leave the Zoo", "Return to your previous spot", ICON("waypoint"), (player) => {
-      try { zooLeave(player); } catch (e) { warnOnce("zoo-leave", e); }
-      return "close";
-    }),
+    action("Leave the Zoo", "Return to your previous spot", ICON("waypoint"), leaveZoo),
     action("Diagnostics & Copy JSON", "View summary, copy JSON or send to chat", ICON("diag"), (player, cfg, back) => {
       showZooDiagnostics(player, () => system.runTimeout(back, 1), (p, done) => runZooProbe(p, done));
       return "async";
@@ -1103,12 +1136,7 @@ function buildRoot() {
         open(player, buildZooPage(), [buildRoot()]);
         return "async";
       }),
-      action((cfg) => `Night Vision ${badge(cfg.nightVision)}`, (cfg) => (cfg.nightVision ? "Fullbright ON" : "Fullbright OFF"), ICON("night_vision"), (player, cfg) => {
-        cfg.nightVision = !cfg.nightVision;
-        saveCfg(player);
-        if (!cfg.nightVision) { try { player.removeEffect?.("night_vision"); } catch {} }
-        try { player.onScreenDisplay.setActionBar(cfg.nightVision ? "§aNight vision ON" : "§7Night vision OFF"); } catch {}
-      }),
+      action((cfg) => `Night Vision ${badge(cfg.nightVision)}`, (cfg) => (cfg.nightVision ? "Fullbright ON" : "Fullbright OFF"), ICON("night_vision"), toggleNightVision),
     ],
     (cfg, player) =>
       `§f§lMinimap:§r ${mapStatusText(cfg, player)}  §7·  §f§lZoo:§r ${zooStatusText()}\n` +
@@ -1327,6 +1355,34 @@ export function openQuickWheel(player) {
     };
   };
 
+  const gearWheelSpec = (p) => {
+    const c = getCfg(p);
+    const wp = getWaypoint(p);
+    return {
+      title: "Gear & Tools",
+      center: wp ? `§7Waypoint\n§b${wp.x}, ${wp.y}, ${wp.z}` : "§7Waypoint\n§bNone",
+      slots: [
+        { label: "Sort Inv", icon: ICON("sort_inv"), run: sortQuick },
+        { label: "Dump Chests", icon: ICON("dump_chests"), run: dumpQuick },
+        { label: `Night Vision\n${badge(c.nightVision)}`, icon: ICON("night_vision"), run: (pl) => { toggleNightVision(pl, getCfg(pl)); return "stay"; } },
+        { label: wp ? "Clear Waypoint" : "Set Waypoint", icon: ICON("waypoint"), run: (pl) => { toggleWaypoint(pl); return "stay"; } },
+        { label: "Pin Menu\n§7(Slot 9)", icon: ICON("shortcuts"), run: (pl) => { pinMenuItem(pl); return "stay"; } },
+      ],
+    };
+  };
+
+  const worldsWheelSpec = () => ({
+    title: "Worlds & Tome",
+    center: `§7Zoo\n${zooStatusText()}`,
+    slots: [
+      { label: "Go to Zoo", icon: ICON("zoo"), run: (pl) => goZoo(pl, "hall") },
+      { label: "Zoo Grounds", icon: ICON("zoo_grounds"), run: (pl) => goZoo(pl, "yard") },
+      { label: "Leave Zoo", icon: ICON("waypoint"), run: leaveZoo },
+      { label: "Creaturepedia", icon: "textures/ui/tome/look_therizinosaurus_canon", run: (pl) => { openTomeMenu(pl); return "async"; } },
+      { label: "Babel Menu", icon: ICON("babel"), run: (pl) => { open(pl, BABEL_PAGE, [buildCheatsPage(), buildWorldsPage()]); return "async"; } },
+    ],
+  });
+
   const rootWheelSpec = (p) => {
     const cfg = getCfg(p);
     const loc = p.location ?? { x: 0, y: 64, z: 0 };
@@ -1335,11 +1391,11 @@ export function openQuickWheel(player) {
       title: "Quick Wheel",
       center: `§7${Math.floor(loc.x)}, ${Math.floor(loc.y)}, ${Math.floor(loc.z)}\n§b${liveMode}`,
       slots: [
-        { label: cfg.giantMap ? "Close Map" : "Fullmap", icon: ICON("map"), run: (pl) => toggleGiant(pl, getCfg(pl)) },
+        { label: cfg.giantMap || cfg.giantLayer != null ? "Close Map" : "Fullmap", icon: ICON("map"), run: (pl) => toggleGiant(pl, getCfg(pl)) },
         { label: "Map Modes", icon: ICON("view_surface"), subWheel: mapWheelSpec },
-        { label: "Sort Inv", icon: ICON("sort_inv"), run: sortQuick },
-        { label: "Zoo", icon: ICON("zoo"), run: (pl) => { openZooMenu(pl); return "async"; } },
-        { label: "Chests", icon: ICON("dump_chests"), run: dumpQuick },
+        { label: "Gear & Tools", icon: ICON("tools"), subWheel: gearWheelSpec },
+        { label: "Worlds & Tome", icon: ICON("zoo"), subWheel: worldsWheelSpec },
+        { label: "Diagnostics", icon: ICON("diag"), run: (pl) => { openDiagMenu(pl); return "async"; } },
         { label: "Full Menu", icon: ICON("options"), run: (pl) => { openMenu(pl); return "async"; } },
       ],
     };
@@ -1351,28 +1407,32 @@ export function openQuickWheel(player) {
   });
 }
 
-// Floating top-bar HUD button bridge: Slot 9 carrying qol:mod_menu springs back & opens Quick Wheel.
+// Floating top-bar HUD button and Fullmap × bridge: both tap Slot 9, which springs back to the slot held before.
+// Fullmap open: any Slot 9 selection closes it. Closed: only the Pack Menu item or an empty Slot 9 opens the wheel.
 const lastHudBtn = new Map();
 const lastCompassClose = new Map();
 export function handleHotbarSlotSelect(ev) {
   try {
     const player = ev?.player;
-    if (!player || ev.newSlotSelected !== 8) return false;
-    if (ev.itemStack?.typeId !== MENU_ITEM) return false;
-    if (getCfg(player).hudButton === false) return false;
-    const prev = ev.previousSlotSelected;
-    if (Number.isInteger(prev) && prev >= 0 && prev <= 7) {
-      try { player.selectedSlotIndex = prev; } catch {}
-    }
-    const now = system.currentTick ?? 0;
-    if (now - (lastHudBtn.get(player.id) ?? -20) < 10) return false;
-    lastHudBtn.set(player.id, now);
+    if (!player || ev.newSlotSelected !== MENU_SLOT) return false;
     const cfg = getCfg(player);
-    if (cfg.giantMap || cfg.giantLayer != null) {
+    const giantOpen = cfg.giantMap || cfg.giantLayer != null;
+    if (!giantOpen) {
+      if (cfg.hudButton === false) return false;
+      if (ev.itemStack && ev.itemStack.typeId !== MENU_ITEM) return false;
+    }
+    const prev = ev.previousSlotSelected;
+    try { player.selectedSlotIndex = Number.isInteger(prev) && prev >= 0 && prev < MENU_SLOT ? prev : 0; } catch {}
+    const now = system.currentTick ?? 0;
+    const debounced = now - (lastHudBtn.get(player.id) ?? -20) < 10;
+    if (giantOpen) {
+      lastHudBtn.set(player.id, now);
       closeGiant(player);
       try { player.onScreenDisplay.setActionBar("§7Fullmap OFF"); } catch {}
       return true;
     }
+    if (debounced) return false;
+    lastHudBtn.set(player.id, now);
     openQuickWheel(player);
     return true;
   } catch (e) {

@@ -30,7 +30,10 @@ PIC_W, PIC_H = 176, 132
 GRID_DX = 0.19
 HUGE_DX = 0.25
 BAR_O = 0.45
-BAR_SCALE = 0.42
+BAR_SCALE = 0.52
+BAR_HALF_W = round(91 * BAR_SCALE, 2)  # half of the 20-cell Idiot Meter, whose cells are 9.1 font px each
+# TR and map-off readout: right of the hotbar, under the touch buttons. Its six rows end about 2px short of them.
+BAR_BOTTOM_RIGHT = (-24, -2)
 
 # Android safe corner anchors & offsets (1600x718 @ 2.80x: TR clears Hunger y=25, Night Vision x=1545 & Jump y=242)
 CORNERS = {
@@ -56,7 +59,7 @@ SIZES = {
 #   compass: §c§[0-9a-f]  (16-frame animated pixel-art pocket compass beside minimap)
 #   shape:   §e§[0-2]     (0=circ, 1=hex, 2=sq backdrop & N/S hug)
 #   bezel:   §b§[0-8]     (shape*3 + frameStyle; omitted when style 3 = Borderless; Huge uses 0..2)
-#   hudBtn:  §d§1         (floating top-bar Slot-9 springback quick-wheel button)
+#   hudBtn:  §d§1         (floating top-bar Slot-9 quick-wheel button; hidden on the Huge Map)
 ARROW_CODES = "0123456789abcdef"
 SHAPES = ((0, "circ"), (1, "hex"), (2, "sq"))
 FRAME_STYLES = ((0, "white"), (1, "brass"), (2, "cyan"))
@@ -329,23 +332,16 @@ def build_bar_panel(code: str, anchor: str, ox: int, oy: int, sz_code: str):
     is_top = "top" in anchor
     is_left = "left" in anchor
     align = "center"
-    if sz_code == "0":
-        af = anchor
-        at = anchor
-        bx, by = ox, oy
-    elif code == "TR":
-        # Anchor directly below the 22x22 animated compass, left of TR minimap (clears Jump/Sprint/Attack/NV/Hunger)
-        size_px = SIZES[sz_code][0]
-        af = "top_right"
-        at = "top_right"
-        bx = ox - size_px - 6
-        by = oy + 30
+    if code == "TR":
+        af = at = "bottom_right"
+        bx, by = BAR_BOTTOM_RIGHT
         align = "right"
     else:
         size_px = SIZES[sz_code][0]
         af = anchor
         at = "top_middle" if is_top else "bottom_middle"
-        bx = ox + size_px / 2 if is_left else ox - size_px / 2
+        # A small left map is narrower than the meter: keep the meter's left edge on screen
+        bx = max(ox + size_px / 2, ox + BAR_HALF_W) if is_left else ox - size_px / 2
         by = oy + size_px + 3 if is_top else oy - size_px - 3
 
     shifts = [("", 0.0, 0.0), ("_x", BAR_O, 0.0), ("_y", 0.0, BAR_O), ("_xy", BAR_O, BAR_O)]
@@ -381,6 +377,60 @@ def build_bar_panel(code: str, anchor: str, ox: int, oy: int, sz_code: str):
             }
         })
     return items
+
+
+def slot9_button(size, offset):
+    """Touch button that selects hotbar slot 9; menu.js reacts to that selection.
+
+    button.slot_9 is the 1-based id vanilla's hud_screen maps the 9 key to. Unlike button.hotbar_select it
+    needs no hotbar_items collection, so it can be used outside hotbar_grid.
+    """
+    return {
+        "type": "button",
+        "size": size,
+        "layer": 58,
+        "anchor_from": "top_middle",
+        "anchor_to": "top_middle",
+        "offset": offset,
+        "focus_enabled": False,
+        "default_control": "def",
+        "hover_control": "hvr",
+        "pressed_control": "prs",
+        "button_mappings": [
+            {
+                "from_button_id": "button.menu_select",
+                "to_button_id": "button.slot_9",
+                "mapping_type": "pressed",
+                "button_up_right_of_first_refusal": True,
+            }
+        ],
+    }
+
+
+def close_state(state: str, texture: str, color):
+    return {
+        state: {
+            "type": "image",
+            "texture": f"textures/ui/{texture}",
+            "size": [24, 24],
+            "layer": 1,
+            "controls": [
+                {
+                    "close_x": {
+                        "type": "label",
+                        "text": "\u00d7",
+                        "color": color,
+                        "shadow": True,
+                        "localize": False,
+                        "font_scale_factor": 2.0,
+                        "layer": 1,
+                        "anchor_from": "center",
+                        "anchor_to": "center",
+                    }
+                }
+            ],
+        }
+    }
 
 
 def build():
@@ -508,55 +558,47 @@ def build():
         }
         ctrl.append({f"{name}@hud.{name}": {}})
 
-    # Floating top-bar clickable Pack Hub / Quick Wheel button (Slot-9 hotbar springback bridge)
+    # Floating top-bar Pack Hub / Quick Wheel button. The Huge Map has its own close button.
+    hud_btn_marker = "\u00a7d\u00a71"
     d["qol_hud_btn"] = {
-        "type": "button",
-        "size": [22, 22],
-        "layer": 58,
-        "anchor_from": "top_middle",
-        "anchor_to": "top_middle",
-        "offset": [50, 4],
-        "prevent_touch_input": False,
-        "collection_name": "hotbar_items",
-        "collection_index": 8,
-        "$pressed_button_name": "button.hotbar_select",
-        "default_control": "def",
-        "hover_control": "def",
-        "pressed_control": "prs",
-        "button_mappings": [
-            {
-                "from_button_id": "button.menu_select",
-                "to_button_id": "button.hotbar_select",
-                "mapping_type": "pressed",
-            }
-        ],
+        **slot9_button([22, 22], [50, 4]),
         "controls": [
             {
-                "def": {
+                state: {
                     "type": "image",
-                    "texture": "textures/ui/qol_hud_btn",
+                    "texture": f"textures/ui/{texture}",
                     "size": [22, 22],
                     "layer": 1,
                 }
-            },
-            {
-                "prs": {
-                    "type": "image",
-                    "texture": "textures/ui/qol_hud_btn_pressed",
-                    "size": [22, 22],
-                    "layer": 1,
-                }
-            },
+            }
+            for state, texture in (("def", "qol_hud_btn"), ("hvr", "qol_hud_btn"), ("prs", "qol_hud_btn_pressed"))
         ],
         "bindings": [
+            {"binding_name": "#hud_title_text_string"},
+            {"binding_name": "#hud_subtitle_text_string"},
             {
-                "binding_type": "collection_details",
-                "binding_collection_name": "hotbar_items",
+                "binding_type": "view",
+                "source_property_name": (
+                    f"((not ((#hud_subtitle_text_string - '{hud_btn_marker}') = #hud_subtitle_text_string))"
+                    " and ((#hud_title_text_string - 'qolmapHRh') = #hud_title_text_string))"
+                ),
+                "target_property_name": "#visible",
             },
-            *contains_binding("#hud_subtitle_text_string", "\u00a7d\u00a71"),
         ],
     }
     ctrl.append({"qol_hud_btn@hud.qol_hud_btn": {}})
+
+    # Huge Map close button: x 102..126 from the center, over the frame's top-right corner and outside the map cells
+    d["qol_fullmap_close_btn"] = {
+        **slot9_button([24, 24], [114, 28]),
+        "controls": [
+            close_state("def", "qol_dock_btn", [1, 1, 1]),
+            close_state("hvr", "qol_dock_btn", [1, 0.85, 0.3]),
+            close_state("prs", "qol_tab_active", [1, 0.4, 0.4]),
+        ],
+        "bindings": contains_binding("#hud_title_text_string", "qolmapHRh"),
+    }
+    ctrl.append({"qol_fullmap_close_btn@hud.qol_fullmap_close_btn": {}})
 
     # Jade-style top-center entity inspector pill. The engine hands actionbar text over only as the $actionbar_text
     # variable of controls spawned by hud_actionbar_text_factory (there is no #actionbar_text binding), so a second

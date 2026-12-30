@@ -398,7 +398,7 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 * **Every page:** the tabs above, four fixed buttons below (sort, chests, full map, wheel or back) built as stack-panel columns for phones. Green border: on. Amber: changes the world for everybody. Red: careful. The main switches for wild animals and for events ask first; the density of animals does not.
 * **Presets** change only your own settings, never the animals of the world.
 * **Spawn Mobs:** the animals by picture, four in a row (all 65 zoo portraits covered).
-* **Quick wheel:** floating translucent panel with a `×` button (`28×28`): full map, map modes (including 1-tap `Zoom`), sort, zoo, chests, whole menu. With the Pack Menu in the ninth slot, a 3-bar button at the top opens it too (and closes Fullmap in 1 tap), returning to your previous slot.
+* **Quick wheel:** floating translucent panel with a `×` button (`28×28`): `Fullmap`/`Close Map`, `Map Modes` (`Auto`, `2.5D Map`, `Rei 2D`, `Cave Scan`, `Zoom: Nx`), `Gear & Tools` (`Sort Inv`, `Dump Chests`, `Night Vision`, `Waypoint`, `Pin Menu` in Slot 9), `Worlds & Tome` (`Go to Zoo`, `Zoo Grounds`, `Leave Zoo`, `Creaturepedia`, `Babel Menu`), `Diagnostics`, and `Full Menu`. With the Pack Menu in Slot 9 **or** Slot 9 empty, a 3-bar button at the top opens it too (returning to your previous slot). Fullmap also has its own top-right `×` close button (`24×24`), closing regardless of what sits in Slot 9.
 * **Wheel for your mounts:** tap a tamed one with the Pack Menu in hand, or crouch and tap with the reins or a whistle: stay or follow, come here, its ability when it has one, pin, guide.
 * **Plate at the top:** name and health of what you look at, on its own actionbar factory host. It hides while an event banner or Fullmap is up.
 * **Diagnostics (`/qol:diag`):** built for Android screenshots and recordings — scannable QR codes (Pack 1/2, 2/2 and Zoo), an opt-in 2-line Live HUD strip, 1-tap Record Bug Clip, and high-contrast 2-page Screenshot Cards (PC text copy is last).
@@ -407,12 +407,12 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 ### Minimap (2.64.0, untested in game)
 * **Surface, two engines, swapped with one tap:** 2.5D Diorama (heights, shadows, waterfalls; at zoom 1x and 2x) and Rei 2D (from straight above). At 3x, 4x and in the Nether it is always Rei 2D.
 * **Scanner:** caves around you, ores, hazards, a metal detector; crouch for a cut seen from the side (off since 2.66.0, in Scanner & Markers). Auto mode ignores the narrow quartz cross-ribs over the zoo hub.
-* Round, hexagonal or square; white, brass, cyan or no border; compass; zoom 1x to 4x; open-center crosshair reticle (`§a§g`). The full-screen map shows 81 x 61 blocks at 1x, clears the top menu button, and closes in 1 action (top menu button, Fullmap dock button, Compass, look up + sneak, or taking damage).
+* Round, hexagonal or square; white, brass, cyan or no border; compass; zoom 1x to 4x; open-center crosshair reticle (`§a§g`). The full-screen map shows 81 x 61 blocks at 1x, clears the top menu button, and closes in 1 action (top-right `×` button, Fullmap dock button, Compass, look up + sneak, or taking damage).
 
 ### Quality of life
 | Feature | What it does |
 |---|---|
-| Settings / map menu (on since 2.68.0) | stand still, look straight down (or up) and press sneak |
+| Quick Wheel / map menu (on since 2.68.0) | stand still, press sneak while looking straight down (Quick Wheel) or straight up (Map page / close Fullmap) |
 | Auto tool | picks the best tool or weapon, then switches back |
 | Tree capitator | fells natural trees, one durability per log, max 128 blocks (16-256), replants |
 | Vein miner | takes the whole ore vein (20 blocks), with XP |

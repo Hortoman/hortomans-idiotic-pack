@@ -132,9 +132,11 @@ ok(effArrow > effDial && effDial > effCompass && effCompass > effBezel && effBez
   `additive layers ordered: arrow(${effArrow}) > dial(${effDial}) > compass(${effCompass}) > bezel(${effBezel}) > grid(${effGrid})`);
 ok(nLab.color[0] === 1.0 && nLab.color[1] < 0.4 && nLab.color[2] < 0.4, "Rei-style compass N is red");
 ok(hud.qol_bar_tr_c && hud.qol_bar_tr_c.shadow === true && hud.qol_bar_tr_c.text_alignment === "right" &&
-  hud.qol_bar_tr_c.offset[0] < -90 && hud.qol_bar_tr_c.offset[1] === 40 &&
+  hud.qol_bar_tr_c.anchor_from === "bottom_right" && hud.qol_bar_tr_c.anchor_to === "bottom_right" &&
+  hud.qol_bar_tr_c.offset[0] === -24 && hud.qol_bar_tr_c.offset[1] === -2 &&
+  hud.qol_bar_tr_c.font_scale_factor === 0.52 &&
   hud.qol_bar_tr_c_x && hud.qol_bar_tr_c_y && hud.qol_bar_tr_c_xy,
-  "TR 4-copy bar sits below animated compass left of minimap with shadow=true on primary copy");
+  "TR 4-copy bar sits at bottom-right [-24,-2] with BAR_SCALE=0.52 and shadow=true on primary copy");
 ok(["circ", "hex", "sq", "huge"].every((sh) => ["white", "brass", "cyan"].every((st) => existsSync(`${RP}/textures/ui/qol_map_frame_${sh}_${st}.png`))),
   "all 12 shape x style frame textures exist");
 ok([...Array(16).keys()].every((i) => existsSync(`${RP}/textures/ui/qol_map_arrow_${String(i).padStart(2, "0")}.png`)), "all 16 directional arrow textures exist");
@@ -935,11 +937,21 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
      rawAssets.every((n) => existsSync(`${RP}/textures/ui/${n}.png`)),
     "UI Lab: all 10 chrome PNGs and 7 nine-slice JSONs exist");
 
-  // HUD floating Slot-9 button + Jade pill + actionbar guard
+  // HUD floating Slot-9 button + Fullmap close X button + Jade pill + actionbar guard
   const hb = hud.qol_hud_btn;
-  ok(hb?.type === "button" && hb.collection_name === "hotbar_items" && hb.collection_index === 8 &&
-     hb.$pressed_button_name === "button.hotbar_select" && JSON.stringify(hb.bindings).includes("§d§1"),
-    "UI Lab: qol_hud_btn binds hotbar_items[8] button.hotbar_select & §d§1");
+  const hbMap = hb?.button_mappings?.find?.((m) => m.to_button_id === "button.slot_9");
+  const fc = hud.qol_fullmap_close_btn;
+  const fcMap = fc?.button_mappings?.find?.((m) => m.to_button_id === "button.slot_9");
+  ok(hb?.type === "button" && hb.focus_enabled === false &&
+     !hb.collection_name && hb.collection_index === undefined &&
+     hbMap?.from_button_id === "button.menu_select" && hbMap.mapping_type === "pressed" &&
+     hbMap.button_up_right_of_first_refusal === true &&
+     JSON.stringify(hb.bindings).includes("§d§1") && JSON.stringify(hb.bindings).includes("qolmapHRh") &&
+     fc?.type === "button" && fc.layer === 58 &&
+     JSON.stringify(fc.size) === "[24,24]" && JSON.stringify(fc.offset) === "[114,28]" &&
+     !fc.collection_name && fcMap?.from_button_id === "button.menu_select" &&
+     JSON.stringify(fc.bindings).includes("qolmapHRh"),
+    "UI Lab: qol_hud_btn & qol_fullmap_close_btn map button.menu_select -> button.slot_9 cleanly");
   ok(!hud.qol_jade_pill &&
      hud["qol_jade_pill@hud.hud_actionbar_text"]?.visible?.includes("§q§j§r") &&
      JSON.stringify(hud.qol_jade_area?.bindings).includes("qolmapHRh") &&
@@ -1250,8 +1262,8 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   slot9Item = null;
   HUD.hudTick(s9P, ++system.currentTick, [s9P]);
   const removedHasBtn = s9Sent.at(-1)?.s.includes("§d§1");
-  ok(!emptyHasBtn && !dirtHasBtn && menuHasBtn && !removedHasBtn,
-    `UI Lab v2.2: §d§1 emitted only when Slot 9 holds qol:mod_menu (${emptyHasBtn},${dirtHasBtn},${menuHasBtn},${removedHasBtn})`);
+  ok(emptyHasBtn && !dirtHasBtn && menuHasBtn && removedHasBtn,
+    `UI Lab v2.2: §d§1 emitted when Slot 9 holds qol:mod_menu or is empty (${emptyHasBtn},${dirtHasBtn},${menuHasBtn},${removedHasBtn})`);
 
   // 3. Event banner clears active Jade pill with §q§r & suppresses it; losing target sends §q§r once; gesturesV2 migration
   const bnActions = [];
@@ -1540,6 +1552,162 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   const hudNoCircular = !/from\s+["']\.\/pack_diag\.js["']/.test(readFileSync(`${BP}/scripts/hud.js`, "utf8"));
   ok(slot9Closed && compClosed && compDebounced && compAfterDelay && gestClosed && overlayLayersOk && hudNoCircular,
     `Round 3: Fullmap close (${slot9Closed},${compClosed},${compDebounced},${compAfterDelay},${gestClosed}), overlays layer=0 (${overlayLayersOk}) & acyclic hud.js (${hudNoCircular})`);
+}
+
+// ---------------------------------------------------------------- Round 4 regressions (Android v2.68.0 QR + Video 4)
+{
+  const { world } = await import("@minecraft/server");
+  const G = await import("./scripts/gestures.js");
+  const SP = await import("./scripts/spawns.js");
+  const NS = await import("./scripts/nests.js");
+  const TR = await import("./scripts/trail.js");
+  const U = await import("./scripts/util.js");
+
+  // 1. Quick Wheel 6-slot hub, Slot-9 empty/other/Fullmap-off behavior, Fullmap moves off Slot 9 & look-down gesture
+  const r4w = new World();
+  r4w.id = "minecraft:overworld";
+  r4w.base = (x, y) => (y < 64 ? "minecraft:stone" : y === 64 ? "minecraft:grass_block" : "minecraft:air");
+  const r4P = mkPlayer("r4_wheel", r4w, 0, 0);
+  Object.assign(CFG.getCfg(r4P), { minimap: true, giantMap: false, hudButton: true, gestures: true });
+  r4P.selectedSlotIndex = 2;
+  system.currentTick += 20;
+  globalThis.__shown = [];
+  globalThis.__answers = [
+    (form) => ({ canceled: false, selection: 2 }), // Gear & Tools
+    () => ({ canceled: true }),
+  ];
+  const emptyOpened = MENU.handleHotbarSlotSelect({ player: r4P, newSlotSelected: 8, previousSlotSelected: 2, itemStack: undefined });
+  for (let i = 0; i < 4; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const rootForm = globalThis.__shown[0];
+  const gearForm = globalThis.__shown[1];
+  const emptyOk = emptyOpened === true && r4P.selectedSlotIndex === 2 &&
+    rootForm?.title?.startsWith("§q§w§r") && rootForm?.buttons?.length === 6 &&
+    rootForm.buttons.some((b) => b.includes("Gear & Tools")) &&
+    rootForm.buttons.some((b) => b.includes("Worlds & Tome")) &&
+    rootForm.buttons.some((b) => b.includes("Diagnostics")) &&
+    gearForm?.buttons?.length === 6 && gearForm.buttons[5].includes("Back");
+
+  globalThis.__shown = [];
+  globalThis.__answers = [
+    (form) => ({ canceled: false, selection: 3 }), // Worlds & Tome
+    () => ({ canceled: true }),
+  ];
+  system.currentTick += 20;
+  r4P.isSneaking = false;
+  r4P.isOnGround = true;
+  r4P.getVelocity = () => ({ x: 0, y: 0, z: 0 });
+  r4P.getRotation = () => ({ x: 85, y: 0 });
+  G.gestureTick(r4P, ++system.currentTick);
+  r4P.isSneaking = true;
+  G.gestureTick(r4P, ++system.currentTick);
+  for (let i = 0; i < 4; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const gestRoot = globalThis.__shown[0];
+  const worldsForm = globalThis.__shown[1];
+  const gestWheelOk = gestRoot?.title?.startsWith("§q§w§r") && gestRoot?.buttons?.length === 6 &&
+    worldsForm?.buttons?.length === 6 && worldsForm.buttons[5].includes("Back");
+
+  globalThis.__shown = [];
+  r4P.selectedSlotIndex = 3;
+  system.currentTick += 20;
+  const swordIgnored = MENU.handleHotbarSlotSelect({ player: r4P, newSlotSelected: 8, previousSlotSelected: 3, itemStack: { typeId: "minecraft:diamond_sword" } }) === false &&
+    globalThis.__shown.length === 0;
+
+  // Fullmap closes even with hudButton=false and a non-menu item in Slot 9
+  Object.assign(CFG.getCfg(r4P), { giantMap: true, hudButton: false });
+  r4P.selectedSlotIndex = 4;
+  system.currentTick += 20;
+  const closedAny = MENU.handleHotbarSlotSelect({ player: r4P, newSlotSelected: 8, previousSlotSelected: 4, itemStack: { typeId: "minecraft:diamond_sword" } }) === true &&
+    CFG.getCfg(r4P).giantMap === false && r4P.selectedSlotIndex === 4;
+
+  // Opening Fullmap while Slot 9 is selected bumps selectedSlotIndex off Slot 9
+  Object.assign(CFG.getCfg(r4P), { giantMap: false, hudButton: true });
+  r4P.selectedSlotIndex = 8;
+  globalThis.__answers = [(form) => ({ canceled: false, selection: 0 })];
+  MENU.openQuickWheel(r4P);
+  for (let i = 0; i < 4; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
+  const bumpedOff9 = CFG.getCfg(r4P).giantMap === true && r4P.selectedSlotIndex === 0;
+  ok(emptyOk && gestWheelOk && swordIgnored && closedAny && bumpedOff9,
+    `Round 4: Quick Wheel hubs, empty Slot-9, ignore sword, unconditional Fullmap close, bump off Slot 9 & look-down (${emptyOk},${gestWheelOk},${swordIgnored},${closedAny},${bumpedOff9})`);
+
+  // 2. Tower of Babel moss-on-masonry shows masonry while natural moss-on-dirt stays moss
+  M.mapClearCache();
+  const bWorld = new World();
+  bWorld.id = "test:babel_moss";
+  bWorld.heightRange = { min: -64, max: 320 };
+  bWorld.base = (x, y) => {
+    if (y < 69) return "minecraft:stone";
+    if (y === 69) return x === 0 ? "minecraft:orange_terracotta" : "minecraft:dirt";
+    if (y === 70) return (x === 0 || x === 2) ? "minecraft:moss_block" : "minecraft:air";
+    return "minecraft:air";
+  };
+  bWorld.getTopmostBlock = (p) => (p.x === 0 || p.x === 2)
+    ? { typeId: "minecraft:moss_block", y: 70 }
+    : { typeId: "minecraft:dirt", y: 69 };
+  const bGrid = settle(bWorld, () => M.terrainGrid(bWorld, 71, 5, 1, 1, 0, 1));
+  const cTerracotta = bGrid[0][1][1].charCodeAt(0);
+  const cMoss = bGrid[0][3][1].charCodeAt(0);
+  const babelMossOk = cTerracotta >= MA.MAT_BASE.orange_terracotta && cTerracotta < MA.MAT_BASE.orange_terracotta + 4 &&
+    cMoss >= MA.MAT_BASE.moss && cMoss < MA.MAT_BASE.moss + 4;
+  ok(babelMossOk,
+    `Round 4: moss on terracotta shows masonry & moss on dirt stays moss (terra=${cTerracotta.toString(16)}, moss=${cMoss.toString(16)})`);
+
+  // 3. paintRelief northern arc crescent (0 SONAR.unknown inside circle) & 1x single-block rise sunlit shade 0
+  const slopeSamples = Array.from({ length: 37 }, (_, r) =>
+    Array.from({ length: 37 }, (_, c) =>
+      M.insideShape(c - 18, r - 18, 18, 18, "circle")
+        ? { mat: "grass", y: 50 + r, water: false }
+        : null
+    )
+  );
+  const unkCount = (zoom) => {
+    const res = MR.paintRelief(slopeSamples, zoom, true);
+    let n = 0;
+    for (let r = 0; r < 37; r++) for (let c = 0; c < 37; c++) {
+      if (M.insideShape(c - 18, r - 18, 18, 18, "circle") && res.grid[r][c][1] === MA.SONAR.unknown) n++;
+    }
+    return n;
+  };
+  const unk1 = unkCount(1), unk2 = unkCount(2);
+  const stepSamples = Array.from({ length: 5 }, () =>
+    Array.from({ length: 5 }, () => ({ mat: "grass", y: 64, water: false }))
+  );
+  stepSamples[1][2] = { mat: "grass", y: 65, water: false };
+  stepSamples[2][2] = { mat: "grass", y: 65, water: false };
+  const step1x = MR.paintRelief(stepSamples, 1, true);
+  const stepLit = step1x.grid[2][2][1] === MA.tileFor("grass", 0);
+  ok(unk1 === 0 && unk2 === 0 && stepLit,
+    `Round 4: paintRelief northern arc has 0 unknown cells (z1=${unk1}, z2=${unk2}) & 1-block rise is sunlit at 1x (${stepLit})`);
+
+  // 4. Three live Android warning guards: spawns-ev, nests, trail-particle
+  SP.initSpawns();
+  globalThis.__fire("after", "entitySpawn", {
+    entity: { typeId: "qol:test_mob", isValid: false, get dimension() { throw new Error("invalid entity"); } },
+    cause: "Spawned",
+  });
+  const noSpawnWarn = !U.getRecentWarnings().some(([t]) => t === "spawns-ev");
+  const badDim = {
+    getTopmostBlock: () => ({ get typeId() { throw new Error("unloaded"); }, y: 65 }),
+    getBlock: () => undefined,
+  };
+  const nestRes = NS.raise(badDim, 0, 0);
+  const trailWorld = new World();
+  trailWorld.id = "test:trail_unloaded";
+  trailWorld.heightRange = { min: -64, max: 320 };
+  trailWorld.isChunkLoaded = () => false;
+  const tp = mkPlayer("r4_trail", trailWorld, 0.5, 0.5);
+  tp.location = { x: 0.5, y: 65, z: 0.5 };
+  let puffs = 0;
+  tp.spawnParticle = () => { puffs++; };
+  tp.getComponent = () => undefined;
+  U.setDeath(tp, { x: 50, y: 400, z: 0, dim: trailWorld.id, at: world.getAbsoluteTime() });
+  CFG.getCfg(tp).deathTrail = true;
+  TR.trailForget(tp.id);
+  TR.trailTick(tp, 1);
+  for (let i = 0; i < 6; i++) system.__flush();
+  TR.trailTick(tp, 5);
+  const noTrailWarn = puffs === 0 && !U.getRecentWarnings().some(([t]) => t === "trail-particle");
+  ok(noSpawnWarn && nestRes === "unloaded" && noTrailWarn,
+    `Round 4: warning guards clean (spawns=${noSpawnWarn}, nests=${nestRes}, trailPuffs=${puffs}, noTrailWarn=${noTrailWarn})`);
 }
 
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");
