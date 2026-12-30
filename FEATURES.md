@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.90.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.90.1. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -452,7 +452,7 @@ The boss of the Tower of Babel. He hangs from his post on the summit from the st
 - **Wake him:** four altars with an item frame. One each of Dark Pact, kippah, Mecca block and Communion, in any order. Lightning burns each gift into its fire; the fourth closes the pentagram.
 - **Four bodies,** each with its own name and health bar: the Starved (600), the Flayed (520), the Held (520), Humbaba (800). Killing blows, transformations and the end each have their lightning, which hurts nobody.
 - **He chooses his moves** by distance and by what you do, in strings of one to five blows. **Strike when** he misses, thinks, staggers or is out of breath. Only what touches you hurts, and every arm, leg and the head can be struck and broken.
-- **Watch for:** the grab (with little health left it takes your head), a handful of his own dung (Slowness III for 2 s, Poison for 3), the chain with the sword on it. Shooting from far or staying behind him works for a while.
+- **Watch for:** the grab (with little health left it takes your head), a handful of his own dung (Slowness III for 2 s, Poison for 3), the chain with the sword on it. Shooting from far, clinging to his back or leaning on his belly works for a while, then he answers: he aims further ahead, kicks, grabs.
 - **You die or leave:** he goes back on his post, and what you gave stays given.
 - **He leaves** the Broken Hilt and the Eye of Humbaba, in the flash of the last bolt.
 - **The songs** are not in this download (Raining Blood, Blood and Thunder, Repulsive, Through Silver in Blood): they play only with the separate music pack turned on.

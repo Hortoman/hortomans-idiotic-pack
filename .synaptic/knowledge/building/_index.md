@@ -22,10 +22,11 @@ tags: [building]
 - [coats and skin](coats-and-skin.md): fur, feathers, scales, lips and folds: which kind, rules, weight
 - **[components](components.md): the library of ready parts with their cost and class, and the recipe for a new family from nothing**
 - [eyes](mob-eyes.md) · [mouths and teeth](mob-mouths.md) · [bodies and what they cost](mob-bodies.md) · [motion](mob-motion.md): how each part is drawn and moved, with [ready pieces](../../../tools/remodel/pieces/README.md)
+- **[order of paint](paint-order.md): ten steps from base to glow, for mobs and bosses alike, and coats that change in play. Start here for any texture**
 - [mob-grime.md](mob-grime.md): dirt, blood and gore that do not look clean: how Half-Life got it, the recipe, the traps
 - [boss checks](boss-checks.md): what of all this may serve an imagined boss, to pick from
-- **[Boss pipeline](boss-pipeline.md): from first idea to release, station by station, with the shared kit, lab and packer. Start here for any boss**
-- [Boss fights](boss-fights.md): attack windows, random but fair moves, true hit boxes, phases, weight. For any boss
+- **[Boss pipeline](boss-pipeline.md): from first idea to release, station by station, with the shared kit, lab, report card and starter, and what it trades with the mob recipe. Start here for any boss**
+- [Combat system](boss-fights.md): FromSoftware's principles and the switch for each in our kit: windows, choice, strings, breath, places, phases. For any boss, and for a mob with several attacks
 - [inverse kinematics and cut faces](../../../tools/ik/README.md): limbs that find their target, hands that close on things, walks whose feet do not slide, round bodies, and the files for the game
 - [dances for any body](../../../tools/dance/README.md): tell it the hands and the feet of a mob and it dances; also the way to put one move on many bodies
 - [creature page](creature-page.md): an illustrated page for one animal, front and back

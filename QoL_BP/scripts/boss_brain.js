@@ -1,5 +1,5 @@
 // What any boss needs to choose its moves. Pure: no game calls, so it can be tried a million times in a test. The why: .synaptic/knowledge/building/boss-fights.md
-// A move: { at: [from, to] blocks, w weight, cd ticks, behind: only for somebody at his back, far: an answer to one who stays away, heavy: long recovery, cost: breath, when(see, mem) }
+// A move: { at: [from, to] blocks, w weight, cd ticks, behind: only for somebody at his back, far: an answer to one who stays away, heavy: long recovery, cost: breath, close: reaches who stands against his belly, when(see, mem) }
 
 /** 1 inside the band, fading to 0 within `soft` blocks outside it */
 export const band = (d, [a, b], soft = 1.6) => d < a ? Math.max(0, 1 - (a - d) / soft) : d > b ? Math.max(0, 1 - (d - b) / soft) : 1;
@@ -10,7 +10,8 @@ export function weights(moves, see, mem, now) {
     if (m.behind ? !see.behind : see.behind && !m.any) continue;
     if (m.when && !m.when(see, mem)) continue;
     let w = m.w * band(see.d, m.far && see.away ? [m.at[0], m.at[1] + (m.stretch ?? 9)] : m.at, m.soft);          // who stays away is leapt after, even if one leap is not enough
-    if (now < (mem.ready?.[name] ?? 0)) w *= m.far && see.away ? 0.3 : 0.05;
+    if (m.close && see.under) w = m.w * 5;                                          // who has been leaning on his belly for a while: the few blows that reach there
+    if (now < (mem.ready?.[name] ?? 0)) w *= m.close && see.under ? 0.5 : m.far && see.away ? 0.3 : 0.05;
     const last = mem.last ?? [];
     if (last[0] === name && last[1] === name && last[2] === name) { if (!m.behind) continue; w *= 0.5; }          // for his back he has only one or two: those may come again
     if (last[0] === name) w *= 0.15; else if (last[1] === name) w *= 0.5;
