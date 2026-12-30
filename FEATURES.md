@@ -301,6 +301,13 @@ A **radio block** (6 planks, redstone, tantalum) plays for everyone within 24 bl
 
 ### Mars (2.11.0, works in the owner's test, 2026-12-27; needs Minecraft 26.50 or newer)
 ![Mars, the whole map](images/mars_map.png)
+
+![Mars below the ground: caves, lava tubes, hell](images/mars_under.png)
+
+![the land round the landing](images/mars_landing.png)
+
+*Drawn from the code of the pack: 155 alien towns and the one at the landing, every red forest, cave and lava tube.*
+
 One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data. It wraps east to west; ice walls north and south. Orange sky. Land is built as you go (5 chunks each way); what you dig stays dug.
 * Deepest ground about y 6; Olympus Mons tops out about y 310, about 210 blocks above its plain; Valles Marineris about 130 deep at the landing.
 * Polar ice, dark volcanoes, layered canyon walls, dark basalt regions, pale dust basins.
