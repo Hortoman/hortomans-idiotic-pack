@@ -2,6 +2,16 @@
 import json, os, subprocess
 BP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "QoL_BP")
 
+def lands(R, step):
+    """What the script itself makes of the lands round the island, every `step` blocks up to R: Mars (height, top block), the Nether's cut and scree."""
+    probe = os.path.join(BP, "tests", "zz_zoo_lands.mjs")
+    open(probe, "w").write('const G = await import("./scripts/marsgeo.js"), T = await import("./scripts/zoo_terrain.js"), I = await import("./scripts/zoo_island.js"); const R = %d, S = %d, mars = [], nether = [];'
+      'for (let z = -R; z < 0; z += S) for (let x = 0; x < R; x += S) { const h = I.marsAt(x, z), s = Math.max(Math.abs(I.marsAt(x + 1, z) - h), Math.abs(I.marsAt(x, z + 1) - h)), mx = (((I.MARS_AT.x + x) %% G.W) + G.W) %% G.W + 0.5, g = G.ground(mx, I.MARS_AT.z + z + 0.5, s); mars.push([h, g.surf || G.strata(g.rock, mx, h - I.MARS_DY, I.MARS_AT.z + z + 0.5)]); }'
+      'for (let z = 0; z < R; z += S) for (let x = -R; x < 0; x += S) { const a = T.apron(x, z); nether.push([Math.max(T.netherTop(x, z), a ? a.h : -99), a && a.h >= T.netherTop(x, z) ? (a.way ? 2 : 1) : 0]); } console.log("@@" + JSON.stringify({ mars, nether }));\n' % (R, step))
+    try: out = subprocess.run(["sh", "tests/run_tests.sh", "zz_zoo_lands.mjs"], cwd=BP, capture_output=True, text=True, check=True).stdout
+    finally: os.remove(probe)
+    return json.loads(next(l for l in out.splitlines() if l.startswith("@@"))[2:])
+
 def dump():
     probe = os.path.join(BP, "tests", "zz_zoo_dump.mjs")
     open(probe, "w").write('const Z = await import("./scripts/zoo.js"), L = await import("./scripts/zoo_land.js"), I = await import("./scripts/zoo_island.js"); const p = Z.plan(); console.log("@@" + JSON.stringify({ p, ops: Z.design(p), land: L.land(p), plots: I.PLOTS, gates: I.GATES }));\n')

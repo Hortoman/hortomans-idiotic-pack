@@ -378,7 +378,7 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 ![the island: from the air, the lake, the mountain, the tunnel](images/zoo_island.png)
 
-![the whole zoo from above, one plan per floor, drawn from the build plan, not an in-game screenshot](images/zoo_map.png)
+![the whole zoo dimension: its four lands, a cut from west to east, the island, both museum floors, basement, sewer and safari; drawn from the build plan, not an in-game screenshot](images/zoo_map.png)
 
 **The museum (2.69.0, untested).** A Victorian hall of stone, iron and glass with **two floors**. Four wings leave the hub: **east** kings and claws, **north** the sea, **south** crawlers, **west** giants and small wings. Large animals live downstairs in tall rooms; upstairs are walkways with bridges, open down the middle so you can look down, mostly for the small ones. At the hub two staircases go up to a gallery, under a hanging skeleton and a stained-glass skylight. Each exhibit has one glass front, its animal's biome and every size of it, side by side with its family; nothing in there hurts anybody. Since 2.82.0 a distance is painted on every back wall, the halls have patterned floors and plants, and beds and hedges run along the walls outside. **Its animals appear only when you come near and leave when you go**, to spare the phone. Under each **sign**, a **button** gives you a tame one at the museum's centre (the last one leaves; what cannot be tamed comes harmless). The wings grow longer as animals are added. **Basement** (stairs east of the hub): aliens, astronauts, idiot, rock troll, lurkers. Waterways end on the island, and the Nether ground beyond it has a brick rim against its lava.
 

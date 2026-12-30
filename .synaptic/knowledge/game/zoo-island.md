@@ -43,4 +43,4 @@ New for it: a river in the north-west (`RIVER`), from a spring near the edge to 
 - The land is made one tile at a time (`country`), about 50,000 fills in all, at most some 4,000 a tile. `design()` in `zoo.js` gives everything at once: tests and pictures only.
 - Past `CORE` a rebuild clears to the sky, because the endless lands may already stand there in an older world.
 
-Look: `python3 tools/zoo_island_view.py OUTDIR` (pictures), `python3 tools/zoo_map.py` (map). Unknown until he plays: how long building takes on his phone.
+Look: `python3 tools/zoo_island_view.py OUTDIR` (pictures), `python3 tools/zoo_map.py` (the one map, `images/zoo_map.png`, redrawn 2026-12-30: whole dimension, cut, every floor, sewer, safari; gold numbers are dioramas. The Overworld and End on it are only sketched, they are copies of his world). Unknown until he plays: how long building takes on his phone.
