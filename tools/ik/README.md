@@ -6,6 +6,8 @@ Say where a hand or a foot must be; the limb finds its way. The game cannot do t
 |---|---|
 | `ik.py` | `Skeleton`, `Pose` (`limb` two bones, `chain` three or more, `aim`, `blend` for a neck), `Hand` with `curl` and `grip` (closes until it touches), `Gait` (feet command, so they do not slide), `Steps` (the same, but each footfall is written down: for skips and changes of rhythm), `Strands` (what hangs) |
 | `mesh.py` | `Body.loft`: closed limbs of flat faces that share corners and really taper, after Alfaromega's `facet`. Shadow baked in, buried faces left out, `last` for a coat of dirt over everything and `few` for a small palette ([why](../../.synaptic/knowledge/building/mob-grime.md)), a camera with ground and shadow |
+| `brush.py` | paints that have **height**: old bone, slick hide, muscle, gold, teeth, torn skin, tentacle. Lit when baked, wet where they are wet ([order of paint](../../.synaptic/knowledge/building/paint-order.md)) |
+| `clay.py` | sculpting a head in the round and photographing it onto few faces ([clay heads](../../.synaptic/knowledge/building/clay-heads.md)) |
 | `bedrock.py` | `write`: geometry, texture, animations. `check`: reads the files back and measures how far each corner is from the drawing |
 
 ## A mob in five steps

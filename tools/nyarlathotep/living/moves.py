@@ -7,13 +7,15 @@ def key(ks, n):
     """[(picture, value)] -> a value for each picture, never overshooting"""
     f = np.array([k[0] for k in ks], float); v = np.array([k[1] for k in ks], float); return Pc(f, v, axis=0)(np.clip(np.arange(n), f[0], f[-1])) if len(ks) > 1 else np.repeat(v, n, 0)
 ease = lambda x: x * x * x * (10 - 15 * x + 6 * x * x)
-def act(M, n, travel=None, steps=(), loop=False, late=None, **tr):
+def act(M, n, travel=None, steps=(), loop=False, late=None, wake=False, **tr):
     """tracks of the arguments of king(); steps: (foot, from, to, (x, z) where it lands in the world, lift, yaw). A planted foot stays where it is however he moves over it"""
     st = stand(M); K = {}
     if late:                                                                                     # the same move, held longer at its top: everything after picture late[0] comes late[1] pictures later
         f_ = lambda k: k + late[1] * (k >= late[0]); n += late[1]; tr = {k: [(f_(a), b) for a, b in v] for k, v in tr.items()}; travel = [(f_(a), b) for a, b in travel] if travel else None; steps = [(q, f_(a), f_(b), *z) for q, a, b, *z in steps]
     for k, v in tr.items():
-        s = st.get(k, 0.0); v = list(v); v = ([(0, s)] if v[0][0] > 0 else []) + v; v = v + ([(n - 1, s)] if v[-1][0] < n - 1 and not loop else []); K[k] = key(v, n)
+        s = st.get(k, 0.0); v = list(v)
+        if wake and M.phase == 2 and k in ("a0", "a1", "a2", "a3", "a4"): v = [(0, s)] + [x for x in v[1:-1]] + [(n - 1, s)]          # there the arms are awake before and after
+        v = ([(0, s)] if v[0][0] > 0 else []) + v; v = v + ([(n - 1, s)] if v[-1][0] < n - 1 and not loop else []); K[k] = key(v, n)
     T = key(travel, n) if travel else np.zeros(n); out = []; L = {q: [(-1, -1, (FOOT[q][0], FOOT[q][2]), 0, 0)] for q in "RL"}; [L[q].append((a, b, xz, up, yaw)) for q, a, b, xz, up, yaw in steps]
     for i in range(n):
         feet = {}
@@ -105,7 +107,7 @@ def leap(M, n=104):
 def lash(M, n=84):
     """somebody is behind him. He does not turn round: what hangs there wakes up"""
     w = lambda c, x0, y0, x1, y1, k: [(0, (x0, 14, 40, 0)), (14 + k, (x0, y0, 46, .9)), (24 + k, (x0 * 1.1, y0 + 14, 40, 1)), (31 + k, ((x0 + x1) / 2, (y0 + y1) / 2 + 2, 78, 1)), (37 + k, (x1, y1, 62, 1)), (50 + k, (x1, y1 - 6, 50, .9)), (72, (x1 * .6, 12, 44, 0))]
-    P, T = act(M, n, [(0, 0), (n - 1, 0)], [], a0=w(0, -44, 40, 10, 18, 0), a1=w(1, -34, 54, 24, 26, 2), a2=[(0, (0, 14, 46, 0)), (18, (0, 74, 40, .9)), (28, (0, 88, 34, 1)), (36, (0, 14, 82, 1)), (50, (0, 5, 78, 1)), (72, (0, 10, 50, 0))], a3=w(3, 34, 54, -24, 26, 6), a4=w(4, 44, 40, -10, 18, 8), hips=[(20, (0, -8, 3)), (34, (0, -5, -4)), (52, (0, -5, -2))], bow=[(20, (16, 14, 14)), (34, (24, 20, 16)), (54, (17, 15, 14))], face=[(8, (4, -8, 0)), (18, (0, 118, 6)), (46, (0, 112, 6)), (62, (6, 20, 0))], armL=[(18, (32, 48, -10)), (48, (32, 48, -8))], jaw=[(18, 26), (30, 10), (36, 30), (50, 8)], cage=[(16, 0), (30, 16), (50, 0)])
+    P, T = act(M, n, wake=True, travel=[(0, 0), (n - 1, 0)], steps=[], a0=w(0, -44, 40, 10, 18, 0), a1=w(1, -34, 54, 24, 26, 2), a2=[(0, (0, 14, 46, 0)), (18, (0, 74, 40, .9)), (28, (0, 88, 34, 1)), (36, (0, 14, 82, 1)), (50, (0, 5, 78, 1)), (72, (0, 10, 50, 0))], a3=w(3, 34, 54, -24, 26, 6), a4=w(4, 44, 40, -10, 18, 8), hips=[(20, (0, -8, 3)), (34, (0, -5, -4)), (52, (0, -5, -2))], bow=[(20, (16, 14, 14)), (34, (24, 20, 16)), (54, (17, 15, 14))], face=[(8, (4, -8, 0)), (18, (0, 118, 6)), (46, (0, 112, 6)), (62, (6, 20, 0))], armL=[(18, (32, 48, -10)), (48, (32, 48, -8))], jaw=[(18, 26), (30, 10), (36, 30), (50, 8)], cage=[(16, 0), (30, 16), (50, 0)])
     return P, dict(loop=False, travel=T, tell=(6, 26), hits=[(29, 46, "arms")], behind=True, open=(52, 72))
 def embrace(M, n=94):
     """for whoever leans on his belly: the ribs open, the arms come round, and it is not he who bites"""
@@ -115,7 +117,7 @@ def embrace(M, n=94):
 def roar(M, n=104):
     """once, when half of him is gone: the arms on his back rise and stand round the empty place like the rays of the sun he has lost"""
     fan = lambda x, y, z: [(0, (x * .6, 12, 34, 0)), (16, (x * .8, 40, 38, .8)), (34, (x, y, z, 1)), (72, (x * 1.04, y + 2, z - 2, 1)), (92, (x * .7, 30, 36, .3)), (n - 1, (x * .6, 14, 36, 0))]
-    P, T = act(M, n, [(0, 0), (n - 1, 0)], [("L", 8, 18, (14, 5), 4, 0)], a0=fan(-50, 78, 18), a1=fan(-32, 116, 14), a2=fan(0, 134, 10), a3=fan(32, 116, 14), a4=fan(50, 78, 18), hips=[(18, (0, -10, 1)), (36, (0, 0, 2)), (76, (0, 0, 2))], bow=[(18, (20, 20, 16)), (36, (-7, -9, -8)), (74, (-6, -8, -7))], tilt=[(20, 0), (76, 0)], neck=[(36, (-40, 0, 0)), (76, (-40, 0, 0))], armL=[(18, (24, 36, -26)), (36, (42, 88, -8)), (76, (42, 89, -8))], poleL=[(36, (1, -.4, .2)), (76, (1, -.4, .2))], rod=[(18, (.1, .9, -.4)), (36, (.35, 1, .1)), (76, (.35, 1, .1))], face=[(18, (20, 0, 0)), (38, (-26, -6, 0)), (72, (-26, -10, 0))], jaw=[(24, 4), (38, 46), (70, 46), (80, 6)], armR=[(18, (-20, 28, -18)), (36, (-44, 78, -10)), (76, (-45, 80, -10))], poleR=[(36, (-.4, -1, .3)), (76, (-.4, -1, .3))], curlR=[(36, -26), (76, -26)], cage=[(20, 0), (38, 52), (72, 52), (84, 2)], maw=[(24, 0), (40, 1), (70, 1), (84, 0)])
+    P, T = act(M, n, wake=True, travel=[(0, 0), (n - 1, 0)], steps=[("L", 8, 18, (14, 5), 4, 0)], a0=fan(-50, 78, 18), a1=fan(-32, 116, 14), a2=fan(0, 134, 10), a3=fan(32, 116, 14), a4=fan(50, 78, 18), hips=[(18, (0, -10, 1)), (36, (0, 0, 2)), (76, (0, 0, 2))], bow=[(18, (20, 20, 16)), (36, (-7, -9, -8)), (74, (-6, -8, -7))], tilt=[(20, 0), (76, 0)], neck=[(36, (-40, 0, 0)), (76, (-40, 0, 0))], armL=[(18, (24, 36, -26)), (36, (42, 88, -8)), (76, (42, 89, -8))], poleL=[(36, (1, -.4, .2)), (76, (1, -.4, .2))], rod=[(18, (.1, .9, -.4)), (36, (.35, 1, .1)), (76, (.35, 1, .1))], face=[(18, (20, 0, 0)), (38, (-26, -6, 0)), (72, (-26, -10, 0))], jaw=[(24, 4), (38, 46), (70, 46), (80, 6)], armR=[(18, (-20, 28, -18)), (36, (-44, 78, -10)), (76, (-45, 80, -10))], poleR=[(36, (-.4, -1, .3)), (76, (-.4, -1, .3))], curlR=[(36, -26), (76, -26)], cage=[(20, 0), (38, 52), (72, 52), (84, 2)], maw=[(24, 0), (40, 1), (70, 1), (84, 0)])
     return P, dict(loop=False, travel=T, tell=(0, 30), hits=[(38, 70, "voice")], open=(0, 0))
 def stagger(M, n=56):
     """something in him gave way. The body takes it; the skull is offended"""

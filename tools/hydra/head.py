@@ -83,7 +83,7 @@ FAT_ = [(86, 56, 40), (142, 106, 76), (186, 154, 114), (212, 188, 148), (230, 21
 def skin(P, v, sore, dirt):
     """pale, thin, blind-cave skin: blood shines through where it is thin, veins lie at two depths, capillaries break near the wounds"""
     big = fb(P, 9, 3); mid = fb(P, 2.6, 9); pore = vn(P, .42, 21); cell = vn(warpP(P, 1.2, .8, 5), .9, 23)
-    wr = np.abs(fb(warpP(P * (1, .55, 1.5), 3, 2, 31), 2.2, 33, 3) - .5); crease = sm(wr, .045, 0)
+    wr = np.abs(fb(warpP(P * (1, .55, 1.5), 3, 2, 31), 2.2, 33, 3) - .5); crease = sm(wr, .045, 0) * v.get('crease', 1)
     neck = sm(P[..., 2], -2, 9); fold = np.mod(P[..., 2] * .27 + .10 * P[..., 1] * np.sin(P[..., 2]*.2) * .4 + 1.5 * fb(P, 8, 41, 2), 1); fd = np.exp(-(np.minimum(fold, 1-fold) / .09)**2) * neck
     h = .55 * (mid - .5) + .10 * (pore - .5) + .16 * (cell - .5) - .22 * crease - .5 * fd + .25 * np.sin(np.pi * fold) * neck + .9 * np.sin(1.1 * P[..., 1] + 2.2 * fb(P * (1, 1, .3), 6, 43, 2) * 3) * neck * .5
     c = ramp(SKIN_, .70 + .42 * (big - .5) + .24 * (mid - .5) + .05 * (pore - .5) - .16 * crease - .16 * fd)
@@ -313,7 +313,7 @@ class Head:
             s.rope((c + np.array(((0, .1, -.3), (.15, -.9, .2), (.05, -2.2, .5)))) * M, [.3, .28, .18], "cord", "up", sd, 4); s.rope((c + np.array(((-.1, -.55, 0), (.1, 0, 0), (.1, .55, 0)))) * M, [.3, .72, .3], "cord", "up", sd, 5)
     def ear(s, sd):
         """a horse's ear laid back, cropped or torn: a hollow leaf of two rows of faces"""
-        kind = s.v["ears"]; M = np.array((sd, 1, 1.)); root = np.array((6.2, 23.4, -3.0)); ln, back, out = {1: (10.5, .85, .30), 2: (7.0, 1.25, .25), 3: (6.5, .9, 1.1)}[kind]
+        kind = s.v["ears"]; M = np.array((sd, 1, 1.)); root = np.array((6.0, 22.2, -3.2)); ln, back, out = {1: (10.5, .85, .30), 2: (9.6, 1.05, .28), 3: (6.5, .9, 1.1)}[kind]
         if kind == 1 and sd < 0: ln = 6.0
         ax = np.array((out, 1, back)); ax /= np.linalg.norm(ax); sdv = np.cross(ax, (0, 0, 1.)); sdv = np.array((.75, -.2, -.62)); sdv -= ax * (sdv @ ax); sdv /= np.linalg.norm(sdv); nn = np.cross(ax, sdv); nn *= np.sign(-nn[2]); W = np.array([1.7, 2.7, 2.9, 2.3, 1.3 if ln > 8 else 2.0]); g = np.zeros((5, 5, 3))
         for i in range(5):

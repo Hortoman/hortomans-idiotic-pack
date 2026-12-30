@@ -36,6 +36,15 @@ From the megafauna's designer, for the next test (2026-12-28). Nothing is built 
 - [ ] T4.18 The [redwood valley](../../../tools/redwood/README.md): A* he opens it in a new world and then decides · B into the pack at once · C not now
 - [ ] T4.19 [Five new forms](../../../tools/megafauna/README.md#new-forms-a-proposal), drawn, for the Thylacoleo, the Megatherium and the Palorchestes: A* yes, each one when its animal is built, first the shaggy coat with cords · B he picks, by name · C none
 
+Also from the megafauna's designer, on [Hortoark](../../knowledge/game/hortoark.md) (2026-12-30). T4.20 takes the place of T4.14 if both are still open:
+
+- [ ] T4.20 [Five ranks](../../knowledge/building/species-ranks.md) for species: legendary, epic, unique, normal, background: A* use them in place of the five classes · B keep the classes of T4.14 · C neither
+- [ ] T4.21 The alpha, the strongest one of its species, a miniboss if the species is epic: A* yes, and it is also how a "perfect" one looks · B yes, apart from the tiers · C no alphas
+- [ ] T4.22 "Epic" means two things, a rank and the third tier: A* the tier gets another word, he picks it · B the rank gets another word
+- [ ] T4.23 Solifuge, whip spider, whip scorpion and mantis: A* a theme of their own, caves and dungeons · B they stay with the animals that lived. And the scorpion becomes *Pulmonoscorpius*, one that lived: yes* or no
+- [ ] T4.24 Pelican and frigatebird: A* keep their chest · B companions without a chest, as the designer would like
+- [ ] T4.25 Bosses that can be tamed one day: A* none for now · B he says which
+
 Not to be asked:
 
 - [ ] T4.7 A Christian has no way to stop being one. He said he will decide it: wait
@@ -43,6 +52,7 @@ Not to be asked:
 
 ## Log
 
+- L7 [2026-12-30] T4.20 to T4.25 added from outside this repo, with the design of Hortoark. Waiting for the next test.
 - L6 [2026-12-28] T4.19 added from outside this repo, with the [films](../../../tools/megafauna/films.md) and the new forms. Waiting for the next test.
 - L5 [2026-12-28] T4.14 to T4.18 added from outside this repo, with the megafauna's models and the redwood valley. Waiting for the next test.
 - L4 [2026-12-27] T4.2: he named the picture in the form. It is not in the repository (removed with the others in 2.21.0), so I asked him to attach it in chat. Add it when it arrives; do not dig it out of history.

@@ -1,6 +1,6 @@
 # The pale hydra, the fight
 
-**The plan and the state of this boss.** **Row:** T50 · **Status:** head C, the grin, in its third round, with a light version of 350 to 470 faces (2026-12-30); not exported, not in the pack; waits for his word. Next: S neck and body. How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
+**The plan and the state of this boss.** **Row:** T50 · **Status:** head C, the grin, in its fifth round, with a light version of 454 faces for all phases together (2026-12-30); not exported, not in the pack. **Body: he picked C, the starved; then asked for less lizard: third round, the unborn; "looks pretty good"; fourth round, one skin, new mouths, ready to be parted, drawn (2026-12-30); waits for his word.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
 
 ## His words (2026-12-30), tidied
 
@@ -55,7 +55,96 @@
 
 "Only info for now", he says: nothing of the fight is built.
 
-**My reading, to confirm:** the tongue lives in both halves of phase 1 and hangs limp once the neck has parted. He said "from phase 2 on" before this order existed.
+**The tongue** (his answer, 2026-12-30): goes limp when the **neck** splits; the four-way mouth still has two living tongues.
+
+## The changes of phase, drawn as stills (2026-12-31)
+
+- **His answers:** teeth **A, the grinders**. The twins turn on each other because **you bait them**: each bite that hits the other instead of you makes them angrier, so good dodging ends it sooner. **They eat each other**: "a double accidental head in the woodchipper, or an ouroboros disaster", both sink into muck. The transformations: "show them so I can decide".
+- `python3 tools/hydra/changes.py` draws two moments of each: head [stitches snap](../../../tools/hydra/pictures/change_1.jpg), [one mouth, four ways](../../../tools/hydra/pictures/change_2.jpg); neck [parts under you](../../../tools/hydra/pictures/change_3.jpg), [throws you off](../../../tools/hydra/pictures/change_4.jpg); chest [parts under you](../../../tools/hydra/pictures/change_5.jpg), [breathes in](../../../tools/hydra/pictures/change_6.jpg); parting [both fall](../../../tools/hydra/pictures/change_7.jpg), [one stands](../../../tools/hydra/pictures/change_8.jpg); [the end](../../../tools/hydra/pictures/change_9.jpg).
+- All nine are the same model in other poses: no phase needs a body of its own. Side by side and head to tail, each neck reaches the other's back.
+- **Waits for his word.** Then: bones, export, and the changes as game animations.
+
+## The twins: three designs of the last phase (2026-12-31)
+
+- **Body round four: accepted** ("Yes but"). His words, tidied: the twins look at the player with their eye as in phase 1; the head's tilt a bit less, it is on the right side now but too far over. **They want to grab the player with their jaws lying sideways, like mandibles, and drop him into their open back.** Vertebra and rib teeth nearer in size; neck and body teeth more intricate. Three designs, only the fully split version shown, as all phases are one body in different stages.
+- **Standing:** teeth to the sky, as drawn.
+- **How this phase is fought, his answer:** they are so chaotic that there is **no hope of hitting the head; you only survive long enough for them to turn on each other.** (It replaces my three proposals. Whether one is left, and how it dies, is still to ask.)
+- He could not see the draft of the transformations behind the card; sent again as text, **still waits for his word**.
+- `python3 tools/hydra/twins.py` draws, for A, B and C: [the twins](../../../tools/hydra/pictures/twins_A_1.jpg), [back and neck A](../../../tools/hydra/pictures/twins_A_2.jpg), [B](../../../tools/hydra/pictures/twins_B_2.jpg), [C](../../../tools/hydra/pictures/twins_C_2.jpg), [the drop](../../../tools/hydra/pictures/twins_A_3.jpg).
+- **A, grinders:** a horse's teeth, chipped slantwise, a crooked small one behind; 2,483 faces. **B, barbed bone:** the vertebra itself grown out, a wing each side, thorns inwards; 2,611 faces, some 110 must go. **C, forked fangs:** one root, two prongs of unlike length, skin hanging between them; 2,474 faces.
+- **Sizes:** spine teeth of the chest 12 to 14, ribs 13 to 15 (they were 6 to 10 and 12 to 18). Neck teeth stay shorter: they may not be longer than the thin other half they fit into.
+- **How it stands:** the neck arches sideways like a swan's, so nothing is twisted, the eye faces the player and the jaws open left and right. `aim` turns the last bones to the player by itself.
+
+## One skin, two lives: body round four (2026-12-30)
+
+- **His words, tidied:** pretty good, but future-proof it. After it is completely split there is **one more phase: each half goes sideways and moves on its two legs, like the runner of Darwin 4 that has only a front and a back leg**. Keep the overall shape. Blend head and body, texture and idea, without altering either much. The right side had broken vertebral teeth and ribs, too short here, too long there. Polish the neck and chest mouths. Cord, grease and tail stub may stay; **heart and guts in the chest: not chosen, gone.**
+- `python3 tools/hydra/hydra.py` draws [waiting](../../../tools/hydra/pictures/hydra_1.jpg), [one skin](../../../tools/hydra/pictures/hydra_3.jpg), [open](../../../tools/hydra/pictures/hydra_5.jpg), [the mouths](../../../tools/hydra/pictures/hydra_6.jpg), [the inner side](../../../tools/hydra/pictures/hydra_7.jpg), [on two legs](../../../tools/hydra/pictures/hydra_8.jpg).
+- **The broken side, why:** halves were opened face by face, so a tooth could be torn between two places. Now every tooth hangs on one place of the spine and follows one rule of length (`reach`); `check()` counts 14 spine teeth and 6 ribs **on each side**, none broken, none longer than the other half is thick.
+- **The cut** is one painting from nape to tail (`Section`), and the chest is a closed hollow with a lip: each half is whole by itself.
+- **Neck painted straight, bent afterwards** (`straight`): painted in its S it showed streaks.
+- **Limbs** find their own joints for any foot (`Leg`): on two legs they are stretched 40 to 50 %, so there is room for long strides.
+- **My reading of "sideways", to be confirmed:** rolled a quarter turn, outer arm and leg underneath, cut and teeth to the sky, neck up.
+- **Weight:** 1,560 faces whole, 2,181 open, of 2,500. Paint: .8 million dots whole, **1.7 open, too much for one sheet of 1024**; to shrink at export. Nothing is a game file yet.
+
+### The transformations, first draft (mine, for him to change)
+
+Only as game animations, never as film. Order as in his fight above.
+
+1. **Shut to four-way mouth.** Stitches of the snout snap one by one from the nose back, the eyes drift apart, the shut grin opens along the wrong line. Two tongues.
+2. **The neck parts,** you on its back. Staples fly from the nape down towards you; both halves peel away; vertebra teeth unlock left, right, left; tongues fall limp. It throws you off.
+3. **The chest parts,** you on it again. Laces tear, stakes lean outwards, ribs open like a jaw; it breathes in once, and the hollow becomes a mouth.
+4. **The parting.** The hips tear last. Both halves fall over, outwards, and lie still; one twitches, puts a hand down, gets up on two legs. Then the other.
+
+## The Unborn: body round three (2026-12-30)
+
+- **His words, tidied:** less lizard, more malformed foetus. The head tilted so that it **crosses over to the other side of the neck**; it was receding to the same side.
+- **The warning before the strike, his order:** first the teeth chatter, then the neck squeezes tighter. Then it strikes.
+- `python3 tools/hydra/unborn.py` draws `tools/hydra/pictures/unborn_1.jpg` to `unborn_8.jpg`: [waiting](../../../tools/hydra/pictures/unborn_1.jpg), [warning](../../../tools/hydra/pictures/unborn_5.jpg), [the climb](../../../tools/hydra/pictures/unborn_7.jpg), [open](../../../tools/hydra/pictures/unborn_8.jpg).
+- **What said lizard:** long tail, elbows above the back, claws, cracks like scales. Gone. **What says foetus:** head 16 % bigger, spine as beads, ribs and organs seen through thin skin, limbs drawn up, paddles with grown-together digits, white grease, a torn cord. It goes on elbows and knees; the left leg is dragged.
+- **Mine, not his:** the cord, the grease, the tail as a curled stub.
+- **Weight:** 1,813 faces whole, 2,450 open: at the limit of 2,500. Before anything is added something must go (staples and stakes, 550, are the first place).
+- **Pictures for him:** single ones of 1200 x 560 to 860. Tall sheets glitched on his phone.
+
+## The Starved, misborn: body round two (2026-12-30)
+
+- **His words, tidied:** iterate on the third; limbs deformed in development, ankles that point backwards and such. In the test: long limbs with every joint wrong, **but not so gangly**; backwards ankles, fused or missing fingers, an extra withered limb. It lurches and drags. **The neck is curved so that the asymmetry of the face makes it almost hug the neck, teeth pointing down, that one eye looking straight at the player, until the neck lunges forward. That position is not kept when the face splits.** The climb goes **over the neck, while it is staggered and lies completely on the ground**; flatten it a bit.
+- `python3 tools/hydra/misborn.py` draws [the look](../../../tools/hydra/pictures/misborn_look.jpg) and [the poses](../../../tools/hydra/pictures/misborn_poses.jpg). `pose` bends the finished body along new rows (x, z, y, roll) with the same paint; the head hangs with a roll of 93 degrees, one side to the player.
+- Back 3.9 blocks high standing, 4.2 wide; lying, the neck rises from about 1.6 blocks to a back of 2.2.
+- Hands: right two fused claws (each fused digit keeps both nails), left stumps; feet: right seven digits, left fused. Withered limb under the left of the chest.
+- **Weight:** 1,738 faces whole, 2,375 open, head included. Budget 2,500.
+- **Test format:** he wants questions as a real multiple-choice card, not letters in the text.
+- **Not done:** `faults`, bones, walk, textures cut to size.
+
+## Neck and body, round one (2026-12-30)
+
+`python3 tools/hydra/body.py` draws [A the crocodile](../../../tools/hydra/pictures/body_A.jpg), [B the bloated](../../../tools/hydra/pictures/body_B.jpg), [C the starved](../../../tools/hydra/pictures/body_C.jpg): side, from above, three quarters, and the chest open. One recipe, three sets of numbers (`B`): a line from nape to tail with width, height, depth and flatness, four legs, how much rib, fold and rot.
+
+| | A | B | C |
+|---|---|---|---|
+| back above the floor, blocks | 3.4 | 3.6 | 4.8 |
+| widest, blocks | 4.8 | 6.5 | 3.4 |
+| for the climb | easy | easiest | hard, high and narrow |
+
+- **All three:** neck a true S; the cut from nose to tail; sixteen great iron stakes on the back, laced, the ones to break; dirt from below; wounds with a dying rim; one crippled hand.
+- **Last phase:** the halves part from the hips forward, necks out as arms, ribs cross over from alternate sides, a wet hollow with heart and gut. The neck bones follow the rule of the head.
+- **Weight:** 1,674 faces whole, 2,260 to 2,310 open, head included. Texture 1.4 to 1.75 million texels open: more than one sheet of 1024, to be cut down at export.
+- **Mine, not his:** heart and gut in the hollow, the lacing, the crippled hand, the player figure in the pictures.
+- **Not checked:** `faults` was not run; no walk, no bones, no plates to stand on yet.
+
+## The Grin, round five: mended (2026-12-30)
+
+- **His words:** great, but it needs to be rebaked, some parts clip and float.
+- **What it was:** the upper teeth had taken the lower ones into their picture; the gum behind them cut corners; the skin never touched the head in front and above; its strings were painted on the skull; staples were two fences seen through each other; where three rows of faces meet two, a slit.
+- **Now:** a face looks only at its own part of the sculpt; neighbours share the direction in which they look (`NK`); skin is closed with a wall in front and a skirt above; strings are strips of their own; staples a low roof, half on each side.
+- **Meter:** `faults` in `light.py` compares light head and sculpt from 21 sides. Hanging in the air .03 % (four-way .2 %), sticking out 1.8 to 2.8 %, see-through 1.0 to 1.4 %. The worst view is the front, where the light head is simply plainer. Use it for the body.
+- **Weight:** 343 shut, 411 four-way, 422 split, **454 for everything**, some 663,000 texels: one sheet of 1024. Pictures: [eight angles](../../../tools/hydra/pictures/grin_angles.jpg).
+
+## The Grin, round four (2026-12-30)
+
+- **His words:** make the pulled skin bigger and more evident, and optimise even more.
+- **Skin:** a hide on a frame. The upper sheet reaches from the crown to the corner of the mouth and is tied in three places to the string behind the head, the lower in two; between ties the edge draws in; it stands off the head, so it shows from the front; thick pale lip, vessels, folds to each tie. It must leave the eye free (his rule of the empty space).
+- **Second diet:** 300 faces shut, 368 four-way, 380 split, **411 for everything in one model**, some 560,000 texels (one sheet of 768 x 768, just). How: fewer rings, `visible` drops what is not seen from any side in any pose, `tight` cuts the empty border off faces with holes. The 411 count one tongue: the limp one must be the living one, posed.
+- **Known, to mend at export:** thin slits between the strips of the front teeth.
 
 ## The Grin, round three (2026-12-30)
 
@@ -84,7 +173,7 @@
 
 ## Asked and still to ask
 
-Waiting: his word on the light head and on when the tongue goes limp. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
+Waiting: his word on the changes of phase, seen as stills. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
 
 ## Stations
 

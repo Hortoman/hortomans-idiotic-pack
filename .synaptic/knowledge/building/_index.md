@@ -17,6 +17,7 @@ tags: [building]
 - [mob families](mob-families.md): several animals that live together: one trait each, cycles, signals
 - [family page](family-page.md): showing a finished design, light in the brain or as a showpiece. Example: [megafauna](megafauna-family.md), whose models and order of work are in [tools/megafauna](../../../tools/megafauna/README.md)
 - [class, tier, looks](mob-ranks.md): how much work a species gets, how good one individual is, what it looks like (first design with numbers, waits for his yes)
+- [rank, alpha, cousin, and the door](species-ranks.md): a newer design of the same, for [Hortoark](../game/hortoark.md): five ranks, the alpha, what makes one unique, six questions and one sheet before any drawing (draft, waits for his yes)
 - [state of each animal's body](mob-status.md): what is done, what waits for the new way, in which order
 - [mob looks](mob-looks.md): signature part, faces, coat, claws, skull, footprints, moves
 - [coats and skin](coats-and-skin.md): fur, feathers, scales, lips and folds: which kind, rules, weight
@@ -24,6 +25,7 @@ tags: [building]
 - [eyes](mob-eyes.md) · [mouths and teeth](mob-mouths.md) · [bodies and what they cost](mob-bodies.md) · [motion](mob-motion.md): how each part is drawn and moved, with [ready pieces](../../../tools/remodel/pieces/README.md)
 - **[more detail for less](lean-bodies.md): bodies of single plates and the tool that lightens a finished one.** Read it before drawing or exporting any body
 - **[order of paint](paint-order.md): ten steps from base to glow, for mobs and bosses alike, and coats that change in play. Start here for any texture**
+- **[heads sculpted in clay](clay-heads.md)**: sockets, brows, jaws in the round, photographed onto few faces; brushes with height; the mistakes already made
 - [mob-grime.md](mob-grime.md): dirt, blood and gore that do not look clean: how Half-Life got it, the recipe, the traps
 - [boss checks](boss-checks.md): what of all this may serve an imagined boss, to pick from
 - **[Boss pipeline](boss-pipeline.md): from first idea to release, station by station, with the shared kit, lab, report card and starter, and what it trades with the mob recipe. Start here for any boss**

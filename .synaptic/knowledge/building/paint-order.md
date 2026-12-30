@@ -15,6 +15,7 @@ One page over the notes on looks, so that mobs and bosses are painted by the sam
 | 1 | **Base by areas:** two to four materials, each with its own place | below and behind two tones darker, what stands out lit | [looks](mob-looks.md), `light` in [`flesh.py`](../../../tools/remodel/pieces/README.md) |
 | 2 | **Direction:** hair, muscle, scales, wrinkles run with the limb | along long soft shapes one tone the whole length, rings uneven | [coats](coats-and-skin.md) |
 | 3 | **Folds before detail** | dark line, lit edge below it | [coats](coats-and-skin.md#lips-folds-and-light-on-a-face) |
+| 3b | **Height, not only colour:** every brush says how high it stands; the light is baked from that | red in the half shade, glints only where wet; materials far apart in tone | [`brush.py`](../../../tools/ik/README.md), [clay heads](clay-heads.md) |
 | 4 | **Shadow baked in,** by groups that move together | look at the widest move, not the resting pose | [boss checks](boss-checks.md), `mesh.py` |
 | 5 | **Uneven at every size:** noise of four sizes as overlay | this is what takes the plastic away | [grime](mob-grime.md) |
 | 6 | **Dirt into the hollows, then runs downwards** | multiplied; the baked shadow says where | [grime](mob-grime.md) |
@@ -23,7 +24,7 @@ One page over the notes on looks, so that mobs and bosses are painted by the sam
 | 9 | **Eyes, teeth, claws last,** untouched by the dirt | the strongest contrast sits in the face | [eyes](mob-eyes.md), [mouths](mob-mouths.md) |
 | 10 | **What glows** | alpha 130 of 255 with `entity_emissive_alpha`; first use in the swords, not seen in the game | [chainsword](../game/chainsword.md) |
 
-**For a mob** 1 to 4 and 9 usually do. 5 and 8 are cheap and worth a try on every older animal that looks like plastic. **For something that should frighten,** all ten.
+**For a mob** 1 to 4 (with 3b) and 9 usually do. 5 and 8 are cheap and worth a try on every older animal that looks like plastic. **For something that should frighten,** all ten.
 
 ## Coats that change in play
 

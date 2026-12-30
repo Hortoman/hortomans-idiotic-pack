@@ -14,19 +14,21 @@ Ordered by the owner (2026-12-30: "build it into a boss pipeline"; 19:51: gather
 
 ## Stations
 
+**Never animate as video. Only game animations are ever made** (his rule, 2026-12-30). To design a move or a change of phase: words and single still pictures; then straight to the game file.
+
 **Done when the gate is true, not when it looks good.** Each leaves something that works, saved.
 
 | # | Station | Gate |
 |---|---|---|
 | 1 | **Ask him, once, all together** (the starter has the eight questions) | answers in `playgrounds/T<n>-<boss>/fight.md` |
-| 2 | **Bodies.** Steps 1 to 4 of the [mob recipe](mob-recipe.md), painted by the [order of paint](paint-order.md); several to choose from, then one body to the end before the next | he likes it from the front, the side and below; up to 2500 faces, 135 bones |
+| 2 | **Bodies.** Steps 1 to 4 of the [mob recipe](mob-recipe.md), painted by the [order of paint](paint-order.md), heads [in clay](clay-heads.md); several to choose from, then one body to the end before the next | he likes it from the front, the side and below; up to 2500 faces, 135 bones |
 | 3 | **Moves.** One common stance. Each body: idle, walk, stagger, roar, **pant**, two quick ones, a string, a heavy one, a leap, **one for his back that reaches 2 blocks, one for his belly**, one signature; a late twin of one or two | weight over the feet (`balance.py`); every blow its own silhouette; contact sheets looked at |
 | 4 | **Export and pack.** Cut a clip where luck decides (the hand closes, the blade **arrives**): the game cannot jump into the middle of one | read back from the game files and drawn again, same picture |
 | 5 | **Reach.** `REACH=1 sh tests/run_tests.sh boss_look.mjs` | every `at` comes from it, none guessed |
 | 6 | **The script**, from the template; into `main.js`, `radio.js`, `menu.js`, module map | runs in the lab to the end with every player |
 | 7 | **Fairness** (`L.fairness()`) | standing: hit. Running from 11 ticks before: at least 2 of 12 ways out |
 | 8 | **Report card.** `BOSS=<name> FIGHTS=12 sh tests/run_tests.sh boss_card.mjs` | nothing left under LOOK AT without a reason written down |
-| 9 | **Look at a fight:** `SEED=3 OUT=/tmp/f.json sh tests/run_tests.sh boss_look.mjs`, then `tools/humbaba/living/replay.py /tmp/f.json out.mp4 [from-to,...]` | sent to him; sliding, dead time, jumps, floating things mended |
+| 9 | **Look at a fight, in the game.** For me only, still sheets: `SEED=3 OUT=/tmp/f.json sh tests/run_tests.sh boss_look.mjs`. **Never a film for him, ever** (his rule, 2026-12-30): what moves is made as a game animation and he sees it in the game | sliding, dead time, jumps, floating things mended on the sheets; then he tries it |
 | 10 | **Senses.** A voice for each kind of move, whoosh, steps, wounds, breath; a song for each body, silence before the first | names checked against the game's own list |
 | 11 | **Edges:** you die, you leave, the world closes in the middle, two players, a rebuilt place, creative | a line in the test for each |
 | 12 | **Changes and the end** (below) | nothing moves, vanishes or hangs without something that does it |
@@ -43,6 +45,7 @@ A boss is a mob with more bodies and a will. **Whoever learns something writes i
 |---|---|---|
 | [Recipe](mob-recipe.md) | three versions, one signature feature, he points | one body to the end first; the whole script played and drawn before he sees it |
 | [Order of paint](paint-order.md), [grime](mob-grime.md), [coats](coats-and-skin.md) | light by areas, folds, few colours | dirt that comes from somewhere, rot, coats that change (blood, tar, dust), things that glow |
+| [Clay heads](clay-heads.md) | faces and proportions of real animals | Nyarlathotep: sculpting tool, brushes with height, for any mob |
 | [Bodies](mob-bodies.md), [IK](../../../tools/ik/README.md) | what a box costs, round by paint | bodies of cut faces; `seen` drops what no pose shows; `bake.py` |
 | [Motion](mob-motion.md) | the head with its own beat, feet first | legs exactly as fast as he goes, turn clips, bends as a layer, three limbs |
 | [Mechanics](mob-mechanics.md) | verb, cue, answer | `boss_brain.js` is pure: **any mob with two attacks or more can choose with it** (weights by distance, side, memory) |
@@ -71,7 +74,8 @@ When a mob or a boss is finished: one line back into the table's note, or nothin
 
 - He stands **on the edge, not in the middle.** `base` is the middle of his ground, `pole` where he hangs, `posts` what he walks round, `box` a court with corners.
 - The script lays the place as pure lists of cells and writes down what stood there (`humbaba_summit.js`): old worlds, the zoo and the cheat use the same, `undo` gives the ground back.
-- **One function per gift** (`strike`), called by a hand or by the clock (`ceremony`): cheat, court and video show the real thing.
+- **A body that will be cut or parted:** every tooth, spike and staple belongs to **one** place of the spine; paint it laid out straight and bend afterwards; count both sides in code (learnt on the hydra, T50).
+- **One function per gift** (`strike`), called by a hand or by the clock (`ceremony`): cheat and court show the real thing.
 - Let frame, stone and fire mean the same altar; take the gift only when it has left the hand.
 - Against beasts: `foes`, `tags`; they take `S.beasts` times the harm, for they never step aside.
 
@@ -115,6 +119,7 @@ Turning stops 5 ticks before the blow. Health: 40 to 55 s of a diamond sword tha
 - Drawings call right (-x) what the game calls left, everywhere alike; it bites only where a drawing must agree with a turn.
 - A face turned by exactly 90 degrees round y lost its other two turns in the export, up to 2.6 units off; mended in `tools/ik/bedrock.py` (2026-12-30, Nyarlathotep). Humbaba's files are older: export again if a face of his looks wrong.
 - A tentacle of four bones bends like the leg of an insect; six look soft and cost fewer faces, one ring each (Nyarlathotep, 2026-12-30). A limb that is torn off and grows again: slide its last bones back into the one before.
+- A crest or neck of even thickness on top of a body reads as a scorpion's tail: make it as wide as the head where it leaves it, and let it taper. A rope that hangs between the legs reads as cloth. Something that shines (a throat) must stand in front of the skin round it, or a bigger head buries it (Nyarlathotep, 2026-12-30).
 - Films were slow because of the floor and the shadow, not the body: work the floor out once (`sand_` in `moves.py`); the shadow in `mesh.py` is done in one go now.
 - Cloth in several ribbons parts where two bones meet: let each face lie a third over its neighbour, pull neighbours together, and drop scraps that hang on nothing (`king.py`, `stance.py`).
 - (x, y, z) and (x + 180, 180 - y, z + 180) are the same turn: take the nearer before subtracting. Yaw is never wrapped: `angle` of boss_brain.js.
