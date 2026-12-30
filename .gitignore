@@ -2,3 +2,5 @@ QoL_BP/structures/
 __pycache__/
 *.mcaddon
 dist/
+# previews of looks: shown to him, not kept (2.91.0)
+images/*.gif

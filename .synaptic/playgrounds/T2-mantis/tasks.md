@@ -17,7 +17,7 @@ His request of 2026-12-26, tidied:
 
 ## Tasks
 
-- [x] T2.1 Three looks · `design/arthropods2.py`, `images/mantis_options.gif`: A green hunter, B dead leaf, C devil's flower
+- [x] T2.1 Three looks · `design/arthropods2.py`, `images/mantis_options.gif` (in the history before 2.91.0): A green hunter, B dead leaf, C devil's flower
 - [x] T2.2 He picks · all three colours on one body, head 1 (`images/mantis_heads.gif`), 2026-12-26
 - [x] T2.3 (S5) Build female and male: model, texture, walk
 - [x] T2.4 (S2, S4, S7) Wild behaviour: watch, freeze, lunge, scythes

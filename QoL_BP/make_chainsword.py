@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """2.15.0: GILGAMESH'S CHAINSWORD. Items, recipes, the thrown-sword entity (BP + RP), the chain particle, and three looks (docs/MOB_DESIGN.md).
-LOOK picks which one is in the pack. Also draws ../images/chainsword_round1.png when that folder exists.  Run: python3 make_chainsword.py"""
+LOOK picks which one is in the pack. tools/held_view.py draws it.  Run: python3 make_chainsword.py"""
 import json, os, random, sys
 from PIL import Image, ImageDraw, ImageFont
 H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")
@@ -139,8 +139,6 @@ def main():
         if k in had: L[had[k]] = f"{k}={v}"
         else: L.append(f"{k}={v}")
     open(p, "w").write("\n".join(L) + "\n")
-    img = os.path.join(os.path.dirname(H), "images")
-    if os.path.isdir(img): sheet(os.path.join(img, "chainsword_round1.png"))
     print("chainsword made, look", LOOK)
 if __name__ == "__main__": main()
 __import__("subprocess").run([__import__("sys").executable, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "make_icons.py")], check=True)   # 2.87.0: every icon is drawn there

@@ -16,5 +16,5 @@ tags: [game, mobs]
 **Tested in game (2.23.0, 2026-12-26):** "look and behave great", but waiting birds floated; fixed in 2.24.0, not confirmed. The thieving seagull works (2026-12-27).
 **Unproven:** opening by crouch + tap. In 2.24.0 the wing turns were flipped to match the previews: ask if they look worse.
 
-Files: `make_birds.py`, `design/birds.py`, `scripts/birds.js`. Looks not chosen: `images/frigatebirds.gif`, `images/pelicans.gif`.
+Files: `make_birds.py`, `design/birds.py`, `scripts/birds.js`. Looks not chosen: `images/frigatebirds.gif`, `images/pelicans.gif` (in the history before 2.91.0).
 Original: [CARGO_BIRDS](../../references/raw/2026-12-26/docs/CARGO_BIRDS.md)

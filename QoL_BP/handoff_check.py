@@ -124,6 +124,19 @@ FEATURE_SECTIONS = ["1. Mobs", "2. Items and crafting", "3. Dimensions and place
 found = [l[3:] for l in read(os.path.join(repo, "FEATURES.md")).split("\n") if l.startswith("## ")]
 if len(found) != len(FEATURE_SECTIONS) or not all(f.startswith(s) for f, s in zip(found, FEATURE_SECTIONS)):
     bad(f"FEATURES.md sections are {found}: file the entry under its type, see release steps")
+# every entry has a picture of its own, and images/ holds nothing else (2.91.0; his order: only current ones, no leftovers). Draw one: tools/feature_pictures.py. A *.gif there is only a preview, git leaves it out
+import re as _re
+page = read(os.path.join(repo, "FEATURES.md")); shown = _re.findall(r"\]\(images/([^)#\s]+)\)", page); there = {f for f in os.listdir(os.path.join(repo, "images")) if not f.endswith(".gif")}
+for f in sorted(set(shown) - there): bad(f"FEATURES.md shows images/{f}, which is not there")
+for f in sorted(there - set(shown) - set(_re.findall(r"images/([\w.]+)", read(os.path.join(repo, "README.md"))))): bad(f"images/{f} is shown nowhere: put it on the page or delete it")
+for f in sorted({f for f in shown if shown.count(f) > 1}): bad(f"images/{f} is shown twice: each entry has its own picture")
+parts = _re.split(r"\n(?=#{2,4} )", page)
+for i, b in enumerate(parts):
+    level = len(b) - len(b.lstrip("#")); group = i + 1 < len(parts) and len(parts[i + 1]) - len(parts[i + 1].lstrip("#")) > level          # a heading that only gathers others needs none
+    if level > 2 and not group and "](images/" not in b: bad(f"FEATURES.md, '{b.splitlines()[0].strip('# ')}' has no picture")
+anchor = lambda h: _re.sub(r"[^\w\- ]", "", h.strip().lower()).replace(" ", "-"); names = {anchor(l.lstrip("#")) for l in page.split("\n") if l.startswith("#")}
+for a in _re.findall(r"\]\(#([^)]+)\)", page):
+    if a not in names: bad(f"FEATURES.md links to #{a}, which is no heading")
 
 print("\nALL GOOD" if not problems else f"\n{len(problems)} problem(s)")
 sys.exit(1 if problems else 0)

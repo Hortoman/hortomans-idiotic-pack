@@ -17,7 +17,7 @@ His request of 2026-12-23, tidied:
 
 ## His new brief (2026-12-29), replaces S3 to S5 where they differ
 
-The green giant was dropped. Use his model sheet (`images/refs_humbaba_phase1_2.jpg`) and the remodel tools. Behaviour comes later.
+The green giant was dropped. Use his model sheet (`.synaptic/references/images/refs_humbaba_phase1_2.jpg`) and the remodel tools. Behaviour comes later.
 
 - Phase 1: a humanoid but demonic beast, entrails for a face, twisted antelope horns. In brutality and bleakness like Saturn Devouring His Son: hunched, pale, famished, dehumanized.
 - Phase 2: flayed; arms and legs stripped of flesh, eviscerated.
@@ -39,8 +39,8 @@ The green giant was dropped. Use his model sheet (`images/refs_humbaba_phase1_2.
 
 ## Tasks
 
-- [x] T11.1 Three directions · `design/humbaba_sheet.py`, `images/humbaba_round1.png`
-- [x] T11.2 He picks · A, his own sheet (`images/refs_humbaba_phase1_2.jpg`), 2026-12-24
+- [x] T11.1 Three directions · `design/humbaba_sheet.py`, `.synaptic/references/images/humbaba_round1.png`
+- [x] T11.2 He picks · A, his own sheet (`.synaptic/references/images/refs_humbaba_phase1_2.jpg`), 2026-12-24
 - [ ] T11.3 Draw the phase 3 skull. His picture stays out of the repository
 - [ ] T11.4 Models of the phases from one skeleton: drawn 2026-12-30 (`living/flesh.py`, `build(phase=1..4)`), waits for his word
 - [ ] T11.5 Talk the fight through with him

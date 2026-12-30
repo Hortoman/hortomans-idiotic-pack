@@ -21,4 +21,4 @@ def room(d, r, out):
 if __name__ == "__main__":
     d = dump()
     for r in d["p"]["safari"]:
-        if r["members"] and (not sys.argv[2:] or r["key"] in sys.argv[2:]): room(d, r, sys.argv[1])
+        if r.get("key") and r["key"] != "free" and (not sys.argv[2:] or r["key"] in sys.argv[2:]): room(d, r, sys.argv[1])

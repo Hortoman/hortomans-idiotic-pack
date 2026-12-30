@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.90.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.91.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -10,34 +10,52 @@ Read from the code, up to version 2.90.0. "Untested" means only mock tests have 
 
 ## 1. Mobs
 
-Overworld natural spawns by biome are **ON by default** (including the 7 Megafauna, with finished bodies, and 3 roaming beetle previews) and can be toggled or scaled live per family under **World & Cheats > Ecosystem & Spawns `[World]`**. You can also spawn any mob directly via **World & Cheats > Spawn Mobs** or spawn eggs.
+Wild animals are **on by default** in the Overworld: change how many, or switch a family off, under **World & Cheats > Ecosystem & Spawns `[World]`**. Every one of them can be called with **World & Cheats > Spawn Mobs** or its egg. Every picture here is drawn from the bodies and coats that are in the pack now.
+
+### The megafauna and the kings
+
+#### The seven megafauna (2.71.0, untested in game)
+![the seven megafauna, each in its five coats](images/f_megafauna.webp)
+
+Diprotodon, Megatherium, Thylacoleo, Whollydooleya, Palorchestes, giant pangolin and giant echidna, five coats each, the last one opal. They live wild in the Overworld and in the zoo's Outback. **For now they are harmless:** 40 health, they walk, look about and rest, but do not fight, breed or let themselves be tamed. Wild ones all wear the first coat for now. Tap one for its next move, crouch and tap for its next coat.
+
+#### The kings: Therizinosaurus and Baryonyx (2.81.1, look and walk work in the owner's test, 2026-12-30)
+![Therizinosaurus in three coats and three other looks; Baryonyx in three coats, and the one after the fossils](images/f_kings.webp)
+
+The Therizinosaurus stands 4.5 blocks tall, the Baryonyx 3.7, each in three coats. Three more looks of the first (cassowary, condor, crane) are only in Spawn Mobs. The Baryonyx after the fossils keeps its real size. Harmless for now, like the megafauna. The first, fighting versions of both are under [Clawed mobs](#clawed-mobs-2310-works-in-the-owners-test-2026-12-30).
+
+#### Beetles and termites (2.55.0, untested in game)
+![dung beetle, rhinoceros beetles, a grub, and the five kinds of termite](images/f_insects.webp)
+
+The two beetles roam the Overworld. The termites live at their mound in the zoo's Outback and in Spawn Mobs. Only to look at.
 
 ### Mounts (tame and ride)
 
-Mount a tamed one and reins appear in your hand. **Attack button:** jaws or pincers. **Use button (with the reins):** solifuge lunge, or scorpion sting. The [mount whistle](#mount-whistle-2490-untested) calls them.
+Mount a tamed one and reins appear in your hand. **Attack button:** jaws or pincers. **Use button (with the reins):** the special attack. Crouch and tap: wait or follow. The [mount whistle](#mount-whistle-2490-untested) calls them.
 
-#### Giant solifuge (2.27.0, untested in game)
-40 health, as fast as the best horse, bite 4. Three colours at random. Throw raw meat beside it and stand still, three times, to tame it. Tap to ride; it bites monsters in front of you and whatever you hit. Crouch + tap: wait or follow. Weak to Bane of Arthropods.
-![the three solifuges](images/solifuge_options.gif)
+#### Giant solifuge (2.27.0, riding works in the owner's test, 2026-12-30)
+![the giant solifuge in its three coats](images/f_solifuge.webp)
 
-Solifuge: 3 damage each time a jaw closes (every half second), lunge 10, three seconds between lunges. Wild ones lunge at you from 4 to 9 blocks.
-![solifuges](images/solifuges.gif)
+40 health, as fast as the best horse. Three coats at random. **Tame:** throw raw meat beside it and stand still, three times. Each time a jaw closes, every half second, 3 damage; the lunge 10, three seconds between lunges. Wild ones lunge at you from 4 to 9 blocks; a tame one bites monsters in front of you and whatever you hit. Weak to Bane of Arthropods. A redrawn body with bristles is in Spawn Mobs (New Solifuge: Redrawn), to compare.
 
-#### Giant scorpion (2.28.0, untested in game)
-80 health, slow, heavily armoured, cannot be knocked back. Grabs what has 40 health or less and squeezes it for 3 seconds; bigger things take 6. Sting 3 plus 6 s of poison. Tame: at night hold a soul lantern and throw spider eyes, three times.
-![scorpions](images/scorpions.gif)
+#### Giant scorpion (2.28.0, riding works in the owner's test, 2026-12-30)
+![the giant scorpion in its three coats](images/f_scorpion.webp)
 
-**Sting (2.29.0, fixed, untested in game):** The tail draws back and stabs in front, lands about half a second after the press, swings even at nothing and tells you when it is recharging.
+80 health, slow, heavily armoured, cannot be knocked back. Grabs what has 40 health or less and squeezes it for 3 seconds; bigger things take 6. **Tame:** at night, hold a soul lantern and throw spider eyes, three times. **Sting** (mended in 2.29.0, untested): the tail draws back and stabs in front half a second after the press; 3 damage and 6 s of poison.
 
-#### Whip spider (2.29.0, untested in game)
-36 health, bite 4. Climbs walls, also with you on it (push forward into the wall); no fall damage. Grabs smaller prey. Tame: three glow berries thrown beside it while you stand still. Three colours.
-![whip spiders](images/amblypygids.gif)
+#### Whip spider (2.29.0, works in the owner's test, 2026-12-30)
+![the whip spider in its three coats](images/f_amblypygid.webp)
 
-#### Whip scorpion (2.29.0, untested in game)
-60 health, bite 9, armoured. Grabs like the scorpion and hits harder. Second attack: three jets of poison (2 damage, 8 s of poison, 4 s between sprays). Tame: three fermented spider eyes, standing still. Three colours.
-![whip scorpions](images/uropygids.gif)
+36 health, bite 4. Climbs walls, also with you on it: push forward into the wall. No fall damage. Grabs smaller prey. **Tame:** three glow berries thrown beside it while you stand still.
 
-#### Giant mantis (2.31.0, untested in game)
+#### Whip scorpion (2.29.0, works in the owner's test, 2026-12-30)
+![the whip scorpion in its three coats](images/f_uropygid.webp)
+
+60 health, bite 9, armoured. Grabs like the scorpion and hits harder. Second attack: three jets of poison, 2 damage and 8 s of poison, 4 s between sprays. **Tame:** three fermented spider eyes, standing still.
+
+#### Giant mantis (2.31.0, lunge, taming and riding work in the owner's test, 2026-12-30)
+![female and male mantis in three coats](images/f_mantis.webp)
+
 Jungle, savanna and flower forest, in daylight. It wanders until it sees you (32 blocks), stands frozen and stares, then lunges when you are within 9. Weak to Bane of Arthropods.
 
 | mob | health | damage | |
@@ -45,65 +63,69 @@ Jungle, savanna and flower forest, in daylight. It wanders until it sees you (32
 | Female | 64 | 12 | rideable |
 | Male | 32 | 6 | smaller, faster, never tame |
 
-Both drop a **mantis head**, worn like a pumpkin: the female then leaves you alone, and three pieces of raw meat thrown beside her tame her. Riding: hold jump for a horse-high jump, press jump again in the air for a second one with beating wings; attack button: scythes (14); use button with the reins: long lunge (14).
+Both drop a **mantis head**, worn like a pumpkin: the female then leaves you alone, and three pieces of raw meat thrown beside her tame her. **Riding:** hold jump for a horse-high jump, press jump again in the air for a second one with beating wings; attack button: scythes (14); use button with the reins: long lunge (14).
 
-![mantis](images/mantis_options_still.png)
+#### Mosasaur, elasmosaur, Jaekelopterus, Hatzegopteryx (2.31.0; the Hatzegopteryx works in the owner's test, 2026-12-30, the others untested)
+![Mosasaur, elasmosaur, Hatzegopteryx, and Jaekelopterus in three coats](images/f_sea_mounts.webp)
 
-#### Mosasaur, elasmosaur, Jaekelopterus, Hatzegopteryx (2.31.0, untested in game)
-Throw three pieces of food beside one: raw fish for the sea two, raw meat for the Hatzegopteryx. Tap to ride, crouch + tap: wait or follow.
+Throw three pieces of food beside one: raw fish for the swimmers, raw meat for the Hatzegopteryx.
 
 - **Mosasaur** (bite 12) and **elasmosaur** (bite 7): look to steer, jump to dash, use button with the reins to leap out of the water.
-- **Jaekelopterus** (claws 12): as the mosasaur; raw fish tames it.
-- **Hatzegopteryx** (beak 8): look to steer, jump to rise; 54 slots in its throat pouch (get off, crouch + tap holding a chest).
+- **Jaekelopterus** (claws 12): as the mosasaur.
+- **Hatzegopteryx** (beak 8): look to steer, jump to rise; 54 slots in its throat pouch (get off, crouch and tap holding a chest).
 
 #### Anomalocaris (2.33.0, untested in game)
-Ocean, rare. Health 70, damage 10. Three raw fish tame it. Look to steer; attack button: claws (10); use button with the reins: a 1.5 second boost, only in water.
+![the Anomalocaris from the front and from behind](images/f_anomalocaris.webp)
 
-![anomalocaris](images/anomalocaris_options_still.png)
+Ocean, rare. 70 health, damage 10. Three raw fish tame it. Look to steer; attack button: claws (10); use button with the reins: a 1.5 second boost, only in water.
 
 ### Pets and helpers
 
-#### Pelican and frigatebird (2.23.0, untested in game)
-Flying chests. Tame with cod, salmon or tropical fish (50 % per fish). Tamed: follows you; **tap** = wait / follow; **crouch and tap** = open its 27 slots. The sack is slack when empty and bulges when anything is inside. If it dies, the contents drop. 20 health.
+#### Pelican and frigatebird (2.23.0, sack and waiting work in the owner's test, 2026-12-30)
+![the pelican and the frigatebird](images/f_flying_chests.webp)
 
-![pelicans: C is in the pack](images/pelicans.gif)
-![frigatebirds: C is in the pack](images/frigatebirds.gif)
+Flying chests, 20 health. Tame with cod, salmon or tropical fish (50 % per fish). Tamed, it follows you; **tap** = wait or follow; **crouch and tap** = open its 27 slots. The sack is slack when empty and bulges when anything is inside. If it dies, the contents drop.
 
 #### Kangaroo (2.20.0, works in the owner's test, 2026-12-27)
-Spawns in savanna, desert and badlands (and from World & Cheats > Spawn Mobs / spawn egg). 30 health. Tame with a carrot (50 % per carrot), tap to sit, it follows you. **Crouch and tap** to climb into its pouch: a 3x3x3 room with unbreakable walls, one per kangaroo, shared by every player who enters. Tap the opening to leave. If it dies, everything inside drops where it died and the room is gone.
+![the kangaroo from three sides](images/f_kangaroo.webp)
 
-![three kangaroo looks](images/kangaroo_options.gif)
+30 health. Tame with a carrot (50 % per carrot), tap to sit, it follows you. **Crouch and tap** to climb into its pouch: a 3x3x3 room with unbreakable walls, one per kangaroo, shared by every player who enters. Tap the opening to leave. If it dies, everything inside drops where it died and the room is gone.
 
-Alien pets are under [Aliens](#aliens-about-chicken-size).
+#### Alien pets (2.14.0, taming works in the owner's test, 2026-12-30)
+![tamed: glasses, Kippa and blood](images/f_alien_pets.webp)
+
+Tame a gun alien with **glasses**, a dome alien with a **Kippa**, a cat alien with a **Dead Bat**, and it wears it from then on. They follow you; tap one to make it wait. A pet gun alien shoots monsters, straighter, and never jams. **Glasses** (2 sticks + 2 glass) also work on you: an atheist gets the Kippa's two golden hearts, and everyone who puts them on is a nerd idiot (+10).
 
 ### Wild animals
 
 #### Seagull (2.23.0, works in the owner's test, 2026-12-27)
-Wild, cannot be tamed, 10 health. Hold food within 20 blocks in Survival and it swoops, takes one, deals half a heart and leaves. It waits 30 seconds before trying again. Put the food away in time and it gives up.
+![the seagull from three sides](images/f_seagull.webp)
 
-![seagulls: A is in the pack](images/seagulls.gif)
-
-#### Seagull theft and waiting birds (2.24.0, untested in game)
-The stolen food sits in its bill and is eaten after about 2.5 seconds; kill it first and you get it back. "Idiot, the seagull took your food." (+3 idiot points). A bird told to wait comes down to the ground.
+Wild, cannot be tamed, 10 health. Hold food within 20 blocks in Survival and it swoops, takes one, deals half a heart and leaves; it tries again after 30 seconds. Put the food away in time and it gives up. The stolen food sits in its bill and is eaten after about 2.5 seconds: kill it first and you get it back. "Idiot, the seagull took your food." (+3 idiot points).
 
 #### Komodo dragon and Spitter (2.24.0, works in the owner's test, 2026-12-27)
-Komodo dragon: 60 health, bite 5 and 10 s of poison. Spitter: 30 health, opens its frill and spits poison that also blinds (2.28.0). Both attack on sight.
-![komodo and spitter](images/lizards.gif)
+![Komodo dragon and Spitter](images/f_lizards.webp)
 
-#### Clawed mobs (2.31.0, untested in game)
-Each in three colours. Giants rear up as a warning and attack whoever is still there 3 seconds later. Hunters stalk you, then leap. The chupacabra comes out in the dark, takes farm animals, leaps with open wings and heals 4 from each bite.
+Komodo dragon: 60 health, bite 5 and 10 s of poison. Spitter: 30 health, opens its frill and spits poison that also blinds. Both attack on sight.
 
-| mob | health | damage | where |
+#### Clawed mobs (2.31.0, works in the owner's test, 2026-12-30)
+![the seven clawed mobs, each in three coats](images/f_claws.webp)
+
+Giants rear up as a warning and attack whoever is still there 3 seconds later. Hunters stalk you, then leap. The chupacabra comes out in the dark, takes farm animals, leaps with open wings and heals 4 from each bite.
+
+| mob | health | damage | wild in |
 |---|---|---|---|
-| Chupacabra | 30 | 6 | plains, savanna, desert, mesa, dark |
+| Chupacabra | 30 | 6 | plains, savanna, desert, badlands, in the dark |
 | Gigantoraptor | 60 | 9 | savanna, plains |
-| Therizinosaurus | 90 | 14 | forest, taiga |
 | Deinocheirus | 100 | 12 | swamp, mangrove |
-| Maip | 60 | 11 | cold, taiga, savanna |
-| Baryonyx | 50 | 9 | river, swamp, jungle |
-| Saurophaganax | 80 | 13 | savanna, mesa |
+| Maip | 60 | 11 | cold biomes, taiga, savanna |
+| Saurophaganax | 80 | 13 | savanna, badlands |
+| Therizinosaurus, first version | 90 | 14 | only Spawn Mobs: the new one took its place |
+| Baryonyx, first version | 50 | 9 | only Spawn Mobs: the new one took its place |
 
 #### Sea, sky and small beasts (2.30.0, untested in game)
+![Mosasaur, Elasmosaur, Hatzegopteryx, Sharovipteryx and its rainbow rarity, Microraptor](images/f_small_beasts.webp)
+
 What they do in the wild; riding and taming are under Mounts.
 
 | Beast | Health | Bite | What it does |
@@ -114,91 +136,85 @@ What they do in the wild; riding and taming are under Mounts.
 | Sharovipteryx | 6 | none | flits through forests; 1 in 20 is rainbow |
 | Microraptor | 10 | 2 | glides and climbs in jungles and forests, hunts sharovipteryx and silverfish |
 
-![mosasaur](images/mosasaur.png)
-![elasmosaur](images/elasmosaur.png)
-![Hatzegopteryx](images/hatzegopteryx.png)
-![sharovipteryx](images/sharovipteryx.png)
-![microraptor](images/microraptor.png)
+#### Gliding (2.34.0, works in the owner's test, 2026-12-30)
+![Microraptor and Sharovipteryx from below and above](images/f_gliding.webp)
+
+Sharovipteryx and microraptor have no powered flight. From a raised spot they glide up to 14 blocks, gently downwards, onto a block or the side of a wall, and cling there for 4 to 10 seconds. With nothing lower to reach they scramble up a wall (6 blocks at most). Come within 5 blocks and they take off.
 
 #### Shrew and sea scorpions (2.32.0, untested in game)
-| mob | health | damage | where |
+![the shrew, and Mixopterus in three coats](images/f_shrew.webp)
+
+| mob | health | damage | |
 |---|---|---|---|
-| Shrew (smaller than a silverfish, hunts them, flees you) | 4 | 1 | forest, plains, taiga, swamp |
-| Jaekelopterus (rideable, three colours) | 60 | 9 | river, swamp, ocean; rare |
-| Mixopterus (wild, three colours, poisons) | 20 | 4 | river, swamp, ocean |
+| Shrew | 4 | 1 | smaller than a silverfish, hunts them, flees you |
+| Mixopterus | 20 | 4 | wild, poisons |
+| Jaekelopterus | 60 | 9 | rare; [rideable](#mosasaur-elasmosaur-jaekelopterus-hatzegopteryx-2310-the-hatzegopteryx-works-in-the-owners-test-2026-12-30-the-others-untested) |
 
 #### Trilobite (2.29.0, untested in game)
-14 health, hard shell, turtle-sized. Wild only. Lives on the sea floor and on beaches.
-![trilobite](images/trilobite.gif)
+![the trilobite from the front and from behind](images/f_trilobite.webp)
 
-#### Gliding (2.34.0, untested in game)
-Sharovipteryx and microraptor have no powered flight. From a raised spot they glide up to 14 blocks, gently downwards, onto a block or the side of a wall, and cling there for 4 to 10 seconds. With nothing lower to reach they scramble up a wall (6 blocks at most). Come within 5 blocks and they take off.
+14 health, hard shell, turtle-sized. Wild only. Lives on the sea floor and on beaches.
 
 ### Monsters and others
 
 #### Lurkers (ambushes, survival/adventure only)
+![tree lurker, rock troll and devil's horse](images/f_lurkers.webp)
+
 | Lurker | How it finds you | Chance | Cooldown | Health | Bite | Shove (sideways / up) |
 |---|---|---|---|---|---|---|
 | **Tree lurker** (5 blocks tall, headless) | you break a log or stem | **4%** per block | 3 min | 60 | 3 | 1.6 / 1.15 (strongest) |
 | **Rock troll** (squat, thumbs up) | you break stone, ore, deepslate, granite, netherrack, basalt and similar | **2.5%** per block | 3 min | 40 | 4 | 1.4 / 0.95 |
 | **Devil's horse** (= damselfly = dragonfly, flies) | you are swimming | **1.2% per second** | 4 min | 12 | 2 | 1.1 / 0.8 |
 
-* They appear 10-14 blocks away with a grey whisper. Cooldown is per player and per kind, and starts only when one actually appears.
-* The shove gives no slow falling, so the landing hurts. Height is not known (my guess 6-8 blocks).
-* Since 2.11.0 it appears in the block you broke. No loot. Health bar (since 2.11.0).
+* They appear in the block you broke, with a grey whisper. Cooldown is per player and per kind, and starts only when one actually appears.
+* The shove gives no slow falling, so the landing hurts. Height is not known (my guess 6-8 blocks). No loot.
 * Tree capitator / vein miner probably count as one roll per tree or vein.
 
-![tree lurker](images/model_tree_lurker.png) ![rock troll](images/model_rock_troll.png) ![devil's horse](images/model_devils_horse.png)
-
 #### Aliens (about chicken size)
+![gun alien, dome alien and cat alien](images/f_aliens.webp)
+
 | Alien | Health | Attack | Speed |
 |---|---|---|---|
 | **Gun alien** | 10 | green laser (the iron gun), 1 damage, every **0.4-0.8 s**, stops to shoot within 16 blocks | 0.28 |
 | **Dome alien** | 16 | melee 3 | 0.22 |
 | **Cat alien** | 8 | melee 2 | 0.36 |
 
-* They see you within 20 blocks. No loot. Health bar (since 2.11.0).
+* They see you within 20 blocks. The gun alien drops his gun 1 death in 4, the others nothing.
 * **Aim:** 4 degree spread on every shot; **20%** of shots are wild misses (16 degree spread).
-* **Jam: 5% of shots** are eaten by the gun: smoke, fizz, and about 1.2 s later the alien **explodes** (power 1.2, no block damage, no fire).
-* Lasers are hitscan (2.19.0): they hit at once, up to 48 blocks, drawn as one straight beam with a light where it lands. Walls stop them.
-* Green and blue lasers exist only in World & Cheats (Test Lasers).
-
-![gun alien](images/model_alien_gun.png) ![dome alien](images/model_alien_dome.png) ![cat alien](images/model_alien_cat.png) ![lasers](images/lasers.png)
-
-#### Alien towns and pets (2.14.0, towns work in the owner's test, 2026-12-27; pets untested)
-155 alien towns on Mars of four kinds (plain, cliff, polar, mountain); since 2.80.0 (untested) 6 or 7 round shells half buried in sand, a glass farm with wheat and beetroot, lamps and a workshop. One-block doors fold down for aliens. Aliens on Mars ignore you until hit and go to bed at night. Tame a gun alien with **glasses**, a dome alien with a **Kippa**, a cat alien with a **Dead Bat**; tap a pet to make it wait. A pet gun alien shoots monsters, straighter, and never jams. **Glasses** (2 sticks + 2 glass): an atheist gets the Kippa's two golden hearts, and everyone who puts them on is a nerd idiot (+10).
-
-Each house stands at its own height on the land, with paths between (2.16.0).
-
-Tamed: glasses, Kippa, blood. They follow you.
-
-![tamed aliens](images/pets_tamed.png)
-
-*A drawing of the models' fronts, not a screenshot.*
+* **Jam: 1% of shots** are eaten by the gun: smoke, fizz, and about 2 s later the alien **explodes** (power 1.2, no block damage, no fire).
+* Lasers hit at once, up to 48 blocks, drawn as one straight beam with a light where it lands. Walls stop them.
+* **Towns:** 155 of them on Mars, of four kinds (plain, cliff, polar, mountain): 6 or 7 round shells half buried in sand, a glass farm, lamps and a workshop, with paths between. One-block doors fold down for aliens. On Mars they ignore you until hit and go to bed at night. The towns are pictured under [Mars](#mars-2110-works-in-the-owners-test-2026-12-27-needs-minecraft-2650-or-newer).
 
 #### The Idiots
+![three Idiots](images/f_idiots.webp)
+
 * One appears 4-8 blocks away **every time you gain an idiot level** (every 25 points). Lives **2 in-game days**. 4 health, 1 damage. Follows you and laughs.
 * **10 or more within 64 blocks** of you: they gang up and attack. Below 10 they calm down. No more than 30 near you.
 
-![idiot](images/idiot_sprite.png)
+#### Ants (2.48.0, untested in game since the queen was mended)
+![worker, soldier, queen and larva](images/f_ants.webp)
 
-#### Ants (Beta, menu only)
-* Worker (8 health, bites 1, carries larvae), soldier (20 health, bites 3), queen (150 health, strolls around her chamber, lays eggs, fights back), larva (4 health, drops itself). Ants attack within 24 blocks unless you ate **pheromone** (5 real minutes). Hurting a larva angers every ant within 15 blocks.
-* **Anthills** (rebuilt in 2.82.0, untested): about 6 of every 10 areas of 320 x 320 blocks have one. Outside it depends on the land: a field of craters about 30 wide on grass, a clay tower 10 to 14 high in deserts, savannas and badlands, a needle heap 7 high in woods. A trail leads to a real tree, which the colony strips leaf by leaf (24 at most) to feed its gardens; with few ants left the leaves grow back. Below, a colony with three ways in: winding tunnels to fungus gardens, larva rooms, a store with stolen things in a chest, a rubbish room and the queen at y 0. The nest digs and fills itself once the ground around it is loaded. Nothing is dug through buildings: that mound stays empty. World & Cheats > Zoo & Worlds > Anthills: Raise an anthill here, or Nearest anthill?
+* **Worker** (8 health, bites 1, carries larvae), **soldier** (20 health, bites 3, rideable), **queen** (150 health, hits for 7), **larva** (4 health, drops itself). Ants attack within 24 blocks unless you ate **pheromone** (5 real minutes). Hurting a larva angers every ant within 15 blocks.
+* **The queen** eats food you throw, lays eggs that hatch, calls 2 soldiers at half health, and lashes out (12) if left hungry for 10 minutes. She drops 4 pheromone and 3 eggs.
 * **My ANTagonist** (2.35.0): an ant raid, a random daytime event with no anthill. 20 ants come from 20-30 blocks away (at most 10 alive, 8 minute limit). The last one drops pheromone.
 
-#### Worker, soldier and queen (2.24.0, queen broken in the owner's test, 2026-12-27)
-Worker and soldier rebuilt with jointed legs. The queen eats food you throw, lays eggs that hatch, hits for 7, calls 2 soldiers at half health, and lashes out (12) if left hungry for 10 minutes. She drops 4 pheromone and 3 eggs.
-Since 2.26.0 they are the red fire ants.
-![the ants now](images/ants_fixed.gif)
+#### Anthills (rebuilt in 2.82.0, untested)
+![the three kinds of anthill, and the rooms below](images/anthills.png)
 
-#### Dead astronauts (2.29.0, untested in game)
+About 6 of every 10 areas of 320 x 320 blocks have one. Outside it depends on the land: a field of craters about 30 wide on grass, a clay tower 10 to 14 high in deserts, savannas and badlands, a needle heap 7 high in woods. A trail leads to a real tree, which the colony strips leaf by leaf (24 at most) to feed its gardens; with few ants left the leaves grow back. Below, a colony with three ways in: winding tunnels to fungus gardens, larva rooms, a store with stolen things in a chest, a rubbish room and the queen at y 0. The nest digs and fills itself once the ground around it is loaded. Nothing is dug through buildings: that mound stays empty. World & Cheats > Zoo & Worlds > Anthills: Raise an anthill here, or Nearest anthill?
+
+#### Dead astronauts (2.29.0, works in the owner's test, 2026-12-30)
+![a husk and a parched in broken spacesuits](images/f_astronauts.webp)
+
 The game's husk and parched in broken spacesuits, wandering Mars: up to 4 around you, never within 64 blocks of the landing pad.
-![dead astronauts](images/astronauts.gif)
 
 ### For all of them
 
 #### Young ones and breeding (2.37.0, untested in game)
+![a scorpion and a Baryonyx, young, teenage and adult](images/f_ages.webp)
+
+*To scale: a quarter, a half and the whole.*
+
 | size | animals | young |
 |---|---|---|
 | small | shrew, sharovipteryx, microraptor | none |
@@ -214,44 +230,80 @@ The game's husk and parched in broken spacesuits, wandering Mars: up to 4 around
 
 * Feed two grown ones to breed them; 20 minutes a stage, food speeds it up. Tame at any age, ride only grown ones. World & Cheats > Spawn Mobs > Young / grown changes the one you look at.
 
-#### Where they spawn (2.27.0, untested in game)
-| Mob | Biomes | When | Weight |
-|---|---|---|---|
-| Kangaroo | savanna, desert, badlands | day | 8 |
-| Pelican | beach, river, swamp | day | 8 |
-| Frigatebird | warm beaches, mangrove, mushroom island | day | 4 |
-| Seagull | beach, stony shore | day | 10 |
-| Komodo dragon | savanna, jungle | any | 8 |
-| Spitter | jungle, swamp, mangrove, mesa | any | 8 |
-| Giant solifuge | desert, mesa, savanna | any | 6 |
-| Giant scorpion | desert, mesa | night | 5 |
-| Whip spider | jungle, lush and dripstone caves | dark | 6 |
-| Whip scorpion | mesa, swamp, savanna | dark | 4 |
-| Trilobite | ocean floor, beach | any | 6 / 4 |
-| Mosasaur | ocean, below height 56 | any | 1 |
-| Elasmosaur | ocean, below height 56 | any | 2 |
-| Hatzegopteryx | savanna, plains | light | 2 |
-| Sharovipteryx | forest | light | 5 |
-| Microraptor | jungle, forest | light | 4 |
-| Tree lurker | forest, taiga, jungle | dark | 4 |
-| Rock troll | mountains | dark | 6 |
-| Devil's horse | swamp, mangrove, river | dark | 4 |
+#### Where they spawn (read from the spawn rules, 2.91.0)
+![who lives in which biome](images/f_where.webp)
 
-The lurkers still ambush lumberjacks, miners and swimmers. In the Overworld, the Kings spawn the new `look_therizinosaurus_canon` (forests/plains), `look_baryonyx_concept`, and wild `look_baryonyx_fossil_mix` (rivers/swamps) looks instead of the legacy Kings. Aliens stay on Mars, ants come from their event, Idiots from the idiot meter.
+| Animal | Biomes | Light | Weight | Together |
+|---|---|---|---|---|
+| Anomalocaris | ocean | any | 2 | 1 |
+| Baryonyx | jungle, mangrove, river, swamp | light | 6 | 1 |
+| Baryonyx, fossil | mangrove, river, swamp | light | 4 | 1 |
+| Chupacabra | badlands, desert, plains, savanna | dark | 4 | 1 |
+| Deinocheirus | mangrove, swamp | light | 1 | 1 |
+| Devil's horse | mangrove, river, swamp | dark | 4 | 1 |
+| Diprotodon | meadow, plains, river, savanna | light | 14 | 1-3 |
+| Dung beetle | badlands, desert, plains, savanna | light | 12 | 1-2 |
+| Elasmosaur | ocean | any | 2 | 1-2 |
+| Frigatebird | mangrove, mushroom island, warm beaches | light | 4 | 1-2 |
+| Giant echidna | badlands, birch forest, forest, savanna, taiga | light | 14 | 1-2 |
+| Giant mantis | flower forest, jungle, savanna | light | 1 | 1 |
+| Giant mantis, male | flower forest, jungle, savanna | light | 2 | 1 |
+| Giant pangolin | birch forest, forest, jungle, plains, savanna | light | 12 | 1-2 |
+| Giant scorpion | badlands, desert | dark | 3 | 1 |
+| Giant solifuge | badlands, desert, savanna | any | 3 | 1 |
+| Gigantoraptor | plains, savanna | light | 1 | 1 |
+| Hatzegopteryx | plains, savanna | light | 2 | 1-2 |
+| Jaekelopterus | ocean, river, swamp | any | 2 | 1 |
+| Kangaroo | badlands, desert, savanna | light | 8 | 1-3 |
+| Komodo dragon | jungle, savanna | any | 8 | 1 |
+| Maip | cold biomes, savanna, taiga | light | 1 | 1 |
+| Megatherium | birch forest, dark forest, flower forest, forest, taiga | light | 12 | 1-2 |
+| Microraptor | forest, jungle | light | 10 | 2-4 |
+| Mixopterus | ocean, river, swamp | any | 5 | 1-3 |
+| Mosasaur | ocean | any | 1 | 1 |
+| Palorchestes | birch forest, forest, meadow, plains, swamp, windswept hills | light | 12 | 1-2 |
+| Pelican | beach, river, swamp | light | 8 | 1-3 |
+| Rhinoceros beetle, female | birch forest, dark forest, forest, jungle | light | 10 | 1 |
+| Rhinoceros beetle, male | birch forest, dark forest, forest, jungle | light | 10 | 1 |
+| Rock troll | mountain, windswept hills | dark | 6 | 1 |
+| Saurophaganax | badlands, savanna | light | 1 | 1 |
+| Seagull | beach, stony shore | light | 10 | 2-4 |
+| Sharovipteryx | forest | light | 10 | 1-3 |
+| Shrew | forest, plains, swamp, taiga | light | 10 | 1-2 |
+| Spitter | badlands, jungle, mangrove, swamp | any | 8 | 1-2 |
+| Therizinosaurus | birch forest, dark forest, forest, taiga | light | 6 | 1 |
+| Thylacoleo | birch forest, forest, jungle, savanna, taiga | light | 10 | 1 |
+| Tree lurker | forest, jungle, taiga | dark | 4 | 1 |
+| Trilobite | beach | any | 4 | 1-2 |
+| Trilobite | ocean | any | 6 | 1-3 |
+| Whip scorpion | badlands, savanna, swamp | dark | 3 | 1 |
+| Whip spider | dripstone caves, jungle, lush caves | dark | 3 | 1 |
+| Whollydooleya | mountain, savanna, taiga, windswept hills | light | 12 | 1-2 |
 
-**The living land (2.78.0, off by default, untested).** World & Cheats, Ecosystem & Spawns. Each region of land keeps how much prey, plants and ants it has. When you come back after days, you may find what happened: bones, a beaten path, bare earth. No animal is made for it: only the trace is real. With it on, animals turn up a little more often where there is what they live on.
+*Weight: how often it is chosen against the others of its biome; a cow has 8.* Young ones turn up among the wild. The lurkers still ambush lumberjacks, miners and swimmers as well. Aliens stay on Mars, ants come from their hills and their event, Idiots from the idiot meter.
+
+#### The living land (2.78.0, off by default, untested)
+![its place in the menu: Ecosystem and Spawns](images/f_living_land.webp)
+
+World & Cheats, Ecosystem & Spawns. Each region of land keeps how much prey, plants and ants it has. When you come back after days, you may find what happened: bones, a beaten path, bare earth. No animal is made for it: only the trace is real. With it on, animals turn up a little more often where there is what they live on.
 
 ## 2. Items and crafting
 
 Crafting table recipes.
 
-### Tome (2.50.0, untested in game)
+### Tome (2.50.0, works in the owner's test, 2026-12-30)
+![the Tome, and nine of its portraits](images/f_tome.webp)
+
 Book + feather, or `/qol:tome`. Opens the Creaturepedia hub with portrait King fichas (switching between the new Therizinosaurus and Baryonyx looks) and the 35-animal Field Guide, blank until seen (within 24 blocks, in front of you). Animals that cannot be tamed are complete at once. For the 14 tameable ones press **Investigate**, then crouch with the tome in hand near one: about 10 s within 3 blocks, 20 s at 10, 60 s at 20. A hit from it stops progress for 3 s; leaving drains it over 20 s.
 
 ### Mount whistle (2.49.0, untested)
+![copper and gold whistle, and the reins](images/f_whistle.webp)
+
 Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it once: it is then yours. Blow: the last ridden comes. Crouch + blow: pick from the list. Water mounts need water near you; other dimensions do not hear it. A far mount takes a few seconds.
 
 ### Guns (2.22.0, works in the owner's test, 2026-12-27; rifle, new models and handling 2.87.0, untested)
+![handgun, shotgun, assault rifle, and both with their cat](images/guns.png)
+
 | Gun | Craft | Per shot | Damage |
 |---|---|---|---|
 | Iron / gold / copper **handgun** | 3 metal, redstone, tantalum (`MMM` / `RT`) | 1 tantalum nugget, 2 a second | 1 / 1.5 / 2 hearts |
@@ -265,18 +317,16 @@ Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it 
 
 1 tantalum makes 9 nuggets. Aliens carry the iron gun and drop it 1 death in 4.
 
-![guns](images/guns.png)
-
 ### Gilgamesh's chainsword (2.15.0, works in the owner's test, 2026-12-27)
-**Broken Hilt + chain + netherite ingot.** Swung: 10 damage. Used: thrown on a 24-block chain, 10 damage to what it hits (other players included). Stuck in a block or a mob, use it to be pulled right to it; still in the air, use it to call it back. The hilt is from World & Cheats > Give Mod Items until Humbaba exists. **Rope swing** (2.38.0, untested in game): stick the blade into a block at least 3 above you and be falling below it, and you swing from the chain. Walk keys push, crouch lets go (you keep your speed, the sword returns), use pulls you up, touching ground ends it. Look A, the khopesh, is in the pack.
+![the sword, and the chain that stays in the hand](images/chainsword_held.png)
+
+**Broken Hilt + chain + netherite ingot.** Swung: 10 damage. Used: thrown on a 24-block chain, 10 damage to what it hits (other players included). Stuck in a block or a mob, use it to be pulled right to it; still in the air, use it to call it back. The hilt comes from [Humbaba](#humbaba-2900-untested), or from World & Cheats > Give Mod Items. **Rope swing** (2.38.0, works, 2026-12-30): stick the blade into a block at least 3 above you and be falling below it, and you swing from the chain. Walk keys push, crouch lets go (you keep your speed, the sword returns), use pulls you up, touching ground ends it.
 
 Since 2.87.0 it is a model in the hand (untested); while the sword is away you hold only its chain.
 
-![sword and chain](images/chainsword_held.png) ![three looks](images/chainsword_round1.png)
-
-*Drawings of the models, not screenshots.*
-
 ### Eye of Humbaba and the cursed chainsword (2.88.0, untested)
+![the three stages, and what comes out of them](images/chainsword_eye.png)
+
 **Chainsword + Eye of Humbaba**, in the crafting table. The same sword, 10 damage and a 24-block chain, now with an eye in its hilt and a durability bar as long as netherite's: one for every blow or throw that lands.
 
 | Landed blows | What you see |
@@ -290,26 +340,21 @@ Since 2.87.0 it is a model in the hand (untested); while the sword is away you h
 
 The eye drops from [Humbaba](#humbaba-2900-untested), once for every tower. To try the sword: Cheats > Give Mod Items. "Chainsword with the eye" gives every stage, the third one ten blows from the end.
 
-![the four stages](images/chainsword_eye.png)
-
-*Drawings of the models, not screenshots.*
-
 ### Coltan, tantalum and the way home
+![coltan, tantalum, the Martian Beacon and the four ores of Mars](images/f_coltan.webp)
+
 **Coltan** is on Mars only (large veins in the plain terracotta layers, the complex's mines, furnaces in alien towns) and drops **raw coltan**; smelt it into **tantalum**. **Martian Beacon:** 8 tantalum round 1 redstone; stand on it under open sky for 3 seconds: from Mars home, from Earth to the Mars spot you were last at. Your first abduction leaves one on Earth.
 
-**All item icons** were drawn anew in one style in 2.87.0:
+**Mars minerals:** one ore per terracotta colour: iron in red, gold in cream, redstone in dark brown, coltan in plain.
 
-![item icons](images/item_icons.png)
+### Boogie Bomb (2.86.0, untested)
+![solifuge, Baryonyx, Therizinosaurus and gun alien in the three dances](images/f_boogie.webp)
 
-**Boogie Bomb (2.86.0, untested).** Throw it: everything alive within 8 blocks dances, except you; up to 40 at once. Each one picks its own dance at random, the Fortnite default dance (6.4 s), Gangnam Style (7.3 s) or the Carlton (5.5 s), and does it twice. Meanwhile it cannot walk or hurt, its arrows vanish and creepers do not blow up. 85 kinds of mob have the real dance fitted to their own body, cows, horses, scorpions and dinosaurs included: whoever has no arms stands up on its last pair of legs and uses the others. Everybody else hops and turns on the beat. A mount with somebody on it is left alone. Other players dance too. It bursts into coloured glitter, lights the ground like a dance floor for the length of the song, and notes rise from the dancers on the beat. The song is its own: 14.5 s, a choir of very small animals in trouble. **No recipe, on purpose:** too strong. Cheats > Give Mod Items > Pack & Weapons (16), or the creative inventory.
-
-**Mars minerals:** one ore per terracotta colour: iron in red, gold in cream, redstone in dark brown, coltan in plain. The handguns have no spread; every gun fires on while held. The splash Foreskin potion (potion + gunpowder) regrows everyone within 4 blocks.
-
-![Mars ores, coltan items and potions](images/mars_ores.png)
-
-*The item textures, not screenshots.*
+Throw it: everything alive within 8 blocks dances, except you; up to 40 at once. Each one picks its own dance at random, the Fortnite default dance (6.4 s), Gangnam Style (7.3 s) or the Carlton (5.5 s), and does it twice. Meanwhile it cannot walk or hurt, its arrows vanish and creepers do not blow up. 85 kinds of mob have the real dance fitted to their own body, cows, horses, scorpions and dinosaurs included: whoever has no arms stands up on its last pair of legs and uses the others. Everybody else hops and turns on the beat. A mount with somebody on it is left alone. Other players dance too. It bursts into coloured glitter, lights the ground like a dance floor for the length of the song, and notes rise from the dancers on the beat. The song is its own: 14.5 s, a choir of very small animals in trouble. **No recipe, on purpose:** too strong. Cheats > Give Mod Items > Pack & Weapons (16), or the creative inventory.
 
 ### Foreskin and what it makes
+![the eight things made of it](images/f_foreskin.webp)
+
 | Item | Recipe | Effect |
 |---|---|---|
 | **Foreskin** | circumcise with shears (religion on): adult villager, enderman, another player, or yourself (sneak + shears in the air). **Always exactly 1.** | food; eating it restores your own |
@@ -317,7 +362,8 @@ The eye drops from [Humbaba](#humbaba-2900-untested), once for every tower. To t
 | **Foreskin Necklace** | 5 foreskin + 1 string | a real Totem of Undying. **Every totem looks like it.** Dying with one in your bag: +10 idiot points |
 | **Kippa** | 5 white wool + 1 foreskin | head item, dyeable, repair with leather |
 | **Foreskin Regeneration Potion** | 1 foreskin + water bottle | restores the foreskin |
-| **Communion** | that potion + 1 bread | makes you Christian |
+| **Splash potion** | that potion + gunpowder | regrows everyone within 4 blocks |
+| **Communion** | the potion + 1 bread | makes you Christian |
 | **Dark Pact** | 1 Dead Bat (any bat kill) + 1 foreskin | makes you Satanist |
 | **Kaaba block** | 1 foreskin + 1 obsidian | place it at x 39.8262, z -21.4225 (within 10 blocks): Hajj |
 
@@ -325,10 +371,15 @@ Painting: a punch on its centre block breaks it; it drops if the wall behind goe
 
 The seven pictures (the pig plus six drawn by me, since 2.21.0):
 
-![paintings](images/foreskin_paintings.png) ![icons](images/new_item_icons.png)
+![the seven paintings](images/foreskin_paintings.png)
 
-### Radio (2.60.0, untested, no songs yet)
+### Radio (2.60.0, menus work in the owner's test, 2026-12-30; no songs yet)
+![the radio block and the portable radio](images/f_radio.webp)
+
 A **radio block** (6 planks, redstone, tantalum) plays for everyone within 24 blocks. A **portable radio** (3 iron, tantalum, redstone) plays only to whoever carries it, anywhere on them or in the off hand. Both have the same menu: horto fm, alfaro fm, off. Both stations are silent until the songs arrive.
+
+### Every item
+![all item icons of the pack](images/item_icons.png)
 
 ## 3. Dimensions and places
 
@@ -343,7 +394,7 @@ A **radio block** (6 planks, redstone, tantalum) plays for everyone within 24 bl
 
 ![Mars with the crust taken off: the green underworld with every tree, its lakes, the red forest below, lava tubes, hell, and four close-ups](images/mars_under.jpg)
 
-*Drawn from the code of the pack, not screenshots: 155 alien towns and the one at the landing, every red forest, cave and lava tube. The map of the temple is further down.*
+*155 alien towns and the one at the landing, every red forest, cave and lava tube. The map of the temple is further down.*
 
 One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data. It wraps east to west; ice walls north and south. Orange sky. Land is built as you go (5 chunks each way); what you dig stays dug.
 * Deepest ground about y 6; Olympus Mons tops out about y 310, about 210 blocks above its plain; Valles Marineris about 130 deep at the landing.
@@ -368,8 +419,6 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 * **The landing, the alien town and the temple of the black pharaoh (2.76.0, untested)**, one straight line from north to south:
 
 ![the view from the landing, everything from the air, the front, his hall, the town and the hole](images/mars_temple.png)
-
-*Drawn from its real blocks in the real canyon, not screenshots.*
 
   * **Town at the landing:** 10 domes half buried in sand with one alien each, 2 greenhouses, a workshop with a chest, 2 sphinxes and 2 small pyramids on both sides of the way down. The aliens are peaceful until hit.
   * **The way:** steps cut into the rim, a balcony over the canyon, then a passage on either side down to the bridge (some 85 blocks lower). Between the two passages the door of the mines (3 floors, 6 chests).
@@ -397,8 +446,6 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 **Humbaba to look at (2.81.0, untested).** One diorama in the west wing (since 2.84.0); all seven bodies in Cheats > Spawn Mobs: hung skeleton, starved (ten clips), flayed (ten), held by the shadow, whole, dying, erased. About 6 blocks tall, the post 13: outdoors there is more room. Tap: next move. Crouch and tap the erased one: next of eight stages. 40 health, no attack: only the looks and moves of the boss, not the fight.
 
-![the fossil Baryonyx of the zoo, moments of its moves](tools/baryonyx/fossil/pictures/moves.png)
-
 **The island (2.82.0, untested).** 448 blocks across instead of 256, with real land: hills, a snowy mountain behind the cliffs, a deep lake with a jetty, woods, two streams. A road runs all the way round and through the mountain; an avenue leads from the far door of each wing to the edge. Towards the edge the ground turns into the land that begins there (Overworld, Mars, Nether, End), each with its gate. Eight level plots wait for future amenities. Everything that was there before is where it was.
 
 **Underground.** The island is solid down to bedrock. A river in the north-west ends in a sinkhole; dive in and swim through to a huge old sewer, with walks, bridges, copper pipes and a round hall, and out again through a cave in the lake. It is wide and deep enough for the big swimmers.
@@ -409,25 +456,27 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 ![the island: from the air, the lake, the mountain, the tunnel](images/zoo_island.png)
 
-![the whole zoo dimension: its four lands, a cut from west to east, the island, both museum floors, basement, sewer and safari; drawn from the build plan, not an in-game screenshot](images/zoo_map.png)
+![the whole zoo dimension: its four lands, a cut from west to east, the island, both museum floors, basement, sewer and safari](images/zoo_map.png)
 
 **The map on the wall (untested).** In the hub, on the front of the north wing, hangs a map of the whole island with its hills, woods and buildings, and beside it a portrait of everyone who lives in each wing, the basement and the safari. Tap the table under it, choose an animal or a place, and the star on your minimap leads you there and says when you have arrived. The same list is in Menu > Zoo. The line under the minimap now names the place you stand in: the animal behind the nearest glass, a room of the safari, the lake.
 
-![the map on the wall of the hub; a drawing from the build plan, not an in-game screenshot](images/zoo_mural.png)
+![the map on the wall of the hub](images/zoo_mural.png)
 
 **The museum (2.69.0, untested).** A Victorian hall of stone, iron and glass with **two floors**. Four wings leave the hub: **east** kings and claws, **north** the sea, **south** crawlers, **west** giants and small wings. Large animals live downstairs in tall rooms; upstairs are walkways with bridges, open down the middle so you can look down, mostly for the small ones. At the hub two staircases go up to a gallery, under a hanging skeleton and a stained-glass skylight. Each species has one diorama behind glass, side by side with its family. Since 2.82.0 a distance is painted on every back wall, the halls have patterned floors and plants, and beds and hedges run along the walls outside. **The figures appear only when you come near and leave when you go**, to spare the phone. Under each **sign**, a **button** gives you a tame one at the museum's centre (the last one leaves; what cannot be tamed comes harmless). The wings grow longer as animals are added. **Basement** (stairs east of the hub): aliens, astronauts, idiot, rock troll, lurkers. Waterways end on the island, and the Nether ground beyond it has a brick rim against its lava.
 
 **The dioramas (every wing and the basement since 2.84.0, untested).** They replace the old exhibits: **46 frozen scenes, one per species**, with figures in mid-action, every age among them, and now and then a guest from another scene. A Therizinosaurus stands between her young and a Maip; an Anomalocaris turns a trilobite over; a scorpion wins with her young on her back; two whip spiders measure their arms; leafcutters carry leaves past their queen; echidnas walk in a train; a marsupial lion drops from a branch; Humbaba receives two Idiots. The sea scenes stand full of water. The button under the sign gives you a living one. Other designs of a species (Therizinosaurus, Baryonyx, Humbaba) no longer have a room of their own; they are in Cheats > Spawn Mobs.
 
-![twelve of the new scenes, drawn from the pack's own models](images/zoo_dioramas_2.jpg)
+![twelve of the scenes, larger](images/zoo_dioramas_2.jpg)
 
-![six of the first ones](images/zoo_dioramas.jpg)
+**All 46:**
+
+![every diorama of the zoo with its name](images/zoo_dioramas.jpg)
 
 **The safari.** Deep under the zoo: go down to the basement and follow its passage west, then down the long stairs. Eight rooms, 48 x 48 and 20 high, which you walk into through a small gate.
 * **The Outback lives:** kangaroos and all seven megafauna round a billabong, and since 2.84.0 ants at their hill (six workers, two soldiers) and termites at their mound. Harmless. They do not yet interact.
 * **Six rooms keep their scenery without animals** (Valley of the Claws, Old Sea, Dry Night, Undergrowth, Cliffs, Old Wood): they wait for the special biomes to come. One is free.
 
-![the six rooms, each from its gate, from above and from the side](images/zoo_safari.jpg)
+![the seven rooms, each from its gate, from above and from the side](images/zoo_safari.jpg)
 
 **The amenities, dressed (2.84.0, untested).** Races, fights and jumps work as before.
 * **One ring of stands** between the race track and the arena: the inner rows look at the fights, the outer rows at the races. Four gates, a striped awning, a rail in front.
@@ -436,7 +485,7 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 * **Climbing crags** instead of the cobblestone walls, as high and as sheer as those.
 * **The residence** in the museum's stone, with a slate roof, a staircase, a fireplace, beds, a balcony, two pavilions, the pool and a garden.
 
-![the stands, the court, the residence, the ruins; drawn from the build plan](images/zoo_amenities.jpg)
+![the stands, the court, the residence, the ruins](images/zoo_amenities.jpg)
 
 **The race track (2.58.0, untested).** South-east corner. Tap the **race post** beside the chequered line: tap up to four animals in the pictured list (the same one as often as you like, swimmers too), then start. They appear in their lanes, wait 3 seconds, run one lap at their own speed (swimmers swim it, fliers fly low) and wait at the line until you run it again or choose others. They cannot hurt anyone. **Your own lap:** cross the line and go round; the time runs on screen and your best is kept.
 
@@ -450,9 +499,11 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 ![The performance hall, a drawing with made-up figures](images/performance_hall.png)
 
-**The four lands (2.54.0). Past the island the ground goes on for ever and appears as you walk: Overworld north-west, Nether south-west (without its roof), Mars north-east, End south-east (its middle, with the pillars). Overworld and Nether are copied from places far from your spawn, the End from its centre as it stands in your world, builds included; Mars is our own. If you outrun it you are held back until it arrives. The island also has a villa terrace with a main house, two guest cottages and a pool.
+**The four lands (2.54.0).** Past the island the ground goes on for ever and appears as you walk: Overworld north-west, Nether south-west (without its roof), Mars north-east, End south-east (its middle, with the pillars). Overworld and Nether are copied from places far from your spawn, the End from its centre as it stands in your world, builds included; Mars is our own. If you outrun it you are held back until it arrives. The island also has a villa terrace with a main house, two guest cottages and a pool.
 
 ### Humbaba (2.90.0, untested)
+![the hung skeleton and his four bodies](images/f_humbaba.webp)
+
 The boss of the Tower of Babel. He hangs from his post on the summit from the start; once for each tower.
 - **Wake him:** four altars with an item frame. One each of Dark Pact, kippah, Mecca block and Communion, in any order. Lightning burns each gift into its fire; the fourth closes the pentagram.
 - **Four bodies,** each with its own name and health bar: the Starved (600), the Flayed (520), the Held (520), Humbaba (800). Killing blows, transformations and the end each have their lightning, which hurts nobody.
@@ -468,8 +519,6 @@ Not timed: it generates with the world in plains, deserts and savannas (2.72.0, 
 
 ![the pit and tower, the first gardens, the broken blue stage, and the summit](images/babel_v3.png)
 
-*Drawn from the build's own blocks on made-up hills, not screenshots.*
-
 **Outside.** A stepped pit you walk down, wet stone at the bottom, sandstone at the top. In it a ziggurat of seven stages: mud brick, red brick, sandstone, white stone, scorched brown, broken blue glaze, black. Hanging gardens and waterfalls on the lower ones; higher up the plants are dead and pieces of wall are missing. Nothing outside helps you climb.
 
 **Inside: 35 floors, a maze on each** (cisterns, granaries, a labyrinth, crypts, chambers, vaults, a shrine). The way up is the dead end furthest from where you arrive. Some halls are two floors high and you look down into them. **Hidden treasure:** 1 to 3 walled-up cells on every floor, reached only by a ladder and trapdoor from the floor above or below, and a chest at the far side of each garden; both hold better loot. Mobs get nastier and chests richer as you climb, and there are fewer lamps.
@@ -482,35 +531,43 @@ An older tower stays as it was until **Cheats > Babel > Rebuild nearest tower**,
 
 ![the ruined town from the air, on the way to the gate, and among its houses](images/babel_town.png)
 
-*Built by the game's own script on made-up hills, then drawn; not screenshots.*
-
 ## 4. Events
+![what the timer can bring; War of the Worlds comes at night](images/f_timer.webp)
 
 **One timer per player: every 10-20 minutes** (survival/adventure, not while an event runs), with warning flashes in the last 10 seconds. It picks one of: Chicken Jockey, Chocolate Rain, Baal, War of the Worlds (night only). Overworld only.
 
-### War of the Worlds
+### War of the Worlds (works in the owner's test, 2026-12-30)
+![the saucer, its beam and the aliens that ride down it](images/f_war.webp)
+
 * A purple saucer (his PNG, 10 blocks wide) floats 24 blocks up, 22-34 blocks away, with a green beam to the ground.
 * **4 waves, 21 aliens:** (3 cats) (2 cats, 1 dome, 1 gun) (3 cats, 1 dome, 2 guns) (3 cats, 2 domes, 3 guns). They leave the saucer one at a time and **ride down the beam** (about 4 s).
 * Next wave 10 s after the field is clear, or after 60 s regardless. Ends when the last wave is dead, or after 8 minutes.
-* **Secret:** stand in the beam for 2 s: you are lifted, blinded (4 s), sick (12 s), weakened (30 s) and put down 25-45 blocks away.
-* Since 2.9.0 the abduction ends on Mars (see below).
-* Abduction worked in your 2.8.0 test. Beam and beam-down fixed in 2.8.1, untested.
-
-![mockup: saucer and beam (not a screenshot)](images/ufo_beam_mockup.png)
+* **Secret:** stand in the beam for 2 s: you are lifted, blinded (4 s), sick (12 s), weakened (30 s) and taken away.
+* You wake up on Mars, in a cell.
 
 ### Chicken Jockey
+![its banner](images/f_jockey.webp)
+
 30 jockeys (1 health each) in waves of 2-4 every 2 s, max 20 alive, 4 minute limit. They scream.
 
-### Chocolate Rain
+### Chocolate Rain (works in the owner's test, 2026-12-30)
+![its banner](images/f_chocolate.webp)
+
 2 minutes. Uncovered: Poison I (5 s) and Slowness II (3 s), refreshed every second. +2 idiot points. It is shit; the song follows you.
 
-### Baal
+### Baal (works in the owner's test, 2026-12-30)
+![his banner, and what lies over your screen](images/f_baal.webp)
+
 1 magic damage every 4 s for up to 5 minutes: it **will kill you** unless you sacrifice a neutral mob (goat, wolf, bee, enderman, spider, fox, piglin and similar; two goats are provided). Believers (religion on, christian/jewish/muslim) are saved at the last hit with Regeneration III + Resistance V for 10 s. Death = +5 idiot points.
 
 ### Weekly days
+![the banners of Monday, Tuesday and Thursday](images/f_days.webp)
+
 Monday **Fuck You Day** (undead immune to fire), Tuesday **Dimensional Shift** (nether monsters in the overworld, mob griefing off), Thursday **Double Monster Day** (every monster spawn gets a twin), Saturday **Sabbath** (religion).
 
 ## 5. Religion (Beta, on by default since 2.20.0)
+![the five holy days](images/f_faiths.webp)
+
 | Faith | Day buff (on its day) | Special |
 |---|---|---|
 | Atheist (default) | Wednesday: Haste | **double idiot points** |
@@ -524,13 +581,21 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 ## 6. Menu, HUD and quality of life
 
 ### The idiot meter and HUD
-* **Idle hands (2.89.0, untested):** stand completely still for 8 seconds and gloved hands open a bottle and drink (7 s) or smoke (16 s), at random. Moving, looking about or a blow ends it at once; then half a minute of peace. Your own hand stays visible under them: the game does not let a pack hide it.
-* **Saved (2.89.0, untested):** when a fall should have cost at least 2 hearts (7 blocks and more) and took nothing at all, whatever saved you (water, a mount, a boat, slime; the chainsword's chain only if it catches you in the last block before the ground), a face fills the screen for 0.3 s and fades. The same when hay, a bed or armour took only part of it but without them you would be dead. Not in creative, with wings, on ladders, after teleports; at most once in 3 seconds. Both have a switch in Chaos Settings.
+![the faces you see at each level](images/f_meter.webp)
+
 * One line under the map (bottom right when the map is at the top right), also at 0; in Creative it says that it rests. 25 points = 1 bar of 10. At **250** it resets and plants a sign: "<name> became a total idiot right here", facing Mecca. Goes down one bar per in-game day.
 * Some causes: self-damage (up to 50), death +25 (more for stupid deaths), killing pets or villagers +4, rotten food +4, breaking a tool +2.
 * Shows "Next event m:ss".
 
+### Pictures over the screen (2.89.0, untested)
+![drinking, smoking, and the face after a survived fall](images/f_overlays.webp)
+
+* **Idle hands (2.89.0, untested):** stand completely still for 8 seconds and gloved hands open a bottle and drink (7 s) or smoke (16 s), at random. Moving, looking about or a blow ends it at once; then half a minute of peace. Your own hand stays visible under them: the game does not let a pack hide it.
+* **Saved (2.89.0, untested):** when a fall should have cost at least 2 hearts (7 blocks and more) and took nothing at all, whatever saved you (water, a mount, a boat, slime; the chainsword's chain only if it catches you in the last block before the ground), a face fills the screen for 0.3 s and fades. The same when hay, a bed or armour took only part of it but without them you would be dead. Not in creative, with wings, on ladders, after teleports; at most once in 3 seconds. Both have a switch in Chaos Settings.
+
 ### Stand still and the land is made faster (2.83.0, untested in game)
+![which piece of land comes first, and how far it reaches](images/f_order.webp)
+
 * **Mars and the zoo** are laid by the pack while you play, gently, so that the game stays smooth. The first time you stand still there with much left to do, it asks whether it may go faster. Yes and No are both remembered; closing the question asks again next time you join. Change it in Settings, Controls & HUD.
 * **With a yes:** after 1.5 seconds without a step or a turn, each game tick may work up to 220 ms on land. The game stutters meanwhile; a line at the bottom says how much is left. Moving, turning, fighting, digging or using an item ends it at once.
 * **Farther out:** Mars ten chunks each way instead of five, the zoo's four lands 256 blocks instead of 96.
@@ -539,6 +604,8 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 * Animals and dioramas still appear only within 26 blocks and leave beyond 40.
 
 ### Menu
+![the four tabs and four of its buttons](images/f_menu.webp)
+
 **Pack Menu** (given on computers and consoles, in the ninth slot when that is free; on phones the square button at the top does its work, and the item can be asked for in Settings, Controls & HUD): use it for the quick wheel, crouch and use it for the whole menu. Or `/qol:menu`, `/qol:wheel`, `/qol:tome`. Without items (on by default since 2.68.0, toggleable in Controls & HUD): stand still, look straight down and crouch for the menu, or look up and crouch for the Map page (or to close Full Map).
 
 | Tab (2.68.0, untested in game) | What is in it |
@@ -551,6 +618,9 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 * **Every page:** the 4 icon tabs above (`Play`, `Map`, `Settings`, `World & Cheats`), fixed buttons below built as stack-panel columns for phones: `Sort`, `Chests`, `Full Map`/`Close Map`, and `Close` on root tabs (`Back` on sub-pages). Green border: on. Amber: changes the world for everybody. Red: careful. The main switches for wild animals and for events ask first; the density of animals does not.
 * **Presets** change only your own settings, never the animals of the world.
 * **Spawn Mobs:** the animals by picture, four in a row (all 65 zoo portraits covered).
+
+![the quick wheel](images/f_wheel.webp)
+
 * **Quick wheel:** floating translucent panel with fixed slot positions (`0=N .. 5=NW`, `Back` locked to `SW`), a `40×36` `×` button at bottom-right, and a title bar on top with the way you came and one line of state: `Worlds & Tome` (`Go to Zoo`, `Zoo Grounds`, `Creaturepedia`, `Babel Menu`, `Leave Zoo`, only in the zoo), `Map Options` (`Auto`: the surface outside, `Cave View` by itself under a roof; `Zoom: Nx`; `Surface`: first tap keeps the surface, the next ones swap 2.5D and Rei 2D; `Cave View`; clockwise `Corner`, whose picture shows the corner), `Full Map`/`Close Map` (`SE`), `Diagnostics` (`S`; `Your Mount` while riding), in the middle a grid of four bronze keys that light up green while on (`Minimap`, `Night vision`, `Waypoint`, `Sort`; in Map Options `Minimap`, `Shape`, `Legend`, `More`), `Gear & Tools` (`Waypoint`, `Dump Chests`, `Sort Inv`, `Pin Menu`, `Night Vision`), and `Full Menu`. With the Pack Menu in Slot 9 **or** Slot 9 empty, a square button at the top opens it too (returning to your previous slot). Full Map also has its own top-right `×` close button (`24×24`), closing regardless of what sits in Slot 9.
 * **In the centre of the wheel (2.78.0):** `Map`, `Night` and `Pin` switch without closing it.
 * **Buttons on the screen (2.86.1, the compass untested on a phone):** the square one beside the phone's own opens the wheel; the compass opens the Map page. Each needs its hotbar slot empty: the ninth for the wheel, the eighth for the compass; with something in the eighth, the compass opens the wheel. `/qol:diag`, first QR, counts the presses that arrive.
@@ -560,11 +630,15 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 * To turn off, in Settings, Controls & HUD: the small button, the map button, the Pack Menu item, the idiot meter, the event countdown, the plate, the wheel by crouching with any item, and the look + sneak gestures. The new look of the menus has no switch.
 
 ### Minimap (2.64.0, untested in game)
+![surface in 2.5D and 2D, cave view, and the cut from the side; a made-up place, the pack's own map tiles](images/f_minimap.webp)
+
 * **Surface, two engines, swapped with one tap:** 2.5D Diorama (heights, shadows, waterfalls; at zoom 1x and 2x) and Rei 2D (from straight above). At 3x, 4x and in the Nether it is always Rei 2D.
 * **Cave view (scanner):** a cut through the ground at your height: light is floor, dark is rock, red hatching is a drop; ores, hazards, a metal detector. The signs are in Map > Cave View Legend; crouch for a cut seen from the side (off since 2.66.0, in Cave View Settings). Auto mode ignores the narrow quartz cross-ribs over the zoo hub.
 * Round, hexagonal or square; white, brass, cyan or no border; compass; zoom 1x to 4x; open-center crosshair reticle (`§a§g`). The full-screen map shows 81 x 61 blocks at 1x, clears the top menu button, and closes in 1 action (top-right `×` button, Full Map dock button, Compass, look up + sneak, or taking damage).
 
 ### Quality of life
+![what it does for you](images/f_life.webp)
+
 | Feature | What it does |
 |---|---|
 | Quick Wheel / map menu (on since 2.68.0) | stand still, press sneak while looking straight down (Quick Wheel) or straight up (Map page / close Full Map) |

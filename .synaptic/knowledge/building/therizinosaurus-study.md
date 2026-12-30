@@ -12,7 +12,7 @@ tags: [building, mobs, storyboard]
 
 ## What is already good
 
-At pack revision 96a8c6c the deep belly, rising neck and three long claws already identify the giant. Keep all three approved palettes, including black claws on grey. In the [existing attack sheet](../../../images/therizinosaurus_options_still.png) the raised hands overlap the neck from some angles. This is a reason to compare poses, **not** proof that players miss the warning. The still is labelled attacking, not a recording of the warning.
+At pack revision 96a8c6c the deep belly, rising neck and three long claws already identify the giant. Keep all three approved palettes, including black claws on grey. In the [existing attack sheet](../../references/images/therizinosaurus_options_still.png) the raised hands overlap the neck from some angles. This is a reason to compare poses, **not** proof that players miss the warning. The still is labelled attacking, not a recording of the warning.
 
 **Pinned baseline** (paths relative to QoL_BP):
 
@@ -49,6 +49,6 @@ Run the existing claws and growth tests by the [testing guide](testing.md). Insp
 
 ## Transfer check: Baryonyx
 
-The [river hunter sheet](../../../images/baryonyx_options_still.png) already separates its long jaws; in side view the hand can disappear into the chest. Keep the river green, mud brown and heron blue-grey variants, hunter role, fish and meat diet. Its generator uses claws (24, 10, 9), not three equal sickles.
+The [river hunter sheet](../../references/images/baryonyx_options_still.png) already separates its long jaws; in side view the hand can disappear into the chest. Keep the river green, mud brown and heron blue-grey variants, hunter role, fish and meat diet. Its generator uses claws (24, 10, 9), not three equal sickles.
 
 Try a **low head pause by water** outside combat. Compare dry bank → water edge → stalk → leap. Keep the leading hand visible below the jaw. No water means the original idle. No fish spawning, pathfinding or damage change. Check the hunter's 24-block stalk and 9-block pounce threshold, including the vertical condition and no leap within three blocks. A giant's warning would teach the wrong response here.
