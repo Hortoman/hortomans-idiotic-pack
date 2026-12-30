@@ -48,7 +48,9 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 - A tree bigger than a vanilla one: `structure_template_feature`, five blocks of trunk below the ground, and `block_intersection` with the blocks it may touch, so trees never stand in each other or in water.
 - `getTopmostBlock` skips water, lava, leaves, cobweb, carpet, snow layers and short plants; it does return glass, ice and slabs (measured by others on 1.26.71: [wiki](https://github.com/mcbe-dev/wiki/pull/25)). To know what is on the ground, read the block above its answer. Its second argument is the height where the search **starts**, not a floor. In an unloaded column it throws, or gives a block that throws when read. Our test mocks do not copy this unless they say so.
 - Two titles sent in one tick: only the last is drawn.
-- Generated structures do not dig: air leaves the ground. New structures need new chunks. `/locate` does not find them.
+- Generated structures do not dig: air leaves the ground. New structures need new chunks. `/locate structure` finds ours on 1.26.71.
+- **Of a jigsaw structure of nine 64 x 384 x 64 pieces only the first is generated** (server 1.26.71). `structureManager.place` places all nine.
+- **The official server runs here:** `https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-<version>.zip` (the host must be allowed), `online-mode=false` and `allow-list=false`, the pack in `development_behavior_packs`, and a script that plays the player. Try what the mocks cannot show there before telling him it is mended.
 - Scripts can only build in loaded chunks: ticking areas first.
 - A powered iron trapdoor stands upright: shut.
 - Dimensions are registered only when the world starts, and are empty.

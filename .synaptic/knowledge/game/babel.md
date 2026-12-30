@@ -11,7 +11,7 @@ tags: [game, babel]
 His rule here: **concept, architecture and inspiration win; exact numbers do not matter.** Ancient, huge, calm, wet, green, gilded: a stepped tower rising from a square hole, with water, gardens and terraces (ziggurats, Bruegel, Chand Baori).
 
 - **Size:** 192 wide, from bedrock to the build limit, 38 storeys, a pit of 13 steps. Numbers live as parameters in `babel_calc.py`.
-- **How it appears (2.13.0):** generates with the world in new plains, desert and savanna: nine pieces, only the solid blocks. The script finds it by its gold crown and digs the pit layer by layer, carrying the surface down, while somebody is within 220 blocks. Around it, some 60 houses you enter by the roof.
+- **How it appears (2.70.1):** the world makes its middle piece in new plains, desert and savanna. The script finds it by its gold crown, puts up all nine pieces and digs the pit layer by layer, carrying the surface down, while somebody is within 220 blocks. Around it, some 60 houses you enter by the roof.
 - **Inside:** six kinds of floor by size: pillared halls, labyrinth, catacombs, trial chambers, vaults, nook. 481 rooms, filled with mobs and chests when you come near, harder as you climb.
 - **Menu:** Cheats > Babel: build it here, where is it, dig the nearest tower again, drain the water.
 - **Next there:** the arena of [Humbaba](../../playgrounds/T11-humbaba/tasks.md).
@@ -20,12 +20,16 @@ His rule here: **concept, architecture and inspiration win; exact numbers do not
 
 Two faults found by reading the code, not seen by him as such: the crown is only readable within simulation distance (about 64 blocks), so the dig did not start from the rim; and a dig resumed after walking away left the last surface layer floating. Now tall sandstone or a distant crown makes ticking areas load the rest, the last layer is redone on resume, and Cheats > Babel > Dig the nearest tower again repairs an old one. Where the tower stands (fixed height) and the houses are unchanged: if houses still look wrong, he needs to say how.
 
-## Still broken (2026-12-30)
+## The dig that never began (2026-12-30, repaired in 2.70.1, waits for his test)
 
 His words: "Babel doesnt dig its stairwell". Version, place and how the tower was made (found or built from Cheats) unknown. My reading: the stepped pit round the tower, as on 2026-12-27; it could also mean the spiral stair inside, whose part below ground is cleared by the same dig.
 
-- **Checked:** `babel_test` passes on 2.69.0: in the fake game the dig starts and leaves no pit cell filled. The dig's plan includes the inner stairwell. So the fault is something the fake game does not show; **cause not found**.
-- **Lead, inferred:** `digTick` waits until the ground of all nine pieces is loaded, with no time limit and no message. If the game refuses or never fills the two ticking areas, he reads "The sand under the great tower begins to move" and nothing follows. First step of the repair: make it say what it waits for, and try again.
+- **Cause, seen on the official server 1.26.71 (seed 20261230, tower at -352, 688):** world generation places **only the middle piece** of the nine. The eight round it, with the rim and the two gate lamps, never appear. The script found the crown, waited for the lamps, gave up without a word and began again, for ever. "Build Babel here" was not affected: old and new code both dug it whole there.
+- **Why the eight are missing: not known.** Not the reach limit: `max_distance_from_center` with a vertical of 400 changed nothing.
+- **The repair (2.70.1):** crown found, all ground loaded, no lamps: `completeTower` takes the middle away, places all nine pieces unturned and digs. Works for towers already standing. Do not trust generation for more than the middle.
+- **A second fault, mended too (mock only):** a chunk not loaded yet can give a block that throws when it is read; that killed the reading of the surface and the dig waited for ever. Now every chunk is checked, before the reading and before each layer; the action bar counts missing chunks and the chat says why once a minute. A tower an older version called finished is looked at once, and dug if it is still full.
+- **Known limit:** with the shortest simulation distance (64 blocks) it starts when he is some 80 blocks from the middle, not from further.
+- **If it still fails:** ask him only for the words in the chat.
 
 ## Audit of 2.50.2 (2026-12-28, his order, lamarck2)
 
@@ -34,7 +38,7 @@ Removed the early test structures, the coloured "ghost" pieces and the three rim
 ## Learned the hard way
 
 - Generation places blocks but **does not dig**: air in a generated piece leaves the ground. A script placing the same piece does dig.
-- `/locate` never finds custom structures.
+- `/locate structure qol:babel` works on 1.26.71 (2026-12-30); on older versions it found no custom structure.
 - Changes to structures only reach new chunks. Old towers stay as they were.
 - Underground water filled stairs and slabs: `ignore_waterlogging` plus sealing the walls (2.16.0).
 - The structure files (about 325 MB) are not in git: `cd QoL_BP && python3 babel_gen.py`.

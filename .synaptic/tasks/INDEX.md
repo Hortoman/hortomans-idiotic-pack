@@ -4,8 +4,9 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
+| T40 | [ ] | Every build looked at and rebuilt better, Babel first (his order, 2026-12-30) | [tasks](../playgrounds/T40-builds/tasks.md) | — | [babel](../knowledge/game/babel.md) | 2026-12-30 |
 | T36 | [ ] | `(him)` Nyarlathotep, boss in the Mars temple: skull first; pick one of three | [tasks](../playgrounds/T36-nyarlathotep/tasks.md) | — | [mars](../knowledge/game/mars.md) | 2026-12-29 |
-| T13 | [ ] | Babel still does not dig its stairwell (2026-12-30), after the repair of 2.39.0; cause not found yet | inline | — | [babel](../knowledge/game/babel.md#still-broken-2026-12-30) | 2026-12-30 |
+| T13 | [ ] | `(him)` Babel does not dig its stairwell: cause found, repaired in 2.70.1, dug whole on the official server; waits for his test | inline | — | [babel](../knowledge/game/babel.md) | 2026-12-30 |
 | T37 | [ ] | No water animal seen in the zoo (2026-12-30); also sand floors upstairs with nothing under them | inline | — | [museum](../knowledge/game/museum-v2.md#water-animals-not-seen-2026-12-30) | 2026-12-30 |
 | T39 | [ ] | Museum exhibits become still models in action poses, like dioramas: a small scene with every age, others may join (his answer, 2026-12-30) | inline | — | [safari](../knowledge/game/safari.md) | 2026-12-30 |
 | T38 | [ ] (him) | Safari under the zoo: plan, empty rooms and the Outback (2.70.0), waits for his look | playgrounds/T38-safari/tasks.md | — | [safari](../knowledge/game/safari.md) | 2026-12-30 |
@@ -42,7 +43,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T26 | [ ] | `(him)` Mount whistle built in 2.49.0, waits for his test | playgrounds/T26-whistle/tasks.md | P24 | | 2026-12-28 |
 | T27 | [ ] | `(him)` Tome (field guide) built in 2.50.0, waits for his test | playgrounds/T27-field-guide/tasks.md | P25 | | 2026-12-28 |
 | T28 | [ ] | `(him)` Audit of Babel and zoo: leftovers removed, double build fixed (2.50.2), waits for his test | inline | — | [babel](../knowledge/game/babel.md) | 2026-12-28 |
-| T11 | [ ] | `(him)` Humbaba, the boss on top of Babel : phase 1 drawn, waits for his word | playgrounds/T11-humbaba/tasks.md | — | | 2026-12-26 |
+| T11 | [ ] | `(him)` Humbaba, the boss on top of Babel: phase 1 redrawn in three directions, pick A, B or C | playgrounds/T11-humbaba/tasks.md | — | | 2026-12-30 |
 
 **Current batch:** 2.40.0 pushed (the zoo, waiting for his test). Testing on hold, he will say when (2026-12-28). Mars terrain and red forests done (2.44.0); parked by him (2026-12-28). Zoo hold lifted by his racetrack and arena order (2026-12-29). Harpooner and Sailrunner removed in 2.47.0; ants finished in 2.48.0 (T9), waiting for his test.
 

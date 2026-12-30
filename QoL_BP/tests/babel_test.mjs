@@ -119,6 +119,45 @@ for (let rot = 0; rot < 4; rot++) {
   p.location.x -= 9000; B.scanTick(); ok(!!B.digging(), "coming back resumes it"); run();
   ok(B.babelSites()[0].st === "done" && left(w.cells, 68) === 0, `and every pit cell ends as air (${left(w.cells, 68)} left, started at ${from})`);
 }
+// T13, 2026-12-30: ground that is not there. The game may return a block that throws when it is read.
+const holes = (w, bad) => { const get = w.dim.getBlock.bind(w.dim), topm = w.dim.getTopmostBlock.bind(w.dim), thrower = { get typeId() { throw new Error("LocationInUnloadedChunkError"); }, get y() { return 0; } };
+  w.dim.getBlock = (q) => (bad(q.x, q.z) ? thrower : get(q)); w.dim.getTopmostBlock = (q) => (bad(q.x, q.z) ? thrower : topm(q)); };
+{ // one chunk that is no corner of a piece comes in late
+  const c = { x: 0, z: 0 }, w = mk(c, 0, () => 68), p = player(w.dim, 100, 0); setup(w.dim, p); let late = true;
+  holes(w, (x, z) => late && x >= -80 && x < -64 && z >= -80 && z < -64);
+  B.startDig({ ...c, rot: 0 }); let n = 0; for (; n < 300; n++) B.digTick(n);
+  ok(!B.digging().ready && w.log.cmds.filter((s) => s.startsWith("fill")).length === 0, "a chunk that is not there yet: the dig waits");
+  ok(w.log.cmds.filter((s) => /tickingarea add .* qolbabel0/.test(s)).length > 1, "and asks the game for the ground again");
+  late = false; run(); ok(B.babelSites()[0].st === "done" && left(w.cells, 68) === 0, "it comes in: the whole pit is dug");
+}
+{ // the ground goes away in the middle of the dig, and comes back
+  const c = { x: 0, z: 0 }, w = mk(c, 0, () => 68), p = player(w.dim, 100, 0); setup(w.dim, p); let gone = false; holes(w, (x) => gone && x < -64);
+  B.startDig({ ...c, rot: 0 }); let n = 0; while (!(B.babelSites()[0].lv < 40)) B.digTick(n++);
+  const lv = B.digging().s.lv; gone = true; for (let k = 0; k < 400; k++) B.digTick(n++);
+  ok(B.digging()?.s.lv === lv, "ground lost half way: no layer is skipped"); gone = false; run(); ok(left(w.cells, 68) === 0, "and the rest is dug when it is back");
+}
+{ // the game refuses the ticking areas: the player is told why
+  const c = { x: 0, z: 0 }, w = mk(c, 0, () => 68), p = player(w.dim, 100, 0); setup(w.dim, p); holes(w, (x) => x < 0);
+  const run0 = w.dim.runCommand.bind(w.dim); w.dim.runCommand = (s) => { if (s.startsWith("tickingarea add")) throw new Error("The maximum number of ticking areas has been reached"); return run0(s); };
+  B.startDig({ ...c, rot: 0 }); for (let n = 0; n < 1500; n++) B.digTick(n);
+  ok(p.msgs.filter((m) => /do not load.*maximum number of ticking areas/.test(m)).length === 1, "refused ticking areas: he reads why, once a minute");
+}
+{ // what world generation really leaves (official server 1.26.71): the middle piece alone, no gate lamps
+  const c = { x: -352, z: 688 }, w = mk(c, 0, hill), p = player(w.dim, c.x + 60, c.z); setup(w.dim, p);
+  const get = w.dim.getBlock.bind(w.dim); let whole = false; const placed = [];
+  w.dim.getBlock = (q) => { const b = get(q); return !whole && b.typeId === "minecraft:sea_lantern" ? { typeId: "minecraft:stone", y: q.y } : b; };
+  const run0 = w.dim.runCommand.bind(w.dim), cleared = []; w.dim.runCommand = (s) => { const m = s.match(/^fill (\S+) (\S+) (\S+) (\S+) (\S+) (\S+) air$/); if (m && +m[5] - +m[2] === 7) { cleared.push(m.slice(1).map(Number)); return; } return run0(s); };
+  world.structureManager = { place: (n, d, at) => { placed.push([n, at.x, at.z]); whole = true; } };
+  for (let k = 0; k < 20 && !B.digging(); k++) B.scanTick();
+  ok(placed.length === 9 && placed[0][1] === c.x - 32 && placed[0][2] === c.z - 32 && !!B.digging(), "only the middle was generated: the whole tower is placed over it and the dig starts");
+  ok(cleared.length === 48 && cleared.every((q) => q[0] === c.x - 32 && q[3] === c.x + 31 && (q[3] - q[0] + 1) * (q[4] - q[1] + 1) * (q[5] - q[2] + 1) <= 32768) && cleared[0][1] === -64 && cleared[47][4] === 319, "the old middle is taken away first, within the fill limit");
+  run(); ok(B.babelSites()[0].st === "done" && left(w.cells, 77) === 0 && w.log.outside === 0, "and the pit is dug to the bottom");
+}
+{ // a tower an older version called finished without digging it
+  const c = { x: 0, z: 0 }, w = mk(c, 0, () => 68), p = player(w.dim, 60, 0); setup(w.dim, p);
+  world.setDynamicProperty("qol:babelSites", JSON.stringify([{ ...c, rot: 0, st: "done", rim: 64 }]));
+  B.scanTick(); ok(!!B.digging(), "an old undug tower starts digging when he comes near"); run(); ok(left(w.cells, 68) === 0, "and is dug");
+}
 const lay = JSON.parse((await import("node:fs")).readFileSync(`${process.env.QOL_BP}/worldgen/structures/babel.json`, "utf8"));
 ok(lay["minecraft:jigsaw"].liquid_settings === "ignore_waterlogging", "the tower's slabs and stairs no longer soak up underground water");
 console.log(fails ? `${fails} FAILED` : "ALL PASSED"); process.exit(fails ? 1 : 0);

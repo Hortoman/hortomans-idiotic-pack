@@ -335,7 +335,7 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 **The four lands (2.54.0).** Past the island the ground goes on for ever and appears as you walk: Overworld north-west, Nether south-west (without its roof), Mars north-east, End south-east (the outer islands). Overworld, Nether and End are copied from your world, far from spawn; Mars is our own. If you outrun it you are held back until it arrives. The island also has a villa terrace with a main house, two guest cottages and a pool.
 
 ### Tower of Babel
-Not timed: it generates with the world in plains, deserts and savannas (new chunks only, 2.13.0, broken in the owner's test, 2026-12-27). 192 x 192, 38 storeys, mobs get nastier and chests get richer higher up. When you find it the pit is still full: the ground sinks layer by layer from the top, the old surface riding down, for about two minutes (estimate). Around the rim: about 60 mud-brick houses with a ladder up the outside and the way in through the roof. **The big structure files are not in this repo.**
+Not timed: it generates with the world in plains, deserts and savannas (new chunks only; repaired in 2.70.1, waits for the owner's test). 192 x 192, 38 storeys, mobs get nastier and chests get richer higher up. At first only its middle stands, in ground that was never dug. Come near and the whole tower appears at once (a short freeze is possible), then the ground sinks layer by layer from the top, the old surface riding down, for about two minutes (estimate). Around the rim: about 60 mud-brick houses with a ladder up the outside and the way in through the roof. **The big structure files are not in this repo.**
 
 ![rim houses](images/babel_houses.png)
 
