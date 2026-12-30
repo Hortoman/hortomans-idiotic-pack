@@ -102,11 +102,30 @@ def roar(M, n=66):
         R=dict(swing=[(0, a), (11, (16, -56, .70)), (20, (86, 2, .96)), (46, (84, -2, .95)), (e, a)], palm=[(0, hm["R"]["palm"][0][1]), (20, (0, 0, -1)), (46, (0, 0, -1)), (e, hm["R"]["palm"][0][1])]), L=dict(swing=[(0, b), (11, (14, -50, .62)), (20, (88, 6, .95)), (46, (86, 2, .94)), (e, b)] if ph != 3 else [(0, b), (e, b)], palm=[(0, (-.5, -.5, .6)), (20, (0, 0, -1)), (46, (0, 0, -1)), (e, (-.5, -.5, .6))], fingers=[(0, "claw"), (19, "splay"), (46, "splay"), (e, "claw")] if ph != 3 else [(0, "limp")]))
     if ph == 3: A.feet = dangling(M, n, (14,))
     F = A.run(); x = done(M, F, "roar", (0, 18), events=[dict(frame=18, what="roar")]); return with_shade(M, *x) if ph == 3 else x
+def pant(M):
+    """out of breath: THE opening, so it must be read from far. He sinks, the head hangs, the jaw falls open, one hand looks for the floor; three heavy breaths, each a little smaller; then he gathers himself and that is the warning that it is over
+    1 leans on the long arm, 2 the same but shorter and shaking, 3 the threads go slack and he hangs like washing, 4 stands over his sword"""
+    ph = M.phase; n = {1: 76, 2: 60, 3: 70, 4: 58}[ph]; hm = HOME(M); e = n - 1; B0, C0, H0 = V(*hm["body"][0][1]), V(*hm["chest"][0][1]), V(0, 0, 0) if ph == 4 else V(-14, -8, -16) if ph == 3 else V(4, 0, -8); j0 = {3: 14, 4: 3}.get(ph, 5); T = 13 if ph in (1, 3) else 10; a_, b_ = 13, n - 17
+    S_ = {1: V(1.5, -4.2, -1, -13, -6, -3), 2: V(1, -3.4, 0, -12, 7, 3), 3: V(-2, -9, 4, -16, 10, 7), 4: V(1, -2.6, 1, -13, 0, 0)}[ph]; k = 1.5 if ph < 3 else 1.2; I = range(a_, b_ + 1, 2); br = lambda i, d=0.0: math.sin(2 * math.pi * (i - a_ - d) / T) * (1 - .4 * (i - a_) / (b_ - a_)); tw = (lambda i: .8 * math.sin(i * 2.9)) if ph == 2 else (lambda i: 0.0)
+    body = [(0, B0), (5, B0 + V(0, 1.2, 0, 4, 0, 0))] + [(i, B0 + S_ + V(tw(i) * .4, .55 * k * br(i), 0, 2.4 * k * br(i), tw(i), 0)) for i in I] + [(n - 7, B0 + V(0, 1.0, .5, 5, 0, 0)), (e, B0)]
+    chest = [(0, C0), (5, C0 + V(5, 0, 0))] + [(i, C0 + V(-11 + 5.5 * k * br(i, 1.5), 0, S_[5])) for i in I] + [(n - 7, C0 + V(8, 0, 0)), (e, C0)]
+    hang = V(-30, 0, 0) if ph < 3 else V(-26, 14, 10) if ph == 3 else V(-34, 0, 0); head = [(0, H0), (6, H0 + V(8, 0, 0))] + [(i, H0 * .3 + hang + V(7 * k * br(i, 3), 2 * tw(i), 2.5 * br(i, 5))) for i in I] + [(n - 6, H0 + V(10, 0, 0)), (e, H0)]
+    jaw = [(0, j0), (5, j0 + 4)] + [(i, 27 + 10 * br(i, 2.5)) for i in I] + [(n - 7, 6), (e, j0)]; r0, l0 = hm["R"]["swing"][0][1], hm["L"]["swing"][0][1]; ends = lambda v, *q: [(0, v)] + list(q) + [(e, v)]; pr, pl = hm["R"]["palm"][0][1], hm["L"]["palm"][0][1]
+    if ph < 3:
+        R = dict(swing=ends(r0, (7, (40, -40, .84)), (15, (24, -64, .97)), (b_, (24, -65, .97)), (n - 8, (40, -44, .84))), palm=ends(pr, (14, (0, -1, -.35)), (b_, (0, -1, -.35))), fingers=ends("rest", (13, "splay"), (b_, "splay")), flex=[(0, 6), (14, -34), (b_, -34), (e, 6)])
+        L = dict(swing=ends(l0, (14, (22, -74, .80)), (b_, (20, -76, .80))), palm=ends(pl), fingers=ends("claw", (14, "limp"), (b_, "limp"), (n - 7, "claw")), flex=[(0, 14), (15, 4), (b_, 4), (e, 14)])
+    elif ph == 3: R = dict(swing=ends(r0, (8, V(*r0) + V(4, 6, 0)), (18, V(*r0) + V(-8, -14, .04)), (b_, V(*r0) + V(-9, -15, .04)), (n - 7, V(*r0) + V(4, 8, 0)))); L = dict(swing=ends(l0))
+    else:
+        R = dict(swing=ends(r0, (7, (44, -30, .82)), (15, (30, -46, .80)), (b_, (30, -47, .80)), (n - 8, (44, -40, .84))), blade=ends(hm["R"]["blade"][0][1], (15, (.35, .06, -.80, -.60)), (b_, (.35, .06, -.80, -.60))))
+        L = dict(swing=ends(l0, (14, (26, -62, .80)), (b_, (25, -63, .80))), fingers=ends("claw", (14, "limp"), (b_, "limp"), (n - 7, "claw")))
+    A = Act(M, n, soft=1.4, body=body, chest=chest, head=head, jaw=jaw, breath=0.0, thud=[(14, .5)] if ph != 3 else [], R=R, L=L)
+    if ph == 3: A.feet = dangling(M, n, ())
+    F = A.run(); x = done(M, F, "pant", events=[dict(frame=f, what="breath") for f in range(a_ + 3, b_, T)], open=(4, n - 9)); return with_shade(M, *x) if ph == 3 else x
 MORE = {1: {}, 2: dict(walk=hunt), 3: dict(idle=idle3, walk=hauled, flail=flail, drop=drop), 4: dict(idle=idle4, whirl=whirl, cleave=cleave)}
 if __name__ == "__main__":
     import engine
     for ph, d in MORE.items():
-        todo = {k: v for k, v in {**d, "stagger": stagger, "roar": roar}.items() if not sys.argv[1:] or f"{k}{ph}" in sys.argv[1:]}
+        todo = {k: v for k, v in {**d, "stagger": stagger, "roar": roar, "pant": pant}.items() if not sys.argv[1:] or f"{k}{ph}" in sys.argv[1:]}
         if not todo: continue
         M = engine.cast(ph, True); M.phase = ph; stance(ph)
         for k, fn in todo.items(): F, x = fn(M); check(M, F, x); m = len(F); print(look(M, F, x, out=f"{k}{ph}", frames=[round(j * (m - 1 if not x["loop"] else m) / (15 if not x["loop"] else 15)) for j in range(15 + (not x["loop"]) * 0)], sc=2.6, at=(0, 36, -24)), flush=True)
