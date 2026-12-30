@@ -302,15 +302,17 @@ A **radio block** (6 planks, redstone, tantalum) plays for everyone within 24 bl
 ## 3. Dimensions and places
 
 ### Mars (2.11.0, works in the owner's test, 2026-12-27; needs Minecraft 26.50 or newer)
-![Mars, the whole map](images/mars_map.png)
+**From orbit:**
+![Mars from orbit, with close-ups of the landing, Olympus, a red forest and broken land](images/mars_satellite.jpg)
 
-![where the landforms are](images/mars_forms.png)
+**Biomes:**
+![the biomes of Mars, with every alien town](images/mars_biomes.png)
+
+**Below the ground:**
 
 ![Mars below the ground: caves, lava tubes, hell](images/mars_under.png)
 
-![the land round the landing](images/mars_landing.png)
-
-*Drawn from the code of the pack: 155 alien towns and the one at the landing, every red forest, cave and lava tube.*
+*Drawn from the code of the pack, not screenshots: 155 alien towns and the one at the landing, every red forest, cave and lava tube. The map of the temple is further down.*
 
 One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data. It wraps east to west; ice walls north and south. Orange sky. Land is built as you go (5 chunks each way); what you dig stays dug.
 * Deepest ground about y 6; Olympus Mons tops out about y 310, about 210 blocks above its plain; Valles Marineris about 130 deep at the landing.
@@ -345,7 +347,9 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
   * **Inside:** a columned hall with a false door; two equal stairs down to two equal tombs, one of which bites; loose gravel to the room of the scales; a hidden ladder; a gallery of 44 steps up; the hall of the coffin, right under the black pyramid. He stands there without a head. Before his feet the floor is torn open and a stair of bones goes down to the gate of hell.
   * **Hell (2.77.0, untested)**, behind that gate: one hall 256 x 320 and about 85 high, dug under the plateau south of the black pyramid, with red air of its own. A balcony; a stair that is a spine; an avenue of ribs; swords, gibbets and cages; four falls of blood; a frozen black lake with an island, nine black needles and an empty armor stand (where Nyarlathotep's skull will go; he is not in the game yet); a town that never stops burning; a horned skull 70 high; a cathedral hanging upside down from the roof. 7 chests: 3 in the mouth of the skull, 4 near the town. Nothing lives there yet.
   * The aliens' camp (cells, bunks, store, hatchery, workshop) is east of the columned hall. Abducted, you wake up in a cell.
-![the way from the landing to the summoning place, from the side and from above](images/mars_layout.png)
+
+**Map of the temple complex** (green is the way to walk):
+![the temple complex from the air, its lower and upper storey, a cut from the side, and hell](images/mars_temple_map.png)
 
 ![hell: from the balcony, the ribs, the summoning place, the skull, the swords, looking back](images/mars_hell.png)
 
