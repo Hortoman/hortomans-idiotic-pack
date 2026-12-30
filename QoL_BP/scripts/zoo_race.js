@@ -150,7 +150,7 @@ export function openPost(player) {
   const f = new ActionFormData().title("Race post")
     .body(`Racers: ${names.join(", ") || "none yet"}\nYour own time: cross the chequered line and go round.`)
     .button(race ? "Run it again" : "Start race").button("Choose racers").button("Clear the track");
-  return askForm(player, f).then((r) => {
+  return askForm(player, f, "race").then((r) => {
     if (r.canceled) return;
     if (r.selection === 0) { if (!ids.length) chooseForm(player); else startRace(player); }
     else if (r.selection === 1) chooseForm(player);

@@ -271,7 +271,7 @@ export async function openTome(p, opts = {}) {
   }
   const hasBack = typeof opts.onBack === "function";
   if (hasBack) f.button("Back", "textures/ui/menu/back");
-  const r = await askForm(p, f);
+  const r = await askForm(p, f, "tome");
   if (r.canceled) return;
   if (hasBack && r.selection === pages.length) return opts.onBack();
   if (pages[r.selection]) return openPage(p, pages[r.selection], { list: pages, onBack: () => openTome(p, opts) });

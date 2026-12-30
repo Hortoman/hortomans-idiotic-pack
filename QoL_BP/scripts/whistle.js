@@ -93,7 +93,7 @@ export function blow(p) {
   if (!list.length) { call(p, undefined); return; }
   const form = new ActionFormData().title("Your mounts");
   for (const r of list) form.button(`${r.n}\n§8${MOUNTS[r.t]?.name ?? r.t}`);
-  askForm(p, form).then((res) => { if (!res.canceled) call(p, list[res.selection].id); }).catch((e) => warnOnce("whistle-form", e));
+  askForm(p, form, "whistle").then((res) => { if (!res.canceled) call(p, list[res.selection].id); }).catch((e) => warnOnce("whistle-form", e));
 }
 export function initWhistle() {
   const last = new Map();
