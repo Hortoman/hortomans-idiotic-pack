@@ -83,6 +83,7 @@ export function isFriend(player, e) {
 }
 // Thumbs on glass, or a stick: a shot that would just miss a monster (2.5 degrees or less) is turned onto it. Whoever has a mouse aims alone.
 export const HELP = 2.5, HELP_RANGE = 32;
+const PEACE = ["minecraft:enderman", "minecraft:zombie_pigman"];   // they do nothing until they are hit: nobody is helped into that
 export function helped(player, dim, h, v, skip) {
   let how; try { how = player.inputInfo?.lastInputModeUsed; } catch {}
   if (how !== "Touch" && how !== "Gamepad") return v;
@@ -90,7 +91,7 @@ export function helped(player, dim, h, v, skip) {
     if (look(dim, h, v, HELP_RANGE, player, skip).hit) return v;
     let best = HELP, out = v;
     for (const e of dim.getEntities({ families: ["monster"], location: h, maxDistance: HELP_RANGE })) {
-      if (skip(e)) continue;
+      if (skip(e) || PEACE.includes(e.typeId)) continue;
       const a = e.location, top = e.getHeadLocation().y, d = { x: a.x - h.x, y: a.y + (top - a.y) * 0.7 - h.y, z: a.z - h.z }, n = Math.hypot(d.x, d.y, d.z) || 1, dir = { x: d.x / n, y: d.y / n, z: d.z / n };
       const off = Math.acos(Math.min(1, dir.x * v.x + dir.y * v.y + dir.z * v.z)) * 180 / Math.PI - Math.atan(0.3 / n) * 180 / Math.PI;
       if (off < best && look(dim, h, dir, HELP_RANGE, player, skip).hit?.id === e.id) { best = off; out = dir; }
