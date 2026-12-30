@@ -106,6 +106,10 @@ def joints(M, P, t=0.0):
     if "sword" in S.b: u = unit(S["sword"]["tail"] - S["sword"]["head"]); w += [at("sword"), P.at("sword", S["sword"]["head"] + u * 34 + unit(M.B.hands["R"].along) * 3)]
     else: w += [w[7], w[8]]
     return [[round(float(v) * SCALE / 16, 2) for v in (q[0], q[1], q[2] - t)] for q in w]
+def of_blocks(q):
+    """what real blocks will be: the logs and the stone foot. Rope, nails, hilt and chain stay"""
+    from gibbet import AXIS, BLOCK, TALL
+    m = q.o + (q.eu + q.ev) / 2; flat_ = max(abs(m[0]), abs(m[2] - AXIS)); side = abs(flat_ - BLOCK / 2) < .06 and max(np.abs(q.n)) > .99; return bool(side or m[1] > TALL * BLOCK - .3 and abs(q.n[1]) > .99 and flat_ < 5.5 or m[1] < 14)
 LIMB = {"R": ((6, 7, .40), (7, 8, .50)), "L": ((10, 11, .40), (11, 12, .50)), "blade": ((19, 20, .42),), "footL": ((16, 17, .4), (17, 18, .5))}
 def strikes(ph, a, J, x):
     """for each blow: from which tick to which it bites, with which limb, and how hard. A limb bites while its end moves fast, round the picture of the hit"""
@@ -120,12 +124,34 @@ def shade_at(Sh, P, t):
     out = {}
     for n, (A_, p) in Sh.at(P, t).items(): L = float(np.linalg.norm(A_[:, 1])); R = A_ / np.maximum(np.linalg.norm(A_, axis=0), 1e-9); R[:, 2] = np.cross(R[:, 0], R[:, 1]); out[n] = (R, p, L)
     return out
+def pieces(ph, M, C, info, J, X, poses):
+    """a grab is cut where its luck is decided: one beginning, and an end each for held, killed, missed. The game cannot jump into the middle of a clip"""
+    def cut(new, src, a, b=None):
+        W, l = C[src]; b = b or len(W); C[new] = (W[a:b], False); y = {k: v for k, v in info[src].items() if k not in ("strikes",)}; y["seconds"] = round((b - a) / 20, 2)
+        if "held" in y: y["held"] = y["held"][a:b]
+        for k in ("events", "blows"):
+            if k in y: y[k] = [{**e, "frame": e["frame"] - a} for e in y[k] if a <= e["frame"] < b]
+        if y.get("open"): y["open"] = [max(0, y["open"][0] - a), y["open"][1] - a]
+        info[new] = y; J[new] = J[src][a:b]; full = strikes(ph, src, J[src], X[src]); y["strikes"] = [{**q, "a": max(0, q["a"] - a), "b": min(b - a, q["b"] - a)} for q in full if q["b"] >= a and q["a"] < b]
+    def let_go(new, src, at, n):
+        """from the middle of a move that found nobody back to the common stance: bent, empty hands, slowly up"""
+        from fight import mixed
+        A_, B_ = poses[src][at], poses["idle"][0]; F = []
+        for i in range(n): P = mixed(M, A_, B_, mj(i, 9, n - 1)); F.append(P)
+        F = M.finish(F, False); extra = {k: v for k, v in C[src][0][at].items() if k == "away" or k.startswith("seg")}; W = [{**p.bones(), **({"away": (np.eye(3), np.zeros(3), 1e-3)} if ph > 2 else {}), **({"pool": (np.eye(3), np.zeros(3), 1e-3)} if ph == 4 else {})} for p in F]
+        if ph == 3: W = [{**w, **shade_at(CG.SHADE, p, i / 20)} for i, (w, p) in enumerate(zip(W, F))]
+        C[new] = (W, False); J[new] = [joints(M, p) for p in F]; info[new] = dict(seconds=round(n / 20, 2), loop=False, open=[4, n - 10])
+    if ph in (1, 2):
+        g = 50; cut("grab", "grab_high", 0, g); cut("grab_bites", "grab_high", g - 1); cut("grab_head", "grab_low", g - 1); let_go("grab_empty", "grab_high", g - 1, 46); [z.pop(k) for z in (C, info, J) for k in ("grab_high", "grab_low")]
+    if ph > 2:
+        from chains import ways
+        W = ways(ph); r_, g = W.rel, W.got; cut("chain", "chain_miss", 0, r_ - 1); cut("chain_held", "chain_grab", r_ - 2); cut("chain_head", "chain_grab_low", r_ - 2); cut("chain_floor", "chain_miss", r_ - 2); [z.pop(k) for z in (C, info, J) for k in ("chain_grab", "chain_grab_low", "chain_miss")]
 def make(ph):
     M = E.cast(ph, True); M.phase = ph; stance(ph); name = f"humbaba_phase{ph}"; G = Rig(M); C, info = {}, {}
     def put(n, F, x, loop): C[n] = (F, loop); info[n] = dict(seconds=round(len(F) / 20, 2), loop=loop, warning=list(x.get("tell", (0, 0))), blows=[{k: h_[k] for k in ("frame", "at", "size", "power") if k in h_} | {"blocks": round(math.hypot(h_["at"][0], h_["at"][2]) * SCALE / 16, 1)} for h_ in x.get("hits", [])], **({"travel_blocks": round(float(x["travel"][-1]) * SCALE / 16, 1)} if "travel" in x and abs(float(np.ravel(x["travel"])[-1])) > 1 else {}))
     if ph > 2:                                                       # the long chain (and in phase 4 the pool he climbs out of): one bone hides them all in every move that does not use them
         G.add("away", None, (0, 0, 0)); [G.add(f"seg{k}", "away", (0, 0, 0)) for k in range(CH.NSEG)]; [G.q[q.bone].append(q) for q in CH.chain_quads()]
-    if ph == 3: Sh = stilts(G, M)
+    if ph == 3: Sh = CG.SHADE = stilts(G, M)
     if ph == 4: G.add("pool", "away", (0, 0, 0)); [G.q["pool"].append(q) for q in PH.Shade(E.cast(3, True)).B.quads if q.bone == "pool"]; stance(4)
     HIDE, SHOW = (np.eye(3), np.zeros(3), 1e-3), (np.eye(3), np.zeros(3))
     poses, J, info_x = {}, {}, {}
@@ -149,7 +175,7 @@ def make(ph):
         L = round(GB.LOOP * 20); put("idle", [GB.hung(M, i / 20, 0).bones() for i in range(L)], {}, True); EY = GB.Eye(M); G.add("eye", "head", EY.c); G.q["eye"] = list(EY.B.quads); hs = [GB.hung(M, i / 20, ease(i, 10, 70), V(0, 18, -90)) for i in range(90)]
         def lit(P, o): B = P.bones(); R, t = EY.at(P, (0, 18, -90), 1.0)["eyeR"]; B["eye"] = (R, t, max(1e-3, o)); return B
         put("wake", [lit(P, ease(i, 4, 10)) for i, P in enumerate(hs)], {}, False); C["idle"] = ([lit(GB.hung(M, i / 20, 0), 0) for i in range(L)], True)
-        P = GB.post(); G.add("post", None, (0, 0, 0)); [G.q["post"].append(q) for q in P.quads]
+        P = GB.post(); G.add("post", None, (0, 0, 0)); [G.q["post"].append(q) for q in P.quads if not of_blocks(q)]
     if ph == 1: bf, bt = CG.free(M); J["break_free"] = [joints(M, p) for p in bf]; put("break_free", [p.bones() for p in bf], dict(events=[dict(frame=34, what="off_the_post"), dict(frame=45, what="lands")]), False); info["break_free"]["road"] = [round(float(z) * SCALE / 16, 2) for z in bt]
     if ph == 2: f, _, sw = CG.opened(E.cast(1, True), M); stance(2); J["opened"] = [joints(M, p) for p in f]; put("opened", [p.bones() for p in f], {}, False); info["opened"]["note"] = f"takes over from burst of phase 1 at picture {sw}; the skin is humbaba_skin"
     if ph in (2, 3):
@@ -160,6 +186,7 @@ def make(ph):
         if ph == 3: M2 = E.cast(2, True); put("gather", CG.gathered(M2, M, Sh, G, G.owner, poses["idle"]), {}, False)
     if ph > 2:
         for n, (F, l) in C.items(): [W.setdefault("away", HIDE) for W in F]
+    pieces(ph, M, C, info, J, info_x, poses)
     d = OUT / f"phase{ph}"; d.mkdir(parents=True, exist_ok=True); geo, im = G.geometry(name); from PIL import Image
     an = {f"animation.{name}.{k}": clip(G, F, l) for k, (F, l) in C.items()}
     for k, (F, l) in C.items(): w = readback(G, an[f"animation.{name}.{k}"], F); info[k]["off"] = w[0]; print(f"   {k:12s} {len(F) / 20:5.1f} s  {len(json.dumps(an[f'animation.{name}.{k}'], separators=(',', ':'))) / 1000:6.0f} KB  worst {w}", flush=True)
