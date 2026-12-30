@@ -5,7 +5,7 @@ Say where a hand or a foot must be; the limb finds its way. The game cannot do t
 | File | What it gives |
 |---|---|
 | `ik.py` | `Skeleton`, `Pose` (`limb` two bones, `chain` three or more, `aim`, `blend` for a neck), `Hand` with `curl` and `grip` (closes until it touches), `Gait` (feet command, so they do not slide), `Steps` (the same, but each footfall is written down: for skips and changes of rhythm), `Strands` (what hangs) |
-| `mesh.py` | `Body.loft`: closed limbs of flat faces that share corners and really taper, after Alfaromega's `facet`. Shadow baked in, buried faces left out, a camera with ground and shadow |
+| `mesh.py` | `Body.loft`: closed limbs of flat faces that share corners and really taper, after Alfaromega's `facet`. Shadow baked in, buried faces left out, `last` for a coat of dirt over everything and `few` for a small palette ([why](../../.synaptic/knowledge/building/mob-grime.md)), a camera with ground and shadow |
 | `bedrock.py` | `write`: geometry, texture, animations. `check`: reads the files back and measures how far each corner is from the drawing |
 
 ## A mob in five steps
@@ -18,4 +18,4 @@ Say where a hand or a foot must be; the limb finds its way. The game cannot do t
 
 ## Weight
 
-A face costs a sixth of a whole box to draw. Humbaba: 7,692 faces, as much as 1,280 full boxes; the pack's guide says 430. **Never opened in the game or on a phone.** Cheaper: fewer `sides`, fewer rings, `one` ring on hidden bowels. The files are checked only by our own reader.
+A face costs a sixth of a whole box to draw. Humbaba: 7,897 faces, as much as 1,320 full boxes; the pack's guide says 430. **Never opened in the game or on a phone.** Cheaper: fewer `sides`, fewer rings, `one` ring on hidden bowels. The files are checked only by our own reader.

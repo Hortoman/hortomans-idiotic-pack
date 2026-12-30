@@ -10,7 +10,7 @@ from scipy.ndimage import uniform_filter, map_coordinates, gaussian_filter
 unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
 class Quad: __slots__ = ("o", "eu", "ev", "f", "bone", "tex", "n", "res", "two")
 class Body:
-    def __init__(s, lo=(-52, -6, -52), hi=(52, 86, 44), step=.8): s.quads, s.occ, s.grid, s.lo, s.hi, s.st, s.seed = [], [], None, np.array(lo, float), np.array(hi, float), step, 0
+    def __init__(s, lo=(-52, -6, -52), hi=(52, 86, 44), step=.8): s.quads, s.occ, s.grid, s.lo, s.hi, s.st, s.seed, s.last = [], [], None, np.array(lo, float), np.array(hi, float), step, 0, None
     def face(s, bone, K, C, paint, args, res, grow=.1, two=False):
         """K: corners a0 b0 b1 a1 (a, b round the limb; 0, 1 along it); C a point inside; args(u, v) with u, v in 0..1 -> what the paint needs"""
         a0, b0, b1, a1 = K; m0, m1 = (a0 + b0) / 2, (a1 + b1) / 2; l = unit(m1 - m0); w = (b0 - a0) + (b1 - a1)
@@ -26,6 +26,7 @@ class Body:
             v = np.clip((T - (k[0][1] + k[1][1]) / 2) / max(1e-6, (k[2][1] + k[3][1]) / 2 - (k[0][1] + k[1][1]) / 2), 0, 1); xa, xb = k[0][0] + (k[3][0] - k[0][0]) * v, k[1][0] + (k[2][0] - k[1][0]) * v; u = np.clip((U - xa) / np.where(np.abs(xb - xa) < 1e-6, 1e-6, xb - xa), 0, 1)
             P = mid + U[..., None] * w + T[..., None] * l; q = args(u, v); q.P, q.n = P, n; q.N = unit(q.N * .8 + n * .35); c = paint(q)
             if not getattr(paint, "raw", False): c = s.light(c, q)
+            if s.last: c = s.last(c, q, s.hidden(P, q.N), bool(getattr(paint, "raw", False)), getattr(paint, "soil", 1.0))      # a last coat over everything: dirt, blood
             c = np.clip(c, 0, 255); c[~inn] = np.nan; return c.astype(np.float32)
         q = Quad(); q.o, q.eu, q.ev, q.f, q.bone, q.tex, q.n, q.res, q.two = mid - w * W - l * H, w * 2 * W, l * 2 * H, tex, bone, None, n, res, two; s.quads.append(q)
     def loft(s, bone, pts, W, paint, D=None, sides=6, F=(0, 0, -1), dome=(0, 0), res=None, solid=True, form=None, turn=.5, L=None, s0=0.0, smooth=0, cap=1):
@@ -90,6 +91,12 @@ class Body:
         s.grid is None and s.bake()
         for q in s.quads:
             if q.tex is None: q.tex = q.f()
+        return s
+    def few(s, n=128, skip=()):
+        """as the old engines did: the whole body with so many colours and no more"""
+        from PIL import Image
+        Qs = [q for q in s.quads if q.bone not in skip]; ok = [~np.isnan(q.tex[..., 0]) for q in Qs]; A = np.concatenate([q.tex[k] for q, k in zip(Qs, ok)]).astype(np.uint8); w = 1024; pad = np.concatenate((A, np.zeros((-len(A) % w, 3), np.uint8))).reshape(-1, w, 3); B = np.asarray(Image.fromarray(pad).quantize(n, Image.Quantize.MAXCOVERAGE, kmeans=3, dither=Image.Dither.NONE).convert("RGB")).reshape(-1, 3)[:len(A)]; i = 0
+        for q, k in zip(Qs, ok): m = int(k.sum()); q.tex[k] = B[i:i + m]; i += m
         return s
     def texels(s): return sum(q.tex.shape[0] * q.tex.shape[1] for q in s.quads)
 # ---- the picture
