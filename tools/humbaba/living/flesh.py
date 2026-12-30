@@ -161,7 +161,8 @@ LEAN = True
 LONG = ("upper", "mid", "fore", "thigh", "shin", "meta")
 class Flesh(Body):
     """the same calls for every phase; what each phase makes of them is decided here"""
-    def __init__(s, phase): super().__init__(hi=(52, 92, 44)); s.phase = phase
+    def __init__(s, phase): super().__init__(hi=(52, 92, 44)); s.phase = phase; s.mute = phase == 0          # mute: phase 0 takes the skeleton of the others and none of their flesh
+    def face(s, *a, **k): return None if s.mute else Body.face(s, *a, **k)
     def lean(s, bone, pts, W, paint, D=None, sides=6, F=(0, 0, -1), dome=(0, 0), **k):
         """every limb goes through here: two sides less and two rings out of three. What makes it round is the paint, which still knows the true curve. LEAN = False gives the heavy body back"""
         if LEAN and not bone.startswith("eye") and not (bone == "head" and getattr(paint, "kind", "") == "gut"):
@@ -174,6 +175,7 @@ class Flesh(Body):
         return Body.loft(s, bone, pts, W, paint, D, sides, F, dome, **k)
     def gone(s, b): return s.phase == 3 and (b in ("midL", "foreL", "handL", "shinR", "metaR", "footR") or (b[0] in "ft" and b[-1] == "L" and b[1:-1].rstrip("abc").isdigit()) or b in ("taL", "tbL", "tcL"))
     def loft(s, bone, pts, W, paint, D=None, sides=6, F=(0, 0, -1), dome=(0, 0), **k):
+        if s.mute: return
         go = s.lean; ph, kd, base = s.phase, getattr(paint, "kind", ""), bone[:-1] if bone[-1] in "RL" else bone; ar = lambda x, f: None if x is None else np.array(x, float) * f
         if ph == 1 or not kd and not s.gone(bone): return go(bone, pts, W, paint, D, sides, F, dome, **k)
         if s.gone(bone): return
@@ -220,6 +222,100 @@ def bones_only(S, B, C, W, D, F, arms, legs):
     for e in (-1, 1): hp = legs[e][0]; n = "R" if e < 0 else "L"; go("hips", [p + (e * .8, 1.0, 2.6), p + (e * 3.6, 4.2 - (e > 0) * 1.6, 2.4), p + (e * 6.0, 4.0 - (e > 0) * 2.4, -.8), hp + (e * 1.0, .6, 0)], [2.0, 5.0, 3.6, 2.6], gore, [1.4, 1.1, 1.1, 2.2], 7, (0, .3, 1), (1, 1), smooth=7, solid=False); go("hips", [hp, p + (e * 2.4, -1.4, -2.8), p + (e * .4, -1.9, -3.6)], [2.2, 1.6, 1.4], gore, None, 5, (0, 0, -1), (1, 1), solid=False)
     for e in (-1, 1): J = arms[e]; X = lambda *q: wrong((e * q[0], q[1], q[2])); n = "R" if e < 0 else "L"; go("clav" + n, [X(1.0, 44.6, -3.6), X(4.2, 46.6, -4.0), J[0]], [1.3, 1.1, 1.9], gore, None, 6, (0, 0, -1), (1, 1), smooth=6, solid=False); go("clav" + n, [X(2.4, 46.8, 5.2), X(4.6, 43.2, 7.4), X(3.6, 38.0, 8.2)], [2.4, 5.0, .9], gore, [.8, .7, .5], 6, (0, .3, 1), (1, 1), smooth=6, solid=False); go("clav" + n, [X(2.6, 46.6, 5.4), X(6.2, 47.2, 3.4), J[0] + (0, 1.2, 0)], [1.2, 1.2, 1.8], gore, None, 5, (0, 1, 0), (1, 1), smooth=5, solid=False)
     for v, L in ((.42, 6.5), (.50, 5.0), (.57, 7.5)): i = int(v * (N - 1)); c = C[i] + unit(F[i]) * D[i] * .35 + (3.0 * math.sin(v * 40), -1, 0); B.sheet("chest", (c - (1.2, 0, 0), c + (1.2, 0, 0), c + (.7, -L, .2), c + (-.5, -L * .9, 0)), shred(.40), 4, (0, 0, -1))
+# ---- phase 0: what hung there for ages
+OLD_ = hexs("1b120b", "3a2917", "644c30", "8c7551", "ae9a72", "c9b992", "ded3b2")
+def oldbone(tone=.62, ends=1.0, stain=0., res=3.2):
+    """bone long dry: grey and yellow in turns, split along its length, flaked, spongy and brown at the ends. stain: where old blood ran, from the start of the bone (over 0) or towards its end (under 0)"""
+    def f(q):
+        big, fib, fine = fractal(q.P, 4.6, 701, 3), along_noise(q, .55, 10, 703), smooth(q.P, .75, 705); e = np.clip(np.maximum(.13 - q.v, q.v - .87) * 8, 0, 1) * ends; t = tone - .02 + (big - .5) * .62 + (fib - .5) * .26 + .10 * q.N[..., 1] - .13 * e; c = shade(OLD_, t)
+        grey = np.clip((smooth(q.P, 6.5, 707) - .5) * 3, 0, .7)[..., None]; c = c * (1 - grey) + (c.mean(-1, keepdims=True) * np.array((1.0, 1.0, .95))) * grey                              # bleached here, yellow there
+        fl = smooth(q.P * (1, .55, 1), 1.9, 709) + .16 * (fine - .5); c = np.where((fl > .80)[..., None], c * 1.10 + 5, np.where((fl > .765)[..., None], c * .72, c))                                 # the outer skin of the bone comes off in flakes: a dark lip, paler under it
+        cr = np.abs(along_noise(q, 1.25, 13, 711) - .5); c = np.where((cr < .011)[..., None], c * .46, np.where((cr < .034)[..., None], c * 1.08, c)); pit = fine > .93 - .20 * e; c = np.where(pit[..., None], c * .74, c)
+        if stain: x = q.v if stain > 0 else 1 - q.v; c = over(c, (62, 27, 15), np.clip((along_noise(q, .8, 9, 713) - .42 - .62 * x) * 5 + .25, 0, 1) * abs(stain) * .85)
+        return c
+    return mat(f, res)
+def oldtooth(): return mat(lambda q: over(np.where((np.abs(along_noise(q, .5, 7, 721) - .5) < .035)[..., None], .55, 1.0) * shade(hexs("2b1c10", "5c4427", "927648", "bda674", "dccd9f", "eee6c8"), .22 + .80 * np.clip(q.v * 1.3, 0, 1) + (along_noise(q, .45, 6, 723) - .5) * .4), (48, 26, 15), np.clip(.62 - q.v * 2.4, 0, .85)), 4)
+def aged(c, q, o, eye, soil):
+    """the coat of phase 0 in place of filth(): dust on top, soil and a little old brown in the hollows, nothing wet"""
+    if eye: return c
+    P = q.P; big, fine, run = fractal(P, 5.2, 731), fractal(P, 1.5, 733), smooth(P * (1, .14, 1), .7, 735); c = overlay(c, .5 + (fine - .5) * 1.2 + (big - .5) * .9, .45); d = np.clip(o * 1.8 + (run - .5) * .7 + (big - .5) * 1.0 - .26, 0, 1); c = c * (1 - d[..., None] * np.array((.64, .71, .79)))
+    c = over(c, (70, 30, 17), np.clip((run * .6 + big * .5 + o * .45 - .80) * 6, 0, 1) * .55); return over(c, (92, 98, 66), np.clip((fractal(P, 3.4, 737) - .57) * 9, 0, 1) * np.clip(q.N[..., 1] * .7 + .45, 0, 1) * .5)                 # and a grey lichen where rain falls
+def old_bones(S, B, C, W, D, F, arms, legs):
+    """the whole skeleton, every bone where the flesh had it, on the same names. Light: 5 sides to a long bone, 4 to a rib; the rest is paint"""
+    N = len(C); go = lambda *a, **k: Body.loft(B, *a, **k); side = lambda a, b: unit(np.cross(a, b)); z = lambda *w: [x * Z_ for x in w]; tooth_ = oldtooth()
+    def long(b, p, q, w, k=1.0, f=(0, 0, -1), sides=5, bow=0, paint=None, shut=True, thin=.62):
+        """a long bone: two knuckled ends, wider across the hinge, and a waisted shaft"""
+        d = q - p; f = np.array(f, float); T, X, Y = zip(*(((-.035, .55, .6), (.02, 1.16, .92), (.14, thin * 1.10, thin * 1.08), (.84, thin, thin), (.98, 1.12, .92), (1.03, .6, .6)) if shut else ((0, 1.1, .95), (.45, thin, thin), (1, 1.0, .9)))); go(b, [p + d * t + f * bow * math.sin(math.pi * min(1, max(0, t))) for t in T], [w * x for x in X], paint or oldbone(), [w * k * y for y in Y], sides, f, solid=shut)
+    # ---- spine
+    at_ = lambda v: min(N - 2, max(1, int(round(v * (N - 1))))); names = lambda v: "hips" if v < .24 else "spine" if v < .36 else "chest" if v < .66 else "neck1" if v < .80 else "neck2"; K = 16; vb = oldbone(.56, 1.2)
+    for k in range(K):
+        v = .10 + .86 * k / (K - 1); i = at_(v); u = unit(C[i + 1] - C[i - 1]); f = unit(F[i] - u * (F[i] @ u)); c = C[i] - f * D[i] * .24; sd = np.cross(u, f); b = names(v); w = 2.6 + .9 * math.sin(math.pi * v); g = .5 * .86 / (K - 1) * 48
+        go(b, [c - u * g * .92, c, c + u * g * .92], [w * 1.16, w * .74, w * 1.16], vb, [w, w * .7, w], 5, -f, turn=0, solid=True); L = 2.0 + 2.8 * math.sin(math.pi * min(1, v * 1.25)); r = c - f * w * .2; go(b, [r, r - f * L * 1.25 - u * 1.5], [.9, .4], vb, [2.0, .7], 4, u, solid=False)
+        if .18 < v < .58: [go(b, [c - f * w * .15, c + sd * e * w * 1.2 + u * .1 - f * .5], [1.1, .55], vb, .7, 4, u, solid=False) for e in (-1, 1)]
+    # ---- ribs, all of them, and the breastbone
+    st = []
+    for k in range(7):
+        v = .375 + .038 * k; i = at_(v); u = unit(C[i + 2] - C[i - 2]); f = unit(F[i] - u * (F[i] @ u)); sd = side(u, f); w, d = W[i] * .60, D[i] * .66; far = (.95, .72, .5, .34, .3, .3, .34)[k]
+        for e in (-1, 1): A = np.linspace(2.80, far, 6); go("chest", [C[i] + sd * e * math.sin(a) * w * (1.0 + .03 * math.sin(k * 5 + e)) + f * math.cos(a) * d - u * (3.4 * math.sin(max(0, 1 - a / 2.8) * 1.75) + .3 * math.sin(k * 3 + e)) for a in A], np.linspace(1.35, 1.15, len(A)), oldbone(.64, .7), np.linspace(.8, .62, len(A)), 4, u, solid=False)
+        if k > 1: st.append(C[i] + f * (d * .97 + .1) - u * 3.2)
+    st = st[::-1]; f = unit(F[at_(.5)]); go("chest", [st[0], st[1], st[3], st[4], st[4] * 2 - st[3] - (0, 1.2, 0)], [2.9, 1.9, 2.0, 1.5, .3], oldbone(.60), [.8, .7, .7, .6, .2], 4, f, solid=False)
+    # ---- girdles
+    p = C[at_(.09)]; bl = oldbone(.60, .8)
+    go("hips", [p + (0, 3.2, 1.6), p + (0, .4, 2.6), p + (0, -2.6, 2.2), p + (0, -4.4, .8)], [4.2, 3.2, 1.8, .3], bl, [1.6, 1.5, 1.0, .3], 4, (0, 0, 1), solid=False)                             # sacrum and its little tail
+    for e in (-1, 1):
+        n = "R" if e < 0 else "L"; hp = legs[e][0]; J = arms[e]; X = lambda *q: wrong((e * q[0], q[1], q[2]))
+        go("hips", [p + (e * 1.0, .6, 2.8), p + (e * 3.4, 4.4, 2.6), p + (e * 6.2, 5.0, .2), p + (e * 6.6, 2.6, -1.8), hp + (e * .9, .4, -.2)], [2.2, 5.6, 5.4, 3.6, 2.9], bl, [1.2, .8, .8, 1.0, 2.4], 4, (0, .35, 1), solid=False)                        # the wing of the pelvis
+        go("hips", [hp + (e * .5, 0, -.2), p + (e * 2.6, -1.4, -2.9), p + (e * .2, -1.9, -3.6)], [2.4, 1.3, 1.6], bl, None, 4, (0, 0, -1), solid=False); go("hips", [hp + (e * .3, -.6, .4), p + (e * 3.0, -4.6, .2), p + (e * 1.2, -3.4, -3.0)], [2.0, 1.7, 1.0], bl, None, 4, (0, 0, -1), solid=False)
+        go("clav" + n, [X(.8, 44.4, -4.2), X(4.4, 46.3, -4.0), J[0] + (0, .8, -.6)], [1.7, 1.0, 1.7], bl, None, 4, (0, 0, -1), solid=False)
+        go("clav" + n, [X(2.6, 47.2, 5.0), X(4.8, 44.0, 6.9), X(4.6, 40.6, 7.9), X(3.4, 37.2, 8.1)], [2.6, 5.4, 4.0, .8], bl, [.8, .6, .5, .4], 4, (0, .3, 1), turn=0, solid=False); go("clav" + n, [X(2.4, 45.6, 6.9), X(6.0, 46.8, 5.0), J[0] + (e * .3, 1.4, .4)], [.9, 1.2, 2.4], bl, [1.3, 1.1, 1.0], 4, (0, 1, 0), solid=False)
+        # ---- arm: the forearm is two bones; blood ran down it from the wrists for as long as there was any
+        sg = [("upper", J[0], J[1])] + ([("mid", J[1], J[2])] if len(J) > 3 else []) + [("fore", J[-2], J[-1])]
+        for b, a, c in sg:
+            d = unit(c - a); f = V(0, 0, -1) if abs(d[1]) > abs(d[2]) else V(0, 1, 0); f = unit(f - d * (f @ d)); o = np.cross(d, f)
+            if b != "fore": long(b + n, a, c, 2.75 if b == "upper" else 2.35, f=f, bow=.5, paint=oldbone(.62, 1.1, .35 if b == "mid" else 0)); continue
+            go(b + n, [a - d * 1.4 + o * .3, a + d * .8 + o * .45, a * .75 + c * .25 + o * .75, a * .4 + c * .6 + o * .85, c + o * .55], [1.5, 2.5, 1.35, 1.1, 1.0], oldbone(.63, 1.0, -.95), [1.5, 2.3, 1.4, 1.1, 1.1], 5, f, solid=False)          # with the point of the elbow
+            go(b + n, [a + d * .7 - o * .9, a * .72 + c * .28 - o * 1.05, a * .3 + c * .7 - o * 1.0, c - o * .35], [1.5, .95, 1.15, 2.3], oldbone(.60, 1.0, -.95), [1.4, .95, 1.1, 1.7], 5, f, solid=False)
+        # ---- hand
+        Hd = B.hands[n]; H_, fw, bk = "hand" + n, Hd.along, Hd.back; sd = unit(np.cross(bk, fw)); wr = J[-1]; hb = oldbone(.62, 1.1, .45, 3.8); go(H_, [wr - fw * .5, wr + fw * .7, wr + fw * 2.1], [1.9, 3.1, 3.4], hb, [1.5, 1.7, 1.4], 5, bk, solid=True)
+        for fg in Hd.fingers:
+            k0 = S[fg[0]]["head"]; x = (k0 - wr) @ sd; long(H_, wr + fw * 1.9 + sd * x * .52 + bk * .1, k0 - fw * .1, 1.55, f=bk, sides=4, bow=.25, paint=hb, shut=False)
+            for m, b in enumerate(fg[:2]): long(b, S[b]["head"], S[b]["tail"], (1.62, 1.42, 1.22)[m], f=bk, sides=4, paint=hb, shut=False, thin=.58)
+            b = fg[2]; go(b, [S[b]["head"], S[b]["tail"]], [1.2, .95], hb, None, 4, bk, solid=False)
+        for m, b in enumerate(Hd.thumb): long(b, S[b]["head"], S[b]["tail"], (1.6, 1.5, 1.25)[m], f=S[b]["F"][:, 2], sides=4, paint=hb, shut=False)
+        for b in [fg[-1] for fg in Hd.fingers] + [Hd.thumb[-1]]: t = S[b]["tail"]; d = unit(t - S[b]["head"]); f = S[b]["F"][:, 2]; go(b, [t - d * .5, t + d * 1.7 - f * .1, t + d * 4.3 - f * 1.9], [1.25, 1.0, .1], nail(.10), [1.45, 1.15, .1], 4, f, solid=False)
+        # ---- leg
+        hp, kn, hk, ft = legs[e]; long("thigh" + n, hp, kn, 3.2, f=unit(V(0, .6, -.8)), bow=.7, paint=oldbone(.62, 1.1)); d0, d1, d2 = unit(kn - hp), unit(hk - kn), unit(ft - hk); o = unit(d0 - d1); x = side(d0, d1)
+        go("thigh" + n, [kn + o * 1.3 - d0 * 1.1, kn + o * 1.9, kn + o * 1.4 + d1 * .9], [.6, 2.1, .7], bl, [.4, .9, .4], 4, o, solid=False)                                                    # kneecap
+        long("shin" + n, kn + x * .3, hk, 2.7, f=o, bow=.5, paint=oldbone(.62, 1.1, .4), thin=.56); go("shin" + n, [kn - x * 1.5 + d1 * 1.4, kn * .5 + hk * .5 - x * 1.5, hk - x * .9 - d1 * .4], [1.1, .7, 1.1], oldbone(.58), None, 4, o, solid=False)
+        long("meta" + n, hk, ft, 2.3, f=(0, 0, -1), paint=oldbone(.60, 1.1, .4), shut=False); go("meta" + n, [hk - d2 * 2.2 + (0, 0, .3), hk + d2 * .6], [1.5, 1.2], bl, None, 4, (0, 0, 1), solid=False)                 # and the heel bone
+        for i in (-1, 0, 1):
+            y = ft + (-e * .5 + i * 1.6, -.5, -4.2); hb = oldbone(.60, 1.1, 0, 3.6); go("foot" + n, [ft + (i * .75, .1, -.1), y], [1.3, 1.35], hb, None, 4, (0, 1, 0), solid=False)
+            go("foot" + n, [y, y + (i * .4, .45, -1.4), y + (i * .7, .1, -2.7)], [1.35, .85, 1.15], hb, None, 4, (0, 1, 0), solid=False); y = y + (i * .7, .1, -2.5); go("foot" + n, [y, y + (i * .4, -.8, -3.4)], [1.1, .1], nail(.10), [1.3, .1], 4, (0, 1, 0), solid=False)
+    # ---- skull. Wide orbits that sink at their outer end, a brow bridge, cheek arches with air behind them, a long snout
+    Hu, Hf = TILT @ V(0, 1, 0), TILT @ V(0, 0, -1); sk = oldbone(.66, .4, 0, 4.2); pitch_ = lambda t, a: mat(lambda q: shade(hexs("040202", "0d0705", "21130c", "3d2718"), t(q) + (fractal(q.P, 1.3, 441) - .5) * a), 3, True)
+    go("head", [h(0, 1.4, 6.2), h(0, 2.4, 5.0), h(0, 3.4, 2.2), h(0, 3.3, -1.6), h(0, 2.0, -4.6), h(0, .9, -7.6)], z(3.4, 6.6, 8.6, 7.4, 3.0, 2.6), sk, z(3.6, 6.4, 7.0, 5.6, 4.0, 3.2), 7, Hu, solid=True)
+    for s in (-1, 1):
+        c = h(s * 3.30, 1.75, -3.05); look_ = unit(TILT @ V(s * .20, 0, -1)); X = unit(TILT @ V(s, 0, 0)); X = unit(X - look_ * (X @ look_)); Y = unit(np.cross(look_, X)); Y = Y if Y @ Hu > 0 else -Y; th = np.linspace(0, 2 * math.pi, 9)
+        go("head", [c + look_ * (1.05 - .55 * max(0, math.sin(t))) * Z_ + (X * math.sin(t) * 2.35 + Y * (math.cos(t) * 2.15 - .55 * math.sin(t))) * Z_ for t in th], np.array([1.15 + .40 * max(0, math.cos(t)) for t in th]) * Z_, sk, np.array([2.8] * 9) * Z_, 4, look_, solid=False)
+        rim = [c + look_ * .9 * Z_ + (X * math.sin(t) * 2.1 + Y * (math.cos(t) * 1.95 - .5 * math.sin(t))) * Z_ for t in np.arange(6) * math.pi / 3]; end = c - look_ * 2.0
+        for i in range(6): j = (i + 1) % 6; K_ = (rim[i], rim[j], end + (rim[j] - c) * .3, end + (rim[i] - c) * .3); m_ = sum(K_) / 4; B.face("head", K_, m_ * 2 - (c + look_), pitch_(lambda q: .55 * (1 - q.v), .5), lambda u, v: NS(N=np.broadcast_to(-look_, u.shape + (3,)).copy(), s=v, v=v, L=1.0, th=u, W=1.0, l=np.stack((u, v, u), -1), seed=0, end=False, u=v), 3)
+        r_ = [end + (q - c) * .32 for q in rim]; [B.face("head", K_, end - look_, pitch_(lambda q: 0 * q.v, .3), lambda u, v: NS(N=np.broadcast_to(look_, u.shape + (3,)).copy(), s=v, v=v, L=1.0, th=u, W=1.0, l=np.stack((u, v, u), -1), seed=0, end=False, u=v), 3) for K_ in ((r_[0], r_[1], r_[2], r_[3]), (r_[3], r_[4], r_[5], r_[0]))]
+        go("head", [h(3.4 * s, -.9, -5.6), h(5.3 * s, -.7, -3.0), h(6.0 * s, -.5, .2), h(4.6 * s, .2, 3.0)], z(2.4, 1.9, 1.4, 1.5), sk, z(1.4, 1.3, 1.0, 1.0), 4, Hu, solid=False)                                                          # cheek arch
+        go("head", [h(.9 * s, 1.5, -4.6), h(1.4 * s, .3, -7.4), h(1.7 * s, -1.0, -9.8), h(1.0 * s, -1.9, -11.6)], z(2.7, 2.8, 2.5, 1.6), sk, z(3.6, 4.0, 3.4, 1.9), 5, Hu, solid=False)                                                           # snout
+        go("head", [h(2.9 * s, -1.6, -2.4), h(2.8 * s, -1.9, -6.2), h(1.9 * s, -2.2, -9.8), h(.3 * s, -2.4, -11.6)], z(1.9, 2.0, 1.8, 1.4), sk, z(1.9, 1.7, 1.7, 1.5), 4, Hu, solid=False)                                                        # tooth row
+        go("head", [h(.55 * s, .9, -9.7), h(.75 * s, -.4, -11.3)], z(.45, 1.0), pitch_(lambda q: .1 + 0 * q.v, .3), z(1.3, 1.6), 4, Hf, (0, 1), solid=False)                                                                                    # nose
+    pal = pitch_(lambda q: .35 + 0 * q.v, .6); go("head", [h(0, -1.2, .8), h(0, -1.7, -4.4), h(0, -2.2, -10.4)], z(6.0, 5.0, 2.2), pal, z(1.4, .8, .6), 4, Hu, solid=False)
+    fang = lambda b, at, x, y, w, dx, dy, dz, r: (lambda T: go(b, [at(x + dx * t, y + dy * t, w + dz * t - .9 * abs(dy) / 5 * math.sin(math.pi * t)) for t in T], [r * Z_ * k for k in ((1.1, .8, .05) if len(T) > 2 else (1.05, .06))], tooth_, None, 4 if len(T) > 2 else 3, Hf, solid=False))((-.08, .5, 1) if abs(dy) > 3.6 else (-.1, 1))
+    for s in (-1, 1):
+        q, o = "jawR" if s < 0 else "jawL", .5 * s; X = TILT @ OPEN @ V(s, 0, 0); m = lambda x, y, w: jw(x * s, y, w)
+        go(q, [m(4.3, -.4, -.2), m(4.5, -3.0, -.2), m(4.7, -6.4, -.2), m(4.5, -8.8, -1.4)], z(2.0, 3.0, 4.2, 3.0), sk, z(1.4, .9, 1.0, 1.4), 4, X, turn=.5, solid=False); go(q, [m(4.4, -3.4, -1.0), m(4.1, .3, -3.1)], z(2.0, .3), sk, z(.8, .3), 4, X, solid=False)
+        go(q, [m(4.7, -7.6, .4), m(4.3, -8.8, -3.6), m(3.4, -9.8, -7.4), m(2.0, -10.5, -11.2), m(.7, -10.3, -13.8), m(.3, -9.7, -14.5)], z(1.5, 1.6, 1.6, 1.7, 1.6, .6), sk, z(3.2, 2.8, 2.4, 2.4, 2.1, .8), 5, Hu, solid=False)
+        [fang("head", h, x * s, -2.6, w, dx * s, -L, dz, r) for x, w, L, dx, dz, r in ((.5, -11.3, 2.7 + o, .1, -.6, 1.0), (1.3, -11.0, 1.8, .4, -.8, .85), (2.0, -9.7, 6.4 + o, .6, -.5, 1.6), (2.65, -8.2, 3.2 - o, .5, -.2, 1.1), (2.9, -6.6, 2.0, .1, .3, .95), (3.0, -5.1, 3.6 + o, .5, -.3, 1.15), (3.1, -3.5, 2.0, .2, .4, .95))]
+        [fang(q, jw, x * s, y, w, dx * s, L, dz, r) for x, y, w, L, dx, dz, r in ((.85, -9.6, -13.9, 3.3 + o, -.1, -1.1, 1.0), (2.3, -9.6, -11.3, 5.8 - o, .7, -1.0, 1.5), (3.0, -9.2, -9.2, 2.3, .5, -.2, .95), (3.4, -8.9, -7.4, 3.8 + o, .6, -.6, 1.15), (3.8, -8.5, -5.6, 2.1, .3, .3, .95), (4.1, -8.0, -4.0, 2.8 - o, .5, -.4, 1.05))]
+    # ---- horns, both whole: the curve of the other phases
+    for s, turns, L in ((-1, 2.4, 25.8), (1, 2.15, 25.0)):
+        b0 = H + V(s * 3.3, 5.0, 1.2) * Z_; ax = unit(V(s * .55, .78, .30)); e1 = unit(np.cross(ax, V(0, 0, 1))); e2 = np.cross(ax, e1); T = np.linspace(-.07, 1, 11); P = [TILT @ (b0 + ax * L * t + V(s * 2.5 * t * t, 0, 4.5 * t * t) + (e1 * math.cos(s * t * turns * 2 * math.pi) + e2 * math.sin(s * t * turns * 2 * math.pi)) * 1.9 * math.sin(math.pi * min(1, max(0, t) * 1.15)) - H) + H for t in T]
+        go("head", P, [(3.9 - 3.8 * max(0, t) ** .85) for t in T], hornpaint(), None, 5, (0, 0, -1), solid=False)
 def strength(S, B, arms, legs):
     """the fourth phase: what he was before they starved him. Muscles with a belly and two ends, the same on both sides"""
     go = B.lean; m = lambda t=.50: flayed(t, prime=True)
@@ -398,6 +494,7 @@ def build(paint=True, phase=1):
         for bn, c, d, w_ in B.ties: d = unit(d); B.loft(bn, [c - d * 1.5, c - d * .5, c + d * .6, c + d * 1.5], [w_ * .8, w_ * 1.15, w_ * 1.05, w_ * .7], dark(), None, 7, fr if abs(d[2]) < .8 else up, (.7, .7), solid=False)                                        # where the shadow holds him
     if phase == 3: bones_only(S, B, C, W_, D_, F_, arms, legs)
     if whole: strength(S, B, arms, legs)
+    if phase == 0: B.mute = False; old_bones(S, B, C, W_, D_, F_, arms, legs); B.mute = True
     film_ = lambda hole: mat(lambda q: put(over(shade(hexs("2a1a0e", "5e4a26", "988454", "c9bc88"), .5 + (fractal(q.P, 2.2, 311) - .5) * 1.5), (96, 10, 12), (np.abs(smooth(q.P, 1.6, 313) - .5) < .035) * .9), fractal(q.P, 1.9, 315, 3) < hole * (.55 + .75 * q.v), NOT), 4)        # the thin skin that held it all together
     for bn, p, d, L, sd in () if phase > 2 else (("head", h(-3.4, -1.6, -6.6), (1.5, .2, -.4), 5.0, 0), ("head", h(3.6, -1.4, -6.2), (1.4, -.2, .8), 3.8, 0), ("head", h(-6.2, 2.0, -1.0), (.3, 0, 1.9), 7.5, 1), ("head", h(6.2, 2.0, -.6), (.3, 0, 1.8), 6.0, 1), ("chest", wrong((-5.6, 37, 0)), (1.8, 0, .4), 7.0, 0), ("chest", wrong((4.2, 36, -1)), (1.7, 0, .2), 5.0, 0), ("hips", wrong((-3.4, 26.4, -.6)), (1.7, 0, -.2), 7.5, 0), ("hips", wrong((3.2, 26.6, 0)), (1.6, 0, .3), 5.6, 0), ("upperR", arms[-1][0] * .55 + arms[-1][1] * .45, unit(arms[-1][1] - arms[-1][0]) * 2.4, 7.0, 1), ("upperL", arms[1][0] * .5 + arms[1][1] * .5, unit(arms[1][1] - arms[1][0]) * 2.2, 5.0, 1), ("foreL", arms[1][2] * .6 + arms[1][3] * .4, unit(arms[1][3] - arms[1][2]) * 1.9, 5.2, 1)): d = V(*d); B.sheet(bn, (p - d, p + d, p + d * .45 + (.3, -L, .3), p - d * .5 + (.2, -L * .92, .2)), film_(.52), 4, (1, 0, 0) if sd else (0, 0, -1))
     if phase == 1:
@@ -436,7 +533,9 @@ def build(paint=True, phase=1):
     for i in range(6 if phase < 3 else 7): nx = c + (.6 * math.sin(i * .9), -3.9 if i > 1 or phase > 2 else -.6, 2.0 if i < 3 and phase < 3 else .15); b = f"link{i + 1}"; S.add(b, par, c, nx, fr); par = b; names.append(b); f = V(0, 0, 1) if i % 2 else V(1, 0, 0); B.loft(b, [c - (nx - c) * .12, c + (nx - c) * .15, nx - (nx - c) * .15, nx + (nx - c) * .12], [1.0, 2.2, 2.2, 1.0], steel, .7, 4, f + unit(nx - c) * .01, solid=False); c = nx
     if phase > 2: B.loft(par, [c + (0, .8, 0), c + (0, -2.2, 0), c + (-1.4, -4.4, 0), c + (-3.6, -4.4, 0), c + (-4.6, -2.2, 0), c + (-4.2, -.4, 0)], [1.3, 1.6, 1.7, 1.5, 1.0, .1], steel, None, 5, fr, solid=False, smooth=9)                                             # and the hook
     B.chains.append(names); B.links = names
-    B.last = filth([(h(0, -7, -9), 15, 1.15), (h(0, 1.5, -1), 9, .55), (arms[-1][-1] + (0, -8, -2), 13, .95), (arms[1][-1] + (0, -6, -5), 12, .95), (a, 10, 1.0), (wrong((0, 27, -1)), 11, .8), (wrong((0, 38, -3)), 9, .45), (legs[-1][1], 6, .5), (arms[1][1], 6, .55), (arms[-1][1], 6, .55)] + ([(wrong((0, 44, -3)), 9, .8), (wrong((1, 43, 8)), 12, 1.0), (wrong((0, 33, 9)), 8, .7), (legs[1][1], 8, .75), (legs[-1][1], 8, .7), (arms[-1][1] * .45 + arms[-1][2] * .55, 10, .75), (arms[1][2], 7, .7), (legs[-1][3], 7, .6), (legs[1][3], 7, .6)] if phase == 1 else []), (B.burst + [(gp + (0, -3, 0), 11, .45), (legs[-1][3], 6, .8), (legs[1][3], 6, .8), (wrong((0, 26, 7)), 8, 1.0), (legs[-1][0] + (-1, -3, 3.5), 8, .9), (legs[1][0] + (0, -4, 3.5), 9, .95), (legs[-1][2], 6, .6), (legs[1][2], 6, .7), (wrong((-3, 40, 8)), 7, .6)]) if phase == 1 else ()); B.buried = B.prune(); B.unseen = 0; f_ = HERE / "models" / f"unseen_{phase}.json"
+    B.last = filth([(h(0, -7, -9), 15, 1.15), (h(0, 1.5, -1), 9, .55), (arms[-1][-1] + (0, -8, -2), 13, .95), (arms[1][-1] + (0, -6, -5), 12, .95), (a, 10, 1.0), (wrong((0, 27, -1)), 11, .8), (wrong((0, 38, -3)), 9, .45), (legs[-1][1], 6, .5), (arms[1][1], 6, .55), (arms[-1][1], 6, .55)] + ([(wrong((0, 44, -3)), 9, .8), (wrong((1, 43, 8)), 12, 1.0), (wrong((0, 33, 9)), 8, .7), (legs[1][1], 8, .75), (legs[-1][1], 8, .7), (arms[-1][1] * .45 + arms[-1][2] * .55, 10, .75), (arms[1][2], 7, .7), (legs[-1][3], 7, .6), (legs[1][3], 7, .6)] if phase == 1 else []), (B.burst + [(gp + (0, -3, 0), 11, .45), (legs[-1][3], 6, .8), (legs[1][3], 6, .8), (wrong((0, 26, 7)), 8, 1.0), (legs[-1][0] + (-1, -3, 3.5), 8, .9), (legs[1][0] + (0, -4, 3.5), 9, .95), (legs[-1][2], 6, .6), (legs[1][2], 6, .7), (wrong((-3, 40, 8)), 7, .6)]) if phase == 1 else ())
+    if phase == 0: B.last, B.chains = aged, []                                                 # nothing hangs from him any more
+    B.buried = B.prune(); B.unseen = 0; f_ = HERE / "models" / f"unseen_{phase}.json"
     if LEAN and f_.exists():                                                                   # faces that no move shows from any side: see slim.py
         import json; d_ = json.loads(f_.read_text())
         if d_["of"] == len(B.quads): drop = set(d_["faces"]); B.quads = [q for i, q in enumerate(B.quads) if i not in drop]; B.unseen = len(drop)
