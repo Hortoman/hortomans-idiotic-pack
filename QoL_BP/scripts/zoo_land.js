@@ -6,8 +6,10 @@
 //   - Paths leave the hub diagonally, so they never cross a wing.
 // The museum (T35, his design with me): two floors like a mall, Victorian stone, iron and glass. A hallway down the middle of each wing, rooms either side,
 // walkways above it, open down the middle up to an arched glass roof on ribs. Monsters and people: the basement under the hub.
+// Deeper still, under the basement: the safari (zoo_safari.js).
 // All four wings are open (2026-12-29). Which animal goes where: WHERE below, from hall and family in tools/roster.json. No upper limit here.
 import { exhibitGroups } from "./zoo_catalog.js";
+import { safari, safariPlan } from "./zoo_safari.js";
 export const FLOOR = 64;
 const F = FLOOR;
 export const WINGS = ["east", "west", "north", "south"];
@@ -78,7 +80,9 @@ export function plan(data, wings = WINGS) {
     exhibits.push({ ...g, wing: "basement", floor: -1, y: F - 9, members: mine, x0, x1: x0 + ROOM, z0: 16, z1: 28, sign: { x: x0 + 4, y: F - 7, z: 15 }, button: { x: x0 + 4, y: F - 8, z: 15 }, face: 2 });
     boxes.push(...mine);
   });
-  return { boxes, exhibits, wings, ends };
+  const wild = safariPlan(data);
+  boxes.push(...wild.flatMap((r) => r.members));
+  return { boxes, exhibits, safari: wild, wings, ends };
 }
 
 /** The island: the central square, plus a strip under any wing that has grown out of it. */
@@ -263,8 +267,9 @@ function museum(p, box) {
   for (const e of p.exhibits.filter((x) => x.wing !== "basement")) {
     const part = wingPart(box, e.wing), b = BIOMES[e.biome], s = e.side, { u0, u1, mid, floor } = e, y = e.y;
     const front = FRONT[floor], top = floor ? SPRING - 2 : UP - 1, at = (u, v, y0, y1, type) => part(u, u, s * v, s * v, y0, y1, type);
-    part(u0, u1, s * front, s * (BACK - 1), y, y, b.floor);
-    for (let u = u0 + 1; u < u1; u++) for (let v = front + 1; v <= BACK - 2; v++) if (noise(u * s, v + floor) % 6 === 0) at(u, v, y, y, b.patch);
+    const firm = (t) => (floor ? { sand: "sandstone", red_sand: "red_sandstone", gravel: "andesite" }[t] ?? t : t);   // loose blocks upstairs would fall through
+    part(u0, u1, s * front, s * (BACK - 1), y, y, firm(b.floor));
+    for (let u = u0 + 1; u < u1; u++) for (let v = front + 1; v <= BACK - 2; v++) if (noise(u * s, v + floor) % 6 === 0) at(u, v, y, y, firm(b.patch));
     part(u0, u1, s * (BACK - 1), s * (BACK - 1), y + 1, top, b.sky);                    // the painted sky
     if (e.water) for (let v = front + 1; v < BACK - 1; v++) part(u0 + 1, u1 - 1, s * v, s * v, y + 1, y + (floor ? 3 : 6), "water");
     else if (b.pool && !floor) part(u0 + 2, u1 - 2, s * 12, s * 15, y, y, "water");
@@ -469,6 +474,7 @@ export function design(p) {
   atrium(p, box);
   hubFittings(p, box);
   basement(p, box);
+  safari(p, box, { stair, noise, top: F - 9 });
   museum(p, box);
   return ops;
 }

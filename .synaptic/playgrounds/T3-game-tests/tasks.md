@@ -95,3 +95,4 @@
 - L1 [2026-12-26] Built from the 33 lists in the old `docs/PENDING.md` ([original](../../references/raw/2026-12-26/docs/PENDING.md), with the detail per version). What is already known is in each area's note.
 - L2 [2026-12-27] His answers to the test grid of the questionnaire. He marked whole areas, so the areas are closed and their unasked details went to T3.19. The necklace (T3.16) is the one he left as not tried.
 - [ ] T3.70 **2.69.0 museum.** Does it build fully? Both staircases walkable up and down? Do the arches and stairs face the right way, or are some turned? Do animals appear as you come near and leave behind you? Anything leaking upstairs? Lag? Does the Tome map still behave inside?
+- [ ] T3.80 **2.70.0 safari.** Basement passage west: do the stairs go down to the corridor? Is it lit? Does the gate open and shut? Outback: all 18 there, moving, none escaped? Upstairs trilobite tank and bird floors in place?

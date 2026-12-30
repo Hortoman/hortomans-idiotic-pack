@@ -18,7 +18,8 @@ COLORS = {"grass_block": (96, 152, 62), "moss_block": (78, 122, 48), "podzol": (
   "spruce_planks": (105, 78, 46), "mossy_stone_bricks": (105, 120, 90), "packed_mud": (140, 108, 78), "sandstone": (205, 190, 135), "mud_bricks": (125, 100, 78),
   "deepslate_bricks": (68, 68, 74), "smooth_red_sandstone": (170, 86, 34), "stripped_oak_log": (180, 145, 90), "light_blue_concrete": (80, 165, 215), "lime_concrete": (105, 170, 45),
   "yellow_concrete": (232, 180, 40), "orange_concrete": (220, 105, 20), "green_concrete": (75, 92, 38), "blue_concrete": (48, 52, 140), "gray_concrete": (60, 63, 68),
-  "brown_concrete": (96, 60, 34), "hay": (210, 175, 40)}
+  "brown_concrete": (96, 60, 34), "terracotta": (152, 94, 68), "shroomlight": (245, 170, 80), "deadbush": (150, 118, 70), "stripped_birch_log": (205, 190, 140),
+  "acacia_leaves": (96, 128, 52), "dark_oak_fence": (75, 50, 28), "fence_gate": (160, 125, 75), "stripped_acacia_log": (170, 90, 55), "hay": (210, 175, 40)}
 def color(t):
     t = t.split(" ")[0]
     if t in COLORS: return COLORS[t]

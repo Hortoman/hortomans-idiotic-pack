@@ -12,10 +12,10 @@ import { startDiag, markStage, recordErr, finishDiag, getLastDiag } from "./zoo_
 
 export const ZOO_ID = "qol:zoo";
 export { FLOOR, design };
-const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 11;
+const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 12;
 const TILE = 64, OFFSET = -32, CLEAR_TOP = FLOOR + 45, WAIT_Y = FLOOR + 55, MAX_FILL = 32768, SKY = 319, DEEP = -64, HELD = 144;
 const LOAD_MAX_TRIES = 120, STREAM_MAX_TRIES = 60;
-const tagOf = (e) => "qolzoo_" + e.id.split(":")[1] + (e.stage ? "_" + e.stage : "");
+const tagOf = (e) => e.tag ?? "qolzoo_" + e.id.split(":")[1] + (e.stage ? "_" + e.stage : "");
 const exhibitTag = (t) => t.startsWith("qolzoo_") && t !== "qolzoo_race" && t !== "qolzoo_fight";   // racers and fighters stay
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
 const bar = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch {} };
@@ -344,7 +344,7 @@ function resize(m, stage = "adult") {
 }
 /** Every box has its animal: missing ones are spawned (named, so they never despawn), extra ones removed. */
 export function populate(dim, p = plan(), boxes = loadedBoxes(dim, p.boxes)) {
-  for (const x of p.exhibits) label(dim, x);
+  for (const x of [...p.exhibits, ...p.safari]) label(dim, x);
   for (const wing of p.wings) { const n = nameplate(wing); label(dim, { sign: n, title: n.text }); }
   for (const e of boxes) {
     const tag = tagOf(e);
@@ -363,7 +363,7 @@ export function populate(dim, p = plan(), boxes = loadedBoxes(dim, p.boxes)) {
 export const NEAR_IN = 26, NEAR_OUT = 40;
 const gap = (e, q) => Math.hypot(Math.max(e.x0 - q.x, 0, q.x - e.x1), Math.max(e.z0 - q.z, 0, q.z - e.z1), e.y - q.y);
 /** The boxes of every exhibit within `range` blocks of any of these places. */
-export const nearBoxes = (p, places, range = NEAR_IN) => p.exhibits.filter((e) => places.some((q) => gap(e, q) < range)).flatMap((e) => e.members);
+export const nearBoxes = (p, places, range = NEAR_IN) => [...p.exhibits, ...p.safari].filter((e) => places.some((q) => gap(e, q) < range)).flatMap((e) => e.members);
 /** Fills the near ones, empties the far ones. The band between the two ranges stays as it is. */
 export function tend(dim, p, places) {
   const keep = new Set(nearBoxes(p, places, NEAR_OUT).map(tagOf)), mine = new Set(p.boxes.map(tagOf));
@@ -528,7 +528,7 @@ export function zooEnter(player, where = "hall", rebuild = false) {
           }
         }, 60);
       }, 60);   // wait for the saved animals to load first
-      say(player, "§a§oWelcome to the zoo. §r§7Supplies here in the middle, animals on two floors along the four wings (they appear as you come near), villas and test grounds in the corners, and past the island: Overworld north-west, Nether south-west, Mars north-east, End south-east. Leave: Menu > Zoo.");
+      say(player, "§a§oWelcome to the zoo. §r§7Supplies here in the middle, animals on two floors along the four wings (they appear as you come near), a safari deep under the basement, villas and test grounds in the corners, and past the island: Overworld north-west, Nether south-west, Mars north-east, End south-east. Leave: Menu > Zoo.");
     } catch (e) { fail("arrive", e); }
   };
   const open = () => {
