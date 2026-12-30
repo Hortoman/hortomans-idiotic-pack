@@ -4,6 +4,7 @@ import { showBanner } from "./events.js";
 import { floorsTick, rotate } from "./babel_floors.js";
 import { PIT, PIT_Y0, SEAMS, WATER } from "./babel_pit.js";
 import { graded, column, levelOf, REACH } from "./blend.js";
+import { timed } from "./ruler.js";
 
 // ---------------------------------------------------------------------------------------------------------------------
 // THE TOWER OF BABEL (his order: it generates with the world and the pit is dug layer by layer). Spec: .synaptic/knowledge/game/babel.md.
@@ -312,7 +313,7 @@ export function placeTower(player) {
   placing = true;
   say(player, "§7§oA mirage to the east...");
   let waited = 0;
-  const wait = system.runInterval(() => {
+  const wait = system.runInterval(timed("babel", () => {
     waited += 5;
     if (!loaded(dim, s) && waited < 1200) return;
     system.clearRun(wait);
@@ -325,7 +326,7 @@ export function placeTower(player) {
     }
     if (failed.length) { areas(dim, s, false); say(player, `§cThe tower shudders and crumbles. §8[Babel ${failed[0]}]`); return; }
     startDig(s);
-  }, 5);
+  }), 5);
   return true;
 }
 
@@ -343,13 +344,13 @@ export function babelReset() { scanned.clear(); dig = placing = pending = tall =
 export const digging = () => dig;
 export function initBabel() {
   let first = true, n = 0;
-  system.runInterval(() => {
+  system.runInterval(timed("babel", () => {
     try {
       if (first) { first = false; try { const d = overworld(); for (let k = 0; k < 9; k++) cmd(d, `tickingarea remove qolbabel${k}`); cmd(d, "tickingarea remove qolbabelp"); } catch {} }   // leftovers of an interrupted dig
       scanTick();
       if (++n % 2 === 0) floorsTick(babelSites());       // 2.3.1: fill the rooms near the players (every 40 ticks)
       housesTick();
     } catch (e) { warnOnce("babel-tick", e); }
-  }, 20);
-  system.runInterval(() => { try { digTick(system.currentTick); } catch (e) { warnOnce("babel-dig", e); } }, 1);
+  }), 20);
+  system.runInterval(timed("babel", () => { try { digTick(system.currentTick); } catch (e) { warnOnce("babel-dig", e); } }), 1);
 }

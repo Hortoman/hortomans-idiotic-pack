@@ -3,6 +3,7 @@
 import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { MARS_ID, PAD, topAt, isBuilt } from "./mars.js";
+import { timed } from "./ruler.js";
 
 export const HUSK = "qol:astronaut_husk", OLD = "qol:astronaut_parched";
 export const EVERY = 300, CAP = 4, NEAR = 24, FAR = 40, SAFE = 64, CHANCE = 0.5, OLD_SHARE = 0.35;
@@ -20,5 +21,5 @@ export function astronautStep(rnd = Math.random, built = isBuilt) {
   }
 }
 export function initAstronauts() {
-  system.runInterval(() => { try { astronautStep(); } catch (e) { warnOnce("astronaut", e); } }, EVERY);
+  system.runInterval(timed("astronauts", () => { try { astronautStep(); } catch (e) { warnOnce("astronaut", e); } }), EVERY);
 }

@@ -5,6 +5,7 @@
 // sounds still play underneath (a script cannot mute them).
 import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
+import { timed } from "./ruler.js";
 
 export const SOUND = "qol.chicken_jockey";
 export const ALL_BABIES = false;
@@ -28,12 +29,12 @@ export function initVoice() {
     } catch (err) { warnOnce("voice-hurt", err); }
   });
   world.afterEvents.entityDie.subscribe((ev) => { try { if (isJockey(ev.deadEntity)) scream(ev.deadEntity, 1.2); } catch (err) { warnOnce("voice-die", err); } });
-  system.runInterval(() => {
+  system.runInterval(timed("voice", () => {
     for (const p of world.getAllPlayers()) {
       try {
         const js = p.dimension.getEntities({ type: "minecraft:zombie", location: p.location, maxDistance: RADIUS }).filter(isJockey);
         if (js.length && Math.random() < AMBIENT_CHANCE) scream(js[Math.floor(Math.random() * js.length)], 0.8);
       } catch (err) { warnOnce("voice-ambient", err); }
     }
-  }, AMBIENT_EVERY);
+  }), AMBIENT_EVERY);
 }

@@ -20,6 +20,7 @@ import { showBanner } from "./events.js";
 import { warnOnce } from "./util.js";
 import { getCfg } from "./config.js";
 import { faithOn, getFaith, onFaithChange, setFaithDayCheck } from "./faith.js";
+import { timed } from "./ruler.js";
 
 export const SUN_START = 23000, SUN_END = 12542;
 export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -247,7 +248,7 @@ export function daysForget(pid) { announced.delete(pid); for (const k of [...las
 export const dailyNow = () => cur;
 
 export function initDays() {
-  system.runInterval(() => daysTick(system.currentTick), 20);
+  system.runInterval(timed("days", () => daysTick(system.currentTick)), 20);
   world.afterEvents.entitySpawn.subscribe((e) => {
     try {
       const ent = e.entity; if (!ent) return;

@@ -3,6 +3,7 @@ import { getCfg } from "./config.js";
 import { isCreative, mainhandSlot, prettyName, warnOnce } from "./util.js";
 import { damageTool, removeBlock } from "./harvest.js";
 import { categories, tierNeeded, MAT_TIER } from "./autotool.js";
+import { timed } from "./ruler.js";
 
 // Area tools (setting "fillMode", off by default; 1.9.0 added till / plant / path / strip to the old fill + tunnel mode, no new
 // setting). All of them work the same way, the selection is a box between two corners and a confirm click:
@@ -328,7 +329,7 @@ export function initFill() {
     } catch (err) { warnOnce("tunnel", err); }
   });
 
-  system.runInterval(() => {
+  system.runInterval(timed("fill", () => {
     const now = system.currentTick;
     for (const [id, s] of sel) {
       try {
@@ -345,7 +346,7 @@ export function initFill() {
     for (const [id, job] of jobs) {
       try { stepJob(job); } catch (err) { jobs.delete(id); warnOnce("fill-job", err); }
     }
-  }, 1);
+  }), 1);
 }
 
 export function fillForget(id) { sel.delete(id); jobs.delete(id); }

@@ -2,6 +2,7 @@
 // cling there, and scramble back up walls when there is nothing lower to glide to. A player coming close startles them off.
 import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
+import { timed } from "./ruler.js";
 
 export const GLIDERS = ["qol:sharovipteryx", "qol:microraptor"];
 export const SPEED = 0.35, CLIMB = 0.15, MIN_GLIDE = 4, MAX_GLIDE = 14, SCARE = 5, TRIES = 12;
@@ -120,6 +121,6 @@ export function scanStep() {
 export function onHurt(e) { const s = busy.get(e.hurtEntity?.id); if (s) { release(e.hurtEntity.id, s); wait(e.hurtEntity.id, 40); } }
 export function initGliders() {
   world.afterEvents.entityHurt.subscribe((e) => { try { onHurt(e); } catch (err) { warnOnce("glide-hurt", err); } });
-  system.runInterval(() => { try { moveStep(); } catch (e) { warnOnce("glide-step", e); } }, 1);
-  system.runInterval(() => { try { scanStep(); } catch (e) { warnOnce("glide-scan", e); } }, 20);
+  system.runInterval(timed("gliders", () => { try { moveStep(); } catch (e) { warnOnce("glide-step", e); } }), 1);
+  system.runInterval(timed("gliders", () => { try { scanStep(); } catch (e) { warnOnce("glide-scan", e); } }), 20);
 }

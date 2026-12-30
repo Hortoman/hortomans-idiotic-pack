@@ -10,6 +10,7 @@ import { openMountWheel } from "./wheel.js";
 import { spotFor } from "./whistle.js";
 import { attack as grabAttack, sting as scorpionSting, SCORPION, AMBLY, URO } from "./scorpion.js";
 import { spray, sprayStep, wildSprayStep } from "./whips.js";
+import { timed } from "./ruler.js";
 
 export const MEATS = new Set(["beef", "porkchop", "chicken", "mutton", "rabbit"].map((n) => `minecraft:${n}`));
 export const FEEDS = 3, STILL = 0.3, FEED_GAP = 60, FOCUS = 100;
@@ -373,7 +374,7 @@ export function initMounts() {
   world.afterEvents.playerSwingStart.subscribe((e) => { try { onSwing(e); } catch (err) { warnOnce("mount-swing", err); } });
   world.afterEvents.itemUse.subscribe((e) => { try { if (e.itemStack?.typeId === REINS) useReins(e.source); } catch (err) { warnOnce("mount-use", err); } });
   world.afterEvents.entityHurt.subscribe((e) => { try { onHurt(e); } catch (err) { warnOnce("mount-hurt", err); } });
-  system.runInterval(() => { try { turnStep(); fightStep(); strikeStep(); sprayStep(); climbStep(); landStep(); } catch (e) { warnOnce("mount-ride", e); } }, 1);
-  system.runInterval(() => { try { reinsStep(); wildLungeStep(); wildSprayStep((m) => calm.has(m.id)); } catch (e) { warnOnce("mount-reins", e); } }, 5);
-  system.runInterval(() => { try { feedStep(); } catch (e) { warnOnce("mount-feed", e); } }, 10);
+  system.runInterval(timed("mounts", () => { try { turnStep(); fightStep(); strikeStep(); sprayStep(); climbStep(); landStep(); } catch (e) { warnOnce("mount-ride", e); } }), 1);
+  system.runInterval(timed("mounts", () => { try { reinsStep(); wildLungeStep(); wildSprayStep((m) => calm.has(m.id)); } catch (e) { warnOnce("mount-reins", e); } }), 5);
+  system.runInterval(timed("mounts", () => { try { feedStep(); } catch (e) { warnOnce("mount-feed", e); } }), 10);
 }

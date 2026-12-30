@@ -98,6 +98,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | whistle.js | mount whistles: who owns which mount, calling near and far |
 | spawns.js | world-level Overworld spawn controller (`qol:spawns`), density/family filters, safety guards, capped ambient spawner, vanilla counter & cleanup |
 | diag_qr.js | QR encoder for the diagnostics (byte mode, level L, V3-V10), drawn with two solid tiles of glyph_E2.png; payloads cut at 220 bytes |
+| ruler.js | times every script loop for `/qol:diag`: average, p95 and worst tick, world ticks a second, the five dearest parts. Wrap a new `system.runInterval` with `timed("<module>", fn)`; in the main loop add a `lap("<name>")` after the call |
 | pack_diag.js | pack-wide Android-first diagnostics (QR 1/2 & 2/2, Live HUD strip via `registerDiagHud`, Record Bug Clip, 2-page Screenshot Cards, Content Log JSON, PC-only copy modal, test spawn roll) |
 | growth.js | gives animals from before 2.37.0 their grown-up parts, so they breed |
 | ddui_probe.js | runtime `@minecraft/server-ui` capability probe (detects `2.0.0` vs DDUI `2.1–2.5+` `CustomForm`/`MessageBox`/`Observable*`/`image`/`multiButtonRow`) |

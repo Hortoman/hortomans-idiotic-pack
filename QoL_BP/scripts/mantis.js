@@ -3,6 +3,7 @@
 import { world, system } from "@minecraft/server";
 import { warnOnce, stageOf } from "./util.js";
 import { lunge, wearsHead, MANTIS } from "./mounts.js";
+import { timed } from "./ruler.js";
 
 export const MALE = "qol:mantis_male";
 export const SEE = 32, POUNCE = 9, LOSE = 28, AGAIN = 100;
@@ -51,5 +52,5 @@ export function onHurt(e) {
 }
 export function initMantis() {
   world.afterEvents.entityHurt.subscribe((e) => { try { onHurt(e); } catch (err) { warnOnce("mantis-hurt", err); } });
-  system.runInterval(() => { try { mantisStep(); } catch (e) { warnOnce("mantis-step", e); } }, 5);
+  system.runInterval(timed("mantis", () => { try { mantisStep(); } catch (e) { warnOnce("mantis-step", e); } }), 5);
 }

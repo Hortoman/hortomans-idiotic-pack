@@ -7,6 +7,7 @@ import { ZOO } from "./zoo_data.js";
 import { FLOOR, TRACK } from "./zoo_land.js";
 import { pickMenu } from "./zoo_pick.js";
 import { warnOnce } from "./util.js";
+import { timed } from "./ruler.js";
 
 export const POST = "qol:race_post";
 const ZOO_ID = "qol:zoo", TAG = "qolzoo_race", AREA = "qolrace", PICK = "qol:race_pick", BEST = "qol:lap_best";
@@ -77,7 +78,7 @@ export function startRace(player) {
   if (refused.length) say(player, `§cCould not spawn: ${refused.join(", ")}`);
   if (!list.length) { clearRace(); return false; }
   race = { racers: list, t0: system.currentTick + COUNT, places: 0 };
-  loop = system.runInterval(() => { try { step(); } catch (e) { warnOnce("race-step", e); } }, 1);
+  loop = system.runInterval(timed("zoo_race", () => { try { step(); } catch (e) { warnOnce("race-step", e); } }), 1);
   return true;
 }
 
@@ -166,7 +167,7 @@ export function initRace() {
       system.run(() => openPost(player));
     } catch (err) { warnOnce("race-use", err); }
   });
-  system.runInterval(() => {
+  system.runInterval(timed("zoo_race", () => {
     for (const p of world.getAllPlayers()) try { lapTick(p, system.currentTick); } catch (e) { warnOnce("lap", e); }
-  }, 1);
+  }), 1);
 }

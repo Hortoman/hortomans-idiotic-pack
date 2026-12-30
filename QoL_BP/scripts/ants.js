@@ -2,6 +2,7 @@ import { world, system, ItemStack, BlockPermutation } from "@minecraft/server";
 import { warnOnce, isCreative } from "./util.js";
 import { raidSpot, registerPopulator } from "./anthill.js";
 import { soldierStep, onCells } from "./colony.js";
+import { timed } from "./ruler.js";
 
 // The ant colony (worker, soldier, larva; the queen is in queen.js). Everything here is script logic around the data-driven pieces:
 //   entities  qol:worker_ant, qol:soldier_ant (hostile by default, calmed by the pheromone tag, `qol:anger` makes one hostile for good), qol:ant_larva
@@ -368,7 +369,7 @@ export function initAnts() {
   });
   // A counter, not `tick % N`: an interval that started at a tick that is not a multiple of 4 would never land on a multiple of 100.
   let n = 0;
-  system.runInterval(() => {
+  system.runInterval(timed("ants", () => {
     n++;
     const tick = system.currentTick;
     try { aiTick(tick); } catch (e) { warnOnce("ants-ai", e); }
@@ -377,6 +378,6 @@ export function initAnts() {
       for (const p of players()) { const h = heat.get(p.id); if (h !== undefined) { if (system.currentTick > h) heat.delete(p.id); else angerSweep(p); } }
     }
     if (n % 25 === 0) { try { colonySweep(); } catch (e) { warnOnce("ants-colony", e); } }   // every 100 ticks
-  }, 4);
+  }), 4);
 }
 export function antsForget(id) { heat.delete(id); events.delete(id); }

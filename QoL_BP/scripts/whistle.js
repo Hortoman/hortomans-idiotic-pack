@@ -4,6 +4,7 @@ import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { warnOnce } from "./util.js";
 import { MOUNTS } from "./mounts.js";
+import { timed } from "./ruler.js";
 
 export const WHISTLES = new Set(["qol:copper_whistle", "qol:gold_whistle"]);   // both call everything until the animal tiers exist
 const LIST = "qol:mounts", LAST = "qol:mount_last", OWNER = "qol:owner", AREA = "qolwhistle", MAX = 40;
@@ -108,5 +109,5 @@ export function initWhistle() {
       for (const p of world.getAllPlayers()) if (p.id === id) write(p, read(p).filter((r) => r.id !== d.id));
     } catch (err) { warnOnce("whistle-die", err); }
   });
-  system.runInterval(() => { try { scanStep(); } catch (e) { warnOnce("whistle-scan", e); } }, 40);
+  system.runInterval(timed("whistle", () => { try { scanStep(); } catch (e) { warnOnce("whistle-scan", e); } }), 40);
 }

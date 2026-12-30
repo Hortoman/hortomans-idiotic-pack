@@ -7,6 +7,7 @@ import { ZOO } from "./zoo_data.js";
 import { FLOOR, COURT } from "./zoo_land.js";
 import { pickMenu } from "./zoo_pick.js";
 import { warnOnce } from "./util.js";
+import { timed } from "./ruler.js";
 
 export const POST = "qol:arena_post", TAG = "qolzoo_fight";
 const ZOO_ID = "qol:zoo", PICK = "qol:arena_pick", LONGEST = 3600;
@@ -56,7 +57,7 @@ export function startBout(player) {
   if (!list.some((f) => f.team === 0) || (!solo && !list.some((f) => f.team === 1))) { clearBout(); return false; }
   bout = { list, t0: system.currentTick, winner: null, solo, foe: null };
   if (solo) say(player, `§e${list[0].mob.name} waits. Step into the other half to fight it.`);
-  loop = system.runInterval(() => { try { step(); } catch (e) { warnOnce("arena-step", e); } }, 1);
+  loop = system.runInterval(timed("zoo_arena", () => { try { step(); } catch (e) { warnOnce("arena-step", e); } }), 1);
   return true;
 }
 

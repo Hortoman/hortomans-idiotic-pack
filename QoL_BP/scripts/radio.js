@@ -5,6 +5,7 @@ import { ActionFormData } from "@minecraft/server-ui";
 import { STATIONS, BABEL_THEME, BABEL_REACH } from "./radio_data.js";
 import { babelSites } from "./babel.js";
 import { warnOnce } from "./util.js";
+import { timed } from "./ruler.js";
 
 export const BLOCK = "qol:radio", ITEM = "qol:portable_radio";
 const BLOCKS = "qol:radios", OWN = "qol:radio_station", REACH = 24;
@@ -83,5 +84,5 @@ export function initRadio() {
     } catch (err) { warnOnce("radio-use", err); }
   });
   world.afterEvents.itemUse.subscribe((e) => { if (e.itemStack?.typeId === ITEM) openRadio(e.source); });
-  system.runInterval(() => { for (const p of world.getAllPlayers()) try { radioStep(p); } catch (e) { warnOnce("radio", e); } }, 20);
+  system.runInterval(timed("radio", () => { for (const p of world.getAllPlayers()) try { radioStep(p); } catch (e) { warnOnce("radio", e); } }), 20);
 }

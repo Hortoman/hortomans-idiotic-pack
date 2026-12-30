@@ -3,6 +3,7 @@
 // Used by the wild ones' own hits and by mounts.js while a player rides one.
 import { world, system } from "@minecraft/server";
 import { warnOnce, stageDamage } from "./util.js";
+import { timed } from "./ruler.js";
 
 export const SCORPION = "qol:scorpion";
 export const HOLD = 60, GRAB_CD = 100, STING_CD = 60, SQUEEZE = 2, CRUSH_BIG = 6, STING = 3, POISON = 120, STRONG = 40;
@@ -113,5 +114,5 @@ export function initScorpion() {
       if (GRAB[s?.typeId] && e.damageSource.cause === "entityAttack") attack(s, e.hurtEntity);
     } catch (err) { warnOnce("scorp-ev", err); }
   });
-  system.runInterval(() => { try { holdStep(); } catch (e) { warnOnce("scorp-step", e); } }, 2);
+  system.runInterval(timed("scorpion", () => { try { holdStep(); } catch (e) { warnOnce("scorp-step", e); } }), 2);
 }

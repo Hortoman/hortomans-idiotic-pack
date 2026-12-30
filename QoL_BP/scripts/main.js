@@ -64,6 +64,7 @@ import { initRadio, radioForget } from "./radio.js";
 import { initWhistle } from "./whistle.js";
 import { initTome, tomeForget } from "./tome.js";
 import { initSpawns, spawnsTick } from "./spawns.js";
+import { laps } from "./ruler.js";
 import { warnOnce } from "./util.js";
 
 // Each module is set up on its own so one unsupported API can't take the rest down.
@@ -74,36 +75,36 @@ for (const [name, init] of [["harvest", initHarvest], ["hp", initHp], ["extras",
 world.afterEvents.playerLeave.subscribe((e) => { forgetCfg(e.playerId); creeperForget(e.playerId); daysForget(e.playerId); schizoForget(e.playerId); flashForget(e.playerId); sonarClear(e.playerId); mapForget(e.playerId); gestureForget(e.playerId); autoToolForget(e.playerId); refillForget(e.playerId); fillForget(e.playerId); hudForget(e.playerId); extrasForget(e.playerId); idiotForget(e.playerId); trailForget(e.playerId); eventsForget(e.playerId); antsForget(e.playerId); faithForget(e.playerId); kippaForget(e.playerId); aliensForget(e.playerId); chainswordForget(e.playerId); laserGunForget(e.playerId); portalForget(e.playerId); pouchForget(e.playerId); shearForget(e.playerId); meccaForget(e.playerId); daybuffForget(e.playerId); baalForget(e.playerId); chocolateForget(e.playerId); lurkersForget(e.playerId); ufoForget(e.playerId); marsForget(e.playerId); zooForget(e.playerId); tomeForget(e.playerId); radioForget(e.playerId); });
 
 system.runInterval(() => {
-  const tick = system.currentTick;
-  try { hpTick(tick); } catch (e) { warnOnce("hpTick", e); }
-  try { paintingsTick(tick); } catch (e) { warnOnce("paintingsTick", e); }
-  try { lurkerSpawnTick(tick); } catch (e) { warnOnce("lurkerSpawnTick", e); }
-  try { lasersTick(tick); } catch (e) { warnOnce("lasersTick", e); }
-  try { laserGunTick(); } catch (e) { warnOnce("laserGunTick", e); }
-  try { pouchTick(tick); } catch (e) { warnOnce("pouchTick", e); }
-  try { portalTick(tick); } catch (e) { warnOnce("portalTick", e); }
-  try { chainswordTick(tick); } catch (e) { warnOnce("chainswordTick", e); }
-  try { aliensTick(tick); } catch (e) { warnOnce("aliensTick", e); }
-  try { marsTick(tick); } catch (e) { warnOnce("marsTick", e); }
-  try { ufoTick(tick); } catch (e) { warnOnce("ufoTick", e); }
-  try { idiotsTick(tick); } catch (e) { warnOnce("idiotsTick", e); }
-  try { growthTick(tick); } catch (e) { warnOnce("growthTick", e); }
-  try { zooTick(tick); } catch (e) { warnOnce("zooTick", e); }
-  try { spawnsTick(tick); } catch (e) { warnOnce("spawnsTick", e); }
+  const tick = system.currentTick, lap = laps();
+  try { hpTick(tick); } catch (e) { warnOnce("hpTick", e); } lap("hp");
+  try { paintingsTick(tick); } catch (e) { warnOnce("paintingsTick", e); } lap("paintings");
+  try { lurkerSpawnTick(tick); } catch (e) { warnOnce("lurkerSpawnTick", e); } lap("lurkerSpawn");
+  try { lasersTick(tick); } catch (e) { warnOnce("lasersTick", e); } lap("lasers");
+  try { laserGunTick(); } catch (e) { warnOnce("laserGunTick", e); } lap("laserGun");
+  try { pouchTick(tick); } catch (e) { warnOnce("pouchTick", e); } lap("pouch");
+  try { portalTick(tick); } catch (e) { warnOnce("portalTick", e); } lap("portal");
+  try { chainswordTick(tick); } catch (e) { warnOnce("chainswordTick", e); } lap("chainsword");
+  try { aliensTick(tick); } catch (e) { warnOnce("aliensTick", e); } lap("aliens");
+  try { marsTick(tick); } catch (e) { warnOnce("marsTick", e); } lap("mars");
+  try { ufoTick(tick); } catch (e) { warnOnce("ufoTick", e); } lap("ufo");
+  try { idiotsTick(tick); } catch (e) { warnOnce("idiotsTick", e); } lap("idiots");
+  try { growthTick(tick); } catch (e) { warnOnce("growthTick", e); } lap("growth");
+  try { zooTick(tick); } catch (e) { warnOnce("zooTick", e); } lap("zoo");
+  try { spawnsTick(tick); } catch (e) { warnOnce("spawnsTick", e); } lap("spawns");
   const players = world.getAllPlayers();
   for (const p of players) {
-    try { hudTick(p, tick, players); } catch (e) { warnOnce("hud", e); }
-    try { extrasTick(p, tick); } catch (e) { warnOnce("extras", e); }
-    try { gestureTick(p, tick); } catch (e) { warnOnce("gestures", e); }
-    try { autoToolTick(p, tick); } catch (e) { warnOnce("autoToolTick", e); }
-    try { trailTick(p, tick); } catch (e) { warnOnce("trailTick", e); }
-    try { idiotTick(p, tick); } catch (e) { warnOnce("idiotTick", e); }
-    try { eventsTick(p, tick); } catch (e) { warnOnce("eventsTick", e); }
-    try { creeperTick(p, tick); } catch (e) { warnOnce("creeperTick", e); }
-    try { schizoTick(p, tick); } catch (e) { warnOnce("schizoTick", e); }
-    try { refillTick(p); } catch (e) { warnOnce("refillTick", e); }
-    try { glassesTick(p, tick); } catch (e) { warnOnce("glassesTick", e); }
-    try { kippaTick(p, tick); } catch (e) { warnOnce("kippaTick", e); }
-    try { daybuffTick(p, tick); } catch (e) { warnOnce("daybuffTick", e); }
+    try { hudTick(p, tick, players); } catch (e) { warnOnce("hud", e); } lap("hud");
+    try { extrasTick(p, tick); } catch (e) { warnOnce("extras", e); } lap("extras");
+    try { gestureTick(p, tick); } catch (e) { warnOnce("gestures", e); } lap("gestures");
+    try { autoToolTick(p, tick); } catch (e) { warnOnce("autoToolTick", e); } lap("autoTool");
+    try { trailTick(p, tick); } catch (e) { warnOnce("trailTick", e); } lap("trail");
+    try { idiotTick(p, tick); } catch (e) { warnOnce("idiotTick", e); } lap("idiot");
+    try { eventsTick(p, tick); } catch (e) { warnOnce("eventsTick", e); } lap("events");
+    try { creeperTick(p, tick); } catch (e) { warnOnce("creeperTick", e); } lap("creeper");
+    try { schizoTick(p, tick); } catch (e) { warnOnce("schizoTick", e); } lap("schizo");
+    try { refillTick(p); } catch (e) { warnOnce("refillTick", e); } lap("refill");
+    try { glassesTick(p, tick); } catch (e) { warnOnce("glassesTick", e); } lap("glasses");
+    try { kippaTick(p, tick); } catch (e) { warnOnce("kippaTick", e); } lap("kippa");
+    try { daybuffTick(p, tick); } catch (e) { warnOnce("daybuffTick", e); } lap("daybuff");
   }
 }, 1);

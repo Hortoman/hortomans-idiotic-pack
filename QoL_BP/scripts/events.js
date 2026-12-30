@@ -6,6 +6,7 @@ import { ufoEvent } from "./ufo.js";
 import { getCfg } from "./config.js";
 import { warnOnce } from "./util.js";
 import { flash } from "./screenfx.js";
+import { timed } from "./ruler.js";
 
 // Mob events (Beta, 2.0.0). A small event system modelled on Lycanites Mobs / vanilla raids:
 //   trigger  -> a per-player timer (cooldown + chance, checked every 5 s) or the `qol:event <id>` scriptevent / Beta menu button
@@ -303,12 +304,12 @@ export function initEvents() {
     } catch (err) { warnOnce("ev-script", err); }
   });
   // Remove leftovers.
-  system.runInterval(() => {
+  system.runInterval(timed("events", () => {
     const t = system.currentTick;
     for (let i = lingering.length - 1; i >= 0; i--) {
       if (t < lingering[i].at) continue;
       for (const e of lingering[i].ents) { try { if (valid(e) && !e.getComponent("minecraft:is_tamed")) e.remove(); } catch {} }   // never delete a tamed pet (it may be carrying things)
       lingering.splice(i, 1);
     }
-  }, 100);
+  }), 100);
 }

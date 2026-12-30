@@ -4,6 +4,7 @@
 import { world, system, ItemStack, BlockPermutation } from "@minecraft/server";
 import { warnOnce, isCreative } from "./util.js";
 import { angerAround, LARVA, SOLDIER, PHEROMONE } from "./ants.js";
+import { timed } from "./ruler.js";
 
 export const QUEEN = "qol:ant_queen", EGG = "qol:ant_egg";
 export const LAY_MIN = 2400, LAY_MAX = 4800, HATCH_MIN = 2400, HATCH_MAX = 4800;   // 2-4 minutes each (guess)
@@ -156,7 +157,7 @@ export function initQueen() {
       e.block.dimension.spawnItem(new ItemStack(EGG, n), { x: l.x + 0.5, y: l.y + 0.3, z: l.z + 0.5 });
     } catch (err) { warnOnce("egg-break", err); }
   });
-  system.runInterval(() => {
+  system.runInterval(timed("queen", () => {
     try {
       hatchStep();
       const seen = new Set();
@@ -164,5 +165,5 @@ export function initQueen() {
         if (!seen.has(q.id)) { seen.add(q.id); try { queenStep(q); } catch (e) { warnOnce("queen-step", e); } }
       }
     } catch (err) { warnOnce("queen-tick", err); }
-  }, 20);
+  }), 20);
 }

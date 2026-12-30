@@ -3,6 +3,7 @@
 import { world, system, ItemStack } from "@minecraft/server";
 import { addIdiot } from "./idiot.js";
 import { isCreative, warnOnce } from "./util.js";
+import { timed } from "./ruler.js";
 
 export const CARGO = ["qol:pelican", "qol:frigatebird"];
 export const GULL = "qol:seagull";
@@ -146,12 +147,12 @@ export function diveStep() {
 export function initBirds() {
   world.beforeEvents.playerInteractWithEntity.subscribe((e) => { try { onInteract(e); } catch (err) { warnOnce("bird-interact", err); } });
   world.afterEvents.entityDie.subscribe((e) => { try { onDie(e); } catch (err) { warnOnce("gull-die", err); } });
-  system.runInterval(() => { try { diveStep(); eatStep(); settleStep(); } catch (err) { warnOnce("gull-step", err); } }, 1);
-  system.runInterval(() => {
+  system.runInterval(timed("birds", () => { try { diveStep(); eatStep(); settleStep(); } catch (err) { warnOnce("gull-step", err); } }), 1);
+  system.runInterval(timed("birds", () => {
     const dims = new Map();
     for (const p of world.getAllPlayers()) {
       try { dims.set(p.dimension.id, p.dimension); lookForFood(p); } catch (err) { warnOnce("gull-look", err); }
     }
     for (const d of dims.values()) { try { fillCheck(d); } catch (err) { warnOnce("bird-fill", err); } }
-  }, 10);
+  }), 10);
 }

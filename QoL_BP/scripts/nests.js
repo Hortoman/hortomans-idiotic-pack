@@ -3,6 +3,7 @@
 import { world, system } from "@minecraft/server";
 import { buildMound, digNest, seedAt } from "./anthill.js";
 import { warnOnce } from "./util.js";
+import { timed } from "./ruler.js";
 
 export const REGION = 320;       // at most one anthill per REGION x REGION blocks
 export const SHARE = 0.6;        // how many regions have one
@@ -116,7 +117,7 @@ export function nestHere(player) {
 }
 
 export function initNests() {
-  system.runInterval(() => { try { nestStep(); } catch (e) { warnOnce("nests", e); } }, 40);
+  system.runInterval(timed("nests", () => { try { nestStep(); } catch (e) { warnOnce("nests", e); } }), 40);
   system.afterEvents.scriptEventReceive.subscribe((e) => {
     try { if (e.id === "qol:anthill" && e.sourceEntity?.typeId === "minecraft:player") nestHere(e.sourceEntity); } catch (err) { warnOnce("anthill-script", err); }
   });

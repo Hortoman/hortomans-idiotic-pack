@@ -2,6 +2,7 @@
 // Chupacabra: goes for farm animals and players, leaps with open wings and heals from what it bites.
 import { world, system } from "@minecraft/server";
 import { warnOnce, stageOf } from "./util.js";
+import { timed } from "./ruler.js";
 
 export const GIANTS = ["qol:gigantoraptor", "qol:therizinosaurus", "qol:deinocheirus"];
 export const HUNTERS = ["qol:maip", "qol:baryonyx", "qol:saurophaganax"];
@@ -71,5 +72,5 @@ export function onHurt(e) {
 }
 export function initClaws() {
   world.afterEvents.entityHurt.subscribe((e) => { try { onHurt(e); } catch (err) { warnOnce("claw-hurt", err); } });
-  system.runInterval(() => { try { clawStep(); } catch (e) { warnOnce("claw-step", e); } }, 5);
+  system.runInterval(timed("claws", () => { try { clawStep(); } catch (e) { warnOnce("claw-step", e); } }), 5);
 }

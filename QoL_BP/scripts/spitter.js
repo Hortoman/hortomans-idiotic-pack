@@ -1,6 +1,7 @@
 // 2.28.0: the spitter spits from script, so the spit is SEEN (a particle stream), poisons AND blinds, and the frill only opens while it spits.
 import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
+import { timed } from "./ruler.js";
 
 export const SPITTER = "qol:spitter", RANGE = 12, WINDUP = 14, CD = 60, SPEED = 1.1, FLIGHT = 16, DAMAGE = 2, POISON = 120, BLIND = 80;
 const busy = new Map();    // spitter id -> tick it may spit again
@@ -55,6 +56,6 @@ export function spitStep() {
   }
 }
 export function initSpitter() {
-  system.runInterval(() => { try { lookStep(); } catch (e) { warnOnce("spit-look", e); } }, 5);
-  system.runInterval(() => { try { spitStep(); } catch (e) { warnOnce("spit-step", e); } }, 1);
+  system.runInterval(timed("spitter", () => { try { lookStep(); } catch (e) { warnOnce("spit-look", e); } }), 5);
+  system.runInterval(timed("spitter", () => { try { spitStep(); } catch (e) { warnOnce("spit-step", e); } }), 1);
 }

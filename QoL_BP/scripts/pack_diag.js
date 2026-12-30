@@ -10,6 +10,7 @@ import { idiotScore } from "./idiot.js";
 import { getSpawnCfg, spawnStats, nearbyEcosystem, countVanillaAnimals, tryAmbientSpawn, SPAWN_RATES } from "./spawns.js";
 import { getLastDiag, showActions, showWithRetry } from "./zoo_diag.js";
 import { qrPayload, qrText } from "./diag_qr.js";
+import { loadedMobs, rulerSummary } from "./ruler.js";
 import { getRecentWarnings, warnOnce } from "./util.js";
 import { probeUiCaps } from "./ddui_probe.js";
 
@@ -77,6 +78,7 @@ export function collectPackDiag(player) {
       vanillaAnimals: player ? countVanillaAnimals(player, 64) : 0,
     },
     zoo: getLastDiag(),
+    loop: { ...rulerSummary(), mobs: player ? loadedMobs(player) : { all: 0, near: 0 } },
     warns: getRecentWarnings(),
   };
 }
@@ -107,6 +109,7 @@ export function formatPackDiagSummary(player) {
     `§f§lPack:§r §7v${d.pack}  ·  ${d.player.dim} (${d.player.x}, ${d.player.y}, ${d.player.z})`,
     `§f§lHUD:§r ${h.minimap ? "§aON" : "§cOFF"} §7c=${h.corner} sh=${h.shape} fr=${h.frameStyle} sz=${h.size} z=${h.zoom}x eng=${h.engine} ${h.projection} cache=${h.cache} · ${h.live?.prefix ?? "none"} · Idiot=${h.idiotOn ? h.idiotScore : "off"}`,
     `§f§lPerf:§r §7last=${h.perf.lastMs}ms avg=${h.perf.avgMs}ms p95=${h.perf.p95Ms}ms max=${h.perf.maxMs}ms pace=${h.perf.pace}t · DDUI=${d.uiCaps?.customForm ? "§aYES" : "§72.0"}`,
+    ...loopLines(d, "§7"),
     `§f§lSpawns:§r ${s.enabled ? "§aON" : "§cOFF"} §7${s.rateName} · wild=${s.wild} prot=${s.prot} vanilla=${s.vanillaAnimals}`,
     `§7+allow=${s.stats.allowed} -block=${s.stats.blocked} +assist=${s.stats.assisted} clr=${s.stats.cleared}${s.stats.lastErr ? ` · err=${s.stats.lastErr.slice(0, 40)}` : ""}`,
     `§f§lZoo:§r ${z.ok === true ? "§aOK" : z.ok === false ? "§cFAIL" : "§7NONE"} §7(${z.stage ?? "none"})`,
@@ -116,6 +119,16 @@ export function formatPackDiagSummary(player) {
     lines.push(`§7- [${tag}] ${msg.slice(0, 72)}`);
   }
   return lines.join("\n");
+}
+
+// What the whole pack costs: map, animals, events, everything that runs by itself.
+function loopLines(d, colour = "§f") {
+  const l = d.loop;
+  return [
+    `§bAll scripts: §eavg=${l.avgMs} p95=${l.p95Ms} max=${l.maxMs}ms ${colour}world=§e${l.tps}/20 ${colour}(${Math.round(l.ticks / 20)}s)`,
+    `${colour}Slow ticks: ${l.slow} of 10ms+, ${l.over} of 50ms+ · animals loaded=§e${l.mobs.all} ${colour}within 32=§e${l.mobs.near}`,
+    `${colour}Most: §e${l.top.map(([n, v]) => `${n} ${v}`).join(", ") || "none"}`,
+  ];
 }
 
 const zooWord = (z) => (z?.ok === true ? "OK" : z?.ok === false ? "FAIL" : "NONE");
@@ -149,6 +162,7 @@ export function formatPackDiagCardPage2(player) {
   const z = d.zoo ?? {};
   return [
     `§b§lPack v${d.pack}§r §ftick=${d.tick}`,
+    ...loopLines(d),
     `§bSpawns: ${onOff(s.enabled)} §f${s.rateName} families off=${s.off.length}`,
     `§fNearby: wild=§e${s.wild} §fprotected=§e${s.prot} §fvanilla=§e${s.vanillaAnimals}`,
     `§fallowed=${s.stats.allowed} blocked=${s.stats.blocked} assisted=${s.stats.assisted} cleared=${s.stats.cleared}`,
@@ -161,7 +175,7 @@ export function formatPackDiagCardPage2(player) {
   ].join("\n");
 }
 
-// Four readable lines: the body of the menu and the chat summary of a bug clip.
+// Five readable lines: the body of the menu and the chat summary of a bug clip.
 function briefLines(player) {
   const d = collectPackDiag(player);
   const h = d.hud, s = d.spawns, p = h.perf;
@@ -169,7 +183,7 @@ function briefLines(player) {
     `§b[DIAG] §fPack ${d.pack} §e${d.player.dim.replace("minecraft:", "")} (${d.player.x}, ${d.player.y}, ${d.player.z})`,
     `§fMap ${onOff(h.minimap)} §f${h.projection}/${h.engine} ${h.zoom}x §eavg=${p.avgMs} p95=${p.p95Ms} max=${p.maxMs}ms pace=${p.pace}t`,
     `§fSpawns ${onOff(s.enabled)} §fwild=${s.wild} vanilla=${s.vanillaAnimals} · Zoo ${zooColor(d.zoo)}${zooWord(d.zoo)} §f(${d.zoo?.stage ?? "none"})`,
-    `§fWarnings ${d.warns.length ? "§c" : "§a"}${d.warns.length} §f${d.warns.slice(-3).map(([tag]) => tag).join(", ")}`,
+    `§fWarnings ${d.warns.length ? "§c" : "§a"}${d.warns.length} §f${d.warns.slice(-3).map(([tag]) => tag).join(", ")} ${loopLines(d)[0]}`,
   ];
 }
 
@@ -223,6 +237,8 @@ export function packQrPayload(player, page = 0) {
     ["fail", z.build?.fail ?? 0],
     ["zerr", z.errs?.length ?? 0],
     ["W", d.warns.length],
+    ["sc", `${d.loop.avgMs},${d.loop.p95Ms},${d.loop.maxMs},${d.loop.tps}`],
+    ["mob", `${d.loop.mobs.near},${d.loop.mobs.all}`],
     ["w", d.warns.slice(-3).map(([tag]) => tag.slice(0, 12)).join(","), 38],
     ["err", s.stats.lastErr, 24],
     ["why", z.reason, 40],

@@ -5,6 +5,7 @@ import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { ANIMALS } from "./tome_data.js";
 import { warnOnce } from "./util.js";
+import { timed } from "./ruler.js";
 
 export const TOME = "qol:tome", BAR = "qol:study_bar", STEP = 2;
 export const SEE = 24, FAR = 20, HALT = 60, DRAIN = 20;   // blocks, blocks, ticks, seconds to empty
@@ -293,6 +294,6 @@ export function initTome() {
   world.afterEvents.entityHurt.subscribe((ev) => onHurt(ev.hurtEntity, ev.damageSource?.damagingEntity));
   // a bar left behind by a closed world
   world.afterEvents.entityLoad?.subscribe((ev) => { try { if (ev.entity.typeId === BAR && ![...study.values()].some((s) => s.bar?.id === ev.entity.id)) ev.entity.remove(); } catch { /* */ } });
-  system.runInterval(() => { try { studyStep(); } catch (e) { warnOnce("tome.study", e); } }, STEP);
-  system.runInterval(seeStep, 10);
+  system.runInterval(timed("tome", () => { try { studyStep(); } catch (e) { warnOnce("tome.study", e); } }), STEP);
+  system.runInterval(timed("tome", seeStep), 10);
 }
