@@ -326,7 +326,7 @@ export function reinsStep() {
         } else say(p, "§cNo free hotbar slot for the reins. §7Empty one and mount again to use the lunge or sting.");
         rides.set(p.id, { mount: m.id, was, glides: !!MOUNTS[m.typeId].glides });
       } else if (!on) {
-        takeReins(bag(p));
+        if (had || system.currentTick % 100 < 5) takeReins(bag(p));      // 36 slots: on getting off, else now and then for reins left by an older session
         if (had?.glides) { try { p.addEffect("slow_falling", 200, { showParticles: false }); } catch { /* */ } }   // got off in the air
         if (had) { p.selectedSlotIndex = had.was; rides.delete(p.id); }
       }
