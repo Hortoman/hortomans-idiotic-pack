@@ -14,6 +14,11 @@ His order (2026-12-30): check all generated structures (museum, zoo island, mart
 - [x] T40.9 (2.79.0) Mended: the straight northern edge of the red forests ([mars](../../knowledge/game/mars.md))
 - **His order, 2026-12-30 09:03:** "Finish mars and ship it then well continue with the generation updates but will hold off on pushing them until all are finished". So: Mars (T42.4 and the other Mars towns) in one release; then anthill, zoo island and museum built one after the other, committed when tested but with NO new version number until all three are done.
 - [x] T40.10 The towns of Mars, 2.80.0
+- **His answers on the last three (2026-12-30):**
+  - Anthill outside: by biome (craters on grass, a clay tower in savanna and desert, a needle heap in forests).
+  - Nest inside: a real colony (branching tunnels, fungus gardens, rubbish room, store of stolen things, larva rooms, queen), "but check alfaros notes on the megafauna biome intersctions to implement on his new ants, its been totally revised".
+  - Zoo island: "The spirit of the museum layout and future proofing ideas are sacred to the zoo dimension, so are the amenities, any change must make sure nothing is broken or will conflict, an overhaul to the island in size and scope is due but the spirit of it has to be maintained from the current iteration which is functional enough."
+  - Museum: dioramas (start with one wing), settle it into the land, richer decoration inside.
 - [ ] T40.7 Then anthill, zoo island, museum: look, ask, build, one at a time. **No release until all three are done** (his order above)
 
 ## Technique (sources read 2026-12-30)
