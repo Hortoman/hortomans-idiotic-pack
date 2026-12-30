@@ -12,9 +12,9 @@ export function weights(moves, see, mem, now) {
     let w = m.w * band(see.d, m.far && see.away ? [m.at[0], m.at[1] + (m.stretch ?? 9)] : m.at, m.soft);          // who stays away is leapt after, even if one leap is not enough
     if (now < (mem.ready?.[name] ?? 0)) w *= m.far && see.away ? 0.3 : 0.05;
     const last = mem.last ?? [];
-    if (last[0] === name && last[1] === name && last[2] === name) continue;
+    if (last[0] === name && last[1] === name && last[2] === name) { if (!m.behind) continue; w *= 0.5; }          // for his back he has only one or two: those may come again
     if (last[0] === name) w *= 0.15; else if (last[1] === name) w *= 0.5;
-    if (m.far && see.away) w *= 3;
+    if (m.far && see.away) w *= 3; if (m.all && see.behind) w *= 2.5;
     if (m.arm && mem.broken?.has(m.arm)) w *= 0.4;
     if (w > 0) out[name] = w;
   }
@@ -47,5 +47,5 @@ export function near(p1, q1, p2, q2) {
   const d = sub(mix(p1, q1, s), mix(p2, q2, t)); return { d: Math.sqrt(dot(d, d)), s, t };
 }
 /** Turns `from` towards `to`, both in degrees, by at most `by`. */
-export function turn(from, to, by) { const d = ((to - from + 540) % 360) - 180; return from + Math.max(-by, Math.min(by, d)); }
-export const angle = (a, b) => ((b - a + 540) % 360) - 180;
+export function turn(from, to, by) { const d = angle(from, to); return from + Math.max(-by, Math.min(by, d)); }
+export const angle = (a, b) => ((((b - a) % 360) + 540) % 360) - 180;          // right for any number of turns: yaw only ever counts on

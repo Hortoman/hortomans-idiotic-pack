@@ -1,9 +1,10 @@
 // Humbaba: the whole fight against made-up players, many times over (boss_lab.mjs). What it proves: every body, change and end is reached; nobody is hurt by what does not touch him; there are windows to strike. Not what it feels like.
 import { lab, ok, finish, warned } from "./boss_lab.mjs";
+import { system } from "@minecraft/server";
 import * as H from "./scripts/humbaba.js";
 import { BODIES } from "./scripts/humbaba_data.js";
 import { ARENA_Y } from "./scripts/babel_rooms.js";
-import { weights, draw, near } from "./scripts/boss_brain.js";
+import { weights, draw, near, angle } from "./scripts/boss_brain.js";
 const Y = ARENA_Y + 1, L = lab(H.kit, { y: Y, ring: 23, post: 9 }), { dim, go, mk, whole, line } = L;
 const fresh = (id = "t") => () => { const g = H.start(dim, { x: 0, y: Y, z: 0 }, { id }); g.yaw = 0; H.hang(g); H.wake(g); return g; };
 // ---- 1. the brain
@@ -33,6 +34,12 @@ for (const k of ["greedy", "circler", "learner", "backer", "archer", "behind"]) 
 { const r = []; for (let i = 0; i < 5; i++) r.push(whole(fresh(), "greedy", { mortal: true })); console.log("     greedy with 20 half hearts, good armour and no food dies in body", r.map((q) => q.died ?? "never").join(" ")); }
 { L.clear(); L.players = [mk("p", 0, 10)]; const p = L.players[0], g = fresh("0,0")(); for (let i = 0; i < 2000 && g.stage !== "fight"; i++) go(g); p.hp = 0; for (let i = 0; i < 130; i++) go(g); ok(g.stage === "hung" && g.ph === "0" && H.towerState("0,0").o.length === 4, "you die: he hangs again, the gifts stay"); p.hp = 20; ok(H.offer(p, site, { x: 5, y: Y, z: 0 }, undefined) === "wake", "touch a fire and it starts again"); }
 { L.clear(); L.players = [mk("p", 0, 10)]; const g = H.fightHere(L.players[0], "3"); for (let i = 0; i < 400; i++) go(g, L.BOTS.greedy); ok(g.stage === "fight" && g.ph === "3", "Cheats: any body, anywhere"); ok(H.stopHere(L.players[0]) === 1 && !dim.ents.length, "and away again"); }
+ok([0, 360, 720, -1080, 3600].every((k) => Math.abs(angle(k + 170, -170) - 20) < 1e-9 && Math.abs(angle(k - 170, 170) + 20) < 1e-9), "the short way round, however often he has turned");
+{ const n = sum.behind.hits + whole(fresh(), "behind").hits + whole(fresh(), "behind").hits; ok(n >= 20, `who hides at his back all fight long pays for it (${n} hits in three fights; it was 19 when he only spun after you)`); }
+// ---- 5b. the Boogie Bomb: he dances like everybody else, and goes on where he was
+{ const B = await import("./scripts/boogie.js"); L.clear(); L.players = [mk("p", 0, 10)]; const g = H.fightHere(L.players[0], "2"); for (let i = 0; i < 300; i++) go(g, L.BOTS.greedy); g.e.getComponent = () => ({ currentValue: 100 }); g.e.addEffect = () => {}; g.e.playAnimation = (c) => { g.e.clip = c; }; g.e.getRotation = () => ({ x: 0, y: 40 }); g.e.getHeadLocation = () => g.e.location;
+  ok(B.dance(g.e, L.players[0].location) && /humbaba_phase2/.test(g.e.clip), "he dances with a clip of his own"); const at = { ...g.e.location }, h = L.players[0].hits; g.e.v = { x: 0, y: 0, z: 0 }; for (let i = 0; i < 60; i++) { go(g); g.e.v = { x: 0, y: 0, z: 0 }; } ok(g.act === "idle" && g.mode === "think" && L.players[0].hits === h && Math.hypot(g.e.location.x - at.x, g.e.location.z - at.z) < 1, "his own will waits: no blow, no step");
+  g.e.props["qol:beaten"] = true; for (let i = 0; i < 40; i++) go(g); ok(g.stage === "fight", "beaten while he dances: he dances to the end first"); g.e.props["qol:beaten"] = false; B.boogieTick(system.currentTick + 9999); let did = 0; for (let i = 0; i < 200; i++) { go(g, L.BOTS.greedy); did += g.mode === "act"; } ok(did > 20, "and then he goes on"); }
 // ---- 6. he is carried when the game does not let itself be pushed
 { L.clear(); L.players = [mk("p", 0, 14)]; const g = H.fightHere(L.players[0], "1"); for (let i = 0; i < 700; i++) { H.step(g); g.e.v = { x: 0, y: 0, z: 0 }; } ok(g.carried, "impulses ignored: he is carried instead"); }
 finish();
