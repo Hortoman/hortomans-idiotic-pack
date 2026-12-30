@@ -4,6 +4,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
+| T48 | [ ] | `(him)` Idle overlay (drink, smoke) and the face after a fall that should have killed: plan and preview sent, **nothing is built or pushed before his green light** | [tasks](../playgrounds/T48-overlays/tasks.md) | P4 | — | 2026-12-30 |
 | T47 | [ ] | `(him)` The sword with the eye, three stages, then Humbaba's Cursed Chainsword: built, 2.88.0; waits for his test (T3.110) | [chainsword](../knowledge/game/chainsword.md#the-eye-in-the-sword-t47) | him, 2026-12-30 | [fight](../playgrounds/T11-humbaba/fight.md) | 2026-12-30 |
 | T46 | [ ] | `(him)` Assault rifle with its cat, better shooting, new models in the hand, all icons: built, 2.87.0; waits for his test (T3.109) | inline | P3 | [guns](../knowledge/game/guns.md) | 2026-12-30 |
 | T45 | [ ] | `(him)` Boogie bomb: built, 2.86.0, 85 mobs dance; waits for his test (T3.107) | [tasks](../playgrounds/T45-boogie-bomb/tasks.md) | — | [tool](../../tools/dance/README.md) | 2026-12-30 |
@@ -50,7 +51,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 | T26 | [ ] | `(him)` Mount whistle built in 2.49.0, waits for his test | playgrounds/T26-whistle/tasks.md | P24 | | 2026-12-28 |
 | T27 | [ ] | `(him)` Tome (field guide) built in 2.50.0, waits for his test | playgrounds/T27-field-guide/tasks.md | P25 | | 2026-12-28 |
 | T28 | [ ] | `(him)` Audit of Babel and zoo: leftovers removed, double build fixed (2.50.2), waits for his test | inline | — | [babel](../knowledge/game/babel.md) | 2026-12-28 |
-| T11 | [ ] | `(him)` Humbaba, the boss on top of Babel: **the whole fight is built, polished eight times, mock-tested and HELD** on the branch `hold/humbaba-fight`. The eighth round: pentagram summit with item-frame altars, Humbaba and the game's bosses on the zoo's court, the boss kit. The way to make the next boss is in the [boss pipeline](../knowledge/building/boss-pipeline.md). No new version until he says so. Next: he looks at the preview of the summoning and the changes, says what to tweak, and gives the signal himself; do not ask | playgrounds/T11-humbaba/fight.md | — | | 2026-12-30 |
+| T11 | [ ] | `(him)` Humbaba, the boss on top of Babel: **the whole fight is built, polished eight times, mock-tested and HELD** on the branch `hold/humbaba-fight`. The eighth round: pentagram summit with item-frame altars, Humbaba and the game's bosses on the zoo's court, the boss kit. The way to make the next boss is in the [boss pipeline](../knowledge/building/boss-pipeline.md). No new version until he says so. Next: he looks at the three repaired moments (bones and tethers, the faster end, the last bolt); the rest "looks good"; and gives the signal himself; do not ask | playgrounds/T11-humbaba/fight.md | — | | 2026-12-30 |
 
 **Current batch:** 2.40.0 pushed (the zoo, waiting for his test). Testing on hold, he will say when (2026-12-28). Mars terrain and red forests done (2.44.0); parked by him (2026-12-28). Zoo hold lifted by his racetrack and arena order (2026-12-29). Harpooner and Sailrunner removed in 2.47.0; ants finished in 2.48.0 (T9), waiting for his test.
 
