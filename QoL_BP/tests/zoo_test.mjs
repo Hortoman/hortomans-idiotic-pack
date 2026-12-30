@@ -95,7 +95,7 @@ ok(L.ribShapes().some((r) => r.kind === "stair") && L.ribShapes().some((r) => r.
 const S = await import("./scripts/zoo_safari.js");
 ok([...Array(24).keys()].every((n) => [...Array(n).keys()].every((m) => S.slot(n).level !== S.slot(m).level || !overlap({ ...S.slot(n), x1: S.slot(n).x1 + 1, z1: S.slot(n).z1 + 1 }, { ...S.slot(m), x1: S.slot(m).x1 + 1, z1: S.slot(m).z1 + 1 }))), "24 safari slots, none on another");
 const outback = p.safari[0];
-ok(p.safari.length === 8 && outback.members.length === 18 && p.safari.slice(1).every((r) => !r.members.length), "the outback has its herds, seven rooms wait empty");
+ok(p.safari.length === 8 && outback.members.length === 18 && p.safari.filter((r) => !r.members.length).length === 1, "seven rooms have their herds, one waits empty");
 const kept = [], todo = [[Math.floor(outback.members[0].spot.x), outback.members[0].y, Math.floor(outback.members[0].spot.z)]], went = new Set();
 while (todo.length && went.size < 80000) {
   const [x, y, z] = todo.pop(), k = key(x, y, z);
@@ -106,6 +106,18 @@ while (todo.length && went.size < 80000) {
   todo.push([x + 1, y, z], [x - 1, y, z], [x, y + 1, z], [x, y - 1, z], [x, y, z + 1], [x, y, z - 1]);
 }
 ok(!kept.length && went.size < 80000, "the outback is shut but for its closed gate " + went.size);
+// the drawn rooms: closed but for the gate, everyone free and on the ground, room to walk
+for (const r of p.safari.filter((q) => q.members.length && q.key !== "outback")) {
+  const gate = (x, y, z) => x === r.x0 + 23 && z === r.front, wet = r.key === "sea", stuck = [], out = [], seen = new Set(), go = r.members.map((m) => [Math.floor(m.spot.x), m.y, Math.floor(m.spot.z)]);
+  const soft = (x, y, z) => { const t = w.typeAt(x, y, z).replace("minecraft:", ""); return /^(air|light_block_15|water|fern|large_fern|short_grass|deadbush|kelp|seagrass|oxeye_daisy|brown_mushroom|fence_gate)$/.test(t); };
+  for (const m of r.members) { const x = Math.floor(m.spot.x), z = Math.floor(m.spot.z); for (let y = m.y; y < m.y + 2; y++) if (!is(x, y, z, wet ? "water" : "air")) stuck.push(`${m.id} ${w.typeAt(x, y, z)}`); if (!wet && soft(x, m.y - 1, z) && !is(x, m.y - 1, z, "water")) stuck.push(m.id + " hangs"); }
+  ok(!stuck.length, `${r.key}: its ${r.members.length} animals start free and on the ground ` + stuck.slice(0, 5));
+  while (go.length) { const [x, y, z] = go.pop(), k = key(x, y, z); if (seen.has(k) || !soft(x, y, z)) continue; seen.add(k); if (gate(x, y, z)) continue; if (x < r.x0 || x > r.end.x1 || z < r.z0 || z > r.end.z1 || y > r.y + 20) { out.push(k); if (out.length > 3) break; continue; } go.push([x + 1, y, z], [x - 1, y, z], [x, y + 1, z], [x, y - 1, z], [x, y, z + 1], [x, y, z - 1]); }
+  ok(!out.length, `${r.key}: shut but for its gate ` + out);
+  let run = 0, at = ""; for (let x = r.x0; x <= r.end.x1; x++) for (let z = r.z0; z <= r.end.z1; z++) for (let y = r.y; y <= r.y + 19; y++) if (is(x, y, z, "water")) for (const [a, b, c] of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0]]) if (is(x + a, y + b, z + c, "air")) { run++; at = key(x + a, y + b, z + c); } ok(!run, `${r.key}: its water stays where it is ` + run + " " + at);
+  const feet = new Set(), way = [[r.x0 + 23, r.y + 1, r.front]]; while (way.length) { const [x, y, z] = way.pop(), k = key(x, y, z); if (feet.has(k) || !soft(x, y, z) || !soft(x, y + 1, z) || soft(x, y - 1, z) || z === r.front - r.into || is(x, y + 1, z, "water")) continue; feet.add(k); for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const d of [1, 0, -1, -2]) way.push([x + a, y + d, z + c]); }
+  const cols = new Set([...feet].map((k) => k.split(",").filter((_, i) => i !== 1).join())).size; ok(cols > (wet ? 150 : 1000), `${r.key}: ${cols} of 2304 places are reached on foot from the gate`);
+}
 const hole = (x, y, z) => is(x, y, z, "air") || is(x, y, z, "fence_gate") || is(x, y, z, "light_block_15") || is(x, y, z, "wall_sign");
 const walked = new Set(), line = [[0, F + 1, 0]];
 while (line.length && walked.size < 600000) {
@@ -126,7 +138,7 @@ ok(!loose.length, "nothing loose hangs upstairs " + [...new Set(loose)]);
   const X0 = -210, Z0 = -210, W = 420, Y0 = F - 45, H = 85, at = (x, y, z) => ((y - Y0) * W + (z - Z0)) * W + (x - X0);
   const inside = (x, y, z) => x >= X0 && x < X0 + W && z >= Z0 && z < Z0 + W && y >= Y0 && y < Y0 + H;
   const drop = new Uint8Array(W * W * H).fill(1), level = new Uint8Array(W * W * H), lamps = new Set();
-  const LAMP = /^(sea_lantern|light_block_15|lantern|shroomlight)$/, CLEAR = /^(air|light_block_15|glass|iron_bars|iron_chain|barrier|wall_sign|stone_button|fence_gate|lantern|ladder|deadbush)$|stained_glass$|_fence$|_wall$|_stairs$|_slab$/;
+  const LAMP = /^(sea_lantern|light_block_15|lantern|shroomlight|pearlescent_froglight)$/, CLEAR = /^(air|light_block_15|glass|iron_bars|iron_chain|barrier|wall_sign|stone_button|fence_gate|lantern|ladder|deadbush)$|stained_glass$|_fence$|_wall$|_stairs$|_slab$/;
   for (const [x0, y0, z0, x1, y1, z1, t] of ops) {
     const name = t.split(" ")[0], cost = name === "water" || /_leaves/.test(name) ? 2 : CLEAR.test(name) ? 1 : LAMP.test(name) ? 1 : 15, lamp = LAMP.test(name);
     for (let y = Math.max(y0, Y0); y <= Math.min(y1, Y0 + H - 1); y++) for (let z = Math.max(z0, Z0); z <= Math.min(z1, Z0 + W - 1); z++) for (let x = Math.max(x0, X0); x <= Math.min(x1, X0 + W - 1); x++) {
@@ -142,9 +154,10 @@ ok(!loose.length, "nothing loose hangs upstairs " + [...new Set(loose)]);
   }
   const lit = (x, y, z) => (inside(x, y, z) ? level[at(x, y, z)] : 0), dark = [];
   let least = 15;
-  for (const b of p.boxes) { const v = lit(Math.floor(b.spot.x), b.y, Math.floor(b.spot.z)); least = Math.min(least, v); if (v < 8) dark.push(`${b.name} ${v}`); }
+  for (const b of p.boxes.filter((q) => !/_sea_/.test(q.tag))) { const v = lit(Math.floor(b.spot.x), b.y, Math.floor(b.spot.z)); least = Math.min(least, v); if (v < 8) dark.push(`${b.name} ${v}`); }
   for (const e of p.exhibits.filter((x) => !x.water)) { const v = lit(e.sign.x, e.sign.y, e.sign.z); if (v < 8) dark.push(`sign of ${e.title} ${v}`); }
   for (let x = L.LAB.x0 + 3; x < L.LAB.x1 - 2; x += 2) for (let z = L.LAB.z0 + 3; z < L.LAB.z1 - 2; z += 2) { const v = lit(x, F + 1, z); if (v < 8) dark.push(`hall ${x},${z} ${v}`); }
+  { const r = p.safari.find((q) => q.key === "sea"), at = []; for (let x = r.x0 + 1; x < r.end.x1; x += 2) for (let z = r.z0 + 1; z < r.end.z1; z += 2) for (let y = r.y + 7; y < r.y + 16; y += 3) at.push(lit(x, y, z)); const m = at.reduce((q, v) => q + v, 0) / at.length; ok(m > 3, "the old sea is lit all through: " + m.toFixed(1)); }
   ok(!dark.length, `nobody stands in the dark (least ${least} of 15), ${dark.length} dark: ${dark.slice(0, 6).join("; ")}`);
 }
 // only the animals near somebody exist
@@ -177,7 +190,7 @@ ok(!miss(Object.values(Z.supplies()).flat(), inChests).length, `everything is in
 
 Z.populate(w, p); system.__flush();
 ok(w.ents.length === p.boxes.length && w.ents.every((e) => e.nameTag), "every size of every animal spawned and named, and the safari herds: " + w.ents.length);
-ok(w.ents.filter((e) => e.typeId === "qol:trilobite").length === 2 && w.ents.some((e) => e.nameTag === "Trilobite (young)"), "the trilobite is shown young and grown");
+ok(w.ents.filter((e) => e.typeId === "qol:trilobite").length === 6 && w.ents.some((e) => e.nameTag === "Trilobite (young)"), "the trilobite is shown young and grown");
 ok(!Z.report(mkPlayer("r", w, 1, 1), w, p).length, "nothing reported empty when all are there");
 ok(["qol:mosasaur", "qol:elasmosaur", "qol:anomalocaris", "qol:jaekelopterus"].every((i) => ZOO.mobs.find((m) => m.id === i).water), "the swimmers get water boxes");
 w.ents[0].remove(); ok(Z.report(mkPlayer("r2", w, 1, 1), w, p).length === 1, "an empty box is reported"); Z.populate(w, p);
