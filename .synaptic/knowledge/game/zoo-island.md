@@ -20,6 +20,19 @@ Hub at 0 0, four wings with their corridors of 28 to each side, every amenity at
 - **A road** all round, level, through the mountain by a tunnel. **Four avenues** from the wings' far doors to the edge.
 - **Eight plots** (`PLOTS`), 40 x 40, level, lit at the corners.
 
+## One bedrock, one height (second round, his order and answers 2026-12-30)
+Every land keeps its own terrain, has its bedrock at y -64 and meets the island at y 64. `zoo_terrain.js` says how; in short:
+- **Overworld:** not moved at all. Before the first piece is copied, `scout` tries up to 8 places far out in his world for dry ground near y 64 along the island's edge and keeps the best (`qol:zoo_over_src`). What still differs is sloped over 16 blocks (`seam`).
+- **Mars:** starts at the place `MARS_AT` on its map: ground 122 to 133 above bedrock along the whole edge, found by a search over the map. The rim of Valles Marineris is 10 to 110 blocks past the north edge, close behind the gate, and drops some 120 blocks. The map goes round east to west; its ice wall ends the north, 2,592 blocks away.
+- **Nether:** moved down 64, so its lava sea lies at y -33. "The upper layer of waste netherrack is entirely peeled to reveal the nether lowlands (or so they would seem from the other dimensions)": copied up to its y 100, then cut by `netherTop` (valleys and hills, my choice of shape). A scree slope (`apron`) leads down from every border, a dark stone way from the gate, always one step at a time.
+- **End:** "as if it was at spawn": its 0 0 lies at 256 256, so main island and pillars begin at the island's corner. Void below, as in the real one. Its portal is taken out, or it would throw him out of the zoo.
+- **The island** is solid down to the bedrock (`below`), with bands of other stone; towards the End a cliff that draws in with depth.
+- Ground of an older version is cleared and made again (`qol:zoo_land2_`).
+
+## The sewer (`zoo_sewer.js`), his design
+"Both entrances would be underwater (a cave in the lake and the sinkhole where the river ends) and somewhere inside it it opens to a huge tunnel with advanced block greeble techniques ... big enough to carry both water and air." Under the west avenue, 120 long, 23 wide, 25 high from bed to crown; channel 11 wide and 7 deep, walks on both sides, ribs, eight bays of four kinds (drain, pipes and valve, workmen's niche, fallen wall), two bridges, a round hall with a great valve and a light shaft to a grating in the avenue. Its water stands at y 38 and both caves come in below that line, so nothing can run out. A west wing longer than 122 covers the light shaft; the rest stays.
+New for it: a river in the north-west (`RIVER`), from a spring near the edge to the sinkhole.
+
 ## Rules for growth
 - **A plot's number has a fixed place: never renumber or move one.** Building on it: give it a `use` (the lamps at its corners go) and add its fills in `grounds()`.
 - An amenity elsewhere needs a line in `PADS`, or a hill may grow through it. `tests/island_test.mjs` checks both.

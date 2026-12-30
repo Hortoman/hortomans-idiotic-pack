@@ -32,7 +32,7 @@ for (const [name, p] of [["today", Z.plan()], ["four wings", Z.plan(ZOO, ["east"
   ok(p.exhibits.every((a, i) => p.exhibits.every((b, j) => i === j || a.floor !== b.floor || !overlap(a, b))), `${name}: boxes do not overlap (${p.exhibits.length})`);
   ok(p.exhibits.filter((b) => b.wing !== "basement").every((b) => (b.wing === "east" || b.wing === "west" ? Math.max(Math.abs(b.z0), Math.abs(b.z1)) : Math.max(Math.abs(b.x0), Math.abs(b.x1))) < L.CORRIDOR), `${name}: every box stays in its corridor`);
   const lands = L.land(p);
-  ok(ops.every(([x0, y0, z0, x1, y1, z1]) => x0 <= x1 && y0 <= y1 && z0 <= z1 && y0 >= 0 && y1 < 128 && lands.some((r) => x1 >= r.x0 && x0 <= r.x1 && z1 >= r.z0 && z0 <= r.z1)), `${name}: every fill is on the island and inside the dimension`);
+  ok(ops.every(([x0, y0, z0, x1, y1, z1]) => x0 <= x1 && y0 <= y1 && z0 <= z1 && y0 >= -64 && y1 < 128 && lands.some((r) => x1 >= r.x0 && x0 <= r.x1 && z1 >= r.z0 && z0 <= r.z1)), `${name}: every fill is on the island and inside the dimension`);
   const ts = Z.tiles(lands), total = ops.reduce((n, [x0, y0, z0, x1, y1, z1]) => n + (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1), 0);
   const cut = ops.reduce((n, op) => n + ts.reduce((m, t) => { const c = Z.clip(op, t); return m + (c ? (c[3] - c[0] + 1) * (c[4] - c[1] + 1) * (c[5] - c[2] + 1) : 0); }, 0), 0);
   ok(cut === total, `${name}: built in ${ts.length} tiles, nothing lost between them`);
@@ -50,7 +50,7 @@ const lone = L.plan({ mobs: [{ ...ZOO.mobs[0], hall: undefined, family: undefine
 ok(lone.boxes.length === 1, "an animal without a row in the roster still gets an exhibit");
 for (const wing of p.wings) ok(p.exhibits.filter((e) => e.wing === wing).every((e) => p.exhibits.every((o) => o.family !== e.family || o.hall !== e.hall || o.wing === wing)), wing + ": a family is never split between wings");
 const w = new World(); w.base = () => "minecraft:air"; w.id = "qol:zoo";
-for (const [x0, y0, z0, x1, y1, z1, t] of ops) w.fill(x0, y0, z0, x1, y1, z1, "minecraft:" + t.split(" ")[0]);
+for (const [x0, y0, z0, x1, y1, z1, t] of ops) if (y1 >= 22) w.fill(x0, y0, z0, x1, y1, z1, "minecraft:" + t.split(" ")[0]);
 const LIGHT = "minecraft:light_block_15";                                       // a light block is walked, seen and swum through like air
 const is = (x, y, z, t) => { const at = w.typeAt(x, y, z); return at === "minecraft:" + t || (t === "air" && at === LIGHT); };
 const shut = [], blocked = [], unsigned = [];

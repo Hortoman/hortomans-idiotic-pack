@@ -370,6 +370,12 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 **The island (new, untested).** 448 blocks across instead of 256, with real land: hills, a snowy mountain behind the cliffs, a deep lake with a jetty, woods, two streams. A road runs all the way round and through the mountain; an avenue leads from the far door of each wing to the edge. Towards the edge the ground turns into the land that begins there (Overworld, Mars, Nether, End), each with its gate. Eight level plots wait for future amenities. Everything that was there before is where it was.
 
+**Underground.** The island is solid down to bedrock. A river in the north-west ends in a sinkhole; dive in and swim through to a huge old sewer, with walks, bridges, copper pipes and a round hall, and out again through a cave in the lake. It is wide and deep enough for the big swimmers.
+
+![the sewer: the long vault, the round hall, the bays, from the water; the view over Mars; the way down into the Nether](images/zoo_sewer.png)
+
+**The four lands, all at one height.** Each keeps its real terrain, stands on the same bedrock and begins level with the island. The Overworld is taken from a place that is as high as the island. Mars begins on the rim of its great canyon, some 120 blocks deep: mind the step behind the gate. The Nether has lost its whole roof: you look down on its lowlands and walk down to the lava sea, 97 blocks below. The End is the real middle of the End, with its pillars just outside the gate, and void below.
+
 ![the island: from the air, the lake, the mountain, the tunnel](images/zoo_island.png)
 
 ![the whole zoo from above, one plan per floor, drawn from the build plan, not an in-game screenshot](images/zoo_map.png)
@@ -389,7 +395,7 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 ![The performance hall, a drawing with made-up figures](images/performance_hall.png)
 
-**The four lands (2.54.0). Past the island the ground goes on for ever and appears as you walk: Overworld north-west, Nether south-west (without its roof), Mars north-east, End south-east (the outer islands). Overworld, Nether and End are copied from your world, far from spawn; Mars is our own. If you outrun it you are held back until it arrives. The island also has a villa terrace with a main house, two guest cottages and a pool.
+**The four lands (2.54.0). Past the island the ground goes on for ever and appears as you walk: Overworld north-west, Nether south-west (without its roof), Mars north-east, End south-east (its middle, with the pillars). Overworld and Nether are copied from places far from your spawn, the End from its centre as it stands in your world, builds included; Mars is our own. If you outrun it you are held back until it arrives. The island also has a villa terrace with a main house, two guest cottages and a pool.
 
 ### Tower of Babel
 Not timed: it generates with the world in plains, deserts and savannas (2.72.0, untested, new chunks only). First only its middle stands on the horizon. Come near and the whole tower appears around it with its pit already open, in about 20 seconds (short freezes are possible); then the land around slopes to meet the rim. 192 x 192, from bedrock to the build limit.

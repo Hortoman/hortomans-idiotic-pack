@@ -21,7 +21,7 @@ His order (2026-12-30): check all generated structures (museum, zoo island, mart
   - Museum: dioramas (start with one wing), settle it into the land, richer decoration inside.
 - **Held work lies on the branch `hold/anthill-zoo-museum`**, not on main, because every chat releases from main and he wants these three out together. Continue there; merge it when all three are done. Done on it: anthill (T40.11), zoo island (T40.12). Next: the museum (settle it into the land, richer decoration, dioramas in one wing).
 - **His second round on the island (2026-12-30 10:15):** likes the trails and the gates. All lands must keep their natural terrain and still meet the island at one height, on one bedrock. His answers: **Nether** on the shared bedrock, "the upper layer of waste netherrack is entirely peeled to reveal the nether lowlands (or so they would seem from the other dimensions)"; **sewer** from the lake to a river in the north-west: "Both entrances would be underwater (a cave in the lake and the sinkhole where the river ends) and somewhere inside it it opens to a huge tunnel with advanced block greeble techniques from human mcbuilders big enough to carry both water and air"; **End** real void below, "generated as if it was at spawn ... if just outside of the island theres the end pillars and end of the inner end island that would be prefered". The island gets a full underground.
-- [ ] T40.13 Built so
+- [x] T40.13 Built so, on branch `hold/anthill-zoo-museum` (`tests/island_test.mjs`, `tests/zoo_terrain_test.mjs`): [zoo island](../../knowledge/game/zoo-island.md)
 - [ ] T40.7 Then anthill, zoo island, museum: look, ask, build, one at a time. **No release until all three are done** (his order above)
 
 ## Technique (sources read 2026-12-30)

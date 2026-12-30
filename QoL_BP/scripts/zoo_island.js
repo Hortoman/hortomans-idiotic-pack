@@ -6,18 +6,23 @@
 // The land is worked out column by column, one tile at a time (country), so that a phone never has to do all of it at once.
 import { FLOOR as F, HALF, LAB, TRACK, DOME } from "./zoo_land.js";
 import * as G from "./marsgeo.js";
+import { sewer, SINK } from "./zoo_sewer.js";
 
 const TILE = 64;
-export const MARS_SOUTH = 400;
 /** How high the endless land of Mars is at a place of the zoo: the island rises to meet it. */
-const MX = Math.floor(G.LANDING.x / 16) * 16 - G.X0, MZ = Math.floor((G.LANDING.z + MARS_SOUTH) / 16) * 16 - G.Z0;
-export const MARS_DY = F - G.heightIn(G.LANDING.mx + 64, G.LANDING.mz + MARS_SOUTH - 64);
-export const marsAt = (x, z) => G.heightIn(MX + x + 0.5, MZ + z + 0.5) + MARS_DY;
+// ONE BEDROCK FOR ALL (his order): every land's bedrock lies at BED, and its ground still meets the island at F. Mars can do that because its map is finite: MARS_AT is the place on it
+// whose ground is 128 above its bedrock all along the island's edge (searched for: 124 to 133), with the rim of Valles Marineris 10 to 110 blocks past the north edge. Whole chunks.
+export const BED = -64;
+export const MARS_AT = { x: 4096, z: 2592 };
+export const MARS_DY = BED;
+export const marsAt = (x, z) => G.heightIn((((MARS_AT.x + x) % G.W) + G.W) % G.W + 0.5, MARS_AT.z + z + 0.5) + MARS_DY;
 
 export const PLOTS = [[152, -76], [157, -142], [152, 37], [37, 152], [-129, 152], [-191, 37], [-191, -76], [-76, -191]].map(([x0, z0], i) => ({ n: i + 1, x0, z0, x1: x0 + 39, z1: z0 + 39, use: undefined }));
 const PADS = [[-40, 40, -40, 40], [TRACK.x0 - 3, TRACK.x1 + 3, TRACK.z0 - 3, TRACK.z1 + 3], [38, 96, 83, 124], [LAB.x0 - 3, LAB.x1 + 3, LAB.z0 - 6, LAB.z1 + 3], [40, 122, -68, -31], [48, 121, -83, -69], [33, 43, -104, -92], [32, 42, -124, -104], [-127, -114, -67, -53]];
 export const TRAIL = [[-30, -30], [-60, -30], [-60, -54], [-36, -54], [-36, -82], [-74, -82], [-74, -112], [-110, -112], [-110, -34], [-60, -34]];
 const STREAMS = [[[86, -73], [120, -73], [134, -84], [158, -93], [184, -90]], [[-72, 118], [-72, 134], [-60, 152], [-70, 172], [-66, 184]]];
+/** The river of the north-west: from a spring near the edge to the sinkhole, from there through the sewer to the lake. */
+export const RIVER = [[-208, -118], [-188, -107], [-166, -114], [-150, -102], [-138, -97], [SINK.x, SINK.z]];
 export const GATES = [["overworld", -1, -1], ["mars", 1, -1], ["nether", -1, 1], ["end", 1, 1]].map(([key, sx, sz]) => ({ key, sx, sz, x: sx * 194, z: sz * 194 }));
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -35,7 +40,7 @@ export function lakeAt(x, z) {
   const s = (1 - Math.hypot((x + 86) / 50, (z - 82) / 46)) * 44 + (wave(x, z, 30, 71) - 0.5) * 30;
   return Math.min(s, -34 - x, z - 34, inside(x, z) - 8, Math.hypot(x + 102, z - 90) - 7);
 }
-const streamAt = (x, z) => { let d = 99; if ((x > 80 && z < -66) || (x < -50 && z > 110)) for (const s of STREAMS) { const e = s.at(-1); d = Math.min(d, toLine(x, z, s) - 1.4 - wave(x, z, 9, 73), Math.hypot(x - e[0], z - e[1]) - 6.5 + 3 * wave(x, z, 7, 74)); } return d; };
+const streamAt = (x, z) => { let d = 99; if ((x > 80 && z < -66) || (x < -50 && z > 110)) for (const s of STREAMS) { const e = s.at(-1); d = Math.min(d, toLine(x, z, s) - 1.4 - wave(x, z, 9, 73), Math.hypot(x - e[0], z - e[1]) - 6.5 + 3 * wave(x, z, 7, 74)); } if (x < -112 && z < -70 && z > -140) d = Math.min(d, toLine(x, z, RIVER) - 2.2 - 1.6 * wave(x, z, 9, 73)); return d; };
 /** The sheer steps in the north-east, for climbing and gliding: where they were, with weathered edges. */
 function tier(x, z) {
   let top = 0; const w = (hash(x >> 2, z >> 2, 80) * 4) | 0, stair = z >= -101 && z <= -95 && x < 50;
@@ -56,7 +61,7 @@ const armOf = (x, z) => (Math.abs(x) >= Math.abs(z) ? (x > 0 ? "east" : "west") 
 /** One column of land: { h: its top, skin, body, water: how deep, tunnel, way, wild: how far into another world's ground } */
 export function column(x, z, p) {
   const ax = Math.abs(x), az = Math.abs(z), u = Math.max(ax, az), v = Math.min(ax, az), out = HALF - 1 - u, road = toRoad(x, z), arm = v < 32 ? armOf(x, z) : undefined, door = arm ? doorOf(p, arm) : 0;
-  const lake = lakeAt(x, z), stream = streamAt(x, z), trail = x < 0 && z < 0 ? toLine(x, z, TRAIL) - 2.2 : 99, spur = v > 126 ? Math.abs(ax - az) * 0.71 : 99;
+  const lake = Math.max(lakeAt(x, z), (SINK.r + wave(x, z, 6, 75) * 2 - 1 - Math.hypot(x - SINK.x, z - SINK.z)) * 2), stream = streamAt(x, z), trail = x < 0 && z < 0 ? toLine(x, z, TRAIL) - 2.2 : 99, spur = v > 126 ? Math.abs(ax - az) * 0.71 : 99;
   let flat = v - 31; for (const r of PADS) flat = Math.min(flat, toRect(x, z, ...r)); for (const q of PLOTS) flat = Math.min(flat, toRect(x, z, q.x0 - 1, q.x1 + 1, q.z0 - 1, q.z1 + 1));
   const plaza = Math.hypot(ax - 194, az - 194); flat = Math.max(0, Math.min(flat, -lake - 8, stream - 1, trail - 1, spur - 3, plaza - 11));
   const q = quarter(x, z), wild = clamp((u - 168) / 46, 0, 1) + (wave(x, z, 16, 92) - 0.5) * 1.1, strange = q !== "overworld" && u > 150 && wild > 0.5 ? q : undefined;
@@ -76,7 +81,7 @@ export function column(x, z, p) {
   else if (plaza <= 8.4) skin = plaza > 7.3 ? { overworld: "mossy_cobblestone", mars: "chiseled_red_sandstone", nether: "polished_blackstone_bricks", end: "purpur_block" }[q] : { overworld: "mossy_stone_bricks", mars: "smooth_red_sandstone", nether: "red_nether_brick", end: "end_bricks" }[q];
   else for (const l of PLOTS) if (toRect(x, z, l.x0 - 1, l.x1 + 1, l.z0 - 1, l.z1 + 1) <= 0) { way = "plot"; skin = toRect(x, z, l.x0, l.x1, l.z0, l.z1) > 0 ? "cobblestone" : "grass_block"; }
   if (lake > 0) { water = clamp(Math.round(lake * 0.9), 1, 13); skin = water < 3 ? (tone > 0.55 ? "gravel" : "sand") : tone > 0.6 ? "clay" : tone > 0.45 ? "sand" : "gravel"; h = F; }
-  else if (stream <= 0) { water = way === "road" ? 0 : 2; skin = way ? "spruce_planks" : tone > 0.5 ? "gravel" : "sand"; h = F; }
+  else if (stream <= 0) { water = way === "road" ? 0 : 2 + Math.min(2, Math.floor(-stream)); skin = way ? "spruce_planks" : tone > 0.5 ? "gravel" : "sand"; h = F; }
   else if (!skin && lake > -3 - 3 * tone) skin = tone > 0.62 ? "mud" : "sand";
   else if (!skin && lake > -7.5 && lake <= -5) { way = "shore"; skin = path; }
   else if (!skin && stream < 1.6 && tone > 0.5) skin = "gravel";
@@ -88,8 +93,8 @@ export function column(x, z, p) {
 const ROCK = (y, tone) => { const k = (y + Math.floor(tone * 3.5) * 2) % 11; return k < 5 ? "stone" : k < 7 ? "andesite" : k < 10 ? "stone" : "tuff"; };
 
 /** Cells that touch and are alike become one box. Empties the grid. */
-function merge(grid, high, y0, tx, tz, ids, out) {
-  const N = TILE, L = N * N;
+function merge(grid, high, y0, tx, tz, ids, out, N = TILE) {
+  const L = N * N;
   for (let y = 0; y < high; y++) for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {
     const k = y * L + z * N + x, t = grid[k]; if (!t) continue;
     let x2 = x; while (x2 < N - 1 && grid[k + x2 + 1 - x] === t) x2++;
@@ -122,12 +127,23 @@ function tree(box, kind, x, y, z, r) {
 }
 const FLOWERS = ["poppy", "dandelion", "azure_bluet", "cornflower", "oxeye_daisy"];
 
+/** What lies under the island, down to the bedrock all lands share: solid but for what is dug into it. In cells of 4, so that it stays cheap.
+ *  Towards the End, which floats, the island ends in a cliff that draws in with depth. */
+function* below(p, tx, tz) {
+  const C = 4, N = TILE / C, LOW = BED + 4, H = (F - 4 - LOW) / C, grid = new Uint8Array(N * N * H), ids = ["", "stone", "granite", "andesite", "diorite", "tuff", "deepslate", "gravel", "dirt"], out = [], edge = tx + TILE > HALF - 48 && tz + TILE > 0 || tz + TILE > HALF - 48 && tx + TILE > 0;
+  const gone = (x, y, z) => { if (!edge || x < 0 || z < 0) return false; const t = (F - 4 - y), inset = Math.min(44, t * 0.3 + (noise(x / 9 + y * 0.07, z / 9 - y * 0.05, 130) - 0.45) * 20 * Math.min(1, t / 14)); return HALF - x < inset * sm(z / 40) || HALF - z < inset * sm(x / 40); };
+  for (let j = 0; j < N; j++) { for (let i = 0; i < N; i++) { const x = tx + i * C + 2, z = tz + j * C + 2;
+    for (let k = 0; k < H; k++) { const y = LOW + k * C + 2; if (gone(x, y, z)) continue; const a = noise(x / 13 + y * 0.09, z / 13 + y * 0.05, 131), b = noise(x / 17 - y * 0.06, z / 17 + y * 0.08, 132); grid[(k * N + j) * N + i] = y < 2 + (b - 0.5) * 10 ? (a > 0.8 ? 5 : 6) : a > 0.8 ? 2 : a < 0.18 ? 3 : b > 0.84 ? 4 : b < 0.13 ? (y > 30 ? 8 : 7) : 1; }
+    if (gone(x, BED, z)) continue; const up = (hash(x, z, 133) * 4) | 0; yield [x - 2, BED, z - 2, x + 1, BED + up, z + 1, "bedrock"]; if (up < 3) yield [x - 2, BED + up + 1, z - 2, x + 1, BED + 3, z + 1, "deepslate"]; } if (j % 4 === 3) yield; }
+  merge(grid, H, 0, 0, 0, ids, out, N); for (const o of out) yield [tx + o[0] * C, LOW + o[1] * C, tz + o[2] * C, tx + o[3] * C + 3, LOW + o[4] * C + 3, tz + o[5] * C + 3, o[6]];
+}
 /** All land of one tile (its corner as zoo.js counts them), as fills in order. Yields nothing now and then, so that the game can breathe. */
 export function* country(p, [tx, tz]) {
   if (tx >= HALF || tz >= HALF || tx + TILE <= -HALF || tz + TILE <= -HALF) return;
   const N = TILE, M = N + 2, cols = new Array(M * M), at = (x, z) => cols[(z - tz + 1) * M + x - tx + 1];
   let top = F, deep = false;
   for (let j = 0; j < M; j++) { for (let i = 0; i < M; i++) { const c = column(tx + i - 1, tz + j - 1, p); cols[j * M + i] = c; if (c.h > top) top = c.h; if (c.water) deep = true; } if (j % 2) yield; }
+  yield* below(p, tx, tz); yield;
   yield [tx, F - 4, tz, tx + N - 1, F - 4, tz + N - 1, "stone"]; yield [tx, F - 3, tz, tx + N - 1, F - 1, tz + N - 1, "dirt"]; yield [tx, F, tz, tx + N - 1, F, tz + N - 1, "grass_block"];
   const y0 = deep ? F - 17 : F, high = top - y0 + 1, grid = new Uint8Array(N * N * high), ids = [""], id = (t) => { let k = ids.indexOf(t); if (k < 0) k = ids.push(t) - 1; return k; };
   for (let z = tz; z < tz + N; z++) {
@@ -166,6 +182,7 @@ export function* country(p, [tx, tz]) {
     const t = c.strange === "nether" ? (r < 0.12 ? "crimson_roots" : r < 0.17 ? "crimson_fungus" : 0) : c.strange === "end" ? 0 : c.strange === "mars" ? (r < 0.1 ? "deadbush" : 0) : r < 0.34 ? "short_grass" : r < 0.4 && c.q === "overworld" ? "fern" : r < 0.5 ? FLOWERS[(wave(x, z, 12, 113) * 5) | 0] : 0;
     if (t && (!c.body && !c.skin && c.h - Math.min(at(x - 1, z).h, at(x + 1, z).h, at(x, z - 1).h, at(x, z + 1).h) < 2 && c.peak < 20 || c.strange)) if (!(c.strange === "nether" && c.skin !== "crimson_nylium") && !(c.strange === "mars" && c.skin === "blackstone")) ops.unshift([x, c.h + 1, z, x, c.h + 1, z, t]);
   } yield; }
+  if (tx < -96 && tz < 96 && tz + N > -96) { const far = doorOf(p, "west") > 122; for (const [x, y1, z, x1, y2, z1, t] of yield* sewer()) if (!far || y2 < F - 4) cut(x, y1, z, x1, y2, z1, t); yield; }      // a wing that long stands on the light shaft
   for (const [x, y1, z, x1, y2, z1, t] of furniture(p, near)) cut(x, y1, z, x1, y2, z1, t);
   yield* ops;
 }

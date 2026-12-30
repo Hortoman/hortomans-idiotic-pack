@@ -54,6 +54,7 @@ function room(box, r, { stair, noise }) {
   };
   box(x0 - 1, y - 1, z0 - 1, x1 + 1, y - 1, z1 + 1, out ? "red_sandstone" : "stone_bricks");       // what sand rests on
   box(x0, y, z0, x1, y, z1, out ? "red_sand" : "smooth_stone");
+  box(x0, y + 1, z0, x1, y + HIGH, z1, "air");                              // since the island is solid (T40.13) a room is dug
   for (const x of [x0 - 1, x1 + 1]) box(x, y, z0 - 1, x, y + HIGH, z1 + 1, "stone_bricks");
   for (const z of [z0 - 1, z1 + 1]) box(x0 - 1, y, z, x1 + 1, y + HIGH, z, "stone_bricks");
   box(x0 - 1, y + HIGH + 1, z0 - 1, x1 + 1, y + HIGH + 1, z1 + 1, out ? "light_blue_concrete" : "stone_bricks");

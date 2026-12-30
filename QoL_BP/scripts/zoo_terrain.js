@@ -5,20 +5,35 @@
 import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import * as G from "./marsgeo.js";
-import { land, FLOOR } from "./zoo_land.js";
-import { MARS_DY, MARS_SOUTH } from "./zoo_island.js";
+import { land, FLOOR, HALF } from "./zoo_land.js";
+import { MARS_AT, MARS_DY, BED, marsAt } from "./zoo_island.js";
 
 export const SIZE = 64;                  // a tile: 4 x 4 chunks, copied in one go
 export const AHEAD = 96;                 // how far round a player the ground is made
-const MIN_Y = -64, MAX_Y = 319, STRUCT = "qol:zoo_chunk", KEY = "qol:zoo_land_", DY_KEY = "qol:zoo_over_dy";
+const MIN_Y = -64, MAX_Y = 319, STRUCT = "qol:zoo_chunk", OLD_KEY = "qol:zoo_land_", KEY = "qol:zoo_land2_", DY_KEY = "qol:zoo_end_dy", SRC_KEY = "qol:zoo_over_src";
 const SRC_AREA = "qolzoosrc", DST_AREA = "qolzooland", CMDS = 100;
-// where each quarter's ground is taken from: zoo position + offset (whole tiles), source heights y0..y1 and how far they are moved up
+// ONE BEDROCK, ONE HEIGHT (T40.13, his order 2026-12-30): every land keeps its own terrain, its bedrock lies at -64 and its ground meets the island at 64.
+//   Overworld  as it is, not moved. The place it is taken from is looked for once: ground as high as the island all along the edge (SCOUT below).
+//   Nether     moved down by 64, so that its bedrock is the island's. A whole Nether is 128 high: its roof would end exactly at the island's floor. "The upper layer of waste netherrack is
+//              entirely peeled to reveal the nether lowlands": copied up to CUT, then cut by netherTop(). A scree slope (apron) leads down to it from every border.
+//   Mars       starts at a corner of its finite map whose ground is 128 above its bedrock (MARS_AT in zoo_island.js).
+//   End        its real middle: the main island with the pillars begins at the corner, the rest is void as in the real one. It has no bedrock; its ground is measured and set level.
+const CUT = 100;
 export const QUARTERS = {
-  overworld: { name: "Overworld", dim: "overworld", dx: -48000, dz: -48000, y0: -64, y1: 255 },
-  nether: { name: "Nether", dim: "nether", dx: -8000, dz: 8000, y0: 5, y1: 62, dy: 32 },        // cut below the roof; the lava sea meets the floor
+  overworld: { name: "Overworld", dim: "overworld", dx: -48000, dz: -48000, y0: -64, y1: 255, dy: 0 },
+  nether: { name: "Nether", dim: "nether", dx: -8000, dz: 8000, y0: 0, y1: CUT, dy: BED },
   mars: { name: "Mars" },
-  end: { name: "End", dim: "the_end", dx: 1024, dz: 1024, y0: 0, y1: 127, dy: 0 },            // out among the outer islands
+  end: { name: "End", dim: "the_end", dx: -256, dz: -256, y0: 0, y1: 127, dy: 0 },            // 0 0 of the End, its portal and pillars, lies at 256 256
 };
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const soft = (x, z, size, s) => G.fbm([x, s * 7, z], 1 / size, 3, s);
+/** How high the opened Nether may stand at a place: broad valleys down to the lava sea (-33), hills and stumps of old pillars between. */
+export const netherTop = (x, z) => Math.round(-22 + 62 * sm((soft(x, z, 90, 701) - 0.34) / 0.4) + (soft(x, z, 17, 702) - 0.5) * 26);
+/** The scree that leads down into it from the island and from its neighbours, whose seas it also holds back. Undefined where it has run out. */
+export function apron(x, z) {
+  const d = Math.min(Math.max(-HALF - x, z - HALF + 1), z + 1, -x), way = Math.abs(-x - 1 - z) <= 3 && x < -HALF, w = way ? 0 : Math.min(1, d / 14), h = FLOOR + 1 - d * 0.82 + (soft(x, z, 24, 703) - 0.5) * 34 * w + (soft(x, z, 7, 704) - 0.5) * 6 * w;
+  return h < -40 ? undefined : { h: Math.min(FLOOR, Math.round(h)), way, d };
+}
 export const quarterAt = (x, z) => (x < 0 ? (z < 0 ? "overworld" : "nether") : z < 0 ? "mars" : "end");
 
 const done = new Map();                  // region key -> 256 characters, one per tile
@@ -27,6 +42,8 @@ const region = (tx, tz) => {
   if (!done.has(k)) { let s; try { s = world.getDynamicProperty(k); } catch {} done.set(k, typeof s === "string" && s.length === 256 ? s.split("") : new Array(256).fill("0")); }
   return { k, bits: done.get(k), i: (tz & 15) * 16 + (tx & 15) };
 };
+/** Something of an older version stands on this tile: it is cleared first. */
+const wasDone = (tx, tz) => { try { const s = world.getDynamicProperty(OLD_KEY + (tx >> 4) + "_" + (tz >> 4)); return typeof s === "string" && s[(tz & 15) * 16 + (tx & 15)] === "1"; } catch { return false; } };
 export const isDone = (tx, tz) => { const r = region(tx, tz); return r.bits[r.i] === "1"; };
 const setDone = (tx, tz) => { const r = region(tx, tz); r.bits[r.i] = "1"; world.setDynamicProperty(r.k, r.bits.join("")); };
 
@@ -61,12 +78,26 @@ export function wanted(spots, p) {
   return [...out.values()].sort((a, b) => a.d - b.d);
 }
 
-/** Mars fills for the zoo chunk at x, z: the map 400 blocks south of the landing field (higher, with the canyon in reach), set down so that its ground meets the island. */
+/** Mars fills for the zoo chunk at x, z. The map goes round east to west; past its northern ice there is nothing. */
 export function marsFills(x, z) {
-  const sx = Math.floor(G.LANDING.x / 16) * 16, sz = Math.floor((G.LANDING.z + MARS_SOUTH) / 16) * 16, dy = MARS_DY;
-  const c = G.chunkBoxes((sx + x) / 16, (sz + z) / 16, () => []);
+  const mx = (((MARS_AT.x + x) % G.W) + G.W) % G.W, c = G.chunkBoxes((G.X0 + mx) / 16, (G.Z0 + MARS_AT.z + z) / 16, () => []), sx = G.X0 + mx - x, sz = G.Z0 + MARS_AT.z;
   if (!c) return [];
-  return c.boxes.map((b) => [b[0] - sx, Math.max(MIN_Y, b[1] + dy), b[2] - sz, b[3] - sx, Math.min(MAX_Y, b[4] + dy), b[5] - sz, b[6]]).filter((b) => b[1] <= b[4]);
+  const out = c.boxes.map((b) => [b[0] - sx, Math.max(MIN_Y, b[1] + MARS_DY), b[2] - sz, b[3] - sx, Math.min(MAX_Y, b[4] + MARS_DY), b[5] - sz, b[6]]).filter((b) => b[1] <= b[4]);
+  // where Mars lies a little lower than the island, a slope of sand
+  if (x <= HALF + 8 && z >= -HALF - 24) for (let a = x; a < x + 16; a++) for (let b = z; b < z + 16; b++) { const d = Math.max(a - HALF + 1, -HALF - b); if (d < 1 || d > 7) continue; const h = marsAt(a, b); if (h < FLOOR - d) out.push([a, h + 1, b, a, FLOOR - d, b, "red_sand"]); }
+  return x === 0 ? [[0, MIN_Y, z, 2, FLOOR - 2, z + 15, "red_sandstone"], ...out] : out;      // where a canyon meets the Overworld, a dam keeps its seas out
+}
+/** What is done to a copied Nether chunk: its roof goes, the scree comes. In columns of 2 x 2. */
+export function netherFills(x, z) {
+  const out = [];
+  for (let a = x; a < x + 16; a += 2) for (let b = z; b < z + 16; b += 2) {
+    const s = apron(a, b), top = Math.max(netherTop(a, b), s ? s.h : -99);
+    if (top < CUT + BED) out.push([a, top + 1, b, a + 1, CUT + BED, b + 1, "air"]);
+    if (!s) continue;
+    const q = soft(a, b, 15, 705), skin = s.way ? "polished_blackstone_bricks" : s.d < 26 && s.h > 40 ? (q > 0.5 ? "netherrack" : "crimson_nylium") : q > 0.62 ? "crimson_nylium" : q > 0.5 ? "netherrack" : q > 0.4 ? "blackstone" : q > 0.33 ? "soul_soil" : "warped_nylium";
+    out.push([a, -40, b, a + 1, s.h - 1, b + 1, q > 0.56 ? "blackstone" : "netherrack"], [a, s.h, b, a + 1, s.h, b + 1, skin]);
+  }
+  return out.filter((o) => o[1] <= o[4]);
 }
 
 const run = (dim, c) => { try { dim.runCommand(c); } catch (e) { warnOnce("zoo-land", e); } };
@@ -77,24 +108,65 @@ function whenLoaded(checks, then, fail, tries = 0) {
   else if (tries > 240) fail("a part did not load");
   else system.runTimeout(() => whenLoaded(checks, then, fail, tries + 1), 5);
 }
-/** How far the Overworld is moved so that its ground at the source meets the island floor. Measured once, then kept. */
-function overworldShift(src, x, z) {
-  let dy = world.getDynamicProperty(DY_KEY);
-  if (typeof dy === "number") return dy;
-  const top = src.getTopmostBlock({ x, z });
-  dy = top ? Math.max(-48, Math.min(48, FLOOR - top.location.y)) : 0;
-  world.setDynamicProperty(DY_KEY, dy);
-  return dy;
+const LEAFY = /leaves|_log$|_wood$|bamboo|vine|mushroom|cactus|flower|grass$|fern|bush|sapling|snow_layer|double_plant|sugar_cane|poppy|dandelion|tulip|orchid|allium|bluet|daisy|lily|lilac|peony|pumpkin|melon|petals|roots|litter|moss_carpet|azalea|cocoa|dripleaf/;
+/** The ground under trees and plants: { y, type } or undefined over the void. */
+export function groundOf(dim, x, z) {
+  let b; try { b = dim.getTopmostBlock({ x, z }); } catch {}
+  for (let i = 0; b && i < 48; i++) { const t = b.typeId.replace("minecraft:", ""); if (t !== "air" && !LEAFY.test(t)) return { y: b.location.y, type: t }; try { b = b.below?.() ?? dim.getBlock({ x, y: b.location.y - 1, z }); } catch { return undefined; } }
+  return undefined;
+}
+// ---- SCOUT: where in his Overworld is ground as high as the island, all along its two edges? Looked for once, before the first tile; the answer is kept.
+export const TRIES = 8;
+const ENOUGH = 4, SPOTS = [...Array(8).keys()].flatMap((i) => [[-HALF - 6, -i * 30 - 8], [-i * 30 - 8, -HALF - 6]]);
+export function overworldSource() { try { const v = JSON.parse(world.getDynamicProperty(SRC_KEY)); if (Number.isInteger(v?.dx)) return v; } catch {} return undefined; }
+function scout(src, players, n = 0, best = undefined) {
+  const dx = QUARTERS.overworld.dx - n * 4096, dz = QUARTERS.overworld.dz + (n % 3) * 2048, area = [SRC_AREA, SRC_AREA + "2"];
+  for (const p of players) try { p.onScreenDisplay.setActionBar(`§7Looking for Overworld ground as high as the island (${n + 1}/${TRIES})...`); } catch {}
+  const next = (score) => {
+    for (const a of area) drop(src, a);
+    if (score !== undefined && !(best?.score <= score)) best = { dx, dz, score };
+    if (n + 1 < TRIES && !(best?.score < ENOUGH)) return system.runTimeout(() => scout(src, players, n + 1, best), 5);
+    world.setDynamicProperty(SRC_KEY, JSON.stringify(best ?? { dx: QUARTERS.overworld.dx, dz: QUARTERS.overworld.dz, score: -1 })); job = undefined;
+  };
+  try {
+    for (const a of area) drop(src, a);
+    run(src, `tickingarea add ${dx - HALF - 16} 0 ${dz - HALF - 16} ${dx - HALF - 1} 0 ${dz - 1} ${area[0]}`); run(src, `tickingarea add ${dx - HALF} 0 ${dz - HALF - 16} ${dx - 1} 0 ${dz - HALF - 1} ${area[1]}`);
+    whenLoaded(SPOTS.map(([x, z]) => [src, x + dx, z + dz]), () => { let sum = 0; for (const [x, z] of SPOTS) { const g = groundOf(src, x + dx, z + dz); sum += !g ? 60 : Math.abs(g.y - FLOOR) + (/water|ice|lava/.test(g.type) ? 14 : 0); } next(sum / SPOTS.length); }, () => next());
+  } catch (e) { warnOnce("zoo-scout", e); next(); }
+}
+/** How far the End is moved so that the ground at its corner meets the island. Measured once, then kept. */
+function endShift(src) {
+  const kept = world.getDynamicProperty(DY_KEY); if (typeof kept === "number") return kept;
+  const seen = []; for (let i = 2; i < 60; i += 6) for (const [x, z] of [[HALF + 2, HALF - i], [HALF - i, HALF + 2], [HALF + 2 + i / 6, HALF + 2]]) { const g = groundOf(src, x + QUARTERS.end.dx, z + QUARTERS.end.dz); if (g && /end_stone/.test(g.type)) seen.push(g.y); }
+  const dy = seen.length ? clamp(FLOOR - seen.sort((a, b) => a - b)[seen.length >> 1], -32, 32) : 0;
+  world.setDynamicProperty(DY_KEY, dy); return dy;
+}
+/** If the dragon is dead in his world, its portal and gateways are copied too. They would throw him out of the zoo: gone. */
+function noPortals(zoo, x, z, dy) {
+  for (let y = 40; y < 104; y += 32) run(zoo, `fill ${x} ${y} ${z} ${x + 15} ${y + 31} ${z + 15} air replace end_portal`);
+  for (let i = 0; i < 20; i++) { const a = (i / 20) * 2 * Math.PI, gx = Math.floor(96 * Math.cos(a)) - QUARTERS.end.dx, gz = Math.floor(96 * Math.sin(a)) - QUARTERS.end.dz; if (gx >= x && gx < x + 16 && gz >= z && gz < z + 16) for (let y = 73; y < 78; y++) try { const b = zoo.getBlock({ x: gx, y: y + dy, z: gz }); if (/gateway/.test(b?.typeId)) b.setType("minecraft:air"); } catch {} }
+}
+/** The last step of a tile beside the island: its first SEAM blocks slope to the island's height. Trees on them go. */
+export const SEAM = 16;
+export function* seam(zoo, x0, z0) {
+  for (let x = x0; x < x0 + 16; x++) { for (let z = z0; z < z0 + 16; z++) {
+    const d = Math.max(-HALF - x, x - HALF + 1, -HALF - z, z - HALF + 1); if (d < 1 || d > SEAM) continue; const g = groundOf(zoo, x, z); if (!g || /obsidian|bedrock|torch|bars|fire/.test(g.type)) continue;
+    const wet = /water|ice|kelp|seagrass/.test(g.type), want = Math.round(FLOOR + (g.y - FLOOR) * sm(d / SEAM)); if (wet ? d > 6 : want === g.y) continue;
+    const top = /^(grass_block|podzol|mycelium|dirt|coarse_dirt)$/.test(g.type) || wet ? (wet && d > 2 ? "sand" : "grass_block") : g.type, h = wet ? Math.max(FLOOR - (d >> 1), 62) : want;
+    if (h < g.y) run(zoo, `fill ${x} ${h + 1} ${z} ${x} ${g.y + 24} ${z} air`); else run(zoo, `fill ${x} ${wet ? h - 14 : g.y} ${z} ${x} ${h - 1} ${z} ${/end_stone/.test(g.type) ? "end_stone" : "dirt"}`);
+    run(zoo, `setblock ${x} ${h} ${z} ${top}`);
+  } yield; }
 }
 
 /** Walls just outside a Nether tile on every side where nothing is made yet, up to the lava sea, so its lava cannot run off into the void.
  *  The neighbour, when it is copied, replaces its wall. */
 export function rim(tx, tz) {
-  const x = tx * SIZE, z = tz * SIZE, q = QUARTERS.nether, y0 = q.y0 + q.dy, y1 = FLOOR - 1, out = [];
-  if (!isDone(tx - 1, tz)) out.push([x - 1, y0, z, x - 1, y1, z + SIZE - 1]);
-  if (!isDone(tx + 1, tz)) out.push([x + SIZE, y0, z, x + SIZE, y1, z + SIZE - 1]);
-  if (!isDone(tx, tz - 1)) out.push([x, y0, z - 1, x + SIZE - 1, y1, z - 1]);
-  if (!isDone(tx, tz + 1)) out.push([x, y0, z + SIZE, x + SIZE - 1, y1, z + SIZE]);
+  const x = tx * SIZE, z = tz * SIZE, q = QUARTERS.nether, y0 = q.y0 + q.dy, y1 = -30, out = [];
+  const open = (a, b) => !isDone(a, b) && quarterAt(a * SIZE, b * SIZE) === "nether" && !(a * SIZE >= -HALF && (b + 1) * SIZE <= HALF);
+  if (open(tx - 1, tz)) out.push([x - 1, y0, z, x - 1, y1, z + SIZE - 1]);
+  if (open(tx + 1, tz)) out.push([x + SIZE, y0, z, x + SIZE, y1, z + SIZE - 1]);
+  if (open(tx, tz - 1)) out.push([x, y0, z - 1, x + SIZE - 1, y1, z - 1]);
+  if (open(tx, tz + 1)) out.push([x, y0, z + SIZE, x + SIZE - 1, y1, z + SIZE]);
   return out;
 }
 
@@ -112,7 +184,7 @@ function* copyChunk(zoo, src, q, x, z, dy) {
   yield;
 }
 function make(zoo, t, p) {
-  const q = QUARTERS[t.q], x = t.tx * SIZE, z = t.tz * SIZE, chunks = openChunks(t.tx, t.tz, p);
+  const q = t.q === "overworld" ? { ...QUARTERS.overworld, ...overworldSource() } : QUARTERS[t.q], old = wasDone(t.tx, t.tz), x = t.tx * SIZE, z = t.tz * SIZE, chunks = openChunks(t.tx, t.tz, p);
   job = t;
   const end = () => { drop(zoo, DST_AREA); if (src) drop(src, SRC_AREA); job = undefined; };
   const fail = (e) => { end(); warnOnce("zoo-land-" + t.q, e); };
@@ -130,9 +202,16 @@ function make(zoo, t, p) {
     whenLoaded(checks, () => system.runTimeout(() => {
       system.runJob((function* () {
         try {
-          const dy = t.q === "overworld" ? overworldShift(src, x + q.dx + SIZE / 2, z + q.dz + SIZE / 2) : q.dy;
+          const dy = t.q === "end" ? endShift(src) : q.dy, beside = (a, b) => a <= HALF + SEAM && a + 15 >= -HALF - SEAM && b <= HALF + SEAM && b + 15 >= -HALF - SEAM;
           for (const [a, b] of chunks) {
-            if (src) { yield* copyChunk(zoo, src, q, a, b, dy); continue; }
+            if (old) for (let y = MIN_Y; y <= MAX_Y; y += 128) { run(zoo, `fill ${a} ${y} ${b} ${a + 15} ${y + 127} ${b + 15} air`); yield; }
+            if (src) {
+              yield* copyChunk(zoo, src, q, a, b, dy);
+              if (t.q === "nether") { let n = 0; for (const f of netherFills(a, b)) { run(zoo, `fill ${f.join(" ")}`); if (++n % CMDS === 0) yield; } }
+              if (t.q === "end") noPortals(zoo, a, b, dy);
+              if (t.q !== "nether" && beside(a, b)) yield* seam(zoo, a, b);
+              continue;
+            }
             let n = 0;
             for (const f of marsFills(a, b)) { run(zoo, `fill ${f.join(" ")}`); if (++n % CMDS === 0) yield; }
             yield;
@@ -162,6 +241,7 @@ export function terrainTick(zoo, players, p) {
   }
   if (job || held) return;
   const next = wanted(players.map((pl) => pl.location), p)[0];
-  if (next) make(zoo, next, p);
+  if (next?.q === "overworld" && !overworldSource()) { job = next; scout(world.getDimension("overworld"), players); }
+  else if (next) make(zoo, next, p);
 }
 export function terrainReset() { done.clear(); safe.clear(); job = undefined; held = false; }   // test hook
