@@ -8,7 +8,7 @@ from types import SimpleNamespace as NS
 import numpy as np
 from scipy.ndimage import uniform_filter, map_coordinates, gaussian_filter
 unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
-class Quad: __slots__ = ("o", "eu", "ev", "f", "bone", "tex", "n", "res", "two")
+class Quad: __slots__ = ("o", "eu", "ev", "f", "bone", "tex", "n", "res", "two", "src")
 class Body:
     def __init__(s, lo=(-52, -6, -52), hi=(52, 86, 44), step=.8): s.quads, s.occ, s.grid, s.lo, s.hi, s.st, s.seed, s.last = [], [], None, np.array(lo, float), np.array(hi, float), step, 0, None
     def face(s, bone, K, C, paint, args, res, grow=.1, two=False):
