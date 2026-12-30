@@ -1786,6 +1786,128 @@
                 ]
               }
             }
+          ],
+          "bindings": [
+            {
+              "binding_name": "#title_text"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "((#title_text - '\u00a7r\u00a78') = #title_text)",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "wheel_center_top": {
+          "type": "panel",
+          "size": [
+            86,
+            38
+          ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "layer": 3,
+          "controls": [
+            {
+              "center_bg": {
+                "type": "image",
+                "texture": "textures/ui/qol_dialog_bg",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "layer": 0
+              }
+            },
+            {
+              "center_title": {
+                "type": "label",
+                "text": "#text",
+                "color": [
+                  1,
+                  1,
+                  1
+                ],
+                "shadow": true,
+                "font_scale_factor": 0.85,
+                "text_alignment": "center",
+                "size": [
+                  "100% - 8px",
+                  "default"
+                ],
+                "max_size": [
+                  "100% - 8px",
+                  10
+                ],
+                "anchor_from": "top_middle",
+                "anchor_to": "top_middle",
+                "offset": [
+                  0,
+                  4
+                ],
+                "layer": 2,
+                "bindings": [
+                  {
+                    "binding_name": "#title_text"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((#title_text - '\u00a7q\u00a7w\u00a7r') - '\u00a7q\u00a7w')",
+                    "target_property_name": "#text"
+                  }
+                ]
+              }
+            },
+            {
+              "center_body": {
+                "type": "label",
+                "text": "#form_text",
+                "color": [
+                  0.76,
+                  0.82,
+                  0.9
+                ],
+                "shadow": true,
+                "font_scale_factor": 0.78,
+                "text_alignment": "center",
+                "size": [
+                  "100% - 10px",
+                  "default"
+                ],
+                "max_size": [
+                  "100% - 6px",
+                  18
+                ],
+                "anchor_from": "bottom_middle",
+                "anchor_to": "bottom_middle",
+                "offset": [
+                  0,
+                  -4
+                ],
+                "layer": 2,
+                "bindings": [
+                  {
+                    "binding_name": "#form_text"
+                  }
+                ]
+              }
+            }
+          ],
+          "offset": [
+            0,
+            -36
+          ],
+          "bindings": [
+            {
+              "binding_name": "#title_text"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#title_text - '\u00a7r\u00a78') = #title_text))",
+              "target_property_name": "#visible"
+            }
           ]
         }
       },
@@ -1992,14 +2114,14 @@
           "type": "stack_panel",
           "orientation": "horizontal",
           "size": [
-            28,
-            27
+            86,
+            22
           ],
           "anchor_from": "center",
           "anchor_to": "center",
           "offset": [
-            -29,
-            42
+            0,
+            -4
           ],
           "layer": 4,
           "collection_name": "form_buttons",
@@ -2020,14 +2142,14 @@
           "type": "stack_panel",
           "orientation": "horizontal",
           "size": [
-            28,
-            27
+            86,
+            22
           ],
           "anchor_from": "center",
           "anchor_to": "center",
           "offset": [
             0,
-            42
+            19
           ],
           "layer": 4,
           "collection_name": "form_buttons",
@@ -2048,13 +2170,13 @@
           "type": "stack_panel",
           "orientation": "horizontal",
           "size": [
-            28,
-            27
+            86,
+            22
           ],
           "anchor_from": "center",
           "anchor_to": "center",
           "offset": [
-            29,
+            0,
             42
           ],
           "layer": 4,
@@ -3239,8 +3361,8 @@
   "qol_wheel_item_6": {
     "type": "panel",
     "size": [
-      28,
-      27
+      86,
+      22
     ],
     "bindings": [
       {
@@ -3271,8 +3393,8 @@
             0.38
           ],
           "size": [
-            28,
-            27
+            86,
+            22
           ],
           "anchor_from": "center",
           "anchor_to": "center",
@@ -3313,15 +3435,15 @@
         "slot_icon": {
           "type": "image",
           "size": [
-            15,
-            15
+            18,
+            18
           ],
           "layer": 12,
-          "anchor_from": "top_middle",
-          "anchor_to": "top_middle",
+          "anchor_from": "left_middle",
+          "anchor_to": "left_middle",
           "offset": [
-            0,
-            2
+            3,
+            0
           ],
           "bindings": [
             {
@@ -3354,21 +3476,21 @@
             1
           ],
           "shadow": true,
-          "font_scale_factor": 0.6,
-          "text_alignment": "center",
+          "font_scale_factor": 0.8,
+          "text_alignment": "left",
           "size": [
-            "100% - 2px",
+            "100% - 26px",
             "default"
           ],
           "max_size": [
-            "100% - 2px",
-            8
+            "100% - 26px",
+            18
           ],
-          "anchor_from": "bottom_middle",
-          "anchor_to": "bottom_middle",
+          "anchor_from": "left_middle",
+          "anchor_to": "left_middle",
           "offset": [
-            0,
-            -2
+            24,
+            0
           ],
           "layer": 12,
           "bindings": [
@@ -3390,8 +3512,8 @@
   "qol_wheel_item_7": {
     "type": "panel",
     "size": [
-      28,
-      27
+      86,
+      22
     ],
     "bindings": [
       {
@@ -3422,8 +3544,8 @@
             0.38
           ],
           "size": [
-            28,
-            27
+            86,
+            22
           ],
           "anchor_from": "center",
           "anchor_to": "center",
@@ -3464,15 +3586,15 @@
         "slot_icon": {
           "type": "image",
           "size": [
-            15,
-            15
+            18,
+            18
           ],
           "layer": 12,
-          "anchor_from": "top_middle",
-          "anchor_to": "top_middle",
+          "anchor_from": "left_middle",
+          "anchor_to": "left_middle",
           "offset": [
-            0,
-            2
+            3,
+            0
           ],
           "bindings": [
             {
@@ -3505,21 +3627,21 @@
             1
           ],
           "shadow": true,
-          "font_scale_factor": 0.6,
-          "text_alignment": "center",
+          "font_scale_factor": 0.8,
+          "text_alignment": "left",
           "size": [
-            "100% - 2px",
+            "100% - 26px",
             "default"
           ],
           "max_size": [
-            "100% - 2px",
-            8
+            "100% - 26px",
+            18
           ],
-          "anchor_from": "bottom_middle",
-          "anchor_to": "bottom_middle",
+          "anchor_from": "left_middle",
+          "anchor_to": "left_middle",
           "offset": [
-            0,
-            -2
+            24,
+            0
           ],
           "layer": 12,
           "bindings": [
@@ -3541,8 +3663,8 @@
   "qol_wheel_item_8": {
     "type": "panel",
     "size": [
-      28,
-      27
+      86,
+      22
     ],
     "bindings": [
       {
@@ -3573,8 +3695,8 @@
             0.38
           ],
           "size": [
-            28,
-            27
+            86,
+            22
           ],
           "anchor_from": "center",
           "anchor_to": "center",
@@ -3615,15 +3737,15 @@
         "slot_icon": {
           "type": "image",
           "size": [
-            15,
-            15
+            18,
+            18
           ],
           "layer": 12,
-          "anchor_from": "top_middle",
-          "anchor_to": "top_middle",
+          "anchor_from": "left_middle",
+          "anchor_to": "left_middle",
           "offset": [
-            0,
-            2
+            3,
+            0
           ],
           "bindings": [
             {
@@ -3656,21 +3778,21 @@
             1
           ],
           "shadow": true,
-          "font_scale_factor": 0.6,
-          "text_alignment": "center",
+          "font_scale_factor": 0.8,
+          "text_alignment": "left",
           "size": [
-            "100% - 2px",
+            "100% - 26px",
             "default"
           ],
           "max_size": [
-            "100% - 2px",
-            8
+            "100% - 26px",
+            18
           ],
-          "anchor_from": "bottom_middle",
-          "anchor_to": "bottom_middle",
+          "anchor_from": "left_middle",
+          "anchor_to": "left_middle",
           "offset": [
-            0,
-            -2
+            24,
+            0
           ],
           "layer": 12,
           "bindings": [

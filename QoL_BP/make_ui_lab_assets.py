@@ -397,6 +397,19 @@ def ic_preset_minimal(img):
     sprite(img, lambda d: (disc(d, 20, 11, 2, CYAN[1]), dots(d, WHITE, (19, 10))))
 
 
+def ic_corner(img, right, low):
+    """a phone with the map in one of its corners"""
+    sprite(img, lambda d: d.rounded_rectangle([4, 8, 27, 23], radius=2, outline=STEEL[0], width=2))
+    x, y = (21 if right else 10), (18 if low else 13)
+    sprite(img, lambda d: (disc(d, x, y, 4, CYAN[1]), d.rectangle([x - 1, y - 1, x, y], fill=WHITE)))
+
+
+def ic_corner_tl(img): ic_corner(img, False, False)
+def ic_corner_tr(img): ic_corner(img, True, False)
+def ic_corner_bl(img): ic_corner(img, False, True)
+def ic_corner_br(img): ic_corner(img, True, True)
+
+
 def ic_reset(img):
     def turn(d):
         d.arc([6, 7, 25, 26], 235, 170, fill=RED[1], width=4)
@@ -590,6 +603,7 @@ MENU_ICONS = (
     "map_markers", "map_side", "presets", "controls", "shortcuts", "preset_full", "preset_explorer", "preset_clean",
     "preset_minimal", "reset", "calendar", "night_vision", "durability", "ecosystem", "zoo_grounds", "zoo_rebuild",
     "density", "spawn_roll", "clear_wild", "lasers", "drain", "weapons", "potion", "zoom", "legend",
+    "corner_tl", "corner_tr", "corner_bl", "corner_br",
 )
 
 

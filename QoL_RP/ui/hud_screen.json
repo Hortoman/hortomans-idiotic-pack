@@ -22754,908 +22754,6 @@
       }
     ]
   },
-  "qol_hud_btn_2": {
-    "type": "button",
-    "size": [
-      18,
-      18
-    ],
-    "layer": 58,
-    "anchor_from": "top_middle",
-    "anchor_to": "top_middle",
-    "offset": [
-      39,
-      1
-    ],
-    "focus_enabled": false,
-    "default_focus_precedence": 10,
-    "always_handle_pointer": true,
-    "consume_event": true,
-    "prevent_touch_input": true,
-    "default_control": "def",
-    "hover_control": "hvr",
-    "pressed_control": "prs",
-    "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_3",
-        "mapping_type": "pressed"
-      },
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_9",
-        "mapping_type": "pressed",
-        "consume_event": true
-      }
-    ],
-    "controls": [
-      {
-        "def": {
-          "type": "panel",
-          "size": [
-            18,
-            18
-          ],
-          "layer": 1,
-          "controls": [
-            {
-              "plate": {
-                "type": "image",
-                "texture": "textures/ui/qol_btn_top",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 0
-              }
-            },
-            {
-              "sign_0": {
-                "type": "image",
-                "texture": "textures/ui/qol_sign_wheel",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  0,
-                  0
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "hvr": {
-          "type": "panel",
-          "size": [
-            18,
-            18
-          ],
-          "layer": 1,
-          "controls": [
-            {
-              "plate": {
-                "type": "image",
-                "texture": "textures/ui/qol_btn_top",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 0
-              }
-            },
-            {
-              "sign_0": {
-                "type": "image",
-                "texture": "textures/ui/qol_sign_wheel",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  0,
-                  0
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "prs": {
-          "type": "panel",
-          "size": [
-            18,
-            18
-          ],
-          "layer": 1,
-          "controls": [
-            {
-              "plate": {
-                "type": "image",
-                "texture": "textures/ui/qol_btn_top_pressed",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 0
-              }
-            },
-            {
-              "sign_0": {
-                "type": "image",
-                "texture": "textures/ui/qol_sign_wheel",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  0,
-                  1
-                ]
-              }
-            }
-          ]
-        }
-      }
-    ],
-    "bindings": [
-      {
-        "binding_name": "#hud_title_text_string"
-      },
-      {
-        "binding_name": "#hud_subtitle_text_string"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "((not ((#hud_subtitle_text_string - '\u00a7d\u00a72') = #hud_subtitle_text_string)) and ((#hud_title_text_string - 'qolmapHRh') = #hud_title_text_string))",
-        "target_property_name": "#visible"
-      }
-    ]
-  },
-  "qol_hud_btn_3": {
-    "type": "button",
-    "size": [
-      18,
-      18
-    ],
-    "layer": 58,
-    "anchor_from": "top_middle",
-    "anchor_to": "top_middle",
-    "offset": [
-      39,
-      1
-    ],
-    "focus_enabled": false,
-    "default_focus_precedence": 10,
-    "always_handle_pointer": true,
-    "consume_event": true,
-    "prevent_touch_input": true,
-    "default_control": "def",
-    "hover_control": "hvr",
-    "pressed_control": "prs",
-    "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_4",
-        "mapping_type": "pressed"
-      },
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_9",
-        "mapping_type": "pressed",
-        "consume_event": true
-      }
-    ],
-    "controls": [
-      {
-        "def": {
-          "type": "panel",
-          "size": [
-            18,
-            18
-          ],
-          "layer": 1,
-          "controls": [
-            {
-              "plate": {
-                "type": "image",
-                "texture": "textures/ui/qol_btn_top",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 0
-              }
-            },
-            {
-              "sign_0": {
-                "type": "image",
-                "texture": "textures/ui/qol_sign_wheel",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  0,
-                  0
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "hvr": {
-          "type": "panel",
-          "size": [
-            18,
-            18
-          ],
-          "layer": 1,
-          "controls": [
-            {
-              "plate": {
-                "type": "image",
-                "texture": "textures/ui/qol_btn_top",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 0
-              }
-            },
-            {
-              "sign_0": {
-                "type": "image",
-                "texture": "textures/ui/qol_sign_wheel",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  0,
-                  0
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "prs": {
-          "type": "panel",
-          "size": [
-            18,
-            18
-          ],
-          "layer": 1,
-          "controls": [
-            {
-              "plate": {
-                "type": "image",
-                "texture": "textures/ui/qol_btn_top_pressed",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 0
-              }
-            },
-            {
-              "sign_0": {
-                "type": "image",
-                "texture": "textures/ui/qol_sign_wheel",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  0,
-                  1
-                ]
-              }
-            }
-          ]
-        }
-      }
-    ],
-    "bindings": [
-      {
-        "binding_name": "#hud_title_text_string"
-      },
-      {
-        "binding_name": "#hud_subtitle_text_string"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "((not ((#hud_subtitle_text_string - '\u00a7d\u00a73') = #hud_subtitle_text_string)) and ((#hud_title_text_string - 'qolmapHRh') = #hud_title_text_string))",
-        "target_property_name": "#visible"
-      }
-    ]
-  },
-  "qol_extra_btn_6": {
-    "type": "button",
-    "size": [
-      18,
-      18
-    ],
-    "layer": 58,
-    "anchor_from": "top_middle",
-    "anchor_to": "top_middle",
-    "offset": [
-      -39,
-      1
-    ],
-    "focus_enabled": false,
-    "default_focus_precedence": 10,
-    "always_handle_pointer": true,
-    "consume_event": true,
-    "prevent_touch_input": true,
-    "default_control": "def",
-    "hover_control": "hvr",
-    "pressed_control": "prs",
-    "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_2",
-        "mapping_type": "pressed"
-      },
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_9",
-        "mapping_type": "pressed",
-        "consume_event": true
-      }
-    ],
-    "controls": [
-      {
-        "def": {
-          "type": "panel",
-          "size": [
-            18,
-            18
-          ],
-          "layer": 1,
-          "controls": [
-            {
-              "plate": {
-                "type": "image",
-                "texture": "textures/ui/qol_btn_top",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 0
-              }
-            },
-            {
-              "sign_0": {
-                "type": "image",
-                "texture": "textures/ui/qol_sign_mount",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  0,
-                  0
-                ],
-                "bindings": [
-                  {
-                    "binding_name": "#hud_subtitle_text_string"
-                  },
-                  {
-                    "binding_type": "view",
-                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7d') = #hud_subtitle_text_string))",
-                    "target_property_name": "#visible"
-                  }
-                ]
-              }
-            },
-            {
-              "sign_1": {
-                "type": "image",
-                "texture": "textures/ui/qol_sign_zoo",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  0,
-                  0
-                ],
-                "bindings": [
-                  {
-                    "binding_name": "#hud_subtitle_text_string"
-                  },
-                  {
-                    "binding_type": "view",
-                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7e') = #hud_subtitle_text_string))",
-                    "target_property_name": "#visible"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "hvr": {
-          "type": "panel",
-          "size": [
-            18,
-            18
-          ],
-          "layer": 1,
-          "controls": [
-            {
-              "plate": {
-                "type": "image",
-                "texture": "textures/ui/qol_btn_top",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 0
-              }
-            },
-            {
-              "sign_0": {
-                "type": "image",
-                "texture": "textures/ui/qol_sign_mount",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  0,
-                  0
-                ],
-                "bindings": [
-                  {
-                    "binding_name": "#hud_subtitle_text_string"
-                  },
-                  {
-                    "binding_type": "view",
-                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7d') = #hud_subtitle_text_string))",
-                    "target_property_name": "#visible"
-                  }
-                ]
-              }
-            },
-            {
-              "sign_1": {
-                "type": "image",
-                "texture": "textures/ui/qol_sign_zoo",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  0,
-                  0
-                ],
-                "bindings": [
-                  {
-                    "binding_name": "#hud_subtitle_text_string"
-                  },
-                  {
-                    "binding_type": "view",
-                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7e') = #hud_subtitle_text_string))",
-                    "target_property_name": "#visible"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "prs": {
-          "type": "panel",
-          "size": [
-            18,
-            18
-          ],
-          "layer": 1,
-          "controls": [
-            {
-              "plate": {
-                "type": "image",
-                "texture": "textures/ui/qol_btn_top_pressed",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 0
-              }
-            },
-            {
-              "sign_0": {
-                "type": "image",
-                "texture": "textures/ui/qol_sign_mount",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  0,
-                  1
-                ],
-                "bindings": [
-                  {
-                    "binding_name": "#hud_subtitle_text_string"
-                  },
-                  {
-                    "binding_type": "view",
-                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7d') = #hud_subtitle_text_string))",
-                    "target_property_name": "#visible"
-                  }
-                ]
-              }
-            },
-            {
-              "sign_1": {
-                "type": "image",
-                "texture": "textures/ui/qol_sign_zoo",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  0,
-                  1
-                ],
-                "bindings": [
-                  {
-                    "binding_name": "#hud_subtitle_text_string"
-                  },
-                  {
-                    "binding_type": "view",
-                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7e') = #hud_subtitle_text_string))",
-                    "target_property_name": "#visible"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      }
-    ],
-    "bindings": [
-      {
-        "binding_name": "#hud_title_text_string"
-      },
-      {
-        "binding_name": "#hud_subtitle_text_string"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "((not ((#hud_subtitle_text_string - '\u00a7d\u00a76') = #hud_subtitle_text_string)) and ((#hud_title_text_string - 'qolmapHRh') = #hud_title_text_string))",
-        "target_property_name": "#visible"
-      }
-    ]
-  },
-  "qol_extra_btn_7": {
-    "type": "button",
-    "size": [
-      18,
-      18
-    ],
-    "layer": 58,
-    "anchor_from": "top_middle",
-    "anchor_to": "top_middle",
-    "offset": [
-      -39,
-      1
-    ],
-    "focus_enabled": false,
-    "default_focus_precedence": 10,
-    "always_handle_pointer": true,
-    "consume_event": true,
-    "prevent_touch_input": true,
-    "default_control": "def",
-    "hover_control": "hvr",
-    "pressed_control": "prs",
-    "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_7",
-        "mapping_type": "pressed"
-      },
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_9",
-        "mapping_type": "pressed",
-        "consume_event": true
-      }
-    ],
-    "controls": [
-      {
-        "def": {
-          "type": "panel",
-          "size": [
-            18,
-            18
-          ],
-          "layer": 1,
-          "controls": [
-            {
-              "plate": {
-                "type": "image",
-                "texture": "textures/ui/qol_btn_top",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 0
-              }
-            },
-            {
-              "sign_0": {
-                "type": "image",
-                "texture": "textures/ui/qol_sign_mount",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  0,
-                  0
-                ],
-                "bindings": [
-                  {
-                    "binding_name": "#hud_subtitle_text_string"
-                  },
-                  {
-                    "binding_type": "view",
-                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7d') = #hud_subtitle_text_string))",
-                    "target_property_name": "#visible"
-                  }
-                ]
-              }
-            },
-            {
-              "sign_1": {
-                "type": "image",
-                "texture": "textures/ui/qol_sign_zoo",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  0,
-                  0
-                ],
-                "bindings": [
-                  {
-                    "binding_name": "#hud_subtitle_text_string"
-                  },
-                  {
-                    "binding_type": "view",
-                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7e') = #hud_subtitle_text_string))",
-                    "target_property_name": "#visible"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "hvr": {
-          "type": "panel",
-          "size": [
-            18,
-            18
-          ],
-          "layer": 1,
-          "controls": [
-            {
-              "plate": {
-                "type": "image",
-                "texture": "textures/ui/qol_btn_top",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 0
-              }
-            },
-            {
-              "sign_0": {
-                "type": "image",
-                "texture": "textures/ui/qol_sign_mount",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  0,
-                  0
-                ],
-                "bindings": [
-                  {
-                    "binding_name": "#hud_subtitle_text_string"
-                  },
-                  {
-                    "binding_type": "view",
-                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7d') = #hud_subtitle_text_string))",
-                    "target_property_name": "#visible"
-                  }
-                ]
-              }
-            },
-            {
-              "sign_1": {
-                "type": "image",
-                "texture": "textures/ui/qol_sign_zoo",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  0,
-                  0
-                ],
-                "bindings": [
-                  {
-                    "binding_name": "#hud_subtitle_text_string"
-                  },
-                  {
-                    "binding_type": "view",
-                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7e') = #hud_subtitle_text_string))",
-                    "target_property_name": "#visible"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "prs": {
-          "type": "panel",
-          "size": [
-            18,
-            18
-          ],
-          "layer": 1,
-          "controls": [
-            {
-              "plate": {
-                "type": "image",
-                "texture": "textures/ui/qol_btn_top_pressed",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 0
-              }
-            },
-            {
-              "sign_0": {
-                "type": "image",
-                "texture": "textures/ui/qol_sign_mount",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  0,
-                  1
-                ],
-                "bindings": [
-                  {
-                    "binding_name": "#hud_subtitle_text_string"
-                  },
-                  {
-                    "binding_type": "view",
-                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7d') = #hud_subtitle_text_string))",
-                    "target_property_name": "#visible"
-                  }
-                ]
-              }
-            },
-            {
-              "sign_1": {
-                "type": "image",
-                "texture": "textures/ui/qol_sign_zoo",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center",
-                "offset": [
-                  0,
-                  1
-                ],
-                "bindings": [
-                  {
-                    "binding_name": "#hud_subtitle_text_string"
-                  },
-                  {
-                    "binding_type": "view",
-                    "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7e') = #hud_subtitle_text_string))",
-                    "target_property_name": "#visible"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      }
-    ],
-    "bindings": [
-      {
-        "binding_name": "#hud_title_text_string"
-      },
-      {
-        "binding_name": "#hud_subtitle_text_string"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "((not ((#hud_subtitle_text_string - '\u00a7d\u00a77') = #hud_subtitle_text_string)) and ((#hud_title_text_string - 'qolmapHRh') = #hud_title_text_string))",
-        "target_property_name": "#visible"
-      }
-    ]
-  },
   "qol_map_btn_def": {
     "type": "panel",
     "size": [
@@ -23824,12 +22922,7 @@
     "button_mappings": [
       {
         "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_5",
-        "mapping_type": "pressed"
-      },
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_9",
+        "to_button_id": "button.slot_8",
         "mapping_type": "pressed",
         "consume_event": true
       }
@@ -23881,11 +22974,6 @@
     "hover_control": "hvr",
     "pressed_control": "prs",
     "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_6",
-        "mapping_type": "pressed"
-      },
       {
         "from_button_id": "button.menu_select",
         "to_button_id": "button.slot_9",
@@ -23942,12 +23030,7 @@
     "button_mappings": [
       {
         "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_5",
-        "mapping_type": "pressed"
-      },
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_9",
+        "to_button_id": "button.slot_8",
         "mapping_type": "pressed",
         "consume_event": true
       }
@@ -23999,11 +23082,6 @@
     "hover_control": "hvr",
     "pressed_control": "prs",
     "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_6",
-        "mapping_type": "pressed"
-      },
       {
         "from_button_id": "button.menu_select",
         "to_button_id": "button.slot_9",
@@ -24060,12 +23138,7 @@
     "button_mappings": [
       {
         "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_5",
-        "mapping_type": "pressed"
-      },
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_9",
+        "to_button_id": "button.slot_8",
         "mapping_type": "pressed",
         "consume_event": true
       }
@@ -24117,11 +23190,6 @@
     "hover_control": "hvr",
     "pressed_control": "prs",
     "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_6",
-        "mapping_type": "pressed"
-      },
       {
         "from_button_id": "button.menu_select",
         "to_button_id": "button.slot_9",
@@ -24178,12 +23246,7 @@
     "button_mappings": [
       {
         "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_5",
-        "mapping_type": "pressed"
-      },
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_9",
+        "to_button_id": "button.slot_8",
         "mapping_type": "pressed",
         "consume_event": true
       }
@@ -24235,11 +23298,6 @@
     "hover_control": "hvr",
     "pressed_control": "prs",
     "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_6",
-        "mapping_type": "pressed"
-      },
       {
         "from_button_id": "button.menu_select",
         "to_button_id": "button.slot_9",
@@ -24296,12 +23354,7 @@
     "button_mappings": [
       {
         "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_5",
-        "mapping_type": "pressed"
-      },
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_9",
+        "to_button_id": "button.slot_8",
         "mapping_type": "pressed",
         "consume_event": true
       }
@@ -24353,11 +23406,6 @@
     "hover_control": "hvr",
     "pressed_control": "prs",
     "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_6",
-        "mapping_type": "pressed"
-      },
       {
         "from_button_id": "button.menu_select",
         "to_button_id": "button.slot_9",
@@ -24414,12 +23462,7 @@
     "button_mappings": [
       {
         "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_5",
-        "mapping_type": "pressed"
-      },
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_9",
+        "to_button_id": "button.slot_8",
         "mapping_type": "pressed",
         "consume_event": true
       }
@@ -24471,11 +23514,6 @@
     "hover_control": "hvr",
     "pressed_control": "prs",
     "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_6",
-        "mapping_type": "pressed"
-      },
       {
         "from_button_id": "button.menu_select",
         "to_button_id": "button.slot_9",
@@ -24532,12 +23570,7 @@
     "button_mappings": [
       {
         "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_5",
-        "mapping_type": "pressed"
-      },
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_9",
+        "to_button_id": "button.slot_8",
         "mapping_type": "pressed",
         "consume_event": true
       }
@@ -24589,11 +23622,6 @@
     "hover_control": "hvr",
     "pressed_control": "prs",
     "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_6",
-        "mapping_type": "pressed"
-      },
       {
         "from_button_id": "button.menu_select",
         "to_button_id": "button.slot_9",
@@ -24650,12 +23678,7 @@
     "button_mappings": [
       {
         "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_5",
-        "mapping_type": "pressed"
-      },
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_9",
+        "to_button_id": "button.slot_8",
         "mapping_type": "pressed",
         "consume_event": true
       }
@@ -24707,11 +23730,6 @@
     "hover_control": "hvr",
     "pressed_control": "prs",
     "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_6",
-        "mapping_type": "pressed"
-      },
       {
         "from_button_id": "button.menu_select",
         "to_button_id": "button.slot_9",
@@ -24768,12 +23786,7 @@
     "button_mappings": [
       {
         "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_5",
-        "mapping_type": "pressed"
-      },
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_9",
+        "to_button_id": "button.slot_8",
         "mapping_type": "pressed",
         "consume_event": true
       }
@@ -24825,11 +23838,6 @@
     "hover_control": "hvr",
     "pressed_control": "prs",
     "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_6",
-        "mapping_type": "pressed"
-      },
       {
         "from_button_id": "button.menu_select",
         "to_button_id": "button.slot_9",
@@ -24886,12 +23894,7 @@
     "button_mappings": [
       {
         "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_5",
-        "mapping_type": "pressed"
-      },
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_9",
+        "to_button_id": "button.slot_8",
         "mapping_type": "pressed",
         "consume_event": true
       }
@@ -24943,11 +23946,6 @@
     "hover_control": "hvr",
     "pressed_control": "prs",
     "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_6",
-        "mapping_type": "pressed"
-      },
       {
         "from_button_id": "button.menu_select",
         "to_button_id": "button.slot_9",
@@ -25004,12 +24002,7 @@
     "button_mappings": [
       {
         "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_5",
-        "mapping_type": "pressed"
-      },
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_9",
+        "to_button_id": "button.slot_8",
         "mapping_type": "pressed",
         "consume_event": true
       }
@@ -25061,11 +24054,6 @@
     "hover_control": "hvr",
     "pressed_control": "prs",
     "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_6",
-        "mapping_type": "pressed"
-      },
       {
         "from_button_id": "button.menu_select",
         "to_button_id": "button.slot_9",
@@ -25122,12 +24110,7 @@
     "button_mappings": [
       {
         "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_5",
-        "mapping_type": "pressed"
-      },
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_9",
+        "to_button_id": "button.slot_8",
         "mapping_type": "pressed",
         "consume_event": true
       }
@@ -25179,11 +24162,6 @@
     "hover_control": "hvr",
     "pressed_control": "prs",
     "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_6",
-        "mapping_type": "pressed"
-      },
       {
         "from_button_id": "button.menu_select",
         "to_button_id": "button.slot_9",
@@ -25240,12 +24218,7 @@
     "button_mappings": [
       {
         "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_5",
-        "mapping_type": "pressed"
-      },
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_9",
+        "to_button_id": "button.slot_8",
         "mapping_type": "pressed",
         "consume_event": true
       }
@@ -25340,134 +24313,6 @@
       {
         "binding_type": "view",
         "source_property_name": "((not ((#hud_subtitle_text_string - '\u00a7d\u00a74') = #hud_subtitle_text_string)) and (not ((#hud_title_text_string - 'qolmapHRh') = #hud_title_text_string)))",
-        "target_property_name": "#visible"
-      }
-    ]
-  },
-  "qol_fullmap_opt_btn_5": {
-    "type": "button",
-    "size": [
-      24,
-      24
-    ],
-    "layer": 58,
-    "anchor_from": "top_middle",
-    "anchor_to": "top_middle",
-    "offset": [
-      -114,
-      28
-    ],
-    "focus_enabled": false,
-    "default_focus_precedence": 10,
-    "always_handle_pointer": true,
-    "consume_event": true,
-    "prevent_touch_input": true,
-    "default_control": "def",
-    "hover_control": "hvr",
-    "pressed_control": "prs",
-    "button_mappings": [
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_6",
-        "mapping_type": "pressed"
-      },
-      {
-        "from_button_id": "button.menu_select",
-        "to_button_id": "button.slot_9",
-        "mapping_type": "pressed",
-        "consume_event": true
-      }
-    ],
-    "controls": [
-      {
-        "def": {
-          "type": "image",
-          "texture": "textures/ui/qol_dock_btn",
-          "size": [
-            24,
-            24
-          ],
-          "layer": 1,
-          "controls": [
-            {
-              "sign": {
-                "type": "image",
-                "texture": "textures/ui/menu/options",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "hvr": {
-          "type": "image",
-          "texture": "textures/ui/qol_dock_btn",
-          "size": [
-            24,
-            24
-          ],
-          "layer": 1,
-          "controls": [
-            {
-              "sign": {
-                "type": "image",
-                "texture": "textures/ui/menu/options",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "prs": {
-          "type": "image",
-          "texture": "textures/ui/qol_tab_active",
-          "size": [
-            24,
-            24
-          ],
-          "layer": 1,
-          "controls": [
-            {
-              "sign": {
-                "type": "image",
-                "texture": "textures/ui/menu/options",
-                "size": [
-                  18,
-                  18
-                ],
-                "layer": 1,
-                "anchor_from": "center",
-                "anchor_to": "center"
-              }
-            }
-          ]
-        }
-      }
-    ],
-    "bindings": [
-      {
-        "binding_name": "#hud_title_text_string"
-      },
-      {
-        "binding_name": "#hud_subtitle_text_string"
-      },
-      {
-        "binding_type": "view",
-        "source_property_name": "((not ((#hud_subtitle_text_string - '\u00a7d\u00a75') = #hud_subtitle_text_string)) and (not ((#hud_title_text_string - 'qolmapHRh') = #hud_title_text_string)))",
         "target_property_name": "#visible"
       }
     ]
@@ -26160,18 +25005,6 @@
             "qol_hud_btn@hud.qol_hud_btn": {}
           },
           {
-            "qol_hud_btn_2@hud.qol_hud_btn_2": {}
-          },
-          {
-            "qol_hud_btn_3@hud.qol_hud_btn_3": {}
-          },
-          {
-            "qol_extra_btn_6@hud.qol_extra_btn_6": {}
-          },
-          {
-            "qol_extra_btn_7@hud.qol_extra_btn_7": {}
-          },
-          {
             "qol_map_btn_tl_c_4@hud.qol_map_btn_tl_c_4": {}
           },
           {
@@ -26245,9 +25078,6 @@
           },
           {
             "qol_fullmap_opt_btn_4@hud.qol_fullmap_opt_btn_4": {}
-          },
-          {
-            "qol_fullmap_opt_btn_5@hud.qol_fullmap_opt_btn_5": {}
           },
           {
             "qol_fullmap_close_btn@hud.qol_fullmap_close_btn": {}

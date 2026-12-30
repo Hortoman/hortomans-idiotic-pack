@@ -27,7 +27,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | File | What it does |
 |---|---|
 | hud.js | unified 13-panel HUD controller; dual-speed scheduler (2-tick live pos, 2-tick 0-read arrow+compass, bar-only `idiotDirty`, 30-tick keepalive, 0-read `engineLast` swap) and complete ping layers |
-| hud_buttons.js | the buttons of the HUD: which ones show and with what sign, reading a press (slot 9 alone, or a pair of keys), the proof of the pairs (`qol:hud_pairs`), press counts for the diagnosis, and the Pack Menu item |
+| hud_buttons.js | the buttons of the HUD: which ones show and with what sign, reading a press (one key each: slot 9 the wheel, slot 8 the map, only while empty), press counts for the diagnosis, and the Pack Menu item |
 | map.js | surface sampling (one typeId read per block, engine search below glass), zoom stride, cache invalidation (20k/600t), shape masks, marker anchors, rim-clamped tracking and detector context |
 | map_work.js | per-player center-first plane sampler over flat arrays: shared tick and clock budget, shifts instead of re-reading, dirty columns, optional detail pass |
 | map_relief.js | pure height-field painter (`paintRelief`): clamped slopes, SE shadows, 5×5 median anchor, 1-row thin-ridge cap, capped oblique projection and material faces; also used by the preview |

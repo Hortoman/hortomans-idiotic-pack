@@ -75,34 +75,31 @@ const busy = () => ({ canceled: true, cancelationReason: "UserBusy" });
   const [w, h] = size, [x, y] = offset;
   ok(w >= 18 && h >= 18 && x - w / 2 >= 28.5 && x < 45 && y >= 0 && y <= 2, `it stands in line with Android's three, touching none (${size} at ${offset})`); }
 
-// ---- the pair of keys: K, then 9, in one press
-const press = (p, codes) => { let r; for (const n of codes) r = choose(p, n); return r; };
+// ---- one key for each button: slot 8 is the map, slot 9 the wheel. A phone sends only the first key of a press
 const titles = () => globalThis.__shown.map((f) => f.title);
-{ const p = player(); fresh(); p.slot = 2; draw(p, 3); system.currentTick += 40; const s0 = draw(p);
-  ok(s0.includes("§r§d§1") && s0.includes("§r§d§4") && !/§d§[2367]/.test(s0), "at first: the proved main button and the map button, nothing else");
-  press(p, [4, 8]); await tick(2);
-  ok(titles().length === 1 && /map/i.test(titles()[0]) && p.slot === 2, `map button: the Map page opens and the hand is back on its slot (${titles()}, ${p.slot})`);
-  ok(HB.pressCounts(p.id).pair === 1 && p.getDynamicProperty("qol:hud_pairs") === true, "the pair is counted and remembered");
-  p.bag[8] = { typeId: "minecraft:torch" }; system.currentTick += 20; const s1 = draw(p, 3);
-  ok(/§d§3/.test(s1) && /§d§4/.test(s1) && !s1.includes("§d§1"), "once proved, a torch in slot 9 no longer hides the buttons");
-  fresh(); press(p, [3, 8]); await tick(2);
-  ok(/Quick Wheel/.test(titles()[0]) && p.slot === 2 && p.bag[8].typeId === "minecraft:torch", "and the main button opens the wheel past the torch"); }
-{ const p = player(); fresh(); p.slot = 4; draw(p, 2); ok(/§d§5/.test(draw(p)) && !/§d§4/.test(draw(p)), "the key never is the slot in the hand");
-  system.currentTick += 40; press(p, [8]); await tick(2);
-  ok(/Quick Wheel/.test(titles()[0]) && p.slot === 4 && HB.pressCounts(p.id).nine === 1, "only the 9 arrives: the wheel opens, counted apart"); }
-const swap = (p, times) => { p.slot = 0; draw(p, 2); for (let i = 0; i < times; i++) { system.currentTick += 10; choose(p, 4 + (i % 2)); } return p.msgs.filter((m) => /map button/i.test(m)).length; };
-{ const p = player(); fresh(); const told = swap(p, 4), shows = /§d§[45]/.test(draw(p, 2)), again = swap(p, 12);
-  ok(CFG.getCfg(p).mapButton !== false && shows, "two blocks swapped by hand in slots 5 and 6 look like a button that sends only the K: the map button is never switched off for it");
-  ok(told === 1 && again === 1 && HB.pressCounts(p.id).lone >= 4, `on a phone one line says where to switch it off, once (${told}, ${again})`);
-  const pc = player({ os: "Desktop" }), none = player({ cfg: { minimap: false } }); ok(swap(pc, 8) === 0 && swap(none, 8) === 0, "and never with a keyboard, nor with no map button on the screen"); }
-{ const p = player(); fresh(); system.currentTick += 40; choose(p, 4); system.currentTick += 5; choose(p, 8); await tick(2);
-  ok(/Quick Wheel/.test(titles()[0]) && HB.pressCounts(p.id).pair === 0 && p.slot === 4, "slot 5 now and slot 9 later by hand is not the map button"); }
-{ const p = player(); fresh(); p.setDynamicProperty("qol:hud_pairs", true); CFG.getCfg(p).giantMap = true; const s = draw(p, 2); ok(/§d§4/.test(s), "Full Map open and proved: its options button shows");
-  system.currentTick += 40; press(p, [4, 8]); await tick(2); ok(/map/i.test(titles()[0] ?? "") && CFG.getCfg(p).giantMap, "it opens the Map page and leaves the Full Map as it was"); }
-{ const p = player(); fresh(); p.setDynamicProperty("qol:hud_pairs", true); p.mount = { typeId: "qol:solifuge", id: "m", location: p.location, dimension: land, nameTag: "", hasTag: () => false, getProperty: () => 2, getComponent: (k) => (k === "minecraft:is_tamed" ? {} : undefined) };
-  const s = draw(p, 12); ok(/§d§6/.test(s) && /§d§d/.test(s), "riding, once proved: the mount button shows");
-  system.currentTick += 40; press(p, [1, 8]); await tick(2); ok(/solifuge/.test(titles()[0] ?? ""), `it opens the mount's wheel (${titles()})`);
-  p.mount = undefined; ok(!/§d§[67]/.test(draw(p, 12)), "off the mount it goes"); }
+const TORCH = { typeId: "minecraft:torch" };
+{ const p = player(); fresh(); p.slot = 2; const s = draw(p, 3); system.currentTick += 40; draw(p);
+  ok(s.includes("§r§d§1") && s.includes("§r§d§4") && !/§d§[23567]/.test(s), "slots 8 and 9 empty: the wheel's button and the map's, each with its own key");
+  choose(p, 7); await tick(2);
+  ok(titles().length === 1 && /map/i.test(titles()[0]) && !/Wheel/.test(titles()[0]) && p.slot === 2, `one key, slot 8: the Map page opens and the hand is back (${titles()}, ${p.slot})`);
+  fresh(); system.currentTick += 40; draw(p); choose(p, 8); await tick(2); ok(/Quick Wheel/.test(titles()[0]) && p.slot === 2, "slot 9: the wheel"); }
+{ const p = player(); fresh(); p.slot = 2; p.bag[7] = TORCH; const s = draw(p, 3); system.currentTick += 40; draw(p); const r = choose(p, 7); await tick(2);
+  ok(/§d§5/.test(s) && !/§d§4/.test(s) && !r && !titles().length && p.slot === 7, "a torch in slot 8 stays a torch: the map button presses slot 9 instead");
+  p.bag[8] = TORCH; ok(!/§d§[145]/.test(draw(p, 3)), "both slots in use: no button that would do nothing"); }
+{ const p = player(); fresh(); p.slot = 2; p.bag[8] = TORCH; const s = draw(p, 3); system.currentTick += 40; draw(p); choose(p, 7); await tick(2);
+  ok(/§d§4/.test(s) && !/§d§1/.test(s) && /map/i.test(titles()[0] ?? ""), "only slot 9 in use: the map button works on its own"); }
+{ const p = player(); p.slot = 3; draw(p, 5); p.slot = 7; draw(p, 40); ok(p.slot === 3, `resting on an empty slot 8: the hand steps off it, or the button would be dead (${p.slot})`);
+  const q = player({ cfg: { minimap: false } }); q.slot = 3; draw(q, 5); q.slot = 7; draw(q, 40); fresh(); choose(q, 5); choose(q, 7); await tick(2);
+  ok(q.slot === 7 && !titles().length, "no map button on the screen: slot 8 is a slot like any other"); }
+{ const p = player({ os: "Desktop" }); fresh(); p.slot = 6; draw(p, 3); system.currentTick += 40; draw(p); choose(p, 7); await tick(2); ok(!titles().length && p.slot === 7, "a mouse wheel passes over slot 8 and nothing opens"); }
+{ const p = player({ cfg: { mapButton: false } }); const s = draw(p, 2); CFG.getCfg(p).mapButton = false; const t = draw(p, 2);
+  ok(/§d§4/.test(s) && !/§d§[45]/.test(t), "switched off while it was dead: back on once; switched off after that, it stays off"); }
+{ const p = player(); fresh(); CFG.getCfg(p).giantMap = true; p.slot = 2; const s = draw(p, 2); ok(/§d§4/.test(s), "Full Map open: its options button shows");
+  system.currentTick += 40; draw(p); choose(p, 7); await tick(2); ok(/map/i.test(titles()[0] ?? "") && CFG.getCfg(p).giantMap, "it opens the Map page and leaves the Full Map as it was");
+  p.bag[7] = TORCH; ok(!/§d§[45]/.test(draw(p, 2)), "with slot 8 in use it hides: slot 9 would close the map"); }
+{ const p = player(); fresh(); p.mount = { typeId: "qol:solifuge", id: "m", location: p.location, dimension: land, nameTag: "", hasTag: () => false, getProperty: () => 2, getComponent: (k) => (k === "minecraft:is_tamed" ? {} : undefined) };
+  globalThis.__answers = [(f) => ({ canceled: false, selection: f.buttons.findIndex((b) => /Your Mount/.test(b)) })]; system.currentTick += 40; draw(p, 12); MENU.openQuickWheel(p); await tick(6);
+  ok(/solifuge/.test(titles()[1] ?? ""), `riding, the wheel leads to the mount's own (${titles()})`); }
 
 // ---- the compass switch, and the map button with it
 { const p = player(); const on = draw(p, 2); CFG.getCfg(p).mapCompass = false; const off = draw(p, 2);
@@ -129,21 +126,20 @@ for (const os of ["Desktop", "Console", null]) { const p = player({ os }); settl
   const q = player({ cfg: { hudButton: false, menuItem: false } }); settle(q, true); ok(has(q), "both switched off on a phone: the item comes back all the same"); }
 
 // ---- every button of the HUD
-{ const P = HB.PAIRS, C = HB.CODES, bad = []; let n = 0;
+{ const C = HB.CODES, bad = [], KEY = { [C.map]: 8, [C.mapByNine]: 9 }; let n = 0;
   for (const [name, b] of Object.entries(hud)) if (b?.type === "button") {
-    const keys = b.button_mappings.map((m) => m.to_button_id), code = /_([2-7])$/.exec(name)?.[1];
-    if (keys.at(-1) !== "button.slot_9" || !b.prevent_touch_input || b.consume_event !== true) bad.push(name);
-    if (code) { n++; const [who, i] = Object.entries(C).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, v.indexOf(code)]).find(([, k]) => k >= 0);
-      if (keys[0] !== `button.slot_${P[who][i] + 1}` || keys.length !== 2 || b.button_mappings[0].consume_event !== undefined || !JSON.stringify(b.bindings).includes("§d§" + code)) bad.push(name); }
+    const keys = b.button_mappings.map((m) => m.to_button_id), code = /_(\d)$/.exec(name)?.[1]; n++;
+    if (keys.length !== 1 || !b.prevent_touch_input || b.consume_event !== true || b.button_mappings[0].consume_event !== true) bad.push(name);
+    if (keys[0] !== `button.slot_${KEY[code] ?? 9}` || code && !JSON.stringify(b.bindings).includes("§d§" + code)) bad.push(name);
   }
-  ok(!bad.length && n === 30, `the ${n} two-key buttons press what hud_buttons.js reads (${bad})`); 
+  ok(!bad.length && n === 27, `the ${n} buttons press one key each, the one hud_buttons.js reads (${bad})`);
   const art = JSON.stringify(hud).match(/textures\/ui\/qol_(btn|sign)_\w+/g), { existsSync } = await import("node:fs");
   ok(art.every((t) => existsSync(`${RP}/${t}.png`)), "every picture of theirs exists"); }
 
 // ---- places: nothing lies over anything else (HUD units, a phone of 571 x 256)
 const box = (cx, cy, [w, h]) => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 { const W = 571, H = 256, bad = [], android = [W / 2 - 28.6, 1, W / 2 + 28.6, 19.5], hotbar = [W / 2 - 91, H - 40, W / 2 + 91, H];
-  const top = ["qol_hud_btn", "qol_extra_btn_6"].map((n) => { const b = hud[n], x = W / 2 + b.offset[0]; return [x - 9, b.offset[1], x + 9, b.offset[1] + 18]; });
+  const top = ["qol_hud_btn"].map((n) => { const b = hud[n], x = W / 2 + b.offset[0]; return [x - 9, b.offset[1], x + 9, b.offset[1] + 18]; });
   const maps = Object.entries(hud).filter(([n]) => /^qol_map_btn_.._._4$/.test(n)).map(([n, b]) => [n, box((/right/.test(b.anchor_from) ? W : 0) + b.offset[0], (/bottom/.test(b.anchor_from) ? H : 0) + b.offset[1], b.size)]);
   for (const t of top) if (hit(t, android)) bad.push("top/android");
   for (const [n, m] of maps) { for (const o of [...top, android, hotbar]) if (hit(m, o)) bad.push(n); if (m[0] < 0 || m[1] < 0 || m[2] > W || m[3] > H) bad.push(n + " outside"); }
@@ -153,15 +149,33 @@ const box = (cx, cy, [w, h]) => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]
   for (const [i, a] of boxes) for (const [j, b] of boxes) if (i < j && hit(a, b)) bad.push(i + "/" + j);
   ok(boxes.length === WH.MAX_SLOTS && !bad.length && boxes.every(([i]) => form[`qol_wheel_item_${i}`] && form[`qol_wheel_content_${i}`]), `the wheel has a place for each of its ${WH.MAX_SLOTS} buttons, none over another (${bad})`); }
 
+// ---- the middle of the wheel: the words start after the picture and fit the row, and the text above gives them room
+{ const part = (o, k) => o.controls.find((c) => c[k])[k], bad = [];
+  for (const i of [6, 7, 8]) { const m = part(form.qol_wheel_dialog, `qol_wheel_mount_${i}`), c = form[`qol_wheel_content_${i}`], ic = part(c, "slot_icon"), lb = part(c, "slot_label");
+    if (m.size[1] < 20 || m.size[0] < 80 || ic.offset[0] + ic.size[0] >= lb.offset[0] || lb.max_size[1] > m.size[1] || lb.font_scale_factor < 0.8) bad.push(i);
+    if (JSON.stringify(form[`qol_wheel_item_${i}`].size) !== JSON.stringify(m.size)) bad.push(`item ${i}`); }
+  const t = part(form.qol_wheel_dialog, "wheel_center_top"), b = box(...t.offset, t.size);
+  for (let i = 0; i < 9; i++) { const m = part(form.qol_wheel_dialog, `qol_wheel_mount_${i}`); if (hit(b, box(...m.offset, m.size))) bad.push(`text over ${i}`); }
+  const on = JSON.stringify(t.bindings), off = JSON.stringify(part(form.qol_wheel_dialog, "wheel_center").bindings);
+  ok(!bad.length && on.includes("(not ((#title_text - '§r§8')") && off.includes("((#title_text - '§r§8') = #title_text)"), `three wide rows, picture and words side by side (${bad})`); }
+
+// ---- every line of the two wheels fits its button, with the widths of the game's own letters
+{ const W = (t) => [...t.replace(/§./g, "")].reduce((n, c) => n + ("i.,:;|!'".includes(c) ? 2 : c === "l" ? 3 : " tI[]".includes(c) ? 4 : "fk".includes(c) ? 5 : 6), 0), bad = [];
+  for (const cfg of [{ minimap: true, mapView: 0 }, { minimap: true, mapView: 1, mapProjection: 1, mapCorner: 3 }, { minimap: true, mapView: 2, mapCorner: 2 }, { minimap: false }]) {
+    const p = player({ cfg }); fresh(); globalThis.__answers = [() => ({ canceled: false, selection: 1 }), () => ({ canceled: true, cancelationReason: "UserClosed" })]; MENU.openQuickWheel(p); await tick(8);
+    for (const f of globalThis.__shown) { for (const l of f.body.split("\n")) if (W(l) * 0.78 > 80) bad.push(l);
+      for (const b of f.buttons) { const row = +b[2] > 5, lines = b.slice(5).split("\n"); if (lines.length > 2 || lines.some((l) => W(l) * 0.8 > (row ? 60 : 74))) bad.push(b); } } }
+  ok(!bad.length, `no word is cut or pushed to another line (${bad})`); }
+
 // ---- the three buttons in the middle of the wheel stay in it
 { const p = player(), cfg = CFG.getCfg(p); fresh(); cfg.minimap = true; const nv = !!cfg.nightVision;
   globalThis.__answers = [() => ({ canceled: false, selection: 6 }), () => ({ canceled: false, selection: 7 }), () => ({ canceled: true, cancelationReason: "UserClosed" })];
   MENU.openQuickWheel(p); await tick(8);
-  ok(cfg.minimap === false && !!cfg.nightVision === !nv && globalThis.__shown.length === 3, "Map and Night switch from the middle, and the wheel stays open"); }
+  ok(cfg.minimap === false && !!cfg.nightVision === !nv && globalThis.__shown.length === 3 && /Minimap\n§aON/.test(globalThis.__shown[0].buttons[6]) && /Minimap\n§7OFF/.test(globalThis.__shown[1].buttons[6]), "Minimap and Night vision switch from the middle, and the wheel stays open"); }
 
 // ---- the diagnosis tells which presses the game sends
-{ const p = player(); ok(/ key=0,0,0,0,0 /.test(PD.packQrPayload(p, 0) + " "), "no press yet"); fresh(); choose(p, 8); await tick(2);
-  ok(/ key=0,1,0,0,0 /.test(PD.packQrPayload(p, 0) + " "), `one press of slot 9 is counted (${/key=\S+/.exec(PD.packQrPayload(p, 0))})`); }
+{ const p = player(); ok(/ key=0,0 /.test(PD.packQrPayload(p, 0) + " "), "no press yet"); fresh(); choose(p, 8); await tick(2);
+  ok(/ key=1,0 /.test(PD.packQrPayload(p, 0) + " "), `one press of slot 9 is counted (${/key=\S+/.exec(PD.packQrPayload(p, 0))})`); }
 
 // ---- the wheel leads to the legend and back, and nothing counts as open after it
 { const p = player(), pick = (w) => (f) => ({ canceled: false, selection: f.buttons.findIndex((b) => b.includes(w)) }), shut = () => ({ canceled: true, cancelationReason: "UserClosed" });

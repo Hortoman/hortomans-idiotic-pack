@@ -1034,15 +1034,15 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   const mw1 = globalThis.__shown[1];
   const mwStay = globalThis.__shown[2];
   const qw2 = globalThis.__shown[3];
-  ok(qw0?.title === "§q§w§rQuick Wheel" && qw0.buttons?.length === 9 &&
+  ok(qw0?.title === "§q§w§rQuick Wheel§r§8" && qw0.buttons?.length === 9 &&
      qw0.buttons.every((b, i) => b.startsWith(`§w${i}`)) &&
      qw0.buttons[5] === "§w5§rFull Menu" &&
      new Set(qw0.icons).size === 9 &&
-     mw1?.title === "§q§w§rMap Options" && mw1.buttons?.[0] === "§w0§rAuto\n§a● ON§r" &&
-     mw1.buttons?.[1] === "§w1§rZoom: 1x" && mw1.buttons?.[2]?.startsWith("§w2§rSurface: ") &&
-     mw1.buttons?.[4] === "§w4§rBack" && mw1.buttons?.[5]?.startsWith("§w5§rCorner: ") &&
-     mwStay?.title === "§q§w§rMap Options" &&
-     qw2?.title === "§q§w§rQuick Wheel",
+     mw1?.title === "§q§w§rMap Options§r§8" && /^§w0§rAuto §aON\n§7Now: (Surface|Cave View)$/.test(mw1.buttons?.[0]) &&
+     mw1.buttons?.[1] === "§w1§rZoom: 1x" && mw1.buttons?.[2] === "§w2§rSurface\n§7Always" &&
+     mw1.buttons?.[4] === "§w4§rBack" && mw1.buttons?.[5]?.startsWith("§w5§rCorner\n§7") &&
+     mwStay?.title === "§q§w§rMap Options§r§8" &&
+     qw2?.title === "§q§w§rQuick Wheel§r§8",
     "UI Lab v2.2: Quick Wheel slot 5 is safe Full Menu, Map Modes uses fixed slots, View toggle, Corner & SW Back");
 
   const fakeMount = {
@@ -1088,7 +1088,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   const fired = MENU.handleHotbarSlotSelect({ player: wpPlayer, newSlotSelected: 8, previousSlotSelected: 2, itemStack: { typeId: MENU.MENU_ITEM } });
   wpPlayer.selectedSlotIndex = 8;
   const debounced = MENU.handleHotbarSlotSelect({ player: wpPlayer, newSlotSelected: 8, previousSlotSelected: 2, itemStack: { typeId: MENU.MENU_ITEM } });
-  ok(!ignored && fired && !debounced && wpPlayer.selectedSlotIndex === 2 && globalThis.__shown[0]?.title === "§q§w§rQuick Wheel",
+  ok(!ignored && fired && !debounced && wpPlayer.selectedSlotIndex === 2 && globalThis.__shown[0]?.title === "§q§w§rQuick Wheel§r§8",
     "UI Lab v2.2: Slot-9 springback opens wheel, springs back even during debounce & ignores non-menu items");
 
   // Xaero ▲/▼ elevation deltas in contextLines
@@ -1757,9 +1757,10 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   const afterModeForms = globalThis.__shown.slice(1);
   const cAfter = CFG.getCfg(p5);
   const caveBackOk = afterModeForms[1]?.buttons?.[2]?.includes("Rei 2D") && afterModeForms[2]?.buttons?.[2]?.includes("2.5D");
-  const cornerCycle = [4, 5, 6, 7].map((idx) => afterModeForms[idx]?.buttons?.[5]?.split("Corner: ")[1]);
+  const cornerCycle = [4, 5, 6, 7].map((idx) => afterModeForms[idx]?.buttons?.[5]?.split("Corner\n§7")[1]);
+  const cornerIcons = [4, 5, 6, 7].map((idx) => afterModeForms[idx]?.icons?.[5]?.split("/").at(-1));
   const viewToggleOk = caveBackOk && cAfter.minimap === true && cAfter.mapView === 1 && cAfter.mapProjection === 1 && cAfter.mapZoom === 2;
-  const cornerOk = cAfter.mapCorner === 0 && cornerCycle.join(",") === "TR,BR,BL,TL";
+  const cornerOk = cAfter.mapCorner === 0 && cornerCycle.join(",") === "Top right,Bottom right,Bottom left,Top left" && cornerIcons.join(",") === "corner_tr,corner_br,corner_bl,corner_tl";
 
   // Nether View is a no-op
   const nw5 = new World();
