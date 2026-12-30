@@ -28,7 +28,7 @@ So: no entrance block; a new anthill structure that generates by itself; the eve
 - **Larval cells:** 1 to 4 holes, only on dirt-like ground. A larva grows inside: 90 % worker, 10 % soldier. Breaking a cell drops cell and larva. A larva always drops exactly one larva item.
 - **Queen:** strolls within 8 blocks of where she appeared; eats thrown food, lays eggs that hatch, hits back, calls soldiers at half health; when hungry she hits the nearest creature hard. Players are hurt, not killed in one blow.
 
-## Anthills, version 3 (T40, 2026-12-30; on branch `hold/anthill-zoo-museum`, not released)
+## Anthills, version 3 (T40, 2026-12-30; released in 2.82.0)
 
 **His answers:** outside "By biome"; inside "A real colony", with Alfaro's notes on how the megafauna and the ants belong together.
 

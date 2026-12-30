@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.81.1. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.82.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -184,7 +184,7 @@ Tamed: glasses, Kippa, blood. They follow you.
 
 #### Ants (Beta, menu only)
 * Worker (8 health, bites 1, carries larvae), soldier (20 health, bites 3), queen (150 health, strolls around her chamber, lays eggs, fights back), larva (4 health, drops itself). Ants attack within 24 blocks unless you ate **pheromone** (5 real minutes). Hurting a larva angers every ant within 15 blocks.
-* **Anthills** (2.35.0, untested in game): about 6 of every 10 areas of 320 x 320 blocks has a field of leafcutter craters on grass, dirt or sand (about 19 blocks across, a trail leading off), with a stair going down under the middle dome. The nest (larva rooms above, the queen at y 0) digs and fills itself once the ground around it is loaded. Nothing is dug through buildings: that mound stays empty. World & Cheats > Zoo & Worlds > Anthills: Raise an anthill here, or Nearest anthill?
+* **Anthills** (rebuilt in 2.82.0, untested): about 6 of every 10 areas of 320 x 320 blocks have one. Outside it depends on the land: a field of craters about 30 wide on grass, a clay tower 10 to 14 high in deserts, savannas and badlands, a needle heap 7 high in woods. A trail leads to a real tree, which the colony strips leaf by leaf (24 at most) to feed its gardens; with few ants left the leaves grow back. Below, a colony with three ways in: winding tunnels to fungus gardens, larva rooms, a store with stolen things in a chest, a rubbish room and the queen at y 0. The nest digs and fills itself once the ground around it is loaded. Nothing is dug through buildings: that mound stays empty. World & Cheats > Zoo & Worlds > Anthills: Raise an anthill here, or Nearest anthill?
 * **My ANTagonist** (2.35.0): an ant raid, a random daytime event with no anthill. 20 ants come from 20-30 blocks away (at most 10 alive, 8 minute limit). The last one drops pheromone.
 
 #### Worker, soldier and queen (2.24.0, queen broken in the owner's test, 2026-12-27)

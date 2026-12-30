@@ -13,6 +13,8 @@ import { startDiag, markStage, recordErr, finishDiag, getLastDiag } from "./zoo_
 
 export const ZOO_ID = "qol:zoo";
 export { FLOOR };
+let kept;                                // the list of buildings costs a phone a good part of a second: worked out once, not again for each tile
+const buildingsOf = (p) => (kept?.key === signature() ? kept.ops : (kept = { key: signature(), ops: buildings(p) }).ops);
 /** Everything at once, the land first: for tests and pictures. The game asks for one tile at a time. */
 export const design = (p) => [...wholeLand(p), ...buildings(p)];
 const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 18;
@@ -167,7 +169,7 @@ function tileDistSq([tx, tz], x, z) {
 
 /** Builds ONLY the Hub tile [-32,-32] first so the player enters fast; outer tiles stream sequentially in zooTick. */
 function buildHubFirst(dim, p, player, done, fail) {
-  const ops = buildings(p), now = land(p).map(({ x0, x1, z0, z1 }) => ({ x0, x1, z0, z1 })), all = [...now, ...oldLand()];
+  const ops = buildingsOf(p), now = land(p).map(({ x0, x1, z0, z1 }) => ({ x0, x1, z0, z1 })), all = [...now, ...oldLand()];
   const queue = tiles(all).sort((a, b) => tileDistSq(a, 0, 0) - tileDistSq(b, 0, 0));
   const hubTile = queue[0];
   const rest = queue.slice(1);
@@ -241,7 +243,7 @@ function streamNextTile(dim, inside, p, pending) {
   }
   const tile = pending[bestIdx];
   const [x, z] = tile, far = [x + TILE - 1, z + TILE - 1];
-  const ops = buildings(p);
+  const ops = buildingsOf(p);
   const now = land(p).map(({ x0, x1, z0, z1 }) => ({ x0, x1, z0, z1 }));
   const old = readJsonProp(OLD_KEY, now);
   const total = Number(world.getDynamicProperty(TOTAL_KEY)) || pending.length;
