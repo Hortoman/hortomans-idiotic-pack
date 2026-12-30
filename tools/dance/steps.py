@@ -79,10 +79,10 @@ def gangnam():
 # ---- 3. the Carlton, Vilemaw's dance: both arms swung low to one side and up by the head, then the other; 1.32 seconds there and back
 def carlton():
     h, half = .66, [
-        (.00, dict(hip=(.05, .0, 0), turn=(0, 0, 0), chest=(6, 0, -3), head=(10, 0, 6), LH=(.32, .42, .3), LE=(.8, -.7, 0), RH=(-.08, -.1, .45), RE=(.7, -.8, 0), RF=(.05, .07, .04), LF=(.12, 0, 0))),
-        (.13, dict(hip=(.03, -.04, 0), turn=(0, 3, 0), chest=(8, 4, -2), head=(6, 6, 2), LH=(.62, .08, .32), LE=(.6, -.8, 0), RH=(.04, -.32, .42), RE=(.8, -.6, 0), RF=(.12, .05, .04), LF=(.12, 0, 0))),
+        (.00, dict(hip=(.08, .0, 0), turn=(0, 0, 0), chest=(6, 0, -3), head=(10, 0, 6), LH=(.32, .42, .3), LE=(.8, -.7, 0), RH=(-.08, -.1, .45), RE=(.7, -.8, 0), RF=(.05, .07, .04), LF=(.12, 0, 0))),
+        (.13, dict(hip=(.05, -.04, 0), turn=(0, 3, 0), chest=(8, 4, -2), head=(6, 6, 2), LH=(.62, .08, .32), LE=(.6, -.8, 0), RH=(.04, -.32, .42), RE=(.8, -.6, 0), RF=(.12, .05, .04), LF=(.12, 0, 0))),
         (.27, dict(hip=(0, -.09, 0), turn=(0, 6, 3), chest=(4, 9, 3), head=(0, 10, 0), LH=(.6, -.5, .22), LE=(.6, -.3, -.6), RH=(.2, -.56, .25), RE=(1, -.2, -.5), RF=(.22, 0, .04), LF=(.12, 0, 0))),
-        (.40, dict(hip=(-.05, -.1, 0), turn=(-4, 6, 6), chest=(-10, 8, 8), head=(-6, 8, 0), LH=(.0, -.62, .4), LE=(1, -.2, -.3), RH=(.62, -.42, .3), RE=(.4, -.8, -.4), RF=(.2, 0, .02), LF=(.12, .03, 0))),
-        (.52, dict(hip=(-.07, -.06, 0), turn=(-4, 3, 6), chest=(-10, 3, 7), head=(-12, 0, -4), LH=(-.2, -.38, .42), LE=(1, -.2, 0), RH=(.8, .02, .28), RE=(.3, -1, 0), RF=(.16, 0, 0), LF=(.1, .06, .02)))]
+        (.40, dict(hip=(-.09, -.1, .01), turn=(-4, 6, 6), chest=(-10, 8, 8), head=(-6, 8, 0), LH=(.0, -.62, .4), LE=(1, -.2, -.3), RH=(.62, -.42, .3), RE=(.4, -.8, -.4), RF=(.2, 0, .02), LF=(.12, .03, 0))),
+        (.52, dict(hip=(-.12, -.06, .02), turn=(-4, 3, 6), chest=(-10, 3, 7), head=(-12, 0, -4), LH=(-.2, -.38, .42), LE=(1, -.2, 0), RH=(.8, .02, .28), RE=(.3, -1, 0), RF=(.16, 0, 0), LF=(.1, .06, .02)))]
     return 2 * h, [(t, k) for t, k in half] + [(round(t + h, 3), mirror(k)) for t, k in half]
 DANCES = {d.name: d for d in (Dance("default", 6.42, DEFAULT, "Default dance"), Dance("gangnam", *gangnam(), "Gangnam Style"), Dance("carlton", *carlton(), "The Carlton (Vilemaw)"))}

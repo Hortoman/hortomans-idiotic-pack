@@ -16,10 +16,11 @@ His request of 2026-12-30, tidied:
 - [x] T45.1 Base rig and three dances · `tools/dance/steps.py`, `dances.webp`
 - [x] T45.2 Inverse kinematics for any body · `fit.py`; `check.py` says ALL GOOD on 4 bodies x 3 dances (2026-12-30)
 - [x] T45.3 Humbaba, whip spider, vanilla zombie · film sent to him 2026-12-30
+- [x] T45.3b His second round: a hip of its own, assigned like hands and feet · `fit.py`, `check.py` ALL GOOD, new film sent 2026-12-30
 - [ ] T45.4 (him) He looks at the film and says what to change
 - [ ] T45.5 The bomb: item, throw, reach, seconds, sound. Questions Q1 to Q3
 - [ ] T45.6 One vanilla mob dances in the game on the official server, before making the rest: see "To prove"
-- [ ] T45.7 One line in `bodies.py` for every other mob, ours and vanilla
+- [ ] T45.7 One line in `bodies.py` for every other mob, ours and vanilla. Bodies with the same skeleton share one clip: humanoids first
 - [ ] T45.8 Release
 
 ## To prove before T45.7
@@ -38,3 +39,4 @@ His request of 2026-12-30, tidied:
 
 - [2026-12-30] Vilemaw's own video does not play from here. A list of League dances names his as the Carlton; the steps come from clips of Alfonso Ribeiro, so "Vilemaw exactly" is not proved.
 - [2026-12-30] The pack was not touched: no new version.
+- [2026-12-30] His words on the first film: "It works great"; the assigning could improve with inverse kinematics on an assigned hip. Done. The Carlton's hip swing was made about 1.7 times wider (my choice).
