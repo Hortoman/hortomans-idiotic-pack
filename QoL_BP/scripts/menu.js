@@ -471,7 +471,7 @@ const zoomOf = (cfg) => Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) |
 const engineName = (cfg, player) => (projectionMode(cfg, false, player?.dimension?.id) === "2.5D" ? "2.5D" : "Rei 2D");
 const liveMapLine = (cfg, player) =>
   `${inCaveView(cfg, player) ? "Cave View · 1x" : `${engineName(cfg, player)} · ${zoomOf(cfg)}x`} · ${CORNERS[cfg.mapCorner ?? 1] ?? "TR"}`;
-const mapModeLine = (cfg) => (cfg.minimap ? `§f${VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"}` : "§cMap OFF");
+const mapModeLine = (cfg) => (cfg.minimap ? `§f${cfg.mapView === 2 ? "Always" : VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"}` : "§cMap OFF");
 // Corners are stored as TL, TR, BL, BR; this walks them clockwise on the screen.
 const NEXT_CORNER = [1, 3, 0, 2];
 
