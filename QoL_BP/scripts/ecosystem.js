@@ -131,7 +131,7 @@ const SWARM = /^qol:(worker_ant|soldier_ant|ant_larva|trilobite|sharovipteryx|mi
 const HERD = /^qol:(kangaroo|pelican|frigatebird|komodo|spitter|scorpion|amblypygid|uropygid|devils_horse|mantis_male|tree_lurker|rock_troll|look_beetle_adult|look_rhino_(fe)?male|far_herd)$/;
 /** star, herd or swarm; null for what is not of the pack */
 export const classOf = (id) => (!String(id).startsWith("qol:") ? null : SWARM.test(id) ? "swarm" : HERD.test(id) ? "herd" : "star");
-const things = /^qol:(ant_queen|lab_board|far_herd|beam|cat_shot|laser_|ufo|alien_dome|chainsword|splash|boogie|foreskin)/;
+const things = /^qol:(ant_queen|lab_board|zoo_mural|far_herd|beam|cat_shot|laser_|ufo|alien_dome|chainsword|splash|boogie|foreskin)/;
 /** Asked before an animal is added near a player: { ok, used }. One search, only when asked. */
 export function mayEnter(id, player, ceiling = CEILING) {
   let used = 0;
