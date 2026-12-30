@@ -36,7 +36,8 @@ His order (2026-12-30, 18:23), tidied: the sword that needs Humbaba's eye, and t
 - **The violet shines in the dark:** material `entity_emissive_alpha`, paint with alpha 130 of 255 (less alpha, more light). First use in the pack; if the sword looks see-through or all bright, that is the place (`GLOWS` in `design/held.py`).
 - The thrown entity shows its stage by `qol:blade` (0 to 4).
 - The cursed one is the khopesh of light Humbaba holds in his last body, on the same outline as ours.
-- **The branch `hold/humbaba-fight` holds an older form** (90 and 240 blows, 38 blocks). When it is merged: take main's `chainsword.js` (it already has `bigTargets`, `force`, `USED` of the fight), items, recipes, icons and `things.py`; keep the branch's menu page and `humbaba.js`.
+- **Joined with the held fight** (2026-12-30): `hold/humbaba-fight` has main up to 2.88.1 in it, one sword and one eye, mock tests pass there. The fight itself is still not released.
+- **After a review, 2.88.1:** at 3.6 blocks a tick the way home is looked at in steps, or it passes over mobs; a thrown blade counts on its own chain item, not on whatever eyed sword is in the hand.
 
 Files: `scripts/chainsword.js`, `make_chainsword.py`, `design/held.py`.
 Original: [CHAINSWORD](../../references/raw/2026-12-26/docs/CHAINSWORD.md)
