@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.67.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.68.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -237,14 +237,14 @@ The game's husk and parched in broken spacesuits, wandering Mars: up to 4 around
 | Rock troll | mountains | dark | 6 |
 | Devil's horse | swamp, mangrove, river | dark | 4 |
 
-The lurkers still ambush lumberjacks, miners and swimmers. Aliens stay on Mars, ants come from their event, Idiots from the idiot meter.
+The lurkers still ambush lumberjacks, miners and swimmers. In the Overworld, the Kings spawn the new `look_therizinosaurus_canon` (forests/plains), `look_baryonyx_concept`, and wild `look_baryonyx_fossil_mix` (rivers/swamps) looks instead of the legacy Kings. Aliens stay on Mars, ants come from their event, Idiots from the idiot meter.
 
 ## 2. Items and crafting
 
 Crafting table recipes.
 
 ### Tome (2.50.0, untested in game)
-Book + feather. 35 animals, blank until seen (within 24 blocks, in front of you). Animals that cannot be tamed are complete at once. For the 14 tameable ones press **Investigate**, then crouch with the tome in hand near one: about 10 s within 3 blocks, 20 s at 10, 60 s at 20. A hit from it stops progress for 3 s; leaving drains it over 20 s.
+Book + feather, or `/qol:tome`. Opens the Creaturepedia hub with portrait King fichas (switching between the new Therizinosaurus and Baryonyx looks) and the 35-animal Field Guide, blank until seen (within 24 blocks, in front of you). Animals that cannot be tamed are complete at once. For the 14 tameable ones press **Investigate**, then crouch with the tome in hand near one: about 10 s within 3 blocks, 20 s at 10, 60 s at 20. A hit from it stops progress for 3 s; leaving drains it over 20 s.
 
 ### Mount whistle (2.49.0, untested)
 Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it once: it is then yours. Blow: the last ridden comes. Crouch + blow: pick from the list. Water mounts need water near you; other dimensions do not hear it. A far mount takes a few seconds.
@@ -386,32 +386,33 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 * Shows "Next event m:ss".
 
 ### Menu
-**Pack Menu** (every player gets one, in the ninth slot when that is free): use it for the quick wheel, crouch and use it for the whole menu. Or `/qol:menu`, `/qol:wheel`. Without items, only if you switch it on in Controls & HUD: stand still, look straight down and crouch.
+**Pack Menu** (every player gets one, in the ninth slot when that is free): use it for the quick wheel, crouch and use it for the whole menu. Or `/qol:menu`, `/qol:wheel`, `/qol:tome`. Without items (on by default since 2.68.0, toggleable in Controls & HUD): stand still, look straight down and crouch for the menu, or look up and crouch for the Map page (or to close Fullmap).
 
-| Tab (2.66.0, untested in game) | What is in it |
+| Tab (2.68.0, untested in game) | What is in it |
 |---|---|
-| **Play** | sort inventory, dump to chests, full map, waypoint, quick wheel, go to the zoo |
-| **Map** | minimap on/off, full map, mode (auto, surface, cave), appearance and zoom, scanner and markers, full side map |
+| **Play** | minimap on/off, zoom 1x–4x, waypoint, Creaturepedia, go to the zoo, night vision on/off |
+| **Map** | minimap on/off, zoom 1x–4x, mode (auto, surface, cave), shape, border, appearance & zoom, scanner & markers, full side map |
 | **Settings** | only yours: presets, gathering and combat, events, religion, controls, guide of shortcuts |
 | **World & Cheats** | zoo and worlds, animals of the wild, spawn mobs by family, give items, trigger events, change religion, pack diagnostics |
 
-* **Every page:** the tabs above, four fixed buttons below (sort, chests, full map, wheel or back). Green border: on. Amber: changes the world for everybody. Red: careful. The main switches for wild animals and for events ask first; the density of animals does not.
+* **Every page:** the tabs above, four fixed buttons below (sort, chests, full map, wheel or back) built as stack-panel columns for phones. Green border: on. Amber: changes the world for everybody. Red: careful. The main switches for wild animals and for events ask first; the density of animals does not.
 * **Presets** change only your own settings, never the animals of the world.
-* **Spawn Mobs:** the animals by picture, four in a row.
-* **Quick wheel:** full map, map modes, sort, zoo, chests, whole menu. With the Pack Menu in the ninth slot a small button at the top opens it too, and the slot you had comes back.
+* **Spawn Mobs:** the animals by picture, four in a row (all 65 zoo portraits covered).
+* **Quick wheel:** floating translucent panel with a `×` button (`28×28`): full map, map modes (including 1-tap `Zoom`), sort, zoo, chests, whole menu. With the Pack Menu in the ninth slot, a 3-bar button at the top opens it too (and closes Fullmap in 1 tap), returning to your previous slot.
 * **Wheel for your mounts:** tap a tamed one with the Pack Menu in hand, or crouch and tap with the reins or a whistle: stay or follow, come here, its ability when it has one, pin, guide.
-* **Plate at the top:** name and health of what you look at. It hides while an event has its banner there.
-* To turn off, in Settings, Controls & HUD: the small button, the plate, the wheel by crouching with any item. The new look of the menus has no switch.
+* **Plate at the top:** name and health of what you look at, on its own actionbar factory host. It hides while an event banner or Fullmap is up.
+* **Diagnostics (`/qol:diag`):** built for Android screenshots and recordings — scannable QR codes (Pack 1/2, 2/2 and Zoo), an opt-in 2-line Live HUD strip, 1-tap Record Bug Clip, and high-contrast 2-page Screenshot Cards (PC text copy is last).
+* To turn off, in Settings, Controls & HUD: the small button, the plate, the wheel by crouching with any item, and the look + sneak gestures. The new look of the menus has no switch.
 
 ### Minimap (2.64.0, untested in game)
 * **Surface, two engines, swapped with one tap:** 2.5D Diorama (heights, shadows, waterfalls; at zoom 1x and 2x) and Rei 2D (from straight above). At 3x, 4x and in the Nether it is always Rei 2D.
-* **Scanner:** caves around you, ores, hazards, a metal detector; crouch for a cut seen from the side (off since 2.66.0, in Scanner & Markers).
-* Round, hexagonal or square; white, brass, cyan or no border; compass; zoom 1x to 4x. The full-screen map shows 81 x 61 blocks at 1x; the button that opens it closes it, and so does being hurt.
+* **Scanner:** caves around you, ores, hazards, a metal detector; crouch for a cut seen from the side (off since 2.66.0, in Scanner & Markers). Auto mode ignores the narrow quartz cross-ribs over the zoo hub.
+* Round, hexagonal or square; white, brass, cyan or no border; compass; zoom 1x to 4x; open-center crosshair reticle (`§a§g`). The full-screen map shows 81 x 61 blocks at 1x, clears the top menu button, and closes in 1 action (top menu button, Fullmap dock button, Compass, look up + sneak, or taking damage).
 
 ### Quality of life
 | Feature | What it does |
 |---|---|
-| Settings / map menu (off since 2.66.0) | stand still, look straight down (or up) and press sneak |
+| Settings / map menu (on since 2.68.0) | stand still, look straight down (or up) and press sneak |
 | Auto tool | picks the best tool or weapon, then switches back |
 | Tree capitator | fells natural trees, one durability per log, max 128 blocks (16-256), replants |
 | Vein miner | takes the whole ore vein (20 blocks), with XP |

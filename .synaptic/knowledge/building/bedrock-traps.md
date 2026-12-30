@@ -2,7 +2,7 @@
 description: "What fails silently in Bedrock and in script API 2.x, learned by breaking it"
 type: lesson
 status: active
-updated: "2026-12-29"
+updated: "2026-12-30"
 tags: [building, bedrock]
 ---
 
@@ -62,6 +62,15 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 - Title keepalive (`stayDuration: 45`) only needs wire-payload renewal every ~30 ticks; keep bar-only updates (`idiotDirty`) and 2-tick rotation updates off the terrain scan path.
 - In hot script loops, bound cold block reads per tick (`map_work.js`: 640/tick for one player, 1280 for all, and a pass stops after 10 ms) rather than only throttling cache refreshes, and prefer `hasComponent` over `getComponent` when only presence matters.
 - `JSON.stringify` emits literal `§` (not `\u00a7`), and `@`-inherited UI keys keep their full `"name@parent"` key name in parsed JSON.
+- **Never use `type: "grid"` in `server_form.json` on Android:** it stretches items across 100% width and clips lower cards. Build 2-col and 4-col layouts from vertical `stack_panel` columns (`factory` + `#visible` zero-width code pairs like `§w§8§r`/`§w§9§r` and `§c0..3`).
+- **`ModalFormData` `undefined` slots & tooltips (`@minecraft/server-ui` 2.0):** real Bedrock inserts `undefined` into `res.formValues` for `header()`, `label()`, and `divider()` (Node mocks do not); always filter `v !== undefined` before indexing. Omit `{ tooltip }` on Android because it auto-opens over the top control.
+- **`light_content_button` ignores `alpha: 0.0` on Android:** using it as a wheel backdrop/absorber paints solid green/grey. Keep wheels compact (`[240, 214]`) with a `28×28` `dark_content_button` `×` (`button.menu_exit`), and override BOTH `$hover_button_texture` and `$pressed_button_texture` on `dark_content_button` to prevent green tap flashes.
+- **Additive layers in `qol_semantic_overlays`:** parent panel sits at `layer: 11`; child images MUST use `layer: 0` (`11 + 0 = 11 < 12`), never repeat `layer: 11`.
+- **Top-center Jade pill:** `#actionbar_text` does not exist at `root_panel`. Use a second `hud_actionbar_text_factory` host reading `$actionbar_text` with UTF-8 byte-counted `%.9s` prefix (`§q§j§r`) and non-empty invisible clear (`§q§r`).
+- **Android diagnostics without clipboard:** Android blocks touch copy in `ModalFormData.textField` and chat, and Scoped Storage hides `ContentLog__*.txt`. `diag_qr.js` encodes ISO 18004 QR codes (byte mode, ECC L, V3–V10, ≤220 B) via existing `glyph_E2.png` uniform tiles (`\uE284`/`\uE2CA`, `0.34` seam offset) inside `§q§x`.
+- **ESM init cycles involving `hud.js`:** `hud.js -> zoo.js -> zoo_diag.js -> pack_diag.js -> hud.js` caused a TDZ error with `let`; use hoisted `var` bindings (no `= null`) with `registerDiagHud()`.
+- **Zoo dome cross-ribs vs Auto Cave Scanner:** single-column or symmetric `(±3, ±3)` probes hit the perpendicular `x === 0 || z === 0` quartz ribs at `(±3, 0)`/`(0, ±3)`. Confirm >=2 of 4 asymmetric knight-move offsets `[[3,2],[-2,3],[-3,-2],[2,-3]]` and return `null` (not `0`) for open columns so `y === 0` roofs still work.
+- **Pillow outline alpha trap:** `ImageDraw.rectangle(..., outline=(..., alpha))` overwrites destination alpha instead of compositing; pass opaque muted RGB when drawing hairlines over dark UI icons.
 
 **Style of the code**
 - Every feature fails alone: `try/catch` and `warnOnce(tag, e)`. One feature must never take down the rest.
