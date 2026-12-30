@@ -51,7 +51,8 @@ ok(lone.boxes.length === 1, "an animal without a row in the roster still gets an
 for (const wing of p.wings) ok(p.exhibits.filter((e) => e.wing === wing).every((e) => p.exhibits.every((o) => o.family !== e.family || o.hall !== e.hall || o.wing === wing)), wing + ": a family is never split between wings");
 const w = new World(); w.base = () => "minecraft:air"; w.id = "qol:zoo";
 for (const [x0, y0, z0, x1, y1, z1, t] of ops) w.fill(x0, y0, z0, x1, y1, z1, "minecraft:" + t.split(" ")[0]);
-const is = (x, y, z, t) => w.typeAt(x, y, z) === "minecraft:" + t;
+const LIGHT = "minecraft:light_block_15";                                       // a light block is walked, seen and swum through like air
+const is = (x, y, z, t) => { const at = w.typeAt(x, y, z); return at === "minecraft:" + t || (t === "air" && at === LIGHT); };
 const shut = [], blocked = [], unsigned = [];
 for (const b of p.boxes) {
   const x = Math.floor(b.spot.x), z = Math.floor(b.spot.z);
@@ -75,7 +76,7 @@ ok(!unsigned.length, "every exhibit has its sign and button " + unsigned);
 ok([...Array(9).keys()].every((i) => is(14, F - i, 3 + i, "air") && is(14, F - i - 1, 3 + i, "smooth_quartz")), "stairs lead down to the basement");
 // on foot from the spawn, one step up or down at a time, never onto a railing: every sign on both floors, and the gallery
 const free = (x, y, z) => ["air", "wall_sign", "stone_button"].some((t) => is(x, y, z, t));
-const floorUnder = (x, y, z) => { const t = w.typeAt(x, y - 1, z).replace("minecraft:", ""); return !["air", "water", "iron_bars", "iron_chain", "deepslate_tile_wall", "lantern"].includes(t); };
+const floorUnder = (x, y, z) => { const t = w.typeAt(x, y - 1, z).replace("minecraft:", ""); return !["air", "light_block_15", "water", "iron_bars", "iron_chain", "deepslate_tile_wall", "lantern"].includes(t); };
 const reached = new Set(), queue = [[0, F + 1, 0]];
 while (queue.length && reached.size < 400000) {
   const [x, y, z] = queue.pop(), k = key(x, y, z);
@@ -110,7 +111,7 @@ const walked = new Set(), line = [[0, F + 1, 0]];
 while (line.length && walked.size < 600000) {
   const [x, y, z] = line.pop(), k = key(x, y, z);
   const under = w.typeAt(x, y - 1, z).replace("minecraft:", "");
-  if (walked.has(k) || Math.abs(x) > 127 || Math.abs(z) > 127 || y < 20 || y > F + 6 || !hole(x, y, z) || !hole(x, y + 1, z) || ["air", "water"].includes(under) || under.endsWith("_fence")) continue;
+  if (walked.has(k) || Math.abs(x) > 127 || Math.abs(z) > 127 || y < 20 || y > F + 6 || !hole(x, y, z) || !hole(x, y + 1, z) || ["air", "light_block_15", "water"].includes(under) || under.endsWith("_fence")) continue;
   walked.add(k);
   for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const d of [-1, 0, 1]) line.push([x + a, y + d, z + c]);
 }
@@ -120,6 +121,32 @@ const loose = [];
 for (const e of p.exhibits.filter((x) => x.floor === 1)) for (let x = e.x0; x <= e.x1; x++) for (let z = e.z0; z <= e.z1; z++)
   if (["sand", "red_sand", "gravel"].some((t) => is(x, e.y, z, t)) && is(x, e.y - 1, z, "air")) loose.push(e.title);
 ok(!loose.length, "nothing loose hangs upstairs " + [...new Set(loose)]);
+// light by the game's own rule, one less for each block (two in water), so that nobody stands in the dark even at night
+{
+  const X0 = -210, Z0 = -210, W = 420, Y0 = F - 45, H = 85, at = (x, y, z) => ((y - Y0) * W + (z - Z0)) * W + (x - X0);
+  const inside = (x, y, z) => x >= X0 && x < X0 + W && z >= Z0 && z < Z0 + W && y >= Y0 && y < Y0 + H;
+  const drop = new Uint8Array(W * W * H).fill(1), level = new Uint8Array(W * W * H), lamps = new Set();
+  const LAMP = /^(sea_lantern|light_block_15|lantern|shroomlight)$/, CLEAR = /^(air|light_block_15|glass|iron_bars|iron_chain|barrier|wall_sign|stone_button|fence_gate|lantern|ladder|deadbush)$|stained_glass$|_fence$|_wall$|_stairs$|_slab$/;
+  for (const [x0, y0, z0, x1, y1, z1, t] of ops) {
+    const name = t.split(" ")[0], cost = name === "water" || /_leaves/.test(name) ? 2 : CLEAR.test(name) ? 1 : LAMP.test(name) ? 1 : 15, lamp = LAMP.test(name);
+    for (let y = Math.max(y0, Y0); y <= Math.min(y1, Y0 + H - 1); y++) for (let z = Math.max(z0, Z0); z <= Math.min(z1, Z0 + W - 1); z++) for (let x = Math.max(x0, X0); x <= Math.min(x1, X0 + W - 1); x++) {
+      const i = at(x, y, z); drop[i] = cost; if (lamp) lamps.add(i); else lamps.delete(i);
+    }
+  }
+  let front = [...lamps]; for (const i of front) level[i] = 15;
+  const STEP = [1, -1, W, -W, W * W, -W * W];
+  while (front.length) {
+    const next = [];
+    for (const i of front) for (const d of STEP) { const j = i + d; if (j < 0 || j >= level.length) continue; const v = level[i] - drop[j]; if (v > level[j]) { level[j] = v; next.push(j); } }
+    front = next;
+  }
+  const lit = (x, y, z) => (inside(x, y, z) ? level[at(x, y, z)] : 0), dark = [];
+  let least = 15;
+  for (const b of p.boxes) { const v = lit(Math.floor(b.spot.x), b.y, Math.floor(b.spot.z)); least = Math.min(least, v); if (v < 8) dark.push(`${b.name} ${v}`); }
+  for (const e of p.exhibits.filter((x) => !x.water)) { const v = lit(e.sign.x, e.sign.y, e.sign.z); if (v < 8) dark.push(`sign of ${e.title} ${v}`); }
+  for (let x = L.LAB.x0 + 3; x < L.LAB.x1 - 2; x += 2) for (let z = L.LAB.z0 + 3; z < L.LAB.z1 - 2; z += 2) { const v = lit(x, F + 1, z); if (v < 8) dark.push(`hall ${x},${z} ${v}`); }
+  ok(!dark.length, `nobody stands in the dark (least ${least} of 15), ${dark.length} dark: ${dark.slice(0, 6).join("; ")}`);
+}
 // only the animals near somebody exist
 const lazy = new World(); lazy.base = () => "minecraft:stone"; lazy.id = "qol:zoo";
 Z.tend(lazy, p, [{ x: 0.5, y: F + 1, z: 0.5 }]); system.__flush();
