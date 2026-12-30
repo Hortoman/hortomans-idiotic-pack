@@ -36,16 +36,25 @@ class Humbaba:
     def reach_of(s, n, fingers="knuckles"):
         """from the wrist to where the bent middle fingers touch the ground, in the axes of the hand at rest"""
         T = Pose(s.S); T.root("hand" + n, np.eye(3), (0, 0, 0)); curl(T, s.B.hands[n], *FINGERS[fingers]); return np.mean([(T.H[f[1]] + T.tail(f[1])) / 2 for f in s.B.hands[n].fingers[1:3]], 0)
+    def elbow(s, P, n, wrist):
+        """where the elbow goes if nobody says: out and high, whatever way the arm points, and never from one side to the other between two pictures"""
+        u = unit(V(*wrist) - P.seat(s.J[n][0])); k = -1 if n == "R" else 1; q = 1 - u * u; return V(k * .95 * q[0], .80 * q[1], .40 * q[2])
+    def three_(s, P, names, wrist, pole):
+        """the arm with an elbow too many, worked out and not searched for: the two upper bones share one bow that opens as he reaches, so it cannot jump"""
+        S = s.S; p = P.seat(names[0]); t = V(*wrist); A, B, C = (S[q]["L"] for q in names); v = t - p; L = float(np.linalg.norm(v)); u = v / max(L, 1e-9); top = (A + B + C) * .998; P.miss[names[-1]] = max(0.0, L - top); l = min(L, top); b = math.radians(58) * (1 - mj(l / top, .35, 1)); D = math.sqrt(A * A + B * B + 2 * A * B * math.cos(b)); l = min(max(l, abs(D - C) + .05), (D + C) * .9999)
+        e = unit(V(*pole) - u * (u @ V(*pole))); c = (D * D + l * l - C * C) / (2 * D * l); k2 = p + u * D * c + e * D * math.sqrt(max(0, 1 - c * c)); w = unit(k2 - p); f = unit(e - w * (w @ e)); x = (D * D + A * A - B * B) / (2 * D); k1 = p + w * x + f * math.sqrt(max(0, A * A - x * x)); Q = [p, k1, k2, p + u * l]
+        r = [S[names[0]]["head"]] + [S[q]["tail"] for q in names]; m = [unit(np.cross(r[i + 1] - r[i], r[i + 2] - r[i + 1])) for i in (0, 1)]; P._lay(names, Q, [m[0], m[0], m[1]], [np.cross(e, u)] * 3); return Q[-1]
     def arm(s, P, n, wrist, hand, fingers, bow=None):
         """hand: (along, back) of the hand in the world"""
-        names = s.J[n]; w = P.limb(names, wrist, bow if bow is not None else (-.5, .55, .75)) if n == "R" or s.phase == 4 else P.chain(names, wrist, bow if bow is not None else (.7, .3, .5), .35)
+        names = s.J[n]; bow = s.elbow(P, n, wrist) if bow is None else bow; w = P.limb(names, wrist, bow) if n == "R" or s.phase == 4 else s.three_(P, names, wrist, bow)
         a, b = unit(V(*hand[0])), V(*hand[1]); b = unit(b - a * (a @ b)); P.world("hand" + n, np.stack((np.cross(b, a), a, b), 1) @ s.hand0[n].T); curl(P, s.B.hands[n], *(FINGERS[fingers] if isinstance(fingers, str) else fingers)); return w
     def planted(s, P, n, ground, tilt, fingers="knuckles", bow=None, yaw=0):
         """on its knuckles: the middle of the bent fingers stays on `ground` while the hand rolls over it"""
         Q = ry(yaw) @ rx(-tilt); a, b = Q @ V(0, -1, 0), Q @ V(0, 0, -1); R = np.stack((np.cross(b, a), a, b), 1) @ s.hand0[n].T; k = s.knuckle[n] if isinstance(fingers, str) else s.knuckle[n]; s.arm(P, n, V(*ground) + (0, .95 * HS * .75, 0) - R @ k, (a, b), fingers, bow)
     def leg(s, P, n, foot, pitch=0.0, yaw=0.0, heel=0.0):
         """foot: where the ankle would be if the sole lay flat. pitch lifts the heel about the toes; heel leans the long foot"""
-        toe = V(0, -1.4, -5.0); Q = ry(yaw); F = Q @ rx(-pitch); ankle = V(*foot) + Q @ toe - F @ toe; hock = ankle + Q @ rx(-pitch * .55 + heel) @ s.meta0[n]; e = P.limb(("thigh" + n, "shin" + n), hock, P.R["hips"] @ s.pole[n] * .5 + s.pole[n] * .5); P.aim("meta" + n, ankle - e, F @ V(0, 0, -1)); P.world("foot" + n, F)
+        toe = V(0, -1.4, -5.0); Q = ry(yaw); F = Q @ rx(-pitch); ankle = V(*foot) + Q @ toe - F @ toe; hock = ankle + Q @ rx(-pitch * .55 + heel) @ s.meta0[n]; u = unit(hock - P.seat("thigh" + n)); X = V(1, 0, 0); o = s.pole[n]; k = o[0] / math.hypot(o[1], o[2]); fore_ = unit(np.cross(X, u))          # the knee: before the line from hip to hock whichever way that line points, and as far out as at rest
+        e = P.limb(("thigh" + n, "shin" + n), hock, fore_ + X * k); d = ankle - e; P.aim("meta" + n, d, np.cross(Q @ X, d)); P.world("foot" + n, F)
         if hasattr(s.B, "tips"): b = "heel" + n; P.turn(b); P.aim(b, P.at("meta" + n, s.B.tips[n]) - P.seat(b), P.R["shin" + n] @ s.S[b]["F"][:, 2])          # the tendon follows the heel bone
     def finish(s, poses, loop=True):
         """what hangs: first the halves of the jaw, thrown about by the head, each at its own pace; then every rope"""
@@ -95,34 +104,59 @@ def three(M, n=N3, held=None):
         c = P.at("chest", wrong((5.5, 38, -7.5))); jig = V(.5 * math.sin(4 * math.pi * u), .8 * math.sin(4 * math.pi * u + 1), 0); C = P.R["chest"]; w = c + C @ V(5.5, -3.0, -8.5) + jig; M.arm(P, "L", w, (C @ V(-.80, .34, .16), C @ V(-.2, -.25, -1)), ripple(mixh("claw", "limp", .35), 2 * u, 15), (.8, -.2, .3))              # the free hand, held to the breast, never still
         M.eyes(P, (-6, 26, -90), .3 - .6 * vault); poses.append(P)
     return M.finish(poses), g, STRIDE3
-# ---- the walk he uses: four, then three, then four again, as apes do
-SPEED, LOOP = 20.0, 7.3
+# ---- curves without a jerk: what makes him uncanny is that nothing in him ever starts or stops
+def mj(t, a=0.0, b=1.0): """minimum jerk: leaves and arrives with no speed and no push"""; t = min(1.0, max(0.0, (t - a) / (b - a))); return t * t * t * (10 - 15 * t + 6 * t * t)
+def flow(keys, n, soft=2.6, sharp=(), loop=False, late=0.0):
+    """(frame, value) -> n values whose speed and push never jump: the keys are joined, then melted over `soft` pictures. sharp: (frame, how far round it, melt) where a blow may be sudden. late: the same curve so many pictures later"""
+    k = sorted(keys, key=lambda q: q[0]); f = np.array([a for a, _ in k], float); v = np.array([np.atleast_1d(np.array(b, float)) for _, b in k])
+    if loop: f = np.concatenate((f - n, f, f + n)); v = np.concatenate((v, v, v))
+    c = PchipInterpolator(f, v) if len(f) > 1 else (lambda x: np.repeat(v, len(x), 0)); g = np.linspace(-3, 3, 25); w = np.exp(-g * g / 2); w /= w.sum(); out = []
+    for i in range(n):
+        x = i - late; m = soft
+        for at, half, melt in sharp: m = min(m, melt + (soft - melt) * mj(abs(x - at), half * .5, half * 1.5))
+        out.append(w @ c(np.clip(x + g * m, f[0], f[-1])))
+    return np.array(out)
+def turned(a, b, t):
+    """from one (along, back) of a hand to another: a true turn, so it never collapses half way"""
+    f = lambda h_: (lambda x, y: np.stack((np.cross(x, unit(y - x * (x @ y))), x, unit(y - x * (x @ y))), 1))(unit(V(*h_[0])), V(*h_[1])); R = between(f(a), f(b), t); return R[:, 1], R[:, 2]
+class Glide(Steps):
+    """Steps whose swings are carried over the ground, not over the body: a foot leaves and lands without any jump in its speed"""
+    def foot(s, name, t):
+        F = s.limbs[name]; t %= s.loop; F = [(a + k * s.loop, b + k * s.loop, p, h) for k in (-1, 0, 1) for a, b, p, h in F]; i = max(j for j, f in enumerate(F) if f[0] <= t + 1e-9); a, b, p, _ = F[i]
+        if t < b: return p + V(0, 0, s.speed * (t - a)), True, (t - a) / (b - a), 0.0
+        a1, _, p1, h = F[i + 1]; w = (t - b) / (a1 - b); e = mj(w); return (p + V(0, 0, s.speed * (t - a))) * (1 - e) + (p1 - V(0, 0, s.speed * (a1 - t))) * e + V(0, h * math.sin(math.pi * w ** .85) ** 2 * (1.0 + .12 * math.sin(math.pi * w)), 0), False, w, a1 - b
+# ---- the walk he uses: four, then three, then four again, as apes do; the trunk high and far back, hands and feet far from it, like a harvestman
+SPEED, LOOP = 27.0, 7.3
 def steps():
-    R, L, fR, fL = (-14.5, 0), (13.5, 0), (-8, 1.9), (7.5, 1.9); at = lambda k, z: (k[0], k[1], z)
-    return Steps(SPEED, LOOP,
-        footL=[(0, .96, at(fL, 5), 5), (1.70, 2.64, at(fL, 5), 5.5), (3.08, 3.56, at(fL, 9), 4), (4.02, 4.56, at(fL, 6), 10), (5.30, 5.86, at(fL, 5), 12), (6.56, 7.04, at(fL, 7), 10)],
-        footR=[(.86, 1.70, at(fR, 8), 5), (2.56, 3.42, at(fR, 8), 4), (4.16, 4.62, at(fR, 10), 9), (5.46, 5.90, at(fR, 9.5), 10), (6.76, 7.42, at(fR, 9), 8)],
-        handR=[(.34, 1.42, at(R, -31), 9), (2.04, 3.06, at(R, -31), 9), (3.46, 4.16, at(R, -30), 12), (4.74, 5.42, at(R, -32), 15), (6.02, 6.72, at(R, -31), 13)],
-        handL=[(1.34, 1.94, at(L, -24), 9), (3.02, 3.46, at(L, -23), 8), (6.98, 7.20, at(L, -18), 9)])          # on three from 3.5 to 7: the left hand stays up. It touches once, too early, before it dares
+    R, L, fR, fL = (-17, 0), (16, 0), (-10, 1.9), (7, 1.9); at = lambda k, z: (k[0], k[1], z)
+    return Glide(SPEED, LOOP,
+        footL=[(0, .96, at(fL, -1), 6), (1.70, 2.64, at(fL, -1), 7), (3.08, 3.56, at(fL, 5), 5), (4.02, 4.56, at(fL, 2), 9), (5.30, 5.86, at(fL, 1), 11), (6.56, 7.04, at(fL, 3), 9)],
+        footR=[(.86, 1.70, at(fR, 2), 9), (2.56, 3.42, at(fR, 2), 7), (4.16, 4.62, at(fR, 6), 9), (5.46, 5.90, at(fR, 5.5), 10), (6.76, 7.42, at(fR, 4), 8)],
+        handR=[(.34, 1.42, at(R, -37), 17), (2.04, 3.06, at(R, -37), 17), (3.46, 4.16, at(R, -36), 20), (4.74, 5.42, at(R, -37), 24), (6.02, 6.72, at(R, -36), 21)],
+        handL=[(1.34, 1.94, at(L, -42), 16), (3.02, 3.46, at(L, -40), 14), (6.98, 7.20, at(L, -34), 15)])          # on three from 3.5 to 7: the left hand stays up. It touches once, too early, before it dares
 def walk(M, fps=20):
-    g, n = steps(), round(LOOP * fps); T = np.arange(n) / fps; W = {k: smoothed([g.load(k, t) for t in T], 1.6) for k in g.limbs}; ev = lambda c, w: bump((T - c + LOOP / 2) % LOOP - LOOP / 2, 0, w); three_ = np.clip((T - 3.5) / .35, 0, 1) * np.clip((7.0 - T) / .3, 0, 1); three_ = smoothed(three_, 2); F, B = W["handR"] + W["handL"], W["footR"] + W["footL"]
-    slip = ev(1.62, .17); vault = ev(3.92, .20) + 1.15 * ev(5.14, .22) + ev(6.46, .20); drop = ev(4.42, .15) + ev(5.72, .16) + ev(7.02, .15); b = {"x": -3.4 * W["handR"] + 2.6 * W["handL"] + 1.6 * (W["footL"] - W["footR"]), "y": -5.0 + 1.6 * W["handR"] - 2.0 * W["handL"] - 4.0 * slip + 6.5 * vault - 1.6 * drop, "z": 7 + 3.2 * vault - 2.0 * drop, "nod": -30 + 2.5 * W["handR"] - 4 * W["handL"] - 4.5 * slip - 11 * vault + 9 * drop, "yaw": 7 * np.sin(2 * np.pi * (T / 1.7 + .08)) * (1 - three_) - 11 * three_ * np.cos(2 * np.pi * (T - 3.5) / 1.27), "roll": 5 * (W["footR"] - W["footL"]) * (1 - .5 * three_) + 4 * vault, "tw": 9 * (W["handR"] - .5) * (1 - three_) - 9 * W["handL"] - 9 * slip}
-    b = {k: smoothed(v, 1.8) for k, v in b.items()}; late = {k: np.roll(v, 3) for k, v in b.items()}
-    look = through([(0, (0, 0)), (17, (0, 0)), (21, (-20, 9)), (39, (-18, 8)), (43, (6, -5)), (60, (5, -4)), (74, (4, 0)), (78, (22, -10)), (96, (20, -10)), (100, (-4, 3)), (126, (-3, 2)), (131, (0, 0)), (n, (0, 0))], n + 1)      # he looks somewhere, holds it, looks elsewhere
+    g, n = steps(), round(LOOP * fps); T = np.arange(n) / fps; W = {k: smoothed([g.load(k, t) for t in T], 2.2) for k in g.limbs}; ev = lambda c, w: bump((T - c + LOOP / 2) % LOOP - LOOP / 2, 0, w); three_ = np.clip((T - 3.5) / .35, 0, 1) * np.clip((7.0 - T) / .3, 0, 1); three_ = smoothed(three_, 2.5)
+    slip = ev(1.62, .18); vault = ev(3.92, .22) + 1.15 * ev(5.14, .24) + ev(6.46, .22); drop = ev(4.42, .17) + ev(5.72, .18) + ev(7.02, .17); b = {"x": -4.0 * W["handR"] + 3.0 * W["handL"] + 2.0 * (W["footL"] - W["footR"]), "y": 10.0 + 1.6 * W["handR"] - 1.4 * W["handL"] - 3.4 * slip + 4.6 * vault - 1.4 * drop, "z": 7 + 3.2 * vault - 2.0 * drop, "nod": -35 + 2.0 * W["handR"] - 3 * W["handL"] - 4.0 * slip - 9 * vault + 8 * drop, "yaw": 9 * np.sin(2 * np.pi * (T / 1.7 + .08)) * (1 - three_) - 13 * three_ * np.cos(2 * np.pi * (T - 3.5) / 1.27), "roll": 6 * (W["footR"] - W["footL"]) * (1 - .5 * three_) + 4 * vault, "tw": 11 * (W["handR"] - .5) * (1 - three_) - 9 * W["handL"] - 8 * slip}
+    b = {k: smoothed(v, 2.6) for k, v in b.items()}; late = {k: np.roll(v, 3) for k, v in b.items()}
+    look = flow([(0, (0, 0)), (17, (0, 0)), (21, (-20, 9)), (39, (-18, 8)), (43, (6, -5)), (60, (5, -4)), (74, (4, 0)), (78, (22, -10)), (96, (20, -10)), (100, (-4, 3)), (126, (-3, 2)), (131, (0, 0))], n, 1.6, loop=True)      # he looks somewhere, holds it, looks elsewhere
     tic = ev(2.42, .045) - .8 * ev(2.53, .04) + .7 * ev(4.93, .04); poses = []
+    fwd = {q: smoothed([mj(-g.foot("hand" + q, t)[0][2], -6, 36) * (1 - (three_[i] if q == "L" else 0)) for i, t in enumerate(T)], 2.2) for q in "RL"}          # the shoulder goes after its hand
+    def trunk(i, dx=0.0, dy=0.0):
+        t = T[i]; q = {k: float(v[i]) for k, v in b.items()}; l = {k: float(v[i]) for k, v in late.items()}; th, sl, va = float(three_[i]), float(slip[i]), float(vault[i]); ly, lr = look[i]
+        return M.body((q["x"] + dx, q["y"] + dy, q["z"]), (q["nod"], q["yaw"], q["roll"]), (-4 - 3 * sl + 5 * va, -q["yaw"] * .4, -q["roll"] * .4), (-9 + 4 * va, -q["tw"] * .7 - q["yaw"] * .3 * th, -q["roll"] * .4 - q["tw"] * .35), (4 + 8 * sl, l["yaw"] * .15 + ly + 22 * tic[i], -4 + lr - l["tw"] * .15 + 26 * tic[i]), 5 + 3 * math.sin(2 * math.pi * t / 1.46) + 20 * sl + 11 * va + 8 * abs(tic[i]), ((0, -34 * fwd["R"][i], 4 * W["handR"][i] - 4 + 5 * va), (0, 26 * fwd["L"][i], 6 - 10 * sl - 8 * th)))
+    hd = np.array([P.at("head", M.S["head"]["head"]) for P in (trunk(i) for i in range(n))]); level = (smoothed(hd, 14) - hd) * .62                  # the head floats on: what is under it gives way instead
     for i, t in enumerate(T):
-        q = {k: float(v[i]) for k, v in b.items()}; l = {k: float(v[i]) for k, v in late.items()}; th, sl, va = float(three_[i]), float(slip[i]), float(vault[i]); ly, lr = look[i]
-        P = M.body((q["x"], q["y"], q["z"]), (q["nod"], q["yaw"], q["roll"]), (-4 - 3 * sl + 5 * va, -q["yaw"] * .4, -q["roll"] * .4), (-3 + 4 * va, -q["tw"] * .7 - q["yaw"] * .3 * th, -q["roll"] * .4 - q["tw"] * .35), (8 + (l["y"] + 5.0) * 1.2 + 12 * sl, l["yaw"] * .35 + ly + 22 * tic[i], -4 + lr - l["tw"] * .4 + 26 * tic[i]), 5 + 3 * math.sin(2 * math.pi * t / 1.46) + 20 * sl + 11 * va + 8 * abs(tic[i]), ((0, 0, 8 * W["handR"][i] - 4 + 5 * va), (0, 8 * th, 6 - 10 * sl - 8 * th)))
+        P = trunk(i, level[i][0], level[i][1]); th, sl, va = float(three_[i]), float(slip[i]), float(vault[i]); ly, lr = look[i]
         for n_ in "RL":
-            p, down, x, d = g.foot("foot" + n_, t); drag = .55 if n_ == "R" else 0; yw = 12 if n_ == "R" else -13
-            if down: M.leg(P, n_, p, 34 * ease(x, .6, 1), yw, 8 - 15 * x)
-            else: M.leg(P, n_, p, 34 * (1 - ease(x, 0, .5)) + 17 * math.sin(math.pi * x) * (1 - drag) + 18 * drag * (1 - ease(x, .5, .95)), yw, -7 + 15 * x)
-        p, down, x, _ = g.foot("handR", t); k = 0 if down else ease(x, 0, .4) * (1 - ease(x, .62, .95)); M.planted(P, "R", p, -22 + 48 * x if down else 26 - 48 * ease(x, .35, 1) + 36 * k, mixh("knuckles", mixh("rest", "claw", th), k), yaw=7)
+            p, down, x, d = g.foot("foot" + n_, t); drag = .35 if n_ == "R" else 0; yw = 14 if n_ == "R" else -15; peel = lambda x: 40 * mj(x, .52, 1)
+            if down: M.leg(P, n_, p, peel(x), yw, -14 - 8 * x)
+            else: M.leg(P, n_, p, 40 * (1 - mj(x, 0, .9)) + 8 * math.sin(math.pi * x) ** 2 * (1 - drag), yw, -22 + 8 * mj(x))
+        p, down, x, _ = g.foot("handR", t); k = 0 if down else math.sin(math.pi * x ** .8) ** 2; M.planted(P, "R", p, -22 + 48 * x if down else 26 - 48 * mj(x, .05, 1) + 40 * k, mixh("knuckles", mixh("rest", "claw", th), k), yaw=7)
         p, down, x, d = g.foot("handL", t)                                              # the left one: on the ground, on its way, or held up and busy
-        k = 0 if down else ease(x, 0, .4) * (1 - ease(x, .62, .95)); up = 0.0 if down or d < 2 else ease(x * d, .05, .45) * (1 - ease(x * d, d - .42, d - .02)); Q = ry(-26 + 18 * k) @ rx(-(-20 + 44 * x if down else 24 - 44 * ease(x, .35, 1) + 40 * k)); al, bk = Q @ V(0, -1, 0), Q @ V(0, 0, -1); R = np.stack((np.cross(bk, al), al, bk), 1) @ M.hand0["L"].T; w = p + (0, .95 * HS * .75, 0) - R @ M.knuckle["L"]
+        k = 0 if down else math.sin(math.pi * x ** .8) ** 2; up = 0.0 if down or d < 2 else mj(x * d, .05, .60) * (1 - mj(x * d, d - .62, d - .04)); Q = ry(-20 + 18 * k) @ rx(-(-20 + 44 * x if down else 24 - 44 * mj(x, .05, 1) + 40 * k)); al, bk = Q @ V(0, -1, 0), Q @ V(0, 0, -1); R = np.stack((np.cross(bk, al), al, bk), 1) @ M.hand0["L"].T; w = p + (0, .95 * HS * .75, 0) - R @ M.knuckle["L"]
         if up > 0:
-            C = P.R["chest"]; reach = ev(5.45, .22)[i]; j = V(.6 * math.sin(9 * t), .9 * math.sin(7 * t + 1), .5 * math.sin(11 * t)); hold = P.at("chest", wrong((5.5, 38, -7.5))) + C @ V(6.0 + 2 * reach, -3.0 + 7 * reach, -8.5 - 7 * reach) + j; al2, bk2 = C @ V(-.80 + .5 * reach, .34 + .5 * reach, .16 - .9 * reach), C @ V(-.2, -.25 + .9 * reach, -1 + .6 * reach); w = w * (1 - up) + hold * up; al, bk = unit(al * (1 - up) + unit(al2) * up), unit(bk * (1 - up) + unit(bk2) * up)
-        f = mixh(mixh("knuckles", "limp", k), ripple(mixh("claw", "splay", float(ev(5.45, .22)[i])), t * 1.55, 16), up); M.arm(P, "L", w, (al, bk), f, unit(V(.7, .3, .5) * (1 - up) + V(.8, -.2, .3) * up)); M.eyes(P, (ly * -1.2, 23, -90), .25 - .9 * sl - .5 * va); poses.append(P)
+            C = P.R["chest"]; reach = ev(5.45, .24)[i]; j = V(.6 * math.sin(9 * t), .9 * math.sin(7 * t + 1), .5 * math.sin(11 * t)); hold = P.at("chest", wrong((5.5, 38, -7.5))) + C @ V(9.0 + 4 * reach, -5.0 + 9 * reach, -13 - 14 * reach) + j; al2, bk2 = (C @ x for x in turned(((-.80, .34, .16), (-.2, -.25, -1)), ((-.25, .30, -.92), (.15, .92, .25)), reach)); w = w * (1 - up) + hold * up; al, bk = turned((al, bk), (al2, bk2), up)
+        f = mixh(mixh("knuckles", "limp", k), ripple(mixh("claw", "splay", float(ev(5.45, .24)[i])), t * 1.55, 16), up); M.arm(P, "L", w, (al, bk), f); M.eyes(P, (ly * -1.2, 23, -90), .25 - .9 * sl - .5 * va); poses.append(P)
     return M.finish(poses), g
 def report_steps(M, F, g, fps=20):
     mid = lambda n: (lambda P: np.mean([(P.H[f[1]] + P.tail(f[1])) / 2 for f in M.B.hands[n].fingers[1:3]], 0)); toe = lambda n: (lambda P: P.at("foot" + n, M.S["foot" + n]["head"] + (0, -1.4, -5.0))); w = 0
@@ -138,7 +172,8 @@ def man():
     for x in (-1.3, 1.3): S.add("legA" if x < 0 else "legB", "man", (x, 7.6, 0), (x, 0, 0)); B.loft("legA" if x < 0 else "legB", [(x, 0, 0), (x, 7.7, 0)], 2.5 * 1.41, tr, 2.5 * 1.41, 4, (0, 0, -1)); S.add("armA" if x < 0 else "armB", "man", (x * 2.95, 14.6, 0), (x * 2.95, 7.6, 0)); B.loft("armA" if x < 0 else "armB", [(x * 2.95, 15.2, 0), (x * 2.95, 11.4, 0)], 2.4 * 1.41, sh, 2.4 * 1.41, 4, (0, 0, -1), (.01, 0)); B.loft("armA" if x < 0 else "armB", [(x * 2.95, 11.4, 0), (x * 2.95, 7.7, 0)], 2.4 * 1.41, sk, 2.4 * 1.41, 4, (0, 0, -1))
     B.loft("man", [(0, 7.7, 0), (0, 15.3, 0)], 5.1 * 1.41, sh, 2.5 * 1.41, 4, (0, 0, -1), (0, .01)); S.add("skull", "man", (0, 15.3, 0), (0, 20.4, 0)); B.loft("skull", [(0, 15.3, 0), (0, 18.8, 0)], 5.1 * 1.41, sk, 5.1 * 1.41, 4, (0, 0, -1)); B.loft("skull", [(0, 18.8, 0), (0, 20.4, 0), (0, 20.45, 0)], [7.26, 7.26, .1], hair_, None, 4, (0, 0, -1))
     for x in (-1.2, 1.2): B.sheet("skull", [(x - .5, 17.2, -2.62), (x + .5, 17.2, -2.62), (x + .5, 18.1, -2.62), (x - .5, 18.1, -2.62)], mat(lambda q: np.where((q.th * 1 > 0)[..., None], np.array((34, 30, 70.)), np.array((240, 240, 240.))), 4, True), up=(0, 0, -1))
-    B.paint(); return S, B
+    B.paint(); G = Body(); red = mat(lambda q: shade(hexs("2a0305", "7a1012", "b8322a"), .45 + 1.1 * (smooth(q.P, .6, 5) - .5)), 4); bone = mat(lambda q: shade(hexs("5a1512", "c9b48c", "efe2c0"), .55 + 1.2 * (smooth(q.P, .5, 6) - .5)), 4); sq = lambda y, w: [(-w, y, -w), (w, y, -w), (w, y, w), (-w, y, w)]          # inside the neck, hidden until the head comes off: Pose.root("skull", R, H) puts it anywhere
+    G.sheet("man", sq(15.34, 1.7), red, up=(0, 1, 0)); G.sheet("skull", sq(15.26, 2.4), red, up=(0, -1, 0)); G.loft("skull", [(0, 15.2, .3), (.2, 13.4, .5), (-.1, 11.6, .2), (.2, 10.2, .5)], [1.5, 1.1, 1.2, .5], bone, None, 4, (0, 0, -1)); G.loft("man", [(0, 15.0, 0), (.1, 16.0, .1)], [1.7, 1.0], red, None, 5, (0, 0, -1)); G.paint(); B.quads += G.quads; return S, B
 def seize(M, Mn, n=96):
     """he sees him, the right hand opens over him, comes down, closes, lifts him to the face, and squeezes"""
     Sm, Bm = Mn; stand = V(-9, 0, -38); poses, men = [], []; rest = M.S["handR"]["head"]; K = lambda *k: through([(a * (n - 1), v) for a, v in k], n)

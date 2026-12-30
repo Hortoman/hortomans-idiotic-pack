@@ -19,3 +19,7 @@
 | Film | `living/engine.py`, `living/fight.py`, `living/ends.py` | camera, light, falling apart, final death, the whole film |
 
 Order of play for the film: skeleton on the post, bolts light four campfires, one eye opens, bolt, phase 1 tears free, idle, attacks at range, burst to phase 2, uneven run, falls apart into whole bones, shadow gathers them into phase 3, falls apart again, shadow rises as phase 4, attack, death.
+
+## State
+
+- [2026-12-30] Phase 0 (skeleton, post, eye) done. `HALF DONE:` lighter bodies (`living/bake.py`, `tools/ik/bake.py`), attacks (`attacks.py`, `moves.py`) and film (`engine.py`, `ends.py`, `fight.py`) were cut off by the usage limit and saved as they stood. To go on: finish those three, join them in `fight.py`, look at the film, then a second round of improvements.
