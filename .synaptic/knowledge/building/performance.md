@@ -30,4 +30,6 @@ tags: [building, performance, bedrock]
 
 **A new question** (another animal, another module) is a line in `stepsOf` of `zoo_lab.js` and a name in `LABELS`, there and in `make_zoo_lab.py`. A thing that is switched off for its row, like the map, is switched in memory and never saved.
 
+What an animal may cost before it is drawn: [bodies](mob-bodies.md).
+
 Related: [module map](module-map.md) · [testing](testing.md) · [Bedrock traps](bedrock-traps.md)

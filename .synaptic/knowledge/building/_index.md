@@ -33,4 +33,5 @@ tags: [building]
 - [testing](testing.md): what can be checked from here and what cannot
 - [measuring performance](performance.md): what the pack costs, who can see it, and how to count real frames
 - [helpers write](helpers.md): sending subagents: who writes down what they learn, and the line for their brief
+- [video feedback playbook](video-feedback-playbook.md): audio-first, <0.1%-frame pipeline for narrated phone playtest recordings & in-video QR diagnostics
 - [brain troubles](brain-troubles.md): when the brain failed, and the fix

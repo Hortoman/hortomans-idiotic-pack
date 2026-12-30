@@ -33,6 +33,7 @@ export function registerDiagHud(lineFn, forgetFn) {
 //     compass: §c§[0-9a-f]  (16-frame animated pixel-art pocket compass beside minimap)
 //     shape:   §e§[0-2]     (0=circ, 1=hex, 2=sq backdrop & N/S hug)
 //     bezel:   §b§[0-8]     (shape*3 + frameStyle; omitted on Borderless style 3; Huge uses 0..2)
+//     plate:   §h§[1-8]     (line count of the bottom-right readout, sizes its backdrop)
 //     hudBtn:  §d§1         (floating top-bar quick-wheel button; Slot 9 must hold the Pack Menu or be empty)
 const JADE_MARK = "\u00a7q\u00a7j\u00a7r"; // zero-width; hud_screen.json moves lines that start with it to the top-center pill
 const JADE_CLEAR = "\u00a7q\u00a7r"; // non-empty zero-width clear so Android spawns/replaces the factory cleanly
@@ -92,6 +93,7 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
   const sh = shapeLast.get(id) ?? -1;
   const bz = bezelLast.get(id) ?? -1;
   const hb = hudBtnLast.get(id) === true;
+  const plate = bar.startsWith("qolbarTR") ? Math.min(8, bar.split("\n").length) : 0;
   const subtitle =
     `${bar}` +
     `${bn >= 0 ? `\u00a7r\u00a7${"fghijmnpqstw"[eventBannerKind(id)] ?? "f"}\u00a7${"abcde"[bn]}` : ""}` +
@@ -102,6 +104,7 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
     `${cp >= 0 ? `\u00a7r\u00a7c\u00a7${ARROW_CODES[cp]}` : ""}` +
     `${sh >= 0 ? `\u00a7r\u00a7e\u00a7${sh}` : ""}` +
     `${bz >= 0 ? `\u00a7r\u00a7b\u00a7${bz}` : ""}` +
+    `${plate ? `\u00a7r\u00a7h\u00a7${plate}` : ""}` +
     `${hb ? "\u00a7r\u00a7d\u00a71" : ""}`;
   const prev = lastTitle.get(id);
   // Compare the wire payload, not just the grid: all animation tokens live

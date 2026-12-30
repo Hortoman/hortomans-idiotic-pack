@@ -8,7 +8,7 @@ tags: [building, mobs, looks, performance]
 
 # Bodies and what they cost
 
-From the seven megafauna and two dinosaurs. **Not seen in the game, and no frame rate measured yet.** Ready pieces (`loft`, `haunch`, `claw`, `toe`): [pieces](../../../tools/remodel/pieces/README.md).
+From the seven megafauna and two dinosaurs. **Not seen in the game, and no frame rate measured yet**: the hall in the zoo is there for that ([measuring](performance.md)). Ready pieces (`loft`, `haunch`, `claw`, `toe`): [pieces](../../../tools/remodel/pieces/README.md).
 
 ## Shape
 
