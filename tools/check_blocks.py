@@ -19,4 +19,6 @@ if __name__ == "__main__":
     from zoo_common import dump
     import babel_tower as T
     bad = {t: text(t) for t in {o[6] for o in dump()["ops"]} if text(t)}; bad.update({"babel " + k: w for k, b in T.BL.items() if (w := wrong(b["name"], {s: v.v for s, v in b["states"].items()}))})
+    src = "".join(open(os.path.join(HERE, "..", "QoL_BP", "scripts", f + ".js")).read() for f in ("marsgeo", "mars_deep", "mars_tubes", "mars_flora"))      # the land of Mars: every quoted word that is put down
+    bad.update({"mars " + t: w for t in set(re.findall(r'"([a-z_]+)"', "".join(l for l in src.split("\n") if re.search(r"put\(|set\(|leaf|const n = q|SEDIMENT|LAVA|surf:", l)))) | set(re.findall(r"'(azalea[^']+)'", src)) if len(t) > 2 and t != "persistent_bit" and (w := text(t))})
     print("\n".join(f"{k}: {v}" for k, v in sorted(bad.items())) or "every block and state is known to " + D["version"]); sys.exit(bool(bad))

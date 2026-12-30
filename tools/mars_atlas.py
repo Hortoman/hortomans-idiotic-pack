@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); BP = os.path.join(HERE, "..", "QoL_BP")
 F = lambda n, b=True: ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf" % ("-Bold" if b else ""), n)
-SIM = '''const fs = await import("node:fs"), G = await import("./scripts/marsgeo.js"), T = await import("./scripts/mars_towns.js"), U = await import("./scripts/mars_tubes.js");
+SIM = '''const fs = await import("node:fs"), G = await import("./scripts/marsgeo.js"), T = await import("./scripts/mars_towns.js");
 const src = fs.readFileSync("./scripts/mars_caves.js", "utf8").replace("function spheres", "export function spheres"), V = await import("data:text/javascript," + encodeURIComponent(src));
 const out = process.env.ATLAS, surf = ["?"], num = (t) => { let i = surf.indexOf(t); return i < 0 ? surf.push(t) - 1 : i; };
 const h = (x, z) => G.heightIn(((x % G.W) + G.W) % G.W, Math.max(0.5, Math.min(G.HZ - 0.5, z)));
@@ -23,7 +23,8 @@ const L = { x: Math.floor(G.LANDING.mx), z: Math.floor(G.LANDING.mz) };
 sheet("all", 0, 0, 2048, 1024, 4); sheet("near", L.x - 512, L.z - 230, 1024, 800, 1);
 const hh = (x, z) => G.heightIn((x + G.W) % G.W, Math.max(0.5, Math.min(G.HZ - 0.5, z))), tubes = [], caves = [], doors = [];
 const kept = (x, z) => Math.hypot(x - L.x, z - L.z - 95) < 160 || (Math.abs(x - L.x) < 136 && z - L.z > 200 && z - L.z < 536);
-for (let cx = 0; cx < 32; cx++) for (let cz = 0; cz < 16; cz++) { const t = U.tubeOf(cx, cz, 32, hh); if (t) tubes.push({ y: t.floor, p: t.pts.filter((_, i) => i % 3 === 0).map((p) => [Math.round(cx * 256 + p[0]), Math.round(cz * 256 + p[1])]) }); }
+for (let cx = 0; cx < 32; cx++) for (let cz = 0; cz < 16; cz++) { const t = G.tubeAt(cx, cz); if (t) tubes.push({ p: t.pts.filter((_, i) => i % 3 === 0).map((p) => [Math.round(cx * 256 + p[0]), Math.round(cz * 256 + p[2])]) }); }
+const D = new Uint8Array(2048 * 1024); for (let j = 0; j < 1024; j++) for (let i = 0; i < 2048; i++) { const c = G.deep.at(i * 4 + 2, j * 4 + 2); D[j * 2048 + i] = c ? (c.open ? 4 : c.lake ? 3 : c.red ? 2 : 1) : 0; } fs.writeFileSync(out + "/deep.d", D);
 for (let cx = 0; cx < 128; cx++) for (let cz = 0; cz < 64; cz++) for (const [x, y, z, r, opens] of V.spheres(cx, cz, 128, hh)) {
   const X = cx * 64 + x, Z = cz * 64 + z; if (Z < 0 || Z >= G.HZ || kept(X, Z)) continue; const top = hh(X, Z); if (y - r > top) continue;
   caves.push(Math.round(X), Math.round(Z), Math.round(y), Math.round(r * 2)); if (opens && y + r >= top - 1) doors.push([Math.round(X), Math.round(Z)]); }
@@ -73,15 +74,17 @@ def main(out):
     # below the ground
     base = np.array(Image.fromarray(paint(H, S, R, i["surf"], 4, 2.2)).convert("L"), float); img = np.stack([base * .22 + 16, base * .19 + 13, base * .2 + 18], -1); deep = np.zeros((1024, 2048)); tall = np.zeros((1024, 2048)); a, b = np.clip(caves[:, 0] // 4, 0, 2047), np.clip(caves[:, 1] // 4, 0, 1023)
     top = H[b, a]; t = np.clip((top - caves[:, 2]) / 90, 0, 1); img[b, a] = np.stack([255 - 175 * t, 190 - 100 * t, 90 + 130 * t], -1)
-    img = Image.fromarray(img.astype(np.uint8)); g = ImageDraw.Draw(img)
-    for t in i["tubes"]: g.line([q(*p) for p in t["p"]], fill=(10, 30, 16), width=9); g.line([q(*p) for p in t["p"]], fill=(110, 255, 150), width=5)
+    dd = np.fromfile(d + "/deep.d", np.uint8).reshape(1024, 2048); lum = (.62 + base / 420)[..., None]
+    for k, c in ((1, (58, 128, 52)), (2, (142, 26, 36)), (3, (44, 104, 170)), (4, (255, 176, 96))): img[dd == k] = (np.array(c) * lum)[dd == k]
+    img = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)); g = ImageDraw.Draw(img)
+    for t in i["tubes"]: g.line([q(*p) for p in t["p"]], fill=(12, 10, 14), width=9); g.line([q(*p) for p in t["p"]], fill=(236, 232, 240), width=4); mark(g, *q(*t["p"][0]), (255, 214, 60), "o", 6)
     seen = []
     for x, z in i["doors"]:
         if all(abs(x - u) + abs(z - v) > 60 for u, v in seen): seen.append((x, z))
     for x, z in seen: mark(g, *q(x, z), (255, 255, 255), "x", 5)
     g.rectangle((*q(lx - 124, lz + 212), *q(lx + 120, lz + 526)), fill=(170, 20, 16), outline=(255, 210, 60), width=2); word(g, lx / 4 + 40, lz / 4 + 92, "HELL", 25, (255, 110, 80), "lm")
-    leg = [((110, 255, 150), "-", f"{len(i['tubes'])} lava tubes, with moss and water"), ((255, 190, 90), "s", "cave near the surface"), ((80, 90, 220), "s", "deep cave"), ((255, 255, 255), "x", f"{len(seen)} cave mouths in open ground"), ((170, 20, 16), "s", "hell")]
-    frame(img, "MARS, BELOW THE GROUND", "Every cave and lava tube in the code of the pack. Many more caves come out in the walls of cliffs.", leg, i, 0, 0, .25, 1024, 2).save(out + "/mars_under.png")
+    leg = [((58, 128, 52), "s", "green underworld"), ((44, 104, 170), "s", "its lakes"), ((142, 26, 36), "s", "red forest below"), ((255, 176, 96), "s", "hollow: open to the sky"), ((236, 232, 240), "-", f"{len(i['tubes'])} dead lava tubes"), ((255, 214, 60), "o", "way into a tube"), ((255, 190, 90), "s", "cave near the surface"), ((80, 90, 220), "s", "deep cave"), ((255, 255, 255), "x", f"{len(seen)} cave mouths in open ground"), ((170, 20, 16), "s", "hell")]
+    frame(img, "MARS, BELOW THE GROUND", "The green underworld lies under half the planet, at about y 14 to 70. Lava tubes lead down to it from the highlands.", leg, i, 0, 0, .25, 1024, 2).save(out + "/mars_under.png")
     # round the landing
     H, S, R = load(d, "near", 1024, 800); pic = paint(H, S, R, i["surf"], 1, .9); sys.path[:0] = [BP]; import mars_tomb as T; from tomb_view import RGB
     T.master(); full = np.where(T.grid > 0, T.grid, T.ground); names = [n.split("{")[0].replace("_slab", "").replace("_stairs", "") for n in T.names]
@@ -92,12 +95,12 @@ def main(out):
     near = caves[(abs(caves[:, 0] - lx) < 512) & (caves[:, 1] > lz - 230) & (caves[:, 1] < lz + 570)]
     for x, z, y, r in near: u, v = q(x, z); g.ellipse((u - r, v - r, u + r, v + r), fill=(20, 14, 60, 70))
     for t in i["tubes"]:
-        if any(abs(x - lx) < 560 and -280 < z - lz < 620 for x, z in t["p"]): g.line([q(*p) for p in t["p"]], fill=(110, 255, 150, 170), width=26, joint="curve")
+        if any(abs(x - lx) < 560 and -280 < z - lz < 620 for x, z in t["p"]): g.line([q(*p) for p in t["p"]], fill=(250, 250, 255, 150), width=26, joint="curve")
     g.rounded_rectangle((*q(lx - 124, lz + 212), *q(lx + 120, lz + 526)), 90, fill=(170, 20, 16, 90), outline=(255, 210, 60, 255), width=4); img = Image.alpha_composite(img, lay).convert("RGB"); g = ImageDraw.Draw(img)
     for x, z, k in i["towns"]:
         if abs(x - lx) < 500 and -220 < z - lz < 560: mark(g, *q(x, z), KINDS[k][0], "o", 14); word(g, q(x, z)[0], q(x, z)[1] - 34, "alien town", 26)
     for t, x, z, s in (("ALIEN TOWN, LANDING", 0, -44, 32), ("bridge", 38, 66, 26), ("temple", 0, 134, 26), ("BLACK PYRAMID", 170, 188, 30), ("HELL, underground", 0, 370, 40), ("CANYON", -165, -4, 34)): word(g, *q(lx + x, lz + z), t, s, (255, 214, 60) if t.isupper() and "CANYON" not in t else (255, 255, 255))
-    leg = [((170, 20, 16), "s", "hell, below"), ((110, 255, 150), "-", "lava tube, below"), ((40, 34, 80), "s", "caves, below"), (KINDS["cliff"][0], "o", "alien town")]
+    leg = [((170, 20, 16), "s", "hell, below"), ((236, 232, 240), "-", "lava tube, below"), ((40, 34, 80), "s", "caves, below"), (KINDS["cliff"][0], "o", "alien town")]
     frame(img, "ROUND THE LANDING", "1024 x 800 blocks, the middle of the canyon land. North is up.", leg, i, lx - 512, lz - 230, 2, 200).save(out + "/mars_landing.png")
     print(count, "tubes", len(i["tubes"]), "mouths", len(seen), "forest %.1f%%" % forest, "caves", len(caves))
 if __name__ == "__main__": main(sys.argv[1])

@@ -4,8 +4,9 @@
 // Map position (mx, mz) = dimension position minus (X0, Z0). mx grows east (longitude WEST at mx = 0), mz grows south. Every block is a function of longitude / latitude only, so the margins match.
 import { HW, HH, RW, RH, H, RIM } from "./mars_data.js";
 import { carve } from "./mars_caves.js";
-import { carveTubes } from "./mars_tubes.js";
+import { carveTubes, tubeOf } from "./mars_tubes.js";
 import { growFlora } from "./mars_flora.js";
+import { makeDeep, WATER } from "./mars_deep.js";
 
 export const W = 8192, HZ = 4096, X0 = 40960, Z0 = 40960, MARGIN = 384, WEST = 100;   // 22.75 blocks per degree; X0 / Z0 keep clear of older builds and are multiples of 16
 // Owner 2026-12-23: keep it low for loading ("lowest naturally generated point not being much over bedrock"): the deepest ground is a few blocks above y 0, vertical scale 10 per km, thin crust.
@@ -105,7 +106,7 @@ const HELLAS = place(-42, 70);   // the menu's jump lands here: keep it clear
 export function redZone(mx, mz) {
   if (mz < 2 || mz > HZ - 2 || Math.hypot(mx - LANDING.mx, mz - LANDING.mz) < FAR || Math.hypot(mx - HELLAS.mx, mz - HELLAS.mz) < 6) return 0;
   const [lat, lon] = latLonOf(mx, mz), e = elevation(lat, lon);
-  if (!(e < -3500 || (lat > 30 && e < -2500)) || Math.abs(lat) > 68) return 0;
+  if (!(e < -3500 || (lat > 30 && e < -2500)) || Math.abs(lat) + (fbm(pointOf(mx, mz), 1 / 60, 3, 5) - 0.5) * 16 > 69) return 0;   // the same ragged line as the ice, 8 degrees before it
   if (lat < 4 && lat > -22 && lon > 255 && lon < 333) return 0;   // Valles Marineris
   const n = fbm(pointOf(mx, mz), 1 / 110, 3, 61);
   return n > 0.52 ? 2 : n > 0.45 ? 1 : 0;
@@ -129,6 +130,12 @@ function merge(grid, H2, slab, x0, z0, ids, boxes) {
     boxes.push([x0 + x, slab + y, z0 + z, x0 + x2, slab + y2, z0 + z2, ids[m]]);
   }
 }
+// 2.79.0: the green underworld and what must stay clear of it and of the lava tubes: the landing, the temple, the land below it, the menu's jump into Hellas
+const wrapMx = (mx) => ((mx % W) + W) % W, groundAt = (mx, mz) => heightIn(wrapMx(mx), clamp(mz, 0.5, HZ - 0.5));
+const shy = (mx, mz) => { const dx = Math.abs(mx - LANDING.mx), dz = mz - LANDING.mz - 215, a = Math.max(dx - 190, Math.abs(dz) - 370) / 60, b = (Math.hypot(mx - HELLAS.mx, mz - HELLAS.mz) - 14) / 12, c = Math.min(mz - 40, HZ - 40 - mz) / 40; return clamp(Math.min(a, b, c), 0, 1); };
+export const deep = makeDeep({ fbm, pointOf, heightAt: groundAt, redZone, shy, wrap: wrapMx });
+const shut = (mx, mz) => shy(wrapMx(mx), mz) < 1;
+export const tubeAt = (cx, cz) => tubeOf(cx, cz, W / 256, groundAt, deep, shut);   // the lava tube that begins in a 256 x 256 cell, see mars_tubes.js
 // ---- one chunk as blocks: fill boxes [[x1,y1,z1,x2,y2,z2,id]] in dimension coordinates, or undefined when the chunk is off the map.
 // `extra(x0, z0)` may return more boxes (the alien complex) that are filled AFTER the ground.
 // 2.19.0 MINERALS, MARS ONLY (owner 2026-12-25): LARGE coltan veins only in plain terracotta; iron only in red, gold only in white (cream), redstone only in brown. A vein is one blob per cell of space (kept inside its cell, so only one cell has to be looked at), a bit ragged.
@@ -166,6 +173,7 @@ export function chunkBoxes(cx, cz, extra) {
   const x0 = cx * 16, z0 = cz * 16;
   if (!inMap(x0 + 8, z0 + 8)) return undefined;
   const mx0 = x0 - X0, mz0 = z0 - Z0;
+  const built = extra ? extra(x0, z0) : [], town = built.length > 0;
   const hs = [];   // 18 x 18 heights, one column around the chunk
   for (let i = -1; i <= 16; i++) for (let j = -1; j <= 16; j++) hs.push(heightIn(mx0 + i + 0.5, clamp(mz0 + j + 0.5, 0.5, HZ - 0.5)));
   const top = (i, j) => hs[(i + 1) * 18 + j + 1], slab = MIN_Y;   // the ground goes all the way down (2.41.0): no void under it
@@ -174,7 +182,7 @@ export function chunkBoxes(cx, cz, extra) {
     const mx = mx0 + x + 0.5, mz = mz0 + z + 0.5, wall = mz < 2 || mz > HZ - 2, t = top(x, z) + (wall ? ICE_WALL : 0);
     const slope = Math.max(Math.abs(top(x - 1, z) - top(x, z)), Math.abs(top(x + 1, z) - top(x, z)), Math.abs(top(x, z - 1) - top(x, z)), Math.abs(top(x, z + 1) - top(x, z)));
     const g = ground(mx, mz, slope), red = g.surf && g.rock !== "ice" && slope < 3 ? redZone(mx0 + x, mz0 + z) : 0;
-    cols.push({ x, z, mx, mz, t, wall, bottom: slab, g, red });
+    cols.push({ x, z, mx, mz, t, wall, bottom: slab, g, red, green: red && deep.above(mx0 + x, mz0 + z) });
   }
   const yHi = Math.max(...cols.map((c) => c.t)), H2 = yHi - slab + 1;
   const ids = [""], idx = new Map(), grid = new Uint8Array(256 * H2);
@@ -183,7 +191,7 @@ export function chunkBoxes(cx, cz, extra) {
     const x = x0 + c.x, z = z0 + c.z;
     for (let y = slab; y <= c.t; y++) {
       const d = c.t - y;
-      let id = c.wall ? "packed_ice" : d === 0 && c.g.surf ? (c.red ? "crimson_nylium" : c.g.surf) : d > 0 && d < 3 && c.g.under ? c.g.under : strata(c.g.rock, c.mx, y, c.mz, d);
+      let id = c.wall ? "packed_ice" : d === 0 && c.g.surf ? (c.green ? "moss_block" : c.red ? "crimson_nylium" : c.g.surf) : d > 0 && d < 3 && c.g.under ? c.g.under : strata(c.g.rock, c.mx, y, c.mz, d);
       if (bedrockAt(Math.floor((c.mx + W) % W), y, z)) id = "bedrock";
       else if (!c.wall) id = mineral(id, Math.floor((c.mx + W) % W), y, Math.floor(c.mz), c.t);   // wrapped, so the two margins match
       grid[((y - slab) * 16 + c.z) * 16 + c.x] = num(id);
@@ -196,32 +204,36 @@ export function chunkBoxes(cx, cz, extra) {
   const keep = Math.hypot(mx0 + 8 - LANDING.mx, mz0 + 8 - LANDING.mz - 95) < 160 || (Math.abs(mx0 + 8 - LANDING.mx) < 136 && mz0 + 8 - LANDING.mz > 200 && mz0 + 8 - LANDING.mz < 536);   // the landing, the temple and the land below it stay whole
   if (!keep) carve(mx0, mz0, W / 64, (mx, mz) => heightIn((mx + W) % W, clamp(mz, 0.5, HZ - 0.5)), (i, y, k, opens) => {
     const c = cols[k * 16 + i];
+    if (y <= WATER + 3 && deep.net(c.mx, c.mz) > -0.6) return;   // no worm under or beside the lakes of the deep
     if (c.wall || y > c.t || bedrockAt(Math.floor((c.mx + W) % W), y, z0 + k)) return;
     const near = c.t - y < 6;
     if (near && !opens && c.g.surf) return;   // only cliffs (no loose surface) and the rare opening reach daylight
     for (let yy = y; yy <= (near ? c.t : y); yy++) air[((yy - slab) * 16 + k) * 16 + i] = 1;   // near the top the cap goes too, so no sand hangs
   });
-  merge(air, H2, slab, x0, z0, ["", "air"], boxes);
-  // magma tubes go on last, over the caves
-  const tubes = new Uint8Array(256 * H2), names = [""];
-  if (!keep) carveTubes(mx0, mz0, W / 256, (mx, mz) => heightIn((mx + W) % W, clamp(mz, 0.5, HZ - 0.5)), (i, k) => (cols[k * 16 + i].wall ? 0 : cols[k * 16 + i].t), (i) => Math.floor((mx0 + i + W) % W), (i, y, k, id, lining) => {
-    const at = ((y - slab) * 16 + k) * 16 + i;
-    if (y < 1 || y > cols[k * 16 + i].t - 3 || (lining && (air[at] || tubes[at]))) return;   // linings never close a cave or another tube
-    let n = names.indexOf(id); if (n < 0) n = names.push(id) - 1;
-    tubes[at] = n;
+  merge(air.slice(), H2, slab, x0, z0, ["", "air"], boxes);   // a copy: what is dug is asked again below
+  // the green underworld, then the lava tubes that lead down to it, both over the caves
+  const low = new Uint8Array(256 * H2), names = [""], at = (i, y, k) => ((y - slab) * 16 + k) * 16 + i, num2 = (id) => { let n = names.indexOf(id); if (n < 0) n = names.push(id) - 1; return n; };
+  const inside = (i, y, k) => y >= 3 && y <= cols[k * 16 + i].t && !cols[k * 16 + i].wall, dug = new Uint8Array(256 * H2);
+  if (!keep) deep.carve(mx0, mz0, town, (i, y, k, id) => { if (inside(i, y, k)) { low[at(i, y, k)] = num2(id); dug[at(i, y, k)] = 1; } });
+  if (!keep) carveTubes(mx0, mz0, W / 256, groundAt, (i, k) => (cols[k * 16 + i].wall ? 0 : cols[k * 16 + i].t), (i) => wrapMx(mx0 + i), deep, shut, town, (i, y, k, id, lining, force) => {
+    if (!inside(i, y, k)) return; const n = at(i, y, k); if ((dug[n] && !force) || (lining && (air[n] || low[n]))) return;   // the deep comes first; linings never close a cave
+    low[n] = num2(id);
   });
-  const solid = tubes.slice();
-  merge(solid, H2, slab, x0, z0, names, boxes);
-  const built = extra ? extra(x0, z0) : [];
-  if (!built.length) {   // no plants in a chunk that holds a town or the Tomb
+  merge(low.slice(), H2, slab, x0, z0, names, boxes);
+  if (!town) {   // no plants in a chunk that holds a town or the Tomb
     const H3 = H2 + 16, flora = new Uint8Array(256 * H3), kinds = [""];
     growFlora(mx0, mz0, W, (mx, mz) => heightIn(mx + 0.5, clamp(mz + 0.5, 0.5, HZ - 0.5)), redZone,
-      (i, k) => { const c = cols[k * 16 + i]; return c.red && !air[((c.t - slab) * 16 + k) * 16 + i] ? c.t : undefined; },
+      (i, k) => { const c = cols[k * 16 + i]; return c.red && !c.green && !air[at(i, c.t, k)] && !low[at(i, c.t, k)] ? c.t : undefined; },
       (i, y, k, id) => {
         const c = cols[k * 16 + i]; if (c.wall || y <= c.t || y - slab >= H3) return;
         let n = kinds.indexOf(id); if (n < 0) n = kinds.push(id) - 1;
         flora[((y - slab) * 16 + k) * 16 + i] = n;
       });
+    for (const c of cols) if (c.green && !air[at(c.x, c.t, c.z)] && !low[at(c.x, c.t, c.z)]) {   // where the green has come up
+      const q = vh(Math.floor(c.mx + W) % W, Math.floor(c.mz), 5, 77), n = q < 0.16 ? "short_grass" : q < 0.24 ? "fern" : q < 0.34 ? "moss_carpet" : q < 0.36 ? "azalea" : q < 0.37 ? "flowering_azalea" : ""; if (!n) continue;
+      let m = kinds.indexOf(n); if (m < 0) m = kinds.push(n) - 1; const f = ((c.t + 1 - slab) * 16 + c.z) * 16 + c.x; if (!flora[f]) flora[f] = m;
+    }
+    if (cols.some((c) => c.red)) deep.growAbove(mx0, mz0, (i, y, k, id) => { const c = cols[k * 16 + i]; if (c.wall || y <= c.t || y - slab >= H3) return; let n = kinds.indexOf(id); if (n < 0) n = kinds.push(id) - 1; flora[((y - slab) * 16 + k) * 16 + i] = n; });
     merge(flora, H3, slab, x0, z0, kinds, boxes);
   }
   boxes.push(...built);

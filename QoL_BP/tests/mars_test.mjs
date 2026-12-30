@@ -73,6 +73,8 @@ const all = C.chunksOf(pad); ok(placed.filter((q) => q.includes("tomb_")).length
   M.saveBuilt(); for (const k of Object.keys(wd)) if (k.startsWith(M.BUILT_KEY)) wd[k] = wd[k].replaceAll("2", "1"); M.marsReset(); const n = placed.length, c = cmds.length; run(3000);
   ok(placed.length > n && !cmds.slice(c).some((q) => q.startsWith("fill") && !q.endsWith("air")), "ground from before gets it without being laid again");
   p.location = { x: pad.x, y: 62, z: pad.z + 208 }; run(3000); ok(cmds.slice(c).some((q) => q.includes(` 62 ${pad.z + 212} `) && q.endsWith(`67 ${pad.z + 213} air`)), "and its gate is opened"); }
+// 2.79.0: jumps to a lava tube, the underworld and a hollow, and the green air
+{ const before = p.location; for (const k of Object.keys(M.WONDERS)) { M.marsReset(); p.location = { x: pad.x, y: 150, z: pad.z }; const w = M.wonder(k, pad.x, pad.z); M.marsGo(p, k); run(900); ok(w && Math.hypot(p.location.x - w.x, p.location.z - w.z) < 2 && Math.abs(p.location.y - w.y) < 1, `jump ${k}: ${Math.round(Math.hypot(w.x - pad.x, w.z - pad.z))} from the landing`); if (k === "deep") { p.cmds.length = 0; M.marsForget(p.id); run(40); ok(p.cmds.includes("fog @s push qol:deep_fog qol_hell"), "green air below"); } } p.location = before; run(5); }
 // never built: sent home with numbers
 run(600); chunkLoaded = false; M.marsGo(p, "pole"); M.marsReset(); for (const k of Object.keys(wd)) delete wd[k];
 M.marsGo(p, "pole"); msgs.length = 0; run(M.HOVER_LIMIT + 40); ok(p.dimension === over && msgs.some((m) => /did not get built/.test(m)), "if the ground never appears he is sent home and told");

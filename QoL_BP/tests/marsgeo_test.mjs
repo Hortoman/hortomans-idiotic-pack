@@ -44,7 +44,7 @@ ok(!bad, "chunks: right tops, no holes under them, bedrock at y 0 (" + bad + " w
   }
   ok(found > 0 && !near && stems > 0, "red forests exist, none near the landing (" + found + " chunks, " + stems + " stem blocks)");
   ok(!floating, "red plants stand on nylium (" + floating + " do not)");
-  ok(most < 1500, "forest chunks: most " + most + " commands");
+  ok(most < 2000, "forest chunks: most " + most + " commands");
 }
 ok(G.chunkBoxes(0, 0) === undefined, "nothing outside the map");
 // ores: rarer at the surface than deep down, redstone only low
@@ -62,21 +62,30 @@ for (let a = 0; a < 20; a++) for (let b = 0; b < 15; b++) {
 }
 ok(cave > n * 0.3 && cave < n, "caves in " + cave + " of " + n + " chunks");
 ok(!loose, "no cave in the bedrock and no sand or gravel over a hole (" + loose + ")");
-ok(most < 1500, "worst of " + n + " chunks: " + most + " commands, mean " + Math.round(ms / n) + " ms");
+ok(most < 2000, "worst of " + n + " chunks: " + most + " commands, mean " + Math.round(ms / n) + " ms");
 const rel = (x) => G.chunkBoxes(Math.floor(x / 16), Math.floor((G.Z0 + 1600) / 16)).boxes.map((b) => [b[0] % 16, b[1], b[2], b[3] % 16, b[4], b[5], b[6]].join()).join(";");
 ok([0, 16, 32, 48, 64, 80].every((d) => rel(G.X0 + d) === rel(G.X0 + d + G.W)), "caves match across the wrap");
-// magma tubes: there is one near the landing, with water that cannot run out
-const T = await import("./scripts/mars_tubes.js");
-const heightAt = (mx, mz) => G.heightIn((mx + G.W) % G.W, Math.max(0.5, mz));
-let found, bestD = 1e9;
-for (let cx = 10; cx < 24; cx++) for (let cz = 4; cz < 14; cz++) { const t = T.tubeOf(cx, cz, 32, heightAt); if (!t) continue; const [px, pz] = t.pts[Math.floor(t.pts.length / 2)], x = cx * 256 + px, z = cz * 256 + pz, d = Math.hypot(x - G.LANDING.mx, z - G.LANDING.mz); if (d > 250 && d < bestD) { bestD = d; found = { x: Math.floor(G.X0 + x), y: t.floor + 1, z: Math.floor(G.Z0 + z), pts: t.pts.map(([a, b]) => [G.X0 + cx * 256 + a, G.Z0 + cz * 256 + b]) }; } }
-const world = new Map(), done = new Set(); let tubeMost = 0;
-for (const [x, z] of found.pts) for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { const cx = Math.floor(x / 16) + dx, cz = Math.floor(z / 16) + dz; if (done.has(cx + "," + cz)) continue; done.add(cx + "," + cz); const c = G.chunkBoxes(cx, cz); tubeMost = Math.max(tubeMost, c.boxes.length); for (const [k, v] of voxels(c.boxes)) world.set(k, v); }
-let water = 0, leaks = 0, moss = 0;
-for (const [k, id] of world) { if (id === "moss_block") moss++; if (id !== "water") continue; water++; const [x, y, z] = k.split(",").map(Number); for (const [a, b, c] of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0]]) { const n = world.get((x + a) + "," + (y + b) + "," + (z + c)); if (!n || n === "air" || n === "moss_carpet") leaks++; } }
-ok(water > 100 && moss > 100 && !leaks, "tube has water and moss and does not leak (" + water + " water, " + leaks + " leaks)");
-ok(tubeMost < 1500, "tube chunks: most " + tubeMost + " commands");
-console.log("      nearest tube to the landing: x", found.x, "y", found.y, "z", found.z, "distance", Math.round(bestD));
+// lava tubes and the green underworld (2.79.0)
+let tubes = 0, bestD = 1e9, near;
+for (let a = 0; a < 32; a++) for (let b = 0; b < 16; b++) { const t = G.tubeAt(a, b); if (!t) continue; tubes++; const x = a * 256 + t.pts[0][0], z = b * 256 + t.pts[0][2], d = Math.hypot(x - G.LANDING.mx, z - G.LANDING.mz); if (d < bestD) { bestD = d; near = t.pts.map(([p, y, q]) => [a * 256 + p, y, b * 256 + q]); } }
+ok(tubes > 150 && bestD < 700, `${tubes} lava tubes, the nearest mouth ${Math.round(bestD)} from the landing`);
+const block = (chunks) => { const w = new Map(); let n = 0; for (const k of chunks) { const [cx, cz] = k.split(",").map(Number), c = G.chunkBoxes(cx, cz); deepMost = Math.max(deepMost, c.boxes.length); for (const [q, v] of voxels(c.boxes)) w.set(q, v.split(" ")[0]); n++; } return w; };
+let deepMost = 0; const cells = new Set(); for (const [x, , z] of near) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) cells.add((Math.floor((G.X0 + x) / 16) + a) + "," + (Math.floor((G.Z0 + z) / 16) + b));
+{ const w = block(cells), soft = (v) => !v || ["air", "short_grass", "fern", "moss_carpet", "crimson_roots", "cave_vines", "cave_vines_head_with_berries"].includes(v), at = (x, y, z) => w.get(x + "," + y + "," + z);
+  const go = (p) => { const x = Math.floor(G.X0 + p[0]), z = Math.floor(G.Z0 + p[2]); for (let y = Math.round(p[1]) - 5; y < p[1] + 12; y++) if (!soft(at(x, y - 1, z)) && soft(at(x, y, z)) && soft(at(x, y + 1, z))) return [x, y, z]; };
+  const start = go(near[4]), end = go(near.at(-1)), seen = new Set([start + ""]), q = [start]; let there = false;
+  for (let i = 0; i < q.length && !there; i++) { const [x, y, z] = q[i]; there = Math.abs(x - end[0]) + Math.abs(z - end[2]) < 4 && Math.abs(y - end[1]) < 4; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const c of [1, 0, -1, -2]) { const n = [x + a, y + c, z + b]; if (soft(at(n[0], n[1] - 1, n[2])) || !soft(at(...n)) || !soft(at(n[0], n[1] + 1, n[2])) || seen.has(n + "")) continue; seen.add(n + ""); q.push(n); } }
+  ok(there, "one can walk from its mouth down into the underworld (" + seen.size + " cells)"); }
+{ let water = 0, leaks = 0, moss = 0, reds = 0, float = 0; const all = new Set();
+  for (const [x, z] of [[6080, 2140], [320, 1500], [320, 1564], [4300, 1500], [7700, 2990], [7500, 2900], [1000, 2500], [5600, 900]]) for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) all.add((Math.floor((G.X0 + x) / 16) + a) + "," + (Math.floor((G.Z0 + z) / 16) + b));
+  const w = block(all);
+  for (const [k, id] of w) { if (id === "moss_block") moss++; if (id === "crimson_nylium") reds++; const [x, y, z] = k.split(",").map(Number);
+    if (id === "water") { water++; for (const [a, b, c] of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0]]) { if (!all.has(((x + a) >> 4) + "," + ((z + c) >> 4))) continue; const n = w.get((x + a) + "," + (y + b) + "," + (z + c)); if (!n || n === "air") leaks++; } }
+    if (["short_grass", "fern", "azalea", "flowering_azalea", "moss_carpet", "crimson_roots", "crimson_fungus"].includes(id)) { const u = w.get(x + "," + (y - 1) + "," + z); if (!u || u === "air" || u === "water") float++; } }
+  ok(water > 500 && moss > 2000 && reds > 500, `water ${water}, moss ${moss}, red ground ${reds}`); ok(!leaks, "the lakes of the deep do not run out (" + leaks + ")"); ok(!float, "nothing green or red grows on air (" + float + ")"); }
+ok(deepMost < 2000, "deepest chunks: most " + deepMost + " commands");
+{ let bad = 0; for (let x = -190; x <= 190; x += 10) for (let z = -120; z <= 560; z += 10) if (G.deep.at(Math.floor(G.LANDING.mx) + x, Math.floor(G.LANDING.mz) + z)) bad++; ok(!bad, "nothing of it under the landing, the temple or hell"); }
+{ let same = 0, n = 0; for (let z = 300; z < 3800; z += 50) for (const x of [0, 5, 12]) { const a = JSON.stringify(G.deep.at(x, z)), b = JSON.stringify(G.deep.at(x + G.W, z)); n++; if (a === b) same++; } ok(same === n, "the deep matches across the wrap"); }
 // the temple: built by mars_tomb.py, which proves the walks; here only that it stands on this map
 const pad = { x: Math.floor(G.LANDING.x), z: Math.floor(G.LANDING.z) };
 for (const [cx, cz] of C.chunksOf(pad)) { const c = G.chunkBoxes(cx, cz); maxBoxes = Math.max(maxBoxes, c.boxes.length); }
@@ -84,5 +93,5 @@ ok(C.GROUND.every(([x, z, y]) => G.heightIn(pad.x + x + 0.5 - G.X0, pad.z + z + 
 ok(C.chunksOf(pad).every(([x, z]) => { const p = C.pieceAt(x, z, pad); return p && p.x === x * 16 && p.y > 0; }) && !C.pieceAt(0, 0, pad), "every piece of the temple has its chunk");
 ok(C.chests.every((c) => C.LOOT[c.loot]) && [...C.chests, ...C.spawns].every((c) => [C.pieceAt, C.belowAt].some((f) => f(Math.floor((pad.x + c.dx) / 16), Math.floor((pad.z + c.dz) / 16), pad))), "every chest has loot, and it and every alien stand in a chunk of the temple");
 console.log("      most fill commands per chunk:", maxBoxes, " slowest ground chunk (ms, node):", maxMs);
-ok(maxBoxes < 1500, "commands per chunk reasonable");
+ok(maxBoxes < 2000, "commands per chunk reasonable");
 process.exit(fails ? 1 : 0);

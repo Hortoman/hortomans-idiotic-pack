@@ -1,10 +1,17 @@
-# T42: Mars, better land (ideas only, nothing built)
+# T42: Mars, better land
 
 His words, 2026-12-30: "Think of any terrain upgrades for mars that keep the dead and red look, maybe upgrading the caves and magma tubes or something before building and pushing"
 
 - [x] T42.1 Ideas and sketches: `tools/mars_ideas.py`, [picture](ideas.png)
-- [ ] T42.2 `(him)` He picks
-- [ ] T42.3 Build the picked ones, one release each
+- [x] T42.2 He picked (2026-12-30), below
+- [x] T42.3 Tubes, green underworld, hollows, forest edge: 2.79.0 (`mars_deep.js`, `mars_tubes.js`, `tests/marsgeo_test.mjs`)
+- [ ] T42.4 The surface: badlands, dune seas, dry rivers and lakes, broken land, each where the real map has it
+- [ ] T42.5 `(him)` Game test T3.96
+
+## His answers (2026-12-30)
+- Tubes: "Bigger and connected to the caves so its like a true voyage to the centre of the earth type deal, considering making them dead and connect to an entire nether like subterranean green ecosystem"
+- Surface: badlands, dunes, dry rivers and lakes, broken land. "Try and make them in areas of the map that fit, as in, the map wouldnt look any different really but people on the ground would notice the diversity of terrain"
+- Red forests: "Yes i like them in basins, as if they were close enough to aquifers. If the height difference [...] is enough so that my idea of the underground biome is at roughly a similar height there could be intertidal zones so to say, where the underground and the red forests compete for domination"
 
 ## Ideas (all mine)
 - **A. Lava tubes made huge and dead:** today they are some 14 wide with moss, azaleas and a stream (he asked for moss and greenery on 2026-12-28, so ask). Then: 40 to 60 wide, black basalt with flow lines, sand drifts, no plants; roofs fallen in here and there: a round skylight with a cone of rubble under it to climb down. Real: pits on Arsia Mons.

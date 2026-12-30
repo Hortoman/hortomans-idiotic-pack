@@ -171,6 +171,20 @@ export function rebuildTemple(player) {
   saveBuilt();
   return goTo(player, dim, PAD.x + 0.5, PAD.z + 0.5, 0, "§7The temple rises again. Go towards it: it is built as you come near.");
 }
+/** The nearest mouth of a lava tube, green hall or fallen-in hollow round a place: { x, y, z } or undefined. */
+export function wonder(key, x, z) {
+  const mx = x - G.X0, mz = z - G.Z0; let best, d = Infinity;
+  if (key === "tube") {
+    for (let i = 0; i < 32; i++) for (let j = 0; j < 16; j++) { const t = G.tubeAt(i, j); if (!t) continue; const [a, y, b] = t.pts[2], X = i * 256 + a, Z = j * 256 + b, n = Math.hypot(X - mx, Z - mz); if (n < d) { d = n; best = { x: G.X0 + X, y: y + 2, z: G.Z0 + Z }; } }
+    return best;
+  }
+  for (let r = 0; r <= 4000 && !best; r += 32) for (let a = 0; a < Math.max(1, r / 6); a++) {
+    const t = (a / Math.max(1, r / 6)) * 6.283, X = Math.floor(mx + r * Math.cos(t)), Z = Math.floor(mz + r * Math.sin(t)); if (Z < 60 || Z > G.HZ - 60) continue;
+    const c = G.deep.at(X, Z); if (c && !c.lake && (key === "hollow" ? c.open && c.floor < 40 : !c.open && c.room > 34)) { best = { x: G.X0 + X, y: c.floor + 1.2, z: G.Z0 + Z }; break; }
+  }
+  return best;
+}
+export const WONDERS = { tube: "A lava tube. It goes a long way down", deep: "The green underworld", hollow: "Red forest above, green below" };
 export function marsGo(player, key) {
   const dim = marsDim();
   if (!dim || player.dimension.id !== MARS_ID) { say(player, "§7Go to Mars first."); return false; }
@@ -179,6 +193,7 @@ export function marsGo(player, key) {
     if (!t) { say(player, `§7No ${key} town on this map.`); return false; }
     return goTo(player, dim, t.x + 0.5, t.z + 0.5, undefined, `§7A ${key} town. If it is missing, the land here was built before 2.14.`, t.y + 1.2);
   }
+  if (WONDERS[key]) { const w = wonder(key, player.location.x, player.location.z); return w ? goTo(player, dim, Math.floor(w.x) + 0.5, Math.floor(w.z) + 0.5, undefined, `§7${WONDERS[key]}.`, w.y) : false; }
   if (key === "seam") return goTo(player, dim, G.X0 + G.W - 12.5, G.Z0 + G.HZ / 2 + 0.5, -90, "§7The wrap line is a few steps ahead. Walk east: nothing should change.");
   if (SITES[key]) { const [title, place] = SITES[key], [dx, y, dz] = C.PLACES[place]; return goTo(player, dim, PAD.x + dx + 0.5, PAD.z + dz + 0.5, undefined, `§7${title}.`, y + 0.2); }
   const [title, lat, lon] = SPOTS[key], p = G.place(lat, lon);
@@ -246,7 +261,13 @@ export function overSeam(p, dim) {
   soft(p, 20);
   return true;
 }
-const HELL_FOG = "qol:hell_fog", below = new Set();   // player ids
+const HELL_FOG = "qol:hell_fog", DEEP_FOG = "qol:deep_fog", below = new Map();   // player id -> the fog he stands in
+// the green underworld's own air: under a roof and in a column of it
+function airOf(l) {
+  if (C.isBelow(l, PAD)) return HELL_FOG;
+  if (l.y > 75 || !G.inMap(l.x, l.z)) return undefined;
+  const c = G.deep.at(Math.floor(l.x) - G.X0, Math.floor(l.z) - G.Z0); return c && !c.open && l.y <= c.ceil + 1 ? DEEP_FOG : undefined;
+}
 function marsPlayer(p, dim, tick) {
   const h = hover.get(p.id);
   if (h) return holding(p, h, tick);
@@ -259,8 +280,8 @@ function marsPlayer(p, dim, tick) {
     return;
   }
   if (tick % 20 === 0) {   // below the temple the air is another
-    const down = C.isBelow(l, PAD);
-    if (down !== below.has(p.id)) { if (down) below.add(p.id); else below.delete(p.id); run(p, down ? `fog @s push ${HELL_FOG} qol_hell` : "fog @s remove qol_hell"); }
+    const air = airOf(l), was = below.get(p.id);
+    if (air !== was) { if (was) run(p, "fog @s remove qol_hell"); if (air) { below.set(p.id, air); run(p, `fog @s push ${air} qol_hell`); } else below.delete(p.id); }
   }
   if (tick % 40 === 0) { try { p.addEffect("jump_boost", 100, { amplifier: 1, showParticles: false }); } catch {} }
 }

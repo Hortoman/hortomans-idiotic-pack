@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.78.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.79.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -313,6 +313,14 @@ A **radio block** (6 planks, redstone, tantalum) plays for everyone within 24 bl
 One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data. It wraps east to west; ice walls north and south. Orange sky. Land is built as you go (5 chunks each way); what you dig stays dug.
 * Deepest ground about y 6; Olympus Mons tops out about y 310, about 210 blocks above its plain; Valles Marineris about 130 deep at the landing.
 * Polar ice, dark volcanoes, layered canyon walls, dark basalt regions, pale dust basins.
+* **The green underworld (2.79.0, untested):** galleries and halls under about half of the planet, floors at about y 14 to 38, roofs up to about y 70, lakes at y 22. Moss, trees up to 22 high with teal trunks, hanging glow berries, lamps in the roof and under the water, and its own dark green air.
+* **Lava tubes (rebuilt in 2.79.0, untested):** 225 of them, dead and black, about 18 to 28 wide. Each begins on the highlands where its roof has fallen in, slopes down for 230 to 350 blocks and ends on a ridge of old lava inside the underworld. The nearest begins about 440 blocks from the landing.
+* **Where they meet (2.79.0, untested):** the red forests of the lowlands stand right on top of the underworld. There its roof has fallen in: one walks down slopes from red to green, red trees grow below and green ones have come up among the red.
+
+![a tube's mouth, inside it, its end, the underworld, a hollow in the lowlands, inside a hollow](images/mars_deep.png)
+
+![a cut through the planet: red lowlands, a tube, the highlands](images/mars_cut.png)
+
 * **The landing, the alien town and the temple of the black pharaoh (2.76.0, untested)**, one straight line from north to south:
 
 ![the view from the landing, everything from the air, the front, his hall, the town and the hole](images/mars_temple.png)
@@ -335,7 +343,6 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 * Get there: World & Cheats > Zoo & Worlds > Mars, or be abducted. That page also has test jumps to each part, to Olympus, the canyon floor, Hellas, the north pole and the wrap line.
 * Underground (2.41.0, untested): solid down to bedrock, level sediment layers, ores set by depth and rare near the surface.
 * Caves (2.42.0, untested): long winding tunnels with rooms, opening mostly in cliffs and canyon walls.
-* Magma tubes (2.43.0, untested): wide underground tunnels with moss, glowing plants, a river and lakes.
 * Red weed and red forests (2.44.0, untested): far from the landing, in the low ground. A surprise.
 * Jump Boost II. Home: a Martian Beacon (see crafting), or the same Mars page > Come home.
 
