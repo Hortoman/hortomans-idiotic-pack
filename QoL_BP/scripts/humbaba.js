@@ -31,9 +31,9 @@ const beast = (quick) => ({
 });
 export const MOVES = {
   1: beast(false), 2: beast(true),
-  3: { glide: { at: [0, 4.6], w: 24, cd: 110, cost: 0, any: true, go: 0.3, for: 17 }, jab: { at: [5, 9], w: 24, cd: 40, cost: 1, any: true }, flail: { at: [4.8, 9], w: 22, cd: 130, cost: 3 }, yank: { at: [7.6, 14], w: 18, cd: 130, cost: 2, heavy: true, far: true, soft: 5 }, drop: { at: [0, 4.6], w: 16, cd: 200, cost: 2, heavy: true, any: true }, chain: { stretch: 1, at: [5.4, 13], w: 30, cd: 190, cost: 2, heavy: true, far: true, soft: 3 }, reel: { at: [0, 8.4], w: 30, cd: 90, cost: 1, behind: true } },
+  3: { glide: { at: [0, 4.6], w: 24, cd: 110, cost: 0, any: true, go: 0.3, for: 17 }, jab: { at: [5, 9], w: 24, cd: 40, cost: 1, any: true }, flail: { at: [4.8, 9], w: 22, cd: 130, cost: 3 }, yank: { at: [7.6, 14], w: 18, cd: 130, cost: 2, heavy: true, far: true, soft: 5 }, drop: { at: [0, 4.6], w: 16, cd: 200, cost: 2, heavy: true, any: true }, chain: { stretch: 1, at: [6.4, 13], w: 30, cd: 190, cost: 2, heavy: true, far: true, soft: 3 }, reel: { at: [0, 8.4], w: 30, cd: 90, cost: 1, behind: true } },
   4: { slash: { at: [4, 6.4], w: 24, cd: 36, cost: 1, any: true }, combo: { at: [3.8, 8.4], w: 22, cd: 130, cost: 3 }, blade_sweep: { at: [3.8, 8], w: 14, cd: 120, cost: 2 }, cleave: { at: [3.6, 8.2], w: 10, cd: 140, cost: 2, heavy: true }, cleave_late: { at: [3.6, 8.2], w: 9, cd: 190, cost: 2, heavy: true },
-    pounce: { at: [8, 16.5], w: 20, cd: 130, cost: 2, heavy: true, far: true, soft: 4 }, pounce_late: { at: [8, 16.5], w: 11, cd: 200, cost: 2, heavy: true, far: true, soft: 4 }, whirl: { at: [0, 9.4], w: 9, cd: 380, cost: 3, any: true }, chain: { stretch: 0.5, at: [5.4, 14.5], w: 26, cd: 180, cost: 2, heavy: true, far: true, soft: 3 }, turn_cut: { at: [2, 8.4], w: 30, cd: 80, cost: 1, behind: true } },
+    pounce: { at: [8, 16.5], w: 20, cd: 130, cost: 2, heavy: true, far: true, soft: 4 }, pounce_late: { at: [8, 16.5], w: 11, cd: 200, cost: 2, heavy: true, far: true, soft: 4 }, whirl: { at: [0, 9.4], w: 9, cd: 380, cost: 3, any: true }, chain: { stretch: 0.5, at: [7.4, 14.5], w: 26, cd: 180, cost: 2, heavy: true, far: true, soft: 3 }, turn_cut: { at: [2, 8.4], w: 30, cd: 80, cost: 1, behind: true } },
 };
 // his temper: how long he thinks [from, to] ticks, how far he likes to be, how fast he walks and turns, breath before he must rest, and how likely a string goes on
 export const TEMPER = {
@@ -41,7 +41,7 @@ export const TEMPER = {
   3: { think: [16, 44], ring: 9, turn: 5.5, breath: 7, rest: [50, 72], on: 0.6, lead: 0.7, stand: 0.4 }, 4: { think: [6, 26], ring: 6.5, turn: 8, breath: 10, rest: [40, 58], on: 0.8, lead: 0.95, stand: 0.35 },
 };
 for (const n of "1234") TEMPER[n].pace = (BODIES[n].acts.walk.pace ?? 2) / 20;          // exactly as fast as his feet: then they do not slide
-const LOCK = { chain: 9, chain_held: 0 };
+const LOCK = { chain: 11, chain_held: 0 };
 export const SONG = { 1: "music.qol.raining_blood", 2: "music.qol.blood_and_thunder", 3: "music.qol.repulsive", 4: "music.qol.through_silver" };
 export const OFFERINGS = { pact: ["qol:dark_pact"], kippah: ["qol:kippa", "qol:qol_kippa"], mecca: ["qol:mecca_block"], communion: ["qol:communion"] };
 const OFFER_NAME = { pact: "the Dark Pact", kippah: "the kippah", mecca: "the Mecca block", communion: "the Communion" };
@@ -82,8 +82,10 @@ export const at = (f, x, y, z) => xyz(place(x, y, z, f.loc, Math.cos(f.yaw * Mat
 const solid = (dim, p) => { try { const b = dim.getBlock({ x: Math.floor(p.x), y: Math.floor(p.y), z: Math.floor(p.z) }); return !!b && !b.isAir && !b.isLiquid; } catch { return true; } };
 /** One tick of going: vx, vz in blocks. The game moves him, so it looks smooth; if it does not obey, he is carried instead. */
 function drive(f, vx, vz) {
-  const e = f.e, b = f.base, out = Math.hypot(f.loc.x + vx - b.x, f.loc.z + vz - b.z), v = Math.hypot(vx, vz);
+  const e = f.e, b = f.base, out = Math.hypot(f.loc.x + vx - b.x, f.loc.z + vz - b.z);
   if (out > f.reach && out > Math.hypot(f.loc.x - b.x, f.loc.z - b.z)) { vx = vz = 0; }
+  if (f.id) { const x = f.loc.x - b.x, z = f.loc.z - b.z, d = Math.hypot(x, z) || 1, n = Math.hypot(x + vx, z + vz); if (n < 1.6 && n < d) { const k = (vx * x + vz * z) / (d * d), tx = vx - x * k, tz = vz - z * k, t = Math.hypot(tx, tz), go = Math.hypot(vx, vz); if (t > 0.01) { vx = tx / t * go; vz = tz / t * go; } else { vx = -z / d * go; vz = x / d * go; } } }          // round his own post, not into it
+  const v = Math.hypot(vx, vz);
   try {
     if (f.carried) {
       if (v > 0.001) { const to = { x: f.loc.x + vx, y: f.loc.y, z: f.loc.z + vz }, side = { x: to.x + Math.sign(vx) * 0.8, y: to.y + 1.2, z: to.z + Math.sign(vz) * 0.8 }; if (!solid(f.dim, side)) e.teleport(to, { rotation: { x: 0, y: f.yaw } }); else e.setRotation({ x: 0, y: f.yaw }); } else if (f.yaw !== f.shown) e.setRotation({ x: 0, y: f.yaw });
@@ -93,7 +95,7 @@ function drive(f, vx, vz) {
     }
   } catch (x) { warnOnce("humbaba-drive", x); f.carried = true; }
   f.shown = f.yaw; f.moving = v > 0.001; f.want = (f.want ?? 0) + Math.hypot(vx, vz);
-  if (f.want > 2) { const gone = Math.hypot(f.loc.x - (f.from?.x ?? f.loc.x), f.loc.z - (f.from?.z ?? f.loc.z)); if (f.from && gone < 0.3 && !f.carried) { if (++f.stuck >= 2) f.carried = true; } else f.stuck = 0; f.want = 0; f.from = { ...f.loc }; }
+  if (f.want > 2) { const gone = Math.hypot(f.loc.x - (f.from?.x ?? f.loc.x), f.loc.z - (f.from?.z ?? f.loc.z)); if (f.from && gone < 0.3 && !f.carried && !solid(f.dim, { x: f.loc.x + Math.sign(vx) * 1.1, y: f.loc.y + 1.2, z: f.loc.z }) && !solid(f.dim, { x: f.loc.x, y: f.loc.y + 1.2, z: f.loc.z + Math.sign(vz) * 1.1 })) { if (++f.stuck >= 2) f.carried = true; } else f.stuck = 0; f.want = 0; f.from = { ...f.loc }; }
 }
 /** He aims at where you will be, not at where you are. Who keeps running in one circle is met; who turns back in time is not. */
 const ahead = (f, p, ticks) => { const v = f.pace?.id === p.id ? f.pace : { x: 0, z: 0 }, k = ticks * TEMPER[f.ph].lead; return { x: p.location.x + v.x * k, z: p.location.z + v.z * k }; };
@@ -238,7 +240,7 @@ export function playMove(f, p) {
     const until = f.act === "chain" ? a.n - lock : first ? first[0] - lock : -1;
     if (m?.behind) {                                                               // his arm comes round over his right: the body goes with it, and he makes himself room
       if (f.act !== "kick" && t > 8 && t <= first?.[1]) { f.yaw -= 2.4; const x = f.loc.x - p.location.x, z = f.loc.z - p.location.z, d = Math.hypot(x, z) || 1; if (d < (f.ph < "3" ? 4.8 : 6.2) && t < first[0]) { dx = x / d * 0.13; dz = z / d * 0.13; } }
-    } else if (t < until) f.yaw = turn(f.yaw, facing(f, ahead(f, p, Math.min(14, (first ? (first[0] + first[1]) / 2 : a.n + 8) - t))), T.turn * (S.indexOf(first) > 0 ? 0.55 : 1));
+    } else if (t < until) f.yaw = turn(f.yaw, facing(f, ahead(f, p, Math.min(14, (first ? (first[0] + first[1]) / 2 : a.n + 1) - t))), T.turn * (S.indexOf(first) > 0 ? 0.55 : 1));
     if (a.road && t <= Math.max(0, until) && a.road[a.n - 1] > 1) { const d = Math.hypot(p.location.x - f.loc.x, p.location.z - f.loc.z); f.k = Math.max(0.25, Math.min(1.45, (d - (f.ph === "4" ? 6 : f.ph === "3" ? 7.4 : 5.2)) / a.road[a.n - 1])); }          // a leap ends where you were, not always equally far
   }
   if (a.road && t > 0) { const go = (a.road[Math.min(t, a.n - 1)] - a.road[Math.min(t - 1, a.n - 1)]) * f.k, r = f.yaw * Math.PI / 180; dx = -Math.sin(r) * go; dz = Math.cos(r) * go; }
@@ -265,7 +267,7 @@ function endMove(f, p, m) {
   if (f.act === "grab") { const v = f.caught; f.caught = undefined; if (v) { f.held = v; v.from = undefined; f.landed = true; setAct(f, weak(v.p) ? "grab_head" : "grab_bites"); } else setAct(f, "grab_empty"); return; }
   if (f.act === "chain") {                                                         // the hand opens: who still stands on the line is caught
     const far = BODIES[f.ph].acts.chain_held.held[8], reach = -far[2]; let v;
-    for (const q of around(f, 40).filter(fair)) { const s = see(f, q), r = s.a * Math.PI / 180, on = Math.cos(r) * s.d, off = Math.abs(Math.sin(r) * s.d); if (off < 1.15 && on > 3 && on < reach + 3 && s.up < 16 && (!v || on < v.on)) v = { q, on }; }
+    for (const q of around(f, 40).filter(fair)) { const s = see(f, q), r = s.a * Math.PI / 180, on = Math.cos(r) * s.d, off = Math.abs(Math.sin(r) * s.d); if (off < 1.25 && on > reach - 5 && on < reach + 3 && s.up < 16 && (!v || on < v.on)) v = { q, on }; }
     f.landed = !!v; if (v) { f.coming = { p: v.q }; setAct(f, weak(v.q) ? "chain_head" : "chain_held"); } else setAct(f, "chain_floor"); return;
   }
   if (f.act === "skitter" && Math.random() < 0.6) { const n = f.ph === "2" ? "lunge" : "lunge_late"; begin(f, n); return; }          // it leaves in order to come back
