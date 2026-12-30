@@ -4,6 +4,7 @@ import * as H from "./scripts/humbaba.js";
 import { BODIES } from "./scripts/humbaba_data.js";
 import { ARENA_Y } from "./scripts/babel_rooms.js";
 import { weights, draw, near } from "./scripts/boss_brain.js";
+let seed = +(process.env.SEED ?? 1) * 7919 + 13; Math.random = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };          // the same fights every time; SEED=n for others
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log("FAIL", m); } else console.log("ok  ", m); };
 const LOUD = process.env.LOUD, warned = []; console.warn = (...a) => warned.push(a.join(" "));
 let nid = 0; const Y = ARENA_Y + 1;
@@ -17,7 +18,7 @@ class Dim {
     if (/lightning/.test(id)) { this.bolts.push({ l, tick: system.currentTick }); return {}; }
     const b = Object.values(BODIES).find((q) => q.id === id), d = this, e = { id: `e${++nid}`, typeId: id, location: { ...l }, isValid: true, dimension: d, hp: b?.health ?? 20, props: { "qol:beaten": false }, v: { x: 0, y: 0, z: 0 }, rot: 0,
       setProperty(k, v) { this.props[k] = v; }, getProperty(k) { return this.props[k]; }, remove() { this.isValid = false; d.ents = d.ents.filter((q) => q !== this); }, teleport(p, o) { this.location = { x: p.x, y: p.y, z: p.z }; if (o?.rotation) this.rot = o.rotation.y; }, setRotation(r) { this.rot = r.y; },
-      getVelocity() { return this.v; }, clearVelocity() { this.v = { x: 0, y: 0, z: 0 }; }, applyImpulse(v) { this.v = { x: v.x, y: v.y, z: v.z }; },
+      getComponent(n) { const e = this; return /health/.test(n) ? { get currentValue() { return e.hp; } } : undefined; }, getVelocity() { return this.v; }, clearVelocity() { this.v = { x: 0, y: 0, z: 0 }; }, applyImpulse(v) { this.v = { x: v.x, y: v.y, z: v.z }; },
       applyDamage(n, o) { if (this.ouch > system.currentTick) return false; this.ouch = system.currentTick + 10; if (this.hp - n <= 0) { this.props["qol:beaten"] = true; return true; } this.hp -= n; return true; } };
     this.ents.push(e); return e;
   }
@@ -71,7 +72,7 @@ function whole(kind, mortal) {
 for (const k of Object.keys(BOTS)) {
   const mort = k !== "still", r = whole(k === "still" ? "greedy" : k, false), n = Object.values(r.used).reduce((a, b) => a + b, 0); sum[k] = r; if (k === "still") continue;
   console.log(`     ${k.padEnd(8)} ${(r.ticks / 20).toFixed(0)} s, moves ${n}, caught ${r.caught ?? 0} of ${r.tries ?? 0}, hurt ${r.hits} times for ${r.taken.toFixed(0)}, thinking ${(100 * r.think / (r.act + r.think)).toFixed(0)}%, resting ${(100 * r.tired / (r.act + r.think)).toFixed(0)}%, bodies ${r.changes.map(([p, t]) => p + "@" + (t / 20).toFixed(0)).join(" ")}`);
-  ok(r.changes.map((c) => c[0]).join() === "0,1,2,3,4,dying,erased,remains", `${k}: all bodies, in order`); ok(dim.items.map((i) => i.id).sort().join() === "qol:broken_hilt,qol:humbaba_eye", `${k}: hilt and eye lie there`); ok(dim.bolts.length === 5 && dim.bolts[4].tick === dim.items[0].tick, `${k}: five bolts, the last one breaks him into two things`); ok(!r.far, `${k}: he never leaves the summit`);
+  ok(r.changes.map((c) => c[0]).join() === "0,1,2,3,4,dying,erased,remains", `${k}: all bodies, in order`); ok(dim.items.map((i) => i.id).sort().join() === "qol:broken_hilt,qol:humbaba_eye", `${k}: hilt and eye lie there`); ok(dim.bolts.length === 5 && dim.items[0].tick - dim.bolts[4].tick >= 12 && dim.items[0].tick - dim.bolts[4].tick < 20, `${k}: five bolts, the last one breaks him into two things`); ok(!r.far, `${k}: he never leaves the summit`);
   ok((r.same ?? 0) <= 3, `${k}: never the same move more than three times running (${r.same})`);
   ok(!r.post, `${k}: he goes round his post (${r.post ?? 0})`);
   if (LOUD) console.log(r.used);

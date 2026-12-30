@@ -11,7 +11,7 @@ import { ARENA_Y } from "./babel_rooms.js";
 import { BODIES } from "./humbaba_data.js";
 import { bigTargets } from "./chainsword.js";
 import { near as nearest } from "./boss_brain.js";
-import { bossKit, rnd, alive, xyz, cmd, set, say, sound, dust, shake, later, health, fair, around, at, facing, white, push } from "./boss_kit.js";
+import { bossKit, rnd, alive, xyz, cmd, set, say, sound, dust, shake, later, health, fair, around, at, facing, white, push, bolt, CLEAR } from "./boss_kit.js";
 
 export const HARM = 2.0;                 // his blows times this, before armour. He said: numbers later
 export const JOINTS = 21, HAND = 4, POST_HIGH = 13, OUT = 1.65, HOME_R = 17, SEEN = 60;
@@ -32,9 +32,9 @@ const beast = (quick) => ({
 });
 export const MOVES = {
   1: beast(false), 2: beast(true),
-  3: { glide: { at: [0, 4.6], w: 24, cd: 110, cost: 0, any: true, go: 0.3, for: 17 }, jab: { at: [5, 9], w: 24, cd: 40, cost: 1, any: true }, flail: { at: [4.8, 9], w: 22, cd: 130, cost: 3 }, yank: { at: [7.6, 14], w: 18, cd: 130, cost: 2, heavy: true, far: true, soft: 5 }, drop: { strikes: [], at: [0, 4.6], w: 16, cd: 200, cost: 2, heavy: true, any: true }, chain: { hands: true, lock: 11, stretch: 1, at: [6.4, 13], w: 30, cd: 190, cost: 2, heavy: true, far: true, soft: 3 }, reel: { round: { turn: 2.4, room: 6.2 }, at: [0, 8.4], w: 30, cd: 90, cost: 1, behind: true } },
+  3: { glide: { at: [0, 4.6], w: 24, cd: 110, cost: 0, any: true, go: 0.3, for: 17 }, jab: { at: [5, 9], w: 24, cd: 40, cost: 1, any: true }, flail: { at: [4.8, 9], w: 22, cd: 130, cost: 3 }, yank: { at: [7.6, 14], w: 18, cd: 130, cost: 2, heavy: true, far: true, soft: 5 }, drop: { strikes: [], at: [0, 4.6], w: 16, cd: 200, cost: 2, heavy: true, any: true }, chain: { hands: true, lock: 5, fit: { d: 9.9, by: 0.09 }, stretch: 0.5, at: [7, 12.6], w: 30, cd: 190, cost: 2, heavy: true, far: true, soft: 3 }, reel: { round: { turn: 2.4, room: 6.2 }, at: [0, 8.4], w: 30, cd: 90, cost: 1, behind: true } },
   4: { slash: { at: [4, 6.4], w: 24, cd: 36, cost: 1, any: true }, combo: { at: [3.8, 8.4], w: 22, cd: 130, cost: 3 }, blade_sweep: { at: [3.8, 8], w: 14, cd: 120, cost: 2 }, cleave: { at: [3.6, 8.2], w: 10, cd: 140, cost: 2, heavy: true }, cleave_late: { at: [3.6, 8.2], w: 9, cd: 190, cost: 2, heavy: true },
-    pounce: { at: [8, 16.5], w: 20, cd: 130, cost: 2, heavy: true, far: true, soft: 4 }, pounce_late: { at: [8, 16.5], w: 11, cd: 200, cost: 2, heavy: true, far: true, soft: 4 }, whirl: { strikes: [[44, 92, "blade", 9]], again: 14, at: [0, 9.4], w: 9, cd: 380, cost: 3, any: true }, chain: { hands: true, lock: 11, stretch: 0.5, at: [7.4, 14.5], w: 26, cd: 180, cost: 2, heavy: true, far: true, soft: 3 }, turn_cut: { round: { turn: 2.4, room: 6.2 }, at: [2, 8.4], w: 30, cd: 80, cost: 1, behind: true } },
+    pounce: { at: [8, 16.5], w: 20, cd: 130, cost: 2, heavy: true, far: true, soft: 4 }, pounce_late: { at: [8, 16.5], w: 11, cd: 200, cost: 2, heavy: true, far: true, soft: 4 }, whirl: { strikes: [[44, 92, "blade", 9]], again: 14, at: [0, 9.4], w: 9, cd: 380, cost: 3, any: true }, chain: { hands: true, lock: 5, fit: { d: 11, by: 0.05 }, stretch: 0.5, at: [8.6, 13], w: 26, cd: 180, cost: 2, heavy: true, far: true, soft: 3 }, turn_cut: { round: { turn: 2.4, room: 6.2 }, at: [2, 8.4], w: 30, cd: 80, cost: 1, behind: true } },
 };
 // his temper: how long he thinks [from, to] ticks, how far he likes to be, how fast he walks and turns, breath before he must rest, and how likely a string goes on
 export const TEMPER = {
@@ -47,29 +47,36 @@ export const OFFERINGS = { pact: ["qol:dark_pact"], kippah: ["qol:kippa", "qol:q
 const OFFER_NAME = { pact: "the Dark Pact", kippah: "the kippah", mecca: "the Mecca block", communion: "the Communion" };
 
 const K = bossKit({
-  family: FAMILY, bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, gone: GONE, moves: MOVES, temper: TEMPER, harm: HARM, reach: HOME_R, hand: HAND,
-  on: { cue, event: happens, during: (f) => { if (f.act === "grab" && f.t >= 43) seize(f); }, ended, change: (f) => change(f), lost: (f) => lost(f), stage: (f) => { if (f.act !== "break_free" || f.stage !== "change") return false; K.playMove(f, undefined); if (f.act !== "break_free") K.ready(f); return true; },
+  family: FAMILY, bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, gone: GONE, moves: MOVES, temper: TEMPER, harm: HARM, reach: HOME_R, hand: HAND, fury: 0.4, rage: 0.45, feet: { 1: [8, 12, 15, 18], 2: [8, 12, 15, 18], 4: [15, 18] },
+  on: { cue, event: happens, during: (f) => { if (f.act === "grab" && f.t >= 43) seize(f); else if (f.act === "chain") flying(f); }, ended, change: (f) => change(f), lost: (f) => lost(f), stage: (f) => { if (f.act !== "break_free" || f.stage !== "change") return false; K.playMove(f, undefined); if (f.act !== "break_free") K.ready(f); return true; },
     glide: (f) => { if (f.t % 4 === 0) dust(f, "qol:violet", { x: f.loc.x, y: f.loc.y + 0.3, z: f.loc.z }); },
     bit: (f, p) => { const l = p.location; dust(f, "qol:gore", { x: l.x, y: l.y + 1.2, z: l.z }); sound(f, "mob.ravager.bite", l, 0.8); },
     slam: (f, q, r) => { sound(f, "mace.heavy_smash_ground", q, 0.7, 3); shake(f, q, 0.35, 0.35); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; dust(f, "qol:dust_ring", { x: q.x + Math.cos(a) * r * 0.5, y: q.y + 0.2, z: q.z + Math.sin(a) * r * 0.5 }); } },
-    hurt: (f, part, q, box) => { dust(f, "qol:gore", q); if (!box) sound(f, "hit.bone_block", q, 0.8); },
-    tick: (f) => { if (f.coming && f.t >= 8) { const v = f.coming; f.coming = undefined; if (alive(v.p) && fair(v.p)) { f.held = { p: v.p }; harm(f, v.p, 3, undefined); } } },
+    hurt: (f, part, q) => { dust(f, "qol:gore", q); sound(f, "hit.bone_block", q, 0.7 + Math.random() * 0.2, 1.2); if (f.ph !== "3") sound(f, "mob.slime.squish", q, 0.7, 0.8); if (f.clock > (f.cry ?? 0)) { f.cry = f.clock + 30 + Math.random() * 40; sound(f, f.ph === "3" ? "mob.skeleton.hurt" : "mob.ravager.hurt", f.loc, 0.55, 2); } },
+    swing: (f, [, , limb, power], q, first) => { if (first) sound(f, limb === "blade" ? "item.trident.throw" : "mob.phantom.swoop", q, power > 7 ? 0.5 : 0.8, 1.6); if (limb === "blade") dust(f, "qol:violet", q); },
+    step: (f, q, j) => { const hand = j < 13; sound(f, "mob.ravager.step", q, hand ? 0.9 : 0.6, hand ? 0.8 : 1.6); if (!hand) { dust(f, "qol:dust_ring", q); shake(f, q, 0.06, 0.12, 9); } },
+    tired: (f) => sound(f, "mob.horse.breathe", f.loc, 0.4, 3), rage: (f) => { for (const p of around(f, 40)) say(p, "§4§o" + RAGE[f.ph]); },
     broken: (f, part, q) => { sound(f, "mob.zombie.woodbreak", f.loc, 0.5, 4); gore(f, q ?? { x: f.loc.x, y: f.loc.y + 2, z: f.loc.z }, 0, 7); shake(f, f.loc, 0.25, 0.4); } },
 });
 export const { fights, act, setAct, pose, body, extra, drop, ready, watch, see, begin, playMove, rest, harm, bite, slam, freeHeld, limbUnder, wound, onStruck, onSwing, limbAt, step } = K;
 export const bossSong = K.songFor, start = (dim, base, opts = {}) => K.start(dim, base, { stage: "hung", post: opts.id ? 1.6 : undefined, ...opts });
-/** What he says before a blow. */
+const RAGE = { 1: "He has stopped being careful.", 2: "It hurts him. Good for nobody.", 3: "The threads pull harder.", 4: "He is not playing any more." };
+/** What he says before a blow. The grab and the chain each have a voice of their own; a late blow sounds like the early one, that is its trick. */
 function cue(f, m) {
   if (m.go) return sound(f, "mob.slime.squish", f.loc, 0.4, 3);          // the shadow under him runs, and he is taken along
+  if (f.act === "grab") sound(f, "mob.warden.sonic_charge", f.loc, 1.3, 2.5); if (f.act === "chain") sound(f, "fall.chain", f.loc, 0.5, 4);
   sound(f, m.heavy ? "mob.ravager.roar" : "mob.hoglin.angry", f.loc, f.ph === "4" ? 0.55 : 0.8 + Math.random() * 0.2, 2);
 }
 /** The ends that are decided by luck and feet: the hand closes on somebody or on nothing, and so does the chain. */
 function ended(f) {
   if (f.act === "grab") { const v = f.caught; f.caught = undefined; if (v) { f.held = v; v.from = undefined; f.landed = true; setAct(f, weak(v.p) ? "grab_head" : "grab_bites"); } else setAct(f, "grab_empty"); return true; }
   if (f.act !== "chain") return false;
-  const far = BODIES[f.ph].acts.chain_held.held[8], reach = -far[2]; let v;
-  for (const q of around(f, 40).filter(fair)) { const s = see(f, q), r = s.a * Math.PI / 180, on = Math.cos(r) * s.d, off = Math.abs(Math.sin(r) * s.d); if (off < 1.25 && on > reach - 5 && on < reach + 3 && s.up < 16 && (!v || on < v.on)) v = { q, on }; }
-  f.landed = !!v; if (v) { f.coming = { p: v.q }; setAct(f, weak(v.q) ? "chain_head" : "chain_held"); } else setAct(f, "chain_floor"); return true;
+  const v = f.caught; f.caught = undefined; f.landed = !!v; if (v) { f.held = { p: v.p }; harm(f, v.p, 3, undefined); setAct(f, weak(v.p) ? "chain_head" : "chain_held"); } else setAct(f, "chain_floor"); return true;
+}
+/** The sword on its way down: the blade itself must touch you. Until then you can still step aside. */
+function flying(f) {
+  const go = BODIES[f.ph].acts.chain.ev?.find((e) => e[1] === "sword_flies")?.[0] ?? 52; if (f.t <= go || f.caught) return;
+  const p = around(f, 40).find((q) => fair(q) && K.meets(f, q, "blade")); if (p) f.caught = { p };
 }
 const weak = (p) => health(p) <= 8;          // four hearts or less when he has you: then it is the head
 
@@ -79,13 +86,6 @@ export const towerState = (id) => whole()[id] ?? { o: [] };
 const keep = (id, v) => { try { world.setDynamicProperty(KEY, JSON.stringify({ ...whole(), [id]: v })); } catch (e) { warnOnce("humbaba-save", e); } };
 const idOf = (s) => `${s.x},${s.z}`;
 
-// ---- lightning, always on the tick of what it does
-export function bolt(f, p) {
-  try { f.dim.spawnEntity("minecraft:lightning_bolt", p); } catch (e) { warnOnce("humbaba-bolt", e); }
-  shake(f, p, 0.6, 0.5, 40);
-  const x = Math.floor(p.x), y = Math.floor(p.y), z = Math.floor(p.z);
-  for (const t of [1, 3, 8, 20]) later(f, t, () => cmd(f.dim, `fill ${x - 3} ${y - 2} ${z - 3} ${x + 3} ${y + 3} ${z + 3} air replace fire`));          // it must not burn the grove
-}
 // ---- the post and the bones on it
 const postFront = (f) => ({ x: f.base.x + -Math.sin(f.yaw * Math.PI / 180) * OUT, y: f.base.y, z: f.base.z + Math.cos(f.yaw * Math.PI / 180) * OUT });
 /** Only blocks the game has: his post is raised with the wood it is made of, and gets a foot of stone stairs. */
@@ -126,8 +126,8 @@ export function change(f) {
     later(f, d + e.n, () => { body(f, "remains", "idle"); });
     later(f, d + e.n + 50, () => {                                                 // THE LAST BOLT: two things to pick up
       const spots = [["hilt", "qol:broken_hilt"], ["eye", "qol:humbaba_eye"]].map(([k, item]) => { const v = BODIES.remains[k]; return [at(f, v[0], v[1] + 0.2, v[2]), item]; }), mid = { x: (spots[0][0].x + spots[1][0].x) / 2, y: f.loc.y, z: (spots[0][0].z + spots[1][0].z) / 2 };
-      bolt(f, mid); white(f, 0.8);
-      for (const [p, item] of spots) { dust(f, "qol:gore", p); try { const it = f.dim.spawnItem(new ItemStack(item, 1), p); it.clearVelocity?.(); it.applyImpulse?.({ x: 0, y: 0.25, z: 0 }); } catch (x) { warnOnce("humbaba-drop", x); } }
+      bolt(f, mid); white(f, 1.1); try { f.e.remove(); } catch {}
+      later(f, CLEAR, () => { for (const [p, item] of spots) { dust(f, "qol:gore", p); try { const it = f.dim.spawnItem(new ItemStack(item, 1), p); it.clearVelocity?.(); it.applyImpulse?.({ x: 0, y: 0.25, z: 0 }); } catch (x) { warnOnce("humbaba-drop", x); } } });          // after the fire is out: lightning burns what lies on the ground
       if (f.id) keep(f.id, { ...towerState(f.id), dead: 1 });
       for (const p of around(f, 60)) { try { p.onScreenDisplay.setTitle("§4Humbaba is no more", { fadeInDuration: 10, stayDuration: 70, fadeOutDuration: 30 }); } catch {} }
       f.song = undefined; f.stage = "over"; later(f, 60, () => drop(f));
@@ -149,6 +149,7 @@ function happens(f, what, power) {
   if (what === "thrown" || what === "let_go" || what === "body_dropped") { const v = f.held; if (v) { freeHeld(f); const r = f.yaw * Math.PI / 180, k = what === "thrown" ? 1.5 : 0.5; try { v.p.applyKnockback({ x: -Math.sin(r + 0.6) * k, z: Math.cos(r + 0.6) * k }, what === "thrown" ? 0.6 : 0.2); } catch {} } return; }
   if (what === "heave" || what === "foot" || what === "hand_down" || what === "sword_down") { sound(f, "mob.ravager.step", l, 0.5, 3); shake(f, l, 0.18, 0.25); return; }
   if (what === "lands" || what === "off_the_post") { slam(f, { ...l }, 3, 0); return; }
+  if (what === "breath") return sound(f, "mob.horse.breathe", l, f.ph === "4" ? 0.35 : 0.45, 3);
   if (what === "crack") return sound(f, "mob.zombie.woodbreak", l, 0.7, 1.5);
 }
 // ---- caught

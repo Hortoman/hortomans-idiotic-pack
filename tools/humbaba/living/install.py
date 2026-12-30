@@ -6,6 +6,7 @@ HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[2]; BP, RP = ROOT / 
 BODY = {"0": "phase0", "1": "phase1", "2": "phase2", "3": "phase3", "4": "phase4", "dying": "dying", "erased": "erased", "remains": "remains", "skin": "skin"}
 NAME = {"0": "Hung Bones", "1": "Humbaba, the Starved", "2": "Humbaba, the Flayed", "3": "Humbaba, the Held", "4": "Humbaba", "dying": "Humbaba", "erased": "Humbaba", "remains": "What is left of Humbaba", "skin": "Skin of Humbaba"}
 HEALTH = {"1": 600, "2": 520, "3": 520, "4": 800}; BOX = {"0": (1.2, 6.0), "1": (1.7, 4.6), "2": (1.6, 4.4), "3": (1.6, 4.4), "4": (1.8, 5.2)}          # first guesses: he said health and damage come later
+MELT = {"walk": .3, "idle": .2}          # seconds in which one move becomes the next: longest out of the walk, whose hands may be anywhere
 def load(p): return json.loads(p.read_text())
 def save(p, d): p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(d, separators=(",", ":")) + "\n")
 def pack(J):
@@ -35,7 +36,7 @@ def main():
         save(RP / f"models/entity/{n}.geo.json", geo); save(RP / f"animations/{n}.animation.json", {"format_version": "1.8.0", "animations": clips})
         go = lambda i: [{f"s{j}": f"query.property('qol:act') == {j}"} for j in range(len(acts)) if j != i]
         # a blow that has begun must be there at once; only the way back to standing melts longer
-        states = {f"s{i}": {"animations": [f"a{i}"], "transitions": go(i), "blend_transition": .12, "blend_via_shortest_path": True} for i in range(len(acts))}
+        states = {f"s{i}": {"animations": [f"a{i}"], "transitions": go(i), "blend_transition": MELT.get(acts[i], .15), "blend_via_shortest_path": True} for i in range(len(acts))}
         save(RP / f"animation_controllers/{n}.animation_controllers.json", {"format_version": "1.10.0", "animation_controllers": {f"controller.animation.qol_{n}": {"initial_state": "s0", "states": states}}})
         save(RP / f"render_controllers/{n}.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {f"controller.render.qol_{n}": {"arrays": {"textures": {"Array.coats": [f"Texture.{c}" for c in coats]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Array.coats[query.property('qol:coat')]"]}}})
         save(RP / f"entity/{n}.entity.json", client(b, id_, n, acts, coats, anims)); save(BP / f"entities/{n}.json", entity(b, id_, acts, coats)); lang.append(f"entity.{id_}.name={NAME[b]}")
