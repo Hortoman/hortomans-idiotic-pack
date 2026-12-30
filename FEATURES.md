@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.71.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.70.3. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -10,7 +10,7 @@ Read from the code, up to version 2.71.0. "Untested" means only mock tests have 
 
 ## 1. Mobs
 
-Overworld natural spawns by biome are **ON by default** (including the 7 Megafauna, with finished bodies since 2.71.0, and 3 roaming beetle previews) and can be toggled or scaled live per family under **World & Cheats > Ecosystem & Spawns `[World]`**. You can also spawn any mob directly via **World & Cheats > Spawn Mobs** or spawn eggs.
+Overworld natural spawns by biome are **ON by default** (including the 7 Megafauna, with finished bodies, and 3 roaming beetle previews) and can be toggled or scaled live per family under **World & Cheats > Ecosystem & Spawns `[World]`**. You can also spawn any mob directly via **World & Cheats > Spawn Mobs** or spawn eggs.
 
 ### Mounts (tame and ride)
 
@@ -401,7 +401,7 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 * **Quick wheel:** floating translucent panel with a `×` button (`28×28`): `Fullmap`/`Close Map`, `Map Modes` (`Auto`, `2.5D Map`, `Rei 2D`, `Cave Scan`, `Zoom: Nx`), `Gear & Tools` (`Sort Inv`, `Dump Chests`, `Night Vision`, `Waypoint`, `Pin Menu` in Slot 9), `Worlds & Tome` (`Go to Zoo`, `Zoo Grounds`, `Leave Zoo`, `Creaturepedia`, `Babel Menu`), `Diagnostics`, and `Full Menu`. With the Pack Menu in Slot 9 **or** Slot 9 empty, a 3-bar button at the top opens it too (returning to your previous slot). Fullmap also has its own top-right `×` close button (`24×24`), closing regardless of what sits in Slot 9.
 * **Wheel for your mounts:** tap a tamed one with the Pack Menu in hand, or crouch and tap with the reins or a whistle: stay or follow, come here, its ability when it has one, pin, guide.
 * **Plate at the top:** name and health of what you look at, on its own actionbar factory host. It hides while an event banner or Fullmap is up.
-* **Diagnostics (`/qol:diag`):** built for Android screenshots and recordings — scannable QR codes (Pack 1/2, 2/2 and Zoo), an opt-in 2-line Live HUD strip, 1-tap Record Bug Clip, and high-contrast 2-page Screenshot Cards (PC text copy is last). Since 2.71.0 it also times all the scripts of the pack: average, p95 and worst tick, how fast the world really runs (20 is full speed), animals loaded and the five dearest parts.
+* **Diagnostics (`/qol:diag`):** built for Android screenshots and recordings — scannable QR codes (Pack 1/2, 2/2 and Zoo), an opt-in 2-line Live HUD strip, 1-tap Record Bug Clip, and high-contrast 2-page Screenshot Cards (PC text copy is last). It also times the script loops of the pack: average, p95 and worst tick, how fast the world really runs (20 is full speed), animals loaded and the five dearest parts.
 * To turn off, in Settings, Controls & HUD: the small button, the plate, the wheel by crouching with any item, and the look + sneak gestures. The new look of the menus has no switch.
 
 ### Minimap (2.64.0, untested in game)
