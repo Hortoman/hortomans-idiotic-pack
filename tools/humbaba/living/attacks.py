@@ -4,6 +4,7 @@
 x: seconds, loop, tell (first and last picture of the warning), hits [frame, at (units from his hips on the ground, front is -z), blocks, tip, size (blocks: across, high, deep), power], travel (how far the mob itself has gone, picture by picture: take it off with on_spot for the game), more: props(i) -> what else to draw
 Curves: flow() of moves.py. The trunk leads, then the shoulder, the elbow, the wrist drags behind the forearm, each finger a little after the one before"""
 from moves import *
+import curve as CV
 BLOCK = 11.0
 FPS = 20
 def f19(n): a, b, c = FINGERS[n] if isinstance(n, str) else n; return np.concatenate((np.ravel(a), np.ravel(b), np.ravel(c))).astype(float)
@@ -295,21 +296,21 @@ def carried(g, n):
     return [[(p[0], p[2] - (2 if k[:4] == "foot" else 0), max(0.0, g.load(k, i / FPS))) for k in g.limbs for p in (g.foot(k, i / FPS)[0],) if g.foot(k, i / FPS)[1]] for i in range(n)]
 def lord_walk(M, n=52):
     """phase 4: he walks as if he had never done anything else. Two long legs, a level head, both hands ready; the sword does not swing, the body goes round it"""
-    sp = 27.0; g = Glide(sp, n / FPS, footL=[(0, 1.58, (10, 1.9, -15), 5)], footR=[(1.3, 2.88, (-10, 1.9, -15), 5)])
+    sp = 27.0; g = CV.bent(Glide(sp, n / FPS, footL=[(0, 1.58, (10, 1.9, -15), 5)], footR=[(1.3, 2.88, (-10, 1.9, -15), 5)]))
     A = Act(M, n, True, soft=3.4, body=[(0, (1.6, 6.6, 4, -1, -5, 2)), (13, (3.2, 8.2, 4, 0, 0, 0)), (26, (-1.6, 6.6, 4, -1, 5, -2)), (39, (-3.2, 8.2, 4, 0, 0, 0))], chest=[(0, (1, 11, -3)), (26, (1, -11, 3))], head=[(0, (-2, 0, 0))], jaw=[(0, 3), (20, 6)], breath=.35, look=(0, 22, -90),
         R=dict(swing=[(0, (38, -46, .84)), (26, (30, -52, .86))], blade=[(0, (.35, .15, .30, -.9))]), L=dict(swing=[(0, (28, -50, .82)), (26, (40, -40, .84))], fingers=[(0, "claw"), (18, "splay"), (34, "claw")]))
     def feet(P, i):
         for q, yw in (("R", 8), ("L", -8)): p, down, x, _ = g.foot("foot" + q, i / FPS); M.leg(P, q, p, 34 * mj(x, .55, 1) if down else 34 * (1 - mj(x, 0, .85)) + 6 * math.sin(math.pi * x) ** 2, yw, -8 - 8 * x if down else -16 + 8 * mj(x))
-    A.feet = feet; A.k["carried"] = carried(g, n); F = A.run(); toe = lambda P, q: P.at("foot" + q, M.S["foot" + q]["head"] + (0, -1.4, -5.0)); print("lord_walk: worst slip", round(max(float(np.linalg.norm(toe(F[i + 1], q) - toe(F[i], q) - (0, 0, sp / FPS))) for q in "RL" for i in range(n - 1) if all(g.foot("foot" + q, j / FPS)[1] for j in (i, i + 1))), 3))
+    CV.bank(A); A.feet = feet; A.k["carried"] = carried(g, n); F = A.run(); toe = lambda P, q: P.at("foot" + q, M.S["foot" + q]["head"] + (0, -1.4, -5.0)); print("lord_walk: worst slip", round(max(float(np.linalg.norm(toe(F[i + 1], q) - toe(F[i], q) - (0, 0, sp / FPS))) for q in "RL" for i in range(n - 1) if all(g.foot("foot" + q, j / FPS)[1] for j in (i, i + 1))), 3))
     return done(M, F, "lord_walk", loop=True, speed=sp)
 # ---- 12
-def blade_sweep(M, n=86):
-    """phase 4: the sword goes back behind him, all of it, and waits level; then one long cut from his right to his left at the height of a throat. The feet step into it, the left hand lies open behind for balance"""
-    f = dict(R=[(0, 34, (-11, 4), 14, 0), (43, 66, (-13, -11), 6, 6), (78, 999, (-11, 4), 14, 5)], L=[(0, 14, (11, -4), -14, 0), (25, 68, (13, -5), -22, 5), (76, 999, (11, -4), -14, 3)])
-    A = Act(M, n, body=[(0, (0, 7, 5, -3, 0, 0)), (26, (-3, 3, 9, -6, 28, 5)), (37, (-4, 2.4, 10, -7, 34, 6)), (44, (0, 1.5, 1, -24, -6, -3)), (50, (3, 2, 0, -24, -34, -6)), (62, (2, 3.5, 2, -18, -26, -3)), (n - 1, (0, 7, 5, -3, 0, 0))], chest=[(0, (-2, 0, 0)), (28, (-2, 26, 4)), (38, (-2, 32, 5)), (45, (-12, -10, -3)), (52, (-10, -32, -5)), (64, (-6, -16, 0)), (n - 1, (-2, 0, 0))], head=[(0, (0, 0, 0)), (30, (4, 0, 6)), (46, (4, 0, -4)), (n - 1, (0, 0, 0))], jaw=[(0, 3), (36, 1), (44, 34), (56, 12), (n - 1, 3)], feetR=f["R"], feetL=f["L"], sharp=[(43, 7, .9)], breath=.6, look=(0, 18, -80),
-        R=dict(swing=[(0, (34, -50, .86)), (16, (72, -24, .90)), (28, (112, -6, .97)), (38, (122, -4, .99)), (41, (70, -20, 1)), (43, (22, -30, 1.02)), (45, (-24, -30, 1)), (50, (-66, -18, .88)), (64, (-20, -34, .82)), (n - 1, (34, -50, .86))], blade=[(0, (.35, .15, .30, -.9)), (20, (.5, -.6, .55, -.2)), (30, (.75, -.3, .30, .35)), (38, (.8, -.2, .28, .40)), (42, (.9, -.35, .42, -.2)), (45, (.9, .20, .46, -.35)), (52, (.8, .5, .35, -.1)), (66, (.4, .4, .5, -.6)), (n - 1, (.35, .15, .30, -.9))]),
-        L=dict(swing=[(0, (34, -46, .84)), (30, (10, -20, .74)), (39, (0, -14, .72)), (46, (90, -2, .92)), (58, (110, 0, .92)), (n - 1, (34, -46, .84))], palm=[(0, (-.6, -.2, .5)), (34, (-.4, -.8, -.4)), (50, (0, -.9, -.4)), (n - 1, (-.6, -.2, .5))], fingers=[(0, "claw"), (30, "splay"), (60, "limp"), (n - 1, "claw")]))
-    F = A.run(); c = min(range(39, 50), key=lambda i: abs(F[i].at("sword", M.tip)[0])); return done(M, F, "blade_sweep", (12, 38), [hit(M, F, c, "blade", (12, 1.5, 6), 14)], plants=f)
+def blade_sweep(M, n=94):
+    """phase 4: the sword goes back behind him, all of it, and waits level, the whole of him wound up over his right leg; then one long cut from his right to his left at the height of a throat. He steps through it, and it does not let him go: it pulls him round and down over his front leg before he has it back"""
+    f = dict(R=[(0, 34, (-11, 4), 14, 0), (43, 72, (-7, -19), -16, 7), (86, 999, (-11, 4), 14, 5)], L=[(0, 12, (11, -4), -14, 0), (24, 52, (17, -7), -26, 6), (61, 74, (15, 4), -30, 4), (84, 999, (11, -4), -14, 3)])
+    A = Act(M, n, body=[(0, (0, 7, 5, -3, 0, 0)), (26, (-6, 1.4, 11, -6, 34, 9)), (37, (-7, .2, 12.5, -7, 42, 11)), (41, (-3, 0, 6, -20, 20, 4)), (44, (1, .6, -2, -29, -8, -4)), (50, (6, .4, -7, -33, -44, -13)), (56, (7, -.6, -8, -35, -54, -15)), (66, (4, 2, -3, -24, -38, -8)), (76, (1, 5, 3, -10, -14, -2)), (n - 1, (0, 7, 5, -3, 0, 0))], chest=[(0, (-2, 0, 0)), (28, (-4, 28, 5)), (38, (-4, 36, 7)), (45, (-14, -6, -3)), (52, (-13, -36, -8)), (58, (-14, -40, -8)), (70, (-6, -18, 0)), (n - 1, (-2, 0, 0))], head=[(0, (0, 0, 0)), (30, (4, -14, 6)), (46, (4, 6, -6)), (56, (10, 34, -14)), (70, (6, 16, 0)), (n - 1, (0, 0, 0))], jaw=[(0, 3), (36, 1), (44, 40), (58, 20), (n - 1, 3)], feetR=f["R"], feetL=f["L"], sharp=[(43, 7, .9)], thud=[(44, 1.2), (57, .5)], breath=.6, look=(0, 18, -80),
+        R=dict(swing=[(0, (34, -50, .86)), (16, (72, -24, .90)), (28, (114, -4, .97)), (38, (126, -2, .99)), (41, (70, -20, 1)), (43, (22, -30, 1.02)), (45, (-24, -30, 1.02)), (50, (-66, -18, .92)), (57, (-76, -14, .86)), (70, (-20, -34, .82)), (n - 1, (34, -50, .86))], blade=[(0, (.35, .15, .30, -.9)), (20, (.5, -.6, .55, -.2)), (30, (.75, -.3, .30, .35)), (38, (.8, -.2, .28, .40)), (42, (.9, -.35, .42, -.2)), (45, (.9, .20, .46, -.35)), (52, (.8, .5, .35, -.1)), (58, (.7, .7, .3, .1)), (72, (.4, .4, .5, -.6)), (n - 1, (.35, .15, .30, -.9))]),
+        L=dict(swing=[(0, (34, -46, .84)), (30, (4, -20, .76)), (39, (-8, -14, .74)), (46, (84, -2, .94)), (55, (124, 8, .97)), (64, (112, -10, .92)), (n - 1, (34, -46, .84))], palm=[(0, (-.6, -.2, .5)), (34, (-.4, -.8, -.4)), (50, (0, -.9, -.4)), (n - 1, (-.6, -.2, .5))], fingers=[(0, "claw"), (30, "splay"), (64, "splay"), (76, "limp"), (n - 1, "claw")]))
+    F = A.run(); c = min(range(39, 50), key=lambda i: abs(F[i].at("sword", M.tip)[0])); return done(M, F, "blade_sweep", (12, 38), [hit(M, F, c, "blade", (12, 1.5, 6), 14)], plants=f, open=(54, 80))
 # ---- 13
 class Chain:
     """a chain with a hook, paid out of a hand. at(A, B, sag) -> bones to draw. In the game: a row of small links or a beam, plus the hook as a thrown thing"""

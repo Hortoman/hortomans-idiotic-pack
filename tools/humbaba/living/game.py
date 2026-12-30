@@ -199,10 +199,11 @@ def make(ph):
     d = OUT / f"phase{ph}"; d.mkdir(parents=True, exist_ok=True); geo, im = G.geometry(name); from PIL import Image
     an = {f"animation.{name}.{k}": clip(G, F, l) for k, (F, l) in C.items()}
     if ph in CV.W0:                                                  # the bends of the run, as one small layer (curve.py)
-        two = []
-        for s in (1, -1):
-            CV.CURVE = s * CV.W0[ph]; F, _ = moves_of(ph)["run"](M); W = [p.bones() for p in F]; [w.setdefault("away", HIDE) for w in W if ph > 2]; [w.__setitem__("dung", (*w["handR"][:2], 1e-3)) for w in W if ph < 3]; two.append(clip(G, W, True))
-        CV.CURVE = 0.0; an[f"animation.{name}.lean"] = CV.half_difference(*two, an[f"animation.{name}.run"], len(W)); info["run"]["lean"] = CV.W0[ph]
+        for way, w0 in CV.W0[ph].items():
+            two = []; CV.BANK = 1.0 if way == "run" else .5
+            for s in (1, -1):
+                CV.CURVE = s * w0; F, _ = moves_of(ph)[way](M); W = [p.bones() for p in F]; [w.setdefault("away", HIDE) for w in W if ph > 2]; [w.__setitem__("dung", (*w["handR"][:2], 1e-3)) for w in W if ph < 3]; two.append(clip(G, W, True))
+            CV.CURVE = 0.0; an[f"animation.{name}.lean_{way}"] = CV.half_difference(*two, an[f"animation.{name}.{way}"], len(W)); info[way]["lean"] = w0
     for k, (F, l) in C.items(): w = readback(G, an[f"animation.{name}.{k}"], F); info[k]["off"] = w[0]; print(f"   {k:12s} {len(F) / 20:5.1f} s  {len(json.dumps(an[f'animation.{name}.{k}'], separators=(',', ':'))) / 1000:6.0f} KB  worst {w}", flush=True)
     an.setdefault(f"animation.{name}.walk", {"loop": True, "animation_length": 1.0, "bones": {}})                # who never walks still needs the name
     dump = lambda p, x: p.write_text(json.dumps(x, separators=(",", ":"))); dump(d / f"{name}.geo.json", geo); dump(d / f"{name}.animation.json", {"format_version": "1.8.0", "animations": an}); [info[a].__setitem__("strikes", strikes(ph, a, J[a], info_x[a])) for a in J if a in info_x]; (d / f"{name}.moves.json").write_text(json.dumps(info)); (d / f"{name}.joints.json").write_text(json.dumps(J)); Image.fromarray(im).save(d / f"qol_{name}_a.png", optimize=True)

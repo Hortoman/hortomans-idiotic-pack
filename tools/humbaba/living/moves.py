@@ -135,8 +135,10 @@ def steps():
         handR=[(.34, 1.42, at(R, -37), 17), (2.04, 3.06, at(R, -37), 17), (3.46, 4.16, at(R, -36), 20), (4.74, 5.42, at(R, -37), 24), (6.02, 6.72, at(R, -36), 21)],
         handL=[(1.34, 1.94, at(L, -42), 16), (3.02, 3.46, at(L, -40), 14), (6.98, 7.20, at(L, -34), 15)])          # on three from 3.5 to 7: the left hand stays up. It touches once, too early, before it dares
 def walk(M, fps=20):
-    g, n = steps(), round(LOOP * fps); T = np.arange(n) / fps; W = {k: smoothed([g.load(k, t) for t in T], 2.2) for k in g.limbs}; ev = lambda c, w: bump((T - c + LOOP / 2) % LOOP - LOOP / 2, 0, w); three_ = np.clip((T - 3.5) / .35, 0, 1) * np.clip((7.0 - T) / .3, 0, 1); three_ = smoothed(three_, 2.5)
+    import curve as CV
+    g, n = CV.bent(steps()), round(LOOP * fps); T = np.arange(n) / fps; W = {k: smoothed([g.load(k, t) for t in T], 2.2) for k in g.limbs}; ev = lambda c, w: bump((T - c + LOOP / 2) % LOOP - LOOP / 2, 0, w); three_ = np.clip((T - 3.5) / .35, 0, 1) * np.clip((7.0 - T) / .3, 0, 1); three_ = smoothed(three_, 2.5)
     slip = ev(1.62, .18); vault = ev(3.92, .22) + 1.15 * ev(5.14, .24) + ev(6.46, .22); drop = ev(4.42, .17) + ev(5.72, .18) + ev(7.02, .17); b = {"x": -4.0 * W["handR"] + 3.0 * W["handL"] + 2.0 * (W["footL"] - W["footR"]), "y": 10.0 + 1.6 * W["handR"] - 1.4 * W["handL"] - 3.4 * slip + 4.6 * vault - 1.4 * drop, "z": 7 + 3.2 * vault - 2.0 * drop, "nod": -35 + 2.0 * W["handR"] - 3 * W["handL"] - 4.0 * slip - 9 * vault + 8 * drop, "yaw": 9 * np.sin(2 * np.pi * (T / 1.7 + .08)) * (1 - three_) - 13 * three_ * np.cos(2 * np.pi * (T - 3.5) / 1.27), "roll": 6 * (W["footR"] - W["footL"]) * (1 - .5 * three_) + 4 * vault, "tw": 11 * (W["handR"] - .5) * (1 - three_) - 9 * W["handL"] - 8 * slip}
+    if CV.CURVE: s_ = 1 if CV.CURVE > 0 else -1; b["roll"] = b["roll"] - 6 * s_; b["yaw"] = b["yaw"] - 4 * s_; b["x"] = b["x"] + 1.6 * s_          # into the bend
     b = {k: smoothed(v, 2.6) for k, v in b.items()}; late = {k: np.roll(v, 3) for k, v in b.items()}
     look = flow([(0, (0, 0)), (17, (0, 0)), (21, (-20, 9)), (39, (-18, 8)), (43, (6, -5)), (60, (5, -4)), (74, (4, 0)), (78, (22, -10)), (96, (20, -10)), (100, (-4, 3)), (126, (-3, 2)), (131, (0, 0))], n, 1.6, loop=True)      # he looks somewhere, holds it, looks elsewhere
     tic = ev(2.42, .045) - .8 * ev(2.53, .04) + .7 * ev(4.93, .04); poses = []
