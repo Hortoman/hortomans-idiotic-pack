@@ -3,7 +3,7 @@ humbaba_phase<n>.geo.json, .animation.json, .entity.json, qol_humbaba_phase<n>_a
 One picture is one tick (20 a second), so a script can count. All moves begin and end in the same stance but for the falls and what is hung. Read back and measured at every tick; never opened in the game"""
 import importlib.util as iu, json, sys, math
 from moves import *
-import attacks as A, bedrock as K, phases as PH, engine as E, ends as N, chains as CH, gaits as GT, changes as CG, basics as BA
+import attacks as A, bedrock as K, phases as PH, engine as E, ends as N, chains as CH, gaits as GT, changes as CG, basics as BA, strings as SG, prowl as PW
 OUT = HERE / "models" / "game"; SCALE = 1.55                         # 62 units are 6 blocks: the game counts 16 to a block
 FINE = ("hips", "spine", "chest", "clav", "upper", "mid", "fore", "hand", "thigh", "shin", "meta", "foot", "neck", "head", "jaw", "heel", "stilt")
 def tol(b): return (.35, .05) if b.startswith(FINE) else (1.3, .10)     # degrees and units a key may be off; loose for ropes and fingers
@@ -55,8 +55,8 @@ def moves_of(ph):
     """name in the game -> the function that draws it. Every body: idle, walk, stagger, roar. 1 and 2: seven attacks. 3 and 4: the sword, its chain, and the grab that hangs on it (three outcomes)"""
     b = {n: A.ALL[n] for n in BASIC}; c = {"chain_grab": lambda M: CH.chain_grab(M, "high"), "chain_grab_low": lambda M: CH.chain_grab(M, "low"), "chain_miss": lambda M: CH.chain_grab(M, "miss")}; e = dict(stagger=GT.stagger, roar=GT.roar, pant=GT.pant)
     b1, b3, b4 = BA.BASIC[1], BA.BASIC[3], BA.BASIC[4]; L = lambda f, at, k: lambda M: BA.late(f(M), at, k)          # the late ones begin exactly like the others
-    return {0: {}, 1: dict(idle=A.idle, walk=A.walk_, **b1, **b, overhead_late=L(A.overhead, 34, 13), lunge_late=L(A.lunge, 29, 12), **e, burst=A.burst), 2: dict(idle=A.idle, walk=GT.hunt, **b1, **b, overhead_late=L(A.overhead, 34, 13), lunge_late=L(A.lunge, 29, 12), **e),
-        3: dict(idle=GT.idle3, walk=GT.hauled, **b3, flail=GT.flail, drop=GT.drop, **c, **e), 4: dict(idle=GT.idle4, walk=A.lord_walk, **b4, blade_sweep=A.blade_sweep, cleave=GT.cleave, cleave_late=L(GT.cleave, 34, 13), pounce_late=L(BA.pounce, 27, 12), whirl=GT.whirl, **c, **e, rise=CG.risen)}[ph]
+    return {0: {}, 1: dict(idle=A.idle, walk=A.walk_, **b1, **b, overhead_late=L(A.overhead, 34, 13), lunge_late=L(A.lunge, 29, 12), **e, burst=A.burst, run=PW.lope, **SG.STRINGS[1]), 2: dict(idle=A.idle, walk=PW.creep, run=GT.hunt, **SG.STRINGS[2], **b1, **b, overhead_late=L(A.overhead, 34, 13), lunge_late=L(A.lunge, 29, 12), **e),
+        3: dict(idle=GT.idle3, walk=GT.hauled, **b3, flail=GT.flail, drop=GT.drop, **c, **e), 4: dict(idle=GT.idle4, walk=A.lord_walk, run=PW.prowl, **SG.STRINGS[4], **b4, blade_sweep=A.blade_sweep, cleave=GT.cleave, cleave_late=L(GT.cleave, 34, 13), pounce_late=L(BA.pounce, 27, 12), whirl=GT.whirl, **c, **e, rise=CG.risen)}[ph]
 LOOSE = ("away", "seg", "stilt", "pool", "wisp")
 def held(x, n):
     """where the victim's feet are and how he is turned, tick by tick: x, y, z in blocks before him at size SCALE, and yaw"""
@@ -168,7 +168,7 @@ def make(ph):
         if "plus" in x and ph == 4: W = [{**w, "pool": HIDE} for w in W]
         if abs(road[-1]) > .1: W = [{n: (v[0], v[1] - V(0, 0, t), *v[2:]) if not (G.par.get(n) == "away") else v for n, v in w.items()} for w, t in zip(W, x["travel"])]          # on the spot: the script moves the mob along `road`
         put(a, W, x, bool(x["loop"]))
-        for k in ("events", "coats", "open", "speed", "links", "tells", "behind"):
+        for k in ("events", "coats", "open", "speed", "links", "tells", "behind", "frm", "to"):
             if x.get(k): info[a][k] = x[k] if k != "events" else [{z: e[z] for z in ("frame", "what", "at", "bone", "power", "to_blocks") if z in e} for e in x[k]]
         if x["loop"] and x.get("speed"): info[a]["blocks_a_second"] = round(x["speed"] * SCALE / 16, 2)
         if abs(road[-1]) > .1: info[a]["road"] = road

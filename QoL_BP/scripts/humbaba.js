@@ -28,18 +28,25 @@ const beast = (quick) => ({
   swat: { at: [3.2, 5.6], w: 26, cd: 40, cost: 1, any: true }, hooks: { at: [3.2, 7], w: 20, cd: 120, cost: 2 }, long_swipe: { at: [3.2, 6], w: 16, cd: 110, cost: 2 }, overhead: { at: [2.8, 6.8], w: 11, cd: 130, cost: 2, heavy: true },
   overhead_late: { at: [3.2, 7], w: quick ? 10 : 5, cd: 200, cost: 2, heavy: true }, lunge: { at: [6.8, 11.4], w: 22, cd: 110, cost: 2, heavy: true, far: true, soft: 5 }, lunge_late: { at: [6.8, 11.4], w: quick ? 13 : 7, cd: 200, cost: 2, heavy: true, far: true, soft: 5 },
   grab: { strikes: [], danger: [43, 50], at: [2.4, 6], w: 26, cd: 220, cost: 2, heavy: true }, frenzy: { at: [2, 6.3], w: quick ? 16 : 4, cd: 320, cost: 4 }, skitter: { then: { p: 0.6, move: quick ? "lunge" : "lunge_late" }, at: [0, 3.2], w: 14, cd: 220, cost: 1, any: true },
+  // the strings: two openings, two links, three ends for each side. How long one gets is drawn when it begins, and asked again at every joint
+  open_a: { to: "a", at: [3.4, 6.4], w: quick ? 44 : 36, cd: 60, cost: 1 }, open_b: { to: "b", at: [3.4, 6.4], w: quick ? 44 : 36, cd: 60, cost: 1 },
+  off_a: { to: "a", at: [0, 4.2], w: quick ? 24 : 18, cd: 110, cost: 1, any: true }, off_b: { to: "b", at: [0, 4.2], w: quick ? 24 : 18, cd: 110, cost: 1, any: true },
+  a_b: { from: "a", to: "b", link: true, at: [2.4, 6.8], w: 20, cd: 0, cost: 0.6 }, b_a: { from: "b", to: "a", link: true, at: [2.4, 6.8], w: 20, cd: 0, cost: 0.6 },
+  ...Object.fromEntries(["a", "b"].flatMap((q) => [[`slam_${q}`, { from: q, ender: true, at: [2.4, 6.8], w: 20, cd: 60, cost: 1, heavy: true }], [`slam_${q}_late`, { from: q, ender: true, at: [2.4, 6.8], w: quick ? 15 : 8, cd: 90, cost: 1, heavy: true }], [`reach_${q}`, { from: q, ender: true, aim: 5, at: [5.8, 10], w: 24, cd: 60, cost: 1, heavy: true }], [`back_${q}`, { from: q, stop: true, at: [0, 0], w: 0, cd: 0, cost: 0, strikes: [] }]])),
   backhand: { round: { turn: 2.4, room: 4.8 }, at: [2, 6], w: 20, cd: 90, cost: 1, behind: true }, kick: { at: [0, 2.6], w: 22, cd: 90, cost: 1, behind: true },
 });
 export const MOVES = {
   1: beast(false), 2: beast(true),
   3: { glide: { at: [0, 4.6], w: 24, cd: 110, cost: 0, any: true, go: 0.3, for: 17 }, jab: { at: [5, 9], w: 24, cd: 40, cost: 1, any: true }, flail: { at: [4.8, 9], w: 22, cd: 130, cost: 3 }, yank: { at: [7.6, 14], w: 18, cd: 130, cost: 2, heavy: true, far: true, soft: 5 }, drop: { strikes: [], danger: [52, 54], at: [0, 4.6], w: 16, cd: 200, cost: 2, heavy: true, any: true }, chain: { hands: true, danger: [56, 60], lock: 5, fit: { d: 9.9, by: 0.09 }, stretch: 0.5, at: [7, 12.6], w: 30, cd: 190, cost: 2, heavy: true, far: true, soft: 3 }, reel: { round: { turn: 2.4, room: 6.2 }, at: [0, 8.4], w: 30, cd: 90, cost: 1, behind: true } },
-  4: { slash: { at: [4, 6.4], w: 24, cd: 36, cost: 1, any: true }, combo: { at: [3.8, 8.4], w: 22, cd: 130, cost: 3 }, blade_sweep: { at: [3.8, 8], w: 14, cd: 120, cost: 2 }, cleave: { at: [3.6, 8.2], w: 10, cd: 140, cost: 2, heavy: true }, cleave_late: { at: [3.6, 8.2], w: 9, cd: 190, cost: 2, heavy: true },
+  4: { open_a: { to: "a", at: [3.8, 8], w: 44, cd: 50, cost: 1 }, open_b: { to: "b", at: [3.8, 7.4], w: 44, cd: 50, cost: 1 }, off_a: { to: "a", at: [0, 4.6], w: 26, cd: 100, cost: 1, any: true }, off_b: { to: "b", at: [0, 4.6], w: 26, cd: 100, cost: 1, any: true }, a_b: { from: "a", to: "b", link: true, at: [2.6, 8], w: 20, cd: 0, cost: 0.6 }, b_a: { from: "b", to: "a", link: true, at: [2.6, 8.4], w: 20, cd: 0, cost: 0.6 },
+    ...Object.fromEntries(["a", "b"].flatMap((q) => [[`slam_${q}`, { from: q, ender: true, at: [3, 8], w: 18, cd: 60, cost: 1, heavy: true }], [`slam_${q}_late`, { from: q, ender: true, at: [3, 8], w: 16, cd: 90, cost: 1, heavy: true }], [`reach_${q}`, { from: q, ender: true, aim: 6, at: [7, 11.5], w: 24, cd: 60, cost: 1, heavy: true }], [`back_${q}`, { from: q, stop: true, at: [0, 0], w: 0, cd: 0, cost: 0, strikes: [] }]])),
+    slash: { at: [4, 6.4], w: 24, cd: 36, cost: 1, any: true }, combo: { at: [3.8, 8.4], w: 22, cd: 130, cost: 3 }, blade_sweep: { at: [3.8, 8], w: 14, cd: 120, cost: 2 }, cleave: { at: [3.6, 8.2], w: 10, cd: 140, cost: 2, heavy: true }, cleave_late: { at: [3.6, 8.2], w: 9, cd: 190, cost: 2, heavy: true },
     pounce: { at: [8, 16.5], w: 20, cd: 130, cost: 2, heavy: true, far: true, soft: 4 }, pounce_late: { at: [8, 16.5], w: 11, cd: 200, cost: 2, heavy: true, far: true, soft: 4 }, whirl: { strikes: [[44, 92, "blade", 9]], again: 14, at: [0, 9.4], w: 9, cd: 380, cost: 3, any: true }, chain: { hands: true, danger: [56, 60], lock: 5, fit: { d: 11, by: 0.05 }, stretch: 0.5, at: [8.6, 13], w: 26, cd: 180, cost: 2, heavy: true, far: true, soft: 3 }, turn_cut: { round: { turn: 2.4, room: 6.2 }, at: [2, 8.4], w: 30, cd: 80, cost: 1, behind: true } },
 };
 // his temper: how long he thinks [from, to] ticks, how far he likes to be, how fast he walks and turns, breath before he must rest, and how likely a string goes on
 export const TEMPER = {
-  1: { think: [22, 54], ring: 7.5, aim: 5.2, turn: 4.5, breath: 7, rest: [54, 76], on: 0.55, lead: 0.55, stand: 0.45 }, 2: { think: [8, 30], ring: 8.5, aim: 5.2, mix: { p: 0.3, light: true }, turn: 7, breath: 9, rest: [44, 62], on: 0.72, lead: 0.75, stand: 0.15 },
-  3: { think: [16, 44], ring: 9, aim: 7.4, turn: 5.5, breath: 7, rest: [50, 72], on: 0.6, lead: 0.7, stand: 0.4 }, 4: { think: [6, 26], ring: 6.5, aim: 6, mix: { p: 0.3 }, turn: 8, breath: 10, rest: [40, 58], on: 0.8, lead: 0.95, stand: 0.35 },
+  1: { heft: 0.012, strings: [[1, 30], [2, 40], [3, 22], [4, 8]], lets: 0.3, think: [22, 54], ring: 7.5, aim: 5.2, turn: 4.5, breath: 7, rest: [54, 76], on: 0.55, lead: 0.55, stand: 0.45 }, 2: { heft: 0.03, strings: [[2, 28], [3, 32], [4, 24], [5, 16]], lets: 0.12, think: [8, 30], ring: 8.5, aim: 5.2, mix: { p: 0.3, light: true }, turn: 7, breath: 9, rest: [44, 62], on: 0.72, lead: 0.75, stand: 0.15 },
+  3: { heft: 0.01, think: [16, 44], ring: 9, aim: 7.4, turn: 5.5, breath: 7, rest: [50, 72], on: 0.6, lead: 0.7, stand: 0.4 }, 4: { heft: 0.02, strings: [[2, 24], [3, 34], [4, 26], [5, 16]], lets: 0.18, think: [6, 26], ring: 6.5, aim: 6, mix: { p: 0.3 }, turn: 8, breath: 10, rest: [40, 58], on: 0.8, lead: 0.95, stand: 0.35 },
 };
 for (const n of "1234") TEMPER[n].pace = (BODIES[n].acts.walk.pace ?? 2) / 20;          // exactly as fast as his feet: then they do not slide
 export const SONG = { 1: "music.qol.raining_blood", 2: "music.qol.blood_and_thunder", 3: "music.qol.repulsive", 4: "music.qol.through_silver" };
@@ -47,7 +54,7 @@ export const OFFERINGS = { pact: ["qol:dark_pact"], kippah: ["qol:kippa", "qol:q
 const OFFER_NAME = { pact: "the Dark Pact", kippah: "the kippah", mecca: "the Mecca block", communion: "the Communion" };
 
 const K = bossKit({
-  family: FAMILY, bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, gone: GONE, moves: MOVES, temper: TEMPER, harm: HARM, reach: HOME_R, hand: HAND, fury: 0.4, rage: 0.45, feet: { 1: [8, 12, 15, 18], 2: [8, 12, 15, 18], 4: [15, 18] },
+  family: FAMILY, bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, gone: GONE, moves: MOVES, temper: TEMPER, harm: HARM, reach: HOME_R, hand: HAND, fury: 0.4, rage: 0.45, feet: { 1: [8, 12, 15, 18], 2: [8, 12, 15, 18], 4: [12, 15, 18] },
   on: { cue, event: happens, during: (f) => { if (f.act === "grab" && f.t >= 43) seize(f); else if (f.act === "chain") flying(f); }, ended, change: (f) => change(f), lost: (f) => lost(f), stage: (f) => { if (f.act !== "break_free" || f.stage !== "change") return false; K.playMove(f, undefined); if (f.act !== "break_free") K.ready(f); return true; },
     glide: (f) => { if (f.t % 4 === 0) dust(f, "qol:violet", { x: f.loc.x, y: f.loc.y + 0.3, z: f.loc.z }); },
     bit: (f, p) => { const l = p.location; dust(f, "qol:gore", { x: l.x, y: l.y + 1.2, z: l.z }); sound(f, "mob.ravager.bite", l, 0.8); },
@@ -64,6 +71,7 @@ const RAGE = { 1: "He has stopped being careful.", 2: "It hurts him. Good for no
 /** What he says before a blow. The grab and the chain each have a voice of their own; a late blow sounds like the early one, that is its trick. */
 function cue(f, m) {
   if (m.go) return sound(f, "mob.slime.squish", f.loc, 0.4, 3);          // the shadow under him runs, and he is taken along
+  if (m.from || m.to) return m.stop ? undefined : sound(f, m.ender ? "mob.ravager.roar" : "mob.hoglin.attack", f.loc, (f.ph === "4" ? 0.5 : 0.75) + Math.random() * 0.15, m.ender ? 2.2 : 1.6);          // one breath for each blow of a string
   if (f.act === "grab") sound(f, "mob.warden.sonic_charge", f.loc, 1.3, 2.5); if (f.act === "chain") sound(f, "fall.chain", f.loc, 0.5, 4);
   sound(f, m.heavy ? "mob.ravager.roar" : "mob.hoglin.angry", f.loc, f.ph === "4" ? 0.55 : 0.8 + Math.random() * 0.2, 2);
 }

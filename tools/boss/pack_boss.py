@@ -2,7 +2,7 @@
 Used by a small file of the boss's own (tools/humbaba/living/install.py), which calls pack_boss(BOSS). Never edit by hand what it writes. The whole way: .synaptic/knowledge/building/boss-pipeline.md
 BOSS: name, src (folder), folder(body) -> name of its folder and files, bodies {id: folder}, names {id: shown name}, health {id: n} (only the bodies that fight), box {id: (width, height)}, dark (ids that darken the sky), scale, after(out) (last additions to the data)
 In each folder: <boss>_<x>.geo.json, .animation.json, .moves.json, .joints.json and one <picture>_<coat>.png per coat, "a" first.
-moves.json, per move: seconds, loop, blocks_a_second, strikes [{a, b, limb, power}], road, held, events [{frame, what, power}], open, links, tells, behind, coats [{frame, coat}]
+moves.json, per move: seconds, loop, blocks_a_second, strikes [{a, b, limb, power}], road, held, events [{frame, what, power}], open, links, tells, behind, coats [{frame, coat}], frm and to (the stance a cut begins and ends in; H, or nothing, is standing)
 joints.json, per move: for every tick the joints in blocks, x to one side, y up, front -z, in the order the boss's script names them"""
 import json, shutil, subprocess, sys
 from pathlib import Path
@@ -49,7 +49,7 @@ def pack_boss(B):
             if m.get("road"): x["road"] = [round(-v, 2) for v in m["road"]]
             if m.get("held"): x["held"] = [q[:3] for q in m["held"]]
             if m.get("events"): x["ev"] = [[e["frame"], e["what"]] + ([e["power"]] if e.get("power") else []) for e in m["events"]]
-            for k in ("open", "links", "tells"):
+            for k in ("open", "links", "tells", "frm", "to"):
                 if m.get(k): x[k] = m[k]
             if m.get("behind"): x["behind"] = 1
             if m.get("coats"): x["coat"] = [[c["frame"], coats.index(c["coat"])] for c in m["coats"]]
