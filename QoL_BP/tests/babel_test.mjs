@@ -142,6 +142,17 @@ const holes = (w, bad) => { const get = w.dim.getBlock.bind(w.dim), topm = w.dim
   B.startDig({ ...c, rot: 0 }); for (let n = 0; n < 1500; n++) B.digTick(n);
   ok(p.msgs.filter((m) => /do not load.*maximum number of ticking areas/.test(m)).length === 1, "refused ticking areas: he reads why, once a minute");
 }
+{ // what world generation really leaves (official server 1.26.71): the middle piece alone, no gate lamps
+  const c = { x: -352, z: 688 }, w = mk(c, 0, hill), p = player(w.dim, c.x + 60, c.z); setup(w.dim, p);
+  const get = w.dim.getBlock.bind(w.dim); let whole = false; const placed = [];
+  w.dim.getBlock = (q) => { const b = get(q); return !whole && b.typeId === "minecraft:sea_lantern" ? { typeId: "minecraft:stone", y: q.y } : b; };
+  const run0 = w.dim.runCommand.bind(w.dim), cleared = []; w.dim.runCommand = (s) => { const m = s.match(/^fill (\S+) (\S+) (\S+) (\S+) (\S+) (\S+) air$/); if (m && +m[5] - +m[2] === 7) { cleared.push(m.slice(1).map(Number)); return; } return run0(s); };
+  world.structureManager = { place: (n, d, at) => { placed.push([n, at.x, at.z]); whole = true; } };
+  for (let k = 0; k < 20 && !B.digging(); k++) B.scanTick();
+  ok(placed.length === 9 && placed[0][1] === c.x - 32 && placed[0][2] === c.z - 32 && !!B.digging(), "only the middle was generated: the whole tower is placed over it and the dig starts");
+  ok(cleared.length === 48 && cleared.every((q) => q[0] === c.x - 32 && q[3] === c.x + 31 && (q[3] - q[0] + 1) * (q[4] - q[1] + 1) * (q[5] - q[2] + 1) <= 32768) && cleared[0][1] === -64 && cleared[47][4] === 319, "the old middle is taken away first, within the fill limit");
+  run(); ok(B.babelSites()[0].st === "done" && left(w.cells, 77) === 0 && w.log.outside === 0, "and the pit is dug to the bottom");
+}
 { // a tower an older version called finished without digging it
   const c = { x: 0, z: 0 }, w = mk(c, 0, () => 68), p = player(w.dim, 60, 0); setup(w.dim, p);
   world.setDynamicProperty("qol:babelSites", JSON.stringify([{ ...c, rot: 0, st: "done", rim: 64 }]));

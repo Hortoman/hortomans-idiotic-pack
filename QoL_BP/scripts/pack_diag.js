@@ -13,7 +13,7 @@ import { qrPayload, qrText } from "./diag_qr.js";
 import { getRecentWarnings, warnOnce } from "./util.js";
 import { probeUiCaps } from "./ddui_probe.js";
 
-export const PACK_VERSION = "2.70.0";
+export const PACK_VERSION = "2.70.1";
 const MAX_JSON = 3800;
 const HUD_LINE_TICKS = 10;
 const SHAPE_LABELS = ["Round", "Hex", "Square"];

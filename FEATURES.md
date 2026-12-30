@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.70.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.70.1. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. Pictures are renders, icons and mockups I can make, not game screenshots. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -335,7 +335,7 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 **The four lands (2.54.0).** Past the island the ground goes on for ever and appears as you walk: Overworld north-west, Nether south-west (without its roof), Mars north-east, End south-east (the outer islands). Overworld, Nether and End are copied from your world, far from spawn; Mars is our own. If you outrun it you are held back until it arrives. The island also has a villa terrace with a main house, two guest cottages and a pool.
 
 ### Tower of Babel
-Not timed: it generates with the world in plains, deserts and savannas (new chunks only, 2.13.0, broken in the owner's test, 2026-12-27). 192 x 192, 38 storeys, mobs get nastier and chests get richer higher up. When you find it the pit is still full: the ground sinks layer by layer from the top, the old surface riding down, for about two minutes (estimate). Around the rim: about 60 mud-brick houses with a ladder up the outside and the way in through the roof. **The big structure files are not in this repo.**
+Not timed: it generates with the world in plains, deserts and savannas (new chunks only; repaired in 2.70.1, waits for the owner's test). 192 x 192, 38 storeys, mobs get nastier and chests get richer higher up. At first only its middle stands, in ground that was never dug. Come near and the whole tower appears at once (a short freeze is possible), then the ground sinks layer by layer from the top, the old surface riding down, for about two minutes (estimate). Around the rim: about 60 mud-brick houses with a ladder up the outside and the way in through the roof. **The big structure files are not in this repo.**
 
 ![rim houses](images/babel_houses.png)
 

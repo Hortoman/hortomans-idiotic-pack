@@ -327,9 +327,13 @@ export function scanTick() {
   if (pending) {
     const rot = rotationOf(dim, pending);
     if (rot !== undefined) { const s = { x: pending.x, z: pending.z, rot }; pending = undefined; if (!known(s, 32)) startDig(s); }
-    else if (now - pending.at > WAIT) {
+    else if (!missing(dim, pending)) {       // all of it can be read and there is no gate: only the middle was generated
+      const at = pending; pending = undefined;
+      const s = known(at, 32) ? undefined : completeTower(dim, at);
+      if (s) startDig(s); else areas(dim, at, false);
+    } else if (now - pending.at > WAIT) {
       const n = missing(dim, pending);
-      for (const p of near(pending, DIG_NEAR)) say(p, n ? `§eBabel is here, but ${n} chunks of its ground do not load.${refused ? ` §8[${refused}]` : ""} §eCome closer to it.` : "§eBabel is here, but I cannot find the two lamps of its north gate, so I do not know how it is turned and cannot dig.");
+      for (const p of near(pending, DIG_NEAR)) say(p, `§eBabel is here, but ${n} chunks of its ground do not load.${refused ? ` §8[${refused}]` : ""} §eCome closer to it.`);
       areas(dim, pending, false); pending = undefined;
     } else if (!pending.asked) { pending.asked = true; areas(dim, pending, true); }
     return;
@@ -360,6 +364,25 @@ export function redigBabel(player) {
   return true;
 }
 
+function placePieces(dim, s) {   // the nine pieces, unturned; answers what the game refused
+  const failed = [];
+  for (const role of TOWER_ORDER) {
+    const { ox, oz } = areaOf(s, role);
+    try { world.structureManager.place(`qol:babel_${role}`, dim, { x: ox, y: -64, z: oz }, {}); for (const [x, y, z] of SEAMS[role]) cmd(dim, `setblock ${ox + x} ${y} ${oz + z} air`); }
+    catch (e) { failed.push(`${role}: ${e && e.message ? e.message : e}`); }
+  }
+  return failed;
+}
+/** T13, seen on the official server 1.26.71 (2026-12-30): world generation places only the MIDDLE piece of the nine, turned any way; no rim, no gate lamps, so the dig never began.
+ *  The middle is taken away and the whole tower is placed in its stead, unturned, like "Build Babel here". */
+export function completeTower(dim, at) {
+  const s = { x: at.x, z: at.z, rot: 0 };
+  for (let y = -64; y < 320; y += 8) cmd(dim, `fill ${s.x - 32} ${y} ${s.z - 32} ${s.x + 31} ${y + 7} ${s.z + 31} air`);
+  const failed = placePieces(dim, s);
+  if (failed.length) for (const p of near(s, DIG_NEAR)) say(p, `§cThe tower shudders and stays half buried. §8[Babel ${failed[0]}]`);
+  return failed.length ? undefined : s;
+}
+
 // Cheats > Babel > "Build Babel here": the same pieces placed by hand 120 blocks east, then dug like a generated one.
 export function placeTower(player) {
   const sm = world.structureManager, dim = overworld();
@@ -375,12 +398,7 @@ export function placeTower(player) {
     if (!loaded(dim, s) && waited < 1200) return;
     system.clearRun(wait);
     placing = false;
-    const failed = [];
-    for (const role of TOWER_ORDER) {
-      const { ox, oz } = areaOf(s, role);
-      try { sm.place(`qol:babel_${role}`, dim, { x: ox, y: -64, z: oz }, {}); for (const [x, y, z] of SEAMS[role]) cmd(dim, `setblock ${ox + x} ${y} ${oz + z} air`); }
-      catch (e) { failed.push(`${role}: ${e && e.message ? e.message : e}`); }
-    }
+    const failed = placePieces(dim, s);
     if (failed.length) { areas(dim, s, false); say(player, `§cThe tower shudders and crumbles. §8[Babel ${failed[0]}]`); return; }
     startDig(s);
   }, 5);
