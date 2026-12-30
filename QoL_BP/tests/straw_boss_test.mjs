@@ -21,7 +21,7 @@ export const K = bossKit({
   on: { cue: (f, m, n) => { heard[n] = (heard[n] ?? 0) + 1; }, change: (f) => { if (f.ph === "1") { K.body(f, "2", "idle"); K.ready(f); } else { f.stage = "over"; K.drop(f); } }, lost: (f) => K.drop(f) },
 });
 const L = lab(K, { ring: 18, size: 0.9 }), begin = () => { const f = K.start(L.dim, { x: 0, y: 0, z: 0 }, { id: "s" }); K.body(f, "1", "idle"); K.ready(f); return f; };
-for (const bot of ["greedy", "circler", "learner", "archer", "behind"]) { const r = L.whole(begin, bot); console.log(L.line(bot, r)); ok(r.bodies.map((b) => b[0]).join() === "1,2" && !K.fights.size, `${bot}: two bodies, and an end`); ok(!r.far, `${bot}: he stays on his ground`); }
+for (const bot of ["greedy", "circler", "learner", "archer", "behind"]) { const r = L.whole(begin, bot); ok((r.mill ?? 0) < 12, `${bot}: legs never go while he stands (${r.mill ?? 0})`); console.log(L.line(bot, r)); ok(r.bodies.map((b) => b[0]).join() === "1,2" && !K.fights.size, `${bot}: two bodies, and an end`); ok(!r.far, `${bot}: he stays on his ground`); }
 ok(["sweep", "stab", "back"].every((n) => heard[n]), "all three moves are used");
 { const T = L.fairness(); console.log("     hit when standing / ways out of 12:", T.map((q) => `${q.name} ${Math.round(q.still * 100)}%/${q.ways}`).join(", ")); ok(T.every((q) => q.still >= 0.5 && q.ways >= 2), "his blows hit, and can be escaped"); }
 { L.clear(); L.players = [L.mk("p", 0, 6)]; const f = begin(); L.players[0].hp = 0; for (let i = 0; i < 130; i++) L.go(f); ok(!K.fights.size && !L.dim.ents.length, "nobody left: he is gone"); }

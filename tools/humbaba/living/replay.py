@@ -18,19 +18,28 @@ def post():
 POST = post()
 def body(b, m, t, coat, R, T):
     if b not in C: C[b] = (load(b), {})
-    (nn, bones, an, info, coats), qs = C[b]; A = an[f"animation.{nn}.{m}"]; mv = info.get(m, {}); ch = mv.get("coats"); c = [z["coat"] for z in ch if z["frame"] <= t][-1] if ch else ("a" if "a" in coats else "s1")
+    (nn, bones, an, info, coats), qs = C[b]
+    if m == "back": m, t = "walk", 1e4 * an[f"animation.{nn}.walk"]["animation_length"] * 20 - t          # the packer turns the walk round for it
+    A = an[f"animation.{nn}.{m}"]; mv = info.get(m, {}); ch = mv.get("coats"); c = [z["coat"] for z in ch if z["frame"] <= t][-1] if ch else ("a" if "a" in coats else "s1")
     if c not in qs: qs[c] = quads(bones, coats[c])
     L = A["animation_length"]; s = (t / 20) % L if mv.get("loop") else min(t / 20, L); w = {k: (F @ r, F @ p) for k, (r, p) in pose(bones, A, s).items()}
     q = [a for a in qs[c] if (w[a.bone][0] @ (a.o + (a.eu + a.ev) / 2) + w[a.bone][1])[1] > -.6 and abs(np.linalg.det(w[a.bone][0])) > 1e-6]
     for a in q: a.two = True
     return q, {k: (R @ r, R @ p + T) for k, (r, p) in w.items()}
+def melt(bones, v, w, u):                                                      # joint by joint, as the game does: blending finished places instead tears hands off arms
+    out = {}; top = (np.eye(3), np.zeros(3)); ok = lambda m: abs(np.linalg.det(m[0])) > 1e-6
+    for b in bones:
+        n, p = b["name"], b.get("parent"); a0, a1, ao = (v[p], w[p], out[p]) if p else (top, top, top)
+        if not all(ok(z) for z in (a0, a1, v[n], w[n])): out[n] = w[n]; continue
+        l0, l1 = ((np.linalg.inv(q[0]) @ m[0], np.linalg.inv(q[0]) @ (m[0] @ V(*b["pivot"]) + m[1] - q[1])) for q, m in ((a0, v[n]), (a1, w[n])))
+        M = l0[0] * (1 - u) + l1[0] * u; U, D, Vt = np.linalg.svd(M); size = lambda m: np.linalg.norm(m) / math.sqrt(3)
+        R = ao[0] @ (U @ Vt * (size(l0[0]) * (1 - u) + size(l1[0]) * u)); x = ao[0] @ (l0[1] * (1 - u) + l1[1] * u) + ao[1]; out[n] = (R, x - R @ V(*b["pivot"]))
+    return out
 def draw1(job):
     i, f, cam, path = job; mid = V(cam[0], 0, cam[1]); tr = lambda x, y, z: V(-x / K, y / K, -z / K) - mid; ph = f["ph"]; b = NAME.get(ph, ph)
     q, w = body(b, f["act"], f["t"], 0, spin(f["yaw"]), tr(f["x"], 0, f["z"])); more = []
     if f.get("was"):                                                          # the game melts one move into the next (MELT in tools/boss/pack_boss.py): so does this
-        act, t, u = f["was"]; _, v = body(b, act, t, 0, spin(f["yaw"]), tr(f["x"], 0, f["z"]))
-        def melt(a, z): M = a[0] * (1 - u) + z[0] * u; U, D, Vt = np.linalg.svd(M); return U @ Vt * np.linalg.norm(z[0]) / math.sqrt(3), a[1] * (1 - u) + z[1] * u
-        w = {k: melt(v[k], z) if k in v and np.linalg.det(z[0]) > .5 and np.linalg.det(v[k][0]) > .5 else z for k, z in w.items()}
+        act, t, u = f["was"]; _, v = body(b, act, t, 0, spin(f["yaw"]), tr(f["x"], 0, f["z"])); w = melt(C[b][0][1], v, w, u)
     a = math.degrees(math.atan2(-(f["x"] - f["px"]), f["z"] - f["pz"])); Rm = spin(a); g = i * .9 if f["mv"] else 0; pm = {}
     for n in {z.bone for z in Bm.quads}:
         r, t = np.eye(3), np.zeros(3)
@@ -46,7 +55,7 @@ def draw1(job):
     im.save(path)
 FL = moves.tiles(0)
 def main():
-    R = json.load(open(sys.argv[1])); cur = None; MELT = {"walk": 6, "run": 6, "idle": 4}
+    R = json.load(open(sys.argv[1])); cur = None; MELT = {"walk": 6, "back": 6, "run": 6, "idle": 4}
     for x in R:
         if not x: cur = None; continue
         if cur and cur["ph"] == x["ph"] and cur["act"] != x["act"]: cur["was"], cur["n"] = (cur["act"], cur["t"]), 0
@@ -54,16 +63,16 @@ def main():
         cur["act"], cur["t"] = x["act"], x["t"]; m = MELT.get(cur["was"][0], 3) if cur["was"] else 1
         if cur["was"] and cur["n"] < m: x["was"] = (cur["was"][0], cur["was"][1] + cur["n"], (cur["n"] + 1) / (m + 1))
         cur["n"] += 1
-     outp = sys.argv[2]; spans = [tuple(float(q) for q in a.split("-")) for a in sys.argv[3].split(",")] if len(sys.argv) > 3 else [(0, len(R) / 20)]; O = Path("/tmp/replay_png"); O.mkdir(exist_ok=True); [p.unlink() for p in O.glob("*.png")]; J = []; bolt = 0
+    outp = sys.argv[2]; spans = [tuple(float(q) for q in a.split("-")) for a in sys.argv[3].split(",")] if len(sys.argv) > 3 else [(0, len(R) / 20)]; O = Path("/tmp/replay_png"); O.mkdir(exist_ok=True); [p.unlink() for p in O.glob("*.png")]; J = []; bolt = 0
     for a, b in spans:
         cam = None
         for i in range(int(a * 20), min(len(R), int(b * 20)), 20 // FPS_):
             f = R[i]
             if f is None: f = next((x for x in reversed(R[:i]) if x), None)
             f = dict(f); near = [x for x in R[i:i + 2] if x]; f["hit"] = any(x["hit"] for x in near + [x for x in R[max(0, i - 2):i] if x]); bolt = .85 if any(x["bolt"] for x in near) else bolt * .55; f["bolt"] = bolt if bolt > .08 else 0; o = R[max(0, i - 2)] or f; f["mv"] = math.hypot(o["px"] - f["px"], o["pz"] - f["pz"]) > .1
-            show = f["ph"] in "1234"; mx, mz = (-(f["x"] * .6 + f["px"] * .4) / K, -(f["z"] * .6 + f["pz"] * .4) / K) if show else (-f["x"] / K, -f["z"] / K); d = math.hypot(f["x"] - f["px"], f["z"] - f["pz"]); ang = math.degrees(math.atan2(-(f["px"] - f["x"]), f["pz"] - f["z"])) if show else f["yaw"]; sc = 3.4 if not show else max(1.9, min(3.3, 3.6 - d * .1))
+            show = f["ph"] in "1234"; mx, mz = (-(f["x"] * .6 + f["px"] * .4) / K, -(f["z"] * .6 + f["pz"] * .4) / K) if show else (-f["x"] / K, -f["z"] / K); d = math.hypot(f["x"] - f["px"], f["z"] - f["pz"]); ang = math.degrees(math.atan2(-(f["px"] - f["x"]), f["pz"] - f["z"])) if show else f["yaw"]; sc = 3.4 if not show else max(1.8, min(2.75, 3.1 - d * .1))
             if ph0(f): sc, hy = 2.6, 66
-            else: hy = 30 if show else 24
+            else: hy = 36 if show else 24
             if cam is None: cam = [mx, mz, ang, sc, hy]
             else:
                 da = (ang - cam[2] + 540) % 360 - 180; cam = [cam[0] + (mx - cam[0]) * .16, cam[1] + (mz - cam[1]) * .16, cam[2] + max(-3, min(3, da * .06)), cam[3] + (sc - cam[3]) * .08, cam[4] + (hy - cam[4]) * .12]

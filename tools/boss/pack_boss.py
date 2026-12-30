@@ -7,15 +7,19 @@ joints.json, per move: for every tick the joints in blocks, x to one side, y up,
 import json, shutil, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]; BP, RP = ROOT / "QoL_BP", ROOT / "QoL_RP"
-MELT = {"walk": .3, "run": .3, "idle": .2}          # seconds in which one move becomes the next: longest out of the walk, whose hands may be anywhere
+GAIT = ("walk", "back", "run"); MELT = {"walk": .3, "back": .3, "run": .3, "idle": .2}          # seconds in which one move becomes the next: longest out of the walk, whose hands may be anywhere
 def load(p): return json.loads(p.read_text())
 def save(p, d): p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(d, separators=(",", ":")) + "\n")
 def pack(J):
     """joints of every second tick as text: one letter a number, 1/25 block fine, from -20 to 20 blocks"""
     f = lambda v: chr(0x100 + max(0, min(1000, round((v + 20) * 25)))); s = J[::2] + ([J[-1]] if len(J) % 2 == 0 else []); return "".join(f(v) for j in s for p in j for v in p)
+def backwards(clip):
+    """the same clip from its end to its beginning: going back is walking, seen the other way round"""
+    L = clip["animation_length"]; turn = lambda c: {f"{max(0, L - float(t)):.2f}": v for t, v in reversed(list(c.items()))} if isinstance(c, dict) else c; return {**clip, "bones": {b: {k: turn(c) for k, c in q.items()} for b, q in clip["bones"].items()}}
 def acts_of(b, moves): a = list(moves); return [*[n for n in ("idle", "walk") if n in a], *[n for n in a if n not in ("idle", "walk")]]
 def entity(B, b, id_, acts, coats):
     HEALTH, NAME = B["health"], B["names"]; w, h = B["box"].get(b, (.4, .4)); fight = b in HEALTH; prop = {"qol:act": {"type": "int", "range": [0, max(1, len(acts) - 1)], "default": 0, "client_sync": True}, "qol:coat": {"type": "int", "range": [0, max(1, len(coats) - 1)], "default": 0, "client_sync": True}, "qol:beaten": {"type": "bool", "default": False}}
+    if fight: prop["qol:pace"] = {"type": "int", "range": [0, 20], "default": 10, "client_sync": True}          # tenths of the drawn speed: the legs go as fast as he does
     c = {"minecraft:type_family": {"family": [f"qol_{B['name']}", *(["monster"] if fight else ["inanimate"])]}, "minecraft:collision_box": {"width": w, "height": h}, "minecraft:physics": {} if fight else {"has_gravity": False, "has_collision": False}, "minecraft:persistent": {}, "minecraft:movement": {"value": 0.0}, "minecraft:knockback_resistance": {"value": 1.0}, "minecraft:fire_immune": {}, "minecraft:nameable": {"allow_name_tag_renaming": False, "always_show": False},
          "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_water": True}, "minecraft:loot": {"table": "loot_tables/entities/empty.json"}, "minecraft:conditional_bandwidth_optimization": {"default_values": {"max_optimized_distance": 80.0, "max_dropped_ticks": 0, "use_motion_prediction_hints": True}}, "minecraft:health": {"value": HEALTH.get(b, 20), "max": HEALTH.get(b, 20)}}
     if fight:       # the killing blow is stopped and a flag goes up: humbaba.js plays the change. Lightning, falls and walls never hurt him
@@ -29,10 +33,14 @@ def client(B, id_, n, acts, coats, anims):
 def pack_boss(B):
     N = B["name"]; SRC = Path(B["src"]); HEALTH, NAME = B["health"], B["names"]; out = {}; lang = []; T = RP / f"textures/entity/{N}"; T.mkdir(parents=True, exist_ok=True); [p.unlink() for p in T.glob("*.png")]
     for b, src in B["bodies"].items():
-        d = SRC / src; f = d / f"{N}_{src}"; n = f"{N}_{src}"; id_ = f"qol:{N}_{b}"; geo = load(Path(f"{f}.geo.json")); an = load(Path(f"{f}.animation.json")); mv = load(Path(f"{f}.moves.json")); acts = acts_of(b, mv); g = geo["minecraft:geometry"][0]["description"]; g["identifier"] = f"geometry.qol_{n}"
+        d = SRC / src; f = d / f"{N}_{src}"; n = f"{N}_{src}"; id_ = f"qol:{N}_{b}"; geo = load(Path(f"{f}.geo.json")); an = load(Path(f"{f}.animation.json")); mv = load(Path(f"{f}.moves.json")); fight = b in HEALTH and "walk" in mv
+        if fight: mv["back"] = {k: v for k, v in mv["walk"].items() if k in ("seconds", "loop", "blocks_a_second")}; an["animations"][f"animation.{n}.back"] = backwards(an["animations"][f"animation.{n}.walk"])
+        acts = acts_of(b, mv); g = geo["minecraft:geometry"][0]["description"]; g["identifier"] = f"geometry.qol_{n}"
         coats = sorted((p.stem.rsplit("_", 1)[1] for p in d.glob("*.png")), key=lambda c: (c != "a", len(c), c)); [shutil.copyfile(d / f"qol_{N}_{src}_{c}.png", T / f"{n}_{c}.png") for c in coats]
         anims = {a: f"animation.qol_{n}.{a}" for a in acts}; clips = {anims[a]: an["animations"][f"animation.{n}.{a}"] for a in acts}
         for a in acts: clips[anims[a]]["loop"] = True if mv[a].get("loop") else "hold_on_last_frame"
+        for a in GAIT:
+            if fight and a in acts: clips[anims[a]]["anim_time_update"] = "query.anim_time + query.delta_time * query.property('qol:pace') / 10"
         save(RP / f"models/entity/{n}.geo.json", geo); save(RP / f"animations/{n}.animation.json", {"format_version": "1.8.0", "animations": clips})
         go = lambda i: [{f"s{j}": f"query.property('qol:act') == {j}"} for j in range(len(acts)) if j != i]
         # a blow that has begun must be there at once; only the way back to standing melts longer
@@ -41,6 +49,7 @@ def pack_boss(B):
         save(RP / f"render_controllers/{n}.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {f"controller.render.qol_{n}": {"arrays": {"textures": {"Array.coats": [f"Texture.{c}" for c in coats]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Array.coats[query.property('qol:coat')]"]}}})
         save(RP / f"entity/{n}.entity.json", client(B, id_, n, acts, coats, anims)); save(BP / f"entities/{n}.json", entity(B, b, id_, acts, coats)); lang.append(f"entity.{id_}.name={NAME[b]}")
         J = load(Path(f"{f}.joints.json")) if Path(f"{f}.joints.json").exists() else {}; A = {}
+        if fight and "walk" in J: w = round(mv["walk"]["seconds"] * 20); J["back"] = [J["walk"][-t % w] for t in range(len(J["walk"]))]
         for i, a in enumerate(acts):
             m = mv[a]; x = {"i": i, "n": round(m["seconds"] * 20)}
             if m.get("loop"): x["loop"] = 1

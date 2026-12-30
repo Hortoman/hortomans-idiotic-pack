@@ -11,7 +11,7 @@ import { ARENA_Y } from "./babel_rooms.js";
 import { BODIES } from "./humbaba_data.js";
 import { bigTargets } from "./chainsword.js";
 import { near as nearest } from "./boss_brain.js";
-import { bossKit, rnd, alive, xyz, cmd, set, say, sound, dust, shake, later, health, fair, around, at, facing, white, push, bolt, CLEAR } from "./boss_kit.js";
+import { bossKit, rnd, xyz, cmd, set, say, sound, dust, shake, later, health, fair, around, at, facing, white, push, bolt, CLEAR } from "./boss_kit.js";
 
 export const HARM = 2.0;                 // his blows times this, before armour. He said: numbers later
 export const JOINTS = 21, HAND = 4, POST_HIGH = 13, OUT = 1.65, HOME_R = 17, SEEN = 60;
@@ -56,7 +56,7 @@ const OFFER_NAME = { pact: "the Dark Pact", kippah: "the kippah", mecca: "the Me
 const K = bossKit({
   family: FAMILY, bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, gone: GONE, moves: MOVES, temper: TEMPER, harm: HARM, reach: HOME_R, hand: HAND, fury: 0.4, rage: 0.45, feet: { 1: [8, 12, 15, 18], 2: [8, 12, 15, 18], 4: [12, 15, 18] },
   on: { cue, event: happens, during: (f) => { if (f.act === "grab" && f.t >= 43) seize(f); else if (f.act === "chain") flying(f); }, ended, change: (f) => change(f), lost: (f) => lost(f), stage: (f) => { if (f.act !== "break_free" || f.stage !== "change") return false; K.playMove(f, undefined); if (f.act !== "break_free") K.ready(f); return true; },
-    glide: (f) => { if (f.t % 4 === 0) dust(f, "qol:violet", { x: f.loc.x, y: f.loc.y + 0.3, z: f.loc.z }); },
+    glide: (f) => { if (f.clock % 4 === 0) dust(f, "qol:violet", { x: f.loc.x, y: f.loc.y + 0.3, z: f.loc.z }); },
     bit: (f, p) => { const l = p.location; dust(f, "qol:gore", { x: l.x, y: l.y + 1.2, z: l.z }); sound(f, "mob.ravager.bite", l, 0.8); },
     slam: (f, q, r) => { sound(f, "mace.heavy_smash_ground", q, 0.7, 3); shake(f, q, 0.35, 0.35); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; dust(f, "qol:dust_ring", { x: q.x + Math.cos(a) * r * 0.5, y: q.y + 0.2, z: q.z + Math.sin(a) * r * 0.5 }); } },
     hurt: (f, part, q) => { dust(f, "qol:gore", q); sound(f, "hit.bone_block", q, 0.7 + Math.random() * 0.2, 1.2); if (f.ph !== "3") sound(f, "mob.slime.squish", q, 0.7, 0.8); if (f.clock > (f.cry ?? 0)) { f.cry = f.clock + 30 + Math.random() * 40; sound(f, f.ph === "3" ? "mob.skeleton.hurt" : "mob.ravager.hurt", f.loc, 0.55, 2); } },
