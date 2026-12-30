@@ -145,13 +145,13 @@ class Gather:
     def __init__(s, M, F, Sh, T=3.4, R=34.0, at=(0, 0)):
         s.M, s.F, s.Sh, s.T, s.R, s.c = M, F, Sh, T, R, at; n = len(F.names); rank = [next((i for i, z in enumerate(s.ORDER) if q.startswith(z)), len(s.ORDER)) for q in F.names]; g = np.random.default_rng(2); o = np.argsort(np.array(rank) + g.uniform(-.8, .8, n)); s.t0 = np.empty(n); s.t0[o] = 1.0 + (T - 1.0 - .95) * np.arange(n) / max(1, n - 1); s.dur = .95; m = M.mesh; s.sh = Mesh(Sh.B.quads); s.main = {}
         for i, q in enumerate(F.names): f = np.nonzero(F.lab == i)[0]; b = np.bincount(m.bone[F.keep][f]); s.main[i] = m.names[int(np.argmax(b))] if not q.startswith("hand") else q
-        s.held = m.kind == 4
+        s.held = m.kind == 4; s.rest = None          # rest: where the bones lie, if somebody knows better than F; then they start from there and not from under it
     def pool(s, t): return (s.c[0], s.c[1], s.R * float(sm(t, 0, 1.1)))
     def place(s, P, t):
         """the frame of each fragment now, and how far it is on its way"""
-        B = bones_of(P); X, R = s.F.frame(s.F.secs); n = len(s.F.names); A = np.empty((n, 3, 3)); p = np.empty((n, 3)); u = np.clip((t - s.t0) / s.dur, 0, 1); w = sm(u) + .10 * np.sin(np.pi * np.clip(u, 0, 1)) * (u > .5); w = np.where(u >= 1, 1.0, np.minimum(w, 1.06))
+        B = bones_of(P); X, R = s.rest or s.F.frame(s.F.secs); n = len(s.F.names); A = np.empty((n, 3, 3)); p = np.empty((n, 3)); u = np.clip((t - s.t0) / s.dur, 0, 1); w = sm(u) + .10 * np.sin(np.pi * np.clip(u, 0, 1)) * (u > .5); w = np.where(u >= 1, 1.0, np.minimum(w, 1.06))
         for i in range(n):
-            Rb, tb = B[s.main[i]]; b0 = s.F.B0[s.main[i]]; c_rest = b0[0].T @ (s.F.X0[i] - b0[1]); R_rest = b0[0].T @ s.F.R0[i]; goal, Rg = Rb @ c_rest + tb, Rb @ R_rest; e = float(w[i]); lift = V(0, -9 + 9 * float(sm(u[i], 0, .25)), 0) if u[i] < 1 else 0
+            Rb, tb = B[s.main[i]]; b0 = s.F.B0[s.main[i]]; c_rest = b0[0].T @ (s.F.X0[i] - b0[1]); R_rest = b0[0].T @ s.F.R0[i]; goal, Rg = Rb @ c_rest + tb, Rb @ R_rest; e = float(w[i]); lift = V(0, -9 + 9 * float(sm(u[i], 0, .25)), 0) if u[i] < 1 and s.rest is None else 0
             if e >= 1 and u[i] >= 1: A[i], p[i] = Rg, goal; continue
             r = Rot.from_matrix(R[i].T @ Rg).as_rotvec(); A[i] = R[i] @ Rot.from_rotvec(r * min(e, 1)).as_matrix(); a = X[i] + lift; q = min(1.0, e); d = goal - a; p[i] = a + V(d[0] * q ** 1.6, d[1] * e, d[2] * q ** 1.6) + V(math.sin(6 * u[i] + i) * 2.5 * (1 - u[i]) * u[i] * 2, 0, 0)
         return A, p, u

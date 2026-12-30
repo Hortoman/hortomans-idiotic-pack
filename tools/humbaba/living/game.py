@@ -57,7 +57,7 @@ def moves_of(ph):
     b1, b3, b4 = BA.BASIC[1], BA.BASIC[3], BA.BASIC[4]; L = lambda f, at, k: lambda M: BA.late(f(M), at, k)          # the late ones begin exactly like the others
     return {0: {}, 1: dict(idle=A.idle, walk=A.walk_, **b1, **b, overhead_late=L(A.overhead, 34, 13), lunge_late=L(A.lunge, 29, 12), **e, burst=A.burst, run=PW.lope, fling=FL.fling, **TU.TURNS, **SG.STRINGS[1]), 2: dict(idle=A.idle, walk=PW.creep, run=GT.hunt, fling=FL.fling, **TU.TURNS, **SG.STRINGS[2], **b1, **b, overhead_late=L(A.overhead, 34, 13), lunge_late=L(A.lunge, 29, 12), **e),
         3: dict(idle=GT.idle3, walk=GT.hauled, run=MA.scuttle, **MA.STRINGS3, **b3, flail=GT.flail, drop=GT.drop, **c, **e), 4: dict(idle=GT.idle4, walk=A.lord_walk, run=PW.prowl, **TU.TURNS, **SG.STRINGS[4], **b4, blade_sweep=A.blade_sweep, cleave=GT.cleave, cleave_late=L(GT.cleave, 34, 13), pounce_late=L(BA.pounce, 27, 12), whirl=GT.whirl, **c, **e, rise=CG.risen)}[ph]
-LOOSE = ("away", "seg", "stilt", "pool", "wisp")
+LOOSE = ("away", "seg", "thr", "stilt", "pool", "wisp")
 def held(x, n):
     """where the victim's feet are and how he is turned, tick by tick: x, y, z in blocks before him at size SCALE, and yaw"""
     out = []
@@ -156,7 +156,7 @@ def make(ph):
     def put(n, F, x, loop): C[n] = (F, loop); info[n] = dict(seconds=round(len(F) / 20, 2), loop=loop, warning=list(x.get("tell", (0, 0))), blows=[{k: h_[k] for k in ("frame", "at", "size", "power") if k in h_} | {"blocks": round(math.hypot(h_["at"][0], h_["at"][2]) * SCALE / 16, 1)} for h_ in x.get("hits", [])], **({"travel_blocks": round(float(x["travel"][-1]) * SCALE / 16, 1)} if "travel" in x and abs(float(np.ravel(x["travel"])[-1])) > 1 else {}))
     if ph > 2:                                                       # the long chain (and in phase 4 the pool he climbs out of): one bone hides them all in every move that does not use them
         G.add("away", None, (0, 0, 0)); [G.add(f"seg{k}", "away", (0, 0, 0)) for k in range(CH.NSEG)]; [G.q[q.bone].append(q) for q in CH.chain_quads()]
-    if ph == 3: Sh = CG.SHADE = stilts(G, M)
+    if ph == 3: Sh = CG.SHADE = stilts(G, M); CG.threads(G)
     if ph == 4: G.add("pool", "away", (0, 0, 0)); [G.q["pool"].append(q) for q in PH.Shade(E.cast(3, True)).B.quads if q.bone == "pool"]; stance(4)
     if ph in (1, 2): M.dung = FL.lump(M); G.add("dung", "handR", M.dung[1]); G.q["dung"] += M.dung[0].quads
     HIDE, SHOW = (np.eye(3), np.zeros(3), 1e-3), (np.eye(3), np.zeros(3))
@@ -189,10 +189,15 @@ def make(ph):
         B = C["idle"][0]; f = falling(G, M, B[0], B[1], 4.0, 1 if ph == 2 else 7, **({} if ph == 2 else dict(legs=False)))
         if ph == 3:                                                    # the stilts let go and sink into the pool, and the pool stays
             for i, W in enumerate(f): q = max(.01, 1 - i / 8); W.update({n: (v[0], v[1], v[2] * (q if n.startswith(("stilt", "wisp")) else 1)) for n, v in {k: B[0][k] for k in B[0] if k.startswith(("stilt", "wisp", "pool"))}.items()})
-        put("fall_apart", f, {}, False); put("sink", [{**w, **({"pool": f[-1]["pool"]} if ph == 3 else {})} for w in CG.dragged({k: v for k, v in f[-1].items() if k != "pool"}, G)], {}, False)
-        if ph == 3: M2 = E.cast(2, True); put("gather", CG.gathered(M2, M, Sh, G, G.owner, poses["idle"]), {}, False)
+        put("fall_apart", f, {}, False); L = {k: v for k, v in f[-1].items() if k != "pool"}
+        if ph == 2: M3 = E.cast(3, True); put("sink", CG.handed(L, G, M3), {}, False); stance(2)
+        else: put("sink", [{**w, "pool": f[-1]["pool"], "away": SHOW, **{f"seg{k}": HIDE for k in range(CH.NSEG)}} for w in CG.fetched(L, G)], {}, False)
+        if ph == 3:
+            M2 = E.cast(2, True); M2.phase = 2; stance(2); G2 = Rig(M2); I2 = moves_of(2)["idle"](M2)[0]; f2 = falling(G2, M2, I2[0].bones(), I2[1].bones(), 4.0, 1)[-1]; stance(3)
+            put("gather", [{**w, **{f"seg{k}": HIDE for k in range(CH.NSEG)}} for w in CG.gathered(M2, M, Sh, G, G.owner, poses["idle"], pile=(f2, G2))], {}, False)
     if ph > 2:
         for n, (F, l) in C.items(): [W.setdefault("away", HIDE) for W in F]
+        if ph == 3: [W.setdefault(f"thr{k}", HIDE) for F, l in C.values() for W in F if len(W["away"]) < 3 for k in range(CG.THREADS)]
     if ph in (1, 2):
         for n, (F, l) in C.items(): [W.__setitem__("dung", (*W["handR"][:2], 1e-3)) for W in F if n != "fling" and "handR" in W]
     pieces(ph, M, C, info, J, info_x, poses)
@@ -234,7 +239,7 @@ def flay(M, D, F, seconds):
             m_ = C[k == j].mean(0); out_ = m_ - C.mean(0); out_ = out_ - ax * (out_ @ ax); out_ = unit(out_) if np.linalg.norm(out_) > .2 else x; low = C[k == j][np.argmin(C[k == j] @ ax)]; nb = f"flesh_{b}" + "abcde"[j]; G.add(nb, b, low); G.q[nb] = g; r = next((N.FLAY[z] for z in sorted(N.FLAY, key=len, reverse=True) if b.startswith(z)), 1.2); strip[nb] = (b, out_, ax, r + rng.uniform(0, .7), rng.uniform(.8, 1.25), rng.uniform(-1, 1, 3))
     out = []
     for i in range(round(seconds * 20)):
-        P = F[min(i, len(F) - 1)]; W = dict(P.bones()); t = (i / 20 - CG.WAIT) / CG.SLOW
+        P = F[min(i, len(F) - 1)]; W = dict(P.bones()); t = (i / 20 * CG.HASTE - CG.WAIT) / CG.SLOW
         for nb, (b, o_, ax, t0, sp, w) in strip.items():
             R, T = W[b]; u = max(0.0, t - t0) * sp; c = G.piv[nb]; p = R @ c + T
             if u <= 0: W[nb] = (R, T); continue
@@ -244,9 +249,9 @@ def flay(M, D, F, seconds):
 def last():
     """the end: `dying` (flesh streams off, the blade goes out, he sees his hands), `erased` (bones only, nine sheets s1 to s9, each with more of him gone; the hilt falls, then the eye) and `remains` (hilt and eye on the ground: two things to pick up)"""
     M = E.cast(4, True); M0 = E.cast(0, True); M.phase = 4; stance(4); D = N.Death(M, M0); first = GT.idle4(M)[0][0]; F = CG.dying(M, first); S0 = quads_of(D.sk, D.when); X = CG.Remains(M, M0, F[-1], D); n = len(F)
-    G, W = flay(M, D, F, n / 20); [G.q[q.bone].append(q) for q in S0]; lit = {id(q) for q, z in zip(M.B.quads, M.mesh.kind) if z == 2 and q.bone == "sword"}; blade = [q for q in G.q["sword"] if id(q) in lit]; G.q["sword"] = [q for q in G.q["sword"] if id(q) not in lit]; G.add("blade", "sword", M.S["sword"]["head"]); G.q["blade"] = blade; G.add("eye", "head", X.eye.c); G.q["eye"] = list(X.eye.q); OUTB = 112
+    G, W = flay(M, D, F, n / 20); [G.q[q.bone].append(q) for q in S0]; lit = {id(q) for q, z in zip(M.B.quads, M.mesh.kind) if z == 2 and q.bone == "sword"}; blade = [q for q in G.q["sword"] if id(q) in lit]; G.q["sword"] = [q for q in G.q["sword"] if id(q) not in lit]; G.add("blade", "sword", M.S["sword"]["head"]); G.q["blade"] = blade; G.add("eye", "head", X.eye.c); G.q["eye"] = list(X.eye.q); OUTB = round(112 / CG.HASTE)
     for i, w in enumerate(W): k = 1.0 if i < OUTB - 14 else (.92 if i % 5 else .3) if i < OUTB else max(1e-3, 1 - (i - OUTB) / 5) if i % 2 else 1e-3; w["blade"] = (*w["sword"][:2], (k, k, k)); w["eye"] = w["head"]
-    save("humbaba_dying", G, {"idle": (W, False)}, {"idle": dict(seconds=round(n / 20, 2), loop=False, events=[dict(frame=0, what="struck"), dict(frame=11, what="first_strip"), dict(frame=OUTB, what="blade_out")], note="then the entity changes to humbaba_erased")})
+    save("humbaba_dying", G, {"idle": (W, False)}, {"idle": dict(seconds=round(n / 20, 2), loop=False, events=[dict(frame=0, what="struck"), dict(frame=round(11 / CG.HASTE), what="first_strip"), dict(frame=OUTB, what="blade_out")], note="then the entity changes to humbaba_erased")})
     G = Rig(M, True); hl = {id(q) for q in X.hilt}; lk = sorted({q.bone for q in X.links})
     for q in X.links: q.src = np.full(q.tex.shape[:2], .10 + .22 * (len(lk) - 1 - lk.index(q.bone)) / len(lk)) + np.random.default_rng(3).uniform(0, .03, q.tex.shape[:2])
     G.add("eye", None, X.eye.c); base = X.B; R_ = []
