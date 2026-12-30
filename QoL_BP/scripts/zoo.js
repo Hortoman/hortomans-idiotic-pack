@@ -6,14 +6,14 @@ import { world, system, ItemStack } from "@minecraft/server";
 import { ZOO } from "./zoo_data.js";
 import { warnOnce } from "./util.js";
 import { MOUNTS, tame as tameMount } from "./mounts.js";
-import { FLOOR, WINGS, CHESTS, HALF, plan as layout, land, design } from "./zoo_land.js";
+import { FLOOR, WINGS, CHESTS, HALF, plan as layout, land, design, nameplate } from "./zoo_land.js";
 import { terrainTick, forget } from "./zoo_terrain.js";
 import { startDiag, markStage, recordErr, finishDiag, getLastDiag } from "./zoo_diag.js";
 
 export const ZOO_ID = "qol:zoo";
 export { FLOOR, design };
-const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 10;
-const TILE = 64, OFFSET = -32, CLEAR_TOP = FLOOR + 45, WAIT_Y = FLOOR + 55, MAX_FILL = 32768, NEAR = 48, SKY = 319, DEEP = -64, HELD = 144;
+const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 11;
+const TILE = 64, OFFSET = -32, CLEAR_TOP = FLOOR + 45, WAIT_Y = FLOOR + 55, MAX_FILL = 32768, SKY = 319, DEEP = -64, HELD = 144;
 const LOAD_MAX_TRIES = 120, STREAM_MAX_TRIES = 60;
 const tagOf = (e) => "qolzoo_" + e.id.split(":")[1] + (e.stage ? "_" + e.stage : "");
 const exhibitTag = (t) => t.startsWith("qolzoo_") && t !== "qolzoo_race" && t !== "qolzoo_fight";   // racers and fighters stay
@@ -319,8 +319,8 @@ function label(dim, x) {
 }
 const loadedBoxes = (dim, boxes) => boxes.filter((e) => { const c = centre(e); return loadedAt(dim, Math.floor(c.x), Math.floor(c.z)); });
 /** Says which loaded boxes are still empty, so he can pass it on. */
-export function report(player, dim, p = plan()) {
-  const loaded = loadedBoxes(dim, p.boxes);
+export function report(player, dim, p = plan(), boxes = p.boxes) {
+  const loaded = loadedBoxes(dim, boxes);
   const empty = loaded.filter((e) => { try { return !dim.getEntities({ type: e.id, tags: [tagOf(e)] }).length; } catch { return true; } });
   const firstFailed = empty.find((e) => failed.has(e.id));
   markStage("mobs", {
@@ -345,6 +345,7 @@ function resize(m, stage = "adult") {
 /** Every box has its animal: missing ones are spawned (named, so they never despawn), extra ones removed. */
 export function populate(dim, p = plan(), boxes = loadedBoxes(dim, p.boxes)) {
   for (const x of p.exhibits) label(dim, x);
+  for (const wing of p.wings) { const n = nameplate(wing); label(dim, { sign: n, title: n.text }); }
   for (const e of boxes) {
     const tag = tagOf(e);
     let have = []; try { have = dim.getEntities({ type: e.id, tags: [tag] }); } catch {}
@@ -356,6 +357,18 @@ export function populate(dim, p = plan(), boxes = loadedBoxes(dim, p.boxes)) {
       system.run(() => resize(m, e.stage));
     } catch (err) { failed.set(e.id, String(err?.message ?? err)); warnOnce("zoo-spawn-" + e.id, err); recordErr("spawn", err); }
   }
+}
+
+// Only the animals near somebody exist (his idea, 2026-12-29): an exhibit fills as you come close and empties when everyone is far.
+export const NEAR_IN = 26, NEAR_OUT = 40;
+const gap = (e, q) => Math.hypot(Math.max(e.x0 - q.x, 0, q.x - e.x1), Math.max(e.z0 - q.z, 0, q.z - e.z1), e.y - q.y);
+/** The boxes of every exhibit within `range` blocks of any of these places. */
+export const nearBoxes = (p, places, range = NEAR_IN) => p.exhibits.filter((e) => places.some((q) => gap(e, q) < range)).flatMap((e) => e.members);
+/** Fills the near ones, empties the far ones. The band between the two ranges stays as it is. */
+export function tend(dim, p, places) {
+  const keep = new Set(nearBoxes(p, places, NEAR_OUT).map(tagOf)), mine = new Set(p.boxes.map(tagOf));
+  try { for (const m of dim.getEntities({})) if (m.getTags().some((t) => mine.has(t) && !keep.has(t))) m.remove(); } catch (e) { warnOnce("zoo-far", e); }
+  populate(dim, p, loadedBoxes(dim, nearBoxes(p, places)));
 }
 
 // ---- going in and out
@@ -504,18 +517,18 @@ export function zooEnter(player, where = "hall", rebuild = false) {
       stock(dim);
       player.teleport(SPOTS[where], { dimension: dim });
       system.runTimeout(() => {
-        try { populate(dim, p); } catch (e) { warnOnce("zoo-populate", e); recordErr("populate", e); }
+        try { tend(dim, p, [SPOTS[where]]); } catch (e) { warnOnce("zoo-populate", e); recordErr("populate", e); }
         busy.delete(player.id);
         system.runTimeout(() => {
           if (player.dimension.id === ZOO_ID) {
-            const empty = report(player, dim, p);
+            const empty = report(player, dim, p, nearBoxes(p, [player.location]));
             finishDiag(true, empty.length ? `loaded with ${empty.length} empty boxes` : "ok");
           } else {
             finishDiag(true, "loaded");
           }
         }, 60);
       }, 60);   // wait for the saved animals to load first
-      say(player, "§a§oWelcome to the zoo. §r§7Supplies here in the middle, animals along the four wings, villas and test grounds in the corners, and past the island: Overworld north-west, Nether south-west, Mars north-east, End south-east. Leave: Menu > Zoo.");
+      say(player, "§a§oWelcome to the zoo. §r§7Supplies here in the middle, animals on two floors along the four wings (they appear as you come near), villas and test grounds in the corners, and past the island: Overworld north-west, Nether south-west, Mars north-east, End south-east. Leave: Menu > Zoo.");
     } catch (e) { fail("arrive", e); }
   };
   const open = () => {
@@ -592,8 +605,7 @@ export function zooTick(tick) {
   }
   try { terrainTick(dim, inside, p); } catch (e) { warnOnce("zoo-terrain", e); }
   if (tick % 40 !== 0) return;
-  const near = p.boxes.filter((e) => inside.some((q) => Math.abs((e.x0 + e.x1) / 2 - q.location.x) < NEAR && Math.abs((e.z0 + e.z1) / 2 - q.location.z) < NEAR));
-  populate(dim, p, loadedBoxes(dim, near));
+  tend(dim, p, inside.map((q) => q.location));
 }
 export const zooForget = (id) => {
   busy.delete(id);

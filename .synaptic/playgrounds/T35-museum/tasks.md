@@ -35,3 +35,5 @@
 - [ ] T35.6 He tests it in the game
 
 2.67.0 (2026-12-29, `tests/zoo_test.mjs`, mock only). My choices: the tame one appears just north of the spawn; exhibit animals have resistance and weakness, so they can still posture at you but not hurt; the island's waterways now stop short of the edge.
+
+2026-12-30: rebuilt as version 3 on his order (2.69.0), see [design](../../knowledge/game/museum-v2.md). The test below replaces the 2.67.0 one.

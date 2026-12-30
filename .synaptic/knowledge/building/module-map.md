@@ -102,9 +102,9 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | growth.js | gives animals from before 2.37.0 their grown-up parts, so they breed |
 | ddui_probe.js | runtime `@minecraft/server-ui` capability probe (detects `2.0.0` vs DDUI `2.1–2.5+` `CustomForm`/`MessageBox`/`Observable*`/`image`/`multiButtonRow`) |
 | wheel.js | reusable 6-slot contextual radial wheel (`§q§w`) for Quick HUD Wheel and tamed animal / mount command wheels (`Stay`/`Follow`, `Call Here`, `Ability`, `Pin Map`, `Guide`); a slot that returns `"stay"` keeps the wheel open |
-| zoo.js | the zoo dimension: Hub-first `64x64` tiling, sequential streaming, hover/preload, chests, exhibits, probe |
+| zoo.js | the zoo dimension: Hub-first `64x64` tiling, sequential streaming, hover/preload, chests, exhibits (animals only near a player: `tend`), probe |
 | zoo_diag.js | structured JSON diagnostics for zoo load/build/probe runs, summary view, copyable JSON modal & chat dump |
-| zoo_land.js | the zoo's layout as a list of block fills: island, dome, grounds. After changing it, redraw the map on the features page: `python3 tools/zoo_map.py` |
+| zoo_land.js | the zoo's layout as a list of block fills: island, two-floor museum, grounds. After changing it, redraw the map on the features page: `python3 tools/zoo_map.py`, and look at it with `python3 tools/zoo_view.py OUTDIR` (`tools/zoo_common.py` reads the plan and block colours for both) |
 | zoo_arena.js | the zoo fighting court: arena post menu, two teams moved and hurt by script with its own health (`COURT` in zoo_land.js); other attack scripts skip the tag `qolzoo_fight` |
 | radio.js | the radio block and portable radio: stations, who hears what |
 | radio_data.js | the songs of the two stations (empty until they arrive) |

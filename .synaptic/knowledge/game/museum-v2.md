@@ -1,14 +1,21 @@
 ---
-description: "The next zoo museum: two floors like a mall, Victorian stone, iron and glass. Designed with him, not ordered to build"
+description: "The zoo museum since 2.69.0: two floors like a mall, Victorian stone, iron and glass. Design, his decisions, how it is built and checked"
 type: note
 status: active
-updated: "2026-12-29"
+updated: "2026-12-30"
 tags: [zoo, museum]
 ---
 
-# Museum, next version
+# Museum, version 3
 
-Proposals P42 and P43. **Not built; waits for his order.** It replaces the 2.67.0 layout (T35) when he gives it.
+Proposals P42 and P43. **Built and released in 2.69.0 (2026-12-30), mock-tested, waits for his test (T35).**
+
+## As built
+- `zoo_land.js`: `plan()` places exhibits (wing, floor, side), `shell`, `atrium`, `museum` draw them; `ribShapes()` samples the arch; `nameplate()` the wing names. Room lengths `LENGTH`, floor heights `UP`, `SPRING`.
+- East kings and claws, north sea, south arthropods, west megafauna, fliers and the rest; `hall: small` and the small-clawed go upstairs.
+- Arched glass barrel roofs replaced the domes (I told him; he did not object). Say so if he asks for domes.
+- Spawning by distance: `tend` in `zoo.js`, `NEAR_IN` 26, `NEAR_OUT` 40.
+- Look at it without the game: `python3 tools/zoo_view.py OUTDIR` (four views), `python3 tools/zoo_map.py` (the map).
 
 ## What he decided (2026-12-29)
 - A second floor like a mall: terraced walkways, open down the middle, looking down on the first floor.
@@ -16,7 +23,7 @@ Proposals P42 and P43. **Not built; waits for his order.** It replaces the 2.67.
 - Who goes where is my call. He floated: big animals below, medium and small up top. It must grow both **up and out** as animals are added.
 - Style: the **Museo Geominero** in Madrid and London's **Natural History Museum**: Victorian, stone with iron and glass, an academic institution.
 
-- **Sketches first; do not build or release it yet** (2026-12-29).
+- Sketches first (2026-12-29); order to build: 2026-12-30.
 - Lag while loading is fine. Optimise by **spawning an exhibit's mobs only when someone is near it, and removing them when nobody is**, so they are never all there at once.
 
 ## My design (my choice, he can change any of it)
@@ -28,7 +35,7 @@ Proposals P42 and P43. **Not built; waits for his order.** It replaces the 2.67.
 
 - Sketch of 2026-12-29 (sent to him, not kept in the repository). Ground: east kings and large claws; north sea; south arthropods; west giants (megafauna, Hatzegopteryx, kangaroo). Upstairs: east chupacabra, Komodo, spitter; north trilobite and shore birds; south ants, termites, beetles; west microraptor, sharovipteryx, shrew.
 
-## Check before building
+## Checked at build time
 - Spawning by distance replaces today's "a missing one comes back" in `populate` (zoo.js). Tame test animals are left alone.
 - Real heights of the tallest models; room height follows.
 - Room is for upstairs animals too: signs, tame buttons, the basement and `tools/zoo_map.py` (one plan per floor).
@@ -42,4 +49,4 @@ The game has no domes or ribs; fake them.
 - Palette of three: darker base, buff body, dark trim for ribs. Corbels (top slabs) under walkways.
 - `minecraft:copper_bars` and `copper_chain` exist (Microsoft's block list); bars for railings, chains only hang straight.
 - Odd widths, so each bay and arch has a centre block.
-- Still to do at build time: stair states per direction, check in a mock test that every op is a real block and state, and his look in game.
+- Stair, slab and block names and states are not verifiable without the game: his look decides.

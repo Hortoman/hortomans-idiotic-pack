@@ -29,7 +29,7 @@ ok(!ZOO.mobs.some((m) => /probe/.test(m.id)), "the old ant test models are gone"
 ok(clear(L.grounds()), "no amenity is in a corridor any wing could ever use");
 for (const [name, p] of [["today", Z.plan()], ["four wings", Z.plan(ZOO, ["east", "west", "north", "south"])], ["ten times the animals, four wings", Z.plan(many(420), ["east", "west", "north", "south"])], ["ten times, one wing", Z.plan(many(420))]]) {
   const ops = Z.design(p);
-  ok(p.exhibits.every((a, i) => p.exhibits.every((b, j) => i === j || (a.wing === "basement") !== (b.wing === "basement") || !overlap(a, b))), `${name}: boxes do not overlap (${p.exhibits.length})`);
+  ok(p.exhibits.every((a, i) => p.exhibits.every((b, j) => i === j || a.floor !== b.floor || !overlap(a, b))), `${name}: boxes do not overlap (${p.exhibits.length})`);
   ok(p.exhibits.filter((b) => b.wing !== "basement").every((b) => (b.wing === "east" || b.wing === "west" ? Math.max(Math.abs(b.z0), Math.abs(b.z1)) : Math.max(Math.abs(b.x0), Math.abs(b.x1))) < L.CORRIDOR), `${name}: every box stays in its corridor`);
   const lands = L.land(p);
   ok(ops.every(([x0, y0, z0, x1, y1, z1]) => x0 <= x1 && y0 <= y1 && z0 <= z1 && y0 >= 0 && y1 < 128 && lands.some((r) => x1 >= r.x0 && x0 <= r.x1 && z1 >= r.z0 && z0 <= r.z1)), `${name}: every fill is on the island and inside the dimension`);
@@ -42,9 +42,10 @@ const p = Z.plan(), ops = Z.design(p);
 const arms = Object.values(p.ends);
 ok(p.boxes.length === Z.exhibits().length && arms.length === 4, "one place per animal and size: " + p.boxes.length + " in " + p.exhibits.length + " exhibits / " + arms);
 const of = (n) => p.exhibits.find((e) => e.members.some((m) => m.id === "qol:" + n));
-ok(of("therizinosaurus").wing === "east" && of("shrew").wing === "west" && ["north", "south"].includes(of("chupacabra").wing) && of("idiot").wing === "basement" && of("alien_cat") === of("alien_gun"), "large east, small west, medium north and south, the others in the basement");
+ok(of("therizinosaurus").wing === "east" && of("chupacabra").wing === "east" && of("mosasaur").wing === "north" && of("mantis").wing === "south" && of("hatzegopteryx").wing === "west" && of("idiot").wing === "basement" && of("alien_cat") === of("alien_gun"), "claws east, sea north, arthropods south, giants west, the others in the basement");
+ok(p.exhibits.every((e) => e.wing === "basement" || (e.hall === "large" ? e.floor === 0 : e.hall !== "small" || e.floor === 1)) && of("chupacabra").floor === 1 && of("mantis").floor === 0, "large downstairs, small upstairs");
 ok(of("worker_ant") === of("ant_queen") && of("mantis") === of("mantis_male") && of("therizinosaurus").members.length === 3, "ants together, both mantes together, every size in one exhibit");
-for (const wing of p.wings) for (const side of [-1, 1]) { const r = p.exhibits.filter((e) => e.wing === wing && e.side === side).map((e) => e.place); ok(r.every((v, i) => !i || r[i - 1] <= v), `${wing} ${side}: in the roster's order`); }
+for (const wing of p.wings) for (const floor of [0, 1]) for (const side of [-1, 1]) { const r = p.exhibits.filter((e) => e.wing === wing && e.floor === floor && e.side === side).map((e) => e.place); ok(r.every((v, i) => !i || r[i - 1] <= v), `${wing} floor ${floor} side ${side}: in the roster's order`); }
 const lone = L.plan({ mobs: [{ ...ZOO.mobs[0], hall: undefined, family: undefined, place: undefined }] });
 ok(lone.boxes.length === 1, "an animal without a row in the roster still gets an exhibit");
 for (const wing of p.wings) ok(p.exhibits.filter((e) => e.wing === wing).every((e) => p.exhibits.every((o) => o.family !== e.family || o.hall !== e.hall || o.wing === wing)), wing + ": a family is never split between wings");
@@ -72,6 +73,34 @@ ok(!blocked.length, "everyone stands free, swimmers in water " + blocked);
 ok(!shut.length, "every exhibit is closed " + shut);
 ok(!unsigned.length, "every exhibit has its sign and button " + unsigned);
 ok([...Array(9).keys()].every((i) => is(14, F - i, 3 + i, "air") && is(14, F - i - 1, 3 + i, "smooth_quartz")), "stairs lead down to the basement");
+// on foot from the spawn, one step up or down at a time, never onto a railing: every sign on both floors, and the gallery
+const free = (x, y, z) => ["air", "wall_sign", "stone_button"].some((t) => is(x, y, z, t));
+const floorUnder = (x, y, z) => { const t = w.typeAt(x, y - 1, z).replace("minecraft:", ""); return !["air", "water", "iron_bars", "iron_chain", "deepslate_tile_wall", "lantern"].includes(t); };
+const reached = new Set(), queue = [[0, F + 1, 0]];
+while (queue.length && reached.size < 400000) {
+  const [x, y, z] = queue.pop(), k = key(x, y, z);
+  if (reached.has(k) || Math.abs(x) > 127 || Math.abs(z) > 127 || y < F - 9 || y > F + 20 || !free(x, y, z) || !free(x, y + 1, z) || !floorUnder(x, y, z)) continue;
+  reached.add(k);
+  for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const d of [-1, 0, 1]) queue.push([x + a, y + d, z + c]);
+}
+const beside = (s) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, c]) => [-1, -2, 0].some((d) => reached.has(key(s.x + a, s.y + d, s.z + c))));
+const lost = p.exhibits.filter((e) => !beside(e.sign)).map((e) => e.title);
+ok(!lost.length, "every sign can be walked to, upstairs too " + lost);
+ok(p.exhibits.some((e) => e.floor === 1) && reached.has(key(13, L.UP + 1, 0)) && reached.has(key(-13, L.UP + 1, 0)), "the stairs reach the gallery round the hub");
+for (const wing of p.wings) { const end = p.ends[wing], [dx, dz] = { east: [1, 0], west: [-1, 0], south: [0, 1], north: [0, -1] }[wing]; const u = end - 1; ok([4, -4].every((v) => reached.has(key(dx * u - dz * v, L.UP + 1, dz * u + dx * v))), wing + ": both walkways can be walked to their end"); }
+const known = new Set(ops.map((o) => o[6].split(" ")[0]));
+ok(L.ribShapes().some((r) => r.kind === "stair") && L.ribShapes().some((r) => r.kind === "slab") && [...known].every((t) => !/_slab_slab|_stairs_stairs|undefined/.test(t)), "the ribs are built of full blocks, slabs and stairs");
+// only the animals near somebody exist
+const lazy = new World(); lazy.base = () => "minecraft:stone"; lazy.id = "qol:zoo";
+Z.tend(lazy, p, [{ x: 0.5, y: F + 1, z: 0.5 }]); system.__flush();
+const some = lazy.ents.length;
+ok(some < p.boxes.length, `standing in the middle only the near ones exist (${some} of ${p.boxes.length})`);
+const far = { x: p.ends.west * -1 + 3, y: F + 1, z: 0 };
+Z.tend(lazy, p, [far]); system.__flush();
+const near = Z.nearBoxes(p, [far], Z.NEAR_OUT);
+ok(lazy.ents.filter((e) => e.isValid !== false && e.alive !== false).length <= near.length, "walking to the end of a wing empties the ones left behind");
+Z.tend(lazy, p, [{ x: 900, y: F, z: 900 }]); system.__flush();
+ok(!lazy.ents.filter((e) => e.isValid !== false && e.alive !== false).length, "nobody near: no animals at all");
 const walk = (dx, dz, n) => [...Array(n).keys()].every((i) => ["air"].some((t) => is(i * dx, F + 1, i * dz, t)));
 ok([["east", 1, 0], ["west", -1, 0], ["south", 0, 1], ["north", 0, -1]].every(([n, x, z]) => walk(x, z, p.ends[n] + L.DOME.cap - 1)), "from spawn you can walk all four wings and out of their far ends");
 ok([[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([x, z]) => walk(x, z, 29)), "and diagonally to all four corners");

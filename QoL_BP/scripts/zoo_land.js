@@ -4,9 +4,9 @@
 //   - Museum wings leave the hub along the four axes. A wing only ever gets longer, inside a corridor CORRIDOR blocks to each side of its axis.
 //   - Everything else is in the four corners between the corridors, inside a central square of HALF blocks, so no wing can ever reach it.
 //   - Paths leave the hub diagonally, so they never cross a wing.
-// The museum (T35): the dome itself is the enclosure. A hallway down the middle, exhibits either side out to the dome, solid walls between, glass only
-// toward the hallway. East: large animals; north and south: medium; west: small. Monsters and people: the basement under the hub.
-// All four wings are open (2026-12-29). Which hall an animal goes to, its family and its place in the order: tools/roster.json. No upper limit here.
+// The museum (T35, his design with me): two floors like a mall, Victorian stone, iron and glass. A hallway down the middle of each wing, rooms either side,
+// walkways above it, open down the middle up to an arched glass roof on ribs. Monsters and people: the basement under the hub.
+// All four wings are open (2026-12-29). Which animal goes where: WHERE below, from hall and family in tools/roster.json. No upper limit here.
 import { exhibitGroups } from "./zoo_catalog.js";
 export const FLOOR = 64;
 const F = FLOOR;
@@ -15,8 +15,9 @@ export const TRACK = { x0: 34, x1: 122, z0: 34, z1: 80, wide: 6, line: 50, hurdl
 export const COURT = { x0: 64, x1: 92, z0: 49, z1: 63 };   // the fighting court inside the race track (zoo_arena.js)
 export const HALF = 128;                         // the central square is -HALF .. HALF - 1 both ways
 export const CORRIDOR = 28;                      // half width reserved for a wing
-export const DOME = { half: 20, high: 18, cap: 18 };
-const HUB = 22, HALL0 = 14, BOX0 = 24;           // hub dome radius; where a wing's vault starts; where its first box starts
+export const DOME = { half: 20, high: 10, cap: 6 };     // the roof: half width, rise above the walls, how far the porch reaches
+export const UP = F + 10, SPRING = F + 18;               // the upper floor's slab; where the roof starts to curve
+const BOX0 = 24;                                  // where a wing's first room starts; the hub roof reaches 20
 /** A wing is built in its own terms (u = out from the centre, v = across) and turned into the world here. */
 const TURN = { east: (u, v) => [u, v], west: (u, v) => [-u, -v], south: (u, v) => [-v, u], north: (u, v) => [v, -u] };
 
@@ -35,7 +36,12 @@ const list = () => {
   return { ops, box, walls };
 };
 
-const LENGTH = { small: 8, medium: 11, large: 16 }, FRONT = 3, BACK = 19, ROOM = 8;
+const LENGTH = { small: 10, medium: 12, large: 16 }, FRONT = [5, 7], BACK = 20, ROOM = 8;   // FRONT: the glass, ground and upstairs
+// Which wing and which floor. Kings and claws east, the sea north, arthropods south, giants west with the little fliers above them.
+function WHERE(g, shortest) {
+  const big = g.hall === "large", wing = { kings: "east", clawed: g.hall === "small" ? "west" : "east", sea: "north", arthropods: "south", megafauna: "west", sky: "west", misc: "west" }[g.family] ?? shortest();
+  return { wing, floor: g.hall === "small" || (wing === "east" && !big) ? 1 : 0 };
+}
 /** Where the animals of one exhibit stand, spread over its floor. */
 function spread(members, x0, x1, z0, z1, y) {
   const cols = Math.ceil(Math.sqrt(members.length)), rows = Math.ceil(members.length / cols);
@@ -43,38 +49,33 @@ function spread(members, x0, x1, z0, z1, y) {
     spot: { x: Math.floor(x0 + ((x1 - x0) * ((i % cols) + 1)) / (cols + 1)) + 0.5, z: Math.floor(z0 + ((z1 - z0) * (Math.floor(i / cols) + 1)) / (rows + 1)) + 0.5 } }));
 }
 const facing = (dx, dz) => (dz < 0 ? 2 : dz > 0 ? 3 : dx < 0 ? 4 : 5);
-/** Where every exhibit goes: the wing by size, the order along it by family, the side by whichever is shorter. */
+/** Where every exhibit goes: the wing by family, the floor by size, the side by whichever is shorter. */
 export function plan(data, wings = WINGS) {
   const groups = exhibitGroups(data.mobs), has = (w) => (wings.includes(w) ? w : wings[0]);
-  const up = groups.filter((g) => !g.basement);
-  const length = { north: 0, south: 0 };
-  let family, wing;
+  const up = groups.filter((g) => !g.basement), length = Object.fromEntries(wings.map((w) => [w, 0])), chosen = new Map();
   for (const g of up) {
-    if (g.hall === "large") g.wing = has("east");
-    else if (g.hall === "small") g.wing = has("west");
-    else {                                                     // the two medium wings: a family stays in one, the shorter takes the next
-      if (g.family !== family) { family = g.family; wing = length.south < length.north ? "south" : "north"; }
-      length[wing] += LENGTH.medium; g.wing = has(wing);
-    }
+    const key = g.family + "/" + g.hall;                        // those without a place of their own take the shortest wing, together
+    const at = WHERE(g, () => chosen.get(key) ?? (chosen.set(key, [...wings].sort((a, b) => length[a] - length[b])[0]), chosen.get(key)));
+    g.wing = has(at.wing); g.floor = at.floor; length[g.wing] += LENGTH[g.hall] / 4;
   }
   const ends = Object.fromEntries(wings.map((w) => [w, BOX0])), exhibits = [], boxes = [];
-  for (const wing of wings) {
+  for (const wing of wings) for (const floor of [0, 1]) {
     const sides = [-1, 1].map((side) => ({ side, end: BOX0 }));
-    for (const g of up.filter((e) => e.wing === wing)) {
-      const at = sides[1].end < sides[0].end ? sides[1] : sides[0], side = at.side, u0 = at.end, u1 = u0 + LENGTH[g.hall];
+    for (const g of up.filter((e) => e.wing === wing && e.floor === floor)) {
+      const at = sides[1].end < sides[0].end ? sides[1] : sides[0], side = at.side, u0 = at.end, u1 = u0 + LENGTH[g.hall], front = FRONT[floor], y = floor ? UP : F;
       at.end = u1;
-      const r = rect(wing, u0, u1, side * FRONT, side * (BACK + 1)), mid = Math.floor((u0 + u1) / 2);
-      const [sx, sz] = TURN[wing](mid, side * (FRONT - 1)), [dx, dz] = TURN[wing](0, -side);
-      const inner = rect(wing, u0 + 1, u1 - 1, side * (FRONT + 2), side * 15);
-      const mine = spread(g.members, inner.x0, inner.x1 + 1, inner.z0, inner.z1 + 1, F + 1);
-      exhibits.push({ ...g, members: mine, side, u0, u1, mid, ...r, sign: { x: sx, y: F + 2, z: sz }, button: { x: sx, y: F + 1, z: sz }, face: facing(dx, dz) });
+      const r = rect(wing, u0, u1, side * front, side * BACK), mid = Math.floor((u0 + u1) / 2);
+      const [sx, sz] = TURN[wing](mid, side * (front - 1)), [dx, dz] = TURN[wing](0, -side);
+      const inner = rect(wing, u0 + 1, u1 - 1, side * (front + 2), side * 16);
+      const mine = spread(g.members, inner.x0, inner.x1 + 1, inner.z0, inner.z1 + 1, y + 1);
+      exhibits.push({ ...g, members: mine, side, u0, u1, mid, ...r, y, sign: { x: sx, y: y + 2, z: sz }, button: { x: sx, y: y + 1, z: sz }, face: facing(dx, dz) });
       boxes.push(...mine);
+      ends[wing] = Math.max(ends[wing], u1);
     }
-    ends[wing] = Math.max(sides[0].end, sides[1].end);
   }
   groups.filter((g) => g.basement).forEach((g, i) => {
     const x0 = -32 + i * ROOM, mine = spread(g.members, x0 + 1, x0 + ROOM, 19, 27, F - 8);
-    exhibits.push({ ...g, wing: "basement", members: mine, x0, x1: x0 + ROOM, z0: 16, z1: 28, sign: { x: x0 + 4, y: F - 7, z: 15 }, button: { x: x0 + 4, y: F - 8, z: 15 }, face: 2 });
+    exhibits.push({ ...g, wing: "basement", floor: -1, y: F - 9, members: mine, x0, x1: x0 + ROOM, z0: 16, z1: 28, sign: { x: x0 + 4, y: F - 7, z: 15 }, button: { x: x0 + 4, y: F - 8, z: 15 }, face: 2 });
     boxes.push(...mine);
   });
   return { boxes, exhibits, wings, ends };
@@ -102,32 +103,142 @@ function ground(p, box) {
   }
 }
 
-const vault = (v, du = 0) => {
-  const s = 1 - (v / DOME.half) ** 2 - (du / DOME.cap) ** 2;
-  return s < 0 ? 0 : Math.max(1, Math.round(DOME.high * Math.sqrt(s)));
-};
-// a column of shell reaches down to just above its lowest neighbour, so a dome has no holes
-const low = (h, a, b) => Math.max(1, Math.min(h(a, b), Math.min(h(a - 1, b), h(a + 1, b), h(a, b - 1), h(a, b + 1)) + 1));
+const rise = (v) => (Math.abs(v) >= DOME.half ? 0 : Math.round(DOME.high * Math.sqrt(1 - (v / DOME.half) ** 2)));
+// a column of shell reaches down to just above its lowest neighbour, so the roof has no holes
+const reach = (h, a, b) => Math.min(h(a, b), Math.min(h(a - 1, b), h(a + 1, b), h(a, b - 1), h(a, b + 1)) + 1);
+const DARK = "deepslate_tiles", BUFF = "smooth_sandstone", BASE = "tuff_bricks";
+const HIGH = { "+x": 0, "-x": 1, "+z": 2, "-z": 3 };           // a stair's tall side (weirdo_direction)
+const stair = (block, towards, upside) => `${block}_stairs ["weirdo_direction"=${HIGH[towards]},"upside_down_bit"=${upside}]`;
+const slab = (block, top) => `${block}_slab ["minecraft:vertical_half"="${top ? "top" : "bottom"}"]`;
+const dirOf = (wing, du, dv) => { const [x, z] = TURN[wing](du, dv); return x > 0 ? "+x" : x < 0 ? "-x" : z > 0 ? "+z" : "-z"; };
 
-function domes(p, box) {
-  const hub = (x, z) => { const s = 1 - (x * x + z * z) / (HUB * HUB); return s < 0 ? 0 : Math.max(1, Math.round(HUB * Math.sqrt(s))); };
-  for (let x = -HUB; x <= HUB; x++) for (let z = -HUB; z <= HUB; z++)
-    if (hub(x, z)) box(x, F + low(hub, x, z), z, x, F + hub(x, z), z, x === 0 || z === 0 ? "quartz_block" : "glass");
+/** One arched rib across a wing: the curve is drawn in half blocks, then each block becomes a full block, a slab or a stair. */
+export function ribShapes() {
+  const out = [], R = DOME.high * 2;
+  const curve = (s) => R * Math.sqrt(Math.max(0, 1 - (s / (DOME.half + 0.5)) ** 2));
+  for (let v = -DOME.half + 1; v < DOME.half; v++) for (let y = 0; y <= DOME.high; y++) {
+    const q = [];
+    for (const i of [0, 1]) for (const j of [0, 1]) { const t = curve(v - 0.25 + i * 0.5), c = y * 2 + j + 0.5; if (c <= t && c > t - 2.2) q.push([i, j]); }
+    if (!q.length) continue;
+    const sameRow = q.every(([, j]) => j === q[0][1]), sameColumn = q.every(([i]) => i === q[0][0]);
+    if (q.length === 4 || (q.length === 2 && sameColumn)) out.push({ v, y, kind: "full" });
+    else if (q.length === 3) { const [mi, mj] = [[0, 0], [0, 1], [1, 0], [1, 1]].find(([i, j]) => !q.some(([a, b]) => a === i && b === j)); out.push({ v, y, kind: "stair", tall: mi ? -1 : 1, upside: mj === 0 }); }
+    else if (q.length === 1 || sameRow) out.push({ v, y, kind: "slab", top: q[0][1] === 1 });
+    else out.push({ v, y, kind: "slab", top: q.some(([, j]) => j === 1) });
+  }
+  return out;
+}
+
+const NAMES = { east: "KINGS AND CLAWS", north: "THE SEA", south: "CRAWLERS", west: "GIANTS AND\nSMALL WINGS" };
+/** The wing's name, on the stone front to the right of whoever walks in. */
+export function nameplate(wing) {
+  const u = BOX0 - 2, v = 6, [x, z] = TURN[wing](u, v), [dx, dz] = TURN[wing](-1, 0);
+  return { x, y: F + 2, z, v, face: facing(dx, dz), text: NAMES[wing] };
+}
+const wingPart = (box, wing) => (u0, u1, v0, v1, y0, y1, type) => { const r = rect(wing, u0, u1, v0, v1); box(r.x0, y0, r.z0, r.x1, y1, r.z1, type); };
+
+/** Walls, floors, walkways and roof of the wings and the hub. */
+function shell(p, box) {
+  const ribs = ribShapes(), bridges = (end) => Array.from({ length: 40 }, (_, i) => 32 + i * 16).filter((b) => b < end - 8);
   for (const wing of p.wings) {
-    const end = p.ends[wing], part = (u0, u1, v0, v1, y0, y1, type) => { const r = rect(wing, u0, u1, v0, v1); box(r.x0, y0, r.z0, r.x1, y1, r.z1, type); };
-    const h = (u, v) => (u < HALL0 ? vault(v) : vault(v, Math.max(0, u - end)));
-    for (let v = -DOME.half; v <= DOME.half; v++) {
-      part(HALL0, end, v, v, F + low(h, HALL0, v), F + h(HALL0, v), "glass");
-      for (let u = BOX0; u <= end; u += 12) part(u, u, v, v, F + low(h, u, v), F + h(u, v), "quartz_block");
-      for (let u = end + 1; u <= end + DOME.cap; u++) if (h(u, v)) part(u, u, v, v, F + low(h, u, v), F + h(u, v), "glass");
+    const end = p.ends[wing], part = wingPart(box, wing);
+    part(17, end, -4, 4, F, F, "polished_andesite");
+    for (let u = BOX0; u <= end; u += 6) part(u, u, 0, 0, F, F, "sea_lantern");
+    for (const s of [-1, 1]) {
+      const at = (u0, u1, v0, v1, y0, y1, type) => part(u0, u1, s * v0, s * v1, y0, y1, type);
+      // the outer wall: dark base, buff stone, a cornice, pilasters outside
+      at(21, end, BACK, BACK, F, F + 2, BASE); at(21, end, BACK, BACK, F + 3, SPRING - 1, BUFF); at(21, end, BACK, BACK, SPRING, SPRING, DARK);
+      for (let u = BOX0; u <= end; u += 8) { at(u, u, BACK + 1, BACK + 1, F + 1, SPRING, BASE); at(u, u, BACK + 1, BACK + 1, SPRING + 1, SPRING + 1, slab("deepslate_tile", false)); }
+      // tall round-headed windows between the pilasters, so the outside is not a blank wall
+      for (let u = BOX0 + 4; u + 3 <= end; u += 8) {
+        for (const [y0, y1] of [[F + 3, F + 8], [UP + 2, UP + 6]]) {
+          at(u - 1, u + 1, BACK, BACK, y0, y1, "light_blue_stained_glass"); at(u, u, BACK, BACK, y0, y1, DARK);
+          at(u - 1, u - 1, BACK, BACK, y1, y1, stair(BUFF, dirOf(wing, -1, 0), true)); at(u + 1, u + 1, BACK, BACK, y1, y1, stair(BUFF, dirOf(wing, 1, 0), true));
+          at(u - 1, u + 1, BACK + 1, BACK + 1, y0 - 1, y0 - 1, slab("deepslate_tile", true));
+        }
+      }
+      // the upper floor: the walkway, and the deck that roofs the ground rooms
+      at(17, end, 3, 6, UP, UP, "dark_oak_planks");
+      at(BOX0, end, 7, BACK - 1, UP, UP, "polished_andesite");
+      at(17, BOX0 - 1, 7, 7, UP + 1, UP + 1, "iron_bars");
+      at(17, end, 3, 3, UP + 1, UP + 1, "iron_bars");
+      for (const b of bridges(end)) at(b - 1, b + 1, 3, 3, UP + 1, UP + 1, "air");
+      at(end - 2, end, 3, 3, UP + 1, UP + 1, "air");
+      // lanterns under the walkway, benches and plants where a wing has room left over
+      for (let u = BOX0 + 4; u <= end - 2; u += 8) at(u, u, 4, 4, UP - 1, UP - 1, 'lantern ["hanging"=true]');
+      for (const floor of [0, 1]) {
+        const last = Math.max(BOX0, ...p.exhibits.filter((e) => e.wing === wing && e.floor === floor && e.side === s).map((e) => e.u1));
+        for (let u = last + 3; u <= end - 3; u += 6) { const y = floor ? UP : F; at(u, u + 1, 9, 9, y + 1, y + 1, "dark_oak_planks"); at(u + 3, u + 3, 9, 9, y + 1, y + 1, 'azalea_leaves_flowered ["persistent_bit"=true]'); }
+      }
     }
+    for (const b of bridges(end)) { part(b - 2, b + 2, -2, 2, UP, UP, "dark_oak_planks"); for (const u of [b - 2, b + 2]) part(u, u, -2, 2, UP + 1, UP + 1, "iron_bars"); }
+    // where the rooms begin, their sides are hidden behind a stone front with dark cases, and the wing's name
+    for (const s of [-1, 1]) for (const [front, y, top] of [[FRONT[0], F, UP - 1], [FRONT[1], UP, SPRING - 1]]) {
+      const face = (v0, v1, y0, y1, type) => part(BOX0 - 1, BOX0 - 1, s * v0, s * v1, y0, y1, type);
+      face(front, BACK - 1, y + 1, top, BUFF); face(front, BACK - 1, y + 1, y + 1, BASE); face(front, BACK - 1, top, top, DARK);
+      for (let v = front + 3; v <= BACK - 4; v += 4) { face(v, v + 1, y + 2, top - 2, "dark_oak_planks"); face(v, v + 1, top - 1, top - 1, slab("deepslate_tile", false)); }
+    }
+    const plate = nameplate(wing);
+    part(BOX0 - 2, BOX0 - 2, plate.v, plate.v, plate.y, plate.y, `wall_sign ["facing_direction"=${plate.face}]`);
+    part(end - 3, end, -2, 2, UP, UP, "dark_oak_planks"); part(end - 3, end - 3, -2, 2, UP + 1, UP + 1, "iron_bars");
+    // the roof: glass one block above the ribs, a rib every eight blocks
+    const h = (u, v) => SPRING + rise(v);
+    for (let v = -DOME.half; v <= DOME.half; v++) {
+      part(21, end, v, v, reach(h, BOX0, v), h(BOX0, v), "glass");
+    }
+    for (let u = BOX0; u <= end; u += 8) {
+      for (const r of ribs) part(u, u, r.v, r.v, SPRING + r.y, SPRING + r.y, r.kind === "full" ? DARK : r.kind === "slab" ? slab("deepslate_tile", r.top) : stair("deepslate_tile", dirOf(wing, 0, r.tall), r.upside));
+      if (u + 4 > end) continue;
+      part(u, u, 0, 0, SPRING + DOME.high - 4, SPRING + DOME.high - 2, "iron_chain");
+      part(u, u, 0, 0, SPRING + DOME.high - 5, SPRING + DOME.high - 5, 'lantern ["hanging"=true]');
+    }
+    // the far end: a great window between stone piers, and the door
+    const last = end + 1;
+    for (let v = -DOME.half; v <= DOME.half; v++) {
+      const pier = Math.abs(v) === DOME.half || Math.abs(v) === 12 || Math.abs(v) === 3;
+      part(last, last, v, v, F + 1, h(last, v), pier ? BUFF : "glass");
+    }
+    part(last, last, -DOME.half, DOME.half, F, F, BASE); part(last, last, -DOME.half + 1, DOME.half - 1, UP, UP, DARK);
+    part(last, last, -2, 2, F + 1, F + 5, "air");
+    for (const s of [-1, 1]) part(last, last, s * 2, s * 2, F + 5, F + 5, stair(BUFF, dirOf(wing, 0, s), true));
   }
-  for (const wing of p.wings) {                                             // open afterwards, so no wing's wall is left inside another
-    const end = p.ends[wing], part = (u0, u1, v0, v1, y0, y1, type) => { const r = rect(wing, u0, u1, v0, v1); box(r.x0, y0, r.z0, r.x1, y1, r.z1, type); };
-    for (let v = -DOME.half + 1; v < DOME.half; v++)                        // the hub into the vault
-      if (vault(v) > 1) part(HALL0, BOX0 - 1, v, v, F + 1, F + low(vault, v, 0) - 1, "air");
-    part(end + DOME.cap - 5, end + DOME.cap, -2, 2, F + 1, F + 4, "air");   // the far door
+}
+
+/** The hub: two roofs crossing, a gallery round the upper floor with two staircases, a skylight and a hanging skeleton. */
+function atrium(p, box) {
+  const h = (x, z) => SPRING + Math.max(rise(Math.min(20, Math.abs(x))), rise(Math.min(20, Math.abs(z))));
+  const colours = ["yellow_stained_glass", "orange_stained_glass", "blue_stained_glass", "light_blue_stained_glass"];
+  for (let x = -20; x <= 20; x++) for (let z = -20; z <= 20; z++) {
+    const r = Math.max(Math.abs(x), Math.abs(z)), rib = Math.abs(x) === Math.abs(z) || r === 20 || r === 8;
+    box(x, reach(h, x, z), z, x, h(x, z), z, rib ? DARK : r < 8 ? colours[(Math.floor(r / 2) + (x * z > 0 ? 1 : 0)) % 4] : "glass");
   }
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(sx * 20, F + 1, sz * 20, sx * 20, SPRING, sz * 20, BUFF);
+  // the gallery: a square ring at the upper floor, open in the middle
+  const ring = (r, y, type) => { box(-r, y, -r, r, y, -r, type); box(-r, y, r, r, y, r, type); box(-r, y, -r, -r, y, r, type); box(r, y, -r, r, y, r, type); };
+  for (let r = 11; r <= 16; r++) ring(r, UP, r === 11 || r === 16 ? DARK : "dark_oak_planks");
+  ring(11, UP + 1, "iron_bars"); ring(16, UP + 1, "iron_bars");
+  for (const s of [-1, 1]) for (const [a, b] of [[3, 6]]) {                 // where the wings' walkways join
+    const [lo, hi] = [s * a, s * b].sort((m, n) => m - n);
+    box(16, UP + 1, lo, 16, UP + 1, hi, "air"); box(-16, UP + 1, lo, -16, UP + 1, hi, "air");
+    box(lo, UP + 1, 16, hi, UP + 1, 16, "air"); box(lo, UP + 1, -16, hi, UP + 1, -16, "air");
+  }
+  // two staircases, one climbing north and one south, each arriving at the gallery
+  for (const [x0, dz] of [[-8, -1], [6, 1]]) {
+    for (let i = 0; i < 10; i++) {
+      const z = dz * (i + 1);
+      box(x0, F + i, z, x0 + 2, F + i, z, i ? DARK : "quartz_block");
+      box(x0, F + 1 + i, z, x0 + 2, F + 1 + i, z, stair("dark_oak", dz > 0 ? "+z" : "-z", false));
+    }
+    box(x0, UP + 1, dz * 11, x0 + 2, UP + 1, dz * 11, "air");
+  }
+  // the skeleton, on chains under the skylight
+  const bone = (x0, y0, z0, x1 = x0, y1 = y0, z1 = z0) => box(x0, y0, Math.min(z0, z1), x1, y1, Math.max(z0, z1), "bone_block");
+  const Y = F + 22;
+  bone(-9, Y, 0, 9, Y, 0);
+  for (let x = -6; x <= 6; x += 3) for (const s of [-1, 1]) { bone(x, Y, s, x, Y, 2 * s); bone(x, Y - 2, 3 * s, x, Y - 1, 3 * s); bone(x, Y - 3, 2 * s); }
+  bone(10, Y - 1, -1, 12, Y + 1, 1); bone(13, Y - 1, 0, 14, Y - 1, 0); box(11, Y + 1, -1, 11, Y + 1, -1, "black_concrete"); box(11, Y + 1, 1, 11, Y + 1, 1, "black_concrete");
+  bone(-12, Y - 1, 0, -10, Y - 1, 0); bone(-15, Y - 2, 0, -13, Y - 2, 0);
+  for (const x of [-7, 7]) box(x, Y + 1, 0, x, h(x, 0) - 1, 0, "iron_chain");
 }
 
 // floor, patches, partition and painted sky of each biome; decorate() stands things along the back and the sides, out of the way of the view
@@ -149,30 +260,35 @@ const sign = (box, e) => {
 };
 function museum(p, box) {
   const leaf = (t) => `${t} ["persistent_bit"=true]`;
-  for (const wing of p.wings) {
-    const end = p.ends[wing], part = (u0, u1, v0, v1, y0, y1, type) => { const r = rect(wing, u0, u1, v0, v1); box(r.x0, y0, r.z0, r.x1, y1, r.z1, type); };
-    part(HALL0, end, -2, 2, F, F, "smooth_stone");
-    for (let u = BOX0; u <= end; u += 6) part(u, u, 0, 0, F, F, "sea_lantern");
-    const h = (u, v) => vault(v);
-    for (const e of p.exhibits.filter((x) => x.wing === wing)) {
-      const b = BIOMES[e.biome], s = e.side, { u0, u1, mid } = e, at = (u, v, y0, y1, type) => part(u, u, s * v, s * v, y0, y1, type);
-      part(u0, u1, s * FRONT, s * BACK, F, F, b.floor);
-      for (let u = u0 + 1; u < u1; u++) for (let v = FRONT + 1; v <= BACK; v++) if (noise(u * s, v) % 6 === 0) at(u, v, F, F, b.patch);
-      if (e.water) for (let v = FRONT + 1; v < BACK; v++) part(u0 + 1, u1 - 1, s * v, s * v, F + 1, F + Math.min(6, vault(v) - 1), "water");
-      else if (b.pool) part(u0 + 2, u1 - 2, s * 12, s * 16, F, F, "water");
-      for (let v = 13; v <= DOME.half; v++) part(u0, u1, s * v, s * v, F + low(h, u0, v), F + vault(v), b.sky);   // the painted sky
-      for (let v = FRONT; v <= BACK; v++) for (const u of [u0, u1]) if (vault(v) > 1) at(u, v, F + 1, F + vault(v) - 1, b.wall);
-      part(u0 + 1, u1 - 1, s * FRONT, s * FRONT, F + 1, F + vault(FRONT) - 1, "glass");
-      at(mid, FRONT, F + 1, F + 2, "smooth_quartz");                        // what the sign and button hang on
-      // the scenery: something at the back, something in each back corner
-      if (!e.water) {
-        const tree = (u, v, high) => { at(u, v, F + 1, F + high, b.trunk); if (b.leaves) { part(u - 1, u + 1, s * (v - 1), s * (v + 1), F + high, F + high, leaf(b.leaves)); at(u, v, F + high + 1, F + high + 1, leaf(b.leaves)); } };
-        if (b.trunk) { tree(u0 + 2, 16, 3); if (e.size !== "small") tree(u1 - 2, 17, 2); }
-        for (const [u, v] of [[u1 - 1, 7], [u0 + 1, 11], [mid, 17]]) at(u, v, F + 1, F + 1, b.bush.endsWith("leaves") || b.bush.endsWith("flowered") ? leaf(b.bush) : b.bush);
-      } else for (const [u, v] of [[u0 + 2, 15], [u1 - 2, 9], [mid, 17]]) at(u, v, F + 1, F + 1 + (noise(u, v) % 3), b.bush);
-      for (let v = 6; v <= 12; v += 6) at(mid, v, F, F, "sea_lantern");
-      sign(box, e);
-    }
+  for (const e of p.exhibits.filter((x) => x.wing !== "basement")) {
+    const part = wingPart(box, e.wing), b = BIOMES[e.biome], s = e.side, { u0, u1, mid, floor } = e, y = e.y;
+    const front = FRONT[floor], top = floor ? SPRING - 2 : UP - 1, at = (u, v, y0, y1, type) => part(u, u, s * v, s * v, y0, y1, type);
+    part(u0, u1, s * front, s * (BACK - 1), y, y, b.floor);
+    for (let u = u0 + 1; u < u1; u++) for (let v = front + 1; v <= BACK - 2; v++) if (noise(u * s, v + floor) % 6 === 0) at(u, v, y, y, b.patch);
+    part(u0, u1, s * (BACK - 1), s * (BACK - 1), y + 1, top, b.sky);                    // the painted sky
+    if (e.water) for (let v = front + 1; v < BACK - 1; v++) part(u0 + 1, u1 - 1, s * v, s * v, y + 1, y + (floor ? 3 : 6), "water");
+    else if (b.pool && !floor) part(u0 + 2, u1 - 2, s * 12, s * 15, y, y, "water");
+    for (const u of [u0, u1]) part(u, u, s * front, s * (BACK - 2), y + 1, top, b.wall);
+    if (floor) part(u0, u1, s * front, s * (BACK - 1), top + 1, top + 1, "glass");          // a lid, so fliers stay in
+    part(u0 + 1, u1 - 1, s * front, s * front, y + 1, top - 1, "glass");
+    part(u0, u1, s * front, s * front, top, top, BUFF);                                   // the lintel, its corners rounded
+    for (const [u, towards] of [[u0 + 1, -1], [u1 - 1, 1]]) at(u, front, top - 1, top - 1, stair(BUFF, dirOf(e.wing, towards, 0), true));
+    for (const u of [u0, u1]) at(u, front, y + 1, top, BUFF);
+    at(mid, front, y + 1, y + 2, "smooth_quartz");                                        // what the sign and button hang on
+    if (!e.water) {
+      const tree = (u, v, high) => { at(u, v, y + 1, y + high, b.trunk); if (b.leaves) { part(u - 1, u + 1, s * (v - 1), s * (v + 1), y + high, y + high, leaf(b.leaves)); at(u, v, y + high + 1, y + high + 1, leaf(b.leaves)); } };
+      if (b.trunk) { tree(u0 + 2, 16, floor ? 3 : 5); if (e.size !== "small") tree(u1 - 2, 17, floor ? 2 : 4); }
+      for (const [u, v] of [[u1 - 1, front + 3], [u0 + 1, 12], [mid, 17]]) at(u, v, y + 1, y + 1, b.bush.endsWith("leaves") || b.bush.endsWith("flowered") ? leaf(b.bush) : b.bush);
+    } else for (const [u, v] of [[u0 + 2, 15], [u1 - 2, front + 4], [mid, 17]]) at(u, v, y + 1, y + 1 + (noise(u, v) % (floor ? 2 : 3)), b.bush);
+    for (let v = front + 3; v <= 15; v += 6) at(mid, v, y, y, "sea_lantern");
+    sign(box, e);
+  }
+  // iron columns under the walkways, never in front of a sign
+  for (const wing of p.wings) for (const s of [-1, 1]) for (let u = BOX0; u <= p.ends[wing]; u += 8) {
+    if (p.exhibits.some((e) => e.wing === wing && e.floor === 0 && e.side === s && Math.abs(e.mid - u) <= 2)) continue;
+    const part = wingPart(box, wing);
+    part(u, u, s * 3, s * 3, F + 1, UP - 1, "deepslate_tile_wall");
+    part(u, u, s * 2, s * 2, UP - 1, UP - 1, stair("deepslate_tile", dirOf(wing, 0, s), true));
   }
 }
 // The basement under the hub, for those who are not animals: stairs down beside the east chests, a passage, a room each behind glass.
@@ -204,8 +320,9 @@ const UTILITIES = ["crafting_table", "furnace", "blast_furnace", "smoker", "anvi
 /** Where the supply chests stand: two floors, the lower ones open under the upper. */
 export const CHESTS = [F + 1, F + 3].flatMap((y) => [-11, 11].flatMap((x) => [-9, -7, -5, -3, 3, 5, 7, 9].map((z) => ({ x, y, z }))));
 function hubFittings(p, box) {
-  box(-16, F, -16, 16, F, 16, "quartz_block");
-  box(-2, F, -2, 2, F, 2, "smooth_stone"); box(0, F, 0, 0, F, 0, "sea_lantern");
+  box(-20, F, -20, 20, F, 20, "quartz_block");
+  box(-3, F, -3, 3, F, 3, "water"); box(-3, F, -1, 3, F, 1, "smooth_stone"); box(-1, F, -3, 1, F, 3, "smooth_stone");   // a fountain, four ways across it
+  box(0, F, 0, 0, F, 0, "sea_lantern");
   const spots = [-11, 11].flatMap((z) => [-7, -5, -3, 3, 5, 7].map((x) => [x, z]));
   UTILITIES.forEach((type, i) => { const [x, z] = spots[i]; box(x, F + 1, z, x, F + 1, z, type); });
   for (const [x, z] of [[-14, -6], [-14, 6], [14, -6], [14, 6], [-6, -14], [6, -14], [-6, 14], [6, 14]]) box(x, F, z, x, F, z, "sea_lantern");
@@ -215,10 +332,9 @@ function hubFittings(p, box) {
     if (i <= 24) box(x[0], F + 1, z[0], x[1], F + 4, z[1], "air");
     box(x[0], F, z[0], x[1], F, z[1], "grass_path");
   }
-  // a side whose wing is not open yet keeps a door and a path
+  // a side whose wing is not open yet keeps a path
   for (const wing of Object.keys(TURN).filter((w) => !p.wings.includes(w))) {
-    const door = rect(wing, 17, HUB + 1, -2, 2), path = rect(wing, 17, 60, -1, 1);
-    box(door.x0, F + 1, door.z0, door.x1, F + 4, door.z1, "air");
+    const path = rect(wing, 17, 60, -1, 1);
     box(path.x0, F, path.z0, path.x1, F, path.z1, "grass_path");
   }
 }
@@ -349,7 +465,8 @@ export function design(p) {
   const { ops, box } = list();
   ground(p, box);
   ops.push(...grounds());
-  domes(p, box);
+  shell(p, box);
+  atrium(p, box);
   hubFittings(p, box);
   basement(p, box);
   museum(p, box);

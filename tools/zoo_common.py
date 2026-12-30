@@ -1,0 +1,33 @@
+"""Shared by zoo_map.py and zoo_view.py: the zoo's fill list, read from zoo_land.js, and a colour for every block."""
+import json, os, subprocess
+BP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "QoL_BP")
+
+def dump():
+    probe = os.path.join(BP, "tests", "zz_zoo_dump.mjs")
+    open(probe, "w").write('const Z = await import("./scripts/zoo.js"), L = await import("./scripts/zoo_land.js"); const p = Z.plan(); console.log("@@" + JSON.stringify({ p, ops: Z.design(p), land: L.land(p) }));\n')
+    try: out = subprocess.run(["sh", "tests/run_tests.sh", "zz_zoo_dump.mjs"], cwd=BP, capture_output=True, text=True, check=True).stdout
+    finally: os.remove(probe)
+    return json.loads(next(l for l in out.splitlines() if l.startswith("@@"))[2:])
+
+COLORS = {"grass_block": (96, 152, 62), "moss_block": (78, 122, 48), "podzol": (110, 80, 45), "rooted_dirt": (135, 100, 72), "coarse_dirt": (132, 98, 66), "mud": (64, 58, 62),
+  "sand": (219, 205, 150), "red_sand": (188, 102, 40), "gravel": (135, 132, 130), "stone": (128, 128, 128), "tuff": (105, 108, 100), "red_sandstone": (176, 90, 36),
+  "water": (56, 110, 210), "glass": (190, 232, 245), "quartz_block": (236, 232, 224), "smooth_quartz": (240, 236, 228), "smooth_stone": (165, 165, 165), "sea_lantern": (200, 235, 225),
+  "grass_path": (170, 140, 80), "brown_terracotta": (120, 80, 55), "black_concrete": (20, 20, 20), "white_concrete": (235, 235, 235), "hay_block": (210, 175, 40),
+  "oak_planks": (170, 135, 80), "dark_oak_planks": (75, 50, 28), "red_terracotta": (150, 60, 45), "orange_terracotta": (175, 90, 40), "blue_terracotta": (72, 82, 140),
+  "smooth_sandstone": (215, 200, 150), "cobblestone": (112, 112, 112), "stone_bricks": (122, 122, 122), "prismarine": (90, 160, 145), "cactus": (45, 120, 40),
+  "spruce_planks": (105, 78, 46), "mossy_stone_bricks": (105, 120, 90), "packed_mud": (140, 108, 78), "sandstone": (205, 190, 135), "mud_bricks": (125, 100, 78),
+  "deepslate_bricks": (68, 68, 74), "smooth_red_sandstone": (170, 86, 34), "stripped_oak_log": (180, 145, 90), "light_blue_concrete": (80, 165, 215), "lime_concrete": (105, 170, 45),
+  "yellow_concrete": (232, 180, 40), "orange_concrete": (220, 105, 20), "green_concrete": (75, 92, 38), "blue_concrete": (48, 52, 140), "gray_concrete": (60, 63, 68),
+  "brown_concrete": (96, 60, 34), "hay": (210, 175, 40)}
+def color(t):
+    t = t.split(" ")[0]
+    if t in COLORS: return COLORS[t]
+    for key, c in (("leaves", (50, 105, 35)), ("log", (100, 76, 45)), ("_post", (200, 40, 40)), ("sign", (120, 90, 50)), ("button", (90, 90, 90)), ("chest", (160, 110, 40)), ("table", (150, 105, 60))):
+        if key in t: return c
+    return (150, 140, 130)
+
+COLORS.update({"deepslate_tiles": (54, 54, 60), "deepslate_tile_stairs": (54, 54, 60), "deepslate_tile_slab": (54, 54, 60), "deepslate_tile_wall": (62, 62, 68), "smooth_sandstone": (218, 204, 160), "smooth_sandstone_stairs": (218, 204, 160),
+  "tuff_bricks": (100, 102, 94), "polished_andesite": (142, 144, 142), "dark_oak_planks": (72, 48, 28), "dark_oak_stairs": (72, 48, 28), "iron_bars": (60, 62, 66), "iron_chain": (50, 54, 66), "lantern": (255, 200, 90), "bone_block": (232, 226, 200),
+  "yellow_stained_glass": (235, 205, 50), "orange_stained_glass": (225, 130, 35), "blue_stained_glass": (55, 75, 180), "light_blue_stained_glass": (90, 165, 220), "wall_sign": (130, 98, 58), "stone_button": (100, 100, 100),
+  "ladder": (150, 115, 60), "red_nether_brick": (90, 20, 20), "netherrack": (110, 50, 50), "dripstone_block": (135, 108, 92), "cobbled_deepslate": (80, 80, 84), "brain_coral_block": (210, 100, 160), "brown_mushroom_block": (150, 112, 84),
+  "dirt": (134, 96, 67), "furnace": (100, 100, 100), "blast_furnace": (90, 90, 95), "smoker": (100, 85, 65), "anvil": (60, 60, 60), "grindstone": (130, 130, 130), "brewing_stand": (170, 150, 80), "loom": (160, 130, 90), "ender_chest": (30, 60, 60), "quartz_pillar": (232, 228, 218), "azalea_leaves_flowered": (90, 130, 70), "mangrove_log": (100, 55, 40)})
