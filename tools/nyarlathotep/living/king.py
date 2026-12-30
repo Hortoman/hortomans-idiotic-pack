@@ -13,79 +13,16 @@ WET = np.array((-.33, .8, -.5))
 BLACK_ = hexs("070508", "15111a", "28222d", "40383f", "5e5350", "857362", "b09a7c"); GOLD_ = hexs("20120a", "402710", "684818", "926a26", "b98f42", "ead090"); LAPIS_ = hexs("060a26", "0f1c5c", "1f3aa0", "4a70d2"); TEAL_ = hexs("06201f", "0e4a48", "24807a", "6cc0ae")
 CLOTH_ = hexs("0c0408", "1d0a13", "33121f", "4c1f2c", "6a3338", "8a5248"); LINEN_ = hexs("1e150c", "3d2d1b", "64503a", "8d7757", "b39d78", "d2c09a"); LIVE_ = hexs("0c0206", "22050d", "410a16", "6a1220", "962a2c", "cf6a56"); IVORY_ = hexs("2c1c10", "5f4424", "94733c", "c2a263", "e4cf98", "fbf2cf")
 def cracks(P, k, seed, w): return np.abs(smooth(P, k, seed) - .5) < w
-# ---- paints
-def bonepaint(tone=.50, gilt=0.0, ends=1.0, res=3.4):
-    """black bone, polished by hands and by ages: soot in the depth, warm brown where it is worn, split along its length. gilt: cracks filled with gold, as one mends what is holy"""
-    def f(q):
-        P = q.P; big, fib, fine = fractal(P, 5, 11, 3) - .5, along_noise(q, .6, 9, 13) - .5, smooth(P, .8, 15) - .5; e = np.clip(np.maximum(.16 - q.v, q.v - .84) * 7, 0, 1) * ends
-        c = shade(BLACK_, tone + .75 * big + .34 * fib + .10 * fine + .20 * q.N[..., 1] + .13 * e); cr = np.abs(along_noise(q, 1.4, 9, 17) - .5); c = np.where((cr < .018)[..., None], c * .40, np.where((cr < .045)[..., None], c * 1.16, c)); pit = fine > .42 - .10 * e; c = np.where(pit[..., None], c * .62, c)
-        if gilt: g = cracks(P, 3.4, 19, .020) & (smooth(P, 5, 21) > 1 - gilt); c = put(c, g, shade(GOLD_, .62 + .5 * fine)); 
-        return over(c, (236, 214, 178), np.clip((q.N @ WET - .55) * 3, 0, 1) * (along_noise(q, .5, 5, 23) > .70) * .28)
-    return mat(f, res)
-ASH_ = hexs("040305", "120c0f", "281c1c", "483632", "74594b", "a88a71", "e2cdb0"); SINEW_ = hexs("0e0508", "2e1417", "5e302e", "935c52", "c4927f", "eccdbb")
-WET_ = (206, 216, 230)                                                                         # what lies on him is not water
-def gloss(c, q, k=1.0, broad=.30):
-    """a wet skin: a hard thin light that runs along the limb, and round it a soft cold one"""
-    s = q.N @ WET; run = along_noise(q, .55, 12, 171); c = c * (1 - .16 * np.clip(.35 - s, 0, 1))[..., None]; c = over(c, (150, 158, 176), np.clip((s - .30) * 1.2, 0, 1) * broad * k * run); return over(c, WET_, np.clip((s - .60) * 5, 0, 1) * np.clip((run - .60) * 9, 0, 1) * .80 * k)
-def biopaint(tone=.58, seg=3.4, gilt=0.0, res=4.0, chan=1.0):
-    """bone that grew too fast: it runs in twisted strands, sinew holds on to both ends, meat clings where nobody cleaned it, sponge shows through. Only in places it lies in rings, as if it had once meant to be a pipe"""
-    def f(q):
-        P = q.P; big, fib = fractal(P, 6, 11, 3) - .5, along_noise(q, .55, 11, 13) - .5; tw = np.sin(q.th * 2 + q.s * .20 + 3.4 * smooth(P, 7, 61) + q.seed); gr = np.exp(-(tw / .20) ** 2); lit = np.exp(-((tw - .45) / .18) ** 2); old = np.clip((fractal(P, 8, 63, 2) - .56) * 9, 0, 1); x = np.mod(q.s / 1.45 + .8 * smooth(P, 3, 64) + .2 * np.sin(q.th), 1)
-        c = shade(ASH_, tone - .05 + .34 * big + .38 * fib + .30 * q.N[..., 1] - .30 * gr + .18 * lit + old * (.24 * np.sin(np.pi * x) - .17)); pit = smooth(P, .85, 65); c = np.where((pit > .87)[..., None], c * .42, np.where((pit > .81)[..., None], c * 1.18, c))
-        e = np.clip(np.maximum(.17 - q.v, q.v - .83) * 7 + fib * 1.1, 0, 1); c = c * (1 - .75 * e[..., None]) + shade(SINEW_, tone + .04 + .8 * fib + .22 * q.N[..., 1]) * .75 * e[..., None]
-        m = fractal(P * (1, .6, 1), 4.4, 67, 2) + .06 * fib; c = np.where(((m > .600) & (m < .620))[..., None], c * .40, np.where(((m > .580) & (m <= .600))[..., None], c * 1.15, c)); c = put(c, m >= .620, shade(LIVE_, .40 + 1.0 * fib + .24 * q.N[..., 1])); ve = np.abs(smooth(P, 3.1, 69) - .5); c = over(c, (38, 10, 22), np.clip(1 - ve / .020, 0, 1) * .8); c = over(c, (176, 108, 90), np.clip(1 - np.abs(ve - .034) / .012, 0, 1) * .4)
-        if gilt: c = put(c, cracks(P, 3.4, 19, .014) & (smooth(P, 5, 21) > 1 - gilt), shade(GOLD_, .60))
-        return gloss(c, q)
-    f = mat(f, res); f.soil = .5; return f
-def veinpaint(tone=.42, res=4.2):
-    """a cord: strands wound round each other, wet, a dark vessel here and there"""
-    def f(q): fib = along_noise(q, .34, 12, 121) - .5; tw = np.sin(q.th * 3 + q.s * .40 + 1.4 * smooth(q.P, 5, 123)); c = shade(SINEW_, tone + .75 * fib + .14 * tw + .28 * q.N[..., 1]); c = c * np.where(tw < -.80, .40, np.where(tw < -.62, 1.14, 1))[..., None]; e = np.clip(np.maximum(.14 - q.v, q.v - .86) * 7, 0, 1); c = over(c, (222, 190, 168), e * .45); return gloss(c, q, 1.0, .34)
-    f = mat(f, res); f.soil = .35; return f
-def capsule(tone=.50):
-    """cartilage: pale, smooth, wet as a peeled egg, a red seam where it holds on"""
-    def f(q): e = np.minimum(q.v, 1 - q.v); tone_ = tone - .16 * bump(q.v, .5, .10); c = shade(SINEW_, tone_ + .26 * q.N[..., 1] + .30 * (fractal(q.P, 3.0, 181, 2) - .5) + .10 * (along_noise(q, .5, 5, 183) - .5)); c = over(c, (96, 22, 24), np.clip((.16 - e) * 9 + (smooth(q.P, 1.4, 185) - .5), 0, 1) * .8); return gloss(c, q, 1.1, .34)
-    f = mat(f, 4.8); f.soil = .25; return f
-def webpaint(hole=.47):
-    """skin between two bones, stretched until it tore: a net of strands with holes"""
-    def f(q): P = q.P; e = np.minimum(np.minimum(q.u, 1 - q.u) * 1.3, np.minimum(q.v, 1 - q.v)); h = smooth(P, 2.4, 131) * .62 + smooth(P, 1.0, 133) * .38 + .16 * np.clip(e * 4, 0, 1) - .08; c = shade(SINEW_, .34 + 1.0 * (h - .4) + .5 * (smooth(P * (1, .3, 1), .8, 135) - .5)); c = np.where((h > hole - .05)[..., None], c * 1.25, c); c = over(c, (70, 16, 20), (smooth(P, 1.8, 137) > .6) * .4); return put(c, h > hole, NOT)
-    f = mat(f, 4.4); f.soil = .3; return f
+# ---- paints: brush.py (colour, height, wetness). Here only what knows his places
+from brush import *
 wrap_ = lambda a: (a + np.pi) % (2 * np.pi) - np.pi
-def hosepaint(tone=.30, per=.95, R=None, hot=None, res=4.4, flesh=False):
-    """a ribbed hose or a ribbed limb, one cannot tell which. hot: f(P) -> 0..1, where it glows between the rings"""
-    def f(q):
-        y = q.s / per + .16 * np.sin(q.th) + (.30 * (smooth(q.P, 2.2, 26) - .5) if flesh else 0); x = np.mod(y, 1); k = np.floor(y); h = np.mod(np.sin(k * 78.2 + q.seed) * 43758.5, 1) - .5; under = np.clip(-np.cos(q.th), 0, 1); t_ = tone + .20 * np.sin(np.pi * x) + .28 * q.N[..., 1] + .5 * (fractal(q.P, 3.4, 27, 3) - .5) + .10 * h
-        if flesh: fib = np.abs(np.sin(q.th * 9 + 3 * h)); t_ = t_ - .12 * (fib < .28) * (x > .2) + .10 * under
-        c = shade(ASH_ if R is None else R, t_); gone_ = np.clip((fractal(q.P, 5.5, 34, 2) - .46) * 7, 0, .85) if flesh else 0; c = c * np.where(x < .16, .36 + .64 * gone_, np.where(x < .30, 1.18 - .18 * gone_, 1))[..., None]; c = over(c, (110, 26, 24), np.clip((fractal(q.P, 4, 36, 3) - .57) * 6, 0, .6)) if flesh else c; c = over(c, WET_, np.clip((q.N @ WET - .28) * 1.3, 0, 1) * .26 * bump(x, .55, .30)); c = over(c, WET_, np.clip((q.N @ WET - .56) * 5, 0, 1) * bump(x, .50, .15) * (.4 + .6 * (smooth(q.P, 1.6, 24) > .5)) * .85)
-        if hot is not None: h_ = hot(q.P); c = put(c, (x < .18) & (h_ > .18), shade(hexs("4a0c04", "b03008", "ff8418", "ffdc80"), h_ * (.5 + .7 * smooth(q.P, 1.1, 29)))); c = over(c, (150, 34, 12), np.clip(h_ - .1, 0, 1) * .42 * bump(x, .1, .35))
-        return c
-    f = mat(f, res); f.soil = .35; return f
-BEAST_ = hexs("050305", "120a0e", "25171c", "3f2a2e", "674a4a", "9c7a70", "dfc4b2")
+BEAST_ = None
 heat = lambda P: np.clip(1 - np.linalg.norm((P - np.array((0, 66, -2.))) * (.9, .55, .9), axis=-1) / 11.5, 0, 1)
 ROOTS = [V(0, 72, 11), V(-9, 75, 8), V(9, 75, 8), V(0, 81, -4)]
-def fleshpaint(tone=.44, per=1.5, res=4.2):
-    """the lodger: ashen, ringed like a worm, and in the rings near the heart of him it burns"""
-    return hosepaint(tone, per, BEAST_, lambda P: np.maximum(heat(P), .62 * np.maximum.reduce([np.clip(1 - np.linalg.norm(P - c, axis=-1) / 11, 0, 1) for c in ROOTS])), res, True)
-def railpaint():
-    """the lips of the gate: knuckles that have run together, and out of their pores looks the fire"""
-    def f(q):
-        P = q.P; m = np.mod(q.s / 2.5 + .35 * smooth(P, 3, 141), 1); t_ = .40 + .20 * np.sin(np.pi * m) + .26 * q.N[..., 1] + .5 * (fractal(P, 2.4, 143, 3) - .5); c = shade(ASH_, t_); c = c * np.where(m < .12, .45, 1)[..., None]; c = over(c, (120, 60, 50), np.clip((fractal(P, 2.0, 145, 3) - .5) * 5, 0, .7)); p = smooth(P, 1.25, 147) + .20 * np.cos(q.th) - .12; return put(over(c, (150, 40, 14), np.clip((p - .60) * 7, 0, .8)), p > .70, shade(hexs("5a1004", "d04a08", "ff9a28", "ffe6a0"), (p - .70) * 5))
-    return mat(f, 5, True)
-def leafpaint():
-    """gold leaf laid on something that went on growing: it has split and come off in scales"""
-    g, b = goldpaint(.54), biopaint(.44)
-    def f(q): m = fractal(q.P, 2.7, 151, 3) + .06 * (along_noise(q, .5, 5, 153) - .5); c = np.where((m > .475)[..., None], g(q), b(q)); return np.where((np.abs(m - .470) < .012)[..., None], c * .45, np.where(((m > .482) & (m < .50))[..., None], c * 1.18, c))
-    f = mat(f, 3.8); f.soil = .4; return f
-def goldpaint(tone=.56, res=3.6, lines=0.0):
-    def f(q):
-        P = q.P; c = shade(GOLD_, tone + .30 * q.N[..., 1] + .5 * (fractal(P, 2.6, 31, 3) - .5) + .25 * (smooth(P, .5, 33) - .5))
-        if lines: m = np.mod(q.s / lines, 1); c = c * np.where(m < .22, .52, np.where(m < .40, 1.2, 1))[..., None]
-        c = over(c, (44, 26, 14), np.clip((fractal(P, 2.0, 35, 3) - .52) * 6, 0, .8)); return over(c, (255, 248, 206), np.clip((q.N @ WET - .5) * 4, 0, 1) * (smooth(P, .8, 37) > .55) * .75)
-    f = mat(f, res); f.soil = .35; return f
-tendrilpaint = lambda tone=.46: fleshpaint(tone, 1.1)
-def toothpaint(gold=False):
-    def f(q): R = GOLD_ if gold else IVORY_; c = shade(R, .22 + .70 * np.clip(q.v * 1.4, 0, 1) + .35 * (along_noise(q, .4, 6, 61) - .5) + .12 * q.N[..., 1]); return over(np.where(cracks(q.P, .9, 63, .03)[..., None], c * .6, c), (30, 16, 10), np.clip(.55 - q.v * 2.0, 0, .85))
-    f = mat(f, 4.6); f.soil = .25; return f
-def pitch(t=.3): return mat(lambda q: shade(hexs("020102", "070406", "120a0e", "22131a"), t + (fractal(q.P, 1.4, 71, 3) - .5) * .8), 3, True)
+def fleshpaint(tone=.40, per=1.5, res=5.0):
+    """the lodger: and near the heart of him it burns in its folds"""
+    return hosepaint(tone, per, None, lambda P: np.maximum(heat(P), .62 * np.maximum.reduce([np.clip(1 - np.linalg.norm(P - c, axis=-1) / 11, 0, 1) for c in ROOTS])), res)
+tendrilpaint = lambda tone=.40: fleshpaint(tone, 1.1)
 def ember(): return mat(lambda q: shade(hexs("7a1c04", "d0560c", "ff9a20", "ffd766", "fffbe0"), 1.05 - 1.0 * np.hypot(q.u * 2 - 1, q.v * 2 - 1)), 7, True)
 # ---- the coat over everything: sand in what looks up and in the hollows, embalmer's resin run down from the neck and the chest
 def dust(spots):

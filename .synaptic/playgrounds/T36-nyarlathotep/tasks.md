@@ -75,6 +75,8 @@ The spring: gathers (0.6 s), rears and trembles (0.6 s, the warning), goes (0.3 
 | Worms of body 3 heal him? | Yes, **but they can only return after feasting on you** |
 | Bodies 1 and 2 | **Darker and wetter**; and "apply the joint and tendon logics to polish it, as it's a bit less detailed and clean than it could" be |
 
+**His words (2026-12-30, 23:21 to 23:36):** not body 3 yet; iterate on the designs, no moves; use the newest way of texturing; reimagine the skull. Then: he likes the new direction of the head (three skulls in clay) "but make it more **anglerfish, viperfish, with giant abyssal eyes rather than insectoid**, and build **phase 1** from there. Max effort on phase 1, focus only on it." And: save what the insect face taught, for the mob texturer and the boss pipeline (done: [clay heads](../../knowledge/building/clay-heads.md)).
+
 **Files:** `tools/nyarlathotep/living/`: `king.py` both bodies (`King(phase=1|2)`), `skull.py` face, `stance.py` pose, hanging and waking arms, `moves.py`, `leech.py` the worm, `slim.py 1|2` (after every change of shape or move), `game.py 1|2` and `leech.py game` (write `models/game/`, read it back: 1.2 of a unit off at worst), `film.py out.mp4 1|2 [moves]`; `chaos.py` and `orphan.py` have their own bench (`slim`, `game`, or names of moves for sheets), `leech.py game [fat]`, `film4.py out.mp4`. The first drawings (`../skull.py`, `../phase1.py`) stay as history.
 
 **Next:** body 3 (between 2 and 4: it carries the skeleton), the change from 3 to 4; his word on the look, then fewer faces; strings in stances `a` and `b`, reach, script. Not tried in the game, not even in a mock fight.

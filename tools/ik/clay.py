@@ -1,0 +1,115 @@
+"""Sculpting in the round, for heads and whatever has holes, edges and bones that cross: forms run into each other like clay (distance fields), a plain mesh of few faces is laid over it, and each face photographs the sculpt below: true shadow in the holes, pale worn edges, height from the brushes.
+    f = lambda P: join(cut(ball(P, ...), beam(P, ...), .2), cap(P, ...), .5)                        P (..., 3) -> distance, negative inside
+    S = Clay([("bone", f), ("fire", eye)]); V, F = S.mesh(lo, hi, step, triangles)                    ("fire" is not shaded)
+    S.dress(body, "skull", V, F, place, turn, scale, look, res)                                       look(name, P, N, edge 0..1, hollow 0..1) -> colour, height, wetness
+    rows of small teeth: a strip of faces with hole=True, two=True over a Clay of the teeth alone     Example: ../nyarlathotep/living/skull.py. How and why: .synaptic/knowledge/building/clay-heads.md"""
+import heapq
+from types import SimpleNamespace as NS
+import numpy as np
+from brush import *
+nrm_ = lambda v: v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-9)
+# ---- forms
+def cap(P, *k):
+    """a tube through points (x, y, z, radius)"""
+    d = np.full(P.shape[:-1], 1e9)
+    for a, b in zip(k, k[1:]): a, b = np.array(a, float), np.array(b, float); e = b[:3] - a[:3]; t = np.clip(((P - a[:3]) @ e) / (e @ e + 1e-9), 0, 1); d = np.minimum(d, np.linalg.norm(P - a[:3] - t[..., None] * e, axis=-1) - a[3] - (b[3] - a[3]) * t)
+    return d
+def beam(P, *k, sharp=1.0):
+    """the same with an edge: a bar whose cut is a lozenge. points (x, y, z, half breadth, half height); height lies along y as far as it can"""
+    D = np.full(P.shape[:-1], 1e9)
+    for a, b in zip(k, k[1:]):
+        a, b = np.array(a, float), np.array(b, float); e = b[:3] - a[:3]; L = np.linalg.norm(e); u = e / (L + 1e-9); t0 = (P - a[:3]) @ u; t = np.clip(t0 / (L + 1e-9), 0, 1); v = np.array((0, 1., 0)) if abs(u[1]) < .9 else np.array((0, 0, 1.)); v = v - u * (u @ v); v = v / np.linalg.norm(v); w = np.cross(u, v); q = P - a[:3] - (t * L)[..., None] * u; x, y = np.abs(q @ w), np.abs(q @ v); B, H = a[3] + (b[3] - a[3]) * t, a[4] + (b[4] - a[4]) * t; m = np.maximum(np.minimum(B, H), .02); d = (x / B + y / H - 1) * m / np.sqrt(1 + (m / np.maximum(B, H)) ** 2); D = np.minimum(D, np.where((t0 < 0) | (t0 > L), np.sqrt(np.maximum(d, 0) ** 2 + np.maximum(np.maximum(-t0, t0 - L), 0) ** 2), d))
+    return D
+def onto(f, p, out=0.0):
+    """the point of the clay nearest to p, and out from there"""
+    p = np.array(p, float)
+    for _ in range(12): d = float(f(p[None])[0]); g = np.array([float(f((p + e)[None])[0] - f((p - e)[None])[0]) for e in np.eye(3) * .1]); g = g / (np.linalg.norm(g) + 1e-9); p = p - g * d * .8
+    return p + g * out
+def ball(P, c, r): q = (P - np.array(c, float)) / np.array(r, float); n = np.linalg.norm(q, axis=-1); return (n - 1) * n / (np.linalg.norm(q / np.array(r, float), axis=-1) + 1e-6)
+def join(a, b, k=.6): h = np.clip(.5 + .5 * (b - a) / k, 0, 1); return b + (a - b) * h - k * h * (1 - h)
+def cut(a, b, k=.3): return -join(-a, b, k)                                                        # b taken out of a
+def both(a, b, k=.3): return -join(-a, -b, k)
+half = lambda P: np.stack((np.abs(P[..., 0]), P[..., 1], P[..., 2]), -1)
+lin = lambda x, *k: np.interp(x, [a for a, _ in k], [b for _, b in k])
+# ---- from clay to faces
+def thin(V, T, n):
+    """fewer triangles, the least loss first (quadric errors)"""
+    V = [np.array(v, float) for v in V]; T = [list(t) for t in T]; at = [set() for _ in V]; Q = [np.zeros((4, 4)) for _ in V]
+    for i, t in enumerate(T):
+        a, b, c = (V[k] for k in t); m = np.cross(b - a, c - a); L = np.linalg.norm(m); p = np.r_[m / (L + 1e-12), 0]; p[3] = -p[:3] @ a
+        for k in t: at[k].add(i); Q[k] = Q[k] + np.outer(p, p) * L
+    live = len(T); dead = [False] * len(T); ver = [0] * len(V); H = []
+    def cost(a, b):
+        q = Q[a] + Q[b]; best = None
+        try: x = np.linalg.solve(q[:3, :3] + np.eye(3) * 1e-6, -q[:3, 3])
+        except Exception: x = (V[a] + V[b]) / 2
+        if np.linalg.norm(x - (V[a] + V[b]) / 2) > 1.5 * np.linalg.norm(V[a] - V[b]): x = (V[a] + V[b]) / 2
+        h = np.r_[x, 1]; return float(h @ q @ h) + 1e-4 * float((V[a] - V[b]) @ (V[a] - V[b])), x
+    def push(a, b): c, x = cost(a, b); heapq.heappush(H, (c, a, b, ver[a], ver[b], tuple(x)))
+    E = {tuple(sorted((t[i], t[i - 1]))) for t in T for i in range(3)}; [push(*e) for e in E]
+    slack = 0
+    while live > n:
+        if not H:
+            slack += 1
+            if slack > 3: break
+            [push(*e) for e in {tuple(sorted((t[i], t[i - 1]))) for t, d in zip(T, dead) if not d for i in range(3)}]
+        c, a, b, va, vb, x = heapq.heappop(H)
+        if va != ver[a] or vb != ver[b] or not at[a] or not at[b]: continue
+        x = np.array(x); ok = True; sh = at[a] & at[b]
+        if len({k for i in at[a] for k in T[i]} & {k for i in at[b] for k in T[i]}) != 2 + len(sh): continue
+        for i in (at[a] | at[b]) - sh:
+            o = [V[k] for k in T[i]]; m = [x if k in (a, b) else V[k] for k in T[i]]; n0, n1 = np.cross(o[1] - o[0], o[2] - o[0]), np.cross(m[1] - m[0], m[2] - m[0]); l = np.linalg.norm(n0) * np.linalg.norm(n1)
+            if n0 @ n1 < (.25, .05, -.05, -.05)[slack] * l or np.linalg.norm(n1) < (.02, .006, .002, .001)[slack] * max(np.linalg.norm(m[1] - m[0]), np.linalg.norm(m[2] - m[0]), np.linalg.norm(m[2] - m[1])) ** 2 * 4: ok = False; break
+        if not ok: continue
+        V[a] = x; Q[a] = Q[a] + Q[b]; ver[a] += 1; ver[b] += 1
+        for i in sh: dead[i] = True; live -= 1; [at[k].discard(i) for k in T[i]]
+        for i in list(at[b]): T[i] = [a if k == b else k for k in T[i]]; at[a].add(i)
+        at[b] = set(); [push(a, k) for k in {k for i in at[a] for k in T[i]} - {a}]
+    return np.array(V), [t for t, d in zip(T, dead) if not d]
+def pair(V, T, flat=.93):
+    """two triangles that lie nearly in one plane become one face with four corners"""
+    N = [nrm_(np.cross(V[t[1]] - V[t[0]], V[t[2]] - V[t[0]])) for t in T]; E = {}; [E.setdefault(tuple(sorted((t[i], t[(i + 1) % 3]))), []).append(j) for j, t in enumerate(T) for i in range(3)]; C = []
+    for (a, b), js in E.items():
+        if len(js) != 2: continue
+        i, j = js; d = float(N[i] @ N[j])
+        if d < flat: continue
+        t = T[i]; k = next(x for x in t if x not in (a, b)); m = next(x for x in T[j] if x not in (a, b)); s = t.index(k); p, q = t[(s + 1) % 3], t[(s + 2) % 3]; R = [k, p, m, q]; n = nrm_(N[i] + N[j]); c = [np.cross(V[R[(z + 1) % 4]] - V[R[z]], V[R[(z + 2) % 4]] - V[R[(z + 1) % 4]]) @ n for z in range(4)]
+        if min(c) <= 0: continue
+        L = [np.linalg.norm(V[R[(z + 1) % 4]] - V[R[z]]) for z in range(4)]; sq = min(c) / max(c); C.append((-(d + .15 * sq), i, j, R))
+    used, out = set(), []
+    for _, i, j, R in sorted(C, key=lambda c: c[0]):
+        if i in used or j in used: continue
+        used |= {i, j}; out.append(R)
+    return out + [list(t) for j, t in enumerate(T) if j not in used]
+class Clay:
+    def __init__(s, parts): s.parts = parts
+    def d(s, P): return np.min([f(P) for _, f in s.parts], 0)
+    def who(s, P): return np.argmin([f(P) for _, f in s.parts], 0)
+    def N(s, P, e=.14): I = np.eye(3) * e; return nrm_(np.stack([s.d(P + I[i]) - s.d(P - I[i]) for i in range(3)], -1))
+    def mesh(s, lo, hi, step, n, flat=.93):
+        from skimage.measure import marching_cubes
+        lo, hi = np.array(lo, float), np.array(hi, float); X = [np.arange(lo[i], hi[i] + step, step) for i in range(3)]; G = np.stack(np.meshgrid(*X, indexing="ij"), -1); D = s.d(G); V, T, *_ = marching_cubes(D, 0.0, spacing=(step,) * 3); V = V + lo
+        W_ = V[T]; m = np.cross(W_[:, 1] - W_[:, 0], W_[:, 2] - W_[:, 0]); g = s.N(W_.mean(1)); T = T if (m * g).sum() > 0 else T[:, [0, 2, 1]]                 # which way round: asked once for the whole, a single face can be mistaken
+        from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc
+        lab = cc(coo_matrix((np.ones(2 * len(T)), (np.r_[T[:, 0], T[:, 1]], np.r_[T[:, 1], T[:, 2]])), shape=(len(V),) * 2), directed=False)[1]; big = np.bincount(lab[T[:, 0]]); T = T[big[lab[T[:, 0]]] > 40]; V, keep = thin(V, T, n)                                    # crumbs out
+        return V, pair(V, keep, flat)
+    def dress(s, B, bone, V, F, place, turn, k, look, res=6., out=1.3, far=3.4, sss=1.0, hole=False, two=False, NV=None):
+        """place(p): from the clay's measure into the body's; turn: its rotation; k: its scale. hole: where the look inwards meets nothing the face is open"""
+        NV = {i: s.N(V[i], .5) for t in F for i in t} if NV is None else NV
+        for t in F:
+            K = [V[i] for i in t] if len(t) == 4 else [V[t[0]], V[t[1]], V[t[2]], V[t[2]]]; M = [NV[i] for i in t] if len(t) == 4 else [NV[t[0]], NV[t[1]], NV[t[2]], NV[t[2]]]; W = [place(*p) for p in K]; n0 = nrm_(np.cross(K[2] - K[0], K[3] - K[1])); mid = sum(W) / 4
+            def args(u, v, M=M, n0=n0): A = (M[0] * (1 - u[..., None]) + M[1] * u[..., None]) * (1 - v[..., None]) + (M[3] * (1 - u[..., None]) + M[2] * u[..., None]) * v[..., None]; return NS(N=nrm_(A), aim=nrm_(A + .6 * n0), s=v, v=v, L=1., th=u, W=1., l=np.stack((u, v, u), -1), seed=0, end=False, u=u)
+            def f(q, n0=n0):
+                P = ((q.P - place(0, 0, 0)) @ turn) / k; D = -q.aim; H = P - D * out; go = np.zeros(P.shape[:-1]); d = s.d(H)
+                for _ in range(26): st = np.clip(d, -.3, 1.2) * .85; go = go + st; H = H + D * st[..., None]; d = s.d(H)
+                miss = (np.abs(d) > .12) | (go > far); H = np.where(miss[..., None], P, H); n = s.N(H); n = np.where(((n * q.aim).sum(-1) < -.2)[..., None], q.aim, n); w = s.who(H); edge = np.clip(1 + s.d(H - n * .55) / .55, 0, 1) * 1.6; oc = sum(np.clip(1 - s.d(H + n * r) / r, 0, 1.2) * a for r, a in ((.5, .34), (1.3, .40), (3.0, .42)))
+                c, h, wt = np.zeros(P.shape), np.zeros(w.shape), np.zeros(w.shape); raw = np.zeros(w.shape, bool)
+                for i, (nm, _) in enumerate(s.parts):
+                    m = w == i
+                    if m.any(): c[m], h[m], wt[m] = look(nm, H[m], n[m], np.clip(edge[m] - .25, 0, 1), np.clip(oc[m] - .25, 0, 1)); raw |= m & (nm == "fire")
+                q.N = nrm_(n @ turn.T); a = np.clip(oc * .80, 0, .93)[..., None] * (1 - raw[..., None]); keep_ = c.copy(); c = c * (1 - a * np.array((.90, .98, .96))); r = (c, h, wt * (1 - .7 * np.clip(oc, 0, 1)))
+                c = lit(c, h, r[2], q.N, *axes(q.P), res, sss); c = np.where(raw[..., None], keep_, c)
+                if hole: c = c.copy(); c[miss] = np.nan
+                return c
+            p = mat(f, res, True); B.face(bone, W, mid - turn @ n0 * 2, p, args, res, grow=.09, two=two)
+def axes(P): u = P[-1, 0] - P[0, 0] if P.shape[0] > 1 else np.array((1., 0, 0)); v = P[0, -1] - P[0, 0] if P.shape[1] > 1 else np.array((0, 1., 0)); return u / (np.linalg.norm(u) + 1e-9), v / (np.linalg.norm(v) + 1e-9)

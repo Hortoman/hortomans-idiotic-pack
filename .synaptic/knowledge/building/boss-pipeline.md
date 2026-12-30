@@ -19,7 +19,7 @@ Ordered by the owner (2026-12-30: "build it into a boss pipeline"; 19:51: gather
 | # | Station | Gate |
 |---|---|---|
 | 1 | **Ask him, once, all together** (the starter has the eight questions) | answers in `playgrounds/T<n>-<boss>/fight.md` |
-| 2 | **Bodies.** Steps 1 to 4 of the [mob recipe](mob-recipe.md), painted by the [order of paint](paint-order.md); several to choose from, then one body to the end before the next | he likes it from the front, the side and below; up to 2500 faces, 135 bones |
+| 2 | **Bodies.** Steps 1 to 4 of the [mob recipe](mob-recipe.md), painted by the [order of paint](paint-order.md), heads [in clay](clay-heads.md); several to choose from, then one body to the end before the next | he likes it from the front, the side and below; up to 2500 faces, 135 bones |
 | 3 | **Moves.** One common stance. Each body: idle, walk, stagger, roar, **pant**, two quick ones, a string, a heavy one, a leap, **one for his back that reaches 2 blocks, one for his belly**, one signature; a late twin of one or two | weight over the feet (`balance.py`); every blow its own silhouette; contact sheets looked at |
 | 4 | **Export and pack.** Cut a clip where luck decides (the hand closes, the blade **arrives**): the game cannot jump into the middle of one | read back from the game files and drawn again, same picture |
 | 5 | **Reach.** `REACH=1 sh tests/run_tests.sh boss_look.mjs` | every `at` comes from it, none guessed |
@@ -43,6 +43,7 @@ A boss is a mob with more bodies and a will. **Whoever learns something writes i
 |---|---|---|
 | [Recipe](mob-recipe.md) | three versions, one signature feature, he points | one body to the end first; the whole script played and drawn before he sees it |
 | [Order of paint](paint-order.md), [grime](mob-grime.md), [coats](coats-and-skin.md) | light by areas, folds, few colours | dirt that comes from somewhere, rot, coats that change (blood, tar, dust), things that glow |
+| [Clay heads](clay-heads.md) | faces and proportions of real animals | Nyarlathotep: sculpting tool, brushes with height, for any mob |
 | [Bodies](mob-bodies.md), [IK](../../../tools/ik/README.md) | what a box costs, round by paint | bodies of cut faces; `seen` drops what no pose shows; `bake.py` |
 | [Motion](mob-motion.md) | the head with its own beat, feet first | legs exactly as fast as he goes, turn clips, bends as a layer, three limbs |
 | [Mechanics](mob-mechanics.md) | verb, cue, answer | `boss_brain.js` is pure: **any mob with two attacks or more can choose with it** (weights by distance, side, memory) |

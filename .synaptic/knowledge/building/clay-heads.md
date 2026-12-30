@@ -1,0 +1,45 @@
+---
+description: "How to sculpt a head in the round and bake it onto few faces: steps, what each trick does, the seven mistakes, costs, and three skulls made with it"
+type: playbook
+status: draft
+updated: "2026-12-31"
+tags: [building, mobs, bosses, looks]
+---
+
+# Heads sculpted in clay
+
+For a head with sockets, cheekbones, brows and jaws: any mob or boss. Learned on Nyarlathotep's skull, 2026-12-31, from the pale hydra's idea of the [photographed sculpt](mob-bodies.md). **Drawn only, never in the game.** Tools: [`clay.py`, `brush.py`](../../../tools/ik/README.md). Working example: [`skull.py`](../../../tools/nyarlathotep/living/skull.py).
+
+[Three skulls made with it](../../../tools/nyarlathotep/pictures/clay_skulls.jpg): A the blade, B the usurped (something has broken out through half the face), C the seam (the face is an upright mouth). He liked the direction but found them **insect-like**; they stay as finished ideas for others.
+
+## Steps
+
+1. **Forms as sums.** `beam` (a bar with an edge) for anything bony and angular, `cap` for round tubes, `ball`; `join` melts, `cut` takes away. Draw one half with `half(P)`, then what is lopsided.
+2. **Know where the surface is before you put anything on it.** Write the profile as numbers (front line, width, slope by height) and place brow, cheek and eye from them, a third sunk in. Or let `onto` find the surface.
+3. **Materials by name**, each its own field; the nearest wins. Fire and lights are left unshaded.
+4. `mesh`: a fine skin first, then thinned to about 240 faces for a skull, 95 for a jaw; loose crumbs fall out.
+5. `dress`: each texel looks inwards, finds the sculpt, and asks for colour, height, wetness, **edge** and **hollow**.
+6. **Edge pale, hollow black.** That one rule makes it readable small and from afar. Dark bone (tone .37) with worn ivory edges beats evenly brown bone.
+7. Long fangs are bodies of their own, for the outline; small teeth are a cut-out strip.
+
+## The mistakes, so that nobody makes them again
+
+| Seen | Cause | Mended by |
+|---|---|---|
+| brows and cheekbones like sausages held on with glue | round tubes placed in front of the surface | `beam`, centre sunk in, joined over .35 |
+| daylight through the temples | socket and temple hollow met | more width there, shallower cuts |
+| holes in the thinned mesh | each face asked for itself which way it looks, and in a socket the answer is wrong | ask once for the whole skin |
+| 960 faces instead of 460 | thinning stopped at strict rules | the rules loosen in three steps |
+| weak, thin jaw | drawn as a wire | bars 2 units high, spurs behind, chin forward |
+| eyes like small lamps | even discs of light | a pupil, a ring, a dark rim, a wet spot; light falls off outwards |
+| **insect** | small slit or round eyes, narrow planes like shell plates, several eyes in a row, rays like feelers | for fish or beast: one great eye each side, long mouth, gill plates, soft hide between the bones |
+
+## Brushes with height
+
+Colour alone looks like printed cloth. Each brush also gives a height: rings, veins, fibres, pits. The light is worked out from it once and baked. Three things do most of the work: **blood red in the half shade** (never grey), **two glints** (a broad faint one, a small hard one) only where it is wet, and **materials far apart in tone**: pale joints, dark meat, near black hide. Before, all three were the same mid brown and nothing could be read.
+
+A tentacle is not a hose: folds that come and go at uneven distance, a pale belly with two rows of small mouths, veins that lie on top.
+
+## Cost
+
+A skull of 460 to 500 faces with teeth, some 240,000 texels at 6 a unit; about 50 seconds to make. Half the faces than that is possible for a common mob: `triangles` 120 and no fangs of their own.
