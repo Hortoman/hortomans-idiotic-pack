@@ -1,6 +1,6 @@
 # The pale hydra, the fight
 
-**The plan and the state of this boss.** **Row:** T50 · **Status:** head C, the grin, in its fifth round, with a light version of 454 faces for all phases together (2026-12-30); not exported, not in the pack. Next: S neck and body. How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
+**The plan and the state of this boss.** **Row:** T50 · **Status:** head C, the grin, in its fifth round, with a light version of 454 faces for all phases together (2026-12-30); not exported, not in the pack. **Three necks with bodies drawn (2026-12-30): waits for his pick.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
 
 ## His words (2026-12-30), tidied
 
@@ -57,6 +57,22 @@
 
 **The tongue** (his answer, 2026-12-30): goes limp when the **neck** splits; the four-way mouth still has two living tongues.
 
+## Neck and body, round one (2026-12-30)
+
+`python3 tools/hydra/body.py` draws [A the crocodile](../../../tools/hydra/pictures/body_A.jpg), [B the bloated](../../../tools/hydra/pictures/body_B.jpg), [C the starved](../../../tools/hydra/pictures/body_C.jpg): side, from above, three quarters, and the chest open. One recipe, three sets of numbers (`B`): a line from nape to tail with width, height, depth and flatness, four legs, how much rib, fold and rot.
+
+| | A | B | C |
+|---|---|---|---|
+| back above the floor, blocks | 3.4 | 3.6 | 4.8 |
+| widest, blocks | 4.8 | 6.5 | 3.4 |
+| for the climb | easy | easiest | hard, high and narrow |
+
+- **All three:** neck a true S; the cut from nose to tail; sixteen great iron stakes on the back, laced, the ones to break; dirt from below; wounds with a dying rim; one crippled hand.
+- **Last phase:** the halves part from the hips forward, necks out as arms, ribs cross over from alternate sides, a wet hollow with heart and gut. The neck bones follow the rule of the head.
+- **Weight:** 1,674 faces whole, 2,260 to 2,310 open, head included. Texture 1.4 to 1.75 million texels open: more than one sheet of 1024, to be cut down at export.
+- **Mine, not his:** heart and gut in the hollow, the lacing, the crippled hand, the player figure in the pictures.
+- **Not checked:** `faults` was not run; no walk, no bones, no plates to stand on yet.
+
 ## The Grin, round five: mended (2026-12-30)
 
 - **His words:** great, but it needs to be rebaked, some parts clip and float.
@@ -99,7 +115,7 @@
 
 ## Asked and still to ask
 
-Next to show him: three necks with bodies. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
+Waiting: which body (mixing allowed). Still to ask before the fight: songs, death and leaving, loot, what wakes it.
 
 ## Stations
 
