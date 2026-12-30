@@ -14,7 +14,7 @@ const step = (n = 12) => { for (let i = 0; i < n; i++) H.herdStep(); }, beasts =
 const go = (x, z) => { p.location = { x, y: 64, z }; };
 let c = 0; while (!H.herdOf(c, 0)) c++;
 while (H.herdOf(c, 0)?.id !== "qol:look_diprotodon_adult" || H.herdOf(c, 0).heads < 30) c++;                  // one that has groups to draw
-const herd = H.herdOf(c, 0), at = () => H.whereIs(herd, day), near = (d = 36) => { const q = at(); go(q.x + d, q.z); }, away = () => go(at().x + 5000, at().z);
+const herd = H.herdOf(c, 0), at = () => H.whereIs(herd, day), near = (d = 36) => { const q = at(); go(q.x + d, q.z); }, away = () => { let n = c + 4; while (H.herdOf(n, 0)) n++; go((n + 0.5) * H.COUNTRY, H.COUNTRY / 2); };   // a country without a herd of its own
 
 near(); step(); ok(beasts().length === 0 && saves === 0, "off by default: no animal, nothing saved");
 H.setHerds(true);
@@ -60,8 +60,8 @@ ok(E.mayEnter(herd.id, p).ok, "the budget had room, so it was the ground");
 
 // the heads that are only drawn
 H.setHerds(false); H.setHerds(true); while (w.ents.length) w.ents.pop(); w.m.clear(); const far = (d) => { const q = at(); go(q.x + d, q.z); }, drawn = () => w.ents.filter((e) => e.typeId === "qol:far_herd"), dist = (e) => Math.hypot(e.location.x - p.location.x, e.location.z - p.location.z);
-far(80); step(40); const many = drawn().length; ok(many >= 3 && many <= 5 && beasts().length === 0, `from 80 blocks: ${many} groups of seven and no real one`);
-ok(drawn().every((e) => dist(e) >= 44), "none is put up nearer than 44 blocks"); saves = 0; step(20); ok(saves === 0 && drawn().length === many, "they are not saved, and no more come");
+far(70); step(40); const many = drawn().length; ok(many >= 3 && many <= 5 && beasts().length === 0, `from 70 blocks: ${many} groups of seven and no real one`);
+ok(drawn().every((e) => dist(e) >= 44), "none is put up nearer than 44 blocks"); go(drawn()[0].location.x, drawn()[0].location.z); ok(E.mayEnter(herd.id, p).used === 0, "a group takes no room in the budget of animals"); far(70); saves = 0; step(20); ok(saves === 0 && drawn().length === many, "they are not saved, and no more come");
 far(30); step(40); ok(drawn().every((e) => dist(e) >= 36) && beasts().length > 0, `close by: ${beasts().length} real ones, ${drawn().length} groups behind them`);
-far(400); step(40); ok(w.ents.length === 0, "far away: nothing"); const q2 = at(); w.fill(Math.floor(q2.x) - 60, 64, Math.floor(q2.z) - 60, Math.floor(q2.x), 65, Math.floor(q2.z) + 60, "minecraft:dirt"); far(80); step(40);
+away(); step(40); ok(w.ents.length === 0, "far away: nothing"); const q2 = at(); for (let x = Math.floor(q2.x) - 60; x < q2.x + 60; x += 8) w.fill(x, 64, Math.floor(q2.z) - 60, x + 3, 65, Math.floor(q2.z) + 60, "minecraft:dirt"); far(70); step(40);
 ok(drawn().some((e) => Object.entries(e.props).some(([k, v]) => /^qol:h/.test(k) && v !== 0)), "on a step in the ground each stands at its own height"); H.setHerds(false); ok(drawn().length === 0, "switched off: the groups go, they were never animals");
