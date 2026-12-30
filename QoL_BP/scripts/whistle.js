@@ -2,6 +2,7 @@
 // A far mount is not loaded and a script cannot fetch it: its last place is kept loaded for a moment with a ticking area. NOT TESTED IN GAME.
 import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
+import { askForm } from "./forms.js";
 import { warnOnce } from "./util.js";
 import { MOUNTS } from "./mounts.js";
 import { timed } from "./ruler.js";
@@ -92,7 +93,7 @@ export function blow(p) {
   if (!list.length) { call(p, undefined); return; }
   const form = new ActionFormData().title("Your mounts");
   for (const r of list) form.button(`${r.n}\n§8${MOUNTS[r.t]?.name ?? r.t}`);
-  form.show(p).then((res) => { if (!res.canceled) call(p, list[res.selection].id); }).catch((e) => warnOnce("whistle-form", e));
+  askForm(p, form, "whistle").then((res) => { if (!res.canceled) call(p, list[res.selection].id); }).catch((e) => warnOnce("whistle-form", e));
 }
 export function initWhistle() {
   const last = new Map();

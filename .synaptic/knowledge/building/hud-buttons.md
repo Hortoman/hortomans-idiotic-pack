@@ -38,7 +38,7 @@ There is one key and many wishes. In order of trust:
 **How the proof runs (`hud_buttons.js`, stand-in tested only).** One button, beside the minimap, is drawn from the start and sends the pair; the others wait.
 - K and then the ninth: the pair is proved, a mark is kept on the player (`qol:hud_pairs`) and the other two-key buttons appear.
 - Only the ninth: the wheel opens, as with the main button.
-- Only K, four times: the map button switches itself off and says so.
+- Only K, four times, on a phone: one line in the chat, once, says where to switch the button off. Until 2.81.1 it switched itself off, and swapping two blocks in slots 5 and 6, or a tool picked by the pack, looked just the same.
 - The counts are on the Pack Diagnostics card and in the first QR as `key=pair,nine,reversed,first only,proved`. **Read them before writing one more button of this kind.**
 
 For the pair: take K from the middle of the bar, never beside the ninth, because a mouse wheel passes there; two values for each button, so that it is never the slot in hand; no `consume_event` on the first key. If only the ninth arrives, the wheel opens: nobody is left with a dead button. Show the buttons that depend on it only to a player for whom it has been seen to work.

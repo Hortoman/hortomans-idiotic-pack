@@ -98,6 +98,7 @@ class Mob:
         return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": f"geometry.qol_{self.name}", "texture_width": self.tw, "texture_height": self.th,
                 "visible_bounds_width": 6, "visible_bounds_height": 7, "visible_bounds_offset": [0, 2, 0]}, "bones": bones}]}
     def animation(self, walk, length=1.0):
+        length = max([length, *(float(t) for chs in walk.values() for ch in chs.values() for t in ch)])   # never shorter than its keys (swing and bob write one turn from 0 to 1): the game would cut the step and it jumps
         return {"format_version": "1.8.0", "animations": {f"animation.qol_{self.name}.walk": {"loop": True, "animation_length": length, "bones": walk}}}
     def client_entity(self):
         n = self.name

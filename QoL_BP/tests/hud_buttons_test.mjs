@@ -90,8 +90,11 @@ const titles = () => globalThis.__shown.map((f) => f.title);
 { const p = player(); fresh(); p.slot = 4; draw(p, 2); ok(/§d§5/.test(draw(p)) && !/§d§4/.test(draw(p)), "the key never is the slot in the hand");
   system.currentTick += 40; press(p, [8]); await tick(2);
   ok(/Quick Wheel/.test(titles()[0]) && p.slot === 4 && HB.pressCounts(p.id).nine === 1, "only the 9 arrives: the wheel opens, counted apart"); }
-{ const p = player(); fresh(); p.slot = 0; draw(p, 2); for (const n of [4, 5, 4, 5]) { system.currentTick += 10; choose(p, n); }
-  ok(CFG.getCfg(p).mapButton === false && p.msgs.some((m) => /map button/i.test(m)) && !/§d§[45]/.test(draw(p, 2)), "only the K arrives, four times: the map button switches itself off and says so"); }
+const swap = (p, times) => { p.slot = 0; draw(p, 2); for (let i = 0; i < times; i++) { system.currentTick += 10; choose(p, 4 + (i % 2)); } return p.msgs.filter((m) => /map button/i.test(m)).length; };
+{ const p = player(); fresh(); const told = swap(p, 4), shows = /§d§[45]/.test(draw(p, 2)), again = swap(p, 12);
+  ok(CFG.getCfg(p).mapButton !== false && shows, "two blocks swapped by hand in slots 5 and 6 look like a button that sends only the K: the map button is never switched off for it");
+  ok(told === 1 && again === 1 && HB.pressCounts(p.id).lone >= 4, `on a phone one line says where to switch it off, once (${told}, ${again})`);
+  const pc = player({ os: "Desktop" }), none = player({ cfg: { minimap: false } }); ok(swap(pc, 8) === 0 && swap(none, 8) === 0, "and never with a keyboard, nor with no map button on the screen"); }
 { const p = player(); fresh(); system.currentTick += 40; choose(p, 4); system.currentTick += 5; choose(p, 8); await tick(2);
   ok(/Quick Wheel/.test(titles()[0]) && HB.pressCounts(p.id).pair === 0 && p.slot === 4, "slot 5 now and slot 9 later by hand is not the map button"); }
 { const p = player(); fresh(); p.setDynamicProperty("qol:hud_pairs", true); CFG.getCfg(p).giantMap = true; const s = draw(p, 2); ok(/§d§4/.test(s), "Full Map open and proved: its options button shows");

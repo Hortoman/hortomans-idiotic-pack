@@ -6,6 +6,7 @@ import { ActionFormData } from "@minecraft/server-ui";
 import { ZOO } from "./zoo_data.js";
 import { FLOOR, COURT } from "./zoo_land.js";
 import { pickMenu } from "./zoo_pick.js";
+import { askForm } from "./forms.js";
 import { warnOnce } from "./util.js";
 import { timed } from "./ruler.js";
 
@@ -110,7 +111,7 @@ export function openPost(player) {
   const f = new ActionFormData().title("Arena post")
     .body(ids.length === 1 ? `${red} against whoever steps into the other half.` : `Red: ${red || "nobody"}\nBlue: ${blue || "nobody"}`)
     .button(bout ? "Rematch" : "Start fight").button("Choose fighters").button("Clear the court");
-  return f.show(player).then((r) => {
+  return askForm(player, f, "arena").then((r) => {
     if (r.canceled) return;
     if (r.selection === 0) { if (!ids.length) chooseForm(player); else startBout(player); }
     else if (r.selection === 1) chooseForm(player);

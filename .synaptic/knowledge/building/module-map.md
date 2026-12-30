@@ -17,7 +17,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | main.js | starts every module, each on its own `try/catch`; one loop per tick; cleans up when a player leaves |
 | config.js | `DEFAULTS` of every setting (`profile` included), `resetCfg`, saved per player in `qol:cfg`. A changed default does not reach who already saved |
 | menu.js | Control Center of four tabs (Play, Map, Settings, World & Cheats) with a fixed dock; the main switches of spawns and events ask for a yes, `Map Engine`/`Map Zoom` slider, presets, `/qol:diag`, `MessageFormData` reset dialog |
-| forms.js | `showForm`: opens any menu, retries while the game is busy, and the newest menu wins |
+| forms.js | `showForm`, and `askForm` for menus with await: open any menu, retry while the game is busy, and the newest menu wins. A menu opened by a tap gives `askForm` its name, so a double tap opens it once. Every menu goes through it (`forms_test`) |
 | gestures.js | look down + sneak = menu; look up + sneak = map page. Off by default since 2.66.0 |
 | util.js | `warnOnce`, `isPassThrough`, `prettyName`, place of death |
 | concepts.js | ideas shown under "Coming soon". When one is built, delete it here |

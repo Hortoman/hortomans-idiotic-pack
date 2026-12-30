@@ -4,6 +4,7 @@
 import { world, system, ItemStack } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { ANIMALS } from "./tome_data.js";
+import { askForm } from "./forms.js";
 import { warnOnce } from "./util.js";
 import { timed } from "./ruler.js";
 
@@ -161,17 +162,6 @@ function giveTomeBook(p) {
   }
 }
 
-function showRetry(form, p, attempt = 0) {
-  return form.show(p).then((r) => {
-    if (r.canceled && r.cancelationReason === "UserBusy" && attempt < 20) {
-      return new Promise((resolve, reject) => {
-        system.runTimeout(() => showRetry(form, p, attempt + 1).then(resolve, reject), 10);
-      });
-    }
-    return r;
-  });
-}
-
 export async function openPage(p, a, opts = {}) {
   const b = book(p);
   const preview = !!opts.preview;
@@ -184,7 +174,7 @@ export async function openPage(p, a, opts = {}) {
 
   if (!preview && !isSeen) {
     const f = new ActionFormData().title("???").body(" ").button("Back");
-    const r = await showRetry(f, p);
+    const r = await askForm(p, f);
     if (r.canceled) return;
     return goBack();
   }
@@ -194,7 +184,7 @@ export async function openPage(p, a, opts = {}) {
       .body(b.target === a.id ? "Crouch near it with the tome in hand. Closer is faster." : " ")
       .button("Investigate", a.icon)
       .button("Back");
-    const r = await showRetry(f, p);
+    const r = await askForm(p, f);
     if (r.canceled) return;
     if (r.selection === 0) {
       b.target = a.id; save(p);
@@ -217,7 +207,7 @@ export async function openPage(p, a, opts = {}) {
     .button("§dNext")
     .button(looks.length > 1 ? `§dLook ${lookIdx + 1}/${looks.length}` : "§dIndex")
     .button("§dBack");
-  const r = await showRetry(f, p);
+  const r = await askForm(p, f);
   if (r.canceled) return;
   if (r.selection === 0) {
     if (looks.length > 1) return openPage(p, a, { ...opts, lookIdx: (lookIdx + 1) % looks.length });
@@ -261,7 +251,7 @@ async function _openCreaturepedia(p, opts = {}) {
     .button("§dBary")
     .button("§dTome")
     .button("§dBack");
-  const r = await showRetry(f, p);
+  const r = await askForm(p, f);
   if (r.canceled) return;
   const backHere = () => openCreaturepedia(p, opts);
   if ((r.selection === 0 || r.selection === 4) && theri) return openPage(p, theri, { preview: true, list: kings, onBack: backHere });
@@ -281,7 +271,7 @@ export async function openTome(p, opts = {}) {
   }
   const hasBack = typeof opts.onBack === "function";
   if (hasBack) f.button("Back", "textures/ui/menu/back");
-  const r = await showRetry(f, p);
+  const r = await askForm(p, f, "tome");
   if (r.canceled) return;
   if (hasBack && r.selection === pages.length) return opts.onBack();
   if (pages[r.selection]) return openPage(p, pages[r.selection], { list: pages, onBack: () => openTome(p, opts) });

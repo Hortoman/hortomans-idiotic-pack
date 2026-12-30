@@ -3,7 +3,7 @@
   "animations": {
     "animation.qol_alien_gun.walk": {
       "loop": true,
-      "animation_length": 0.8,
+      "animation_length": 1.0,
       "bones": {
         "legR": {
           "rotation": {

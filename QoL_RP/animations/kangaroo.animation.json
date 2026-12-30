@@ -3,7 +3,7 @@
   "animations": {
     "animation.qol_kangaroo.walk": {
       "loop": true,
-      "animation_length": 0.7,
+      "animation_length": 1.0,
       "bones": {
         "torso": {
           "position": {

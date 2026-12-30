@@ -7,6 +7,12 @@ sys.path.insert(0, H); sys.path.insert(0, os.path.join(H, "design"))
 import arthropods3 as D
 import arthropods2 as R
 from PIL import Image, ImageDraw
+def whole(clip):
+    """a tail that takes two steps to come back: the clip lasts as long as it does, and the legs go round again. Cut at one step, the tail jumped"""
+    L = clip["animation_length"]; ends = [max(map(float, ch)) for chs in clip["bones"].values() for ch in chs.values() if isinstance(ch, dict)]; n = round(max(ends) / L)
+    if n < 2: return clip
+    again = lambda ch: ch if not isinstance(ch, dict) or max(map(float, ch)) > L + 1e-3 else {f"{float(t) + i * L:.3f}": v for i in range(n) for t, v in ch.items() if i == 0 or float(t) > 0}
+    return dict(clip, animation_length=round(n * L, 3), bones={b: {k: again(ch) for k, ch in chs.items()} for b, chs in clip["bones"].items()})
 def wj(p, d): os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(d, open(p, "w"), indent=2)
 
 # colours of the three design options, poured over the A body
@@ -39,7 +45,7 @@ def resources(mob):
         if anims is None:
             a = {n.split(".")[-1]: v for n, v in s["files"]["animation"]["animations"].items()}
             own = S["ability"]; arms = {b: v for b, v in a["attack"]["bones"].items() if b not in own}
-            anims = {f"animation.qol_{mob}.walk": a["walk"], f"animation.qol_{mob}.attack": dict(a["attack"], bones=arms)}
+            anims = {f"animation.qol_{mob}.walk": whole(a["walk"]), f"animation.qol_{mob}.attack": dict(a["attack"], bones=arms)}
             if own: anims[f"animation.qol_{mob}.spray"] = dict(a["attack"], animation_length=0.8, bones={b: {ch: {f"{float(t) * 0.8 / a['attack']['animation_length']:.3f}": v for t, v in k.items()}
                                                                                             for ch, k in a["attack"]["bones"][b].items()} for b in own})
     assert all(g == geos[0] for g in geos), "the three colours must share one model: " + mob
