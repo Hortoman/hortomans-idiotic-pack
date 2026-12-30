@@ -73,7 +73,7 @@ const TOME_ICONS = new Set([
   "shrew", "soldier_ant", "solifuge", "spitter", "therizinosaurus", "tree_lurker", "trilobite",
   "uropygid", "worker_ant", "astronaut_husk", "astronaut_parched",
   "look_beetle_adult", "look_beetle_ball", "look_diprotodon_adult", "look_echidna_adult", "look_megatherium_adult",
-  "look_palorchestes_adult", "look_pangolin_adult", "look_rhino_female", "look_rhino_grub", "look_rhino_male",
+  "look_palorchestes_adult", "look_pangolin_adult", "look_rhino_female", "look_rhino_grub", "look_rhino_male", "look_solifuge_redrawn",
   "look_termite_glue", "look_termite_jaws", "look_termite_king", "look_termite_queen", "look_termite_worker",
   "look_thylacoleo_adult", "look_whollydooleya_adult",
 ]);
