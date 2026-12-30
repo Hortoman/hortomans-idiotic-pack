@@ -5,7 +5,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[2]; BP, RP = ROOT / "QoL_BP", ROOT / "QoL_RP"; SRC = HERE / "models" / "game"; SCALE = 1.55
 BODY = {"0": "phase0", "1": "phase1", "2": "phase2", "3": "phase3", "4": "phase4", "dying": "dying", "erased": "erased", "remains": "remains", "skin": "skin"}
 NAME = {"0": "Hung Bones", "1": "Humbaba, the Starved", "2": "Humbaba, the Flayed", "3": "Humbaba, the Held", "4": "Humbaba", "dying": "Humbaba", "erased": "Humbaba", "remains": "What is left of Humbaba", "skin": "Skin of Humbaba"}
-HEALTH = {"1": 300, "2": 260, "3": 260, "4": 400}; BOX = {"0": (1.2, 6.0), "1": (1.7, 4.6), "2": (1.6, 4.4), "3": (1.6, 4.4), "4": (1.8, 5.2)}          # first guesses: he said health and damage come later
+HEALTH = {"1": 600, "2": 520, "3": 520, "4": 800}; BOX = {"0": (1.2, 6.0), "1": (1.7, 4.6), "2": (1.6, 4.4), "3": (1.6, 4.4), "4": (1.8, 5.2)}          # first guesses: he said health and damage come later
 def load(p): return json.loads(p.read_text())
 def save(p, d): p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(d, separators=(",", ":")) + "\n")
 def pack(J):
@@ -44,7 +44,7 @@ def main():
             m = mv[a]; x = {"i": i, "n": round(m["seconds"] * 20)}
             if m.get("loop"): x["loop"] = 1
             if m.get("blocks_a_second"): x["pace"] = m["blocks_a_second"]
-            if m.get("strikes"): x["hit"] = [[s["a"], s["b"], s["limb"], s["power"]] for s in m["strikes"]]
+            if m.get("strikes") and not a.startswith("chain") and a != "burst": x["hit"] = [[s["a"], s["b"], s["limb"], s["power"]] for s in m["strikes"]]
             if m.get("road"): x["road"] = [round(-v, 2) for v in m["road"]]
             if m.get("held"): x["held"] = [q[:3] for q in m["held"]]
             if m.get("events"): x["ev"] = [[e["frame"], e["what"]] + ([e["power"]] if e.get("power") else []) for e in m["events"]]

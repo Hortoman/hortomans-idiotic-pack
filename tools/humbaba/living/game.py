@@ -118,6 +118,9 @@ def strikes(ph, a, J, x):
         f, q = h_["frame"], h_.get("tip", "R"); q = q if q in LIMB else "R"; e = LIMB[q][-1][1]; v = [0.0] + [float(np.linalg.norm(T[i][e] - T[i - 1][e])) for i in range(1, len(T))]; f = max(range(max(1, f - 8), min(len(v), f + 3)), key=lambda i: v[i]); a_, b_ = f, f
         while a_ > 1 and f - a_ < 4 and v[a_ - 1] > .34 * v[f]: a_ -= 1
         while b_ < len(v) - 1 and b_ - f < 4 and v[b_ + 1] > .30 * v[f]: b_ += 1
+        while x.get('behind') and q != 'footL' and b_ < len(v) - 1 and b_ - f < 11 and v[b_ + 1] > .16 * v[f]: b_ += 1          # it comes all the way round
+        y_ = lambda i: float(T[i][e][1])
+        while b_ < len(v) - 1 and b_ - f < 8 and y_(b_) > .9 and y_(b_ + 1) < y_(b_) - .25: b_ += 1          # what falls is dangerous until it lies on the floor
         out.append(dict(a=a_, b=b_, limb=q, power=h_["power"], fast=round(v[f], 2)))
     return out
 def shade_at(Sh, P, t):

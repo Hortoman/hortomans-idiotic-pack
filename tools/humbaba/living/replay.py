@@ -1,0 +1,63 @@
+"""Draws a fight that the real script has played (replay.json, written by a test run) from the game files. For checking: sliding, facing, dead time. Not a cinematic.
+python3 replay.py /tmp/replay.json out.mp4 [from-to,from-to ... in seconds] [still=t1,t2]"""
+import json, math, os, subprocess, sys, multiprocessing as mp, numpy as np
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+from seegame import *
+import moves
+from mesh import look
+K = 1.55 / 16; NAME = {"0": "phase0", "1": "phase1", "2": "phase2", "3": "phase3", "4": "phase4"}; W_, H_, FPS_ = 640, 440, 10
+Sm, Bm = moves.man(); C = {}; F = np.diag((-1, 1, 1)); SONG = {"1": "1 Raining Blood", "2": "2 Blood and Thunder", "3": "3 Repulsive", "4": "4 Through Silver in Blood"}
+def spin(a): c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); return np.array(((c, 0, -s), (0, 1, 0), (s, 0, c)))
+SIGN = 1 if np.allclose(look(115 + 40, 0) @ spin(40), look(115, 0), atol=1e-6) else -1
+def post():
+    r = np.random.default_rng(2); h, w = 13 / K, 1 / K; out = []
+    for a in range(4):
+        R = spin(a * 90); q = Quad(); q.o, q.eu, q.ev, q.n = R @ V(-w / 2, 0, -w / 2), R @ V(w, 0, 0), V(0, h, 0), R @ V(0, 0, -1); t = np.repeat(r.uniform(.75, 1.05, (16, 1)), 208, 1)[..., None] * np.array((104, 84, 66.)) * r.uniform(.9, 1.08, (16, 208, 1)); q.tex, q.bone, q.two, q.res, q.f, q.src = t.clip(0, 255).astype(np.uint8), "post", True, 1, None, None; out.append(q)
+    return out
+POST = post()
+def body(b, m, t, coat, R, T):
+    if b not in C: C[b] = (load(b), {})
+    (nn, bones, an, info, coats), qs = C[b]; A = an[f"animation.{nn}.{m}"]; mv = info.get(m, {}); ch = mv.get("coats"); c = [z["coat"] for z in ch if z["frame"] <= t][-1] if ch else ("a" if "a" in coats else "s1")
+    if c not in qs: qs[c] = quads(bones, coats[c])
+    L = A["animation_length"]; s = (t / 20) % L if mv.get("loop") else min(t / 20, L); w = {k: (F @ r, F @ p) for k, (r, p) in pose(bones, A, s).items()}
+    q = [a for a in qs[c] if (w[a.bone][0] @ (a.o + (a.eu + a.ev) / 2) + w[a.bone][1])[1] > -.6 and abs(np.linalg.det(w[a.bone][0])) > 1e-6]
+    for a in q: a.two = True
+    return q, {k: (R @ r, R @ p + T) for k, (r, p) in w.items()}
+def draw1(job):
+    i, f, cam, path = job; mid = V(cam[0], 0, cam[1]); tr = lambda x, y, z: V(-x / K, y / K, -z / K) - mid; ph = f["ph"]; b = NAME.get(ph, ph)
+    q, w = body(b, f["act"], f["t"], 0, spin(f["yaw"]), tr(f["x"], 0, f["z"])); more = []
+    a = math.degrees(math.atan2(-(f["x"] - f["px"]), f["z"] - f["pz"])); Rm = spin(a); g = i * .9 if f["mv"] else 0; pm = {}
+    for n in {z.bone for z in Bm.quads}:
+        r, t = np.eye(3), np.zeros(3)
+        if n in ("legA", "legB", "armA", "armB") and not f["held"]: h_ = Sm[n]["head"]; e = math.sin(g) * .6 * (1 if n in ("legA", "armB") else -1); r = np.array(((1, 0, 0), (0, math.cos(e), -math.sin(e)), (0, math.sin(e), math.cos(e)))); t = h_ - r @ h_
+        pm[n] = (Rm @ r, Rm @ t + tr(f["px"], f["py"], f["pz"]))
+    more.append((Bm.quads, pm))
+    if abs(cam[0]) + abs(cam[1]) < 150: more.append((POST, {"post": (np.eye(3), tr(0, 0, 0))}))
+    def floor(x, z): return FL(x + mid[0], z + mid[2])
+    im = Image.fromarray(scene(q, w, yaw=cam[2], pitch=14, sc=cam[3], W=W_, H=H_, ss=1, at=(0, cam[4], 0), floor=floor, more=more)); d = ImageDraw.Draw(im); fo = ImageFont.truetype("DejaVuSans-Bold.ttf", 17)
+    d.text((10, 8), f"Body {SONG.get(ph, ph)}" if ph in "1234" else {"0": "The post", "dying": "The end", "erased": "The end"}.get(ph, "What is left"), fill=(255, 255, 255), font=fo); d.text((10, H_ - 28), f["act"].replace("_", " ") + ("  (out of breath)" if f["tired"] else ""), fill=(235, 220, 190), font=fo)
+    if f["hit"]: d.rectangle((0, 0, W_ - 1, H_ - 1), outline=(210, 30, 30), width=9)
+    if f["bolt"]: im = Image.blend(im, Image.new("RGB", im.size, (255, 255, 255)), f["bolt"])
+    im.save(path)
+FL = moves.tiles(0)
+def main():
+    R = json.load(open(sys.argv[1])); outp = sys.argv[2]; spans = [tuple(float(q) for q in a.split("-")) for a in sys.argv[3].split(",")] if len(sys.argv) > 3 else [(0, len(R) / 20)]; O = Path("/tmp/replay_png"); O.mkdir(exist_ok=True); [p.unlink() for p in O.glob("*.png")]; J = []; bolt = 0
+    for a, b in spans:
+        cam = None
+        for i in range(int(a * 20), min(len(R), int(b * 20)), 20 // FPS_):
+            f = R[i]
+            if f is None: f = next((x for x in reversed(R[:i]) if x), None)
+            f = dict(f); near = [x for x in R[i:i + 2] if x]; f["hit"] = any(x["hit"] for x in near + [x for x in R[max(0, i - 2):i] if x]); bolt = .85 if any(x["bolt"] for x in near) else bolt * .55; f["bolt"] = bolt if bolt > .08 else 0; o = R[max(0, i - 2)] or f; f["mv"] = math.hypot(o["px"] - f["px"], o["pz"] - f["pz"]) > .1
+            show = f["ph"] in "1234"; mx, mz = (-(f["x"] * .6 + f["px"] * .4) / K, -(f["z"] * .6 + f["pz"] * .4) / K) if show else (-f["x"] / K, -f["z"] / K); d = math.hypot(f["x"] - f["px"], f["z"] - f["pz"]); ang = math.degrees(math.atan2(-(f["px"] - f["x"]), f["pz"] - f["z"])) if show else f["yaw"]; sc = 3.4 if not show else max(1.9, min(3.3, 3.6 - d * .1))
+            if ph0(f): sc, hy = 2.6, 66
+            else: hy = 30 if show else 24
+            if cam is None: cam = [mx, mz, ang, sc, hy]
+            else:
+                da = (ang - cam[2] + 540) % 360 - 180; cam = [cam[0] + (mx - cam[0]) * .16, cam[1] + (mz - cam[1]) * .16, cam[2] + max(-3, min(3, da * .06)), cam[3] + (sc - cam[3]) * .08, cam[4] + (hy - cam[4]) * .12]
+            J.append((len(J), f, (cam[0], cam[1], 115 + SIGN * cam[2], cam[3], cam[4]), str(O / f"{len(J):05d}.png")))
+    print(len(J), "pictures", flush=True)
+    with mp.get_context("fork").Pool(os.cpu_count()) as p: p.map(draw1, J, 8)
+    subprocess.run(f"ffmpeg -y -loglevel error -framerate {FPS_} -i {O}/%05d.png -c:v libx264 -crf 25 -pix_fmt yuv420p -movflags +faststart {outp}", shell=True, check=True); print(outp)
+def ph0(f): return f["ph"] == "0" or f["act"] == "break_free" and f["t"] < 40
+if __name__ == "__main__": main()
