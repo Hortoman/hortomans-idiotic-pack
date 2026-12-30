@@ -13,12 +13,17 @@ tags: [zoo, safari]
 - The **living** animals move to a new part under the basement, akin to a safari. No lack of space there: **whole ecosystems**, so their complex interactions can be seen.
 - First order: plan the underground for the future, some empty rooms to hold the space, one example room: the **Outback**, with the megafauna Alfaromega made.
 
+## His answers (2026-12-30, after 2.70.0)
+- Behaviour between the Outback animals: **wait for Alfaromega's full implementation**. Do not build interactions of my own.
+- The megafauna stay together, South American and Asian ones too: "They have been designed together".
+- Dioramas (T39): **a small scene and every age, mixed**. A humanoid or another animal may join a scene if something cool can be set up.
+
 ## As built (`zoo_safari.js`), my choices
 - **A room is a slot number with a fixed place; never renumber or move one.** Level 0 (floor y 24): corridor west to east, four rooms each side, 48 x 48 inside, 20 high. Slots 8-15 the same a level lower (y 0), 16-23 below that.
 - **A new ecosystem:** one entry in `ECOSYSTEMS` (next free slot, animals and how many) and its scenery in `room`. An entry-less slot is an empty lit room.
 - Way in: basement passage west, stairs down. Rooms: glass front, one gate (1 wide, so large animals stay in), light blocks.
 - Level 1 needs: its own stairs from the corridor, and `BUILT_SLOTS` raised. Below y 0 the rebuild's clearing (`buildTile` in zoo.js) must reach lower.
-- Outback: kangaroo and all seven megafauna. Megatherium (South America) and the giant pangolin (Asia) never lived in Australia; kept there until he says.
+- Outback: kangaroo and all seven megafauna. They stay together (his word).
 
 ## Not done
 - **Interactions.** The megafauna are still look-only models that wander (tap: next move). Hunting, drinking, herding and the like are new behaviour work, per species.
