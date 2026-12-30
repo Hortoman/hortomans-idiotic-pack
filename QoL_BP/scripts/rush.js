@@ -75,6 +75,9 @@ export function rushTick(players = world.getAllPlayers()) {
 const bar = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch {} };
 /** The pack itself holds him in the air until there is ground: small falls between two holds do not count as moving. */
 export const rushHeld = (id) => { const s = seen.get(id); if (s) s.held = system.currentTick; };
+/** For how many ticks he has not moved, looked about, dug or fought. */
+export const stillFor = (id) => seen.get(id)?.n ?? 0;
+export const heldLately = (id) => system.currentTick - (seen.get(id)?.held ?? -99) <= 20;
 const stir = (e) => { const s = e && seen.get(e.id); if (s) { s.n = -100; on = quiet = false; } };      // a fight or digging: some seconds of peace first
 export function initRush() {
   const A = world.afterEvents, sub = (name, who) => { try { A[name]?.subscribe((e) => { try { stir(who(e)); } catch {} }); } catch (e) { warnOnce("rush-" + name, e); } };

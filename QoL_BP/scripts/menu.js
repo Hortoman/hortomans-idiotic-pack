@@ -205,7 +205,7 @@ export function applyProfile(player, id) {
       minimap: true, mapCoords: true, mapContext: true, mapSpawn: true,
       nightVision: true, mobHp: 2, treeCap: true, leafDecay: true, replant: true, veinMiner: true,
       cropHarvest: true, stalkHarvest: true, autoTool: true, autoCrossbow: true, autoRefill: true,
-      fillMode: true, deathCoords: true, deathTrail: true, durabilityWarn: true,
+      fillMode: true, deathCoords: true, deathTrail: true, durabilityWarn: true, idleHands: true, fallFace: true,
       schizo: true, creeperLeap: true, faith: true, idiotMeter: true, eventTimer: true,
       eventOff: allEventsMap(false), profile: "full",
     });
@@ -214,7 +214,7 @@ export function applyProfile(player, id) {
       minimap: true, mapCoords: true, mapContext: true, mapSpawn: true,
       nightVision: true, mobHp: 2, treeCap: true, leafDecay: true, replant: true, veinMiner: true,
       cropHarvest: true, stalkHarvest: true, autoTool: true, autoCrossbow: true, autoRefill: true,
-      fillMode: false, deathCoords: true, deathTrail: true, durabilityWarn: true,
+      fillMode: false, deathCoords: true, deathTrail: true, durabilityWarn: true, idleHands: false, fallFace: false,
       schizo: false, creeperLeap: false, faith: false, idiotMeter: false, eventTimer: false,
       eventOff: allEventsMap(true), profile: "ecosystem",
     });
@@ -223,7 +223,7 @@ export function applyProfile(player, id) {
       minimap: true, mapCoords: true, mapContext: true, mapSpawn: true,
       nightVision: true, mobHp: 2, treeCap: true, leafDecay: true, replant: true, veinMiner: true,
       cropHarvest: true, stalkHarvest: true, autoTool: true, autoCrossbow: true, autoRefill: true,
-      fillMode: true, deathCoords: true, deathTrail: true, durabilityWarn: true,
+      fillMode: true, deathCoords: true, deathTrail: true, durabilityWarn: true, idleHands: false, fallFace: false,
       schizo: false, creeperLeap: false, faith: false, idiotMeter: false, eventTimer: false,
       eventOff: allEventsMap(true), profile: "clean",
     });
@@ -232,7 +232,7 @@ export function applyProfile(player, id) {
       minimap: false, giantMap: false, giantLayer: null, nightVision: false, mobHp: 0,
       treeCap: false, veinMiner: false, fillMode: false, autoTool: false, autoCrossbow: false,
       autoRefill: false, cropHarvest: false, stalkHarvest: false, chestSneak: false,
-      deathCoords: true, deathTrail: false, durabilityWarn: false,
+      deathCoords: true, deathTrail: false, durabilityWarn: false, idleHands: false, fallFace: false,
       schizo: false, creeperLeap: false, faith: false, idiotMeter: false, eventTimer: false,
       eventOff: allEventsMap(true), profile: "minimal",
     });
@@ -319,6 +319,8 @@ const F = {
   eventTimer: { k: "eventTimer", t: "toggle", l: "§f§lEvent countdown§r §7(line under the map)" },
   faith: { k: "faith", t: "toggle", l: "§f§lReligion system§r §7(BETA)" },
   schizo: { k: "schizo", t: "toggle", l: "§f§lSchizophrenia§r §7(vanishing mobs + flash)" },
+  idleHands: { k: "idleHands", t: "toggle", l: "§f§lDrink & smoke when idle§r §7(8 s without moving)" },
+  fallFace: { k: "fallFace", t: "toggle", l: "§f§lFace after a survived fall" },
   creeperLeap: { k: "creeperLeap", t: "toggle", l: "§f§lJumping creepers" },
 };
 
@@ -818,7 +820,7 @@ const CHAOS_PAGE = page(
     ),
     form("Random Events", "Enable / disable each event", ICON("events"), [hdr("Automatic Events"), ...RANDOM_IDS.map(allowField)]),
     form("Daily Events [World]", "Monday, Tuesday & Thursday", ICON("calendar"), [hdr("Weekly Calendar"), ...WORLD_DAILY_IDS.map(dayField)]),
-    form("Chaos Settings", "Schizo, creepers, idiot meter & timer", ICON("crazyst"), [hdr("Chaos"), F.schizo, F.creeperLeap, F.idiotMeter, F.eventTimer]),
+    form("Chaos Settings", "Schizo, creepers, idiot meter & timer", ICON("crazyst"), [hdr("Chaos"), F.schizo, F.creeperLeap, F.idiotMeter, F.eventTimer, F.idleHands, F.fallFace]),
   ],
   (cfg, player) => {
     const t = eventTimerLeft(player?.id);

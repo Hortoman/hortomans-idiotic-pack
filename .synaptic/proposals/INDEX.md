@@ -7,7 +7,7 @@ Nothing here is promised. An idea becomes a task only when he says so. When he a
 | P1 | [x] | Rope swing with the chainsword: [what we found](../knowledge/game/chainsword.md) | him, 2026-12-24 | T12 | he said yes, now T12 | 2026-12-27 |
 | P2 | [-] | A way to get the postal cat back | me, 2.22.0 | — | he said no | 2026-12-27 |
 | P3 | [ ] | A scoped laser gun (its other half, the assault rifle, is built: 2.87.0) | him, 2.22.0 | — | | 2026-12-30 |
-| P4 | [ ] | Video overlay in place of the hand (two animations). Needs his video file | him, 2026-12-24 | — | | 2026-12-26 |
+| P4 | [x] | Built in 2.89.0 (T48): Video overlay in place of the hand (two animations). Needs his video file | him, 2026-12-24 | — | | 2026-12-26 |
 | P5 | [ ] | The allegory of the cave. No details yet | him, 2026-12-22 | — | | 2026-12-26 |
 | P6 | [ ] | Later demons: Madness, The Void, Nyarlathotep (on Mars), the Demiurge (tied to the cave). Pictures: `images/refs_later_demons.jpg` | him, 2026-12-23 | — | | 2026-12-26 |
 | P7 | [ ] | Rom, the Vacuous Spider, and Moonside Lake: [plan](../knowledge/game/rom.md) | him, 2026-12-03 | — | | 2026-12-26 |

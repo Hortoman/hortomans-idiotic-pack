@@ -1,0 +1,46 @@
+// T48: the idle hands and the face after a fall. Mock only.
+import { world, system } from "@minecraft/server";
+import fs from "node:fs";
+import * as O from "./scripts/overlays.js";
+import * as R from "./scripts/rush.js";
+import { flying } from "./scripts/chainsword.js";
+import { hudTick } from "./scripts/hud.js";
+let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log("FAIL", m); } else console.log("ok  ", m); };
+const RP = process.env.QOL_RP, film = JSON.parse(fs.readFileSync(`${RP}/../tools/overlay/frames.json`)).clips, ui = JSON.parse(fs.readFileSync(`${RP}/ui/hud_screen.json`));
+// ---- pictures and codes
+let n = 0; ok(Object.entries(film).every(([k, c]) => { const good = O.CLIPS[k][0] === n && O.CLIPS[k][1] === c.at.length; n += c.at.length; return good; }) && n <= 256, `the script counts the same ${n} pictures as the film`);
+const H = "0123456789abcdef", token = (i) => `§k§${H[i >> 4]}§r§o§${H[i & 15]}`, codes = []; const walk = (o, name) => { if (!o || typeof o !== "object") return; if (Array.isArray(o)) { o.forEach((x) => walk(x, name)); return; } for (const b of o.bindings ?? []) { const m = /\(not \(\(#hud_subtitle_text_string - '([^']+)'\)/.exec(b.source_property_name ?? ""); if (m) codes.push([name, m[1]]); } for (const [k, v] of Object.entries(o)) if (k !== "bindings") walk(v, k); }; walk(ui, "root");
+const sees = (s) => codes.filter(([, t]) => s.includes(t)).map(([k]) => k);
+ok(Array.from({ length: n }, (_, i) => sees(`§r${token(i)}§r§c§0`.replace("§r§c§0", ""))).every((v, i) => v.length === 1 && v[0] === `hand_${String(i).padStart(3, "0")}`), "each code shows its own picture and nothing else on the screen");
+ok("abcd".split("").every((c, k) => { const v = sees(`§r§k§k§${c}`); return v.length === 1 && v[0] === `qol_saved_${k}`; }), "so do the four of the face");
+ok(codes.filter(([k]) => !/^hand_|^qol_saved/.test(k)).every(([, t]) => !sees(t).some((k) => /^hand_|^qol_saved/.test(k))), "and no older code brings up a hand");
+for (const [k, c] of Object.entries(film)) { const b = fs.readFileSync(`${RP}/textures/ui/qol_idle_${k}.png`), w = b.readUInt32BE(16), h = b.readUInt32BE(20); ok(w <= 2048 && h <= 2048 && c.at.every(([x, y]) => x + c.size[0] <= w && y + c.size[1] <= h), `${k}: ${w} x ${h}, every picture lies on its sheet`); }
+// ---- a player
+const props = {}, hud = []; let hp = 20, ride, mode = "survival", clock = 0, rot = { x: 0, y: 0 };
+const dim = { id: "minecraft:overworld", getEntities: () => [], getPlayers: () => [], getBlock: () => undefined, runCommand() {}, heightRange: { min: -64, max: 320 } };
+const p = { id: "p", name: "p", dimension: dim, location: { x: 0, y: 100, z: 0 }, isOnGround: true, isInWater: false, isGliding: false, isFlying: false, isSneaking: false, getRotation: () => rot, getViewDirection: () => ({ x: 0, y: 0, z: 1 }), getHeadLocation() { return { ...this.location, y: this.location.y + 1.6 }; }, getGameMode: () => mode, getEffect: () => undefined, getEffects: () => [],
+  getVelocity: () => ({ x: 0, y: 0, z: 0 }), getEntitiesFromViewDirection: () => [], getDynamicProperty: (k) => props[k], setDynamicProperty: (k, v) => { props[k] = v; }, getComponent: (c) => (c === "minecraft:riding" ? ride : c === "minecraft:health" ? { currentValue: hp } : c === "minecraft:inventory" ? { container: { size: 0, getItem() {} } } : undefined), onScreenDisplay: { setTitle: (t, o) => hud.push(o.subtitle), setActionBar() {} }, runCommand() {}, playSound() {} };
+props["qol:cfg"] = JSON.stringify({ minimap: false, mobHp: 0, idiotMeter: false, eventTimer: false, faith: false, hudButton: false, mapButton: false, allOn: true });
+O.initOverlays(); world.getAllPlayers = () => [p];
+const step = (f) => { system.currentTick = ++clock; f?.(); R.rushTick([p]); O.overlaysTick(p, clock); };
+// ---- hands
+{ let first = -1; for (let i = 0; i < 400 && first < 0; i++) { step(); if (O.idleStep(p, clock, true, () => 0) >= 0) first = i; } ok(first >= O.IDLE_AFTER - 2 && first <= O.IDLE_AFTER + 3, "they come after 8 seconds: " + first);
+  const got = [O.idleStep(p, clock, true)]; let t = 0; for (; t < 400; t++) { step(); const k = O.idleStep(p, clock, true, () => 0.9); if (k < 0) break; got.push(k); } ok(new Set(got).size === 67 && got.at(-1) === 66 && t >= 131 && t <= 134, "the bottle, 67 pictures in " + (t / 20).toFixed(1) + " s");
+  let rest = 0; for (; rest < 900; rest++) { step(); if (O.idleStep(p, clock, true, () => 0.9) >= 0) break; } ok(Math.abs(rest - O.IDLE_REST) < 4, "half a minute of peace"); const smoke = [67]; for (let i = 0; i < 340; i++) { step(); const k = O.idleStep(p, clock, true, () => 0); if (k >= 0) smoke.push(k); } ok(Math.min(...smoke) === 67 && Math.max(...smoke) === 212, "the other time he smokes and breathes out");
+  for (let i = 0; i < 700; i++) { step(); O.idleStep(p, clock, true, () => 0); } ok(O.idleStep(p, clock, true) >= 0, "again"); rot = { x: 0, y: 5 }; step(); ok(O.idleStep(p, clock, true) === -1, "a look to the side ends it at once"); }
+{ O.overlaysForget("p"); let any = false; for (let i = 0; i < 300; i++) { step(); if (O.idleStep(p, clock, false) >= 0) any = true; } ok(!any, "not over a menu, the big map or another picture"); }
+// ---- falls
+const jump = (blocks, how = {}) => { O.overlaysForget("p"); R.rushReset(); hp = how.hp ?? 20; mode = how.mode ?? "survival"; ride = undefined; p.isInWater = false; p.isGliding = false; p.isOnGround = true; p.location = { x: 0, y: 100, z: 0 }; clock += 200; step(); step(); p.isOnGround = false; let v = 0, down = 0, k = 0;
+  while (down < blocks) { v = how.speed ?? Math.min(3.9, (v + 0.08) * 0.98); const d = Math.min(v, blocks - down); down += d; k++; const at = 100 - down; step(() => { p.location = { x: how.drift ? k * 0.3 : 0, y: at, z: 0 }; if (how.jitter && k % 5 === 0) p.location.y += 0; if (down >= blocks) { p.isOnGround = !how.water && !how.ride; p.isInWater = !!how.water; if (how.ride) ride = {}; if (how.chain) { p.isOnGround = false; flying.set("p", { mode: "swing" }); } if (how.took) { hp -= how.took; globalThis.__fire("after", "entityHurt", { hurtEntity: p, damage: how.took, damageSource: { cause: how.cause ?? "fall" } }); } } how.each?.(k); }); }
+  let seen = false; for (let i = 0; i < 12; i++) { step(); if (O.faceStep("p", clock) >= 0) seen = true; } flying.delete("p"); return seen; };
+ok(jump(30, { water: true }), "30 blocks into water: the face"); ok(jump(30, { ride: true }), "onto a mount or into a boat"); ok(jump(8), "8 blocks onto slime: nothing taken, the face"); ok(jump(30, { chain: true }), "caught by the chainsword's chain");
+ok(!jump(8, { took: 5 }), "8 blocks and it hurts as it should: no face"); ok(!jump(8, { took: 1 }), "8 blocks onto hay, 1 instead of 5, it would not have killed: no face"); ok(jump(40, { took: 7 }), "40 blocks onto hay, 7 instead of 37: it would have killed, the face"); ok(jump(12, { hp: 6, took: 4 }), "12 blocks with three hearts, a bed takes half: the face");
+ok(!jump(40, { took: 20 }), "dead: no face"); ok(!jump(3, { water: true }) && !jump(3), "3 blocks never hurt"); ok(jump(4.2, { water: true }), "from 4 on they do"); ok(!jump(40, { speed: 0.15 }), "down a ladder"); ok(!jump(40, { speed: 0.3 }), "or with slow falling"); ok(!jump(30, { mode: "creative" }), "not in creative");
+ok(!jump(30, { each: () => { p.isGliding = true; } }), "not with wings"); ok(!jump(30, { each: () => R.rushHeld("p") }), "not when the pack holds him until there is ground"); ok(jump(30, { water: true, drift: true }), "running off an edge as well"); ok(jump(9, { took: 6, cause: "entityAttack" }), "a blow at that moment is not the fall's");
+world.gameRules = { fallDamage: false }; ok(!jump(30), "not in a world without fall damage"); world.gameRules = undefined;
+{ O.overlaysForget("p"); step(() => { p.location = { x: 0, y: 200, z: 0 }; }); step(() => { p.location = { x: 0, y: 60, z: 0 }; }); let any = false; for (let i = 0; i < 10; i++) { step(); any ||= O.faceStep("p", clock) >= 0; } ok(!any, "a teleport is no fall"); }
+{ O.overlaysForget("p"); O.face("p", 100); const f = Array.from({ length: 11 }, (_, i) => O.faceStep("p", 100 + i)); ok(f.join() === "0,0,0,0,0,0,1,2,3,-1,-1", "0.3 s whole, three steps of fading, gone"); ok(!O.face("p", 130) && O.face("p", 170), "bouncing on slime does not repeat it at once"); }
+// ---- through the HUD
+{ O.overlaysForget("p"); hud.length = 0; clock += 100; system.currentTick = clock; O.face("p", clock); for (let i = 0; i < 14; i++) { system.currentTick = clock; hudTick(p, clock, [p]); clock++; } const f = hud.map((s) => /§k§k§([a-d])/.exec(s)?.[1] ?? "-"); ok(f.includes("a") && f.includes("d") && f.at(-1) === "-", "the HUD sends it and takes it away: " + f.join("")); }
+{ O.overlaysForget("p"); R.rushReset(); p.isOnGround = true; hud.length = 0; for (let i = 0; i < 200; i++) { step(); hudTick(p, clock, [p]); } const f = new Set(hud.map((s) => /§k§(.)§r§o§(.)/.exec(s)?.[0]).filter(Boolean)); ok(f.size >= 15, `standing still: ${f.size} pictures sent in 2 seconds`); hud.length = 0; rot = { x: 9, y: 9 }; step(); hudTick(p, clock, [p]); ok(hud.length && !hud.at(-1).includes("§k"), "and one word later they are gone"); }
+console.log(fails ? `${fails} FAILED` : "ALL PASSED"); process.exit(fails ? 1 : 0);

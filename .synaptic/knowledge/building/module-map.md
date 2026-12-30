@@ -40,6 +40,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | mobs.js | side-map sprites (`drawMobs`) and true-color E2 radar archetypes / 2x2 boss & megafauna emblems (`drawMobIcons`) |
 | trail.js | walkable trail of particles to where you died |
 | screenfx.js | state of the white flash |
+| overlays.js | idle hands, and falls: who was saved and sees the face |
 | hp.js | health bar over mobs, animal tags, `NO_BAR` exceptions |
 
 **Quality of life**
