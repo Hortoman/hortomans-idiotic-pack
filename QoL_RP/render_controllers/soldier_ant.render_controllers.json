@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","render_controllers":{"controller.render.qol_soldier_ant":{"arrays":{"geometries":{"Array.bodies":["Geometry.default","Geometry.far"]}},"geometry":"Array.bodies[query.distance_from_camera > 12]","materials":[{"*":"Material.default"}],"textures":["Texture.default"]}}}

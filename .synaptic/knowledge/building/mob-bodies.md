@@ -49,3 +49,4 @@ Our proposal, from Microsoft's [150 MB](https://learn.microsoft.com/en-us/minecr
 - Holes against a **magenta** ground, both sides of thin plates drawn (the game does), at 20 pixels a unit for the joints.
 - **The worst picture, not the average:** an ankle came apart in a walk with a mean error of .29 units and a worst of 4.56.
 - **Export the first day**, not the last: it takes seconds and shows what the drawing hides.
+- **Name the animals you make anew.** `tools/looks_to_zoo.py` without names writes every one and overwrites what was added by hand to the two kings (coat at birth, leaving when nobody is near).

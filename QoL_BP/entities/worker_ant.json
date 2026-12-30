@@ -62,7 +62,7 @@
       },
       "minecraft:behavior.nearest_attackable_target": {
         "priority": 2,
-        "must_see": false,
+        "must_see": false, "scan_interval": 20,
         "within_radius": 24,
         "reselect_targets": true,
         "entity_types": [
@@ -119,7 +119,7 @@
       "qol:angry": {
         "minecraft:behavior.nearest_attackable_target": {
           "priority": 2,
-          "must_see": false,
+          "must_see": false, "scan_interval": 20,
           "within_radius": 32,
           "reselect_targets": true,
           "entity_types": [
@@ -144,7 +144,7 @@
         },
         "minecraft:behavior.nearest_attackable_target": {
           "priority": 1,
-          "must_see": false,
+          "must_see": false, "scan_interval": 20,
           "reselect_targets": true,
           "within_radius": 40,
           "entity_types": [
@@ -181,7 +181,7 @@
         },
         "minecraft:behavior.nearest_attackable_target": {
           "priority": 1,
-          "must_see": false,
+          "must_see": false, "scan_interval": 20,
           "reselect_targets": true,
           "within_radius": 40,
           "entity_types": [
@@ -218,7 +218,7 @@
         },
         "minecraft:behavior.nearest_attackable_target": {
           "priority": 1,
-          "must_see": false,
+          "must_see": false, "scan_interval": 20,
           "reselect_targets": true,
           "within_radius": 40,
           "entity_types": [
@@ -255,7 +255,7 @@
         },
         "minecraft:behavior.nearest_attackable_target": {
           "priority": 1,
-          "must_see": false,
+          "must_see": false, "scan_interval": 20,
           "reselect_targets": true,
           "within_radius": 40,
           "entity_types": [

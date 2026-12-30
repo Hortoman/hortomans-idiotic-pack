@@ -20,6 +20,7 @@ tags: [building]
 - [state of each animal's body](mob-status.md): what is done, what waits for the new way, in which order
 - [mob looks](mob-looks.md): signature part, faces, coat, claws, skull, footprints, moves
 - [coats and skin](coats-and-skin.md): fur, feathers, scales, lips and folds: which kind, rules, weight
+- **[components](components.md): the library of ready parts with their cost and class, and the recipe for a new family from nothing**
 - [eyes](mob-eyes.md) · [mouths and teeth](mob-mouths.md) · [bodies and what they cost](mob-bodies.md) · [motion](mob-motion.md): how each part is drawn and moved, with [ready pieces](../../../tools/remodel/pieces/README.md)
 - [mob-grime.md](mob-grime.md): dirt, blood and gore that do not look clean: how Half-Life got it, the recipe, the traps
 - [boss checks](boss-checks.md): what of all this may serve an imagined boss, to pick from
@@ -35,6 +36,7 @@ tags: [building]
 - [HUD buttons](hud-buttons.md): how a button on the game screen reaches a script, what is proved and what is not
 - [testing](testing.md): what can be checked from here and what cannot
 - [measuring performance](performance.md): what the pack costs, who can see it, and how to count real frames
+- [the world that remembers](ecosystem.md): records by region, traces on arrival, the budget of animals near a player (off by default)
 - [helpers write](helpers.md): sending subagents: who writes down what they learn, and the line for their brief
 - [video feedback playbook](video-feedback-playbook.md): audio-first, <0.1%-frame pipeline for narrated phone playtest recordings & in-video QR diagnostics
 - [brain troubles](brain-troubles.md): when the brain failed, and the fix

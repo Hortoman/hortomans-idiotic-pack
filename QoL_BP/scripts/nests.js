@@ -11,9 +11,9 @@ export const BUILD = 96;         // raised when a player is this close...
 export const CLEAR = 20;         // ...but never this close (it must not pop up in front of you)
 const MAX_RECORDS = 600, MIN_Y = 39;
 const KEY = "qol:nests", SALT = "qol:nest_salt";
-const GROUND = /^(minecraft:)?(grass_block|podzol|coarse_dirt|dirt|mycelium|moss_block|sand|red_sand)$/;
+export const GROUND = /^(minecraft:)?(grass_block|podzol|coarse_dirt|dirt|mycelium|moss_block|sand|red_sand)$/;
 // what may be on top around a mound without meaning somebody built here
-const WILD = /^(minecraft:)?(grass_block|podzol|coarse_dirt|rooted_dirt|dirt|mycelium|moss_block|moss_carpet|mud|packed_mud|sand|red_sand|gravel|clay|stone|andesite|diorite|granite|sandstone|red_sandstone|snow|snow_layer|[a-z_]*terracotta|[a-z_]+_leaves|[a-z_]+_log|short_grass|tallgrass|tall_grass|fern|large_fern|double_plant|[a-z_]*flower|poppy|dandelion|[a-z_]*tulip|[a-z_]*orchid|allium|azure_bluet|oxeye_daisy|cornflower|lily_of_the_valley|lilac|rose_bush|peony|sunflower|dead_bush|sweet_berry_bush|brown_mushroom|red_mushroom|cactus|sugar_cane|pumpkin|melon_block|bamboo|vine)$/;
+export const WILD = /^(minecraft:)?(grass_block|podzol|coarse_dirt|rooted_dirt|dirt|mycelium|moss_block|moss_carpet|mud|packed_mud|sand|red_sand|gravel|clay|stone|andesite|diorite|granite|sandstone|red_sandstone|snow|snow_layer|[a-z_]*terracotta|[a-z_]+_leaves|[a-z_]+_log|short_grass|tallgrass|tall_grass|fern|large_fern|double_plant|[a-z_]*flower|poppy|dandelion|[a-z_]*tulip|[a-z_]*orchid|allium|azure_bluet|oxeye_daisy|cornflower|lily_of_the_valley|lilac|rose_bush|peony|sunflower|dead_bush|sweet_berry_bush|brown_mushroom|red_mushroom|cactus|sugar_cane|pumpkin|melon_block|bamboo|vine)$/;
 
 let cache;
 export function loadNests() {

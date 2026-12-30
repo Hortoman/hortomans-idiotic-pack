@@ -2,7 +2,7 @@
 
 ![Eyes, claws, teeth, trunk](pictures/pieces.webp)
 
-Taken from the finished megafauna and the two kings. They run on [`paint.py`](../paint.py), like every model of [remodel](../README.md), and hold no measure of any animal. What to choose and why is in the brain: [eyes](../../../.synaptic/knowledge/building/mob-eyes.md) · [mouths](../../../.synaptic/knowledge/building/mob-mouths.md) · [bodies](../../../.synaptic/knowledge/building/mob-bodies.md) · [motion](../../../.synaptic/knowledge/building/mob-motion.md) · [coats and skin](../../../.synaptic/knowledge/building/coats-and-skin.md).
+Taken from the finished megafauna and the two kings. They run on [`paint.py`](../paint.py), like every model of [remodel](../README.md), and hold no measure of any animal. **Costs, classes and the recipe for a new family: [components](../../../.synaptic/knowledge/building/components.md).** What to choose and why: [eyes](../../../.synaptic/knowledge/building/mob-eyes.md) · [mouths](../../../.synaptic/knowledge/building/mob-mouths.md) · [bodies](../../../.synaptic/knowledge/building/mob-bodies.md) · [motion](../../../.synaptic/knowledge/building/mob-motion.md) · [coats and skin](../../../.synaptic/knowledge/building/coats-and-skin.md).
 
 | File | Gives | Boxes |
 |---|---|---|
@@ -13,6 +13,9 @@ Taken from the finished megafauna and the two kings. They run on [`paint.py`](..
 | `flesh.py` | paint that knows its place on the animal: `skin`, `light` by areas, `fold`, `soft`, `shade` | none |
 | `hair.py` | painted hair, plates of hair, scales | |
 | `cadence.py` | `look`: a head with its own beat. `spring`, `flex`: a neck that gives from its base | none |
+| `quad.py` | the moves of anything on four legs: walk, rest, setting off, stops, lying down. Feet that stay where they step | none |
+| `quad_check.py`, `quad_controller.py` | measures every clip from its keys; writes the states between clips and walks every arrow | none |
+| `quad_blocks.py` | the smallest animal that uses them, of plain boxes: **copy this one**. `python quad_blocks.py out.webp` | |
 
 `uv run --with numpy --with pillow --with scipy python tools/remodel/pieces/show.py out.png` draws the picture above in a second.
 

@@ -15,7 +15,8 @@ let looks = 0, played = 0;
 for (const f of list("entity")) {
   const d = load(`${RP}/entity/${f}`)["minecraft:client_entity"].description, me = d.identifier.slice(4), say = (t) => wrong.push(`${me}: ${t}`);
   looks++;
-  const bodies = Object.entries(d.geometry), props = load(`${BP}/entities/${me}.json`)["minecraft:entity"].description.properties;
+  const bodies = Object.entries(d.geometry).filter(([k]) => k !== "far"), props = load(`${BP}/entities/${me}.json`)["minecraft:entity"].description.properties;
+  if (d.geometry.far) used.bodies.add(d.geometry.far);   // far_test.mjs looks at the plain bodies
   for (const [form, i] of bodies) {
     used.bodies.add(i);
     const g = geo.get(i);
@@ -52,7 +53,7 @@ for (const f of list("entity")) {
     const r = rends[i];
     if (!r) { say(`no render controller ${i}`); continue; }
     if (r.arrays.textures["Array.coats"].length !== coats) say("coats missing in the render controller");
-    if ((r.arrays.geometries?.["Array.forms"].length ?? 1) !== bodies.length) say("forms missing in the render controller");
+    if ((r.arrays.geometries?.["Array.forms"]?.length ?? 1) !== bodies.length) say("forms missing in the render controller");
   }
 }
 ok(looks > 20 && played > 100, `looks read: ${looks}, clips in their states: ${played}`);
