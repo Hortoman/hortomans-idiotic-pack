@@ -1,0 +1,42 @@
+---
+description: "A world that looks full at the price of a few animals: what an animal really costs, herds that travel as a record, groups drawn as one thing, a director. Prototypes, all off by default"
+type: technique
+status: draft
+updated: "2026-12-30"
+tags: [building, mobs, performance]
+---
+
+# Large scale
+
+**Measured on the official server (1.26, run by translation on a computer: compare rows, not phones). Drawing is counted, never timed. Nobody has seen any of it in the game.**
+
+**The rule: what costs is being there.** 200 animals on flat land, thread time each tick over an empty world, three runs:
+
+| | ms | |
+|---|---|---|
+| walking about | 7.1 | |
+| standing, or its wish to walk taken out | 6.9 to 7.0 | the same |
+| one leads and seven follow | 7.6 | the same |
+| a hunter with nobody to hunt, looking every 60 ticks or always | 7.5 to 7.8 | hardly more |
+| hunters with prey, half and half | 9.5 | a third more |
+| no weight and no collision | 4.6 | |
+| the same, smallest body, no breath nor name | 3.3 | half |
+
+So sleep, leaders and slow searches save nothing that shows there. A cow costs what our big ones do: about 40 millionths of a second each with 100, 28 with 400. Uneven ground, with longer paths, was not tried. **Have fewer animals, and draw the rest.**
+
+**Travelling herds** (`herds.js`, `/scriptevent qol:herds on`). A herd is a record: kind, heads, an oval road worked out from the day. Far away it costs nothing. Near: five heads real, the others `qol:far_herd`, seven to a thing. Going away they turn into numbers again and come back with their coat and wounds.
+- Somebody's animal (named, tamed, on a lead, ridden) leaves the herd and is never touched.
+- Each time a head is made real its number goes up, and it is saved **before** the animal is made. An old copy left in unloaded land has a lower number and goes when that land loads.
+- Switched off, animals that stand there stay.
+
+**A group as one thing** (`tools/light/herd.py`). Seven animals: 84 boxes and 15 bones, against 1,260 and 294 of seven plain bodies. Not for nearer than 36 blocks. *Taking boxes away ends at about half (180 of 330 for the Diprotodon): with 90 the body falls to pieces, though its outline is off by 8 % only. Look at the picture, not at the number.* Each stands at its own height by an entity property. `minecraft:transient`: never saved.
+
+**The land** (`ecosystem.js`, `walkers`). With herds on, one that crosses a region moves its numbers, plants follow a slow season, and luck is worked out from region and day: the same result whether somebody looks every day or once. 400 days, 256 regions, 20 seeds: it settles, dies nowhere. **Do not let animals leak evenly between regions:** it flattens the land.
+
+**The director** (`director.js`, `/scriptevent qol:director on`): a deck without repeats, a pause only where there is enough to see, a ceiling by the memory of the device. The ceilings are guesses.
+
+**An animal kept whole.** `structureManager.createFromWorld` with entities and `saveMode` World keeps name, health, property, tamed, size, tags, own data, effects; also after a restart (four kinds tried). Only the `id` changes. Three traps: placed while the first still lives, there are two; it takes every animal inside the box; anything that remembers an animal by its `id` loses it. Copying fields by script loses tamed, size and effects.
+
+**Saving.** One text holds 32,767 bytes, one more throws: some 850 records of the land as they are written now. 600 cost 1.4 ms to write; seven letters a region instead of 38 would hold 4,600. Scripts: a search within 64 blocks among 400 animals .07 ms, reading 400 places .55 ms.
+
+Related: [the world that remembers](ecosystem.md) · [measuring performance](performance.md) · [module map](module-map.md)
