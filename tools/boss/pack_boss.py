@@ -28,7 +28,7 @@ def entity(B, b, id_, acts, coats):
     else: c["minecraft:damage_sensor"] = {"triggers": [{"cause": "all", "deals_damage": "no"}]}
     return {"format_version": "1.26.0", "minecraft:entity": {"description": {"identifier": id_, "is_spawnable": False, "is_summonable": True, "properties": prop}, "components": c, "events": {"qol:beaten": {"set_property": {"qol:beaten": True}}}}}
 def client(B, id_, n, acts, coats, anims, lean=None):
-    return {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": id_, "materials": {"default": "entity_alphatest"}, "textures": {c: f"textures/entity/{B['name']}/{n}_{c}" for c in coats}, "geometry": {"default": f"geometry.qol_{n}"}, "animations": {**{f"a{i}": anims[a] for i, a in enumerate(acts)}, "acts": f"controller.animation.qol_{n}", **({"lean": f"animation.qol_{n}.lean"} if lean else {})},
+    return {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": id_, "materials": {"default": "entity_alphatest"}, "textures": {c: f"textures/entity/{B['name']}/{n}_{c}" for c in coats}, "geometry": {"default": f"geometry.qol_{n}"}, "animations": {**{f"a{i}": anims[a] for i, a in enumerate(acts)}, "acts": f"controller.animation.qol_{n}", **{f"lean_{a}": f"animation.qol_{n}.lean_{a}" for a in lean or ()}},
         "scripts": {"scale": str(B["scale"]), "animate": ["acts"], "should_update_bones_and_effects_offscreen": "1.0"}, "render_controllers": [f"controller.render.qol_{n}"]}}}
 def pack_boss(B):
     N = B["name"]; SRC = Path(B["src"]); HEALTH, NAME = B["health"], B["names"]; out = {}; lang = []; T = RP / f"textures/entity/{N}"; T.mkdir(parents=True, exist_ok=True); [p.unlink() for p in T.glob("*.png")]
@@ -37,15 +37,15 @@ def pack_boss(B):
         if fight: mv["back"] = {k: v for k, v in mv["walk"].items() if k in ("seconds", "loop", "blocks_a_second")}; an["animations"][f"animation.{n}.back"] = backwards(an["animations"][f"animation.{n}.walk"])
         acts = acts_of(b, mv); g = geo["minecraft:geometry"][0]["description"]; g["identifier"] = f"geometry.qol_{n}"
         coats = sorted((p.stem.rsplit("_", 1)[1] for p in d.glob("*.png")), key=lambda c: (c != "a", len(c), c)); [shutil.copyfile(d / f"qol_{N}_{src}_{c}.png", T / f"{n}_{c}.png") for c in coats]
-        lean = fight and mv.get("run", {}).get("lean"); anims = {a: f"animation.qol_{n}.{a}" for a in acts}; clips = {anims[a]: an["animations"][f"animation.{n}.{a}"] for a in acts}
+        lean = [a for a in ("walk", "run") if fight and mv.get(a, {}).get("lean")]; anims = {a: f"animation.qol_{n}.{a}" for a in acts}; clips = {anims[a]: an["animations"][f"animation.{n}.{a}"] for a in acts}
         for a in acts: clips[anims[a]]["loop"] = True if mv[a].get("loop") else "hold_on_last_frame"
         for a in GAIT:
             if fight and a in acts: clips[anims[a]]["anim_time_update"] = "query.anim_time + query.delta_time * query.property('qol:pace') / 10"
-        if lean: clips[f"animation.qol_{n}.lean"] = {**an["animations"][f"animation.{n}.lean"], "anim_time_update": clips[anims["run"]]["anim_time_update"]}
+        for a in lean: clips[f"animation.qol_{n}.lean_{a}"] = {**an["animations"][f"animation.{n}.lean_{a}"], "anim_time_update": clips[anims[a]]["anim_time_update"]}
         save(RP / f"models/entity/{n}.geo.json", geo); save(RP / f"animations/{n}.animation.json", {"format_version": "1.8.0", "animations": clips})
         go = lambda i: [{f"s{j}": f"query.property('qol:act') == {j}"} for j in range(len(acts)) if j != i]
         # a blow that has begun must be there at once; only the way back to standing melts longer
-        states = {f"s{i}": {"animations": [f"a{i}"] + ([{"lean": "query.property('qol:lean') / 10"}] if lean and acts[i] == "run" else []), "transitions": go(i), "blend_transition": MELT.get(acts[i], .15), "blend_via_shortest_path": True} for i in range(len(acts))}
+        states = {f"s{i}": {"animations": [f"a{i}"] + ([{f"lean_{acts[i]}": "query.property('qol:lean') / 10"}] if acts[i] in lean else []), "transitions": go(i), "blend_transition": MELT.get(acts[i], .15), "blend_via_shortest_path": True} for i in range(len(acts))}
         save(RP / f"animation_controllers/{n}.animation_controllers.json", {"format_version": "1.10.0", "animation_controllers": {f"controller.animation.qol_{n}": {"initial_state": "s0", "states": states}}})
         save(RP / f"render_controllers/{n}.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {f"controller.render.qol_{n}": {"arrays": {"textures": {"Array.coats": [f"Texture.{c}" for c in coats]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Array.coats[query.property('qol:coat')]"]}}})
         save(RP / f"entity/{n}.entity.json", client(B, id_, n, acts, coats, anims, lean)); save(BP / f"entities/{n}.json", entity(B, b, id_, acts, coats)); lang.append(f"entity.{id_}.name={NAME[b]}")

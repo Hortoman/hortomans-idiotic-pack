@@ -64,6 +64,13 @@
 - **Changes:** the crouch before the burst jolts with every crack; the bones of 2 and 3 are dragged into the shadow instead of lying about for three seconds.
 - 67 of 67 test files, 10 of 10 seeded fights clean, openings 41 to 44 %.
 
+## Sixth round (2026-12-30, 16:48 "Iterate again"), HELD
+
+- **Body 4, four attacks redrawn** because his film showed what they lacked: *whirl* (he hangs against the flying sword on wide legs, was a post), *sweep* (winds up over the back leg, is dragged down over the front one; comes twice as often), *slash* (a real step into it), *pounce* (lands on hand and blade, tugs twice until it comes free).
+- **Walks:** gentle bends with a lean in bodies 1, 2 and 4; for more he stops, turns and walks on. Out of a run he brakes before he whips round. Sliding while turning on the spot 0.2, walking bends 0.7 to 1.8 (were 2 to 3.4), running bends 1.3 to 1.8.
+- 67 of 67 test files, 12 of 12 seeded fights clean.
+- Not redrawn, still good: turn cut, three-cut combo, cleave.
+
 ## State (2026-12-30, second round done): the whole fight is built and HELD
 
 **Where:** the branch `hold/humbaba-fight` holds the pack with the fight in it (up to date with 2.83.0). Tools, moves and notes are on main. **No new version before his word.** To release: merge that branch into main, then the release steps.

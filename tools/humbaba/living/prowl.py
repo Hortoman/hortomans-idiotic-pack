@@ -32,10 +32,10 @@ def lope(M, n=32):
         dict(swing=[(0, (62, -52, .56)), (.18, (54, -60, .60)), (.5, (70, -46, .52)), (.8, (58, -54, .56))], palm=[(0, (-.2, -.4, 1))], flex=[(0, 40)], fingers=[(0, "limp"), (.3, "claw"), (.55, "limp")]))
 def creep(M, n=60):
     T = n / FPS; sp = 24.0; d = .70; z = lambda x, y, m: (x, y, m - sp * d * T / 2); on = lambda a: (a * T, (a + d) * T)
-    g = Glide(sp, T, footL=[(*on(0), z(9, 1.9, 0), FT["creep"])], handL=[(*on(.23), z(15, 0, -32), 9)], footR=[(*on(.5), z(-11, 1.9, 1), FT["creep"])], handR=[(*on(.73), z(-17, 0, -33), 10)]); f = lambda a: a * n
+    g = Glide(sp, T, footL=[(*on(0), z(9, 1.9, 0), FT["creep"])], handL=[(*on(.23), z(15, 0, -32), 9)], footR=[(*on(.5), z(-11, 1.9, 1), FT["creep"])], handR=[(*on(.73), z(-17, 0, -33), 10)]); g = CV.bent(g); f = lambda a: a * n
     A = Act(M, n, True, soft=3.0, body=[(f(a), (v[0], v[1] + UP["creep"], *v[2:])) for a, v in ((0, (-2.5, 1.2, 4, -33, 6, -3)), (.23, (-3, .4, 5, -35, 0, -4)), (.5, (2.5, 1.2, 4, -33, -6, 3)), (.73, (3, .4, 5, -35, 0, 4)))], chest=[(f(a), v) for a, v in ((0, (-2, 8, 4)), (.23, (-6, 9, 6)), (.5, (-2, -8, -4)), (.73, (-6, -9, -6)))], head=[(0, (2, 0, -6)), (f(.40), (4, 0, -7)), (f(.62), (4, 3, 12)), (f(.80), (2, 0, -6))], jaw=[(0, 6), (f(.3), 14), (f(.62), 4), (f(.8), 10)], twitch=[(f(.58), .8)], breath=.4, look=(0, 14, -120), clavmax=34,
         R=dict(fingers=[(0, "knuckles"), (f(.6), "claw"), (f(.74), "knuckles")], hold=[(-5, 999, 1, 0, paws(M, g)("R"))]), L=dict(fingers=[(0, "claw"), (f(.24), "knuckles")], hold=[(-5, 999, 1, 0, paws(M, g)("L"))]))
-    A.feet = legs(M, g, peel=PEEL["creep"][0], lift=PEEL["creep"][1]); A.k["carried"] = carried(g, n); return done(M, A.run(), "creep", loop=True, speed=sp)
+    CV.bank(A); A.feet = legs(M, g, peel=PEEL["creep"][0], lift=PEEL["creep"][1]); A.k["carried"] = carried(g, n); return done(M, A.run(), "creep", loop=True, speed=sp)
 RUN = {1: dict(lope=lope), 2: dict(creep=creep), 4: dict(prowl=prowl)}
 if __name__ == "__main__":
     import engine

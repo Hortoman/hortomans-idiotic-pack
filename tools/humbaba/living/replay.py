@@ -29,7 +29,7 @@ def body(b, m, t, coat, R, T, lean=0):
     if m == "back": m, t = "walk", 1e4 * an[f"animation.{nn}.walk"]["animation_length"] * 20 - t          # the packer turns the walk round for it
     A = an[f"animation.{nn}.{m}"]; mv = info.get(m, {}); ch = mv.get("coats"); c = [z["coat"] for z in ch if z["frame"] <= t][-1] if ch else ("a" if "a" in coats else "s1")
     if c not in qs: qs[c] = quads(bones, coats[c])
-    L = A["animation_length"]; s = (t / 20) % L if mv.get("loop") else min(t / 20, L); w = {k: (F @ r, F @ p) for k, (r, p) in pose(bones, A, s, (an[f"animation.{nn}.lean"], lean) if lean else None).items()}
+    L = A["animation_length"]; s = (t / 20) % L if mv.get("loop") else min(t / 20, L); w = {k: (F @ r, F @ p) for k, (r, p) in pose(bones, A, s, (an[f"animation.{nn}.lean_{m}"], lean) if lean else None).items()}
     q = [a for a in qs[c] if (w[a.bone][0] @ (a.o + (a.eu + a.ev) / 2) + w[a.bone][1])[1] > -.6 and abs(np.linalg.det(w[a.bone][0])) > 1e-6]
     for a in q: a.two = True
     return q, {k: (R @ r, R @ p + T) for k, (r, p) in w.items()}
