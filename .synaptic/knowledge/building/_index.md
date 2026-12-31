@@ -29,6 +29,8 @@ tags: [building]
 - [mob-grime.md](mob-grime.md): dirt, blood and gore that do not look clean: how Half-Life got it, the recipe, the traps
 - [boss checks](boss-checks.md): what of all this may serve an imagined boss, to pick from
 - **[The board of the boss chats](boss-board.md): who has which boss, what is already made, where a discovery goes.** An addition to the notes here, never in place of them
+- **[The boss test arena](arena.md): any boss against any boss or a team, with the odds, and his armour rule for all bosses.** Code on the branch `nyarlathotep-iterating`
+- **[Flesh and slime](flesh-and-slime.md):** how to paint skin, mummy, worm, gut and dirt
 - **[Boss pipeline](boss-pipeline.md): from first idea to release, station by station, with the shared kit, lab, report card and starter, and what it trades with the mob recipe. Start here for any boss**
 - [Combat system](boss-fights.md): FromSoftware's principles and the switch for each in our kit: windows, choice, strings, breath, places, phases. For any boss, and for a mob with several attacks
 - [inverse kinematics and cut faces](../../../tools/ik/README.md): limbs that find their target, hands that close on things, walks whose feet do not slide, round bodies, and the files for the game
