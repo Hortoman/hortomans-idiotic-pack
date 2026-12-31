@@ -29,7 +29,7 @@
 
 - [ ] T3.1 **The move to the new script system (2.28.0), first of all.** *Menu and settings work.* Has anything that used to work died? Knockback of tree lurker and shotgun, saucer sounds
 - [x] T3.2 **Riding (solifuge, scorpion).** Reins appear? Attack button attacks, use button lunges or stings, and it really moves? Turns fast without jitter? Crouch + tap waits, again follows? Several colours? · works, 2026-12-30
-- [ ] T3.3 **Scorpion.** Grabs a pig, crushes a golem? Tamed at night with a soul lantern in hand and 3 spider eyes? Does the tail cover the view? *The sting fails: task T1*
+- [ ] T3.3 **Scorpion.** Grabs a pig, crushes a golem? Tamed at night with a soul lantern in hand and 3 spider eyes? Does the tail cover the view? *The sting failed on 2026-12-26 and was mended in 2.29.0: T3.20*
 - [x] T3.4 **Lizards** · works, 2026-12-27
 - [-] T3.5 **Ants** · broken, 2026-12-27: replaced by T3.26
 - [ ] T3.6 **Pelican and waiting birds.** *Sack and waiting birds work, 2026-12-30.* Left: does everything drop when it dies?

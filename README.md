@@ -1,7 +1,7 @@
 # Hortomans Idiotic Pack
 
 ## [DOWNLOAD the latest pack (.mcaddon)](https://github.com/Hortoman/hortomans-idiotic-pack/releases/latest/download/Hortomans_Idiotic_Pack.mcaddon)
-Version 2.103.0 (needs Minecraft 26.0 or newer). Open the downloaded file with Minecraft Bedrock to install; turn on both packs for your world. Mars, the zoo and the kangaroo pouch need Minecraft 26.50 or newer. Testers welcome: part of it has never been tried in game, and the Tower of Babel has just been rebuilt; the scorpion sting is known to be broken; the ants have just been patched and are unfinished.
+Version 2.103.0 (needs Minecraft 26.0 or newer). Open the downloaded file with Minecraft Bedrock to install; turn on both packs for your world. Mars, the zoo and the kangaroo pouch need Minecraft 26.50 or newer. Testers welcome: part of it has never been tried in game, and the Tower of Babel has just been rebuilt; the scorpion sting was mended in 2.29.0 and nobody has confirmed it; the ants have just been patched and are unfinished.
 
 A Minecraft Bedrock add-on (behavior pack `QoL_BP` + resource pack `QoL_RP`), script API `@minecraft/server` 2.5.0, minimum engine 1.26.0. Current version **2.103.0**.
 
@@ -13,5 +13,12 @@ Mob Forge, the box-based mob builder that feeds this pack, lives in its own repo
 - The tower's structure files (`QoL_BP/structures/`, about 325 MB) are NOT in git. Generate them with `cd QoL_BP && python3 babel_gen.py` (needs Python 3 and numpy), then `python3 tools/release.py`. GitHub does both by itself for every new version: [releases](https://github.com/Hortoman/hortomans-idiotic-pack/releases). `download/` keeps 2.52.0, the last one made by hand.
 - Checks: `python3 handoff_check.py` must say ALL GOOD; mock tests: `sh tests/run_tests.sh <name>_test.mjs`.
 - Read `CLAUDE.md` and then `.synaptic/BRAIN.md` first: tasks, ideas, release steps, module map and everything known about the pack live there.
+
+## You want to help
+
+- **Play and tell.** Most of the pack has never been tried in the game. Say which version, where, what you did, what came and what should have come; one picture says more than a page. What waits for a test: [game tests](.synaptic/playgrounds/T3-game-tests/tasks.md).
+- **Read first:** [FEATURES](FEATURES.md) for what is inside, [the brain](.synaptic/BRAIN.md) for how it is made: its table "What you want to do" leads from a job to one note. The rules in `CLAUDE.md` are written for the Claude that works here for the owner; "he" in the notes is the owner.
+- **Run, before and after a change:** `python3 QoL_BP/handoff_check.py` (without the generated structures it names three missing pieces, and nothing else), then the mock tests of what you touched ([how](.synaptic/knowledge/building/testing.md)). They say that the logic holds, never that it works in the game.
+- **Do not touch:** the UUIDs; files that a script writes, change the script ([which](.synaptic/knowledge/building/release-steps.md#what-to-run-after-what)); the version and `CHANGELOG.md`, which go up with a release. What goes into the pack is the owner's decision: ask before building something new.
 
 Other documents: `DEVELOPMENT_TRIVIA.md`, `CHANGELOG.md`, `SCHIZO_REQUESTS.md`, `CLAUDE.md` (rules for Claude instances).
