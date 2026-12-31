@@ -54,8 +54,11 @@ def main():
     for r, d in rows.items(): print(f"{r:<22}", "  ".join(f"{n.split('/')[-1].replace('avg_', '')} {statistics.median(d[n]) / (1 if 'fps' in n else 1000):.2f}" for n in names if n in d))
 
 # ---- what a picture of the board says
+# BIG SHEET and FIGURES went out after 2.91.102 for HEAVY CLIPS and BUSHES; pictures of that build are still read
 CHANGES = ("MORE FACES", "MORE BOXES", "MORE BONES", "BONES STILL", "HOLES", "SOLID SKIN", "BIG SHEET")      # rows of the plain body, in the order they run: 40 plain, 40 changed, 80 changed, 80 plain
 CROWDS = {"BARE THINGS": 80, "GROUPS": 35, "FIGURES": 35}                                                    # old, new, new, old, the same number each time
+HALLS = ("MAP ON", "BUSHES")                                                                                 # a cost of the whole hall, not of each thing in it
+JOLT = 80                                                                                                    # ms: a frame this long comes by itself now and then, a phone of 2.71.0 had one in seven counts; only longer ones speak of the arrival
 SURE, WORTH, NEAR, RESTLESS = 3, .1, 1.06, .05                                                                             # times the noise; part of the cost that is worth a decision; how close to the ceiling is still the ceiling; more noise than this, and nothing is said about what comes first
 def counted(name):
     for p in (Path(__file__).resolve().parents[1] / "QoL_RP/models/entity").glob("*.geo.json"):
@@ -98,9 +101,9 @@ def reading(b):
         if r in CHANGES: rows[r] = judge(v, (40, 80), plain)
         elif r == "BARE THINGS": rows[r] = judge(v, (80, 80), plain)
         elif r in CROWDS: rows[r] = judge(v, (35, 35), max(plain / 10, ((v[0] + v[3]) / 2 - base - 40 * plain) / 35) if v[0] and v[3] else 0)      # they stand beside 40 plain bodies
-        elif r == "FAR BODY": rows[r] = judge(v, (40, 80), max(1e-6, v[3] - v[0]) / 40 if v[0] and v[3] else 0)
-        elif r == "MAP ON": rows[r] = judge(v, (1, 1), 10)                                                           # of a hall: a millisecond a frame is worth a look
-        elif r == "ARRIVAL": rows[r] = dict(ms=None, part=None, why="") | (dict(say="cannot tell", why="not measured") if None in v else dict(say="at once is worse", why=f"{min(v[0], v[3]):.0f} ms against {max(v[1], v[2]):.0f}") if min(v[0], v[3]) > 2 * max(v[1], v[2]) else dict(say="nothing that shows"))      # single frames: only a wide gap counts
+        elif r in ("FAR BODY", "HEAVY CLIPS"): rows[r] = judge(v, (40, 80), max(1e-6, v[3] - v[0]) / 40 if v[0] and v[3] else 0)
+        elif r in HALLS: rows[r] = judge(v, (1, 1), 10)                                                           # of a hall: a millisecond a frame is worth a look
+        elif r == "ARRIVAL": rows[r] = dict(ms=None, part=None, why="") | (dict(say="cannot tell", why="not measured") if None in v else dict(say="at once is worse", why=f"{min(v[0], v[3]):.0f} ms against {max(v[1], v[2]):.0f}") if min(v[0], v[3]) > max(JOLT, 2 * max(v[1], v[2])) else dict(say="nothing that shows"))      # single frames: only a wide gap counts
     # one whole animal, put together from the parts: does it come out as measured?
     first = None; shares = {}; king = b.get("MAP ON"); whole = (king[3] - king[0]) / 20 if king and pushed(king[0]) and pushed(king[3]) else None
     val = lambda r: rows[r]["ms"] if r in rows and rows[r]["say"] in ("more", "less") else 0
@@ -116,7 +119,7 @@ def reading(b):
         if full and noise < RESTLESS and s[0] > 1.3 * max(s[1], might) and s[0] > .3 * full: first = best
     t = [f"ceiling {top:.1f} ms, noise {noise * 100:.1f} %, a plain body " + (f"{plain:.3f} ms" if plain else "costs nothing that shows: this phone was not pushed, no verdict")]
     for r, d in rows.items():
-        size = "" if d["ms"] is None or d["why"] not in ("", "at least") else (f"{d['part'] * 100:+.0f} %  " if r != "MAP ON" else "") + f"({d['ms']:+.3f} ms{'' if r == 'MAP ON' else ' each'}, give or take {2 * d['err']:.3f})"
+        size = "" if d["ms"] is None or d["why"] not in ("", "at least") else (f"{d['part'] * 100:+.0f} %  " if r not in HALLS else "") + f"({d['ms']:+.3f} ms{'' if r in HALLS else ' each'}, give or take {2 * d['err']:.3f})"
         t.append(f"{r:<12} {d['say']:<18} {d['why']} {size}".rstrip())
     if shares and sum(shares.values()): t.append("a Baryonyx, put together: " + ", ".join(f"{k} {x / sum(shares.values()) * 100:.0f} %" for k, x in sorted(shares.items(), key=lambda q: -q[1]) if x) + f"; {sum(shares.values()):.2f} ms" + (f", measured {whole:.2f}" if whole else "")); t.append(f"comes first: {first or ('no answer, too restless: once more' if noise >= RESTLESS else 'no single one')}")
     return dict(rows=rows, first=first, shares=shares, noise=noise, plain=plain, text="\n".join(t))

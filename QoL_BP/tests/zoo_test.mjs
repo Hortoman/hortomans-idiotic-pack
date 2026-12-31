@@ -14,7 +14,7 @@ const miss = (want, have) => want.filter((x) => !have.includes(x));
 ok(!miss(spawnable, ZOO.mobs.map((m) => m.id)).length, "every animal is listed (else run make_zoo.py) " + miss(spawnable, ZOO.mobs.map((m) => m.id)));
 const items = read("items").map((i) => i["minecraft:item"].description.identifier).filter((i) => i !== "qol:chainsword_out");
 ok(!miss(items, ZOO.items).length, "every item is listed " + miss(items, ZOO.items));
-const blocks = read("blocks").map((i) => i["minecraft:block"].description.identifier).filter((i) => !/pouch_(wall|exit)/.test(i));
+const blocks = read("blocks").map((i) => i["minecraft:block"].description.identifier).filter((i) => !/pouch_(wall|exit)|lab_bush/.test(i));
 ok(!miss(blocks, ZOO.blocks).length, "every block is listed " + miss(blocks, ZOO.blocks));
 const mountFood = Object.values(MOUNTS).flatMap((m) => [...m.food]);
 ok(!miss(mountFood, ZOO.foods).length, "every taming food of a mount is in the chests " + miss(mountFood, ZOO.foods));

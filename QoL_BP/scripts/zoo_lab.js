@@ -16,40 +16,41 @@ import { getCfg } from "./config.js";
 import { rulerStart, rulerStop, timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
 
-export const POST = "qol:lab_post", BOARD = "qol:lab_board";
+export const POST = "qol:lab_post", BOARD = "qol:lab_board", BUSH = "qol:lab_bush", SAMPLE = "qol:tint_sample";
 const TAG = "qolzoo_lab", LAST = "qol:lab_last";               // a rebuild of the zoo clears whatever carries the tag; the board comes back by itself
 // ticks: for the place to load before the first row; after things only changed their looks; after some came or went; after the first of a kind, when the device reads its model and paint; measured; between the end of a count and the next change
 export const ARRIVE = 200, SETTLE = 40, CAME = 60, FIRST = 100, MEASURE = 110, HOLD = 5, MOST = 40;   // MOST: animals by hand
 const PHOTO = { x: LAB.stand.x, y: LAB.stand.y, z: 93.9 }, LOW = 4.4;   // where he stands for the picture, and how far the board comes down for it: right before his eyes. From the spot of the test one dot of a letter is one dot of a picture sent by chat
 const COOLING = 60, WAITING = 12000, STALL = 1500;            // STALL: ms without a tick, somebody was called or the screen went off
 // The painted names of the board, in the order of LABELS in make_zoo_lab.py.
-export const LABELS = ["NOW FPS", "MORE FACES", "MORE BOXES", "MORE BONES", "BONES STILL", "HOLES", "SOLID SKIN", "BIG SHEET", "0 10 20 40", "FAR BODY", "BARE THINGS", "GROUPS", "FIGURES", "MAP ON", "ARRIVAL",
+export const LABELS = ["NOW FPS", "MORE FACES", "MORE BOXES", "MORE BONES", "BONES STILL", "HOLES", "SOLID SKIN", "HEAVY CLIPS", "0 10 20 40", "FAR BODY", "BARE THINGS", "GROUPS", "BUSHES", "MAP ON", "ARRIVAL",
   "YOUR ANIMAL", "MS A FRAME", "THIS MANY"];
 // The builds of the made-up body, in the order of BUILDS in make_cost_bodies.py.
-export const BUILDS = ["base", "faces", "boxes", "bones", "still", "holes", "culled", "sheet", "bare", "full", "far"];
+export const BUILDS = ["base", "faces", "boxes", "bones", "still", "holes", "culled", "thin", "heavy", "bare", "full", "far"];
 export const COLUMNS = 4, ANIMALS = [5, 10, 20, 40];
-const DIPROTODON = "qol:look_diprotodon_adult", STILL = "qol:still_look_diprotodon_adult", BARYONYX = "qol:look_baryonyx_concept", GROUP = "qol:far_herd", COST = "qol:cost_body";   // GROUP: seven Diprotodon drawn as one thing, made for herds.js
+const DIPROTODON = "qol:look_diprotodon_adult", BARYONYX = "qol:look_baryonyx_concept", GROUP = "qol:far_herd", COST = "qol:cost_body";   // GROUP: seven Diprotodon drawn as one thing, made for herds.js
 // Where five groups fit in the pen, all 35 heads at least two blocks apart: x and z from its corner.
 const HERD_AT = [[10.6, 8.2], [11.4, 6.2], [12.9, 8.2], [13.5, 6.2], [9.3, 6.2]];
 const some = (id, n) => [{ id, n }], bodies = (build, n) => ({ id: COST, build: BUILDS.indexOf(build), n }), beside = (id, n) => [bodies("base", PLAIN), ...some(id, n)];
-const PLAIN = 40, BARE = 80;                                   // PLAIN: bodies that stand beside the light things, or the device would not feel those at all: it stops at 60 frames
-/** The rows of a test, in the order they run: "auto" is everything, "one" more and more of one animal. A column says what stands in the hall; map: with the map; every: they come during the count, so many ticks apart, and the longest frame is shown. */
+const PLAIN = 40, BARE = 80, LEAFY = 200;                                   // PLAIN: bodies that stand beside the light things, or the device would not feel those at all: it stops at 60 frames. LEAFY: bushes, one a block
+/** The rows of a test, in the order they run: "auto" is everything, "one" more and more of one animal. A column says what stands in the hall; map: with the map; bush: so many blocks of bush on the floor; every: they come during the count, so many ticks apart, and the longest frame is shown. */
 export function stepsOf(kind, id) {
   const row = (label, cols, more) => ({ label, cols: cols.map((of) => ({ of, ...more })) }), twice = (label, a, b) => row(label, [a, b, b, a]);
   const change = (label, a, b) => row(label, [[a, 40], [b, 40], [b, 80], [a, 80]].map((c) => [bodies(...c)]));
   if (kind === "one") return [row("YOUR ANIMAL", ANIMALS.map((n) => some(id, n)))];
   const map = row("MAP ON", [20, 20, 40, 40].map((n) => some(BARYONYX, n))), come = row("ARRIVAL", Array(4).fill(some(BARYONYX, 10)));
-  [1, 2].forEach((k) => { map.cols[k].map = true; }); come.cols.forEach((c, k) => { c.every = k % 3 ? 20 : 0; });
+  const leaves = row("BUSHES", Array(4).fill([bodies("base", PLAIN)]));
+  [1, 2].forEach((k) => { map.cols[k].map = true; leaves.cols[k].bush = LEAFY; }); come.cols.forEach((c, k) => { c.every = k % 3 ? 20 : 0; });
   return [row("0 10 20 40", [0, 10, 20, 40].map((n) => [bodies("base", n)])), change("MORE FACES", "base", "faces"), change("MORE BOXES", "base", "boxes"), change("MORE BONES", "base", "bones"), change("BONES STILL", "base", "still"),
-    change("HOLES", "base", "holes"), change("SOLID SKIN", "base", "culled"), change("BIG SHEET", "base", "sheet"), twice("BARE THINGS", [bodies("base", PLAIN)], [bodies("base", PLAIN), bodies("bare", BARE)]), change("FAR BODY", "full", "far"),
-    twice("GROUPS", beside(DIPROTODON, 35), beside(GROUP, 5)), twice("FIGURES", beside(DIPROTODON, 35), beside(STILL, 35)), map, come];
+    change("HOLES", "base", "holes"), change("SOLID SKIN", "base", "culled"), change("HEAVY CLIPS", "thin", "heavy"), twice("BARE THINGS", [bodies("base", PLAIN)], [bodies("base", PLAIN), bodies("bare", BARE)]), change("FAR BODY", "full", "far"),
+    twice("GROUPS", beside(DIPROTODON, 35), beside(GROUP, 5)), leaves, map, come];
 }
 const COMING = 240;                                            // ticks a column of the arrivals is counted
 /** The columns one after another, each with the ticks it waits for the device to be done with the change, and the ticks it is counted. */
 export function planOf(steps) {
   const met = new Set(); let last = "";
   return steps.flatMap((s, i) => s.cols.map((c, k) => {
-    const kinds = c.of.filter((g) => g.n).map((g) => `${g.id} ${g.build}`), fresh = kinds.some((x) => !met.has(x)), now = c.of.map((g) => `${g.id} ${g.n}`).join();
+    const kinds = c.of.filter((g) => g.n).map((g) => `${g.id} ${g.build}`).concat(c.bush ? BUSH : []), fresh = kinds.some((x) => !met.has(x)), now = c.of.map((g) => `${g.id} ${g.n}`).join() + (c.bush ?? "");
     kinds.forEach((x) => met.add(x));
     const wait = !i && !k ? ARRIVE : fresh ? FIRST : c.every === undefined && now === last ? SETTLE : CAME; last = now;
     return { ...c, i, k, label: s.label, wait, count: c.every === undefined ? MEASURE : COMING };
@@ -82,7 +83,17 @@ function setRow(n, row, go) { wanted[n] = { ...wanted[n], row, go }; paint(n); }
 const STAY = 9, LIVE = 10, LONGEST = 4;                        // qol:go: 0 dark, 1 to 4 counting that column, 5 to 8 its longest frame, then these two
 let low = false;
 const place = (n) => { const at = slot(n); return wanted[n].off ? { ...at, y: FLOOR - 3 } : low ? { ...at, y: at.y - LOW } : at; };
+// Five ways to colour one sheet in zones, each beside the colour it should give (make_tint_samples.py). They come over the board for the picture only: no row pays for them.
+export const SAMPLES = 5;
+export const sampleAt = (n) => ({ x: LAB.stand.x + 2.5 * (2 - n), y: FLOOR + 4.72, z: LAB.board - 0.1 });
+let samples = [];
+function showSamples(on) {
+  for (const e of samples) try { e.remove(); } catch {}
+  samples = [];
+  if (on) for (let n = 0; n < SAMPLES; n++) try { const e = hall().spawnEntity(SAMPLE, sampleAt(n)); samples.push(e); e.addTag(TAG); e.setRotation({ x: 0, y: 180 }); e.setProperty("qol:way", n); } catch (err) { warnOnce("lab-sample", err); }
+}
 function rehang(down) {
+  if (low !== down) showSamples(down);
   low = down;
   board?.forEach((e, n) => { try { e.teleport(place(n), { rotation: { x: 0, y: 180 } }); } catch (err) { warnOnce("lab-row-place", err); } });
 }
@@ -92,7 +103,8 @@ function paint(n) {
 }
 function hang(dim) {
   if (board?.every((e) => e.isValid)) return;
-  for (const e of dim.getEntities({ type: BOARD })) e.remove();
+  for (const type of [BOARD, SAMPLE]) for (const e of dim.getEntities({ type })) e.remove();
+  low = false; samples = [];
   board = Array.from({ length: SLOTS }, (_, n) => {
     const e = dim.spawnEntity(BOARD, place(n));
     e.addTag(TAG); e.setRotation({ x: 0, y: 180 });
@@ -126,8 +138,20 @@ export function places(id) {
   return out;
 }
 const many = (ids, n) => Array.from({ length: n }, (_, i) => ids[i % ids.length]);
-const herd = (dim) => dim.getEntities({ tags: [TAG] }).filter((e) => e.typeId !== BOARD);
-function empty(dim) { try { for (const e of herd(dim)) e.remove(); } catch (e) { warnOnce("lab-clear", e); } }
+const herd = (dim) => dim.getEntities({ tags: [TAG] }).filter((e) => e.typeId !== BOARD && e.typeId !== SAMPLE);
+/** 200 blocks of the pen's floor, in one mixed order; nobody stands in the way of a bush, one walks through it. */
+export function beds() {
+  const p = LAB.pen, wide = p.x1 - p.x0 - 1, deep = p.z1 - p.z0 - 1, all = wide * deep;
+  return Array.from({ length: LEAFY }, (_, i) => { const k = (i * 101 + 17) % all; return { x: p.x0 + 1 + (k % wide), y: FLOOR + 1, z: p.z0 + 1 + Math.floor(k / wide) }; });
+}
+let planted = true;                                            // until looked at: a game that closed during the test leaves them there
+function plant(dim, on) {
+  if (!on && !planted) return;
+  let seen = true;                                             // he may have left and the hall be asleep: then they go when somebody is back
+  for (const at of beds()) { let b; try { b = dim.getBlock(at); } catch {} if (!b) seen = false; else if (on ? b.isAir : b.typeId === BUSH) b.setType(on ? BUSH : "minecraft:air"); }
+  planted = !!on || !seen;
+}
+function empty(dim) { try { for (const e of herd(dim)) e.remove(); plant(dim, 0); } catch (e) { warnOnce("lab-clear", e); } }
 function put(dim, id, at, n) {
   try {
     const e = dim.spawnEntity(id, at);
@@ -209,7 +233,7 @@ function step() {
     if (terrainBusy()) { r.at = system.currentTick - Math.min(t, HOLD); return; }
     if (!r.set && t >= HOLD) {                                  // the count of the column before is over on every device by now
       r.set = true; mapFor(r, c.map);
-      r.came = crowd(hall(), r, c.every === undefined ? c.of : []);
+      r.came = crowd(hall(), r, c.every === undefined ? c.of : []); plant(hall(), c.bush);
     }
     if (t < HOLD + c.wait) return;
     r.at = system.currentTick; r.measuring = true; r.pose = pose(r.player); r.last = Date.now();
@@ -370,6 +394,7 @@ function tend() {
   if (!ready()) { board = null; return; }
   const dim = hall();
   if (!open(dim)) return;
+  if (!run) plant(dim, 0);
   if (!board) { if (!run && !byHand) empty(dim); hang(dim); if (!run) list(stepsOf("auto")); }
   else if (board.some((e) => !e.isValid)) hang(dim);
   for (let n = 0; n < SLOTS; n++) paint(n);

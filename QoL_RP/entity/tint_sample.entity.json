@@ -1,0 +1,47 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "qol:tint_sample",
+   "materials": {
+    "default": "entity_alphatest",
+    "mask": "entity_alphatest_change_color",
+    "two": "entity_alphatest_multicolor_tint"
+   },
+   "textures": {
+    "w0": "textures/entity/qol_tint_1",
+    "w1": "textures/entity/qol_tint_2",
+    "w2": "textures/entity/qol_tint_3",
+    "w3": "textures/entity/qol_tint_4",
+    "w4": "textures/entity/qol_tint_5"
+   },
+   "geometry": {
+    "default": "geometry.qol_tint_sample"
+   },
+   "render_controllers": [
+    "controller.render.qol_tint_plain",
+    {
+     "controller.render.qol_tint_upper": "q.property('qol:way') == 0"
+    },
+    {
+     "controller.render.qol_tint_lower": "q.property('qol:way') == 0"
+    },
+    {
+     "controller.render.qol_tint_mask": "q.property('qol:way') == 1"
+    },
+    {
+     "controller.render.qol_tint_dye": "q.property('qol:way') == 2"
+    },
+    {
+     "controller.render.qol_tint_dyes": "q.property('qol:way') == 3"
+    },
+    {
+     "controller.render.qol_tint_over": "q.property('qol:way') == 4"
+    },
+    {
+     "controller.render.qol_tint_under": "q.property('qol:way') == 4"
+    }
+   ]
+  }
+ }
+}

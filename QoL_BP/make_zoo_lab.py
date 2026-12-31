@@ -3,7 +3,7 @@
 Scripts cannot read the frame rate, but the client works out an entity's variables on every frame it draws: the row adds up query.delta_time while the script
 names a column (qol:go 1 to 4: average, 5 to 8: longest frame), keeps the answers after (9) or shows the rate live (10); 0 clears the row. So each player reads the figures of their own device.
 The figures are milliseconds a frame, in tenths: whole frames a second hide a third of a body, and two costs only add up in time. Run from QoL_BP."""
-import json, os
+import json, os, random
 from PIL import Image, ImageDraw
 import make_t34 as posts
 H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")
@@ -12,7 +12,7 @@ def wj(p, d):
     with open(p, "w") as f: json.dump(d, f, indent=1)
 
 # qol:row picks the painted name; scripts/zoo_lab.js uses the same order (LABELS there, checked by tests/lab_test.mjs)
-LABELS = ["NOW FPS", "MORE FACES", "MORE BOXES", "MORE BONES", "BONES STILL", "HOLES", "SOLID SKIN", "BIG SHEET", "0 10 20 40", "FAR BODY", "BARE THINGS", "GROUPS", "FIGURES", "MAP ON", "ARRIVAL",
+LABELS = ["NOW FPS", "MORE FACES", "MORE BOXES", "MORE BONES", "BONES STILL", "HOLES", "SOLID SKIN", "HEAVY CLIPS", "0 10 20 40", "FAR BODY", "BARE THINGS", "GROUPS", "BUSHES", "MAP ON", "ARRIVAL",
           "YOUR ANIMAL", "MS A FRAME", "THIS MANY"]
 HEADS = {"MS A FRAME": ["OLD", "NEW", "NEW", "OLD"], "THIS MANY": ["5", "10", "20", "40"]}      # what stands over the four columns
 TEXEL, TW, TH = .66, 160, 32                                # of a painted name, in 1/16 block; the texture
@@ -111,9 +111,23 @@ def gauge():
     c += [cube(x, y, -2.5, 1.4, 1.4, 0.2, k) for x, y, k in ((-4.6, 7, "green"), (-3.8, 9.6, "green"), (-1.6, 11.2, "gold"), (0.8, 11.2, "gold"), (2.6, 9.6, "red"), (3.4, 7, "red"))]
     return c + [cube(0, 7, -2.7, 1, 1, 0.2, "dark"), cube(0.7, 7.8, -2.7, 1, 1, 0.2, "red"), cube(1.5, 8.6, -2.7, 1, 1, 0.2, "red"), cube(-0.7, 6.3, -2.8, 1.4, 1.4, 0.3, "dark")]
 
+def bush():
+    """The cheapest plant there is, two crossed plates, for the row that asks what blocks cost: only the test places it."""
+    plate = lambda turn: {"origin": [-8, 0, 0], "size": [16, 16, 0], "pivot": [0, 0, 0], "rotation": [0, turn, 0], "uv": {f: {"uv": [0, 0], "uv_size": [16, 16]} for f in ("north", "south")}}
+    posts.wj(f"{RP}/models/blocks/qol_lab_bush.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.qol_lab_bush", "texture_width": 16, "texture_height": 16}, "bones": [{"name": "root", "pivot": [0, 0, 0], "cubes": [plate(45), plate(-45)]}]}]})
+    r = random.Random(5); im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for _ in range(9):
+        x, lean = r.uniform(5, 11), r.uniform(-.45, .45)
+        for y in range(r.randint(8, 15)):
+            for q in ({0, r.choice((-1, 1))} if y % 3 else {0}): im.putpixel((int(max(0, min(15, x + lean * y + q))), 15 - y), (r.randint(70, 104), r.randint(108, 146), r.randint(48, 66), 255))
+    im.save(f"{RP}/textures/blocks/qol_lab_bush.png")
+    posts.wj(f"{H}/blocks/lab_bush.json", {"format_version": "1.21.100", "minecraft:block": {"description": {"identifier": "qol:lab_bush"}, "components": {"minecraft:geometry": "geometry.qol_lab_bush", "minecraft:material_instances": {"*": {"texture": "qol_lab_bush", "render_method": "alpha_test"}},
+        "minecraft:collision_box": False, "minecraft:light_dampening": 0, "minecraft:random_offset": {k: {"range": {"min": -4, "max": 4}, "steps": 9} for k in "xz"}, "minecraft:map_color": "#5a7a3a"}}})
+    p = f"{RP}/textures/terrain_texture.json"; atlas = posts.load(p); atlas["texture_data"]["qol_lab_bush"] = {"textures": "textures/blocks/qol_lab_bush"}; posts.wj(p, atlas)
+
 def main():
     board(); posts.block("qol_lab_post", gauge(), "#2c2e36")
-    names = {"tile.qol:lab_post.name": "Performance Post", "entity.qol:lab_board.name": "Performance Board"}
+    bush(); names = {"tile.qol:lab_post.name": "Performance Post", "tile.qol:lab_bush.name": "Test Bush", "entity.qol:lab_board.name": "Performance Board"}
     p = f"{RP}/texts/en_US.lang"; rows = [l for l in open(p, encoding="utf-8").read().split("\n") if l.split("=")[0] not in names and l.strip()]
     with open(p, "w", encoding="utf-8") as f: f.write("\n".join(rows + [f"{k}={v}" for k, v in names.items()]) + "\n")
     print("lab made:", len(LABELS), "names,", len(PLACES) * len(BAR), "bars a row")
