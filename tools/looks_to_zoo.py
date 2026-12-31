@@ -28,12 +28,12 @@ KINGS |= {a: dict(home=f"megafauna/models/{a}", box=box, step=step, speed=speed,
 KINGS["echidna"]["young"] = .5
 # the small ones. own: what one shape has different from the rest; the queen never leaves her place
 KINGS |= {
-    "beetle": dict(home="small/models/beetle", title="Dung beetle", box=(.8, .6), step=.385, speed=.07, egg=("#1e2c26", "#74947c"), names=dict(adult="", ball="With ball"), own=dict(ball=dict(box=(1., .9), step=2.59, speed=.06))),
-    "rhino": dict(home="small/models/rhino", title="Rhinoceros beetle", box=(.9, .7), step=.436, speed=.06, egg=("#622614", "#bc6e4a"), names=dict(male="Male", female="Female", grub="Grub"), own=dict(grub=dict(box=(.7, .3), step=.25, speed=.03))),
-    "termite": dict(home="small/models/termite", box=(.5, .3), step=.252, speed=.06, egg=("#e6d4b0", "#9a6428"), names=dict(worker="Worker", glue="Glue soldier", jaws="Jaw soldier", king="King", queen="Queen"), own=dict(queen=dict(box=(1., .6), speed=0.))),
+    "beetle": dict(home="small/models/beetle", family=("arthropod",), title="Dung beetle", box=(.8, .6), step=.385, speed=.07, egg=("#1e2c26", "#74947c"), names=dict(adult="", ball="With ball"), own=dict(ball=dict(box=(1., .9), step=2.59, speed=.06))),
+    "rhino": dict(home="small/models/rhino", family=("arthropod",), title="Rhinoceros beetle", box=(.9, .7), step=.436, speed=.06, egg=("#622614", "#bc6e4a"), names=dict(male="Male", female="Female", grub="Grub"), own=dict(grub=dict(box=(.7, .3), step=.25, speed=.03))),
+    "termite": dict(home="small/models/termite", family=("arthropod",), box=(.5, .3), step=.252, speed=.06, egg=("#e6d4b0", "#9a6428"), names=dict(worker="Worker", glue="Glue soldier", jaws="Jaw soldier", king="King", queen="Queen"), own=dict(queen=dict(box=(1., .6), speed=0.))),
 }
 # a new drawing beside today's animal, which stays; tools/light/solifuge_look.py writes its folder
-KINGS["solifuge"] = dict(home="light/models/zoo", title="Solifuge", box=(1.6, 1.5), step=2.05, speed=.2, any_coat=True, egg=("#8a6e47", "#7c2d0e"), names=dict(redrawn="Redrawn"))
+KINGS["solifuge"] = dict(home="light/models/zoo", family=("arthropod",), title="Solifuge", box=(1.6, 1.5), step=2.05, speed=.2, any_coat=True, egg=("#8a6e47", "#7c2d0e"), names=dict(redrawn="Redrawn"))
 # the boss of Babel, only to be looked at: he hurts nobody here. Written by tools/humbaba/living/game.py. step: blocks one round of his walk covers. erased: its coats s1 to s8 are the stages of being erased
 KINGS["humbaba"] = dict(home="humbaba/living/models/game", title="Humbaba", box=(1.8, 5.8), step=19.1, speed=.16, egg=("#cbbf8c", "#7a1512"), names=dict(phase0="Hung skeleton", phase1="Starved", phase2="Flayed", phase3="Held by the shadow", phase4="Whole", dying="Dying", erased="Erased"),
     own=dict(phase0=dict(speed=0., step=1), phase3=dict(speed=0., step=1), phase4=dict(step=9.), dying=dict(speed=0., step=1), erased=dict(speed=0., step=1)))
@@ -60,7 +60,7 @@ def body(id_, k, young, moves, coats, forms):
     sizes = {"qol:look_small": {"minecraft:scale": {"value": k["young"]}}, "qol:look_grown": {"minecraft:scale": {"value": 1.0}}} if any(small) else {}
     birth = [{"add": {"component_groups": [roam]}}] + [{"randomize": [{"weight": 1, "set_property": {"qol:look_coat": i}} for i in range(len(coats))]}] * bool(k.get("any_coat")) + luck({"sequence": []})["sequence"][1:]
     wild = (BP / f"spawn_rules/{id_[4:]}.json").exists()   # it has a place in the wild (QoL_BP/make_spawns.py): it may leave when nobody is near
-    parts = {"minecraft:type_family": {"family": ["qol_look"]}, "minecraft:health": {"value": 40, "max": 40}, "minecraft:collision_box": {"width": w, "height": h}, "minecraft:physics": {}, "minecraft:nameable": {}, **({} if wild else {"minecraft:persistent": {}}), "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_water": True},
+    parts = {"minecraft:type_family": {"family": ["qol_look", *k.get("family", ())]}, "minecraft:health": {"value": 40, "max": 40}, "minecraft:collision_box": {"width": w, "height": h}, "minecraft:physics": {}, "minecraft:nameable": {}, **({} if wild else {"minecraft:persistent": {}}), "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_water": True},
              "minecraft:knockback_resistance": {"value": 1.0}, "minecraft:movement.basic": {}, "minecraft:jump.static": {}, "minecraft:navigation.walk": {"can_path_over_water": True, "avoid_damage_blocks": True}, "minecraft:variable_max_auto_step": {"base_value": 1.0625, "controlled_value": 1.0625, "jump_prevented_value": .5625},
              "minecraft:loot": {"table": "loot_tables/entities/empty.json"}, "minecraft:behavior.float": {"priority": 0}, "minecraft:conditional_bandwidth_optimization": {}, "minecraft:interact": {"interactions": [tap(True, "qol:look_coat", "action.interact.qol_look_coat")] * (len(coats) * len(forms) > 1) + [tap(False, "qol:look_move", "action.interact.qol_look_move")]}}
     if wild: parts["minecraft:despawn"] = {"despawn_from_distance": {}}
