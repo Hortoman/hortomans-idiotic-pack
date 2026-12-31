@@ -41,7 +41,7 @@ For whoever needs one. A boss with its own way keeps it.
 | Paint with height | `tools/ik/brush.py` |
 | Skin, guts, worms, vessels, rot, dung | `tools/ik/gore.py` ([how](flesh-and-slime.md)) |
 | Does the player see a blow coming? | `tools/nyarlathotep/living/tells.py`: seconds of real warning by outline, and which blows look alike |
-| An economy between a boss and his brood | `tools/nyarlathotep/fight/blood.mjs`, with a test that plays it |
+| An economy between a boss and his brood | `QoL_BP/scripts/nyar_blood.js`, with a test that plays it |
 | A sheet | `pack` in `tools/ik/bedrock.py`; `faces` in `hydra/story.py` fills it tighter |
 | Cloth or skin over a body | `field`, `drape` in `hydra/grin.py` |
 | Cracks and clipping | `hydra/poke.py`, `faults` in `hydra/light.py`, `nyarlathotep/living/clash.py` |

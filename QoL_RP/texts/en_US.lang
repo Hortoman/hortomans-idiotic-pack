@@ -293,6 +293,7 @@ entity.qol:hydra_plate.name=Hydra
 entity.qol:hydra_goop.name=What is left
 entity.qol:hydra.name=Pale Hydra
 item.spawn_egg.entity.qol:hydra.name=Pale Hydra Spawn Egg
+entity.qol:nyar_worm.name=Worm of Nyarlathotep
 entity.qol:nyarlathotep_1.name=Nyarlathotep
 entity.qol:nyarlathotep_2.name=Nyarlathotep, Worn
 entity.qol:nyarlathotep_3.name=Nyarlathotep, Carried

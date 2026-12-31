@@ -9,7 +9,7 @@
 //              hands: he aims until the end of the clip (something is thrown), round: { turn, room } for blows to his back, go/for: he is slid away, then: { p, move } what follows }
 //              STRINGS: to: the stance a blow ends in, from: the stance it begins in (then it is never chosen from standing). link: goes on, ender: finishes, stop: lets go. At every joint he asks again how far you are }
 //   temper   body -> { think: [a, b], ring, pace, turn, breath, rest: [a, b], on, lead, stand, mix: { p, light } }
-//   on       cue(f, move, name), event(f, what, power), during(f, p, move), ended(f, p, move) -> true if handled, change(f), lost(f), hurt(f, part, at), broken(f, part, at), swing(f, strike, at, first), step(f, at, joint), tired(f), rage(f), slam(f, at, r), bit(f, p), stage(f, a) -> true if the tick is done
+//   on       cue(f, move, name), event(f, what, power), during(f, p, move), ended(f, p, move) -> true if handled, change(f), lost(f), hurt(f, part, at), broken(f, part, at), swing(f, strike, at, first), step(f, at, joint), tired(f), favour(f, move, its row, what he sees, player) -> factor on its weight, 0 never, rage(f), slam(f, at, r), bit(f, p), stage(f, a) -> true if the tick is done
 // temper also: prowl: how often he circles with the "run" gait, strings: [[how many blows before the end, share], ...], heft: blocks a tick he can gain or lose in a tick (weight), run: pace of the clip "run", for when you are far
 // also: feet: body -> joints that make steps; fury: how much less he thinks when nearly spent; rage: the share of health at which he roars once
 // S.own: he counts his health himself (the entity takes no damage: on.hurt gets how much and from whom). S.lap, S.hind, S.gap: how near is "against his belly", "at his back", "far away", for bodies of another size
@@ -73,7 +73,7 @@ export function spill(f, list) {
 }
 
 export function bossKit(S) {
-  const { bodies: BODIES, joints: N, limb: LIMB, flesh: FLESH, moves: MOVES, temper: TEMPER } = S, on = S.on ?? {}, HAND = S.hand ?? 4, fights = new Map();
+  const { bodies: BODIES, joints: N, limb: LIMB, flesh: FLESH, moves: MOVES, temper: TEMPER } = S, on = S.on ?? {}, HAND = S.hand ?? 4, fights = new Map(), fleshOf = (f) => Array.isArray(FLESH) ? FLESH : FLESH[f.ph] ?? [];          // one list for all bodies, or one for each
   const act = (f) => BODIES[f.ph].acts[f.act], moveOf = (f) => MOVES[f.ph]?.[f.move];
 
   // ---- his body
@@ -207,6 +207,7 @@ export function bossKit(S) {
     if (--f.wait > 0) return stroll(f, p, s, T);
     f.tired = false;
     const w = weights(free(f.ph), s, m, f.clock); if (s.up > 3.4) for (const k of Object.keys(w)) if (!MOVES[f.ph][k].far) delete w[k];         // flying, or on a pillar: what reaches far, or nothing
+    if (on.favour) for (const k of Object.keys(w)) { const v = on.favour(f, k, MOVES[f.ph][k], s, p) ?? 1; if (v > 0) w[k] *= v; else delete w[k]; }
     const best = Math.max(0, ...Object.values(w));                                  // only things he has just done, or that would hardly reach: then he walks instead of repeating himself
     if (best < 1.6 && (f.dull = (f.dull ?? 0) + 1) < 5) { f.wait = 9; return stroll(f, p, s, T, s.d > T.ring); } f.dull = 0;
     const name = draw(w);
@@ -340,7 +341,7 @@ export function bossKit(S) {
   // ---- being struck. The game knows one upright box; the script knows every limb
   function limbUnder(f, from, dir, reach) {
     if (S.own && f.stage !== "fight") return undefined; const J = pose(f), end = [from[0] + dir[0] * reach, from[1] + dir[1] * reach, from[2] + dir[2] * reach]; let best; if (!J) return undefined;
-    for (const [a, b, r, part] of FLESH) { if (S.gone?.[f.ph]?.has(part)) continue; const q = nearest(from, end, J[a], J[b]); if (q.d < r && (!best || q.s < best.s)) best = { part, s: q.s, p: mix(from, end, q.s) }; }
+    for (const [a, b, r, part] of fleshOf(f)) { if (S.gone?.[f.ph]?.has(part)) continue; const q = nearest(from, end, J[a], J[b]); if (q.d < r && (!best || q.s < best.s)) best = { part, s: q.s, p: mix(from, end, q.s) }; }
     return best;
   }
   /** So much of a limb's share of his health, and it gives way: he staggers, and what that limb does is weaker until the next body. */
@@ -374,20 +375,20 @@ export function bossKit(S) {
   /** A laser meets its limbs, not its box (lasers.js). Light counts for less than steel in the hand: S.light */
   const rays = {
     /** a blow that has met it already, by somebody who does not aim (another boss, a beast on the zoo's court) */
-    blow(e, n, who) { const f = [...fights.values()].find((g) => g.e?.id === e.id); if (!f || f.stage !== "fight") return false; const part = S.meets?.(f) ?? FLESH[0][3], l = e.location; if (who) blame(f, who, n); on.hurt?.(f, part, { x: l.x, y: l.y + 2, z: l.z }, true, n, undefined); return true; },
+    blow(e, n, who) { const f = [...fights.values()].find((g) => g.e?.id === e.id); if (!f || f.stage !== "fight") return false; const part = S.meets?.(f) ?? fleshOf(f)[0][3], l = e.location; if (who) blame(f, who, n); on.hurt?.(f, part, { x: l.x, y: l.y + 2, z: l.z }, true, n, undefined); return true; },
     owns: (e) => { for (const f of fights.values()) if (f.e?.id === e.id) return true; return false; },
     meet(dim, from, dir, range) {
       let best; for (const f of fights.values()) { if (f.dim.id !== dim.id || !alive(f.e) || Math.hypot(f.loc.x - from.x, f.loc.z - from.z) > range + 14) continue; const q = f.stage === "sleep" ? asleep(f, from, dir, range) : limbUnder(f, [from.x, from.y, from.z], [dir.x, dir.y, dir.z], range); if (q && (!best || q.s * range < best.dist)) best = { dist: Math.max(0.1, q.s * range - 0.3), f, part: q.part }; }
       if (!best) return undefined; const { f, part } = best; return { dist: best.dist, e: { id: f.e.id + part, struck(n, p, q) { if (f.stage === "sleep") { on.woken?.(f, p); return; } if (f.stage !== "fight") return; n *= S.light ?? 0.4; if (p && Math.hypot(p.location.x - f.loc.x, p.location.z - f.loc.z) > 9 && f.clock - (f.lit ?? -99) > 30) { f.lit = f.clock; f.shots = Math.min(6, f.shots + 1); } if (p) blame(f, p, n); on.hurt?.(f, part, q, true, n, p); wound(f, part, n, q); } } };
     },
   };
-  function asleep(f, from, dir, range) { const J = pose(f); if (!J) return undefined; const a = [from.x, from.y, from.z], b = [a[0] + dir.x * range, a[1] + dir.y * range, a[2] + dir.z * range]; let best; for (const [u, v, r, part] of FLESH) { const q = nearest(a, b, J[u], J[v]); if (q.d < r && (!best || q.s < best.s)) best = { part, s: q.s }; } return best; }
+  function asleep(f, from, dir, range) { const J = pose(f); if (!J) return undefined; const a = [from.x, from.y, from.z], b = [a[0] + dir.x * range, a[1] + dir.y * range, a[2] + dir.z * range]; let best; for (const [u, v, r, part] of fleshOf(f)) { const q = nearest(a, b, J[u], J[v]); if (q.d < r && (!best || q.s < best.s)) best = { part, s: q.s }; } return best; }
   if (S.own) BODIES_OF_LIMBS.add(rays);
   /** A thrown thing sticks in the limb it meets, and stays in that limb (chainsword.js: bigTargets). */
   function limbAt(dim, l) {
     for (const f of fights.values()) {
       if (f.stage !== "fight" || f.dim.id !== dim.id || !alive(f.e) || Math.hypot(l.x - f.loc.x, l.z - f.loc.z) > 11) continue; const J = pose(f), q = [l.x, l.y, l.z];
-      for (const [a, b, r, part] of FLESH) {
+      for (const [a, b, r, part] of fleshOf(f)) {
         if (S.gone?.[f.ph]?.has(part)) continue; const n = nearest(q, q, J[a], J[b]); if (n.d >= r + 0.3) continue;
         return { e: f.e, where: () => { const M = pose(f); return M ? xyz(mix(M[a], M[b], n.t)) : undefined; }, struck: (h, p, at) => { blame(f, p, h); on.hurt?.(f, part, at, true, h, p); wound(f, part, h, at); } };
       }

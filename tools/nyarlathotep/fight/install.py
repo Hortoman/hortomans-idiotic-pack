@@ -1,5 +1,6 @@
 """From the drawings of ../living to the pack: bodies, coats, moves, and scripts/nyarlathotep_data.js with 28 joints of every body at every second tick. The packing itself is tools/boss/pack_boss.py; here stands only what is his.
-    python3 install.py          again after every game.py. Never edit what it writes
+    python3 install.py                    everything, again after every game.py. Never edit what it writes
+    python3 install.py 1:rake,stab 4:maw  only these moves drawn again: into models/game too, no paint, no new sheet. The rest comes from ~/.cache/nyar (made by the first full run)
 Joints (JOINTS in nyarlathotep.js must say the same): see POINTS. Limbs and flesh are named per body there."""
 import json, math, os, shutil, sys, tempfile
 from pathlib import Path
@@ -20,11 +21,15 @@ HOLD = {("1", "embrace"): ("handR", "handL", 1.0), ("2", "seize"): ("handR", "ha
 T = lambda f: int(round(f * 2 / 3))                                                               # pictures (30 a second) to ticks (20)
 def rest(M, b, w):
     S = M.S[b]; return S["head"] if w == "h" else S["tail"] if w == "t" else M.skull.jaw(0, -4.4, -13) if w == "tip" else M.skull(*w)
-def one(b):
-    ph, folder = WHAT[b]; M = body_of(ph, False); pts = [(q, np.array(rest(M, q, w), float)) for q, w in POINTS[b]]; assert len(pts) == N or b == "5" and len(pts) == N, (b, len(pts))
-    joints, mv = {}, {}
+CACHE = Path.home() / ".cache/nyar"
+def one(b, only=None):
+    ph, folder = WHAT[b]; file_ = CACHE / f"{b}.json"
+    if only is not None and not only: q = json.loads(file_.read_text()); return folder, q["joints"], q["mv"]
+    M = body_of(ph, False); pts = [(q, np.array(rest(M, q, w), float)) for q, w in POINTS[b]]; assert len(pts) == N or b == "5" and len(pts) == N, (b, len(pts))
+    joints, mv, clips, info = {}, {}, {}, {}
     for name, f in moves_of(ph).items():
-        P, x = f(M); L = len(P); loop = bool(x["loop"]); sec = L / 30 if loop else (L - 1) / 30; n = round(sec * 20); O = [p.bones() for p in P]; at = lambda B, i: B[pts[i][0]][0] @ pts[i][1] + B[pts[i][0]][1]
+        if only and name not in only: continue
+        P, x = f(M); clips[name] = (P, len(P) / 30 if x["loop"] else (len(P) - 1) / 30, x["loop"]); info[name] = {a: (np.round(v, 2).tolist() if isinstance(v, np.ndarray) else v) for a, v in x.items()}; L = len(P); loop = bool(x["loop"]); sec = L / 30 if loop else (L - 1) / 30; n = round(sec * 20); O = [p.bones() for p in P]; at = lambda B, i: B[pts[i][0]][0] @ pts[i][1] + B[pts[i][0]][1]
         J = np.array([[at(B, i) for i in range(N)] for B in O]) / 16; tr = np.asarray(x.get("travel", np.zeros(L)), float) / 16; f_ = np.arange(n + 1) * 1.5; i0 = np.floor(f_).astype(int); w = f_ - i0; pick = (lambda i: i % L) if loop else (lambda i: np.minimum(i, L - 1)); mixp = lambda A: A[pick(i0)] * (1 - w).reshape(-1, *[1] * (A.ndim - 1)) + A[pick(i0 + 1)] * w.reshape(-1, *[1] * (A.ndim - 1))
         joints[name] = np.round(mixp(J)[:n if loop else n + 1], 3).tolist(); m = dict(seconds=round(sec, 4), loop=loop); ev = []; say = lambda f, what, p=0: ev.append(dict(frame=T(f), what=what, power=p) if p else dict(frame=T(f), what=what))
         if loop and x.get("stride"): m["blocks_a_second"] = round(x["stride"] / 16 / sec, 3)
@@ -48,10 +53,14 @@ def one(b):
         if (b, name) in HOLD: A, C, k = HOLD[b, name]; g = lambda B, q: B[q][0] @ M.S[q]["tail"] + B[q][1]; H = np.array([(g(B, A) + g(B, C)) / 2 for B in O]) / 16; H[:, 1] = np.maximum(0, H[:, 1] - 1.0); m["held"] = np.round(mixp(H), 2).tolist()
         if ev: m["events"] = sorted(ev, key=lambda e: e["frame"])
         mv[name] = m
+    if only:                                                                                       # the drawn files of the living bodies get the same new moves
+        import bedrock; n = f"nyarlathotep_{folder}"; d = LIV / "models/game" / folder; F = d / f"{n}.animation.json"; an = json.loads(F.read_text())
+        for k, v in clips.items(): an["animations"][f"animation.{n}.{k}"] = json.loads(json.dumps(bedrock.animation(M.S, *v)))
+        F.write_text(json.dumps(an, separators=(",", ":"))); I = d / f"{n}.moves.json"; I.write_text(json.dumps({**json.loads(I.read_text()), **json.loads(json.dumps(info))}, separators=(",", ":"))); q = json.loads(file_.read_text()); joints, mv = {**q["joints"], **joints}, {**q["mv"], **mv}
     if b == "5": mv["walk"], joints["walk"] = dict(mv["run"]), joints["run"]                       # it has one gait, and goes it slowly or fast
-    return folder, joints, mv
-def stage(b, out):
-    folder, J, mv = one(b); src = LIV / "models/game" / folder; d = out / folder; d.mkdir(parents=True); n = f"nyarlathotep_{folder}"
+    CACHE.mkdir(parents=True, exist_ok=True); file_.write_text(json.dumps(dict(joints=joints, mv=mv))); return folder, joints, mv
+def stage(b, out, got):
+    folder, J, mv = got; src = LIV / "models/game" / folder; d = out / folder; d.mkdir(parents=True); n = f"nyarlathotep_{folder}"
     shutil.copy(src / f"{n}.geo.json", d); an = json.loads((src / f"{n}.animation.json").read_text())
     if b == "5": an["animations"][f"animation.{n}.walk"] = an["animations"][f"animation.{n}.run"]
     (d / f"{n}.animation.json").write_text(json.dumps(an, separators=(",", ":"))); shutil.copy(src / f"{n}.png", d / f"qol_{n}_a.png"); (d / f"{n}.joints.json").write_text(json.dumps(J)); (d / f"{n}.moves.json").write_text(json.dumps(mv)); print(folder, len(mv), "moves", flush=True)
@@ -60,8 +69,13 @@ def after(out):
         for a, m in ALL[b].items():
             if "swell" in m: out[b]["acts"][a]["swell"] = m["swell"]
 if __name__ == "__main__":
-    out = Path(tempfile.mkdtemp()); ALL = {}
-    for b in WHAT: stage(b, out); ALL[b] = json.loads((out / WHAT[b][1] / f"nyarlathotep_{WHAT[b][1]}.moves.json").read_text())
+    import multiprocessing as mp
+    out = Path(tempfile.mkdtemp()); ALL = {}; ask = {a.split(":")[0]: a.split(":")[1].split(",") for a in sys.argv[1:]}
+    with mp.get_context("fork").Pool(2) as pool: G = dict(zip(WHAT, pool.starmap(one, [(b, ask.get(b, []) if ask else None) for b in WHAT], 1)))
+    for b in WHAT: stage(b, out, G[b]); ALL[b] = json.loads((out / WHAT[b][1] / f"nyarlathotep_{WHAT[b][1]}.moves.json").read_text())
     pack_boss(dict(name="nyarlathotep", src=out, by="tools/nyarlathotep/fight/install.py", scale=1.0, after=after, dark=("3", "4", "5", "6"), bodies={b: f for b, (_, f) in WHAT.items()},
         names={"1": "Nyarlathotep", "2": "Nyarlathotep, Worn", "3": "Nyarlathotep, Carried", "4": "Nyarlathotep, the Mouth", "5": "What Wears the Skull", "6": "What Wore the Skull"}, health={"1": 520, "2": 560, "3": 620, "4": 700, "5": 240, "6": 360},
         box={"1": (1.6, 5.4), "2": (1.6, 5.6), "3": (2.6, 6.0), "4": (3.4, 9.0), "5": (1.6, 3.2), "6": (3.0, 8.0)}))
+    from pack_boss import BP, save, load
+    for _, f in WHAT.values():                                                                     # his health is counted by the script (nyar_blood.js): nothing hurts the entity itself
+        q = BP / f"entities/nyarlathotep_{f}.json"; d = load(q); d["minecraft:entity"]["components"]["minecraft:damage_sensor"] = {"triggers": [{"cause": "all", "deals_damage": "no"}]}; save(q, d)
