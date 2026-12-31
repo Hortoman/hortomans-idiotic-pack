@@ -24,7 +24,7 @@ tags: [bosses, nyarlathotep]
 - The throw: the skull **bites and hangs on**, which counts as its first meal.
 - The tower begins **at once**: swallowing and spitting takes some **2.5 s**.
 
-It replaces "three meals, then a bloom" of [the fight, 4](fight.md).
+It replaced "three meals, then a bloom"; [the fight, 4](fight.md) tells the new rules in short.
 
 ## Why he saw it
 
@@ -44,7 +44,7 @@ Body 4 (`phase4`) is drawn without a skull, body 6 (`grown`) with one, and nine 
 - [x] throw, skeleton, jump
 - [x] odds again, then with the rest of T59 after the audit
 
-## Built (2026-12-31, 23:00; mock-tested, never seen in the game; on this branch only)
+## Built (2026-12-31, 23:00; mock-tested, never seen in the game; in the pack since 2.107.0)
 
 There is one skull and it is always in exactly one place (`nyar_blood.js`, `A.skull`; 300 wild fights and 6300 ticks of the fight looked at: never two, never none).
 
@@ -63,7 +63,7 @@ There is one skull and it is always in exactly one place (`nyar_blood.js`, `A.sk
 
 - **Looks:** a body can wear a second model on the same bones: property `qol:dress` (`dress` in `tools/boss/pack_boss.py`, `DRESS` in the installer). 2 and 3 without skeleton (`tools/nyarlathotep/living/strung.py`), 4 with the skull, 6 without. The script sets it (`clothe`). No new moves were needed for the tendril bodies.
 - **To draw them again:** `slim.py strung2` (3, bones), `game.py strung2`, then `install.py 4:spit 6:spit`.
-- **Odds** (40 made-up fights, best netherite): good alone 17, average 10, two good 39, four good 40. That is nearer to Humbaba and the hydra than before (held-back.md); nothing was turned.
+- **Odds** (40 made-up fights, best netherite): good alone 17, average 10, two good 39, four good 40. That is nearer to Humbaba and the hydra than before ([the table](../T59-boss-overhaul/tasks.md)); nothing was turned.
 - **Tests:** `nyar_blood_test`, `nyar_test` (the part "the skull's round").
 - Open: only the game can say whether the throw is fair, and whether six towers with a skull body are too much for his telephone.
 

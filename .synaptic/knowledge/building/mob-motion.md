@@ -64,6 +64,7 @@ The numbers should fall towards the head. How much of it, by animal: almost none
 Ready: the whole engine in [`quad.py`](../../../tools/remodel/pieces/README.md) (footholds first, legs worked out from them), with its check; the older legs in `tools/megafauna/source/legs.py`; the head's beat, `look` and `spring` in [`cadence.py`](../../../tools/remodel/pieces/README.md).
 
 - **Pace of a stroll against the pace drawn:** the speed grows with the square of `minecraft:movement`: .12 gives .40 blocks a second, .16 .71, .20 1.11, .24 1.59 (official server, Therizinosaurus, 2026-12-31). Measure your own, then set it to the pace the walk was drawn for, or the feet slide.
+- **A chase** (official server, Therizinosaurus, 2026-12-31): `move_towards_target` picks points on the way and runs past you when you are close; `melee_box_attack` goes straight. It needs `follow_range` as far as the chase, and `attack` 0 leaves the blow to the script. Movement .34 gives 4.95 blocks a second, .42 gives 7.4.
 
 ## Small and low animals
 

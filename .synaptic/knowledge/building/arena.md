@@ -43,7 +43,7 @@ His order (2026-12-31): "a boss testing artifact that can pit any against each o
 
 Harder than 2.103.0 (18, 15, 15 for the good one) because chains land. Open: the careless one does as well as the good one against Humbaba (trading blows works too well); the hit-and-run player never beats him; how often the wished chain happens: in bodies 3 and 4 the dung hits one time in four and the sword then follows, rarely caught by a good player.
 
-**2.106.1:** Humbaba good 9, average 6; hydra good 19, average 10; Nyarlathotep good 7, average 0. **His word: all three almost equally hard**, they lead up to a Demiurge. Tuned at the end of T59.
+**2.106.1:** Humbaba good 9, average 6; hydra good 19, average 10; Nyarlathotep good 7, average 0. **His word: all three almost equally hard**, they lead up to a Demiurge. **2.107.0:** tuned, 60 fights each: [the table](../../playgrounds/T59-boss-overhaul/tasks.md).
 
 ## Found and repaired on the way
 

@@ -6,9 +6,10 @@ In order: `Continue` takes the first row under "Open". `[ ]` open, `[x]` done wi
 
 ## Open
 
+Nothing. All that is built waits for his test: [waiting](waiting.md).
+
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
-| T59 | [ ] | All three bosses overhauled: darkness for Humbaba 3 and 4, moves that lead into each other, hydra twins that jostle like carriage horses. Humbaba in 2.105.0, the twins in 2.106.0 (tests T3.143, T3.144); next hydra 1 to 4, then Nyarlathotep, then all three to the same odds | [tasks](../playgrounds/T59-boss-overhaul/tasks.md) | him, 2026-12-31 | [boss fights](../knowledge/building/boss-fights.md) | 2026-12-31 |
 
 ## Postponed by him
 

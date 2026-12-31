@@ -718,7 +718,7 @@ The boss of the cenote, one for each cave. A pale, blind thing, made and not bor
 A mummy with a skull for a sceptre, and the worms that are taking it over. **Beta: only from the cheats,** Cheats > World & Cheats > Zoo & Worlds > **Boss Tests** > Nyarlathotep. He will live in the temple on Mars once what calls him is in the game. He leaves nothing yet.
 - **He is made of worms.** The tip of the arm that has just struck comes off and hunts you: up to three leaps, fatter and redder with each bite, then it crawls home and heals him. Kill it on the way and he loses a little more.
 - **Body 1, the mummy (660 health), 2, the worm wears the skull (700; it hardly sees you on its dark side), 3, carried by ropes (780).**
-- **Body 4, the tower (860), and beside it a small skull (280) that eats every fat worm.** Three meals and it is another tower (420), which stays, and the next small skull comes nine seconds later. Left alone they go on coming; six stand at once at most. A fallen tower gives up its skull, helpless for three seconds. He is dead when no tower and no skull are left.
+- **Body 4, the tower (860), and one skull that goes round (2.107.0, untested).** The tower swallows and spits its skull at you: step aside, or strike it off while it hangs on and bites. As a worm it eats every fat worm and grows with each: a body of tendrils, a bigger one, then another tower, which stays and spits it out again. Beaten on the way it lies helpless for seven seconds while the rest crawls to its help. The first tower that falls leaves his skeleton, and a skull in need jumps into it. Left alone the towers go on coming; six stand at once at most. He is dead when no tower and no skull are left.
 
 | What he does | Bodies | Reach in blocks |
 |---|---|---|
@@ -729,6 +729,8 @@ A mummy with a skull for a sceptre, and the worms that are taking it over. **Bet
 | **The small skull** bites, spits three times, bores through the floor | 4 | 0 to 20 |
 
 **Chains (2.104.0, untested).** In the best netherite, with full health, **no single move of the three kills you; falling for a whole chain does.** A blow that lands opens you: for a moment you are slower, and the boss follows with what fits. Every further move of the same chain that hits within 2.5 seconds hurts a fifth more. Dodge any link and the chain is broken. A lone hit costs 1 to 9 of your 20 health, the few big ones up to 15, and the long flurries nearly everything if you stand in all of it.
+
+**One blow grows out of the last (2.107.0, untested).** The hydra and Nyarlathotep no longer stand up between two blows: a sweep turns into a hammer, a hammer into a bite. After a great blow that missed it is still your turn.
 
 | Boss | Bodies | Chains that kill from full health |
 |---|---|---|

@@ -70,21 +70,21 @@ Under 12 % of a bar he sends no more: he shall not die of his own worms.
 
 **To be read without a word:** hungry ones are the colour of what they are, full ones glow red and drag their belly. The way home is a wet trail. When one gets home the arm it enters swells and pales; when one dies he flinches, and the vein that led to it goes black.
 
-## 4. Phase 4: towers without end
+## 4. Phase 4: towers without end, and one skull that goes round
 
-**His intent (2026-12-31, 18:35): "if unattended infinite towers may spawn."** It replaces the first reading, in which the grown one folded up after 40 s and only healed the first tower.
+**His intent (2026-12-31, 18:35): "if unattended infinite towers may spawn."** Since 2.107.0 with his new order: **there is always exactly one skull.** Every number and state: [the skull goes round](skull-cycle.md).
 
 | Step | What happens | What you can do |
 |---|---|---|
-| Small skull worm | one at a time; it is the goal of every fed worm | kill the carriers, kill it |
-| 3 meals (or beaten small for the very first time) | `bloom`, then it **is a tower**, for good, with its own health and its own worms | the last chance: double damage while it swells, except the first time |
-| 9 s later | the next small one crawls out of the foot of a tower. More towers, more worms, more meals | |
-| A grown tower is beaten | it folds up and its skull crawls out, helpless for 3 s | go for it |
-| Skull killed | it stays away 25 s while a tower stands | bring the tower down in that time |
+| Tower with the skull in it | swallows three times, bends back, spits the skull at a player; the tower stays, without a skull | step aside |
+| On you | hangs on, three bites are its first meal | strike it off |
+| Worm | every fed worm that reaches it is one step: body 2 of tendrils only, body 3 of tendrils only, a new tower | kill the carriers, kill it |
+| Beaten as 2 or 3 | lies helpless for 7 s; living worms and towers come to help it | go for it: it takes 1.6 times the damage |
+| The first tower falls | leaves his skeleton; a skull in need runs to it and is body 3 with bones | reach the skull first |
+| Killed as a worm | as long as a tower stands, another grows in it after 25 s | bring the towers down in that time |
 | Nothing stands, no skull | he is dead | |
 
-- Left alone a tower comes about every 50 s (`tests/nyar_towers.mjs`). **How many come has no end; how many stand at once is 6**, because each is 2500 faces on a telephone (`RULE.towers`). Then a meal heals all of them instead.
-- With no small skull about, fed worms go to the weakest tower.
+- **How many towers come has no end; how many stand at once is 6**, because each is 2500 faces on a telephone (`RULE.towers`). Then a meal heals all of them instead.
 - **Several towers without cheating:** one hard blow falls at a time, two when more than three stand; whoever has waited longest is next; the nearest one presses, those behind it send things out of the floor; they push each other apart (8.5 blocks).
 
 ## 5. Warnings, measured
