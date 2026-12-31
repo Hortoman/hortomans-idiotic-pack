@@ -89,17 +89,19 @@ export function patchAt(d, x, y, z) {
 export function waysOut(d, known, shut = [], air = {}) {
   const n = d.patches.length, steps = new Float64Array(n).fill(Infinity), next = new Int32Array(n).fill(-1), done = new Uint8Array(n), closed = new Set(shut);
   const lift = new Map(); for (const h of d.shafts ?? []) { lift.set(h.b * 65536 + h.a, air[h.id] ?? 1); lift.set(h.a * 65536 + h.b, -(air[h.id] ?? -1)); }
-  d.patches.forEach((p, i) => { if (p.mouth && known(i) && !closed.has(i)) steps[i] = 0; });
+  const edge = [];   // reached, not settled: only a few at a time
+  d.patches.forEach((p, i) => { if (p.mouth && known(i) && !closed.has(i)) { steps[i] = 0; edge.push(i); } });
   for (;;) {
-    let at = -1; for (let i = 0; i < n; i++) if (!done[i] && steps[i] < Infinity && (at < 0 || steps[i] < steps[at])) at = i;
-    if (at < 0) return { steps, next };
+    if (!edge.length) return { steps, next };
+    let best = 0; for (let i = 1; i < edge.length; i++) if (steps[edge[i]] < steps[edge[best]]) best = i;
+    const at = edge[best]; edge[best] = edge[edge.length - 1]; edge.pop();
     done[at] = 1;
     for (const q of d.joins[at]) {
       if (done[q] || !known(q) || closed.has(q)) continue;
       const a = d.centres[at], b = d.centres[q], hole = lift.get(q * 65536 + at);
       if (hole !== undefined && hole <= 0) continue;          // walked from q to `at`: only if the draught carries that way
       const s = steps[at] + Math.max(1, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1])));
-      if (s < steps[q]) { steps[q] = s; next[q] = at; }
+      if (s < steps[q]) { if (steps[q] === Infinity) edge.push(q); steps[q] = s; next[q] = at; }
     }
   }
 }
