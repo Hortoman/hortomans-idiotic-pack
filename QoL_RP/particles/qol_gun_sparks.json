@@ -1,0 +1,63 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "qol:gun_sparks",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "textures/particle/qol_gun"
+      }
+    },
+    "components": {
+      "minecraft:emitter_rate_instant": {
+        "num_particles": "variable.n"
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.05
+      },
+      "minecraft:emitter_shape_sphere": {
+        "radius": 0.05,
+        "direction": "outwards"
+      },
+      "minecraft:particle_initial_speed": "variable.fast * (0.4 + variable.particle_random_1)",
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "0.15 + 0.25 * variable.particle_random_2"
+      },
+      "minecraft:particle_motion_dynamic": {
+        "linear_acceleration": [
+          0,
+          -9,
+          0
+        ],
+        "linear_drag_coefficient": 2.5
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "0.07 * (1.0 - (variable.particle_age / variable.particle_lifetime))",
+          "0.07 * (1.0 - (variable.particle_age / variable.particle_lifetime))"
+        ],
+        "facing_camera_mode": "rotate_xyz",
+        "uv": {
+          "texture_width": 64,
+          "texture_height": 64,
+          "uv": [
+            0,
+            16
+          ],
+          "uv_size": [
+            16,
+            16
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          "variable.r",
+          "variable.g",
+          "variable.b",
+          1
+        ]
+      }
+    }
+  }
+}

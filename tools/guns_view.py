@@ -1,0 +1,31 @@
+"""Pictures of the overhauled guns (QoL_BP/design/guns2.py) from the files the game gets their numbers from. python3 tools/guns_view.py OUTDIR
+First person: the eye is put where his screenshot of 2026-12-25 says the muzzle is (gun_specs.json, "muzzle"). A guess of the pose, good for size and what covers what, not for the exact turn."""
+import json, math, os, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+H = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(H); sys.path[:0] = [H, R + "/QoL_BP/design"]
+import held, guns2, mob_raster as M
+SP = json.load(open(R + "/QoL_BP/design/gun_specs.json")); MET = {"iron": "lime", "copper": "blue", "gold": "red"}
+def faces(kind, metal, pose=None, hide=("flash",)):
+    s = guns2.KINDS[kind](); root = {"name": "gun", "pivot": [0, 0, 0]}; bones, W, Hh = s.bones(root); s.image({"metal": metal, "shot": MET[metal]}).save("/tmp/g2.png"); M.GEO.clear()
+    M.GEO["h"] = {"description": {"texture_width": W, "texture_height": Hh}, "bones": [b for b in bones if b["name"] not in hide]}; M.client = lambda m: {"geometry": {"default": "h"}, "textures": {"default": os.path.relpath("/tmp/g2", M.RP)}}; return M.faces("h", 0, pose or {})
+def view(fs, eye, w=600, h=400, pad=1.12, bg=(150, 156, 168)):
+    P = np.concatenate([p for p, _ in fs]) * (-1, 1, -1) / 16; lo, hi = P.min(0), P.max(0); mid = (lo + hi) / 2; r = np.linalg.norm(hi - lo) / 2 * pad; e = np.array(eye, float); e /= np.linalg.norm(e); img = np.full((h, w, 3), bg, float); d = np.full((h, w), 1e9)
+    M.put(img, d, fs, np.zeros(3), 0, 1, M.camera(mid + e * r * 5, mid, 23)); return np.clip(img, 0, 255).astype(np.uint8)[:, ::-1]
+def first(fs, kind, w=600, h=400):
+    k = SP["kinds"][kind]; mz = {"gun": -7.2, "shotgun": -11.3, "postal": -11.3, "rifle": -13, "postal_rifle": -13}[kind]; f, right, down = SP["kinds"][k.get("like", kind)]["muzzle"]; u = 16 / 1.4
+    eye = np.array([-right * u, down * u + .6, mz + max(f, .9) * u + 5]) / 16; img = np.zeros((h, w, 3)); yy = np.linspace(0, 1, h)[:, None]; img[:] = np.where(yy < .52, 1, 0)[..., None] * (142, 182, 236) + np.where(yy >= .52, 1, 0)[..., None] * (104, 148, 78); d = np.full((h, w), 1e9)
+    q = [(p * (-1, 1, 1), t) for p, t in fs]; E = eye * (1, 1, 1); fwd = np.array([.16, -.03, -1.]); fwd = np.array([0, 0, -1.])
+    M.put(img, d, [(p * (-1, 1, -1), t) for p, t in fs], np.zeros(3), 0, 1, M.camera(E, E + fwd, 84)); cy, cx = h // 2, w // 2; img[cy - 6:cy + 7, cx - 1:cx + 1] = 240; img[cy - 1:cy + 1, cx - 6:cx + 7] = 240; return np.clip(img, 0, 255).astype(np.uint8)
+def page(cells, cols, out):
+    f = ImageFont.load_default(18); rows = []
+    for i in range(0, len(cells), cols):
+        r = []
+        for name, a in cells[i:i + cols]: q = Image.fromarray(a); ImageDraw.Draw(q).text((12, 8), name, fill="black", font=f); r.append(np.array(q))
+        while len(r) < cols: r.append(np.full_like(r[0], 150))
+        rows.append(np.concatenate(r, 1))
+    Image.fromarray(np.concatenate(rows)).save(out); print(out)
+if __name__ == "__main__":
+    o = sys.argv[1]; os.makedirs(o, exist_ok=True); a, b, back = (1, .35, .55), (-1, .4, .9), (-.7, .5, -1); no = ("flash", "hot")
+    page([("Handgun", view(faces("gun", "iron", None, no), a)), ("Handgun, from behind", view(faces("gun", "gold", None, no), back)), ("Shotgun", view(faces("shotgun", "copper", None, no), a)), ("Shotgun, from behind", view(faces("shotgun", "iron", None, no), back)), ("Assault rifle", view(faces("rifle", "gold", None, no), a)), ("Assault rifle, half hot", view(faces("rifle", "copper", None, ("flash", "h5", "h6")), back))], 2, o + "/guns_new.png")
+    page([(n, first(faces(k, m, None, ("flash",) if n.endswith("hot") else no), k)) for n, k, m in (("handgun", "gun", "iron"), ("shotgun", "shotgun", "copper"), ("rifle", "rifle", "gold"), ("rifle, hot", "rifle", "gold"), ("postal", "postal", "gold"), ("still postal", "postal_rifle", "iron"))], 2, o + "/guns_first.png")

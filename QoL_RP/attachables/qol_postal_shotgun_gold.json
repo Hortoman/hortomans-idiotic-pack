@@ -4,7 +4,8 @@
     "description": {
       "identifier": "qol:postal_shotgun_gold",
       "materials": {
-        "default": "entity_alphatest"
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
       },
       "textures": {
         "default": "textures/attachable/qol_postal_shotgun_gold"
@@ -15,22 +16,36 @@
       "animations": {
         "first": "animation.qol_laser_gun.first",
         "third": "animation.qol_laser_gun.third",
-        "shot": "animation.qol_laser_gun.shot"
+        "live": "animation.qol_laser_gun.live_postal"
       },
       "scripts": {
         "pre_animation": [
-          "v.on = q.main_hand_item_use_duration > 0.0;",
-          "v.t = v.on ? math.max(0.0, q.main_hand_item_max_duration - (q.main_hand_item_use_duration - q.frame_alpha + 1.0)) : 0.0;",
-          "v.rest = 0.0;",
-          "v.shot = math.floor(v.t / 34.0);",
-          "v.u = math.mod(v.t, 34.0);",
-          "v.k = (v.on && !v.rest) ? (v.u < 2.0 ? 1.0 - v.u / 3.0 : math.max(0.0, 1.0 - (v.u - 2.0) / 6.0)) : 0.0;",
-          "v.k = v.k * v.k;",
-          "v.push = 2.2;",
-          "v.climb = 16;"
+          "v.r = q.cooldown_time_remaining('qol_kick');",
+          "v.s = q.cooldown_time_remaining('qol_slam');",
+          "v.wired = (v.r > 0.0 || v.s > 0.0) ? 1.0 : (v.wired ?? 0.0);",
+          "v.t = q.main_hand_item_use_duration > 0.0 ? math.max(0.0, q.main_hand_item_max_duration - (q.main_hand_item_use_duration - q.frame_alpha + 1.0)) : -1.0;",
+          "v.u = v.t < 0.0 ? 99.0 : math.mod(v.t, 34.0);",
+          "v.p = v.u < 2.0 ? 1.0 - v.u / 10.0 : math.max(0.0, 1.0 - (v.u - 2.0) / 10.0);",
+          "v.q = v.wired ? math.min(1.0, v.r / 0.5) : (v.t < 0.0 ? 0.0 : v.p);",
+          "v.new = v.q > (v.was ?? 0.0) + 0.03;",
+          "v.side = v.new ? math.random(-1.0, 1.0) : (v.side ?? 0.0);",
+          "v.star = v.new ? math.random(0.8, 1.25) : (v.star ?? 1.0);",
+          "v.was = v.q;",
+          "v.z = math.min(1.0, v.s / 0.8);",
+          "v.k = math.pow(v.q, 3.0) * math.cos((1.0 - v.q) * 400.0) + 1.35 * math.pow(v.z, 2.5) * math.cos((1.0 - v.z) * 300.0);",
+          "v.d = q.life_time - (v.seen ?? -9.0) > 0.25 ? 0.0 : math.min(1.0, (v.d ?? 0.0) + q.delta_time * 5.0);",
+          "v.seen = q.life_time;",
+          "v.low = (1.0 - v.d) * (1.0 - v.d);",
+          "v.sway = (v.sway ?? 0.0) + (math.clamp(q.yaw_speed * 0.25, -5.0, 5.0) - (v.sway ?? 0.0)) * math.min(1.0, q.delta_time * 9.0);",
+          "v.a = q.cooldown_time_remaining('qol_able_postal') <= 0.0;",
+          "v.back = 2.6;",
+          "v.up = 19;",
+          "v.roll = 5;",
+          "v.rs = 0.0;",
+          "v.hs = 0.0;"
         ],
         "animate": [
-          "shot",
+          "live",
           {
             "first": "context.is_first_person == 1.0"
           },
@@ -40,7 +55,7 @@
         ]
       },
       "render_controllers": [
-        "controller.render.qol_laser_gun"
+        "controller.render.qol_gun_postal"
       ]
     }
   }

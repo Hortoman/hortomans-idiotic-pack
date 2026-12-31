@@ -81,6 +81,168 @@
           "volume": 1.0
         }
       ]
+    },
+    "qol.gun.handgun": {
+      "category": "player",
+      "max_distance": 64,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/handgun0",
+          "volume": 1
+        },
+        {
+          "name": "sounds/qol/gun/handgun1",
+          "volume": 1
+        },
+        {
+          "name": "sounds/qol/gun/handgun2",
+          "volume": 1
+        }
+      ]
+    },
+    "qol.gun.rifle": {
+      "category": "player",
+      "max_distance": 64,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/rifle0",
+          "volume": 0.85
+        },
+        {
+          "name": "sounds/qol/gun/rifle1",
+          "volume": 0.85
+        },
+        {
+          "name": "sounds/qol/gun/rifle2",
+          "volume": 0.85
+        },
+        {
+          "name": "sounds/qol/gun/rifle3",
+          "volume": 0.85
+        }
+      ]
+    },
+    "qol.gun.shotgun": {
+      "category": "player",
+      "max_distance": 64,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/shotgun0",
+          "volume": 1
+        },
+        {
+          "name": "sounds/qol/gun/shotgun1",
+          "volume": 1
+        },
+        {
+          "name": "sounds/qol/gun/shotgun2",
+          "volume": 1
+        }
+      ]
+    },
+    "qol.gun.lance": {
+      "category": "player",
+      "max_distance": 64,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/lance0",
+          "volume": 1
+        }
+      ]
+    },
+    "qol.gun.both": {
+      "category": "player",
+      "max_distance": 64,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/both0",
+          "volume": 1
+        }
+      ]
+    },
+    "qol.gun.vent": {
+      "category": "player",
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/vent0",
+          "volume": 1
+        }
+      ]
+    },
+    "qol.gun.hot": {
+      "category": "player",
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/hot0",
+          "volume": 0.8
+        }
+      ]
+    },
+    "qol.gun.ready": {
+      "category": "player",
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/ready0",
+          "volume": 0.6
+        }
+      ]
+    },
+    "qol.gun.pump": {
+      "category": "player",
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/pump0",
+          "volume": 0.7
+        }
+      ]
+    },
+    "qol.gun.hit": {
+      "category": "player",
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/hit0",
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/qol/gun/hit1",
+          "volume": 0.7
+        }
+      ]
+    },
+    "qol.gun.head": {
+      "category": "player",
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/head0",
+          "volume": 0.8
+        }
+      ]
+    },
+    "qol.gun.kill": {
+      "category": "player",
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/kill0",
+          "volume": 0.9
+        }
+      ]
+    },
+    "qol.gun.salvage": {
+      "category": "player",
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/salvage0",
+          "volume": 0.5
+        }
+      ]
     }
   }
 }
