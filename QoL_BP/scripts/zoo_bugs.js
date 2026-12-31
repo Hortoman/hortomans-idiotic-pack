@@ -25,7 +25,7 @@ export const SCENES = {
     dress(t) { rock(t, 1, 9, 1, 2, "red_sandstone"); strew(t, 6, 54, ["deadbush"]); } },
   "Camel Spiders": { side: -1, at: 1, skin: ["sand", "coarse_dirt", "red_sand"], ground: rise(8, 10, 1),
     cast: [["solifuge", "bite", "adult", 0, 4, 4.8, 40, 0], ["solifuge", "run", "young", 0, 6.6, 1.8, 70, 0]],
-    dress(t) { t.at(7, 9, 7, 9, t.g(7, 9) + 1, t.g(7, 9) + 2, "cactus", "sand"); strew(t, 7, 55, ["deadbush"]); } },
+    dress(t) { t.at(6, 7, 6, 7, t.g(6, 7) + 1, t.g(6, 7) + 2, "cactus", "sand"); strew(t, 7, 55, ["deadbush"]); } },
   "Rhinoceros Beetles": { side: -1, at: 2, skin: ["podzol", "moss_block", "dirt_with_roots"], ground: rise(5, 8, 1),
     cast: [["look_rhino_male", "brace", "adult", 0, 3, 2.6, 80, 0], ["look_rhino_male", "lift", "adult", 0, 5.2, 2.6, -80, 0], ["look_rhino_female", "dig", "adult", 0, 6.2, 6.2, -40, 0], ["look_rhino_grub", "coil", "adult", 0, 1.8, 6, 20, 0]],
     dress(t) { t.at(0, 8, 5, 8, t.g(1, 8) + 1, t.g(1, 8) + 2, log("jungle")); fernTree(t, 7, 9, 3); strew(t, 18, 56, ["fern", "short_grass", "brown_mushroom"]); } },
@@ -68,7 +68,7 @@ export function insectHouse({ box, stair, slab, F }) {
   const step = (v) => H.half - Math.abs(v), roof = (v) => WALL + 1 + (step(v) >> 1);                       // the roof's block over v; every second one is only half a block high
 
   // the way from the road, lamps on both sides, and a bed along the walls
-  at(-2, 2, 143, H.z0 - 1, 0, 0, "grass_path");
+  at(-2, 2, 143, H.z0 - 1, 0, 0, "grass_path"); at(-2, 2, 143, H.z0 - 1, 1, 1, "air");
   for (const z of [145, 150]) { both(4, 4, z, z, 1, 1, "spruce_fence"); both(4, 4, z, z, 2, 2, "lantern"); }
   both(H.half + 1, H.half + 2, H.z0 + 1, H.z1, 0, 0, "podzol");
   for (let z = H.z0 + 1, i = 0; z <= H.z1; z++, i++) { both(H.half + 1, H.half + 1, z, z, 1, 1, SOFT(i % 5 === 2 ? "azalea_leaves_flowered" : "azalea_leaves")); both(H.half + 2, H.half + 2, z, z, 1, 1, ["oxeye_daisy", "cornflower", "fern", "dandelion", "fern", "poppy", "azure_bluet"][i % 7]); }
@@ -105,7 +105,7 @@ export function insectHouse({ box, stair, slab, F }) {
     else { const f = -s.side * FRONT; at(f, f, e.u0 + 1, e.u1 - 1, 1, 4, "glass"); at(f, f, e.u0, e.u1, 5, 5, FRAME + ' ["pillar_axis"="z"]'); for (const u of [e.u0, e.u1]) at(f, f, u, u, 1, 4, FRAME); }
     const put = (x, v, x2, v2, y0, y1, t) => { const [ax, az] = where(x, v), [bx, bz] = where(x2, v2); box(X + Math.min(ax, bx), F + y0, Math.min(az, bz), X + Math.max(ax, bx), F + y1, Math.max(az, bz), wood(t)); };
     stage(e.title, put, W, D, 6, s);
-    put(W >> 1, 1, W >> 1, 1, 0, 0, LAMP); for (let v = 2; v < D; v += 4) put(1, v, W - 2, v, WALL - 1, WALL - 1, "light_block_15");      // seen by nobody, as in the museum
+    put(W >> 1, 1, W >> 1, 1, 0, 0, LAMP); put(W >> 1, 1, W >> 1, 1, 1, 1, "air"); for (let v = 2; v < D; v += 4) put(1, v, W - 2, v, WALL - 1, WALL - 1, "light_block_15");      // seen by nobody, as in the museum
     if (end) at(e.post, e.post, GLASS, GLASS, 1, 4, FRAME);
     box(e.sign.x, e.sign.y, e.sign.z, e.sign.x, e.sign.y, e.sign.z, `wall_sign ["facing_direction"=${e.face}]`); box(e.button.x, e.button.y, e.button.z, e.button.x, e.button.y, e.button.z, `stone_button ["facing_direction"=${e.face}]`);
   }
