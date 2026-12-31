@@ -105,7 +105,7 @@ def main(folder=None):
                     else: at_ = {"maw": 1.25, "back": 1.0}[info["held"]]; into = np.array(q[20]) + ((0, -.7, 0) if info["held"] == "maw" else (np.array(q[0]) - q[20]) * (.6, 0, .6) + (0, -.35, 0)); w = S(j / FPS, at_, at_ + .3); p = (sn - (0, 1.1, 0)) * (1 - w) + into * w; u = j / FPS; ch = S(u, at_ + .3, at_ + .6) * (1 - S(u, rel / FPS - .45, rel / FPS - .1)); p = p + np.array((.12 * math.sin(u * 17), -.42 * ch * S(u, at_ + .3, at_ + 1.5) + .24 * ch * math.sin(u * 17.6), .10 * ch * math.sin(u * 23)))          # chewed: thrown about, and lower with every bite
                     h.append([round(float(v), 2) for v in p])
                 x["held"] = h
-            if n != "charge": settle(x, J, n in ("gape", "herd", "snatch"))
+            if n != "charge": settle(x, J, n.split("_from_")[0] in ("gape", "herd", "snatch"))
             x["ev"] = sorted(x["ev"] + [[j, w] for j, w in A.CLACKS.get(("R" if b == "L" else b, n), {}).items()], key=lambda e: e[0])
             Js = J + ([J[0]] if loop else []); x["j"] = PB.pack(Js); out[b]["acts"][n] = x
         print(b, len(acts), "moves", flush=True)
