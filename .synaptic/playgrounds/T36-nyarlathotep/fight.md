@@ -78,10 +78,10 @@ Under 12 % of a bar he sends no more: he shall not die of his own worms.
 |---|---|---|
 | Tower with the skull in it | swallows three times, bends back, spits the skull at a player; the tower stays, without a skull | step aside |
 | On you | hangs on, three bites are its first meal | strike it off |
-| Worm | every fed worm that reaches it is one step: body 2 of tendrils only, body 3 of tendrils only, a new tower | kill the carriers, kill it |
+| Worm | a fed worm that reaches it is one step, at most one every 3.4 s: body 2 of tendrils only, body 3 of tendrils only, a new tower | kill the carriers, kill it |
 | Beaten as 2 or 3 | lies helpless for 7 s; living worms and towers come to help it | go for it: it takes 1.6 times the damage |
 | The first tower falls | leaves his skeleton; a skull in need runs to it and is body 3 with bones | reach the skull first |
-| Killed as a worm | as long as a tower stands, another grows in it after 25 s | bring the towers down in that time |
+| Killed as a worm | the very first time it grows instead of dying; later, as long as a tower stands, another grows in it after 25 s | bring the towers down in that time |
 | Nothing stands, no skull | he is dead | |
 
 - **How many towers come has no end; how many stand at once is 6**, because each is 2500 faces on a telephone (`RULE.towers`). Then a meal heals all of them instead.
@@ -121,4 +121,4 @@ Measured: he stood still shedding worms for 17 to 20 % of every body, roared onc
 
 ## 7. Still to do, in this order
 
-1. A page in the cheat menu and the start in `main.js`, so that he can try him: only when it may go to main. 2. The place in the Mars temple, the summoning, the reward. 3. Sound: each kind of flesh one sound of its own; now borrowed from the game. 4. Colour law checked against every move. 5. `gather` and `forest` of the giants look alike. 6. His test.
+1. Done: he can be tried from the cheats. 2. The place in the Mars temple, the summoning, the reward. 3. Sound: his voice is his own since 2.107.0; bites, slime, wood and fire are still borrowed from the game. 4. Colour law checked against every move. 5. `gather` and `forest` of the giants look alike. 6. His test.

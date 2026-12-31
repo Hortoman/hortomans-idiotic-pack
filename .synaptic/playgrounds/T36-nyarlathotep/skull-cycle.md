@@ -26,7 +26,7 @@ tags: [bosses, nyarlathotep]
 
 It replaced "three meals, then a bloom"; [the fight, 4](fight.md) tells the new rules in short.
 
-## Why he saw it
+## Why he saw it (the state before 2.107.0)
 
 Body 4 (`phase4`) is drawn without a skull, body 6 (`grown`) with one, and nine seconds after a tower has grown the script lets the next small skull out (`RULE.next` in `nyar_blood.js`), while the grown one keeps its own.
 

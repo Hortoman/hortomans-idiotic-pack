@@ -39,7 +39,7 @@ Ordered by the owner (2026-12-31, 20:40: "consolidate every finding in this chat
 | 9 | **Conductor and mock fights:** `fight.mjs` for many seeds and players, against what the script really did | every moment there, in order, never silent by mistake, changes only at the end of a bar |
 | 10 | **Listening page:** the parts, the live tower, and the two whole tracks (`whole.py`, `page.py`), private | he listens |
 | 11 | **Corrections:** his words into this note, then again from 5 or 6 | he says it is right |
-| 12 | **Into the pack** on his word: conductor into `radio.js`, a switch in the menu, size weighed, release | he hears it in the game |
+| 12 | **Into the pack** on his word: conductor through `soundscape.js`, a switch in the menu, size weighed, release | he hears it in the game |
 
 ## How a song is built (measured)
 

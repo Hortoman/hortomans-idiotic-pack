@@ -69,8 +69,6 @@ One boss at a time, a release after each.
 - Made-up fights: with a good player 1.5, with an average one 2.2 joined blows a minute. Odds alone in the best netherite: good 12, average 5 of 24; two good 18, four good 20.
 - `hydra_test.mjs` (joins within 4 blocks, 9 for one after `pecks`; each warns more than half a second), `boss_chain_test.mjs`. Never seen in the game.
 
-The rule now lives in `boss_flow.js` (`joined`, `flowing`), for any boss with clips named `B_from_A`.
-
 **Nyarlathotep**
 
 - 43 new clips, nothing drawn anew: `tools/nyarlathotep/living/flows.py` (`LIST`) enters the second move late and grows it out of the first one's last picture, bone by bone; then `tools/nyarlathotep/fight/install.py flows` (needs `~/.cache/nyar`, which one full run makes). `dial=False` keeps his blows off the speed dial, as before.
@@ -100,3 +98,10 @@ Numbers that did it: hydra `harm` 2.5; Nyarlathotep `harm` 2.8 to 2.5, `soft` 1.
 - [x] T59.4 Nyarlathotep: 2.107.0, `nyar_test.mjs`; with it the skull's round, `nyar_blood_test.mjs`
 - [x] T59.5 all three to like odds, solo and in groups: 2.107.0, the table above
 - [ ] T59.6 `(him)` his test: T3.155 to T3.157
+- [ ] T59.7 The arena after the skull's round: `tools/arena/practise.mjs` again (it writes `page/known.js`), `build.py` (needs the rendered music: `tools/sound/fetch.sh`, `make.py`), publish the page; then the "State" of the page about the three bosses
+
+## Log
+
+- [2026-12-31, 21:44] T59.3 to T59.5 held back on the branch `nyarlathotep-iterating`: "Do not push to live yet because we are auditing the brain and we don't want conflicts."
+- [2026-12-31, 23:10] "Wait for Alfaro's sign, he will [check] everything and push to live." So the owner's Claude released nothing.
+- [2027-01-01] Alfaro looked at the branch and joined it into 2.107.0, together with the music, the voices, 2.106.101 and the brain. Mended: one borrowed scream of the Warden, a body dressed after it was gone.

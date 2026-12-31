@@ -26,7 +26,7 @@ He sent the sound of all four as files (2026-12-31, 21:31). They are not in the 
 - [x] T60.6a To listen: in the arena, with sliders for music, voices and thuds, and every cry alone
 - [ ] T60.6b `(him)` He listens and names the bad ones (the page shows the name of each)
 - [x] T60.7 In the scripts of the three bosses in place of the borrowed throats · `boss_voice_test`, all boss tests clean
-- [ ] T60.8 A version of the pack, on his word or with the next one of T59
+- [x] T60.8 A version of the pack: 2.107.0
 - [ ] T60.9 Audition the rest of the actors (3,600 of 10,700 heard) if one throat does not please him
 - [x] T60.10 Real words (he said yes, 23:04): five lines, 16 takes, bodies 3 and 4 · `words.py`, `speak` in `boss_voice.js`
 
@@ -39,13 +39,8 @@ He sent the sound of all four as files (2026-12-31, 21:31). They are not in the 
 - [2026-12-31, 23:04] Words: "fuck you", "I'll eat your guts hahahaha", "worm!" and two of my choice. Then: "After alfaro will spike and push all together".
 - [2026-12-31] "Alfaro will push, just prepare." So **Alfaro makes the release, I do not.** (Before, I had misread that sentence as "afterwards we talk".) Voices, words and music are on main and ready as one version.
 
-## Ready for Alfaro: 2.107.0
+## In 2.107.0
 
-1. Everything is on main: voices of the three bosses, five lines of Humbaba, music of Babel and Humbaba with a switch.
-2. `python3 tools/raise_version.py 2.107.0` writes the number everywhere and the text from `tools/NEXT.md` into the changelog.
-3. Commit `2.107.0: music and voices`, push to main. GitHub tests, builds and publishes it.
-4. Anyone else who raises the version on main before that publishes all of this too, only without its text: so raise it with the tool.
-
-Rehearsed in a copy (2026-12-31): ALL GOOD, all mock tests clean, download 100.6 MB, of which about 17 are new.
+Voices, words, music with a switch, the joined blows and the skull's round go out in one version, which Alfaro joins and publishes. **The number is raised and the changelog written: do not run `raise_version.py 2.107.0` again.** The next version starts with a new text in `tools/NEXT.md`.
 
 **Not tested in the game.** What to listen for: T3.153 and T3.154 in the [game tests](../T3-game-tests/tasks.md).

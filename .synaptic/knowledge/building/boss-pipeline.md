@@ -55,7 +55,7 @@ When a mob or a boss is finished: one line back into the table's note, or nothin
 
 ## What is shared code
 
-`boss_brain.js` choosing, no game calls · `boss_flow.js` blows that run into each other (clips `B_from_A`; drawn by `tools/nyarlathotep/living/flows.py`, for the hydra by `FLOWS` in `tools/hydra/attacks.py`) · `boss_kit.js` the fight (its head lists every field and hook) · `tools/boss/pack_boss.py` drawings to game files and `<boss>_data.js` with every joint; a second model on the same bones: property `qol:dress` · `tools/boss/template_boss.js`, `new_boss.py` · `tests/boss_lab.mjs` made-up world and players, recorder · `tests/boss_card.mjs` the report · `tests/straw_boss_test.mjs` the smallest whole boss, 60 lines.
+`boss_brain.js` choosing, no game calls · `boss_flow.js` blows that run into each other (clips `B_from_A`; drawn by `tools/nyarlathotep/living/flows.py`, for the hydra by `FLOWS` in `tools/hydra/attacks.py`) · `boss_kit.js` the fight (its head lists every field and hook) · `tools/boss/pack_boss.py` drawings to game files and `<boss>_data.js` with every joint; a second model on the same bones: property `qol:dress` (bodies without their skeleton: `tools/nyarlathotep/living/strung.py`) · `tools/boss/template_boss.js`, `new_boss.py` · `tests/boss_lab.mjs` made-up world and players, recorder · `tests/boss_card.mjs` the report · `tests/straw_boss_test.mjs` the smallest whole boss, 60 lines.
 **Humbaba's own, as example:** `tools/humbaba/living/` (`flesh`, `basics`, `strings`, `gaits`, `changes`, `game.py`, `install.py`), `humbaba.js`, `humbaba_summit.js`, `humbaba_test.mjs`, `court_test.mjs`.
 
 ## How to draw and wire
