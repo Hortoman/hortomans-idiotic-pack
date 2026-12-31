@@ -222,8 +222,49 @@ for b in (1, 2, 3, 4):
     f, T = belly(b); add(b, "belly", f, T, strikes=hits(.78, .95, ("belly",), 9), events=ev((.1, "breath"), (.93, "thud")))
     f, T, road, end = charge(b); add(b, "charge", f, T, road=road, strikes=hits(.98, end + .05, (*H, "belly"), 9), events=ev((.05, "grunt"), (.95, "roar"), (1.2, "step"), (1.5, "step"), (1.8, "step"), (end + .2, "drag")))
 for b in (1, 2, 3, 4): f, T = single(b, REAR, CLOSE, go=.55, at=.68, hold=.25, back=.7, splay=24, inward={3: 6, 4: 62}.get(b, 0)); add(b, "nip", f, T, strikes=hits(.56, .74, HEADS[b], 7), events=ev((.05, "creak"), (.55, "swish"), (.70, "snap")), links=[fr_(1.2)])          # for who stands between the hands and the teeth
+# ---- over you: who stands under the head has it above him. It comes down slowly, chattering, stops chattering, and then
+over_ = [(-112, 112), (-110, 126), (-103, 141), (-90, 149), (-77, 143), (-70, 128), (-69, 110), (-71, 90), (-61, 52)]; HOVER = {b: both(lambda sd: stance(over_, b, sd)) for b in (1, 2, 3, 4)}; TIP_ = PIV[IX["hd"]] + V.F0 @ np.array((0, -2., -72.)); JO = ("nk10", "nk7", "nk4", "nk2")
+def tips(s):
+    R = s.world(); P = [None] * len(R)
+    for i in range(len(R)): P[i] = s.p if V.PAR[i] < 0 else P[V.PAR[i]] + R[V.PAR[i]] @ (PIV[i] - PIV[V.PAR[i]])
+    h = IX["hd"]; return P[h] + R[h] @ (TIP_ - PIV[h]), P
+def head_to(s, goal, n=6):
+    """the neck finds a way for the teeth to a place"""
+    for _ in range(n):
+        t, P = tips(s); e = np.array(goal, float) - t; L = np.linalg.norm(e)
+        if L < .8: break
+        e *= min(1, 26 / L); J = np.array([np.cross(a, t - P[IX[j]]) for j in JO for a in ((1., 0, 0), (0, 1., 0))]).T; q = np.clip(np.degrees(J.T @ np.linalg.solve(J @ J.T + 90 * np.eye(3), e)), -14, 14); [(s.turn(j, (1, 0, 0), q[2 * i]), s.turn(j, (0, 1, 0), q[2 * i + 1])) for i, j in enumerate(JO)]
+    return s
+UNDER = -106.          # how far before it the player stands who is right under it
+def above_you(t, sd, b, drop=1.36, floor_=1.48, off=2.35):
+    """where the teeth are: circling over his hair, lower and lower; still; down; and if he got away, after him along the ground"""
+    x0 = sd * (15 if b > 2 else 0); c = S(t, .3, .7) * (1 - S(t, 1.1, 1.3)); d = out(t, drop, floor_); m = S(t, floor_ + .05, floor_ + .25) * (1 - S(t, off - .1, off + .1)); w = 2 * pi * t
+    return np.array((x0 * (1 - .55 * d) + 9 * c * sin(w * 1.15) + 17 * m * sin(w * 1.5 + (0 if b < 3 else sd)), smooth_(58 - 16 * S(t, .5, 1.25), 11., d) + 2.5 * m * abs(sin(w * 5)), UNDER + 7 * c * cos(w * 1.15) - 12 * m * sin(w * .9)))
+smooth_ = lambda a, b, w: a * (1 - w) + b * w
+def mince(b, T=3.2, drop=1.36, floor_=1.48, off=2.35):
+    def f(t):
+        def g(s, sd):
+            up, dn, bk = S(t, 0, .45), out(t, drop, floor_), S(t, off, T - .08); q = blend(s, HOVER[b][sd], up) if bk <= 0 else blend(HOVER[b][sd], s, bk); q.arm, q.leg = [v.copy() for v in s.arm], [v.copy() for v in s.leg]; k = up * (1 - bk)
+            q.p = q.p + np.array((0, 5 * up * (1 - dn) - 13 * dn, 9 * up * (1 - dn) + 2 * dn)) * (1 - bk); q.turn("bd1", (1, 0, 0), (4 * up * (1 - dn) - 5 * dn) * (1 - bk)); q.arm[0] = q.arm[0] + np.array((sd * 9 * k, 0, 6 * k))
+            if t > .12 and k > .02: q = blend(q, head_to(q.copy(), above_you(t, sd, b), 8), min(1, k * 1.15))
+            q.jaw = s.jaw * (1 - k) + k * (6 + 44 * S(t, drop - .1, drop) * (1 - out(t, floor_ - .02, floor_ + .05))); q.nod += 6 * k * (1 - dn); q.splay = (s.splay + (26 * S(t, .2, .8) * (1 - dn)) * k) if b == 2 else 0
+            if b == 4: q.mo = 24 * k
+            return q
+        return fix(share(cp(BASE[b]), g), b, t)
+    return f, T
+def gnaw(b, T=3.3, let=2.55):
+    """it has you by the head and shoulders, lifted off the ground, and goes on chattering. Two heads: each wants you"""
+    def f(t):
+        def g(s, sd):
+            up, bk = S(t, .12, .75), S(t, let + .1, T - .08); q = blend(HOVER[b][sd], s, bk); q.arm, q.leg = [v.copy() for v in s.arm], [v.copy() for v in s.leg]; k = S(t, .1, .35) * (1 - S(t, let - .25, let)); w = 2 * pi * t; th = bump(t, let - .4, let + .35)
+            q.p = q.p + np.array((0, -11 * (1 - up) + 3 * k * sin(w * 2.1), 7 * up * (1 - bk) - 9 * th)); q.turn("bd1", (1, 0, 0), -4 * (1 - up) + 4 * up * (1 - bk)); x = (sd * (10 + 9 * k * sin(w * 1.6)) if b > 2 else 13 * k * sin(w * 1.45)); q = blend(q, head_to(q.copy(), (x, smooth_(12, 52, up) + 7 * k * sin(w * 2.9 + (sd if b > 2 else 0)) - 16 * th, UNDER - 6 * k * cos(w * 1.45) - 22 * th), 8), 1 - bk); q.jaw = (7 if t < let else 38 * (1 - bk)) + s.jaw * bk; q.bend("hd", (0, 0, 1), 11 * k * sin(w * 1.45 + 1) * (sd if b > 2 else 1)); q.splay = (10 + 8 * k * abs(sin(w * 2.2))) * (1 - bk) + s.splay * bk if b == 2 else 0; return q
+        return fix(share(cp(BASE[b]), g), b, t)
+    return f, T
+for b in (1, 2, 3, 4):
+    f, T = mince(b); add(b, "mince", f, T, strikes=[], danger=[fr_(1.40), fr_(2.30)], events=ev((.05, "breath"), (1.36, "swish"), (1.5, "snap"), (2.4, "breath")), open=[fr_(2.35), fr_(3.1)])
+    if b < 4: f, T = gnaw(b); add(b, "gnaw", f, T, held="mouth", release=fr_(2.55), events=ev((.05, "burst"), (.45, "bite1"), (.9, "bite1"), (1.35, "bite1"), (1.8, "bite1"), (2.25, "chew"), (2.55, "throw")))
 # ---- 1: whole. one long neck, one long mouth
-f, T = single(1, {1: V.SQZ}, LOW, go=1.15, at=1.29, hold=.75, back=1.0, chat=7.5); add(1, "snap", f, T, strikes=hits(1.17, 1.36, HEADS[1], 9), events=ev((.05, "chatter_short"), (.75, "creak"), (1.13, "swish"), (1.31, "snap")), open=[fr_(1.45), fr_(2.6)])
+f, T = single(1, {1: V.SQZ}, LOW, go=1.15, at=1.29, hold=.75, back=1.0); add(1, "snap", f, T, strikes=hits(1.17, 1.36, HEADS[1], 9), events=ev((.75, "creak"), (1.13, "swish"), (1.31, "snap")), open=[fr_(1.45), fr_(2.6)])
 f, T = single(1, REAR, LOW, go=.55, at=.68, hold=.12, back=.6); add(1, "peck", f, T, strikes=hits(.56, .72, HEADS[1], 6), events=ev((.05, "creak"), (.55, "swish"), (.70, "snap")), links=[fr_(1.1)])
 for n, a in (("reap_r", 66), ("reap_l", -66)): f, T = sweep(1, a, -a); add(1, n, f, T, strikes=hits(.82, 1.34, HEADS[1] + ("neck",), 8), events=ev((.1, "breath"), (.82, "swish")))
 f, T = hammer(1); add(1, "hammer", f, T, strikes=hits(.98, 1.16, HEADS[1] + ("neck",), 11), events=ev((.1, "creak"), (.95, "swish"), (1.13, "thud")), open=[fr_(1.2), fr_(2.1)])
@@ -270,18 +311,6 @@ WALK_T, WALK_K, WALK_D = 1.5, .66, .62
 def trot(t): return gnash(V.run(t * V.RUN_T / WALK_T, WALK_K, WALK_D, 13.), .45, 2 * pi * t / WALK_T)
 def gallop(t): return gnash(V.run(t), .55, 2 * pi * t / V.RUN_T)
 twin("walk", trot, WALK_T, 1, pace=2 * V.STEP * WALK_K / WALK_D / 16 / WALK_T, events=ev((0., "step"), (.75, "step"))); twin("run", gallop, V.RUN_T, 1, pace=V.RUN_STRIDE / 16 / V.RUN_T, events=ev((0., "gallop"), (.46, "gallop")))
-def tips(s):
-    R = s.world(); P = [None] * len(R)
-    for i in range(len(R)): P[i] = s.p if V.PAR[i] < 0 else P[V.PAR[i]] + R[V.PAR[i]] @ (PIV[i] - PIV[V.PAR[i]])
-    h = IX["hd"]; return P[h] + R[h] @ (TIP_ - PIV[h]), P
-TIP_ = PIV[IX["hd"]] + V.F0 @ np.array((0, -2., -72.)); JO = ("nk10", "nk7", "nk4", "nk2")
-def head_to(s, goal, n=6):
-    """the neck finds a way for the teeth to a place"""
-    for _ in range(n):
-        t, P = tips(s); e = np.array(goal, float) - t; L = np.linalg.norm(e)
-        if L < .8: break
-        e *= min(1, 26 / L); J = np.array([np.cross(a, t - P[IX[j]]) for j in JO for a in ((1., 0, 0), (0, 1., 0))]).T; q = np.clip(np.degrees(J.T @ np.linalg.solve(J @ J.T + 90 * np.eye(3), e)), -14, 14); [(s.turn(j, (1, 0, 0), q[2 * i]), s.turn(j, (0, 1, 0), q[2 * i + 1])) for i, j in enumerate(JO)]
-    return s
 def snatch(t, go=.42, end=.60):
     """in full run: jaws laid flat like mandibles, wide, then shut on what is there"""
     P = V.run(t); Q = {}
@@ -314,6 +343,14 @@ def stumble(t, T=1.7):
     return share(P, g)
 twin("stumble", stumble, 1.7, open=[2, 28], events=ev((0., "burst"), (.05, "wail"), (.4, "thud")))
 HOLE = (0., 66., -118.); BITE_T = 2.3          # where the head hangs when the back of the other has it, and for how long
+def mince2(t, T=3.1, drop=1.32, floor_=1.44, off=2.3):
+    """the same, on two legs: the whole half stands over you and its head hangs between its own hands and yours"""
+    P = cp(LOOK)
+    def g(s, sd):
+        up, dn, bk = S(t, 0, .42), out(t, drop, floor_), S(t, off, T - .08); k = up * (1 - bk); q = s.copy(); q.p = q.p + np.array((0, 4 * up * (1 - dn) - 12 * dn, 8 * up * (1 - dn))) * (1 - bk); q.turn("bd1", (1, 0, 0), (5 * up * (1 - dn) - 6 * dn) * (1 - bk)); goal = above_you(t, 0, 1, drop, floor_, off); q = blend(s, head_to(q.copy(), goal, 10), k) if k > .02 else q; q.arm, q.leg = s.arm, s.leg
+        q.jaw = s.jaw * (1 - k) + k * (6 + 44 * S(t, drop - .1, drop) * (1 - out(t, floor_ - .02, floor_ + .05))); q.lace = 0; q.maw = .5; q.mt = t * 9; q.mo = 20 * k; return q
+    return share(P, g)
+twin("mince", mince2, 3.1, strikes=[], danger=[fr_(1.36), fr_(2.26)], events=ev((.05, "wail"), (1.32, "swish"), (1.46, "snap")), open=[fr_(2.3), fr_(3.0)])
 def snagged(t, T=BITE_T):
     """it bit into the other one's back, and the back bit back: head in the grinder to the eyes, pulls, pulls, tears loose"""
     P = cp(LOOK); hold = 1 - S(t, T - .55, T - .38); tug = sin(2 * pi * 2.4 * t) * hold * S(t, .15, .4); free_ = bump(t, T - .5, T)
@@ -419,9 +456,44 @@ def stitched(b, name, F):
         for a in ("jaw", "nod"): v = (getattr(R, a) + getattr(L, a)) / 2; setattr(R, a, v); setattr(L, a, v)
         v = 0. if b == "1" else max((R.splay + L.splay) / 2, 5. if bite else 9.); R.splay = L.splay = v
     return F
+# ==== the teeth. They are its voice: which teeth, how fast, and when they stop, says what comes. One score for all moves
+BEAT = {2: (1., 0.), 3: (1., .55, 0.), 4: (.7, 1., .6, 0.), 6: (.5, .9, 1., .9, .5, 0.)}          # ticks from one clack to the next: 2 frantic, 3 fast, 4 at a run, 6 slow. the last tick is shut
+B_ = "both"
+def many_teeth(s2=None):
+    c = {}
+    for b in "1234":
+        c[b] = dict(idle=[(.55, 1.30, 3, 13, B_), (3.0, 3.6, 2, 10, B_)], walk=[(.80, 1.0, 4, 11, B_), (1.60, 1.80, 4, 8, B_)], run=[(None, None, 4, 15, B_)], turn_r=[(.3, .9, 3, 10, B_)], turn_l=[(.3, .9, 3, 10, B_)], stagger=[(.9, 1.6, 3, 9, B_)], crash=[(.9, 1.9, 2, 10, B_)], pant=[(2.0, 2.65, 3, 11, B_)], roar=[(.35, 1.75, 2, 40, B_)],
+            paw_r=[(.05, .45, 3, 11, B_)], paw_l=[(.05, .45, 3, 11, B_)], mule_r=[(.05, .4, 3, 11, B_)], mule_l=[(.05, .4, 3, 11, B_)], belly=[(.1, .65, 2, 12, B_)], charge=[(.15, .9, 3, 18, B_), (.98, 2.3, 4, 20, B_)], nip=[(.04, .42, 2, 18, B_)], mince=[(.30, .75, 3, 22, B_), (.75, 1.25, 2, 28, B_), (1.55, 2.35, 2, 30, B_)], gnaw=[(.15, 2.2, 3, 20, B_)])
+    c["1"].update(snap=[(.0, .55, 3, 20, B_), (.55, 1.0, 2, 24, B_)], peck=[(.04, .42, 2, 18, B_)], reap_r=[(.1, .62, 3, 16, B_), (.82, 1.36, 2, 17, B_)], reap_l=[(.1, .62, 3, 16, B_), (.82, 1.36, 2, 17, B_)], hammer=[(.2, .5, 3, 22, B_), (.5, .82, 2, 26, B_)], hammer_late=[(.2, .6, 3, 22, B_), (.85, 1.16, 2, 28, B_)], wake=[(4.6, 5.3, 3, 12, B_), (5.5, 6.7, 2, 34, B_)])
+    c["2"].update(gape=[(.05, .5, 3, 28, B_), (.5, .84, 2, 36, B_)], peck=[(.04, .38, 2, 22, B_)], reap_r=[(.1, .55, 3, 18, B_), (.72, 1.2, 2, 17, B_)], reap_l=[(.1, .55, 3, 18, B_), (.72, 1.2, 2, 17, B_)], hammer=[(.2, .45, 3, 24, B_), (.45, .74, 2, 30, B_)], scream=[(.35, .66, 2, 26, B_), (.70, 1.85, 2, 44, B_)], shake=[(.2, 2.1, 3, 20, B_)])
+    c["3"].update(idle=[(.5, 1.2, 3, 16, 1), (1.4, 2.1, 3, 16, -1), (3.6, 4.2, 2, 13, B_)], peck_r=[(.04, .47, 2, 22, 1), (1.0, 1.4, 3, 16, -1)], peck_l=[(.04, .47, 2, 22, -1), (1.0, 1.4, 3, 16, 1)], pecks=[(.0, .32, 2, 22, 1), (.5, .82, 2, 22, -1), (1.25, 1.57, 2, 22, 1), (1.75, 2.07, 2, 22, -1)], feint=[(.0, .36, 2, 26, 1), (.60, 1.6, 2, 26, 1)], scissor=[(.1, .6, 3, 20, B_), (.6, 1.02, 2, 28, B_)], hammers=[(.2, .7, 3, 22, B_), (1.05, 1.35, 2, 24, -1)], reap_r=[(.1, .55, 3, 16, B_), (.72, 1.2, 2, 17, B_)], reap_l=[(.1, .55, 3, 16, B_), (.72, 1.2, 2, 17, B_)])          # one asks, the other answers. the feint: the loud one is not the one that bites
+    c["4"].update(idle=[(.4, 1.1, 3, 15, B_), (2.3, 2.9, 2, 14, "lips")], herd=[(.1, .5, 3, 24, B_), (.5, .9, 2, 30, B_), (.98, 1.38, 2, 38, B_)], pecks=[(.0, .30, 2, 22, B_), (.95, 1.5, 2, 24, B_)], scissor=[(.1, .55, 3, 20, B_), (.55, .88, 2, 28, B_)], hammers=[(.2, .45, 3, 22, B_), (.45, .70, 2, 28, B_)], maw=[(.05, .45, 3, 24, "lips"), (.45, .82, 2, 30, "lips"), (.1, .8, 2, 18, B_)], inhale=[(1.0, 2.5, 2, 18, "lips")], fed=[(.05, .9, 3, 14, 1)])
+    t = dict(idle=[(.3, 1.05, 3, 19, B_), (1.45, 2.05, 2, 16, B_)], walk=[(None, None, 3, 14, B_)], run=[(None, None, 3, 22, B_)], snatch=[(.04, .38, 2, 44, B_)], swallow=[(1.9, 2.8, 3, 26, B_)], whip=[(.04, .48, 2, 28, B_), (.62, .96, 2, 18, B_)], pounce=[(.04, .48, 2, 28, B_)], slam_r=[(.62, 1.2, 2, 26, B_)], slam_l=[(.62, 1.2, 2, 26, B_)], bicker_r=[(.10, 2.0, 2, 28, B_)], bicker_l=[(.10, 2.0, 2, 28, B_)], butt=[(.45, .8, 2, 30, B_)], stumble=[(.8, 1.5, 3, 16, B_)], mince=[(.25, .7, 3, 24, B_), (.7, 1.2, 2, 30, B_), (1.5, 2.3, 2, 30, B_)]); c["R"] = c["L"] = t
+    return c
+SCORE = many_teeth()
+def chatter(b, name, F):
+    """jaws clap from open to quite shut, the skull shakes with it, and in body 2 all four quarters do. returns the ticks in which teeth meet"""
+    hit = {}; N = len(F)
+    for a, z, p, amp, who in SCORE.get(b, {}).get(name, ()):
+        for j, P in enumerate(F):
+            t = j / V.FPS; e = 1. if a is None else S(t, a, a + .10) * (1 - S(t, z - .08, z + .02)); k = j % p
+            if e <= 0: continue
+            v = BEAT[p][k]
+            for sd in P:
+                s = P[sd]
+                if who == "lips": s.mo = s.mo * (1 - e) + e * (amp * v - 8); continue
+                if who != B_ and sd != who: continue
+                s.top = max(getattr(s, "top", 0.), e * amp); s.jaw = s.jaw * (1 - e) + e * (amp * v + .5); s.nod += e * 2.2 * v; s.bend("hd", (0, 0, 1), e * 1.8 * (v - .5) * (1 if (j // p) % 2 else -1))
+                if b == "2": w = BEAT[p][(k + p // 2) % p]; s.splay = s.splay * (1 - .6 * e) + .6 * e * (8 + 22 * w)
+            if e > .5 and k == p - 1 and (p > 2 or (j // 2) % 2 == 0): hit[j] = "clack" if who != "lips" else "clack_low"
+    return hit
+CLACKS = {}
+def clear_(s):
+    """off the floor with the jaws as wide as they get in this rattle, or the neck would jump with every clack"""
+    j = s.jaw; s.jaw = max(j, getattr(s, "top", 0.)); V.above(s, 4.6); s.jaw = j; s.top = 0.; return s
 def frames(b, name):
     """a move, drawn and then felt"""
-    f, T, loop, i = M[b][name]; N = fr_(T); F = [f(j * T / N) for j in range(N if loop else N + 1)]; F = RE.react(F, loop, i["joined"], i["k"])
+    f, T, loop, i = M[b][name]; N = fr_(T); F = [f(j * T / N) for j in range(N if loop else N + 1)]; CLACKS[b, name] = chatter(b, name, F); F = RE.react(F, loop, i["joined"], i["k"])
     if b in "RL5" or (b, name) == ("4", "split"): [V.legs(s) for P in F for s in P.values()]
     if b == "5": return F
-    return stitched(b, name, [{sd: V.above(s, 4.6) for sd, s in P.items()} for P in F])          # the floor is a part too, and so is the seam
+    return stitched(b, name, [{sd: clear_(s) for sd, s in P.items()} for P in F])          # the floor is a part too, and so is the seam
