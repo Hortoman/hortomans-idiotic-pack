@@ -2,6 +2,8 @@ import { world, system, ItemStack, BlockPermutation } from "@minecraft/server";
 import { warnOnce, isCreative } from "./util.js";
 import { raidSpot, registerPopulator } from "./anthill.js";
 import { soldierStep, onCells } from "./colony.js";
+import { porterStep, isPorter } from "./porter.js";
+import { layCrumbs } from "./crumbs.js";
 import { timed } from "./ruler.js";
 
 // The ant colony (worker, soldier, larva; the queen is in queen.js). Everything here is script logic around the data-driven pieces:
@@ -138,13 +140,15 @@ function release(w, st) {
   try { if (larva && w) w.getComponent("minecraft:rideable")?.ejectRider(larva); } catch { /* not riding */ }
   if (st.larvaId) claimed.delete(st.larvaId);
 }
+const atPeace = (w) => !w.hasTag(ANGRY) && !players().some((p) => p.dimension.id === w.dimension.id && !p.hasTag(PHER) && dist2(p.location, w.location) < 10);
+const mayCarry = (w) => w.hasTag(NEST) && atPeace(w) && (wk.get(w.id)?.mode ?? "idle") === "idle";
 function workerStep(w, tick) {
+  if (isPorter(w.id)) return;                                  // porter.js walks it
   const st = wk.get(w.id) ?? { mode: "idle", until: 0, fails: 0 };
   wk.set(w.id, st);
   const dim = w.dimension;
   // not while it fights: an angry worker, or a player without pheromone close by, leaves it to the normal combat AI
-  if (w.hasTag(ANGRY)) { if (st.mode !== "idle") { release(w, st); st.mode = "idle"; } return; }
-  for (const p of players()) { if (p.dimension.id === dim.id && !p.hasTag(PHER) && dist2(p.location, w.location) < 10) { if (st.mode !== "idle") { release(w, st); st.mode = "idle"; } return; } }
+  if (!atPeace(w)) { if (st.mode !== "idle") { release(w, st); st.mode = "idle"; } return; }
   if (st.mode !== "idle" && tick > st.until) { release(w, st); st.mode = "idle"; st.fails = 0; return; }
   if (st.mode === "idle") {
     if (tick < (st.rest ?? 0)) return;
@@ -186,11 +190,12 @@ function workerStep(w, tick) {
   }
 }
 function aiTick(tick) {
-  const seen = new Set(); let n = 0;
+  const seen = new Set(), workers = []; let n = 0;
   for (const p of players()) {
     let ws = []; try { ws = p.dimension.getEntities({ type: WORKER, location: p.location, maxDistance: 48 }); } catch { continue; }
-    for (const w of ws) { if (seen.has(w.id) || n++ > 40) continue; seen.add(w.id); try { workerStep(w, tick); } catch (e) { warnOnce("worker-ai", e); } }
+    for (const w of ws) { if (seen.has(w.id) || n++ > 40) continue; seen.add(w.id); workers.push(w); try { workerStep(w, tick); } catch (e) { warnOnce("worker-ai", e); } }
   }
+  porterStep(tick, workers, stepToward, mayCarry);
   // the nest's soldiers hunt (colony.js); a player without pheromone close by is their business first
   const seenS = new Set();
   for (const p of players()) {
@@ -237,6 +242,7 @@ function colonySweep() {
 // ================= nest population (called by anthill.js after the dig) =================
 export function populateNest(dim, plan) {
   const spawn = (type, x, y, z, tag) => { try { const e = dim.spawnEntity(type, { x: x + 0.5, y: y + 0.1, z: z + 0.5 }); e.addTag(NEST); void tag; return e; } catch (err) { warnOnce("nest-spawn", err); } };
+  layCrumbs(dim, plan);
   for (const r of plan.rooms) {
     if (r.type === "larva") {
       const floor = [...plan.floor].map((k) => k.split(",").map(Number)).filter(([x, y, z]) => y === r.y - 1 && plan.air.has(`${x},${y + 1},${z}`) && Math.hypot(x - r.x, z - r.z) <= Math.max(r.a, r.b) + 1);
@@ -250,7 +256,7 @@ export function populateNest(dim, plan) {
       for (let i = 0; i < 2; i++) spawn(WORKER, r.x + rnd(-2, 2), r.y, r.z + rnd(-1, 1));
       if (Math.random() < 0.35) spawn(SOLDIER, r.x, r.y, r.z + 1);
     } else if (r.type === "garden") { for (let i = 0; i < 2; i++) spawn(WORKER, r.x + rnd(-1, 1), r.y, r.z + rnd(-1, 1));   // they tend the fungus
-    } else if (r.type === "store") { spawn(SOLDIER, r.x, r.y, r.z);
+    } else if (r.type === "store") { spawn(SOLDIER, r.x, r.y, r.z); spawn(WORKER, r.x + 1, r.y, r.z);   // the porter of the larder
     } else if (r.type === "rubbish") { spawn(WORKER, r.x, r.y, r.z);
     } else if (r.type === "queen") {   // 2.24.0: the queen and her guards
       spawn("qol:ant_queen", r.x, r.y, r.z);

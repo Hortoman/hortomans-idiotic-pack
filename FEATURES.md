@@ -204,6 +204,12 @@ Sharovipteryx and microraptor have no powered flight. From a raised spot they gl
 
 About 6 of every 10 areas of 320 x 320 blocks have one. Outside it depends on the land: a field of craters about 30 wide on grass, a clay tower 10 to 14 high in deserts, savannas and badlands, a needle heap 7 high in woods. A trail leads to a real tree, which the colony strips leaf by leaf (24 at most) to feed its gardens; with few ants left the leaves grow back. Below, a colony with three ways in: winding tunnels to fungus gardens, larva rooms, a store with stolen things in a chest, a rubbish room and the queen at y 0. The nest digs and fills itself once the ground around it is loaded. Nothing is dug through buildings: that mound stays empty. World & Cheats > Zoo & Worlds > Anthills: Raise an anthill here, or Nearest anthill?
 
+**Anthills dug from now on** (untested; the ones that stand already do not change):
+
+* **Crumbs in the floor tell you where you are going.** Green moss leads to a fungus garden, white calcite to the larvae, red terracotta to the larder, black soul soil to the rubbish. A few dots on the main way, more and more in the tunnel, the whole floor at the door.
+* **One larder.** The soldiers bring their prey to the store and kill it there. Iron and whatever else is not eaten goes into its chest: yours, if you get there.
+* **You can watch them feed.** A worker takes a piece of meat on its back and walks the tunnels to a cell; half a minute later the larva is an ant. With pheromone you may walk beside it; without, it drops the meat when you come within ten blocks, for it has you to deal with. The queen still gets her half.
+
 #### Dead astronauts (2.29.0, works in the owner's test, 2026-12-30)
 ![a husk and a parched in broken spacesuits](images/f_astronauts.webp)
 

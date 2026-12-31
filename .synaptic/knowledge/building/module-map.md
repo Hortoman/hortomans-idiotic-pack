@@ -146,6 +146,8 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | arack.js | Arack Attack: the raid of arachnids at night, its waves, its pay and its sweep; the numbers are the ant raid's |
 | queen.js | the queen: eats, lays, defends herself |
 | nests.js | anthills that rise in the world, when their nest is dug, the finder |
+| crumbs.js | the coloured blocks in a nest's floor that thicken towards the room they name; from the finished plan, never with its luck |
+| porter.js | the larder of a nest: iron into its chest, meat walked to a larva by a worker; only nests with `c` in their record |
 | guards.js | one or two big arachnids in the monster rooms of the game, once a room, out of sight; asks the spawn switches and the budget |
 | ecosystem.js | off by default: a record of prey, plants and ants for each region, traces on arrival, and the budget `spawns.js` asks before adding an animal ([how](ecosystem.md)) |
 | floor.js | off by default: the floor of the giant taiga: one record for each square of 96 blocks, days worked out on arrival, litter, and what a trade may ask of the land ([how](../game/redwood-floor.md)) |

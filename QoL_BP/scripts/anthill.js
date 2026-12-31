@@ -307,7 +307,7 @@ export function digNest(dim, loc, done = () => {}) {
       if (scan.unloaded > 0) return finish("unloaded");
       if (needsWarning(scan)) return finish("built");
       carve(dim, plan, scan, () => {
-        saveRecord({ id: lk, dim: dim.id, x: loc.x, y: loc.y, z: loc.z, depth: plan.spiral.steps, box: plan.box, spiral: plan.spiral, rooms: plan.rooms, mouths: plan.mouths, queenY: plan.queenY });
+        saveRecord({ id: lk, dim: dim.id, x: loc.x, y: loc.y, z: loc.z, depth: plan.spiral.steps, box: plan.box, spiral: plan.spiral, rooms: plan.rooms, mouths: plan.mouths, queenY: plan.queenY, c: 1 });   // c: it has crumbs and a larder (2026-12-31); older records lack it and nothing changes for them
         try { populator?.(dim, plan); } catch (e) { warnOnce("anthill-populate", e); }
         finish("done");
       });
