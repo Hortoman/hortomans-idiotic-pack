@@ -297,6 +297,9 @@ def stumble(t, T=1.7):
 twin("stumble", stumble, 1.7, open=[2, 28], events=ev((0., "burst"), (.05, "wail"), (.4, "thud")))
 add("5", "feast", V.feast, V.END_T, k=.8, place="ring", events=ev((0., "wail"), (1.0, "snap"), (1.35, "burst"), *[(1.9 + .385 * i, "chew") for i in range(14)], (4.2, "wail"))); add("5", "death", V.death, 6.5, k=.5, place="sink", events=ev((.1, "chew"), (.5, "chew"), (1.6, "wail"), (2.7, "thud"), (3.4, "gasp"), (4.0, "twitch"))); M["5"] = {"idle": M["5"].pop("feast"), "death": M["5"]["death"]}
 add(1, "limp", V.limp, 3., 1); add(1, "wake", V.wake, 7.2, events=ev((.4, "twitch"), (1.5, "gasp"), (2.9, "creak"), (3.6, "creak"), (5.55, "roar")))
+GUARD = None          # limbs.py: hips and stumps do not go through the floor either
 def frames(b, name):
     """a move, drawn and then felt"""
-    f, T, loop, i = M[b][name]; N = fr_(T); F = [f(j * T / N) for j in range(N if loop else N + 1)]; return [{sd: V.above(s, 4.6) for sd, s in P.items()} if b != "5" else P for P in RE.react(F, loop, i["joined"], i["k"])]          # and the floor is a part too
+    f, T, loop, i = M[b][name]; N = fr_(T); F = RE.react([f(j * T / N) for j in range(N if loop else N + 1)], loop, i["joined"], i["k"])
+    if b[0] == "5": return F
+    F = GUARD(b, F) if GUARD and len(b) > 1 else F; return [{sd: V.above(s, 4.6) for sd, s in P.items()} for P in F]          # and the floor is a part too

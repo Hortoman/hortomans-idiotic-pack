@@ -30,11 +30,11 @@ def head_to(s, goal, n=6, w=1.):
     return s
 def lay(s, sd, m, k=1.):
     """a stance of the whole body, given to a body that lacks something"""
-    f, h, rf, rh = [v * k for v in shape(m)]; mean = (rf + rh) / 2; a = math.radians(mean); x = s.p[0]; s.p[0] = x * cos(a); s.p[1] += -DROP * (f + h) / 2 + x * sin(a) + abs(mean) * .22; pit = -math.degrees(math.atan2(DROP * (f - h), 98)); s.turn("bd1", Z, mean); s.turn("bd1", X, pit); s.turn("bd0", Z, rf - mean); s.turn("bd3", Z, rh - mean); s.turn("nk11", Z, -rf * .7); s.turn("nk11", X, -pit)
+    f, h, rf, rh = [v * k for v in shape(m)]; mean = (rf + rh) / 2; a = math.radians(mean); x = s.p[0]; s.p[0] = x * cos(a); s.p[1] += -DROP * (f + h) / 2 + x * sin(a) + abs(mean) * .5 + 1.5 * (max(f, h) > .5); pit = -math.degrees(math.atan2(DROP * (f - h), 98)); s.turn("bd1", Z, mean); s.turn("bd1", X, pit); s.turn("bd0", Z, rf - mean); s.turn("bd3", Z, rh - mean); s.turn("nk11", Z, -rf * .7); s.turn("nk11", X, -pit)
     if not gone(m, sd, "ar") and gone(m, -sd, "ar"): s.arm[0] = s.arm[0] + (-sd * 15 * k, 0, -5 * k)
     if not gone(m, sd, "lg") and gone(m, -sd, "lg"): s.leg[0] = s.leg[0] + (-sd * 13 * k, 0, 0)
     return s
-plant_ = [(-118, 74), (-116, 89), (-109, 105), (-95, 115), (-80, 111), (-71, 99), (-69, 84), (-71, 70), (-61, 52)]; PLANTED = both(lambda sd: A.stance(plant_, 4, sd)); FOOT = lambda sd: np.array((sd * 34., 4.5, -114.))
+plant_ = [(-118, 74), (-116, 89), (-109, 105), (-95, 115), (-80, 111), (-71, 99), (-69, 84), (-71, 70), (-61, 52)]; PLANTED = both(lambda sd: A.stance(plant_, 4, sd)); FOOT = lambda sd: np.array((sd * 34., 8., -114.))
 _st = {}
 def state(m):
     if m not in _st:
@@ -48,6 +48,7 @@ SWAP4 = [(A.BASE, 4, "BASE"), (A.LOW, 4, "LOW"), (A.NEAR, 4, "NEAR"), (A.REAR, 4
 def stump(s, k, t, wild=1.):
     """what is left of a limb points where the limb would be, and will not believe it"""
     sd = s.sd; L = LIMB[sd, k]; _, P, R = tips(s); h = IX[L.home]; S_ = P[h] + R[h] @ (L.p[0] - PIV[h]); w = t * 8.3 + sd + (k == "ar") * 2; B = R[h]; d = unit(B @ np.array((sd * (.80 + .22 * wild * sin(w)), -.30 + .34 * wild * sin(w * .73 + 1), (-.55 if k == "ar" else .5) + .3 * wild * cos(w))))
+    low = (13. - S_[1]) / L.l[0]; d = d if d[1] > low else np.array((*(d[[0, 2]] / np.hypot(d[0], d[2]) * math.sqrt(max(0, 1 - min(low, .9) ** 2))), min(low, .9)))[[0, 2, 1]]          # not through the floor
     v = s.arm if k == "ar" else s.leg; v[0] = S_ + d * L.l[:2].sum() * .975 - (L.p[2] - L.p[3]); v[1] = np.array(0.); v[2] = unit(np.cross(d, (0, 0, 1.)) + (0, .4, 0))
 def finish(P, m, t, wild=1., sag=True):
     if sag and m & 3 and 1 in P and -1 in P:          # a head that walks and is lifted to bite: nothing holds the shoulders
@@ -311,6 +312,21 @@ def twins(x, y):
             for sd in P: q = P[sd]; q.p[1] += 16 * bump(t, go, end); q.turn("bd1", Z, sd * (-14 * c * (1 - z) + 0 * z) + sd * 24 * bump(t, go, end)); [q.turn(b_, Y, sd * 24 * bump(t, go - .2, end) * (1 if j else -1)) for j, b_ in enumerate(("bd0", "bd3"))]; [q.bend(f"nk{i}", Y, sd * 4 * bump(t, go - .1, end + .3)) for i in range(12)]; q.jaw += 22 * bump(t, .2, end); q.lace = 0
             return P
         i = dict(joined=(), k=1.1, strikes=hits(.6, 1.25, ("head", "belly"), 8), road=lambda t: 16 * 4.6 * S(t, .55, 1.25), events=ev((.05, "creak"), (.55, "wail"), (1.2, "thud"))); A.M["R" + s]["pounce"] = A.M["L" + s2]["pounce"] = (twin_within(m, roll), 1.95, 0, i)
+def guard(b, F):
+    m = sum(1 << "abcd".index(c) for c in b[1:]); up = []
+    for P in F:
+        g = {}
+        for sd in P:
+            _, Q, R = tips(P[sd]); w = 0
+            for k in ("ar", "lg"):
+                L = LIMB[sd, k]; h = IX[L.home]; S_ = Q[h] + R[h] @ (L.p[0] - PIV[h]); w = max(w, (15. if k == "lg" else 13.) - S_[1])
+                if gone(m, sd, k): v = P[sd].arm if k == "ar" else P[sd].leg; W = v[0] + (L.p[2] - L.p[3]); E = S_ + unit(W - S_) * L.l[0]; w = max(w, 11. - E[1])
+            g[sd] = min(max(w, 0), 20)
+        up.append([max(g.values())] * 2 if b[0] == "4" else [g[1], g[-1]])
+    up = np.array(up); n = len(up); soft = np.array([[up[max(0, i-2):i+3, j].max() * .5 + up[max(0, i-2):i+3, j].mean() * .5 for j in (0, 1)] for i in range(n)])
+    for P, (x, y) in zip(F, soft): P[1].p[1] += x; P[-1].p[1] += y
+    return F
+A.GUARD = guard
 for m in range(1, 16): build(m)
 for x, y in ((1, 0), (0, 1), (1, 1)): twins(x, y)
 for m in range(1, 16):
