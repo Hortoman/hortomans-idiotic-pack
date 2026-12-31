@@ -30,6 +30,29 @@ Nothing from here sees the game. There are four levels, never mixed up:
 - He sends a narrated recording: [how to read it](video-feedback-playbook.md). A build or land, seen from here: [the tools that draw it](generation-handoff.md).
 - What he has to try: [game tests](../../playgrounds/T3-game-tests/tasks.md). What he already confirmed is at the top of that page.
 
+## Which tests for which area
+
+The first ones to run; the names lack their `_test.mjs`. Not here, or in doubt: `grep -l <script or animal> QoL_BP/tests/*_test.mjs`. Before a release GitHub runs them all.
+
+| I touched | Run |
+|---|---|
+| any script | `load`, and `handoff_check.py` |
+| menu, wheel, buttons, forms | `menu_homes`, `hud_buttons`, `forms` |
+| the game screen, the map | `minimap_ux`, `hud_buttons`; its dungeons `dungeon`; diagnosis `diag` |
+| a new animal, its row, its files | `roster`, `creatures`, `growth`, `zoo` |
+| a body, a sheet, a clip | `sheets`, `solid`, `clips`, `lean`, `far`; the kings `kings`; a look of the zoo `looks` |
+| where animals are born | `spawns`, `places`, `roster`, `growth`; lurkers `lurkerspawn`; the options that are off by default `director`, `ecosystem`, `herds` |
+| mounts, taming, attacks of animals | `mounts`, `whistle`, and the animal's own (`mantis`, `scorpion`, `whips`, `claws`, `critters`, `birds`, `lizards`, `gliders`, `pouch`) |
+| bosses | `boss_engine`, the boss's own (`humbaba`, `hydra`, `nyar`, `nyar_blood`, `straw_boss`); the court `arena`, `court`, `court_hydra` |
+| guns and tools | `guns`, `gun_rules`, `lasers`, `nailgun`, `chainsword` |
+| events | `events2`, `leap_events`, `days`, and its own (`arack`, `ufo`, `banner`) |
+| religion | `faith`, and its own (`communion`, `kippa`, `mecca`, `satanist`, `diet`, `daybuff`, `shear`) |
+| ants | `nest`, `nests`, `colony`, `queen`, `larder` |
+| zoo and its grounds | `zoo`, `zoo_diag`, `zoo_terrain`, `zoo_mars`, `island`, `insect_house`, `mural`, `race`; its speed test `lab`, `lab_photo` |
+| Mars, the tower, the cenote | `mars`, `marsgeo`, `aliens`; `babel`; `cenote` |
+| the floor of the woods | `floor`, `floor_grave`, `floor_fire`, `floor_together` |
+| speed | `cost`, `fewer_searches`, `ruler`, `rush` |
+
 **A prover needs a spoiler (2026-12-31).** Before trusting a script that says "0 failures", break good plans on purpose, many ways, and count how many it catches. A first prover for dug plans had two blind spots that only this and a second reader showed: "they touch" is not "one can walk it". Walk every joint with a body of the real size. Where it comes from: the [super nests](../game/hortoark-nests.md).
 
 **What an animal does is not only in its `components` (2026-12-31).** Read `component_groups` and the events that add them too, `minecraft:entity_spawned` first. Read the short way, the termites seemed to stand still; they stroll.

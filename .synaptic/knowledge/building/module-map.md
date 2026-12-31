@@ -2,7 +2,7 @@
 description: "What each script of the pack does, one line each, and which file writes which"
 type: registry
 status: active
-updated: "2026-12-29"
+updated: "2026-12-31"
 tags: [building, code]
 ---
 
