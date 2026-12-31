@@ -3,6 +3,7 @@ const { world, system, ItemStack } = Server;
 import { ModalFormData, ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import { giveChain, giveEyes, SWORD, HILT } from "./chainsword.js";
 import { fightHere, stopHere, toSummit, summonHere } from "./humbaba.js";
+import { fightHere as hydraHere, stopHere as hydraAway } from "./hydra.js";
 import { bossGear } from "./boss_gear.js";
 import { startEvent, EVENT_IDS, eventTitle, spawnTestMob, spawnEntityById, eventShelved, eventNote, eventTimerLeft, eventTimerSkip } from "./events.js";
 import { DAILY, DAILY_IDS, WORLD_DAILY_IDS, FAITH_EVENTS, WEEKDAYS, dailyAllowed, setDailyAllowed, triggerDaily, todayLine } from "./days.js";
@@ -997,6 +998,14 @@ const BABEL_PAGE = page("Tower of Babel", "Build, rebuild & locate", ICON("babel
   action("Where is Babel?", "Nearest tower coordinates", ICON("waypoint"), (player) => { whereBabel(player); return "close"; }),
 ]);
 
+const HYDRA_PAGE = page("The Pale Hydra", "A boss you climb. Flat open ground, 50 wide", ICON("tools"), [
+  BOSS_KIT,
+  action("Lay it here, asleep", "The whole fight. Go near and it wakes. Dripstones to bait it into", ICON("tools"), (player) => { hydraHere(player, "sleep", { stones: true }); return "close"; }),
+  ...[["1", "whole", "Hit the head until it cracks"], ["2", "four ways", "Bring it down, tear out the stakes on its neck"], ["3", "two heads", "Stun both, then the stakes on its ribs"], ["4", "laid open", "They feed you to the chest. Stakes at the hips"]].map(([n, name, sub]) => action(`Phase ${n}: ${name}`, sub, ICON("tools"), (player) => { hydraHere(player, n, { stones: true }); return "close"; })),
+  action("The twins", "Nothing to hit. Let them bite each other", ICON("tools"), (player) => { hydraHere(player, "twins"); return "close"; }),
+  action("Take it away", "Ends the fight and clears its dripstones", ICON("back"), (player) => { hydraAway(player); return "close"; }),
+]);
+
 const ANTHILLS_PAGE = page("Anthills", "Locate or raise a nest", "textures/ui/tome/worker_ant", [
   action("Nearest anthill?", "Coordinates of closest natural nest", ICON("waypoint"), (player) => { try { tellNearest(player); } catch (e) { warnOnce("nest-find", e); } return "close"; }),
   action("Raise an anthill here", "20 blocks south of you", "textures/ui/tome/ant_queen", (player) => { try { nestHere(player); } catch (e) { warnOnce("nest-here", e); } return "close"; }),
@@ -1007,6 +1016,7 @@ function buildWorldsPage() {
     buildZooPage(),
     MARS_PAGE,
     BABEL_PAGE,
+    HYDRA_PAGE,
     ANTHILLS_PAGE,
   ], "§7Jump to, rebuild, or repair pack worlds & structures.", true, { tabs: hubTabs("world"), dock: fixedDock(false) });
 }

@@ -5,6 +5,7 @@ import numpy as np
 import moves as V, react as RE, changes as C
 from moves import St, S, out, bump, blend, wave, pair, each, cp, both, NECK, IX, PIV, D, WAIT, SQZ, FOUR, TWO, OPEN, LIE, LNECK, LCH, LOOK, GRAB, RING, fr, sin, cos, pi, unit, above, shifted, zero, On, Oc
 import unborn as U
+for _s in (1, -1): V.LOOK[_s].leg[0][1] += 4.5          # the foot of a twin stands on the floor, not in it
 YAWS = ("bd0", "nk11", "nk10", "nk9", "nk8", "nk7", "nk6"); BODY = ("bd0", "bd1", "bd2", "bd3", "tl0", "tl1", "tl2")
 def yaw(s, a): [s.turn(n, (0, 1, 0), a / len(YAWS)) for n in YAWS] if abs(a) > .01 else 0; return s
 # ---- where necks can be: low and far, reared up, for a neck that is whole, parted, or on an opened body
@@ -92,7 +93,7 @@ def belly(b, go=.75, end=.92):
     def f(t):
         P = cp(BASE[b])
         def g(s, sd):
-            up, x, bk = S(t, 0, go), out(t, go, end), S(t, end + .35, end + 1.2); s.p[1] += 13 * up * (1 - x) - 23 * x * (1 - bk); s.bend("bd1", (1, 0, 0), -7 * up * (1 - x) + 2 * x * (1 - bk)); [s.bend(f"nk{i}", (1, 0, 0), (-1.6 * up * (1 - x) + 2.0 * x) * (1 - bk)) for i in range(12)]; s.jaw += 16 * bump(t, go, end + .5); s.arm[0][0] += sd * 10 * x * (1 - bk); s.leg[0][0] += sd * 8 * x * (1 - bk)
+            up, x, bk = S(t, 0, go), out(t, go, end), S(t, end + .35, end + 1.2); s.p[1] += 13 * up * (1 - x) - 17 * x * (1 - bk); s.bend("bd1", (1, 0, 0), -7 * up * (1 - x) + 2 * x * (1 - bk)); [s.bend(f"nk{i}", (1, 0, 0), (-1.6 * up * (1 - x) + 2.0 * x) * (1 - bk)) for i in range(12)]; s.jaw += 16 * bump(t, go, end + .5); s.arm[0][0] += sd * 10 * x * (1 - bk); s.leg[0][0] += sd * 8 * x * (1 - bk)
         return fix(each(P, g), b, t)
     return f, end + 1.3
 def charge(b, wind=.95, T=1.0, n=2, way=9.6):
