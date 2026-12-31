@@ -4,7 +4,7 @@ import glob, json, os
 
 H = os.path.dirname(os.path.abspath(__file__))
 INTERNAL_ITEMS = {"qol:chainsword_out"}                    # a state of the chainsword, not something to hold
-INTERNAL_BLOCKS = {"qol:pouch_wall", "qol:pouch_exit", "qol:lab_bush"}     # the inside of the kangaroo; the test of the performance hall
+INTERNAL_BLOCKS = {"qol:pouch_wall", "qol:pouch_exit", "qol:lab_bush", "qol:floor_sign"}     # the inside of the kangaroo; the test of the performance hall; a mark on the ground
 
 def load(p):
     with open(p) as f: return json.load(f)
