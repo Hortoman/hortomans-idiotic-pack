@@ -6,13 +6,37 @@
 
 - [x] T58.1 The tool: instruments, listener, scenes from the game files, checks, conductor · `tools/sound/`, `listen.py --truth` 9 of 9, `fight.mjs` clean on 12 seeds
 - [-] T58.2 The pale hydra's music · **thrown away by him (2026-12-31): "Don't use the current Hydra soundscape at all."** It came from my taste, not from his songs. Deleted; do not bring it back, nor its page
-- [ ] T58.3 `(him)` He sends the four songs again: Raining Blood, Blood and Thunder, Repulsive in Its Splendid Beauty, Through Silver in Blood. Never into the repository
-- [ ] T58.4 Listen deeply, each song by itself: its sections and their lengths, speed and where it changes, tuning, how thick and how bright, what the drums do, how it builds and lets go. `listen.py` gives one set of numbers for a whole song: too little, it must work section by section
-- [ ] T58.5 Humbaba's soundscape in the style of those songs, nothing copied: one song's character for each body, Through Silver in Blood for the tower (my reading, from where he put the songs), with scenes on his bolts, changes and end. He listens
-- [ ] T58.6 Into the pack: conductor to `radio.js` (radio and his songs keep their rank), the sound, a switch in the menu, mock tests, release
-- [ ] T58.7 He tests in the game: delay of the music, gap in the loop, loudness against the blows
+- [x] T58.3 He sent the four songs (2026-12-31). They are not in the repository; the numbers are in `tools/sound/cards/`
+- [x] T58.4 Taken apart section by section · `dissect.py`
+- [x] T58.5 Two soundscapes, Babel and Humbaba, below · `scores/babel.py`, `scores/humbaba.py`, `conductor.js`, `fight.mjs` clean on 25 rituals with fights and 1,000 made-up walks up the tower
+- [ ] T58.6 `(him)` He listens (private page "Babel and Humbaba soundscapes") and says what is right and wrong
+- [ ] T58.7 Corrections after his words
+- [ ] T58.8 Into the pack: `conductor.js` to `radio.js` (radio wins outside a fight), a count of enemies near each player inside the tower, about 13 MB of sound (weigh it, perhaps lower quality), mock tests, release. Ask first: does it replace the four songs of his private music pack, or stay beside them with a switch
+- [ ] T58.9 He tests in the game: delay of the music, gap in the loops, loudness against the blows
+
+## What he asked for (2026-12-31, 20:05), tidied
+
+Two soundscapes from the portions of the songs. **Babel** is traversed like a boomer shooter, tons of enemies and our weapon system: energetic, changing with the number of enemies nearby. **Humbaba:** the spawn, the form changes, the theme of the place, the ritual and the death; each face more like one song. First a wild creature, second decrepit and holding on to life, third sinister and wrong, fourth an affront to nature, completely mad, repulsive.
+"Portions": I read it as the parts of the songs as models, not cut out of the recordings, because an hour before he said no copying, only the same style.
+
+## What was built
+
+**Babel**, three parts by four strengths. Danger near him: 1, 4 or 8 and more (evoker and brute 2, vindicator, wither skeleton and blaze 1.5, cave spider .75).
+
+| Floors | After | Speed |
+|---|---|---|
+| 1 to 11 | Blood and Thunder | 184 |
+| 12 to 26 | Raining Blood | 171 |
+| 27 to 35 | Through Silver in Blood | 130 |
+
+The first enemy is answered at once by a slap of one bar; going up waits for the end of the bar; going down takes four seconds and one step at a time; when the last one falls a chord rings, then quiet.
+
+**Humbaba:** the dead grove, louder with every gift; three gifts and a last one with the bolt in its tick; the eye; the flesh; his skin; the bones picked up; the climb out; a lost limb; two deaths; the grove at rest. Loops: wild (Raining Blood), decrepit (Blood and Thunder at half speed, a beat missing, strings that sag), sinister (Repulsive), affront (Through Silver in Blood) and cripple (its slow end).
+
+My choices, his to change: which song goes to which part of the tower, the numbers of enemies, all of the notes.
 
 ## Log
 
 - [2026-12-31] His order; the message broke off after "fit and time to". My reading: parts of the music timed to waking, changes of phase, the climb and the end. My choices: hydra first, because it is the boss without songs; Humbaba keeps his.
 - [2026-12-31, 19:59] His correction, tidied: he meant analyse the four songs of Humbaba, for example, and make a soundscape based on them; no copying, only something in the same style. My mistake: I had no songs and made something of my own instead of asking for them first.
+- [2026-12-31, 20:05] Songs received, two soundscapes made the same evening. Held out of the pack until he has listened.

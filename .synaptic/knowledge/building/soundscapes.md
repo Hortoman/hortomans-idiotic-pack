@@ -31,7 +31,20 @@ tags: [building, sound, bosses]
 - A sound cannot start in its middle, and two sounds are never exactly together. So nothing depends on either.
 - Beds go through `playMusic` with `loop` (follows the player, music slider), scenes through `player.playSound`. **Not known until it is tried:** how late `playMusic` begins, and whether the loop has a gap.
 
+## From a song to a soundscape
+
+1. `dissect.py` cuts the song where it turns into something else and writes for each part: speed, loudness against the loudest, 16 numbers of colour, width, how much stands out, blows a second, how long notes are held, how much rests on the lowest note.
+2. Read the **build**, it is what one recognises. Raining Blood: fast, thin, little bass, twice the low blows. Blood and Thunder: never louder or softer than itself, all on the lowest string. Repulsive: long wide chords. Through Silver in Blood: five minutes from nearly nothing to everything, drums first; then it breaks down to a slow end.
+3. Write riffs of my own in `metal.py` (one word for each sixteenth).
+4. `DESK` lays colour and width of the song over my mix, as who masters a record does with a reference. `make.py` prints the comparison with the song.
+
 ## Learnt
+
+- **Guitars:** a whole part goes dry through ONE amplifier and is played twice. Single finished notes put side by side sound like a toy.
+- Without the desk my mixes had too much bass, half the brightness and half the width of the records.
+- A denser horde than the songs is on purpose: more blows a second, same colour.
+- A change of a loop at any other place than the end of a bar is heard. The game counts in ticks, so a bar is a whole number of them (26, 28, 37), the beat need not be.
+- Measure against what the script did, not against the clip table: the made-up ritual showed it for all scenes.
 
 - The first mix was a brick: everything loud, no blow stood out. `make.py` now fails under 11 dB from middle to top.
 - Seed 3 of the fight test found a fourth way in which the halves meet that had no music: the quiet cave played in the middle of the end. The test now forbids that.
