@@ -103,9 +103,10 @@ How late `playMusic` begins, whether its loops have a gap, whether 13 MB are too
 |---|---|---|
 | Boss themes, heavy music | the band of this note (`metal.py`, `real.py`) | real strings, amps and drums. Neither tool below was tried for it |
 | Quiet themes, musical ambience | **Walzer** | a loop of 32 to 40 s from a few lines; the listener liked its ambients a lot |
-| Nature beds (wind, night, marsh) | **Earshot**, under Walzer's music | textures learned from real recordings. The mix is not heard by anybody yet |
-| Steps, claws, wood, pick up | **Earshot**; Walzer for simple ones | not heard yet |
-| Voices of animals and monsters | real animals: `beast.py` for bosses, **Earshot** for quick ones | a voice made only of sums was turned down every time, by two listeners |
+| Nature beds (wind, night, marsh) | **Earshot**, under Walzer's music | textures learned from real recordings. Passed by ear |
+| Steps, claws, wood, pick up | **Earshot**; Walzer for simple ones | passed by ear |
+| Roars, anything long and loud | the recordings themselves: `beast.py`, or public domain ones slowed down | long warnings made with Earshot were turned down as "canned and synthetic" |
+| Short or soft voices (call, snort, purr, pain) | **Earshot** is enough | four passed by ear, "decent enough to ship" |
 | Checking without ears | **Earshot** `realness`, `describe` | see the warning below |
 
 | | [Walzer](https://github.com/DominikScholz/walzer) | [Earshot](https://github.com/Leonxlnx/earshot) |
@@ -121,12 +122,17 @@ How late `playMusic` begins, whether its loops have a gap, whether 13 MB are too
 
 ### Lessons
 
-- **Start from a real animal.** Slow it down until it is the size of yours, lay it on the timing of the clip, put a second animal and a little simulated throat under it. The throat alone was refused; its hoarsest call was the only one that passed, so it stays as a colour.
+- **Earshot does not play recordings.** It keeps numbers (56 bands and their levels) and draws fresh noise on them each time. In a short grunt nobody notices; in a roar of four seconds it is the first suspect for the canned sound: the same warning made from the recordings themselves passed by ear. For a roar take the recording: its credits list says where each came from.
+- **Start from a real animal,** slowed 3 to 6 half tones, one in front and at most one well under it, laid on the timing of the clip. No saturation. A throat made only of sums was turned down every time, by two listeners.
+- **Listen for damage in the source:** one free lion had holes eaten by a noise filter. That sounds synthetic before you touch it.
+- **Alligator bellows** (Wikimedia Commons, public domain) are a living relative for dinosaurs, and clean.
+- **A cry longer than its recording:** do not stretch it. Chain several cries of the same animal, each read at the speed that keeps one line of pitch, joined where the waves agree, under one swell. Only the first keeps its attack, or it is heard as a second cry. Do not level it hard: it turns into an engine.
+- **To find what spoils a sound, change one thing at a time** and let an ear compare: as recorded, slowed, mixed.
 - **Slow whole cries.** A cry cut short and dulled turns into a gust of wind.
 - **Look for the voice inside the recording:** in one bear it only speaks from 2.3 to 4.6 s, the rest is air.
 - **Earshot cuts the silence at the start:** put it back, or the call comes before the mouth opens.
 - **Mix a well-known animal:** a dulled cow is still a cow.
 - **Loudness by meaning:** the warning loudest, tender calls 4 to 5 dB under it.
-- **The listening models tell made from real, not good from bad.** Twelve coded calls scored .10 to .55 and a real crane .99, but they preferred the call the listener disliked. Use them to throw out, never to choose.
+- **The listening models tell made from real, not good from bad.** Twelve coded calls scored .10 to .55 and a real crane .99, but they preferred the call the listener disliked. Later they gave .81 and .92 to two warnings the listener called synthetic. Use them to throw out, never to choose.
 - **Check the licence of each recording, not of the collection.** ESC-50 as a whole is non-commercial, each clip has its own: the 59 used in `beast.py` are all CC0 in its `LICENSE` file (checked 2026-12-31). A new clip needs the same look.
 - **Later:** a throat described by its larynx, mouth, nose and neck, so that another animal is other numbers. A first version exists outside the pack.
