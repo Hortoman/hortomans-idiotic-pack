@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.93.1. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.94.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -532,15 +532,24 @@ A pale, blind thing, made and not born, with rusty stakes in its back. Some 25 b
 - **Lasers** reach its real limbs but count for 40 percent, so that nobody ends it from the far wall.
 - **On the zoo's court (2.93.1):** pick it at the bell. Alone it lies on the red half with seven dripstones to bait it into, and wakes when you come within 16 blocks. Against others it wakes at once and goes through all its bodies: whatever stands beside it bites it once a second, and tears at its stakes while it is down. Against Humbaba it is an even fight, 3 to 7 minutes in the mock tests.
 - **It leaves nothing yet.** Its gift will be one of four, with the Eye of Humbaba, for a last arena that does not exist yet.
-- **To try it:** Cheats > World & Cheats > Zoo & Worlds > **The Pale Hydra**: the whole fight on flat ground, or any phase. Beside it **The Hydra's Cave**: the nearest one, or one dug 40 blocks in front of you.
+- **Its spawn egg (2.94.0):** in the creative inventory, in the zoo's egg chest and under **Spawn Mobs > Lurkers, Marsupials & Misc**. The hydra lies down asleep at least 13 blocks from you: go near and it wakes. It needs flat open ground.
+
+![the egg](images/f_hydra_egg.webp)
+- **To try it:** the egg, or Cheats > World & Cheats > Zoo & Worlds > **The Pale Hydra**: the whole fight on flat ground, or any phase. Beside it [**The Hydra's Cave**](#the-cenote-2920-untested).
 
 ### The cenote (2.92.0, untested)
 ![the hole from above, the shaft, the hall, all of it cut open](images/cenote.jpg)
 
-The hydra's cave, a different one each time. In the Overworld, on any dry land that is not too steep: one wish in 0.84 square kilometres, against one try in 0.41 for Babel, which takes only three kinds of land. It is dug when somebody comes within 120 blocks, in about 25 seconds, **in land you already know too**. Never where something is built, and not beside a tower.
+The hydra's cave, a different one each time. In the Overworld, on any dry land that is not too steep: one wish in 0.84 square kilometres, against one try in 0.41 for Babel, which takes only three kinds of land. It is dug when somebody comes within 130 blocks, in about 25 seconds, **in land you already know too**. Never where something is built, and not beside a tower. If a place is refused, the same stretch of land gets up to three others (2.94.0).
+- **Finding it (rebuilt in 2.94.0):** Cheats > World & Cheats > Zoo & Worlds > **The Hydra's Cave**. **Find the nearest cave** looks at the land from afar, digs the cave if it is not there yet, and only then tells you where it is; up to three minutes, with the progress over your hotbar. **Take me to its edge** and **Take me to the bottom** do the same and put you there. **Dig a cave here** makes one 40 blocks ahead. Until 2.93.1 the menu named places where nothing had been dug, and nothing ever could be: the land asked for was more than the game loads at once, and copper ore was taken for somebody's house.
 - **The hole:** 12 to 16 blocks across, then a shaft of about 80 to 100, with a shelf winding down its wall. For the last stretch: vines on hanging roots.
 - **The hall:** 76 to 82 across, 24 to 28 high, its floor around y -45. 11 to 15 dripstone pillars, moss and fern where the light falls, glow berries over the water.
 - **The stream** comes in by one tunnel, follows the wall and leaves by another. Both tunnels end in caves of your world if there are any within reach; if not, in a spring and a pool.
+
+### Banners of the places (2.94.0, untested)
+![the three banners](images/f_places.webp)
+
+A banner drops in when you arrive on **Mars**, when you come within 150 blocks of a finished **Tower of Babel** (and when its pit opens), and at the edge of a **cenote**. Not again for ten minutes if you only step out and in. The one of Babel is new, the other two are the first of their kind.
 
 ### Tower of Babel
 Not timed: it generates with the world in plains, deserts and savannas (2.72.0, untested, new chunks only). First only its middle stands on the horizon. Come near and the whole tower appears around it with its pit already open, in about 20 seconds (short freezes are possible); then the land around slopes to meet the rim. 192 x 192, from bedrock to the build limit.

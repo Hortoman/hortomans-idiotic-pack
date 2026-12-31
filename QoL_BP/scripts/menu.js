@@ -4,7 +4,7 @@ import { ModalFormData, ActionFormData, MessageFormData } from "@minecraft/serve
 import { giveChain, giveEyes, SWORD, HILT } from "./chainsword.js";
 import { fightHere, stopHere, toSummit, summonHere } from "./humbaba.js";
 import { fightHere as hydraHere, stopHere as hydraAway } from "./hydra.js";
-import { digHere as caveHere, whereCenote } from "./cenote.js";
+import { digHere as caveHere, seek as caveSeek } from "./cenote.js";
 import { bossGear } from "./boss_gear.js";
 import { startEvent, EVENT_IDS, eventTitle, spawnTestMob, spawnEntityById, eventShelved, eventNote, eventTimerLeft, eventTimerSkip } from "./events.js";
 import { DAILY, DAILY_IDS, WORLD_DAILY_IDS, FAITH_EVENTS, WEEKDAYS, dailyAllowed, setDailyAllowed, triggerDaily, todayLine } from "./days.js";
@@ -167,6 +167,7 @@ export function groupedMobs(mobs = ZOO.mobs) {
       icon: m.icon || mobIcon(m.id),
       spawn: (p) => spawnEntityById(p, m.id),
     })),
+    { id: "qol:hydra", short: "hydra", family: "misc", title: "Pale Hydra", sub: "Boss · the whole fight, 13 blocks ahead", icon: "textures/ui/tome/hydra", spawn: (p) => spawnEntityById(p, "qol:hydra") },
     {
       id: "chicken_jockey",
       short: "chicken_jockey",
@@ -961,7 +962,7 @@ const BABEL_PAGE = page("Tower of Babel", "Build, rebuild & locate", ICON("babel
   action("Where is Babel?", "Nearest tower coordinates", ICON("waypoint"), (player) => { whereBabel(player); return "close"; }),
 ]);
 
-const HYDRA_PAGE = page("The Pale Hydra", "A boss you climb. Flat open ground, 50 wide", ICON("tools"), [
+const HYDRA_PAGE = page("The Pale Hydra", "A boss you climb. Flat open ground, 50 wide", "textures/ui/tome/hydra", [
   BOSS_KIT,
   action("Lay it here, asleep", "The whole fight. Go near and it wakes. Dripstones to bait it into", ICON("tools"), (player) => { hydraHere(player, "sleep", { stones: true }); return "close"; }),
   ...[["1", "whole", "Hit the head until it cracks"], ["2", "four ways", "Bring it down, tear out the stakes on its neck"], ["3", "two heads", "Stun both, then the stakes on its ribs"], ["4", "laid open", "They feed you to the chest. Stakes at the hips"]].map(([n, name, sub]) => action(`Phase ${n}: ${name}`, sub, ICON("tools"), (player) => { hydraHere(player, n, { stones: true }); return "close"; })),
@@ -969,9 +970,12 @@ const HYDRA_PAGE = page("The Pale Hydra", "A boss you climb. Flat open ground, 5
   action("Take it away", "Ends the fight and clears its dripstones", ICON("back"), (player) => { hydraAway(player); return "close"; }),
 ]);
 
-const CENOTE_PAGE = page("The Hydra's Cave", "Locate or dig a cenote", ICON("tools"), [
-  action("Nearest cave?", "Coordinates of a shaft with one at the bottom", ICON("waypoint"), (player) => { try { whereCenote(player); } catch (e) { warnOnce("cenote-find", e); } return "close"; }),
-  action("Dig its cave here", "40 blocks ahead, Overworld. Not undone afterwards", ICON("tools"), (player) => { if (player.dimension.id !== "minecraft:overworld") { try { player.sendMessage("§cOnly in the Overworld."); } catch {} return "close"; } try { caveHere(player); } catch (e) { warnOnce("cenote-here", e); } return "close"; }),
+const cave = (what) => (player) => { try { caveSeek(player, what); } catch (e) { warnOnce("cenote-" + what, e); } return "close"; };
+const CENOTE_PAGE = page("The Hydra's Cave", "Find one, go there, or dig one", ICON("cenote"), [
+  action("Find the nearest cave", "Looks at the land itself and digs it if need be, up to 3 minutes", ICON("waypoint"), cave("tell")),
+  action("Take me to its edge", "The same, and puts you beside the hole", ICON("cenote"), cave("rim")),
+  action("Take me to the bottom", "Into the hall, 27 blocks from the hydra", "textures/ui/tome/hydra", cave("hall")),
+  action("Dig a cave here", "40 blocks ahead, half a minute. It stays", ICON("tools"), (player) => { try { caveHere(player); } catch (e) { warnOnce("cenote-here", e); } return "close"; }),
 ]);
 
 const ANTHILLS_PAGE = page("Anthills", "Locate or raise a nest", "textures/ui/tome/worker_ant", [

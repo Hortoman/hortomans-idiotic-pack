@@ -26,9 +26,9 @@ exports.chance = chance;
 },
 "./babel.js":(require,exports)=>{"use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.babelSites = void 0;
-const babelSites = () => [];
-exports.babelSites = babelSites;
+exports.direction = exports.babelSites = void 0;
+const babelSites = () => [], direction = () => '';
+exports.babelSites = babelSites, exports.direction = direction;
 },
 "./hydra.js":(require,exports)=>{"use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
@@ -593,15 +593,16 @@ requestAnimationFrame(frame);
 },
 "./cenote.js":(require,exports)=>{"use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.busy = exports.cenotes = exports.BUSY = exports.WIDE = exports.SEEN = exports.SHARE = exports.REGION = void 0;
+exports.busy = exports.cenotes = exports.BUSY = exports.TRIES = exports.SEEN = exports.SHARE = exports.REGION = void 0;
 exports.wish = wish;
 exports.digging = digging;
+exports.areasOf = areasOf;
 exports.begin = begin;
 exports.work = work;
 exports.look = look;
 exports.keep = keep;
 exports.digHere = digHere;
-exports.whereCenote = whereCenote;
+exports.seek = seek;
 exports.cenoteReset = cenoteReset;
 exports.initCenote = initCenote;
 const server_1 = require("@minecraft/server");
@@ -612,19 +613,22 @@ const babel_js_1 = require("./babel.js");
 const cenote_plan_js_1 = require("./cenote_plan.js");
 const hydra_js_1 = require("./hydra.js");
 exports.REGION = 640, exports.SHARE = 0.5;
-exports.SEEN = 120, exports.WIDE = 112, exports.BUSY = 48;
-const KEY = "qol:cenotes", MAX = 200;
+exports.SEEN = 130, exports.TRIES = 4, exports.BUSY = 30;
+const KEY = "qol:cenotes2", OLD = "qol:cenotes", MAX = 200;
 const NOT_GROUND = /(leaves|_log|_wood|_stem|mushroom|bamboo|vine|short_grass|tall_grass|tallgrass|fern|flower|poppy|dandelion|tulip|orchid|allium|daisy|cornflower|bush|lily|rose|peony|lilac|snow_layer|:air|cactus|reeds|sugar_cane|pumpkin|melon_block|petals|litter)/;
-const MADE = /(planks|cobble|brick|chest|furnace|crafting|torch|_bed$|:bed$|door|glass|wool|concrete|lantern|rail|fence|slab|stairs|farmland|barrel|beacon|command|qol:|bookshelf|hopper|path$|obsidian|spawner|reinforced|polished|chiseled|smooth_stone|purpur|quartz_block|iron_block|gold_block|copper_)/;
+const MADE = /(planks|cobblestone_wall|brick|chest|furnace|crafting|torch|_bed$|:bed$|door|glass|wool$|concrete|lantern|rail$|fence|slab|stairs|farmland|barrel|beacon|command|qol:|bookshelf|hopper|grass_path|obsidian|spawner|reinforced|polished_|chiseled|smooth_stone|purpur|quartz_block|:iron_block|:gold_block|:diamond_block|copper_block|cut_copper|copper_bulb|copper_grate)/;
+const HOME = /(brick|tiles|chest$|furnace|crafting|_bed$|:bed$|glass|wool$|concrete|barrel|beacon|command|qol:|bookshelf|hopper|obsidian|spawner|vault|sculk_shrieker|reinforced|copper_block|cut_copper|copper_bulb|copper_grate|smooth_stone|quartz_block|:iron_block|:gold_block|:diamond_block)/;
 const LOOSE = /water|lava|gravel|sand$|concrete_powder/, ROCK = /stone|deepslate|granite|diorite|andesite|tuff|dirt|dripstone|calcite|sand|clay|terracotta|ore$|gravel|mud|moss|basalt|grass_block/;
 let cache, job;
-const list = () => { if (!cache)
-    try {
-        cache = JSON.parse(server_1.world.getDynamicProperty(KEY) || "{}");
+const list = () => { if (!cache) {
+    const read = (k) => { try {
+        return JSON.parse(server_1.world.getDynamicProperty(k) || "{}");
     }
     catch {
-        cache = {};
-    } return cache; };
+        return {};
+    } };
+    cache = server_1.world.getDynamicProperty(KEY) === undefined ? Object.fromEntries(Object.entries(read(OLD)).filter(([, s]) => s.st !== "no")) : read(KEY);
+} return cache; };
 const save = () => { const k = Object.keys(list()), no = k.filter((q) => cache[q].st === "no"); for (let i = 0; i < k.length - MAX && i < no.length; i++)
     delete cache[no[i]]; try {
     server_1.world.setDynamicProperty(KEY, JSON.stringify(cache));
@@ -658,8 +662,9 @@ const near = (s, r) => server_1.world.getAllPlayers().filter((p) => { try {
 catch {
     return false;
 } });
-function wish(rx, rz) { if ((0, nests_js_1.chance)(rx, rz, 71) >= exports.SHARE)
-    return undefined; return { key: `${rx},${rz}`, x: rx * exports.REGION + 100 + Math.floor((0, nests_js_1.chance)(rx, rz, 72) * (exports.REGION - 200)), z: rz * exports.REGION + 100 + Math.floor((0, nests_js_1.chance)(rx, rz, 73) * (exports.REGION - 200)), seed: Math.floor((0, nests_js_1.chance)(rx, rz, 74) * 4e9) }; }
+function wish(rx, rz, k = list()[`${rx},${rz}`]?.k ?? 0) { if (k >= exports.TRIES || (0, nests_js_1.chance)(rx, rz, 71) >= exports.SHARE)
+    return undefined; return { key: `${rx},${rz}`, k, x: rx * exports.REGION + 100 + Math.floor((0, nests_js_1.chance)(rx, rz, 72 + k * 10) * (exports.REGION - 200)), z: rz * exports.REGION + 100 + Math.floor((0, nests_js_1.chance)(rx, rz, 73 + k * 10) * (exports.REGION - 200)), seed: Math.floor((0, nests_js_1.chance)(rx, rz, 74 + k) * 4e9) }; }
+const open = (key) => { const s = list()[key]; return !s || s.st === "no"; };
 const cenotes = () => Object.entries(list()).map(([key, s]) => ({ key, ...s }));
 exports.cenotes = cenotes;
 function surface(dim, x, z) { let b; try {
@@ -717,10 +722,11 @@ function* digging(dim, key, s, force) {
             for (let x = -40; x <= 40; x += 5) {
                 for (let z = -40; z <= 40; z += 5)
                     for (let y = F; y < F + bare.H; y += 4)
-                        if (MADE.test(id(dim, s.x + x, y, s.z + z)))
+                        if (HOME.test(id(dim, s.x + x, y, s.z + z)))
                             return "no: something is built below";
                 yield;
             }
+        yield "wide";
         const found = [];
         let n = 0;
         for (let x = -96; x <= 96; x += 4)
@@ -751,9 +757,11 @@ function* digging(dim, key, s, force) {
                     best = { c, u, w };
             }
         const cut = (q) => q && { x: q.x, y: q.y, z: q.z };
-        s = put(key, { x: s.x, z: s.z, seed: s.seed, F, S, H: bare.H, up: cut(best.u), down: cut(best.w), st: "digging", n: 0 });
+        s = put(key, { x: s.x, z: s.z, k: s.k, seed: s.seed, F, S, H: bare.H, up: cut(best.u), down: cut(best.w), st: "digging", n: 0 });
         yield;
     }
+    if (s.n !== undefined)
+        yield "wide";
     const D = (0, cenote_plan_js_1.design)(s), C = (0, cenote_plan_js_1.columns)(D);
     say(s, "§7§oThe ground hums.");
     for (let i = s.n ?? 0; i < C.length; i++) {
@@ -765,6 +773,8 @@ function* digging(dim, key, s, force) {
         if (i % exports.BUSY === exports.BUSY - 1) {
             if (i % (exports.BUSY * 10) === exports.BUSY * 10 - 1)
                 put(key, { n: i });
+            if (job)
+                job.done = i / C.length;
             for (const p of near(s, D.hole + 6))
                 try {
                     p.addEffect("slow_falling", 200, { showParticles: false });
@@ -784,7 +794,8 @@ function* digging(dim, key, s, force) {
         if (w === "root" || ++n % 24 === 0)
             yield;
     }
-    put(key, { st: "done", n: undefined });
+    const T = stands(dim, s, D);
+    put(key, { st: "done", n: undefined, ...T });
     say(s, "§7§oSomewhere near, daylight has found a way down.");
     return "done";
 }
@@ -906,30 +917,72 @@ function grow(dim, x, y, z, w, n, F, o) {
         return;
     set(f, { grass: "short_grass", fern: "fern", carpet: "moss_carpet", azalea: "azalea" }[w]);
 }
-const areas = (s, add) => [-exports.WIDE, 0].forEach((dz, n) => cmd(over(), add ? `tickingarea add ${s.x - exports.WIDE} 64 ${s.z + dz} ${s.x + exports.WIDE - 1} 64 ${s.z + dz + exports.WIDE - 1} qolcenote${n}` : `tickingarea remove qolcenote${n}`));
-function begin(key, s, force) { if (job)
-    return false; job = { key, s, wait: 0, force }; areas(s, true); return true; }
+function stands(dim, s, D) {
+    let rim, hall;
+    for (let k = 0; k < 24 && !rim; k++) {
+        const a = k / 24 * 6.2832, d = D.hole + 6, x = s.x + Math.round(Math.cos(a) * d), z = s.z + Math.round(Math.sin(a) * d), g = surface(dim, x, z);
+        if (g && !g.wet && g.y > s.F + 60 && /air$|grass$|fern|flower|bush|snow/.test(id(dim, x, g.y + 1, z)) && /air$|grass$/.test(id(dim, x, g.y + 2, z)))
+            rim = [x, g.y + 1, z];
+    }
+    for (let k = 0; k < 72 && !hall; k++) {
+        const a = (s.seed % 360 + 90 + k * 25) * Math.PI / 180, x = Math.round(Math.cos(a) * 27), z = Math.round(Math.sin(a) * 27);
+        if (!(0, cenote_plan_js_1.water)(D, x, z, 2) && D.pillars.every((p) => Math.hypot(p.x - x, p.z - z) > p.r * 2 + 2) && /air$/.test(id(dim, s.x + x, s.F + 1, s.z + z)) && /air$/.test(id(dim, s.x + x, s.F + 2, s.z + z)))
+            hall = [s.x + x, s.F + 1, s.z + z];
+    }
+    return { rim, hall };
+}
+const chunk = (v) => Math.floor(v / 16) * 16;
+function areasOf(s, wide) { const x = chunk(s.x), z = chunk(s.z); return wide ? [[-112, -112], [0, -112], [-112, 0], [0, 0]].map(([a, b]) => [x + a, z + b, x + a + 111, z + b + 111]) : [[x - 64, z - 64, x + 79, z + 79]]; }
+const NAMES = [0, 1, 2, 3], free = () => NAMES.forEach((n) => { try {
+    over().runCommand(`tickingarea remove qolcenote${n}`);
+}
+catch { } });
+function hold(s, wide) { free(); let ok = true; areasOf(s, wide).forEach(([a, b, c, d], n) => { try {
+    if (over().runCommand(`tickingarea add ${a} 64 ${b} ${c} 64 ${d} qolcenote${n}`)?.successCount === 0)
+        ok = false;
+}
+catch (e) {
+    ok = false;
+    (0, util_js_1.warnOnce)("cenote-area", e);
+} }); return ok; }
+const asleep = (s, wide) => { let n = 0; for (const [a, b, c, d] of areasOf(s, wide))
+    for (let x = a + 8; x < c; x += 16)
+        for (let z = b + 8; z < d; z += 16)
+            if (!block(over(), x, 0, z))
+                n++; return n; };
+function begin(key, s, force, seek) { if (job)
+    return false; job = { key, s, wait: 0, force, seek, wide: false }; job.held = hold(s, false); return true; }
+const tell = (id, t) => { const p = server_1.world.getAllPlayers().find((q) => q.id === id); try {
+    p?.onScreenDisplay.setActionBar(t);
+}
+catch { } return p; };
 function work() {
     const j = job;
     if (!j)
         return;
-    const dim = over();
-    if (!j.run) {
+    const dim = over(), S = j.seek;
+    if (S && server_1.system.currentTick % 10 === 0) {
+        const p = tell(S.id, `§e${j.run ? j.done ? `Digging: ${Math.round(j.done * 100)} %` : "Looking at the land" : "Loading land"}§7, ${Math.round(Math.hypot(j.s.x - S.x, j.s.z - S.z))} blocks from where you asked${S.n > 1 ? ` (place ${S.n})` : ""}`);
+        if (!p)
+            job.seek = undefined;
+    }
+    if (j.loading !== false) {
         if (j.wait++ % 10)
             return;
-        let gone = 0;
-        for (let x = -104; x <= 104; x += 16)
-            for (let z = -104; z <= 104; z += 16)
-                if (!block(dim, j.s.x + x, 0, j.s.z + z))
-                    gone++;
-        if (gone) {
-            if (j.wait > 1800) {
-                areas(j.s, false);
+        const n = asleep(j.s, j.wide);
+        if (n) {
+            if (j.wait % 400 === 1 && j.wait > 1)
+                j.held = hold(j.s, j.wide);
+            if (j.wait > 1600) {
+                free();
                 job = undefined;
+                if (S)
+                    seekOn(S, `The land there does not load (${n} chunks missing${j.held ? "" : ", and the game gives no more ticking areas"}).`);
             }
             return;
         }
-        j.run = digging(dim, j.key, j.s, j.force);
+        j.loading = false;
+        j.run ??= digging(dim, j.key, j.s, j.force);
     }
     let r;
     try {
@@ -939,15 +992,26 @@ function work() {
         (0, util_js_1.warnOnce)("cenote-dig", e);
         r = { done: true, value: "far" };
     }
-    if (!r.done)
+    if (!r.done) {
+        if (r.value === "wide") {
+            j.wide = true;
+            j.wait = 0;
+            j.loading = true;
+            j.held = hold(j.s, true);
+        }
         return;
-    areas(j.s, false);
-    job = undefined;
-    if (String(r.value).startsWith("no")) {
-        put(j.key, { x: j.s.x, z: j.s.z, st: "no", why: r.value });
-        if (j.force)
-            say(j.s, `§cThe cave cannot be dug here§7, ${String(r.value).slice(4)}.`);
     }
+    free();
+    job = undefined;
+    const v = String(r.value);
+    if (v.startsWith("no")) {
+        if (!j.force)
+            put(j.key, { x: j.s.x, z: j.s.z, st: "no", k: (j.s.k ?? 0) + 1, why: v });
+        else
+            say(j.s, `§cThe cave cannot be dug here§7, ${v.slice(4)}.`);
+    }
+    if (S)
+        v === "done" ? found(S, j.key) : seekOn(S, v);
 }
 function look() {
     if (job)
@@ -958,21 +1022,19 @@ function look() {
         const l = p.location;
         for (const s of (0, exports.cenotes)())
             if (s.st === "digging" && Math.hypot(s.x - l.x, s.z - l.z) < exports.SEEN + 40)
-                return begin(s.key, s, s.force);
+                return begin(s.key, s, s.key.startsWith("h"));
         const rx = Math.floor(l.x / exports.REGION), rz = Math.floor(l.z / exports.REGION);
         for (let a = -1; a <= 1; a++)
             for (let b = -1; b <= 1; b++) {
                 const w = wish(rx + a, rz + b);
-                if (!w || list()[w.key] || Math.hypot(w.x - l.x, w.z - l.z) > exports.SEEN)
+                if (!w || !open(w.key) || Math.hypot(w.x - l.x, w.z - l.z) > exports.SEEN || beside(w))
                     continue;
-                if ((0, babel_js_1.babelSites)().some((q) => Math.abs(q.x - w.x) < 230 && Math.abs(q.z - w.z) < 230)) {
-                    put(w.key, { x: w.x, z: w.z, st: "no", why: "Babel" });
-                    continue;
-                }
                 return begin(w.key, w);
             }
     }
 }
+function beside(w) { if (!(0, babel_js_1.babelSites)().some((q) => q.st !== "no" && Math.abs(q.x - w.x) < 230 && Math.abs(q.z - w.z) < 230))
+    return false; put(w.key, { x: w.x, z: w.z, st: "no", k: w.k + 1, why: "Babel" }); return true; }
 function keep() {
     const dim = over();
     for (const s of (0, exports.cenotes)()) {
@@ -987,23 +1049,77 @@ function keep() {
         (0, hydra_js_1.layAsleep)(dim, c, `cenote:${s.key};`, s.seed % 360, () => put(s.key, { dead: true }));
     }
 }
-function digHere(player) { const l = player.location, v = player.getViewDirection(), n = Math.hypot(v.x, v.z) || 1, s = { x: Math.floor(l.x + v.x / n * 40), z: Math.floor(l.z + v.z / n * 40), seed: Math.floor(Math.random() * 4e9) }; const ok = begin(`h${s.x},${s.z}`, s, true); try {
-    player.sendMessage(ok ? "§7It opens 40 blocks ahead. Half a minute." : "§7One is being dug already.");
+const msg = (p, t) => { try {
+    p.sendMessage(t);
 }
-catch { } return ok; }
-function whereCenote(player) {
-    const l = player.location, L = (0, exports.cenotes)().filter((s) => s.st !== "no").map((s) => ({ ...s, sure: s.st === "done" })), rx = Math.floor(l.x / exports.REGION), rz = Math.floor(l.z / exports.REGION);
-    for (let a = -3; a <= 3; a++)
-        for (let b = -3; b <= 3; b++) {
-            const w = wish(rx + a, rz + b);
-            if (w && !list()[w.key])
-                L.push(w);
-        }
-    const d = (s) => Math.hypot(s.x - l.x, s.z - l.z), s = L.filter((q) => !q.dead).sort((a, b) => d(a) - d(b))[0];
-    try {
-        player.sendMessage(s ? `§fA hole in the ground: x ${s.x}, z ${s.z}, ${Math.round(d(s))} blocks away.${s.sure ? "" : " §7Nobody has been there; if the land does not allow it, there is none."}` : "§7None within 2000 blocks.");
+catch { } };
+const home = (p) => { if (p.dimension.id === "minecraft:overworld")
+    return true; msg(p, "§cCaves lie in the Overworld. Go there first."); return false; };
+function digHere(player) { if (!home(player))
+    return false; const l = player.location, v = player.getViewDirection(), n = Math.hypot(v.x, v.z) || 1, s = { x: Math.floor(l.x + v.x / n * 40), z: Math.floor(l.z + v.z / n * 40), seed: Math.floor(Math.random() * 4e9) }; const ok = begin(`h${s.x},${s.z}`, s, true, { id: player.id, x: l.x, z: l.z, n: 1, here: true }); msg(player, ok ? "§7It opens 40 blocks ahead, in about half a minute. Stay near." : "§7One is being dug already."); return ok; }
+const far = (s, l) => Math.hypot(s.x - l.x, s.z - l.z);
+const nearest = (l, alive) => (0, exports.cenotes)().filter((s) => s.st === "done" && !(alive && s.dead)).sort((a, b) => far(a, l) - far(b, l))[0];
+function seek(player, what = "tell") {
+    if (!home(player))
+        return false;
+    const l = player.location, S = { id: player.id, x: l.x, z: l.z, what, n: 0 }, have = nearest(l, true);
+    if (job) {
+        msg(player, job.seek ? "§7Still looking. The line over the hotbar says how far it is." : "§7A cave is being dug this moment. Ask again in half a minute.");
+        return false;
     }
-    catch { }
+    const w = next(S);
+    if (have && (!w || far(have, l) <= far(w, l) + 200)) {
+        arrive(player, have, what);
+        return true;
+    }
+    if (!w) {
+        msg(player, "§7None within 4000 blocks.");
+        return false;
+    }
+    msg(player, "§7Looking for the nearest cave. This loads land far away and digs: one to three minutes. You may walk on.");
+    return go(S, w);
+}
+function next(S) { const rx = Math.floor(S.x / exports.REGION), rz = Math.floor(S.z / exports.REGION), W = []; for (let a = -6; a <= 6; a++)
+    for (let b = -6; b <= 6; b++) {
+        const w = wish(rx + a, rz + b);
+        if (w && open(w.key) && !S.skip?.has(w.key + w.k))
+            W.push(w);
+    } W.sort((a, b) => far(a, S) - far(b, S)); return W.find((w) => !beside(w)); }
+function go(S, w) { S.n++; S.last = w.key + w.k; return begin(w.key, w, false, S); }
+function seekOn(S, why) {
+    const p = server_1.world.getAllPlayers().find((q) => q.id === S.id);
+    if (!p)
+        return;
+    if (S.here) {
+        if (!String(why).startsWith("no"))
+            msg(p, `§cThe cave could not be dug. §7${why === "far" ? "The land went to sleep: stay near and try again." : why}`);
+        return;
+    }
+    const no = String(why).startsWith("no");
+    if (!no)
+        (S.skip ??= new Set()).add(S.last);
+    const w = S.n < 14 && next(S);
+    if (w)
+        go(S, w);
+    else
+        msg(p, `§cNo cave found§7 after ${S.n} places. The last: ${no ? String(why).slice(4) : why === "far" ? "the land went to sleep" : why}`);
+}
+function found(S, key) { const p = server_1.world.getAllPlayers().find((q) => q.id === S.id), s = { key, ...list()[key] }; if (p)
+    arrive(p, s, S.here ? "tell" : S.what); }
+function arrive(p, s, what) {
+    const d = far(s, p.location), to = what === "hall" ? s.hall : what === "rim" ? s.rim ?? [s.x + 15, s.S + 3, s.z] : undefined;
+    if (to) {
+        try {
+            p.addEffect("slow_falling", 100, { showParticles: false });
+            p.teleport({ x: to[0] + 0.5, y: to[1] + 0.1, z: to[2] + 0.5 }, { dimension: over(), facingLocation: { x: s.x + 0.5, y: to[1] + (what === "hall" ? 2 : -6), z: s.z + 0.5 } });
+            msg(p, what === "hall" ? "§7§oIt lies in the light. Go near and it wakes." : "§7§oA shelf winds down along the wall.");
+            return;
+        }
+        catch (e) {
+            (0, util_js_1.warnOnce)("cenote-go", e);
+        }
+    }
+    msg(p, `§fThe hydra's cave: x ${s.x}, z ${s.z}, ${Math.round(d)} blocks ${d < 20 ? "from here" : (0, babel_js_1.direction)(s.x - p.location.x, s.z - p.location.z) + " of you"}, the edge at y ${s.rim?.[1] ?? s.S}.${s.dead ? " §7Its hydra is dead." : ""}`);
 }
 function cenoteReset() { cache = job = undefined; }
 const busy = () => job;
@@ -1013,7 +1129,7 @@ function initCenote() {
     server_1.system.runInterval((0, ruler_js_1.timed)("cenote", () => { try {
         if (first) {
             first = false;
-            areas({ x: 0, z: 0 }, false);
+            free();
         }
         look();
         keep();
@@ -1268,4 +1384,4 @@ function finery(D) {
     }
     return out;
 }
-}},C={},require=(k)=>{if(C[k])return C[k];const e=C[k]={};M[k](require,e);return e};require("./cave.js");</script></body></html>
+}},C={},require=(k)=>{if(C[k])return C[k];const e=C[k]={};if(!M[k])throw Error("no stand-in for "+k+" in build.mjs");M[k](require,e);return e};require("./cave.js");</script></body></html>

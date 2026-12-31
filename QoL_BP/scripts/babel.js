@@ -203,13 +203,14 @@ export function placeTower(player) {
   return startTower({ x: Math.round((player.location.x + 120) / 16) * 16, z: Math.round(player.location.z / 16) * 16 });
 }
 
+export const direction = (dx, dz) => (Math.abs(dx) > 2 * Math.abs(dz) ? (dx > 0 ? "east" : "west") : Math.abs(dz) > 2 * Math.abs(dx) ? (dz > 0 ? "south" : "north") : (dz > 0 ? "south" : "north") + (dx > 0 ? "-east" : "-west"));
 export function whereBabel(player) {
   const a = babelSites().filter((s) => s.st !== "no");
   if (!a.length) { say(player, "§7No tower is known to you yet. Explore: they stand in plains, deserts and savannas."); return; }
   const p = player.location;
   const best = a.map((s) => ({ s, d: Math.hypot(s.x - p.x, s.z - p.z) })).sort((u, v) => u.d - v.d)[0];
   const dx = best.s.x - p.x, dz = best.s.z - p.z;
-  const dir = (Math.abs(dx) > 2 * Math.abs(dz) ? (dx > 0 ? "east" : "west") : Math.abs(dz) > 2 * Math.abs(dx) ? (dz > 0 ? "south" : "north") : (dz > 0 ? "south" : "north") + (dx > 0 ? "-east" : "-west"));
+  const dir = direction(dx, dz);
   say(player, `§6A mighty tower: x ${best.s.x}, z ${best.s.z}, about ${Math.round(best.d)} blocks ${dir} of you.`);
 }
 

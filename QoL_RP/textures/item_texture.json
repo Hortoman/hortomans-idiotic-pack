@@ -145,6 +145,9 @@
     },
     "qol_laser_blaster": {
       "textures": "textures/items/qol_laser_gun_iron"
+    },
+    "qol_hydra_egg": {
+      "textures": "textures/items/qol_hydra_egg"
     }
   }
 }

@@ -163,7 +163,7 @@ ok(D.todayLine().startsWith("Wednesday"), "todayLine: " + D.todayLine());
 
 // ---------- 8. banners, flash tokens and files ----------
 { const hs = JSON.parse(fs.readFileSync((process.env.QOL_RP || "../QoL_RP") + "/ui/hud_screen.json", "utf8")); const hudSrc = fs.readFileSync("./scripts/hud.js", "utf8");
-  ok(Object.keys(hs).filter((k) => k.startsWith("qol_banner_")).length === 60 && Object.keys(hs).filter((k) => k.startsWith("qol_flash_")).length === 5, "hud_screen.json has 12 banner kinds x 5 steps (2.1.24) and the 5 flash steps");
+  ok(Object.keys(hs).filter((k) => k.startsWith("qol_banner_")).length === 70 && Object.keys(hs).filter((k) => k.startsWith("qol_flash_")).length === 5, "hud_screen.json has 14 banner kinds x 5 steps (2.1.24) and the 5 flash steps");
   ok(JSON.stringify(hs.qol_flash_0).includes("\u00a7u\u00a7a") && hs.qol_flash_0.size[0] === "100%" && hs.qol_flash_0.alpha === 1, "the flash is a full-screen white image with token section-u section-a");
   const tex = new Set(Object.values(hs).map((v) => v.texture).filter(Boolean)); const missing = [...tex].filter((t) => !fs.existsSync((process.env.QOL_RP || "../QoL_RP") + "/" + t + ".png")); ok(missing.length === 0, "every texture the HUD uses exists " + missing.join());
   ok(/flashStep/.test(hudSrc) && /fghij/.test(hudSrc), "hud.js sends the flash and banner-kind tokens");

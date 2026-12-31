@@ -29,7 +29,7 @@ export function registerDiagHud(lineFn, forgetFn) {
 // - Subtitle channel: "qolbar<CORNER><sizeCode>" + coords/context pill (+ optional idiot meter & event timer)
 //   plus zero-width colour-code tokens at the end:
 //     faces:   §[0-9]§[a-e]
-//     banners: §[fghijmnpqstw]§[a-e]
+//     banners: §[fghijmnpqstw]§[a-e], Mars and the cenote §[st]§[0-4]
 //     flash:   §u§[a-e]
 //     hands:   §k§[0-9a-f]§r§o§[0-9a-f]   (T48: number of the picture)   ·   face: §k§k§[a-d]
 //     baal:    §v§[a-e]
@@ -103,7 +103,7 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
   const plate = bar.startsWith("qolbarTR") ? Math.min(8, bar.split("\n").length) : 0;
   const subtitle =
     `${bar}` +
-    `${bn >= 0 ? `\u00a7r\u00a7${"fghijmnpqstw"[eventBannerKind(id)] ?? "f"}\u00a7${"abcde"[bn]}` : ""}` +
+    `${bn >= 0 ? `\u00a7r\u00a7${"fghijmnpqstwst"[eventBannerKind(id)] ?? "f"}\u00a7${(eventBannerKind(id) > 11 ? "01234" : "abcde")[bn]}` : ""}` +
     `${bl >= 0 ? `\u00a7r\u00a7v\u00a7${"abcde"[bl]}` : ""}` +
     `${fl >= 0 ? `\u00a7r\u00a7u\u00a7${"abcde"[fl]}` : ""}` +
     `${hd >= 0 ? `\u00a7r\u00a7k\u00a7${ARROW_CODES[hd >> 4]}\u00a7r\u00a7o\u00a7${ARROW_CODES[hd & 15]}` : ""}` +

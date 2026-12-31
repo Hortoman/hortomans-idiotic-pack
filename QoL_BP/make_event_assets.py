@@ -36,12 +36,7 @@ def choc_banner():
         d.rounded_rectangle([x, 4, x + 12, 4 + l], radius=6, fill=(70, 36, 16, 255))
     return im
 
-def babel_banner():
-    im = banner("tower_of_babel", "TOWER OF BABEL", (206, 170, 104), (120, 86, 46), (40, 90, 100))
-    d = ImageDraw.Draw(im)
-    for x in range(10, 512, 24): d.rectangle([x, 8, x + 10, 14], fill=(46, 150, 160, 255))      # a turquoise frieze, like the Ishtar gate
-    for x in range(10, 512, 24): d.rectangle([x, 156, x + 10, 162], fill=(46, 150, 160, 255))
-    return im
+# the banners of Babel, Mars and the cenote: tools/place_banners.py
 
 def baal_overlay(n=512):
     """a horned silhouette with glowing eyes on transparent: only ~25 % of the pixels are drawn, so it can stay on screen at low alpha."""
@@ -88,7 +83,6 @@ def particle():
 if __name__ == "__main__":
     ui = os.path.join(RP, "textures", "ui")
     choc_banner().save(os.path.join(ui, "qol_banner_chocolate_rain.png"))
-    babel_banner().save(os.path.join(ui, "qol_banner_tower_of_babel.png"))
     particle(); sounds()
     for src in ("chocolate_rain", "baal"):
         pass

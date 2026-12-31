@@ -10,6 +10,8 @@
 
 **2.93.1:** he missed it on the arena's list; I had forgotten it. A new boss goes on that list (`EXTRA` in `zoo_arena.js`) and needs an answer to "who fights it when nobody can climb": here the script lets each beast beside it bite once a second (`gnaw`), beasts tear at the stakes, the twins lose patience after 11 s instead of 28, and boss against boss counts double and more (`RIVAL`). My choices. `court_hydra_test.mjs`.
 
+**2.94.0, his report (2026-12-31, 09:55):** "no spawn egg nor couldni locate a cenote innthe given coordinates". Right both times; since 2.92.0 no cave could be dug in a real world, and my mock never noticed, because its land was always loaded and free of ore. Causes: (1) a ticking area may hold 100 chunks, I asked for 120, so the land never came; (2) the words that tell a house from nature matched `copper_ore`, raw iron and mineshafts; (3) the menu named wishes, not caves. Now: chunk-aligned areas (81, then 4 x 49), a word list of its own for below ground, four places to each region, old refusals forgotten (`qol:cenotes2`), and the menu names only what is dug. The mock world now keeps the game's limits (100 chunks, ten areas, unloaded land). **Lesson: a mock that is kinder than the game proves nothing; build its limits in.** The egg is an entity without a body (`qol:hydra`); `hatch` in `hydra.js` lays the real one down. It is left out of the museum's lists on purpose (`BOSSES` in `make_zoo.py`): no diorama, my choice.
+
 ## The entire set of moves and the behaviour (his order, 2026-12-31, 01:25)
 
 - **His words, tidied:** "We basically have it. Make the parts answer each other more, as if they hit each other; remember there are four phases plus the twins; you can build the entire set of animations and the behaviour now."

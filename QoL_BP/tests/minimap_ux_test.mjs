@@ -511,8 +511,8 @@ ok(bar.includes("Idiot ") && bar.includes("█") && !/[\uE100-\uE2FF]/.test(bar)
 const fams = MENU.groupedMobs(ZOO.mobs);
 const allGrouped = fams.flatMap((f) => f.items.map((it) => it.id));
 const missing = ZOO.mobs.filter((m) => !allGrouped.includes(m.id)).map((m) => m.id);
-ok(!missing.length && allGrouped.includes("chicken_jockey") && ZOO.mobs.length >= 60 && allGrouped.length === ZOO.mobs.length + 1,
-  `all ${ZOO.mobs.length} ZOO.mobs + chicken_jockey grouped cleanly (${allGrouped.length})`);
+ok(!missing.length && allGrouped.includes("chicken_jockey") && ZOO.mobs.length >= 60 && allGrouped.length === ZOO.mobs.length + 2 && allGrouped.includes("qol:hydra"),
+  `all ${ZOO.mobs.length} ZOO.mobs + chicken_jockey and the hydra grouped cleanly (${allGrouped.length})`);
 
 // 10. Play tab is a grid of 12 with the state on each card; Map Settings holds only what has no card
 globalThis.__shown = [];

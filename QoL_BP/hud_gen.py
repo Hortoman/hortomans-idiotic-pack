@@ -23,7 +23,8 @@ BANNERS = [
     ("science_day", "m", 256, 101), ("holy_sunday", "n", 256, 101),
     ("jumuah", "p", 256, 95), ("black_sabbath", "q", 320, 54),
     ("chocolate_rain", "s", 256, 85), ("baal", "t", 256, 85),
-    ("tower_of_babel", "w", 256, 85),
+    ("tower_of_babel", "w", 256, 112),
+    ("mars", "s", 256, 112, "01234"), ("cenote", "t", 256, 112, "01234"),   # s and t a second time, with digits: no letter is left
 ]
 PIC_W, PIC_H = 176, 132
 
@@ -628,10 +629,10 @@ def build():
             }
             ctrl.append({f"{name}@hud.{name}": {}})
 
-    # Event banners (kinds 0..11, 5 fade steps)
-    for kind, (bname, kcode, bw, bh) in enumerate(BANNERS):
+    # Event banners (kinds 0..13, 5 fade steps)
+    for kind, (bname, kcode, bw, bh, *steps) in enumerate(BANNERS):
         for k, a in enumerate(FX_ALPHA):
-            tok = f"\u00a7{kcode}\u00a7{STEP_CODES[k]}"
+            tok = f"\u00a7{kcode}\u00a7{(steps[0] if steps else STEP_CODES)[k]}"
             name = f"qol_banner_{kind}_{k}"
             d[name] = {
                 "type": "image", "texture": f"textures/ui/qol_banner_{bname}",

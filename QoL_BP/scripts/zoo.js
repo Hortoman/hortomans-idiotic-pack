@@ -35,7 +35,7 @@ const STAGE_NO = { young: 0, teen: 1, adult: 2 }, STAGE_NAME = { young: "young",
 export const exhibits = (data = ZOO) => data.mobs.flatMap((m) => [...(m.stages ?? []).map((s) => ({ ...m, stage: s, name: `${m.name} (${STAGE_NAME[s]})`, large: false, w: (m.w ?? 1) / 2, h: (m.h ?? 1) / 2 })), m]);
 export const plan = (data = ZOO, wings = WINGS) => layout({ ...data, mobs: exhibits(data) }, wings);
 export function supplies(data = ZOO) {
-  return { "Mod items": data.items, "Mod blocks": data.blocks, "Spawn eggs": data.mobs.map((m) => m.id + "_spawn_egg"), "Food and lures": data.foods, "Gear": GEAR };
+  return { "Mod items": data.items, "Mod blocks": data.blocks, "Spawn eggs": [...data.mobs.map((m) => m.id + "_spawn_egg"), "qol:hydra_spawn_egg"], "Food and lures": data.foods, "Gear": GEAR };
 }
 export const signature = (data = ZOO) => {
   const s = LAYOUT + JSON.stringify(data) + GEAR.join();

@@ -247,6 +247,15 @@ export function strays(dim, c) { try { for (const e of dim.getEntities({ familie
 // on the zoo's court (zoo_arena.js). o: yaw, foes, tags, box, stones. Everything it turns into is found through `home`
 export function onCourt(dim, base, from, o) { const f = K.start(dim, base, { id: "court", reach: 30, box: o.box, foes: o.foes, tags: o.tags }); f.yaw = o.yaw; f.loc = { ...from }; const h = f.home = { court: true, over: () => { h.dead = true; } }; if (o.stones) lay(dim, base); K.body(f, "1", "limp", from); f.stage = "sleep"; return f; }
 /** what there is of it now: one body, or two */
+/** The spawn egg, `/summon` and Spawn Mobs: qol:hydra has no body. In its place the real one lies down, a few steps further from whoever called it, and wakes if he is near. */
+export function hatch(e) {
+  const l = { ...e.location }, dim = e.dimension, who = world.getAllPlayers().filter((p) => p.dimension.id === dim.id).sort((a, b) => D2(a.location, l) - D2(b.location, l))[0], d = who ? D2(who.location, l) : 0; try { e.remove(); } catch {}
+  const v = !who ? { x: 0, z: 1 } : d > 0.5 ? { x: (l.x - who.location.x) / d, z: (l.z - who.location.z) / d } : who.getViewDirection(), k = Math.max(0, 13 - d), at_ = { x: Math.floor(l.x + v.x * k) + 0.5, y: Math.floor(l.y), z: Math.floor(l.z + v.z * k) + 0.5 };
+  try { let n = 0; while (n++ < 6 && !dim.getBlock(at_)?.isAir) at_.y++; n = 0; while (n++ < 8 && dim.getBlock({ ...at_, y: at_.y - 1 })?.isAir) at_.y--; } catch {}
+  const f = K.start(dim, at_, { id: `egg${e.id}`, reach: HOME_R }); f.yaw = who ? facing(f, who.location) : 0; K.body(f, "1", "limp"); f.stage = "sleep"; return f;
+}
+/** A body that a piece of land gives back without its fight is an empty shell */
+function shell(e) { if (/^qol:hydra_/.test(e.typeId) && e.typeId !== "qol:hydra_goop" && ![...fights.values()].some((f) => f.e?.id === e.id || f.more.some((m) => m.e?.id === e.id))) try { e.remove(); } catch {} }
 export const bodies = (f) => [...fights.values()].filter((g) => home(g) === f.home && g.e?.isValid !== false && g.stage !== "over");
 export function offCourt(dim) { for (const f of [...fights.values()]) if (home(f)?.court) { clear(f); K.drop(f); } unlay(dim); }
 const mine = (player) => [...fights.values()].filter((f) => f.dim.id === player.dimension.id && !home(f)), stones = new Map();
@@ -268,6 +277,8 @@ export function labStart(dim, c, ph = "1") { const f = K.start(dim, c, { id: "t"
 export function initHydra() {
   bigTargets.push(K.limbAt); K.listen();
   world.afterEvents.entityHitEntity.subscribe((e) => { try { if (e.damagingEntity?.typeId === "minecraft:player" && e.hitEntity?.typeId?.startsWith("qol:hydra")) pull(e.damagingEntity); } catch (x) { warnOnce("hydra-pull", x); } });
+  world.afterEvents.entitySpawn.subscribe(({ entity }) => { try { if (entity?.typeId === "qol:hydra") system.run(() => { try { hatch(entity); } catch (x) { warnOnce("hydra-hatch", x); } }); } catch {} });
+  try { world.afterEvents.entityLoad.subscribe(({ entity }) => { try { if (entity?.typeId?.startsWith("qol:hydra_")) system.runTimeout(() => { try { shell(entity); } catch {} }, 3); } catch {} }); } catch (x) { warnOnce("hydra-load", x); }
   world.afterEvents.entityDie.subscribe((e) => { try { const p = e.deadEntity; if (p?.typeId !== "minecraft:player") return; for (const f of fights.values()) if (f.ate?.id === p.id && (f.held?.p.id === p.id || f.clock - f.ate.at < 5)) dissolve(f, p); } catch (x) { warnOnce("hydra-ate", x); } });          // with quick respawn he is gone before the next tick
   try { world.afterEvents.playerSwingStart.subscribe((e) => { try { if (!e.swingSource || ["Attack", "Mine", "None"].includes(e.swingSource)) pull(e.player); } catch (x) { warnOnce("hydra-pull2", x); } }); } catch (x) { warnOnce("hydra-noswing", x); }
   system.runInterval(timed("hydra", () => { for (const f of [...fights.values()]) try { K.step(f); } catch (e) { warnOnce("hydra-step", e); } }), 1);
