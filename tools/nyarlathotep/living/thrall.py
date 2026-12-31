@@ -7,8 +7,8 @@ LEGA = (-58, 66, -101, 112, -149, 163); GROW = (1.0, .90, 1.10, .96, 1.02, 1.12)
 out_ = lambda g: V(math.sin(math.radians(g)), 0, -math.cos(math.radians(g)))
 def arch(p, q, out, grow=1.0, side=0.0):
     """seven bones from the hump at p to the ground at q, like a root and not like a leg: out, down, and then away over the ground, never with a knee. What is left of its length goes into its bends. The last two bones lie on the sand and curl; when q is in the air they hang"""
-    L = np.array(LEN, float) * grow; p, q = np.asarray(p, float), np.asarray(q, float); up = V(0, 1, 0); sd = np.cross(out, up); T = np.linspace(0, 1, 160)[:, None]; need = L[:5].sum(); g = float(np.clip((q[1] - 3) / 14, 0, 1)); g = g * g * (3 - 2 * g)
-    def bow(h): c1 = p + out * h * (.75 + .1 * g) + up * h * (.42 + .5 * g) + sd * side * h * .9; c2 = q - out * (max(h * .62, 30) * (1 - g) - h * .28 * g) + up * (max(h * .10, 5) * (1 - g) + h * .85 * g) - sd * side * h * 1.2; return (1 - T) ** 3 * p + 3 * (1 - T) ** 2 * T * c1 + 3 * (1 - T) * T ** 2 * c2 + T ** 3 * q
+    L = np.array(LEN, float) * grow; p, q = np.asarray(p, float), np.asarray(q, float); up = V(0, 1, 0); sd = np.cross(out, up); T = np.linspace(0, 1, 160)[:, None]; need = L[:5].sum(); g = float(np.clip((q[1] - 3) / 14, 0, 1)); g = g * g * (3 - 2 * g); hi = float(np.clip((q[1] - 26) / 40, 0, 1)); hi = hi * hi * (3 - 2 * hi)                       # hi: lifted for a blow. Then it rises in one S and its end curls up and back, as no leg does
+    def bow(h): c1 = p + out * h * (.75 + .1 * g) + up * h * (.42 + .5 * g) + sd * side * h * .9; c2 = q - out * (max(h * .62, 30) * (1 - g) - h * .28 * g) + up * (max(h * .10, 5) * (1 - g) + h * .85 * g) * (1 - 1.35 * hi) + out * h * .30 * hi - sd * side * h * 1.2; return (1 - T) ** 3 * p + 3 * (1 - T) ** 2 * T * c1 + 3 * (1 - T) * T ** 2 * c2 + T ** 3 * q
     def march(C):
         X = [C[0]]; k = 0
         for n_, l in enumerate(L[:5]):
@@ -22,7 +22,12 @@ def arch(p, q, out, grow=1.0, side=0.0):
         a, b = 0.0, 260.0
         for _ in range(26): m = (a + b) / 2; over = march(bow(m))[1]; a, b = (m, b) if over > 0 else (a, m)
         X, _ = march(bow(b)); X = X + [q] * (6 - len(X)); miss = 0.0
-    X = np.array(X[:6]); d = unit(X[-1] - X[-2]); a = math.copysign(1, side or 1); f1, f2 = unit(out + sd * a * .45), unit(out * .7 + sd * a * 1.1 + up * .10); e1 = unit(d * g + f1 * (1 - g)); e2 = unit((d * .8 + out * .5 + up * .35) * g + f2 * (1 - g)); return np.vstack((X, X[-1] + e1 * L[5], X[-1] + e1 * L[5] + e2 * L[6])), miss
+    X = np.array(X[:6]); d = unit(X[-1] - X[-2]); a = math.copysign(1, side or 1); f1, f2 = unit(out + sd * a * .45), unit(out * .7 + sd * a * 1.1 + up * .10); e1 = unit((d + (up * .55 - out * .15) * hi) * g + f1 * (1 - g)); e2 = unit((d * .8 + out * .5 * (1 - 2.4 * hi) + up * (.35 + .75 * hi) + sd * a * .5 * hi) * g + f2 * (1 - g)); Y = [X[-1]]
+    for e_, l_, lo in ((e1, L[5], 2.6), (e2, L[6], 1.2)):                                         # the end never goes into the floor: it slides out over it
+        y = Y[-1][1] + e_[1] * l_; fl_ = min(lo * grow, Y[-1][1])
+        if y < fl_: s_ = (fl_ - Y[-1][1]) / l_; h_ = unit(e_ * (1, 0, 1) + out * .35); e_ = h_ * math.sqrt(max(0, 1 - s_ * s_)) + up * s_
+        Y.append(Y[-1] + e_ * l_)
+    return np.vstack((X, Y[1], Y[2])), miss
 class Thrall(King):
     NECK = ((0, 86, 15), (0, 99, 10), (0, 108.5, 0), (0, 112, -13), (0, 109, -26), (0, 102, -37), (0, 97, -47), (0, 96, -56))
     def __init__(s, paint=True): super().__init__(paint, 3)
@@ -31,7 +36,7 @@ class Thrall(King):
         for k, g in enumerate(LEGA): d = out_(g); P, _ = arch(MASS + V(0, (4, 7, -1, 2, -4, 0)[k], 3) + d * 10, V(0, 2, 14) + d * (62, 58, 70, 60, 66, 70)[k], d, GROW[k], BEND[k]); s.legs.append(([a(f"l{k}{j}", f"l{k}{j-1}" if j else "mass", P[j], P[j + 1], (0, 1, 0)) for j in range(7)], P, d))
     def hump(s, go, bn, gb):
         """what holds him: not a back but a knot. Ropes over ropes, and in the folds the places where the worms come out and go home"""
-        B = s.B; hot = lambda P: np.maximum(heat(P), .42 * np.clip(1 - np.linalg.norm((P - V(0, 74, 30)) * (.8, .7, 1), axis=-1) / 26, 0, 1)); fl = lambda t=.38, per=2.6: hosepaint(t, per, None, hot, 3.8); red = veinpaint(.30); vb = biopaint(.50)
+        B = s.B; hot = lambda P: np.maximum(heat(P), .42 * np.clip(1 - np.linalg.norm((P - V(0, 74, 30)) * (.8, .7, 1), axis=-1) / 26, 0, 1)); fl = lambda t=.38, per=2.6: hosepaint(t, per, None, hot, 2.7); red = veinpaint(.30); vb = biopaint(.50)
         go("mass", [V(0, 48, 13), V(0, 56, 19), V(0, 68, 23), V(0, 82, 21), V(0, 92, 14), V(0, 97, 8)], [8, 24, 34, 37, 27, 15], fl(.36), [7, 19, 25, 28, 24, 15], 10, (0, 0, -1), (.5, .3))
         for k in range(7):                                                                        # it is made of ropes: they run up the hump, each its own way
             x = (k - 3) / 3; Q = [V(x * 9, 47 + 2 * abs(k - 3), 16 + 2 * (1 - x * x)), V(x * 17 + 2 * math.sin(k * 2), 62, 30 - 9 * x * x), V(x * 19 - 2 * math.sin(k * 3), 79, 33.5 - 12 * x * x), V(x * 12, 94, 24 - 6 * x * x), V(x * 5, 100, 11)]; go("mass", Q, [3, 7.5, 8.4, 7, 4], fl(.40 if k % 2 else .33, 1.8), [3, 6, 6.6, 6, 4], 7, (0, 0, 1), smooth=6, solid=False)

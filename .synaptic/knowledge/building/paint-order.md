@@ -33,3 +33,5 @@ One body, several sheets, chosen by a number the script sets (`qol:coat`): whole
 ## Check
 
 Small, black and still · front, side, below · beside the last thing he liked, same camera · bright ground behind the mouth · one frame of the widest move. **One thing, one look:** what appears on the creature, on the ground, as item and in the hand is painted from the same ramp.
+
+**Several looks of one body quickly** (Nyarlathotep, 2026-12-31, drawings only): all brushes take their colours from the ramps in `tools/ik/brush.py`. Change the ramps in place, lay one last grade over every picture (`B.last`), add a few big pieces for the outline: fifteen bodies in three looks, one script (`nyarlathotep/living/styles.py`). What made the difference was not detail but **one colour for the flesh, one pale thing to look at, and one large simple shape behind the head**.
