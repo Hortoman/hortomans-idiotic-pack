@@ -9,6 +9,7 @@ Read from the code, up to version 2.94.0. "Untested" means only mock tests have 
 ---
 
 ## 1. Mobs
+The bosses are with their places: [Humbaba](#humbaba-2900-untested) and the [Pale Hydra](#the-pale-hydra-2920-untested).
 
 Wild animals are **on by default** in the Overworld: change how many, or switch a family off, under **World & Cheats > Ecosystem & Spawns `[World]`**. Every one of them can be called with **World & Cheats > Spawn Mobs** or its egg. Every picture here is drawn from the bodies and coats that are in the pack now.
 
@@ -386,8 +387,11 @@ A **radio block** (6 planks, redstone, tantalum) plays for everyone within 24 bl
 ![all item icons of the pack](images/item_icons.png)
 
 ## 3. Dimensions and places
+Each boss is with the place it lives in: [Humbaba](#humbaba-2900-untested) on the Tower of Babel, the [Pale Hydra](#the-pale-hydra-2920-untested) in the cenote. Mars, a finished tower and a cenote greet you with their banner when you arrive (2.94.0, untested), not again for ten minutes if you only step out and in.
 
 ### Mars (2.11.0, works in the owner's test, 2026-12-27; needs Minecraft 26.50 or newer)
+![the banner of Mars](QoL_RP/textures/ui/qol_banner_mars.png)
+
 **From orbit:**
 ![Mars from orbit, with close-ups of the landing, Olympus, a red forest and broken land](images/mars_satellite.jpg)
 
@@ -505,53 +509,9 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 **The four lands (2.54.0).** Past the island the ground goes on for ever and appears as you walk: Overworld north-west, Nether south-west (without its roof), Mars north-east, End south-east (its middle, with the pillars). Overworld and Nether are copied from places far from your spawn, the End from its centre as it stands in your world, builds included; Mars is our own. If you outrun it you are held back until it arrives. The island also has a villa terrace with a main house, two guest cottages and a pool.
 
-### Humbaba (2.90.0, untested)
-![the hung skeleton and his four bodies](images/f_humbaba.webp)
-
-The boss of the Tower of Babel. He hangs from his post on the summit from the start; once for each tower.
-- **Wake him:** four altars with an item frame. One each of Dark Pact, kippah, Mecca block and Communion, in any order. Lightning burns each gift into its fire; the fourth closes the pentagram.
-- **Four bodies,** each with its own name and health bar: the Starved (600), the Flayed (520), the Held (520), Humbaba (800). Killing blows, transformations and the end each have their lightning, which hurts nobody.
-- **He chooses his moves** by distance and by what you do, in strings of one to five blows. **Strike when** he misses, thinks, staggers or is out of breath. Only what touches you hurts, and every arm, leg and the head can be struck and broken.
-- **Watch for:** the grab (with little health left it takes your head), a handful of his own dung (Slowness III for 2 s, Poison for 3), the chain with the sword on it. Shooting from far, clinging to his back or leaning on his belly works for a while, then he answers: he aims further ahead, kicks, grabs.
-- **You die or leave:** he goes back on his post, and what you gave stays given.
-- **He leaves** the Broken Hilt and the Eye of Humbaba, in the flash of the last bolt.
-- **The songs** are not in this download (Raining Blood, Blood and Thunder, Repulsive, Through Silver in Blood): they play only with the separate music pack turned on.
-- **To try him:** Cheats > World & Cheats > **Boss kit** puts enchanted netherite on you and gives every laser gun, blades, bow, potions, apples and totems. The page **Humbaba** takes you to his post, runs the whole summoning on any flat ground, or starts at any of the four bodies.
-
-### The Pale Hydra (2.92.0, untested)
-![its four phases](images/f_hydra.webp)
-
-A pale, blind thing, made and not born, with rusty stakes in its back. Some 25 blocks from tail to snout. Its teeth are its voice: when they chatter it gathers itself, when they stop it strikes.
-- **Where:** at the bottom of [its cave](#the-cenote-2920-untested), limp, in the light. Come within 16 blocks or hit it and it wakes. Leave, or die, and it sleeps again with all its health. Killed, it is gone from that cave for good.
-- **Phase 1, whole (420):** hit the head until it cracks.
-- **Phase 2, the mouth opens four ways (340), and phase 3, two heads with a laced chest (420):** stun the heads and it goes down. Then you have 16 seconds to climb it and tear out the stakes on its neck, later on its ribs.
-- **Phase 4, laid open (420):** both heads herd you into the teeth of its chest. The last stakes sit at the hips.
-- **The twins:** it tears in two. Nothing to hit now. Stand so that a bite meant for you lands on the other half; enough of that and they turn on each other, and what is left runs into red goop.
-- **Bait its charge into a dripstone pillar** and it knocks itself off its feet.
-- **It chews.** Caught in its teeth you lose health bite by bite. If you die there you run into a puddle yourself, over the things you carried.
-- **Lasers** reach its real limbs but count for 40 percent, so that nobody ends it from the far wall.
-- **On the zoo's court (2.93.1):** pick it at the bell. Alone it lies on the red half with seven dripstones to bait it into, and wakes when you come within 16 blocks. Against others it wakes at once and goes through all its bodies: whatever stands beside it bites it once a second, and tears at its stakes while it is down. Against Humbaba it is an even fight, 3 to 7 minutes in the mock tests.
-- **It leaves nothing yet.** Its gift will be one of four, with the Eye of Humbaba, for a last arena that does not exist yet.
-- **Its spawn egg (2.94.0):** in the creative inventory, in the zoo's egg chest and under **Spawn Mobs > Lurkers, Marsupials & Misc**. The hydra lies down asleep at least 13 blocks from you: go near and it wakes. It needs flat open ground.
-
-![the egg](images/f_hydra_egg.webp)
-- **To try it:** the egg, or Cheats > World & Cheats > Zoo & Worlds > **The Pale Hydra**: the whole fight on flat ground, or any phase. Beside it [**The Hydra's Cave**](#the-cenote-2920-untested).
-
-### The cenote (2.92.0, untested)
-![the hole from above, the shaft, the hall, all of it cut open](images/cenote.jpg)
-
-The hydra's cave, a different one each time. In the Overworld, on any dry land that is not too steep: one wish in 0.84 square kilometres, against one try in 0.41 for Babel, which takes only three kinds of land. It is dug when somebody comes within 130 blocks, in about 25 seconds, **in land you already know too**. Never where something is built, and not beside a tower. If a place is refused, the same stretch of land gets up to three others (2.94.0).
-- **Finding it (rebuilt in 2.94.0):** Cheats > World & Cheats > Zoo & Worlds > **The Hydra's Cave**. **Find the nearest cave** looks at the land from afar, digs the cave if it is not there yet, and only then tells you where it is; up to three minutes, with the progress over your hotbar. **Take me to its edge** and **Take me to the bottom** do the same and put you there. **Dig a cave here** makes one 40 blocks ahead. Until 2.93.1 the menu named places where nothing had been dug, and nothing ever could be: the land asked for was more than the game loads at once, and copper ore was taken for somebody's house.
-- **The hole:** 12 to 16 blocks across, then a shaft of about 80 to 100, with a shelf winding down its wall. For the last stretch: vines on hanging roots.
-- **The hall:** 76 to 82 across, 24 to 28 high, its floor around y -45. 11 to 15 dripstone pillars, moss and fern where the light falls, glow berries over the water.
-- **The stream** comes in by one tunnel, follows the wall and leaves by another. Both tunnels end in caves of your world if there are any within reach; if not, in a spring and a pool.
-
-### Banners of the places (2.94.0, untested)
-![the three banners](images/f_places.webp)
-
-A banner drops in when you arrive on **Mars**, when you come within 150 blocks of a finished **Tower of Babel** (and when its pit opens), and at the edge of a **cenote**. Not again for ten minutes if you only step out and in. The one of Babel is new, the other two are the first of their kind.
-
 ### Tower of Babel
+![the banner of the Tower of Babel](QoL_RP/textures/ui/qol_banner_tower_of_babel.png)
+
 Not timed: it generates with the world in plains, deserts and savannas (2.72.0, untested, new chunks only). First only its middle stands on the horizon. Come near and the whole tower appears around it with its pit already open, in about 20 seconds (short freezes are possible); then the land around slopes to meet the rim. 192 x 192, from bedrock to the build limit.
 
 ![the pit and tower, the first gardens, the broken blue stage, and the summit](images/babel_v3.png)
@@ -560,13 +520,77 @@ Not timed: it generates with the world in plains, deserts and savannas (2.72.0, 
 
 **Inside: 35 floors, a maze on each** (cisterns, granaries, a labyrinth, crypts, chambers, vaults, a shrine). The way up is the dead end furthest from where you arrive. Some halls are two floors high and you look down into them. **Hidden treasure:** 1 to 3 walled-up cells on every floor, reached only by a ladder and trapdoor from the floor above or below, and a chest at the far side of each garden; both hold better loot. Mobs get nastier and chests richer as you climb, and there are fewer lamps.
 
-**The summit.** A dead cedar grove, 53 blocks across: burnt trunks, four horned towers, and on the floor a pentagram. On its northern point Humbaba hangs from his post; on the other four a cold fire, and behind each an altar with an item frame. Put a Dark Pact, a kippah, a Mecca block and a Communion into the frames, one each: lightning burns each into its fire, the fire runs along the star, and the fourth wakes him.
+**The summit.** A dead cedar grove, 53 blocks across: burnt trunks, four horned towers, and on the floor a pentagram with a post, four cold fires and four altars. There hangs the boss of the tower, [Humbaba](#humbaba-2900-untested).
 
 **The ruined town (2.73.0, untested).** Round the pit, up to 250 mud-brick houses stand wall to wall along crooked lanes, some round a court, a few entered by the roof. Near the pit about a third are nearly whole; further out come bare walls, then foundations, then nothing. A processional way lined with pillars leads to the north gate; a dry canal with plank bridges, dead fields, a stepped shrine, wells, kilns, palms and pieces of a town wall lie around it. Every tower has another town. It follows the ground, keeps off water, cliffs and anything a player built, and builds itself within 90 blocks of you as you walk. Nobody lives there.
 
 An older tower stays as it was until **Cheats > Babel > Rebuild nearest tower**, which wipes whatever stands in its place. **The big structure files are not in this repo.**
 
 ![the ruined town from the air, on the way to the gate, and among its houses](images/babel_town.png)
+
+#### Humbaba (2.90.0, untested)
+![the hung skeleton and his four bodies](images/f_humbaba.webp)
+
+The boss of the Tower of Babel, once for each tower. He hangs from his post on the summit from the start.
+- **Wake him:** put a Dark Pact, a kippah, a Mecca block and a Communion into the item frames of the four altars, one each, in any order. Lightning burns each gift into its fire; the fourth closes the pentagram.
+- **Four bodies, one after the other:** 1 the Starved (600 health), 2 the Flayed (520, the same moves, faster), 3 the Held (520, hangs on threads, longer reach), 4 Humbaba (800, with the sword). Lightning marks every change and hurts nobody.
+- **Strike when** he misses, thinks, staggers or is out of breath. Any limb and the head can be struck and broken. Only what touches you hurts.
+
+| What he does | Bodies | Reach in blocks | Damage, before armour |
+|---|---|---|---|
+| **Swings in a row**, one to five, ending in a slam or a long reach | all | 0 to 8, the Held to 15 | 10 to 14 each, the slam 20 to 26, the reach 16 to 22 |
+| **Single blows:** swats, hooks, jabs, slashes | all | 3 to 9 | 8 to 18, the wide sweep of the sword 28 |
+| **Flurry** | all | 2 to 9 | three to six blows of 8 to 26 |
+| **Overhead**, now and then held back to fool you | 1, 2, 4 | 3 to 8 | fists 24, sword 32 |
+| **Comes at you from afar:** a leap; the Held is thrown at you by his own shadow | all | 7 to 16 | 20 to 28 |
+| **Grab:** he chews you, then throws you | 1, 2 | 2 to 6 | 4, then the bites. **With four hearts or less he takes your head** |
+| **Sword on its chain:** hauls you in and slams you down | 3, 4 | 7 to 13 | 6, then 18. The same with four hearts or less |
+| **A handful of his own dung** | 1, 2 | 3 to 10 | 4, Slowness III for 2 s, Poison for 3 s |
+| **Against cheap tricks:** kicks and spins at whoever stays behind him, drops or whirls on whoever leans on his belly, aims further ahead of archers | all | 0 to 9 | 12 to 24 |
+
+- **You die or leave:** he goes back on his post, and what you gave stays given.
+- **He leaves** the Broken Hilt and the [Eye of Humbaba](#eye-of-humbaba-and-the-cursed-chainsword-2880-untested).
+- **The songs** (Raining Blood, Blood and Thunder, Repulsive, Through Silver in Blood) are not in this download: they play only with the separate music pack turned on.
+- **To try him:** Cheats > World & Cheats > **Boss kit** gives armour and every weapon. The page **Humbaba** takes you to his post, runs the summoning on any flat ground, or starts at any body.
+
+### The cenote (2.92.0, untested)
+![the banner of the cenote](QoL_RP/textures/ui/qol_banner_cenote.png)
+
+![the hole from above, the shaft, the hall, all of it cut open](images/cenote.jpg)
+
+The cave of the [Pale Hydra](#the-pale-hydra-2920-untested), a different one each time. In the Overworld, on any dry land that is not too steep: one wish in 0.84 square kilometres, against one try in 0.41 for Babel, which takes only three kinds of land. It is dug when somebody comes within 130 blocks, in about 25 seconds, **in land you already know too**. Never where something is built, and not beside a tower. If a place is refused, the same stretch of land gets up to three others (2.94.0).
+- **Finding it (rebuilt in 2.94.0):** Cheats > World & Cheats > Zoo & Worlds > **The Hydra's Cave**. **Find the nearest cave** looks at the land from afar, digs the cave if it is not there yet, and only then tells you where it is; up to three minutes, with the progress over your hotbar. **Take me to its edge** and **Take me to the bottom** do the same and put you there. **Dig a cave here** makes one 40 blocks ahead.
+- **The hole:** 12 to 16 blocks across, then a shaft of about 80 to 100, with a shelf winding down its wall. For the last stretch: vines on hanging roots.
+- **The hall:** 76 to 82 across, 24 to 28 high, its floor around y -45. 11 to 15 dripstone pillars, moss and fern where the light falls, glow berries over the water.
+- **The stream** comes in by one tunnel, follows the wall and leaves by another. Both tunnels end in caves of your world if there are any within reach; if not, in a spring and a pool.
+
+#### The Pale Hydra (2.92.0, untested)
+![its four phases](images/f_hydra.webp)
+
+The boss of the cenote, one for each cave. A pale, blind thing, made and not born, some 25 blocks from tail to snout, with rusty stakes in its back. Its teeth are its voice: when they chatter it gathers itself, when they stop it strikes.
+- **Wake it:** it lies limp in the light. Come within 16 blocks or hit it. Leave or die and it sleeps again with all its health; killed, it is gone from that cave for good.
+- **Phase 1, whole (420 health):** hit the head until it cracks.
+- **Phase 2, the mouth opens four ways (340), and 3, two heads (420):** stun the heads and it goes down. Then you have 16 seconds to climb it and tear out the stakes, on the neck first, later on the ribs. In 3 a head left alone wakes again.
+- **Phase 4, laid open (420):** the chest bites too. The last stakes sit at the hips.
+- **The twins:** it tears in two, and nothing you do hurts them. Stand so that a bite meant for you lands on the other half; enough of that and they turn on each other, and what is left runs into red goop.
+
+| What it does | Phases | Reach in blocks | Damage, before armour |
+|---|---|---|---|
+| **Feet and belly:** stamps, kicks behind it, drops on whoever is under it | 1 to 4 | 0 to 8 | 12 to 18 |
+| **Bites:** a nip, a peck, a snap, in 3 and 4 several in a row or both heads at once like scissors; in 3 one head may only pretend | 1 to 4 | 7 to 17 | 12 to 18 each |
+| **The neck as a weapon:** sweeps the floor or comes down like a hammer, now and then late | 1 to 4, sweeps to 3 | 8 to 16 | sweep 16 to 18, hammer 20 to 22 |
+| **Charge.** Stand before a dripstone pillar: it knocks itself off its feet | 1 to 4 | 10 to 24 | 18 |
+| **Catches and chews you,** then throws you: chatters over you, opens the whole mouth, herds you into its chest | all | 2 to 18 | 6, then three or four bites of 6 to 10 |
+| **Screams** you away and slows you | 2 | 0 to 13 | none |
+| **Its chest** sucks you in and snaps | 4 | 2 to 17 | 18 to 24 |
+| **The twins** pounce, whip with the neck, snatch and swallow | twins | 2 to 20 | 14 to 18, bites of 8 |
+
+- **If you die in its teeth** you run into a puddle yourself, over the things you carried.
+- **Lasers** count for 40 percent, so that nobody ends it from the far wall.
+- **It leaves nothing yet.** Its gift will be one of four, with the Eye of Humbaba, for a last arena that does not exist yet.
+- **To try it:** its spawn egg (2.94.0; creative inventory, the zoo's egg chest, or Spawn Mobs > Lurkers, Marsupials & Misc) lays it down asleep at least 13 blocks from you, on flat open ground. Or Cheats > World & Cheats > Zoo & Worlds > **The Pale Hydra**: the whole fight or any phase. It also fights on [the zoo's court](#the-zoo-2570-untested), where against Humbaba it is an even match in the mock tests.
+
+![its spawn egg](images/f_hydra_egg.webp)
 
 ## 4. Events
 ![what the timer can bring; War of the Worlds comes at night](images/f_timer.webp)
