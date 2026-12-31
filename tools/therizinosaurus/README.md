@@ -16,13 +16,16 @@
 | Clip | Seconds | Who plays it today |
 |---|---|---|
 | `idle`, `walk` | 12, 2.4 | by itself. The walk goes by the ground covered: 1.82 blocks a turn, so the feet hold at any speed |
-| `run` | .9 | the hand only. 4.36 blocks a turn, 4.84 blocks a second when he really runs |
-| `warn`, `attack` | 5, 3.8 | the hand only. The blow lands at 1.75 and 2.30 s |
+| `run` | .9 | when he comes for you, and by hand. 4.36 blocks a turn, 4.84 blocks a second: `chase` in `looks_to_zoo.py` gives that pace |
+| `warn`, `attack` | 5, 3.8 | when he defends himself, and by hand. The claws come down at 1.75 and 2.30 s; one blow hurts each victim once |
 | `slash` | 1.2 | the hand only. Meant to take the place of `attack` under a rider; he cannot be ridden yet |
-| `snub`, `soft`, `comb`, `wind` | 8, 5.8, 4, 5 | the hand only |
+| `snub` | 8 | when you step back from his warning, and by hand |
+| `soft`, `comb`, `wind` | 5.8, 4, 5 | the hand only |
 | `turn`, `turnr`, `turnl` | 14.4, 1.2, 1.2 | the hand only. The last two are for a body the game turns 87 degrees a second; nothing tells the controller so yet |
 
 **At scale 1 the eye is shut and the pouch full.** Lids, `wattle` and `puff` work by scale, so every new clip, dance or still must write them. `make_stills.py` and `make_dances.py` do; a clip by hand must too.
+
+**How he defends himself:** `QoL_BP/scripts/claws.js`, from `KING` on; its test is in `claws_test.mjs`. The script decides and lands the blow; the groups `qol:hold`, `qol:chase` and `qol:chase_player` of his file only stand, run and look for you, and end by their own clock. Written by `guard()` in `tools/looks_to_zoo.py`: any other look gets it with `chase=` and `health=`, but the script knows only this one.
 
 **His voice** is not in yet. It plugs in at three places: `sound_definitions.json`, `sound_effects` of the client entity, and a `sound_effects` line in the clip (`warn`, `snub`, `soft`); the calm call better from a script now and then, or it sounds every 12 seconds.
 
