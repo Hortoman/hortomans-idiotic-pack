@@ -24,7 +24,7 @@ Files: `scripts/bowels.js`, `make_poop.py`, `tools/poop_view.py`, test `bowels_t
 
 ## The poop worm (T57, 2.102.0)
 His order, 2026-12-31: "a very small chance every medium poop and every large poop spawns and immediately turn into a nyaralanthotep poop worm or two, respectively that disappears underground after feeding". Read as: medium one, giant two.
-- **His correction, 2026-12-31, 18:21:** "another worm, you have to use 'the turd'". It is the seventh species of `worms.py` on the branch `nyarlathotep-iterating`; only its folder `models/game/worm_turd` was brought to main (the same files, so a merge is clean). 2.102.0 had the plain worm.
+- **His correction, 2026-12-31, 18:21:** "another worm, you have to use 'the turd'". It is the seventh species of `worms.py` in `tools/nyarlathotep/living/` (its branch came to main with 2.103.0). 2.102.0 had the plain worm.
 - Its bite blinds 1.5 s and leaves a layer of stink, as `fight.md` there says of it.
 - Body, both skins and moves copied at 0.6 by `QoL_BP/make_worm.py`. `sink` is `burst` backwards. Led wholly by `scripts/worm.js`, no game AI.
 - **My choices, his to change:** chance 1 in 50; 12 health; 2 damage four times; bites animals and monsters too; spares tamed and massive ones; leaves hungry after 3 misses or 45 s; at most 6; no egg, only the button in Give Mod Items; not in the zoo.

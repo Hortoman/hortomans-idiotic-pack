@@ -2,7 +2,7 @@
 description: "Reusable piece: pincer grab and venom sting, from the giant scorpion"
 type: pattern
 status: active
-updated: "2026-12-26"
+updated: "2026-12-31"
 tags: [building, mobs]
 ---
 
@@ -16,4 +16,4 @@ From the scorpion, `scripts/scorpion.js`. For the amblypygid, uropygid and soldi
 - **Animation:** a flag on the entity (`qol:strike`, `qol:sting`) that the script raises and lowers. The model needs bones `tail`, `bulb`, `sting`.
 - To reuse: pass the limits as numbers per mob; do not copy the file.
 
-**State:** the sting fails in the game (task T1). Fix it before reusing it.
+**State:** the sting failed in the game on 2026-12-26 and was mended in 2.29.0; whether it lands now is not confirmed (T3.20 in the [game tests](../../playgrounds/T3-game-tests/tasks.md)). The grab for a boss or a mob of several attacks: [combat system](boss-fights.md).

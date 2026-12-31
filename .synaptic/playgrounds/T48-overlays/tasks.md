@@ -10,7 +10,7 @@
 
 ## What I found
 
-- Video: 640x360, 30 pictures a second, 25 s, silent. Three parts: drink 0.87 to 7.64 s, smoke 8.58 to 17.08, breath of smoke 17.98 to 24.26. Green is (39, 219, 0); `tools/overlay/key.py` cuts it, smoke stays half clear.
+- Video: 640x360, 30 pictures a second, 25 s, silent. Three parts: drink 0.87 to 7.64 s, smoke 8.58 to 17.08, breath of smoke 17.98 to 24.26. Green is (39, 219, 0); `tools/overlay/make.py` cuts it, smoke stays half clear.
 - At 320x180 and 10 a second: 213 pictures, 2.7 MB in the pack, 49 MB of memory if all is loaded, less once cropped.
 - Pieces that exist: stillness for each player in `rush.js`; full-screen picture by a token in the subtitle (`screenfx.js`, `hud_gen.py`, `qol_flash`).
 - The game's own files play picture strips with `flip_book`. Not used in the pack yet: try that first.

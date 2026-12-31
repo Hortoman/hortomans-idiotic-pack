@@ -1,6 +1,6 @@
 # Nyarlathotep
 
-**Goal:** a boss like Humbaba, in the temple on Mars (the [Tomb of the Iron Pharaoh](../../knowledge/game/mars.md)). · **Row:** T36 · **Status:** all four phases, the skull worm and the small worms drawn and exported with their moves; not in the pack; newest work on the branch `nyarlathotep-iterating` · **Recipe:** [mob recipe](../../knowledge/building/mob-recipe.md)
+**Goal:** a boss like Humbaba, in the temple on Mars (the [Tomb of the Iron Pharaoh](../../knowledge/game/mars.md)). · **Row:** T36 · **Status:** all four phases, the skull worm and the small worms drawn and exported with their moves; in the pack as a beta since 2.103.0, from the cheats only (T3.141) · **Recipe:** [mob recipe](../../knowledge/building/mob-recipe.md)
 
 ## His order (2026-12-29), tidied
 
@@ -145,7 +145,7 @@ Not done: strings in stances `a` and `b`, reach, script, sound. Not tried in the
 
 **Live page** (real files, no film): [Nyarlathotep, live](https://claude.ai/artifact/Es2M9moECj2Twxm7L3xMaj), private, made with `tools/ik/live.py` from `models/game/` (phase1 to 4, heir, leech, leech_fat). Update that one.
 
-**Where it is saved:** he said "don't push to main yet" (2026-12-31, 01:54), so everything after a7da369 lies on the branch `nyarlathotep-iterating`. Put it on main only on his word.
+**Where it is saved:** he said "don't push to main yet" (2026-12-31, 01:54), so everything after a7da369 lay on the branch `nyarlathotep-iterating`. It came to main with 2.103.0; nothing waits on the branch.
 
 **Three looks for the whole boss (2026-12-31, 04:00)**, on his order "iterate all designs, 3 versions with some ideas to make it more appealing". Pictures: phase [1](../../../tools/nyarlathotep/living/pictures/looks_one.png), [2](../../../tools/nyarlathotep/living/pictures/looks_two.png), [3](../../../tools/nyarlathotep/living/pictures/looks_three.png), [tower](../../../tools/nyarlathotep/living/pictures/looks_tower.png), [skull worm](../../../tools/nyarlathotep/living/pictures/looks_heir.png); all in `styles.py`, drawings only, the exported bodies are untouched. My own criticism of the old look: one blue and red mottle over everything hides the shapes and makes the phases alike.
 - **Gilded:** black and old gold, a whole sun behind him, a collar of gold, rings, fire. Many black and yellow bands made it a wasp: few and dark ones.
