@@ -90,3 +90,5 @@ Example to copy: [`solifuge.py`](../../../tools/remodel/mobs/solifuge.py). Expor
 - **Count a scene before making megafauna lighter:** in the museum five small animals made of many bristles (solifuge, whip spider, scorpion, trilobite, whip scorpion) are 41 % of all the faces.
 
 Related: [bodies](mob-bodies.md) · [performance](performance.md) · [coats and skin](coats-and-skin.md)
+
+**After `tools/looks_to_zoo.py`, lighten again or put the other files back:** run alone, it undid the lightening of some 70 files (2026-12-31). Look at `git status` before you commit.

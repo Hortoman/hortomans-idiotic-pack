@@ -30,6 +30,7 @@ One row, one note; the note names the next one if it is needed. Not here: [knowl
 | Moves | [motion](knowledge/building/mob-motion.md); one that jumps or does not play: [a move looks wrong](knowledge/building/move-faults.md) |
 | Too slow, too heavy | [the budget](knowledge/building/performance.md#the-budget-of-one-animal), then [lean bodies](knowledge/building/lean-bodies.md) |
 | Menu, map, a button or a value on the screen | [the screen](knowledge/building/screen.md); what is there today: [tools and maps](knowledge/game/tools-maps.md) |
+| Sound of any kind, research too | [music pipeline](knowledge/building/music-pipeline.md), and what is learned goes there |
 | Something is broken | [from a bug to its proof](knowledge/building/bug-playbook.md) |
 | Where and how often an animal is born | [spawns](knowledge/building/spawns.md): change it, and prove that it appears |
 | Which tests, and how | [testing](knowledge/building/testing.md) |

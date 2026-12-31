@@ -1,5 +1,5 @@
 ---
-description: "How music for a boss or a place is made here, from his songs to the game: stations with gates, the real guitar, amps and drums, the conductors, his words and every mistake already paid for"
+description: "The one place for everything about sound: music, voices, ambience, effects, and the tools tried (Walzer, Earshot). How music for a boss or a place is made here, from his songs to the game: stations with gates, the real guitar, amps and drums, the conductors, his words and every mistake already paid for"
 type: playbook
 status: active
 updated: "2026-12-31"
@@ -92,3 +92,41 @@ How late `playMusic` begins, whether its loops have a gap, whether 13 MB are too
 ## Tools for me
 
 `fetch.sh` real band, 700 MB outside the repository · `dissect.py`, `listen.py` songs · `audition.py` amps · `real.py`, `metal.py`, `kit.py` instruments · `score.py`, `scores/` · `make.py` make and check · `look.py` pictures · `conductor.js` · `fight.mjs`, `walk.mjs` · `whole.py`, `page.py`. All sounds take some 15 minutes on two cores; give names to make only a few.
+
+## Tools we have tried, and where each fits
+
+**One place:** every finding about music, voices, ambience or effects goes in this note, whoever makes it. A tool gets one row here. Work and its state stay in its task (T58 music, T60 voices, T33 radio).
+
+**How far this goes:** one evening of first tries (2026-12-31) on calls for an animal, two ambient beds and four effects. Not a deep study. Judged by one pair of human ears where it says so, the rest by numbers; nothing played in the game. No hurry: finish the boss themes first, then go deeper type by type.
+
+| For | First choice | Why |
+|---|---|---|
+| Boss themes, heavy music | the band of this note (`metal.py`, `real.py`) | real strings, amps and drums. Neither tool below was tried for it |
+| Quiet themes, musical ambience | **Walzer** | a loop of 32 to 40 s from a few lines; the listener liked its ambients a lot |
+| Nature beds (wind, night, marsh) | **Earshot**, under Walzer's music | textures learned from real recordings. The mix is not heard by anybody yet |
+| Steps, claws, wood, pick up | **Earshot**; Walzer for simple ones | not heard yet |
+| Voices of animals and monsters | real animals: `beast.py` for bosses, **Earshot** for quick ones | a voice made only of sums was turned down every time, by two listeners |
+| Checking without ears | **Earshot** `realness`, `describe` | see the warning below |
+
+| | [Walzer](https://github.com/DominikScholz/walzer) | [Earshot](https://github.com/Leonxlnx/earshot) |
+|---|---|---|
+| What | music written as code, JavaScript with Rust | 922 sound designs as JSON recipes, plus models that listen; Python, processor only |
+| Tried | 0.2.0, commit `45fb9de` | 1.0.0, commit `613c867` |
+| Licence | MIT. Bundled sounds CC0, MIT or Unlicense: keep the notices of the MIT ones. Do not ship its Dirt-Samples | MIT. Learned from 692 public domain recordings, listed in its `CREDITS.md`; what you render is yours |
+| Install | `npm ci --ignore-scripts` | a Python 3.12 environment with the extras `listen` and `measure`; models 1.1 GB, never into this repository |
+| Run | `npx tsx scripts/render.ts <abs path>.music.js --wasm` | `earshot.make.make(recipe=..., out=...)`; `EARSHOT_OFFLINE=1` once the models are there |
+| Watch out | very young: pin the version | its `llm` command sends the sound to an outside service: do not use it |
+
+**Neither runs inside Bedrock.** Both make a file; the file goes in the pack.
+
+### Lessons
+
+- **Start from a real animal.** Slow it down until it is the size of yours, lay it on the timing of the clip, put a second animal and a little simulated throat under it. The throat alone was refused; its hoarsest call was the only one that passed, so it stays as a colour.
+- **Slow whole cries.** A cry cut short and dulled turns into a gust of wind.
+- **Look for the voice inside the recording:** in one bear it only speaks from 2.3 to 4.6 s, the rest is air.
+- **Earshot cuts the silence at the start:** put it back, or the call comes before the mouth opens.
+- **Mix a well-known animal:** a dulled cow is still a cow.
+- **Loudness by meaning:** the warning loudest, tender calls 4 to 5 dB under it.
+- **The listening models tell made from real, not good from bad.** Twelve coded calls scored .10 to .55 and a real crane .99, but they preferred the call the listener disliked. Use them to throw out, never to choose.
+- **Check the licence of each recording, not of the collection.** ESC-50 as a whole is non-commercial, each clip has its own: the 59 used in `beast.py` are all CC0 in its `LICENSE` file (checked 2026-12-31). A new clip needs the same look.
+- **Later:** a throat described by its larynx, mouth, nose and neck, so that another animal is other numbers. A first version exists outside the pack.

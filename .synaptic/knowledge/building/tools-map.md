@@ -28,7 +28,7 @@ grep -m1 '^//' QoL_BP/tests/*_test.mjs           # what each test asks, one line
 | **A dance** | [`tools/dance`](../../../tools/dance/README.md) | the clip for that body |
 | **Where poop, water or lava sticks** | `tools/coat/make_points.py` | five places on each body. Not about fur, whatever the name says |
 | **Is a fight fair** | `tools/arena` ([how](arena.md)) | any against any, and the odds |
-| **Its sound** | [`tools/sound`](../../../tools/sound/README.md) | music, air, blows |
+| **Its sound** | [`tools/sound`](../../../tools/sound/README.md) | music, air, blows, voices. Which tool for which sound, others' tools too: [tools tried](music-pipeline.md#tools-we-have-tried-and-where-each-fits) |
 | **A picture** for the book, for `FEATURES.md`, of a place | `render_mob_portraits.py`, `feature_pictures.py`, the `*_view.py` ([places](generation-handoff.md)) | pictures from the files of today |
 | **What a phone really does** | `tools/phone_ruler.py`, the hall of the zoo ([performance](performance.md)) | frames, time, memory |
 | **Which animal is next** | `tools/roster.py` | [the table](mob-status.md) |
