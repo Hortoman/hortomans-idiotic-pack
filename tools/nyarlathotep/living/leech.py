@@ -12,7 +12,7 @@ class Leech:
         s.S = Skeleton(); s.B = Skin((-16, -4, -30), (16, 16, 30), .7); a = s.S.add; P = [V(0, 2.6, N * SEG / 2 - SEG * i) for i in range(N + 1)]; s.P = P
         for i in range(N): a(f"w{i}", f"w{i-1}" if i else None, P[i], P[i + 1], (0, 1, 0))
         h = P[-1]; [a("jaw" + n, f"w{N-1}", h + V(e * 1.3, 0, 1.6), h + V(e * 1.6, 0, -3.6), (0, 1, 0)) for e, n in ((-1, "R"), (1, "L"))]
-        skin_ = dict(dark=lambda: nightcrawler(2.2, (12, 21), .24), pale=lambda: deepworm(2.0, .8), gut=lambda: gut(.40, 4.8, .7, rise=.012), blood=lambda: sinew(.6), fed=lambda: artery())["fed" if fat else kind]       # one body, several animals
+        skin_ = dict(dark=lambda: nightcrawler(2.2, (12, 21), .24), pale=lambda: deepworm(2.0, .8), gut=lambda: gut(.40, 4.6, .7, rise=.012), blood=lambda: sinew(.6, 4.6), fed=lambda: artery())["fed" if fat else kind]       # one body, several animals
         go = s.B.loft; W = (2.0, 5.4, 9.0, 10.6, 9.8, 7.4, 5.4, 4.6) if fat else (2.0, 3.4, 4.5, 5.0, 4.9, 4.4, 4.0, 4.4); hot = lambda q: np.clip(1 - np.abs(q[..., 2] - (2 if fat else -8)) / (15 if fat else 12), 0, 1) * (.95 if fat else .52)
         for i in range(N):
             d = P[i + 1] - P[i]; go(f"w{i}", [P[i] - d * .10, P[i] + d * .5, P[i + 1] + d * (.08 if i < N - 1 else -.1)], [W[i], (W[i] + W[i + 1]) / 2 + .3, W[i + 1]], skin_(), [W[i] * .92, (W[i] + W[i + 1]) / 2 + .2, W[i + 1] * 1.05], 8, (0, 1, 0), (.6 if i else 0, 0), s0=i * SEG)

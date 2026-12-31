@@ -147,7 +147,7 @@ def held_(f, at, d):
         if T is not None: x["travel"] = np.concatenate((T[:at], np.repeat(T[at:at + 1], d), T[at:]))
         return list(P[:at]) + [P[at]] * d + list(P[at:]), x
     return g
-SLOW = {1: dict(rake=(13, 5), reap=(13, 5)), 2: dict(strike=(15, 5), maul=(14, 4), rend=(15, 4))}          # nothing on a phone comes quicker than half a second after its first sign (tells.py measures it)
+SLOW = {1: dict(rake=(13, 5), reap=(13, 5)), 2: dict(strike=(15, 5), maul=(14, 4), rend=(15, 4)), 3: dict(puppet=(13, 3)), "heir": dict(snap=(13, 5), twice=(11, 5), spit=(13, 7), clutch=(12, 9), bore=(12, 5))}          # nothing on a phone comes quicker than half a second after its first sign (tells.py measures it)
 def moves_of(ph):
     m = moves_all(ph); return {k: held_(f, *SLOW[ph][k]) if k in SLOW.get(ph, {}) else f for k, f in m.items()}
 def moves_all(ph):
