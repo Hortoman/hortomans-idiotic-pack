@@ -95,6 +95,7 @@ His rule (11:31): in phase 4 **the small skull worm is the goal of all fed worms
 - `spears` (phase 2) had **no** visible warning, though the numbers said twelve pictures. Now all arms stand up like a crown first, and the next one leans back.
 - `strike`, `maul`, `rend`, `rake`, `reap` came quicker than half a second after the first sign. They now hold for 4 or 5 pictures (`SLOW` in `moves.py`).
 - The skull worm bit, spat and grabbed with **no** sign one could see from the front, because it only drew its head straight back. Now: tilted and to the side for the bite, reared high for the spit, flat and spread for the grab.
+- Open: on the giants `gather` (a grab) and `forest` look 81 % alike before they start and need different answers. Change one when the script is written.
 - `rake` and `reap` begin alike on purpose: one opener, one or two cuts.
 
 ## 6. Still to do, in this order
