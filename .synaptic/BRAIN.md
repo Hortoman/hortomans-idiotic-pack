@@ -9,7 +9,7 @@ links: markdown
 ---
 # Pack brain
 
-The memory of the pack. Chats forget; these files do not. Read this, then [tasks](tasks/INDEX.md). Open anything else only when the task needs it.
+The memory of the pack. Chats forget; these files do not. Read this; for `Continue` or a new task also [tasks](tasks/INDEX.md). Open anything else only when the task needs it.
 
 ## Where things are
 
