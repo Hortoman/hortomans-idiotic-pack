@@ -11,7 +11,7 @@ const bugs = ["Mantis", "Giant Scorpion", "Giant Solifuge", "Whip Spider", "Whip
 ok(bugs.every((t) => halls.includes(t)) && p.exhibits.every((e) => D.DIORAMAS[e.title]) && !p.exhibits.some((e) => B.SCENES[e.title]), "all of the branch still have their halls in the museum");
 { const at = new Map(), S = [[1, 0], [-1, 0], [0, 1], [0, -1]]; for (const [x0, y0, z0, x1, y1, z1, t] of Z.design(p)) { if (x1 < 38 || x0 > 75 || z1 < 143 || z0 > 191) continue; for (let x = Math.max(x0, 37); x <= Math.min(x1, 76); x++) for (let z = Math.max(z0, 142); z <= Math.min(z1, 192); z++) for (let y = Math.max(y0, F); y <= Math.min(y1, F + 8); y++) at.set(`${x},${y},${z}`, t.replace("minecraft:", "").split(" ")[0]); }
   const falls = []; for (const [k, t] of at) { const [x, y, z] = k.split(",").map(Number), under = at.get(`${x},${y - 1},${z}`);
-    if (t === "cactus" && (!/^(cactus|sand|red_sand)$/.test(under) || S.some(([a, b]) => !/^(air|light_block.*)?$/.test(at.get(`${x + a},${y},${z + b}`) ?? "")))) falls.push(k + " cactus");
+    if (t === "cactus" && (!/^(cactus|sand|red_sand)$/.test(under) || S.some(([a, b]) => !/^(air|deadbush|light_block.*)?$/.test(at.get(`${x + a},${y},${z + b}`) ?? "")))) falls.push(k + " cactus");
     if (/^(fern|short_grass|azure_bluet|oxeye_daisy|cornflower|dandelion|poppy)$/.test(t) && !/^(grass_block|dirt|podzol|coarse_dirt|dirt_with_roots|moss_block|mud|farmland)$/.test(under)) falls.push(`${k} ${t} on ${under}`); }
   ok(!falls.length, "nothing planted where the game would break it (seen on the official server) " + falls); }
 const wrong = [];
