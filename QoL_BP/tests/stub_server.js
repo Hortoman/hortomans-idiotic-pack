@@ -17,3 +17,4 @@ globalThis.__fire = (grp, name, e) => { for (const f of subs[grp + "." + name] |
 export const ItemLockMode = { inventory: "inventory", none: "none", slot: "slot" };
 export class EnchantmentType { constructor(id) { this.id = id; } }
 export class BlockVolume { constructor(from, to) { this.from = from; this.to = to; } }
+export class MolangVariableMap { constructor() { this.v = {}; } setFloat(k, n) { if (!Number.isFinite(n)) throw new Error("not a number: " + k); this.v[k] = n; } }

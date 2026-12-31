@@ -16,7 +16,8 @@
         "first": "animation.qol_laser_gun.first",
         "third": "animation.qol_laser_gun.third",
         "lift_first": "animation.qol_held_sword.first",
-        "lift_third": "animation.qol_held_sword.third"
+        "lift_third": "animation.qol_held_sword.third",
+        "under": "animation.qol_held_sword.under"
       },
       "scripts": {
         "animate": [
@@ -31,6 +32,9 @@
           },
           {
             "lift_third": "context.is_first_person == 0.0"
+          },
+          {
+            "under": "context.item_slot == 'off_hand' && q.is_item_name_any('slot.weapon.mainhand', 0, 'qol:laser_gun_iron', 'qol:laser_gun_copper', 'qol:laser_gun_gold', 'qol:laser_shotgun_iron', 'qol:laser_shotgun_copper', 'qol:laser_shotgun_gold', 'qol:laser_rifle_iron', 'qol:laser_rifle_copper', 'qol:laser_rifle_gold', 'qol:postal_shotgun_iron', 'qol:postal_shotgun_copper', 'qol:postal_shotgun_gold', 'qol:postal_rifle_iron', 'qol:postal_rifle_copper', 'qol:postal_rifle_gold', 'qol:nailgun_iron', 'qol:nailgun_copper', 'qol:nailgun_gold', 'qol:chocolate_hose_iron', 'qol:chocolate_hose_copper', 'qol:chocolate_hose_gold')"
           }
         ]
       },

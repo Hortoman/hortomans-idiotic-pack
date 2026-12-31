@@ -13,6 +13,9 @@
           "default": "qol_laser_rifle_gold"
         }
       },
+      "minecraft:display_name": {
+        "value": "Gold Laser Assault Rifle\n\n\u00a7r\u00a79+5 Attack Damage per bullet\n\u00a7r\u00a77Bursts of 2\n\u00a7r\u00a76Vent\u00a77 | Quick\u00a7r"
+      },
       "minecraft:max_stack_size": 1,
       "minecraft:hand_equipped": true,
       "minecraft:use_modifiers": {

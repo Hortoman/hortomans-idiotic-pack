@@ -147,7 +147,7 @@ def through(keys, n, loop=False):
     k = sorted(keys); f = PchipInterpolator([a for a, _ in k], np.array([np.atleast_1d(np.array(b, float)) for _, b in k])); return [f(i) for i in range(n)]
 # ---- what hangs
 class Strands:
-    """chains of bones that hang. shape: how strongly they remember their rest shape (0 rope, 1 wire), first link and last"""
+    """chains of bones that hang. shape: how strongly they remember their rest shape (0 rope, 1 wire), first link and last. S.loose: names of first links that remember nothing and hang straight down (blood)"""
     def __init__(s, S, chains, shape=(.35, .05), damp=.90, weight=.32, floor=None): s.S, s.chains, s.shape, s.damp, s.w, s.floor = S, chains, shape, damp, weight, floor
     def run(s, poses, loop=True, warm=2, sub=3):
         """poses in order; fills in the bones of the chains. In a loop it runs some turns first, so the end meets the start"""
@@ -159,7 +159,7 @@ class Strands:
                 if c[0] not in X: X[c[0]] = want.copy(); O[c[0]] = want.copy()
                 x, o = X[c[0]], O[c[0]]
                 for _ in range(sub):
-                    v = (x - o) * s.damp ** (1 / sub); o = x.copy(); x = x + v; x[:, 1] -= s.w / sub; k = np.linspace(*s.shape, len(rest))[:, None] / sub; x = x + (want - x) * k; x[0] = want[0]
+                    v = (x - o) * s.damp ** (1 / sub); o = x.copy(); x = x + v; x[:, 1] -= s.w / sub; k = np.linspace(*s.shape, len(rest))[:, None] / sub * (c[0] not in getattr(s.S, 'loose', ())); x = x + (want - x) * k; x[0] = want[0]
                     for _ in range(6):
                         for j, l in enumerate(L):
                             d = x[j + 1] - x[j]; m = np.linalg.norm(d); g = d / max(m, 1e-9) * (m - l)

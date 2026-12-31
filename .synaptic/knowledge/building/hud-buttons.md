@@ -33,6 +33,7 @@ A button in `hud_screen.json` cannot call a script. It can press a key of the ga
 |---|---|
 | The button opens a wheel, and the wheel has the choices | proved |
 | Same button, other meaning by situation (full map open: it closes it) | proved |
+| The eighth key means the gun's ability while a gun is in the hand (T52, 2.95.0) | seen on his phone (2026-12-31); whether it works he did not say |
 | **A slot of its own for each button:** wheel = ninth, map = eighth | same mechanism as the proved one; the eighth **not yet seen on a phone** |
 
 **The price is a slot.** A slot counts as a button only while it is empty and its button is on the screen, never on a keyboard.
@@ -41,6 +42,10 @@ A button in `hud_screen.json` cannot call a script. It can press a key of the ga
 - Riding: "Your Mount" stands in the wheel in place of Diagnostics.
 - `/qol:diag`, first QR: `key=<ninth>,<eighth>`, how many presses of each arrived.
 - Who had switched the map button off because it was dead gets it back once (`qol:map_button_one_key`).
+
+**Where a button may stand (his test, 2026-12-31).** The gun button stood at the right edge under the middle and lay on the game's own action button. The right 135 units from the jump button down belong to the game's touch buttons, the left 135 to the stick. Free on every phone: between the thumbs above the hotbar, and the top. `GUN_PLACES` in `hud_gen.py` holds three places, a setting chooses; `hud_buttons_test` keeps all three out of those fields. The size of the fields is my estimate from one screen size: he can move his buttons in the game's settings.
+
+A button cannot tell how long it is held: a script hears one key, once.
 
 ## The wheel: one set of lines
 A title bar on top, a ring of six, and in the middle a grid of four.

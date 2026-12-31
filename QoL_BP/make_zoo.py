@@ -11,10 +11,11 @@ def load(p):
 
 lang = dict(l.strip().split("=", 1) for l in open(os.path.join(H, "..", "QoL_RP", "texts", "en_US.lang"), encoding="utf-8") if "=" in l)
 roster = {r["id"]: {"hall": r["hall"], "family": r["family"], "place": n, **{k: r[k] for k in ("radar", "crowd", "food") if k in r}} for n, r in enumerate(load(os.path.join(H, "..", "tools", "roster.json")))}   # the order of the museum, by hand
+BOSSES = {"qol:hydra"}          # an egg that calls a whole fight: no animal for a diorama, a race or a stage of growth. zoo.js puts its egg into the chest, menu.js on the list
 mobs, foods = [], {"minecraft:sugar"}   # the soldier ant is tamed by script, not by a list in its file
 for f in sorted(glob.glob(os.path.join(H, "entities", "*.json"))):
     e = load(f)["minecraft:entity"]; d, c = e["description"], e["components"]
-    if not d.get("is_spawnable"): continue
+    if not d.get("is_spawnable") or d["identifier"] in BOSSES: continue
     i = d["identifier"]; box = c.get("minecraft:collision_box", {})
     mobs.append({"stages": [s for s in ("young", "teen") if "qol:" + s in e.get("component_groups", {})], "id": i, "name": lang.get(f"entity.{i}.name", i.split(":")[1].replace("_", " ").title()),
                  "water": any("minecraft:underwater_movement" in g for g in [c, *e.get("component_groups", {}).values()]),

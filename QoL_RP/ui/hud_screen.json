@@ -22229,7 +22229,7 @@
     "texture": "textures/ui/qol_banner_tower_of_babel",
     "size": [
       256,
-      85
+      112
     ],
     "keep_ratio": true,
     "alpha": 1.0,
@@ -22256,7 +22256,7 @@
     "texture": "textures/ui/qol_banner_tower_of_babel",
     "size": [
       256,
-      85
+      112
     ],
     "keep_ratio": true,
     "alpha": 0.8,
@@ -22283,7 +22283,7 @@
     "texture": "textures/ui/qol_banner_tower_of_babel",
     "size": [
       256,
-      85
+      112
     ],
     "keep_ratio": true,
     "alpha": 0.6,
@@ -22310,7 +22310,7 @@
     "texture": "textures/ui/qol_banner_tower_of_babel",
     "size": [
       256,
-      85
+      112
     ],
     "keep_ratio": true,
     "alpha": 0.4,
@@ -22337,7 +22337,7 @@
     "texture": "textures/ui/qol_banner_tower_of_babel",
     "size": [
       256,
-      85
+      112
     ],
     "keep_ratio": true,
     "alpha": 0.2,
@@ -22355,6 +22355,276 @@
       {
         "binding_type": "view",
         "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7w\u00a7e') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_banner_12_0": {
+    "type": "image",
+    "texture": "textures/ui/qol_banner_mars",
+    "size": [
+      256,
+      112
+    ],
+    "keep_ratio": true,
+    "alpha": 1.0,
+    "layer": 62,
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "offset": [
+      0,
+      28
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7s\u00a70') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_banner_12_1": {
+    "type": "image",
+    "texture": "textures/ui/qol_banner_mars",
+    "size": [
+      256,
+      112
+    ],
+    "keep_ratio": true,
+    "alpha": 0.8,
+    "layer": 62,
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "offset": [
+      0,
+      28
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7s\u00a71') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_banner_12_2": {
+    "type": "image",
+    "texture": "textures/ui/qol_banner_mars",
+    "size": [
+      256,
+      112
+    ],
+    "keep_ratio": true,
+    "alpha": 0.6,
+    "layer": 62,
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "offset": [
+      0,
+      28
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7s\u00a72') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_banner_12_3": {
+    "type": "image",
+    "texture": "textures/ui/qol_banner_mars",
+    "size": [
+      256,
+      112
+    ],
+    "keep_ratio": true,
+    "alpha": 0.4,
+    "layer": 62,
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "offset": [
+      0,
+      28
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7s\u00a73') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_banner_12_4": {
+    "type": "image",
+    "texture": "textures/ui/qol_banner_mars",
+    "size": [
+      256,
+      112
+    ],
+    "keep_ratio": true,
+    "alpha": 0.2,
+    "layer": 62,
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "offset": [
+      0,
+      28
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7s\u00a74') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_banner_13_0": {
+    "type": "image",
+    "texture": "textures/ui/qol_banner_cenote",
+    "size": [
+      256,
+      112
+    ],
+    "keep_ratio": true,
+    "alpha": 1.0,
+    "layer": 62,
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "offset": [
+      0,
+      28
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7t\u00a70') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_banner_13_1": {
+    "type": "image",
+    "texture": "textures/ui/qol_banner_cenote",
+    "size": [
+      256,
+      112
+    ],
+    "keep_ratio": true,
+    "alpha": 0.8,
+    "layer": 62,
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "offset": [
+      0,
+      28
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7t\u00a71') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_banner_13_2": {
+    "type": "image",
+    "texture": "textures/ui/qol_banner_cenote",
+    "size": [
+      256,
+      112
+    ],
+    "keep_ratio": true,
+    "alpha": 0.6,
+    "layer": 62,
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "offset": [
+      0,
+      28
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7t\u00a72') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_banner_13_3": {
+    "type": "image",
+    "texture": "textures/ui/qol_banner_cenote",
+    "size": [
+      256,
+      112
+    ],
+    "keep_ratio": true,
+    "alpha": 0.4,
+    "layer": 62,
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "offset": [
+      0,
+      28
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7t\u00a73') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_banner_13_4": {
+    "type": "image",
+    "texture": "textures/ui/qol_banner_cenote",
+    "size": [
+      256,
+      112
+    ],
+    "keep_ratio": true,
+    "alpha": 0.2,
+    "layer": 62,
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "offset": [
+      0,
+      28
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7t\u00a74') = #hud_subtitle_text_string))",
         "target_property_name": "#visible"
       }
     ]
@@ -30260,6 +30530,266 @@
       }
     ]
   },
+  "qol_splat_0": {
+    "type": "image",
+    "texture": "textures/ui/qol_splat_0",
+    "size": [
+      26,
+      26
+    ],
+    "alpha": 0.85,
+    "layer": 2,
+    "anchor_from": "top_left",
+    "anchor_to": "center",
+    "offset": [
+      "9%",
+      "14%"
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7n\u00a70') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_splat_1": {
+    "type": "image",
+    "texture": "textures/ui/qol_splat_1",
+    "size": [
+      18,
+      18
+    ],
+    "alpha": 0.85,
+    "layer": 2,
+    "anchor_from": "top_left",
+    "anchor_to": "center",
+    "offset": [
+      "24%",
+      "7%"
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7n\u00a71') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_splat_2": {
+    "type": "image",
+    "texture": "textures/ui/qol_splat_2",
+    "size": [
+      22,
+      22
+    ],
+    "alpha": 0.85,
+    "layer": 2,
+    "anchor_from": "top_right",
+    "anchor_to": "center",
+    "offset": [
+      "-12%",
+      "40%"
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7n\u00a72') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_splat_3": {
+    "type": "image",
+    "texture": "textures/ui/qol_splat_3",
+    "size": [
+      20,
+      20
+    ],
+    "alpha": 0.85,
+    "layer": 2,
+    "anchor_from": "top_right",
+    "anchor_to": "center",
+    "offset": [
+      "-27%",
+      "8%"
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7n\u00a73') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_splat_4": {
+    "type": "image",
+    "texture": "textures/ui/qol_splat_0",
+    "size": [
+      20,
+      20
+    ],
+    "alpha": 0.85,
+    "layer": 2,
+    "anchor_from": "left_middle",
+    "anchor_to": "center",
+    "offset": [
+      "5%",
+      "-6%"
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7n\u00a74') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_splat_5": {
+    "type": "image",
+    "texture": "textures/ui/qol_splat_1",
+    "size": [
+      28,
+      28
+    ],
+    "alpha": 0.85,
+    "layer": 2,
+    "anchor_from": "left_middle",
+    "anchor_to": "center",
+    "offset": [
+      "13%",
+      "12%"
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7n\u00a75') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_splat_6": {
+    "type": "image",
+    "texture": "textures/ui/qol_splat_2",
+    "size": [
+      24,
+      24
+    ],
+    "alpha": 0.85,
+    "layer": 2,
+    "anchor_from": "right_middle",
+    "anchor_to": "center",
+    "offset": [
+      "-6%",
+      "4%"
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7n\u00a76') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_splat_7": {
+    "type": "image",
+    "texture": "textures/ui/qol_splat_3",
+    "size": [
+      24,
+      24
+    ],
+    "alpha": 0.85,
+    "layer": 2,
+    "anchor_from": "bottom_left",
+    "anchor_to": "center",
+    "offset": [
+      "22%",
+      "-9%"
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7n\u00a77') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_splat_8": {
+    "type": "image",
+    "texture": "textures/ui/qol_splat_0",
+    "size": [
+      20,
+      20
+    ],
+    "alpha": 0.85,
+    "layer": 2,
+    "anchor_from": "bottom_right",
+    "anchor_to": "center",
+    "offset": [
+      "-22%",
+      "-10%"
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7n\u00a78') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_splat_9": {
+    "type": "image",
+    "texture": "textures/ui/qol_splat_1",
+    "size": [
+      28,
+      28
+    ],
+    "alpha": 0.85,
+    "layer": 2,
+    "anchor_from": "bottom_right",
+    "anchor_to": "center",
+    "offset": [
+      "-7%",
+      "-22%"
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7n\u00a79') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
   "qol_hud_btn": {
     "type": "button",
     "size": [
@@ -31865,6 +32395,1365 @@
       }
     ]
   },
+  "qol_gun_btn_def": {
+    "type": "panel",
+    "size": [
+      26,
+      26
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "plate": {
+          "type": "image",
+          "texture": "textures/ui/qol_btn_gun",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 0
+        }
+      },
+      {
+        "sign_0": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_lance",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7g') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_1": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_lance_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7m') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_2": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_both",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7h') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_3": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_both_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7n') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_4": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_vent",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7i') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_5": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_vent_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7o') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_6": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_fetch",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7j') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_7": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_fetch_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7p') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_8": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_zoom",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7k') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_9": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_zoom_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7s') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_10": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_nail",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7t') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_11": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_nail_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7q') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_12": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_flush",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7u') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_13": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_flush_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7v') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "qol_gun_btn_hvr": {
+    "type": "panel",
+    "size": [
+      26,
+      26
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "plate": {
+          "type": "image",
+          "texture": "textures/ui/qol_btn_gun",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 0
+        }
+      },
+      {
+        "sign_0": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_lance",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7g') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_1": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_lance_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7m') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_2": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_both",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7h') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_3": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_both_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7n') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_4": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_vent",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7i') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_5": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_vent_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7o') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_6": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_fetch",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7j') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_7": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_fetch_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7p') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_8": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_zoom",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7k') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_9": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_zoom_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7s') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_10": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_nail",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7t') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_11": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_nail_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7q') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_12": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_flush",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7u') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_13": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_flush_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            0
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7v') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "qol_gun_btn_prs": {
+    "type": "panel",
+    "size": [
+      26,
+      26
+    ],
+    "layer": 1,
+    "controls": [
+      {
+        "plate": {
+          "type": "image",
+          "texture": "textures/ui/qol_btn_gun_pressed",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 0
+        }
+      },
+      {
+        "sign_0": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_lance",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7g') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_1": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_lance_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7m') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_2": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_both",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7h') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_3": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_both_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7n') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_4": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_vent",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7i') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_5": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_vent_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7o') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_6": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_fetch",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7j') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_7": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_fetch_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7p') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_8": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_zoom",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7k') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_9": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_zoom_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7s') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_10": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_nail",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7t') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_11": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_nail_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7q') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_12": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_flush",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7u') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "sign_13": {
+          "type": "image",
+          "texture": "textures/ui/qol_sign_flush_off",
+          "size": [
+            26,
+            26
+          ],
+          "layer": 1,
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "offset": [
+            0,
+            1
+          ],
+          "bindings": [
+            {
+              "binding_name": "#hud_subtitle_text_string"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7d\u00a7v') = #hud_subtitle_text_string))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "qol_gun_btn_6": {
+    "type": "button",
+    "size": [
+      26,
+      26
+    ],
+    "layer": 58,
+    "anchor_from": "center",
+    "anchor_to": "center",
+    "offset": [
+      106,
+      42
+    ],
+    "focus_enabled": false,
+    "default_focus_precedence": 10,
+    "always_handle_pointer": true,
+    "consume_event": true,
+    "prevent_touch_input": true,
+    "default_control": "def",
+    "hover_control": "hvr",
+    "pressed_control": "prs",
+    "button_mappings": [
+      {
+        "from_button_id": "button.menu_select",
+        "to_button_id": "button.slot_8",
+        "mapping_type": "pressed",
+        "consume_event": true
+      }
+    ],
+    "controls": [
+      {
+        "def@hud.qol_gun_btn_def": {}
+      },
+      {
+        "hvr@hud.qol_gun_btn_hvr": {}
+      },
+      {
+        "prs@hud.qol_gun_btn_prs": {}
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((not ((#hud_subtitle_text_string - '\u00a7d\u00a76') = #hud_subtitle_text_string)) and ((#hud_title_text_string - 'qolmapHRh') = #hud_title_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_gun_btn_7": {
+    "type": "button",
+    "size": [
+      26,
+      26
+    ],
+    "layer": 58,
+    "anchor_from": "center",
+    "anchor_to": "center",
+    "offset": [
+      -106,
+      42
+    ],
+    "focus_enabled": false,
+    "default_focus_precedence": 10,
+    "always_handle_pointer": true,
+    "consume_event": true,
+    "prevent_touch_input": true,
+    "default_control": "def",
+    "hover_control": "hvr",
+    "pressed_control": "prs",
+    "button_mappings": [
+      {
+        "from_button_id": "button.menu_select",
+        "to_button_id": "button.slot_8",
+        "mapping_type": "pressed",
+        "consume_event": true
+      }
+    ],
+    "controls": [
+      {
+        "def@hud.qol_gun_btn_def": {}
+      },
+      {
+        "hvr@hud.qol_gun_btn_hvr": {}
+      },
+      {
+        "prs@hud.qol_gun_btn_prs": {}
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((not ((#hud_subtitle_text_string - '\u00a7d\u00a77') = #hud_subtitle_text_string)) and ((#hud_title_text_string - 'qolmapHRh') = #hud_title_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_gun_btn_8": {
+    "type": "button",
+    "size": [
+      26,
+      26
+    ],
+    "layer": 58,
+    "anchor_from": "top_middle",
+    "anchor_to": "center",
+    "offset": [
+      66,
+      16
+    ],
+    "focus_enabled": false,
+    "default_focus_precedence": 10,
+    "always_handle_pointer": true,
+    "consume_event": true,
+    "prevent_touch_input": true,
+    "default_control": "def",
+    "hover_control": "hvr",
+    "pressed_control": "prs",
+    "button_mappings": [
+      {
+        "from_button_id": "button.menu_select",
+        "to_button_id": "button.slot_8",
+        "mapping_type": "pressed",
+        "consume_event": true
+      }
+    ],
+    "controls": [
+      {
+        "def@hud.qol_gun_btn_def": {}
+      },
+      {
+        "hvr@hud.qol_gun_btn_hvr": {}
+      },
+      {
+        "prs@hud.qol_gun_btn_prs": {}
+      }
+    ],
+    "bindings": [
+      {
+        "binding_name": "#hud_title_text_string"
+      },
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "((not ((#hud_subtitle_text_string - '\u00a7d\u00a78') = #hud_subtitle_text_string)) and ((#hud_title_text_string - 'qolmapHRh') = #hud_title_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
   "qol_fullmap_opt_btn_4": {
     "type": "button",
     "size": [
@@ -32643,6 +34532,36 @@
             "qol_banner_11_4@hud.qol_banner_11_4": {}
           },
           {
+            "qol_banner_12_0@hud.qol_banner_12_0": {}
+          },
+          {
+            "qol_banner_12_1@hud.qol_banner_12_1": {}
+          },
+          {
+            "qol_banner_12_2@hud.qol_banner_12_2": {}
+          },
+          {
+            "qol_banner_12_3@hud.qol_banner_12_3": {}
+          },
+          {
+            "qol_banner_12_4@hud.qol_banner_12_4": {}
+          },
+          {
+            "qol_banner_13_0@hud.qol_banner_13_0": {}
+          },
+          {
+            "qol_banner_13_1@hud.qol_banner_13_1": {}
+          },
+          {
+            "qol_banner_13_2@hud.qol_banner_13_2": {}
+          },
+          {
+            "qol_banner_13_3@hud.qol_banner_13_3": {}
+          },
+          {
+            "qol_banner_13_4@hud.qol_banner_13_4": {}
+          },
+          {
             "qol_flash_0@hud.qol_flash_0": {}
           },
           {
@@ -32686,6 +34605,36 @@
           },
           {
             "qol_saved_3@hud.qol_saved_3": {}
+          },
+          {
+            "qol_splat_0@hud.qol_splat_0": {}
+          },
+          {
+            "qol_splat_1@hud.qol_splat_1": {}
+          },
+          {
+            "qol_splat_2@hud.qol_splat_2": {}
+          },
+          {
+            "qol_splat_3@hud.qol_splat_3": {}
+          },
+          {
+            "qol_splat_4@hud.qol_splat_4": {}
+          },
+          {
+            "qol_splat_5@hud.qol_splat_5": {}
+          },
+          {
+            "qol_splat_6@hud.qol_splat_6": {}
+          },
+          {
+            "qol_splat_7@hud.qol_splat_7": {}
+          },
+          {
+            "qol_splat_8@hud.qol_splat_8": {}
+          },
+          {
+            "qol_splat_9@hud.qol_splat_9": {}
           },
           {
             "qol_hud_btn@hud.qol_hud_btn": {}
@@ -32761,6 +34710,15 @@
           },
           {
             "qol_map_btn_br_l_5@hud.qol_map_btn_br_l_5": {}
+          },
+          {
+            "qol_gun_btn_6@hud.qol_gun_btn_6": {}
+          },
+          {
+            "qol_gun_btn_7@hud.qol_gun_btn_7": {}
+          },
+          {
+            "qol_gun_btn_8@hud.qol_gun_btn_8": {}
           },
           {
             "qol_fullmap_opt_btn_4@hud.qol_fullmap_opt_btn_4": {}

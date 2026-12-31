@@ -23,7 +23,8 @@ BANNERS = [
     ("science_day", "m", 256, 101), ("holy_sunday", "n", 256, 101),
     ("jumuah", "p", 256, 95), ("black_sabbath", "q", 320, 54),
     ("chocolate_rain", "s", 256, 85), ("baal", "t", 256, 85),
-    ("tower_of_babel", "w", 256, 85),
+    ("tower_of_babel", "w", 256, 112),
+    ("mars", "s", 256, 112, "01234"), ("cenote", "t", 256, 112, "01234"),   # s and t a second time, with digits: no letter is left
 ]
 PIC_W, PIC_H = 176, 132
 
@@ -61,6 +62,7 @@ SIZES = {
 # Zero-collision subtitle token families:
 #   faces:   §[0-9]§[a-e]
 #   banners: §[fghijmnpqstw]§[a-e]
+#   splats:  §n§[0-9] (poop on the screen; the banner n has letters)
 #   flash:   §u§[a-e]
 #   baal:    §v§[a-e]
 #   hands:   §k§[0-9a-f]§r§o§[0-9a-f]  (idle hands, number of the picture) · face after a fall: §k§k§[a-d]
@@ -70,8 +72,10 @@ SIZES = {
 #   bezel:   §b§[0-8]     (shape*3 + frameStyle; omitted when style 3 = Borderless; Huge uses 0..2)
 #   plate:   §h§[1-8]     (line count of the bottom-right readout, sizes its backdrop; banners use §h§[a-e])
 #   buttons: §d§1 main by slot 9 · §d§4 map by slot 8 · §d§5 map by slot 9 (opens the wheel)
+#            §d§[678] gun ability by slot 8, one code a place, its sign §d§[ghijktu] ready, §d§[mnopsqv] not yet
 #            §d§c compass drawn on the map button
 ARROW_CODES = "0123456789abcdef"
+SPLATS = [("top_left", "9%", "14%", 26), ("top_left", "24%", "7%", 18), ("top_right", "-12%", "40%", 22), ("top_right", "-27%", "8%", 20), ("left_middle", "5%", "-6%", 20), ("left_middle", "13%", "12%", 28), ("right_middle", "-6%", "4%", 24), ("bottom_left", "22%", "-9%", 24), ("bottom_right", "-22%", "-10%", 20), ("bottom_right", "-7%", "-22%", 28)]
 SHAPES = ((0, "circ"), (1, "hex"), (2, "sq"))
 FRAME_STYLES = ((0, "white"), (1, "brass"), (2, "cyan"))
 
@@ -495,6 +499,12 @@ def map_button_place(corner: str, size_px: int):
     return anchor, [x, y]
 
 
+# The ability of the gun in the hand (T52): right edge, a little under the middle, where the right thumb is. hud_buttons.js holds the same letters.
+# The whole right edge below the jump button belongs to the game's own touch buttons: at first ours lay on the action button there (his test of 2.97.0). So it stands inside, above the hotbar, and he may move it: code -> anchor, offset
+GUN_BTN, GUN_PLACES = [26, 26], {"6": ("center", [106, 42]), "7": ("center", [-106, 42]), "8": ("top_middle", [66, 16])}
+GUN_SIGNS = (("lance", "g", "m"), ("both", "h", "n"), ("vent", "i", "o"), ("fetch", "j", "p"), ("zoom", "k", "s"), ("nail", "t", "q"), ("flush", "u", "v"))
+
+
 def add_buttons(d, ctrl):
     def add(name, control):
         d[name] = control
@@ -524,6 +534,16 @@ def add_buttons(d, ctrl):
                     "controls": [{f"{k}@hud.qol_map_btn_{k}": {}} for k in ("def", "hvr", "prs")],
                     "bindings": visible_when(has(SUB, f"\u00a7d\u00a7{code}"), has(TITLE, f"qolmap{code_c}{sz_code}")),
                 })
+    signs = [(f"qol_sign_{n}{tail}", GUN_BTN, f"\u00a7d\u00a7{c}", False) for n, on, off in GUN_SIGNS for tail, c in (("", on), ("_off", off))]
+    for state in plate_states(GUN_BTN, "qol_btn_gun", signs):
+        for k, v in state.items():
+            d[f"qol_gun_btn_{k}"] = v
+    for code, (anchor, at) in GUN_PLACES.items():
+        add(f"qol_gun_btn_{code}", {
+            **slot_button(GUN_BTN, at, 8, anchor, "center"),
+            "controls": [{f"{k}@hud.qol_gun_btn_{k}": {}} for k in ("def", "hvr", "prs")],
+            "bindings": visible_when(has(SUB, f"\u00a7d\u00a7{code}"), not_huge),
+        })
     # Full Map open: its options, over the top-left corner of the frame, facing the close button.
     for slot, code in MAP_KEYS[:1]:
         add(f"qol_fullmap_opt_btn_{code}", {
@@ -628,10 +648,10 @@ def build():
             }
             ctrl.append({f"{name}@hud.{name}": {}})
 
-    # Event banners (kinds 0..11, 5 fade steps)
-    for kind, (bname, kcode, bw, bh) in enumerate(BANNERS):
+    # Event banners (kinds 0..13, 5 fade steps)
+    for kind, (bname, kcode, bw, bh, *steps) in enumerate(BANNERS):
         for k, a in enumerate(FX_ALPHA):
-            tok = f"\u00a7{kcode}\u00a7{STEP_CODES[k]}"
+            tok = f"\u00a7{kcode}\u00a7{(steps[0] if steps else STEP_CODES)[k]}"
             name = f"qol_banner_{kind}_{k}"
             d[name] = {
                 "type": "image", "texture": f"textures/ui/qol_banner_{bname}",
@@ -678,6 +698,12 @@ def build():
         d[f"qol_saved_{k}"] = {"type": "panel", "size": ["100%", "100%"], "layer": 64, "bindings": contains_binding("#hud_subtitle_text_string", f"\u00a7k\u00a7k\u00a7{'abcd'[k]}"), "controls": [
             {"dark": {"type": "image", "texture": "textures/ui/qol_flash", "color": [0, 0, 0], "size": ["100%", "100%"], "alpha": a, "layer": 0}}, {"face": {"type": "image", "texture": "textures/ui/qol_saved", "size": ["100%", "100%"], "keep_ratio": True, "bilinear": True, "alpha": a, "layer": 1}}]}
         ctrl.append({f"qol_saved_{k}@hud.qol_saved_{k}": {}})
+
+    # Poop on the screen (scripts/stink.js): ten small splashes at the rim, never in the middle nor over a button's sign; which of them, the script draws by lot
+    for k, (anchor, x, y, w) in enumerate(SPLATS):
+        name = f"qol_splat_{k}"
+        d[name] = {"type": "image", "texture": f"textures/ui/qol_splat_{k % 4}", "size": [w, w], "alpha": 0.85, "layer": 2, "anchor_from": anchor, "anchor_to": "center", "offset": [x, y], "bindings": contains_binding("#hud_subtitle_text_string", f"\u00a7n\u00a7{k}")}
+        ctrl.append({f"{name}@hud.{name}": {}})
 
     add_buttons(d, ctrl)
 

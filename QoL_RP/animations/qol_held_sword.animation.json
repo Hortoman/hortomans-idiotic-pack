@@ -14,6 +14,14 @@
         }
       }
     },
+    "animation.qol_held_sword.under": {
+      "loop": true,
+      "bones": {
+        "tilt": {
+          "scale": 0.0
+        }
+      }
+    },
     "animation.qol_held_sword.third": {
       "loop": true,
       "bones": {

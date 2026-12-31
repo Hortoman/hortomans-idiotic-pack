@@ -1,5 +1,7 @@
 # Humbaba, the fight
 
+**Since 2.98.0 this is history: Humbaba 2.0 replaced it** (2026-12-31, his word: "replace everything Humbaba 1.0 is with 2.0", from now on only fixes). How 2.0 was made, his words, numbers and traps: [tools/humbaba/two/README.md](../../../tools/humbaba/two/README.md). What he asked for below still holds: the bolts, the bones, the end.
+
 **This file is the plan and the state of the fight.** Models and moves: [swarm.md](swarm.md). Old briefs and songs: [tasks.md](tasks.md).
 
 ## His order (2026-12-30, 10:30), tidied

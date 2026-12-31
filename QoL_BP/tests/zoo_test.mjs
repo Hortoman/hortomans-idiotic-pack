@@ -9,7 +9,7 @@ const BP = process.env.QOL_BP;
 const ok = (c, t) => console.log((c ? "ok   " : "FAIL ") + t);
 const read = (d) => readdirSync(`${BP}/${d}`).map((f) => JSON.parse(readFileSync(`${BP}/${d}/${f}`, "utf8")));
 
-const spawnable = read("entities").map((e) => e["minecraft:entity"].description).filter((d) => d.is_spawnable).map((d) => d.identifier);
+const spawnable = read("entities").map((e) => e["minecraft:entity"].description).filter((d) => d.is_spawnable && d.identifier !== "qol:hydra").map((d) => d.identifier);
 const miss = (want, have) => want.filter((x) => !have.includes(x));
 ok(!miss(spawnable, ZOO.mobs.map((m) => m.id)).length, "every animal is listed (else run make_zoo.py) " + miss(spawnable, ZOO.mobs.map((m) => m.id)));
 const items = read("items").map((i) => i["minecraft:item"].description.identifier).filter((i) => i !== "qol:chainsword_out");

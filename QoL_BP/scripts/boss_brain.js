@@ -13,9 +13,11 @@ export function weights(moves, see, mem, now) {
     if (m.close && see.under) w = m.w * 5;                                          // who has been leaning on his belly for a while: the few blows that reach there
     if (now < (mem.ready?.[name] ?? 0)) w *= m.close && see.under ? 0.5 : m.far && see.away ? 0.3 : 0.05;
     const last = mem.last ?? [];
-    if (last[0] === name && last[1] === name && last[2] === name) { if (!m.behind) continue; w *= 0.5; }          // for his back he has only one or two: those may come again
+    if (last[0] === name && last[1] === name && last[2] === name) { if (!m.behind || m.tire) continue; w *= 0.5; }          // for his back he has only one or two: those may come again
     if (last[0] === name) w *= 0.15; else if (last[1] === name) w *= 0.5;
     if (m.far && see.away) w *= 3; if (m.all && see.behind) w *= 2.5;
+    if (see.guard) w *= m.grabs ? 4 : m.heavy ? 1.6 : 0.6;                          // behind a shield: hands go round it, weight goes through it
+    if (see.perch) w *= m.heavy ? 2 : 1;
     if (m.arm && mem.broken?.has(m.arm)) w *= 0.4;
     if (w > 0) out[name] = w;
   }

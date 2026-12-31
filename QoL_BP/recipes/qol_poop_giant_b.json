@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "qol:qol_poop_giant_b"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " P ",
+      "MMM"
+    ],
+    "key": {
+      "P": {
+        "item": "qol:poop"
+      },
+      "M": {
+        "item": "qol:poop_medium"
+      }
+    },
+    "result": {
+      "item": "qol:poop_giant"
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

@@ -146,7 +146,7 @@ def mount(mob, ent):
     c["minecraft:type_family"]["family"].append("qol_mount")
     g["qol:tamed"] = {"minecraft:is_tamed": {}, "minecraft:persistent": {}, "minecraft:behavior.player_ride_tamed": {"priority": 0},
                       "minecraft:rideable": {"seat_count": 1, "crouching_skip_interact": True, "family_types": ["player"], "interact_text": "action.interact.ride.horse",
-                                             "seats": [{"position": SEATS[mob]}]}}
+                                             "seats": [dict({"position": SEATS[mob]}, **({"third_person_camera_radius": 8.0, "camera_relax_distance_smoothing": 6.0} if mob in ("mosasaur", "elasmosaur", "hatzegopteryx") else {}))]}}
     g["qol:follow"] = dict(speed, **{"minecraft:behavior.follow_owner": {"priority": 4, "speed_multiplier": 1.2, "start_distance": 10, "stop_distance": 5, "can_teleport": True},
                                      "minecraft:behavior.owner_hurt_by_target": {"priority": 1}, "minecraft:behavior.owner_hurt_target": {"priority": 2}})
     g["qol:waiting"] = {k: {"value": 0.0} for k in speed}

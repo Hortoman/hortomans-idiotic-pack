@@ -36,28 +36,665 @@
         }
       }
     },
-    "animation.qol_laser_gun.shot": {
+    "animation.qol_laser_gun.live_gun": {
       "loop": true,
       "bones": {
         "kick": {
           "position": [
-            0,
-            "v.k * v.push * 0.15",
-            "v.k * v.push"
+            "v.side * v.k * 0.25",
+            "v.k * v.back * 0.12 + v.j * 0.6",
+            "v.k * v.back - v.j * 6.0"
           ],
           "rotation": [
-            "-v.k * v.climb + v.rest * 14",
-            0,
-            "v.rest * 6"
+            "-v.k * v.up + v.rs * 14.0",
+            "v.j * 7.0",
+            "v.side * v.k * v.roll + v.rs * 6.0"
           ]
         },
         "flash": {
-          "scale": "v.k > 0.55 ? 1 : 0",
+          "scale": "(v.q > 0.74 || v.z > 0.75) ? v.star * (v.z > 0.0 ? 1.7 : 1.0) : 0.0",
           "rotation": [
             0,
             0,
-            "v.shot * 70"
+            "v.side * 90.0"
           ]
+        },
+        "lamp": {
+          "scale": [
+            "v.a ? 1.0 : 0.0",
+            "v.a ? 1.0 + 0.07 * math.sin(q.life_time * 400.0) : 0.0",
+            "v.a ? 1.0 : 0.0"
+          ]
+        },
+        "blade_wooden": {
+          "scale": "v.b == 1.0 ? 1.0 : 0.0"
+        },
+        "blade_stone": {
+          "scale": "v.b == 2.0 ? 1.0 : 0.0"
+        },
+        "blade_copper": {
+          "scale": "v.b == 3.0 ? 1.0 : 0.0"
+        },
+        "blade_iron": {
+          "scale": "v.b == 4.0 ? 1.0 : 0.0"
+        },
+        "blade_golden": {
+          "scale": "v.b == 5.0 ? 1.0 : 0.0"
+        },
+        "blade_diamond": {
+          "scale": "v.b == 6.0 ? 1.0 : 0.0"
+        },
+        "blade_netherite": {
+          "scale": "v.b == 7.0 ? 1.0 : 0.0"
+        },
+        "strap": {
+          "scale": "v.b > 7.5 ? 1.0 : 0.0"
+        },
+        "slide": {
+          "position": [
+            0,
+            0,
+            "math.clamp(v.k, 0.0, 1.0) * 2"
+          ]
+        },
+        "tilt": {
+          "position": [
+            "v.side * v.k * 0.25",
+            "v.k * v.back * 0.12 + v.j * 0.6",
+            "v.k * v.back - v.j * 6.0"
+          ],
+          "rotation": [
+            "-v.k * v.up + v.rs * 14.0",
+            "v.j * 7.0",
+            "v.side * v.k * v.roll + v.rs * 6.0"
+          ]
+        },
+        "blade": {
+          "position": [
+            0,
+            -0.6,
+            -9.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.62
+        }
+      }
+    },
+    "animation.qol_laser_gun.live_shotgun": {
+      "loop": true,
+      "bones": {
+        "kick": {
+          "position": [
+            "v.side * v.k * 0.25",
+            "v.k * v.back * 0.12 + v.j * 0.6",
+            "v.k * v.back - v.j * 6.0"
+          ],
+          "rotation": [
+            "-v.k * v.up + v.rs * 14.0",
+            "v.j * 7.0",
+            "v.side * v.k * v.roll + v.rs * 6.0"
+          ]
+        },
+        "flash": {
+          "scale": "(v.q > 0.74 || v.z > 0.75) ? v.star * (v.z > 0.0 ? 1.7 : 1.0) : 0.0",
+          "rotation": [
+            0,
+            0,
+            "v.side * 90.0"
+          ]
+        },
+        "lamp": {
+          "scale": [
+            "v.a ? 1.0 : 0.0",
+            "v.a ? 1.0 + 0.07 * math.sin(q.life_time * 400.0) : 0.0",
+            "v.a ? 1.0 : 0.0"
+          ]
+        },
+        "blade_wooden": {
+          "scale": "v.b == 1.0 ? 1.0 : 0.0"
+        },
+        "blade_stone": {
+          "scale": "v.b == 2.0 ? 1.0 : 0.0"
+        },
+        "blade_copper": {
+          "scale": "v.b == 3.0 ? 1.0 : 0.0"
+        },
+        "blade_iron": {
+          "scale": "v.b == 4.0 ? 1.0 : 0.0"
+        },
+        "blade_golden": {
+          "scale": "v.b == 5.0 ? 1.0 : 0.0"
+        },
+        "blade_diamond": {
+          "scale": "v.b == 6.0 ? 1.0 : 0.0"
+        },
+        "blade_netherite": {
+          "scale": "v.b == 7.0 ? 1.0 : 0.0"
+        },
+        "strap": {
+          "scale": "v.b > 7.5 ? 1.0 : 0.0"
+        },
+        "slide": {
+          "position": [
+            0,
+            0,
+            "v.q > 0.0 ? math.sin(math.clamp((0.75 - v.q) / 0.6, 0.0, 1.0) * 180.0) * 2.6 : 0.0"
+          ]
+        },
+        "tilt": {
+          "position": [
+            "v.side * v.k * 0.25",
+            "v.k * v.back * 0.12 + v.j * 0.6",
+            "v.k * v.back - v.j * 6.0"
+          ],
+          "rotation": [
+            "-v.k * v.up + v.rs * 14.0",
+            "v.j * 7.0",
+            "v.side * v.k * v.roll + v.rs * 6.0"
+          ]
+        },
+        "blade": {
+          "position": [
+            0,
+            -0.45,
+            -13
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.72
+        }
+      }
+    },
+    "animation.qol_laser_gun.live_rifle": {
+      "loop": true,
+      "bones": {
+        "kick": {
+          "position": [
+            "v.side * v.k * 0.25",
+            "v.k * v.back * 0.12 + v.j * 0.6",
+            "v.k * v.back - v.j * 6.0"
+          ],
+          "rotation": [
+            "-v.k * v.up + v.rs * 14.0",
+            "v.j * 7.0",
+            "v.side * v.k * v.roll + v.rs * 6.0"
+          ]
+        },
+        "flash": {
+          "scale": "(v.q > 0.74 || v.z > 0.75) ? v.star * (v.z > 0.0 ? 1.7 : 1.0) : 0.0",
+          "rotation": [
+            0,
+            0,
+            "v.side * 90.0"
+          ]
+        },
+        "lamp": {
+          "scale": [
+            "v.a ? 1.0 : 0.0",
+            "v.a ? 1.0 + 0.07 * math.sin(q.life_time * 400.0) : 0.0",
+            "v.a ? 1.0 : 0.0"
+          ]
+        },
+        "blade_wooden": {
+          "scale": "v.b == 1.0 ? 1.0 : 0.0"
+        },
+        "blade_stone": {
+          "scale": "v.b == 2.0 ? 1.0 : 0.0"
+        },
+        "blade_copper": {
+          "scale": "v.b == 3.0 ? 1.0 : 0.0"
+        },
+        "blade_iron": {
+          "scale": "v.b == 4.0 ? 1.0 : 0.0"
+        },
+        "blade_golden": {
+          "scale": "v.b == 5.0 ? 1.0 : 0.0"
+        },
+        "blade_diamond": {
+          "scale": "v.b == 6.0 ? 1.0 : 0.0"
+        },
+        "blade_netherite": {
+          "scale": "v.b == 7.0 ? 1.0 : 0.0"
+        },
+        "strap": {
+          "scale": "v.b > 7.5 ? 1.0 : 0.0"
+        },
+        "slide": {
+          "position": [
+            0,
+            0,
+            "math.clamp(v.k, 0.0, 1.0) * 1.8"
+          ]
+        },
+        "heat": {
+          "scale": [
+            "v.hs < 0.02 ? 0.0 : 1.0",
+            "v.hs < 0.02 ? 0.0 : 1.0",
+            "v.rs > 0.5 ? (math.mod(q.life_time * 6.0, 2.0) < 1.0 ? 1.0 : 0.0) : math.max(0.02, v.hs)"
+          ]
+        },
+        "tilt": {
+          "position": [
+            "v.side * v.k * 0.25",
+            "v.k * v.back * 0.12 + v.j * 0.6",
+            "v.k * v.back - v.j * 6.0"
+          ],
+          "rotation": [
+            "-v.k * v.up + v.rs * 14.0",
+            "v.j * 7.0",
+            "v.side * v.k * v.roll + v.rs * 6.0"
+          ]
+        },
+        "blade": {
+          "position": [
+            0,
+            -0.1,
+            -13
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.72
+        }
+      }
+    },
+    "animation.qol_laser_gun.live_postal": {
+      "loop": true,
+      "bones": {
+        "kick": {
+          "position": [
+            "v.side * v.k * 0.25",
+            "v.k * v.back * 0.12 + v.j * 0.6",
+            "v.k * v.back - v.j * 2.0"
+          ],
+          "rotation": [
+            "-v.k * v.up + v.rs * 14.0",
+            "v.j * 30.0",
+            "v.side * v.k * v.roll + v.rs * 6.0"
+          ]
+        },
+        "flash": {
+          "scale": "(v.q > 0.74 || v.z > 0.75) ? v.star * (v.z > 0.0 ? 1.7 : 1.0) : 0.0",
+          "rotation": [
+            0,
+            0,
+            "v.side * 90.0"
+          ]
+        },
+        "lamp": {
+          "scale": [
+            "v.a ? 1.0 : 0.0",
+            "v.a ? 1.0 + 0.07 * math.sin(q.life_time * 400.0) : 0.0",
+            "v.a ? 1.0 : 0.0"
+          ]
+        },
+        "blade_wooden": {
+          "scale": "v.b == 1.0 ? 1.0 : 0.0"
+        },
+        "blade_stone": {
+          "scale": "v.b == 2.0 ? 1.0 : 0.0"
+        },
+        "blade_copper": {
+          "scale": "v.b == 3.0 ? 1.0 : 0.0"
+        },
+        "blade_iron": {
+          "scale": "v.b == 4.0 ? 1.0 : 0.0"
+        },
+        "blade_golden": {
+          "scale": "v.b == 5.0 ? 1.0 : 0.0"
+        },
+        "blade_diamond": {
+          "scale": "v.b == 6.0 ? 1.0 : 0.0"
+        },
+        "blade_netherite": {
+          "scale": "v.b == 7.0 ? 1.0 : 0.0"
+        },
+        "slide": {
+          "position": [
+            0,
+            0,
+            "v.q > 0.0 ? math.sin(math.clamp((0.75 - v.q) / 0.6, 0.0, 1.0) * 180.0) * 2.6 : 0.0"
+          ]
+        },
+        "tilt": {
+          "position": [
+            "v.side * v.k * 0.25",
+            "v.k * v.back * 0.12 + v.j * 0.6",
+            "v.k * v.back - v.j * 2.0"
+          ],
+          "rotation": [
+            "-v.k * v.up + v.rs * 14.0",
+            "v.j * 30.0",
+            "v.side * v.k * v.roll + v.rs * 6.0"
+          ]
+        },
+        "blade": {
+          "position": [
+            0,
+            2.55,
+            -23.2
+          ],
+          "rotation": [
+            0,
+            90,
+            -104
+          ],
+          "scale": 0.62
+        },
+        "cat": {
+          "scale": [
+            "1.0 + math.max(0.0, v.k) * 0.2",
+            "1.0 + math.max(0.0, v.k) * 0.14",
+            "1.0 - math.clamp(v.k, 0.0, 1.0) * 0.28"
+          ],
+          "rotation": [
+            "v.k * 4.0",
+            "math.sin(q.life_time * 90.0) * 2.0",
+            "math.sin(q.life_time * 70.0) * 2.0"
+          ]
+        }
+      }
+    },
+    "animation.qol_laser_gun.live_postal_rifle": {
+      "loop": true,
+      "bones": {
+        "kick": {
+          "position": [
+            "v.side * v.k * 0.25",
+            "v.k * v.back * 0.12 + v.j * 0.6",
+            "v.k * v.back - v.j * 2.0"
+          ],
+          "rotation": [
+            "-v.k * v.up + v.rs * 14.0",
+            "v.j * 30.0",
+            "v.side * v.k * v.roll + v.rs * 6.0"
+          ]
+        },
+        "flash": {
+          "scale": "(v.q > 0.74 || v.z > 0.75) ? v.star * (v.z > 0.0 ? 1.7 : 1.0) : 0.0",
+          "rotation": [
+            0,
+            0,
+            "v.side * 90.0"
+          ]
+        },
+        "lamp": {
+          "scale": [
+            "v.a ? 1.0 : 0.0",
+            "v.a ? 1.0 + 0.07 * math.sin(q.life_time * 400.0) : 0.0",
+            "v.a ? 1.0 : 0.0"
+          ]
+        },
+        "blade_wooden": {
+          "scale": "v.b == 1.0 ? 1.0 : 0.0"
+        },
+        "blade_stone": {
+          "scale": "v.b == 2.0 ? 1.0 : 0.0"
+        },
+        "blade_copper": {
+          "scale": "v.b == 3.0 ? 1.0 : 0.0"
+        },
+        "blade_iron": {
+          "scale": "v.b == 4.0 ? 1.0 : 0.0"
+        },
+        "blade_golden": {
+          "scale": "v.b == 5.0 ? 1.0 : 0.0"
+        },
+        "blade_diamond": {
+          "scale": "v.b == 6.0 ? 1.0 : 0.0"
+        },
+        "blade_netherite": {
+          "scale": "v.b == 7.0 ? 1.0 : 0.0"
+        },
+        "slide": {
+          "position": [
+            0,
+            0,
+            "math.clamp(v.k, 0.0, 1.0) * 1.8"
+          ]
+        },
+        "heat": {
+          "scale": [
+            "v.hs < 0.02 ? 0.0 : 1.0",
+            "v.hs < 0.02 ? 0.0 : 1.0",
+            "v.rs > 0.5 ? (math.mod(q.life_time * 6.0, 2.0) < 1.0 ? 1.0 : 0.0) : math.max(0.02, v.hs)"
+          ]
+        },
+        "tilt": {
+          "position": [
+            "v.side * v.k * 0.25",
+            "v.k * v.back * 0.12 + v.j * 0.6",
+            "v.k * v.back - v.j * 2.0"
+          ],
+          "rotation": [
+            "-v.k * v.up + v.rs * 14.0",
+            "v.j * 30.0",
+            "v.side * v.k * v.roll + v.rs * 6.0"
+          ]
+        },
+        "blade": {
+          "position": [
+            0,
+            2.55,
+            -23.2
+          ],
+          "rotation": [
+            0,
+            90,
+            -104
+          ],
+          "scale": 0.62
+        },
+        "cat": {
+          "scale": [
+            "1.0 + math.max(0.0, v.k) * 0.2",
+            "1.0 + math.max(0.0, v.k) * 0.14",
+            "1.0 - math.clamp(v.k, 0.0, 1.0) * 0.28"
+          ],
+          "rotation": [
+            "v.k * 4.0",
+            "math.sin(q.life_time * 90.0) * 2.0",
+            "math.sin(q.life_time * 70.0) * 2.0"
+          ]
+        }
+      }
+    },
+    "animation.qol_laser_gun.live_nailgun": {
+      "loop": true,
+      "bones": {
+        "kick": {
+          "position": [
+            "v.side * v.k * 0.25 + v.c * v.c * 0.12 * math.sin(q.life_time * 3100.0)",
+            "v.k * v.back * 0.12 + v.j * 0.6",
+            "v.k * v.back - v.j * 6.0"
+          ],
+          "rotation": [
+            "-v.k * v.up + v.rs * 14.0",
+            "v.j * 7.0",
+            "v.side * v.k * v.roll + v.rs * 6.0"
+          ]
+        },
+        "flash": {
+          "scale": "(v.q > 0.74 || v.z > 0.75) ? v.star * (v.z > 0.0 ? 1.7 : 1.0) : 0.0",
+          "rotation": [
+            0,
+            0,
+            "v.side * 90.0"
+          ]
+        },
+        "lamp": {
+          "scale": [
+            "v.a ? 1.0 : 0.0",
+            "v.a ? 1.0 + 0.07 * math.sin(q.life_time * 400.0) : 0.0",
+            "v.a ? 1.0 : 0.0"
+          ]
+        },
+        "blade_wooden": {
+          "scale": "v.b == 1.0 ? 1.0 : 0.0"
+        },
+        "blade_stone": {
+          "scale": "v.b == 2.0 ? 1.0 : 0.0"
+        },
+        "blade_copper": {
+          "scale": "v.b == 3.0 ? 1.0 : 0.0"
+        },
+        "blade_iron": {
+          "scale": "v.b == 4.0 ? 1.0 : 0.0"
+        },
+        "blade_golden": {
+          "scale": "v.b == 5.0 ? 1.0 : 0.0"
+        },
+        "blade_diamond": {
+          "scale": "v.b == 6.0 ? 1.0 : 0.0"
+        },
+        "blade_netherite": {
+          "scale": "v.b == 7.0 ? 1.0 : 0.0"
+        },
+        "strap": {
+          "scale": "v.b > 7.5 ? 1.0 : 0.0"
+        },
+        "slide": {
+          "position": [
+            0,
+            0,
+            "math.clamp(v.k, 0.0, 1.0) * 1.6"
+          ]
+        },
+        "coil": {
+          "scale": [
+            "v.c > 0.0 ? 1.0 : 0.0",
+            "v.c > 0.0 ? 1.0 : 0.0",
+            "math.max(0.02, v.c)"
+          ]
+        },
+        "tilt": {
+          "position": [
+            "v.side * v.k * 0.25 + v.c * v.c * 0.12 * math.sin(q.life_time * 3100.0)",
+            "v.k * v.back * 0.12 + v.j * 0.6",
+            "v.k * v.back - v.j * 6.0"
+          ],
+          "rotation": [
+            "-v.k * v.up + v.rs * 14.0",
+            "v.j * 7.0",
+            "v.side * v.k * v.roll + v.rs * 6.0"
+          ]
+        },
+        "blade": {
+          "position": [
+            0,
+            -0.75,
+            -12
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.72
+        }
+      }
+    },
+    "animation.qol_laser_gun.live_hose": {
+      "loop": true,
+      "bones": {
+        "kick": {
+          "position": [
+            "v.side * v.k * 0.25",
+            "v.k * v.back * 0.12 + v.j * 0.6",
+            "v.k * v.back - v.j * 6.0"
+          ],
+          "rotation": [
+            "-v.k * v.up + v.rs * 14.0",
+            "v.j * 7.0",
+            "v.side * v.k * v.roll + v.rs * 6.0"
+          ]
+        },
+        "flash": {
+          "scale": "(v.q > 0.74 || v.z > 0.75) ? v.star * (v.z > 0.0 ? 1.7 : 1.0) : 0.0",
+          "rotation": [
+            0,
+            0,
+            "v.side * 90.0"
+          ]
+        },
+        "lamp": {
+          "scale": [
+            "v.a ? 1.0 : 0.0",
+            "v.a ? 1.0 + 0.07 * math.sin(q.life_time * 400.0) : 0.0",
+            "v.a ? 1.0 : 0.0"
+          ]
+        },
+        "blade_wooden": {
+          "scale": "v.b == 1.0 ? 1.0 : 0.0"
+        },
+        "blade_stone": {
+          "scale": "v.b == 2.0 ? 1.0 : 0.0"
+        },
+        "blade_copper": {
+          "scale": "v.b == 3.0 ? 1.0 : 0.0"
+        },
+        "blade_iron": {
+          "scale": "v.b == 4.0 ? 1.0 : 0.0"
+        },
+        "blade_golden": {
+          "scale": "v.b == 5.0 ? 1.0 : 0.0"
+        },
+        "blade_diamond": {
+          "scale": "v.b == 6.0 ? 1.0 : 0.0"
+        },
+        "blade_netherite": {
+          "scale": "v.b == 7.0 ? 1.0 : 0.0"
+        },
+        "strap": {
+          "scale": "v.b > 7.5 ? 1.0 : 0.0"
+        },
+        "slide": {
+          "position": [
+            0,
+            0,
+            "math.clamp(v.k, 0.0, 1.0) * 1.4"
+          ]
+        },
+        "heat": {
+          "scale": [
+            "v.hs < 0.02 ? 0.0 : 1.0",
+            "v.hs < 0.02 ? 0.0 : 1.0",
+            "v.rs > 0.5 ? (math.mod(q.life_time * 6.0, 2.0) < 1.0 ? 1.0 : 0.0) : math.max(0.02, v.hs)"
+          ]
+        },
+        "tilt": {
+          "position": [
+            "v.side * v.k * 0.25",
+            "v.k * v.back * 0.12 + v.j * 0.6",
+            "v.k * v.back - v.j * 6.0"
+          ],
+          "rotation": [
+            "-v.k * v.up + v.rs * 14.0",
+            "v.j * 7.0",
+            "v.side * v.k * v.roll + v.rs * 6.0"
+          ]
+        },
+        "blade": {
+          "position": [
+            0,
+            -0.45,
+            -12.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.72
         }
       }
     }

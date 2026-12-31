@@ -2,7 +2,7 @@
 description: "The zoo's island since T40: size, land, road, avenues, the eight plots, what is sacred and how to add an amenity"
 type: note
 status: active
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [zoo, island]
 ---
 
@@ -44,10 +44,12 @@ New for it: a river in the north-west (`RIVER`), from a spring near the edge to 
 - Past `CORE` a rebuild clears to the sky, because the endless lands may already stand there in an older world.
 
 ## The amenities, dressed (2.84.0, T44)
-`zoo_outdoors.js`, called from `grounds()`: `stands`, `track`, `ruins`, `crags`, `residence`. His rule: "you only need a single set of stands for the race track and arena as they are concentrical". Lanes, court, posts, gaps and heights did not move; `tests/zoo_mars_test.mjs` holds them. Look: `python3 tools/amenity_view.py OUTDIR`. Left plain on purpose: the performance hall (it measures) and the kangaroo's pouch. Free: eight plots, safari room 8.
+`zoo_outdoors.js`, called from `grounds()`: `stands`, `track`, `ruins`, `crags`, `residence`. His first rule, one ring of stands between track and court, is replaced (below). Lanes, court, posts, gaps and heights did not move; `tests/zoo_mars_test.mjs` holds them. Look: `python3 tools/amenity_view.py OUTDIR`. Left plain on purpose: the performance hall (it measures) and the kangaroo's pouch. Free: eight plots, safari room 8.
 
 Look: `python3 tools/zoo_island_view.py OUTDIR` (pictures), `python3 tools/zoo_map.py` (the one map, `images/zoo_map.png`, redrawn 2026-12-30: whole dimension, cut, every floor, sewer, safari; gold numbers are dioramas. The Overworld and End on it are only sketched, they are copies of his world). Unknown until he plays: how long building takes on his phone.
 
 ## The court, with bosses (2026-12-30, held with T11)
 
 Humbaba and five of the game's own (`GUESTS`) can be picked at the arena post. Animals now look for a family **or a tag** of the same name (`make_arena.py`), because the game's own creatures cannot get a family. Details: [fight](../../playgrounds/T11-humbaba/fight.md).
+
+**2.92.0 (2026-12-31), his order:** the court fills all the ground inside the track; the stands belong outside it ("it should have been outside the track to begin with"); the whole ground moved outwards a little so that the awnings keep clear of the museum (4 east, 3 south; awning to museum 7 blocks); bell and race clock stand side by side (`POSTS`). Humbaba hangs on his own half and looks at the other: his star can lie turned (`points`, a radius of 109 is a star of 9 with his post east). Mine: blue is now the half by the bell, red the far one; fighters begin 28 blocks apart, because the animals look for a foe within 40; no stand to the east, only trees; the start sign has one leg, the other would stand on the court.

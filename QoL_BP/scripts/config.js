@@ -43,6 +43,8 @@ const DEFAULTS = {
   creeperLeap: true,  // Beta (2.1.4): creepers leap at a player above them, see creeper.js
   faith: true,        // Beta: religion system switch (2.1.8; stays on the Beta page until the user has tested it, then M11 moves it to crazyst), see faith.js and docs/RELIGION.md
   eventTimer: true, // 2.5.0: the "Next event m:ss" line under the idiot meter
+  poopMeter: true,    // the line under it: over 60 a crouch lets go, at 100 it goes by itself (bowels.js)
+  mobPoop: true,      // mobs near this player leave turds
   idiotMeter: true,   // the line under the map, see idiot.js
   eventOff: {},       // Beta: events switched off, id -> true (an off event never starts by itself; the menu can still trigger it)
   autoCrossbow: true, // after firing a crossbow, swap in another one from the bar / inventory
@@ -54,12 +56,15 @@ const DEFAULTS = {
   deathTrail: true,   // after respawning, particles lead along the shortest walkable open path to the death spot (trail.js)
   durabilityWarn: true,
   idleHands: true,    // standing still for 8 s: gloved hands drink or smoke, see overlays.js
+  thirdView: true,    // on a mount or in somebody's grip you see yourself from behind, see thirdview.js
   fallFace: true,     // a fall that should have hurt or killed and did not: a face for a moment
   nightVision: true,
   // Shortcuts
   gestures: true,
   hudButton: true,    // the menu button at the top of the screen, see hud_buttons.js
   rush: null,         // land is made in bursts while everybody stands still, see rush.js: null = not asked yet
+  gunButtonAt: 0,     // where it stands: 0 right of the crosshair, 1 left of it, 2 at the top (hud_buttons.js)
+  gunButton: true,    // the ability button while a gun is in the hand (T52)
   mapButton: true,    // the compass beside the minimap opens the Map page
   menuItem: null,     // the Pack Menu item in the bag: null = not chosen (off on phones, on elsewhere)
   jadeHud: true,      // top-center Jade-style entity inspector pill (avoids actionbar clashes)
@@ -107,6 +112,10 @@ export function getCfg(player) {
   if (typeof c.mapCompass !== "boolean") c.mapCompass = true;
   if (typeof c.hudButton !== "boolean") c.hudButton = true;
   if (typeof c.mapButton !== "boolean") c.mapButton = true;
+  if (!(c.gunButtonAt >= 0 && c.gunButtonAt <= 2)) c.gunButtonAt = 0;
+  if (typeof c.poopMeter !== "boolean") c.poopMeter = true;
+  if (typeof c.mobPoop !== "boolean") c.mobPoop = true;
+  if (typeof c.gunButton !== "boolean") c.gunButton = true;
   if (typeof c.menuItem !== "boolean") c.menuItem = null;
   if (typeof c.rush !== "boolean") c.rush = null;
   if (typeof c.jadeHud !== "boolean") c.jadeHud = true;

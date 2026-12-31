@@ -49,6 +49,9 @@
     "qol_lab_post": {
       "textures": "textures/blocks/qol_lab_post"
     },
+    "qol_poop_block": {
+      "textures": "textures/blocks/qol_poop_block"
+    },
     "qol_lab_bush": {
       "textures": "textures/blocks/qol_lab_bush"
     },

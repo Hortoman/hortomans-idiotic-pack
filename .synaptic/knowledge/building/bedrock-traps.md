@@ -10,6 +10,11 @@ tags: [building, bedrock]
 
 The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or newer. Mars and the pouch need game 26.50. Notes that say 1.17.0 are old.
 
+**What is held in the hand (attachables), 2.99.0**
+- **Never name a bone like one of the player's** (`body`, `head`, `rightArm`, `leftItem`, `root`, `waist`...). The held model takes over the pose of the player's bone, as armour does, and is gone from the hand. All 15 guns had a `body` from 2.95.0 to 2.98.0 and he saw none of them; the last ones he had seen called it `kick`. *Strong suspicion, his test pending (T3.135).*
+- **Nothing in `pre_animation` may need the frame before** (`v.x ?? 0`). If the variable is forgotten, the formula stays at its start: "the gun comes up from below" then means "the gun is below", out of the picture (drawn in first person, that is just what it looks like). *Second suspect, gone with the first, so we may never know which it was.*
+- A model must lie in the hand when every query answers 0. `gun_rules_test` checks all three for every gun and sword.
+
 **API 2.x**
 - `isValid` is a property, not a function.
 - `applyKnockback({x, z}, vertical)`: two arguments, not four.

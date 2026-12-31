@@ -11,6 +11,51 @@
       "textures": [
         "Texture.default"
       ]
+    },
+    "controller.render.qol_gun_chain": {
+      "arrays": {
+        "geometries": {
+          "Array.chains": [
+            "Geometry.chain0",
+            "Geometry.chain1",
+            "Geometry.chain2",
+            "Geometry.chain3",
+            "Geometry.chain4"
+          ]
+        },
+        "textures": {
+          "Array.skins": [
+            "Texture.chain0",
+            "Texture.chain1",
+            "Texture.chain2",
+            "Texture.chain3",
+            "Texture.chain4"
+          ]
+        },
+        "materials": {
+          "Array.mats": [
+            "Material.default",
+            "Material.glow",
+            "Material.glow",
+            "Material.glow",
+            "Material.glow"
+          ]
+        }
+      },
+      "geometry": "Array.chains[math.clamp(v.b - 8.0, 0.0, 4.0)]",
+      "materials": [
+        {
+          "*": "Array.mats[math.clamp(v.b - 8.0, 0.0, 4.0)]"
+        }
+      ],
+      "textures": [
+        "Array.skins[math.clamp(v.b - 8.0, 0.0, 4.0)]"
+      ],
+      "part_visibility": [
+        {
+          "*": "v.b > 7.5"
+        }
+      ]
     }
   }
 }

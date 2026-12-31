@@ -3,7 +3,7 @@ from moves import *
 if __name__ == "__main__":
     ph = int(sys.argv[1]) if len(sys.argv) > 1 else 1; M = King(phase=ph, paint=False); by = {}
     for q in M.B.quads: by.setdefault(q.bone, []).extend((q.o, q.o + q.eu, q.o + q.ev, q.o + q.eu + q.ev))
-    by = {b: np.array(v) for b, v in by.items()}; H = np.concatenate([by["skull"]]); core = [np.array(M.skull(0, y, z)) for y, z in ((12, -4), (15, 4), (18, 12))]
+    by = {b: np.array(v) for b, v in by.items()}; core = [np.array(M.skull(0, y, z)) for y, z in ((12, -4), (15, 4), (18, 12))]
     for k, f in moves_of(ph).items():
         P, x = f(M); low = (9, 0); near = {"chest": (99, 0), "sun": (99, 0)}
         for i in range(0, len(P), 2):

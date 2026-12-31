@@ -92,13 +92,13 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 | New Rhinoceros beetle: Male | 99 | 128x160 | 1 | wild |  |
 | New Rhinoceros beetle: Female | 90 | 128x144 | 1 | wild |  |
 | New Rhinoceros beetle: Grub | 18 | 128x64 | 1 | zoo only |  |
-| New Humbaba: Hung skeleton | 1639 | 512x368 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: hung on his post |
-| New Humbaba: Starved | 2375 | 1024x384 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: ten moves |
-| New Humbaba: Flayed | 2279 | 1024x416 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: nine moves, falls apart |
-| New Humbaba: Held by the shadow | 2399 | 1024x352 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: held by the shadow |
-| New Humbaba: Whole | 2357 | 1024x400 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: the true demon, blade and chain |
-| New Humbaba: Dying | 3794 | 1024x576 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: his flesh streams off |
-| New Humbaba: Erased | 1437 | 512x336 | 8 | zoo only | Humbaba, the boss of Babel, to look at only: eight stages, crouch and tap |
+| New Humbaba: Hung skeleton | 1727 | 1024x992 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: hung on his post |
+| New Humbaba: Starved | 2424 | 1024x992 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: ten moves |
+| New Humbaba: Flayed | 2610 | 1024x1008 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: nine moves, falls apart |
+| New Humbaba: Held by the shadow | 2632 | 1024x1024 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: held by the shadow |
+| New Humbaba: Whole | 2643 | 1024x1008 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: the true demon, blade and chain |
+| New Humbaba: Dying | 4136 | 2048x1024 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: his flesh streams off |
+| New Humbaba: Erased | 1707 | 1024x992 | 12 | zoo only | Humbaba, the boss of Babel, to look at only: twelve stages, crouch and tap |
 
 ## Another theme, left as they are (9)
 

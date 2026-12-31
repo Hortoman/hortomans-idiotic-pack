@@ -1,0 +1,16 @@
+{
+ "format_version": "1.10.0",
+ "render_controllers": {
+  "controller.render.qol_poop_worm": {
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "q.property('qol:fat') == 3 ? Texture.full : Texture.default"
+   ]
+  }
+ }
+}

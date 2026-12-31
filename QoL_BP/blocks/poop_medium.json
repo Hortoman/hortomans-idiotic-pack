@@ -1,0 +1,125 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "qol:poop_medium",
+      "menu_category": {
+        "category": "nature"
+      },
+      "states": {
+        "qol:look": [
+          0,
+          1,
+          2
+        ],
+        "qol:turn": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.qol_poop_medium",
+        "bone_visibility": {
+          "look0": "q.block_state('qol:look') == 0",
+          "look1": "q.block_state('qol:look') == 1",
+          "look2": "q.block_state('qol:look') == 2"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "qol_poop_block",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": {
+        "origin": [
+          -5.5,
+          0,
+          -5.5
+        ],
+        "size": [
+          11,
+          8,
+          11
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.3
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0
+      },
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "allowed_faces": [
+              "up"
+            ]
+          }
+        ]
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#58331a",
+      "minecraft:item_visual": {
+        "geometry": {
+          "identifier": "geometry.qol_poop_medium",
+          "bone_visibility": {
+            "look0": true,
+            "look1": false,
+            "look2": false
+          }
+        },
+        "material_instances": {
+          "*": {
+            "texture": "qol_poop_block",
+            "render_method": "alpha_test"
+          }
+        }
+      },
+      "minecraft:loot": "loot_tables/blocks/poop_medium.json"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('qol:turn') == 1",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('qol:turn') == 2",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('qol:turn') == 3",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

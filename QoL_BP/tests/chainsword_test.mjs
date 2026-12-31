@@ -41,6 +41,12 @@ reset(); C.use(p, C.SWORD); p.location = { x: 500, y: 64, z: 0 }; run(1); ok(!st
 reset(); slots[2] = { typeId: C.OUT }; ok(C.use(p, C.OUT) === "restored" && ids().join() === C.SWORD, "after a reload the chain turns back into the sword");
 reset(); C.use(p, C.SWORD); slots.fill(undefined); C.retrieve(p); ok(ids().length === 0, "chain dropped on the ground: no free copy appears");
 
+{ // T52: the pull to an enemy ends with a kick
+  const go = (wallish) => { reset(); let hp = 40; const pushed = [], fx = [], hops = [], due = [], keep = system.runTimeout; system.runTimeout = (f) => { due.push(f); return 1; };
+    const m = { id: "foe", typeId: "minecraft:zombie", isValid: true, location: { x: 12, y: 64.5, z: 0 }, hits: [], getComponent: (c) => (c === "minecraft:health" ? { get currentValue() { return hp; } } : undefined), applyDamage(n) { this.hits.push(n); hp -= n; }, addEffect: (n) => fx.push(n), applyKnockback(h, v) { pushed.push([h.x, v]); if (!wallish) this.location = { ...this.location, x: this.location.x + 1.5 }; } };
+    mobs = [m]; p.applyKnockback = (h, v) => hops.push([h.x, v]); p.playAnimation = (n) => { p.clip = n; }; p.runCommand = () => {}; C.use(p, C.SWORD); run(20, () => st().mode === "mob"); C.use(p, C.OUT); let near = 99; for (let i = 0; i < 40 && st(); i++) { run(1); near = Math.min(near, Math.hypot(m.location.x - p.location.x, 0)); } due.forEach((f) => f()); system.runTimeout = keep; return { m, pushed, fx, hops, near }; };
+  const a = go(false); ok(a.m.hits.join() === "10,4" && a.pushed.length === 1 && a.pushed[0][0] > 1.5, "one kick at the end of the pull: 4 more, and it flies back"); ok(a.near > 1.2, "you stop before it, not inside it: " + a.near.toFixed(1)); ok(a.fx.join() === "slowness,weakness" && a.hops.length === 1 && a.hops[0][0] < 0, "it is dazed and you hop away"); ok(ids().join() === C.SWORD && !st() && p.clip === "animation.qol.kick", "the sword is back in the hand, and the leg goes up");
+  const b = go(true); ok(b.hops.length === 2 && b.hops[1][0] < -1, "what does not move throws you back instead"); delete p.applyKnockback; }
 // rope swing (T12): a beam overhead at y 74
 reset(); const roof = dim.getBlock; dim.getBlock = ({ x, y }) => ({ isAir: !(y >= 74 || y < 40), isLiquid: false });
 let kick; p.getVelocity = () => ({ x: 0, y: -0.2, z: 0 }); p.applyKnockback = (h, v) => { kick = { h, v }; }; p.inputInfo = { getMovementVector: () => ({ x: 0, y: 0 }) };
@@ -53,6 +59,10 @@ for (let i = 0; i < 60; i++) { run(1); far = Math.max(far, Math.hypot(p.location
 ok(st().mode === "swing" && far <= rope + 0.01 && maxX > hook.x + 1, "pendulum: never past the chain, swings through to the far side (" + maxX.toFixed(1) + " past " + hook.x.toFixed(1) + ")");
 p.inputInfo = { getMovementVector: () => ({ x: 0, y: 1 }) }; run(10); ok(st().mode === "swing", "walk keys push");
 p.isSneaking = true; run(1); ok(!st() && ids().join() === C.SWORD && kick && kick.v > 0, "crouch: let go with your speed, the sword is back");
+{ // T52: with something else in the hand
+  const kept = p.selectedSlotIndex; p.isSneaking = false; p.location = { x: 0, y: 64, z: 0 }; C.use(p, C.SWORD); slots[5] = { typeId: "qol:laser_rifle_copper" }; p.selectedSlotIndex = 5; let told = 0; C.onGrab.push(() => told++); run(30, () => st().mode === "ground"); run(1);
+  ok(st().mode === "swing" && told === 1, "another item in the hand: the chain catches all the same, and the guns are told"); run(10); ok(st()?.mode === "swing" && slots[5].typeId === "qol:laser_rifle_copper", "and goes on swinging");
+  p.isSneaking = true; run(1); ok(!st() && slots[kept].typeId === C.SWORD && p.selectedSlotIndex === 5, "crouch: let go, the sword is back in its own slot, the gun stays in the hand"); ok(C.crouchSpent(p), "that crouch sets off no ability"); p.isSneaking = false; ok(!C.crouchSpent(p), "the next one does"); C.onGrab.pop(); slots[5] = undefined; p.selectedSlotIndex = kept; }
 p.isSneaking = false; p.location = { x: 0, y: 64, z: 0 }; C.use(p, C.SWORD); run(30, () => st().mode === "ground"); run(1); ok(st().mode === "swing" && C.use(p, C.OUT) === "lunge", "use while swinging: pulled to the blade");
 dim.getBlock = roof; delete p.isOnGround; p.getViewDirection = () => ({ x: 1, y: 0, z: 0 });
 const json = (f) => JSON.parse(fs.readFileSync(`${process.env.QOL_BP}/${f}`, "utf8"));

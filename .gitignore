@@ -4,3 +4,4 @@ __pycache__/
 dist/
 # previews of looks: shown to him, not kept (2.91.0)
 images/*.gif
+tools/humbaba/two/light/

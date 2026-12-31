@@ -90,45 +90,7 @@ class Sheet:
             for X, Y in ((.36, .05), (.5, .05), (.64, .05), (.36, .14), (.64, .14), (.05, .5), (.95, .5), (.05, .66), (.95, .66)): P(X, Y, ("stripe", 1))
             return c
         return tone(ramp, g)
-# ---- the guns: -z is forward. Same outline, muzzle and grip as before 2.87.0: the hand poses and the beam were set on his screenshots
-def handgun():
-    s = Sheet(5); b = s.box
-    b((-1, -1, -1.4), (2, 2, 3.4), "steel", kind="rivets"); b((-.8, -.85, -5), (1.6, 1.7, 3.7), "steel", kind="vents"); b((-.85, .75, -1), (1.7, .5, 2.8), "steel")                                              # body, shroud, rail
-    b((-.4, .8, -4.75), (.8, .75, 6.1), "shot", kind="glow"); [b((-.65, .7, z), (1.3, 1.05, .4), "metal") for z in (-4.9, -2.4, 1.2)]                                                               # the tube of light and what holds it
-    [b((-1.12, -1.05, z), (2.24, 2.1, .5), "metal") for z in (-4.7, -1.7)]; b((-.75, -.8, 2), (1.5, 1.5, .4), "metal")
-    b((-.7, -.75, -5.6), (1.4, 1.4, .6), "metal", kind="bore"); b((-.35, -.4, -6), (.7, .7, .5), "shot", kind="glow")                                                                             # muzzle at -6
-    b((-.15, 1.75, -4.8), (.3, .35, .3), "metal"); [b((x, 1.75, 1.25), (.25, .3, .3), "metal") for x in (-.5, .25)]
-    b((-.9, -4, .1), (1.8, 3.3, 1.8), "polymer", (14, 0, 0), (0, -.9, 1), kind="hatch"); b((-1, -4.35, .02), (2, .45, 1.96), "metal", (14, 0, 0), (0, -.9, 1)); b((-.45, -3.6, -.05), (.9, .9, .2), "shot", (14, 0, 0), (0, -.9, 1), kind="glow")
-    b((-.25, -2.5, -1.7), (.5, .25, 2), "steel"); b((-.25, -2.4, -1.75), (.5, 1.5, .25), "steel"); b((-.2, -2.05, -.75), (.4, 1.15, .25), "metal", (-18, 0, 0)); return s
-def shotgun(cat=False):
-    s = Sheet(4); b = s.box; b((-1.25, -1, -4), (2.5, 2.2, 6), "steel", kind="rivets"); b((-1.38, -1.12, -4.4), (2.76, 2.5, .7), "metal"); b((-1.32, -1.06, 1.4), (2.64, 2.34, .4), "metal")
-    for x in (-1.15, .05): b((x, -.2, -11), (1.1, 1.1, 7), "steel", kind="rings"); b((x - .06, -.26, -11.2), (1.22, 1.22, .5), "metal", kind="bore"); b((x + .25, .1, -11.3), (.6, .6, .3), "shot", kind="glow")                 # muzzles at -11.3
-    b((-.15, .75, -10.9), (.3, .2, 6.9), "metal"); b((-.12, .95, -10.9), (.24, .4, .3), "shot", kind="glow"); b((-1.32, -.36, -7.5), (2.64, 1.36, .4), "metal")
-    b((-1.05, -1.5, -9), (2.1, 1.35, 4), "polymer", kind="vents"); b((-.35, -.75, -10.6), (.7, .6, 6.6), "metal")                                                                                  # the pump and its rod
-    b((-.5, 1.2, -3.8), (1, .75, 5.2), "shot", kind="glow"); [b((-.8, 1.1, z), (1.6, 1.05, .45), "metal") for z in (-3.9, -1.4, 1)]
-    for z in (-2.9, -1.7, -.5): b((1.2, -.55, z), (.5, 1.3, .8), "cell"); b((1.18, -.75, z - .06), (.56, .4, .92), "metal")                                                                    # four nuggets a shot: here they are, three at hand
-    b((-.95, -3.7, -.1), (1.9, 3, 1.9), "polymer", (16, 0, 0), (0, -.8, 1), kind="hatch"); b((-1.02, -3.95, -.17), (2.04, .4, 2.04), "metal", (16, 0, 0), (0, -.8, 1)); b((-.25, -2.5, -2), (.5, .25, 2.1), "steel"); b((-.25, -2.4, -2.05), (.5, 1.5, .25), "steel"); b((-.2, -2.1, -.95), (.4, 1.2, .25), "metal", (-18, 0, 0))
-    b((-.75, -1.7, 1.8), (1.5, 2.2, 3), "polymer", (8, 0, 0), (0, 0, 2), kind="hatch"); b((-.85, -1.95, 4.6), (1.7, 2.6, .5), "metal", (8, 0, 0), (0, 0, 2))
-    if cat: the_cat(s)
-    return s
-def rifle(cat=False):
-    s = Sheet(4); b = s.box; b((-1.15, -1, -4.6), (2.3, 2.3, 6.8), "steel", kind="rivets"); b((-1.25, -1.1, -4.9), (2.5, 2.5, .5), "metal"); b((-1.2, -1.05, 1.9), (2.4, 2.4, .4), "metal")
-    b((-.9, -.75, -9.4), (1.8, 1.8, 4.6), "steel", kind="vents"); [b((-1.02, -.87, z), (2.04, 2.04, .4), "metal") for z in (-9.5, -7.2)]; b((-.45, -.35, -12.2), (.9, .9, 2.9), "steel", kind="rings")                  # shroud, barrel
-    b((-.65, -.55, -12.7), (1.3, 1.3, .9), "metal", kind="bore"); b((-.3, -.2, -13), (.6, .6, .4), "shot", kind="glow")                                                                                       # muzzle at -13
-    b((-.35, 1, -9.2), (.7, .6, 4.4), "shot", kind="glow"); b((-.55, 1.3, -4.4), (1.1, .4, 6), "steel"); [b((-.7, 1.65, z), (1.4, .22, .35), "metal") for z in (-4, -3.2, -2.4, 0, .8)]
-    b((-.6, 1.7, -2), (1.2, 1.25, 2), "polymer"); b((-.42, 1.88, -2.12), (.84, .85, .3), "shot", kind="glow"); b((-.42, 1.88, -.12), (.84, .85, .2), "black")                                                 # the sight
-    b((-.65, -4.3, -3.6), (1.3, 3.5, 1.7), "cell", (-12, 0, 0), (0, -1, -2.8), kind="rivets"); b((-.72, -4.6, -3.7), (1.44, .45, 1.9), "metal", (-12, 0, 0), (0, -1, -2.8)); [b((-.7, y, -3.2), (1.4, .35, .9), "shot", (-12, 0, 0), (0, -1, -2.8), kind="glow") for y in (-3.6, -2.7, -1.8)]    # nuggets seen through the magazine
-    b((-.55, -2.5, -8.2), (1.1, 1.9, 1.1), "polymer", (-10, 0, 0), (0, -.8, -7.6), kind="hatch")
-    b((-.9, -3.7, -.1), (1.8, 3, 1.8), "polymer", (16, 0, 0), (0, -.8, 1), kind="hatch"); b((-.97, -3.95, -.17), (1.94, .4, 1.94), "metal", (16, 0, 0), (0, -.8, 1)); b((-.25, -2.5, -1.7), (.5, .25, 1.8), "steel"); b((-.2, -2.1, -.85), (.4, 1.2, .25), "metal", (-18, 0, 0))
-    b((-.4, .2, 2.2), (.8, .8, 3), "steel"); b((-.35, -1.2, 2.2), (.7, .5, 3), "steel", (14, 0, 0), (0, -.9, 2.2)); b((-.8, -2, 5), (1.6, 3.3, .9), "polymer", kind="hatch"); b((-.86, -2.1, 5.8), (1.72, 3.5, .35), "metal")                                   # an open stock
-    if cat: the_cat(s, -1.6)
-    return s
-FLASH = {"gun": -6, "shotgun": -11.3, "postal": -21.9, "rifle": -13, "postal_rifle": -23.5}
-def flash(s, kind):
-    """a star of light in front of the muzzle; its own bone, seen for a moment at each shot. Returns the number of the first of its boxes"""
-    n, z, w = len(s.c), FLASH[kind], 1.5 if "shotgun" in kind or kind == "postal" else 1; y = 1.2 if "postal" in kind else 0; s.box((-.7 * w, y - .7 * w, z - 1.6 * w), (1.4 * w, 1.4 * w, 1.6 * w), "shot", kind="glow")
-    for a in (0, 45): s.box((-1.7 * w, y - .2 * w, z - .8 * w), (3.4 * w, .4 * w, .5 * w), "shot", (0, 0, a), kind="glow"); s.box((-.2 * w, y - 1.7 * w, z - .8 * w), (.4 * w, 3.4 * w, .5 * w), "shot", (0, 0, a), kind="glow")
-    return n
+# ---- the guns stand in guns2.py since 2.95.0; the cat is still here
 def the_cat(s, dz=0):
     b = lambda o, *a, **k: s.box((o[0], o[1], o[2] + dz), *a, **k); b((-2, -1.5, -18), (4, 4, 7), "fur", kind="stripes"); b((-1.5, -1.6, -17.6), (3, .3, 6), "white"); b((-1.75, 0, -21.5), (3.5, 3.5, 3.5), "fur", kind="face"); b((-.8, .35, -21.9), (1.6, .9, .5), "white"); b((-.3, 1.05, -22), (.6, .35, .3), "pink")
     for x in (-1.75, .75): b((x, 3.4, -20.5), (1, 1.3, .8), "stripe"); b((x + .25, 3.4, -20.58), (.5, .8, .2), "pink")

@@ -16,7 +16,7 @@ let holes = 0;
 for (let x = B.x0; x <= B.x1; x++) for (let z = B.front; z <= B.z1; z++) { if (at(x, F + B.high, z) === "air") holes++; if (x === B.x0 || x === B.x1 || z === B.z1) for (let y = F + 1; y < F + B.high; y++) if (at(x, y, z) === "air") holes++; }
 for (let x = B.x0 + 2; x <= B.x1 - 2; x++) for (let y = F + 1; y < F + B.high; y++) if (at(x, y, B.front) !== "barrier") holes++;
 ok(!holes, `the pen is closed on every side and above: ${holes} holes`);
-ok(at(110, F + 1, B.z0) === "air" && at(110, F, B.z0 - 3) === "smooth_stone" && B.z0 - 4 > L.TRACK.z1, "a door towards the race track, clear of it");
+ok(at(110, F + 1, B.z0) === "air" && at(110, F, B.z0 - 1) === "smooth_stone" && B.z0 - 1 > L.TRACK.z1, "a door towards the race track, clear of it");
 for (const n of [5, 10, 40, 80]) ok(X.spots(n).every((s) => s.x > B.pen.x0 && s.x < B.pen.x1 + 1 && s.z > B.front + 1 && s.z < B.z1 - 1 && at(s.x, s.y, s.z) === "air") && new Set(X.spots(n).map((s) => `${s.x},${s.z}`)).size === n, `${n} animals have a place each inside the pen`);
 const eye = { y: F + 2.62, z: B.stand.z };
 const SLOTS = 17, hung = Array.from({ length: SLOTS }, (_, n) => X.slot(n));

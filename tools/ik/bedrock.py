@@ -12,15 +12,26 @@ def euler(R):
     return np.degrees([math.atan2(R[2, 1], R[2, 2]), math.asin(float(np.clip(-R[2, 0], -1, 1))), math.atan2(R[1, 0], R[0, 0])])
 def near(R, last):
     a = euler(R); b = np.array((a[0] + 180, 180 - a[1], a[2] + 180)); return min((q + 360 * np.round((last - q) / 360) for q in (a, b)), key=lambda q: np.abs(q - last).sum())
+SQUEEZE = 1.0                                                              # .84: a body that spills a little over one sheet gives up to 16 % of its sharpness to fit into half the memory
+def squeezed(texs):
+    k = 1.0; near_ = lambda t: t[(np.arange(max(1, round(t.shape[0] * k))) + .5).astype(float).__mul__(t.shape[0] / max(1, round(t.shape[0] * k))).astype(int)][:, ((np.arange(max(1, round(t.shape[1] * k))) + .5) * t.shape[1] / max(1, round(t.shape[1] * k))).astype(int)]
+    im, pos = pack(texs)
+    if SQUEEZE >= 1: return texs, im, pos
+    H0, W0 = im.shape[:2]
+    while k > SQUEEZE:
+        k -= .02; T = [near_(t) for t in texs]; im2, pos2 = pack(T)
+        if im2.size < H0 * W0 * 4: return T, im2, pos2
+    return texs, im, pos
 def pack(texs):
-    order = sorted(range(len(texs)), key=lambda i: (-texs[i].shape[0], -texs[i].shape[1]))
+    """each face where the skyline is lowest: fills a sheet to some 95 % (from the hydra)"""
+    size = [t.shape[1::-1] if t.ndim < 3 else (t.shape[1], t.shape[0]) for t in texs]; order = sorted(range(len(texs)), key=lambda i: (-size[i][0], -size[i][1])); area = sum(a * b for a, b in size)
     for W, H in ((256, 256), (512, 256), (512, 512), (1024, 512), (1024, 1024), (2048, 1024), (2048, 2048)):
-        x = y = h = 0; pos = {}
+        if area > W * H or max(a for a, _ in size) > W: continue
+        sky = np.zeros(W, int); pos = {}
         for i in order:
-            b, a = texs[i].shape[:2]
-            if x + a > W: x, y, h = 0, y + h, 0
-            if y + b > H or a > W: break
-            pos[i] = (x, y); x += a; h = max(h, b)
+            w, h = size[i]; m = np.lib.stride_tricks.sliding_window_view(sky, w).max(1); x = int(m.argmin()); y = int(m[x])
+            if y + h > H: break
+            sky[x:x + w] = y + h; pos[i] = (x, y)
         else:
             im = np.zeros((H, W, 4), np.uint8)
             for i, (x, y) in pos.items(): t = texs[i]; ok = ~np.isnan(t[..., 0]); im[y:y + t.shape[0], x:x + t.shape[1], :3][ok] = np.nan_to_num(t[ok]).astype(np.uint8); im[y:y + t.shape[0], x:x + t.shape[1], 3] = ok * 255
@@ -33,7 +44,7 @@ def geometry(name, S, body):
         if Z @ q.n > 0: o, X, Z, t = o + q.eu, -X, -Z, t[::-1]                          # the drawn side is the one that looks to -z
         c = o + X * w / 2 + Y * l / 2; a = euler(np.stack((X, Y, Z), 1)); t = np.swapaxes(t[::-1, ::-1], 0, 1); i = len(texs); texs.append(t)
         cubes[q.bone].append((i, {"origin": [num(-c[0] - w / 2), num(c[1] - l / 2), num(c[2])], "size": [num(w), num(l), 0], "pivot": [num(-c[0]), num(c[1]), num(c[2])], "rotation": [num(-a[0]), num(-a[1]), num(a[2])]}))
-    im, pos = pack(texs); bones = []
+    texs, im, pos = squeezed(texs); bones = []
     for n in S.names():
         b = S[n]; g = {"name": n, **({"parent": b["par"]} if b["par"] else {}), "pivot": [num(-b["head"][0]), num(b["head"][1]), num(b["head"][2])]}
         for i, c in cubes[n]: h, w = texs[i].shape[:2]; c["uv"] = {"north": {"uv": list(pos[i]), "uv_size": [w, h]}}

@@ -59,7 +59,7 @@ export const CLIP = {
   "qol:look_diprotodon_adult": "look_diprotodon_adult",
   "qol:look_humbaba_phase1": "look_humbaba_phase1",
   "qol:look_humbaba_phase2": "look_humbaba_phase2",
-  "qol:look_humbaba_phase4": "look_humbaba_phase4",
+  "qol:look_humbaba_phase4": "humbaba_phase4",
   "qol:look_megatherium_adult": "look_megatherium_adult",
   "qol:look_palorchestes_adult": "look_palorchestes_adult",
   "qol:look_pangolin_adult": "look_pangolin_adult",

@@ -13,6 +13,9 @@
           "default": "qol_laser_shotgun_iron"
         }
       },
+      "minecraft:display_name": {
+        "value": "Iron Laser Shotgun\n\n\u00a7r\u00a79+3 Attack Damage per pellet\n\u00a7r\u00a777 pellets, bursts of 2\n\u00a7r\u00a76Both Barrels\u00a77 | Hammering\u00a7r"
+      },
       "minecraft:max_stack_size": 1,
       "minecraft:hand_equipped": true,
       "minecraft:use_modifiers": {

@@ -13,6 +13,8 @@ import { flashStep } from "./screenfx.js";
 import { faceStep, idleStep } from "./overlays.js";
 import { baalStep } from "./baal.js";
 import { eventBanner, eventBannerKind, eventTimerLeft } from "./events.js";
+import { poopLine } from "./bowels.js";
+import { splats } from "./stink.js";
 import { meterBar, idiotDirty, idiotFx, idiotFxLevel, idiotMsgActive } from "./idiot.js";
 import { isZooBuilding } from "./zoo.js";
 import { buttonCodes, buttonsForget } from "./hud_buttons.js";
@@ -30,7 +32,7 @@ export function registerDiagHud(lineFn, forgetFn) {
 // - Subtitle channel: "qolbar<CORNER><sizeCode>" + coords/context pill (+ optional idiot meter & event timer)
 //   plus zero-width colour-code tokens at the end:
 //     faces:   §[0-9]§[a-e]
-//     banners: §[fghijmnpqstw]§[a-e]
+//     banners: §[fghijmnpqstw]§[a-e], Mars and the cenote §[st]§[0-4]
 //     flash:   §u§[a-e]
 //     hands:   §k§[0-9a-f]§r§o§[0-9a-f]   (T48: number of the picture)   ·   face: §k§k§[a-d]
 //     baal:    §v§[a-e]
@@ -63,7 +65,7 @@ const lastGridTick = new Map();
 const lastRotTick = new Map();
 const lastCtxBase = new Map();
 const lastTitle = new Map();
-const handLast = new Map(), faceLast = new Map();
+const handLast = new Map(), faceLast = new Map(), splatLast = new Map();
 const lastDiag = new Map();
 const lastMode = new Map();
 const shown = new Set();
@@ -81,6 +83,10 @@ function composeBar(ctxText, player, tick, code, szCode = "0") {
     const m = meterBar(player, tick);
     if (m) parts.push(m);
   } catch (e) { warnOnce("meter", e); }
+  try {
+    const m = poopLine(player, tick);
+    if (m) parts.push(m);
+  } catch (e) { warnOnce("poop-meter", e); }
   try {
     const t = getCfg(player).eventTimer === false ? -1 : eventTimerLeft(player.id);
     if (t >= 0) parts.push(`§7Event §e${Math.floor(t / 1200)}:${String(Math.floor((t % 1200) / 20)).padStart(2, "0")}`);
@@ -106,11 +112,12 @@ function send(out, id, tick, text, opts = TITLE_OPTS, bar = "", projection = las
   const plate = bar.startsWith("qolbarTR") ? Math.min(8, bar.split("\n").length) : 0;
   const subtitle =
     `${bar}` +
-    `${bn >= 0 ? `\u00a7r\u00a7${"fghijmnpqstw"[eventBannerKind(id)] ?? "f"}\u00a7${"abcde"[bn]}` : ""}` +
+    `${bn >= 0 ? `\u00a7r\u00a7${"fghijmnpqstwst"[eventBannerKind(id)] ?? "f"}\u00a7${(eventBannerKind(id) > 11 ? "01234" : "abcde")[bn]}` : ""}` +
     `${bl >= 0 ? `\u00a7r\u00a7v\u00a7${"abcde"[bl]}` : ""}` +
     `${fl >= 0 ? `\u00a7r\u00a7u\u00a7${"abcde"[fl]}` : ""}` +
     `${hd >= 0 ? `\u00a7r\u00a7k\u00a7${ARROW_CODES[hd >> 4]}\u00a7r\u00a7o\u00a7${ARROW_CODES[hd & 15]}` : ""}` +
     `${fc >= 0 ? `\u00a7r\u00a7k\u00a7k\u00a7${"abcd"[fc]}` : ""}` +
+    [...(splatLast.get(id) ?? "")].map((c) => `\u00a7r\u00a7n\u00a7${c}`).join("") +
     `${f >= 0 ? `\u00a7r\u00a7${"0123456789"[Math.max(1, idiotFxLevel(id)) - 1]}\u00a7${"abcde"[f]}` : ""}` +
     `${ar >= 0 ? `\u00a7r\u00a7a\u00a7${ARROW_CODES[ar]}` : ""}` +
     `${cp >= 0 ? `\u00a7r\u00a7c\u00a7${ARROW_CODES[cp]}` : ""}` +
@@ -175,7 +182,7 @@ export function getHudDiag(id) {
 }
 
 export function hudForget(id) {
-  handLast.delete(id); faceLast.delete(id); blLast.delete(id); flLast.delete(id); bnLast.delete(id); fxLast.delete(id);
+  handLast.delete(id); faceLast.delete(id); splatLast.delete(id); blLast.delete(id); flLast.delete(id); bnLast.delete(id); fxLast.delete(id);
   arrowLast.delete(id); compassLast.delete(id); shapeLast.delete(id); bezelLast.delete(id); hudBtnLast.delete(id); engineLast.delete(id);
   lastPos.delete(id); lastGridTick.delete(id); lastRotTick.delete(id); lastCtxBase.delete(id);
   lastTitle.delete(id); lastDiag.delete(id); lastMode.delete(id); shown.delete(id);
@@ -324,8 +331,8 @@ function effectStep(player, tick) {
   const fx = idiotFx(player, tick);
   const bn = eventBanner(id, tick), fl = flashStep(id, tick), bl = baalStep(id, tick);
   const hd = idleStep(player, tick, !menuOpen.has(id) && !getCfg(player).giantMap && bn < 0 && fl < 0 && bl < 0), fc = faceStep(id, tick);
-  const prevBn = bnLast.get(id) ?? -1;
-  if (fx !== (fxLast.get(id) ?? -1) || bn !== prevBn || fl !== (flLast.get(id) ?? -1) || bl !== (blLast.get(id) ?? -1) || hd !== (handLast.get(id) ?? -1) || fc !== (faceLast.get(id) ?? -1)) {
+  const prevBn = bnLast.get(id) ?? -1, sp = splats(id).join("");
+  if (sp !== (splatLast.get(id) ?? "") || fx !== (fxLast.get(id) ?? -1) || bn !== prevBn || fl !== (flLast.get(id) ?? -1) || bl !== (blLast.get(id) ?? -1) || hd !== (handLast.get(id) ?? -1) || fc !== (faceLast.get(id) ?? -1)) {
     if (prevBn < 0 && bn >= 0 && getCfg(player).jadeHud !== false && jadeLast.get(id)?.text?.startsWith(JADE_MARK)) {
       try { player.onScreenDisplay.setActionBar(JADE_CLEAR); } catch {}
       jadeLast.delete(id);
@@ -336,6 +343,7 @@ function effectStep(player, tick) {
     flLast.set(id, fl);
     handLast.set(id, hd);
     faceLast.set(id, fc);
+    splatLast.set(id, sp);
     return !menuOpen.has(id);
   }
   return bl >= 0 && tick - (lastTitle.get(id)?.tick ?? -999) >= 30 && !menuOpen.has(id);

@@ -64,7 +64,7 @@ STILLS = {
     "look_echidna_adult": {"walk": ([W(.2)], {}), "trunk": ([("trunk", 2.6)], {}), "sink": ([("sink", 2.6)], {})},
     "look_humbaba_phase0": {"hang": ([("idle", 1)], {})},
     "look_humbaba_phase2": {"swipe": ([("long_swipe", 2)], {}), "overhead": ([("overhead", 2)], {}), "lunge": ([("lunge", 1.7)], {})},
-    "look_humbaba_phase4": {"stand": ([("idle", 1)], {}), "sweep": ([("blade_sweep", 2)], {}), "throw": ([("chain_throw", 2.8)], {})},
+    "look_humbaba_phase4": {"stand": ([("idle", 1)], {}), "sweep": ([("blade_sweep", 2)], {}), "throw": ([("chain", 1.45)], {})},
     "microraptor": {"stand": ([("ground", 0)], {}), "glide": ([("air", .4)], {}), "cling": ([("cling", 0)], {})},
     "sharovipteryx": {"stand": ([("ground", 0)], {}), "glide": ([("air", .4)], {}), "cling": ([("cling", 0)], {})},
     "pelican": {"wait": ([("wait", 1)], SAT), "fly": ([("fly", .3)], {}), "walk": ([W(.2)], {})},

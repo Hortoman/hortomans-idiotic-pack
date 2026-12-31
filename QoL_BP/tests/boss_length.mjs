@@ -1,0 +1,6 @@
+// HOW LONG IT LASTS: the whole fight against a player who cannot die, minutes per body, and how often he would have died in full enchanted armour if he heals one heart every four seconds.   BOTS=human,learner
+import { lab } from "./boss_lab.mjs"; import { ARENA_Y } from "./scripts/babel_rooms.js";
+const E = process.env, H = await import(`./scripts/${E.BOSS ?? "humbaba"}.js`), Y = ARENA_Y + 1, L = lab(H.kit, { y: Y, ring: 23 }), K = H.kit;
+for (const b of (E.BOTS ?? "human,runner,learner").split(",")) { L.clear(); const p = L.mk("p", 0, 9); L.players = [p]; p.armor = 0.07; p.mortal = true; const g = H.fightHere(p, "1"), lose = K.S.on.lose; if (E.KEEP) K.S.on.lose = undefined; const at = {}; let i = 0, deaths = {}; p.hp = 20; for (; i < 36000 && K.fights.size; i++) { if (i % 80 === 0) p.hp = Math.min(20, p.hp + 2); L.go(g, g.stage === "fight" ? L.BOTS[b] : undefined); if (g.stage === "fight") at[g.ph] = (at[g.ph] ?? 0) + 1; if (p.hp <= 1 && g.stage === "fight" || g.held?.doomed) { deaths[g.ph] = (deaths[g.ph] ?? 0) + 1; if (g.held) K.freeHeld(g); p.hp = 20; } }
+  K.S.on.lose = lose; console.log(b.padEnd(8), (i / 1200).toFixed(1) + " min", Object.entries(at).map(([k, n]) => `${k} ${(n / 20).toFixed(0)}s`).join(", "), "| would have died", JSON.stringify(deaths), K.fights.size ? "UNFINISHED" : ""); }
+process.exit(0);
