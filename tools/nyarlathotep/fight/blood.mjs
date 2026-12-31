@@ -21,7 +21,7 @@ export function account({ rnd = Math.random, on = () => {} } = {}) {
   }
   const bloom = () => { K.state = "bloom"; K.t = 0; on("bloom", null, 0); };
   const wake = () => { Object.assign(K, { state: "small", hp: RULE.small, meals: 0, t: 0, soft: RULE.helpless }); on("small", null, 0); };
-  A.phase = (n) => { A.ph = n; A.hp = 100; A.over = false; A.next = A.clock + 6; A.since = A.clock; A.rage = null; };
+  A.phase = (n) => { A.ph = n; A.hp = 100; A.over = false; A.next = A.clock + 6; A.since = A.clock; A.rage = null; A.seen = false; };
   A.goal = (w) => A.ph === 4 && ["small", "bloom"].includes(K.state) ? "skull" : A.hp > 0 ? "him" : null;     // while the skull is a giant the fed ones go to the tower again
   A.pace = (w) => w.leaps < RULE.leaps ? RULE.hungry : RULE.full[w.fat];
   A.send = (kind) => {
@@ -37,15 +37,18 @@ export function account({ rnd = Math.random, on = () => {} } = {}) {
   A.killed = (w) => { if (!A.worms.delete(w)) return; if (A.hp > 0) { on("dead", w, -w.cost * RULE.death); pay(w.cost * RULE.death); } else on("dead", w, 0); };
   A.hurt = (who, much) => {
     if (who === "him") { if (A.hp > 0) pay(much); return; } if (!alive()) return;
+    if (K.state === "bloom" && !A.seen) return;                                                    // the first time nothing stops it
     K.hp -= much * (K.state === "bloom" || K.soft > 0 ? 2 : 1); if (K.hp > 0) return;
     if (K.state === "giant") { K.state = "fold"; K.t = 0; return on("fold", null, 0); }             // beaten as a giant it is only small again
-    if (K.state === "fold") return; K.state = "dead"; K.hp = 0; on("dead", null, 0); end();
+    if (K.state === "fold") return;
+    if (K.state === "small" && !A.seen) { K.hp = 1; return bloom(); }                                // his word (2026-12-31, 13:00): beaten small for the first time it grows instead of dying, so that everybody sees the giant once
+    K.state = "dead"; K.hp = 0; on("dead", null, 0); end();
   };
   A.tick = (dt) => {
     A.clock += dt; K.soft = Math.max(0, K.soft - dt); if (A.over) return [];
     if (A.ph === 4 && K.state === "none" && (A.clock - A.since >= RULE.late || A.hp <= 90)) wake();
     if (alive()) { K.t += dt;
-      if (K.state === "bloom" && K.t >= RULE.bloom) { K.state = "giant"; K.hp = RULE.body + K.meals * RULE.meal; K.meals = 0; K.t = 0; on("grown", null, K.hp); }
+      if (K.state === "bloom" && K.t >= RULE.bloom) { K.state = "giant"; A.seen = true; K.hp = RULE.body + K.meals * RULE.meal; K.meals = 0; K.t = 0; on("grown", null, K.hp); }
       else if (K.state === "giant" && K.t >= RULE.giant) { K.state = "fold"; K.t = 0; on("fold", null, 0); }
       else if (K.state === "fold" && K.t >= RULE.fold) wake(); }
     const out = []; if (A.clock >= A.next && A.hp > RULE.stop) { const p = PLAN[A.ph], n = p.size[0] + Math.floor(rnd() * (p.size[1] - p.size[0] + 1)); for (let i = 0; i < n; i++) { const w = A.send(); w && out.push(w); } A.next = A.clock + p.every * (0.8 + 0.4 * rnd()); }

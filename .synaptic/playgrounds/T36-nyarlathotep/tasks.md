@@ -166,7 +166,7 @@ How it is built: [the fight](fight.md).
 **State 2026-12-31, 13:00** (everything on the branch; nothing scripted into the pack, nothing tested in game):
 - Look: all bodies in the flayed skin ([1](../../../tools/nyarlathotep/living/pictures/king.png), [2](../../../tools/nyarlathotep/living/pictures/two.png), [3](../../../tools/nyarlathotep/living/pictures/three.png), [4](../../../tools/nyarlathotep/living/pictures/four.png)), [seven worm species](../../../tools/nyarlathotep/living/pictures/worms.png), [the grown giant](../../../tools/nyarlathotep/living/pictures/grown.png).
 - Fight: his blood account, phase 4 and the measured warnings in [the fight](fight.md).
-- Waits for him: his look at it; shall everybody see the second giant once; main or not.
+- **His word, 13:00:** the look is approved. Everybody sees the second giant once. "Commit to brain but not to main yet, start work on the combat logic, use all the new info we have to optimize animations and AI."
 
 **Order of work now:** script from the template with `blood.mjs`, reach (boss pipeline 5 to 8) · faces of 1, 2 and 3 (3800 to 4400) and of the grown giant (3500) down towards 2500.
 
