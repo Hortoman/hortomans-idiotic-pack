@@ -25,4 +25,6 @@ Nothing from here sees the game. There are three levels, never mixed up:
 - Mojang's sample files: `git clone` of `Mojang/bedrock-samples` works; downloading single files from the web does not.
 - What he has to try: [game tests](../../playgrounds/T3-game-tests/tasks.md). What he already confirmed is at the top of that page.
 
-**A prover needs a spoiler (2026-12-31).** Before trusting a script that says "0 failures", break good plans on purpose, many ways, and count how many it catches. A first prover for dug plans had two blind spots that only this and a second reader showed: "they touch" is not "one can walk it".
+**A prover needs a spoiler (2026-12-31).** Before trusting a script that says "0 failures", break good plans on purpose, many ways, and count how many it catches. A first prover for dug plans had two blind spots that only this and a second reader showed: "they touch" is not "one can walk it". Walk every joint with a body of the real size. Where it comes from: the [super nests](../game/hortoark-nests.md).
+
+**What an animal does is not only in its `components` (2026-12-31).** Read `component_groups` and the events that add them too, `minecraft:entity_spawned` first. Read the short way, the termites seemed to stand still; they stroll.

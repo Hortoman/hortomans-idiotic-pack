@@ -33,14 +33,16 @@ So: no entrance block; a new anthill structure that generates by itself; the eve
 **His answers:** outside "By biome"; inside "A real colony", with Alfaro's notes on how the megafauna and the ants belong together.
 
 - **Outside, `mound.js`:** craters of soil on grass (30 wide), a clay tower 10 to 14 high in desert, savanna and badlands, a needle heap 7 high in woods. Follows the ground column by column. `styleOf` asks the game for the biome, else looks at sand, podzol and trees. Pictures: `python3 tools/ant_view.py OUTDIR`.
-- **Inside, `planNest`:** the old spiral stays the trunk (3 wide, 4 high, tested; links and mouths are 3 high and tight: counted on 200 plans, a body 3 wide and 3 high reaches 327 of 1,600 rooms, one 1 wide reaches all. If ants get stuck, look there). Off it winding tunnels to 6 to 9 rooms: gardens, larva rooms, a store with a chest, a rubbish room low down, the queen at y 0; up to two tunnels from room to room; two more mouths. Rooms that would touch something are tried again elsewhere.
+- **Inside, `planNest`:** the old spiral stays the trunk (3 wide, 4 high, tested; the stair, the links and the mouths are 3 high and tight: walked by a script on 200 plans, not in the game, a body 3 wide and 3 high reaches 327 of 1,600 rooms, one 1 wide reaches all. If ants get stuck, look there). Off it winding tunnels to 6 to 9 rooms: gardens, larva rooms, a store with a chest, a rubbish room low down, the queen at y 0; up to two tunnels from room to room; two more mouths. Rooms that would touch something are tried again elsewhere.
 - **The cycles of the [megafauna](../building/megafauna-family.md):** *Ants carry leaves, fungus grows*: a trail leads to a real tree, `forageStep` in `nests.js` takes a leaf every half minute near a player (24 at most) and a mushroom comes up in a garden. *Fewer ants, saplings recover*: under 3 ants a leaf grows back. *Black earth stays*: a patch of it with flowers near every mound. **Left to Alfaro's animals:** the Palorchestes that opens a mound, the giant pangolin that eats ants. They need only change how many ants there are; `n.t` is the tree, `rooms` in the nest's record says where the gardens are.
 - **Mended:** nest walls used `rooted_dirt`, a name the game does not know (its own is `dirt_with_roots`), so some wall blocks were never set.
 - Nothing is raised when something built lies within 28 blocks. Old anthills stay as they are.
 
-## Colony he wants (not built)
+## Colony he wants
 
-Workers look for loose larvae, build a cell if none is free, and feed housed larvae; a fed larva gives off particles and grows after 30 seconds. Soldiers go out, carry any non-ant mob to the nest, idle ants kill it, workers take the organic drops to larvae or the queen; armour and minerals stay for the player. Eggs can be picked up and placed like turtle eggs.
+Mostly built since (2.24.0 to 2.48.0, only mock-tested). **Still missing** (read in the code, 2026-12-31): a worker that builds a cell when none is free (it only adds holes to one that is there) · feeding one can watch (the drop vanishes and the cell gives off sparks; no worker brings it) · a route: ants go straight, and a hunter that keeps getting stuck is teleported. `nestPath` in `anthill.js` was written for that and only its test calls it. A way to give him the first two: [what to build first](hortoark-nests.md#what-to-build-first-a-proposal).
+
+His wish: workers look for loose larvae, build a cell if none is free, and feed housed larvae; a fed larva gives off particles and grows after 30 seconds. Soldiers go out, carry any non-ant mob to the nest, idle ants kill it, workers take the organic drops to larvae or the queen; armour and minerals stay for the player. Eggs can be picked up and placed like turtle eggs.
 Known limit: scripts cannot make a mob walk to a place, so ants in the nest need a saved route, and passages wide enough for two.
 
 ## Watch out

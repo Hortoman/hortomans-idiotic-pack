@@ -68,10 +68,10 @@ Snails are no arthropods: they belong to the branch and do not carry the family 
 
 **Other candidates.** *Manipulator*: amber of Myanmar, about 100 million years, tiny; that it hunted is disputed since 2022, it may have fed on flowers: it could wait among them. *Arthropleura*: 2.6 to 2.7 m, probably a plant eater, needs no enlarging. Giant centipede: no giant fossil one was found, so a licence. Kalligrammatidae: lacewings that looked like butterflies long before butterflies, eyespots, a long tube to sip with. *Pebasiconcha*: a land snail with a shell of 25.6 cm.
 
-## Nests, to deepen (ideas; the ants are the owner's)
+## Nests (ideas; the ants are the owner's)
 
-- **A maze that can be read.** The nest already has a spiral trunk, winding tunnels, rooms, a store and the queen at the bottom. Missing is a rule the player can learn, the same in every nest: a worker with a leaf walks to a garden, one with rubbish to a dead end; each kind of room has its own floor, light and loot.
-- **Termite mounds:** today a mound for the museum and tests, none in the wild, and five kinds that stand still. Idea: a chimney, where the air says how deep the king's room is, and rooms that close when the wall is broken.
+- **Deepened in [two super nests](hortoark-nests.md)** (2026-12-31, on paper): a city of ants and a termite house that breathes. The rule the player learns lies in the floor or the air; the animals only confirm it.
+- **Termites today:** five kinds that stroll and nothing else: no attack, no drops. A mound stands in the safari's Outback, solid, and in the museum; none in the wild.
 - **Events that follow each other:** a robbed store starts a raid; a mound left empty is taken by whip spiders; a mound opened by the *Palorchestes* leaves black earth.
 
 ## A bee of our own (the designer's choice, 2026-12-31)

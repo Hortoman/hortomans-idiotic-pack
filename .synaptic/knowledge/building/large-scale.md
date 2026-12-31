@@ -39,6 +39,6 @@ So sleep, leaders and slow searches save nothing that shows there. A cow costs w
 
 **Saving.** One text holds 32,767 bytes, one more throws: some 850 records of the land as they are written now. 600 cost 1.4 ms to write; seven letters a region instead of 38 would hold 4,600. Scripts: a search within 64 blocks among 400 animals .07 ms, reading 400 places .55 ms.
 
-**Slopes for wide bodies (2026-12-31).** Level from side to side, never a step over a corner, and they leave a road on the level before they drop; otherwise they cut the road in two.
+**Slopes for wide bodies (2026-12-31).** Level from side to side, never a step over a corner, and they leave a road on the level before they drop; otherwise they cut the road in two. The digger of nests needs the whole box loaded, so the width in chunks is the risk, not the number of blocks: dig storey by storey, the lowest last, and open the mouths at the end (planned for the [super nests](../game/hortoark-nests.md), never dug).
 
 Related: [the world that remembers](ecosystem.md) · [measuring performance](performance.md) · [module map](module-map.md)
