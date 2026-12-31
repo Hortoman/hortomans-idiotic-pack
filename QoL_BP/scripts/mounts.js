@@ -11,6 +11,7 @@ import { spotFor } from "./whistle.js";
 import { attack as grabAttack, sting as scorpionSting, SCORPION, AMBLY, URO } from "./scorpion.js";
 import { spray, sprayStep, wildSprayStep } from "./whips.js";
 import { timed } from "./ruler.js";
+import { GIGA, openWings, glideStep, gliding, callOut, mend } from "./gigatitan.js";
 
 export const MEATS = new Set(["beef", "porkchop", "chicken", "mutton", "rabbit"].map((n) => `minecraft:${n}`));
 export const FEEDS = 3, STILL = 0.3, FEED_GAP = 60, FOCUS = 100;
@@ -29,6 +30,9 @@ export const wearsHead = (p) => { try { return p.getComponent("minecraft:equippa
 export const MOUNTS = {
   [MANTIS]: { name: "mantis", reach: 4.5, every: 35, damage: 14, food: MEATS, still: false, calms: wearsHead, waitText: "Keep the head on.", lunge: 14, push: 2.6, up: 0.55, hop: 3, jumps: true,
               hint: "Attack button: scythes. Use button (reins): lunge. Jump, then jump again in the air.", attack: (m, p) => slash(m, p), ability: (m, p) => lunge(m, lookDir(p)) },
+  // wings: the second jump opens them (gigatitan.js); glides: it lets you down softly when you get off in the air
+  [GIGA]: { name: "Gigatitan", reach: 4.5, every: 30, damage: 12, food: MEATS, still: false, calms: wearsHead, waitText: "Keep the mantis head on.", lunge: 10, push: 2.2, up: 0.5, wings: true, glides: true,
+            hint: "From high ground: jump, then jump again in the air to glide. Look to steer, look down for speed. Attack button: forelegs. Use button (reins): call.", attack: (m, p) => slash(m, p), ability: (m, p) => callOut(m, (t) => note(p, t)) },
   "qol:mosasaur": { name: "mosasaur", reach: 4.5, every: 25, damage: 12, food: FISH_MEAT, still: false, free: true,
                     hint: "Look to steer. Jump: dash. Use button (reins): leap. Attack button: bite.", attack: (m, p) => slash(m, p), ability: (m, p) => leap(m, p) },
   "qol:elasmosaur": { name: "elasmosaur", reach: 5, every: 25, damage: 7, food: FISH_MEAT, still: false, free: true,
@@ -244,6 +248,7 @@ const jumped = new Set();
 export function onJump(e) {
   if (String(e.button) !== "Jump" || String(e.newButtonState) !== "Pressed") return;
   const m = mountOf(e.player);
+  if (MOUNTS[m?.typeId]?.wings) { if (tamed(m) && m.isOnGround === false && !m.isInWater) openWings(m, e.player); return; }
   if (!MOUNTS[m?.typeId]?.jumps || !tamed(m) || m.isOnGround !== false || jumped.has(m.id)) return;
   jumped.add(m.id);
   rise(m, DOUBLE_TICKS, 19);
@@ -324,6 +329,7 @@ export function reinsStep() {
           c.setItem(slot, it); p.selectedSlotIndex = slot;
           say(p, `§7${MOUNTS[m.typeId].hint}`);
         } else say(p, "§cNo free hotbar slot for the reins. §7Empty one and mount again to use the lunge or sting.");
+        if (m.typeId === GIGA) mend(m);
         rides.set(p.id, { mount: m.id, was, glides: !!MOUNTS[m.typeId].glides });
       } else if (!on) {
         if (had || system.currentTick % 100 < 5) takeReins(bag(p));      // 36 slots: on getting off, else now and then for reins left by an older session
@@ -337,7 +343,7 @@ export function reinsStep() {
 export function turnStep() {
   for (const p of world.getAllPlayers()) {
     const m = mountOf(p);
-    if (!MOUNTS[m?.typeId] || MOUNTS[m.typeId].free) continue;      // the look-to-steer ones turn by themselves
+    if (!MOUNTS[m?.typeId] || MOUNTS[m.typeId].free || gliding(m)) continue;      // the look-to-steer ones turn by themselves
     try {
       const want = p.getRotation().y, have = m.getRotation().y, d = ((want - have + 540) % 360) - 180;
       if (Math.abs(d) > 8) m.setRotation({ x: 0, y: have + Math.max(-30, Math.min(30, d)) });
@@ -376,7 +382,7 @@ export function initMounts() {
   world.afterEvents.playerSwingStart.subscribe((e) => { try { onSwing(e); } catch (err) { warnOnce("mount-swing", err); } });
   world.afterEvents.itemUse.subscribe((e) => { try { if (e.itemStack?.typeId === REINS) useReins(e.source); } catch (err) { warnOnce("mount-use", err); } });
   world.afterEvents.entityHurt.subscribe((e) => { try { onHurt(e); } catch (err) { warnOnce("mount-hurt", err); } });
-  system.runInterval(timed("mounts", () => { try { turnStep(); fightStep(); strikeStep(); sprayStep(); climbStep(); landStep(); } catch (e) { warnOnce("mount-ride", e); } }), 1);
+  system.runInterval(timed("mounts", () => { try { turnStep(); fightStep(); strikeStep(); sprayStep(); climbStep(); landStep(); glideStep(); } catch (e) { warnOnce("mount-ride", e); } }), 1);
   system.runInterval(timed("mounts", () => { try { reinsStep(); wildLungeStep(); wildSprayStep((m) => calm.has(m.id)); } catch (e) { warnOnce("mount-reins", e); } }), 5);
   system.runInterval(timed("mounts", () => { try { feedStep(); } catch (e) { warnOnce("mount-feed", e); } }), 10);
 }
