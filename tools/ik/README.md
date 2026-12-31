@@ -10,6 +10,14 @@ Say where a hand or a foot must be; the limb finds its way. The game cannot do t
 | `clay.py` | sculpting a head in the round and photographing it onto few faces ([clay heads](../../.synaptic/knowledge/building/clay-heads.md)) |
 | `bedrock.py` | `write`: geometry, texture, animations. `check`: reads the files back and measures how far each corner is from the drawing |
 
+## A live page from the game files
+
+`python3 tools/ik/live.py FOLDER [FOLDER ...] --title "Name" --out page.html`: any mob or boss, one folder a body (`*.geo.json`, `*.animation.json`, `*.png`). One file that opens on his phone: turn, zoom, slow, every move, body and coat on a button, a player for size (`--scale` as in the pack). It is **not a film**: it plays the files themselves. Publish it as his private page and update the same one.
+
+- `--weigh`: only the numbers: faces, bones, sheet, loops that jump, what goes under the floor, bones a move names and the model lacks. `--boss` adds the moves every boss body needs. Faces hidden by a move still count as under the floor.
+- `--still idle:0,bite:1.2 --yaw 35`: pictures of 1200 x 800, instead of a script of stills for each boss.
+- Tried on Nyarlathotep, the hydra, the Thylacoleo and the beetle (2026-12-31). It does not work out Molang (no file of ours has any in its keys), sounds, particles or the script. The game itself was never beside it.
+
 ## A mob in five steps
 
 1. `S.add(bone, parent, from, to, front)` for each bone, at rest, front of the mob to -z.

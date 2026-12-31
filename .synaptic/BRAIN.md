@@ -4,7 +4,7 @@ schema_version: 1.0
 name: "pack"
 scope: "project"
 created: "2026-12-26"
-updated: "2026-12-28"
+updated: "2026-12-31"
 links: markdown
 ---
 # Pack brain
@@ -17,6 +17,7 @@ The memory of the pack. Chats forget; these files do not. Read this, then [tasks
 - **Ideas, not promised:** [proposals/INDEX.md](proposals/INDEX.md)
 - **What we know:** [knowledge/INDEX.md](knowledge/INDEX.md), then one area, then one or two notes.
 - **Old notes, unchanged:** `references/raw/2026-12-26/`. Only when a note links there. They are history: if they disagree with a note, the note wins; if a note disagrees with the code, the code wins.
+- **A boss, a mob or a texture?** Several chats work on them at once: first [the board](knowledge/building/boss-board.md). It says how to learn from the others at the start and share what you found at the end. Always both.
 
 ## What he says, what I do
 

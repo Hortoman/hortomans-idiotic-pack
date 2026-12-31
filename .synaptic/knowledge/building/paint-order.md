@@ -8,7 +8,7 @@ tags: [building, mobs, bosses, looks]
 
 # The order of paint
 
-One page over the notes on looks, so that mobs and bosses are painted by the same hand. Each step goes **on top of** the last; skip what the creature does not need. He called Humbaba's first body "perfect" in this order. Seen by him in pictures, not yet reported from the game.
+One page over the notes on looks, so that mobs and bosses are painted by the same hand. Each step goes **on top of** the last; skip what the creature does not need. He called Humbaba's first body "perfect" in this order. Seen by him in pictures, not yet reported from the game. **Found a better brush or a mistake? It goes here or in the linked note the same day** ([board](boss-board.md)).
 
 | # | Step | How | Note and tool |
 |---|---|---|---|
