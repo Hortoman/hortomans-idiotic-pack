@@ -40,7 +40,7 @@ The world kept 20 of 20 and our scripts 5 to 6 ms a tick: **drawing gives way fi
 | Row | What it cost | So |
 |---|---|---|
 | MORE BONES | 96 more, all moving: +.117 ms a body (± .029) | about a thousandth of a millisecond a bone |
-| BONES STILL | 96 more, none moving: +.086 (± .029) | **it is the bone, not the move.** Folded: 980 in 34 animals |
+| BONES STILL | 96 more, none moving: +.086 (± .029) | **it is the bone, not the move.** Folded in 34 animals: 607, counting one body each (980 over their 51 bodies) |
 | SOLID SKIN | -.060, two thirds of the body (± .026) | plain material for the 31 animals without a hole |
 | MAP ON | no difference (-.5 of a whole frame, ± 1.7) | leave the map's pace alone |
 | MORE FACES, MORE BOXES, HOLES, FAR BODY | under the noise | stop cutting faces to save drawing; no more far bodies |
@@ -49,8 +49,8 @@ The world kept 20 of 20 and our scripts 5 to 6 ms a tick: **drawing gives way fi
 BIG SHEET and ARRIVAL could not be read: the line of text lay over them. The board now hangs higher, and `lab_test` holds the measures of that picture. *Not measured:* what the two changes give on real animals, and how they look on a phone. The test body has 510 boxes and one coat; an animal with less skin in sight gains less.
 
 **Two tools that came out of it.** Both change nothing one sees, and prove it.
-- `python3 tools/light/solid.py <animal>`: may it wear the plain material? No texel with a hole in any coat, and, drawn in every move, never the inside of a box in sight. If yes, add it to `QoL_BP/solid.py`; `solid_test` then keeps it true. Pelican and shrew have no hole but lack a few faces that show.
-- `python3 tools/light/bones.py`: bones no clip, dance, still, script or render controller names. `--cut <animal>` gives their boxes to the parent and stops if a corner moves. **Run it when an animal's moves are final:** a later move cannot use a bone that went.
+- `python3 tools/light/plain.py <animal>`: may it wear the plain material? No texel with a hole in any coat, and, drawn in every move, never the inside of a box in sight. If yes, add it to `QoL_BP/solid.py`; `solid_test` then keeps it true. Pelican and shrew have no hole but lack a few faces that show. Ten on the list lack faces that no move of today shows (ant queen, termites, beetles, rhinos): ask again after a new move or a new pose, `solid_test` only watches for holes. A camera *inside* a box sees nothing of it with this material: look from a mount and from the grip of a scorpion.
+- `python3 tools/light/bones.py`: bones no clip, dance, still, script or render controller names. `--cut <animal>` gives their boxes to the parent and stops if a corner moves. **Run it when an animal's moves are final:** a later move cannot use a bone that went. The body as it was stays in `tools/dance/whole`; the dance maker reads the limbs from there (20 of 20 dances came out the same), and a bone can be taken back from it.
 
 **One version, not three.** Different packages only answer which change saved how much. For that the hall has a row for each question.
 

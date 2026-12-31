@@ -15,7 +15,11 @@ def dummy():
               {"name": "foot" + n, "parent": "shin" + n, "pivot": [1.9 * x, 1.5, 0], "cubes": [box([b(1.9, 2.3), 0, -3.2], [2.3, 1.6, 4.5], 0)]}]
     return {"description": {"identifier": "geometry.dance_dummy", "texture_width": 24, "texture_height": 4}, "bones": B}
 def modern(g): from_fit = __import__("fit"); return from_fit.modern(g)
-def ours(name): return next(g for f in glob.glob(RP + "/models/entity/*.geo.json") for g in json.load(open(f))["minecraft:geometry"] if g["description"]["identifier"] == "geometry." + name)
+def ours(name):
+    """a body whose idle bones were folded (tools/light/bones.py) is read as it was before, while it is still the same body: a leg in one piece cannot be told to bend"""
+    g = next(g for f in glob.glob(RP + "/models/entity/*.geo.json") for g in json.load(open(f))["minecraft:geometry"] if g["description"]["identifier"] == "geometry." + name); f = os.path.join(HERE, "whole", name + ".json")
+    if not os.path.exists(f): return g
+    whole = json.load(open(f)); at = {b["name"]: b["pivot"] for b in whole["bones"]}; return whole if all(at.get(b["name"]) == b["pivot"] for b in g["bones"]) else g
 def still(mob, clip="idle", t=0):
     """how the mob stands in the game: the first picture of a clip of its own"""
     sys.path.insert(0, os.path.join(HERE, "..")); import mob_raster as M

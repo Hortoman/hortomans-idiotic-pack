@@ -3,12 +3,13 @@
     python3 tools/light/bones.py --cut scorpion ... takes them out of every body of these animals, far ones and coats too, and of tools/small/models where they come from
 A bone stays if a clip, a dance, a still of the animal, part_visibility, a script of its entity or a look-at of the game names it; if it is a root, holds a locator, or is one the game knows (head, rightItem, leftItem).
 Also if it stands turned and carries one that stays: that one's own turn would no longer add up. Every corner of every face is then compared in every move: it stops if one is off by more than OFF.
-After this, a new move cannot use a bone that went: bring it back from the history of the model. Needs numpy and pillow."""
+After this, a new move cannot use a bone that went. The body as it was stays in tools/dance/whole: the dance maker reads the limbs from there, and a bone can be taken back from it.
+Needs numpy and pillow."""
 import argparse, json, re, sys
 from pathlib import Path
 import numpy as np
-sys.path.insert(0, str(Path(__file__).resolve().parent)); from lean import fold; from solid import AXIS, load, rot, still; from unseen import pose
-ROOT = Path(__file__).resolve().parents[2]; RP, BP = ROOT / "QoL_RP", ROOT / "QoL_BP"; OFF, GAME = .001, {"head", "rightitem", "leftitem"}
+sys.path.insert(0, str(Path(__file__).resolve().parent)); from lean import fold; from plain import load, still; from unseen import pose, rot
+ROOT = Path(__file__).resolve().parents[2]; RP, BP, WHOLE = ROOT / "QoL_RP", ROOT / "QoL_BP", ROOT / "tools/dance/whole"; OFF, GAME = .001, {"head", "rightitem", "leftitem"}
 def num(x): x = round(float(x), 4) + 0.; return int(x) if x == int(x) else x
 def read():
     """for each model: its file, who wears it, the bones somebody names, the clips it can play"""
@@ -58,6 +59,10 @@ def cut(was, keep, clips):
     far = worst(was, g, clips)
     if far > OFF: raise SystemExit(f"{g['description']['identifier']}: a corner moves {far:.4f}, nothing written")
     return g, far
+def keep_whole(i, g):
+    """the first cut keeps the body as it was; a second one, after new moves, adds nothing that is not there"""
+    p = WHOLE / f"{i.removeprefix('geometry.')}.json"; WHOLE.mkdir(exist_ok=True); old = load(p) if p.exists() else None
+    if old is None or not {b["name"] for b in g["bones"]} <= {b["name"] for b in old["bones"]}: p.write_text(json.dumps(g, separators=(",", ":")) + "\n", encoding="utf-8")
 def write(p, i, g):
     was = p.read_text(encoding="utf-8"); x = json.loads(was); x["minecraft:geometry"] = [{**h, "bones": g["bones"]} if h["description"]["identifier"] == i else h for h in x["minecraft:geometry"]]
     p.write_text((json.dumps(x, indent=2) if was.startswith("{\n") else json.dumps(x, separators=(",", ":"))) + ("\n" if was.endswith("\n") else ""), encoding="utf-8")
@@ -68,7 +73,7 @@ if __name__ == "__main__":
         if not gone or o.names and not set(o.names) & set(m["who"]): continue
         n += len(gone); line = f"{i}: {len(B)} bones, {len(gone)} that nothing moves"
         if o.cut:
-            keep = stay(m); g, far = cut(m["g"], keep, m["clips"]); write(m["file"], i, g); line += f"; now {len(g['bones'])}, no corner off by more than {far:.5f}"
+            keep = stay(m); g, far = cut(m["g"], keep, m["clips"]); keep_whole(i, m["g"]); write(m["file"], i, g); line += f"; now {len(g['bones'])}, no corner off by more than {far:.5f}"
             for s in (ROOT / "tools/small/models").glob(f"*/*/{m['file'].name.removeprefix('look_')}"):
                 x = load(s)["minecraft:geometry"][0]
                 if [b["name"] for b in x["bones"]] != [b["name"] for b in B]: raise SystemExit(f"{s}: not the same bones as in the pack, do it by hand")

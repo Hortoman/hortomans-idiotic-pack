@@ -21,6 +21,7 @@ One dance, written once; any mob dances it. First use: the boogie bomb ([T45](..
    `hip=`: the bone the legs hang from; or a point `(x, y, z)` when there is none; or an abdomen, which then swings. Left out, it is guessed: the bone both legs share, `waist` in the game's humanoids.
 2. `python3 check.py name`, then look at a `film.py sheet`.
    Only one new mob: `python3 make_dances.py add NAME` (its entity file's name) writes its clip and leaves all others.
+   Bodies whose idle bones were folded are read from `whole/`, as they were before. If a new step then names a bone the model no longer has, `handoff_check.py` says so: put the whole model back, or leave that bone out.
 3. Only if it looks wrong: `tilt` (how far it stands up, degrees), `rise` (stand taller than at rest), `loose` (bones that hang), `tail`, `knee`, `sway` (0: the trunk goes wherever the hip goes; 1: the shoulders stay where they are).
 
 ## The hip (2026-12-30, his idea)

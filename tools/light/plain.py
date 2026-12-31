@@ -2,8 +2,8 @@
     holes   texels shown that are not fully painted, in every coat: must be 0
     backs   the animal is drawn in every move, its dance too, from many sides: share of the picture where the nearest thing is the inside of a box, seen through a face that was left out. Must be 0
             (a few in a million are the rounding of edges)
-    python3 tools/light/solid.py                 every animal with the material for holes, few pictures
-    python3 tools/light/solid.py rhino_male -n 8 one, more moments of each move
+    python3 tools/light/plain.py                 every animal with the material for holes, few pictures
+    python3 tools/light/plain.py rhino_male -n 8 one, more moments of each move
 Formulas in a move count as rest. Needs numpy and pillow."""
 import argparse, json, re, sys
 from concurrent.futures import ProcessPoolExecutor
