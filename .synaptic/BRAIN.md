@@ -17,7 +17,25 @@ The memory of the pack. Chats forget; these files do not. Read this, then [tasks
 - **Ideas, not promised:** [proposals/INDEX.md](proposals/INDEX.md)
 - **What we know:** [knowledge/INDEX.md](knowledge/INDEX.md), then one area, then one or two notes.
 - **Old notes, unchanged:** `references/raw/2026-12-26/`. Only when a note links there. They are history: if they disagree with a note, the note wins; if a note disagrees with the code, the code wins.
-- **A boss, a mob or a texture?** Several chats work on them at once. Work by the notes as always; [the board](knowledge/building/boss-board.md) only adds who is on what, and where a discovery goes so that the others learn from it.
+
+## What you want to do, what to open
+
+One row, one note; the note names the next one if it is needed. Not here: [knowledge](knowledge/INDEX.md), then the index of the area.
+
+| Job | Open |
+|---|---|
+| New animal | [mob recipe](knowledge/building/mob-recipe.md): seven steps, each names its note |
+| New boss, or a change to one | [boss pipeline](knowledge/building/boss-pipeline.md); who is on which, and where a discovery goes: [the board](knowledge/building/boss-board.md) |
+| Repaint, new coat | [order of paint](knowledge/building/paint-order.md). How to change one region and prove the rest is untouched is not written yet |
+| Moves | [motion](knowledge/building/mob-motion.md); a clip that jumps or does not play: "Check" in [bodies](knowledge/building/mob-bodies.md#check) |
+| Too slow, too heavy | [the budget](knowledge/building/performance.md#the-budget-of-one-animal), then [lean bodies](knowledge/building/lean-bodies.md) |
+| Menus and maps | [tools and maps](knowledge/game/tools-maps.md) |
+| A button or a value on the game screen | [HUD buttons](knowledge/building/hud-buttons.md) |
+| Something is broken | the row of its script in the [module map](knowledge/building/module-map.md), then [Bedrock traps](knowledge/building/bedrock-traps.md) |
+| Where and how often an animal is born | [the rows it needs](knowledge/building/mob-recipe.md#the-rows-a-new-animal-needs). How to prove that it appears is not written yet |
+| Which tests, and how | [testing](knowledge/building/testing.md) |
+| A new version, the server check | [release steps](knowledge/building/release-steps.md) |
+| First day here | [how he works](knowledge/owner/how-he-works.md); what the pack holds: the headings of [FEATURES](../FEATURES.md) |
 
 ## What he says, what I do
 
