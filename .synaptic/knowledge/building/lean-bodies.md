@@ -72,5 +72,6 @@ Example to copy: [`solifuge.py`](../../../tools/remodel/mobs/solifuge.py). Expor
 - **Coats by tint** in place of a sheet each: one multiplier a coat leaves the solifuge 12 to 17 steps of 255 off, because jaws and body change differently. Only for coats that differ by one hue. Whether the game multiplies at all was only read, not tried.
 - **Several animals in one sheet:** .38 MB against .39 when each is packed. Packing gives it all, sharing nothing.
 - **Left and right with the same paint** saves 35 % on a body drawn so from the start, 9 to 12 % on a finished one.
+- **Count a scene before making megafauna lighter:** in the museum five small animals made of many bristles (solifuge, whip spider, scorpion, trilobite, whip scorpion) are 41 % of all the faces.
 
 Related: [bodies](mob-bodies.md) · [performance](performance.md) · [coats and skin](coats-and-skin.md)

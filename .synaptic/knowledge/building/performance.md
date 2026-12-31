@@ -87,4 +87,6 @@ What an animal may cost before it is drawn: [bodies](mob-bodies.md).
 - *Not touched:* animals and dioramas, 26 blocks in and 40 out. A new land maker uses `rank`, `rushNeed`, and `rushRun` or `rushJob`; nothing that spawns may.
 - How much faster on a phone: not measured. On Mars the gentle pace is already heavy, so the gain there may be small on a slow device; in the zoo it should be large.
 
+**Still things, official server on a Mac, 200 of each:** a custom block costs nothing that shows; a still figure 12 to 14 µs a tick, a thinking Diprotodon 23. Dropping components (push, breath, name, fire, knockback) shows nothing. What a phone pays to draw blocks is not known: no row of the test has them.
+
 Related: [module map](module-map.md) · [testing](testing.md) · [Bedrock traps](bedrock-traps.md)

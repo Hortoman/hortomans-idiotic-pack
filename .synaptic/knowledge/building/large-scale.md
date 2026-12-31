@@ -20,7 +20,7 @@ tags: [building, mobs, performance]
 | a hunter with nobody to hunt, looking every 60 ticks or always | 7.5 to 7.8 | hardly more |
 | hunters with prey, half and half | 9.5 | a third more |
 | no weight and no collision | 4.6 | |
-| the same, smallest body, no breath nor name | 3.3 | half |
+| the same, smallest body, no breath nor name (on still figures it was the small body that helped, the components alone showed nothing) | 3.3 | half |
 
 So sleep, leaders and slow searches save nothing that shows there. A cow costs what our big ones do: about 40 millionths of a second each with 100, 28 with 400. Uneven ground, with longer paths, was not tried. **Have fewer animals, and draw the rest.**
 
