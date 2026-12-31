@@ -107,4 +107,4 @@ Seen in our own drawings, not in the game. Code: `arch` in `tools/nyarlathotep/l
 - **Small arms in a row bend along the ground, not upwards;** the same three bones with a knee on top were a crayfish.
 - **The end needs a floor of its own:** every step pushed it 20 units under before the last two bones slid out flat instead.
 - **When it is spent, look where the weak place points.** The first giant fell on its face and hid the mouth the player should hit.
-- The painter (`mesh.py`) never ends if a part reaches out of the box given to `Body`: make the box larger than the longest arm.
+- **Two drawings at once seem to hang:** each painter takes all cores and they fight. Give each one core (`NUMBA_NUM_THREADS=1`) or draw one after the other.

@@ -147,6 +147,12 @@ Not done: strings in stances `a` and `b`, reach, script, sound. Not tried in the
 
 **Where it is saved:** he said "don't push to main yet" (2026-12-31, 01:54), so everything after a7da369 lies on the branch `nyarlathotep-iterating`. Put it on main only on his word.
 
+**Three looks for the whole boss (2026-12-31, 04:00)**, on his order "iterate all designs, 3 versions with some ideas to make it more appealing". Pictures: phase [1](../../../tools/nyarlathotep/living/pictures/looks_one.png), [2](../../../tools/nyarlathotep/living/pictures/looks_two.png), [3](../../../tools/nyarlathotep/living/pictures/looks_three.png), [tower](../../../tools/nyarlathotep/living/pictures/looks_tower.png), [skull worm](../../../tools/nyarlathotep/living/pictures/looks_heir.png); all in `styles.py`, drawings only, the exported bodies are untouched. My own criticism of the old look: one blue and red mottle over everything hides the shapes and makes the phases alike.
+- **Gilded:** black and old gold, a whole sun behind him, a collar of gold, rings, fire. Many black and yellow bands made it a wasp: few and dark ones.
+- **Eclipse** (my recommendation): ink-black flesh, moon-white bone, a crescent in place of the sun that becomes horns on the skull worm; the fire is cold and blue.
+- **Flayed:** pale drowned skin, crimson membranes: his ribs grown outwards as a fan, a hood on the skull worm, a flower round the tower.
+- The new parts add 100 to 1400 faces, to be won back by `slim.py`. Waits for his pick.
+
 **Order of work now:** his look at phases 3 and 4 · faces of 1, 2 and 3 down towards 2500 · strings, reach, script (boss pipeline).
 
 **Files:** `tools/nyarlathotep/living/`: `king.py` both bodies (`King(phase=1|2)`), `skull.py` face, `stance.py` pose, hanging and waking arms, `moves.py`, `leech.py` the worm, `slim.py 1|2` (after every change of shape or move), `game.py 1|2` and `leech.py game` (write `models/game/`, read it back: 1.2 of a unit off at worst), `film.py out.mp4 1|2 [moves]`; `chaos.py` and `orphan.py` have their own bench (`slim`, `game`, or names of moves for sheets), `leech.py game [fat]`, `film4.py out.mp4`. The first drawings (`../skull.py`, `../phase1.py`) stay as history.
