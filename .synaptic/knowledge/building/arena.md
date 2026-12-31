@@ -45,3 +45,5 @@ Among themselves (12 each): Humbaba 12 : 0 hydra, Humbaba 0 : 12 Nyarlathotep, h
 - Nyarlathotep walked off for good when his enemy was out of reach for five seconds (every change of body): `lost` now waits when `f.foes` is set.
 - Arrows did nothing to him, his health being counted by the script: `on.shot`.
 - Two hydras never tore each other's stakes (rule: within 10 blocks, they are too long): 16 for bosses.
+
+Related: [pipeline](boss-pipeline.md), where the numbers of a boss are first set · [combat system](boss-fights.md), the switches behind them

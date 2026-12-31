@@ -2,7 +2,7 @@
 description: "Gilgamesh's chainsword: rules of the throw, looks, and what the rope swing would need"
 type: knowledge
 status: active
-updated: "2026-12-27"
+updated: "2026-12-31"
 tags: [game, weapons]
 ---
 

@@ -2,7 +2,7 @@
 description: "How the owner works: phone, small steps, few questions, real proposals"
 type: knowledge
 status: active
-updated: "2026-12-27"
+updated: "2026-12-31"
 tags: [owner]
 ---
 
@@ -30,3 +30,5 @@ tags: [owner]
 - He may use several chats at once. Read the files again instead of trusting what a chat remembers.
 - When he asks for pictures or audio he will attach them when the step needs them; ask then, not before.
 - Some things he asked to be reminded of: they are tasks with "remind him" in the title.
+
+Before proposing: [what he rejected](rejected.md). Before writing for the public: [voice](voice.md).

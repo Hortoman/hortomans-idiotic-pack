@@ -2,7 +2,7 @@
 description: "Times the brain let us down, what should have happened and what was changed"
 type: lesson
 status: active
-updated: "2026-12-28"
+updated: "2026-12-31"
 tags: [building, brain]
 ---
 

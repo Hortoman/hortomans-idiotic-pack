@@ -2,7 +2,7 @@
 description: "How a boss is made here from first idea to release: stations, tools, gates and traps, and what it shares with the mob recipe. Built with Humbaba"
 type: playbook
 status: active
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building, bosses, code, animation, testing]
 ---
 

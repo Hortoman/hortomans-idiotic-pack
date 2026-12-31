@@ -2,7 +2,7 @@
 description: "The order in which a creature is painted, mob or boss: ten steps, the tool for each, what he liked, and how a coat changes in play"
 type: playbook
 status: draft
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building, mobs, bosses, looks]
 ---
 

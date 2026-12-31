@@ -2,7 +2,7 @@
 description: "Hortoark, working name: the animals that lived as a theme of their own inside the pack: its border, lands, order of work, memory, and how it could leave one day"
 type: design
 status: draft
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [game, mobs, biomes]
 ---
 

@@ -2,7 +2,7 @@
 description: "Sizes of the animals, growth stages, breeding food and how common they are"
 type: knowledge
 status: active
-updated: "2026-12-27"
+updated: "2026-12-31"
 tags: [game, mobs]
 ---
 
@@ -26,3 +26,5 @@ tags: [game, mobs]
 - **His rules (2026-12-27):** 20 minutes a stage, food speeds it up; tame at any age, ride only adults; non-animals (ants, lurkers, aliens, idiots, astronauts, chupacabra) neither grow nor breed.
 - **My choices:** young medium are half size with 40 % health and damage; young large a quarter (20 %, 25 %), teenage 55 %. In the wild 10 % of medium and 20 % of large ones are not grown. Small spawn weight at least 10, large at most 3. Young hunters do not hunt. Mantis breeds female with male. Komodo, spitter and kangaroo count as medium. Small ones breed and the new one is full size.
 - **Watch out:** run `make_growth.py` after any generator that rewrites an entity or a spawn rule (`tests/growth_test.mjs` catches it). A medium or large animal that was already in a world before 2.37.0 does not breed.
+
+What an animal is besides its size, in the note of its kind: [arthropods](arthropods.md) · [birds](birds.md) · [lizards](lizards.md) · [kangaroo](kangaroo.md) · [new beasts](new-beasts.md) · [claw mobs](claw-mobs.md). Things that never grow: [lurkers and idiots](lurkers-idiots.md).

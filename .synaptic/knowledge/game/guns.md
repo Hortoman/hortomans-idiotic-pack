@@ -40,7 +40,7 @@ Numbers and recipes: `FEATURES.md`, "Guns". Here, the decisions.
 
 **Kept as they are** (his answer, 2026-12-27): shotgun recipe and alien damage at half a heart. **My choice, not confirmed:** aliens drop the iron gun 1 time in 4.
 **Tested in game:** guns and shotguns work, he says (2026-12-27). Before 2.19.0 they "work strange".
-**Ideas:** P3 and P4 in [ideas](../../proposals/INDEX.md).
+**Ideas:** P3 and P4 in [ideas](../../proposals/INDEX.md), and [thirty more](gun-ideas.md).
 
 **Nailgun, hose, poop (2.99.0):** [design](../../playgrounds/T52-guns/odd-guns.md).
 

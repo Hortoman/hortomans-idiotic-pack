@@ -21,8 +21,8 @@ What bones, footprints and skin prints say about the real animal. `game/` says w
 | Whollydooleya, from **one tooth**: the body is borrowed | [sheet](whollydooleya.md) | [numbers](whollydooleya-model.md) |
 | Giant pangolin, *Manis palaeojavanica*, from 28 bones: scales borrowed from living ones | [sheet](giant-pangolin.md) | [numbers](giant-pangolin-model.md) |
 | Giant echidna, *Murrayglossus hacketti*, a few bones and **no skull**: head, hands, feet and spines borrowed from living ones | [sheet](giant-echidna.md) | [numbers](giant-echidna-model.md) |
-| **Baryonyx**, a mob of the pack: its [new look](../../../tools/baryonyx/README.md) stands beside it and works, he says (2026-12-30); which body stays is open | [sheet](baryonyx.md) | the source of the model |
-| **Therizinosaurus**, a mob of the pack: a [new look](../../../tools/therizinosaurus/README.md) stands beside it; which body stays is open | [sheet](therizinosaurus.md) | the source of the model |
+| **Baryonyx**, a mob of the pack: its [new bodies](../../../tools/baryonyx/README.md) took its place in the wild and work, he says (2026-12-30); the first is only in Spawn Mobs, which one stays is open | [sheet](baryonyx.md) | the source of the model |
+| **Therizinosaurus**, a mob of the pack: a [new body](../../../tools/therizinosaurus/README.md) took its place in the wild; the first is only in Spawn Mobs, which one stays is open | [sheet](therizinosaurus.md) | the source of the model |
 
 Where to look, who to trust, which artists: [sources](sources.md).
 

@@ -2,7 +2,7 @@
 description: "Reusable piece: something thrown or spat that is seen, and hovering flight"
 type: pattern
 status: active
-updated: "2026-12-26"
+updated: "2026-12-31"
 tags: [building, mobs]
 ---
 
@@ -21,3 +21,5 @@ tags: [building, mobs]
 - **Flying and landing:** the birds, `make_birds.py`. A bird told to wait must be brought down by script.
 
 **State:** the spit has not been played yet.
+
+Where a shot fits in a fight, and how long the player needs to read it: [combat system](boss-fights.md).

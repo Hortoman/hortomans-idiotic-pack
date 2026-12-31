@@ -2,7 +2,7 @@
 description: "Audio-first, <0.1%-frame video ingestion playbook for Bedrock playtest recordings and in-video QR diagnostics"
 type: playbook
 status: active
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building, diagnostics, feedback, android]
 ---
 
@@ -63,3 +63,5 @@ Design future diagnostic views specifically for narrated clips:
 - **QR + Warning Card pairing:** keep QR payloads <=220 B for instant offline decode while Screenshot Card page 2 displays full truncated-free error messages for the 1.5 s flash.
 - **Tap/event breadcrumb:** optionally print the last 1–2 scripted input events (e.g. `slot9`, `gest:down`, `fill:cancel`) so recordings immediately prove whether an input reached script or died in JSON UI.
 - **Event bookmarking:** store the first-seen timestamp and exact error message per warning tag so long sessions never overwrite the root cause.
+
+What a recording proves and what it does not: [testing](testing.md). Results go to the [game tests](../../playgrounds/T3-game-tests/tasks.md).

@@ -2,7 +2,7 @@
 description: "Random events, daily events, idiot meter, paintings and necklace: rules and results"
 type: knowledge
 status: active
-updated: "2026-12-27"
+updated: "2026-12-31"
 tags: [game, events]
 ---
 
@@ -15,7 +15,7 @@ tags: [game, events]
 - **Baal:** his picture beats like a heart, damage until you kill a neutral mob. "He demands a sacrifice...". Believers are saved at the last moment; atheists and Satanists are not.
 - **War of the Worlds:** see [aliens](aliens.md). **My ANTagonist:** to become a plain ant raid (2026-12-27), see [ants](ants.md).
 
-Texts are mysterious, never explanatory (his request, 2.4.0).
+Events that only have a name: [ideas that wait](event-ideas.md). Texts are mysterious, never explanatory (his request, 2.4.0).
 
 **Daily events** depend only on the day of the world: Monday undead do not burn, Tuesday nether mobs, Thursday double monsters. The rest belong to [religion](religion.md). **Schizophrenia:** monsters you stop looking at may vanish and the screen flashes; no longer off by default. Only monsters: the pack's animals are immune (his rule, 2026-12-28). **Creeper leap:** a creeper that sees you above it jumps like a rocket.
 

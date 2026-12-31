@@ -2,13 +2,13 @@
 description: "How to turn a finished mob or family design into a page people enjoy, light enough to live in the brain"
 type: playbook
 status: draft
-updated: "2026-12-28"
+updated: "2026-12-31"
 tags: [building, mobs, docs]
 ---
 
 # Family page
 
-For a design that is already decided. Still choosing: [mob recipe](mob-recipe.md). Example to copy: [megafauna](megafauna-family.md).
+For a design that is already decided. Still choosing: [mob recipe](mob-recipe.md). One animal alone: [creature page](creature-page.md). Example to copy: [megafauna](megafauna-family.md).
 
 ## Two versions, one truth
 

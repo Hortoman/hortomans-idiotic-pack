@@ -2,7 +2,7 @@
 description: "Dirt, blood and gore that do not look clean: how Half-Life got it, the recipe, the traps"
 type: playbook
 status: draft
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building, mobs, looks]
 ---
 
@@ -38,3 +38,5 @@ Read when a mob looks too tidy or too cute. Used first on Humbaba: `filth`, `fra
 - **Fine wrinkles round the tube** tell a gut from a bone, above all when the shape has few faces.
 - Less blood on the guts than on the meat, or the yellow is lost.
 - **Dung:** dark reddish brown, in clumps and runs. Mustard with bright specks reads as moss or gold. It needs clean gut and skin beside it: three colours (yellow, brown, red) must each keep their own place.
+
+Related: [order of paint](paint-order.md), step by step · [flesh and slime](flesh-and-slime.md): what is wet or lets light through

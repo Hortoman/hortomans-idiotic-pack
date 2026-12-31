@@ -2,13 +2,13 @@
 description: "Moves with weight: feet first, trunk driven by the stride, a head with its own beat, strikes, and the faults of legs"
 type: playbook
 status: draft
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building, mobs, animation]
 ---
 
 # Motion
 
-Built in this order: **feet, trunk, head, gesture, loose parts.** Learned on two dinosaurs and four-legged animals. **Drawn and read back from files, not seen in the game.** Films and hit boxes: [mob looks](mob-looks.md), "Moves".
+Built in this order: **feet, trunk, head, gesture, loose parts.** Learned on two dinosaurs and four-legged animals. **Drawn and read back from files, not seen in the game.** Films and hit boxes: [mob looks](mob-looks.md), "Moves". To watch any clip turn on a phone, out of the files of the game: `tools/ik/live.py` ([how](../../../tools/ik/README.md)).
 
 ## The body
 

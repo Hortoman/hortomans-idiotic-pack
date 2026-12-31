@@ -2,7 +2,7 @@
 description: "When I send helpers (subagents): who writes what they learn, and where, so that nothing is lost"
 type: playbook
 status: active
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building, brain]
 ---
 
@@ -27,3 +27,5 @@ tags: [building, brain]
 **When it comes back:** check that the file is there and linked, put its Lessons where they belong the same day, and only then call the work done.
 
 Where it comes from: the megafauna side works this way, 23 helper reports so far. The weak point seen there: Lessons that waited for the next free moment. That is why they go in the same day.
+
+Something went wrong all the same: a dated line in [brain troubles](brain-troubles.md).

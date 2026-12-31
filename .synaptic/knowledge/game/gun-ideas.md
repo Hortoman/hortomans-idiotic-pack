@@ -8,7 +8,7 @@ tags: [game, guns, ideas]
 
 # Gun ideas
 
-He asked for many, "so that at least one is interesting statistically" (2026-12-31). Mine, undecided. All can be made with what the pack has or knows how to do, unless it says so. What he picks becomes a row in tasks; what he laughs at stays.
+He asked for many, "so that at least one is interesting statistically" (2026-12-31). Mine, undecided. All can be made with what the pack has or knows how to do, unless it says so. How ours work today: [guns](guns.md). What he picks becomes a row in tasks; what he laughs at stays.
 
 **Big and loud**
 1. **Chaingun:** spins up, then never stops; you walk slowly and cannot turn it off at once.

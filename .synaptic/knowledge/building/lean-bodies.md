@@ -2,7 +2,7 @@
 description: "More detail for fewer faces: the recipe for a new body of single plates, the tool that lightens a finished one, what each step saves and what did not work"
 type: playbook
 status: draft
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building, mobs, performance, looks]
 ---
 
