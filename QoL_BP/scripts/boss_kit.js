@@ -16,6 +16,7 @@
 // A fight f: stage "fight" is the only one in which he thinks; everything else belongs to the boss's own file. mode: think, act, glide. NOT TESTED IN GAME.
 import { world, system, ItemStack } from "@minecraft/server";
 import { warnOnce } from "./util.js";
+import { gripped } from "./thirdview.js";
 import { weights, draw, note, near as nearest, mix, turn, angle } from "./boss_brain.js";
 import { BODIES_OF_LIMBS } from "./lasers.js";
 
@@ -327,6 +328,7 @@ export function bossKit(S) {
   function holdOn(f, a) {
     const v = f.held, h = a.held; if (!h) return;
     if (!alive(v.p) || health(v.p) <= 0 || v.p.dimension.id !== f.dim.id) { f.held = undefined; return; }
+    gripped(v.p);                                                                    // he sees himself from behind while it lasts
     const q = at(f, ...h[Math.min(f.t, h.length - 1)]), l = v.p.location; v.from ??= { ...l, t: f.t }; const w = Math.min(1, (f.t - v.from.t + 1) / 6), to = { x: v.from.x + (q.x - v.from.x) * w, y: v.from.y + (q.y - v.from.y) * w, z: v.from.z + (q.z - v.from.z) * w };
     try { if (solid(f.dim, { x: to.x, y: to.y + 0.4, z: to.z })) to.y = Math.max(to.y, f.loc.y); v.p.teleport(to, { keepVelocity: false }); v.p.clearVelocity?.(); } catch (e) { warnOnce("boss-hold", e); }
   }

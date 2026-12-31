@@ -8,6 +8,7 @@ import { getCfg } from "./config.js";
 import { stillFor, heldLately } from "./rush.js";
 import { flying } from "./chainsword.js";
 import { warnOnce } from "./util.js";
+import { fromBehind } from "./thirdview.js";
 
 export const IDLE_AFTER = 160, IDLE_REST = 600, FRAME_TICKS = 2;
 /** First frame and how many, in the order of hud_gen.py; `gap` = ticks without a picture before it. The mock test compares them with tools/overlay/frames.json. */
@@ -22,7 +23,7 @@ function hand(player, away) {
 const idle = new Map();     // player -> { show, t0 } while it plays, { until } while it rests
 /** The number of the picture of the hands to show now, -1 for none. `free` = nothing else covers his screen. */
 export function idleStep(player, tick, free = true, rnd = Math.random) {
-  const id = player.id, s = idle.get(id), ready = free && getCfg(player).idleHands !== false && stillFor(id) >= IDLE_AFTER;
+  const id = player.id, s = idle.get(id), ready = free && !fromBehind(id) && getCfg(player).idleHands !== false && stillFor(id) >= IDLE_AFTER;
   if (!ready) { if (s?.show) { idle.set(id, { until: tick + IDLE_REST }); hand(player, false); } return -1; }
   if (!s?.show) {
     if (s && tick < s.until) return -1;

@@ -324,6 +324,7 @@ const F = {
   faith: { k: "faith", t: "toggle", l: "§f§lReligion system§r §7(BETA)" },
   schizo: { k: "schizo", t: "toggle", l: "§f§lSchizophrenia§r §7(vanishing mobs + flash)" },
   idleHands: { k: "idleHands", t: "toggle", l: "§f§lDrink & smoke when idle§r §7(8 s without moving)" },
+  thirdView: { k: "thirdView", t: "toggle", l: "§f§lSee yourself from behind§r §7(on a mount, or grabbed)" },
   fallFace: { k: "fallFace", t: "toggle", l: "§f§lFace after a survived fall" },
   creeperLeap: { k: "creeperLeap", t: "toggle", l: "§f§lJumping creepers" },
 };
@@ -907,7 +908,7 @@ const CONTROLS_FORM = form("Controls & HUD", "Screen buttons, menu item, meter &
   hdr("Buttons & Item"), F.hudButton, F.mapButton, F.menuItem,
   lbl("§7The buttons need slot 9 empty or holding the Pack Menu. /qol:menu always works."),
   div(), hdr("On the Screen"), F.jadeHud, F.idiotMeter, F.eventTimer,
-  div(), hdr("Gestures & Mounts"), F.gestures, F.petWheel,
+  div(), hdr("Gestures & Mounts"), F.gestures, F.petWheel, F.thirdView,
   div(), hdr("Mars & Zoo"), F.rush,
 ], { then: (player) => {
   settleMenuItem(player, true);

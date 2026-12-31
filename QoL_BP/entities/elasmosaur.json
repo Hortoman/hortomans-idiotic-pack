@@ -159,7 +159,9 @@
                 0,
                 1.75,
                 0.2
-              ]
+              ],
+              "third_person_camera_radius": 8.0,
+              "camera_relax_distance_smoothing": 6.0
             }
           ]
         },
