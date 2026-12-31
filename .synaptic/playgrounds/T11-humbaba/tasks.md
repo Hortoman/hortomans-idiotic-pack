@@ -49,7 +49,7 @@ The green giant was dropped. Use his model sheet (`.synaptic/references/images/r
 
 ## Log
 
-Pictures of the first drawings (`inside.png`, `phase2_beside.png`, `phase4_ideas.png`) were replaced and are only in the history.
+Three pictures named below without a folder of today (the first inside view, phase 2 beside phase 1, the ideas for phase 4) were taken out and are only in the history.
 
 - L1 [2026-12-24] What the sources say: guardian of the Cedar Forest appointed by Enlil; clay masks draw his face as coiled entrails; seven radiances protect him and are taken before he dies; "his voice is flood, his speech fire, his breath death".
 - L2 [2026-12-24] Not chosen, reusable: B the cedar giant (hunched, cedar boughs); C the mask (seven radiances as seven pieces of armour to break).

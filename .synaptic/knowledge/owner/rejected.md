@@ -2,7 +2,7 @@
 description: "What the owner rejected or closed, with reason and date. Do not offer it again"
 type: decision
 status: active
-updated: "2026-12-31"
+updated: "2026-12-28"
 tags: [owner]
 ---
 

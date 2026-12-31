@@ -19,7 +19,7 @@ tags: [game]
 - [lizards](lizards.md): Komodo dragon and Spitter
 - [kangaroo](kangaroo.md): the pouch room and its limits
 - [lurkers and idiots](lurkers-idiots.md): tree lurker, rock troll, devil's horse, idiots
-- [new beasts](new-beasts.md): mosasaur, elasmosaur, Hatzegopteryx, two small gliders, shrew, sea scorpions: in the pack since 2.30.0 to 2.32.0, what he picked, what is not built
+- [new beasts](new-beasts.md): mosasaur, elasmosaur, Hatzegopteryx, two small gliders, shrew, sea scorpions: in the pack (2.30.0 and 2.32.0), what he picked, what is not built
 - [claw mobs](claw-mobs.md): chupacabra, claw giants, claw hunters; which of their new looks he refused
 - The megafauna: [what is in the pack and what is only a design](../building/megafauna-family.md)
 - [aliens](aliens.md): the three aliens, their towns, taming, War of the Worlds
