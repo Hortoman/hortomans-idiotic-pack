@@ -2,7 +2,7 @@
 description: "Everything a new version of the pack needs, in order"
 type: playbook
 status: active
-updated: "2026-12-29"
+updated: "2026-12-31"
 tags: [building, release]
 ---
 
@@ -21,9 +21,14 @@ tags: [building, release]
 4. **`FEATURES.md`** (his order, 2026-12-31: a boss stands under the place it lives in, `####`, its moves gathered in one table by kind, no row for each variant; a place shows its banner, linked straight from `QoL_RP/textures/ui`) with real numbers and **a picture of its own** (a line in `tools/feature_pictures.py`, then `python3 tools/feature_pictures.py <name>`; places have their `tools/*_view.py`; the check fails without one, and for a picture nobody shows). A changed look: draw its picture again. **Inside the section of its type**: 1 mobs (mounts, pets, wild, monsters), 2 items and crafting, 3 dimensions and places, 4 events, 5 religion, 6 menu, HUD and quality of life. Change the thing's own entry; no new top-level sections and no "what's new" on top (the check fails on one). Version in `README.md` and in the first line under the title.
 5. **The brain:** new or changed script in the [module map](module-map.md); decisions in the area's note; new checks in the area's row of [game tests](../../playgrounds/T3-game-tests/tasks.md); the task row.
 6. **Check:** `python3 QoL_BP/handoff_check.py` must say ALL GOOD.
-7. **Commit and push to main.** GitHub sees the new version number, makes the Babel structures, runs the mock tests, builds the `.mcaddon` and publishes it as a Release with the changelog line as its text (`.github/workflows/release.yml`, `tools/release.py`). The download leaves out what the game never opens (`WORKSHOP` in `tools/release.py`: generators, designs, tests, notes). Do not build it, and do not copy it to `download/` any more: 35 copies there had put 320 MB in the history.
-8. **Some two minutes later, look** at `https://github.com/Hortoman/hortomans-idiotic-pack/releases/latest`: the new version must be there. It is not: something failed, and the page of the Action says what. Until it is mended, build with `python3 tools/release.py` and put the file in `download/`.
-9. **Then tell him** what changed and why, what was not tested, and give the direct download link of the README: he should not have to look around GitHub.
+7. **The official server,** whenever an entity, item, block, recipe, spawn rule or structure changed. The game drops a faulty file without a word and no mock sees it: six creatures never loaded until 2.74.
+   - Start it and load the pack as in "The official server runs here", [Bedrock traps](bedrock-traps.md). A player made of script, if the change needs one: [testing](testing.md).
+   - Summon every file of `QoL_BP/entities` marked `is_summonable` and count: as many alive as asked.
+   - Read its log to the last line. One line is news.
+   - It cannot run here today: write "not loaded on the official server" in the changelog line and tell him. It never replaces his test: it draws nothing.
+8. **Commit and push to main.** GitHub sees the new version number, makes the Babel structures, runs the mock tests, builds the `.mcaddon` and publishes it as a Release with the changelog line as its text (`.github/workflows/release.yml`, `tools/release.py`). The download leaves out what the game never opens (`WORKSHOP` in `tools/release.py`: generators, designs, tests, notes). Do not build it, and do not copy it to `download/` any more: 35 copies there had put 320 MB in the history.
+9. **Some two minutes later, look** at `https://github.com/Hortoman/hortomans-idiotic-pack/releases/latest`: the new version must be there. It is not: something failed, and the page of the Action says what. Until it is mended, build with `python3 tools/release.py` and put the file in `download/`.
+10. **Then tell him** what changed and why, what was not tested, and give the direct download link of the README: he should not have to look around GitHub.
 
 Every script of mine starts with `set -e` and a checked `cd`: the work folder can be wiped halfway, and once that published a broken version (2.21.0).
 The repository description on GitHub cannot be set from here.

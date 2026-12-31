@@ -2,7 +2,7 @@
 description: "What fails silently in Bedrock and in script API 2.x, learned by breaking it"
 type: lesson
 status: active
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building, bedrock]
 ---
 
@@ -61,7 +61,7 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 - Generated structures do not dig: air leaves the ground. New structures need new chunks. `/locate structure` finds ours on 1.26.71.
 - **Of a jigsaw structure of nine 64 x 384 x 64 pieces only the first is generated** (server 1.26.71). `structureManager.place` places all nine.
 - **The official server runs here:** `https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-<version>.zip` (the host must be allowed), `online-mode=false` and `allow-list=false`, the pack in `development_behavior_packs`, and a script that plays the player. Try what the mocks cannot show there before telling him it is mended.
-- **`attack_interval` of `nearest_attackable_target` is in seconds and its shape follows the format of the file:** `{"min": 2, "max": 2}` from 1.26, `{"range_min": 2, "range_max": 2}` before. With a bare number a 1.26 file is dropped whole, and the mocks do not see it. Six creatures never loaded for that reason until 2.74 (anomalocaris, mosasaur, elasmosaur, jaekelopterus, mixopterus, shrew); mended and summoned on the official server 1.26.71. `creatures_test` watches it. **Before a release, load the pack on that server and summon every creature:** the count must equal the number of files marked `is_summonable`.
+- **`attack_interval` of `nearest_attackable_target` is in seconds and its shape follows the format of the file:** `{"min": 2, "max": 2}` from 1.26, `{"range_min": 2, "range_max": 2}` before. With a bare number a 1.26 file is dropped whole, and the mocks do not see it. Six creatures never loaded for that reason until 2.74 (anomalocaris, mosasaur, elasmosaur, jaekelopterus, mixopterus, shrew); mended and summoned on the official server 1.26.71. `creatures_test` watches it. Loading the pack there and summoning every creature is step 7 of the [release](release-steps.md).
 - **Breeding changed shape in format 1.26:** `breeds_with` is `{"qol:mate": {}}` and what is born goes in the component `minecraft:offspring`, `offspring_pairs: {"qol:mate": "qol:baby"}`, as in the game's own cow and horse. The old `mate_type`/`baby_type` is refused there and still right in older files. Nine animals had it wrong. `make_growth.py` writes both.
 - **A recipe's `unlock` is an object, `{"context": "AlwaysUnlocked"}`, not a list with one.** As a list the server prints two errors per recipe; without it, one. 54 of 78 recipes. The particle of a hit is `crit`, not `critical`.
 - **Read the server's log to the last line.** 124 errors were taken for normal noise for days, and six animals that never loaded were among them. On 2026-12-30 it was brought to none of ours: from now on, one line is news.
