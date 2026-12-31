@@ -46,9 +46,9 @@ From DOOM (2016) I take that going forward pays and nothing makes you stop; from
 |---|---|---|---|---|
 | Handgun | **Lance** | one thick ray, three times a round, through four bodies | 5 s | 1 |
 | Shotgun | **Both Barrels** | both blasts at the same moment: no more damage than a burst, but it throws them and you. At your feet it is a jump | 4 s | 2, as a burst |
-| Rifle | **Vent** | throws the heat out: up to 12 to all in front within 7 blocks, and it shoots again at once, even when too hot | 3 s, and a third of the heat | 0 |
+| Rifle | **Vent** | throws the heat out, at any heat: 1 to 12 damage to all in front, 3.5 to 7 blocks, more push the hotter; it shoots again at once, even when too hot | 3 s, and some heat | 0 |
 | Postal shotgun | **Both Barrels + Fetch** | the shotgun's, and in the same moment the cat goes with them: claws four times for 3, and slows it | 5 s | 2, as a burst |
-| Postal rifle | **Vent + Zoomies** | the rifle's, and after it 5 s without heat, and you run | Vent 3 s, Zoomies 15 s | 0 |
+| Postal rifle | **Vent + Zoomies** | the rifle's, and with every vent, and only with a vent, no heat and you run: 1 s after a small one, 5 s after a full one | 3 s, as the Vent | 0 |
 
 **Kept from him, not touched:** the 15 guns, recipes, nuggets, damage for each round, one pellet for all shotguns, bursts of two and their rhythm, two blasts up close worth a rifle for as long, copper strongest, colours, one straight beam that hits at once, no jam, heads 1.5, pets let through, help for thumbs, cats used up for good. The hydra's 40 % stays.
 
@@ -72,9 +72,11 @@ From DOOM (2016) I take that going forward pays and nothing makes you stop; from
 
 - **Melee.** The attack button strikes with the weapon in the off hand as a bayonet: its damage, Sharpness, Smite, Bane, Fire Aspect, Knockback, and it wears. Nothing there: the butt, 3. Running or hanging from the chain: half as much again. A kill with it pays like any close kill. The attack button is therefore no ability button any more. Auto tool no longer swaps a gun for a sword at a hit.
 - **How a sword gets into the off hand:** Bedrock forbids it by hand, except with its experiment "Off-hand Parity" (26.70). The script puts it there: Quick Wheel > **Bayonet**, while a gun is held (it stands where the Creaturepedia is). It takes the best blade of the bag, never the chainsword by itself; a totem or shield is left alone.
-- **The blade is seen** on the gun, in its material. The cat holds it in its mouth. [Picture](bayonets.webp)
+- **The blade is seen** on the gun, in its material. The cat holds it across its mouth, blade out to one side (his picture of it: sideways between the teeth), a little down so the crosshair stays free; its blow is a slash. [Picture](bayonets.webp), [the cats](cat-bayonets.webp)
 - **Ability button** in Alfaro's style: his plate, black signs with gold. [Picture](buttons.webp) Gold when ready, dark when not. Right edge, a little under the middle. It uses slot 8 while a gun is in the hand; the map button then opens the wheel, which has the map. One tap leaves the trigger: hold again to go on shooting.
 - **Chain and guns.** The swing never depended on the hand; now a test holds that. New: when it begins, the strongest gun of the hotbar comes into the hand if there are nuggets (measured at ten blocks: copper rifle first); a gun he already holds stays. Crouching lets go, and that crouch sets off no ability.
+
+- **The kick** (12:09): being pulled by the chainsword to an enemy ends an arm's length before it with a kick: 4 damage, it flies back, is slow and weak for 1.5 s, and you hop away. What does not move (bosses) throws you back farther instead. Numbers: `KICK` in `chainsword.js`; the leg: `kick.animation.json`, seen by others and in third person.
 
 ## 4. How it is made
 

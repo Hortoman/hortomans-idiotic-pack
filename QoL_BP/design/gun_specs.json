@@ -115,11 +115,11 @@
     "name": "Vent",
     "cost": 0,
     "cool": 60,
-    "need": 0.33,
     "damage": 12,
     "reach": 7,
     "cone": 35,
-    "throw": 1.2
+    "throw": 1.2,
+    "heat": true
    }
   },
   "postal": {
@@ -162,13 +162,13 @@
     "name": "Vent + Zoomies",
     "cost": 0,
     "cool": 60,
-    "need": 0.33,
     "damage": 12,
     "reach": 7,
     "cone": 35,
     "throw": 1.2,
     "lasts": 100,
-    "pause": 300
+    "heat": true,
+    "least": 20
    }
   }
  },

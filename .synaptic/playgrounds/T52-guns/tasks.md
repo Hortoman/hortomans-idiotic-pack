@@ -12,6 +12,7 @@
 - [x] T52.6 Rays, burns, marks, 13 sounds · `make_gun_fx.py`
 - [x] T52.7 Five abilities, quick change, pay for going close · `lasergun.js`
 - [x] T52.13 Second round: cats on top, three traits, bayonet, ability button, guns on the chain · `gun_melee.js`, `lasergun.js`, `hud_buttons.js`, tests
+- [x] T52.14 Third round: blade across the cat's mouth, vent at any heat, Zoomies with every vent, the kick after the pull · `chainsword_test`, `gun_rules_test`
 - [ ] T52.8 `(him)` His yes to a test version
 - [ ] T52.9 Load the pack on the official server; then a version; then he shoots. If the bars on the rifle move, take the old heat bar away (`BACKUP`)
 - [ ] T52.10 After his test: strength of kick, shake and sounds, by his words
@@ -24,7 +25,7 @@
 - [x] 3 Metals: each its trait. Gold his, iron and copper mine, he may change them
 - [x] 4 The look: "I like these colors"
 - [ ] 2 This mix, or more of one side? A* this mix · B a sixth, huge gun · C a big ability that fills up with damage. Not answered
-- [ ] 5 May the work go to the repository? Asked twice
+- [ ] 5 May the work go to the repository? Asked three times
 
 ## Log
 

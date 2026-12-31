@@ -40,6 +40,13 @@ def bayonet(s, y, z, k=1):
         s.part("blade_" + n, (0, y, z)); m = "gold" if n == "golden" else n
         s.box((-.2 * k, y - .75 * k, z - 8 * k), (.4 * k, 1.5 * k, 8.8 * k), m, kind="carved" if n == "khopesh" else "plain"); s.box((-.17 * k, y - .53 * k, z - 8.53 * k), (.34 * k, 1.06 * k, 1.06 * k), m, (45, 0, 0), (0, y, z - 8 * k)); s.box((-.55 * k, y - 1 * k, z + .6 * k), (1.1 * k, 2 * k, .7 * k), "steel")
     return s.part("body")
+def in_teeth(s, z, y=.95):
+    """the cat's way: the handle between its teeth, the blade out to one side, a little down so that it stays clear of the crosshair"""
+    for n in BLADES:
+        s.part("blade_" + n, (0, y, z)); m = "gold" if n == "golden" else n; t, p = (0, 0, -17), (0, y, z)
+        s.box((-1.7, y - .3, z - .3), (4.1, .6, .6), "leather", t, p, kind="wrap"); s.box((2.3, y - .45, z - .45), (.5, .9, .9), "metal", t, p); s.box((-2.2, y - 1, z - .5), (.6, 2, 1), "steel", t, p)
+        s.box((-8, y - .7, z - .2), (5.9, 1.4, .4), m, t, p, kind="carved" if n == "khopesh" else "plain"); s.box((-9, y - .7, z - .17), (1.1, .75, .34), m, t, p); s.box((-8.5, y - .1, z - .17), (.6, .5, .34), m, t, p)
+    return s.part("body")
 def handgun():
     s = Gun(5); b = s.box; b((-1.3, -1.15, -2.2), (2.6, 2.3, 4.3), "steel", kind="rivets"); b((-1.45, -1.3, -2.5), (2.9, 2.6, .6), "metal"); b((-1.4, -1.25, 1.7), (2.8, 2.5, .45), "metal")
     s.tube(0, -.1, -6.4, 1.05, 4.2, "steel"); [s.tube(0, -.1, z, 1.3, .5, "metal") for z in (-5.7, -4.2)]; s.tube(0, -.1, -7.2, 1.35, .9, "metal", "bore"); b((-.55, -.65, -7.35), (1.1, 1.1, .3), "shot", kind="glow")
@@ -55,7 +62,7 @@ def shotgun(cat=False):
         for z in (-.6, .6): b((x, -.7, z), (.75, 1.6, 1), "cell"); b((x - .04, -.95, z - .07), (.83, .5, 1.14), "metal")
     grip(s, 2, .1); b((-.95, -1.9, 2), (1.9, 2.6, 3.2), "polymer", (8, 0, 0), (0, 0, 2), kind="hatch"); b((-1.1, -2.2, 5), (2.2, 3.1, .6), "metal", (8, 0, 0), (0, 0, 2))
     s.part("pump", (0, -1, -7)); b((-1.5, -2.1, -9.4), (3, 1.75, 4.2), "polymer", kind="vents"); [b((-1.62, -2.2, z), (3.24, 1.95, .4), "metal") for z in (-9.5, -5.5)]
-    bayonet(s, -1.35, -10.6) if not cat else bayonet(s, 1.1, -22.4, .9); lamp(s, 1.75, .2, -2.9, 1.1, 1.7)
+    bayonet(s, -1.35, -10.6) if not cat else in_teeth(s, -22.15); lamp(s, 1.75, .2, -2.9, 1.1, 1.7)
     if cat: s.part("cat", (0, -4, -12)); held.the_cat(s)
     return s.star(-11.3 if not cat else -21.9, 1.5, .35 if not cat else 1.2)
 def rifle(cat=False):
@@ -70,7 +77,7 @@ def rifle(cat=False):
     s.part("hot", (0, .1, -7)); s.tube(0, .1, -9.4, .82, 4.6, "shot", "glow")                                                                        # grows out of the barrel as it heats
     s.part("flaps", (0, 1.9, -4)); b((-1.25, 1.55, -9.5), (2.5, .5, 5), "metal", kind="vents")
     for i in range(6): s.part(f"h{i + 1}", (0, -.6, 0)); [b((x, -.6, -1.15 - i * .56), (.16, .55 + i * .16, .4), "shot" if i < 4 else "white", kind="glow") for x in (-1.68, 1.52)]
-    bayonet(s, -1.15, -11.6) if not cat else bayonet(s, 1.1, -24, .9); lamp(s, 1.45, .1, -.35, .9, 1.3)
+    bayonet(s, -1.15, -11.6) if not cat else in_teeth(s, -23.75); lamp(s, 1.45, .1, -.35, .9, 1.3)
     if cat: s.part("cat", (0, -4, -13.6)); held.the_cat(s, -1.6)
     return s.star(-13.1 if not cat else -23.5, 1.05, .1 if not cat else 1.2)
 GLOWING = ["lamp", "hot", "flash", "h1", "h2", "h3", "h4", "h5", "h6"]

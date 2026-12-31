@@ -48,7 +48,7 @@
           "v.hot = q.cooldown_time_remaining('qol_rest') > 0.0;",
           "v.hs = (v.hs ?? 0.0) + ((v.hot ? 1.0 : v.h) - (v.hs ?? 0.0)) * math.min(1.0, q.delta_time * 12.0);",
           "v.rs = (v.rs ?? 0.0) + ((v.hot ? 1.0 : 0.0) - (v.rs ?? 0.0)) * math.min(1.0, q.delta_time * 10.0);",
-          "v.a = v.a && (v.hot || v.h >= 0.33);",
+          "v.a = v.a && (v.hot || v.h > 0.01);",
           "v.spin = math.mod((v.spin ?? 0.0) + q.delta_time * (v.hs * 700.0 + (v.q > 0.2 ? 900.0 : 0.0)), 360.0);"
         ],
         "animate": [

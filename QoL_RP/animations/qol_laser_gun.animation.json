@@ -269,11 +269,11 @@
           "position": [
             "v.side * v.k * 0.25",
             "v.k * v.back * 0.12 - v.low * 5.0 + v.j * 0.6",
-            "v.k * v.back - v.j * 6.0"
+            "v.k * v.back - v.j * 2.0"
           ],
           "rotation": [
             "-v.k * v.up + v.low * 38.0 + v.rs * 14.0",
-            "-v.sway + v.j * 7.0",
+            "-v.sway + v.j * 30.0",
             "v.side * v.k * v.roll + v.rs * 6.0"
           ]
         },
@@ -344,11 +344,11 @@
           "position": [
             "v.side * v.k * 0.25",
             "v.k * v.back * 0.12 - v.low * 5.0 + v.j * 0.6",
-            "v.k * v.back - v.j * 6.0"
+            "v.k * v.back - v.j * 2.0"
           ],
           "rotation": [
             "-v.k * v.up + v.low * 38.0 + v.rs * 14.0",
-            "-v.sway + v.j * 7.0",
+            "-v.sway + v.j * 30.0",
             "v.side * v.k * v.roll + v.rs * 6.0"
           ]
         },

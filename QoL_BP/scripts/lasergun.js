@@ -37,7 +37,6 @@ const able = new Map();         // player + kind -> the tick from which its abil
 const heat = new Map();         // player -> { v: rounds of heat, at, hot: too hot until this tick, n }
 const open = new Map();         // player -> what is left of the nugget he opened last
 const wild = new Map();         // player -> until when his rifle does not heat (Zoomies)
-const nap = new Map();          // player -> from when the cat is ready for its Zoomies again
 const cracked = new Map();      // target -> { n: blows of iron in a row, until }
 const queued = new Map();       // player -> { player, id, until }: he pressed a moment too early: it still counts
 const inventory = (p) => p.getComponent("minecraft:inventory").container;
@@ -168,7 +167,7 @@ function recharge(player, gun, ticks) {
 /** may its ability be used now? */
 export function altReady(player, id) {
   const gun = GUNS[id], now = system.currentTick; if (!gun?.alt || now < (able.get(player.id + gun.kind) ?? 0)) return false;
-  if (gun.alt.need) { const w = warm(player, gun, now); return !!w.hot || w.v >= gun.shots * gun.alt.need; }
+  if (gun.alt.heat) { const w = warm(player, gun, now); return !!w.hot || w.v > 0; }        // any heat will do; how much there is decides what it is worth
   return true;
 }
 /** Pull the trigger. Crouching, the ability goes first if it is ready. Returns "shot", "alt", "empty", "cat", "hot" or "no". */
@@ -176,7 +175,7 @@ export function fire(player, id, wantAlt = false) {
   const gun = GUNS[id], now = system.currentTick, key = player.id + gun?.kind;
   if (!gun || now < (hush.get(player.id) ?? 0)) return "no";
   const was = last.get(player.id); if (was && was.id !== id && now < was.at + SPECS.swap) return "no";
-  if ((wantAlt || player.isSneaking && !crouchSpent(player)) && !riding(player) && altReady(player, id) && (now >= (ready.get(key) ?? 0) || gun.alt.need)) return ability(player, gun, id, key, now);
+  if ((wantAlt || player.isSneaking && !crouchSpent(player)) && !riding(player) && altReady(player, id) && (now >= (ready.get(key) ?? 0) || gun.alt.heat)) return ability(player, gun, id, key, now);
   if (wantAlt || now < (ready.get(key) ?? 0)) return "no";
   if (gun.withCat) { const cat = catAhead(player); if (cat) return grabCat(player, cat) ? "cat" : "no"; }
   const hot = gun.shots ? warm(player, gun, now) : undefined;
@@ -244,22 +243,21 @@ const ABILITY = {
   },
   /** rifle: throw the heat out of the front. The hotter, the harder; and a rifle that is too hot shoots again at once */
   rifle(player, gun, a, { h, v, start }, now) {
-    const dim = player.dimension, w = warm(player, gun, now), k = w.hot ? 1 : Math.min(1, w.v / gun.shots), hits = [], least = Math.cos(a.cone * Math.PI / 180);
-    for (const e of dim.getEntities({ location: h, maxDistance: a.reach + 2 })) {
+    const dim = player.dimension, w = warm(player, gun, now), k = w.hot ? 1 : Math.min(1, w.v / gun.shots), hits = [], least = Math.cos(a.cone * Math.PI / 180), reach = a.reach * (0.5 + 0.5 * k);
+    for (const e of dim.getEntities({ location: h, maxDistance: reach + 2 })) {
       if (e.id === player.id || !e.getComponent("minecraft:health") || isFriend(player, e)) continue;
       const o = e.location, d = { x: o.x - h.x, y: o.y + 0.8 - h.y, z: o.z - h.z }, n = Math.hypot(d.x, d.y, d.z) || 1, dir = { x: d.x / n, y: d.y / n, z: d.z / n };
-      if (n > a.reach || (n > 1.5 && dir.x * v.x + dir.y * v.y + dir.z * v.z < least) || look(dim, h, dir, n, player, (q) => q.id === e.id || isFriend(player, q)).face) continue;
-      const n2 = a.damage * k * (boostOf(gun)?.(e) ?? 1); wound(e, n2, player); shove(e, v, a.throw * k, 0.35); hits.push({ e, damage: n2, at: { x: o.x, y: o.y + 1, z: o.z }, dist: n, kill: isDown(e) });
+      if (n > reach || (n > 1.5 && dir.x * v.x + dir.y * v.y + dir.z * v.z < least) || look(dim, h, dir, n, player, (q) => q.id === e.id || isFriend(player, q)).face) continue;
+      const n2 = Math.max(1, a.damage * k) * (boostOf(gun)?.(e) ?? 1); wound(e, n2, player); shove(e, v, a.throw * k, 0.35); hits.push({ e, damage: n2, at: { x: o.x, y: o.y + 1, z: o.z }, dist: n, kill: isDown(e) });
     }
-    Object.assign(w, { v: 0, hot: 0, at: now }); wire(player, "heat", 0); wire(player, "rest", 0); burst(dim, start, gun.colour, 1 + k); sound(dim, "qol.gun.vent", h); confirm(player, gun, h, v, hits, dim);
+    Object.assign(w, { v: 0, hot: 0, at: now }); wire(player, "heat", 0); wire(player, "rest", 0); burst(dim, start, gun.colour, 1 + k); sound(dim, "qol.gun.vent", h); confirm(player, gun, h, v, hits, dim); return k;
   },
   /** the shotgun with the cat: both barrels, and in the same moment the cat goes with them. It stays on whoever it lands on and does what cats do. It is back in the barrel at once; do not ask */
   postal(player, gun, a, from, now) { const goal = fetch(player, gun, a, from); ABILITY.shotgun(player, gun, a, from, now); goal(); },
-  /** the rifle with the cat: the heat goes out of the front, and then it is three in the morning. For a while nothing heats, and you run. The vent is ready long before the cat is */
+  /** the rifle with the cat: the heat goes out of the front, and then it is three in the morning. Nothing heats and you run, five seconds after a full vent, less after a smaller one. Every vent, and nothing but a vent (his word, 2026-12-31) */
   postal_rifle(player, gun, a, from, now) {
-    ABILITY.rifle(player, gun, a, from, now); if (now < (nap.get(player.id) ?? 0)) return;
-    nap.set(player.id, now + a.pause); wild.set(player.id, now + a.lasts);
-    try { player.addEffect("speed", a.lasts, { amplifier: 1, showParticles: false }); } catch (e) { warnOnce("gun-zoomies", e); }
+    const lasts = Math.round(Math.max(a.least, a.lasts * ABILITY.rifle(player, gun, a, from, now))); wild.set(player.id, now + lasts);
+    try { player.addEffect("speed", lasts, { amplifier: 1, showParticles: false }); } catch (e) { warnOnce("gun-zoomies", e); }
     sound(player.dimension, "mob.cat.meow", from.h, 1.5); bar(player, "§6Zoomies");
   },
 };
@@ -330,7 +328,7 @@ export function press(player, id) {
   if (r === "no" && wait > 0 && wait <= SPECS.buffer && !held.has(player.id)) queued.set(player.id, { player, id, until: system.currentTick + SPECS.buffer + 1 });
   return r;
 }
-export function laserGunForget(id) { for (const m of [heat, held, open, last, hush, wild, queued, nap]) m.delete(id); for (const m of [ready, able]) for (const k of m.keys()) if (k.startsWith(id)) m.delete(k); feelForget(id); }
+export function laserGunForget(id) { for (const m of [heat, held, open, last, hush, wild, queued]) m.delete(id); for (const m of [ready, able]) for (const k of m.keys()) if (k.startsWith(id)) m.delete(k); feelForget(id); }
 export function initLaserGuns() {
   initGunDamage(); onGrab.push(drawStrongest);
   world.afterEvents.entityHitEntity.subscribe((ev) => { try { if (ev.damagingEntity?.typeId === "minecraft:player") onBlow(ev.damagingEntity, ev.hitEntity); } catch (e) { warnOnce("gun-blow", e); } });

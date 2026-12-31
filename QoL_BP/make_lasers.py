@@ -84,7 +84,7 @@ def senses(kind, m):
            f"v.a = {wire('able_' + kind)} <= 0.0;", f"v.back = {k['back']};", f"v.up = {k['up']};", f"v.roll = {k['roll']};", "v.rs = 0.0;", "v.hs = 0.0;"]
     if shots:
         out[-2:] = [f"v.h = math.min(1.0, {wire('heat')} / {full:.3f});", f"v.hot = {wire('rest')} > 0.0;", "v.hs = (v.hs ?? 0.0) + ((v.hot ? 1.0 : v.h) - (v.hs ?? 0.0)) * math.min(1.0, q.delta_time * 12.0);", "v.rs = (v.rs ?? 0.0) + ((v.hot ? 1.0 : 0.0) - (v.rs ?? 0.0)) * math.min(1.0, q.delta_time * 10.0);",
-                    f"v.a = v.a && (v.hot || v.h >= {g['alt']['need']});" if g["alt"].get("need") else "v.a = v.a;", f"v.spin = math.mod((v.spin ?? 0.0) + q.delta_time * (v.hs * 700.0 + (v.q > 0.2 ? 900.0 : 0.0)), 360.0);"]
+                    f"v.a = v.a && (v.hot || v.h > 0.01);", f"v.spin = math.mod((v.spin ?? 0.0) + q.delta_time * (v.hs * 700.0 + (v.q > 0.2 ? 900.0 : 0.0)), 360.0);"]
     return out
 def moves(kind):
     """the bones of one kind. Everything is a formula, nothing is a film"""
@@ -96,6 +96,8 @@ def moves(kind):
     if base == "rifle":
         b["rotor"] = {"rotation": [0, 0, "v.spin"]}; b["hot"] = {"scale": ["v.hs < 0.04 ? 0.0 : 0.6 + v.hs * 0.55", "v.hs < 0.04 ? 0.0 : 0.6 + v.hs * 0.55", "v.hs < 0.04 ? 0.0 : 1.0"]}; b["flaps"] = {"rotation": ["-v.hs * 6.0 - v.rs * 26.0", 0, 0], "position": [0, "v.hs * 0.25", 0]}
         for i in range(6): b[f"h{i + 1}"] = {"scale": f"v.rs > 0.5 ? (math.mod(q.life_time * 6.0, 2.0) < 1.0 ? 1.0 : 0.0) : (v.hs > {(i + .5) / 6:.3f} ? 1.0 : 0.0)"}
+    if "postal" in kind:                                                         # the blade lies across the cat's mouth: the blow is a slash, not a thrust
+        b["body"]["position"][2] = "v.k * v.back - v.j * 2.0"; b["body"]["rotation"][1] = "-v.sway + v.j * 30.0"
     if "postal" in kind: b["cat"] = {"scale": ["1.0 + math.max(0.0, v.k) * 0.2", "1.0 + math.max(0.0, v.k) * 0.14", "1.0 - math.clamp(v.k, 0.0, 1.0) * 0.28"], "rotation": ["v.k * 4.0", "math.sin(q.life_time * 90.0) * 2.0", "math.sin(q.life_time * 70.0) * 2.0"]}
     return b
 wj(RP + "/animations/qol_laser_gun.animation.json", {"format_version": "1.8.0", "animations": {

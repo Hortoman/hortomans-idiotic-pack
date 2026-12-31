@@ -41,6 +41,12 @@ reset(); C.use(p, C.SWORD); p.location = { x: 500, y: 64, z: 0 }; run(1); ok(!st
 reset(); slots[2] = { typeId: C.OUT }; ok(C.use(p, C.OUT) === "restored" && ids().join() === C.SWORD, "after a reload the chain turns back into the sword");
 reset(); C.use(p, C.SWORD); slots.fill(undefined); C.retrieve(p); ok(ids().length === 0, "chain dropped on the ground: no free copy appears");
 
+{ // T52: the pull to an enemy ends with a kick
+  const go = (wallish) => { reset(); let hp = 40; const pushed = [], fx = [], hops = [], due = [], keep = system.runTimeout; system.runTimeout = (f) => { due.push(f); return 1; };
+    const m = { id: "foe", typeId: "minecraft:zombie", isValid: true, location: { x: 12, y: 64.5, z: 0 }, hits: [], getComponent: (c) => (c === "minecraft:health" ? { get currentValue() { return hp; } } : undefined), applyDamage(n) { this.hits.push(n); hp -= n; }, addEffect: (n) => fx.push(n), applyKnockback(h, v) { pushed.push([h.x, v]); if (!wallish) this.location = { ...this.location, x: this.location.x + 1.5 }; } };
+    mobs = [m]; p.applyKnockback = (h, v) => hops.push([h.x, v]); p.playAnimation = (n) => { p.clip = n; }; p.runCommand = () => {}; C.use(p, C.SWORD); run(20, () => st().mode === "mob"); C.use(p, C.OUT); let near = 99; for (let i = 0; i < 40 && st(); i++) { run(1); near = Math.min(near, Math.hypot(m.location.x - p.location.x, 0)); } due.forEach((f) => f()); system.runTimeout = keep; return { m, pushed, fx, hops, near }; };
+  const a = go(false); ok(a.m.hits.join() === "10,4" && a.pushed.length === 1 && a.pushed[0][0] > 1.5, "one kick at the end of the pull: 4 more, and it flies back"); ok(a.near > 1.2, "you stop before it, not inside it: " + a.near.toFixed(1)); ok(a.fx.join() === "slowness,weakness" && a.hops.length === 1 && a.hops[0][0] < 0, "it is dazed and you hop away"); ok(ids().join() === C.SWORD && !st() && p.clip === "animation.qol.kick", "the sword is back in the hand, and the leg goes up");
+  const b = go(true); ok(b.hops.length === 2 && b.hops[1][0] < -1, "what does not move throws you back instead"); delete p.applyKnockback; }
 // rope swing (T12): a beam overhead at y 74
 reset(); const roof = dim.getBlock; dim.getBlock = ({ x, y }) => ({ isAir: !(y >= 74 || y < 40), isLiquid: false });
 let kick; p.getVelocity = () => ({ x: 0, y: -0.2, z: 0 }); p.applyKnockback = (h, v) => { kick = { h, v }; }; p.inputInfo = { getMovementVector: () => ({ x: 0, y: 0 }) };
