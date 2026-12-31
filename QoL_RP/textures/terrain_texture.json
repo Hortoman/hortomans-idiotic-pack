@@ -69,6 +69,9 @@
     },
     "qol_floor_holes": {
       "textures": "textures/blocks/qol_floor_holes"
+    },
+    "qol_floor_carcass": {
+      "textures": "textures/blocks/qol_floor_carcass"
     }
   }
 }
