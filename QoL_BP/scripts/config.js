@@ -54,6 +54,7 @@ const DEFAULTS = {
   deathTrail: true,   // after respawning, particles lead along the shortest walkable open path to the death spot (trail.js)
   durabilityWarn: true,
   idleHands: true,    // standing still for 8 s: gloved hands drink or smoke, see overlays.js
+  thirdView: true,    // on a mount or in somebody's grip you see yourself from behind, see thirdview.js
   fallFace: true,     // a fall that should have hurt or killed and did not: a face for a moment
   nightVision: true,
   // Shortcuts

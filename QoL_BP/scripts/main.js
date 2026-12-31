@@ -21,6 +21,7 @@ import { schizoTick, schizoForget } from "./schizo.js";
 import { initVoice } from "./voice.js";
 import { flashForget } from "./screenfx.js";
 import { initOverlays, overlaysTick, overlaysForget } from "./overlays.js";
+import { thirdViewTick, thirdViewForget } from "./thirdview.js";
 import { initAnts, antsForget } from "./ants.js";
 import { initNests } from "./nests.js";
 import { initMounts } from "./mounts.js";
@@ -85,7 +86,7 @@ try { initEcosystem(); } catch (e) { warnOnce("init-ecosystem", e); }
 try { initHerds(); } catch (e) { warnOnce("init-herds", e); }
 try { initDirector(); } catch (e) { warnOnce("init-director", e); }
 
-world.afterEvents.playerLeave.subscribe((e) => { forgetCfg(e.playerId); rushForget(e.playerId); overlaysForget(e.playerId); creeperForget(e.playerId); daysForget(e.playerId); schizoForget(e.playerId); flashForget(e.playerId); sonarClear(e.playerId); mapForget(e.playerId); gestureForget(e.playerId); autoToolForget(e.playerId); refillForget(e.playerId); fillForget(e.playerId); hudForget(e.playerId); extrasForget(e.playerId); idiotForget(e.playerId); trailForget(e.playerId); eventsForget(e.playerId); antsForget(e.playerId); faithForget(e.playerId); kippaForget(e.playerId); aliensForget(e.playerId); chainswordForget(e.playerId); laserGunForget(e.playerId); portalForget(e.playerId); pouchForget(e.playerId); shearForget(e.playerId); meccaForget(e.playerId); daybuffForget(e.playerId); baalForget(e.playerId); chocolateForget(e.playerId); lurkersForget(e.playerId); ufoForget(e.playerId); marsForget(e.playerId); zooForget(e.playerId); labForget(e.playerId); tomeForget(e.playerId); radioForget(e.playerId); setGoal(e.playerId); });
+world.afterEvents.playerLeave.subscribe((e) => { forgetCfg(e.playerId); rushForget(e.playerId); overlaysForget(e.playerId); thirdViewForget(e.playerId); creeperForget(e.playerId); daysForget(e.playerId); schizoForget(e.playerId); flashForget(e.playerId); sonarClear(e.playerId); mapForget(e.playerId); gestureForget(e.playerId); autoToolForget(e.playerId); refillForget(e.playerId); fillForget(e.playerId); hudForget(e.playerId); extrasForget(e.playerId); idiotForget(e.playerId); trailForget(e.playerId); eventsForget(e.playerId); antsForget(e.playerId); faithForget(e.playerId); kippaForget(e.playerId); aliensForget(e.playerId); chainswordForget(e.playerId); laserGunForget(e.playerId); portalForget(e.playerId); pouchForget(e.playerId); shearForget(e.playerId); meccaForget(e.playerId); daybuffForget(e.playerId); baalForget(e.playerId); chocolateForget(e.playerId); lurkersForget(e.playerId); ufoForget(e.playerId); marsForget(e.playerId); zooForget(e.playerId); labForget(e.playerId); tomeForget(e.playerId); radioForget(e.playerId); setGoal(e.playerId); });
 
 system.runInterval(() => {
   const tick = system.currentTick, lap = laps();
@@ -108,6 +109,7 @@ system.runInterval(() => {
   try { spawnsTick(tick); } catch (e) { warnOnce("spawnsTick", e); } lap("spawns");
   const players = world.getAllPlayers();
   for (const p of players) {
+    try { thirdViewTick(p, tick); } catch (e) { warnOnce("thirdView", e); } lap("thirdView");
     try { overlaysTick(p, tick); } catch (e) { warnOnce("overlays", e); } lap("overlays");
     try { hudTick(p, tick, players); } catch (e) { warnOnce("hud", e); } lap("hud");
     try { extrasTick(p, tick); } catch (e) { warnOnce("extras", e); } lap("extras");

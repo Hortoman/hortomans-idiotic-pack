@@ -146,7 +146,9 @@
                 0,
                 2.4,
                 0.3
-              ]
+              ],
+              "third_person_camera_radius": 8.0,
+              "camera_relax_distance_smoothing": 6.0
             }
           ],
           "on_rider_enter_event": "qol:mounted",

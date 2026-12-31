@@ -9,6 +9,7 @@
 // NOT TESTED IN GAME: the beam material (make_ufo.py), Levitation + teleport as the lift, entity.setRotation on a no-AI entity, addEffect on the spawned aliens, the sounds.
 import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
+import { gripped } from "./thirdview.js";
 import { marsDim, marsPrepare, marsEnter } from "./mars.js";
 import { placeBeacon } from "./portal.js";
 
@@ -117,7 +118,7 @@ function finishLift(s, p) {
   say(p, "§8§oYou wake up lying in the grass. Some of your time is missing. You do not want to know what for.");
 }
 function stepLift(s, p, tick) {
-  const st = s.lift.get(p.id), l = p.location;
+  const st = s.lift.get(p.id), l = p.location; gripped(p, tick);
   try { p.addEffect("levitation", 6, { amplifier: LIFT_AMP, showParticles: false }); } catch {}
   if (tick % 4 === 0 && Math.hypot(l.x - s.x, l.z - s.z) > 0.3) { try { p.teleport({ x: s.x, y: l.y, z: s.z }, { keepVelocity: true }); } catch {} }
   if (l.y >= s.gy + ALT - BEAM_TOP - 1 || tick - st.t0 > LIFT_MAX) finishLift(s, p);

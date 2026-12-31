@@ -652,4 +652,5 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 | Fill tools (on since 2.20.0) | 3 corners, up to 32 per side / 8192 volume |
 | Mob health bars | 4 s over mobs you hit, with Milk / Shear / Breed tags (aliens and lurkers included since 2.11.0; not lasers, idiots, the saucer or paintings) |
 | Maps | [minimap](#minimap-2640-untested-in-game), full-screen map, side view (crouch), sonar with ping, death trail, death coordinates |
+| See yourself from behind (in the next version, untested) | third person by itself on anything you ride (boats and horses too), in the grip of Humbaba, a scorpion, whip spider or whip scorpion, and in the saucer's beam. Off the mount: back at once. After a grab: when your feet touch the ground, 1.5 s at most. Back means the view of your own Minecraft settings, normally first person. The perspective button does nothing meanwhile. The camera stands 8 blocks behind on mosasaur, elasmosaur and Hatzegopteryx, about 4 on the rest. Switch: Settings > Controls & HUD |
 | Night vision (on), crossbow swap, durability warning, creeper leap (Beta) | |
