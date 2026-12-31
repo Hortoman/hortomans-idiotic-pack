@@ -2,7 +2,7 @@
 import json, math, sys, shutil, subprocess
 import numpy as np
 from pathlib import Path
-import moves as V, attacks as A, limbs as LB, story as ST, bedrock as K
+import moves as V, attacks as A, story as ST, bedrock as K
 from moves import SK, FPS, IX, PIV, TAG, S
 sys.path.insert(0, str(V.HERE.parents[0] / "boss")); import pack_boss as PB
 ROOT = V.HERE.parents[1]; BP, RP = ROOT / "QoL_BP", ROOT / "QoL_RP"
@@ -18,16 +18,12 @@ def joints(o, only=0):
             q.append(pt("hd" + g, SN) if n == "snout" else pt("jw" + g, CHN) if n == "chin" else pt("ar3" + g, V.LIMB[s, "ar"].p[3]) if n == "hand" else pt("lg3" + g, V.LIMB[s, "lg"].p[3]) if n == "foot" else pt("ar2" + g, V.LIMB[s, "ar"].p[1]) if n == "elbow" else pt("bd0" + g, MAW) if n == "maw" else pt(n + g, PIV[IX[n]]))
         p = np.mean(q, 0) / 16; out.append([round(float(v), 3) for v in p])
     return out
-def split_(b):
-    """"4ac" -> body 4, limbs lost as bits (a 1, b 2, c 4, d 8)"""
-    return b[0], sum(1 << "abcd".index(c) for c in b[1:])
-def placed(o, info, t):
+def placed(o, name, t):
     """moves in which the halves walk apart, or round each other, carry their places in the two half bones"""
-    name, late, e = info["place"], info.get("late", {1: 0., -1: 0.}), info.get("end", dict(spin=1., arm=(1., 1.), lead={1: 0., -1: 0.}))
-    if name == "tear": pl = {s: (s * V.XF * S(t - .3 - late[s], 1.0, 1.95) ** 1.5, 0, 0, 0) for s in (1, -1)}
+    if name == "tear": g = S(t - .3, 1.0, 1.95) ** 1.5; pl = {1: (V.XF * g, 0, 0, 0), -1: (-V.XF * g, 0, 0, 0)}
     else:
-        k = t if name == "ring" else V.END_T + t; sp = 0 if k < 1.6 else (k - 1.6) ** 1.5 * 9 if k < 6 else 4.4 ** 1.5 * 9 + 60 * (1 - math.exp(-(k - 6) * 1.2)); sp = sp * e["spin"]; off = 70 * (1 - min(1, k / 1.25)) ** 3; far = S(k, 1.2, 2.6); pl = {}
-        for s, ya in ((1, 0.), (-1, 180.)): h = ST.turn((s * 34 * (1 + (e["arm"][0 if s > 0 else 1] - 1) * far), s * off), sp); pl[s] = (h[0], h[1], ya + sp, -150 * S(t, 2.6 - e["lead"][s], 6.4 - e["lead"][s]) ** 1.2 if name == "sink" else 0)
+        k = t if name == "ring" else V.END_T + t; sp = 0 if k < 1.6 else (k - 1.6) ** 1.5 * 9 if k < 6 else 4.4 ** 1.5 * 9 + 60 * (1 - math.exp(-(k - 6) * 1.2)); off = 70 * (1 - min(1, k / 1.25)) ** 3; sink = -150 * S(t, 2.6, 6.4) ** 1.2 if name == "sink" else 0; pl = {}
+        for s, ya in ((1, 0.), (-1, 180.)): h = ST.turn((s * 34, s * off), sp); pl[s] = (h[0], h[1], ya + sp, sink)
     out = dict(o)
     for sd in (1, -1):
         x, z, yw, y = pl[sd]; a = math.radians(yw); R = np.array(((math.cos(a), 0, math.sin(a)), (0, 1, 0), (-math.sin(a), 0, math.cos(a)))); t_ = np.array((x, y, z)); out["half" + TAG[sd]] = (R, t_)
@@ -75,7 +71,7 @@ def main(folder=None):
             else:
                 F = A.frames(b, n); 
                 if b == "R": CACHE[n] = F
-            O = [V.Pose(P).bones() for P in F]; O = [placed(o, info, j / FPS) for j, o in enumerate(O)] if info.get("place") else O
+            O = [V.Pose(P).bones() for P in F]; O = [placed(o, info["place"], j / FPS) for j, o in enumerate(O)] if info.get("place") else O
             if b != "L":
                 c = K.animation(SK, [P_(o) for o in O], T, loop, tol=(.7, .12)); c["loop"] = True if loop else "hold_on_last_frame"; lace = [P[1].lace for P in F]
                 if min(lace) < .5: j = next(q for q, v in enumerate(lace) if v < .5); c["bones"].setdefault("lace", {})["scale"] = [0, 0, 0] if j == 0 else {"0.0": [1, 1, 1], f"{(j - 1) / FPS:.4f}": [1, 1, 1], f"{j / FPS:.4f}": [0, 0, 0]}
