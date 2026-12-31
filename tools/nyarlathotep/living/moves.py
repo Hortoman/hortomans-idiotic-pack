@@ -140,8 +140,12 @@ def given(M, n=112):
 MOVES1 = dict(idle=idle, walk=walk, rake=rake, reap=reap, mace=mace, late=late, flail=flail, stab=stab, leap=leap, lash=lash, embrace=embrace, shed=shed, crown=crown, roar=roar, stagger=stagger, pant=pant, given=given)
 MOVES = MOVES1
 def moves_of(ph):
+    if ph == 3: import moves3; return moves3.MOVES3
     if ph != 2: return MOVES1
     import moves2; return moves2.MOVES2
+def body_of(ph):
+    if ph == 3: import thrall; return thrall.Thrall()
+    return King(phase=ph)
 def sand_(size=320, step=.5):
     """the floor worked out once"""
     n = int(2 * size / step); u = (np.arange(n) + .5) * step - size; X, Z = np.meshgrid(u, u, indexing="ij"); G = sand(X, Z).astype(np.float32); f = lambda x, z: G[np.clip(((np.nan_to_num(x) + size) / step).astype(int) % n, 0, n - 1), np.clip(((np.nan_to_num(z) + size) / step).astype(int) % n, 0, n - 1)]; return f
