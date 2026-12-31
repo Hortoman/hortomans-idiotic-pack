@@ -12,7 +12,7 @@ import { BODIES } from "./hydra_data.js";
 import { bigTargets } from "./chainsword.js";
 import { near as nearest } from "./boss_brain.js";
 import { bossKit, set, rnd, xyz, say, sound, dust, shake, later, fair, around, prey, at, facing, solid, alive } from "./boss_kit.js";
-import { cry, chatter } from "./boss_voice.js";
+import { cry } from "./boss_voice.js";
 
 export const JOINTS = 21, FAMILY = "qol_hydra", HOME_R = 24;                          // 0 middle, 1 shoulders, 2 hips, 3 tail, then right 4 to 8 and left 9 to 13: neck, neck, nape, snout, chin; 14, 15 hands, 16, 17 feet, 18, 19 elbows, 20 the hollow
 const LIMB = { headR: [[6, 7, 0.75], [6, 8, 0.6]], headL: [[11, 12, 0.75], [11, 13, 0.6]], head: [[6, 7, 0.9], [6, 8, 0.7]], neck: [[4, 5, 0.65], [5, 6, 0.65], [9, 10, 0.65], [10, 11, 0.65]], handR: [[18, 14, 0.6]], handL: [[19, 15, 0.6]], footR: [[2, 16, 0.6]], footL: [[2, 17, 0.6]], belly: [[1, 0, 1.7], [0, 2, 1.7]], maw: [[1, 20, 1.5], [20, 0, 1.5]] };

@@ -14,12 +14,13 @@ def lay(which, orders, ticks):
         if "scene" in o or "over" in o: ev.append((o.get("scene") or o["over"], t, None))
         if "cut" in o: i = max(j for j, e in enumerate(ev) if e[0] == o["cut"]); ev[i] = (ev[i][0], ev[i][1], t)
     if bed: ev.append((bed[0], bed[1], ticks))
-    f = 530          # twelve thousandths of a second on and off, as the page does it
+    f = 530; F = int(.3 * k.SR)          # an old loop rings out for a third of a second under the new sound, as the pages do it
     for s, a, z in ev:
         x = get(s); i = a * k.TICK; L = x.shape[1] if z is None else (z - a) * k.TICK
         if J[s].get("loop"): x = np.tile(x, (1, L // x.shape[1] + 2))[:, :L + f].copy()
         else: x = x[:, :L + f].copy()
-        if z is not None and x.shape[1] > f: x[:, -f:] *= np.linspace(1, 0, f)
+        if J[s].get("loop"): x = np.tile(get(s), (1, L // get(s).shape[1] + 2))[:, :L + F].copy(); x[:, -F:] *= np.linspace(1, 0, F)
+        elif z is not None and x.shape[1] > f: x[:, -f:] *= np.linspace(1, 0, f)
         y[:, i:i + x.shape[1]] += x[:, :y.shape[1] - i]
     e = int(4 * k.SR); y = y[:, :n]; y[:, -e:] *= np.linspace(1, 0, e) ** 1.5; return np.clip(y, -.98, .98)
 def mp3(p, y, title): p.parent.mkdir(exist_ok=True); subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(k.SR), "-ac", "2", "-i", "-", "-c:a", "libmp3lame", "-b:a", "192k", "-metadata", f"title={title}", str(p)], input=y.T.astype("<f4").tobytes(), check=True); print(p.name, round(y.shape[1] / k.SR), "s", p.stat().st_size // 1024, "KB")

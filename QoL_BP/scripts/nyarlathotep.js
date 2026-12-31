@@ -7,7 +7,7 @@ import { timed } from "./ruler.js";
 import { bigTargets } from "./chainsword.js";
 import { BODIES } from "./nyarlathotep_data.js";
 import { bossKit, later, sound, dust, shake, facing, bolt, white, push, prey, fair, say, xyz, at, health, around } from "./boss_kit.js";
-import { cry, chatter } from "./boss_voice.js";
+import { cry } from "./boss_voice.js";
 import { angle } from "./boss_brain.js";
 import { account } from "./nyar_blood.js";
 import { brood } from "./nyar_worms.js";

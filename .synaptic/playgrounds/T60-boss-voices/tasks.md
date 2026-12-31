@@ -13,18 +13,26 @@ Analyse four videos, above all the one with the subtitles, and make a separate s
 | youtu.be/FT023IG28Gg | Bloodborne, Vicar Amelia (2:24); its maker writes that most screams seem pitched up rather than female |
 | youtu.be/Uia0Gwm8rJc | Bloodborne, Orphan of Kos, screams alone |
 
-**I have only seen their titles and descriptions, not heard them:** YouTube wants a sign-in here. He was told that these voices do belong to somebody (the games' makers and the actors): I learn how they are made and make our own, no sound of theirs goes in.
+He sent the sound of all four as files (2026-12-31, 21:31). They are not in the repository.
 
 ## Tasks
 
-- [ ] T60.1 `(him)` The sound of the four as files, like the songs
-- [ ] T60.2 Take each apart: length, how it opens, breaks and dies, pitch and its cracks, roughness, how many layers (beast, human, metal, wet), breath before and after, how words are spoken; what a pain, an attack, a grab, a death has that the others have not
-- [ ] T60.3 Real material: recordings of animals and throats that may be used (as the guitar was found); no sums. What a voice made of sums sounds like he has already told us
-- [ ] T60.4 A voice for each boss and each body: pain, blow, heavy blow, grab, breath, change, roar, death; several of each, never the same twice running. Which speak words: ask him with the first examples
-- [ ] T60.5 Room for both: a voice lives where the guitars leave a gap, the music gives way a little under the greatest roars; no roar inside the music
-- [ ] T60.6 A page to listen, with and without the music; his corrections
-- [ ] T60.7 Into the pack in place of today's borrowed voices (`mob.warden.roar`, ravager, horse, hoglin) in `humbaba.js`, `hydra.js`, `nyarlathotep.js`
+- [x] T60.1 The four as files
+- [x] T60.2 Taken apart · `cards/voice_*.json`, `throat.py`, `life.py`
+- [x] T60.3 Real material · EmoGator (acted outcries) and ESC-50 (animals, only CC0)
+- [-] T60.4a First set, bent into shape · thrown away: "they all sound pre-generated"
+- [x] T60.4b Second set, 111 cries, one actor for each throat · `cries.py`
+- [x] T60.5 Room for both: his cries have no low end, and the music answers them with riffs instead of making way
+- [x] T60.6a To listen: in the arena, with sliders for music, voices and thuds, and every cry alone
+- [ ] T60.6b `(him)` He listens and names the bad ones (the page shows the name of each)
+- [x] T60.7 In the scripts of the three bosses in place of the borrowed throats · `boss_voice_test`, all boss tests clean
+- [ ] T60.8 A version of the pack, on his word or with the next one of T59
+- [ ] T60.9 Audition the rest of the actors (3,600 of 10,700 heard) if one throat does not please him
+- [ ] T60.10 Real words for Humbaba 3? A question for him
 
 ## Log
 
 - [2026-12-31] The roars he heard in the soundtrack were synthetic throats of mine: taken out of the music the same evening.
+- [2026-12-31, 21:31] The files. First set and the arena with sound the same hour.
+- [2026-12-31, 22:09] "They all sound pre-generated as if for the first iteration of voices. I really want them to sound lively, like screeches." Second set from real performances.
+- [2026-12-31, 22:35] A button to see the fights through the eyes of the fighters: in the arena.

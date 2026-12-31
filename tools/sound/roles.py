@@ -1,6 +1,6 @@
 """who plays whom: picks performances and freezes them in cards/cast.json"""
-import json,sys,collections; sys.path[:0]=['/tmp','/home/claude/hortomans-idiotic-pack/tools/sound']
-import numpy as np; from throat import *; from live import life
+import json,sys,collections
+import numpy as np; from throat import *; from life import life
 D=[r for v in json.load(open('/root/lab/cast.json')).values() for r in v if r['snr']>30 and r['clip']<.015 and r['long']>.28 and r['roll']>1400]
 def rise(r):
     m=load(f"/root/lab/src/EmoGator/data/mp3/{r['f']}.mp3").mean(0)[int(r['a']*SR):int((r['a']+r['long'])*SR)]; P=pitch(m,lo=90); s=P[:,1]>.45; p=P[s,0]; n=len(p)
@@ -37,5 +37,5 @@ R['h3.laugh']=role(None,('amuse',),260,(1.2,2.4),3); R['h3.words']=role(None,('d
 R['h4.roar']=role(MAD,P+A+('ecstasy',),940,(1.6,2.9),3); R['h4.heavy']=role(MAD,P+A,820,(.7,1.6),4); R['h4.hurt']=role(MAD+['000113'],P,1050,(.35,.9),5); R['h4.blow']=role(MAD+['000113'],A+('pain','ecstasy'),560,(.35,.8),5); R['h4.grab']=role(MAD+['000113'],P+A+('ecstasy','sad'),620,(.6,1.2),1,want_rise=True); R['h4.mutter']=role(MAD+['000113','000047'],('amuse','sad','disgust','distress'),260,(.6,1.8),6); R['h4.under']=role(['000085','000055','000112','000118','000061'],P+A,300,(.5,2.6),8,torn=.3)
 R['hy.roar']=role(PALE,A+P,620,(1.7,3.2),3,torn=.15); R['hy.wail']=role(PALE,('sad','distress','fear','pain'),660,(1.7,3.),3,torn=.15); R['hy.scream']=role(PALE+['000097'],P+('triumph','amuse'),950,(1.,1.9),2,torn=.15); R['hy.hurt']=role(PALE+['000107'],P,860,(.4,1.),5,torn=.15); R['hy.blow']=role(PALE+['000107'],A,320,(.4,.9),4,torn=.15); R['hy.under']=role(['000017','000024','000097'],P+A+('sad',),230,(.6,3.),6)
 R['ny.call']=role(None,('sad','distress','fear','pain','shock'),300,(2.2,3.6),14,torn=.15); R['ny.heave']=role(None,A,170,(.6,1.2),4,torn=.35); R['ny.grab']=role(None,P,260,(.8,1.4),3,want_rise=True); R['ny.listen']=role(None,('sad','ecstasy'),180,(1.4,2.4),8,torn=.1)
-json.dump(R,open('/home/claude/hortomans-idiotic-pack/tools/sound/cards/cast.json','w'),indent=0,separators=(',',':'))
+json.dump(R,open('cards/cast.json','w'),indent=0,separators=(',',':'))
 for k,v in R.items(): print(k,[(x[0],round((x[2]-x[1])/x[3],2),x[3]) for x in v])

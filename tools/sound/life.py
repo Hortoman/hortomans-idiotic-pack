@@ -1,4 +1,5 @@
-import sys; sys.path.insert(0,'/home/claude/hortomans-idiotic-pack/tools/sound')
+"""What moves inside a cry, moment by moment; how his files and mine compare. ridge: how far one screaming line stands out of the rest (his 2.1 to 2.7; a smear of layers 1.6).   python3 life.py"""
+import sys
 import numpy as np, glob
 from throat import *; import warnings; warnings.filterwarnings('ignore')
 def mel(m,n=1024,h=220):
@@ -16,6 +17,6 @@ if __name__=='__main__':
         m=load(f'/root/lab/his/{n}.wav').mean(0); R=[life(m[a:b]) for a,b,c in cries(m)][:60]; R=np.array([r for r in R if r]); print(n.ljust(8),' '.join(f'{k}={v:.2f}' for k,v in zip(N,np.median(R,0))))
     for t in ('h1.*','h2.*','h3.*','h4.*','hy.*'):
         R=[]
-        for p in glob.glob(f'/home/claude/hortomans-idiotic-pack/tools/sound/out/voices/{t}.wav'):
+        for p in glob.glob(f'out/voices/{t}.wav'):
             m=load(p).mean(0); a,b,c=max(cries(m),key=lambda q:q[1]-q[0]); r=life(m[a:b]); R.append(r) if r else 0
         print(t.ljust(8),' '.join(f'{k}={v:.2f}' for k,v in zip(N,np.median(np.array(R),0))))

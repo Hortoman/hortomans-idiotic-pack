@@ -10,8 +10,9 @@
 - [x] T58.4 Taken apart section by section · `dissect.py`
 - [x] T58.5 Two soundscapes, Babel and Humbaba, below · `scores/babel.py`, `scores/humbaba.py`, `conductor.js`, `fight.mjs` clean on 25 rituals with fights and 1,000 made-up walks up the tower
 - [x] T58.5b His words after the first listening (20:33): likes the music; the guitar sounds like a piano, MIDI, an arcade. Rebuilt the same evening on real strings, bass, drums and captured amps, synthetic voices out, everything also as two whole tracks
-- [ ] T58.6 `(him)` He listens (private page "Babel and Humbaba soundscapes") and says what is right and wrong
-- [ ] T58.7 Corrections after his words
+- [x] T58.6 He listened twice (2026-12-31, 21:43 and 22:27): advancing in leaps, but bouncy like surf rock, then the bass
+- [x] T58.7 Corrected the same evening: held chords, drones, a bass that lies, drums deeper, joined moments, riffs with his cries, softer blends. Both pages new (music page and arena, public)
+- [ ] T58.7b `(him)` Third listening
 - [ ] T58.8 Into the pack: `conductor.js` to `radio.js` (radio wins outside a fight), a count of enemies near each player inside the tower, about 13 MB of sound (weigh it, perhaps lower quality), mock tests, release. Ask first: does it replace the four songs of his private music pack, or stay beside them with a switch
 - [ ] T58.9 He tests in the game: delay of the music, gap in the loops, loudness against the blows
 

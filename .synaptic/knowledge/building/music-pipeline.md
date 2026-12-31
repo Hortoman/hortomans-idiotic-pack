@@ -21,6 +21,8 @@ Ordered by the owner (2026-12-31, 20:40: "consolidate every finding in this chat
 - **Real riffs of the songs:** he would like them (20:54). Not done, told him why: they belong to the bands, the download is public. Do not offer it again.
 - **Voices of monsters are not part of the music** (21:00): a layer of their own, [T60](../../playgrounds/T60-boss-voices/tasks.md).
 - He wants to hear the little parts **and** all of it in one go.
+- **Second listening (21:43): "a bit too bouncy, a bit like surfer rock. Make some notes more sustained, some drones."** (22:27): **"the constant bass picking is too bouncy, a bit arcadey. The guitar does sound good."** See the bounce, below.
+- He likes the riff when a limb comes off: riffs should play **together with screeches**. Moments that always follow each other should be **one sound**: cut apart they "cut out a bit weird".
 
 ## Stations
 
@@ -64,6 +66,18 @@ Ordered by the owner (2026-12-31, 20:40: "consolidate every finding in this chat
 - **Hands:** now and then the left one slides into a chord from two half tones below, it shakes what it holds, a hard stroke starts a little sharp; the drummer is heavier on the beat.
 - Still made of sums: music box, thunder, wind, breath, bones, deep booms. **First suspects if something still sounds fake.**
 
+## The bounce, and what cures it
+
+It was measurable each time (`make.py` shows it beside the song):
+
+| Cause | Cure |
+|---|---|
+| snare between the beats (`..x...x.`) is surf and polka; too many snare hits | snare on two and four, or half time |
+| gallops of muted notes | held chords; a run only as the way into the next one |
+| bass struck with every stroke of the guitar | `lies()`: it holds, only held notes move it; no click, even in loudness, more dirt. Alone it took the wild face from .29 to .70 s a note |
+| nothing lies still | `drone()` under every loop, `lead()` for lines that slide |
+| drums 15 dB over the middle, his songs 11 to 13 | `DEEP` sinks the kit in loops |
+
 ## Time
 
 - A tick is 2205 samples. **A bar is a whole number of ticks, the beat need not be:** 26 (184), 28 (171), 36 (133), 37 (130), 41 (117), 44 (109), 52 (92).
@@ -72,6 +86,9 @@ Ordered by the owner (2026-12-31, 20:40: "consolidate every finding in this chat
 - **A hole of 2 to 6 ticks before the greatest blow** doubles it. Longer ones after a death.
 - Things one sees running out are heard running out: the beat doubles.
 - **Place with enemies** (`tower`): first enemy at once with one bar of its own, up at the end of the bar, down after four seconds and one step at a time, last one dead: a chord that rings, then quiet. Evoker counts more than a spider.
+- **One sound for what always follows itself:** `awake` (last gift, eye, climb, leap: 24 s under one rising string), `second` (skin tears, the old one roars). The conductor knows when each part is due (`PART`) and lets go if it comes at another time.
+- **Riffs with his cries:** `<face>_hit` with a heavy blow or grab (at most every 7 s), `<face>_cry` under a roar, on the next eighth of the bar, on top of the loop.
+- **Blend:** an old loop rings out for .3 s under the new sound; what a moment leaves ringing goes on into the loop.
 - **Boss** (`rite`): ritual by gifts, moments by clip, loops by body; a lost limb is a blow on top, not instead. If a clip ends early its moment is cut.
 - Compare with the ticks the script really produced. That found a way of ending without music, and a test that was itself three ticks wrong.
 - A loop: what rings over the end lies over the beginning (`Bus`); an amped part is already playing three seconds before the start, and its continuation is blended over the first 15 ms, or it clicks.
