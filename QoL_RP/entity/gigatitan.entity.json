@@ -1,0 +1,53 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "qol:gigatitan",
+   "materials": {
+    "default": "entity_alphatest",
+    "solid": "entity"
+   },
+   "textures": {
+    "leaf": "textures/entity/qol_gigatitan_leaf",
+    "lichen": "textures/entity/qol_gigatitan_lichen"
+   },
+   "geometry": {
+    "default": "geometry.qol_gigatitan"
+   },
+   "animations": {
+    "stand": "animation.qol_gigatitan.stand",
+    "watch": "animation.qol_gigatitan.watch",
+    "walk": "animation.qol_gigatitan.walk",
+    "turn": "animation.qol_gigatitan.turn",
+    "strike": "animation.qol_gigatitan.strike",
+    "call": "animation.qol_gigatitan.call",
+    "open": "animation.qol_gigatitan.open",
+    "glide": "animation.qol_gigatitan.glide",
+    "hop": "animation.qol_gigatitan.hop",
+    "land": "animation.qol_gigatitan.land",
+    "eyes": "animation.qol_gigatitan.eyes",
+    "bank": "animation.qol_gigatitan.bank",
+    "move": "controller.animation.qol_gigatitan.move",
+    "act": "controller.animation.qol_gigatitan.act"
+   },
+   "scripts": {
+    "pre_animation": [
+     "variable.step = query.modified_distance_moved;",
+     "variable.cam = math.min_angle(query.rotation_to_camera(1) - query.body_y_rotation);"
+    ],
+    "animate": [
+     "move",
+     "act",
+     "eyes"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.qol_gigatitan"
+   ],
+   "spawn_egg": {
+    "base_color": "#6b5130",
+    "overlay_color": "#3b8fd0"
+   }
+  }
+ }
+}

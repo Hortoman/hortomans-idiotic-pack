@@ -1,0 +1,127 @@
+{
+ "format_version": "1.10.0",
+ "animation_controllers": {
+  "controller.animation.qol_gigatitan.move": {
+   "initial_state": "ground",
+   "states": {
+    "ground": {
+     "animations": [
+      {
+       "walk": "query.modified_move_speed > 0.05"
+      },
+      {
+       "turn": "!(query.modified_move_speed > 0.05) && math.abs(query.yaw_speed) > 25.0"
+      },
+      {
+       "watch": "!(query.modified_move_speed > 0.05) && query.property('qol:watch')"
+      },
+      {
+       "stand": "!(query.modified_move_speed > 0.05) && math.abs(query.yaw_speed) <= 25.0 && !query.property('qol:watch')"
+      }
+     ],
+     "transitions": [
+      {
+       "open": "query.property('qol:wings')"
+      },
+      {
+       "hop": "!query.is_on_ground && !query.is_in_water"
+      }
+     ],
+     "blend_transition": 0.12
+    },
+    "hop": {
+     "animations": [
+      "hop"
+     ],
+     "transitions": [
+      {
+       "open": "query.property('qol:wings')"
+      },
+      {
+       "ground": "query.is_on_ground || query.is_in_water"
+      }
+     ],
+     "blend_transition": 0.1
+    },
+    "open": {
+     "animations": [
+      "open"
+     ],
+     "transitions": [
+      {
+       "land": "!query.property('qol:wings')"
+      },
+      {
+       "glide": "query.all_animations_finished"
+      }
+     ],
+     "blend_transition": 0.1
+    },
+    "glide": {
+     "animations": [
+      "glide",
+      "bank"
+     ],
+     "transitions": [
+      {
+       "land": "!query.property('qol:wings')"
+      }
+     ],
+     "blend_transition": 0.1
+    },
+    "land": {
+     "animations": [
+      "land"
+     ],
+     "transitions": [
+      {
+       "open": "query.property('qol:wings')"
+      },
+      {
+       "ground": "query.all_animations_finished"
+      }
+     ],
+     "blend_transition": 0.15
+    }
+   }
+  },
+  "controller.animation.qol_gigatitan.act": {
+   "initial_state": "rest",
+   "states": {
+    "rest": {
+     "transitions": [
+      {
+       "strike": "query.property('qol:strike') || variable.attack_time > 0.0"
+      },
+      {
+       "call": "query.property('qol:call')"
+      }
+     ],
+     "blend_transition": 0.08
+    },
+    "strike": {
+     "animations": [
+      "strike"
+     ],
+     "transitions": [
+      {
+       "rest": "query.all_animations_finished"
+      }
+     ],
+     "blend_transition": 0.1
+    },
+    "call": {
+     "animations": [
+      "call"
+     ],
+     "transitions": [
+      {
+       "rest": "query.all_animations_finished"
+      }
+     ],
+     "blend_transition": 0.1
+    }
+   }
+  }
+ }
+}
