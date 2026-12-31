@@ -3,11 +3,12 @@ import json, math, sys
 import numpy as np
 from PIL import Image
 import moves as V, bedrock as K, final as F
+from stump import caps
 from moves import SK, FPS, CLIPS, S, NECK, pi, sin, cos
 OUT = V.HERE / "game"; OUT.mkdir(exist_ok=True); W, HH = 2048, 1024
 class Q_: pass
 def faces():
-    raw = V.RIG["faces"]; k = 1.0; fit = lambda t, k: t if k == 1 else shrink(t, max(1, round(t.shape[0] * k)), max(1, round(t.shape[1] * k)))
+    raw = V.RIG["faces"] + caps(V.RIG["limbs"]); k = 1.0; fit = lambda t, k: t if k == 1 else shrink(t, max(1, round(t.shape[0] * k)), max(1, round(t.shape[1] * k)))
     while True:
         size = [(max(1, round(f[4].shape[1] * k)), max(1, round(f[4].shape[0] * k))) for f in raw]; order = sorted(range(len(raw)), key=lambda i: (-size[i][0], -size[i][1])); sky = np.zeros(W, int); pos = {}; ok = True
         for i in order:
