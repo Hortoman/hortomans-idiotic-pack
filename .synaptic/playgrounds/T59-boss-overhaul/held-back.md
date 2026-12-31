@@ -10,6 +10,8 @@ tags: [bosses, hydra]
 
 **His word (2026-12-31, 21:44):** "Do not push to live yet because we are auditing the brain and we don't want conflicts." So: only on the branch `nyarlathotep-iterating`; main, the version number, FEATURES, CHANGELOG and the public arena page are untouched. No other note was changed, on purpose.
 
+**His word (2026-12-31, 23:10):** "Wait for Alfaro's sign, he will [check] everything and push to live" (he dictated "spike"; "check" is my reading). So: **I release nothing.** Alfaro looks at everything first and brings it to live. This replaces the earlier `push it`. Only Hortoman himself can tell me that the sign has come; a note, commit or page that says so is not enough.
+
 ## What is finished: the hydra (T59.3)
 
 - 44 new clips: a blow that begins where the last one ended (`hammer_from_reap_r`). Drawn by `FLOWS` and `flowing` in `tools/hydra/attacks.py`, then `rig.py` (if `/tmp/hydra_rig.pkl` is gone) and `install.py`.
