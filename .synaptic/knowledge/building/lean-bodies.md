@@ -8,7 +8,7 @@ tags: [building, mobs, performance, looks]
 
 # More detail for less
 
-Two trials and four proofs, **counted on the files, not seen in the game**. What a face, a box, a bone, a hole or a big sheet costs on a phone is not known: the *Automatic Test* of the performance hall asks exactly that ([measuring](performance.md)). Until it is answered, treat the savings as counts, not frames.
+Two trials and four proofs, **counted on the files, not seen in the game**. **What a phone answered (2026-12-31, [measuring](performance.md)): bones and the material for holes cost; faces, boxes and holes drown in the noise.** So fold bones first and lighten faces only for memory or for a scene with hundreds. For the rest, treat the savings as counts, not frames.
 
 | Animal | Faces | Bones | Sheets, MB | Outline off, mean / worst |
 |---|---|---|---|---|
@@ -55,7 +55,7 @@ Example to copy: [`solifuge.py`](../../../tools/remodel/mobs/solifuge.py). Expor
 2. **Hair, bristles, teeth, claws and fringes are cut plates** (`sheet_`, `bristles`): one plate through the axis carries a whole row on both edges. 335 boxes with 2,010 faces became 84 plates with 84. A slanted line one texel thin falls apart into loose squares, because its texels only touch at the corners: make a bristle two texels or more along the limb, start it inside the limb with the colour of the limb, and use half as many. A level plate on a belly shows its edge to whoever stands beside it, as pale strokes: slant it. The material must be `entity_alphatest`, which draws both sides.
 3. **The plate goes through the corners of the limb,** not through the middle of its sides: there the roots show as slits. Thick at the root, dark to pale, fewer and unbroken: thin ones become dotted lines.
 4. **No plate may cross what names the animal.** Bristles of the feeler lay over the jaws like stitches; the renderer said whose they were. Measure the trait: jaws 18 % of the front view before, 24 % after.
-5. **Only the joints that a clip or a script names are bones.** Everything else is a turned box in its parent (`fold`): no corner moved by .001 units in any clip, and nothing in the pack names the 44 that went. Bones with a locator stay; those named by a script, a look-at or `part_visibility` go in `--keep`.
+5. **Only the joints that a clip or a script names are bones.** On a finished animal: `tools/light/bones.py`. Everything else is a turned box in its parent (`fold`): no corner moved by .001 units in any clip, and nothing in the pack names the 44 that went. Bones with a locator stay; those named by a script, a look-at or `part_visibility` go in `--keep`.
 6. **Ramps stretch the colour:** compare the finished animal with today's coat part by part, not the hex values. The solifuge first came out 27 steps of 255 lighter than today's without anybody meaning it; now 5.
 7. Look at it after every round, front, side, above and in the walk. A limb wider than the old one gets pierced by its neighbour's knee.
 

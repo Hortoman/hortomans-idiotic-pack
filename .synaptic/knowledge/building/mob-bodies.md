@@ -48,7 +48,7 @@ Our proposal, from Microsoft's [150 MB](https://learn.microsoft.com/en-us/minecr
 
 - **How to stay below it with more detail:** [more detail for less](lean-bodies.md). A new body can aim at 600 to 1,100 faces.
 - **Memory is the scarce thing for the whole pack:** each sheet counts width x height x 4, seen or not. Empty rows at the foot count too: cutting them saved about 30 MB. A side need not be a power of two.
-- **Bones are joints, not boxes.** A box can carry its own turn inside a bone. The finished Thylacoleo has 293 boxes, 201 of them turned, on 58 bones.
+- **Bones are joints, not boxes: on a phone a bone costs, a box or a face hardly** ([measured](performance.md)). A box can carry its own turn inside a bone. Last of all, `tools/light/bones.py` folds those nothing moves and `tools/light/solid.py` says whether the animal may wear the plain material. The finished Thylacoleo has 293 boxes, 201 of them turned, on 58 bones.
 - **Where detail pays:** texels per unit 3 on the head, 4 or 5 on eye and lids, 2 on hands, 1.25 to 2 on the body, 1 inside. In play 1, 2 and 3 look the same.
 - **Faces that no pose shows** get one flat colour and cost one texel. Do it last, and look at sleep, bite and scream first.
 - Left and right limbs in a mirror share their paint. Forms that share the sheet cost no memory; each coat is a whole sheet.

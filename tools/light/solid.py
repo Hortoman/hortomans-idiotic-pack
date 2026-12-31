@@ -53,8 +53,8 @@ def backs(F, T, view):
         u, v = (X * d[1] - Y * d[0]) / E, (Y * r[0] - X * r[1]) / E; z = a[2] + u * r[2] + v * d[2]; s = Z[int(front), y0:y1, x0:x1]; m = (u >= 0) & (u < 1) & (v >= 0) & (v < 1) & (z > s); s[m] = z[m]
     return int((Z.max(0) > -1e8).sum()), int((Z[0] > np.maximum(Z[1], -1e8) + .05 * PX).sum())
 def one(job):
-    name, moments = job; geo, anim, dance = pack(); d = load(RP / f"entity/{name}.entity.json")["minecraft:client_entity"]["description"]; geos = [geo[g] for g in d["geometry"].values() if g in geo]
-    if not geos: return name, None, 0, 0, 0
+    name, moments = job; geo, anim, dance = pack(); d = load(RP / f"entity/{name}.entity.json")["minecraft:client_entity"]["description"]; geos = [geo[g] for g in d["geometry"].values() if g in geo and any(b.get("cubes") for b in geo[g]["bones"])]
+    if not geos or not all((RP / f"{t}.png").exists() for t in d["textures"].values()): return name, None, 0, 0, 0      # a body or a sheet of the game itself
     h = holes(d, geos); S = list(sides()); n = px = bad = 0
     if h: return name, h, 0, 0, 0
     own = set(d.get("animations", {}).values()) | {a for a in anim if a.startswith(f"animation.qol_dance.{dance.get(d['identifier'], '-')}.")}; clips = [anim[a] for a in sorted(own) if a in anim] or [{}]
