@@ -22,5 +22,7 @@ Nothing from here sees the game. There are three levels, never mixed up:
 - `creatures_test` needs `PACK_ROOT=<folder that holds QoL_BP>`; `babel_test` needs the files written by `babel_gen.py` (needs numpy). As of 2026-12-29, **46/46** tests pass on `feat/ux-minimap-zoo`.
 - `minimap_ux_test.mjs` checks PNG RGBA bounds (`glyph_E2.png`), 16 arrow/compass orientations, `server_form.json` & `hud_screen.json` invariants, mock read budgets, `2.5D Relief` / `Rei 2D Satellite` parity and zero-read swaps, plus dynamic Zoo mob grouping (`ZOO.mobs.length + 1`); real Android FPS, GC pressure and font pitch remain in-game checks.
 - `handoff_check.py` only sees the first name of `export const A = 1, B = 2`: one export per line.
-- Mojang's sample files: `git clone` of `Mojang/bedrock-samples` works; downloading single files from the web does not.
+- Mojang's sample files: `git clone` of `Mojang/bedrock-samples` works; so did single files from `raw.githubusercontent.com` (2026-12-31).
+- **A player on the official server, without a phone:** a small pack of its own beside ours that depends on `@minecraft/server-gametest` and calls `spawnSimulatedPlayer`; the world needs the Beta APIs experiment. Turn fall damage off and give it resistance and regeneration first, or it dies of its own arrival and answers nothing. It walks, stands, enters the zoo and plays the Automatic Test; it draws nothing. Copy the packs into the server's folders, no `.mcaddon` needed.
+- Tests with a time budget (`rush_test`) may fail when all run at once on a busy computer: run them alone before believing it.
 - What he has to try: [game tests](../../playgrounds/T3-game-tests/tasks.md). What he already confirmed is at the top of that page.

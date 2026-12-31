@@ -95,7 +95,7 @@ Microsoft's line is 150 MB of sheets; today's menus and portraits take 22 of it,
 | epics with one body as well | **115** |
 | and a whole extra coat for each alpha | 171, does not fit |
 
-So an alpha is told apart by size, scars and light, or by tinting zones of the same sheet (untried). Not known: whether the game keeps every sheet of a pack loaded.
+So an alpha is told apart by size, scars and light, or by tinting zones of the same sheet (five ways wait in the next picture of the performance hall: [which](../building/performance.md)). Not known: whether the game keeps every sheet of a pack loaded.
 
 ## If one day it leaves the pack
 

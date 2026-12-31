@@ -50,21 +50,48 @@ The world kept 20 of 20 and our scripts 5 to 6 ms a tick: **drawing gives way fi
 | BONES STILL | the same | 121, 24 move | it is the bone: fold bones | with MORE BONES slower, it is the *move*: fewer clips and formulas, thin the keys | |
 | HOLES | sheet without holes | half of it holes | hair of fewer plates | plates for hair are fine | |
 | SOLID SKIN | `entity_alphatest` | `entity`: no holes, backs not drawn | | leave the material alone | solid material for every body without holes: no look changes |
-| BIG SHEET | .06 MB | 8 MB, same picture | sheets cost speed: finer paint only where seen | only memory counts, see the texture budget | |
+| HEAVY CLIPS | one clip, 24 channels, 120 keys | three at once, 72 and 2,952, the same move; our heaviest, a Baryonyx walking, has 80 and 2,211 | from afar one thin clip, and fewer channels in new moves | clips only weigh in the file: let new moves come | |
 | 0 10 20 40 | so many plain bodies | | first figure: the ceiling. If the last is still there, the light rows say nothing | | |
 | FAR BODY | full Diprotodon | its plain body | | not worth making for others | `far.py` for the other herd animals |
 | BARE THINGS | 40 bodies | and 80 small boxes | being there costs: fewer things, whatever they look like | many small things are fine | |
 | GROUPS | 40 bodies, 35 Diprotodon | 40 and 5 groups of seven | | groups only help the server | groups for three more animals ([large scale](large-scale.md)) |
-| FIGURES | 40 bodies, 35 Diprotodon | 40 and 35 still figures | | a figure costs what an animal costs: count them as animals in a hall | dioramas may stay full |
+| BUSHES | 40 bodies | and 200 blocks of two crossed plates | (of the whole hall) plants by hand, not by the hundred; plates before boxes | decor of blocks is free: plant | |
 | MAP ON | 20 and 40 Baryonyx | with the map | the minimap is next | leave the map alone | |
 | ARRIVAL | ten at once | one a second | | arrivals need no care | (longest frame) let them come one by one |
 
 Let the tool read it: type the board into a file, one line a row, `MORE FACES: 28.1 40.2 64.0 45.1`, and `python3 tools/phone_ruler.py --read photo.txt`. It takes the noise from the plain readings of the photo itself, asks for three times that, says *cannot tell* when a pair stood at the ceiling or drowned in noise, and puts a whole Baryonyx together from the parts to see whether it comes out as measured. By eye: the two blue figures against the two yellow ones beside them. Under a tenth of a body nothing is worth doing.
-`tests/lab_photo_test.mjs` plays the whole test with made-up phones (`RUNS=12 SEED=12 SHOW=mixed` for more of them and to see the boards). **Not run on a phone yet.** What it cannot say: anything about another phone, about animals close by that fill the screen, memory, warming up over an hour, or clips made of keys instead of formulas.
+`tests/lab_photo_test.mjs` plays the whole test with made-up phones (`RUNS=12 SEED=12 SHOW=mixed` for more of them and to see the boards). The rows of today: 1,509 verdicts over 156 pictures of 13 phones, none false. An arrival is only blamed for a frame over 80 ms: shorter ones come by themselves, and gave a false answer in 3 of 100 pictures. **Not run on a phone yet.** What it cannot say: anything about another phone, about animals close by that fill the screen, memory, or warming up over an hour.
 **What others say, to be checked by it:** the community wiki has seen "no performance impact regarding bone count", boxes matter only by the thousand, "below 30" loaded entities is optimal ([page](https://wiki.bedrock.dev/meta/addon-performance.html)); Microsoft's modelling guide, second hand, says fewer bones and boxes help. Nobody gives a figure.
 **Real animals hide what they are.** Beyond 14 blocks a Diprotodon is drawn with its plain body (338 faces, not 871), so in the hall it always is. Compare herds with the same number of heads.
 
-**Mojang's own ruler, without VS Code.** `python3 tools/phone_ruler.py --start` on a computer in the same network prints the line to type in the game's chat, starts the Automatic Test and writes each row's figures by itself, no picture at all: the hall says aloud what it measures (`[lab] ...`) when nobody but a computer asked for it (`scriptevent qol:lab auto`). It speaks the protocol of [Mojang's debugger](https://github.com/Mojang/minecraft-debugger). The device needs Settings > Creator > Enable Client Diagnostics; then come its frames, its render time and its memory. Tried with the official server (145 figures, no frames: a server draws nothing). **Never tried from a phone**, and no page says whether one can.
+**Which rows went out** (after 2.91.102): BIG SHEET and FIGURES, for HEAVY CLIPS and BUSHES. The run on 2.91.102 answers both; `--read` still understands its picture. Once that picture is read, any other row it settled can go the same way: a row takes 38 seconds.
+
+**Five samples of colour hang over the board in the picture**, and only then (`make_tint_samples.py`, `showSamples`), so no row pays for them. Question P48: may an alpha have its own colours without a sheet of its own? Left half: painted as it should come out. Right half: one grey sheet, tinted by the game in zones. *A way works where both halves look alike.*
+| | Way | Colours | Zones |
+|---|---|---|---|
+| 1 | `color` in the render controller, one controller a zone | any | made of bones |
+| 2 | the same field, material `entity_alphatest_change_color` | any | one, painted: alpha 255 takes the tint, 4 keeps its paint, 0 is a hole |
+| 3 | `minecraft:color` on the entity, that material | 16 dyes | the same |
+| 4 | `minecraft:color` and `minecraft:color2`, material `entity_alphatest_multicolor_tint` | 16 x 16 dyes | two, painted red and green; no colour of the sheet stays |
+| 5 | `overlay_color`, one controller a zone | any, laid over at half strength, so the paint flattens | made of bones |
+
+Why five: the reference has the field `color`, but [others](https://github.com/GeyserExtensionists/GeyserModelEngine/pull/77) report that the game ignores it on animals of a pack (MCPE-183985; its page could not be opened) and tint with `overlay_color`. How the masked material mixes is [written down](https://github.com/MicrosoftDocs/minecraft-creator/blob/main/creator/Documents/material-files.md), and the 0, 2 to 4 and 255 are counted on the game's own sheets (sheep, tame wolf, leather horse armour). All five load on the official server; what a device draws nobody has seen. If only 3 works, an alpha can have one of 16 colours in one painted zone; if 1 or 2 works, any.
+
+**What our scripts take, measured on the official server** (2026-12-31, a player made by the game's test tools, on a Mac under translation, so the order counts, not the figure; a phone showed 5 to 6 ms in the hall):
+| Where | ms a tick | What it is |
+|---|---|---|
+| open land, standing | 1.4 (1.3 to 2.2) | spread thin, nothing over .3 |
+| open land, walking | 2.4 to 3.7 | nearly all the map drawing new land |
+| 46 animals in a herd | 1.6 | |
+| the chicken jockeys' event | 2.4 to 2.8 | |
+| zoo | 3.3, now 2.35 | its plan was worked out anew twice a second: 1.3 ms, now .17; every tenth tick went from 15 to 5 ms |
+
+What is left in the zoo is the map looking again at what stands round the player, the price of being fresh; it was left alone.
+**Two traps of the game's own profiler** (`script profiler start`, `stop`): it overcharges calls that take next to nothing (`system.currentTick` looks like 3 µs and is under .3), and it books the sleep between two ticks on whatever ran last. It tells *who calls what*; how long a loop takes only the pack's own clock tells, over 200 ticks. And the first loop after the sleep pays a tenth of a millisecond for waking up, whichever it is.
+
+**Weight, counted:** 251 MB unpacked, 55 MB to download: sheets 38, clips 8, sounds 3, models 2, scripts 2, structures 1. Our pictures are already as small as they go without loss (.4 % left), and nothing big is there twice or unread. Short numbers in the clips (`tools/light/short.py`, and `quad.py` writes so by itself) take 51 KB of text from each animal of the first family, but the zip squeezes noughts by itself: to the download it is nothing. So weight only comes down with fewer or smaller sheets.
+
+**Mojang's own ruler, without VS Code.** `python3 tools/phone_ruler.py --start` on a computer in the same network prints the line to type in the game's chat, starts the Automatic Test and writes each row's figures by itself, no picture at all: the hall says aloud what it measures (`[lab] ...`) when nobody but a computer asked for it (`scriptevent qol:lab auto`). It speaks the protocol of [Mojang's debugger](https://github.com/Mojang/minecraft-debugger). The device needs Settings > Creator > Enable Client Diagnostics; then come its frames, its render time and its memory. Tried with the official server (145 figures, no frames: a server draws nothing). The way a phone goes (the game calls the computer: `/script debugger connect <its address> 19144`) was tried with the official server too, a whole test long. **Never tried from a phone**, and no page says whether one can.
 
 **Ways to spend less.** Counted on the files; what each gives on a phone is not measured yet.
 - *A plain body from afar* (`tools/light/far.py`). The render controller chooses the geometry with `query.distance_from_camera`: same bones, moves and sheet, only the boxes that show. Diprotodon 330 to 180 boxes from 14 blocks, ants 95 to 60 from 8 and 12. No picture is added. Run the tool again after a new body, new moves, `looks_to_zoo.py` or `make_ants.py`. On a new animal, look at it from three sides: a chain of boxes (sting, feeler, leg) must keep every link, and left and right lose the same boxes.
