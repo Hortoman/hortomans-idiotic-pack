@@ -917,6 +917,8 @@ exports.ENOUGH = exports.pose = exports.step = exports.fights = exports.hydraSon
 exports.wake = wake;
 exports.pull = pull;
 exports.ends = ends;
+exports.layAsleep = layAsleep;
+exports.strays = strays;
 exports.fightHere = fightHere;
 exports.stopHere = stopHere;
 exports.labStart = labStart;
@@ -1602,11 +1604,25 @@ function ends(f, o, how) {
             }
             catch { }
         } });
-    (0, boss_kit_js_1.later)(f, N + 1, () => { const g = K.start(f.dim, f.base, { id: `${f.id}:5`, reach: f.reach }), last = m.how === "chase_r" ? "death_r" : m.how === "chase_l" ? "death_l" : m.how === "clash" ? "death" : ["death", "death_r", "death_l"][Math.floor(Math.random() * 3)]; g.root = f.root; g.yaw = m.a; g.loc = m.c; K.body(g, "5", m.how, m.c); g.stage = "scene"; g.then = () => { K.setAct(g, last); g.then = () => { g.stage = "over"; all(g, "§7§oNothing is left that could be called it."); K.drop(g); }; }; K.drop(o); K.drop(f); });
+    (0, boss_kit_js_1.later)(f, N + 1, () => { const g = K.start(f.dim, f.base, { id: `${f.id}:5`, reach: f.reach }), last = m.how === "chase_r" ? "death_r" : m.how === "chase_l" ? "death_l" : m.how === "clash" ? "death" : ["death", "death_r", "death_l"][Math.floor(Math.random() * 3)]; g.root = f.root; g.yaw = m.a; g.loc = m.c; K.body(g, "5", m.how, m.c); g.stage = "scene"; g.then = () => { K.setAct(g, last); g.then = () => { g.stage = "over"; all(g, "§7§oNothing is left that could be called it."); const over = home(g)?.over; K.drop(g); over?.(); }; }; K.drop(o); K.drop(f); });
 }
 function gone(f) { const o = f.twin; clear(f); K.drop(f); if (o)
     K.drop(o); }
-const mine = (player) => [...exports.fights.values()].filter((f) => f.dim.id === player.dimension.id && !f.arena), stones = new Map();
+const home = (f) => { for (let q = f; q; q = q.root)
+    if (q.home)
+        return q.home; return undefined; };
+function layAsleep(dim, base, id, yaw, over) { for (const f of exports.fights.values())
+    if (f.id?.startsWith(id))
+        return f; const f = K.start(dim, base, { id, reach: exports.HOME_R }); f.yaw = yaw; f.home = { over }; K.body(f, "1", "limp"); f.stage = "sleep"; return f; }
+function strays(dim, c) { try {
+    for (const e of dim.getEntities({ families: [exports.FAMILY], location: c, maxDistance: 70 }))
+        if (e.typeId !== "qol:hydra_goop" && ![...exports.fights.values()].some((f) => f.e?.id === e.id || f.more.some((m) => m.e?.id === e.id)))
+            e.remove();
+}
+catch (x) {
+    (0, util_js_1.warnOnce)("hydra-strays", x);
+} }
+const mine = (player) => [...exports.fights.values()].filter((f) => f.dim.id === player.dimension.id && !home(f)), stones = new Map();
 function fightHere(player, ph = "1", opts = {}) {
     stopHere(player);
     const l = player.location, v = player.getViewDirection(), n = Math.hypot(v.x, v.z) || 1, base = { x: Math.floor(l.x + v.x / n * 18) + 0.5, y: Math.floor(l.y), z: Math.floor(l.z + v.z / n * 18) + 0.5 };

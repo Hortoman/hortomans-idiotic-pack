@@ -82,7 +82,7 @@ export function runs(D, x, z, ground) {
 export function finery(D) {
   const r = rng(D.site.seed ^ 0x5bd1e995), F = D.F, out = [], free = (x, z) => D.pillars.every((p) => Math.hypot(p.x - x, p.z - z) > p.r + 2.4), mid = F + 5;
   for (let i = -BIG; i <= BIG; i += 9) for (let k = -BIG; k <= BIG; k += 9) { const d = Math.hypot(i, k); if (d < D.rim(Math.atan2(k, i)) - 3 && d > 14) out.push([i, mid, k, "light"]); }          // so faint that it is hardly seen, enough that nothing hatches in the dark corners
-  for (const q of D.roots) out.push([q.x, F + q.end, q.z, "root"]);
+  for (const q of D.roots) out.push([q.x, F + q.end, q.z, "root", q.end > 3 ? 1 : 0]);
   for (let i = -BIG; i <= BIG; i += 3) for (let k = -BIG; k <= BIG; k += 3) {
     const x = i + Math.floor(r() * 3), z = k + Math.floor(r() * 3), d = Math.hypot(x, z), a = Math.atan2(z, x), e = r(), g = noise(x, z, 8, D.s + 13); if (d > D.rim(a) - 1.5 || !free(x, z)) continue;
     if (d > D.hole + 3) { if (e < 0.34 * g + 0.1) out.push([x, mid, z, "spike", 1 + Math.floor(r() * r() * 6)]); else if (e < 0.52 && (water(D, x, z, 3) || g > 0.72)) out.push([x, mid, z, "berries", 2 + Math.floor(r() * 6)]); else if (e < 0.6) out.push([x, mid, z, "hair"]); }
