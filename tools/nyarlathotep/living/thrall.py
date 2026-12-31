@@ -51,8 +51,9 @@ class Thrall(King):
             go("hips", [V(e * 8, 54, 13), V(e * 13.6, 51, 7), V(e * 13.4, 46.6, -.6), V(e * 9, 42.6, -4.6), V(e * 5.6, 38, -3.4), V(e * 7.6, 33, 1.6)], [6, 5.2, 4.4, 3.6, 2.6, .3], (MIX[1] if e < 0 else MIX[0]), None, 6, (e, 0, -.4), smooth=7, solid=False)
         for k in range(8):                                                                        # and below it what has found nothing to hold yet
             x = (k - 3.5) / 3.5; L = (16, 27, 20, 33, 25, 30, 18, 22)[k]; p = V(x * 15, 58 - 3 * (1 - abs(x)), 21 - 6 * x * x + 3 * (k % 2)); w = 4.6 - 1.2 * (k % 3) * .6; go("mass", [p, p + V(x * 3, -L * .4, 2.6), p + V(x * 2 + math.sin(k * 2.7) * 2.4, -L * .75, 1.0), p + V(x * 4 + math.sin(k * 2.7) * 4, -L, 5)], [w, w * .8, w * .5, .15], MIX[(2 * k + 1) % 7], None, 5, (0, 0, 1), solid=False)
-        A = np.linspace(-1.85, 1.85, 13); fan(B, "mass", [(math.sin(a) * 17, 80 + 13 * math.cos(a), 20) for a in A], [(math.sin(a) * (52 + 7 * math.sin(i * 2.7)), 86 + math.cos(a) * (50 + 7 * math.sin(i * 2.7)), 38) for i, a in enumerate(A)], 4.6, .80, .50)
-        empty(B, "mass", (-30, 96, 30), (-6, -34, -6), (1, 0, .3), 13); empty(B, "mass", (34, 90, 34), (7, -30, -4), (1, 0, -.3), 12); face_off(B, "mass", (17, 112, 21), (3, -19, -7), (1, 0, -.1), 14)
+        if not getattr(s, 'bare', False):
+            A = np.linspace(-1.85, 1.85, 13); fan(B, "mass", [(math.sin(a) * 17, 80 + 13 * math.cos(a), 20) for a in A], [(math.sin(a) * (52 + 7 * math.sin(i * 2.7)), 86 + math.cos(a) * (50 + 7 * math.sin(i * 2.7)), 38) for i, a in enumerate(A)], 4.6, .80, .50)
+            empty(B, "mass", (-30, 96, 30), (-6, -34, -6), (1, 0, .3), 13); empty(B, "mass", (34, 90, 34), (7, -30, -4), (1, 0, -.3), 12); face_off(B, "mass", (17, 112, 21), (3, -19, -7), (1, 0, -.1), 14)
         [spike(go, "chest", V(e * x, y, z), (e * .5, 1, .1), L, 3.4, (e * 2, 0, 4)) for e, x, y, z, L in ((-1, 12, 88, 6, 15), (1, 13, 87, 7, 11), (1, 9, 90, 4, 18))]
         for k, (row, P, d) in enumerate(s.legs):
             W = np.array((21, 17, 13.4, 10.6, 8.2, 6.0, 3.8, .2)) * FAT[k]; sd = np.cross(d, V(0, 1, 0))

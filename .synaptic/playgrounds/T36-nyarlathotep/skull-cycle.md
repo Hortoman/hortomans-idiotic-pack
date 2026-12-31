@@ -17,6 +17,13 @@ tags: [bosses, nyarlathotep]
 - **The first tower drops the skeleton when it dies.** A desperate skull worm can jump into it and skip that growing.
 - He asked for questions if anything is unclear.
 
+**His answers (2026-12-31, 22:25):**
+
+- Skeleton: whoever jumps into it is **body 3 with skeleton**.
+- A tendril body is beaten: the skull lies there helpless, **but every living worm and every tower goes to help it**, as fast as they can, which is not fast. A worm feeds it (one step up). A tower takes it into itself and spits it out again, a worm once more.
+- The throw: the skull **bites and hangs on**, which counts as its first meal.
+- The tower begins **at once**: swallowing and spitting takes some **2.5 s**.
+
 It replaces "three meals, then a bloom" of [the fight, 4](fight.md).
 
 ## Why he saw it
@@ -31,7 +38,7 @@ Body 4 (`phase4`) is drawn without a skull, body 6 (`grown`) with one, and nine 
 
 ## Steps
 
-- [ ] his answers
+- [x] his answers
 - [ ] the two tendril bodies: pictures for him first
 - [ ] the account (`nyar_blood.js`): one skull, four steps
 - [ ] throw, skeleton, jump
