@@ -6,7 +6,7 @@ import { world, system, ItemStack } from "@minecraft/server";
 import { ZOO } from "./zoo_data.js";
 import { warnOnce } from "./util.js";
 import { MOUNTS, tame as tameMount } from "./mounts.js";
-import { FLOOR, WINGS, CHESTS, HALF, CORE, LAB, plan as layout, land, design as buildings, nameplate } from "./zoo_land.js";
+import { FLOOR, WINGS, CHESTS, CORE, LAB, plan as layout, land, design as buildings, nameplate } from "./zoo_land.js";
 import { country, wholeLand } from "./zoo_island.js";
 import { tendSettlers } from "./zoo_mars.js";
 import { terrainTick, forget, isDone } from "./zoo_terrain.js";
