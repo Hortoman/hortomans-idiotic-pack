@@ -71,7 +71,7 @@ Snails are no arthropods: they belong to the branch and do not carry the family 
 ## Nests (ideas; the ants are the owner's)
 
 - **Deepened in [two super nests](hortoark-nests.md)** (2026-12-31, on paper): a city of ants and a termite house that breathes. The rule the player learns lies in the floor or the air; the animals only confirm it.
-- **Termites today:** five kinds that stroll and nothing else: no attack, no drops. A mound stands in the safari's Outback, solid, and in the museum; none in the wild.
+- **Termites today:** five kinds that stroll and nothing else: no attack, no drops. A mound stands in the safari's Outback, solid, and in the museum; none in the wild. **In cool wet woods** termites live inside one log, build no mud roads and no mound: there the sign is a hollow log and its pellets; the mound belongs in dry land.
 - **Events that follow each other:** a robbed store starts a raid; a mound left empty is taken by whip spiders; a mound opened by the *Palorchestes* leaves black earth.
 
 ## A bee of our own (the designer's choice, 2026-12-31)

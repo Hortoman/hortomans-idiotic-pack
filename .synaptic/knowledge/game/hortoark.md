@@ -34,7 +34,7 @@ A family names the ground and the climate it bears; who can live in a land is wo
 **A land owes five pieces:** a plant that answers, a resource, a danger, an event with a warning (6 to 20 days of rest, and it belongs to the place, not to the player), and a trace that stays. Two families move it and two others live off it. Each land gives one thing that another one needs.
 
 **Only the Redwoods are designed**, on the [redwood valley](../../../tools/redwood/README.md):
-- the cone stays shut until heat or a boring beetle opens it, as in the real tree ([source](https://www.nps.gov/parkhistory/online_books/science/12/chap10.htm), read as a summary)
+- the cone stays shut until heat or a boring beetle opens it, as in the real tree ([source](https://www.nps.gov/parkhistory/online_books/science/12/chap10.htm), read as a summary). **Corrected 2026-12-31:** that is the giant sequoia, not the coast redwood; seed falls all year and dies on the litter, so what fire gives is **bare soil**. The plant answers to bare soil, however it was made: fire, a digging beetle, a rotten log. Our wood joins fire (Sierra) and fog (coast): a licence
 - bark that does not burn, shed where the Megatherium sharpens its claws
 - the low branch: leaves fall without wind, look up
 - the quiet fire: a smell of smoke the night before; it burns litter, never trunks nor anything built, every 12 days at most
