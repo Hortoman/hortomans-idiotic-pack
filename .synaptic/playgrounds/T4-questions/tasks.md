@@ -41,7 +41,7 @@ Also from the megafauna's designer, on [Hortoark](../../knowledge/game/hortoark.
 - [ ] T4.20 [Five ranks](../../knowledge/building/species-ranks.md) for species: legendary, epic, unique, normal, background: A* use them in place of the five classes · B keep the classes of T4.14 · C neither
 - [ ] T4.21 The alpha, the strongest one of its species, a miniboss if the species is epic: A* yes, and it is also how a "perfect" one looks · B yes, apart from the tiers · C no alphas
 - [ ] T4.22 "Epic" means two things, a rank and the third tier: A* the tier gets another word, he picks it · B the rank gets another word
-- [ ] T4.23 (asked anew, 2026-12-31) [The bugs](../../knowledge/game/hortoark-bugs.md) as a branch inside Hortoark, usable outside it: A* yes, and the big five wait there for a version that lived · B a theme of their own, caves and dungeons. And an insect house beside the museum for all of them: yes* or no
+- [x] T4.23 (asked anew, 2026-12-31) [The bugs](../../knowledge/game/hortoark-bugs.md) as a branch inside Hortoark, usable outside it: A* yes, and the big five wait there for a version that lived · B a theme of their own, caves and dungeons. And an insect house beside the museum for all of them: yes* or no · **A, "sí, como una rama suya"; and the insect house, "sí, un área nueva"** (2026-12-31; all his answers: [the bugs](../../knowledge/game/hortoark-bugs.md#what-the-owner-answered-2026-12-31))
 - [ ] T4.24 Pelican and frigatebird: A* keep their chest · B companions without a chest, as the designer would like
 - [ ] T4.25 Bosses that can be tamed one day: A* none for now · B he says which
 

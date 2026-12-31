@@ -8,7 +8,7 @@ tags: [game, mobs, builds]
 
 # Hortoark: two super nests
 
-**State: a draft made for the megafauna's designer (2026-12-31), on paper. The owner has not seen it; ants and anthills are his. Nothing is built, nothing was seen in the game.** The shapes were planned and checked by a script on 200 seeds each; planner, pictures and the long version are not in this repository. Today's nest: [ants](ants.md). The branch they belong to: [the bugs](hortoark-bugs.md).
+**State: a draft made for the megafauna's designer (2026-12-31), on paper. The owner has seen both nests and chose to start small, "en los de hoy": step 1 of [what to build first](#what-to-build-first-a-proposal) is built in today's anthills, not seen in the game. The City and the House are not built.** The shapes were planned and checked by a script on 200 seeds each; planner, pictures and the long version are not in this repository. Today's nest: [ants](ants.md). The branch they belong to: [the bugs](hortoark-bugs.md).
 
 | | **The City** (ants) | **The Breathing House** (termites) |
 |---|---|---|
@@ -94,14 +94,14 @@ Checked on every plan: each room reached by a body 3 wide and 4 high, two separa
 
 ## What to build first (a proposal)
 
-1. **Crumbs, feeding and the larder in today's nest.** No new shape and no new body: floor blocks from the plan, a worker that walks the food to the cell, one room where prey is brought. It gives the owner more of [the colony he wants](ants.md#colony-he-wants) and tries the rule before anything big is dug.
+1. **Crumbs, feeding and the larder in today's nest. Built 2026-12-31:** [how](ants.md#anthills-more-alive-2026-12-31). No new shape and no new body: floor blocks from the plan, a worker that walks the food to the cell, one room where prey is brought. It gives the owner more of [the colony he wants](ants.md#colony-he-wants) and tries the rule before anything big is dug.
 2. The City's plan. 3. The House, which needs the draught and the gates.
 
 A small map for places with storeys is being worked out apart. Both nests must be playable without it.
 
 ## Chosen for the draft (my choice, he may change it)
 
-Ants forgive in the City; in small nests they stay angry for good, his rule · a load prolongs the smell · guilds of three ant kinds · a City in one of 30 of his anthills, or only in Hortoark · loot below the chests of Mars: no diamond, no netherite, at most 4 emeralds in a City.
+**Settled by him (2026-12-31):** ants forgive in the City ("se calman al rato, y se puede volver"); in small nests they stay angry for good, his rule. **Still my choice:** a load prolongs the smell · guilds of three ant kinds · a City in one of 30 of his anthills, or only in Hortoark · loot below the chests of Mars: no diamond, no netherite, at most 4 emeralds in a City.
 
 ## Dropped
 
@@ -113,11 +113,10 @@ Ants forgive in the City; in small nests they stay angry for good, his rule · a
 
 ## Only the owner can answer
 
-They go with [T4.23](../../playgrounds/T4-questions/tasks.md), once he has seen the bugs.
-1. May ants forgive in the City, or stay angry for good as today?
-2. May a fed queen know you for good?
-3. Fire ants, leafcutters and honey ants in one city, or one kind each?
-4. Super nests in the plain world too, or only in Hortoark?
+Not needed before the City is built.
+1. May a fed queen know you for good?
+2. Fire ants, leafcutters and honey ants in one city, or one kind each?
+3. Super nests in the plain world too, or only in Hortoark?
 
 ## Sources
 
