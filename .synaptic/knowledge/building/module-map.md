@@ -143,6 +143,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | tome.js | the tome: seen animals, pages, investigation and its boss bar |
 | tome_data.js | written by `make_tome.py`: the animals and their page texts |
 | ants.js | larval cells, workers, soldiers, pheromone, the ant event |
+| arack.js | Arack Attack: the raid of arachnids at night, its waves, its pay and its sweep; the numbers are the ant raid's |
 | queen.js | the queen: eats, lays, defends herself |
 | nests.js | anthills that rise in the world, when their nest is dug, the finder |
 | guards.js | one or two big arachnids in the monster rooms of the game, once a room, out of sight; asks the spawn switches and the budget |

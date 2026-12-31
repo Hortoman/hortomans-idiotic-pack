@@ -72,7 +72,8 @@ export function guardRoom(player, room) {
     if (Math.random() >= rateOf(cfg)) { came++; continue; }     // a world with fewer animals has fewer guards: the room had its chance
     const id = kinds[Math.floor(Math.random() * kinds.length)], at = freeSpot(dim, room, players);
     if (!at || !mayEnter(id, player, ceilingFor(player, CEILING)).ok) break;
-    dim.spawnEntity(id, at).addTag(GUARD_TAG); came++;
+    const e = dim.spawnEntity(id, at); e.addTag(GUARD_TAG); came++;
+    for (const v of ["qol:adult", "qol:hunt"]) e.triggerEvent(v);   // a guard is grown, and in the mood
   }
   if (!came) return "wait";
   remember(room);

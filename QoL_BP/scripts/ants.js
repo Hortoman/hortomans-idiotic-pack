@@ -264,7 +264,7 @@ export function populateNest(dim, plan) {
 // ================= the event: My ANTagonist =================
 const events = new Map(); // playerId -> state
 const waveOf = new Map(); // ant entity id -> player id
-const TOTAL = 20, MAX_ALIVE = 10, LIMIT = 9600;
+export const TOTAL = 20, MAX_ALIVE = 10, LIMIT = 9600;   // arack.js is held to them too
 export const antEvent = {
   active: (p) => events.has(p.id),
   start(player, onEnd, opts = {}) {

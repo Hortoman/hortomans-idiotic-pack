@@ -680,7 +680,15 @@ The boss of the cenote, one for each cave. A pale, blind thing, made and not bor
 ## 4. Events
 ![what the timer can bring; War of the Worlds comes at night](images/f_timer.webp)
 
-**One timer per player: every 10-20 minutes** (survival/adventure, not while an event runs), with warning flashes in the last 10 seconds. It picks one of: Chicken Jockey, Chocolate Rain, Baal, War of the Worlds (night only). Overworld only.
+**One timer per player: every 10-20 minutes** (survival/adventure, not while an event runs), with warning flashes in the last 10 seconds. It picks one of: Chicken Jockey, Chocolate Rain, Baal, My ANTagonist (by day), War of the Worlds and Arack Attack (both at night). Overworld only.
+
+### Arack Attack (untested)
+![whip spider, whip scorpion, solifuge and scorpion: the raid](images/f_arack.webp)
+
+* A raid at night, built like My ANTagonist: a message, four seconds, then they come from 20-30 blocks away. **5 waves, 20 arachnids** (2, 3, 4, 5, 6), at most 10 alive, 8 minute limit: whip spiders, whip scorpions, solifuges and one scorpion, with the game's own spiders and cave spiders.
+* A new wave comes when one is left of the last, or after 30 s.
+* **The last one leaves what tames the others:** glow berries, fermented spider eyes and spider eyes, three of each. The rest drop what wild ones drop. When it ends, or you leave, what is left of them goes; one you tamed stays.
+* **To try it:** the Trigger Events page of the menu, best at night (by day the game's own spiders stay calm). Its switch is with the other events.
 
 ### War of the Worlds (works in the owner's test, 2026-12-30)
 ![the saucer, its beam and the aliens that ride down it](images/f_war.webp)
