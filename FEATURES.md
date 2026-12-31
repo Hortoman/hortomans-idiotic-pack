@@ -2,13 +2,14 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.91.1. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.94.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
 ---
 
 ## 1. Mobs
+The bosses are with their places: [Humbaba](#humbaba-2900-untested) and the [Pale Hydra](#the-pale-hydra-2920-untested).
 
 Wild animals are **on by default** in the Overworld: change how many, or switch a family off, under **World & Cheats > Ecosystem & Spawns `[World]`**. Every one of them can be called with **World & Cheats > Spawn Mobs** or its egg. Every picture here is drawn from the bodies and coats that are in the pack now.
 
@@ -304,15 +305,19 @@ Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it 
 ### Guns (2.22.0, works in the owner's test, 2026-12-27; rifle, new models and handling 2.87.0, untested)
 ![handgun, shotgun, assault rifle, and both with their cat](images/guns.png)
 
-| Gun | Craft | Per shot | Damage |
-|---|---|---|---|
-| Iron / gold / copper **handgun** | 3 metal, redstone, tantalum (`MMM` / `RT`) | 1 tantalum nugget, 2 a second | 1 / 1.5 / 2 hearts |
-| Iron / gold / copper **shotgun** | 4 metal, redstone, tantalum (`MMM` / `MRT`) | 4 nuggets, 1 every 1.5 s | 8 pellets, up to 4 / 6 / 8 hearts point blank |
-| Iron / gold / copper **assault rifle** | 4 metal, redstone, 2 tantalum (`MMM` / `TRT` / `M`) | 1 nugget for 4 shots, 6.7 a second | 0.5 / 0.75 / 1 heart |
-| **"Is this a postal reference?"** | use a shotgun on a cat or ocelot at arm's length (the cat is used up) | 4 nuggets | like the shotgun, tighter spread, cat cry, flying cat |
-| **"Is this still a postal reference?"** | use an assault rifle on a cat or ocelot (the cat is used up) | like the rifle | like the rifle, half the spread, 45 shots before it is too hot; the cat cries higher the hotter it gets, and one flies with every tenth shot |
+**Every gun fires bursts of two (2.92.0, untested):** one pull or each beat of a held button is two rounds a tenth of a second apart. The item itself says its damage per bullet, in blue, as swords do.
 
-**Heat.** The rifle starts almost straight (0.4 degrees) and spreads to 3 as it heats; crouching halves that. After 30 shots in a row (about 4.4 s) it is too hot for 2 seconds, then goes on by itself. Letting go cools it.
+| Gun | Craft | A nugget gives | Bursts | Damage per bullet, iron / gold / copper |
+|---|---|---|---|---|
+| **Handgun** | 3 metal, redstone, tantalum (`MMM` / `RT`) | 4 rounds (was 1) | 1.7 a second | **5 / 6 / 7** (was 2 / 3 / 4) |
+| **Assault rifle** | 4 metal, redstone, 2 tantalum (`MMM` / `TRT` / `M`) | 8 rounds (was 4) | 2.9 a second | **4 / 5 / 6** (was 1 / 1.5 / 2) |
+| **Shotgun** | 4 metal, redstone, tantalum (`MMM` / `MRT`) | half a blast (was a quarter) | 1 each 1.7 s | **3 per pellet for all**; 7 / 8 / 10 pellets a blast: up to 42 / 48 / 60 for both |
+| **"Is this a postal reference?"** | use a shotgun on a cat or ocelot at arm's length (the cat is used up) | like the shotgun | same | same, half the spread, cat cry, flying cat |
+| **"Is this still a postal reference?"** | use an assault rifle on a cat or ocelot (the cat is used up) | like the rifle | same | same, half the spread, 46 rounds before it is too hot; the hotter, the higher the cat cries, and one flies with every tenth round |
+
+Damage counts as on swords: 2 is one heart. In the 1.7 s between two double blasts a handgun deals 28 / 34 / 40 and a rifle 39 / 49 / 58, so a shotgun up close is worth a rifle.
+
+**Heat.** The rifle starts almost straight (0.4 degrees) and spreads to 3 as it heats; crouching halves that. After 30 rounds in a row (5 s) it is too hot for 2 seconds, then goes on by itself. Letting go cools it.
 **For all guns.** A head counts 1.5 times (not for shotguns, nor on animals that carry no head above their back). Shots pass through your mount and every tamed animal. On a touch screen or a controller, a shot that would miss a monster by 2.5 degrees or less is turned onto it, up to 32 blocks. The hit sound is higher for a head and low for a kill. The gun kicks and flashes in the hand.
 
 1 tantalum makes 9 nuggets. Aliens carry the iron gun and drop it 1 death in 4.
@@ -382,8 +387,11 @@ A **radio block** (6 planks, redstone, tantalum) plays for everyone within 24 bl
 ![all item icons of the pack](images/item_icons.png)
 
 ## 3. Dimensions and places
+Each boss is with the place it lives in: [Humbaba](#humbaba-2900-untested) on the Tower of Babel, the [Pale Hydra](#the-pale-hydra-2920-untested) in the cenote. Mars, a finished tower and a cenote greet you with their banner when you arrive (2.94.0, untested), not again for ten minutes if you only step out and in.
 
 ### Mars (2.11.0, works in the owner's test, 2026-12-27; needs Minecraft 26.50 or newer)
+![the banner of Mars](QoL_RP/textures/ui/qol_banner_mars.png)
+
 **From orbit:**
 ![Mars from orbit, with close-ups of the landing, Olympus, a red forest and broken land](images/mars_satellite.jpg)
 
@@ -442,7 +450,7 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 * Jump Boost II. Home: a Martian Beacon (see crafting), or the same Mars page > Come home.
 
 ### The zoo (2.57.0, untested)
-**Play > Go to Zoo**, or **World & Cheats > Zoo & Worlds** (or `/qol:zoo`, `/qol:diag` for full pack diagnostics), Minecraft 26.50 or newer. A dimension of its own: a floating island loaded Hub-first with sequential `64x64` streaming and copyable JSON diagnostics. You arrive in the exact centre, under a stained-glass skylight, with supply chests (refilled every visit) and utility blocks. The museum leaves it in four wings, all **65** animals behind glass as dioramas since 2.84.0 (below). In the four corners: cliffs, woods with a trail, a lake, a race track with hay hurdles round an arena, ruins to jump. "Leave the zoo" puts you where you stood. When the pack gains content the zoo rebuilds on the next visit. Random events never start there; triggered ones run outside. Babel and anthills still need the overworld.
+**`Go to Zoo`** in the wheel, or **World & Cheats > Zoo & Worlds** (or `/qol:zoo`, `/qol:diag` for full pack diagnostics), Minecraft 26.50 or newer. A dimension of its own: a floating island loaded Hub-first with sequential `64x64` streaming and copyable JSON diagnostics. You arrive in the exact centre, under a stained-glass skylight, with supply chests (refilled every visit) and utility blocks. The museum leaves it in four wings, all **65** animals behind glass as dioramas since 2.84.0 (below). In the four corners: cliffs, woods with a trail, a lake, a race track with hay hurdles round an arena, ruins to jump. "Leave the zoo" puts you where you stood. When the pack gains content the zoo rebuilds on the next visit. Random events never start there; triggered ones run outside. Babel and anthills still need the overworld.
 
 **Humbaba to look at (2.81.0, untested).** One diorama in the west wing (since 2.84.0); all seven bodies in Cheats > Spawn Mobs: hung skeleton, starved (ten clips), flayed (ten), held by the shadow, whole, dying, erased. About 6 blocks tall, the post 13: outdoors there is more room. Tap: next move. Crouch and tap the erased one: next of eight stages. 40 health, no attack: only the looks and moves of the boss, not the fight.
 
@@ -479,8 +487,8 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 ![the seven rooms, each from its gate, from above and from the side](images/zoo_safari.jpg)
 
 **The amenities, dressed (2.84.0, untested).** Races, fights and jumps work as before.
-* **One ring of stands** between the race track and the arena: the inner rows look at the fights, the outer rows at the races. Four gates, a striped awning, a rail in front.
-* **Race track:** an arch over the start (tall enough for every runner), kerbs in the bends, worn lanes, flags.
+* **Stands outside the race track (2.92.0):** a long covered one to the north, one behind the western bend, a low open one towards the ruins. From each you see the race in front and the fight behind it. The whole ground moved 4 blocks east and 3 south, 7 blocks clear of the museum.
+* **Race track:** a sign over the start (tall enough for every runner), kerbs in the bends, worn lanes, flags.
 * **Ruins to jump:** the platforms are now a broken causeway, a row of column stumps, two crags and a keep with the ladder. Every gap and height is the old one.
 * **Climbing crags** instead of the cobblestone walls, as high and as sheer as those.
 * **The residence** in the museum's stone, with a slate roof, a staircase, a fireplace, beds, a balcony, two pavilions, the pool and a garden.
@@ -489,10 +497,10 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 **The race track (2.58.0, untested).** South-east corner. Tap the **race post** beside the chequered line: tap up to four animals in the pictured list (the same one as often as you like, swimmers too), then start. They appear in their lanes, wait 3 seconds, run one lap at their own speed (swimmers swim it, fliers fly low) and wait at the line until you run it again or choose others. They cannot hurt anyone. **Your own lap:** cross the line and go round; the time runs on screen and your best is kept.
 
-**The fighting arena (2.62.0, untested).** A court in the race track's infield with a red and a blue end. Tap the **arena post**: tap up to four picks in the pictured list (1 and 3 red, 2 and 4 blue), then start. They are set on each other at once and fight **for real**: the game's own attacks, shots and health. Pick only one and it waits until you step into the other half, then goes for you. **Bosses too:** Humbaba (he begins with his whole summoning, lightning and all; the others come when he is off his post), Wither, Warden, Elder Guardian, Ravager and the iron golem. Nothing on the court breaks. Winners stay standing; 3 minutes without a winner is a draw.
+**The fighting arena (2.62.0, untested).** A court that fills the whole inside of the race track (77 x 35 since 2.92.0) with a red and a blue half. Tap the **bell**, right beside the race clock at the start line: tap up to four picks in the pictured list (1 and 3 red, 2 and 4 blue), then start. They are set on each other at once and fight **for real**: the game's own attacks, shots and health. Pick only one and it waits on the red half until you step onto the blue one, by the bell, then goes for you. **Bosses too:** Humbaba (he hangs at the far end of his own half, facing the other one, and begins with his whole summoning, lightning and all; the others come when he is off his post), the **Pale Hydra** (2.93.1), Wither, Warden, Elder Guardian, Ravager and the iron golem. Nothing on the court breaks. Winners stay standing; 3 minutes without a winner is a draw.
 
 **The performance hall (2.71.0, works on Android).** South-east corner, beside the platforms, with a green, yellow and red bar over the door. Tap the **performance post**, or from anywhere `/qol:diag` > **Performance** > **Run the Performance Test**: it takes you there and starts by itself.
-- **Automatic Test** (untested in game), about 9 minutes, all by itself. Start it, put the device down with the screen on (charger, long screen timeout), come back when you like: the board waits, and one picture is enough. Fifteen rows; each begins with the empty hall and goes on with more and more of one thing: a made-up body in seven builds (plain, more faces, boxes, bones, bones that hold still, holes, backs not drawn) and once with the map off, 10 to 80 of them; then five animals, 5 to 40 of each, and Diprotodons drawn in groups. The first row comes again at the end, to see what the heat of the device does.
+- **Automatic Test** (untested in game), about 9 minutes, all by itself. Start it with the device cool and off the charger, put it down with the screen on (longest screen timeout) and do not touch it; at the sound, one picture of the board is enough. Fourteen rows, in tenths of a millisecond a frame. Each asks one question and has four columns: the thing as it is, changed, changed, as it is again, so that the heat of the device weighs the same on both sides. A made-up body with more faces, boxes, bones, bones that hold still, holes, backs not drawn, a big sheet; how the cost grows with 0, 10, 20 and 40 of them; the lighter body for far away, things with next to no body, Diprotodons drawn in groups or standing as figures, the map on, and animals that arrive one by one or all at once.
 - **One animal, more and more:** 5, 10, 20 and 40 of an animal you choose, by family; the last one is the first button. **By hand:** any animal, 1 to 40, with live figures.
 - **The board** shows the frames a second of **your own device** for every step, 99 at most. They are not stored anywhere: walk out or start another test and they are gone.
 - **Last results** (post or Performance page, with a QR code): one sentence with the verdict, then script time, world speed and longest tick of each row, and whether animals were missing or you moved.
@@ -501,20 +509,9 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 **The four lands (2.54.0).** Past the island the ground goes on for ever and appears as you walk: Overworld north-west, Nether south-west (without its roof), Mars north-east, End south-east (its middle, with the pillars). Overworld and Nether are copied from places far from your spawn, the End from its centre as it stands in your world, builds included; Mars is our own. If you outrun it you are held back until it arrives. The island also has a villa terrace with a main house, two guest cottages and a pool.
 
-### Humbaba (2.90.0, untested)
-![the hung skeleton and his four bodies](images/f_humbaba.webp)
-
-The boss of the Tower of Babel. He hangs from his post on the summit from the start; once for each tower.
-- **Wake him:** four altars with an item frame. One each of Dark Pact, kippah, Mecca block and Communion, in any order. Lightning burns each gift into its fire; the fourth closes the pentagram.
-- **Four bodies,** each with its own name and health bar: the Starved (600), the Flayed (520), the Held (520), Humbaba (800). Killing blows, transformations and the end each have their lightning, which hurts nobody.
-- **He chooses his moves** by distance and by what you do, in strings of one to five blows. **Strike when** he misses, thinks, staggers or is out of breath. Only what touches you hurts, and every arm, leg and the head can be struck and broken.
-- **Watch for:** the grab (with little health left it takes your head), a handful of his own dung (Slowness III for 2 s, Poison for 3), the chain with the sword on it. Shooting from far, clinging to his back or leaning on his belly works for a while, then he answers: he aims further ahead, kicks, grabs.
-- **You die or leave:** he goes back on his post, and what you gave stays given.
-- **He leaves** the Broken Hilt and the Eye of Humbaba, in the flash of the last bolt.
-- **The songs** are not in this download (Raining Blood, Blood and Thunder, Repulsive, Through Silver in Blood): they play only with the separate music pack turned on.
-- **To try him:** Cheats > World & Cheats > **Boss kit** puts enchanted netherite on you and gives every laser gun, blades, bow, potions, apples and totems. The page **Humbaba** takes you to his post, runs the whole summoning on any flat ground, or starts at any of the four bodies.
-
 ### Tower of Babel
+![the banner of the Tower of Babel](QoL_RP/textures/ui/qol_banner_tower_of_babel.png)
+
 Not timed: it generates with the world in plains, deserts and savannas (2.72.0, untested, new chunks only). First only its middle stands on the horizon. Come near and the whole tower appears around it with its pit already open, in about 20 seconds (short freezes are possible); then the land around slopes to meet the rim. 192 x 192, from bedrock to the build limit.
 
 ![the pit and tower, the first gardens, the broken blue stage, and the summit](images/babel_v3.png)
@@ -523,13 +520,77 @@ Not timed: it generates with the world in plains, deserts and savannas (2.72.0, 
 
 **Inside: 35 floors, a maze on each** (cisterns, granaries, a labyrinth, crypts, chambers, vaults, a shrine). The way up is the dead end furthest from where you arrive. Some halls are two floors high and you look down into them. **Hidden treasure:** 1 to 3 walled-up cells on every floor, reached only by a ladder and trapdoor from the floor above or below, and a chest at the far side of each garden; both hold better loot. Mobs get nastier and chests richer as you climb, and there are fewer lamps.
 
-**The summit.** A dead cedar grove, 53 blocks across: burnt trunks, four horned towers, and on the floor a pentagram. On its northern point Humbaba hangs from his post; on the other four a cold fire, and behind each an altar with an item frame. Put a Dark Pact, a kippah, a Mecca block and a Communion into the frames, one each: lightning burns each into its fire, the fire runs along the star, and the fourth wakes him.
+**The summit.** A dead cedar grove, 53 blocks across: burnt trunks, four horned towers, and on the floor a pentagram with a post, four cold fires and four altars. There hangs the boss of the tower, [Humbaba](#humbaba-2900-untested).
 
 **The ruined town (2.73.0, untested).** Round the pit, up to 250 mud-brick houses stand wall to wall along crooked lanes, some round a court, a few entered by the roof. Near the pit about a third are nearly whole; further out come bare walls, then foundations, then nothing. A processional way lined with pillars leads to the north gate; a dry canal with plank bridges, dead fields, a stepped shrine, wells, kilns, palms and pieces of a town wall lie around it. Every tower has another town. It follows the ground, keeps off water, cliffs and anything a player built, and builds itself within 90 blocks of you as you walk. Nobody lives there.
 
 An older tower stays as it was until **Cheats > Babel > Rebuild nearest tower**, which wipes whatever stands in its place. **The big structure files are not in this repo.**
 
 ![the ruined town from the air, on the way to the gate, and among its houses](images/babel_town.png)
+
+#### Humbaba (2.90.0, untested)
+![the hung skeleton and his four bodies](images/f_humbaba.webp)
+
+The boss of the Tower of Babel, once for each tower. He hangs from his post on the summit from the start.
+- **Wake him:** put a Dark Pact, a kippah, a Mecca block and a Communion into the item frames of the four altars, one each, in any order. Lightning burns each gift into its fire; the fourth closes the pentagram.
+- **Four bodies, one after the other:** 1 the Starved (600 health), 2 the Flayed (520, the same moves, faster), 3 the Held (520, hangs on threads, longer reach), 4 Humbaba (800, with the sword). Lightning marks every change and hurts nobody.
+- **Strike when** he misses, thinks, staggers or is out of breath. Any limb and the head can be struck and broken. Only what touches you hurts.
+
+| What he does | Bodies | Reach in blocks | Damage, before armour |
+|---|---|---|---|
+| **Swings in a row**, one to five, ending in a slam or a long reach | all | 0 to 8, the Held to 15 | 10 to 14 each, the slam 20 to 26, the reach 16 to 22 |
+| **Single blows:** swats, hooks, jabs, slashes | all | 3 to 9 | 8 to 18, the wide sweep of the sword 28 |
+| **Flurry** | all | 2 to 9 | three to six blows of 8 to 26 |
+| **Overhead**, now and then held back to fool you | 1, 2, 4 | 3 to 8 | fists 24, sword 32 |
+| **Comes at you from afar:** a leap; the Held is thrown at you by his own shadow | all | 7 to 16 | 20 to 28 |
+| **Grab:** he chews you, then throws you | 1, 2 | 2 to 6 | 4, then the bites. **With four hearts or less he takes your head** |
+| **Sword on its chain:** hauls you in and slams you down | 3, 4 | 7 to 13 | 6, then 18. The same with four hearts or less |
+| **A handful of his own dung** | 1, 2 | 3 to 10 | 4, Slowness III for 2 s, Poison for 3 s |
+| **Against cheap tricks:** kicks and spins at whoever stays behind him, drops or whirls on whoever leans on his belly, aims further ahead of archers | all | 0 to 9 | 12 to 24 |
+
+- **You die or leave:** he goes back on his post, and what you gave stays given.
+- **He leaves** the Broken Hilt and the [Eye of Humbaba](#eye-of-humbaba-and-the-cursed-chainsword-2880-untested).
+- **The songs** (Raining Blood, Blood and Thunder, Repulsive, Through Silver in Blood) are not in this download: they play only with the separate music pack turned on.
+- **To try him:** Cheats > World & Cheats > **Boss kit** gives armour and every weapon. The page **Humbaba** takes you to his post, runs the summoning on any flat ground, or starts at any body.
+
+### The cenote (2.92.0, untested)
+![the banner of the cenote](QoL_RP/textures/ui/qol_banner_cenote.png)
+
+![the hole from above, the shaft, the hall, all of it cut open](images/cenote.jpg)
+
+The cave of the [Pale Hydra](#the-pale-hydra-2920-untested), a different one each time. In the Overworld, on any dry land that is not too steep: one wish in 0.84 square kilometres, against one try in 0.41 for Babel, which takes only three kinds of land. It is dug when somebody comes within 130 blocks, in about 25 seconds, **in land you already know too**. Never where something is built, and not beside a tower. If a place is refused, the same stretch of land gets up to three others (2.94.0).
+- **Finding it (rebuilt in 2.94.0):** Cheats > World & Cheats > Zoo & Worlds > **The Hydra's Cave**. **Find the nearest cave** looks at the land from afar, digs the cave if it is not there yet, and only then tells you where it is; up to three minutes, with the progress over your hotbar. **Take me to its edge** and **Take me to the bottom** do the same and put you there. **Dig a cave here** makes one 40 blocks ahead.
+- **The hole:** 12 to 16 blocks across, then a shaft of about 80 to 100, with a shelf winding down its wall. For the last stretch: vines on hanging roots.
+- **The hall:** 76 to 82 across, 24 to 28 high, its floor around y -45. 11 to 15 dripstone pillars, moss and fern where the light falls, glow berries over the water.
+- **The stream** comes in by one tunnel, follows the wall and leaves by another. Both tunnels end in caves of your world if there are any within reach; if not, in a spring and a pool.
+
+#### The Pale Hydra (2.92.0, untested)
+![its four phases](images/f_hydra.webp)
+
+The boss of the cenote, one for each cave. A pale, blind thing, made and not born, some 25 blocks from tail to snout, with rusty stakes in its back. Its teeth are its voice: when they chatter it gathers itself, when they stop it strikes.
+- **Wake it:** it lies limp in the light. Come within 16 blocks or hit it. Leave or die and it sleeps again with all its health; killed, it is gone from that cave for good.
+- **Phase 1, whole (420 health):** hit the head until it cracks.
+- **Phase 2, the mouth opens four ways (340), and 3, two heads (420):** stun the heads and it goes down. Then you have 16 seconds to climb it and tear out the stakes, on the neck first, later on the ribs. In 3 a head left alone wakes again.
+- **Phase 4, laid open (420):** the chest bites too. The last stakes sit at the hips.
+- **The twins:** it tears in two, and nothing you do hurts them. Stand so that a bite meant for you lands on the other half; enough of that and they turn on each other, and what is left runs into red goop.
+
+| What it does | Phases | Reach in blocks | Damage, before armour |
+|---|---|---|---|
+| **Feet and belly:** stamps, kicks behind it, drops on whoever is under it | 1 to 4 | 0 to 8 | 12 to 18 |
+| **Bites:** a nip, a peck, a snap, in 3 and 4 several in a row or both heads at once like scissors; in 3 one head may only pretend | 1 to 4 | 7 to 17 | 12 to 18 each |
+| **The neck as a weapon:** sweeps the floor or comes down like a hammer, now and then late | 1 to 4, sweeps to 3 | 8 to 16 | sweep 16 to 18, hammer 20 to 22 |
+| **Charge.** Stand before a dripstone pillar: it knocks itself off its feet | 1 to 4 | 10 to 24 | 18 |
+| **Catches and chews you,** then throws you: chatters over you, opens the whole mouth, herds you into its chest | all | 2 to 18 | 6, then three or four bites of 6 to 10 |
+| **Screams** you away and slows you | 2 | 0 to 13 | none |
+| **Its chest** sucks you in and snaps | 4 | 2 to 17 | 18 to 24 |
+| **The twins** pounce, whip with the neck, snatch and swallow | twins | 2 to 20 | 14 to 18, bites of 8 |
+
+- **If you die in its teeth** you run into a puddle yourself, over the things you carried.
+- **Lasers** count for 40 percent, so that nobody ends it from the far wall.
+- **It leaves nothing yet.** Its gift will be one of four, with the Eye of Humbaba, for a last arena that does not exist yet.
+- **To try it:** its spawn egg (2.94.0; creative inventory, the zoo's egg chest, or Spawn Mobs > Lurkers, Marsupials & Misc) lays it down asleep at least 13 blocks from you, on flat open ground. Or Cheats > World & Cheats > Zoo & Worlds > **The Pale Hydra**: the whole fight or any phase. It also fights on [the zoo's court](#the-zoo-2570-untested), where against Humbaba it is an even match in the mock tests.
+
+![its spawn egg](images/f_hydra_egg.webp)
 
 ## 4. Events
 ![what the timer can bring; War of the Worlds comes at night](images/f_timer.webp)
@@ -592,7 +653,7 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 
 * **Idle hands (2.89.0, work in the owner's test, 2026-12-30):** stand completely still for 8 seconds and gloved hands open a bottle and drink (7 s) or smoke (16 s), at random. Your own hand and what it holds leave the screen meanwhile (2.91.1, untested). Moving, looking about or a blow ends it at once; then half a minute of peace.
 * **Saved (2.89.0, mended in 2.91.1, untested):** a face fills the screen for 0.3 s and fades when a fall should have cost at least 2 hearts (7 blocks and more) and **something caught you**: water, lava, powder snow, a web, a ladder or vines, slime, honey, hay, a bed, a mount or vehicle, or the chainsword's chain in the last block before the ground. It must have taken all of the damage, or so much that you live where you would have died. Plain ground never shows it, however good your boots. Not in creative, with wings, or in a world without fall damage.
-* Both have a switch in Chaos Settings.
+* Both have a switch in Settings > Events & Chaos.
 
 ### Stand still and the land is made faster (2.83.0, untested in game)
 ![which piece of land comes first, and how far it reaches](images/f_order.webp)
@@ -609,23 +670,28 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 
 **Pack Menu** (given on computers and consoles, in the ninth slot when that is free; on phones the square button at the top does its work, and the item can be asked for in Settings, Controls & HUD): use it for the quick wheel, crouch and use it for the whole menu. Or `/qol:menu`, `/qol:wheel`, `/qol:tome`. Without items (on by default since 2.68.0, toggleable in Controls & HUD): stand still, look straight down and crouch for the menu, or look up and crouch for the Map page (or to close Full Map).
 
-| Tab (2.68.0, untested in game) | What is in it |
+| Tab (this order untested in game) | What is in it |
 |---|---|
-| **Play** | minimap on/off, zoom 1x–4x, waypoint, Creaturepedia, go to the zoo, night vision on/off |
-| **Map** | minimap on/off, zoom, view (automatic, surface, cave), cave view legend, compass, shape, border, map settings, cave view settings, full side map |
-| **Settings** | only yours: presets, gathering and combat, events, religion, controls, guide of shortcuts |
-| **World & Cheats** | zoo and worlds, animals of the wild, spawn mobs by family, give items, trigger events, change religion, pack diagnostics |
+| **Play** | what you switch while playing, each with its state on the card: night vision, health bars, auto tool, refill, trees, veins, area tools, crossbow swap, low gear warning; also waypoint, Creaturepedia and `Tool Details` (limits, replant, crops, drops, chests) |
+| **Map** | minimap on/off, view (automatic, surface, cave), zoom, size, shape, border, corner, compass, map settings (look of the surface, markers, readout), cave view settings, cave view legend, full side map |
+| **Settings** | only yours: presets, events and chaos, religion, controls and HUD, guide of shortcuts, reset |
+| **World & Cheats** | zoo and worlds, animals of the wild, spawn mobs by family, give items, boss kit, trigger events, the daily events of everybody, change religion, pack diagnostics, coming soon |
 
+* **One home for each thing:** inside the menu a setting is in one place only, with the word, the picture and the colours of the wheel: green ON, red OFF, blue the choice you are on. The map and the exit of the zoo appear only in the zoo, the jumps of Mars only on Mars. `tests/menu_homes_test.mjs` walks all of it.
 * **Every page:** the 4 icon tabs above (`Play`, `Map`, `Settings`, `World & Cheats`), fixed buttons below built as stack-panel columns for phones: `Sort`, `Chests`, `Full Map`/`Close Map`, and `Close` on root tabs (`Back` on sub-pages). Green border: on. Amber: changes the world for everybody. Red: careful. The main switches for wild animals and for events ask first; the density of animals does not.
 * **Presets** change only your own settings, never the animals of the world.
 * **Spawn Mobs:** the animals by picture, four in a row (all 65 zoo portraits covered).
 
 ![the quick wheel](images/f_wheel.webp)
 
-* **Quick wheel:** floating translucent panel with fixed slot positions (`0=N .. 5=NW`, `Back` locked to `SW`), a `40×36` `×` button at bottom-right, and a title bar on top with the way you came and one line of state: `Worlds & Tome` (`Go to Zoo`, `Zoo Grounds`, `Creaturepedia`, `Babel Menu`, `Leave Zoo`, only in the zoo), `Map Options` (`Auto`: the surface outside, `Cave View` by itself under a roof; `Zoom: Nx`; `Surface`: first tap keeps the surface, the next ones swap 2.5D and Rei 2D; `Cave View`; clockwise `Corner`, whose picture shows the corner), `Full Map`/`Close Map` (`SE`), `Diagnostics` (`S`; `Your Mount` while riding), in the middle a grid of four bronze keys that light up green while on (`Minimap`, `Night vision`, `Waypoint`, `Sort`; in Map Options `Minimap`, `Shape`, `Legend`, `More`), `Gear & Tools` (`Waypoint`, `Dump Chests`, `Sort Inv`, `Pin Menu`, `Night Vision`), and `Full Menu`. With the Pack Menu in Slot 9 **or** Slot 9 empty, a square button at the top opens it too (returning to your previous slot). Full Map also has its own top-right `×` close button (`24×24`), closing regardless of what sits in Slot 9.
-* **In the centre of the wheel (2.78.0):** `Map`, `Night` and `Pin` switch without closing it.
+* **Quick wheel (untested on a phone in this shape):** six keys round, a grid of four in the middle and a round **hub** in the very middle, always one step out: `Close` in the first wheel, `Back` in the others, which also have an `×` in the title bar to leave at once. The title bar says the way you came and one line of state. No place is ever empty and nothing is in two wheels, but the minimap switch and the Full Map. The second line of a key is its state: green `ON` (and the key lit), red `OFF`, blue the choice you are on, grey a word of help. The upper left key is always the whole page of the subject.
+  * **Quick Wheel:** `World & Cheats`, `Map Options`, `Full Map`/`Close Map`, `Creaturepedia` (`Your Mount` while riding), `Gear & Tools`, `Full Menu`; in the grid `Minimap`, `Night`, `Waypoint`, `Sort`.
+  * **Map Options:** `Auto` (the surface outside, `Cave View` by itself under a roof), `Surface` (the next taps swap 2.5D and Rei 2D), `Cave View`, `Full Map`, `Legend`, `More`; in the grid `Minimap`, `Zoom` (`Size` in the cave view, which is always 1x), `Shape`, and `Corner`, whose picture shows the corner.
+  * **Gear & Tools:** `Dump Chests`, `Health bars`, `Area tools`, `Controls & HUD` (`Pin Menu` when you have the item), `Presets`, `More`; in the grid `Auto tool`, `Refill`, `Trees`, `Veins`.
+  * **World & Cheats:** `Go to Zoo`/`Leave Zoo`, `Zoo Grounds`, `Go to Mars`/`Come Home`, `Babel Menu`, `Anthills` (`Zoo Map` in the zoo), `More`; in the grid `Spawn`, `Events`, `Items`, `Religion`.
+  * `QoL_BP/make_wheel.py` holds its measures and draws its keys. With the Pack Menu in Slot 9 **or** Slot 9 empty, a square button at the top opens it too (returning to your previous slot). Full Map also has its own top-right `×` close button (`24×24`), closing regardless of what sits in Slot 9.
 * **Buttons on the screen (2.86.1, the compass untested on a phone):** the square one beside the phone's own opens the wheel; the compass opens the Map page. Each needs its hotbar slot empty: the ninth for the wheel, the eighth for the compass; with something in the eighth, the compass opens the wheel. `/qol:diag`, first QR, counts the presses that arrive.
-* **Wheel for your mounts:** tap a tamed one with the Pack Menu in hand, or crouch and tap with the reins or a whistle: fixed 4-slot layout (`NE`/`SE`/`SW`/`NW`) when there is no ability, with Ability locked to `S` when present so buttons never shift.
+* **Wheel for your mounts:** tap a tamed one with the Pack Menu in hand, or crouch and tap with the reins or a whistle: `Following`/`Waiting`, `Call`, `Pin` and `Guide` in the grid, so they never move, and `Ability` on top when the animal has one.
 * **Plate at the top:** name and health of what you look at, on its own actionbar factory host. It hides while an event banner or Full Map is up.
 * **Diagnostics (`/qol:diag`):** built for Android screenshots and recordings — scannable QR codes (Pack 1/2, 2/2 and Zoo), an opt-in 2-line Live HUD strip, 1-tap Record Bug Clip, and high-contrast 2-page Screenshot Cards (PC text copy is last). It also times the script loops of the pack: average, p95 and worst tick, how fast the world really runs (20 is full speed), animals loaded and the five dearest parts. The **Performance** page gathers all of it with what the game tells about your device, and starts the test of the zoo's performance hall.
 * To turn off, in Settings, Controls & HUD: the small button, the map button, the Pack Menu item, the idiot meter, the event countdown, the plate, the wheel by crouching with any item, and the look + sneak gestures. The new look of the menus has no switch.
@@ -652,5 +718,5 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 | Fill tools (on since 2.20.0) | 3 corners, up to 32 per side / 8192 volume |
 | Mob health bars | 4 s over mobs you hit, with Milk / Shear / Breed tags (aliens and lurkers included since 2.11.0; not lasers, idiots, the saucer or paintings) |
 | Maps | [minimap](#minimap-2640-untested-in-game), full-screen map, side view (crouch), sonar with ping, death trail, death coordinates |
-| See yourself from behind (in the next version, untested) | third person by itself on anything you ride (boats and horses too), in the grip of Humbaba, a scorpion, whip spider or whip scorpion, and in the saucer's beam. Off the mount: back at once. After a grab: when your feet touch the ground, 1.5 s at most. Back means the view of your own Minecraft settings, normally first person. The perspective button does nothing meanwhile. The camera stands 8 blocks behind on mosasaur, elasmosaur and Hatzegopteryx, about 4 on the rest. Switch: Settings > Controls & HUD |
+| See yourself from behind (2.92.0, untested) | third person by itself on anything you ride (boats and horses too), in the grip of Humbaba, the Pale Hydra, a scorpion, whip spider or whip scorpion, and in the saucer's beam. Off the mount: back at once. After a grab: when your feet touch the ground, 1.5 s at most. Back means the view of your own Minecraft settings, normally first person. The perspective button does nothing meanwhile. The camera stands 8 blocks behind on mosasaur, elasmosaur and Hatzegopteryx, about 4 on the rest. Switch: Settings > Controls & HUD |
 | Night vision (on), crossbow swap, durability warning, creeper leap (Beta) | |

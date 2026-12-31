@@ -18,7 +18,7 @@ export const MARS_DY = BED;
 export const marsAt = (x, z) => G.heightIn((((MARS_AT.x + x) % G.W) + G.W) % G.W + 0.5, MARS_AT.z + z + 0.5) + MARS_DY;
 
 export const PLOTS = [[152, -76], [157, -142], [152, 37], [37, 152], [-129, 152], [-191, 37], [-191, -76], [-76, -191]].map(([x0, z0], i) => ({ n: i + 1, x0, z0, x1: x0 + 39, z1: z0 + 39, use: undefined }));
-const PADS = [[-40, 40, -40, 40], [TRACK.x0 - 3, TRACK.x1 + 3, TRACK.z0 - 3, TRACK.z1 + 3], [38, 96, 83, 124], [LAB.x0 - 3, LAB.x1 + 3, LAB.z0 - 6, LAB.z1 + 3], [40, 122, -68, -31], [48, 121, -83, -69], [33, 43, -104, -92], [32, 42, -124, -104], [-127, -114, -67, -53], [AXIS - 4, AXIS + 4, HALL - 4, HALL + 4]];
+const PADS = [[-40, 40, -40, 40], [29, TRACK.x1 + 6, 29, TRACK.z1 + 6], [38, 96, 83, 124], [LAB.x0 - 3, LAB.x1 + 3, LAB.z0 - 6, LAB.z1 + 3], [40, 122, -68, -31], [48, 121, -83, -69], [33, 43, -104, -92], [32, 42, -124, -104], [-127, -114, -67, -53], [AXIS - 4, AXIS + 4, HALL - 4, HALL + 4]];
 export const TRAIL = [[-30, -30], [-60, -30], [-60, -54], [-36, -54], [-36, -82], [-74, -82], [-74, -112], [-110, -112], [-110, -34], [-60, -34]];
 const STREAMS = [[[86, -73], [120, -73], [134, -84], [158, -93], [184, -90]], [[-72, 118], [-72, 134], [-60, 152], [-70, 172], [-66, 184]]];
 /** The river of the north-west: from a spring near the edge to the sinkhole, from there through the sewer to the lake. */

@@ -130,3 +130,12 @@ Turning stops 5 ticks before the blow. Health: 40 to 55 s of a diamond sword tha
 - A comment at the end of a long line swallows the code after it. Count FAIL lines, not exit codes; a sweep must also count crashes. Real chance fails once in twenty: `SEED=n`.
 - Splitting code out of a finished boss: record fights before, compare after, same to the last tick.
 - Two chats, one main: list what others changed in your files since (`git diff --name-only`); not empty: three-way merge. Fetch again right before a release: the version may be taken. Optional help: `tools/others.py`, and [the board](boss-board.md).
+
+## Learned on the pale hydra (2026-12-31), for any boss
+
+- **Let him play it before the pack:** `tools/hydra/arena/` runs the real fight script and kit in a web page with touch controls; `world.js` stands in for the game, `build.mjs` bundles. Another boss needs its own names in `arena.js`. His first answer after playing was more exact than after any picture.
+- **Read the hit window from the finished move,** not from the drawing: springs make a blow arrive 1 to 3 ticks late (`settle` in `tools/hydra/install.py`). Then print the table of reach and take `at` from it.
+- **A test player must know where to hit.** The lab's bots walk to the middle of the body; a boss with a head 13 blocks ahead needs hunters of its own (`hydra_test.mjs`).
+- **A flinch laid over any move:** a second controller with a short clip that ends at nothing, chosen by a property with two numbers per side, so that the next blow shows too. Not tried in the game.
+- **Order in the file writer:** clips added after the save are silently missing; the page showed it, the tests did not.
+

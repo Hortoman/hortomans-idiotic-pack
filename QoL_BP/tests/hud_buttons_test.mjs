@@ -144,42 +144,47 @@ const box = (cx, cy, [w, h]) => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]
   for (const t of top) if (hit(t, android)) bad.push("top/android");
   for (const [n, m] of maps) { for (const o of [...top, android, hotbar]) if (hit(m, o)) bad.push(n); if (m[0] < 0 || m[1] < 0 || m[2] > W || m[3] > H) bad.push(n + " outside"); }
   ok(!bad.length && maps.length === 12, `the buttons are clear of Android's, of the hotbar and of each other in every corner and size (${bad})`); }
-{ const all = {}; JSON.stringify(form, (k, v) => { const i = /^qol_wheel_mount_(\d)$/.exec(k)?.[1]; if (i) all[i] = v; return v; });
-  const boxes = Object.entries(all).map(([i, m]) => [i, box(...m.offset, m.size)]), bad = [];
-  for (const [i, a] of boxes) for (const [j, b] of boxes) if (i < j && hit(a, b)) bad.push(i + "/" + j);
-  ok(boxes.length === WH.MAX_SLOTS && !bad.length && boxes.every(([i]) => form[`qol_wheel_item_${i}`] && form[`qol_wheel_content_${i}`]), `the wheel has a place for each of its ${WH.MAX_SLOTS} buttons, none over another (${bad})`); }
-
-// ---- the wheel is laid out on one set of lines: title bar, ring, and a grid of four keys in a frame of its own
+// ---- the wheel: ten places and a hub on one set of lines, with the same air between all of them (QoL_BP/make_wheel.py writes them)
 { const part = (o, k) => o.controls.find((c) => Object.keys(c)[0].split("@")[0] === k), at = (o, k) => Object.values(part(o, k))[0], D = form.qol_wheel_dialog, bad = [], edges = (m) => box(...m.offset, m.size);
-  const M = [...Array(WH.MAX_SLOTS)].map((_, i) => at(D, `qol_wheel_mount_${i}`)), frame = at(D, "wheel_center_grid"), head = at(D, "wheel_head_state"), f = edges(frame), same = (what, ...v) => { if (new Set(v).size > 1) bad.push(`${what} ${v}`); };
-  M.forEach((m, i) => { const c = form[`qol_wheel_content_${i}`], ic = at(c, "slot_icon"), lb = at(c, "slot_label"), bg = at(c, "slot_bg").texture;
-    if (JSON.stringify(form[`qol_wheel_item_${i}`].size) !== JSON.stringify(m.size)) bad.push(`item ${i}`);
-    if (hit(edges(m), edges(head)) || (i < 6 && hit(edges(m), f))) bad.push(`over the frame or the title ${i}`);
-    if (i > 5 ? ic.offset[1] + ic.size[1] - lb.offset[1] + lb.font_scale_factor * 20 > m.size[1] : ic.offset[0] + ic.size[0] >= lb.offset[0]) bad.push(`picture over words ${i}`);
-    if ((bg === "textures/ui/qol_tile") !== i > 5 || !JSON.stringify(at(c, "slot_lit").bindings).includes("§aON")) bad.push(`finish ${i}`); });
-  const [n, ne, se, so, sw, nw, a, b, c, d] = M.map(edges), h = edges(head);
-  same("left", nw[0], sw[0], h[0]); same("right", ne[2], se[2], h[2]); same("middle", n[0], so[0], f[0]); same("middle right", n[2], so[2], f[2]); same("frame top", ne[1], nw[1], f[1]); same("frame foot", se[3], sw[3], f[3]);
-  same("gaps", n[1] - h[3], f[1] - n[3], so[1] - f[3], ne[0] - f[2], f[0] - nw[2], se[1] - ne[3], b[0] - a[2], c[1] - a[3], a[0] - f[0], f[2] - d[2], a[1] - f[1], f[3] - d[3]);
-  if (h[3] - h[1] + so[3] - h[3] !== D.size[1] || h[2] - h[0] !== D.size[0] || D.size[0] > 340 || D.size[1] > 230) bad.push(`outside ${D.size}`);
-  const on = JSON.stringify([frame, head].map((x) => x.bindings)), off = JSON.stringify(["wheel_center", "wheel_head"].map((k) => at(D, k).bindings));
-  if (on.split("(not ((#title_text - '§r§8')").length !== 3 || off.split("((#title_text - '§r§8') = #title_text)").length !== 3 || off.includes("(not")) bad.push("which plate shows");
-  ok(!bad.length, `the wheel: edges in line, equal gaps, a grid with its own finish (${bad})`); }
+  const ids = [...Array(WH.MAX_SLOTS).keys(), "h"], M = ids.map((i) => at(D, `qol_wheel_mount_${i}`)), head = at(D, "wheel_head"), same = (what, ...v) => { if (new Set(v).size > 1) bad.push(`${what} ${v}`); };
+  M.forEach((m, k) => { const i = ids[k], c = form[`qol_wheel_content_${i}`], item = form[`qol_wheel_item_${i}`]; if (!c || !item || JSON.stringify(item.size) !== JSON.stringify(m.size) || !JSON.stringify(item).includes(`§w${i}'`)) bad.push(`item ${i}`);
+    if (hit(edges(m), edges(head)) || (i !== "h" && M.some((o, j) => j < k && hit(edges(m), edges(o))))) bad.push(`${i} over another`);
+    if (!at(c, "slot_down").ignored.includes("$pressed_state")) bad.push(`no pressed look ${i}`); if (i === "h") return;
+    if (!JSON.stringify(at(c, "slot_lit").bindings).includes("§aON")) bad.push(`no lit look ${i}`);
+    const ic = at(c, "slot_icon"), lb = at(c, "slot_label"); if (i % 3 || i > 5 ? ic.offset[1] + ic.size[1] > m.size[1] / 2 + lb.offset[1] - lb.font_scale_factor * 10 : ic.offset[0] + ic.size[0] > (m.size[0] - lb.size[0]) / 2) bad.push(`picture over words ${i}`); });
+  const [n, ne, se, so, sw, nw, a, b, c, d, hub] = M.map(edges), h = edges(head);
+  same("left", nw[0], sw[0], h[0]); same("right", ne[2], se[2], h[2]); same("poles", n[0], so[0], a[0], c[0]); same("poles right", n[2], so[2], b[2], d[2]); same("rows", ne[1], nw[1], a[1], b[1]); same("second row", se[3], sw[3], c[3], d[3]);
+  same("gaps", a[1] - n[3], so[1] - c[3], ne[0] - b[2], a[0] - nw[2], se[1] - ne[3], b[0] - a[2], c[1] - a[3]); same("hub across", (hub[0] + hub[2]) / 2, (a[2] + b[0]) / 2); same("hub down", (hub[1] + hub[3]) / 2, (a[3] + c[1]) / 2);
+  if (a[1] - n[3] < 8 || hub[2] - hub[0] < 28) bad.push("too tight for a finger");
+  if (so[3] - h[1] !== D.size[1] || h[2] - h[0] !== D.size[0] || D.size[0] > 340 || D.size[1] > 232) bad.push(`outside ${D.size}`);
+  const art = new Set(JSON.stringify([D, ...ids.map((i) => form[`qol_wheel_content_${i}`]), form.qol_wheel_close_content]).match(/textures\/ui\/[\w/]+/g)), { existsSync } = await import("node:fs");
+  for (const t of art) if (!existsSync(`${RP}/${t}.png`)) bad.push(t);
+  ok(!bad.length, `the wheel: edges in line, equal gaps, the hub in the very middle, every key with its lit and pressed look (${bad})`); }
 
-// ---- every line of the two wheels fits its button, with the widths of the game's own letters
-{ const W = (t) => [...t.replace(/§./g, "")].reduce((n, c) => n + ("i.,:;|!'".includes(c) ? 2 : c === "l" ? 3 : " tI[]".includes(c) ? 4 : "fk".includes(c) ? 5 : 6), 0), bad = [];
-  for (const cfg of [{ minimap: true, mapView: 0 }, { minimap: true, mapView: 1, mapProjection: 1, mapCorner: 3 }, { minimap: true, mapView: 2, mapCorner: 2 }, { minimap: false }]) {
-    const p = player({ cfg }); fresh(); globalThis.__answers = [() => ({ canceled: false, selection: 1 }), () => ({ canceled: true, cancelationReason: "UserClosed" })]; MENU.openQuickWheel(p); await tick(8);
-    for (const f of globalThis.__shown) { if (f.body.includes("\n") || W(f.body) * 0.75 > 320 || W(f.title) > 320) bad.push(f.body);
-      for (const b of f.buttons) { const row = +b[2] > 5, lines = b.slice(5).split("\n"); if (lines.length > 2 || lines.some((l) => W(l) * (row ? 0.75 : 0.8) > (row ? 58 : 66))) bad.push(b); } } }
-  ok(!bad.length, `no word is cut or pushed to another line (${bad})`); }
+// ---- every wheel in every state: no empty place, nothing twice, a way out in the same place, and words that fit with the game's own letters
+{ const W = (t) => [...t.replace(/§./g, "")].reduce((n, c) => n + ("i.,:;|!'".includes(c) ? 2 : c === "l" ? 3 : " tI[]".includes(c) ? 4 : "fk".includes(c) ? 5 : 6), 0), bad = [], word = (b) => b.replace(/^§w.§r/, "").split("\n")[0].replace(/ ?§aON/, "");
+  const room = (i) => Object.values(form[`qol_wheel_content_${i}`].controls.find((c) => c.slot_label))[0], seen = {}; let n = 0;
+  for (const cfg of [{ mapView: 0 }, { mapView: 1, mapProjection: 1, mapCorner: 3, menuItem: true }, { mapView: 2, mapCorner: 2, mapSize: 1, mobHp: 0 }, { minimap: false, giantMap: true, treeCap: false, mobHp: 1, profile: "clean" }]) for (const dim of [undefined, "qol:zoo", "qol:mars", "minecraft:nether"]) for (const door of ["", "World & Cheats", "Map Options", "Gear & Tools"]) {
+    const p = player({ cfg: { minimap: true, ...cfg } }), shut = () => ({ canceled: true, cancelationReason: "UserClosed" }); if (dim) p.dimension = Object.assign(Object.create(p.dimension), { id: dim });
+    fresh(); globalThis.__answers = [...(door ? [(f) => ({ canceled: false, selection: f.buttons.findIndex((b) => b.includes(door)) })] : []), shut]; MENU.openQuickWheel(p); await tick(8);
+    const f = globalThis.__shown.at(-1), name = `${door || "root"} ${dim ?? ""} ${JSON.stringify(cfg)}`; n++;
+    if (f.title.replace(/§./g, "") !== (door ? `Quick Wheel > ${door}` : "Quick Wheel")) bad.push(`title ${f.title}`);
+    if (f.buttons.map((b) => b[2]).join("") !== "0123456789h" || !new RegExp(door ? "Back$" : "Close$").test(f.buttons[10])) bad.push(`places ${name}`);
+    if (new Set(f.buttons.map(word)).size !== 11 || new Set(f.icons).size !== 11) bad.push(`twice in ${name}: ${f.buttons.map(word)}`);
+    if (f.body.includes("\n") || W(f.body) * 0.75 > 262 || W(f.title) > 262) bad.push(f.body);
+    for (const b of f.buttons.slice(0, 10)) { const L = room(b[2]), lines = b.slice(5).split("\n"); if (lines.length > 2 || lines.some((l) => W(l) * L.font_scale_factor > L.size[0])) bad.push(b); if (/^§w\d§r\d/.test(b)) bad.push(`digit first ${b}`); (seen[word(b)] ??= new Set()).add(door || "root"); } }
+  const twice = Object.entries(seen).filter(([k, v]) => v.size > 1 && !["Minimap", "Full Map", "Close Map", "More"].includes(k)).map(([k]) => k);
+  ok(!bad.length && n === 64, `${n} wheels: ten things to do in each and none empty or cut (${bad.slice(0, 4)})`);
+  ok(!twice.length, `no thing is in two wheels, but the map's two (${twice})`); }
 
-// ---- the switches in the middle of the wheel stay in it
-{ const p = player(); fresh(); globalThis.__answers = [() => ({ canceled: false, selection: 1 }), () => ({ canceled: true, cancelationReason: "UserClosed" })]; MENU.openQuickWheel(p); await tick(8);
-  const t = globalThis.__shown.map((f) => f.title.replace(/§./g, "")); ok(t[0] === "Quick Wheel" && t[1] === "Quick Wheel > Map Options" && globalThis.__shown[0].buttons.length === 10, `the title says where you are, and the middle has four (${t})`); }
+// ---- the keys in the middle of the wheel stay in it
 { const p = player(), cfg = CFG.getCfg(p); fresh(); cfg.minimap = true; const nv = !!cfg.nightVision;
   globalThis.__answers = [() => ({ canceled: false, selection: 6 }), () => ({ canceled: false, selection: 7 }), () => ({ canceled: true, cancelationReason: "UserClosed" })];
   MENU.openQuickWheel(p); await tick(8);
-  ok(cfg.minimap === false && !!cfg.nightVision === !nv && globalThis.__shown.length === 3 && /Minimap\n§aON/.test(globalThis.__shown[0].buttons[6]) && /Minimap\n§7OFF/.test(globalThis.__shown[1].buttons[6]), "Minimap and Night vision switch from the middle, and the wheel stays open"); }
+  ok(cfg.minimap === false && !!cfg.nightVision === !nv && globalThis.__shown.length === 3 && /Minimap\n§aON/.test(globalThis.__shown[0].buttons[6]) && /Minimap\n§cOFF/.test(globalThis.__shown[1].buttons[6]), "Minimap and Night switch from the middle, and the wheel stays open"); }
+{ const p = player(), cfg = CFG.getCfg(p), pick = (w) => (f) => ({ canceled: false, selection: f.buttons.findIndex((b) => b.includes(w)) }), shut = () => ({ canceled: true, cancelationReason: "UserClosed" }); fresh(); Object.assign(cfg, { autoTool: true, veinMiner: false, mobHp: 2, fillMode: true });
+  globalThis.__answers = [pick("Gear"), pick("Auto tool"), pick("Veins"), pick("Health"), pick("Area"), pick("Back"), pick("Close")]; MENU.openQuickWheel(p); await tick(30);
+  ok(!cfg.autoTool && cfg.veinMiner && cfg.mobHp === 0 && !cfg.fillMode && globalThis.__shown.length === 7 && /Quick Wheel$/.test(titles().at(-1)) && !HUD.getHudDiag(p.id).menuOpen, `Gear & Tools switches four things without leaving; the hub goes back, then closes (${titles().length})`); }
 
 // ---- the diagnosis tells which presses the game sends
 { const p = player(); ok(/ key=0,0 /.test(PD.packQrPayload(p, 0) + " "), "no press yet"); fresh(); choose(p, 8); await tick(2);

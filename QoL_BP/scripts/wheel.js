@@ -1,4 +1,5 @@
-// Reusable wheel: a title bar on top that says where you are, six places round and a grid of four keys in the middle, backed by server_form.json §q§w layout.
+// Reusable wheel: a title bar on top that says where you are, six places round, a grid of four in the middle and the hub in the very middle
+// (one step out: Back, or Close in the first wheel). server_form.json draws it under the §q§w title; QoL_BP/make_wheel.py writes that part.
 // Used for both Quick HUD Wheel and Tamed Animal / Mount Command Wheel.
 // Zero world.* access at import time so load_test.mjs passes.
 import { system } from "@minecraft/server";
@@ -8,40 +9,40 @@ import { warnOnce } from "./util.js";
 
 const RING = 6;
 export const MAX_SLOTS = 10;
-const BACK_SLOT = 4;
-// Closes the title of a wheel with the grid: server_form.json then writes the text (one line) under the title and not in the middle.
-const GRID = "§r§8";
 // server_form.json builds these texts with string subtraction, and a result that started with a digit ("2.5D") drew blank on Android.
 const notNumeric = (t) => (/^\d/.test(t) ? `§f${t}` : t);
+// Where the entries without a place of their own go, by how many they are: always the same on the left as on the right.
+const EVEN = [[], [0], [5, 1], [0, 2, 4], [5, 1, 4, 2], [0, 1, 2, 4, 5], [0, 1, 2, 3, 4, 5]];
 
-// Slots are positions clockwise from the top: 0=N 1=NE 2=SE 3=S 4=SW 5=NW, then the grid, row by row: 6 7 / 8 9 (icon and two short lines, lit while it says §aON),
-// matching the §w0..§w9 filters in server_form.json.
-// An entry with `slot` stays there; the rest fill free positions of the ring in order, and unused positions stay empty.
-function placeSlots(title, slots, hasBack) {
+// Slots are positions clockwise from the top: 0=N 1=NE 2=SE 3=S 4=SW 5=NW, then the grid, row by row: 6 7 / 8 9, lit while the text says §aON,
+// matching the §w0..§w9 filters in server_form.json. The hub is §wh.
+function placeSlots(title, slots) {
   const placed = new Array(MAX_SLOTS).fill(undefined);
-  if (hasBack) placed[BACK_SLOT] = { label: "Back", icon: "textures/ui/menu/back", isBack: true };
   const floating = [];
   const problems = [];
   for (const s of slots) {
-    if (!s || (hasBack && s.isBack)) continue;
+    if (!s) continue;
     if (s.slot === undefined) { floating.push(s); continue; }
     if (Number.isInteger(s.slot) && s.slot >= 0 && s.slot < MAX_SLOTS && !placed[s.slot]) { placed[s.slot] = s; continue; }
     problems.push(`${s.label} cannot use slot ${s.slot}`);
     floating.push(s);
   }
-  for (const s of floating) {
-    const free = placed.findIndex((x, i) => !x && i < RING);
+  const alone = !placed.slice(0, RING).some(Boolean);
+  floating.forEach((s, i) => {
+    const even = alone ? EVEN[floating.length]?.[i] : undefined;
+    const free = even ?? placed.findIndex((x, k) => !x && k < RING);
     if (free < 0) problems.push(`no room for ${s.label}`);
     else placed[free] = s;
-  }
+  });
   if (problems.length) warnOnce(`wheel-slots:${title}`, problems.join("; ").replace(/§./g, "").replace(/\n/g, " "));
   return placed.map((s, slot) => (s ? { ...s, slot } : undefined)).filter(Boolean);
 }
 
 export function openRadialWheel(player, { title, path = [], center = "", slots = [], onOpen, onClose, onBack, onStay }) {
   const hasBack = typeof onBack === "function";
-  const rendered = placeSlots(title, slots, hasBack);
-  const form = new ActionFormData().title(`§q§w§r${path.map((t) => `§7${t} > `).join("")}${path.length ? "§f" : ""}${notNumeric(String(title ?? "Quick Wheel").slice(0, 22))}${rendered.some((s) => s.slot >= RING) ? GRID : ""}`);
+  const hub = hasBack ? { slot: "h", label: "Back", icon: "textures/ui/menu/hub_back", isBack: true } : { slot: "h", label: "Close", icon: "textures/ui/menu/hub_close" };
+  const rendered = [...placeSlots(title, slots), hub];
+  const form = new ActionFormData().title(`§q§w§r${path.map((t) => `§7${t} > `).join("")}${path.length ? "§f" : ""}${notNumeric(String(title ?? "Quick Wheel").slice(0, 22))}`);
   if (center && typeof form.body === "function") form.body(center);
   for (const s of rendered) {
     const label = `§w${s.slot}§r${notNumeric(String(s.label ?? ""))}`;
@@ -77,7 +78,7 @@ export function openRadialWheel(player, { title, path = [], center = "", slots =
 }
 
 // Nested radial wheel stack: any slot may define subWheel(player) => { title, center, slots }.
-// Nested wheels get an automatic Back at slot 4 (SW), so a sub-wheel defines at most 5 actions and never its own Back.
+// The way back is the hub's work: a wheel never lists it, and has ten places for things to do.
 export function openWheelStack(player, rootSpec, { onOpen, onClose } = {}) {
   const showSpec = (specFn, parents) => {   // parents: [{ specFn, title }], the way back and the path in the title bar
     let spec;
@@ -128,7 +129,7 @@ function stageLabel(mount) {
 
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
 
-export function openMountWheel(player, mount, { MOUNTS, spotFor, setWaypoint, onOpen, onClose }) {
+export function openMountWheel(player, mount, { MOUNTS, spotFor, setWaypoint, onOpen, onClose, onBack, path }) {
   const def = MOUNTS?.[mount?.typeId];
   if (!def || !mount) { onClose?.(); return; }
   let waiting = false;
@@ -141,15 +142,15 @@ export function openMountWheel(player, mount, { MOUNTS, spotFor, setWaypoint, on
   })();
   const center = [
     waiting ? "§eWaiting" : "§aFollowing",
-    [hp, stg].filter(Boolean).join(" · "),
-  ].filter(Boolean).join("\n");
+    [hp, stg].filter(Boolean).map((x) => `§7${x}`).join(" · "),
+  ].filter(Boolean).join(" §7· ");
 
   const icon = (name) => `textures/ui/menu/${name}`;
-  // Ability takes the S slot when the animal has one, so the other four never move.
+  // The four orders are the grid, so they never move; the ability, when the animal has one, stands alone on top.
   const slots = [
     {
-      slot: 1,
-      label: waiting ? "Waiting\n§7Tap: Follow" : "§a● Following§r\n§7Tap: Stay",
+      slot: 6,
+      label: waiting ? "Waiting\n§7Tap: follow" : "Following\n§7Tap: stay",
       icon: icon(waiting ? "toggle_off" : "toggle_on"),
       run: (p) => {
         try {
@@ -160,8 +161,8 @@ export function openMountWheel(player, mount, { MOUNTS, spotFor, setWaypoint, on
       },
     },
     {
-      slot: 2,
-      label: "Call Here",
+      slot: 7,
+      label: "Call\n§7To you",
       icon: icon("waypoint"),
       run: (p) => {
         try {
@@ -173,7 +174,7 @@ export function openMountWheel(player, mount, { MOUNTS, spotFor, setWaypoint, on
       },
     },
     ...(typeof def.ability === "function" ? [{
-      slot: 3,
+      slot: 0,
       label: "Ability",
       icon: icon("cheats"),
       run: (p) => {
@@ -183,8 +184,8 @@ export function openMountWheel(player, mount, { MOUNTS, spotFor, setWaypoint, on
       },
     }] : []),
     {
-      slot: 4,
-      label: "Pin Map",
+      slot: 8,
+      label: "Pin\n§7On the map",
       icon: icon("map"),
       run: (p) => {
         const loc = mount.location ?? { x: 0, y: 64, z: 0 };
@@ -193,8 +194,8 @@ export function openMountWheel(player, mount, { MOUNTS, spotFor, setWaypoint, on
       },
     },
     {
-      slot: 5,
-      label: "Guide",
+      slot: 9,
+      label: "Guide\n§7Food, keys",
       icon: icon("diag"),
       run: (p) => {
         const diet = def.food ? [...def.food].map((x) => x.replace("minecraft:", "")).join(", ") : "unknown";
@@ -203,5 +204,5 @@ export function openMountWheel(player, mount, { MOUNTS, spotFor, setWaypoint, on
     },
   ];
 
-  openRadialWheel(player, { title: rawName, center, slots, onOpen, onClose });
+  openRadialWheel(player, { title: rawName, path, center, slots, onOpen, onClose, onBack });
 }

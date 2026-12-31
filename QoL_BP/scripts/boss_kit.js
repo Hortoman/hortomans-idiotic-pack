@@ -18,6 +18,7 @@ import { world, system, ItemStack } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { gripped } from "./thirdview.js";
 import { weights, draw, note, near as nearest, mix, turn, angle } from "./boss_brain.js";
+import { BODIES_OF_LIMBS } from "./lasers.js";
 
 export const rnd = (a, b) => a + Math.random() * (b - a), alive = (e) => { try { return !!e && e.isValid; } catch { return false; } };
 export const xyz = (v) => ({ x: v[0], y: v[1], z: v[2] });
@@ -54,6 +55,7 @@ export function sharp(item) {
 }
 const held = (p) => { try { return p.getComponent("minecraft:equippable")?.getEquipment("Mainhand"); } catch { return undefined; } };
 const eye = (p) => { const h = p.getHeadLocation(); return [h.x, h.y, h.z]; }, look = (p) => { const v = p.getViewDirection(); return [v.x, v.y, v.z]; };
+const RIVAL = 2;          // boss against boss, or nobody would watch to the end
 const isPlayer = (p) => p.typeId === "minecraft:player";
 /** Beasts are of every size: how far from its middle one still touches it. */
 const girth = (p) => { if (isPlayer(p)) return 0.34; try { return Math.max(0.34, Math.min(2.2, p.getAABB().extent.x)); } catch { return 0.7; } };
@@ -101,7 +103,7 @@ export function bossKit(S) {
   }
   /** One tick of going: vx, vz in blocks. The game moves him, so it looks smooth; if it does not obey, he is carried instead. */
   function drive(f, vx, vz) {
-    const e = f.e; [vx, vz] = bend(f, vx, vz);
+    const e = f.e; if (f.shove) { vx += f.shove.x; vz += f.shove.z; } [vx, vz] = bend(f, vx, vz);          // f.shove: something else pushes him, blocks a tick, on top of his own will
     const v = Math.hypot(vx, vz);
     try {
       if (f.carried) {
@@ -278,7 +280,8 @@ export function bossKit(S) {
   }
   /** Beasts (f.foes) take more: they have the health of ten players and never step aside, so they stand under his belly where few blows reach. */
   function harm(f, p, n, dir, up = 0.25, force = 0.5) {
-    try { if (p.applyDamage(n * S.harm * (f.weakArm ? 0.75 : 1) * (isPlayer(p) ? 1 : S.beasts ?? 2.5), { cause: "entityAttack", damagingEntity: f.e }) === false) return false; } catch (e) { warnOnce("boss-harm", e); return false; }
+    if (!isPlayer(p)) for (const b of BODIES_OF_LIMBS) if (b.owns(p)) return b.blow(p, n * S.harm * (S.beasts ?? 2.5) * RIVAL, f.e);          // boss against boss: a body whose health the script moves
+    try { if (p.applyDamage(n * S.harm * (f.weakArm ? 0.75 : 1) * (isPlayer(p) ? 1 : (S.beasts ?? 2.5) * (/^qol:humbaba/.test(p.typeId) ? RIVAL * 3 : 1)), { cause: "entityAttack", damagingEntity: f.e }) === false) return false; } catch (e) { warnOnce("boss-harm", e); return false; }
     if (dir) { const d = Math.hypot(dir.x, dir.z) || 1; try { p.applyKnockback({ x: dir.x / d * force, z: dir.z / d * force }, up); } catch {} }
     on.bit?.(f, p); return true;
   }
@@ -367,6 +370,18 @@ export function bossKit(S) {
     const t = e.getEntityHit()?.entity, f = [...fights.values()].find((q) => alive(q.e) && q.e.id === t?.id); if (!f || !e.source) return; const l = e.source.location;
     if (Math.hypot(l.x - f.loc.x, l.z - f.loc.z) > 9) f.shots = Math.min(6, f.shots + 1); blame(f, e.source, 6); on.shot?.(f, e);
   }
+  /** A laser meets its limbs, not its box (lasers.js). Light counts for less than steel in the hand: S.light */
+  const rays = {
+    /** a blow that has met it already, by somebody who does not aim (another boss, a beast on the zoo's court) */
+    blow(e, n, who) { const f = [...fights.values()].find((g) => g.e?.id === e.id); if (!f || f.stage !== "fight") return false; const part = S.meets?.(f) ?? FLESH[0][3], l = e.location; if (who) blame(f, who, n); on.hurt?.(f, part, { x: l.x, y: l.y + 2, z: l.z }, true, n, undefined); return true; },
+    owns: (e) => { for (const f of fights.values()) if (f.e?.id === e.id) return true; return false; },
+    meet(dim, from, dir, range) {
+      let best; for (const f of fights.values()) { if (f.dim.id !== dim.id || !alive(f.e) || Math.hypot(f.loc.x - from.x, f.loc.z - from.z) > range + 14) continue; const q = f.stage === "sleep" ? asleep(f, from, dir, range) : limbUnder(f, [from.x, from.y, from.z], [dir.x, dir.y, dir.z], range); if (q && (!best || q.s * range < best.dist)) best = { dist: Math.max(0.1, q.s * range - 0.3), f, part: q.part }; }
+      if (!best) return undefined; const { f, part } = best; return { dist: best.dist, e: { id: f.e.id + part, struck(n, p, q) { if (f.stage === "sleep") { on.woken?.(f, p); return; } if (f.stage !== "fight") return; n *= S.light ?? 0.4; if (p && Math.hypot(p.location.x - f.loc.x, p.location.z - f.loc.z) > 9 && f.clock - (f.lit ?? -99) > 30) { f.lit = f.clock; f.shots = Math.min(6, f.shots + 1); } if (p) blame(f, p, n); on.hurt?.(f, part, q, true, n, p); wound(f, part, n, q); } } };
+    },
+  };
+  function asleep(f, from, dir, range) { const J = pose(f); if (!J) return undefined; const a = [from.x, from.y, from.z], b = [a[0] + dir.x * range, a[1] + dir.y * range, a[2] + dir.z * range]; let best; for (const [u, v, r, part] of FLESH) { const q = nearest(a, b, J[u], J[v]); if (q.d < r && (!best || q.s < best.s)) best = { part, s: q.s }; } return best; }
+  if (S.own) BODIES_OF_LIMBS.add(rays);
   /** A thrown thing sticks in the limb it meets, and stays in that limb (chainsword.js: bigTargets). */
   function limbAt(dim, l) {
     for (const f of fights.values()) {

@@ -87,7 +87,7 @@ const shown = []; globalThis.__shown = shown; const go = (text) => (form) => ({ 
 { const dim = mkWorldDim(), p = mkPlayer("m1", dim, 64, 0, 0), stop = () => ({ canceled: true, cancelationReason: "UserClosed" });
   const walk = async (path) => { shown.length = 0; globalThis.__answers = [...path.map(go), stop]; MENU.openMenu(p); for (let i = 0; i < path.length + 5; i++) await tick(); return shown.map((s) => ({ buttons: s.buttons?.map((b) => b.split("\n")[0].replace(/§./g, "")), body: s.body || "" })); };
   const events = (await walk(["Settings", "Events & Chaos"]))[2]?.buttons;
-  ok(events && ["Random Events", "Daily Events [World]"].every((n) => events.includes(n)), "Settings > Events & Chaos holds the switches");
+  ok(events && ["Random Events", "Schizophrenia", "Jumping Creepers", "Idle Hands", "Fall Face"].every((n) => events.some((b) => b.startsWith(n))) && !events.some((b) => b.includes("[World]")), "Settings > Events & Chaos holds your switches; the days of everybody are in World & Cheats");
   const spawn = (await walk(["World & Cheats", "Spawn Mobs (by Family)"]))[2]?.buttons;
   ok(spawn && spawn.includes("Test Lasers") && !spawn.some((b) => /probe/i.test(b)), "World & Cheats > Spawn Mobs (by Family) includes Test Lasers and no probes");
   const lasers = (await walk(["World & Cheats", "Spawn Mobs (by Family)", "Test Lasers"]))[3]?.buttons;

@@ -51,11 +51,11 @@ let tick = 1000;
 const go = (x, z) => { p.location = { x, y: F + 1, z }; R.lapTick(p, tick++); };
 const walk = (x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0)); for (let i = 0; i <= n; i++) go(x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n); };
 p.msgs.length = 0;
-walk(45, 37, 55, 37); walk(55, 37, 45, 37); walk(45, 37, 55, 37);
+walk(49, 40, 59, 40); walk(59, 40, 49, 40); walk(49, 40, 59, 40);
 ok(!p.msgs.length, "stepping back and forth over the line is no lap");
-walk(55, 37, 119, 37); walk(119, 37, 119, 77); walk(119, 77, 37, 77); walk(37, 77, 37, 37); walk(37, 37, 53, 37);
+walk(59, 40, 123, 40); walk(123, 40, 123, 80); walk(123, 80, 41, 80); walk(41, 80, 41, 40); walk(41, 40, 57, 40);
 ok(p.msgs.length === 1 && /Lap: \d+\.\d\d s .*best/.test(p.msgs[0]), "a full lap is timed: " + p.msgs[0]);
-walk(53, 37, 100, 37); go(0, 0); walk(45, 37, 55, 37);
+walk(57, 40, 104, 40); go(0, 0); walk(49, 40, 59, 40);
 ok(p.msgs.length === 1, "leaving the track drops the lap");
 
 // the post

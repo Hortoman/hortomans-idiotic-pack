@@ -79,19 +79,19 @@ def nine(p, w, h, k, b=6):
         for y0, y1, Y0, Y1 in ((0, b, 0, b * k), (b, Hh - b, b * k, h - b * k), (Hh - b, Hh, h - b * k, h)): out.paste(im.crop((x0, y0, x1, y1)).resize((max(1, X1 - X0), max(1, Y1 - Y0)), 0), (X0, Y0))
     return out
 def wheel():
-    """the quick wheel, at the places server_form.json gives its tiles"""
-    k = 3; C = json.load(open(RP + "/ui/server_form.json"))["qol_wheel_dialog"]["controls"]; at = {}
-    for c in C:
-        for n, v in c.items():
-            if n.split("@")[0].startswith("qol_wheel_mount_"): at[int(n.split("@")[0][16:])] = (v["size"], v["offset"])
-    S = ground(1200, 700); cx, cy = 600, 330; m = lambda n: f"{RP}/textures/ui/menu/{n}.png"; d = ImageDraw.Draw(S)
-    head = nine("qol_dialog_bg", 336 * k, 26 * k, k); S.paste(head, (cx - head.width // 2, cy - 96 * k - head.height // 2), head); words(d, (cx, cy - 96 * k), "Quick Wheel", 26)
-    say = [("zoo", "Worlds & Tome"), ("view_surface", "Map\nOptions"), ("map", "Full Map"), ("diag", "Diagnostics"), ("tools", "Gear\n& Tools"), ("options", "Full\nMenu"), ("preset_minimal", "Minimap"), ("night_vision", "Night"), ("waypoint", "Waypoint"), ("sort_inv", "Sort")]
-    for i, (pic_, t) in enumerate(say):
-        (w, h), (ox, oy) = at[i]; w, h = w * k, h * k; X, Y = cx + ox * k - w // 2, cy + oy * k - h // 2; b = nine(("qol_tile_on" if i in (6, 7) else "qol_tile") if i > 5 else "qol_dock_btn", w, h, k); S.paste(b, (X, Y), b); q = Image.open(m(pic_)).convert("RGBA").resize((60, 60), 0 if Image.open(m(pic_)).width <= 32 else Image.LANCZOS)
-        if i < 6: S.paste(q, (X + 18, Y + h // 2 - 30), q); d.multiline_text((X + 90, Y + h // 2), t, fill="white", font=font(24), anchor="lm", stroke_width=2, stroke_fill=INK)
-        else: S.paste(q, (X + w // 2 - 30, Y + 15), q); words(d, (X + w // 2, Y + h - 24), t, 20)
-    return S.crop((60, 0, 1140, 690))
+    """the quick wheel, with the places and pictures server_form.json gives its keys"""
+    k = 3; F = json.load(open(RP + "/ui/server_form.json")); C = {n.split("@")[0]: v for c in F["qol_wheel_dialog"]["controls"] for n, v in c.items()}; S = ground(1200, 760); cx, cy = 600, 380; d = ImageDraw.Draw(S)
+    def face(t, w, h): t = os.path.basename(t); return nine(t, w * k, h * k, k) if os.path.exists(f"{RP}/textures/ui/{t}.json") else Image.open(f"{RP}/textures/ui/{t}.png").convert("RGBA").resize((w * k, h * k), 0)
+    def put(im, x, y): S.paste(im, (int(cx + x * k - im.width / 2), int(cy + y * k - im.height / 2)), im)
+    for n in ("wheel_shade", "wheel_bg"): put(face(C[n]["texture"], *C[n]["size"]), *C[n].get("offset", (0, 0)))
+    (w, h), (x, y) = C["wheel_head"]["size"], C["wheel_head"]["offset"]; put(nine("qol_dialog_bg", w * k, h * k, k), x, y); words(d, (cx, cy + y * k), "Quick Wheel", 26)
+    say = dict(zip("0123456789h", [("zoo", "World & Cheats"), ("view_surface", "Map Options"), ("map", "Full Map"), ("../../items/qol_tome", "Creaturepedia"), ("tools", "Gear & Tools"), ("options", "Full Menu"), ("preset_minimal", "Minimap\nON"), ("night_vision", "Night\nON"), ("waypoint", "Waypoint"), ("sort_inv", "Sort"), ("hub_close", "")]))
+    for i, (pic_, t) in say.items():
+        (w, h), (x, y) = C["qol_wheel_mount_" + i]["size"], C["qol_wheel_mount_" + i]["offset"]; c = {n: v for e in F["qol_wheel_content_" + i]["controls"] for n, v in e.items()}; put(face(c["slot_lit" if "ON" in t else "slot_bg"]["texture"], w, h), x, y)
+        q = Image.open(f"{RP}/textures/ui/menu/{pic_}.png").convert("RGBA"); I = c["slot_icon"]; s = I["size"][0]; q = q.resize((s * k, s * k), 0 if q.width <= 32 else Image.LANCZOS); (a, b), side = I["offset"], I["anchor_from"]
+        put(q, *((x - w / 2 + a + s / 2, y) if side == "left_middle" else (x, y) if side == "center" else (x + a, y - h / 2 + b + s / 2)))
+        if t: a, b = c["slot_label"]["offset"]; d.multiline_text((cx + (x + a) * k, cy + (y + b) * k), t, fill="white", font=font(20), anchor="mm", align="center", spacing=2, stroke_width=2, stroke_fill=INK)
+    return S.crop((40, 20, 1160, 740))
 def minimap():
     """four views, with the pack's own map tiles; the scene is made up"""
     import tempfile, importlib; sys.path.insert(0, os.path.join(ROOT, "QoL_BP")); t = tempfile.mkdtemp(); os.environ["QOL_PREVIEW_OUT"] = t + "/m.png"; import make_rei_atlas as R; from pathlib import Path
@@ -111,6 +111,8 @@ def ufo():
     for i, (n, x, y, s) in enumerate((("alien_dome", 555, 330, 90), ("alien_gun", 250, 360, 170), ("alien_cat", 420, 390, 140), ("alien_gun", 760, 350, 180), ("alien_cat", 930, 390, 140), ("alien_dome", 90, 380, 150))): im = mob(n, size=(s, s), yaw=(20, -25)[i % 2], hide=bare(n)); S.paste(im, (x, y), im)
     return S
 def bare(n): return ("tamed",)          # the bone a tame alien's gear hangs on (render_controllers/qol_alien_*.json)
+def hydra():
+    r = [one("hydra_1", "whole, sewn shut", yaw=50, pitch=16, clip="a0"), one("hydra_2", "the mouth opens four ways", yaw=50, pitch=16, clip="a0"), one("hydra_3", "two heads", yaw=40, pitch=18, clip="a0"), one("hydra_4", "laid open", yaw=40, pitch=24, clip="a0")]; return sheet([r[:2], r[2:]], (700, 440))
 def humbaba():
     r = [one("humbaba_phase0", "on his post", yaw=8, pitch=4), one("humbaba_phase1", "the Starved", yaw=20), one("humbaba_phase2", "the Flayed", yaw=20), one("humbaba_phase3", "the Held", yaw=20), one("humbaba_phase4", "Humbaba", yaw=20)]; return sheet([r], (300, 420))
 def where():
@@ -147,7 +149,8 @@ PICTURES = {
     "tome": lambda: sheet([[icon("qol_tome", "the Tome"), *[tome(n, s) for n, s in (("look_therizinosaurus_canon", "Therizinosaurus"), ("look_baryonyx_concept", "Baryonyx"), ("scorpion", "scorpion"), ("kangaroo", "kangaroo"))]], [tome(n, s) for n, s in (("solifuge", "solifuge"), ("mosasaur", "Mosasaur"), ("mantis", "mantis"), ("trilobite", "trilobite"), ("pelican", "pelican"))]], (230, 220)),
     "whistle": lambda: sheet([[icon("qol_copper_whistle", "copper"), icon("qol_gold_whistle", "gold"), icon("qol_reins", "the reins of a mount")]], (260, 200)), "boogie": lambda: sheet(dancers(), (270, 230)), "coltan": lambda: sheet([[icon("qol_raw_coltan", "raw coltan"), icon("qol_tantalum", "tantalum"), icon("qol_tantalum_nugget", "nugget"), pic("QoL_RP/textures/blocks/qol_return_pad.png", "Martian Beacon")], [pic(f"QoL_RP/textures/blocks/qol_{n}.png", s) for n, s in (("coltan_ore", "coltan ore"), ("red_terracotta_iron_ore", "iron ore"), ("white_terracotta_gold_ore", "gold ore"), ("brown_terracotta_redstone_ore", "redstone ore"))]], (240, 190)),
     "foreskin": lambda: sheet([[icon("qol_foreskin", "Foreskin"), icon("qol_foreskin_painting", "Painting"), icon("totem", "Necklace"), icon("qol_kippa", "Kippa")], [icon("qol_regen_potion", "Regeneration Potion"), icon("qol_splash_regen_potion", "splash"), icon("qol_communion", "Communion"), icon("qol_dark_pact", "Dark Pact")]], (240, 190)), "radio": lambda: sheet([[dict(block=("qol_radio", "qol_radio"), say="radio block"), icon("qol_portable_radio", "portable radio")]], (300, 260)),
-    "humbaba": humbaba, "timer": lambda: sheet([[banner("chicken_jockey"), banner("chocolate_rain")], [banner("baal"), tile("crazyst", "Events & Chaos")]], (520, 200)), "war": ufo, "jockey": lambda: sheet([[banner("chicken_jockey")]], (640, 200)), "chocolate": lambda: sheet([[banner("chocolate_rain")]], (640, 240)), "baal": lambda: sheet([[banner("baal"), pic("QoL_RP/textures/ui/qol_baal.png")]], (460, 380)),
+    "humbaba": humbaba, "hydra": hydra, "timer": lambda: sheet([[banner("chicken_jockey"), banner("chocolate_rain")], [banner("baal"), tile("crazyst", "Events & Chaos")]], (520, 200)), "war": ufo, "jockey": lambda: sheet([[banner("chicken_jockey")]], (640, 200)), "chocolate": lambda: sheet([[banner("chocolate_rain")]], (640, 240)), "baal": lambda: sheet([[banner("baal"), pic("QoL_RP/textures/ui/qol_baal.png")]], (460, 380)),
+    "hydra_egg": lambda: sheet([[icon("qol_hydra_egg", "Pale Hydra Spawn Egg")]], (300, 200)),
     "days": lambda: sheet([[banner("fuck_you_day", "Monday"), banner("dimensional_shift", "Tuesday"), banner("double_monster_day", "Thursday")]], (420, 250)), "faiths": lambda: sheet([[banner("science_day", "Wednesday: atheist"), banner("jumuah", "Friday: Muslim"), banner("sabbath", "Saturday: Jewish")], [banner("holy_sunday", "Sunday: Christian"), banner("black_sabbath", "Saturday night: Satanist")]], (400, 200)),
     "overlays": overlays, "meter": faces_, "order": order, "menu": tabs, "wheel": wheel, "minimap": minimap, "life": lambda: sheet([[tile("tools", "auto tool"), tile("harvest", "trees, veins, crops"), tile("fill", "fill tools"), tile("inventory", "refill"), tile("sort_inv", "sort")], [tile("dump_chests", "chests"), tile("hp", "health bars"), tile("night_vision", "night vision"), tile("durability", "durability"), tile("map_markers", "death trail")]], (220, 180)),
 }

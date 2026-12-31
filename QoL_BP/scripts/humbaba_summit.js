@@ -4,11 +4,13 @@ import { warnOnce } from "./util.js";
 import { cmd } from "./boss_kit.js";
 
 export const R = 11, POST_HIGH = 13, COLD = "minecraft:red_nether_brick", LIT = "minecraft:redstone_block", FRAME = "minecraft:frame";
-/** The five points, from the middle: 0 is his post (north), 1 to 4 the fires, going round by east. */
-export const points = (r = R) => [0, 1, 2, 3, 4].map((i) => [Math.round(Math.sin(i * 0.4 * Math.PI) * r) + 0, Math.round(-Math.cos(i * 0.4 * Math.PI) * r) + 0]);
+/** The five points, from the middle. 0 is his post (north), 1 to 4 the fires, going round by east. */
+export const points = (r = R) => { const turned = turns(r); r = size(r); return [0, 1, 2, 3, 4].map((i) => { const x = Math.round(Math.sin(i * 0.4 * Math.PI) * r) + 0, z = Math.round(-Math.cos(i * 0.4 * Math.PI) * r) + 0; return [[x, z], [-z + 0, x], [-x + 0, -z + 0], [z, -x + 0]][turned]; }); };
+/** A radius can carry quarter turns, 100 for each: 109 is a star of 9 with his post east (he looks west), 309 with his post west. Plain numbers: post north, he looks south */
+export const size = (r) => r % 100, turns = (r) => Math.floor(r / 100) % 4;
 /** The altar behind fire i: its stone, and the frame on the side that looks at the middle (`face`: the way it looks, as the game counts: 2 north, 3 south, 4 west, 5 east). */
 export function altar(i, r = R) {
-  const [x, z] = points(r)[i], k = (r + 3.4) / Math.hypot(x, z), a = Math.round(x * k), b = Math.round(z * k), [dx, dz, face] = Math.abs(a) > Math.abs(b) ? [-Math.sign(a), 0, a > 0 ? 4 : 5] : [0, -Math.sign(b), b > 0 ? 2 : 3];
+  const [x, z] = points(r)[i], k = (size(r) + 3.4) / Math.hypot(x, z), a = Math.round(x * k), b = Math.round(z * k), [dx, dz, face] = Math.abs(a) > Math.abs(b) ? [-Math.sign(a), 0, a > 0 ? 4 : 5] : [0, -Math.sign(b), b > 0 ? 2 : 3];
   return { x: a, z: b, dx, dz, face, frame: { x: a + dx, z: b + dz } };
 }
 /** What runs out of point i: the near halves of its two lines, cell after cell. Two points together have the whole line between them. */
@@ -25,7 +27,7 @@ export function lay(dim, c, o = {}) {
     for (let y = 0; y < POST_HIGH + 1; y++) try { const b = dim.getBlock({ x: c.x, y: c.y + y, z: c.z }); if (b && !b.isAir) b.setType("minecraft:air"); } catch {}
     for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1], [5, 0], [-5, 0], [0, 5], [0, -5]]) cmd(dim, `setblock ${c.x + x} ${c.y} ${c.z + z} air`);
   }
-  for (const [x, z] of ring(r)) put(x, -1, z, "minecraft:polished_blackstone_bricks");
+  for (const [x, z] of ring(size(r))) put(x, -1, z, "minecraft:polished_blackstone_bricks");
   // his post, on the northern point, with a foot of stairs, and two horns of black stone behind it
   const [px, pz] = P[0]; put(px, -1, pz, "minecraft:chiseled_nether_bricks"); for (let y = 0; y < POST_HIGH; y++) put(px, y, pz, wood);
   for (const [dx, dz, w] of [[1, 0, 1], [-1, 0, 0], [0, 1, 3], [0, -1, 2]]) put(px + dx, 0, pz + dz, "minecraft:polished_blackstone_brick_stairs", `["weirdo_direction"=${w}]`);

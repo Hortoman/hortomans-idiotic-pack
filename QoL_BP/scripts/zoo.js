@@ -19,7 +19,7 @@ let kept;                                // the list of buildings costs a phone 
 const buildingsOf = (p) => (kept?.key === signature() ? kept.ops : (kept = { key: signature(), ops: buildings(p) }).ops);
 /** Everything at once, the land first: for tests and pictures. The game asks for one tile at a time. */
 export const design = (p) => [...wholeLand(p), ...buildings(p)];
-const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 19;
+const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 20;
 const TILE = 64, OFFSET = -32, CLEAR_TOP = FLOOR + 64, WAIT_Y = FLOOR + 70, MAX_FILL = 32768, SKY = 319, DEEP = -64, HELD = 144;
 const LOAD_MAX_TRIES = 120, STREAM_MAX_TRIES = 60;
 const tagOf = (e) => e.tag ?? "qolzoo_" + e.id.split(":")[1] + (e.stage ? "_" + e.stage : "");
@@ -35,7 +35,7 @@ const STAGE_NO = { young: 0, teen: 1, adult: 2 }, STAGE_NAME = { young: "young",
 export const exhibits = (data = ZOO) => data.mobs.flatMap((m) => [...(m.stages ?? []).map((s) => ({ ...m, stage: s, name: `${m.name} (${STAGE_NAME[s]})`, large: false, w: (m.w ?? 1) / 2, h: (m.h ?? 1) / 2 })), m]);
 export const plan = (data = ZOO, wings = WINGS) => layout({ ...data, mobs: exhibits(data) }, wings);
 export function supplies(data = ZOO) {
-  return { "Mod items": data.items, "Mod blocks": data.blocks, "Spawn eggs": data.mobs.map((m) => m.id + "_spawn_egg"), "Food and lures": data.foods, "Gear": GEAR };
+  return { "Mod items": data.items, "Mod blocks": data.blocks, "Spawn eggs": [...data.mobs.map((m) => m.id + "_spawn_egg"), "qol:hydra_spawn_egg"], "Food and lures": data.foods, "Gear": GEAR };
 }
 export const signature = (data = ZOO) => {
   const s = LAYOUT + JSON.stringify(data) + GEAR.join();

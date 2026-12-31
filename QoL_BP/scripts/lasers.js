@@ -107,6 +107,8 @@ export function drawBeam(dim, a, b, colour) {
   } catch (err) { warnOnce("laser-beam", err); }
 }
 
+// Big bodies whose box says nothing about where their flesh is (the pale hydra) answer for themselves: { owns(entity), meet(dim, from, dir, range) -> { dist, e: { id, struck(damage, shooter, point) } } }
+export const BODIES_OF_LIMBS = new Set();
 // one ray from `from` along `dir`: how far it gets and the living thing (if any) that stops it
 function cast(dim, from, dir, range, shooter, skip) {
   let dist = range, hit;
@@ -118,10 +120,12 @@ function cast(dim, from, dir, range, shooter, skip) {
     const found = dim.getEntitiesFromRay(from, dir, { maxDistance: Math.max(0.1, dist) }).sort((p, q) => p.distance - q.distance);
     for (const f of found) {
       const e = f.entity;
+      if ([...BODIES_OF_LIMBS].some((b) => b.owns(e))) continue;
       if (e.id === shooter?.id || f.distance > dist || !e.getComponent("minecraft:health") || skip?.(e)) continue;
       hit = e; dist = f.distance; break;
     }
   } catch (e) { warnOnce("laser-ray-entity", e); }
+  if (shooter?.typeId !== GUN) for (const b of BODIES_OF_LIMBS) { try { const m = b.meet(dim, from, dir, dist); if (m && m.dist < dist) { dist = m.dist; hit = m.e; } } catch (e) { warnOnce("laser-limb", e); } }
   return { dist, hit };
 }
 // A hurt mob cannot be hurt again for half a second, so of a fast gun's shots two out of three would be lost. What lands in that time is saved up and dealt at its end (2.87.0).
@@ -146,7 +150,7 @@ function pay(e, w, shooter) {
 export function atHead(e, from, dir, dist) {
   try { const y = e.location.y, tall = e.getHeadLocation().y - y; return tall >= 1.2 && from.y + dir.y * dist - y >= tall * 0.85; } catch { return false; }
 }
-const isDown = (e) => { try { return e.isValid === false || e.getComponent("minecraft:health")?.currentValue <= 0; } catch { return true; } };
+const isDown = (e) => { if (e.struck) return false; try { return e.isValid === false || e.getComponent("minecraft:health")?.currentValue <= 0; } catch { return true; } };
 /** The ray alone, without a shot: what would it meet? */
 export const look = (dim, from, dir, range, shooter, skip) => cast(dim, from, dir, range, shooter, skip);
 function hurtBy(e, damage, shooter) { let by; try { by = shooter && shooter.isValid !== false; } catch { by = false; }   // who shot may be gone when saved-up damage is dealt
@@ -156,9 +160,8 @@ function hurtBy(e, damage, shooter) { let by; try { by = shooter && shooter.isVa
  *  opts: { shooter, damage, colour, start (where the drawn beam begins), skip(entity), head (how many times the damage on a head) }. Returns { end, hit, crit, kill } (hit = the entity or undefined). */
 export function shoot(dim, from, dir, { shooter, damage = 1, colour = "red", start, skip, head = 1 } = {}) {
   const { dist, hit } = cast(dim, from, dir, RANGE, shooter, skip);
-  const crit = !!hit && head > 1 && atHead(hit, from, dir, dist);
-  if (hit) wound(hit, damage * (crit ? head : 1), shooter);
-  const end = add(from, dir, dist);
+  const crit = !!hit && head > 1 && atHead(hit, from, dir, dist), end = add(from, dir, dist);
+  if (hit?.struck) hit.struck(damage, shooter, end); else if (hit) wound(hit, damage * (crit ? head : 1), shooter);
   drawBeam(dim, start ?? from, end, colour);
   light(dim, add(from, dir, Math.max(0, dist - 0.6)));
   return { end, hit, crit, kill: !!hit && isDown(hit) };
@@ -170,11 +173,11 @@ export function blast(dim, from, dir, { shooter, damage = 1, pellets = 8, spread
   const tally = new Map();
   for (let i = 0; i < pellets; i++) {
     const d = bloom(dir, spread, rnd), { dist, hit } = cast(dim, from, d, range, shooter, skip);
-    if (hit) { const t = tally.get(hit.id) ?? { e: hit, damage: 0, distance: dist }; t.damage += damage; tally.set(hit.id, t); }
+    if (hit) { const t = tally.get(hit.id) ?? { e: hit, damage: 0, distance: dist }; t.damage += damage; t.at = add(from, d, dist); tally.set(hit.id, t); }
     drawBeam(dim, start ?? from, add(from, d, dist), colour);
   }
   const hits = [...tally.values()];
-  for (const h of hits) { wound(h.e, h.damage, shooter); h.kill = isDown(h.e); }
+  for (const h of hits) { if (h.e.struck) h.e.struck(h.damage, shooter, h.at); else wound(h.e, h.damage, shooter); h.kill = isDown(h.e); }
   const mid = cast(dim, from, dir, range, shooter, skip).dist;
   light(dim, add(from, dir, Math.max(0, mid - 0.6)));
   return { hits, end: add(from, dir, mid) };

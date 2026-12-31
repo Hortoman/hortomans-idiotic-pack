@@ -33,7 +33,7 @@ const gen = fs.readFileSync(BP + "/hud_gen.py", "utf8"), hud = fs.readFileSync(B
 for (const n of ["science_day", "holy_sunday", "sabbath", "jumuah", "black_sabbath"]) ok(fs.existsSync(`${RP}/textures/ui/qol_banner_${n}.png`) && fs.existsSync(`${BP}/banners_src/${n}.png`) && gen.includes(`("${n}"`), `banner ${n}: texture, source and hud_gen entry exist`);
 const screen = JSON.parse(fs.readFileSync(`${RP}/ui/hud_screen.json`, "utf8"));
 for (let k = 0; k <= 8; k++) ok(screen[`qol_banner_${k}_0`] && screen[`qol_banner_${k}_4`], `hud_screen.json has the 5 steps of banner kind ${k}`);
-ok(/"fghijmnpqstw"\[eventBannerKind/.test(hud), "hud.js maps kinds 0-11 to the colour codes f g h i j m n p q s t w");
+ok(/"fghijmnpqstwst"\[eventBannerKind\(id\)\].*eventBannerKind\(id\) > 11 \? "01234" : "abcde"/.test(hud), "hud.js maps kinds 0-11 to the colour codes f g h i j m n p q s t w, 12 and 13 to s and t with digits");
 const rows = D.FAITH_EVENTS.filter((r) => r.id !== "sabbath"); ok(rows.every((r) => r.kind >= 5 && r.kind <= 8 && r.announce), "every faith row but the Sabbath has a kind (5-8) and a text; the Sabbath keeps DAILY kind 4");
 const rec = JSON.parse(fs.readFileSync(BP + "/recipes/mecca_block.json", "utf8")); ok("minecraft:recipe_shapeless" in rec, "mecca recipe is shapeless");
 console.log(fails ? `\n${fails} FAILED` : "\nall passed"); process.exit(fails ? 1 : 0);

@@ -102,39 +102,6 @@ def make_dock_btn() -> Image.Image:
     return img
 
 
-def make_tile(on=False) -> Image.Image:
-    """24x24 bronze key for the grid in the middle of the wheel; lit green while its switch is on."""
-    s = 24
-    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    fill, rim, top, low = ((22, 58, 42), (74, 200, 118), (150, 240, 180), (12, 34, 25)) if on else ((46, 38, 29), (124, 97, 53), (190, 152, 86), (24, 19, 14))
-    d.rounded_rectangle([0, 0, s - 1, s - 1], radius=3, fill=(*fill, 255), outline=(*rim, 255), width=1)
-    d.line([(2, 1), (s - 3, 1)], fill=(*top, 255))
-    d.rectangle([2, s - 3, s - 3, s - 2], fill=(*low, 255))
-    return img
-
-
-def make_wheel_bg() -> Image.Image:
-    """192x192 translucent obsidian radial disc with concentric brass rings & 6 hex ticks."""
-    s = 192
-    c = s / 2.0
-    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    # Outer obsidian disc
-    d.ellipse([6, 6, s - 7, s - 7], fill=(11, 15, 23, 168), outline=(156, 120, 60, 220), width=2)
-    # Secondary inner ring
-    d.ellipse([12, 12, s - 13, s - 13], outline=(56, 189, 248, 70), width=1)
-    # Inner hub ring
-    d.ellipse([54, 54, s - 55, s - 55], fill=(14, 19, 28, 185), outline=(156, 120, 60, 195), width=2)
-    # 6 hex sector ticks at 0, 60, 120, 180, 240, 300 degrees (slot 0 top)
-    for k in range(6):
-        ang = math.radians(k * 60 - 90)
-        x0, y0 = c + math.cos(ang) * 44, c + math.sin(ang) * 44
-        x1, y1 = c + math.cos(ang) * 86, c + math.sin(ang) * 86
-        d.line([(x0, y0), (x1, y1)], fill=(214, 174, 96, 105), width=2)
-    return img
-
-
 def make_crosshair() -> Image.Image:
     """28x28 crisp white reticle with 1px dark outline and 4x4 open center hole."""
     s = 28
@@ -648,12 +615,9 @@ def make_chrome():
     save_nineslice("qol_card_danger", make_glow_card((239, 68, 68), (239, 68, 68), 26, 210), 6)
     save_nineslice("qol_tab_active", make_tab_active(), 6)
     save_nineslice("qol_dock_btn", make_dock_btn(), 6)
-    save_nineslice("qol_tile", make_tile(), 6)
-    save_nineslice("qol_tile_on", make_tile(True), 6)
-    make_wheel_bg().save(os.path.join(OUT_DIR, "qol_wheel_bg.png"), "PNG")
     make_hud_buttons()
     make_crosshair().save(os.path.join(OUT_DIR, "qol_map_crosshair.png"), "PNG")
-    print("generated 11 UI Lab textures in", OUT_DIR)
+    print("generated 8 UI Lab textures in", OUT_DIR)
 
 
 def main():

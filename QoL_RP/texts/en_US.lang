@@ -290,3 +290,6 @@ entity.qol:hydra_r.name=Right Half
 entity.qol:hydra_l.name=Left Half
 entity.qol:hydra_5.name=Itself
 entity.qol:hydra_plate.name=Hydra
+entity.qol:hydra_goop.name=What is left
+entity.qol:hydra.name=Pale Hydra
+item.spawn_egg.entity.qol:hydra.name=Pale Hydra Spawn Egg

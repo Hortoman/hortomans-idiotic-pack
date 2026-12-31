@@ -511,10 +511,10 @@ ok(bar.includes("Idiot ") && bar.includes("█") && !/[\uE100-\uE2FF]/.test(bar)
 const fams = MENU.groupedMobs(ZOO.mobs);
 const allGrouped = fams.flatMap((f) => f.items.map((it) => it.id));
 const missing = ZOO.mobs.filter((m) => !allGrouped.includes(m.id)).map((m) => m.id);
-ok(!missing.length && allGrouped.includes("chicken_jockey") && ZOO.mobs.length >= 60 && allGrouped.length === ZOO.mobs.length + 1,
-  `all ${ZOO.mobs.length} ZOO.mobs + chicken_jockey grouped cleanly (${allGrouped.length})`);
+ok(!missing.length && allGrouped.includes("chicken_jockey") && ZOO.mobs.length >= 60 && allGrouped.length === ZOO.mobs.length + 2 && allGrouped.includes("qol:hydra"),
+  `all ${ZOO.mobs.length} ZOO.mobs + chicken_jockey and the hydra grouped cleanly (${allGrouped.length})`);
 
-// 10. Play tab is a 6-card Arcade Grid (zero dock duplicates); Map Settings uses Map Zoom dropdown + zero tooltips
+// 10. Play tab is a grid of 12 with the state on each card; Map Settings holds only what has no card
 globalThis.__shown = [];
 globalThis.__answers = [];
 MENU.openMenu(pl);
@@ -525,14 +525,9 @@ const rootCards = (root?.buttons ?? []).map((b, i) => ({ b, ic: root.icons[i] })
   .filter(({ b }) => !b.startsWith("§t") && !b.startsWith("§T") && !b.startsWith("§d"));
 const rootDockIcons = (root?.buttons ?? []).map((b, i) => ({ b, ic: root.icons[i] }))
   .filter(({ b }) => b.startsWith("§d"));
-ok(root && root.title.startsWith("§q§3§r") && rootCards.length === 6 &&
-  rootCards[0].b.replace(/§./g, "").startsWith("Minimap") &&
-  rootCards[1].b.replace(/§./g, "").startsWith("Zoom: 1x") &&
-  rootCards[2].b.replace(/§./g, "").startsWith("Set Waypoint") &&
-  rootCards[3].b.replace(/§./g, "").startsWith("Creaturepedia") &&
-  rootCards[4].b.replace(/§./g, "").startsWith("Go to Zoo") &&
-  rootCards[5].b.replace(/§./g, "").startsWith("Night Vision"),
-  "Play root exposes 6 arcade grid cards with zero dock duplicates");
+ok(root && root.title.startsWith("§q§6§r") && rootCards.length === 12 &&
+  rootCards.filter(({ b }) => /● ON|○ OFF/.test(b)).length === 9 && new Set(rootCards.map(({ ic }) => ic)).size === 12,
+  "Play root exposes 12 cards, 9 of them switches with their state, each with its own picture");
 ok(rootCards.every(({ ic }) => typeof ic === "string" && ic.length > 0) &&
   rootDockIcons.length === 4 && new Set(rootDockIcons.map(({ ic }) => ic)).size === 4 &&
   rootDockIcons.every(({ ic }) => typeof ic === "string" && ic.length > 0), "every Play card has an icon and all 4 dock buttons have distinct icons");
@@ -544,13 +539,11 @@ globalThis.__modalAnswers = [() => ({ canceled: true })];
 MENU.openMapMenu(pl);
 for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 5));
 const msForm = globalThis.__modals.find((m) => m.title === "Map Settings");
-const zoomDd = msForm?.controls.find((c) => c[0] === "dd" && String(c[1]).includes("Map Zoom"));
 const hasTooltip = msForm?.controls.some((c) => c.some((v) => v && typeof v === "object" && "tooltip" in v));
-ok(Boolean(msForm && zoomDd && !hasTooltip), "Map Settings uses Map Zoom dropdown with zero auto-opening tooltips");
-ok(msForm?.controls.some((c) => String(c[1]).includes("Border style")) &&
-  msForm?.controls.some((c) => String(c[1]).includes("Edge tracking")) &&
+ok(Boolean(msForm && !hasTooltip) && !msForm.controls.some((c) => /Zoom|Shape|Border|Size|corner|Compass|§lView/.test(String(c[1]))), "Map Settings repeats no card of its page and has zero auto-opening tooltips");
+ok(msForm?.controls.some((c) => String(c[1]).includes("Edge tracking")) &&
   msForm?.controls.some((c) => String(c[1]).includes("Look of the Surface")),
-  "Border style, Edge tracking & Look of the Surface controls in Map Settings form");
+  "Edge tracking & Look of the Surface controls in Map Settings form");
 
 // 11. Settings (personal only) & World & Cheats arcade grids
 globalThis.__shown = [];
@@ -788,12 +781,12 @@ await Promise.resolve();
 system.__flush();
 const nMenu = globalThis.__shown[0];
 ok(ME.SURFACE_ENGINES[0].label === "2.5D Diorama" &&
-   nMenu?.title === "§q§5§rMinimap & Full Map" && nMenu.buttons.some((b) => b.includes("Cave View Legend")) &&
+   nMenu?.title === "§q§6§rMinimap & Full Map" && nMenu.buttons.some((b) => b.includes("Cave View Legend")) &&
    nMenu?.body?.includes("Rei 2D") && !nMenu?.body?.includes("2.5D") &&
-   nMenu?.buttons?.some((b) => b.includes("Zoom: 1x") && b.includes("2D")) &&
+   nMenu?.buttons?.some((b) => b.includes("Zoom: §b1x") && b.includes("2D")) &&
    nMenu?.buttons?.some((b) => b.includes("Shape:")) &&
    nMenu?.buttons?.some((b) => b.includes("Border:")),
-  "Nether 9-card MAP_PAGE body, Zoom, Shape & Border cards accurately report Rei 2D / 2D fallback");
+  "Nether 12-card MAP_PAGE body, Zoom, Shape & Border cards accurately report Rei 2D / 2D fallback");
 
 const owWorld = new World();
 owWorld.id = "minecraft:overworld";
@@ -995,15 +988,15 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
     JSON.stringify(sf.qol_codex_scrolling_content).includes('"#form_text"') &&
     sf["qol_list_dialog@common_dialogs.main_panel_no_buttons"]?.$child_control === "server_form.qol_list_panel" &&
     JSON.stringify(sf.qol_list_panel).includes("qol_dialog_bg");
-  const wheelMountsOk = JSON.stringify(sf.qol_wheel_dialog?.size) === "[336,218]" &&
+  const wheelMountsOk = JSON.stringify(sf.qol_wheel_dialog?.size) === "[334,226]" &&
     [...Array(6).keys()].every((i) => {
       const m = sf.qol_wheel_dialog?.controls?.find((c) => c[`qol_wheel_mount_${i}`])?.[`qol_wheel_mount_${i}`];
       const it = sf[`qol_wheel_item_${i}`];
       const ct = sf[`qol_wheel_content_${i}`];
       const sbg = ct?.controls?.find((c) => c.slot_bg)?.slot_bg;
       return m?.type === "stack_panel" && m.factory?.control_name === `server_form.qol_wheel_item_${i}` &&
-        JSON.stringify(it?.size) === (i % 3 ? "[98,52]" : "[132,36]") && JSON.stringify(it).includes(`§w${i}`) &&
-        sbg?.texture === "textures/ui/qol_dock_btn" && sbg?.alpha === 0.92 && sbg?.layer === 9;
+        JSON.stringify(it?.size) === (i % 3 ? "[88,48]" : "[138,34]") && JSON.stringify(it).includes(`§w${i}`) &&
+        sbg?.texture === "textures/ui/qol_wheel_key" && sbg?.layer === 9;
     }) && !JSON.stringify(sf.qol_wheel_dialog).includes("wheel_slots_panel");
   ok(sf.qol_anim_slide?.anim_type === "offset" && sf.qol_anim_fade?.anim_type === "alpha" &&
      noVarInArrays && noFillScroll && fixedBars && cellSizes && customTitles && formTextBound && wheelMountsOk &&
@@ -1025,7 +1018,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   globalThis.__answers = [
     () => ({ canceled: false, selection: 1 }), // Map Modes -> opens sub-wheel
     () => ({ canceled: false, selection: 0 }), // Auto -> stays in Map Modes sub-wheel!
-    () => ({ canceled: false, selection: 4 }), // Back (fixed SW slot 4) -> returns to Quick Wheel
+    () => ({ canceled: false, selection: 10 }), // Back (the hub) -> returns to Quick Wheel
     () => ({ canceled: true }),
   ];
   MENU.openQuickWheel(wpPlayer);
@@ -1034,16 +1027,16 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   const mw1 = globalThis.__shown[1];
   const mwStay = globalThis.__shown[2];
   const qw2 = globalThis.__shown[3];
-  ok(qw0?.title === "§q§w§rQuick Wheel§r§8" && qw0.buttons?.length === 10 &&
-     qw0.buttons.every((b, i) => b.startsWith(`§w${i}`)) &&
+  ok(qw0?.title === "§q§w§rQuick Wheel" && qw0.buttons?.length === 11 &&
+     qw0.buttons.every((b, i) => b.startsWith(`§w${i > 9 ? "h" : i}`)) &&
      qw0.buttons[5] === "§w5§rFull Menu" &&
-     new Set(qw0.icons).size === 10 &&
-     mw1?.title === "§q§w§r§7Quick Wheel > §fMap Options§r§8" && /^§w0§rAuto §aON\n§7Now: (Surface|Cave View)$/.test(mw1.buttons?.[0]) &&
-     mw1.buttons?.[1] === "§w1§rZoom: 1x" && mw1.buttons?.[2] === "§w2§rSurface\n§7Always" &&
-     mw1.buttons?.[4] === "§w4§rBack" && mw1.buttons?.[5]?.startsWith("§w5§rCorner\n§7") &&
-     mwStay?.title === "§q§w§r§7Quick Wheel > §fMap Options§r§8" &&
-     qw2?.title === "§q§w§rQuick Wheel§r§8",
-    "UI Lab v2.2: Quick Wheel slot 5 is safe Full Menu, Map Modes uses fixed slots, View toggle, Corner & SW Back");
+     new Set(qw0.icons).size === 11 &&
+     mw1?.title === "§q§w§r§7Quick Wheel > §fMap Options" && /^§w0§rAuto §aON\n§7Now: (Surface|Cave View)$/.test(mw1.buttons?.[0]) &&
+     mw1.buttons?.[7] === "§w7§rZoom\n§b1x" && mw1.buttons?.[1] === "§w1§rSurface\n§7Always" &&
+     mw1.buttons?.[10] === "§wh§rBack" && mw1.buttons?.[9]?.startsWith("§w9§rCorner\n§b") &&
+     mwStay?.title === "§q§w§r§7Quick Wheel > §fMap Options" &&
+     qw2?.title === "§q§w§rQuick Wheel",
+    "UI Lab v2.2: Quick Wheel slot 5 is safe Full Menu, Map Modes uses fixed slots, View toggle, Corner & Back in the hub");
 
   const fakeMount = {
     id: "m_wheel_1", typeId: "qol:solifuge", location: { x: 12, y: 70, z: 20 }, dimension: ww,
@@ -1065,10 +1058,10 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   await Promise.resolve(); system.__flush();
   const mwWaiting = globalThis.__shown[0];
   ok(mwFollowing?.title === "§q§w§rsolifuge" && mwFollowing.buttons[0].includes("Following") &&
-     !mwFollowing.buttons.some((b) => b.includes("Close") || b.includes("Ability")) &&
-     mwWaiting?.buttons[0].includes("Waiting") && !mwWaiting.buttons[0].includes("● ON") &&
+     !mwFollowing.buttons.some((b) => b.includes("Ability")) &&
+     mwFollowing.buttons.length === 5 && mwWaiting?.buttons[0].includes("Waiting") &&
      fakeMount.props["qol:waiting"] === true && fakeMount.events.includes("qol:wait"),
-    "UI Lab v2.2: openMountWheel shows honest Following/Waiting labels and drops Close / missing Ability");
+    "UI Lab v2.2: openMountWheel shows honest Following/Waiting labels and leaves out an Ability it has not");
 
   // Map Preset cycling (4 honest modes: Auto -> 2.5D Surface -> Rei 2D -> Cave Scanner -> Auto)
   Object.assign(CFG.getCfg(wpPlayer), { minimap: true, mapView: 0, mapProjection: 0, mapZoom: 1 });
@@ -1088,7 +1081,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   const fired = MENU.handleHotbarSlotSelect({ player: wpPlayer, newSlotSelected: 8, previousSlotSelected: 2, itemStack: { typeId: MENU.MENU_ITEM } });
   wpPlayer.selectedSlotIndex = 8;
   const debounced = MENU.handleHotbarSlotSelect({ player: wpPlayer, newSlotSelected: 8, previousSlotSelected: 2, itemStack: { typeId: MENU.MENU_ITEM } });
-  ok(!ignored && fired && !debounced && wpPlayer.selectedSlotIndex === 2 && globalThis.__shown[0]?.title === "§q§w§rQuick Wheel§r§8",
+  ok(!ignored && fired && !debounced && wpPlayer.selectedSlotIndex === 2 && globalThis.__shown[0]?.title === "§q§w§rQuick Wheel",
     "UI Lab v2.2: Slot-9 springback opens wheel, springs back even during debounce & ignores non-menu items");
 
   // Xaero ▲/▼ elevation deltas in contextLines
@@ -1133,7 +1126,6 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   }
   for (const [tabLabel, childLabel] of [
     ["Settings", "Playstyle Presets"],
-    ["Settings", "QoL & Harvest"],
     ["Settings", "Events & Chaos"],
     ["World & Cheats", "Zoo & Worlds"],
     ["World & Cheats", "Ecosystem & Spawns [World]"],
@@ -1150,7 +1142,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
     const dock = (pg?.buttons ?? []).filter((b) => b.startsWith("§d"));
     gridPagesOk.push(Boolean(pg && tabs.length === 4 && dock.length === 4));
   }
-  ok(gridPagesOk.every(Boolean), `UI Lab v2.2: all 8 tab/sub-grid pages emit 4 tabs & 4 dock buttons (${gridPagesOk.join(",")})`);
+  ok(gridPagesOk.every(Boolean), `UI Lab v2.2: all 7 tab/sub-grid pages emit 4 tabs & 4 dock buttons (${gridPagesOk.join(",")})`);
 
   // Fullmap renders 81x61 and suppresses idiot-meter face tokens while normal minimap keeps them
   const fxBigWorld = new World();
@@ -1195,7 +1187,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
     JSON.stringify(sf.qol_wheel_dialog).includes('"button.menu_exit"') &&
     JSON.stringify(sf.dynamic_button).includes("$pressed_button_texture") &&
     JSON.stringify(sf.qol_semantic_overlays).includes("[World]");
-  ok(stackColumnsAndWheelOk, "Round 3: server_form.json uses §w§8/§w§9 columns, translucent wheel (×-only, no backdrop/absorber) & pressed overrides");
+  ok(stackColumnsAndWheelOk, "Round 3: server_form.json uses §w§8/§w§9 columns, translucent wheel (no backdrop/absorber) & pressed overrides");
 
   // Merge-readiness: groupedMobs honors custom m.icon from zoo_data.js (v2.64.0+ / fossil Baryonyx portraits)
   const customMobGroup = MENU.groupedMobs([{ id: "qol:alien_cat", name: "Alien Cat", icon: "textures/ui/tome/alien_cat" }]);
@@ -1478,18 +1470,16 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   CFG.forgetCfg(shiftP.id);
   globalThis.__modals = [];
   globalThis.__answers = [(form) => ({ canceled: false, selection: form.buttons.findIndex((b) => b.includes("Map Settings")) })];
-  // Matches: hdr, mapView, mapZoom, mapProjection, mapShape, mapFrameStyle, mapSize, mapCorner, div, hdr,
-  //          mapEntityStyle, mapEdgeTrack, mapPointer, mapSpawn, deathCoords, deathTrail, div, hdr,
-  //          mapCompass, mapCoords, mapContext
+  // Matches: hdr, mapProjection, div, hdr, mapEntityStyle, mapEdgeTrack, mapPointer, mapSpawn, deathCoords, deathTrail, div, hdr, mapCoords, mapContext
   globalThis.__modalAnswers = [() => ({
     canceled: false,
-    formValues: [undefined, 0, 2, 1, 0, 0, 0, 1, undefined, undefined, 1, true, 1, true, true, true, undefined, undefined, true, true, true],
+    formValues: [undefined, 1, undefined, undefined, 2, true, 1, true, true, true, undefined, undefined, false, true],
   })];
   MENU.openMapMenu(shiftP);
   for (let i = 0; i < 6; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const scfg = CFG.getCfg(shiftP);
-  ok(scfg.mapZoom === 3 && scfg.mapProjection === 1 && scfg.mapPointer === 1 && scfg.mapCompass === true && scfg.mapCoords === true && scfg.mapContext === true,
-    `Round 3: ModalFormData undefined slots do not shift Map Settings fields (zoom=${scfg.mapZoom}, proj=${scfg.mapProjection}, ptr=${scfg.mapPointer})`);
+  ok(scfg.mapProjection === 1 && scfg.mapEntityStyle === 2 && scfg.mapPointer === 1 && scfg.mapCoords === false && scfg.mapContext === true,
+    `Round 3: ModalFormData undefined slots do not shift Map Settings fields (proj=${scfg.mapProjection}, ptr=${scfg.mapPointer})`);
 
   // 2. Crosshair texture, §a§g token, menu/zoom.png & Fullmap top clearance
   const chWorld = new World();
@@ -1597,15 +1587,15 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   const rootForm = globalThis.__shown[0];
   const gearForm = globalThis.__shown[1];
   const emptyOk = emptyOpened === true && r4P.selectedSlotIndex === 2 &&
-    rootForm?.title?.startsWith("§q§w§r") && rootForm?.buttons?.length === 10 &&
+    rootForm?.title?.startsWith("§q§w§r") && rootForm?.buttons?.length === 11 &&
     rootForm.buttons.some((b) => b.includes("Gear & Tools")) &&
-    rootForm.buttons.some((b) => b.includes("Worlds & Tome")) &&
-    rootForm.buttons.some((b) => b.includes("Diagnostics")) &&
-    gearForm?.buttons?.length === 6 && gearForm.buttons[4].includes("Back");
+    rootForm.buttons.some((b) => b.includes("World & Cheats")) &&
+    rootForm.buttons.some((b) => b.includes("Creaturepedia")) &&
+    gearForm?.buttons?.length === 11 && gearForm.buttons[10].includes("Back");
 
   globalThis.__shown = [];
   globalThis.__answers = [
-    (form) => ({ canceled: false, selection: 0 }), // Worlds & Tome
+    (form) => ({ canceled: false, selection: 0 }), // World & Cheats
     () => ({ canceled: true }),
   ];
   system.currentTick += 20;
@@ -1619,8 +1609,8 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   for (let i = 0; i < 4; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const gestRoot = globalThis.__shown[0];
   const worldsForm = globalThis.__shown[1];
-  const gestWheelOk = gestRoot?.title?.startsWith("§q§w§r") && gestRoot?.buttons?.length === 10 &&
-    worldsForm?.buttons?.length === 5 && worldsForm.buttons[4].includes("Back");
+  const gestWheelOk = gestRoot?.title?.startsWith("§q§w§r") && gestRoot?.buttons?.length === 11 &&
+    worldsForm?.buttons?.length === 11 && worldsForm.buttons[10].includes("Back");
 
   globalThis.__shown = [];
   r4P.selectedSlotIndex = 3;
@@ -1740,13 +1730,13 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   globalThis.__shown = [];
   globalThis.__answers = [
     () => ({ canceled: false, selection: 1 }), // Map Modes
-    () => ({ canceled: false, selection: 2 }), // View: Cave -> Surface (2D, zoom 3)
-    () => ({ canceled: false, selection: 2 }), // View: 2D -> 2.5D (zoom clamped to 2)
-    () => ({ canceled: false, selection: 2 }), // View: 2.5D -> 2D (zoom stays 2)
-    () => ({ canceled: false, selection: 5 }), // Corner: 0 -> 1
-    () => ({ canceled: false, selection: 5 }), // Corner: 1 -> 3
-    () => ({ canceled: false, selection: 5 }), // Corner: 3 -> 2
-    () => ({ canceled: false, selection: 5 }), // Corner: 2 -> 0
+    () => ({ canceled: false, selection: 1 }), // View: Cave -> Surface (2D, zoom 3)
+    () => ({ canceled: false, selection: 1 }), // View: 2D -> 2.5D (zoom clamped to 2)
+    () => ({ canceled: false, selection: 1 }), // View: 2.5D -> 2D (zoom stays 2)
+    () => ({ canceled: false, selection: 9 }), // Corner: 0 -> 1
+    () => ({ canceled: false, selection: 9 }), // Corner: 1 -> 3
+    () => ({ canceled: false, selection: 9 }), // Corner: 3 -> 2
+    () => ({ canceled: false, selection: 9 }), // Corner: 2 -> 0
     () => ({ canceled: true }),
   ];
   const corners = [];
@@ -1756,9 +1746,9 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   for (let i = 0; i < 16; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const afterModeForms = globalThis.__shown.slice(1);
   const cAfter = CFG.getCfg(p5);
-  const caveBackOk = afterModeForms[1]?.buttons?.[2]?.includes("Rei 2D") && afterModeForms[2]?.buttons?.[2]?.includes("2.5D");
-  const cornerCycle = [4, 5, 6, 7].map((idx) => afterModeForms[idx]?.buttons?.[5]?.split("Corner\n§7")[1]);
-  const cornerIcons = [4, 5, 6, 7].map((idx) => afterModeForms[idx]?.icons?.[5]?.split("/").at(-1));
+  const caveBackOk = afterModeForms[1]?.buttons?.[1]?.includes("Rei 2D") && afterModeForms[2]?.buttons?.[1]?.includes("2.5D");
+  const cornerCycle = [4, 5, 6, 7].map((idx) => afterModeForms[idx]?.buttons?.[9]?.split("Corner\n§b")[1]);
+  const cornerIcons = [4, 5, 6, 7].map((idx) => afterModeForms[idx]?.icons?.[9]?.split("/").at(-1));
   const viewToggleOk = caveBackOk && cAfter.minimap === true && cAfter.mapView === 1 && cAfter.mapProjection === 1 && cAfter.mapZoom === 2;
   const cornerOk = cAfter.mapCorner === 0 && cornerCycle.join(",") === "Top right,Bottom right,Bottom left,Top left" && cornerIcons.join(",") === "corner_tr,corner_br,corner_bl,corner_tl";
 
@@ -1770,17 +1760,17 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   globalThis.__shown = [];
   globalThis.__answers = [
     () => ({ canceled: false, selection: 1 }), // Map Modes
-    () => ({ canceled: false, selection: 2 }), // View in Nether -> no-op
+    () => ({ canceled: false, selection: 1 }), // View in Nether -> no-op
     () => ({ canceled: true }),
   ];
   MENU.openQuickWheel(np5);
   for (let i = 0; i < 8; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
-  const netherViewBtn = globalThis.__shown[1]?.buttons?.[2] ?? "";
+  const netherViewBtn = globalThis.__shown[1]?.buttons?.[1] ?? "";
   const netherNoop = netherViewBtn.includes("Nether") && CFG.getCfg(np5).mapProjection === 0;
   ok(viewToggleOk && cornerOk && netherNoop,
     `Round 5: Map Modes View toggle (${viewToggleOk}), clockwise Corner (${cornerCycle.join(",")}), Nether no-op (${netherNoop})`);
 
-  // 2. Fixed 4-slot vs 5-slot Mount Wheel
+  // 2. Mount wheel: the four orders in the grid, the ability on top
   const mkMount = (id) => ({
     id, typeId: "qol:solifuge", location: { x: 2, y: 65, z: 0 }, dimension: w5,
     props: { "qol:waiting": false, "qol:stage": 2 }, events: [],
@@ -1799,13 +1789,13 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   WH5.openMountWheel(p5, mkMount("m_with_ab"), { MOUNTS: { "qol:solifuge": { name: "solifuge", food: new Set(["minecraft:beef"]), hint: "h", ability: () => {} } }, spotFor: () => ({ x: 1, y: 65, z: 0 }), setWaypoint: CFG.setWaypoint });
   for (let i = 0; i < 4; i++) { system.__flush(); await new Promise((r) => setTimeout(r, 5)); }
   const pWithAb = (globalThis.__shown[0]?.buttons ?? []).map((b) => b.slice(0, 3)).join(",");
-  ok(pNoAb === "§w1,§w2,§w4,§w5" && pWithAb === "§w1,§w2,§w3,§w4,§w5",
+  ok(pNoAb === "§w6,§w7,§w8,§w9,§wh" && pWithAb === "§w0,§w6,§w7,§w8,§w9,§wh",
     `Round 5: Mount wheel keeps fixed positions (${pNoAb} | ${pWithAb})`);
 
-  // 3. 40x36 bottom-right wheel_close, 4 distinct tab icons, round/hex map vertical centering & §h§ plate token
+  // 3. the cross of the wheels inside another, in the title bar, 4 distinct tab icons, round/hex map vertical centering & §h§ plate token
   const sf5 = JSON.parse(readFileSync(`${RP}/ui/server_form.json`, "utf8"));
-  const wcStr = JSON.stringify(sf5).match(/"wheel_close@common_buttons\.dark_content_button":\{[^}]*"layer":6/)?.[0] ?? "";
-  const wcOk = wcStr.includes('"size":[40,36]') && wcStr.includes('"anchor_from":"bottom_right"') && wcStr.includes('"offset":[0,0]');
+  const headClose = JSON.stringify(sf5.qol_wheel_dialog.controls.find((c) => c.wheel_head).wheel_head.controls.find((c) => c.head_close).head_close);
+  const wcOk = headClose.includes('"size":[34,24]') && headClose.includes('"anchor_from":"right_middle"') && headClose.includes("button.menu_exit") && headClose.includes("(not ((#title_text - ' > ') = #title_text))");
   const tabContentOk = JSON.stringify(sf5.qol_tab_content).includes("#form_button_texture") &&
     JSON.stringify(sf5.qol_tab_content).includes("tab_icon_wrap");
   globalThis.__shown = [];
@@ -1832,7 +1822,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   HUD5.hudTick(p5, ++system.currentTick, [p5]);
   const plateTokOk = hSent.some((s) => /§h§[1-8]/.test(s));
   ok(wcOk && tabContentOk && tabsIconOk && centerOk && plateTokOk,
-    `Round 5: wheel_close 40x36 (${wcOk}), tab icons (${tabsIconOk},${tabContentOk}), centering (${centerOk}) & §h§ plate (${plateTokOk})`);
+    `Round 5: the cross in the title bar (${wcOk}), tab icons (${tabsIconOk},${tabContentOk}), centering (${centerOk}) & §h§ plate (${plateTokOk})`);
 }
 
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");
