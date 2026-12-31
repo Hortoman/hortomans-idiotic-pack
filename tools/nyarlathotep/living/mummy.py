@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 sys.path.append(str(Path(__file__).resolve().parents[2] / "ik"))
 import gore
-from gore import veil, slime, parchment, jerky, resin, oldbone, nightcrawler, deepworm, gut, artery, veinblue, sinew, wetmeat, hung, loc, sm, fb, mix, ramp, hx, warpP, vein, DRY, IVORY, RAW
+from gore import veil, slime, parchment, jerky, resin, hide, glove, mask, dung, squid, rotmeat, suet, wetmeat, oldbone, nightcrawler, deepworm, gut, artery, veinblue, sinew, wetmeat, hung, loc, sm, fb, mix, ramp, hx, warpP, vein, DRY, IVORY, RAW
 from ik import V, unit
 def biopaint(tone=.44, seg=3.4, gold=0.0, res=5.0, **k): return oldbone(tone + .08, res, .10 if tone >= .5 else .42)
 def veinpaint(tone=.46, res=5.0): return sinew(.75, res) if tone < .35 else jerky(7, res)
@@ -44,13 +44,19 @@ def tentacle(go, row, P, W, kind, F=(0, 0, 1), sides=8, twist=.05, res=4.6):
             p = P[j] + (P[j + 1] - P[j]) * h; d = unit(P[j + 1] - P[j]); f = unit(F_(j) - d * (F_(j) @ d)); g = np.cross(d, f); s = L[j] + (L[j + 1] - L[j]) * h; w = W[j] + (W[j + 1] - W[j]) * h; a = a0 + s * twist + .5 * math.sin(s * .11 + 2 * k); r = w * (.30 + .10 * math.sin(s * .13 + k * 2.2)) + .5 * T[j] ** 3 * (k - 1); return p + (f * math.cos(a) + g * math.sin(a)) * r, w * (.62, .52, .44)[k]
         for j, b_ in enumerate(row): X = [at(j, h) for h in (-.10, .5, 1.08 if j < n - 1 else 1.0 + .12 * k)]; go(b_, [x[0] for x in X], [x[1] for x in X], paint, None, 5, F_(j), (.4 if j else 0, 0), s0=L[j], solid=False)
 def fan(B, b, foot, tips, w=2.6, dip=.74, torn=.55, back=1.):
-    """the skin of his back, pulled off to both sides and stretched on ribs that go on growing. foot, tips: a row of points each; behind it is light"""
-    F, T_ = [V(*p) for p in foot], [V(*p) for p in tips]; pt = oldbone(.70, 5, .25); mid = [f * .45 + t * .55 + V(0, .05 * np.linalg.norm(t - f), .06 * np.linalg.norm(t - f)) for f, t in zip(F, T_)]; n = np.cross(T_[-1] - T_[0], T_[len(T_) // 2] - F[len(F) // 2]); up = unit(n if n[2] < 0 else -n)
+    """the skin of his back, pulled off to both sides and pinned to ribs that go on growing: raw where it is still grown to him, hanging in curves from pin to pin outside"""
+    F, T_ = [V(*p) for p in foot], [V(*p) for p in tips]; pt = oldbone(.70, 5, .25); mid = [f * .52 + t * .48 + V(0, .05 * np.linalg.norm(t - f), .06 * np.linalg.norm(t - f)) for f, t in zip(F, T_)]; n = np.cross(T_[-1] - T_[0], T_[len(T_) // 2] - F[len(F) // 2]); up = unit(n if n[2] < 0 else -n)
     for f, m, t in zip(F, mid, T_): B.loft(b, [f, m, t], [w, w * .60, .15], pt, None, 5, (0, 0, -1), solid=False)
-    for i in range(len(F) - 1): B.sheet(b, (F[i], F[i + 1], mid[i + 1], mid[i]), hung(torn * .6, 4.0, .30, back), 4.0, up); k = dip * (1 + .10 * math.sin(i * 2.7)); p, q = mid[i] * (1 - k) + T_[i] * k, mid[i + 1] * (1 - k) + T_[i + 1] * k; B.sheet(b, (mid[i], mid[i + 1], q, p), hung(torn, 4.0, .36, back), 4.0, up)
+    for i in range(len(F) - 1): B.sheet(b, (F[i], F[i + 1], mid[i + 1], mid[i]), hide("in", torn, 4.0), 4.0, up); k = .86; p, q = mid[i] * (1 - k) + T_[i] * k, mid[i + 1] * (1 - k) + T_[i + 1] * k; B.sheet(b, (mid[i], mid[i + 1], q, p), hide("out", torn, 4.2, i % 4 == 1), 4.2, up)
 def rag(B, b, a, c, down, torn=.7, dry=.42):
     """a piece of him that hangs by one edge"""
-    a, c, d = V(*a), V(*c), V(*down); m0, m1 = a + d * .55 + unit(np.cross(c - a, d)) * .8, c + d * .5 + unit(np.cross(c - a, d)) * .5; [B.sheet(b, K, hung(t_, 4.4, dry, .7), 4.4, unit(np.cross(c - a, d))) for K, t_ in (((a, c, m1, m0), torn * .5), ((m0, m1, c + d - (c - a) * .2, a + d + (c - a) * .25), torn))]
+    a, c, d = V(*a), V(*c), V(*down); m0, m1 = a + d * .55 + unit(np.cross(c - a, d)) * .8, c + d * .5 + unit(np.cross(c - a, d)) * .5; [B.sheet(b, K, hide(r_, t_, 4.6, False, True), 4.6, unit(np.cross(c - a, d))) for K, r_, t_ in (((a, c, m1, m0), "in", .3), ((m0, m1, c + d - (c - a) * .2, a + d + (c - a) * .25), "out", torn))]
+def empty(B, b, at, down, side, w=9.0):
+    """the skin of his arm and hand, hanging by the wrist"""
+    p, d, s = V(*at), V(*down), unit(V(*side)); u = unit(np.cross(s, d)); m, e = p + d * .50 + u * 1.2, p + d + u * .2; B.sheet(b, (p - s * w * .40, p + s * w * .40, m + s * w * .5, m - s * w * .5), glove(4.8, 0), 4.8, u); B.sheet(b, (m - s * w * .5, m + s * w * .5, e + s * w * .52, e - s * w * .52), glove(4.8, 1), 4.8, u)
+def face_off(B, b, at, down, side, w=11.0):
+    """and somebody's face"""
+    p, d, s = V(*at), V(*down), unit(V(*side)); u = unit(np.cross(s, d)); B.sheet(b, (p - s * w / 2, p + s * w / 2, p + d + s * w / 2, p + d - s * w / 2), mask(5.6), 5.6, u)
 def spike(go, b, p, d, L, w=3.6, bend=(0, 0, 0)): d = unit(np.asarray(d, float)); go(b, [p - d * w * .3, p + d * L * .45 + np.asarray(bend, float) * .3, p + d * L + np.asarray(bend, float)], [w, w * .62, .14], whitebone(), [w * 1.25, w * .7, .2], 5, (0, 1, .01), solid=False)
 def face_skin(P, N, e, o, seed=0):
     """a dead man's face: one skin over the whole of it, shrunk on to the bone. It gathers in folds that run towards the holes (the eyes, the lips), it is thin and pale on the edges, brown and hollow between, and here and there it has given way"""

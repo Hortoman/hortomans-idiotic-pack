@@ -52,12 +52,13 @@ class Thrall(King):
         for k in range(8):                                                                        # and below it what has found nothing to hold yet
             x = (k - 3.5) / 3.5; L = (16, 27, 20, 33, 25, 30, 18, 22)[k]; p = V(x * 15, 58 - 3 * (1 - abs(x)), 21 - 6 * x * x + 3 * (k % 2)); w = 4.6 - 1.2 * (k % 3) * .6; go("mass", [p, p + V(x * 3, -L * .4, 2.6), p + V(x * 2 + math.sin(k * 2.7) * 2.4, -L * .75, 1.0), p + V(x * 4 + math.sin(k * 2.7) * 4, -L, 5)], [w, w * .8, w * .5, .15], MIX[(2 * k + 1) % 7], None, 5, (0, 0, 1), solid=False)
         A = np.linspace(-1.85, 1.85, 13); fan(B, "mass", [(math.sin(a) * 17, 80 + 13 * math.cos(a), 20) for a in A], [(math.sin(a) * (52 + 7 * math.sin(i * 2.7)), 86 + math.cos(a) * (50 + 7 * math.sin(i * 2.7)), 38) for i, a in enumerate(A)], 4.6, .80, .50)
+        empty(B, "mass", (-30, 96, 30), (-6, -34, -6), (1, 0, .3), 13); empty(B, "mass", (34, 90, 34), (7, -30, -4), (1, 0, -.3), 12); face_off(B, "mass", (17, 112, 21), (3, -19, -7), (1, 0, -.1), 14)
         [spike(go, "chest", V(e * x, y, z), (e * .5, 1, .1), L, 3.4, (e * 2, 0, 4)) for e, x, y, z, L in ((-1, 12, 88, 6, 15), (1, 13, 87, 7, 11), (1, 9, 90, 4, 18))]
         for k, (row, P, d) in enumerate(s.legs):
             W = np.array((21, 17, 13.4, 10.6, 8.2, 6.0, 3.8, .2)) * FAT[k]; sd = np.cross(d, V(0, 1, 0))
             def bk(j): u = P[j + 1] - P[j]; f = unit(np.cross(sd, u)); return -f if f[1] < 0 else f
             tentacle(go, row, P, W, ks[k], bk, 9, .035, 2.8)
-        for i, j in ((0, 1), (0, 2), (1, 3), (2, 4), (3, 5), (4, 5)): A, C = s.legs[i][1], s.legs[j][1]; lo = V(0, -9, 0); B.sheet("mass", (A[0] * .75 + A[1] * .25 + lo * .4, C[0] * .75 + C[1] * .25 + lo * .4, C[0] + lo * 1.4, A[0] + lo * 1.4), webpaint(.52), 4.0, (0, 1, .1))
+        for i, j in ((0, 1), (0, 2), (1, 3), (2, 4), (3, 5), (4, 5)): A, C = s.legs[i][1], s.legs[j][1]; lo = V(0, -9, 0); B.sheet("mass", (A[0] * .75 + A[1] * .25 + lo * .4, C[0] * .75 + C[1] * .25 + lo * .4, C[0] + lo * 1.4, A[0] + lo * 1.4), hide("in", .4, 4.0, False, False), 4.0, (0, 1, .1))
 REST = dict(chest=V(0, 74, 2), pitch=17.0, yaw=0.0, roll=4.0, bow=(3, 7, 5), sway=0.0, hang=(0.0, 0.0), armR=V(-25, 50, -33), armL=V(19, 40, -30), poleR=V(-1, .3, .5), poleL=V(1, .3, .5), curlR=-12.0, curlL=4.0, handR=(-34, 0, 0), handL=(-14, 0, 0), cage=16.0, bite=(-9, 97, -56), npole=(.25, 1, .1), face=(14, 6, 10), jaw=14.0,
             mass=(0, 0, 0), side=0.0, drag=1.0, **{f"l{k}": tuple(V(0, 3.4, 8) + out_(g) * r_) for k, (g, r_) in enumerate(zip(LEGA, (70, 62, 80, 68, 74, 80)))})
 def thrall(M, **k):

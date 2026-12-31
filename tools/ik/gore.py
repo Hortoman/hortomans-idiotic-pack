@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 _g = Path(__file__).resolve().parent; sys.path.append(str(_g))
 from brush import hx, ramp, mix, sm, fb, vn, vein, warpP, loc, ends, mat, NOT, K_
-DRY = hx("0f0806", "26140d", "4d2e1c", "7f5632", "ae8453", "d3b07c", "f0dcb0")                  # skin: black leather .. rust .. parchment .. where it is thinnest and lit
+DRY = hx("100907", "2c1b13", "5a3d2a", "91694b", "c19c74", "dfc59c", "f6e9cc")                  # skin: black leather .. rust .. parchment .. where it is thinnest and lit
 STRING = hx("0e0405", "2a0c0a", "521a14", "7c3222", "a8644a", "d8ac86")                          # muscle that has dried
 IVORY = hx("1a110c", "46311f", "806344", "b69a70", "dcc79c", "f4e8c9")
 RAW = hx("120305", "340a0c", "611415", "8c2a24", "b45a48", "dca290")                             # fresh and wet
@@ -37,6 +37,7 @@ def paint_(f, res=5.0, soil=.4, raw=False):
     def g(q):
         r = f(q); c, h, w, t = r[:4]; P = q.P
         if GRIME[0] and soil < .3: c, h, w, t = muck(c, h, w, t, q.P, q.P[..., 1], GRIME[0])
+        if FED[0] and w.mean() > .5: b_ = fb(P, 2.6, 761, 3) - .5; a = np.clip(FED[0] * (.50 + 1.7 * b_ + .35 * np.clip(h, -.8, 1)), 0, 1)[..., None]; g_ = c.mean(-1, keepdims=True); c = c * (1 - a) + a * np.clip((c * .45 + g_ * .55) * np.array((1.50, .50, .40)) + np.array((66., 4, 2)), 0, 255); c = mix(c, (255, 128, 74), sm(a[..., 0], .74, 1.0) * .40); v_ = vein(P, 2.4, 763); c = mix(c, (70, 4, 14), sm(v_, .040, .008) * .55 * FED[0])      # blood behind each one's own skin: brighter where it is thin, its vessels standing out
         u = P[-1, 0] - P[0, 0] if P.shape[0] > 1 else np.array((1., 0, 0)); v = P[0, -1] - P[0, 0] if P.shape[1] > 1 else np.array((0, 1., 0)); u, v = u / (np.linalg.norm(u) + 1e-9), v / (np.linalg.norm(v) + 1e-9); c = soak(c, w * .8); c, n = glow_lit(c, h, w, q.N, u, v, res, t); q.maps = (w, t, (n * u).sum(-1), (n * v).sum(-1))
         if len(r) > 4: c = c.copy(); c[r[4]] = np.nan
         return c
@@ -105,6 +106,25 @@ def cord_(q, P, blood=.6):
     n = 7; a = q.th / (2 * np.pi) * n + q.s * .10 + .7 * (fb(P, 3, 521, 2) - .5) * 2; i = np.floor(a); x = a - i; own = np.mod(np.sin(i * 12.99 + 1.7) * 43758.5, 1); r = np.sqrt(np.clip(1 - (2 * x - 1) ** 2, 0, 1)); fi = fb(np.stack((a, s_ := q.s * .14, 0 * s_), -1) + 20, .30, 523, 2) - .5; c = ramp(hx("5a2a24", "a8776a", "dcc0ae", "f6e8da"), .30 + .5 * r + .7 * fi); re = ramp(RAW, .34 + .4 * r + .6 * fi); k = sm(own + 1.1 * (fb(P * (1, .3, 1), 2.2, 525, 3) - .5), 1 - blood - .1, 1 - blood + .12); c = c * (1 - k[..., None]) + re * k[..., None]; c = mix(c, (40, 2, 5), sm(r, .42, .05) * .9); return c, .7 * r + .16 * fi, 1.5 + 0 * r, 1.1 + 0 * r
 def meat_(q, P):
     mid = fb(P, 1.5, 531, 3) - .5; big = fb(P, 4.5, 533, 3) - .5; fi = fb(P * (1, .3, 1), .7, 532, 3) - .5; c = ramp(RAW, .44 + .4 * mid + .4 * big + .55 * fi); f = sm(fb(P, 2.4, 535, 3), .54, .70); c = mix(c, (206, 162, 118), f * .5); c = mix(c, (50, 6, 22), sm(vein(P, 2.6, 537), .035, .005) * .7); return *slime(c, .5 * mid + .35 * f + .5 * fi, 1.6 + 0 * mid, P, .6, tint=(120, 40, 34)), 1.2 + 0 * mid
+def dung_(q, P):
+    """what it is. Old at the back, fresh in front: a crust that cracks, a wet inside, and what he could not digest"""
+    mid, big, fine = fb(P, 1.3, 711, 3) - .5, fb(P, 4.5, 713, 2) - .5, fb(P * (1, 1, .5), .45, 715, 2) - .5; lump = np.sqrt(np.clip(1 - np.abs(np.mod(q.s / 3.7 + .35 * np.sin(q.th + q.seed) + 1.1 * big, 1) * 2 - 1) ** 3, 0, 1)); d = np.clip(.45 + .9 * big + .5 * mid, 0, 1); c = ramp(hx("120a05", "2c1a0b", "4b2f14", "6d4a20", "8f6a34", "b39258"), .34 + .36 * lump + .22 * d + .55 * fine); c = mix(c, (74, 82, 34), sm(fb(P, 3.0, 717, 3), .56, .70) * .40)
+    cr = vein(P, 1.7, 719); k = sm(cr, .045, .008) * sm(d, .4, .7); c = mix(c, (20, 10, 4), k * .8); g = vn(P, .95, 721); co = sm(g, .80, .86) * (np.mod(np.floor(P[..., 2] * .5) + np.floor(q.th * 2), 3) > .5); c = mix(c, mix(np.zeros(P.shape) + (232, 184, 60), (250, 226, 150), sm(g, .88, .96)), co * .95); fi = sm(np.abs(fb(P * (2.2, 2.2, .35), 1.0, 723, 2) - .5), .018, .004) * sm(fb(P, 2.4, 725, 2), .52, .62); c = mix(c, (196, 176, 120), fi * .7); return c, .9 * lump - .5 * k + .75 * co + .3 * mid, 1.25 - .9 * sm(d, .45, .8) + .6 * co, .25 + 0 * mid
+def dung(res=4.6): return paint_(lambda q: dung_(q, loc(q)), res, .5)
+def arm_(q, P):
+    """an arm of the deep: dusky skin with ringed spots, pale below where the suckers sit"""
+    mid, big = fb(P, 1.6, 731, 3) - .5, fb(P, 4.5, 733, 2) - .5; b = sm(np.cos(q.th) + .25 * mid, -.45, .15); c = ramp(hx("140c12", "33202c", "5c3440", "8d5450", "bb8468"), .44 + .5 * mid + .5 * big); g = vn(P, 2.3, 735); c = mix(c, (38, 20, 34), sm(np.abs(g - .66), .09, .02) * .75); c = mix(c, (198, 150, 92), sm(g, .74, .86) * .55); lo = ramp(hx("6a4a4e", "a4807a", "d2b4a0", "efdcc6"), .55 + .6 * mid); c = c * b[..., None] + lo * (1 - b[..., None]); wa = sm(vn(P, .8, 737), .72, .90) * b; c = mix(c, (226, 190, 150), wa * .28); return *slime(c, .3 * mid + .5 * wa + .3 * sm(g, .7, .85), 1.7 + 0 * mid, P, .35), .6 + 0 * mid
+def squid(res=4.6): return paint_(lambda q: arm_(q, loc(q)), res, .1)
+def rotmeat(res=4.6):
+    """flesh that has lain: grey green outside, still red where it was torn, a skin of slime, holes with something white moving in them"""
+    def f(q):
+        P = loc(q); c, h, w, t = meat_(q, P); r = fb(P, 3.6, 741, 3); k = sm(r, .44, .60); gr = ramp(hx("12150e", "2c3322", "545a38", "7d7c56", "a89c78"), .46 + .8 * (fb(P, 1.4, 743, 3) - .5)); c = c * (1 - .85 * k[..., None]) + gr * (.85 * k)[..., None]; e = np.exp(-((k - .5) / .2) ** 2); c = mix(c, (44, 14, 30), e * .5); g = vn(P, 1.25, 745); ho = sm(g, .84, .90); c = mix(c, (14, 6, 6), ho * .9); m = sm(vn(P, .42, 747), .66, .80) * sm(g, .74, .80) * sm(g, .92, .84); c = mix(c, (236, 226, 196), m * .9); return c, h - .8 * ho + .5 * m, w, t * (1 - .5 * k)
+    return paint_(f, res, .1)
+def suet(res=4.6):
+    """the apron of fat a gut hangs on: yellow, lobed, with red threads"""
+    def f(q): P = q.P; u, v = np.clip(q.th * .5 + .5, 0, 1), np.clip(q.v, 0, 1); g = vn(P, 1.3, 751); mid = fb(P, 1.8, 753, 3) - .5; c = ramp(hx("6a4a18", "a87c30", "d6b05c", "f0d898"), .40 + .55 * g + .4 * mid); ve = vein(P * (1, 1, .7), 2.2, 755); c = mix(c, (122, 12, 18), sm(ve, .045, .012) * .85); hole = v > .72 + .30 * (fb(np.stack((P[..., 2], 0 * u, 0 * u), -1), 1.8, 757, 2) - .5) * 2; return c, .8 * g, 1.6 + 0 * u, 1.2 + 0 * u, hole
+    return paint_(f, res, .1)
+FED = [0.0]                                                                                        # how full of blood: 0..1, everything wet turns red and shines from inside
 # ---------------------------------------------------------------- the paints
 def parchment(dry=.42, over="mix", torn=.3, res=5.0, resin=0., taut=1.0): return paint_(lambda q: skin(loc(q), q.th, q.s, dry, over, torn, taut, q.N[..., 1], int(q.seed) % 7, resin), res, .35)
 def jerky(n=11, res=5.0): return paint_(lambda q: strings(loc(q), q.th, q.s, n), res, .3)
@@ -129,6 +149,47 @@ def hung(torn=.5, res=4.4, dry=.30, lit_=1.0):
         P = q.P; mid, big = fb(P, 1.8, 561, 3) - .5, fb(P, 6, 563, 2) - .5; pull = fb(np.stack((q.u * 7, q.v * .7, q.seed * 3.1 + 0 * q.u), -1), .8, 565, 3) - .5; d = np.clip(dry + .9 * big + .3 * mid, 0, 1); tint = ramp(DRY, np.interp(d, (0, .4, 1), (.80, .60, .22)) + .30 * pull); t = np.clip(.75 + 1.5 * mid + .8 * d + .5 * pull, .15, 2.4); far = np.clip(q.v, 0, 1); un = np.zeros(P.shape) + np.array((206., 116, 58)) * lit_; c = veil(un, tint, t + .35); ch, ed = crumple(P, 3.4, 3); c = c * (1 + .34 * ch - .16 * ed)[..., None]; c = mix(c, (112, 30, 22), sm(fb(P, 5, 567, 3), .52, .72) * .42); a_ = (q.u - .5) * 6 + 1.6 * (fb(P, 5, 569, 2) - .5); br = np.minimum(np.abs(a_ - .5 * np.sin(q.s * .3)), np.abs(np.abs(a_) - 1.4 * far - .3 * np.sin(q.s * .5 + 1))); c = mix(c, (44, 14, 12), sm(br, .16 - .08 * far, .02) * .72); v2 = vein(P, 2.0, 571); ve = v2; c = mix(c, (84, 30, 20), sm(v2, .022, .004) * .45)
         m_ = c.mean(-1, keepdims=True); c = m_ + (c - m_) * .76; e = fb(warpP(P, 2.4, 1.7, 573), 3.2, 575, 3) + .16 * sm(q.v, .72, 1.0); z = .74 - .22 * torn; hole = e > z; lip = np.exp(-((e - z + .020) / .016) ** 2); c = mix(c, (38, 16, 9), lip * .55); c = mix(c, (240, 206, 150), np.exp(-((e - z + .045) / .012) ** 2) * .5); return c, .42 * pull + .3 * mid + .6 * ch + .25 * sm(br, .2, 0) + .5 * lip, .30 + 0 * mid, 1.5 + 0 * mid, hole
     return paint_(f, res, .15)
+def _dead(P, u, v, s, W, seed, red=0.0):
+    """human skin off the body and dried in the air: pale, thin, a little greasy; the pores, the vessels, old blood on the flesh side. red 0..1 (a field): how raw it still is"""
+    mid, big, fine = fb(P, 1.9, 661, 3) - .5, fb(P, 6, 663, 2) - .5, fb(P, .45, 665, 2) - .5; d = np.clip(.30 + .8 * big + .35 * mid, 0, 1); c = ramp(DRY, np.interp(d, (0, .4, 1), (.90, .74, .42)) + .10 * fine)
+    c = mix(c, (206, 120, 92), sm(fb(P, 4.2, 667, 3), .50, .72) * .34); c = mix(c, (120, 112, 78), sm(fb(P, 5, 669, 3), .56, .74) * .26); c = mix(c, (92, 48, 62), sm(fb(P, 3.4, 671, 3), .60, .74) * .30)      # blush, mould, a bruise
+    mb = vein(P, 3.6, 673); c = mix(c, (108, 62, 74), sm(mb, .040, .006) * .46 * sm(fb(P, 5, 675, 2), .38, .56)); po = sm(vn(P, .55, 677), .80, .93); c = mix(c, (96, 58, 40), po * .22)
+    r = np.clip(red + .55 * mid, 0, 1); raw = ramp(RAW, .44 + .5 * mid + .5 * (fb(P * (1, .4, 1), .7, 679, 2) - .5)); raw = mix(raw, (226, 196, 164), sm(fb(P * (1, .5, 1), 1.3, 681, 3), .60, .70) * .55); k = sm(r, .34, .66); return c * (1 - k[..., None]) + raw * k[..., None], mid, big, fine, k
+def hide(row="out", torn=.5, res=4.4, sewn=False, loose=False):
+    """a flayed skin pulled on a frame. One field between two ribs, u from rib to rib, v outwards. row "in": still grown to him, raw; "out": the free edge, which hangs in a curve from pin to pin. Folds run out from the pins, tears are long drops along the pull"""
+    def f(q):
+        P, u, v = q.P, np.clip(q.th * .5 + .5, 0, 1), np.clip(q.v, 0, 1); out = row == "out"; sd = float(q.seed); n1 = fb(P, 1.6, 683, 3) - .5; n2 = fb(P, 4, 685, 2) - .5; rib = np.minimum(u, 1 - u) * 2
+        red = (.75 * sm(v, .75, .0) if not out else 0 * v) + .30 * sm(rib, .16, .0); c, mid, big, fine, k = _dead(P, u, v, q.s, q.W, sd, red)
+        a0, a1 = np.arctan2(1.02 - v, u + .02), np.arctan2(1.02 - v, 1.02 - u); r0, r1 = np.hypot((1.02 - v), u), np.hypot(1.02 - v, 1.02 - u); near = np.where(r0 < r1, r0, r1); an = np.where(r0 < r1, a0, a1 + 9.); fold = fb(np.stack((an * 5.0, near * 1.2, 0 * u + sd), -1), .55, 687, 2) - .5; pull = fb(np.stack((u * 8, v * .8, 0 * u + sd * 3.1), -1), .8, 689, 2) - .5; w = sm(near, .95, .15) if out else 0 * u; g = fold * w * 1.5 + pull * (1 - w) * .9
+        c = np.clip(c * (1 + .95 * g + .12 * fine)[..., None], 0, 255); lit_ = sm(rib, .15, .9) * (.5 + v * .5) * (1 - k); c = mix(c, (255, 196, 128), lit_ * .20 * (1 + 2 * mid))                          # a little light comes through where it is thinnest
+        sag = 1.0 - (.30 + .10 * math.sin(sd * 2.3)) * (4 * u * (1 - u)) ** .8 + .05 * n1 if out else 2.0 + 0 * u; edge = sag - v                                                                       # the curve from pin to pin
+        cx = .5 + .22 * math.sin(sd * 1.7) + .10 * np.sin(v * 5 + sd) ; ln = .30 + .16 * math.sin(sd * 3.1); vc = .42 + .16 * math.cos(sd * 2.1); t = (v - vc) / ln; wd = .15 * torn * 2 * np.sqrt(np.clip(1 - t * t, 0, 1)) * (1 - .5 * t) + .030 * n1; tear = np.where(np.abs(t) < 1, wd - np.abs(u - cx), -1.) if (sd % 3) < 3 * torn + .5 else 0 * u - 1.; small = sm(vn(P, 2.0, 691), .93 - .05 * torn, .95) > .5; hole = (edge < 0) | (tear > 0) | small
+        if loose: side = .5 - np.abs(u - .5) - .04 - .14 * np.clip(fb(np.stack((np.sign(u - .5) * 9 + 0 * u, P[..., 1], P[..., 2] * .3), -1), 3.0, 699, 3) - .25, 0, 1) * 1.6; hole = hole | (side < 0); edge = np.minimum(edge, side * 1.3)        # no pins: the sides are torn too
+        near_ = np.minimum(np.abs(edge) * 2.2, np.where(tear > -.5, np.abs(tear) * 3.0, 9.)); c = mix(c, (112, 26, 24), sm(near_, .30 + .3 * mid, .06) * .80); lip = sm(near_, .085, .02); c = mix(c, (236, 200, 156), lip * .75)                                                          # raw along the cut, and the cut edge itself dried pale and thick
+        if sewn: sx = u - .5 - .05 * np.sin(v * 7 + sd); se = np.exp(-(sx * 26) ** 2); st = (np.abs(sx) < .11) & (np.mod(v * 9 + sx * 3, 1) < .20); c = mix(c, (52, 20, 16), se * .85); c = mix(c, (30, 18, 14), st * .9); g = g + .5 * st - .4 * se                                       # a place where somebody has sewn it, with string
+        return c, 1.2 * g + .25 * mid + .5 * lip, .22 + 1.2 * k, 1.3 + 0 * u, hole
+    return paint_(f, res, .3)
+def _box(x, y, cx, cy, hw, hh, r): return np.hypot(np.maximum(np.abs(x - cx) - hw + r, 0), np.maximum(np.abs(y - cy) - hh + r, 0)) - r
+def glove(res=5.0, part=0):
+    """the skin of an arm, pulled off over the hand like a sleeve, and empty. part 0: forearm; 1: the hand, five flat fingers. u across, v down"""
+    def f(q):
+        P, u, v = q.P, np.clip(q.th * .5 + .5, 0, 1), np.clip(q.v, 0, 1); n = fb(P, .9, 693, 2) - .5; x = u - .5 + .05 * n; 
+        if part == 0: d = np.abs(x) - (.24 + .10 * v - .08 * sm(v, .8, 1)); d = np.maximum(d, .10 + .16 * (fb(np.stack((u * 6, 0 * u, 0 * u), -1), .8, 695, 2) - .3) - v)
+        else:
+            d = np.minimum(_box(x, v, 0, .20, .33, .27, .1), _box(x - .20 - .5 * (v - .2), v, .06, .30, .13, .16, .08)); L = (.30, .50, .55, .48, .36); X = (-.42, -.235, -.06, .115, .285); y0 = (.22, .40, .42, .42, .38)
+            for i in range(5): lean = (v - y0[i]) * (.10 * (i - 2) + .06 * math.sin(i * 5)); d = np.minimum(d, _box(x, v, X[i] + .02 + lean, y0[i] + L[i] / 2, .062 + .010 * np.sin(v * 22 + i), L[i] / 2, .06))
+        c, mid, big, fine, k = _dead(P, u, v, q.s, q.W, 3., .15 + .5 * sm(v, .35, 0) * (part == 0)); fl = fb(np.stack((x * 16, v * 1.6, 0 * u), -1), .8, 697, 2) - .5; c = np.clip(c * (1.02 + 1.0 * fl)[..., None], 0, 255); c = mix(c, (84, 34, 26), sm(-d, .055, .0) * .75)
+        if part == 1:
+            for i in range(5): tip = (L[i] + y0[i]); c = mix(c, (64, 40, 24), sm(np.abs(x - X[i] - .02 - (tip - .1 - y0[i]) * .1 * (i - 2)), .045, .03) * sm(np.abs(v - tip + .07), .055, .04) * .8)                      # the nails came away with it
+        return c, 1.0 * fl + .3 * mid, .2 + k, 1.2 + 0 * u, d > 0
+    return paint_(f, res, .3)
+def mask(res=5.5):
+    """a face without a head: two holes, a mouth pulled long by its own weight"""
+    def f(q):
+        P, u, v = q.P, np.clip(q.th * .5 + .5, 0, 1), np.clip(q.v, 0, 1); n = fb(P, .9, 701, 2) - .5; x = (u - .5) * 2; a = np.abs(x); out = np.hypot(x * 1.08, (v - .47) * 1.95) - 1 + .30 * n; eye = np.hypot((a - .36) / .19, (v - .36 - .10 * a) / .075) - 1 + .5 * n; x_ = x + .16 * (v - .5); mo = np.hypot((x_ - .10) / (.26 - .10 * np.clip((v - .74) / .15, -1, 1)), (v - .745 + .10 * x) / .135) - 1 + .5 * n; nose = np.hypot((a - .055) / .045, (v - .55) / .030) - 1; hole = (out > 0) | (eye < 0) | (mo < 0) | (nose < 0)
+        c, mid, big, fine, k = _dead(P, u, v, q.s, q.W, 5., .12 + 0 * v); fo = fb(np.stack((x * 7, v * 1.4, 0 * u), -1), .8, 703, 2) - .5; ring = np.sin(np.minimum(eye * .20 * 40, 30)) * sm(eye, 3.4, .4) + np.sin(mo * 7) * sm(mo, 2.4, .3); c = np.clip(c * (1 + .8 * fo + .13 * ring)[..., None], 0, 255); br = sm(np.abs(v - .245 - .09 * a), .035, .015) * sm(np.abs(a - .36), .26, .16) * sm(fb(P * (3, .6, 1), .5, 705, 2), .4, .55); c = mix(c, (70, 46, 34), br * .45)
+        rim = np.minimum(np.minimum(np.abs(eye) * .13, np.abs(mo) * .17), np.abs(out) * .5); c = mix(c, (110, 28, 26), sm(rim, .085, .01) * .8); return c, .9 * fo + .2 * ring + .3 * mid, .25 + k, 1.2 + 0 * u, hole
+    return paint_(f, res, .3)
 BOARD = [("parchment", lambda: parchment(.30, "mix", .25)), ("old, torn", lambda: parchment(.62, "hollow", .62)), ("resin", lambda: parchment(.5, "mix", .2, resin=.62)), ("strings", jerky), ("bone", oldbone), ("nightcrawler", lambda: nightcrawler(collar=(12, 21))), ("deep worm", deepworm), ("gut, sound", lambda: gut(.18)), ("gut, rotting", lambda: gut(.62)), ("artery", artery), ("vein", veinblue), ("sinew", sinew), ("meat", wetmeat)]
 if __name__ == "__main__":
     from PIL import Image, ImageDraw, ImageFont; from mesh import Body, scene

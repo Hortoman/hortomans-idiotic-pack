@@ -57,6 +57,7 @@ class Tower:
                 def bk(j): u = P[j + 1] - P[j]; f = unit(np.cross(sd, u)); return -f if f[1] < 0 else f
                 tentacle(go, row, P, w, ("rot crawler deep cords gut flesh" if rows is s.legs else "crawler gut cords deep").split()[k], bk, 9, .03, 2.7)
         A = np.linspace(-2.5, 2.5, 15); fan(B, "t3", [(math.sin(a) * 11, 138 + 7 * math.cos(a), 5) for a in A], [(math.sin(a) * (58 + 8 * math.sin(i * 2.3)), 146 + math.cos(a) * (52 + 8 * math.sin(i * 2.3)), 14 + 6 * math.sin(i * 1.7)) for i, a in enumerate(A)], 5.0, .80, .46)
+        empty(B, "t2", (-22, 128, 6), (-7, -38, -4), (1, 0, .2), 14); empty(B, "t2", (24, 122, 8), (8, -34, -3), (1, 0, -.2), 13); face_off(B, "t2", (19, 146, 4), (5, -23, -8), (1, 0, -.2), 17); face_off(B, "t1", (-21, 104, 6), (-6, -20, -7), (1, 0, .2), 15)
         [spike(go, nm(y), V(x, y, z), (x * .1, .55, 1), L, 5.0, (0, 0, 3)) for x, y, z, L in ((1, 66, 27, 22), (-2, 78, 28, 31), (1.5, 90, 26, 39), (-1, 102, 24, 42), (1, 114, 21, 38), (-1, 126, 16, 30))]
 GR = {"l": GR4, "a": tuple(a[2] for a in ARM4)}
 REST4 = dict(core=V(0, 0, 0), pitch=3.0, yaw=0.0, roll=0.0, bend=(3, 4, 5), twist=0.0, lean=0.0, crest=(0, 0), gape=(3, 7, 4), side=0.0, wild=1.0, **{f"l{k}": tuple(V(0, 4.6, 10) + out_(g) * r_) for k, (g, r_) in enumerate(zip(LEG4, RAD4))}, a0=(-66, 58, -46), a1=(70, 74, -34), a2=(-64, 44, 8), a3=(62, 52, 14))

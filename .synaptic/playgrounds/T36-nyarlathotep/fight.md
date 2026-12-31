@@ -38,19 +38,53 @@ One new question per phase, and the old answer becomes a trap once.
 
 **The change is a change of rhythm too.** 1 is even, 2 is early or late, 3 is long and in waves, 4 is one slow and one quick voice.
 
-## 3. Two at once, without cheating
+## 3. The blood account: the heart of the fight (his rules, 2026-12-31, 11:17)
 
-- **One at a time to begin with.** The tower rises first. The skull worm breaks out of its foot after 12 s or at nine tenths of its health, does two moves alone while the tower only sways, then they share.
-- **One ticket for heavy blows.** Whoever holds it may do a blow that needs a roll; the other may walk, threaten or spit. The ticket changes hands after each blow, never quicker than 1.2 s.
-- **They stand apart.** The worm keeps to the side of you the tower is *not* on, so that both fit in one look. If you turn your back to the tower for more than 3 s it takes only blows that are heard first (`crush`, `scream`).
-- **Never together:** grab with anything · `forest` with `bore` (both from the ground) · `scream` with `spit` (both fire).
-- **When one is dead** the other rages once, and drops the ticket rule because it is alone: quicker, no new blows. The tower swallows the skull or the skull climbs the tower: one thing it did not do before, seen from far.
+He is made of worms, so every worm is a piece of him. More and more come, phase by phase.
 
-## 4. The worms are the clock
+| | His health | Whose rule |
+|---|---|---|
+| A worm comes out | he pays **S** | his |
+| It leaps at you **up to three times**; each bite makes it visibly fatter and redder | nothing yet | his |
+| Then it crawls home, the fatter the slower | nothing yet | his |
+| It gets home | he gets **1.5 S** back: he has gained half a worm | his |
+| You kill it, whenever | he pays **another half S**: he has lost one and a half | his |
+| It never bit you | it creeps back in and brings nothing | mine |
+| Enough is **one bite**; one bite brings the same 1.5 S as three, but three make it slower and easier to catch | | mine, from the numbers |
 
-- Never more than 5 on the floor (3 in phase 1). Skins at random: dark, pale, gut, blood (same model, four sheets); what each does follows the table above.
-- Fed ones are swollen and bright red: **the brightest thing on the floor**. They crawl slower than you walk, some 6 s to get home. Killed on the way: he staggers and is open. Home: he heals 4 %, never above what he had when the phase began.
-- They wait while a heavy blow is under way: a worm never leaps in the same second.
+**Played some thousand times as pure arithmetic** (`tools/nyarlathotep/living/economy.py`), not in the game:
+- Healing by how full it is (my first idea) breaks it: he loses on every worm even if nobody cares, so ignoring them is free. Thrown away.
+- With all or nothing and one bite, whoever **ignores** them gives him a small gain and is bitten 5 times a minute in phase 1 and **22 in phase 4**: that kills. Whoever **hunts** them loses no time and shortens the phase.
+- At S = 1.6 % in every phase the hunt halves phase 4, too much. So S goes down as the numbers go up: **1.6 · 1.2 · 0.9 · 0.7 %** of the bar. All worms together are then worth about a quarter of a phase.
+
+| Phase | Worms at a time | Every | Never more than | Where from | New species |
+|---|---|---|---|---|---|
+| 1 | 1 to 2 | 22 s | 3 | arms of his back (`shed`) | earthworm, long pale one |
+| 2 | 2 to 3 | 18 s | 5 | thrown (`shed`), one coughed up at half health | vein, entrail |
+| 3 | 2 to 4 | 14 s | 8 | the four nests | rot, turd |
+| 4 | 3 to 5 | 12 s | 10 (6 if two players' phones groan) | rain from above, the floor | the arm; all of them mixed |
+
+Under 12 % of a bar he sends no more: he shall not die of his own worms.
+
+**Seven species, one skeleton** (`worms.py`; each its own outline): earthworm (plain, straight leap) · long pale one (leaps further) · vein with twigs (quickest) · arm with suckers (holds on for a second) · entrail with its apron of fat (leaves a puddle where it dies) · rotting flesh with splinters (a stink that slows) · **the turd** (corn for teeth; its bite blinds for a moment and you smell of it: other worms turn to you). Fat is a scale on bones `f0` to `f6`, the red is a second sheet: no second model.
+
+**To be read without a word:** hungry ones are the colour of what they are, full ones glow red and drag their belly. The way home is a wet trail. When one gets home the arm it enters swells and pales; when one dies he flinches, and the vein that led to it goes black.
+
+## 4. Phase 4: two, and one of them grows
+
+His rule (11:31): in phase 4 **the small skull worm is the goal of all fed worms.** It grows into another full mouth giant, and falls again, for ever if nobody looks after it.
+
+| Step | What happens | What you can do |
+|---|---|---|
+| Small | runs, bites, and **waits for food**. Every fed worm that reaches it is swallowed: it gets a tenth bigger, one more of its ribs lights up | kill the carriers; it is weak now, this is when it dies |
+| After **5** meals | `bloom`: stands still, swells, the skull sinks into the flesh | the last chance: it takes double while it swells (4 s) |
+| Giant | a second tower, four fifths as large, **the skull stuck in its open mouth**: that is its weak place. Its health is what the meals gave. 40 s | hit the skull when the mouth opens |
+| Falls | empty or beaten: it folds up, the skull worm crawls out of the heap, small again, 3 s helpless | go for it |
+
+- While it is a giant, fed worms go to the first tower instead and heal that one, so killing carriers always counts.
+- The first tower pays for the worms (S). So **it feeds the other one with itself**: whoever never touches the skull worm sees tower one shrink and tower two come again and again. It ends only when both are dead; the one that is left rages.
+- **Without cheating:** one ticket for heavy blows between them, changes hands after each blow, at least 1.2 s apart. Never together: a grab with anything, `forest` with `bore`, `scream` with `spit`. Whoever turns his back to one for 3 s gets from it only blows that are heard first. The skull worm comes 12 s after the tower, not at once.
+- A worm never leaps in the same second as a heavy blow lands.
 
 ## 5. Warnings, measured
 
@@ -58,8 +92,9 @@ One new question per phase, and the old answer becomes a trap once.
 
 - `spears` (phase 2) had **no** visible warning, though the numbers said twelve pictures. Now all arms stand up like a crown first, and the next one leans back.
 - `strike`, `maul`, `rend`, `rake`, `reap` came quicker than half a second after the first sign. They now hold for 4 or 5 pictures (`SLOW` in `moves.py`).
+- The skull worm bit, spat and grabbed with **no** sign one could see from the front, because it only drew its head straight back. Now: tilted and to the side for the bite, reared high for the spit, flat and spread for the grab.
 - `rake` and `reap` begin alike on purpose: one opener, one or two cuts.
 
 ## 6. Still to do, in this order
 
-1. Reach, measured (`REACH=1`), then the script. 2. The colour law checked against every move. 3. Fairness and report card with two bodies: the card must also say how often **both** were in their warning at once (goal: never two that need different answers). 4. Sound: each kind of flesh one sound before it moves (dry creak, wet suck, a drip). 5. His test.
+0. The grown skull worm (`bloom`, the giant with the skull in its mouth, the fall), the worm that goes home (`enter`). 1. Reach, measured (`REACH=1`), then the script. 2. The colour law checked against every move. 3. Fairness and report card with two bodies: the card must also say how often **both** were in their warning at once (goal: never two that need different answers). 4. Sound: each kind of flesh one sound before it moves (dry creak, wet suck, a drip). 5. His test.

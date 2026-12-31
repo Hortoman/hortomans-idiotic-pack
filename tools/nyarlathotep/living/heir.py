@@ -55,6 +55,7 @@ class Heir:
             for j, b in enumerate(row): u = Q[j + 1] - Q[j]; go(b, [Q[j] - u * .14, Q[j + 1] + u * (.08 if j < 2 else 0)], [W[j], W[j + 1]], MANE[i], None, 6, (0, 0, 1), (.5 if j else 0, 0), s0=j * 11., solid=False)
         for k in range(5): a = 2 * math.pi * k / 5; o = V(math.cos(a), math.sin(a) * .7, 0); L_ = (16, 9, 20, 11, 14)[k]; z = X[-1]; go(s.body[-1], [z + o * 1.2 - V(0, 0, 4), z + o * 3 + V(0, 0, L_ * .5), z + o * 4.4 + V(0, -1.6, L_)], [3.4, 2.0, .12], (gut(.8), sinew(.9))[k % 2], None, 5, (0, 1, 0), solid=False)                              # where it was one with him
         A = np.linspace(-2.1, 2.1, 11); p0 = X[1] * .7 + X[0] * .3; fan(B, "b0", [p0 + V(math.sin(a) * 5, math.cos(a) * 5, 0) for a in A], [p0 + V(math.sin(a) * (32 + 5 * math.sin(i * 2.9)), 5 + math.cos(a) * (34 + 5 * math.sin(i * 2.9)), 12) for i, a in enumerate(A)], 3.0, .80, .42)
+        empty(B, "b0", p0 + V(-17, 6, 7), (-6, -24, 3), (1, 0, .4), 10)
         s.skull.build(B)
 def heir(M, path=PATH, face=(6, 0, 0), jaw=10.0, u=0.0, t=0.0, step=0.0, lift=0.0, flare=0.0, side=0.0, roll=0.0):
     """u: where in the ripple the small arms are; step: how long their stride is; lift 1: they let go of the ground; flare: the mane spreads; t: turns of its own unrest"""
