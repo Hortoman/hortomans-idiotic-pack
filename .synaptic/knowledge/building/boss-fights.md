@@ -85,6 +85,22 @@ A table of **weights** at each decision, by distance, side, health and body; one
 - The change is a gift: safe, spectacular, tied to one bolt. Health cannot run out by itself: a sensor stops the killing blow and raises a flag.
 - **The end is told, not only won:** he is stripped, he pleads, he goes. Quick, and with a feeling. Rules: [pipeline](boss-pipeline.md#changes-and-the-end).
 
+## 7b. What every boss has in his kit since 2.103.0
+
+Switches of `boss_kit.js`, for each new boss too. All mock-tested (`boss_engine_test.mjs`, `boss_suit.mjs`); numbers are guesses from the [arena](arena.md).
+
+| Switch | What it does | Humbaba · hydra · Nyarlathotep |
+|---|---|---|
+| `heft` | never past armour (his rule): harder blows at a suited player | 0.48 · 0.4 · 0.35 |
+| `earn` | a great blow dodged at close range: he pants, `ticks` longer, and is `soft`. While a blow is on its way he is `brace`d | 34, 1, 0.6 · 38, 1.45, 0.6 · 40, 1.5, 0.5 |
+| `counter` | who is hit in his own swing is hit harder | 1.35 · 1.35 · 1.4 |
+| `learn` | habits (`boss_habit.js`): leans to the side you always take, late blows for who jumps at once, goes after who backs off, quick ones for the greedy. After three blows, every second time, forgotten when you change | on, all |
+| `heals` | he answers drinking and eating | old · on · on |
+| `crowd` | tougher for each further player | 0.6 · 0.8 · 0.95 |
+| fair turns | whom he has not looked at for a while is due | all |
+
+Humbaba's health is the game's own, so brace and crowd are worn as Resistance (steps of a fifth), and `soft` cannot be given to him.
+
 ## 8. Is it fair? Three questions, each with a command
 
 1. Who stands still is hit; who starts to run 11 ticks before has at least 2 of 12 ways out; 12 of 12 is decoration. `L.fairness()`

@@ -153,7 +153,22 @@ Not done: strings in stances `a` and `b`, reach, script, sound. Not tried in the
 - **Flayed:** pale drowned skin, crimson membranes: his ribs grown outwards as a fan, a hood on the skull worm, a flower round the tower.
 - The new parts add 100 to 1400 faces, to be won back by `slim.py`. Waits for his pick.
 
-**Order of work now:** his look at phases 3 and 4 · faces of 1, 2 and 3 down towards 2500 · strings, reach, script (boss pipeline).
+**His pick (2026-12-31, 09:03):** look **Flayed**, keep the big shape behind the head and the white spines down the back. "Flayed as in parchment mummyfied human skin, make advanced gore textures fitting to a mummified creature and the tendrils diverse, from earthworm light and dark colors to rotting gut and bloody strings and arteries. Investigate deep ... iterate again and again on the idea of flayed mummy and worm takeover ... better the pipeline and from it better the fight." Research: [flesh and slime](../../knowledge/building/flesh-and-slime.md). Paint: `tools/ik/gore.py`.
+
+**The idea, my words:** a dry thing eaten by wet things. He is parchment, amber, dust and string; what lives in him shines. Phase by phase the wet wins: 1 dry with a wet heart · 2 the skin splits where the worm comes · 3 he is a dry rag on a wet body · 4 nothing dry is left on the tower, only the skull is.
+
+**His orders of 2026-12-31, 11:17 and 11:31** (they replace what I had planned for the worms):
+- "Make the flayed skin look as such and the tendrils and worms like different types of worm, vein, tentacle, artery, rotting flesh or entrails etc, have even some worms of animated feces."
+- "Rethink the fight around there being more and more worms that do take a bit of the boss health on spawn but can potentially heal it once they engorge on the player enough and return to him, worms will lunge up to three times at the player getting a bit fatter each and when done crawl slower than before engorging back to nyarlathotep, healing for 1.5 sacrificed hp. When a worm dies nyarlathotep also takes .5 worm spawn damage so that its also fair."
+- "Make the small skull tendril creature in f4 the main target for all fed worms in that fase so it can grow into another fully grown mouth creature and then fall again, indefinitely if left unattended."
+How it is built: [the fight](fight.md).
+
+**State 2026-12-31, 13:00** (everything on the branch; nothing scripted into the pack, nothing tested in game):
+- Look: all bodies in the flayed skin ([1](../../../tools/nyarlathotep/living/pictures/king.png), [2](../../../tools/nyarlathotep/living/pictures/two.png), [3](../../../tools/nyarlathotep/living/pictures/three.png), [4](../../../tools/nyarlathotep/living/pictures/four.png)), [seven worm species](../../../tools/nyarlathotep/living/pictures/worms.png), [the grown giant](../../../tools/nyarlathotep/living/pictures/grown.png).
+- Fight: his blood account, phase 4 and the measured warnings in [the fight](fight.md).
+- **His word, 13:00:** the look is approved. Everybody sees the second giant once. "Commit to brain but not to main yet, start work on the combat logic, use all the new info we have to optimize animations and AI."
+
+**Order of work now:** [the fight, 7](fight.md): cheat menu and start (needs main), place and reward, sounds · faces of 1, 2, 3 and the grown giant down towards 2500.
 
 **Files:** `tools/nyarlathotep/living/`: `king.py` both bodies (`King(phase=1|2)`), `skull.py` face, `stance.py` pose, hanging and waking arms, `moves.py`, `leech.py` the worm, `slim.py 1|2` (after every change of shape or move), `game.py 1|2` and `leech.py game` (write `models/game/`, read it back: 1.2 of a unit off at worst), `film.py out.mp4 1|2 [moves]`; `chaos.py` and `orphan.py` have their own bench (`slim`, `game`, or names of moves for sheets), `leech.py game [fat]`, `film4.py out.mp4`. The first drawings (`../skull.py`, `../phase1.py`) stay as history.
 

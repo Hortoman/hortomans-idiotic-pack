@@ -9,22 +9,27 @@
 //              hands: he aims until the end of the clip (something is thrown), round: { turn, room } for blows to his back, go/for: he is slid away, then: { p, move } what follows }
 //              STRINGS: to: the stance a blow ends in, from: the stance it begins in (then it is never chosen from standing). link: goes on, ender: finishes, stop: lets go. At every joint he asks again how far you are }
 //   temper   body -> { think: [a, b], ring, pace, turn, breath, rest: [a, b], on, lead, stand, mix: { p, light } }
-//   on       cue(f, move, name), event(f, what, power), during(f, p, move), ended(f, p, move) -> true if handled, change(f), lost(f), hurt(f, part, at), broken(f, part, at), swing(f, strike, at, first), step(f, at, joint), tired(f), rage(f), slam(f, at, r), bit(f, p), stage(f, a) -> true if the tick is done
+//   on       cue(f, move, name), event(f, what, power), during(f, p, move), ended(f, p, move) -> true if handled, change(f), lost(f), hurt(f, part, at), broken(f, part, at), swing(f, strike, at, first), step(f, at, joint), tired(f), favour(f, move, its row, what he sees, player) -> factor on its weight, 0 never, rage(f), slam(f, at, r), bit(f, p), stage(f, a) -> true if the tick is done
 // temper also: prowl: how often he circles with the "run" gait, strings: [[how many blows before the end, share], ...], heft: blocks a tick he can gain or lose in a tick (weight), run: pace of the clip "run", for when you are far
 // also: feet: body -> joints that make steps; fury: how much less he thinks when nearly spent; rage: the share of health at which he roars once
 // S.late: { lock, turn, step, stretch }: he decides late. He turns with you until `lock` ticks before the blow, goes on turning at `turn` of his speed while it falls, and shifts by at most `step` blocks a tick so that it falls where you are (needs acts.reach, from the exporter)
-// S.pierce: share of a blow that goes through any armour (never through a raised shield, never the last half heart). acts.skid: how he stops when he has been running
+// S.heft (0 to 1): no boss gets past armour (his word, 2026-12-31). He hits a suited player harder instead, and the armour does its full work on that: with t the share the suit lets through, t ** heft of the plain blow is felt. Better armour always means less. 1 or none: the same blow for everybody. acts.skid: how he stops when he has been running
 // S.share: { body: share of its health one limb can take }, on.lose(f, part, at) -> true when a limb is lost and a new body stands there
 // with S.late also: temper.cancel (how often a blow runs straight into the next one instead of a recovery), temper.charge (faster still when you are far), S.topple { r, keep } (who stands on a pillar has it knocked out from under him; keep: blocks that are never broken), S.guard { ticks, through } (a heavy blow throws a raised shield down)
 // S.hurl { from: { body: [moves] }, gap, p }, on.hurl(f, tip, power): whom no limb can reach (high up, down a hole, far off) gets something thrown out of the swing of one of these moves
 // S.trample { r, after, every, hurt, force }: who stands between his feet for `after` ticks is kicked out from there
 // S.ruth { base, step, cap, rage, heal }: the dial of his blows. The first of a string at base times the drawn speed, each one after it `step` faster, up to cap; `rage` more as his health goes. acts.q marks the clips that can. temper.ruth may say it differently for a body
 // S.limbs: beasts and arrows hurt single limbs too
+// S.learn: true: he learns how you dodge (boss_habit.js): leans to your side, prefers late blows for who jumps at once, goes after who backs away
+// S.earn { ticks, near, every, soft, brace }: OPENINGS ARE EARNED. A heavy blow that somebody within `near` of its reach got out of leaves him bent and panting for `ticks`, and soft: a blow then counts `soft` times. While a blow of his is on its way he is braced: it counts only `brace`. So whoever only stands there and hits loses against whoever steps aside and then hits
+// S.counter: who is hit while he himself is swinging (12 ticks) is caught open: so many times the blow. The other half of S.earn
+// S.crowd: so much tougher for each further player near him (0.65: two do 1.2 times the work of one). K.worth(f) is all three together; bosses that count for themselves multiply with it, the others wear it as the game's own Resistance
 // S.own: he counts his health himself (the entity takes no damage: on.hurt gets how much and from whom). S.lap, S.hind, S.gap: how near is "against his belly", "at his back", "far away", for bodies of another size
 // A fight f: stage "fight" is the only one in which he thinks; everything else belongs to the boss's own file. mode: think, act, glide. NOT TESTED IN GAME.
 import { world, system, ItemStack } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { gripped } from "./thirdview.js";
+import { habits } from "./boss_habit.js";
 import { weights, draw, note, near as nearest, mix, turn, angle } from "./boss_brain.js";
 import { BODIES_OF_LIMBS } from "./lasers.js";
 import { bayonet } from "./gun_melee.js";
@@ -81,8 +86,15 @@ export function spill(f, list) {
   }
 }
 
+const PLATES = { helmet: 0, chestplate: 1, leggings: 2, boots: 3 }, METAL = { leather: [1, 3, 2, 1], copper: [2, 4, 3, 1], golden: [2, 5, 3, 1], chainmail: [2, 5, 4, 1], iron: [2, 6, 5, 2], diamond: [3, 8, 6, 3], netherite: [3, 8, 6, 3], turtle: [2, 0, 0, 0] };
+/** The share of a blow that his suit lets through, as Bedrock reckons it: 4 % off for each point of armour, then 4 % off for each level of Protection. */
+export function through(p) {
+  let points = 0, levels = 0; try { const q = p.getComponent("minecraft:equippable"); for (const s of ["Head", "Chest", "Legs", "Feet"]) { const it = q?.getEquipment(s); if (!it) continue; const [, m, w] = /^minecraft:([a-z]+)_(helmet|chestplate|leggings|boots)$/.exec(it.typeId) ?? []; points += METAL[m]?.[PLATES[w]] ?? 0; try { levels += it.getComponent("minecraft:enchantable")?.getEnchantment("protection")?.level ?? 0; } catch {} } } catch (e) { warnOnce("boss-suit", e); }
+  return (1 - 0.04 * Math.min(20, points)) * (1 - 0.04 * Math.min(20, levels));
+}
+
 export function bossKit(S) {
-  const { bodies: BODIES, joints: N, limb: LIMB, flesh: FLESH, moves: MOVES, temper: TEMPER } = S, on = S.on ?? {}, HAND = S.hand ?? 4, fights = new Map();
+  const { bodies: BODIES, joints: N, limb: LIMB, flesh: FLESH, moves: MOVES, temper: TEMPER } = S, on = S.on ?? {}, HAND = S.hand ?? 4, fights = new Map(), fleshOf = (f) => Array.isArray(FLESH) ? FLESH : FLESH[f.ph] ?? [];          // one list for all bodies, or one for each
   const act = (f) => BODIES[f.ph].acts[f.act], moveOf = (f) => MOVES[f.ph]?.[f.move];
 
   // ---- his body
@@ -143,6 +155,20 @@ export function bossKit(S) {
     f.carried = f.carried ?? false; f.coat = f.paced = f.leaned = undefined; f.rate = 1; f.stuck = 0; f.want = 0; f.from = undefined; setAct(f, name); return f.e;
   }
   const extra = (f, kind, name, loc, ticks) => { try { const e = f.dim.spawnEntity(BODIES[kind].id, loc); e.teleport(loc, { rotation: { x: 0, y: f.yaw } }); set(e, "qol:act", BODIES[kind].acts[name].i); f.more.push({ e, until: f.clock + ticks }); return e; } catch (x) { warnOnce("boss-extra", x); } };
+  // ---- learning, and what a blow of yours is worth just now
+  const LASTS = {}, blowsOf = (f, m = MOVES[f.ph]?.[f.move], n = f.move) => LASTS[f.ph + n] ??= ((q, h) => { const B = q?.danger ? [q.danger] : q?.strikes?.length ? q.strikes : h ?? []; return B.length ? [Math.min(...B.map((b) => b[0])), Math.max(...B.map((b) => b[1]))] : [0, -1]; })(m, BODIES[f.ph].acts[n]?.hit), habit = (f) => f.habit ??= habits();
+  const winding = (f) => f.mode === "act" && !!f.move && f.act === f.move && f.t <= blowsOf(f)[1], company = (f) => f.crowded ??= (f.foes ? prey(f, 40) : around(f, 40)).filter(isPlayer).length;
+  const bared = (f) => f.stage === "fight" && f.bare > f.clock;
+  function worth(f) { const E = S.earn, n = S.crowd ? company(f) : 1; return (E ? bared(f) ? E.soft : winding(f) ? E.brace : 1 : 1) / (1 + (S.crowd ?? 0) * Math.max(0, n - 1)); }
+  /** Every tick of a fight: he watches what you do about his blows, and what his missing costs him. */
+  function study(f, p) {
+    if (f.clock % 20 === 0) f.crowded = undefined;
+    if (!S.own && (S.earn || S.crowd) && f.clock % 10 === 0) { const l = Math.min(3, Math.round((1 - Math.min(1, worth(f))) / 0.2)); if (l > 0) try { f.e.addEffect("resistance", 11, { amplifier: l - 1, showParticles: false }); } catch {} }          // the game reckons his health: then its own Resistance, a fifth a step
+    if (f.mode !== "act" || !f.move || f.act !== f.move) { f.wound_ = undefined; return; } const m = MOVES[f.ph][f.move], [a, b] = blowsOf(f); if (b < 0) return;
+    if (p && S.learn) { const H = habit(f), l = p.location; if (f.wound_ !== f.beganAt) { f.wound_ = f.beganAt; if (isPlayer(p)) H.wind(p.id, l, facing(f, l)); } if (f.t < a) H.move(p.id, l, f.t); else if (f.t === a + 1 && f.toldAt !== f.beganAt) { f.toldAt = f.beganAt; H.blow(p.id, l, a, f.landed); } }
+    if (S.earn && m.heavy && !m.grab && p && f.t > b && !f.landed && f.earnt !== f.beganAt && f.clock > (f.mem.earnAt ?? 0)) { f.earnt = f.beganAt; const s = see(f, p); if (s.d < m.at[1] + (m.stretch ?? 0) + S.earn.near) { f.mem.earnAt = f.clock + S.earn.every; f.owes = S.earn.ticks; f.bare = f.clock + (BODIES[f.ph].acts[f.act].n - f.t) + S.earn.ticks; on.bared?.(f, p); } }
+  }
+
   function start(dim, base, opts = {}) {
     const f = { dim, base, id: opts.id, yaw: opts.yaw ?? 0, loc: { ...base }, clock: 0, q: [], more: [], mem: {}, stage: opts.stage ?? "wait", reach: opts.reach ?? S.reach, posts: opts.posts ?? (opts.post ? [{ x: base.x, z: base.z, r: opts.post }] : []), box: opts.box, foes: opts.foes, tags: opts.tags, parts: {}, alone: 0, song: undefined, hurtBy: new Map(), back: 0, away: 0, shots: 0 };
     fights.set(opts.id ?? `here${dim.id}`, f); return f;
@@ -192,8 +218,8 @@ export function bossKit(S) {
   function pickTarget(f) {
     const all = prey(f, 44).filter(fair); if (!all.length) return undefined;
     if (f.target && f.clock < f.until) { const p = all.find((q) => q.id === f.target); if (p) return p; }
-    const score = (p) => (f.hurtBy.get(p.id) ?? 0) * 0.4 - Math.hypot(p.location.x - f.loc.x, p.location.z - f.loc.z) + rnd(0, 5), best = all.sort((a, b) => score(b) - score(a))[0];
-    f.target = best.id; f.until = f.clock + rnd(160, 320); f.hurtBy.clear(); return best;
+    const score = (p) => (f.hurtBy.get(p.id) ?? 0) * 0.4 - Math.hypot(p.location.x - f.loc.x, p.location.z - f.loc.z) + Math.min(16, (f.clock - (f.eyed?.get(p.id) ?? f.clock - 900)) / 40) + rnd(0, 5), best = all.sort((a, b) => score(b) - score(a))[0];          // whom he has not looked at for a while is due: nobody holds him for the others all evening
+    f.target = best.id; f.until = f.clock + rnd(160, 320); f.hurtBy.clear(); (f.eyed ??= new Map()).set(best.id, f.clock); return best;
   }
 
   /** 1 fresh, 0 spent. The less is left of a body, the less it thinks and the longer its strings (S.fury: how much). */
@@ -209,7 +235,7 @@ export function bossKit(S) {
   function settle(f) { const P = S.phrase, n = Math.min(8, f.blows ?? 1), t = Math.round((P.still + P.each * n + rnd(0, P.any)) * (beastly(f) ? P.beast.less : 1) * calm(f)); f.settle = f.clock + t; f.settled = t; f.phrase = 0; f.blows = 0; f.combo = 0; f.hop = 0; f.heals = 0; f.mem.phrases = (f.mem.phrases ?? 0) + 1; return t; }
   // ---- choosing
   function begin(f, name) {
-    const m = MOVES[f.ph][name], was = f.landed; f.combo = f.mode === "act" && f.move && !f.tired ? Math.min(8, (f.combo ?? 0) + 1) : 0; note(f.mem, name, m, f.clock); if (S.phrase) { if (!f.phrase || f.clock - (f.lastBlow ?? 0) > 60) { f.phrase = phraseOf(f); f.blows = 0; } f.blows += blowsIn(f, name); f.lastBlow = f.clock + (BODIES[f.ph].acts[name]?.n ?? 40); } f.move = name; if (m.to && !m.from) f.left = howMany(f);
+    const m = MOVES[f.ph][name], was = f.landed; f.combo = f.mode === "act" && f.move && !f.tired ? Math.min(8, (f.combo ?? 0) + 1) : 0; note(f.mem, name, m, f.clock); if (S.phrase) { if (!f.phrase || f.clock - (f.lastBlow ?? 0) > 60) { f.phrase = phraseOf(f); f.blows = 0; } f.blows += blowsIn(f, name); f.lastBlow = f.clock + (BODIES[f.ph].acts[name]?.n ?? 40); } f.move = name; f.beganAt = f.clock; f.owes = f.cut = undefined; if (m.to && !m.from) f.left = howMany(f);
     if (m.go) { f.mode = "glide"; f.gone = 0; f.side = Math.random() < 0.5 ? 1 : -1; setAct(f, "walk"); } else { f.mode = "act"; f.landed = false; f.k = 1; f.chainOf = 0; f.hurls = false; setAct(f, name); if (m.from) f.landed = was; }
     on.cue?.(f, m, name);
   }
@@ -217,7 +243,9 @@ export function bossKit(S) {
   function howMany(f) { const T = TEMPER[f.ph].strings ?? [[1, 1]], t = {}; for (const [n, w] of T) t[n] = w; return +draw(t) + (Math.random() < 1.6 * (1 - calm(f)) ? 1 : 0); }
   /** What a move is worth right now: will it meet you where you are going to be, how much harm for how much of his time, and is a hug any use against what stands there. */
   function weigh(f, table, s, m, now, p = f.quarry) {
-    const w = weights(table, s, m, now), R = S.ruth; if (!R || !p) return w; const beast = !isPlayer(p);
+    const w = weights(table, s, m, now), R = S.ruth; if (on.favour) for (const k of Object.keys(w)) { const v = on.favour(f, k, MOVES[f.ph][k], s, p) ?? 1; if (v > 0) w[k] *= v; else delete w[k]; }
+    if (S.learn && p && isPlayer(p)) for (const k of Object.keys(w)) { const q = MOVES[f.ph][k]; w[k] *= habit(f).like(p.id, { slow: q.slow, far: q.far, road: BODIES[f.ph].acts[k]?.road, close: q.close, quick: q.quick ?? (blowsOf(f, q, k)[0] < 15 && !q.heavy) }); }
+    if (!R || !p) return w; const beast = !isPlayer(p);
     for (const k of Object.keys(w)) {
       const q = MOVES[f.ph][k], a = BODIES[f.ph].acts[k]; if (!a || q.stop) continue; if (beast && q.grabs) { w[k] *= 0.06; continue; }
       const B = q.strikes?.length ? q.strikes : a.hit ?? []; if (!B.length) { if (beast) w[k] *= q.go ? 0.6 : 0.4; continue; }
@@ -314,7 +342,7 @@ export function bossKit(S) {
       const until = mine?.until ?? (mine?.hands ? a.n - lock : first ? first[0] - lock : -1);
       if (m?.behind) {                                                               // a blow for his back: the body goes round with the arm, and he makes himself room
         const r = m.round; if (r?.whip) { if (t > 2 && t < first?.[0] - 2) swivel(f, facing(f, ahead(f, p, 3)), r.whip); } else if (r && t > (r.since ?? 8) && t <= first?.[1]) { f.yaw -= r.turn; const x = f.loc.x - p.location.x, z = f.loc.z - p.location.z, d = Math.hypot(x, z) || 1; if (d < r.room && t < first[0]) { dx = x / d * (r.push ?? 0.13); dz = z / d * (r.push ?? 0.13); } }
-      } else if (t < until) swivel(f, facing(f, ahead(f, p, Math.min(14, (first ? (first[0] + first[1]) / 2 : a.n + 1) - t))), T.turn * (B.indexOf(first) > 0 ? 0.55 : m?.from ? 0.8 : 1)); else if (late && first && !a.road) swivel(f, facing(f, ahead(f, p, 2)), T.turn * late.turn * (mine.heavy ? 0.4 : 1)); else if (Math.abs(f.spin ?? 0) > 0.05) { f.spin *= 0.6; f.yaw += f.spin; }          // the turn he was in dies away, it is not cut off
+      } else if (t < until) swivel(f, facing(f, ahead(f, p, Math.min(14, (first ? (first[0] + first[1]) / 2 : a.n + 1) - t))) + (S.learn && isPlayer(p) && !m?.all ? habit(f).lead(p.id) : 0), T.turn * (B.indexOf(first) > 0 ? 0.55 : m?.from ? 0.8 : 1)); else if (late && first && !a.road) swivel(f, facing(f, ahead(f, p, 2)), T.turn * late.turn * (mine.heavy ? 0.4 : 1)); else if (Math.abs(f.spin ?? 0) > 0.05) { f.spin *= 0.6; f.yaw += f.spin; }          // the turn he was in dies away, it is not cut off
       const far = late && a.reach?.[Math.max(0, B.indexOf(first))], room = far ? far[1] - Math.min(0.9, (far[1] - far[0]) / 2) : undefined;          // where, in front of him, the limb hits best
       if (a.road && t <= Math.max(0, until) && a.road[a.n - 1] > 1) { const to = ahead(f, p, Math.min(14, first ? first[1] - t : 0) * Math.min(1, (S.leapLead ?? 0.45) + f.shots * (S.learns ?? 0.05))), d = Math.hypot(to.x - f.loc.x, to.z - f.loc.z); f.k = Math.max(m?.link ? 0.35 : 0.25, Math.min((m?.link ? 1.2 : 1.55) * (late?.stretch ?? 1) * (late && !m?.link && (f.away > 60 || f.shots >= 3 || d > 13) ? 2.1 : 1), (d - (room ?? m?.aim ?? T.aim ?? 5)) / Math.max(0.5, room !== undefined ? a.road[Math.min(a.n - 1, first?.[1] ?? a.n - 1)] : a.road[a.n - 1]))); }          // a leap ends where you were, not always equally far
     }
@@ -335,7 +363,7 @@ export function bossKit(S) {
     on.during?.(f, p, m);
     if (a.links?.includes(t) && f.stage === "fight" && linked(f, p, m)) return;
     if (late && T.cancel && !spent(f) && B.length && t === B.at(-1)[1] + 5 && !mine.to && (!mine.heavy || f.landed) && !f.held && f.stage === "fight" && f.mem.breath > 0 && p && Math.random() < T.cancel) { const s = see(f, p), w = fitting(f, weigh(f, free(f.ph), s, f.mem, f.clock)), n = Math.abs(s.a) < 70 || s.behind ? draw(w) : undefined; const pressed = beastly(f, p) && (f.hurry ?? 0) > 1 && s.d < (S.nose ?? 3.4) && f.clock > (f.hopAt ?? 0) && Math.random() < 0.6; if (n && w[n] > 3 && !pressed) { begin(f, n); return; } if (S.ruth && s.d < (beastly(f, p) ? S.nose ?? 3.4 : 2) && f.clock > (f.hopAt ?? 0)) { rest(f); if (f.mode === "think") { f.wait = 0; f.hop = 8; f.hopAt = f.clock + 22; } return; } }          // the end of one blow is the beginning of the next
-    if (++f.t >= a.n) endMove(f, p, m);
+    if (++f.t >= (f.cut ?? a.n)) endMove(f, p, m);
   }
   /** At a link the string goes on, or not. Who has stepped away is not followed by blows into the air; who stays may meet another move than the one he expects. */
   function linked(f, p) {
@@ -347,9 +375,10 @@ export function bossKit(S) {
     if (act(f).n - f.t < 24) return false;
     rest(f, 8); return true;
   }
-  function rest(f, more = 0) { const T = TEMPER[f.ph]; f.mode = "think"; f.held = undefined; f.tired = false; f.wait = Math.round(rnd(...T.think) * calm(f)) + more; f.drift = undefined; setAct(f, "idle"); if (spent(f)) f.wait = settle(f);
+  function rest(f, more = 0) { f.cut = undefined; const T = TEMPER[f.ph]; f.mode = "think"; f.held = undefined; f.tired = false; f.wait = Math.round(rnd(...T.think) * calm(f)) + more; f.drift = undefined; setAct(f, "idle"); if (spent(f)) f.wait = settle(f);
     if (S.rage && !f.mem.raged && vigour(f) < S.rage && BODIES[f.ph].acts.roar) { f.mem.raged = true; f.mode = "act"; f.move = undefined; f.landed = true; setAct(f, "roar"); on.rage?.(f); } }          // once in each body he says that it is getting serious
   function endMove(f, p, m) {
+    if (f.owes && f.stage === "fight" && BODIES[f.ph].acts.pant && f.act === f.move) { const n = f.owes; f.owes = undefined; freeHeld(f); f.mode = "act"; f.move = undefined; f.landed = true; f.vx = f.vz = undefined; setAct(f, "pant"); f.cut = Math.min(n, BODIES[f.ph].acts.pant.n); return; }          // you were out of the way of the great one: he hangs there and gets his breath. Yours
     if (on.ended?.(f, p, m)) return;
     if (m?.to && f.act === f.move && f.stage === "fight" && joint(f, p, m)) return;
     if (m?.then && f.act === f.move && Math.random() < m.then.p) { begin(f, m.then.move); return; }
@@ -358,15 +387,14 @@ export function bossKit(S) {
   }
   /** Beasts (f.foes) take more: they have the health of ten players and never step aside, so they stand under his belly where few blows reach. */
   function harm(f, p, n, dir, up = 0.25, force = 0.5) {
-    const whole = n * S.harm * (f.weakArm ? 0.75 : 1), had = S.pierce && isPlayer(p) ? health(p) : 0;
+    const t = isPlayer(p) && S.heft < 1 ? through(p) : 1, whole = n * S.harm * (f.weakArm ? 0.75 : 1) * t ** ((S.heft ?? 1) - 1) * (S.counter && isPlayer(p) && system.currentTick - (f.swings?.get(p.id) ?? -99) < 12 ? S.counter : 1);          // what he swings; the suit then takes its share of it
     const down = S.guard && f.unguard?.[p.id] > f.clock;                              // his shield has been struck down: no attacker is named, for against a named one the game would still let it stop the blow
     if (S.guard && !down && shielded(f, p)) {                                                 // a shield stops a slap. It does not stop a tree
-      const big = n >= (S.guard.from ?? 9) || moveOf(f)?.heavy; sound(f, "item.shield.block", p.location, 0.7, 1.5); try { const h = p.getComponent("minecraft:health"), due = whole * (big ? S.guard.through ?? 0.1 : S.guard.slap ?? 0.03); if (h.currentValue > 1) { h.setCurrentValue(Math.max(1, h.currentValue - due)); } if (big) { (f.unguard ??= {})[p.id] = f.clock + (S.guard.ticks ?? 80); for (const c of ["shield", "minecraft:shield"]) try { p.startItemCooldown(c, S.guard.ticks ?? 80); } catch {} sound(f, "random.break", p.location, 0.6, 1.5); } if (dir) { const d = Math.hypot(dir.x, dir.z) || 1; p.applyKnockback({ x: dir.x / d * (big ? 1 : 0.4), z: dir.z / d * (big ? 1 : 0.4) }, 0.2); } } catch (e) { warnOnce("boss-guard", e); }
+      const big = n >= (S.guard.from ?? 9) || moveOf(f)?.heavy; sound(f, "item.shield.block", p.location, 0.7, 1.5); try { const h = p.getComponent("minecraft:health"), due = whole * t * (big ? S.guard.through ?? 0.1 : S.guard.slap ?? 0.03); if (h.currentValue > 1) { h.setCurrentValue(Math.max(1, h.currentValue - due)); } if (big) { (f.unguard ??= {})[p.id] = f.clock + (S.guard.ticks ?? 80); for (const c of ["shield", "minecraft:shield"]) try { p.startItemCooldown(c, S.guard.ticks ?? 80); } catch {} sound(f, "random.break", p.location, 0.6, 1.5); } if (dir) { const d = Math.hypot(dir.x, dir.z) || 1; p.applyKnockback({ x: dir.x / d * (big ? 1 : 0.4), z: dir.z / d * (big ? 1 : 0.4) }, 0.2); } } catch (e) { warnOnce("boss-guard", e); }
       on.bit?.(f, p); return true;
     }
     if (!isPlayer(p)) for (const b of BODIES_OF_LIMBS) if (b.owns(p)) return b.blow(p, n * S.harm * (S.beasts ?? 2.5) * RIVAL, f.e);          // boss against boss: a body whose health the script moves
-    try { if (p.applyDamage(n * S.harm * (f.weakArm ? 0.75 : 1) * (isPlayer(p) ? 1 : (S.beasts ?? 2.5) * (/^qol:humbaba/.test(p.typeId) ? RIVAL * 3 : 1)), down ? { cause: "entityAttack" } : { cause: "entityAttack", damagingEntity: f.e }) === false) return false; } catch (e) { warnOnce("boss-harm", e); return false; }
-    if (had > 1 && (down || !shielded(f, p))) try { const h = p.getComponent("minecraft:health"), due = whole * S.pierce - (had - h.currentValue); if (due > 0.1 && h.currentValue > 1) h.setCurrentValue(Math.max(1, h.currentValue - due)); } catch (e) { warnOnce("boss-pierce", e); }          // the best armour lets a fourteenth of a blow through: then he might as well not be there
+    try { if (p.applyDamage(whole * (isPlayer(p) ? 1 : (S.beasts ?? 2.5) * (/^qol:humbaba/.test(p.typeId) ? RIVAL * 3 : 1)), down ? { cause: "entityAttack" } : { cause: "entityAttack", damagingEntity: f.e }) === false) return false; } catch (e) { warnOnce("boss-harm", e); return false; }
     if (dir) { const d = Math.hypot(dir.x, dir.z) || 1; try { p.applyKnockback({ x: dir.x / d * force, z: dir.z / d * force }, up); } catch {} }
     on.bit?.(f, p); return true;
   }
@@ -433,11 +461,11 @@ export function bossKit(S) {
   // ---- being struck. The game knows one upright box; the script knows every limb
   function limbUnder(f, from, dir, reach) {
     if (S.own && f.stage !== "fight") return undefined; const J = pose(f), end = [from[0] + dir[0] * reach, from[1] + dir[1] * reach, from[2] + dir[2] * reach]; let best; if (!J) return undefined;
-    for (const [a, b, r, part] of FLESH) { if (S.gone?.[f.ph]?.has(part)) continue; const q = nearest(from, end, J[a], J[b]); if (q.d < r && (!best || q.s < best.s)) best = { part, s: q.s, p: mix(from, end, q.s) }; }
+    for (const [a, b, r, part] of fleshOf(f)) { if (S.gone?.[f.ph]?.has(part)) continue; const q = nearest(from, end, J[a], J[b]); if (q.d < r && (!best || q.s < best.s)) best = { part, s: q.s, p: mix(from, end, q.s) }; }
     return best;
   }
   /** The part of him nearest to a point. */
-  function partAt(f, q) { const J = pose(f); let best; if (!J) return undefined; for (const [a, b, r, part] of FLESH) { if (S.gone?.[f.ph]?.has(part)) continue; const n = nearest(q, q, J[a], J[b]), d = n.d - r; if (!best || d < best.d) best = { part, d, p: mix(J[a], J[b], n.t) }; } return best; }
+  function partAt(f, q) { const J = pose(f); let best; if (!J) return undefined; for (const [a, b, r, part] of fleshOf(f)) { if (S.gone?.[f.ph]?.has(part)) continue; const n = nearest(q, q, J[a], J[b]), d = n.d - r; if (!best || d < best.d) best = { part, d, p: mix(J[a], J[b], n.t) }; } return best; }
   /** What the game itself has done to him, with its own number: a beast's blow hurts the limb that is nearest to it, an arrow the one it sticks in. What a player strikes is counted where he looks (onStruck, onSwing). */
   function onHurt(e) {
     if (!S.limbs) return; const f = [...fights.values()].find((q) => alive(q.e) && q.e.id === e.hurtEntity?.id), s = e.damageSource, p = s?.damagingEntity; if (!f || f.stage !== "fight" || !(e.damage > 0)) return;
@@ -454,7 +482,7 @@ export function bossKit(S) {
     if (v < BODIES[f.ph].health * (part === "head" ? 0.27 : S.share?.[f.ph[0]] ?? 0.23) || f.mem.broken.has(part) || f.held || f.clock < (f.mem.steady ?? 0)) return;
     if (part !== "head" && on.lose?.(f, part, p)) return; f.mem.broken.add(part); f.mem.steady = f.clock + 360; f.weakArm = f.mem.broken.has("armR"); f.mode = "act"; f.move = undefined; f.landed = true; setAct(f, "stagger"); f.mem.breath = TEMPER[f.ph].breath; on.broken?.(f, part, p);
   }
-  const blame = (f, p, n) => f.hurtBy.set(p.id, (f.hurtBy.get(p.id) ?? 0) + n);
+  const blame = (f, p, n) => { if (S.counter && isPlayer(p)) (f.swings ??= new Map()).set(p.id, system.currentTick); f.hurtBy.set(p.id, (f.hurtBy.get(p.id) ?? 0) + n); if (S.learn && isPlayer(p)) habit(f).struck(p.id, winding(f)); };
   function onStruck(e) {
     const f = [...fights.values()].find((q) => alive(q.e) && q.e.id === e.hitEntity?.id), p = e.damagingEntity; if (f && S.ruth) f.hurry = Math.min(4, (f.hurry ?? 0) + (p && isPlayer(p) ? 0.35 : 0.8)); if (!f || p?.typeId !== "minecraft:player") return;
     (f.struck ??= new Map()).set(p.id, system.currentTick); const q = limbUnder(f, eye(p), look(p), 6), n = sharp(held(p)); blame(f, p, n);
@@ -479,20 +507,20 @@ export function bossKit(S) {
   /** A laser meets its limbs, not its box (lasers.js). Light counts for less than steel in the hand: S.light */
   const rays = {
     /** a blow that has met it already, by somebody who does not aim (another boss, a beast on the zoo's court) */
-    blow(e, n, who) { const f = [...fights.values()].find((g) => g.e?.id === e.id); if (!f || f.stage !== "fight") return false; const part = S.meets?.(f) ?? FLESH[0][3], l = e.location; if (who) blame(f, who, n); on.hurt?.(f, part, { x: l.x, y: l.y + 2, z: l.z }, true, n, undefined); return true; },
+    blow(e, n, who) { const f = [...fights.values()].find((g) => g.e?.id === e.id); if (!f || f.stage !== "fight") return false; const part = S.meets?.(f) ?? fleshOf(f)[0][3], l = e.location; if (who) blame(f, who, n); on.hurt?.(f, part, { x: l.x, y: l.y + 2, z: l.z }, true, n, undefined); return true; },
     owns: (e) => { for (const f of fights.values()) if (f.e?.id === e.id) return true; return false; },
     meet(dim, from, dir, range) {
       let best; for (const f of fights.values()) { if (f.dim.id !== dim.id || !alive(f.e) || Math.hypot(f.loc.x - from.x, f.loc.z - from.z) > range + 14) continue; const q = f.stage === "sleep" ? asleep(f, from, dir, range) : limbUnder(f, [from.x, from.y, from.z], [dir.x, dir.y, dir.z], range); if (q && (!best || q.s * range < best.dist)) best = { dist: Math.max(0.1, q.s * range - 0.3), f, part: q.part }; }
       if (!best) return undefined; const { f, part } = best; return { dist: best.dist, e: { id: f.e.id + part, struck(n, p, q) { if (f.stage === "sleep") { on.woken?.(f, p); return; } if (f.stage !== "fight") return; n *= S.light ?? 0.4; if (p && Math.hypot(p.location.x - f.loc.x, p.location.z - f.loc.z) > 9 && f.clock - (f.lit ?? -99) > 30) { f.lit = f.clock; f.shots = Math.min(6, f.shots + 1); } if (p) blame(f, p, n); on.hurt?.(f, part, q, true, n, p); wound(f, part, n, q); } } };
     },
   };
-  function asleep(f, from, dir, range) { const J = pose(f); if (!J) return undefined; const a = [from.x, from.y, from.z], b = [a[0] + dir.x * range, a[1] + dir.y * range, a[2] + dir.z * range]; let best; for (const [u, v, r, part] of FLESH) { const q = nearest(a, b, J[u], J[v]); if (q.d < r && (!best || q.s < best.s)) best = { part, s: q.s }; } return best; }
+  function asleep(f, from, dir, range) { const J = pose(f); if (!J) return undefined; const a = [from.x, from.y, from.z], b = [a[0] + dir.x * range, a[1] + dir.y * range, a[2] + dir.z * range]; let best; for (const [u, v, r, part] of fleshOf(f)) { const q = nearest(a, b, J[u], J[v]); if (q.d < r && (!best || q.s < best.s)) best = { part, s: q.s }; } return best; }
   if (S.own) BODIES_OF_LIMBS.add(rays);
   /** A thrown thing sticks in the limb it meets, and stays in that limb (chainsword.js: bigTargets). */
   function limbAt(dim, l) {
     for (const f of fights.values()) {
       if (f.stage !== "fight" || f.dim.id !== dim.id || !alive(f.e) || Math.hypot(l.x - f.loc.x, l.z - f.loc.z) > 11) continue; const J = pose(f), q = [l.x, l.y, l.z];
-      for (const [a, b, r, part] of FLESH) {
+      for (const [a, b, r, part] of fleshOf(f)) {
         if (S.gone?.[f.ph]?.has(part)) continue; const n = nearest(q, q, J[a], J[b]); if (n.d >= r + 0.3) continue;
         return { e: f.e, where: () => { const M = pose(f); return M ? xyz(mix(M[a], M[b], n.t)) : undefined; }, struck: (h, p, at) => { blame(f, p, h); on.hurt?.(f, part, at, true, h, p); wound(f, part, h, at); } };
       }
@@ -519,7 +547,7 @@ export function bossKit(S) {
     let spent = false; try { spent = f.e.getProperty("qol:beaten") === true; } catch {}
     if (spent) return on.change?.(f);
     f.quarry = p; if (f.hurry) f.hurry = Math.max(0, f.hurry - 0.02); if (p) { watch(f, p); if (S.trample) trample(f, p); const s = see(f, p); f.back = Math.abs(s.a) > 115 && s.d < (S.hind ?? 6) ? f.back + 1 : Math.max(0, f.back - 2); f.away = s.d > (S.gap ?? 12.5) ? f.away + 1 : 0; f.under = s.d < (S.lap ?? 2.6) && Math.abs(s.a) < 115 ? Math.min(90, f.under + 1) : Math.max(0, f.under - 2); if (f.clock % 60 === 0) f.shots = Math.max(0, f.shots - 1); }
-    on.tick?.(f, p); steps(f); flying(f);
+    study(f, p); on.tick?.(f, p); steps(f); flying(f);
     if (f.mode === "glide" && p) glide(f, p); else if (f.mode === "act") {          // at 1.5 times the drawn speed every other tick counts double
       f.sub = (f.sub ?? 0) + (f.tempo ?? 1); let n = Math.floor(f.sub + 1e-6); f.sub -= n; f.sum = { x: 0, z: 0 }; const was = f.act; while (n-- > 0) { f.more_ = n > 0; playMove(f, p); if (f.mode !== "act" || f.act !== was || f.t === 0) { if (f.more_ && f.mode === "act") drive(f, f.sum.x, f.sum.z); f.more_ = false; break; } } f.more_ = false;
     } else if (p) { think(f, p); if (f.mode === "think") f.t += f.act === "idle" ? 1 : f.rate ?? 1; } else { drive(f, 0, 0); if (f.act !== "idle") setAct(f, "idle"); f.t++; }
@@ -528,11 +556,11 @@ export function bossKit(S) {
   function listen() {
     world.afterEvents.entityHitEntity.subscribe((e) => { try { onStruck(e); } catch (x) { warnOnce("boss-struck", x); } });
     try { world.afterEvents.playerSwingStart.subscribe((e) => { try { onSwing(e); } catch (x) { warnOnce("boss-swing0", x); } }); } catch (x) { warnOnce("boss-noswing", x); }
-    if (S.ruth) try { world.afterEvents.itemStartUse.subscribe((e) => { try { const i = e.itemStack, food = /potion|apple|stew|soup|milk|bottle/.test(i?.typeId ?? "") || !!i?.getComponent?.("minecraft:food"); if (food) for (const f of fights.values()) if (f.stage === "fight" && f.quarry?.id === e.source?.id) f.heals = f.clock; } catch (x) { warnOnce("boss-heals", x); } }); } catch (x) { warnOnce("boss-noheal", x); }
+    if (S.ruth || S.heals) try { world.afterEvents.itemStartUse.subscribe((e) => { try { const i = e.itemStack, food = /potion|apple|stew|soup|milk|bottle/.test(i?.typeId ?? "") || !!i?.getComponent?.("minecraft:food"); if (food) for (const f of fights.values()) if (f.stage === "fight" && f.quarry?.id === e.source?.id) f.heals = f.clock; } catch (x) { warnOnce("boss-heals", x); } }); } catch (x) { warnOnce("boss-noheal", x); }
     if (S.limbs) world.afterEvents.entityHurt.subscribe((e) => { system.run(() => { try { onHurt(e); } catch (x) { warnOnce("boss-hurt", x); } }); });          // a tick later: then it is known where the arrow stuck
     world.afterEvents.projectileHitEntity.subscribe((e) => { try { onShot(e); } catch (x) { warnOnce("boss-shot", x); } });
   }
   /** The song of the fight, null for silence, undefined when the boss has nothing to say here (radio.js). */
   const songFor = (p) => { for (const f of fights.values()) if (f.song !== undefined && p.dimension.id === f.dim.id && Math.hypot(p.location.x - f.base.x, p.location.z - f.base.z) < 64 && Math.abs(p.location.y - f.base.y) < 40) return f.song; return undefined; };
-  return { toss, flying, S, fights, act, setAct, pose, drive, body, extra, start, drop, ready, watch, see, begin, playMove, rest, act_on, execute, harm, bite, meets, vigour, slam, holdOn, freeHeld, limbUnder, wound, onStruck, onSwing, onShot, onHurt, limbAt, step, listen, songFor };
+  return { toss, flying, S, fights, act, setAct, pose, drive, body, extra, start, drop, ready, watch, see, begin, playMove, rest, act_on, execute, harm, bite, meets, vigour, worth, habit, bared, slam, holdOn, freeHeld, limbUnder, wound, onStruck, onSwing, onShot, onHurt, limbAt, step, listen, songFor };
 }

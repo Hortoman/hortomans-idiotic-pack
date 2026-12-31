@@ -8,8 +8,6 @@ tags: [bosses, nyarlathotep, fight]
 
 # The fight
 
-**The scripts are on the branch `nyarlathotep-iterating`, not on main.**
-
 From his order "from [the pipeline] better the fight" (2026-12-31). Everything here is **my design, nothing of it is scripted, nothing tested**. The general laws are in the [combat system](../../knowledge/building/boss-fights.md); here is only what is his own. Bodies and moves: [tasks](tasks.md).
 
 ## 1. The flesh is the language
@@ -101,7 +99,7 @@ Under 12 % of a bar he sends no more: he shall not die of his own worms.
 
 ## 6. The script (2026-12-31, on his word "start work on the combat logic")
 
-Files: `nyarlathotep.js` (him), `nyar_blood.js` (account), `nyar_worms.js` (worms), data written by `tools/nyarlathotep/fight/install.py` and `install_worms.py`. Tests: `nyar_test.mjs` (promises), `nyar_blood_test.mjs`, `nyar_card.mjs` (REACH=1, FAIR=1, or whole fights), `nyar_limb.mjs` (how high does a limb pass). **All mock. Not in `main.js`, not in the pack, never seen by the game.**
+Files: `nyarlathotep.js` (him), `nyar_blood.js` (account), `nyar_worms.js` (worms), data written by `tools/nyarlathotep/fight/install.py` and `install_worms.py`. Tests: `nyar_test.mjs` (promises), `nyar_blood_test.mjs`, `nyar_card.mjs` (REACH=1, FAIR=1, or whole fights), `nyar_limb.mjs` (how high does a limb pass). **All mock. Since 2.103.0 in the pack as a beta, only from the cheats; never seen by the game.**
 
 **What he wants, besides the lot of the kit** (`favour`): a fat worm on its way home: wide blows, to keep you off it · on the side of the cold eye (body 2) he turns at half speed and chooses badly · no grab while worms are about to leap · in phase 4 one ticket for heavy blows, 1.2 s between them, never two grabs, two fires or two things out of the floor · no heavy blow lands together with a bite. A worm: at most two leap at one player at a time; full, it lies there gulping for a second and a half: that is the moment to kill it.
 

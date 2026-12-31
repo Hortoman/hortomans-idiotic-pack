@@ -23,16 +23,17 @@ tags: [building]
 - [coats and skin](coats-and-skin.md): fur, feathers, scales, lips and folds: which kind, rules, weight
 - **[components](components.md): the library of ready parts with their cost and class, and the recipe for a new family from nothing**
 - [eyes](mob-eyes.md) · [mouths and teeth](mob-mouths.md) · [bodies and what they cost](mob-bodies.md) · [motion](mob-motion.md): how each part is drawn and moved, with [ready pieces](../../../tools/remodel/pieces/README.md)
+- [flesh and slime](flesh-and-slime.md): how skin, guts, worms, vessels and slime get their colour, and the ready paints in `tools/ik/gore.py`
 - **[more detail for less](lean-bodies.md): bodies of single plates and the tool that lightens a finished one.** Read it before drawing or exporting any body
 - **[order of paint](paint-order.md): ten steps from base to glow, for mobs and bosses alike, and coats that change in play. Start here for any texture**
 - **[heads sculpted in clay](clay-heads.md)**: sockets, brows, jaws in the round, photographed onto few faces; brushes with height; the mistakes already made
 - [mob-grime.md](mob-grime.md): dirt, blood and gore that do not look clean: how Half-Life got it, the recipe, the traps
 - [boss checks](boss-checks.md): what of all this may serve an imagined boss, to pick from
 - **[The board of the boss chats](boss-board.md): who has which boss, what is already made, where a discovery goes.** An addition to the notes here, never in place of them
-- **[The boss test arena](arena.md): any boss against any boss or a team, with the odds, and his armour rule for all bosses.** Code on the branch `nyarlathotep-iterating`
-- **[Flesh and slime](flesh-and-slime.md):** how to paint skin, mummy, worm, gut and dirt
+- **[The boss test arena](arena.md): any boss against any boss or a team, on the real scripts, with the odds.** Rebuild it after a change to a boss
 - **[Boss pipeline](boss-pipeline.md): from first idea to release, station by station, with the shared kit, lab, report card and starter, and what it trades with the mob recipe. Start here for any boss**
 - [Combat system](boss-fights.md): FromSoftware's principles and the switch for each in our kit: windows, choice, strings, breath, places, phases. For any boss, and for a mob with several attacks
+- **[soundscapes](soundscapes.md): music and air for a boss or a place, fitted to the ticks of its changes**, with [the tool](../../../tools/sound/README.md)
 - [inverse kinematics and cut faces](../../../tools/ik/README.md): limbs that find their target, hands that close on things, walks whose feet do not slide, round bodies, and the files for the game
 - [dances for any body](../../../tools/dance/README.md): tell it the hands and the feet of a mob and it dances; also the way to put one move on many bodies
 - [creature page](creature-page.md): an illustrated page for one animal, front and back

@@ -5,3 +5,5 @@ dist/
 # previews of looks: shown to him, not kept (2.91.0)
 images/*.gif
 tools/humbaba/two/light/
+# sounds are made again from tools/sound, and only go into the pack when he has heard them
+tools/sound/out/

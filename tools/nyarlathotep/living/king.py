@@ -16,6 +16,7 @@ def cracks(P, k, seed, w): return np.abs(smooth(P, k, seed) - .5) < w
 # ---- paints: brush.py (colour, height, wetness). Here only what knows his places
 from brush import *
 from brush import paint_
+from mummy import *
 wrap_ = lambda a: (a + np.pi) % (2 * np.pi) - np.pi
 BEAST_ = None
 heat = lambda P: np.clip(1 - np.linalg.norm((P - np.array((0, 66, -2.))) * (.9, .55, .9), axis=-1) / 11.5, 0, 1)
@@ -29,7 +30,8 @@ def ember(): return mat(lambda q: shade(hexs("7a1c04", "d0560c", "ff9a20", "ffd7
 def dust(spots):
     def f(c, q, o, raw, soil):
         if raw: return c
-        P = q.P; big, fine = fractal(P, 5.4, 81), fractal(P, 1.5, 83); run = smooth(P * (1, .12, 1), .8, 85) * .65 + smooth(P * (1, .1, 1), 1.9, 87) * .35; c = overlay(c, .5 + (fine - .5) * 1.5 + (big - .5) * 1.1, .50); d = np.clip(o * 1.35 + (big - .5) * 1.4 + (run - .5) * .7 - .18, 0, 1) * soil; c = c * (1 - d[..., None] * np.array((.62, .68, .70)))
+        m_ = (c @ np.array((.4, .4, .2)))[..., None]; c = (m_ + (c - m_) * .84) * (.80 + .16 * np.clip(m_ / 140, 0, 1.3))                                                 # old, and the dark parts darker
+        P = q.P; big, fine = fractal(P, 5.4, 81), fractal(P, 1.5, 83); run = smooth(P * (1, .12, 1), .8, 85) * .65 + smooth(P * (1, .1, 1), 1.9, 87) * .35; c = overlay(c, .5 + (fine - .5) * 1.3 + (big - .5) * 1.0, .28); d = np.clip(o * 1.35 + (big - .5) * 1.4 + (run - .5) * .7 - .18, 0, 1) * soil; c = c * (1 - d[..., None] * np.array((.62, .68, .70)))
         s = np.clip((fractal(P, 2.6, 89) - .47) * 6 + 1.2 * (q.N[..., 1] - .55), 0, 1) * np.clip(q.N[..., 1] * 1.6 - .1, 0, 1); c = over(c, (120, 78, 50), s * .10 * soil); c = over(c, (74, 38, 24), np.clip((9 - P[..., 1]) / 9, 0, 1) * (.2 + .6 * fine) * .8)                         # the red sand of Mars, from below too
         w = np.clip(sum(np.maximum(0, 1 - np.linalg.norm((P - s_) * np.stack((np.ones(P.shape[:-1]), np.where(P[..., 1] < s_[1], .40, 1.4), np.ones(P.shape[:-1])), -1), axis=-1) / r) * a for s_, r, a in spots), 0, 1); k = w * .95 + (run - .5) * 2.0 + (fine - .5) - .50; a = np.clip(k * 6, 0, 1) * (.3 + .7 * soil); tar = shade(hexs("0a0406", "1a0a0a", "34140e", "5a2a16"), .3 + (fine - .5) * 1.6 + .2 * q.N[..., 1]); c = c * (1 - a[..., None] * .9) + tar * a[..., None] * .9; return over(c, (240, 176, 120), np.clip((q.N @ WET - .5) * 3, 0, 1) * a * (smooth(P, .6, 91) > .66) * .6)
     return f
@@ -56,6 +58,7 @@ class Skin(Body):
 class King:
     ARM = {-1: ((-14, 76, .5), (-24, 57, 6), (-24.5, 36, -4)), 1: ((14, 76, .5), (25.5, 58, 7), (25, 45, -11.5))}
     LEG = {-1: ((-5.8, 45.5, 3), (-10.5, 27, -5.5), (-9.0, 10.5, 6.5), (-10.0, 2.4, -.6)), 1: ((5.8, 45.5, 3), (9.6, 26.8, -3), (8.6, 10.5, 9.5), (9.4, 2.4, 2.4))}
+    KINDS = ("rot", "crawler", "cords", "deep", "gut")                                             # what hangs out of his back, from his right to his left
     SPINE = ((0, 45, 4.5), (0, 53, 7.6), (0, 62, 8.8), (0, 70.5, 6.4), (0, 77, 1.2), (0, 81.5, -4.6))
     def __init__(s, paint=True, phase=1):
         s.phase = phase
@@ -113,7 +116,7 @@ class King:
         # ---- spine: discs on a shaft, each with its fin; a pair of hoses runs up beside it
         for k in range(14):
             i = int(1 + k * 57 / 13); c = C[i]; u, f = fr(i); b = name(c[1]); w = 5.0 - 1.0 * abs(k - 6) / 8; go(b, [c - u * 1.5, c + u * .1, c + u * 1.4 + V(.3 * math.sin(k * 2.3), 0, 0)], [w * .9, w * .62, w * 1.06], gb, [w * .95, w * .64, w], 6, f)
-            L = (4.4 + 3.6 * math.sin(math.pi * k / 13)) * (1.05 + .45 * (k % 2)); tip = c - f * (2 + L) - u * (1.4 + .22 * L); go(b, [c - f * 1.6, c - f * (2 + L * .5) - u * .6, tip], [1.6 + .4 * math.sin(k * 1.9), 1.0, .12], bn, [2.8 + .6 * math.sin(k * 1.3), 1.5, .2], 4, u, solid=False)
+            L = (5.4 + 7.0 * math.sin(math.pi * k / 13)) * (1.0 + .55 * (k % 2)); tip = c - f * (2 + L) - u * (1.4 + .22 * L); go(b, [c - f * 1.6, c - f * (2 + L * .5) - u * .6, tip], [2.0 + .4 * math.sin(k * 1.9), 1.3, .12], whitebone(), [2.8 + .6 * math.sin(k * 1.3), 1.5, .2], 4, u, solid=False)
         for e in (-1, 1):
             I = [int(x) for x in np.linspace(2, 56, 9)]; Q = [C[i] - fr(i)[1] * 2.2 + V(e * (3.4 + .5 * (j % 2)), 0, 0) for j, i in enumerate(I)]; go(lambda i, n, Q=Q: name((Q[i][1] + Q[min(i + 1, n)][1]) / 2), Q, 1.7, hose, None, 5, (e, 0, 0), solid=False)
         # ---- the cage: blades that sweep round from the spine and end in two rails. It is a gate, and it does not open outwards by itself
@@ -131,10 +134,10 @@ class King:
         A = np.linspace(-.4, 4.35 * math.pi, 19); Q = [V((5.0 + 1.0 * math.sin(a * .7)) * math.cos(a), 45.5 + 28.5 * i / 18, 5.0 - 2.2 * (i / 18) + 5.0 * math.sin(a)) for i, a in enumerate(A)]; go(lambda i, n: name(max(50, min(74, (Q[i][1] + Q[min(i + 1, n)][1]) / 2))), Q, 1.4 + 3.4 * np.sin(np.pi * np.linspace(.08, .80, 19)), fleshpaint(.42, 1.7), None, 6, (0, 1, 0), (0, 0))
         M = s.maw
         if two:                                                                                  # the neck of the one that has the say now: it comes out where the ribs were and goes up into his skull from below
-            W_ = (7.4, 8.6, 9.0, 8.4, 7.6, 6.8, 6.0, 5.0) if s.phase == 2 else (15, 14, 13, 11.6, 10, 8.4, 7.2, 6.0); [go(b, [M[j] - (M[j + 1] - M[j]) * .10, (M[j] + M[j + 1]) / 2, M[j + 1] + (M[j + 1] - M[j]) * .06], [W_[j], (W_[j] + W_[j + 1]) / 2 + .3, W_[j + 1]], hosepaint(.40, 1.3, None, lambda P: np.maximum(heat(P), .46 * np.clip((P[..., 2] + 62) / 40, .35, 1))), None, 8, (0, .3, -1), (.5, 0), s0=j * 9.0, solid=False) for j, b in enumerate(s.maws)]; vb = biopaint(.50)
+            W_ = (7.4, 8.6, 9.0, 8.4, 7.6, 6.8, 6.0, 5.0) if s.phase == 2 else (15, 14, 13, 11.6, 10, 8.4, 7.2, 6.0); tentacle(go, s.maws, M, W_, "crawler", lambda j: unit(np.cross(np.cross(unit(M[j + 1] - M[j]), V(.25, 1, .35)), unit(M[j + 1] - M[j]))), 9 if s.phase == 2 else 10, .05, 4.6 if s.phase == 2 else 3.6); vb = whitebone()
             for j, b in enumerate(s.maws[1:], 1):                                                 # it has kept his neck: the bones of it ride along its back
                 u = unit(M[j + 1] - M[j]); f = unit(np.cross(np.cross(u, V(.25, 1, .35)), u))
-                for h in (.28, .78): c = M[j] + (M[j + 1] - M[j]) * h + f * (W_[j] * .40); w = 3.3 - .22 * j; go(b, [c - u * 1.2, c, c + u * 1.2], [w, w * .72, w], vb, None, 5, f, solid=False); go(b, [c + f * .8, c + f * (4.4 - .3 * j) - u * .9], [1.3, .15], vb, [1.9, .2], 4, u, solid=False)
+                for h in (.28, .78): c = M[j] + (M[j + 1] - M[j]) * h + f * (W_[j] * .40); w = 3.3 - .22 * j; go(b, [c - u * 1.2, c, c + u * 1.2], [w, w * .72, w], vb, None, 5, f, solid=False); go(b, [c + f * .8, c + f * (8.4 - .6 * j) * (1 if h < .5 else .7) - u * 2.2], [1.6, .15], vb, [2.3, .2], 4, u, solid=False)
             a_, b_ = s.skull(0, .6, 3.2), s.skull(0, 1.2, -5.4); s.face(go, a_, b_, "skull", .74)
         else:
             k_ = 1.0; [go(b, [M[j] - (M[j + 1] - M[j]) * .08, (M[j] + M[j + 1]) / 2 + V(.3, .3, 0), M[j + 1]], [(4.6 - .15 * j) * k_, (5.2 - .15 * j) * k_, 4.6 * k_], fleshpaint(.46, 1.3), None, 8, (0, .3, -1), (.7, .7), solid=False) for j, b in enumerate(s.maws[:-1])]; s.face(go, M[-2], M[-1], s.maws[-1], 1.0)
@@ -164,8 +167,7 @@ class King:
         """five arms of it hang out of his back, asleep, and he drags them. Where a king wears a mantle"""
         for c, (row, P) in s.cape.items():
             W = np.array((4.8, 4.7, 4.2, 3.5, 2.7, 1.7, .15)) * (1.0 if s.phase == 1 else 1.22) * (1.12 if c == 2 else 1.0 if c in (1, 3) else .86)
-            for j, b in enumerate(row):
-                d = P[j + 1] - P[j]; go(b, [P[j] - d * .10, P[j + 1] + d * (.08 if j < 5 else 0)], [W[j], W[j + 1]], fleshpaint(.40, 1.9), None, 8 if c in (1, 2, 3) and j < 3 else 6, (0, 0, 1), (.5 if j else 0, 0), s0=j * 13.0)
+            tentacle(go, row, P, W * (1.25 if c in (2, 4) else 1.1), s.KINDS[c], (0, 0, 1), 8 if c in (1, 2, 3) else 7)
     def limbs(s, go, bn, gb, hose):
         """bone, joint, tendon, each its own piece (rules: mob-bodies.md). A shaft is thin and its ends flare; a pale roller lies across every hinge, a little wider than the limb; the tendon crosses in front or behind and widens where it takes hold;
         the point of the elbow belongs to the forearm; the heel bone goes on past the hock and its tendon runs up the calf with air behind it (bones heelR, heelL)"""
@@ -208,17 +210,9 @@ class King:
         """a few short spurs along a limb. R: (foot, direction, length)"""
         for p, d, L in R: s.B.loft(b, [p, p + d * L * .5 + V(0, .3, 0), p + d * L], [1.5, .9, .1], bn, None, 4, (0, 0, -1), solid=False)
     def royal(s, go, bn, gb):
-        """the broken sun is all the gold that has not been taken from him"""
-        c, R = V(0, 89.5, 4.6), 14.0; at = lambda a, r: c + V(r * math.sin(a), r * math.cos(a) * .98, -r * math.cos(a) * .16); N = 18; gone = (3, 4)                                                                                   # the sun behind the empty place, with a piece out of it
-        for i in range(N):
-            if i in gone: continue
-            a0, a1 = (2 * math.pi * (i + k) / N for k in (-.02, 1.02)); rr = lambda a: R * (1 + .035 * math.sin(3 * a + 1) + .02 * math.sin(7 * a)); ww = lambda a: 3.0 + .9 * math.sin(5 * a + .6); go("sun", [at(a0, rr(a0)), at(a1, rr(a1))], [ww(a0), ww(a1)], leafpaint(), [2.0, 2.0], 5, (0, .16, 1), turn=.5, solid=True)
-        for i in range(24):
-            a = 2 * math.pi * i / 24 + .13; L = (8.0, 4.2)[i % 2] * (1 + .25 * math.sin(i * 7.7))
-            if .95 < a < 1.75 or 2.75 < a < 3.6: continue
-            if i in (9, 17): L *= .45
-            go("sun", [at(a, R + .4), at(a + .05, R + .8 + L * .55), at(a + .16 + .05 * math.sin(i * 3), R + .8 + L)], [2.3, 1.3, .15], leafpaint(), [1.6, 1.0, .15], 3, (0, .16, 1), solid=False)
-        for e in (-1, 1): go("sun", [V(e * 6.5, 74, 8.4), V(e * 7.4, 77.5, 7.6), at(math.pi - e * .52, R)], [2.2, 1.8, 2.2], leafpaint(), 1.4, 5, (0, 0, 1))
+        """no sun any more: his back is open, and its skin stands up behind him"""
+        one = s.phase == 1; A = np.linspace(-1.95, 1.95, 11); R = (37 if one else 31); r = lambda i: R * (1 + .15 * math.sin(i * 3.1 + 1)); fan(s.B, "sun", [(math.sin(a) * 9.5, 74 + 5 * math.cos(a), 8.5) for a in A], [(math.sin(a) * r(i), 80 + math.cos(a) * r(i), 15 + 5 * abs(math.sin(a)) + 2 * math.sin(i * 1.7)) for i, a in enumerate(A)], 3.0, .74, .45 if one else .70)
+        for e, n in ((-1, "R"), (1, "L")): a, b = V(*s.ARM[e][1]), V(*s.ARM[e][2]); empty(s.B, "fore" + n, a * .35 + b * .65 + V(0, -.4, 1.8), (e * 2.0, -19 + 2 * (e > 0), 5), (.35, 0, 1), 9.0) if one or e < 0 else rag(s.B, "fore" + n, a * .85 + b * .15 + V(0, -.6, 1.6), a * .25 + b * .75 + V(0, -.6, 1.4), (e * 1.5, -11, 4)); face_off(s.B, "hips", (7.6, 49, -5.2), (2.4, -14, -2.0), (1, .1, .45), 10) if e > 0 else None; rag(s.B, "hips", (e * 9.6, 49, -1.5), (e * 9.4, 50, 5.5), (e * 2.6, -14 - 4 * (e > 0), 1.5)) if one or e > 0 else None
     def sceptre(s, go, bn, gb):
         up, g = s.rod, s.grip; vb = biopaint(.54, 2.7, .3); red = tendrilpaint(.42)
         def vert(b, c, u, w, wings=True): f = unit(V(0, 0, -1) - u * u[2] * -1); go(b, [c - u * 1.15, c, c + u * 1.15], [w, w * .72, w], vb, None, 6, f); [go(b, [c, c + unit(np.cross(u, f)) * e * w * .95 - f * .5], [1.2, .5], vb, .8, 3, u, solid=False) for e in (-1, 1) if wings]; go(b, [c - f * w * .3, c - f * w * 1.15 - u * .9], [1.1, .3], vb, [1.6, .4], 4, u, solid=False)

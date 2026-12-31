@@ -45,7 +45,7 @@ let turds, dirty = false;       // [{ d: dimension, x, y, z, t: world time it wa
 function list() { if (!turds) { turds = []; try { const raw = world.getDynamicProperty(KEPT); if (typeof raw === "string") turds = JSON.parse(raw).map(([d, x, y, z, t]) => ({ d, x, y, z, t })); } catch (e) { warnOnce("bowels-read", e); } } return turds; }
 function keep() { if (!dirty) return; dirty = false; try { world.setDynamicProperty(KEPT, JSON.stringify(list().map((q) => [q.d, q.x, q.y, q.z, q.t]))); } catch (e) { warnOnce("bowels-keep", e); } }
 export const SCAN = 100, MEAN = 6000, NEAR = 32, MOST_NEAR = 12, MOST = 200;      // a look every 5 s; a mob goes about every 5 minutes; so many lie around one player, and in the whole world
-const HOLDS_IT = { excludeFamilies: ["inanimate", "qol_still", "qol_thrown", "qol_humbaba", "qol_hydra", "qol_poop_worm"], excludeTypes: ["minecraft:player", "minecraft:item", "minecraft:armor_stand", "minecraft:npc"] };
+const HOLDS_IT = { excludeFamilies: ["inanimate", "qol_still", "qol_thrown", "qol_humbaba", "qol_hydra", "qol_nyarlathotep", "qol_nyarlathotep_worm", "qol_poop_worm"], excludeTypes: ["minecraft:player", "minecraft:item", "minecraft:armor_stand", "minecraft:npc"] };
 export function mobsGo(player, rnd = Math.random) {
   const dim = player.dimension, l = player.location; if (dim.id === "qol:zoo") return 0;                                      // the museum stays clean
   let near = list().filter((q) => q.d === dim.id && Math.hypot(q.x - l.x, q.z - l.z) < NEAR + 8).length, n = 0;

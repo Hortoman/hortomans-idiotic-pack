@@ -22,14 +22,14 @@ Ordered by the owner (2026-12-30: "build it into a boss pipeline"; 19:51: gather
 |---|---|---|
 | 1 | **Ask him, once, all together** (the starter has the eight questions) | answers in `playgrounds/T<n>-<boss>/fight.md` |
 | 2 | **Bodies.** Steps 1 to 4 of the [mob recipe](mob-recipe.md), painted by the [order of paint](paint-order.md), heads [in clay](clay-heads.md); several to choose from, then one body to the end before the next | he likes it from the front, the side and below; up to 2500 faces, 135 bones |
-| 3 | **Moves.** One common stance. Each body: idle, walk, stagger, roar, **pant**, two quick ones, a string, a heavy one, a leap, **one for his back that reaches 2 blocks, one for his belly**, one signature; a late twin of one or two | weight over the feet (`balance.py`); every blow its own silhouette; contact sheets looked at |
+| 3 | **Moves.** One common stance. Each body: idle, walk, stagger, roar, **pant**, two quick ones, a string, a heavy one, a leap, **one for his back that reaches 2 blocks, one for his belly**, one signature; a late twin of one or two | weight over the feet (`balance.py`); every blow its own silhouette, **measured, not believed** (`tools/nyarlathotep/living/tells.py`: how long the outline really warns, and which two blows look alike; on a phone never under half a second); contact sheets looked at |
 | 4 | **Export and pack.** Cut a clip where luck decides (the hand closes, the blade **arrives**): the game cannot jump into the middle of one | read back from the game files and drawn again, same picture |
 | 5 | **Reach.** `REACH=1 sh tests/run_tests.sh boss_look.mjs` | every `at` comes from it, none guessed |
 | 6 | **The script**, from the template; into `main.js`, `radio.js`, `menu.js`, module map | runs in the lab to the end with every player |
 | 7 | **Fairness** (`L.fairness()`) | standing: hit. Running from 11 ticks before: at least 2 of 12 ways out |
 | 8 | **Report card.** `BOSS=<name> FIGHTS=12 sh tests/run_tests.sh boss_card.mjs` | nothing left under LOOK AT without a reason written down |
 | 9 | **Look at a fight, in the game.** For me only, still sheets: `SEED=3 OUT=/tmp/f.json sh tests/run_tests.sh boss_look.mjs`. **Never a film for him, ever** (his rule, 2026-12-30): what moves is made as a game animation and he sees it in the game | sliding, dead time, jumps, floating things mended on the sheets; then he tries it |
-| 10 | **Senses.** A voice for each kind of move, whoosh, steps, wounds, breath; a song for each body, silence before the first | names checked against the game's own list |
+| 10 | **Senses.** A voice for each kind of move, whoosh, steps, wounds, breath; a song for each body, silence before the first (no song of his: [soundscapes](soundscapes.md)) | names checked against the game's own list |
 | 11 | **Edges:** you die, you leave, the world closes in the middle, two players, a rebuilt place, creative | a line in the test for each |
 | 12 | **Changes and the end** (below) | nothing moves, vanishes or hangs without something that does it |
 | 13 | **Cheats, court, kit:** any body, the whole summoning, away again; `HUMBABA`-like row in `zoo_arena.js` | he can test the third body without playing two |
@@ -79,6 +79,16 @@ When a mob or a boss is finished: one line back into the table's note, or nothin
 - Let frame, stone and fire mean the same altar; take the gift only when it has left the hand.
 - Against beasts: `foes`, `tags`; they take `S.beasts` times the harm, for they never step aside.
 
+## Does skill pay? The station before he sees it (2026-12-31)
+
+After the script, before the release, three commands; the page and the rest are in [the arena](arena.md):
+
+1. `node tools/arena/practise.mjs`: a made-up player tries seven ways out of **every** blow and keeps the best. Its table says for each move which way is right, how often it hits him all the same, and which way is worst. A good blow: best way under 10 %, a wrong one over 70 %. `LOOK` (over 45 %): no way out, mend it. Found on its first run: the skull's spit hit the perfect player 65 % of the time.
+2. `node tools/arena/tune.mjs` (`CROWD=1`: groups): whole fights of a good, an average, a hit-and-run and a careless player, and a good one in diamond. It fails when the careless one does better than the good one. On the first day he did, with all three bosses.
+3. `node tools/arena/check.mjs`: every pairing ends, nothing breaks.
+
+**A fight is won by numbers only after it is won by eyes:** change the opening (`earn`, `counter`, `brace`) before health and damage.
+
 ## Changes and the end
 
 His corrections, each now a rule:
@@ -114,6 +124,8 @@ Turning stops 5 ticks before the blow. Health: 40 to 55 s of a diamond sword tha
 - State outlives a body: `ready()` forgets everything.
 
 **In the drawing**
+- **A blow can look right and pass over your head.** Of Nyarlathotep's first ten, six did: his hand is at three blocks, you end at 1.8. Print the height of the limb while it hits (`nyar_limb.mjs`) before the script, not after.
+- A small helper that both circles and aims never does either: let it make up its mind first.
 - A pose that is not there cannot be read (`pant`). Look for **sense**, not only beauty: a leap the wrong way passed all tests.
 - Legs that run while the body stands: `slide.py`; the lab fails after 12 ticks.
 - Drawings call right (-x) what the game calls left, everywhere alike; it bites only where a drawing must agree with a turn.

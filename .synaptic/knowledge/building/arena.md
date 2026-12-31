@@ -8,8 +8,6 @@ tags: [building, bosses, testing]
 
 # The boss test arena
 
-**The code is not on main.** The arena (`tools/arena/`), the armour rule in the scripts and Nyarlathotep's fight are saved on the branch `nyarlathotep-iterating` until he says main. These notes are here so that every chat finds them.
-
 His order (2026-12-31): "a boss testing artifact that can pit any against each other or a team of mobs and players". His page: <https://claude.ai/artifact/SRpki41xN9stGQeUBHLJ3U> (he made it public on 2026-12-31: update it only when he says so, with `shared_live` public; slug `cdebbf05-0a77-46b9-a659-47277815806b`). Update that one, never make a second.
 
 - **What it is:** red against blue, up to 14 a side: Humbaba, pale hydra, Nyarlathotep (from any body, or that body only), players (five ways to play, four sets of gear), six mobs of the game, nine of the pack. Watch it, scrub, or "Odds of 20 fights". A number (`seed`) makes each fight repeat exactly.
@@ -29,18 +27,20 @@ His order (2026-12-31): "a boss testing artifact that can pit any against each o
 
 **The bosses are late game (his word, 2026-12-31: "I can deal with the bosses being lategame").** Measure and tune them against the best netherite with Protection IV. That plain diamond or iron loses every time is right, not a fault: never soften a boss for it.
 
-## Odds after it (20 fights each; mock, not the game)
+## Odds, 24 whole fights each (2.103.0; mock, not the game)
 
-| Player, whole fight | Humbaba | hydra | Nyarlathotep |
+| Player | Humbaba | hydra | Nyarlathotep |
 |---|---|---|---|
-| good, best netherite | 8 of 20 | 14 | 5 (was 20) |
-| average, best netherite | 10 | 14 | 4 |
-| good, diamond without enchantments | 0 | 0 | 0 |
-| good, best netherite and 3 archers | 5 | 18 | 4 (was 20) |
+| good (has practised), best netherite | 18 | 15 | 15 |
+| average, best netherite | 12 | 11 | 7 |
+| careless (only hits), best netherite | 12 | 0 | 10 |
+| good, plain diamond | 0 | 1 | 0 |
+| two good, best netherite | 24 | 18 | 23 |
+| four good, plain diamond | 3 | 1 | 1 |
 
-Nyarlathotep's column is after his second round (endless towers, worms out of his blows: [fight](../../playgrounds/T36-nyarlathotep/fight.md)). Four good players in diamond: 3 of 20 against him (was 20). The careless player still does as well as the good one or better: open. Bosses among themselves: Humbaba 20 : 0 hydra, Humbaba 2 : 18 Nyarlathotep, hydra 0 : 18 Nyarlathotep with 2 undecided.
+Among themselves (12 each): Humbaba 12 : 0 hydra, Humbaba 0 : 12 Nyarlathotep, hydra 0 : 11 Nyarlathotep. Open: the hit-and-run player never beats Humbaba (0 of 24); archers alone never finish Nyarlathotep.
 
-## Found and repaired on the way (branch `nyarlathotep-iterating`)
+## Found and repaired on the way
 
 - Nyarlathotep walked off for good when his enemy was out of reach for five seconds (every change of body): `lost` now waits when `f.foes` is set.
 - Arrows did nothing to him, his health being counted by the script: `on.shot`.

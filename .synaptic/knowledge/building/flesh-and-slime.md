@@ -8,8 +8,6 @@ tags: [building, mobs, bosses, looks]
 
 # Flesh and slime
 
-**Its tool `gore.py` is on the branch `nyarlathotep-iterating` until he says main.**
-
 Researched on his order (2026-12-31: "investigate deep into color texturing of slimy, translucent, fleshy and dirty textures"), for Nyarlathotep, for any mob. Tool: [`gore.py`](../../../tools/ik/README.md). Drawings only so far, not seen in the game. **[S]** in a source below, **[M]** my own trial.
 
 ## What the eye goes by

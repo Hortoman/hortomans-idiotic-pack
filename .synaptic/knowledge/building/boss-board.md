@@ -36,12 +36,16 @@ For whoever needs one. A boss with its own way keeps it.
 | Need | There is |
 |---|---|
 | A live page of the game files, still pictures, weight | the hydra's own `tools/hydra/game/`; for any creature [`tools/ik/live.py`](../../../tools/ik/README.md#a-live-page-from-the-game-files) |
-| Any boss against any boss or a team, to watch or as odds of 20 | [the arena](arena.md), on the branch `nyarlathotep-iterating` |
+| Any boss against any boss or a team, to watch or as odds of 20 | [the arena](arena.md), `tools/arena/` |
 | A whole fight to watch, boss against warden or against a player with archers | `tests/boss_duel.mjs`, `tests/boss_party.mjs` (`OUT=`) write it down, `tools/humbaba/living/fight_page.py` makes a live page of it |
 | Impossible poses in moves (blade in the body, feet in the floor) | `tools/humbaba/living/sense.py` |
 | Faces nobody sees | `seen` in `tools/ik/mesh.py`; example `nyarlathotep/living/slim.py` |
 | Heavy sculpt onto few faces | `tools/ik/bake.py`, `clay.py`; hydra's `light.py` |
 | Paint with height | `tools/ik/brush.py` |
+| Skin, guts, worms, vessels, rot, dung | `tools/ik/gore.py` ([how](flesh-and-slime.md)) |
+| Does the player see a blow coming? | `tools/nyarlathotep/living/tells.py`: seconds of real warning by outline, and which blows look alike |
+| An economy between a boss and his brood | `QoL_BP/scripts/nyar_blood.js`, with a test that plays it |
+| Music that fits the ticks of a change | `tools/sound/` ([how](soundscapes.md)); your boss's clips and events: `node tools/sound/game.mjs <boss>` |
 | A sheet | `pack` in `tools/ik/bedrock.py`; `faces` in `hydra/story.py` fills it tighter |
 | Cloth or skin over a body | `field`, `drape` in `hydra/grin.py` |
 | Cracks and clipping | `hydra/poke.py`, `faults` in `hydra/light.py`, `nyarlathotep/living/clash.py` |

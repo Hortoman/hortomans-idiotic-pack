@@ -17,8 +17,9 @@ def cap(P, *k):
 def beam(P, *k, sharp=1.0):
     """the same with an edge: a bar whose cut is a lozenge. points (x, y, z, half breadth, half height); height lies along y as far as it can"""
     D = np.full(P.shape[:-1], 1e9)
-    for a, b in zip(k, k[1:]):
-        a, b = np.array(a, float), np.array(b, float); e = b[:3] - a[:3]; L = np.linalg.norm(e); u = e / (L + 1e-9); t0 = (P - a[:3]) @ u; t = np.clip(t0 / (L + 1e-9), 0, 1); v = np.array((0, 1., 0)) if abs(u[1]) < .9 else np.array((0, 0, 1.)); v = v - u * (u @ v); v = v / np.linalg.norm(v); w = np.cross(u, v); q = P - a[:3] - (t * L)[..., None] * u; x, y = np.abs(q @ w), np.abs(q @ v); B, H = a[3] + (b[3] - a[3]) * t, a[4] + (b[4] - a[4]) * t; m = np.maximum(np.minimum(B, H), .02); d = (x / B + y / H - 1) * m / np.sqrt(1 + (m / np.maximum(B, H)) ** 2); D = np.minimum(D, np.where((t0 < 0) | (t0 > L), np.sqrt(np.maximum(d, 0) ** 2 + np.maximum(np.maximum(-t0, t0 - L), 0) ** 2), d))
+    for i, (a, b) in enumerate(zip(k, k[1:])):
+        a, b = np.array(a, float), np.array(b, float); x0, x1 = (.8 * min(a[3:]) if i else 0), (.8 * min(b[3:]) if i < len(k) - 2 else 0)      # at a bend each bar runs on a little into the next, or a black wedge stays open
+        e = b[:3] - a[:3]; L = np.linalg.norm(e); u = e / (L + 1e-9); t0 = (P - a[:3]) @ u; t = np.clip(t0 / (L + 1e-9), 0, 1); v = np.array((0, 1., 0)) if abs(u[1]) < .9 else np.array((0, 0, 1.)); v = v - u * (u @ v); v = v / np.linalg.norm(v); w = np.cross(u, v); q = P - a[:3] - (t * L)[..., None] * u; x, y = np.abs(q @ w), np.abs(q @ v); B, H = a[3] + (b[3] - a[3]) * t, a[4] + (b[4] - a[4]) * t; m = np.maximum(np.minimum(B, H), .02); d = (x / B + y / H - 1) * m / np.sqrt(1 + (m / np.maximum(B, H)) ** 2); D = np.minimum(D, np.where((t0 < -x0) | (t0 > L + x1), np.sqrt(np.maximum(d, 0) ** 2 + np.maximum(np.maximum(-t0 - x0, t0 - L - x1), 0) ** 2), d))
     return D
 def onto(f, p, out=0.0):
     """the point of the clay nearest to p, and out from there"""
@@ -98,7 +99,7 @@ class Clay:
         F = pair(V, keep, flat)
         if twin: m = len(V); V = np.concatenate((V, V * (-1, 1, 1))); F = F + [[i + m for i in f][::-1] for f in F]
         return V, F
-    def dress(s, B, bone, V, F, place, turn, k, look, res=6., out=1.3, far=3.4, sss=1.0, hole=False, two=False, NV=None):
+    def dress(s, B, bone, V, F, place, turn, k, look, res=6., out=1.3, far=3.4, sss=1.0, hole=False, two=False, NV=None, even=.85):
         """place(p): from the clay's measure into the body's; turn: its rotation; k: its scale. hole: where the look inwards meets nothing the face is open"""
         NV = {i: s.N(V[i], .5) for t in F for i in t} if NV is None else NV
         for t in F:
@@ -114,6 +115,7 @@ class Clay:
                     if m.any(): c[m], h[m], wt[m] = look(nm, H[m], n[m], np.clip(edge[m] - .25, 0, 1), np.clip(oc[m] - .25, 0, 1)); raw |= m & (nm in ("fire", "void"))
                 q.N = nrm_(n @ turn.T); a = np.clip(oc * .80, 0, .93)[..., None] * (1 - raw[..., None]); keep_ = c.copy(); c = c * (1 - a * np.array((.90, .98, .96))); r = (c, h, wt * (1 - .7 * np.clip(oc, 0, 1)))
                 c = lit(c, h, r[2], q.N, *axes(q.P), res, sss); c = np.where(raw[..., None], keep_, c)
+                if even: g = lambda y: .66 + .40 * np.clip(.5 + .5 * y, 0, 1); c = c * (1 + even * (np.clip(g(q.N[..., 1]) / g(float((turn @ n0)[1])), .72, 1.38) - 1))[..., None]       # the game lights each flat plate by itself; what it will do wrong is painted in the other way, so the seams go
                 if hole: c = c.copy(); c[miss] = np.nan
                 return c
             p = mat(f, res, True); B.face(bone, W, mid - turn @ n0 * 2, p, args, res, grow=.09, two=two)
