@@ -58,6 +58,12 @@ From DOOM (2016) I take that going forward pays and nothing makes you stop; from
 
 **Sounds:** 13 of our own, made by a script. Rifle high and short, handgun in the middle, shotgun low and long. I cannot hear them: only measured.
 
+### Fourth round: simpler looks (his order, 2026-12-31, 12:32), he picks
+
+"Simplify designs and base on FAMAS, SPAS and Deagle without being too on the nose, iterate a couple of versions and I'll choose a direction. Keep moving parts simple, only a slider that moves on shot and such." Testing 2.95.0 comes later (his word).
+
+Three versions of each in `design/guns3.py`, drawn by `tools/guns_pick.py`: [pistol](pick-pistol.webp), [shotgun](pick-shotgun.webp), [rifle](pick-rifle.webp). 18 to 34 boxes in place of 38 to 63. One moving part, `slide`: the pistol's top, the shotgun's pump, a block in front of or under the rifle's handle. Rotor, flap and glowing barrel go; the heat is one strip. **A** is nearest to the real one, **B** short and fat, **C** lean with more light. Learned: a slider at the back cannot be seen in first person; it must stand forward. **Not in the pack** before he picks; then the bayonets, straps and the cat must be fitted to the new muzzles.
+
 ### Second round (his orders, 2026-12-31, 11:55)
 
 - **The colours and the look stay:** "I like these colors."
