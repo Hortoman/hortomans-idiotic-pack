@@ -1,7 +1,7 @@
 // The second trade of the floor (floor.js): a small wild animal that dies in the giant taiga leaves a body; it sinks in its first night, and two days later ferns stand in a ring of turned soil.
 // In the record: r.grave = [[step on the ground, hour it died, x, y, z, way it lies], ...]; y is the first free height. A step is worked out from the hour when somebody is near: no day() is needed.
 // The place for the burying beetle, once it has a body: a grave begins at the end of layAt(), gravesNear() says where one lies, and it ends in advance(), at RING.
-import { world, system } from "@minecraft/server";
+import { world, system, BlockVolume } from "@minecraft/server";
 import { timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
 import { SIGN, squareOf, recordOf, records, touch, changed, save, today, floorOn, around, isWood, wild, logsIn, carpentry, farFromMounds, watched, groundAt, sortOf, sign, put, sprout, later, soon, unloaded } from "./floor.js";
@@ -14,9 +14,9 @@ const DUE = [[59, FERNS], [11, RING], [8, LOW], [5, LEAVES], [4, HALF], [2, SUNK
 const DUSK = 13, REST = 10;                                    // it begins to sink at dusk; guess: days until a finished ring is forgotten and another may lie there
 const APART = 10, FROM_LOG = 12, PER_SQUARE = 2, MOST = 60;    // blocks between two, from the middle of a log; how many in a square and in the whole record
 const PAUSE = 400, ASKED = 8, FALLEN = 22;                     // ticks until the same place is asked again, places at once, and ticks until the animal that fell is gone (20 on the server)
-const FAR = 72, CLOSE = 10, HOUSE = 8, HOME = "qol_home", AIR = "minecraft:air", LITTER = "minecraft:leaf_litter", FERN = "minecraft:fern";
+const FAR = 72, CLOSE = 10, HOUSE = 8, STRAY = 20, HOME = "qol_home", AIR = "minecraft:air", LITTER = "minecraft:leaf_litter", FERN = "minecraft:fern";
 const TAKES = new Set([AIR, LITTER, "minecraft:short_grass"]), EARTH = /^minecraft:(grass_block|podzol|dirt|coarse_dirt|mycelium|moss_block)$/;
-const ROUND = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]], SPOTS = [...ROUND, [2, 0], [-2, 0], [0, 2], [0, -2]];
+const ROUND = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]], SPOTS = [...ROUND, [2, 0], [-2, 0], [0, 2], [0, -2], [2, 2], [2, -2], [-2, 2], [-2, -2], [3, 0], [-3, 0], [0, 3], [0, -3]];
 const NAMES = (s) => (s <= BODY ? "a small body" : s < HALF ? "sinking" : s < LOW ? "half sunk" : s < RING ? "nearly gone" : s < FERNS ? "a ring of soil" : "ferns in the ring");
 
 const hour = () => today() * 24 + Math.floor(world.getTimeOfDay() / 1000);
@@ -64,6 +64,12 @@ function advance(dim, g, to) {
   }
 }
 const loaded = (dim, x, y, z, d) => [[-d, -d], [d, -d], [-d, d], [d, d]].every(([a, b]) => dim.isChunkLoaded({ x: x + a, y, z: z + b }));
+/** A body near the player that no record knows, left from a floor that was switched off while its land was not loaded, or dropped from a full record: it would never sink, so it goes. */
+function strays(c) {
+  const { x, y, z } = c.player.location, [a, b, d] = [x, y, z].map(Math.floor); if (!loaded(c.dim, a, b, d, STRAY)) return;
+  const box = new BlockVolume({ x: a - STRAY, y: b - 8, z: d - STRAY }, { x: a + STRAY, y: b + 8, z: d + STRAY }), mine = { includeTypes: [CARCASS] }; if (!c.dim.containsBlock(box, mine)) return;
+  for (const p of [...c.dim.getBlocks(box, mine).getBlockLocationIterator()]) if (!gravesNear(p.x, p.z, 1).length && !watched(c.players, p.x, p.y, p.z, 4)) c.dim.getBlock(p).setType(AIR);
+}
 function look(c) {
   const now = hour(), a = c.player.location;
   for (const [r, g] of gravesNear(a.x, a.z, FAR)) {
@@ -74,7 +80,7 @@ function look(c) {
     if (still(c.dim, g)) advance(c.dim, g, to); else giveUp(c.dim, r, g);
     if (!c.force) return true;
   }
-  return false;
+  strays(c); return false;
 }
 
 // ---- a death
@@ -86,19 +92,20 @@ function room() {
 }
 const crowded = (x, z) => gravesNear(x, z, APART).length > 0 || (recordOf(squareOf(x), squareOf(z))?.grave?.length ?? 0) >= PER_SQUARE;
 const lone = (dim, x, y, z) => { const a = { x: x - HOUSE, y: y - 4, z: z - HOUSE }, b = { x: x + HOUSE, y: y + HOUSE, z: z + HOUSE }; return wild(dim, a, b, [SIGN, CARCASS]) && !carpentry(dim, a, b, y + 1); };
-/** Lays the body on this spot if it is good. */
-function layAt(dim, x, y, z) {
+/** Lays the body on this spot if it is good. level: only where the ring would lie flat, or nobody sees that it is one. */
+function layAt(dim, x, y, z, level) {
   const g = [BODY, hour(), x, y, z, Math.floor(Math.random() * 4)], here = place(dim, g, [0, 0]);
   if (!here || crowded(x, z) || logNear(x, z)) return false;
   const h = (g[3] = here.location.y);
   if (!EARTH.test(dim.getBlock({ x, y: h - 1, z }).typeId) || dim.getTopmostBlock({ x, z }).location.y > h) return false;      // under the open sky, or under leaves: no cave and no roof
-  if (trunks(dim, x, h, z) || ROUND.filter((q) => place(dim, g, q)).length < 5) return false;
+  if (trunks(dim, x, h, z)) return false;
+  const ring = ROUND.map((q) => place(dim, g, q)).filter(Boolean); if (level ? ring.filter((b) => b.location.y === h).length < 7 : ring.length < 5) return false;
   room(); (touch(squareOf(x), squareOf(z)).grave ??= []).push(g); put(here, body(g, BODY)); save(); return true;
 }
 /** Looks for a spot beside where it fell, one question for each tick. */
 export function settle(dim, x, y, z) {
-  const first = Math.floor(Math.random() * 8), spots = SPOTS.map((_, k) => SPOTS[k < 8 ? (k + first) % 8 : k]);
-  const next = () => { const c = spots.shift(); if (c && !layAt(dim, x + c[0], y, z + c[1])) soon(next); };
+  const first = Math.floor(Math.random() * 8), near = SPOTS.map((_, k) => SPOTS[k < 8 ? (k + first) % 8 : k]), spots = [...near.map((c) => [...c, true]), ...near];
+  const next = () => { const c = spots.shift(); if (c && !layAt(dim, x + c[0], y, z + c[1], c[2])) soon(next); };
   soon(() => { if (world.gameRules.mobGriefing !== false && loaded(dim, x, y, z, HOUSE) && isWood(dim, x, y, z) && lone(dim, x, y, z)) soon(() => { if (farFromMounds(x, z)) soon(next); }); });
 }
 /** The game tells of a death at once and keeps the animal for a second, but its lead is off by then and lies on the ground beside it (seen on the server). */
