@@ -51,7 +51,7 @@ SK = Skeleton()
 class St:
     """how one half stands"""
     def __init__(s, sd, rows, arm=None, leg=None, jaw=0, nod=0, splay=0, limp=0.):
-        s.sd = sd; s.p, s.q = frames(rows, sd); s.jaw, s.nod, s.splay, s.limp = jaw, nod, splay, limp; s.arm = foot(sd, "ar", arm); s.leg = foot(sd, "lg", leg); s.lash = 0.; s.t = 0.; s.wt = np.zeros(3); s.cord = 1.; s.lace = 1.
+        s.sd = sd; s.p, s.q = frames(rows, sd); s.jaw, s.nod, s.splay, s.limp = jaw, nod, splay, limp; s.arm = foot(sd, "ar", arm); s.leg = foot(sd, "lg", leg); s.lash = 0.; s.t = 0.; s.wt = np.zeros(3); s.cord = 1.; s.lace = 1.; s.drag = np.zeros(3)
     def copy(s): o = object.__new__(St); o.__dict__ = {k: (v.copy() if isinstance(v, np.ndarray) else list(np.copy(x) for x in v) if isinstance(v, list) else v) for k, v in s.__dict__.items()}; return o
     def world(s):
         R = [None] * len(NAMES); M = mat(s.q)
@@ -68,7 +68,7 @@ class St:
         for i, n in enumerate(NAMES): out[n + g] = (R[i], P[i] - R[i] @ PIV[i])
         Rj = R[h] @ F0 @ H.rot(0, -s.jaw) @ F0.T; pj = P[h] + R[h] @ (JAW - PIV[h]); out["jw" + g] = (Rj, pj - Rj @ JAW); tp = TP[s.sd]; pt = pj + Rj @ (tp[0] - JAW); Rt = Rj
         for i in range(3):          # a tongue that lives whips from side to side, a dead one hangs
-            d0 = unit(tp[i+1] - tp[i]); d = Rj @ d0; w = s.lash * (i + 1) * .30; side = Rj @ F0[:, 0]; up = Rj @ F0[:, 1]; d = unit(d * (1 - s.limp * (.45 + .2 * i)) + np.array((0, -1., 0)) * s.limp * (.55 + .25 * i) + side * w * sin(s.t * 7.3 - i * 1.1 + s.sd) + up * w * .8 * sin(s.t * 5.1 - i * 1.3)); l_ = np.linalg.norm(tp[i+1] - tp[i])
+            d0 = unit(tp[i+1] - tp[i]); d = Rj @ d0; w = s.lash * (i + 1) * .30; side = Rj @ F0[:, 0]; up = Rj @ F0[:, 1]; d = unit(d - s.drag * .045 * (i + 1) + 0 * d) if np.abs(s.drag).max() > .01 else d; d = unit(d * (1 - s.limp * (.45 + .2 * i)) + np.array((0, -1., 0)) * s.limp * (.55 + .25 * i) + side * w * sin(s.t * 7.3 - i * 1.1 + s.sd) + up * w * .8 * sin(s.t * 5.1 - i * 1.3)); l_ = np.linalg.norm(tp[i+1] - tp[i])
             if pt[1] + d[1] * l_ < 2.2: d[1] = np.clip((2.2 - pt[1]) / l_, -.98, .98); hz = math.hypot(d[0], d[2]); d[[0, 2]] = (d[[0, 2]] / hz if hz > .05 else unit(Rj @ F0[:, 2])[[0, 2]] * -1) * math.sqrt(1 - d[1] ** 2)
             f = Rt @ d0; c = np.cross(f, d); A = Rot.from_rotvec(unit(c) * math.atan2(np.linalg.norm(c), f @ d)).as_matrix() if np.linalg.norm(c) > 1e-6 else np.eye(3); Rt = A @ Rt; out[f"tg{i}{g}"] = (Rt, pt - Rt @ tp[i]); pt = pt + Rt @ (tp[i+1] - tp[i])
         for k, v in (("ar", s.arm), ("lg", s.leg)):
@@ -79,7 +79,7 @@ class St:
         else:
             i = IX["bd1"]; pt = P[i] + R[i] @ (CORD[0] - PIV[i]); e = CORD + [CEND]
             for j in range(3):      # the cord lies where the floor lets it
-                v = e[j+1] - e[j]; l = np.linalg.norm(v); d = unit(v + np.array((sin(s.t * 1.9 + j), 0, cos(s.t * 1.3 + j))) * l * .10); y = pt[1] + d[1] * l
+                v = e[j+1] - e[j]; l = np.linalg.norm(v); d = unit(v + np.array((sin(s.t * 1.9 + j), 0, cos(s.t * 1.3 + j))) * l * .10 - s.drag * l * .012 * (j + 1)); y = pt[1] + d[1] * l
                 if y < 2.4: d[1] = np.clip((2.4 - pt[1]) / l, -.99, .99); f = math.sqrt(max(1 - d[1] ** 2, 0)) / (math.hypot(d[0], d[2]) + 1e-9); d[0] *= f; d[2] *= f
                 v = unit(v); c = np.cross(v, d); A = Rot.from_rotvec(unit(c) * math.atan2(np.linalg.norm(c), v @ d)).as_matrix() if np.linalg.norm(c) > 1e-6 else np.eye(3); out[f"cd{j}"] = (A, pt - A @ e[j]); pt = pt + A @ (e[j+1] - e[j])
             out["lace"] = (R[i], P[i] - R[i] @ PIV[i])
@@ -87,7 +87,7 @@ class St:
 TIPS = [RP[0] + F0 @ np.array(p, float) for p in ((0, 6, -80), (0, -8, -40))]; CHIN = RP[0] + F0 @ np.array((0, -9, -76.))
 def above(s, low=5.5):
     """a head that would sink through the floor lifts its neck instead"""
-    for _ in range(5):
+    for _ in range(7):
         o = {}; s.bones(o); g = TAG[s.sd]; P = [o["hd" + g][0] @ p + o["hd" + g][1] for p in TIPS] + [o["jw" + g][0] @ CHIN + o["jw" + g][1]] + [o[f"nk{i}{g}"][0] @ PIV[IX[f"nk{i}"]] + o[f"nk{i}{g}"][1] - (0, 6, 0) for i in (0, 2, 4)]; q = min(P, key=lambda p: p[1])
         if q[1] >= low: break
         for b in ("nk9", "nk5"): c = o[b + g][0] @ PIV[IX[b]] + o[b + g][1]; d = q - c; h = np.array((d[0], 0, d[2])); L = np.linalg.norm(h) + 1e-6; s.turn(b, np.cross(h / L, (0, 1., 0)), min(12, math.degrees((low - q[1]) / max(L, 30)) * .6))

@@ -12,6 +12,7 @@
 //   on       cue(f, move, name), event(f, what, power), during(f, p, move), ended(f, p, move) -> true if handled, change(f), lost(f), hurt(f, part, at), broken(f, part, at), swing(f, strike, at, first), step(f, at, joint), tired(f), rage(f), slam(f, at, r), bit(f, p), stage(f, a) -> true if the tick is done
 // temper also: prowl: how often he circles with the "run" gait, strings: [[how many blows before the end, share], ...], heft: blocks a tick he can gain or lose in a tick (weight), run: pace of the clip "run", for when you are far
 // also: feet: body -> joints that make steps; fury: how much less he thinks when nearly spent; rage: the share of health at which he roars once
+// S.own: he counts his health himself (the entity takes no damage: on.hurt gets how much and from whom). S.lap, S.hind, S.gap: how near is "against his belly", "at his back", "far away", for bodies of another size
 // A fight f: stage "fight" is the only one in which he thinks; everything else belongs to the boss's own file. mode: think, act, glide. NOT TESTED IN GAME.
 import { world, system, ItemStack } from "@minecraft/server";
 import { warnOnce } from "./util.js";
@@ -332,7 +333,7 @@ export function bossKit(S) {
 
   // ---- being struck. The game knows one upright box; the script knows every limb
   function limbUnder(f, from, dir, reach) {
-    const J = pose(f), end = [from[0] + dir[0] * reach, from[1] + dir[1] * reach, from[2] + dir[2] * reach]; let best; if (!J) return undefined;
+    if (S.own && f.stage !== "fight") return undefined; const J = pose(f), end = [from[0] + dir[0] * reach, from[1] + dir[1] * reach, from[2] + dir[2] * reach]; let best; if (!J) return undefined;
     for (const [a, b, r, part] of FLESH) { if (S.gone?.[f.ph]?.has(part)) continue; const q = nearest(from, end, J[a], J[b]); if (q.d < r && (!best || q.s < best.s)) best = { part, s: q.s, p: mix(from, end, q.s) }; }
     return best;
   }
@@ -346,7 +347,7 @@ export function bossKit(S) {
   function onStruck(e) {
     const f = [...fights.values()].find((q) => alive(q.e) && q.e.id === e.hitEntity?.id), p = e.damagingEntity; if (!f || p?.typeId !== "minecraft:player") return;
     (f.struck ??= new Map()).set(p.id, system.currentTick); const q = limbUnder(f, eye(p), look(p), 6), n = sharp(held(p)); blame(f, p, n);
-    if (q) { on.hurt?.(f, q.part, xyz(q.p), true); wound(f, q.part, n, xyz(q.p)); }
+    if (q) { on.hurt?.(f, q.part, xyz(q.p), true, n, p); wound(f, q.part, n, xyz(q.p)); }
   }
   /** A swing the game thinks went through the air: did it meet an arm, a leg, the head? */
   function onSwing(e) {
@@ -355,14 +356,14 @@ export function bossKit(S) {
       if (f.stage !== "fight" || !alive(f.e) || p.dimension.id !== f.dim.id) continue; const q = limbUnder(f, eye(p), look(p), HAND); if (!q) continue;
       system.runTimeout(() => { try {
         if (!alive(f.e) || Math.abs((f.struck?.get(p.id) ?? -99) - t) <= 2 || t - ((f.swung ??= new Map()).get(p.id) ?? -99) < 9) return; f.swung.set(p.id, t);
-        const n = sharp(held(p)); if (f.e.applyDamage(n, { cause: "entityAttack", damagingEntity: p }) === false) return; blame(f, p, n); on.hurt?.(f, q.part, xyz(q.p), false); wound(f, q.part, n, xyz(q.p));
+        const n = sharp(held(p)); if (!S.own && f.e.applyDamage(n, { cause: "entityAttack", damagingEntity: p }) === false) return; blame(f, p, n); on.hurt?.(f, q.part, xyz(q.p), false, n, p); wound(f, q.part, n, xyz(q.p));
       } catch (x) { warnOnce("boss-swing", x); } }, 1);
     }
   }
   /** Who shoots him from far is remembered; after some of that he comes. */
   function onShot(e) {
     const t = e.getEntityHit()?.entity, f = [...fights.values()].find((q) => alive(q.e) && q.e.id === t?.id); if (!f || !e.source) return; const l = e.source.location;
-    if (Math.hypot(l.x - f.loc.x, l.z - f.loc.z) > 9) f.shots = Math.min(6, f.shots + 1); blame(f, e.source, 6);
+    if (Math.hypot(l.x - f.loc.x, l.z - f.loc.z) > 9) f.shots = Math.min(6, f.shots + 1); blame(f, e.source, 6); on.shot?.(f, e);
   }
   /** A thrown thing sticks in the limb it meets, and stays in that limb (chainsword.js: bigTargets). */
   function limbAt(dim, l) {
@@ -370,7 +371,7 @@ export function bossKit(S) {
       if (f.stage !== "fight" || f.dim.id !== dim.id || !alive(f.e) || Math.hypot(l.x - f.loc.x, l.z - f.loc.z) > 11) continue; const J = pose(f), q = [l.x, l.y, l.z];
       for (const [a, b, r, part] of FLESH) {
         if (S.gone?.[f.ph]?.has(part)) continue; const n = nearest(q, q, J[a], J[b]); if (n.d >= r + 0.3) continue;
-        return { e: f.e, where: () => { const M = pose(f); return M ? xyz(mix(M[a], M[b], n.t)) : undefined; }, struck: (h, p, at) => { blame(f, p, h); on.hurt?.(f, part, at, true); wound(f, part, h, at); } };
+        return { e: f.e, where: () => { const M = pose(f); return M ? xyz(mix(M[a], M[b], n.t)) : undefined; }, struck: (h, p, at) => { blame(f, p, h); on.hurt?.(f, part, at, true, h, p); wound(f, part, h, at); } };
       }
     }
   }
@@ -394,7 +395,7 @@ export function bossKit(S) {
     if (!p) { if (++f.alone > 100) on.lost?.(f); } else f.alone = 0;
     let spent = false; try { spent = f.e.getProperty("qol:beaten") === true; } catch {}
     if (spent) return on.change?.(f);
-    if (p) { watch(f, p); const s = see(f, p); f.back = Math.abs(s.a) > 115 && s.d < 6 ? f.back + 1 : Math.max(0, f.back - 2); f.away = s.d > 12.5 ? f.away + 1 : 0; f.under = s.d < 2.6 && Math.abs(s.a) < 115 ? Math.min(90, f.under + 1) : Math.max(0, f.under - 2); if (f.clock % 60 === 0) f.shots = Math.max(0, f.shots - 1); }
+    if (p) { watch(f, p); const s = see(f, p); f.back = Math.abs(s.a) > 115 && s.d < (S.hind ?? 6) ? f.back + 1 : Math.max(0, f.back - 2); f.away = s.d > (S.gap ?? 12.5) ? f.away + 1 : 0; f.under = s.d < (S.lap ?? 2.6) && Math.abs(s.a) < 115 ? Math.min(90, f.under + 1) : Math.max(0, f.under - 2); if (f.clock % 60 === 0) f.shots = Math.max(0, f.shots - 1); }
     on.tick?.(f, p); steps(f); flying(f);
     if (f.mode === "glide" && p) glide(f, p); else if (f.mode === "act") playMove(f, p); else if (p) { think(f, p); if (f.mode === "think") f.t += f.act === "idle" ? 1 : f.rate ?? 1; } else { drive(f, 0, 0); if (f.act !== "idle") setAct(f, "idle"); f.t++; }
     if (f.act === "stagger" && f.mode === "act" && f.t >= act(f).n) rest(f, 26);
