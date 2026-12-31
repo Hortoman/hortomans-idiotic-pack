@@ -102,10 +102,10 @@ function layAt(dim, x, y, z, level) {
   const ring = ROUND.map((q) => place(dim, g, q)).filter(Boolean); if (level ? ring.filter((b) => b.location.y === h).length < 7 : ring.length < 5) return false;
   room(); (touch(squareOf(x), squareOf(z)).grave ??= []).push(g); put(here, body(g, BODY)); save(); return true;
 }
-/** Looks for a spot beside where it fell, one question for each tick. */
+/** Looks for a spot beside where it fell, a few for each tick: half a second at most. */
 export function settle(dim, x, y, z) {
   const first = Math.floor(Math.random() * 8), near = SPOTS.map((_, k) => SPOTS[k < 8 ? (k + first) % 8 : k]), spots = [...near.map((c) => [...c, true]), ...near];
-  const next = () => { const c = spots.shift(); if (c && !layAt(dim, x + c[0], y, z + c[1], c[2])) soon(next); };
+  const next = () => { for (const c of spots.splice(0, 4)) if (layAt(dim, x + c[0], y, z + c[1], c[2])) return; if (spots.length) soon(next); };
   soon(() => { if (world.gameRules.mobGriefing !== false && loaded(dim, x, y, z, HOUSE) && isWood(dim, x, y, z) && lone(dim, x, y, z)) soon(() => { if (farFromMounds(x, z)) soon(next); }); });
 }
 /** The game tells of a death at once and keeps the animal for a second, but its lead is off by then and lies on the ground beside it (seen on the server). */
