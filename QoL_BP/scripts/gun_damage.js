@@ -21,7 +21,9 @@ function ask(e, m, amount, shooter) {
 }
 /** What did the second blow within the half second really do? Two mobs must agree before we believe that the game is different. */
 function learn(m, wanted, sum, lost) {
-  if (lost === undefined || m.rate <= 0.05) return true;
+  if (lost === undefined) return true;
+  if (m.rate === undefined) return lost > 0.05;                 // began with a blow of the game's own: we do not know what its armour lets through
+  if (m.rate <= 0.05) return true;
   const got = lost / m.rate, ok = Math.abs(got - wanted) <= Math.max(0.75, wanted * 0.35);
   if (ok) { doubt = 0; return true; }
   if (got < wanted * 0.2) { if (++doubt >= 2) { way = "none"; } return false; }
@@ -50,6 +52,12 @@ function open(e, m, shooter) {
 function later(e, m, shooter, ticks) { m.due = true; system.runTimeout(() => { m.due = false; if (gone(e)) { marks.delete(e.id); return; } if (system.currentTick < m.foreign) { later(e, m, shooter, m.foreign - system.currentTick); return; } open(e, m, shooter); }, Math.max(1, ticks)); }
 /** Somebody else hurt it: its half second is not ours. */
 export function hurtByOther(id) { const m = marks.get(id), now = system.currentTick; if (!m) { marks.set(id, { from: -99, asked: 0, rate: 1, owed: 0, due: false, foreign: now + WINDOW + 1, ours: -99 }); return; } if (now - m.ours > 1 && now - m.from > WINDOW) m.foreign = now + WINDOW + 1; }
+/** The player's own blow (`base`) has just landed, and it should be worth `total`: the rest is asked for as if it were the next round of a burst. */
+export function atop(e, total, base, shooter) {
+  const m = at(e.id), now = system.currentTick; if (now - m.from < WINDOW && m.asked > 0) return wound(e, total, shooter);
+  if (m.due) { m.owed += total - base; return false; }
+  Object.assign(m, { from: now, ours: now, asked: base, rate: undefined, foreign: -1 }); return wound(e, total - base, shooter);
+}
 let watching = 0;               // until when blows are written down: only while somebody shoots
 export function gunsSpeak() { watching = system.currentTick + 100; }
 export function initGunDamage() {

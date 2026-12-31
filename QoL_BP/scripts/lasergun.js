@@ -1,14 +1,18 @@
 // THE PLAYER'S GUNS. Decisions: .synaptic/knowledge/game/guns.md; the overhaul: .synaptic/playgrounds/T52-guns/design.md. Numbers: design/gun_specs.json -> gun_data.js, never here.
 // T52 (2026-12-31): a mix of the two shooters he likes. From the boomer shooter: no reload, no aiming down sights, every gun loud and simple, changing guns is faster than waiting (each KIND has its own pause), and who goes close is paid.
-// From the hero shooter: one ability for each gun (crouch while you shoot; on a keyboard or a pad the attack button does it too), a light on the gun that says it is ready, a sign for hit, head and kill that cannot be mistaken.
+// From the hero shooter: one ability for each gun (the button on the screen, or crouch while you shoot), one trait for each metal, a light on the gun that says it is ready, a sign for hit, head and kill that cannot be mistaken.
 // Kept from him: bursts of two, a nugget lasts, one pellet for all shotguns, two blasts up close worth what a rifle deals meanwhile, copper strongest, no jam, hitscan with one straight beam, cats.
+// 2026-12-31, second round, his orders: the attack button is a blow with the off hand's weapon as a bayonet (gun_melee.js); the cats' abilities come on top of the ones of their gun; hanging from the chain, the strongest gun comes into the hand.
 // The rays: lasers.js. The damage: gun_damage.js. Looks and sounds: gun_feel.js. NOT TESTED IN GAME.
 import { world, system, ItemStack } from "@minecraft/server";
 import { warnOnce } from "./util.js";
-import { shoot, blast, beamAngles, bloom, look, normal } from "./lasers.js";
+import { shoot, blast, beamAngles, bloom, look, normal, drawBeam } from "./lasers.js";
 import { gunsSpeak, wound, isDown, initGunDamage, gunDamageTick } from "./gun_damage.js";
 import { wire, KICK, SLAM, mark, scorch, splash, burst, sound, ping, shake, feelForget } from "./gun_feel.js";
 import { SPECS } from "./gun_data.js";
+import { blow, after } from "./gun_melee.js";
+import { atop } from "./gun_damage.js";
+import { onGrab, crouchSpent } from "./chainsword.js";
 
 export const AMMO = "qol:tantalum_nugget";
 export const OLD_BLASTER = "qol:laser_blaster";
@@ -19,8 +23,9 @@ export const PELLET = SPECS.pellet;
 export const COOLS = 0.6;          // rounds of heat a barrel loses each tick it rests
 export const GUNS = {};
 for (const [m, v] of Object.entries(SPECS.metals)) for (const [kind, own] of Object.entries(SPECS.kinds)) {
-  const base = own.like ?? kind, k = { ...SPECS.kinds[own.like], ...own }, id = `qol:${kind.startsWith("postal") ? "postal" : "laser"}_${base}_${m}`;
-  GUNS[id] = { ...k, kind, base, metal: m, colour: v.colour, damage: base === "shotgun" ? SPECS.pellet : v[base], ...(base === "shotgun" ? { pellets: v.pellets } : {}), ...(own.like || kind === "gun" ? {} : { withCat: `qol:postal_${kind}_${m}` }) };
+  const base = own.like ?? kind, k = { ...SPECS.kinds[own.like], ...own }, trait = SPECS.traits[m], id = `qol:${kind.startsWith("postal") ? "postal" : "laser"}_${base}_${m}`;
+  GUNS[id] = { ...k, kind, base, metal: m, colour: v.colour, damage: base === "shotgun" ? SPECS.pellet : v[base], ...(base === "shotgun" ? { pellets: v.pellets } : {}), ...(own.like || kind === "gun" ? {} : { withCat: `qol:postal_${kind}_${m}` }), trait, cools: COOLS * (trait.cools ?? 1) };
+  if (trait.wait) Object.assign(GUNS[id], { wait: Math.round(k.wait * trait.wait), ...(k.cool ? { cool: Math.round(k.cool / trait.cools) } : {}), alt: { ...k.alt, cool: Math.round(k.alt.cool * trait.able) } });
 }
 export const GUN_WAIT = SPECS.kinds.gun.wait, SHOTGUN_WAIT = SPECS.kinds.shotgun.wait;
 const CATS = new Set(["minecraft:cat", "minecraft:ocelot"]);
@@ -32,6 +37,8 @@ const able = new Map();         // player + kind -> the tick from which its abil
 const heat = new Map();         // player -> { v: rounds of heat, at, hot: too hot until this tick, n }
 const open = new Map();         // player -> what is left of the nugget he opened last
 const wild = new Map();         // player -> until when his rifle does not heat (Zoomies)
+const nap = new Map();          // player -> from when the cat is ready for its Zoomies again
+const cracked = new Map();      // target -> { n: blows of iron in a row, until }
 const queued = new Map();       // player -> { player, id, until }: he pressed a moment too early: it still counts
 const inventory = (p) => p.getComponent("minecraft:inventory").container;
 const creative = (p) => { try { return String(p.getGameMode()).toLowerCase() === "creative"; } catch { return false; } };
@@ -106,7 +113,7 @@ export function helped(player, dim, h, v, skip) {
 function warm(player, gun, now) {
   const w = heat.get(player.id) ?? { v: 0, at: now, hot: 0, n: 0 }; heat.set(player.id, w);
   if (w.hot && now >= w.hot) { w.hot = 0; w.v = 0; w.at = now; }
-  if (!w.hot) { const rest = Math.max(0, now - w.at - gun.wait - 1); if (rest) { w.v = Math.max(0, w.v - rest * COOLS); w.at = now - gun.wait - 1; } }
+  if (!w.hot) { const rest = Math.max(0, now - w.at - gun.wait - 1); if (rest) { w.v = Math.max(0, w.v - rest * gun.cools); w.at = now - gun.wait - 1; } }
   return w;
 }
 /** A burst costs so much of a nugget. What is left of an opened one is kept for the next. */
@@ -123,9 +130,26 @@ const barrel = (player, gun) => {
   let vel = { x: 0, y: 0, z: 0 }; try { vel = player.getVelocity(); } catch {}      // while moving, the server's idea of you is a couple of ticks behind your screen
   return { h, v, start: { x: h.x + v.x * fwd - (v.z / side) * right + vel.x * 2, y: h.y + v.y * fwd - down + vel.y * 2, z: h.z + v.z * fwd + (v.x / side) * right + vel.z * 2 } };
 };
+// ---- what each metal is good at. Gold (his idea): shoots, cools and is ready again sooner; that is in the numbers above
+/** Iron hammers: each blow on the same body makes the next one worth a tenth more, up to half, until it is left alone for three seconds. For what is big and does not die */
+const boostOf = (gun) => (gun.trait.step ? (e) => { const c = cracked.get(e.id); return c && system.currentTick < c.until ? 1 + Math.min(gun.trait.most, gun.trait.step * c.n) : 1; } : undefined);
+function hammer(gun, hits) { if (gun.trait.step) for (const x of hits) { const now = system.currentTick, c = cracked.get(x.e.id); cracked.set(x.e.id, { n: c && now < c.until ? c.n + 1 : 1, until: now + gun.trait.keep }); } }
+const wet = (dim, e) => { try { if (e.isInWater) return true; } catch {} try { return dim.id === "minecraft:overworld" && dim.getWeather() !== "Clear" && (dim.getTopmostBlock({ x: e.location.x, z: e.location.z })?.location.y ?? 999) < e.location.y + 0.5; } catch { return false; } };
+/** Copper conducts: part of what hits one monster jumps to the nearest other one. Twice as far where it is wet. Only to monsters, never to what is tame or peaceful */
+function conduct(player, gun, dim, hits) {
+  const t = gun.trait; if (!t.share) return;
+  for (const x of hits.slice(0, 2)) {
+    const reach = t.reach * (!x.e.struck && wet(dim, x.e) ? t.wet : 1); let best, near = reach;
+    try { for (const e of dim.getEntities({ families: ["monster"], location: x.at, maxDistance: reach + 1 })) { if (hits.some((h) => h.e.id === e.id) || PEACE.includes(e.typeId) || isFriend(player, e) || isDown(e)) continue; const l = e.location, d = Math.hypot(l.x - x.at.x, l.y + 0.9 - x.at.y, l.z - x.at.z); if (d < near) { near = d; best = e; } } } catch (e) { warnOnce("gun-arc", e); }
+    if (!best) continue;
+    const l = best.location, to = { x: l.x, y: l.y + 0.9, z: l.z }; wound(best, x.damage * t.share, player); drawBeam(dim, x.at, to, gun.colour, 0.025); splash(dim, to, gun.colour);
+    if (isDown(best)) { burst(dim, to, gun.colour); ping(player, "qol.gun.kill", 1.15, 0.7); }
+  }
+}
 /** One sign for him, whatever he hit: a kill beats a head, a head beats a hit. And who kills close by is paid: part of a nugget, and his ability sooner */
 function confirm(player, gun, h, v, hits, dim) {
   if (!hits.length) return;
+  hammer(gun, hits); conduct(player, gun, dim, hits);
   const kills = hits.filter((x) => x.kill), kind = kills.length ? 2 : hits.some((x) => x.crit) ? 1 : 0, d = Math.min(...hits.map((x) => x.dist ?? x.distance));
   mark(player, h, v, d, kind); ping(player, ["qol.gun.hit", "qol.gun.head", "qol.gun.kill"][kind], 1, kind ? 0.9 : 0.6, kind === 2 ? 0 : 1);
   for (const x of hits) splash(dim, x.at, gun.colour, x.crit);
@@ -152,7 +176,7 @@ export function fire(player, id, wantAlt = false) {
   const gun = GUNS[id], now = system.currentTick, key = player.id + gun?.kind;
   if (!gun || now < (hush.get(player.id) ?? 0)) return "no";
   const was = last.get(player.id); if (was && was.id !== id && now < was.at + SPECS.swap) return "no";
-  if ((wantAlt || player.isSneaking) && !riding(player) && altReady(player, id) && (now >= (ready.get(key) ?? 0) || gun.alt.need)) return ability(player, gun, id, key, now);
+  if ((wantAlt || player.isSneaking && !crouchSpent(player)) && !riding(player) && altReady(player, id) && (now >= (ready.get(key) ?? 0) || gun.alt.need)) return ability(player, gun, id, key, now);
   if (wantAlt || now < (ready.get(key) ?? 0)) return "no";
   if (gun.withCat) { const cat = catAhead(player); if (cat) return grabCat(player, cat) ? "cat" : "no"; }
   const hot = gun.shots ? warm(player, gun, now) : undefined;
@@ -164,7 +188,7 @@ export function fire(player, id, wantAlt = false) {
   return "shot";
 }
 function round(player, gun, began, hot, second) {
-  const { h, v, start } = barrel(player, gun), dim = player.dimension, now = system.currentTick, skip = (e) => isFriend(player, e), aim = helped(player, dim, h, v, skip), base = { shooter: player, damage: gun.damage, colour: gun.colour, start, skip };
+  const { h, v, start } = barrel(player, gun), dim = player.dimension, now = system.currentTick, skip = (e) => isFriend(player, e), aim = helped(player, dim, h, v, skip), base = { shooter: player, damage: gun.damage, colour: gun.colour, start, skip, boost: boostOf(gun) };
   let hits;
   wire(player, "kick", KICK);
   if (gun.base === "shotgun") {
@@ -191,9 +215,9 @@ function heatUp(player, gun, hot, began, h, dim) {
   hot.n++; if (system.currentTick < (wild.get(player.id) ?? 0)) return;
   hot.v += 1; hot.at = began;
   const n = Math.floor(hot.v / gun.shots * 6); if (BACKUP && n && hot.v < gun.shots && n !== Math.floor((hot.v - 1) / gun.shots * 6)) bar(player, `${n > 4 ? "§c" : n > 2 ? "§6" : "§e"}${"▮".repeat(n)}§8${"▮".repeat(6 - n)}`);
-  if (hot.v < gun.shots) { wire(player, "heat", hot.v / COOLS); return; }
-  hot.hot = system.currentTick + gun.cool; wire(player, "heat", hot.v / COOLS); wire(player, "rest", gun.cool);
-  sound(dim, "qol.gun.hot", h); if (gun.kind === "postal_rifle") sound(dim, "mob.cat.hiss", h); bar(player, "§cToo hot§7, crouch and shoot to vent");
+  if (hot.v < gun.shots) { wire(player, "heat", hot.v / gun.cools); return; }
+  hot.hot = system.currentTick + gun.cool; wire(player, "heat", hot.v / gun.cools); wire(player, "rest", gun.cool);
+  sound(dim, "qol.gun.hot", h); if (gun.kind === "postal_rifle") sound(dim, "mob.cat.hiss", h); bar(player, "§cToo hot§7, use its ability to vent");
 }
 function shove(e, v, k, up, yes = true) { if (!yes || k <= 0) return; try { const n = Math.hypot(v.x, v.z) || 1; e.applyKnockback({ x: (v.x / n) * k, z: (v.z / n) * k }, up); } catch { /* it does not move */ } }
 
@@ -201,19 +225,19 @@ function shove(e, v, k, up, yes = true) { if (!yes || k <= 0) return; try { cons
 function ability(player, gun, id, key, now) {
   const a = gun.alt; if (a.cost && !feed(player, a.cost)) return starving(player, a.cost);
   ready.set(key, now + gun.wait); last.set(player.id, { id, at: now }); gunsSpeak(); wire(player, "slam", SLAM);
-  const how = ABILITY[gun.kind](player, gun, a, barrel(player, gun), now); recharge(player, gun, how === "short" ? 20 : a.cool); shake(player, [0.5, 0.25]);
+  ABILITY[gun.kind](player, gun, a, barrel(player, gun), now); recharge(player, gun, a.cool); shake(player, [0.5, 0.25]);
   return "alt";
 }
 const ABILITY = {
   /** handgun: one thick ray through everything in its way, with the force of three rounds */
   gun(player, gun, a, { h, v, start }) {
-    const dim = player.dimension, skip = (e) => isFriend(player, e), aim = helped(player, dim, h, v, skip), r = shoot(dim, h, aim, { shooter: player, damage: gun.damage * a.times, colour: gun.colour, start, skip, head: HEAD, pierce: a.pierce, wide: 0.05 * a.width });
+    const dim = player.dimension, skip = (e) => isFriend(player, e), aim = helped(player, dim, h, v, skip), r = shoot(dim, h, aim, { shooter: player, damage: gun.damage * a.times, colour: gun.colour, start, skip, boost: boostOf(gun), head: HEAD, pierce: a.pierce, wide: 0.05 * a.width });
     if (r.face) scorch(dim, r.end, normal(r.face), gun.colour, 3); sound(dim, "qol.gun.lance", h); confirm(player, gun, h, aim, r.hits, dim);
   },
   /** shotgun: the two blasts at the same moment. No more damage than a burst: it throws, them and you. Down at your feet it is a jump */
   shotgun(player, gun, a, { h, v, start }) {
     const dim = player.dimension, skip = (e) => isFriend(player, e), sum = new Map();
-    for (const twist of [0, Math.PI / gun.pellets]) { const r = blast(dim, h, v, { shooter: player, damage: gun.damage, pellets: gun.pellets, spread: gun.spread, range: gun.range, falloff: gun.falloff, twist, colour: gun.colour, start, skip }); for (const x of r.hits) { const t = sum.get(x.e.id); sum.set(x.e.id, { ...x, kill: x.kill || !!t?.kill }); } r.marks.slice(0, 4).forEach((m) => scorch(dim, m.at, normal(m.face), gun.colour, 1)); }
+    for (const twist of [0, Math.PI / gun.pellets]) { const r = blast(dim, h, v, { shooter: player, damage: gun.damage, pellets: gun.pellets, spread: gun.spread, range: gun.range, falloff: gun.falloff, twist, colour: gun.colour, start, skip, boost: boostOf(gun) }); for (const x of r.hits) { const t = sum.get(x.e.id); sum.set(x.e.id, { ...x, damage: x.damage + (t?.damage ?? 0), kill: x.kill || !!t?.kill }); } r.marks.slice(0, 4).forEach((m) => scorch(dim, m.at, normal(m.face), gun.colour, 1)); }
     for (const x of sum.values()) shove(x.e, v, a.throw * (1 - x.distance / 14), 0.45);
     const [flat, up] = a.push, n = Math.hypot(v.x, v.z) || 1, level = Math.hypot(v.x, v.z); try { player.applyKnockback({ x: (-v.x / n) * flat * level, z: (-v.z / n) * flat * level }, v.y < -0.25 ? up * -v.y : 0.12); } catch (e) { warnOnce("gun-jump", e); }
     burst(dim, start, gun.colour, 1.6); sound(dim, "qol.gun.both", h); confirm(player, gun, h, v, [...sum.values()], dim);
@@ -225,28 +249,58 @@ const ABILITY = {
       if (e.id === player.id || !e.getComponent("minecraft:health") || isFriend(player, e)) continue;
       const o = e.location, d = { x: o.x - h.x, y: o.y + 0.8 - h.y, z: o.z - h.z }, n = Math.hypot(d.x, d.y, d.z) || 1, dir = { x: d.x / n, y: d.y / n, z: d.z / n };
       if (n > a.reach || (n > 1.5 && dir.x * v.x + dir.y * v.y + dir.z * v.z < least) || look(dim, h, dir, n, player, (q) => q.id === e.id || isFriend(player, q)).face) continue;
-      wound(e, a.damage * k, player); shove(e, v, a.throw * k, 0.35); hits.push({ e, at: { x: o.x, y: o.y + 1, z: o.z }, dist: n, kill: isDown(e) });
+      const n2 = a.damage * k * (boostOf(gun)?.(e) ?? 1); wound(e, n2, player); shove(e, v, a.throw * k, 0.35); hits.push({ e, damage: n2, at: { x: o.x, y: o.y + 1, z: o.z }, dist: n, kill: isDown(e) });
     }
     Object.assign(w, { v: 0, hot: 0, at: now }); wire(player, "heat", 0); wire(player, "rest", 0); burst(dim, start, gun.colour, 1 + k); sound(dim, "qol.gun.vent", h); confirm(player, gun, h, v, hits, dim);
   },
-  /** the shotgun with the cat: the cat is thrown, stays on whoever it lands on and does what cats do. It is back in the barrel at once; do not ask */
-  postal(player, gun, a, { h, v, start }) {
+  /** the shotgun with the cat: both barrels, and in the same moment the cat goes with them. It stays on whoever it lands on and does what cats do. It is back in the barrel at once; do not ask */
+  postal(player, gun, a, from, now) { const goal = fetch(player, gun, a, from); ABILITY.shotgun(player, gun, a, from, now); goal(); },
+  /** the rifle with the cat: the heat goes out of the front, and then it is three in the morning. For a while nothing heats, and you run. The vent is ready long before the cat is */
+  postal_rifle(player, gun, a, from, now) {
+    ABILITY.rifle(player, gun, a, from, now); if (now < (nap.get(player.id) ?? 0)) return;
+    nap.set(player.id, now + a.pause); wild.set(player.id, now + a.lasts);
+    try { player.addEffect("speed", a.lasts, { amplifier: 1, showParticles: false }); } catch (e) { warnOnce("gun-zoomies", e); }
+    sound(player.dimension, "mob.cat.meow", from.h, 1.5); bar(player, "§6Zoomies");
+  },
+};
+/** Where the cat will land is seen before the blast throws everybody about; the flight begins with it */
+function fetch(player, gun, a, { h, v, start }) {
     const dim = player.dimension, skip = (e) => isFriend(player, e), aim = helped(player, dim, h, v, skip), { dist, hit } = look(dim, h, aim, a.reach, player, skip), at = { x: h.x + aim.x * dist, y: h.y + aim.y * dist, z: h.z + aim.z * dist };
-    sound(dim, "mob.cat.hiss", h); if (!hit) { flyCat(dim, start, at); return "short"; }
-    flyCat(dim, start, at, () => {
+    sound(dim, "mob.cat.hiss", h); if (!hit) return () => flyCat(dim, start, at);
+    return () => flyCat(dim, start, at, () => {
+      if (!hit.struck && isDown(hit)) return;
       try { hit.addEffect?.("slowness", a.slow, { amplifier: 2, showParticles: false }); } catch { /* it cannot be slowed */ }
       const claw = (i) => { if (isDead(player) || (!hit.struck && isDown(hit))) return; gunsSpeak(); let spot = at; try { spot = hit.location ? { x: hit.location.x, y: hit.location.y + 1, z: hit.location.z } : at; } catch { return; } if (hit.struck) hit.struck(a.claw, player, spot); else wound(hit, a.claw, player);
         sound(dim, i % 2 ? "mob.cat.hit" : "mob.cat.hiss", spot, 1.2); splash(dim, spot, "cat"); if (isDown(hit)) { ping(player, "qol.gun.kill", 1, 0.9); burst(dim, spot, "cat"); return; } if (i < a.claws) system.runTimeout(() => claw(i + 1), a.every); };
       claw(1);
     });
-  },
-  /** the rifle with the cat: it is three in the morning. For a while nothing heats, and you run */
-  postal_rifle(player, gun, a, { h }, now) {
-    wild.set(player.id, now + a.lasts); const w = warm(player, gun, now); Object.assign(w, { v: 0, hot: 0, at: now }); wire(player, "heat", 0); wire(player, "rest", 0); wire(player, "wild", a.lasts);
-    try { player.addEffect("speed", a.lasts, { amplifier: 1, showParticles: false }); } catch (e) { warnOnce("gun-zoomies", e); }
-    sound(player.dimension, "mob.cat.meow", h, 1.5); bar(player, "§6Zoomies");
-  },
-};
+}
+
+// ---- the blow with the gun
+/** The attack button met somebody. The game has dealt the bare hand's 1; the weapon under the barrel (or the butt) deals the rest */
+export function onBlow(player, target) {
+  const id = inventory(player).getItem(player.selectedSlotIndex)?.typeId, gun = GUNS[id]; if (!gun || riding(player) || !target?.getComponent("minecraft:health") || isFriend(player, target)) return undefined;
+  const b = blow(player, target), dim = player.dimension, o = target.location, n = b.total * (boostOf(gun)?.(target) ?? 1), h = player.getHeadLocation(), at = { x: o.x, y: Math.min(h.y, o.y + 1.2), z: o.z }; gunsSpeak(); atop(target, n, b.base, player);
+  after(player, target, b.blade, creative(player)); sound(dim, b.blade ? "qol.gun.stab" : "qol.gun.butt", h);
+  confirm(player, gun, h, player.getViewDirection(), [{ e: target, crit: false, kill: isDown(target), dist: 1.5, damage: n, at }], dim); return n;
+}
+/** the arm moves: the gun in the hand thrusts */
+export function onSwing(e) { const p = e.player; if (e.swingSource && !["Attack", "None"].includes(String(e.swingSource))) return; if (GUNS[inventory(p).getItem(p.selectedSlotIndex)?.typeId]) wire(p, "stab", STAB); }
+export const STAB = 7;
+
+// ---- for the button on the screen (hud_buttons.js) and for the chain
+/** the gun in his hand: { kind, ready } or undefined */
+export function gunInHand(player) { try { const id = inventory(player).getItem(player.selectedSlotIndex)?.typeId, gun = GUNS[id]; return gun && { kind: gun.kind, ready: altReady(player, id), id }; } catch { return undefined; } }   // the wheel and the HUD ask: a bag that cannot be read must not close them
+export function useAbility(player) { const g = gunInHand(player); if (!g) return "no"; const r = fire(player, g.id, true); if (r === "no") ping(player, "random.click", 1.2, 0.5); return r; }
+/** what a gun deals in a second to one body ten blocks away: from the chain nobody is at arm's length */
+export const strength = (g) => (g.pellets ? g.damage * g.pellets * 0.45 : g.damage) * 2 / g.wait * 20;
+const fed = (player) => { if (creative(player) || (open.get(player.id) ?? 0) >= 0.5) return true; const c = inventory(player); for (let i = 0; i < c.size; i++) if (c.getItem(i)?.typeId === AMMO) return true; return false; };
+/** He begins to swing: the strongest gun of the hotbar comes into the hand, if there is something to shoot. A gun he chose himself stays */
+export function drawStrongest(player) {
+  const c = inventory(player); if (GUNS[c.getItem(player.selectedSlotIndex)?.typeId] || !fed(player)) return undefined;
+  let best, most = 0; for (let i = 0; i < 9; i++) { const g = GUNS[c.getItem(i)?.typeId]; if (g && strength(g) > most) { most = strength(g); best = i; } }
+  if (best !== undefined) player.selectedSlotIndex = best; return best;
+}
 
 // 2.20.0: full auto. While the use button is held the gun fires again by itself; switching to another item stops it.
 const held = new Map();
@@ -258,6 +312,7 @@ export function swapOld(player) {
 }
 export function laserGunTick() {
   gunDamageTick();
+  if (system.currentTick % 200 === 0) for (const [id, c] of cracked) if (system.currentTick > c.until) cracked.delete(id);
   if (system.currentTick % 10 === 0) for (const p of world.getAllPlayers()) { try { swapOld(p); } catch {} }
   for (const [key, q] of queued) {
     if (system.currentTick > q.until) { queued.delete(key); continue; }
@@ -275,15 +330,10 @@ export function press(player, id) {
   if (r === "no" && wait > 0 && wait <= SPECS.buffer && !held.has(player.id)) queued.set(player.id, { player, id, until: system.currentTick + SPECS.buffer + 1 });
   return r;
 }
-/** the attack button of a keyboard or a pad is the ability too. Not on a phone: there every tap swings the arm. Not from the saddle: there it is the mount's attack */
-export function onSwing(e) {
-  const p = e.player; if (e.swingSource && String(e.swingSource) !== "Attack") return "no";
-  let how; try { how = p.inputInfo?.lastInputModeUsed; } catch {} if (how !== "KeyboardAndMouse" && how !== "Gamepad") return "no";
-  const id = inventory(p).getItem(p.selectedSlotIndex)?.typeId; return GUNS[id] && !riding(p) ? fire(p, id, true) : "no";
-}
-export function laserGunForget(id) { for (const m of [heat, held, open, last, hush, wild, queued]) m.delete(id); for (const m of [ready, able]) for (const k of m.keys()) if (k.startsWith(id)) m.delete(k); feelForget(id); }
+export function laserGunForget(id) { for (const m of [heat, held, open, last, hush, wild, queued, nap]) m.delete(id); for (const m of [ready, able]) for (const k of m.keys()) if (k.startsWith(id)) m.delete(k); feelForget(id); }
 export function initLaserGuns() {
-  initGunDamage();
+  initGunDamage(); onGrab.push(drawStrongest);
+  world.afterEvents.entityHitEntity.subscribe((ev) => { try { if (ev.damagingEntity?.typeId === "minecraft:player") onBlow(ev.damagingEntity, ev.hitEntity); } catch (e) { warnOnce("gun-blow", e); } });
   world.afterEvents.itemUse.subscribe((ev) => { try { const id = ev.itemStack?.typeId; if (GUNS[id]) press(ev.source, id); } catch (e) { warnOnce("gun-use", e); } });
   world.afterEvents.itemStartUse.subscribe((ev) => { try { const id = ev.itemStack?.typeId; if (GUNS[id]) held.set(ev.source.id, { player: ev.source, id }); } catch (e) { warnOnce("gun-hold", e); } });
   world.afterEvents.itemStopUse.subscribe((ev) => { try { held.delete(ev.source.id); } catch (e) { warnOnce("gun-release", e); } });

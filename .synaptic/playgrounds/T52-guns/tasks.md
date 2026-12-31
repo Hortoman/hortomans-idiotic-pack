@@ -11,20 +11,23 @@
 - [x] T52.5 New models that move, light and heat on the gun · `design/guns2.py`, `tools/guns_view.py`
 - [x] T52.6 Rays, burns, marks, 13 sounds · `make_gun_fx.py`
 - [x] T52.7 Five abilities, quick change, pay for going close · `lasergun.js`
-- [ ] T52.8 `(him)` The questions below, and his yes to a test version
+- [x] T52.13 Second round: cats on top, three traits, bayonet, ability button, guns on the chain · `gun_melee.js`, `lasergun.js`, `hud_buttons.js`, tests
+- [ ] T52.8 `(him)` His yes to a test version
 - [ ] T52.9 Load the pack on the official server; then a version; then he shoots. If the bars on the rifle move, take the old heat bar away (`BACKUP`)
 - [ ] T52.10 After his test: strength of kick, shake and sounds, by his words
 - [ ] T52.11 Guns seen on others: both hands on the rifle. Icons in the new shapes. The aliens' gun with the new sounds
 - [ ] T52.12 With the release: `FEATURES.md`, `images/guns.png`, [guns](../../knowledge/game/guns.md)
 
-## Questions, with my choice built in
+## Questions
 
-1. **What sets off the ability?** A* crouch while you shoot · B only on the attack button, never by crouching (no ability on a phone) · C a button on the screen, like the compass
-2. **How much of each feel?** A* this mix · B more boomer: a sixth, huge gun, slower and louder · C more hero: a big ability that fills up with damage dealt
-3. **Do metals differ in more than strength?** A* no, colour and damage as now · B each its own trait (iron pushes, gold burns, copper jumps to a second mob)
-4. **The new look?** A* fat and simple as drawn · B new inside, old outline · C one of them again, he says which
+- [x] 1 What sets off the ability: a button on the screen (he, 2026-12-31); crouching while shooting stays too
+- [x] 3 Metals: each its trait. Gold his, iron and copper mine, he may change them
+- [x] 4 The look: "I like these colors"
+- [ ] 2 This mix, or more of one side? A* this mix · B a sixth, huge gun · C a big ability that fills up with damage. Not answered
+- [ ] 5 May the work go to the repository? Asked twice
 
 ## Log
 
 - L1 [2026-12-31] Two drawings of the guns: the first had the light on the back and barrels like stars; seen in the first-person picture, mended.
 - L2 [2026-12-31] Both Barrels threw the gun out of the picture: 1.9 to 1.35. Rays of added light vanish before a bright sky: now blended.
+- L3 [2026-12-31] Second round. A question the wheel asks (is there a gun in the hand) threw when the bag could not be read, and the whole wheel stayed shut: whatever menu.js or hud.js asks must catch its own faults.

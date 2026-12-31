@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """2.17.0: LASER GUNS AND THE RETURN PAD (minerals: make_ores.py) (docs/LASER_GUNS.md). Items, recipes, the two block, hand models, icons. Run: python3 make_lasers.py"""
-import json, os, random, sys
+import json, math, os, random, sys
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")
 def wj(p, d): os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(d, open(p, "w"), indent=2)
@@ -31,7 +31,7 @@ KIND = {k: {**SPECS["kinds"].get(v.get("like"), {}), **v, "base": v.get("like", 
 DAMAGE = {k: {m: v[k] for m, v in SPECS["metals"].items()} for k in ("gun", "rifle")}; PELLET, PELLETS = SPECS["pellet"], {m: v["pellets"] for m, v in SPECS["metals"].items()}
 def says(name, kind, m):
     """the blue line of a sword, but for each bullet: the real one (minecraft:damage) would also make the gun a club"""
-    k = kind.replace("postal_", ""); return f"{name}\n\n\u00a7r\u00a79" + (f"+{DAMAGE[k][m]} Attack Damage per bullet\n\u00a7r\u00a77Bursts of 2" if k in DAMAGE else f"+{PELLET} Attack Damage per pellet\n\u00a7r\u00a77{PELLETS[m]} pellets, bursts of 2") + f"\n\u00a7r\u00a76Crouch: {KIND[kind]['alt']['name']}\u00a7r"
+    k = kind.replace("postal_", ""); return f"{name}\n\n\u00a7r\u00a79" + (f"+{DAMAGE[k][m]} Attack Damage per bullet\n\u00a7r\u00a77Bursts of 2" if k in DAMAGE else f"+{PELLET} Attack Damage per pellet\n\u00a7r\u00a77{PELLETS[m]} pellets, bursts of 2") + f"\n\u00a7r\u00a76{KIND[kind]['alt']['name']}\u00a77 | {SPECS['traits'][m]['name']}\u00a7r"
 for g, (name, colour, kind, m) in GUNS.items():
     item(g, g, {"minecraft:display_name": {"value": says(name, kind, m)}, "minecraft:max_stack_size": 1, "minecraft:hand_equipped": True, "minecraft:use_modifiers": {"use_duration": 3600.0, "movement_modifier": 1.0}}, "equipment" if kind in PATTERN else "none")
     M = {"item": METALS[m][2]}; key = {"M": M, "R": {"item": "minecraft:redstone"}, "T": {"item": "qol:tantalum"}}
@@ -67,16 +67,19 @@ for kind in guns2.KINDS: geo(NAME(kind), *SHEETS[kind].bones({"name": "gun", "pi
 cubes, W, Hh = SHEETS["cat"].cubes(); geo("geometry.qol_cat_shot", [{"name": "cat", "pivot": [0, 0, 0], "cubes": cubes}], W, Hh)
 wire = lambda n: f"q.cooldown_time_remaining('qol_{n}')"
 COOLS = 0.6                                                             # as in lasergun.js
-def senses(kind):
+EDGES = [", ".join(f"'minecraft:{t}_{w}'" for w in ("sword", "axe", "spear")) + (", 'minecraft:trident'" if t == "diamond" else ", 'minecraft:mace'" if t == "netherite" else "") for t in ("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite")] + [", ".join(f"'qol:{n}'" for n in ("gilgamesh_chainsword", "chainsword_eyed", "chainsword_glimmer", "chainsword_breaking", "chainsword_awake"))]      # in the order of guns2.BLADES
+def senses(kind, m):
     """what the model knows each frame. v.q runs from 1 to 0 in half a second after each round, v.k is the kick made of it (it swings a little past its rest), v.hs heat, v.rs too hot, v.a the ability is ready, v.d drawn"""
-    g = KIND[kind]; k = g["kick"]; gap, wait = SPECS["gap"], g["wait"]; shots = g.get("shots"); full = (shots or 1) / COOLS / 20
+    g, trait = KIND[kind], SPECS["traits"][m]; k = g["kick"]; gap, wait = SPECS["gap"], math.floor(g["wait"] * trait.get("wait", 1) + .5); shots = g.get("shots"); full = (shots or 1) / COOLS / trait.get("cools", 1) / 20
     held_for = "q.main_hand_item_max_duration - (q.main_hand_item_use_duration - q.frame_alpha + 1.0)"          # ticks the button is down: Mojang's own bow
     out = [f"v.r = {wire('kick')};", f"v.s = {wire('slam')};", "v.wired = (v.r > 0.0 || v.s > 0.0) ? 1.0 : (v.wired ?? 0.0);",
            # nothing ever came through the wires: guess from the button, as before T52
            f"v.t = q.main_hand_item_use_duration > 0.0 ? math.max(0.0, {held_for}) : -1.0;", f"v.u = v.t < 0.0 ? 99.0 : math.mod(v.t, {float(wait)});", f"v.p = v.u < {gap}.0 ? 1.0 - v.u / 10.0 : math.max(0.0, 1.0 - (v.u - {gap}.0) / 10.0);",
            "v.q = v.wired ? math.min(1.0, v.r / 0.5) : (v.t < 0.0 ? 0.0 : v.p);", "v.new = v.q > (v.was ?? 0.0) + 0.03;", "v.side = v.new ? math.random(-1.0, 1.0) : (v.side ?? 0.0);", "v.star = v.new ? math.random(0.8, 1.25) : (v.star ?? 1.0);", "v.was = v.q;",
            "v.z = math.min(1.0, v.s / 0.8);", "v.k = math.pow(v.q, 3.0) * math.cos((1.0 - v.q) * 400.0) + 1.35 * math.pow(v.z, 2.5) * math.cos((1.0 - v.z) * 300.0);",
-           "v.d = q.life_time - (v.seen ?? -9.0) > 0.25 ? 0.0 : math.min(1.0, (v.d ?? 0.0) + q.delta_time * 5.0);", "v.seen = q.life_time;", "v.low = (1.0 - v.d) * (1.0 - v.d);",
+           "v.d = q.life_time - (v.seen ?? -9.0) > 0.25 ? 0.0 : math.min(1.0, (v.d ?? 0.0) + q.delta_time * 5.0);", "v.seen = q.life_time;", "v.low = v.s > 0.0 ? 0.0 : (1.0 - v.d) * (1.0 - v.d);",                 # the button makes the hand leave the gun for a moment: it must not come up from below again
+           f"v.stab = {wire('stab')} / 0.35;", "v.j = v.stab > 0.0 ? math.sin(math.pow(1.0 - math.min(1.0, v.stab), 0.6) * 180.0) : 0.0;",
+           "v.b = " + " : ".join(f"q.is_item_name_any('slot.weapon.offhand', 0, {names}) ? {i + 1}.0" for i, names in enumerate(EDGES)) + " : 0.0;",
            "v.sway = (v.sway ?? 0.0) + (math.clamp(q.yaw_speed * 0.25, -5.0, 5.0) - (v.sway ?? 0.0)) * math.min(1.0, q.delta_time * 9.0);",
            f"v.a = {wire('able_' + kind)} <= 0.0;", f"v.back = {k['back']};", f"v.up = {k['up']};", f"v.roll = {k['roll']};", "v.rs = 0.0;", "v.hs = 0.0;"]
     if shots:
@@ -85,8 +88,9 @@ def senses(kind):
     return out
 def moves(kind):
     """the bones of one kind. Everything is a formula, nothing is a film"""
-    base = KIND[kind]["base"]; b = {"body": {"position": ["v.side * v.k * 0.25", "v.k * v.back * 0.12 - v.low * 5.0", "v.k * v.back"], "rotation": ["-v.k * v.up + v.low * 38.0 + v.rs * 14.0", "-v.sway", "v.side * v.k * v.roll + v.rs * 6.0"]},
+    base = KIND[kind]["base"]; b = {"body": {"position": ["v.side * v.k * 0.25", "v.k * v.back * 0.12 - v.low * 5.0 + v.j * 0.6", "v.k * v.back - v.j * 6.0"], "rotation": ["-v.k * v.up + v.low * 38.0 + v.rs * 14.0", "-v.sway + v.j * 7.0", "v.side * v.k * v.roll + v.rs * 6.0"]},
         "flash": {"scale": "(v.q > 0.74 || v.z > 0.75) ? v.star * (v.z > 0.0 ? 1.7 : 1.0) : 0.0", "rotation": [0, 0, "v.side * 90.0"]}, "lamp": {"scale": ["v.a ? 1.0 : 0.0", "v.a ? 1.0 + 0.07 * math.sin(q.life_time * 400.0) : 0.0", "v.a ? 1.0 : 0.0"]}}
+    for i, n in enumerate(guns2.BLADES): b["blade_" + n] = {"scale": f"v.b == {i + 1}.0 ? 1.0 : 0.0"}
     if base == "gun": b["slide"] = {"position": [0, 0, "math.clamp(v.k, 0.0, 1.0) * 1.7"]}
     if base == "shotgun": b["pump"] = {"position": [0, 0, "v.q > 0.0 ? math.sin(math.clamp((0.65 - v.q) / 0.6, 0.0, 1.0) * 180.0) * 3.2 : 0.0"]}
     if base == "rifle":
@@ -106,7 +110,7 @@ for g, (name, colour, kind, m) in GUNS.items():
     wj(f"{RP}/attachables/qol_{g}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {"identifier": "qol:" + g,
        "materials": {"default": "entity_alphatest", "glow": "entity_emissive_alpha"}, "textures": {"default": "textures/attachable/qol_" + g}, "geometry": {"default": NAME(kind)},
        "animations": {"first": "animation.qol_laser_gun.first", "third": "animation.qol_laser_gun.third", "live": f"animation.qol_laser_gun.live_{kind}"},
-       "scripts": {"pre_animation": senses(kind), "animate": ["live", {"first": "context.is_first_person == 1.0"}, {"third": "context.is_first_person == 0.0"}]},
+       "scripts": {"pre_animation": senses(kind, m), "animate": ["live", {"first": "context.is_first_person == 1.0"}, {"third": "context.is_first_person == 0.0"}]},
        "render_controllers": [f"controller.render.qol_gun_{kind}"]}}})
 import make_gun_fx                                                       # particles and sounds
 # the cat that flies with a postal shot: a picture only, no health

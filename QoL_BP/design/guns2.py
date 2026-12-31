@@ -1,6 +1,7 @@
 """The guns of the overhaul (T52): fat, few big shapes, one thing that moves on each. -z is forward. The grip stands where the old one stood, so the pose set on his screenshot still holds.
 Sheet of held.py plus parts: every part is a bone the attachable moves. python3 tools/guns_view.py draws them, still and in the middle of a shot."""
 import held
+held.RAMP.update(wooden=held.hexes("3a2410", "5e3c1c", "86592c", "ad7d45", "d3a869"), stone=held.hexes("3c3c40", "5c5c62", "7e7e84", "a2a2a8", "cacace"), diamond=held.hexes("0c5a5a", "1c9a94", "3cd8cc", "9af4ea", "f0ffff"), netherite=held.hexes("1a1618", "302a2e", "4a4248", "6a6068", "a0949c"), khopesh=held.RAMP["bronze"])
 class Gun(held.Sheet):
     def __init__(s, dense=4, seed=3): super().__init__(dense, seed); s.at, s.parts, s.pivots = "body", [], {"body": (0, -1.5, 1.5)}
     def part(s, name, pivot=(0, 0, 0)): s.at = name; s.pivots[name] = pivot; return s
@@ -32,12 +33,19 @@ def lamp(s, w, y, z, h=.95, l=1.5):
     """the light that says the ability is ready. On both flanks, near the front: in first person you see one side and the top, never the back (drawn and seen, 2026-12-31). w: half the width of the gun there"""
     s.part("body"); [s.box((x, y - h / 2 - .2, z - .2), (.14, h + .4, l + .4), "black") for x in (-w - .12, w - .02)]
     s.part("lamp", (0, y, z + l / 2)); [s.box((x, y - h / 2, z), (.16, h, l), "shot", kind="glow") for x in (-w - .24, w + .08)]; s.part("body")
+BLADES = ("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite", "khopesh")
+def bayonet(s, y, z, k=1):
+    """one blade for each thing a sword is made of, all in the same place; the attachable shows the one that is in the off hand (v.b). z: where it leaves the gun, y: under the barrel"""
+    for n in BLADES:
+        s.part("blade_" + n, (0, y, z)); m = "gold" if n == "golden" else n
+        s.box((-.2 * k, y - .75 * k, z - 8 * k), (.4 * k, 1.5 * k, 8.8 * k), m, kind="carved" if n == "khopesh" else "plain"); s.box((-.17 * k, y - .53 * k, z - 8.53 * k), (.34 * k, 1.06 * k, 1.06 * k), m, (45, 0, 0), (0, y, z - 8 * k)); s.box((-.55 * k, y - 1 * k, z + .6 * k), (1.1 * k, 2 * k, .7 * k), "steel")
+    return s.part("body")
 def handgun():
     s = Gun(5); b = s.box; b((-1.3, -1.15, -2.2), (2.6, 2.3, 4.3), "steel", kind="rivets"); b((-1.45, -1.3, -2.5), (2.9, 2.6, .6), "metal"); b((-1.4, -1.25, 1.7), (2.8, 2.5, .45), "metal")
     s.tube(0, -.1, -6.4, 1.05, 4.2, "steel"); [s.tube(0, -.1, z, 1.3, .5, "metal") for z in (-5.7, -4.2)]; s.tube(0, -.1, -7.2, 1.35, .9, "metal", "bore"); b((-.55, -.65, -7.35), (1.1, 1.1, .3), "shot", kind="glow")
     b((-.45, -1.9, -5.9), (.9, .8, 3.5), "polymer", kind="vents"); grip(s)
     s.part("slide", (0, 1.4, 0)); b((-1, 1.05, -5.9), (2, 1.05, 7.7), "metal", kind="rivets"); b((-.55, 1.75, -5.2), (1.1, .6, 4.6), "shot", kind="glow"); [b((-1.1, 1, z), (2.2, 1.3, .35), "steel") for z in (-5.3, -3.2, -.8)]; [b((-1.08, 1.15, z), (2.16, .85, .22), "polymer") for z in (.35, .85, 1.35)]
-    lamp(s, 1.3, .1, -1.6); return s.star(-7.4, 1)
+    bayonet(s, -1.75, -6.2, .85); lamp(s, 1.3, .1, -1.6); return s.star(-7.4, 1)
 def shotgun(cat=False):
     s = Gun(4); b = s.box; b((-1.75, -1.2, -3.4), (3.5, 2.7, 5.6), "steel", kind="rivets"); b((-1.9, -1.35, -3.9), (3.8, 3, .8), "metal"); b((-1.85, -1.3, 1.8), (3.7, 2.9, .5), "metal")
     for x in (-.95, .95): s.tube(x, .35, -10.6, .9, 7, "steel", "rings"); s.tube(x, .35, -11.2, 1.08, .8, "metal", "bore"); b((x - .5, -.15, -11.35), (1, 1, .3), "shot", kind="glow")
@@ -47,7 +55,7 @@ def shotgun(cat=False):
         for z in (-.6, .6): b((x, -.7, z), (.75, 1.6, 1), "cell"); b((x - .04, -.95, z - .07), (.83, .5, 1.14), "metal")
     grip(s, 2, .1); b((-.95, -1.9, 2), (1.9, 2.6, 3.2), "polymer", (8, 0, 0), (0, 0, 2), kind="hatch"); b((-1.1, -2.2, 5), (2.2, 3.1, .6), "metal", (8, 0, 0), (0, 0, 2))
     s.part("pump", (0, -1, -7)); b((-1.5, -2.1, -9.4), (3, 1.75, 4.2), "polymer", kind="vents"); [b((-1.62, -2.2, z), (3.24, 1.95, .4), "metal") for z in (-9.5, -5.5)]
-    lamp(s, 1.75, .2, -2.9, 1.1, 1.7)
+    bayonet(s, -1.35, -10.6) if not cat else bayonet(s, 1.1, -22.4, .9); lamp(s, 1.75, .2, -2.9, 1.1, 1.7)
     if cat: s.part("cat", (0, -4, -12)); held.the_cat(s)
     return s.star(-11.3 if not cat else -21.9, 1.5, .35 if not cat else 1.2)
 def rifle(cat=False):
@@ -62,7 +70,7 @@ def rifle(cat=False):
     s.part("hot", (0, .1, -7)); s.tube(0, .1, -9.4, .82, 4.6, "shot", "glow")                                                                        # grows out of the barrel as it heats
     s.part("flaps", (0, 1.9, -4)); b((-1.25, 1.55, -9.5), (2.5, .5, 5), "metal", kind="vents")
     for i in range(6): s.part(f"h{i + 1}", (0, -.6, 0)); [b((x, -.6, -1.15 - i * .56), (.16, .55 + i * .16, .4), "shot" if i < 4 else "white", kind="glow") for x in (-1.68, 1.52)]
-    lamp(s, 1.45, .1, -.35, .9, 1.3)
+    bayonet(s, -1.15, -11.6) if not cat else bayonet(s, 1.1, -24, .9); lamp(s, 1.45, .1, -.35, .9, 1.3)
     if cat: s.part("cat", (0, -4, -13.6)); held.the_cat(s, -1.6)
     return s.star(-13.1 if not cat else -23.5, 1.05, .1 if not cat else 1.2)
 GLOWING = ["lamp", "hot", "flash", "h1", "h2", "h3", "h4", "h5", "h6"]

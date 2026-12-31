@@ -11,6 +11,11 @@ export const HILT = "qol:broken_hilt", EYED = "qol:chainsword_eyed", GLIMMER = "
 export const BREAKING = "qol:chainsword_breaking", BREAKS = 2031, OPENS = 677, FALLS = 1354, BLADES = [SWORD, EYED, GLIMMER, BREAKING, AWAKE], FEEDS = [EYED, GLIMMER, BREAKING], USED = "qol:used";
 const FORCE = { out: 1.6, back: 1.8, chain: 24, damage: 10, lunge: 1.6 }, FREE = { out: 3.2, back: 3.6, chain: 48, damage: 15, lunge: 3.2 };
 export const force = (id) => id === AWAKE ? FREE : FORCE;
+/** T52: called when a swing begins, f(player): the gun comes into the hand (lasergun.js) */
+export const onGrab = [];
+const spent = new Set();        // he crouched to let go of the chain: until he stands up, that crouch means nothing else
+export function crouchSpent(player) { if (!spent.has(player.id)) return false; if (player.isSneaking) return true; spent.delete(player.id); return false; }
+export const swinging = (id) => flying.get(id)?.mode === "swing";
 export const bigTargets = [];   // for bodies far larger than their point on the floor: f(dim, at) -> { e, where(), struck(damage, player) } (humbaba.js)
 export const SPEED = 1.6, BACK_SPEED = 1.8, GRAVITY = 0.03, CHAIN = 24, DAMAGE = 10, HIT_R = 1.1, LUNGE_TICKS = 40, LUNGE_SPEED = 1.6, GIVE_UP = 600;
 export const SWING_HIGH = 3, SWING_G = 0.08, SWING_DRAG = 0.99, SWING_PUSH = 0.035;
@@ -113,8 +118,10 @@ function grab(player, s, tick) {
   const v = player.getVelocity?.() ?? { x: 0, y: 0, z: 0 };
   s.mode = "swing"; s.t0 = tick; s.v = { x: v.x, y: v.y, z: v.z }; s.rope = Math.min(force(s.blade).chain, len(sub(chest(player), s.pos)));
   sound(player.dimension, "item.trident.return", player.location, 0.6);
+  for (const f of onGrab) { try { f(player); } catch (e) { warnOnce("chain-grab", e); } }
 }
 function letGo(player, s) {
+  spent.add(player.id);
   const v = s.v;
   retrieve(player);
   try { player.applyKnockback({ x: v.x * 1.2, z: v.z * 1.2 }, Math.max(0.3, v.y + 0.3)); } catch (e) { warnOnce("chain-letgo", e); }
@@ -212,7 +219,7 @@ export function chainswordTick(tick) {
     for (const id of new Set(players.map((p) => p.dimension))) { try { for (const e of id.getEntities({ type: THROWN })) if (!owned.has(e.id)) e.remove(); } catch {} }
   }
 }
-export function chainswordForget(id) { const s = flying.get(id); flying.delete(id); try { s?.e.remove(); } catch {} }
+export function chainswordForget(id) { spent.delete(id); const s = flying.get(id); flying.delete(id); try { s?.e.remove(); } catch {} }
 export function giveChain(player, id, n = 1) { try { bag(player).addItem(new ItemStack(id, n)); return true; } catch (e) { warnOnce("give-chain", e); return false; } }
 /** For trying them out: every stage, the third ten blows before its end. */
 export function giveEyes(player) {

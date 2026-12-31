@@ -17,7 +17,7 @@ import { SURFACE_ENGINES, surfaceEngineByIndex, resolveSurfaceEngine } from "./m
 import { renderSide, heightRange } from "./sidemap.js";
 import { isMenuOpen, setMenuOpen } from "./hud.js";
 import { showForm } from "./forms.js";
-import { MENU_ITEM, MENU_SLOT, initMenuItem, readPress, ridden, setMountTest, settleMenuItem, wantsItem } from "./hud_buttons.js";
+import { MENU_ITEM, MENU_SLOT, initMenuItem, readPress, ridden, setGunState, setMountTest, settleMenuItem, wantsItem } from "./hud_buttons.js";
 import { MOUNTS } from "./mounts.js";
 import { spotFor } from "./whistle.js";
 import { sortInventory } from "./extras.js";
@@ -27,6 +27,8 @@ import { giveKippa } from "./kippa.js";
 import { placeTower, whereBabel, rebuildBabel } from "./babel.js";
 import { giveMecca } from "./mecca.js";
 import { fireLaser } from "./lasers.js";
+import { gunInHand, useAbility } from "./lasergun.js";
+import { fitBayonet, bayonet } from "./gun_melee.js";
 import { giveSatanItem, DEAD_BAT, DARK_PACT } from "./satanist.js";
 import { warnOnce } from "./util.js";
 import { marsEnter, marsLeave, marsGo, rebuildTemple } from "./mars.js";
@@ -292,6 +294,7 @@ const F = {
   sonarPing: { k: "sonarPing", t: "toggle", l: "§f§lSweep when you stop crouching§r §7(layer by layer; short crouch: only near you)" },
   gestures: { k: "gestures", t: "toggle", l: "§f§lLook + sneak gestures§r §7(down: Quick Wheel, up: Map)", tip: "ON by default. Stand still, then sneak: looking straight down opens the Quick Wheel, straight up opens the Map Menu (or closes Full Map). Turn off here if it bothers you while building." },
   hudButton: { k: "hudButton", t: "toggle", l: "§f§lMenu button§r §7(top of the screen: Quick Wheel)" },
+  gunButton: { k: "gunButton", t: "toggle", l: "§f§lGun button§r §7(the ability of the gun in your hand; keep slot 8 empty)" },
   mapButton: { k: "mapButton", t: "toggle", l: "§f§lMap button§r §7(the compass; keep slot 8 empty)" },
   menuItem: { k: "menuItem", t: "toggle", l: "§f§lPack Menu item§r §7(in your bag: use it for the wheel)", get: (c, p) => wantsItem(p) },
   rush: { k: "rush", t: "toggle", l: "§f§lBuild land faster while I stand still§r §7(Mars, Zoo)", get: (c) => c.rush === true, tip: "The game stutters while it works; move or turn and it stops at once." },
@@ -864,7 +867,7 @@ const TOOL_DETAILS_FORM = form("Tool Details", "Limits, replant, crops, drops & 
 ]);
 
 const CONTROLS_FORM = form("Controls & HUD", "Buttons, meter, countdown & gestures", ICON("controls"), [
-  hdr("Buttons & Item"), F.hudButton, F.mapButton, F.menuItem,
+  hdr("Buttons & Item"), F.hudButton, F.mapButton, F.gunButton, F.menuItem,
   lbl("§7The buttons need slot 9 empty or holding the Pack Menu. /qol:menu always works."),
   div(), hdr("On the Screen"), F.jadeHud, F.idiotMeter, F.eventTimer,
   div(), hdr("Gestures & Mounts"), F.gestures, F.petWheel, F.thirdView,
@@ -1470,6 +1473,7 @@ export function openQuickWheel(player) {
         fullMap(2)(p),
         ridden(p)
           ? { slot: 3, label: "Your Mount", icon: "textures/ui/qol_sign_mount", run: (pl) => { openRiddenWheel(pl, true); return "async"; } }
+          : gunInHand(p) ? { slot: 3, label: lit("Bayonet", !!bayonet(p)), icon: ICON("tools"), run: (pl) => { fitBayonet(pl); return "stay"; } }
           : { slot: 3, label: "Creaturepedia", icon: "textures/items/qol_tome", run: (pl) => { openTomeMenu(pl); return "async"; } },
         { slot: 4, label: "Gear & Tools", icon: ICON("tools"), subWheel: gearWheelSpec },
         { slot: 5, label: "Full Menu", icon: ICON("options"), run: (pl) => { openMenu(pl); return "async"; } },
@@ -1491,6 +1495,7 @@ export function openQuickWheel(player) {
 // Full Map open: slot 9 closes it. Closed: the plain button needs slot 9 empty or with the Pack Menu in it.
 const lastPress = new Map();
 const lastCompassClose = new Map();
+setGunState(gunInHand);
 setMountTest((m) => !!MOUNTS[m.typeId] && !!m.getComponent("minecraft:is_tamed"));
 
 export function openRiddenWheel(player, fromWheel = false) {
@@ -1523,7 +1528,8 @@ export function handleHotbarSlotSelect(ev) {
     }
     if (now - (lastPress.get(player.id) ?? -20) < 3) return false;
     lastPress.set(player.id, now);
-    if (press.button === "map") openMapMenu(player);
+    if (press.button === "gun") useAbility(player);
+    else if (press.button === "map") openMapMenu(player);
     else openQuickWheel(player);
     return true;
   } catch (e) {

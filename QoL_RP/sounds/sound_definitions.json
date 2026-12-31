@@ -243,6 +243,30 @@
           "volume": 0.5
         }
       ]
+    },
+    "qol.gun.stab": {
+      "category": "player",
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/stab0",
+          "volume": 0.8
+        },
+        {
+          "name": "sounds/qol/gun/stab1",
+          "volume": 0.8
+        }
+      ]
+    },
+    "qol.gun.butt": {
+      "category": "player",
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/butt0",
+          "volume": 0.8
+        }
+      ]
     }
   }
 }

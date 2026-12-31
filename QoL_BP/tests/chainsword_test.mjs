@@ -53,6 +53,10 @@ for (let i = 0; i < 60; i++) { run(1); far = Math.max(far, Math.hypot(p.location
 ok(st().mode === "swing" && far <= rope + 0.01 && maxX > hook.x + 1, "pendulum: never past the chain, swings through to the far side (" + maxX.toFixed(1) + " past " + hook.x.toFixed(1) + ")");
 p.inputInfo = { getMovementVector: () => ({ x: 0, y: 1 }) }; run(10); ok(st().mode === "swing", "walk keys push");
 p.isSneaking = true; run(1); ok(!st() && ids().join() === C.SWORD && kick && kick.v > 0, "crouch: let go with your speed, the sword is back");
+{ // T52: with something else in the hand
+  const kept = p.selectedSlotIndex; p.isSneaking = false; p.location = { x: 0, y: 64, z: 0 }; C.use(p, C.SWORD); slots[5] = { typeId: "qol:laser_rifle_copper" }; p.selectedSlotIndex = 5; let told = 0; C.onGrab.push(() => told++); run(30, () => st().mode === "ground"); run(1);
+  ok(st().mode === "swing" && told === 1, "another item in the hand: the chain catches all the same, and the guns are told"); run(10); ok(st()?.mode === "swing" && slots[5].typeId === "qol:laser_rifle_copper", "and goes on swinging");
+  p.isSneaking = true; run(1); ok(!st() && slots[kept].typeId === C.SWORD && p.selectedSlotIndex === 5, "crouch: let go, the sword is back in its own slot, the gun stays in the hand"); ok(C.crouchSpent(p), "that crouch sets off no ability"); p.isSneaking = false; ok(!C.crouchSpent(p), "the next one does"); C.onGrab.pop(); slots[5] = undefined; p.selectedSlotIndex = kept; }
 p.isSneaking = false; p.location = { x: 0, y: 64, z: 0 }; C.use(p, C.SWORD); run(30, () => st().mode === "ground"); run(1); ok(st().mode === "swing" && C.use(p, C.OUT) === "lunge", "use while swinging: pulled to the blade");
 dim.getBlock = roof; delete p.isOnGround; p.getViewDirection = () => ({ x: 1, y: 0, z: 0 });
 const json = (f) => JSON.parse(fs.readFileSync(`${process.env.QOL_BP}/${f}`, "utf8"));

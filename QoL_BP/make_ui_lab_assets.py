@@ -161,6 +161,64 @@ def sign(s: int, rows, colours) -> Image.Image:
 
 
 SIGN_COLOURS = {"#": BTN_INK, "g": (244, 190, 72, 255), "w": (236, 232, 222, 255), "r": (214, 54, 48, 255), "b": (72, 120, 176, 255), "n": (96, 148, 82, 255)}
+# the abilities of the guns (T52), 18 wide on a plate of 28. "g" is gold when it is ready and as dark as the rest while it is not
+SIGN_LANCE = (
+    ".............####.",
+    "...........##gg##.",
+    ".........##ggg##..",
+    ".......##ggg##....",
+    ".....##ggg##......",
+    "...##ggg##........",
+    ".##ggg##..........",
+    ".#gg##............",
+    ".####.............",
+)
+SIGN_BOTH = (
+    "..#####....#####..",
+    ".#ggggg#..#ggggg#.",
+    "#gg###gg##gg###gg#",
+    "#g#...#g##g#...#g#",
+    "#g#...#g##g#...#g#",
+    "#g#...#g##g#...#g#",
+    "#gg###gg##gg###gg#",
+    ".#ggggg#..#ggggg#.",
+    "..#####....#####..",
+)
+SIGN_VENT = (
+    "...##....##....##.",
+    "..#g#...#g#...#g#.",
+    ".#g#...#g#...#g#..",
+    ".#g#...#g#...#g#..",
+    "..#g#...#g#...#g#.",
+    "...#g#...#g#...#g#",
+    "...#g#...#g#...#g#",
+    "..#g#...#g#...#g#.",
+    ".#g#...#g#...#g#..",
+    ".##....##....##...",
+)
+SIGN_FETCH = (
+    ".##..........##...",
+    ".#g#........#g#...",
+    ".#gg########gg#...",
+    ".#gggggggggggg#...",
+    ".#gg##gggg##gg#...",
+    ".#gg##gggg##gg#...",
+    ".#ggggg##ggggg#...",
+    ".#gg#gggggg#gg#...",
+    "..#gg######gg#....",
+    "...##########.....",
+)
+SIGN_ZOOM = (
+    "......##......##..",
+    "####..#g#....#g#..",
+    "......#gg####gg#..",
+    ".####.#gggggggg#..",
+    "......#g##gg##g#..",
+    "####..#gggggggg#..",
+    "......#ggg##ggg#..",
+    ".####..#gggggg#...",
+    "........######....",
+)
 SIGN_WHEEL = (
     "....####....",
     "....####....",
@@ -601,9 +659,13 @@ def make_hud_buttons():
     save = lambda name, img: img.save(os.path.join(OUT_DIR, f"{name}.png"), "PNG")
     for tail, pressed in (("", False), ("_pressed", True)):
         save(f"qol_btn_top{tail}", make_btn_plate(18, pressed))
+        save(f"qol_btn_gun{tail}", make_btn_plate(28, pressed))
         save(f"qol_btn_ring{tail}", make_btn_plate(26, pressed, 11.2))
     for name, s, rows in (("wheel", 18, SIGN_WHEEL), ("mount", 18, SIGN_MOUNT), ("zoo", 18, SIGN_ZOO), ("map", 26, SIGN_MAP)):
         save(f"qol_sign_{name}", sign(s, rows, SIGN_COLOURS))
+    for name, rows in (("lance", SIGN_LANCE), ("both", SIGN_BOTH), ("vent", SIGN_VENT), ("fetch", SIGN_FETCH), ("zoom", SIGN_ZOOM)):
+        save(f"qol_sign_{name}", sign(28, rows, SIGN_COLOURS))
+        save(f"qol_sign_{name}_off", sign(28, rows, {**SIGN_COLOURS, "g": (96, 94, 92, 255)}))
 
 
 def make_chrome():

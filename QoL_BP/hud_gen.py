@@ -71,6 +71,7 @@ SIZES = {
 #   bezel:   §b§[0-8]     (shape*3 + frameStyle; omitted when style 3 = Borderless; Huge uses 0..2)
 #   plate:   §h§[1-8]     (line count of the bottom-right readout, sizes its backdrop; banners use §h§[a-e])
 #   buttons: §d§1 main by slot 9 · §d§4 map by slot 8 · §d§5 map by slot 9 (opens the wheel)
+#            §d§6 gun ability by slot 8, its sign §d§[ghijk] ready, §d§[mnops] not yet
 #            §d§c compass drawn on the map button
 ARROW_CODES = "0123456789abcdef"
 SHAPES = ((0, "circ"), (1, "hex"), (2, "sq"))
@@ -496,6 +497,11 @@ def map_button_place(corner: str, size_px: int):
     return anchor, [x, y]
 
 
+# The ability of the gun in the hand (T52): right edge, a little under the middle, where the right thumb is. hud_buttons.js holds the same letters.
+GUN_BTN, GUN_AT = [28, 28], [-22, 12]
+GUN_SIGNS = (("lance", "g", "m"), ("both", "h", "n"), ("vent", "i", "o"), ("fetch", "j", "p"), ("zoom", "k", "s"))
+
+
 def add_buttons(d, ctrl):
     def add(name, control):
         d[name] = control
@@ -525,6 +531,12 @@ def add_buttons(d, ctrl):
                     "controls": [{f"{k}@hud.qol_map_btn_{k}": {}} for k in ("def", "hvr", "prs")],
                     "bindings": visible_when(has(SUB, f"\u00a7d\u00a7{code}"), has(TITLE, f"qolmap{code_c}{sz_code}")),
                 })
+    signs = [(f"qol_sign_{n}{tail}", GUN_BTN, f"\u00a7d\u00a7{c}", False) for n, on, off in GUN_SIGNS for tail, c in (("", on), ("_off", off))]
+    add("qol_gun_btn_6", {
+        **slot_button(GUN_BTN, GUN_AT, 8, "right_middle", "center"),
+        "controls": plate_states(GUN_BTN, "qol_btn_gun", signs),
+        "bindings": visible_when(has(SUB, "\u00a7d\u00a76"), not_huge),
+    })
     # Full Map open: its options, over the top-left corner of the frame, facing the close button.
     for slot, code in MAP_KEYS[:1]:
         add(f"qol_fullmap_opt_btn_{code}", {

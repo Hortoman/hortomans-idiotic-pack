@@ -32,7 +32,7 @@ tags: [game, guns]
 | Ammunition and heat on screen | Room on the HUD is full | on the gun itself: bars and a light, on the side he sees |
 | Traces, burns, sparks | Particles with numbers of ours | one long particle for the ray, a burn for 6 s where it hits |
 | Enemies freeze a moment when hit | No | knock-back, sparks, sound |
-| Second button | A phone has none: every tap swings | crouch while shooting; attack button too on keyboard and pad |
+| Second button | A phone has none: every tap swings | a button of our own on the screen, or crouch while shooting |
 
 From DOOM (2016) I take that going forward pays and nothing makes you stop; from Overwatch that each weapon is known by its sound and that the hit has a sound of its own.
 
@@ -47,8 +47,8 @@ From DOOM (2016) I take that going forward pays and nothing makes you stop; from
 | Handgun | **Lance** | one thick ray, three times a round, through four bodies | 5 s | 1 |
 | Shotgun | **Both Barrels** | both blasts at the same moment: no more damage than a burst, but it throws them and you. At your feet it is a jump | 4 s | 2, as a burst |
 | Rifle | **Vent** | throws the heat out: up to 12 to all in front within 7 blocks, and it shoots again at once, even when too hot | 3 s, and a third of the heat | 0 |
-| Postal shotgun | **Fetch** | the cat lands on it, claws four times for 3, and slows it | 6 s | 1 |
-| Postal rifle | **Zoomies** | 5 s without heat, and you run | 20 s | 1 |
+| Postal shotgun | **Both Barrels + Fetch** | the shotgun's, and in the same moment the cat goes with them: claws four times for 3, and slows it | 5 s | 2, as a burst |
+| Postal rifle | **Vent + Zoomies** | the rifle's, and after it 5 s without heat, and you run | Vent 3 s, Zoomies 15 s | 0 |
 
 **Kept from him, not touched:** the 15 guns, recipes, nuggets, damage for each round, one pellet for all shotguns, bursts of two and their rhythm, two blasts up close worth a rifle for as long, copper strongest, colours, one straight beam that hits at once, no jam, heads 1.5, pets let through, help for thumbs, cats used up for good. The hydra's 40 % stays.
 
@@ -57,6 +57,24 @@ From DOOM (2016) I take that going forward pays and nothing makes you stop; from
 **New look** ([side](guns_new.webp), [first person, a guess of the pose](guns_first.webp), [moments of a shot](frames.webp)): fat, few big shapes, one thing that moves on each: slide, pump, rotor and flap. The grip is where it was, so his pose holds. **Learned by drawing it:** in first person one sees one side and the top, never the back; the first light was on the back.
 
 **Sounds:** 13 of our own, made by a script. Rifle high and short, handgun in the middle, shotgun low and long. I cannot hear them: only measured.
+
+### Second round (his orders, 2026-12-31, 11:55)
+
+- **The colours and the look stay:** "I like these colors."
+- **Cats:** their ability comes on top of their gun's. Fetch in the same moment as Both Barrels, Zoomies after the Vent.
+- **Metals.** Gold is his: faster reload and cooling. He was out of ideas for iron and bronze (the pack has copper, I took that). Mine:
+
+| Metal | Trait | What it does | Good for |
+|---|---|---|---|
+| Gold | **Quick** | 15 % less wait between bursts, heat gone twice as fast, ability 30 % sooner | pace |
+| Iron | **Hammering** | each hit on the same body makes the next worth a tenth more, up to half; lost after 3 s | one big enemy |
+| Copper | **Conducting** | 40 % of a hit jumps to the nearest monster within 4 blocks, 8 if the first is wet | a crowd |
+
+- **Melee.** The attack button strikes with the weapon in the off hand as a bayonet: its damage, Sharpness, Smite, Bane, Fire Aspect, Knockback, and it wears. Nothing there: the butt, 3. Running or hanging from the chain: half as much again. A kill with it pays like any close kill. The attack button is therefore no ability button any more. Auto tool no longer swaps a gun for a sword at a hit.
+- **How a sword gets into the off hand:** Bedrock forbids it by hand, except with its experiment "Off-hand Parity" (26.70). The script puts it there: Quick Wheel > **Bayonet**, while a gun is held (it stands where the Creaturepedia is). It takes the best blade of the bag, never the chainsword by itself; a totem or shield is left alone.
+- **The blade is seen** on the gun, in its material. The cat holds it in its mouth. [Picture](bayonets.webp)
+- **Ability button** in Alfaro's style: his plate, black signs with gold. [Picture](buttons.webp) Gold when ready, dark when not. Right edge, a little under the middle. It uses slot 8 while a gun is in the hand; the map button then opens the wheel, which has the map. One tap leaves the trigger: hold again to go on shooting.
+- **Chain and guns.** The swing never depended on the hand; now a test holds that. New: when it begins, the strongest gun of the hotbar comes into the hand if there are nuggets (measured at ten blocks: copper rifle first); a gun he already holds stays. Crouching lets go, and that crouch sets off no ability.
 
 ## 4. How it is made
 
@@ -72,6 +90,9 @@ From DOOM (2016) I take that going forward pays and nothing makes you stop; from
 | A held model reads a cooldown that belongs to no item | Microsoft's list of queries says "for specified cooldown type" | kick falls back to the old rhythm; bars and light stay wrong, so the old heat bar still shows (`BACKUP`) |
 | A bigger blow deals the difference in Bedrock too | written about the game in general, not Bedrock by name | found out by itself, then as before |
 | The long particle lies along the shot | Bedrock's particle page, `direction_x` | if refused, the old beam. If it lies wrong or is half as long, his eyes must say so |
+| A script may put a sword into the off hand | `setEquipment`, and packs that do it | Bayonet says so and the sword stays in the bag |
+| Shooting goes on while the chain moves the player each tick | nothing | the trigger may be let go; then the swing needs another way to move him |
+| The place of the new button is free | drawn for one phone size | move it: `GUN_AT` in `hud_gen.py` |
 | The glowing material works with these bones | the chainsword uses it, untested too | the light does not shine in the dark |
 
 The official server could not be loaded from this chat (its address is not allowed here). Before a release: load the pack on it.

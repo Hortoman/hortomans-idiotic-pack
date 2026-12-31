@@ -14,7 +14,7 @@
         }
       },
       "minecraft:display_name": {
-        "value": "Is this a postal reference?\n\n\u00a7r\u00a79+3 Attack Damage per pellet\n\u00a7r\u00a778 pellets, bursts of 2\n\u00a7r\u00a76Crouch: Fetch\u00a7r"
+        "value": "Is this a postal reference?\n\n\u00a7r\u00a79+3 Attack Damage per pellet\n\u00a7r\u00a778 pellets, bursts of 2\n\u00a7r\u00a76Both Barrels + Fetch\u00a77 | Quick\u00a7r"
       },
       "minecraft:max_stack_size": 1,
       "minecraft:hand_equipped": true,

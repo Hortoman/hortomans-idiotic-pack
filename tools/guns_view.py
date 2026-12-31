@@ -6,7 +6,8 @@ from PIL import Image, ImageDraw, ImageFont
 H = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(H); sys.path[:0] = [H, R + "/QoL_BP/design"]
 import held, guns2, mob_raster as M
 SP = json.load(open(R + "/QoL_BP/design/gun_specs.json")); MET = {"iron": "lime", "copper": "blue", "gold": "red"}
-def faces(kind, metal, pose=None, hide=("flash",)):
+def faces(kind, metal, pose=None, hide=("flash",), blade=None):
+    hide = tuple(hide) + tuple("blade_" + n for n in guns2.BLADES if n != blade)
     s = guns2.KINDS[kind](); root = {"name": "gun", "pivot": [0, 0, 0]}; bones, W, Hh = s.bones(root); s.image({"metal": metal, "shot": MET[metal]}).save("/tmp/g2.png"); M.GEO.clear()
     M.GEO["h"] = {"description": {"texture_width": W, "texture_height": Hh}, "bones": [b for b in bones if b["name"] not in hide]}; M.client = lambda m: {"geometry": {"default": "h"}, "textures": {"default": os.path.relpath("/tmp/g2", M.RP)}}; return M.faces("h", 0, pose or {})
 def view(fs, eye, w=600, h=400, pad=1.12, bg=(150, 156, 168)):

@@ -144,16 +144,16 @@ const FACES = { Up: [0, 1, 0], Down: [0, -1, 0], North: [0, 0, -1], South: [0, 0
 export const normal = (face) => { const n = FACES[face]; return n && { x: n[0], y: n[1], z: n[2] }; };
 
 /** Hitscan. A ray from `from` along the unit vector `dir`: stops at the first solid block or living thing, which is hurt.
- *  opts: { shooter, damage, colour, start (where the drawn beam begins), skip(entity), head (how many times the damage on a head), pierce (how many bodies it goes through), wide (of the beam), range }.
+ *  opts: { shooter, damage, colour, start (where the drawn beam begins), skip(entity), boost(entity) (a multiplier), head (how many times the damage on a head), pierce (how many bodies it goes through), wide (of the beam), range }.
  *  Returns { end, hit, crit, kill, dist, face, hits: [{ e, crit, kill, dist, at }] } (hit = the first entity or undefined, face = of the block it ended on). */
-export function shoot(dim, from, dir, { shooter, damage = 1, colour = "red", start, skip, head = 1, pierce = 1, wide, range = RANGE } = {}) {
+export function shoot(dim, from, dir, { shooter, damage = 1, colour = "red", start, skip, head = 1, pierce = 1, wide, range = RANGE, boost } = {}) {
   const hits = []; let ray;
   for (let i = 0; i < pierce; i++) {
     ray = cast(dim, from, dir, range, shooter, (e) => hits.some((h) => h.e.id === e.id) || !!skip?.(e));
     const e = ray.hit; if (!e || hits.some((h) => h.e.id === e.id)) break;
-    const crit = head > 1 && atHead(e, from, dir, ray.dist), at = add(from, dir, ray.dist);
-    if (e.struck) e.struck(damage, shooter, at); else wound(e, damage * (crit ? head : 1), shooter);
-    hits.push({ e, crit, kill: isDown(e), dist: ray.dist, at });
+    const crit = head > 1 && atHead(e, from, dir, ray.dist), at = add(from, dir, ray.dist), n = damage * (crit ? head : 1) * (boost?.(e) ?? 1);
+    if (e.struck) e.struck(n, shooter, at); else wound(e, n, shooter);
+    hits.push({ e, crit, damage: n, kill: isDown(e), dist: ray.dist, at });
     if (e.struck) break;                                          // a body of limbs stops everything
   }
   if (pierce > 1 && ray.hit && hits.length === pierce) ray = { dist: ray.dist, hit: ray.hit };
@@ -176,7 +176,7 @@ export const fall = (dist, f) => (!f ? 1 : dist <= f[0] ? 1 : dist >= f[1] ? f[2
 const tilt = (dir, deg, turn) => (deg ? bloom(dir, deg, ((k) => () => (k++ ? turn / (Math.PI * 2) : 1))(0)) : dir);
 /** A SHOTGUN blast. The pellets that land on one target are added up and dealt at once.
  *  Returns { hits: [{ e, damage, distance, at, kill, pellets }], end (where an unscattered shot would stop), marks: [{ at, face }] of the blocks met }. */
-export function blast(dim, from, dir, { shooter, damage = 1, pellets = 8, spread = 7, range = 24, falloff, twist = 0, colour = "red", start, skip } = {}) {
+export function blast(dim, from, dir, { shooter, damage = 1, pellets = 8, spread = 7, range = 24, falloff, twist = 0, colour = "red", start, skip, boost } = {}) {
   const tally = new Map(), marks = []; let mid = range;
   pattern(pellets, spread, twist).forEach(([deg, turn], i) => {
     const d = tilt(dir, deg, ((turn % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)), { dist, hit, face } = cast(dim, from, d, range, shooter, skip), at = add(from, d, dist); if (!i) mid = dist;
@@ -184,7 +184,7 @@ export function blast(dim, from, dir, { shooter, damage = 1, pellets = 8, spread
     drawBeam(dim, start ?? from, at, colour, 0.035);
   });
   const hits = [...tally.values()];
-  for (const h of hits) { if (h.e.struck) h.e.struck(h.damage, shooter, h.at); else wound(h.e, h.damage, shooter); h.kill = isDown(h.e); }
+  for (const h of hits) { h.damage *= boost?.(h.e) ?? 1; if (h.e.struck) h.e.struck(h.damage, shooter, h.at); else wound(h.e, h.damage, shooter); h.kill = isDown(h.e); }
   light(dim, add(from, dir, Math.max(0, mid - 0.6)));
   return { hits, end: add(from, dir, mid), marks };
 }

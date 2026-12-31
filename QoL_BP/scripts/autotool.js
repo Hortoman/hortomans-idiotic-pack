@@ -121,7 +121,7 @@ export function initAutoTool() {
 }
 
 // Weapon score: sword > axe of the same material, Sharpness adds. Nearly broken weapons are skipped.
-const WEAPON_DMG = { sword: { wooden: 5, golden: 5, stone: 6, copper: 6, iron: 7, diamond: 8, netherite: 9 }, axe: { wooden: 4, golden: 4, stone: 5, copper: 5, iron: 6, diamond: 7, netherite: 8 } };
+export const WEAPON_DMG = { sword: { wooden: 5, golden: 5, stone: 6, copper: 6, iron: 7, diamond: 8, netherite: 9 }, axe: { wooden: 4, golden: 4, stone: 5, copper: 5, iron: 6, diamond: 7, netherite: 8 } };
 function weaponScore(item) {
   if (!item) return -1;
   const m = /^minecraft:(\w+)_(sword|axe)$/.exec(item.typeId);
@@ -136,6 +136,7 @@ function weaponScore(item) {
 function upgradeWeapon(player, now, st) {
   const c = player.getComponent("minecraft:inventory").container;
   const held = player.selectedSlotIndex;
+  if (/^qol:(laser_(gun|shotgun|rifle)|postal)/.test(c.getItem(held)?.typeId ?? "")) return;   // T52: a gun strikes for itself, with what is under its barrel
   let best = held, bestScore = weaponScore(c.getItem(held));
   for (let i = 0; i < 9; i++) {
     const sc = weaponScore(c.getItem(i));
