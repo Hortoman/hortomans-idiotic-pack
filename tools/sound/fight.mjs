@@ -1,0 +1,23 @@
+// A whole made-up fight against the hydra on the real scripts, from its sleep to its end, with the conductor listening. Writes what plays when: node fight.mjs [seed] -> out/hydra/fight.json, and checks it.
+import { mkdtempSync, mkdirSync, cpSync, writeFileSync, readFileSync } from "fs"; import { tmpdir } from "os"; import { join, dirname } from "path"; import { fileURLToPath } from "url"; import { spawnSync } from "child_process";
+const here = dirname(fileURLToPath(import.meta.url)), BP = join(here, "../../QoL_BP");
+if (!process.env.INNER) {
+  const T = mkdtempSync(join(tmpdir(), "fight-")), pkg = (n, f) => { const d = join(T, "node_modules/@minecraft", n); mkdirSync(d, { recursive: true }); cpSync(join(BP, "tests", f), join(d, "index.js")); writeFileSync(join(d, "package.json"), JSON.stringify({ name: "@minecraft/" + n, version: "2.5.0", type: "module", main: "index.js" })); };
+  pkg("server", "stub_server.js"); pkg("server-ui", "stub_ui.js"); cpSync(join(BP, "scripts"), join(T, "scripts"), { recursive: true }); for (const f of ["world_mock.mjs", "boss_lab.mjs", "cenote_land.mjs", "hydra_test.mjs"]) cpSync(join(BP, "tests", f), join(T, f)); writeFileSync(join(T, "package.json"), '{"type":"module"}');
+  cpSync(join(here, "conductor.js"), join(T, "conductor.js")); cpSync(fileURLToPath(import.meta.url), join(T, "fight.mjs"));
+  process.exit(spawnSync("node", ["fight.mjs"], { cwd: T, stdio: "inherit", env: { ...process.env, INNER: here, LOOK: "1", SEED: process.argv[2] ?? "1", QOL_BP: BP, QOL_RP: join(BP, "../QoL_RP") } }).status);
+}
+const O = join(process.env.INNER, "out/hydra"), score = JSON.parse(readFileSync(join(O, "score.json"))), { conductor } = await import("./conductor.js"), { fight, PEOPLE } = await import("./hydra_test.mjs"), H = await import("./scripts/hydra.js"), { BODIES } = await import("./scripts/hydra_data.js"), K = H.kit;
+const c = conductor(score), orders = [], states = [], sound = []; let bad = 0, tick = 0, was, silent = 0, worst = 0; const ok = (q, m) => { if (!q) bad++; console.log(q ? "ok  " : "FAIL", m); };
+const orig = c.step.bind(c), go = (B) => { for (const o of orig(tick, B)) orders.push([tick, o]); const s = B.map((b) => `${b.ph}:${b.act}`).join(" "); if (s !== was) { states.push([tick, s]); was = s; } silent = c.bed || c.scene ? 0 : silent + 1; worst = Math.max(worst, silent); tick++; };
+for (let i = 0; i < 160; i++) go([{ ph: "1", act: "limp", t: i, stage: "sleep" }]);          // eight seconds of cave before anybody comes near
+let first = true; const S = fight("1", PEOPLE.careful, { limit: 14000, see: (F) => { if (first && F[0]) { first = false; const f = F[0]; K.body(f, "1", "limp"); f.stage = "sleep"; } go(F.map((f) => ({ ph: f.ph, act: f.act, t: f.t, stage: f.stage }))); } });
+for (let i = 0; i < 300; i++) go([]);
+// the blows of a scene against the ticks in which the script really had them
+const seen = orders.filter(([, o]) => o.scene); for (const [t, o] of seen) { const cutAt = orders.find(([u, q]) => u > t && q.cut === o.scene)?.[0]; sound.push([o.scene, t, cutAt]); }
+ok(S.ticks < 14000 && !K.fights.size, `the fight ends, ${(S.ticks / 20).toFixed(0)} s`); for (const n of ["wake", "crack", "fall", "climb", "neck", "chest", "torn"]) ok(sound.some(([m]) => m === n), `${n} was heard, ${sound.filter(([m]) => m === n).length} time(s)`);
+ok(sound.some(([m]) => /^(clash|chase|pass)$/.test(m)) && sound.some(([m]) => /^end/.test(m)), "the twins meet and it ends, both with their music");
+const W = orders.find(([, o]) => o.scene === "wake")?.[0], Z = orders.findLast(([, o]) => /^end/.test(o.scene ?? ""))?.[0]; ok(!orders.some(([t, o]) => o.bed === score.place && t > W && t < Z), "the quiet cave is never heard in the middle of the fight");
+let off = 0; for (const [n, t] of sound) { const at = states.filter(([u]) => u <= t).at(-1), k = at[1].split(" ").find((q) => score.when.scene[q] === n); off = Math.max(off, k ? Math.abs(t - at[0]) : 99); } ok(off <= 1, `every scene begins with its clip (at most ${off} tick off)`);
+ok(worst <= 1, `never without music by mistake: longest hole ${worst} ticks`); ok(orders.filter(([, o]) => o.bed).every(([t, o]) => score.sounds[o.bed]), "every bed exists"); const flick = orders.filter(([, o]) => o.bed).map(([t]) => t).reduce((m, t, i, a) => i ? Math.min(m, t - a[i - 1]) : m, 1e9); ok(flick > 40, `no bed is thrown away after a blink: shortest time between two starts ${(flick / 20).toFixed(1)} s`);
+writeFileSync(join(O, "fight.json"), JSON.stringify({ seed: +process.env.SEED, ticks: tick, orders, states })); console.log(orders.map(([t, o]) => `${(t / 20).toFixed(1)}s ${o.scene ? "SCENE " + o.scene : o.cut ? "cut " + o.cut : "bed " + o.bed}`).join(" | ")); process.exit(bad ? 1 : 0);
