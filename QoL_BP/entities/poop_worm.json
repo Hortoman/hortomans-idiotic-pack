@@ -1,0 +1,77 @@
+{
+ "format_version": "1.21.0",
+ "minecraft:entity": {
+  "description": {
+   "identifier": "qol:poop_worm",
+   "is_spawnable": false,
+   "is_summonable": true,
+   "is_experimental": false,
+   "properties": {
+    "qol:act": {
+     "type": "int",
+     "range": [
+      0,
+      6
+     ],
+     "default": 1,
+     "client_sync": true
+    },
+    "qol:fat": {
+     "type": "bool",
+     "default": false,
+     "client_sync": true
+    }
+   }
+  },
+  "components": {
+   "minecraft:type_family": {
+    "family": [
+     "qol_poop_worm",
+     "monster"
+    ]
+   },
+   "minecraft:health": {
+    "value": 12,
+    "max": 12
+   },
+   "minecraft:collision_box": {
+    "width": 0.7,
+    "height": 0.5
+   },
+   "minecraft:movement": {
+    "value": 0
+   },
+   "minecraft:knockback_resistance": {
+    "value": 0.6
+   },
+   "minecraft:nameable": {},
+   "minecraft:physics": {},
+   "minecraft:pushable": {
+    "is_pushable": false,
+    "is_pushable_by_piston": true
+   },
+   "minecraft:breathable": {
+    "total_supply": 15,
+    "suffocate_time": 0,
+    "breathes_water": true,
+    "breathes_solids": true
+   },
+   "minecraft:damage_sensor": {
+    "triggers": [
+     {
+      "cause": "suffocation",
+      "deals_damage": "no"
+     },
+     {
+      "cause": "fall",
+      "deals_damage": "no"
+     }
+    ]
+   },
+   "minecraft:loot": {
+    "table": "loot_tables/entities/poop_worm.json"
+   },
+   "minecraft:conditional_bandwidth_optimization": {}
+  }
+ }
+}

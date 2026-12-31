@@ -1,0 +1,192 @@
+{
+ "format_version": "1.10.0",
+ "animation_controllers": {
+  "controller.animation.qol_poop_worm.act": {
+   "initial_state": "a0",
+   "states": {
+    "a0": {
+     "animations": [
+      "crawl"
+     ],
+     "transitions": [
+      {
+       "a1": "q.property('qol:act') == 1"
+      },
+      {
+       "a2": "q.property('qol:act') == 2"
+      },
+      {
+       "a3": "q.property('qol:act') == 3"
+      },
+      {
+       "a4": "q.property('qol:act') == 4"
+      },
+      {
+       "a5": "q.property('qol:act') == 5"
+      },
+      {
+       "a6": "q.property('qol:act') == 6"
+      }
+     ],
+     "blend_transition": 0.12
+    },
+    "a1": {
+     "animations": [
+      "burst"
+     ],
+     "transitions": [
+      {
+       "a0": "q.property('qol:act') == 0"
+      },
+      {
+       "a2": "q.property('qol:act') == 2"
+      },
+      {
+       "a3": "q.property('qol:act') == 3"
+      },
+      {
+       "a4": "q.property('qol:act') == 4"
+      },
+      {
+       "a5": "q.property('qol:act') == 5"
+      },
+      {
+       "a6": "q.property('qol:act') == 6"
+      }
+     ],
+     "blend_transition": 0.12
+    },
+    "a2": {
+     "animations": [
+      "spring"
+     ],
+     "transitions": [
+      {
+       "a0": "q.property('qol:act') == 0"
+      },
+      {
+       "a1": "q.property('qol:act') == 1"
+      },
+      {
+       "a3": "q.property('qol:act') == 3"
+      },
+      {
+       "a4": "q.property('qol:act') == 4"
+      },
+      {
+       "a5": "q.property('qol:act') == 5"
+      },
+      {
+       "a6": "q.property('qol:act') == 6"
+      }
+     ],
+     "blend_transition": 0.12
+    },
+    "a3": {
+     "animations": [
+      "feast"
+     ],
+     "transitions": [
+      {
+       "a0": "q.property('qol:act') == 0"
+      },
+      {
+       "a1": "q.property('qol:act') == 1"
+      },
+      {
+       "a2": "q.property('qol:act') == 2"
+      },
+      {
+       "a4": "q.property('qol:act') == 4"
+      },
+      {
+       "a5": "q.property('qol:act') == 5"
+      },
+      {
+       "a6": "q.property('qol:act') == 6"
+      }
+     ],
+     "blend_transition": 0.12
+    },
+    "a4": {
+     "animations": [
+      "home"
+     ],
+     "transitions": [
+      {
+       "a0": "q.property('qol:act') == 0"
+      },
+      {
+       "a1": "q.property('qol:act') == 1"
+      },
+      {
+       "a2": "q.property('qol:act') == 2"
+      },
+      {
+       "a3": "q.property('qol:act') == 3"
+      },
+      {
+       "a5": "q.property('qol:act') == 5"
+      },
+      {
+       "a6": "q.property('qol:act') == 6"
+      }
+     ],
+     "blend_transition": 0.12
+    },
+    "a5": {
+     "animations": [
+      "sink"
+     ],
+     "transitions": [
+      {
+       "a0": "q.property('qol:act') == 0"
+      },
+      {
+       "a1": "q.property('qol:act') == 1"
+      },
+      {
+       "a2": "q.property('qol:act') == 2"
+      },
+      {
+       "a3": "q.property('qol:act') == 3"
+      },
+      {
+       "a4": "q.property('qol:act') == 4"
+      },
+      {
+       "a6": "q.property('qol:act') == 6"
+      }
+     ],
+     "blend_transition": 0.12
+    },
+    "a6": {
+     "animations": [
+      "wither"
+     ],
+     "transitions": [
+      {
+       "a0": "q.property('qol:act') == 0"
+      },
+      {
+       "a1": "q.property('qol:act') == 1"
+      },
+      {
+       "a2": "q.property('qol:act') == 2"
+      },
+      {
+       "a3": "q.property('qol:act') == 3"
+      },
+      {
+       "a4": "q.property('qol:act') == 4"
+      },
+      {
+       "a5": "q.property('qol:act') == 5"
+      }
+     ],
+     "blend_transition": 0.12
+    }
+   }
+  }
+ }
+}

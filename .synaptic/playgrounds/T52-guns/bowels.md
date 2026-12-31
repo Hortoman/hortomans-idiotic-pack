@@ -21,3 +21,9 @@ tags: [game, poop]
 **Only believed, not seen:** a block wider than its place (giant, 25 x 19 x 22 of the 30 allowed) is drawn whole; `placement_filter` makes it pop off when the ground goes; one shape shows in the hand (`item_visual`); the farts are made by formula and nobody has heard them.
 
 Files: `scripts/bowels.js`, `make_poop.py`, `tools/poop_view.py`, test `bowels_test`. The pieces: [odd guns](odd-guns.md).
+
+## The poop worm (T57, 2.102.0)
+His order, 2026-12-31: "a very small chance every medium poop and every large poop spawns and immediately turn into a nyaralanthotep poop worm or two, respectively that disappears underground after feeding". Read as: medium one, giant two.
+- Body, both skins and moves: `tools/nyarlathotep/living/leech.py`, copied at 0.6 by `QoL_BP/make_worm.py`. `sink` is `burst` backwards. Led wholly by `scripts/worm.js`, no game AI.
+- **My choices, his to change:** chance 1 in 50; 12 health; 2 damage four times; bites animals and monsters too; spares tamed and massive ones; leaves hungry after 3 misses or 45 s; at most 6; no egg, only the button in Give Mod Items; not in the zoo.
+- Only turds that are *left* can live (`leave()` in bowels.js), not placed ones. The rest of Nyarlathotep (T36) stays out of the pack until he says so.

@@ -322,3 +322,4 @@ entity.qol:poop_bomb_thrown.name=Poop Bomb
 tile.qol:poop_small.name=Small Poop
 tile.qol:poop_medium.name=Medium Turd
 tile.qol:poop_giant.name=Giant Shit
+entity.qol:poop_worm.name=Poop Worm of Nyarlathotep

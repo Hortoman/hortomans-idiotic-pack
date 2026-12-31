@@ -1,0 +1,38 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "qol:poop_worm",
+   "materials": {
+    "default": "entity_alphatest"
+   },
+   "textures": {
+    "default": "textures/entity/qol_poop_worm",
+    "fat": "textures/entity/qol_poop_worm_fat"
+   },
+   "geometry": {
+    "default": "geometry.qol_poop_worm",
+    "fat": "geometry.qol_poop_worm_fat"
+   },
+   "animations": {
+    "crawl": "animation.qol_poop_worm.crawl",
+    "burst": "animation.qol_poop_worm.burst",
+    "spring": "animation.qol_poop_worm.spring",
+    "feast": "animation.qol_poop_worm.feast",
+    "home": "animation.qol_poop_worm.home",
+    "sink": "animation.qol_poop_worm.sink",
+    "wither": "animation.qol_poop_worm.wither",
+    "act": "controller.animation.qol_poop_worm.act"
+   },
+   "scripts": {
+    "scale": "0.6",
+    "animate": [
+     "act"
+    ]
+   },
+   "render_controllers": [
+    "controller.render.qol_poop_worm"
+   ]
+  }
+ }
+}

@@ -28,6 +28,7 @@ import { placeTower, whereBabel, rebuildBabel } from "./babel.js";
 import { giveMecca } from "./mecca.js";
 import { fireLaser } from "./lasers.js";
 import { gunInHand, useAbility } from "./lasergun.js";
+import { hatch } from "./worm.js";
 import { setLevel as fillBowels } from "./bowels.js";
 import { fitBayonet, bayonet } from "./gun_melee.js";
 import { giveSatanItem, DEAD_BAT, DARK_PACT } from "./satanist.js";
@@ -1113,6 +1114,7 @@ const ITEMS_PAGE = page("Give Mod Items", "Split into 3 groups", ICON("items"), 
     give("Nailguns", "Iron, copper & gold", "textures/items/qol_nailgun_copper", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:nailgun_" + m))[0]),
     give("Chocolate Hoses", "With 64 poop to load them", "textures/items/qol_chocolate_hose_copper", (p) => { ["iron", "copper", "gold"].forEach((m) => giveChain(p, "qol:chocolate_hose_" + m)); return giveChain(p, "qol:poop", 64); }),
     give("Turds", "4 small, 4 medium, 4 giant", "textures/items/qol_poop", (p) => ["small", "medium", "giant"].map((k) => giveChain(p, "qol:poop_" + k, 4))[0]),
+    action("Call a Poop Worm", "It comes out of the ground four blocks ahead", "textures/items/qol_poop", (p) => { const l = p.location, v = p.getViewDirection(), n = Math.hypot(v.x, v.z) || 1; hatch(p.dimension, { x: l.x + v.x / n * 4, y: l.y, z: l.z + v.z / n * 4 }); return "close"; }),
     action("Fill my poop meter", "To 95: crouch, or wait for it", "textures/items/qol_poop", (p) => { fillBowels(p, 95); return "close"; }),
     give("Poop Bombs", "16; slows and poisons an area", "textures/items/qol_poop_bomb", (p) => giveChain(p, "qol:poop_bomb", 16)),
     give("64 Tantalum Nuggets", "Laser ammo", "textures/items/qol_tantalum_nugget", (p) => giveChain(p, "qol:tantalum_nugget", 64)),
