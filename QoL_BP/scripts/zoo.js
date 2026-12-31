@@ -33,15 +33,17 @@ const GEAR = ["minecraft:netherite_sword", "minecraft:netherite_pickaxe", "minec
 // Every size of an animal has its own box (his order): young, teenage where there is one, grown.
 const STAGE_NO = { young: 0, teen: 1, adult: 2 }, STAGE_NAME = { young: "young", teen: "teenage" };
 export const exhibits = (data = ZOO) => data.mobs.flatMap((m) => [...(m.stages ?? []).map((s) => ({ ...m, stage: s, name: `${m.name} (${STAGE_NAME[s]})`, large: false, w: (m.w ?? 1) / 2, h: (m.h ?? 1) / 2 })), m]);
-export const plan = (data = ZOO, wings = WINGS) => layout({ ...data, mobs: exhibits(data) }, wings);
-export function supplies(data = ZOO) {
-  return { "Mod items": data.items, "Mod blocks": data.blocks, "Spawn eggs": data.mobs.map((m) => m.id + "_spawn_egg"), "Food and lures": data.foods, "Gear": GEAR };
-}
-export const signature = (data = ZOO) => {
+const layOut = (data, wings) => layout({ ...data, mobs: exhibits(data) }, wings), signOf = (data) => {
   const s = LAYOUT + JSON.stringify(data) + GEAR.join();
   let h = 0; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;
   return String(h);
 };
+let ours, oursSign;                      // our own zoo never changes while the game runs, and zooTick asks twice a second: worked out once. Read only, everybody shares it
+export const plan = (data = ZOO, wings = WINGS) => (data === ZOO && wings === WINGS ? (ours ??= layOut(data, wings)) : layOut(data, wings));
+export function supplies(data = ZOO) {
+  return { "Mod items": data.items, "Mod blocks": data.blocks, "Spawn eggs": data.mobs.map((m) => m.id + "_spawn_egg"), "Food and lures": data.foods, "Gear": GEAR };
+}
+export const signature = (data = ZOO) => (data === ZOO ? (oursSign ??= signOf(data)) : signOf(data));
 
 // ---- building
 /** A fill as commands of at most MAX_FILL blocks each (the game's limit). */
