@@ -45,7 +45,8 @@ Four parts. Each has one note to start with, in bold; the others are opened when
 - [class, tier, looks](mob-ranks.md) and [rank, alpha, cousin](species-ranks.md): how much work a species deserves, how good one individual is. Two drafts that disagree; the top of each says which to read
 - [the megafauna's behaviour](megafauna-family.md): their bodies are in the pack, this is what they would do
 
-*Showing one*
+*Showing one, and hearing what he thinks*
+- [comments that point](mob-sheet.md): a mob is ready to be judged, or is to change: he touches a part and leaves a note
 - [family page](family-page.md): a finished design of several · [creature page](creature-page.md): one animal, front and back
 
 ## Bosses
@@ -73,7 +74,7 @@ Four parts. Each has one note to start with, in bold; the others are opened when
 
 **Start: [release steps](release-steps.md)**, whenever the game changed.
 
-- [testing](testing.md): what can be proved from here, what cannot, and how to run it
+- [testing](testing.md): what can be proved from here, what cannot, and how to run it · [checks on the finished files](../../../tools/check/README.md)
 - [his narrated videos](video-feedback-playbook.md): he sends a recording of a test
 - [how to look at a place before he does](generation-handoff.md): builds, islands, land: method and tools
 - [helpers write](helpers.md): before sending a subagent

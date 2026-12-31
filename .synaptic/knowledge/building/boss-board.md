@@ -39,6 +39,7 @@ For whoever needs one. A boss with its own way keeps it.
 | Any boss against any boss or a team, to watch or as odds of 20 | [the arena](arena.md), `tools/arena/` |
 | A whole fight to watch, boss against warden or against a player with archers | `tests/boss_duel.mjs`, `tests/boss_party.mjs` (`OUT=`) write it down, `tools/humbaba/living/fight_page.py` makes a live page of it |
 | Impossible poses in moves (blade in the body, feet in the floor) | `tools/humbaba/living/sense.py` |
+| His remarks, each tied to a part, a move and a second | [`tools/sheet/sheet.py`](../../../tools/sheet/README.md), for any mob or boss |
 | Faces nobody sees | `seen` in `tools/ik/mesh.py`; example `nyarlathotep/living/slim.py` |
 | Heavy sculpt onto few faces | `tools/ik/bake.py`, `clay.py`; hydra's `light.py` |
 | Paint with height | `tools/ik/brush.py` |

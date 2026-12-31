@@ -1,0 +1,48 @@
+{
+ "parts": [
+  ["head|hd", "head", "Head", "Cabeza"], ["jaw|jw", "jaw", "Jaw", "Mandíbula"], ["beak|bill", "beak", "Beak", "Pico"], ["nose|snout", "nose", "Nose", "Hocico"],
+  ["tongue|tonguerag", "tongue", "Tongue", "Lengua"], ["lip", "lip", "Lip", "Labio"], ["cheek", "cheek", "Cheek", "Mejilla"], ["fang.*|tooth|teeth|tusk", "teeth", "Teeth", "Dientes"],
+  ["whisk", "whiskers", "Whiskers", "Bigotes"], ["eye|eyes_wide", "eye", "Eye", "Ojo"], ["iris", "iris", "Iris", "Iris"], ["pupil", "pupil", "Pupil", "Pupila"],
+  ["glint", "glint", "Glint in the eye", "Brillo del ojo"], ["lid|lidd|low", "lid", "Eyelids", "Párpados"], ["brow", "brow", "Brow", "Ceja"], ["ear", "ear", "Ear", "Oreja"],
+  ["horn", "horn", "Horn", "Cuerno"], ["crest|comb", "crest", "Crest", "Cresta"], ["wattle", "wattle", "Throat pouch", "Bolsa de la garganta"],
+  ["feel|ant|scape|whip", "feeler", "Feelers", "Antenas"], ["neck|nk", "neck", "Neck", "Cuello"], ["body|torso|trunk", "body", "Body", "Tronco"], ["chest|chest_chest", "chest", "Chest", "Pecho"],
+  ["chest_rib|rib", "ribs", "Ribs", "Costillas"], ["waist", "waist", "Waist", "Cintura"], ["hips|hip|rump", "hips", "Hips", "Cadera"], ["spine|spine_spine|mid", "spine", "Back", "Lomo"],
+  ["clav", "shoulder", "Shoulder", "Hombro"], ["gut.*", "guts", "Guts", "Tripas"], ["ab|gaster", "abdomen", "Abdomen", "Abdomen"], ["seg|ring", "segments", "Segments", "Segmentos"],
+  ["fore", "forewing", "Front wings", "Alas de delante", "hind"], ["hind", "hindwing", "Hind wings", "Alas de detrás", "fore"],
+  ["f[abc]|finger|fingers|fin(up|low)", "finger", "Fingers", "Dedos"], ["F", "foreleg", "Front leg", "Pata delantera", "H"], ["F|fore|forearm|lower", "forearm", "Forearm", "Antebrazo"],
+  ["U|upper", "upperarm", "Upper arm", "Brazo"], ["W|hand", "hand", "Hand", "Mano"], ["palm|padarm", "palm", "Palm", "Palma"], ["C", "digit", "Fingers", "Dedos"],
+  ["arm|Arm|armRs|armLs|ar", "arm", "Arm", "Brazo"], ["claw.*|nail.*|blade", "claw", "Claws", "Uñas"], ["wing", "wing", "Wing", "Ala"], ["wingtip|tip", "tip", "Tip", "Punta"],
+  ["fold", "wingfold", "Folded wing", "Ala plegada"], ["fe|femur", "femur", "Femur", "Fémur"], ["ti|tib|tibia", "tibia", "Tibia", "Tibia"], ["tarsus", "tarsus", "Tarsus", "Tarso"],
+  ["ta", "tarsus", "Tarsus", "Tarso", "fe"], ["t[abc]", "toe", "Toes", "Dedos del pie"], ["toe.*|toes|tip_(in|out|mid)", "toe", "Toes", "Dedos del pie"],
+  ["H", "hindleg", "Hind leg", "Pata trasera"], ["T|thigh|thighw", "thigh", "Thigh", "Muslo"], ["S|shin|shinw", "shin", "Shin", "Pierna"], ["M|meta|metar|metal", "instep", "Instep", "Empeine"],
+  ["P|foot", "foot", "Foot", "Pie"], ["knee", "knee", "Knee", "Rodilla"], ["heel", "heel", "Heel", "Talón"], ["ankle", "ankle", "Ankle", "Tobillo"],
+  ["leg.*|Leg|stilt|lg|f[lr]|h[lr]", "leg", "Leg", "Pata"], ["flip.*", "flipper", "Flipper", "Aleta"], ["sail", "sail", "Sail", "Vela"], ["quill|spikes", "quills", "Quills", "Púas"],
+  ["fur|fu", "fur", "Fur", "Pelo"], ["droola|drool", "drool", "Drool", "Baba"], ["cord.*", "cords", "Cords", "Cuerdas"], ["wisp", "wisps", "Wisps", "Jirones"],
+  ["flesh_.*", "flesh", "Flesh", "Carne"], ["band.*", "bands", "Bands", "Bandas"], ["tamed|saddle|rein.*", "gear", "Saddle and gear", "Silla y arreos"], ["sword", "sword", "Sword", "Espada"],
+  ["coxa", "coxa", "Hip of the leg", "Cadera de la pata"], ["tail", "tail", "Tail", "Cola"], ["tuft", "tailtip", "Tail tip", "Punta de la cola"],
+  ["fan", "tailfan", "Tail fan", "Abanico de la cola"], ["sting", "sting", "Sting", "Aguijón"], ["fluke", "fluke", "Tail fluke", "Aleta de la cola"]
+ ],
+ "moves": {
+  "idle": ["At rest", "Reposo"], "stand": ["Standing", "De pie"], "walk": ["Walk", "Andar"], "run": ["Run", "Correr"], "attack": ["Attack", "Atacar"], "warn": ["Warning", "Avisar"], "threat": ["Threat", "Amenaza"], "sleep": ["Sleep", "Dormir"], "rest": ["Rest", "Descansar"], "sit": ["Sit", "Sentarse"], "eat": ["Eat", "Comer"], "bite": ["Bite", "Morder"], "swim": ["Swim", "Nadar"], "fly": ["Fly", "Volar"], "dig": ["Dig", "Cavar"], "jump": ["Jump", "Saltar"], "roar": ["Roar", "Rugir"], "scream": ["Scream", "Gritar"], "death": ["Death", "Morir"], "hurt": ["Hurt", "Recibir un golpe"], "stagger": ["Stagger", "Tambalearse"], "grab": ["Grab", "Agarrar"], "swipe": ["Swipe", "Zarpazo"], "lunge": ["Lunge", "Embestida"], "rear": ["Rear up", "Alzarse"], "curl": ["Curl up", "Enroscarse"], "soft": ["Tender", "Ternura"], "comb": ["Comb", "Peinar"], "wind": ["Wind the ball", "Devanar"], "snub": ["Snub", "Ofenderse"], "eyes": ["Eyes only", "Solo los ojos"], "creep": ["Creep", "Acechar"], "dance": ["Boogie dance", "Baile Boogie"]
+ },
+ "decide": [
+  ["D.voice", "Voice", "Voz", "Its sounds: calm, warning, hurt.", "Sus sonidos: tranquilo, avisando, herido."],
+  ["D.family", "Female and young", "Hembra y crías", "", ""],
+  ["D.character", "Character", "Carácter", "How it is, in one sentence.", "Cómo es, en una frase."],
+  ["D.warning", "How it warns", "Cómo avisa", "What you see before it attacks, and how you calm it.", "Qué se ve antes de que ataque, y cómo se calma."],
+  ["D.fight", "How it fights", "Cómo pelea", "", ""],
+  ["D.taming", "Taming and riding", "Doma y montura", "", ""],
+  ["D.traces", "What it leaves behind", "Lo que deja en su tierra", "Marks, food, things to use.", "Huellas, comida, cosas que sirven."],
+  ["D.alpha", "Its alpha", "Su alfa", "", ""]
+ ],
+ "views": {"whole": ["Whole", "Entero"], "side": ["Side", "Lado"], "front": ["Front", "Frente"], "behind": ["Behind", "Detrás"], "head": ["Face", "Cara"], "hand": ["Hands", "Manos"], "foot": ["Feet", "Pies"], "eye": ["From your height", "Desde tu altura"]},
+ "marks": {"game": [["In the files", "En los archivos"], ["What the pack has today", "Lo que tiene hoy el pack"]], "missing": [["To decide", "Por decidir"], ["Nothing written yet, talk about it", "Aún no hay nada escrito: cuéntalo"]]},
+ "sections": {"looks": ["Looks", "Aspecto"], "sets": ["Variants", "Variantes"], "parts": ["Parts", "Partes"], "moves": ["Moves", "Movimientos"], "facts": ["Numbers", "Números"], "decide": ["To talk about", "Para hablar"]},
+ "facts": {"size": ["Size", "Tamaño"], "health": ["Health", "Vida"], "attack": ["Blow", "Golpe"], "speed": ["Speed", "Velocidad"], "wild": ["In the wild", "En el mundo"], "loot": ["What it drops", "Lo que suelta"], "weight": ["What it costs to draw", "Lo que cuesta dibujarlo"],
+  "hearts": ["{} points, {} hearts.", "{} puntos, {} corazones."], "blow": ["{} points a blow.", "{} puntos por golpe."], "noblow": ["None in its own file; a script may still make it attack.", "Ninguno en su archivo; puede que un guion le haga atacar."], "speeds": ["{} (a player walks at 0.1).", "{} (una persona anda a 0,1)."], "isWild": ["It appears by itself.", "Aparece solo."], "notWild": ["It has no spawn rule: it does not appear by itself.", "No tiene regla de aparición: no sale solo."], "lootHas": ["Table {}.", "Tabla {}."], "lootNone": ["Nothing.", "Nada."], "cost": ["{} boxes, {} faces, {} bones, sheet of {} x {}.", "{} cajas, {} caras, {} huesos, lámina de {} x {}."], "other": ["The other way", "La otra forma"], "asis": ["At rest", "En reposo"], "set": ["Set", "Juego"]},
+ "ui": {
+  "touch": ["Touch a part or a line", "Toca una parte o una línea"], "right": [" right", " derecha"], "left": [" left", " izquierda"], "box": ["box", "caja"], "of": ["{} of {}", "{} de {}"], "person": ["Person beside it", "Persona al lado"], "size": ["{} blocks tall at rest and {} long. You are 1.8: the grey figure is a person.", "Mide {} bloques de alto en reposo y {} de largo. Tú mides 1,8: la figura gris es una persona."],
+  "note": ["Note", "Nota"], "notes": ["Notes", "Notas"], "write": ["What you think of this", "Qué opinas de esto"], "save": ["Keep", "Guardar"], "close": ["Close", "Cerrar"], "copy": ["Copy all", "Copiar todo"], "copied": ["Copied. Paste it in the chat.", "Copiado. Pégalo en el chat."], "byhand": ["Could not copy by itself: hold the text below and copy it.", "No se ha podido copiar solo: mantén pulsado el texto de abajo y cópialo."], "delete": ["Delete", "Borrar"], "empty": ["Touch a part, press Note, write or dictate. When you finish: Copy all, and paste it in the chat.", "Toca una parte, pulsa Nota y escribe o dicta. Al acabar: Copiar todo, y lo pegas en el chat."],
+  "play": ["Play or stop", "Reproducir o parar"], "back": ["One frame back", "Una imagen atrás"], "next": ["One frame on", "Una imagen adelante"], "time": ["Moment of the move", "Momento del movimiento"], "speed": ["Speed", "Velocidad"], "animal": ["The animal in 3D. Drag to turn it, touch a part to point at it", "El animal en 3D. Arrastra para girarlo, toca una parte para señalarla"], "fail": ["This browser cannot draw in 3D here. The list still works.", "Este navegador no puede dibujar en 3D aquí. La lista de la ficha sí funciona."], "code": ["Code for recordings", "Código para grabar"]
+ }
+}
