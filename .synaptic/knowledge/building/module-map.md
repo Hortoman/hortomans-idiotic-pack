@@ -155,6 +155,9 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | gun_damage.js | how a blow is dealt within the half second a hurt mob is protected; finds out which of three ways the game has |
 | gun_feel.js | what a shot looks and sounds like, and the wires (cooldowns) by which the gun in the hand hears of it |
 | gun_data.js | generated from `design/gun_specs.json` by `make_lasers.py`: every number of the guns |
+| nailgun.js | nails in the legs, the held charge, mobs carried to the wall and pinned, the charge that goes off |
+| poop.js | poop: what it does to whoever is hit, thrown and as a bomb, where it comes from |
+| hose_song.js | the song of the chocolate hose: starts at the singing, goes on where it stopped |
 | lasergun.js | the player's guns: bursts, heat, the ability of each, heads, friends, help for thumbs |
 | portal.js | the Martian Beacon |
 | boss_brain.js | What any boss needs to choose: weights by distance, cooldown, repetition; limb-to-body distance. Pure, no game calls |

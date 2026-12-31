@@ -294,6 +294,7 @@ const F = {
   sonarPing: { k: "sonarPing", t: "toggle", l: "§f§lSweep when you stop crouching§r §7(layer by layer; short crouch: only near you)" },
   gestures: { k: "gestures", t: "toggle", l: "§f§lLook + sneak gestures§r §7(down: Quick Wheel, up: Map)", tip: "ON by default. Stand still, then sneak: looking straight down opens the Quick Wheel, straight up opens the Map Menu (or closes Full Map). Turn off here if it bothers you while building." },
   hudButton: { k: "hudButton", t: "toggle", l: "§f§lMenu button§r §7(top of the screen: Quick Wheel)" },
+  gunButtonAt: { k: "gunButtonAt", t: "choice", l: "§f§lPlace of the gun button", opts: ["Right, above the hotbar", "Left, above the hotbar", "Top, beside the wheel"] },
   gunButton: { k: "gunButton", t: "toggle", l: "§f§lGun button§r §7(the ability of the gun in your hand; keep slot 8 empty)" },
   mapButton: { k: "mapButton", t: "toggle", l: "§f§lMap button§r §7(the compass; keep slot 8 empty)" },
   menuItem: { k: "menuItem", t: "toggle", l: "§f§lPack Menu item§r §7(in your bag: use it for the wheel)", get: (c, p) => wantsItem(p) },
@@ -867,7 +868,7 @@ const TOOL_DETAILS_FORM = form("Tool Details", "Limits, replant, crops, drops & 
 ]);
 
 const CONTROLS_FORM = form("Controls & HUD", "Buttons, meter, countdown & gestures", ICON("controls"), [
-  hdr("Buttons & Item"), F.hudButton, F.mapButton, F.gunButton, F.menuItem,
+  hdr("Buttons & Item"), F.hudButton, F.mapButton, F.gunButton, F.gunButtonAt, F.menuItem,
   lbl("§7The buttons need slot 9 empty or holding the Pack Menu. /qol:menu always works."),
   div(), hdr("On the Screen"), F.jadeHud, F.idiotMeter, F.eventTimer,
   div(), hdr("Gestures & Mounts"), F.gestures, F.petWheel, F.thirdView,
@@ -1104,6 +1105,9 @@ const ITEMS_PAGE = page("Give Mod Items", "Split into 3 groups", ICON("items"), 
     give("Laser Handguns", "Iron, copper & gold", "textures/items/qol_laser_gun_iron", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_gun_" + m))[0]),
     give("Laser Shotguns", "Iron, copper & gold", "textures/items/qol_laser_shotgun_copper", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_shotgun_" + m))[0]),
     give("Laser Assault Rifles", "Iron, copper & gold", "textures/items/qol_laser_rifle_copper", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_rifle_" + m))[0]),
+    give("Nailguns", "Iron, copper & gold", "textures/items/qol_nailgun_copper", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:nailgun_" + m))[0]),
+    give("Chocolate Hoses", "With 64 poop to load them", "textures/items/qol_chocolate_hose_copper", (p) => { ["iron", "copper", "gold"].forEach((m) => giveChain(p, "qol:chocolate_hose_" + m)); return giveChain(p, "qol:poop", 64); }),
+    give("Poop Bombs", "16; slows and poisons an area", "textures/items/qol_poop_bomb", (p) => giveChain(p, "qol:poop_bomb", 16)),
     give("64 Tantalum Nuggets", "Laser ammo", "textures/items/qol_tantalum_nugget", (p) => giveChain(p, "qol:tantalum_nugget", 64)),
     give("Mars Ore Blocks", "Coltan, iron, gold & redstone ores", "textures/blocks/qol_coltan_ore", (p) => ["coltan_ore", "red_terracotta_iron_ore", "white_terracotta_gold_ore", "brown_terracotta_redstone_ore"].map((b) => giveChain(p, "qol:" + b, 4))[0]),
     give("Coltan & Tantalum", "8 coltan, 8 tantalum, 1 redstone", "textures/items/qol_raw_coltan", (p) => { giveChain(p, "qol:raw_coltan", 8); giveChain(p, "qol:tantalum", 8); return giveChain(p, "minecraft:redstone"); }),

@@ -1,0 +1,85 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "qol:chocolate_hose_copper",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/attachable/qol_chocolate_hose_copper",
+        "chain0": "textures/entity/qol_chainsword",
+        "chain1": "textures/entity/qol_chainsword_eyed",
+        "chain2": "textures/entity/qol_chainsword_glimmer",
+        "chain3": "textures/entity/qol_chainsword_breaking",
+        "chain4": "textures/entity/qol_chainsword_awake"
+      },
+      "geometry": {
+        "default": "geometry.qol_laser_hose",
+        "chain0": "geometry.qol_chainsword_held",
+        "chain1": "geometry.qol_chainsword_eyed_held",
+        "chain2": "geometry.qol_chainsword_glimmer_held",
+        "chain3": "geometry.qol_chainsword_breaking_held",
+        "chain4": "geometry.qol_chainsword_awake_held"
+      },
+      "animations": {
+        "first": "animation.qol_laser_gun.first",
+        "third": "animation.qol_laser_gun.third",
+        "live": "animation.qol_laser_gun.live_hose"
+      },
+      "scripts": {
+        "pre_animation": [
+          "v.r = q.cooldown_time_remaining('qol_kick');",
+          "v.s = q.cooldown_time_remaining('qol_slam');",
+          "v.wired = (v.r > 0.0 || v.s > 0.0 || q.cooldown_time_remaining('qol_on') > 0.0) ? 1.0 : 0.0;",
+          "v.t = q.main_hand_item_use_duration > 0.0 ? math.max(0.0, q.main_hand_item_max_duration - (q.main_hand_item_use_duration - q.frame_alpha + 1.0)) : -1.0;",
+          "v.u = v.t < 0.0 ? 99.0 : math.mod(v.t, 7.0);",
+          "v.p = v.u < 2.0 ? 1.0 - v.u / 10.0 : math.max(0.0, 1.0 - (v.u - 2.0) / 10.0);",
+          "v.q = v.wired ? math.min(1.0, v.r / 0.5) : (v.t < 0.0 ? 0.0 : v.p);",
+          "v.side = math.sin((q.life_time + v.r) * 200.0);",
+          "v.star = 1.0 + 0.2 * math.cos((q.life_time + v.r) * 310.0);",
+          "v.z = math.min(1.0, v.s / 0.8);",
+          "v.k = math.pow(v.q, 3.0) * math.cos((1.0 - v.q) * 400.0) + 1.35 * math.pow(v.z, 2.5) * math.cos((1.0 - v.z) * 300.0);",
+          "v.stab = q.cooldown_time_remaining('qol_stab') / 0.35;",
+          "v.j = v.stab > 0.0 ? math.sin(math.pow(1.0 - math.min(1.0, v.stab), 0.6) * 180.0) : 0.0;",
+          "v.b = 0.0;",
+          "v.b = q.is_item_name_any('slot.weapon.offhand', 0, 'minecraft:wooden_sword', 'minecraft:wooden_axe', 'minecraft:wooden_spear') ? 1.0 : v.b;",
+          "v.b = q.is_item_name_any('slot.weapon.offhand', 0, 'minecraft:stone_sword', 'minecraft:stone_axe', 'minecraft:stone_spear') ? 2.0 : v.b;",
+          "v.b = q.is_item_name_any('slot.weapon.offhand', 0, 'minecraft:copper_sword', 'minecraft:copper_axe', 'minecraft:copper_spear') ? 3.0 : v.b;",
+          "v.b = q.is_item_name_any('slot.weapon.offhand', 0, 'minecraft:iron_sword', 'minecraft:iron_axe', 'minecraft:iron_spear') ? 4.0 : v.b;",
+          "v.b = q.is_item_name_any('slot.weapon.offhand', 0, 'minecraft:golden_sword', 'minecraft:golden_axe', 'minecraft:golden_spear') ? 5.0 : v.b;",
+          "v.b = q.is_item_name_any('slot.weapon.offhand', 0, 'minecraft:diamond_sword', 'minecraft:diamond_axe', 'minecraft:diamond_spear', 'minecraft:trident') ? 6.0 : v.b;",
+          "v.b = q.is_item_name_any('slot.weapon.offhand', 0, 'minecraft:netherite_sword', 'minecraft:netherite_axe', 'minecraft:netherite_spear', 'minecraft:mace') ? 7.0 : v.b;",
+          "v.b = q.is_item_name_any('slot.weapon.offhand', 0, 'qol:gilgamesh_chainsword') ? 8.0 : v.b;",
+          "v.b = q.is_item_name_any('slot.weapon.offhand', 0, 'qol:chainsword_eyed') ? 9.0 : v.b;",
+          "v.b = q.is_item_name_any('slot.weapon.offhand', 0, 'qol:chainsword_glimmer') ? 10.0 : v.b;",
+          "v.b = q.is_item_name_any('slot.weapon.offhand', 0, 'qol:chainsword_breaking') ? 11.0 : v.b;",
+          "v.b = q.is_item_name_any('slot.weapon.offhand', 0, 'qol:chainsword_awake') ? 12.0 : v.b;",
+          "v.a = q.cooldown_time_remaining('qol_able_hose') <= 0.0;",
+          "v.back = 0.5;",
+          "v.up = 1.2;",
+          "v.roll = 1.5;",
+          "v.c = 0.0;",
+          "v.h = math.min(1.0, q.cooldown_time_remaining('qol_heat') / 3.333);",
+          "v.rs = q.cooldown_time_remaining('qol_rest') > 0.0 ? 1.0 : 0.0;",
+          "v.hs = v.rs > 0.5 ? 1.0 : v.h;",
+          "v.a = v.a && v.hs > 0.01;"
+        ],
+        "animate": [
+          "live",
+          {
+            "first": "context.is_first_person == 1.0"
+          },
+          {
+            "third": "context.is_first_person == 0.0"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_laser_gun",
+        "controller.render.qol_gun_chain"
+      ]
+    }
+  }
+}

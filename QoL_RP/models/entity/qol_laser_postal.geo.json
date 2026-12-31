@@ -25,7 +25,7 @@
           "binding": "q.item_slot_to_bone_name(context.item_slot)"
         },
         {
-          "name": "body",
+          "name": "kick",
           "parent": "gun",
           "pivot": [
             0,
@@ -1651,7 +1651,7 @@
         },
         {
           "name": "slide",
-          "parent": "body",
+          "parent": "kick",
           "pivot": [
             0,
             -0.6,
@@ -1958,7 +1958,7 @@
         },
         {
           "name": "blade_wooden",
-          "parent": "body",
+          "parent": "kick",
           "pivot": [
             0,
             0.95,
@@ -2473,7 +2473,7 @@
         },
         {
           "name": "blade_stone",
-          "parent": "body",
+          "parent": "kick",
           "pivot": [
             0,
             0.95,
@@ -2988,7 +2988,7 @@
         },
         {
           "name": "blade_copper",
-          "parent": "body",
+          "parent": "kick",
           "pivot": [
             0,
             0.95,
@@ -3503,7 +3503,7 @@
         },
         {
           "name": "blade_iron",
-          "parent": "body",
+          "parent": "kick",
           "pivot": [
             0,
             0.95,
@@ -4018,7 +4018,7 @@
         },
         {
           "name": "blade_golden",
-          "parent": "body",
+          "parent": "kick",
           "pivot": [
             0,
             0.95,
@@ -4533,7 +4533,7 @@
         },
         {
           "name": "blade_diamond",
-          "parent": "body",
+          "parent": "kick",
           "pivot": [
             0,
             0.95,
@@ -5048,7 +5048,7 @@
         },
         {
           "name": "blade_netherite",
-          "parent": "body",
+          "parent": "kick",
           "pivot": [
             0,
             0.95,
@@ -5563,7 +5563,7 @@
         },
         {
           "name": "cat",
-          "parent": "body",
+          "parent": "kick",
           "pivot": [
             0,
             -4,
@@ -6980,7 +6980,7 @@
         },
         {
           "name": "lamp",
-          "parent": "body",
+          "parent": "kick",
           "pivot": [
             0,
             0.5,
@@ -7139,7 +7139,7 @@
         },
         {
           "name": "flash",
-          "parent": "body",
+          "parent": "kick",
           "pivot": [
             0,
             1.2,

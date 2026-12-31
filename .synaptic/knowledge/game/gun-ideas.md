@@ -13,7 +13,7 @@ He asked for many, "so that at least one is interesting statistically" (2026-12-
 **Big and loud**
 1. **Chaingun:** spins up, then never stops; you walk slowly and cannot turn it off at once.
 2. **Tower Buster:** a rocket launcher that fires bricks of Babel; at your feet it is a rocket jump.
-3. **Railgun:** one charged shot through everybody in a line, and through one wall.
+3. *(picked, in the nailgun, 2.99.0)* **Railgun:** one charged shot through everybody in a line, and through one wall.
 4. **Hellhound mortar:** lobs a ball that bounces twice and leaves fire.
 5. **The Last Word:** one bullet, a whole tantalum ingot, kills almost anything; miss and you wait a minute.
 
@@ -28,8 +28,8 @@ He asked for many, "so that at least one is interesting statistically" (2026-12-
 11. **Black hole:** pulls everything into one point for three seconds, then bursts.
 12. **Leash gun:** ties two enemies together; what hurts one hurts the other.
 13. **Bouncing disc:** jumps from wall to wall and comes back to be caught.
-14. **Nail gun:** pins them to the wall behind them.
-15. **Chocolate hose:** slows whoever it covers; the rain's song plays while you hold it.
+14. *(picked, 2.99.0)* **Nail gun:** pins them to the wall behind them.
+15. *(picked, 2.99.0)* **Chocolate hose:** slows whoever it covers; the rain's song plays while you hold it.
 
 **With our animals**
 16. **Ant gun:** fires larvae; they hatch on the target and the colony does the rest.

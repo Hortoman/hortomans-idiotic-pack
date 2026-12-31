@@ -219,6 +219,29 @@ SIGN_ZOOM = (
     ".####..#gggggg#...",
     "........######....",
 )
+SIGN_NAIL = (
+    "..##..............",
+    ".#gg##########....",
+    ".#gggggggggggg##..",
+    ".#gg##########....",
+    "..##..............",
+    "..##..............",
+    ".#gg##########....",
+    ".#gggggggggggg##..",
+    ".#gg##########....",
+    "..##..............",
+)
+SIGN_FLUSH = (
+    "........##........",
+    ".......#gg#.......",
+    "......#gggg#......",
+    ".....#gg##gg#.....",
+    "....#gggggggg#....",
+    "...#gggg##gggg#...",
+    "..#gggggggggggg#..",
+    "..#gggggggggggg#..",
+    "...############...",
+)
 SIGN_WHEEL = (
     "....####....",
     "....####....",
@@ -663,7 +686,7 @@ def make_hud_buttons():
         save(f"qol_btn_ring{tail}", make_btn_plate(26, pressed, 11.2))
     for name, s, rows in (("wheel", 18, SIGN_WHEEL), ("mount", 18, SIGN_MOUNT), ("zoo", 18, SIGN_ZOO), ("map", 26, SIGN_MAP)):
         save(f"qol_sign_{name}", sign(s, rows, SIGN_COLOURS))
-    for name, rows in (("lance", SIGN_LANCE), ("both", SIGN_BOTH), ("vent", SIGN_VENT), ("fetch", SIGN_FETCH), ("zoom", SIGN_ZOOM)):
+    for name, rows in (("lance", SIGN_LANCE), ("both", SIGN_BOTH), ("vent", SIGN_VENT), ("fetch", SIGN_FETCH), ("zoom", SIGN_ZOOM), ("nail", SIGN_NAIL), ("flush", SIGN_FLUSH)):
         save(f"qol_sign_{name}", sign(28, rows, SIGN_COLOURS))
         save(f"qol_sign_{name}_off", sign(28, rows, {**SIGN_COLOURS, "g": (96, 94, 92, 255)}))
 

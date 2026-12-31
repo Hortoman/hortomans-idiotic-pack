@@ -1,0 +1,28 @@
+{
+  "format_version": "1.12",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "qol:qol_poop_bomb_c"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "PPP",
+      "PGP",
+      "PPP"
+    ],
+    "key": {
+      "P": {
+        "item": "qol:poop"
+      },
+      "G": {
+        "item": "minecraft:gunpowder"
+      }
+    },
+    "result": {
+      "item": "qol:poop_bomb"
+    },
+    "priority": 0
+  }
+}

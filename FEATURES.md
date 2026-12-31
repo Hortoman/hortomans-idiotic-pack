@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.98.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.99.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -302,32 +302,44 @@ Book + feather, or `/qol:tome`. Opens the Creaturepedia hub with portrait King f
 
 Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it once: it is then yours. Blow: the last ridden comes. Crouch + blow: pick from the list. Water mounts need water near you; other dimensions do not hear it. A far mount takes a few seconds.
 
-### Guns (2.22.0; rebuilt in 2.95.0, new look in 2.96.0, untested)
+### Guns (2.22.0; rebuilt in 2.95.0, new look in 2.96.0, nailgun and hose in 2.99.0, untested)
 ![handgun, shotgun and assault rifle, from the front and from behind](images/guns.png)
 
-**Every gun fires bursts of two:** one pull, or each beat of a held button, is two rounds a tenth of a second apart. No reload, no aiming down sights. Each kind has its own pause, so changing to another kind is faster than waiting. The item says its damage, its ability and its trait.
+**Every gun but the nailgun fires bursts of two:** one pull, or each beat of a held button, is two rounds a tenth of a second apart. No reload, no aiming down sights. Each kind has its own pause, so changing to another kind is faster than waiting. The item says its damage, its ability and its trait.
 
 | Gun | Craft | A nugget gives | Bursts a second (gold) | Damage a round, iron / gold / copper |
 |---|---|---|---|---|
 | **Handgun** | 3 metal, redstone, tantalum (`MMM` / `RT`) | 4 rounds | 1.7 (2) | **5 / 6 / 7** |
 | **Assault rifle** | 4 metal, redstone, 2 tantalum (`MMM` / `TRT` / `M`) | 8 rounds | 2.9 (3.3) | **4 / 5 / 6** |
 | **Shotgun** | 4 metal, redstone, tantalum (`MMM` / `MRT`) | half a blast | one each 1.7 s (1.45 s) | **3 per pellet for all**; 7 / 8 / 10 pellets a blast, always in the same figure; whole up to 8 blocks, half at 24 |
+| **Nailgun** | 3 tantalum, 3 metal, redstone (`TTT` / `MRM` / `M`) | 4 nails | 2.5 single nails (2.9) | **6 / 7 / 8**, up to 40 blocks |
+| **Chocolate hose** | 2 cocoa beans, bucket, 2 metal, redstone (`CBC` / `MRM`) | 8 rounds **for each poop** | 2.9 (3.3) | **2 / 2 / 3**, up to 18 blocks |
 | **"Is this a postal reference?"** | use a shotgun on a cat or ocelot at arm's length (the cat is used up) | like the shotgun | same | same, half the spread |
 | **"Is this still a postal reference?"** | use an assault rifle on a cat or ocelot (the cat is used up) | like the rifle | same | same, half the spread, 46 rounds before it is too hot |
 
 Damage counts as on swords: 2 is one heart. Two blasts up close are worth what a rifle deals until the next two.
 
-**One ability for each gun.** The button at the right edge while a gun is in the hand (it needs slot 8 empty; the map is then in the wheel), or crouch while you shoot. The light on the gun's side says when it is ready. One part of each gun slides at a shot: the pistol's top, the shotgun's pump, the collar on the rifle's barrel.
+**One ability for each gun.** The button above the hotbar while a gun is in the hand (it needs slot 8 empty; the map is then in the wheel), or crouch while you shoot. Settings > Controls & HUD puts the button right, left or at the top. The light on the gun's side says when it is ready. One part of each gun slides at a shot: the pistol's top, the shotgun's pump, the collar on the rifle's barrel.
 
 | Ability | What it does | Wait (gold: 30 % less) |
 |---|---|---|
 | Handgun: **Lance** | one thick ray, three times a round, through up to four bodies; 1 nugget | 5 s |
 | Shotgun: **Both Barrels** | both blasts at once for the price of a burst; throws them, and you. At your feet it is a jump | 4 s |
 | Rifle: **Vent** | throws the heat out in front, 1 to 12 damage, 3.5 to 7 blocks far, by how hot it is; it shoots again at once. Crouching does it only from a third of the heat on | 3 s |
+| Nailgun: **Rail Nails** | charged up to 20 s, see below; 3 nuggets | 5 s |
+| Hose: **Flush** | like Vent, 1 to 8 damage, and all in front are slowed and poisoned | 3 s |
 | Postal shotgun: **Both Barrels + Fetch** | the cat goes with the blast, claws four times for 3 and slows whoever it lands on | 5 s |
 | Postal rifle: **Vent + Zoomies** | after every vent nothing heats and you run: 1 to 5 s, by how hot it was | 3 s |
 
 **Metals.** *Gold, Quick:* 15 % less wait, cools twice as fast. *Iron, Hammering:* each hit on the same body makes the next worth 10 % more, up to 50 %, until 3 s without a hit. *Copper, Conducting:* 40 % of a hit jumps to the nearest monster within 4 blocks, 8 if the first is wet.
+
+![nailgun and chocolate hose, from the front and from behind](images/guns_odd.png)
+
+**Nailgun.** A nail in the legs (the lower 42 % of the body) holds a mob where it stands for 1.5 s; the same mob can be nailed down again 2 s after it is free. **Rail Nails:** crouch and hold the trigger to charge, let go to shoot; with the button, tap to begin and tap again (or shoot) to let go. Three nails, each through up to six bodies: 8 damage each at once, about 58 after 10 s, **150 after 20 s**. They carry mobs along, 3 blocks up to **10**, by the charge; at a wall the mob is pinned for 2 s. Two seconds after it is full it goes off in your hands: 5 hearts, and you fly backwards. *Massive, not carried or held:* bosses, Wardens, Ravagers, everything about 2 blocks wide, over 3.5 tall or with 200 health.
+
+**Chocolate hose.** Everyone hit is slowed (III, 2 s) and poisoned (3 s), as by Humbaba's filth. After 40 rounds in a row it is clogged for 2 s. While you shoot it plays the chocolate rain from the first sung word; stop, and within 10 s it goes on where it was, to the second.
+
+**Poop.** About every 20 seconds one animal near you leaves one (six on the ground at most); during chocolate rain it is much more. Load the hose with it, throw it (half a heart and the same filth), or craft 8 round gunpowder into a **Poop Bomb**: 4.5 blocks, up to 4 damage, slow and poisoned for 5 s, no blocks broken. It spares you and everything tame.
 
 ![blades and all five chainswords under the barrel, and in the cat's mouth](images/gun_bayonets.png)
 

@@ -267,6 +267,182 @@
           "volume": 0.8
         }
       ]
+    },
+    "qol.gun.nail": {
+      "category": "player",
+      "max_distance": 64,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/nail0",
+          "volume": 0.85
+        },
+        {
+          "name": "sounds/qol/gun/nail1",
+          "volume": 0.85
+        },
+        {
+          "name": "sounds/qol/gun/nail2",
+          "volume": 0.85
+        }
+      ]
+    },
+    "qol.gun.rail": {
+      "category": "player",
+      "max_distance": 64,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/rail0",
+          "volume": 1
+        }
+      ]
+    },
+    "qol.gun.coil": {
+      "category": "player",
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/coil0",
+          "volume": 0.7
+        }
+      ]
+    },
+    "qol.gun.pin": {
+      "category": "player",
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/pin0",
+          "volume": 0.9
+        }
+      ]
+    },
+    "qol.gun.squirt": {
+      "category": "player",
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/squirt0",
+          "volume": 0.8
+        },
+        {
+          "name": "sounds/qol/gun/squirt1",
+          "volume": 0.8
+        },
+        {
+          "name": "sounds/qol/gun/squirt2",
+          "volume": 0.8
+        }
+      ]
+    },
+    "qol.gun.song0": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/song0",
+          "volume": 0.8,
+          "stream": true,
+          "is3D": false
+        }
+      ]
+    },
+    "qol.gun.song1": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/song1",
+          "volume": 0.8,
+          "stream": true,
+          "is3D": false
+        }
+      ]
+    },
+    "qol.gun.song2": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/song2",
+          "volume": 0.8,
+          "stream": true,
+          "is3D": false
+        }
+      ]
+    },
+    "qol.gun.song3": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/song3",
+          "volume": 0.8,
+          "stream": true,
+          "is3D": false
+        }
+      ]
+    },
+    "qol.gun.song4": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/song4",
+          "volume": 0.8,
+          "stream": true,
+          "is3D": false
+        }
+      ]
+    },
+    "qol.gun.song5": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/song5",
+          "volume": 0.8,
+          "stream": true,
+          "is3D": false
+        }
+      ]
+    },
+    "qol.gun.song6": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/song6",
+          "volume": 0.8,
+          "stream": true,
+          "is3D": false
+        }
+      ]
+    },
+    "qol.gun.song7": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/song7",
+          "volume": 0.8,
+          "stream": true,
+          "is3D": false
+        }
+      ]
+    },
+    "qol.gun.song8": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/song8",
+          "volume": 0.8,
+          "stream": true,
+          "is3D": false
+        }
+      ]
+    },
+    "qol.gun.song9": {
+      "category": "player",
+      "sounds": [
+        {
+          "name": "sounds/qol/gun/song9",
+          "volume": 0.8,
+          "stream": true,
+          "is3D": false
+        }
+      ]
     }
   }
 }

@@ -101,7 +101,7 @@ Three versions of each in `design/guns3.py`, drawn by `tools/guns_pick.py`: [pis
 | The long particle lies along the shot | Bedrock's particle page, `direction_x` | if refused, the old beam. If it lies wrong or is half as long, his eyes must say so |
 | A script may put a sword into the off hand | `setEquipment`, and packs that do it | Bayonet says so and the sword stays in the bag |
 | Shooting goes on while the chain moves the player each tick | nothing | the trigger may be let go; then the swing needs another way to move him |
-| The place of the new button is free | drawn for one phone size | move it: `GUN_AT` in `hud_gen.py` |
+| The place of the new button is free | **it was not** (his test, 2026-12-31): moved in 2.99.0 | `GUN_PLACES` in `hud_gen.py`, and a setting |
 | A held model may draw a second model over itself, only at times (`part_visibility` in its render controller) | the game's files do it for mobs | the sword is missing or always there: then the blade needs its own boxes in the gun |
 | The glowing material works with these bones | the chainsword uses it, untested too | the light does not shine in the dark |
 

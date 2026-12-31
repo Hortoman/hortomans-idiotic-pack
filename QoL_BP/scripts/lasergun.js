@@ -13,6 +13,9 @@ import { SPECS } from "./gun_data.js";
 import { blow, after } from "./gun_melee.js";
 import { atop } from "./gun_damage.js";
 import { onGrab, crouchSpent } from "./chainsword.js";
+import { legs, leaveNail, carry, beginCharge, endCharge, chargeOf, full, force, blowUp, nailgunTick, nailgunForget } from "./nailgun.js";
+import { muck, squirt, poopTick, initPoop } from "./poop.js";
+import { songShot, songTick, songForget } from "./hose_song.js";
 
 export const AMMO = "qol:tantalum_nugget";
 export const OLD_BLASTER = "qol:laser_blaster";
@@ -23,8 +26,8 @@ export const PELLET = SPECS.pellet;
 export const COOLS = 0.6;          // rounds of heat a barrel loses each tick it rests
 export const GUNS = {};
 for (const [m, v] of Object.entries(SPECS.metals)) for (const [kind, own] of Object.entries(SPECS.kinds)) {
-  const base = own.like ?? kind, k = { ...SPECS.kinds[own.like], ...own }, trait = SPECS.traits[m], id = `qol:${kind.startsWith("postal") ? "postal" : "laser"}_${base}_${m}`;
-  GUNS[id] = { ...k, kind, base, metal: m, colour: v.colour, damage: base === "shotgun" ? SPECS.pellet : v[base], ...(base === "shotgun" ? { pellets: v.pellets } : {}), ...(own.like || kind === "gun" ? {} : { withCat: `qol:postal_${kind}_${m}` }), trait, cools: COOLS * (trait.cools ?? 1) };
+  const base = own.like ?? kind, k = { ...SPECS.kinds[own.like], ...own }, trait = SPECS.traits[m], id = own.item ? `qol:${own.item}_${m}` : `qol:${kind.startsWith("postal") ? "postal" : "laser"}_${base}_${m}`;
+  GUNS[id] = { ...k, kind, base, metal: m, ammo: k.ammo ?? AMMO, colour: k.colour ?? v.colour, damage: base === "shotgun" ? SPECS.pellet : v[base], ...(base === "shotgun" ? { pellets: v.pellets } : {}), ...(own.like || kind === "gun" || own.item ? {} : { withCat: `qol:postal_${kind}_${m}` }), trait, cools: COOLS * (trait.cools ?? 1) };
   if (trait.wait) Object.assign(GUNS[id], { wait: Math.round(k.wait * trait.wait), ...(k.cool ? { cool: Math.round(k.cool / trait.cools) } : {}), alt: { ...k.alt, cool: Math.round(k.alt.cool * trait.able) } });
 }
 export const GUN_WAIT = SPECS.kinds.gun.wait, SHOTGUN_WAIT = SPECS.kinds.shotgun.wait;
@@ -35,7 +38,7 @@ const last = new Map();         // player -> { id, at }: the gun he shot last: a
 const hush = new Map();         // player -> no gun of his shoots before this tick
 const able = new Map();         // player + kind -> the tick from which its ability works again
 const heat = new Map();         // player -> { v: rounds of heat, at, hot: too hot until this tick, n }
-const open = new Map();         // player -> what is left of the nugget he opened last
+const open = new Map();         // player (+ poop) -> what is left of the nugget he opened last
 const wild = new Map();         // player -> until when his rifle does not heat (Zoomies)
 const cracked = new Map();      // target -> { n: blows of iron in a row, until }
 const queued = new Map();       // player -> { player, id, until }: he pressed a moment too early: it still counts
@@ -44,10 +47,10 @@ const creative = (p) => { try { return String(p.getGameMode()).toLowerCase() ===
 const riding = (p) => { try { return !!p.getComponent("minecraft:riding")?.entityRidingOn; } catch { return false; } };
 
 /** Take `n` nuggets from the inventory, all or nothing. */
-export function takeAmmo(player, n) {
+export function takeAmmo(player, n, ammo = AMMO) {
   if (creative(player)) return true;
   const c = inventory(player), stacks = []; let have = 0;
-  for (let i = 0; i < c.size && have < n; i++) { const it = c.getItem(i); if (it?.typeId === AMMO) { stacks.push([i, it]); have += it.amount; } }
+  for (let i = 0; i < c.size && have < n; i++) { const it = c.getItem(i); if (it?.typeId === ammo) { stacks.push([i, it]); have += it.amount; } }
   if (have < n) return false;
   for (const [i, it] of stacks) { const k = Math.min(n, it.amount); n -= k; if (it.amount === k) c.setItem(i, undefined); else { it.amount -= k; c.setItem(i, it); } }
   return true;
@@ -116,13 +119,14 @@ function warm(player, gun, now) {
   return w;
 }
 /** A burst costs so much of a nugget. What is left of an opened one is kept for the next. */
-function feed(player, cost) {
-  const left = open.get(player.id) ?? 0; if (left >= cost - 1e-6) { open.set(player.id, left - cost); return true; }
-  const n = Math.ceil(cost - left - 1e-6); if (!takeAmmo(player, n)) return false; open.set(player.id, left + n - cost); return true;
+const purse = (player, gun) => player.id + (gun.ammo === AMMO ? "" : gun.ammo);
+function feed(player, cost, gun) {
+  const k = purse(player, gun), left = open.get(k) ?? 0; if (left >= cost - 1e-6) { open.set(k, left - cost); return true; }
+  const n = Math.ceil(cost - left - 1e-6); if (!takeAmmo(player, n, gun.ammo)) return false; open.set(k, left + n - cost); return true;
 }
-function starving(player, cost) {
+function starving(player, cost, gun) {
   const need = Math.ceil(cost); hush.set(player.id, system.currentTick + 20); ping(player, "random.click", 0.7);
-  bar(player, `§cNeeds ${need} tantalum nugget${need > 1 ? "s" : ""}`); return "empty";
+  bar(player, gun.ammo === AMMO ? `§cNeeds ${need} tantalum nugget${need > 1 ? "s" : ""}` : "§cNeeds poop. §7Animals leave it; so does chocolate rain"); return "empty";
 }
 const barrel = (player, gun) => {
   const h = player.getHeadLocation(), v = player.getViewDirection(), [fwd, right, down] = gun.muzzle, side = Math.hypot(v.x, v.z) || 1;   // the gun is in the right hand
@@ -155,7 +159,7 @@ function confirm(player, gun, h, v, hits, dim) {
   for (const x of kills) { burst(dim, x.at, gun.colour); if ((x.dist ?? x.distance) <= SPECS.close) salvage(player, gun); }
 }
 function salvage(player, gun) {
-  open.set(player.id, Math.min(2, (open.get(player.id) ?? 0) + SPECS.salvage.nugget)); const k = player.id + gun.kind, t = able.get(k) ?? 0, now = system.currentTick;
+  const purseOf = purse(player, gun); open.set(purseOf, Math.min(2, (open.get(purseOf) ?? 0) + SPECS.salvage.nugget)); const k = player.id + gun.kind, t = able.get(k) ?? 0, now = system.currentTick;
   if (t > now) recharge(player, gun, Math.max(1, t - now - SPECS.salvage.sooner));
   ping(player, "qol.gun.salvage", 1, 0.5, 4);
 }
@@ -173,18 +177,19 @@ export function altReady(player, id) {
 /** Crouching also steadies a rifle, so a crouch vents only what is worth it: a third of the heat, or too hot. The button vents whatever there is */
 const worthACrouch = (player, gun, now) => { if (!gun.alt.heat) return true; const w = warm(player, gun, now); return !!w.hot || w.v >= gun.shots / 3; };
 /** Pull the trigger. Crouching, the ability goes first if it is ready. Returns "shot", "alt", "empty", "cat", "hot" or "no". */
-export function fire(player, id, wantAlt = false) {
+export function fire(player, id, wantAlt = false, pulled = false) {
   const gun = GUNS[id], now = system.currentTick, key = player.id + gun?.kind;
   if (!gun || now < (hush.get(player.id) ?? 0)) return "no";
+  const load = chargeOf(player); if (load) { if (load.id !== id || !load.tap || !(wantAlt || pulled)) return "charging"; endCharge(player); railNails(load, full(load, now)); return "alt"; }      // begun with a tap: the next pull lets go
   const was = last.get(player.id); if (was && was.id !== id && now < was.at + SPECS.swap) return "no";
-  if ((wantAlt || player.isSneaking && !crouchSpent(player) && worthACrouch(player, gun, now)) && !riding(player) && altReady(player, id) && (now >= (ready.get(key) ?? 0) || gun.alt.heat)) return ability(player, gun, id, key, now);
+  if ((wantAlt || player.isSneaking && !crouchSpent(player) && worthACrouch(player, gun, now)) && !riding(player) && altReady(player, id) && (now >= (ready.get(key) ?? 0) || gun.alt.heat || gun.alt.full)) return gun.alt.full ? charge(player, gun, id, wantAlt) : ability(player, gun, id, key, now);
   if (wantAlt || now < (ready.get(key) ?? 0)) return "no";
   if (gun.withCat) { const cat = catAhead(player); if (cat) return grabCat(player, cat) ? "cat" : "no"; }
   const hot = gun.shots ? warm(player, gun, now) : undefined;
   if (hot?.hot) return "hot";
-  if (!feed(player, gun.cost)) return starving(player, gun.cost);
+  if (!feed(player, gun.cost, gun)) return starving(player, gun.cost, gun);
   ready.set(key, now + gun.wait); last.set(player.id, { id, at: now }); gunsSpeak();
-  round(player, gun, now, hot, false);
+  wire(player, "on", 1200); round(player, gun, now, hot, false); if (gun.single) return "shot";
   system.runTimeout(() => { try { if (!isDead(player) && !(hot?.hot) && inventory(player).getItem(player.selectedSlotIndex)?.typeId === id) round(player, gun, now, hot, true); } catch (e) { warnOnce("gun-second", e); } }, GAP);
   return "shot";
 }
@@ -202,9 +207,12 @@ function round(player, gun, began, hot, second) {
   } else {
     let dir = aim, k = 0;
     if (hot) { const [cold, wide] = gun.spread; k = hot.v / gun.shots; dir = bloom(aim, (cold + (wide - cold) * k) * (player.isSneaking ? 0.5 : 1)); }
-    const r = shoot(dim, h, dir, { ...base, head: HEAD }); hits = r.hits; if (r.face) scorch(dim, r.end, normal(r.face), gun.colour, gun.base === "gun" ? 1.2 : 0.8);
+    const r = shoot(dim, h, dir, { ...base, head: gun.head ?? HEAD, range: gun.range, wide: gun.base === "nailgun" ? 0.025 : gun.base === "hose" ? 0.11 : undefined }); hits = r.hits;
+    if (gun.base === "hose") { squirt(dim, start, r.end); for (const x of hits) muck(x.e); songShot(player); }
+    else if (gun.base === "nailgun") { for (const x of hits) legs(x, dim); if (r.face) leaveNail(dim, r.end, dir); }
+    else if (r.face) scorch(dim, r.end, normal(r.face), gun.colour, gun.base === "gun" ? 1.2 : 0.8);
     if (hot) heatUp(player, gun, hot, began, h, dim);
-    sound(dim, hot ? "qol.gun.rifle" : "qol.gun.handgun", h, 1 + k * 0.22, hot ? 0.8 : 1);
+    sound(dim, { rifle: "qol.gun.rifle", nailgun: "qol.gun.nail", hose: "qol.gun.squirt" }[gun.base] ?? "qol.gun.handgun", h, 1 + k * 0.22, gun.base === "hose" ? 0.45 : hot ? 0.8 : 1);
     if (gun.kind === "postal_rifle") { if (hot.n % 3 === 1) sound(dim, "mob.cat.hit", h, 0.9 + k * 0.9, 0.8); if (hot.n % 10 === 1) flyCat(dim, start, r.end); }   // the hotter, the higher the cat
   }
   confirm(player, gun, h, aim, hits, dim);
@@ -218,17 +226,34 @@ function heatUp(player, gun, hot, began, h, dim) {
   const n = Math.floor(hot.v / gun.shots * 6); if (BACKUP && n && hot.v < gun.shots && n !== Math.floor((hot.v - 1) / gun.shots * 6)) bar(player, `${n > 4 ? "§c" : n > 2 ? "§6" : "§e"}${"▮".repeat(n)}§8${"▮".repeat(6 - n)}`);
   if (hot.v < gun.shots) { wire(player, "heat", hot.v / gun.cools); return; }
   hot.hot = system.currentTick + gun.cool; wire(player, "heat", gun.cool); wire(player, "rest", gun.cool);
-  sound(dim, "qol.gun.hot", h); if (gun.kind === "postal_rifle") sound(dim, "mob.cat.hiss", h); bar(player, "§cToo hot§7, use its ability to vent");
+  sound(dim, "qol.gun.hot", h); if (gun.kind === "postal_rifle") sound(dim, "mob.cat.hiss", h); bar(player, gun.base === "hose" ? "§cClogged§7, flush it with its ability" : "§cToo hot§7, use its ability to vent");
 }
 function shove(e, v, k, up, yes = true) { if (!yes || k <= 0) return; try { const n = Math.hypot(v.x, v.z) || 1; e.applyKnockback({ x: (v.x / n) * k, z: (v.z / n) * k }, up); } catch { /* it does not move */ } }
 
 // ---- the abilities
 function ability(player, gun, id, key, now) {
-  const a = gun.alt; if (a.cost && !feed(player, a.cost)) return starving(player, a.cost);
-  ready.set(key, now + gun.wait); last.set(player.id, { id, at: now }); gunsSpeak(); wire(player, "slam", SLAM);
+  const a = gun.alt; if (a.cost && !feed(player, a.cost, gun)) return starving(player, a.cost, gun);
+  ready.set(key, now + gun.wait); last.set(player.id, { id, at: now }); gunsSpeak(); wire(player, "on", 1200); wire(player, "slam", SLAM);
   ABILITY[gun.kind](player, gun, a, barrel(player, gun), now); recharge(player, gun, a.cool); shake(player, [0.5, 0.25]);
   return "alt";
 }
+/** nailgun: the nails go in when the charge begins; what comes out is decided when he lets go */
+function charge(player, gun, id, tap) {
+  if (!feed(player, gun.alt.cost, gun)) return starving(player, gun.alt.cost, gun);
+  wire(player, "on", 1200); beginCharge(player, id, tap); if (tap) bar(player, "§bCharging§7: tap again, or shoot, to let go"); return "charge";
+}
+/** Three nails, one after the other, each through everything in its way; the fuller, the harder and the farther */
+function railNails({ player, id }, k) {
+  const gun = GUNS[id], a = gun.alt, now = system.currentTick, n = force(k), far = a.carry[0] + (a.carry[1] - a.carry[0]) * k; ready.set(player.id + gun.kind, now + a.nails * a.every + gun.wait); last.set(player.id, { id, at: now }); recharge(player, gun, a.cool);
+  const one = (i) => {
+    if (isDead(player)) return; const { h, v, start } = barrel(player, gun), dim = player.dimension, skip = (e) => isFriend(player, e), aim = helped(player, dim, h, v, skip); gunsSpeak(); wire(player, "on", 1200); wire(player, "slam", SLAM);
+    const r = shoot(dim, h, aim, { shooter: player, damage: n, colour: gun.colour, start, skip, boost: boostOf(gun), pierce: a.pierce, wide: 0.03 + 0.04 * a.width * k });
+    for (const x of r.hits) carry(x.e, dim, aim, far); if (r.face) leaveNail(dim, r.end, aim, 2.2);
+    sound(dim, "qol.gun.rail", h, 1.25 - 0.4 * k, 1); shake(player, [0.15 + 0.5 * k, 0.2]); confirm(player, gun, h, aim, r.hits, dim); if (i < a.nails) system.runTimeout(() => { try { one(i + 1); } catch (e) { warnOnce("gun-rail", e); } }, a.every);
+  };
+  one(1);
+}
+const RAIL = { hand: (p) => inventory(p).getItem(p.selectedSlotIndex)?.typeId, held: (p) => held.has(p.id), dead: (p) => isDead(p), shoot: railNails, lost: (c) => { recharge(c.player, GUNS[c.id], 20); }, blown: (c) => { const g = GUNS[c.id]; held.delete(c.player.id); hush.set(c.player.id, system.currentTick + 20); recharge(c.player, g, g.alt.cool); blowUp(c.player, g.colour); } };
 const ABILITY = {
   /** handgun: one thick ray through everything in its way, with the force of three rounds */
   gun(player, gun, a, { h, v, start }) {
@@ -250,10 +275,12 @@ const ABILITY = {
       if (e.id === player.id || !e.getComponent("minecraft:health") || isFriend(player, e)) continue;
       const o = e.location, d = { x: o.x - h.x, y: o.y + 0.8 - h.y, z: o.z - h.z }, n = Math.hypot(d.x, d.y, d.z) || 1, dir = { x: d.x / n, y: d.y / n, z: d.z / n };
       if (n > reach || (n > 1.5 && dir.x * v.x + dir.y * v.y + dir.z * v.z < least) || look(dim, h, dir, n, player, (q) => q.id === e.id || isFriend(player, q)).face) continue;
-      const n2 = Math.max(1, a.damage * k) * (boostOf(gun)?.(e) ?? 1); wound(e, n2, player); shove(e, v, a.throw * k, 0.35); hits.push({ e, damage: n2, at: { x: o.x, y: o.y + 1, z: o.z }, dist: n, kill: isDown(e) });
+      const n2 = Math.max(1, a.damage * k) * (boostOf(gun)?.(e) ?? 1); wound(e, n2, player); shove(e, v, a.throw * k, 0.35); if (gun.base === "hose") muck(e); hits.push({ e, damage: n2, at: { x: o.x, y: o.y + 1, z: o.z }, dist: n, kill: isDown(e) });
     }
-    Object.assign(w, { v: 0, hot: 0, at: now }); wire(player, "heat", 0); wire(player, "rest", 0); burst(dim, start, gun.colour, 1 + k); sound(dim, "qol.gun.vent", h); confirm(player, gun, h, v, hits, dim); return k;
+    Object.assign(w, { v: 0, hot: 0, at: now }); wire(player, "heat", 0); wire(player, "rest", 0); burst(dim, start, gun.colour, 1 + k); sound(dim, "qol.gun.vent", h); if (gun.base === "hose") { sound(dim, "mob.slime.big", h, 0.5, 1.5); for (let i = 1; i < 5; i++) squirt(dim, start, { x: h.x + v.x * reach * i / 4, y: h.y + v.y * reach * i / 4, z: h.z + v.z * reach * i / 4 }); } confirm(player, gun, h, v, hits, dim); return k;
   },
+  /** hose: the same with what is in it */
+  hose(player, gun, a, from, now) { return ABILITY.rifle(player, gun, a, from, now); },
   /** the shotgun with the cat: both barrels, and in the same moment the cat goes with them. It stays on whoever it lands on and does what cats do. It is back in the barrel at once; do not ask */
   postal(player, gun, a, from, now) { const goal = fetch(player, gun, a, from); ABILITY.shotgun(player, gun, a, from, now); goal(); },
   /** the rifle with the cat: the heat goes out of the front, and then it is three in the morning. Nothing heats and you run, five seconds after a full vent, less after a smaller one. Every vent, and nothing but a vent (his word, 2026-12-31) */
@@ -293,12 +320,12 @@ export const STAB = 7;
 export function gunInHand(player) { try { const id = inventory(player).getItem(player.selectedSlotIndex)?.typeId, gun = GUNS[id]; return gun && { kind: gun.kind, ready: altReady(player, id), id }; } catch { return undefined; } }   // the wheel and the HUD ask: a bag that cannot be read must not close them
 export function useAbility(player) { const g = gunInHand(player); if (!g) return "no"; const r = fire(player, g.id, true); if (r === "no") ping(player, "random.click", 1.2, 0.5); return r; }
 /** what a gun deals in a second to one body ten blocks away: from the chain nobody is at arm's length */
-export const strength = (g) => (g.pellets ? g.damage * g.pellets * 0.45 : g.damage) * 2 / g.wait * 20;
-const fed = (player) => { if (creative(player) || (open.get(player.id) ?? 0) >= 0.5) return true; const c = inventory(player); for (let i = 0; i < c.size; i++) if (c.getItem(i)?.typeId === AMMO) return true; return false; };
+export const strength = (g) => (g.pellets ? g.damage * g.pellets * 0.45 : g.damage) * (g.single ? 1 : 2) / g.wait * 20;
+const fed = (player, gun) => { if (creative(player) || (open.get(purse(player, gun)) ?? 0) >= 0.5) return true; const c = inventory(player); for (let i = 0; i < c.size; i++) if (c.getItem(i)?.typeId === gun.ammo) return true; return false; };
 /** He begins to swing: the strongest gun of the hotbar comes into the hand, if there is something to shoot. A gun he chose himself stays */
 export function drawStrongest(player) {
-  const c = inventory(player); if (GUNS[c.getItem(player.selectedSlotIndex)?.typeId] || !fed(player)) return undefined;
-  let best, most = 0; for (let i = 0; i < 9; i++) { const g = GUNS[c.getItem(i)?.typeId]; if (g && strength(g) > most) { most = strength(g); best = i; } }
+  const c = inventory(player); if (GUNS[c.getItem(player.selectedSlotIndex)?.typeId]) return undefined;
+  let best, most = 0; for (let i = 0; i < 9; i++) { const g = GUNS[c.getItem(i)?.typeId]; if (g && strength(g) > most && fed(player, g)) { most = strength(g); best = i; } }
   if (best !== undefined) player.selectedSlotIndex = best; return best;
 }
 
@@ -311,7 +338,7 @@ export function swapOld(player) {
   c.setItem(slot, new ItemStack("qol:laser_gun_iron", 1)); return true;
 }
 export function laserGunTick() {
-  gunDamageTick();
+  gunDamageTick(); nailgunTick(RAIL); poopTick(); songTick();
   if (system.currentTick % 200 === 0) for (const [id, c] of cracked) if (system.currentTick > c.until) cracked.delete(id);
   if (system.currentTick % 10 === 0) for (const p of world.getAllPlayers()) { try { swapOld(p); } catch {} }
   for (const [key, q] of queued) {
@@ -326,13 +353,13 @@ export function laserGunTick() {
 }
 /** a press: it shoots, or it is remembered if it came only a moment too early */
 export function press(player, id) {
-  const r = fire(player, id), wait = (ready.get(player.id + GUNS[id].kind) ?? 0) - system.currentTick;
+  const r = fire(player, id, false, true); if (r === "charging" || r === "charge") return r; const wait = (ready.get(player.id + GUNS[id].kind) ?? 0) - system.currentTick;
   if (r === "no" && wait > 0 && wait <= SPECS.buffer && !held.has(player.id)) queued.set(player.id, { player, id, until: system.currentTick + SPECS.buffer + 1 });
   return r;
 }
-export function laserGunForget(id) { for (const m of [heat, held, open, last, hush, wild, queued]) m.delete(id); for (const m of [ready, able]) for (const k of m.keys()) if (k.startsWith(id)) m.delete(k); feelForget(id); }
+export function laserGunForget(id) { for (const m of [heat, held, open, last, hush, wild, queued]) m.delete(id); for (const m of [ready, able]) for (const k of m.keys()) if (k.startsWith(id)) m.delete(k); for (const k of open.keys()) if (k.startsWith(id)) open.delete(k); feelForget(id); nailgunForget(id); songForget(id); }
 export function initLaserGuns() {
-  initGunDamage(); onGrab.push(drawStrongest);
+  initGunDamage(); initPoop(); onGrab.push(drawStrongest);
   world.afterEvents.entityHitEntity.subscribe((ev) => { try { if (ev.damagingEntity?.typeId === "minecraft:player") onBlow(ev.damagingEntity, ev.hitEntity); } catch (e) { warnOnce("gun-blow", e); } });
   world.afterEvents.itemUse.subscribe((ev) => { try { const id = ev.itemStack?.typeId; if (GUNS[id]) press(ev.source, id); } catch (e) { warnOnce("gun-use", e); } });
   world.afterEvents.itemStartUse.subscribe((ev) => { try { const id = ev.itemStack?.typeId; if (GUNS[id]) held.set(ev.source.id, { player: ev.source, id }); } catch (e) { warnOnce("gun-hold", e); } });

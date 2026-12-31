@@ -19,6 +19,8 @@
 - [x] T52.16 Three simpler versions of each gun · `design/guns3.py`, `tools/guns_pick.py`
 - [x] T52.17 He picks (2026-12-31): pistol A as fat as B; shotgun C; rifle B "with a clip closer to the front or a bullpup shape and C's barrel"
 - [x] T52.18 His picks in the pack · 2.96.0. The rifle went out as a bullpup, my choice of his two; he wanted the magazine in front and had said it first: 2.97.0
+- [x] T52.19 No gun in his hand, button on the action button (his test, 2026-12-31) · 2.99.0: bone `kick` in place of `body`, no memory between frames, one plain material; button inside, three places. `[x]` for the work: only he can say that the guns are there (T3.135)
+- [ ] T52.20 When he sees the guns: light that glows in the dark, the gun coming up when drawn, sway when turning. All three were taken out with the fault; bring them back one at a time, one version each
 - [ ] T52.10 After his test: strength of kick, shake and sounds, by his words
 - [ ] T52.11 Guns seen on others: both hands on the rifle. Icons in the new shapes. The aliens' gun with the new sounds
 - [x] T52.12 With the release: `FEATURES.md`, `images/guns.png`, [guns](../../knowledge/game/guns.md)
@@ -38,4 +40,5 @@
 - L3 [2026-12-31] Second round. A question the wheel asks (is there a gun in the hand) threw when the bag could not be read, and the whole wheel stayed shut: whatever menu.js or hud.js asks must catch its own faults.
 - L4 [2026-12-31] Turning a bone 90 degrees about y makes its x and z turns the same turn: they add up. Two tries were lost on the cat's sword; set one of them to 0.
 - L5 [2026-12-31] Audit before 2.95.0, three faults mended: crouching to steady a rifle spent the vent on a trifle; the gauge stayed lit half a second after cooling; a wire set to 0 ticks might be refused, now 1.
+- L7 [2026-12-31] Five new things at once in the held model (bones, memory, glowing material, second drawing, wires), never seen in the game: when nothing showed, nobody could say which. New ways of drawing go in one at a time, beside something that is known to show.
 - L6 [2026-12-31] His words were "a clip closer to the front or a bullpup shape". When he names two, take the first, or ask.
