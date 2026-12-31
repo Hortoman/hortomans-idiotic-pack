@@ -64,6 +64,6 @@ The words do not have to be exact. If a message mixes ideas, results and orders,
 
 **Running out of usage?** Stop editing, make the check pass, and write `HALF DONE:` in the task with what is done and what is missing.
 
-**Writing notes:** one fact lives in one place; short; dated. A note that no `_index.md` links does not exist. If something changes, replace the old text.
+**Writing notes:** one fact lives in one place; short; dated. A note that no `_index.md` links does not exist. If something changes, replace the old text. `status`: `draft` is not confirmed by him or by the game (use it, and say so), `archived` is history. `type`, our own words: `moc` an index, `design` a plan, whose first lines say what is built and what waits for his yes, `technique` how a thing is done, `note` what one area is and why.
 
 **Task files:** brain. Work of several steps gets a folder `playgrounds/T<n>-<name>/tasks.md`; copy the shape of [the mantis](playgrounds/T2-mantis/tasks.md).
