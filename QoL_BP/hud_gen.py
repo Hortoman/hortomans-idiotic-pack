@@ -62,6 +62,7 @@ SIZES = {
 # Zero-collision subtitle token families:
 #   faces:   §[0-9]§[a-e]
 #   banners: §[fghijmnpqstw]§[a-e]
+#   splats:  §n§[0-9] (poop on the screen; the banner n has letters)
 #   flash:   §u§[a-e]
 #   baal:    §v§[a-e]
 #   hands:   §k§[0-9a-f]§r§o§[0-9a-f]  (idle hands, number of the picture) · face after a fall: §k§k§[a-d]
@@ -74,6 +75,7 @@ SIZES = {
 #            §d§[678] gun ability by slot 8, one code a place, its sign §d§[ghijktu] ready, §d§[mnopsqv] not yet
 #            §d§c compass drawn on the map button
 ARROW_CODES = "0123456789abcdef"
+SPLATS = [("top_left", "9%", "14%", 26), ("top_left", "24%", "7%", 18), ("top_right", "-12%", "40%", 22), ("top_right", "-27%", "8%", 20), ("left_middle", "5%", "-6%", 20), ("left_middle", "13%", "12%", 28), ("right_middle", "-6%", "4%", 24), ("bottom_left", "22%", "-9%", 24), ("bottom_right", "-22%", "-10%", 20), ("bottom_right", "-7%", "-22%", 28)]
 SHAPES = ((0, "circ"), (1, "hex"), (2, "sq"))
 FRAME_STYLES = ((0, "white"), (1, "brass"), (2, "cyan"))
 
@@ -696,6 +698,12 @@ def build():
         d[f"qol_saved_{k}"] = {"type": "panel", "size": ["100%", "100%"], "layer": 64, "bindings": contains_binding("#hud_subtitle_text_string", f"\u00a7k\u00a7k\u00a7{'abcd'[k]}"), "controls": [
             {"dark": {"type": "image", "texture": "textures/ui/qol_flash", "color": [0, 0, 0], "size": ["100%", "100%"], "alpha": a, "layer": 0}}, {"face": {"type": "image", "texture": "textures/ui/qol_saved", "size": ["100%", "100%"], "keep_ratio": True, "bilinear": True, "alpha": a, "layer": 1}}]}
         ctrl.append({f"qol_saved_{k}@hud.qol_saved_{k}": {}})
+
+    # Poop on the screen (scripts/stink.js): ten small splashes at the rim, never in the middle nor over a button's sign; which of them, the script draws by lot
+    for k, (anchor, x, y, w) in enumerate(SPLATS):
+        name = f"qol_splat_{k}"
+        d[name] = {"type": "image", "texture": f"textures/ui/qol_splat_{k % 4}", "size": [w, w], "alpha": 0.85, "layer": 2, "anchor_from": anchor, "anchor_to": "center", "offset": [x, y], "bindings": contains_binding("#hud_subtitle_text_string", f"\u00a7n\u00a7{k}")}
+        ctrl.append({f"{name}@hud.{name}": {}})
 
     add_buttons(d, ctrl)
 

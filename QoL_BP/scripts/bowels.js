@@ -6,6 +6,7 @@ import { getCfg } from "./config.js";
 import { addIdiot } from "./idiot.js";
 import { size } from "./nailgun.js";
 import { POOP } from "./poop.js";
+import { stink, M as MUCK } from "./stink.js";
 export const TURDS = { small: { id: "qol:poop_small", pieces: 1 }, medium: { id: "qol:poop_medium", pieces: 3 }, giant: { id: "qol:poop_giant", pieces: 10 } };
 export const CAN = 60, MUST = 100, HOLD = 15;
 const DAY = 24000, KEY = "qol:poop", KEPT = "qol:turds", OURS = /^qol:poop_(small|medium|giant)$/;
@@ -87,7 +88,7 @@ function go(p, b, accident) {
   const full = b.v; b.v = 0; b.told = 0; b.down = -2; save(p, b);
   const big = accident || full >= 85; let yaw = 0; try { yaw = p.getRotation().y; } catch { /* no matter */ }
   leave(p.dimension, p.location, yaw, big ? "giant" : "medium"); fart(p.dimension, p.location, big);
-  if (accident) { say(p, "§6You pooped yourself."); try { addIdiot(p, 10, "pooped yourself"); } catch (e) { warnOnce("bowels-idiot", e); } } else say(p, "§aThat was needed.");
+  if (accident) { stink(p, MUCK.accident); say(p, "§6You pooped yourself. §7Water washes it off"); try { addIdiot(p, 10, "pooped yourself"); } catch (e) { warnOnce("bowels-idiot", e); } } else say(p, "§aThat was needed.");
 }
 function playerTick(p, tick) {
   if (getCfg(p).poopMeter === false || mode(p) === "spectator") return; const b = belly(p); let hp = 1; try { hp = p.getComponent("minecraft:health")?.currentValue ?? 1; } catch { /* unknown */ } if (hp <= 0) return;
