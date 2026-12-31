@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "qol:qol_bark_slab_b"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "qol:bark_slab"
+      },
+      {
+        "item": "minecraft:spruce_log"
+      }
+    ],
+    "result": {
+      "item": "qol:bark_slab",
+      "count": 4
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

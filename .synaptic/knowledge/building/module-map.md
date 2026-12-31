@@ -149,7 +149,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | floor_log.js | the first trade: lays a hollow log, termites come out when it is opened, black earth and five small trees at the end |
 | floor_grave.js | empty, already asked by floor.js: a small dead animal sinks |
 | floor_dung.js | empty, already asked by floor.js: the dung beetle's holes |
-| floor_fire.js | empty, already asked by floor.js: the quiet fire |
+| floor_fire.js | the quiet fire: a stretch of deep litter, smoke the evening before, a line of embers (particles only) that bark stops, then black, green points, young trees |
 | floor_sap.js | empty, already asked by floor.js: rhinoceros beetles at the oak |
 | floor_night.js | empty, already asked by floor.js: the shrews' twitter and silence |
 | herds.js | off by default: herds that travel as a record, a few heads real near a player, the rest drawn seven at a time by `qol:far_herd` ([how](large-scale.md)) |
