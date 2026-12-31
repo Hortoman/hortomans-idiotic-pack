@@ -71,7 +71,7 @@ Snails are no arthropods: they belong to the branch and do not carry the family 
 ## Nests, to deepen (ideas; the ants are the owner's)
 
 - **A maze that can be read.** The nest already has a spiral trunk, winding tunnels, rooms, a store and the queen at the bottom. Missing is a rule the player can learn, the same in every nest: a worker with a leaf walks to a garden, one with rubbish to a dead end; each kind of room has its own floor, light and loot.
-- **Termite mounds:** today a mound and five kinds that only walk. Idea: a chimney, where the air says how deep the king's room is, and rooms that close when the wall is broken.
+- **Termite mounds:** today a mound for the museum and tests, none in the wild, and five kinds that stand still. Idea: a chimney, where the air says how deep the king's room is, and rooms that close when the wall is broken.
 - **Events that follow each other:** a robbed store starts a raid; a mound left empty is taken by whip spiders; a mound opened by the *Palorchestes* leaves black earth.
 
 ## A bee of our own (the designer's choice, 2026-12-31)

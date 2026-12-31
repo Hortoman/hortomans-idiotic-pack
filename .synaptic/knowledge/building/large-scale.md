@@ -2,7 +2,7 @@
 description: "A world that looks full at the price of a few animals: what an animal really costs, herds that travel as a record, groups drawn as one thing, a director. Prototypes, all off by default"
 type: technique
 status: draft
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building, mobs, performance]
 ---
 
@@ -38,5 +38,7 @@ So sleep, leaders and slow searches save nothing that shows there. A cow costs w
 **An animal kept whole.** `structureManager.createFromWorld` with entities and `saveMode` World keeps name, health, property, tamed, size, tags, own data, effects; also after a restart (four kinds tried). Only the `id` changes. Three traps: placed while the first still lives, there are two; it takes every animal inside the box; anything that remembers an animal by its `id` loses it. Copying fields by script loses tamed, size and effects.
 
 **Saving.** One text holds 32,767 bytes, one more throws: some 850 records of the land as they are written now. 600 cost 1.4 ms to write; seven letters a region instead of 38 would hold 4,600. Scripts: a search within 64 blocks among 400 animals .07 ms, reading 400 places .55 ms.
+
+**Slopes for wide bodies (2026-12-31).** Level from side to side, never a step over a corner, and they leave a road on the level before they drop; otherwise they cut the road in two.
 
 Related: [the world that remembers](ecosystem.md) · [measuring performance](performance.md) · [module map](module-map.md)

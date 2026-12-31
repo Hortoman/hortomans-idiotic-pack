@@ -2,7 +2,7 @@
 description: "Ant colony, queen, natural anthills and My ANTagonist: how they work, his rules, what is left"
 type: knowledge
 status: active
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [game, mobs, events]
 ---
 
@@ -33,7 +33,7 @@ So: no entrance block; a new anthill structure that generates by itself; the eve
 **His answers:** outside "By biome"; inside "A real colony", with Alfaro's notes on how the megafauna and the ants belong together.
 
 - **Outside, `mound.js`:** craters of soil on grass (30 wide), a clay tower 10 to 14 high in desert, savanna and badlands, a needle heap 7 high in woods. Follows the ground column by column. `styleOf` asks the game for the biome, else looks at sand, podzol and trees. Pictures: `python3 tools/ant_view.py OUTDIR`.
-- **Inside, `planNest`:** the old spiral stays the trunk (3 wide, 4 high, tested). Off it winding tunnels to 6 to 9 rooms: gardens, larva rooms, a store with a chest, a rubbish room low down, the queen at y 0; up to two tunnels from room to room; two more mouths. Rooms that would touch something are tried again elsewhere.
+- **Inside, `planNest`:** the old spiral stays the trunk (3 wide, 4 high, tested; links and mouths are 3 high and tight: counted on 200 plans, a body 3 wide and 3 high reaches 327 of 1,600 rooms, one 1 wide reaches all. If ants get stuck, look there). Off it winding tunnels to 6 to 9 rooms: gardens, larva rooms, a store with a chest, a rubbish room low down, the queen at y 0; up to two tunnels from room to room; two more mouths. Rooms that would touch something are tried again elsewhere.
 - **The cycles of the [megafauna](../building/megafauna-family.md):** *Ants carry leaves, fungus grows*: a trail leads to a real tree, `forageStep` in `nests.js` takes a leaf every half minute near a player (24 at most) and a mushroom comes up in a garden. *Fewer ants, saplings recover*: under 3 ants a leaf grows back. *Black earth stays*: a patch of it with flowers near every mound. **Left to Alfaro's animals:** the Palorchestes that opens a mound, the giant pangolin that eats ants. They need only change how many ants there are; `n.t` is the tree, `rooms` in the nest's record says where the gardens are.
 - **Mended:** nest walls used `rooted_dirt`, a name the game does not know (its own is `dirt_with_roots`), so some wall blocks were never set.
 - Nothing is raised when something built lies within 28 blocks. Old anthills stay as they are.

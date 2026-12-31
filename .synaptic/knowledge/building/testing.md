@@ -2,7 +2,7 @@
 description: "What can be checked from here, how to run it and what only he can prove"
 type: knowledge
 status: active
-updated: "2026-12-29"
+updated: "2026-12-31"
 tags: [building, tests]
 ---
 
@@ -24,3 +24,5 @@ Nothing from here sees the game. There are three levels, never mixed up:
 - `handoff_check.py` only sees the first name of `export const A = 1, B = 2`: one export per line.
 - Mojang's sample files: `git clone` of `Mojang/bedrock-samples` works; downloading single files from the web does not.
 - What he has to try: [game tests](../../playgrounds/T3-game-tests/tasks.md). What he already confirmed is at the top of that page.
+
+**A prover needs a spoiler (2026-12-31).** Before trusting a script that says "0 failures", break good plans on purpose, many ways, and count how many it catches. A first prover for dug plans had two blind spots that only this and a second reader showed: "they touch" is not "one can walk it".
