@@ -60,7 +60,7 @@ class King:
     def __init__(s, paint=True, phase=1):
         s.phase = phase
         if phase > 1: s.ARM = {e: ((e * 14, 76, .5), (e * 24, 57, 6), (e * 24.5, 36, -4)) for e in (-1, 1)}                         # nothing to carry any more: both arms hang
-        s.S = Skeleton(); s.B = Skin((-60, -4, -48 if phase == 1 else -66), (60, 112, 60), .9); s.frame(); s.flesh(); s.B.prune(); s.drop() ; s.B.last = dust(s.spots); (s.B.paint() and s.crumbs() and s.B.few(255)) if paint else None
+        s.S = Skeleton(); s.B = Skin((-60, -4, -48 if phase == 1 else -66), (60, 112, 60), .9) if phase < 3 else Skin((-112, -14, -84), (112, 132, 122), 1.3); s.frame(); s.flesh(); s.B.prune(); s.drop() ; s.B.last = dust(s.spots); (s.B.paint() and s.crumbs() and s.B.few(255)) if paint else None
     def frame(s):
         a = s.S.add; P = [V(*p) for p in s.SPINE]; a("hips", None, P[0], P[1]); a("spine1", "hips", P[1], P[2]); a("spine2", "spine1", P[2], P[3]); a("chest", "spine2", P[3], P[4]); a("neck", "chest", P[4], P[5]); a("sun", "chest", V(0, 76.5, 7.6), V(0, 89.5, 5.0))
         s.fing = {}
@@ -87,12 +87,12 @@ class King:
         s.tend = []
         for i, pts in enumerate((((.6, 81, -5), (3.6, 86, -7.5), (2.0, 91.5, -9), (5.4, 95.5, -12), (9.6, 95, -14)), ((-.8, 81, -4.6), (-3.8, 85, -5), (-6.6, 89, -9), (-5.0, 91.6, -14), (-1.6, 90, -17)), ((.1, 81.4, -5.6), (-.8, 86.5, -9.5), (1.4, 86, -14.5), (.4, 82, -17.6), (-1.6, 79, -17)))): row = []; [row.append(a(f"n{i}{j}", row[-1] if row else "neck", pts[j], pts[j + 1])) for j in range(4)]; s.tend.append((row, [V(*p) for p in pts]))
         s.cape = {}
-        for c, pts in enumerate((((-11, 77, 5), (-18, 62, 13), (-23, 42, 17), (-25, 20, 20), (-33, 5, 31)), ((-6.5, 73, 10), (-10, 55, 18), (-12, 35, 20), (-14, 15, 25), (-19, 3.5, 40)), ((0, 70, 12), (1.5, 52, 21), (-1, 32, 25), (1.5, 12, 31), (-3, 3, 49)), ((6.5, 73, 10), (9, 56, 19), (13, 37, 21), (13, 17, 24), (21, 3.5, 36)), ((11, 77, 5), (19, 63, 12), (22, 44, 18), (27, 23, 19), (31, 6, 33)))): pts = curve_([V(*p) for p in pts], 7); s.cape[c] = [[a(f"cape{c}{j}", f"cape{c}{j-1}" if j else "chest", pts[j], pts[j + 1], (0, 0, 1)) for j in range(6)], list(pts)]
+        for c, pts in enumerate(() if s.phase > 2 else (((-11, 77, 5), (-18, 62, 13), (-23, 42, 17), (-25, 20, 20), (-33, 5, 31)), ((-6.5, 73, 10), (-10, 55, 18), (-12, 35, 20), (-14, 15, 25), (-19, 3.5, 40)), ((0, 70, 12), (1.5, 52, 21), (-1, 32, 25), (1.5, 12, 31), (-3, 3, 49)), ((6.5, 73, 10), (9, 56, 19), (13, 37, 21), (13, 17, 24), (21, 3.5, 36)), ((11, 77, 5), (19, 63, 12), (22, 44, 18), (27, 23, 19), (31, 6, 33)))): pts = curve_([V(*p) for p in pts], 7); s.cape[c] = [[a(f"cape{c}{j}", f"cape{c}{j-1}" if j else "chest", pts[j], pts[j + 1], (0, 0, 1)) for j in range(6)], list(pts)]
         for e, n in ((-1, "R"), (1, "L")): a("rib" + n, "chest", V(e * 1.6, 67, 8.6), V(e * 12, 67, 2), (0, 1, 0))                                                    # the two leaves of the cage
-        s.maw = [V(3.0, 53, 5.0), V(5.0, 59, 2.4), V(2.4, 66.0, .4), V(0, 64.2, -5.4)] if s.phase == 1 else [V(3.0, 53, 5.0), V(5.5, 61, 1.0), V(2.0, 69.5, -5.0), V(-3.0, 73.0, -14.0), V(-2.5, 68.5, -23.0), V(-1.0, 62.0, -28.5)] if s.phase == 0 else [V(*p) for p in ((2, 51, 6), (9, 55.5, -3.5), (11, 65.5, -9), (6, 75, -13), (-1.5, 79.5, -20), (-7.5, 76, -28.5), (-9, 71.5, -37), (-8, 76.5, -44.5))]
-        s.maws = [a(f"maw{j}", f"maw{j-1}" if j else "spine2", s.maw[j], s.maw[j + 1]) for j in range(len(s.maw) - 1)]
-        if s.phase > 1: s.skull = Abyss(s.maw[-1], rx(3), 1.08, host=True); a("skull", s.maws[-1], s.maw[-1], s.skull(0, 12, 0)); a("jaw", "skull", s.skull.hinge, s.skull.jaw(0, -4.4, -13))                      # it wears his head
-        s.webs = []
+        s.maw = [V(3.0, 53, 5.0), V(5.0, 59, 2.4), V(2.4, 66.0, .4), V(0, 64.2, -5.4)] if s.phase == 1 else [V(3.0, 53, 5.0), V(5.5, 61, 1.0), V(2.0, 69.5, -5.0), V(-3.0, 73.0, -14.0), V(-2.5, 68.5, -23.0), V(-1.0, 62.0, -28.5)] if s.phase == 0 else [V(*p) for p in s.NECK] if s.phase > 2 else [V(*p) for p in ((2, 51, 6), (9, 55.5, -3.5), (11, 65.5, -9), (6, 75, -13), (-1.5, 79.5, -20), (-7.5, 76, -28.5), (-9, 71.5, -37), (-8, 76.5, -44.5))]
+        s.maws = [a(f"maw{j}", f"maw{j-1}" if j else "spine2" if s.phase < 3 else "chest", s.maw[j], s.maw[j + 1]) for j in range(len(s.maw) - 1)]
+        if s.phase > 1: s.skull = Abyss(s.maw[-1], rx(3), 1.08 if s.phase == 2 else 1.22, host=s.phase - 1); a("skull", s.maws[-1], s.maw[-1], s.skull(0, 12, 0)); a("jaw", "skull", s.skull.hinge, s.skull.jaw(0, -4.4, -13))                      # it wears his head
+        s.webs = []; s.phase > 2 and s.more()
     def drop(s):
         """faces no move ever shows (slim.py finds them)"""
         import json; f = HERE / "models" / f"unseen_{s.phase}.json"; d = json.loads(f.read_text()) if f.exists() else {}
@@ -131,7 +131,7 @@ class King:
         A = np.linspace(-.4, 4.35 * math.pi, 19); Q = [V((5.0 + 1.0 * math.sin(a * .7)) * math.cos(a), 45.5 + 28.5 * i / 18, 5.0 - 2.2 * (i / 18) + 5.0 * math.sin(a)) for i, a in enumerate(A)]; go(lambda i, n: name(max(50, min(74, (Q[i][1] + Q[min(i + 1, n)][1]) / 2))), Q, 1.4 + 3.4 * np.sin(np.pi * np.linspace(.08, .80, 19)), fleshpaint(.42, 1.7), None, 6, (0, 1, 0), (0, 0))
         M = s.maw
         if two:                                                                                  # the neck of the one that has the say now: it comes out where the ribs were and goes up into his skull from below
-            W_ = (7.4, 8.6, 9.0, 8.4, 7.6, 6.8, 6.0, 5.0); [go(b, [M[j] - (M[j + 1] - M[j]) * .10, (M[j] + M[j + 1]) / 2, M[j + 1] + (M[j + 1] - M[j]) * .06], [W_[j], (W_[j] + W_[j + 1]) / 2 + .3, W_[j + 1]], hosepaint(.40, 1.3, None, lambda P: np.maximum(heat(P), .46 * np.clip((P[..., 2] + 62) / 40, .35, 1))), None, 8, (0, .3, -1), (.5, 0), s0=j * 9.0, solid=False) for j, b in enumerate(s.maws)]; vb = biopaint(.50)
+            W_ = (7.4, 8.6, 9.0, 8.4, 7.6, 6.8, 6.0, 5.0) if s.phase == 2 else (15, 14, 13, 11.6, 10, 8.4, 7.2, 6.0); [go(b, [M[j] - (M[j + 1] - M[j]) * .10, (M[j] + M[j + 1]) / 2, M[j + 1] + (M[j + 1] - M[j]) * .06], [W_[j], (W_[j] + W_[j + 1]) / 2 + .3, W_[j + 1]], hosepaint(.40, 1.3, None, lambda P: np.maximum(heat(P), .46 * np.clip((P[..., 2] + 62) / 40, .35, 1))), None, 8, (0, .3, -1), (.5, 0), s0=j * 9.0, solid=False) for j, b in enumerate(s.maws)]; vb = biopaint(.50)
             for j, b in enumerate(s.maws[1:], 1):                                                 # it has kept his neck: the bones of it ride along its back
                 u = unit(M[j + 1] - M[j]); f = unit(np.cross(np.cross(u, V(.25, 1, .35)), u))
                 for h in (.28, .78): c = M[j] + (M[j + 1] - M[j]) * h + f * (W_[j] * .40); w = 3.3 - .22 * j; go(b, [c - u * 1.2, c, c + u * 1.2], [w, w * .72, w], vb, None, 5, f, solid=False); go(b, [c + f * .8, c + f * (4.4 - .3 * j) - u * .9], [1.3, .15], vb, [1.9, .2], 4, u, solid=False)
@@ -149,7 +149,7 @@ class King:
             def wind(b, r0, r1, w, turns, a0=0.0):
                 p, q = S[b]["head"], S[b]["tail"]; d = unit(q - p); x = unit(np.cross(d, V(0, 0, 1))); y = np.cross(d, x); A = np.linspace(0, 1, 9); go(b, [p + (q - p) * t + (x * math.cos(a0 + turns * 2 * math.pi * t) + y * math.sin(a0 + turns * 2 * math.pi * t)) * (r0 + (r1 - r0) * t) for t in A], [w * (.7 + .5 * math.sin(math.pi * t)) for t in A], fleshpaint(.42, 1.2), None, 6, d, solid=False)
             wind("upperR", 2.6, 2.4, 3.0, 1.6); wind("foreR", 2.8, 2.0, 2.6, 1.4, 1.5); wind("thighL", 3.4, 2.6, 3.2, 1.3, .6); wind("shinR", 2.6, 1.9, 2.4, 1.5, 2.0); wind("upperL", 2.6, 2.4, 2.0, 1.1, 2.6)
-        s.limbs(go, bn, gb, hose); s.royal(go, bn, gb); s.sleepers(go); s.sceptre(go, bn, gb) if not two else s.skull.build(s.B)
+        s.limbs(go, bn, gb, hose); s.royal(go, bn, gb) if s.phase < 3 else s.hump(go, bn, gb); s.sleepers(go); s.sceptre(go, bn, gb) if not two else s.skull.build(s.B)
         for (row, pts), w in zip(s.tend, (3.3, 2.9, 2.5) if not two else (4.2, 3.6, 5.0)):
             W = np.linspace(w, .35, 5); [go(b, [pts[j], (pts[j] + pts[j + 1]) / 2 + V(.2, .2, 0), pts[j + 1]], [W[j], (W[j] + W[j + 1]) / 2, W[j + 1]], fleshpaint(.44, 1.2), None, 6, (0, .4, -1), (.8, 0), solid=False) for j, b in enumerate(row)]
         go("neck", [V(0, 77.0, 1), V(0, 79.6, -2.4), V(0, 82.0, -5.2)], [6.4, 6.4, 4.8], fleshpaint(.36, 1.2), [6, 6.0, 4.4], 7, (0, 0, -1), (0, .7)); [go("neck", [p, p + V(x * .30, 2.4, -1.0), p + V(x * .55, h, -1.8)], [2.4, 1.6, .2], bn, 1.0, 4, (x, 0, -1), solid=False) for x, h, p in ((-3.0, 5.0, V(-2.8, 79.8, -3.4)), (3.0, 4.0, V(2.8, 79.8, -3.6)), (.6, 6.0, V(.4, 80.2, .6)))]
