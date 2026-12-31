@@ -164,7 +164,7 @@ function told(f, what, w, much) {
   if (what === "spat") thrown(of(much) ?? m);
   if (what === "meal" && s) { sound(s, "mob.ravager.bite", s.loc, 0.6, 3); all(m, "§4It feeds the skull."); }
   if (what === "step" && s) { const skin = A_(f).skin; if (skin && P.bones) { s.loc = { ...P.bones.location }; try { P.bones.remove(); } catch {} P.bones = undefined; } bolt(s, { ...s.loc }); becomes(s, String(much), 60); all(m, skin ? "§4It has found his bones." : much === 2 ? "§4It stands up. §7There is not one bone in it." : "§4It walks. §7One more, and it is a tower."); }
-  if (what === "down" && s) { becomes(s, "5", 0, "pant"); sound(s, "mob.warden.hurt", s.loc, 0.7, 4); all(m, "§fIt has fallen out. §7Everything that is his is coming."); }
+  if (what === "down" && s) { becomes(s, "5", 0, "pant"); says(s, "heave", 1.2); all(m, "§fIt has fallen out. §7Everything that is his is coming."); }
   if (what === "fallout") { const g = of(much), n = newSkull(g ?? m, { ...(g ?? m).loc, y: m.base.y }, "pant"); if (g && g !== m) { T.delete(much); g.G = undefined; g.stage = "over"; if (alive(g.e)) try { g.e.remove(); } catch {} g.e = undefined; g.gone = true; } bolt(n, { ...n.loc }); K.ready(n); all(m, "§7The skull lies there. §fNow."); }
   if (what === "taken" && s) { const g = of(much); leaves(s); if (g) { sound(g, "mob.slime.attack", g.loc, 0.4, 5); for (let i = 0; i < 12; i++) dust(g, "qol:gore", { x: g.loc.x + Math.random() * 3 - 1.5, y: g.loc.y + 1 + Math.random() * 3, z: g.loc.z + Math.random() * 3 - 1.5 }); } all(m, "§4It has taken the skull back in."); }
   if (what === "again") all(m, "§7Something grows in the seam.");
@@ -198,7 +198,7 @@ function go(f, to, v, most, clip) { const w = ((facing(f, to) - f.yaw + 540) % 3
 /** The tower that has the skull in it. */
 const holds = (f) => { const S = f.party.A.skull; return f.party.A.ph < 4 || S.state === "in" && S.in === (f.G ?? f.party.A.him); };
 /** What each of them looks like now: a tower with the skull or without, a body with bones or of ropes only. */
-function clothe(f) { const n = f.ph === "4" ? +holds(f) : f.ph === "6" ? +!holds(f) : f === f.party.second && f.ph < "4" ? +!f.party.A.skull.skin : 0; if (f.wears === n && f.worn === f.e) return; f.wears = n; f.worn = f.e; if (BODIES[f.ph] && "2346".includes(f.ph)) try { f.e.setProperty("qol:dress", n); } catch (e) { warnOnce("nyar-dress", e); } }
+function clothe(f) { const n = f.ph === "4" ? +holds(f) : f.ph === "6" ? +!holds(f) : f === f.party.second && f.ph < "4" ? +!f.party.A.skull.skin : 0; if (!alive(f.e) || f.wears === n && f.worn === f.e) return; f.wears = n; f.worn = f.e; if (BODIES[f.ph] && "2346".includes(f.ph)) try { f.e.setProperty("qol:dress", n); } catch (e) { warnOnce("nyar-dress", e); } }
 // ---- the throw. It flies curled up; whom it meets it bites, and hangs on
 const FLY = 14, HANG = 46, BITES = [8, 22, 36];
 function thrown(from) {
