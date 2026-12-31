@@ -30,6 +30,7 @@ Numbers players see live in `FEATURES.md`; these notes keep decisions, limits an
 **Places**
 - [mars](mars.md): the flat map, the temple of the black pharaoh, travel, what is next
 - [babel](babel.md): the tower, the pit, floors, houses, how it generates
+- **[the floor of the redwoods](redwood-floor.md)**: off by default; litter, a log termites turn into black earth, and how the next trade plugs in
 
 **Things and rules**
 - [guns](guns.md): laser guns, shotguns, postal cat, coltan, the Martian Beacon

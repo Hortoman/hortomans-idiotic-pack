@@ -52,6 +52,7 @@ const nether = new World(); nether.id = "minecraft:nether"; p.dimension = nether
 
 p.dimension = w; clear();
 ok(E.classOf("qol:look_diprotodon_adult") === "star" && E.classOf("qol:worker_ant") === "swarm" && E.classOf("minecraft:cow") === null, "classes: star, swarm, and vanilla ones apart");
+ok(["queen", "king", "jaws", "glue", "worker"].every((k) => E.classOf("qol:look_termite_" + k) === "swarm") && E.classOf("qol:look_rhino_grub") === "swarm" && E.classOf("qol:look_beetle_ball") === "herd", "termites and grub are a swarm, the beetle with its ball a herd");
 for (let i = 0; i < 5; i++) w.spawnEntity("qol:look_pangolin_adult", { x: 100, y: 64, z: 100 });
 ok(E.mayEnter("qol:look_megatherium_adult", p).ok, "five stars: a sixth fits");
 w.spawnEntity("qol:look_pangolin_adult", { x: 100, y: 64, z: 100 });

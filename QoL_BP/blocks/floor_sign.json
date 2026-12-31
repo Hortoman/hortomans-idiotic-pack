@@ -1,0 +1,222 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:block": {
+    "description": {
+      "identifier": "qol:floor_sign",
+      "states": {
+        "qol:mark": [
+          "pellets",
+          "soil",
+          "cone",
+          "horn",
+          "ash",
+          "holes"
+        ],
+        "qol:side": [
+          "ground",
+          "north",
+          "west",
+          "south",
+          "east"
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.qol_floor_lying",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "qol_floor_pellets",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          1,
+          16
+        ]
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0
+      },
+      "minecraft:replaceable": {},
+      "minecraft:loot": "loot_tables/entities/empty.json",
+      "minecraft:map_color": "#6b5138"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('qol:mark') == 'pellets'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "qol_floor_pellets",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('qol:mark') == 'soil'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "qol_floor_soil",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('qol:mark') == 'cone'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "qol_floor_cone",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('qol:mark') == 'horn'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "qol_floor_horn",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('qol:mark') == 'ash'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "qol_floor_ash",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('qol:mark') == 'holes'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "qol_floor_holes",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('qol:side') == 'north'",
+        "components": {
+          "minecraft:geometry": "geometry.qol_floor_hung",
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              1
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('qol:side') == 'west'",
+        "components": {
+          "minecraft:geometry": "geometry.qol_floor_hung",
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              1
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('qol:side') == 'south'",
+        "components": {
+          "minecraft:geometry": "geometry.qol_floor_hung",
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              1
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('qol:side') == 'east'",
+        "components": {
+          "minecraft:geometry": "geometry.qol_floor_hung",
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              1
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
