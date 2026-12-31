@@ -10,6 +10,13 @@ tags: [building, mobs, looks, performance]
 
 From the seven megafauna and two dinosaurs. Learned on drawings and files; what a phone says of the cost: [the budget](performance.md#the-budget-of-one-animal). Ready pieces (`loft`, `haunch`, `claw`, `toe`): [pieces](../../../tools/remodel/pieces/README.md).
 
+## Proportions first
+
+- **Before polishing an old body, compare it with the source:** first count the limbs and the segments on the ground, then each part as a share of the length, never in pixels. Old bodies of the pack lacked a pair of legs, a hand, a segment of an arm, and run 1.2 to 1.4 times too long with heads about twice too big.
+- If the old joints force wrong proportions, say so before drawing.
+- A thigh cannot look strong under a deep belly: raise the belly behind and lengthen the femur before making it thicker.
+- One clean, flowing outline beats many added details. No spikes for show.
+
 ## Shape
 
 - **Look at the black silhouette first.** If the animal cannot be named by it, no paint will help. A new *look* needs another head and outline; colours are coats.
@@ -25,16 +32,28 @@ From the seven megafauna and two dinosaurs. Learned on drawings and files; what 
 - Horn is dark at the root and never brighter than the face. Plates at least .3 units thick, or the export drops their edge.
 - Fingers spread and curl by different amounts. All parallel, it is a glove.
 
+## Hands of a hunting dinosaur
+
+Palms face each other, thumb on top, the hand in line with a forearm that points forward; fingers and claws close **inwards**. Fingers that hang and curl backwards are wrong and look dead. Look from the front. Source: the sheet of the [Baryonyx](../science/baryonyx.md).
+
+## Tail, shoulder blade, plates
+
+- **A swimming tail is deepest at the root** and tapers to a long point, as a crocodile's. Deepest near the end, it is a paddle. Low keel, a groove along the flank.
+- **What rises through the skin** (shoulder blade, hip) is a fan round the joint of the limb it turns with, closed on all sides, both ends diving where the trunk narrows. Paint it as it lies when raised; at rest it drowns.
+- **Horn plates:** ridges from the root, growth lines that follow the edge, uneven wear, a tone of its own for each. Shade the root only where another plate covers it.
+- The top of a leg is a low hill. With the same middle in front and behind, the plate turns a full 90° and lies like a shelf: move one edge by .2.
+- Shin plates end inside the foot, well above the sole: the empty corner of a cut plate counts as under the floor.
+
 ## Arms, neck and coat of a feathered animal
 
 Learned redrawing the Therizinosaurus, 2026-12-31. **Drawn and exported, not in the pack yet, not seen in the game.**
 
 - **The bare body first, the plumage on top.** Feathers hide a wrong limb.
-- **Shoulder at the front corner of the trunk, under the neck**, not on the ribs. In front it melts into the breast; only behind there is a dark crease. Elbow back and low, the whole forearm in sight, narrowest at the wrist, falling forward, the hand going on in its line.
+- **Shoulder at the front corner of the trunk, under the neck**, not on the ribs. In front it melts into the breast; only behind there is a dark crease. Elbow back and low, the whole forearm in sight, .7 to .8 of the upper arm, narrowest at the wrist, falling forward 20 to 35°, the hand going on in its line.
 - **Place and joint first, contrast second.** A lighter arm with pale rims is easy to see, and reads as a folded wing stuck on.
 - **A limb must be seen, not only be there:** paint each one a loud colour and look from the side: shoulder, elbow and wrist must each show. One arm was whole inside the trunk, and no number said so.
-- **The hand that names the animal has its own size.** Make the arm shorter and the hand loses its weight with it, unless each is scaled apart.
-- **A long neck held out looks strained.** At rest fold it in an S, head carried back, and keep the length for reaching.
+- **The hand that names the animal has its own size.** Make the arm shorter and the hand loses its weight with it, unless each is scaled apart. The palm turns in a joint of its own under the wrist, so that a move that aims the hand does not undo it.
+- **A long neck held out looks strained.** At rest fold it in an S, head carried back, and keep the length for reaching. Write each stance as angles over the ground, not as turns added to the rest. A bigger nape is an arch of short pieces, not a lump.
 - **Feathers that stand on end may be square corners** of plates on a bent neck. Cut the corners round, lay the ends flat, and add a short row at half the angle on the outer side of the bend.
 - **Lids and a throat sac can work by the scale of a bone:** a lid unrolls from its rim, a ball grows inside pleats. At scale 1 the eye is shut and the sac full, so every move, dance and still must write that scale.
 
@@ -54,7 +73,7 @@ The numbers: [the budget of one animal](performance.md#the-budget-of-one-animal)
 - **More detail from single plates:** [lean bodies](lean-bodies.md). Bodies made that way came out at 600 to 1,300 faces.
 - **Memory is the scarce thing for the whole pack:** each sheet counts width x height x 4, seen or not. Empty rows at the foot count too: cutting them saved about 30 MB. A side need not be a power of two.
 - **Bones are joints, not boxes.** A box can carry its own turn inside a bone. Last of all, `tools/light/bones.py` folds those nothing moves and `tools/light/plain.py` says whether the animal may wear the plain material. The finished Thylacoleo has 293 boxes, 201 of them turned, on 58 bones.
-- **Where detail pays:** texels per unit 3 on the head, 4 or 5 on eye and lids, 2 on hands, 1.25 to 2 on the body, 1 inside. In play 1, 2 and 3 look the same.
+- **Where detail pays:** texels per unit 3 on the head, 4 or 5 on eye and lids, 2 on hands, 1.25 to 2 on the body, 1 inside. In play 1, 2 and 3 look the same; close, 1 loses lip and nostril. Count by units a block: an animal drawn at 48 needs less than one at 32. Thin plates only on their **outer** side; they overlap by .3 units.
 - **Faces that no pose shows** get one flat colour and cost one texel. Do it last, and look at sleep, bite and scream first.
 - Left and right limbs in a mirror share their paint. Forms that share the sheet cost no memory; each coat is a whole sheet.
 - A plain animal costs almost no script time. One with a script searches once a second, not every tick, within 16 to 24 blocks.

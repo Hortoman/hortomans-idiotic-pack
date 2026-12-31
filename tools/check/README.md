@@ -9,6 +9,7 @@ They read the pack and change nothing. What the game itself does with it, none o
 | `python3 tools/check/clip_lint.py` | keys out of order or after the end, numbers that cannot be meant, clips without a length, faces off their sheet | nothing, 2 s | 3 clips, none a fault one sees: below |
 | `uv run --with pillow python tools/check/texture_budget.py` | what the pictures take in memory, by kind, and the largest | pillow | 357.5 MB in 654 pictures |
 | `uv run --with numpy python tools/check/draw_audit.py` | view boxes too small or too large, work off screen, clips always on, materials | numpy, half a minute | 10 animals at full scale with a view box smaller than their body: below |
+| `uv run --with numpy --with pillow python tools/check/repainted.py NAME` | where a repaint landed, bone by bone; `--only` fails if it landed elsewhere | numpy, pillow | how to use it: [colour by regions](../../.synaptic/knowledge/building/colour-regions.md) |
 | `bash tools/check/server.sh <pack.mcaddon>` | does the official server load the pack and summon every creature | **Docker**, 2 to 3 minutes | not run in this form: below |
 
 Where there is no `uv`: `pip install` the library and call `python3`.

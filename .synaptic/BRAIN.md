@@ -26,7 +26,7 @@ One row, one note; the note names the next one if it is needed. Not here: [knowl
 |---|---|
 | New animal | [mob recipe](knowledge/building/mob-recipe.md): seven steps, each names its note |
 | New boss, or a change to one | [boss pipeline](knowledge/building/boss-pipeline.md); who is on which, and where a discovery goes: [the board](knowledge/building/boss-board.md) |
-| Repaint, new coat | [order of paint](knowledge/building/paint-order.md). How to change one region and prove the rest is untouched is not written yet |
+| Repaint one region, new coat | [colour by regions](knowledge/building/colour-regions.md); a whole paint: [its order](knowledge/building/paint-order.md) |
 | Moves | [motion](knowledge/building/mob-motion.md); a clip that jumps or does not play: "Check" in [bodies](knowledge/building/mob-bodies.md#check) |
 | Too slow, too heavy | [the budget](knowledge/building/performance.md#the-budget-of-one-animal), then [lean bodies](knowledge/building/lean-bodies.md) |
 | Menus and maps | [tools and maps](knowledge/game/tools-maps.md) |

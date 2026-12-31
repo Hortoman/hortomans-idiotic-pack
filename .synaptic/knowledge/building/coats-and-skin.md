@@ -23,6 +23,8 @@ They are different kinds of hair, not better and worse. Look at the real animal,
 
 Mixing works well: short fur on the body, broad filaments on the tail.
 
+**A long shaggy coat, light:** each plate wears three layers of broad pointed locks, closed from root to point, about 6.5 units wide, each with a shadow on the one below. A comb of threads on a square plate is a thatched roof. On the flanks the plates turn down, up to 36°, or the hair looks blown. Paint the skin below with the same hair. One dark bar across the locks, near the end; two are camouflage.
+
 ## Fur and feathers
 
 1. **Direction first.** Painted hair and glued hair run the same way: backwards on body, neck and tail, towards the hand on the arms.
@@ -31,6 +33,9 @@ Mixing works well: short fur on the body, broad filaments on the tail.
 4. **Hide the root** in the layers. A dark root on pale skin looks stuck on.
 5. **Three tones, not one:** lock by lock, the back darker than the sides.
 6. **Let it thin out until skin shows** at hip, flank, thigh and inside of the arm, then **stop cleanly**, with a shadow on the skin below the edge. Loose hairs past the edge look as if they came through the body.
+7. **Fine curved strokes are for bare skin only** (whiskers). In a coat they turn into drips and stitches. To make it finer, raise the density first.
+8. **Short fur on few texels:** lanes one hair wide, dark root to light tip, within some 20° of the length of the box. On dark fur the light goes into the tone, not over it.
+9. **A flat feather seen edge-on is a needle.** In a fan, turn each about its own length by 1.7 times its opening to the side. **Three things make a coat read as feathers by mistake:** even rows, a pale midline, ends that stand up.
 
 ## Scales and skin
 
@@ -39,6 +44,9 @@ Mixing works well: short fur on the body, broad filaments on the tail.
 - **Folds do more than scales:** knee, elbow, wrist, ankle, flank.
 - **Paint light and shade on top,** or it looks flat: kneecap and shin light; behind the knee, ankle, inner side and line of the belly dark.
 - Broad scales on top of fingers and toes, small ones elsewhere.
+- Soft wide shades need ramps without steps, or they are camouflage. The ends of slices are painted as folds, in the shade, or a lit throat turns into a ladder.
+- A throat pouch: few broad folds, uneven and wavy, two tones that melt. Straight and narrow they are corduroy.
+- **Shade where two masses meet,** painted once for the whole animal at rest, does more than contrast on each plate.
 
 ## Lips, folds and light on a face
 
@@ -86,6 +94,13 @@ Without any hair 556 were left: **the coat was not the whole weight.** What work
 ## What fossils say
 
 Fibres and broad filaments are known in a relative, fibres and scales on one body in dinosaurs further away: skin and feathers in the [Therizinosaurus sheet](../science/therizinosaurus.md). Bare patches and colours are ours.
+
+| Drawn | Leans on |
+|---|---|
+| Round scales that do not overlap on hands, feet and shins | [*Kulindadromeus*](https://library.naturalsciences.be/pdfs-open-access/2020/Godefroit%20et%20al.-%202020%20-%20Integumentary%20structures%20in%20Kulindadromeus.pdf): the same on hands, ankles and feet. No close relative: inferred |
+| Scales under the tail, hair above | [*Juravenator*](https://en.wikipedia.org/wiki/Juravenator): scales on the tail, faint filaments on top. Disputed |
+| Short fur on the body, broad filaments on the tail | [*Beipiaosaurus*](https://link.springer.com/10.1038/s41467-018-04443-x): down over most of the body, broad filaments on head, neck and tail |
+| Bare flank, web of skin to the knee, colours | licence |
 
 ## Loose skin and strings that must not cut through the body
 

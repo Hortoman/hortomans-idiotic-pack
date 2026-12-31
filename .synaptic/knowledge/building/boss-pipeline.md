@@ -47,7 +47,7 @@ A boss is a mob with more bodies and a will. **Whoever learns something writes i
 | [Order of paint](paint-order.md), [grime](mob-grime.md), [coats](coats-and-skin.md) | light by areas, folds, few colours | dirt that comes from somewhere, rot, coats that change (blood, tar, dust), things that glow |
 | [Clay heads](clay-heads.md) | faces and proportions of real animals | Nyarlathotep: sculpting tool, brushes with height, for any mob |
 | [Bodies](mob-bodies.md), [IK](../../../tools/ik/README.md) | what a box costs, round by paint | bodies of cut faces; `seen` drops what no pose shows; `bake.py` |
-| [Motion](mob-motion.md) | the head with its own beat, feet first | legs exactly as fast as he goes, turn clips, bends as a layer, three limbs |
+| [Motion](mob-motion.md), [of bosses](boss-motion.md) | the head with its own beat, feet first | legs exactly as fast as he goes, turn clips, bends as a layer, three limbs |
 | [Mechanics](mob-mechanics.md) | verb, cue, answer | `boss_brain.js` is pure: **any mob with two attacks or more can choose with it** (weights by distance, side, memory) |
 | [Dances](../../../tools/dance/README.md), zoo, statues | a clip of his own when his bones differ | the court can take anything with a tag |
 

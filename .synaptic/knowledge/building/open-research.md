@@ -18,7 +18,7 @@ Gaps, not tasks: nothing here is ordered, and nothing here is an answer. Found o
 | | Rhinoceros beetle, dung beetle and solifuge have no sheet | zoology papers, museum keys |
 | **Paint** | Which way of tinting the game honours, so that a coat needs no sheet of its own | the [five samples](performance.md) in the next picture of the performance hall |
 | | What newer material files and Vibrant Visuals do to our paint | Microsoft's creator pages, Mojang's samples |
-| | New ramps by region on an animal whose drawing we no longer have | a trial on one coat |
+| | New ramps by region on an animal whose drawing we no longer have | a trial on one coat: [colour by regions](colour-regions.md) |
 | **Tools** | Clips with formulas in the page readers (`live.py` and `sheet.py` leave them out) | the Molang reference, a trial |
 | | A round trip through an editor, and mirrored faces (`uv_size` below zero) in it | Blockbench's pages and source |
 | | Whether a cloud session has Docker or can run the official server by itself | one trial: [server check](../../../tools/check/README.md#the-server-check) |

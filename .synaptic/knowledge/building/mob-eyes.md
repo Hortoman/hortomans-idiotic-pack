@@ -2,7 +2,7 @@
 description: "Eyes with depth: where they sit, a pupil that carries the mood, lids, how to read from afar, and the faults that show up close"
 type: playbook
 status: draft
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building, mobs, looks]
 ---
 
@@ -32,7 +32,17 @@ Fierce and unsettling pull against each other. Pick one for rest and keep the ot
    | It has found you | a needle |
    | Fury | the whole eye white, faint veins |
 
-4. **Shape by the nearest living animal:** upright slit for low ambush hunters, round for most mammals and birds, a lying bar for grazers. A slit stays upright in the world when the head tilts.
+4. **Shape by the nearest living animal.** A slit stays upright in the world when the head tilts: worked out from the pose of the head in every picture.
+
+   | Animal | Pupil | Colour | Third lid |
+   |---|---|---|---|
+   | Mammal, marsupial | round | warm brown to dark amber | no |
+   | Grazer with hooves | a lying bar | by its relative | look it up |
+   | Crocodile-like hunter, low in ambush | upright slit | bright, black rim | yes |
+   | Like a bird | round | by its living relative | only if the relative has it |
+   | Lizard | by its relative | by its relative | where it has one |
+
+   Small eyes stay small if they name the animal (pangolin, echidna): wet light, a lid and folds make them live. **Corners of dark skin make a round eye a mammal's; a bare ring, a bird's.**
 5. **Eyes at the sides look with the side.** To stare at you the animal turns its head. In the game aim the eye at the player, not the snout.
 6. **The eye goes first,** the head about 10 pictures later (20 pictures a second).
 7. **Lids are plates that wait inside the head and step out,** one bone each. Each edge is a bow held at both corners, so what stays open is an almond; straight edges look like a blind. A shut lid is dry, no light on it. Half shut at the strike, shut in sleep: plan them with the head.
@@ -47,4 +57,10 @@ All of it is done by plates that slide, turn or shrink. No texture changes, so t
 - **A square tile round the eye:** the shade of the socket was not carried on into the cheek.
 - Do the eye last in a pose: it reads the turn of the head.
 
-Cost of the piece: 12 boxes and 8 bones a side, no texture swap.
+- **A strip of cheek inside the open eye:** it stands out too little (`stand`). Look at 40 pixels a unit.
+- **A blink that cannot close:** measure the lid against the eye first. One was 1.3 units tall over an eye of 7.2. A lid that **unrolls** from its rim by the scale of its bone closes any eye and never stands above the brow; at scale 1 it is shut, so every clip must write that scale.
+- The third lid lets the eye through by about half. At two thirds it looks blind.
+
+Cost of the piece: 12 boxes and 8 bones a side, no texture swap. **A blind eye** is the same piece with a milky iris, a drooping lid and a pale scar.
+
+**Sources,** read as search summaries: [upright slits](https://news.berkeley.edu/2015/08/07/pupil-shape-and-ecological-niche/) · [third lid of the crocodile](https://a-z-animals.com/articles/crocodile-eyes-have-a-third-lid-that-slides-sideways/) · [the snake's clear scale](https://www.wikipedia.org/wiki/Brille). That the slit rolls with the head is known in grazers; for slit-eyed hunters it is licence.

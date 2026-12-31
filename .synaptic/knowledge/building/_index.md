@@ -24,14 +24,16 @@ Four parts. Each has one note to start with, in bold; the others are opened when
 - [Mob Forge](mob-forge.md): a file from his own editor (parked)
 
 *Body*
+- **[the bar](creature-standard.md): what an animal must pass, and in which order it is drawn**
 - [mob looks](mob-looks.md): what makes it recognised: signature part, faces, coat, claws
 - [components](components.md): **take a part from here before drawing one**; each with its cost
-- [bodies](mob-bodies.md): how trunk, feet and claws are built, how a finished body is checked · [eyes](mob-eyes.md) · [mouths and teeth](mob-mouths.md) · [ready pieces](../../../tools/remodel/pieces/README.md)
+- [bodies](mob-bodies.md): how trunk, feet and claws are built, how a finished body is checked · [faces](mob-faces.md) · [eyes](mob-eyes.md) · [mouths and teeth](mob-mouths.md) · [ready pieces](../../../tools/remodel/pieces/README.md)
 - [more detail for less](lean-bodies.md): before exporting any body, or when one is too heavy
 - [heads in clay](clay-heads.md): a head that must look round, on few faces
 
 *Paint*
 - [order of paint](paint-order.md): any texture, first
+- [colour by regions](colour-regions.md): change one part and prove the rest is untouched; many coats from one drawing
 - [coats and skin](coats-and-skin.md): fur, feathers, scales, lips, folds
 - [flesh and slime](flesh-and-slime.md): wet, raw or see-through things · [dirt and gore](mob-grime.md): it looks too clean or too cute
 - [colour variants](piece-variants.md): one body, several coats
@@ -55,6 +57,7 @@ Four parts. Each has one note to start with, in bold; the others are opened when
 
 - [the board](boss-board.md): who has which boss, where a discovery goes
 - [combat system](boss-fights.md): a fight, or a mob with several attacks, feels unfair or dull
+- [motion of bosses](boss-motion.md): weapons that let go, three limbs, tentacles
 - [boss checks](boss-checks.md): an imagined body stands, to pick what to test on it
 - [the arena](arena.md): numbers of a boss changed: any against any, with the odds
 - [soundscapes](soundscapes.md): its music and air, with [the tool](../../../tools/sound/README.md)

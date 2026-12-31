@@ -10,9 +10,9 @@ tags: [building, mobs, looks]
 
 Learned on six preview models of the [megafauna](../science/_index.md) and several rounds of corrections by the family's designer. Seen in pictures only, never in the game. Steps: [mob recipe](mob-recipe.md).
 
-**One note for each part:** [eyes](mob-eyes.md) · [mouths and teeth](mob-mouths.md) · [bodies, feet, claws, cost](mob-bodies.md) · [motion](mob-motion.md) · [coats and skin](coats-and-skin.md) · [boss or imagined creature](boss-checks.md). Pieces ready to use: [pieces](../../../tools/remodel/pieces/README.md).
+**What it must pass:** [the bar](creature-standard.md). **One note for each part:** [faces](mob-faces.md) · [eyes](mob-eyes.md) · [mouths and teeth](mob-mouths.md) · [bodies, feet, claws, cost](mob-bodies.md) · [motion](mob-motion.md) · [coats and skin](coats-and-skin.md) · [boss or imagined creature](boss-checks.md). Pieces ready to use: [pieces](../../../tools/remodel/pieces/README.md).
 
-**Order of work**
+**What costs a round when it is skipped**
 1. **One signature part, bigger than life.** Say what it is before the first box: side blades, a grabbing tongue, long claws. Small and plain was the first thing rejected.
 2. **Build one animal to the bar, get a yes, then the rest.** Five first drafts at once were five to redo.
 3. **Judge at game distance first,** then close up. Fine grain that reads as noise is a fault: definition before detail.

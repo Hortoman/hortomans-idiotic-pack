@@ -10,11 +10,27 @@ tags: [building, mobs, animation]
 
 Built in this order: **feet, trunk, head, gesture, loose parts.** Learned on two dinosaurs and four-legged animals. **Drawn and read back from files, not seen in the game.** Films and hit boxes: [mob looks](mob-looks.md), "Moves". To watch any clip turn on a phone, out of the files of the game: `tools/ik/live.py` ([how](../../../tools/ik/README.md)).
 
+## How much, in numbers
+
+| *Baryonyx*, end to end | It surfed | It runs |
+|---|---|---|
+| Pitch of the trunk | 29° | 11° |
+| Roll | 24° | 3° |
+| Swerve, units | 111 | 22 |
+| Turn of the head in one picture (20 a second) | 7° | 1° |
+
+| Hinges of the neck, base to head, over two strides | A rod | A spring |
+|---|---|---|
+| *Baryonyx* | 13, 11, 17, 7, 17° | 12, 13, 11, 4, 3° |
+| Therizinosaurus | 6, 18, 5, 15, 12, 11° | 7, 4, 3, 5, 5, 8° |
+
+The numbers should fall towards the head. How much of it, by animal: almost none for a big head on a short neck, in a charge or a swim; a little in a run; most for a long neck that walks, stalks or feeds.
+
 ## The body
 
 - **Everything takes its beat from the feet;** neck, arms and tail follow, each stretch a little later than the one before.
-- **A trunk that rolls and swerves surfs, it does not run.** On the Baryonyx, end to end: roll 24° down to 3, swerve 111 units down to 22.
-- The thigh drives. The foot stays down until it is far behind, the heel peels off, the toes leave last.
+- **A trunk that rolls and swerves surfs, it does not run.**
+- **The thigh drives:** with a heavy tail it sweeps some 44° a step, without one a hen sweeps 15. The foot stays down until it is far behind, the heel peels off, the toes leave last.
 - **The weight goes over the leg that carries before the other one lifts.** In a blow the feet step, brace or leave the ground; the hand is last.
 - An animal with great claws walks on its knuckles, claws folded in.
 - A film where only one part moves is not understood.
@@ -24,7 +40,7 @@ Built in this order: **feet, trunk, head, gesture, loose parts.** Learned on two
 - It keeps its aim in the world: nothing in its tilt comes from the step.
 - **It has its own beat,** not the feet's: every second or two it darts to a new look in about 4 pictures, goes a little past, and **holds**.
 - Each look says something: it looks ahead; it finds you and the pupil shuts to a needle; it leans to see you better; it comes closer with the mouth ajar.
-- The neck carries and does not lead: it gives from its base like a spring, each hinge above gives less. If one watches the neck and not the eye, take movement out of the neck.
+- The neck carries and does not lead: it gives from its base like a spring, each hinge above gives less. If one watches the neck and not the eye, take movement out of the neck. The idea comes from hens, whose head keeps its place while the body walks on under it: a hint of it, never the literal hen.
 
 ## Blows and gestures
 
@@ -38,8 +54,10 @@ Built in this order: **feet, trunk, head, gesture, loose parts.** Learned on two
 
 - **A knee bends one way only.** A solver that works from the foot back has two answers for a leg nearly straight and jumps between them: up to 150° from one key to the next in six of our seven animals.
 - **Turns of 179 to -179 between two keys** are a full spin in the game. Look for jumps in the written file, not in the drawing.
+- **On the ground the foot commands, in the air the joints do,** on one smooth curve. Each bone takes its front from the plane of the leg, never from a fixed "forward": a shin that points forward has none left and spins.
 - Knee, ankle and toes are hinges: a bone that turns about its own length more than 15 to 25° looks broken.
 - A planted foot stays (under 1 unit of slide). A clip on the spot brings its feet home by steps, never by sliding.
+- A quick stride (.5 s) lifts its first foot sooner, or it slides while the blend is still going. A finer or coarser `idle` moves the feet of every change: run the check of the arrows again.
 - **Between two postures** (standing, crouched, lying) put a clip, not a blend. Inside one posture a blend of .1 to .15 s is enough.
 - A state that waits for a clip to end needs a way out by time, and never waits beside a longer clip.
 
@@ -66,45 +84,27 @@ Learned on the Megatherium and the giant pangolin. **Tried on the stand-in only.
 - Stops (about 20 clips for each animal) take nearly half of all keys. Give them wider tolerances first when a file is too large.
 - A check planted with the same fault for every animal misses it on short legs. Scale the fault to the animal.
 
+## Lying, eating, digging: four legs
+
+Learned on the seven megafauna. In their files; one of them has been reported from a phone.
+
+- A heavy animal folds its front legs back under the chest; stretched forward they go through a low head. A hunter rests its chin on its hands. Soles down.
+- In a walk: the hind foot, then the front one of the same side (bear, read; marsupials, from a summary only).
+- **Short accents belong to head and neck.** Planted hands pay for every sway of the chest: one scream went from 1,458 keys to 1,193.
+- A held bone reads when the paw keeps one end down and the teeth lever up the other. Hanging from the mouth it floats.
+- A long tail goes down with a little turn at every joint; one joint alone opens a notch, and no check sees it.
+- Tongue: the head clear of the ground first, the tongue after, or it lifts the head.
+- **Ask where it will be played.** In a museum a charge that covers ground is a mock charge on the spot.
+- When a part gets longer or shorter, tune its angles again; the old ones tear it.
+
+## A sac that swells
+
+Pleats at rest and a ball in a bone of its own, tiny inside them, that grows by scale; scaled alone, the pleats are a bib. Four crossed boxes, two turned 45°, read as round. The neck unfolds first, or the ball goes into it. Every clip writes the scale.
+
+**Sources:** hens with a wooden tail, [Grossi and others 2014](https://doi.org/10.1371/journal.pone.0088458), read; toes of guineafowl, Turner, Falkingham and Gatesy 2020 (Biology Letters 16:20200309), extracts only; quail that bob their heads, [here](https://pmc.ncbi.nlm.nih.gov/articles/PMC3987125), a search summary. For extinct animals the bob is licence, and the numbers are by eye.
+
 ## Prove the check itself
 
 Put a fault in on purpose and see it caught. Numbers do not replace the eye: look at the film picture by picture once.
 
-## From Humbaba (2026-12-30, mock drawings)
-
-- **Reach comes from a low, leaning chest and a turning shoulder,** not from a longer arm. Draw a man at the distance of the blow: wrong hit pictures show at once.
-- Unnaturally smooth: keys melted into one another, narrower only at the blow; speed never jumps. Carry a swinging foot over the ground, not along with the body.
-- **Falling apart, not crumbling:** let go from the hands inwards, drop the trunk as one piece, cap the speed bones inherit from a blow.
-- **As game files** (`tools/humbaba/living/game.py`): one picture is one tick; loose tolerance for ropes and fingers cuts the keys; a thing that stretches takes a scale key on a bone of its own; flesh that leaves is cut into strips with their own bones.
-
-## Weapons and things that let go (Humbaba, 2026-12-30)
-
-- **What may ever leave the hand is a bone of its own from the start**, child of the hand, with its rope or chain hanging on it and not on the hand.
-- A long chain: 14 short lengths, each two crossed sheets with holes, shrunk to nothing until they are paid out. One parent bone (`away`) hides them all with one key in every move that does not need them.
-- **Size is inherited in the game**: shrink a bone and its children shrink too. So shrink only the first link, and hide a whole body under the floor, not by size.
-- A victim on a blade hangs from the point where it went in; the hand is worked out from him, not he from the hand.
-- Coming out of the ground costs nothing: draw the body lower, the blocks hide the rest.
-- Draw every move again from the finished files before showing it (`tools/humbaba/living/seegame.py`).
-
-## Going on three limbs (Humbaba, 2026-12-30)
-
-- One hand stays planted while **both legs swing past it, one after the other**. Never more than three on the ground. Trunk forward and low, weight on the knuckles; the free arm trails what it holds.
-- Last body: 1.3 s a cycle, 5.2 blocks/s, sword dragged behind. First body: 1.6 s, 3.9 blocks/s, on the right arm. Hips up and the hand closer in, or thighs and elbows flip over.
-- Tie the clip to the real speed (`anim_time_update` with a property the script sets). A clip at fixed speed slides whenever he starts, stops or turns.
-
-## A thing carried by legs that are not his (Humbaba 3, 2026-12-30)
-
-- Six stilts walk in two sets of three (front and back of one side with the middle of the other), each down for 60 % of the time. They do all the work; the body swings underneath, a beat late, and the head later still.
-- What makes a puppet: the carrier goes first (5 ticks), every blow is **jerk, dead stop, then it breaks loose**, and no two beats are equal (one link 8 ticks of warning, the other 17).
-
-## Tentacles that carry a body, and do not make a spider (Nyarlathotep 3 and 4, 2026-12-31)
-
-Seen in our own drawings, not in the game. Code: `arch` in `tools/nyarlathotep/living/thrall.py`, small arms in `heir.py`.
-
-- **Six equal bows with their top above the body are a spider,** whatever the skin. A tentacle leaves the body outwards, goes down and runs away **over the ground**: its last two bones lie flat and curl. No two the same length, thickness or bend.
-- **What is left of its length goes into sideways bends,** never into a higher knee.
-- **Lifted for a blow it rises in one S and the end curls up and back.** A tip that hangs down makes it a leg again.
-- **Small arms in a row bend along the ground, not upwards;** the same three bones with a knee on top were a crayfish.
-- **The end needs a floor of its own:** every step pushed it 20 units under before the last two bones slid out flat instead.
-- **When it is spent, look where the weak place points.** The first giant fell on its face and hid the mouth the player should hit.
-- **Two drawings at once seem to hang:** each painter takes all cores and they fight. Give each one core (`NUMBA_NUM_THREADS=1`) or draw one after the other.
+**Things that let go, three limbs, carried bodies, tentacles:** [motion of bosses](boss-motion.md).
