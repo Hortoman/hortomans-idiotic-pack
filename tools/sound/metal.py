@@ -62,11 +62,46 @@ def guitars(b, N, gain=.4, kind="beast", wide=.85, late=.0, sag=None, wet=.08, s
     for s in sides:
         amp_, cab = g[0 if s < 0 else 1]; y = real.through(dry(M, n, f, late + (lag if s > 0 else 0), pre=pre), amp_, cab, g[2], g[3])[pre:]; y = _close(b, y); b.put(y / (np.sqrt((y ** 2).mean()) + 1e-9) * _level(N, b) * gain, 0, 1., s * wide, wet)
     return b
+def drone(b, m, gain=.16, kind="tomb", notes=(0, 7), curve=None, wide=.9, wet=.12, a=0., z=None):
+    """the string that never lets go, under everything else: bowed by nobody, driven into the same amps. In a loop it goes round without a seam; in a scene it lasts from tick a to z.
+    curve(0..1) -> half tones. His word (2026-12-31): it bounced like surf music; what was missing is what lies still while the rest moves"""
+    n = b.n if b.loop else int(((z or b.n / TICK) - a) * TICK); more = int(2.2 * SR); L = (n + (more if b.loop else 0)) / SR
+    for s, (amp_, cab) in zip((-1, 1), GEAR[kind][:2]):
+        y = sum(hold(m + q + s * .035, L, curve) * (1., .7, .55, .4)[i] for i, q in enumerate(notes)); y = real.through(np.pad(y / (y.std() + 1e-9) * .16, (0, 200)).astype(np.float32), amp_, cab, 1.3, 60, 3); y = _down48(y, n + (more if b.loop else 0))
+        if b.loop: u = np.linspace(0, np.pi / 2, more); w = y[:n].copy(); w[:more] = w[:more] * np.sin(u) + y[n:n + more] * np.cos(u); y = w
+        else: q = min(n // 4, int(.4 * SR)); y = y * k.ad(n, q / SR, q / SR)
+        b.put(y / (y.std() + 1e-9) * .30 * gain, a, 1., s * wide, wet)
+    return b
+def lead(b, line, gain=.14, kind="beast", pan=.3, wet=.3, glide=.14):
+    """one long note sliding into the next, like a voice: [(tick, midi), ...], the last one None. For what must be sung and not picked"""
+    T0, T1 = line[0][0], line[-1][0]; n = int((T1 - T0) * TICK); t = np.arange(400) / 399 * (T1 - T0) / 20; c = np.full(400, 0.); base = line[0][1]
+    for (u0, m0), (u1, m1) in zip(line[:-1], line[1:]):
+        if m1 is not None: c += (m1 - m0) / (1 + np.exp(-np.clip((t - (u1 - T0) / 20) / (glide / 6), -40, 40)))
+    c = c + .16 * np.sin(2 * np.pi * 4.7 * t) * np.clip(t - .4, 0, 1); y = hold(base, n / SR, lambda u: np.interp(u, np.linspace(0, 1, 400), c)); y = real.through((y / (y.std() + 1e-9) * .16).astype(np.float32), *GEAR[kind][0], 1.6, 130, 4); y = _down48(y, n) * k.ad(n, .25, min(1.2, n / SR / 4)); return b.put(y / (y.std() + 1e-9) * .30 * gain, T0, 1., pan, wet)
 def _level(N, b): return .30 * np.sqrt(min(1., sum(min(q[1], 40) for q in N) / (b.len / TICK)))          # as loud as the band was mixed for, less if it plays only now and then
+def lies(N, least=4.5):
+    """what the bass makes of a riff: it does not pick along. Runs and muted notes become one long note under them, only what is held changes it"""
+    out = []
+    for t, L, m, kd in sorted(N, key=lambda q: q[0]):
+        if kd == "x": continue
+        prev = out[-1] if out else None; near = prev and t - (prev[0] + prev[1]) < .3
+        if near and (m == prev[2] or L < least): prev[1] = t + L - prev[0]; continue          # the same note, or one that only passes by
+        out.append([t, L, m, "s"])
+    return out
 def bass(b, N, gain=.5, grit=2.5, sag=None):
+    """his word (2026-12-31): "the constant bass picking sounds too bouncy, a bit too arcadey". It was struck with every stroke of the guitar, up to eight times a second, and each stroke clicked and died. Now it lies: long notes, no click, even in loudness, dirtier"""
     if not N: return b
-    M, pre, n = _loop(b, N); L = b.n / TICK; f = (lambda t: sag(t % L)) if sag and b.loop else sag; low = [[t, l, m if m >= 30 else m, k_] for t, l, m, k_ in M]; d = dry([[t, l, m - 12 if m >= 40 else m, "x" if k_ == "x" else "s"] for t, l, m, k_ in low], n, f, kind="bass", pre=pre)
-    x = real.filt(d, 35, "high"); dirt = real.net("Jason Z Tech21 dUg DP3X bass preamp pedal all dimed no shift")(np.clip(x * .5, -1, 1)); dirt = real.filt(real.filt(dirt, 250, "high"), 3500, "low"); clean = real.filt(np.tanh(1.8 * x), 420, "low"); y = clean / (clean.std() + 1e-9) + .22 * min(grit, 5) / 2.5 * dirt / (dirt.std() + 1e-9); y = _close(b, y[pre:]); return b.put(y / (np.sqrt((y ** 2).mean()) + 1e-9) * _level(N, b) * gain, 0, 1., 0, .03)
+    M, pre, n = _loop(b, lies(N)); L = b.n / TICK; f = (lambda t: sag(t % L)) if sag and b.loop else sag; again = []
+    for t, l, m, _ in M:          # a string dies after some seconds: it is woken again, unheard
+        while l > 50: again.append([t, 40, m]); t += 40; l -= 40
+        again.append([t, l, m])
+    y = np.zeros(n + 48000, np.float32); g = _own(); T48 = 2400; skip = 1900
+    for t, l, m in again:
+        a = pre + int(t * T48); d = int((l + 1.6) * T48)
+        if a < 0 or a >= n: continue
+        u = t + np.arange(0, d + skip) / T48; bend = np.interp(u, np.linspace(u[0], u[-1], 40), [f(v) for v in np.linspace(u[0], u[-1], 40)]) if f else None
+        w = real.stroke((m - 12 if m >= 40 else m) + g.normal(0, .02), d + skip, bend, "bass", g)[skip:].copy(); e = np.sqrt(np.maximum(0, real.fftconvolve(w ** 2, np.ones(4800) / 4800, "same"))); w = w / (e + e.max() * .12) ** .85; up, out_ = min(1700, d // 4), min(int(1.6 * T48), d // 3); w[:up] *= np.sin(np.linspace(0, np.pi / 2, up)); w[-out_:] *= np.cos(np.linspace(0, np.pi / 2, out_)); q = min(d, len(y) - a); y[a:a + q] += w[:q]
+    d = y[:n] / (np.abs(y).max() + 1e-9) * .6; x = real.filt(d, 35, "high"); dirt = real.net("Jason Z Tech21 dUg DP3X bass preamp pedal all dimed no shift")(np.clip(x * .7, -1, 1)); dirt = real.filt(real.filt(dirt, 220, "high"), 2600, "low"); clean = real.filt(np.tanh(1.8 * x), 300, "low"); y = clean / (clean.std() + 1e-9) + .3 * min(grit, 5) / 2.5 * dirt / (dirt.std() + 1e-9); y = _close(b, y[pre:]); return b.put(y / (np.sqrt((y ** 2).mean()) + 1e-9) * _level(N, b) * gain * .9, 0, 1., 0, .03)
 def clean(m, sec=2.6, bright=3200.):
     """one clean note, soft, through a speaker"""
     n = int(sec * 48000); y = real.stroke(m, n, None, "guitar", _own()); y = real.fftconvolve(np.tanh(1.3 * y), real.box("Orange_Custom_4x12/orange cust_sm57 1.wav"))[:n]; y = _down48(y * np.minimum(1, (n - np.arange(n)) / 12000), int(sec * SR)); return norm(lp(y, bright))
@@ -82,10 +117,11 @@ def bars(*R):
 # ---- the drummer: real strokes on a real, very large kit
 HIT = {"k": ("k", .85, 0, .03), "K": ("k", 1.05, 0, .05), "s": ("s", .8, .05, .1), "S": ("s", 1., .05, .18), "g": ("g", .5, .05, .1), "h": ("h", .3, .45, .04), "H": ("H", .32, .45, .06), "r": ("r", .3, -.45, .06), "c": ("c", .5, -.5, .12), "C": ("c", .6, .5, .16), "n": ("n", .5, .65, .12), "1": ("1", .8, -.4, .14), "2": ("2", .85, -.1, .14), "3": ("3", .95, .3, .16), "4": ("4", 1.1, .1, .2)}
 _kit, _was = {}, {}
+DEEP = [1.]          # how far the kit stands out of the guitars. In his songs the blows are 11 to 13 dB over the middle, in my loops they were 15: that, too, bounces
 def drum(b, at, h, v=1., wet=None):
     f, g, p, w = HIT[h]; L = real.hits(f); i = int(k.rng.integers(len(L))); i = (i + 1) % len(L) if _was.get(f) == i else i; _was[f] = i; x = L[i]; x = np.stack([x[0] * min(1, 1 - p * .7), x[1] * min(1, 1 + p * .7)])
     if h in "kK": x = x + .35 * np.stack([k.bp(q, 2500, 7000) for q in x])          # the beater must be heard through the guitars
-    b.put(x, at + k.rng.normal(0, .035), g * v * k.rng.uniform(.88, 1.04), 0, w if wet is None else wet)
+    b.put(x, at + k.rng.normal(0, .035), g * v * DEEP[0] * k.rng.uniform(.88, 1.04), 0, w if wet is None else wet)
 def beat(b, lines, step, at=0., v=1., wet=None, times=1):
     """lines: {"k": "x...x...", ...}, one letter for each sixteenth; X is louder, o quiet. A line may be shorter than the others: it goes round (two pulses against each other)"""
     n = max(len(q.replace(" ", "").replace("|", "")) for q in lines.values()) * times

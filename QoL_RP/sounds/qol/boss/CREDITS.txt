@@ -1,0 +1,26 @@
+THE VOICES OF THE BOSSES (sounds/qol/boss)
+
+Acted outcries from the EmoGator data set by Fred W. Buhl (https://github.com/fredbuhl/EmoGator), Apache License 2.0 (http://www.apache.org/licenses/LICENSE-2.0). CHANGED: cut, slowed, layered, distorted, coloured, with a room added.
+Performances: 000001-10-3, 000002-30-2, 000003-02-1, 000003-27-3, 000003-30-1, 000007-02-3, 000007-10-1, 000007-11-3, 000007-15-1, 000007-15-3, 000007-27-3, 000009-12-3, 000011-11-1, 000011-11-2, 000011-27-1, 000012-15-2, 000012-30-1, 000012-30-3, 000018-03-2, 000018-19-2, 000019-11-1, 000019-15-1, 000019-15-2, 000019-19-1, 000019-27-1, 000019-27-3, 000021-02-1, 000021-03-3, 000021-10-1, 000021-10-2, 000021-10-3, 000021-11-3, 000021-24-1, 000021-24-2, 000021-24-3, 000022-11-1, 000022-12-2, 000022-15-1, 000022-19-3, 000022-30-2, 000024-10-2, 000024-10-3, 000024-11-1, 000024-19-3, 000024-24-3, 000024-30-1, 000024-30-3, 000026-11-2, 000027-11-3, 000028-02-2, 000029-03-1, 000030-03-3, 000030-24-1, 000031-12-3, 000031-27-2, 000033-24-2, 000035-15-2, 000036-11-3, 000036-15-2, 000036-15-3, 000037-15-3, 000039-24-2, 000040-27-2, 000041-27-3, 000042-03-1, 000042-10-2, 000042-10-3, 000042-11-1, 000043-19-1, 000044-10-2, 000044-19-3, 000044-24-3, 000044-27-1, 000044-27-3, 000044-30-3, 000047-02-1, 000047-27-2, 000047-30-3, 000053-10-1, 000053-10-3, 000053-11-2, 000053-15-1, 000053-15-2, 000053-19-1, 000053-19-2, 000053-19-3, 000053-27-2, 000053-27-3, 000055-03-3, 000056-12-1, 000057-10-1, 000061-10-2, 000061-30-1, 000061-30-3, 000062-10-2, 000062-12-2, 000062-15-1, 000062-15-3, 000062-24-2, 000063-10-1, 000064-30-2, 000069-27-3, 000075-12-3, 000076-10-2, 000076-11-3, 000076-15-2, 000076-19-3, 000077-10-1, 000081-24-3, 000082-10-1, 000082-10-2, 000082-19-2, 000083-11-2, 000085-10-1, 000085-10-2, 000085-10-3, 000087-19-3, 000089-12-1, 000091-10-2, 000092-11-3, 000094-12-1, 000095-10-2, 000096-02-3, 000096-27-3, 000097-03-2, 000097-15-1, 000101-10-3, 000101-30-3, 000107-15-3, 000107-27-3, 000109-24-2, 000110-10-2, 000112-10-1, 000113-02-2, 000113-10-2, 000113-10-3, 000113-11-3, 000113-15-2, 000113-27-3, 000118-10-1, 000118-10-2, 000118-11-2
+
+Animals, breath, coughs and wood from freesound.org, dedicated to the public (CC0), by way of ESC-50 (Karol J. Piczak):
+- Two bulls singing in the desert of Arizona by felix.blume, http://www.freesound.org/people/felix.blume/sounds/202111/
+- Pig Squealing.mp3 by TheAcidRomance, http://www.freesound.org/people/TheAcidRomance/sounds/260640/
+- Pig Squealing.mp3 by TheAcidRomance, http://www.freesound.org/people/TheAcidRomance/sounds/260640/
+- Pig Squealing.mp3 by TheAcidRomance, http://www.freesound.org/people/TheAcidRomance/sounds/260640/
+- door hinge squeak creak o,c.aiff by kyles, http://www.freesound.org/people/kyles/sounds/51805/
+- door hinge squeak creak o,c.aiff by kyles, http://www.freesound.org/people/kyles/sounds/51805/
+- 1125coughing.wav by sagetyrtle, http://www.freesound.org/people/sagetyrtle/sounds/63679/
+- Snorking#05.aif by scarfield, http://www.freesound.org/people/scarfield/sounds/52001/
+- Breath Human Sci.wav by cidchili, http://www.freesound.org/people/cidchili/sounds/54961/
+- tos6(16.01.2009).ogg by aneolus, http://www.freesound.org/people/aneolus/sounds/87799/
+- Frightened Breathing.aiff by nickrave, http://www.freesound.org/people/nickrave/sounds/112557/
+- Pig - Scream 5 - 96kHz.wav by JarredGibb, http://www.freesound.org/people/JarredGibb/sounds/233151/
+- CrDr_007.wav by tec studios, http://www.freesound.org/people/tec%20studios/sounds/107122/
+- MAD CAT !.wav by temawas, http://www.freesound.org/people/temawas/sounds/133047/
+- Cough 2.wav by ecfike, http://www.freesound.org/people/ecfike/sounds/154443/
+- Breathing.mp3 by movethemoon, http://www.freesound.org/people/movethemoon/sounds/205526/
+- coughing by Eelke, http://www.freesound.org/people/Eelke/sounds/184871/
+- Creaking pier by morosopher, http://www.freesound.org/people/morosopher/sounds/191497/
+- Distressed Mother Cow and Calves.wav by lolamadeus, http://www.freesound.org/people/lolamadeus/sounds/194899/
+- 3_Breath sport.wav by mariiao2, http://www.freesound.org/people/mariiao2/sounds/238492/

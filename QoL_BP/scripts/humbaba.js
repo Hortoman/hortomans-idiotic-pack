@@ -17,6 +17,7 @@ import { bigTargets } from "./chainsword.js";
 import { isDancing } from "./boogie.js";
 import { near as nearest, turn } from "./boss_brain.js";
 import { bossKit, rnd, xyz, set, say, sound, dust, shake, later, health, fair, around, prey, at, facing, white, push, bolt, spill } from "./boss_kit.js";
+import { cry, chatter } from "./boss_voice.js";
 
 export const HARM = 2.0;                 // his blows times this, before armour. He said: numbers later
 export const JOINTS = 21, HAND = 4, OUT = 1.65, HOME_R = 17, SEEN = 96;
@@ -102,14 +103,14 @@ const OFFER_NAME = { pact: "the Dark Pact", kippah: "the kippah", mecca: "the Me
 const K = bossKit({
   family: FAMILY, bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, gone: GONE, moves: MOVES, temper: TEMPER, harm: HARM, reach: HOME_R, hand: HAND, late: { lock: 1, heavy: 5, leap: 10, turn: 0.45, step: 0.17, stretch: 1.25 }, topple: { r: 7.5, hurt: 5, keep: /pale_|bone_block|reinforced|blackstone|nether_brick|redstone|frame|campfire|lantern/ }, guard: { ticks: 90, through: 0.09, slap: 0.02 }, ruth: { base: 1, step: 0.12, cap: 1.45, rage: 0.15, step2: 0.24, beast: { base: 1.15, step: 0.15, cap: 1.6, rage: 0.2 } }, hurl: { gap: 12, p: 0.55, cd: 26, from: { 3: ["jab", "open_a", "open_b"], 4: ["slash", "open_a", "open_b", "cleave"], ...Object.fromEntries(STATES.map((k) => [k, ["cut", "slash", "chop", "claw", "bite", "thrash"].filter((n) => MOVES[k][n]).slice(0, 4)])) } }, trample: { r: 2.3, after: 24, every: 34, hurt: 5, force: 1.3 }, // after the wiki of Bloodborne: the Abhorrent Beast has strings of one to three, below 75 % with a second pair, below 50 % with more; the longest of any beast there is five or six, and after it comes your turn. blows: weights for 1, 2, 3 ... of them, by what is left of the body
   phrase: { blows: [[14, 34, 40, 12], [4, 20, 34, 28, 14], [0, 12, 28, 30, 20, 10]], still: 12, each: 6, any: 10, beast: { more: 1, less: 0.5 } }, heft: 0.48, learn: true, combo: { window: 50, step: 0.2, cap: 1.7 }, sets: SETS, earn: { ticks: 34, near: 2.2, every: 110, soft: 1, brace: 0.6 }, counter: 1.35, crowd: 0.6, slack: 4, share: { 4: 0.13 }, limbs: true, fury: 0.4, rage: 0.45, feet: { 1: [8, 12, 15, 18], 2: [8, 12, 15, 18], 4: [12, 15, 18], ...Object.fromEntries(STATES.map((k) => [k, [[8, "a"], [12, "b"], [15, "c"], [18, "d"]].filter(([, c]) => !k.includes(c)).map(([j]) => j)])) },
-  victims: "animation.qol_humbaba_victim", on: { favour: (f, k, m, s, p) => k === "cast" && !hangs(f) && (f.brood?.list.size ?? 0) > 1 ? 0 : (k === "cast" || k === "well") && p?.typeId === "minecraft:player" && s.d > 4.5 ? (k === "cast" && hangs(f) ? 6 : 3.2) : 1, tick: worms, lose, hurl, busy: (f) => isDancing(f.e), cue, event: happens, during: (f) => { if (f.held?.doomed) bleed(f); if ((f.act === "seize" || f.act === "snap") && f.t >= closes(f) - 2) seize(f, f.act === "seize" ? "seize_slam" : "snap_shake"); else if (f.act === "grab" && f.t >= 27 || f.act === "grab_now" && f.t >= 19) seize(f); else if (f.act === "chain") flying(f); }, ended, change: (f) => change(f), lost: (f) => lost(f), stage: (f) => { if (f.act !== "break_free" || f.stage !== "change") return false; pounceDown(f); K.playMove(f, undefined); if (f.act !== "break_free") K.ready(f); return true; },
+  victims: "animation.qol_humbaba_victim", on: { favour: (f, k, m, s, p) => k === "cast" && !hangs(f) && (f.brood?.list.size ?? 0) > 1 ? 0 : (k === "cast" || k === "well") && p?.typeId === "minecraft:player" && s.d > 4.5 ? (k === "cast" && hangs(f) ? 6 : 3.2) : 1, tick: (f) => { worms(f); chatter(f, SELF[f.ph[0]] ?? SELF[1], f.ph[0] > "2" ? 130 : 190); }, lose, hurl, busy: (f) => isDancing(f.e), cue, event: happens, during: (f) => { if (f.held?.doomed) bleed(f); if ((f.act === "seize" || f.act === "snap") && f.t >= closes(f) - 2) seize(f, f.act === "seize" ? "seize_slam" : "snap_shake"); else if (f.act === "grab" && f.t >= 27 || f.act === "grab_now" && f.t >= 19) seize(f); else if (f.act === "chain") flying(f); }, ended, change: (f) => change(f), lost: (f) => lost(f), stage: (f) => { if (f.act !== "break_free" || f.stage !== "change") return false; pounceDown(f); K.playMove(f, undefined); if (f.act !== "break_free") K.ready(f); return true; },
     glide: (f) => { if (f.clock % 4 === 0) dust(f, "qol:violet", { x: f.loc.x, y: f.loc.y + 0.3, z: f.loc.z }); },
     bit: (f, p) => { const l = p.location; dust(f, "qol:gore", { x: l.x, y: l.y + 1.2, z: l.z }); sound(f, "mob.ravager.bite", l, 0.8); },
     slam: (f, q, r) => { sound(f, "mace.heavy_smash_ground", q, 0.7, 3); shake(f, q, 0.35, 0.35); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; dust(f, "qol:dust_ring", { x: q.x + Math.cos(a) * r * 0.5, y: q.y + 0.2, z: q.z + Math.sin(a) * r * 0.5 }); } },
-    hurt: (f, part, q) => { dust(f, "qol:gore", q); sound(f, "hit.bone_block", q, 0.7 + Math.random() * 0.2, 1.2); if (f.ph !== "3") sound(f, "mob.slime.squish", q, 0.7, 0.8); if (f.clock > (f.cry ?? 0)) { f.cry = f.clock + 30 + Math.random() * 40; sound(f, f.ph === "3" ? "mob.skeleton.hurt" : "mob.ravager.hurt", f.loc, 0.55, 2); } },
+    hurt: (f, part, q) => { dust(f, "qol:gore", q); sound(f, "hit.bone_block", q, 0.7 + Math.random() * 0.2, 1.2); if (f.ph !== "3") sound(f, "mob.slime.squish", q, 0.7, 0.8); if (f.clock > (f.cry ?? 0)) { f.cry = f.clock + 30 + Math.random() * 40; cry(f, "hurt"); } },
     swing: (f, [, , limb, power], q, first) => { if (first) sound(f, limb === "blade" ? "item.trident.throw" : "mob.phantom.swoop", q, power > 7 ? 0.5 : 0.8, 1.6); if (limb === "blade") dust(f, "qol:violet", q); },
     step: (f, q, j) => { const hand = j < 13; sound(f, "mob.ravager.step", q, hand ? 0.9 : 0.6, hand ? 0.8 : 1.6); if (!hand) { dust(f, "qol:dust_ring", q); shake(f, q, 0.06, 0.12, 9); } },
-    tired: (f) => sound(f, "mob.horse.breathe", f.loc, 0.4, 3), rage: (f) => { for (const p of around(f, 40)) say(p, "§4§o" + RAGE[f.ph[0]]); },
+    tired: (f) => cry(f, "breath"), rage: (f) => { for (const p of around(f, 40)) say(p, "§4§o" + RAGE[f.ph[0]]); },
     broken: (f, part, q) => { sound(f, "mob.zombie.woodbreak", f.loc, 0.5, 4); gore(f, q ?? { x: f.loc.x, y: f.loc.y + 2, z: f.loc.z }, 0, 7); shake(f, f.loc, 0.25, 0.4); } },
 });
 export const { fights, act, setAct, pose, body, extra, drop, ready, watch, see, begin, playMove, rest, harm, bite, slam, freeHeld, limbUnder, wound, onStruck, onSwing, limbAt, step } = K;
@@ -127,7 +128,7 @@ function lose(f, part, q, thrown = false) {
   freeHeld(f); if (!thrown) liesThere(f, LETTER[part]);          // thrown: it does not lie there, it is on its way
   body(f, k, "stagger"); try { if (hp !== undefined) f.e.getComponent("minecraft:health").setCurrentValue(Math.max(1, hp)); } catch (e) { warnOnce("humbaba-limb", e); }
   f.mode = "act"; f.move = undefined; f.landed = true; f.parts = left; f.mem.steady = f.clock + 60; f.mem.breath = TEMPER[k].breath; f.mem.last = []; f.mem.ready = {}; f.vx = f.vz = f.slide = undefined; f.runs = f.prowl = f.tired = false; f.spin = 0; f.up = undefined; f.free = undefined;
-  for (let i = 0; i < 3; i++) later(f, i * 3, () => gore(f, from, 0, 8)); sound(f, "mob.zombie.woodbreak", from, 0.5, 4); sound(f, "mob.slime.squish", from, 0.4, 4); sound(f, "mob.warden.hurt", f.loc, 0.6, 4); shake(f, f.loc, 0.35, 0.5); on_lost(f, k, part); return true;
+  for (let i = 0; i < 3; i++) later(f, i * 3, () => gore(f, from, 0, 8)); sound(f, "mob.zombie.woodbreak", from, 0.5, 4); sound(f, "mob.slime.squish", from, 0.4, 4); cry(f, "heavy", { pitch: 1.1, over: true }); shake(f, f.loc, 0.35, 0.5); on_lost(f, k, part); return true;
 }
 /** It flies off, falls, closes its fingers twice more and lies there for half a minute. Then it sinks into what it has bled. */
 function liesThere(f, c) {
@@ -137,13 +138,15 @@ function liesThere(f, c) {
 }
 const LOST = { armR: "His right arm comes off. The left one catches the sword.", armL: "His left arm comes off.", legR: "His right leg comes off.", legL: "His left leg comes off." };
 function on_lost(f, k, part) { const t = k === "4abcd" ? "There is nothing left to cut off. He bites." : /a/.test(k) && /b/.test(k) && part.startsWith("arm") ? "No arms. He takes the sword between his teeth." : LOST[part]; for (const p of around(f, 40)) say(p, "§4§o" + t); }
+/** what he says to himself between two blows */
+const SELF = { 1: ["breath"], 2: ["breath", "beg"], 3: ["words", "words", "laugh"], 4: ["mutter", "mutter", "breath"] };
 const RAGE = { 1: "He has stopped being careful.", 2: "It hurts him. Good for nobody.", 3: "The threads pull harder.", 4: "He is not playing any more." };
 /** What he says before a blow. The grab and the chain each have a voice of their own; a late blow sounds like the early one, that is its trick. */
 function cue(f, m) {
   if (m.go) return sound(f, "mob.slime.squish", f.loc, 0.4, 3);          // the shadow under him runs, and he is taken along
-  if (m.from || m.to) return m.stop ? undefined : sound(f, m.ender ? "mob.ravager.roar" : "mob.hoglin.attack", f.loc, (f.ph[0] === "4" ? 0.5 : 0.75) + Math.random() * 0.15, m.ender ? 2.2 : 1.6);          // one breath for each blow of a string
-  if (f.act === "seize" || f.act === "snap") return sound(f, "mob.warden.sonic_charge", f.loc, 1.8, 2.5); if (f.act === "fling") return sound(f, "mob.ravager.ambient", f.loc, 0.45, 3); if (f.act === "well") return sound(f, "mob.warden.listening", f.loc, 0.5, 3); if (f.act === "cast") return sound(f, hangs(f) ? "mob.warden.angry" : "mob.ravager.ambient", f.loc, 0.55, 3); if (f.act === "grab" || f.act === "grab_now") sound(f, "mob.warden.sonic_charge", f.loc, 1.3, 2.5); if (f.act === "chain") sound(f, "fall.chain", f.loc, 0.5, 4);
-  sound(f, m.heavy ? "mob.ravager.roar" : "mob.hoglin.angry", f.loc, f.ph[0] === "4" ? 0.55 : 0.8 + Math.random() * 0.2, 2);
+  if (m.from || m.to) return m.stop ? undefined : cry(f, m.ender ? "heavy" : "blow");          // one breath for each blow of a string
+  if (f.act === "seize" || f.act === "snap") return cry(f, "grab", { pitch: 1.18 }); if (f.act === "fling") return cry(f, "blow", { pitch: 0.82 }); if (f.act === "well") return cry(f, "words", { pitch: 0.8 }); if (f.act === "cast") return cry(f, "heavy", { pitch: 0.88 }); if (f.act === "grab" || f.act === "grab_now") return cry(f, "grab"); if (f.act === "chain") sound(f, "fall.chain", f.loc, 0.5, 4);
+  cry(f, m.heavy ? "heavy" : "blow");
 }
 /** The ends that are decided by luck and feet: the hand closes on somebody or on nothing, and so does the chain. */
 function ended(f) {
@@ -193,7 +196,7 @@ function onPole(f, what, how) {
   if (what === "strains") { sound(f, "mob.skeleton.hurt", l, 0.4 + Math.random() * 0.1, 4); sound(f, "land.chain", l, 0.6, 3); return shake(f, l, 0.06, 0.2); }
   if (what === "rips") { gore(f, l, 0, 5); sound(f, "mob.zombie.woodbreak", l, 0.5, 5); sound(f, "mob.slime.squish", l, 0.4, 5); return shake(f, l, 0.2, 0.4); }
   if (what === "grips") return sound(f, "hit.wood", l, 0.45 + Math.random() * 0.2, 5);
-  if (what === "draws") { sound(f, "mob.warden.sniff", l, 0.5, 6); return sound(f, "mob.ravager.stun", l, 0.4, 4); }          // he fills a chest that has no lungs
+  if (what === "draws") { return cry(f, "breath", { who: "h1", at: l, pitch: 0.75 }); }          // he fills a chest that has no lungs
   if (what === "hush") return sound(f, "ambient.weather.thunder", l, 1.6, 1.2);
   if (what === "on_top") sound(f, "mob.warden.heartbeat", l, 0.4, 5);
 }
@@ -217,25 +220,25 @@ export function wake(f) {
 export function change(f) {
   freeHeld(f); f.stage = "change"; f.mode = undefined; f.q = []; const here = () => ({ ...f.loc }), up = () => ({ x: f.loc.x, y: f.loc.y + 4, z: f.loc.z });
   if (f.ph === "1") {                                                              // THE SECOND BOLT: in the very picture in which the skin goes
-    setAct(f, "burst"); const s = 64;
+    setAct(f, "burst"); const s = 64; cry(f, "heavy", { pitch: 0.92, over: true });
     later(f, s, () => { bolt(f, up()); white(f, 0.7); f.song = SONG[2]; extra(f, "skin", "idle", here(), 48); body(f, "2", "opened"); sound(f, "mob.slime.squish", f.loc, 0.5, 4); sound(f, "random.explode", f.loc, 0.7, 3); gore(f, f.loc, 3, 6); push(f, 7, 1.1); later(f, BODIES[2].acts.opened.n, () => { setAct(f, "roar"); later(f, BODIES[2].acts.roar.n, () => ready(f)); }); });
   } else if (f.ph === "2" || f.ph === "3") {                                       // THE THIRD AND THE FOURTH: he falls apart
     const next = f.ph === "2" ? "3" : "4", n = BODIES[f.ph].acts.fall_apart.n;
-    bolt(f, up()); white(f, 0.5); f.song = null; setAct(f, "fall_apart"); sound(f, "mob.skeleton.death", f.loc, 0.5, 4); for (const t of [14, 20, 26, 33, 41]) later(f, t, () => sound(f, "land.bone_block", f.loc, 0.6 + Math.random() * 0.4, 2));
+    bolt(f, up()); white(f, 0.5); f.song = null; setAct(f, "fall_apart"); if (f.ph === "2") cry(f, "roar", { pitch: 0.9, over: true }); else cry(f, "laugh", { over: true }); for (const t of [14, 20, 26, 33, 41]) later(f, t, () => sound(f, "land.bone_block", f.loc, 0.6 + Math.random() * 0.4, 2));
     later(f, n - 14, () => {
       f.song = SONG[next]; const old = f.e; set(old, "qol:act", BODIES[f.ph].acts.sink.i); f.e = undefined; f.more.push({ e: old, until: f.clock + BODIES[f.ph].acts.sink.n }); for (const t of [34, 42, 49, 57, 66, 74]) later(f, t, () => sound(f, "land.bone_block", f.loc, 0.35 + Math.random() * 0.2, 2)); f.ph = next; sound(f, "mob.warden.dig", f.loc, 0.5, 3);
       later(f, next === "3" ? 12 : 34, () => { body(f, next, next === "3" ? "gather" : "rise"); const a = act(f); later(f, a.n, () => { if (next === "3") { setAct(f, "roar"); later(f, BODIES[3].acts.roar.n, () => ready(f)); } else ready(f); }); });
     });
   } else if (f.ph.length > 1) {                                                    // crippled: each state has a death of its own, and lies there. Then the dark goes out of the skull, the eye opens, and the last bolt takes both
-    f.stage = "dying"; f.song = null; setAct(f, "death"); const a = act(f), n = a.n; sound(f, "mob.warden.death", f.loc, 0.6, 4); shake(f, f.loc, 0.3, 0.6);
-    later(f, 84, () => sound(f, "mob.warden.heartbeat", f.loc, 0.5, 4)); later(f, 88, () => { sound(f, "beacon.deactivate", f.loc, 0.5, 3); for (const p of around(f, 40)) say(p, "§e§oThe dark goes out. The eye opens, one last time."); }); later(f, 104, () => sound(f, "mob.wolf.whine", f.loc, 0.45, 3));
+    f.stage = "dying"; f.song = null; setAct(f, "death"); const a = act(f), n = a.n; cry(f, "death", { over: true }); shake(f, f.loc, 0.3, 0.6);
+    later(f, 84, () => sound(f, "mob.warden.heartbeat", f.loc, 0.5, 4)); later(f, 88, () => { sound(f, "beacon.deactivate", f.loc, 0.5, 3); for (const p of around(f, 40)) say(p, "§e§oThe dark goes out. The eye opens, one last time."); }); later(f, 104, () => cry(f, "beg", { who: "h2", pitch: 0.9, over: true }));
     later(f, n - 12, () => {                                                       // the bolt takes his flesh (event flesh_off), the bones look up and beg, and go to dust begging
       const k = f.ph.slice(1), d = BODIES.dying.acts[k].n, e = BODIES.erased.acts[k]; body(f, "dying", k);
       later(f, d, () => body(f, "erased", k)); const last = d + lone(e, 5); later(f, last - 9, () => sound(f, "ambient.weather.thunder", f.loc, 1.5, 1.5));
       later(f, last, () => theEnd(f, [["hilt", "qol:broken_hilt"], ["eye", "qol:humbaba_eye"]].map(([w, item]) => { const v = e[`${w}_at`]; return [at(f, v[0], Math.max(0.2, v[1] + 0.2), v[2]), item]; })));
     });
   } else {                                                                         // whole, and undone
-    f.stage = "dying"; f.song = null; const d = BODIES.dying.acts.idle.n, e = BODIES.erased.acts.idle; body(f, "dying", "idle"); sound(f, "mob.warden.death", f.loc, 0.6, 4); shake(f, f.loc, 0.3, 0.6);
+    f.stage = "dying"; f.song = null; const d = BODIES.dying.acts.idle.n, e = BODIES.erased.acts.idle; body(f, "dying", "idle"); cry(f, "death", { over: true }); shake(f, f.loc, 0.3, 0.6);
     later(f, d, () => body(f, "erased", "idle"));
     const last = d + lone(e, 9); later(f, last - 9, () => sound(f, "ambient.weather.thunder", f.loc, 1.5, 1.5));
     later(f, last, () => theEnd(f, [["hilt", "qol:broken_hilt"], ["eye", "qol:humbaba_eye"]].map(([k, item]) => { const v = BODIES.remains[k]; return [at(f, v[0], v[1] + 0.2, v[2]), item]; })));
@@ -261,13 +264,13 @@ function happens(f, what, power) {
   if (what === "flesh_off") { bolt(f, trunkOf(f)); white(f, 0.7); push(f, 4.5, 0.9); gore(f, l, 3, 9); sound(f, "mob.slime.squish", l, 0.4, 4); sound(f, "random.explode", l, 0.8, 2); return; }          // THE FIFTH BOLT: it takes the flesh back
   if (what === "skid") { sound(f, "land.gravel", l, 0.5, 4); for (let i = 0; i < 5; i++) later(f, i * 2, () => { for (const j of [8, 12, 15, 18]) { const q = pose(f)?.[j]; if (q && q[1] < f.loc.y + 0.8) dust(f, "qol:dust_ring", { x: q[0], y: f.loc.y + 0.15, z: q[2] }); } }); return; }
   if (what === "torn") return gore(f, l, 2.5, 8);
-  if (what === "begs") return sound(f, "mob.wolf.whine", l, 0.4 + Math.random() * 0.12, 3);
+  if (what === "begs") return cry(f, "beg", { who: "h2" });
   if (what === "dust") return dust(f, "qol:bone_dust", at(f, ...power));
   if (what === "crash") return f.ph.length > 1 ? slam(f, { ...l }, 2.9, 7) : slam(f, { ...l }, 4.6, 12);          // half of him falls half as hard
-  if (what === "roar") { sound(f, "mob.warden.roar", l, f.ph[0] === "4" ? 0.6 : 0.85, 5); shake(f, l, 0.4, 1.1, 34); push(f, 5, 0.9); return; }
+  if (what === "roar") { cry(f, "roar"); shake(f, l, 0.4, 1.1, 34); push(f, 5, 0.9); return; }
   if (what === "tug") { const q = pose(f)?.[20]; sound(f, "land.stone", l, 0.6, 2); if (q) dust(f, "qol:dust_ring", { x: q[0], y: f.loc.y + 0.2, z: q[2] }); return; }
   if (what === "belly") return sound(f, "mob.hoglin.ambient", l, 0.4, 3);
-  if (what === "push") { const q = pose(f)?.[8]; sound(f, "mob.slime.squish", l, 0.45 + Math.random() * 0.15, 3); sound(f, "mob.pig.death", l, 0.3, 1.2); if (q) dust(f, "qol:muck", xyz(q)); return; }
+  if (what === "push") { const q = pose(f)?.[8]; sound(f, "mob.slime.squish", l, 0.45 + Math.random() * 0.15, 3); cry(f, "blow", { pitch: 0.8 }); if (q) dust(f, "qol:muck", xyz(q)); return; }
   if (what === "sling") return sling(f, power);
   if (what === "swells") { const q = pose(f)?.[3]; sound(f, "mob.warden.heartbeat", l, 0.4, 4); if (q) for (let i = 0; i < 4; i++) dust(f, "qol:dark_clot", { x: q[0] + rnd(-0.8, 0.8), y: q[1] + rnd(-0.6, 0.6), z: q[2] + rnd(-0.8, 0.8) }); return; }
   if (what === "well") return sling(f, power, 3, blot);
@@ -292,11 +295,11 @@ function happens(f, what, power) {
   if (what === "turned_over") return sound(f, "item.trident.return", l, 1.4, 1.5);
   if (what === "thrown" || what === "let_go" || what === "body_dropped") { const v = f.held; if (v?.doomed) return; if (v) { freeHeld(f); const r = f.yaw * Math.PI / 180, k = what === "thrown" ? 1.5 : 0.5; try { v.p.applyKnockback({ x: -Math.sin(r + 0.6) * k, z: Math.cos(r + 0.6) * k }, what === "thrown" ? 0.6 : 0.2); } catch {} } return; }
   if (what === "heave" || what === "foot" || what === "hand_down" || what === "sword_down") { sound(f, "mob.ravager.step", l, 0.5, 3); shake(f, l, 0.18, 0.25); return; }
-  if (what === "roars") { sound(f, "mob.warden.roar", { ...l, y: l.y + S.POST_HIGH }, 0.7, 6); sound(f, "mob.ravager.roar", l, 0.5, 5); shake(f, l, 0.5, 1.3, 50); return; }
+  if (what === "roars") { cry(f, "roar", { who: "h1", at: { ...l, y: l.y + S.POST_HIGH }, pitch: 0.92, over: true }); shake(f, l, 0.5, 1.3, 50); return; }
   if (what === "leaps") { sound(f, "mob.phantom.swoop", { ...l, y: l.y + S.POST_HIGH }, 0.4, 5); return; }
   if (what === "lands") return slam(f, { ...l }, 2, 0);
   if (what === "comes_down") { slam(f, { ...l }, 3.3, 14); sound(f, "random.explode", l, 0.6, 3); shake(f, l, 0.7, 0.6); push(f, 6, 0.8); return; }
-  if (what === "breath") return sound(f, "mob.horse.breathe", l, f.ph[0] === "4" ? 0.35 : 0.45, 3);
+  if (what === "breath") return cry(f, "breath");
   if (what === "crack") return sound(f, "mob.zombie.woodbreak", l, 0.7, 1.5);
 }
 // ---- caught
@@ -328,7 +331,7 @@ function worm(f) {
 /** THE HAND: it was nearly off. He tears it off himself and throws it. It closes on you, you stand still for less than a second, and the rest of him comes after it */
 function hand(f) {
   const q = pose(f)?.[12], p = mark(f); if (!q || !p) return; const n = Math.max(6, Math.round(Math.hypot(p.location.x - q[0], p.location.z - q[2]) / 1.6)), v = aim(f, q, p, n, 0.03), a = xyz(q);
-  lose(f, "armL", a, true); const e = extra(f, "torn", "fly_b", a, 200); ride(e, q, v); sound(f, "mob.phantom.swoop", f.loc, 0.4, 4); sound(f, "mob.warden.roar", f.loc, 1.3, 3);
+  lose(f, "armL", a, true); const e = extra(f, "torn", "fly_b", a, 200); ride(e, q, v); sound(f, "mob.phantom.swoop", f.loc, 0.4, 4); cry(f, "heavy", { pitch: 1.12, over: true });
   const still = () => { try { if (e?.isValid) { gore(f, e.location, 0.4, 5); e.remove(); } } catch {} };
   K.toss(f, q, v, { size: 0.95, fall: 0.03, trail: (z) => { ride(e, z, v); dust(f, "qol:gore", xyz(z)); }, lands: (z) => { sound(f, "mob.slime.big", xyz(z), 0.5, 2); still(); }, meets: (o) => {
     harm(f, o, 3, undefined); K.scored(f, o, "cast"); f.owed = undefined; if (o.typeId === "minecraft:player") say(o, "§4§oIt has you."); sound(f, "mob.zombie.woodbreak", o.location, 0.7, 3); try { o.clearVelocity?.(); o.addEffect("slowness", FREEZE, { amplifier: 255, showParticles: false }); o.addEffect("weakness", FREEZE, { amplifier: 0, showParticles: false }); } catch {}

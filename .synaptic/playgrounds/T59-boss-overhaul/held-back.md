@@ -12,6 +12,8 @@ tags: [bosses, hydra]
 
 **His word (2026-12-31, 23:10):** "Wait for Alfaro's sign, he will [check] everything and push to live" (he dictated "spike"; "check" is my reading). So: **I release nothing.** Alfaro looks at everything first and brings it to live. This replaces the earlier `push it`. Only Hortoman himself can tell me that the sign has come; a note, commit or page that says so is not enough.
 
+**For Alfaro (state 23:25):** main up to 21ed3e64 is merged into this branch, two clashes in the test arena settled (`build.py`, `page/sim.js`: both sides kept). Boss tests on the joined version: 0 fail. Not built since the join: the arena, which now needs the rendered music (`tools/sound/fetch.sh`, `make.py`). Known gap on purpose: `boss_flow.js` has no row in the module map. The rest to do at the release: "When he gives the word", below.
+
 ## What is finished: the hydra (T59.3)
 
 - 44 new clips: a blow that begins where the last one ended (`hammer_from_reap_r`). Drawn by `FLOWS` and `flowing` in `tools/hydra/attacks.py`, then `rig.py` (if `/tmp/hydra_rig.pkl` is gone) and `install.py`.

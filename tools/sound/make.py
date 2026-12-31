@@ -42,6 +42,7 @@ def main(which, only=()):
     M = importlib.import_module(f"scores.{which}"); out = OUT / which; out.mkdir(parents=True, exist_ok=True); f = out / "score.json"; J = json.loads(f.read_text()) if f.exists() else {}; S = J.get("sounds", {}); wrong = 0
     for n in [*M.BEDS, *M.SCENES]:
         if only and n not in only: continue
+        import metal; metal.DEEP[0] = .72 if n in M.BEDS and n in getattr(M, "LIKE", {}) and n not in ("grove2", "grove3", "sky_calm") else .85 if n in M.BEDS else 1.
         if n in M.BEDS: x = M.BEDS[n](); info = {"loop": True, "ticks": x.shape[1] // k.TICK}; aim = getattr(M, "AIM", {}).get(n, -26 if n == getattr(M, "PLACE", None) else -17)
         else: s = M.SCENES[n](); x = s.out(); info = {"ticks": s.n, "marks": sorted(s.marks)}; aim = getattr(M, "AIM", {}).get(n, -15)
         if n in getattr(M, "DESK", {}): import dissect; x = dissect.match(x, *M.DESK[n], loop="loop" in info)

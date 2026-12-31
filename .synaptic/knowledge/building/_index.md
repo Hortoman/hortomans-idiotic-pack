@@ -34,6 +34,7 @@ tags: [building]
 - **[Boss pipeline](boss-pipeline.md): from first idea to release, station by station, with the shared kit, lab, report card and starter, and what it trades with the mob recipe. Start here for any boss**
 - [Combat system](boss-fights.md): FromSoftware's principles and the switch for each in our kit: windows, choice, strings, breath, places, phases. For any boss, and for a mob with several attacks
 - **[Music pipeline](music-pipeline.md): from his songs to music for a boss or a place that fits the ticks of the game: stations, the real guitar and amps, mistakes. Start here for any sound**, with [the tool](../../../tools/sound/README.md)
+- **[Voices of the bosses](boss-voices.md): real screams nearly untouched, who plays whom, how a script asks for a cry**
 - [inverse kinematics and cut faces](../../../tools/ik/README.md): limbs that find their target, hands that close on things, walks whose feet do not slide, round bodies, and the files for the game
 - [dances for any body](../../../tools/dance/README.md): tell it the hands and the feet of a mob and it dances; also the way to put one move on many bodies
 - [creature page](creature-page.md): an illustrated page for one animal, front and back

@@ -8,8 +8,23 @@ H = Path(__file__).resolve().parent; R = H.parents[1]; RP = R / "QoL_RP"; SC = R
 sys.path.insert(0, str(H)); import figures
 shutil.rmtree(OUT, ignore_errors=True); [(OUT / d).mkdir(parents=True) for d in ("scripts", "m", "t")]
 for f in (H / "page").iterdir(): shutil.copy(f, OUT / f.name)
+# ---- what is heard: the music (rendered by tools/sound/make.py, not in git), its conductor, the bosses' own voices and guns from the pack, stand-ins for the game's own thuds
+SND = R / "tools/sound"; shutil.copy(SND / "conductor.js", OUT / "conductor.js"); (OUT / "snd").mkdir(); scores = {}
+for n in ("babel", "humbaba"):
+    d = SND / "out" / n; assert (d / "score.json").exists(), f"no music here: sh tools/sound/fetch.sh, then python3 tools/sound/make.py {n}"; q = json.loads((d / "score.json").read_text()); scores[n] = dict(when=q["when"], sounds={k: {i: v[i] for i in ("ticks", "loop") if i in v} | ({} if "loop" in v else {"rings": max(0, round(v["seconds"] * 20 - v["ticks"]))}) for k, v in q["sounds"].items()}); [shutil.copy(d / f"{k}.ogg", OUT / f"snd/m_{k}.ogg") for k in q["sounds"]]
+defs = json.loads((RP / "sounds/sound_definitions.json").read_text())["sound_definitions"]; heard = {}
+for k, v in defs.items():
+    if re.match(r"qol\.(boss\.|gun\.(handgun|shotgun|kill)$)", k): heard[k] = dict(f=[Path(s["name"]).name for s in v["sounds"]], v=v["sounds"][0].get("volume", 1), a=v.get("min_distance", 4), z=v.get("max_distance", 32)); [shutil.copy(RP / (s["name"] + ".ogg"), OUT / "snd" / (Path(s["name"]).name + ".ogg")) for s in v["sounds"]]
+import standins; stand = standins.main(OUT / "snd")
+def shelf(k):          # few files instead of 180: one pack is fetched when the first of its sounds is near
+    if k[0] != "m": return "rest" if not re.match(r"(h\d|hy|ny)_", k) else "v_" + k.split("_")[0]
+    q = k[2:]; return next((n for n, r in (("m_grove", "grove|gift"), ("m_1", "awake|rise|wild"), ("m_2", "second|decrepit"), ("m_3", "puppet|sinister"), ("m_4", "risen|affront|limb|cripple"), ("m_end", "death|after")) if re.match(r, q)), "m_" + q.split("_")[0])
+shelves, on = {}, {}
+for f in sorted((OUT / "snd").glob("*.ogg")): on[f.stem] = shelf(f.stem); shelves.setdefault(shelf(f.stem), {})[f.stem] = base64.b64encode(f.read_bytes()).decode(); f.unlink()
+for k, v in shelves.items(): (OUT / f"snd/{k}.json").write_text(json.dumps(v))
+(OUT / "scores.js").write_text("export const ON = " + json.dumps(on, separators=(",", ":")) + ";\nexport const SCORES = " + json.dumps(scores, separators=(",", ":")) + ";\nexport const HEARD = " + json.dumps(heard, separators=(",", ":")) + ";\nexport const STAND = " + json.dumps(stand, separators=(",", ":")) + ";\n")
 # ---- scripts: the real ones, and small stand-ins for what drags half the pack along
-REAL = "util ruler boss_kit boss_habit boss_brain boss_flow humbaba humbaba_data humbaba_summit hydra hydra_data nyarlathotep nyarlathotep_data nyar_blood nyar_worms nyar_worms_data".split()
+REAL = "util ruler boss_voice voice_data boss_kit boss_habit boss_brain boss_flow humbaba humbaba_data humbaba_summit hydra hydra_data nyarlathotep nyarlathotep_data nyar_blood nyar_worms nyar_worms_data".split()
 STAND = dict(thirdview="export function gripped() {}", lasers="export const BODIES_OF_LIMBS = new Set();", gun_melee="export function bayonet() {}", chainsword="export const bigTargets = [];", boogie="export const isDancing = () => false;", babel="export const babelSites = () => [];", babel_rooms="export const ARENA_Y = 287;", stink="export const M = { fling: 1 }; export function stink(e) { e.addEffect('slowness', 60, { amplifier: 0 }); }", gloom="import { system } from '../mc.js'; export function gloom(e, n = 1) { e.addEffect('slowness', 160, { amplifier: 0 }); for (let i = 1; i < 5; i++) system.runTimeout(() => { try { e.applyDamage(1, { cause: 'wither' }); } catch {} }, i * 40); }")
 for n in REAL:
     s = (SC / f"{n}.js").read_text().replace('"@minecraft/server"', '"../mc.js"'); miss = set(re.findall(r'from "\./(\w+)\.js"', s)) - set(REAL) - set(STAND); assert not miss, (n, miss); (OUT / f"scripts/{n}.js").write_text(s)
@@ -32,7 +47,7 @@ def tex(p):
     return k
 def moves(k, clips): (OUT / f"m/a_{k}.json").write_text(z(clips))
 for f in sorted(RP.glob("entity/*.entity.json")):
-    if not re.match(r"(humbaba_(phase[1-4]|dying|erased|skin|torn)|hydra_([1-5rl]|goop)\.|nyar)", f.name): continue
+    if not re.match(r"(humbaba_(phase[0-4]|dying|erased|skin|torn)|hydra_([1-5rl]|goop)\.|nyar)", f.name): continue
     d = json.loads(f.read_text())["minecraft:client_entity"]["description"]; i = d["identifier"]; k = i.split(":")[1]; clips = {n[1:]: anims[a] for n, a in d["animations"].items() if re.fullmatch(r"a\d+", n) and a in anims}; coats = list(d["textures"].values()); s = d.get("scripts", {}).get("scale", "1"); more = {}
     if k == "nyar_worm": clips |= {n: anims[a] for n, a in d["animations"].items() if n.startswith("fat")}; more["worm"] = 1; s = 1
     if k in ("hydra_r", "hydra_l"): clips |= {n: anims[a] for n, a in d["animations"].items() if n.startswith("j") and a in anims}; more["jolt"] = 1          # what is laid over the gallop
