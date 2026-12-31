@@ -1,55 +1,82 @@
 ---
-description: "Index of how things are made: mobs, releases, traps, tests, code"
+description: "Index of how things are made: animals, bosses, engine and code, work and releases. Each line says when to open the note"
 type: moc
 status: active
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building]
 ---
 
 # Building
 
-**Mobs, the heart of the pack**
-- [mob recipe](mob-recipe.md): from an idea to a living mob, step by step, and how the recipe improves. **Start here for any mob**
-- [light mode](light-mode.md): new models for old mobs and imagined creatures, one per session, for a small budget. Starts with his word `Light`. Tool: [remodel](../../../tools/remodel/README.md)
-- [Real animals and upgrades](mob-study.md): evidence to storyboard, with a [Therizinosaurus rehearsal](therizinosaurus-study.md)
-- [Mechanic glossary](mob-mechanics.md): look up a verb, a signal or a missing partner · [Tool roadmap](mob-tool-roadmap.md): what to measure before building
-- Pieces already solved, to combine: [grab and sting](piece-grab-sting.md) · [jaws](piece-jaws.md) · [wings](piece-wings.md) · [shooting and flying](piece-shoot-fly.md) · [mount](piece-mount.md) · [taming](piece-taming.md) · [colour variants](piece-variants.md)
-- [mob families](mob-families.md): several animals that live together: one trait each, cycles, signals
-- [family page](family-page.md): showing a finished design, light in the brain or as a showpiece. Example: [megafauna](megafauna-family.md), whose models and order of work are in [tools/megafauna](../../../tools/megafauna/README.md)
-- [class, tier, looks](mob-ranks.md): how much work a species gets, how good one individual is, what it looks like (first design with numbers, waits for his yes)
-- [rank, alpha, cousin, and the door](species-ranks.md): a newer design of the same, for [Hortoark](../game/hortoark.md): five ranks, the alpha, what makes one unique, six questions and one sheet before any drawing (draft, waits for his yes)
-- [state of each animal's body](mob-status.md): what is done, what waits for the new way, in which order
-- [mob looks](mob-looks.md): signature part, faces, coat, claws, skull, footprints, moves
-- [coats and skin](coats-and-skin.md): fur, feathers, scales, lips and folds: which kind, rules, weight
-- **[components](components.md): the library of ready parts with their cost and class, and the recipe for a new family from nothing**
-- [eyes](mob-eyes.md) · [mouths and teeth](mob-mouths.md) · [bodies and what they cost](mob-bodies.md) · [motion](mob-motion.md): how each part is drawn and moved, with [ready pieces](../../../tools/remodel/pieces/README.md)
-- [flesh and slime](flesh-and-slime.md): how skin, guts, worms, vessels and slime get their colour, and the ready paints in `tools/ik/gore.py`
-- **[more detail for less](lean-bodies.md): bodies of single plates and the tool that lightens a finished one.** Read it before drawing or exporting any body
-- **[order of paint](paint-order.md): ten steps from base to glow, for mobs and bosses alike, and coats that change in play. Start here for any texture**
-- **[heads sculpted in clay](clay-heads.md)**: sockets, brows, jaws in the round, photographed onto few faces; brushes with height; the mistakes already made
-- [mob-grime.md](mob-grime.md): dirt, blood and gore that do not look clean: how Half-Life got it, the recipe, the traps
-- [boss checks](boss-checks.md): what of all this may serve an imagined boss, to pick from
-- **[The board of the boss chats](boss-board.md): who has which boss, what is already made, where a discovery goes.** An addition to the notes here, never in place of them
-- **[The boss test arena](arena.md): any boss against any boss or a team, on the real scripts, with the odds.** Rebuild it after a change to a boss
-- **[Boss pipeline](boss-pipeline.md): from first idea to release, station by station, with the shared kit, lab, report card and starter, and what it trades with the mob recipe. Start here for any boss**
-- [Combat system](boss-fights.md): FromSoftware's principles and the switch for each in our kit: windows, choice, strings, breath, places, phases. For any boss, and for a mob with several attacks
-- **[soundscapes](soundscapes.md): music and air for a boss or a place, fitted to the ticks of its changes**, with [the tool](../../../tools/sound/README.md)
-- [inverse kinematics and cut faces](../../../tools/ik/README.md): limbs that find their target, hands that close on things, walks whose feet do not slide, round bodies, and the files for the game
-- [dances for any body](../../../tools/dance/README.md): tell it the hands and the feet of a mob and it dances; also the way to put one move on many bodies
-- [creature page](creature-page.md): an illustrated page for one animal, front and back
-- [model from picture](model-from-picture.md): turning his photo or drawing into boxes
-- [Mob Forge](mob-forge.md): his mob editor, a separate project, and the file both share
+Four parts. Each has one note to start with, in bold; the others are opened when their line fits what you are doing.
 
-**Code and releases**
-- [release steps](release-steps.md): everything a new version needs
-- [module map](module-map.md): what each script does. Read the row before touching the file
-- [Bedrock traps](bedrock-traps.md): what fails silently in the game
-- [HUD buttons](hud-buttons.md): how a button on the game screen reaches a script, what is proved and what is not
-- [testing](testing.md): what can be checked from here and what cannot
-- [measuring performance](performance.md): what the pack costs, who can see it, and how to count real frames
-- [the world that remembers](ecosystem.md): records by region, traces on arrival, the budget of animals near a player (off by default)
-- [large scale](large-scale.md): what an animal really costs, travelling herds, groups drawn as one thing, a director (prototypes, off by default)
-- [helpers write](helpers.md): sending subagents: who writes down what they learn, and the line for their brief
-- [video feedback playbook](video-feedback-playbook.md): audio-first, <0.1%-frame pipeline for narrated phone playtest recordings & in-video QR diagnostics
-- [brain troubles](brain-troubles.md): when the brain failed, and the fix
-- [generation hand-over](generation-handoff.md): where the builds of 2.72.0 to 2.84.0 stand, the tools to look at them, his taste, what is left
+## Animals
+
+**Start: [mob recipe](mob-recipe.md)**, from an idea to a living mob, for any animal.
+
+*Before drawing*
+- [state of each animal's body](mob-status.md): is this one done, and which comes next
+- [real animals and upgrades](mob-study.md): a real animal to study, or an old mob to improve without losing what is good
+- [mechanic glossary](mob-mechanics.md): you need a verb, a signal or a missing partner
+- [families](mob-families.md): several animals that live together
+- [light mode](light-mode.md): he says `Light`. Tool: [remodel](../../../tools/remodel/README.md)
+- [model from picture](model-from-picture.md): he sends a photo or a drawing
+- [Mob Forge](mob-forge.md): a file from his own editor (parked)
+
+*Body*
+- [mob looks](mob-looks.md): what makes it recognised: signature part, faces, coat, claws
+- [components](components.md): **take a part from here before drawing one**; each with its cost
+- [bodies](mob-bodies.md): how trunk, feet and claws are built, how a finished body is checked · [eyes](mob-eyes.md) · [mouths and teeth](mob-mouths.md) · [ready pieces](../../../tools/remodel/pieces/README.md)
+- [more detail for less](lean-bodies.md): before exporting any body, or when one is too heavy
+- [heads in clay](clay-heads.md): a head that must look round, on few faces
+
+*Paint*
+- [order of paint](paint-order.md): any texture, first
+- [coats and skin](coats-and-skin.md): fur, feathers, scales, lips, folds
+- [flesh and slime](flesh-and-slime.md): wet, raw or see-through things · [dirt and gore](mob-grime.md): it looks too clean or too cute
+- [colour variants](piece-variants.md): one body, several coats
+
+*Moves and behaviour*
+- [motion](mob-motion.md): any clip, and why one looks rough
+- [dances](../../../tools/dance/README.md): every new body needs one; also how to put one move on many bodies
+- Solved in the game, ready to reuse: [grab and sting](piece-grab-sting.md) · [jaws](piece-jaws.md) · [wings](piece-wings.md) · [shooting and flying](piece-shoot-fly.md) · [mount](piece-mount.md) · [taming](piece-taming.md)
+
+*Designs, not built*
+- [class, tier, looks](mob-ranks.md) and [rank, alpha, cousin](species-ranks.md): how much work a species deserves, how good one individual is. Two drafts that disagree; the top of each says which to read
+- [the megafauna's behaviour](megafauna-family.md): their bodies are in the pack, this is what they would do
+
+*Showing one*
+- [family page](family-page.md): a finished design of several · [creature page](creature-page.md): one animal, front and back
+
+## Bosses
+
+**Start: [boss pipeline](boss-pipeline.md)**, from first idea to release, station by station.
+
+- [the board](boss-board.md): who has which boss, where a discovery goes
+- [combat system](boss-fights.md): a fight, or a mob with several attacks, feels unfair or dull
+- [boss checks](boss-checks.md): an imagined body stands, to pick what to test on it
+- [the arena](arena.md): numbers of a boss changed: any against any, with the odds
+- [soundscapes](soundscapes.md): its music and air, with [the tool](../../../tools/sound/README.md)
+- [limbs that find their target, cut faces, the live page](../../../tools/ik/README.md): hands that hold, feet that do not slide, and any body, animals too, on his phone
+
+## Engine and code
+
+**Start: [module map](module-map.md)**, the row of a script before touching it.
+
+- [Bedrock traps](bedrock-traps.md): something fails without a word, or you use a part of the game for the first time
+- [performance](performance.md): what one animal may weigh, what the pack costs, how to count real frames
+- [large scale](large-scale.md): herds and crowds (prototypes, off by default)
+- [the world that remembers](ecosystem.md): traces, records by region (off by default)
+- [HUD buttons](hud-buttons.md): a button or a value on the game screen
+
+## Work and releases
+
+**Start: [release steps](release-steps.md)**, whenever the game changed.
+
+- [testing](testing.md): what can be proved from here, what cannot, and how to run it
+- [his narrated videos](video-feedback-playbook.md): he sends a recording of a test
+- [how to look at a place before he does](generation-handoff.md): builds, islands, land: method and tools
+- [helpers write](helpers.md): before sending a subagent
+- [brain troubles](brain-troubles.md): a note was wrong or not found
+
+**Archived:** [tool roadmap](mob-tool-roadmap.md) · [Therizinosaurus rehearsal](therizinosaurus-study.md)
