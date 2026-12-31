@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.99.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.100.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -302,6 +302,19 @@ Book + feather, or `/qol:tome`. Opens the Creaturepedia hub with portrait King f
 
 Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it once: it is then yours. Blow: the last ridden comes. Crouch + blow: pick from the list. Water mounts need water near you; other dimensions do not hear it. A far mount takes a few seconds.
 
+### Everybody poops (2.100.0, untested)
+![small poop, medium turd and giant shit, three shapes of each](images/turds.png)
+
+| | From whom | Broken, it gives | Craft |
+|---|---|---|---|
+| **Small Poop** | chicken, cat, rabbit, small birds | **1** poop | 1 poop |
+| **Medium Turd** | pig, cow, sheep, zombie, horse; you, from 60 to 84 | **3** | 3 poop |
+| **Giant Shit** | iron golem, camel, ravager, the great beasts; you, from 85 on | **10** | 3 medium turds and 1 poop (` P ` / `MMM`) |
+
+**Mobs.** Each one goes about every 5 minutes while you are within 32 blocks, twelve turds around you at most. What flies drops it to the ground. Under water there are only the pieces. After a Minecraft day they rot away. Bosses with a hall of their own hold it in, and the zoo stays clean.
+
+**You.** The poop meter stands under the idiot meter and fills in a Minecraft day; food adds 3 and its hunger points (a steak 11), rotten flesh 25, pufferfish 40. **From 60:** crouch and stand still for three quarters of a second. **At 100** you poop yourself wherever you are: giant, loud, 10 idiot points. It also runs in Creative. What you leave or place never rots. World & Cheats > Give Mod Items has turds and **Fill my poop meter**. Settings > Controls & HUD switches your meter and the mobs off.
+
 ### Guns (2.22.0; rebuilt in 2.95.0, new look in 2.96.0, nailgun and hose in 2.99.0, untested)
 ![handgun, shotgun and assault rifle, from the front and from behind](images/guns.png)
 
@@ -339,7 +352,7 @@ Damage counts as on swords: 2 is one heart. Two blasts up close are worth what a
 
 **Chocolate hose.** Everyone hit is slowed (III, 2 s) and poisoned (3 s), as by Humbaba's filth. After 40 rounds in a row it is clogged for 2 s. While you shoot it plays the chocolate rain from the first sung word; stop, and within 10 s it goes on where it was, to the second.
 
-**Poop.** About every 20 seconds one animal near you leaves one (six on the ground at most); during chocolate rain it is much more. Load the hose with it, throw it (half a heart and the same filth), or craft 8 round gunpowder into a **Poop Bomb**: 4.5 blocks, up to 4 damage, slow and poisoned for 5 s, no blocks broken. It spares you and everything tame.
+**Poop.** Comes out of [turds](#everybody-poops-21000-untested); chocolate rain drops pieces too. Load the hose with it, throw it (half a heart and the same filth), or craft 8 round gunpowder into a **Poop Bomb**: 4.5 blocks, up to 4 damage, slow and poisoned for 5 s, no blocks broken. It spares you and everything tame.
 
 ![blades and all five chainswords under the barrel, and in the cat's mouth](images/gun_bayonets.png)
 

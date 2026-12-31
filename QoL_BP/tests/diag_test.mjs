@@ -124,7 +124,7 @@ const mk = (id) => {
   p.sendMessage = (t) => p.msgs.push(String(t));
   p.queries = 0;
   p.onScreenDisplay = { ...p.onScreenDisplay, setTitle(t, o) { p.titles.push({ t, s: o?.subtitle ?? "" }); }, setActionBar(t) { p.bars.push(String(t)); } };
-  Object.assign(CFG.getCfg(p), { minimap: true, giantMap: false, mapView: 1, mobHp: 0, idiotMeter: false, eventTimer: false });
+  Object.assign(CFG.getCfg(p), { minimap: true, giantMap: false, mapView: 1, mobHp: 0, idiotMeter: false, poopMeter: false, eventTimer: false });
   return p;
 };
 const pl = mk("diag_p"), other = mk("diag_q");

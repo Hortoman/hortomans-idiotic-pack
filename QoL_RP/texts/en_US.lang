@@ -319,3 +319,6 @@ item.qol:poop=Poop
 item.qol:poop_bomb=Poop Bomb
 entity.qol:poop_thrown.name=Poop
 entity.qol:poop_bomb_thrown.name=Poop Bomb
+tile.qol:poop_small.name=Small Poop
+tile.qol:poop_medium.name=Medium Turd
+tile.qol:poop_giant.name=Giant Shit

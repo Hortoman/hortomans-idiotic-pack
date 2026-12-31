@@ -126,7 +126,7 @@ function feed(player, cost, gun) {
 }
 function starving(player, cost, gun) {
   const need = Math.ceil(cost); hush.set(player.id, system.currentTick + 20); ping(player, "random.click", 0.7);
-  bar(player, gun.ammo === AMMO ? `§cNeeds ${need} tantalum nugget${need > 1 ? "s" : ""}` : "§cNeeds poop. §7Animals leave it; so does chocolate rain"); return "empty";
+  bar(player, gun.ammo === AMMO ? `§cNeeds ${need} tantalum nugget${need > 1 ? "s" : ""}` : "§cNeeds poop. §7Break a turd: everybody leaves them, you too"); return "empty";
 }
 const barrel = (player, gun) => {
   const h = player.getHeadLocation(), v = player.getViewDirection(), [fwd, right, down] = gun.muzzle, side = Math.hypot(v.x, v.z) || 1;   // the gun is in the right hand

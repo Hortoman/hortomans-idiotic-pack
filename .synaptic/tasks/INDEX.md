@@ -4,6 +4,7 @@ In order: `Continue` takes the first open row without a mark. `(him)` waits for 
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
+| T55 | [ ] | `(him)` Everybody poops: meter, crouch, accident, farts, three sizes by the mob's size, crafting: **released in 2.100.0**, mock-tested only; waits for his test (T3.138) | [design](../playgrounds/T52-guns/bowels.md) | him, 2026-12-31 | — | 2026-12-31 |
 | T53 | [ ] | `(him)` Nailgun with a railgun in it (ideas 14 and 3): **released in 2.99.0**, mock-tested only; waits for his test (T3.136) | [design](../playgrounds/T52-guns/odd-guns.md) | him, 2026-12-31 | — | 2026-12-31 |
 | T54 | [ ] | `(him)` Chocolate hose, poop as ammunition, thrown and as a bomb (idea 15): **released in 2.99.0**, mock-tested only; waits for his test (T3.137) | [design](../playgrounds/T52-guns/odd-guns.md) | him, 2026-12-31 | — | 2026-12-31 |
 | T52 | [ ] | `(him)` Guns overhaul: boomer and hero shooter mixed, abilities, traits, bayonet, button, guns on the chain: **released in 2.95.0**, mock-tested only, never loaded on the official server. Simpler looks, his picks, in 2.96.0. He tests later (his word). He tried it (2026-12-31): no gun seen in the hand, button on top of the action button; both mended in 2.99.0. Waits for his test (T3.135 first, then T3.127 to T3.131) and one answer: this mix, a sixth huge gun, or a big ability that charges | [tasks](../playgrounds/T52-guns/tasks.md) | him, 2026-12-31 | [design](../playgrounds/T52-guns/design.md) | 2026-12-31 |

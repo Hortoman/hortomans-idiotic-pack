@@ -1,5 +1,5 @@
 // POOP (T54, his order 2026-12-31): shells for the chocolate hose, thrown like a snowball, eight round gunpowder make a bomb. Whoever is hit gets what Humbaba's fling does to you (humbaba.js, `clod`): slow and poisoned.
-// Where it comes from (my choice): animals leave it, chocolate rain brings it. Nothing here breaks blocks. NOT TESTED IN GAME.
+// Where it comes from: out of turds (bowels.js), and chocolate rain brings it. Nothing here breaks blocks. NOT TESTED IN GAME.
 import { world, system, ItemStack } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { SPECS } from "./gun_data.js";
@@ -34,15 +34,14 @@ function landed(ev) {
     dust(dim, "qol:muck_splat", at); sound(dim, "mob.slime.attack", at, 0.7, 1); if (hit && hit.id !== by?.id && hit.getComponent("minecraft:health")) { hurt(hit, MUCK.throw, by); muck(hit); }
   } catch (e) { warnOnce("poop-landed", e); }
 }
-const EVERY = 400, LYING = 6, GIVERS = ["cow", "pig", "sheep", "horse", "goat", "llama", "camel", "mooshroom", "wolf", "cat", "panda", "qol_mount"];
-/** One animal near each player, every twenty seconds or so; never more than six on the ground around him */
+/** Chocolate rain brings pieces: one every two seconds near him, never more than six on the ground. Else the turds of bowels.js are where it comes from */
+const LYING = 6;
 export function drops(player, rnd = Math.random) {
-  const dim = player.dimension, at = player.location; if (dim.getEntities({ type: "minecraft:item", location: at, maxDistance: 32 }).filter((i) => { try { return i.getComponent("minecraft:item").itemStack.typeId === POOP; } catch { return false; } }).length >= LYING) return false;
-  const near = dim.getEntities({ location: at, maxDistance: 24, excludeTypes: ["minecraft:player", "minecraft:item"] }).filter((e) => GIVERS.some((f) => family(e, f) || e.typeId === "minecraft:" + f)), rain = chocolateEvent.active(player);
-  let spot; if (near.length) spot = near[Math.floor(rnd() * near.length)].location; if (rain && (!spot || rnd() < 0.7)) { const a = rnd() * 6.283, r = 2 + rnd() * 5; spot = { x: at.x + Math.cos(a) * r, y: at.y + 5, z: at.z + Math.sin(a) * r }; }
-  if (!spot) return false;
-  try { dim.spawnItem(new ItemStack(POOP, 1), { x: spot.x, y: spot.y + 0.3, z: spot.z }); } catch (e) { warnOnce("poop-drop", e); return false; }
+  if (!chocolateEvent.active(player)) return false; const dim = player.dimension, at = player.location;
+  if (dim.getEntities({ type: "minecraft:item", location: at, maxDistance: 32 }).filter((i) => { try { return i.getComponent("minecraft:item").itemStack.typeId === POOP; } catch { return false; } }).length >= LYING) return false;
+  const a = rnd() * 6.283, r = 2 + rnd() * 5, spot = { x: at.x + Math.cos(a) * r, y: at.y + 5, z: at.z + Math.sin(a) * r };
+  try { dim.spawnItem(new ItemStack(POOP, 1), spot); } catch (e) { warnOnce("poop-drop", e); return false; }
   sound(dim, "mob.slime.small", spot, 0.6, 0.5); return true;
 }
-export function poopTick() { const t = system.currentTick; if (t % 40) return; for (const p of world.getAllPlayers()) { try { if (t % EVERY === 0 || chocolateEvent.active(p)) drops(p); } catch (e) { warnOnce("poop-tick", e); } } }
+export function poopTick() { if (system.currentTick % 40) return; for (const p of world.getAllPlayers()) { try { drops(p); } catch (e) { warnOnce("poop-tick", e); } } }
 export function initPoop() { world.afterEvents.projectileHitBlock.subscribe(landed); world.afterEvents.projectileHitEntity.subscribe(landed); }

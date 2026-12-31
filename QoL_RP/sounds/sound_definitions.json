@@ -443,6 +443,42 @@
           "is3D": false
         }
       ]
+    },
+    "qol.fart": {
+      "category": "neutral",
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/qol/fart/fart0",
+          "volume": 0.8
+        },
+        {
+          "name": "sounds/qol/fart/fart1",
+          "volume": 0.8
+        },
+        {
+          "name": "sounds/qol/fart/fart2",
+          "volume": 0.8
+        },
+        {
+          "name": "sounds/qol/fart/fart3",
+          "volume": 0.8
+        }
+      ]
+    },
+    "qol.fart_big": {
+      "category": "neutral",
+      "max_distance": 40,
+      "sounds": [
+        {
+          "name": "sounds/qol/fart/fart_big0",
+          "volume": 1
+        },
+        {
+          "name": "sounds/qol/fart/fart_big1",
+          "volume": 1
+        }
+      ]
     }
   }
 }
