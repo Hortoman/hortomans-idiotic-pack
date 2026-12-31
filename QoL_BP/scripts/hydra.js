@@ -61,7 +61,7 @@ const ring = (f, q, r) => { for (let i = 0; i < 12; i++) { const a = i / 12 * 6.
 const TWIN = (f) => f.ph === "R" || f.ph === "L", D2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), all = (f, t) => { if (f.foes && !t.startsWith("§4")) return; for (const p of around(f, 48)) say(p, t); };          // among beasts nobody needs to be told how to climb it
 
 const K = bossKit({
-  family: FAMILY, bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, gone: GONE, moves: MOVES, temper: TEMPER, harm: 2, reach: HOME_R, fury: 0.35, rage: 0.4, tread: 3.4, lift: 0.55, floor: 0.36, own: true, lap: 4.2, hind: 9.5, gap: 17, hand: 4.5, meets: (f) => f.ph === "3" && f.pool?.R <= 0 ? "headL" : "headR", feet: { 1: [14, 15, 16], 2: [14, 15, 16], 3: [14, 15, 16], 4: [14, 15, 16], R: [14, 16], L: [14, 16] },
+  family: FAMILY, bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, gone: GONE, moves: MOVES, temper: TEMPER, harm: 2, heft: 0.4, reach: HOME_R, fury: 0.35, rage: 0.4, tread: 3.4, lift: 0.55, floor: 0.36, own: true, lap: 4.2, hind: 9.5, gap: 17, hand: 4.5, meets: (f) => f.ph === "3" && f.pool?.R <= 0 ? "headL" : "headR", feet: { 1: [14, 15, 16], 2: [14, 15, 16], 3: [14, 15, 16], 4: [14, 15, 16], R: [14, 16], L: [14, 16] },
   on: {
     event, during, hurt, tick, stage, woken: (f) => wake(f),
     ended: (f, p, m) => { if (f.held) K.freeHeld(f); return false; }, lost: (f) => { if (f.foes) { f.alone = 0; return; } const h = home(f); if (h) h.won = true; gone(f); }, bit: (f, p) => { const l = p.location; dust(f, "qol:gore", { x: l.x, y: l.y + 1.2, z: l.z }); sound(f, "mob.ravager.bite", l, 0.8); },

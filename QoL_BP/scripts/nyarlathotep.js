@@ -52,7 +52,7 @@ const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), blood = (f) => f.party.
 const all = (f, t) => { for (const p of around(f, 60)) say(p, t); };
 
 const K = bossKit({
-  family: "qol_nyarlathotep", bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, moves: MOVES, temper: TEMPER, harm: 2, reach: 19, fury: 0.35, rage: 0.45, own: true, hand: 4.2, lap: 2.8, hind: 7, gap: 13, tread: 1.6, light: 0.5, beasts: 2.5,
+  family: "qol_nyarlathotep", bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, moves: MOVES, temper: TEMPER, harm: 3, heft: 0.3, reach: 19, fury: 0.35, rage: 0.45, own: true, hand: 4.2, lap: 2.8, hind: 7, gap: 13, tread: 1.6, light: 0.5, beasts: 1.7,
   feet: { 1: [15, 17], 2: [15, 17], 3: [12, 15, 18, 21, 24, 27], 4: [13, 15, 17, 19, 21, 23], 6: [13, 15, 17, 19, 21, 23] },
   on: { favour, during, event, stage, cue, tick: think, hurt, ended: (f, p, m) => { if (m?.grab) { f.held = undefined; } return false; }, change: () => {}, lost: (f) => { if (f.foes) { f.alone = 0; return; } over(f); },          // against another boss (which is out of reach while it changes) he waits
    

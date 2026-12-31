@@ -13,7 +13,7 @@
 // temper also: prowl: how often he circles with the "run" gait, strings: [[how many blows before the end, share], ...], heft: blocks a tick he can gain or lose in a tick (weight), run: pace of the clip "run", for when you are far
 // also: feet: body -> joints that make steps; fury: how much less he thinks when nearly spent; rage: the share of health at which he roars once
 // S.late: { lock, turn, step, stretch }: he decides late. He turns with you until `lock` ticks before the blow, goes on turning at `turn` of his speed while it falls, and shifts by at most `step` blocks a tick so that it falls where you are (needs acts.reach, from the exporter)
-// S.pierce: share of a blow that goes through any armour (never through a raised shield, never the last half heart). acts.skid: how he stops when he has been running
+// S.heft (0 to 1): no boss gets past armour (his word, 2026-12-31). He hits a suited player harder instead, and the armour does its full work on that: with t the share the suit lets through, t ** heft of the plain blow is felt. Better armour always means less. 1 or none: the same blow for everybody. acts.skid: how he stops when he has been running
 // S.share: { body: share of its health one limb can take }, on.lose(f, part, at) -> true when a limb is lost and a new body stands there
 // with S.late also: temper.cancel (how often a blow runs straight into the next one instead of a recovery), temper.charge (faster still when you are far), S.topple { r, keep } (who stands on a pillar has it knocked out from under him; keep: blocks that are never broken), S.guard { ticks, through } (a heavy blow throws a raised shield down)
 // S.hurl { from: { body: [moves] }, gap, p }, on.hurl(f, tip, power): whom no limb can reach (high up, down a hole, far off) gets something thrown out of the swing of one of these moves
@@ -79,6 +79,13 @@ export function spill(f, list) {
     const g = { id, p: { ...p }, had: has(id) }; drop(g, true);
     for (const t of [1, 2, 3, 4, 6, 8, 10, 12, 15, 18, 22]) later(f, t, () => { if (g.done) return; if (g.e && g.e.isValid !== false) { try { g.p = { ...(g.e.location ?? g.p) }; g.e.extinguishFire?.(); } catch {} return; } if (has(id) > g.had) { g.done = true; return; } drop(g, false); });
   }
+}
+
+const PLATES = { helmet: 0, chestplate: 1, leggings: 2, boots: 3 }, METAL = { leather: [1, 3, 2, 1], copper: [2, 4, 3, 1], golden: [2, 5, 3, 1], chainmail: [2, 5, 4, 1], iron: [2, 6, 5, 2], diamond: [3, 8, 6, 3], netherite: [3, 8, 6, 3], turtle: [2, 0, 0, 0] };
+/** The share of a blow that his suit lets through, as Bedrock reckons it: 4 % off for each point of armour, then 4 % off for each level of Protection. */
+export function through(p) {
+  let points = 0, levels = 0; try { const q = p.getComponent("minecraft:equippable"); for (const s of ["Head", "Chest", "Legs", "Feet"]) { const it = q?.getEquipment(s); if (!it) continue; const [, m, w] = /^minecraft:([a-z]+)_(helmet|chestplate|leggings|boots)$/.exec(it.typeId) ?? []; points += METAL[m]?.[PLATES[w]] ?? 0; try { levels += it.getComponent("minecraft:enchantable")?.getEnchantment("protection")?.level ?? 0; } catch {} } } catch (e) { warnOnce("boss-suit", e); }
+  return (1 - 0.04 * Math.min(20, points)) * (1 - 0.04 * Math.min(20, levels));
 }
 
 export function bossKit(S) {
@@ -359,15 +366,14 @@ export function bossKit(S) {
   }
   /** Beasts (f.foes) take more: they have the health of ten players and never step aside, so they stand under his belly where few blows reach. */
   function harm(f, p, n, dir, up = 0.25, force = 0.5) {
-    const whole = n * S.harm * (f.weakArm ? 0.75 : 1), had = S.pierce && isPlayer(p) ? health(p) : 0;
+    const t = isPlayer(p) && S.heft < 1 ? through(p) : 1, whole = n * S.harm * (f.weakArm ? 0.75 : 1) * t ** ((S.heft ?? 1) - 1);          // what he swings; the suit then takes its share of it
     const down = S.guard && f.unguard?.[p.id] > f.clock;                              // his shield has been struck down: no attacker is named, for against a named one the game would still let it stop the blow
     if (S.guard && !down && shielded(f, p)) {                                                 // a shield stops a slap. It does not stop a tree
-      const big = n >= (S.guard.from ?? 9) || moveOf(f)?.heavy; sound(f, "item.shield.block", p.location, 0.7, 1.5); try { const h = p.getComponent("minecraft:health"), due = whole * (big ? S.guard.through ?? 0.1 : S.guard.slap ?? 0.03); if (h.currentValue > 1) { h.setCurrentValue(Math.max(1, h.currentValue - due)); } if (big) { (f.unguard ??= {})[p.id] = f.clock + (S.guard.ticks ?? 80); for (const c of ["shield", "minecraft:shield"]) try { p.startItemCooldown(c, S.guard.ticks ?? 80); } catch {} sound(f, "random.break", p.location, 0.6, 1.5); } if (dir) { const d = Math.hypot(dir.x, dir.z) || 1; p.applyKnockback({ x: dir.x / d * (big ? 1 : 0.4), z: dir.z / d * (big ? 1 : 0.4) }, 0.2); } } catch (e) { warnOnce("boss-guard", e); }
+      const big = n >= (S.guard.from ?? 9) || moveOf(f)?.heavy; sound(f, "item.shield.block", p.location, 0.7, 1.5); try { const h = p.getComponent("minecraft:health"), due = whole * t * (big ? S.guard.through ?? 0.1 : S.guard.slap ?? 0.03); if (h.currentValue > 1) { h.setCurrentValue(Math.max(1, h.currentValue - due)); } if (big) { (f.unguard ??= {})[p.id] = f.clock + (S.guard.ticks ?? 80); for (const c of ["shield", "minecraft:shield"]) try { p.startItemCooldown(c, S.guard.ticks ?? 80); } catch {} sound(f, "random.break", p.location, 0.6, 1.5); } if (dir) { const d = Math.hypot(dir.x, dir.z) || 1; p.applyKnockback({ x: dir.x / d * (big ? 1 : 0.4), z: dir.z / d * (big ? 1 : 0.4) }, 0.2); } } catch (e) { warnOnce("boss-guard", e); }
       on.bit?.(f, p); return true;
     }
     if (!isPlayer(p)) for (const b of BODIES_OF_LIMBS) if (b.owns(p)) return b.blow(p, n * S.harm * (S.beasts ?? 2.5) * RIVAL, f.e);          // boss against boss: a body whose health the script moves
-    try { if (p.applyDamage(n * S.harm * (f.weakArm ? 0.75 : 1) * (isPlayer(p) ? 1 : (S.beasts ?? 2.5) * (/^qol:humbaba/.test(p.typeId) ? RIVAL * 3 : 1)), down ? { cause: "entityAttack" } : { cause: "entityAttack", damagingEntity: f.e }) === false) return false; } catch (e) { warnOnce("boss-harm", e); return false; }
-    if (had > 1 && (down || !shielded(f, p))) try { const h = p.getComponent("minecraft:health"), due = whole * S.pierce - (had - h.currentValue); if (due > 0.1 && h.currentValue > 1) h.setCurrentValue(Math.max(1, h.currentValue - due)); } catch (e) { warnOnce("boss-pierce", e); }          // the best armour lets a fourteenth of a blow through: then he might as well not be there
+    try { if (p.applyDamage(whole * (isPlayer(p) ? 1 : (S.beasts ?? 2.5) * (/^qol:humbaba/.test(p.typeId) ? RIVAL * 3 : 1)), down ? { cause: "entityAttack" } : { cause: "entityAttack", damagingEntity: f.e }) === false) return false; } catch (e) { warnOnce("boss-harm", e); return false; }
     if (dir) { const d = Math.hypot(dir.x, dir.z) || 1; try { p.applyKnockback({ x: dir.x / d * force, z: dir.z / d * force }, up); } catch {} }
     on.bit?.(f, p); return true;
   }
