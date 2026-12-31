@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.95.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.96.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -302,7 +302,7 @@ Book + feather, or `/qol:tome`. Opens the Creaturepedia hub with portrait King f
 
 Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it once: it is then yours. Blow: the last ridden comes. Crouch + blow: pick from the list. Water mounts need water near you; other dimensions do not hear it. A far mount takes a few seconds.
 
-### Guns (2.22.0; rebuilt in 2.95.0, untested)
+### Guns (2.22.0; rebuilt in 2.95.0, new look in 2.96.0, untested)
 ![handgun, shotgun and assault rifle, from the front and from behind](images/guns.png)
 
 **Every gun fires bursts of two:** one pull, or each beat of a held button, is two rounds a tenth of a second apart. No reload, no aiming down sights. Each kind has its own pause, so changing to another kind is faster than waiting. The item says its damage, its ability and its trait.
@@ -317,7 +317,7 @@ Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it 
 
 Damage counts as on swords: 2 is one heart. Two blasts up close are worth what a rifle deals until the next two.
 
-**One ability for each gun.** The button at the right edge while a gun is in the hand (it needs slot 8 empty; the map is then in the wheel), or crouch while you shoot. The light on the gun's side says when it is ready.
+**One ability for each gun.** The button at the right edge while a gun is in the hand (it needs slot 8 empty; the map is then in the wheel), or crouch while you shoot. The light on the gun's side says when it is ready. One part of each gun slides at a shot: the pistol's top, the shotgun's pump, the collar on the rifle's barrel.
 
 | Ability | What it does | Wait (gold: 30 % less) |
 |---|---|---|
@@ -333,7 +333,7 @@ Damage counts as on swords: 2 is one heart. Two blasts up close are worth what a
 
 **Bayonet.** The attack button strikes with the weapon in the off hand: its damage, Sharpness, Smite, Bane of Arthropods, Fire Aspect and Knockback, and it wears. Quick Wheel > **Bayonet** (while a gun is held) puts it there: the best blade of the bag, tap again for the chainsword, again for none. Nothing there: the butt, 3 damage. Running or on the chain: half as much again. A chainsword deals 10, the cursed one 15, and one with the eye goes on cracking there.
 
-**Heat.** The rifle starts almost straight (0.4 degrees) and spreads to 3 as it heats; crouching halves that. After 30 rounds in a row it is too hot for 2 seconds (gold 1). Bars on its side show it.
+**Heat.** The rifle starts almost straight (0.4 degrees) and spreads to 3 as it heats; crouching halves that. After 30 rounds in a row it is too hot for 2 seconds (gold 1). A strip on its side fills with it.
 **For all guns.** A head counts 1.5 times (not for shotguns, nor on animals that carry no head above their back). A kill within 6 blocks gives half a nugget back and the ability a second sooner. Shots pass through your mount and every tamed animal. On a touch screen or a controller, a shot that would miss a monster by 2.5 degrees or less is turned onto it, up to 32 blocks. A cross marks a hit, a golden one a head, a red one a kill, each with its own sound.
 
 1 tantalum makes 9 nuggets. Aliens carry the iron gun and drop it 1 death in 4.

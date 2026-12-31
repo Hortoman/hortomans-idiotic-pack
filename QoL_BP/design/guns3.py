@@ -1,16 +1,7 @@
-"""T52, fourth round (his order, 2026-12-31, 12:32): simpler guns that remind of a bullpup rifle with a carrying handle, a police shotgun and a big heavy pistol, without copying one. Three versions of each, he picks.
-Rules: few big boxes, one part that moves (`slide`), a light for the ability, on the rifle one strip for the heat. The colours he likes stay: dark steel, metal trim, one glow. Not in the pack yet.
+"""T52, fourth round (his order, 2026-12-31, 12:32): simpler guns that remind of a bullpup rifle with a carrying handle, a police shotgun and a big heavy pistol, without copying one. The three versions of each he picked from: pistol A as fat as B, shotgun C, rifle B with the barrel of C as a bullpup.
+Rules: few big boxes, one part that moves (`slide`), a light for the ability, on the rifle one strip for the heat. The colours he likes stay: dark steel, metal trim, one glow. What came of it is in guns2.py.
 python3 tools/guns_pick.py OUTDIR draws them."""
-from guns2 import Gun
-def lamp(s, w, y, z, h=.6, l=1.6):
-    s.part("lamp", (0, y, z + l / 2)); [s.box((x, y - h / 2, z), (.12, h, l), "shot", kind="glow") for x in (-w - .1, w - .02)]; s.part("body")
-def heat(s, w, y, z, l=4.2, h=.42):
-    """one strip that fills from the back to the front"""
-    [s.box((x, y - h / 2 - .12, z - l - .12), (.08, h + .24, l + .24), "black") for x in (-w - .06, w - .02)]; s.part("heat", (0, y, z)); [s.box((x, y - h / 2, z - l), (.12, h, l), "shot", kind="glow") for x in (-w - .12, w)]; s.part("body")
-def grip(s, w=1.7, tall=3.4, lean=15, deep=1.9, mat="polymer", base=True):
-    t, p = (lean, 0, 0), (0, -.8, 1); s.box((-w / 2, -.7 - tall, .05), (w, tall, deep), mat, t, p, kind="hatch")
-    if base: s.box((-w / 2 - .08, -.95 - tall, 0), (w + .16, .4, deep + .1), "metal", t, p)
-def guard(s, z=-2, l=2.2, drop=1.7): s.box((-.22, -.9 - drop, z), (.44, .28, l), "steel"); s.box((-.22, -.9 - drop, z), (.44, drop, .28), "steel"); s.box((-.17, -2, z + l * .52), (.34, 1.1, .28), "metal", (-15, 0, 0))
+from guns2 import Gun, lamp, heat, grip, guard, pump
 # ---- the heavy pistol: a slab of a barrel, a big raked grip
 def pistol(v):
     s = Gun(5); b = s.box
@@ -25,8 +16,6 @@ def pistol(v):
     b((-.3, 1.25, -7.6), (.6, .3, 2.6), "shot", kind="glow"); b((-.25, 1.6, -5), (.5, .2, 6.6), "steel"); grip(s, 1.6, 3.7, 19, 1.9); guard(s)
     s.part("slide", (0, 1, 0)); b((-1, 0, -5.2), (2, 1.65, 7.1), "metal"); b((-1.06, .25, .7), (2.12, 1.1, .8), "steel", kind="vents"); lamp(s, .87, -.45, -3.9, .5, 1.8); return s.star(-8.8, .85, .7), -8.8
 # ---- the police shotgun: a box, two pipes one over the other, a ribbed pump
-def pump(s, y, z, w=2.5, h=1.9, l=3.8, ribs=3):
-    s.part("slide", (0, y, z)); s.box((-w / 2, y - h / 2, z), (w, h, l), "polymer"); [s.box((-w / 2 - .1, y - h / 2 - .1, z + .45 + k * (l - .9 - .4) / (ribs - 1)), (w + .2, h + .2, .4), "steel") for k in range(ribs)]; s.part("body")
 def shotgun(v):
     s = Gun(4); b = s.box
     if v == "A":                                                                       # the wire stock folded over the top

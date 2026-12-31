@@ -85,7 +85,7 @@ def senses(kind, m):
            f"v.a = {wire('able_' + kind)} <= 0.0;", f"v.back = {k['back']};", f"v.up = {k['up']};", f"v.roll = {k['roll']};", "v.rs = 0.0;", "v.hs = 0.0;"]
     if shots:
         out[-2:] = [f"v.h = math.min(1.0, {wire('heat')} / {full:.3f});", f"v.hot = {wire('rest')} > 0.0;", "v.hs = (v.hs ?? 0.0) + ((v.hot ? 1.0 : v.h) - (v.hs ?? 0.0)) * math.min(1.0, q.delta_time * 12.0);", "v.rs = (v.rs ?? 0.0) + ((v.hot ? 1.0 : 0.0) - (v.rs ?? 0.0)) * math.min(1.0, q.delta_time * 10.0);",
-                    f"v.a = v.a && (v.hot || v.h > 0.01);", f"v.spin = math.mod((v.spin ?? 0.0) + q.delta_time * (v.hs * 700.0 + (v.q > 0.2 ? 900.0 : 0.0)), 360.0);"]
+                    f"v.a = v.a && (v.hot || v.h > 0.01);"]
     return out
 def moves(kind):
     """the bones of one kind. Everything is a formula, nothing is a film"""
@@ -93,11 +93,9 @@ def moves(kind):
         "flash": {"scale": "(v.q > 0.74 || v.z > 0.75) ? v.star * (v.z > 0.0 ? 1.7 : 1.0) : 0.0", "rotation": [0, 0, "v.side * 90.0"]}, "lamp": {"scale": ["v.a ? 1.0 : 0.0", "v.a ? 1.0 + 0.07 * math.sin(q.life_time * 400.0) : 0.0", "v.a ? 1.0 : 0.0"]}}
     for i, n in enumerate(guns2.BLADES): b["blade_" + n] = {"scale": f"v.b == {i + 1}.0 ? 1.0 : 0.0"}
     if "postal" not in kind: b["strap"] = {"scale": "v.b > 7.5 ? 1.0 : 0.0"}
-    if base == "gun": b["slide"] = {"position": [0, 0, "math.clamp(v.k, 0.0, 1.0) * 1.7"]}
-    if base == "shotgun": b["pump"] = {"position": [0, 0, "v.q > 0.0 ? math.sin(math.clamp((0.65 - v.q) / 0.6, 0.0, 1.0) * 180.0) * 3.2 : 0.0"]}
-    if base == "rifle":
-        b["rotor"] = {"rotation": [0, 0, "v.spin"]}; b["hot"] = {"scale": ["v.hs < 0.04 ? 0.0 : 0.6 + v.hs * 0.55", "v.hs < 0.04 ? 0.0 : 0.6 + v.hs * 0.55", "v.hs < 0.04 ? 0.0 : 1.0"]}; b["flaps"] = {"rotation": ["-v.hs * 6.0 - v.rs * 26.0", 0, 0], "position": [0, "v.hs * 0.25", 0]}
-        for i in range(6): b[f"h{i + 1}"] = {"scale": f"v.rs > 0.5 ? (math.mod(q.life_time * 6.0, 2.0) < 1.0 ? 1.0 : 0.0) : (v.hs > {(i + .5) / 6:.3f} ? 1.0 : 0.0)"}
+    far = guns2.SLIDE[base]                                              # the one part that moves: back at the shot, home by itself. The pump goes after the blast
+    b["slide"] = {"position": [0, 0, f"v.q > 0.0 ? math.sin(math.clamp((0.75 - v.q) / 0.6, 0.0, 1.0) * 180.0) * {far} : 0.0" if base == "shotgun" else f"math.clamp(v.k, 0.0, 1.0) * {far}"]}
+    if base == "rifle": b["heat"] = {"scale": ["v.hs < 0.02 ? 0.0 : 1.0", "v.hs < 0.02 ? 0.0 : 1.0", "v.rs > 0.5 ? (math.mod(q.life_time * 6.0, 2.0) < 1.0 ? 1.0 : 0.0) : math.max(0.02, v.hs)"]}   # one strip, filling from the back; too hot, it blinks
     if "postal" in kind:                                                         # the blade lies across the cat's mouth: the blow is a slash, not a thrust
         b["body"]["position"][2] = "v.k * v.back - v.j * 2.0"; b["body"]["rotation"][1] = "-v.sway + v.j * 30.0"
     # the chainsword under the barrel is the model he holds in the hand (make_chainsword.py): `tilt` follows the gun, `blade` puts it in its place (guns2.CHAIN)

@@ -101,28 +101,10 @@
           "lamp": "Material.glow"
         },
         {
-          "hot": "Material.glow"
+          "heat": "Material.glow"
         },
         {
           "flash": "Material.glow"
-        },
-        {
-          "h1": "Material.glow"
-        },
-        {
-          "h2": "Material.glow"
-        },
-        {
-          "h3": "Material.glow"
-        },
-        {
-          "h4": "Material.glow"
-        },
-        {
-          "h5": "Material.glow"
-        },
-        {
-          "h6": "Material.glow"
         }
       ],
       "textures": [
@@ -156,28 +138,10 @@
           "lamp": "Material.glow"
         },
         {
-          "hot": "Material.glow"
+          "heat": "Material.glow"
         },
         {
           "flash": "Material.glow"
-        },
-        {
-          "h1": "Material.glow"
-        },
-        {
-          "h2": "Material.glow"
-        },
-        {
-          "h3": "Material.glow"
-        },
-        {
-          "h4": "Material.glow"
-        },
-        {
-          "h5": "Material.glow"
-        },
-        {
-          "h6": "Material.glow"
         }
       ],
       "textures": [

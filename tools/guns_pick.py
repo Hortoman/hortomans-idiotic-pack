@@ -9,7 +9,7 @@ def faces(gun, v, metal, shot=False):
     pose = {"slide": {"position": [0, 0, guns3.BACK[gun]]}, "body": {"position": [0, .2, 1], "rotation": [-7, 0, 0]}} if shot else {}; return M.faces("h", 0, pose), mz, len(s.c)
 def first(fs, mz, gun, w=400, h=320):
     f, right, down = {"pistol": (1, .75, .12), "shotgun": (1.15, .62, .1), "rifle": (1.1, .6, .1)}[gun]; u = 16 / 1.4; eye = np.array([-right * u, down * u + .6, mz + f * u + 5]) / 16; img = np.zeros((h, w, 3)); yy = np.linspace(0, 1, h)[:, None]; img[:] = np.where(yy < .52, 1, 0)[..., None] * (142, 182, 236) + np.where(yy >= .52, 1, 0)[..., None] * (104, 148, 78)
-    M.put(img, np.full((h, w), 1e9), [(p * (-1, 1, -1), t) for p, t in fs], np.zeros(3), 0, 1, M.camera(eye, eye + (0, 0, -1.), 84)); a, c = h // 2, w // 2; img[a - 6:a + 7, c - 1:c + 1] = 240; img[a - 1:a + 1, c - 6:c + 7] = 240; return np.clip(img, 0, 255).astype(np.uint8)
+    M.put(img, np.full((h, w), 1e9), [(p * (-1, 1, -1), t) for p, t in G.sliced(fs)], np.zeros(3), 0, 1, M.camera(eye, eye + (0, 0, -1.), 84)); a, c = h // 2, w // 2; img[a - 6:a + 7, c - 1:c + 1] = 240; img[a - 1:a + 1, c - 6:c + 7] = 240; return np.clip(img, 0, 255).astype(np.uint8)
 if __name__ == "__main__":
     o = sys.argv[1]; os.makedirs(o, exist_ok=True)
     for gun, metals in (("pistol", ["iron"] * 3), ("shotgun", ["copper"] * 3), ("rifle", ["gold"] * 3)):
