@@ -48,11 +48,21 @@ One boss at a time, a release after each.
 - Only the whole body 4 throws; the crippled ones do not.
 - In made-up fights: 0.6 to 0.7 throws a minute. In 4 the sword follows 10 of 14 times against the good player, who then dodged it every time; the average one lost his head to it 3 times in 30 fights.
 
+## Built: 2.106.0, the twins
+
+- `plan` (once a tick, for both) and `team` (each half) in `hydra.js`, through the kit's new hook `on.own`: true means it moves itself in this tick. Order: form up, team, past you, round again; now and then split (each for itself) or cross (from two sides).
+- The knocks: `jolt` in `tools/hydra/install.py`, six clips (bash, bump, nip; left, right) laid over the gallop by a second controller, property `qol:jolt`. Legs never stop. Never seen in the game.
+- Anger: bash, shove 0.25 · hard 0.5 · head on 1 · bite 1. `QUARREL` 8, `ENOUGH` 10 (was 7, and bumps counted nothing). The bite into the other's back with the teeth there: from 5 on.
+- In made-up fights: 14 knocks a minute each, 4.8 blows a minute on a player who runs in a ring (was 2.6), the phase as long as before.
+- `rig.py`, then `install.py` give the same files again, but `install.py` also rewrites the egg and the names by an older hand: `git checkout` of `entities/hydra.json`, `hydra_egg.entity.json` and `en_US.lang` afterwards.
+
+## Odds now, good player alone, best netherite (24 fights): Humbaba 9, hydra 19, Nyarlathotep 7. T59.5 makes them alike.
+
 ## Steps
 
 - [x] T59.0 his answers
 - [x] T59.1 Humbaba 3 and 4, the dark effect: 2.105.0, `gloom_test.mjs`
-- [ ] T59.2 the twins
+- [x] T59.2 the twins: 2.106.0, `hydra_test.mjs`
 - [ ] T59.3 hydra 1 to 4
 - [ ] T59.4 Nyarlathotep
 - [ ] T59.5 all three to the same odds, solo and in groups

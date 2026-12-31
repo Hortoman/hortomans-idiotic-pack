@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.105.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.106.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -660,6 +660,8 @@ The boss of the cenote, one for each cave. A pale, blind thing, made and not bor
 - **Phase 2, the mouth opens four ways (340), and 3, two heads (420):** stun the heads and it goes down. Then you have 16 seconds to climb it and tear out the stakes, on the neck first, later on the ribs. In 3 a head left alone wakes again.
 - **Phase 4, laid open (420):** the chest bites too. The last stakes sit at the hips.
 - **The twins:** it tears in two, and nothing you do hurts them. Stand so that a bite meant for you lands on the other half; enough of that and they turn on each other, and what is left runs into red goop.
+  - **Two excited horses before one carriage** (2.106.0, untested): they fall in side by side, gallop at you together, bash their heads and snap at each other without slowing down, bite one after the other at the same spot, run on past you, turn and come again. Now and then they come from two sides at once and run into each other.
+  - **Every knock counts:** a quarter for a bash or a shove, a half for a hard one, one for a head-on crash, one for a bite into the other. At 8 they stop and really fight; at 10 it is the end. The bar in the chat shows it. About a minute in made-up fights.
 
 | What it does | Phases | Reach in blocks | Damage, before armour |
 |---|---|---|---|

@@ -71,7 +71,7 @@ export const SETS = {
 const K = bossKit({
   family: FAMILY, bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, gone: GONE, moves: MOVES, temper: TEMPER, harm: 2.3, heft: 0.4, learn: true, combo: { window: 54, step: 0.2, cap: 1.7 }, sets: SETS, heals: true, earn: { ticks: 38, near: 3, every: 130, soft: 1.45, brace: 0.6 }, counter: 1.35, crowd: 0.8, beasts: 2.15, reach: HOME_R, fury: 0.35, rage: 0.4, tread: 3.4, lift: 0.55, floor: 0.36, own: true, lap: 4.2, hind: 9.5, gap: 17, hand: 4.5, meets: (f) => f.ph === "3" && f.pool?.R <= 0 ? "headL" : "headR", feet: { 1: [14, 15, 16], 2: [14, 15, 16], 3: [14, 15, 16], 4: [14, 15, 16], R: [14, 16], L: [14, 16] },
   on: {
-    event, during, hurt, tick, stage, woken: (f) => wake(f),
+    event, during, hurt, tick, stage, own: team, woken: (f) => wake(f),
     ended: (f, p, m) => { if (f.held) K.freeHeld(f); return false; }, lost: (f) => { if (f.foes) { f.alone = 0; return; } const h = home(f); if (h) h.won = true; gone(f); }, bit: (f, p) => { const l = p.location; dust(f, "qol:gore", { x: l.x, y: l.y + 1.2, z: l.z }); sound(f, "mob.ravager.bite", l, 0.8); },
     step: (f, q) => { sound(f, "mob.ravager.step", q, 0.5, 1.8); dust(f, "qol:dust_ring", q); shake(f, q, 0.05, 0.12, 12); }, slam: (f, q, r) => { sound(f, "mace.heavy_smash_ground", q, 0.7, 3); shake(f, q, 0.35, 0.35, 30); ring(f, q, r * 0.6); },
     tired: (f) => all(f, "§7§oIt has to breathe."), rage: (f) => all(f, "§4§o" + RAGE[f.ph]), broken: (f, part, q) => { gore(f, q ?? f.loc, 8); sound(f, "mob.zombie.woodbreak", f.loc, 0.5, 4); }, shot: (f, e) => { const l = e.location ?? f.loc, q = [l.x, l.y, l.z], M = K.pose(f); if (!M) return; let best; for (const [a, b, r, part] of FLESH) { if (GONE[f.ph]?.has(part)) continue; const n = nearest(q, q, M[a], M[b]).d - r; if (!best || n < best[0]) best = [n, part]; } if (best && best[0] < 1.2) hurt(f, best[1], l, true, 5, e.source); },
@@ -202,30 +202,81 @@ function part(f) {
 
 // ---- the twins. They bite at you; what they meet instead is each other
 function temperOfTwins(f) {
-  const o = f.twin, b = f.both; if (!o || !b || !alive(o.e)) return; if (f.ph === "R") { if ((b.age = (b.age ?? 0) + 1) % (f.foes ? 220 : 560) === 0) grudge(f, 1, "§7§oThey are getting tired of missing you."); if (b.anger >= ENOUGH && !b.end) return ends(f, o); }
+  const o = f.twin, b = f.both; if (!o || !b || !alive(o.e)) return; if (f.ph === "R") { if ((b.age = (b.age ?? 0) + 1) % (f.foes ? 220 : 560) === 0) grudge(f, 1, "§7§oThey are getting tired of missing you."); if (b.anger >= ENOUGH && !b.end) return ends(f, o); plan(f, o, b); }
   if (f.shove) { f.shove.x *= 0.74; f.shove.z *= 0.74; if (Math.hypot(f.shove.x, f.shove.z) < 0.015) f.shove = undefined; } if (f.ph === "R") jostle(f, o, b);
   const t = f.t, act = f.act, live = act === "snatch" && t >= 7 && t <= 15 || act === "whip" && t >= 12 && t <= 19 || act === "pounce" && t >= 14 && t <= 23; if (!live || f.met === f.said || ["stumble", "chomp", "snagged", "swallow"].includes(o.act) || o.stage !== "fight" || f.held || f.clock < (b.calm ?? 0)) return;
-  const A = K.pose(f), B = K.pose(o); if (!A || !B) return; for (const [i, j, r] of [[6, 7, 1.0], [6, 8, 0.9]]) for (const [k, l, q] of [[1, 0, 1.6], [0, 2, 1.5], [4, 5, 0.9], [5, 6, 0.9], [6, 7, 0.9]]) if (nearest(A[i], A[j], B[k], B[l]).d < r + q) { f.met = f.said; b.calm = f.clock + (k < 2 ? 64 : 24); gore(f, xyz(B[k]), 14); NOISE.snap(f, () => xyz(A[7])); if (k < 2 || k === 0) mesh(f, o); else stun(o, "stumble"); f.landed = true; return grudge(f, 1, BITTEN[Math.min(BITTEN.length - 1, b.anger)]); }
+  const A = K.pose(f), B = K.pose(o); if (!A || !B) return; for (const [i, j, r] of [[6, 7, 1.0], [6, 8, 0.9]]) for (const [k, l, q] of [[1, 0, 1.6], [0, 2, 1.5], [4, 5, 0.9], [5, 6, 0.9], [6, 7, 0.9]]) if (nearest(A[i], A[j], B[k], B[l]).d < r + q) { f.met = f.said; b.calm = f.clock + (k < 2 ? 64 : 24); gore(f, xyz(B[k]), 14); NOISE.snap(f, () => xyz(A[7])); if (b.anger < 5) { jolt(o, "nip", f); o.shove = { x: (o.loc.x - f.loc.x) * 0.03, z: (o.loc.z - f.loc.z) * 0.03 }; } else if (k < 2) mesh(f, o); else stun(o, "stumble"); f.landed = true; return grudge(f, 1, BITTEN[Math.min(BITTEN.length - 1, Math.floor(b.anger))]); }
 }
 const TRUNK = [[1, 0, 1.15], [0, 2, 1.05], [1, 4, 0.8], [4, 5, 0.55]], TIED = new Set(["snagged", "chomp"]), DEAF = new Set(["snagged", "chomp", "swallow", "mince", "stumble", "slam_r", "slam_l", "butt"]);
-/** Two heavy things in one place. They push each other out of it, always; and who runs into the other is thrown and answers with its teeth: skull on skull, shoulder on flank, or, when they only stand too close, a quarrel. */
+/** TWO EXCITED HORSES before one carriage (his order, 2026-12-31): they bash heads and snap at each other and still run the same way. JOLT is laid over the gallop (tools/hydra/install.py: jolt), so a knock never stops the legs. Only when they have had enough of each other, QUARREL, do they stand and fight, and soon after that comes the end */
+const JOLT = ["bash_r", "bash_l", "bump_r", "bump_l", "nip_r", "nip_l"], QUARREL = 8;
+const right = (f, o) => (((facing(f, o.loc) - f.yaw + 540) % 360) + 360) % 360 - 180 > 0;
+function jolt(f, kind, o = f.twin) { f.jolts = (f.jolts ?? 0) + 1; set(f.e, "qol:jolt", 1 + 2 * JOLT.indexOf(`${kind}_${right(f, o) ? "r" : "l"}`) + f.jolts % 2); }
+const free = (g) => !g.held && !DEAF.has(g.act);
+/** Two heavy things in one place. They push each other out of it, always, and it shows on their necks. */
 function jostle(f, o, b) {
   if (f.stage !== "fight" || o.stage !== "fight" || TIED.has(f.act) || TIED.has(o.act)) return; if (D2(f.loc, o.loc) > 15) return; const A = K.pose(f), B = K.pose(o); if (!A || !B) return; let best;
   for (const [i, j, r] of TRUNK) for (const [k, l, q] of TRUNK) { const n = nearest(A[i], A[j], B[k], B[l]), g = n.d - r - q; if (g < 0 && (!best || g < best.g)) best = { g, a: [0, 1, 2].map((v) => A[i][v] + (A[j][v] - A[i][v]) * n.s), c: [0, 1, 2].map((v) => B[k][v] + (B[l][v] - B[k][v]) * n.t) }; }
   if (!best) return; let x = best.a[0] - best.c[0], z = best.a[2] - best.c[2], d = Math.hypot(x, z); if (d < 0.25) { x = f.loc.x - o.loc.x; z = f.loc.z - o.loc.z; d = Math.hypot(x, z); if (d < 0.1) { x = 1; z = 0; d = 1; } } x /= d; z /= d;          // from the other to this one
   const go = (g) => g.before ? [g.loc.x - g.before.x, g.loc.z - g.before.z] : [0, 0], u = go(f), v = go(o), fast = -((u[0] - v[0]) * x + (u[1] - v[1]) * z), k = Math.min(0.36, 0.05 - best.g * 0.45), push = (g, s, m) => { g.shove = { x: (g.shove?.x ?? 0) * 0.4 + x * s * m, z: (g.shove?.z ?? 0) * 0.4 + z * s * m }; }; push(f, 1, k); push(o, -1, k);
-  if (f.clock < (b.bump ?? 0)) return; const hard = fast > 0.16, free = (g) => !g.held && !DEAF.has(g.act); if (!free(f) && !free(o)) return; b.bump = f.clock + (hard ? 95 : 130); b.calm = Math.max(b.calm ?? 0, f.clock + 34);
-  const side = (g, s) => (((Math.atan2(s * x, -s * z) * 180 / Math.PI - g.yaw + 540) % 360) + 360) % 360 - 180, sf = side(f, 1), so = side(o, -1), front = Math.abs(sf) < 62 && Math.abs(so) < 62, at_ = { x: (best.a[0] + best.c[0]) / 2, y: (best.a[1] + best.c[1]) / 2, z: (best.a[2] + best.c[2]) / 2 };
-  for (const [g, a, s] of [[f, sf, 1], [o, so, -1]]) { if (!free(g)) continue; stun(g, hard && front ? "butt" : (hard ? "slam" : "bicker") + (a > 0 ? "_r" : "_l")); if (hard) push(g, s, Math.min(0.62, 0.28 + fast * 0.55)); }
+  if (f.clock < (b.bump ?? 0)) return; const hard = fast > 0.16, side = (g, s) => (((Math.atan2(s * x, -s * z) * 180 / Math.PI - g.yaw + 540) % 360) + 360) % 360 - 180, sf = side(f, 1), so = side(o, -1), front = Math.abs(sf) < 62 && Math.abs(so) < 62, at_ = { x: (best.a[0] + best.c[0]) / 2, y: (best.a[1] + best.c[1]) / 2, z: (best.a[2] + best.c[2]) / 2 };
+  if (b.anger >= QUARREL) {                                                        // now they mean it
+    if (!free(f) && !free(o)) return; b.bump = f.clock + (hard ? 95 : 130); b.calm = Math.max(b.calm ?? 0, f.clock + 34);
+    for (const [g, a, s] of [[f, sf, 1], [o, so, -1]]) { if (!free(g)) continue; stun(g, hard && front ? "butt" : (hard ? "slam" : "bicker") + (a > 0 ? "_r" : "_l")); if (hard) push(g, s, Math.min(0.62, 0.28 + fast * 0.55)); }
+  } else {
+    b.bump = f.clock + (hard ? 40 : 28); const first = Math.random() < 0.5, kind = hard ? "bump" : "nip"; jolt(f, hard || first ? kind : "bump", o); jolt(o, hard || !first ? kind : "bump", f);
+    if (hard) { push(f, 1, Math.min(0.4, 0.2 + fast * 0.4)); push(o, -1, Math.min(0.4, 0.2 + fast * 0.4)); if (front) for (const g of [f, o]) if (free(g)) stun(g, "stumble"); } else NOISE.snap(f, () => at_);
+    grudge(f, hard ? front ? 1 : 0.5 : 0.25, front && hard ? "§fThey ran into each other." : "§7They get in each other's way.");
+  }
   if (hard) { sound(f, "mace.heavy_smash_ground", at_, 1.1, 2.4); sound(f, "land.bone_block", at_, 0.4, 3); sound(f, "mob.ravager.step", at_, 0.5, 3); shake(f, at_, 0.3, 0.3, 30); gore(f, at_, 6); ring(f, f.loc, 2); }
+}
+// ---- how they hunt: side by side, past you, apart, and at you from two sides. It would work if they were not so stupid
+const GALLOP = BODIES.R.acts.run.pace / 20, inside = (f, q) => { const x = q.x - f.base.x, z = q.z - f.base.z, d = Math.hypot(x, z), r = HOME_R - 3; let o = d > r ? { x: f.base.x + x / d * r, z: f.base.z + z / d * r } : { x: q.x, z: q.z }; if (f.box) o.z = f.base.z + Math.max(-f.box.z, Math.min(f.box.z, o.z - f.base.z)); return o; };
+function gallop(f, to, k = 1, most = 6.5) {
+  const w = ((facing(f, { ...to, y: f.loc.y }) - f.yaw + 540) % 360 + 360) % 360 - 180; f.yaw += Math.max(-most, Math.min(most, w)); if (f.act !== "run") K.setAct(f, "run"); f.rate = k; const r = f.yaw * Math.PI / 180, v = GALLOP * k * (Math.abs(w) > 70 ? 0.6 : 1); K.drive(f, -Math.sin(r) * v, Math.cos(r) * v); return Math.abs(w);
+}
+/** once a tick, by the right half, for both */
+function plan(f, o, b) {
+  const c = f.clock, r = b.run ??= { how: "split", until: c + 30 }, p = f.quarry ?? o.quarry; if (!p || b.anger >= QUARREL && r.how !== "split") { b.run = { how: "split", until: c + 100 }; return; }
+  const l = p.location, df = D2(l, f.loc), d_o = D2(l, o.loc), both = f.mode === "think" && o.mode === "think";
+  if (c > (b.bash ?? 0) && f.act === "run" && o.act === "run" && f.mode === "think" && o.mode === "think" && D2(f.loc, o.loc) < 7 && Math.abs(((f.yaw - o.yaw + 540) % 360 + 360) % 360 - 180) < 45) {                    // heads together, and on they run
+    b.bash = c + 18 + Math.random() * 22; if (Math.random() < 0.3) { const [a, z] = Math.random() < 0.5 ? [f, o] : [o, f]; jolt(a, "nip"); later(f, 3, () => jolt(z, "bump")); later(f, 6, () => NOISE.snap(a, () => J(a, 7))); } else { jolt(f, "bash"); jolt(o, "bash"); }
+    later(f, 5, () => { if (!alive(f.e) || !alive(o.e)) return; const h = J(f, 7), q = J(o, 7), m = { x: (h.x + q.x) / 2, y: (h.y + q.y) / 2, z: (h.z + q.z) / 2 }; sound(f, "land.bone_block", m, 0.5, 3); sound(f, "mob.hoglin.angry", m, 0.7, 2); gore(f, m, 3); const s = right(f, o) ? 1 : -1; f.yaw -= 5 * s; o.yaw += 5 * s; }); grudge(f, 0.25, "§7They bash their heads together and run on.");
+  }
+  if (r.how === "split") { if (c > r.until && b.anger < QUARREL) b.run = Math.random() < 0.45 ? { how: "cross", from: c, until: c + 170 } : { how: "form", from: c, until: c + 110 }; return; }
+  if (r.how === "form") { if (!r.at) { const mx = (f.loc.x + o.loc.x) / 2 - l.x, mz = (f.loc.z + o.loc.z) / 2 - l.z, a0 = Math.atan2(mz, mx); let best; for (let i = 0; i < 12; i++) { const a = a0 + i * 0.5236, q = inside(f, { x: l.x + Math.cos(a) * 19, z: l.z + Math.sin(a) * 19 }), room = D2(q, l) - (i < 7 ? i : 12 - i) * 0.9; if (!best || room > best.room) best = { ...q, room }; } r.at = best; } if (both && (D2(f.loc, r.at) < 5.5 && D2(o.loc, r.at) < 5.5 || c - r.from > 80)) b.run = { how: "team", from: c, until: c + 170 }; else if (c > r.until) b.run = { how: "split", until: c + 30 }; return; }
+  if (r.how === "past") { if (c > r.until || f.done && o.done) { b.run = Math.random() < 0.6 ? { how: "form", from: c, until: c + 110 } : { how: "split", until: c + 16 + Math.random() * 40 }; f.done = o.done = false; } return; }
+  if (c > r.until) { b.run = { how: "split", until: c + 60 }; return; } if (!both) return;
+  const heading = (g) => { const y = g.yaw * Math.PI / 180; return { x: -Math.sin(y), z: Math.cos(y) }; }, away = (first, second, late) => { b.run = { how: "past", until: c + 130 }; f.done = o.done = false; f.on_ = o.on_ = heading(df < d_o ? f : o); const near = (g, d) => { if (g.stage !== "fight" || g.mode !== "think" || b.end) return; const q = D2(l0(), g.loc), can = ["snatch", "whip", "pounce"].filter((n) => q > MOVES.R[n].at[0] - 0.5 && q < MOVES.R[n].at[1] + 0.5); if (can.length) { g.target = p.id; K.begin(g, can.includes(d) ? d : can[0]); } }, l0 = () => p.location; near(first, second); later(f, late, () => near(first === f ? o : f, second === "pounce" ? "pounce" : Math.random() < 0.35 ? "whip" : "snatch")); };
+  if (r.how === "team") {
+    if (Math.min(df, d_o) < 10.5 && Math.min(f.off ?? 99, o.off ?? 99) < 32) return away(df < d_o ? f : o, "snatch", 3 + Math.floor(Math.random() * 7));          // one after the other, and both at the same place: yours, or by now each other's
+    return;
+  }
+  if (r.how === "cross" && r.go === undefined) { if (f.there && o.there || c - r.from > 70) r.go = c; return; }
+  if (r.how === "cross" && Math.min(df, d_o) < 15 && Math.max(df, d_o) < 21) { f.there = o.there = false; away(df < d_o ? f : o, "pounce", Math.floor(Math.random() * 6)); }
+}
+/** between two bites: where this half runs. true: it is on its way and does not think */
+function team(f, p) {
+  const o = f.twin, b = f.both, r = b?.run; if (!r || !o || b.end || r.how === "split" || f.tired || !alive(o.e)) return false; const l = p.location, d = D2(l, f.loc); f.runs = true;
+  if (r.how === "past") {                                                          // on past you, both the same way, until there is room to turn round
+    if (f.done) return false; f.gone_ = (f.gone_ ?? 0) + 1; const s = right(f, o) ? -1 : 1, h = f.on_ ?? { x: 0, z: 1 }, to = { x: f.loc.x + h.x * 8 - h.z * s * (D2(f.loc, o.loc) < 5 ? 1.2 : -1), z: f.loc.z + h.z * 8 + h.x * s * (D2(f.loc, o.loc) < 5 ? 1.2 : -1) }, q = inside(f, to); if (f.gone_ > 26 || D2(q, to) > 5) { f.done = true; f.gone_ = 0; return false; } gallop(f, q); return true;
+  }
+  if (r.how === "form") { if (!r.at) return false; const s = right(f, o) ? -1 : 1, x = r.at.x - l.x, z = r.at.z - l.z, n = Math.hypot(x, z) || 1; if (D2(f.loc, r.at) < 4) { const w = gallop(f, l, 0.5, 9); return w >= 0; } gallop(f, inside(f, { x: r.at.x - z / n * s * -1.9, z: r.at.z + x / n * s * -1.9 }), 1.15, 8); return true; }          // they turn round and fall in beside each other
+  if (r.how === "team") {
+    const mx = (f.loc.x + o.loc.x) / 2, mz = (f.loc.z + o.loc.z) / 2, n = Math.hypot(l.x - mx, l.z - mz) || 1, hx = (l.x - mx) / n, hz = (l.z - mz) / n, mine = (f.loc.x - mx) * -hz + (f.loc.z - mz) * hx, s = mine >= 0 ? 1 : -1, ahead = (f.loc.x - o.loc.x) * hx + (f.loc.z - o.loc.z) * hz, gap = D2(f.loc, o.loc);
+    const far = Math.min(n, 9), to = { x: mx + hx * far - hz * s * 1.75, z: mz + hz * far + hx * s * 1.75 }; f.off = gallop(f, inside(f, to), ahead > 1.2 ? 0.8 : ahead < -1.2 ? 1.2 : 1); if (gap > 13) f.off = 90; return true;
+  }
+  const x = f.loc.x - o.loc.x, z = f.loc.z - o.loc.z, n = Math.hypot(x, z) || 1;   // cross: one to each side of you, then both at you
+  if (r.go === undefined) { const to = inside(f, { x: l.x + x / n * 15, z: l.z + z / n * 15 }); if (D2(to, f.loc) < 3.5) f.there = true; if (f.there) { const w = ((facing(f, l) - f.yaw + 540) % 360 + 360) % 360 - 180; f.yaw += Math.max(-9, Math.min(9, w)); if (f.act !== "idle") K.setAct(f, "idle"); K.drive(f, 0, 0); return true; } gallop(f, to, 1.1, 8); return true; }
+  gallop(f, l, 1.15, 5); return d > 6;
 }
 /** It bit into the back of the other one, and that back has teeth too: the head goes into the grinder, and both know it. He is moved the last bit so that his head hangs in the hole. */
 function mesh(f, o) {
   stun(o, "chomp"); stun(f, "snagged"); const h = J(o, 20), a = Math.atan2(h.x - f.loc.x, h.z - f.loc.z), to = { x: h.x - Math.sin(a) * 7.3, y: f.loc.y, z: h.z - Math.cos(a) * 7.3 }, yaw = -a * 180 / Math.PI;
   for (let i = 1; i <= 5; i++) later(f, i, () => { if (f.act !== "snagged" || !alive(f.e)) return; f.yaw += (((yaw - f.yaw + 540) % 360) - 180) / (6 - i); const l = f.e.location, k = 1 / (6 - i); try { f.e.teleport({ x: l.x + (to.x - l.x) * k, y: l.y, z: l.z + (to.z - l.z) * k }, { rotation: { x: 0, y: f.yaw } }); } catch {} });
 }
-export const ENOUGH = 7; const BITTEN = ["§fIt bit the other one.", "§fAgain. §7The other half has noticed.", "§fThey snap at each other now.", "§cThey hardly look at you.", "§4§oOnce more."];
-function grudge(f, n, text) { f.both.anger += n; all(f, `${text} §8[${"§4|".repeat(Math.min(ENOUGH, f.both.anger))}§8${"|".repeat(Math.max(0, ENOUGH - f.both.anger))}]`); }
+export const ENOUGH = 10; const BITTEN = ["§fIt bit the other one.", "§fAgain. §7The other half has noticed.", "§fThey snap at each other now.", "§cThey hardly look at you.", "§4§oOnce more."];
+function grudge(f, n, text) { const was = Math.floor(f.both.anger); f.both.anger += n; if (Math.floor(f.both.anger) === was) return; all(f, `${text} §8[${"§4|".repeat(Math.min(ENOUGH, Math.floor(f.both.anger)))}§8${"|".repeat(Math.max(0, ENOUGH - Math.floor(f.both.anger)))}]`); }
 /** The last picture has four beginnings: past each other, head on, and one hunting the other, either way. The one that needs the least running from how they stand now is taken, and they run into it along a curve, never sideways. slots: where each half stands in the drawing and how it is turned */
 function meeting(f, o, only) {
   let best; const turn = (a, b) => Math.abs(((b - a) % 360 + 540) % 360 - 180), P = { [f.ph]: f, [o.ph]: o }, S = BODIES[5].slots;

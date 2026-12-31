@@ -9,7 +9,7 @@
 //              hands: he aims until the end of the clip (something is thrown), round: { turn, room } for blows to his back, go/for: he is slid away, then: { p, move } what follows }
 //              STRINGS: to: the stance a blow ends in, from: the stance it begins in (then it is never chosen from standing). link: goes on, ender: finishes, stop: lets go. At every joint he asks again how far you are }
 //   temper   body -> { think: [a, b], ring, pace, turn, breath, rest: [a, b], on, lead, stand, mix: { p, light } }
-//   on       cue(f, move, name), event(f, what, power), during(f, p, move), ended(f, p, move) -> true if handled, change(f), lost(f), hurt(f, part, at), broken(f, part, at), swing(f, strike, at, first), step(f, at, joint), tired(f), favour(f, move, its row, what he sees, player) -> factor on its weight, 0 never, rage(f), slam(f, at, r), bit(f, p), stage(f, a) -> true if the tick is done
+//   on       own(f, p) -> true: it moves itself in this tick (between two moves), cue(f, move, name), event(f, what, power), during(f, p, move), ended(f, p, move) -> true if handled, change(f), lost(f), hurt(f, part, at), broken(f, part, at), swing(f, strike, at, first), step(f, at, joint), tired(f), favour(f, move, its row, what he sees, player) -> factor on its weight, 0 never, rage(f), slam(f, at, r), bit(f, p), stage(f, a) -> true if the tick is done
 // temper also: prowl: how often he circles with the "run" gait, strings: [[how many blows before the end, share], ...], heft: blocks a tick he can gain or lose in a tick (weight), run: pace of the clip "run", for when you are far
 // also: feet: body -> joints that make steps; fury: how much less he thinks when nearly spent; rage: the share of health at which he roars once
 // S.late: { lock, turn, step, stretch }: he decides late. He turns with you until `lock` ticks before the blow, goes on turning at `turn` of his speed while it falls, and shifts by at most `step` blocks a tick so that it falls where you are (needs acts.reach, from the exporter)
@@ -574,7 +574,8 @@ export function bossKit(S) {
     study(f, p); on.tick?.(f, p); steps(f); flying(f); if (f.owed) follow(f);
     if (f.mode === "glide" && p) glide(f, p); else if (f.mode === "act") {          // at 1.5 times the drawn speed every other tick counts double
       f.sub = (f.sub ?? 0) + (f.tempo ?? 1); let n = Math.floor(f.sub + 1e-6); f.sub -= n; f.sum = { x: 0, z: 0 }; const was = f.act; while (n-- > 0) { f.more_ = n > 0; playMove(f, p); if (f.mode !== "act" || f.act !== was || f.t === 0) { if (f.more_ && f.mode === "act") drive(f, f.sum.x, f.sum.z); f.more_ = false; break; } } f.more_ = false;
-    } else if (p) { think(f, p); if (f.mode === "think") f.t += f.act === "idle" ? 1 : f.rate ?? 1; } else { drive(f, 0, 0); if (f.act !== "idle") setAct(f, "idle"); f.t++; }
+    } else if (p && on.own?.(f, p)) f.t += f.act === "idle" ? 1 : f.rate ?? 1;          // it goes somewhere for a reason of its own (the twins side by side): nothing else is thought of meanwhile
+    else if (p) { think(f, p); if (f.mode === "think") f.t += f.act === "idle" ? 1 : f.rate ?? 1; } else { drive(f, 0, 0); if (f.act !== "idle") setAct(f, "idle"); f.t++; }
     if (f.act === "stagger" && f.mode === "act" && f.t >= act(f).n) rest(f, 26);
   }
   function listen() {
