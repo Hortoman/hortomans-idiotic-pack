@@ -65,7 +65,9 @@ export function nestPath(sp) { const out = []; for (let k = 0; k <= sp.cells; k+
 // groundAt(x, z): first free height over the ground there (for the extra mouths); without it the land is taken as flat.
 const ROOMS = { larva: [7, 5.5, 4], garden: [8, 7, 7], store: [5.5, 5, 4], rubbish: [7, 6, 6] };
 const ORDER = ["garden", "larva", "store", "garden", "larva", "larva", "rubbish", "garden", "larva"];
-export function planNest(ex, y0, ez, minY, seed, groundAt = () => y0) {
+export function planNest(...where) { const work = nestSteps(...where); for (;;) { const step = work.next(); if (step.done) return step.value; } }
+// The same in small pieces (it takes tens of milliseconds, far more on a phone): a job may stop at every yield.
+export function* nestSteps(ex, y0, ez, minY, seed, groundAt = () => y0) {
   const rnd = mulberry32(seed);
   const dir = rnd() < 0.5 ? 1 : -1;
   const R = RING, ring = ringCells(R, dir), P = ring.length;
@@ -75,13 +77,14 @@ export function planNest(ex, y0, ez, minY, seed, groundAt = () => y0) {
   if (N < MIN_DEPTH) return null;
   const cx = ex - ring[0][0], cz = ez - ring[0][1];
   const sp = { ex, ez, cx, cz, dir, R, f0, steps: N, cells: SHAFT + (N - SHAFT + 1) * PER };
-  const air = new Set(), floor = new Set(), rooms = [], decor = new Map(), mouths = [];
+  const air = new Set(), floor = new Set(), rooms = [], decor = new Map(), mouths = [], roads = [];   // roads: the middle line of every side tunnel, for the map (nest_plan.js)
   const addAir = (x, y, z) => { if (y >= minY + 5) air.add(k3(x, y, z)); };
 
   // 1) the way down: a 1-wide shaft, then the 3 x 4 corridor (never above the first shaft cells: the ground stays shut over it)
   for (let k = 0; k <= sp.cells; k++) {
     const [x, y, z] = nestCell(sp, k), w = k < SHAFT ? 0 : WIDE, top = Math.min(y + (k < SHAFT ? 3 : TALL) - 1, y0 - 1);
     for (let ox = -w; ox <= w; ox++) for (let oz = -w; oz <= w; oz++) for (let yy = y; yy <= top; yy++) addAir(x + ox, yy, z + oz);
+    if (k % 24 === 23) yield;
   }
 
   // 1b) the way in: a 3-wide stair from the foot of the shaft up to the surface, one block up per block toward -z (its mouth is in the mound)
@@ -118,22 +121,23 @@ export function planNest(ex, y0, ez, minY, seed, groundAt = () => y0) {
   const tube = (cells, px, F, pz, tall = TALL) => { for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (Math.hypot(a + Math.round(px) - px, b + Math.round(pz) - pz) <= 1.55) for (let y = F; y < F + tall; y++) cells.push(k3(Math.round(px) + a, y, Math.round(pz) + b)); };
   // two more mouths: a stair straight out and up from the first turns of the spiral
   for (const d of [9, 15]) for (let t = 0; t < 8; t++) {
+    yield;
     const k = SHAFT - 1 + (d + t) * PER, [x, F, z, ri] = nestCell(sp, k), [rx, rz] = ring[ri], [dx, dz] = outward(rx, rz, R, rnd); if (dz < 0) continue;      // north is the main mouth's
-    const cells = [], steps = []; let out = null;
-    for (let j = 2; j < 34 && !out; j++) { const bx = x + dx * j, bz = z + dz * j, feet = F + Math.max(0, j - 4); for (let w = -1; w <= 1; w++) { const cx = bx + (dx ? 0 : w), cz2 = bz + (dz ? 0 : w); for (let y = feet; y < feet + 3; y++) cells.push(k3(cx, y, cz2)); steps.push(k3(cx, feet - 1, cz2)); } if (feet >= groundAt(bx, bz)) out = { x: bx, y: feet, z: bz, dx, dz }; }
+    const cells = [], steps = [], way = []; let out = null;
+    for (let j = 2; j < 34 && !out; j++) { const bx = x + dx * j, bz = z + dz * j, feet = F + Math.max(0, j - 4); way.push([bx, feet, bz]); for (let w = -1; w <= 1; w++) { const cx = bx + (dx ? 0 : w), cz2 = bz + (dz ? 0 : w); for (let y = feet; y < feet + 3; y++) cells.push(k3(cx, y, cz2)); steps.push(k3(cx, feet - 1, cz2)); } if (feet >= groundAt(bx, bz)) out = { x: bx, y: feet, z: bz, dx, dz }; }
     if (!out || !clear(cells, 9)) continue;
-    keep(cells); steps.forEach((q) => floor.add(q)); mouths.push(out); break;
+    keep(cells); steps.forEach((q) => floor.add(q)); mouths.push(out); roads.push({ kind: "mouth", k, line: way }); break;
   }
   const chamber = (k, type) => {
-    const [x, F, z, ri] = nestCell(sp, k), [rx, rz] = ring[ri], [dx, dz] = outward(rx, rz, R, rnd), [a, b, hMax] = ROOMS[type], cells = [], to = Math.atan2(dz, dx); let px = x, pz = z, f = F, turn = to; const L = 8 + Math.floor(rnd() * 6);
-    for (let j = 1; j <= L; j++) { turn = Math.max(to - 0.7, Math.min(to + 0.7, turn + (rnd() - 0.5) * 0.5)); px += Math.cos(turn); pz += Math.sin(turn); if (j > 3 && j % 3 === 0) f--; tube(cells, px, f, pz); }
+    const [x, F, z, ri] = nestCell(sp, k), [rx, rz] = ring[ri], [dx, dz] = outward(rx, rz, R, rnd), [a, b, hMax] = ROOMS[type], cells = [], way = [], to = Math.atan2(dz, dx); let px = x, pz = z, f = F, turn = to; const L = 8 + Math.floor(rnd() * 6);
+    for (let j = 1; j <= L; j++) { turn = Math.max(to - 0.7, Math.min(to + 0.7, turn + (rnd() - 0.5) * 0.5)); px += Math.cos(turn); pz += Math.sin(turn); if (j > 3 && j % 3 === 0) f--; way.push([Math.round(px), f, Math.round(pz)]); tube(cells, px, f, pz); }
     const first = 36, mx = Math.round(px + Math.cos(turn) * a), mz = Math.round(pz + Math.sin(turn) * a), c = Math.cos(turn), s2 = Math.sin(turn), base = []; if (f < Fq + 4) return false;
     for (let ox = -9; ox <= 9; ox++) for (let oz = -9; oz <= 9; oz++) {
       const u = (ox * c + oz * s2) / a, v = (-ox * s2 + oz * c) / b, r2 = u * u + v * v; if (r2 > 1) continue;
       const h = Math.max(3, Math.round(hMax * Math.sqrt(1 - r2 * 0.85))); for (let dy = 0; dy < h; dy++) cells.push(k3(mx + ox, f + dy, mz + oz)); base.push([mx + ox, mz + oz, r2, h]);
     }
     if (!clear([...new Set(cells)], first)) return false;
-    keep(cells); base.forEach(([bx, bz]) => floor.add(k3(bx, f - 1, bz))); const r = { type, k, x: mx, y: f, z: mz, a, b, h: hMax, dx, dz }; rooms.push(r); furnish(r, base); return true;
+    keep(cells); base.forEach(([bx, bz]) => floor.add(k3(bx, f - 1, bz))); const r = { type, k, x: mx, y: f, z: mz, a, b, h: hMax, dx, dz }; rooms.push(r); roads.push({ kind: type, k, line: way }); furnish(r, base); return true;
   };
   const furnish = (r, base) => {
     const put = (x, y, z, t) => decor.set(k3(x, y, z), "minecraft:" + t), some = (p) => base.filter((q) => q[2] < p), one = (l) => l[Math.floor(rnd() * l.length)];
@@ -148,27 +152,39 @@ export function planNest(ex, y0, ez, minY, seed, groundAt = () => y0) {
     }
   };
   const count = Math.max(6, Math.min(9, Math.floor((N - 20) / 5.5))), step = (N - 24) / (count - 1);
-  ORDER.slice(0, count).forEach((type, i) => { for (let t = 0; t < 14; t++) if (chamber(kAt(Math.round(9 + step * i + (t >> 1) * (t & 1 ? 1 : -1) * 0.8)), type)) break; });
+  for (const [i, type] of ORDER.slice(0, count).entries()) for (let t = 0; t < 14; t++) { yield; if (chamber(kAt(Math.round(9 + step * i + (t >> 1) * (t & 1 ? 1 : -1) * 0.8)), type)) break; }
   // 4) from one room to the next round the outside of the spiral, where nothing is in the way
   let links = 0;
   for (let i = 0; i < rooms.length && links < 2; i++) for (let j = i + 1; j < rooms.length && links < 2; j++) {
+    yield;
     const A = rooms[i], B = rooms[j], pol = (r) => [Math.hypot(r.x - cx, r.z - cz), Math.atan2(r.z - cz, r.x - cx)], [ra, ta] = pol(A), [rb, tb] = pol(B); let dt = tb - ta; while (dt > Math.PI) dt -= 2 * Math.PI; while (dt < -Math.PI) dt += 2 * Math.PI;
     const n = Math.ceil(Math.abs(dt) * (ra + rb) / 2), inA = (x, z) => Math.hypot(x - A.x, z - A.z) < A.b - 0.5, inB = (x, z) => Math.hypot(x - B.x, z - B.z) < B.b - 0.5, line = []; if (n < 14 || n > 60) continue;
     for (let q = 0; q <= n; q++) { const r = ra + (rb - ra) * q / n, t = ta + dt * q / n; line.push([cx + r * Math.cos(t), cz + r * Math.sin(t)]); }
     const from = line.findIndex(([x, z]) => !inA(x, z)), to = line.length - 1 - [...line].reverse().findIndex(([x, z]) => !inB(x, z)); if (from < 0 || to - from < 6 || Math.abs(A.y - B.y) > (to - from - 5) * 0.55) continue;
-    const cells = []; line.slice(from, to + 1).forEach(([x, z], q, l) => { const t = Math.max(0, Math.min(1, (q - 2) / (l.length - 5))); tube(cells, x, Math.round(A.y + (B.y - A.y) * t), z, 3); });
+    const cells = [], way = []; line.slice(from, to + 1).forEach(([x, z], q, l) => { const t = Math.max(0, Math.min(1, (q - 2) / (l.length - 5))), y = Math.round(A.y + (B.y - A.y) * t); way.push([Math.round(x), y, Math.round(z)]); tube(cells, x, y, z, 3); });
     const inside = (key) => { const [x, , z] = unk(key); return Math.hypot(x - A.x, z - A.z) < A.a + 2.5 || Math.hypot(x - B.x, z - B.z) < B.a + 2.5; }; if (!clear(cells.filter((q) => !inside(q)))) continue;
     if (cells.some((q) => { const [x, y, z] = unk(q); return floor.has(q) && inside(q) && y < Math.min(A.y, B.y) + 0 * x * z; })) continue;
-    keep(cells); links++;
+    keep(cells); roads.push({ kind: "link", k: A.k, to: B.k, line: way }); links++;
   }
   // the queen's chamber: the very bottom, big (the queen is 3.4 blocks long, eggs go on the floor around her)
   room(sp.cells, "queen", 11, 8, 8);
 
+  yield;
   for (const key of air) floor.delete(key);
   for (const [key, t] of decor) if (!air.has(key) && !floor.has(key) && t !== "minecraft:shroomlight") decor.delete(key);   // a stair hole in a floor stays open
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, ya = Infinity, yb = -Infinity;
   for (const key of air) { const [x, y, z] = unk(key); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); ya = Math.min(ya, y); yb = Math.max(yb, y); }
-  return { air, floor, rooms, decor, mouths, links, groundAt, spiral: sp, queenY: Fq, ground: y0, box: [x0, ya, z0, x1, yb, z1], seed };
+  return { air, floor, rooms, decor, mouths, roads, links, groundAt, spiral: sp, queenY: Fq, ground: y0, box: [x0, ya, z0, x1, yb, z1], seed };
+}
+
+// The plan of a nest that stands already, from its record alone: the lie of the land then is only needed where a mouth came out, and the record knows that.
+// null when it does not come out the same (dug by an older version of planNest): then nobody may trust it.
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+export function planFrom(rec) { const work = planSteps(rec); for (;;) { const step = work.next(); if (step.done) return step.value; } }
+export function* planSteps(rec) {
+  const out = new Map((rec.mouths ?? []).map((m) => [m.x + "," + m.z, m.y]));
+  const plan = yield* nestSteps(rec.x, rec.y, rec.z, rec.queenY > QUEEN_Y ? rec.queenY - 6 : -64, seedAt(rec.x, rec.z), (x, z) => out.get(x + "," + z) ?? Infinity);
+  return plan && same(plan.box, rec.box) && same(plan.rooms, rec.rooms) && same(plan.mouths, rec.mouths) ? plan : null;
 }
 
 // ---------- check the plan against the world: built blocks in the way, liquids / falling blocks to seal ----------
@@ -263,6 +279,9 @@ function saveRecord(rec) {
     world.setDynamicProperty(KEY, JSON.stringify(list));
   } catch (e) { warnOnce("anthill-save", e); }
 }
+let known = [], knownRaw;
+/** All records, for those who ask often: parsed again only when they changed. Not to be written to. */
+export function nestRecords() { let raw; try { raw = world.getDynamicProperty(KEY); } catch { return known; } if (raw !== knownRaw) { known = records(); knownRaw = raw; } return known; }
 export const recordAt = (dimId, x, y, z) => records().find((r) => r.dim === dimId && r.x === x && r.y === y && r.z === z) || null;
 
 // ---------- digging a nest ----------

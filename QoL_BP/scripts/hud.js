@@ -3,6 +3,7 @@ import { getCfg } from "./config.js";
 import { CORNERS, renderMapHud, pickView, areaTop, miniView, contextLines, arrowIndex, shapeName, otherPlayersInDim } from "./map.js";
 import { resolveSurfaceEngine } from "./map_engines.js";
 import { renderSonarHud, renderLayer } from "./sonar.js";
+import { stepDungeon, dungeonStale, renderDungeon, dungeonForget } from "./dungeon_map.js";
 import { mobsForget } from "./mobs.js";
 import { heightRange } from "./sidemap.js";
 import { renderSlice } from "./slice.js";
@@ -70,6 +71,8 @@ const menuOpen = new Set();
 const crouch = new Map();
 const pings = new Map();
 const jadeLast = new Map();
+
+const withNote = (ctx, cfg, note) => (note && cfg.mapContext !== false ? `${ctx}\n${note}` : ctx);
 
 function composeBar(ctxText, player, tick, code, szCode = "0") {
   const parts = [];
@@ -177,7 +180,7 @@ export function hudForget(id) {
   lastPos.delete(id); lastGridTick.delete(id); lastRotTick.delete(id); lastCtxBase.delete(id);
   lastTitle.delete(id); lastDiag.delete(id); lastMode.delete(id); shown.delete(id);
   menuOpen.delete(id); crouch.delete(id); pings.delete(id); jadeLast.delete(id); costs.delete(id); perfWin.delete(id);
-  mobsForget(id); buttonsForget(id); formForget(id);
+  mobsForget(id); dungeonForget(id); buttonsForget(id); formForget(id);
   diagHudForget?.(id);
 }
 
@@ -343,7 +346,12 @@ function drawTick(player, tick, roster) {
   const cfg = getCfg(player);
   const giant = !!cfg.giantMap;
   const isSlice = cfg.mapSlice !== false && player.isSneaking;
-  const mode = isSlice ? "slice" : "flat";
+  // A dungeon with a plan has its own map, as long as the player leaves the choice of the view to the pack.
+  let dun = null;
+  try { dun = stepDungeon(player, tick); } catch (e) { warnOnce("dungeon-step", e); }
+  const auto = (cfg.mapView ?? 0) === 0, planned = !!dun?.on && auto && !(giant && !isSlice && cfg.giantLayer != null);
+  const mode = planned ? (isSlice ? "dungeon-cut" : "dungeon") : isSlice ? "slice" : "flat";
+  const still = isSlice || (planned && giant);   // the player is not in the middle of the picture, or it does not turn with them
   const view = giant ? HUGE : miniView(cfg);
   const out = player.onScreenDisplay;
 
@@ -352,7 +360,7 @@ function drawTick(player, tick, roster) {
   else if (!player.isSneaking && cr.on) {
     cr.on = false;
     try {
-      if (cfg.sonarPing !== false && (cfg.minimap || giant) && !menuOpen.has(id) && tick - cr.since <= LONG_TICKS && cfg.giantLayer == null && pickView(player, cfg) === "sonar") {
+      if (!planned && cfg.sonarPing !== false && (cfg.minimap || giant) && !menuOpen.has(id) && tick - cr.since <= LONG_TICKS && cfg.giantLayer == null && pickView(player, cfg) === "sonar") {
         startPing(player, tick, tick - cr.since, giant);
       }
     } catch (e) { warnOnce("ping-start", e); }
@@ -378,7 +386,7 @@ function drawTick(player, tick, roster) {
   }
 
   const pg0 = pings.get(id);
-  if (pg0 && menuOpen.has(id)) pings.delete(id);
+  if (pg0 && (planned || menuOpen.has(id))) pings.delete(id);
   if (menuOpen.has(id)) {
     if (shown.delete(id)) blank(out, tick, id);
     return;
@@ -420,15 +428,15 @@ function drawTick(player, tick, roster) {
     (bezelLast.get(id) ?? -1) !== wantBezel ||
     (engineLast.get(id) ?? "") !== activeEngine ||
     ((compassLast.get(id) ?? -1) >= 0) !== (!isSlice && !giant && cfg.mapCompass !== false);
-  const wantArrow = pointerTokenIdx(cfg, isSlice, curArrow);
+  const wantArrow = pointerTokenIdx(cfg, still, curArrow);
   const wantCompass = !isSlice && !giant && cfg.mapCompass !== false ? curArrow : -1;
   const turned = wantArrow !== (arrowLast.get(id) ?? -1) || wantCompass !== (compassLast.get(id) ?? -1);
 
   const modeChanged = lastMode.get(id) !== mode;
   const dirtyIdiot = idiotDirty(id);
-  const rotationDue = !isSlice && turned && tick - prevRot >= 2;
+  const rotationDue = !still && turned && tick - prevRot >= 2;
   const needFull = modeChanged || visualChanged ||
-    (moved && tick - prevGrid >= pace(id)) ||
+    ((moved || (planned && dungeonStale(player, giant && !isSlice))) && tick - prevGrid >= pace(id)) ||
     (!rotationDue && ((planeBusy(id) && tick - prevGrid >= 4) ||
       tick - prevGrid >= (giant ? 30 : 15)));
 
@@ -437,12 +445,12 @@ function drawTick(player, tick, roster) {
     if ((dirtyIdiot || rotationDue || buttonsChanged) && lt) {
       const info = mapPrefixAndShape(cfg, giant);
       const ctxBase = lastCtxBase.get(id) ?? { modeLabel: "", hostiles: 0, detector: null };
-      if (!isSlice) setMapTokens(id, cfg, giant, false, info.shapeIdx, curArrow);
-      const ctx = contextLines(player, cfg, ctxBase.modeLabel, ctxBase.hostiles, ctxBase.detector, roster && otherPlayersInDim(player, roster));
+      if (!still) setMapTokens(id, cfg, giant, false, info.shapeIdx, curArrow);
+      const ctx = withNote(contextLines(player, cfg, ctxBase.modeLabel, ctxBase.hostiles, ctxBase.detector, roster && otherPlayersInDim(player, roster)), cfg, ctxBase.note);
       const bar = composeBar(ctx, player, tick, giant ? "HR" : info.code, giant ? "h" : miniView(cfg).code);
       try {
         send(out, id, tick, lt.text, TITLE_OPTS, bar);
-        if (!isSlice && turned) lastRotTick.set(id, tick);
+        if (!still && turned) lastRotTick.set(id, tick);
       } catch (e) { warnOnce("map-rot", e); }
     } else {
       advancePlane(id);
@@ -466,25 +474,26 @@ function drawTick(player, tick, roster) {
     const radar = !isSlice && typeof pin !== "number" && (cfg.mapEntityStyle ?? (cfg.mapEntities === false ? 0 : 1)) > 0;
     const others = needCount || radar ? otherPlayersInDim(player, roster) : undefined;
     let res;
-    if (isSlice) res = { gridText: renderSlice(player, cfg, view), hostiles: 0, modeLabel: "§6Slice" };
+    if (planned) res = renderDungeon(player, cfg, view, giant ? "square" : shape, others, needCount, isSlice ? "cut" : giant ? "sheet" : "storey");
+    else if (isSlice) res = { gridText: renderSlice(player, cfg, view), hostiles: 0, modeLabel: "§6Slice" };
     else if (typeof pin === "number") {
       const grid = renderLayer(player, cfg, pin, view, "Layer", shape);
       if (grid === null) return;
       res = { gridText: grid, hostiles: 0, modeLabel: `§bLayer y${pin}` };
-    } else if (pin !== "surface" && pickView(player, cfg) === "sonar") {
+    } else if (pin !== "surface" && pickView(player, cfg) === "sonar" && !(dun?.door && auto)) {   // on a doorstep the plan is one step away: no third picture in between
       res = renderSonarHud(player, cfg, tick, view, shape, others, needCount);
     } else {
       res = renderMapHud(player, cfg, view, shape, others, needCount);
     }
 
-    setMapTokens(id, cfg, giant, isSlice, activeShapeIdx, curArrow);
+    setMapTokens(id, cfg, giant, still, activeShapeIdx, curArrow);
     engineLast.set(id, activeEngine);
     lastPos.set(id, { x: px, y: py, z: pz, dim: dimId });
     lastGridTick.set(id, tick);
     lastRotTick.set(id, tick);
-    lastCtxBase.set(id, { modeLabel: res.modeLabel, hostiles: res.hostiles, detector: res.detector });
+    lastCtxBase.set(id, { modeLabel: res.modeLabel, hostiles: res.hostiles, detector: res.detector, note: res.note });
 
-    const ctx = contextLines(player, cfg, res.modeLabel, res.hostiles, res.detector, others);
+    const ctx = withNote(contextLines(player, cfg, res.modeLabel, res.hostiles, res.detector, others), cfg, res.note);
     const bar = composeBar(ctx, player, tick, giant ? "HR" : info.code, giant ? "h" : miniView(cfg).code);
     const dt = Date.now() - began;
     recordPerf(id, dt);

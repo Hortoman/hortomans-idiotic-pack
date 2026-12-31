@@ -2,7 +2,7 @@
 description: "Quality-of-life tools, maps and menus: swappable engines, HUD calibration, form limits and what not to grow"
 type: knowledge
 status: active
-updated: "2026-12-29"
+updated: "2026-12-31"
 tags: [game, maps, menu]
 ---
 
@@ -35,6 +35,21 @@ The full list with numbers is in `FEATURES.md`, sections 6 and 7. Menu (**four t
 - **Overworld spawns (`make_spawns.py` + `spawns.js`):** unchanged from 2.57.0 (`birch`/`roofed`, weights `10..14`, capped ambient Overworld spawner max 6 wild nearby).
 
 **Preview:** synthetic Zoo Fullmap engine comparison lives outside the pack (`engines_compare.png`, `2.5D Relief` vs `Rei 2D Satellite`). Run `uv run -q --with pillow python QoL_BP/make_rei_atlas.py` with `QOL_PREVIEW_OUT` set outside the pack for the atlas sheet. Previews are not Bedrock captures.
+
+## The map of a dungeon
+
+A place with storeys gets its own map instead of the cave view: **one storey at a time, only what this player has walked**, `Storey 3/6` and `Way out ▲ 93 steps` under it. Today only the anthill has one. A new dungeon needs no map code, only a plan:
+
+1. Hand over one object, described at the head of `dungeon.js`: storeys, and **patches** of walkable cells (a room, or some four steps of a corridor: what you see at once). Rooms may carry a sign, patches may be a mouth; shafts and `live()` (gates shut, draughts turned) are optional. Nobody hands over slopes: they are worked out from the cells, so an arrow cannot disagree with the plan.
+2. `registerDungeons(list, signs)`: the signs it uses (the legend explains no others), and a list with the id, the box and the job that builds the plan (`nests.js` is the example, `nest_plan.js` its adapter). The job must yield: it runs when a player is within 24 blocks.
+3. A storey is what does not lie on itself seen from above. In a spiral that is **one turn**, with all that hangs from it, taken from the pieces of the plan and never from the height.
+
+- **When it gives way:** only on Auto. On after the doorstep, off 20 ticks after leaving the plan; no third picture in between. No record, a record that no longer comes out the same, or more than 64 changed spots: the cave view, as before. Choosing Cave View in the menu always wins.
+- **What changes:** blocks broken or set are heard; the floor under the player is compared with the world as they walk, which finds the rest (pistons, water, commands). A wall broken by those is not noticed.
+- **Memory:** `qol:walked` on the player, twelve places; `qol:dungeon_marks` in the world. Players do not share what they walked.
+- **Signs:** shape first, colour second, three tiles wide, in `glyph_E3.png` (255 of 256 used; `make_dungeon_tiles.py`). A second page of tiles costs `hud_screen.json` nothing.
+- **Full Map** shows every known storey side by side; crouching with the side slice on shows the cut.
+- **Mock-tested only** (`dungeon_test.mjs`); the E3 page has not been seen on a phone.
 
 ## Limits
 

@@ -1,0 +1,67 @@
+// Written by QoL_BP/make_dungeon_tiles.py, do not edit by hand. The dungeon map's own tiles, QoL_RP/font/glyph_E3.png (U+E300..U+E3FF): 255 of 256 used.
+// FLOOR: a room's ground, by its sign. MARK: single tiles. SIGNS: nine tiles each, row by row. SMALL: the same in one tile, for the legend. ME: the player on the big map, by eighths of a turn from south, and a ninth for the view from the side.
+export const FLOOR = {
+  room: "\uE300",
+  leaf: "\uE301",
+  egg: "\uE302",
+  chest: "\uE303",
+  bone: "\uE304",
+  crown: "\uE305",
+  drop: "\uE306",
+  meat: "\uE307",
+};
+export const MARK = {
+  fog: "\uE308",
+  hole: "\uE309",
+  block: "\uE30a",
+  here: "\uE30b",
+  been: "\uE30c",
+  dark: "\uE30d",
+};
+export const SIGNS = {
+  up: "\uE30e\uE30f\uE310\uE311\uE312\uE313\uE314\uE315\uE316",
+  down: "\uE317\uE318\uE319\uE31a\uE31b\uE31c\uE31d\uE31e\uE31f",
+  up_out: "\uE320\uE321\uE322\uE323\uE324\uE325\uE326\uE327\uE328",
+  down_out: "\uE329\uE32a\uE32b\uE32c\uE32d\uE32e\uE32f\uE330\uE331",
+  out: "\uE332\uE333\uE334\uE335\uE336\uE337\uE338\uE339\uE33a",
+  air_up: "\uE33b\uE33c\uE33d\uE33e\uE33f\uE340\uE341\uE342\uE343",
+  air_down: "\uE344\uE345\uE346\uE347\uE348\uE349\uE34a\uE34b\uE34c",
+  air_dead: "\uE34d\uE34e\uE34f\uE350\uE351\uE352\uE353\uE354\uE355",
+  shut: "\uE356\uE357\uE358\uE359\uE35a\uE35b\uE35c\uE35d\uE35e",
+  crown: "\uE35f\uE360\uE361\uE362\uE363\uE364\uE365\uE366\uE367",
+  egg: "\uE368\uE369\uE36a\uE36b\uE36c\uE36d\uE36e\uE36f\uE370",
+  leaf: "\uE371\uE372\uE373\uE374\uE375\uE376\uE377\uE378\uE379",
+  chest: "\uE37a\uE37b\uE37c\uE37d\uE37e\uE37f\uE380\uE381\uE382",
+  bone: "\uE383\uE384\uE385\uE386\uE387\uE388\uE389\uE38a\uE38b",
+  drop: "\uE38c\uE38d\uE38e\uE38f\uE390\uE391\uE392\uE393\uE394",
+  meat: "\uE395\uE396\uE397\uE398\uE399\uE39a\uE39b\uE39c\uE39d",
+};
+export const SMALL = {
+  up: "\uE39e",
+  down: "\uE39f",
+  up_out: "\uE3a0",
+  down_out: "\uE3a1",
+  out: "\uE3a2",
+  air_up: "\uE3a3",
+  air_down: "\uE3a4",
+  air_dead: "\uE3a5",
+  shut: "\uE3a6",
+  crown: "\uE3a7",
+  egg: "\uE3a8",
+  leaf: "\uE3a9",
+  chest: "\uE3aa",
+  bone: "\uE3ab",
+  drop: "\uE3ac",
+  meat: "\uE3ad",
+};
+export const ME = [
+  "\uE3ae\uE3af\uE3b0\uE3b1\uE3b2\uE3b3\uE3b4\uE3b5\uE3b6",
+  "\uE3b7\uE3b8\uE3b9\uE3ba\uE3bb\uE3bc\uE3bd\uE3be\uE3bf",
+  "\uE3c0\uE3c1\uE3c2\uE3c3\uE3c4\uE3c5\uE3c6\uE3c7\uE3c8",
+  "\uE3c9\uE3ca\uE3cb\uE3cc\uE3cd\uE3ce\uE3cf\uE3d0\uE3d1",
+  "\uE3d2\uE3d3\uE3d4\uE3d5\uE3d6\uE3d7\uE3d8\uE3d9\uE3da",
+  "\uE3db\uE3dc\uE3dd\uE3de\uE3df\uE3e0\uE3e1\uE3e2\uE3e3",
+  "\uE3e4\uE3e5\uE3e6\uE3e7\uE3e8\uE3e9\uE3ea\uE3eb\uE3ec",
+  "\uE3ed\uE3ee\uE3ef\uE3f0\uE3f1\uE3f2\uE3f3\uE3f4\uE3f5",
+  "\uE3f6\uE3f7\uE3f8\uE3f9\uE3fa\uE3fb\uE3fc\uE3fd\uE3fe",
+];

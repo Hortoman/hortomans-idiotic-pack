@@ -32,6 +32,7 @@ import { openGuide } from "./zoo_mural.js";
 import { zooEnter, zooLeave, zooStatus, cancelZooBuild, runZooProbe } from "./zoo.js";
 import { showZooDiagnostics } from "./zoo_diag.js";
 import { openCaveLegend } from "./cave_legend.js";
+import { inDungeon } from "./dungeon_map.js";
 import { showPackDiagnostics } from "./pack_diag.js";
 import { openMountWheel, openWheelStack } from "./wheel.js";
 import { openCreaturepedia, TOME } from "./tome.js";
@@ -56,7 +57,7 @@ const RANDOM_IDS = EVENT_IDS.filter((id) => !eventShelved(id));
 
 const badge = (on) => (on ? "§a● ON§r" : "§c○ OFF§r");
 const VIEW_SHORT = ["Auto", "Surface", "Cave View"];
-const VIEW_SUB = ["Surface outside, Cave View under a roof", "The land from above, always", "Rooms and tunnels at your height"];
+const VIEW_SUB = ["Surface outside, Cave View under a roof, floor plans in a dungeon", "The land from above, always", "Rooms and tunnels at your height"];
 const VIEW_ICON = ["view_auto", "view_surface", "view_scanner"];
 const SIZE_SHORT = MINI.map((m) => m.name.split(" ")[0]);
 const SHAPE_SHORT = ["Round", "Hex", "Square"];
@@ -358,14 +359,15 @@ export function cycleMapZoom(player) {
   return next;
 }
 
-// The cave view always draws at 1x, whatever zoom is stored.
+// The cave view and the map of a dungeon always draw at 1x, whatever zoom is stored.
+const inPlan = (cfg, player) => (cfg.mapView ?? 0) === 0 && inDungeon(player?.id);
 function inCaveView(cfg, player) {
-  if (cfg.mapView === 2) return true;
+  if (cfg.mapView === 2 || inPlan(cfg, player)) return true;
   try { return pickView(player, cfg) === "sonar"; } catch (e) { warnOnce("cave-view", e); return false; }
 }
 const zoomCard = () => action(
   (cfg, player) => `Zoom: §b${inCaveView(cfg, player) ? 1 : zoomOf(cfg)}x`,
-  (cfg, player) => (inCaveView(cfg, player) ? "The Cave View is always 1x" : `${projectionMode(cfg, false, player?.dimension?.id)} · tap to cycle 1x–4x`),
+  (cfg, player) => (inCaveView(cfg, player) ? `The ${inPlan(cfg, player) ? "Dungeon Map" : "Cave View"} is always 1x` : `${projectionMode(cfg, false, player?.dimension?.id)} · tap to cycle 1x–4x`),
   ICON("zoom"),
   (player, cfg) => { if (!inCaveView(cfg, player)) cycleMapZoom(player); },
 );
@@ -468,7 +470,7 @@ function activeMapSummary(cfg, player) {
 const zoomOf = (cfg) => Math.max(1, Math.min(4, Math.round(Number(cfg.mapZoom) || 1)));
 const engineName = (cfg, player) => (projectionMode(cfg, false, player?.dimension?.id) === "2.5D" ? "2.5D" : "Rei 2D");
 const liveMapLine = (cfg, player) =>
-  `${inCaveView(cfg, player) ? "Cave View · 1x" : `${engineName(cfg, player)} · ${zoomOf(cfg)}x`}`;
+  `${inPlan(cfg, player) ? "Dungeon Map · 1x" : inCaveView(cfg, player) ? "Cave View · 1x" : `${engineName(cfg, player)} · ${zoomOf(cfg)}x`}`;
 const mapModeLine = (cfg) => (cfg.minimap ? `§f${cfg.mapView === 2 ? "Always on" : VIEW_SHORT[cfg.mapView ?? 0] ?? "Auto"}` : "§cMap OFF");
 // Corners are stored as TL, TR, BL, BR; this walks them clockwise on the screen.
 const NEXT_CORNER = [1, 3, 0, 2], CORNER_ICON = ["corner_tl", "corner_tr", "corner_bl", "corner_br"];
@@ -626,7 +628,7 @@ const MAP_PAGE = page(
     form("Cave View Settings", "Drops & headroom, ores, sweep, side slice", ICON("options"), [
       F.sonarHazards, F.oreArrows, F.sonarPing, F.mapSlice,
     ]),
-    action("Cave View Legend", "What its colours mean", ICON("legend"), (player, cfg, back) => { openCaveLegend(player, back); return "async"; }),
+    action("Cave View Legend", "Its colours, and the signs of a dungeon", ICON("legend"), (player, cfg, back) => { openCaveLegend(player, back); return "async"; }),
     action("Full Side Map", "Cross-section & layer scan", ICON("map_side"), (player, cfg, back) => { showSideMap(player, back); return "async"; }),
   ],
   (cfg, player) => `§f§lMinimap:§r ${mapStatusText(cfg, player)}\n§71x–2x fits Android 4-chunk view · 3x–4x runs Rei 2D.`,
@@ -1325,7 +1327,7 @@ export function openQuickWheel(player) {
     const inNether = p.dimension?.id === "minecraft:nether", cave = inCaveView(c, p);
     const engine = engineName(c, p), view = c.minimap ? c.mapView ?? 0 : -1, corner = c.mapCorner ?? 1;
     const card = (name, on, line) => `${name}${on ? " §aON" : ""}\n§7${line}`;
-    const now = cave ? "Cave View" : "Surface";
+    const now = inPlan(c, p) ? "Dungeon Map" : cave ? "Cave View" : "Surface";
     return {
       title: "Map Options",
       center: ["§7Under a roof: Cave View. Outside: Surface", `§7Surface, always  §b${engine} · ${zoomOf(c)}x`, "§7Cave View, always, at your height"][view] ?? "§cThe minimap is off",
@@ -1367,7 +1369,7 @@ export function openQuickWheel(player) {
           },
         },
         fullMap(3)(p),
-        { slot: 4, label: "Legend\n§7Cave colours", icon: ICON("legend"), run: (pl) => { openCaveLegend(pl, () => openQuickWheel(pl)); return "async"; } },
+        { slot: 4, label: "Legend\n§7Colours & signs", icon: ICON("legend"), run: (pl) => { openCaveLegend(pl, () => openQuickWheel(pl)); return "async"; } },
         whole(() => MAP_PAGE),
         mapSwitch(p),
         cave   // the Cave View is always 1x: the key does something else there
