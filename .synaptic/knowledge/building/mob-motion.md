@@ -103,6 +103,8 @@ Pleats at rest and a ball in a bone of its own, tiny inside them, that grows by 
 
 **Sources:** hens with a wooden tail, [Grossi and others 2014](https://doi.org/10.1371/journal.pone.0088458), read; toes of guineafowl, Turner, Falkingham and Gatesy 2020 (Biology Letters 16:20200309), extracts only; quail that bob their heads, [here](https://pmc.ncbi.nlm.nih.gov/articles/PMC3987125), a search summary. For extinct animals the bob is licence, and the numbers are by eye.
 
+**One that is made and looks wrong:** [symptom, cause, tool](move-faults.md).
+
 ## Prove the check itself
 
 Put a fault in on purpose and see it caught. Numbers do not replace the eye: look at the film picture by picture once.

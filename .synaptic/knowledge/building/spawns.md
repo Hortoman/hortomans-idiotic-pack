@@ -1,0 +1,56 @@
+---
+description: "Where and how often an animal is born: the three hands that put animals in the world, how to change one, and what proves that it appears"
+type: playbook
+status: draft
+updated: "2026-12-31"
+tags: [building, mobs, spawns]
+---
+
+# Where an animal is born
+
+Read from the code on 2026-12-31. **Nobody has yet followed one animal from its rule to the screen of his phone,** so the last step below is still open for every animal.
+
+## Three hands, all only in the Overworld
+
+| Hand | File | Decides |
+|---|---|---|
+| The game itself | `QoL_BP/spawn_rules/<name>.json`, written by `make_spawns.py` (older ones by the generator of the animal: `make_beasts.py`, `make_claws.py`, `make_critters.py`, `make_kangaroo.py`, `make_mantis.py`, `make_trilobite.py`) | biome, ground, light, weight, size of the group, how many at once |
+| Our helper | `scripts/spawns.js`, `tryAmbientSpawn`: every 10 seconds, for one player at a time, 26 to 48 blocks away, on the surface | one animal out of a pool by ground, height and hour. Stops at 6 of ours within 64 blocks |
+| Our gate | the same file, on `entitySpawn` | takes away what the player switched off by family, and part of it when the rate is under Normal (65 %, 35 %). Named, tamed, from an egg, of an event or of the zoo: never |
+
+With [the world that remembers](ecosystem.md) or the director on, the cap of 6 gives way to their own budget. Both are off by default. Guards of dungeons: `guards.js`. Herds: `herds.js`.
+
+**No rule, on purpose:** aliens (Mars, by script), ants (their event), idiots (their meter), looks that only stand in the zoo. The row in `tools/roster.json` says it: `nospawn`.
+
+## Change one
+
+1. **Its rule.** In `make_spawns.py` a line `rule(name, population, ground, biomes, weight, (least, most), light)`. Ground and biomes are lists; a biome is a tag, `tag("plains")`. The names that work are those already in the file: `birch` and `roofed`, not `birch_forest` nor `dark_forest`.
+2. **Caves or one land only** (his order for the big arachnids): `narrow(name, weight, caves=..., land=(ground, biomes, light))`. Each place is a condition of its own; surface and underground in one condition mean anywhere.
+3. **How common.** Weight is a share among all that may be born there, the game's own animals too, not a percentage. The rule of [growth](../game/growth.md), small at least 10 and large at most 3, is applied by `make_growth.py` to the animals of its `SIZES` alone. The megafauna are not in it: they stand at 10 to 14, and `spawns_test` asks at least 10 of them. The three kings have 4 to 6.
+4. **How many at once.** `minecraft:density_limit`. A rule for a `monster` sets 1 unless you give another.
+5. **The helper.** `spawns.js`: the animal in one family of `SPAWN_FAMILIES` (the switch in the menu), and in `DESERT_POOL`, `HIGHLAND_POOL`, `GREEN_DAY_POOL` or `NIGHT_POOL`. Only at home: `NARROW`. Nothing for the sea; the helper never puts anything there.
+6. **Run,** from `QoL_BP`: `python3 make_spawns.py`, then `python3 make_growth.py`. Why in that order, and what else follows: [what to run after what](release-steps.md#what-to-run-after-what).
+
+**One of the older generators' animals:** those scripts are locked, they would bring old bodies back. Change its rule file by hand, and say so in the note of the animal.
+
+## Prove that it appears
+
+| Step | Tool | It worked when |
+|---|---|---|
+| 1. The rule says what I meant | `git diff QoL_BP/spawn_rules` | only that animal changed |
+| 2. Rule, family and roster agree | `roster_test`, `spawns_test`, `growth_test`; for the lurkers `lurkerspawn_test` ([how](testing.md)) | no line with `FAIL`. **No test looks at the pools** |
+| 3. The animal can exist at all | the [official server](release-steps.md), step 7: summon it | alive, and the log silent. Six animals had good rules and never loaded |
+| 4. The helper finds it a place | he opens `/qol:diag` and taps "Test Overworld Spawn Roll" on its land, a few times | the answer names an animal and where. If not, the reason in words: "wild cap reached", "no clear surface spot", "world spawns OFF" |
+| 5. **The game itself bears it** | he walks its biome in new land, at its hour | he has seen it. Only this closes the row |
+
+**What steps 1 to 4 do not prove:** that weight and light really let it be born beside the game's own animals. A count on the official server with a player made of script standing in the biome might show it; **not tried here.** It would need the land loaded, the right hour, and a second run without the rule.
+
+## It does not appear: look in this order
+
+1. Summon it. Nothing comes: its file is broken, not its rule ([traps](bedrock-traps.md)).
+2. The menu, World & Cheats: world spawns on, its family on, the rate at Normal.
+3. It is there and gone again: the gate took it. `spawnStats` in `/qol:diag` counts allowed, blocked, by the helper, cleared.
+4. Its light and its land: a night animal at noon, a cave animal on a meadow.
+5. The old bodies of the Therizinosaurus and the Baryonyx are taken away by the gate on purpose (`LEGACY_REPLACED_WILD`); their new ones have their own names.
+
+Related: [the rows a new animal needs](mob-recipe.md#the-rows-a-new-animal-needs) · [growth](../game/growth.md) · [module map](module-map.md)

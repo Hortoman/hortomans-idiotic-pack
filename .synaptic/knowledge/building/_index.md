@@ -39,7 +39,8 @@ Four parts. Each has one note to start with, in bold; the others are opened when
 - [colour variants](piece-variants.md): one body, several coats
 
 *Moves and behaviour*
-- [motion](mob-motion.md): any clip, and why one looks rough
+- [motion](mob-motion.md): any clip, and why one looks rough · [a move looks wrong](move-faults.md): it does not play, jumps, spins, slides
+- [where an animal is born](spawns.md): its land, how common, and what proves that it appears
 - [dances](../../../tools/dance/README.md): every new body needs one; also how to put one move on many bodies
 - Solved in the game, ready to reuse: [grab and sting](piece-grab-sting.md) · [jaws](piece-jaws.md) · [wings](piece-wings.md) · [shooting and flying](piece-shoot-fly.md) · [mount](piece-mount.md) · [taming](piece-taming.md)
 
@@ -71,12 +72,14 @@ Four parts. Each has one note to start with, in bold; the others are opened when
 - [performance](performance.md): what one animal may weigh, what the pack costs, how to count real frames
 - [large scale](large-scale.md): herds and crowds (prototypes, off by default)
 - [the world that remembers](ecosystem.md): traces, records by region (off by default)
-- [HUD buttons](hud-buttons.md): a button or a value on the game screen
+- **[the screen](screen.md)**: a menu page, the wheel, a value on the game screen; what Android does to them
+- [HUD buttons](hud-buttons.md): how a button there reaches a script
 
 ## Work and releases
 
 **Start: [release steps](release-steps.md)**, whenever the game changed.
 
+- **[from a bug to its proof](bug-playbook.md)**: he says something is broken
 - [testing](testing.md): what can be proved from here, what cannot, and how to run it · [checks on the finished files](../../../tools/check/README.md)
 - [his narrated videos](video-feedback-playbook.md): he sends a recording of a test
 - [how to look at a place before he does](generation-handoff.md): builds, islands, land: method and tools

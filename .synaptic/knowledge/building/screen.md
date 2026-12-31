@@ -1,0 +1,68 @@
+---
+description: "Anything drawn on the game screen: a menu page, the wheel, a value or a button on the HUD. The steps, the tool of each, and what Android does to our screens"
+type: playbook
+status: active
+updated: "2026-12-31"
+tags: [building, menu, hud, bedrock]
+---
+
+# The screen
+
+What is on it today and why: [tools, maps and menus](../game/tools-maps.md). This page is how to change it. Only a phone shows how it looks: **a test that passes says that the logic holds, not that it can be read.**
+
+| I want | File | Run | Test |
+|---|---|---|---|
+| a card, a page, a setting in the menu | `scripts/menu.js`; default in `config.js` | nothing | `menu_homes_test` |
+| a key of the quick wheel | `scripts/wheel.js` for what it does, `make_wheel.py` for how it looks | `uv run --with pillow python QoL_BP/make_wheel.py` | `hud_buttons_test` |
+| a value or a picture on the game screen | `scripts/hud.js` sends, `hud_gen.py` draws | `python3 QoL_BP/hud_gen.py` | `hud_buttons_test`, `minimap_ux_test` |
+| a button on the game screen | the same two: [how a button reaches a script](hud-buttons.md) | the same | the same |
+| the frame of a form | `QoL_RP/ui/server_form.json`, by hand except the wheel | nothing | `client_lint`; then the phone |
+
+## A page or a card of the menu
+
+1. **Look for the blunders with a script before the eye:** the same thing in two places, a place with nothing to do, a hole in the grid, something that cannot work where you stand, a state nobody tells. `menu_homes_test` walks the whole menu for them, `hud_buttons_test` the 64 forms of the wheel. A new page goes into them. *It worked when no line says `FAIL`, and a card doubled on purpose does.*
+2. **One home for each thing.** The wheel is the shortcut to it, with the same word, picture and colour. Green is ON, red OFF, blue the choice you are on, grey a word of help.
+3. **The right kind of card:** `switchCard` for on or off, `choiceCard` for a few choices that go round, `onlyIn(dimension, card)` for what works in one place. A form only for what has no card. Twelve in a grid at most, an even number; the first six are seen without scrolling.
+4. **What changes everybody's world** carries `[World]`, and a switch that ends something asks first (`confirmActionDialog`).
+5. **The wheel:** place 5 is always the whole page, the middle always one step out, no place is empty. Never edit its nodes by hand, `make_wheel.py` writes them.
+6. **He looks.** One picture of the page is enough; hold it for the next round of tests, not for one errand.
+
+## A value on the game screen
+
+1. The script writes a short code nobody can see at the end of the subtitle: `§` and a letter for what, `§` and a figure for which. The list stands at the head of `hud.js` and again in `hud_gen.py`: **take a pair no other uses, and write it in both.**
+2. `hud_gen.py` draws one picture for each code, shown only while the code is there. Never edit `hud_screen.json`.
+3. **Put `§r` between two codes** when the end of one and the start of the next could read as a third (`§0§b`, `§0§d`).
+4. Send only what changed, never the map with it. *It worked when `hud_buttons_test` is silent and `/qol:diag` shows no new warning.*
+
+## Rules that cost us a round each
+
+**Forms (`server_form.json`)**
+- Vanilla `server_form.json` sets `main_screen_content` `size: [0, 0]`, capping `long_form` percentage widths (~49% on Android) until overridden to `["100%", "100%"]`.
+- **Never use `type: "grid"` in `server_form.json` on Android:** it stretches items across 100% width and clips lower cards. Build 2-col and 4-col layouts from vertical `stack_panel` columns (`factory` + `#visible` zero-width code pairs like `§w§8§r`/`§w§9§r` and `§c0..3`).
+- A title of our own needs `$use_custom_title_control: true` and `$custom_title_label`, not `$title_panel`.
+- `scrolling_panel` never gets the height `"fill"` in a vertical stack whose neighbours are `100%c`; nor does anything get the width `"fill"` in a stack that a factory filters.
+- A text cut together with string subtraction that begins with a figure (`2.5D`) came out blank on Android: put a colour code before it (`notNumeric` in `wheel.js`).
+- `collection_index` is ignored on a plain panel: for six fixed places, six factories, each showing only its code (`§w§0` to `§w§5`). No `$variable` inside a list.
+- **`ModalFormData` `undefined` slots & tooltips (`@minecraft/server-ui` 2.0):** real Bedrock inserts `undefined` into `res.formValues` for `header()`, `label()`, and `divider()` (Node mocks do not); always filter `v !== undefined` before indexing. Omit `{ tooltip }` on Android because it auto-opens over the top control.
+- **`light_content_button` ignores `alpha: 0.0` on Android:** using it as a wheel backdrop/absorber paints solid green/grey. Use `dark_content_button` instead, close with `button.menu_exit`, and override BOTH `$hover_button_texture` and `$pressed_button_texture` on `dark_content_button` to prevent green tap flashes.
+- `dark_content_button` draws a frame of its own and pushes the content in by 6 units. For a key drawn to the edge: `$button_image_visible: false`, `$border_visible: false`, `$button_content_size: ["100%", "100%"]`, and a pressed picture of its own.
+- **Additive layers in `qol_semantic_overlays`:** parent panel sits at `layer: 11`; child images MUST use `layer: 0` (`11 + 0 = 11 < 12`), never repeat `layer: 11`.
+- `JSON.stringify` emits literal `§` (not `\u00a7`), and `@`-inherited UI keys keep their full `"name@parent"` key name in parsed JSON.
+- A form may come back as `UserBusy` because the chat or another screen is open. Ask again, 20 times with 10 ticks between, and only for the newest form (`forms.js`).
+
+**The game screen (`hud_screen.json`)**
+- Avoid `100%sm`, `100%c`, `stack_panel`, and `"toggle"` in `hud_screen.json`; use fixed pixel frames with `clips_children`.
+- `glyph_E1.png` collides with Mojang's E1 HUD range; use `glyph_E2.png` with pixels strictly in `x=0..9` (`10×16`), `x=10..15` `alpha=0`, and `(0,0)/(9,15)` `alpha=255` so auto-trim is deterministic and bleed-free.
+- Title keepalive (`stayDuration: 45`) only needs wire-payload renewal every ~30 ticks; keep bar-only updates (`idiotDirty`) and 2-tick rotation updates off the terrain scan path.
+- **Top-center Jade pill:** `#actionbar_text` does not exist at `root_panel`. Use a second `hud_actionbar_text_factory` host reading `$actionbar_text` with UTF-8 byte-counted `%.9s` prefix (`§q§j§r`) and non-empty invisible clear (`§q§r`).
+- **Round/hex minimap vertical blank-row shift:** Bedrock omits trailing blank rows when centering label text, shifting round maps ~2.5 px (1.1 UI px) down inside the ring while square and Huge maps stay centered. Shift round/hex `map_clip` grids up (`-1.081` on `c`, `-1.092` `m`, `-1.040` `l`) and keep square (`map_clip_sq`) and Huge at `0`.
+- **Single-copy readout + `§h§1..8` plates:** removing the 4-copy faux-bold overlap (`BAR_SCALE = 0.58`, `line_padding = 1`) keeps coordinates crisp over terrain; `hud.js` emits `§h§1..8` for the bottom-right line count to pick one of 8 fixed `qol_pill_bg` translucent plates.
+- A cell of our map is not square on the phone: `CELL_ASPECT = 1.195` in `hud_gen.py`. Whatever has to come out round or square, a circle or a QR picture, reckons with it.
+
+**The phone**
+- It copies no text out of a form or the chat, and hides the log files. What he must send me goes into a QR picture: `diag_qr.js`.
+- A finger needs room, and nothing of the game's own under it: [where a button may stand](hud-buttons.md). The sizes the tests hold are in `hud_buttons_test`.
+
+**The generators.** `make_rei_atlas.py` is locked and draws the frames again only with `--rebuild-procedural-frames`; it needs Python 3.12 or newer. `hud_gen.py` runs on any.
+
+Related: [HUD buttons](hud-buttons.md) · [traps](bedrock-traps.md) · [a bug to its proof](bug-playbook.md)

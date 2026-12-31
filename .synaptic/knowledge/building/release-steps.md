@@ -31,6 +31,30 @@ tags: [building, release]
 9. **Some two minutes later, look** at `https://github.com/Hortoman/hortomans-idiotic-pack/releases/latest`: the new version must be there. It is not: something failed, and the page of the Action says what. Until it is mended, build with `python3 tools/release.py` and put the file in `download/`.
 10. **Then tell him** what changed and why, what was not tested, and give the direct download link of the README: he should not have to look around GitHub.
 
+## What to run after what
+
+Each writes files the next one reads, so the order counts. **Look at `git diff --stat` after every one:** a file you did not mean goes back with `git restore <file>` before the next.
+
+| You changed | Run, from the root, in this order | Shouts when forgotten |
+|---|---|---|
+| An entity or a spawn rule through a generator | that generator, `QoL_BP/make_growth.py`, `QoL_BP/make_arena.py`, `QoL_BP/make_zoo.py` | `growth_test`, `arena_test`, `zoo_test` |
+| `make_spawns.py` | it, `QoL_BP/make_growth.py` (it holds the weights of its animals) | `spawns_test`, `growth_test` |
+| A body, by an old generator | step 0 above, all of it, then the row above | `sheets_test`, `roster_test` |
+| A body, by the new way (`remodel`, a drawing of its own) | `tools/light/repack.py`, `tools/light/same_paint.py HEAD`, `tools/dance/make_dances.py`, a picture for the book and one for `FEATURES.md` | `handoff_check.py`, `lean_test` |
+| `tools/roster.json` | `tools/roster.py`, `QoL_BP/make_zoo.py` | `roster_test`, `zoo_test` |
+| A figure of the museum | `QoL_BP/make_stills.py`, `QoL_BP/make_zoo.py` | `zoo_test` |
+| An icon | `QoL_BP/make_icons.py` | the eye |
+| The game screen | `QoL_BP/hud_gen.py` | `hud_buttons_test` |
+| The wheel | `QoL_BP/make_wheel.py` | `hud_buttons_test` |
+| A recipe | its first file, `QoL_BP/make_recipes.py` | the official server |
+| The tower | `babel_gen.py`, from inside `QoL_BP` | `babel_test` |
+
+**"Last" means last of those that write animals:** `make_growth.py` comes after every generator of an entity, `make_arena.py` after it, and `make_zoo.py`, which only reads, at the very end.
+
+**Tried on a copy, 2026-12-31** (spawns, growth, arena, zoo, roster, one after the other): nothing changes, except that `make_arena.py` puts its fighting groups into `entities/hydra.json`, which has none today. That entity is the hydra's egg, not a fighter: put the file back. *Reported, not mended.*
+
+**Locked:** 21 old generators stop with "out of date". `AGAIN=1` opens them ([`guard.py`](../../../QoL_BP/guard.py)); then the diff is not optional.
+
 Every script of mine starts with `set -e` and a checked `cd`: the work folder can be wiped halfway, and once that published a broken version (2.21.0).
 The repository description on GitHub cannot be set from here.
 

@@ -27,12 +27,11 @@ One row, one note; the note names the next one if it is needed. Not here: [knowl
 | New animal | [mob recipe](knowledge/building/mob-recipe.md): seven steps, each names its note |
 | New boss, or a change to one | [boss pipeline](knowledge/building/boss-pipeline.md); who is on which, and where a discovery goes: [the board](knowledge/building/boss-board.md) |
 | Repaint one region, new coat | [colour by regions](knowledge/building/colour-regions.md); a whole paint: [its order](knowledge/building/paint-order.md) |
-| Moves | [motion](knowledge/building/mob-motion.md); a clip that jumps or does not play: "Check" in [bodies](knowledge/building/mob-bodies.md#check) |
+| Moves | [motion](knowledge/building/mob-motion.md); one that jumps or does not play: [a move looks wrong](knowledge/building/move-faults.md) |
 | Too slow, too heavy | [the budget](knowledge/building/performance.md#the-budget-of-one-animal), then [lean bodies](knowledge/building/lean-bodies.md) |
-| Menus and maps | [tools and maps](knowledge/game/tools-maps.md) |
-| A button or a value on the game screen | [HUD buttons](knowledge/building/hud-buttons.md) |
-| Something is broken | the row of its script in the [module map](knowledge/building/module-map.md), then [Bedrock traps](knowledge/building/bedrock-traps.md) |
-| Where and how often an animal is born | [the rows it needs](knowledge/building/mob-recipe.md#the-rows-a-new-animal-needs). How to prove that it appears is not written yet |
+| Menu, map, a button or a value on the screen | [the screen](knowledge/building/screen.md); what is there today: [tools and maps](knowledge/game/tools-maps.md) |
+| Something is broken | [from a bug to its proof](knowledge/building/bug-playbook.md) |
+| Where and how often an animal is born | [spawns](knowledge/building/spawns.md): change it, and prove that it appears |
 | Which tests, and how | [testing](knowledge/building/testing.md) |
 | A new version, the server check | [release steps](knowledge/building/release-steps.md) |
 | First day here | [how he works](knowledge/owner/how-he-works.md); what the pack holds: the headings of [FEATURES](../FEATURES.md) |

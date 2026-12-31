@@ -34,7 +34,7 @@ The full list with numbers is in `FEATURES.md`, sections 6 and 7. Menu (**four t
 - **Archived assets:** v2.57 UI assets (`qol_map_btn_open.png`, `qol_map_btn_closed.png`, `qol_map_pill_bg.png`, `make_minimap_assets.py`) remain archived in repo until an explicit cleanup order.
 - **Overworld spawns (`make_spawns.py` + `spawns.js`):** unchanged from 2.57.0 (`birch`/`roofed`, weights `10..14`, capped ambient Overworld spawner max 6 wild nearby).
 
-**Preview:** synthetic Zoo Fullmap engine comparison lives outside the pack (`engines_compare.png`, `2.5D Relief` vs `Rei 2D Satellite`). Run `uv run -q --with pillow python QoL_BP/make_rei_atlas.py` with `QOL_PREVIEW_OUT` set outside the pack for the atlas sheet. Previews are not Bedrock captures.
+**Preview:** run `uv run -q --with pillow python QoL_BP/make_rei_atlas.py` with `QOL_PREVIEW_OUT` set outside the pack for the atlas sheet. Previews are not Bedrock captures.
 
 ## The map of a dungeon
 
@@ -59,6 +59,6 @@ A place with storeys gets its own map instead of the cave view: **one storey at 
 - Bedrock cannot add a button inside a chest or live script toggles in vanilla Settings.
 - A changed default only reaches players who never saved that setting.
 
-**Tested in game:** QoL tools since November; 2.28.0 menu since 2026-12-27; **2026-12-29 Android `1600×718` (`5da6f24`)** confirmed Zoo Hub-first load, enlarged dark-slate menus, brass Fullmap frame, and crimson arrow, and surfaced the `white_terracotta` brick facade, 2.5D vertical lurch, 4-row thin-arch walls, and slow glass-dome reads. **Mock-tested only (`7190881`–`57651c1`, 46/46):** swappable `2.5D Relief` / `Rei 2D Satellite` engines, thin-arch cap, southern taper fix, 5×5 median anchor, pale quartz facades, 2-step glass probe, and performance optimizations. Real Android FPS/GC, animated compass, and `Hex`/`TR` clearance still await in-game testing.
+**Tested in game:** QoL tools since November; 2.28.0 menu since 2026-12-27; **2026-12-29 Android `1600×718` ** confirmed Zoo Hub-first load, enlarged dark-slate menus, brass Fullmap frame, and crimson arrow, and surfaced the `white_terracotta` brick facade, 2.5D vertical lurch, 4-row thin-arch walls, and slow glass-dome reads. **Mock-tested only:** swappable `2.5D Relief` / `Rei 2D Satellite` engines, thin-arch cap, southern taper fix, 5×5 median anchor, pale quartz facades, 2-step glass probe, and performance optimizations. Real Android FPS/GC, animated compass, and `Hex`/`TR` clearance still await in-game testing.
 **Rejected:** see [rejected](../owner/rejected.md).
-Files, one line each: [module map](../building/module-map.md).
+**To change any of it:** [the screen](../building/screen.md). Files, one line each: [module map](../building/module-map.md).

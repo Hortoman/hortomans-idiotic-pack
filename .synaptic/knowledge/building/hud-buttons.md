@@ -2,7 +2,7 @@
 description: "How a button drawn on the game screen reaches a script: the slot trick, what is proved on Android, and how to add more"
 type: technique
 status: active
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building, hud, bedrock]
 ---
 
@@ -20,7 +20,7 @@ A button in `hud_screen.json` cannot call a script. It can press a key of the ga
 ## What made it work, each needed
 - **`prevent_touch_input: true`.** Without it the tap falls through to the world: on a phone that was the whole fault.
 - `button.slot_9`, not `button.hotbar_select`: that one needs the collection of the hotbar and is dead outside it.
-- `always_handle_pointer`, `consume_event`, a layer over the rest (58), fixed size in pixels.
+- `always_handle_pointer`, `consume_event`, `default_focus_precedence: 10`, `focus_enabled: false`, no `button_up_right_of_first_refusal`; a layer over the rest (58), fixed size in pixels.
 - **No event if the slot is already chosen.** So the ninth is never left selected: the script always springs back, and frees it before it shows a button.
 - Ten ticks of rest between two taps; the full map closes on the same key.
 - The button is drawn only when the ninth slot is empty or holds the Pack Menu: otherwise a player who picks his ninth item would open the menu.
@@ -70,4 +70,4 @@ A sneak, a jump or an item in the hand are heard too, but they do something else
 - Changing only which buttons show must resend the subtitle alone, never the map.
 - A button needs its own picture for pressed: without it nobody knows if the tap arrived.
 
-Related: [traps](bedrock-traps.md) · [menus and maps](../game/tools-maps.md) · [testing](testing.md)
+Related: [the screen](screen.md) · [traps](bedrock-traps.md) · [menus and maps](../game/tools-maps.md) · [testing](testing.md)

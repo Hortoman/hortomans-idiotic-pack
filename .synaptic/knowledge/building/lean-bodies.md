@@ -10,6 +10,21 @@ tags: [building, mobs, performance, looks]
 
 Two trials and four proofs, **counted on the files, not seen in the game**. **What a phone answered (2026-12-31, [measuring](performance.md)): bones and the material for holes cost; faces, boxes and holes drown in the noise.** So fold bones first and lighten faces only for memory or for a scene with hundreds. For the rest, treat the savings as counts, not frames.
 
+## The order, for an animal of the pack
+
+Only when its moves are final, and only if it is over [the budget](performance.md#the-budget-of-one-animal). **Weigh before each step and after it:** what a step did not lighten is taken back.
+
+| # | Do | It worked when |
+|---|---|---|
+| 1 | Weigh: its model, clips and sheets in one folder, `python3 tools/ik/live.py FOLDER --weigh` | bones, faces and sheet stand in the task, beside the budget |
+| 2 | **Bones:** `python3 tools/light/bones.py`, then `--cut <animal>` for those nobody names | it did not stop: no corner moved |
+| 3 | **Material:** `python3 tools/light/plain.py <animal>`; both answers 0: a line in `QoL_BP/solid.py` | `solid_test` |
+| 4 | **Sheet:** `uv run --with pillow --with numpy python tools/light/repack.py <animal>` | `same_paint.py HEAD`: every face reads what it read, no pixel differs |
+| 5 | Still over, or a scene with hundreds: **faces,** `lean.py`, the rules below | outline and `fine` in every zone, and the open mouth looked at |
+| 6 | Weigh again, look at it in `live.py`, then [what to run after what](release-steps.md#what-to-run-after-what) | the numbers are smaller and he sees no difference |
+
+## What each way gave
+
 | Animal | Faces | Bones | Sheets, MB | Outline off, mean / worst |
 |---|---|---|---|---|
 | Solifuge, **drawn anew** | 2,550 to 585 | 61 to 17 | .44 (packed) to 1.67, with 3 texels a unit on the head in place of 1 | another body |
