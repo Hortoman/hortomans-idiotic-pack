@@ -32,3 +32,5 @@ Nothing from here sees the game. There are three levels, never mixed up:
 **What an animal does is not only in its `components` (2026-12-31).** Read `component_groups` and the events that add them too, `minecraft:entity_spawned` first. Read the short way, the termites seemed to stand still; they stroll.
 
 **A rule without its own fault is not tested (2026-12-31).** For the floor of the woods 28 faults were put in on purpose, one for each rule: three went by unseen, and the test was mended. A check that leans on luck (random spots) must count exactly, or it fails one time in many.
+
+**Two pieces built side by side need a test of both (2026-12-31).** The grave and the quiet fire each passed their own, and together the small body stopped the fire like a house, and a log could be laid in its stretch. Whoever joins asks of every block one piece leaves: how do the others read it? (`floor_together_test.mjs`). In such a wood a test also hangs on luck sooner: switch the other pieces off, or repeat until enough has happened. A lab animal more than 54 blocks from the player vanishes at once.

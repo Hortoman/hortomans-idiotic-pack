@@ -100,3 +100,5 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 If something still fails without a reason, the game's own list says it: Settings > Creator > Content Log. Ask him for **one** screenshot, once.
 
 **Asking the land from a script (official server, 2026-12-31).** A question about land that is not loaded is refused, and costs about seventy times a good one: `isChunkLoaded` first. One `containsBlock` over 9,000 blocks is about .03 ms, `getBlocks` over the same box about 1 ms; one unknown block name and the whole question is refused. Saplings, ferns and litter hold on mud; on stone the first two fall.
+
+**When an animal dies (official server, 2026-12-31).** Our health bar borrows `nameTag` from whatever a player hits: read `qol:orig` before you call an animal named. A lead is off by the time the hurt or death event comes: look for the lead lying beside it. `/kill` hides both, so test with a player's blow too. A block with `placement_filter` falls when its ground goes; one without stays in the air.
