@@ -1,7 +1,7 @@
 // The page on which the real fight script can be played: node arena/build.mjs  (needs typescript, only to turn imports into something one file can hold). Writes game/index.html
 import { readFileSync, writeFileSync, copyFileSync } from "fs"; import { createRequire } from "module"; import { execSync } from "child_process"; import { dirname, join } from "path"; import { fileURLToPath } from "url";
 const here = dirname(fileURLToPath(import.meta.url)), S = join(here, "../../../QoL_BP/scripts"), ts = createRequire(import.meta.url)(join(execSync("npm root -g").toString().trim(), "typescript"));
-const STUB = { "./util.js": "export const warnOnce=(t,e)=>{console.warn(t,e);(globalThis.warned??=[]).push(t+': '+(e?.message??e))}", "./ruler.js": "export const timed=(n,f)=>f", "./chainsword.js": "export const bigTargets=[]" };
+const STUB = { "./util.js": "export const warnOnce=(t,e)=>{console.warn(t,e);(globalThis.warned??=[]).push(t+': '+(e?.message??e))}", "./ruler.js": "export const timed=(n,f)=>f", "./chainsword.js": "export const bigTargets=[]", "./lasers.js": "export const BODIES_OF_LIMBS=new Set()" };
 const src = { ...STUB, "@minecraft/server": readFileSync(join(here, "world.js"), "utf8"), "./arena.js": readFileSync(join(here, "arena.js"), "utf8") }; for (const n of ["hydra.js", "boss_kit.js", "boss_brain.js"]) src["./" + n] = readFileSync(join(S, n), "utf8");
 const cjs = (s) => ts.transpileModule(s, { compilerOptions: { module: 1, target: 9, removeComments: true } }).outputText;
 const data = readFileSync(join(S, "hydra_data.js"), "utf8").replace(/^\/\/.*$/gm, "").trim().replace(/^export const BODIES = /, "exports.BODIES=");

@@ -63,7 +63,7 @@ const TWIN = (f) => f.ph === "R" || f.ph === "L", D2 = (a, b) => Math.hypot(a.x 
 const K = bossKit({
   family: FAMILY, bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, gone: GONE, moves: MOVES, temper: TEMPER, harm: 2, reach: HOME_R, fury: 0.35, rage: 0.4, tread: 3.4, lift: 0.55, floor: 0.36, own: true, lap: 4.2, hind: 9.5, gap: 17, hand: 4.5, feet: { 1: [14, 15, 16], 2: [14, 15, 16], 3: [14, 15, 16], 4: [14, 15, 16], R: [14, 16], L: [14, 16] },
   on: {
-    event, during, hurt, tick, stage,
+    event, during, hurt, tick, stage, woken: (f) => wake(f),
     ended: (f, p, m) => { if (f.held) K.freeHeld(f); return false; }, lost: (f) => gone(f), bit: (f, p) => { const l = p.location; dust(f, "qol:gore", { x: l.x, y: l.y + 1.2, z: l.z }); sound(f, "mob.ravager.bite", l, 0.8); },
     step: (f, q) => { sound(f, "mob.ravager.step", q, 0.5, 1.8); dust(f, "qol:dust_ring", q); shake(f, q, 0.05, 0.12, 12); }, slam: (f, q, r) => { sound(f, "mace.heavy_smash_ground", q, 0.7, 3); shake(f, q, 0.35, 0.35, 30); ring(f, q, r * 0.6); },
     tired: (f) => all(f, "§7§oIt has to breathe."), rage: (f) => all(f, "§4§o" + RAGE[f.ph]), broken: (f, part, q) => { gore(f, q ?? f.loc, 8); sound(f, "mob.zombie.woodbreak", f.loc, 0.5, 4); }, shot: (f, e) => { const l = e.location ?? f.loc, q = [l.x, l.y, l.z], M = K.pose(f); if (!M) return; let best; for (const [a, b, r, part] of FLESH) { if (GONE[f.ph]?.has(part)) continue; const n = nearest(q, q, M[a], M[b]).d - r; if (!best || n < best[0]) best = [n, part]; } if (best && best[0] < 1.2) hurt(f, best[1], l, true, 5, e.source); },
@@ -81,6 +81,7 @@ const life = (f) => { try { return f.e.getComponent("minecraft:health"); } catch
 function drain(f, n) { const h = life(f); if (!h) return 1; const v = Math.max(1, h.currentValue - n); try { h.setCurrentValue(v); } catch (e) { warnOnce("hydra-drain", e); } return v - 1; }
 const refill = (f, share) => { const h = life(f); try { h?.setCurrentValue(BODIES[f.ph].health * share); } catch (e) { warnOnce("hydra-refill", e); } };
 function hurt(f, part, q, game, n = 1, p) {
+  if (f.stage === "sleep") return wake(f);
   if (f.stage !== "fight") return;
   if (TWIN(f)) { dust(f, "qol:gore", q); if (p && f.clock > (f.told ?? 0)) { f.told = f.clock + 160; say(p, "§7§oIt does not even notice. §fLet them find each other."); } return; }
   if (part === "trunk" || part === "maw" && f.act !== "maw" && f.act !== "inhale") { sound(f, "hit.bone_block", q, 0.5, 1); if (p && f.clock > (f.told ?? 0)) { f.told = f.clock + 200; say(p, "§7§oIt closes again. §fThe head."); } return; }
@@ -174,6 +175,7 @@ function lies(f) {
 /** a swing while it lies there: does it meet a stake? Standing on it counts in full. From the ground only when it has already got up on you once */
 export function pull(p) {
   for (const f of fights.values()) {
+    if (f.stage === "sleep" && p.dimension.id === f.dim.id && D2(p.location, f.loc) < 11) { wake(f); return true; }
     if (f.stage !== "lie" || !f.stakes || p.dimension.id !== f.dim.id) continue; const t = system.currentTick; if (t - ((f.pulled ??= new Map()).get(p.id) ?? -99) < 6) return true;
     const h = p.getHeadLocation(), v = p.getViewDirection(), a = [h.x, h.y, h.z], b = [h.x + v.x * 5, h.y + v.y * 5, h.z + v.z * 5]; let best;
     for (const s of f.stakes) { if (s.hp <= 0) continue; const w = at(f, ...s.q), n = nearest(a, b, [w.x, w.y - 0.3, w.z], [w.x, w.y + 1.1, w.z]); if (n.d < 0.75 && (!best || n.d < best.d)) best = { s, d: n.d, w }; } if (!best) continue;

@@ -42,6 +42,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.bigTargets = void 0;
 exports.bigTargets = [];
 },
+"./lasers.js":(require,exports)=>{"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.BODIES_OF_LIMBS = void 0;
+exports.BODIES_OF_LIMBS = new Set();
+},
 "@minecraft/server":(require,exports)=>{"use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Dim = exports.ItemStack = exports.world = exports.system = exports.sys = void 0;
@@ -990,7 +995,7 @@ const TWIN = (f) => f.ph === "R" || f.ph === "L", D2 = (a, b) => Math.hypot(a.x 
 const K = (0, boss_kit_js_1.bossKit)({
     family: exports.FAMILY, bodies: hydra_data_js_1.BODIES, joints: exports.JOINTS, limb: LIMB, flesh: FLESH, gone: GONE, moves: exports.MOVES, temper: exports.TEMPER, harm: 2, reach: exports.HOME_R, fury: 0.35, rage: 0.4, tread: 3.4, lift: 0.55, floor: 0.36, own: true, lap: 4.2, hind: 9.5, gap: 17, hand: 4.5, feet: { 1: [14, 15, 16], 2: [14, 15, 16], 3: [14, 15, 16], 4: [14, 15, 16], R: [14, 16], L: [14, 16] },
     on: {
-        event, during, hurt, tick, stage,
+        event, during, hurt, tick, stage, woken: (f) => wake(f),
         ended: (f, p, m) => { if (f.held)
             K.freeHeld(f); return false; }, lost: (f) => gone(f), bit: (f, p) => { const l = p.location; (0, boss_kit_js_1.dust)(f, "qol:gore", { x: l.x, y: l.y + 1.2, z: l.z }); (0, boss_kit_js_1.sound)(f, "mob.ravager.bite", l, 0.8); },
         step: (f, q) => { (0, boss_kit_js_1.sound)(f, "mob.ravager.step", q, 0.5, 1.8); (0, boss_kit_js_1.dust)(f, "qol:dust_ring", q); (0, boss_kit_js_1.shake)(f, q, 0.05, 0.12, 12); }, slam: (f, q, r) => { (0, boss_kit_js_1.sound)(f, "mace.heavy_smash_ground", q, 0.7, 3); (0, boss_kit_js_1.shake)(f, q, 0.35, 0.35, 30); ring(f, q, r * 0.6); },
@@ -1034,6 +1039,8 @@ catch (e) {
     (0, util_js_1.warnOnce)("hydra-refill", e);
 } };
 function hurt(f, part, q, game, n = 1, p) {
+    if (f.stage === "sleep")
+        return wake(f);
     if (f.stage !== "fight")
         return;
     if (TWIN(f)) {
@@ -1375,6 +1382,10 @@ function lies(f) {
 }
 function pull(p) {
     for (const f of exports.fights.values()) {
+        if (f.stage === "sleep" && p.dimension.id === f.dim.id && D2(p.location, f.loc) < 11) {
+            wake(f);
+            return true;
+        }
         if (f.stage !== "lie" || !f.stakes || p.dimension.id !== f.dim.id)
             continue;
         const t = server_1.system.currentTick;
@@ -1715,6 +1726,7 @@ exports.bossKit = bossKit;
 const server_1 = require("@minecraft/server");
 const util_js_1 = require("./util.js");
 const boss_brain_js_1 = require("./boss_brain.js");
+const lasers_js_1 = require("./lasers.js");
 const rnd = (a, b) => a + Math.random() * (b - a), alive = (e) => { try {
     return !!e && e.isValid;
 }
@@ -2695,6 +2707,41 @@ function bossKit(S) {
         blame(f, e.source, 6);
         on.shot?.(f, e);
     }
+    const rays = {
+        owns: (e) => { for (const f of fights.values())
+            if (f.e?.id === e.id)
+                return true; return false; },
+        meet(dim, from, dir, range) {
+            let best;
+            for (const f of fights.values()) {
+                if (f.dim.id !== dim.id || !(0, exports.alive)(f.e) || Math.hypot(f.loc.x - from.x, f.loc.z - from.z) > range + 14)
+                    continue;
+                const q = f.stage === "sleep" ? asleep(f, from, dir, range) : limbUnder(f, [from.x, from.y, from.z], [dir.x, dir.y, dir.z], range);
+                if (q && (!best || q.s * range < best.dist))
+                    best = { dist: Math.max(0.1, q.s * range - 0.3), f, part: q.part };
+            }
+            if (!best)
+                return undefined;
+            const { f, part } = best;
+            return { dist: best.dist, e: { id: f.e.id + part, struck(n, p, q) { if (f.stage === "sleep") {
+                        on.woken?.(f, p);
+                        return;
+                    } if (f.stage !== "fight")
+                        return; n *= S.light ?? 0.4; if (p && Math.hypot(p.location.x - f.loc.x, p.location.z - f.loc.z) > 9 && f.clock - (f.lit ?? -99) > 30) {
+                        f.lit = f.clock;
+                        f.shots = Math.min(6, f.shots + 1);
+                    } if (p)
+                        blame(f, p, n); on.hurt?.(f, part, q, true, n, p); wound(f, part, n, q); } } };
+        },
+    };
+    function asleep(f, from, dir, range) { const J = pose(f); if (!J)
+        return undefined; const a = [from.x, from.y, from.z], b = [a[0] + dir.x * range, a[1] + dir.y * range, a[2] + dir.z * range]; let best; for (const [u, v, r, part] of FLESH) {
+        const q = (0, boss_brain_js_1.near)(a, b, J[u], J[v]);
+        if (q.d < r && (!best || q.s < best.s))
+            best = { part, s: q.s };
+    } return best; }
+    if (S.own)
+        lasers_js_1.BODIES_OF_LIMBS.add(rays);
     function limbAt(dim, l) {
         for (const f of fights.values()) {
             if (f.stage !== "fight" || f.dim.id !== dim.id || !(0, exports.alive)(f.e) || Math.hypot(l.x - f.loc.x, l.z - f.loc.z) > 11)

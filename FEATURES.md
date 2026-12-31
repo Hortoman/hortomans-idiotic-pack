@@ -304,15 +304,19 @@ Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it 
 ### Guns (2.22.0, works in the owner's test, 2026-12-27; rifle, new models and handling 2.87.0, untested)
 ![handgun, shotgun, assault rifle, and both with their cat](images/guns.png)
 
-| Gun | Craft | Per shot | Damage |
-|---|---|---|---|
-| Iron / gold / copper **handgun** | 3 metal, redstone, tantalum (`MMM` / `RT`) | 1 tantalum nugget, 2 a second | 1 / 1.5 / 2 hearts |
-| Iron / gold / copper **shotgun** | 4 metal, redstone, tantalum (`MMM` / `MRT`) | 4 nuggets, 1 every 1.5 s | 8 pellets, up to 4 / 6 / 8 hearts point blank |
-| Iron / gold / copper **assault rifle** | 4 metal, redstone, 2 tantalum (`MMM` / `TRT` / `M`) | 1 nugget for 4 shots, 6.7 a second | 0.5 / 0.75 / 1 heart |
-| **"Is this a postal reference?"** | use a shotgun on a cat or ocelot at arm's length (the cat is used up) | 4 nuggets | like the shotgun, tighter spread, cat cry, flying cat |
-| **"Is this still a postal reference?"** | use an assault rifle on a cat or ocelot (the cat is used up) | like the rifle | like the rifle, half the spread, 45 shots before it is too hot; the cat cries higher the hotter it gets, and one flies with every tenth shot |
+**Every gun fires bursts of two (2.92.0, untested):** one pull or each beat of a held button is two rounds a tenth of a second apart. The item itself says its damage per bullet, in blue, as swords do.
 
-**Heat.** The rifle starts almost straight (0.4 degrees) and spreads to 3 as it heats; crouching halves that. After 30 shots in a row (about 4.4 s) it is too hot for 2 seconds, then goes on by itself. Letting go cools it.
+| Gun | Craft | A nugget gives | Bursts | Damage per bullet, iron / gold / copper |
+|---|---|---|---|---|
+| **Handgun** | 3 metal, redstone, tantalum (`MMM` / `RT`) | 4 rounds (was 1) | 1.7 a second | **5 / 6 / 7** (was 2 / 3 / 4) |
+| **Assault rifle** | 4 metal, redstone, 2 tantalum (`MMM` / `TRT` / `M`) | 8 rounds (was 4) | 2.9 a second | **4 / 5 / 6** (was 1 / 1.5 / 2) |
+| **Shotgun** | 4 metal, redstone, tantalum (`MMM` / `MRT`) | half a blast (was a quarter) | 1 each 1.7 s | **3 per pellet for all**; 7 / 8 / 10 pellets a blast: up to 42 / 48 / 60 for both |
+| **"Is this a postal reference?"** | use a shotgun on a cat or ocelot at arm's length (the cat is used up) | like the shotgun | same | same, half the spread, cat cry, flying cat |
+| **"Is this still a postal reference?"** | use an assault rifle on a cat or ocelot (the cat is used up) | like the rifle | same | same, half the spread, 46 rounds before it is too hot; the hotter, the higher the cat cries, and one flies with every tenth round |
+
+Damage counts as on swords: 2 is one heart. In the 1.7 s between two double blasts a handgun deals 28 / 34 / 40 and a rifle 39 / 49 / 58, so a shotgun up close is worth a rifle.
+
+**Heat.** The rifle starts almost straight (0.4 degrees) and spreads to 3 as it heats; crouching halves that. After 30 rounds in a row (5 s) it is too hot for 2 seconds, then goes on by itself. Letting go cools it.
 **For all guns.** A head counts 1.5 times (not for shotguns, nor on animals that carry no head above their back). Shots pass through your mount and every tamed animal. On a touch screen or a controller, a shot that would miss a monster by 2.5 degrees or less is turned onto it, up to 32 blocks. The hit sound is higher for a head and low for a kill. The gun kicks and flashes in the hand.
 
 1 tantalum makes 9 nuggets. Aliens carry the iron gun and drop it 1 death in 4.

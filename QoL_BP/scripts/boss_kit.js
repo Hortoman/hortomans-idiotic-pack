@@ -17,6 +17,7 @@
 import { world, system, ItemStack } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { weights, draw, note, near as nearest, mix, turn, angle } from "./boss_brain.js";
+import { BODIES_OF_LIMBS } from "./lasers.js";
 
 export const rnd = (a, b) => a + Math.random() * (b - a), alive = (e) => { try { return !!e && e.isValid; } catch { return false; } };
 export const xyz = (v) => ({ x: v[0], y: v[1], z: v[2] });
@@ -365,6 +366,16 @@ export function bossKit(S) {
     const t = e.getEntityHit()?.entity, f = [...fights.values()].find((q) => alive(q.e) && q.e.id === t?.id); if (!f || !e.source) return; const l = e.source.location;
     if (Math.hypot(l.x - f.loc.x, l.z - f.loc.z) > 9) f.shots = Math.min(6, f.shots + 1); blame(f, e.source, 6); on.shot?.(f, e);
   }
+  /** A laser meets its limbs, not its box (lasers.js). Light counts for less than steel in the hand: S.light */
+  const rays = {
+    owns: (e) => { for (const f of fights.values()) if (f.e?.id === e.id) return true; return false; },
+    meet(dim, from, dir, range) {
+      let best; for (const f of fights.values()) { if (f.dim.id !== dim.id || !alive(f.e) || Math.hypot(f.loc.x - from.x, f.loc.z - from.z) > range + 14) continue; const q = f.stage === "sleep" ? asleep(f, from, dir, range) : limbUnder(f, [from.x, from.y, from.z], [dir.x, dir.y, dir.z], range); if (q && (!best || q.s * range < best.dist)) best = { dist: Math.max(0.1, q.s * range - 0.3), f, part: q.part }; }
+      if (!best) return undefined; const { f, part } = best; return { dist: best.dist, e: { id: f.e.id + part, struck(n, p, q) { if (f.stage === "sleep") { on.woken?.(f, p); return; } if (f.stage !== "fight") return; n *= S.light ?? 0.4; if (p && Math.hypot(p.location.x - f.loc.x, p.location.z - f.loc.z) > 9 && f.clock - (f.lit ?? -99) > 30) { f.lit = f.clock; f.shots = Math.min(6, f.shots + 1); } if (p) blame(f, p, n); on.hurt?.(f, part, q, true, n, p); wound(f, part, n, q); } } };
+    },
+  };
+  function asleep(f, from, dir, range) { const J = pose(f); if (!J) return undefined; const a = [from.x, from.y, from.z], b = [a[0] + dir.x * range, a[1] + dir.y * range, a[2] + dir.z * range]; let best; for (const [u, v, r, part] of FLESH) { const q = nearest(a, b, J[u], J[v]); if (q.d < r && (!best || q.s < best.s)) best = { part, s: q.s }; } return best; }
+  if (S.own) BODIES_OF_LIMBS.add(rays);
   /** A thrown thing sticks in the limb it meets, and stays in that limb (chainsword.js: bigTargets). */
   function limbAt(dim, l) {
     for (const f of fights.values()) {
