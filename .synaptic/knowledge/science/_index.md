@@ -28,7 +28,7 @@ Where to look, who to trust, which artists: [sources](sources.md).
 
 ## Research in progress
 
-[Claw comparisons](claw-evidence.md): two research leads for existing animals, not completed measurement sheets. [Turn evidence into a study](../building/mob-study.md).
+[Claw comparisons](claw-evidence.md): two research leads for existing animals, not completed measurement sheets. [Turn evidence into a study](../building/mob-study.md). What nobody has looked up yet: [open research](../building/open-research.md).
 
 ## Two files per animal
 

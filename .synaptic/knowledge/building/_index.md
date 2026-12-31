@@ -77,6 +77,7 @@ Four parts. Each has one note to start with, in bold; the others are opened when
 - [testing](testing.md): what can be proved from here, what cannot, and how to run it · [checks on the finished files](../../../tools/check/README.md)
 - [his narrated videos](video-feedback-playbook.md): he sends a recording of a test
 - [how to look at a place before he does](generation-handoff.md): builds, islands, land: method and tools
+- [open research](open-research.md): what nobody here knows yet, and where to look
 - [helpers write](helpers.md): before sending a subagent
 - [brain troubles](brain-troubles.md): a note was wrong or not found
 
