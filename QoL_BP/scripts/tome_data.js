@@ -212,6 +212,24 @@ export const ANIMALS = [
   "icon": "textures/ui/tome/gigantoraptor"
  },
  {
+  "id": "qol:gigatitan",
+  "name": "Gigatitan",
+  "tame": true,
+  "health": 56,
+  "where": "From its egg only, for now",
+  "food": "raw meat",
+  "lines": [
+   "Tame: wear a mantis head (it takes you for one of its kind) and throw raw meat beside it, three times.",
+   "Ride: tap it. From high ground jump, then jump again in the air: the wings open and it glides. Look to steer, look down for speed. It never climbs. Getting off in the air is safe.",
+   "Attack button: the forelegs shut like a trap. Use button with the reins: it scrapes its wings, and spiders and small animals near it keep still for five seconds.",
+   "Real: wings laid flat over the back, a ribbed field on the front pair, spined grasping forelegs, long feelers. No mantis: a cousin of the crickets, or near them.",
+   "Step: the size (the real one spanned some 30 cm) and legs thick enough for a rider. That it glided is likely, not proven.",
+   "Licence: its colours, the look of its eyes, the sound of its call and what the call does to others."
+  ],
+  "icon": "textures/ui/tome/gigatitan",
+  "science": "Gigatitan, Middle to Late Triassic, Madygen (Kyrgyzstan). Known mostly from wings; it probably glided and flew badly. The ribbed field may have made a sound, or a flash of light."
+ },
+ {
   "id": "qol:hatzegopteryx",
   "name": "Hatzegopteryx",
   "tame": true,

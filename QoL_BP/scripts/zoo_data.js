@@ -346,6 +346,30 @@ export const ZOO = {
     "young",
     "teen"
    ],
+   "id": "qol:gigatitan",
+   "name": "Gigatitan",
+   "water": false,
+   "large": true,
+   "w": 1.6,
+   "h": 1.4,
+   "hall": "medium",
+   "family": "arthropods",
+   "place": 73,
+   "radar": "arthropod",
+   "crowd": "star",
+   "food": "none",
+   "away": true,
+   "speed": 0.2,
+   "fly": false,
+   "hp": 56,
+   "bite": 12,
+   "icon": "textures/ui/tome/gigatitan"
+  },
+  {
+   "stages": [
+    "young",
+    "teen"
+   ],
    "id": "qol:hatzegopteryx",
    "name": "Hatzegopteryx",
    "water": false,
