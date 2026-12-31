@@ -1,7 +1,7 @@
 # Hortomans Idiotic Pack
 
 ## [DOWNLOAD the latest pack (.mcaddon)](https://github.com/Hortoman/hortomans-idiotic-pack/releases/latest/download/Hortomans_Idiotic_Pack.mcaddon)
-Version 2.103.0 (needs Minecraft 26.0 or newer). Open the downloaded file with Minecraft Bedrock to install; turn on both packs for your world. Mars, the zoo and the kangaroo pouch need Minecraft 26.50 or newer. Testers welcome: part of it has never been tried in game, and the Tower of Babel has just been rebuilt; the scorpion sting is known to be broken; the ants have just been patched and are unfinished.
+Version 2.104.0 (needs Minecraft 26.0 or newer). Open the downloaded file with Minecraft Bedrock to install; turn on both packs for your world. Mars, the zoo and the kangaroo pouch need Minecraft 26.50 or newer. Testers welcome: part of it has never been tried in game, and the Tower of Babel has just been rebuilt; the scorpion sting is known to be broken; the ants have just been patched and are unfinished.
 
 A Minecraft Bedrock add-on (behavior pack `QoL_BP` + resource pack `QoL_RP`), script API `@minecraft/server` 2.5.0, minimum engine 1.26.0. Current version **2.103.0**.
 

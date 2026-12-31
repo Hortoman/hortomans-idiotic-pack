@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.103.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.104.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -617,9 +617,9 @@ The boss of the Tower of Babel, once for each tower. He hangs from his post on t
 | **Flurry** | all | 2 to 9 | three to six blows of 8 to 26 |
 | **Overhead**, now and then held back to fool you | 1, 2, 4 | 3 to 8 | fists 24, sword 32 |
 | **Comes at you from afar:** a leap; the Held is thrown at you by his own shadow | all | 7 to 16 | 20 to 28 |
-| **Grab:** he chews you, then throws you | 1, 2 | 2 to 6 | 4, then the bites. **With 4½ hearts or less he takes your head** |
-| **Sword on its chain:** hauls you in and slams you down | 3, 4 | 7 to 13 | 6, then 18. The same with 4½ hearts or less |
-| **A handful of his own dung** | 1, 2 | 3 to 10 | 4, Slowness III for 2 s, Poison for 3 s |
+| **Grab:** he chews you, then throws you | 1, 2 | 2 to 6 | 4, then the bites. **With 4½ hearts or less he takes your head**, at the end of a chain with 6½ |
+| **Sword on its chain:** hauls you in and slams you down | 3, 4 | 7 to 13 | 18, then 18 more in his hand. The head as with the grab |
+| **A handful of his own dung.** It hardly hurts, it opens you for what comes next | 1 to 4 | 3 to 14 | 4, slow for 2 to 3 s, two layers of stink |
 | **Against cheap tricks:** kicks and spins at whoever stays behind him, drops or whirls on whoever leans on his belly, aims further ahead of archers | all | 0 to 9 | 12 to 24 |
 
 - **The beginning:** he wakes as bare bones, throws his legs over his head, squats on the post above his own nailed hands, tears one loose, then the other, and goes up backwards. On top he stands up and holds still; the lightning gives him his flesh, he roars with it, and jumps on you.
@@ -629,7 +629,7 @@ The boss of the Tower of Babel, once for each tower. He hangs from his post on t
 - **Beasts that hurt him** (an archer, say) are fair game for half a minute; the rest he leaves alone.
 - **On the zoo's court he holds nothing back:** any of his four bodies beats a Warden more often than not (made-up fights).
 - **Low on health (4½ hearts or less) and caught, you lose your head,** and you see it: pulled off by hand, bitten off, sliced with the sword turned over, or laid on the floor and chopped like a carrot. You die when it has stopped rolling.
-- **Watch for:** a handful of his own dung (Slowness III for 2 s, Poison for 3) and the chain with the sword on it. **Strike when** he misses a heavy blow or stands there panting.
+- **Watch for:** the handful of dung. If it hits, he leaps or grabs (1, 2) or throws the sword (3, 4), and that chain takes your head from full health. **Strike when** he misses a heavy blow or stands there panting.
 - **The end:** a bolt tears the flesh off him, the eye opens in the bare skull, he begs, and goes to dust. The last bolt strikes the eye.
 - **You die or leave:** he goes back on his post, and what you gave stays given.
 - **He leaves** the Broken Hilt and the [Eye of Humbaba](#eye-of-humbaba-and-the-cursed-chainsword-2880-untested).
@@ -690,6 +690,18 @@ A mummy with a skull for a sceptre, and the worms that are taking it over. **Bet
 | **Fire:** breath, two rings that run outwards (stand at his chest), a stare in a line for who keeps away | 1 to 4 | 3 to 16 |
 | **Out of the ground:** roots, a forest, where you will be | 3, 4 | 5 to 20 |
 | **The small skull** bites, spits three times, bores through the floor | 4 | 0 to 20 |
+
+**Chains (2.104.0, untested).** In the best netherite, with full health, **no single move of the three kills you; falling for a whole chain does.** A blow that lands opens you: for a moment you are slower, and the boss follows with what fits. Every further move of the same chain that hits within 2.5 seconds hurts a fifth more. Dodge any link and the chain is broken. A lone hit costs 1 to 9 of your 20 health, the few big ones up to 15, and the long flurries nearly everything if you stand in all of it.
+
+| Boss | Bodies | Chains that kill from full health |
+|---|---|---|
+| Humbaba | 1, 2 | dung, leap, grab: the head |
+| Humbaba | 3, 4 | dung, sword on its chain: the head |
+| Pale Hydra | 1, 2 | neck along the floor, hammer, teeth |
+| Pale Hydra | 3, 4 | scissors, hammers, and in 4 it herds you into its chest |
+| Nyarlathotep | 1 | crown of fire, leap, embrace |
+| Nyarlathotep | 2, 3 | spew, haul, seize; roots, fall, offering |
+| Nyarlathotep | 4 | sweep, crush, gather |
 
 **What all three bosses share since 2.103.0 (untested):** no blow goes past armour, they hit harder instead; the best netherite feels a third to a half of it. Hit while you swing yourself: 35 to 40 % more. Step out of a great blow at close range and he hangs there panting, about three seconds in all; hydra and Nyarlathotep then take half as much again. While a blow is on its way they take half to two thirds. They learn which way you dodge, and lean there every second time. Each further player makes them tougher. They are late game: meant for the best netherite.
 
