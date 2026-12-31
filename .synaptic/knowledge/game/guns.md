@@ -10,6 +10,8 @@ tags: [game, guns, mars]
 
 Numbers and recipes: `FEATURES.md`, "Guns". Here, the decisions.
 
+**Being redone (T52, 2026-12-31):** looks and damage, on the branch `guns-iterating`: [design](../../playgrounds/T52-guns/design.md). What stands here is what is released. Known fault of the released ones: a kill can come up to 0.4 s late, because damage is saved up.
+
 - Every laser is a straight ray that hits at once, with one beam and no particles (2.19.0; he saw the old ones fly in strange directions).
 - Player guns never jam and have no spread; hold to keep firing, one shot per 10 ticks so each one hurts. The alien's gun keeps spread and jams.
 - Copper hits hardest, then gold, then iron: by conductivity (his idea). Beams: iron green, copper blue, gold red.
