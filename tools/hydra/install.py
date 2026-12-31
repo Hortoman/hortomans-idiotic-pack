@@ -4,7 +4,7 @@ import numpy as np
 from pathlib import Path
 import moves as V, attacks as A, story as ST, bedrock as K
 from moves import SK, FPS, IX, PIV, TAG, S
-sys.path.insert(0, str(V.HERE.parents[0] / "boss")); import pack_boss as PB
+sys.path.insert(0, str(V.HERE.parents[0] / "boss")); import pack_boss as PB, goop
 ROOT = V.HERE.parents[1]; BP, RP = ROOT / "QoL_BP", ROOT / "QoL_RP"
 JN = [("bd1", 0), ("bd0", 0), ("bd3", 0), ("tl2", 0)] + [(n, sd) for sd in (1, -1) for n in ("nk8", "nk4", "hd", "snout", "chin")] + [("hand", 1), ("hand", -1), ("foot", 1), ("foot", -1), ("elbow", 1), ("elbow", -1), ("maw", 0)]
 SN, CHN = PIV[IX["hd"]] + V.F0 @ np.array((0, 2, -66.)), PIV[IX["hd"]] + V.F0 @ np.array((0, -6, -60.)); MAW = V.at(V.RP, V.fr.c0 + 28) + (0, -10, 0)
@@ -22,7 +22,7 @@ def placed(o, name, t):
     """moves in which the halves walk apart, or round each other, carry their places in the two half bones"""
     if name == "tear": g = S(t - .3, 1.0, 1.95) ** 1.5; pl = {1: (V.XF * g, 0, 0, 0), -1: (-V.XF * g, 0, 0, 0)}
     else:
-        k = t if name == "ring" else V.END_T + t; sp = 0 if k < 1.6 else (k - 1.6) ** 1.5 * 9 if k < 6 else 4.4 ** 1.5 * 9 + 60 * (1 - math.exp(-(k - 6) * 1.2)); off = 70 * (1 - min(1, k / 1.25)) ** 3; sink = -150 * S(t, 2.6, 6.4) ** 1.2 if name == "sink" else 0; pl = {}
+        k = t if name == "ring" else V.END_T + t; sp = 0 if k < 1.6 else (k - 1.6) ** 1.5 * 9 if k < 6 else 4.4 ** 1.5 * 9 + 60 * (1 - math.exp(-(k - 6) * 1.2)); off = 70 * (1 - min(1, k / 1.25)) ** 3; sink = 0; pl = {}
         for s, ya in ((1, 0.), (-1, 180.)): h = ST.turn((s * 34, s * off), sp); pl[s] = (h[0], h[1], ya + sp, sink)
     out = dict(o)
     for sd in (1, -1):
@@ -76,6 +76,8 @@ def main(folder=None):
                 c = K.animation(SK, [P_(o) for o in O], T, loop, tol=(.7, .12)); c["loop"] = True if loop else "hold_on_last_frame"; lace = [P[1].lace for P in F]
                 if min(lace) < .5: j = next(q for q, v in enumerate(lace) if v < .5); c["bones"].setdefault("lace", {})["scale"] = [0, 0, 0] if j == 0 else {"0.0": [1, 1, 1], f"{(j - 1) / FPS:.4f}": [1, 1, 1], f"{j / FPS:.4f}": [0, 0, 0]}
                 if b in "R5": c["bones"].setdefault("cd0", {})["scale"] = [0, 0, 0]
+                if info.get("place") == "melt":          # it runs: each half goes flat over the floor and wide, thick lumps last
+                    for g in "RL": c["bones"].setdefault("half" + g, {})["scale"] = {f"{q:.2f}": [round(1 + .16 * S(q, 3.0, 7.6), 3), round(1 - .93 * S(q, 2.8 + .5 * (g == "L"), 7.4 + .5 * (g == "L")) ** .9, 3), round(1 + .16 * S(q, 3.0, 7.6), 3)] for q in np.arange(0, 8.6, .25)}
                 if info.get("place") == "tear": c["bones"].setdefault("cd0", {})["scale"] = {"0.0": [1, 1, 1], "1.75": [1, 1, 1], "1.80": [0, 0, 0]}
                 if info.get("pace") or info.get("turns"): c["anim_time_update"] = "query.anim_time + query.delta_time * query.property('qol:pace') / 10"
                 clips[key] = c
@@ -85,6 +87,7 @@ def main(folder=None):
             if info.get("turns"): x["turns"] = round(info["turns"], 3)
             if info.get("danger"): x["danger"] = list(info["danger"])
             if info.get("strikes"): x["hit"] = [[h["a"], h["b"], h["limb"], h["power"]] for h in info["strikes"]]
+            if info.get("place") == "melt": x["coat"] = [[int(k * 9), k] for k in range(12)]          # flesh turns the colour of what it becomes
             if info.get("road"): r = info["road"]; x["road"] = [round((r(j / FPS) - r(0)) / 16, 2) for j in range(N)]
             if info.get("events"): x["ev"] = [[e["frame"], e["what"]] for e in info["events"]]
             for k in ("open", "links", "release", "behind"):
@@ -94,7 +97,7 @@ def main(folder=None):
                 for j, o in enumerate(O):
                     q = J[j]; side = 1 if b != "L" else -1; sn = np.array(q[7 if side > 0 else 12]) if b in "RL" or info["held"] == "maw" else (np.array(q[7]) + q[12]) / 2
                     if info["held"] == "mouth": p = sn - (0, 1.1, 0)
-                    else: at_ = {"maw": 1.25, "back": 1.0}[info["held"]]; into = np.array(q[20]) + (0, -.7 if info["held"] == "maw" else -.2, 0); w = S(j / FPS, at_, at_ + .3); p = (sn - (0, 1.1, 0)) * (1 - w) + into * w
+                    else: at_ = {"maw": 1.25, "back": 1.0}[info["held"]]; into = np.array(q[20]) + ((0, -.7, 0) if info["held"] == "maw" else (np.array(q[0]) - q[20]) * (.6, 0, .6) + (0, -.35, 0)); w = S(j / FPS, at_, at_ + .3); p = (sn - (0, 1.1, 0)) * (1 - w) + into * w; u = j / FPS; ch = S(u, at_ + .3, at_ + .6) * (1 - S(u, rel / FPS - .45, rel / FPS - .1)); p = p + np.array((.12 * math.sin(u * 17), -.42 * ch * S(u, at_ + .3, at_ + 1.5) + .24 * ch * math.sin(u * 17.6), .10 * ch * math.sin(u * 23)))          # chewed: thrown about, and lower with every bite
                     h.append([round(float(v), 2) for v in p])
                 x["held"] = h
             if n != "charge": settle(x, J, n in ("gape", "herd", "snatch"))
@@ -102,22 +105,22 @@ def main(folder=None):
         print(b, len(acts), "moves", flush=True)
     c0, c1 = V.fr.c0, V.fr.c1; out["2"]["climb"] = dict(plates=tops(V.LIE), stakes=stakes(V.LIE, np.linspace(24, c0 - 12, 6), 2)); out["3"]["climb"] = dict(plates=tops(V.LNECK), stakes=stakes(V.LNECK, np.linspace(c0 + 6, c1 - 12, 6), 8)); out["4"]["climb"] = dict(plates=tops(V.LCH), stakes=stakes(V.LCH, np.linspace(c1 - 40, c1 + 20, 5), 7))
     (BP / "scripts/hydra_data.js").write_text("// Written by tools/hydra/install.py from the drawn moves. Never edit by hand.\n// acts: i number of the clip, n ticks, hit [from, to, limb, power], road blocks forward, held where a caught one hangs, release tick in which it is let go, danger [from, to] when it can catch, ev [tick, what], open, links, j 21 joints of every second tick (tools/hydra/install.py: JN). climb: plates to stand on, stakes to break\nexport const BODIES = " + json.dumps(out, separators=(",", ":")) + ";\n")
-    geo = json.loads((ST.OUT / "hydra.geo.json").read_text()); PB.save(RP / "models/entity/hydra.geo.json", geo); (RP / "textures/entity/hydra").mkdir(parents=True, exist_ok=True); shutil.copyfile(ST.OUT / "hydra.png", RP / "textures/entity/hydra/hydra.png"); PB.save(RP / "animations/hydra.animation.json", {"format_version": "1.8.0", "animations": clips}); PB.save(ST.OUT / "moves.animation.json", {"format_version": "1.8.0", "animations": clips})
     for g in OUCH: clips[f"animation.qol_hydra.flinch_{g}"] = flinch(g)
+    geo = json.loads((ST.OUT / "hydra.geo.json").read_text()); PB.save(RP / "models/entity/hydra.geo.json", geo); (RP / "textures/entity/hydra").mkdir(parents=True, exist_ok=True); shutil.copyfile(ST.OUT / "hydra.png", RP / "textures/entity/hydra/hydra.png"); PB.save(RP / "animations/hydra.animation.json", {"format_version": "1.8.0", "animations": clips}); PB.save(ST.OUT / "moves.animation.json", {"format_version": "1.8.0", "animations": clips})
     ctl, rc, lang = {}, {}, []; ctl["controller.animation.qol_hydra_ouch"] = {"initial_state": "s0", "states": {f"s{i}": {**({"animations": ["o" + OUCH[(i - 1) // 2]]} if i else {}), "transitions": [{f"s{j}": f"query.property('qol:ouch') == {j}"} for j in range(1, 7) if j != i], "blend_transition": .04} for i in range(7)}}; hide = {"R": ["*L", "wt*", "lace"], "L": ["*R", "cd*", "lace"]}
     for b in A.M:
         acts = list(out[b]["acts"]); n = "hydra_" + b.lower(); go = lambda i: [{f"s{j}": f"query.property('qol:act') == {j}"} for j in range(len(acts)) if j != i]; MELT = {"walk": .3, "run": .25, "turn_r": .25, "turn_l": .25, "idle": .3}
         ctl[f"controller.animation.qol_{n}"] = {"initial_state": "s0", "states": {f"s{i}": {"animations": [f"a{i}"], "transitions": go(i), "blend_transition": MELT.get(a, .12), "blend_via_shortest_path": True} for i, a in enumerate(acts)}}
-        rc[f"controller.render.qol_{n}"] = {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"], **({"part_visibility": [{"*": True}, *[{q: False} for q in hide[b]]]} if b in hide else {})}
+        rc[f"controller.render.qol_{n}"] = {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"], **({"overlay_color": {"r": .42, "g": .03, "b": .035, "a": "math.min(0.62, query.property('qol:coat') * 0.06)"}} if b == "5" else {}), **({"part_visibility": [{"*": True}, *[{q: False} for q in hide[b]]]} if b in hide else {})}
         t = "t" if b in "RL" else b; PB.save(RP / f"entity/{n}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": f"qol:{n}", "materials": {"default": "entity_alphatest"}, "textures": {"default": "textures/entity/hydra/hydra"}, "geometry": {"default": "geometry.qol_hydra"}, "animations": {**{f"a{i}": f"animation.qol_hydra.{t}_{a}" for i, a in enumerate(acts)}, "acts": f"controller.animation.qol_{n}", **({**{"o" + g: f"animation.qol_hydra.flinch_{g}" for g in OUCH}, "ouch": "controller.animation.qol_hydra_ouch"} if b in "1234" else {})}, "scripts": {"animate": ["acts", "ouch"] if b in "1234" else ["acts"], "should_update_bones_and_effects_offscreen": "1.0"}, "render_controllers": [f"controller.render.qol_{n}"]}}})
-        B_ = dict(name="hydra", health=HEALTH, names=NAMES_, box={**{q: (2.6, 3.2) for q in "1234"}, "R": (1.8, 3.4), "L": (1.8, 3.4)}, dark=("1", "2", "3", "4", "R", "L")); e = PB.entity(B_, b, f"qol:{n}", acts, ["a"]); c = e["minecraft:entity"]["components"]
+        B_ = dict(name="hydra", health=HEALTH, names=NAMES_, box={**{q: (2.6, 3.2) for q in "1234"}, "R": (1.8, 3.4), "L": (1.8, 3.4)}, dark=("1", "2", "3", "4", "R", "L")); e = PB.entity(B_, b, f"qol:{n}", acts, ["a"] if b != "5" else ["a"] * 12); c = e["minecraft:entity"]["components"]
         if b in HEALTH: c["minecraft:damage_sensor"] = {"triggers": [{"cause": "all", "deals_damage": "no"}]}          # hydra.js counts every blow itself: only what is open can be hurt
         if b in "1234": e["minecraft:entity"]["description"]["properties"]["qol:ouch"] = {"type": "int", "range": [0, 6], "default": 0, "client_sync": True}          # which head has just been hit, and one of two numbers for each, so that the next blow shows too
         if b in "RL": c.pop("minecraft:boss", None)
         PB.save(BP / f"entities/{n}.json", e); lang.append(f"entity.qol:{n}.name={NAMES_[b]}")
     PB.save(RP / "animation_controllers/hydra.animation_controllers.json", {"format_version": "1.10.0", "animation_controllers": ctl}); PB.save(RP / "render_controllers/hydra.render_controllers.json", {"format_version": "1.8.0", "render_controllers": rc})
     PB.save(BP / "entities/hydra_plate.json", {"format_version": "1.26.0", "minecraft:entity": {"description": {"identifier": "qol:hydra_plate", "is_spawnable": False, "is_summonable": True}, "components": {"minecraft:type_family": {"family": ["qol_hydra", "inanimate"]}, "minecraft:collision_box": {"width": 1.15, "height": .5}, "minecraft:is_collidable": {}, "minecraft:physics": {"has_gravity": False, "has_collision": False}, "minecraft:knockback_resistance": {"value": 1.0}, "minecraft:movement": {"value": 0.0}, "minecraft:fire_immune": {}, "minecraft:health": {"value": 20, "max": 20}, "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}, "minecraft:conditional_bandwidth_optimization": {}}}})
-    PB.save(RP / "models/entity/hydra_plate.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.qol_hydra_plate", "texture_width": 16, "texture_height": 16}, "bones": [{"name": "root", "pivot": [0, 0, 0]}]}]}); PB.save(RP / "entity/hydra_plate.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": "qol:hydra_plate", "materials": {"default": "entity_alphatest"}, "textures": {"default": "textures/entity/hydra/hydra"}, "geometry": {"default": "geometry.qol_hydra_plate"}, "render_controllers": ["controller.render.default"]}}}); lang.append("entity.qol:hydra_plate.name=Hydra")
+    PB.save(RP / "models/entity/hydra_plate.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.qol_hydra_plate", "texture_width": 16, "texture_height": 16}, "bones": [{"name": "root", "pivot": [0, 0, 0]}]}]}); PB.save(RP / "entity/hydra_plate.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": "qol:hydra_plate", "materials": {"default": "entity_alphatest"}, "textures": {"default": "textures/entity/hydra/hydra"}, "geometry": {"default": "geometry.qol_hydra_plate"}, "render_controllers": ["controller.render.default"]}}}); lang += ["entity.qol:hydra_plate.name=Hydra", goop.write(BP, RP, ST.OUT, PB.save)]
     L = RP / "texts/en_US.lang"; t = [l for l in L.read_text(encoding="utf-8").splitlines() if not l.startswith("entity.qol:hydra_")]; L.write_text("\n".join(t + lang) + "\n", encoding="utf-8")
     for p in (BP / "scripts/hydra_data.js", RP / "animations/hydra.animation.json", RP / "models/entity/hydra.geo.json", RP / "textures/entity/hydra/hydra.png"): print(p.name, p.stat().st_size // 1024, "KB")
 CACHE = {}

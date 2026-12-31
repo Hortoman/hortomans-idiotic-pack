@@ -8,7 +8,7 @@ HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(HERE), str(HERE.pare
 import bedrock as K, unborn as U, head as H, changes as C, rig as G
 from hydra import opened, LINE
 from twins import Carried
-FPS = 20; DT = 1 / FPS; RIG = pickle.load(open("/tmp/hydra_rig.pkl", "rb")); fr = G.Frame(); SPN = G.spine(fr); NAMES = [z[0] for z in SPN] + ["hd"]; IX = {n: i for i, n in enumerate(NAMES)}; PAR = [IX[z[1]] if z[1] else -1 for z in SPN] + [IX["nk0"]]; TAG = {1: "R", -1: "L"}
+FPS = 20; DT = 1 / FPS; RIG = pickle.load(open("/tmp/hydra_rig.pkl", "rb")); RIG["faces"] = [((("tu" if f[5] == "bone" else "tr") + f[0][2:], *f[1:]) if f[0][:2] == "bd" and f[5] in ("bone", "rib") else f) for f in RIG["faces"]]; fr = G.Frame(); SPN = G.spine(fr); NAMES = [z[0] for z in SPN] + ["hd"]; IX = {n: i for i, n in enumerate(NAMES)}; PAR = [IX[z[1]] if z[1] else -1 for z in SPN] + [IX["nk0"]]; TAG = {1: "R", -1: "L"}
 unit = lambda v: np.array(v, float) / (np.linalg.norm(v) + 1e-12); sin, cos, pi = math.sin, math.cos, math.pi
 def S(t, a, b): x = min(1., max(0., (t - a) / (b - a))); return x * x * (3 - 2 * x)          # soft step
 def out(t, a, b): x = min(1., max(0., (t - a) / (b - a))); return 1 - (1 - x) ** 3
@@ -38,20 +38,26 @@ class Limb:
 LIMB = {(1, "ar"): Limb(RIG["limbs"][0][0], "bd0"), (-1, "ar"): Limb(RIG["limbs"][1][0], "bd0"), (1, "lg"): Limb(RIG["limbs"][2][0], "bd3"), (-1, "lg"): Limb(RIG["limbs"][3][0], "bd3")}; WT = np.array(RIG["limbs"][4][0][1], float) * (-1, 1, 1); CORD = [np.array(U.CORD[0], float)] + [np.array(U.CORD[i], float) for i in (3, 6)]; CEND = np.array(U.CORD[-1], float)
 TP = {}
 for s, sd in (("R", 1), ("L", -1)): e = [RIG["ends"][f"tg{i}{s}"].mean(0) for i in range(3)]; TP[sd] = [e[0] - (e[1] - e[0]) * .5, (e[0] + e[1]) / 2, (e[1] + e[2]) / 2, e[2] + (e[2] - e[1]) * .5]
+LIPS = []
+for i in range(4):          # where each piece of lip is hinged, on the right half, and which way the body runs there
+    z = [f[1] + (f[2] + f[3]) / 2 for f in RIG["faces"] if f[0] in (f"tu{i}R", f"tr{i}R")]; m = float(np.mean([q[2] for q in z])); a = float(np.interp(m, RP[:, 2], fr.S)) if RP[-1, 2] > RP[0, 2] else 0.; c = at(RP, a); t = unit(at(RT, a)); up = unit(np.cross(t, (1., 0, 0))); up = up if up[1] > 0 else -up; LIPS.append((c + up * 5 + (4., 0, 0), c - up * 20 + (13., 0, 0), t))
 class Skeleton:
     def __init__(s):
         s.d = {}; add = lambda n, par, h: s.d.__setitem__(n, dict(par=par, head=np.array(h, float))); add("root", None, (0, 0, 0))
         for sd, g in ((1, "R"), (-1, "L")):
             add("half" + g, "root", (0, 0, 0)); [add(NAMES[i] + g, NAMES[PAR[i]] + g if PAR[i] >= 0 else "half" + g, PIV[i]) for i in range(len(NAMES))]; add("jw" + g, "hd" + g, JAW); [add(f"tg{i}{g}", f"tg{i-1}{g}" if i else "jw" + g, TP[sd][i]) for i in range(3)]
             for k in ("ar", "lg"): L = LIMB[sd, k]; [add(f"{k}{j+1}{g}", f"{k}{j}{g}" if j else L.home + g, L.p[j]) for j in range(3)]
+        for sd, g in ((1, "R"), (-1, "L")):
+            for i in range(4): add(f"tu{i}{g}", f"bd{i}{g}", LIPS[i][0] * (sd, 1, 1)); add(f"tr{i}{g}", f"bd{i}{g}", LIPS[i][1] * (sd, 1, 1))
         add("wt1", "bd0L", WT[0]); add("wt2", "wt1", WT[1]); [add(f"cd{i}", f"cd{i-1}" if i else "bd1R", CORD[i]) for i in range(3)]; add("lace", "bd1R", PIV[0])
     def names(s): return list(s.d)
     def __getitem__(s, k): return s.d[k]
 SK = Skeleton()
+TURN = 1 if RT[len(RT) // 2][2] > 0 else -1          # a positive angle opens
 class St:
     """how one half stands"""
     def __init__(s, sd, rows, arm=None, leg=None, jaw=0, nod=0, splay=0, limp=0.):
-        s.sd = sd; s.p, s.q = frames(rows, sd); s.jaw, s.nod, s.splay, s.limp = jaw, nod, splay, limp; s.arm = foot(sd, "ar", arm); s.leg = foot(sd, "lg", leg); s.lash = 0.; s.t = 0.; s.wt = np.zeros(3); s.cord = 1.; s.lace = 1.; s.drag = np.zeros(3)
+        s.sd = sd; s.p, s.q = frames(rows, sd); s.jaw, s.nod, s.splay, s.limp = jaw, nod, splay, limp; s.arm = foot(sd, "ar", arm); s.leg = foot(sd, "lg", leg); s.lash = 0.; s.t = 0.; s.wt = np.zeros(3); s.cord = 1.; s.lace = 1.; s.drag = np.zeros(3); s.maw = 0.; s.mo = 0.; s.mt = 0.          # the lips of the hollow: how hard they chew, how far they gape, where in the bite they are
     def copy(s): o = object.__new__(St); o.__dict__ = {k: (v.copy() if isinstance(v, np.ndarray) else list(np.copy(x) for x in v) if isinstance(v, list) else v) for k, v in s.__dict__.items()}; return o
     def world(s):
         R = [None] * len(NAMES); M = mat(s.q)
@@ -71,6 +77,9 @@ class St:
             d0 = unit(tp[i+1] - tp[i]); d = Rj @ d0; w = s.lash * (i + 1) * .30; side = Rj @ F0[:, 0]; up = Rj @ F0[:, 1]; d = unit(d - s.drag * .045 * (i + 1) + 0 * d) if np.abs(s.drag).max() > .01 else d; d = unit(d * (1 - s.limp * (.45 + .2 * i)) + np.array((0, -1., 0)) * s.limp * (.55 + .25 * i) + side * w * sin(s.t * 7.3 - i * 1.1 + s.sd) + up * w * .8 * sin(s.t * 5.1 - i * 1.3)); l_ = np.linalg.norm(tp[i+1] - tp[i])
             if pt[1] + d[1] * l_ < 2.2: d[1] = np.clip((2.2 - pt[1]) / l_, -.98, .98); hz = math.hypot(d[0], d[2]); d[[0, 2]] = (d[[0, 2]] / hz if hz > .05 else unit(Rj @ F0[:, 2])[[0, 2]] * -1) * math.sqrt(1 - d[1] ** 2)
             f = Rt @ d0; c = np.cross(f, d); A = Rot.from_rotvec(unit(c) * math.atan2(np.linalg.norm(c), f @ d)).as_matrix() if np.linalg.norm(c) > 1e-6 else np.eye(3); Rt = A @ Rt; out[f"tg{i}{g}"] = (Rt, pt - Rt @ tp[i]); pt = pt + Rt @ (tp[i+1] - tp[i])
+        for i in range(4):
+            Rb, tb = out[f"bd{i}{g}"]; a = s.mo + s.maw * (38 * sin(s.mt - i * .95) - 4)
+            for n, j, q in (("tu", 0, -1), ("tr", 1, 1)): c = LIPS[i][j] * (s.sd, 1, 1); A = Rb @ Rot.from_rotvec(np.radians(a * q * s.sd * TURN * (1. if n == "tu" else .8)) * LIPS[i][2]).as_matrix(); out[f"{n}{i}{g}"] = (A, Rb @ c + tb - A @ c)
         for k, v in (("ar", s.arm), ("lg", s.leg)):
             L = LIMB[s.sd, k]; h = IX[L.home]; S_ = P[h] + R[h] @ (L.p[0] - PIV[h]); E, W, A, B, Ry = L.solve(S_, v[0], float(v[1]), v[2])
             for j, (r, p) in enumerate(((A, S_), (B, E), (Ry, W))): out[f"{k}{j+1}{g}"] = (r, p - r @ L.p[j])
@@ -98,7 +107,7 @@ def foot(sd, k, spec):
 def blend(A, B, w, by=None):
     """by: {bone: its own share}, so that a movement can run along the neck"""
     o = B.copy(); W = np.array([(by or {}).get(n, w) for n in NAMES])[:, None]; o.p = A.p * (1 - w) + B.p * w; o.q = mix(A.q, B.q, W)
-    for k in ("jaw", "nod", "splay", "limp", "lash", "cord", "wt"): setattr(o, k, getattr(A, k) * (1 - w) + getattr(B, k) * w)
+    for k in ("jaw", "nod", "splay", "limp", "lash", "cord", "wt", "maw", "mo", "mt"): setattr(o, k, getattr(A, k) * (1 - w) + getattr(B, k) * w)
     for k in ("arm", "leg"): a, b = getattr(A, k), getattr(B, k); d = np.linalg.norm(a[0] - b[0]); f = a[0] * (1 - w) + b[0] * w; f[1] += min(d * .22, 12) * sin(pi * w); setattr(o, k, [f, a[1] * (1 - w) + b[1] * w, unit(a[2] * (1 - w) + b[2] * w + (np.array((A.sd * 1.1, 0, 0)) * sin(pi * w) if a[2] @ b[2] < .3 else 0))])
     o.lace = A.lace if w < .5 else B.lace; return o
 def wave(t, a, b, order, lag):

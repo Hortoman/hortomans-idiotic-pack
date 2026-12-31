@@ -5,7 +5,9 @@ import numpy as np
 import moves as V, react as RE, changes as C
 from moves import St, S, out, bump, blend, wave, pair, each, cp, both, NECK, IX, PIV, D, WAIT, SQZ, FOUR, TWO, OPEN, LIE, LNECK, LCH, LOOK, GRAB, RING, fr, sin, cos, pi, unit, above, shifted, zero, On, Oc
 import unborn as U
-for _s in (1, -1): V.LOOK[_s].leg[0][1] += 4.5          # the foot of a twin stands on the floor, not in it
+for _s in (1, -1):
+    for _q in (V.LOOK, V.GRAB, V.RING): _q[_s].leg[2] = V.unit((_s * .15, 1, -1.))          # knee up and back, never through the floor
+    V.LOOK[_s].leg[0][1] += 1          # the foot of a twin stands on the floor, not in it
 YAWS = ("bd0", "nk11", "nk10", "nk9", "nk8", "nk7", "nk6"); BODY = ("bd0", "bd1", "bd2", "bd3", "tl0", "tl1", "tl2")
 def yaw(s, a): [s.turn(n, (0, 1, 0), a / len(YAWS)) for n in YAWS] if abs(a) > .01 else 0; return s
 # ---- where necks can be: low and far, reared up, for a neck that is whole, parted, or on an opened body
@@ -165,7 +167,7 @@ def fed(T=4.6, drop=1.25):
         for sd in (1, -1):
             s = o[sd]; up = S(t, 0, .55); ov = S(t, .5, drop); bk = S(t, drop + .25, drop + 1.1); q = blend(LOW[4][sd], REAR[4][sd], up) if sd > 0 else blend(LOW[4][sd], s, S(t, .1, .9)); q.arm, q.leg = s.arm, s.leg
             if sd > 0: [q.turn(f"nk{i}", (1, 0, 0), 9.5 * ov * (1 - bk)) for i in range(2, 11)]; [q.turn(f"nk{i}", (0, 1, 0), 3.0 * ov * (1 - bk)) for i in range(0, 8)]; q = blend(q, s, bk); q.jaw = 6 + 32 * bump(t, drop - .1, drop + .7) + s.jaw * bk
-            ch = sum(bump(t, a, a + .42) for a in (drop + .3, drop + .8, drop + 1.3)); sp = bump(t, T - .95, T - .3); q.p[0] += -sd * 9.5 * ch * 1.0 + sd * 6 * sp; q.p[1] += 4 * ch * 0 - 5 * bump(t, T - 1.2, T - .8); q.arm = [q.arm[0].copy(), *q.arm[1:]]; [q.turn(f"nk{i}", (0, 1, 0), -sd * 1.2 * ch) for i in range(6, 12)]; q.bend("bd0", (1, 0, 0), -7 * sp + 4 * ch); P[sd] = q
+            ch = sum(bump(t, a, a + .42) for a in (drop + .3, drop + .8, drop + 1.3)); sp = bump(t, T - .95, T - .3); q.p[0] += -sd * 9.5 * ch * 1.0 + sd * 6 * sp; q.p[1] += 4 * ch * 0 - 5 * bump(t, T - 1.2, T - .8); q.arm = [q.arm[0].copy(), *q.arm[1:]]; [q.turn(f"nk{i}", (0, 1, 0), -sd * 1.2 * ch) for i in range(6, 12)]; q.bend("bd0", (1, 0, 0), -7 * sp + 4 * ch); q.mo = 36 * S(t, .3, drop) * (1 - S(t, drop + .2, drop + .4)) + 40 * sp; q.maw = S(t, drop + .25, drop + .45) * (1 - S(t, T - 1.2, T - .9)); q.mt = 2 * pi * 2.6 * t; P[sd] = q
         return fix({q: above(s) for q, s in P.items()}, 4, t)
     return f, T
 def maw(go=.85, end=1.05):
@@ -173,13 +175,13 @@ def maw(go=.85, end=1.05):
     def f(t):
         P = cp(OPEN)
         def g(s, sd):
-            w, x, bk = S(t, 0, go), out(t, go, end), S(t, end + .4, end + 1.25); [s.bend(f"nk{i}", (1, 0, 0), (-1.8 * w + 0.6 * x) * (1 - bk)) for i in range(12)]; yaw(s, sd * -24 * w * (1 - bk)); s.p += np.array((sd * (7 * w * (1 - x) - 15 * out(t, end - .02, end + .06) * (1 - bk)), 6 * w * (1 - x) - 9 * x * (1 - bk), 12 * w * (1 - x))); s.bend("bd0", (1, 0, 0), (-9 * w * (1 - x) + 6 * x) * (1 - bk)); s.jaw += 18 * w * (1 - x)
+            w, x, bk = S(t, 0, go), out(t, go, end), S(t, end + .4, end + 1.25); [s.bend(f"nk{i}", (1, 0, 0), (-1.8 * w + 0.6 * x) * (1 - bk)) for i in range(12)]; yaw(s, sd * -24 * w * (1 - bk)); s.p += np.array((sd * (7 * w * (1 - x) - 15 * out(t, end - .02, end + .06) * (1 - bk)), 6 * w * (1 - x) - 9 * x * (1 - bk), 12 * w * (1 - x))); s.bend("bd0", (1, 0, 0), (-9 * w * (1 - x) + 6 * x) * (1 - bk)); s.jaw += 18 * w * (1 - x); s.mo = 40 * w * (1 - out(t, end - .02, end + .06)) - 26 * out(t, end - .02, end + .06) * (1 - bk)
         return fix(each(P, g), 4, t)
     road = lambda t: 16 * 4.6 * S(t, go - .05, end + .12); return f, end + 1.35, road
 def inhale(T=3.6):
     def f(t):
         P = cp(OPEN); i = S(t, .5, 1.0) * (1 - S(t, 2.5, 2.8)); sn = out(t, 2.75, 2.85) * (1 - S(t, 3.0, T - .05))
-        def g(s, sd): s.p[0] += sd * (6 * i - 11 * sn); s.p[1] += 3 * i - 3 * sn; s.bend("bd0", (1, 0, 0), -6 * i + 3 * sn); yaw(s, sd * -20 * i); [s.bend(f"nk{j}", (1, 0, 0), -1.5 * i) for j in range(4, 12)]; s.jaw += 20 * i + 2 * i * sin(t * 29); s.p[0] += sd * 1.2 * i * sin(t * 26)
+        def g(s, sd): s.p[0] += sd * (6 * i - 11 * sn); s.p[1] += 3 * i - 3 * sn; s.bend("bd0", (1, 0, 0), -6 * i + 3 * sn); yaw(s, sd * -20 * i); [s.bend(f"nk{j}", (1, 0, 0), -1.5 * i) for j in range(4, 12)]; s.jaw += 20 * i + 2 * i * sin(t * 29); s.mo = 34 * i + 4 * i * sin(t * 23) - 26 * sn; s.p[0] += sd * 1.2 * i * sin(t * 26)
         return fix(each(P, g), 4, t)
     return f, T
 def herd(go=.95, end=1.45):
@@ -261,25 +263,28 @@ for b, L in ((2, LIE), (3, LNECK), (4, LCH)): add(b, "fall", down(b, L), 1.95, e
 def twin(name, f, T, loop=0, **i): add("R", name, f, T, loop, k=1.1, **i); M.setdefault("L", {})[name] = M["R"][name]
 def stand(t, T=2.4):
     w = 2 * pi * t / T; P = cp(LOOK)
-    def g(s, sd): s.lace = 0; s.cord = 0; s.p[1] += 2.5 * sin(w); s.p[0] += 2 * sin(w * 2); [s.bend(f"nk{i}", (1, 0, 0), 2.0 * (sin(2 * w - .3 * i) + sin(.3 * i))) for i in range(12)]; [s.bend(f"nk{i}", (0, 1, 0), 1.6 * sin(w - .2 * i)) for i in range(12)]; s.jaw = 18 + 9 * sin(3 * w); s.t = 0; s.wt += np.array((14, 9, 20)) * sin(3 * w)
+    def g(s, sd): s.lace = 0; s.cord = 0; s.p[1] += 2.5 * sin(w); s.p[0] += 2 * sin(w * 2); [s.bend(f"nk{i}", (1, 0, 0), 2.0 * (sin(2 * w - .3 * i) + sin(.3 * i))) for i in range(12)]; [s.bend(f"nk{i}", (0, 1, 0), 1.6 * sin(w - .2 * i)) for i in range(12)]; s.jaw = 18 + 9 * sin(3 * w); s.t = 0; s.wt += np.array((14, 9, 20)) * sin(3 * w); s.maw = .30; s.mt = 2 * w
     return each(P, g)
 twin("idle", stand, 2.4, 1, events=ev((.3, "breath")))
-def trot(t):
-    P = V.run(t * V.RUN_T / 1.3); return P
-twin("walk", trot, 1.3, 1, pace=V.RUN_STRIDE / 16 / 1.3, events=ev((0., "gallop"), (.65, "gallop"))); twin("run", V.run, V.RUN_T, 1, pace=V.RUN_STRIDE / 16 / V.RUN_T, events=ev((0., "gallop"), (.46, "gallop")))
+def gnash(P, k, ph):
+    for s in P.values(): s.maw = k; s.mt = ph; s.mo = 6.
+    return P
+def trot(t): return gnash(V.run(t * V.RUN_T / 1.3), .45, 2 * pi * t / 1.3)
+def gallop(t): return gnash(V.run(t), .55, 2 * pi * t / V.RUN_T)
+twin("walk", trot, 1.3, 1, pace=V.RUN_STRIDE / 16 / 1.3, events=ev((0., "gallop"), (.65, "gallop"))); twin("run", gallop, V.RUN_T, 1, pace=V.RUN_STRIDE / 16 / V.RUN_T, events=ev((0., "gallop"), (.46, "gallop")))
 def snatch(t, go=.42, end=.60):
     """in full run: jaws laid flat like mandibles, wide, then shut on what is there"""
     P = V.run(t); Q = {}
-    for sd in (1, -1): s = P[sd]; g = S(t, .05, go) * (1 - S(t, end + .15, end + .75)); q = blend(s, GRAB[sd], g * .95); q.p, q.arm, q.leg = s.p, s.arm, s.leg; q.q[IX["bd1"]] = s.q[IX["bd1"]]; x = out(t, go, end); [q.turn(f"nk{i}", (1, 0, 0), (3.0 * g * (1 - x) - 2.3 * x * g)) for i in range(3, 12)]; q.jaw = s.jaw * (1 - g) + g * (48 * (1 - out(t, end - .04, end + .02)) + 1 * out(t, end - .04, end + .02)); q.t = 0; Q[sd] = q
+    for sd in (1, -1): s = P[sd]; g = S(t, .05, go) * (1 - S(t, end + .15, end + .75)); q = blend(s, GRAB[sd], g * .95); q.p, q.arm, q.leg = s.p, s.arm, s.leg; q.q[IX["bd1"]] = s.q[IX["bd1"]]; x = out(t, go, end); [q.turn(f"nk{i}", (1, 0, 0), (3.0 * g * (1 - x) - 2.3 * x * g)) for i in range(3, 12)]; q.jaw = s.jaw * (1 - g) + g * (48 * (1 - out(t, end - .04, end + .02)) + 1 * out(t, end - .04, end + .02)); q.t = 0; q.maw = .5; q.mt = 2 * pi * t / V.RUN_T; q.mo = 6 + 22 * S(t, .3, end); Q[sd] = q
     return Q
 N3 = V.RUN_T * 1.5; twin("snatch", snatch, V.RUN_T * 2, road=lambda t: V.RUN_STRIDE * t / V.RUN_T, danger=[fr_(.42), fr_(.66)], strikes=[], events=ev((.05, "wail"), (.42, "swish"), (.6, "snap"), (.92, "gallop"), (1.4, "gallop")))
 def swallow(t, T=3.4, drop=1.0):
     """over its own shoulder, into its own open back"""
     P = {}; w = 2 * pi * t / .8
     for sd in (1, -1):
-        s = LOOK[sd].copy(); d = DROP[sd]; ov = S(t, 0, drop - .1); bk = S(t, drop + .35, drop + 1.3); q = blend(blend(GRAB[sd], d, ov), s, bk); q.arm, q.leg = s.arm, s.leg; q.jaw = 5 * (1 - S(t, drop - .1, drop)) + 36 * S(t, drop - .1, drop) * (1 - bk) + s.jaw * bk; ch = S(t, drop + .3, drop + .5) * (1 - S(t, T - .9, T - .7)); q.p[1] += 3.4 * ch * sin(w * 1.6); q.bend("bd1", (0, 0, 1), 7 * ch * sin(w * .8)); sp = bump(t, T - .85, T - .3); q.p[1] += -7 * bump(t, T - 1.1, T - .7) + 11 * sp; q.lace = 0; P[sd] = q
+        s = LOOK[sd].copy(); d = DROP[sd]; ov = S(t, 0, drop - .1); bk = S(t, drop + .35, drop + 1.3); q = blend(blend(GRAB[sd], d, ov), s, bk); q.arm, q.leg = s.arm, s.leg; q.jaw = 5 * (1 - S(t, drop - .1, drop)) + 36 * S(t, drop - .1, drop) * (1 - bk) + s.jaw * bk; ch = S(t, drop + .3, drop + .5) * (1 - S(t, T - .9, T - .7)); q.p[1] += 3.4 * ch * sin(w * 1.6); q.bend("bd1", (0, 0, 1), 7 * ch * sin(w * .8)); sp = bump(t, T - .85, T - .3); q.p[1] += -7 * bump(t, T - 1.1, T - .7) + 11 * sp; q.lace = 0; q.mo = 40 * S(t, .1, drop - .1) * (1 - S(t, drop + .12, drop + .30)) + 44 * sp; q.maw = 1.1 * ch; q.mt = 2 * pi * 2.8 * t; P[sd] = q
     return P
-DROP = both(lambda sd: St(sd, *fr.twin(sd, 0, "drop", .4), jaw=20, limp=.6)); twin("swallow", swallow, 3.4, held="back", release=fr_(2.85), events=ev((.1, "chew"), (1.35, "bite2"), (1.85, "bite2"), (2.35, "bite2"), (2.85, "throw")))
+DROP = both(lambda sd: St(sd, *fr.twin(sd, 0, "drop", .4), jaw=20, limp=.6)); twin("swallow", swallow, 3.4, held="back", release=fr_(2.85), events=ev((.1, "chew"), (1.3, "grind"), (1.5, "bite2"), (1.75, "grind"), (2.0, "bite2"), (2.25, "grind"), (2.45, "bite2"), (2.65, "grind"), (2.85, "throw")))
 def whip(t, go=.6, end=.95):
     P = cp(LOOK)
     def g(s, sd): dn = S(t, 0, go * .8); x = S(t, go, end); up = S(t, end + .1, end + .8); q = blend(s, GRAB[sd], dn * (1 - up)); q.arm, q.leg = s.arm, s.leg; [q.turn(f"nk{i}", (0, 1, 0), sd * (-9 * dn * (1 - x) + 9 * x) * (1 - up)) for i in range(4, 12)]; q.jaw = 34 * dn * (1 - up) + s.jaw * up; q.lace = 0; return q
@@ -298,7 +303,47 @@ def stumble(t, T=1.7):
     def g(s, sd): e = 1 - S(t, .8, T - .05); j = bump(t, 0, .6); s = blend(s, LOOK[sd], S(t, 0, .3)) if t < .3 else s; s.p += np.array((sd * 16 * j, -10 * S(t, .1, .4) * e, 0)); s.bend("bd1", (0, 0, 1), sd * 14 * sin(t * 6) * e * S(t, 0, .2)); [s.bend(f"nk{i}", (0, 1, 0), sd * 5 * sin(t * 8 - .2 * i) * e * S(t, 0, .15)) for i in range(12)]; s.jaw = 18 + 22 * j; s.lace = 0; return s
     return share(P, g)
 twin("stumble", stumble, 1.7, open=[2, 28], events=ev((0., "burst"), (.05, "wail"), (.4, "thud")))
-add("5", "feast", V.feast, V.END_T, k=.8, place="ring", events=ev((0., "wail"), (1.0, "snap"), (1.35, "burst"), *[(1.9 + .385 * i, "chew") for i in range(14)], (4.2, "wail"))); add("5", "death", V.death, 6.5, k=.5, place="sink", events=ev((.1, "chew"), (.5, "chew"), (1.6, "wail"), (2.7, "thud"), (3.4, "gasp"), (4.0, "twitch"))); M["5"] = {"idle": M["5"].pop("feast"), "death": M["5"]["death"]}
+def tips(s):
+    R = s.world(); P = [None] * len(R)
+    for i in range(len(R)): P[i] = s.p if V.PAR[i] < 0 else P[V.PAR[i]] + R[V.PAR[i]] @ (PIV[i] - PIV[V.PAR[i]])
+    h = IX["hd"]; return P[h] + R[h] @ (TIP_ - PIV[h]), P
+TIP_ = PIV[IX["hd"]] + V.F0 @ np.array((0, -2., -72.)); JO = ("nk10", "nk7", "nk4", "nk2")
+def head_to(s, goal, n=6):
+    """the neck finds a way for the teeth to a place"""
+    for _ in range(n):
+        t, P = tips(s); e = np.array(goal, float) - t; L = np.linalg.norm(e)
+        if L < .8: break
+        e *= min(1, 26 / L); J = np.array([np.cross(a, t - P[IX[j]]) for j in JO for a in ((1., 0, 0), (0, 1., 0))]).T; q = np.clip(np.degrees(J.T @ np.linalg.solve(J @ J.T + 90 * np.eye(3), e)), -14, 14); [(s.turn(j, (1, 0, 0), q[2 * i]), s.turn(j, (0, 1, 0), q[2 * i + 1])) for i, j in enumerate(JO)]
+    return s
+HOLE = (0., 66., -118.); BITE_T = 2.3          # where the head hangs when the back of the other has it, and for how long
+def snagged(t, T=BITE_T):
+    """it bit into the other one's back, and the back bit back: head in the grinder to the eyes, pulls, pulls, tears loose"""
+    P = cp(LOOK); hold = 1 - S(t, T - .55, T - .38); tug = sin(2 * pi * 2.4 * t) * hold * S(t, .15, .4); free_ = bump(t, T - .5, T)
+    def g(s, sd):
+        s.p[2] += 9 * abs(tug) - 5 * hold + 20 * free_; s.p[1] += -5 * abs(tug) + 10 * free_; s.bend("bd1", (0, 0, 1), sd * 5 * tug); s = head_to(s, np.array(HOLE) + (4 * sin(t * 21), -7 * S(t, .3, T - .6) + 3 * tug, 2 * tug), 9) if hold > .02 else s; q = blend(LOOK[sd], s, 1 - S(t, T - .5, T - .1)) if t > T - .5 else s; q.arm, q.leg = s.arm, s.leg; [q.bend(f"nk{i}", (1, 0, 0), -3.4 * free_) for i in range(4, 12)]
+        q.bend("hd", (0, 0, 1), 16 * tug); q.jaw = 14 + 10 * abs(tug) + 26 * free_; q.lace = 0; q.maw = .5; q.mt = t * 9; q.wt = q.wt + np.array((25, 12, 30)) * sin(t * 19) * hold; return q
+    return share(P, g)
+def chomp(t, T=BITE_T):
+    """and this one feels something in its back, and does what a back like that does"""
+    P = cp(LOOK); on = S(t, .02, .2) * (1 - S(t, T - .6, T - .35)); w = 2 * pi * 2.4 * t
+    def g(s, sd):
+        s.p[1] += -9 * on - 4 * on * sin(w); s.p[0] += sd * 5 * on * sin(w * .5); s.bend("bd1", (0, 0, 1), sd * 6 * on * sin(w * .5 + 1)); s.arm[0] = s.arm[0] + (sd * 12 * on, 0, -8 * on); s.leg[0] = s.leg[0] + (sd * 12 * on, 0, 8 * on); [s.bend(f"nk{i}", (1, 0, 0), (-3.0 + 1.2 * sin(w - .3 * i)) * on) for i in range(3, 12)]; [s.bend(f"nk{i}", (0, 1, 0), sd * 2.6 * on * sin(w * .5 - .2 * i)) for i in range(12)]; s.jaw += 20 * on; s.lace = 0; s.maw = 1.15 * on; s.mt = w; s.mo = 30 * bump(t, 0, .22) + 40 * bump(t, T - .6, T - .1); return s
+    return share(P, g)
+bites = ev(*[(.15 + .29 * i, "grind") for i in range(6)]); twin("snagged", snagged, BITE_T, events=ev((.02, "wail"), (1.0, "wail"), (1.85, "burst"))); twin("chomp", chomp, BITE_T, events=[*ev((.02, "snap")), *bites, *ev((1.85, "burst"))])
+def feast(t):
+    """each has its head in the back of the other, and each back chews"""
+    P = V.feast(t); g = S(t, 1.2, 1.7); w = 2 * pi * 2.2 * t
+    for sd in (1, -1): s = P[sd]; o = .5 * (sd < 0); s.mo = 40 * S(t, .3, 1.0) * (1 - S(t, 1.25, 1.45)); s.maw = .5 * (1 - g) + 1.2 * g; s.mt = w + o; plunge = g * (.5 + .5 * sin(w * .5 + o)); [s.bend(f"nk{i}", (1, 0, 0), 1.1 * plunge) for i in range(0, 9)]; s.bend("hd", (0, 0, 1), 14 * g * sin(w + o)); s.p[1] -= 3 * g * abs(sin(w * .5 + o))
+    return P
+MELT_T = 8.5
+def death(t):
+    """nothing in it holds any more: the necks sag into the backs, the legs go soft, and what is left runs down into its own muck. install.py flattens it at the end"""
+    P = feast(V.END_T + min(t, .8) * (1 - .4 * min(t, .8)));
+    for sd in (1, -1):
+        s = P[sd]; k = 1 - S(t, .2, 2.6); a = 1.3 + .35 * (sd < 0); sag, run_ = S(t, a, a + 2.9), S(t, 2.6, 5.6); [s.bend(f"nk{i}", (1, 0, 0), 1.2 * k * sin(t * 9 - i * .3)) for i in range(12)]; s.p[0] += 1.6 * sin(t * 23 + sd) * k; F = V.FELL[sd].copy(); F.p[1] -= 7
+        s = blend(s, F, sag, {**wave(t, a - .1, a + 2.1, NECK, .07), **{n: sag for n in BODY}}); s.maw = 1.2 * k; s.mt = 2 * pi * 2.2 * V.END_T + 2 * pi * (2.2 * t - .30 * min(t, 2.6) ** 2); s.mo = 30 * run_; s.p[1] += 4 * bump(t, a + 1.9, a + 2.5); s.jaw = 12 + 26 * bump(t, a, a + 2.8) + 16 * run_; [s.bend(f"nk{i}", (0, 0, 1), 1.6 * run_ * sin(i * 1.3 + sd)) for i in range(12)]; s.wt += np.array((20, 0, 40)) * bump(t, 3.2, 3.7); s.splay = 0; s.lace = 0; P[sd] = s
+    return P
+add("5", "feast", feast, V.END_T, k=.8, place="ring", events=ev((0., "wail"), (1.0, "snap"), (1.35, "burst"), *[(1.9 + .3 * i, "grind") for i in range(18)], (4.2, "wail"))); add("5", "death", death, MELT_T, k=.4, place="melt", events=ev((.1, "grind"), (.5, "grind"), (.9, "grind"), (1.2, "goop"), (1.7, "wail"), (2.6, "slump"), (3.5, "slump"), (3.9, "gasp"), (5.0, "slump"), (6.2, "bubble"), (7.2, "bubble"))); M["5"] = {"idle": M["5"].pop("feast"), "death": M["5"]["death"]}
 add(1, "limp", V.limp, 3., 1); add(1, "wake", V.wake, 7.2, events=ev((.4, "twitch"), (1.5, "gasp"), (2.9, "creak"), (3.6, "creak"), (5.55, "roar")))
 def frames(b, name):
     """a move, drawn and then felt"""
