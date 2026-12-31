@@ -1,10 +1,10 @@
 // The second trade of the floor (floor.js): a small wild animal that dies in the giant taiga leaves a body; it sinks in its first night, and two days later ferns stand in a ring of turned soil.
 // In the record: r.grave = [[step on the ground, hour it died, x, y, z, way it lies], ...]; y is the first free height. A step is worked out from the hour when somebody is near: no day() is needed.
-// The place for the burying beetle, once it has a body: a grave begins at the end of settle(), gravesNear() says where one lies, and it ends in advance(), at RING.
+// The place for the burying beetle, once it has a body: a grave begins at the end of layAt(), gravesNear() says where one lies, and it ends in advance(), at RING.
 import { world, system } from "@minecraft/server";
 import { timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
-import { SIGN, squareOf, recordOf, records, touch, changed, save, today, floorOn, around, isWood, wild, logsIn, carpentry, farFromMounds, watched, groundAt, sortOf, sign, put, sprout, later, unloaded } from "./floor.js";
+import { SIGN, squareOf, recordOf, records, touch, changed, save, today, floorOn, around, isWood, wild, logsIn, carpentry, farFromMounds, watched, groundAt, sortOf, sign, put, sprout, later, soon, unloaded } from "./floor.js";
 
 export const CARCASS = "qol:floor_carcass";
 // Small, from the game's own files (1.26.71): no wider than .6 and no higher than 1 as it stands, at most 6 health when grown. The size alone will not do: a wolf is as big as a chicken. The young of the two hunters that size count, and no wolf.
@@ -13,7 +13,7 @@ export const BODY = 1, SUNK = 2, HALF = 3, LEAVES = 11, LOW = 12, RING = 13, FER
 const DUE = [[59, FERNS], [11, RING], [8, LOW], [5, LEAVES], [4, HALF], [2, SUNK]];          // guess: hours of the game after it begins to sink
 const DUSK = 13, REST = 10;                                    // it begins to sink at dusk; guess: days until a finished ring is forgotten and another may lie there
 const APART = 10, FROM_LOG = 12, PER_SQUARE = 2, MOST = 60;    // blocks between two, from the middle of a log; how many in a square and in the whole record
-const PAUSE = 400, ASKED = 4, FALLEN = 22;                     // ticks until the same place is asked again, places at once, and ticks until the animal that fell is gone (20 on the server)
+const PAUSE = 400, ASKED = 8, FALLEN = 22;                     // ticks until the same place is asked again, places at once, and ticks until the animal that fell is gone (20 on the server)
 const FAR = 72, CLOSE = 10, HOUSE = 8, HOME = "qol_home", AIR = "minecraft:air", LITTER = "minecraft:leaf_litter", FERN = "minecraft:fern";
 const TAKES = new Set([AIR, LITTER, "minecraft:short_grass"]), EARTH = /^minecraft:(grass_block|podzol|dirt|coarse_dirt|mycelium|moss_block)$/;
 const ROUND = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]], SPOTS = [...ROUND, [2, 0], [-2, 0], [0, 2], [0, -2]];
@@ -86,29 +86,31 @@ function room() {
 }
 const crowded = (x, z) => gravesNear(x, z, APART).length > 0 || (recordOf(squareOf(x), squareOf(z))?.grave?.length ?? 0) >= PER_SQUARE;
 const lone = (dim, x, y, z) => { const a = { x: x - HOUSE, y: y - 4, z: z - HOUSE }, b = { x: x + HOUSE, y: y + HOUSE, z: z + HOUSE }; return wild(dim, a, b, [SIGN, CARCASS]) && !carpentry(dim, a, b, y + 1); };
-/** Lays the body beside where it fell, on the first spot that is good. */
+/** Lays the body on this spot if it is good. */
+function layAt(dim, x, y, z) {
+  const g = [BODY, hour(), x, y, z, Math.floor(Math.random() * 4)], here = place(dim, g, [0, 0]);
+  if (!here || crowded(x, z) || logNear(x, z)) return false;
+  const h = (g[3] = here.location.y);
+  if (!EARTH.test(dim.getBlock({ x, y: h - 1, z }).typeId) || dim.getTopmostBlock({ x, z }).location.y > h) return false;      // under the open sky, or under leaves: no cave and no roof
+  if (trunks(dim, x, h, z) || ROUND.filter((q) => place(dim, g, q)).length < 5) return false;
+  room(); (touch(squareOf(x), squareOf(z)).grave ??= []).push(g); put(here, body(g, BODY)); save(); return true;
+}
+/** Looks for a spot beside where it fell, one question for each tick. */
 export function settle(dim, x, y, z) {
-  if (!isWood(dim, x, y, z) || !loaded(dim, x, y, z, HOUSE) || !lone(dim, x, y, z) || !farFromMounds(x, z)) return false;
-  const first = Math.floor(Math.random() * 8);
-  for (let k = 0; k < SPOTS.length; k++) {
-    const c = SPOTS[k < 8 ? (k + first) % 8 : k], g = [BODY, hour(), x + c[0], y, z + c[1], Math.floor(Math.random() * 4)], [, , a, , b] = g, here = place(dim, g, [0, 0]);
-    if (!here || crowded(a, b) || logNear(a, b)) continue;
-    const h = (g[3] = here.location.y);
-    if (!EARTH.test(dim.getBlock({ x: a, y: h - 1, z: b }).typeId) || dim.getTopmostBlock({ x: a, z: b }).location.y > h) continue;      // under the open sky, or under leaves: no cave and no roof
-    if (trunks(dim, a, h, b) || ROUND.filter((q) => place(dim, g, q)).length < 5) continue;
-    room(); (touch(squareOf(a), squareOf(b)).grave ??= []).push(g); put(here, body(g, BODY)); save(); return true;
-  }
-  return false;
+  const first = Math.floor(Math.random() * 8), spots = SPOTS.map((_, k) => SPOTS[k < 8 ? (k + first) % 8 : k]);
+  const next = () => { const c = spots.shift(); if (c && !layAt(dim, x + c[0], y, z + c[1])) soon(next); };
+  soon(() => { if (world.gameRules.mobGriefing !== false && loaded(dim, x, y, z, HOUSE) && isWood(dim, x, y, z) && lone(dim, x, y, z)) soon(() => { if (farFromMounds(x, z)) soon(next); }); });
 }
 /** The game tells of a death at once and keeps the animal for a second, but its lead is off by then and lies on the ground beside it (seen on the server). */
 function died(e) {
   const m = e.deadEntity, kind = SMALL.get(m.typeId); if (!kind || !m.isValid || m.dimension.id !== "minecraft:overworld" || (kind === "young" && !m.getComponent("minecraft:is_baby"))) return;
   const { x, y, z } = m.location, t = system.currentTick, dim = m.dimension; asked = asked.filter((a) => a.until > t);
   if (asked.length >= ASKED || asked.some((a) => Math.hypot(a.x - x, a.z - z) < APART) || crowded(x, z)) return;
-  if (m.nameTag || m.getComponent("minecraft:is_tamed") || m.getTags().some((n) => n === HOME || n.startsWith("qolzoo"))) return;
+  const name = m.hasTag("qol_bar") ? m.getDynamicProperty("qol:orig") : m.nameTag;          // the health bar borrows the name tag of whatever a player hits
+  if (name || m.getComponent("minecraft:is_tamed") || m.getTags().some((n) => n === HOME || n.startsWith("qolzoo"))) return;
   if (dim.getEntities({ type: "minecraft:item", location: m.location, maxDistance: 4 }).some((i) => i.getComponent("minecraft:item")?.itemStack?.typeId === "minecraft:lead")) return;
   asked.push({ x, z, until: t + PAUSE }); const at = [x, y + 0.01, z].map(Math.floor);
-  system.runTimeout(timed("floor", () => { try { if (floorOn() && world.gameRules.mobGriefing !== false) settle(dim, ...at); } catch (err) { if (!unloaded(err)) warnOnce("floor-settle", err); } }), FALLEN);
+  system.runTimeout(() => settle(dim, ...at), FALLEN);          // switched off meanwhile, floor.js drops the job
 }
 /** Born beside something built: it belongs to somebody, wherever it dies. */
 function born(e) {
