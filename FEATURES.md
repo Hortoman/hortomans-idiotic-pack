@@ -66,6 +66,13 @@ Jungle, savanna and flower forest, in daylight. It wanders until it sees you (32
 
 Both drop a **mantis head**, worn like a pumpkin: the female then leaves you alone, and three pieces of raw meat thrown beside her tame her. **Riding:** hold jump for a horse-high jump, press jump again in the air for a second one with beating wings; attack button: scythes (14); use button with the reins: long lunge (14).
 
+#### Gigatitan, the mantis that glides (untested)
+![Gigatitan with folded wings in bark, and gliding in lichen with blue hind wings](images/f_gigatitan.webp)
+
+From its egg only, beside the mantis, which stays as it is. A cousin of the crickets from the Triassic, as large as a horse: a long dead leaf until it opens its wings, 8 blocks from tip to tip. Two coats: bark, and lichen, whose blue shows only with open wings. 56 health, bite 12; young, teenage, adult. Wild and hungry it behaves like the mantis, and it is tamed the same way (mantis head, three raw meat).
+
+**Riding:** jump from high ground, then jump again in the air: the wings open and it glides. Look to steer; level it moves 10 blocks a second and loses 1.5, looking down it is faster and drops sooner. It never climbs. Getting off in the air is safe. Attack button: forelegs (12). Use button with the reins: it scrapes its wings, and spiders and small animals within 16 blocks keep still for 5 seconds (12 seconds between calls).
+
 #### Mosasaur, elasmosaur, Jaekelopterus, Hatzegopteryx (2.31.0; the Hatzegopteryx works in the owner's test, 2026-12-30, the others untested)
 ![Mosasaur, elasmosaur, Hatzegopteryx, and Jaekelopterus in three coats](images/f_sea_mounts.webp)
 

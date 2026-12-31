@@ -124,6 +124,7 @@ Built on the game's bee so that it uses the same things of the world: flowers, h
 
 - Bane of Arthropods acts on the family `arthropod`. Beetles, termites and the redrawn solifuge lacked it until 2026-12-31.
 - The raids of bugs are My ANTagonist (ants, by day) and Arack Attack (arachnids, by night). "Bane of Arthropods" is only the enchantment (his answer, 2026-12-31).
+- **Gigatitan, first version (branch lab/gigatitan, 2026-12-31, untested in the game):** body, moves, glide and call are built, from its egg only; the mantis stays as it is. A script can carry a ridden mount if its riding controls are taken off first: measured on the official server, it lost height in every tick. Its body is made by `tools/gigatitan`, its files by `QoL_BP/make_gigatitan.py`.
 
 ## Sources (search summaries, pages not read whole)
 

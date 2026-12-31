@@ -96,7 +96,8 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | File | What it does |
 |---|---|
 | mounts.js | taming with food, wait and follow, reins, wall climbing under a rider, attack and ability buttons, lunge |
-| mantis.js | the wild giant mantis: watch, freeze, pounce; the female spares whoever wears a mantis head |
+| gigatitan.js | the Gigatitan: the glide (its rule is one pure function, always downwards; the server moves the mount), the soft way down for a rider who gets off, the call |
+| mantis.js | the wild giant mantis and the Gigatitan: watch, freeze, pounce; the female spares whoever wears a mantis head |
 | gliders.js | sharovipteryx and microraptor: glide to a wall or block top, cling, climb |
 | claws.js | the seven clawed mobs: giants warn then attack, hunters stalk and leap, the chupacabra drinks |
 | scorpion.js | grab, crush, sting, for scorpion, whip spider and whip scorpion |
