@@ -17,7 +17,7 @@ tags: [building, mobs, performance]
 **To add**
 - a land with its own numbers: `feedLand((x, z, nest) => [prey, plants, ants])`
 - an event: a row in `EVENTS` (what it needs, what it moves) and one in `TRACES` (what it leaves)
-- an animal: its class in `SWARM` or `HERD` (the rest are stars), what it lives on in `NEEDS`
+- an animal: its class, `crowd` in its row of `tools/roster.json` (star, herd or swarm), what it lives on in `NEEDS`
 
 **With travelling herds on** (`herds.js`) the days of a region no longer depend on who looks when, and a herd that crosses is felt: [large scale](large-scale.md).
 

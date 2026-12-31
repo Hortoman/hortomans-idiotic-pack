@@ -30,3 +30,5 @@ Nothing from here sees the game. There are three levels, never mixed up:
 **A prover needs a spoiler (2026-12-31).** Before trusting a script that says "0 failures", break good plans on purpose, many ways, and count how many it catches. A first prover for dug plans had two blind spots that only this and a second reader showed: "they touch" is not "one can walk it". Walk every joint with a body of the real size. Where it comes from: the [super nests](../game/hortoark-nests.md).
 
 **What an animal does is not only in its `components` (2026-12-31).** Read `component_groups` and the events that add them too, `minecraft:entity_spawned` first. Read the short way, the termites seemed to stand still; they stroll.
+
+**A rule without its own fault is not tested (2026-12-31).** For the floor of the woods 28 faults were put in on purpose, one for each rule: three went by unseen, and the test was mended. A check that leans on luck (random spots) must count exactly, or it fails one time in many.
