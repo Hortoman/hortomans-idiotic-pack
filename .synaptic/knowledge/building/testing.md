@@ -18,6 +18,7 @@ Nothing from here sees the game. There are four levels, never mixed up:
 | untested | neither | |
 
 - **Health check:** `python3 QoL_BP/handoff_check.py`: versions, change log, module map, links of the brain, syntax, imports. The name is old; it no longer needs `HANDOFF.md`.
+- **Finished files:** [tools/check](../../../tools/check/README.md): wrong names in the client's files (the health check runs this one), clips, view boxes, memory of the pictures, and the official server where there is Docker.
 - **Mock tests:** from `QoL_BP`, pass the **basename only** (not `tests/<name>`): `PACK_ROOT=<folder that holds QoL_BP> sh tests/run_tests.sh <name>_test.mjs`. All: `for f in tests/*_test.mjs; do PACK_ROOT=<root> sh tests/run_tests.sh "$(basename "$f")"; done`. Each run deletes its temporary copy of the scripts; `KEEP=1` keeps it and prints where it is.
 - **A test can print FAIL and still end well: count the FAIL lines.**
 - `creatures_test` needs `PACK_ROOT=<folder that holds QoL_BP>`; `babel_test` needs the files written by `babel_gen.py` (needs numpy). How many tests there are: `ls QoL_BP/tests/*_test.mjs | wc -l`; what passed belongs in the task, not here.

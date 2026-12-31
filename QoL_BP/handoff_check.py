@@ -119,6 +119,11 @@ def every_mob_dances():
         lost = {b.lower() for a in json.load(open(moves))["animations"].values() for b in a["bones"]} - bones.get(g, set())
         if g in bones and lost: bad(f"{i}: its dance moves bones the model no longer has ({', '.join(sorted(lost)[:4])}): run tools/dance/make_dances.py")
 every_mob_dances()
+# the client drops a wrong name without a word: every body, picture, clip, state, bone and property a client file names must exist
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(repo, "tools", "check"))
+import client_lint
+for m in client_lint.lint(repo)[0]: bad(m)
 # a rule against damage is written false up to format 1.21 and "no" from 1.26: the other way the game drops it without a word, and 57 figures could be killed
 for f in sorted(glob.glob(here + "/entities/*.json")):
     t = read(f); new = tuple(map(int, re.search(r'"format_version":\s*"(\d+)\.(\d+)', t).groups())) >= (1, 26)

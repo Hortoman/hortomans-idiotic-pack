@@ -22,6 +22,7 @@ tags: [building, release]
 5. **The brain:** new or changed script in the [module map](module-map.md); decisions in the area's note; new checks in the area's row of [game tests](../../playgrounds/T3-game-tests/tasks.md); the task row.
 6. **Check:** `python3 QoL_BP/handoff_check.py` must say ALL GOOD.
 7. **The official server,** whenever an entity, item, block, recipe, spawn rule or structure changed. The game drops a faulty file without a word and no mock sees it: six creatures never loaded until 2.74.
+   - Where there is Docker, [`tools/check/server.sh`](../../../tools/check/README.md#the-server-check) does the next three lines with a finished `.mcaddon`.
    - Start it and load the pack as in "The official server runs here", [Bedrock traps](bedrock-traps.md). A player made of script, if the change needs one: [testing](testing.md).
    - Summon every file of `QoL_BP/entities` marked `is_summonable` and count: as many alive as asked.
    - Read its log to the last line. One line is news.
