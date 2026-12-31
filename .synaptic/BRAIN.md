@@ -20,7 +20,7 @@ The memory of the pack. Chats forget; these files do not. Read this; for `Contin
 
 ## What you want to do, what to open
 
-One row, one note; the note names the next one if it is needed. Not here: [knowledge](knowledge/INDEX.md), then the index of the area.
+One row, one note; the note names the next one if it is needed. Not here: [knowledge](knowledge/INDEX.md), then the index of the area. One part of an animal (eyes, mouth, fur, claws): [its list](knowledge/building/_index.md#animals).
 
 | Job | Open |
 |---|---|
@@ -34,7 +34,7 @@ One row, one note; the note names the next one if it is needed. Not here: [knowl
 | Where and how often an animal is born | [spawns](knowledge/building/spawns.md): change it, and prove that it appears |
 | Which tests, and how | [testing](knowledge/building/testing.md) |
 | A new version, the server check | [release steps](knowledge/building/release-steps.md) |
-| First day here | [how he works](knowledge/owner/how-he-works.md); what the pack holds: the headings of [FEATURES](../FEATURES.md) |
+| First day here | what to install, to run, how to hand in: [README](../README.md#you-want-to-help); then [how he works](knowledge/owner/how-he-works.md) |
 
 ## What he says, what I do
 
