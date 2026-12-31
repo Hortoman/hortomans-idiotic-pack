@@ -13,7 +13,7 @@ What makes the new Therizinosaurus new ([its page](../../../tools/therizinosauru
 - Character: "Pelican stork grizzly. Protective and uncannily bird like in behaviour, observant and ruthless, snapping its neck from a retracted position in quick lunges"
 - Taming: "3: its so vicious only raiding one and feeding during each life stage ensures loyalty" (3 was "Raise a young one")
 - Tamed: carries you in water. He did not pick fishing for you, scales, or ambush.
-- The pair: "Let diegoalfaro decide team effort". Open for Diego; do not design it.
+- The pair: "Let [Alfaromega] decide team effort". Open for Alfaromega; do not design it.
 
 ## Design of the Baryonyx, waits for his yes (T29.2)
 
