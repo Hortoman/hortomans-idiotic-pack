@@ -3,6 +3,7 @@
 //   the fight      four bodies, one after the other. This script moves him, chooses, and measures every blow limb by limb against humbaba_data.js (written from the drawn moves: never by hand)
 //   the changes    a bolt for each: he is given flesh; the skin bursts; twice he falls apart; and at the end it breaks what is left of him into two things to pick up
 // NOT TESTED IN GAME.
+import { stink, M as MUCK } from "./stink.js";
 import { world, system, ItemStack } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { timed } from "./ruler.js";
@@ -291,7 +292,7 @@ function seize(f, then = "grab_bites") {
 }
 const clod = (f) => ({ met: f.muck, trail: (z) => dust(f, "qol:muck", xyz(z)), lands: (z) => { dust(f, "qol:muck_splat", xyz(z)); sound(f, "mob.slime.small", xyz(z), 0.6, 0.8); }, meets: (p, z) => {
       dust(f, "qol:muck_splat", xyz(z)); sound(f, "mob.slime.attack", xyz(z), 0.6, 1.5); f.landed = true; f.stuckOn = { id: p.id, at: f.clock }; harm(f, p, 2, undefined);
-      try { p.addEffect("slowness", 40, { amplifier: 2 }); p.addEffect("poison", 60, { amplifier: 0 }); } catch (e) { warnOnce("humbaba-muck", e); }
+      stink(p, MUCK.fling);
     } });
 const dist = (p, f) => Math.hypot(p.location.x - f.loc.x, p.location.z - f.loc.z);
 /** THE BLACK WAVE: what holds him together leaves the edge of the sword, or the claw, or the jaw, and goes where no limb can. Flat and as wide as two doors: aside is a way out, back is none. */

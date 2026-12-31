@@ -212,7 +212,7 @@
     "every": 3,
     "damage": [
      8,
-     150
+     400
     ],
     "curve": 1.5,
     "pierce": 6,
@@ -304,16 +304,25 @@
   ]
  },
  "muck": {
-  "slow": 40,
-  "level": 2,
-  "poison": 60,
   "throw": 1,
+  "most": 5,
+  "gap": 10,
+  "hold": 100,
+  "fade": 20,
+  "every": 30,
+  "puke": {
+   "stop": 40,
+   "damage": 4,
+   "rest": 100
+  },
   "bomb": {
    "radius": 4.5,
    "damage": 4,
-   "slow": 100,
-   "poison": 100
-  }
+   "near": 3,
+   "far": 2
+  },
+  "fling": 2,
+  "accident": 2
  },
  "song": {
   "parts": 10,

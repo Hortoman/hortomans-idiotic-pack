@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.100.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.101.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -315,6 +315,21 @@ Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it 
 
 **You.** The poop meter stands under the idiot meter and fills in a Minecraft day; food adds 3 and its hunger points (a steak 11), rotten flesh 25, pufferfish 40. **From 60:** crouch and stand still for three quarters of a second. **At 100** you poop yourself wherever you are: giant, loud, 10 idiot points. It also runs in Creative. What you leave or place never rots. World & Cheats > Give Mod Items has turds and **Fill my poop meter**. Settings > Controls & HUD switches your meter and the mobs off.
 
+### The stink (2.101.0, untested)
+![the five places on the skin of fifteen mobs where poop, water and lava stick](images/skin_spots.png)
+
+The pack's own effect of poop. The game lets no add-on make a real one, so it has no icon in the list of effects. It works on every mob, the undead too.
+
+| Layers | Slowness | Damage each 1.5 s |
+|---|---|---|
+| 1 / 2 | I / II | 1 |
+| 3 / 4 | III | 2 |
+| 5 | stops and throws up for 2 s, 4 damage, then it starts at none | |
+
+One layer: thrown poop, or half a second of the hose. Two: Flush, Humbaba's fling, pooping yourself, the rim of a poop bomb. Three: its middle. Five seconds after the last hit it wears off, a layer a second. **Water, rain and milk end it.** Nobody can be made to throw up again for 5 s after it; bosses and massive mobs throw up but do not stop.
+
+**It shows on the body.** Each layer is a brown blob that moves with the mob, and it drips. The five places of each mob were worked out from its model, off the legs, so that nothing floats beside a walking animal (the pink marks in the picture). Mobs out of the water drip for four seconds, those out of lava glow for five. Drawn up to 24 blocks away, at most 60 particles at a time. **On your screen:** two small splashes a layer, by lot in ten places at the rim.
+
 ### Guns (2.22.0; rebuilt in 2.95.0, new look in 2.96.0, nailgun and hose in 2.99.0, untested)
 ![handgun, shotgun and assault rifle, from the front and from behind](images/guns.png)
 
@@ -340,7 +355,7 @@ Damage counts as on swords: 2 is one heart. Two blasts up close are worth what a
 | Shotgun: **Both Barrels** | both blasts at once for the price of a burst; throws them, and you. At your feet it is a jump | 4 s |
 | Rifle: **Vent** | throws the heat out in front, 1 to 12 damage, 3.5 to 7 blocks far, by how hot it is; it shoots again at once. Crouching does it only from a third of the heat on | 3 s |
 | Nailgun: **Rail Nails** | charged up to 20 s, see below; 3 nuggets | 5 s |
-| Hose: **Flush** | like Vent, 1 to 8 damage, and all in front are slowed and poisoned | 3 s |
+| Hose: **Flush** | like Vent, 1 to 8 damage, and two layers of [stink](#the-stink-21010-untested) on all in front | 3 s |
 | Postal shotgun: **Both Barrels + Fetch** | the cat goes with the blast, claws four times for 3 and slows whoever it lands on | 5 s |
 | Postal rifle: **Vent + Zoomies** | after every vent nothing heats and you run: 1 to 5 s, by how hot it was | 3 s |
 
@@ -348,11 +363,11 @@ Damage counts as on swords: 2 is one heart. Two blasts up close are worth what a
 
 ![nailgun and chocolate hose, from the front and from behind](images/guns_odd.png)
 
-**Nailgun.** A nail in the legs (the lower 42 % of the body) holds a mob where it stands for 1.5 s; the same mob can be nailed down again 2 s after it is free. **Rail Nails:** crouch and hold the trigger to charge, let go to shoot; with the button, tap to begin and tap again (or shoot) to let go. Three nails, each through up to six bodies: 8 damage each at once, about 58 after 10 s, **150 after 20 s**. They carry mobs along, 3 blocks up to **10**, by the charge; at a wall the mob is pinned for 2 s. Two seconds after it is full it goes off in your hands: 5 hearts, and you fly backwards. *Massive, not carried or held:* bosses, Wardens, Ravagers, everything about 2 blocks wide, over 3.5 tall or with 200 health.
+**Nailgun.** A nail in the legs (the lower 42 % of the body) holds a mob where it stands for 1.5 s; the same mob can be nailed down again 2 s after it is free. **Rail Nails:** crouch and hold the trigger to charge, let go to shoot; with the button, tap to begin and tap again (or shoot) to let go. Three nails, each through up to six bodies: 8 damage each at once, about 147 after 10 s, **400 after 20 s**. They carry mobs along, 3 blocks up to **10**, by the charge; at a wall the mob is pinned for 2 s. Two seconds after it is full it goes off in your hands: 5 hearts, and you fly backwards. *Massive, not carried or held:* bosses, Wardens, Ravagers, everything about 2 blocks wide, over 3.5 tall or with 200 health.
 
-**Chocolate hose.** Everyone hit is slowed (III, 2 s) and poisoned (3 s), as by Humbaba's filth. After 40 rounds in a row it is clogged for 2 s. While you shoot it plays the chocolate rain from the first sung word; stop, and within 10 s it goes on where it was, to the second.
+**Chocolate hose.** Everyone hit gets a layer of [stink](#the-stink-21010-untested), at most one each half second. After 40 rounds in a row it is clogged for 2 s. While you shoot it plays the chocolate rain from the first sung word; stop, and within 10 s it goes on where it was, to the second.
 
-**Poop.** Comes out of [turds](#everybody-poops-21000-untested); chocolate rain drops pieces too. Load the hose with it, throw it (half a heart and the same filth), or craft 8 round gunpowder into a **Poop Bomb**: 4.5 blocks, up to 4 damage, slow and poisoned for 5 s, no blocks broken. It spares you and everything tame.
+**Poop.** Comes out of [turds](#everybody-poops-21000-untested); chocolate rain drops pieces too. Load the hose with it, throw it (half a heart and one layer of stink), or craft 8 round gunpowder into a **Poop Bomb**: 4.5 blocks, up to 4 damage, three layers in the middle and two outside, no blocks broken. It spares you and everything tame.
 
 ![blades and all five chainswords under the barrel, and in the cat's mouth](images/gun_bayonets.png)
 

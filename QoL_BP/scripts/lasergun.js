@@ -14,7 +14,9 @@ import { blow, after } from "./gun_melee.js";
 import { atop } from "./gun_damage.js";
 import { onGrab, crouchSpent } from "./chainsword.js";
 import { legs, leaveNail, carry, beginCharge, endCharge, chargeOf, full, force, blowUp, nailgunTick, nailgunForget } from "./nailgun.js";
-import { muck, squirt, poopTick, initPoop } from "./poop.js";
+import { squirt, poopTick, initPoop } from "./poop.js";
+import { stink } from "./stink.js";
+import { isWet } from "./coat.js";
 import { songShot, songTick, songForget } from "./hose_song.js";
 
 export const AMMO = "qol:tantalum_nugget";
@@ -137,12 +139,11 @@ const barrel = (player, gun) => {
 /** Iron hammers: each blow on the same body makes the next one worth a tenth more, up to half, until it is left alone for three seconds. For what is big and does not die */
 const boostOf = (gun) => (gun.trait.step ? (e) => { const c = cracked.get(e.id); return c && system.currentTick < c.until ? 1 + Math.min(gun.trait.most, gun.trait.step * c.n) : 1; } : undefined);
 function hammer(gun, hits) { if (gun.trait.step) for (const x of hits) { const now = system.currentTick, c = cracked.get(x.e.id); cracked.set(x.e.id, { n: c && now < c.until ? c.n + 1 : 1, until: now + gun.trait.keep }); } }
-const wet = (dim, e) => { try { if (e.isInWater) return true; } catch {} try { return dim.id === "minecraft:overworld" && dim.getWeather() !== "Clear" && (dim.getTopmostBlock({ x: e.location.x, z: e.location.z })?.location.y ?? 999) < e.location.y + 0.5; } catch { return false; } };
 /** Copper conducts: part of what hits one monster jumps to the nearest other one. Twice as far where it is wet. Only to monsters, never to what is tame or peaceful */
 function conduct(player, gun, dim, hits) {
   const t = gun.trait; if (!t.share) return;
   for (const x of hits.slice(0, 2)) {
-    const reach = t.reach * (!x.e.struck && wet(dim, x.e) ? t.wet : 1); let best, near = reach;
+    const reach = t.reach * (!x.e.struck && isWet(dim, x.e) ? t.wet : 1); let best, near = reach;
     try { for (const e of dim.getEntities({ families: ["monster"], location: x.at, maxDistance: reach + 1 })) { if (hits.some((h) => h.e.id === e.id) || PEACE.includes(e.typeId) || isFriend(player, e) || isDown(e)) continue; const l = e.location, d = Math.hypot(l.x - x.at.x, l.y + 0.9 - x.at.y, l.z - x.at.z); if (d < near) { near = d; best = e; } } } catch (e) { warnOnce("gun-arc", e); }
     if (!best) continue;
     const l = best.location, to = { x: l.x, y: l.y + 0.9, z: l.z }; wound(best, x.damage * t.share, player); drawBeam(dim, x.at, to, gun.colour, 0.025); splash(dim, to, gun.colour);
@@ -208,7 +209,7 @@ function round(player, gun, began, hot, second) {
     let dir = aim, k = 0;
     if (hot) { const [cold, wide] = gun.spread; k = hot.v / gun.shots; dir = bloom(aim, (cold + (wide - cold) * k) * (player.isSneaking ? 0.5 : 1)); }
     const r = shoot(dim, h, dir, { ...base, head: gun.head ?? HEAD, range: gun.range, wide: gun.base === "nailgun" ? 0.025 : gun.base === "hose" ? 0.11 : undefined }); hits = r.hits;
-    if (gun.base === "hose") { squirt(dim, start, r.end); for (const x of hits) muck(x.e); songShot(player); }
+    if (gun.base === "hose") { squirt(dim, start, r.end); for (const x of hits) stink(x.e, 1, player); songShot(player); }
     else if (gun.base === "nailgun") { for (const x of hits) legs(x, dim); if (r.face) leaveNail(dim, r.end, dir); }
     else if (r.face) scorch(dim, r.end, normal(r.face), gun.colour, gun.base === "gun" ? 1.2 : 0.8);
     if (hot) heatUp(player, gun, hot, began, h, dim);
@@ -275,7 +276,7 @@ const ABILITY = {
       if (e.id === player.id || !e.getComponent("minecraft:health") || isFriend(player, e)) continue;
       const o = e.location, d = { x: o.x - h.x, y: o.y + 0.8 - h.y, z: o.z - h.z }, n = Math.hypot(d.x, d.y, d.z) || 1, dir = { x: d.x / n, y: d.y / n, z: d.z / n };
       if (n > reach || (n > 1.5 && dir.x * v.x + dir.y * v.y + dir.z * v.z < least) || look(dim, h, dir, n, player, (q) => q.id === e.id || isFriend(player, q)).face) continue;
-      const n2 = Math.max(1, a.damage * k) * (boostOf(gun)?.(e) ?? 1); wound(e, n2, player); shove(e, v, a.throw * k, 0.35); if (gun.base === "hose") muck(e); hits.push({ e, damage: n2, at: { x: o.x, y: o.y + 1, z: o.z }, dist: n, kill: isDown(e) });
+      const n2 = Math.max(1, a.damage * k) * (boostOf(gun)?.(e) ?? 1); wound(e, n2, player); shove(e, v, a.throw * k, 0.35); if (gun.base === "hose") stink(e, 2, player); hits.push({ e, damage: n2, at: { x: o.x, y: o.y + 1, z: o.z }, dist: n, kill: isDown(e) });
     }
     Object.assign(w, { v: 0, hot: 0, at: now }); wire(player, "heat", 0); wire(player, "rest", 0); burst(dim, start, gun.colour, 1 + k); sound(dim, "qol.gun.vent", h); if (gun.base === "hose") { sound(dim, "mob.slime.big", h, 0.5, 1.5); for (let i = 1; i < 5; i++) squirt(dim, start, { x: h.x + v.x * reach * i / 4, y: h.y + v.y * reach * i / 4, z: h.z + v.z * reach * i / 4 }); } confirm(player, gun, h, v, hits, dim); return k;
   },
