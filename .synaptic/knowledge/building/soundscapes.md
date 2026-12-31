@@ -18,8 +18,9 @@ tags: [building, sound, bosses]
 
 ## Rules
 
-- **His songs are inspiration, never material.** `listen.py` keeps numbers only; no riff, no melody, no audio in the repository. The songs he chose for Humbaba and the tower stay as they are; a soundscape goes where he has no song, or where he says so.
-- The pulse is a whole number of ticks, taken from the body: the hydra's teeth clap every 2, 3 or 4 ticks and its halves grind every 6, so its beat is 12.
+- **His songs come first: no songs, no soundscape.** He wants music in the style of songs he gives, analysed deeply (2026-12-31). Without the files, ask for them; do not make something of my own taste.
+- **They are inspiration, never material.** `listen.py` keeps numbers only; no riff, no melody, no audio in the repository.
+- The pulse is a whole number of ticks, the nearest one to the speed of the song.
 - **Before the greatest blow, a hole:** 3 to 5 ticks without anything. It costs nothing and makes the blow twice as big.
 - The music says what the screen says: in the climb the heart doubles twice, so one hears how much time is left.
 - Places have no beat and are 9 dB quieter than fights.

@@ -14,4 +14,6 @@ Music and air for bosses and places, made from sums and noise: no recording, no 
 | `fight.mjs [seed]` | a whole hydra fight on the real scripts with the conductor listening |
 | `page.py`, `page.html` | the listening page (`fight.mjs 16` first: that fight has nearly every moment) |
 
-**A new one:** `node game.mjs <boss>` prints the clips and their events · copy `scores/hydra.py`, choose palette and pulse · a scene for each change, a bed for each body · `make.py`, `look.py`, a fight test, the page.
+**The first score, the hydra's, was thrown away by the owner (2026-12-31).** `fight.mjs`, `page.py` and `page.html` were written around it and must be turned to Humbaba before they run again.
+
+**A new one:** `node game.mjs <boss>` prints the clips and their events · start from `scores/mars.py`, palette and pulse from the cards of his songs · a scene for each change, a bed for each body · `make.py`, `look.py`, a fight test, the page.
