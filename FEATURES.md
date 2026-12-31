@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.104.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.105.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -619,7 +619,10 @@ The boss of the Tower of Babel, once for each tower. He hangs from his post on t
 | **Comes at you from afar:** a leap; the Held is thrown at you by his own shadow | all | 7 to 16 | 20 to 28 |
 | **Grab:** he chews you, then throws you | 1, 2 | 2 to 6 | 4, then the bites. **With 4½ hearts or less he takes your head**, at the end of a chain with 6½ |
 | **Sword on its chain:** hauls you in and slams you down | 3, 4 | 7 to 13 | 18, then 18 more in his hand. The head as with the grab |
-| **A handful of his own dung.** It hardly hurts, it opens you for what comes next | 1 to 4 | 3 to 14 | 4, slow for 2 to 3 s, two layers of stink |
+| **A handful of his own dung.** It hardly hurts, it opens you for what comes next | 1, 2 | 3 to 14 | 4, slow for 2 s, two layers of stink |
+| **Darkness out of his chest** (2.105.0): the shadow pulls his arms back, his ribs swell twice, and it bursts out | 3 | 4 to 14 | 4, slow for 3 s, two layers of gloom |
+| **Throws a worm** (2.105.0) made of vein, muscle and flesh out of his free arm. It bites, crawls back and mends that arm; kill it on the way and the arm is worse off. The sword is already coming behind it | 4 | 5 to 15 | 4 a bite; home: 40 of the arm's damage gone, 15 health back |
+| **Throws his own hand** (2.105.0), once that arm has had more than half of what tears it off. It holds you still for 0.8 s and he comes after it with the sword. Whoever moves at once can just get away. The arm is gone for good | 4 | 5 to 15 | 6, then the sword |
 | **Against cheap tricks:** kicks and spins at whoever stays behind him, drops or whirls on whoever leans on his belly, aims further ahead of archers | all | 0 to 9 | 12 to 24 |
 
 - **The beginning:** he wakes as bare bones, throws his legs over his head, squats on the post above his own nailed hands, tears one loose, then the other, and goes up backwards. On top he stands up and holds still; the lightning gives him his flesh, he roars with it, and jumps on you.
@@ -629,7 +632,8 @@ The boss of the Tower of Babel, once for each tower. He hangs from his post on t
 - **Beasts that hurt him** (an archer, say) are fair game for half a minute; the rest he leaves alone.
 - **On the zoo's court he holds nothing back:** any of his four bodies beats a Warden more often than not (made-up fights).
 - **Low on health (4½ hearts or less) and caught, you lose your head,** and you see it: pulled off by hand, bitten off, sliced with the sword turned over, or laid on the floor and chopped like a carrot. You die when it has stopped rolling.
-- **Watch for:** the handful of dung. If it hits, he leaps or grabs (1, 2) or throws the sword (3, 4), and that chain takes your head from full health. **Strike when** he misses a heavy blow or stands there panting.
+- **Watch for:** the handful of dung (1, 2), the darkness (3) and the worm (4). If it hits, he leaps or grabs (1, 2) or throws the sword (3, 4), and that chain takes your head from full health.
+- **The gloom** (2.105.0, untested): his darkness on you, up to four layers. Slower, 1 to 3 health every 2 seconds, and the edge of your screen goes black, further in with each layer; the middle stays clear. It can kill. Only milk takes it off; left alone it stays 6 seconds and then goes, a layer every 1.5 s. Water does nothing. **Strike when** he misses a heavy blow or stands there panting.
 - **The end:** a bolt tears the flesh off him, the eye opens in the bare skull, he begs, and goes to dust. The last bolt strikes the eye.
 - **You die or leave:** he goes back on his post, and what you gave stays given.
 - **He leaves** the Broken Hilt and the [Eye of Humbaba](#eye-of-humbaba-and-the-cursed-chainsword-2880-untested).
@@ -696,7 +700,7 @@ A mummy with a skull for a sceptre, and the worms that are taking it over. **Bet
 | Boss | Bodies | Chains that kill from full health |
 |---|---|---|
 | Humbaba | 1, 2 | dung, leap, grab: the head |
-| Humbaba | 3, 4 | dung, sword on its chain: the head |
+| Humbaba | 3, 4 | darkness (3) or worm (4), sword on its chain: the head |
 | Pale Hydra | 1, 2 | neck along the floor, hammer, teeth |
 | Pale Hydra | 3, 4 | scissors, hammers, and in 4 it herds you into its chest |
 | Nyarlathotep | 1 | crown of fire, leap, embrace |

@@ -39,10 +39,19 @@ tags: [bosses, humbaba, hydra, nyarlathotep]
 
 One boss at a time, a release after each. 
 
+## Built: 2.105.0
+
+- Clips `well` (3), `cast` (4), `fly_b` (the hand in flight, body `torn`): `tools/humbaba/living/dark.py`. **`python3 dark.py add`, then `install.py`: one more clip for a finished body without drawing it again** (the way for all new moves of Humbaba).
+- `gloom.js`: 4 layers, 6 s, bite 1 1 2 3 every 2 s, only milk. Screen: `make_gloom.py`, `hud_gen.py` (signs f to i behind n).
+- Worm: Nyarlathotep's own (`nyar_worms.js`, species vein and arm) with a small account of its own (`nest` in `humbaba.js`); at most two at a time.
+- The hand: when the left arm has more than 55 % of what tears it off (`hangs`). Freeze 16 ticks; the next blow lands some 11 ticks after it: of made-up players who move 0 to 8 ticks late, 9 of 24 get away.
+- Only the whole body 4 throws; the crippled ones do not.
+- In made-up fights: 0.6 to 0.7 throws a minute. In 4 the sword follows 10 of 14 times against the good player, who then dodged it every time; the average one lost his head to it 3 times in 30 fights.
+
 ## Steps
 
 - [x] T59.0 his answers
-- [ ] T59.1 Humbaba 3 and 4, the dark effect
+- [x] T59.1 Humbaba 3 and 4, the dark effect: 2.105.0, `gloom_test.mjs`
 - [ ] T59.2 the twins
 - [ ] T59.3 hydra 1 to 4
 - [ ] T59.4 Nyarlathotep

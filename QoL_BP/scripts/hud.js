@@ -14,6 +14,7 @@ import { baalStep } from "./baal.js";
 import { eventBanner, eventBannerKind, eventTimerLeft } from "./events.js";
 import { poopLine } from "./bowels.js";
 import { splats } from "./stink.js";
+import { gloomSign } from "./gloom.js";
 import { meterBar, idiotDirty, idiotFx, idiotFxLevel, idiotMsgActive } from "./idiot.js";
 import { isZooBuilding } from "./zoo.js";
 import { buttonCodes, buttonsForget } from "./hud_buttons.js";
@@ -328,7 +329,7 @@ function effectStep(player, tick) {
   const fx = idiotFx(player, tick);
   const bn = eventBanner(id, tick), fl = flashStep(id, tick), bl = baalStep(id, tick);
   const hd = idleStep(player, tick, !menuOpen.has(id) && !getCfg(player).giantMap && bn < 0 && fl < 0 && bl < 0), fc = faceStep(id, tick);
-  const prevBn = bnLast.get(id) ?? -1, sp = splats(id).join("");
+  const prevBn = bnLast.get(id) ?? -1, sp = splats(id).join("") + gloomSign(id);
   if (sp !== (splatLast.get(id) ?? "") || fx !== (fxLast.get(id) ?? -1) || bn !== prevBn || fl !== (flLast.get(id) ?? -1) || bl !== (blLast.get(id) ?? -1) || hd !== (handLast.get(id) ?? -1) || fc !== (faceLast.get(id) ?? -1)) {
     if (prevBn < 0 && bn >= 0 && getCfg(player).jadeHud !== false && jadeLast.get(id)?.text?.startsWith(JADE_MARK)) {
       try { player.onScreenDisplay.setActionBar(JADE_CLEAR); } catch {}

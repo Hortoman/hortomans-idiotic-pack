@@ -1,6 +1,6 @@
 // THE ARENA: any boss against any boss, or a team of mobs and players. The bosses run on their own scripts from the pack (scripts/), the rest of the world is made up here.
 // fight(setup, { seed, record }) -> { tick() -> frame | null when over, result }.   setup: { teams: [[unit...], [unit...]], limit }   unit: { kind, ph, only, way, gear }
-import { world, system } from "./mc.js";
+import { world, system, waited } from "./mc.js";
 import * as Hum from "./scripts/humbaba.js"; import * as Hyd from "./scripts/hydra.js"; import * as Nya from "./scripts/nyarlathotep.js";
 import { BODIES_OF_LIMBS } from "./scripts/lasers.js";
 import { ACTS as WORM_ACTS } from "./scripts/nyar_worms_data.js";
@@ -185,7 +185,7 @@ export function fight(setup, { seed = 1 } = {}) {
   const strength = (u) => u.beaten ? 0 : !u.boss ? Math.max(0, u.e.hp / u.e.max) : (() => { const order = { humbaba: ["1", "2", "3", "4"], hydra: ["1", "2", "3", "4", "R"], nyar: ["1", "2", "3", "4"] }[u.boss], F = fightsOf(u).filter((f) => f.e?.isValid); if (!F.length) return 0; if (u.boss === "nyar" && F[0].party.A.ph === 4) { const A = F[0].party.A, now = Math.min(1, A.standing().reduce((x, T) => x + T.hp / T.max, 0)); return u.only ? now : now / (4 - Math.max(0, order.indexOf(u.first))); } const i = u.only ? 0 : Math.max(0, order.indexOf(F[0].ph === "L" ? "R" : F[0].ph[0])), first = u.only ? 0 : Math.max(0, order.indexOf(u.first === "L" ? "R" : u.first[0])), n = u.only ? 1 : order.length - first; return (n - (i - first) - 1 + Math.max(0, F[0].e.hp / (F[0].e.boss?.b.health || 1))) / n; })();
   const limit = setup.limit ?? 9600; let end = 0, result;
   function tick() {
-    if (end && t > end) return null; t++; system.currentTick++;
+    if (end && t > end) return null; t++; system.currentTick++; waited();
     for (const [when, fn] of waiting.filter((q) => q[0] <= now())) { try { fn(); } catch (e) { console.warn("later: " + e); } } waiting = waiting.filter((q) => q[0] > now());
     around = [0, 1].map((team) => units.filter((u) => u.team === team).flatMap(bodiesOf)); for (const e of [...ents]) if (e.unit && live(e)) mortal(e);
     for (const [k, { K }] of KITS) for (const f of [...K.fights.values()]) { if (k === "nyar" && f.second) continue; if (K.fights.get(f.id) !== f) continue; (k === "hydra" ? Hyd.step : K.step)(f); const hp = f.e?.hp ?? 0; if (f.e) { const u = units[+/^u(\d+)/.exec(f.id ?? "")?.[1]]; if (u) whose.set(f.e.id, u); } if (K.S.own) share(f, f.sawE === f.e?.id ? (f.sawHp ?? 0) - hp : 0); if (f.sawE === f.e?.id && hp < (f.sawHp ?? 0) - 0.5 && f.e?.isValid) add("hurt", two(f.loc.x), two(f.loc.y - Y + 2.4), two(f.loc.z), Math.round(f.sawHp - hp)); f.sawE = f.e?.id; f.sawHp = hp; }

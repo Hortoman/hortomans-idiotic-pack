@@ -705,6 +705,11 @@ def build():
         d[name] = {"type": "image", "texture": f"textures/ui/qol_splat_{k % 4}", "size": [w, w], "alpha": 0.85, "layer": 2, "anchor_from": anchor, "anchor_to": "center", "offset": [x, y], "bindings": contains_binding("#hud_subtitle_text_string", f"\u00a7n\u00a7{k}")}
         ctrl.append({f"{name}@hud.{name}": {}})
 
+    # The gloom on the screen (scripts/gloom.js): the edge goes black, four steps, the middle stays clear. The letters f to i are free behind n: a banner uses a to e
+    for k in range(4):
+        d[f"qol_gloom_{k}"] = {"type": "image", "texture": f"textures/ui/qol_gloom_{k + 1}", "size": ["100%", "100%"], "bilinear": True, "layer": 1, "bindings": contains_binding("#hud_subtitle_text_string", f"\u00a7n\u00a7{'fghi'[k]}")}
+        ctrl.append({f"qol_gloom_{k}@hud.qol_gloom_{k}": {}})
+
     add_buttons(d, ctrl)
 
     # Huge Map close button: x 102..126 from the center, over the frame's top-right corner and outside the map cells
