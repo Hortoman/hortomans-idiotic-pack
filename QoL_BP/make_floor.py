@@ -13,6 +13,11 @@ def blob(im, r, cx, cy, rad, colours, thin=0.0):
         for y in range(16):
             d = ((x - cx) ** 2 + (y - cy) ** 2) ** .5 / rad
             if d < 1 and r.random() > thin * d: im.putpixel((x, y), (*r.choice(colours), 255))
+def burnt(im, r):                                                    # black from edge to edge, so that many make one clearing; a few grains still warm
+    for x in range(16):
+        for y in range(16):
+            if r.random() < .93: im.putpixel((x, y), (*r.choice([(30, 28, 29), (38, 36, 37), (24, 22, 23), (46, 43, 43), (72, 69, 68)]), 255))
+    for _ in range(4): im.putpixel((r.randrange(16), r.randrange(16)), (134, 56, 24, 255))
 def paint(mark):
     r = random.Random(mark); im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     if mark == "pellets":                                             # pale grains, thick in the middle, a few rolled away
@@ -22,15 +27,17 @@ def paint(mark):
     if mark == "soil":
         blob(im, r, 7.5, 7.5, 6.8, [(46, 33, 24), (58, 42, 30), (36, 26, 20), (72, 53, 38)], .55)
         for _ in range(9): im.putpixel((r.randrange(1, 15), r.randrange(1, 15)), (58, 42, 30, 255))
-    if mark == "cone":
-        for x in range(4, 12):
-            for y in range(5, 11):
-                if ((x - 7.5) / 4.2) ** 2 + ((y - 7.5) / 2.9) ** 2 < 1: im.putpixel((x, y), (*((86, 56, 32) if (x + y) % 3 else (142, 98, 58)), 255))
+    if mark == "cone":                                                # open cones on burnt ground
+        burnt(im, r)
+        for cx, cy in ((4.5, 4.5), (11, 8), (5.5, 12)):
+            for x in range(16):
+                for y in range(16):
+                    if ((x - cx) / 3) ** 2 + ((y - cy) / 2.2) ** 2 < 1: im.putpixel((x, y), (*((112, 74, 42) if (x + y) % 3 else (184, 132, 80)), 255))
     if mark == "horn":
         for k, (x, y) in enumerate([(3, 11), (4, 10), (5, 9), (6, 8), (7, 7), (8, 7), (9, 6), (10, 6), (11, 5)]):
             for d in range(3 if k < 4 else 2): im.putpixel((x, y + d), ((38, 22, 18, 255), (92, 52, 34, 255), (60, 34, 24, 255))[d])
         blob(im, r, 11, 12, 2.4, [(74, 36, 24), (98, 50, 30)])
-    if mark == "ash": blob(im, r, 7.5, 7.5, 7.6, [(38, 37, 38), (58, 57, 58), (92, 90, 90), (24, 23, 24)], .5)
+    if mark == "ash": burnt(im, r)
     if mark == "holes":                                               # round black holes with a pale rim, in a loose row
         for cx, cy in ((3, 6), (8, 9), (12, 5)):
             for x in range(cx - 2, cx + 3):
