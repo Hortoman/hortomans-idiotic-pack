@@ -10,7 +10,7 @@
 - **How it is made now:** `rig.py` → `attacks.py` (every move; `react.py` lays springs over it, so a head that is thrown moves the body, a landing foot shakes the neck, jaws that shut kick the skull) → `install.py` (reads from the finished move when a blow can hit, writes models, clips, entities, `hydra_data.js`) → `node arena/build.mjs` (the page to play it: the real `hydra.js` and `boss_kit.js` in a browser). `sheet.py`: many poses on one picture, for me.
 - **Mine, not his:** heads flinch when hit; a blow that meets dripstone costs it its feet; seven dripstones laid by the cheat menu; health 420, 340, 420, 420; 16 s to climb; the twins find each other after seven bites (or slowly by themselves).
 - **Mock-tested only:** `hydra_test.mjs`, whole fights of 5 to 8 minutes with four kinds of players. Never opened in Minecraft: the solid plates to climb on, the colour laid over it at the end, the weight of 3.8 MB of clips on his phone.
-- **Until he says so, nothing goes to main** (01:53): the work is on the branch `hydra-work`. The page to play it: https://claude.ai/artifact/KG3kmtyjXh3BZTLz6nFHVs (his own, private; the first simulation he has made public, leave it as it is).
+- **Until he says so, nothing goes to main** (01:53): the work is on the branch `hydra-work`. The page to play it, private: https://claude.ai/artifact/QiN99aNYT2XCoEPkstyWZ6. He made the first simulation and the first playable page public: do not change those without his yes.
 - **Not for the hydra:** limbs that come off, with a gait, blows and a death for every combination. He took it back at 01:51: it was meant for Humbaba (T11). It keeps its four limbs in every phase.
 
 ## His words (2026-12-30), tidied
