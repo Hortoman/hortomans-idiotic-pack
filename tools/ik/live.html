@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>__TITLE__</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><title>__TITLE__</title><meta name="claude:search" content="A live viewer that plays the moves of a Minecraft boss from its game files. Turn it with a finger, zoom, slow it down, and pick a body and a move from rows of buttons on a dark page. Also called animation viewer or model viewer."><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark;--back:#14181a;--text:#ece4d2;--dim:#9aa5a2;--on:#b0702a}
 *{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
@@ -17,7 +17,7 @@ button[aria-pressed=true]{background:var(--on);color:#fff}button:focus-visible,i
 <input id="seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="Place in the move"><div class="row" id="bodies"></div><div class="row" id="coats"></div><div class="row" id="moves"></div></div>
 <script>
 // Plays geometry, animation and texture as the game does. Made by tools/ik/live.py; the rules of the axes are those of tools/ik/bedrock.py.
-const DATA=__DATA__,$=i=>document.getElementById(i),cv=$('c'),gl=cv.getContext('webgl',{antialias:true,alpha:false}),R=Math.PI/180,say=(a,b)=>{$('say').firstChild.textContent=a;$('say').lastChild.textContent=b};
+const DATA=__DATA__.map((d,i,A)=>typeof d.geo==='number'?{...d,geo:A[d.geo].geo,coats:A[d.geo].coats}:d),$=i=>document.getElementById(i),cv=$('c'),gl=cv.getContext('webgl',{antialias:true,alpha:false}),R=Math.PI/180,say=(a,b)=>{$('say').firstChild.textContent=a;$('say').lastChild.textContent=b};
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),json=async s=>JSON.parse(await new Response(new Blob([bytes(s)]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);gl.attachShader(p,o)}gl.linkProgram(p);return p};
 const skin=prog('attribute vec3 p;attribute vec3 t;uniform mat4 m;varying vec3 u;void main(){gl_Position=m*vec4(p,1.);u=t;}','precision highp float;uniform sampler2D x;varying vec3 u;void main(){vec4 c=texture2D(x,u.xy);if(c.a<.5)discard;gl_FragColor=vec4(c.rgb*u.z,1.);}');

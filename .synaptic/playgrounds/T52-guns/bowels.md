@@ -1,0 +1,23 @@
+---
+description: "Everybody poops: his words, what I chose, what is only believed"
+type: design
+status: active
+updated: "2026-12-31"
+tags: [game, poop]
+---
+
+# Everybody poops (T55)
+
+**His words (2026-12-31).** Every mob has to poop, the player too. A poop meter "right beside the idiot meter"; at its maximum the character poops himself; over 60 % he can crouch and poop anywhere, with a fart. Mobs by their size: small poop, medium turd, giant shit, with variants. Broken they give 1, 3 and 10 small pieces. The turds can be crafted again; pieces make the bomb, are thrown like snowballs and feed the hose.
+
+**My choice, he may change it.**
+- **Under** the idiot meter, not on its line: one line of ten cells is already wider than the small map, two would leave the screen.
+- Crouching alone would go off at every ledge and with every steady rifle: one must also stand still for 15 ticks, and stand up before the next.
+- A day fills the meter, food sooner. An accident costs 10 idiot points and is always giant.
+- Size by the room the body takes (`turdOf`, width x width x height): under 0.5 small, under 4 medium.
+- A mob goes every 5 minutes on average, 12 turds around a player, 200 in the world, and they rot after a day: else the land fills with blocks that nobody removes. Not in the zoo, not Humbaba nor the hydra (their halls are put back block by block).
+- The animals of 2.99.0 that dropped pieces are gone: turds took their place. Chocolate rain still brings pieces.
+
+**Only believed, not seen:** a block wider than its place (giant, 25 x 19 x 22 of the 30 allowed) is drawn whole; `placement_filter` makes it pop off when the ground goes; one shape shows in the hand (`item_visual`); the farts are made by formula and nobody has heard them.
+
+Files: `scripts/bowels.js`, `make_poop.py`, `tools/poop_view.py`, test `bowels_test`. The pieces: [odd guns](odd-guns.md).

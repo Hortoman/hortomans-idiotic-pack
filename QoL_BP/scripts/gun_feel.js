@@ -6,7 +6,7 @@ import { system, MolangVariableMap } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 export const KICK = 10, SLAM = 16;
 export const wire = (player, name, ticks) => { try { player.startItemCooldown("qol_" + name, Math.max(1, Math.round(ticks))); } catch (e) { warnOnce("gun-wire", e); } };
-export const RGB = { red: [1, 0.22, 0.16], green: [0.3, 1, 0.38], blue: [0.3, 0.6, 1], cat: [1, 0.6, 0.2] };
+export const RGB = { red: [1, 0.22, 0.16], green: [0.3, 1, 0.38], blue: [0.3, 0.6, 1], cat: [1, 0.6, 0.2], brown: [0.36, 0.19, 0.08], steel: [0.85, 0.88, 0.95] };
 /** one particle with numbers of ours; `who` is a dimension (all see it) or a player (only he does) */
 export function spark(who, id, at, vars) {
   const m = new MolangVariableMap(); for (const [k, v] of Object.entries(vars)) m.setFloat("variable." + k, v);

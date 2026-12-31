@@ -71,5 +71,5 @@
  {"id": "look_humbaba_phase3", "hall": "large", "family": "misc", "state": "new", "note": "Humbaba, the boss of Babel, to look at only: held by the shadow"},
  {"id": "look_humbaba_phase4", "hall": "large", "family": "misc", "state": "new", "note": "Humbaba, the boss of Babel, to look at only: the true demon, blade and chain"},
  {"id": "look_humbaba_dying", "hall": "large", "family": "misc", "state": "new", "note": "Humbaba, the boss of Babel, to look at only: his flesh streams off"},
- {"id": "look_humbaba_erased", "hall": "large", "family": "misc", "state": "new", "note": "Humbaba, the boss of Babel, to look at only: eight stages, crouch and tap"}
+ {"id": "look_humbaba_erased", "hall": "large", "family": "misc", "state": "new", "note": "Humbaba, the boss of Babel, to look at only: twelve stages, crouch and tap"}
 ]

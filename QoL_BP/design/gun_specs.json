@@ -5,19 +5,25 @@
    "colour": "green",
    "gun": 5,
    "rifle": 4,
-   "pellets": 7
+   "pellets": 7,
+   "nailgun": 6,
+   "hose": 2
   },
   "gold": {
    "colour": "red",
    "gun": 6,
    "rifle": 5,
-   "pellets": 8
+   "pellets": 8,
+   "nailgun": 7,
+   "hose": 2
   },
   "copper": {
    "colour": "blue",
    "gun": 7,
    "rifle": 6,
-   "pellets": 10
+   "pellets": 10,
+   "nailgun": 8,
+   "hose": 3
   }
  },
  "pellet": 3,
@@ -170,6 +176,94 @@
     "heat": true,
     "least": 20
    }
+  },
+  "nailgun": {
+   "item": "nailgun",
+   "wait": 8,
+   "cost": 0.25,
+   "single": true,
+   "range": 40,
+   "legs": {
+    "part": 0.42,
+    "hold": 30,
+    "free": 40
+   },
+   "muzzle": [
+    1.1,
+    0.6,
+    0.1
+   ],
+   "kick": {
+    "back": 1.0,
+    "up": 4,
+    "roll": 2,
+    "shake": [
+     0.07,
+     0.1
+    ]
+   },
+   "alt": {
+    "name": "Rail Nails",
+    "cost": 3,
+    "cool": 100,
+    "full": 400,
+    "grace": 40,
+    "nails": 3,
+    "every": 3,
+    "damage": [
+     8,
+     150
+    ],
+    "curve": 1.5,
+    "pierce": 6,
+    "width": 3,
+    "carry": [
+     3,
+     10
+    ],
+    "pin": 40,
+    "speed": 2,
+    "hurt": 10
+   }
+  },
+  "hose": {
+   "item": "chocolate_hose",
+   "colour": "brown",
+   "ammo": "qol:poop",
+   "wait": 7,
+   "cost": 0.25,
+   "shots": 40,
+   "cool": 40,
+   "spread": [
+    1,
+    4
+   ],
+   "range": 18,
+   "head": 1,
+   "muzzle": [
+    1.1,
+    0.6,
+    0.1
+   ],
+   "kick": {
+    "back": 0.5,
+    "up": 1.2,
+    "roll": 1.5,
+    "shake": [
+     0.04,
+     0.08
+    ]
+   },
+   "alt": {
+    "name": "Flush",
+    "cost": 0,
+    "cool": 60,
+    "damage": 8,
+    "reach": 7,
+    "cone": 35,
+    "throw": 1.2,
+    "heat": true
+   }
   }
  },
  "salvage": {
@@ -208,5 +302,22 @@
    "diamond",
    "netherite"
   ]
+ },
+ "muck": {
+  "slow": 40,
+  "level": 2,
+  "poison": 60,
+  "throw": 1,
+  "bomb": {
+   "radius": 4.5,
+   "damage": 4,
+   "slow": 100,
+   "poison": 100
+  }
+ },
+ "song": {
+  "parts": 10,
+  "step": 20,
+  "long": 200
  }
 }

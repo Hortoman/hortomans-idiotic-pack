@@ -100,7 +100,7 @@ def main():
     desc = lambda n, w, h: {"identifier": "geometry." + n, "texture_width": w, "texture_height": h, "visible_bounds_width": 4, "visible_bounds_height": 3, "visible_bounds_offset": [0, 0.5, 0]}
     first, third = "context.is_first_person == 1.0", "context.is_first_person == 0.0"; P = list(held.REST); bind = {"name": "gun", "pivot": [0, 0, 0], "binding": "q.item_slot_to_bone_name(context.item_slot)"}
     # T52: under the barrel of a gun it is drawn by the gun; in the left hand it is then not drawn a second time
-    UNDER = "context.item_slot == 'off_hand' && q.is_item_name_any('slot.weapon.mainhand', 0, " + ", ".join(f"'qol:{k}_{m}'" for k in ("laser_gun", "laser_shotgun", "laser_rifle", "postal_shotgun", "postal_rifle") for m in ("iron", "copper", "gold")) + ")"
+    UNDER = "context.item_slot == 'off_hand' && q.is_item_name_any('slot.weapon.mainhand', 0, " + ", ".join(f"'qol:{k}_{m}'" for k in ("laser_gun", "laser_shotgun", "laser_rifle", "postal_shotgun", "postal_rifle", "nailgun", "chocolate_hose") for m in ("iron", "copper", "gold")) + ")"
     # in the hand: `gun` is held exactly like the laser guns, which he saw and approved; `tilt` raises the blade from there; `blade` turns its edge down
     def in_hand(item, n, sheet, pic, raised, material="entity_alphatest"):
         cu, w, h = sheet.cubes(); wj(f"{RP}/models/entity/{n}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [{"description": desc(n, w, h), "bones": [bind, {"name": "tilt", "parent": "gun", "pivot": P}, {"name": "blade", "parent": "tilt", "pivot": P, **({"rotation": [0, 0, 90]} if raised else {}), "cubes": held.in_hand(cu)}]}]})

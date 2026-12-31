@@ -28,6 +28,7 @@ import { placeTower, whereBabel, rebuildBabel } from "./babel.js";
 import { giveMecca } from "./mecca.js";
 import { fireLaser } from "./lasers.js";
 import { gunInHand, useAbility } from "./lasergun.js";
+import { setLevel as fillBowels } from "./bowels.js";
 import { fitBayonet, bayonet } from "./gun_melee.js";
 import { giveSatanItem, DEAD_BAT, DARK_PACT } from "./satanist.js";
 import { warnOnce } from "./util.js";
@@ -210,7 +211,7 @@ export function applyProfile(player, id) {
       nightVision: true, mobHp: 2, treeCap: true, leafDecay: true, replant: true, veinMiner: true,
       cropHarvest: true, stalkHarvest: true, autoTool: true, autoCrossbow: true, autoRefill: true,
       fillMode: true, deathCoords: true, deathTrail: true, durabilityWarn: true, idleHands: true, fallFace: true,
-      schizo: true, creeperLeap: true, faith: true, idiotMeter: true, eventTimer: true,
+      schizo: true, creeperLeap: true, faith: true, idiotMeter: true, poopMeter: true, mobPoop: true, eventTimer: true,
       eventOff: allEventsMap(false), profile: "full",
     });
   } else if (id === "ecosystem") {
@@ -219,7 +220,7 @@ export function applyProfile(player, id) {
       nightVision: true, mobHp: 2, treeCap: true, leafDecay: true, replant: true, veinMiner: true,
       cropHarvest: true, stalkHarvest: true, autoTool: true, autoCrossbow: true, autoRefill: true,
       fillMode: false, deathCoords: true, deathTrail: true, durabilityWarn: true, idleHands: false, fallFace: false,
-      schizo: false, creeperLeap: false, faith: false, idiotMeter: false, eventTimer: false,
+      schizo: false, creeperLeap: false, faith: false, idiotMeter: false, poopMeter: false, mobPoop: false, eventTimer: false,
       eventOff: allEventsMap(true), profile: "ecosystem",
     });
   } else if (id === "clean") {
@@ -228,7 +229,7 @@ export function applyProfile(player, id) {
       nightVision: true, mobHp: 2, treeCap: true, leafDecay: true, replant: true, veinMiner: true,
       cropHarvest: true, stalkHarvest: true, autoTool: true, autoCrossbow: true, autoRefill: true,
       fillMode: true, deathCoords: true, deathTrail: true, durabilityWarn: true, idleHands: false, fallFace: false,
-      schizo: false, creeperLeap: false, faith: false, idiotMeter: false, eventTimer: false,
+      schizo: false, creeperLeap: false, faith: false, idiotMeter: false, poopMeter: false, mobPoop: false, eventTimer: false,
       eventOff: allEventsMap(true), profile: "clean",
     });
   } else {
@@ -237,7 +238,7 @@ export function applyProfile(player, id) {
       treeCap: false, veinMiner: false, fillMode: false, autoTool: false, autoCrossbow: false,
       autoRefill: false, cropHarvest: false, stalkHarvest: false, chestSneak: false,
       deathCoords: true, deathTrail: false, durabilityWarn: false, idleHands: false, fallFace: false,
-      schizo: false, creeperLeap: false, faith: false, idiotMeter: false, eventTimer: false,
+      schizo: false, creeperLeap: false, faith: false, idiotMeter: false, poopMeter: false, mobPoop: false, eventTimer: false,
       eventOff: allEventsMap(true), profile: "minimal",
     });
   }
@@ -249,7 +250,7 @@ export function applyProfile(player, id) {
 
 function chaosIsOn(cfg) {
   const anyEventOn = RANDOM_IDS.some((id) => !cfg.eventOff?.[id]);
-  return Boolean(anyEventOn || cfg.schizo || cfg.creeperLeap || cfg.idiotMeter);
+  return Boolean(anyEventOn || cfg.schizo || cfg.creeperLeap || cfg.idiotMeter || cfg.poopMeter || cfg.mobPoop);
 }
 
 function toggleChaosMaster(player, cfg) {
@@ -257,6 +258,8 @@ function toggleChaosMaster(player, cfg) {
   cfg.schizo = turnOn;
   cfg.creeperLeap = turnOn;
   cfg.idiotMeter = turnOn;
+  cfg.poopMeter = turnOn;
+  cfg.mobPoop = turnOn;
   cfg.eventTimer = turnOn;
   cfg.eventOff = allEventsMap(!turnOn);
   saveCfg(player);
@@ -294,6 +297,7 @@ const F = {
   sonarPing: { k: "sonarPing", t: "toggle", l: "§f§lSweep when you stop crouching§r §7(layer by layer; short crouch: only near you)" },
   gestures: { k: "gestures", t: "toggle", l: "§f§lLook + sneak gestures§r §7(down: Quick Wheel, up: Map)", tip: "ON by default. Stand still, then sneak: looking straight down opens the Quick Wheel, straight up opens the Map Menu (or closes Full Map). Turn off here if it bothers you while building." },
   hudButton: { k: "hudButton", t: "toggle", l: "§f§lMenu button§r §7(top of the screen: Quick Wheel)" },
+  gunButtonAt: { k: "gunButtonAt", t: "choice", l: "§f§lPlace of the gun button", opts: ["Right, above the hotbar", "Left, above the hotbar", "Top, beside the wheel"] },
   gunButton: { k: "gunButton", t: "toggle", l: "§f§lGun button§r §7(the ability of the gun in your hand; keep slot 8 empty)" },
   mapButton: { k: "mapButton", t: "toggle", l: "§f§lMap button§r §7(the compass; keep slot 8 empty)" },
   menuItem: { k: "menuItem", t: "toggle", l: "§f§lPack Menu item§r §7(in your bag: use it for the wheel)", get: (c, p) => wantsItem(p) },
@@ -301,6 +305,8 @@ const F = {
   jadeHud: { k: "jadeHud", t: "toggle", l: "§f§lTarget at the top§r §7(name & health; off: above the hotbar)" },
   petWheel: { k: "petWheel", t: "toggle", l: "§f§lMount wheel on crouch + tap§r §7(off: wait / follow)", tip: "Off keeps instant Wait/Follow; Pack Menu/Reins/Whistle always open the wheel." },
   idiotMeter: { k: "idiotMeter", t: "toggle", l: "§f§lIdiot meter§r §7(line under the map)" },
+  poopMeter: { k: "poopMeter", t: "toggle", l: "§f§lPoop meter§r §7(over 60 crouch and stand still; at 100 it is too late)" },
+  mobPoop: { k: "mobPoop", t: "toggle", l: "§f§lMobs poop§r §7(near you; it rots after a day)" },
   eventTimer: { k: "eventTimer", t: "toggle", l: "§f§lEvent countdown§r §7(line under the map)" },
   faith: { k: "faith", t: "toggle", l: "§f§lReligion system§r §7(BETA)" },
   thirdView: { k: "thirdView", t: "toggle", l: "§f§lSee yourself from behind§r §7(on a mount, or grabbed)" },
@@ -867,9 +873,9 @@ const TOOL_DETAILS_FORM = form("Tool Details", "Limits, replant, crops, drops & 
 ]);
 
 const CONTROLS_FORM = form("Controls & HUD", "Buttons, meter, countdown & gestures", ICON("controls"), [
-  hdr("Buttons & Item"), F.hudButton, F.mapButton, F.gunButton, F.menuItem,
+  hdr("Buttons & Item"), F.hudButton, F.mapButton, F.gunButton, F.gunButtonAt, F.menuItem,
   lbl("§7The buttons need slot 9 empty or holding the Pack Menu. /qol:menu always works."),
-  div(), hdr("On the Screen"), F.jadeHud, F.idiotMeter, F.eventTimer,
+  div(), hdr("On the Screen"), F.jadeHud, F.idiotMeter, F.poopMeter, F.mobPoop, F.eventTimer,
   div(), hdr("Gestures & Mounts"), F.gestures, F.petWheel, F.thirdView,
   div(), hdr("Mars & Zoo"), F.rush,
 ], { then: (player) => {
@@ -1104,6 +1110,11 @@ const ITEMS_PAGE = page("Give Mod Items", "Split into 3 groups", ICON("items"), 
     give("Laser Handguns", "Iron, copper & gold", "textures/items/qol_laser_gun_iron", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_gun_" + m))[0]),
     give("Laser Shotguns", "Iron, copper & gold", "textures/items/qol_laser_shotgun_copper", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_shotgun_" + m))[0]),
     give("Laser Assault Rifles", "Iron, copper & gold", "textures/items/qol_laser_rifle_copper", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:laser_rifle_" + m))[0]),
+    give("Nailguns", "Iron, copper & gold", "textures/items/qol_nailgun_copper", (p) => ["iron", "copper", "gold"].map((m) => giveChain(p, "qol:nailgun_" + m))[0]),
+    give("Chocolate Hoses", "With 64 poop to load them", "textures/items/qol_chocolate_hose_copper", (p) => { ["iron", "copper", "gold"].forEach((m) => giveChain(p, "qol:chocolate_hose_" + m)); return giveChain(p, "qol:poop", 64); }),
+    give("Turds", "4 small, 4 medium, 4 giant", "textures/items/qol_poop", (p) => ["small", "medium", "giant"].map((k) => giveChain(p, "qol:poop_" + k, 4))[0]),
+    action("Fill my poop meter", "To 95: crouch, or wait for it", "textures/items/qol_poop", (p) => { fillBowels(p, 95); return "close"; }),
+    give("Poop Bombs", "16; slows and poisons an area", "textures/items/qol_poop_bomb", (p) => giveChain(p, "qol:poop_bomb", 16)),
     give("64 Tantalum Nuggets", "Laser ammo", "textures/items/qol_tantalum_nugget", (p) => giveChain(p, "qol:tantalum_nugget", 64)),
     give("Mars Ore Blocks", "Coltan, iron, gold & redstone ores", "textures/blocks/qol_coltan_ore", (p) => ["coltan_ore", "red_terracotta_iron_ore", "white_terracotta_gold_ore", "brown_terracotta_redstone_ore"].map((b) => giveChain(p, "qol:" + b, 4))[0]),
     give("Coltan & Tantalum", "8 coltan, 8 tantalum, 1 redstone", "textures/items/qol_raw_coltan", (p) => { giveChain(p, "qol:raw_coltan", 8); giveChain(p, "qol:tantalum", 8); return giveChain(p, "minecraft:redstone"); }),

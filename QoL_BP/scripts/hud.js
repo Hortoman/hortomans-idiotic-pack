@@ -12,6 +12,7 @@ import { flashStep } from "./screenfx.js";
 import { faceStep, idleStep } from "./overlays.js";
 import { baalStep } from "./baal.js";
 import { eventBanner, eventBannerKind, eventTimerLeft } from "./events.js";
+import { poopLine } from "./bowels.js";
 import { meterBar, idiotDirty, idiotFx, idiotFxLevel, idiotMsgActive } from "./idiot.js";
 import { isZooBuilding } from "./zoo.js";
 import { buttonCodes, buttonsForget } from "./hud_buttons.js";
@@ -78,6 +79,10 @@ function composeBar(ctxText, player, tick, code, szCode = "0") {
     const m = meterBar(player, tick);
     if (m) parts.push(m);
   } catch (e) { warnOnce("meter", e); }
+  try {
+    const m = poopLine(player, tick);
+    if (m) parts.push(m);
+  } catch (e) { warnOnce("poop-meter", e); }
   try {
     const t = getCfg(player).eventTimer === false ? -1 : eventTimerLeft(player.id);
     if (t >= 0) parts.push(`§7Event §e${Math.floor(t / 1200)}:${String(Math.floor((t % 1200) / 20)).padStart(2, "0")}`);

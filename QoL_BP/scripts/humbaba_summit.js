@@ -3,7 +3,7 @@
 import { warnOnce } from "./util.js";
 import { cmd } from "./boss_kit.js";
 
-export const R = 11, POST_HIGH = 13, COLD = "minecraft:red_nether_brick", LIT = "minecraft:redstone_block", FRAME = "minecraft:frame";
+export const R = 11, POST_HIGH = 21, COLD = "minecraft:red_nether_brick", LIT = "minecraft:redstone_block", FRAME = "minecraft:frame";
 /** The five points, from the middle. 0 is his post (north), 1 to 4 the fires, going round by east. */
 export const points = (r = R) => { const turned = turns(r); r = size(r); return [0, 1, 2, 3, 4].map((i) => { const x = Math.round(Math.sin(i * 0.4 * Math.PI) * r) + 0, z = Math.round(-Math.cos(i * 0.4 * Math.PI) * r) + 0; return [[x, z], [-z + 0, x], [-x + 0, -z + 0], [z, -x + 0]][turned]; }); };
 /** A radius can carry quarter turns, 100 for each: 109 is a star of 9 with his post east (he looks west), 309 with his post west. Plain numbers: post north, he looks south */

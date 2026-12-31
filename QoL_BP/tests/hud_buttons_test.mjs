@@ -131,13 +131,13 @@ for (const os of ["Desktop", "Console", null]) { const p = player({ os }); settl
   p.bag[3] = { typeId: "qol:tantalum_nugget", amount: 9 }; system.currentTick += 40; choose(p, 7); ok(p.slot === 2 && G.gunInHand(p).ready === false, `pressed: the ability is used and the gun is back in the hand (${p.slot})`); s = draw(p, 3); ok(/§d§6/.test(s) && /§d§m/.test(s) && !/§d§g/.test(s), "and the sign goes dark");
   p.bag[7] = { typeId: "minecraft:torch" }; ok(!/§d§6/.test(draw(p, 3)), "slot 8 in use: no gun button"); choose(p, 7); ok(p.slot === 7, "and the torch can be taken"); p.bag[7] = undefined; p.slot = 2; CFG.getCfg(p).gunButton = false; ok(/§d§4/.test(draw(p, 3)), "switched off: the map button is back"); }
 // ---- every button of the HUD
-{ const C = HB.CODES, bad = [], KEY = { [C.map]: 8, [C.mapByNine]: 9, [C.gun]: 8 }; let n = 0;
+{ const C = HB.CODES, bad = [], KEY = { [C.map]: 8, [C.mapByNine]: 9, ...Object.fromEntries(HB.GUN_AT.map((c) => [c, 8])) }; let n = 0;
   for (const [name, b] of Object.entries(hud)) if (b?.type === "button") {
     const keys = b.button_mappings.map((m) => m.to_button_id), code = /_(\d)$/.exec(name)?.[1]; n++;
     if (keys.length !== 1 || !b.prevent_touch_input || b.consume_event !== true || b.button_mappings[0].consume_event !== true) bad.push(name);
     if (keys[0] !== `button.slot_${KEY[code] ?? 9}` || code && !JSON.stringify(b.bindings).includes("§d§" + code)) bad.push(name);
   }
-  ok(!bad.length && n === 28, `the ${n} buttons press one key each, the one hud_buttons.js reads (${bad})`);
+  ok(!bad.length && n === 30, `the ${n} buttons press one key each, the one hud_buttons.js reads (${bad})`);
   const art = JSON.stringify(hud).match(/textures\/ui\/qol_(btn|sign)_\w+/g), { existsSync } = await import("node:fs");
   ok(art.every((t) => existsSync(`${RP}/${t}.png`)), "every picture of theirs exists"); }
 
@@ -146,6 +146,8 @@ const box = (cx, cy, [w, h]) => [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]
 { const W = 571, H = 256, bad = [], android = [W / 2 - 28.6, 1, W / 2 + 28.6, 19.5], hotbar = [W / 2 - 91, H - 40, W / 2 + 91, H];
   const top = ["qol_hud_btn"].map((n) => { const b = hud[n], x = W / 2 + b.offset[0]; return [x - 9, b.offset[1], x + 9, b.offset[1] + 18]; });
   const maps = Object.entries(hud).filter(([n]) => /^qol_map_btn_.._._4$/.test(n)).map(([n, b]) => [n, box((/right/.test(b.anchor_from) ? W : 0) + b.offset[0], (/bottom/.test(b.anchor_from) ? H : 0) + b.offset[1], b.size)]);
+  const right = [W - 135, 86, W, H], left = [0, 100, 135, H], guns = HB.GUN_AT.map((c) => { const b = hud["qol_gun_btn_" + c]; return ["gun " + c, box(W / 2 + b.offset[0], (b.anchor_from === "center" ? H / 2 : 0) + b.offset[1], b.size)]; });     // the game's own touch buttons: action, jump, sneak; the stick
+  for (const [n, g] of guns) { for (const o of [...top, android, hotbar, right, left]) if (hit(g, o)) bad.push(n); if (g[1] < 0 || g[3] > H) bad.push(n + " outside"); }
   for (const t of top) if (hit(t, android)) bad.push("top/android");
   for (const [n, m] of maps) { for (const o of [...top, android, hotbar]) if (hit(m, o)) bad.push(n); if (m[0] < 0 || m[1] < 0 || m[2] > W || m[3] > H) bad.push(n + " outside"); }
   ok(!bad.length && maps.length === 12, `the buttons are clear of Android's, of the hotbar and of each other in every corner and size (${bad})`); }

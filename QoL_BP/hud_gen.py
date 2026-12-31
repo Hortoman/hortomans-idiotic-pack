@@ -71,7 +71,7 @@ SIZES = {
 #   bezel:   §b§[0-8]     (shape*3 + frameStyle; omitted when style 3 = Borderless; Huge uses 0..2)
 #   plate:   §h§[1-8]     (line count of the bottom-right readout, sizes its backdrop; banners use §h§[a-e])
 #   buttons: §d§1 main by slot 9 · §d§4 map by slot 8 · §d§5 map by slot 9 (opens the wheel)
-#            §d§6 gun ability by slot 8, its sign §d§[ghijk] ready, §d§[mnops] not yet
+#            §d§[678] gun ability by slot 8, one code a place, its sign §d§[ghijktu] ready, §d§[mnopsqv] not yet
 #            §d§c compass drawn on the map button
 ARROW_CODES = "0123456789abcdef"
 SHAPES = ((0, "circ"), (1, "hex"), (2, "sq"))
@@ -498,8 +498,9 @@ def map_button_place(corner: str, size_px: int):
 
 
 # The ability of the gun in the hand (T52): right edge, a little under the middle, where the right thumb is. hud_buttons.js holds the same letters.
-GUN_BTN, GUN_AT = [28, 28], [-22, 12]
-GUN_SIGNS = (("lance", "g", "m"), ("both", "h", "n"), ("vent", "i", "o"), ("fetch", "j", "p"), ("zoom", "k", "s"))
+# The whole right edge below the jump button belongs to the game's own touch buttons: at first ours lay on the action button there (his test of 2.97.0). So it stands inside, above the hotbar, and he may move it: code -> anchor, offset
+GUN_BTN, GUN_PLACES = [26, 26], {"6": ("center", [106, 42]), "7": ("center", [-106, 42]), "8": ("top_middle", [66, 16])}
+GUN_SIGNS = (("lance", "g", "m"), ("both", "h", "n"), ("vent", "i", "o"), ("fetch", "j", "p"), ("zoom", "k", "s"), ("nail", "t", "q"), ("flush", "u", "v"))
 
 
 def add_buttons(d, ctrl):
@@ -532,11 +533,15 @@ def add_buttons(d, ctrl):
                     "bindings": visible_when(has(SUB, f"\u00a7d\u00a7{code}"), has(TITLE, f"qolmap{code_c}{sz_code}")),
                 })
     signs = [(f"qol_sign_{n}{tail}", GUN_BTN, f"\u00a7d\u00a7{c}", False) for n, on, off in GUN_SIGNS for tail, c in (("", on), ("_off", off))]
-    add("qol_gun_btn_6", {
-        **slot_button(GUN_BTN, GUN_AT, 8, "right_middle", "center"),
-        "controls": plate_states(GUN_BTN, "qol_btn_gun", signs),
-        "bindings": visible_when(has(SUB, "\u00a7d\u00a76"), not_huge),
-    })
+    for state in plate_states(GUN_BTN, "qol_btn_gun", signs):
+        for k, v in state.items():
+            d[f"qol_gun_btn_{k}"] = v
+    for code, (anchor, at) in GUN_PLACES.items():
+        add(f"qol_gun_btn_{code}", {
+            **slot_button(GUN_BTN, at, 8, anchor, "center"),
+            "controls": [{f"{k}@hud.qol_gun_btn_{k}": {}} for k in ("def", "hvr", "prs")],
+            "bindings": visible_when(has(SUB, f"\u00a7d\u00a7{code}"), not_huge),
+        })
     # Full Map open: its options, over the top-left corner of the frame, facing the close button.
     for slot, code in MAP_KEYS[:1]:
         add(f"qol_fullmap_opt_btn_{code}", {

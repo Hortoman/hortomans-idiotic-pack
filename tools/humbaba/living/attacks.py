@@ -12,6 +12,16 @@ def f3(v): return v[:12].reshape(4, 3), tuple(v[12:16]), tuple(v[16:19])
 def ball(az, el, side): a, e = math.radians(az), math.radians(el); return V(side * math.sin(a) * math.cos(e), math.sin(e), -math.cos(a) * math.cos(e))
 def drift(t, *w): """never quite still: slow waves that do not meet"""; return sum(a * math.sin(2 * math.pi * t / p + q) for a, p, q in w)
 def ang(A, B): return math.degrees(math.acos(np.clip((np.trace(A.T @ B) - 1) / 2, -1, 1)))
+DEATH = 1                                                                  # Humbaba 2.0: nothing in him is held up by will. 0: the first fight
+def dead_weight(s, key, c):
+    """what muscles drew, carried out by a carcass: every trunk and neck is a weight on a soft spring. It comes late, goes past, and is caught; the head is the loosest of all. Faster than it was drawn at the blow, never softer"""
+    hz, z = dict(body=(2.9, .50), chest=(2.5, .46), head=(1.7, .34))[key]; n = len(c); w = 2 * math.pi * hz; x, v = c[0].copy(), c[0] * 0; out = np.zeros_like(c); h_ = 1 / FPS / 4
+    for i in range(n * (4 if s.loop else 1)):
+        j = i % n; j2 = (j + 1) % n if s.loop else min(n - 1, j + 1)
+        for u in range(4): T = c[j] * (1 - u / 4) + c[j2] * u / 4; v = v + h_ * (w * w * (T - x) - 2 * z * w * v); x = x + h_ * v
+        out[(j2)] = x
+    if not s.loop: out[0] = c[0]
+    return out
 class Act:
     """body: (x, y, z, nod, yaw, roll) offsets of the hips; chest: turned on top of it, late; head: (nod, yaw, lean) in the world; jaw: degrees
     R, L: dicts of an arm. swing: (azimuth from straight ahead outwards, elevation, share of his full length) round the shoulder; palm: where the palm looks; flex: bend of the wrist; fingers: names from FINGERS;
@@ -21,6 +31,7 @@ class Act:
     def __init__(s, M, n, loop=False, **k): s.M, s.n, s.loop = M, n, loop; s.k = dict(head=[(0, (4, 0, -8))], jaw=[(0, 5)], sharp=(), twitch=(), soft=3.0, look=(0, 16, -66), clavmax=26, **HOME(M), breath=1.0); s.k.update(k); s.after, s.shift = [], None          # shift: how far he has travelled, picture by picture
     def curve(s, key, late=0.0, soft=None, src=None):
         q = sorted((src or s.k)[key], key=lambda a: a[0]); n = s.n; c = flow(q, n, soft or s.k["soft"], [(f + late, h_, m) for f, h_, m in s.k["sharp"]], s.loop, late)
+        if DEATH and src is None and key in ("body", "chest", "head") and s.M.phase in (1, 2, 4) and not s.k.get("alive"): c = dead_weight(s, key, c)
         if not s.loop: ends = [np.atleast_1d(np.array(q[j][1], float)) for j in (0, -1)]; I = np.arange(n); k0, k1 = s.k.get("lock", (12, 15)); c = c + (ends[0] - c[0]) * np.array([1 - mj(i, 0, k0) for i in I])[:, None] + (ends[1] - c[-1]) * np.array([mj(i, n - k1, n - 2) for i in I])[:, None]          # begins and ends exactly in the pose that was written
         return c
     def feet(s, P, i):

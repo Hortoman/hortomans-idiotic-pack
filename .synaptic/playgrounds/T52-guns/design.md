@@ -62,7 +62,7 @@ From DOOM (2016) I take that going forward pays and nothing makes you stop; from
 
 "Simplify designs and base on FAMAS, SPAS and Deagle without being too on the nose, iterate a couple of versions and I'll choose a direction. Keep moving parts simple, only a slider that moves on shot and such." Testing 2.95.0 comes later (his word).
 
-Three versions of each in `design/guns3.py`, drawn by `tools/guns_pick.py`: [pistol](pick-pistol.webp), [shotgun](pick-shotgun.webp), [rifle](pick-rifle.webp). 18 to 34 boxes in place of 38 to 63. One moving part, `slide`: the pistol's top, the shotgun's pump, a block in front of or under the rifle's handle. Rotor, flap and glowing barrel go; the heat is one strip. **A** is nearest to the real one, **B** short and fat, **C** lean with more light. Learned: a slider at the back cannot be seen in first person; it must stand forward. **He picked:** pistol A as fat as B, shotgun C, rifle B with C's barrel, as a bullpup. In the pack since 2.96.0 (`design/guns2.py`), with blades, chainswords and cat fitted. The rifle's slider is the collar at the root of the barrel, because the longer barrel hid the one under the handle. What the older sections say of rotor, flap, bars and glowing barrel is history.
+Three versions of each in `design/guns3.py`, drawn by `tools/guns_pick.py`: [pistol](pick-pistol.webp), [shotgun](pick-shotgun.webp), [rifle](pick-rifle.webp). 18 to 34 boxes in place of 38 to 63. One moving part, `slide`: the pistol's top, the shotgun's pump, a block in front of or under the rifle's handle. Rotor, flap and glowing barrel go; the heat is one strip. **A** is nearest to the real one, **B** short and fat, **C** lean with more light. Learned: a slider at the back cannot be seen in first person; it must stand forward. **He picked:** pistol A as fat as B, shotgun C, rifle B with C's barrel; the magazine in front since 2.97.0 (2.96.0 had it behind the grip, against his wish). In the pack since 2.96.0 (`design/guns2.py`), with blades, chainswords and cat fitted. The rifle's slider is the collar at the root of the barrel, because the longer barrel hid the one under the handle. What the older sections say of rotor, flap, bars and glowing barrel is history.
 
 ### Second round (his orders, 2026-12-31, 11:55)
 
@@ -101,7 +101,7 @@ Three versions of each in `design/guns3.py`, drawn by `tools/guns_pick.py`: [pis
 | The long particle lies along the shot | Bedrock's particle page, `direction_x` | if refused, the old beam. If it lies wrong or is half as long, his eyes must say so |
 | A script may put a sword into the off hand | `setEquipment`, and packs that do it | Bayonet says so and the sword stays in the bag |
 | Shooting goes on while the chain moves the player each tick | nothing | the trigger may be let go; then the swing needs another way to move him |
-| The place of the new button is free | drawn for one phone size | move it: `GUN_AT` in `hud_gen.py` |
+| The place of the new button is free | **it was not** (his test, 2026-12-31): moved in 2.99.0 | `GUN_PLACES` in `hud_gen.py`, and a setting |
 | A held model may draw a second model over itself, only at times (`part_visibility` in its render controller) | the game's files do it for mobs | the sword is missing or always there: then the blade needs its own boxes in the gun |
 | The glowing material works with these bones | the chainsword uses it, untested too | the light does not shine in the dark |
 

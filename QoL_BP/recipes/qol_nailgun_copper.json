@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "qol:qol_nailgun_copper"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "TTT",
+      "MRM",
+      "M  "
+    ],
+    "key": {
+      "M": {
+        "item": "minecraft:copper_ingot"
+      },
+      "R": {
+        "item": "minecraft:redstone"
+      },
+      "T": {
+        "item": "qol:tantalum"
+      }
+    },
+    "result": {
+      "item": "qol:nailgun_copper"
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    }
+  }
+}

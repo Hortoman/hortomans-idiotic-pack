@@ -2,14 +2,14 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.96.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.100.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
 ---
 
 ## 1. Mobs
-The bosses are with their places: [Humbaba](#humbaba-2900-untested) and the [Pale Hydra](#the-pale-hydra-2920-untested).
+The bosses are with their places: [Humbaba](#humbaba-2900-rebuilt-in-2980-untested) and the [Pale Hydra](#the-pale-hydra-2920-untested).
 
 Wild animals are **on by default** in the Overworld: change how many, or switch a family off, under **World & Cheats > Ecosystem & Spawns `[World]`**. Every one of them can be called with **World & Cheats > Spawn Mobs** or its egg. Every picture here is drawn from the bodies and coats that are in the pack now.
 
@@ -302,32 +302,57 @@ Book + feather, or `/qol:tome`. Opens the Creaturepedia hub with portrait King f
 
 Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it once: it is then yours. Blow: the last ridden comes. Crouch + blow: pick from the list. Water mounts need water near you; other dimensions do not hear it. A far mount takes a few seconds.
 
-### Guns (2.22.0; rebuilt in 2.95.0, new look in 2.96.0, untested)
+### Everybody poops (2.100.0, untested)
+![small poop, medium turd and giant shit, three shapes of each](images/turds.png)
+
+| | From whom | Broken, it gives | Craft |
+|---|---|---|---|
+| **Small Poop** | chicken, cat, rabbit, small birds | **1** poop | 1 poop |
+| **Medium Turd** | pig, cow, sheep, zombie, horse; you, from 60 to 84 | **3** | 3 poop |
+| **Giant Shit** | iron golem, camel, ravager, the great beasts; you, from 85 on | **10** | 3 medium turds and 1 poop (` P ` / `MMM`) |
+
+**Mobs.** Each one goes about every 5 minutes while you are within 32 blocks, twelve turds around you at most. What flies drops it to the ground. Under water there are only the pieces. After a Minecraft day they rot away. Bosses with a hall of their own hold it in, and the zoo stays clean.
+
+**You.** The poop meter stands under the idiot meter and fills in a Minecraft day; food adds 3 and its hunger points (a steak 11), rotten flesh 25, pufferfish 40. **From 60:** crouch and stand still for three quarters of a second. **At 100** you poop yourself wherever you are: giant, loud, 10 idiot points. It also runs in Creative. What you leave or place never rots. World & Cheats > Give Mod Items has turds and **Fill my poop meter**. Settings > Controls & HUD switches your meter and the mobs off.
+
+### Guns (2.22.0; rebuilt in 2.95.0, new look in 2.96.0, nailgun and hose in 2.99.0, untested)
 ![handgun, shotgun and assault rifle, from the front and from behind](images/guns.png)
 
-**Every gun fires bursts of two:** one pull, or each beat of a held button, is two rounds a tenth of a second apart. No reload, no aiming down sights. Each kind has its own pause, so changing to another kind is faster than waiting. The item says its damage, its ability and its trait.
+**Every gun but the nailgun fires bursts of two:** one pull, or each beat of a held button, is two rounds a tenth of a second apart. No reload, no aiming down sights. Each kind has its own pause, so changing to another kind is faster than waiting. The item says its damage, its ability and its trait.
 
 | Gun | Craft | A nugget gives | Bursts a second (gold) | Damage a round, iron / gold / copper |
 |---|---|---|---|---|
 | **Handgun** | 3 metal, redstone, tantalum (`MMM` / `RT`) | 4 rounds | 1.7 (2) | **5 / 6 / 7** |
 | **Assault rifle** | 4 metal, redstone, 2 tantalum (`MMM` / `TRT` / `M`) | 8 rounds | 2.9 (3.3) | **4 / 5 / 6** |
 | **Shotgun** | 4 metal, redstone, tantalum (`MMM` / `MRT`) | half a blast | one each 1.7 s (1.45 s) | **3 per pellet for all**; 7 / 8 / 10 pellets a blast, always in the same figure; whole up to 8 blocks, half at 24 |
+| **Nailgun** | 3 tantalum, 3 metal, redstone (`TTT` / `MRM` / `M`) | 4 nails | 2.5 single nails (2.9) | **6 / 7 / 8**, up to 40 blocks |
+| **Chocolate hose** | 2 cocoa beans, bucket, 2 metal, redstone (`CBC` / `MRM`) | 8 rounds **for each poop** | 2.9 (3.3) | **2 / 2 / 3**, up to 18 blocks |
 | **"Is this a postal reference?"** | use a shotgun on a cat or ocelot at arm's length (the cat is used up) | like the shotgun | same | same, half the spread |
 | **"Is this still a postal reference?"** | use an assault rifle on a cat or ocelot (the cat is used up) | like the rifle | same | same, half the spread, 46 rounds before it is too hot |
 
 Damage counts as on swords: 2 is one heart. Two blasts up close are worth what a rifle deals until the next two.
 
-**One ability for each gun.** The button at the right edge while a gun is in the hand (it needs slot 8 empty; the map is then in the wheel), or crouch while you shoot. The light on the gun's side says when it is ready. One part of each gun slides at a shot: the pistol's top, the shotgun's pump, the collar on the rifle's barrel.
+**One ability for each gun.** The button above the hotbar while a gun is in the hand (it needs slot 8 empty; the map is then in the wheel), or crouch while you shoot. Settings > Controls & HUD puts the button right, left or at the top. The light on the gun's side says when it is ready. One part of each gun slides at a shot: the pistol's top, the shotgun's pump, the collar on the rifle's barrel.
 
 | Ability | What it does | Wait (gold: 30 % less) |
 |---|---|---|
 | Handgun: **Lance** | one thick ray, three times a round, through up to four bodies; 1 nugget | 5 s |
 | Shotgun: **Both Barrels** | both blasts at once for the price of a burst; throws them, and you. At your feet it is a jump | 4 s |
 | Rifle: **Vent** | throws the heat out in front, 1 to 12 damage, 3.5 to 7 blocks far, by how hot it is; it shoots again at once. Crouching does it only from a third of the heat on | 3 s |
+| Nailgun: **Rail Nails** | charged up to 20 s, see below; 3 nuggets | 5 s |
+| Hose: **Flush** | like Vent, 1 to 8 damage, and all in front are slowed and poisoned | 3 s |
 | Postal shotgun: **Both Barrels + Fetch** | the cat goes with the blast, claws four times for 3 and slows whoever it lands on | 5 s |
 | Postal rifle: **Vent + Zoomies** | after every vent nothing heats and you run: 1 to 5 s, by how hot it was | 3 s |
 
 **Metals.** *Gold, Quick:* 15 % less wait, cools twice as fast. *Iron, Hammering:* each hit on the same body makes the next worth 10 % more, up to 50 %, until 3 s without a hit. *Copper, Conducting:* 40 % of a hit jumps to the nearest monster within 4 blocks, 8 if the first is wet.
+
+![nailgun and chocolate hose, from the front and from behind](images/guns_odd.png)
+
+**Nailgun.** A nail in the legs (the lower 42 % of the body) holds a mob where it stands for 1.5 s; the same mob can be nailed down again 2 s after it is free. **Rail Nails:** crouch and hold the trigger to charge, let go to shoot; with the button, tap to begin and tap again (or shoot) to let go. Three nails, each through up to six bodies: 8 damage each at once, about 58 after 10 s, **150 after 20 s**. They carry mobs along, 3 blocks up to **10**, by the charge; at a wall the mob is pinned for 2 s. Two seconds after it is full it goes off in your hands: 5 hearts, and you fly backwards. *Massive, not carried or held:* bosses, Wardens, Ravagers, everything about 2 blocks wide, over 3.5 tall or with 200 health.
+
+**Chocolate hose.** Everyone hit is slowed (III, 2 s) and poisoned (3 s), as by Humbaba's filth. After 40 rounds in a row it is clogged for 2 s. While you shoot it plays the chocolate rain from the first sung word; stop, and within 10 s it goes on where it was, to the second.
+
+**Poop.** Comes out of [turds](#everybody-poops-21000-untested); chocolate rain drops pieces too. Load the hose with it, throw it (half a heart and the same filth), or craft 8 round gunpowder into a **Poop Bomb**: 4.5 blocks, up to 4 damage, slow and poisoned for 5 s, no blocks broken. It spares you and everything tame.
 
 ![blades and all five chainswords under the barrel, and in the cat's mouth](images/gun_bayonets.png)
 
@@ -341,7 +366,7 @@ Damage counts as on swords: 2 is one heart. Two blasts up close are worth what a
 ### Gilgamesh's chainsword (2.15.0, works in the owner's test, 2026-12-27)
 ![the sword, and the chain that stays in the hand](images/chainsword_held.png)
 
-**Broken Hilt + chain + netherite ingot.** Swung: 10 damage. Used: thrown on a 24-block chain, 10 damage to what it hits (other players included). Stuck in a block or a mob, use it to be pulled right to it; still in the air, use it to call it back. The hilt comes from [Humbaba](#humbaba-2900-untested), or from World & Cheats > Give Mod Items. **Rope swing** (2.38.0, works, 2026-12-30): stick the blade into a block at least 3 above you and be falling below it, and you swing from the chain. Walk keys push, crouch lets go (you keep your speed, the sword returns), use pulls you up, touching ground ends it. **Since 2.95.0 (untested):** when a swing begins, the strongest gun of your hotbar comes into the hand if you have nuggets. Being pulled to an enemy ends with a kick: 4 damage, it flies back and is slow and weak for 1.5 s, and you hop away; what cannot be moved throws you back instead.
+**Broken Hilt + chain + netherite ingot.** Swung: 10 damage. Used: thrown on a 24-block chain, 10 damage to what it hits (other players included). Stuck in a block or a mob, use it to be pulled right to it; still in the air, use it to call it back. The hilt comes from [Humbaba](#humbaba-2900-rebuilt-in-2980-untested), or from World & Cheats > Give Mod Items. **Rope swing** (2.38.0, works, 2026-12-30): stick the blade into a block at least 3 above you and be falling below it, and you swing from the chain. Walk keys push, crouch lets go (you keep your speed, the sword returns), use pulls you up, touching ground ends it. **Since 2.95.0 (untested):** when a swing begins, the strongest gun of your hotbar comes into the hand if you have nuggets. Being pulled to an enemy ends with a kick: 4 damage, it flies back and is slow and weak for 1.5 s, and you hop away; what cannot be moved throws you back instead.
 
 Since 2.87.0 it is a model in the hand (untested); while the sword is away you hold only its chain.
 
@@ -359,7 +384,7 @@ Since 2.87.0 it is a model in the hand (untested); while the sword is away you h
 
 **Humbaba's Cursed Chainsword:** 15 damage swung or thrown, a 48-block chain, flies, returns and pulls you twice as fast, never breaks. It is the sword he holds in his last body. The violet shines in the dark. Digging with the sword wears it too.
 
-The eye drops from [Humbaba](#humbaba-2900-untested), once for every tower. To try the sword: Cheats > Give Mod Items. "Chainsword with the eye" gives every stage, the third one ten blows from the end.
+The eye drops from [Humbaba](#humbaba-2900-rebuilt-in-2980-untested), once for every tower. To try the sword: Cheats > Give Mod Items. "Chainsword with the eye" gives every stage, the third one ten blows from the end.
 
 ### Coltan, tantalum and the way home
 ![coltan, tantalum, the Martian Beacon and the four ores of Mars](images/f_coltan.webp)
@@ -403,7 +428,7 @@ A **radio block** (6 planks, redstone, tantalum) plays for everyone within 24 bl
 ![all item icons of the pack](images/item_icons.png)
 
 ## 3. Dimensions and places
-Each boss is with the place it lives in: [Humbaba](#humbaba-2900-untested) on the Tower of Babel, the [Pale Hydra](#the-pale-hydra-2920-untested) in the cenote. Mars, a finished tower and a cenote greet you with their banner when you arrive (2.94.0, untested), not again for ten minutes if you only step out and in.
+Each boss is with the place it lives in: [Humbaba](#humbaba-2900-rebuilt-in-2980-untested) on the Tower of Babel, the [Pale Hydra](#the-pale-hydra-2920-untested) in the cenote. Mars, a finished tower and a cenote greet you with their banner when you arrive (2.94.0, untested), not again for ten minutes if you only step out and in.
 
 ### Mars (2.11.0, works in the owner's test, 2026-12-27; needs Minecraft 26.50 or newer)
 ![the banner of Mars](QoL_RP/textures/ui/qol_banner_mars.png)
@@ -536,7 +561,7 @@ Not timed: it generates with the world in plains, deserts and savannas (2.72.0, 
 
 **Inside: 35 floors, a maze on each** (cisterns, granaries, a labyrinth, crypts, chambers, vaults, a shrine). The way up is the dead end furthest from where you arrive. Some halls are two floors high and you look down into them. **Hidden treasure:** 1 to 3 walled-up cells on every floor, reached only by a ladder and trapdoor from the floor above or below, and a chest at the far side of each garden; both hold better loot. Mobs get nastier and chests richer as you climb, and there are fewer lamps.
 
-**The summit.** A dead cedar grove, 53 blocks across: burnt trunks, four horned towers, and on the floor a pentagram with a post, four cold fires and four altars. There hangs the boss of the tower, [Humbaba](#humbaba-2900-untested).
+**The summit.** A dead cedar grove, 53 blocks across: burnt trunks, four horned towers, and on the floor a pentagram with a post, four cold fires and four altars. There hangs the boss of the tower, [Humbaba](#humbaba-2900-rebuilt-in-2980-untested).
 
 **The ruined town (2.73.0, untested).** Round the pit, up to 250 mud-brick houses stand wall to wall along crooked lanes, some round a court, a few entered by the roof. Near the pit about a third are nearly whole; further out come bare walls, then foundations, then nothing. A processional way lined with pillars leads to the north gate; a dry canal with plank bridges, dead fields, a stepped shrine, wells, kilns, palms and pieces of a town wall lie around it. Every tower has another town. It follows the ground, keeps off water, cliffs and anything a player built, and builds itself within 90 blocks of you as you walk. Nobody lives there.
 
@@ -544,13 +569,13 @@ An older tower stays as it was until **Cheats > Babel > Rebuild nearest tower**,
 
 ![the ruined town from the air, on the way to the gate, and among its houses](images/babel_town.png)
 
-#### Humbaba (2.90.0, untested)
+#### Humbaba (2.90.0, rebuilt in 2.98.0, untested)
 ![the hung skeleton and his four bodies](images/f_humbaba.webp)
 
 The boss of the Tower of Babel, once for each tower. He hangs from his post on the summit from the start.
 - **Wake him:** put a Dark Pact, a kippah, a Mecca block and a Communion into the item frames of the four altars, one each, in any order. Lightning burns each gift into its fire; the fourth closes the pentagram.
 - **Four bodies, one after the other:** 1 the Starved (600 health), 2 the Flayed (520, the same moves, faster), 3 the Held (520, hangs on threads, longer reach), 4 Humbaba (800, with the sword). Lightning marks every change and hurts nobody.
-- **Strike when** he misses, thinks, staggers or is out of breath. Any limb and the head can be struck and broken. Only what touches you hurts.
+- **Strike when** he misses, thinks, staggers or is out of breath. Any limb and the head can be struck and broken. Only what touches you hurts. He strikes in strings of one to six blows, longer the less he has left, and then he has to stop: that is your turn. A clean blow costs about five of your 20 health even in the best armour; a raised shield stops nearly all of it. In body 4 each limb comes off after 104 damage to that limb, whoever does it; blows to the trunk or the head never cost him one.
 
 | What he does | Bodies | Reach in blocks | Damage, before armour |
 |---|---|---|---|
@@ -559,11 +584,20 @@ The boss of the Tower of Babel, once for each tower. He hangs from his post on t
 | **Flurry** | all | 2 to 9 | three to six blows of 8 to 26 |
 | **Overhead**, now and then held back to fool you | 1, 2, 4 | 3 to 8 | fists 24, sword 32 |
 | **Comes at you from afar:** a leap; the Held is thrown at you by his own shadow | all | 7 to 16 | 20 to 28 |
-| **Grab:** he chews you, then throws you | 1, 2 | 2 to 6 | 4, then the bites. **With four hearts or less he takes your head** |
-| **Sword on its chain:** hauls you in and slams you down | 3, 4 | 7 to 13 | 6, then 18. The same with four hearts or less |
+| **Grab:** he chews you, then throws you | 1, 2 | 2 to 6 | 4, then the bites. **With 4½ hearts or less he takes your head** |
+| **Sword on its chain:** hauls you in and slams you down | 3, 4 | 7 to 13 | 6, then 18. The same with 4½ hearts or less |
 | **A handful of his own dung** | 1, 2 | 3 to 10 | 4, Slowness III for 2 s, Poison for 3 s |
 | **Against cheap tricks:** kicks and spins at whoever stays behind him, drops or whirls on whoever leans on his belly, aims further ahead of archers | all | 0 to 9 | 12 to 24 |
 
+- **The beginning:** he wakes as bare bones, throws his legs over his head, squats on the post above his own nailed hands, tears one loose, then the other, and goes up backwards. On top he stands up and holds still; the lightning gives him his flesh, he roars with it, and jumps on you.
+- **What does not work any more:** a pillar (knocked down), a hole (you are heaved out), the far edge (he leaps further and throws, first filth, later a black wave), standing between his feet (kicked out after a second), a raised shield (a heavy blow puts it down for 4.5 s). An ender pearl gets you out of his hand.
+- **The last body comes apart.** Strike an arm or a leg until it comes off; it lies there twitching for half a minute. Fifteen states, each with its own gait, blows and death: without arms he takes the sword between his teeth, without legs he drags himself, with nothing left he rolls and bites.
+- **He comes when you drink or eat,** unless he is panting himself or has just ended a string.
+- **Beasts that hurt him** (an archer, say) are fair game for half a minute; the rest he leaves alone.
+- **On the zoo's court he holds nothing back:** any of his four bodies beats a Warden more often than not (made-up fights).
+- **Low on health (4½ hearts or less) and caught, you lose your head,** and you see it: pulled off by hand, bitten off, sliced with the sword turned over, or laid on the floor and chopped like a carrot. You die when it has stopped rolling.
+- **Watch for:** a handful of his own dung (Slowness III for 2 s, Poison for 3) and the chain with the sword on it. **Strike when** he misses a heavy blow or stands there panting.
+- **The end:** a bolt tears the flesh off him, the eye opens in the bare skull, he begs, and goes to dust. The last bolt strikes the eye.
 - **You die or leave:** he goes back on his post, and what you gave stays given.
 - **He leaves** the Broken Hilt and the [Eye of Humbaba](#eye-of-humbaba-and-the-cursed-chainsword-2880-untested).
 - **The songs** (Raining Blood, Blood and Thunder, Repulsive, Through Silver in Blood) are not in this download: they play only with the separate music pack turned on.

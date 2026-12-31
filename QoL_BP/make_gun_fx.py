@@ -20,8 +20,9 @@ def cross(x0, y0, gap, arm, col, ring=False):
             for sy in (-1, 1):
                 for w in (0, 1): X, Y = x0 + 7 + (d if sx > 0 else -d) + (sx > 0) - 0, y0 + 7 + (d if sy > 0 else -d) + (sy > 0); X = min(x0 + 15, max(x0, X + w * -sx)); im[Y, X] = (*col, 255)
 cross(0, 32, 3, 6, (255, 255, 255)); cross(16, 32, 2, 7, (255, 214, 64)); cross(32, 32, 1, 8, (255, 60, 48))
+im[18:22, 34:46] = (150, 156, 172, 255); im[18, 34:46] = (214, 220, 232, 255); im[21, 34:46] = (84, 88, 104, 255); im[16:24, 32:34] = (190, 196, 210, 255)      # a nail, its head to the left
 os.makedirs(RP + "/textures/particle", exist_ok=True); Image.fromarray(im).save(RP + "/textures/particle/qol_gun.png")
-UV = {"ray": (0, 0, 64, 16), "star": (0, 16, 16, 16), "burn": (16, 16, 16, 16)}
+UV = {"ray": (0, 0, 64, 16), "star": (0, 16, 16, 16), "burn": (16, 16, 16, 16), "nail": (32, 16, 16, 8)}
 uv = lambda n: {"texture_width": 64, "texture_height": 64, "uv": list(UV[n][:2]), "uv_size": list(UV[n][2:])}
 OWN = ["variable.r", "variable.g", "variable.b"]; AGE = "(variable.particle_age / variable.particle_lifetime)"
 def effect(name, material, **c): wj(f"{RP}/particles/qol_gun_{name}.json", {"format_version": "1.10.0", "particle_effect": {"description": {"identifier": f"qol:gun_{name}", "basic_render_parameters": {"material": material, "texture": "textures/particle/qol_gun"}}, "components": {"minecraft:" + k: v for k, v in c.items()}}})
@@ -37,6 +38,7 @@ effect("scorch", "particles_blend", **once(), **still, particle_lifetime_express
 effect("pop", "particles_blend", **once("16.0 * variable.big"), emitter_shape_sphere={"radius": 0.2, "direction": "outwards"}, particle_initial_speed="5.0 + 4.0 * variable.particle_random_1", particle_lifetime_expression={"max_lifetime": "0.25 + 0.2 * variable.particle_random_2"}, particle_initial_spin={"rotation": "variable.particle_random_3 * 360.0", "rotation_rate": 300},
        particle_motion_dynamic={"linear_acceleration": [0, 0, 0], "linear_drag_coefficient": 7}, particle_appearance_billboard={"size": [f"0.2 * variable.big * (1.0 - {AGE})"] * 2, "facing_camera_mode": "rotate_xyz", "uv": uv("star")}, particle_appearance_tinting={"color": OWN + [1]})
 effect("mark", "particles_alpha", **once(), **still, particle_lifetime_expression={"max_lifetime": "0.14 + 0.08 * variable.kind"}, particle_appearance_billboard={"size": [f"variable.size * (1.0 + 0.5 * math.max(0.0, 1.0 - {AGE} * 4.0))"] * 2, "facing_camera_mode": "rotate_xyz", "uv": {"texture_width": 64, "texture_height": 64, "uv": ["16.0 * variable.kind", 32], "uv_size": [16, 16]}})
+effect("nail", "particles_alpha", **once(), **still, particle_lifetime_expression={"max_lifetime": 8}, particle_appearance_billboard={"size": ["0.16 * variable.big", "0.08 * variable.big"], "facing_camera_mode": "direction_x", "direction": {"mode": "custom_direction", "custom_direction": ["variable.dx", "variable.dy", "variable.dz"]}, "uv": uv("nail")})
 # ---- the sounds. A shot is three things at once: a crack (what makes you flinch), a body that falls in pitch (what tells the guns apart), a tail (the place). The guns stand apart in height: rifle high and short, handgun in the middle, shotgun low and long
 SR = 44100; rng = np.random.default_rng(52)
 t_ = lambda s: np.arange(int(SR * s)) / SR
@@ -65,7 +67,16 @@ SOUNDS = {
     "kill": ([mix((0, 1, tone(.16, 320, 90, 6) * env(.16, .001, .06)), (0, .5, hiss(.05, 900, 5000) * env(.05, .0005, .012)), (.05, .6, tone(.25, 990, 990) * env(.25, .002, .08)), (.05, .35, tone(.25, 1485, 1485) * env(.25, .002, .07)))], .9),
     "stab": ([mix((0, .5, hiss(.16, 1200, 8000) * env(.16, .03, .05)), (.05, .8, hiss(.07, 300, 2600) * env(.07, .001, .02)), (.05, .6, tone(.12, 200, 80) * env(.12, .001, .04)), (.05, .25, tone(.25, 3100 * v, 3000) * env(.25, .001, .06))) for v in (1, 1.08)], .8),
     "butt": ([mix((0, 1, tone(.14, 170, 60) * env(.14, .001, .045)), (0, .7, hiss(.05, 200, 2000) * env(.05, .001, .014)))], .8),
-    "salvage": ([mix(*[(i * .045, .6, tone(.12, f, f) * env(.12, .001, .04)) for i, f in enumerate((1320, 1760, 2200))])], .5)}
+    "salvage": ([mix(*[(i * .045, .6, tone(.12, f, f) * env(.12, .001, .04)) for i, f in enumerate((1320, 1760, 2200))])], .5),
+    "nail": ([mix((0, .9, crack(.006, 6000)), (0, .9, tone(.09, 420 * v, 120, 8, "warm") * env(.09, .0006, .03)), (.03, .5, hiss(.12, 1800, 9000) * env(.12, .004, .03)), (.02, .3, tone(.2, 2900 * v, 2850) * env(.2, .001, .05))) for v in (1, .93, 1.08)], .85),
+    "rail": ([mix((0, 1, crack(.02, 9000)), (0, 1.1, tone(.9, 2600, 40, 9, "warm", 20) * env(.9, .001, .25)), (0, 1, tone(.7, 120, 30, 5) * env(.7, .001, .25)), (.02, .5, hiss(1.2, 300, 6000) * env(1.2, .005, .3)))], 1),
+    "coil": ([mix((0, .7, tone(.3, 520, 700, 2, "warm", 14) * env(.3, .05, .16)), (0, .25, tone(.3, 1560, 2100, 2) * env(.3, .05, .12)))], .7),
+    "pin": ([mix((0, 1, hiss(.05, 300, 3000) * env(.05, .0005, .012)), (0, .9, tone(.16, 190, 70) * env(.16, .001, .05)), (0, .45, tone(.35, 2400, 2380) * env(.35, .001, .09)))], .9),
+    "squirt": ([mix((0, .8, hiss(.16, 180, 1500) * env(.16, .012, .05)), (0, .7, tone(.14, 260 * v, 90, 7, "warm", 60) * env(.14, .006, .04))) for v in (1, .85, 1.2)], .8)}
+def song(ff):
+    """his chocolate rain from the first sung word (11.55 s; before it only the bass plays), once from each second on: the game cannot start a sound in its middle (scripts/hose_song.js). Heard as loud everywhere near, so it goes with him"""
+    q = json.load(open(H + "/design/gun_specs.json"))["song"]; d = RP + "/sounds/qol/gun"
+    for i in range(q["parts"]): a = 11.55 + i * q["step"] / 20; subprocess.run([ff, "-y", "-loglevel", "error", "-ss", f"{a:.3f}", "-i", RP + "/sounds/qol/chocolate_rain.ogg", "-t", f"{11.55 + q['long'] / 20 - a:.3f}", "-af", "afade=t=in:d=0.03", "-ac", "1", "-ar", "32000", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", "2", f"{d}/song{i}.ogg"], check=True)
 def write():
     ff = shutil.which("ffmpeg"); d = RP + "/sounds/qol/gun"
     if ff:
@@ -75,7 +86,9 @@ def write():
                 for i, x in enumerate(xs):
                     w = f"{T}/{n}{i}.wav"; f = wave.open(w, "wb"); f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((x * 32767).astype("<i2").tobytes()); f.close()
                     subprocess.run([ff, "-y", "-loglevel", "error", "-i", w, "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", "4", f"{d}/{n}{i}.ogg"], check=True)
+        song(ff)
     p = RP + "/sounds/sound_definitions.json"; q = json.load(open(p)); D = q["sound_definitions"]
-    for n, (xs, vol) in SOUNDS.items(): D["qol.gun." + n] = {"category": "player", "max_distance": 64 if n in ("handgun", "rifle", "shotgun", "lance", "both") else 24, "sounds": [{"name": f"sounds/qol/gun/{n}{i}", "volume": vol} for i in range(len(xs))]}
+    for n, (xs, vol) in SOUNDS.items(): D["qol.gun." + n] = {"category": "player", "max_distance": 64 if n in ("handgun", "rifle", "shotgun", "lance", "both", "nail", "rail") else 24, "sounds": [{"name": f"sounds/qol/gun/{n}{i}", "volume": vol} for i in range(len(xs))]}
+    for i in range(json.load(open(H + "/design/gun_specs.json"))["song"]["parts"]): D[f"qol.gun.song{i}"] = {"category": "player", "sounds": [{"name": f"sounds/qol/gun/song{i}", "volume": 0.8, "stream": True, "is3D": False}]}
     json.dump(q, open(p, "w"), indent=2)
 write(); print("gun effects made")

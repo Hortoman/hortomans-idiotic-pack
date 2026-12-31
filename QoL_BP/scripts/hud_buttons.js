@@ -14,8 +14,10 @@ export const MAP_SLOT = 7;
 const GOT = "qol:got_menu", TAKEN = "qol:menu_item_taken", REVIVED = "qol:map_button_one_key";
 // hud_gen.py draws the button of each code. compass: the map button stands round the compass, so its own map sign is not drawn.
 export const CODES = { main: "1", map: "4", mapByNine: "5", compass: "c", gun: "6" };
+/** where the gun button stands: cfg.gunButtonAt (hud_gen.py, GUN_PLACES) */
+export const GUN_AT = ["6", "7", "8"];
 // the sign on the gun button: golden when the ability is ready, dark while it is not
-export const GUN_SIGNS = { gun: ["g", "m"], shotgun: ["h", "n"], rifle: ["i", "o"], postal: ["j", "p"], postal_rifle: ["k", "s"] };
+export const GUN_SIGNS = { gun: ["g", "m"], shotgun: ["h", "n"], rifle: ["i", "o"], postal: ["j", "p"], postal_rifle: ["k", "s"], nailgun: ["t", "q"], hose: ["u", "v"] };
 const REST = 20, SAY_AFTER = 60;
 
 const live = new Map();
@@ -94,7 +96,7 @@ export function buttonCodes(player, { mini, giant, compass }) {
     s.said = true;
     say(player, "§eThe pack's button is hidden: slot 9 holds something else. §7Empty slot 9 to get it back, or look straight down and crouch.");
   }
-  if (gun) out += CODES.gun + GUN_SIGNS[gun.kind][gun.ready ? 0 : 1];
+  if (gun) out += (GUN_AT[cfg.gunButtonAt] ?? CODES.gun) + GUN_SIGNS[gun.kind][gun.ready ? 0 : 1];
   // With the Full Map open slot 9 closes it, so its options button needs slot 8.
   const code = s.mapOn ? CODES.map : wantsMap && mini && nine === "free" ? CODES.mapByNine : "";
   if (code) out += code + (compass ? CODES.compass : "");

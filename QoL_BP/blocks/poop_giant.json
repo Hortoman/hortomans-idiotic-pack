@@ -1,0 +1,136 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "qol:poop_giant",
+      "menu_category": {
+        "category": "nature"
+      },
+      "states": {
+        "qol:look": [
+          0,
+          1,
+          2
+        ],
+        "qol:turn": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.qol_poop_giant",
+        "bone_visibility": {
+          "look0": "q.block_state('qol:look') == 0",
+          "look1": "q.block_state('qol:look') == 1",
+          "look2": "q.block_state('qol:look') == 2"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "qol_poop_block",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -6,
+          0,
+          -6
+        ],
+        "size": [
+          12,
+          9,
+          12
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -7.5,
+          0,
+          -7.5
+        ],
+        "size": [
+          15,
+          15,
+          15
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.9
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0
+      },
+      "minecraft:placement_filter": {
+        "conditions": [
+          {
+            "allowed_faces": [
+              "up"
+            ]
+          }
+        ]
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#58331a",
+      "minecraft:item_visual": {
+        "geometry": {
+          "identifier": "geometry.qol_poop_giant",
+          "bone_visibility": {
+            "look0": true,
+            "look1": false,
+            "look2": false
+          }
+        },
+        "material_instances": {
+          "*": {
+            "texture": "qol_poop_block",
+            "render_method": "alpha_test"
+          }
+        }
+      },
+      "minecraft:loot": "loot_tables/blocks/poop_giant.json"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('qol:turn') == 1",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('qol:turn') == 2",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('qol:turn') == 3",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

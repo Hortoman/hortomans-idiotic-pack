@@ -146,6 +146,30 @@
     "qol_hydra_egg": {
       "textures": "textures/items/qol_hydra_egg"
     },
+    "qol_nailgun_iron": {
+      "textures": "textures/items/qol_nailgun_iron"
+    },
+    "qol_chocolate_hose_iron": {
+      "textures": "textures/items/qol_chocolate_hose_iron"
+    },
+    "qol_nailgun_copper": {
+      "textures": "textures/items/qol_nailgun_copper"
+    },
+    "qol_chocolate_hose_copper": {
+      "textures": "textures/items/qol_chocolate_hose_copper"
+    },
+    "qol_nailgun_gold": {
+      "textures": "textures/items/qol_nailgun_gold"
+    },
+    "qol_chocolate_hose_gold": {
+      "textures": "textures/items/qol_chocolate_hose_gold"
+    },
+    "qol_poop": {
+      "textures": "textures/items/qol_poop"
+    },
+    "qol_poop_bomb": {
+      "textures": "textures/items/qol_poop_bomb"
+    },
     "qol_laser_blaster": {
       "textures": "textures/items/qol_laser_gun_iron"
     }

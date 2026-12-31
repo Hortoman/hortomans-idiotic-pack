@@ -42,5 +42,7 @@ Numbers and recipes: `FEATURES.md`, "Guns". Here, the decisions.
 **Tested in game:** guns and shotguns work, he says (2026-12-27). Before 2.19.0 they "work strange".
 **Ideas:** P3 and P4 in [ideas](../../proposals/INDEX.md).
 
-Files: `scripts/lasergun.js`, `gun_damage.js`, `gun_feel.js`, `gun_melee.js`, `lasers.js`, `portal.js`, `make_lasers.py`, `design/guns2.py`, `design/gun_specs.json`, `make_gun_fx.py`, `make_beam.py`, `make_ores.py`.
+**Nailgun, hose, poop (2.99.0):** [design](../../playgrounds/T52-guns/odd-guns.md).
+
+Files: `scripts/lasergun.js`, `nailgun.js`, `poop.js`, `hose_song.js`, `gun_damage.js`, `gun_feel.js`, `gun_melee.js`, `lasers.js`, `portal.js`, `make_lasers.py`, `design/guns2.py`, `design/gun_specs.json`, `make_gun_fx.py`, `make_beam.py`, `make_ores.py`.
 Original: [LASER_GUNS](../../references/raw/2026-12-26/docs/LASER_GUNS.md)

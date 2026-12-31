@@ -35,7 +35,7 @@ KINGS |= {
 # a new drawing beside today's animal, which stays; tools/light/solifuge_look.py writes its folder
 KINGS["solifuge"] = dict(home="light/models/zoo", title="Solifuge", box=(1.6, 1.5), step=2.05, speed=.2, any_coat=True, egg=("#8a6e47", "#7c2d0e"), names=dict(redrawn="Redrawn"))
 # the boss of Babel, only to be looked at: he hurts nobody here. Written by tools/humbaba/living/game.py. step: blocks one round of his walk covers. erased: its coats s1 to s8 are the stages of being erased
-KINGS["humbaba"] = dict(home="humbaba/living/models/game", title="Humbaba", box=(1.8, 5.8), step=19.1, speed=.16, egg=("#cbbf8c", "#7a1512"), names=dict(phase0="Hung skeleton", phase1="Starved", phase2="Flayed", phase3="Held by the shadow", phase4="Whole", dying="Dying", erased="Erased"),
+KINGS["humbaba"] = dict(home="humbaba/living/models/museum", title="Humbaba", box=(1.8, 5.8), step=19.1, speed=.16, egg=("#cbbf8c", "#7a1512"), names=dict(phase0="Hung skeleton", phase1="Starved", phase2="Flayed", phase3="Held by the shadow", phase4="Whole", dying="Dying", erased="Erased"),
     own=dict(phase0=dict(speed=0., step=1), phase3=dict(speed=0., step=1), phase4=dict(step=9.), dying=dict(speed=0., step=1), erased=dict(speed=0., step=1)))
 # replaced or waiting for a new drawing: an animal or a shape
 ASIDE = {"baryonyx_river", "baryonyx_mud", "baryonyx_heron", "baryonyx_young_river", "baryonyx_young_mud", "baryonyx_young_heron", "therizinosaurus_female", "therizinosaurus_young"}
@@ -81,7 +81,7 @@ def screen(id_, n, k, young, src, moves, coats, geo, anims, bones, forms, ctl):
         "scripts": {"scale": str(k.get("scale", old["scripts"]["scale"])), "initialize": ["variable.step = 0.0;"], "pre_animation": [f"variable.step = variable.step + query.delta_time * query.ground_speed{pace};"], "animate": ["calm"] * ("calm" in anims and not ctl) + ["look"]}, "render_controllers": [f"controller.render.qol_look_{n}"], "spawn_egg": {"base_color": k["egg"][0], "overlay_color": k["egg"][1]}}}}
 def put(animal, shape):
     k = KINGS[animal]; k = {**k, **k.get("own", {}).get(shape, {})}; n = f"{animal}_{shape}"; id_ = f"qol:{MARK}{n}"; src = ROOT / "tools" / k.get("at", f"{k.get('home', f'{animal}/models')}/{shape}"); young = shape.startswith("young"); geo = load(src / f"{n}.geo.json"); an = load(src / f"{n}.animation.json"); g = geo["minecraft:geometry"][0]["description"]; g["identifier"] = f"geometry.qol_{MARK}{n}"
-    coats = sorted(p.stem[len(f"qol_{n}_"):] for p in src.glob("*.png")); coats.sort(key=lambda c: not shape.endswith(c)); short = {a: a.rsplit(".", 1)[1] for a in an["animations"]}; moves = [a for a in short.values() if a not in ("idle", "walk", "calm")]
+    coats = sorted(p.stem[len(f"qol_{n}_"):] for p in src.glob("*.png")); coats.sort(key=lambda c: ((s := c.rstrip("0123456789")), int(c[len(s):] or 0))); coats.sort(key=lambda c: not shape.endswith(c)); short = {a: a.rsplit(".", 1)[1] for a in an["animations"]}; moves = [a for a in short.values() if a not in ("idle", "walk", "calm")]
     forms = ["", *sorted(p.name[len(n) + 1:-9] for p in src.glob(f"{n}.*.geo.json"))]; ctl = src / f"{n}.controller.json"; ctl = load(ctl) if ctl.exists() else None
     if ctl: (c, q), = ctl["animation_controllers"].items(); ctl["animation_controllers"] = {f"controller.animation.qol_look_{n}": q}; q = q["states"]; moves = [q[f"m{i}"]["animations"][0] for i in range(1, len(q)) if f"m{i}" in q]
     else:

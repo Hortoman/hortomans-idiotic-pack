@@ -69,6 +69,8 @@ A table of **weights** at each decision, by distance, side, health and body; one
 - **The same opener has different ends,** so nobody can count to three. Where you stand decides: close, another link or the slam; stepped back, the long reach; at his side, he lets go.
 - What makes it a string is the **stance**: a blow ends with the arm crossed over, and there the next begins. Two stances, `a` and `b`. Each link carries him about a block.
 - Slow body one or two links, wild and last two to five.
+- **A string needs an end that nothing can skip** (2026-12-31, his word: he "wails for dozens of hits sometimes"). Cancels, links, springs back and answers to drinking each looked fine alone; together they made strings of 18 moves. Now a number of BLOWS is drawn first (1 to 3 fresh, up to 6 nearly dead: the counts of the [Abhorrent Beast](https://bloodborne.wiki.fextralife.com/Abhorrent+Beast) and the Blood-starved Beast) and every way on asks `spent` before it goes on. After it he stands 0.6 s + 0.3 s a blow **[M]**. Fewer blows then have to hurt more.
+- **A bolt is only on time if picture, body and sound change in its own tick.** Put the wind-up into the old body, the roar into the first tick of the new one; and aim the bolt at where he IS (`trunkOf`), not where he stood: a cripple lies beside it.
 - One blow may **open** for another: the dung slows, the hand comes. The second must still leave a way out.
 
 ## 6. Weight
