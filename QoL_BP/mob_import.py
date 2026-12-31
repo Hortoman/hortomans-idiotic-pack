@@ -6,6 +6,7 @@ BP:  entities/<n>.json, built from a PROFILE below (stats in the mobspec are Mob
 Ants are aggressive by default; the pheromone tag `qol_pheromone` on a player calms them, and the `qol:anger` event (sent by scripts/ants.js)
 makes an ant hostile to everyone for good (`qol_angry`). Larvae are harmless and always drop one larva item."""
 import io, json, os, sys, base64
+from solid import SOLID
 
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(HERE, "..", "QoL_RP")
@@ -301,6 +302,7 @@ def convert_spec(spec):
         d["animations"].update({k: f"animation.qol_{name}.{k}" for k in ("idle", "sit")})
         d["scripts"]["animate"] = [{"walk": "query.modified_move_speed > 0.01 && !query.is_sitting"}, {"idle": "query.modified_move_speed <= 0.01 && !query.is_sitting"}, {"sit": "query.is_sitting"}]
         d["spawn_egg"] = {"base_color": "#b06034", "overlay_color": "#e2be96"}
+    if name in SOLID: ce["minecraft:client_entity"]["description"]["materials"]["default"] = "entity"
     write(os.path.join(RP, "entity", f"{name}.entity.json"), ce)
     write(os.path.join(RP, "textures", "entity", f"qol_{name}.png"), png, binary=True)
     write(os.path.join(HERE, "entities", f"{name}.json"), bp_entity(name, prof))

@@ -4,7 +4,7 @@
     "description": {
       "identifier": "qol:mixopterus",
       "materials": {
-        "default": "entity_alphatest"
+        "default": "entity"
       },
       "textures": {
         "a": "textures/entity/qol_mixopterus_a",

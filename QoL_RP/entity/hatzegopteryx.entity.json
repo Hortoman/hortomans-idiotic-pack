@@ -4,7 +4,7 @@
     "description": {
       "identifier": "qol:hatzegopteryx",
       "materials": {
-        "default": "entity_alphatest"
+        "default": "entity"
       },
       "textures": {
         "default": "textures/entity/qol_hatzegopteryx"

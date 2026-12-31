@@ -1,0 +1,281 @@
+{
+ "format_version": "1.10.0",
+ "render_controllers": {
+  "controller.render.qol_tint_plain": {
+   "arrays": {
+    "textures": {
+     "Array.sheets": [
+      "Texture.w0",
+      "Texture.w1",
+      "Texture.w2",
+      "Texture.w3",
+      "Texture.w4"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.sheets[q.property('qol:way')]"
+   ],
+   "part_visibility": [
+    {
+     "*": false
+    },
+    {
+     "ground": true
+    },
+    {
+     "painted": true
+    }
+   ]
+  },
+  "controller.render.qol_tint_upper": {
+   "arrays": {
+    "textures": {
+     "Array.sheets": [
+      "Texture.w0",
+      "Texture.w1",
+      "Texture.w2",
+      "Texture.w3",
+      "Texture.w4"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.sheets[q.property('qol:way')]"
+   ],
+   "part_visibility": [
+    {
+     "*": false
+    },
+    {
+     "upper": true
+    }
+   ],
+   "color": {
+    "r": "1",
+    "g": "0.52",
+    "b": "0.3",
+    "a": "1.0"
+   }
+  },
+  "controller.render.qol_tint_lower": {
+   "arrays": {
+    "textures": {
+     "Array.sheets": [
+      "Texture.w0",
+      "Texture.w1",
+      "Texture.w2",
+      "Texture.w3",
+      "Texture.w4"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.sheets[q.property('qol:way')]"
+   ],
+   "part_visibility": [
+    {
+     "*": false
+    },
+    {
+     "lower": true
+    }
+   ],
+   "color": {
+    "r": "0.45",
+    "g": "0.68",
+    "b": "1",
+    "a": "1.0"
+   }
+  },
+  "controller.render.qol_tint_mask": {
+   "arrays": {
+    "textures": {
+     "Array.sheets": [
+      "Texture.w0",
+      "Texture.w1",
+      "Texture.w2",
+      "Texture.w3",
+      "Texture.w4"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.mask"
+    }
+   ],
+   "textures": [
+    "Array.sheets[q.property('qol:way')]"
+   ],
+   "part_visibility": [
+    {
+     "*": false
+    },
+    {
+     "upper": true
+    },
+    {
+     "lower": true
+    }
+   ],
+   "color": {
+    "r": "0.45",
+    "g": "0.85",
+    "b": "0.35",
+    "a": "1.0"
+   }
+  },
+  "controller.render.qol_tint_dye": {
+   "arrays": {
+    "textures": {
+     "Array.sheets": [
+      "Texture.w0",
+      "Texture.w1",
+      "Texture.w2",
+      "Texture.w3",
+      "Texture.w4"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.mask"
+    }
+   ],
+   "textures": [
+    "Array.sheets[q.property('qol:way')]"
+   ],
+   "part_visibility": [
+    {
+     "*": false
+    },
+    {
+     "upper": true
+    },
+    {
+     "lower": true
+    }
+   ]
+  },
+  "controller.render.qol_tint_dyes": {
+   "arrays": {
+    "textures": {
+     "Array.sheets": [
+      "Texture.w0",
+      "Texture.w1",
+      "Texture.w2",
+      "Texture.w3",
+      "Texture.w4"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.two"
+    }
+   ],
+   "textures": [
+    "Array.sheets[q.property('qol:way')]"
+   ],
+   "part_visibility": [
+    {
+     "*": false
+    },
+    {
+     "upper": true
+    },
+    {
+     "lower": true
+    }
+   ]
+  },
+  "controller.render.qol_tint_over": {
+   "arrays": {
+    "textures": {
+     "Array.sheets": [
+      "Texture.w0",
+      "Texture.w1",
+      "Texture.w2",
+      "Texture.w3",
+      "Texture.w4"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.sheets[q.property('qol:way')]"
+   ],
+   "part_visibility": [
+    {
+     "*": false
+    },
+    {
+     "upper": true
+    }
+   ],
+   "overlay_color": {
+    "r": "0.1",
+    "g": "0.2",
+    "b": "0.75",
+    "a": "0.5"
+   }
+  },
+  "controller.render.qol_tint_under": {
+   "arrays": {
+    "textures": {
+     "Array.sheets": [
+      "Texture.w0",
+      "Texture.w1",
+      "Texture.w2",
+      "Texture.w3",
+      "Texture.w4"
+     ]
+    }
+   },
+   "geometry": "Geometry.default",
+   "materials": [
+    {
+     "*": "Material.default"
+    }
+   ],
+   "textures": [
+    "Array.sheets[q.property('qol:way')]"
+   ],
+   "part_visibility": [
+    {
+     "*": false
+    },
+    {
+     "lower": true
+    }
+   ]
+  }
+ }
+}

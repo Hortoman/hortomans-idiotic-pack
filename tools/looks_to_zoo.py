@@ -11,6 +11,7 @@ Runs make_zoo.py at the end, and trim_sheets.py if this Python has pillow (else 
 import importlib.util, json, shutil, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; BP, RP = ROOT / "QoL_BP", ROOT / "QoL_RP"; LANG = RP / "texts" / "en_US.lang"; MARK = "look_"
+sys.path.insert(0, str(BP)); from solid import skin
 # box: the one proposed for each new body; step: blocks of ground for one turn of the walk; any_coat: born with any of its coats, not always the first; young: size of the young against the adult
 KINGS = {
     "therizinosaurus": dict(scale=.45, box=(2.34, 4.32), step=1.629, speed=.12, young=.5, egg=("#3b3c3f", "#c4642c"), names=dict(canon="Canon", condor="Condor", cassowary="Cassowary", crane="Crane", female="Female", young="Young"),
@@ -77,7 +78,7 @@ def screen(id_, n, k, young, src, moves, coats, geo, anims, bones, forms, ctl):
     for c in coats: shutil.copyfile(src / f"qol_{n}_{c}.png", RP / f"textures/entity/{MARK}{n}_{c}.png")
     pace = "".join(f" / (query.property('qol:look_form') == {i} ? {k['young']} : 1.0)" for i, f in enumerate(forms) if f.startswith("young"))   # short legs, more steps
     old = load(src / f"{n}.entity.json")["minecraft:client_entity"]["description"]
-    return {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": id_, "materials": {"default": "entity_alphatest"}, "textures": {c: f"textures/entity/{MARK}{n}_{c}" for c in coats}, "geometry": {f or "default": geo + (f and f"_{f}") for f in forms}, "animations": {**{a: v for a, v in anims.items()}, "look": f"controller.animation.qol_look_{n}"},
+    return {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": id_, "materials": {"default": skin(MARK + n)}, "textures": {c: f"textures/entity/{MARK}{n}_{c}" for c in coats}, "geometry": {f or "default": geo + (f and f"_{f}") for f in forms}, "animations": {**{a: v for a, v in anims.items()}, "look": f"controller.animation.qol_look_{n}"},
         "scripts": {"scale": str(k.get("scale", old["scripts"]["scale"])), "initialize": ["variable.step = 0.0;"], "pre_animation": [f"variable.step = variable.step + query.delta_time * query.ground_speed{pace};"], "animate": ["calm"] * ("calm" in anims and not ctl) + ["look"]}, "render_controllers": [f"controller.render.qol_look_{n}"], "spawn_egg": {"base_color": k["egg"][0], "overlay_color": k["egg"][1]}}}}
 def put(animal, shape):
     k = KINGS[animal]; k = {**k, **k.get("own", {}).get(shape, {})}; n = f"{animal}_{shape}"; id_ = f"qol:{MARK}{n}"; src = ROOT / "tools" / k.get("at", f"{k.get('home', f'{animal}/models')}/{shape}"); young = shape.startswith("young"); geo = load(src / f"{n}.geo.json"); an = load(src / f"{n}.animation.json"); g = geo["minecraft:geometry"][0]["description"]; g["identifier"] = f"geometry.qol_{MARK}{n}"

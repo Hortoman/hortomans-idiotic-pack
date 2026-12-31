@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:block": {
+    "description": {
+      "identifier": "qol:lab_bush"
+    },
+    "components": {
+      "minecraft:geometry": "geometry.qol_lab_bush",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "qol_lab_bush",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:light_dampening": 0,
+      "minecraft:random_offset": {
+        "x": {
+          "range": {
+            "min": -4,
+            "max": 4
+          },
+          "steps": 9
+        },
+        "z": {
+          "range": {
+            "min": -4,
+            "max": 4
+          },
+          "steps": 9
+        }
+      },
+      "minecraft:map_color": "#5a7a3a"
+    }
+  }
+}
