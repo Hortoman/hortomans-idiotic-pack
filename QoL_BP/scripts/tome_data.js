@@ -163,7 +163,7 @@ export const ANIMALS = [
   "name": "Giant Mantis",
   "tame": true,
   "health": 64,
-  "where": "Cheats menu or spawn egg",
+  "where": "Jungle, by day",
   "food": "raw meat",
   "lines": [
    "Tame: wear a mantis head (the female then leaves you alone) and throw raw meat beside her, three times.",
@@ -177,7 +177,7 @@ export const ANIMALS = [
   "name": "Giant Scorpion",
   "tame": true,
   "health": 80,
-  "where": "Desert and mesa, at night",
+  "where": "Desert at night, caves under desert and mesa, dungeons",
   "food": "spider eyes",
   "lines": [
    "Tame: at night, hold a soul lantern and throw spider eyes beside it, three times.",
@@ -191,7 +191,7 @@ export const ANIMALS = [
   "name": "Giant Solifuge",
   "tame": true,
   "health": 40,
-  "where": "Desert, mesa, savanna",
+  "where": "Desert, caves under dry land, dungeons",
   "food": "raw meat",
   "lines": [
    "Tame: throw raw meat (beef, pork, chicken, mutton or rabbit) beside it, three times. Stand still.",
@@ -512,7 +512,7 @@ export const ANIMALS = [
   "name": "Whip Scorpion",
   "tame": true,
   "health": 60,
-  "where": "Mesa, swamp, savanna, in the dark",
+  "where": "Caves under mesa, swamp and savanna, dripstone caves, dungeons",
   "food": "fermented spider eyes",
   "lines": [
    "Tame: throw fermented spider eyes beside it, three times. Stand still.",
@@ -526,7 +526,7 @@ export const ANIMALS = [
   "name": "Whip Spider",
   "tame": true,
   "health": 36,
-  "where": "Jungle, lush and dripstone caves, in the dark",
+  "where": "Caves under jungle and swamp, lush and dripstone caves, dungeons",
   "food": "glow berries",
   "lines": [
    "Tame: throw glow berries beside it, three times. Stand still.",

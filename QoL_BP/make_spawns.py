@@ -37,6 +37,17 @@ def kings_latest():
     rule("look_therizinosaurus_canon", "animal", MEGA_BLOCKS, [tag(b) for b in ["forest", "taiga", "birch", "roofed"]], 6, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
     rule("look_baryonyx_concept", "animal", MEGA_BLOCKS, [tag(b) for b in ["river", "swamp", "mangrove_swamp", "jungle"]], 6, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
     rule("look_baryonyx_fossil_mix", "animal", MEGA_BLOCKS, [tag(b) for b in ["river", "swamp", "mangrove_swamp"]], 4, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
+DUNES = ["minecraft:sand", "minecraft:red_sand", "minecraft:sandstone"]
+def narrow(name, weight, caves, land=None):
+    """The big arachnids (owner, 2026-12-31): their own biome, caves, dungeons (scripts/guards.js) and events, never the open land of everywhere.
+    A rule with both `spawns_on_surface` and `spawns_underground` would mean anywhere, so each place is a condition of its own."""
+    def cond(where, biomes, light, extra):
+        return {where: {}, **extra, "minecraft:brightness_filter": {"min": light[0], "max": light[1], "adjust_for_weather": True}, "minecraft:weight": {"default": weight},
+                "minecraft:herd": {"min_size": 1, "max_size": 1}, "minecraft:biome_filter": {"any_of": [tag(b) for b in biomes]}, "minecraft:difficulty_filter": {"min": "easy", "max": "hard"}}
+    out = [cond("minecraft:spawns_underground", caves, (0, 7), {"minecraft:density_limit": {"underground": 1}})]
+    if land: out.insert(0, cond("minecraft:spawns_on_surface", land[1], land[2], {"minecraft:spawns_on_block_filter": land[0], "minecraft:density_limit": {"surface": 1}}))
+    d = {"format_version": "1.8.0", "minecraft:spawn_rules": {"description": {"identifier": f"qol:{name}", "population_control": "monster"}, "conditions": out}}
+    json.dump(d, open(os.path.join(H, "spawn_rules", f"{name}.json"), "w"), indent=2)
 def main():
     rule("pelican", "animal", COAST, [tag("beach"), tag("river"), tag("swamp")], 8, (1, 3), extra={"minecraft:density_limit": {"surface": 3}})
     rule("frigatebird", "animal", COAST, [tag("mangrove_swamp"), tag("mushroom_island"), {"all_of": [tag("beach"), tag("cold", "!=")]}], 4, (1, 2), extra={"minecraft:density_limit": {"surface": 2}})
@@ -50,11 +61,9 @@ def main():
     prey = ["minecraft:grass_block", "minecraft:dirt", "minecraft:sand", "minecraft:red_sand", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:mud", "minecraft:moss_block"]
     rule("komodo", "monster", prey, [tag("savanna"), tag("jungle")], 8, (1, 1), (0, 15))          # aggressive, day and night
     rule("spitter", "monster", prey, [tag("jungle"), tag("swamp"), tag("mangrove_swamp"), tag("mesa")], 8, (1, 2), (0, 15))
-    rule("solifuge", "monster", ["minecraft:sand", "minecraft:red_sand", "minecraft:grass_block", "minecraft:coarse_dirt", "minecraft:hardened_clay"], [tag("desert"), tag("mesa"), tag("savanna")], 3, (1, 1), (0, 15))
-    rule("scorpion", "monster", ["minecraft:sand", "minecraft:red_sand", "minecraft:grass_block", "minecraft:coarse_dirt", "minecraft:hardened_clay"], [tag("desert"), tag("mesa")], 3, (1, 1), (0, 7))
-    rule("amblypygid", "monster", ["minecraft:stone", "minecraft:deepslate", "minecraft:grass_block", "minecraft:dirt", "minecraft:moss_block", "minecraft:mud", "minecraft:dripstone_block"],
-         [tag("jungle"), tag("lush_caves"), tag("dripstone_caves")], 3, (1, 1), (0, 7))
-    rule("uropygid", "monster", ["minecraft:sand", "minecraft:red_sand", "minecraft:grass_block", "minecraft:coarse_dirt", "minecraft:hardened_clay", "minecraft:mud", "minecraft:podzol"],
-         [tag("mesa"), tag("swamp"), tag("savanna")], 3, (1, 1), (0, 7))
+    narrow("solifuge", 3, land=(DUNES, ["desert"], (0, 15)), caves=["desert", "mesa", "savanna"])
+    narrow("scorpion", 3, land=(DUNES, ["desert"], (0, 7)), caves=["desert", "mesa"])
+    narrow("amblypygid", 3, caves=["jungle", "lush_caves", "dripstone_caves", "swamp"])
+    narrow("uropygid", 3, caves=["mesa", "swamp", "savanna", "dripstone_caves"])
     print("spawn rules made")
 if __name__ == "__main__": main()

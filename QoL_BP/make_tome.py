@@ -17,7 +17,7 @@ def ride(t): return "Ride: tap it. " + t
 SEA = "Look to steer, jump to dash, attack button bites, use button with the reins leaps."
 # id: (where, food for breeding, [lines]); tameable ones are those with a "Tame:" line
 A = {
- "amblypygid": ("Jungle, lush and dripstone caves, in the dark", "glow berries", [three("glow berries", " Stand still."), ride("Attack button grabs, use button with the reins lunges, push into a wall to climb."), "A whip spider. It grabs smaller prey."]),
+ "amblypygid": ("Caves under jungle and swamp, lush and dripstone caves, dungeons", "glow berries", [three("glow berries", " Stand still."), ride("Attack button grabs, use button with the reins lunges, push into a wall to climb."), "A whip spider. It grabs smaller prey."]),
  "anomalocaris": ("Ocean, rare", "raw fish", [three(FISH), ride("Look to steer, attack button claws, use button with the reins boosts in water.")]),
  "ant_larva": ("Ant nests", "", ["It does nothing but grow in its cell, and drops itself."]),
  "ant_queen": ("The deepest room of an ant nest", "", ["Eats thrown food and lays eggs. Fights back, calls soldiers at half health and lashes out if left hungry.", "Drops pheromone and eggs."]),
@@ -33,24 +33,24 @@ A = {
  "kangaroo": ("Savanna, desert, badlands, by day", "carrots", ["Tame: feed it carrots (50% each).", "Tap to sit. Crouch and tap to climb into its pouch, a small room."]),
  "komodo": ("Savanna and jungle", "raw meat", ["Attacks on sight. Its bite poisons."]),
  "maip": ("Cold biomes, taiga, savanna", "raw meat", ["A clawed hunter: it stalks you, then leaps."]),
- "mantis": ("Cheats menu or spawn egg", "raw meat", ["Tame: wear a mantis head (the female then leaves you alone) and throw raw meat beside her, three times.", ride("Jump, then jump again in the air. Attack button scythes, use button with the reins lunges."), "Only the female can be tamed. The male is smaller and faster."]),
+ "mantis": ("Jungle, by day", "raw meat", ["Tame: wear a mantis head (the female then leaves you alone) and throw raw meat beside her, three times.", ride("Jump, then jump again in the air. Attack button scythes, use button with the reins lunges."), "Only the female can be tamed. The male is smaller and faster."]),
  "microraptor": ("Jungle and forest", "raw meat or fish", ["Glides from high spots and hunts sharovipteryx and silverfish."]),
  "mixopterus": ("Rivers, swamps, ocean", "raw fish", ["A wild sea scorpion. It poisons."]),
  "mosasaur": ("Deep ocean, rare", "raw fish", [three(FISH), ride(SEA)]),
  "pelican": ("Beaches, rivers, swamps, by day", "raw fish", ["Tame: feed it raw cod, salmon or tropical fish (50% each).", "A flying chest: tap to wait or follow, crouch and tap to open its 27 slots."]),
  "rock_troll": ("Mountains, in the dark; also when you break stone", "", ["An ambush that throws you."]),
  "saurophaganax": ("Savanna and mesa", "raw meat", ["A clawed hunter: it stalks you, then leaps."]),
- "scorpion": ("Desert and mesa, at night", "spider eyes", ["Tame: at night, hold a soul lantern and throw spider eyes beside it, three times.", ride("Attack button pincers, use button with the reins stings."), "Grabs and squeezes its prey."]),
+ "scorpion": ("Desert at night, caves under desert and mesa, dungeons", "spider eyes", ["Tame: at night, hold a soul lantern and throw spider eyes beside it, three times.", ride("Attack button pincers, use button with the reins stings."), "Grabs and squeezes its prey."]),
  "seagull": ("Beaches and stony shores, by day", "raw fish or bread", ["Cannot be tamed. It steals food you are holding; put it away in time."]),
  "sharovipteryx": ("Forests", "spider eyes", ["Glides from high spots. One in twenty is rainbow."]),
  "shrew": ("Forest, plains, taiga, swamp", "spider eyes or seeds", ["Tiny. Hunts silverfish and flees from you."]),
  "soldier_ant": ("Ant nests", "", ["Tame: eat pheromone, then throw sugar beside one that is not angry, three times.", ride("Attack button jaws, use button with the reins lunges. Keep the pheromone on.")]),
- "solifuge": ("Desert, mesa, savanna", "raw meat", [three(MEAT, " Stand still."), ride("Attack button jaws, use button with the reins lunges.")]),
+ "solifuge": ("Desert, caves under dry land, dungeons", "raw meat", [three(MEAT, " Stand still."), ride("Attack button jaws, use button with the reins lunges.")]),
  "spitter": ("Jungle, swamp, mangrove, mesa", "spider eyes", ["Opens its frill and spits poison that blinds. Attacks on sight."]),
  "therizinosaurus": ("Forest and taiga", "apples or wheat", ["A clawed giant: it rears up as a warning. Leave within 3 seconds."]),
  "tree_lurker": ("Forest, taiga, jungle, in the dark; also when you cut logs", "", ["A headless ambush that throws you hard."]),
  "trilobite": ("Ocean floor and beaches", "kelp or seagrass", ["Harmless."]),
- "uropygid": ("Mesa, swamp, savanna, in the dark", "fermented spider eyes", [three("fermented spider eyes", " Stand still."), ride("Attack button pincers, use button with the reins sprays poison."), "A whip scorpion."]),
+ "uropygid": ("Caves under mesa, swamp and savanna, dripstone caves, dungeons", "fermented spider eyes", [three("fermented spider eyes", " Stand still."), ride("Attack button pincers, use button with the reins sprays poison."), "A whip scorpion."]),
  "worker_ant": ("Ant nests and anthills", "", ["Carries larvae and bites weakly. Eat pheromone and ants leave you alone."]),
 }
 

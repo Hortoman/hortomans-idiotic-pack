@@ -247,11 +247,11 @@ The game's husk and parched in broken spacesuits, wandering Mars: up to 4 around
 | Elasmosaur | ocean | any | 2 | 1-2 |
 | Frigatebird | mangrove, mushroom island, warm beaches | light | 4 | 1-2 |
 | Giant echidna | badlands, birch forest, forest, savanna, taiga | light | 14 | 1-2 |
-| Giant mantis | flower forest, jungle, savanna | light | 1 | 1 |
-| Giant mantis, male | flower forest, jungle, savanna | light | 2 | 1 |
+| Giant mantis | jungle | light | 1 | 1 |
+| Giant mantis, male | jungle | light | 2 | 1 |
 | Giant pangolin | birch forest, forest, jungle, plains, savanna | light | 12 | 1-2 |
-| Giant scorpion | badlands, desert | dark | 3 | 1 |
-| Giant solifuge | badlands, desert, savanna | any | 3 | 1 |
+| Giant scorpion | desert; caves under desert and badlands | dark | 3 | 1 |
+| Giant solifuge | desert; caves under desert, badlands and savanna | any; caves: dark | 3 | 1 |
 | Gigantoraptor | plains, savanna | light | 1 | 1 |
 | Hatzegopteryx | plains, savanna | light | 2 | 1-2 |
 | Jaekelopterus | ocean, river, swamp | any | 2 | 1 |
@@ -277,9 +277,11 @@ The game's husk and parched in broken spacesuits, wandering Mars: up to 4 around
 | Tree lurker | forest, jungle, taiga | dark | 4 | 1 |
 | Trilobite | beach | any | 4 | 1-2 |
 | Trilobite | ocean | any | 6 | 1-3 |
-| Whip scorpion | badlands, savanna, swamp | dark | 3 | 1 |
-| Whip spider | dripstone caves, jungle, lush caves | dark | 3 | 1 |
+| Whip scorpion | only caves: under badlands, savanna and swamp, dripstone caves | dark | 3 | 1 |
+| Whip spider | only caves: under jungle and swamp, lush and dripstone caves | dark | 3 | 1 |
 | Whollydooleya | mountain, savanna, taiga, windswept hills | light | 12 | 1-2 |
+
+**The big arachnids and the mantises keep to narrow places** (untested): their biome, caves, an egg, the events, and the game's own monster rooms. The first time you come near such a room, one or two whip spiders, whip scorpions or, in dry land, solifuges and scorpions wait inside; once per room, and never put there while you look. They count for the spawn switches and the animal budget.
 
 *Weight: how often it is chosen against the others of its biome; a cow has 8.* Young ones turn up among the wild. The lurkers still ambush lumberjacks, miners and swimmers as well. Aliens stay on Mars, ants come from their hills and their event, Idiots from the idiot meter.
 

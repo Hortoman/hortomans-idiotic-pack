@@ -94,6 +94,7 @@ export const SPAWN_FAMILIES = [
 
 export const LEGACY_REPLACED_WILD = new Set(["qol:therizinosaurus", "qol:baryonyx"]);
 
+export const rateOf = (cfg) => RATE_MULT[cfg.rate] ?? 1;
 export const SPAWN_RATES = ["Rare (35%)", "Light (65%)", "Normal (100%)"];
 const RATE_MULT = [0.35, 0.65, 1.0];
 const KEY = "qol:spawns";
@@ -238,7 +239,7 @@ export function initSpawns() {
       if (entity.isValid === false) return;
       if ((entity.dimension?.id ?? "") !== "minecraft:overworld") return;
       if (!isWildCause(e.cause)) return;
-      if (entity.hasTag?.("qol_herd")) return;                 // herds.js has asked already
+      if (entity.hasTag?.("qol_herd") || entity.hasTag?.("qol_guard")) return;   // herds.js and guards.js have asked already
       if (LEGACY_REPLACED_WILD.has(typeId)) {
         if (isProtectedEntity(entity)) {
           spawnStats.allowed++;
@@ -349,7 +350,7 @@ export function clearDisabledWild(player, range = 96, onlyFamily = null) {
 }
 
 const VANILLA_ANIMALS = /^minecraft:(cow|sheep|pig|chicken|horse|donkey|mule|rabbit|goat|llama|wolf|fox|ocelot|cat|panda|polar_bear|armadillo|camel|sniffer|turtle|frog|mooshroom|bee)$/;
-const DESERT_POOL = ["qol:look_beetle_adult", "qol:look_diprotodon_adult", "qol:look_echidna_adult", "qol:kangaroo", "qol:komodo", "qol:solifuge"];
+const DESERT_POOL = ["qol:look_beetle_adult", "qol:look_diprotodon_adult", "qol:look_echidna_adult", "qol:kangaroo", "qol:komodo"];
 const HIGHLAND_POOL = ["qol:look_whollydooleya_adult", "qol:look_palorchestes_adult", "qol:look_echidna_adult", "qol:rock_troll"];
 const GREEN_DAY_POOL = [
   "qol:look_diprotodon_adult", "qol:look_megatherium_adult", "qol:look_thylacoleo_adult",
@@ -358,7 +359,10 @@ const GREEN_DAY_POOL = [
   "qol:microraptor", "qol:sharovipteryx", "qol:shrew", "qol:pelican",
   "qol:look_therizinosaurus_canon", "qol:look_baryonyx_concept", "qol:look_baryonyx_fossil_mix",
 ];
-const NIGHT_POOL = ["qol:tree_lurker", "qol:scorpion", "qol:solifuge", "qol:amblypygid", "qol:uropygid", "qol:komodo", "qol:spitter", "qol:chupacabra"];
+// The owner's order (2026-12-31): the big arachnids and the mantises are never put on the open land of everywhere. This helper only works on the surface, so it knows them only at home;
+// their caves are in spawn_rules/ (make_spawns.py, narrow), the dungeons in guards.js.
+const NARROW = { "qol:solifuge": { biome: /(^|:)desert/, day: true }, "qol:scorpion": { biome: /(^|:)desert/, day: false }, "qol:amblypygid": null, "qol:uropygid": null, "qol:mantis": null, "qol:mantis_male": null };
+const NIGHT_POOL = ["qol:tree_lurker", "qol:komodo", "qol:spitter", "qol:chupacabra"];
 const BAD_GROUND = /leaves|water|lava|cactus|fire|magma|ice|lily|air$/;
 
 export function countVanillaAnimals(player, range = 64) {
@@ -374,12 +378,13 @@ export function countVanillaAnimals(player, range = 64) {
   return n;
 }
 
-function pickHabitatEntity(groundId, y, isDay, cfg, player) {
+function pickHabitatEntity(groundId, y, isDay, cfg, player, biome = "") {
   const short = String(groundId ?? "").replace("minecraft:", "");
   let pool;
   if (/^(red_)?sand$|terracotta|hardened_clay/.test(short)) pool = DESERT_POOL;
   else if (y >= 92 || /^(stone|snow|gravel|powder_snow|calcite)$/.test(short)) pool = HIGHLAND_POOL;
   else pool = isDay ? GREEN_DAY_POOL : [...GREEN_DAY_POOL, ...NIGHT_POOL];
+  pool = [...pool, ...Object.keys(NARROW).filter((id) => NARROW[id]?.biome.test(biome) && (NARROW[id].day || !isDay))];
 
   const allowed = pool.filter((id) => {
     const famId = familyOfEntity(id);
@@ -390,7 +395,7 @@ function pickHabitatEntity(groundId, y, isDay, cfg, player) {
   const fallback = [];
   for (const fam of SPAWN_FAMILIES) {
     if (cfg.off[fam.id] || fam.id === "sea") continue;
-    fallback.push(...fam.entities);
+    fallback.push(...fam.entities.filter((id) => !(id in NARROW)));
   }
   return fallback.length ? fallback[Math.floor(Math.random() * fallback.length)] : null;
 }
@@ -440,7 +445,8 @@ export function tryAmbientSpawn(player, force = false) {
       const b2 = dim.getBlock?.({ x, y: top.y + 2, z });
       if (!b1 || !b2 || !b1.isAir || !b2.isAir) continue;
     } catch { continue; }
-    const entityId = pickHabitatEntity(tid, top.y, isDay, cfg, player);
+    let biome = ""; try { biome = String(dim.getBiome?.({ x, y: top.y + 1, z })?.id ?? ""); } catch { /* its land has just gone */ }
+    const entityId = pickHabitatEntity(tid, top.y, isDay, cfg, player, biome);
     if (!entityId) return { ok: false, reason: "no enabled entity" };
     if (remembers) {
       const room = mayEnter(entityId, player, ceilingFor(player, CEILING));

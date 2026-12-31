@@ -82,7 +82,7 @@ def behaviour(mob, female):
         "is_experimental": False, "properties": {n: flag for n in ("qol:strike", "qol:sting", "qol:waiting")}}, "components": c, "component_groups": g, "events": events}})
     cond = [{"minecraft:spawns_on_surface": {}, "minecraft:brightness_filter": {"min": 7, "max": 15, "adjust_for_weather": False}, "minecraft:density_limit": {"surface": 1 if female else 2},
              "minecraft:weight": {"default": 1 if female else 2}, "minecraft:herd": {"min_size": 1, "max_size": 1}, "minecraft:biome_filter": {"test": "has_biome_tag", "operator": "==", "value": t}}
-            for t in ("jungle", "savanna", "flower_forest")]
+            for t in ("jungle",)]          # its own biome only (owner, 2026-12-31)
     wj(os.path.join(H, "spawn_rules", f"{mob}.json"), {"format_version": "1.8.0", "minecraft:spawn_rules": {"description": {"identifier": f"qol:{mob}", "population_control": "monster"}, "conditions": cond}})
 
 def head(geo):

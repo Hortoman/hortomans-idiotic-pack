@@ -11,10 +11,42 @@
         "minecraft:spawns_on_block_filter": [
           "minecraft:sand",
           "minecraft:red_sand",
-          "minecraft:grass_block",
-          "minecraft:coarse_dirt",
-          "minecraft:hardened_clay"
+          "minecraft:sandstone"
         ],
+        "minecraft:density_limit": {
+          "surface": 1
+        },
+        "minecraft:brightness_filter": {
+          "min": 0,
+          "max": 7,
+          "adjust_for_weather": true
+        },
+        "minecraft:weight": {
+          "default": 3
+        },
+        "minecraft:herd": {
+          "min_size": 1,
+          "max_size": 1
+        },
+        "minecraft:biome_filter": {
+          "any_of": [
+            {
+              "test": "has_biome_tag",
+              "operator": "==",
+              "value": "desert"
+            }
+          ]
+        },
+        "minecraft:difficulty_filter": {
+          "min": "easy",
+          "max": "hard"
+        }
+      },
+      {
+        "minecraft:spawns_underground": {},
+        "minecraft:density_limit": {
+          "underground": 1
+        },
         "minecraft:brightness_filter": {
           "min": 0,
           "max": 7,
@@ -44,9 +76,6 @@
         "minecraft:difficulty_filter": {
           "min": "easy",
           "max": "hard"
-        },
-        "minecraft:density_limit": {
-          "surface": 1
         }
       }
     ]

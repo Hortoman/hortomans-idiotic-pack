@@ -145,6 +145,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | ants.js | larval cells, workers, soldiers, pheromone, the ant event |
 | queen.js | the queen: eats, lays, defends herself |
 | nests.js | anthills that rise in the world, when their nest is dug, the finder |
+| guards.js | one or two big arachnids in the monster rooms of the game, once a room, out of sight; asks the spawn switches and the budget |
 | ecosystem.js | off by default: a record of prey, plants and ants for each region, traces on arrival, and the budget `spawns.js` asks before adding an animal ([how](ecosystem.md)) |
 | floor.js | off by default: the floor of the giant taiga: one record for each square of 96 blocks, days worked out on arrival, litter, and what a trade may ask of the land ([how](../game/redwood-floor.md)) |
 | floor_log.js | the first trade: lays a hollow log, termites come out when it is opened, black earth and five small trees at the end |
