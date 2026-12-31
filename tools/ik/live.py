@@ -49,19 +49,21 @@ def weigh(folder, boss=False):
         if a.get("loop") is True and (gap := np.linalg.norm(P[0] - P[-1], axis=1).max()) > 1: say.append(f"the loop jumps {gap:.1f} units at its seam")
         if say: out.append(f"  {k}: " + "; ".join(say))
     return "\n".join(out)
-def page(folders, title, scale):
+def page(folders, title, scale, names=None, coat=None):
     D = []
-    for f in folders:
-        coats = one(f, "*.png"); D.append(dict(name=label(f), scale=scale, geo=b64(gzip.compress(one(f, "*.geo.json")[0].read_bytes(), mtime=0)), anim=b64(gzip.compress(one(f, "*.animation.json")[0].read_bytes(), mtime=0)), coats=[(p.stem, b64(p.read_bytes())) for p in coats]))
-    return (HERE / "live.html").read_text().replace("__TITLE__", title.replace("&", "&amp;").replace("<", "&lt;")).replace("__DATA__", json.dumps(D, separators=(",", ":")).replace("<", "\\u003c"))
+    for j, f in enumerate(folders):
+        f, _, look = f.partition("@"); look = look or f; same = next((i for i, d in enumerate(D) if d["_look"] == look), None)          # FOLDER@LOOK: the moves of one folder on the model of another; shared models are stored once
+        coats = [p for p in one(look, "*.png") if not coat or p.stem.endswith("_" + coat)]; D.append(dict(_look=look, name=names[j] if names else label(look), scale=scale, geo=same if same is not None else b64(gzip.compress(one(look, "*.geo.json")[0].read_bytes(), mtime=0)), anim=b64(gzip.compress(one(f, "*.animation.json")[0].read_bytes(), mtime=0)), coats=same if same is not None else [(p.stem, b64(p.read_bytes())) for p in coats]))
+    [d.pop("_look") for d in D]
+    return (HERE / "live.html").read_text().replace('id="man" aria-pressed="true"', 'id="man" aria-pressed="false"' if os.environ.get("NOMAN") else 'id="man" aria-pressed="true"').replace("__TITLE__", title.replace("&", "&amp;").replace("<", "&lt;")).replace("__DATA__", json.dumps(D, separators=(",", ":")).replace("<", "\\u003c"))
 SHOT = """const {chromium}=require('playwright');(async()=>{const [f,b,y,p,z,...s]=process.argv.slice(2),br=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']}),g=await br.newPage({viewport:{width:1200,height:1000}});g.on('pageerror',e=>{console.error(String(e));process.exitCode=1});await g.goto('file://'+f);await g.waitForFunction('window.ready',null,{timeout:60000});
 for(const q of s){const [k,t]=q.split(':'),names=await g.evaluate(([b,k,t,y,p,z])=>still(b,k,t,y,p,z),[+b,k,+(t||0),+y,+p,+z]);if(!names.includes(k)){console.error('no move '+k+', there are: '+names.join(' '));process.exitCode=1;continue}const o=f.replace(/\\.html$/,'')+'_'+k+'_'+(t||0)+'.png';await g.evaluate(()=>{document.getElementById('bar').style.display='none'});await g.setViewportSize({width:1200,height:800});await g.evaluate(()=>show());await g.locator('#stage').screenshot({path:o});console.log(o)}await br.close()})().catch(e=>{console.error(String(e));process.exit(1)})"""
 def main():
-    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument("folders", nargs="+"); a.add_argument("--out"); a.add_argument("--title", default="It moves"); a.add_argument("--scale", type=float, default=1.0); a.add_argument("--weigh", action="store_true"); a.add_argument("--boss", action="store_true", help="also name the moves every boss body needs")
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument("folders", nargs="+"); a.add_argument("--out"); a.add_argument("--title", default="It moves"); a.add_argument("--scale", type=float, default=1.0); a.add_argument("--names", default="", help="names for the buttons, with | between"); a.add_argument("--coat", help="only this coat, such as a"); a.add_argument("--weigh", action="store_true"); a.add_argument("--boss", action="store_true", help="also name the moves every boss body needs")
     a.add_argument("--still", default=""); a.add_argument("--yaw", type=float, default=35); a.add_argument("--pitch", type=float, default=12); a.add_argument("--zoom", type=float, default=.8); a.add_argument("--body", type=int, default=0); a = a.parse_args()
-    for f in a.folders: print(weigh(f, a.boss))
+    for f in a.folders if not os.environ.get("QUICK") else []: print(weigh(f, a.boss)) if "@" not in f else None
     if a.weigh: return
-    out = Path(a.out or Path(tempfile.gettempdir()) / "live.html").resolve(); out.write_text(page(a.folders, a.title, a.scale)); size = out.stat().st_size / 2 ** 20; print(out, f"{size:.1f} MB" + (": too big for one page (16), fewer folders" if size > 16 else ""))
+    out = Path(a.out or Path(tempfile.gettempdir()) / "live.html").resolve(); out.write_text(page(a.folders, a.title, a.scale, a.names.split("|") if a.names else None, a.coat)); size = out.stat().st_size / 2 ** 20; print(out, f"{size:.1f} MB" + (": too big for one page (16), fewer folders" if size > 16 else ""))
     if a.still:
         js = Path(tempfile.mkdtemp()) / "shot.js"; js.write_text(SHOT); env = dict(os.environ); env.setdefault("NODE_PATH", subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip())
         sys.exit(subprocess.run(["node", str(js), str(out), str(a.body), str(a.yaw), str(a.pitch), str(a.zoom), *a.still.split(",")], env=env).returncode)

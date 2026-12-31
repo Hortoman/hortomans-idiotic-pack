@@ -2,14 +2,14 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.97.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.98.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
 ---
 
 ## 1. Mobs
-The bosses are with their places: [Humbaba](#humbaba-2900-untested) and the [Pale Hydra](#the-pale-hydra-2920-untested).
+The bosses are with their places: [Humbaba](#humbaba-2900-rebuilt-in-2980-untested) and the [Pale Hydra](#the-pale-hydra-2920-untested).
 
 Wild animals are **on by default** in the Overworld: change how many, or switch a family off, under **World & Cheats > Ecosystem & Spawns `[World]`**. Every one of them can be called with **World & Cheats > Spawn Mobs** or its egg. Every picture here is drawn from the bodies and coats that are in the pack now.
 
@@ -341,7 +341,7 @@ Damage counts as on swords: 2 is one heart. Two blasts up close are worth what a
 ### Gilgamesh's chainsword (2.15.0, works in the owner's test, 2026-12-27)
 ![the sword, and the chain that stays in the hand](images/chainsword_held.png)
 
-**Broken Hilt + chain + netherite ingot.** Swung: 10 damage. Used: thrown on a 24-block chain, 10 damage to what it hits (other players included). Stuck in a block or a mob, use it to be pulled right to it; still in the air, use it to call it back. The hilt comes from [Humbaba](#humbaba-2900-untested), or from World & Cheats > Give Mod Items. **Rope swing** (2.38.0, works, 2026-12-30): stick the blade into a block at least 3 above you and be falling below it, and you swing from the chain. Walk keys push, crouch lets go (you keep your speed, the sword returns), use pulls you up, touching ground ends it. **Since 2.95.0 (untested):** when a swing begins, the strongest gun of your hotbar comes into the hand if you have nuggets. Being pulled to an enemy ends with a kick: 4 damage, it flies back and is slow and weak for 1.5 s, and you hop away; what cannot be moved throws you back instead.
+**Broken Hilt + chain + netherite ingot.** Swung: 10 damage. Used: thrown on a 24-block chain, 10 damage to what it hits (other players included). Stuck in a block or a mob, use it to be pulled right to it; still in the air, use it to call it back. The hilt comes from [Humbaba](#humbaba-2900-rebuilt-in-2980-untested), or from World & Cheats > Give Mod Items. **Rope swing** (2.38.0, works, 2026-12-30): stick the blade into a block at least 3 above you and be falling below it, and you swing from the chain. Walk keys push, crouch lets go (you keep your speed, the sword returns), use pulls you up, touching ground ends it. **Since 2.95.0 (untested):** when a swing begins, the strongest gun of your hotbar comes into the hand if you have nuggets. Being pulled to an enemy ends with a kick: 4 damage, it flies back and is slow and weak for 1.5 s, and you hop away; what cannot be moved throws you back instead.
 
 Since 2.87.0 it is a model in the hand (untested); while the sword is away you hold only its chain.
 
@@ -359,7 +359,7 @@ Since 2.87.0 it is a model in the hand (untested); while the sword is away you h
 
 **Humbaba's Cursed Chainsword:** 15 damage swung or thrown, a 48-block chain, flies, returns and pulls you twice as fast, never breaks. It is the sword he holds in his last body. The violet shines in the dark. Digging with the sword wears it too.
 
-The eye drops from [Humbaba](#humbaba-2900-untested), once for every tower. To try the sword: Cheats > Give Mod Items. "Chainsword with the eye" gives every stage, the third one ten blows from the end.
+The eye drops from [Humbaba](#humbaba-2900-rebuilt-in-2980-untested), once for every tower. To try the sword: Cheats > Give Mod Items. "Chainsword with the eye" gives every stage, the third one ten blows from the end.
 
 ### Coltan, tantalum and the way home
 ![coltan, tantalum, the Martian Beacon and the four ores of Mars](images/f_coltan.webp)
@@ -403,7 +403,7 @@ A **radio block** (6 planks, redstone, tantalum) plays for everyone within 24 bl
 ![all item icons of the pack](images/item_icons.png)
 
 ## 3. Dimensions and places
-Each boss is with the place it lives in: [Humbaba](#humbaba-2900-untested) on the Tower of Babel, the [Pale Hydra](#the-pale-hydra-2920-untested) in the cenote. Mars, a finished tower and a cenote greet you with their banner when you arrive (2.94.0, untested), not again for ten minutes if you only step out and in.
+Each boss is with the place it lives in: [Humbaba](#humbaba-2900-rebuilt-in-2980-untested) on the Tower of Babel, the [Pale Hydra](#the-pale-hydra-2920-untested) in the cenote. Mars, a finished tower and a cenote greet you with their banner when you arrive (2.94.0, untested), not again for ten minutes if you only step out and in.
 
 ### Mars (2.11.0, works in the owner's test, 2026-12-27; needs Minecraft 26.50 or newer)
 ![the banner of Mars](QoL_RP/textures/ui/qol_banner_mars.png)
@@ -536,7 +536,7 @@ Not timed: it generates with the world in plains, deserts and savannas (2.72.0, 
 
 **Inside: 35 floors, a maze on each** (cisterns, granaries, a labyrinth, crypts, chambers, vaults, a shrine). The way up is the dead end furthest from where you arrive. Some halls are two floors high and you look down into them. **Hidden treasure:** 1 to 3 walled-up cells on every floor, reached only by a ladder and trapdoor from the floor above or below, and a chest at the far side of each garden; both hold better loot. Mobs get nastier and chests richer as you climb, and there are fewer lamps.
 
-**The summit.** A dead cedar grove, 53 blocks across: burnt trunks, four horned towers, and on the floor a pentagram with a post, four cold fires and four altars. There hangs the boss of the tower, [Humbaba](#humbaba-2900-untested).
+**The summit.** A dead cedar grove, 53 blocks across: burnt trunks, four horned towers, and on the floor a pentagram with a post, four cold fires and four altars. There hangs the boss of the tower, [Humbaba](#humbaba-2900-rebuilt-in-2980-untested).
 
 **The ruined town (2.73.0, untested).** Round the pit, up to 250 mud-brick houses stand wall to wall along crooked lanes, some round a court, a few entered by the roof. Near the pit about a third are nearly whole; further out come bare walls, then foundations, then nothing. A processional way lined with pillars leads to the north gate; a dry canal with plank bridges, dead fields, a stepped shrine, wells, kilns, palms and pieces of a town wall lie around it. Every tower has another town. It follows the ground, keeps off water, cliffs and anything a player built, and builds itself within 90 blocks of you as you walk. Nobody lives there.
 
@@ -544,13 +544,13 @@ An older tower stays as it was until **Cheats > Babel > Rebuild nearest tower**,
 
 ![the ruined town from the air, on the way to the gate, and among its houses](images/babel_town.png)
 
-#### Humbaba (2.90.0, untested)
+#### Humbaba (2.90.0, rebuilt in 2.98.0, untested)
 ![the hung skeleton and his four bodies](images/f_humbaba.webp)
 
 The boss of the Tower of Babel, once for each tower. He hangs from his post on the summit from the start.
 - **Wake him:** put a Dark Pact, a kippah, a Mecca block and a Communion into the item frames of the four altars, one each, in any order. Lightning burns each gift into its fire; the fourth closes the pentagram.
 - **Four bodies, one after the other:** 1 the Starved (600 health), 2 the Flayed (520, the same moves, faster), 3 the Held (520, hangs on threads, longer reach), 4 Humbaba (800, with the sword). Lightning marks every change and hurts nobody.
-- **Strike when** he misses, thinks, staggers or is out of breath. Any limb and the head can be struck and broken. Only what touches you hurts.
+- **Strike when** he misses, thinks, staggers or is out of breath. Any limb and the head can be struck and broken. Only what touches you hurts. He strikes in strings of one to six blows, longer the less he has left, and then he has to stop: that is your turn. A clean blow costs about five of your 20 health even in the best armour; a raised shield stops nearly all of it. In body 4 each limb comes off after 104 damage to that limb, whoever does it; blows to the trunk or the head never cost him one.
 
 | What he does | Bodies | Reach in blocks | Damage, before armour |
 |---|---|---|---|
@@ -559,11 +559,20 @@ The boss of the Tower of Babel, once for each tower. He hangs from his post on t
 | **Flurry** | all | 2 to 9 | three to six blows of 8 to 26 |
 | **Overhead**, now and then held back to fool you | 1, 2, 4 | 3 to 8 | fists 24, sword 32 |
 | **Comes at you from afar:** a leap; the Held is thrown at you by his own shadow | all | 7 to 16 | 20 to 28 |
-| **Grab:** he chews you, then throws you | 1, 2 | 2 to 6 | 4, then the bites. **With four hearts or less he takes your head** |
-| **Sword on its chain:** hauls you in and slams you down | 3, 4 | 7 to 13 | 6, then 18. The same with four hearts or less |
+| **Grab:** he chews you, then throws you | 1, 2 | 2 to 6 | 4, then the bites. **With 4½ hearts or less he takes your head** |
+| **Sword on its chain:** hauls you in and slams you down | 3, 4 | 7 to 13 | 6, then 18. The same with 4½ hearts or less |
 | **A handful of his own dung** | 1, 2 | 3 to 10 | 4, Slowness III for 2 s, Poison for 3 s |
 | **Against cheap tricks:** kicks and spins at whoever stays behind him, drops or whirls on whoever leans on his belly, aims further ahead of archers | all | 0 to 9 | 12 to 24 |
 
+- **The beginning:** he wakes as bare bones, throws his legs over his head, squats on the post above his own nailed hands, tears one loose, then the other, and goes up backwards. On top he stands up and holds still; the lightning gives him his flesh, he roars with it, and jumps on you.
+- **What does not work any more:** a pillar (knocked down), a hole (you are heaved out), the far edge (he leaps further and throws, first filth, later a black wave), standing between his feet (kicked out after a second), a raised shield (a heavy blow puts it down for 4.5 s). An ender pearl gets you out of his hand.
+- **The last body comes apart.** Strike an arm or a leg until it comes off; it lies there twitching for half a minute. Fifteen states, each with its own gait, blows and death: without arms he takes the sword between his teeth, without legs he drags himself, with nothing left he rolls and bites.
+- **He comes when you drink or eat,** unless he is panting himself or has just ended a string.
+- **Beasts that hurt him** (an archer, say) are fair game for half a minute; the rest he leaves alone.
+- **On the zoo's court he holds nothing back:** any of his four bodies beats a Warden more often than not (made-up fights).
+- **Low on health (4½ hearts or less) and caught, you lose your head,** and you see it: pulled off by hand, bitten off, sliced with the sword turned over, or laid on the floor and chopped like a carrot. You die when it has stopped rolling.
+- **Watch for:** a handful of his own dung (Slowness III for 2 s, Poison for 3) and the chain with the sword on it. **Strike when** he misses a heavy blow or stands there panting.
+- **The end:** a bolt tears the flesh off him, the eye opens in the bare skull, he begs, and goes to dust. The last bolt strikes the eye.
 - **You die or leave:** he goes back on his post, and what you gave stays given.
 - **He leaves** the Broken Hilt and the [Eye of Humbaba](#eye-of-humbaba-and-the-cursed-chainsword-2880-untested).
 - **The songs** (Raining Blood, Blood and Thunder, Repulsive, Through Silver in Blood) are not in this download: they play only with the separate music pack turned on.

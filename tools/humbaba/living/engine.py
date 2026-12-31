@@ -49,6 +49,15 @@ def kept(name, k, make):
     if not f.exists() and os.environ.get("FILM_OLD"): f = max(f.parent.glob(f"{name}_*.pkl"), key=lambda p: p.stat().st_mtime, default=f)
     if f.exists(): return pickle.loads(f.read_bytes())
     t = time.time(); x = make(); f.write_bytes(pickle.dumps(x)); print(f"made {name} in {time.time() - t:.0f} s", flush=True); return x
+NEW = lambda ph: HERE.parent / "two" / "light" / f"{ph}.pkl"                                            # Humbaba 2.0: the remastered skins
+def unpacked():
+    """the remastered bodies lie packed beside their folder (light.tar.xz). Without them the old skins of 1.0 would quietly come back: so rather stop"""
+    import tarfile
+    if NEW(0).exists(): return
+    f = HERE.parent / "two" / "light.tar.xz"
+    if not f.exists(): sys.exit("two/light.tar.xz is missing: without it this would export the body of Humbaba 1.0")
+    NEW(0).parent.mkdir(exist_ok=True); tarfile.open(f).extractall(NEW(0).parent)
+unpacked()
 def cast(phase, light=False):
     """one phase of him. light: the simple bodies of bake.py, when they are there"""
     def make():
@@ -58,11 +67,12 @@ def cast(phase, light=False):
         def face_(s, *a, **k): n = len(s.quads); face(s, *a, **k); [lab.__setitem__(id(q), cnt[0]) for q in s.quads[n:]]
         mesh.Body.loft, mesh.Body.face = loft_, face_                                                 # every loft is one piece: a rib, a tooth, a muscle
         try:
-            if light: import importlib.util as iu; sp = iu.spec_from_file_location("living_bake", HERE / "bake.py"); bk = iu.module_from_spec(sp); sp.loader.exec_module(bk); M = bk.lowM(phase)          # by its path: tools/ik has a bake.py too
+            if light and NEW(phase).exists(): sys.path.insert(0, str(HERE.parent / "two")); import show; M = show.load(phase); import guard; guard.put(M, phase)
+            elif light: import importlib.util as iu; sp = iu.spec_from_file_location("living_bake", HERE / "bake.py"); bk = iu.module_from_spec(sp); sp.loader.exec_module(bk); M = bk.lowM(phase)          # by its path: tools/ik has a bake.py too
             else: M = moves.Humbaba(phase=phase)
         finally: mesh.Body.loft, mesh.Body.face = loft, face
         Q = M.B.quads; M.mesh = Mesh(Q, [lab.get(id(q), 0) for q in Q] if not light else touch(Q)); mark(M); light and phase and same(M, cast(phase)); M.B.occ, M.B.grid, M.B.last = [], None, None; [setattr(q, 'f', None) for q in Q]; return M
-    return kept(f"body{'L' if light else ''}{phase}", key("flesh.py", *(("bake.py", f"models/low_{phase}.npz") if light else ())), make)
+    return kept(f"body{'L' if light else ''}{phase}", key("flesh.py", *(("bake.py", f"models/low_{phase}.npz", f"../two/light/{phase}.pkl", f"../two/light/{phase}.hung", "../two/guard.py") if light else ())), make)
 def touch(Q):
     """pieces of a body that does not say what they are: faces of one bone that touch each other"""
     from scipy.spatial import cKDTree; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
