@@ -62,6 +62,22 @@ def guitars(b, N, gain=.4, kind="beast", wide=.85, late=.0, sag=None, wet=.08, s
     for s in sides:
         amp_, cab = g[0 if s < 0 else 1]; y = real.through(dry(M, n, f, late + (lag if s > 0 else 0), pre=pre), amp_, cab, g[2], g[3])[pre:]; y = _close(b, y); b.put(y / (np.sqrt((y ** 2).mean()) + 1e-9) * _level(N, b) * gain, 0, 1., s * wide, wet)
     return b
+def drone(b, m, gain=.16, kind="tomb", notes=(0, 7), curve=None, wide=.9, wet=.12, a=0., z=None):
+    """the string that never lets go, under everything else: bowed by nobody, driven into the same amps. In a loop it goes round without a seam; in a scene it lasts from tick a to z.
+    curve(0..1) -> half tones. His word (2026-12-31): it bounced like surf music; what was missing is what lies still while the rest moves"""
+    n = b.n if b.loop else int(((z or b.n / TICK) - a) * TICK); more = int(2.2 * SR); L = (n + (more if b.loop else 0)) / SR
+    for s, (amp_, cab) in zip((-1, 1), GEAR[kind][:2]):
+        y = sum(hold(m + q + s * .035, L, curve) * (1., .7, .55, .4)[i] for i, q in enumerate(notes)); y = real.through(np.pad(y / (y.std() + 1e-9) * .16, (0, 200)).astype(np.float32), amp_, cab, 1.3, 60, 3); y = _down48(y, n + (more if b.loop else 0))
+        if b.loop: u = np.linspace(0, np.pi / 2, more); w = y[:n].copy(); w[:more] = w[:more] * np.sin(u) + y[n:n + more] * np.cos(u); y = w
+        else: q = min(n // 4, int(.4 * SR)); y = y * k.ad(n, q / SR, q / SR)
+        b.put(y / (y.std() + 1e-9) * .30 * gain, a, 1., s * wide, wet)
+    return b
+def lead(b, line, gain=.14, kind="beast", pan=.3, wet=.3, glide=.14):
+    """one long note sliding into the next, like a voice: [(tick, midi), ...], the last one None. For what must be sung and not picked"""
+    T0, T1 = line[0][0], line[-1][0]; n = int((T1 - T0) * TICK); t = np.arange(400) / 399 * (T1 - T0) / 20; c = np.full(400, 0.); base = line[0][1]
+    for (u0, m0), (u1, m1) in zip(line[:-1], line[1:]):
+        if m1 is not None: c += (m1 - m0) / (1 + np.exp(-np.clip((t - (u1 - T0) / 20) / (glide / 6), -40, 40)))
+    c = c + .16 * np.sin(2 * np.pi * 4.7 * t) * np.clip(t - .4, 0, 1); y = hold(base, n / SR, lambda u: np.interp(u, np.linspace(0, 1, 400), c)); y = real.through((y / (y.std() + 1e-9) * .16).astype(np.float32), *GEAR[kind][0], 1.6, 130, 4); y = _down48(y, n) * k.ad(n, .25, min(1.2, n / SR / 4)); return b.put(y / (y.std() + 1e-9) * .30 * gain, T0, 1., pan, wet)
 def _level(N, b): return .30 * np.sqrt(min(1., sum(min(q[1], 40) for q in N) / (b.len / TICK)))          # as loud as the band was mixed for, less if it plays only now and then
 def bass(b, N, gain=.5, grit=2.5, sag=None):
     if not N: return b
@@ -82,10 +98,11 @@ def bars(*R):
 # ---- the drummer: real strokes on a real, very large kit
 HIT = {"k": ("k", .85, 0, .03), "K": ("k", 1.05, 0, .05), "s": ("s", .8, .05, .1), "S": ("s", 1., .05, .18), "g": ("g", .5, .05, .1), "h": ("h", .3, .45, .04), "H": ("H", .32, .45, .06), "r": ("r", .3, -.45, .06), "c": ("c", .5, -.5, .12), "C": ("c", .6, .5, .16), "n": ("n", .5, .65, .12), "1": ("1", .8, -.4, .14), "2": ("2", .85, -.1, .14), "3": ("3", .95, .3, .16), "4": ("4", 1.1, .1, .2)}
 _kit, _was = {}, {}
+DEEP = [1.]          # how far the kit stands out of the guitars. In his songs the blows are 11 to 13 dB over the middle, in my loops they were 15: that, too, bounces
 def drum(b, at, h, v=1., wet=None):
     f, g, p, w = HIT[h]; L = real.hits(f); i = int(k.rng.integers(len(L))); i = (i + 1) % len(L) if _was.get(f) == i else i; _was[f] = i; x = L[i]; x = np.stack([x[0] * min(1, 1 - p * .7), x[1] * min(1, 1 + p * .7)])
     if h in "kK": x = x + .35 * np.stack([k.bp(q, 2500, 7000) for q in x])          # the beater must be heard through the guitars
-    b.put(x, at + k.rng.normal(0, .035), g * v * k.rng.uniform(.88, 1.04), 0, w if wet is None else wet)
+    b.put(x, at + k.rng.normal(0, .035), g * v * DEEP[0] * k.rng.uniform(.88, 1.04), 0, w if wet is None else wet)
 def beat(b, lines, step, at=0., v=1., wet=None, times=1):
     """lines: {"k": "x...x...", ...}, one letter for each sixteenth; X is louder, o quiet. A line may be shorter than the others: it goes round (two pulses against each other)"""
     n = max(len(q.replace(" ", "").replace("|", "")) for q in lines.values()) * times

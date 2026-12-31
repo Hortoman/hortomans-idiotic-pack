@@ -11,6 +11,6 @@ function which(f, id, n) { const M = f.mouth, was = M.last[id]; M.n = (M.n * 5 +
 export function cry(f, kind, { at, pitch = 1, who, over = false } = {}) {
   const id = `${throat(f, who)}.${kind}`, L = CRIES[id], rank = RANK[kind] ?? 2; if (!L) return false; const M = f.mouth ??= { until: -1, rank: -1, last: {}, n: 1 };
   if (!over && f.clock < M.until && rank <= M.rank && !(rank === M.rank && rank > 1 && f.clock > M.until - M.long * 0.4)) return false;
-  const k = which(f, id, L.length), p = pitch * (0.96 + (M.n % 9) * 0.01), long = held(L[k]) / p; M.until = f.clock + long; M.long = long; M.rank = rank; M.next = f.clock + long + 40; sound(f, `qol.boss.${id}${k + 1}`, at ?? { x: f.loc.x, y: f.loc.y + 2.5, z: f.loc.z }, p, 1); return true;
+  const k = which(f, id, L.length), p = pitch * (0.96 + (M.n % 9) * 0.01), long = held(L[k]) / p; M.until = f.clock + long; M.long = long; M.rank = rank; M.kind = kind; M.at = f.clock; M.next = f.clock + long + 40; sound(f, `qol.boss.${id}${k + 1}`, at ?? { x: f.loc.x, y: f.loc.y + 2.5, z: f.loc.z }, p, 1); return true;
 }
 export function chatter(f, kinds, every = 170, o) { if (f.stage !== "fight" || f.held) return; const M = f.mouth ??= { until: -1, rank: -1, last: {}, n: 1 }; if (M.next === undefined) M.next = f.clock + every; if (f.clock < M.next) return; M.n = (M.n * 7 + 1) % 9973; cry(f, kinds[M.n % kinds.length], o); M.next = f.clock + every * (0.7 + (M.n % 7) * 0.1); }

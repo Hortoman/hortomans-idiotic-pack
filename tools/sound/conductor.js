@@ -28,22 +28,26 @@ export function tower({ when: { bar, zones }, sounds }) {
     },
   };
 }
-/** The summit. given: how many gifts (0 to 4), f: { ph, act, t, stage } or undefined, dead: this tower's Humbaba is no more */
+/** The summit. given: how many gifts (0 to 4), f: { ph, act, t, stage } or undefined, dead: this tower's Humbaba is no more; cry: what he cried in this very tick (boss_voice.js: f.mouth.kind), if anything
+ *  Moments that always follow each other are ONE sound: "awake" runs from the last gift over the eye and the climb to the leap, "second" from the tearing of the skin to the roar of the old one. PART says when each of their parts has to come; comes it another time, the sound is wrong and the next one takes over
+ *  A roar or a heavy blow is answered by a riff on top of the loop, in its time: on the next eighth of the bar */
 export function rite({ when, sounds }) {
-  let bed, scene, over = 0, had, ph, key;
-  const SCENE = { "0:wake": "wake", "1:break_free": "break_free", "1:burst": "skin", "2:opened": "opened", "2:fall_apart": "puppet", "3:fall_apart": "risen", "dying:idle": "death" };
+  let bed, scene, over = 0, had, ph, key, began = 0, since = 0, owed, last = -999;
+  const SCENE = { "0:wake": "rise", "1:burst": "second", "2:fall_apart": "puppet", "3:fall_apart": "risen", "dying:idle": "death" }, PART = { awake: { "0:wake": when.awake, "1:break_free": when.awake + 286 }, rise: { "1:break_free": 286 }, second: { "2:opened": when.second } };
   return {
     get bed() { return bed; }, get scene() { return scene; },
-    step(now, { given = 0, f, dead }, inside = true) {
-      const out = [], to = (n) => { if (n !== bed) { bed = n; out.push({ bed: n ?? null }); } }, cut = () => { if (scene && now < over) out.push({ cut: scene }); scene = undefined; }, play = (n, late = 0) => { cut(); to(undefined); scene = n; over = now - late + sounds[n].ticks; out.push({ scene: n }); };
+    step(now, { given = 0, f, dead, cry }, inside = true) {
+      const out = [], to = (n) => { if (n !== bed) { bed = n; since = now; owed = undefined; out.push({ bed: n ?? null }); } }, cut = () => { if (scene && now < over) out.push({ cut: scene }); scene = undefined; }, play = (n, late = 0) => { cut(); to(undefined); scene = n; began = now - late; over = now - late + sounds[n].ticks; out.push({ scene: n }); };
       if (!inside) { cut(); to(undefined); had = ph = key = undefined; return out; }
       const was = ph, k = f && `${f.ph}:${f.act}`, fresh = k !== key; ph = f?.ph; key = k; had ??= given;
-      if (given > had) { had = given; play(given === 4 ? "last_gift" : `gift${given}`); return out; } had = given;
-      if (f && f.stage !== "fight" && fresh && f.t <= 3) { const n = SCENE[k] ?? (/^4./.test(f.ph) && f.act === "death" ? "death_cut" : undefined); if (n) { play(n, f.t); return out; } }
+      if (given > had) { had = given; play(given === 4 ? "awake" : `gift${given}`); return out; } had = given;
+      if (f && f.stage !== "fight" && fresh && f.t <= 3) { const due = now < over ? PART[scene]?.[k] : undefined; if (due !== undefined && Math.abs(now - f.t - began - due) <= 4) return out; const n = SCENE[k] ?? (/^4./.test(f.ph) && f.act === "death" ? "death_cut" : undefined); if (n) { play(n, f.t); return out; } }
       if (f && was && f.ph !== was && /^4./.test(f.ph) && was[0] === "4") { out.push({ over: "limb" }); }          // over the music; the first time the music itself turns into the other one below
       if (f?.stage === "hung" && was && was !== "0") cut();          // he has won, or nobody is left: he hangs again
       if (scene && now < over && f?.stage !== "fight") return out; if (scene && now < over) { if (over - now > 8) cut(); else return out; } scene = undefined;
-      to(f && f.stage !== "hung" && f.stage !== "over" ? when.bed[/^4./.test(f.ph) ? "4x" : f.ph] ?? bed : dead ? when.after : when.grove[Math.min(3, given)]); return out;
+      to(f && f.stage !== "hung" && f.stage !== "over" ? when.bed[/^4./.test(f.ph) ? "4x" : f.ph] ?? bed : dead ? when.after : when.grove[Math.min(3, given)]);
+      const bar = when.bar[bed]; if (!bar) return out; if (cry === "roar" && now - last > 60) owed = "cry"; else if (!owed && (cry === "heavy" || cry === "grab") && now - last > 150) owed = "hit";
+      if (owed && Math.floor((now - since) * 8 / bar) !== Math.floor((now - since - 1) * 8 / bar)) { out.push({ over: `${bed}_${owed}` }); owed = undefined; last = now; } return out;
     },
   };
 }

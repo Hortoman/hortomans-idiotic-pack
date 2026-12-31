@@ -198,7 +198,7 @@ export function fight(setup, { seed = 1 } = {}) {
   // ---- the music: the same conductor as the music page (tools/sound/conductor.js), listening to what really happens here
   const him = units.find((u) => u.boss === "humbaba"), band = setup.quiet ? undefined : him ? rite(SCORES.humbaba) : !units.some((u) => u.boss) && setup.floor ? tower(SCORES.babel) : undefined, HEAVY = { ravager: 3, warden: 5, iron_golem: 3, wither: 6 }; let last;
   function listen() {
-    if (!band) return; let O; if (him) { const f = fightsOf(him).find((q) => q.stage !== "over"); O = band.step(t, { given: him.given ?? 0, f: f ? { ph: f.ph, act: f.act, t: f.t, stage: f.stage } : undefined, dead: him.beaten && !f }, true); }
+    if (!band) return; let O; if (him) { const f = fightsOf(him).find((q) => q.stage !== "over"); O = band.step(t, { given: him.given ?? 0, f: f ? { ph: f.ph, act: f.act, t: f.t, stage: f.stage } : undefined, cry: f?.mouth && f.mouth.at >= f.clock - 1 && f.mouth.told !== f.mouth.at ? (f.mouth.told = f.mouth.at, f.mouth.kind) : undefined, dead: him.beaten && !f }, true); }
     else { const P = units.filter((u) => u.kind === "player" && live(u.e)).map((u) => u.e); if (!P.length && !last) return; const near = (e) => P.some((p) => flat(p.location, e.location) < 20); O = band.step(t, units.reduce((s, u) => s + (u.kind !== "player" && live(u.e) && near(u.e) ? HEAVY[u.kind] ?? 1 : 0), 0), setup.floor, true); last = true; }
     for (const o of O) add("mus", o);
   }
