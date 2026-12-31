@@ -20,6 +20,15 @@ Marked `(later)`. Skip them until he speaks of them, then the row goes up to "Op
 | T29 | [ ] (later) | Two kings, design: Alfaromega took up the Baryonyx (2026-12-29); the pair stays Alfaromega's | [tasks](../playgrounds/T29-two-kings/tasks.md) | P28 | his last eye feedback saved there | 2026-12-29 |
 | T10 | [ ] | `(later)` Mars overhaul: ground, sediments, ores, caves, then creatures (ordered 2026-12-28) | [tasks](../playgrounds/T10-mars/tasks.md) | — | | 2026-12-26 |
 
+## Whose task it is
+
+These lists are the owner's: what he ordered, and what he is asked. The column `from` says who ordered it.
+
+- **Work that a contributor brings** (a branch, a pull request, a joined release) comes without rows here. Its tests, repairs and next steps stay on the contributor's own list; the pack gets the changelog and the notes.
+- **It enters only** if he asks for it, or as a question for his opinion, in [questions](../playgrounds/T4-questions/tasks.md) or [proposals](../proposals/INDEX.md), with who asks.
+- **When joining a branch:** look at the new rows in `tasks/`, the game tests and the questions. One that he did not order goes back to whoever brought it.
+- He finds a fault in a contributor's work: his report is a row like any other.
+
 ## How a row moves
 
 - **A new task:** a row under "Open", at the top unless he chose another order.
