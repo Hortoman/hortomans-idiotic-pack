@@ -1,6 +1,6 @@
 # Nyarlathotep
 
-**Goal:** a boss like Humbaba, in the temple on Mars (the [Tomb of the Iron Pharaoh](../../knowledge/game/mars.md)). · **Row:** T36 · **Status:** bodies 1, 2 and 4, his skull's own body and the worm drawn and exported, body 3 is missing; not in the pack · **Recipe:** [mob recipe](../../knowledge/building/mob-recipe.md)
+**Goal:** a boss like Humbaba, in the temple on Mars (the [Tomb of the Iron Pharaoh](../../knowledge/game/mars.md)). · **Row:** T36 · **Status:** all four phases, the skull worm and the small worms drawn and exported with their moves; not in the pack; newest work on the branch `nyarlathotep-iterating` · **Recipe:** [mob recipe](../../knowledge/building/mob-recipe.md)
 
 ## His order (2026-12-29), tidied
 
@@ -129,8 +129,26 @@ Not done: strings in stances `a` and `b`, reach, script, sound. Not tried in the
 | The worm with the skull, phase 4 | **Grows its own legs:** many small tendrils, it runs like a centipede. Careful: he does not want it insect-like in the face |
 | Winning phase 4 | **Both must die, in any order; the survivor rages** |
 
-**Order of work now:** body 3 · the skull worm on its own legs · body 4 without a trace of the skeleton (`chaos.py` loses the bony arms, ribs and gold) · the changes between them.
+**Third body, drawn (2026-12-31, 02:00)** ([standing](../../../tools/nyarlathotep/living/pictures/three.png), [close](../../../tools/nyarlathotep/living/pictures/three_details.png), [blows](../../../tools/nyarlathotep/living/pictures/three_blows.png); `thrall.py`, `moves3.py`, `stills3.py`). My choice until he says so:
+- A hump of ropes on six root arms, no two alike. The first drawing had six equal arched ones and was a spider: a root goes out, down and away over the ground (`arch`), it has no knee, and lifted for a blow it curls up.
+- He hangs in front of it like a figure on a bow, held by ropes over shoulders, waist and hips; toes drag, arms claw. Splinters of the sun stick in the hump; four nests in it, where worms come out and fed ones go home.
+- The worm comes out of the hump, thicker, both eyes burn.
+- Moves: idle, walk, snap and `later` (held longer), puppet (his own claws), pillars (both front arms fall), sweep (low, one arm), roots (arms into the floor, four times the ground under you), fall (leaps on you), ring (fire all round, safe at his chest), offer (holds you out to him, then feeds), kick (behind), shed (out of the nests), `fed` (one came home: it heals and forgets you, your turn), roar, stagger, pant, birth.
+- 4292 faces, 120 bones, 2048 x 1024.
+
+**The worms, mended (2026-12-31, 01:30; "make sure the worms"):** skin as his, splinters of backbone, torn roots, jaws that open sideways. New for bodies 3 and 4: `burst`, up out of the floor under you.
+
+**Fourth phase, both drawn (2026-12-31, 02:40)** ([both](../../../tools/nyarlathotep/living/pictures/four.png), [faces](../../../tools/nyarlathotep/living/pictures/four_face.png), [the giant's blows](../../../tools/nyarlathotep/living/pictures/four_blows.png), [the skull worm's](../../../tools/nyarlathotep/living/pictures/heir_blows.png); `stills4.py`). They replace `chaos.py` and `orphan.py`, which stay as history. My choice until he says so:
+- **The tower** (`tower.py`, 2696 faces, 86 bones): no bone, no gold, no head. Braided ropes that end in one long arm; down the front a seam with teeth, and the seam is the mouth. Moves: idle, walk, sweep, crush, maw (bows and shuts on you like a book), scream (a turning wall of fire), rain (worms from above), gather (four arms, then the seam), forest (arms out of the floor, ring after ring), rage, stagger, pant (sinks back, seam open), birth, death.
+- **The skull worm** (`heir.py`, 1899 faces, 71 bones): his skull, his backbone along its back, a burning belly, fourteen small soft arms, six long ones round the neck for hands. Moves: idle, run, snap, twice, whirl (tail), spring (leap), bore (into the floor, up under you), spit (three burning lumps), clutch (holds and chews, heals), roar, rage (the other one is dead), stagger, pant (belly up), birth, death.
+- **Changes:** `birth` of 3, tower and skull worm begin folded or fallen; as from 1 to 2 the model changes behind blood and a blink of dark. Whether the poses meet well was not looked at side by side.
+
+**Live page** (real files, no film): [Nyarlathotep, live](https://claude.ai/artifact/Es2M9moECj2Twxm7L3xMaj), private, made with `tools/ik/live.py` from `models/game/` (phase1 to 4, heir, leech, leech_fat). Update that one.
+
+**Where it is saved:** he said "don't push to main yet" (2026-12-31, 01:54), so everything after a7da369 lies on the branch `nyarlathotep-iterating`. Put it on main only on his word.
+
+**Order of work now:** his look at phases 3 and 4 · faces of 1, 2 and 3 down towards 2500 · old last poses against the new first ones · strings, reach, script (boss pipeline).
 
 **Files:** `tools/nyarlathotep/living/`: `king.py` both bodies (`King(phase=1|2)`), `skull.py` face, `stance.py` pose, hanging and waking arms, `moves.py`, `leech.py` the worm, `slim.py 1|2` (after every change of shape or move), `game.py 1|2` and `leech.py game` (write `models/game/`, read it back: 1.2 of a unit off at worst), `film.py out.mp4 1|2 [moves]`; `chaos.py` and `orphan.py` have their own bench (`slim`, `game`, or names of moves for sheets), `leech.py game [fat]`, `film4.py out.mp4`. The first drawings (`../skull.py`, `../phase1.py`) stay as history.
 
-**Next:** body 3 (between 2 and 4: it carries the skeleton), the change from 3 to 4; his word on the look, then fewer faces; strings in stances `a` and `b`, reach, script. Not tried in the game, not even in a mock fight.
+**Next:** his word on the looks; then weight, strings, reach, script. Not tried in the game, not even in a mock fight.

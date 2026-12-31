@@ -96,3 +96,15 @@ Put a fault in on purpose and see it caught. Numbers do not replace the eye: loo
 
 - Six stilts walk in two sets of three (front and back of one side with the middle of the other), each down for 60 % of the time. They do all the work; the body swings underneath, a beat late, and the head later still.
 - What makes a puppet: the carrier goes first (5 ticks), every blow is **jerk, dead stop, then it breaks loose**, and no two beats are equal (one link 8 ticks of warning, the other 17).
+
+## Tentacles that carry a body, and do not make a spider (Nyarlathotep 3 and 4, 2026-12-31)
+
+Seen in our own drawings, not in the game. Code: `arch` in `tools/nyarlathotep/living/thrall.py`, small arms in `heir.py`.
+
+- **Six equal bows with their top above the body are a spider,** whatever the skin. A tentacle leaves the body outwards, goes down and runs away **over the ground**: its last two bones lie flat and curl. No two the same length, thickness or bend.
+- **What is left of its length goes into sideways bends,** never into a higher knee.
+- **Lifted for a blow it rises in one S and the end curls up and back.** A tip that hangs down makes it a leg again.
+- **Small arms in a row bend along the ground, not upwards;** the same three bones with a knee on top were a crayfish.
+- **The end needs a floor of its own:** every step pushed it 20 units under before the last two bones slid out flat instead.
+- **When it is spent, look where the weak place points.** The first giant fell on its face and hid the mouth the player should hit.
+- The painter (`mesh.py`) never ends if a part reaches out of the box given to `Body`: make the box larger than the longest arm.
