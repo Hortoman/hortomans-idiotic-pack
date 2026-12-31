@@ -77,12 +77,14 @@ def paw(b, sd0, go=.55, end=.80):
             if sd == sd0: h = s.arm[0].copy(); A_, B_ = h + (sd * 26, 34, 4), np.array((-sd * 22, 7., -88.)); mid = np.array((sd * 34, 12, -92.)); p = h * (1 - up) + A_ * up if t < go else (1 - x) ** 2 * A_ + 2 * x * (1 - x) * mid + x * x * B_; s.arm[0] = p * (1 - bk) + h * bk + np.array((0, 9 * sin(pi * bk), 0))
         return fix(each(P, g), b, t)
     return f, end + .9
-def mule(b, sd0, go=.5, end=.66):
+LIMB_ = V.LIMB
+def mule(b, sd0, go=.5, end=.74):
+    """the leg goes straight back and mows round to its own side: the whole quarter behind that hip"""
     def f(t):
         P = cp(BASE[b])
         def g(s, sd):
-            up, x, bk = S(t, .05, go - .04), out(t, go, end), S(t, end + .15, end + .7); s.p += np.array((-sd0 * 5, 3, -9.)) * up * (1 - bk); s.bend("bd1", (1, 0, 0), 5 * up * (1 - bk)); [s.turn(n, (0, 1, 0), -sd0 * 5.5 * up * (1 - bk)) for n in YAWS]
-            if sd == sd0: h = s.leg[0].copy(); A_ = np.array((sd * 34, 24., 46.)); B_ = np.array((sd * 26, 22., 142.)); p = h * (1 - up) + A_ * up; p = p * (1 - x) + B_ * x if t >= go else p; s.leg[0] = p * (1 - bk) + h * bk
+            up, x, bk = S(t, .05, go - .04), out(t, go, end), S(t, end + .15, end + .7); s.p += np.array((-sd0 * 5, 3, -9.)) * up * (1 - bk); s.bend("bd1", (1, 0, 0), 5 * up * (1 - bk)); s.turn("bd3", (0, 1, 0), sd0 * 16 * up * (1 - 2 * x) * (1 - bk)); [s.turn(n, (0, 1, 0), -sd0 * 5.5 * up * (1 - bk)) for n in YAWS]
+            if sd == sd0: h = s.leg[0].copy(); hp = LIMB_[sd, 'lg'].p[0]; an = math.radians((-14 + 124 * x) if t >= go else -14 * up); rad = 62 + 26 * S(t, go - .12, go + .06); A_ = np.array((hp[0] + sd * rad * sin(an), 20. + 6 * bump(t, go, end), hp[2] + rad * cos(an))); p = h * (1 - up) + A_ * up; s.leg[0] = p * (1 - bk) + h * bk
         return fix(each(P, g), b, t)
     return f, end + .85
 def belly(b, go=.75, end=.92):
@@ -216,7 +218,7 @@ for b in (1, 2, 3, 4):
     for n, sg in (("turn_r", -1), ("turn_l", 1)): f, T, w = spinfeet(b, sg); add(b, n, f, T, 1, turns=w, events=ev((.1, "step"), (.8, "step")))
     f, T = hurt(b); add(b, "stagger", f, T, events=ev((0., "pain"))); f, T = crash(b); add(b, "crash", f, T, k=1.3, open=[fr_(.3), fr_(2.4)], events=ev((0., "crash"), (.45, "thud"))); f, T = roar(b); add(b, "roar", f, T, events=ev((.45, "roar"))); f, T = pant(b); add(b, "pant", f, T, open=[2, fr_(2.4)], events=ev((.3, "gasp"), (1.0, "gasp"), (1.7, "gasp")))
     for sd, n in ((1, "paw_r"), (-1, "paw_l")): f, T = paw(b, sd); add(b, n, f, T, strikes=hits(.56, .82, ("hand" + V.TAG[sd],), 6), events=ev((.1, "grunt"), (.56, "swish")))
-    for sd, n in ((1, "mule_r"), (-1, "mule_l")): f, T = mule(b, sd); add(b, n, f, T, behind=1, strikes=hits(.5, .72, ("foot" + V.TAG[sd],), 7), events=ev((.1, "grunt"), (.5, "swish")))
+    for sd, n in ((1, "mule_r"), (-1, "mule_l")): f, T = mule(b, sd); add(b, n, f, T, behind=1, strikes=hits(.48, .78, ("foot" + V.TAG[sd],), 7), events=ev((.1, "grunt"), (.5, "swish")))
     f, T = belly(b); add(b, "belly", f, T, strikes=hits(.78, .95, ("belly",), 9), events=ev((.1, "breath"), (.93, "thud")))
     f, T, road, end = charge(b); add(b, "charge", f, T, road=road, strikes=hits(.98, end + .05, (*H, "belly"), 9), events=ev((.05, "grunt"), (.95, "roar"), (1.2, "step"), (1.5, "step"), (1.8, "step"), (end + .2, "drag")))
 for b in (1, 2, 3, 4): f, T = single(b, REAR, CLOSE, go=.55, at=.68, hold=.25, back=.7, splay=24, inward={3: 6, 4: 62}.get(b, 0)); add(b, "nip", f, T, strikes=hits(.56, .74, HEADS[b], 7), events=ev((.05, "creak"), (.55, "swish"), (.70, "snap")), links=[fr_(1.2)])          # for who stands between the hands and the teeth
