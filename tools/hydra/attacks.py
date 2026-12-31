@@ -296,6 +296,28 @@ f, T = scissor(4, .95, 1.15); add(4, "scissor", f, T, strikes=hits(1.1, 1.2, HEA
 f, T = hammer(4, .8, .95, lag=.0); add(4, "hammers", f, T, strikes=hits(.82, .99, HEADS[4], 11), events=ev((.1, "creak"), (.96, "thud")), open=[fr_(1.05), fr_(1.9)])
 def tearlow(t): a = S(t, 0, .9); L = {q: V.blend(LCH[q], OPEN[q], a) for q in (1, -1)}; P = V.tear(t - .3) if t > .9 else L; return each(P, lambda s, sd: setattr(s, "lace", 0.))
 add(4, "split", tearlow, 8.1, joined=(), k=.5, place="tear", events=ev((.1, "tear"), (1.3, "burst"), (1.4, "throw"), (2.25, "thud"), (3.6, "twitch"), (5.7, "wail"), (7.0, "wail")))
+# ==== one blow out of the other (T59, his order 2026-12-31: moves that allow for combinations). Without these it stood up to its full height after every blow and began again from there.
+# `hammer_from_reap_r` is the hammer that begins where the neck lies when the sweep has gone by: no way home in between, and still so many seconds (warn) in which it can be read
+FLOWS = {1: [("reap_r", "reap_l", .68), ("reap_l", "reap_r", .68), ("reap_r", "hammer", .70), ("reap_l", "hammer", .70), ("hammer", "snap", .70)],
+         2: [("reap_r", "reap_l", .60), ("reap_l", "reap_r", .60), ("reap_r", "gape", .68), ("reap_l", "gape", .68), ("hammer", "gape", .68)],
+         3: [("reap_r", "reap_l", .66), ("reap_l", "reap_r", .66), ("reap_r", "scissor", .68), ("reap_l", "scissor", .68), ("scissor", "hammers", .66)],
+         4: [("scissor", "hammers", .66), ("scissor", "herd", .70), ("hammers", "herd", .70), ("pecks", "herd", .70)]}
+LATE = {}
+for _b in FLOWS: FLOWS[_b] += [("paw_r", "paw_l", .62), ("paw_l", "paw_r", .62), ("paw_r", "nip", .60), ("paw_l", "nip", .60), ("nip", "paw_r", .62)]          # close to it: hand, hand, teeth
+FLOWS[1] += [("peck", "snap", .72), ("peck", "reap_l", .64)]; FLOWS[2] += [("peck", "gape", .70), ("peck", "reap_r", .62)]; FLOWS[4] += [("pecks", "scissor", .68)]
+def flowing(b, one, two, warn, over=.46):
+    fa, _, _, ia = M[str(b)][one]; fb, Tb, _, ib = M[str(b)][two]; last = max(h["b"] for h in ia["strikes"]) / V.FPS + (.38 if one == "pecks" or (b, one) == (1, "peck") else .12);          # the springs let a string of pecks end later than drawn
+    first = (ib["danger"][0] if ib.get("danger") else min(h["a"] for h in ib["strikes"])) / V.FPS; t0 = max(0., first - warn); d = fr_(t0); LATE[str(b), f"{two}_from_{one}"] = d / V.FPS
+    def f(t):
+        P = fb(d / V.FPS + t)
+        if t >= over: return P
+        Q = fa(last + .4 * t); w = S(t, 0, over); return fix({s: blend(Q[s], P[s], w) for s in P}, b, d / V.FPS + t)
+    i = {k: v for k, v in ib.items() if k not in ("strikes", "danger", "events", "open", "links")}; i["strikes"] = [{**h, "a": h["a"] - d, "b": h["b"] - d} for h in ib["strikes"]]
+    if ib.get("danger"): i["danger"] = [q - d for q in ib["danger"]]
+    if ib.get("open"): i["open"] = [q - d for q in ib["open"]]
+    i["events"] = [{**e, "frame": max(1, e["frame"] - d)} for e in ib["events"] if e["frame"] - d > -5]; joined = i.pop("joined"); k = i.pop("k"); add(b, f"{two}_from_{one}", f, Tb - d / V.FPS, joined=joined, k=k, **i)
+for _b, _l in FLOWS.items():
+    for _q in _l: flowing(_b, *_q)
 for b, L in ((2, LIE), (3, LNECK), (4, LCH)): add(b, "fall", down(b, L), 1.95, events=ev((.1, "pain"), (1.3, "thud"))); add(b, "lie", lying(L, b), 3., 1); f, T = rise(L, b); add(b, "rise", f, T, events=ev((.1, "creak"), (1.0, "throw"), (1.1, "roar")))
 # ==== the twins: no head to hit, only two animals that hate everything, each other included
 def twin(name, f, T, loop=0, **i): add("R", name, f, T, loop, k=1.1, **i); M.setdefault("L", {})[name] = M["R"][name]
@@ -471,6 +493,9 @@ def many_teeth(s2=None):
     t = dict(idle=[(.3, 1.05, 3, 19, B_), (1.45, 2.05, 2, 16, B_)], walk=[(None, None, 3, 14, B_)], run=[(None, None, 3, 22, B_)], snatch=[(.04, .38, 2, 44, B_)], swallow=[(1.9, 2.8, 3, 26, B_)], whip=[(.04, .48, 2, 28, B_), (.62, .96, 2, 18, B_)], pounce=[(.04, .48, 2, 28, B_)], slam_r=[(.62, 1.2, 2, 26, B_)], slam_l=[(.62, 1.2, 2, 26, B_)], bicker_r=[(.10, 2.0, 2, 28, B_)], bicker_l=[(.10, 2.0, 2, 28, B_)], butt=[(.45, .8, 2, 30, B_)], stumble=[(.8, 1.5, 3, 16, B_)], mince=[(.25, .7, 3, 24, B_), (.7, 1.2, 2, 30, B_), (1.5, 2.3, 2, 30, B_)]); c["R"] = c["L"] = t
     return c
 SCORE = many_teeth()
+for (_b, _n), _d in LATE.items():          # a blow that begins later has the same voice, only the first part of it is missing
+    _s = [(None if q[0] is None else max(.04, q[0] - _d), q[1] - _d, *q[2:]) for q in SCORE.get(_b, {}).get(_n.split("_from_")[0], ()) if q[1] - _d > .2]
+    if _s: SCORE.setdefault(_b, {})[_n] = _s
 def chatter(b, name, F):
     """jaws clap from open to quite shut, the skull shakes with it, and in body 2 all four quarters do. returns the ticks in which teeth meet"""
     hit = {}; N = len(F)

@@ -1,5 +1,5 @@
 // NYARLATHOTEP, boss of the Martian temple (T36). His orders: .synaptic/playgrounds/T36-nyarlathotep/fight.md. The kit: boss_kit.js · the blood account: nyar_blood.js · the worms: nyar_worms.js
-// Bodies: 1 the mummy with the sceptre · 2 the worm wears the skull · 3 carried by ropes · 4 the mouth tower, and beside it 5 the skull worm, which grows into 6 and falls again. 4 and 5/6 are two fights of the kit that share one account (f.mate).
+// Bodies: 1 the mummy with the sceptre · 2 the worm wears the skull · 3 carried by ropes · 4 the mouth tower, 6 the towers that come after it. There is one skull: in a tower, or outside as 5 the worm, 2 and 3 in tendrils only (qol:dress 1), and then a tower again (skull-cycle.md). 7 is the skeleton the first tower leaves lying. Each of them is a fight of the kit of its own, and they share one account (f.party).
 // NOT TESTED IN GAME, not in main.js yet.
 import { system, world } from "@minecraft/server";
 import { warnOnce } from "./util.js";
@@ -9,6 +9,7 @@ import { BODIES } from "./nyarlathotep_data.js";
 import { bossKit, later, sound, dust, shake, facing, bolt, white, push, prey, fair, say, xyz, at, health, around } from "./boss_kit.js";
 import { cry } from "./boss_voice.js";
 import { angle } from "./boss_brain.js";
+import { base, flowing, joined } from "./boss_flow.js";
 import { account } from "./nyar_blood.js";
 import { brood } from "./nyar_worms.js";
 import { ACTS } from "./nyar_worms_data.js";
@@ -49,7 +50,7 @@ export const TEMPER = {
   5: { think: [10, 30], ring: 4.6, turn: 9, breath: 6, rest: [44, 60], on: 0.6, lead: 0.75, stand: 0.2, prowl: 0.4, heft: 0.05 }, 6: { think: [20, 46], ring: 6.4, turn: 3, breath: 7, rest: [60, 84], on: 0.5, lead: 0.65, stand: 0.5, prowl: 0, heft: 0.01 },
 };
 for (const n of "123456") { TEMPER[n].pace = (BODIES[n].acts.walk.pace ?? 1.6) / 20 * (n === "5" ? 0.62 : 1.25); TEMPER[n].aim ??= 4.5; }          // the legs follow the speed; he may hurry a little more than he was drawn
-const SEEN = 1.25, SOFT = 1.35;                                                    // the head is worth more, and so is an opening
+const SEEN = 1.25, SOFT = 1.35, TENDER = 1.14;                                                    // the head is worth more, and so is an opening. TENDER: all of it, so that one alone has the same odds as against the other two bosses
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), blood = (f) => f.party.A, skull = (f) => f.party.A.skull, grownUp = (f) => f.ph === "4" || f.ph === "6", open = (f) => { const a = K.act(f), o = a?.open; return f.act === "pant" || f.act === "stagger" || !!o && f.t >= o[0] && f.t <= o[1]; };
 const all = (f, t) => { for (const p of around(f, 60)) say(p, t); };
 
@@ -62,15 +63,17 @@ export const SETS = {
   4: big, 6: big,
   5: { spit: { to: ["spring"], slow: 36 }, spring: { to: ["clutch", "whirl"], slow: 24 }, bore: { to: ["clutch", "twice"], slow: 24 }, whirl: { to: ["twice", "clutch"], p: 0.5 } },
 };
+export const NEXT = joined(MOVES, BODIES, SETS);          // one blow out of the other: boss_flow.js
 const K = bossKit({
-  family: "qol_nyarlathotep", bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, moves: MOVES, temper: TEMPER, harm: 2.8, heft: 0.35, learn: true, combo: { window: 50, step: 0.2, cap: 1.7 }, sets: SETS, heals: true, earn: { ticks: 40, near: 2.4, every: 120, soft: 1.5, brace: 0.5 }, counter: 1.4, crowd: 0.75, reach: 19, fury: 0.35, own: true, hand: 4.2, lap: 2.8, hind: 7, gap: 13, tread: 1.6, light: 0.5, beasts: 1.8,
+  family: "qol_nyarlathotep", bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, moves: MOVES, temper: TEMPER, harm: 2.5, heft: 0.35, learn: true, combo: { window: 50, step: 0.2, cap: 1.7 }, sets: SETS, heals: true, earn: { ticks: 40, near: 2.4, every: 120, soft: 1.8, brace: 0.55 }, counter: 1.4, crowd: 1.05, reach: 19, fury: 0.35, own: true, hand: 4.2, lap: 2.8, hind: 7, gap: 13, tread: 1.6, light: 0.5, beasts: 2,
   feet: { 1: [15, 17], 2: [15, 17], 3: [12, 15, 18, 21, 24, 27], 4: [13, 15, 17, 19, 21, 23], 6: [13, 15, 17, 19, 21, 23] },
-  on: { favour, during, event, stage, cue, tick: think, hurt, ended: (f, p, m) => { if (m?.grab) { f.held = undefined; } return false; }, change: () => {}, lost: (f) => { if (f.foes) { f.alone = 0; return; } over(f); },          // against another boss (which is out of reach while it changes) he waits
+  on: { own, favour, during, event, stage, cue, tick: think, hurt, ended: (f, p, m) => { if (m?.grab) { f.held = undefined; } return false; }, change: () => {}, lost: (f) => { if (f.foes) { f.alone = 0; return; } over(f); },          // against another boss (which is out of reach while it changes) he waits
    
     swing: (f, s, q, first) => { if (!first) return; if (f.ph === "4" || f.ph === "6") says(f, "heave"); else sound(f, "mob.phantom.swoop", q, 0.6, 1.8); }, step: (f, q) => { sound(f, "mob.slime.big", q, 0.5, 0.8); if (f.ph === "4" || f.ph === "6") shake(f, q, 0.12, 0.2, 12); }, tired: (f) => says(f, "listen"), 
     shot: (f, e) => { const l = e.location ?? f.loc, m = K.limbAt(f.dim, l); if (m && m.e === f.e) m.struck(5, e.source, l); else hurt(f, "trunk", l, true, 5, e.source); },          // his health is counted by the script: without this an arrow did nothing
     broken: (f, part, q) => { for (let i = 0; i < 5; i++) dust(f, "qol:gore", q ?? f.loc); sound(f, "mob.zombie.woodbreak", f.loc, 0.5, 3); }, slam: (f, q) => { sound(f, "mace.heavy_smash_ground", q, 0.6, 3); shake(f, q, 0.4); }, bit: (f, p) => dust(f, "qol:gore", { ...p.location, y: p.location.y + 1 }) },
 });
+const flow = flowing(K, NEXT, { most: { 1: 1, 2: 2, 3: 2, 4: 1, 5: 2, 6: 1 }, odds: { 1: 0.4, 2: 0.55, 3: 0.5, 4: 0.3, 5: 0.6, 6: 0.3 } });
 export const kit = { ...K, step }, bossSong = K.songFor;
 
 // ---- what he wants
@@ -82,7 +85,7 @@ const crew = (P) => [P.main, ...P.towers.values(), P.second].filter((q) => q && 
 const spent = (q) => !!q.move && q.act === q.move && q.t > Math.max(...lands(q.ph, q.move).map(([, b]) => b));
 function favour(f, name, m, s, p) {
   if (m.heavy && !m.fire) for (const w of f.party.B.list) { const h = ACTS[w.act].hit; if (h && w.t < h[1] && lands(f.ph, name).some(([a, b]) => a < h[1] - w.t + 6 && b > h[0] - w.t - 6)) return 0; }          // and he begins none that would land with a bite already on its way
-  const P = f.party, A = P.A, others = crew(P).filter((o) => o !== f); if (m.sheds) return A.due > 0 && P.dueFor > 200 && P.near < 4 ? 400 : 0;          // worms come out of his blows (during). Only when he has not struck for a while does he stop for it
+  const P = f.party, A = P.A, others = crew(P).filter((o) => o !== f); if (m.sheds) return f !== P.second && A.due > 0 && P.dueFor > 200 && P.near < 4 ? 400 : 0;          // worms come out of his blows (during). Only when he has not struck for a while does he stop for it
   if (name === "crown" && s.d < 9) return 0;          // the stare is for who keeps away. Near him he has hands
   let k = 1, hard = 0; for (const o of others) { const q = busy(o); if (!q) continue; if (m.heavy && q.heavy && !spent(o)) hard++; if (m.grab || q.grab) { if (m.grab && q.grab) return 0; k *= 0.3; } if (m.floor && q.floor || m.fire && q.fire) return 0; }
   const wide = others.length > 3 ? 1 : 0; if (hard > wide) return 0;                  // one ticket for heavy blows; two when four and more of them stand
@@ -98,6 +101,7 @@ function favour(f, name, m, s, p) {
 function think(f, p) {
   if (f.ph === "2" && p) TEMPER[2].turn = angle(f.yaw, facing(f, p.location)) > 12 ? 3 : 6.4;          // the blind side: he comes round to it slowly
   if (f.mode === "act") { if (f.move) f.lastMove = f.move; if (MOVES[f.ph]?.[f.move]?.heavy && !spent(f)) f.lastHeavy = f.party.main.clock; }
+  flow(f, p);
 }
 const says = (f, kind, pitch = 1, over = false) => cry(f, kind, { who: "ny", pitch, over });
 /** He has one great voice and it is worth something because it is rare: never twice in half a minute, by whomever. In between his flesh is heard. */
@@ -111,6 +115,7 @@ function cue(f, m, name) {
 function event(f, what, power) {
   const [k, bone] = what.split(":"), q = f.loc;
   if (k === "shed") { if (!f.party) return; const A = blood(f); if (A.due <= 0 && f.said.size > 2) return; A.due = Math.max(0, A.due - 1); const J = K.pose(f), c = +(/\d/.exec(bone)?.[0] ?? 0), i = f.ph < "3" ? 19 + 2 * c : f.ph === "3" ? 4 : 5 + 2 * c, h = J?.[Math.min(JOINTS - 1, i)], a = Math.random() * 6.28, r = f.ph === "4" ? 2.5 : 1; f.party.B.drop(undefined, h ? { x: h[0] + Math.cos(a) * r, y: Math.max(q.y + 0.6, Math.min(h[1], q.y + 4)), z: h[2] + Math.sin(a) * r } : { ...q }); return; }
+  if (k === "skull") { if (holds(f) && f.party.A.ph === 4) f.party.A.spat(); return; }          // its clip has got that far
   if (k === "grab") { f.reachFor = f.t + power; return; }
   if (k === "feast" || k === "claw") { const v = f.held; if (v) { K.harm(f, v.p, k === "feast" ? 3 : 1.6, undefined); sound(f, "mob.ravager.bite", v.p.location, 0.7, 2); } return; }
   if (k === "throw") { const v = f.held; if (v) { K.freeHeld(f); const r = f.yaw * Math.PI / 180; try { v.p.applyKnockback({ x: -Math.sin(r + 0.5) * 1.4, z: Math.cos(r + 0.5) * 1.4 }, 0.5); } catch {} } return; }
@@ -126,14 +131,14 @@ function event(f, what, power) {
 const nearest = (f) => { const L = prey(f, 44).filter(fair); return L.find((p) => p.id === f.target) ?? L.sort((a, b) => flat(a.location, f.loc) - flat(b.location, f.loc))[0]; }, ahead = (f, d) => { const r = f.yaw * Math.PI / 180; return { x: f.loc.x - Math.sin(r) * d, y: f.loc.y, z: f.loc.z + Math.cos(r) * d }; };
 function hitAt(f, m, r, n, up) { for (const p of prey(f, 44)) if (fair(p) && flat(p.location, m) < r && Math.abs(p.location.y - m.y) < 2.4) K.harm(f, p, n, { x: p.location.x - m.x, z: p.location.z - m.z }, up); }
 function during(f, p, m) {
-  if (f.party?.A.due > 0 && m && !m.sheds && f.act === f.move && f.ph !== "5" && f.stage === "fight") for (const h of K.act(f).hit ?? []) if (f.t === h[1] && (f.threw?.at !== f.clock)) { const b = LIMB[h[2]]?.at(-1), J = b && K.pose(f); if (!J) break; f.threw = { at: f.clock }; f.party.A.due--; const q = J[b[1]], n = Math.hypot(q[0] - f.loc.x, q[2] - f.loc.z) || 1, out = Math.min(1, 7 / n); f.party.B.drop(undefined, { x: f.loc.x + (q[0] - f.loc.x) * out, y: Math.max(f.loc.y + 0.5, Math.min(q[1], f.loc.y + 3)), z: f.loc.z + (q[2] - f.loc.z) * out }, false, f.G); sound(f, "mob.slime.squish", f.loc, 0.6, 2); break; }          // the end of the limb that has struck comes off and lives
+  if (f.party?.A.due > 0 && m && !m.sheds && f.act === f.move && f !== f.party.second && f.stage === "fight") for (const h of K.act(f).hit ?? []) if (f.t === h[1] && (f.threw?.at !== f.clock)) { const b = LIMB[h[2]]?.at(-1), J = b && K.pose(f); if (!J) break; f.threw = { at: f.clock }; f.party.A.due--; const q = J[b[1]], n = Math.hypot(q[0] - f.loc.x, q[2] - f.loc.z) || 1, out = Math.min(1, 7 / n); f.party.B.drop(undefined, { x: f.loc.x + (q[0] - f.loc.x) * out, y: Math.max(f.loc.y + 0.5, Math.min(q[1], f.loc.y + 3)), z: f.loc.z + (q[2] - f.loc.z) * out }, false, f.G); sound(f, "mob.slime.squish", f.loc, 0.6, 2); break; }          // the end of the limb that has struck comes off and lives
   const a = K.act(f); if (!m || f.act !== f.move) return;
   if (m.grab && a.held && !f.held && f.reachFor !== undefined && f.t <= f.reachFor && f.t >= a.ev[0][0]) {          // whom the hands reach: anywhere between his chest and where they close
     const q = at(f, ...a.held[Math.min(f.t, a.held.length - 1)]), l = f.loc, dx = q.x - l.x, dz = q.z - l.z, n = Math.hypot(dx, dz) || 1;
     for (const v of prey(f, 40)) { if (!fair(v)) continue; const x = v.location.x - l.x, z = v.location.z - l.z, on = (x * dx + z * dz) / n, off = Math.abs(x * dz - z * dx) / n; if (on > 0.2 && on < n + 1.1 && off < 1.15 && Math.abs(v.location.y - l.y) < 2) { f.held = { p: v }; f.landed = true; K.harm(f, v, 1, undefined); sound(f, "mob.warden.attack_impact", v.location, 0.8, 2); break; } }
   }
   if (m.grab && !f.held && f.reachFor !== undefined && f.t > f.reachFor + 9 && !f.landed) { f.reachFor = undefined; K.rest(f, 18); f.wait += 6; return; }          // nobody in his arms: he does not eat the air, he stands there with them empty
-  if (f.move === "embrace" && f.held && (f.t === 34 || f.t === 44 || f.t === 54)) event(f, "feast");          // the mummy had arms and no use for them: he bit nobody he held
+  if (base(f.move) === "embrace" && f.held && [34, 44, 54].includes(f.t - (m.off ?? 0))) event(f, "feast");          // the mummy had arms and no use for them: he bit nobody he held
   if (f.t === 1) f.reachFor = undefined;
   if (m.fire && a.ev) for (const [t, what, long] of a.ev) if ((what === "fire" || what === "gaze") && f.t >= t && f.t <= t + long) burn(f, what);
 }
@@ -145,22 +150,28 @@ function burn(f, what) {
   for (const p of prey(f, 30)) { if (!fair(p) || f.t - (f.burnt.get(p.id) ?? -99) < 12) continue; const x = p.location.x - o[0], z = p.location.z - o[2], on = x * dx + z * dz, off = Math.abs(x * dz - z * dx), d = flat(p.location, f.loc); if (ring ? Math.abs(d - R) < 0.55 && p.location.y - f.loc.y < 0.7 : on > -0.3 && on < len && off < wide + on * (what === "gaze" ? 0 : 0.1) && p.location.y - f.loc.y < 3.2) { f.burnt.set(p.id, f.t); K.harm(f, p, what === "gaze" ? 2 : 2.4, undefined); try { if (what === "gaze") p.addEffect("wither", 40, { amplifier: 0 }); else p.setOnFire?.(2, true); } catch {} } }
 }
 // ---- being hurt, and what it does to the account
-function show(f) { if (!alive(f.e)) return; const A = blood(f), h = f.ph === "5" ? skull(f).hp / 40 : f.G ? f.G.hp / f.G.max : A.hp / 100; try { f.e.getComponent("minecraft:health")?.setCurrentValue(Math.max(1, Math.min(1, h) * BODIES[f.ph].health)); } catch (e) { warnOnce("nyar-show", e); } }
+function show(f) { if (!alive(f.e)) return; const A = blood(f), h = f === f.party.second ? skull(f).hp / skull(f).max : f.G ? f.G.hp / f.G.max : A.hp / 100; try { f.e.getComponent("minecraft:health")?.setCurrentValue(Math.max(1, Math.min(1, h) * BODIES[f.ph].health)); } catch (e) { warnOnce("nyar-show", e); } }
 function hurt(f, part, q, game, n = 1) {
-  if (f.stage !== "fight" || f.buried) return; const k = (part === "head" ? SEEN : 1) * (open(f) && !K.bared(f) ? SOFT : 1) * K.worth(f); dust(f, "qol:gore", q); f.hurtN = (f.hurtN ?? 0) + n;
-  const share = n * k / BODIES[f.ph].health; if (f.ph === "5") blood(f).hurt("skull", share * 34); else if (f.G) blood(f).hurt(f.G, share * f.G.max); else blood(f).hurt("him", share * 100); show(f);
+  if (f.stage !== "fight" || f.buried) return; const k = (part === "head" && !(grownUp(f) && !holds(f)) ? SEEN : 1) * (open(f) && !K.bared(f) ? SOFT : 1) * K.worth(f) * TENDER; dust(f, "qol:gore", q); f.hurtN = (f.hurtN ?? 0) + n;
+  const share = n * k / BODIES[f.ph].health; if (f === f.party.second) blood(f).hurt("skull", n * k / BODIES[5].health * 34); else if (f.G) blood(f).hurt(f.G, share * f.G.max); else blood(f).hurt("him", share * 100); show(f);
 }
 function told(f, what, w, much) {
-  const P = f.party, m = P.main, s = P.second, T = P.towers;
+  const P = f.party, m = P.main, s = P.second, T = P.towers, A_ = (q) => q.party.A.skull;
   if (what === "home") { const q = [...T.values(), m].sort((a, b) => flat(a.loc, w.at ?? m.loc) - flat(b.loc, w.at ?? m.loc))[0]; sound(q, "mob.warden.heartbeat", q.loc, 0.7, 5); for (let i = 0; i < 6; i++) dust(q, "minecraft:heart_particle", { x: q.loc.x, y: q.loc.y + 2 + Math.random() * 2, z: q.loc.z }); all(m, "§4It came home full."); show(q); }
   if (what === "dead" && w) { const q = w.from.him ? m : T.get(w.from); if (q && q.stage === "fight") { show(q); if (w.fat && q.mode === "think" && q.act !== "stagger") { says(q, "heave", 1.2); q.wait += 12; } } }          // a fat one dies: he flinches
   if (what === "out") { const q = w.from.him ? m : T.get(w.from); if (q) show(q); }
-  if (what === "small") { const g = T.get(much); if (g) { T.delete(much); g.G = undefined; if (s && s !== g) dies(s, "death"); P.second = g; K.body(g, "5", "birth", g.loc); g.stage = "change"; g.q = []; show(g); later(g, BODIES[5].acts.birth.n, () => K.ready(g)); all(m, "§7Its skull crawls out. §fNow."); } else P.wake = true; }
-  if (what === "meal" && s) { sound(s, "mob.ravager.bite", s.loc, 0.6, 3); if (s.stage === "fight" && s.mode === "think") { s.mode = "act"; s.move = undefined; s.landed = true; K.setAct(s, "eat"); } all(m, much === 1 ? "§4It feeds the skull." : "§4It has eaten " + much + ". §7It swells."); }
-  if (what === "bloom" && s) scene(s, "bloom", undefined, () => {}); if (what === "fold" && T.get(much)) scene(T.get(much), "fold", undefined, () => {}); if (what === "gone" && m.ph === "4") P.done = true;
+  const of = (T_) => T_?.him ? m : T.get(T_);
+  if (what === "spat") thrown(of(much) ?? m);
+  if (what === "meal" && s) { sound(s, "mob.ravager.bite", s.loc, 0.6, 3); all(m, "§4It feeds the skull."); }
+  if (what === "step" && s) { const skin = A_(f).skin; if (skin && P.bones) { s.loc = { ...P.bones.location }; try { P.bones.remove(); } catch {} P.bones = undefined; } bolt(s, { ...s.loc }); becomes(s, String(much), 60); all(m, skin ? "§4It has found his bones." : much === 2 ? "§4It stands up. §7There is not one bone in it." : "§4It walks. §7One more, and it is a tower."); }
+  if (what === "down" && s) { becomes(s, "5", 0, "pant"); sound(s, "mob.warden.hurt", s.loc, 0.7, 4); all(m, "§fIt has fallen out. §7Everything that is his is coming."); }
+  if (what === "fallout") { const g = of(much), n = newSkull(g ?? m, { ...(g ?? m).loc, y: m.base.y }, "pant"); if (g && g !== m) { T.delete(much); g.G = undefined; g.stage = "over"; if (alive(g.e)) try { g.e.remove(); } catch {} g.e = undefined; g.gone = true; } bolt(n, { ...n.loc }); K.ready(n); all(m, "§7The skull lies there. §fNow."); }
+  if (what === "taken" && s) { const g = of(much); leaves(s); if (g) { sound(g, "mob.slime.attack", g.loc, 0.4, 5); for (let i = 0; i < 12; i++) dust(g, "qol:gore", { x: g.loc.x + Math.random() * 3 - 1.5, y: g.loc.y + 1 + Math.random() * 3, z: g.loc.z + Math.random() * 3 - 1.5 }); } all(m, "§4It has taken the skull back in."); }
+  if (what === "again") all(m, "§7Something grows in the seam.");
+  if (what === "fold" && T.get(much)) scene(T.get(much), "fold", undefined, () => {}); if (what === "gone" && m.ph === "4") P.done = true;
   if (what === "grown" && s) { P.second = undefined; s.G = much; T.set(much, s); grown(s); all(m, `§4It has become a tower. §7${P.A.standing().length} of them stand.`); }
   if (what === "husk") { const g = T.get(much); T.delete(much); if (g) dies(g, "fold", 1); }
-  if (what === "dead" && !w && s) { P.second = undefined; dies(s, "death"); } if (what === "felled") dies(m, "death");
+  if (what === "dead" && !w && s) { P.second = undefined; dies(s, "death"); } if (what === "felled") { const l = { ...m.loc }; try { P.bones = m.dim.spawnEntity(BODIES[7].id, { ...l, y: m.base.y }); P.bones.setRotation?.({ x: 0, y: m.yaw }); for (const t of m.tags ?? []) P.bones.addTag(t); } catch (e) { warnOnce("nyar-bones", e); } dies(m, "death"); }
   if (what === "rage" && m.stage === "fight" && P.A.hp > 0) { m.mode = "act"; m.move = undefined; m.landed = true; K.setAct(m, "rage"); TEMPER[4].think = [8, 24]; }
 }
 // ---- the changes. In stage "change" the kit only plays the clip
@@ -168,15 +179,58 @@ function scene(f, name, ticks, then) { f.stage = "change"; f.mode = "act"; f.mov
 function next(f, ph, last) {                                                       // what is spent folds up; the new one begins in its pile, behind one bolt
   const P = f.party; P.B.end(); scene(f, last, last === "given" ? undefined : 34, () => { bolt(f, { ...f.loc }); white(f, 0.6); K.body(f, ph, "birth"); f.stage = "change"; f.q = []; show(f); later(f, BODIES[ph].acts.birth.n, () => { P.A.phase(+ph); show(f); K.ready(f); }); });
 }
-function rise(from) {                                                              // out of the foot of a tower
-  const P = from.party, m = P.main, r = (from.yaw + 70) * Math.PI / 180, l = { x: from.loc.x - Math.sin(r) * 4, y: m.base.y, z: from.loc.z + Math.cos(r) * 4 }, id = `${m.id}_skull${P.born = (P.born ?? 0) + 1}`;
-  const s = K.start(m.dim, m.base, { id, reach: m.reach, posts: [...P.posts], box: m.box, foes: m.foes, tags: m.tags, yaw: from.yaw }); s.id = id; s.party = P; s.second = true; P.second = s; s.loc = l; K.body(s, "5", "birth", l); s.stage = "change"; show(s); later(s, BODIES[5].acts.birth.n, () => { K.ready(s); });
-}
 function grown(s) { bolt(s, { ...s.loc }); K.body(s, "6", "birth"); s.stage = "change"; s.q = []; show(s); later(s, Math.min(60, BODIES[6].acts.birth.n), () => K.ready(s)); }
 function dies(f, name, ticks) { f.dead = true; scene(f, name, ticks, () => { bolt(f, { ...f.loc }); if (alive(f.e)) try { f.e.remove(); } catch {} f.e = undefined; if (f.second) { f.stage = "over"; f.gone = true; } }); }
+const RUN = 0.19, HELP = 0.1;          // blocks a tick: the desperate skull, and a tower that goes to help it (they hurry, and still are not fast)
+/** Between two moves: what somebody of his does for a reason of its own. */
+function own(f, p) {
+  const P = f.party, A = P?.A; if (!A || A.ph !== 4) return false; const K_ = A.skull;
+  if (f === P.second) {
+    if (f.hang) { hanging(f); return true; }
+    if (K_.down) { if (f.act !== "pant") K.setAct(f, "pant"); K.drive(f, 0, 0); return true; }
+    if (P.bones && A.wild()) { const to = P.bones.location, d = flat(to, f.loc); if (d < 1.8) { A.skinned(); return true; } go(f, to, RUN, 10, "run"); if (f.clock % 20 === 0) sound(f, "mob.silverfish.say", f.loc, 0.5, 2); return true; }
+    return false;
+  }
+  if (!grownUp(f) || !K_.down || !P.second || P.second.stage !== "fight" || flat(P.second.loc, f.loc) > 26) return false;
+  if (flat(P.second.loc, f.loc) < 4.4) { A.taken(f.G ?? A.him); return true; } go(f, P.second.loc, HELP, 3.4, "walk"); return true;          // it takes him in
+}
+function go(f, to, v, most, clip) { const w = ((facing(f, to) - f.yaw + 540) % 360 + 360) % 360 - 180; f.yaw += Math.max(-most, Math.min(most, w)); if (f.act !== clip) K.setAct(f, clip); f.rate = 1; const pace = Math.min(20, Math.round(v * 20 / (BODIES[f.ph].acts[clip].pace ?? 2) * 10)); if (f.paced !== pace) { f.paced = pace; try { f.e.setProperty("qol:pace", pace); } catch {} } const a = f.yaw * Math.PI / 180, k = Math.abs(w) > 60 ? 0.3 : 1; f.vx = f.vz = undefined; K.drive(f, -Math.sin(a) * v * k, Math.cos(a) * v * k); }
+/** The tower that has the skull in it. */
+const holds = (f) => { const S = f.party.A.skull; return f.party.A.ph < 4 || S.state === "in" && S.in === (f.G ?? f.party.A.him); };
+/** What each of them looks like now: a tower with the skull or without, a body with bones or of ropes only. */
+function clothe(f) { const n = f.ph === "4" ? +holds(f) : f.ph === "6" ? +!holds(f) : f === f.party.second && f.ph < "4" ? +!f.party.A.skull.skin : 0; if (f.wears === n && f.worn === f.e) return; f.wears = n; f.worn = f.e; if (BODIES[f.ph] && "2346".includes(f.ph)) try { f.e.setProperty("qol:dress", n); } catch (e) { warnOnce("nyar-dress", e); } }
+// ---- the throw. It flies curled up; whom it meets it bites, and hangs on
+const FLY = 14, HANG = 46, BITES = [8, 22, 36];
+function thrown(from) {
+  const P = from.party, J = K.pose(from), m = J?.[1] ?? [from.loc.x, from.loc.y + 5, from.loc.z], r = from.yaw * Math.PI / 180, p = nearest(from), far = p ? Math.min(20, flat(p.location, from.loc)) : 7, a = p ? Math.atan2(p.location.z - from.loc.z, p.location.x - from.loc.x) : Math.atan2(Math.cos(r), -Math.sin(r));
+  const v = p && from.pace?.id === p.id ? from.pace : { x: 0, z: 0 }, lead = 0.35 * FLY, to = { x: from.loc.x + Math.cos(a) * far + v.x * lead, y: p ? p.location.y : from.base.y, z: from.loc.z + Math.sin(a) * far + v.z * lead };
+  const s = newSkull(from, { x: m[0], y: Math.max(from.loc.y + 1, m[1] - 1.5), z: m[2] }, "spring"); s.yaw = facing(s, to); s.fly = { a: { ...s.loc }, to, t: 0 }; sound(from, "mob.ravager.stun", from.loc, 0.6, 5); shake(from, from.loc, 0.35, 0.4); for (let i = 0; i < 14; i++) dust(from, "qol:gore", { x: m[0] + Math.random() * 2 - 1, y: m[1] + Math.random() * 2 - 1, z: m[2] + Math.random() * 2 - 1 });
+}
+function flying(s) {
+  const F = s.fly, t = ++F.t / FLY, l = { x: F.a.x + (F.to.x - F.a.x) * t, y: F.a.y + (F.to.y - F.a.y) * t + 9 * t * (1 - t), z: F.a.z + (F.to.z - F.a.z) * t }; try { s.e.teleport(l, { rotation: { x: 0, y: s.yaw } }); s.e.clearVelocity?.(); } catch (e) { warnOnce("nyar-fly", e); } s.loc = { ...l }; if (F.t % 3 === 0) dust(s, "qol:gore", l);
+  const hit = F.t >= FLY - 4 ? prey(s, 60).filter(fair).find((p) => flat(p.location, l) < 1.5 && Math.abs(p.location.y - l.y) < 2.6) : undefined; if (!hit && F.t < FLY) return;
+  s.fly = undefined; K.ready(s); sound(s, "mob.slime.big", l, 0.5, 3); if (!hit) { s.wait = 30; return; }          // past you: it has to find its feet first
+  s.hang = { p: hit, t: 0, bit: 0, hp: blood(s).skull.hp }; K.setAct(s, "eat"); all(s.party.main, "§4It has bitten into you. §7Get it off."); K.harm(s, hit, 1.5, undefined); sound(s, "mob.ravager.bite", l, 1.2, 3);
+}
+/** It sits on whom it has hit and feeds. Blows tear it off; three bites are a meal. */
+function hanging(s) {
+  const H = s.hang, p = H.p, off = () => { s.hang = undefined; try { s.e.teleport({ ...s.loc, y: p.location.y }); } catch {} K.rest(s, 14); };
+  if (!alive(p) || !fair(p)) return off(); if (H.hp - blood(s).skull.hp > 5) { all(s.party.main, "§fOff."); return off(); }
+  H.t++; const a = s.yaw * Math.PI / 180, l = { x: p.location.x + Math.sin(a) * 1.7, y: p.location.y, z: p.location.z - Math.cos(a) * 1.7 }; try { s.e.teleport(l, { rotation: { x: 0, y: s.yaw } }); s.e.clearVelocity?.(); if (H.t % 10 === 1) p.addEffect("slowness", 16, { amplifier: 2, showParticles: false }); } catch (e) { warnOnce("nyar-hang", e); } s.loc = { ...l }; if (H.t === BODIES[5].acts.eat.n) K.setAct(s, "eat");
+  if (BITES.includes(H.t)) { H.bit++; K.harm(s, p, 1.6, undefined); sound(s, "mob.ravager.bite", p.location, 1.1 + 0.1 * H.bit, 2.5); dust(s, "qol:gore", { ...p.location, y: p.location.y + 1.4 }); }
+  if (H.t >= HANG) { off(); s.party.A.bitten(); }
+}
+function newSkull(from, l, act) {
+  const P = from.party, m = P.main, id = `${m.id}_skull${P.born = (P.born ?? 0) + 1}`; if (P.second) leaves(P.second);
+  const s = K.start(m.dim, m.base, { id, reach: m.reach, posts: [...P.posts], box: m.box, foes: m.foes, tags: m.tags, yaw: from.yaw }); s.id = id; s.party = P; s.second = true; P.second = s; s.loc = l; K.body(s, "5", act, l); s.stage = "change"; show(s); return s;
+}
+/** a body that is gone in this moment, without a scene */
+function leaves(s) { const P = s.party; if (P.second === s) P.second = undefined; s.hang = s.fly = undefined; K.freeHeld(s); s.q = []; if (alive(s.e)) try { s.e.remove(); } catch {} s.e = undefined; s.stage = "over"; s.gone = true; }
+/** the skull steps into another body where it stands */
+function becomes(s, ph, ticks, act = "birth") { s.hang = s.fly = undefined; K.freeHeld(s); s.q = []; for (let i = 0; i < 16; i++) dust(s, "qol:gore", { x: s.loc.x + Math.random() * 3 - 1.5, y: s.loc.y + Math.random() * 3, z: s.loc.z + Math.random() * 3 - 1.5 }); const l = { ...s.loc, y: s.party.main.base.y > s.loc.y + 3 ? s.loc.y : s.loc.y }; K.body(s, ph, act, l); s.stage = "change"; clothe(s); show(s); if (ticks) later(s, Math.min(ticks, BODIES[ph].acts[act].n), () => K.ready(s)); else K.ready(s); }
 const alive = (e) => { try { return !!e && e.isValid; } catch { return false; } };
 function stage(f) { return f.dead && !alive(f.e); }
-function over(f) { const P = f.party; P.B.clear(); for (const q of [...K.fights.values()]) if (q.party === P && q !== P.main) { q.stage = "over"; K.drop(q); } P.towers.clear(); P.second = undefined; K.drop(P.main); }
+function over(f) { const P = f.party; P.B.clear(); for (const q of [...K.fights.values()]) if (q.party === P && q !== P.main) { q.stage = "over"; K.drop(q); } P.towers.clear(); P.second = undefined; if (P.bones) try { P.bones.remove(); } catch {} P.bones = undefined; K.drop(P.main); }
 
 /** One tick of the whole party. In the game and in the lab the same. */
 function step(f) {
@@ -184,7 +238,8 @@ function step(f) {
   if (!K.fights.has(f.id)) return; const C = crew(P), s = P.second, said = f.stage === "fight" || f.dead || C.some((q) => q !== f && (q.stage === "fight" || q.stage === "change")); f.mate = C.find((q) => q !== f && q.stage === "fight");
   if (P.done) { if (!P.last) { P.last = f.clock; P.B.end(); } if (f.clock - P.last > 90) { P.won = true; over(f); } return tail(P); }
   if (f.ph < "4") { if (f.stage === "fight" && A.hp <= 0) { A.over = false; return next(f, String(+f.ph + 1), f.ph === "1" ? "given" : "stagger"); } }
-  if (said) A.tick(0.05); if (P.wake && f.ph === "4") { P.wake = false; const T = C.filter(grownUp); rise(T[Math.floor(Math.random() * T.length)] ?? f); }
+  if (said && !P.second?.fly && !P.second?.hang) A.tick(0.05); for (const q of C) clothe(q); if (P.second?.fly) flying(P.second);
+  if (A.ph === 4 && A.skull.state === "in") { const q = C.find((x) => grownUp(x) && holds(x)); if (q && q.stage === "fight" && q.act !== "spit" && !q.held && (q.mode !== "act" || q.act === "pant")) { q.mode = "act"; q.move = undefined; q.landed = true; K.setAct(q, "spit"); all(f, "§4It swallows."); } }          // at once, his word: feeding and spitting take 2.5 s
   if (C.length > 1) for (const q of C) {                                           // two towers are never in one place, and each keeps to its own piece of the ground
     if (!grownUp(q)) continue; let x = 0, z = 0; for (const o of C) { if (o === q || !grownUp(o)) continue; const d = flat(q.loc, o.loc) || 0.1; if (d < 8.5) { x += (q.loc.x - o.loc.x) / d * (8.5 - d); z += (q.loc.z - o.loc.z) / d * (8.5 - d); } } const n = Math.hypot(x, z), v = Math.min(0.09, n * 0.03); q.shove = n > 0.1 && q.stage === "fight" ? { x: x / n * v, z: z / n * v } : undefined;
   } else if (f.shove) f.shove = undefined;
@@ -209,7 +264,7 @@ export function fightHere(player, ph = 1) {
   try { let k = 0; while (k++ < 6 && !dim.getBlock(at_)?.isAir) at_.y++; k = 0; while (k++ < 8 && dim.getBlock({ ...at_, y: at_.y - 1 })?.isAir) at_.y--; } catch {}
   const f = begin(dim, at_, { id: HERE + dim.id, reach: 40, ph }); f.yaw = facing(f, l); say(player, "§4§oSomething has been waiting for a head."); return f;
 }
-const OURS = /^qol:nyar(lathotep_|_worm$)/, his = (e) => [...K.fights.values()].some((f) => f.e?.id === e.id || f.more.some((m) => m.e?.id === e.id) || !f.second && [...f.party.B.list].some((w) => w.e.id === e.id));
+const OURS = /^qol:nyar(lathotep_|_worm$)/, his = (e) => [...K.fights.values()].some((f) => f.e?.id === e.id || f.more.some((m) => m.e?.id === e.id) || f.party?.bones?.id === e.id || !f.second && [...f.party.B.list].some((w) => w.e.id === e.id));
 /** takes him away, and whatever a closed world left lying about. Returns how many went */
 export function stopHere(player) { let n = 0; const dim = player.dimension; for (const f of [...K.fights.values()]) if (!f.second && f.dim.id === dim.id && f.id?.startsWith(HERE)) { over(f); n++; } try { for (const e of dim.getEntities({ location: player.location, maxDistance: 90 })) if (OURS.test(e.typeId) && !his(e)) { e.remove(); n++; } } catch (e) { warnOnce("nyar-stop", e); } return n; }
 export const labStart = (dim, c, ph = 1) => begin(dim, c, { id: "t", ph });

@@ -98,9 +98,9 @@ class King:
         s.webs = []; s.phase > 2 and s.more()
     def drop(s):
         """faces no move ever shows (slim.py finds them)"""
-        import json; f = HERE / "models" / f"unseen_{s.phase}.json"; d = json.loads(f.read_text()) if f.exists() else {}
+        import json; f = HERE / "models" / f"unseen_{getattr(s, 'unseen', s.phase)}.json"; d = json.loads(f.read_text()) if f.exists() else {}
         if d.get("of") == len(s.B.quads): k = set(d["faces"]); gone = {id(s.B.quads[i]) for i in k}; s.B.quads = [q for i, q in enumerate(s.B.quads) if i not in k]; s.webs = [{a: q for a, q in w.items() if id(q) not in gone} for w in s.webs]
-        elif d: print(f"unseen_{s.phase}.json is old: run slim.py")
+        elif d: print(f"{f.name} is old: run slim.py")
     def crumbs(s):
         """a scrap of cloth that hangs on nothing above it falls: gone"""
         from scipy.ndimage import label

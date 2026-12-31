@@ -24,7 +24,7 @@ for f in sorted((OUT / "snd").glob("*.ogg")): on[f.stem] = shelf(f.stem); shelve
 for k, v in shelves.items(): (OUT / f"snd/{k}.json").write_text(json.dumps(v))
 (OUT / "scores.js").write_text("export const ON = " + json.dumps(on, separators=(",", ":")) + ";\nexport const SCORES = " + json.dumps(scores, separators=(",", ":")) + ";\nexport const HEARD = " + json.dumps(heard, separators=(",", ":")) + ";\nexport const STAND = " + json.dumps(stand, separators=(",", ":")) + ";\n")
 # ---- scripts: the real ones, and small stand-ins for what drags half the pack along
-REAL = "util ruler boss_voice voice_data boss_kit boss_habit boss_brain humbaba humbaba_data humbaba_summit hydra hydra_data nyarlathotep nyarlathotep_data nyar_blood nyar_worms nyar_worms_data".split()
+REAL = "util ruler boss_voice voice_data boss_kit boss_habit boss_brain boss_flow humbaba humbaba_data humbaba_summit hydra hydra_data nyarlathotep nyarlathotep_data nyar_blood nyar_worms nyar_worms_data".split()
 STAND = dict(thirdview="export function gripped() {}", lasers="export const BODIES_OF_LIMBS = new Set();", gun_melee="export function bayonet() {}", chainsword="export const bigTargets = [];", boogie="export const isDancing = () => false;", babel="export const babelSites = () => [];", babel_rooms="export const ARENA_Y = 287;", stink="export const M = { fling: 1 }; export function stink(e) { e.addEffect('slowness', 60, { amplifier: 0 }); }", gloom="import { system } from '../mc.js'; export function gloom(e, n = 1) { e.addEffect('slowness', 160, { amplifier: 0 }); for (let i = 1; i < 5; i++) system.runTimeout(() => { try { e.applyDamage(1, { cause: 'wither' }); } catch {} }, i * 40); }")
 for n in REAL:
     s = (SC / f"{n}.js").read_text().replace('"@minecraft/server"', '"../mc.js"'); miss = set(re.findall(r'from "\./(\w+)\.js"', s)) - set(REAL) - set(STAND); assert not miss, (n, miss); (OUT / f"scripts/{n}.js").write_text(s)
@@ -53,6 +53,7 @@ for f in sorted(RP.glob("entity/*.entity.json")):
     if k in ("hydra_r", "hydra_l"): clips |= {n: anims[a] for n, a in d["animations"].items() if n.startswith("j") and a in anims}; more["jolt"] = 1          # what is laid over the gallop
     if k == "hydra_goop": clips = {"0": anims[d["animations"]["run"]]}; more["small"] = .17; s = 1
     if k in ("hydra_r", "hydra_l"): more["hide"] = {"hydra_r": ["*L", "wt*", "lace"], "hydra_l": ["*R", "cd*", "lace"]}[k]
+    if "dress" in d["geometry"]: more["dress"] = 1; clips |= {"dress": anims[a] for n, a in d["animations"].items() if n == "dress"}          # a second look for the same bones
     if "erased" in k: coats = coats[::2] + coats[-1:]; more["every"] = 2
     moves(k, clips); INDEX[i] = dict(g=[geo(g) for g in d["geometry"].values()], a="a_" + k, t=[tex(t) for t in coats], s=float(s), **more)
 for m in figures.PACK:

@@ -149,15 +149,19 @@ def held_(f, at, d):
     return g
 SLOW = {1: dict(rake=(13, 5), reap=(13, 5)), 2: dict(strike=(15, 5), maul=(14, 4), rend=(15, 4)), 3: dict(puppet=(13, 3)), "heir": dict(snap=(13, 5), twice=(11, 5), spit=(13, 7), clutch=(12, 9), bore=(12, 5))}          # nothing on a phone comes quicker than half a second after its first sign (tells.py measures it)
 def moves_of(ph):
-    m = moves_all(ph); return {k: held_(f, *SLOW[ph][k]) if k in SLOW.get(ph, {}) else f for k, f in m.items()}
+    import flows; m = moves_all(ph); return flows.more(ph, {k: held_(f, *SLOW[ph][k]) if k in SLOW.get(ph, {}) else f for k, f in m.items()})
 def moves_all(ph):
     if ph == 3: import moves3; return moves3.MOVES3
     if ph == 'heir': import heir; return heir.HMOVES
     if ph == 'grown': import tower; return tower.GMOVES
+    if ph == 'strung2': ph = 2
+    if ph == 'strung3': import moves3; return moves3.MOVES3
+    if ph == 'bones': import strung; return strung.LYING
     if ph == 4: import tower; return tower.TMOVES
     if ph != 2: return MOVES1
     import moves2; return moves2.MOVES2
 def body_of(ph, paint=True):
+    if ph in ('strung2', 'strung3', 'bones'): import strung; return dict(strung2=strung.Strung2, strung3=strung.Strung3, bones=strung.Bones)[ph](paint)          # strung: only their look is new, they move as 2 and 3 do
     if ph == 'heir': import heir; return heir.Heir(paint)
     if ph == 'grown': import tower; return tower.Tower(paint, crown=True)
     if ph == 4: import tower; return tower.Tower(paint)

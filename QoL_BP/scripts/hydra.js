@@ -11,6 +11,7 @@ import { timed } from "./ruler.js";
 import { BODIES } from "./hydra_data.js";
 import { bigTargets } from "./chainsword.js";
 import { near as nearest } from "./boss_brain.js";
+import { base, flowing, joined } from "./boss_flow.js";
 import { bossKit, set, rnd, xyz, say, sound, dust, shake, later, fair, around, prey, at, facing, solid, alive } from "./boss_kit.js";
 import { cry } from "./boss_voice.js";
 
@@ -26,7 +27,7 @@ const legs = (w = 1) => ({
 });
 export const MOVES = {
   1: { ...legs(), snap: { at: [8.5, 15.5], far: true, fit: { d: 13.5, by: 0.12 }, w: 34, cd: 60, cost: 1.5, lock: 7 }, peck: { at: [8, 16.5], fit: { d: 13.5, by: 0.2 }, w: 30, cd: 40, cost: 1, lock: 11 }, reap_r: { at: [7.5, 15.5], fit: { d: 13, by: 0.12 }, w: 37, cd: 110, cost: 2, any: true }, reap_l: { at: [7.5, 15.5], fit: { d: 13, by: 0.12 }, w: 37, cd: 110, cost: 2, any: true }, hammer: { at: [8, 15.5], fit: { d: 12.5, by: 0.12 }, lock: 11, w: 14, cd: 130, cost: 2, heavy: true }, hammer_late: { slow: true, at: [8, 15.5], fit: { d: 13, by: 0.12 }, lock: 11, w: 26, cd: 150, cost: 2, heavy: true } },
-  2: { ...legs(), gape: { at: [8.5, 17], far: true, fit: { d: 13.5, by: 0.12 }, w: 34, cd: 110, cost: 2, heavy: true, strikes: [], danger: BODIES[2].acts.gape.danger, lock: 7 }, peck: { at: [9.5, 16.5], fit: { d: 13.5, by: 0.1 }, w: 26, cd: 36, cost: 1, lock: 11 }, reap_r: { at: [7.5, 14.6], fit: { d: 13, by: 0.12 }, w: 25, cd: 110, cost: 2, any: true }, reap_l: { at: [7.5, 14.6], fit: { d: 13, by: 0.12 }, w: 25, cd: 110, cost: 2, any: true }, hammer: { at: [8, 15.5], fit: { d: 12.5, by: 0.12 }, lock: 11, w: 14, cd: 120, cost: 2, heavy: true }, scream: { at: [0, 10], w: 8, cd: 420, cost: 2, any: true, strikes: [], danger: BODIES[2].acts.scream.danger } },
+  2: { ...legs(), gape: { at: [8.5, 17], far: true, fit: { d: 13.5, by: 0.12 }, w: 34, cd: 110, cost: 2, heavy: true, strikes: [], danger: BODIES[2].acts.gape.danger, lock: 7 }, peck: { at: [9.5, 16.5], fit: { d: 13.5, by: 0.1 }, w: 26, cd: 36, cost: 1, lock: 11 }, reap_r: { at: [7.5, 14.6], fit: { d: 13, by: 0.12 }, w: 25, cd: 110, cost: 2, any: true }, reap_l: { at: [7.5, 14.6], fit: { d: 13, by: 0.12 }, w: 25, cd: 110, cost: 2, any: true }, hammer: { at: [8, 15.5], fit: { d: 12.5, by: 0.12 }, lock: 11, w: 14, cd: 120, cost: 2, heavy: true }, scream: { at: [0, 10], w: 16, cd: 420, cost: 2, any: true, strikes: [], danger: BODIES[2].acts.scream.danger } },
   3: { ...legs(), peck_r: { at: [9, 16.5], w: 20, cd: 36, cost: 1, arm: "headR", lock: 11 }, peck_l: { at: [9, 16.5], w: 20, cd: 36, cost: 1, arm: "headL", lock: 11 }, pecks: { strikes: BODIES[3].acts.pecks.hit.map(([a, b, l, n]) => [a, b, l, n * 0.8]), at: [8.5, 15.5], fit: { d: 13, by: 0.12 }, w: 22, cd: 150, cost: 2.5, lock: 11 }, scissor: { at: [9, 15.5], fit: { d: 13.5, by: 0.12 }, lock: 11, w: 20, cd: 120, cost: 2, heavy: true }, feint: { slow: true, at: [10, 16.5], w: 16, cd: 170, cost: 1.5, arm: "headL", lock: 11 }, hammers: { at: [8, 16], fit: { d: 12.5, by: 0.12 }, lock: 11, w: 14, cd: 150, cost: 2, heavy: true }, reap_r: { at: [7.5, 15.5], fit: { d: 13, by: 0.12 }, w: 18, cd: 110, cost: 2, any: true }, reap_l: { at: [7.5, 15.5], fit: { d: 13, by: 0.12 }, w: 18, cd: 110, cost: 2, any: true } },
   4: { ...legs(0.8), herd: { at: [9, 18], fit: { d: 14.5, by: 0.12 }, w: 32, cd: 150, cost: 2, heavy: true, strikes: [], danger: BODIES[4].acts.herd.danger, lock: 6 }, maw: { at: [2, 9.5], w: 26, cd: 130, cost: 2, heavy: true, aim: 1.4 }, inhale: { at: [4, 15], w: 18, cd: 300, cost: 2, far: true, soft: 3, strikes: [], danger: BODIES[4].acts.inhale.danger, until: 50 }, pecks: { at: [8.5, 16], fit: { d: 13, by: 0.12 }, w: 22, cd: 110, cost: 2 }, scissor: { at: [9, 16.5], fit: { d: 15.6, by: 0.12 }, lock: 11, w: 17, cd: 120, cost: 2 }, hammers: { at: [8, 15.5], fit: { d: 12.5, by: 0.12 }, lock: 15, w: 13, cd: 130, cost: 2, heavy: true } },
 };
@@ -63,15 +64,16 @@ const ring = (f, q, r) => { for (let i = 0; i < 12; i++) { const a = i / 12 * 6.
 const TWIN = (f) => f.ph === "R" || f.ph === "L", D2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), all = (f, t) => { if (f.foes && !t.startsWith("§4")) return; for (const p of around(f, 48)) say(p, t); };          // among beasts nobody needs to be told how to climb it
 
 /** CHAINS: what opens what, once it has hit. The neck takes your feet, the hammer or the open mouth comes down on whoever lies there, and then it chews */
-const reaps = (to) => ({ reap_r: { to, slow: 30 }, reap_l: { to, slow: 30 } });
+const reaps = (to) => ({ reap_r: { to: [...to, "reap_l"], slow: 30 }, reap_l: { to: [...to, "reap_r"], slow: 30 } });
 export const SETS = {
   1: { ...reaps(["hammer", "snap"]), hammer: { to: ["mince", "snap"], slow: 24 }, hammer_late: { to: ["mince", "snap"], slow: 24 }, charge: { to: ["mince", "snap"], slow: 24 } },
   2: { ...reaps(["hammer", "gape"]), scream: { to: ["charge", "gape"], slow: 40 }, hammer: { to: ["gape", "mince"], slow: 24 }, charge: { to: ["mince", "gape"], slow: 24 } },
   3: { ...reaps(["scissor", "hammers"]), scissor: { to: ["mince", "hammers"], slow: 24 }, hammers: { to: ["mince", "scissor"], slow: 24 }, charge: { to: ["mince", "scissor"], slow: 24 } },
   4: { scissor: { to: ["herd", "hammers"], slow: 30 }, hammers: { to: ["herd", "mince"], slow: 24 }, pecks: { to: ["herd"], p: 0.6 }, maw: { to: ["mince", "herd"], slow: 24 }, charge: { to: ["maw", "mince"], slow: 24 } },
 };
+export const NEXT = joined(MOVES, BODIES, SETS, [..."1234"]);          // one blow out of the other: boss_flow.js
 const K = bossKit({
-  family: FAMILY, bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, gone: GONE, moves: MOVES, temper: TEMPER, harm: 2.3, heft: 0.4, learn: true, combo: { window: 54, step: 0.2, cap: 1.7 }, sets: SETS, heals: true, earn: { ticks: 38, near: 3, every: 130, soft: 1.45, brace: 0.6 }, counter: 1.35, crowd: 0.8, beasts: 2.15, reach: HOME_R, fury: 0.35, rage: 0.4, tread: 3.4, lift: 0.55, floor: 0.36, own: true, lap: 4.2, hind: 9.5, gap: 17, hand: 4.5, meets: (f) => f.ph === "3" && f.pool?.R <= 0 ? "headL" : "headR", feet: { 1: [14, 15, 16], 2: [14, 15, 16], 3: [14, 15, 16], 4: [14, 15, 16], R: [14, 16], L: [14, 16] },
+  family: FAMILY, bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, gone: GONE, moves: MOVES, temper: TEMPER, harm: 2.5, heft: 0.4, learn: true, combo: { window: 54, step: 0.2, cap: 1.7 }, sets: SETS, heals: true, earn: { ticks: 38, near: 3, every: 130, soft: 1.45, brace: 0.6 }, counter: 1.35, crowd: 0.8, beasts: 2, reach: HOME_R, fury: 0.35, rage: 0.4, tread: 3.4, lift: 0.55, floor: 0.36, own: true, lap: 4.2, hind: 9.5, gap: 17, hand: 4.5, meets: (f) => f.ph === "3" && f.pool?.R <= 0 ? "headL" : "headR", feet: { 1: [14, 15, 16], 2: [14, 15, 16], 3: [14, 15, 16], 4: [14, 15, 16], R: [14, 16], L: [14, 16] },
   on: {
     event, during, hurt, tick, stage, own: team, woken: (f) => wake(f),
     ended: (f, p, m) => { if (f.held) K.freeHeld(f); return false; }, lost: (f) => { if (f.foes) { f.alone = 0; return; } const h = home(f); if (h) h.won = true; gone(f); }, bit: (f, p) => { const l = p.location; dust(f, "qol:gore", { x: l.x, y: l.y + 1.2, z: l.z }); sound(f, "mob.ravager.bite", l, 0.8); },
@@ -80,8 +82,9 @@ const K = bossKit({
   },
 });
 const RAGE = { 1: "It has stopped watching.", 2: "It opens wider than it should.", 3: "They have begun to agree.", 4: "It is hungry in three places.", R: "", L: "" };
+const flow = flowing(K, NEXT, { most: { 1: 2, 2: 2, 3: 3, 4: 3 }, odds: { 1: 0.5, 2: 0.6, 3: 0.65, 4: 0.7 }, skip: (f) => f.clunk === f.said });          // so many may run into each other; so often one does that has hit nobody
 export const kit = K, hydraSong = K.songFor, { fights, step, pose } = K;
-function event(f, what) { const head = 7; NOISE[what]?.(f, () => J(f, head)); if (what === "throw") fling(f); if (what === "bite1" && f.held) K.harm(f, f.held.p, 3); if (what === "bite2" && f.held) { K.harm(f, f.held.p, TWIN(f) ? 4 : 5); NOISE.grind(f); } }
+function event(f, what) { const head = 7; NOISE[what]?.(f, () => J(f, head)); if (what === "throw") fling(f); if (what === "bite1" && f.held) K.harm(f, f.held.p, 3); if (what === "bite2" && f.held) { K.harm(f, f.held.p, TWIN(f) ? 3.4 : 3.6); NOISE.grind(f); } }
 
 // ---- what can be hurt, and what that does
 /** the head that is hit is seen to be hit, whatever it is doing: a short clip laid over the move. 0 both, 1 right, 2 left */
@@ -111,21 +114,21 @@ function teeth(f) {
   if (!c.n) return; const [p, L, k] = CHAT[c.n], t = (f.clock - c.at) % (f.ph === "3" ? 2 * L : L), u = t % L; if (u > 0 && u <= k * p && u % p === 0 && (p > 2 || u % 4 === 0)) { const q = J(f, f.ph === "3" ? (t >= L ? 12 : 7) : f.ph === "L" ? 12 : 7); sound(f, "hit.bone_block", q, 1.55 + Math.random() * 0.25, 1.3); }
 }
 /** each tick of the fight */
-function tick(f) {
+function tick(f, p) {
   teeth(f); if (f.held) f.ate = { p: f.held.p, id: f.held.p.id, at: f.clock }; if (f.ate && f.clock - f.ate.at < 5 && spent(f.ate.p)) dissolve(f, f.ate.p);
   if (f.dazed && f.clock > f.dazed.until && f.ph === "3") { const s = f.dazed.s; f.pool[s] = BODIES[3].health * 0.25; f.dazed = undefined; f.mem.broken.delete("head" + s); refill(f, (f.pool.L + f.pool.R) / BODIES[3].health); all(f, "§4§oThe other head is awake again."); NOISE.roar(f, () => J(f, s === "R" ? 7 : 12)); }
-  if (TWIN(f)) temperOfTwins(f);
+  if (TWIN(f)) temperOfTwins(f); else flow(f, p);
 }
 
 // ---- moves that decide themselves on the way
 function during(f, p, m) {
-  const a = BODIES[f.ph].acts[f.act], t = f.t, d = a.danger; if (a.release === t) letGo(f);
-  if (f.act === "charge" && t > 20 && t < 46) return ram(f); if (!TWIN(f) && !f.held && f.clunk !== f.said && clunk(f, a, t)) return;
-  if (f.act === "scream" && t >= d[0] && t <= d[1] && t % 6 === 0) { for (const q of prey(f, 40)) { const l = q.location, r = D2(l, f.loc); if (r > 13 || !fair(q)) continue; try { q.applyKnockback({ x: (l.x - f.loc.x) / (r || 1) * 0.9, z: (l.z - f.loc.z) / (r || 1) * 0.9 }, 0.15); q.addEffect("slowness", 50, { amplifier: 1, showParticles: false }); if (r < 11) K.scored(f, q, "scream"); } catch {} } return; }
-  if (f.act === "inhale") { const c = J(f, 20); if (t > 12 && t < d[0]) for (const q of prey(f, 40)) { const l = q.location, r = D2(l, c), b = Math.abs(((facing(f, l) - f.yaw + 540) % 360) - 180); if (r > 17 || r < 1 || b > 62 || !fair(q)) continue; if (t % 2 === 0) try { q.applyKnockback({ x: (c.x - l.x) / r * 0.62, z: (c.z - l.z) / r * 0.62 }, 0.02); } catch {} } if (t === d[0]) for (const q of prey(f, 40)) if (D2(q.location, c) < 3.6 && fair(q)) { K.harm(f, q, 9, { x: q.location.x - f.loc.x, z: q.location.z - f.loc.z }, 0.5, 1); f.landed = true; } return; }
+  const a = BODIES[f.ph].acts[f.act], A = base(f.act), t = f.t, d = a.danger; if (a.release === t) letGo(f);
+  if (A === "charge" && t > 20 && t < 46) return ram(f); if (!TWIN(f) && !f.held && f.clunk !== f.said && clunk(f, a, t)) return;
+  if (A === "scream" && t >= d[0] && t <= d[1] && t % 6 === 0) { for (const q of prey(f, 40)) { const l = q.location, r = D2(l, f.loc); if (r > 13 || !fair(q)) continue; try { q.applyKnockback({ x: (l.x - f.loc.x) / (r || 1) * 0.9, z: (l.z - f.loc.z) / (r || 1) * 0.9 }, 0.15); q.addEffect("slowness", 50, { amplifier: 1, showParticles: false }); if (r < 11) K.scored(f, q, "scream"); } catch {} } return; }
+  if (A === "inhale") { const c = J(f, 20); if (t > 12 && t < d[0]) for (const q of prey(f, 40)) { const l = q.location, r = D2(l, c), b = Math.abs(((facing(f, l) - f.yaw + 540) % 360) - 180); if (r > 17 || r < 1 || b > 62 || !fair(q)) continue; if (t % 2 === 0) try { q.applyKnockback({ x: (c.x - l.x) / r * 0.62, z: (c.z - l.z) / r * 0.62 }, 0.02); } catch {} } if (t === d[0]) for (const q of prey(f, 40)) if (D2(q.location, c) < 3.6 && fair(q)) { K.harm(f, q, 9, { x: q.location.x - f.loc.x, z: q.location.z - f.loc.z }, 0.5, 1); f.landed = true; } return; }
   if (!d || f.held || t < d[0] || t > d[1]) return;
-  const to = f.act === "mince" ? (TWIN(f) ? "swallow" : f.ph === "4" ? "fed" : "gnaw") : f.act === "gape" ? "shake" : f.act === "herd" ? "fed" : f.act === "snatch" ? "swallow" : undefined; if (!to) return;
-  const M = K.pose(f), mid = TWIN(f) ? M[7] : [(M[7][0] + M[12][0]) / 2, (M[7][1] + M[12][1]) / 2, (M[7][2] + M[12][2]) / 2], reach = f.act === "herd" ? 2.4 : f.act === "mince" ? 1.35 : 1.7;
+  const to = A === "mince" ? (TWIN(f) ? "swallow" : f.ph === "4" ? "fed" : "gnaw") : A === "gape" ? "shake" : A === "herd" ? "fed" : A === "snatch" ? "swallow" : undefined; if (!to) return;
+  const M = K.pose(f), mid = TWIN(f) ? M[7] : [(M[7][0] + M[12][0]) / 2, (M[7][1] + M[12][1]) / 2, (M[7][2] + M[12][2]) / 2], reach = A === "herd" ? 2.4 : A === "mince" ? 1.35 : 1.7;
   const v = prey(f, 40).find((q) => fair(q) && (Math.hypot(q.location.x - mid[0], q.location.z - mid[2]) < reach && Math.abs(q.location.y + 0.9 - mid[1]) < 2.6 || K.meets(f, q, TWIN(f) ? "head" : "headR") || !TWIN(f) && K.meets(f, q, "headL")));
   if (v && !caughtBy(v) && !/humbaba/.test(v.typeId ?? "")) {          // he is as heavy as it is
     f.held = { p: v }; f.landed = true; NOISE.snap(f, () => xyz(mid)); K.harm(f, v, 3); K.setAct(f, to); }
@@ -152,9 +155,9 @@ function ram(f) {
 }
 /** A head that strikes and meets dripstone instead of you: the stone comes down, the skull rings. A great blow costs it its feet for a moment, a small one only the teeth. */
 function clunk(f, a, t) {
-  const m = MOVES[f.ph]?.[f.act], live = (a.hit ?? []).filter(([x, y, l]) => t >= x && t <= y && l.startsWith("head")), d = a.danger; if (!m || f.act === "nip" || !live.length && !(d && t >= d[0] && t <= d[1] && (f.act === "gape" || f.act === "herd" || f.act === "mince"))) return false;
+  const m = MOVES[f.ph]?.[f.act], live = (a.hit ?? []).filter(([x, y, l]) => t >= x && t <= y && l.startsWith("head")), d = a.danger; if (!m || base(f.act) === "nip" || !live.length && !(d && t >= d[0] && t <= d[1] && (base(f.act) === "gape" || base(f.act) === "herd" || base(f.act) === "mince"))) return false;
   const M = K.pose(f); for (const i of [7, 12]) { const b = f.dim.getBlock({ x: Math.floor(M[i][0]), y: Math.floor(Math.max(f.loc.y + 0.2, M[i][1])), z: Math.floor(M[i][2]) }); if (!b || !/dripstone/.test(b.typeId)) continue;
-    f.clunk = f.said; const q = xyz(M[i]), part = i === 7 ? "headR" : "headL", n = BODIES[f.ph].health * (m.heavy || f.act === "snap" ? 0.08 : 0.04); topple(f, q); hurt(f, part, q, true, n); if (f.stage === "fight" && f.mode === "act" && (m.heavy || f.act === "snap")) { stun(f, "stagger"); all(f, "§fIt bit stone. §7Now."); } return true; }
+    f.clunk = f.said; const q = xyz(M[i]), part = i === 7 ? "headR" : "headL", n = BODIES[f.ph].health * (m.heavy || base(f.act) === "snap" ? 0.08 : 0.04); topple(f, q); hurt(f, part, q, true, n); if (f.stage === "fight" && f.mode === "act" && (m.heavy || base(f.act) === "snap")) { stun(f, "stagger"); all(f, "§fIt bit stone. §7Now."); } return true; }
   return false;
 }
 /** dripstone gives way: what it hits comes down */
