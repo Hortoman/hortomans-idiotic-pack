@@ -112,7 +112,7 @@ class Hydra(U.Unborn):
         s.nst = len(s.q) - n0
     # ---- inside
     def inside(s):
-        cut = {1: Section(s, 0), -1: Section(s, 1)}; As = np.r_[np.linspace(0, s.c0 - 10, 12), np.linspace(s.c0 - 10, s.c1 + 1, 9)[1:], np.linspace(s.c1 + 1, s.len, 7)[1:]]
+        cut = {1: Section(s, 0), -1: Section(s, 1)}; As = np.r_[np.linspace(0, s.c0 - 10, 12), np.linspace(s.c0 - 10, s.c1 + 1, 9)[1:], np.linspace(s.c1 + 1, s.len, 7)[1:]]; As = getattr(s, "cuts", As)
         for sd in (1, -1):
             for a, b in zip(As[:-1], As[1:]):
                 pa, pb = [s.frame(t) for t in (a, b)]; n = len(s.q)
@@ -121,7 +121,7 @@ class Hydra(U.Unborn):
         # the hollow: a throat as long as the chest, ribs in its wall, and an end
         def wall(P, N, u, v_):
             a, h, q = s.where(P); r, env = s.ribs(a, h, q); n = fb(P, 8, 833, 4); rr = sm(r, .40, .72); dp = sm(np.abs(P[..., 0]) / np.maximum(q[..., 2], 1), .15, .80); fold = np.abs(np.sin(h * .55 + 3 * fb(P, 14, 981, 2) * 2)); c = ramp([(30, 8, 10), (78, 22, 24), (126, 52, 48), (166, 96, 84), (198, 140, 122)], .54 + .8 * (n - .5) + .16 * (fold - .5) - .10 * dp); c = mix(c, (204, 178, 146), rr * .72); c = mix(c, (64, 14, 18), sm(r, .34, .12) * .55); vs = np.maximum(sm(vein(P, 17, 835), .026, .005), .7 * sm(vein(P, 8, 837), .020, .004)); c = mix(c, (84, 14, 24), vs * .65 * (1 - .6 * rr)); web = sm(fb(P, 10, 839, 3), .55, .66); c = mix(c, (214, 192, 170), web * .30); back = sm(a, s.c1 - 34, s.c1); c = c * (1 - .55 * back - .20 * dp)[..., None]; pu = sm(fb(P * (1, .4, 1), 10, 841, 3), .62, .72); return mix(c, (186, 172, 120), pu * .4 * (h < -8)), 3.0 * rr + 1.0 * n + .8 * fold + .8 * vs, 1.7 + 0 * n
-        Ah = np.linspace(s.c0 - 10, s.c1 + 1, 7); th = np.linspace(0, np.pi, 7)
+        Ah = getattr(s, "walls", np.linspace(s.c0 - 10, s.c1 + 1, 7)); th = np.linspace(0, np.pi, 7)
         for sd in (1, -1):
             R = []
             for a in Ah: c, u, t, (w, hu, hd, p) = s.frame(a); tp, bt = float(s.roof(a)), float(s.floor(a)); deep = .72 * w * math.sin(np.clip((s.c1 + 5 - a) / 26, .28, 1) * math.pi / 2); R.append([c + np.array((sd * (.1 + deep * math.sin(x) ** .72), 0, 0)) + u * ((tp + bt) / 2 + (tp - bt) / 2 * math.copysign(abs(math.cos(x)) ** .8, math.cos(x))) for x in th])

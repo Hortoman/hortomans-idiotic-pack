@@ -57,6 +57,16 @@
 
 **The tongue** (his answer, 2026-12-30): goes limp when the **neck** splits; the four-way mouth still has two living tongues.
 
+## It moves (2026-12-31)
+
+- **His words, tidied:** animate your idea of the changes and put them in order in a simulation. It lies limp first; then: back to life and the fight begins, idle and watch, walk, circle and watch, lock on, chatter and snap, change, idle, change, idle, change, run and wailing, last animation and death. (He counted three changes, my draft has four: all are in, an idle between each.)
+- **Not a film:** `tools/hydra/game/` holds the real game files (`hydra.geo.json` 75 bones and 2,462 faces, `hydra.animation.json` 17 clips, `hydra.png` one sheet of 2048 x 1024) and `index.html`, a page that plays them live by the game's rules. His private page: https://claude.ai/artifact/RFiQGTPhPDmCuA6t7herEu (update the same one)
+- **How it is made:** `rig.py` (each face to one bone, sleeves at the joints; run it after the paint changes) → `moves.py` (stances, engine, clips) → `story.py` (writes the files, who walks where, what the player does) → `flow.py` (jumps, sliding feet, floor).
+- **Clips:** limp, wake, watch, walk, circle, strike, crack, idle_four, neck, idle_two, chest, idle_open, tear, run, bite, feast, death. 115 s in all.
+- **Mine, not his:** the bite that misses you while they run; the withered arm twitches first; it breathes in before the chest mouth is ready; the ring turns faster and faster.
+- **Limits, honestly:** never opened in Minecraft. The fight in the simulation is a fixed story, nobody chooses anything. Flying staples, muck and all sounds belong to the page: the game needs its own. After the parting each half must be an entity of its own.
+- **Waits for his word:** what to change in which move.
+
 ## The last coat (2026-12-31)
 
 - **His words, tidied:** do a final optimisation and repaint to improve the look, "but I think it's almost perfect". I take the changes of phase as accepted with that (my reading; told him).
@@ -65,7 +75,6 @@
 - **One sheet, 2048 x 1024, 95 % full** (`pack`), about 8 MB in memory. It replaces the hope for one of 1024: that would have cost half the detail. Pictures are drawn from the packed sheet, so they show what the game would get.
 - **Paint:** raw holes with rust and blood running down round every stake, shade where parts meet (`shade`), grain and veins follow the neck, neck paler, pores, one glaze over head and body (`grade`).
 - **Mended:** neck teeth came out through the hide; and a hairline crack where the ten-sided neck met the fourteen-sided body showed the inside. `python3 tools/hydra/poke.py` looks for both: nothing left waiting or lying down, a few dots in the squeeze and the strike.
-- **Next:** bones (at most 135), game files, read back and drawn again, then the moves and changes as game animations.
 
 ## The changes of phase, drawn as stills (2026-12-31)
 
@@ -183,7 +192,7 @@ Only as game animations, never as film. Order as in his fight above.
 
 ## Asked and still to ask
 
-Nothing waits for him now. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
+Waiting: his word on the moves, seen in the simulation. Still to ask before the fight: songs, death and leaving, loot, what wakes it.
 
 ## Stations
 

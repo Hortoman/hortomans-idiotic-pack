@@ -14,7 +14,7 @@ Ordered by the owner (2026-12-30: "build it into a boss pipeline"; 19:51: gather
 
 ## Stations
 
-**Never animate as video. Only game animations are ever made** (his rule, 2026-12-30). To design a move or a change of phase: words and single still pictures; then straight to the game file.
+**Never animate as video. Only game animations are ever made** (his rule, 2026-12-30). To design a move or a change of phase: words and single still pictures; then straight to the game file. **To show him moves before the fight exists: a live page that plays the game files** (`tools/hydra/game/index.html`, made for the hydra; camera, slow, jump to a move). It is not a film: what is wrong in the files is wrong there.
 
 **Done when the gate is true, not when it looks good.** Each leaves something that works, saved.
 
