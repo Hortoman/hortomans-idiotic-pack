@@ -219,7 +219,7 @@ for b in (1, 2, 3, 4):
     for sd, n in ((1, "mule_r"), (-1, "mule_l")): f, T = mule(b, sd); add(b, n, f, T, behind=1, strikes=hits(.5, .72, ("foot" + V.TAG[sd],), 7), events=ev((.1, "grunt"), (.5, "swish")))
     f, T = belly(b); add(b, "belly", f, T, strikes=hits(.78, .95, ("belly",), 9), events=ev((.1, "breath"), (.93, "thud")))
     f, T, road, end = charge(b); add(b, "charge", f, T, road=road, strikes=hits(.98, end + .05, (*H, "belly"), 9), events=ev((.05, "grunt"), (.95, "roar"), (1.2, "step"), (1.5, "step"), (1.8, "step"), (end + .2, "drag")))
-for b in (1, 2, 3, 4): f, T = single(b, REAR, CLOSE, go=.55, at=.68, hold=.25, back=.7, splay=24, inward={3: 6, 4: 54}.get(b, 0)); add(b, "nip", f, T, strikes=hits(.56, .74, HEADS[b], 7), events=ev((.05, "creak"), (.55, "swish"), (.70, "snap")), links=[fr_(1.2)])          # for who stands between the hands and the teeth
+for b in (1, 2, 3, 4): f, T = single(b, REAR, CLOSE, go=.55, at=.68, hold=.25, back=.7, splay=24, inward={3: 6, 4: 62}.get(b, 0)); add(b, "nip", f, T, strikes=hits(.56, .74, HEADS[b], 7), events=ev((.05, "creak"), (.55, "swish"), (.70, "snap")), links=[fr_(1.2)])          # for who stands between the hands and the teeth
 # ---- 1: whole. one long neck, one long mouth
 f, T = single(1, {1: V.SQZ}, LOW, go=1.15, at=1.29, hold=.75, back=1.0, chat=7.5); add(1, "snap", f, T, strikes=hits(1.17, 1.36, HEADS[1], 9), events=ev((.05, "chatter_short"), (.75, "creak"), (1.13, "swish"), (1.31, "snap")), open=[fr_(1.45), fr_(2.6)])
 f, T = single(1, REAR, LOW, go=.55, at=.68, hold=.12, back=.6); add(1, "peck", f, T, strikes=hits(.56, .72, HEADS[1], 6), events=ev((.05, "creak"), (.55, "swish"), (.70, "snap")), links=[fr_(1.1)])
