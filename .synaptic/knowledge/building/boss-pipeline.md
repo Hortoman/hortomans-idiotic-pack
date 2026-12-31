@@ -2,7 +2,7 @@
 description: "How a boss is made here from first idea to release: stations, tools, gates and traps, and what it shares with the mob recipe. Built with Humbaba"
 type: playbook
 status: active
-updated: "2026-12-31"
+updated: "2026-12-30"
 tags: [building, bosses, code, animation, testing]
 ---
 
@@ -10,13 +10,11 @@ tags: [building, bosses, code, animation, testing]
 
 Ordered by the owner (2026-12-30: "build it into a boss pipeline"; 19:51: gather everything learnt, and let it "work in tandem with the mob creation and texturing one and improve each other"). **What** to do, in which order, with what. Why a fight is made so: [combat system](boss-fights.md). **Proven in mocks only; Humbaba is out since 2.90.0 and waits for his test.** What the game teaches goes here first.
 
-**Several chats, one pipeline:** before the first step and after the last, [the board](boss-board.md): who has which boss, what is already there, learn at the start, share at the end.
-
 **Begin:** `python3 tools/boss/new_boss.py <name> T<n> "his words"` writes the page with the questions and stations, the script and the packing list.
 
 ## Stations
 
-**Never animate as video. Only game animations are ever made** (his rule, 2026-12-30). To design a move or a change of phase: words and single still pictures; then straight to the game file. **To show him moves before the fight exists: a live page that plays the game files:** `python3 tools/ik/live.py FOLDER...`, one folder a body, for any creature (camera, slow, every move on a button; [how](../../../tools/ik/README.md#a-live-page-from-the-game-files)). A whole fight as a told story: `tools/hydra/game/index.html`, made for the hydra alone. It is not a film: what is wrong in the files is wrong there.
+**Never animate as video. Only game animations are ever made** (his rule, 2026-12-30). To design a move or a change of phase: words and single still pictures; then straight to the game file. **To show him moves before the fight exists: a live page that plays the game files** (`tools/hydra/game/index.html`, made for the hydra; camera, slow, jump to a move). Without one of its own, any creature can use [`live.py`](../../../tools/ik/README.md#a-live-page-from-the-game-files). It is not a film: what is wrong in the files is wrong there.
 
 **Done when the gate is true, not when it looks good.** Each leaves something that works, saved.
 
@@ -25,7 +23,7 @@ Ordered by the owner (2026-12-30: "build it into a boss pipeline"; 19:51: gather
 | 1 | **Ask him, once, all together** (the starter has the eight questions) | answers in `playgrounds/T<n>-<boss>/fight.md` |
 | 2 | **Bodies.** Steps 1 to 4 of the [mob recipe](mob-recipe.md), painted by the [order of paint](paint-order.md), heads [in clay](clay-heads.md); several to choose from, then one body to the end before the next | he likes it from the front, the side and below; up to 2500 faces, 135 bones |
 | 3 | **Moves.** One common stance. Each body: idle, walk, stagger, roar, **pant**, two quick ones, a string, a heavy one, a leap, **one for his back that reaches 2 blocks, one for his belly**, one signature; a late twin of one or two | weight over the feet (`balance.py`); every blow its own silhouette; contact sheets looked at |
-| 4 | **Export and pack.** Cut a clip where luck decides (the hand closes, the blade **arrives**): the game cannot jump into the middle of one | read back from the game files and drawn again, same picture; `live.py --weigh --boss` says nothing without a reason written down |
+| 4 | **Export and pack.** Cut a clip where luck decides (the hand closes, the blade **arrives**): the game cannot jump into the middle of one | read back from the game files and drawn again, same picture |
 | 5 | **Reach.** `REACH=1 sh tests/run_tests.sh boss_look.mjs` | every `at` comes from it, none guessed |
 | 6 | **The script**, from the template; into `main.js`, `radio.js`, `menu.js`, module map | runs in the lab to the end with every player |
 | 7 | **Fairness** (`L.fairness()`) | standing: hit. Running from 11 ticks before: at least 2 of 12 ways out |
@@ -131,4 +129,4 @@ Turning stops 5 ticks before the blow. Health: 40 to 55 s of a diamond sword tha
 - Lightning hurts and burns: `bolt()`, `spill()`.
 - A comment at the end of a long line swallows the code after it. Count FAIL lines, not exit codes; a sweep must also count crashes. Real chance fails once in twenty: `SEED=n`.
 - Splitting code out of a finished boss: record fights before, compare after, same to the last tick.
-- Several chats, one main: `tools/others.py` ([board](boss-board.md)). Still in doubt: list what others changed in your files since (`git diff --name-only`); not empty: three-way merge. Fetch again right before a release: the version may be taken.
+- Two chats, one main: list what others changed in your files since (`git diff --name-only`); not empty: three-way merge. Fetch again right before a release: the version may be taken. Optional help: `tools/others.py`, and [the board](boss-board.md).

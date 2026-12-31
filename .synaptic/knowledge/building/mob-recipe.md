@@ -10,13 +10,13 @@ tags: [building, mobs]
 
 His idea: each mob is **reasoned into existence** from a name, a description or a picture; a few versions, he points, and the steps improve with each mob.
 
-**One mob, one folder** `playgrounds/T<n>-<mob>/tasks.md`. [The mantis](../../playgrounds/T2-mantis/tasks.md) is the example to copy. New animals and upgrades follow the **same seven steps**; open only the note a step needs, and [the board](boss-board.md) at start and end. **A boss:** steps 1 to 4 here, the rest in the [boss pipeline](boss-pipeline.md); each writes what it learns into the notes both share.
+**One mob, one folder** `playgrounds/T<n>-<mob>/tasks.md`. [The mantis](../../playgrounds/T2-mantis/tasks.md) is the example to copy. New animals and upgrades follow the **same seven steps**; open only the note a step needs. **A boss:** steps 1 to 4 here, the rest in the [boss pipeline](boss-pipeline.md); each writes what it learns into the notes both share.
 
 1. **Collect.** Size (small, medium, large) and food, for `SIZES` in `make_growth.py` (his rule, 2026-12-27: [growth](../game/growth.md)). His words and pictures. Real animal: check [science](../science/_index.md) first. Upgrade: pin the current mob and what to keep ([study card](mob-study.md)). 
 2. **Reason.** Silhouette, **one signature feature nobody forgets**, and one playable verb with a clear tell. Check the [mechanic glossary](mob-mechanics.md) and existing pieces before inventing anything new; check Bedrock limits now.
 3. **Three versions, all realistic** unless he says otherwise (his rule, 2026-12-27), or three passes (`A/B/C`) for an upgrade. Apply [mob looks](mob-looks.md) and the [order of paint](paint-order.md), and shoot the same camera and scale (`design/<mob>.py` to `images/`). Nothing enters the pack yet.
 4. **He points.** Mixing is allowed. One question: which one. Write the pick and the date.
-5. **Build** in small steps, each one playable, the first drawing exported the same day and shown live (`tools/ik/live.py`): model and walk; wild behaviour; attacks (two or more: let `boss_brain.js` choose, and stand made-up players round it to see who is hit); taming or riding. **Its dance** (his rule, 2026-12-30): [one line](../../../tools/dance/README.md#a-new-dancer), or a reason in `hops.json`; the check fails without. Then spawn place, spawn button, `FEATURES.md`, one mock test.
+5. **Build** in small steps, each one playable, the first drawing exported and read back the same day (confirmed by the megafauna and Humbaba): model and walk; wild behaviour; attacks (two or more: let `boss_brain.js` choose, and stand made-up players round it to see who is hit); taming or riding. **Its dance** (his rule, 2026-12-30): [one line](../../../tools/dance/README.md#a-new-dancer), or a reason in `hops.json`; the check fails without. Then spawn place, spawn button, `FEATURES.md`, one mock test.
 6. **He plays,** on a day he chooses. What to look at goes to the [game tests](../../playgrounds/T3-game-tests/tasks.md). The row waits as `(him)` and work goes on with the next one.
 7. **Learn.** Below.
 
