@@ -27,7 +27,7 @@
 
 **How he defends himself:** `QoL_BP/scripts/claws.js`, from `KING` on; its test is in `claws_test.mjs`. The script decides and lands the blow; the groups `qol:hold`, `qol:chase` and `qol:chase_player` of his file only stand, run and look for you, and end by their own clock. Written by `guard()` in `tools/looks_to_zoo.py`: any other look gets it with `chase=` and `health=`, but the script knows only this one.
 
-**His voice** is not in yet. It plugs in at three places: `sound_definitions.json`, `sound_effects` of the client entity, and a `sound_effects` line in the clip (`warn`, `snub`, `soft`); the calm call better from a script now and then, or it sounds every 12 seconds.
+**His voice,** five calls made from public-domain recordings of real animals (among them a lion, alligators and a grizzly bear), closed by ear before they came in; not heard in the game yet. `calm`, `warn`, `snub` and `soft` are called by their clips (`sound_effects`), so they fit the jaw; `hurt` comes from `claws.js`. The calm call hangs on the idle, which turns every 12 seconds: `sound_definitions.json` lists it twice, four parts in five at volume 0, so that it is heard about once a minute.
 
 ## In the zoo
 

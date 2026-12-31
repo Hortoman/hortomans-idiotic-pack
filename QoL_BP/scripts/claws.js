@@ -67,7 +67,8 @@ export function clawStep() {
 // The wild Therizinosaurus of today starts nothing. Come near and it warns, on the spot; go, and it turns its face away; stay or hit it, and it comes for you until you are gone.
 // The blow lands when the claws of its clip come down, not when it touches you: there is time to step out.
 export const KING = "qol:look_therizinosaurus_canon", KING_MOVE = { calm: 0, run: 1, warn: 2, blow: 3, snub: 5 };   // the numbers of qol:look_move
-export const KING_LEASH = 28, KING_BLOW = 76, KING_CUTS = [35, 46], KING_DAMAGE = 14, KING_REACH = 4.5, KING_SNUB = 160, KING_TIRED = 400;
+export const KING_LEASH = 28, KING_BLOW = 76, KING_CUTS = [35, 46], KING_DAMAGE = 14, KING_REACH = 4.5, KING_SNUB = 160, KING_TIRED = 400, KING_CRY = 30;
+const cried = new Map();     // id -> tick of its last cry of pain; the other calls are in its clips
 const EVENT = { warn: "qol:hold", blow: "qol:hold", snub: "qol:hold", calm: "qol:calm" };
 const kings = new Map();     // id -> { m, s, at, foe, move, event, hit, was }
 const exhibit = (m) => { try { return m.getTags().some((t) => t.startsWith("qolzoo_")); } catch { return false; } };
@@ -129,6 +130,8 @@ export function kingStep() {
   for (const k of [...kings.values()]) kingThink(k, now);
 }
 function kingHurt(m, by) {
+  const now = system.currentTick;
+  if (now - (cried.get(m.id) ?? -KING_CRY) >= KING_CRY) { if (cried.size > 50) cried.clear(); cried.set(m.id, now); try { m.dimension.playSound("qol.therizinosaurus.hurt", m.location); } catch { /* it died of it */ } }
   if (!by || by.id === m.id || !there(by, m) || exhibit(m) || isDancing(m)) return;
   const k = kings.get(m.id) ?? { m };
   if (k.s === "blow" || (k.s === "angry" && there(k.foe, m))) return;

@@ -444,6 +444,62 @@
         }
       ]
     },
+    "qol.therizinosaurus.calm": {
+      "category": "neutral",
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/qol/therizinosaurus/calm",
+          "volume": 1.0,
+          "weight": 1
+        },
+        {
+          "name": "sounds/qol/therizinosaurus/calm",
+          "volume": 0.0,
+          "weight": 4
+        }
+      ]
+    },
+    "qol.therizinosaurus.warn": {
+      "category": "neutral",
+      "max_distance": 48,
+      "sounds": [
+        {
+          "name": "sounds/qol/therizinosaurus/warn",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.therizinosaurus.snub": {
+      "category": "neutral",
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/qol/therizinosaurus/snub",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.therizinosaurus.soft": {
+      "category": "neutral",
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/qol/therizinosaurus/soft",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.therizinosaurus.hurt": {
+      "category": "neutral",
+      "max_distance": 32,
+      "sounds": [
+        {
+          "name": "sounds/qol/therizinosaurus/hurt",
+          "volume": 1.0
+        }
+      ]
+    },
     "qol.fart": {
       "category": "neutral",
       "max_distance": 24,
