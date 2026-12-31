@@ -23,7 +23,7 @@ Swing or throw, joined to you by a chain. Look A, the khopesh ("khopesh is cool"
 
 Blade stuck in a block 3 or more above, you falling, not crouching: you hang and swing. Walk keys push, crouch lets go with your speed and the sword returns, use pulls you to the blade, landing ends it. My choices: it catches by itself; letting go returns the sword; no protection from the fall after letting go. The script teleports you each tick like the lunge, so the camera may be jumpy: that is the thing to watch.
 
-**With a gun (T52, on the branch `guns-iterating`, untested in game):** the swing goes on whatever is in the hand; when it begins the strongest gun comes into it. Being pulled to an enemy ends with a kick that puts distance between you. [Design](../../playgrounds/T52-guns/design.md)
+**With a gun (T52, 2.95.0, untested in game):** the swing goes on whatever is in the hand; when it begins the strongest gun comes into it. Being pulled to an enemy ends with a kick that puts distance between you. [Design](../../playgrounds/T52-guns/design.md)
 
 ## The eye in the sword (T47)
 

@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.94.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.95.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -302,30 +302,46 @@ Book + feather, or `/qol:tome`. Opens the Creaturepedia hub with portrait King f
 
 Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it once: it is then yours. Blow: the last ridden comes. Crouch + blow: pick from the list. Water mounts need water near you; other dimensions do not hear it. A far mount takes a few seconds.
 
-### Guns (2.22.0, works in the owner's test, 2026-12-27; rifle, new models and handling 2.87.0, untested)
-![handgun, shotgun, assault rifle, and both with their cat](images/guns.png)
+### Guns (2.22.0; rebuilt in 2.95.0, untested)
+![handgun, shotgun and assault rifle, from the front and from behind](images/guns.png)
 
-**Every gun fires bursts of two (2.92.0, untested):** one pull or each beat of a held button is two rounds a tenth of a second apart. The item itself says its damage per bullet, in blue, as swords do.
+**Every gun fires bursts of two:** one pull, or each beat of a held button, is two rounds a tenth of a second apart. No reload, no aiming down sights. Each kind has its own pause, so changing to another kind is faster than waiting. The item says its damage, its ability and its trait.
 
-| Gun | Craft | A nugget gives | Bursts | Damage per bullet, iron / gold / copper |
+| Gun | Craft | A nugget gives | Bursts a second (gold) | Damage a round, iron / gold / copper |
 |---|---|---|---|---|
-| **Handgun** | 3 metal, redstone, tantalum (`MMM` / `RT`) | 4 rounds (was 1) | 1.7 a second | **5 / 6 / 7** (was 2 / 3 / 4) |
-| **Assault rifle** | 4 metal, redstone, 2 tantalum (`MMM` / `TRT` / `M`) | 8 rounds (was 4) | 2.9 a second | **4 / 5 / 6** (was 1 / 1.5 / 2) |
-| **Shotgun** | 4 metal, redstone, tantalum (`MMM` / `MRT`) | half a blast (was a quarter) | 1 each 1.7 s | **3 per pellet for all**; 7 / 8 / 10 pellets a blast: up to 42 / 48 / 60 for both |
-| **"Is this a postal reference?"** | use a shotgun on a cat or ocelot at arm's length (the cat is used up) | like the shotgun | same | same, half the spread, cat cry, flying cat |
-| **"Is this still a postal reference?"** | use an assault rifle on a cat or ocelot (the cat is used up) | like the rifle | same | same, half the spread, 46 rounds before it is too hot; the hotter, the higher the cat cries, and one flies with every tenth round |
+| **Handgun** | 3 metal, redstone, tantalum (`MMM` / `RT`) | 4 rounds | 1.7 (2) | **5 / 6 / 7** |
+| **Assault rifle** | 4 metal, redstone, 2 tantalum (`MMM` / `TRT` / `M`) | 8 rounds | 2.9 (3.3) | **4 / 5 / 6** |
+| **Shotgun** | 4 metal, redstone, tantalum (`MMM` / `MRT`) | half a blast | one each 1.7 s (1.45 s) | **3 per pellet for all**; 7 / 8 / 10 pellets a blast, always in the same figure; whole up to 8 blocks, half at 24 |
+| **"Is this a postal reference?"** | use a shotgun on a cat or ocelot at arm's length (the cat is used up) | like the shotgun | same | same, half the spread |
+| **"Is this still a postal reference?"** | use an assault rifle on a cat or ocelot (the cat is used up) | like the rifle | same | same, half the spread, 46 rounds before it is too hot |
 
-Damage counts as on swords: 2 is one heart. In the 1.7 s between two double blasts a handgun deals 28 / 34 / 40 and a rifle 39 / 49 / 58, so a shotgun up close is worth a rifle.
+Damage counts as on swords: 2 is one heart. Two blasts up close are worth what a rifle deals until the next two.
 
-**Heat.** The rifle starts almost straight (0.4 degrees) and spreads to 3 as it heats; crouching halves that. After 30 rounds in a row (5 s) it is too hot for 2 seconds, then goes on by itself. Letting go cools it.
-**For all guns.** A head counts 1.5 times (not for shotguns, nor on animals that carry no head above their back). Shots pass through your mount and every tamed animal. On a touch screen or a controller, a shot that would miss a monster by 2.5 degrees or less is turned onto it, up to 32 blocks. The hit sound is higher for a head and low for a kill. The gun kicks and flashes in the hand.
+**One ability for each gun.** The button at the right edge while a gun is in the hand (it needs slot 8 empty; the map is then in the wheel), or crouch while you shoot. The light on the gun's side says when it is ready.
+
+| Ability | What it does | Wait (gold: 30 % less) |
+|---|---|---|
+| Handgun: **Lance** | one thick ray, three times a round, through up to four bodies; 1 nugget | 5 s |
+| Shotgun: **Both Barrels** | both blasts at once for the price of a burst; throws them, and you. At your feet it is a jump | 4 s |
+| Rifle: **Vent** | throws the heat out in front, 1 to 12 damage, 3.5 to 7 blocks far, by how hot it is; it shoots again at once. Crouching does it only from a third of the heat on | 3 s |
+| Postal shotgun: **Both Barrels + Fetch** | the cat goes with the blast, claws four times for 3 and slows whoever it lands on | 5 s |
+| Postal rifle: **Vent + Zoomies** | after every vent nothing heats and you run: 1 to 5 s, by how hot it was | 3 s |
+
+**Metals.** *Gold, Quick:* 15 % less wait, cools twice as fast. *Iron, Hammering:* each hit on the same body makes the next worth 10 % more, up to 50 %, until 3 s without a hit. *Copper, Conducting:* 40 % of a hit jumps to the nearest monster within 4 blocks, 8 if the first is wet.
+
+![blades and all five chainswords under the barrel, and in the cat's mouth](images/gun_bayonets.png)
+
+**Bayonet.** The attack button strikes with the weapon in the off hand: its damage, Sharpness, Smite, Bane of Arthropods, Fire Aspect and Knockback, and it wears. Quick Wheel > **Bayonet** (while a gun is held) puts it there: the best blade of the bag, tap again for the chainsword, again for none. Nothing there: the butt, 3 damage. Running or on the chain: half as much again. A chainsword deals 10, the cursed one 15, and one with the eye goes on cracking there.
+
+**Heat.** The rifle starts almost straight (0.4 degrees) and spreads to 3 as it heats; crouching halves that. After 30 rounds in a row it is too hot for 2 seconds (gold 1). Bars on its side show it.
+**For all guns.** A head counts 1.5 times (not for shotguns, nor on animals that carry no head above their back). A kill within 6 blocks gives half a nugget back and the ability a second sooner. Shots pass through your mount and every tamed animal. On a touch screen or a controller, a shot that would miss a monster by 2.5 degrees or less is turned onto it, up to 32 blocks. A cross marks a hit, a golden one a head, a red one a kill, each with its own sound.
 
 1 tantalum makes 9 nuggets. Aliens carry the iron gun and drop it 1 death in 4.
 
 ### Gilgamesh's chainsword (2.15.0, works in the owner's test, 2026-12-27)
 ![the sword, and the chain that stays in the hand](images/chainsword_held.png)
 
-**Broken Hilt + chain + netherite ingot.** Swung: 10 damage. Used: thrown on a 24-block chain, 10 damage to what it hits (other players included). Stuck in a block or a mob, use it to be pulled right to it; still in the air, use it to call it back. The hilt comes from [Humbaba](#humbaba-2900-untested), or from World & Cheats > Give Mod Items. **Rope swing** (2.38.0, works, 2026-12-30): stick the blade into a block at least 3 above you and be falling below it, and you swing from the chain. Walk keys push, crouch lets go (you keep your speed, the sword returns), use pulls you up, touching ground ends it.
+**Broken Hilt + chain + netherite ingot.** Swung: 10 damage. Used: thrown on a 24-block chain, 10 damage to what it hits (other players included). Stuck in a block or a mob, use it to be pulled right to it; still in the air, use it to call it back. The hilt comes from [Humbaba](#humbaba-2900-untested), or from World & Cheats > Give Mod Items. **Rope swing** (2.38.0, works, 2026-12-30): stick the blade into a block at least 3 above you and be falling below it, and you swing from the chain. Walk keys push, crouch lets go (you keep your speed, the sword returns), use pulls you up, touching ground ends it. **Since 2.95.0 (untested):** when a swing begins, the strongest gun of your hotbar comes into the hand if you have nuggets. Being pulled to an enemy ends with a kick: 4 damage, it flies back and is slow and weak for 1.5 s, and you hop away; what cannot be moved throws you back instead.
 
 Since 2.87.0 it is a model in the hand (untested); while the sword is away you hold only its chain.
 
@@ -685,7 +701,7 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 ![the quick wheel](images/f_wheel.webp)
 
 * **Quick wheel (untested on a phone in this shape):** six keys round, a grid of four in the middle and a round **hub** in the very middle, always one step out: `Close` in the first wheel, `Back` in the others, which also have an `×` in the title bar to leave at once. The title bar says the way you came and one line of state. No place is ever empty and nothing is in two wheels, but the minimap switch and the Full Map. The second line of a key is its state: green `ON` (and the key lit), red `OFF`, blue the choice you are on, grey a word of help. The upper left key is always the whole page of the subject.
-  * **Quick Wheel:** `World & Cheats`, `Map Options`, `Full Map`/`Close Map`, `Creaturepedia` (`Your Mount` while riding), `Gear & Tools`, `Full Menu`; in the grid `Minimap`, `Night`, `Waypoint`, `Sort`.
+  * **Quick Wheel:** `World & Cheats`, `Map Options`, `Full Map`/`Close Map`, `Creaturepedia` (`Your Mount` while riding, `Bayonet` with a gun in the hand), `Gear & Tools`, `Full Menu`; in the grid `Minimap`, `Night`, `Waypoint`, `Sort`.
   * **Map Options:** `Auto` (the surface outside, `Cave View` by itself under a roof), `Surface` (the next taps swap 2.5D and Rei 2D), `Cave View`, `Full Map`, `Legend`, `More`; in the grid `Minimap`, `Zoom` (`Size` in the cave view, which is always 1x), `Shape`, and `Corner`, whose picture shows the corner.
   * **Gear & Tools:** `Dump Chests`, `Health bars`, `Area tools`, `Controls & HUD` (`Pin Menu` when you have the item), `Presets`, `More`; in the grid `Auto tool`, `Refill`, `Trees`, `Veins`.
   * **World & Cheats:** `Go to Zoo`/`Leave Zoo`, `Zoo Grounds`, `Go to Mars`/`Come Home`, `Babel Menu`, `Anthills` (`Zoo Map` in the zoo), `More`; in the grid `Spawn`, `Events`, `Items`, `Religion`.

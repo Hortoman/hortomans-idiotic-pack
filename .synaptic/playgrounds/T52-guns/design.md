@@ -10,7 +10,7 @@ tags: [game, guns]
 
 **His order (2026-12-31):** overhaul the gun system. The items stay as they are meant; how they look and how damage is dealt is redone from the ground up. Compare Minecraft with the standard of shooters. Feel: boomer shooter or hero shooter, a mix. Do not push: investigate, design, revise. (He wrote "biomer"; I read boomer.)
 
-**Where the code is:** branch `guns-iterating`, not on main, so no other chat ships it by mistake. Mock-tested only: all 83 test files pass.
+**Released in 2.95.0** (his word, 2026-12-31). Mock-tested only.
 
 ## 1. What was wrong
 
@@ -99,4 +99,4 @@ From DOOM (2016) I take that going forward pays and nothing makes you stop; from
 | A held model may draw a second model over itself, only at times (`part_visibility` in its render controller) | the game's files do it for mobs | the sword is missing or always there: then the blade needs its own boxes in the gun |
 | The glowing material works with these bones | the chainsword uses it, untested too | the light does not shine in the dark |
 
-The official server could not be loaded from this chat (its address is not allowed here). Before a release: load the pack on it.
+The official server could not be loaded from this chat (its address is not allowed here). 2.95.0 went out without it: load it there at the next chance.

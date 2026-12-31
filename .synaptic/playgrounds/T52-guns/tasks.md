@@ -1,6 +1,6 @@
 # Guns overhaul
 
-**Goal:** guns that feel like a boomer shooter with one hero ability each. · **Owner:** him (feel, looks), me (building) · **Row:** T52 · **Design:** [design](design.md) · **Code:** branch `guns-iterating`, no version until he says so
+**Goal:** guns that feel like a boomer shooter with one hero ability each. · **Owner:** him (feel, looks), me (building) · **Row:** T52 · **Design:** [design](design.md) · **Code:** on main since 2.95.0
 
 ## Tasks
 
@@ -14,11 +14,11 @@
 - [x] T52.13 Second round: cats on top, three traits, bayonet, ability button, guns on the chain · `gun_melee.js`, `lasergun.js`, `hud_buttons.js`, tests
 - [x] T52.14 Third round: blade across the cat's mouth, vent at any heat, Zoomies with every vent, the kick after the pull · `chainsword_test`, `gun_rules_test`
 - [x] T52.15 The five chainswords as bayonets, each as itself, and they go on degrading · `guns2.CHAIN`, `make_lasers.py`, `gun_rules_test`
-- [ ] T52.8 `(him)` His yes to a test version
-- [ ] T52.9 Load the pack on the official server; then a version; then he shoots. If the bars on the rifle move, take the old heat bar away (`BACKUP`)
+- [x] T52.8 His yes: "Audit, conclude and push if all checks out" (2026-12-31, 12:16) · 2.95.0
+- [ ] T52.9 Load the pack on the official server (its address was not allowed in this chat, so 2.95.0 went out without it); he shoots. If the bars on the rifle move, take the old heat bar away (`BACKUP`)
 - [ ] T52.10 After his test: strength of kick, shake and sounds, by his words
 - [ ] T52.11 Guns seen on others: both hands on the rifle. Icons in the new shapes. The aliens' gun with the new sounds
-- [ ] T52.12 With the release: `FEATURES.md`, `images/guns.png`, [guns](../../knowledge/game/guns.md)
+- [x] T52.12 With the release: `FEATURES.md`, `images/guns.png`, [guns](../../knowledge/game/guns.md)
 
 ## Questions
 
@@ -26,7 +26,7 @@
 - [x] 3 Metals: each its trait. Gold his, iron and copper mine, he may change them
 - [x] 4 The look: "I like these colors"
 - [ ] 2 This mix, or more of one side? A* this mix · B a sixth, huge gun · C a big ability that fills up with damage. Not answered
-- [ ] 5 May the work go to the repository? Asked four times
+- [x] 5 May the work go to the repository: yes, 12:16
 
 ## Log
 
@@ -34,3 +34,4 @@
 - L2 [2026-12-31] Both Barrels threw the gun out of the picture: 1.9 to 1.35. Rays of added light vanish before a bright sky: now blended.
 - L3 [2026-12-31] Second round. A question the wheel asks (is there a gun in the hand) threw when the bag could not be read, and the whole wheel stayed shut: whatever menu.js or hud.js asks must catch its own faults.
 - L4 [2026-12-31] Turning a bone 90 degrees about y makes its x and z turns the same turn: they add up. Two tries were lost on the cat's sword; set one of them to 0.
+- L5 [2026-12-31] Audit before 2.95.0, three faults mended: crouching to steady a rifle spent the vent on a trifle; the gauge stayed lit half a second after cooling; a wire set to 0 ticks might be refused, now 1.

@@ -170,12 +170,14 @@ export function altReady(player, id) {
   if (gun.alt.heat) { const w = warm(player, gun, now); return !!w.hot || w.v > 0; }        // any heat will do; how much there is decides what it is worth
   return true;
 }
+/** Crouching also steadies a rifle, so a crouch vents only what is worth it: a third of the heat, or too hot. The button vents whatever there is */
+const worthACrouch = (player, gun, now) => { if (!gun.alt.heat) return true; const w = warm(player, gun, now); return !!w.hot || w.v >= gun.shots / 3; };
 /** Pull the trigger. Crouching, the ability goes first if it is ready. Returns "shot", "alt", "empty", "cat", "hot" or "no". */
 export function fire(player, id, wantAlt = false) {
   const gun = GUNS[id], now = system.currentTick, key = player.id + gun?.kind;
   if (!gun || now < (hush.get(player.id) ?? 0)) return "no";
   const was = last.get(player.id); if (was && was.id !== id && now < was.at + SPECS.swap) return "no";
-  if ((wantAlt || player.isSneaking && !crouchSpent(player)) && !riding(player) && altReady(player, id) && (now >= (ready.get(key) ?? 0) || gun.alt.heat)) return ability(player, gun, id, key, now);
+  if ((wantAlt || player.isSneaking && !crouchSpent(player) && worthACrouch(player, gun, now)) && !riding(player) && altReady(player, id) && (now >= (ready.get(key) ?? 0) || gun.alt.heat)) return ability(player, gun, id, key, now);
   if (wantAlt || now < (ready.get(key) ?? 0)) return "no";
   if (gun.withCat) { const cat = catAhead(player); if (cat) return grabCat(player, cat) ? "cat" : "no"; }
   const hot = gun.shots ? warm(player, gun, now) : undefined;
@@ -215,7 +217,7 @@ function heatUp(player, gun, hot, began, h, dim) {
   hot.v += 1; hot.at = began;
   const n = Math.floor(hot.v / gun.shots * 6); if (BACKUP && n && hot.v < gun.shots && n !== Math.floor((hot.v - 1) / gun.shots * 6)) bar(player, `${n > 4 ? "§c" : n > 2 ? "§6" : "§e"}${"▮".repeat(n)}§8${"▮".repeat(6 - n)}`);
   if (hot.v < gun.shots) { wire(player, "heat", hot.v / gun.cools); return; }
-  hot.hot = system.currentTick + gun.cool; wire(player, "heat", hot.v / gun.cools); wire(player, "rest", gun.cool);
+  hot.hot = system.currentTick + gun.cool; wire(player, "heat", gun.cool); wire(player, "rest", gun.cool);
   sound(dim, "qol.gun.hot", h); if (gun.kind === "postal_rifle") sound(dim, "mob.cat.hiss", h); bar(player, "§cToo hot§7, use its ability to vent");
 }
 function shove(e, v, k, up, yes = true) { if (!yes || k <= 0) return; try { const n = Math.hypot(v.x, v.z) || 1; e.applyKnockback({ x: (v.x / n) * k, z: (v.z / n) * k }, up); } catch { /* it does not move */ } }

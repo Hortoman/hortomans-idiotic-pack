@@ -33,7 +33,7 @@ A button in `hud_screen.json` cannot call a script. It can press a key of the ga
 |---|---|
 | The button opens a wheel, and the wheel has the choices | proved |
 | Same button, other meaning by situation (full map open: it closes it) | proved |
-| The eighth key means the gun's ability while a gun is in the hand (T52, branch `guns-iterating`) | mock-tested, not on a phone |
+| The eighth key means the gun's ability while a gun is in the hand (T52, 2.95.0) | mock-tested, not on a phone |
 | **A slot of its own for each button:** wheel = ninth, map = eighth | same mechanism as the proved one; the eighth **not yet seen on a phone** |
 
 **The price is a slot.** A slot counts as a button only while it is empty and its button is on the screen, never on a keyboard.

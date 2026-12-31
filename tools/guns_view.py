@@ -6,8 +6,8 @@ from PIL import Image, ImageDraw, ImageFont
 H = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(H); sys.path[:0] = [H, R + "/QoL_BP/design"]
 import held, guns2, mob_raster as M
 SP = json.load(open(R + "/QoL_BP/design/gun_specs.json")); MET = {"iron": "lime", "copper": "blue", "gold": "red"}
-def faces(kind, metal, pose=None, hide=("flash",), blade=None):
-    hide = tuple(hide) + tuple("blade_" + n for n in guns2.BLADES if n != blade)
+def faces(kind, metal, pose=None, hide=("flash",), blade=None, strap=False):
+    hide = tuple(hide) + (() if strap else ("strap",)) + tuple("blade_" + n for n in guns2.BLADES if n != blade)
     s = guns2.KINDS[kind](); root = {"name": "gun", "pivot": [0, 0, 0]}; bones, W, Hh = s.bones(root); s.image({"metal": metal, "shot": MET[metal]}).save("/tmp/g2.png"); M.GEO.clear()
     M.GEO["h"] = {"description": {"texture_width": W, "texture_height": Hh}, "bones": [b for b in bones if b["name"] not in hide]}; M.client = lambda m: {"geometry": {"default": "h"}, "textures": {"default": os.path.relpath("/tmp/g2", M.RP)}}; return M.faces("h", 0, pose or {})
 def chain(kind, stage, pose=None):
@@ -30,6 +30,11 @@ def page(cells, cols, out):
         while len(r) < cols: r.append(np.full_like(r[0], 150))
         rows.append(np.concatenate(r, 1))
     Image.fromarray(np.concatenate(rows)).save(out); print(out)
+def pictures(o):
+    """the two pictures of FEATURES.md"""
+    a, back, cat, front, no = (1, .35, .55), (-.7, .5, -1), (.75, .4, -1), (-.45, .3, 1), ("flash", "hot"); c = lambda k, m, st: faces(k, m, None, no, None, True) + chain(k, st); b = lambda k, m, blade: faces(k, m, None, no, blade)
+    page([("Handgun", view(faces("gun", "iron", None, no), a)), ("Handgun, from behind", view(faces("gun", "gold", None, no), back)), ("Shotgun", view(faces("shotgun", "copper", None, no), a)), ("Shotgun, from behind", view(faces("shotgun", "iron", None, no), back)), ("Assault rifle", view(faces("rifle", "gold", None, no), a)), ("Assault rifle, half hot", view(faces("rifle", "copper", None, ("flash", "h5", "h6")), back))], 2, o + "/guns.png")
+    page([("Diamond sword", view(b("shotgun", "copper", "diamond"), a)), ("Gilgamesh's Chainsword", view(c("gun", "iron", 0), a)), ("with the eye", view(c("shotgun", "copper", 1), a)), ("falling apart", view(c("rifle", "iron", 3), a)), ("Postal shotgun, the cursed one", view(c("postal", "gold", 4), cat)), ("Postal rifle", view(c("postal_rifle", "iron", 2), front))], 2, o + "/gun_bayonets.png")
 if __name__ == "__main__":
     o = sys.argv[1]; os.makedirs(o, exist_ok=True); a, b, back = (1, .35, .55), (-1, .4, .9), (-.7, .5, -1); no = ("flash", "hot")
     page([("Handgun", view(faces("gun", "iron", None, no), a)), ("Handgun, from behind", view(faces("gun", "gold", None, no), back)), ("Shotgun", view(faces("shotgun", "copper", None, no), a)), ("Shotgun, from behind", view(faces("shotgun", "iron", None, no), back)), ("Assault rifle", view(faces("rifle", "gold", None, no), a)), ("Assault rifle, half hot", view(faces("rifle", "copper", None, ("flash", "h5", "h6")), back))], 2, o + "/guns_new.png")
