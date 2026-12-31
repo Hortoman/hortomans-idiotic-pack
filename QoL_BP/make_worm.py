@@ -24,4 +24,5 @@ wj(f"{H}/entities/poop_worm.json", {"format_version": "1.21.0", "minecraft:entit
         "minecraft:breathable": {"total_supply": 15, "suffocate_time": 0, "breathes_water": True, "breathes_solids": True}, "minecraft:damage_sensor": {"triggers": [{"cause": "suffocation", "deals_damage": "no"}, {"cause": "fall", "deals_damage": "no"}]}, "minecraft:loot": {"table": "loot_tables/entities/poop_worm.json"}, "minecraft:conditional_bandwidth_optimization": {}}}}, indent=1)
 wj(f"{H}/loot_tables/entities/poop_worm.json", {"pools": [{"rolls": 1, "entries": [{"type": "item", "name": "qol:poop", "weight": 1, "functions": [{"function": "set_count", "count": {"min": 2, "max": 4}}]}]}]}, indent=1)
 p = RP + "/texts/en_US.lang"; L = [l for l in open(p).read().split("\n") if l.strip() and not l.startswith("entity.qol:poop_worm.")]; open(p, "w").write("\n".join(L + ["entity.qol:poop_worm.name=Poop Worm of Nyarlathotep"]) + "\n")
+import subprocess, sys; subprocess.run([sys.executable, R + "/tools/trim_sheets.py"], check=True)          # the drawing is 256 x 256, painted in 208 rows
 print("worm made")
