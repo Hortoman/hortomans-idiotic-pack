@@ -65,7 +65,7 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 |---|---|---|---|---|---|
 | New Diprotodon | 330 | 512x352 | 5 | wild |  |
 | New Megatherium | 292 | 512x473 | 5 | wild |  |
-| New Thylacoleo | 293 | 1024x128 | 5 | wild |  |
+| New Thylacoleo | 297 | 1024x128 | 5 | wild |  |
 | New Whollydooleya | 282 | 256x511 | 5 | wild |  |
 | New Palorchestes | 309 | 512x251 | 5 | wild |  |
 | New Pangolin | 308 | 256x320 | 5 | wild |  |
