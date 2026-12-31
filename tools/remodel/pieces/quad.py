@@ -327,15 +327,17 @@ def load(path, m, only=None):
                 if kind in ch: v = ch[kind]; t, x = ([0.], [v]) if not isinstance(v, dict) else (list(map(float, v)), list(v.values())); x = np.array([e if isinstance(e, list) else [e] * 3 for e in x], float) * sg; tr.setdefault(back[n], {})[c] = (np.array(t), x)
         o[w] = Clip(w, a["animation_length"], tr); o[w].anim = a.get("anim_time_update")
     return o
+def num(v, n=3): v = round(float(v), n) + 0.; return int(v) if v == int(v) else v          # 0 and not 0.0: a clip is mostly rests
+def at(t): q = f"{t:.4f}".rstrip("0"); return q + "0" if q[-1] == "." else q               # "1.55", "2.0": the point stays, as the game's own files have it
 def written(rig, clips, ident):
     """the clips as the game's file holds them"""
-    nm = names(rig.m); num = lambda v: round(float(v), 3) + 0.; o = {}
+    nm = names(rig.m); o = {}
     for c in clips:
         bs = {}
         for n, tr in c.tracks.items():
             for k, (t, v) in tr.items():
-                sg = (A(-1, -1, 1), A(-1, 1, 1), A(1, 1, 1))[k]; x = [[num(e) for e in q * sg] for q in v]; bs.setdefault(nm[n], {})[("rotation", "position", "scale")[k]] = x[0] if len(x) == 1 else {f"{a:.4f}": e for a, e in zip(t, x)}
-        o[f"animation.{ident}.{c.name}"] = {"loop": "hold_on_last_frame" if c.once else True, "animation_length": round(c.sec, 4), **({"anim_time_update": f"variable.step * {c.sec / c.step:.4f}" if not c.begin else f"(variable.step - {c.begin:.4f}) * {c.sec / c.step:.4f}"} if c.step else {}), "bones": bs}
+                sg = (A(-1, -1, 1), A(-1, 1, 1), A(1, 1, 1))[k]; x = [[num(e) for e in q * sg] for q in v]; bs.setdefault(nm[n], {})[("rotation", "position", "scale")[k]] = x[0] if len(x) == 1 else {at(a): e for a, e in zip(t, x)}
+        o[f"animation.{ident}.{c.name}"] = {"loop": "hold_on_last_frame" if c.once else True, "animation_length": num(c.sec, 4), **({"anim_time_update": f"variable.step * {c.sec / c.step:.4f}" if not c.begin else f"(variable.step - {c.begin:.4f}) * {c.sec / c.step:.4f}"} if c.step else {}), "bones": bs}
     return {"format_version": "1.8.0", "animations": o}
 def low(m, P, names=lambda n: True):
     return min((R @ (c[0] + c[1] * A(i, j, l)) + t)[1] for n in m.b if m.b[n][2] and names(n) for R, t in [m.xf(n, P)] if abs(np.linalg.det(R)) > .5 for c in m.b[n][2] for i in (0, 1) for j in (0, 1) for l in (0, 1))
