@@ -98,9 +98,27 @@ What follows from it (mine): body 2 has both hands free, so mace, flail, stab an
 - The worm comes out of the torn ribs in a long S (`maw0` to `maw6`) and wears the skull; his own neck stays empty behind it. His backbone rides along on the worm's back, its roots hold the skull from outside.
 - **One eye burns, the other is still his and cold.** That is the state of the takeover, to be read in one look.
 - Both hands are free and hang; the body is a carrier. In a pose, `bite` is where the neck ends (world), `face` where the skull looks.
-- 4060 faces before `slim.py`, 107 bones.
-- **What the poses promise:** it rears over you; it strikes at the floor some four blocks out; it looks behind him, so his back is no longer safe; his hands grab while it bites.
-- **Out of date now:** `moves_of(2)` and `models/game/phase2` still belong to the body with the sceptre. New moves come next, straight as game animations.
+- 3652 faces after `slim.py`, 107 bones, sheet 2048 x 1024. Exported, read back 0.85 of a unit off at worst. No move sinks the skull deeper than half a unit into the floor.
+
+**Its moves** (2026-12-31, 01:20; `moves2.py`, [a still of each blow](../../../tools/nyarlathotep/living/pictures/two_blows.png); I chose them, he said "continue" on the look). Idea: the worm fights, the body is what it drags along.
+
+| Move | What it does | For whom |
+|---|---|---|
+| strike · held | neck folds back, bites; `held` waits half a second longer first | in front |
+| maul | bites right, then left | who rolls too early |
+| scythe | skull swung round at chest height, all the way across | at the sides |
+| anvil | rears up, drops the skull like a stone | who stands still |
+| spew | jaws open, the inner mouth breathes fire across the floor for 1.5 s | middle distance |
+| haul | bites the ground far out, pulls the body after it, both claws land | who keeps away |
+| behind | the neck goes over his shoulder and bites behind him | at his back |
+| seize | his hands catch and lift you, it feeds twice, throws you | at his belly |
+| rend | both claws crossed | close, quick |
+| spears, shed | as before, from the arms on his back | |
+| roar, stagger, pant | in `pant` the skull lies in the sand: the great opening | |
+
+**From body 1 to 2:** `given` (last move of body 1: he holds up his head, the worm climbs into it) ends in the pose where `birth` (body 2: it tears the head out of his hand) begins. The model changes between them, behind blood and one blink of dark.
+
+Not done: strings in stances `a` and `b`, reach, script, sound. Not tried in the game.
 
 **His answers (2026-12-31, 00:55); they replace the older ones on the same points:**
 
@@ -111,7 +129,7 @@ What follows from it (mine): body 2 has both hands free, so mace, flail, stab an
 | The worm with the skull, phase 4 | **Grows its own legs:** many small tendrils, it runs like a centipede. Careful: he does not want it insect-like in the face |
 | Winning phase 4 | **Both must die, in any order; the survivor rages** |
 
-**Order of work now:** new moves of body 2 (as game animations, no films) · body 3 · the skull worm on its own legs · body 4 without a trace of the skeleton (`chaos.py` loses the bony arms, ribs and gold) · the changes between them.
+**Order of work now:** body 3 · the skull worm on its own legs · body 4 without a trace of the skeleton (`chaos.py` loses the bony arms, ribs and gold) · the changes between them.
 
 **Files:** `tools/nyarlathotep/living/`: `king.py` both bodies (`King(phase=1|2)`), `skull.py` face, `stance.py` pose, hanging and waking arms, `moves.py`, `leech.py` the worm, `slim.py 1|2` (after every change of shape or move), `game.py 1|2` and `leech.py game` (write `models/game/`, read it back: 1.2 of a unit off at worst), `film.py out.mp4 1|2 [moves]`; `chaos.py` and `orphan.py` have their own bench (`slim`, `game`, or names of moves for sheets), `leech.py game [fat]`, `film4.py out.mp4`. The first drawings (`../skull.py`, `../phase1.py`) stay as history.
 
