@@ -1,7 +1,9 @@
 // Natural anthills. The world is cut into regions, some of them get one mound, raised on natural ground when a player first comes near enough for it
 // to be loaded; its nest is then dug and filled by itself (anthill.js). The ant raid is a separate random event.
 import { world, system } from "@minecraft/server";
-import { digNest, seedAt, recordAt } from "./anthill.js";
+import { digNest, seedAt, recordAt, nestRecords } from "./anthill.js";
+import { nestDungeon, nestId } from "./nest_plan.js";
+import { registerDungeons } from "./dungeon_map.js";
 import { REACH, buildMound, short } from "./mound.js";
 import { warnOnce } from "./util.js";
 import { timed } from "./ruler.js";
@@ -153,7 +155,12 @@ export function nestHere(player) {
   digNest(player.dimension, r, (res) => say(res === "done" ? "§aThe nest is dug." : res === "built" ? "§cSomething built is underneath: no nest." : "§cThe nest could not be dug here."));
 }
 
+// Every nest that was dug and is still on record has its map.
+let listed, listedFrom;
+const nestPlaces = () => { const all = nestRecords(); if (all !== listedFrom) { listedFrom = all; listed = all.map((r) => ({ id: nestId(r), dim: r.dim, box: r.box, build: () => nestDungeon(r) })); } return listed; };
+
 export function initNests() {
+  registerDungeons(nestPlaces);
   system.runInterval(timed("nests", () => { try { nestStep(); } catch (e) { warnOnce("nests", e); } }), 40);
   system.runInterval(timed("forage", () => { try { forageStep(); } catch (e) { warnOnce("forage", e); } }), 600);
   system.afterEvents.scriptEventReceive.subscribe((e) => {
