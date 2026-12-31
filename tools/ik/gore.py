@@ -11,7 +11,7 @@ DRY = hx("0f0806", "26140d", "4d2e1c", "7f5632", "ae8453", "d3b07c", "f0dcb0")  
 STRING = hx("0e0405", "2a0c0a", "521a14", "7c3222", "a8644a", "d8ac86")                          # muscle that has dried
 IVORY = hx("1a110c", "46311f", "806344", "b69a70", "dcc79c", "f4e8c9")
 RAW = hx("120305", "340a0c", "611415", "8c2a24", "b45a48", "dca290")                             # fresh and wet
-WORM = hx("120a12", "28131f", "4a2230", "6f3a3f", "9b6458", "c99a88", "ecd0c0"); PALE = hx("453036", "7c6262", "b09690", "d6c2b6", "ede2d6", "fffaf2")
+WORM = hx("120a12", "28131f", "4a2230", "6f3a3f", "9b6458", "c99a88", "ecd0c0"); PALE = hx("3c2e34", "6c5a60", "9c888a", "c4b2ac", "e2d6cc", "faf4ec")
 BOWEL = hx("0c0f0c", "1b2119", "363a28", "4a3038", "7a4350", "b77d7a", "dfb8a6", "f3ddcb")       # dead black-green .. dusky .. sound
 EATS = np.array((.55, 1.45, 2.30))                                                               # how greedily skin eats red, green, blue
 def veil(under, tint, t, k=1.0):
@@ -28,10 +28,16 @@ def glow_lit(c, h, wet, N, U, V_, res, sss=1.0, k=.62, cold=0.):
     v = np.clip(.36 + .80 * lam, .05, 1.3); s_ = np.asarray(sss, float)[..., None] if np.ndim(sss) else np.full(lam.shape + (1,), float(sss)); c = c * v[..., None] ** (1 + s_ * np.array((-.34, .16, .26)))
     H = np.stack((np.tanh(N[..., 0] * 4) * .46, np.full(h.shape, .60), np.tanh(N[..., 2] * 4) * .66), -1); H = H / np.linalg.norm(H, axis=-1, keepdims=True); s = np.clip((n * H).sum(-1), 0, 1); W_ = np.clip(wet, 0, 2.6); g = s ** 9 * .10 * W_ + s ** 40 * .30 * W_ + s ** 170 * 1.0 * np.clip(W_ - .4, 0, 2)      # a sheen, a shine, and hard points only where it is really wet; R = np.clip(1 - np.abs(n[..., 2]) - .4, 0, 1) * np.clip(-n[..., 1] + .5, 0, 1) * .10 * np.clip(wet, 0, 2)
     return np.clip(c + g[..., None] * np.array((226, 226, 232)) * .66 + (np.clip(1 - np.abs(n[..., 2]) - .4, 0, 1) * np.clip(-n[..., 1] + .5, 0, 1) * .10 * np.clip(wet, 0, 2))[..., None] * np.array((150, 110, 120)), 0, 255), n
+def muck(c, h, w, t, P, y=99., much=.45, k=5.0):
+    """earth on something wet: it lies in patches and in the low places, it is dull, and near the floor there is more of it"""
+    low = np.clip((14 - y) / 14, 0, 1); m = .55 * fb(P, k, 611, 3) + .45 * fb(P * (1, .35, 1), 1.6, 615, 3) + .24 * low + (much - .5) * .35 - .20 * np.clip(h, -1, 1.2); a = sm(m, .40, .72); f = fb(P, .6, 613, 2) - .5; d = ramp(hx("150c08", "2e1b10", "50321e", "7a5434"), .45 + .7 * f + .3 * (m - .6)); return mix(c, d, a * .70), h + a * (.10 + .3 * f), w * (1 - .85 * a), t * (1 - a)
+GRIME = [0.0]                                                                                      # how dirty everything wet is: set it before painting a body (0 clean)
 def paint_(f, res=5.0, soil=.4, raw=False):
     """f(q) -> colour, height, wetness, through (how far light goes in, 0..1.6) (, mask of holes). What it leaves on q (q.maps) can go to the game as a real material: gore_maps"""
     def g(q):
-        r = f(q); c, h, w, t = r[:4]; P = q.P; u = P[-1, 0] - P[0, 0] if P.shape[0] > 1 else np.array((1., 0, 0)); v = P[0, -1] - P[0, 0] if P.shape[1] > 1 else np.array((0, 1., 0)); u, v = u / (np.linalg.norm(u) + 1e-9), v / (np.linalg.norm(v) + 1e-9); c = soak(c, w * .8); c, n = glow_lit(c, h, w, q.N, u, v, res, t); q.maps = (w, t, (n * u).sum(-1), (n * v).sum(-1))
+        r = f(q); c, h, w, t = r[:4]; P = q.P
+        if GRIME[0] and soil < .3: c, h, w, t = muck(c, h, w, t, q.P, q.P[..., 1], GRIME[0])
+        u = P[-1, 0] - P[0, 0] if P.shape[0] > 1 else np.array((1., 0, 0)); v = P[0, -1] - P[0, 0] if P.shape[1] > 1 else np.array((0, 1., 0)); u, v = u / (np.linalg.norm(u) + 1e-9), v / (np.linalg.norm(v) + 1e-9); c = soak(c, w * .8); c, n = glow_lit(c, h, w, q.N, u, v, res, t); q.maps = (w, t, (n * u).sum(-1), (n * v).sum(-1))
         if len(r) > 4: c = c.copy(); c[r[4]] = np.nan
         return c
     m = mat(g, res, raw); m.soil = soil; return m
@@ -57,6 +63,7 @@ def skin(P, th, s, dry=.42, over="mix", torn=.0, taut=1.0, up=None, seed=0, resi
     if torn > 0:
         e = fb(warpP(P * (1, .55, 1), 2.4, 1.6, 443 + seed), 3.6, 445 + seed, 3); z = np.quantile(e, 0) * 0 + (.70 - .26 * torn); gone = sm(e, z - .004, z + .012); lip = np.exp(-((e - z + .018) / .013) ** 2); far = sm(e, z + .01, z + .07); jr, hj, wj, _ = strings(P, th, s, seed=seed); deep = mix(jr, (18, 5, 5), far * .55); shade_ = np.exp(-((e - z - .012) / .014) ** 2); deep = mix(deep, (10, 3, 3), shade_ * .8)
         c = c * (1 - gone[..., None]) + deep * gone[..., None]; c = mix(c, (228, 194, 142), lip * .72); h = h * (1 - gone) + gone * (hj * .8 - .75) + .55 * lip; w = w * (1 - gone) + wj * gone
+    m_ = c.mean(-1, keepdims=True); c = (m_ + (c - m_) * .74) * np.array((.97, 1.0, 1.03))
     if resin_ > 0: c, h, w, thr = pour(c, h, w, thr, P, resin_, seed)
     return c, h, w, thr
 def strings(P, th, s, n=11, seed=0, wet=.25):
@@ -80,9 +87,9 @@ def nightcrawler_(q, P, per=2.6, collar=None, tone=0., slimy=.5):
 def deepworm_(q, P, per=2.4, fed=.6, slimy=.45):
     """the pale one from below, that never had a colour: one sees the earth it ate, the vessel, and the loops of its hearts"""
     W = np.maximum(q.W, .6); per = np.maximum(per, W * .19); y = q.s / per + .3 * (fb(P, 6, 481, 2) - .5); x = np.mod(y, 1); i = np.floor(y); own = np.mod(np.sin(i * 51.7 + q.seed) * 43758.5, 1); g = np.minimum(x, 1 - x); groove = np.exp(-(g / .085) ** 2); dome = np.sqrt(np.clip(1 - (2 * x - 1) ** 4, 0, 1)); mid = fb(P, 1.4, 483, 3) - .5; big = fb(P, 5, 485, 2) - .5
-    core = np.exp(-(np.abs(np.sin(q.th)) / (.50 + .16 * np.sin(q.s * .7 + 3 * own))) ** 2); fill = sm(fb(P * (1, 1, 1), 2.0, 487, 3) + .5 * core * fed + .16 * (own - .5), .56, .78); un = np.zeros(P.shape) + (196, 118, 106); un = mix(un, (58, 38, 28), fill * .90); un = mix(un, (88, 60, 34), sm(vn(P, .7, 489), .6, .8) * fill * .6)
+    core = np.exp(-(np.abs(np.sin(q.th)) / (.50 + .16 * np.sin(q.s * .7 + 3 * own))) ** 2); fill = sm(fb(P * (1, 1, 1), 2.0, 487, 3) + .5 * core * fed + .16 * (own - .5), .56, .78); un = np.zeros(P.shape) + (150, 82, 88); un = mix(un, (44, 32, 28), fill * .97); un = mix(un, (88, 60, 34), sm(vn(P, .7, 489), .6, .8) * fill * .6)
     lv = np.exp(-(np.sin(q.th / 2) * W / .55) ** 2) * (np.cos(q.th) > 0); un = mix(un, (150, 8, 16), lv); hl = np.exp(-(((x - .5) * per + .5 * np.sin(q.th * 2)) / .24) ** 2) * (own > .45); un = mix(un, (164, 14, 20), hl * .75)
-    c = veil(un, ramp(PALE, .66 + .3 * mid + .3 * big), .80 + .9 * groove + .8 * mid + .4 * big); c = mix(c, (190, 112, 108), groove * .30); h = .46 * dome - .45 * groove + .12 * mid + .14 * lv; return *slime(c, h, 1.6 + 0 * mid, P, slimy - .1, tint=(196, 168, 140)), .8 + 0 * mid
+    c = veil(un, ramp(PALE, .54 + .34 * mid + .36 * big), .62 + .9 * groove + .8 * mid + .4 * big); c = mix(c, (128, 74, 82), groove * .45); h = .46 * dome - .45 * groove + .12 * mid + .14 * lv; return *slime(c, h, 1.6 + 0 * mid, P, slimy - .1, tint=(150, 136, 120)), .45 + 0 * mid
 def gut_(q, P, rot=.5, slimy=.6, seed=0, rise=0.):
     """a bowel that dies from one end: sound, dusky, green, black, and the border between them is sharp. The vessels come from one side, with fat along it"""
     W = np.maximum(q.W, .8); mid, big = fb(P, 1.7, 491 + seed, 3) - .5, fb(P, 6.5, 493 + seed, 2) - .5; per = W * .72; y = q.s / per + .22 * np.sin(q.th + 1.3 * q.seed) + .7 * big; x = np.mod(y, 1); i = np.floor(y); own = np.mod(np.sin(i * 33.3 + q.seed) * 43758.5, 1); dome = np.sqrt(np.clip(1 - (2 * x - 1) ** 2, 0, 1)); fold = np.exp(-(np.minimum(x, 1 - x) / .10) ** 2)
@@ -120,7 +127,7 @@ def hung(torn=.5, res=4.4, dry=.30, lit_=1.0):
     """skin stretched in the air with light behind it: amber, the vessels black in it, seams where somebody has sewn it, holes with a hard lip"""
     def f(q):
         P = q.P; mid, big = fb(P, 1.8, 561, 3) - .5, fb(P, 6, 563, 2) - .5; pull = fb(np.stack((q.u * 7, q.v * .7, q.seed * 3.1 + 0 * q.u), -1), .8, 565, 3) - .5; d = np.clip(dry + .9 * big + .3 * mid, 0, 1); tint = ramp(DRY, np.interp(d, (0, .4, 1), (.80, .60, .22)) + .30 * pull); t = np.clip(.75 + 1.5 * mid + .8 * d + .5 * pull, .15, 2.4); far = np.clip(q.v, 0, 1); un = np.zeros(P.shape) + np.array((206., 116, 58)) * lit_; c = veil(un, tint, t + .35); ch, ed = crumple(P, 3.4, 3); c = c * (1 + .34 * ch - .16 * ed)[..., None]; c = mix(c, (112, 30, 22), sm(fb(P, 5, 567, 3), .52, .72) * .42); a_ = (q.u - .5) * 6 + 1.6 * (fb(P, 5, 569, 2) - .5); br = np.minimum(np.abs(a_ - .5 * np.sin(q.s * .3)), np.abs(np.abs(a_) - 1.4 * far - .3 * np.sin(q.s * .5 + 1))); c = mix(c, (44, 14, 12), sm(br, .16 - .08 * far, .02) * .72); v2 = vein(P, 2.0, 571); ve = v2; c = mix(c, (84, 30, 20), sm(v2, .022, .004) * .45)
-        e = fb(warpP(P, 2.4, 1.7, 573), 3.2, 575, 3) + .16 * sm(q.v, .72, 1.0); z = .74 - .22 * torn; hole = e > z; lip = np.exp(-((e - z + .020) / .016) ** 2); c = mix(c, (38, 16, 9), lip * .55); c = mix(c, (240, 206, 150), np.exp(-((e - z + .045) / .012) ** 2) * .5); return c, .42 * pull + .3 * mid + .6 * ch + .25 * sm(br, .2, 0) + .5 * lip, .30 + 0 * mid, 1.5 + 0 * mid, hole
+        m_ = c.mean(-1, keepdims=True); c = m_ + (c - m_) * .76; e = fb(warpP(P, 2.4, 1.7, 573), 3.2, 575, 3) + .16 * sm(q.v, .72, 1.0); z = .74 - .22 * torn; hole = e > z; lip = np.exp(-((e - z + .020) / .016) ** 2); c = mix(c, (38, 16, 9), lip * .55); c = mix(c, (240, 206, 150), np.exp(-((e - z + .045) / .012) ** 2) * .5); return c, .42 * pull + .3 * mid + .6 * ch + .25 * sm(br, .2, 0) + .5 * lip, .30 + 0 * mid, 1.5 + 0 * mid, hole
     return paint_(f, res, .15)
 BOARD = [("parchment", lambda: parchment(.30, "mix", .25)), ("old, torn", lambda: parchment(.62, "hollow", .62)), ("resin", lambda: parchment(.5, "mix", .2, resin=.62)), ("strings", jerky), ("bone", oldbone), ("nightcrawler", lambda: nightcrawler(collar=(12, 21))), ("deep worm", deepworm), ("gut, sound", lambda: gut(.18)), ("gut, rotting", lambda: gut(.62)), ("artery", artery), ("vein", veinblue), ("sinew", sinew), ("meat", wetmeat)]
 if __name__ == "__main__":

@@ -59,6 +59,14 @@ class Pose:
         a, b = names; p = s.seat(a); target = np.asarray(target, float); A, C = s.S[a]["L"], s.S[b]["L"]; v = target - p; L = float(np.linalg.norm(v)); u = v / max(L, 1e-9); l = min(max(L, abs(A - C) + .05), (A + C) * .998); s.miss[b] = abs(L - l)
         e = np.asarray(pole, float) - u * (u @ pole); e = unit(e); c = (A * A + l * l - C * C) / (2 * A * l); k = p + u * A * c + e * A * math.sqrt(max(0, 1 - c * c)); end = p + u * l
         d0, d1 = s.S[a]["tail"] - s.S[a]["head"], s.S[b]["tail"] - s.S[b]["head"]; n0 = unit(np.cross(d0, d1)); n1 = unit(np.cross(k - p, end - k)); s._lay(names, [p, k, end], [n0] * 2, [n1] * 2); return end
+    def bow(s, names, target, pole, wave=0.0):
+        """an arm without joints: one soft bow of exactly its length from its root to the target. chain() leaves what is too long in the last joint, and the end folds over like a straw"""
+        p = s.seat(names[0]); target = np.asarray(target, float); par = s.S[names[0]]["par"]; F0 = s.R[par] if par else np.eye(3); Ls = np.array([s.S[n]["L"] for n in names]); v = target - p; D = np.linalg.norm(v); need = Ls.sum(); s.miss[names[-1]] = max(0.0, D - need * .995); v = v * min(1, need * .99 / max(D, 1e-6)); u = unit(v); o = np.asarray(pole, float); o = unit(o - u * (o @ u) * .75 + 1e-6); w = np.cross(u, o); T = np.linspace(0, 1, 90)[:, None]
+        def line(h): return p + v * (T + .16 * np.sin(2 * np.pi * T) * 0) + o * h * np.sin(np.pi * T ** .85) + w * wave * h * np.sin(2 * np.pi * T)
+        a, b = 0.0, 3.0 * need
+        for _ in range(24): m = (a + b) / 2; a, b = (m, b) if np.linalg.norm(np.diff(line(m), axis=0), axis=1).sum() < need else (a, m)
+        C = line(b); q = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; X = np.stack([np.interp(np.r_[0, np.cumsum(Ls)] / need * q[-1], q, C[:, i]) for i in range(3)], 1); h = p
+        for n, d in zip(names, unit(np.diff(X, axis=0))): d0 = F0 @ unit(s.S[n]["tail"] - s.S[n]["head"]); ax = np.cross(d0, d); g = math.degrees(math.atan2(np.linalg.norm(ax), d0 @ d)); s.H[n] = h.copy(); s.R[n] = (spin(ax, g) if g > .01 else np.eye(3)) @ F0; F0 = s.R[n]; h = h + d * s.S[n]["L"]
     def chain(s, names, target, pole=None, pull=.25, rounds=24):
         """FABRIK; the start is the rest shape carried by the parent and swung towards the target, and `pole` bows it"""
         p = s.seat(names[0]); target = np.asarray(target, float); par = s.S[names[0]]["par"]; Rp = s.R[par] if par else np.eye(3); rest = [s.S[names[0]]["head"]] + [s.S[n]["tail"] for n in names]; Ls = [s.S[n]["L"] for n in names]

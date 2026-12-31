@@ -36,22 +36,25 @@ class Heir:
     def flesh(s):
         B, X = s.B, s.X; go = B.loft; vb = biopaint(.50); red = veinpaint(.30); top = lambda P: np.clip((P[..., 1] - np.interp(P[..., 2], (-30, -3, 12, 84), (47, 30, 13, 8))) / 9, -1, 1); hot = lambda P: np.clip(.36 - .62 * top(P), 0, .95)                       # it burns from below, between its feet
         fl = lambda t=.38, per=1.8: hosepaint(t, per, None, hot, 4.4)
+        dors = lambda j: unit(np.cross(np.cross(X[j + 1] - X[j], V(0, 1, .35)), X[j + 1] - X[j])); vb = whitebone(); tentacle(go, s.body, X, WID, "crawler", dors, 10, .05, 4.0)
         for i, b in enumerate(s.body):
-            u = X[i + 1] - X[i]; go(b, [X[i] - u * .12, X[i] + u * .5 + V(0, .4, 0), X[i + 1] + u * (.09 if i < NB - 1 else 0)], [WID[i], (WID[i] + WID[i + 1]) / 2 + 1.1 * (i % 2), WID[i + 1]], fl(.36 + .05 * (i % 2)), [WID[i] * .92, (WID[i] + WID[i + 1]) / 2 * .90, WID[i + 1] * .92], 10, (0, 1, .2), (.5, 0), s0=i * 13.0)
+            u = X[i + 1] - X[i]
             f = unit(np.cross(np.cross(u, V(0, 1, .35)), u))
             for h in (.25, .75):                                                                   # his neck came along, and his back
-                w = 4.4 - .34 * i; c = X[i] + u * h + f * ((WID[i] * (1 - h) + WID[i + 1] * h) * .43); L_ = (6.2, 3.6, 7.4, 4.6)[(2 * i + (h > .5)) % 4] * (1 - .06 * i); d = unit(u)
-                if w > 1.6: go(b, [c - d * 1.6, c, c + d * 1.6], [w, w * .7, w], vb, None, 5, f, solid=False); go(b, [c + f * .8, c + f * L_ * .55 + d * 1.0, c + f * L_ + d * 3.4], [1.7, 1.1, .15], vb, [2.6, 1.5, .2], 4, d, solid=False)
+                w = 4.4 - .34 * i; c = X[i] + u * h + f * ((WID[i] * (1 - h) + WID[i + 1] * h) * .43); L_ = (9, 13, 17, 18, 16, 13, 10, 7, 5)[i] * (1 if h < .5 else .62); d = unit(u)
+                if w > 1.6: go(b, [c - d * 1.6, c, c + d * 1.6], [w, w * .7, w], vb, None, 5, f, solid=False); go(b, [c + f * .8, c + f * L_ * .55 + d * 2.0, c + f * L_ + d * 6.4], [2.4, 1.5, .15], vb, [3.4, 2.0, .2], 4, d, solid=False)
             for e in (-1, 1):                                                                      # cords along the flank, and from each a rib of gristle that goes nowhere
                 sd = V(e, 0, 0); g = lambda t: X[i] + u * t + sd * (WID[i] * (1 - t) + WID[i + 1] * t) * .47 + f * (1.5 * math.sin(i * 1.7 + 3 * t + e)); go(b, [g(-.06), g(.5), g(1.04)], [2.2, 3.4, 2.0], red, [1.4, 2.0, 1.3], 5, sd, solid=False)
         go("b0", [X[0] + V(0, .6, 2.6), X[0] + V(0, 1.0, -5.6)], [9.4, 6.0], fl(.40), None, 8, (0, 1, 0), solid=False)
+        LEGP = (deepworm(2.0, .5, 4.6), nightcrawler(2.0, None, .1, 4.6), gut(.3, 4.6), sinew(.6, 4.8)); MANE = (artery(4.8), gut(.5, 4.6), deepworm(2.2, .6, 4.6), sinew(.7, 4.8), veinblue(4.8), nightcrawler(2.2, None, .05, 4.6))
         for (i, n), (row, P, k, e) in s.legs.items():
             W = np.array((6.0, 4.4, 2.8, .12)) * k
-            for j, b in enumerate(row): u = P[j + 1] - P[j]; go(b, [P[j] - u * .16, P[j] + u * .55, P[j + 1] + u * (.10 if j < 2 else 0)], [W[j], (W[j] + W[j + 1]) / 2 + .2, W[j + 1]], hosepaint(.42, 1.0, None, None, 4.6), None, 6, (0, 1, 0), (.5 if j else 0, 0), s0=j * 9., solid=False)
+            for j, b in enumerate(row): u = P[j + 1] - P[j]; go(b, [P[j] - u * .16, P[j] + u * .55, P[j + 1] + u * (.10 if j < 2 else 0)], [W[j], (W[j] + W[j + 1]) / 2 + .2, W[j + 1]], LEGP[(2 * i + (e > 0)) % 4], None, 6, (0, 1, 0), (.5 if j else 0, 0), s0=j * 9., solid=False)
         for i, (row, Q) in enumerate(s.mane):
             W = (4.6, 3.4, 2.1, .12)
-            for j, b in enumerate(row): u = Q[j + 1] - Q[j]; go(b, [Q[j] - u * .14, Q[j + 1] + u * (.08 if j < 2 else 0)], [W[j], W[j + 1]], fl(.42, 1.1), None, 6, (0, 0, 1), (.5 if j else 0, 0), s0=j * 11., solid=False)
-        for k in range(5): a = 2 * math.pi * k / 5; o = V(math.cos(a), math.sin(a) * .7, 0); L_ = (16, 9, 20, 11, 14)[k]; z = X[-1]; go(s.body[-1], [z + o * 1.2 - V(0, 0, 4), z + o * 3 + V(0, 0, L_ * .5), z + o * 4.4 + V(0, -1.6, L_)], [3.4, 2.0, .12], fl(.36, 1.0) if k % 2 else red, None, 5, (0, 1, 0), solid=False)                              # where it was one with him
+            for j, b in enumerate(row): u = Q[j + 1] - Q[j]; go(b, [Q[j] - u * .14, Q[j + 1] + u * (.08 if j < 2 else 0)], [W[j], W[j + 1]], MANE[i], None, 6, (0, 0, 1), (.5 if j else 0, 0), s0=j * 11., solid=False)
+        for k in range(5): a = 2 * math.pi * k / 5; o = V(math.cos(a), math.sin(a) * .7, 0); L_ = (16, 9, 20, 11, 14)[k]; z = X[-1]; go(s.body[-1], [z + o * 1.2 - V(0, 0, 4), z + o * 3 + V(0, 0, L_ * .5), z + o * 4.4 + V(0, -1.6, L_)], [3.4, 2.0, .12], (gut(.8), sinew(.9))[k % 2], None, 5, (0, 1, 0), solid=False)                              # where it was one with him
+        A = np.linspace(-2.1, 2.1, 11); p0 = X[1] * .7 + X[0] * .3; fan(B, "b0", [p0 + V(math.sin(a) * 5, math.cos(a) * 5, 0) for a in A], [p0 + V(math.sin(a) * (32 + 5 * math.sin(i * 2.9)), 5 + math.cos(a) * (34 + 5 * math.sin(i * 2.9)), 12) for i, a in enumerate(A)], 3.0, .80, .42)
         s.skull.build(B)
 def heir(M, path=PATH, face=(6, 0, 0), jaw=10.0, u=0.0, t=0.0, step=0.0, lift=0.0, flare=0.0, side=0.0, roll=0.0):
     """u: where in the ripple the small arms are; step: how long their stride is; lift 1: they let go of the ground; flare: the mane spreads; t: turns of its own unrest"""

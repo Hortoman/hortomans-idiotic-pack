@@ -22,6 +22,7 @@ def hosepaint(tone=.36, per=1.6, R=None, hot=None, res=5.0, flesh=True):
         if hot is not None: b = np.clip(hot(q.P) * 1.1 - .12, 0, 1); c = veil(np.zeros_like(c) + (255, 116, 30), c, 3.2 - 3.0 * b * (.55 + .45 * np.clip(h + .5, 0, 1)) + .8 * (fb(P, 1.8, 583, 2) - .5)) * b[..., None] + c * (1 - b[..., None])
         return c, h, w, t
     return gore.paint_(f, min(res, 4.8), .12)
+gore.GRIME[0] = .50
 # ---- the arms: a kind each. go = Body.loft; row = bones; P = their joints; W = thickness at the joints; F = the side that is the back
 def tentacle(go, row, P, W, kind, F=(0, 0, 1), sides=8, twist=.05, res=4.6):
     P = [np.asarray(p, float) for p in P]; n = len(row); W = np.array(W, float); L = np.r_[0, np.cumsum([np.linalg.norm(P[i + 1] - P[i]) for i in range(n)])]; T = L / L[-1]; F_ = F if callable(F) else (lambda j: np.asarray(F, float))
@@ -29,7 +30,7 @@ def tentacle(go, row, P, W, kind, F=(0, 0, 1), sides=8, twist=.05, res=4.6):
         if kind == "crawler": a, b = .27 * L[-1], .40 * L[-1]; paint = nightcrawler(2.6, (a, b), 0., res)
         elif kind == "flesh": paint = nightcrawler(2.6, None, .05, res)
         elif kind == "deep": paint = deepworm(2.4, .7, res)
-        else: paint = gut(.10 if kind == "gut" else .42, res, .6, rise=(.45 if kind == "gut" else .50) / L[-1])
+        else: paint = gut(.24 if kind == "gut" else .46, res, .6, rise=(.55 if kind == "gut" else .50) / L[-1])
         for j, b_ in enumerate(row):
             d = P[j + 1] - P[j]; f = F_(j); m = (W[j] + W[j + 1]) / 2
             if kind == "crawler": m *= 1.24 if .24 < (T[j] + T[j + 1]) / 2 < .44 else 1.02
@@ -54,4 +55,5 @@ def spike(go, b, p, d, L, w=3.6, bend=(0, 0, 0)): d = unit(np.asarray(d, float))
 def face_skin(P, N, e, o, seed=0):
     """what is left on the skull: skin so tight that the bone shines through, black at the holes, off at the edges; and resin over the crown"""
     c, h, w, _ = gore.skin(P * 1.15, P[..., 0] * .5, P[..., 1], .34 + .5 * np.clip(o, 0, 1), "bone", .12, 1.0, N[..., 1], seed); g = fb(P * (1, .5, .28), 1.0, 585, 3) - .5; bare = .72 * sm(e + 1.5 * (fb(P, 3.2, 587, 3) - .5), .44, .62); iv = ramp(IVORY, .60 + .4 * g); c = c * (1 - bare[..., None]) + iv * bare[..., None]; h = h * (1 - bare) + bare * (.25 * g - .3); c = mix(c, (40, 20, 12), np.exp(-((bare - .36) / .16) ** 2) * .35)
+    c = np.clip(c * 1.30 + 10, 0, 255)                                                                # the palest thing on him: here one looks
     k = sm(P[..., 1] + 2.2 * (fb(P * (1, .3, 1), 2.6, 589, 3) - .5) * 3 + .25 * P[..., 2], 17.5, 22.5); c2, h2, w2, _ = gore.pour(c, h, w, 0 * h, P, .50 + .42 * k, seed); c, h, w = (x * (1 - (k > .02)[..., None]) + y * (k > .02)[..., None] if x.ndim > k.ndim else np.where(k > .02, y, x) for x, y in ((c, c2), (h, h2), (w, w2))); return mix(c, (9, 4, 4), np.clip(o * 1.2 - .30, 0, 1) * .92), h, w

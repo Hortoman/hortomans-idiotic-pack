@@ -4,7 +4,7 @@ from king import *
 FOOT = {"R": V(-11.6, 2.4, -6.5), "L": V(10.6, 2.4, 6.0)}
 STAND = dict(hips=V(0, -2.6, 1.0), hipturn=(4, 5, 0), bow=(9, 10, 12), twist=0.0, tilt=5.0, armR=V(-23, 25, -9), poleR=V(-1, .25, .7), armL=V(31, 41, -23), poleL=V(1, -.15, .9), rod=V(.13, 1, -.07), limp=0.0, lag=0.0, axis=V(1, 0, 0), face=(2, -4, 0), jaw=0.0, neck=(4, 0, 0), handR=(0, 0, 0), curlR=0.0, cage=0.0, maw=0.0, bite=(0, 0, 0, 0), a0=(0, 0, 0, 0), a1=(0, 0, 0, 0), a2=(0, 0, 0, 0), a3=(0, 0, 0, 0), a4=(0, 0, 0, 0), short=(0, 0, 0, 0, 0), feet=FOOT)
 # the second body: it carries him more than he carries it. The arms of his back are awake (a0..a4: where each tip wants to be, and how much), the hand he does not use hangs
-STAND2 = {**STAND, **dict(npole=(.35, .9, .1), hips=V(0, -4.0, 3.0), hipturn=(6, 3, 0), bow=(6, 6, 4), tilt=-5.0, armR=V(-24, 27, -7), armL=V(24, 26, -3), poleL=V(1, .25, .7), curlR=14.0, curlL=8.0, handL=(0, 0, 0), face=(6, 8, 12), jaw=14.0, cage=16.0, bite=(-8, 70, -46, 1), a0=(-47, 34, -4, 1), a1=(-40, 84, 14, 1), a2=(8, 112, 26, 1), a3=(42, 80, 14, 1), a4=(50, 30, -2, 1))}
+STAND2 = {**STAND, **dict(npole=(.35, .9, .1), hips=V(0, -4.0, 3.0), hipturn=(6, 3, 0), bow=(6, 6, 4), tilt=-5.0, armR=V(-24, 27, -7), armL=V(24, 26, -3), poleL=V(1, .25, .7), curlR=14.0, curlL=8.0, handL=(0, 0, 0), face=(6, 8, 12), jaw=14.0, cage=16.0, bite=(-8, 70, -46, 1), a0=(-62, 30, -10, 1), a1=(-62, 96, 14, 1), a2=(16, 134, 34, 1), a3=(64, 88, 18, 1), a4=(64, 24, -6, 1))}
 stand = lambda M: STAND2 if M.phase == 2 else STAND
 def king(M, **k):
     q = {**stand(M), **k}; S = M.S; P = Pose(S); hx, hy, hz = q["hipturn"]; P.root("hips", ry(hy) @ rz(hz) @ rx(-hx), S["hips"]["head"] + q["hips"]); b = q["bow"]; tw = q["twist"] / 3
@@ -52,7 +52,7 @@ def finish(M, poses, loop=False, dt=1 / 30, seed=1, wild=1.0):
         for c in range(5):
             names = [f"cape{c}{j}" for j in range(6)]; tx, ty, tz, w = P.arms[c]
             if w > .01:                                                                           # awake: the tip goes where it is sent, and never quite holds still
-                old = [P.R[b] for b in names]; tt = i / n if loop else i * dt / 4; sw = [3.2 * math.sin(2 * math.pi * (tt * (1 + c % 2) + .21 * c + .33 * a)) * (ty > 14) for a in range(3)]; P.chain(names, V(tx + sw[0], max(1.2, ty + sw[1]), tz + sw[2]), V((c - 2) * .75, 1.0, .75), 1.3); new = [P.R[b] for b in names]
+                old = [P.R[b] for b in names]; tt = i / n if loop else i * dt / 4; sw = [3.2 * math.sin(2 * math.pi * (tt * (1 + c % 2) + .21 * c + .33 * a)) * (ty > 14) for a in range(3)]; P.bow(names, V(tx + sw[0], max(1.2, ty + sw[1]), tz + sw[2]), V((c - 2) * .75, 1.0, .75), .25 * (-1) ** c); new = [P.R[b] for b in names]
                 for j, b in enumerate(names): P.world(b, between(old[j], new[j], min(1, w)))
             if P.short[c] > .01:                                                                  # torn off: the stump draws back into itself, and grows again
                 for j in (3, 4, 5): pr = names[j - 1]; P.world(names[j], P.R[names[j]]); P.H[names[j]] = P.tail(pr) - (P.tail(pr) - P.H[pr]) * .90 * float(P.short[c])
