@@ -44,7 +44,7 @@ def pack_boss(B):
         for l in layers: clips[f"animation.qol_{n}.{l}"] = {**an["animations"][f"animation.{n}.{l}"], "loop": "hold_on_last_frame"}
         for a in GAIT:
             if fight and a in acts: clips[anims[a]]["anim_time_update"] = "query.anim_time + query.delta_time * query.property('qol:pace') / 10"
-        quick = {a for a in acts if fight and a not in GAIT and mv[a].get("strikes") and not a.startswith(("chain", "whirl")) and not mv[a].get("loop")}          # blows on the same dial: script and picture can go faster together (x.q)
+        quick = {a for a in acts if fight and B.get("dial", True) and a not in GAIT and mv[a].get("strikes") and not a.startswith(("chain", "whirl")) and not mv[a].get("loop")}          # blows on the same dial: script and picture can go faster together (x.q)
         for a in quick: clips[anims[a]]["anim_time_update"] = "query.anim_time + query.delta_time * query.property('qol:pace') / 10"
         for a in lean: clips[f"animation.qol_{n}.lean_{a}"] = {**an["animations"][f"animation.{n}.lean_{a}"], "anim_time_update": clips[anims[a]]["anim_time_update"]}
         save(RP / f"models/entity/{nl}.geo.json", geo); save(RP / f"animations/{n}.animation.json", {"format_version": "1.8.0", "animations": clips})

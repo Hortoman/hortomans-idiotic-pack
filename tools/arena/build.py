@@ -9,7 +9,7 @@ sys.path.insert(0, str(H)); import figures
 shutil.rmtree(OUT, ignore_errors=True); [(OUT / d).mkdir(parents=True) for d in ("scripts", "m", "t")]
 for f in (H / "page").iterdir(): shutil.copy(f, OUT / f.name)
 # ---- scripts: the real ones, and small stand-ins for what drags half the pack along
-REAL = "util ruler boss_kit boss_habit boss_brain humbaba humbaba_data humbaba_summit hydra hydra_data nyarlathotep nyarlathotep_data nyar_blood nyar_worms nyar_worms_data".split()
+REAL = "util ruler boss_kit boss_habit boss_brain boss_flow humbaba humbaba_data humbaba_summit hydra hydra_data nyarlathotep nyarlathotep_data nyar_blood nyar_worms nyar_worms_data".split()
 STAND = dict(thirdview="export function gripped() {}", lasers="export const BODIES_OF_LIMBS = new Set();", gun_melee="export function bayonet() {}", chainsword="export const bigTargets = [];", boogie="export const isDancing = () => false;", babel="export const babelSites = () => [];", babel_rooms="export const ARENA_Y = 287;", stink="export const M = { fling: 1 }; export function stink(e) { e.addEffect('slowness', 60, { amplifier: 0 }); }", gloom="import { system } from '../mc.js'; export function gloom(e, n = 1) { e.addEffect('slowness', 160, { amplifier: 0 }); for (let i = 1; i < 5; i++) system.runTimeout(() => { try { e.applyDamage(1, { cause: 'wither' }); } catch {} }, i * 40); }")
 for n in REAL:
     s = (SC / f"{n}.js").read_text().replace('"@minecraft/server"', '"../mc.js"'); miss = set(re.findall(r'from "\./(\w+)\.js"', s)) - set(REAL) - set(STAND); assert not miss, (n, miss); (OUT / f"scripts/{n}.js").write_text(s)

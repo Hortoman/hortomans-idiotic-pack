@@ -1,5 +1,5 @@
 """From the drawings of ../living to the pack: bodies, coats, moves, and scripts/nyarlathotep_data.js with 28 joints of every body at every second tick. The packing itself is tools/boss/pack_boss.py; here stands only what is his.
-    python3 install.py                    everything, again after every game.py. Never edit what it writes
+    python3 install.py                    everything, again after every game.py. Never edit what it writes. `flows`: only the moves of ../living/flows.py
     python3 install.py 1:rake,stab 4:maw  only these moves drawn again: into models/game too, no paint, no new sheet. The rest comes from ~/.cache/nyar (made by the first full run)
 Joints (JOINTS in nyarlathotep.js must say the same): see POINTS. Limbs and flesh are named per body there."""
 import json, math, os, shutil, sys, tempfile
@@ -34,7 +34,7 @@ def one(b, only=None):
         joints[name] = np.round(mixp(J)[:n if loop else n + 1], 3).tolist(); m = dict(seconds=round(sec, 4), loop=loop); ev = []; say = lambda f, what, p=0: ev.append(dict(frame=T(f), what=what, power=p) if p else dict(frame=T(f), what=what))
         if loop and x.get("stride"): m["blocks_a_second"] = round(x["stride"] / 16 / sec, 3)
         if not loop and abs(tr[-1]) + np.abs(tr).max() > .2: m["road"] = np.round(-mixp(tr), 3).tolist()
-        hits = x.get("hits") or []; limb = lambda l: f"{b}{l}"; st = [dict(a=T(a), b=max(T(a) + 1, T(z)), limb=limb(l), power=POWER[b].get(name, 3)) for a, z, l in hits if l not in AIR]
+        hits = x.get("hits") or []; limb = lambda l: f"{b}{l}"; st = [dict(a=T(a), b=max(T(a) + 1, T(z)), limb=limb(l), power=POWER[b].get(name.split("_from_")[0], 3)) for a, z, l in hits if l not in AIR]
         if st: m["strikes"] = st
         for a, z, l in hits:
             if l in AIR: say(a, l, T(z) - T(a))
@@ -50,7 +50,7 @@ def one(b, only=None):
         if x.get("open") and x["open"][1] > x["open"][0]: m["open"] = [T(x["open"][0]), T(x["open"][1])]
         if x.get("tell") and x["tell"][1]: m["tells"] = [T(x["tell"][0]), T(x["tell"][1])]
         if x.get("behind") or name in ("behind", "kick"): m["behind"] = True
-        if (b, name) in HOLD: A, C, k = HOLD[b, name]; g = lambda B, q: B[q][0] @ M.S[q]["tail"] + B[q][1]; H = np.array([(g(B, A) + g(B, C)) / 2 for B in O]) / 16; H[:, 1] = np.maximum(0, H[:, 1] - 1.0); m["held"] = np.round(mixp(H), 2).tolist()
+        if (b, name.split("_from_")[0]) in HOLD: A, C, k = HOLD[b, name.split("_from_")[0]]; g = lambda B, q: B[q][0] @ M.S[q]["tail"] + B[q][1]; H = np.array([(g(B, A) + g(B, C)) / 2 for B in O]) / 16; H[:, 1] = np.maximum(0, H[:, 1] - 1.0); m["held"] = np.round(mixp(H), 2).tolist()
         if ev: m["events"] = sorted(ev, key=lambda e: e["frame"])
         mv[name] = m
     if only:                                                                                       # the drawn files of the living bodies get the same new moves
@@ -70,10 +70,10 @@ def after(out):
             if "swell" in m: out[b]["acts"][a]["swell"] = m["swell"]
 if __name__ == "__main__":
     import multiprocessing as mp
-    out = Path(tempfile.mkdtemp()); ALL = {}; ask = {a.split(":")[0]: a.split(":")[1].split(",") for a in sys.argv[1:]}
+    out = Path(tempfile.mkdtemp()); ALL = {}; ask = {b: __import__("flows").names(ph) for b, (ph, _) in WHAT.items()} if sys.argv[1:] == ["flows"] else {a.split(":")[0]: a.split(":")[1].split(",") for a in sys.argv[1:]}
     with mp.get_context("fork").Pool(2) as pool: G = dict(zip(WHAT, pool.starmap(one, [(b, ask.get(b, []) if ask else None) for b in WHAT], 1)))
     for b in WHAT: stage(b, out, G[b]); ALL[b] = json.loads((out / WHAT[b][1] / f"nyarlathotep_{WHAT[b][1]}.moves.json").read_text())
-    pack_boss(dict(name="nyarlathotep", src=out, by="tools/nyarlathotep/fight/install.py", scale=1.0, after=after, dark=("3", "4", "5", "6"), bodies={b: f for b, (_, f) in WHAT.items()},
+    pack_boss(dict(name="nyarlathotep", src=out, by="tools/nyarlathotep/fight/install.py", scale=1.0, after=after, dial=False, dark=("3", "4", "5", "6"), bodies={b: f for b, (_, f) in WHAT.items()},
         names={"1": "Nyarlathotep", "2": "Nyarlathotep, Worn", "3": "Nyarlathotep, Carried", "4": "Nyarlathotep, the Mouth", "5": "What Wears the Skull", "6": "What Wore the Skull"}, health={"1": 660, "2": 700, "3": 780, "4": 860, "5": 280, "6": 420},
         box={"1": (1.6, 5.4), "2": (1.6, 5.6), "3": (2.6, 6.0), "4": (3.4, 9.0), "5": (1.6, 3.2), "6": (3.0, 8.0)}))
     from pack_boss import BP, save, load

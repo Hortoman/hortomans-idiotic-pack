@@ -11,6 +11,7 @@ import { timed } from "./ruler.js";
 import { BODIES } from "./hydra_data.js";
 import { bigTargets } from "./chainsword.js";
 import { near as nearest } from "./boss_brain.js";
+import { base, flowing, joined } from "./boss_flow.js";
 import { bossKit, set, rnd, xyz, say, sound, dust, shake, later, fair, around, prey, at, facing, solid, alive } from "./boss_kit.js";
 
 export const JOINTS = 21, FAMILY = "qol_hydra", HOME_R = 24;                          // 0 middle, 1 shoulders, 2 hips, 3 tail, then right 4 to 8 and left 9 to 13: neck, neck, nape, snout, chin; 14, 15 hands, 16, 17 feet, 18, 19 elbows, 20 the hollow
@@ -68,18 +69,7 @@ export const SETS = {
   3: { ...reaps(["scissor", "hammers"]), scissor: { to: ["mince", "hammers"], slow: 24 }, hammers: { to: ["mince", "scissor"], slow: 24 }, charge: { to: ["mince", "scissor"], slow: 24 } },
   4: { scissor: { to: ["herd", "hammers"], slow: 30 }, hammers: { to: ["herd", "mince"], slow: 24 }, pecks: { to: ["herd"], p: 0.6 }, maw: { to: ["mince", "herd"], slow: 24 }, charge: { to: ["maw", "mince"], slow: 24 } },
 };
-/** ONE BLOW OUT OF THE OTHER (T59): `hammer_from_reap_r` is drawn to begin where the neck lies when the sweep has gone by (tools/hydra/attacks.py: FLOWS). It is the same blow, only the way home is missing. NEXT: what may follow what, for each body */
-export const base = (name) => name.split("_from_")[0], NEXT = {};
-for (const b of "1234") { NEXT[b] = {}; for (const n of Object.keys(BODIES[b].acts)) { const [to, from] = n.split("_from_"); if (!from) continue; (NEXT[b][from] ??= []).push(n); const m = MOVES[b][to], a = BODIES[b].acts[n], off = (a.danger ?? a.hit[0])[0] - (BODIES[b].acts[to].danger ?? BODIES[b].acts[to].hit[0])[0]; MOVES[b][n] = { ...m, w: 0, cd: 0, cost: 0.6, far: undefined, when: undefined, flow: true, ...(m.danger ? { danger: a.danger } : m.strikes?.length ? { strikes: m.strikes.map((q) => [q[0] + off, q[1] + off, q[2], q[3]]) } : {}), ...(m.until ? { until: m.until + off } : {}) }; } if (NEXT[b].hammer && MOVES[b].hammer_late) NEXT[b].hammer_late = NEXT[b].hammer; }
-for (const b of "1234") for (const n of Object.keys(MOVES[b])) if (n !== base(n) && SETS[b][base(n)]) SETS[b][n] = SETS[b][base(n)];
-const MOST = { 1: 2, 2: 2, 3: 3, 4: 3 }, ODDS = { 1: 0.5, 2: 0.6, 3: 0.65, 4: 0.7 };          // how many blows may run into each other, and how often one does that has hit nobody
-/** The blow has gone by. Does the next one come out of it, before the neck is back? After a hit nearly always; after a miss now and then, but never after one of the great blows: who has stepped out of that one has earned his turn */
-function flow(f, p) {
-  if (f.mode !== "act" || !f.move) { f.flows = 0; return; } const n = NEXT[f.ph]?.[base(f.move)]; if (!n || f.act !== f.move || f.held || !p || f.stage !== "fight" || f.clunk === f.said) return; const a = BODIES[f.ph].acts[f.move], end = Math.max(...(a.hit ?? [a.danger]).map((q) => q[1])) + 2; if (f.t !== end) return; if (!f.move.includes("_from_")) f.flows = 0;
-  const hit = f.owed?.sure && f.owed.by === f.beganAt, q = hit ? f.owed.p : p; if ((f.flows ?? 0) >= MOST[f.ph] + (hit ? 1 : 0) || !hit && (MOVES[f.ph][f.move].heavy || Math.random() > ODDS[f.ph] * (1.35 - 0.7 * K.vigour(f)) || f.mem.breath <= 0)) return;
-  const s = K.see(f, q); if (Math.abs(s.a) > (hit ? 75 : 50)) return; const can = n.filter((k) => { const m = MOVES[f.ph][k]; return s.d > m.at[0] - 1 && s.d < m.at[1] + 0.8 && !(m.arm && f.mem.broken.has(m.arm)); }); if (!can.length) return;
-  const to = hit ? f.owed.q.to : [], wish = can.filter((k) => to.includes(k) || to.includes(base(k))), from_ = wish.length ? wish : can, k = from_[Math.floor(Math.random() * from_.length)], from = f.move, c = f.flows ?? 0; f.owed = undefined; f.target = q.id; K.begin(f, k); f.flows = c + 1; f.mem.breath = Math.max(hit ? 1 : 0, f.mem.breath); if (hit) { f.chain_ = (f.chain_ ?? 0) + 1; K.S.on.chained?.(f, from, k, q); }
-}
+export const NEXT = joined(MOVES, BODIES, SETS, [..."1234"]);          // one blow out of the other: boss_flow.js
 const K = bossKit({
   family: FAMILY, bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, gone: GONE, moves: MOVES, temper: TEMPER, harm: 2.5, heft: 0.4, learn: true, combo: { window: 54, step: 0.2, cap: 1.7 }, sets: SETS, heals: true, earn: { ticks: 38, near: 3, every: 130, soft: 1.45, brace: 0.6 }, counter: 1.35, crowd: 0.8, beasts: 2, reach: HOME_R, fury: 0.35, rage: 0.4, tread: 3.4, lift: 0.55, floor: 0.36, own: true, lap: 4.2, hind: 9.5, gap: 17, hand: 4.5, meets: (f) => f.ph === "3" && f.pool?.R <= 0 ? "headL" : "headR", feet: { 1: [14, 15, 16], 2: [14, 15, 16], 3: [14, 15, 16], 4: [14, 15, 16], R: [14, 16], L: [14, 16] },
   on: {
@@ -90,6 +80,7 @@ const K = bossKit({
   },
 });
 const RAGE = { 1: "It has stopped watching.", 2: "It opens wider than it should.", 3: "They have begun to agree.", 4: "It is hungry in three places.", R: "", L: "" };
+const flow = flowing(K, NEXT, { most: { 1: 2, 2: 2, 3: 3, 4: 3 }, odds: { 1: 0.5, 2: 0.6, 3: 0.65, 4: 0.7 }, skip: (f) => f.clunk === f.said });          // so many may run into each other; so often one does that has hit nobody
 export const kit = K, hydraSong = K.songFor, { fights, step, pose } = K;
 function event(f, what) { const head = 7; NOISE[what]?.(f, () => J(f, head)); if (what === "throw") fling(f); if (what === "bite1" && f.held) K.harm(f, f.held.p, 3); if (what === "bite2" && f.held) { K.harm(f, f.held.p, TWIN(f) ? 3.4 : 3.6); NOISE.grind(f); } }
 

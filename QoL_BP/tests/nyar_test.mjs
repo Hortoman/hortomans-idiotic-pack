@@ -17,4 +17,8 @@ ok(g.party.won, `he can be beaten (${(r.ticks / 20).toFixed(0)} s)`); ok(["1", "
 // the grab lets go of an empty embrace, and the dead do not think
 { L.clear(); L.players = [L.mk("p", 0, 3)]; const f = H.labStart(L.dim, at, 2); H.kit.begin(f, "seize"); L.players[0].location.z = 15; let t = 0; while (f.act === "seize" && t++ < 200) L.go(f); ok(t < 40, `nobody caught: he stops after ${t} ticks, he does not eat the air`); H.kit.drop(f); }
 { L.clear(); L.players = [L.mk("p", 0, 6)]; const f = H.labStart(L.dim, at, 4); L.players[0].hp = 0; for (let i = 0; i < 160; i++) L.go(f); ok(!H.kit.fights.size && !L.dim.ents.length, "nobody left: he and his worms are gone"); }
+// ---- one blow out of the other (boss_flow.js): each begins where the last one ended, still warns, and is used
+{ const bad = []; let n = 0; for (const ph of "123456") { L.clear(); L.players = [L.mk("p", 0, 12)]; const f = H.begin(L.dim, { x: 0, y: 0, z: 0 }, { id: "j", ph: "1" }); f.ph = ph; const at = (act, t) => { H.kit.setAct(f, act); f.t = t; return H.kit.pose(f, t, { x: 0, y: 0, z: 0 }, 0); };
+  for (const [from, l] of Object.entries(H.NEXT[ph])) { if (from === "late") continue; for (const k of l) { n++; const m0 = H.MOVES[ph][from], a0 = BODIES[ph].acts[from], e = Math.max(...[...(m0.danger ? [m0.danger] : []), ...(a0.hit ?? [])].map((q) => q[1])) + 1, A = at(from, e), B = at(k, 0), m = H.MOVES[ph][k], first = m.danger?.[0] ?? Math.min(...BODIES[ph].acts[k].hit.map((q) => q[0])); const d = Math.hypot(...A[0].map((v, i) => v - B[0][i])); if (d > 1.6 || first < 9) bad.push(`${ph} ${k} ${d.toFixed(1)} ${first}`); } } H.kit.fights.clear(); }
+  ok(n > 30 && !bad.length, `${n} blows begin where the last one ended` + (bad.length ? ": not " + bad : "")); }
 finish();

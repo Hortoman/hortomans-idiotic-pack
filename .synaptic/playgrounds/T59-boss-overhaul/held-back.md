@@ -1,16 +1,16 @@
 ---
-description: "T59.3, the hydra's blows that run into each other: finished on the branch nyarlathotep-iterating, held back from main while the brain is audited"
+description: "T59.3 to T59.5: blows that run into each other for the hydra and Nyarlathotep, and the same odds for all three; finished on the branch nyarlathotep-iterating, held back from main while the brain is audited"
 type: playbook
 status: active
 updated: "2026-12-31"
 tags: [bosses, hydra]
 ---
 
-# T59.3, held back
+# T59.3 to T59.5, held back
 
 **His word (2026-12-31, 21:44):** "Do not push to live yet because we are auditing the brain and we don't want conflicts." So: only on the branch `nyarlathotep-iterating`; main, the version number, FEATURES, CHANGELOG and the public arena page are untouched. No other note was changed, on purpose.
 
-## What is finished
+## What is finished: the hydra (T59.3)
 
 - 44 new clips: a blow that begins where the last one ended (`hammer_from_reap_r`). Drawn by `FLOWS` and `flowing` in `tools/hydra/attacks.py`, then `rig.py` (if `/tmp/hydra_rig.pkl` is gone) and `install.py`.
 - `flow` in `hydra.js`: after a hit nearly always, after a miss sometimes, never after a great blow that missed (that is the player's turn). At most 2, 2, 3, 3 in a row for bodies 1 to 4, one more after a hit.
@@ -19,6 +19,26 @@ tags: [bosses, hydra]
 - Made-up fights: with a good player 1.5, with an average one 2.2 joined blows a minute. Odds alone in the best netherite: good 12, average 5 of 24; two good 18, four good 20.
 - `hydra_test.mjs` (joins within 4 blocks, 9 for one after `pecks`; each warns more than half a second), `boss_chain_test.mjs`. Never seen in the game.
 
+The rule now lives in `boss_flow.js` (`joined`, `flowing`), for any boss with clips named `B_from_A`.
+
+## What is finished: Nyarlathotep (T59.4)
+
+- 43 new clips, nothing drawn anew: `tools/nyarlathotep/living/flows.py` (`LIST`) enters the second move late and grows it out of the first one's last picture, bone by bone; then `tools/nyarlathotep/fight/install.py flows` (needs `~/.cache/nyar`, which one full run makes). `dial=False` keeps his blows off the speed dial, as before.
+- Body 1 one more blow, 2, 3 and the skull two, the towers one; one more after a hit. Arms that close after a hit go after you a little (`fit`).
+- The files of his moves grew from 6.4 to 10.9 MB unpacked. If a phone groans, thin these first.
+- Still weak: the embrace after the leap catches a player 1 time in 8; the claw after it 14 in 17.
+
+## The same odds (T59.5): alone, best netherite, 60 made-up fights each
+
+| Player | Humbaba | hydra | Nyarlathotep |
+|---|---|---|---|
+| good | 28 | 29 | 20 |
+| average | 20 | 10 | 10 |
+| two good | 47 | 36 | 50 |
+| four good | 60 | 47 | 60 |
+
+Numbers that did it: hydra `harm` 2.5; Nyarlathotep `harm` 2.8 to 2.5, `soft` 1.8, `TENDER` 1.14, `crowd` 1.05, `beasts` 2. The dice are worth some 4 fights in 60 either way.
+
 ## When he gives the word
 
-1. Fetch and merge main. 2. Version 2.107.0, changelog, FEATURES (hydra: blows run into each other; damage), T59.3 ticked in `tasks.md`, the odds in the arena note, a game test, this file folded into `tasks.md`. 3. Release, then the arena page (`tools/arena/build.py`).
+1. Fetch and merge main. 2. Version 2.107.0, changelog, FEATURES (both: blows run into each other; damage), T59.3 to T59.5 ticked in `tasks.md`, `boss_flow.js` and `flows.py` in the module map and the boss pipeline, the odds in the arena note, a game test, this file folded into `tasks.md`. 3. Release, then the arena page (`tools/arena/build.py`).
