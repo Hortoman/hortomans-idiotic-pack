@@ -170,7 +170,7 @@ const clear = (f) => { for (const e of f.plates ?? []) try { if (alive(e)) e.rem
 function lies(f) {
   const left = f.stakes.filter((s) => s.hp > 0); if (f.clock % 8 === 0) for (const s of left) dust(f, "minecraft:basic_flame_particle", at(f, s.q[0], s.q[1] + 0.7, s.q[2]));
   const time = Math.ceil((f.until2 - f.clock) / 20); if (f.clock % 20 === 0) all(f, `§eStakes: ${left.length} §7· §f${time}`);
-  if (f.foes && f.clock % 14 === 0 && left.length && prey(f, 60).some((e) => D2(e.location, f.loc) < 10)) { const s = left[0], w = at(f, ...s.q); s.hp -= 1; sound(f, "fall.chain", w, 0.7, 2.5); if (s.hp <= 0) gore(f, w, 7); }          // beasts tear at it as they can
+  if (f.foes && f.clock % 14 === 0 && left.length && prey(f, 60).some((e) => D2(e.location, f.loc) < (/^qol:(hydra|humbaba|nyar)/.test(e.typeId) ? 16 : 10))) { const s = left[0], w = at(f, ...s.q); s.hp -= 1; sound(f, "fall.chain", w, 0.7, 2.5); if (s.hp <= 0) gore(f, w, 7); }          // beasts tear at it as they can
   if (!left.length) { clear(f); f.stakes = undefined; const was = f.ph; return scene(f, "split", () => was === "2" ? next(f, "3") : was === "3" ? next(f, "4") : part(f)); }
   if (f.clock >= f.until2) { clear(f); f.stakes = undefined; all(f, "§4§oIt gets up."); scene(f, "rise", () => { K.ready(f); refill(f, 0.45); f.pool = { R: BODIES[3].health * 0.225, L: BODIES[3].health * 0.225 }; f.dazed = undefined; }); }
 }
@@ -273,6 +273,8 @@ export function stopHere(player) {
   let n = 0; for (const f of mine(player)) { clear(f); K.drop(f); n++; } unlay(player.dimension);
   try { for (const e of player.dimension.getEntities({ families: [FAMILY], location: player.location, maxDistance: 90 })) if (![...fights.values()].some((f) => f.e?.id === e.id)) { e.remove(); n++; } } catch (e) { warnOnce("hydra-stop", e); } return n;
 }
+/** For the arena page (tools/arena): a fight that K.start made stands up as this body, or as the two of them */
+export const stand = (f, ph) => next(f, ph), tear = (f) => { K.body(f, "4", "idle"); part(f); };
 export function labStart(dim, c, ph = "1") { const f = K.start(dim, c, { id: "t" }); f.yaw = 0; if (ph === "twins") { K.body(f, "4", "idle"); part(f); return [...fights.values()][0]; } next(f, ph); return f; }
 export function initHydra() {
   bigTargets.push(K.limbAt); K.listen();

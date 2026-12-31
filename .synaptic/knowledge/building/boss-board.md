@@ -36,6 +36,7 @@ For whoever needs one. A boss with its own way keeps it.
 | Need | There is |
 |---|---|
 | A live page of the game files, still pictures, weight | the hydra's own `tools/hydra/game/`; for any creature [`tools/ik/live.py`](../../../tools/ik/README.md#a-live-page-from-the-game-files) |
+| Any boss against any boss or a team, to watch or as odds of 20 | [the arena](arena.md), `tools/arena/` |
 | A whole fight to watch, boss against warden or against a player with archers | `tests/boss_duel.mjs`, `tests/boss_party.mjs` (`OUT=`) write it down, `tools/humbaba/living/fight_page.py` makes a live page of it |
 | Impossible poses in moves (blade in the body, feet in the floor) | `tools/humbaba/living/sense.py` |
 | Faces nobody sees | `seen` in `tools/ik/mesh.py`; example `nyarlathotep/living/slim.py` |

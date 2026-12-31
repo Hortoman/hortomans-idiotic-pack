@@ -54,8 +54,10 @@ const all = (f, t) => { for (const p of around(f, 60)) say(p, t); };
 const K = bossKit({
   family: "qol_nyarlathotep", bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, moves: MOVES, temper: TEMPER, harm: 2, reach: 19, fury: 0.35, rage: 0.45, own: true, hand: 4.2, lap: 2.8, hind: 7, gap: 13, tread: 1.6, light: 0.5, beasts: 2.5,
   feet: { 1: [15, 17], 2: [15, 17], 3: [12, 15, 18, 21, 24, 27], 4: [13, 15, 17, 19, 21, 23], 6: [13, 15, 17, 19, 21, 23] },
-  on: { favour, during, event, stage, cue, tick: think, hurt, ended: (f, p, m) => { if (m?.grab) { f.held = undefined; } return false; }, change: () => {}, lost: (f) => over(f),
+  on: { favour, during, event, stage, cue, tick: think, hurt, ended: (f, p, m) => { if (m?.grab) { f.held = undefined; } return false; }, change: () => {}, lost: (f) => { if (f.foes) { f.alone = 0; return; } over(f); },          // against another boss (which is out of reach while it changes) he waits
+   
     swing: (f, s, q, first) => { if (first) sound(f, f.ph === "4" || f.ph === "6" ? "mob.ravager.stun" : "mob.phantom.swoop", q, 0.6, 1.8); }, step: (f, q) => { sound(f, "mob.slime.big", q, 0.5, 0.8); if (f.ph === "4" || f.ph === "6") shake(f, q, 0.12, 0.2, 12); }, tired: (f) => sound(f, "mob.warden.listening", f.loc, 0.5, 3), rage: (f) => sound(f, "mob.warden.roar", f.loc, 0.6, 5),
+    shot: (f, e) => { const l = e.location ?? f.loc, m = K.limbAt(f.dim, l); if (m && m.e === f.e) m.struck(5, e.source, l); else hurt(f, "trunk", l, true, 5, e.source); },          // his health is counted by the script: without this an arrow did nothing
     broken: (f, part, q) => { for (let i = 0; i < 5; i++) dust(f, "qol:gore", q ?? f.loc); sound(f, "mob.zombie.woodbreak", f.loc, 0.5, 3); }, slam: (f, q) => { sound(f, "mace.heavy_smash_ground", q, 0.6, 3); shake(f, q, 0.4); }, bit: (f, p) => dust(f, "qol:gore", { ...p.location, y: p.location.y + 1 }) },
 });
 export const kit = { ...K, step }, bossSong = K.songFor;
