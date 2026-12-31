@@ -27,6 +27,8 @@ His order (2026-12-31): "a boss testing artifact that can pit any against each o
 - A heavy blow on a raised shield still breaks it, and what little comes through now counts the armour too. Held by: `tests/boss_suit.mjs`.
 - Open, his decision: Humbaba's caught-and-beheaded scene still kills whatever you wear.
 
+**The bosses are late game (his word, 2026-12-31: "I can deal with the bosses being lategame").** Measure and tune them against the best netherite with Protection IV. That plain diamond or iron loses every time is right, not a fault: never soften a boss for it.
+
 ## Odds after it (20 fights each; mock, not the game)
 
 | Player, whole fight | Humbaba | hydra | Nyarlathotep |
