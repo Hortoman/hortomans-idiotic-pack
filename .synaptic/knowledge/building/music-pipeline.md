@@ -102,6 +102,10 @@ Fights -15.5 to -17.5 LUFS, few enemies -20, places without beat -26 to -30, mom
 - Our own music made with these: yes. Guitar, bass and drum recordings are CC0. The amp captures are under the GPL and the speakers come from a collection without a clear licence: **both are used as tools, never put into the repository or the pack.**
 - His songs: never in the repository, not a second of them; only the numbers in `tools/sound/cards/`.
 
+## Into the pack
+
+`python3 tools/sound/pack.py` after `make.py`: 52 sounds, 14.5 MB, names `music.qol.score.*`, `score_data.js` and a copy of the conductor (never edit the copy). `soundscape.js` asks the game and obeys the conductor: loops by `playMusic`, moments and riffs by `playSound` with category music and a `min_distance` of 200, because a sound stays where it started. **Nothing was removed:** his four songs are the second choice of the switch, and they need his private pack; without it the tower and the fight were silent until now. Test: `soundscape_test.mjs`.
+
 ## Not known until the game plays it
 
 How late `playMusic` begins, whether its loops have a gap, whether 13 MB are too much for his phone (lower quality first, then fewer strengths), how loud it is against the blows. Beds are meant for `playMusic` with `loop` (follows the player, obeys the music slider), moments for `player.playSound`.

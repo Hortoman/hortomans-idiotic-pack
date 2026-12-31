@@ -7,6 +7,7 @@ const ok = (c, t) => console.log((c ? "ok   " : "FAIL ") + t);
 const props = {}; world.setDynamicProperty = (k, v) => { props[k] = v; }; world.getDynamicProperty = (k) => props[k];
 const w = new World(), p = mkPlayer("a", w, 0, 0), heard = [];
 p.playMusic = (id) => heard.push(id); p.stopMusic = () => heard.push("stop");
+(await import("./scripts/config.js")).getCfg(p).bossMusic = 1;   // the switch in the menu: the four songs (0 is our own music, soundscape_test.mjs)
 let bag = []; p.getComponent = (n) => n === "minecraft:inventory" ? { container: { size: bag.length, getItem: (i) => bag[i] } } : undefined;
 const block = { dimension: w, location: { x: 2, y: 64, z: 0 } };
 w.getBlock(block.location).setType("qol:radio");

@@ -57,6 +57,7 @@ const DEFAULTS = {
   durabilityWarn: true,
   idleHands: true,    // standing still for 8 s: gloved hands drink or smoke, see overlays.js
   thirdView: true,    // on a mount or in somebody's grip you see yourself from behind, see thirdview.js
+  bossMusic: 0,       // Babel and Humbaba: 0 our own music (soundscape.js), 1 the four songs of the private music pack (radio.js), 2 none
   fallFace: true,     // a fall that should have hurt or killed and did not: a face for a moment
   nightVision: true,
   // Shortcuts
@@ -119,6 +120,7 @@ export function getCfg(player) {
   if (typeof c.menuItem !== "boolean") c.menuItem = null;
   if (typeof c.rush !== "boolean") c.rush = null;
   if (typeof c.jadeHud !== "boolean") c.jadeHud = true;
+  if (![0, 1, 2].includes(c.bossMusic)) c.bossMusic = 0;
   if (typeof c.petWheel !== "boolean") c.petWheel = false;
   if (!(c.mapEntityStyle >= 0 && c.mapEntityStyle <= 2)) c.mapEntityStyle = 1;
   c.mapEntities = c.mapEntityStyle !== 0;

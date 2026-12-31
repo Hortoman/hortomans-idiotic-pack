@@ -594,6 +594,16 @@ Not timed: it generates with the world in plains, deserts and savannas (2.72.0, 
 
 **Inside: 35 floors, a maze on each** (cisterns, granaries, a labyrinth, crypts, chambers, vaults, a shrine). The way up is the dead end furthest from where you arrive. Some halls are two floors high and you look down into them. **Hidden treasure:** 1 to 3 walled-up cells on every floor, reached only by a ladder and trapdoor from the floor above or below, and a chest at the far side of each garden; both hold better loot. Mobs get nastier and chests richer as you climb, and there are fewer lamps.
 
+**The music (2.107.0, untested).** The tower has its own, and it follows you.
+
+| Where | Floors | Alone | An enemy near | 4 | 8 |
+|---|---|---|---|---|---|
+| The pit | 1 to 11 | quiet | drums and guitar | more | everything |
+| The maze | 12 to 26 | quiet | drums and guitar | more | everything |
+| The sky | 27 to 35 | quiet | drums and guitar | more | everything |
+
+Near means within 16 blocks and on your floor. Some count for more than one: an evoker or a brute 2, a vindicator, wither skeleton or blaze 1½. The first enemy sets it off at once with a blow; it calms down a step every 4 seconds, and 2½ seconds after the last one is dead you hear that it is over. A radio wins over it. **Settings > Controls & HUD > Music of Babel & Humbaba:** our own, the four songs (only with the separate music pack), or none.
+
 **The summit.** A dead cedar grove, 53 blocks across: burnt trunks, four horned towers, and on the floor a pentagram with a post, four cold fires and four altars. There hangs the boss of the tower, [Humbaba](#humbaba-2900-rebuilt-in-2980-untested).
 
 **The ruined town (2.73.0, untested).** Round the pit, up to 250 mud-brick houses stand wall to wall along crooked lanes, some round a court, a few entered by the roof. Near the pit about a third are nearly whole; further out come bare walls, then foundations, then nothing. A processional way lined with pillars leads to the north gate; a dry canal with plank bridges, dead fields, a stepped shrine, wells, kilns, palms and pieces of a town wall lie around it. Every tower has another town. It follows the ground, keeps off water, cliffs and anything a player built, and builds itself within 90 blocks of you as you walk. Nobody lives there.
@@ -637,7 +647,9 @@ The boss of the Tower of Babel, once for each tower. He hangs from his post on t
 - **The end:** a bolt tears the flesh off him, the eye opens in the bare skull, he begs, and goes to dust. The last bolt strikes the eye.
 - **You die or leave:** he goes back on his post, and what you gave stays given.
 - **He leaves** the Broken Hilt and the [Eye of Humbaba](#eye-of-humbaba-and-the-cursed-chainsword-2880-untested).
-- **The songs** (Raining Blood, Blood and Thunder, Repulsive, Through Silver in Blood) are not in this download: they play only with the separate music pack turned on.
+- **His music (2.107.0, untested):** the grove grows louder with each gift, the last one wakes him, and each body has its own music; the last one changes again when he loses a limb. A roar or a heavy blow gets a riff on top. Your radio is silent while you fight.
+- **His voice (2.107.0, untested):** real people screaming. Bodies 3 and 4 also talk: "Look at me!", "Come back here!", "Worm!", "Fuck you!" and "I'll eat your guts!". At least 7 seconds lie between two lines, 30 before the same one comes again.
+- **The songs** (Raining Blood, Blood and Thunder, Repulsive, Through Silver in Blood) are not in this download: they play only with the separate music pack turned on and the switch above on "The four songs".
 - **To try him:** Cheats > World & Cheats > **Boss kit** gives armour and every weapon. The page **Humbaba** takes you to his post, runs the summoning on any flat ground, or starts at any body.
 
 ### The cenote (2.92.0, untested)

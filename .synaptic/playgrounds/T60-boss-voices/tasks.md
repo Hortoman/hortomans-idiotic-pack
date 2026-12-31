@@ -36,4 +36,16 @@ He sent the sound of all four as files (2026-12-31, 21:31). They are not in the 
 - [2026-12-31, 21:31] The files. First set and the arena with sound the same hour.
 - [2026-12-31, 22:09] "They all sound pre-generated as if for the first iteration of voices. I really want them to sound lively, like screeches." Second set from real performances.
 - [2026-12-31, 22:35] A button to see the fights through the eyes of the fighters: in the arena.
-- [2026-12-31, 23:04] Words: "fuck you", "I'll eat your guts hahahaha", "worm!" and two of my choice. "After" (the rest of the sentence was garbled by dictation; I read it as: afterwards we talk and push all of it together): **no version until he says so**, voices, words and music then together. Ask him.
+- [2026-12-31, 23:04] Words: "fuck you", "I'll eat your guts hahahaha", "worm!" and two of my choice. Then: "After alfaro will spike and push all together".
+- [2026-12-31] "Alfaro will push, just prepare." So **Alfaro makes the release, I do not.** (Before, I had misread that sentence as "afterwards we talk".) Voices, words and music are on main and ready as one version.
+
+## Ready for Alfaro: 2.107.0
+
+1. Everything is on main: voices of the three bosses, five lines of Humbaba, music of Babel and Humbaba with a switch.
+2. `python3 tools/raise_version.py 2.107.0` writes the number everywhere and the text from `tools/NEXT.md` into the changelog.
+3. Commit `2.107.0: music and voices`, push to main. GitHub tests, builds and publishes it.
+4. Anyone else who raises the version on main before that publishes all of this too, only without its text: so raise it with the tool.
+
+Rehearsed in a copy (2026-12-31): ALL GOOD, all mock tests clean, download 100.6 MB, of which about 17 are new.
+
+**Not tested in the game.** What to listen for: T3.145 and T3.146 in the [game tests](../T3-game-tests/tasks.md).

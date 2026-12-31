@@ -44,3 +44,4 @@ My choices, his to change: which song goes to which part of the tower, the numbe
 - [2026-12-31, 20:05] Songs received, two soundscapes made the same evening. Held out of the pack until he has listened.
 - [2026-12-31, 20:40] His order: all findings of the chat into the brain as a [music pipeline](../../knowledge/building/music-pipeline.md).
 - [2026-12-31, 20:54] He would rather have the real riffs of the songs in it. I told him no: they belong to the bands and the pack is a public download. Everything else is pushed as near as it goes.
+- [2026-12-31] Put into the pack for Alfaro's push ([ready](../T60-boss-voices/tasks.md)). My choice, not his: a switch, our own music first, his four songs second. If he wants it the other way round it is one number (`bossMusic` in config.js).

@@ -8,6 +8,7 @@ import { babelSites } from "./babel.js";
 import { askForm } from "./forms.js";
 import { warnOnce } from "./util.js";
 import { timed } from "./ruler.js";
+import { scored, mode, scoreForget, initSoundscape } from "./soundscape.js";
 
 export const BLOCK = "qol:radio", ITEM = "qol:portable_radio";
 const BLOCKS = "qol:radios", OWN = "qol:radio_station", REACH = 24;
@@ -54,8 +55,9 @@ export function songAt(station, tick) {
 }
 export const atBabel = (p) => p.dimension.id.replace("minecraft:", "") === "overworld" && babelSites().some((s) => Math.abs(p.location.x - s.x) < BABEL_REACH && Math.abs(p.location.z - s.z) < BABEL_REACH);
 export function radioStep(p) {
-  const station = stationFor(p), was = playing.get(p.id), boss = bossSong(p);   // the fight has its own songs, and its own silence
-  const now = boss !== undefined ? (boss ? { song: { id: boss }, key: `boss${boss}`, loop: true } : undefined) : station ? songAt(station, system.currentTick) : atBabel(p) ? { song: { id: BABEL_THEME }, key: "babel", loop: true } : undefined;
+  if (scored(p)) { playing.delete(p.id); return; }   // our own music is playing for him (soundscape.js), it has already taken the place of the station
+  const old = mode(p) === 1, station = stationFor(p), was = playing.get(p.id), boss = old ? bossSong(p) : undefined;   // the fight has its own songs, and its own silence
+  const now = boss !== undefined ? (boss ? { song: { id: boss }, key: `boss${boss}`, loop: true } : undefined) : station ? songAt(station, system.currentTick) : old && atBabel(p) ? { song: { id: BABEL_THEME }, key: "babel", loop: true } : undefined;
   if (now?.key === was) return;
   if (was) try { p.stopMusic(); } catch {}
   if (!now) { playing.delete(p.id); return; }
@@ -74,8 +76,9 @@ export function openRadio(player, block) {
     radioStep(player);
   }).catch((e) => warnOnce("radio-menu", e));
 }
-export const radioForget = (id) => playing.delete(id);
+export const radioForget = (id) => { playing.delete(id); scoreForget(id); };
 export function initRadio() {
+  initSoundscape(stationFor);
   world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
     try {
       if (e.block.typeId !== BLOCK) return;

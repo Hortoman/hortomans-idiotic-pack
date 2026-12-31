@@ -1876,6 +1876,586 @@
           "volume": 1.0
         }
       ]
+    },
+    "music.qol.score.pit_calm": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/pit_calm",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.pit_few": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/pit_few",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.pit_many": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/pit_many",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.pit_horde": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/pit_horde",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.maze_calm": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/maze_calm",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.maze_few": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/maze_few",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.maze_many": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/maze_many",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.maze_horde": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/maze_horde",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.sky_calm": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/sky_calm",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.sky_few": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/sky_few",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.sky_many": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/sky_many",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.sky_horde": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/sky_horde",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.pit_open": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/pit_open",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.pit_up": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/pit_up",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.pit_clear": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/pit_clear",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.maze_open": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/maze_open",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.maze_up": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/maze_up",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.maze_clear": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/maze_clear",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.sky_open": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/sky_open",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.sky_up": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/sky_up",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.sky_clear": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/sky_clear",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.grove0": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/grove0",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.grove1": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/grove1",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.grove2": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/grove2",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.grove3": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/grove3",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.wild": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/wild",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.decrepit": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/decrepit",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.sinister": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/sinister",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.affront": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/affront",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.cripple": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/cripple",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.after": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/qol/score/after",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.gift1": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/gift1",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.gift2": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/gift2",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.gift3": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/gift3",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.puppet": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/puppet",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.risen": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/risen",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.limb": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/limb",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.death": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/death",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.death_cut": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/death_cut",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.awake": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/awake",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.rise": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/rise",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.second": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/second",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.wild_hit": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/wild_hit",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.wild_cry": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/wild_cry",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.sinister_cry": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/sinister_cry",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.decrepit_hit": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/decrepit_hit",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.decrepit_cry": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/decrepit_cry",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.sinister_hit": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/sinister_hit",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.affront_hit": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/affront_hit",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.affront_cry": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/affront_cry",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.cripple_hit": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/cripple_hit",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
+    },
+    "music.qol.score.cripple_cry": {
+      "category": "music",
+      "min_distance": 200.0,
+      "max_distance": 400.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/score/cripple_cry",
+          "stream": true,
+          "volume": 1.0
+        }
+      ]
     }
   }
 }
