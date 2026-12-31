@@ -142,10 +142,12 @@ MOVES = MOVES1
 def moves_of(ph):
     if ph == 3: import moves3; return moves3.MOVES3
     if ph == 'heir': import heir; return heir.HMOVES
+    if ph == 4: import tower; return tower.TMOVES
     if ph != 2: return MOVES1
     import moves2; return moves2.MOVES2
 def body_of(ph):
     if ph == 'heir': import heir; return heir.Heir()
+    if ph == 4: import tower; return tower.Tower()
     if ph == 3: import thrall; return thrall.Thrall()
     return King(phase=ph)
 def sand_(size=320, step=.5):
