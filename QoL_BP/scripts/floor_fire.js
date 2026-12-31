@@ -42,7 +42,7 @@ function column(dim, p, u, v) {
   for (let n = 0; n < 3 && lies(id); n++) id = dim.getBlock({ x, y: --y, z })?.typeId;
   if (!sortOf(id).surface || Math.abs(++y - p[Y]) > STEEP) return undefined;
   const b = dim.getBlock({ x, y, z }); if (!b) return undefined;
-  const kind = b.isAir ? "bare" : DRY.has(b.typeId) ? "dry" : b.typeId === SIGN && ["ash", "cone"].includes(b.permutation.getState("qol:mark")) ? "mark" : "stop";
+  const kind = b.isAir ? "bare" : DRY.has(b.typeId) ? "dry" : b.typeId === SIGN && ["ash", "open_cone"].includes(b.permutation.getState("qol:mark")) ? "mark" : "stop";
   return { x, y, z, b, kind, soil: id };
 }
 /** The blocks of row u the embers reach from the row before: straight on, then to both sides. Never across a corner, so a slanting line of bark holds too. */
@@ -57,7 +57,7 @@ function reach(dim, p, u, before) {
 function burnOne(dim, { x, y, z }) {
   const b = dim.getBlock({ x, y, z }); if (!b || !(b.isAir || DRY.has(b.typeId))) return b?.typeId === SIGN;        // asked again: three seconds have gone by
   if (TALL.has(b.typeId)) { const up = dim.getBlock({ x, y: y + 1, z }); if (up?.typeId === b.typeId) up.setType(AIR); }
-  put(b, sign(grain(x, z) % 5 ? "ash" : "cone")); return true;
+  put(b, sign(grain(x, z) % 5 ? "ash" : "open_cone")); return true;
 }
 
 // ---- days
@@ -105,7 +105,7 @@ function shed(dim, p, u, fallen) {
 function rowsOf(dim, r, p, to) {
   const from = p[SHOWN], had = from === UNTOUCHED ? 0 : from >> 3, stage = to >> 3, deep = to & 7, fallen = [], out = []; let before, trees = 0, last = -Infinity;
   const all = (f) => { for (let u = -U; u <= U; u++) out.push(() => f(u)); };
-  const isCone = (c) => c.kind === "mark" && c.b.permutation.getState("qol:mark") === "cone";
+  const isCone = (c) => c.kind === "mark" && c.b.permutation.getState("qol:mark") === "open_cone";
   const each = (f) => all((u) => { for (let v = -V; v <= V; v++) { const c = column(dim, p, u, v); if (c) f(c, u); } });
   if (stage && !had) all((u) => { before = reach(dim, p, u, u === -U ? undefined : before); for (const [v, c] of before) if (!burnOne(dim, c)) before.delete(v); });
   if (stage && (!had || from === SLABS)) all((u) => shed(dim, p, u, fallen));
@@ -219,7 +219,7 @@ export const FIRE = {
     if (!r) return "§7No deep litter yet. Walk through a giant taiga for a minute: §f/locate biome minecraft:mega_taiga";
     if (!allowed()) return "§7No fire while mob griefing or fire spread is off.";
     if (line) return "§7One burns already.";
-    const p = r.fire, q = at(p, -U - 7, 0); r.l = DEEP; p[MARKS] |= DUE; p[DAY] = today() - 1; if (p[SHOWN] === UNTOUCHED) p[SHOWN] = 0; changed(); save();
+    const p = r.fire, q = at(p, -U - 7, 0); r.l = DEEP; delete r.f; p[MARKS] |= DUE; p[DAY] = today() - 1; if (p[SHOWN] === UNTOUCHED) p[SHOWN] = 0; changed(); save();
     player.teleport({ x: q.x + 0.5, y: p[Y] + 4, z: q.z + 0.5 }, { facingLocation: { x: p[X], y: p[Y], z: p[Z] } });
     try { follow({ dim: player.dimension, players: [player], day: today(), force: true }, `${squareOf(p[X])},${squareOf(p[Z])}`, r); } catch (e) { if (!unloaded(e)) throw e; }      // deep litter first
     return "§6The quiet fire§f: smoke first, then the embers.";
