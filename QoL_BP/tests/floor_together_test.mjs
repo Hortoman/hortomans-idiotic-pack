@@ -32,6 +32,9 @@ const ash = [...w.m].filter(([k, t]) => t === F.SIGN && !k.includes("#") && ["as
 ok(r.fire.slice(0, 4).join() === where && r.f === day && ash > 60, `the fire keeps its stretch and burns it: ${ash} black`);
 ok(w.typeAt(body[2], body[3], body[4]) === CARCASS, "and goes round the body");
 
+// ---- bark on the ground beside a body is no house either
+scene(false); { const keep = FIRE.look; FIRE.look = () => false; rabbit(40, 40); const [r2, g2] = graves()[0]; w.getBlock({ x: g2[2] + 2, y: g2[3], z: g2[4] }).setType("qol:bark_slab"); back(g2[2], g2[4]); r2.d = day = 11; looks(2); ok(graves()[0]?.[1][0] === 13, "a slab of bark beside it: the grave goes on"); FIRE.look = keep; }
+
 // ---- a grave opens a hole in the litter, so the fire comes later
 scene(false); const burn = FIRE.look; FIRE.look = () => false; rabbit(40, 40); const [g, one] = graves()[0]; g.l = 4; g.d = day; back(one[2], one[4]); clock(6); day = 11; g.d = 11; looks(2);
 ok(one[0] === 13 && g.l === 3, `the ring takes one step of litter: ${g.l}`); looks(4); ok(g.l === 3, "once");

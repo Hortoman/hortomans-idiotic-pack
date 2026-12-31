@@ -76,6 +76,7 @@ In the record: `r.fire = [x, y, z, way, shown, day, marks]`, explained at the he
 
 - **A grave takes one step of litter** when its ring is made: a square where something works burns later, and three wide.
 - **The fire goes round a small body;** it is no house. Any other block of a new trade counts as built: name it in `quiet` of `floor_fire.js`, or the fire gives up its stretch.
+- **Bark beside a body** does not end its grave. A body in ground that burnt still sinks, but no ring comes: the black turns green by itself.
 - **A log is never laid in the fire's stretch** nor within its eight blocks (`inStretch`).
 
 ## Commands (cheats)

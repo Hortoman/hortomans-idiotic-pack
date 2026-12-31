@@ -24,7 +24,7 @@ Nothing from here sees the game. There are three levels, never mixed up:
 - `handoff_check.py` only sees the first name of `export const A = 1, B = 2`: one export per line.
 - Mojang's sample files: `git clone` of `Mojang/bedrock-samples` works; so did single files from `raw.githubusercontent.com` (2026-12-31).
 - **A player on the official server, without a phone:** a small pack of its own beside ours that depends on `@minecraft/server-gametest` and calls `spawnSimulatedPlayer`; the world needs the Beta APIs experiment. Turn fall damage off and give it resistance and regeneration first, or it dies of its own arrival and answers nothing. It walks, stands, enters the zoo and plays the Automatic Test; it draws nothing. Copy the packs into the server's folders, no `.mcaddon` needed.
-- Tests with a time budget (`rush_test`) may fail when all run at once on a busy computer: run them alone before believing it.
+- Tests with a time budget (`rush_test`; `minimap_ux_test` in its line of the scanner, about one run in ten on a busy computer, counted 2026-12-31) may fail when all run at once on a busy computer: run them alone before believing it.
 - What he has to try: [game tests](../../playgrounds/T3-game-tests/tasks.md). What he already confirmed is at the top of that page.
 
 **A prover needs a spoiler (2026-12-31).** Before trusting a script that says "0 failures", break good plans on purpose, many ways, and count how many it catches. A first prover for dug plans had two blind spots that only this and a second reader showed: "they touch" is not "one can walk it". Walk every joint with a body of the real size. Where it comes from: the [super nests](../game/hortoark-nests.md).

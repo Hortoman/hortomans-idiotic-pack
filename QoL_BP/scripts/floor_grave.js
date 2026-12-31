@@ -5,6 +5,7 @@ import { world, system, BlockVolume } from "@minecraft/server";
 import { timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
 import { SIGN, squareOf, recordOf, records, touch, changed, save, today, floorOn, around, isWood, wild, logsIn, carpentry, farFromMounds, watched, groundAt, sortOf, sign, put, sprout, later, soon, unloaded } from "./floor.js";
+import { BARK } from "./floor_fire.js";
 
 export const CARCASS = "qol:floor_carcass";
 // Small, from the game's own files (1.26.71): no wider than .6 and no higher than 1 as it stands, at most 6 health when grown. The size alone will not do: a wolf is as big as a chicken. The young of the two hunters that size count, and no wolf.
@@ -42,7 +43,7 @@ const trunks = (dim, x, y, z) => logsIn(dim, { x: x - 1, y, z: z - 1 }, { x: x +
 function still(dim, g) {
   const [step, , x, y, z] = g, here = dim.getBlock({ x, y, z });
   if (step < RING ? here?.typeId !== CARCASS : ROUND.filter((c) => soil(dim, g, c)).length < 3) return false;
-  return sortOf(dim.getBlock({ x, y: y + 1, z }).typeId).soft && wild(dim, { x: x - 2, y: y - 1, z: z - 2 }, { x: x + 2, y: y + 3, z: z + 2 }, [SIGN, CARCASS]) && !trunks(dim, x, y, z) && !logNear(x, z);
+  return sortOf(dim.getBlock({ x, y: y + 1, z }).typeId).soft && wild(dim, { x: x - 2, y: y - 1, z: z - 2 }, { x: x + 2, y: y + 3, z: z + 2 }, [SIGN, CARCASS, BARK]) && !trunks(dim, x, y, z) && !logNear(x, z);
 }
 function giveUp(dim, r, g) {
   const b = dim.getBlock({ x: g[2], y: g[3], z: g[4] }); if (b?.typeId === CARCASS) b.setType(AIR);

@@ -20,7 +20,8 @@ const U = 8, V = 4, STEEP = 2;                                 // half its lengt
 const BEAT = 20, BEATS = 3;                                    // ticks between two burns of whoever stands in it; beats for one block of way: 1 block in 3 seconds, a player walks 13
 const EVENING = 10500, SEEN = 64, START = 40, LEFT = 64;       // smoke from this hour on; how far away it is shown, may begin, and is given up
 const NEAR = 30, FAR = 60, CLOSE = 14, EDGE = 12, FULL = 110;  // where a stretch may be chosen; how near one may stand when it changes; how far from the edge of its square; how much of its 153 blocks must burn
-const BARK = "qol:bark_slab", AIR = "minecraft:air", LITTER = "minecraft:leaf_litter", TREE = "minecraft:spruce_sapling";
+export const BARK = "qol:bark_slab";
+const AIR = "minecraft:air", LITTER = "minecraft:leaf_litter", TREE = "minecraft:spruce_sapling";
 const DRY = new Set(["leaf_litter", "short_grass", "fern", "short_dry_grass", "tall_dry_grass", "deadbush", "bush", "tall_grass", "large_fern"].map((n) => `minecraft:${n}`));
 const TALL = new Set(["minecraft:tall_grass", "minecraft:large_fern"]);
 const EARTH = new Set(["podzol", "grass_block", "dirt", "coarse_dirt", "moss_block", "mycelium"].map((n) => `minecraft:${n}`));      // what a tree or a fern comes up on
@@ -159,7 +160,7 @@ function light(c) {
     if (!quiet(c.dim, p)) { lose(r); return true; }
     burnt(r, c.day, i, j); save();
     const o = (line = { dim: c.dim, p, row: -U - 1, beat: 0, on: undefined }), go = timed("floor", () => { if (line !== o) return; try { if (step(o)) { system.runTimeout(go, BEAT); return; } } catch (e) { if (!unloaded(e)) warnOnce("floor-fire", e); } if (line === o) line = undefined; });
-    go(); return true;
+    system.runTimeout(go, 1); return true;
   }
   return false;
 }
@@ -207,7 +208,7 @@ export const FIRE = {
     return false;
   },
   start() {                                                    // the first question of each kind is dear: now, and not in a look
-    for (const { location: a, dimension } of overworld().slice(0, 1)) try { const b = { x: Math.floor(a.x), y: Math.floor(a.y), z: Math.floor(a.z) }; wild(dimension, b, b, [SIGN, BARK]); has(dimension, b, b, TREE); has(dimension, b, b, BARK); } catch { /* not loaded */ }
+    for (const { location: a, dimension } of overworld().slice(0, 1)) try { const b = { x: Math.floor(a.x), y: Math.floor(a.y), z: Math.floor(a.z) }; wild(dimension, b, b, [SIGN, BARK, CARCASS]); has(dimension, b, b, TREE); has(dimension, b, b, BARK); } catch { /* not loaded */ }
   },
   stop() { line = undefined; drawing.clear(); },
   tell(r, now) {
