@@ -11,6 +11,13 @@ export const HILT = "qol:broken_hilt", EYED = "qol:chainsword_eyed", GLIMMER = "
 export const BREAKING = "qol:chainsword_breaking", BREAKS = 2031, OPENS = 677, FALLS = 1354, BLADES = [SWORD, EYED, GLIMMER, BREAKING, AWAKE], FEEDS = [EYED, GLIMMER, BREAKING], USED = "qol:used";
 const FORCE = { out: 1.6, back: 1.8, chain: 24, damage: 10, lunge: 1.6 }, FREE = { out: 3.2, back: 3.6, chain: 48, damage: 15, lunge: 3.2 };
 export const force = (id) => id === AWAKE ? FREE : FORCE;
+/** T52: called when a swing begins, f(player): the gun comes into the hand (lasergun.js) */
+export const onGrab = [];
+const spent = new Set();        // he crouched to let go of the chain: until he stands up, that crouch means nothing else
+export function crouchSpent(player) { if (!spent.has(player.id)) return false; if (player.isSneaking) return true; spent.delete(player.id); return false; }
+export const swinging = (id) => flying.get(id)?.mode === "swing";
+// THE KICK (his order, 2026-12-31): being pulled to an enemy ends an arm's length before it with a kick. It flies back, is slow and weak for a moment, and you hop away from it. What does not move (bosses) throws you back farther instead
+export const KICK = { reach: 2.6, damage: 4, away: 1.7, up: 0.45, dazed: 30, back: 0.45, off: 1.3 };
 export const bigTargets = [];   // for bodies far larger than their point on the floor: f(dim, at) -> { e, where(), struck(damage, player) } (humbaba.js)
 export const SPEED = 1.6, BACK_SPEED = 1.8, GRAVITY = 0.03, CHAIN = 24, DAMAGE = 10, HIT_R = 1.1, LUNGE_TICKS = 40, LUNGE_SPEED = 1.6, GIVE_UP = 600;
 export const SWING_HIGH = 3, SWING_G = 0.08, SWING_DRAG = 0.99, SWING_PUSH = 0.035;
@@ -56,6 +63,10 @@ export function fed(player, at, away = false) {
     return count(player, c, i, it, (read(it, USED) ?? 0) + 1, at);
   } catch (e) { warnOnce("chain-fed", e); }
 }
+/** The same for a sword under the barrel of a gun (gun_melee.js): `put` sets it back in its place. It opens, cracks and breaks there as it would in the hand. */
+export function fedUnder(player, it, put, at) {
+  try { if (!FEEDS.includes(it?.typeId)) return undefined; return count(player, { setItem: (_, v) => put(v) }, 0, it, (read(it, USED) ?? 0) + 1, at); } catch (e) { warnOnce("chain-under", e); }
+}
 /** Digging wears a sword too, and the game does that alone. Its own bar is let near the count, never past it, so that the game cannot break the sword before the eye does. */
 export function minded(player) {
   const c = bag(player), i = player.selectedSlotIndex ?? 0, it = c.getItem(i); if (!FEEDS.includes(it?.typeId)) return;
@@ -90,10 +101,10 @@ function lunge(player, s) {
 }
 // 2.16.0 (owner: "lunge right to the item, not a fixed distance", no slow falling): the player is carried to the blade itself, tick by tick; a wall stops him
 const free = (dim, p) => !solid(dim, p) && !solid(dim, { x: p.x, y: p.y + 1.5, z: p.z });
-function pull(player, s) {
+function pull(player, s, short = 0) {
   const dim = player.dimension, from = player.location, goal = { x: s.pos.x, y: s.pos.y - 0.5, z: s.pos.z }, d = sub(goal, from), n = len(d);
-  if (n < 0.4) return false;
-  const k = Math.min(1, force(s.blade).lunge / n), bits = Math.max(1, Math.ceil(n * k / 0.8)); let to, up = 0;
+  if (n < 0.4 + short) return false;
+  const k = Math.min(1, force(s.blade).lunge / n, (n - short) / n), bits = Math.max(1, Math.ceil(n * k / 0.8)); let to, up = 0;
   for (let i = 1; i <= bits; i++) {                                   // looked at every .8 blocks: at this speed a thin wall was jumped over
     const next = add(from, d, k * i / bits); next.y += up;
     if (!free(dim, next)) { if (!up && free(dim, { ...next, y: next.y + 1 })) { up = 1; next.y += 1; } else break; }
@@ -101,7 +112,24 @@ function pull(player, s) {
   }
   if (!to) return false;
   try { player.teleport(to); } catch (e) { warnOnce("chain-lunge", e); return false; }
-  return k < 1;   // true while there is still way to go
+  return k < 1 && n * (1 - k) > short + 0.01;   // true while there is still way to go
+}
+const alive = (t) => { try { return !!t && t.isValid !== false && (t.getComponent("minecraft:health")?.currentValue ?? 1) > 0; } catch { return false; } };
+/** how far the legs are from its flank: for a big body its box counts, not its middle */
+const gapTo = (player, s) => { const c = chest(player), q = s.pos; return Math.hypot(c.x - q.x, (c.y - q.y) * 0.6, c.z - q.z); };
+export function kick(player, s) {
+  const t = s.target, dim = player.dimension, c = player.location, q = s.pos; let x = q.x - c.x, z = q.z - c.z, n = Math.hypot(x, z);
+  if (n < 0.2) { const v = player.getViewDirection(); x = v.x; z = v.z; n = Math.hypot(x, z) || 1; } x /= n; z /= n;
+  const was = t.location, foot = { x: q.x - x * 0.4, y: q.y, z: q.z - z * 0.4 };
+  try { t.applyDamage(KICK.damage, { cause: "entityAttack", damagingEntity: player }); if (s.big?.e === t) s.big.struck(KICK.damage, player, q); } catch (e) { warnOnce("kick-hit", e); }
+  try { t.addEffect("slowness", KICK.dazed, { amplifier: 4, showParticles: false }); t.addEffect("weakness", KICK.dazed, { amplifier: 9, showParticles: false }); } catch { /* nothing dazes it */ }
+  try { t.applyKnockback({ x: x * KICK.away, z: z * KICK.away }, KICK.up); } catch { /* it does not move */ }
+  const hop = (k, up) => { try { player.applyKnockback({ x: -x * k, z: -z * k }, up); } catch (e) { warnOnce("kick-hop", e); } };
+  hop(KICK.back, 0.3);
+  later(3, () => { if (!alive(t)) return; const l = t.location; if ((l.x - was.x) * x + (l.z - was.z) * z < 0.35) hop(KICK.off, 0.42); });          // it stood like a wall: then it is you who flies
+  try { player.playAnimation("animation.qol.kick", { controller: "qol_kick", blendOutTime: 0.1 }); } catch (e) { warnOnce("kick-move", e); }
+  try { dim.spawnParticle("minecraft:critical_hit_emitter", foot); } catch {} try { player.runCommand("camerashake add @s 0.4 0.2 rotational"); } catch {}
+  sound(dim, "qol.gun.butt", foot, 0.7); sound(dim, "game.player.attack.strong", foot, 0.8);
 }
 // ROPE SWING (T12): the blade stuck in a block above you while you are falling = you hang from the chain and swing. Walk keys push, sneak lets go
 // (you keep your speed and the sword comes back), use still pulls you to the blade, touching ground ends it with the blade left where it is.
@@ -113,8 +141,10 @@ function grab(player, s, tick) {
   const v = player.getVelocity?.() ?? { x: 0, y: 0, z: 0 };
   s.mode = "swing"; s.t0 = tick; s.v = { x: v.x, y: v.y, z: v.z }; s.rope = Math.min(force(s.blade).chain, len(sub(chest(player), s.pos)));
   sound(player.dimension, "item.trident.return", player.location, 0.6);
+  for (const f of onGrab) { try { f(player); } catch (e) { warnOnce("chain-grab", e); } }
 }
 function letGo(player, s) {
+  spent.add(player.id);
   const v = s.v;
   retrieve(player);
   try { player.applyKnockback({ x: v.x * 1.2, z: v.z * 1.2 }, Math.max(0.3, v.y + 0.3)); } catch (e) { warnOnce("chain-letgo", e); }
@@ -193,7 +223,9 @@ export function step(player, s, tick) {
     if (flying.get(player.id) !== s) return;
   } else if (s.mode === "lunge") {
     if (s.target?.isValid) s.pos = heart(s);
-    if (tick - s.t0 > LUNGE_TICKS || !pull(player, s)) return retrieve(player);
+    const enemy = alive(s.target);
+    if (enemy && gapTo(player, s) <= KICK.reach) { kick(player, s); return retrieve(player); }
+    if (tick - s.t0 > LUNGE_TICKS || !pull(player, s, enemy ? KICK.reach - 1 : 0)) { if (enemy && gapTo(player, s) <= KICK.reach + 0.6) kick(player, s); return retrieve(player); }
   }
   try { s.e.teleport(s.pos, { rotation: rotOf(s.mode === "back" ? { x: -s.vel.x, y: -s.vel.y, z: -s.vel.z } : s.vel) }); } catch {}
   if (tick % 2 === 0) { leash(dim, chest(player), s.pos); if (s.blade === AWAKE || (s.blade === BREAKING && tick % 4 === 0) || (s.blade === GLIMMER && tick % 8 === 0)) try { dim.spawnParticle("qol:violet", s.pos); } catch {} }
@@ -212,7 +244,7 @@ export function chainswordTick(tick) {
     for (const id of new Set(players.map((p) => p.dimension))) { try { for (const e of id.getEntities({ type: THROWN })) if (!owned.has(e.id)) e.remove(); } catch {} }
   }
 }
-export function chainswordForget(id) { const s = flying.get(id); flying.delete(id); try { s?.e.remove(); } catch {} }
+export function chainswordForget(id) { spent.delete(id); const s = flying.get(id); flying.delete(id); try { s?.e.remove(); } catch {} }
 export function giveChain(player, id, n = 1) { try { bag(player).addItem(new ItemStack(id, n)); return true; } catch (e) { warnOnce("give-chain", e); return false; } }
 /** For trying them out: every stage, the third ten blows before its end. */
 export function giveEyes(player) {

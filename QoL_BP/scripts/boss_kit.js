@@ -19,6 +19,7 @@ import { warnOnce } from "./util.js";
 import { gripped } from "./thirdview.js";
 import { weights, draw, note, near as nearest, mix, turn, angle } from "./boss_brain.js";
 import { BODIES_OF_LIMBS } from "./lasers.js";
+import { bayonet } from "./gun_melee.js";
 
 export const rnd = (a, b) => a + Math.random() * (b - a), alive = (e) => { try { return !!e && e.isValid; } catch { return false; } };
 export const xyz = (v) => ({ x: v[0], y: v[1], z: v[2] });
@@ -53,7 +54,7 @@ export function sharp(item) {
   if (!item) return 1; let s = 0; try { s = item.getComponent("minecraft:enchantable")?.getEnchantment("sharpness")?.level ?? 0; } catch {}
   return (EDGE[item.typeId.replace("minecraft:", "")] ?? 1) + s * 1.25;
 }
-const held = (p) => { try { return p.getComponent("minecraft:equippable")?.getEquipment("Mainhand"); } catch { return undefined; } };
+const held = (p) => { try { const it = p.getComponent("minecraft:equippable")?.getEquipment("Mainhand"); return /^qol:(laser_(gun|shotgun|rifle)|postal)/.test(it?.typeId ?? "") ? bayonet(p) ?? it : it; } catch { return undefined; } };   // a gun strikes with what is under its barrel
 const eye = (p) => { const h = p.getHeadLocation(); return [h.x, h.y, h.z]; }, look = (p) => { const v = p.getViewDirection(); return [v.x, v.y, v.z]; };
 const RIVAL = 2;          // boss against boss, or nobody would watch to the end
 const isPlayer = (p) => p.typeId === "minecraft:player";

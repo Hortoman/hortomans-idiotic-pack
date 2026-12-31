@@ -125,14 +125,19 @@ for (const os of ["Desktop", "Console", null]) { const p = player({ os }); settl
 { const p = player({ cfg: { hudButton: false } }); settle(p, true); ok(has(p), "HUD button switched off on a phone: the item comes back");
   const q = player({ cfg: { hudButton: false, menuItem: false } }); settle(q, true); ok(has(q), "both switched off on a phone: the item comes back all the same"); }
 
+// ---- T52: a gun in the hand, its ability on a button
+{ const p = player({ cfg: { minimap: true } }), G = await import("./scripts/lasergun.js"); fresh(); p.isSneaking = false; Object.assign(p, { getEntitiesFromViewDirection: () => [], getHeadLocation: () => ({ x: 0.5, y: 66.6, z: 0.5 }), getViewDirection: () => ({ x: 1, y: 0, z: 0 }), startItemCooldown() {}, spawnParticle() {}, playSound() {}, runCommand() {} }); p.bag[2] = { typeId: "qol:laser_gun_iron" }; p.slot = 0; let s = draw(p, 3); ok(/§d§4/.test(s) && !/§d§6/.test(s), "no gun in the hand: the map button, as ever");
+  p.slot = 2; s = draw(p, 3); ok(/§d§6/.test(s) && /§d§g/.test(s) && !/§d§4/.test(s) && /§d§5/.test(s), "a gun: its button with a golden sign, and the map moves into the wheel");
+  p.bag[3] = { typeId: "qol:tantalum_nugget", amount: 9 }; system.currentTick += 40; choose(p, 7); ok(p.slot === 2 && G.gunInHand(p).ready === false, `pressed: the ability is used and the gun is back in the hand (${p.slot})`); s = draw(p, 3); ok(/§d§6/.test(s) && /§d§m/.test(s) && !/§d§g/.test(s), "and the sign goes dark");
+  p.bag[7] = { typeId: "minecraft:torch" }; ok(!/§d§6/.test(draw(p, 3)), "slot 8 in use: no gun button"); choose(p, 7); ok(p.slot === 7, "and the torch can be taken"); p.bag[7] = undefined; p.slot = 2; CFG.getCfg(p).gunButton = false; ok(/§d§4/.test(draw(p, 3)), "switched off: the map button is back"); }
 // ---- every button of the HUD
-{ const C = HB.CODES, bad = [], KEY = { [C.map]: 8, [C.mapByNine]: 9 }; let n = 0;
+{ const C = HB.CODES, bad = [], KEY = { [C.map]: 8, [C.mapByNine]: 9, [C.gun]: 8 }; let n = 0;
   for (const [name, b] of Object.entries(hud)) if (b?.type === "button") {
     const keys = b.button_mappings.map((m) => m.to_button_id), code = /_(\d)$/.exec(name)?.[1]; n++;
     if (keys.length !== 1 || !b.prevent_touch_input || b.consume_event !== true || b.button_mappings[0].consume_event !== true) bad.push(name);
     if (keys[0] !== `button.slot_${KEY[code] ?? 9}` || code && !JSON.stringify(b.bindings).includes("§d§" + code)) bad.push(name);
   }
-  ok(!bad.length && n === 27, `the ${n} buttons press one key each, the one hud_buttons.js reads (${bad})`);
+  ok(!bad.length && n === 28, `the ${n} buttons press one key each, the one hud_buttons.js reads (${bad})`);
   const art = JSON.stringify(hud).match(/textures\/ui\/qol_(btn|sign)_\w+/g), { existsSync } = await import("node:fs");
   ok(art.every((t) => existsSync(`${RP}/${t}.png`)), "every picture of theirs exists"); }
 

@@ -16,3 +16,4 @@ export const BlockPermutation = { resolve: (id, st) => (early("BlockPermutation"
 globalThis.__fire = (grp, name, e) => { for (const f of subs[grp + "." + name] || []) f(e); };
 export const ItemLockMode = { inventory: "inventory", none: "none", slot: "slot" };
 export class EnchantmentType { constructor(id) { this.id = id; } }
+export class MolangVariableMap { constructor() { this.v = {}; } setFloat(k, n) { if (!Number.isFinite(n)) throw new Error("not a number: " + k); this.v[k] = n; } }

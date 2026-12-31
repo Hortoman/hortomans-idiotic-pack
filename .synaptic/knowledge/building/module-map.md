@@ -150,8 +150,12 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 
 | File | What it does |
 |---|---|
-| lasers.js | the ray, the beam, saved-up damage, the alien's shot, jam |
-| lasergun.js | the player's guns, shotguns and rifles: heat, heads, friends, help for thumbs |
+| lasers.js | the ray, the beam, the fixed figure of the pellets, the alien's shot, jam |
+| gun_melee.js | the gun as a weapon of the hand: the off hand's weapon as a bayonet, its damage, enchantments and wear, putting it on and off |
+| gun_damage.js | how a blow is dealt within the half second a hurt mob is protected; finds out which of three ways the game has |
+| gun_feel.js | what a shot looks and sounds like, and the wires (cooldowns) by which the gun in the hand hears of it |
+| gun_data.js | generated from `design/gun_specs.json` by `make_lasers.py`: every number of the guns |
+| lasergun.js | the player's guns: bursts, heat, the ability of each, heads, friends, help for thumbs |
 | portal.js | the Martian Beacon |
 | boss_brain.js | What any boss needs to choose: weights by distance, cooldown, repetition; limb-to-body distance. Pure, no game calls |
 | boss_kit.js | The engine of any boss fight: body, driving, aiming, strings, true limbs, catching, breath, fury, broken parts, harmless lightning. Boss-specific things come in through `bossKit({...})`. [Pipeline](boss-pipeline.md) |

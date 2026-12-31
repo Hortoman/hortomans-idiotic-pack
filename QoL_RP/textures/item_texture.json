@@ -143,11 +143,11 @@
     "qol_chainsword_awake": {
       "textures": "textures/items/qol_chainsword_awake"
     },
-    "qol_laser_blaster": {
-      "textures": "textures/items/qol_laser_gun_iron"
-    },
     "qol_hydra_egg": {
       "textures": "textures/items/qol_hydra_egg"
+    },
+    "qol_laser_blaster": {
+      "textures": "textures/items/qol_laser_gun_iron"
     }
   }
 }

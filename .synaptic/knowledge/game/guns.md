@@ -10,6 +10,8 @@ tags: [game, guns, mars]
 
 Numbers and recipes: `FEATURES.md`, "Guns". Here, the decisions.
 
+**2.95.0 (T52, untested in game): looks, damage, abilities, traits, bayonet.** Every decision, his and mine, and what is only believed: [design](../../playgrounds/T52-guns/design.md). Numbers in `design/gun_specs.json` alone. Where a line below disagrees (kick from the button, `wound()` in `lasers.js`, shotguns' dice, one wait for all guns), the design wins.
+
 - Every laser is a straight ray that hits at once, with one beam and no particles (2.19.0; he saw the old ones fly in strange directions).
 - Player guns never jam and have no spread; hold to keep firing, one shot per 10 ticks so each one hurts. The alien's gun keeps spread and jams.
 - Copper hits hardest, then gold, then iron: by conductivity (his idea). Beams: iron green, copper blue, gold red.
@@ -40,5 +42,5 @@ Numbers and recipes: `FEATURES.md`, "Guns". Here, the decisions.
 **Tested in game:** guns and shotguns work, he says (2026-12-27). Before 2.19.0 they "work strange".
 **Ideas:** P3 and P4 in [ideas](../../proposals/INDEX.md).
 
-Files: `scripts/lasergun.js`, `lasers.js`, `portal.js`, `make_lasers.py`, `design/held.py`, `make_beam.py`, `make_ores.py`.
+Files: `scripts/lasergun.js`, `gun_damage.js`, `gun_feel.js`, `gun_melee.js`, `lasers.js`, `portal.js`, `make_lasers.py`, `design/guns2.py`, `design/gun_specs.json`, `make_gun_fx.py`, `make_beam.py`, `make_ores.py`.
 Original: [LASER_GUNS](../../references/raw/2026-12-26/docs/LASER_GUNS.md)

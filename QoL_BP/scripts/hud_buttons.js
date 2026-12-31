@@ -1,5 +1,6 @@
 // Buttons on the HUD. A HUD button can only press keys, so each one presses ONE hotbar key and the script reads the change of slot:
 //   main button   slot 9: the Quick Wheel. Proved on Android.
+//   gun button    slot 8 while a gun is in the hand (T52): its ability. The map button then presses slot 9 and the wheel opens, with the map in it.
 //   map button    slot 8: the Map page. Slot 8 in use: it presses slot 9 and the wheel opens, with the map in it.
 // One key each: a phone sends only the first key of a press (seen on Android with 2.84: two keys only moved the hand).
 // A slot counts as a button only while it is empty (or holds the Pack Menu), so nobody's item is ever out of reach.
@@ -12,13 +13,15 @@ export const MENU_SLOT = 8;
 export const MAP_SLOT = 7;
 const GOT = "qol:got_menu", TAKEN = "qol:menu_item_taken", REVIVED = "qol:map_button_one_key";
 // hud_gen.py draws the button of each code. compass: the map button stands round the compass, so its own map sign is not drawn.
-export const CODES = { main: "1", map: "4", mapByNine: "5", compass: "c" };
+export const CODES = { main: "1", map: "4", mapByNine: "5", compass: "c", gun: "6" };
+// the sign on the gun button: golden when the ability is ready, dark while it is not
+export const GUN_SIGNS = { gun: ["g", "m"], shotgun: ["h", "n"], rifle: ["i", "o"], postal: ["j", "p"], postal_rifle: ["k", "s"] };
 const REST = 20, SAY_AFTER = 60;
 
 const live = new Map();
 const of = (id) => {
   let s = live.get(id);
-  if (!s) { s = { hand: 0, rest: 0, taken: 0, said: false, ride: undefined, rideAt: -999, mapOn: false, n: { nine: 0, map: 0 } }; live.set(id, s); }
+  if (!s) { s = { hand: 0, rest: 0, taken: 0, said: false, ride: undefined, rideAt: -999, mapOn: false, gunOn: false, n: { nine: 0, map: 0, gun: 0 } }; live.set(id, s); }
   return s;
 };
 export function buttonsForget(id) { live.delete(id); }
@@ -57,6 +60,9 @@ export function ridden(player) {
 }
 let mountTest = () => false;
 export function setMountTest(fn) { mountTest = fn; }
+let gunState = () => undefined;
+/** f(player) -> { kind, ready } with a gun in the hand, else undefined */
+export function setGunState(fn) { gunState = fn; }
 
 /** The map button was dead before 2.86.1, and the pack told people to switch it off, or did it by itself: it comes back on, once. */
 function reviveMapButton(player, cfg) {
@@ -70,13 +76,16 @@ export function buttonCodes(player, { mini, giant, compass }) {
   const s = of(player.id);
   let hand = 0;
   try { hand = player.selectedSlotIndex ?? 0; } catch {}
-  s.mapOn = false;
+  s.mapOn = s.gunOn = false;
   if (cfg.hudButton === false) { s.rest = s.taken = 0; return ""; }
   reviveMapButton(player, cfg);
   const nine = slotState(player, MENU_SLOT), wantsMap = cfg.mapButton !== false && (mini || giant);
-  s.mapOn = wantsMap && onTouch(player) !== false && slotState(player, MAP_SLOT) === "free";
+  let gun; if (cfg.gunButton !== false && !giant && onTouch(player) !== false && slotState(player, MAP_SLOT) === "free") { try { gun = gunState(player); } catch (e) { warnOnce("gun-button", e); } }
+  // the hand jumps to slot 8 for a moment when the button is pressed: until it is back the button stays as it was
+  s.gunOn = !!gun;
+  s.mapOn = wantsMap && !gun && onTouch(player) !== false && slotState(player, MAP_SLOT) === "free";
   // The game reports no change when the slot is already in the hand, and its button would be dead: step off it.
-  const dead = hand === MENU_SLOT && nine === "free" || hand === MAP_SLOT && s.mapOn;
+  const dead = hand === MENU_SLOT && nine === "free" || hand === MAP_SLOT && (s.mapOn || s.gunOn);
   if (!dead) { s.hand = hand; s.rest = 0; }
   else if (++s.rest >= REST) { s.rest = 0; try { player.selectedSlotIndex = s.hand; } catch {} }
   let out = "";
@@ -85,19 +94,21 @@ export function buttonCodes(player, { mini, giant, compass }) {
     s.said = true;
     say(player, "§eThe pack's button is hidden: slot 9 holds something else. §7Empty slot 9 to get it back, or look straight down and crouch.");
   }
+  if (gun) out += CODES.gun + GUN_SIGNS[gun.kind][gun.ready ? 0 : 1];
   // With the Full Map open slot 9 closes it, so its options button needs slot 8.
   const code = s.mapOn ? CODES.map : wantsMap && mini && nine === "free" ? CODES.mapByNine : "";
   if (code) out += code + (compass ? CODES.compass : "");
   return out;
 }
 
-/** Reads one change of slot. Gives undefined for an ordinary one, or { button: "map" or "nine", from }: from is the slot the hand goes back to. */
+/** Reads one change of slot. Gives undefined for an ordinary one, or { button: "map", "gun" or "nine", from }: from is the slot the hand goes back to. */
 export function readPress(player, was, now, item) {
   const s = of(player.id), empty = !item || item.typeId === MENU_ITEM;
+  if (now === MAP_SLOT && s.gunOn && empty) { s.n.gun++; return { button: "gun", from: was === MENU_SLOT ? s.hand : was }; }
   if (now === MAP_SLOT && s.mapOn && empty) { s.n.map++; return { button: "map", from: was === MENU_SLOT ? s.hand : was }; }
   if (now !== MENU_SLOT) return undefined;
   if (empty) s.n.nine++;
-  return { button: "nine", from: was === MAP_SLOT && s.mapOn ? s.hand : was };
+  return { button: "nine", from: was === MAP_SLOT && (s.mapOn || s.gunOn) ? s.hand : was };
 }
 
 // ---- the Pack Menu item
