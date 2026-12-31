@@ -4,7 +4,7 @@
     "description": {
       "identifier": "qol:rock_troll",
       "materials": {
-        "default": "entity_alphatest"
+        "default": "entity"
       },
       "textures": {
         "default": "textures/entity/qol_rock_troll"

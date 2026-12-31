@@ -4,7 +4,7 @@
     "description": {
       "identifier": "qol:amblypygid",
       "materials": {
-        "default": "entity_alphatest"
+        "default": "entity"
       },
       "textures": {
         "umber": "textures/entity/qol_amblypygid_umber",
