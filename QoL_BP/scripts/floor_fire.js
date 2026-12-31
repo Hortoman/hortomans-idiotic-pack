@@ -6,7 +6,7 @@
 import { world, system, BlockVolume } from "@minecraft/server";
 import { timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
-import { SQUARE, DEEP, SIGN, squareOf, recordOf, records, touch, changed, save, today, luck, floorOn, overworld, around, isWood, wild, carpentry, logsIn, farFromMounds, watched, sortOf, sign, put, later, unloaded } from "./floor.js";
+import { SQUARE, DEEP, SIGN, squareOf, recordOf, records, touch, changed, save, today, luck, overworld, around, isWood, wild, carpentry, logsIn, farFromMounds, watched, sortOf, sign, put, later, unloaded } from "./floor.js";
 
 const X = 0, Y = 1, Z = 2, WAY = 3, SHOWN = 4, DAY = 5, MARKS = 6;
 const DUE = 1, BUSY = 2, THIN = 4;                             // smoke has stood; litter was not deep in time, so trades worked; the last fire was a narrow one
@@ -15,10 +15,10 @@ const UNTOUCHED = 7, SLABS = BLACK * 8 + 1;                    // shown: nothing
 const REST = 12, LATER = 4;                                    // days from fire to smoke at least, and up to three more, so that neighbours do not all burn in one night
 const TO_GREEN = 3, TO_TREES = 6;                              // guess: days after the fire
 const LONG = 24;                                               // floor.js works out no more days than these: after a longer absence the depth says nothing about the trades
-const U = 8, V = 4, STEEP = 3;                                 // half its length and width; how far it may rise or fall
+const U = 8, V = 4, STEEP = 2;                                 // half its length and width; how far it may rise or fall
 const BEAT = 20, BEATS = 3;                                    // ticks between two burns of whoever stands in it; beats for one block of way: 1 block in 3 seconds, a player walks 13
 const EVENING = 10500, SEEN = 64, START = 40, LEFT = 64;       // smoke from this hour on; how far away it is shown, may begin, and is given up
-const NEAR = 30, FAR = 60, CLOSE = 14, EDGE = 12, FULL = 100;  // where a stretch may be chosen; how near one may stand when it changes; how far from the edge of its square; how much of its 153 blocks must burn
+const NEAR = 30, FAR = 60, CLOSE = 14, EDGE = 12, FULL = 110;  // where a stretch may be chosen; how near one may stand when it changes; how far from the edge of its square; how much of its 153 blocks must burn
 const BARK = "qol:bark_slab", AIR = "minecraft:air", LITTER = "minecraft:leaf_litter", TREE = "minecraft:spruce_sapling";
 const DRY = new Set(["leaf_litter", "short_grass", "fern", "short_dry_grass", "tall_dry_grass", "deadbush", "bush", "tall_grass", "large_fern"].map((n) => `minecraft:${n}`));
 const TALL = new Set(["minecraft:tall_grass", "minecraft:large_fern"]);
@@ -57,7 +57,7 @@ function reach(dim, p, u, before) {
 function burnOne(dim, { x, y, z }) {
   const b = dim.getBlock({ x, y, z }); if (!b || !(b.isAir || DRY.has(b.typeId))) return b?.typeId === SIGN;        // asked again: three seconds have gone by
   if (TALL.has(b.typeId)) { const up = dim.getBlock({ x, y: y + 1, z }); if (up?.typeId === b.typeId) up.setType(AIR); }
-  put(b, sign(grain(x, z) % 6 ? "ash" : "cone")); return true;
+  put(b, sign(grain(x, z) % 5 ? "ash" : "cone")); return true;
 }
 
 // ---- days
@@ -77,7 +77,6 @@ function day(r, c) {
   if (due) {
     if (!allowed()) p[DAY] = c.day;                            // it waits for the rule, and smokes again before it burns
     else if (c.day > p[DAY] + 1) burnt(r, c.day - 1, c.sx, c.sz);      // its day went by and nobody was near
-    else if (c.day > p[DAY] && c.day < today()) burnt(r, c.day, c.sx, c.sz);
   } else if (c.day >= p[DAY]) {
     if (r.l >= DEEP) { p[MARKS] |= DUE; p[DAY] = c.day; } else if (today() - r.d <= LONG) p[MARKS] |= BUSY;
   }
@@ -91,8 +90,8 @@ function lie(c, deep, thinner) {                               // litter as floo
   const g = here ? c.b.permutation.getState("growth") + 1 : 0;
   if (n > g || (here && thinner && n < g)) put(c.b, n > 0 ? { id: LITTER, states: { growth: n - 1 } } : { id: AIR }); else if (c.kind === "mark") c.b.setType(AIR);
 }
-/** Room for a young tree: earth, and no other tree or sapling within three blocks. */
-const roomy = (dim, { x, y, z }) => { const a = { x: x - APART, y: y - 1, z: z - APART }, b = { x: x + APART, y: y + 2, z: z + APART }; return !logsIn(dim, a, b).length && !has(dim, a, b, TREE); };
+/** Room for a young tree: no sapling within three blocks, no trunk within two. */
+const roomy = (dim, { x, y, z }) => { const near = (n) => [{ x: x - n, y: y - 1, z: z - n }, { x: x + n, y: y + 2, z: z + n }]; return !logsIn(dim, ...near(APART - 1)).length && !has(dim, ...near(APART), TREE); };
 const has = (dim, a, b, id) => dim.containsBlock(new BlockVolume(a, b), { includeTypes: [id] });
 /** Bark that came off lies at the foot of a trunk: three slabs at most, well apart. */
 function shed(dim, p, u, fallen) {
@@ -163,7 +162,7 @@ function light(c) {
 }
 /** One beat. False: it is over. If it broke off, the record says burnt and the land follows when nobody looks. */
 function step(o) {
-  const { dim, p } = o; if (!floorOn() || !allowed() || p[WAY] < 0) return false;
+  const { dim, p } = o; if (!allowed() || p[WAY] < 0) return false;
   const players = overworld(); if (!players.some((q) => gap(q, p) < LEFT)) return false;
   if (o.beat++ % BEATS === 0) {
     if (!quiet(dim, p)) return false;                          // something was built meanwhile: it ends where it is
@@ -203,6 +202,9 @@ export const FIRE = {
     for (const [i, j] of around(c.sx, c.sz)) { const r = recordOf(i, j); if (r?.fire && follow(c, `${i},${j}`, r) && !c.force) return true; }
     if (!c.force) seek(c);
     return false;
+  },
+  start() {                                                    // the first question of each kind is dear: now, and not in a look
+    for (const { location: a, dimension } of overworld().slice(0, 1)) try { const b = { x: Math.floor(a.x), y: Math.floor(a.y), z: Math.floor(a.z) }; wild(dimension, b, b, [SIGN, BARK]); has(dimension, b, b, TREE); has(dimension, b, b, BARK); } catch { /* not loaded */ }
   },
   stop() { line = undefined; drawing.clear(); },
   tell(r, now) {
