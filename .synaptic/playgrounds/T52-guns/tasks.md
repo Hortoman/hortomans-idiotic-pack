@@ -18,7 +18,7 @@
 - [ ] T52.9 Load the pack on the official server (its address was not allowed in this chat, so 2.95.0 went out without it); he shoots. If the strip on the rifle fills, take the old heat bar away (`BACKUP`)
 - [x] T52.16 Three simpler versions of each gun · `design/guns3.py`, `tools/guns_pick.py`
 - [x] T52.17 He picks (2026-12-31): pistol A as fat as B; shotgun C; rifle B "with a clip closer to the front or a bullpup shape and C's barrel"
-- [x] T52.18 His picks in the pack · 2.96.0. The rifle as a bullpup (my choice of his two: it keeps the hint, and with the clip in front it looked like any rifle)
+- [x] T52.18 His picks in the pack · 2.96.0. The rifle went out as a bullpup, my choice of his two; he wanted the magazine in front and had said it first: 2.97.0
 - [ ] T52.10 After his test: strength of kick, shake and sounds, by his words
 - [ ] T52.11 Guns seen on others: both hands on the rifle. Icons in the new shapes. The aliens' gun with the new sounds
 - [x] T52.12 With the release: `FEATURES.md`, `images/guns.png`, [guns](../../knowledge/game/guns.md)
@@ -38,3 +38,4 @@
 - L3 [2026-12-31] Second round. A question the wheel asks (is there a gun in the hand) threw when the bag could not be read, and the whole wheel stayed shut: whatever menu.js or hud.js asks must catch its own faults.
 - L4 [2026-12-31] Turning a bone 90 degrees about y makes its x and z turns the same turn: they add up. Two tries were lost on the cat's sword; set one of them to 0.
 - L5 [2026-12-31] Audit before 2.95.0, three faults mended: crouching to steady a rifle spent the vent on a trifle; the gauge stayed lit half a second after cooling; a wire set to 0 ticks might be refused, now 1.
+- L6 [2026-12-31] His words were "a clip closer to the front or a bullpup shape". When he names two, take the first, or ask.

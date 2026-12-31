@@ -33,6 +33,7 @@ Numbers players see live in `FEATURES.md`; these notes keep decisions, limits an
 
 **Things and rules**
 - [guns](guns.md): laser guns, shotguns, postal cat, coltan, the Martian Beacon
+- [gun ideas](gun-ideas.md): thirty, offered 2026-12-31, none promised
 - [chainsword](chainsword.md): how it flies, and the rope swing idea
 - [religion](religion.md): faiths, calendar, circumcision, items, rules that must not break
 - [events](events.md): random and daily events, the idiot meter, paintings and necklace

@@ -1,4 +1,4 @@
-"""The guns in the hand, second look (T52, his picks of 2026-12-31): few big boxes that remind of a big pistol, a police shotgun and a bullpup rifle without copying one, and ONE part that moves on each, `slide`. -z is forward; the grip stands where it always stood, so the pose set on his screenshot holds.
+"""The guns in the hand, second look (T52, his picks of 2026-12-31): few big boxes that remind of a big pistol, a police shotgun and a short rifle with a handle on top without copying one, and ONE part that moves on each, `slide`. -z is forward; the grip stands where it always stood, so the pose set on his screenshot holds.
 Sheet of held.py plus parts: every part is a bone the attachable moves. python3 tools/guns_view.py draws them. The versions he chose from: guns3.py."""
 import held
 held.RAMP.update(wooden=held.hexes("3a2410", "5e3c1c", "86592c", "ad7d45", "d3a869"), stone=held.hexes("3c3c40", "5c5c62", "7e7e84", "a2a2a8", "cacace"), diamond=held.hexes("0c5a5a", "1c9a94", "3cd8cc", "9af4ea", "f0ffff"), netherite=held.hexes("1a1618", "302a2e", "4a4248", "6a6068", "a0949c"))
@@ -70,9 +70,9 @@ def shotgun(cat=False):
     else: strap(bayonet(s, -1.6, -9.6), -1.75, -9.4)
     lamp(s, 1.17, .5, -2.2, .7, 2); return s.star(-11.1, 1.3, .95) if not cat else s.star(-21.9, 1.5, 1.2)
 def rifle(cat=False):
-    """B of guns3.py with the barrel of C, as a bullpup: the magazine is behind the grip. The metal collar at the root of the barrel slides: it stands where the eye is"""
-    s = Gun(4); b = s.box; b((-1.25, -1.15, -4.4), (2.5, 2.3, 12.4), "steel"); b((-1.32, -1.9, 7.6), (2.64, 3.3, .5), "metal"); b((-1.2, -1.85, 3), (2.4, .9, 4.8), "polymer"); s.tube(0, 0, -10.6, .55, 6.4, "steel"); b((-.65, -.65, -11), (1.3, 1.3, .8), "metal"); b((-.3, -.3, -11.12), (.6, .6, .2), "shot", kind="glow")
-    b((-.7, 2, -4), (1.4, .75, 7.6), "polymer"); b((-.7, 1.1, -4), (1.4, 1, 1.2), "polymer"); b((-.7, 1.1, 2.4), (1.4, 1, 1.2), "polymer"); t, q = (-8, 0, 0), (0, -1, 5.6); b((-.8, -4.3, 4.6), (1.6, 2.6, 2), "cell", t, q); b((-.88, -4.6, 4.52), (1.76, .4, 2.16), "metal", t, q); b((-1, -1.9, -4.2), (2, .9, 2), "polymer", kind="hatch")
+    """B of guns3.py with the barrel of C, and the magazine in front of the grip, towards the muzzle (his word, twice, 2026-12-31). The metal collar at the root of the barrel slides: it stands where the eye is"""
+    s = Gun(4); b = s.box; b((-1.25, -1.15, -4.4), (2.5, 2.3, 10.4), "steel"); b((-1.32, -1.9, 5.6), (2.64, 3.3, .5), "metal"); b((-1.2, -1.85, 3), (2.4, .9, 2.8), "polymer"); s.tube(0, 0, -10.6, .55, 6.4, "steel"); b((-.65, -.65, -11), (1.3, 1.3, .8), "metal"); b((-.3, -.3, -11.12), (.6, .6, .2), "shot", kind="glow")
+    b((-.7, 2, -4), (1.4, .75, 7.6), "polymer"); b((-.7, 1.1, -4), (1.4, 1, 1.2), "polymer"); b((-.7, 1.1, 2.4), (1.4, 1, 1.2), "polymer"); t, q = (-10, 0, 0), (0, -1, -3.2); b((-.8, -4.4, -4.25), (1.6, 3.5, 2), "cell", t, q); b((-.88, -4.7, -4.33), (1.76, .4, 2.16), "metal", t, q)
     grip(s, 1.8, 3, 12, 2, base=False); guard(s, -2.1, 2.3); s.part("slide", (0, 0, -6)); b((-.85, -.85, -7.4), (1.7, 1.7, 3.2), "metal"); s.part("body"); heat(s, 1.25, .5, .6, 4.6)
     if cat: in_teeth(s, -22.15); s.part("cat", (0, -4, -12)); held.the_cat(s)
     else: strap(bayonet(s, -1.25, -9.6), -1.4, -9.4)

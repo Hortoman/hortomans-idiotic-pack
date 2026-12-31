@@ -55,3 +55,4 @@ Nothing here is promised. An idea becomes a task only when he says so. When he a
 | P49 | [ ] | Test: a world saved under one pack, opened with two, on a copy | the megafauna's designer, 2026-12-30 | — | decides whether the animals could ever leave the pack without harm to old worlds | 2026-12-30 |
 | P50 | [ ] | Test: the ground of a drawn map, built piece by piece as Mars is, timed on a phone | the megafauna's designer, 2026-12-30 | — | decides whether a world apart is possible. Not before two or three families are done | 2026-12-30 |
 | P51 | [ ] | A theme of caves and dungeons for the big arthropods: solifuge, whip spider, whip scorpion, mantis | the megafauna's designer, 2026-12-30 | — | comes with T4.23. Nothing is deleted | 2026-12-30 |
+| P52 | [ ] | Thirty more guns, from a chaingun to the foreskin slingshot: [list](../knowledge/game/gun-ideas.md) | me, he asked, 2026-12-31 | — | he picks | 2026-12-31 |
