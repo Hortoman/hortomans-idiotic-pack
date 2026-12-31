@@ -58,13 +58,13 @@ const J = (f, i) => { const p = K.pose(f); return p ? xyz(p[i]) : { ...f.loc }; 
 /** n: how bloody. One puff of qol:gore is 12 drops already, so a third of n puffs is plenty: 30 of them at once were 360 drops in one tick */
 const gore = (f, q, n) => { for (let i = 0; i < Math.max(1, Math.round(n / 3)); i++) dust(f, "qol:gore", { x: q.x + rnd(-1, 1), y: q.y + rnd(-0.5, 0.9), z: q.z + rnd(-1, 1) }); };
 const ring = (f, q, r) => { for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; dust(f, "qol:dust_ring", { x: q.x + Math.cos(a) * r, y: f.loc.y + 0.2, z: q.z + Math.sin(a) * r }); } };
-const TWIN = (f) => f.ph === "R" || f.ph === "L", D2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), all = (f, t) => { for (const p of around(f, 48)) say(p, t); };
+const TWIN = (f) => f.ph === "R" || f.ph === "L", D2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), all = (f, t) => { if (f.foes && !t.startsWith("§4")) return; for (const p of around(f, 48)) say(p, t); };          // among beasts nobody needs to be told how to climb it
 
 const K = bossKit({
-  family: FAMILY, bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, gone: GONE, moves: MOVES, temper: TEMPER, harm: 2, reach: HOME_R, fury: 0.35, rage: 0.4, tread: 3.4, lift: 0.55, floor: 0.36, own: true, lap: 4.2, hind: 9.5, gap: 17, hand: 4.5, feet: { 1: [14, 15, 16], 2: [14, 15, 16], 3: [14, 15, 16], 4: [14, 15, 16], R: [14, 16], L: [14, 16] },
+  family: FAMILY, bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, gone: GONE, moves: MOVES, temper: TEMPER, harm: 2, reach: HOME_R, fury: 0.35, rage: 0.4, tread: 3.4, lift: 0.55, floor: 0.36, own: true, lap: 4.2, hind: 9.5, gap: 17, hand: 4.5, meets: (f) => f.ph === "3" && f.pool?.R <= 0 ? "headL" : "headR", feet: { 1: [14, 15, 16], 2: [14, 15, 16], 3: [14, 15, 16], 4: [14, 15, 16], R: [14, 16], L: [14, 16] },
   on: {
     event, during, hurt, tick, stage, woken: (f) => wake(f),
-    ended: (f, p, m) => { if (f.held) K.freeHeld(f); return false; }, lost: (f) => gone(f), bit: (f, p) => { const l = p.location; dust(f, "qol:gore", { x: l.x, y: l.y + 1.2, z: l.z }); sound(f, "mob.ravager.bite", l, 0.8); },
+    ended: (f, p, m) => { if (f.held) K.freeHeld(f); return false; }, lost: (f) => { if (f.foes) { f.alone = 0; return; } const h = home(f); if (h) h.won = true; gone(f); }, bit: (f, p) => { const l = p.location; dust(f, "qol:gore", { x: l.x, y: l.y + 1.2, z: l.z }); sound(f, "mob.ravager.bite", l, 0.8); },
     step: (f, q) => { sound(f, "mob.ravager.step", q, 0.5, 1.8); dust(f, "qol:dust_ring", q); shake(f, q, 0.05, 0.12, 12); }, slam: (f, q, r) => { sound(f, "mace.heavy_smash_ground", q, 0.7, 3); shake(f, q, 0.35, 0.35, 30); ring(f, q, r * 0.6); },
     tired: (f) => all(f, "§7§oIt has to breathe."), rage: (f) => all(f, "§4§o" + RAGE[f.ph]), broken: (f, part, q) => { gore(f, q ?? f.loc, 8); sound(f, "mob.zombie.woodbreak", f.loc, 0.5, 4); }, shot: (f, e) => { const l = e.location ?? f.loc, q = [l.x, l.y, l.z], M = K.pose(f); if (!M) return; let best; for (const [a, b, r, part] of FLESH) { if (GONE[f.ph]?.has(part)) continue; const n = nearest(q, q, M[a], M[b]).d - r; if (!best || n < best[0]) best = [n, part]; } if (best && best[0] < 1.2) hurt(f, best[1], l, true, 5, e.source); },
   },
@@ -117,7 +117,8 @@ function during(f, p, m) {
   const to = f.act === "mince" ? (TWIN(f) ? "swallow" : f.ph === "4" ? "fed" : "gnaw") : f.act === "gape" ? "shake" : f.act === "herd" ? "fed" : f.act === "snatch" ? "swallow" : undefined; if (!to) return;
   const M = K.pose(f), mid = TWIN(f) ? M[7] : [(M[7][0] + M[12][0]) / 2, (M[7][1] + M[12][1]) / 2, (M[7][2] + M[12][2]) / 2], reach = f.act === "herd" ? 2.4 : f.act === "mince" ? 1.35 : 1.7;
   const v = prey(f, 40).find((q) => fair(q) && (Math.hypot(q.location.x - mid[0], q.location.z - mid[2]) < reach && Math.abs(q.location.y + 0.9 - mid[1]) < 2.6 || K.meets(f, q, TWIN(f) ? "head" : "headR") || !TWIN(f) && K.meets(f, q, "headL")));
-  if (v && !caughtBy(v)) { f.held = { p: v }; f.landed = true; NOISE.snap(f, () => xyz(mid)); K.harm(f, v, 3); K.setAct(f, to); }
+  if (v && !caughtBy(v) && !/humbaba/.test(v.typeId ?? "")) {          // he is as heavy as it is
+    f.held = { p: v }; f.landed = true; NOISE.snap(f, () => xyz(mid)); K.harm(f, v, 3); K.setAct(f, to); }
 }
 const caughtBy = (p) => [...fights.values()].find((g) => g.held?.p.id === p.id);
 /** Who dies while it has him goes the way it will go itself: he runs. Whatever he carried lies in it */
@@ -169,6 +170,7 @@ const clear = (f) => { for (const e of f.plates ?? []) try { if (alive(e)) e.rem
 function lies(f) {
   const left = f.stakes.filter((s) => s.hp > 0); if (f.clock % 8 === 0) for (const s of left) dust(f, "minecraft:basic_flame_particle", at(f, s.q[0], s.q[1] + 0.7, s.q[2]));
   const time = Math.ceil((f.until2 - f.clock) / 20); if (f.clock % 20 === 0) all(f, `§eStakes: ${left.length} §7· §f${time}`);
+  if (f.foes && f.clock % 14 === 0 && left.length && prey(f, 60).some((e) => D2(e.location, f.loc) < 10)) { const s = left[0], w = at(f, ...s.q); s.hp -= 1; sound(f, "fall.chain", w, 0.7, 2.5); if (s.hp <= 0) gore(f, w, 7); }          // beasts tear at it as they can
   if (!left.length) { clear(f); f.stakes = undefined; const was = f.ph; return scene(f, "split", () => was === "2" ? next(f, "3") : was === "3" ? next(f, "4") : part(f)); }
   if (f.clock >= f.until2) { clear(f); f.stakes = undefined; all(f, "§4§oIt gets up."); scene(f, "rise", () => { K.ready(f); refill(f, 0.45); f.pool = { R: BODIES[3].health * 0.225, L: BODIES[3].health * 0.225 }; f.dazed = undefined; }); }
 }
@@ -186,13 +188,13 @@ export function pull(p) {
 }
 /** torn in two: from here on there are two of them */
 function part(f) {
-  const o = {}, sh = { anger: 0, from: f.clock, base: f.base }; for (const s of ["R", "L"]) { const w = at(f, s === "R" ? 4.625 : -4.625, 0, 0), g = K.start(f.dim, f.base, { id: `${f.id ?? "here" + f.dim.id}:${s}`, reach: f.reach, foes: f.foes, tags: f.tags }); g.yaw = f.yaw; g.loc = w; K.body(g, s, "idle", w); K.ready(g); g.wait = s === "R" ? 14 : 4; g.both = sh; g.root = f; o[s] = g; }
+  const o = {}, sh = { anger: 0, from: f.clock, base: f.base }; for (const s of ["R", "L"]) { const w = at(f, s === "R" ? 4.625 : -4.625, 0, 0), g = K.start(f.dim, f.base, { id: `${f.id ?? "here" + f.dim.id}:${s}`, reach: f.reach, foes: f.foes, tags: f.tags, box: f.box }); g.yaw = f.yaw; g.loc = w; K.body(g, s, "idle", w); K.ready(g); g.wait = s === "R" ? 14 : 4; g.both = sh; g.root = f; o[s] = g; }
   o.R.twin = o.L; o.L.twin = o.R; K.drop(f); all(o.R, "§4§oThere is no head left to hit. §fStay alive. §7They bite at anything.");
 }
 
 // ---- the twins. They bite at you; what they meet instead is each other
 function temperOfTwins(f) {
-  const o = f.twin, b = f.both; if (!o || !b || !alive(o.e)) return; if (f.ph === "R") { if ((b.age = (b.age ?? 0) + 1) % 560 === 0) grudge(f, 1, "§7§oThey are getting tired of missing you."); if (b.anger >= ENOUGH && !b.end) return ends(f, o); }
+  const o = f.twin, b = f.both; if (!o || !b || !alive(o.e)) return; if (f.ph === "R") { if ((b.age = (b.age ?? 0) + 1) % (f.foes ? 220 : 560) === 0) grudge(f, 1, "§7§oThey are getting tired of missing you."); if (b.anger >= ENOUGH && !b.end) return ends(f, o); }
   if (f.shove) { f.shove.x *= 0.74; f.shove.z *= 0.74; if (Math.hypot(f.shove.x, f.shove.z) < 0.015) f.shove = undefined; } if (f.ph === "R") jostle(f, o, b);
   const t = f.t, act = f.act, live = act === "snatch" && t >= 7 && t <= 15 || act === "whip" && t >= 12 && t <= 19 || act === "pounce" && t >= 14 && t <= 23; if (!live || f.met === f.said || ["stumble", "chomp", "snagged", "swallow"].includes(o.act) || o.stage !== "fight" || f.held || f.clock < (b.calm ?? 0)) return;
   const A = K.pose(f), B = K.pose(o); if (!A || !B) return; for (const [i, j, r] of [[6, 7, 1.0], [6, 8, 0.9]]) for (const [k, l, q] of [[1, 0, 1.6], [0, 2, 1.5], [4, 5, 0.9], [5, 6, 0.9], [6, 7, 0.9]]) if (nearest(A[i], A[j], B[k], B[l]).d < r + q) { f.met = f.said; b.calm = f.clock + (k < 2 ? 64 : 24); gore(f, xyz(B[k]), 14); NOISE.snap(f, () => xyz(A[7])); if (k < 2 || k === 0) mesh(f, o); else stun(o, "stumble"); f.landed = true; return grudge(f, 1, BITTEN[Math.min(BITTEN.length - 1, b.anger)]); }
@@ -222,7 +224,7 @@ function meeting(f, o, only) {
   for (const how in S) if (!only || how === only) for (let a = 0; a < 360; a += 10) {
     const g = { loc: { x: 0, y: 0, z: 0 }, yaw: a }, q = {}, c = { x: 0, y: f.base.y, z: 0 }; let cost = how === "idle" ? 2 : how === "clash" ? -9 : 0;          // head on needs a long run-up, so it would hardly ever be the shortest way
     for (const s of ["R", "L"]) { q[s] = at(g, S[how][s][0], 0, S[how][s][1]); c.x += (P[s].loc.x - q[s].x) / 2; c.z += (P[s].loc.z - q[s].z) / 2; }
-    const out = Math.hypot(c.x - f.base.x, c.z - f.base.z); if (out > HOME_R - 4) { const k = (HOME_R - 4) / out; c.x = f.base.x + (c.x - f.base.x) * k; c.z = f.base.z + (c.z - f.base.z) * k; }
+    const out = Math.hypot(c.x - f.base.x, c.z - f.base.z); if (out > HOME_R - 4) { const k = (HOME_R - 4) / out; c.x = f.base.x + (c.x - f.base.x) * k; c.z = f.base.z + (c.z - f.base.z) * k; } if (f.box) c.z = f.base.z + Math.max(-f.box.z, Math.min(f.box.z, c.z - f.base.z));
     for (const s of ["R", "L"]) { const t = q[s] = { x: q[s].x + c.x, z: q[s].z + c.z, yaw: a - S[how][s][2] }, l = P[s].loc, d = D2(t, l), w = Math.min(1, d / 5), way = Math.atan2(-(t.x - l.x), t.z - l.z) * 180 / Math.PI; cost += d + (turn(P[s].yaw, way) * w + turn(way, t.yaw) * w + turn(P[s].yaw, t.yaw) * (1 - w)) * 0.06; }
     if (!best || cost < best.cost) best = { cost, how, a, c, q };
   } return best;
@@ -242,15 +244,24 @@ const home = (f) => { for (let q = f; q; q = q.root) if (q.home) return q.home; 
 export function layAsleep(dim, base, id, yaw, over) { for (const f of fights.values()) if (f.id?.startsWith(id)) return f; const f = K.start(dim, base, { id, reach: HOME_R }); f.yaw = yaw; f.home = { over }; K.body(f, "1", "limp"); f.stage = "sleep"; return f; }
 /** what an unloaded piece of land kept of a fight that is over */
 export function strays(dim, c) { try { for (const e of dim.getEntities({ families: [FAMILY], location: c, maxDistance: 70 })) if (e.typeId !== "qol:hydra_goop" && ![...fights.values()].some((f) => f.e?.id === e.id || f.more.some((m) => m.e?.id === e.id))) e.remove(); } catch (x) { warnOnce("hydra-strays", x); } }
+// on the zoo's court (zoo_arena.js). o: yaw, foes, tags, box, stones. Everything it turns into is found through `home`
+export function onCourt(dim, base, from, o) { const f = K.start(dim, base, { id: "court", reach: 30, box: o.box, foes: o.foes, tags: o.tags }); f.yaw = o.yaw; f.loc = { ...from }; const h = f.home = { court: true, over: () => { h.dead = true; } }; if (o.stones) lay(dim, base); K.body(f, "1", "limp", from); f.stage = "sleep"; return f; }
+/** what there is of it now: one body, or two */
+export const bodies = (f) => [...fights.values()].filter((g) => home(g) === f.home && g.e?.isValid !== false && g.stage !== "over");
+export function offCourt(dim) { for (const f of [...fights.values()]) if (home(f)?.court) { clear(f); K.drop(f); } unlay(dim); }
 const mine = (player) => [...fights.values()].filter((f) => f.dim.id === player.dimension.id && !home(f)), stones = new Map();
 export function fightHere(player, ph = "1", opts = {}) {
   stopHere(player); const l = player.location, v = player.getViewDirection(), n = Math.hypot(v.x, v.z) || 1, base = { x: Math.floor(l.x + v.x / n * 18) + 0.5, y: Math.floor(l.y), z: Math.floor(l.z + v.z / n * 18) + 0.5 }; if (opts.stones) lay(player.dimension, base);
   const f = K.start(player.dimension, base, { reach: HOME_R }); f.yaw = facing(f, l); if (ph === "sleep") { K.body(f, "1", "limp"); f.stage = "sleep"; } else if (ph === "twins") { K.body(f, "4", "idle"); part(f); } else next(f, ph); return f;
 }
 /** seven thick dripstones to be run into. They go away with it */
-function lay(dim, c) { const was = []; for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + 0.4, x = Math.floor(c.x + Math.cos(a) * 17), z = Math.floor(c.z + Math.sin(a) * 17), h = 6 + i % 3; for (let y = 0; y < h; y++) for (let dx = 0; dx < (y < 3 ? 3 : 2); dx++) for (let dz = 0; dz < (y < 3 ? 3 : 2); dz++) try { const b = dim.getBlock({ x: x + dx, y: c.y + y, z: z + dz }); if (b?.isAir) { b.setType("minecraft:dripstone_block"); was.push({ ...b.location }); } } catch {} } stones.set(dim.id, was); }
+function lay(dim, c) { unlay(dim); const was = []; for (const q of cells(c)) try { const b = dim.getBlock(q); if (b?.isAir) { b.setType("minecraft:dripstone_block"); was.push({ ...b.location }); } } catch {} stones.set(dim.id, was); }
+function cells(c) { const out = []; for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + 0.4, x = Math.floor(c.x + Math.cos(a) * 17), z = Math.floor(c.z + Math.sin(a) * 17 * (c.flat ?? 1)), h = 6 + i % 3; for (let y = 0; y < h; y++) for (let dx = 0; dx < (y < 3 ? 3 : 2); dx++) for (let dz = 0; dz < (y < 3 ? 3 : 2); dz++) out.push({ x: x + dx, y: Math.floor(c.y) + y, z: z + dz }); } return out; }
+function unlay(dim, list = stones.get(dim.id) ?? []) { for (const p of list) try { const b = dim.getBlock(p); if (b?.typeId === "minecraft:dripstone_block") b.setType("minecraft:air"); } catch {} stones.delete(dim.id); }
+/** the court after a world that was closed in the middle of a fight: nobody remembers the stones, but where they stand is always the same */
+export const sweep = (dim, c) => unlay(dim, cells(c));
 export function stopHere(player) {
-  let n = 0; for (const f of mine(player)) { clear(f); K.drop(f); n++; } for (const p of stones.get(player.dimension.id) ?? []) try { const b = player.dimension.getBlock(p); if (b?.typeId === "minecraft:dripstone_block") b.setType("minecraft:air"); } catch {} stones.delete(player.dimension.id);
+  let n = 0; for (const f of mine(player)) { clear(f); K.drop(f); n++; } unlay(player.dimension);
   try { for (const e of player.dimension.getEntities({ families: [FAMILY], location: player.location, maxDistance: 90 })) if (![...fights.values()].some((f) => f.e?.id === e.id)) { e.remove(); n++; } } catch (e) { warnOnce("hydra-stop", e); } return n;
 }
 export function labStart(dim, c, ph = "1") { const f = K.start(dim, c, { id: "t" }); f.yaw = 0; if (ph === "twins") { K.body(f, "4", "idle"); part(f); return [...fights.values()][0]; } next(f, ph); return f; }

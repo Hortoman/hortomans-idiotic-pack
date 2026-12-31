@@ -8,6 +8,8 @@
 - With it: the lasers ([guns](../../knowledge/game/guns.md)), the zoo's court ([zoo island](../../knowledge/game/zoo-island.md)), the view from behind (T51).
 - **The cave:** `cenote_plan.js` draws, `cenote.js` chooses, digs and lays the hydra in it; `tools/hydra/game/cave.html` shows it (`node tools/hydra/arena/build.mjs`), `cenote_test.mjs` digs twelve and walks through them. My choices: 640 by 640 blocks for each wish, half of them; any dry land; the shelf; also in land that is already explored, never where something is built.
 
+**2.93.1:** he missed it on the arena's list; I had forgotten it. A new boss goes on that list (`EXTRA` in `zoo_arena.js`) and needs an answer to "who fights it when nobody can climb": here the script lets each beast beside it bite once a second (`gnaw`), beasts tear at the stakes, the twins lose patience after 11 s instead of 28, and boss against boss counts double and more (`RIVAL`). My choices. `court_hydra_test.mjs`.
+
 ## The entire set of moves and the behaviour (his order, 2026-12-31, 01:25)
 
 - **His words, tidied:** "We basically have it. Make the parts answer each other more, as if they hit each other; remember there are four phases plus the twins; you can build the entire set of animations and the behaviour now."
