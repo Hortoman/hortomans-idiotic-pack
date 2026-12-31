@@ -2,7 +2,7 @@
 description: "How to measure what the pack costs: which tool shows what, how to read it, and the way to count real frames"
 type: technique
 status: active
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building, performance, bedrock]
 ---
 
@@ -22,7 +22,8 @@ tags: [building, performance, bedrock]
 - The board costs a little itself, the same in every row.
 - `entity_alphatest` draws both sides of a face: a mirrored copy for the back would shine through the front.
 
-**Reading it.** One row alone says nothing: compare with the empty hall of the same run. Every row has its own, because a phone gets slower as it warms up. A phone that shows 60 at most hides small savings: that is why a row is a ramp. Compare two rows at the first column where one of them leaves 60, in milliseconds (1000 / FPS), not in frames.
+**Milliseconds, not frames.** The board writes the time of a frame in tenths: 16.7 is 60 a second, less is better. Two costs add up in time, not in frames, and a whole frame a second hides a third of a body. A phone stops at 60 (Android players report it stays there even with "unlimited"), so whatever is faster than that looks the same: a thing is only weighed when it stands in a hall that is already past the ceiling, beside others if need be. An empty hall therefore shows neither cost nor heat.
+**Reading from afar.** A camera of about 86 degrees (fitted on a player's picture): ten blocks away, one dot of our small letters is one dot of a picture sent by chat, and the names are lost. So at the end the board comes down before his eyes, five blocks away, and brings its own black ground. Chat lines lie over the left half for ten seconds: say nothing there when a picture is wanted.
 
 **What else works at the same time.** The land outside the island is made as people come near; the hall waits for the piece in hand and stops the rest during a test (`holdTerrain`). Ants do not hunt or nest inside the zoo, so they are no measure of the ants outside.
 
@@ -33,14 +34,35 @@ tags: [building, performance, bedrock]
 | FPS | 59 | 58 | 51 | 43 | 39 | 35 | 60 |
 | worst frame, ms | 36 | 30 | 45 | 41 | 38 | 80 | 24 |
 
-The world kept 20 of 20 and our scripts 5 to 6 ms a tick: **drawing gives way first, not thinking.** Five big animals in sight cost nothing that shows, ten cost about 8 frames. Ten Diprotodon, by hand: 56 FPS. One phone, one run: a guide, not a law. On 2026-12-30 the owner passed on that **Alfaro saw no slowing with 40 Baryonyx** (device, version and which body not known). It does not cancel the table: another device may simply have room to spare.
+The world kept 20 of 20 and our scripts 5 to 6 ms a tick: **drawing gives way first, not thinking.** Five big animals in sight cost nothing that shows, ten cost about 8 frames. Ten Diprotodon, by hand: 56 FPS. In time: 15.5 ms and a third of a millisecond for each Baryonyx, with the map on. One phone, one run: a guide, not a law. On 2026-12-30 the owner passed on that **Alfaro saw no slowing with 40 Baryonyx** (device, version and which body not known). It does not cancel the table: another device may simply have room to spare.
 
 **One version, not three.** Different packages only answer which change saved how much. For that the hall has a row for each question.
 
-**A new question** (another animal, another module) is a line in `stepsOf` of `zoo_lab.js` and a name in `LABELS`, there and in `make_zoo_lab.py`. A thing that is switched off for its row, like the map, is switched in memory and never saved.
+**A new question** is a line in `stepsOf` of `zoo_lab.js` and a name in `LABELS`, there and in `make_zoo_lab.py`; what the answer means goes in `reading` of `tools/phone_ruler.py`. A thing that is switched off for its row, like the map, is switched in memory and never saved.
 
-**The Automatic Test: one button, nobody needed.** Fifteen rows, about 9 minutes, one picture whenever he is back; the board stays until he walks out. A row is a ramp: empty hall, then four sizes of crowd, added to, never spawned anew, in one mixed order of places so that few stand as spread out as many. Left half: one made-up body (`make_cost_bodies.py`), 10 to 80 of it, each build with one thing changed: 2.5 times the faces, twice the boxes, five times the bones, those same bones with only the few moving (a bone against a moving bone), paint with holes, back faces not drawn; then the plain body with the map off, and the plain body again at the very end, for the heat. Right half: five animals, 5 to 40, and Diprotodons drawn in groups of seven ([large scale](large-scale.md)); nearer than such groups are ever drawn outside, so that row compares cost, not looks. Times: `ARRIVE`, `FIRST` (the device reads a new model and its paint), `SETTLE`, `MEASURE`, `HOLD`. A board that he does not have to watch is worth more than a short test. **Does the screen stay on by itself? No source says so**, so the test asks for a charger and a long screen timeout. Once answered, take the bodies out. Not run on a phone yet.
-**What others say about it, to be checked by it:** the community wiki has seen "no performance impact regarding bone count", boxes matter only by the thousand, "below 30" loaded entities is optimal ([page](https://wiki.bedrock.dev/meta/addon-performance.html)); Microsoft's modelling guide, second hand, says fewer bones and boxes help. Nobody gives a figure.
+**The Automatic Test: one button, about 9 minutes, one picture.** Fourteen rows of four columns: *old, new, new, old*. The change is weighed twice in opposite order, so a phone that slows down evenly weighs the same on both sides. For the made-up body (`make_cost_bodies.py`) the crowd is 40, 40, 80, 80, and nobody comes or goes: those who stand there change their build. The map is off, because it marks every animal. A row during which he looked away or the game stood still is done once more. Pixels may offer no screen timeout over 10 minutes, and no source says that the game keeps the screen on: he should be there when the sound plays.
+
+| Row | Old | New | If new is slower | If it is the same | If it is faster |
+|---|---|---|---|---|---|
+| MORE FACES | 1,020 faces | 2,550 | `lean.py` first: Therizinosaurus, solifuge, arachnids | stop cutting faces; detail is free | |
+| MORE BOXES | 510 boxes | 1,020, same faces | plainer bodies from afar, groups | boxes are free | |
+| MORE BONES | 25 bones, 24 move | 121, 120 move | see the next row | moves and bones are free: stop thinning them | |
+| BONES STILL | the same | 121, 24 move | it is the bone: fold bones | with MORE BONES slower, it is the *move*: fewer clips and formulas, thin the keys | |
+| HOLES | sheet without holes | half of it holes | hair of fewer plates | plates for hair are fine | |
+| SOLID SKIN | `entity_alphatest` | `entity`: no holes, backs not drawn | | leave the material alone | solid material for every body without holes: no look changes |
+| BIG SHEET | .06 MB | 8 MB, same picture | sheets cost speed: finer paint only where seen | only memory counts, see the texture budget | |
+| 0 10 20 40 | so many plain bodies | | first figure: the ceiling. If the last is still there, the light rows say nothing | | |
+| FAR BODY | full Diprotodon | its plain body | | not worth making for others | `far.py` for the other herd animals |
+| BARE THINGS | 40 bodies | and 80 small boxes | being there costs: fewer things, whatever they look like | many small things are fine | |
+| GROUPS | 40 bodies, 35 Diprotodon | 40 and 5 groups of seven | | groups only help the server | groups for three more animals ([large scale](large-scale.md)) |
+| FIGURES | 40 bodies, 35 Diprotodon | 40 and 35 still figures | | a figure costs what an animal costs: count them as animals in a hall | dioramas may stay full |
+| MAP ON | 20 and 40 Baryonyx | with the map | the minimap is next | leave the map alone | |
+| ARRIVAL | ten at once | one a second | | arrivals need no care | (longest frame) let them come one by one |
+
+Let the tool read it: type the board into a file, one line a row, `MORE FACES: 28.1 40.2 64.0 45.1`, and `python3 tools/phone_ruler.py --read photo.txt`. It takes the noise from the plain readings of the photo itself, asks for three times that, says *cannot tell* when a pair stood at the ceiling or drowned in noise, and puts a whole Baryonyx together from the parts to see whether it comes out as measured. By eye: the two blue figures against the two yellow ones beside them. Under a tenth of a body nothing is worth doing.
+`tests/lab_photo_test.mjs` plays the whole test with made-up phones (`RUNS=12 SEED=12 SHOW=mixed` for more of them and to see the boards). **Not run on a phone yet.** What it cannot say: anything about another phone, about animals close by that fill the screen, memory, warming up over an hour, or clips made of keys instead of formulas.
+**What others say, to be checked by it:** the community wiki has seen "no performance impact regarding bone count", boxes matter only by the thousand, "below 30" loaded entities is optimal ([page](https://wiki.bedrock.dev/meta/addon-performance.html)); Microsoft's modelling guide, second hand, says fewer bones and boxes help. Nobody gives a figure.
+**Real animals hide what they are.** Beyond 14 blocks a Diprotodon is drawn with its plain body (338 faces, not 871), so in the hall it always is. Compare herds with the same number of heads.
 
 **Mojang's own ruler, without VS Code.** `python3 tools/phone_ruler.py --start` on a computer in the same network prints the line to type in the game's chat, starts the Automatic Test and writes each row's figures by itself, no picture at all: the hall says aloud what it measures (`[lab] ...`) when nobody but a computer asked for it (`scriptevent qol:lab auto`). It speaks the protocol of [Mojang's debugger](https://github.com/Mojang/minecraft-debugger). The device needs Settings > Creator > Enable Client Diagnostics; then come its frames, its render time and its memory. Tried with the official server (145 figures, no frames: a server draws nothing). **Never tried from a phone**, and no page says whether one can.
 

@@ -19,43 +19,50 @@ ok(!holes, `the pen is closed on every side and above: ${holes} holes`);
 ok(at(110, F + 1, B.z0) === "air" && at(110, F, B.z0 - 1) === "smooth_stone" && B.z0 - 1 > L.TRACK.z1, "a door towards the race track, clear of it");
 for (const n of [5, 10, 40, 80]) ok(X.spots(n).every((s) => s.x > B.pen.x0 && s.x < B.pen.x1 + 1 && s.z > B.front + 1 && s.z < B.z1 - 1 && at(s.x, s.y, s.z) === "air") && new Set(X.spots(n).map((s) => `${s.x},${s.z}`)).size === n, `${n} animals have a place each inside the pen`);
 const eye = { y: F + 2.62, z: B.stand.z };
-const SLOTS = 18, hung = Array.from({ length: SLOTS }, (_, n) => X.slot(n));
-ok(hung.every((s) => [0, 2.8, -2.8].every((d) => at(s.x + d, s.y, B.board) === "black_concrete" && at(s.x + d, s.y + 0.36, B.board) === "black_concrete")), "every row hangs in front of the black panel");
-ok(hung.every((a, i) => hung.every((b, j) => i === j || Math.abs(a.x - b.x) > 5.7 || Math.abs(a.y - b.y) > 0.38)), "and none over another");
+const SLOTS = 17, hung = Array.from({ length: SLOTS }, (_, n) => X.slot(n));
+ok(hung.every((s) => [0, 3.15, -3.15].every((d) => at(s.x + d, s.y, B.board) === "black_concrete" && at(s.x + d, s.y + 0.41, B.board) === "black_concrete")), "every row hangs in front of the black panel");
+ok(hung.every((a, i) => hung.every((b, j) => i === j || (!i && j === 8) || (i === 8 && !j) || Math.abs(a.x - b.x) > 6.35 || Math.abs(a.y - b.y) > 0.45)), "and none over another; only the live one takes a place that is another's");
 ok(Math.atan2(X.slot(SLOTS - 1).y + 0.4 - eye.y, B.board - eye.z) < 32 * Math.PI / 180, "the whole board is in sight from the spot");
 
 // the board's files
 const src = readFileSync(BP + "/make_zoo_lab.py", "utf8");
-ok(JSON.stringify(X.LABELS) === JSON.stringify(JSON.parse(src.match(/LABELS = (\[[^\]]*\])/)[1])) && src.includes(`HEADS = {"BODIES": [0, ${X.BODIES.join(", ")}], "ANIMALS": [0, ${X.ANIMALS.join(", ")}]}`), "the painted names and numbers are in the script's order");
+ok(JSON.stringify(X.LABELS) === JSON.stringify(JSON.parse(src.match(/LABELS = (\[[^\]]*\])/)[1])) && src.includes(`"THIS MANY": ${JSON.stringify(X.ANIMALS.map(String)).replaceAll(",", ", ")}`) && src.includes('"MS A FRAME": ["OLD", "NEW", "NEW", "OLD"]'), "the painted names and numbers are in the script's order");
 const ent = json(BP + "/entities/lab_board.json")["minecraft:entity"], cl = json(RP + "/entity/lab_board.entity.json")["minecraft:client_entity"].description;
 ok(ent.description.is_spawnable === false && ent.description.properties["qol:row"].range[1] === X.LABELS.length - 1, "the board is no animal of the zoo, and has a row for each name");
-// run its own sums as the client does: frames of a 40 fps device with one long frame
-const js = (m) => m.replaceAll("q.property('qol:go')", "go").replaceAll("q.delta_time", "dt").replaceAll("math.mod", "M.mod").replaceAll("math.", "Math.").replaceAll("v.", "v.");
+// run its own sums as the client does
+const js = (m) => m.replaceAll("q.property('qol:go')", "go").replaceAll("q.delta_time", "dt").replaceAll("math.mod", "M.mod").replaceAll("math.", "Math.");
 const v = {}, frame = new Function("v", "go", "dt", "M", cl.scripts.pre_animation.map(js).join("\n")), M = { mod: (a, b) => a % b };
-new Function("v", cl.scripts.initialize.join("\n"))(v);
-const read = (k) => ["t", "o"].map((x) => v[`lab_c${k}${x}`]).map((x) => (x === 10 ? " " : x)).join(""), all = () => [1, 2, 3, 4, 5].map(read).join("|"), run = (go, fps, n = 100) => { for (let i = 0; i <= n; i++) frame(v, go, 1 / fps, M); };
-run(0, 40); ok(all() === "  |  |  |  |  ", "a row that has not run is dark");
-run(1, 60); run(6, 5); run(2, 40); ok(all() === "60|40|  |  |  ", `the empty hall, then the first group; what happens between two counts is in none: ${all()}`);
-run(3, 7); frame(v, 6, 5, M); frame(v, 6, 0.5, M); run(4, 144); run(5, 21); run(6, 3); ok(all() === "60|40| 7|99|21", `five columns that stay, 99 at most: ${all()}`);
-const kept = v.lab_n; run(5, 30, 3); frame(v, 5, 0, M); ok(v.lab_n === 3 && kept > 90, "a new count starts from nothing, and a frame without time does not count");
-run(0, 50, 2); run(2, 30); run(4, 20); run(1, 50); run(3, 10); ok(all() === "50|30|10|20|  ", `states the device never saw do no harm: from 2 to 4, from 4 to 1: ${all()}`);
-run(5, 40); run(1, 25); ok(read(1) === "25" && read(5) === "40", "nor a new test whose dark moment was missed");
-run(7, 30, 300); ok(read(1) === "30", "live, it follows the frame rate");
 const rc = json(RP + "/render_controllers/qol_lab_board.json").render_controllers["controller.render.qol_lab_board"], geo = json(RP + "/models/entity/qol_lab_board.geo.json")["minecraft:geometry"][0];
-const parts = Object.assign({}, ...rc.part_visibility);
-const lit = (digit) => { v.lab_c1o = digit; return "abcdefg".split("").filter((b) => new Function("v", "return " + parts["c1o" + b])(v)).join(""); };
-ok(["abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg", ""].every((want, d) => lit(d) === want), "each digit lights its own bars, and none when dark");
+const parts = Object.assign({}, ...rc.part_visibility), on = (k) => new Function("v", "return " + parts[k])(v);
+const SEG = { abcdef: 0, bc: 1, abdeg: 2, abcdg: 3, bcfg: 4, acdfg: 5, acdefg: 6, abc: 7, abcdefg: 8, abcdfg: 9, "": "" };
+new Function("v", cl.scripts.initialize.join("\n"))(v);
+const digit = (k, d) => SEG["abcdefg".split("").filter((b) => on(`c${k}${d}${b}`)).join("")], read = (k) => `${digit(k, "h")}${digit(k, "t")}${on(`c${k}p`) ? "." : ""}${digit(k, "o")}`, all = () => [1, 2, 3, 4].map(read).join("|");
+const run = (go, ms, secs = 5) => { for (let t = 0; t <= secs * 1000; t += ms) frame(v, go, ms / 1000, M); };
+run(0, 25); ok(all() === "|||", "a row that has not run is dark");
+run(1, 16.67); run(9, 200); run(2, 23.44); ok(all() === "16.7|23.4||", `milliseconds a frame, in tenths; what happens between two counts is in none: ${all()}`);
+run(3, 142.4); frame(v, 9, 0.2, M); frame(v, 9, 0.5, M); run(4, 8.33); run(9, 300); ok(all() === "16.7|23.4|142|8.3", `from 100 on without tenths, and under 10: ${all()}`);
+run(2, 50, 2); ok(read(2) === "23.4", "a count of less than three seconds is not written"); run(2, 50, 2); ok(read(2) === "50.0", "a longer one is");
+const kept = v.lab_n; run(3, 30, 0.1); frame(v, 3, 0, M); ok(v.lab_n < 5 && kept > 30, "a new count starts from nothing, and a frame without time does not count");
+run(0, 20, 0.1); run(2, 30); run(4, 20); run(1, 50); run(3, 10); ok(all() === "50.0|30.0|10.0|20.0", `states the device never saw do no harm: ${all()}`);
+run(5, 17, 1); frame(v, 5, 0.0871, M); run(5, 17, 4); frame(v, 6, 0.4, M); run(6, 17); frame(v, 6, 0.3126, M); run(7, 1200, 9); ok(all() === "87.1|313|999|20.0", `the longest frame of a count, not of the change before it: ${all()}`);
+run(0, 20, 0.1); run(10, 40, 9); ok(read(1) === "25.0", `live, it is frames a second: ${read(1)}`);
+v.lab_c1t = 10; ok(["h", "t", "o"].every((d) => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].every((n) => { v[`lab_c3${d}`] = n; return digit(3, d) === n; })), "each digit lights its own bars");
 ok(geo.bones.filter((b) => b.name !== "text").every((b) => parts[b.name]) && rc.arrays.textures["Array.names"].length === X.LABELS.length && Object.keys(cl.textures).length === X.LABELS.length, "every bar has its rule and every name its picture");
+ok(cl.scripts.pre_animation.concat(Object.values(parts)).every((m) => (String(m).match(/[a-z_]+(?=\()/g) ?? []).every((f) => ["property", "max", "min", "round", "floor", "mod"].includes(f))), "only sums that a phone has already shown to work");
 
 // what the tests put in
 const own = new Set(readdirSync(BP + "/entities").map((f) => json(BP + "/entities/" + f)["minecraft:entity"].description.identifier));
-const auto = X.stepsOf("auto"), herdRow = auto.find((s) => s.id === "qol:far_herd");
-ok(auto.length === 15 && new Set(auto.map((s) => s.label)).size === 15 && auto.every((s) => X.LABELS.includes(s.label) && own.has(s.id)) && auto[0].label === "PLAIN BODY" && auto.at(-1).label === "PLAIN AGAIN", `fifteen rows of things that exist, the plain body first and last, about ${X.minutes("auto")} min`);
-ok(auto.every((s, i) => (s === herdRow ? s.loads.join() === X.GROUPS.join() : s.loads === (X.LABELS.indexOf(s.label) <= 9 ? X.BODIES : X.ANIMALS)) && s.loads.length === X.COLUMNS - 1 && (s.map || s.label === "MAP OFF")), "each half of the board has the numbers its heading says");
-ok(auto.every((s) => { const p = X.places(s); return p.length === s.loads.at(-1) && new Set(p.map((q) => `${q.x},${q.z}`)).size === p.length; }) && JSON.stringify(X.places(auto[0])) === JSON.stringify(X.places(auto[1])), "a place each, the same for every body");
-const wide = (l) => Math.max(...l.map((q) => q.x)) - Math.min(...l.map((q) => q.x)); ok(wide(X.places(auto[0]).slice(0, 10)) > 12, "the first ten already stand all over the hall");
-const one = X.stepsOf("one", "qol:kangaroo"); ok(one.length === 1 && one[0].id === "qol:kangaroo" && one[0].loads === X.ANIMALS, "one animal: a single row");
-const SEVEN_AT = JSON.parse(readFileSync("./scripts/herds.js", "utf8").match(/SPOTS = (\[\[.*?\]\])/)[1]), heads = X.places(herdRow).flatMap((q) => SEVEN_AT.map(([a, b]) => ({ x: q.x + a, z: q.z + b })));
+const auto = X.stepsOf("auto"), order = X.planOf(auto), row = (l) => auto.find((q) => q.label === l), sum = (c) => c.of.map((g) => `${g.n} ${g.id} ${g.build ?? ""}${c.map ? " map" : ""} ${c.every ?? ""}`).join(" + ");
+ok(auto.length === 14 && auto.map((s) => s.label).sort().join() === X.LABELS.slice(1, 15).sort().join() && auto.every((s) => s.cols.length === X.COLUMNS && s.cols.every((c) => c.of.every((g) => own.has(g.id)))), `fourteen rows of things that exist, about ${X.minutes("auto")} min`);
+const how = (c) => c.of.reduce((n, g) => n + g.n * (g.id === "qol:far_herd" ? 7 : 1), 0);
+ok(auto.slice(1).every((s) => how(s.cols[0]) === how(s.cols[1]) || s.label === "BARE THINGS") && auto.slice(1).every((s) => how(s.cols[2]) === how(s.cols[3]) || s.label === "BARE THINGS"), "old, new, new, old: as many heads on both sides of each comparison");
+ok(auto.slice(1).every((s) => { const [a, b, c, d] = s.cols.map((q) => (["GROUPS", "BARE THINGS"].includes(s.label) ? sum(q) : sum(q).replace(/(^|\+ )\d+ /g, ""))); return a === d && b === c && a !== b; }), "and the same change twice, in opposite order");
+ok(auto.every((s) => s.cols.every((c, k) => !!c.map === (s.label === "MAP ON" && (k === 1 || k === 2)))), "the map, which marks every animal, is off but for its own row");
+ok(order.length === 56 && order.every((c) => c.wait >= X.SETTLE) && order.filter((c) => c.wait === X.FIRST).length >= 10 && order.reduce((t, c) => t + c.wait + c.count + X.HOLD, 0) / 1200 < 12, "every new thing has time to load");
+for (const id of ["qol:cost_body", "qol:kangaroo"]) { const q = X.places(id), n = id === "qol:kangaroo" ? 40 : 120; ok(q.length === n && new Set(q.map((s) => `${s.x},${s.z}`)).size === n && q.every((s) => s.x > B.pen.x0 && s.x < B.pen.x1 + 1 && s.z > B.front + 1 && s.z < B.z1 - 1), `${n} places of their own for ${id}`); }
+const wide = (l) => Math.max(...l.map((q) => q.x)) - Math.min(...l.map((q) => q.x)); ok(wide(X.places("qol:cost_body").slice(0, 10)) > 12, "the first ten already stand all over the hall");
+const one = X.stepsOf("one", "qol:kangaroo"); ok(one.length === 1 && one[0].cols.map((c) => `${c.of[0].id} ${c.of[0].n}`).join() === X.ANIMALS.map((n) => `qol:kangaroo ${n}`).join(), "one animal: a single row, more and more of it");
+const SEVEN_AT = JSON.parse(readFileSync("./scripts/herds.js", "utf8").match(/SPOTS = (\[\[.*?\]\])/)[1]), heads = X.places("qol:far_herd").flatMap((q) => SEVEN_AT.map(([a, b]) => ({ x: q.x + a, z: q.z + b })));
 ok(heads.length === 35 && heads.every((s) => at(s.x, F + 1, s.z) === "air" && at(s.x, F, s.z) !== "air" && s.x > B.pen.x0 + 1 && s.x < B.pen.x1 && s.z > B.pen.z0 && s.z < B.z1 - 1) && heads.every((a, i) => heads.every((b, j) => i === j || Math.hypot(a.x - b.x, a.z - b.z) > 2)), "herd: five groups of seven, all inside the pen, on its floor, in free air and two blocks apart");
 
 // a whole run
@@ -75,41 +82,49 @@ const boards = () => w.getEntities({ type: X.BOARD }), herd = () => w.getEntitie
 tend(); ok(!boards().length, "nobody in the hall, nothing hung");
 ok(!X.startTest(p) && /beside the platforms/.test(p.msgs.at(-1)), "it does not start from elsewhere");
 p.location = { ...B.stand }; tend(); tend();
-ok(boards().length === SLOTS && boards().every((e) => e.rot.y === 180 && e.tags.has("qolzoo_lab")) && boards()[0].props["qol:go"] === 7, "somebody in: eighteen rows hang once, facing the spot, the first one live");
+ok(boards().length === SLOTS && boards().every((e) => e.rot.y === 180 && e.tags.has("qolzoo_lab")) && boards().filter((e) => e.location.y > F).length === 16, "somebody in: seventeen things hang once, facing the spot, and the live one waits below");
 ok(!/qolzoo_lab/.test(readFileSync("./scripts/zoo.js", "utf8")), "a rebuild of the zoo clears them like any exhibit");
 wp["qol:zoo_pending"] = "[[96,96]]"; ok(!X.startTest(p) && /still being built/.test(p.msgs.at(-1)), "not while the zoo is being built"); wp["qol:zoo_pending"] = "[]";
 
 const cfg = C.getCfg(p); cfg.minimap = false; cfg.giantMap = true; const maps = {}, seen = {}, saved = JSON.stringify(p.props), worldWas = JSON.stringify(wp), H = await import("./scripts/herds.js"), said = [];
 const tickOnce = (ms = 50) => { system.currentTick++; clock += ms; globalThis.__timeouts?.splice(0).forEach((f) => f()); const l = globalThis.__intervals.at(-1); l[0](); };
 const log = console.log; console.log = (t) => (String(t).startsWith("[lab]") ? said.push(t) : log(t));
-refuse = "qol:solifuge"; p.playSound = (s) => said.push(s);
+refuse = "qol:still_look_diprotodon_adult"; p.playSound = (s) => said.push(s);
 globalThis.__shown = []; globalThis.__answers = [(f) => ({ selection: f.buttons.findIndex((b) => /Automatic Test/.test(b)) })]; X.openPost(p); for (let i = 0; i < 12; i++) await Promise.resolve();
 ok(X.labState().run?.kind === "auto" && /screen on/.test(p.msgs.at(-1)), "one button at the post starts everything, and he is told to leave the screen on");
-const rowOf = (label) => boards().find((e) => X.LABELS[e.props["qol:row"]] === label && e.location.y > F); let went = false, ticks = 0, between = 0, wrong = 0;
-for (; ticks < 20000 && X.labState().run; ticks++) {
-  const r = X.labState().run, s = r.steps[r.i], want = r.k ? s.loads[r.k - 1] : 0;
+const lines = p.msgs.length, rowOf = (label) => boards().find((e) => X.LABELS[e.props["qol:row"]] === label && e.location.y > F), counting = (e) => e.props["qol:go"] > 0 && e.props["qol:go"] < 9; let went = 0, ticks = 0, between = 0, wrong = 0, came = 0, lastRow = -1, before = new Set(), flips = 0; const counted = {}, worst = [];
+for (; ticks < 30000 && X.labState().run; ticks++) {
+  const r = X.labState().run, c = r.plan[r.i], got = herd();
   if (r.measuring) {
-    (seen[s.label] ??= [])[r.k] = herd().length; maps[s.label] = cfg.minimap || cfg.giantMap;
-    if (rowOf(s.label).props["qol:go"] !== r.k + 1 || boards().filter((e) => e.props["qol:go"] > 0 && e.props["qol:go"] < 6).length !== 1) wrong++;
-    if (s.id !== "qol:solifuge" && !(s.label === "BARYONYX" && r.k === 4) && herd().filter((e) => e.typeId === s.id && (s.build === undefined || e.props["qol:build"] === s.build)).length !== want) wrong++;
-  } else if (!r.set && boards().some((e) => e.props["qol:go"] > 0 && e.props["qol:go"] < 6)) between++;
-  if (s.label === "MORE FACES" && r.k === 2 && r.measuring && !went) { p.rot = { x: -6, y: 120 }; went = true; }
-  if (s.label === "BARYONYX" && r.k === 4 && r.measuring) for (const e of herd().slice(38)) e.remove();
-  tickOnce(s.label === "THERIZINO" && r.k === 4 ? 80 : 50);
+    maps[`${c.label} ${c.k}`] = cfg.minimap || cfg.giantMap;
+    if (rowOf(c.label).props["qol:go"] !== c.k + 1 + (c.every === undefined ? 0 : 4) || boards().filter(counting).length !== 1) wrong++;
+    if (c.every === undefined) for (const g of c.of) if (g.id !== refuse && !(c.label === "MAP ON" && c.k > 1) && got.filter((e) => e.typeId === g.id && (g.build === undefined || e.props["qol:build"] === g.build)).length !== g.n) wrong++;
+    if (c.every === undefined && got.length > c.of.reduce((n, g) => n + g.n, 0)) wrong++;
+    if (c.every !== undefined) (worst[c.k] ??= []).push(got.length);
+    seen[c.label] ??= []; seen[c.label][c.k] = got.length; if (!counted[r.i]) { counted[r.i] = 1; const ids = new Set(got.map((e) => e.id)); if (/MORE|SKIN|HOLES|SHEET|STILL/.test(c.label) && (c.k === 1 || c.k === 3) && [...ids].every((x) => before.has(x))) flips++; before = ids; }
+  } else if (!r.set && boards().some(counting)) between++;
+  if (c.label === "MORE FACES" && c.k === 2 && r.measuring && !went) { p.rot = { x: -6, y: 120 }; went = 1; }
+  if (c.label === "HOLES" && c.k === 1 && r.measuring) p.rot = { x: -6, y: 120 };
+  if (c.label === "BIG SHEET" && c.k === 0 && r.measuring && went === 1) { went = 2; clock += 4000; }
+  if (c.label === "MAP ON" && c.k > 1 && r.measuring) for (const e of got.slice(38)) e.remove();
+  tickOnce(c.label === "FAR BODY" && c.k === 2 ? 80 : 50);
 }
-const res = X.lastTest(p), by = (l) => res.rows.find((r) => r.l === l);
-ok(!X.labState().run && !herd().length && ticks / 1200 <= X.minutes("auto") + 0.5 && ticks / 1200 > X.minutes("auto") - 1, `it ends by itself after ${(ticks / 1200).toFixed(1)} min, the hall empty`);
-ok(res.rows.map((r) => r.l).join() === auto.map((s) => s.label).join() && !wrong && !between, `each column counted once with its number of things in the hall, and closed before they change: ${wrong} wrong, ${between} open`);
-ok(seen["PLAIN BODY"].join() === "0,10,20,40,80" && seen.DIPROTODON.join() === "0,5,10,20,40" && seen["GROUPS 7 TO 35"].join() === "0,1,2,3,5" && seen["PLAIN AGAIN"].join() === "0,10,20,40,80" && seen.SOLIFUGE.join() === "0,0,0,0,0", `every row starts from the empty hall: ${JSON.stringify(seen)}`);
-ok(Object.entries(maps).every(([l, on]) => on === (l !== "MAP OFF")) && !cfg.minimap && cfg.giantMap && JSON.stringify({ ...p.props, "qol:lab_last": undefined }) === saved && JSON.stringify(wp) === worldWas && !H.herdsOn(), "the map goes off for its row only and comes back; nothing is saved in the settings nor in the world, and the herds are still off");
-ok(by("PLAIN BODY").tps > 19.5 && by("THERIZINO").tps > 12 && by("THERIZINO").tps < 13 && by("THERIZINO").gap === 80 && by("PLAIN BODY").gap === 50, `each row has its own figures: the slow one ran at ${by("THERIZINO").tps}, longest tick ${by("THERIZINO").gap} ms`);
-ok(by("MORE FACES").mv && res.rows.filter((r) => r.mv).length === 1, "a row where the player looked away says so");
-ok(by("BARYONYX").a === 38 && by("SOLIFUGE").s === 0 && /only 0 of 40 spawned/.test(X.labLines(p).join()) && /2 gone by the end/.test(X.labLines(p).join()), "animals that did not come or did not stay are told");
-ok(/slowed down with §fTHERIZINO \(6\d%\)/.test(X.verdict(res.rows)) && /full speed/.test(X.verdict(res.rows.slice(0, 5))), "one sentence says which row was slow: " + X.verdict(res.rows));
-ok(p.msgs.length < 12, `the chat stays short: ${p.msgs.length} lines`);
-ok(boards().filter((e) => e.props["qol:go"] === 6 && e.location.y > F).length === 15 && boards().filter((e) => e.location.y < F).length === 0 && said.join() === "random.levelup", "the board keeps its fifteen rows; a sound says it is over, and nothing is said to a computer nobody asked for");
-p.bar = ""; for (let i = 0; i < 2000; i++) tend(); ok(/One picture of this board/.test(p.bar) && boards().filter((e) => e.props["qol:go"] === 6).length === 15, "half an hour later it is all still there, and says what to do");
-const qr = X.labQrPayload(p, "2.70.100"); ok(qr.startsWith("QOLP v=2.70.100 k=auto") && / ok=11/.test(qr) && / 13=.*w12/.test(qr) && qr.length <= Q.QR_MAX_BYTES, `the QR holds the rows with something to tell (${qr.length} bytes): ${qr}`);
+const res = X.lastTest(p), by = (l) => res.rows.find((r) => r.l === l), rows3 = 3 * 4 * (X.MEASURE + X.SETTLE + 20) / 1200;
+ok(!X.labState().run && !herd().length && ticks / 1200 <= X.minutes("auto") + 0.6 + rows3 && ticks / 1200 > X.minutes("auto"), `it ends by itself after ${(ticks / 1200).toFixed(1)} min, three rows done twice, the hall empty`);
+ok(res.rows.map((r) => r.l).join() === auto.map((s) => s.label).join() && !wrong && !between, `each column counted with its things in the hall and nothing else, and closed before they change: ${wrong} wrong, ${between} open`);
+ok(flips === 14, `for the seven changes of the plain body nothing comes or goes: only the looks of those who stand there (${flips} of 14)`);
+ok(worst[0][0] === 0 && worst[0].at(-1) === 10 && worst[0].filter((n) => n > 0 && n < 10).length === 0 && worst[1].filter((n) => n === 5).length === 20 && worst[1].at(-1) === 10, "arrivals: the hall is empty when the count begins, then ten in one tick, or one a second");
+ok(Object.entries(maps).every(([l, on]) => on === /MAP ON [12]/.test(l)) && !cfg.minimap && cfg.giantMap && JSON.stringify({ ...p.props, "qol:lab_last": undefined }) === saved && JSON.stringify(wp) === worldWas && !H.herdsOn(), "the map is on for its row only and comes back; nothing is saved in the settings nor in the world, and the herds are still off");
+ok(by("MORE BOXES").tps > 19.5 && by("FAR BODY").tps > 12 && by("FAR BODY").tps < 13 && by("FAR BODY").gap === 80 && by("MORE BOXES").gap === 50, `each row has its own figures: the slow one ran at ${by("FAR BODY").tps}, longest tick ${by("FAR BODY").gap} ms`);
+ok(!by("MORE FACES").mv && by("HOLES").mv && !(by("BIG SHEET").gap > 1500) && res.rows.filter((r) => r.mv).length === 1, "a row where he looked away once, or where the game stood still, is done again; one where he keeps looking away says so");
+ok(by("MAP ON").a === 38 && by("FIGURES").s === 40 && /only 40 of 75 spawned/.test(X.labLines(p).join()) && /2 gone by the end/.test(X.labLines(p).join()), "animals that did not come or did not stay are told");
+ok(/slowed down with §fFAR BODY \(6\d%\)/.test(X.verdict(res.rows)) && /full speed/.test(X.verdict(res.rows.slice(0, 5))), "one sentence says which row was slow: " + X.verdict(res.rows));
+ok(boards().filter((e) => e.props["qol:go"] === 9 && e.location.y > F).length === 14 && p.msgs.length === lines && said.join() === "random.levelup", "the board keeps its fourteen rows; a sound says it is over, and no line of chat lies over it");
+ok(/one picture/.test(p.bar) && ["2.", "graphics", "world 6", "longest tick 80 ms", "1 moved", "2 incomplete"].every((t) => p.bar.includes(t)) && !/stopped/.test(p.bar), "under the board, in the same picture: version, device, graphics and what went wrong: " + p.bar);
+ok(p.location.z > B.stand.z + 4 && p.location.z < B.board - 4 && Math.abs(p.rot.x) < 5 && boards().every((e) => e.location.y < p.location.y + 1.62 + 2.3) && boards().filter((e) => e.location.y > F).length === 16, "he stands near enough to read the names, and the board has come down before his eyes");
+const last = p.bar; p.bar = ""; for (let i = 0; i < 2000; i++) tend(); ok(p.bar === last && boards().filter((e) => e.props["qol:go"] === 9).length === 14, "half an hour later it is all still there");
+const qr = X.labQrPayload(p, "2.70.100"); ok(qr.startsWith("QOLP v=2.70.100 k=auto") && / ok=10/.test(qr) && / 9=.*w12/.test(qr) && qr.length <= Q.QR_MAX_BYTES, `the QR holds the rows with something to tell (${qr.length} bytes): ${qr}`);
+folk = []; tend(); ok(boards().filter((e) => e.location.y > F + 5).length === 16, "when he has gone it hangs in its place again"); folk = [p]; tend();
 const slow = { ...res, kind: "auto", device: { os: "Desktop", mem: 4, view: 96, gfx: "Deferred" }, rows: auto.map((s) => ({ l: s.label, n: 40, s: 40, a: 39, avg: 12.34, max: 100, tps: 11.1, gap: 1234, mv: true })) };
 const q = mk("b", 0, 0); q.props["qol:lab_last"] = JSON.stringify(slow); const long = X.labQrPayload(q, "2.70.100"); ok(/ more=\d+$/.test(long) && long.length <= Q.QR_MAX_BYTES, `when all are bad, as many as fit and how many more (${long.length}): ${long}`); q.props["qol:lab_last"] = "{"; X.labForget("b"); ok(X.lastTest(q) === null && /none=1/.test(X.labQrPayload(q, "1")), "a broken record is no record");
 refuse = ""; delete p.rot; p.rot = { x: -6, y: 0 };
@@ -117,12 +132,12 @@ refuse = ""; delete p.rot; p.rot = { x: -6, y: 0 };
 // from a computer that listens
 said.length = 0; const ask = (id, message, sourceEntity) => { for (const f of heard) f({ id, message, sourceEntity }); };
 ask("qol:lab", "nonsense"); ok(!X.labState().run, "a word it does not know starts nothing"); ask("qol:lab", "auto"); ok(X.labState().run?.told === true, "a command with nobody behind it starts the test with whoever is in the hall");
-for (let i = 0; i < 1200; i++) tickOnce(); ok(said.slice(0, 5).join() === "[lab] PLAIN BODY 0,[lab] -,[lab] PLAIN BODY 10,[lab] -,[lab] PLAIN BODY 20", `and it says aloud what is being measured: ${said.slice(0, 5)}`);
+for (let i = 0; i < 1200; i++) tickOnce(); ok(said.slice(0, 5).join() === "[lab] 0 10 20 40 1,[lab] -,[lab] 0 10 20 40 2,[lab] -,[lab] 0 10 20 40 3", `and it says aloud what is being measured: ${said.slice(0, 5)}`);
 
 // stopping
-X.startTest(p, "one", "qol:kangaroo"); while (X.labState().run.k < 2 || !X.labState().run.measuring) tickOnce();
-ok(herd().length === 10 && herd().every((e) => e.typeId === "qol:kangaroo"), "more and more of one: ten in the third column");
-ok(boards().filter((e) => e.location.y > F).map((e) => X.LABELS[e.props["qol:row"]]).join() === "NOW,YOUR ANIMAL,ANIMALS", "only the rows with something to say hang in sight");
+X.startTest(p, "one", "qol:kangaroo"); while (X.labState().run.i < 1 || !X.labState().run.measuring) tickOnce();
+ok(herd().length === 10 && herd().every((e) => e.typeId === "qol:kangaroo"), "more and more of one: ten in the second column");
+ok(boards().filter((e) => e.location.y > F).map((e) => X.LABELS[e.props["qol:row"]]).join() === "NOW FPS,YOUR ANIMAL,THIS MANY", "only the rows with something to say hang in sight");
 folk = [p, q]; q.location = { ...B.stand }; ok(!X.startTest(q) && /Somebody else/.test(q.msgs.at(-1)), "one test at a time"); folk = [p];
 X.startTest(p, "one", "qol:kangaroo"); tickOnce();
 p.location = { x: 0, y: F + 1, z: 0 }; tickOnce(); ok(!X.labState().run && !herd().length && !cfg.minimap && cfg.giantMap && /you left/.test(p.msgs.at(-1)), "walking out stops it, clears the hall and gives the map back");
@@ -144,7 +159,7 @@ X.openPost(p); for (let i = 0; i < 12; i++) await Promise.resolve();
 ok(herd().length === 25 && X.labState().byHand.n === 25, "by hand: 25 kangaroos stay");
 globalThis.__answers = [(f) => ({ selection: f.buttons.findIndex((b) => /Last Results/.test(b)) }), (f) => ({ selection: f.buttons.findIndex((b) => /QR Code/.test(b)) })]; globalThis.__shown = [];
 X.openPost(p); for (let i = 0; i < 12; i++) await Promise.resolve();
-const pages = globalThis.__shown; ok(pages[0].buttons.some((b) => /Empty the Hall§r\n§725 × Kangaroo/.test(b)) && /Last test/.test(pages[0].body) && /PLAIN BODY/.test(pages[1].body) && /Device/.test(pages[1].body) && /QR/.test(pages[2].title), `the post says what is in the hall and how the last test went, then the page, then its QR: ${pages.map((f) => f.title)}`);
+const pages = globalThis.__shown; ok(pages[0].buttons.some((b) => /Empty the Hall§r\n§725 × Kangaroo/.test(b)) && /Last test/.test(pages[0].body) && /MORE FACES/.test(pages[1].body) && /Device/.test(pages[1].body) && /QR/.test(pages[2].title), `the post says what is in the hall and how the last test went, then the page, then its QR: ${pages.map((f) => f.title)}`);
 globalThis.__answers = [(f) => ({ selection: f.buttons.findIndex((b) => /By Hand/.test(b)) }), (f) => ({ selection: f.buttons.findIndex((b) => /The same as before/.test(b)) })]; globalThis.__modalAnswers = [() => ({ formValues: [3] })];
 X.openPost(p); for (let i = 0; i < 12; i++) await Promise.resolve(); ok(herd().length === 3 && herd()[0].typeId === "qol:kangaroo", "the animal of the last time is one tap away");
 folk = []; for (let i = 0; i < 5; i++) tend(); ok(!herd().length && !X.labState().byHand, "and go when nobody is left in the hall");
