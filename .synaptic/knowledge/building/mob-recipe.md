@@ -2,7 +2,7 @@
 description: "How a mob is reasoned into existence: steps, what he is asked, when it is done, how the recipe improves"
 type: playbook
 status: active
-updated: "2026-12-29"
+updated: "2026-12-31"
 tags: [building, mobs]
 ---
 
@@ -21,6 +21,12 @@ His idea: each mob is **reasoned into existence** from a name, a description or 
 7. **Learn.** Below.
 
 **Done when** he has played it and says so. Until then it is "mock-tested".
+
+## The rows a new animal needs
+
+1. `tools/roster.json`: `hall`, `family`, `state`, `radar`, `crowd`, `food` (then `make_zoo.py`).
+2. Wild: `make_spawns.py`; in `spawns.js`, `SPAWN_FAMILIES` and a habitat `_POOL` (nothing checks the pool). Not wild: `nospawn` says why.
+3. A portrait in `textures/ui/tome/`, or `noicon` says why. `roster_test` shouts for any of these.
 
 ## Learn: how this recipe gets better
 
