@@ -101,7 +101,8 @@ So an alpha is told apart by size, scars and light, or by tinting zones of the s
 
 Three steps, each useful alone: **a border inside** (own list, folder and one menu entry) → **two packs released together** → **alone**.
 
-- At 2.86.1, by our own sorting, about 26 scripts are animals. They import 13 shared ones, nearly always `util.js` and `ruler.js`; eight outside need them (menu, main, HUD, map, events, sonar, zoo).
+- **The border is in lists of names, not in imports** (counted by a script, 2026-12-31, 2.91.102; read, not run). Of 139 scripts 14 are only animals, 49 shared, 37 the pack's, 39 the owner's. Past `main.js` only the menu and the zoo import animal scripts. The names leak through `menu.js`, `spawns.js`, `ecosystem.js`, `mobs.js` (radar), `events.js` and the zoo's lists. So: one row per animal in `tools/roster.json` that the rest reads; moving folders or splitting imports would gain nothing.
+- The roster is not the border: ants sit under `arthropods`, looks of a boss under `misc`.
 - **The `qol:` names never change**, or animals in existing worlds are lost.
 - **Unknown:** whether another pack can read what a world saved under this one. Try on a copy.
 - The name holds the name of another game: look at it again before publishing it alone. In reserve: Lazarus (an animal that vanishes from the fossils and is found alive), Strata, Deep Time.
