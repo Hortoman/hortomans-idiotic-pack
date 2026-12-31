@@ -12,6 +12,7 @@ import { initStalks } from "./stalks.js";
 import { initFill, fillForget } from "./fill.js";
 import { hudTick, hudForget } from "./hud.js";
 import { gestureTick, gestureForget } from "./gestures.js";
+import { wormTick } from "./worm.js";
 import { coatTick, initCoat } from "./coat.js";
 import { stinkTick, initStink, stinkForget } from "./stink.js";
 import { initBowels, bowelsTick, bowelsForget } from "./bowels.js";
@@ -116,6 +117,7 @@ system.runInterval(() => {
   const players = world.getAllPlayers();
   try { bowelsTick(tick, players); } catch (e) { warnOnce("bowelsTick", e); } lap("bowels");
   try { stinkTick(); coatTick(); } catch (e) { warnOnce("coatTick", e); } lap("coat");
+  try { wormTick(tick); } catch (e) { warnOnce("wormTick", e); } lap("worm");
   for (const p of players) {
     try { thirdViewTick(p, tick); } catch (e) { warnOnce("thirdView", e); } lap("thirdView");
     try { overlaysTick(p, tick); } catch (e) { warnOnce("overlays", e); } lap("overlays");

@@ -106,3 +106,6 @@ Three versions of each in `design/guns3.py`, drawn by `tools/guns_pick.py`: [pis
 | The glowing material works with these bones | the chainsword uses it, untested too | the light does not shine in the dark |
 
 The official server could not be loaded from this chat (its address is not allowed here). 2.95.0 went out without it: load it there at the next chance.
+
+## The page for him (2026-12-31)
+"The Idiotic Arsenal", an artifact in his account: guns by metal, nail charge, bayonets, thrown poop, bombs, stink, the turd. Source `tools/arsenal_page/` (artifact https://claude.ai/artifact/EyWW2kfeEDUeCfGohnttZz; `mkdir -p /tmp/page; python3 tools/arsenal_page/pics.py; python3 tools/arsenal_page/build.py`). Its numbers are typed in: after a change of `gun_specs.json` or the worm, change them there and in the Sheet "Weapons spreadshit" (updated to 2.102.1).

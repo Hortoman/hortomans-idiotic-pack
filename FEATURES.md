@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.101.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.102.1. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -314,6 +314,24 @@ Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it 
 **Mobs.** Each one goes about every 5 minutes while you are within 32 blocks, twelve turds around you at most. What flies drops it to the ground. Under water there are only the pieces. After a Minecraft day they rot away. Bosses with a hall of their own hold it in, and the zoo stays clean.
 
 **You.** The poop meter stands under the idiot meter and fills in a Minecraft day; food adds 3 and its hunger points (a steak 11), rotten flesh 25, pufferfish 40. **From 60:** crouch and stand still for three quarters of a second. **At 100** you poop yourself wherever you are: giant, loud, 10 idiot points. It also runs in Creative. What you leave or place never rots. World & Cheats > Give Mod Items has turds and **Fill my poop meter**. Settings > Controls & HUD switches your meter and the mobs off.
+
+### The poop worm (2.102.0, untested)
+![the worm crawls, draws back, drinks and goes under](images/f_worm.webp)
+
+One turd in fifty is alive: half a second after it lands it is gone and **the turd**, a worm of Nyarlathotep made of dung with corn for teeth, comes out of the ground in its place. **A medium turd: one. A giant shit: two.** Small poops never. Yours count too. What you place by hand does not.
+
+| | |
+|---|---|
+| **Health** | 12 |
+| **Hunts** | the nearest animal, monster or player within 14 blocks; not tamed ones, not massive ones, not you in Creative |
+| **Attack** | draws back and trembles for a good second, then springs 3.3 blocks. Step aside at the end of the tremble and it misses |
+| **Bite** | hangs on for three seconds, 2 damage four times. The first bite leaves a layer of [stink](#the-stink-21010-untested) and blinds a player for 1.5 s |
+| **Fed** | swells with every bite and glows red when full, crawls a little, and goes underground for good |
+| **Hungry** | after three misses or 45 seconds it goes underground too |
+| **Dead** | 2 to 4 poop |
+| **At most** | 6 at a time |
+
+World & Cheats > Give Mod Items has **Call a Poop Worm**.
 
 ### The stink (2.101.0, untested)
 ![the five places on the skin of fifteen mobs where poop, water and lava stick](images/skin_spots.png)

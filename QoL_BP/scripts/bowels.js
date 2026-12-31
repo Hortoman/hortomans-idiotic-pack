@@ -5,6 +5,7 @@ import { warnOnce } from "./util.js";
 import { getCfg } from "./config.js";
 import { addIdiot } from "./idiot.js";
 import { size } from "./nailgun.js";
+import { turdLives } from "./worm.js";
 import { POOP } from "./poop.js";
 import { stink, M as MUCK } from "./stink.js";
 export const TURDS = { small: { id: "qol:poop_small", pieces: 1 }, medium: { id: "qol:poop_medium", pieces: 3 }, giant: { id: "qol:poop_giant", pieces: 10 } };
@@ -33,7 +34,7 @@ function spot(dim, at, yaw) {
 export function leave(dim, at, yaw, kind) {
   const t = TURDS[kind], b = spot(dim, at, yaw);
   try { dim.spawnParticle(kind === "small" ? "qol:muck" : "qol:muck_splat", { x: at.x, y: at.y + 0.3, z: at.z }); } catch { /* out of the loaded land */ }
-  if (b) { try { b.setPermutation(BlockPermutation.resolve(t.id, { "qol:look": pick(3), "qol:turn": pick(4) })); return b; } catch (e) { warnOnce("bowels-block", e); } }
+  if (b) { try { b.setPermutation(BlockPermutation.resolve(t.id, { "qol:look": pick(3), "qol:turn": pick(4) })); turdLives(dim, b, kind); return b; } catch (e) { warnOnce("bowels-block", e); } }
   try { dim.spawnItem(new ItemStack(POOP, t.pieces), { x: at.x, y: at.y + 0.3, z: at.z }); } catch (e) { warnOnce("bowels-item", e); }
   return undefined;
 }
@@ -44,7 +45,7 @@ let turds, dirty = false;       // [{ d: dimension, x, y, z, t: world time it wa
 function list() { if (!turds) { turds = []; try { const raw = world.getDynamicProperty(KEPT); if (typeof raw === "string") turds = JSON.parse(raw).map(([d, x, y, z, t]) => ({ d, x, y, z, t })); } catch (e) { warnOnce("bowels-read", e); } } return turds; }
 function keep() { if (!dirty) return; dirty = false; try { world.setDynamicProperty(KEPT, JSON.stringify(list().map((q) => [q.d, q.x, q.y, q.z, q.t]))); } catch (e) { warnOnce("bowels-keep", e); } }
 export const SCAN = 100, MEAN = 6000, NEAR = 32, MOST_NEAR = 12, MOST = 200;      // a look every 5 s; a mob goes about every 5 minutes; so many lie around one player, and in the whole world
-const HOLDS_IT = { excludeFamilies: ["inanimate", "qol_still", "qol_thrown", "qol_humbaba", "qol_hydra"], excludeTypes: ["minecraft:player", "minecraft:item", "minecraft:armor_stand", "minecraft:npc"] };
+const HOLDS_IT = { excludeFamilies: ["inanimate", "qol_still", "qol_thrown", "qol_humbaba", "qol_hydra", "qol_poop_worm"], excludeTypes: ["minecraft:player", "minecraft:item", "minecraft:armor_stand", "minecraft:npc"] };
 export function mobsGo(player, rnd = Math.random) {
   const dim = player.dimension, l = player.location; if (dim.id === "qol:zoo") return 0;                                      // the museum stays clean
   let near = list().filter((q) => q.d === dim.id && Math.hypot(q.x - l.x, q.z - l.z) < NEAR + 8).length, n = 0;
