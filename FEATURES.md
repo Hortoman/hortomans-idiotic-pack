@@ -23,7 +23,7 @@ Diprotodon, Megatherium, Thylacoleo, Whollydooleya, Palorchestes, giant pangolin
 #### The kings: Therizinosaurus and Baryonyx (2.81.1, look and walk work in the owner's test, 2026-12-30)
 ![Therizinosaurus in three coats and three other looks; Baryonyx in three coats, and the one after the fossils](images/f_kings.webp)
 
-The Therizinosaurus stands 4.5 blocks tall, the Baryonyx 3.7, each in three coats. Three more looks of the first (cassowary, condor, crane) are only in Spawn Mobs. The Baryonyx after the fossils keeps its real size. Harmless for now, like the megafauna. The first, fighting versions of both are under [Clawed mobs](#clawed-mobs-2310-works-in-the-owners-test-2026-12-30).
+The Therizinosaurus stands 4.5 blocks tall, the Baryonyx 3.7. The first comes in two coats, with three sets of claws, two tails and three bills mixed by chance; the second in three coats. Three more looks of the first (cassowary, condor, crane) are only in Spawn Mobs. The Baryonyx after the fossils keeps its real size. Harmless for now, like the megafauna. The first, fighting versions of both are under [Clawed mobs](#clawed-mobs-2310-works-in-the-owners-test-2026-12-30).
 
 #### Beetles and termites (2.55.0, untested in game)
 ![dung beetle, rhinoceros beetles, a grub, and the five kinds of termite](images/f_insects.webp)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Render crisp 256x256 RGBA UV-textured 3D portraits for the two Kings (10 variants).
+"""Render crisp 256x256 RGBA UV-textured 3D portraits for the two Kings (9 variants).
 Excludes bones scaled to 0 at t=0 of the entity's idle clip (prevents stacked spare eyes/mouths/throats)
-and keeps only one claw set per Therizinosaurus Canon coat.
+and keeps only one set of claws, one tail and one bill per Therizinosaurus Canon coat.
 
 Run from repo root:
     uv run --with pillow --with numpy python tools/render_king_portraits.py
@@ -77,7 +77,8 @@ def idle_hidden_bones(entity_name):
     return hidden
 
 
-def load_entity_items(entity_name, tex_key, hide_prefixes=(), extra_hidden=()):
+def load_entity_items(entity_name, tex_key, hide_prefixes=(), extra_hidden=(), moment=None):
+    """moment: a second of the idle clip to stand in. Needed where lids and a pouch work by scale: without a clip the eye is shut and the pouch full"""
     geo_path = RP / "models" / "entity" / f"{entity_name}.geo.json"
     ent_path = RP / "entity" / f"{entity_name}.entity.json"
     ent_desc = json.loads(ent_path.read_text(encoding="utf-8"))["minecraft:client_entity"]["description"]
@@ -106,6 +107,11 @@ def load_entity_items(entity_name, tex_key, hide_prefixes=(), extra_hidden=()):
             cur = by.get(cur.get("parent"))
         return False
 
+    pose = {}
+    if moment is not None:
+        import mob_raster
+        pose = mob_raster.bake(entity_name, [("idle", moment)])
+
     ours = lambda q: rot(-q[0], -q[1], q[2])
     at_ = lambda p: A(-p[0], p[1], p[2])
 
@@ -113,9 +119,9 @@ def load_entity_items(entity_name, tex_key, hide_prefixes=(), extra_hidden=()):
         R, t = np.eye(3), np.zeros(3)
         cur = b
         while cur:
-            p = at_(cur.get("pivot", ZERO))
-            Q = ours(cur.get("rotation", ZERO))
-            t = Q @ (t - p) + p
+            p, now = at_(cur.get("pivot", ZERO)), pose.get(cur["name"], {})
+            Q = ours(np.add(cur.get("rotation", ZERO), now.get("rotation", ZERO))) @ np.diag(now.get("scale", (1, 1, 1)))
+            t = Q @ (t - p) + p + at_(now.get("position", ZERO))
             R = Q @ R
             cur = by.get(cur.get("parent"))
         return R, t
@@ -270,10 +276,9 @@ def render_portrait(items, yaw=122.0, pitch=10.0, size=512, out_size=256, pad=0.
 
 
 JOBS = [
-    # (output_stem, entity_name, texture_key, hide_prefixes, yaw, pitch)
-    ("look_therizinosaurus_canon",           "look_therizinosaurus_canon",     "a_rust",      ("nailb", "nailc"), 124.0, 10.0),
-    ("look_therizinosaurus_canon_tiger",     "look_therizinosaurus_canon",     "b_tiger",     ("naila", "nailc"), 124.0, 10.0),
-    ("look_therizinosaurus_canon_ocellated", "look_therizinosaurus_canon",     "c_ocellated", ("naila", "nailb"), 124.0, 10.0),
+    # (output_stem, entity_name, texture_key, hide_prefixes, yaw, pitch[, second of idle to stand in])
+    ("look_therizinosaurus_canon",           "look_therizinosaurus_canon",     "a_jungle",    ("nailb", "nailc", "seta_", "billb_", "billc_"), 124.0, 10.0, 1.0),
+    ("look_therizinosaurus_canon_tragopan",  "look_therizinosaurus_canon",     "b_tragopan",  ("naila", "nailc", "seta_", "billb_", "billc_"), 124.0, 10.0, 1.0),
     ("look_therizinosaurus_condor",          "look_therizinosaurus_condor",    "a_condor",    (),                 124.0, 10.0),
     ("look_therizinosaurus_cassowary",       "look_therizinosaurus_cassowary", "a_night",     (),                 124.0, 10.0),
     ("look_therizinosaurus_crane",           "look_therizinosaurus_crane",     "a_grey",      (),                 124.0, 10.0),
@@ -286,8 +291,8 @@ JOBS = [
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for stem, ent, tex_key, hide_pfx, yaw, pitch in JOBS:
-        items = load_entity_items(ent, tex_key, hide_prefixes=hide_pfx)
+    for stem, ent, tex_key, hide_pfx, yaw, pitch, *moment in JOBS:
+        items = load_entity_items(ent, tex_key, hide_prefixes=hide_pfx, moment=moment[0] if moment else None)
         img = render_portrait(items, yaw=yaw, pitch=pitch, size=512, out_size=256, pad=0.06)
         dest = OUT / f"{stem}.png"
         img.save(dest)
