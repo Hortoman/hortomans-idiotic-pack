@@ -2,11 +2,10 @@
 
 **The plan and the state of this boss.** **Row:** T50 · **Status:** head C, the grin, in its fifth round, with a light version of 454 faces for all phases together (2026-12-30); not exported, not in the pack. **Body: he picked C, the starved; then asked for less lizard: third round, the unborn; "looks pretty good"; fourth round, one skin, new mouths, ready to be parted, drawn (2026-12-30); waits for his word.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
 
-## Phase 4 loses its limbs (his order, 2026-12-31, 01:42)
+## The entire set of moves and the behaviour (his order, 2026-12-31, 01:25)
 
-- **His words, tidied:** "F4 loses limbs and needs different gaits and attack patterns for all combinations of limbs lost, and a death animation for every possible state." And before that: parts should answer each other and hit each other; remember the four phases plus the twins; build the entire set of animations and the behaviour.
-- **My reading:** the four limbs (two arms, two legs) can each be cut off in any order: **16 states**. Each has its own way to stand and go and its own set of attacks. Its death in phase 4 is the tearing in two, so that is drawn 16 times; the twins keep what is left (4 states each half), and their common end is drawn 16 times too. Heads do not come off: they are needed for the end he chose.
-- **How:** `tools/hydra/limbs.py` (states a right arm, b left arm, c right leg, d left leg; body `4ac` = right arm and right leg gone).
+- **His words, tidied:** "We basically have it. Make the parts answer each other more, as if they hit each other; remember there are four phases plus the twins; you can build the entire set of animations and the behaviour now."
+- **Not for the hydra:** limbs that come off, with a gait, blows and a death for every combination. He took it back at 01:51: it was meant for Humbaba (T11). It keeps its four limbs in every phase.
 
 ## His words (2026-12-30), tidied
 
