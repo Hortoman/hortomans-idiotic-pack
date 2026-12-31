@@ -24,7 +24,13 @@ With [the world that remembers](ecosystem.md) or the director on, the cap of 6 g
 
 ## Change one
 
-1. **Its rule.** In `make_spawns.py` a line `rule(name, population, ground, biomes, weight, (least, most), light)`. Ground and biomes are lists; a biome is a tag, `tag("plains")`. The names that work are those already in the file: `birch` and `roofed`, not `birch_forest` nor `dark_forest`.
+1. **Its rule.** In `make_spawns.py` a line `rule(name, population, ground, biomes, weight, (least, most), light)`. Ground and biomes are lists; a biome is a tag, `tag("plains")`. The names that work are those already in the file: `birch` and `roofed`, not `birch_forest` nor `dark_forest`. A line filled in, one or two animals by day on grass or dirt:
+
+   ```python
+   rule("my_owl", "animal", ["minecraft:grass_block", "minecraft:dirt"], [tag("taiga"), tag("roofed")], 10, (1, 2), (7, 15))
+   ```
+
+   `light` is the darkest and the brightest it bears, 0 to 15; left out, 7 to 15. `"monster"` in place of `"animal"`: not in Peaceful, one at a time.
 2. **Caves or one land only** (his order for the big arachnids): `narrow(name, weight, caves=..., land=(ground, biomes, light))`. Each place is a condition of its own; surface and underground in one condition mean anywhere.
 3. **How common.** Weight is a share among all that may be born there, the game's own animals too, not a percentage. The rule of [growth](../game/growth.md), small at least 10 and large at most 3, is applied by `make_growth.py` to the animals of its `SIZES` alone. So the weight is always changed in the generator that writes the rule, never in `SIZES`, which holds only size and food: `make_growth.py`, run after it, raises a small one to 10, cuts a large one to 3 and leaves a medium one as you wrote it. The megafauna are not in it: they stand at 10 to 14, and `spawns_test` asks at least 10 of them. The three kings have 4 to 6.
 4. **How many at once.** `minecraft:density_limit`. A rule for a `monster` sets 1 unless you give another.

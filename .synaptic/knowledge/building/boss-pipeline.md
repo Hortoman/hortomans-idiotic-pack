@@ -35,7 +35,7 @@ Ordered by the owner (2026-12-30: "build it into a boss pipeline"; 19:51: gather
 | 13 | **Cheats, court, kit:** any body, the whole summoning, away again; `HUMBABA`-like row in `zoo_arena.js` | he can test the third body without playing two |
 | 14 | **Release** on his word | [release steps](release-steps.md); a row in the game tests |
 
-A big boss lives on a branch `hold/<boss>`; tools and notes go to main at once.
+A big boss lives on a branch `hold/<boss>`, the one exception to "straight to main"; tools and notes go to main at once. A new one gets its row in [who is on what](boss-board.md#who-is-on-what) the same day.
 
 ## In tandem with the mobs
 
