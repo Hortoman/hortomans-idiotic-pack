@@ -158,7 +158,7 @@ def check(m, old, same=True):
     empty = [k for k, (_, _, c) in old.b.items() if c and not m.b[k][2] and not any(q[0] == "~" and m.b[q][0] == k for q in m.b) and k[0] != "~"]; was_ = loose(old); fl = [n for n in loose(m) if n not in was_]
     if empty: bad.append(f"nothing drawn on: {', '.join(empty)}")
     if fl: bad.append(f"floating boxes on: {', '.join(fl)}")
-    if n > 430: bad.append(f"{n} boxes; the heaviest mob of the pack has 425")
+    if n > 1020: bad.append(f"{n} boxes; nobody has tried more than 1,020 on a phone (the budget: performance.md)")
     if same:
         if abs(a[:, 1].min() - b[:, 1].min()) > 1: bad.append(f"the feet are {b[:, 1].min() - a[:, 1].min():+.1f} pixels off the ground they had")
         for i, w in enumerate(("wide", "high", "long")):

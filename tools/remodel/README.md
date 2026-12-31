@@ -31,7 +31,7 @@ Needs `numpy` and `pillow` (`uv run --with pillow --with numpy python remodel.py
 - Third column: the attack. Does something go through the body?
 - Stripes everywhere? Too many edges: fewer boxes, longer ones.
 - Read what `look` prints: a joint left empty, floating boxes, feet off the ground, another size than before.
-- `look` complains above 430 boxes. That is an old guess: on a phone bones, material and sheets cost, boxes hardly ([the budget](../../.synaptic/knowledge/building/performance.md#the-budget-of-one-animal)). Keep a good shape and count the bones.
+- `look` complains above 1,020 boxes, the most a phone has been tried with. What costs is bones, material and sheets, boxes hardly ([the budget](../../.synaptic/knowledge/building/performance.md#the-budget-of-one-animal)): keep a good shape and count the bones.
 
 ## Good to know
 
