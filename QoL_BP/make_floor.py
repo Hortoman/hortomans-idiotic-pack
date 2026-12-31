@@ -5,7 +5,7 @@ import os, random
 from PIL import Image
 import make_t34 as posts
 H = os.path.dirname(os.path.abspath(__file__)); RP = os.path.join(os.path.dirname(H), "QoL_RP")
-MARKS = ["pellets", "soil", "cone", "horn", "ash", "holes"]          # the same names in scripts/floor.js
+MARKS = ["pellets", "soil", "cone", "horn", "ash", "holes", "open_cone"]          # the same names in scripts/floor.js
 TURN = {"north": 0, "west": 90, "south": 180, "east": -90}
 
 def blob(im, r, cx, cy, rad, colours, thin=0.0):
@@ -27,7 +27,11 @@ def paint(mark):
     if mark == "soil":
         blob(im, r, 7.5, 7.5, 6.8, [(46, 33, 24), (58, 42, 30), (36, 26, 20), (72, 53, 38)], .55)
         for _ in range(9): im.putpixel((r.randrange(1, 15), r.randrange(1, 15)), (58, 42, 30, 255))
-    if mark == "cone":                                                # open cones on burnt ground
+    if mark == "cone":
+        for x in range(4, 12):
+            for y in range(5, 11):
+                if ((x - 7.5) / 4.2) ** 2 + ((y - 7.5) / 2.9) ** 2 < 1: im.putpixel((x, y), (*((86, 56, 32) if (x + y) % 3 else (142, 98, 58)), 255))
+    if mark == "open_cone":                                           # opened by the fire, on burnt ground
         burnt(im, r)
         for cx, cy in ((4.5, 4.5), (11, 8), (5.5, 12)):
             for x in range(16):
