@@ -9,6 +9,6 @@ cp -r scripts "$T/scripts"; cp tests/stub_server.js "$T/node_modules/@minecraft/
 echo '{"type":"module"}' > "$T/package.json"
 echo '{"name":"@minecraft/server","version":"2.5.0","type":"module","main":"index.js"}' > "$T/node_modules/@minecraft/server/package.json"
 echo '{"name":"@minecraft/server-ui","version":"2.0.0","type":"module","main":"index.js"}' > "$T/node_modules/@minecraft/server-ui/package.json"
-cp tests/world_mock.mjs "$T/world_mock.mjs"; [ -f tests/boss_lab.mjs ] && cp tests/boss_lab.mjs "$T/"; cp "tests/$1" "$T/test.mjs"
+cp tests/world_mock.mjs "$T/world_mock.mjs"; [ -f tests/boss_lab.mjs ] && cp tests/boss_lab.mjs "$T/"; cp tests/floor_wood.mjs "$T/"; cp "tests/$1" "$T/test.mjs"
 QOL_RP="$(cd .. && pwd)/QoL_RP"; QOL_BP="$(pwd)"; export QOL_RP QOL_BP
 cd "$T" && node test.mjs
