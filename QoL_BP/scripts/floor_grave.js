@@ -46,7 +46,7 @@ function still(dim, g) {
 }
 function giveUp(dim, r, g) {
   const b = dim.getBlock({ x: g[2], y: g[3], z: g[4] }); if (b?.typeId === CARCASS) b.setType(AIR);
-  if (g[0] === RING) for (const c of [[0, 0], ...ROUND]) soil(dim, g, c)?.setType(AIR);
+  if (g[0] === RING) for (const c of ROUND) soil(dim, g, c)?.setType(AIR);
   forget(r, g);
 }
 /** Changes a grave on the ground from its step to another. */
@@ -56,10 +56,10 @@ function advance(dim, g, to) {
   if (to < RING) for (let k = Math.max(from, HALF); k < Math.min(to, LEAVES); k++) { const b = place(dim, g, ROUND[k - HALF]); if (b) put(b, { id: LITTER, states: { growth: 3 } }); }
   if (from < RING && to >= RING) {
     here.setType(AIR);
-    for (const c of [[0, 0], ...ROUND]) { const b = place(dim, g, c); if (b) put(b, sign("soil")); }
+    for (const c of ROUND) { const b = place(dim, g, c); if (b) put(b, sign("soil")); }
   }
   if (to === FERNS) for (const c of [[0, 0], ROUND[turn], ROUND[turn + 3], ROUND[(turn + 6) % 8]]) {
-    const b = soil(dim, g, c), under = b && dim.getBlock({ ...b.location, y: b.location.y - 1 })?.typeId; if (!b || !EARTH.test(under)) continue;
+    const b = c[0] || c[1] ? soil(dim, g, c) : place(dim, g, c), under = b && dim.getBlock({ ...b.location, y: b.location.y - 1 })?.typeId; if (!b || !EARTH.test(under)) continue;
     b.setType(AIR); sprout(dim, b.location.x, b.location.y, b.location.z, FERN, under);
   }
 }
