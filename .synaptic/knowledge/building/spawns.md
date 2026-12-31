@@ -31,7 +31,7 @@ With [the world that remembers](ecosystem.md) or the director on, the cap of 6 g
 5. **The helper.** `spawns.js`: the animal in one family of `SPAWN_FAMILIES` (the switch in the menu), and in `DESERT_POOL`, `HIGHLAND_POOL`, `GREEN_DAY_POOL` or `NIGHT_POOL`. Only at home: `NARROW`. Nothing for the sea; the helper never puts anything there.
 6. **Run,** from `QoL_BP`: `python3 make_spawns.py`, then `python3 make_growth.py`. Why in that order, and what else follows: [what to run after what](release-steps.md#what-to-run-after-what).
 
-**One of the older generators' animals:** those scripts are locked, they would bring old bodies back. Change its rule file by hand, and say so in the note of the animal.
+**One of the older generators' animals:** those scripts are locked, they would bring old bodies back. Change the line in the script, run it with `AGAIN=1`, keep the rule file and take back the rest of the diff ([`guard.py`](../../../QoL_BP/guard.py)). So script and file go on saying the same.
 
 ## Prove that it appears
 

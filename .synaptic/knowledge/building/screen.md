@@ -42,7 +42,7 @@ What is on it today and why: [tools, maps and menus](../game/tools-maps.md). Thi
 - A title of our own needs `$use_custom_title_control: true` and `$custom_title_label`, not `$title_panel`.
 - `scrolling_panel` never gets the height `"fill"` in a vertical stack whose neighbours are `100%c`; nor does anything get the width `"fill"` in a stack that a factory filters.
 - A text cut together with string subtraction that begins with a figure (`2.5D`) came out blank on Android: put a colour code before it (`notNumeric` in `wheel.js`).
-- `collection_index` is ignored on a plain panel: for six fixed places, six factories, each showing only its code (`§w§0` to `§w§5`). No `$variable` inside a list.
+- `collection_index` is ignored on a plain panel: for six fixed places, six factories, each showing only its code (the wheel's are `§w0` to `§w9`, and `§wh` for its middle). No `$variable` inside a list.
 - **`ModalFormData` `undefined` slots & tooltips (`@minecraft/server-ui` 2.0):** real Bedrock inserts `undefined` into `res.formValues` for `header()`, `label()`, and `divider()` (Node mocks do not); always filter `v !== undefined` before indexing. Omit `{ tooltip }` on Android because it auto-opens over the top control.
 - **`light_content_button` ignores `alpha: 0.0` on Android:** using it as a wheel backdrop/absorber paints solid green/grey. Use `dark_content_button` instead, close with `button.menu_exit`, and override BOTH `$hover_button_texture` and `$pressed_button_texture` on `dark_content_button` to prevent green tap flashes.
 - `dark_content_button` draws a frame of its own and pushes the content in by 6 units. For a key drawn to the edge: `$button_image_visible: false`, `$border_visible: false`, `$button_content_size: ["100%", "100%"]`, and a pressed picture of its own.
@@ -57,7 +57,7 @@ What is on it today and why: [tools, maps and menus](../game/tools-maps.md). Thi
 - **Top-center Jade pill:** `#actionbar_text` does not exist at `root_panel`. Use a second `hud_actionbar_text_factory` host reading `$actionbar_text` with UTF-8 byte-counted `%.9s` prefix (`§q§j§r`) and non-empty invisible clear (`§q§r`).
 - **Round/hex minimap vertical blank-row shift:** Bedrock omits trailing blank rows when centering label text, shifting round maps ~2.5 px (1.1 UI px) down inside the ring while square and Huge maps stay centered. Shift round/hex `map_clip` grids up (`-1.081` on `c`, `-1.092` `m`, `-1.040` `l`) and keep square (`map_clip_sq`) and Huge at `0`.
 - **Single-copy readout + `§h§1..8` plates:** removing the 4-copy faux-bold overlap (`BAR_SCALE = 0.58`, `line_padding = 1`) keeps coordinates crisp over terrain; `hud.js` emits `§h§1..8` for the bottom-right line count to pick one of 8 fixed `qol_pill_bg` translucent plates.
-- A cell of our map is not square on the phone: `CELL_ASPECT = 1.195` in `hud_gen.py`. Whatever has to come out round or square, a circle or a QR picture, reckons with it.
+- A cell of our map is not square on the phone: 1.195 to 1, measured on Android. The scales in `hud_gen.py` allow for it, and so must whatever has to come out round or square.
 
 **The phone**
 - It copies no text out of a form or the chat, and hides the log files. What he must send me goes into a QR picture: `diag_qr.js`.

@@ -31,7 +31,7 @@ How a move is made: [motion](mob-motion.md). This page is for the one that is ma
 
 ## The order of work
 
-1. **See it turn from the files:** `python3 tools/ik/live.py FOLDER --out page.html`, with model, clips and sheet of the animal in one folder. Wrong there too: it is in the clip. Right there: it is a name, a state or a script. *The page plays keys, not formulas:* when a clip starts, and how fast, is written in the client file and can only be judged in the game.
+1. **See it turn from the files:** `python3 tools/ik/live.py FOLDER --out page.html`, with model, clips and sheet of the animal in one folder. Wrong there too: it is in the clip. Right there: it is a name, a state or a script. *The page plays keys at an even pace.* Most walks take theirs from the ground the animal covers (`anim_time_update` in the clip), and when a clip starts is written in the client file: both can only be judged in the game.
 2. **Names:** `python3 tools/check/client_lint.py`. It must say 0 faults.
 3. **Keys:** `python3 tools/check/clip_lint.py`. Three known false alarms are written in its README; a fourth line is yours.
 4. **Mend it where it is written.** A clip made by a generator is mended in the generator, or the fault comes back.

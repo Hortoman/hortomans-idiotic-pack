@@ -46,12 +46,12 @@ Each writes files the next one reads, so the order counts. **Look at `git diff -
 | An icon | `QoL_BP/make_icons.py` | the eye |
 | The game screen | `QoL_BP/hud_gen.py` | `hud_buttons_test` |
 | The wheel | `QoL_BP/make_wheel.py` | `hud_buttons_test` |
-| A recipe | its first file, `QoL_BP/make_recipes.py` | the official server |
+| A recipe | its first file, then `make_recipes.py` for the two other formats: it is locked, see below | the official server |
 | The tower | `babel_gen.py`, from inside `QoL_BP` | `babel_test` |
 
 **"Last" means last of those that write animals:** `make_growth.py` comes after every generator of an entity, `make_arena.py` after it, and `make_zoo.py`, which only reads, at the very end.
 
-**Tried on a copy, 2026-12-31** (spawns, growth, arena, zoo, roster, one after the other): nothing changes, except that `make_arena.py` puts its fighting groups into `entities/hydra.json`, which has none today. That entity is the hydra's egg, not a fighter: put the file back. *Reported, not mended.*
+**Tried on a copy, 2026-12-31** (spawns, growth, arena, zoo, roster, one after the other): nothing changes, except that `make_arena.py` puts its fighting groups into `entities/hydra.json`, which has none today. That entity is the hydra's egg. `arena_test` passes with them and without them, so which of the two is right is **open**: look at the diff, and ask before it goes into a version.
 
 **Locked:** 21 old generators stop with "out of date". `AGAIN=1` opens them ([`guard.py`](../../../QoL_BP/guard.py)); then the diff is not optional.
 
