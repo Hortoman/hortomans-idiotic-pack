@@ -79,10 +79,29 @@ def lead(b, line, gain=.14, kind="beast", pan=.3, wet=.3, glide=.14):
         if m1 is not None: c += (m1 - m0) / (1 + np.exp(-np.clip((t - (u1 - T0) / 20) / (glide / 6), -40, 40)))
     c = c + .16 * np.sin(2 * np.pi * 4.7 * t) * np.clip(t - .4, 0, 1); y = hold(base, n / SR, lambda u: np.interp(u, np.linspace(0, 1, 400), c)); y = real.through((y / (y.std() + 1e-9) * .16).astype(np.float32), *GEAR[kind][0], 1.6, 130, 4); y = _down48(y, n) * k.ad(n, .25, min(1.2, n / SR / 4)); return b.put(y / (y.std() + 1e-9) * .30 * gain, T0, 1., pan, wet)
 def _level(N, b): return .30 * np.sqrt(min(1., sum(min(q[1], 40) for q in N) / (b.len / TICK)))          # as loud as the band was mixed for, less if it plays only now and then
+def lies(N, least=4.5):
+    """what the bass makes of a riff: it does not pick along. Runs and muted notes become one long note under them, only what is held changes it"""
+    out = []
+    for t, L, m, kd in sorted(N, key=lambda q: q[0]):
+        if kd == "x": continue
+        prev = out[-1] if out else None; near = prev and t - (prev[0] + prev[1]) < .3
+        if near and (m == prev[2] or L < least): prev[1] = t + L - prev[0]; continue          # the same note, or one that only passes by
+        out.append([t, L, m, "s"])
+    return out
 def bass(b, N, gain=.5, grit=2.5, sag=None):
+    """his word (2026-12-31): "the constant bass picking sounds too bouncy, a bit too arcadey". It was struck with every stroke of the guitar, up to eight times a second, and each stroke clicked and died. Now it lies: long notes, no click, even in loudness, dirtier"""
     if not N: return b
-    M, pre, n = _loop(b, N); L = b.n / TICK; f = (lambda t: sag(t % L)) if sag and b.loop else sag; low = [[t, l, m if m >= 30 else m, k_] for t, l, m, k_ in M]; d = dry([[t, l, m - 12 if m >= 40 else m, "x" if k_ == "x" else "s"] for t, l, m, k_ in low], n, f, kind="bass", pre=pre)
-    x = real.filt(d, 35, "high"); dirt = real.net("Jason Z Tech21 dUg DP3X bass preamp pedal all dimed no shift")(np.clip(x * .5, -1, 1)); dirt = real.filt(real.filt(dirt, 250, "high"), 3500, "low"); clean = real.filt(np.tanh(1.8 * x), 420, "low"); y = clean / (clean.std() + 1e-9) + .22 * min(grit, 5) / 2.5 * dirt / (dirt.std() + 1e-9); y = _close(b, y[pre:]); return b.put(y / (np.sqrt((y ** 2).mean()) + 1e-9) * _level(N, b) * gain, 0, 1., 0, .03)
+    M, pre, n = _loop(b, lies(N)); L = b.n / TICK; f = (lambda t: sag(t % L)) if sag and b.loop else sag; again = []
+    for t, l, m, _ in M:          # a string dies after some seconds: it is woken again, unheard
+        while l > 50: again.append([t, 40, m]); t += 40; l -= 40
+        again.append([t, l, m])
+    y = np.zeros(n + 48000, np.float32); g = _own(); T48 = 2400; skip = 1900
+    for t, l, m in again:
+        a = pre + int(t * T48); d = int((l + 1.6) * T48)
+        if a < 0 or a >= n: continue
+        u = t + np.arange(0, d + skip) / T48; bend = np.interp(u, np.linspace(u[0], u[-1], 40), [f(v) for v in np.linspace(u[0], u[-1], 40)]) if f else None
+        w = real.stroke((m - 12 if m >= 40 else m) + g.normal(0, .02), d + skip, bend, "bass", g)[skip:].copy(); e = np.sqrt(np.maximum(0, real.fftconvolve(w ** 2, np.ones(4800) / 4800, "same"))); w = w / (e + e.max() * .12) ** .85; up, out_ = min(1700, d // 4), min(int(1.6 * T48), d // 3); w[:up] *= np.sin(np.linspace(0, np.pi / 2, up)); w[-out_:] *= np.cos(np.linspace(0, np.pi / 2, out_)); q = min(d, len(y) - a); y[a:a + q] += w[:q]
+    d = y[:n] / (np.abs(y).max() + 1e-9) * .6; x = real.filt(d, 35, "high"); dirt = real.net("Jason Z Tech21 dUg DP3X bass preamp pedal all dimed no shift")(np.clip(x * .7, -1, 1)); dirt = real.filt(real.filt(dirt, 220, "high"), 2600, "low"); clean = real.filt(np.tanh(1.8 * x), 300, "low"); y = clean / (clean.std() + 1e-9) + .3 * min(grit, 5) / 2.5 * dirt / (dirt.std() + 1e-9); y = _close(b, y[pre:]); return b.put(y / (np.sqrt((y ** 2).mean()) + 1e-9) * _level(N, b) * gain * .9, 0, 1., 0, .03)
 def clean(m, sec=2.6, bright=3200.):
     """one clean note, soft, through a speaker"""
     n = int(sec * 48000); y = real.stroke(m, n, None, "guitar", _own()); y = real.fftconvolve(np.tanh(1.3 * y), real.box("Orange_Custom_4x12/orange cust_sm57 1.wav"))[:n]; y = _down48(y * np.minimum(1, (n - np.arange(n)) / 12000), int(sec * SR)); return norm(lp(y, bright))

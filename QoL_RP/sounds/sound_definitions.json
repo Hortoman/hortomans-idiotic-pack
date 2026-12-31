@@ -623,6 +623,17 @@
         }
       ]
     },
+    "qol.boss.h1.hurt4": {
+      "category": "hostile",
+      "min_distance": 6.0,
+      "max_distance": 44.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h1_hurt4",
+          "volume": 1.0
+        }
+      ]
+    },
     "qol.boss.h1.roar1": {
       "category": "hostile",
       "min_distance": 10.0,
@@ -975,6 +986,17 @@
         }
       ]
     },
+    "qol.boss.h3.laugh3": {
+      "category": "hostile",
+      "min_distance": 6.0,
+      "max_distance": 44.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h3_laugh3",
+          "volume": 1.0
+        }
+      ]
+    },
     "qol.boss.h3.roar1": {
       "category": "hostile",
       "min_distance": 10.0,
@@ -1041,6 +1063,17 @@
         }
       ]
     },
+    "qol.boss.h3.words5": {
+      "category": "hostile",
+      "min_distance": 6.0,
+      "max_distance": 44.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h3_words5",
+          "volume": 1.0
+        }
+      ]
+    },
     "qol.boss.h4.blow1": {
       "category": "hostile",
       "min_distance": 6.0,
@@ -1081,6 +1114,17 @@
       "sounds": [
         {
           "name": "sounds/qol/boss/h4_blow4",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.boss.h4.blow5": {
+      "category": "hostile",
+      "min_distance": 6.0,
+      "max_distance": 44.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h4_blow5",
           "volume": 1.0
         }
       ]
@@ -1162,6 +1206,17 @@
         }
       ]
     },
+    "qol.boss.h4.heavy4": {
+      "category": "hostile",
+      "min_distance": 6.0,
+      "max_distance": 44.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h4_heavy4",
+          "volume": 1.0
+        }
+      ]
+    },
     "qol.boss.h4.hurt1": {
       "category": "hostile",
       "min_distance": 6.0,
@@ -1202,6 +1257,17 @@
       "sounds": [
         {
           "name": "sounds/qol/boss/h4_hurt4",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.boss.h4.hurt5": {
+      "category": "hostile",
+      "min_distance": 6.0,
+      "max_distance": 44.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h4_hurt5",
           "volume": 1.0
         }
       ]
@@ -1257,6 +1323,17 @@
       "sounds": [
         {
           "name": "sounds/qol/boss/h4_roar2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.boss.h4.roar3": {
+      "category": "hostile",
+      "min_distance": 10.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h4_roar3",
           "volume": 1.0
         }
       ]
@@ -1404,6 +1481,17 @@
         }
       ]
     },
+    "qol.boss.hy.hurt5": {
+      "category": "hostile",
+      "min_distance": 6.0,
+      "max_distance": 44.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/hy_hurt5",
+          "volume": 1.0
+        }
+      ]
+    },
     "qol.boss.hy.inhale1": {
       "category": "hostile",
       "min_distance": 6.0,
@@ -1433,6 +1521,17 @@
       "sounds": [
         {
           "name": "sounds/qol/boss/hy_roar2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.boss.hy.roar3": {
+      "category": "hostile",
+      "min_distance": 10.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/hy_roar3",
           "volume": 1.0
         }
       ]
@@ -1477,6 +1576,17 @@
       "sounds": [
         {
           "name": "sounds/qol/boss/hy_wail2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.boss.hy.wail3": {
+      "category": "hostile",
+      "min_distance": 10.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/hy_wail3",
           "volume": 1.0
         }
       ]
@@ -1532,6 +1642,17 @@
       "sounds": [
         {
           "name": "sounds/qol/boss/ny_heave2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.boss.ny.heave3": {
+      "category": "hostile",
+      "min_distance": 6.0,
+      "max_distance": 44.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/ny_heave3",
           "volume": 1.0
         }
       ]
