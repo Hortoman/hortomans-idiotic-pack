@@ -6,7 +6,7 @@ export class Land {
     this.id = "minecraft:overworld"; this.heightRange = { min: -64, max: 320 }; this.names = ["minecraft:air"]; this.ix = new Map([["minecraft:air", 0]]); this.a = new Uint8Array(W * W * TALL); this.ents = []; this.cmds = 0; this.odd = new Map(); this.seed = seed;
     const n = (q) => this.no("minecraft:" + q), stone = n("stone"), dirt = n("dirt"), grass = n("grass_block"), deep = n("deepslate"), water = n("water"), tuff = n("tuff"), gravel = n("gravel");
     for (let x = -HALF; x <= HALF; x++) for (let z = -HALF; z <= HALF; z++) {
-      const g = this.g(x, z, flat); const c1 = noise(x, z, 34, seed + 3), c2 = noise(x + 200, z, 30, seed + 4), y1 = -30 + noise(x, z, 60, seed + 5) * 46, y2 = -36 + noise(x + 99, z, 60, seed + 6) * 62;
+      const g = this.g(x, z, flat); const c1 = noise(x, z, 34, seed + 3), c2 = noise(x + 200, z, 30, seed + 4), y1 = -60 + noise(x, z, 60, seed + 5) * 46, y2 = -62 + noise(x + 99, z, 60, seed + 6) * 62;
       for (let y = LOW; y <= g; y++) { let b = y === g ? grass : y > g - 4 ? dirt : y < 0 ? deep : noise(x + y * 3, z, 9, seed + 8) > 0.86 ? tuff : noise(x + y * 3, z + 70, 8, seed + 9) > 0.88 ? gravel : stone; if (y < g - 6 && (Math.abs(c1 - 0.5) < 0.05 && Math.abs(y - y1) < 3.6 || Math.abs(c2 - 0.5) < 0.05 && Math.abs(y - y2) < 3.2)) b = 0; this.a[this.i(x, y, z)] = b; }
       if (sea) for (let y = g + 1; y <= 63; y++) this.a[this.i(x, y, z)] = water;
     }

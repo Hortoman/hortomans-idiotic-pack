@@ -42,6 +42,6 @@ const parts = G.guide(), goals = parts.flatMap((q) => q.goals); ok(goals.length 
 const lost = goals.filter((q) => G.placeName(q.x, q.y, q.z) !== q.title && !(q.title === "Race Track" && G.placeName(q.x, q.y, q.z) === "Arena")); ok(!lost.length, `whoever gets there reads its name: ${lost.map((q) => q.title + " > " + G.placeName(q.x, q.y, q.z))}`);
 ok(goals.every((q) => G.there(q, q)) && goals.every((q) => q.title.length < 27), "every goal can be reached, and its name fits a line");
 ok(goals.every((q) => !q.ids.length || q.ids.some((i) => ZOO.mobs.find((m) => m.id === i))), "every animal's goal knows its animal");
-const names = [[0, F + 1, 0], [0, F + 1, 180], [80, F + 1, 56], [36, F + 1, 60], [-300, 70, -300], [300, 90, -300], [-300, 40, 300], [300, 60, 300], [0, F - 9, 14], [-128, 40, 0]].map((q) => G.placeName(...q));
+const names = [[0, F + 1, 0], [0, F + 1, 180], [80, F + 1, 56], [40, F + 1, 60], [-300, 70, -300], [300, 90, -300], [-300, 40, 300], [300, 60, 300], [0, F - 9, 14], [-128, 40, 0]].map((q) => G.placeName(...q));
 ok(names.join() === "Museum Hub,Zoo Island,Arena,Race Track,Zoo: Overworld,Zoo: Mars,Zoo: Nether,Zoo: The End,Devils Horse,Sewer", `names: ${names}`);
 process.exit(bad ? 1 : 0);

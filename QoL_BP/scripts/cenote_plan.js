@@ -14,7 +14,7 @@ const turn = (a) => ((a % T) + T) % T;
 export function design(site) {
   const r = rng(site.seed), s = site.seed & 0xffff, F = site.F, D = { site, s, F, R: 38 + r() * 3, H: site.H ?? 24 + Math.floor(r() * 5) };
   const w = [2, 3, 5].map((n) => [n, r() * T, 0.012 + r() * 0.03]); D.rim = (a) => D.R * (1 + w.reduce((q, [n, p, k]) => q + k * Math.sin(n * a + p), 0));
-  D.hole = 10.6 + r() * 1.2; D.deep = site.L ?? 42 + Math.floor(r() * 11); D.twist = r() * T; D.coil = r() < 0.5 ? 1 : -1; const hw = [3, 4, 7].map((n) => [n, r() * T, 0.03 + r() * 0.05]); D.lip = (a) => D.hole * (1 + hw.reduce((q, [n, p, k]) => q + k * Math.sin(n * a + p), 0));
+  D.hole = 6 + r() * 0.8; D.low = -48 + Math.floor(r() * 7); D.glade = 10; D.twist = r() * T; D.coil = r() < 0.5 ? 1 : -1; const hw = [3, 4, 7].map((n) => [n, r() * T, 0.03 + r() * 0.05]); D.lip = (a) => D.hole * (1 + hw.reduce((q, [n, p, k]) => q + k * Math.sin(n * a + p), 0));
   // the way of the water: along the wall, from one mouth to the other, by the longer side if they lie close
   const way = (q, d) => q ? Math.atan2(q.z, q.x) : d; const a0 = r() * T; D.aUp = turn(way(site.up, site.down ? way(site.down) + 2.6 + r() : a0)); D.aDown = turn(way(site.down, D.aUp + 2.6 + r()));
   const arc = turn(D.aDown - D.aUp); D.arc = [arc, arc - T].filter((q) => Math.abs(q) > 1.5).sort((q, v) => Math.abs(q) - Math.abs(v))[0];
@@ -23,7 +23,7 @@ export function design(site) {
   // pillars: never in the middle, never in the water, never shoulder to shoulder
   D.pillars = []; const want = 11 + Math.floor(r() * 5); for (let k = 0; k < 900 && D.pillars.length < want; k++) { const a = r() * T, d = 15.5 + Math.sqrt(r()) * 18, x = Math.cos(a) * d, z = Math.sin(a) * d, big = d > 24 ? 1.3 + r() * 1.2 : 1 + r() * 0.7; if (water(D, x, z, big + 1.6)) continue; if (D.pillars.some((p) => Math.hypot(p.x - x, p.z - z) < 8.5 + big + p.r)) continue; D.pillars.push({ x, z, r: big, lean: [(r() - 0.5) * 3, (r() - 0.5) * 3], waist: 0.35 + r() * 0.3 }); }
   // roots of the trees above: down through the hole. The long ones are the ladder
-  D.roots = []; const b = r() * T; for (let k = 0; k < 6; k++) { const a = b + k / 6 * T + (r() - 0.5) * 0.4, d = D.lip(a) - 1.8; D.roots.push({ x: Math.round(Math.cos(a) * d), z: Math.round(Math.sin(a) * d), end: k % 2 ? 9 + Math.floor(r() * 7) : 3 }); }
+  D.roots = []; const b = r() * T; for (let k = 0; k < 4; k++) { const a = b + k / 4 * T + (r() - 0.5) * 0.4, d = D.lip(a) - 1.2; D.roots.push({ x: Math.round(Math.cos(a) * d), z: Math.round(Math.sin(a) * d), end: k % 2 ? 9 + Math.floor(r() * 7) : 3 }); }
   return D;
 }
 /** a winding way from the stream out to a wild cave, level for the first stretch, then one step at a time */
@@ -39,13 +39,13 @@ export function water(D, x, z, more = 0) {
 }
 /** the height of the roof over the floor, in blocks of air; below 1 it is wall */
 function roof(D, x, z, d, a) { const u = d / D.rim(a); if (u >= 1) return 0; return Math.round(4 + (D.H - 4) * Math.pow(1 - Math.pow(u, 3.2), 0.55) + (noise(x + 90, z + 90, 7, D.s + 3) - 0.5) * 4.5 * Math.min(1, (1 - u) * 6) + (noise(x, z, 3, D.s + 4) - 0.5) * 1.6); }
-const SHAFT = (D, a, y, ya, yb) => { const t = clamp((y - ya) / Math.max(1, yb - ya), 0, 1); return D.lip(a) + 3 * Math.pow(1 - t, 9) + 1.8 * Math.pow(t, 14) + noise(a * 9 + 40, y, 4, D.s + 5) * 1.5 + noise(y, 3, 11, D.s + 14) * 1.5; };
-/** The shelf that winds down along the wall of the shaft: a way for feet, one step in four blocks. It ends where the hall begins; from there on it is roots */
-export const COIL = 15; const shelf = (D, a, d, y) => { const k = ((y - D.coil * (a + D.twist) / T * COIL) % COIL + COIL) % COIL, w = 3 + (noise(a * 6 + 9, y, 3, D.s + 15) - 0.5) * 0.9; return d > D.lip(a) - w && k < (d > D.lip(a) - w + 1.4 ? 2 : 1.01); };
+const SHAFT = (D, a, y, ya, yb) => { const t = clamp((y - ya) / Math.max(1, yb - ya), 0, 1); return D.lip(a) + 3 * Math.pow(1 - t, 9) + 2.6 * Math.pow(t, 22) + noise(a * 9 + 40, y, 4, D.s + 5) * 1.1 + noise(y, 3, 11, D.s + 14) * 1.1; };
+/** The shelf that winds down along the wall of the shaft: a way for feet, one step in two or three blocks. It ends where the hall begins; from there on it is roots */
+export const COIL = 15; const shelf = (D, a, d, y) => { const k = ((y - D.coil * (a + D.twist) / T * COIL) % COIL + COIL) % COIL, w = 2.4 + (noise(a * 6 + 9, y, 3, D.s + 15) - 0.5) * 0.5; return d > D.lip(a) - w && k < (d > D.lip(a) - w + 1.4 ? 2 : 1.01); };
 
 /** what the floor is made of */
 function soil(D, x, z, d) {
-  const n = noise(x, z, 5, D.s + 6), m = noise(x + 40, z, 9, D.s + 7), e = h2(Math.round(x), Math.round(z), D.s); if (d < D.hole + 3 - 5 * (n - 0.5)) return n > 0.36 ? "moss_block" : e < 0.6 ? "dirt_with_roots" : "coarse_dirt";
+  const n = noise(x, z, 5, D.s + 6), m = noise(x + 40, z, 9, D.s + 7), e = h2(Math.round(x), Math.round(z), D.s); if (d < D.glade - 5 * (n - 0.5)) return n > 0.36 ? "moss_block" : e < 0.6 ? "dirt_with_roots" : "coarse_dirt";
   if (water(D, x, z, 2.6)) return m > 0.55 ? "clay" : "mud"; return m > 0.62 ? "dripstone_block" : m < 0.3 ? "packed_mud" : n > 0.7 ? "tuff" : e < 0.12 ? "cobblestone" : "stone";
 }
 /** Every column that is touched, in the order in which it is dug: the tunnels, the hall from its wall inwards, last the hole. */
@@ -90,7 +90,7 @@ export function finery(D) {
     if (d > D.hole + 3) { if (e < 0.34 * g + 0.1) out.push([x, mid, z, "spike", 1 + Math.floor(r() * r() * 6)]); else if (e < 0.52 && (water(D, x, z, 3) || g > 0.72)) out.push([x, mid, z, "berries", 2 + Math.floor(r() * 6)]); else if (e < 0.6) out.push([x, mid, z, "hair"]); }
     if (d > ARENA + 1 && !water(D, x, z, 1) && r() < 0.3) out.push([x, mid, z, "stub", 1 + Math.floor(r() * 3)]);
   }
-  for (let n = 0; n < 150; n++) { const a = r() * T, d = Math.sqrt(r()) * (D.hole + 4), x = Math.round(Math.cos(a) * d), z = Math.round(Math.sin(a) * d), e = r(); out.push([x, mid, z, e < 0.42 ? "grass" : e < 0.7 ? "fern" : e < 0.93 ? "carpet" : "azalea"]); }
+  for (let n = 0; n < 150; n++) { const a = r() * T, d = Math.sqrt(r()) * (D.glade + 1), x = Math.round(Math.cos(a) * d), z = Math.round(Math.sin(a) * d), e = r(); out.push([x, mid, z, e < 0.42 ? "grass" : e < 0.7 ? "fern" : e < 0.93 ? "carpet" : "azalea"]); }
   for (let n = 0; n < 110; n++) { const a = n / 110 * T; for (let y = F + D.H + 1, q = 0; q < 7; q++) out.push([Math.round(Math.cos(a) * (D.lip(a) + 1.5 - q % 3)), y + 2 + Math.floor(r() * Math.max(4, D.site.S - y)), Math.round(Math.sin(a) * (D.lip(a) + 1.5 - q % 3)), "vine", 2 + Math.floor(r() * 7)]); }
   for (let n = 0; n < 8; n++) { const a = D.aUp + D.arc * (0.1 + 0.8 * r()), d = D.bed(a) + (r() - 0.5) * D.wide(a); out.push([Math.round(Math.cos(a) * d), F + 1, Math.round(Math.sin(a) * d), "pad"]); }
   return out;

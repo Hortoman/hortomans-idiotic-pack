@@ -37,16 +37,16 @@ export function* digging(dim, key, s, force) {
     const G = [], bare = design({ seed: s.seed, F: 0, S: 60 }); let wet = 0, made;
     for (let x = -48; x <= 48; x += 8) { for (let z = -48; z <= 48; z += 8) { const g = surface(dim, s.x + x, s.z + z); if (!g) return "far"; G.push([x, z, g.y]); if (g.wet) wet++; if (MADE.test(g.id) || MADE.test(id(dim, s.x + x, g.y + 1, s.z + z))) made = g.id; } yield; }
     for (let x = -12; x <= 12 && !made; x += 3) { for (let z = -12; z <= 12; z += 3) { const g = surface(dim, s.x + x, s.z + z); if (!g) return "far"; if (g.wet && Math.hypot(x, z) < 13) wet += 5; if (MADE.test(g.id)) made = g.id; } yield; }
-    const S = surface(dim, s.x, s.z).y; let F = Math.max(-50, S - bare.deep - bare.H); for (const [x, z, y] of G) { const d = Math.hypot(x, z); if (d < 44) F = Math.min(F, y - 8 - Math.round(4 + (bare.H - 4) * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, d / 41), 3.2)), 0.55))); }
-    if (made && !force) return "no: something is built there"; if (wet > 14 && !force || wet > 40) return "no: water lies over it"; if (F < -50 || S - F - bare.H < 28) return "no: the land is too steep";
+    const S = surface(dim, s.x, s.z).y; let F = bare.low; for (const [x, z, y] of G) { const d = Math.hypot(x, z); if (d < 44) F = Math.min(F, y - 8 - Math.round(4 + (bare.H - 4) * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, d / 41), 3.2)), 0.55))); }
+    if (made && !force) return "no: something is built there"; if (wet > 14 && !force || wet > 40) return "no: water lies over it"; if (F < -50 || S - F - bare.H < 45) return "no: the land is too steep";
     if (!force) for (let x = -40; x <= 40; x += 5) { for (let z = -40; z <= 40; z += 5) for (let y = F; y < F + bare.H; y += 4) if (MADE.test(id(dim, s.x + x, y, s.z + z))) return "no: something is built below"; yield; }
     // ---- 2. wild caves for the water to come from and go to
     const found = []; let n = 0;
-    for (let x = -96; x <= 96; x += 4) for (let z = -96; z <= 96; z += 4) { const d = Math.hypot(x, z); if (d < 54 || d > 96) continue; const top = surface(dim, s.x + x, s.z + z)?.y ?? S; for (let y = Math.max(-58, F - 24); y < Math.min(F + 24, top - 9); y += 3) { if (++n % 420 === 0) yield; const c = cave(dim, s.x + x, y, s.z + z); if (c) { found.push({ x, z, y: c.y, big: c.big, d }); y += 6; } } }
+    for (let x = -96; x <= 96; x += 4) for (let z = -96; z <= 96; z += 4) { const d = Math.hypot(x, z); if (d < 54 || d > 96) continue; const top = surface(dim, s.x + x, s.z + z)?.y ?? S; for (let y = Math.max(-53, F - 24); y < Math.min(F + 24, top - 9); y += 3) { if (++n % 420 === 0) yield; const c = cave(dim, s.x + x, y, s.z + z); if (c) { found.push({ x, z, y: c.y, big: c.big, d }); y += 6; } } }
     const cost = (c, dir) => c.d + Math.abs(c.y - F - dir * 7) * 1.6 - c.big * 3 + ((c.y - F) * dir < 0 ? 60 : 0) + (Math.abs(c.y - F) > (c.d - 46) * 0.55 ? 80 : 0); let best;
     const U = [...found].sort((a, b) => cost(a, 1) - cost(b, 1)).slice(0, 40), W = [...found].sort((a, b) => cost(a, -1) - cost(b, -1)).slice(0, 40), gap = (a, b) => Math.abs(((Math.atan2(a.z, a.x) - Math.atan2(b.z, b.x)) % 6.2832 + 9.4248) % 6.2832 - 3.1416);
     for (const u of [undefined, ...U]) for (const w of [undefined, ...W]) { if (u && w && gap(u, w) < 1.7) continue; const c = (u ? cost(u, 1) : 150) + (w ? cost(w, -1) : 150); if (!best || c < best.c) best = { c, u, w }; }
-    const cut = (q) => q && { x: q.x, y: q.y, z: q.z }; s = put(key, { x: s.x, z: s.z, seed: s.seed, F, S, H: bare.H, L: bare.deep, up: cut(best.u), down: cut(best.w), st: "digging", n: 0 }); yield;
+    const cut = (q) => q && { x: q.x, y: q.y, z: q.z }; s = put(key, { x: s.x, z: s.z, seed: s.seed, F, S, H: bare.H, up: cut(best.u), down: cut(best.w), st: "digging", n: 0 }); yield;
   }
   // ---- 3. dig
   const D = design(s), C = columns(D); say(s, "§7§oThe ground hums.");

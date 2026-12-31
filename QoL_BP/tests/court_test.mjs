@@ -8,8 +8,9 @@ function beasts(hit) { for (const e of dim.ents) { if (!e.typeId.startsWith("min
 function bout(ids, hit, most = 24000) {
   L.clear(); dim.blocks.clear(); L.players = [P]; P.hits = 0; P.msgs.length = 0; A.choose(ids); ok(A.startBout(P), "starts: " + ids.map((i) => i.split(":")[1]).join(", ")); const r = { out: 0, bodies: [], bolts: 0, early: 0 }; let n = 0;
   const f = [...H.fights.values()][0]; dim.bolts = [];
+  if (f) { const red = ids[0] === "qol:humbaba", a = f.yaw * Math.PI / 180, l = f.e.location; ok(red ? l.x > MX + 15 : l.x < MX - 15, `Humbaba hangs on his own half (${(l.x - MX).toFixed(0)} from the middle)`); ok(Math.sign(-Math.sin(a)) === (red ? -1 : 1) && Math.abs(Math.cos(a)) < 0.1, "and looks at the other one" + (red ? ", where the bell is" : "")); ok(l.x > C.x0 && l.x < C.x1, "his post is on the court"); }
   while (n++ < most && A.boutState() && A.boutState().winner === null) {
-    if (f) { L.go(f); if (f.ph !== r.bodies.at(-1)) r.bodies.push(f.ph); if (f.stage === "fight") { r.at ??= n; if (Math.abs(f.loc.x - MX) > 14.5 || Math.abs(f.loc.z - MZ) > 9) r.out++; } if (f.stage === "hung" && dim.ents.some((e) => e.typeId.startsWith("minecraft:"))) r.early++; } else L.now();
+    if (f) { L.go(f); if (f.ph !== r.bodies.at(-1)) r.bodies.push(f.ph); if (f.stage === "fight") { r.at ??= n; if (Math.abs(f.loc.x - MX) > (C.x1 - C.x0) / 2 + 1 || Math.abs(f.loc.z - MZ) > (C.z1 - C.z0) / 2 + 1) r.out++; } if (f.stage === "hung" && dim.ents.some((e) => e.typeId.startsWith("minecraft:"))) r.early++; } else L.now();
     beasts(hit); for (const e of dim.ents) if (e.typeId.startsWith("minecraft:")) for (const q of ["hp"]) r[e.typeId] = Math.min(r[e.typeId] ?? 1e9, e[q]); loop();
   }
   r.n = n; r.f = f; r.winner = A.boutState()?.winner; r.msg = P.msgs.at(-1); return r;

@@ -76,7 +76,7 @@ export const kit = K, bossSong = K.songFor, start = (dim, base, opts = {}) => K.
 export function standing(dim, c, opts = {}) {
   const r = opts.r ?? S.R, [px, pz] = S.points(r)[0], pole = { x: c.x + px + 0.5, y: c.y, z: c.z + pz + 0.5 }, posts = [{ x: pole.x, z: pole.z, r: 1.6 }]; if (opts.altars !== false) for (let i = 1; i < 5; i++) { const a = S.altar(i, r); posts.push({ x: c.x + a.x + 0.5, z: c.z + a.z + 0.5, r: 1.5 }); }
   if (opts.altars !== false) for (const s of [-4, 4]) posts.push({ x: pole.x + s, z: pole.z - 2, r: 1.2 });
-  const f = start(dim, { x: c.x + 0.5, y: c.y, z: c.z + 0.5 }, { yaw: 0, posts, ...opts }); f.pole = pole; f.star = { c, r, altars: opts.altars !== false }; return f;
+  const f = start(dim, opts.base ?? { x: c.x + 0.5, y: c.y, z: c.z + 0.5 }, { yaw: S.turns(r) * 90, posts, ...opts }); f.pole = pole; f.star = { c, r, altars: opts.altars !== false }; return f;
 }
 const RAGE = { 1: "He has stopped being careful.", 2: "It hurts him. Good for nobody.", 3: "The threads pull harder.", 4: "He is not playing any more." };
 /** What he says before a blow. The grab and the chain each have a voice of their own; a late blow sounds like the early one, that is its trick. */
