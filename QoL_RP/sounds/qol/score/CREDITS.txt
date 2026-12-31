@@ -1,0 +1,3 @@
+THE MUSIC OF BABEL AND HUMBABA (sounds/qol/score)
+
+Our own music, written for this pack; no part of any other song is in it. Played on recordings of real instruments by Karoryfer Samples (D. Smolken): Emilyguitar, Pastabass and Big Rusty Drums, all from https://github.com/sfzinstruments, CC0 or free for any use.

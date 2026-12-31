@@ -10,9 +10,10 @@
 - [x] T58.4 Taken apart section by section · `dissect.py`
 - [x] T58.5 Two soundscapes, Babel and Humbaba, below · `scores/babel.py`, `scores/humbaba.py`, `conductor.js`, `fight.mjs` clean on 25 rituals with fights and 1,000 made-up walks up the tower
 - [x] T58.5b His words after the first listening (20:33): likes the music; the guitar sounds like a piano, MIDI, an arcade. Rebuilt the same evening on real strings, bass, drums and captured amps, synthetic voices out, everything also as two whole tracks
-- [ ] T58.6 `(him)` He listens (private page "Babel and Humbaba soundscapes") and says what is right and wrong
-- [ ] T58.7 Corrections after his words
-- [ ] T58.8 Into the pack: `conductor.js` to `radio.js` (radio wins outside a fight), a count of enemies near each player inside the tower, about 13 MB of sound (weigh it, perhaps lower quality), mock tests, release. Ask first: does it replace the four songs of his private music pack, or stay beside them with a switch
+- [x] T58.6 He listened twice (2026-12-31, 21:43 and 22:27): advancing in leaps, but bouncy like surf rock, then the bass
+- [x] T58.7 Corrected the same evening: held chords, drones, a bass that lies, drums deeper, joined moments, riffs with his cries, softer blends. Both pages new (music page and arena, public)
+- [ ] T58.7b `(him)` Third listening
+- [x] T58.8 Into the pack: `soundscape.js` beside `radio.js`, a count of enemies near each player inside the tower, 14.5 MB of sound, mock tests. The four songs of his private music pack stay beside ours, with a switch. Goes out with 2.107.0
 - [ ] T58.9 He tests in the game: delay of the music, gap in the loops, loudness against the blows
 
 ## What he asked for (2026-12-31, 20:05), tidied
@@ -43,3 +44,4 @@ My choices, his to change: which song goes to which part of the tower, the numbe
 - [2026-12-31, 20:05] Songs received, two soundscapes made the same evening. Held out of the pack until he has listened.
 - [2026-12-31, 20:40] His order: all findings of the chat into the brain as a [music pipeline](../../knowledge/building/music-pipeline.md).
 - [2026-12-31, 20:54] He would rather have the real riffs of the songs in it. I told him no: they belong to the bands and the pack is a public download. Everything else is pushed as near as it goes.
+- [2026-12-31] Put into the pack for Alfaro's push ([ready](../T60-boss-voices/tasks.md)). My choice, not his: a switch, our own music first, his four songs second. If he wants it the other way round it is one number (`bossMusic` in config.js).

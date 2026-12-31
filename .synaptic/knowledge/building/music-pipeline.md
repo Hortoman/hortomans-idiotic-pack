@@ -8,7 +8,7 @@ tags: [building, sound, music, bosses]
 
 # The music pipeline
 
-Ordered by the owner (2026-12-31, 20:40: "consolidate every finding in this chat into a music pipeline in the brain"). Tool: [tools/sound](../../../tools/sound/README.md) · work and state: [T58](../../playgrounds/T58-soundscapes/tasks.md) · where it belongs in a boss: station 10 of the [boss pipeline](boss-pipeline.md). **Mock-tested only; nothing of it is in the pack yet, nothing was ever played by the game.**
+Ordered by the owner (2026-12-31, 20:40: "consolidate every finding in this chat into a music pipeline in the brain"). Tool: [tools/sound](../../../tools/sound/README.md) · work and state: [T58](../../playgrounds/T58-soundscapes/tasks.md) · where it belongs in a boss: station 10 of the [boss pipeline](boss-pipeline.md). the voices of the bosses have [a note of their own](boss-voices.md). **In the scripts of the pack since 2.107.0, mock-tested only; nothing was ever played by the game.**
 
 ## What he wants, in his words, tidied
 
@@ -21,6 +21,8 @@ Ordered by the owner (2026-12-31, 20:40: "consolidate every finding in this chat
 - **Real riffs of the songs:** he would like them (20:54). Not done, told him why: they belong to the bands, the download is public. Do not offer it again.
 - **Voices of monsters are not part of the music** (21:00): a layer of their own, [T60](../../playgrounds/T60-boss-voices/tasks.md).
 - He wants to hear the little parts **and** all of it in one go.
+- **Second listening (21:43): "a bit too bouncy, a bit like surfer rock. Make some notes more sustained, some drones."** (22:27): **"the constant bass picking is too bouncy, a bit arcadey. The guitar does sound good."** See the bounce, below.
+- He likes the riff when a limb comes off: riffs should play **together with screeches**. Moments that always follow each other should be **one sound**: cut apart they "cut out a bit weird".
 
 ## Stations
 
@@ -64,6 +66,18 @@ Ordered by the owner (2026-12-31, 20:40: "consolidate every finding in this chat
 - **Hands:** now and then the left one slides into a chord from two half tones below, it shakes what it holds, a hard stroke starts a little sharp; the drummer is heavier on the beat.
 - Still made of sums: music box, thunder, wind, breath, bones, deep booms. **First suspects if something still sounds fake.**
 
+## The bounce, and what cures it
+
+It was measurable each time (`make.py` shows it beside the song):
+
+| Cause | Cure |
+|---|---|
+| snare between the beats (`..x...x.`) is surf and polka; too many snare hits | snare on two and four, or half time |
+| gallops of muted notes | held chords; a run only as the way into the next one |
+| bass struck with every stroke of the guitar | `lies()`: it holds, only held notes move it; no click, even in loudness, more dirt. Alone it took the wild face from .29 to .70 s a note |
+| nothing lies still | `drone()` under every loop, `lead()` for lines that slide |
+| drums 15 dB over the middle, his songs 11 to 13 | `DEEP` sinks the kit in loops |
+
 ## Time
 
 - A tick is 2205 samples. **A bar is a whole number of ticks, the beat need not be:** 26 (184), 28 (171), 36 (133), 37 (130), 41 (117), 44 (109), 52 (92).
@@ -72,6 +86,9 @@ Ordered by the owner (2026-12-31, 20:40: "consolidate every finding in this chat
 - **A hole of 2 to 6 ticks before the greatest blow** doubles it. Longer ones after a death.
 - Things one sees running out are heard running out: the beat doubles.
 - **Place with enemies** (`tower`): first enemy at once with one bar of its own, up at the end of the bar, down after four seconds and one step at a time, last one dead: a chord that rings, then quiet. Evoker counts more than a spider.
+- **One sound for what always follows itself:** `awake` (last gift, eye, climb, leap: 24 s under one rising string), `second` (skin tears, the old one roars). The conductor knows when each part is due (`PART`) and lets go if it comes at another time.
+- **Riffs with his cries:** `<face>_hit` with a heavy blow or grab (at most every 7 s), `<face>_cry` under a roar, on the next eighth of the bar, on top of the loop.
+- **Blend:** an old loop rings out for .3 s under the new sound; what a moment leaves ringing goes on into the loop.
 - **Boss** (`rite`): ritual by gifts, moments by clip, loops by body; a lost limb is a blow on top, not instead. If a clip ends early its moment is cut.
 - Compare with the ticks the script really produced. That found a way of ending without music, and a test that was itself three ticks wrong.
 - A loop: what rings over the end lies over the beginning (`Bus`); an amped part is already playing three seconds before the start, and its continuation is blended over the first 15 ms, or it clicks.
@@ -84,6 +101,10 @@ Fights -15.5 to -17.5 LUFS, few enemies -20, places without beat -26 to -30, mom
 
 - Our own music made with these: yes. Guitar, bass and drum recordings are CC0. The amp captures are under the GPL and the speakers come from a collection without a clear licence: **both are used as tools, never put into the repository or the pack.**
 - His songs: never in the repository, not a second of them; only the numbers in `tools/sound/cards/`.
+
+## Into the pack
+
+`python3 tools/sound/pack.py` after `make.py`: 52 sounds, 14.5 MB, names `music.qol.score.*`, `score_data.js` and a copy of the conductor (never edit the copy). `soundscape.js` asks the game and obeys the conductor: loops by `playMusic`, moments and riffs by `playSound` with category music and a `min_distance` of 200, because a sound stays where it started. **Nothing was removed:** his four songs are the second choice of the switch, and they need his private pack; without it the tower and the fight were silent until now. Test: `soundscape_test.mjs`.
 
 ## Not known until the game plays it
 
@@ -134,5 +155,5 @@ How late `playMusic` begins, whether its loops have a gap, whether 13 MB are too
 - **Mix a well-known animal:** a dulled cow is still a cow.
 - **Loudness by meaning:** the warning loudest, tender calls 4 to 5 dB under it.
 - **The listening models tell made from real, not good from bad.** Twelve coded calls scored .10 to .55 and a real crane .99, but they preferred the call the listener disliked. Later they gave .81 and .92 to two warnings the listener called synthetic. Use them to throw out, never to choose.
-- **Check the licence of each recording, not of the collection.** ESC-50 as a whole is non-commercial, each clip has its own: the 59 used in `beast.py` are all CC0 in its `LICENSE` file (checked 2026-12-31). A new clip needs the same look.
+- **Check the licence of each recording, not of the collection.** ESC-50 as a whole is non-commercial, each clip has its own: the 20 in the bosses' voices are all CC0 in its `LICENSE` file (checked 2027-01-01) and named in `QoL_RP/sounds/qol/boss/CREDITS.txt`. A new clip needs the same look.
 - **Later:** a throat described by its larynx, mouth, nose and neck, so that another animal is other numbers. A first version exists outside the pack.

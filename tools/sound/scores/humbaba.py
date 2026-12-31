@@ -28,28 +28,29 @@ def grove(gifts):
 # ---- the four faces
 def wild():
     B = 28; b = new(B * 40, 211); at = lambda i, s=0: i * B + s * B / 16; W = lambda *w: R(B, 39, *w)
-    A = ["0s 0s 0s 0s 1s 1s 1s 1s 6s 6s 6s 6s 4s 4s 4s 4s", "0s 0s 0s 0s 1s 1s 1s 1s 9s 9s 8s 8s 6s 6s 5s 5s"]; Z = ["0m 0m 0m 0m 0m 0m 8o - 7o - 0m 0m 6o - 3o -", "0m 0m 0m 0m 0m 0m 8o - 9o - 8o - 5o - 4o -"]; G = ["0o - - x 1o - - x 0o - - x 4o - 3o -", "0o - - x 1o - - x 7t - - - - - x x"]; U = ["6s 6s 6s 6s 7s 7s 7s 7s 11s 11s 11s 11s 10s 10s 10s 10s", "13s 13s 12s 12s 9s 9s 8s 8s 7s 7s 4s 4s 3s 3s 1s 1s"]
-    F = A * 4 + Z * 4 + G * 4 + A * 2 + U * 2 + Z * 2 + U * 2; N = W(*F); guitars(b, N, .42, "razor", .9); bass(b, down(N), .48)
+    A = ["0o - - - - - - - - - - - 1o - - -", "0o - - - - - - - 6o - - - 5o - - -"]; U = ["0s 0s 0s 0s 0s 0s 0s 0s 1s 1s 1s 1s 1s 1s 1s 1s", "6s 6s 6s 6s 6s 6s 6s 6s 4o - - - - - - -"]; Z = ["0m 0m 0m 0m 8o - - - 7o - - - 6o - 3o -", "0m 0m 0m 0m 9o - - - - - 5o - - - 4o -"]; G = ["0o - - - - - - - 1o - - - - - - -", "0o - - - - - - - 7t - - - - - x x"]
+    F = A * 4 + U * 4 + Z * 4 + G * 4 + A * 4; N = W(*F); guitars(b, N, .42, "razor", .9); bass(b, down(N), .48); M.drone(b, 39, .2)
     for i in range(40):
-        if 16 <= i < 24: beat(b, {"4": "x...x...x..xx.x.", "2": "..x...x...x..x.x", "K": "x...x...x...x...", "C": "x.......x......." if i % 2 == 0 else "."}, B / 16, at(i))          # it stamps
-        elif i % 8 == 7: beat(b, {"k": "x.x.x.x.x.x.x.x.", "s": "x.x.x.x.xx......", "1": "..........xx....", "2": "............xx..", "4": "..............xx"}, B / 16, at(i))
-        else: beat(b, {"k": "x.x.x.x.x.x.x.x." if i < 32 else "xoxoxoxoxoxoxoxo", "s": "..x...x...x...x.", "r" if i % 16 > 7 else "h": "x.x.x.x.x.x.x.x."}, B / 16, at(i))
+        if 24 <= i < 32: beat(b, {"4": "x.......x....x..", "K": "x.......x.......", "S": "....x.......x...", "C": "x.......x......." if i % 2 == 0 else "."}, B / 16, at(i))          # it stamps
+        elif i % 8 == 7: beat(b, {"k": "x.x.x.x.x.x.x.x.", "s": "....x...xx......", "1": "..........xx....", "2": "............xx..", "4": "..............xx"}, B / 16, at(i))
+        else: beat(b, {"k": "xxxxxxxxxxxxxxxx" if i >= 32 or i % 8 == 3 else "x.x.x.x.x.x.x.x.", "s": "....x.......x...", "r" if i % 16 > 7 else "h": "x...x...x...x..."}, B / 16, at(i))
         if i % 4 == 0: drum(b, at(i), "cC"[i // 4 % 2])
-    for i, q in ((6, .6), (15, -.6), (23, .5), (30, -.5), (38, .6)): b.put(M.squeal(1.3, 90, -18, 16), at(i, 4), .2, q, .3)
-    for i, u in ((16, 5), (20, 9), (24, -6)): b.put(M.howl(1.5, 45, u, 1), at(i), .22, 0, .3)
+    M.lead(b, [(at(32), 75), (at(33, 8), 76), (at(34, 8), 81), (at(36), 80), (at(37, 8), 76), (at(38, 8), 75), (at(39, 12), None)], .2, "razor", .35); M.lead(b, [(at(8), 63), (at(10), 64), (at(12), 69), (at(14), 67), (at(15, 12), None)], .12, "razor", -.4)
+    for i, q in ((6, .6), (23, .5), (30, -.5)): b.put(M.squeal(1.3, 90, -18, 16), at(i, 4), .2, q, .3)
+    for i, u in ((24, 5), (28, 9)): b.put(M.howl(1.5, 45, u, 1), at(i), .22, 0, .3)
     return b.out(1.1, 4200, 1.25)
 def decrepit():
     B = 52; b = new(B * 16, 212); at = lambda i, s=0: i * B + s * B / 16
-    A = "0m 0m 0m 3o - 0m 0m 6o - - - - 5o - - -"; H = "0m 0m 0m 3o - 0m _ 6o - - - - _ _ _ _"; L = "0m _ 0m 3o - - _ _ _ _ 1o - - - - -"; E = "10o - - - 8o - - - 6o - - - 3o - - -"; E2 = "9o - - - 6o - - - _ _ 1o - - - - -"
+    A = "0o - - - - - - - 3o - - - 6o - - -"; H = "0o - - - - - - - 6o - - - - - _ _"; L = "0o - - - - - - - - - - - 1o - - -"; E = "10o - - - - - - - 8o - - - 6o - - -"; E2 = "9o - - - - - 6o - - - 1o - - - - -"
     F = [A, H, A, L, E, E2, H, L, None, None, E, E2, A, H, None, L]; N, t = [], 0
     for w in F:
         if w: N += [[q[0] + t, *q[1:]] for q in read(w, B / 16, 33)[0]]
-        else: N += [[q[0] + t + j * B / 2, *q[1:]] for j in (0, 1) for q in read(("0m 0m 0m 3o - 0m 0m 6o - 0m 0m 8o - 6o - 5o", "0m 0m 0m 3o - 0m 0m 9o - 8o - 6o - 5o - 3o")[j], B / 32, 33)[0]]          # two bars in which it is young again
+        else: N += [[q[0] + t + j * B / 2, *q[1:]] for j in (0, 1) for q in read(("0m 0m 0m 0m 3o - - - 6o - - - 8o - - -", "0m 0m 0m 0m 9o - - - 8o - - - 6o - 5o -")[j], B / 32, 33)[0]]          # two bars in which it is young again
         t += B
-    sag = lambda t: -.9 * max(0, ((t % (2 * B)) / (2 * B) - .55) / .45) ** 2 * (0 if 8 <= t // B < 10 or t // B == 14 else 1) - .12 * np.sin(t / 31); guitars(b, N, .42, "beast", .85, sag=sag, lag=.12); bass(b, N, .55, 3, sag=sag)
+    sag = lambda t: -.9 * max(0, ((t % (2 * B)) / (2 * B) - .55) / .45) ** 2 * (0 if 8 <= t // B < 10 or t // B == 14 else 1) - .12 * np.sin(t / 31); guitars(b, N, .42, "beast", .85, sag=sag, lag=.12); bass(b, N, .55, 3, sag=sag); M.drone(b, 33, .2, "beast"); M.lead(b, [(at(4), 64), (at(5), 63), (at(5, 10), 57), (at(7), 58), (at(7, 14), None)], .13, "tomb", .4); M.lead(b, [(at(10), 69), (at(11), 67), (at(11, 10), 63), (at(13), 57), (at(13, 14), None)], .13, "tomb", -.4)
     for i, w in enumerate(F):
-        if w is None: beat(b, {"k": "x.xx.xx.x.xx.xx.x.xx.xx.x.xx.xx.", "s": "....x.......x.......x.......x...", "n": "x...x...x...x...x...x...x...x..."}, B / 32, at(i)); drum(b, at(i), "C"); continue
-        beat(b, {A: {"k": "x..x..x...x..x..", "s": "....x.......x...", "r": "x...x...x...x..."}, H: {"k": "x..x..x.........", "s": "....x...........", "r": "x...x...x......."}, L: {"k": "x..x............", "s": "....x.....x.....", "4": "...........x...x"}, E: {"K": "x...x...x...x...", "S": "..............x.", "4": "x.x...x...x...xx"}, E2: {"K": "x...x.....x.....", "4": "..x...x........."}}[w], B / 16, at(i), .95)
+        if w is None: beat(b, {"k": "x.x.x.x.x.x.x.x.x.x.x.x.xxxxxxxx", "s": "....x.......x.......x.......x...", "n": "x...x...x...x...x...x...x...x..."}, B / 32, at(i)); drum(b, at(i), "C"); continue
+        beat(b, {A: {"k": "x.....x.x.......", "s": "....x.......x...", "r": "x...x...x...x..."}, H: {"k": "x.....x.........", "s": "....x...........", "r": "x...x...x......."}, L: {"k": "x...............", "s": "....x.....x.....", "4": "...........x...x"}, E: {"K": "x...x...x...x...", "S": "..............x.", "4": "x.x...x...x...xx"}, E2: {"K": "x...x.....x.....", "4": "..x...x........."}}[w], B / 16, at(i), .95)
         if i % 4 == 0: drum(b, at(i), "c")
         skip = i in (3, 7, 13); [(b.put(M.tom(46, .5), at(i, q), .4 * v, 0, .1)) for q, v in ((0, 1), (2, .7), (8, 1), (10, .7)) if not (skip and q >= 8)]
     for i, inn in ((1, 1), (3, 0), (5, 1), (7, 0), (11, 0), (13, 1), (15, 0)): b.put(k.breath(1.9, bool(inn), .8), at(i, 9), .26, (-.2, .2)[inn], .25)
@@ -57,7 +58,7 @@ def decrepit():
 def sinister():
     B = 36; b = new(B * 32, 213); at = lambda i, s=0: i * B + s * B / 16
     A = ["0o - - - - - - - - - - - 1o - - -", "- - - - - - 8o - - - - - 7o - - -"]; C = ["8o - - - - - - - - - - - - - 10o -", "- - - - - - - - 7t - - - - - - -"]; S = ["0o - - - - - - - _ _ _ _ _ _ _ _", "1t - - - - - - - _ _ _ _ _ _ 0m 0m"]; D = ["0o - - - - - 0m 0m 11o - - - - - - -", "- - - - 8o - - - - - - - 1o - - -"]
-    F = A * 3 + S + C * 3 + S + A * 2 + D * 4 + C + S; N = R(B, 32, *F); guitars(b, N, .42, "tomb", .95, lag=1.15, wet=.18); guitars(b, [[t, L, m + 12, "s"] for t, L, m, q in N if q == "o"], .1, "tomb", .5, lag=1.6, wet=.4); bass(b, N, .55, 3)
+    F = A * 3 + S + C * 3 + S + A * 2 + D * 4 + C + S; N = R(B, 32, *F); guitars(b, N, .42, "tomb", .95, lag=1.15, wet=.18); guitars(b, [[t, L, m + 12, "s"] for t, L, m, q in N if q == "o"], .1, "tomb", .5, lag=1.6, wet=.4); bass(b, N, .55, 3); M.drone(b, 32, .2, "tomb", (0, 1, 12)); M.lead(b, [(at(8), 68), (at(10), 69), (at(12), 76), (at(14), 75), (at(15, 12), None)], .12, "tomb", .5, .5, .5)
     for i in range(32):
         stop = F[i] in S; first = F[i] == S[0]
         if stop: beat(b, {"K": "x..............." if first else "x.............xx", "S": "................" if first else "x...........x.x.", "C": "x..............."}, B / 16, at(i))
@@ -65,13 +66,13 @@ def sinister():
         if stop and not first: [b.put(k.bone(700 - 60 * j), at(i, 5 + j), .3, .5 - .2 * j, .9) for j in range(5)]
     # the pretty thing: a slow music box, a half tone away from where it should be
     for i in range(0, 32, 4):
-        for j, m in enumerate(((68, 76, 75, 71), (68, 75, 74, 69))[i // 4 % 2]): b.put(k.modal(k.hz(m + (.45 if j == 2 else 0)), [(1, 1), (2.76, .35), (5.4, .12)], 1.1, 3, .1), at(i, j * 13), .12, (-.6, .6)[j % 2], .9)
+        for j, m in enumerate(((68, 76, 75, 71), (68, 75, 74, 69))[i // 4 % 2]): b.put(k.modal(k.hz(m + (.45 if j == 2 else 0)), [(1, 1), (2.76, .35), (5.4, .12)], 1.1, 3, .1), at(i, j * 13), .07, (-.6, .6)[j % 2], .9)
     for i, ms, v in ((4, (44, 45), "u"), (12, (52, 51), "o"), (20, (44, 51, 52), "u"), (28, (45, 44), "a")): b.put(M.swell(ms, 5, v, "o", 4, attack=2, shift=-1), at(i), .17, 0, .9)
     return b.out(2.6, 3400, 1.25)
 def affront():
     B = 37; b = new(B * 32, 214); at = lambda i, s=0: i * B + s * B / 16
-    F = ["0d - - - - 0m 1o - - - 0d - - - 1o -", "0d - - - - 0m 7t - - - 6o - 1o - 2o -", "1o - 0o - 1o - 0o - 2o - 0o - 1o - 0o -", "0d - 0d - _ 0d - _ 0d - 0d - _ 13d - -"]; N = R(B, 32, *[F[q] for q in (0, 1, 0, 1, 0, 1, 2, 3)] * 4); guitars(b, N, .4, "fuzz", .8, lag=.5); bass(b, N, .55, 6)
-    guitars(b, [[t, 7 * B / 16, 32 + m, "d"] for j, t in enumerate(np.arange(0, B * 32, 7 * B / 16)) for m in [(24, 25, 24, 27, 26)[j % 5]]], .12, "fuzz", .9, sides=(1,), wet=.3)          # seven against sixteen, on one side only
+    F = ["0d - - - - - 1o - - - - - 0d - 1o -", "0d - - - - - 7t - - - 6o - 1o - 2o -", "1o - - - - - 0o - - - - - 2o - - -", "0d - - - - - - - 1d - - - 13d - - -"]; N = R(B, 32, *[F[q] for q in (0, 1, 0, 1, 0, 1, 2, 3)] * 4); guitars(b, N, .4, "fuzz", .8, lag=.5); bass(b, N, .55, 6); M.drone(b, 32, .22, "fuzz", (0, 1, 12, 13))
+    guitars(b, [[t, 7 * B / 16, 32 + m, "d"] for j, t in enumerate(np.arange(0, B * 32, 7 * B / 16)) for m in [(24, 25, 24, 27, 26)[j % 5]]], .07, "fuzz", .9, sides=(1,), wet=.2)          # seven against sixteen, on one side only
     for i in range(32):
         _tribe_b(b, i, at(i), .85); beat(b, {"K": "x.....x.....x...", "S": "....x.......x..." if i >= 16 else "............x...", "C": "x..............." if i % 4 == 0 else ".", "k": "..x.x..x.xx.x.x." if i >= 16 else "."}, B / 16, at(i), .95)
     for j, t in enumerate(np.arange(0, B * 32 - 3, 11 * B / 16)): drum(b, t, "n", .55)          # and a third who counts to eleven
@@ -81,7 +82,7 @@ def affront():
 def _tribe_b(b, i, t, v): beat(b, [{"4": "x..x..x...x..x..", "2": "..x..x..x...x..x", "1": "....x..x..x...xx"}, {"4": "x.x...x.x...x.x.", "3": "...xx....xx....x", "1": ".....xx....xx.x."}, {"4": "xx.x.xx.xx.x.xx.", "2": "..x.x...x.x..x.x"}][i // 4 % 3], 37 / 16, t, v, .3)
 def cripple():
     """what is left of him crawls, and it crawls towards you"""
-    B = 44; b = new(B * 16, 215); at = lambda i, s=0: i * B + s * B / 16; F = ["0o - - - - - 1o - - - - - 0o - 1o -", "2o - - - 1o - - - 0d - - - - - x x", "0o - - - - - 1o - - - 7t - - - 6o -", "0d - - _ 0d - - _ 0d - _ 0d - _ 1d -"]; N = R(B, 32, *F * 4); guitars(b, N, .42, "fuzz", .85, lag=.6, sag=lambda t: -.25 * np.sin(t / 19)); bass(b, N, .6, 6)
+    B = 44; b = new(B * 16, 215); at = lambda i, s=0: i * B + s * B / 16; F = ["0o - - - - - 1o - - - - - 0o - 1o -", "2o - - - 1o - - - 0d - - - - - x x", "0o - - - - - 1o - - - 7t - - - 6o -", "0d - - - - - - - 0d - - - - - 1d -"]; N = R(B, 32, *F * 4); guitars(b, N, .42, "fuzz", .85, lag=.6, sag=lambda t: -.25 * np.sin(t / 19)); bass(b, N, .6, 6); M.drone(b, 32, .22, "fuzz", (0, 1, 12))
     for i in range(16): beat(b, {"K": "x.....x.......x.", "S": "........x.......", "n": "x.......x.......", "4": "...x..x....xx.xx", "2": "x.x.xx..x.xx.x.."}, B / 16, at(i)); b.put(k.norm(k.bp(k.noise(int(.9 * k.SR)), 200, 1200) * np.linspace(0, 1, int(.9 * k.SR)) ** 2), at(i, 8), .22, (-.5, .5)[i % 2], .25)
     for i in (2, 5, 9, 12, 15): b.put(M.howl(1.8, 46 + i % 5, (-12, 9)[i % 2], 1), at(i, 4), .26, (-.5, .5)[i % 2], .4)
     b.held(lambda s: M.feedback(s, 69, 1.2), .05, .7, .5); return b.out(1.8, 3300, 1.3)
@@ -149,8 +150,33 @@ def _end(name, seed, n, flesh, begs, dust, last, falls=()):
     b.cut(last - 6, last, .15); k.seed(seed + 50); strike_(b, last, 1., 1.); band(s, "0w " + "- " * 20, 4, 32, "tomb", last, .36, wet=.4); drum(b, last, "C"); b.put(M.swell([44, 51, 56, 60], 6, "a", "u", 4, attack=.4), last + 4, .4, 0, .9); return s
 def death(): return _end("death", 238, 145, 9, [39, 71], [92 + t for t in (3, 7, 11, 15, 19, 23, 27, 31, 35, 39)], 144)
 def death_cut(): return _end("death_cut", 239, 215, 116, [140, 158], [166 + t for t in (3, 7, 11, 15, 19, 23, 27, 31, 35)], 214, falls=(26, 88))
-SCENES = {"gift1": lambda: gift(0), "gift2": lambda: gift(1), "gift3": lambda: gift(2), "last_gift": last_gift, "wake": wake, "break_free": free_, "skin": skin, "opened": opened, "puppet": puppet, "risen": risen, "limb": limb, "death": death, "death_cut": death_cut}
+def one(name, parts, bridge=None):
+    """moments that always follow each other, as one sound (his word, 2026-12-31: cut into clips they "cut out a bit weird"). parts: [(tick, scene)]. What one leaves ringing rings on under the next"""
+    n = max(t + q.n for t, q in parts); s = free(name, n, sorted([t + a, w] for t, q in parts for a, w in q.marks), 4.); s.marks = [list(m) for m in s.marks]
+    for i, (t, q) in enumerate(parts):
+        a = int(t * k.TICK); g = np.broadcast_to(getattr(q.b, "gate", 1.), q.b.dry.shape[1:]); g = np.maximum(g, .0)
+        for A, X in ((s.b.dry, q.b.dry), (s.b.wet, q.b.wet)): w = X * g; m = min(w.shape[1], A.shape[1] - a); A[:, a:a + m] += w[:, :m] * q.gain
+    if bridge: bridge(s.b)
+    return s
+def _awake(first):
+    """the last gift, the eye, the climb, the flesh, the leap: one breath of 24 seconds. What holds it together is a string that never stops: from the moment the star burns it climbs an octave with him, and is still there when the band comes in"""
+    L = ([(0, last_gift())] if first else []) + [(96 if first else 0, wake()), (382 if first else 286, free_())]; o = L[-1][0]
+    for t, q in L: q.gain = 1.
+    L[-2][1].gain = 1.5; a = 76 if first else 0
+    def bridge(b): M.drone(b, 32, .16, "tomb", (0, 1), lambda u: 7 * u ** 2.2, a=a, z=o + 2); M.lead(b, [(a + 40, 56), (a + 120, 57), (a + 190, 63), (o - 60, 68), (o - 20, 69), (o + 8, None)], .13, "tomb", -.3, .5, .8); M.drone(b, 39, .2, "razor", (0, 7), a=o, z=o + 104)
+    return one("awake" if first else "rise", L, bridge)
+def second():
+    """his skin tears, and in the same breath the old one stands there"""
+    A, B = skin(), opened(); A.gain = B.gain = 1.; return one("second", [(0, A), (64, B)], lambda b: M.drone(b, 33, .2, "beast", (0, 7), lambda u: 6 * np.clip(1 - u * 2.6, 0, 1) - 1.5 * u, a=0, z=165))
+# ---- riffs that fall in with what he does, on top of the loop and in its time: `hit` with a heavy blow, `cry` under a roar. Like the one when a limb comes off, which he liked
+FACE = {"wild": (28, 39, "razor", "0o - - x 1o - - - 6o - - - 5o - - -", "0w - - - - - - - 1w - - - - - - -", 12), "decrepit": (52, 33, "beast", "0o - - - 6o - - -", "0w - - - - - - -", 0), "sinister": (36, 32, "tomb", "0t - - - - - - - 13s - - - - - - -", "0t - - - - - - - 1t - - - - - - -", 0), "affront": (37, 32, "fuzz", "0d - 1d - 0d - - - 13d - - - - - - -", "0d - - - - - - - 1d - - - - - - -", 0), "cripple": (44, 32, "fuzz", "0d - - - 1d - - - 0d - - - - - - -", "0d - - - - - - - 1d - - - - - - -", 0)}
+def accent(face, big):
+    B, root, kind, short, long_, low = FACE[face]; k.seed(260 + 2 * list(FACE).index(face) + big); M._seed.__setitem__(0, k.rng.integers(1 << 30)); n = B; s = free("over", n, [(0, "slap")], 2.2); b = s.b; w = long_ if big else short; band(s, w, B / 16, root + (12 if not big else 0), kind, 0, .5, low + (12 if not big else 0), wet=.12); drum(b, 0, "C"); drum(b, 0, "K", 1.2); drum(b, 0, "4"); b.put(k.boom(1.2, 38), 0, .5, 0, .2)
+    if big: M.lead(b, [(0, root + 24), (B * .35, root + 25), (B * .7, root + 30), (B + 20, None)], .3, kind, .3, .35, .2); [drum(b, B * q / 16, "4", .8) for q in (8, 12, 14)]
+    else: b.put(M.squeal(.9, root + 45, -12, 9), B * .5, .22, .4, .3); drum(b, B / 2, "S")
+    return s
+SCENES = {"awake": lambda: _awake(True), "rise": lambda: _awake(False), "second": second, **{f"{f}_{w}": (lambda f=f, q=q: accent(f, q)) for f in FACE for q, w in ((0, "hit"), (1, "cry"))}, "gift1": lambda: gift(0), "gift2": lambda: gift(1), "gift3": lambda: gift(2), "puppet": puppet, "risen": risen, "limb": limb, "death": death, "death_cut": death_cut}
 S_ = "through_silver"; LIKE = {"grove2": (S_, 17, 95), "grove3": (S_, 164, 225), "wild": ("raining_blood", 44, 131), "decrepit": ("blood_and_thunder", 11, 107), "sinister": ("repulsive", 0, 128), "affront": (S_, 299, 383), "cripple": (S_, 432, 587)}
-DESK = {**{n: (*v, .85) for n, v in LIKE.items()}, "grove0": (S_, 17, 48, .5), "grove1": (S_, 17, 95, .6), **{n: (*LIKE[q], .45) for n, q in (("break_free", "wild"), ("skin", "wild"), ("opened", "decrepit"), ("puppet", "sinister"), ("risen", "affront"))}}
-AIM = {"grove0": -30, "grove1": -27, "grove2": -24, "grove3": -21, "after": -28, "wild": -16, "decrepit": -17.5, "sinister": -17, "affront": -15.5, "cripple": -16, "wake": -20, "gift1": -20, "gift2": -18, "gift3": -17, "last_gift": -15.5, "limb": -15}
-WHEN = {"grove": ["grove0", "grove1", "grove2", "grove3"], "bed": {"1": "wild", "2": "decrepit", "3": "sinister", "4": "affront", "4x": "cripple"}, "after": "after"}
+DESK = {**{n: (*v, .85) for n, v in LIKE.items()}, "grove0": (S_, 17, 48, .5), "grove1": (S_, 17, 95, .6), **{n: (*LIKE[q], .45) for n, q in (("awake", "wild"), ("rise", "wild"), ("second", "decrepit"), ("puppet", "sinister"), ("risen", "affront"))}}
+AIM = {"grove0": -30, "grove1": -27, "grove2": -24, "grove3": -21, "after": -28, "wild": -16, "decrepit": -17.5, "sinister": -17, "affront": -15.5, "cripple": -16, "awake": -17, "rise": -17, **{f"{f}_{w}": -15.5 for f in FACE for w in ("hit", "cry")}, "gift1": -20, "gift2": -18, "gift3": -17, "limb": -15}
+WHEN = {"grove": ["grove0", "grove1", "grove2", "grove3"], "bed": {"1": "wild", "2": "decrepit", "3": "sinister", "4": "affront", "4x": "cripple"}, "after": "after", "bar": {f: v[0] for f, v in FACE.items()}, "awake": 96, "second": 64}

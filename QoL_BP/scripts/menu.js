@@ -297,6 +297,7 @@ const F = {
   mobPoop: { k: "mobPoop", t: "toggle", l: "§f§lMobs poop§r §7(near you; it rots after a day)" },
   eventTimer: { k: "eventTimer", t: "toggle", l: "§f§lEvent countdown§r §7(line under the map)" },
   faith: { k: "faith", t: "toggle", l: "§f§lReligion system§r §7(BETA)" },
+  bossMusic: { k: "bossMusic", t: "choice", l: "§f§lMusic of Babel & Humbaba", opts: ["Our own (default)", "The four songs (need the private music pack)", "None"], tip: "A radio wins over the music of the tower, never over a fight. Loudness: the game's music slider." },
   thirdView: { k: "thirdView", t: "toggle", l: "§f§lSee yourself from behind§r §7(on a mount, or grabbed)" },
 };
 
@@ -866,6 +867,7 @@ const CONTROLS_FORM = form("Controls & HUD", "Buttons, meter, countdown & gestur
   lbl("§7The buttons need slot 9 empty or holding the Pack Menu. /qol:menu always works."),
   div(), hdr("On the Screen"), F.jadeHud, F.idiotMeter, F.poopMeter, F.mobPoop, F.eventTimer,
   div(), hdr("Gestures & Mounts"), F.gestures, F.petWheel, F.thirdView,
+  div(), hdr("Sound"), F.bossMusic,
   div(), hdr("Mars & Zoo"), F.rush,
 ], { then: (player) => {
   settleMenuItem(player, true);

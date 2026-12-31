@@ -11,14 +11,14 @@ for f in (H / "page").iterdir(): shutil.copy(f, OUT / f.name)
 # ---- what is heard: the music (rendered by tools/sound/make.py, not in git), its conductor, the bosses' own voices and guns from the pack, stand-ins for the game's own thuds
 SND = R / "tools/sound"; shutil.copy(SND / "conductor.js", OUT / "conductor.js"); (OUT / "snd").mkdir(); scores = {}
 for n in ("babel", "humbaba"):
-    d = SND / "out" / n; assert (d / "score.json").exists(), f"no music here: sh tools/sound/fetch.sh, then python3 tools/sound/make.py {n}"; q = json.loads((d / "score.json").read_text()); scores[n] = dict(when=q["when"], sounds={k: {i: v[i] for i in ("ticks", "loop", "rings") if i in v} for k, v in q["sounds"].items()}); [shutil.copy(d / f"{k}.ogg", OUT / f"snd/m_{k}.ogg") for k in q["sounds"]]
+    d = SND / "out" / n; assert (d / "score.json").exists(), f"no music here: sh tools/sound/fetch.sh, then python3 tools/sound/make.py {n}"; q = json.loads((d / "score.json").read_text()); scores[n] = dict(when=q["when"], sounds={k: {i: v[i] for i in ("ticks", "loop") if i in v} | ({} if "loop" in v else {"rings": max(0, round(v["seconds"] * 20 - v["ticks"]))}) for k, v in q["sounds"].items()}); [shutil.copy(d / f"{k}.ogg", OUT / f"snd/m_{k}.ogg") for k in q["sounds"]]
 defs = json.loads((RP / "sounds/sound_definitions.json").read_text())["sound_definitions"]; heard = {}
 for k, v in defs.items():
     if re.match(r"qol\.(boss\.|gun\.(handgun|shotgun|kill)$)", k): heard[k] = dict(f=[Path(s["name"]).name for s in v["sounds"]], v=v["sounds"][0].get("volume", 1), a=v.get("min_distance", 4), z=v.get("max_distance", 32)); [shutil.copy(RP / (s["name"] + ".ogg"), OUT / "snd" / (Path(s["name"]).name + ".ogg")) for s in v["sounds"]]
 import standins; stand = standins.main(OUT / "snd")
 def shelf(k):          # few files instead of 180: one pack is fetched when the first of its sounds is near
     if k[0] != "m": return "rest" if not re.match(r"(h\d|hy|ny)_", k) else "v_" + k.split("_")[0]
-    q = k[2:]; return next((n for n, r in (("m_grove", "grove|gift|last"), ("m_1", "wake|break_free|wild"), ("m_2", "skin|opened|decrepit"), ("m_3", "puppet|sinister"), ("m_4", "risen|affront|limb|cripple"), ("m_end", "death|after")) if re.match(r, q)), "m_" + q.split("_")[0])
+    q = k[2:]; return next((n for n, r in (("m_grove", "grove|gift"), ("m_1", "awake|rise|wild"), ("m_2", "second|decrepit"), ("m_3", "puppet|sinister"), ("m_4", "risen|affront|limb|cripple"), ("m_end", "death|after")) if re.match(r, q)), "m_" + q.split("_")[0])
 shelves, on = {}, {}
 for f in sorted((OUT / "snd").glob("*.ogg")): on[f.stem] = shelf(f.stem); shelves.setdefault(shelf(f.stem), {})[f.stem] = base64.b64encode(f.read_bytes()).decode(); f.unlink()
 for k, v in shelves.items(): (OUT / f"snd/{k}.json").write_text(json.dumps(v))

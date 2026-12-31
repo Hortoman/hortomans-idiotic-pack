@@ -16,6 +16,13 @@ Music and air for bosses and places, played on a real guitar, bass and kit that 
 | `audition.py` | which amp and speaker comes nearest to a song |
 | `metal.py` | the band: guitars through one amplifier, bass, drummer, squeals, thunder; riffs written as words |
 | `conductor.js` | `tower` (Babel, by enemies and floor) and `rite` (the summit). No game calls; page, test and later the pack use the same file |
+| `cast.py` | voices of the bosses: see .synaptic/knowledge/building/boss-voices.md |
+| `roles.py` | voices of the bosses: see .synaptic/knowledge/building/boss-voices.md |
+| `life.py` | voices of the bosses: see .synaptic/knowledge/building/boss-voices.md |
+| `beast.py` | voices of the bosses: see .synaptic/knowledge/building/boss-voices.md |
+| `cries.py` | voices of the bosses: see .synaptic/knowledge/building/boss-voices.md |
+| `throat.py` | voices of the bosses: see .synaptic/knowledge/building/boss-voices.md |
+| `words.py` | what Humbaba says: see boss-voices.md |
 | `fight.mjs [seed] [player]` | four gifts, waking, fight and death on the real scripts with the conductor listening, then crowds in the tower |
 | `whole.py`, `walk.mjs` | everything end to end as two mp3: the ritual and fight, one walk up the tower |
 | `page.py`, `page.html` | the listening page (`make.py babel`, `make.py humbaba`, `fight.mjs 1` first) |

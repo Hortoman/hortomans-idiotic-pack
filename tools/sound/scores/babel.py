@@ -14,8 +14,9 @@ def air(b, lo=150, hi=700, g=.05): [b.held(lambda s: k.wind(int(s * k.SR), lo, h
 def clean(b, z, i, notes, g=.16, up=24, every=2): [b.put(M.clean(ROOT[z] + up + n), at(z, i, j * every), g, (-.5, .5)[j % 2], .8) for j, n in enumerate(notes) if n is not None]
 OUT = dict(space=1.1, dark=3800, level=1.25)
 # ---- pit
-P1 = "0m 0m 0m 3o - 0m 0m 6o - 0m 0m 5o - 3m 3m 1o"; P2 = "0m 0m 0m 3o - 0m 0m 6o - - 8o - 6o - 5m 5m"; P3 = "0t - - 0m 0m 3t - - 0m 0m 6t - - 5t - -"; P4 = "0m 0m 0m 0m 0m 0m 8o - - 6o - - 3o - 1o -"
-P5 = "10o - - 10m 10m 8o - - 8m 8m 6o - 5o - 6o -"; P6 = "3o - - 3m 3m 5o - - 5m 5m 6o - - - x x"
+# His word (2026-12-31): "too bouncy, a bit like surfer rock. Make some notes more sustained. Not all of them have to be tappings." So: chords that are held, runs only as the way into the next one, a drone below, the snare on two and four, never between the beats
+P1 = "0o - - - - - - - 3o - - - 0m 0m 1o -"; P2 = "0o - - - - - 6o - - - - - 5o - 3o -"; P3 = "0t - - - - - - - 3t - - - 6t - - -"; P4 = "0m 0m 0m 0m 8o - - - - - 6o - - - 1o -"
+P5 = "10o - - - - - - - 8o - - - 6o - 5o -"; P6 = "3o - - - - - 5o - - - 6o - - - x x"
 def pit_calm():
     b = new("pit", 32, 101); air(b)
     for i in range(32):
@@ -25,26 +26,26 @@ def pit_calm():
         if i % 8 == 6: b.put(k.anvil(240), at("pit", i, 8), .06, .6, 1.2)
     bass(b, R("pit", *["0s - - - - - - - - - - - - - - -", "_ _ _ _ _ _ _ _ _ _ _ _ 0s - 1s -"] * 16), .22, 1); return b.out(3.5, 2600, .9)
 def pit_few():
-    b = new("pit", 16, 102); N = R("pit", *["0m 0m 0m _ _ 0m 0m _ _ 0m 0m _ 0m 3m _ 1m", "0m 0m 0m _ _ 0m 0m 6o - - _ _ 5m _ 3m _"] * 8); bass(b, R("pit", *[P1, P2] * 8), .6); guitars(b, N, .36, "beast")
-    for i in range(16): beat(b, {"k": "x..x..x...x.....", "s": "........x.......", "h": "x.x.x.x.x.x.x.x.", "2": "................" if i % 4 < 3 else "............xx.x"}, BAR["pit"] / 16, at("pit", i))
+    b = new("pit", 16, 102); N = R("pit", *["0o - - - - - - - - - - - 3o - 1o -", "0o - - - - - - - 6o - - - - - 0m 0m"] * 8); bass(b, R("pit", *[P1, P2] * 8), .6); guitars(b, N, .3, "beast"); M.drone(b, 33, .1)
+    for i in range(16): beat(b, {"k": "x.......x.x.....", "s": "....x.......x...", "h": "x...x...x...x...", "2": "................" if i % 4 < 3 else "............xx.x"}, BAR["pit"] / 16, at("pit", i))
     drum(b, 0, "c"); return b.out(**OUT)
 def pit_many():
-    b = new("pit", 32, 103); F = [P1, P2, P1, P4, P1, P2, P1, P6, P3, P3, P5, P5, P3, P3, P5, P4] * 2; N = R("pit", *F); guitars(b, N, .42, "beast"); bass(b, down(N, 0), .55)
+    b = new("pit", 32, 103); F = [P1, P2, P1, P4, P1, P2, P1, P6, P3, P3, P5, P5, P3, P3, P5, P4] * 2; N = R("pit", *F); guitars(b, N, .42, "beast"); bass(b, down(N, 0), .55); M.drone(b, 33, .2)
     for i in range(32):
-        h = i % 16 > 7; beat(b, {"k": "x..x..x...xx..x." if h else "x.xx.xx...x.xx..", "s": "....x.......x..." if not h else "........X.......", ("n" if h else "r"): "x...x...x...x...", "1": "..........xx...." if i % 8 == 7 else ".", "3": "............xxxx" if i % 8 == 7 else "."}, BAR["pit"] / 16, at("pit", i))
+        h = i % 16 > 7; beat(b, {"k": ("x.....x.x......." if i % 4 < 3 else "x.......xxxxxxxx") if h else "x...x.x.x...x.x.", "s": "....x.......x..." if not h else "........X.......", ("n" if h else "r"): "x...x...x...x...", "1": "..........xx...." if i % 8 == 7 else ".", "3": "............xxxx" if i % 8 == 7 else "."}, BAR["pit"] / 16, at("pit", i))
         if i % 4 == 0: drum(b, at("pit", i), "cC"[i // 4 % 2])
     return b.out(**OUT)
 def pit_horde():
-    b = new("pit", 32, 104); A = "0m 0m 0m 0m 6o - 0m 0m 0m 0m 8o - 6o - 5o -"; B = "0m 0m 0m 0m 6o - 0m 0m 9o - 8o - 6o - 3o -"; C = "1o - 1m 1m 1o - 3o - 1m 1m 6o - 5o - 3o -"; F = [A, B, A, P4, A, B, C, C, P5, P5, P6, P6, P5, P5, A, B] * 2; N = R("pit", *F); guitars(b, N, .4, "beast"); bass(b, N, .5)
+    b = new("pit", 32, 104); A = "0m 0m 0m 0m 6o - - - - - 8o - - - 5o -"; B = "0m 0m 0m 0m 6o - - - 9o - - - 6o - 3o -"; C = "1o - - - - - 3o - - - 6o - - - 3o -"; F = [A, B, A, P4, A, B, C, C, P5, P5, P6, P6, P5, P5, A, B] * 2; N = R("pit", *F); guitars(b, N, .4, "beast"); bass(b, N, .5); M.drone(b, 33, .2)
     hi = [[t, L, m + 24 + (3 if (m - 33) % 12 in (0, 3, 6, 9) else 4), "s"] for t, L, m, q in N if q == "o"]; guitars(b, hi, .13, "beast", .4, sides=(1,)); guitars(b, [[t, L, m + 24, "s"] for t, L, m, q in N if q == "o"], .13, "beast", .4, sides=(-1,))
     for i in range(32):
-        roll = i % 8 == 7; beat(b, {"k": "xoooxoooxoooxooo", "s": "x...x...x...x..." if i % 16 < 8 else "..x...x...x...x." if not roll else "xxxxxxxxxxxxxxxx", "C" if i % 16 > 7 else "n": "x.......x.......", "r": "x.x.x.x.x.x.x.x."}, BAR["pit"] / 16, at("pit", i), .92)
+        roll = i % 8 == 7; beat(b, {"k": "xxxxxxxxxxxxxxxx" if i % 4 == 3 else "x.x.x.x.x.x.x.x.", "s": "xxxxxxxxxxxxxxxx" if roll else "....x.......x..." if i % 16 < 8 else "....x.......x.x.", "C" if i % 16 > 7 else "n": "x.......x.......", "r": "x...x...x...x..."}, BAR["pit"] / 16, at("pit", i), .92)
         if i in (7, 23): b.put(M.squeal(1.5, 88, -20, 11), at("pit", i, 2), .22, .5, .3)
         if i == 15: b.put(M.dive(2.2, 58, -30), at("pit", i), .28, -.4, .3)
     return b.out(**OUT)
 # ---- maze
-Q1 = "0s 0s 0s 0s 6s 6s 6s 6s 7s 7s 5s 5s 1s 1s 1s 1s"; Q2 = "0s 0s 0s 0s 8s 8s 8s 8s 11s 11s 11s 11s 10s 10s 7s 7s"; Q3 = "0m 0m 0m 0m 0m 0m 1o - 4m 4m 4m 4m 6o - 5o -"; Q4 = "3m 3m 3m 3m 3m 3m 4o - 1m 1m 3o - 2o - 1o -"
-Q5 = "0o - - - 6o - - - 1o - - - 7o - 8o -"; Q6 = "12s 12s 12s 12s 11s 11s 8s 8s 6s 6s 6s 6s 2s 2s 1s 1s"; SKANK = {"k": "x.x.x.x.x.x.x.x.", "s": "..x...x...x...x.", "h": "x.x.x.x.x.x.x.x."}
+Q1 = "0s 0s 0s 0s 0s 0s 0s 0s 6o - - - - - - -"; Q2 = "1s 1s 1s 1s 1s 1s 1s 1s 8o - - - 7o - - -"; Q3 = "0o - - - - - - - 4o - - - 6o - 5o -"; Q4 = "3o - - - - - 4o - - - 1o - - - - -"
+Q5 = "0o - - - 6o - - - 1o - - - 7o - 8o -"; Q6 = "12s - - - - - 11s - - - 8s - - - 6s -"; DRIVE = {"k": "x.x.x.x.x.x.x.x.", "s": "....x.......x...", "r": "x...x...x...x..."}
 def maze_calm():
     b = new("maze", 32, 111); air(b, 300, 1600, .06); [b.put(M.feedback(7, 75 + q, .3), at("maze", i), .05, p, .9) for i, q, p in ((2, 0, -.7), (12, 1, .7), (22, 6, 0))]
     for i in range(32):
@@ -54,20 +55,20 @@ def maze_calm():
         if i % 4 == 2: clean(b, "maze", i, (0, 6, 1, 7) if i % 8 == 2 else (0, 5, 4, 1), .1, 24, 4)
     guitars(b, R("maze", *["_ " * 16, "0m _ 0m _ 0m _ _ _ _ _ _ _ _ _ _ _"] * 16), .09, "tomb", .5, wet=.5); return b.out(4, 2800, .9)
 def maze_few():
-    b = new("maze", 16, 112); N = R("maze", *[Q3, "0m 0m 0m 0m 0m 0m 1m 1m 0m 0m 0m 0m 0m 0m 0m 0m"] * 8); guitars(b, N, .34, "razor"); bass(b, down(N), .5)
-    for i in range(16): beat(b, {"k": "x...x...x...x...", "s": "................" if i % 4 < 3 else "........x.x.xxxx", "h": "x...x...x...x...", "3": "..x...x.......x." if i % 2 else "."}, BAR["maze"] / 16, at("maze", i))
+    b = new("maze", 16, 112); N = R("maze", *["0o - - - - - - - - - - - 1o - - -", "0o - - - - - - - 4o - - - 0m 0m 0m 0m"] * 8); guitars(b, N, .3, "razor"); M.drone(b, 39, .09); bass(b, down(N), .5)
+    for i in range(16): beat(b, {"k": "x...x...x...x...", "s": "........x......." if i % 4 < 3 else "........x.x.xxxx", "h": "x...x...x...x...", "3": "..x...x.......x." if i % 2 else "."}, BAR["maze"] / 16, at("maze", i))
     drum(b, 0, "c"); return b.out(**OUT)
 def maze_many():
-    b = new("maze", 32, 113); F = [Q1, Q2, Q1, Q6, Q1, Q2, Q1, Q4, Q3, Q4, Q3, Q4, Q5, Q5, Q3, Q6] * 2; N = R("maze", *F); guitars(b, N, .42, "razor", .9); bass(b, down(N), .5)
+    b = new("maze", 32, 113); F = [Q3, Q4, Q3, Q6, Q1, Q2, Q1, Q4, Q3, Q5, Q3, Q4, Q5, Q5, Q6, Q6] * 2; N = R("maze", *F); guitars(b, N, .42, "razor", .9); bass(b, down(N), .5); M.drone(b, 39, .2)
     for i in range(32):
         j = i % 16
         if j in (12, 13): beat(b, {"4": "x...x...x...x...", "k": "xxxx....xxxx....", "C": "x.......x......."}, BAR["maze"] / 16, at("maze", i))
-        else: beat(b, SKANK if j % 8 != 7 else {"k": "x.x.x.x.x.x.x.x.", "s": "x.x.x.x.........", "1": "........xx......", "2": "..........xx....", "3": "............xx..", "4": "..............xx"}, BAR["maze"] / 16, at("maze", i))
+        else: beat(b, {**DRIVE, "k": "xxxxxxxxxxxxxxxx" if j > 7 else DRIVE["k"]} if j % 8 != 7 else {"k": "x.x.x.x.x.x.x.x.", "s": "x.x.x.x.........", "1": "........xx......", "2": "..........xx....", "3": "............xx..", "4": "..............xx"}, BAR["maze"] / 16, at("maze", i))
         if j % 4 == 0: drum(b, at("maze", i), "cC"[j // 4 % 2])
     return b.out(**OUT)
 def maze_horde():
-    b = new("maze", 32, 114); q = lambda w: w.replace("s", "o") if 0 else w; F = [Q2, Q1, Q2, Q6, Q2, Q1, Q6, Q6, Q3, Q3, Q4, Q4, Q1, Q1, Q6, Q5] * 2; N = R("maze", *F); guitars(b, N, .4, "razor", .9); bass(b, down(N), .5)
-    for i in range(32): beat(b, {"k": "xoxoxoxoxoxoxoxo", "s": "x.x.x.x.x.x.x.x." if i % 16 < 8 else "..x...x...x...x.", "r": "x...x...x...x...", "C": "x..............." if i % 4 == 0 else "."}, BAR["maze"] / 16, at("maze", i), .9)
+    b = new("maze", 32, 114); q = lambda w: w.replace("s", "o") if 0 else w; F = [Q3, Q4, Q3, Q6, Q2, Q1, Q6, Q6, Q3, Q5, Q4, Q4, Q1, Q2, Q6, Q5] * 2; N = R("maze", *F); guitars(b, N, .4, "razor", .9); bass(b, down(N), .5); M.drone(b, 39, .2)
+    for i in range(32): beat(b, {"k": "xoxoxoxoxoxoxoxo", "s": "x.x.x.x.x.x.x.x." if i % 16 < 8 else "....x.......x...", "r": "x...x...x...x...", "C": "x..............." if i % 4 == 0 else "."}, BAR["maze"] / 16, at("maze", i), .9)
     # two people soloing against each other: no tune, only where it goes
     for i in (4, 12, 20, 28):
         s = -1 if i % 16 == 4 else 1; t = 0
@@ -75,7 +76,7 @@ def maze_horde():
         b.put(M.dive(1.7, 74, -46), at("maze", i + 3, 8), .26, .6 * s, .3)
     return b.out(**OUT)
 # ---- sky
-S1 = "0o - - - - - 1o - - - - - 0o - - -"; S2 = "0o - - - - - 1o - 2o - - - 1o - - -"; S3 = "0d - - 0m 0m - 7o - - - 6o - - - 1o -"; S4 = "1o - - - 0o - - - 1o - 0o - 1o - 2o -"
+S1 = "0o - - - - - 1o - - - - - 0o - - -"; S2 = "0o - - - - - 1o - 2o - - - 1o - - -"; S3 = "0d - - - - - 7o - - - 6o - - - 1o -"; S4 = "1o - - - - - 0o - - - - - 2o - - -"
 def tribe(b, i, v=1., who=0): beat(b, [{"4": "x..x..x...x..x..", "2": "..x..x..x...x..x", "1": "....x..x..x...xx"}, {"4": "x..x..x...x..x..", "3": "..x.x..x.x..x.xx", "1": ".x...x..x..x.x.."}, {"4": "x.x...x.x...x.x.", "3": "...xx....xx....x", "1": ".....xx....xx.x."}][(who + i % 4 // 2) % 3], BAR["sky"] / 16, at("sky", i), v, .35)
 def sky_calm():
     b = new("sky", 24, 121); air(b, 200, 1200, .11)
@@ -87,13 +88,13 @@ def sky_few():
     for i in range(16): tribe(b, i, .95); beat(b, {"k": "x.......x.......", "h": "..x...x...x...x."}, BAR["sky"] / 16, at("sky", i))
     b.put(M.feedback(14, 69, .5), at("sky", 6), .07, .6, .6); return b.out(1.8, 3200, 1.2)
 def sky_many():
-    b = new("sky", 24, 123); N = R("sky", *[S1, S2, S1, S4, S3, S3, S1, S4] * 3); guitars(b, N, .4, "fuzz", .7, lag=.25); bass(b, N, .6, 5)
+    b = new("sky", 24, 123); N = R("sky", *[S1, S2, S1, S4, S3, S3, S1, S4] * 3); guitars(b, N, .4, "fuzz", .7, lag=.25); bass(b, N, .6, 5); M.drone(b, 32, .2, "fuzz", (0, 1, 12))
     for i in range(24):
         tribe(b, i, .9, i // 8); beat(b, {"K": "x.....x.....x...", "S": "................" if i % 4 < 3 else "........x...x.xx", "n": "x.......x......."}, BAR["sky"] / 16, at("sky", i))
         if i % 8 == 0: drum(b, at("sky", i), "c"); b.put(M.howl(2.6, 45, 4, 1), at("sky", i + 6), .16, .3, .4)
     return b.out(1.6, 3400, 1.3)
 def sky_horde():
-    b = new("sky", 24, 124); N = R("sky", *[S3, S4, S3, S2, S4, S4, S3, S3] * 3); guitars(b, N, .38, "fuzz", .75, lag=.4); bass(b, N, .55, 6); guitars(b, R("sky", *["24d - 25d - 24d - 25d - 26d - 25d - 24d - 25d -"] * 24), .1, "fuzz", .9)
+    b = new("sky", 24, 124); N = R("sky", *[S3, S4, S3, S2, S4, S4, S3, S3] * 3); guitars(b, N, .38, "fuzz", .75, lag=.4); bass(b, N, .55, 6); guitars(b, R("sky", *["24d - - - 25d - - - 26d - - - 25d - - -"] * 24), .1, "fuzz", .9)
     for i in range(24): tribe(b, i, .85, i // 4); beat(b, {"k": "xxx.xxx.xxx.xxx.", "S": "....x.......x..." if i % 8 < 6 else "x.x.x.x.x.x.x.x.", "C": "x.......x.......", "n": "......x..x......"}, BAR["sky"] / 16, at("sky", i), .9)
     for i in range(0, 24, 4): b.put(M.siren(3.5, 62 + i % 5, 9), at("sky", i + 1), .12, (-.8, .8)[i // 4 % 2], .3); b.put(M.howl(1.7, 50, -7, 1), at("sky", i + 3), .15, (.7, -.7)[i // 4 % 2], .4)
     return b.out(1.6, 3600, 1.35)
