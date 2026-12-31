@@ -4,6 +4,7 @@ import { ModalFormData, ActionFormData, MessageFormData } from "@minecraft/serve
 import { giveChain, giveEyes, SWORD, HILT } from "./chainsword.js";
 import { fightHere, stopHere, toSummit, summonHere } from "./humbaba.js";
 import { fightHere as hydraHere, stopHere as hydraAway } from "./hydra.js";
+import { fightHere as nyarHere, stopHere as nyarAway } from "./nyarlathotep.js";
 import { digHere as caveHere, seek as caveSeek } from "./cenote.js";
 import { bossGear } from "./boss_gear.js";
 import { startEvent, EVENT_IDS, eventTitle, spawnTestMob, spawnEntityById, eventShelved, eventNote, eventTimerLeft, eventTimerSkip } from "./events.js";
@@ -980,6 +981,15 @@ const HYDRA_PAGE = page("The Pale Hydra", "A boss you climb. Flat open ground, 5
   action("Take it away", "Ends the fight and clears its dripstones", ICON("back"), (player) => { hydraAway(player); return "close"; }),
 ]);
 
+const NYAR_PAGE = page("Nyarlathotep §7(BETA)", "Boss without a home yet. Flat open ground, 50 wide", ICON("mars"), [
+  BOSS_KIT,
+  ...[[1, "the mummy", "The whole fight, first body to last"], [2, "the worm wears the skull", "Its cold side does not see you"], [3, "carried by ropes", "Kill the fat worms before they are home"], [4, "the tower", "Kill the small skull, or towers keep coming"]].map(([n, name, sub]) => action(`Body ${n}: ${name}`, sub, ICON("tools"), (player) => { try { nyarHere(player, n); } catch (e) { warnOnce("nyar-here", e); } return "close"; })),
+  action("Take him away", "Him, his towers and all worms", ICON("back"), (player) => { nyarAway(player); return "close"; }),
+]);
+
+/** every boss, each body of his, right where you stand */
+const BOSSES_PAGE = page("Boss Tests §7(BETA)", "Humbaba, the Pale Hydra, Nyarlathotep", "textures/items/qol_humbaba_eye", [HUMBABA_PAGE, HYDRA_PAGE, NYAR_PAGE, BOSS_KIT]);
+
 const cave = (what) => (player) => { try { caveSeek(player, what); } catch (e) { warnOnce("cenote-" + what, e); } return "close"; };
 const CENOTE_PAGE = page("The Hydra's Cave", "Find one, go there, or dig one", ICON("cenote"), [
   action("Find the nearest cave", "Looks at the land itself and digs it if need be, up to 3 minutes", ICON("waypoint"), cave("tell")),
@@ -998,7 +1008,7 @@ function buildWorldsPage() {
     buildZooPage(),
     MARS_PAGE,
     BABEL_PAGE,
-    HYDRA_PAGE,
+    BOSSES_PAGE,
     CENOTE_PAGE,
     ANTHILLS_PAGE,
   ], "§7Jump to, rebuild, or repair pack worlds & structures.", true, { tabs: hubTabs("world"), dock: fixedDock(false) });

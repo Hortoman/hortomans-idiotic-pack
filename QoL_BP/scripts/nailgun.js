@@ -16,7 +16,7 @@ export function size(e) {
 const HUGE = ["minecraft:warden", "minecraft:wither", "minecraft:ender_dragon", "minecraft:ravager", "minecraft:elder_guardian"];
 /** Too much body for a nail: bosses, what is two blocks wide or more than three and a half tall, and what has the life of a boss. Players are not carried either: their screen would not stand it */
 export function massive(e) {
-  if (e.struck || HUGE.includes(e.typeId) || e.typeId === "minecraft:player" || family(e, "boss", "qol_humbaba", "qol_hydra")) return true;
+  if (e.struck || HUGE.includes(e.typeId) || e.typeId === "minecraft:player" || family(e, "boss", "qol_humbaba", "qol_hydra", "qol_nyarlathotep")) return true;
   const { half, tall } = size(e); if (half >= 0.95 || tall > 3.5) return true;
   try { return e.getComponent("minecraft:health").effectiveMax >= 200; } catch { return false; }
 }

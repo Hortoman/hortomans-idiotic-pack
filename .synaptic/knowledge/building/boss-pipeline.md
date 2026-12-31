@@ -79,6 +79,16 @@ When a mob or a boss is finished: one line back into the table's note, or nothin
 - Let frame, stone and fire mean the same altar; take the gift only when it has left the hand.
 - Against beasts: `foes`, `tags`; they take `S.beasts` times the harm, for they never step aside.
 
+## Does skill pay? The station before he sees it (2026-12-31)
+
+After the script, before the release, three commands; the page and the rest are in [the arena](arena.md):
+
+1. `node tools/arena/practise.mjs`: a made-up player tries seven ways out of **every** blow and keeps the best. Its table says for each move which way is right, how often it hits him all the same, and which way is worst. A good blow: best way under 10 %, a wrong one over 70 %. `LOOK` (over 45 %): no way out, mend it. Found on its first run: the skull's spit hit the perfect player 65 % of the time.
+2. `node tools/arena/tune.mjs` (`CROWD=1`: groups): whole fights of a good, an average, a hit-and-run and a careless player, and a good one in diamond. It fails when the careless one does better than the good one. On the first day he did, with all three bosses.
+3. `node tools/arena/check.mjs`: every pairing ends, nothing breaks.
+
+**A fight is won by numbers only after it is won by eyes:** change the opening (`earn`, `counter`, `brace`) before health and damage.
+
 ## Changes and the end
 
 His corrections, each now a rule:

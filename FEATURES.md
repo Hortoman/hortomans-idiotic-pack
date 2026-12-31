@@ -2,14 +2,14 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.102.1. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.103.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
 ---
 
 ## 1. Mobs
-The bosses are with their places: [Humbaba](#humbaba-2900-rebuilt-in-2980-untested) and the [Pale Hydra](#the-pale-hydra-2920-untested).
+The bosses are with their places: [Humbaba](#humbaba-2900-rebuilt-in-2980-untested) and the [Pale Hydra](#the-pale-hydra-2920-untested). [Nyarlathotep](#nyarlathotep-21030-beta-untested) has no place yet.
 
 Wild animals are **on by default** in the Overworld: change how many, or switch a family off, under **World & Cheats > Ecosystem & Spawns `[World]`**. Every one of them can be called with **World & Cheats > Spawn Mobs** or its egg. Every picture here is drawn from the bodies and coats that are in the pack now.
 
@@ -671,9 +671,27 @@ The boss of the cenote, one for each cave. A pale, blind thing, made and not bor
 - **If you die in its teeth** you run into a puddle yourself, over the things you carried.
 - **Lasers** count for 40 percent, so that nobody ends it from the far wall.
 - **It leaves nothing yet.** Its gift will be one of four, with the Eye of Humbaba, for a last arena that does not exist yet.
-- **To try it:** its spawn egg (2.94.0; creative inventory, the zoo's egg chest, or Spawn Mobs > Lurkers, Marsupials & Misc) lays it down asleep at least 13 blocks from you, on flat open ground. Or Cheats > World & Cheats > Zoo & Worlds > **The Pale Hydra**: the whole fight or any phase. It also fights on [the zoo's court](#the-zoo-2570-untested), where against Humbaba it is an even match in the mock tests.
+- **To try it:** its spawn egg (2.94.0; creative inventory, the zoo's egg chest, or Spawn Mobs > Lurkers, Marsupials & Misc) lays it down asleep at least 13 blocks from you, on flat open ground. Or Cheats > World & Cheats > Zoo & Worlds > **Boss Tests** > The Pale Hydra: the whole fight or any phase. It also fights on [the zoo's court](#the-zoo-2570-untested), where against Humbaba it is an even match in the mock tests.
 
 ![its spawn egg](images/f_hydra_egg.webp)
+
+#### Nyarlathotep (2.103.0, beta, untested)
+![his bodies](images/f_nyar.webp)
+
+A mummy with a skull for a sceptre, and the worms that are taking it over. **Beta: only from the cheats,** Cheats > World & Cheats > Zoo & Worlds > **Boss Tests** > Nyarlathotep. He will live in the temple on Mars once what calls him is in the game. He leaves nothing yet.
+- **He is made of worms.** The tip of the arm that has just struck comes off and hunts you: up to three leaps, fatter and redder with each bite, then it crawls home and heals him. Kill it on the way and he loses a little more.
+- **Body 1, the mummy (660 health), 2, the worm wears the skull (700; it hardly sees you on its dark side), 3, carried by ropes (780).**
+- **Body 4, the tower (860), and beside it a small skull (280) that eats every fat worm.** Three meals and it is another tower (420), which stays, and the next small skull comes nine seconds later. Left alone they go on coming; six stand at once at most. A fallen tower gives up its skull, helpless for three seconds. He is dead when no tower and no skull are left.
+
+| What he does | Bodies | Reach in blocks |
+|---|---|---|
+| **Hands, sceptre, back arms:** rakes, stabs, flails, slams, now and then late | 1, 2 | 0 to 7 |
+| **Takes you in his arms** and feeds; a shield does not help | all | 0 to 10 |
+| **Fire:** breath, two rings that run outwards (stand at his chest), a stare in a line for who keeps away | 1 to 4 | 3 to 16 |
+| **Out of the ground:** roots, a forest, where you will be | 3, 4 | 5 to 20 |
+| **The small skull** bites, spits three times, bores through the floor | 4 | 0 to 20 |
+
+**What all three bosses share since 2.103.0 (untested):** no blow goes past armour, they hit harder instead; the best netherite feels a third to a half of it. Hit while you swing yourself: 35 to 40 % more. Step out of a great blow at close range and he hangs there panting, about three seconds in all; hydra and Nyarlathotep then take half as much again. While a blow is on its way they take half to two thirds. They learn which way you dodge, and lean there every second time. Each further player makes them tougher. They are late game: meant for the best netherite.
 
 ## 4. Events
 ![what the timer can bring; War of the Worlds comes at night](images/f_timer.webp)

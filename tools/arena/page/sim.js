@@ -5,6 +5,7 @@ import * as Hum from "./scripts/humbaba.js"; import * as Hyd from "./scripts/hyd
 import { BODIES_OF_LIMBS } from "./scripts/lasers.js";
 import { ACTS as WORM_ACTS } from "./scripts/nyar_worms_data.js";
 import { MOBS, WAYS, GEAR } from "./roster.js";
+import { KNOWN } from "./known.js";
 
 const Y = 100, RING = 30, D = Math.PI / 180, two = (v) => Math.round(v * 100) / 100, flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const KIT = { humbaba: { m: Hum, K: Hum.kit, r: 1.25 }, hydra: { m: Hyd, K: Hyd.kit, r: 2.2 }, nyar: { m: Nya, K: Nya.kit, r: 1.5 } }, KITS = Object.entries(KIT);
@@ -33,7 +34,7 @@ export function fight(setup, { seed = 1 } = {}) {
   function body(id, l, more = {}) {
     const b = NAMES[id], worm = id === "qol:nyar_worm", e = { id: `e${++nid}`, n: nid, typeId: id, location: { ...l }, isValid: true, dimension: dim, hp: b?.b.health || (worm ? 14 : 20), props: { "qol:beaten": false }, v: { x: 0, y: 0, z: 0 }, rot: 0, tags: [], boss: b && b.b.health > 0 ? b : undefined, worm, made: t, low: 1.8, w: 0.6, dealt: 0, took: 0,
       addTag(q) { this.tags.push(q); }, getTags() { return this.tags; }, triggerEvent() {}, extinguishFire() {}, setOnFire(s) { this.burns = now() + s * 20; }, playAnimation() {}, sendMessage() {}, clearDynamicProperties() {},
-      addEffect(k, n, o) { if (k === "slowness") { this.slow = now() + n; this.mire = 1 - 0.15 * ((o?.amplifier ?? 0) + 1); } if ((k === "wither" || k === "poison") && !this.boss) { this.sick = now() + n; } if (k === "resistance" && (o?.amplifier ?? 0) > 3) this.cover = now() + n; },
+      addEffect(k, n, o) { if (k === "slowness") { this.slow = now() + n; this.mire = 1 - 0.15 * ((o?.amplifier ?? 0) + 1); } if ((k === "wither" || k === "poison") && !this.boss) { this.sick = now() + n; } if (k === "resistance" && this.boss) this.hard = { until: now() + n, by: 0.2 * ((o?.amplifier ?? 0) + 1) }; if (k === "resistance" && (o?.amplifier ?? 0) > 3) this.cover = now() + n; },
       applyKnockback(h, up = 0) { if (this.firm || this.boss) return; const k = 1 - (this.kb ?? 0); this.v = { x: (h.x ?? 0) * 0.6 * k, y: 0, z: (h.z ?? 0) * 0.6 * k }; this.vy = Math.min(0.55, up * 0.9) * k; },
       getHeadLocation() { return { x: this.location.x, y: this.location.y + (this.boss ? 2 : this.eye ?? 1.6), z: this.location.z }; }, getViewDirection() { return { x: this.look?.[0] ?? 0, y: this.look?.[1] ?? 0, z: this.look?.[2] ?? 1 }; }, getRotation() { return { x: 0, y: this.rot }; }, getAABB() { return { center: this.location, extent: { x: this.w / 2, y: this.low / 2, z: this.w / 2 } }; },
       setProperty(k, v) { this.props[k] = v; }, getProperty(k) { return this.props[k]; }, remove() { this.isValid = false; ents.delete(this); }, teleport(p, o) { this.location = { x: p.x, y: p.y, z: p.z }; if (o?.rotation) this.rot = o.rotation.y; }, setRotation(r) { this.rot = r.y; }, tryTeleport(p, o) { this.teleport(p, o); return true; },
@@ -46,9 +47,9 @@ export function fight(setup, { seed = 1 } = {}) {
   /** What the game does when something is hurt: ten ticks in which nothing more gets through, and the bosses are told. */
   function harm(e, n, o = {}) {
     const by = o.damagingEntity; if (!e.isValid || e.hp <= 0 || e.cover > now()) return false;
-    if (e.boss) { const { K } = kitOf(e); if (K.S.own) return false; if (e.ouch > now()) return false; e.ouch = now() + 10; if (e.hp - n <= 0) e.props["qol:beaten"] = true; else e.hp -= n; credit(by, e, n); if (by) system.run(() => K.onHurt({ hurtEntity: e, damage: n, damageSource: { cause: o.cause ?? "entityAttack", damagingEntity: by } })); return true; }
+    if (e.boss) { const { K } = kitOf(e); if (K.S.own) return false; if (e.ouch > now()) return false; e.ouch = now() + 10; if (e.hard?.until > now()) n *= 1 - e.hard.by; if (e.hp - n <= 0) e.props["qol:beaten"] = true; else e.hp -= n; credit(by, e, n); if (by) system.run(() => K.onHurt({ hurtEntity: e, damage: n, damageSource: { cause: o.cause ?? "entityAttack", damagingEntity: by } })); return true; }
     if (e.ouch > now()) return false; e.ouch = now() + 10;
-    if (e.guard && !(e.broke > now()) && n < 500) { add("block", ...spot(e)); return false; } const m = n > 500 ? n : n * (e.armor ?? 1); credit(by, e, m); if (e.lose) e.lose(m); else e.hp -= m; if (m > 0.4) add("hit", ...spot(e), Math.min(40, Math.round(m)), e.unit?.team ?? 2); if (e.hp <= 0) die(e); return true;
+    if (e.guard && !(e.broke > now()) && n < 500) { add("block", ...spot(e)); return false; } const m = n > 500 ? n : n * (e.armor ?? 1); credit(by, e, m); if (e.lose) e.lose(m); else e.hp -= m; if (by?.boss) e.hits = (e.hits ?? 0) + 1; if (m > 0.4) add("hit", ...spot(e), Math.min(40, Math.round(m)), e.unit?.team ?? 2); if (e.hp <= 0) die(e); return true;
   }
   const spot = (e) => [two(e.location.x), two(e.location.y - Y + e.low * 0.6), two(e.location.z)];
   function credit(by, e, n) { e.took += n; const u = by?.unit ?? unitOf(by); if (u) u.dealt += n; }
@@ -122,6 +123,8 @@ export function fight(setup, { seed = 1 } = {}) {
     if (M.boom && t - e.last > 100 && mid < 15) { e.boomAt = t + 34; show(e, "boom"); return; }
     if (t - (e.struckAt ?? -99) > 12) show(e, e.went > 0.02 ? "walk" : "stand");
   }
+  /** the ways out of a blow, seen from the boss: round him to one side or the other, away, past him, under him */
+  const OUTS = { left: [1.05, 2.5], right: [-1.05, 2.5], back: [0.1, 6], past: [2.6, 1], under: [0.3, -4], wide_left: [0.5, 5], wide_right: [-0.5, 5] };
   const IDLE = new Set(["pant", "stagger", "roar", "skid", "idle", "walk", "run", "back", "turn_l", "turn_r", "crash", "lie"]);
   /** the blow has fallen: who knows the boss goes back in now and does not wait for the end of the move */
   const over = (f) => { const { S } = KIT[f.e.boss.k].K, m = S.moves[f.ph]?.[f.move], h = m?.danger ? [m.danger] : m?.strikes?.length ? m.strikes : S.bodies[f.ph].acts[f.act]?.hit ?? []; return !!h.length && f.t > Math.max(...h.map(([, b]) => b)) + 2; };
@@ -134,10 +137,13 @@ export function fight(setup, { seed = 1 } = {}) {
     let at = c; if (f) { const P = poseOf(f), S = KIT[f.e.boss.k].K.S; if (P && x.boss.k === "hydra") { let b = 1e9; for (const [i, , , part] of soft(f)) if (/^head/.test(part) && !(f.ph === "3" && f.pool?.[part.slice(-1)] <= 0)) { const q = P[i], d = Math.hypot(q[0] - l.x, q[2] - l.z) + q[1] - Y; if (d < b) { b = d; at = { x: q[0], y: q[1], z: q[2] }; } } } }
     const mid = flat(l, c), a = Math.atan2(l.z - c.z, l.x - c.x), twins = f && (f.ph === "R" || f.ph === "L"); if (t > M.until) { M.side = Math.random() < 0.5 ? 1 : -1; M.until = t + rnd(14, 54); } face(e, at);
     if (e.eat) { go(e, c.x + Math.cos(a + 0.3 * M.side) * 15, c.z + Math.sin(a + 0.3 * M.side) * 15, 0.08); show(e, "eat"); if (f) f.heals = f.clock; if (t >= e.eat) { e.eat = 0; e.apples--; e.gold = 4; e.regen = t + 100; } return; }
+    if (M.now) { if (M.act !== M.now.act) M.now = undefined; else if ((e.hits ?? 0) > M.now.had) M.now.hit = 1; }
     const mine = !f || f.target === undefined || f.target === e.id, weak = e.hp < 9 && e.apples > 0 && !(e.regen > t); if (weak && (mid > 8 || !mine || e.hp < 5)) { e.eat = t + 32; return; }
     const warned = f && f.mode === "act" && f.stage === "fight" && !IDLE.has(f.act) && t - M.at >= M.react && (mine || mid < 7) && M.nerve > W.greed && !(W.sharp && over(f));
     for (const w of wormsOf(1 - e.unit.team)) { const q = w.wormy; if (q.at === e.id && /spring|nip|late/.test(q.act) && q.t > 17 && q.t < 30 && W.eyes > (q.m.leaps ?? 0) * 0.1 + ((w.n * 37) % 100) / 100) { const r = q.yaw * D; l.x += Math.cos(r) * 0.22 * q.side; l.z += Math.sin(r) * 0.22 * q.side; } }
-    if (warned || weak || twins) { if (e.G.shield && W.shield > M.way && mid < 6 && !(e.broke > t + t0) && !twins) { e.guard = e.isSneaking = true; show(e, "guard"); return; } const out = M.way < 0.5 ? 0.25 : 1.05, r = twins ? 13 : W.bow ? 15 : W.sharp ? Math.min(9, mid + 2.5) : 10; go(e, c.x + Math.cos(a + M.side * out) * r, c.z + Math.sin(a + M.side * out) * r, 0.28); show(e, "run"); if (!twins && mid < 14) e.rot += 180; return; }
+    if (warned || weak || twins) { if (e.G.shield && W.shield > M.way && mid < 6 && !(e.broke > t + t0) && !twins) { e.guard = e.isSneaking = true; show(e, "guard"); return; } const key = f && f.e.boss.k + f.ph + f.act; if (f && M.told !== M.at) { M.told = M.at; M.opt = W.tries ? Object.keys(OUTS)[Math.floor(Math.random() * 7)] : W.knows ? KNOWN[key]?.[0] : undefined; if (W.tries && !weak && !twins) (setup.lessons ??= []).push(M.now = { key, act: f.act, opt: M.opt, had: e.hits ?? 0, hit: 0 }); }
+      if (M.opt && !weak && !twins) { const [da, dr] = OUTS[M.opt]; go(e, c.x + Math.cos(a + da) * Math.max(1, mid + dr), c.z + Math.sin(a + da) * Math.max(1, mid + dr), 0.28); show(e, "run"); return; }
+      const out = M.way < 0.5 ? 0.25 : 1.05, r = twins ? 13 : W.bow ? 15 : W.sharp ? Math.min(9, mid + 2.5) : 10; go(e, c.x + Math.cos(a + M.side * out) * r, c.z + Math.sin(a + M.side * out) * r, 0.28); show(e, "run"); if (!twins && mid < 14) e.rot += 180; return; }
     if (W.bow) { go(e, c.x + Math.cos(a + 0.25 * M.side) * 13, c.z + Math.sin(a + 0.25 * M.side) * 13, t % 30 < 18 ? 0.07 : 0.26); show(e, "aim"); if (t % 30 === 17) shoot(e, x, 9, 0, 0.45, 2.6); return; }
     const reach = f ? 4.4 : 2.9, d = f ? gap(e, x) : gap(e, x), off = Math.hypot(at.x - l.x, at.z - l.z), dip = W.dips ? (t % 70 < 16 ? 2.6 : 6) : x.boss?.k === "hydra" ? 1.7 : f ? 3.2 : 1.9, b = Math.atan2(l.z - at.z, l.x - at.x);
     go(e, at.x + Math.cos(b + M.side * W.round) * dip, at.z + Math.sin(b + M.side * W.round) * dip, off > 5 ? 0.28 : 0.23);
@@ -148,7 +154,7 @@ export function fight(setup, { seed = 1 } = {}) {
     const mine = [...K.fights].filter(([, g]) => units[+/^u(\d+)/.exec(g.id ?? "")?.[1]]?.team === e.unit.team); for (const [k] of mine) K.fights.delete(k); K.onSwing({ player: e, swingSource: "Attack" }); for (const [k, g] of mine) K.fights.set(k, g);
   }
   function mortal(e) {
-    const f = held(e); if (f) { show(e, "stand"); e.rot = f.yaw + 180; e.eat = 0; } else if (t > 24) (e.unit.kind === "player" ? person : beast)(e);
+    const f = held(e); if (f) { if (e.mind?.now) e.mind.now.hit = 1; show(e, "stand"); e.rot = f.yaw + 180; e.eat = 0; } else if (t > 24) (e.unit.kind === "player" ? person : beast)(e);
     if (e.sick > now() && t % 40 === 0) { e.ouch = 0; const a = e.armor; e.armor = 1; harm(e, 1); e.armor = a; } if (e.burns > now() && t % 20 === 0) { e.ouch = 0; const a = e.armor; e.armor = 1; harm(e, 1); e.armor = a; }
     if (e.unit.kind === "player") { if (e.regen > t && t % 25 === 0) e.hp = Math.min(20, e.hp + 1); if (t % 80 === 0) e.hp = Math.min(20, e.hp + 1); if (!(e.regen > t)) e.gold = 0; }
     if (e.typeId === "minecraft:wither" && t % 20 === 0) e.hp = Math.min(e.max, e.hp + 1);
