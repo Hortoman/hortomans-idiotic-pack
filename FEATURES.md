@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.102.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.102.1. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -318,15 +318,15 @@ Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it 
 ### The poop worm (2.102.0, untested)
 ![the worm crawls, draws back, drinks and goes under](images/f_worm.webp)
 
-One turd in fifty is alive: half a second after it lands it is gone and a small worm of Nyarlathotep comes out of the ground in its place. **A medium turd: one. A giant shit: two.** Small poops never. Yours count too. What you place by hand does not.
+One turd in fifty is alive: half a second after it lands it is gone and **the turd**, a worm of Nyarlathotep made of dung with corn for teeth, comes out of the ground in its place. **A medium turd: one. A giant shit: two.** Small poops never. Yours count too. What you place by hand does not.
 
 | | |
 |---|---|
 | **Health** | 12 |
 | **Hunts** | the nearest animal, monster or player within 14 blocks; not tamed ones, not massive ones, not you in Creative |
 | **Attack** | draws back and trembles for a good second, then springs 3.3 blocks. Step aside at the end of the tremble and it misses |
-| **Bite** | hangs on for three seconds, 2 damage four times |
-| **Fed** | turns fat and bright, crawls a little, and goes underground for good |
+| **Bite** | hangs on for three seconds, 2 damage four times. The first bite leaves a layer of [stink](#the-stink-21010-untested) and blinds a player for 1.5 s |
+| **Fed** | swells with every bite and glows red when full, crawls a little, and goes underground for good |
 | **Hungry** | after three misses or 45 seconds it goes underground too |
 | **Dead** | 2 to 4 poop |
 | **At most** | 6 at a time |

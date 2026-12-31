@@ -17,8 +17,12 @@
      "client_sync": true
     },
     "qol:fat": {
-     "type": "bool",
-     "default": false,
+     "type": "int",
+     "range": [
+      0,
+      3
+     ],
+     "default": 0,
      "client_sync": true
     }
    }

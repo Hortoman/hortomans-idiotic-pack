@@ -8,11 +8,10 @@
    },
    "textures": {
     "default": "textures/entity/qol_poop_worm",
-    "fat": "textures/entity/qol_poop_worm_fat"
+    "full": "textures/entity/qol_poop_worm_full"
    },
    "geometry": {
-    "default": "geometry.qol_poop_worm",
-    "fat": "geometry.qol_poop_worm_fat"
+    "default": "geometry.qol_poop_worm"
    },
    "animations": {
     "crawl": "animation.qol_poop_worm.crawl",
@@ -22,12 +21,24 @@
     "home": "animation.qol_poop_worm.home",
     "sink": "animation.qol_poop_worm.sink",
     "wither": "animation.qol_poop_worm.wither",
+    "fat1": "animation.qol_poop_worm.fat1",
+    "fat2": "animation.qol_poop_worm.fat2",
+    "fat3": "animation.qol_poop_worm.fat3",
     "act": "controller.animation.qol_poop_worm.act"
    },
    "scripts": {
     "scale": "0.6",
     "animate": [
-     "act"
+     "act",
+     {
+      "fat1": "q.property('qol:fat') == 1"
+     },
+     {
+      "fat2": "q.property('qol:fat') == 2"
+     },
+     {
+      "fat3": "q.property('qol:fat') == 3"
+     }
     ]
    },
    "render_controllers": [

@@ -1,14 +1,15 @@
-// THE POOP WORM (T57, his order 2026-12-31): seldom, a medium turd turns at once into one worm of Nyarlathotep, a giant one into two. It hunts what is near, draws back, trembles (the warning) and springs; who is bitten carries it for two gulps.
+// THE POOP WORM (T57, his order 2026-12-31): seldom, a medium turd turns at once into a worm of Nyarlathotep, the species he calls "the turd" (corn for teeth), a giant one into two. It hunts what is near, draws back, trembles (the warning) and springs; who is bitten carries it for four gulps, stinks, and a player sees nothing for a moment.
 // Then it is fat, crawls a little and goes into the ground. If it finds nobody, or misses three times, it goes hungry. Body and moves: make_worm.py. Everything it does is led from here. NOT TESTED IN GAME.
 import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { sound } from "./gun_feel.js";
 import { massive, size } from "./nailgun.js";
+import { stink } from "./stink.js";
 import { isDown } from "./gun_damage.js";
 export const WORM = "qol:poop_worm", CHANCE = 0.02, MOST = 6;      // of every medium or giant turd one in fifty; so many worms at a time
 export const ACT = { crawl: 0, burst: 1, spring: 2, feast: 3, home: 4, sink: 5 };
 const LAST = { burst: 43, spring: 58, feast: 64, home: 32, sink: 43 };                                  // ticks
-const SEE = 14, REACH = 3.9, SPEED = 0.08, LEAP = [26, 34, 3.3], GULP = 16, BITE = 2, PATIENCE = 900;   // LEAP: from tick, to tick, blocks
+const SEE = 14, REACH = 3.9, SPEED = 0.08, LEAP = [26, 34, 3.3], GULP = 16, BITE = 2, BLIND = 30, PATIENCE = 900;   // LEAP: from tick, to tick, blocks
 const worms = new Map();        // id -> { e, act, t0, born, missed, prey, dir, y }
 const valid = (e) => { try { return !!e && e.isValid !== false; } catch { return false; } };
 const family = (e, ...f) => { try { const t = e.getComponent("minecraft:type_family"); return f.some((x) => t?.hasTypeFamily(x)); } catch { return false; } };
@@ -62,13 +63,14 @@ function step(w, now) {
   if (w.act === "feast") {
     const p = w.prey; if (!valid(p) || isDown(p) || p.dimension.id !== dim.id) { let_go(w); if (t >= GULP) { full(w); } else act(w, "crawl"); return true; }
     const q = p.location, z = size(p), a = w.dir * Math.PI / 180, off = z.half + 0.5; try { e.teleport({ x: q.x + Math.sin(a) * off, y: q.y + Math.max(0, z.tall * 0.65 - 0.68), z: q.z - Math.cos(a) * off }, { rotation: { x: 0, y: w.dir }, keepVelocity: false }); } catch { /* it holds on */ }
-    if (t && t % GULP === 0) { try { p.applyDamage(BITE, { cause: "entityAttack", damagingEntity: e }); } catch (err) { warnOnce("worm-bite", err); } sound(dim, "random.drink", q, 0.5, 1); dust(dim, "qol:muck", { x: q.x, y: q.y + z.tall * 0.65, z: q.z }); }
+    if (t && t % GULP === 0) { swell(w, Math.min(3, t / GULP)); if (t === GULP) { stink(p, 1, e); if (p.typeId === "minecraft:player") try { p.addEffect("blindness", BLIND, { showParticles: false }); } catch { /* it cannot be blinded */ } } try { p.applyDamage(BITE, { cause: "entityAttack", damagingEntity: e }); } catch (err) { warnOnce("worm-bite", err); } sound(dim, "random.drink", q, 0.5, 1); dust(dim, "qol:muck", { x: q.x, y: q.y + z.tall * 0.65, z: q.z }); }
     if (t >= LAST.feast) { let_go(w); full(w); } return true;
   }
   if (w.act === "home") { creep(w, 0.012); if (t >= LAST.home) leave(w); return true; }
   if (t % 4 === 0) dust(dim, "qol:muck_splat", { x: l.x, y: l.y + 0.15, z: l.z }); if (t < LAST.sink) return true; try { e.remove(); } catch { /* gone */ } return false;
 }
-function full(w) { w.fed = true; try { w.e.setProperty("qol:fat", true); } catch (e) { warnOnce("worm-fat", e); } act(w, "home"); sound(w.e.dimension, "random.burp", w.e.location, 0.6, 1); }
+const swell = (w, n) => { try { w.e.setProperty("qol:fat", n); } catch (e) { warnOnce("worm-fat", e); } };
+function full(w) { swell(w, 3); act(w, "home"); sound(w.e.dimension, "random.burp", w.e.location, 0.6, 1); }
 export const wormsNow = () => worms;
 export function wormTick(tick) {
   if (tick % 100 === 0) for (const p of world.getAllPlayers()) { try { for (const e of p.dimension.getEntities({ type: WORM, location: p.location, maxDistance: 48 })) if (!worms.has(e.id)) { const w = { e, born: tick, missed: 0, dir: 0 }; worms.set(e.id, w); act(w, "crawl"); } } catch (e) { warnOnce("worm-find", e); } }          // after the world was closed
