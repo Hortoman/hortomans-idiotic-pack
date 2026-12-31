@@ -14,8 +14,8 @@ const alive = (e) => { try { return !!e && e.isValid; } catch { return false; } 
 export function brood(H) {
   const { A, dim } = H, list = new Set(), pools = [], fx = H.fx ?? { sound() {}, dust() {} }; let clock = 0;
   const act = (w, name) => { w.act = name; w.t = 0; w.bit = false; set(w.e, "qol:act", ACTS[name].i); };
-  function drop(kind, at, high = false) {
-    const m = A.send(kind); if (!m) return null; let e; try { e = dim.spawnEntity(WORM, at); } catch (x) { warnOnce("worm-spawn", x); A.worms.delete(m); return null; }
+  function drop(kind, at, high = false, from) {
+    const m = A.send(kind, from); if (!m) return null; let e; try { e = dim.spawnEntity(WORM, at); } catch (x) { warnOnce("worm-spawn", x); A.worms.delete(m); return null; }
     const w = { m, e, K: KIND[m.kind], yaw: Math.random() * 360, wait: 0, side: Math.random() < 0.5 ? -1 : 1, up: high }; set(e, "qol:kind", KINDS.indexOf(m.kind)); act(w, "fall"); list.add(w); fx.sound("mob.slime.big", at, 0.7, 1); return w;
   }
   /** v blocks in this tick, straight ahead. Only when it moves is the game asked for anything. */
@@ -47,7 +47,7 @@ export function brood(H) {
     if (!alive(w.e)) return gone(w); w.l = { ...w.e.location }; const a = ACTS[w.act];
     if (w.act === "fall") { go(w, 0); if (++w.t >= a.n) { act(w, "crawl"); w.wait = 4 + Math.random() * 8; } return; }
     if (w.act === "wither") { go(w, 0); if (++w.t >= a.n) { list.delete(w); A.worms.delete(w.m); try { w.e.remove(); } catch {} } return; }
-    if (w.act === "enter") { go(w, 0); if (++w.t === 18) A.arrived(w.m); if (w.t >= a.n) { list.delete(w); try { w.e.remove(); } catch {} } return; }
+    if (w.act === "enter") { go(w, 0); if (++w.t === 18) { w.m.at = w.l; A.arrived(w.m); } if (w.t >= a.n) { list.delete(w); try { w.e.remove(); } catch {} } return; }
     if (a.hit) { leaping(w, H.prey().find((q) => q.id === w.at)); w.t++; return; }
     if (w.m.home) {                                                                                 // full, or tired of missing
       if (w.gulp === undefined) { w.gulp = w.m.fat ? 30 : 0; if (w.act !== "home") act(w, w.m.fat ? "home" : "crawl"); } if (w.gulp > 0) { w.gulp--; if (w.gulp % 10 === 0) fx.sound("mob.warden.heartbeat", w.l, 1.6, 0.8); return go(w, 0); }          // full: it lies there and swallows. That is the moment to kill it

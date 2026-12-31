@@ -70,23 +70,22 @@ Under 12 % of a bar he sends no more: he shall not die of his own worms.
 
 **To be read without a word:** hungry ones are the colour of what they are, full ones glow red and drag their belly. The way home is a wet trail. When one gets home the arm it enters swells and pales; when one dies he flinches, and the vein that led to it goes black.
 
-## 4. Phase 4: two, and one of them grows
+## 4. Phase 4: towers without end
 
-His rule (11:31): in phase 4 **the small skull worm is the goal of all fed worms.** It grows into another full mouth giant, and falls again, for ever if nobody looks after it.
+**His intent (2026-12-31, 18:35): "if unattended infinite towers may spawn."** It replaces the first reading, in which the grown one folded up after 40 s and only healed the first tower.
 
 | Step | What happens | What you can do |
 |---|---|---|
-| Small | runs, bites, and **waits for food**. Every fed worm that reaches it is swallowed: it gets a tenth bigger, one more of its ribs lights up | kill the carriers; it is weak now, this is when it dies |
-| After **3** meals (mine; with 5 good players never saw the giant), or at once when the tower is dead: that is its rage | `bloom`: stands still, swells, the skull sinks into the flesh | the last chance: it takes double while it swells (4 s) |
-| Giant | a second tower, four fifths as large, **the skull stuck in its open mouth**: that is its weak place. Its health is what the meals gave. 40 s | hit the skull when the mouth opens |
-| Falls | empty or beaten: it folds up, the skull worm crawls out of the heap, small again, 3 s helpless | go for it |
+| Small skull worm | one at a time; it is the goal of every fed worm | kill the carriers, kill it |
+| 3 meals (or beaten small for the very first time) | `bloom`, then it **is a tower**, for good, with its own health and its own worms | the last chance: double damage while it swells, except the first time |
+| 9 s later | the next small one crawls out of the foot of a tower. More towers, more worms, more meals | |
+| A grown tower is beaten | it folds up and its skull crawls out, helpless for 3 s | go for it |
+| Skull killed | it stays away 25 s while a tower stands | bring the tower down in that time |
+| Nothing stands, no skull | he is dead | |
 
-- While it is a giant, fed worms go to the first tower instead and heal that one, so killing carriers always counts.
-- The first tower pays for the worms (S). So **it feeds the other one with itself**: whoever never touches the skull worm sees tower one shrink and tower two come again and again. It ends only when both are dead; the one that is left rages.
-- **Without cheating:** one ticket for heavy blows between them, changes hands after each blow, at least 1.2 s apart. Never together: a grab with anything, `forest` with `bore`, `scream` with `spit`. Whoever turns his back to one for 3 s gets from it only blows that are heard first. The skull worm comes 12 s after the tower, not at once.
-- A worm never leaps in the same second as a heavy blow lands.
-
-**Phase 4 played as arithmetic** (400 times each): worms ignored: the giant comes again and again and one is bitten some 17 times a minute; a good player ends it in about two and a half minutes and sees the giant in only one fight of five, for he kills the food and then the small one. **His answer (13:00): yes,** beaten small for the first time it grows instead of dying. Nobody got stuck.
+- Left alone a tower comes about every 50 s (`tests/nyar_towers.mjs`). **How many come has no end; how many stand at once is 6**, because each is 2500 faces on a telephone (`RULE.towers`). Then a meal heals all of them instead.
+- With no small skull about, fed worms go to the weakest tower.
+- **Several towers without cheating:** one hard blow falls at a time, two when more than three stand; whoever has waited longest is next; the nearest one presses, those behind it send things out of the floor; they push each other apart (8.5 blocks).
 
 ## 5. Warnings, measured
 
@@ -108,6 +107,17 @@ Files: `nyarlathotep.js` (him), `nyar_blood.js` (account), `nyar_worms.js` (worm
 
 **Played by made-up players** (diamond sword; whole boss, from the first body to the end): good 6 to 7 min, one who hunts worms 5, one who ignores them 6, archer 9 to 11. Struck 9 to 17 times a minute, half of that by worms. Everybody sees the giant.
 Health now: 660, 700, 780, 860; skull worm 280, giant 420 (first guesses).
+
+## 6b. His moves and his voice (2026-12-31, his word: "he roars too much")
+
+Measured: he stood still shedding worms for 17 to 20 % of every body, roared once in each, screamed at each birth, and every heavy blow was announced by a ravager's roar. Real blows were a fifth of phase 1.
+
+- **One voice, rare:** never twice in 30 s, whoever of them it is (`voice`). The roar in every body is gone; births are wet, only the tower announces itself. Heavy blows are heard as dry joints (bodies 1, 2) or wet ropes (3 to 6).
+- **Worms come out of his blows:** the end of the limb that has just struck comes off and lives. He stops for `shed` only when he has not struck for ten seconds.
+- Shorter pauses, seldom the same move twice, the stare (`crown`) only at somebody who keeps 9 blocks away, a grab for whoever hides behind a shield. Blows are now about a third of phase 1.
+- Each further player near him makes every blow count for less (`crowd`): four in plain diamond used to win 20 of 20.
+
+**Arena, 20 whole fights, best netherite:** good 5, average 4, careless 10; two good ones 10 of 12, four 12 of 12; four in diamond 3 of 20. **Open:** the careless one, who only hits, still does better than the one who dodges, though he is hit a sixth more. Partly my made-up player. Next: longer real openings for whoever stands right.
 
 ## 7. Still to do, in this order
 
