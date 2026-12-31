@@ -184,6 +184,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | hose_song.js | the song of the chocolate hose: starts at the singing, goes on where it stopped |
 | lasergun.js | the player's guns: bursts, heat, the ability of each, heads, friends, help for thumbs |
 | portal.js | the Martian Beacon |
+| gloom.js | The dark on somebody: slow, withers, the screen closes in, only milk (`gloom(e, layers, by)`) |
 | boss_habit.js | What a boss learns of one player: side, back, in, early, greed. Pure, no game calls (`S.learn`) |
 | boss_brain.js | What any boss needs to choose: weights by distance, cooldown, repetition; limb-to-body distance. Pure, no game calls |
 | boss_kit.js | The engine of any boss fight: body, driving, aiming, strings, phrases (`S.phrase`: so many blows, then he must stop), limbs that come off (`on.lose`), beasts that anger him (`f.grudge`), true limbs, catching, breath, fury, broken parts, harmless lightning. Boss-specific things come in through `bossKit({...})`. [Pipeline](boss-pipeline.md) |

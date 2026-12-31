@@ -30790,6 +30790,86 @@
       }
     ]
   },
+  "qol_gloom_0": {
+    "type": "image",
+    "texture": "textures/ui/qol_gloom_1",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "bilinear": true,
+    "layer": 1,
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7n\u00a7f') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_gloom_1": {
+    "type": "image",
+    "texture": "textures/ui/qol_gloom_2",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "bilinear": true,
+    "layer": 1,
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7n\u00a7g') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_gloom_2": {
+    "type": "image",
+    "texture": "textures/ui/qol_gloom_3",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "bilinear": true,
+    "layer": 1,
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7n\u00a7h') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+  "qol_gloom_3": {
+    "type": "image",
+    "texture": "textures/ui/qol_gloom_4",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "bilinear": true,
+    "layer": 1,
+    "bindings": [
+      {
+        "binding_name": "#hud_subtitle_text_string"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(not ((#hud_subtitle_text_string - '\u00a7n\u00a7i') = #hud_subtitle_text_string))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
   "qol_hud_btn": {
     "type": "button",
     "size": [
@@ -34635,6 +34715,18 @@
           },
           {
             "qol_splat_9@hud.qol_splat_9": {}
+          },
+          {
+            "qol_gloom_0@hud.qol_gloom_0": {}
+          },
+          {
+            "qol_gloom_1@hud.qol_gloom_1": {}
+          },
+          {
+            "qol_gloom_2@hud.qol_gloom_2": {}
+          },
+          {
+            "qol_gloom_3@hud.qol_gloom_3": {}
           },
           {
             "qol_hud_btn@hud.qol_hud_btn": {}

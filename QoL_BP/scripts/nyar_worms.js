@@ -44,7 +44,7 @@ export function brood(H) {
     if (w.K.pool || w.K.stink) pools.push({ ...l, until: clock + 120, stink: !!w.K.stink });
   }
   function one(w) {
-    if (!alive(w.e)) return gone(w); w.l = { ...w.e.location }; const a = ACTS[w.act];
+    if (!alive(w.e)) return gone(w); w.l = { ...w.e.location }; if (w.fly) return; const a = ACTS[w.act];          // thrown: whoever threw it carries it through the air (humbaba.js)
     if (w.act === "fall") { go(w, 0); if (++w.t >= a.n) { act(w, "crawl"); w.wait = 4 + Math.random() * 8; } return; }
     if (w.act === "wither") { go(w, 0); if (++w.t >= a.n) { list.delete(w); A.worms.delete(w.m); try { w.e.remove(); } catch {} } return; }
     if (w.act === "enter") { go(w, 0); if (++w.t === 18) { w.m.at = w.l; A.arrived(w.m); } if (w.t >= a.n) { list.delete(w); try { w.e.remove(); } catch {} } return; }
@@ -63,5 +63,7 @@ export function brood(H) {
     clock++; for (const w of [...list]) try { one(w); } catch (x) { warnOnce("worm-tick", x); }
     for (let i = pools.length - 1; i >= 0; i--) { const q = pools[i]; if (clock > q.until) { pools.splice(i, 1); continue; } if (clock % 10 === 0) { fx.dust(q.stink ? "minecraft:basic_smoke_particle" : "minecraft:redstone_ore_dust_particle", { x: q.x + Math.random() - 0.5, y: q.y + 0.15, z: q.z + Math.random() - 0.5 }); for (const p of H.prey()) if (flat(p.location, q) < 1.3 && Math.abs(p.location.y - q.y) < 1.2) try { p.addEffect(q.stink ? "slowness" : "poison", 30, { amplifier: q.stink ? 1 : 0, showParticles: false }); } catch {} } }
   }
-  return { list, pools, drop, tick, end() { for (const w of list) if (w.act !== "wither") act(w, "wither"); pools.length = 0; }, clear() { for (const w of list) try { w.e.remove(); } catch {} list.clear(); } };
+  /** it was thrown and has arrived. p: into somebody, who is bitten at once */
+  function land(w, p) { w.fly = undefined; w.l = { ...w.e.location }; if (p) { bite(w, p); A.leapt(w.m, true); set(w.e, "qol:fat", w.m.fat); } act(w, "crawl"); w.wait = p ? 10 : 6; }
+  return { list, pools, drop, land, tick, end() { for (const w of list) if (w.act !== "wither") act(w, "wither"); pools.length = 0; }, clear() { for (const w of list) try { w.e.remove(); } catch {} list.clear(); } };
 }
