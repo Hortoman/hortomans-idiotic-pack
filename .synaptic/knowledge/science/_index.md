@@ -43,7 +43,7 @@ What bones, footprints and skin prints say about the real animal. `game/` says w
 | *Microraptor*, whole, colour from feathers | [sheet](microraptor.md) | [numbers](microraptor-model.md) |
 | *Sharovipteryx*, one fossil: **arms barely known** | [sheet](sharovipteryx.md) | [numbers](sharovipteryx-model.md) |
 
-Where to look, who to trust, which artists: [sources](sources.md).
+Where to look, who to trust, which artists: [sources](sources.md). **He sends a photo of a skull or a bone and asks what it is:** [whose bone is this](name-from-a-bone.md).
 
 ## Research in progress
 

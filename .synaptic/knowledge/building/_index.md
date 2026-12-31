@@ -21,7 +21,7 @@ Four parts. Each has one note to start with, in bold; the others are opened when
 - [animals that live together](mob-families.md): a design of several, who does what for whom
 - [names, and the family in the roster](animal-names.md): what to write in the files of a new animal
 - [light mode](light-mode.md): he says `Light`. Tool: [remodel](../../../tools/remodel/README.md)
-- [model from picture](model-from-picture.md): he sends a photo or a drawing
+- [model from picture](model-from-picture.md): he sends a photo or a drawing to build from · [whose bone is this](../science/name-from-a-bone.md): he asks what animal a skull or a bone is
 - [Mob Forge](mob-forge.md): a file from his own editor (parked)
 
 *Body*

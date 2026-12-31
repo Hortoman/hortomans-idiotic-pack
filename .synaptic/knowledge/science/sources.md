@@ -56,6 +56,8 @@ The list for **finding** things. What one animal's facts rest on is in its own s
 | [PhyloPic](https://www.phylopic.org/) | free outlines | licence on each |
 | [KNAW library, Amsterdam](https://dwc.knaw.nl/) | old Dutch academy papers in English, Dubois among them | refused my downloads: ask web.archive.org for the same address |
 | [AMNH digital library](https://digitallibrary.amnh.org/) | the museum's *Novitates*, open, with measurement tables | |
+| [Berkeley, morphology of vertebrates](https://berkeley.pressbooks.pub/morphology/) | an open textbook: skulls, teeth, limbs, how to tell groups apart | CC BY-NC-SA |
+| [UC Museum of Paleontology](https://ucmp.berkeley.edu/) | short pages on what marks each great group | old pages, some links dead |
 | Wikipedia | a list of papers to go and read | wrong at least once: see the Diprotodon's foot |
 
 Refuse automatic downloads, open them by hand: core.ac.uk, ResearchGate, Taylor & Francis (even its free papers), rssa.org.au, Museums Victoria, CSIRO journals, Wiley, Royal Society.

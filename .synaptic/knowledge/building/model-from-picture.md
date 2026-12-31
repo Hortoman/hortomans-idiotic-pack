@@ -8,7 +8,7 @@ tags: [building, mobs]
 
 # Model from a picture
 
-The kit `tools/img2mob/` measures instead of guessing by eye.
+The kit `tools/img2mob/` measures instead of guessing by eye. He only asks **which animal** a skull or a bone is: [whose bone is this](../science/name-from-a-bone.md).
 
 **What decides the quality is how many views there are.** Front, side and top: very good. Front and side: good. One picture: the front is reliable, the depth is my guess, and I must say so. Ask him for a side view when he may have one.
 
