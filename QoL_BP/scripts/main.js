@@ -40,7 +40,7 @@ import { initFaith, faithForget } from "./faith.js";
 import { initShear, shearForget } from "./shear.js";
 import { initCommunion } from "./communion.js";
 import { kippaTick, kippaForget, initKippa } from "./kippa.js";
-import { initLasers, lasersTick, lasersForget } from "./lasers.js";
+import { initLasers, lasersTick } from "./lasers.js";
 import { initLurkers, lurkersForget } from "./lurkers.js";
 import { initPaintings, paintingsTick } from "./paintings.js";
 import { initLurkerSpawns, lurkerSpawnTick } from "./lurkerspawn.js";

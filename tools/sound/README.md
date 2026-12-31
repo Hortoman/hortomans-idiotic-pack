@@ -10,10 +10,10 @@ Music and air for bosses and places, made from sums and noise: no recording, no 
 | `scores/<name>.py` | one boss or place: `BEDS` (loops), `SCENES`, `WHEN` |
 | `make.py <name> [sound ...]` | makes and checks: blows in their tick, no click at the seam, not flat, audible on a phone. Into `out/`, which git does not keep |
 | `look.py <name>` | pictures of the sounds, for me: I cannot hear |
-| `conductor.js` | decides in every tick what plays. No game calls; page, test and later the pack use the same file |
-| `fight.mjs [seed]` | a whole hydra fight on the real scripts with the conductor listening |
-| `page.py`, `page.html` | the listening page (`fight.mjs 16` first: that fight has nearly every moment) |
+| `dissect.py SONG OUT.json NAME` | the song section by section, and `match`, the desk that lays its colour over a mix |
+| `metal.py` | the band: guitars through one amplifier, bass, drummer, squeals, thunder; riffs written as words |
+| `conductor.js` | `tower` (Babel, by enemies and floor) and `rite` (the summit). No game calls; page, test and later the pack use the same file |
+| `fight.mjs [seed] [player]` | four gifts, waking, fight and death on the real scripts with the conductor listening, then crowds in the tower |
+| `page.py`, `page.html` | the listening page (`make.py babel`, `make.py humbaba`, `fight.mjs 1` first) |
 
-**The first score, the hydra's, was thrown away by the owner (2026-12-31).** `fight.mjs`, `page.py` and `page.html` were written around it and must be turned to Humbaba before they run again.
-
-**A new one:** `node game.mjs <boss>` prints the clips and their events · start from `scores/mars.py`, palette and pulse from the cards of his songs · a scene for each change, a bed for each body · `make.py`, `look.py`, a fight test, the page.
+**A new one:** `node game.mjs <boss>` prints the clips and their events · start from `scores/humbaba.py` (a boss) or `scores/babel.py` (a place with enemies), palette and pulse from the cards of his songs · a scene for each change, a bed for each body · `make.py`, `look.py`, a fight test, the page.

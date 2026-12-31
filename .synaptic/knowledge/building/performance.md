@@ -88,3 +88,12 @@ What an animal may cost before it is drawn: [bodies](mob-bodies.md).
 - How much faster on a phone: not measured. On Mars the gentle pace is already heavy, so the gain there may be small on a slow device; in the zoo it should be large.
 
 Related: [module map](module-map.md) · [testing](testing.md) · [Bedrock traps](bedrock-traps.md)
+
+## Audit of the whole download (2026-12-31, 2.103.1)
+His question: excess bulk, irrelevant things, conflicts, redundance.
+- **Twice in the download:** 42 files, 14.7 MB, nearly all the zoo's copies of Humbaba. `shared()` in `tools/release.py` leaves copies out by itself and points the entity files at the first one; the repository keeps both, so no maker needs to know. 670 skins and models compared before and after: none differs.
+- **No clashes:** no identifier twice, no missing skin, no entity without a body, no name twice in the language file.
+- **Looks unused, is not:** dances (`animation.qol_dance.${clip}`), `humbaba_victim`, `menu/` signs, `hell_`/`tomb_` structures, `qol.gun.song*`: their names are put together in the scripts.
+- **Left, his to decide:** (1) 76 of the 120 recipe files are the second and third try of the same recipe (`_b`, `_c`, `make_recipes.py`), kept because nobody knows which form his game takes. (2) The large skins with 256 colours each: some 25 MB less, but purples and greens of Humbaba go dull; my advice is no. (3) 63 MB of old films under `tools/`, not in the download. (4) ten merged branches.
+- The poop worm (`worm.js`) and Nyarlathotep's worms (`nyar_worms.js`) are two scripts for one body, on purpose: one hunts for itself, the others obey the boss. They leave each other alone.
+
