@@ -2,7 +2,7 @@
 description: "Read before any change to the zoo dimension: what it is for, what is sacred, where things go, how it grows. His words, condensed"
 type: note
 status: active
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [zoo, rules]
 ---
 
@@ -19,7 +19,7 @@ He asked for this page (2026-12-30): "Condense and clean up the 'spirit of the z
 
 **Sacred**
 - **The layout.** Hub at 0 0; four wings on the axes, two floors, families kept together; the basement for monsters and people.
-- **Growth.** Everything grows in its own direction and never into another's. Wings: outwards in their corridor (28 to each side), to the edge and past it. Safari: 32 rooms on four levels under the hub. New amenities: the eight numbered plots. **A room, a slot, a plot is a number with a fixed place: never renumber, never move.**
+- **Growth.** Everything grows in its own direction and never into another's. Wings: outwards in their corridor (28 to each side), to the edge and past it. Safari: 32 rooms on four levels under the hub. New amenities: the eight numbered plots (4 is taken). **A room, a slot, a plot is a number with a fixed place: never renumber, never move.**
 - **The amenities.** Each keeps its place and its level ground. Changing one never costs another.
 - **The four lands.** Each keeps its natural terrain; all stand on one bedrock (y -64) and meet the island at one height (y 64).
 - **The phone.** Animals exist only near someone. Land is made one tile at a time, faster only while everybody stands still (`rush.js`). No feature may need everything at once.
@@ -33,6 +33,7 @@ He asked for this page (2026-12-30): "Condense and clean up the 'spirit of the z
 | x -147 to -105, z -87 to 75, y 29 to 59 | the sewer; under the west corridor only the plain vault |
 | within 128 of the hub, outside the corridors | the amenities (`PADS`) |
 | the ring from the road to the edge | plots, woods, gates |
+| plot 4 (x 37 to 76, z 152 to 191) and a path 5 wide up to the road | the insect house (`zoo_bugs.js`), his yes of 2026-12-31. The museum keeps all of its own halls |
 | solid rock below all that | free: say here who takes it |
 
 **Before a change, ask**

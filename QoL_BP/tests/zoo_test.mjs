@@ -48,7 +48,7 @@ ok(p.exhibits.every((e) => e.wing === "basement" || (e.hall === "large" ? e.floo
 ok(of("worker_ant") === of("ant_queen") && of("mantis") === of("mantis_male") && of("therizinosaurus").shows.length > 3 && of("look_therizinosaurus_canon") === of("therizinosaurus") && of("look_baryonyx_concept") === of("baryonyx"), "ants together, both mantes together, every size and design of a species in one exhibit");
 for (const wing of p.wings) for (const floor of [0, 1]) for (const side of [-1, 1]) { const r = p.exhibits.filter((e) => e.wing === wing && e.floor === floor && e.side === side).map((e) => e.place); ok(r.every((v, i) => !i || r[i - 1] <= v), `${wing} floor ${floor} side ${side}: in the roster's order`); }
 const lone = L.plan({ mobs: [{ ...ZOO.mobs[0], id: "qol:nobody", name: "Nobody", hall: undefined, family: undefined, place: undefined }] });
-ok(lone.boxes.length === 1, "an animal without a row in the roster still gets an exhibit");
+ok(lone.exhibits.length === 1 && lone.boxes.length === 1 + lone.house.flatMap((r) => r.members).length, "an animal without a row in the roster still gets an exhibit");
 for (const wing of p.wings) ok(p.exhibits.filter((e) => e.wing === wing).every((e) => p.exhibits.every((o) => o.family !== e.family || o.hall !== e.hall || o.wing === wing)), wing + ": a family is never split between wings");
 const w = new World(); w.base = () => "minecraft:air"; w.id = "qol:zoo";
 for (const [x0, y0, z0, x1, y1, z1, t] of ops) if (y1 >= 22) w.fill(x0, y0, z0, x1, y1, z1, "minecraft:" + t.split(" ")[0]);
@@ -160,7 +160,7 @@ ok(!loose.length, "nothing loose hangs upstairs " + [...new Set(loose)]);
   }
   const lit = (x, y, z) => (inside(x, y, z) ? level[at(x, y, z)] : 0), dark = [];
   let least = 15;
-  for (const b of p.boxes.filter((q) => !/_sea_/.test(q.tag))) { const v = lit(Math.floor(b.spot.x), Math.floor(b.y) + (b.still ? 1 : 0), Math.floor(b.spot.z)); least = Math.min(least, v); if (v < (b.still && DI.DIORAMAS[p.exhibits.find((e) => e.members.includes(b)).title].sea ? 5 : 8)) dark.push(`${b.name} ${v}`); }   // water swallows light: 5 is dim, not dark
+  for (const b of p.boxes.filter((q) => !/_sea_/.test(q.tag))) { const v = lit(Math.floor(b.spot.x), Math.floor(b.y) + (b.still ? 1 : 0), Math.floor(b.spot.z)); least = Math.min(least, v); if (v < (b.still && DI.DIORAMAS[p.exhibits.find((e) => e.members.includes(b))?.title]?.sea ? 5 : 8)) dark.push(`${b.name} ${v}`); }   // water swallows light: 5 is dim, not dark
   for (const e of p.exhibits.filter((x) => !x.water)) { const v = lit(e.sign.x, e.sign.y, e.sign.z); if (v < 8) dark.push(`sign of ${e.title} ${v}`); }
   for (let x = L.LAB.x0 + 3; x < L.LAB.x1 - 2; x += 2) for (let z = L.LAB.z0 + 3; z < L.LAB.z1 - 2; z += 2) { const v = lit(x, F + 1, z); if (v < 8) dark.push(`hall ${x},${z} ${v}`); }
   { const r = p.safari.find((q) => q.key === "sea"), at = []; for (let x = r.x0 + 1; x < r.end.x1; x += 2) for (let z = r.z0 + 1; z < r.end.z1; z += 2) for (let y = r.y + 7; y < r.y + 16; y += 3) at.push(lit(x, y, z)); const m = at.reduce((q, v) => q + v, 0) / at.length; ok(m > 3, "the old sea is lit all through: " + m.toFixed(1)); }

@@ -562,6 +562,10 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 ![every diorama of the zoo with its name](images/zoo_dioramas.jpg)
 
+**The insect house (untested).** South of the museum, across the road: a low house of wood and glass with a beetle in the window over its door. It holds the whole branch of the bugs, while every one of them also keeps its hall in the museum. Six rooms along the walk: whip spiders, whip scorpions, mantises, scorpions, camel spiders, rhinoceros beetles. Across the far end sit the ant queen with her soldiers, the termites and the dung beetles. The figures are still ones, there only while you are near, and the button under each sign gives you a living one at the museum's centre. The map on the hub's wall and Menu > Zoo lead you there (Outside > Insect House). Snails have no body yet, so they have no room.
+
+![the insect house: from the path, from the door, from above, and three of its nine rooms](images/zoo_insect_house.webp)
+
 **The safari.** Deep under the zoo: go down to the basement and follow its passage west, then down the long stairs. Eight rooms, 48 x 48 and 20 high, which you walk into through a small gate.
 * **The Outback lives:** kangaroos and all seven megafauna round a billabong, and since 2.84.0 ants at their hill (six workers, two soldiers) and termites at their mound. Harmless. They do not yet interact.
 * **Six rooms keep their scenery without animals** (Valley of the Claws, Old Sea, Dry Night, Undergrowth, Cliffs, Old Wood): they wait for the special biomes to come. One is free.

@@ -13,6 +13,7 @@ import { exhibitGroups } from "./zoo_catalog.js";
 import { safari, safariPlan } from "./zoo_safari.js";
 import { DIORAMAS, cast, cell, stage, backdrop } from "./zoo_dioramas.js";
 import * as O from "./zoo_outdoors.js";
+import { housePlan, insectHouse } from "./zoo_bugs.js";
 export const FLOOR = 64;
 const F = FLOOR;
 export const WINGS = ["east", "west", "north", "south"];
@@ -91,7 +92,9 @@ export function plan(data, wings = WINGS) {
   });
   const wild = safariPlan(data);
   boxes.push(...wild.flatMap((r) => r.members));
-  return { boxes, exhibits, safari: wild, wings, ends };
+  const house = housePlan(F);
+  boxes.push(...house.flatMap((r) => r.members));
+  return { boxes, exhibits, safari: wild, house, wings, ends };
 }
 
 /** The island: the central square, plus a strip under any wing that has grown out of it. */
@@ -417,6 +420,9 @@ export function grounds() {
 
   // ... and platforms: widening gaps, rising steps, high pads to glide from, a tower with a ladder
   O.ruins(tools);
+
+  // south, beyond the road, on plot 4: the insect house
+  insectHouse(tools);
 
   // ... and the performance hall: closed and plain, so that only what the test puts in it costs anything
   const l = LAB, roof = F + l.high, half = (l.x0 + l.x1) / 2;

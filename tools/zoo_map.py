@@ -58,7 +58,7 @@ S = 4
 ground = plan_of(-X, X, -Z, Z, F + 7, F, S, (44, 66, 40), under)
 numbers(ground, 0, -X, -Z, S, 20)
 dr = ImageDraw.Draw(ground)
-for x, z, t in [(0, -9, "HUB"), (82, 80, "race track, stands outside"), (82, 60, "arena"), (81, -54, "residence"), (83, -102, "cliffs and falls"), (88, -160, "mountain, road tunnel below"), (-84, -76, "woods and trail"), (-84, 80, "lake"), (66, 98, "ruins to jump"), (110, 110, "hall"), (140, 20, "road"), (0, -170, "avenue"), (0, 170, "avenue"), (180, 0, "avenue"), (-180, 0, "avenue")] + [(g["x"], g["z"], "gate") for g in d["gates"]] + [((q["x0"] + q["x1"]) / 2, (q["z0"] + q["z1"]) / 2, f"plot {q['n']}\n{q.get('use') or 'free'}") for q in d["plots"]]:
+for x, z, t in [(0, -9, "HUB"), (82, 80, "race track, stands outside"), (82, 60, "arena"), (81, -54, "residence"), (83, -102, "cliffs and falls"), (88, -160, "mountain, road tunnel below"), (-84, -76, "woods and trail"), (-84, 80, "lake"), (66, 98, "ruins to jump"), (110, 110, "hall"), (56, 172, "insect house"), (140, 20, "road"), (0, -170, "avenue"), (0, 170, "avenue"), (180, 0, "avenue"), (-180, 0, "avenue")] + [(g["x"], g["z"], "gate") for g in d["gates"]] + [((q["x0"] + q["x1"]) / 2, (q["z0"] + q["z1"]) / 2, f"plot {q['n']}\n{q.get('use') or 'free'}") for q in d["plots"]]:
     dr.multiline_text(((x + X) * S, (z + Z) * S), t, font=font(22), anchor="mm", align="center", fill="white", stroke_width=3, stroke_fill="black")
 # what lies below, as dashed outlines
 def dashed(pts, col, wide=4, step=14):

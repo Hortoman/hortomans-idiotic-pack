@@ -17,7 +17,7 @@ CREAM, BRASS, BOARD = (240, 232, 208), (206, 168, 92), (22, 32, 40)
 WINGS = {"east": ("EAST WING: KINGS AND CLAWS", (232, 104, 62)), "west": ("WEST WING: GIANTS AND FLIERS", (240, 190, 60)), "north": ("NORTH WING: THE SEA", (74, 170, 240)), "south": ("SOUTH WING: ARTHROPODS", (150, 214, 70)), "basement": ("BASEMENT: MONSTERS AND PEOPLE", (206, 130, 240))}
 SAFARI = ("SAFARI, DEEPER STILL: ", (245, 150, 90))
 # name, x, z, size of the letters, colour
-PLACES = [("RACE TRACK", 78, 72, 1), ("ARENA", 78, 56, 1), ("RESIDENCE", 81, -50, 1), ("CLIFFS", 83, -100, 1), ("MOUNTAIN", 88, -160, 1), ("WOODS", -84, -84, 1), ("LAKE", -84, 82, 1), ("RUINS", 62, 104, 1), ("TEST HALL", 116, 128, 1),
+PLACES = [("RACE TRACK", 78, 72, 1), ("ARENA", 78, 56, 1), ("RESIDENCE", 81, -50, 1), ("CLIFFS", 83, -100, 1), ("MOUNTAIN", 88, -160, 1), ("WOODS", -84, -84, 1), ("LAKE", -84, 82, 1), ("RUINS", 62, 104, 1), ("TEST HALL", 116, 128, 1), ("INSECT HOUSE", 56, 198, 1),
           ("OVERWORLD", -168, -206, 2), ("MARS", 190, -206, 2), ("NETHER", -180, 208, 2), ("THE END", 178, 208, 2)]
 
 def blur(a, r):
@@ -72,7 +72,7 @@ def main():
     for name, x, z, size in PLACES: write(im, *to(x, z), name, CREAM, size + 1, True, (16, 20, 24))
     for wing, letter in (("east", "E"), ("west", "W"), ("north", "N"), ("south", "S")):
         r = p["ends"][wing] / 2 + 12; write(im, *to(*{"east": (r, 0), "west": (-r, 0), "north": (0, -r), "south": (0, r)}[wing]), letter, WINGS[wing][1], 3, True, (16, 20, 24))
-    for q in d["plots"]: write(im, *to(q["x0"] + 20, q["z0"] + 20), str(q["n"]), (196, 206, 186), 2, True, (40, 56, 36))
+    for q in (q for q in d["plots"] if not q.get("use")): write(im, *to(q["x0"] + 20, q["z0"] + 20), str(q["n"]), (196, 206, 186), 2, True, (40, 56, 36))
     hx, hz = to(0, 0)
     for r, c in ((11, (20, 20, 24)), (9, CREAM), (6, (222, 40, 40))): im.paste(c, (hx - r, hz - r, hx + r, hz + r), disc(r))
     write(im, hx, hz + 24, "YOU ARE HERE", CREAM, 2, True, (16, 20, 24))

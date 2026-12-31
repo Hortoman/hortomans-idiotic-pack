@@ -5,15 +5,15 @@
 //   cast: [still, pose, age, coat, x, v, face, y above the ground]. Poses: make_stills.py. ground(x, v) = height of the ground (0 = the floor). dress(t): t.at(x, v, x2, v2, y0, y1, block) above the floor.
 import { STILLS } from "./zoo_stills.js";
 const hash = (a, b, s) => { let h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul(s, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-const leaf = (t) => `${t}_leaves ["persistent_bit"=true]`;
-const rise = (from, to, high) => (x, v) => Math.round(high * Math.max(0, Math.min(1, (v - from) / (to - from))));
+export const leaf = (t) => `${t}_leaves ["persistent_bit"=true]`;
+export const rise = (from, to, high) => (x, v) => Math.round(high * Math.max(0, Math.min(1, (v - from) / (to - from))));
 /** A tree fern, a dead tree, a boulder: the small things every scene needs. */
-const fernTree = (t, x, v, h, wood = "jungle") => { const y = t.g(x, v); t.at(x, v, x, v, y + 1, y + h, `${wood}_log`); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { t.soft(x + a, v + b, x + a, v + b, y + h + 1, y + h + 1, leaf(wood)); t.soft(x + 2 * a, v + 2 * b, x + 2 * a, v + 2 * b, y + h, y + h + 1, leaf(wood)); } t.soft(x, v, x, v, y + h + 1, y + h + 1, leaf(wood)); };
-const rock = (t, x, v, r, h, kind = "stone") => { for (let y = 0; y < h; y++) { const w = Math.max(0, Math.round(r - y * r / h)); t.at(x - w, v, x + w, v, t.g(x, v) + 1 + y, t.g(x, v) + 1 + y, kind); t.at(x, v - w, x, v + w, t.g(x, v) + 1 + y, t.g(x, v) + 1 + y, y % 2 ? "andesite" : kind); } };
+export const fernTree = (t, x, v, h, wood = "jungle") => { const y = t.g(x, v); t.at(x, v, x, v, y + 1, y + h, `${wood}_log`); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { t.soft(x + a, v + b, x + a, v + b, y + h + 1, y + h + 1, leaf(wood)); t.soft(x + 2 * a, v + 2 * b, x + 2 * a, v + 2 * b, y + h, y + h + 1, leaf(wood)); } t.soft(x, v, x, v, y + h + 1, y + h + 1, leaf(wood)); };
+export const rock = (t, x, v, r, h, kind = "stone") => { for (let y = 0; y < h; y++) { const w = Math.max(0, Math.round(r - y * r / h)); t.at(x - w, v, x + w, v, t.g(x, v) + 1 + y, t.g(x, v) + 1 + y, kind); t.at(x, v - w, x, v + w, t.g(x, v) + 1 + y, t.g(x, v) + 1 + y, y % 2 ? "andesite" : kind); } };
 const CORAL = ["brain_coral_block", "tube_coral_block", "fire_coral_block", "horn_coral_block", "bubble_coral_block"];
 /** A knob of rock with coral on it. */
 const reef = (t, x, v, r, h, seed) => { for (let y = 1; y <= h; y++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const w = r + 0.4 - (y / (h + 1)) * r; if (Math.hypot(a, b) > w + (hash(a + 9, b * 7 + y, seed) - 0.5) * 0.8) continue; const k = hash(a * 5 + y, b + 11, seed + 3); t.at(x + a, v + b, x + a, v + b, t.g(x, v) + y, t.g(x, v) + y, k < 0.42 ? CORAL[(seed + ((k * 12) | 0)) % 5] : k < 0.7 ? "stone" : "andesite"); } };
-const strew = (t, n, seed, list) => { for (let i = 0; i < n; i++) { const x = (hash(i, 1, seed) * t.W) | 0, v = (hash(i, 2, seed) * t.D) | 0; t.plant(x, v, list[i % list.length]); } };
+export const strew = (t, n, seed, list) => { for (let i = 0; i < n; i++) { const x = (hash(i, 1, seed) * t.W) | 0, v = (hash(i, 2, seed) * t.D) | 0; t.plant(x, v, list[i % list.length]); } };
 
 export const DIORAMAS = {
   // a mother between her young and a Maip that has come too close
@@ -191,8 +191,8 @@ export const DIORAMAS = {
 };
 const TURN = { east: (u, v) => [u, v], west: (u, v) => [-u, -v], south: (u, v) => [-v, u], north: (u, v) => [v, -u], basement: (u, v) => [u, v] };      // basement: seen from its passage, looking south
 /** The still members of an exhibit: where and how each stands. front = the depth of its glass. */
-export function cast(e, front) {
-  const D = DIORAMAS[e.title]; if (!D) return undefined;
+export function cast(e, front, D = DIORAMAS[e.title]) {
+  if (!D) return undefined;
   const [ox, oz] = TURN[e.wing](0, e.side), at = seat(e, front);                         // into the room; to the visitor's right is (-oz, ox)
   return D.cast.map(([mob, pose, age, coat, x, v, face, up], i) => {
     const S = STILLS[mob], [wx, wz] = at(x, v), a = (face * Math.PI) / 180, dx = -ox * Math.cos(a) - oz * Math.sin(a), dz = -oz * Math.cos(a) + ox * Math.sin(a), h = heights(D)(Math.floor(x), Math.floor(v));
@@ -215,8 +215,8 @@ export function backdrop(at, n, high, sky, far, seed) {
   if (sky === "evening" || sky === "night") { const m = 2 + ((hash(seed, 1, 5) * (n - 5)) | 0), y = Math.round(high * 0.62); at(m, y, y + 1, sky === "night" ? "white_concrete" : "yellow_concrete"); at(m + 1, y, y + 1, sky === "night" ? "white_concrete" : "yellow_concrete"); }
 }
 /** Ground, water and things of one scene. put(x, v, x2, v2, y0, y1, block) in the visitor's terms; W wide, deep D, high H. */
-export function stage(title, put, W, D, H) {
-  const d = DIORAMAS[title], g = heights(d), wet = (x, v) => (d.pool ? Math.hypot((x - d.pool[0]) / d.pool[2], (v - d.pool[1]) / d.pool[3]) < 1 : d.stream ? v >= d.stream[0] && v <= d.stream[1] - 1 + Math.sin(x / 2.2) && g(x, v) === (d.raised ? 1 : 0) : false), soft = [], firm = [], taken = new Set(d.cast.flatMap((c) => { const r = Math.min(2, Math.ceil(STILLS[c[0]].w * 0.6)); const out = []; for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) out.push(Math.floor(c[4]) + a + "," + (Math.floor(c[5]) + b)); return out; }));
+export function stage(title, put, W, D, H, d = DIORAMAS[title]) {
+  const g = heights(d), wet = (x, v) => (d.pool ? Math.hypot((x - d.pool[0]) / d.pool[2], (v - d.pool[1]) / d.pool[3]) < 1 : d.stream ? v >= d.stream[0] && v <= d.stream[1] - 1 + Math.sin(x / 2.2) && g(x, v) === (d.raised ? 1 : 0) : false), soft = [], firm = [], taken = new Set(d.cast.flatMap((c) => { const r = Math.min(2, Math.ceil(STILLS[c[0]].w * 0.6)); const out = []; for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) out.push(Math.floor(c[4]) + a + "," + (Math.floor(c[5]) + b)); return out; }));
   if (d.sea) put(0, 0, W - 1, D - 1, 1, Math.min(d.sea, H - 1), "water");                // the ground then takes its place
   for (let v = 0; v < D; v++) for (let x = 0; x < W; x++) { const h = g(x, v), skin = d.skin[(hash(x >> 1, v >> 1, title.length) * d.skin.length) | 0]; if (wet(x, v)) { if (d.raised) put(x, v, x, v, 0, 0, "stone"); put(x, v, x, v, h, h, "water"); continue; } if (h > 0) put(x, v, x, v, 0, h - 1, /sand/.test(skin) ? "sandstone" : "dirt"); put(x, v, x, v, h, h, skin); }
   const clip = (l) => (x, v, x2, v2, y0, y1, t) => { x = Math.max(0, x); v = Math.max(0, v); x2 = Math.min(W - 1, x2); v2 = Math.min(D - 1, v2); y1 = Math.min(H - 1, y1); if (x <= x2 && v <= v2 && y0 <= y1) l.push([x, v, x2, v2, y0, y1, t]); };

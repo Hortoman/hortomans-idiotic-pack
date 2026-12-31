@@ -1,6 +1,7 @@
 // Where things are in the zoo, in words: the name of the place somebody stands in (the line under the minimap), and one goal per player that the minimap leads to.
 // Chosen at the map on the hub's wall (zoo_mural.js). In memory only. No game calls here; the plan is handed in, so that map.js can use this without knowing the zoo.
 import { FLOOR, HALF, TRACK, COURT, LAB, UP } from "./zoo_land.js";
+import { HOUSE } from "./zoo_bugs.js";
 
 let planOf = () => null;
 export const usePlan = (f) => { planOf = f; };
@@ -11,6 +12,7 @@ export const OUTSIDE = [
   { title: "Arena", ...COURT }, { title: "Race Track", ...TRACK }, { title: "Performance Hall", ...LAB }, { title: "Ruins to Jump", ...rect(38, 96, 83, 124) },
   { title: "Residence", ...rect(40, 122, -68, -31) }, { title: "Cliffs and Falls", ...rect(33, 121, -124, -69) }, { title: "Mountain", ...rect(56, 124, -196, -125) },
   { title: "Woods and Trail", ...rect(-112, -29, -114, -29) }, { title: "Lake", ...rect(-130, -38, 30, 132) },
+  { title: "Insect House", ...rect(HOUSE.x - HOUSE.half, HOUSE.x + HOUSE.half, HOUSE.z0, HOUSE.z1) },
   { title: "Gate to the Overworld", ...rect(-204, -184, -204, -184) }, { title: "Gate to Mars", ...rect(184, 204, -204, -184) }, { title: "Gate to the Nether", ...rect(-204, -184, 184, 204) }, { title: "Gate to the End", ...rect(184, 204, 184, 204) },
 ].map(({ title, x0, x1, z0, z1 }) => ({ title, x0, x1, z0, z1, y: FLOOR + 1 }));
 const inside = (r, x, z, more = 0) => x >= r.x0 - more && x <= r.x1 + 1 + more && z >= r.z0 - more && z <= r.z1 + 1 + more;

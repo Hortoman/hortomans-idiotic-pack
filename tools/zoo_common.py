@@ -47,3 +47,4 @@ COLORS.update({"deepslate_tiles": (54, 54, 60), "deepslate_tile_stairs": (54, 54
   "dirt": (134, 96, 67), "furnace": (100, 100, 100), "blast_furnace": (90, 90, 95), "smoker": (100, 85, 65), "anvil": (60, 60, 60), "grindstone": (130, 130, 130), "brewing_stand": (170, 150, 80), "loom": (160, 130, 90), "ender_chest": (30, 60, 60), "quartz_pillar": (232, 228, 218), "azalea_leaves_flowered": (90, 130, 70), "mangrove_log": (100, 55, 40)})
 
 COLORS.update({"red_wool": (161, 39, 35), "white_wool": (233, 236, 236), "yellow_wool": (248, 198, 40), "lime_wool": (112, 185, 26), "blue_wool": (53, 57, 157), "red_carpet": (161, 39, 35)})
+COLORS.update({"stripped_spruce_log": (116, 90, 52), "spruce_slab": (105, 78, 46), "spruce_stairs": (105, 78, 46), "dark_oak_slab": (72, 48, 28), "dark_oak_log": (60, 46, 26), "honeycomb_block": (229, 148, 30), "ochre_froglight": (250, 240, 190), "azalea_leaves": (92, 116, 46)})
