@@ -14,7 +14,7 @@ tags: [game, mobs, biomes]
 |---|---|---|
 | a branch inside Hortoark, families under it, several ranks, filled little by little | the six families, who is in them | which bug is whose version |
 | bodies can serve outside: enchantment, dungeons, another pack; some may be Hortoark's alone | three layers, one switch | the insect house: where |
-| dangerous ones have narrow places, small life is everywhere it belongs | tiers of minions | bees |
+| dangerous ones have narrow places, small life is everywhere it belongs | tiers of minions | the bee: where it is born |
 | fantasy is allowed and is told apart from what is known | the medal and the canonical mode | |
 | today's big five wait until each has its Hortoark version; the solifuge is welcome as it is | | |
 
@@ -74,9 +74,14 @@ Snails are no arthropods: they belong to the branch and do not carry the family 
 - **Termite mounds:** today a mound and five kinds that only walk. Idea: a chimney, where the air says how deep the king's room is, and rooms that close when the wall is broken.
 - **Events that follow each other:** a robbed store starts a raid; a mound left empty is taken by whip spiders; a mound opened by the *Palorchestes* leaves black earth.
 
-## Bees, open
+## A bee of our own (the designer's choice, 2026-12-31)
 
-The game's own file for the bee could be replaced, but that touches every bee of the world and clashes with other packs. Safer first try: leave the bee alone and let a script add the trade (what grows where bees work), or a bee of our own. Not tried.
+Built on the game's bee so that it uses the same things of the world: flowers, hives, crops. The game's file is not replaced: that would touch every bee and clash with other packs. In our lands it has a trade (where bees work, something grows); outside it is a plain bee.
+
+**Tried on the official server** (1.26.71, a copy of Mojang's published `bee.json` with another identifier, beside the game's bee): it visits flowers, enters the game's nest, comes out as itself, fills it with honey as fast, and grows wheat. Look, sounds, breeding and anger not tried.
+- **Keep the property `minecraft:has_nectar` by that name.** Renamed to our own, the bee still enters but leaves after about 600 ticks and gives no honey: the engine reads it by name.
+- Nests that the world generates keep the game's bees. Ours need their own nest or place of birth.
+- It works the same if Hortoark lives in the Overworld or in a dimension of its own, **which is still open**. In a dimension change one filter: going home at night or in rain asks for the biome tag `overworld`.
 
 ## Museum, the owner's decision
 
