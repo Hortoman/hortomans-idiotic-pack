@@ -71,11 +71,11 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 | New Pangolin | 308 | 256x320 | 5 | wild |  |
 | New Echidna | 327 | 256x304 | 5 | wild |  |
 
-## Done with the new way (24)
+## Done with the new way (25)
 
 | Animal | Boxes | Sheet | Colours | Lives | |
 |---|---|---|---|---|---|
-| New Therizinosaurus: Canon | 502 | 1024x672 | 3 | wild | main look: three coats, three sets of claws |
+| New Therizinosaurus: Canon | 577 | 1024x624 | 2 | wild | main look: two coats, three sets of claws, two tails, three bills |
 | New Therizinosaurus: Condor | 422 | 1024x672 | 1 | zoo only |  |
 | New Therizinosaurus: Cassowary | 394 | 512x912 | 1 | zoo only |  |
 | New Therizinosaurus: Crane | 432 | 1024x528 | 1 | zoo only |  |
@@ -99,6 +99,7 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 | New Humbaba: Whole | 2643 | 1024x1008 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: the true demon, blade and chain |
 | New Humbaba: Dying | 4136 | 2048x1024 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: his flesh streams off |
 | New Humbaba: Erased | 1707 | 1024x992 | 12 | zoo only | Humbaba, the boss of Babel, to look at only: twelve stages, crouch and tap |
+| Gigatitan | 209 | 256x136 | 2 | events, places | first version; beside the mantis, which stays as it is |
 
 ## Another theme, left as they are (9)
 

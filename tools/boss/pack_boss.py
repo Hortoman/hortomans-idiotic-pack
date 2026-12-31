@@ -16,7 +16,7 @@ def pack(J):
 def backwards(clip):
     """the same clip from its end to its beginning: going back is walking, seen the other way round"""
     L = clip["animation_length"]; turn = lambda c: {f"{max(0, L - float(t)):.2f}": v for t, v in reversed(list(c.items()))} if isinstance(c, dict) else c; return {**clip, "bones": {b: {k: turn(c) for k, c in q.items()} for b, q in clip["bones"].items()}}
-def acts_of(b, moves): a = [k for k, v in moves.items() if not v.get("same") and not v.get("hidden")]; return [*[n for n in ("idle", "walk") if n in a], *[n for n in a if n not in ("idle", "walk")]]
+def acts_of(b, moves): a = [k for k, v in moves.items() if not isinstance(v, dict) or not v.get("same") and not v.get("hidden")]; return [*[n for n in ("idle", "walk") if n in a], *[n for n in a if n not in ("idle", "walk")]]
 def entity(B, b, id_, acts, coats):
     HEALTH, NAME = B["health"], B["names"]; w, h = B["box"].get(b, (.4, .4)); fight = b in HEALTH; prop = {"qol:act": {"type": "int", "range": [0, max(1, len(acts) - 1)], "default": 0, "client_sync": True}, "qol:coat": {"type": "int", "range": [0, max(1, len(coats) - 1)], "default": 0, "client_sync": True}, "qol:beaten": {"type": "bool", "default": False}}
     if fight: prop["qol:pace"] = {"type": "int", "range": [0, 20], "default": 10, "client_sync": True}; prop["qol:lean"] = {"type": "int", "range": [-13, 13], "default": 0, "client_sync": True}          # pace: tenths of the drawn speed, the legs go as fast as he does. lean: tenths of the drawn bend

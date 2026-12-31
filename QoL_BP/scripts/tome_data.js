@@ -212,6 +212,24 @@ export const ANIMALS = [
   "icon": "textures/ui/tome/gigantoraptor"
  },
  {
+  "id": "qol:gigatitan",
+  "name": "Gigatitan",
+  "tame": true,
+  "health": 56,
+  "where": "From its egg only, for now",
+  "food": "raw meat",
+  "lines": [
+   "Tame: wear a mantis head (it takes you for one of its kind) and throw raw meat beside it, three times.",
+   "Ride: tap it. From high ground jump, then jump again in the air: the wings open and it glides. Look to steer, look down for speed. It never climbs. Getting off in the air is safe.",
+   "Attack button: the forelegs shut like a trap. Use button with the reins: it scrapes its wings, and spiders and small animals near it keep still for five seconds.",
+   "Real: wings laid flat over the back, a ribbed field on the front pair, spined grasping forelegs, long feelers. No mantis: a cousin of the crickets, or near them.",
+   "Step: the size (the real one spanned some 30 cm) and legs thick enough for a rider. That it glided is likely, not proven.",
+   "Licence: its colours, the look of its eyes, the sound of its call and what the call does to others."
+  ],
+  "icon": "textures/ui/tome/gigatitan",
+  "science": "Gigatitan, Middle to Late Triassic, Madygen (Kyrgyzstan). Known mostly from wings; it probably glided and flew badly. The ribbed field may have made a sound, or a flash of light."
+ },
+ {
   "id": "qol:hatzegopteryx",
   "name": "Hatzegopteryx",
   "tame": true,
@@ -423,39 +441,31 @@ export const ANIMALS = [
   "rank": "KING \u00b7 ICON",
   "epithet": "King of the Forest",
   "latin": "Therizinosaurus cheloniformis",
-  "size": "4.8m tall \u00b7 9-10m long \u00b7 5+ t",
+  "size": "4.5m tall \u00b7 9-10m long \u00b7 5+ t",
   "damage": 14,
   "diet": "Herbivore (apples, wheat, leaves)",
   "traits": [
-   "Three claw morphs switch by variant on Canon.",
+   "Three claw sets, three bills and two tails on Canon, mixed by chance.",
    "Rears up as a 3-second warning before attacking.",
-   "Wild Canon spawns with 3 coats; 3 guest looks live in the Zoo."
+   "Wild Canon spawns with 2 coats; 3 guest looks live in the Zoo."
   ],
   "science": "Late Cretaceous Mongolia (~70 Ma). Arms & 52 cm claw cores are known; head, neck & plumage are inferred from relatives.",
   "looks": [
    {
-    "key": "canon_rust",
-    "label": "Canon \u00b7 Rust",
-    "tag": "Wild \u00b7 3 coats",
+    "key": "canon_bankiva",
+    "label": "Canon \u00b7 Bankiva",
+    "tag": "Wild \u00b7 2 coats",
     "icon": "textures/ui/tome/look_therizinosaurus_canon",
     "spawnId": "qol:look_therizinosaurus_canon",
-    "note": "Main Overworld look: bearded-vulture crest, pouch, claw set A."
+    "note": "Main Overworld look: cream, rust and white after the wild junglefowl, dark tail, pouch at the throat."
    },
    {
-    "key": "canon_tiger",
-    "label": "Canon \u00b7 Tiger",
+    "key": "canon_tragopan",
+    "label": "Canon \u00b7 Tragopan",
     "tag": "Wild coat",
-    "icon": "textures/ui/tome/look_therizinosaurus_canon_tiger",
+    "icon": "textures/ui/tome/look_therizinosaurus_canon_tragopan",
     "spawnId": "qol:look_therizinosaurus_canon",
-    "note": "Tiger-heron barred plumage variant with claw set B."
-   },
-   {
-    "key": "canon_ocellated",
-    "label": "Canon \u00b7 Ocellated",
-    "tag": "Wild coat",
-    "icon": "textures/ui/tome/look_therizinosaurus_canon_ocellated",
-    "spawnId": "qol:look_therizinosaurus_canon",
-    "note": "Ocellated-turkey iridescent tail variant with claw set C."
+    "note": "The same body in the colours of the tragopan pheasant, bare face included."
    },
    {
     "key": "condor",

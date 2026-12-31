@@ -49,9 +49,9 @@ T.seeStep();
 ok(T.known(kp).seen.has("qol:therizinosaurus"), "look_therizinosaurus_canon unlocks qol:therizinosaurus");
 ok(T.known(kp).seen.has("qol:baryonyx"), "look_baryonyx_fossil_mix unlocks qol:baryonyx");
 
-// Open Creaturepedia hub (4 cards + 4 dock buttons) -> open Therizinosaurus -> cycle all 6 looks
+// Open Creaturepedia hub (4 cards + 4 dock buttons) -> open Therizinosaurus -> cycle all 5 looks
 const theri = at("therizinosaurus"), bary = at("baryonyx");
-ok(theri.looks?.length === 6 && bary.looks?.length === 4, "both Kings carry full look metadata (6 / 4)");
+ok(theri.looks?.length === 5 && bary.looks?.length === 4, "both Kings carry full look metadata (5 / 4)");
 globalThis.__shown = [];
 globalThis.__answers = [pick(0), pick(0), pick(0), pick(0), pick(0), pick(0)]; // hub -> Theri -> cycle looks -> cancel
 await T.openCreaturepedia(kp);

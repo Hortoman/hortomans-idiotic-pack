@@ -198,10 +198,10 @@ export const STILLS = {
    "warn",
    "stand"
   ],
-  "coats": 3,
+  "coats": 2,
   "ages": [],
-  "w": 2.34,
-  "h": 4.32
+  "w": 2.13,
+  "h": 4.3
  },
  "look_therizinosaurus_condor": {
   "poses": [

@@ -27,10 +27,11 @@ def from_cards(names, **q):
     C = [json.loads((HERE / "cards" / f"{n}.json").read_text()) for n in names]; bpm = float(np.median([c["bpm"] / (2 if c["bpm"] > 160 else 1) for c in C])); root = KEYS[C[0]["key"].split()[0]]; minor = "minor" in C[0]["key"]
     base = dict(root=24 + root if root > 1 else 36 + root, beat=int(np.clip(round(1200 / bpm), 7, 20)), scale=(0, 1, 3, 5, 6, 8, 10) if minor else (0, 1, 4, 5, 7, 8, 10), dark=float(np.clip(np.median([c["bright_hz"] for c in C]) * 2, 2200, 6500)), space=float(np.clip(1.5 + np.median([c["range_db"] for c in C]) * .2, 1.5, 6))); return Palette(**{**base, **q})
 
+def _tom(f, s): import metal; return metal.tom(f, s)
 # ---- gestures: what a thing that happens sounds like, by the name it has in the game files. A score may bring its own
 def _hit(size):
     def g(b, p, t, v=1.):
-        b.put(k.boom(1.2 + 1.6 * size, 33 + 8 * (1 - size)), t, .8 * v * (.5 + .5 * size), 0, .35); b.put(k.tom(k.hz(p.root + 24), .8), t, .5 * v, -.25, .4); b.put(k.gong(k.hz(p.root + 25), 2 + 3 * size), t, .3 * v * size, .3, .6)
+        b.put(k.boom(1.2 + 1.6 * size, 33 + 8 * (1 - size)), t, .8 * v * (.5 + .5 * size), 0, .35); b.put(_tom(k.hz(p.root + 24), .8), t, .5 * v, -.25, .4); b.put(k.gong(k.hz(p.root + 25), 2 + 3 * size), t, .3 * v * size, .3, .6)
         if size > .7: [b.put(k.chord(p.note(0, 1), 3.2, p.drive, notes=(0, 6, 7, 12, 13), dark=p.dark), t, .42 * v, s, .3) for s in (-.75, .75)]
     return g
 def _roar(b, p, t, v=1.): _hit(1.)(b, p, t, v); b.put(k.choir([p.root + 24, p.root + 25, p.root + 30, p.root + 31], 3.4, "o", "a", 3, attack=.03), t, .5 * v, 0, .7); b.put(k.throat(2.1, p.root + 14, 6), t, .5 * v, 0, .5)
@@ -51,6 +52,6 @@ class Scene:
             if g and w not in skip and (only is None or w in only): g(s.b, s.p, t, loud.get(w, 1.)); s.mark(t, w)
         return s
     def mark(s, t, w): s.marks.append([t, w]) if w not in ("clack", "breath", "creak") else None
-    def toward(s, t, ticks, gain=.5, rough=.5, up=12): ticks = min(ticks, t); s.b.put(k.riser(ticks / 20, s.p.root + 24, up, rough), t - ticks, gain, 0, .15); return s
+    def toward(s, t, ticks, gain=.5, rough=.5, up=12): ticks = min(ticks, t); import metal; s.b.put(metal.rise(ticks / 20, s.p.root + 24, up, rough), t - ticks, gain * 1.3, 0, .15); return s
     def hush(s, t, ticks): s.b.cut(t - ticks, t); return s
     def out(s, **q): return s.b.out(**{"space": s.p.space, "dark": s.p.dark, **q})

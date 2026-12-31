@@ -2,14 +2,13 @@
 
 What can be worked on. Everything that waits for the owner, and what is closed, stands in [waiting](waiting.md): open it when he tested something, answers, names a task, or asks what waits for him.
 
-In order: `Continue` takes the first row under "Open". `[ ]` open, `[x]` done with proof, `[-]` dropped with a reason. `T2.3` is step 3 in the folder of T2. Ids are never reused: **the next new one is T59.**
+In order: `Continue` takes the first row under "Open". `[ ]` open, `[x]` done with proof, `[-]` dropped with a reason. `T2.3` is step 3 in the folder of T2. Ids are never reused: **the next new one is T61.**
 
 ## Open
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
-
-Empty since 2026-12-31: everything built waits for his test. `Continue` on an empty list: say so, remind him in one line of what waits, offer three ideas.
+| T59 | [ ] | All three bosses overhauled: darkness for Humbaba 3 and 4, moves that lead into each other, hydra twins that jostle like carriage horses. Humbaba in 2.105.0, the twins in 2.106.0 (tests T3.143, T3.144); next hydra 1 to 4, then Nyarlathotep, then all three to the same odds | [tasks](../playgrounds/T59-boss-overhaul/tasks.md) | him, 2026-12-31 | [boss fights](../knowledge/building/boss-fights.md) | 2026-12-31 |
 
 ## Postponed by him
 

@@ -118,9 +118,10 @@ if __name__ == "__main__":
             if any(a in n for a in sys.argv[1:]): print(n, bool(clips(G, k)[0]))
         sys.exit()
     def one(q):
+        """what a body holds by scale while it stands (lids that open, a pouch half full) is written too: a dance replaces every other clip, and at scale 1 the eye is shut and the pouch full"""
         n, G, k = q
         try:
-            c, B = clips(G, k); f = n.split(":")[1]; [a["bones"].__setitem__(b, {"scale": .001}) for a in (c or {}).values() for b in HIDDEN.get(f, ()) if n.startswith("qol:")]; return n, c, "" if c else "goes through the ground"
+            c, B = clips(G, k); f = n.split(":")[1]; [a["bones"].setdefault(b, {}).__setitem__("scale", v["scale"]) for a in (c or {}).values() for b, v in (k.get("pose") or {}).items() if v.get("scale", [1, 1, 1]) != [1, 1, 1]]; [a["bones"].__setitem__(b, {"scale": .001}) for a in (c or {}).values() for b in HIDDEN.get(f, ()) if n.startswith("qol:")]; return n, c, "" if c else "goes through the ground"
         except Exception as e: return n, None, repr(e)[:80]
     with get_context("fork").Pool(2) as p: done = p.map(one, todo, 1)          # fork: a Mac starts helpers afresh, they never find one() and it waits for ever
     who, seen, size = {}, {}, 0

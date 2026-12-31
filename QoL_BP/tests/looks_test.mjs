@@ -46,7 +46,8 @@ for (const f of list("entity")) {
   }
   // the numbers the behaviour counts with reach every coat, form and move, and no further
   const coats = Object.keys(d.textures).length, top = (p) => props[`qol:look_${p}`]?.range[1];
-  if (top("coat") !== Math.max(1, coats - 1)) say(`${coats} coats, counts to ${top("coat")}`);
+  const wraps = d.render_controllers.every((i) => rends[i]?.textures?.[0]?.includes(`math.mod(query.property('qol:look_coat'), ${coats})`));   // it had more coats once: a number left over from an old world is drawn as one that exists
+  if (wraps ? top("coat") < coats : top("coat") !== Math.max(1, coats - 1)) say(`${coats} coats, counts to ${top("coat")}`);
   if ((top("form") ?? 0) !== bodies.length - 1) say(`${bodies.length} forms, counts to ${top("form")}`);
   for (const i of d.render_controllers) {
     used.renders.add(i);

@@ -1450,8 +1450,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
     !JSON.stringify(sf.qol_ficha_body_content).includes('"fill"');
   const kingPortraits = [
     "look_therizinosaurus_canon",
-    "look_therizinosaurus_canon_tiger",
-    "look_therizinosaurus_canon_ocellated",
+    "look_therizinosaurus_canon_tragopan",
     "look_therizinosaurus_condor",
     "look_therizinosaurus_cassowary",
     "look_therizinosaurus_crane",
@@ -1462,7 +1461,7 @@ ok(z3Menu?.body?.includes("Rei 2D at 3x"),
   ];
   const missingPortraits = kingPortraits.filter((n) => !existsSync(`${RP}/textures/ui/tome/${n}.png`));
   ok(hasFichaRoute && hasAllFichaKeys && fichaNoFill && missingPortraits.length === 0,
-    `Creaturepedia: §q§f ficha template valid & 10 King portraits present (missing=${missingPortraits.join(",") || "none"})`);
+    `Creaturepedia: §q§f ficha template valid & 9 King portraits present (missing=${missingPortraits.join(",") || "none"})`);
 
   // ---------------------------------------------------------------- Round 3 regression suite
   // 1. ModalFormData undefined slots from header/divider/label must never shift fields (e.g. mapPointer -> boolean)

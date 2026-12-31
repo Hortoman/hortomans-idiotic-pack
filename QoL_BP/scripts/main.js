@@ -15,6 +15,7 @@ import { gestureTick, gestureForget } from "./gestures.js";
 import { wormTick } from "./worm.js";
 import { coatTick, initCoat } from "./coat.js";
 import { stinkTick, initStink, stinkForget } from "./stink.js";
+import { gloomTick, initGloom, gloomForget } from "./gloom.js";
 import { initBowels, bowelsTick, bowelsForget } from "./bowels.js";
 import { initIdiot, idiotTick, idiotForget } from "./idiot.js";
 import { trailTick, trailForget, initTrail } from "./trail.js";
@@ -43,7 +44,7 @@ import { initFaith, faithForget } from "./faith.js";
 import { initShear, shearForget } from "./shear.js";
 import { initCommunion } from "./communion.js";
 import { kippaTick, kippaForget, initKippa } from "./kippa.js";
-import { initLasers, lasersTick, lasersForget } from "./lasers.js";
+import { initLasers, lasersTick } from "./lasers.js";
 import { initLurkers, lurkersForget } from "./lurkers.js";
 import { initPaintings, paintingsTick } from "./paintings.js";
 import { initLurkerSpawns, lurkerSpawnTick } from "./lurkerspawn.js";
@@ -90,7 +91,7 @@ import { laps } from "./ruler.js";
 import { warnOnce } from "./util.js";
 
 // Each module is set up on its own so one unsupported API can't take the rest down.
-for (const [name, init] of [["rush", initRush], ["overlays", initOverlays], ["harvest", initHarvest], ["hp", initHp], ["extras", initExtras], ["menu", initMenu], ["map", initMap], ["dungeons", initDungeons], ["spawns", initSpawns], ["autotool", initAutoTool], ["refill", initRefill], ["lasers", initLasers], ["organize", initOrganize], ["stalks", initStalks], ["fill", initFill], ["days", initDays], ["voice", initVoice], ["idiot", initIdiot], ["bowels", initBowels], ["coat", initCoat], ["stink", initStink], ["trail", initTrail], ["events", initEvents], ["ants", initAnts], ["arack", initArack], ["nests", initNests], ["guards", initGuards], ["mounts", initMounts], ["mantis", initMantis], ["claws", initClaws], ["gliders", initGliders], ["scorpion", initScorpion], ["spitter", initSpitter], ["astronauts", initAstronauts], ["whistle", initWhistle], ["tome", initTome], ["zoo", initZoo], ["race", initRace], ["arena", initArena], ["lab", initLab], ["radio", initRadio], ["faith", initFaith], ["shear", initShear], ["communion", initCommunion], ["boogie", initBoogie], ["mecca", initMecca], ["satanist", initSatanist], ["daybuff", initDaybuff], ["diet", initDiet], ["babel", initBabel], ["baal", initBaal], ["kippa", initKippa], ["chocolate", initChocolate], ["idiots", initIdiots], ["lurkers", initLurkers], ["paintings", initPaintings], ["lurkerspawn", initLurkerSpawns], ["chainsword", initChainsword], ["lasergun", initLaserGuns], ["portal", initPortal], ["pouch", initPouch], ["birds", initBirds], ["queen", initQueen], ["mars", initMars], ["aliens", () => { onHouse(moveIn); initAliens(); }], ["humbaba", initHumbaba], ["hydra", initHydra], ["nyarlathotep", initNyarlathotep], ["cenote", initCenote], ["places", initPlaces], ["mural", initMural]]) {
+for (const [name, init] of [["rush", initRush], ["overlays", initOverlays], ["harvest", initHarvest], ["hp", initHp], ["extras", initExtras], ["menu", initMenu], ["map", initMap], ["dungeons", initDungeons], ["spawns", initSpawns], ["autotool", initAutoTool], ["refill", initRefill], ["lasers", initLasers], ["organize", initOrganize], ["stalks", initStalks], ["fill", initFill], ["days", initDays], ["voice", initVoice], ["idiot", initIdiot], ["bowels", initBowels], ["coat", initCoat], ["stink", initStink], ["gloom", initGloom], ["trail", initTrail], ["events", initEvents], ["ants", initAnts], ["arack", initArack], ["nests", initNests], ["guards", initGuards], ["mounts", initMounts], ["mantis", initMantis], ["claws", initClaws], ["gliders", initGliders], ["scorpion", initScorpion], ["spitter", initSpitter], ["astronauts", initAstronauts], ["whistle", initWhistle], ["tome", initTome], ["zoo", initZoo], ["race", initRace], ["arena", initArena], ["lab", initLab], ["radio", initRadio], ["faith", initFaith], ["shear", initShear], ["communion", initCommunion], ["boogie", initBoogie], ["mecca", initMecca], ["satanist", initSatanist], ["daybuff", initDaybuff], ["diet", initDiet], ["babel", initBabel], ["baal", initBaal], ["kippa", initKippa], ["chocolate", initChocolate], ["idiots", initIdiots], ["lurkers", initLurkers], ["paintings", initPaintings], ["lurkerspawn", initLurkerSpawns], ["chainsword", initChainsword], ["lasergun", initLaserGuns], ["portal", initPortal], ["pouch", initPouch], ["birds", initBirds], ["queen", initQueen], ["mars", initMars], ["aliens", () => { onHouse(moveIn); initAliens(); }], ["humbaba", initHumbaba], ["hydra", initHydra], ["nyarlathotep", initNyarlathotep], ["cenote", initCenote], ["places", initPlaces], ["mural", initMural]]) {
   try { init(); } catch (e) { warnOnce(`init-${name}`, e); }
 }
 try { initEcosystem(); } catch (e) { warnOnce("init-ecosystem", e); }
@@ -98,7 +99,7 @@ try { initHerds(); } catch (e) { warnOnce("init-herds", e); }
 try { initDirector(); } catch (e) { warnOnce("init-director", e); }
 import { initFloor } from "./floor.js"; try { initFloor(); } catch (e) { warnOnce("init-floor", e); }     // every trade of the floor hangs from this one line
 
-world.afterEvents.playerLeave.subscribe((e) => { forgetCfg(e.playerId); rushForget(e.playerId); overlaysForget(e.playerId); thirdViewForget(e.playerId); placesForget(e.playerId); creeperForget(e.playerId); daysForget(e.playerId); schizoForget(e.playerId); flashForget(e.playerId); sonarClear(e.playerId); mapForget(e.playerId); gestureForget(e.playerId); autoToolForget(e.playerId); refillForget(e.playerId); fillForget(e.playerId); hudForget(e.playerId); extrasForget(e.playerId); idiotForget(e.playerId); bowelsForget(e.playerId); stinkForget(e.playerId); trailForget(e.playerId); eventsForget(e.playerId); antsForget(e.playerId); arackForget(e.playerId); faithForget(e.playerId); kippaForget(e.playerId); aliensForget(e.playerId); chainswordForget(e.playerId); laserGunForget(e.playerId); portalForget(e.playerId); pouchForget(e.playerId); shearForget(e.playerId); meccaForget(e.playerId); daybuffForget(e.playerId); baalForget(e.playerId); chocolateForget(e.playerId); lurkersForget(e.playerId); ufoForget(e.playerId); marsForget(e.playerId); zooForget(e.playerId); labForget(e.playerId); tomeForget(e.playerId); radioForget(e.playerId); setGoal(e.playerId); });
+world.afterEvents.playerLeave.subscribe((e) => { forgetCfg(e.playerId); rushForget(e.playerId); overlaysForget(e.playerId); thirdViewForget(e.playerId); placesForget(e.playerId); creeperForget(e.playerId); daysForget(e.playerId); schizoForget(e.playerId); flashForget(e.playerId); sonarClear(e.playerId); mapForget(e.playerId); gestureForget(e.playerId); autoToolForget(e.playerId); refillForget(e.playerId); fillForget(e.playerId); hudForget(e.playerId); extrasForget(e.playerId); idiotForget(e.playerId); bowelsForget(e.playerId); stinkForget(e.playerId); gloomForget(e.playerId); trailForget(e.playerId); eventsForget(e.playerId); antsForget(e.playerId); arackForget(e.playerId); faithForget(e.playerId); kippaForget(e.playerId); aliensForget(e.playerId); chainswordForget(e.playerId); laserGunForget(e.playerId); portalForget(e.playerId); pouchForget(e.playerId); shearForget(e.playerId); meccaForget(e.playerId); daybuffForget(e.playerId); baalForget(e.playerId); chocolateForget(e.playerId); lurkersForget(e.playerId); ufoForget(e.playerId); marsForget(e.playerId); zooForget(e.playerId); labForget(e.playerId); tomeForget(e.playerId); radioForget(e.playerId); setGoal(e.playerId); });
 
 system.runInterval(() => {
   const tick = system.currentTick, lap = laps();
@@ -121,7 +122,7 @@ system.runInterval(() => {
   try { spawnsTick(tick); } catch (e) { warnOnce("spawnsTick", e); } lap("spawns");
   const players = world.getAllPlayers();
   try { bowelsTick(tick, players); } catch (e) { warnOnce("bowelsTick", e); } lap("bowels");
-  try { stinkTick(); coatTick(); } catch (e) { warnOnce("coatTick", e); } lap("coat");
+  try { stinkTick(); gloomTick(); coatTick(); } catch (e) { warnOnce("coatTick", e); } lap("coat");
   try { wormTick(tick); } catch (e) { warnOnce("wormTick", e); } lap("worm");
   for (const p of players) {
     try { thirdViewTick(p, tick); } catch (e) { warnOnce("thirdView", e); } lap("thirdView");

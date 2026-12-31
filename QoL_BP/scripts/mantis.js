@@ -4,9 +4,11 @@ import { world, system } from "@minecraft/server";
 import { warnOnce, stageOf } from "./util.js";
 import { lunge, wearsHead, MANTIS } from "./mounts.js";
 import { timed } from "./ruler.js";
+import { GIGA } from "./gigatitan.js";
 
 export const MALE = "qol:mantis_male";
 export const SEE = 32, POUNCE = 9, LOSE = 28, AGAIN = 100;
+const KIN = [MANTIS, MALE, GIGA];      // the Gigatitan hunts in the same way
 const state = new Map();     // mantis id -> "roam" | "watch" | "pounce"
 const lunged = new Map();    // mantis id -> tick of its last lunge
 
@@ -21,14 +23,14 @@ function become(m, what) {
 }
 export function mantisStep() {
   const players = world.getAllPlayers().filter(prey), seen = new Map();
-  for (const p of world.getAllPlayers()) for (const type of [MANTIS, MALE]) {
+  for (const p of world.getAllPlayers()) for (const type of KIN) {
     try { for (const m of p.dimension.getEntities({ type, location: p.location, maxDistance: SEE + 8 })) seen.set(m.id, m); } catch { /* */ }
   }
   for (const m of seen.values()) {
     if (!valid(m) || m.hasTag?.("qolzoo_fight") || m.hasTag?.("qolzoo_calm") || tamed(m) || stageOf(m) === 0) continue;   // the young only wander
     let target, best = Infinity;
     for (const p of players) {
-      if (p.dimension.id !== m.dimension.id || (m.typeId === MANTIS && wearsHead(p))) continue;
+      if (p.dimension.id !== m.dimension.id || (m.typeId !== MALE && wearsHead(p))) continue;
       const d = dist(p.location, m.location);
       if (d < best) { best = d; target = p; }
     }
@@ -48,7 +50,7 @@ export function mantisStep() {
 // hit it while it stands still and it comes for you
 export function onHurt(e) {
   const m = e.hurtEntity, by = e.damageSource?.damagingEntity;
-  if ((m?.typeId === MANTIS || m?.typeId === MALE) && by?.typeId === "minecraft:player" && !tamed(m)) become(m, "pounce");
+  if (KIN.includes(m?.typeId) && by?.typeId === "minecraft:player" && !tamed(m)) become(m, "pounce");
 }
 export function initMantis() {
   world.afterEvents.entityHurt.subscribe((e) => { try { onHurt(e); } catch (err) { warnOnce("mantis-hurt", err); } });

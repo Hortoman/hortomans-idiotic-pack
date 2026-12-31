@@ -46,7 +46,7 @@ For whoever needs one. A boss with its own way keeps it.
 | Skin, guts, worms, vessels, rot, dung | `tools/ik/gore.py` ([how](flesh-and-slime.md)) |
 | Does the player see a blow coming? | `tools/nyarlathotep/living/tells.py`: seconds of real warning by outline, and which blows look alike |
 | An economy between a boss and his brood | `QoL_BP/scripts/nyar_blood.js`, with a test that plays it |
-| Music that fits the ticks of a change | `tools/sound/` ([how](soundscapes.md)); your boss's clips and events: `node tools/sound/game.mjs <boss>` |
+| Music that fits the ticks of a change | `tools/sound/` ([how](music-pipeline.md)); your boss's clips and events: `node tools/sound/game.mjs <boss>` |
 | A sheet | `pack` in `tools/ik/bedrock.py`; `faces` in `hydra/story.py` fills it tighter |
 | Cloth or skin over a body | `field`, `drape` in `hydra/grin.py` |
 | Cracks and clipping | `hydra/poke.py`, `faults` in `hydra/light.py`, `nyarlathotep/living/clash.py` |

@@ -4,6 +4,8 @@
 //   the changes    a bolt for each: he is given flesh; the skin bursts; twice he falls apart; and at the end it breaks what is left of him into two things to pick up
 // NOT TESTED IN GAME.
 import { stink, M as MUCK } from "./stink.js";
+import { gloom } from "./gloom.js";
+import { brood } from "./nyar_worms.js";
 import { world, system, ItemStack } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { timed } from "./ruler.js";
@@ -14,7 +16,7 @@ import * as S from "./humbaba_summit.js";
 import { bigTargets } from "./chainsword.js";
 import { isDancing } from "./boogie.js";
 import { near as nearest, turn } from "./boss_brain.js";
-import { bossKit, rnd, xyz, cmd, set, say, sound, dust, shake, later, health, fair, around, prey, at, facing, white, push, bolt, spill } from "./boss_kit.js";
+import { bossKit, rnd, xyz, set, say, sound, dust, shake, later, health, fair, around, prey, at, facing, white, push, bolt, spill } from "./boss_kit.js";
 
 export const HARM = 2.0;                 // his blows times this, before armour. He said: numbers later
 export const JOINTS = 21, HAND = 4, OUT = 1.65, HOME_R = 17, SEEN = 96;
@@ -57,11 +59,22 @@ const beast = (quick) => ({
   ...Object.fromEntries(["a", "b"].flatMap((q) => [[`slam_${q}`, { from: q, ender: true, at: [2.4, 6.8], w: 20, cd: 60, cost: 1, heavy: true }], [`slam_${q}_late`, { from: q, ender: true, at: [2.4, 6.8], w: quick ? 15 : 8, cd: 90, cost: 1, heavy: true }], [`reach_${q}`, { from: q, ender: true, aim: 5, at: [5.6, 10], w: quick ? 24 : 46, cd: 60, cost: 1, heavy: true }], [`back_${q}`, { from: q, stop: true, at: [0, 0], w: 0, cd: 0, cost: 0, strikes: [] }]])),
   backhand: { round: { since: 2, turn: 4.2, push: 0.24, room: 4.8 }, at: [2, 6], w: 20, cd: 90, cost: 1, behind: true }, kick: { at: [0, 2.6], w: 22, cd: 90, cost: 1, behind: true },
 });
+// the last two bodies throw no dung (his order, 2026-12-31): 3 heaves the dark out of his chest, 4 throws what his own arm is made of. Clips: tools/humbaba/living/dark.py
+const when = (ph, act, what) => BODIES[ph].acts[act].ev.filter((e) => e[1] === what).map((e) => e[0]), leaves = when("4", "cast", "cast")[0];
+const WELL = { strikes: [], danger: [when("3", "well", "well")[0], when("3", "well", "well").at(-1) + 6], until: when("3", "well", "well")[0] - 6, at: [4.5, 14], w: 44, cd: 150, cost: 1, heavy: true, thrown: true, far: true, stretch: 12 };
+const CAST = { strikes: [], danger: [leaves, leaves + 10], until: leaves - 5, at: [5.5, 15], w: 44, cd: 170, cost: 1, heavy: true, thrown: true, far: true, stretch: 12 };
+/** CHAINS. What opens what, once it has hit. The one he asked for: dung in the face, the thrown sword, and then his teeth (or your head). The idea of a grab as the end of a string, and of a throw that is followed by a leap, is FromSoftware's; the chains are ours */
+export const SETS = {
+  1: { fling: { to: ["lunge", "grab_now"], slow: 40 }, lunge: { to: ["grab_now"], slow: 26 }, lunge_late: { to: ["grab_now"], slow: 26 }, overhead: { to: ["grab_now"], p: 0.6 }, reach_a: { to: ["grab_now"], p: 0.5 }, reach_b: { to: ["grab_now"], p: 0.5 } },
+  3: { well: { to: ["chain"], slow: 56, p: 1 }, yank: { to: ["drop", "chain"], slow: 26 }, reach_a: { to: ["chain"], p: 0.6 }, reach_b: { to: ["chain"], p: 0.6 }, slam_a: { to: ["yank", "chain"], p: 0.5 }, slam_b: { to: ["yank", "chain"], p: 0.5 } },
+  4: { cast: { to: ["chain"], p: 1 }, pounce: { to: ["seize", "chain"], slow: 24 }, pounce_late: { to: ["seize", "chain"], slow: 24 }, blade_sweep: { to: ["chain", "seize"], p: 0.6 }, reach_a: { to: ["chain", "seize"], p: 0.6 }, reach_b: { to: ["chain", "seize"], p: 0.6 } },
+};
+SETS[2] = { ...SETS[1], long_swipe: { to: ["grab_now", "lunge"], p: 0.6 } }; for (const k of STATES) SETS[k] = Object.fromEntries(["leap", "roll", "stab", "chop"].filter((n) => BODIES[k].acts[n]).map((n) => [n, { to: ["seize", "snap"], slow: 20, p: 0.6 }]));
 export const MOVES = {
   1: beast(false), 2: beast(true),
-  3: { open_a: { to: "a", at: [6.2, 9.6], w: 40, cd: 60, cost: 1 }, open_b: { to: "b", at: [4.4, 8.4], w: 40, cd: 60, cost: 1 }, off_a: { to: "a", at: [0, 4.6], w: 26, cd: 100, cost: 1, any: true }, off_b: { to: "b", at: [0, 4.6], w: 26, cd: 100, cost: 1, any: true }, a_b: { from: "a", to: "b", link: true, at: [4.2, 9.2], w: 20, cd: 0, cost: 0.6 }, b_a: { from: "b", to: "a", link: true, at: [5.2, 10.4], w: 20, cd: 0, cost: 0.6 }, ...Object.fromEntries(["a", "b"].flatMap((q) => [[`slam_${q}`, { from: q, ender: true, at: [6.4, 11.6], w: 18, cd: 60, cost: 1, heavy: true }], [`slam_${q}_late`, { from: q, ender: true, at: [6.4, 11.6], w: 16, cd: 90, cost: 1, heavy: true }], [`reach_${q}`, { from: q, ender: true, aim: 6, at: [8.4, 15], w: 24, cd: 60, cost: 1, heavy: true }], [`back_${q}`, { from: q, stop: true, at: [0, 0], w: 0, cd: 0, cost: 0, strikes: [] }]])),
+  3: { well: WELL, open_a: { to: "a", at: [6.2, 9.6], w: 40, cd: 60, cost: 1 }, open_b: { to: "b", at: [4.4, 8.4], w: 40, cd: 60, cost: 1 }, off_a: { to: "a", at: [0, 4.6], w: 26, cd: 100, cost: 1, any: true }, off_b: { to: "b", at: [0, 4.6], w: 26, cd: 100, cost: 1, any: true }, a_b: { from: "a", to: "b", link: true, at: [4.2, 9.2], w: 20, cd: 0, cost: 0.6 }, b_a: { from: "b", to: "a", link: true, at: [5.2, 10.4], w: 20, cd: 0, cost: 0.6 }, ...Object.fromEntries(["a", "b"].flatMap((q) => [[`slam_${q}`, { from: q, ender: true, at: [6.4, 11.6], w: 18, cd: 60, cost: 1, heavy: true }], [`slam_${q}_late`, { from: q, ender: true, at: [6.4, 11.6], w: 16, cd: 90, cost: 1, heavy: true }], [`reach_${q}`, { from: q, ender: true, aim: 6, at: [8.4, 15], w: 24, cd: 60, cost: 1, heavy: true }], [`back_${q}`, { from: q, stop: true, at: [0, 0], w: 0, cd: 0, cost: 0, strikes: [] }]])),
     glide: { at: [0, 4.6], w: 24, cd: 110, cost: 0, any: true, go: 0.3, for: 17 }, jab: { at: [5, 9], w: 24, cd: 40, cost: 1, any: true }, flail: { at: [4.8, 9], w: 22, cd: 130, cost: 3 }, yank: { at: [7.6, 14], w: 18, cd: 130, cost: 2, heavy: true, far: true, soft: 5 }, drop: { close: true, strikes: [], danger: moment(3, "drop", "crash", 0, 2), at: [0, 4.6], w: 16, cd: 200, cost: 2, heavy: true, any: true, all: true }, chain: { hands: true, danger: flight(3), lock: 5, fit: { d: 9.9, by: 0.09, far: 0.34 }, stretch: 0.5, at: [7, 12.6], w: 30, cd: 190, cost: 2, heavy: true, far: true, soft: 3 }, reel: { round: { since: 2, turn: 4.2, push: 0.26, room: 6.2 }, at: [0, 8.4], w: 30, cd: 90, cost: 1, behind: true } },
-  4: { open_a: { to: "a", at: [3.8, 8], w: 44, cd: 50, cost: 1 }, open_b: { to: "b", at: [3.8, 7.4], w: 44, cd: 50, cost: 1 }, off_a: { to: "a", at: [0, 4.6], w: 26, cd: 100, cost: 1, any: true }, off_b: { to: "b", at: [0, 4.6], w: 26, cd: 100, cost: 1, any: true }, a_b: { from: "a", to: "b", link: true, at: [2.6, 7], w: 20, cd: 0, cost: 0.6 }, b_a: { from: "b", to: "a", link: true, at: [2.6, 8.4], w: 20, cd: 0, cost: 0.6 },
+  4: { cast: CAST, open_a: { to: "a", at: [3.8, 8], w: 44, cd: 50, cost: 1 }, open_b: { to: "b", at: [3.8, 7.4], w: 44, cd: 50, cost: 1 }, off_a: { to: "a", at: [0, 4.6], w: 26, cd: 100, cost: 1, any: true }, off_b: { to: "b", at: [0, 4.6], w: 26, cd: 100, cost: 1, any: true }, a_b: { from: "a", to: "b", link: true, at: [2.6, 7], w: 20, cd: 0, cost: 0.6 }, b_a: { from: "b", to: "a", link: true, at: [2.6, 8.4], w: 20, cd: 0, cost: 0.6 },
     ...Object.fromEntries(["a", "b"].flatMap((q) => [[`slam_${q}`, { from: q, ender: true, at: [3, 8], w: 18, cd: 60, cost: 1, heavy: true }], [`slam_${q}_late`, { from: q, ender: true, at: [3, 8], w: 16, cd: 90, cost: 1, heavy: true }], [`reach_${q}`, { from: q, ender: true, aim: 6, at: [7, 11.5], w: 24, cd: 60, cost: 1, heavy: true }], [`back_${q}`, { from: q, stop: true, at: [0, 0], w: 0, cd: 0, cost: 0, strikes: [] }]])),
     slash: { at: [4, 6.4], w: 24, cd: 36, cost: 1, any: true }, combo: { at: [3.8, 8.4], w: 22, cd: 130, cost: 3 }, blade_sweep: { at: [4.2, 8.2], w: 30, cd: 120, cost: 2 }, cleave: { at: [3.6, 8.2], w: 10, cd: 140, cost: 2, heavy: true }, cleave_late: { at: [3.6, 8.2], w: 9, cd: 190, cost: 2, heavy: true },
     pounce: { stretch: 9, at: [8, 15.5], w: 20, cd: 130, cost: 2, heavy: true, far: true, soft: 1.5 }, pounce_late: { stretch: 9, at: [8, 15.5], w: 11, cd: 200, cost: 2, heavy: true, far: true, soft: 1.5 }, whirl: { close: true, strikes: [[44, 92, "blade", 9]], again: 14, at: [0, 9.4], w: 14, cd: 380, cost: 3, any: true, all: true }, seize: { strikes: [], danger: [9, 13], until: 4, at: [1.6, 5.4], w: 24, cd: 150, cost: 1, any: true }, chain: { hands: true, danger: flight(4), lock: 5, fit: { d: 11, by: 0.05, far: 0.34 }, stretch: 0.5, at: [8.6, 13], w: 26, cd: 180, cost: 2, heavy: true, far: true, soft: 3 }, kick: { at: [0, 2.6], w: 26, cd: 80, cost: 1, behind: true }, turn_cut: { round: { turn: 2.4, room: 6.2 }, at: [2, 8.4], w: 30, cd: 80, cost: 1, behind: true } },
@@ -88,8 +101,8 @@ const OFFER_NAME = { pact: "the Dark Pact", kippah: "the kippah", mecca: "the Me
 
 const K = bossKit({
   family: FAMILY, bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, gone: GONE, moves: MOVES, temper: TEMPER, harm: HARM, reach: HOME_R, hand: HAND, late: { lock: 1, heavy: 5, leap: 10, turn: 0.45, step: 0.17, stretch: 1.25 }, topple: { r: 7.5, hurt: 5, keep: /pale_|bone_block|reinforced|blackstone|nether_brick|redstone|frame|campfire|lantern/ }, guard: { ticks: 90, through: 0.09, slap: 0.02 }, ruth: { base: 1, step: 0.12, cap: 1.45, rage: 0.15, step2: 0.24, beast: { base: 1.15, step: 0.15, cap: 1.6, rage: 0.2 } }, hurl: { gap: 12, p: 0.55, cd: 26, from: { 3: ["jab", "open_a", "open_b"], 4: ["slash", "open_a", "open_b", "cleave"], ...Object.fromEntries(STATES.map((k) => [k, ["cut", "slash", "chop", "claw", "bite", "thrash"].filter((n) => MOVES[k][n]).slice(0, 4)])) } }, trample: { r: 2.3, after: 24, every: 34, hurt: 5, force: 1.3 }, // after the wiki of Bloodborne: the Abhorrent Beast has strings of one to three, below 75 % with a second pair, below 50 % with more; the longest of any beast there is five or six, and after it comes your turn. blows: weights for 1, 2, 3 ... of them, by what is left of the body
-  phrase: { blows: [[14, 34, 40, 12], [4, 20, 34, 28, 14], [0, 12, 28, 30, 20, 10]], still: 12, each: 6, any: 10, beast: { more: 1, less: 0.5 } }, heft: 0.48, learn: true, earn: { ticks: 34, near: 2.2, every: 110, soft: 1, brace: 0.6 }, counter: 1.35, crowd: 0.6, slack: 4, share: { 4: 0.13 }, limbs: true, fury: 0.4, rage: 0.45, feet: { 1: [8, 12, 15, 18], 2: [8, 12, 15, 18], 4: [12, 15, 18], ...Object.fromEntries(STATES.map((k) => [k, [[8, "a"], [12, "b"], [15, "c"], [18, "d"]].filter(([, c]) => !k.includes(c)).map(([j]) => j)])) },
-  victims: "animation.qol_humbaba_victim", on: { lose, hurl, busy: (f) => isDancing(f.e), cue, event: happens, during: (f) => { if (f.held?.doomed) bleed(f); if ((f.act === "seize" || f.act === "snap") && f.t >= closes(f) - 2) seize(f, f.act === "seize" ? "seize_slam" : "snap_shake"); else if (f.act === "grab" && f.t >= 27 || f.act === "grab_now" && f.t >= 19) seize(f); else if (f.act === "chain") flying(f); }, ended, change: (f) => change(f), lost: (f) => lost(f), stage: (f) => { if (f.act !== "break_free" || f.stage !== "change") return false; pounceDown(f); K.playMove(f, undefined); if (f.act !== "break_free") K.ready(f); return true; },
+  phrase: { blows: [[14, 34, 40, 12], [4, 20, 34, 28, 14], [0, 12, 28, 30, 20, 10]], still: 12, each: 6, any: 10, beast: { more: 1, less: 0.5 } }, heft: 0.48, learn: true, combo: { window: 50, step: 0.2, cap: 1.7 }, sets: SETS, earn: { ticks: 34, near: 2.2, every: 110, soft: 1, brace: 0.6 }, counter: 1.35, crowd: 0.6, slack: 4, share: { 4: 0.13 }, limbs: true, fury: 0.4, rage: 0.45, feet: { 1: [8, 12, 15, 18], 2: [8, 12, 15, 18], 4: [12, 15, 18], ...Object.fromEntries(STATES.map((k) => [k, [[8, "a"], [12, "b"], [15, "c"], [18, "d"]].filter(([, c]) => !k.includes(c)).map(([j]) => j)])) },
+  victims: "animation.qol_humbaba_victim", on: { favour: (f, k, m, s, p) => k === "cast" && !hangs(f) && (f.brood?.list.size ?? 0) > 1 ? 0 : (k === "cast" || k === "well") && p?.typeId === "minecraft:player" && s.d > 4.5 ? (k === "cast" && hangs(f) ? 6 : 3.2) : 1, tick: worms, lose, hurl, busy: (f) => isDancing(f.e), cue, event: happens, during: (f) => { if (f.held?.doomed) bleed(f); if ((f.act === "seize" || f.act === "snap") && f.t >= closes(f) - 2) seize(f, f.act === "seize" ? "seize_slam" : "snap_shake"); else if (f.act === "grab" && f.t >= 27 || f.act === "grab_now" && f.t >= 19) seize(f); else if (f.act === "chain") flying(f); }, ended, change: (f) => change(f), lost: (f) => lost(f), stage: (f) => { if (f.act !== "break_free" || f.stage !== "change") return false; pounceDown(f); K.playMove(f, undefined); if (f.act !== "break_free") K.ready(f); return true; },
     glide: (f) => { if (f.clock % 4 === 0) dust(f, "qol:violet", { x: f.loc.x, y: f.loc.y + 0.3, z: f.loc.z }); },
     bit: (f, p) => { const l = p.location; dust(f, "qol:gore", { x: l.x, y: l.y + 1.2, z: l.z }); sound(f, "mob.ravager.bite", l, 0.8); },
     slam: (f, q, r) => { sound(f, "mace.heavy_smash_ground", q, 0.7, 3); shake(f, q, 0.35, 0.35); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; dust(f, "qol:dust_ring", { x: q.x + Math.cos(a) * r * 0.5, y: q.y + 0.2, z: q.z + Math.sin(a) * r * 0.5 }); } },
@@ -108,10 +121,10 @@ export function standing(dim, c, opts = {}) {
   const f = start(dim, opts.base ?? { x: c.x + 0.5, y: c.y, z: c.z + 0.5 }, { yaw: S.turns(r) * 90, posts, ...opts }); f.pole = pole; f.star = { c, r, altars: opts.altars !== false }; return f;
 }
 /** A limb of body 4 has had enough: it comes off, and in the same tick another body stands there, thrown down by it. His health goes on where it was. */
-function lose(f, part, q) {
+function lose(f, part, q, thrown = false) {
   if (f.ph[0] !== "4" || !LETTER[part]) return false; const k = "4" + [...f.ph.slice(1), LETTER[part]].sort().join(""); if (!BODIES[k]) return false;
   let hp; try { hp = f.e.getComponent("minecraft:health").currentValue; } catch {} const left = { ...f.parts }, from = q ?? { x: f.loc.x, y: f.loc.y + 2, z: f.loc.z }; delete left[part];          // each limb has a count of its own and keeps it: what was done to the others stays done
-  freeHeld(f); liesThere(f, LETTER[part]);
+  freeHeld(f); if (!thrown) liesThere(f, LETTER[part]);          // thrown: it does not lie there, it is on its way
   body(f, k, "stagger"); try { if (hp !== undefined) f.e.getComponent("minecraft:health").setCurrentValue(Math.max(1, hp)); } catch (e) { warnOnce("humbaba-limb", e); }
   f.mode = "act"; f.move = undefined; f.landed = true; f.parts = left; f.mem.steady = f.clock + 60; f.mem.breath = TEMPER[k].breath; f.mem.last = []; f.mem.ready = {}; f.vx = f.vz = f.slide = undefined; f.runs = f.prowl = f.tired = false; f.spin = 0; f.up = undefined; f.free = undefined;
   for (let i = 0; i < 3; i++) later(f, i * 3, () => gore(f, from, 0, 8)); sound(f, "mob.zombie.woodbreak", from, 0.5, 4); sound(f, "mob.slime.squish", from, 0.4, 4); sound(f, "mob.warden.hurt", f.loc, 0.6, 4); shake(f, f.loc, 0.35, 0.5); on_lost(f, k, part); return true;
@@ -129,15 +142,15 @@ const RAGE = { 1: "He has stopped being careful.", 2: "It hurts him. Good for no
 function cue(f, m) {
   if (m.go) return sound(f, "mob.slime.squish", f.loc, 0.4, 3);          // the shadow under him runs, and he is taken along
   if (m.from || m.to) return m.stop ? undefined : sound(f, m.ender ? "mob.ravager.roar" : "mob.hoglin.attack", f.loc, (f.ph[0] === "4" ? 0.5 : 0.75) + Math.random() * 0.15, m.ender ? 2.2 : 1.6);          // one breath for each blow of a string
-  if (f.act === "seize" || f.act === "snap") return sound(f, "mob.warden.sonic_charge", f.loc, 1.8, 2.5); if (f.act === "fling") return sound(f, "mob.ravager.ambient", f.loc, 0.45, 3); if (f.act === "grab" || f.act === "grab_now") sound(f, "mob.warden.sonic_charge", f.loc, 1.3, 2.5); if (f.act === "chain") sound(f, "fall.chain", f.loc, 0.5, 4);
+  if (f.act === "seize" || f.act === "snap") return sound(f, "mob.warden.sonic_charge", f.loc, 1.8, 2.5); if (f.act === "fling") return sound(f, "mob.ravager.ambient", f.loc, 0.45, 3); if (f.act === "well") return sound(f, "mob.warden.listening", f.loc, 0.5, 3); if (f.act === "cast") return sound(f, hangs(f) ? "mob.warden.angry" : "mob.ravager.ambient", f.loc, 0.55, 3); if (f.act === "grab" || f.act === "grab_now") sound(f, "mob.warden.sonic_charge", f.loc, 1.3, 2.5); if (f.act === "chain") sound(f, "fall.chain", f.loc, 0.5, 4);
   sound(f, m.heavy ? "mob.ravager.roar" : "mob.hoglin.angry", f.loc, f.ph[0] === "4" ? 0.55 : 0.8 + Math.random() * 0.2, 2);
 }
 /** The ends that are decided by luck and feet: the hand closes on somebody or on nothing, and so does the chain. */
 function ended(f) {
-  if (f.act === "grab" || f.act === "grab_now") { const v = f.caught; f.caught = undefined; if (v) take(f, v, weak(v.p) ? pick(finish(f, v.p)) : "grab_bites"); else setAct(f, "grab_empty"); return true; }
-  if (f.act === "seize" || f.act === "snap") { const v = f.caught, two = f.act === "seize"; f.caught = undefined; if (v) take(f, v, weak(v.p) ? pick(finish(f, v.p)) : two ? "seize_slam" : "snap_shake"); else rest(f); return true; }
+  if (f.act === "grab" || f.act === "grab_now") { const v = f.caught; f.caught = undefined; if (v) take(f, v, weak(v.p, f) ? pick(finish(f, v.p)) : "grab_bites"); else setAct(f, "grab_empty"); return true; }
+  if (f.act === "seize" || f.act === "snap") { const v = f.caught, two = f.act === "seize"; f.caught = undefined; if (v) take(f, v, weak(v.p, f) ? pick(finish(f, v.p)) : two ? "seize_slam" : "snap_shake"); else rest(f); return true; }
   if (f.act !== "chain") return false;
-  const v = f.caught; f.caught = undefined; f.landed = !!v; if (v) { f.held = { p: v.p }; harm(f, v.p, 3, undefined); const low = weak(v.p); take(f, v, low ? "chain_head" : "chain_held"); } else setAct(f, "chain_floor"); return true;
+  const v = f.caught; f.caught = undefined; f.landed = !!v; if (v) { harm(f, v.p, 9, undefined); f.held = { p: v.p }; const low = weak(v.p, f); take(f, v, low ? "chain_head" : "chain_held"); } else setAct(f, "chain_floor"); return true;
 }
 /** Somebody is in his hand, and this is what he does with him. */
 function take(f, v, name) { f.held = v; if (f.phrase) f.blows = f.phrase;          // whoever has been in his hand gets his turn afterwards
@@ -157,9 +170,9 @@ function bleed(f) { const v = f.held, a = act(f), h = a.held?.[Math.min(f.t, a.h
 /** The sword on its way down: the blade itself must touch you. Until then you can still step aside. */
 function flying(f) {
   const go = BODIES[f.ph].acts.chain.ev?.find((e) => e[1] === "sword_flies")?.[0] ?? 52; if (f.t <= go || f.caught) return;
-  const p = prey(f, 40).find((q) => fair(q) && K.meets(f, q, "blade")); if (p) f.caught = { p };
+  const tip = pose(f)?.[20], p = prey(f, 40).find((q) => fair(q) && (K.meets(f, q, "blade") || tip && K.links(f, q) >= 1 && Math.hypot(tip[0] - q.location.x, tip[2] - q.location.z) < 1.9 && Math.abs(tip[1] - q.location.y - 0.9) < 2.2)); if (p) f.caught = { p };          // whoever wades in dung is not missed by a hand's breadth: two steps aside, or it has you
 }
-const weak = (p) => health(p) <= 9;          // four and a half hearts or less when he has you: then it is the head
+const weak = (p, f) => health(p) <= (K.links(f, p) >= 2 ? 13 : 9);          // four and a half hearts or less when he has you: then it is the head. At the end of a chain, six and a half: whoever fell for all of it was lost already
 
 // ---- the memory of the world: what lies on the fires of each tower, and whether he is dead there
 const whole = () => { try { return JSON.parse(world.getDynamicProperty(KEY) ?? "{}"); } catch { return {}; } };
@@ -256,10 +269,11 @@ function happens(f, what, power) {
   if (what === "belly") return sound(f, "mob.hoglin.ambient", l, 0.4, 3);
   if (what === "push") { const q = pose(f)?.[8]; sound(f, "mob.slime.squish", l, 0.45 + Math.random() * 0.15, 3); sound(f, "mob.pig.death", l, 0.3, 1.2); if (q) dust(f, "qol:muck", xyz(q)); return; }
   if (what === "sling") return sling(f, power);
-  if (what === "mess") {                                                          // who has it in the face is waited for by nobody
-    const p = f.stuckOn && prey(f, 40).find((q) => q.id === f.stuckOn.id && f.clock - f.stuckOn.at < 40); f.stuckOn = undefined; if (!p || Math.random() > 0.8) return;
-    const s = see(f, p); if (Math.abs(s.a) < 70) begin(f, s.d < 8 ? "grab_now" : "lunge"); return;
-  }
+  if (what === "swells") { const q = pose(f)?.[3]; sound(f, "mob.warden.heartbeat", l, 0.4, 4); if (q) for (let i = 0; i < 4; i++) dust(f, "qol:dark_clot", { x: q[0] + rnd(-0.8, 0.8), y: q[1] + rnd(-0.6, 0.6), z: q[2] + rnd(-0.8, 0.8) }); return; }
+  if (what === "well") return sling(f, power, 3, blot);
+  if (what === "veins") { const q = pose(f)?.[11]; sound(f, hangs(f) ? "mob.zombie.woodbreak" : "mob.slime.squish", l, 0.5, 2.5); if (q) gore(f, xyz(q), 0, hangs(f) ? 5 : 2); return; }
+  if (what === "cast") return hangs(f) ? hand(f) : worm(f);
+  if (what === "mess") return;          // who has it in the face is waited for by nobody: SETS, in the kit
   if (what === "jerk") return sound(f, "hit.chain", l, 0.5);
   if (what === "sword_flies") return sound(f, "item.trident.throw", l, 0.6, 3);
   if (what === "in_the_ground" || what === "in_the_victim") { const q = pose(f)?.[20]; if (q) { sound(f, "item.trident.hit_ground", xyz(q), 0.6, 3); dust(f, "qol:dust_ring", xyz(q)); } return; }
@@ -290,10 +304,51 @@ function seize(f, then = "grab_bites") {
   if (f.caught) return; const s = BODIES[f.ph].acts[then].held[0], q = at(f, ...s), z = at(f, s[0] * 0.4, s[1], s[2] * 0.45), A = [q.x, 0, q.z], B = [z.x, 0, z.z];
   for (const p of prey(f, 40)) if (fair(p) && nearest(A, B, [p.location.x, 0, p.location.z], [p.location.x, 0, p.location.z]).d < (f.act === "seize" || f.act === "snap" ? 1.15 : 1.35) && Math.abs(p.location.y - q.y) < 1.8) { f.caught = { p }; harm(f, p, 2, undefined); return; }
 }
-const clod = (f) => ({ met: f.muck, trail: (z) => dust(f, "qol:muck", xyz(z)), lands: (z) => { dust(f, "qol:muck_splat", xyz(z)); sound(f, "mob.slime.small", xyz(z), 0.6, 0.8); }, meets: (p, z) => {
-      dust(f, "qol:muck_splat", xyz(z)); sound(f, "mob.slime.attack", xyz(z), 0.6, 1.5); f.landed = true; f.stuckOn = { id: p.id, at: f.clock }; harm(f, p, 2, undefined);
+const clod = (f) => ({ size: 0.62, met: f.muck, trail: (z) => dust(f, "qol:muck", xyz(z)), lands: (z) => { dust(f, "qol:muck_splat", xyz(z)); sound(f, "mob.slime.small", xyz(z), 0.6, 0.8); }, meets: (p, z) => {
+      dust(f, "qol:muck_splat", xyz(z)); sound(f, "mob.slime.attack", xyz(z), 0.6, 1.5); f.landed = true; f.stuckOn = { id: p.id, at: f.clock }; harm(f, p, 2, undefined); K.scored(f, p, "fling");
       stink(p, MUCK.fling);
     } });
+/** the dark that he heaves up: slow, and it withers (gloom.js) */
+const blot = (f) => ({ size: 0.62, met: f.muck, trail: (z) => dust(f, "qol:dark_clot", xyz(z)), lands: (z) => { dust(f, "qol:dark_wave", xyz(z)); sound(f, "mob.slime.small", xyz(z), 0.4, 0.7); }, meets: (p, z) => {
+      dust(f, "qol:dark_wave", xyz(z)); sound(f, "mob.warden.sonic_boom", xyz(z), 1.9, 0.7); f.landed = true; harm(f, p, 2, undefined); K.scored(f, p, "well"); gloom(p, 2, f.e); } });
+const ARM = () => BODIES[4].health * K.S.share[4];
+/** his free arm has had two fifths of what tears it off: then he throws all of it */
+export const hangs = (f) => f.ph === "4" && (f.parts.armL ?? 0) > ARM() * 0.4;
+const mark = (f, reach = 45) => prey(f, reach).filter(fair).sort((a, b) => dist(a, f) - dist(b, f))[0];
+/** from q to where he will be, in n ticks, with a drop of `fall` a tick */
+function aim(f, q, p, n, fall, lead = 0.35) { const v = f.pace?.id === p.id ? f.pace : { x: 0, z: 0 }, l = p.location; return [(l.x + v.x * n * lead - q[0]) / n, (l.y + 0.9 - q[1]) / n + fall * (n + 1) / 2, (l.z + v.z * n * lead - q[2]) / n]; }
+const ride = (e, z, v) => { try { e.teleport(xyz(z), { rotation: { x: 0, y: Math.atan2(-v[0], v[2]) * 180 / Math.PI } }); } catch {} };
+/** THE WORM out of his arm: vein, muscle, flesh. It bites, drinks, crawls back to him and mends the arm, unless somebody kills it. It does not hold you. It is there to be looked at while the sword comes (his idea) */
+function worm(f) {
+  const q = pose(f)?.[12], p = mark(f); if (!q || !p) return; const B = nest(f), w = B.drop(Math.random() < 0.6 ? "vein" : "arm", xyz(q), true); f.landed = true; if (!w) return; w.fly = true; f.more.push({ e: w.e, until: f.clock + 1200 });
+  const n = Math.max(6, Math.round(Math.hypot(p.location.x - q[0], p.location.z - q[2]) / 1.35)), v = aim(f, q, p, n, 0.05); sound(f, "mob.phantom.swoop", f.loc, 0.6, 3); gore(f, xyz(q), 0, 4);
+  K.toss(f, q, v, { size: 0.8, fall: 0.05, trail: (z) => { ride(w.e, z, v); dust(f, "qol:gore", xyz(z)); }, lands: (z) => { ride(w.e, z, v); B.land(w); sound(f, "mob.slime.squish", xyz(z), 0.7, 1.2); }, meets: (o, z) => { ride(w.e, z, v); B.land(w, o); K.scored(f, o, "cast"); } });
+  f.spear = { at: f.clock + 12, id: p.id };          // and whether it hit or not: the sword is on its way
+}
+/** THE HAND: it was nearly off. He tears it off himself and throws it. It closes on you, you stand still for less than a second, and the rest of him comes after it */
+function hand(f) {
+  const q = pose(f)?.[12], p = mark(f); if (!q || !p) return; const n = Math.max(6, Math.round(Math.hypot(p.location.x - q[0], p.location.z - q[2]) / 1.6)), v = aim(f, q, p, n, 0.03), a = xyz(q);
+  lose(f, "armL", a, true); const e = extra(f, "torn", "fly_b", a, 200); ride(e, q, v); sound(f, "mob.phantom.swoop", f.loc, 0.4, 4); sound(f, "mob.warden.roar", f.loc, 1.3, 3);
+  const still = () => { try { if (e?.isValid) { gore(f, e.location, 0.4, 5); e.remove(); } } catch {} };
+  K.toss(f, q, v, { size: 0.95, fall: 0.03, trail: (z) => { ride(e, z, v); dust(f, "qol:gore", xyz(z)); }, lands: (z) => { sound(f, "mob.slime.big", xyz(z), 0.5, 2); still(); }, meets: (o) => {
+    harm(f, o, 3, undefined); K.scored(f, o, "cast"); f.owed = undefined; if (o.typeId === "minecraft:player") say(o, "§4§oIt has you."); sound(f, "mob.zombie.woodbreak", o.location, 0.7, 3); try { o.clearVelocity?.(); o.addEffect("slowness", FREEZE, { amplifier: 255, showParticles: false }); o.addEffect("weakness", FREEZE, { amplifier: 0, showParticles: false }); } catch {}
+    for (let i = 0; i < FREEZE; i++) later(f, i, () => { try { if (e?.isValid && o.isValid) e.teleport({ x: o.location.x, y: o.location.y + 0.5, z: o.location.z }); } catch {} }); later(f, FREEZE, still);
+    later(f, 3, () => { if (f.stage !== "fight" || f.held || f.ph !== "4b") return; const d = dist(o, f); f.yaw = facing(f, o.location); f.target = o.id; f.mem.steady = f.clock + 40; begin(f, d > 5.4 ? "leap" : "stab"); }); } });
+}
+export const FREEZE = 16;
+/** what his worms owe him: a bite brings one home, home it mends the arm it came from */
+function nest(f) {
+  if (f.brood) return f.brood; const A = { ph: 2, worms: new Set(), pace: (w) => (w.home ? 2.2 : 3.4), send(kind) { const w = { kind, leaps: 0, fat: 0, home: false }; A.worms.add(w); return w; }, leapt(w, hit) { w.leaps++; if (hit) w.fat++; if (hit || w.leaps >= 3) w.home = true; },
+    arrived(w) { A.worms.delete(w); if (!w.fat || f.stage !== "fight" || !/^4[^b]*$/.test(f.ph)) return; f.parts.armL = Math.max(0, (f.parts.armL ?? 0) - 40); try { const h = f.e.getComponent("minecraft:health"); h.setCurrentValue(Math.min(h.effectiveMax ?? BODIES[4].health, h.currentValue + 15)); } catch {} sound(f, "mob.warden.heartbeat", f.loc, 1.2, 3); const q = pose(f)?.[10]; if (q) gore(f, xyz(q), 0, 3); },
+    killed(w) { A.worms.delete(w); if (f.stage === "fight" && !/b/.test(f.ph)) f.parts.armL = (f.parts.armL ?? 0) + 12; } };
+  return (f.brood = brood({ A, dim: f.dim, prey: () => prey(f, 44).filter(fair), calm: () => !f.held, strike: (p, n) => harm(f, p, 2 * n, undefined), home: () => ({ x: f.loc.x, y: f.loc.y, z: f.loc.z, r: 1.9 }), fx: { sound: (id, q, a, b) => sound(f, id, q, a, b), dust: (id, q) => dust(f, id, q) } }));
+}
+/** every tick: his worms creep, and the sword follows the throw. While everybody looks at the worm he turns to whoever it was thrown at */
+function worms(f) {
+  if (f.brood) { if (f.stage !== "fight" && !f.brood.over) { f.brood.over = true; f.brood.end(); } f.brood.tick(); }
+  const s = f.spear; if (!s || f.clock < s.at) return; if (f.stage !== "fight" || f.ph !== "4" || f.held || f.clock - s.at > 60) { f.spear = undefined; return; } if (f.mode === "act" && f.move === "cast" && f.t < leaves + 9) return; if (f.mode === "act" && f.move && f.move !== "cast") { f.spear = undefined; return; }
+  const p = prey(f, 40).find((q) => q.id === s.id && fair(q)); if (!p) { f.spear = undefined; return; } const w = see(f, p), m = MOVES[4].chain; if (w.d < m.at[0] - 1.6 || w.d > m.at[1] + 1.6 || Math.abs(w.a) > 60) return; f.spear = f.owed = undefined; f.target = p.id; begin(f, "chain"); f.mem.breath = Math.max(1, f.mem.breath);
+}
 const dist = (p, f) => Math.hypot(p.location.x - f.loc.x, p.location.z - f.loc.z);
 /** THE BLACK WAVE: what holds him together leaves the edge of the sword, or the claw, or the jaw, and goes where no limb can. Flat and as wide as two doors: aside is a way out, back is none. */
 function hurl(f, q, power = 8) {
@@ -302,17 +357,17 @@ function hurl(f, q, power = 8) {
   for (const w of [-1.8, -0.9, 0, 0.9, 1.8]) K.toss(f, q, [(l.x + v.x * n * 0.7 + sx * w - q[0]) / n, (l.y + 1 - q[1]) / n, (l.z + v.z * n * 0.7 + sz * w - q[2]) / n], { met, fall: 0, size: 0.7, trail: (z) => dust(f, "qol:dark_wave", xyz(z)), lands: (z) => dust(f, "qol:dust_ring", xyz(z)), meets: (o, z) => { dust(f, "qol:gore", xyz(z)); f.landed = true; harm(f, o, Math.min(9, power), { x: l.x - q[0], z: l.z - q[2] }, 0.25, 0.8); } });
 }
 /** One fifth of the swoop: three clods, near, middle, far, in the direction the hand has at this tick. The middle fifth goes straight at you. */
-function sling(f, k) {
-  const q = pose(f)?.[8], who = prey(f, 40).filter(fair).sort((a, b) => dist(a, f) - dist(b, f))[0], far0 = who ? dist(who, f) : 0, high = who ? who.location.y - f.loc.y : 0; if (!q) return; if (k === 1) { f.muck = new Set(); sound(f, "mob.phantom.swoop", f.loc, 0.5, 3); } 
+function sling(f, k, from = 8, stuff = clod) {
+  const q = pose(f)?.[from], who = prey(f, 40).filter(fair).sort((a, b) => dist(a, f) - dist(b, f))[0], far0 = who ? dist(who, f) : 0, high = who ? who.location.y - f.loc.y : 0; if (!q) return; if (k === 1) { f.muck = new Set(); sound(f, "mob.phantom.swoop", f.loc, 0.5, 3); } 
   if (far0 > 8.8 || high > 2.2) {                                                    // you are far off, or above him: the whole handful goes at you, a little before you and a little behind
     const n = Math.max(5, Math.round(Math.hypot(far0, high) / 1.5)), v = f.pace?.id === who.id ? f.pace : { x: 0, z: 0 }, px = -(who.location.z - f.loc.z) / (far0 || 1), pz = (who.location.x - f.loc.x) / (far0 || 1);
     if (k === 1 || k === 5) return; for (const lead of [0, f.away > 60 || f.shots >= 3 ? 0.95 : 0.4]) {          // one where you are, one where you are going: whoever turns on his heel is missed by both
-      const w = (k - 3) * (f.away > 60 ? 0.9 : 0.4), t = { x: who.location.x + v.x * n * lead + px * w, y: who.location.y + 1, z: who.location.z + v.z * n * lead + pz * w }; K.toss(f, q, [(t.x - q[0]) / n, (t.y - q[1]) / n + 0.045 * (n + 1) / 2, (t.z - q[2]) / n], clod(f)); }
+      const w = (k - 3) * (f.away > 60 ? 0.9 : 0.4), t = { x: who.location.x + v.x * n * lead + px * w, y: who.location.y + 1, z: who.location.z + v.z * n * lead + pz * w }; K.toss(f, q, [(t.x - q[0]) / n, (t.y - q[1]) / n + 0.045 * (n + 1) / 2, (t.z - q[2]) / n], stuff(f)); }
     return;
   }
   for (const [far, n] of [[3.6, 5], [6, 7], [8.8, 9]]) {                             // where it shall come down to your belly, and in how many ticks
     const a = ([46, 23, 0, -22, -44][k - 1] + rnd(-3, 3)) * Math.PI / 180, d = far * rnd(0.94, 1.06), t = at(f, -Math.sin(a) * d, 1.0, -Math.cos(a) * d);
-    K.toss(f, q, [(t.x - q[0]) / n, (t.y - q[1]) / n + 0.045 * (n + 1) / 2, (t.z - q[2]) / n], clod(f));
+    K.toss(f, q, [(t.x - q[0]) / n, (t.y - q[1]) / n + 0.045 * (n + 1) / 2, (t.z - q[2]) / n], stuff(f));
   }
 }
 /** Nobody left to kill: back on the post. What was offered stays offered. */

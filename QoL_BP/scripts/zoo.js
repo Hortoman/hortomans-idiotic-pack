@@ -6,7 +6,7 @@ import { world, system, ItemStack } from "@minecraft/server";
 import { ZOO } from "./zoo_data.js";
 import { warnOnce } from "./util.js";
 import { MOUNTS, tame as tameMount } from "./mounts.js";
-import { FLOOR, WINGS, CHESTS, HALF, CORE, LAB, plan as layout, land, design as buildings, nameplate } from "./zoo_land.js";
+import { FLOOR, WINGS, CHESTS, CORE, LAB, plan as layout, land, design as buildings, nameplate } from "./zoo_land.js";
 import { country, wholeLand } from "./zoo_island.js";
 import { plate } from "./zoo_bugs.js";
 import { tendSettlers } from "./zoo_mars.js";
@@ -33,7 +33,7 @@ const GEAR = ["minecraft:netherite_sword", "minecraft:netherite_pickaxe", "minec
 
 // Every size of an animal has its own box (his order): young, teenage where there is one, grown.
 const STAGE_NO = { young: 0, teen: 1, adult: 2 }, STAGE_NAME = { young: "young", teen: "teenage" };
-export const exhibits = (data = ZOO) => data.mobs.flatMap((m) => [...(m.stages ?? []).map((s) => ({ ...m, stage: s, name: `${m.name} (${STAGE_NAME[s]})`, large: false, w: (m.w ?? 1) / 2, h: (m.h ?? 1) / 2 })), m]);
+export const exhibits = (data = ZOO) => data.mobs.filter((m) => !m.away).flatMap((m) => [...(m.stages ?? []).map((s) => ({ ...m, stage: s, name: `${m.name} (${STAGE_NAME[s]})`, large: false, w: (m.w ?? 1) / 2, h: (m.h ?? 1) / 2 })), m]);
 const layOut = (data, wings) => layout({ ...data, mobs: exhibits(data) }, wings), signOf = (data) => {
   const s = LAYOUT + JSON.stringify(data) + GEAR.join();
   let h = 0; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;

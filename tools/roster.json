@@ -1,6 +1,6 @@
 [
  {"id": "therizinosaurus", "hall": "large", "family": "kings", "radar": "boss", "crowd": "star", "food": "plants", "state": "redo", "turn": 1, "note": "its new body is drawn (Canon); waits for a yes to take its place", "nospawn": "its new bodies took its place in the wild"},
- {"id": "look_therizinosaurus_canon", "hall": "large", "family": "kings", "radar": "boss", "crowd": "star", "food": "plants", "state": "new", "note": "main look: three coats, three sets of claws"},
+ {"id": "look_therizinosaurus_canon", "hall": "large", "family": "kings", "radar": "boss", "crowd": "star", "food": "plants", "state": "new", "note": "main look: two coats, three sets of claws, two tails, three bills"},
  {"id": "look_therizinosaurus_condor", "hall": "large", "family": "kings", "radar": "boss", "crowd": "star", "food": "plants", "state": "new", "nospawn": "a look to see in the zoo, not wild yet"},
  {"id": "look_therizinosaurus_cassowary", "hall": "large", "family": "kings", "radar": "boss", "crowd": "star", "food": "plants", "state": "new", "nospawn": "a look to see in the zoo, not wild yet"},
  {"id": "look_therizinosaurus_crane", "hall": "large", "family": "kings", "radar": "boss", "crowd": "star", "food": "plants", "state": "new", "nospawn": "a look to see in the zoo, not wild yet"},
@@ -71,5 +71,6 @@
  {"id": "look_humbaba_phase3", "hall": "large", "family": "misc", "radar": "plain", "crowd": "star", "food": "none", "state": "new", "note": "Humbaba, the boss of Babel, to look at only: held by the shadow", "nospawn": "the boss of Babel, to look at", "noicon": "the boss of Babel, to look at"},
  {"id": "look_humbaba_phase4", "hall": "large", "family": "misc", "radar": "plain", "crowd": "star", "food": "none", "state": "new", "note": "Humbaba, the boss of Babel, to look at only: the true demon, blade and chain", "nospawn": "the boss of Babel, to look at", "noicon": "the boss of Babel, to look at"},
  {"id": "look_humbaba_dying", "hall": "large", "family": "misc", "radar": "plain", "crowd": "star", "food": "none", "state": "new", "note": "Humbaba, the boss of Babel, to look at only: his flesh streams off", "nospawn": "the boss of Babel, to look at", "noicon": "the boss of Babel, to look at"},
- {"id": "look_humbaba_erased", "hall": "large", "family": "misc", "state": "new", "note": "Humbaba, the boss of Babel, to look at only: twelve stages, crouch and tap", "radar": "plain", "crowd": "star", "food": "none", "nospawn": "the boss of Babel, to look at", "noicon": "the boss of Babel, to look at"}
+ {"id": "look_humbaba_erased", "hall": "large", "family": "misc", "state": "new", "note": "Humbaba, the boss of Babel, to look at only: twelve stages, crouch and tap", "radar": "plain", "crowd": "star", "food": "none", "nospawn": "the boss of Babel, to look at", "noicon": "the boss of Babel, to look at"},
+ {"id": "gigatitan", "hall": "medium", "family": "arthropods", "radar": "arthropod", "crowd": "star", "food": "none", "state": "new", "note": "first version; beside the mantis, which stays as it is", "nospawn": "from its egg until the owner likes it", "nomuseum": "waits for the owner's word; the insect house has no free room"}
 ]

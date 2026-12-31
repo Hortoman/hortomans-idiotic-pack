@@ -8,7 +8,7 @@ tags: [building, bosses, testing]
 
 # The boss test arena
 
-His order (2026-12-31): "a boss testing artifact that can pit any against each other or a team of mobs and players". His page: <https://claude.ai/artifact/SRpki41xN9stGQeUBHLJ3U> (he made it public on 2026-12-31: update it only when he says so, with `shared_live` public; slug `cdebbf05-0a77-46b9-a659-47277815806b`). Update that one, never make a second.
+His order (2026-12-31): "a boss testing artifact that can pit any against each other or a team of mobs and players". His page: <https://claude.ai/artifact/SRpki41xN9stGQeUBHLJ3U> (he made it public on 2026-12-31 and wants it **updated after every step** (his answer, 2026-12-31), with `shared_live` public; slug `cdebbf05-0a77-46b9-a659-47277815806b`). Update that one, never make a second.
 
 - **What it is:** red against blue, up to 14 a side: Humbaba, pale hydra, Nyarlathotep (from any body, or that body only), players (five ways to play, four sets of gear), six mobs of the game, nine of the pack. Watch it, scrub, or "Odds of 20 fights". A number (`seed`) makes each fight repeat exactly.
 - **Real:** the bosses' own scripts, models, moves, sheets. **Made up:** court, mob and player heads, the box figures. So it is a mock test, never "tested in game".
@@ -21,24 +21,27 @@ His order (2026-12-31): "a boss testing artifact that can pit any against each o
 **"No boss should get past armour, just hit hard enough to make suited players feel it."** For every boss, also future ones.
 
 - Humbaba's `pierce` (health taken past the suit) is gone. In its place `S.heft` in `boss_kit.js`: he swings harder at a suited player and the armour then does its full work. With t the share a suit lets through, `t ** heft` of the plain blow is felt, so better armour always means less. Why not simply a bigger number: Protection IV lets 7 % through, so a flat blow that it feels would kill iron at once.
-- Set: Humbaba 0.48, hydra 0.4, Nyarlathotep 0.3 with `harm` 3 (his `beasts` lowered to 1.7, so mobs and bosses feel the same as before). Felt of a plain blow in bare / iron / diamond / best netherite: Humbaba 100 / 64 / 46 / 28 %, hydra 100 / 69 / 53 / 35 %, Nyarlathotep 100 / 76 / 62 / 45 %.
+- Set: Humbaba 0.48, hydra 0.4, Nyarlathotep 0.35 with `harm` 2.8 (his `beasts` 1.8, so mobs and bosses feel the same as before). Felt of a plain blow in bare / iron / diamond / best netherite: Humbaba 100 / 64 / 46 / 28 %, hydra 100 / 69 / 53 / 35 %, Nyarlathotep 100 / 76 / 62 / 45 %.
 - A heavy blow on a raised shield still breaks it, and what little comes through now counts the armour too. Held by: `tests/boss_suit.mjs`.
-- Open, his decision: Humbaba's caught-and-beheaded scene still kills whatever you wear.
+- Decided (2026-12-31): the beheading kills only who is low (9 of 20 health or less), or at the end of a chain (13 or less).
 
 **The bosses are late game (his word, 2026-12-31: "I can deal with the bosses being lategame").** Measure and tune them against the best netherite with Protection IV. That plain diamond or iron loses every time is right, not a fault: never soften a boss for it.
 
-## Odds, 24 whole fights each (2.103.0; mock, not the game)
+## Odds, 24 whole fights each (2.104.0; mock, not the game)
 
 | Player | Humbaba | hydra | Nyarlathotep |
 |---|---|---|---|
-| good (has practised), best netherite | 18 | 15 | 15 |
-| average, best netherite | 12 | 11 | 7 |
-| careless (only hits), best netherite | 12 | 0 | 10 |
+| good (has practised), best netherite | 11 | 16 | 7 |
+| average, best netherite | 3 | 9 | 0 |
+| careless (only hits), best netherite | 10 | 4 | 1 |
 | good, plain diamond | 0 | 1 | 0 |
-| two good, best netherite | 24 | 18 | 23 |
-| four good, plain diamond | 3 | 1 | 1 |
+| two good, best netherite | 23 | 17 | 19 |
+| four good, plain diamond | 3 | 4 | 4 |
+| one good, three archers | 6 | 16 | 10 |
 
-Among themselves (12 each): Humbaba 12 : 0 hydra, Humbaba 0 : 12 Nyarlathotep, hydra 0 : 11 Nyarlathotep. Open: the hit-and-run player never beats Humbaba (0 of 24); archers alone never finish Nyarlathotep.
+Harder than 2.103.0 (18, 15, 15 for the good one) because chains land. Open: the careless one does as well as the good one against Humbaba (trading blows works too well); the hit-and-run player never beats him; how often the wished chain happens: in bodies 3 and 4 the dung hits one time in four and the sword then follows, rarely caught by a good player. How hard Nyarlathotep should be alone is his decision.
+
+**2.106.1:** Humbaba good 9, average 6; hydra good 19, average 10; Nyarlathotep good 7, average 0. **His word: all three almost equally hard**, they lead up to a Demiurge. Tuned at the end of T59.
 
 ## Found and repaired on the way
 

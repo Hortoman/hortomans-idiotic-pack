@@ -9,6 +9,7 @@ import { size } from "./nailgun.js";
 /** blob: the particle that sits there (or none), drip: what falls off, every: ticks between two drips, r g b: its colour, off: what water does to it */
 export const KINDS = {
   poop: { blob: "qol:coat_blob", drip: "qol:coat_drip", every: 9, rgb: [0.36, 0.2, 0.09] },
+  dark: { blob: "qol:coat_dark", drip: "qol:coat_drip", every: 10, rgb: [0.1, 0.04, 0.17] },
   wet: { drip: "qol:coat_drip", every: 5, rgb: [0.45, 0.68, 1] },
   lava: { blob: "qol:coat_glow", drip: "qol:coat_drip", every: 6, rgb: [1, 0.45, 0.08] },
 };

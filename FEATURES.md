@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.103.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.106.101. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -21,9 +21,9 @@ Wild animals are **on by default** in the Overworld: change how many, or switch 
 Diprotodon, Megatherium, Thylacoleo, Whollydooleya, Palorchestes, giant pangolin and giant echidna, five coats each, the last one opal. They live wild in the Overworld and in the zoo's Outback. **For now they are harmless:** 40 health, they walk, look about and rest, but do not fight, breed or let themselves be tamed. Wild ones all wear the first coat for now. Tap one for its next move, crouch and tap for its next coat.
 
 #### The kings: Therizinosaurus and Baryonyx (2.81.1, look and walk work in the owner's test, 2026-12-30)
-![Therizinosaurus in three coats and three other looks; Baryonyx in three coats, and the one after the fossils](images/f_kings.webp)
+![The Therizinosaurus in its two coats, and three other looks; Baryonyx in three coats, and the one after the fossils](images/f_kings.webp)
 
-The Therizinosaurus stands 4.5 blocks tall, the Baryonyx 3.7, each in three coats. Three more looks of the first (cassowary, condor, crane) are only in Spawn Mobs. The Baryonyx after the fossils keeps its real size. Harmless for now, like the megafauna. The first, fighting versions of both are under [Clawed mobs](#clawed-mobs-2310-works-in-the-owners-test-2026-12-30).
+The Therizinosaurus stands 4.5 blocks tall, the Baryonyx 3.7. The first comes in two coats, with three sets of claws, two tails and three bills mixed by chance; the second in three coats. Three more looks of the first (cassowary, condor, crane) are only in Spawn Mobs. The Baryonyx after the fossils keeps its real size. Harmless for now, like the megafauna. The first, fighting versions of both are under [Clawed mobs](#clawed-mobs-2310-works-in-the-owners-test-2026-12-30).
 
 #### Beetles and termites (2.55.0, untested in game)
 ![dung beetle, rhinoceros beetles, a grub, and the five kinds of termite](images/f_insects.webp)
@@ -65,6 +65,13 @@ Jungle, savanna and flower forest, in daylight. It wanders until it sees you (32
 | Male | 32 | 6 | smaller, faster, never tame |
 
 Both drop a **mantis head**, worn like a pumpkin: the female then leaves you alone, and three pieces of raw meat thrown beside her tame her. **Riding:** hold jump for a horse-high jump, press jump again in the air for a second one with beating wings; attack button: scythes (14); use button with the reins: long lunge (14).
+
+#### Gigatitan, the mantis that glides (untested)
+![Gigatitan with folded wings in bark, and gliding in lichen with blue hind wings](images/f_gigatitan.webp)
+
+From its egg only, beside the mantis, which stays as it is. A cousin of the crickets from the Triassic, as large as a horse: a long dead leaf until it opens its wings, almost 9 blocks from tip to tip. Two coats: bark, and lichen, whose blue shows only with open wings. 56 health, bite 12; young, teenage, adult. Wild and hungry it behaves like the mantis, and it is tamed the same way (mantis head, three raw meat).
+
+**Riding:** jump from high ground, then jump again in the air: the wings open and it glides. Look to steer; level it moves 10 blocks a second and loses 1.5, looking down it is faster and drops sooner. It never climbs. Getting off in the air is safe. Attack button: forelegs (12). Use button with the reins: it scrapes its wings, and spiders and small animals within 16 blocks keep still for 5 seconds (12 seconds between calls).
 
 #### Mosasaur, elasmosaur, Jaekelopterus, Hatzegopteryx (2.31.0; the Hatzegopteryx works in the owner's test, 2026-12-30, the others untested)
 ![Mosasaur, elasmosaur, Hatzegopteryx, and Jaekelopterus in three coats](images/f_sea_mounts.webp)
@@ -629,9 +636,12 @@ The boss of the Tower of Babel, once for each tower. He hangs from his post on t
 | **Flurry** | all | 2 to 9 | three to six blows of 8 to 26 |
 | **Overhead**, now and then held back to fool you | 1, 2, 4 | 3 to 8 | fists 24, sword 32 |
 | **Comes at you from afar:** a leap; the Held is thrown at you by his own shadow | all | 7 to 16 | 20 to 28 |
-| **Grab:** he chews you, then throws you | 1, 2 | 2 to 6 | 4, then the bites. **With 4½ hearts or less he takes your head** |
-| **Sword on its chain:** hauls you in and slams you down | 3, 4 | 7 to 13 | 6, then 18. The same with 4½ hearts or less |
-| **A handful of his own dung** | 1, 2 | 3 to 10 | 4, Slowness III for 2 s, Poison for 3 s |
+| **Grab:** he chews you, then throws you | 1, 2 | 2 to 6 | 4, then the bites. **With 4½ hearts or less he takes your head**, at the end of a chain with 6½ |
+| **Sword on its chain:** hauls you in and slams you down | 3, 4 | 7 to 13 | 18, then 18 more in his hand. The head as with the grab |
+| **A handful of his own dung.** It hardly hurts, it opens you for what comes next | 1, 2 | 3 to 14 | 4, slow for 2 s, two layers of stink |
+| **Darkness out of his chest** (2.105.0): the shadow pulls his arms back, his ribs swell twice, and it bursts out | 3 | 4 to 14 | 4, slow for 3 s, two layers of gloom |
+| **Throws a worm** (2.105.0) made of vein, muscle and flesh out of his free arm. It bites, crawls back and mends that arm; kill it on the way and the arm is worse off. The sword is already coming behind it | 4 | 5 to 15 | 4 a bite; home: 40 of the arm's damage gone, 15 health back |
+| **Throws his own hand** (2.105.0), once that arm has had two fifths of what tears it off. It holds you still for 0.8 s and he comes after it with the sword. Whoever moves at once can just get away. The arm is gone for good | 4 | 5 to 15 | 6, then the sword |
 | **Against cheap tricks:** kicks and spins at whoever stays behind him, drops or whirls on whoever leans on his belly, aims further ahead of archers | all | 0 to 9 | 12 to 24 |
 
 - **The beginning:** he wakes as bare bones, throws his legs over his head, squats on the post above his own nailed hands, tears one loose, then the other, and goes up backwards. On top he stands up and holds still; the lightning gives him his flesh, he roars with it, and jumps on you.
@@ -641,7 +651,8 @@ The boss of the Tower of Babel, once for each tower. He hangs from his post on t
 - **Beasts that hurt him** (an archer, say) are fair game for half a minute; the rest he leaves alone.
 - **On the zoo's court he holds nothing back:** any of his four bodies beats a Warden more often than not (made-up fights).
 - **Low on health (4½ hearts or less) and caught, you lose your head,** and you see it: pulled off by hand, bitten off, sliced with the sword turned over, or laid on the floor and chopped like a carrot. You die when it has stopped rolling.
-- **Watch for:** a handful of his own dung (Slowness III for 2 s, Poison for 3) and the chain with the sword on it. **Strike when** he misses a heavy blow or stands there panting.
+- **Watch for:** the handful of dung (1, 2), the darkness (3) and the worm (4). If it hits, he leaps or grabs (1, 2) or throws the sword (3, 4), and that chain takes your head from full health.
+- **The gloom** (2.105.0, untested): his darkness on you, up to four layers. Slower, 1 to 3 health every 2 seconds, and the edge of your screen goes black, further in with each layer; the middle stays clear. It can kill. Only milk takes it off; left alone it stays 6 seconds and then goes, a layer every 1.5 s. Water does nothing. **Strike when** he misses a heavy blow or stands there panting.
 - **The end:** a bolt tears the flesh off him, the eye opens in the bare skull, he begs, and goes to dust. The last bolt strikes the eye.
 - **You die or leave:** he goes back on his post, and what you gave stays given.
 - **He leaves** the Broken Hilt and the [Eye of Humbaba](#eye-of-humbaba-and-the-cursed-chainsword-2880-untested).
@@ -668,6 +679,8 @@ The boss of the cenote, one for each cave. A pale, blind thing, made and not bor
 - **Phase 2, the mouth opens four ways (340), and 3, two heads (420):** stun the heads and it goes down. Then you have 16 seconds to climb it and tear out the stakes, on the neck first, later on the ribs. In 3 a head left alone wakes again.
 - **Phase 4, laid open (420):** the chest bites too. The last stakes sit at the hips.
 - **The twins:** it tears in two, and nothing you do hurts them. Stand so that a bite meant for you lands on the other half; enough of that and they turn on each other, and what is left runs into red goop.
+  - **Two excited horses before one carriage** (2.106.0, untested): they fall in side by side, gallop at you together, bash their heads and snap at each other without slowing down, bite one after the other at the same spot, run on past you, turn and come again. Now and then they come from two sides at once and run into each other.
+  - **Every knock counts:** a quarter for a bash or a shove, a half for a hard one, one for a head-on crash, one for a bite into the other. At 8 they stop and really fight; at 10 it is the end. The bar in the chat shows it. About a minute in made-up fights.
 
 | What it does | Phases | Reach in blocks | Damage, before armour |
 |---|---|---|---|
@@ -702,6 +715,18 @@ A mummy with a skull for a sceptre, and the worms that are taking it over. **Bet
 | **Fire:** breath, two rings that run outwards (stand at his chest), a stare in a line for who keeps away | 1 to 4 | 3 to 16 |
 | **Out of the ground:** roots, a forest, where you will be | 3, 4 | 5 to 20 |
 | **The small skull** bites, spits three times, bores through the floor | 4 | 0 to 20 |
+
+**Chains (2.104.0, untested).** In the best netherite, with full health, **no single move of the three kills you; falling for a whole chain does.** A blow that lands opens you: for a moment you are slower, and the boss follows with what fits. Every further move of the same chain that hits within 2.5 seconds hurts a fifth more. Dodge any link and the chain is broken. A lone hit costs 1 to 9 of your 20 health, the few big ones up to 15, and the long flurries nearly everything if you stand in all of it.
+
+| Boss | Bodies | Chains that kill from full health |
+|---|---|---|
+| Humbaba | 1, 2 | dung, leap, grab: the head |
+| Humbaba | 3, 4 | darkness (3) or worm (4), sword on its chain: the head |
+| Pale Hydra | 1, 2 | neck along the floor, hammer, teeth |
+| Pale Hydra | 3, 4 | scissors, hammers, and in 4 it herds you into its chest |
+| Nyarlathotep | 1 | crown of fire, leap, embrace |
+| Nyarlathotep | 2, 3 | spew, haul, seize; roots, fall, offering |
+| Nyarlathotep | 4 | sweep, crush, gather |
 
 **What all three bosses share since 2.103.0 (untested):** no blow goes past armour, they hit harder instead; the best netherite feels a third to a half of it. Hit while you swing yourself: 35 to 40 % more. Step out of a great blow at close range and he hangs there panting, about three seconds in all; hydra and Nyarlathotep then take half as much again. While a blow is on its way they take half to two thirds. They learn which way you dodge, and lean there every second time. Each further player makes them tougher. They are late game: meant for the best netherite.
 

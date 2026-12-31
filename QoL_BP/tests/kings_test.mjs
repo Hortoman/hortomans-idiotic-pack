@@ -20,7 +20,7 @@ for (const n of ["therizinosaurus_canon", "therizinosaurus_condor", "therizinosa
 }
 // Size, box and stride go together: one of them alone and the feet slide, or the hand hits the air. A turn of the walk covers `ground` blocks at scale 1.
 const BP = process.env.QOL_BP, at = (n) => ({ scale: Number(read(`entity/look_${n}.entity.json`)["minecraft:client_entity"].description.scripts.scale), box: JSON.parse(readFileSync(`${BP}/entities/look_${n}.json`, "utf8"))["minecraft:entity"].components["minecraft:collision_box"], walk: Object.entries(read(`animations/look_${n}.animation.json`).animations).find(([a]) => a.endsWith(".walk"))[1] });
-for (const [n, scale, w, h, ground] of [["therizinosaurus_canon", 0.45, 5.2, 9.6, 3.62], ["therizinosaurus_condor", 0.45, 5.2, 9.6, 3.62], ["therizinosaurus_cassowary", 0.45, 4.8, 9.4, 3.62], ["therizinosaurus_crane", 0.45, 5.2, 9.6, 3.62], ["baryonyx_concept", 0.9, 1.8, 3.6, 5.76], ["baryonyx_fossil_mix", 1, 1.6, 2.7, 2.47]]) {
+for (const [n, scale, w, h, ground] of [["therizinosaurus_canon", 0.41, 5.2, 10.5, 4.44], ["therizinosaurus_condor", 0.45, 5.2, 9.6, 3.62], ["therizinosaurus_cassowary", 0.45, 4.8, 9.4, 3.62], ["therizinosaurus_crane", 0.45, 5.2, 9.6, 3.62], ["baryonyx_concept", 0.9, 1.8, 3.6, 5.76], ["baryonyx_fossil_mix", 1, 1.6, 2.7, 2.47]]) {
   const k = at(n), near = (a, b) => Math.abs(a - b) < 0.011, stride = k.walk.animation_length / Number(k.walk.anim_time_update.split("*")[1]);
   ok(near(k.scale, scale) && near(k.box.width, w * scale) && near(k.box.height, h * scale) && near(stride, ground * scale), `${n}: scale ${k.scale}, box ${k.box.width} x ${k.box.height}, stride ${stride.toFixed(2)}`);
 }

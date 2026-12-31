@@ -9,6 +9,7 @@ roster.json, one row per animal, in the order of the zoo's museum:
     crowd   star, herd, swarm: what it costs of the room for animals near a player
     food    plants, prey, ants, none: the land that brings more of it
     nospawn, noicon   why it has no biome row or no portrait on purpose (tests/roster_test.mjs asks)
+    nomuseum          why it has no exhibit in the zoo's museum
 After a change to radar, crowd or food: python3 make_zoo.py in QoL_BP, which hands them to the scripts."""
 import json, re
 from pathlib import Path

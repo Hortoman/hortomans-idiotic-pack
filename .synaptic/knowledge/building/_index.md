@@ -62,7 +62,7 @@ Four parts. Each has one note to start with, in bold; the others are opened when
 - [motion of bosses](boss-motion.md): weapons that let go, three limbs, tentacles
 - [boss checks](boss-checks.md): an imagined body stands, to pick what to test on it
 - [the arena](arena.md): numbers of a boss changed: any against any, with the odds
-- [soundscapes](soundscapes.md): its music and air, with [the tool](../../../tools/sound/README.md)
+- **[Music pipeline](music-pipeline.md): any sound: music, voices, ambience, effects.** From his songs to music that fits the ticks of the game, the tools tried, mistakes; with [the tool](../../../tools/sound/README.md)
 - [limbs that find their target, cut faces, the live page](../../../tools/ik/README.md): hands that hold, feet that do not slide, and any body, animals too, on his phone
 
 ## Engine and code

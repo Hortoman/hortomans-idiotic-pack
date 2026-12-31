@@ -28,6 +28,7 @@ A = {
  "elasmosaur": ("Deep ocean", "raw fish", [three(FISH), ride(SEA)]),
  "frigatebird": ("Warm beaches, mangroves, mushroom islands", "raw fish", ["Tame: feed it raw cod, salmon or tropical fish (50% each).", "A flying chest: tap to wait or follow, crouch and tap to open its 27 slots."]),
  "gigantoraptor": ("Savanna and plains", "raw meat or seeds", ["A clawed giant: it rears up as a warning. Leave within 3 seconds."]),
+ "gigatitan": ("From its egg only, for now", "raw meat", ["Tame: wear a mantis head (it takes you for one of its kind) and throw raw meat beside it, three times.", "Ride: tap it. From high ground jump, then jump again in the air: the wings open and it glides. Look to steer, look down for speed. It never climbs. Getting off in the air is safe.", "Attack button: the forelegs shut like a trap. Use button with the reins: it scrapes its wings, and spiders and small animals near it keep still for five seconds.", "Real: wings laid flat over the back, a ribbed field on the front pair, spined grasping forelegs, long feelers. No mantis: a cousin of the crickets, or near them.", "Step: the size (the real one spanned some 30 cm) and legs thick enough for a rider. That it glided is likely, not proven.", "Licence: its colours, the look of its eyes, the sound of its call and what the call does to others."]),
  "hatzegopteryx": ("Savanna and plains", "raw meat", [three(MEAT), ride("Look to steer, jump to rise, attack button pecks. Get off, then crouch and tap with a chest for its 54 slot throat pouch.")]),
  "jaekelopterus": ("Rivers, swamps, ocean, rare", "raw fish", [three(FISH), ride(SEA.replace("bites", "claws"))]),
  "kangaroo": ("Savanna, desert, badlands, by day", "carrots", ["Tame: feed it carrots (50% each).", "Tap to sit. Crouch and tap to climb into its pouch, a small room."]),
@@ -119,6 +120,7 @@ def health(name):
     h = e["components"].get("minecraft:health") or max((g["minecraft:health"] for g in e.get("component_groups", {}).values() if "minecraft:health" in g), key=lambda g: g.get("max", g["value"]))
     return h.get("max", h["value"])
 
+SCIENCE = {"gigatitan": "Gigatitan, Middle to Late Triassic, Madygen (Kyrgyzstan). Known mostly from wings; it probably glided and flew badly. The ribbed field may have made a sound, or a flash of light."}
 # Rich Creaturepedia dossiers for the two Kings (keep all 35 ANIMALS IDs stable for T27/tome_test).
 KINGS_FICHA = {
  "therizinosaurus": {
@@ -126,20 +128,19 @@ KINGS_FICHA = {
   "rank": "KING · ICON",
   "epithet": "King of the Forest",
   "latin": "Therizinosaurus cheloniformis",
-  "size": "4.8m tall · 9-10m long · 5+ t",
+  "size": "4.5m tall · 9-10m long · 5+ t",
   "damage": 14,
   "where": "Forest, Taiga, Birch & Dark Forest (day)",
   "diet": "Herbivore (apples, wheat, leaves)",
   "traits": [
-   "Three claw morphs switch by variant on Canon.",
+   "Three claw sets, three bills and two tails on Canon, mixed by chance.",
    "Rears up as a 3-second warning before attacking.",
-   "Wild Canon spawns with 3 coats; 3 guest looks live in the Zoo.",
+   "Wild Canon spawns with 2 coats; 3 guest looks live in the Zoo.",
   ],
   "science": "Late Cretaceous Mongolia (~70 Ma). Arms & 52 cm claw cores are known; head, neck & plumage are inferred from relatives.",
   "looks": [
-   {"key": "canon_rust", "label": "Canon · Rust", "tag": "Wild · 3 coats", "icon": "textures/ui/tome/look_therizinosaurus_canon", "spawnId": "qol:look_therizinosaurus_canon", "note": "Main Overworld look: bearded-vulture crest, pouch, claw set A."},
-   {"key": "canon_tiger", "label": "Canon · Tiger", "tag": "Wild coat", "icon": "textures/ui/tome/look_therizinosaurus_canon_tiger", "spawnId": "qol:look_therizinosaurus_canon", "note": "Tiger-heron barred plumage variant with claw set B."},
-   {"key": "canon_ocellated", "label": "Canon · Ocellated", "tag": "Wild coat", "icon": "textures/ui/tome/look_therizinosaurus_canon_ocellated", "spawnId": "qol:look_therizinosaurus_canon", "note": "Ocellated-turkey iridescent tail variant with claw set C."},
+   {"key": "canon_bankiva", "label": "Canon · Bankiva", "tag": "Wild · 2 coats", "icon": "textures/ui/tome/look_therizinosaurus_canon", "spawnId": "qol:look_therizinosaurus_canon", "note": "Main Overworld look: cream, rust and white after the wild junglefowl, dark tail, pouch at the throat."},
+   {"key": "canon_tragopan", "label": "Canon · Tragopan", "tag": "Wild coat", "icon": "textures/ui/tome/look_therizinosaurus_canon_tragopan", "spawnId": "qol:look_therizinosaurus_canon", "note": "The same body in the colours of the tragopan pheasant, bare face included."},
    {"key": "condor", "label": "Guest · Condor", "tag": "Zoo showcase", "icon": "textures/ui/tome/look_therizinosaurus_condor", "spawnId": "qol:look_therizinosaurus_condor", "note": "Andean-condor inspired bare neck, ruff collar & broad wing fans."},
    {"key": "cassowary", "label": "Guest · Cassowary", "tag": "Zoo showcase", "icon": "textures/ui/tome/look_therizinosaurus_cassowary", "spawnId": "qol:look_therizinosaurus_cassowary", "note": "Heavy casque & blue-crimson wattles inspired by cassowary & Gastornis."},
    {"key": "crane", "label": "Guest · Crane", "tag": "Zoo showcase", "icon": "textures/ui/tome/look_therizinosaurus_crane", "spawnId": "qol:look_therizinosaurus_crane", "note": "Banded crest plume, silver neck & dramatic display fans."},
@@ -176,6 +177,7 @@ for n, (where, food, lines) in A.items():
     if not data_only: picture(n)
     name = lang.get(f"entity.qol:{n}.name", n.replace("_", " ").title())
     entry = {"id": "qol:" + n, "name": name, "tame": any(l.startswith("Tame:") for l in lines), "health": health(n), "where": where, "food": food, "lines": lines, "icon": "textures/ui/tome/" + n}
+    if n in SCIENCE: entry["science"] = SCIENCE[n]
     if n in KINGS_FICHA: entry.update(KINGS_FICHA[n])
     data.append(entry)
 # the race and arena lists show every animal of the zoo

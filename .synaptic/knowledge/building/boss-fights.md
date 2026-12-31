@@ -73,6 +73,17 @@ A table of **weights** at each decision, by distance, side, health and body; one
 - **A bolt is only on time if picture, body and sound change in its own tick.** Put the wind-up into the old body, the roar into the first tick of the new one; and aim the bolt at where he IS (`trunkOf`), not where he stood: a cripple lies beside it.
 - One blow may **open** for another: the dung slows, the hand comes. The second must still leave a way out.
 
+## 5b. One hit costs, a chain kills (his order, 2026-12-31)
+
+**His rule:** measured on a player with full health in the best netherite: no simple move kills, not even a grab. Falling for a whole string does: dung, thrown sword, teeth. Held by `boss_chain_test.mjs` (`PRINT=1` lists every move).
+
+- **`sets`**: per body, what a landed move opens (`to`), how long the victim is `slow`, and how often he takes the chance (`p`). The follow-up is owed (`f.owed`) and begins by itself three ticks after the last strike.
+- **`combo`**: each MOVE that hits the same player within the window is one link; each link hurts `step` more. Blows of one flurry are one link. What is done to someone in his hand keeps the count.
+- **Openers must be cheap.** The dung does 1 of 20. Its worth is what it opens.
+- **A follow-up that misses makes the whole rule empty.** Three things made it land: aim with the limb and not the chest (`lane`: claws land a block to the side), an opener throws you back only a third as far, and the slowness lasts until the second blow lands. Still a coin's toss in whole fights, 30 to 70 %.
+- **One dodge ends it.** Never let a follow-up come that nobody could dodge from a standing start.
+- What FromSoftware does, from players' guides (they give no damage per hit): [Malenia](https://www.gameskinny.com/tips/elden-ring-boss-guide-how-to-beat-malenia-blade-of-miquella/) ends strings with a grab, and a weak kick opens her longest ones; the [Orphan of Kos](https://bloodborne.wiki.fextralife.com/Orphan+of+Kos) throws, and if it knocks you down he leaps; the Blood-starved Beast's grab leaves a poison that weighs more than the bite.
+
 ## 6. Weight
 
 - **What carries him decides:** the point where weight presses lies over the feet that stand. He shifts before he lifts. Coming down, hips give, chest a tick later, head last. Big animals hardly bob [S7].
@@ -96,7 +107,8 @@ Switches of `boss_kit.js`, for each new boss too. All mock-tested (`boss_engine_
 | `counter` | who is hit in his own swing is hit harder | 1.35 · 1.35 · 1.4 |
 | `learn` | habits (`boss_habit.js`): leans to the side you always take, late blows for who jumps at once, goes after who backs off, quick ones for the greedy. After three blows, every second time, forgotten when you change | on, all |
 | `heals` | he answers drinking and eating | old · on · on |
-| `crowd` | tougher for each further player | 0.6 · 0.8 · 0.95 |
+| `crowd` | tougher for each further player | 0.6 · 0.8 · 0.75 |
+| `sets`, `combo` | chains, see 5b | window 50 to 54 ticks, +20 % a link, cap 1.7 |
 | fair turns | whom he has not looked at for a while is due | all |
 
 Humbaba's health is the game's own, so brace and crowd are worn as Resistance (steps of a fifth), and `soft` cannot be given to him.

@@ -6,7 +6,7 @@ const ent = (n) => JSON.parse(fs.readFileSync(`${BP}/entities/${n}.json`, "utf8"
 const SIZES = {
   small: ["shrew", "sharovipteryx", "microraptor"],
   medium: ["trilobite", "seagull", "pelican", "frigatebird", "mixopterus", "komodo", "spitter", "kangaroo"],
-  large: ["mantis", "mantis_male", "solifuge", "scorpion", "amblypygid", "uropygid", "anomalocaris", "mosasaur", "elasmosaur", "jaekelopterus", "hatzegopteryx",
+  large: ["mantis", "mantis_male", "gigatitan", "solifuge", "scorpion", "amblypygid", "uropygid", "anomalocaris", "mosasaur", "elasmosaur", "jaekelopterus", "hatzegopteryx",
     "gigantoraptor", "therizinosaurus", "deinocheirus", "maip", "baryonyx", "saurophaganax"],
 };
 const stages = { small: [], medium: ["young"], large: ["young", "teen"] };

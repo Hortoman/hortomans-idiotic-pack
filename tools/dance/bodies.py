@@ -39,6 +39,6 @@ MOBS = {
     "therizinosaurus": dict(hands=[["WR", "WL"]], feet=["PR", "PL"], crawls=False, tail=["tail0", "tail1", "tail2", "tail3", "tail4"], pose=lambda: still("look_therizinosaurus_canon")),
     "alien_kippah": dict(hands=[["armR", "armL"]], feet=["legR", "legL"]),
     "amblypygid": dict(hands=[["clawR", "clawL"], ["tarsus0", "tarsus1"], ["tarsus2", "tarsus3"]], feet=["tarsus4", "tarsus5"], hip="ring0", tilt=78, tail=["ring0", "ring1", "ring2", "ring3"])}
-HIDE = {"therizinosaurus": ("nailb", "nailc")}
+HIDE = {"therizinosaurus": ("nailb", "nailc", "seta_", "billb_", "billc_")}
 GEO = {"solifuge": lambda: ours("qol_solifuge"), "baryonyx": lambda: ours("qol_look_baryonyx_concept"), "therizinosaurus": lambda: ours("qol_look_therizinosaurus_canon"), "alien_kippah": kippah_alien, "dummy": dummy, "humbaba": lambda: ours("qol_look_humbaba_phase1"), "amblypygid": lambda: ours("qol_amblypygid")}
-PAINT = {"solifuge": "textures/entity/qol_solifuge_a.png", "baryonyx": "textures/entity/look_baryonyx_concept_a_blue.png", "therizinosaurus": "textures/entity/look_therizinosaurus_canon_a_rust.png", "humbaba": "textures/entity/look_humbaba_phase1_a.png", "amblypygid": "textures/entity/qol_amblypygid_umber.png"}
+PAINT = {"solifuge": "textures/entity/qol_solifuge_a.png", "baryonyx": "textures/entity/look_baryonyx_concept_a_blue.png", "therizinosaurus": "textures/entity/look_therizinosaurus_canon_a_jungle.png", "humbaba": "textures/entity/look_humbaba_phase1_a.png", "amblypygid": "textures/entity/qol_amblypygid_umber.png"}

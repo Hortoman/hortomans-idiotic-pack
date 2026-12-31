@@ -8,6 +8,7 @@ from pathlib import Path
 RP = Path(__file__).resolve().parents[2] / "QoL_RP"; TURN, SHIFT, BACK = .12, .02, .5
 LOOKS = [f"look_therizinosaurus_{s}" for s in ("canon", "condor", "cassowary", "crane")] + ["look_baryonyx_concept", "look_baryonyx_fossil_mix"]
 EYES = {**{n: ("lid",) for n in LOOKS[:4]}, "look_baryonyx_fossil_mix": ("eyes_",)}
+THINNED = {"look_therizinosaurus_canon"}      # its clips come out of its own program with no key to spare: a second pass moved its pouch by a unit and saved a tenth. Only its eyes are parted
 end = lambda v, k: v[k] if isinstance(v, dict) else v
 same = lambda a, b, e: max(abs(x - y) for x, y in zip(a, b)) <= e
 def thin(ch, tol):
@@ -42,7 +43,7 @@ def tidy(n):
         if c.get("loop") and "anim_time_update" not in c and ".run" not in a and close(c): shut.append(a.rsplit(".", 1)[1])
         for b in c["bones"].values():
             for k, ch in b.items():
-                if isinstance(ch, dict): b[k] = thin(ch, TURN if k == "rotation" else SHIFT)
+                if isinstance(ch, dict) and n not in THINNED: b[k] = thin(ch, TURN if k == "rotation" else SHIFT)
     p.write_text(json.dumps(x, separators=(",", ":")) + "\n"); print(f"{n}: {was // 1000} -> {p.stat().st_size // 1000} KB; now they close: {', '.join(shut) or 'none'}")
 if __name__ == "__main__":
     for n in sys.argv[1:] or LOOKS: tidy(n)
