@@ -77,7 +77,7 @@ His rule (11:31): in phase 4 **the small skull worm is the goal of all fed worms
 | Step | What happens | What you can do |
 |---|---|---|
 | Small | runs, bites, and **waits for food**. Every fed worm that reaches it is swallowed: it gets a tenth bigger, one more of its ribs lights up | kill the carriers; it is weak now, this is when it dies |
-| After **5** meals | `bloom`: stands still, swells, the skull sinks into the flesh | the last chance: it takes double while it swells (4 s) |
+| After **3** meals (mine; with 5 good players never saw the giant), or at once when the tower is dead: that is its rage | `bloom`: stands still, swells, the skull sinks into the flesh | the last chance: it takes double while it swells (4 s) |
 | Giant | a second tower, four fifths as large, **the skull stuck in its open mouth**: that is its weak place. Its health is what the meals gave. 40 s | hit the skull when the mouth opens |
 | Falls | empty or beaten: it folds up, the skull worm crawls out of the heap, small again, 3 s helpless | go for it |
 
@@ -85,6 +85,8 @@ His rule (11:31): in phase 4 **the small skull worm is the goal of all fed worms
 - The first tower pays for the worms (S). So **it feeds the other one with itself**: whoever never touches the skull worm sees tower one shrink and tower two come again and again. It ends only when both are dead; the one that is left rages.
 - **Without cheating:** one ticket for heavy blows between them, changes hands after each blow, at least 1.2 s apart. Never together: a grab with anything, `forest` with `bore`, `scream` with `spit`. Whoever turns his back to one for 3 s gets from it only blows that are heard first. The skull worm comes 12 s after the tower, not at once.
 - A worm never leaps in the same second as a heavy blow lands.
+
+**Phase 4 played as arithmetic** (400 times each): worms ignored: the giant comes again and again and one is bitten some 17 times a minute; a good player ends it in about two minutes and sees the giant once. Nobody got stuck.
 
 ## 5. Warnings, measured
 
@@ -97,4 +99,4 @@ His rule (11:31): in phase 4 **the small skull worm is the goal of all fed worms
 
 ## 6. Still to do, in this order
 
-0. The grown skull worm (`bloom`, the giant with the skull in its mouth, the fall), the worm that goes home (`enter`). 1. Reach, measured (`REACH=1`), then the script. 2. The colour law checked against every move. 3. Fairness and report card with two bodies: the card must also say how often **both** were in their warning at once (goal: never two that need different answers). 4. Sound: each kind of flesh one sound before it moves (dry creak, wet suck, a drip). 5. His test.
+Done 2026-12-31: drawn and moved (`bloom`, `eat`, the grown giant `Tower(crown=True)`, `fold`, worms: `enter`, `nip`); the rules as code with 25 checks (`tools/nyarlathotep/fight/blood.mjs`, `blood_test.mjs play`), mock only. 1. Reach, measured (`REACH=1`), then the script. 2. The colour law checked against every move. 3. Fairness and report card with two bodies: the card must also say how often **both** were in their warning at once (goal: never two that need different answers). 4. Sound: each kind of flesh one sound before it moves (dry creak, wet suck, a drip). 5. His test.
