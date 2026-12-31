@@ -27,14 +27,14 @@ The rows of the [tasks](INDEX.md) that wait for his test, his look or his answer
 | T37 | [ ] | `(him)` No water animal seen in the zoo (2026-12-30), cause not found. Since 2.84.0 the sea scenes hold still figures that need no water; upstairs scenes with water have a bed under it. Ask him whether he sees them now (T3.104) | inline | — | [museum](../knowledge/game/museum-v2.md#water-animals-not-seen-2026-12-30) | 2026-12-30 |
 | T39 | [ ] | `(him)` Dioramas in every wing and the basement, one per species: built, 2.84.0; waits for his look. He can swap any scene | inline | — | [museum](../knowledge/game/museum-v2.md) | 2026-12-30 |
 | T44 | [ ] | `(him)` Stands, track, ruins, crags, residence, Mars towns in the zoo, ants in the Outback: built, 2.84.0; waits for his test. Eight plots and safari room 8 are free for his ideas | inline | — | [zoo island](../knowledge/game/zoo-island.md) | 2026-12-30 |
-| T38 | [ ] (him) | Safari: only the Outback lives, with ants (2.84.0); the rest waits for Alfaromega's special biomes (his word) | playgrounds/T38-safari/tasks.md | — | [safari](../knowledge/game/safari.md) | 2026-12-30 |
-| T35 | [ ] (him) | Museum, two floors, version 3 (2.69.0), waits for his test | playgrounds/T35-museum/tasks.md | — | | 2026-12-30 |
+| T38 | [ ] (him) | Safari: only the Outback lives, with ants (2.84.0); the rest waits for Alfaromega's special biomes (his word) | [tasks](../playgrounds/T38-safari/tasks.md) | — | [safari](../knowledge/game/safari.md) | 2026-12-30 |
+| T35 | [ ] (him) | Museum, two floors, version 3 (2.69.0), waits for his test | [tasks](../playgrounds/T35-museum/tasks.md) | — | | 2026-12-30 |
 | T30 | [ ] (him) | FEATURES.md ordered by type, done 2026-12-29: waits for his word that it reads well | inline | — | | 2026-12-29 |
-| T31 | [ ] (him) | Zoo racetrack: lap timer and animal races (2.58.0), waits for his test | playgrounds/T31-racetrack/tasks.md | — | | 2026-12-29 |
-| T32 | [ ] (him) | Zoo fighting arena (2.59.0), waits for his test | playgrounds/T32-arena/tasks.md | — | | 2026-12-29 |
-| T34 | [ ] (him) | Race and arena menus (mirror matches too), lone fighter, chronometer and boxing bell, then the radio: built in 2.60.0, waits for songs and his test | playgrounds/T34-zoo-menus/tasks.md | — | | 2026-12-29 |
-| T1 | [ ] | `(him)` Ship 1, released as 2.29.0: the sting fix, waits for his test | playgrounds/T3-game-tests/tasks.md | — | | 2026-12-27 |
-| T2 | [ ] | `(him)` Mantis in 2.31.0, waits for his test | playgrounds/T2-mantis/tasks.md | — | | 2026-12-27 |
+| T31 | [ ] (him) | Zoo racetrack: lap timer and animal races (2.58.0), waits for his test | [tasks](../playgrounds/T31-racetrack/tasks.md) | — | | 2026-12-29 |
+| T32 | [ ] (him) | Zoo fighting arena (2.59.0), waits for his test | [tasks](../playgrounds/T32-arena/tasks.md) | — | | 2026-12-29 |
+| T34 | [ ] (him) | Race and arena menus (mirror matches too), lone fighter, chronometer and boxing bell, then the radio: built in 2.60.0, waits for songs and his test | [tasks](../playgrounds/T34-zoo-menus/tasks.md) | — | | 2026-12-29 |
+| T1 | [ ] | `(him)` Ship 1, released as 2.29.0: the sting fix, waits for his test | [tasks](../playgrounds/T3-game-tests/tasks.md) | — | | 2026-12-27 |
+| T2 | [ ] | `(him)` Mantis in 2.31.0, waits for his test | [tasks](../playgrounds/T2-mantis/tasks.md) | — | | 2026-12-27 |
 | T6 | [ ] | `(him)` Anomalocaris, rideable swimmer (2.33.0), waits for his test | inline | — | | 2026-12-27 |
 | T14 | [ ] | `(him)` Mosasaur rideable with leap (2.31.0), waits for his test | inline | — | | 2026-12-27 |
 | T15 | [ ] | `(him)` Elasmosaur rideable with leap, no fishing (2.31.0), waits for his test | inline | — | | 2026-12-27 |
@@ -43,22 +43,22 @@ The rows of the [tasks](INDEX.md) that wait for his test, his look or his answer
 | T21 | [ ] | `(him)` Brown shrew (2.32.0), waits for his test | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
 | T22 | [ ] | `(him)` Jaekelopterus mount, three colours (2.32.0), waits for his test | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
 | T23 | [ ] | `(him)` Mixopterus, three colours (2.32.0), waits for his test | inline | — | [looks](../knowledge/game/new-beasts.md) | 2026-12-27 |
-| T9 | [ ] | `(him)` Ants: raid, craters, colony hunt and rideable soldier all built (2.48.0), waits for his test | playgrounds/T9-ants/tasks.md | — | | 2026-12-27 |
-| T3 | [ ] | `(him)` Tests only he can do, all together on the day he chooses | playgrounds/T3-game-tests/tasks.md | — | | 2026-12-27 |
-| T4 | [ ] | `(him)` Questions only he can answer, one test with options | playgrounds/T4-questions/tasks.md | — | | 2026-12-27 |
+| T9 | [ ] | `(him)` Ants: raid, craters, colony hunt and rideable soldier all built (2.48.0), waits for his test | [tasks](../playgrounds/T9-ants/tasks.md) | — | | 2026-12-27 |
+| T3 | [ ] | `(him)` Tests only he can do, all together on the day he chooses | [tasks](../playgrounds/T3-game-tests/tasks.md) | — | | 2026-12-27 |
+| T4 | [ ] | `(him)` Questions only he can answer, one test with options | [tasks](../playgrounds/T4-questions/tasks.md) | — | | 2026-12-27 |
 | T5 | [ ] | `(him)` Trilobite, in 2.29.0 | inline | — |  | 2026-12-27 |
-| T24 | [ ] | `(him)` Growth stages and breeding (2.37.0), waits for his test | playgrounds/T24-growth/tasks.md | — | [growth](../knowledge/game/growth.md) | 2026-12-27 |
-| T25 | [ ] (him) | Zoo dimension, a testing museum from the Cheats menu (his order of 2026-12-28; built in 2.40.0, island and dome in 2.51.0) | playgrounds/T25-zoo/tasks.md | — | | 2026-12-28 |
-| T26 | [ ] | `(him)` Mount whistle built in 2.49.0, waits for his test | playgrounds/T26-whistle/tasks.md | P24 | | 2026-12-28 |
-| T27 | [ ] | `(him)` Tome (field guide) built in 2.50.0, waits for his test | playgrounds/T27-field-guide/tasks.md | P25 | | 2026-12-28 |
+| T24 | [ ] | `(him)` Growth stages and breeding (2.37.0), waits for his test | [tasks](../playgrounds/T24-growth/tasks.md) | — | [growth](../knowledge/game/growth.md) | 2026-12-27 |
+| T25 | [ ] (him) | Zoo dimension, a testing museum from the Cheats menu (his order of 2026-12-28; built in 2.40.0, island and dome in 2.51.0) | [tasks](../playgrounds/T25-zoo/tasks.md) | — | | 2026-12-28 |
+| T26 | [ ] | `(him)` Mount whistle built in 2.49.0, waits for his test | [tasks](../playgrounds/T26-whistle/tasks.md) | P24 | | 2026-12-28 |
+| T27 | [ ] | `(him)` Tome (field guide) built in 2.50.0, waits for his test | [tasks](../playgrounds/T27-field-guide/tasks.md) | P25 | | 2026-12-28 |
 | T28 | [ ] | `(him)` Audit of Babel and zoo: leftovers removed, double build fixed (2.50.2), waits for his test | inline | — | [babel](../knowledge/game/babel.md) | 2026-12-28 |
-| T11 | [ ] | `(him)` Humbaba, the boss on top of Babel: **2.0 released in 2.98.0** (new bodies, waking, rhythm, a last body that comes apart in fifteen states, beheadings, bolts on time). He saw it all on live pages and passed it; never opened in the game. Now **only fixes**, after his test (T3.132 to T3.134). Difficulty in mocks: a player with everything beats him 27 times in 40 | [work of 2.0](../../tools/humbaba/two/README.md) · playgrounds/T11-humbaba/fight.md | — | | 2026-12-31 |
+| T11 | [ ] | `(him)` Humbaba, the boss on top of Babel: **2.0 released in 2.98.0** (new bodies, waking, rhythm, a last body that comes apart in fifteen states, beheadings, bolts on time). He saw it all on live pages and passed it; never opened in the game. Now **only fixes**, after his test (T3.132 to T3.134). Difficulty in mocks: a player with everything beats him 27 times in 40 | [work of 2.0](../../tools/humbaba/two/README.md) · [fight](../playgrounds/T11-humbaba/fight.md) | — | | 2026-12-31 |
 
 ## Closed
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
-| T33 | [-] | Radio block and portable radio: moved into T34 (his order) | playgrounds/T33-radio/tasks.md | — | | 2026-12-29 |
+| T33 | [-] | Radio block and portable radio: moved into T34 (his order) | [tasks](../playgrounds/T33-radio/tasks.md) | — | | 2026-12-29 |
 | T16 | [x] | Hatzegopteryx rideable, throat pouch (2.31.0): works, he says (2026-12-30) | inline | — | | 2026-12-30 |
 | T19 | [x] | Claw giants, three colours each (2.31.0): works, he says (2026-12-30) | inline | — | | 2026-12-30 |
 | T20 | [x] | Claw hunters, three colours each (2.31.0): works, he says (2026-12-30) | inline | — | | 2026-12-30 |

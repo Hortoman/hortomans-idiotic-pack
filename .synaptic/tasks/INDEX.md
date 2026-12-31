@@ -17,8 +17,8 @@ Marked `(later)`. Skip them until he speaks of them, then the row goes up to "Op
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
-| T29 | [ ] (later) | Two kings, design: Alfaromega took up the Baryonyx (2026-12-29); the pair stays Alfaromega's | playgrounds/T29-two-kings/tasks.md | P28 | his last eye feedback saved there | 2026-12-29 |
-| T10 | [ ] | `(later)` Mars overhaul: ground, sediments, ores, caves, then creatures (ordered 2026-12-28) | playgrounds/T10-mars/tasks.md | — | | 2026-12-26 |
+| T29 | [ ] (later) | Two kings, design: Alfaromega took up the Baryonyx (2026-12-29); the pair stays Alfaromega's | [tasks](../playgrounds/T29-two-kings/tasks.md) | P28 | his last eye feedback saved there | 2026-12-29 |
+| T10 | [ ] | `(later)` Mars overhaul: ground, sediments, ores, caves, then creatures (ordered 2026-12-28) | [tasks](../playgrounds/T10-mars/tasks.md) | — | | 2026-12-26 |
 
 ## How a row moves
 

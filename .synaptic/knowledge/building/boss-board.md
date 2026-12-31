@@ -19,7 +19,7 @@ What he asked for (2026-12-31): his boss chats talk through this brain, "turbo s
 
 ## Who is on what
 
-Read from the commits of 2026-12-31. It is information, not a lock; state and next step stand in [tasks](../../tasks/INDEX.md).
+Read from the commits of 2026-12-31. It is information, not a lock; state and next step stand in [tasks](../../tasks/INDEX.md), and in [waiting](../../tasks/waiting.md) once a boss waits for his test.
 
 | Boss | Works in | Knows best |
 |---|---|---|
