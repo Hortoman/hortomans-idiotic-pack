@@ -2,6 +2,14 @@
 
 **The plan and the state of this boss.** **Row:** T50 · **Status:** head C, the grin, in its fifth round, with a light version of 454 faces for all phases together (2026-12-30); not exported, not in the pack. **Body: he picked C, the starved; then asked for less lizard: third round, the unborn; "looks pretty good"; fourth round, one skin, new mouths, ready to be parted, drawn (2026-12-30); waits for his word.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why so: [combat system](../../knowledge/building/boss-fights.md). When station 6 comes, `tools/boss/new_boss.py` makes the script; this page stays.
 
+## Released together with the view from behind (his order, 2026-12-31, 02:55)
+
+For the chat that builds the hydra. T51 (third person by itself on a mount or in a grab) is finished, mock-tested and on main; it goes out **in the hydra's release**, not before.
+
+- **Nothing to build for it:** `boss_kit.js` tells the camera whenever `f.held` has a player and the clip has `held`. If the hydra ever holds somebody in another way, call `gripped(player)` from `thirdview.js` in each tick of the hold.
+- **At the release:** put the ready changelog line of [the mount note](../../knowledge/building/piece-mount.md#the-view-from-behind-t51-2026-12-31) beside the hydra's; in `FEATURES.md` change "in the next version" at "See yourself from behind" to the number; the same in T3.116 and the row of T51.
+- **What stops a release today** (seen 2026-12-31, 02:50): `handoff_check.py` wants module map rows for `hydra.js` and `hydra_data.js`, and a dance or a reason for six hydra bodies; `hydra_test` had 15 FAIL lines (fights that do not come to an end); `sheets_test` says the sheet of `hydra_plate` has another shape than its picture, and that the hydra's bodies have empty rows or an empty half.
+
 ## The entire set of moves and the behaviour (his order, 2026-12-31, 01:25)
 
 - **His words, tidied:** "We basically have it. Make the parts answer each other more, as if they hit each other; remember there are four phases plus the twins; you can build the entire set of animations and the behaviour now."
