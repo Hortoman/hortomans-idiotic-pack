@@ -149,7 +149,7 @@ _A = {}
 def scene(animal, old=False):
     """what every arrow needs: animal, clips, controller, and the list of arrows as (name, wish, speed, seconds)"""
     import importlib, quad_check as C
-    M = importlib.import_module(f"quad_{animal}"); g = M.rig(); clips = C.old(g, animal) if old else drawn(animal, M, g); T = plain(animal) if old else row(animal); ctl = controller(animal, T, None if old else M.halts(g)); n = len(T["moves"]); U = C.STEP[animal]; v = U / clips["walk"].sec; still = lambda t: 0.; long = lambda k: clips[T["moves"][k - 1]].sec; J = []
+    M = importlib.import_module(f"quad_{animal}"); g = M.rig(); clips = C.old(g, animal) if old else drawn(animal, M, g); T = plain(animal) if old else row(animal); ctl = controller(animal, T, None if old else M.halts(g)); n = len(T["moves"]); U = T.get("stride") or C.STEP[animal]; v = U / clips["walk"].sec; still = lambda t: 0.; long = lambda k: clips[T["moves"][k - 1]].sec; J = []
     for k in range(1, n + 1): J.append((f"0 > {k} > 0", lambda t, k=k: k if .5 <= t < .5 + max(1.2, long(k) * .5) else 0, still, .5 + long(k) + 5.2))
     J += [(f"{a} > {c}", lambda t, a=a, c=c: a if t < 2.3 + .45 * long(a) else c, still, 2.3 + long(a) + 5.) for a in range(1, n + 1) for c in range(1, n + 1) if a != c]
     for i in range(1, 9): t1 = 1. + (i - .5) / 8 * U / v; J.append((f"first step, stop {i}/8", lambda t: 0, lambda t, t1=t1: v if 1. <= t < t1 else 0., t1 + 1.6))
@@ -160,10 +160,10 @@ def _arrow(a):
     animal, old, i, frozen = a
     if (animal, old) not in _A: _A[animal, old] = scene(animal, old)
     import quad_check as C
-    M, g, b, clips, ctl, J = _A[animal, old]; S = states(ctl); name, wish, speed, sec = J[i]; p, f, gr = until(ctl, clips, g.m, wish, speed, sec, frozen); o = C.measure(b, Reel(name, f, gr, p.dt), brief=True); lim = {}
+    M, g, b, clips, ctl, J = _A[animal, old]; S = states(ctl); name, wish, speed, sec = J[i]; p, f, gr = until(ctl, clips, g.m, wish, speed, sec, frozen, g.unit); o = C.measure(b, Reel(name, f, gr, p.dt), brief=True); lim = {}
     for c in {c for _, s in p.log for c in names(S[s])}:
         for k, x in C.limits(clips[c]).items(): lim[k] = max(lim.get(k, 0), x)
-    lim["slide"] += 32 * max(b_ - a_ for a_, b_ in zip(p.ground, p.ground[1:]))          # the game sees the speed one picture after the animal has set off: that much ground goes by under standing feet, and no controller can help it
+    lim["slide"] += g.unit * max(b_ - a_ for a_, b_ in zip(p.ground, p.ground[1:]))          # the game sees the speed one picture after the animal has set off: that much ground goes by under standing feet, and no controller can help it
     return {k: (o[k], o.get(k + "_at", ""), lim[k]) for k in FIRST}, p.log
 def arrows(animal, old=False, only=None):
     """every arrow, and moves cut short: one line each, the worse of the two readings of the page"""
@@ -183,7 +183,7 @@ def day(animal, path=None, size=(720, 450)):
     """the film of a day: states, blends and ground from the player, one camera. The pilot says in DAY what is asked and when. -> pictures, 20 a second"""
     import importlib; from multiprocessing import get_context; from PIL import Image
     M = importlib.import_module(f"quad_{animal}"); g = M.rig(); d = M.DAY; clips = drawn(animal, M, g); ctl = controller(animal, halts=M.halts(g)); v = clips["walk"].step / clips["walk"].sec
-    wish = lambda t: next(k for a, k in reversed(d["wish"]) if t >= a); p, f, gr = until(ctl, clips, g.m, wish, lambda t: v if d["walk"][0] <= t < d["walk"][1] else 0., d["sec"], False); n = [next((s, a) for a, s in reversed(p.log) if a <= i / 60 + 1e-6) for i in range(len(f))]
+    wish = lambda t: next(k for a, k in reversed(d["wish"]) if t >= a); p, f, gr = until(ctl, clips, g.m, wish, lambda t: v if d["walk"][0] <= t < d["walk"][1] else 0., d["sec"], False, g.unit); n = [next((s, a) for a, s in reversed(p.log) if a <= i / 60 + 1e-6) for i in range(len(f))]
     _A["day"] = M, g, f, gr, n, d["cam"], d.get("thing"); N = round(d["sec"] * 20)
     with get_context("fork").Pool(4) as q: fr = [Image.fromarray(x) for x in q.imap(_shot, [(i, size) for i in range(N)], chunksize=4)]
     if path: fr[0].save(path, save_all=True, append_images=fr[1:], duration=50, loop=0, quality=72, method=3)
