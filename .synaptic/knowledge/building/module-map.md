@@ -145,6 +145,13 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | queen.js | the queen: eats, lays, defends herself |
 | nests.js | anthills that rise in the world, when their nest is dug, the finder |
 | ecosystem.js | off by default: a record of prey, plants and ants for each region, traces on arrival, and the budget `spawns.js` asks before adding an animal ([how](ecosystem.md)) |
+| floor.js | off by default: the floor of the giant taiga: one record for each square of 96 blocks, days worked out on arrival, litter, and what a trade may ask of the land ([how](../game/redwood-floor.md)) |
+| floor_log.js | the first trade: lays a hollow log, termites come out when it is opened, black earth and five small trees at the end |
+| floor_grave.js | empty, already asked by floor.js: a small dead animal sinks |
+| floor_dung.js | empty, already asked by floor.js: the dung beetle's holes |
+| floor_fire.js | empty, already asked by floor.js: the quiet fire |
+| floor_sap.js | empty, already asked by floor.js: rhinoceros beetles at the oak |
+| floor_night.js | empty, already asked by floor.js: the shrews' twitter and silence |
 | herds.js | off by default: herds that travel as a record, a few heads real near a player, the rest drawn seven at a time by `qol:far_herd` ([how](large-scale.md)) |
 | director.js | off by default: who may turn up near a player: a deck without repeats, a pause, a ceiling by the memory of the device ([how](large-scale.md)) |
 | anthill.js | mound, plan and digging of the nest |

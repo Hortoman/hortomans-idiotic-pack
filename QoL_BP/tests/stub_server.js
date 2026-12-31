@@ -16,3 +16,4 @@ export const BlockPermutation = { resolve: (id, st) => (early("BlockPermutation"
 globalThis.__fire = (grp, name, e) => { for (const f of subs[grp + "." + name] || []) f(e); };
 export const ItemLockMode = { inventory: "inventory", none: "none", slot: "slot" };
 export class EnchantmentType { constructor(id) { this.id = id; } }
+export class BlockVolume { constructor(from, to) { this.from = from; this.to = to; } }
