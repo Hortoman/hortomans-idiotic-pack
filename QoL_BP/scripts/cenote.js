@@ -1,4 +1,4 @@
-// THE CENOTE where the pale hydra lies. 2.92.0 (owner 2026-12-31): a round cavern full of pillars, one hole in its roof straight over the boss so that daylight falls on it, a stream in by one tunnel and out by another,
+// THE CENOTE where the pale hydra lies. 2.92.0 (owner 2026-12-31): a round cavern full of pillars, one long shaft from the surface straight down over the boss so that daylight falls on it, a stream in by one tunnel and out by another,
 // joined to caves the game made. cenote_plan.js draws it; this file chooses where, looks at the land, digs, dresses it and lays the hydra in it. One hydra for each cave, for good.
 // Dug by script and not by world generation, because the hole has to end at whatever height the land has, and the tunnels have to find caves that exist. NOT TESTED IN GAME.
 import { world, system } from "@minecraft/server";
@@ -37,16 +37,16 @@ export function* digging(dim, key, s, force) {
     const G = [], bare = design({ seed: s.seed, F: 0, S: 60 }); let wet = 0, made;
     for (let x = -48; x <= 48; x += 8) { for (let z = -48; z <= 48; z += 8) { const g = surface(dim, s.x + x, s.z + z); if (!g) return "far"; G.push([x, z, g.y]); if (g.wet) wet++; if (MADE.test(g.id) || MADE.test(id(dim, s.x + x, g.y + 1, s.z + z))) made = g.id; } yield; }
     for (let x = -12; x <= 12 && !made; x += 3) { for (let z = -12; z <= 12; z += 3) { const g = surface(dim, s.x + x, s.z + z); if (!g) return "far"; if (g.wet && Math.hypot(x, z) < 13) wet += 5; if (MADE.test(g.id)) made = g.id; } yield; }
-    const S = surface(dim, s.x, s.z).y; let F = S - 11 - bare.H; for (const [x, z, y] of G) { const d = Math.hypot(x, z); if (d < 44) F = Math.min(F, y - 8 - Math.round(4 + (bare.H - 4) * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, d / 41), 3.2)), 0.55))); }
-    if (made && !force) return "no: something is built there"; if (wet > 14 && !force || wet > 40) return "no: water lies over it"; if (S - F > 66 || F < -44) return "no: the land is too steep";
+    const S = surface(dim, s.x, s.z).y; let F = Math.max(-50, S - bare.deep - bare.H); for (const [x, z, y] of G) { const d = Math.hypot(x, z); if (d < 44) F = Math.min(F, y - 8 - Math.round(4 + (bare.H - 4) * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, d / 41), 3.2)), 0.55))); }
+    if (made && !force) return "no: something is built there"; if (wet > 14 && !force || wet > 40) return "no: water lies over it"; if (F < -50 || S - F - bare.H < 28) return "no: the land is too steep";
     if (!force) for (let x = -40; x <= 40; x += 5) { for (let z = -40; z <= 40; z += 5) for (let y = F; y < F + bare.H; y += 4) if (MADE.test(id(dim, s.x + x, y, s.z + z))) return "no: something is built below"; yield; }
     // ---- 2. wild caves for the water to come from and go to
     const found = []; let n = 0;
-    for (let x = -96; x <= 96; x += 4) for (let z = -96; z <= 96; z += 4) { const d = Math.hypot(x, z); if (d < 54 || d > 96) continue; const top = surface(dim, s.x + x, s.z + z)?.y ?? S; for (let y = F - 24; y < Math.min(F + 24, top - 9); y += 3) { if (++n % 420 === 0) yield; const c = cave(dim, s.x + x, y, s.z + z); if (c) { found.push({ x, z, y: c.y, big: c.big, d }); y += 6; } } }
+    for (let x = -96; x <= 96; x += 4) for (let z = -96; z <= 96; z += 4) { const d = Math.hypot(x, z); if (d < 54 || d > 96) continue; const top = surface(dim, s.x + x, s.z + z)?.y ?? S; for (let y = Math.max(-58, F - 24); y < Math.min(F + 24, top - 9); y += 3) { if (++n % 420 === 0) yield; const c = cave(dim, s.x + x, y, s.z + z); if (c) { found.push({ x, z, y: c.y, big: c.big, d }); y += 6; } } }
     const cost = (c, dir) => c.d + Math.abs(c.y - F - dir * 7) * 1.6 - c.big * 3 + ((c.y - F) * dir < 0 ? 60 : 0) + (Math.abs(c.y - F) > (c.d - 46) * 0.55 ? 80 : 0); let best;
     const U = [...found].sort((a, b) => cost(a, 1) - cost(b, 1)).slice(0, 40), W = [...found].sort((a, b) => cost(a, -1) - cost(b, -1)).slice(0, 40), gap = (a, b) => Math.abs(((Math.atan2(a.z, a.x) - Math.atan2(b.z, b.x)) % 6.2832 + 9.4248) % 6.2832 - 3.1416);
     for (const u of [undefined, ...U]) for (const w of [undefined, ...W]) { if (u && w && gap(u, w) < 1.7) continue; const c = (u ? cost(u, 1) : 150) + (w ? cost(w, -1) : 150); if (!best || c < best.c) best = { c, u, w }; }
-    const cut = (q) => q && { x: q.x, y: q.y, z: q.z }; s = put(key, { x: s.x, z: s.z, seed: s.seed, F, S, H: bare.H, up: cut(best.u), down: cut(best.w), st: "digging", n: 0 }); yield;
+    const cut = (q) => q && { x: q.x, y: q.y, z: q.z }; s = put(key, { x: s.x, z: s.z, seed: s.seed, F, S, H: bare.H, L: bare.deep, up: cut(best.u), down: cut(best.w), st: "digging", n: 0 }); yield;
   }
   // ---- 3. dig
   const D = design(s), C = columns(D); say(s, "§7§oThe ground hums.");
@@ -56,7 +56,7 @@ export function* digging(dim, key, s, force) {
     if (i % BUSY === BUSY - 1) { if (i % (BUSY * 10) === BUSY * 10 - 1) put(key, { n: i }); for (const p of near(s, D.hole + 6)) try { p.addEffect("slow_falling", 200, { showParticles: false }); } catch {} yield; }
   }
   // ---- 4. dress it
-  let n = 0; for (const [x, y, z, w, k] of finery(D)) { try { grow(dim, s.x + x, y, s.z + z, w, k, s.F); } catch (e) { warnOnce("cenote-grow", e); } if (w === "root" || ++n % 24 === 0) yield; }
+  let n = 0; for (const [x, y, z, w, k] of finery(D)) { try { grow(dim, s.x + x, y, s.z + z, w, k, s.F, s); } catch (e) { warnOnce("cenote-grow", e); } if (w === "root" || ++n % 24 === 0) yield; }
   put(key, { st: "done", n: undefined }); say(s, "§7§oSomewhere near, daylight has found a way down."); return "done";
 }
 /** Air one can stand in, a rock floor under it and a roof over it: { y: its floor, big } */
@@ -72,12 +72,13 @@ function lay(dim, x, z, a, b, w, g) {
 const SIDES = [[0, 1, 1], [-1, 0, 2], [0, -1, 4], [1, 0, 8]];          // vine_direction_bits: south, west, north, east
 /** a vine needs a wall. Down from here while there is air, on every side that has rock */
 function creeper(dim, x, y, z, n) { let on = 0; for (let i = 0; i < n; i++, y--) { if (!/air$/.test(id(dim, x, y, z))) return; const m = SIDES.reduce((q, [a, c, bit]) => { const t = id(dim, x + a, y, z + c); return q | (/air$|water|vine|none|carpet|grass$|fern/.test(t) ? 0 : bit); }, 0); on = m || on; if (!on) return; cmd(dim, `setblock ${x} ${y} ${z} vine ["vine_direction_bits"=${on}]`); } }
-function grow(dim, x, y, z, w, n, F) {
+function grow(dim, x, y, z, w, n, F, o) {
   const air = (q) => /air$/.test(id(dim, x, q, z)), set = (q, b) => cmd(dim, `setblock ${x} ${q} ${z} ${b}`), roofAt = () => { if (!air(y)) return undefined; let q = y; while (q < y + 40 && air(q)) q++; return air(q) ? undefined : q - 1; }, floorAt = () => { if (!air(y)) return undefined; let q = y; while (q > F - 3 && air(q - 1)) q--; return q; };
   if (w === "light") { if (air(y)) set(y, "light_block_10"); return; }
   if (w === "vine") return creeper(dim, x, y, z, n);
   if (w === "root") {          // n: a short one, it ends high over the floor. A long one has vines all the way on one side: the ladder
-    const g = surface(dim, x + Math.sign(x || 1) * 3, z + Math.sign(z || 1) * 3)?.y ?? y + 30; let to = y; while (to < g - 1 && air(to + 1)) to++; cmd(dim, `fill ${x} ${y} ${z} ${x} ${to} ${z} mangrove_roots`); SIDES.forEach(([a, c, bit], k) => { const full = !n && k === (Math.abs(x) > Math.abs(z) ? 3 : 0); for (let q = y; q <= to; q++) if ((full || Math.sin(q * 0.55 + k * 2.1 + x) + Math.sin(q * 0.21 + z * 1.7 + k) > 0.75) && /air$/.test(id(dim, x - a, q, z - c))) cmd(dim, `setblock ${x - a} ${q} ${z - c} vine ["vine_direction_bits"=${bit}]`); }); if (n) return; for (const [a, c, bit] of SIDES) for (let q = y - 1; q > F && q > y - 3; q--) if (/air$/.test(id(dim, x - a, q, z - c))) cmd(dim, `setblock ${x - a} ${q} ${z - c} vine ["vine_direction_bits"=${bit}]`); return; }
+    const cx = x - (o?.x ?? 0), cz = z - (o?.z ?? 0), inner = Math.abs(cx) > Math.abs(cz) ? (cx > 0 ? 3 : 1) : cz > 0 ? 0 : 2, roof = y + 60; let to = y; while (to < roof && air(to + 1)) to++; if (to === roof) return;          // it hangs from the shelf or from rock, never from nothing
+    cmd(dim, `fill ${x} ${y} ${z} ${x} ${to} ${z} mangrove_roots`); SIDES.forEach(([a, c, bit], k) => { const full = !n && k === inner; for (let q = y; q <= to; q++) if ((full || Math.sin(q * 0.55 + k * 2.1 + x) + Math.sin(q * 0.21 + z * 1.7 + k) > 0.75) && /air$/.test(id(dim, x - a, q, z - c))) cmd(dim, `setblock ${x - a} ${q} ${z - c} vine ["vine_direction_bits"=${bit}]`); }); if (n) return; for (const [a, c, bit] of SIDES) for (let q = y - 1; q > F && q > y - 3; q--) if (/air$/.test(id(dim, x - a, q, z - c))) cmd(dim, `setblock ${x - a} ${q} ${z - c} vine ["vine_direction_bits"=${bit}]`); return; }
   if (w === "spike") { const r = roofAt(); if (!r || r - n < F + 5) return; if (n > 1) cmd(dim, `fill ${x} ${r - n + 2} ${z} ${x} ${r} ${z} dripstone_block`); set(r - n + 1, 'pointed_dripstone ["dripstone_thickness"="tip","hanging"=true]'); return; }
   if (w === "berries") { const r = roofAt(); if (!r || r - n < F + 6) return; for (let i = 0; i < n; i++) set(r - i, i === n - 1 ? "cave_vines_head_with_berries" : i % 2 ? "cave_vines_body_with_berries" : "cave_vines"); return; }
   if (w === "hair") { const r = roofAt(); if (r) set(r, "hanging_roots"); return; }

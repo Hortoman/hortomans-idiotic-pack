@@ -40,7 +40,7 @@ exports.layAsleep = layAsleep, exports.strays = strays;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.Land = exports.HIGH = exports.LOW = exports.HALF = void 0;
 const cenote_plan_js_1 = require("./cenote_plan.js");
-exports.HALF = 116, exports.LOW = -20, exports.HIGH = 110;
+exports.HALF = 116, exports.LOW = -62, exports.HIGH = 96;
 const W = exports.HALF * 2 + 1, TALL = exports.HIGH - exports.LOW;
 class Land {
     constructor(seed = 1, { made, sea, flat } = {}) {
@@ -57,9 +57,9 @@ class Land {
         for (let x = -exports.HALF; x <= exports.HALF; x++)
             for (let z = -exports.HALF; z <= exports.HALF; z++) {
                 const g = this.g(x, z, flat);
-                const c1 = (0, cenote_plan_js_1.noise)(x, z, 34, seed + 3), c2 = (0, cenote_plan_js_1.noise)(x + 200, z, 30, seed + 4), y1 = 22 + (0, cenote_plan_js_1.noise)(x, z, 60, seed + 5) * 34, y2 = 12 + (0, cenote_plan_js_1.noise)(x + 99, z, 60, seed + 6) * 40;
+                const c1 = (0, cenote_plan_js_1.noise)(x, z, 34, seed + 3), c2 = (0, cenote_plan_js_1.noise)(x + 200, z, 30, seed + 4), y1 = -30 + (0, cenote_plan_js_1.noise)(x, z, 60, seed + 5) * 46, y2 = -36 + (0, cenote_plan_js_1.noise)(x + 99, z, 60, seed + 6) * 62;
                 for (let y = exports.LOW; y <= g; y++) {
-                    let b = y === g ? grass : y > g - 4 ? dirt : y < 4 ? deep : (0, cenote_plan_js_1.noise)(x + y * 3, z, 9, seed + 8) > 0.86 ? tuff : (0, cenote_plan_js_1.noise)(x + y * 3, z + 70, 8, seed + 9) > 0.88 ? gravel : stone;
+                    let b = y === g ? grass : y > g - 4 ? dirt : y < 0 ? deep : (0, cenote_plan_js_1.noise)(x + y * 3, z, 9, seed + 8) > 0.86 ? tuff : (0, cenote_plan_js_1.noise)(x + y * 3, z + 70, 8, seed + 9) > 0.88 ? gravel : stone;
                     if (y < g - 6 && (Math.abs(c1 - 0.5) < 0.05 && Math.abs(y - y1) < 3.6 || Math.abs(c2 - 0.5) < 0.05 && Math.abs(y - y2) < 3.2))
                         b = 0;
                     this.a[this.i(x, y, z)] = b;
@@ -456,9 +456,9 @@ function view(v) {
     for (const b of $("views").children)
         b.setAttribute("aria-pressed", b.dataset.v === v);
     if (v === "above")
-        orbit = { a: orbit.a, h: 0.95, d: 62, y: s.S };
+        orbit = { a: orbit.a, h: 1.12, d: 58, y: s.S };
     if (v === "whole") {
-        orbit = { a: orbit.a, h: 0.3, d: 104, y: s.F + 10 };
+        orbit = { a: orbit.a, h: 0.3, d: 150, y: s.F + 34 };
         cut = true;
     }
     else
@@ -484,6 +484,21 @@ function view(v) {
         yaw = a;
         pitch = 0.12;
     }
+    if (v === "shaft") {
+        let b;
+        for (let a = 0; a < 6.28; a += 0.1)
+            for (let d = D.hole - 3; d < D.hole + 1; d += 0.5) {
+                const x = Math.cos(a) * d, z = Math.sin(a) * d;
+                for (let y = s.F + D.H + 12; y < s.F + D.H + 24; y++)
+                    if (box(x, y - 1, z) && free(x, y, z) && (!b || y > b[1]))
+                        b = [x, y, z];
+            }
+        if (b) {
+            eye = [b[0], b[1] + 1.62, b[2]];
+            yaw = Math.atan2(b[0], b[2]);
+            pitch = -0.5;
+        }
+    }
     if (t) {
         const i = Math.min(t.length - 1, 15), p = t[i], q = t[0];
         eye = stand(p[0] + 0.5, p[2] + 0.5, p[1]);
@@ -495,11 +510,11 @@ function view(v) {
         lamp = l;
         $("lamp").setAttribute("aria-pressed", !!l);
     }
-    const S = { above: ["The hole", "from above; drag to turn, pinch to come closer"], whole: ["Cut open", "the hall, its pillars and the stream along the wall"], rim: ["At the edge", "roots with vines are the way down: jump against them to climb"], floor: ["In the hall", "drag to look, stick to walk"], up: ["Upstream", "the tunnel the water comes from; turn round for the wild cave"], down: ["Downstream", "where the water leaves; turn round for the wild cave"] }[v];
+    const S = { above: ["The hole", "from above; drag to turn, pinch to come closer"], whole: ["Cut open", "the hall, its pillars and the stream along the wall"], rim: ["At the edge", "a shelf winds down along the wall"], shaft: ["In the shaft", "stay on the shelf; for the last stretch climb down the vines on the roots"], floor: ["In the hall", "drag to look, stick to walk"], up: ["Upstream", "the tunnel the water comes from; turn round for the wild cave"], down: ["Downstream", "where the water leaves; turn round for the wild cave"] }[v];
     $("ttl").textContent = S[0];
     $("sub").textContent = S[1];
 }
-for (const [v, n] of [["above", "From above"], ["rim", "At the edge"], ["floor", "In the hall"], ["up", "Upstream"], ["down", "Downstream"], ["whole", "Cut open"]]) {
+for (const [v, n] of [["above", "From above"], ["rim", "At the edge"], ["shaft", "In the shaft"], ["floor", "In the hall"], ["up", "Upstream"], ["down", "Downstream"], ["whole", "Cut open"]]) {
     const b = document.createElement("button");
     b.textContent = n;
     b.dataset.v = v;
@@ -686,7 +701,7 @@ function* digging(dim, key, s, force) {
             yield;
         }
         const S = surface(dim, s.x, s.z).y;
-        let F = S - 11 - bare.H;
+        let F = Math.max(-50, S - bare.deep - bare.H);
         for (const [x, z, y] of G) {
             const d = Math.hypot(x, z);
             if (d < 44)
@@ -696,7 +711,7 @@ function* digging(dim, key, s, force) {
             return "no: something is built there";
         if (wet > 14 && !force || wet > 40)
             return "no: water lies over it";
-        if (S - F > 66 || F < -44)
+        if (F < -50 || S - F - bare.H < 28)
             return "no: the land is too steep";
         if (!force)
             for (let x = -40; x <= 40; x += 5) {
@@ -714,7 +729,7 @@ function* digging(dim, key, s, force) {
                 if (d < 54 || d > 96)
                     continue;
                 const top = surface(dim, s.x + x, s.z + z)?.y ?? S;
-                for (let y = F - 24; y < Math.min(F + 24, top - 9); y += 3) {
+                for (let y = Math.max(-58, F - 24); y < Math.min(F + 24, top - 9); y += 3) {
                     if (++n % 420 === 0)
                         yield;
                     const c = cave(dim, s.x + x, y, s.z + z);
@@ -736,7 +751,7 @@ function* digging(dim, key, s, force) {
                     best = { c, u, w };
             }
         const cut = (q) => q && { x: q.x, y: q.y, z: q.z };
-        s = put(key, { x: s.x, z: s.z, seed: s.seed, F, S, H: bare.H, up: cut(best.u), down: cut(best.w), st: "digging", n: 0 });
+        s = put(key, { x: s.x, z: s.z, seed: s.seed, F, S, H: bare.H, L: bare.deep, up: cut(best.u), down: cut(best.w), st: "digging", n: 0 });
         yield;
     }
     const D = (0, cenote_plan_js_1.design)(s), C = (0, cenote_plan_js_1.columns)(D);
@@ -761,7 +776,7 @@ function* digging(dim, key, s, force) {
     let n = 0;
     for (const [x, y, z, w, k] of (0, cenote_plan_js_1.finery)(D)) {
         try {
-            grow(dim, s.x + x, y, s.z + z, w, k, s.F);
+            grow(dim, s.x + x, y, s.z + z, w, k, s.F, s);
         }
         catch (e) {
             (0, util_js_1.warnOnce)("cenote-grow", e);
@@ -817,7 +832,7 @@ function creeper(dim, x, y, z, n) { let on = 0; for (let i = 0; i < n; i++, y--)
         return;
     cmd(dim, `setblock ${x} ${y} ${z} vine ["vine_direction_bits"=${on}]`);
 } }
-function grow(dim, x, y, z, w, n, F) {
+function grow(dim, x, y, z, w, n, F, o) {
     const air = (q) => /air$/.test(id(dim, x, q, z)), set = (q, b) => cmd(dim, `setblock ${x} ${q} ${z} ${b}`), roofAt = () => { if (!air(y))
         return undefined; let q = y; while (q < y + 40 && air(q))
         q++; return air(q) ? undefined : q - 1; }, floorAt = () => { if (!air(y))
@@ -831,12 +846,14 @@ function grow(dim, x, y, z, w, n, F) {
     if (w === "vine")
         return creeper(dim, x, y, z, n);
     if (w === "root") {
-        const g = surface(dim, x + Math.sign(x || 1) * 3, z + Math.sign(z || 1) * 3)?.y ?? y + 30;
+        const cx = x - (o?.x ?? 0), cz = z - (o?.z ?? 0), inner = Math.abs(cx) > Math.abs(cz) ? (cx > 0 ? 3 : 1) : cz > 0 ? 0 : 2, roof = y + 60;
         let to = y;
-        while (to < g - 1 && air(to + 1))
+        while (to < roof && air(to + 1))
             to++;
+        if (to === roof)
+            return;
         cmd(dim, `fill ${x} ${y} ${z} ${x} ${to} ${z} mangrove_roots`);
-        SIDES.forEach(([a, c, bit], k) => { const full = !n && k === (Math.abs(x) > Math.abs(z) ? 3 : 0); for (let q = y; q <= to; q++)
+        SIDES.forEach(([a, c, bit], k) => { const full = !n && k === inner; for (let q = y; q <= to; q++)
             if ((full || Math.sin(q * 0.55 + k * 2.1 + x) + Math.sin(q * 0.21 + z * 1.7 + k) > 0.75) && /air$/.test(id(dim, x - a, q, z - c)))
                 cmd(dim, `setblock ${x - a} ${q} ${z - c} vine ["vine_direction_bits"=${bit}]`); });
         if (n)
@@ -1014,7 +1031,7 @@ function initCenote() {
 },
 "./cenote_plan.js":(require,exports)=>{"use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.REACH = exports.BIG = exports.ARENA = void 0;
+exports.COIL = exports.REACH = exports.BIG = exports.ARENA = void 0;
 exports.rng = rng;
 exports.noise = noise;
 exports.design = design;
@@ -1034,7 +1051,10 @@ function design(site) {
     const r = rng(site.seed), s = site.seed & 0xffff, F = site.F, D = { site, s, F, R: 38 + r() * 3, H: site.H ?? 24 + Math.floor(r() * 5) };
     const w = [2, 3, 5].map((n) => [n, r() * T, 0.012 + r() * 0.03]);
     D.rim = (a) => D.R * (1 + w.reduce((q, [n, p, k]) => q + k * Math.sin(n * a + p), 0));
-    D.hole = 8.5 + r() * 1.8;
+    D.hole = 10.6 + r() * 1.2;
+    D.deep = site.L ?? 42 + Math.floor(r() * 11);
+    D.twist = r() * T;
+    D.coil = r() < 0.5 ? 1 : -1;
     const hw = [3, 4, 7].map((n) => [n, r() * T, 0.03 + r() * 0.05]);
     D.lip = (a) => D.hole * (1 + hw.reduce((q, [n, p, k]) => q + k * Math.sin(n * a + p), 0));
     const way = (q, d) => q ? Math.atan2(q.z, q.x) : d;
@@ -1059,7 +1079,7 @@ function design(site) {
     D.roots = [];
     const b = r() * T;
     for (let k = 0; k < 6; k++) {
-        const a = b + k / 6 * T + (r() - 0.5) * 0.4, d = D.lip(a) - 1.4;
+        const a = b + k / 6 * T + (r() - 0.5) * 0.4, d = D.lip(a) - 1.8;
         D.roots.push({ x: Math.round(Math.cos(a) * d), z: Math.round(Math.sin(a) * d), end: k % 2 ? 9 + Math.floor(r() * 7) : 3 });
     }
     return D;
@@ -1090,7 +1110,9 @@ function water(D, x, z, more = 0) {
 }
 function roof(D, x, z, d, a) { const u = d / D.rim(a); if (u >= 1)
     return 0; return Math.round(4 + (D.H - 4) * Math.pow(1 - Math.pow(u, 3.2), 0.55) + (noise(x + 90, z + 90, 7, D.s + 3) - 0.5) * 4.5 * Math.min(1, (1 - u) * 6) + (noise(x, z, 3, D.s + 4) - 0.5) * 1.6); }
-const SHAFT = (D, a, y, ya, yb) => { const t = clamp((y - ya) / Math.max(1, yb - ya), 0, 1); return D.lip(a) + 3.2 * Math.pow(1 - t, 3) + 1.6 * Math.pow(t, 6) + (noise(a * 9 + 40, y, 3, D.s + 5) - 0.5) * 1.6; };
+const SHAFT = (D, a, y, ya, yb) => { const t = clamp((y - ya) / Math.max(1, yb - ya), 0, 1); return D.lip(a) + 3 * Math.pow(1 - t, 9) + 1.8 * Math.pow(t, 14) + noise(a * 9 + 40, y, 4, D.s + 5) * 1.5 + noise(y, 3, 11, D.s + 14) * 1.5; };
+exports.COIL = 15;
+const shelf = (D, a, d, y) => { const k = ((y - D.coil * (a + D.twist) / T * exports.COIL) % exports.COIL + exports.COIL) % exports.COIL, w = 3 + (noise(a * 6 + 9, y, 3, D.s + 15) - 0.5) * 0.9; return d > D.lip(a) - w && k < (d > D.lip(a) - w + 1.4 ? 2 : 1.01); };
 function soil(D, x, z, d) {
     const n = noise(x, z, 5, D.s + 6), m = noise(x + 40, z, 9, D.s + 7), e = h2(Math.round(x), Math.round(z), D.s);
     if (d < D.hole + 3 - 5 * (n - 0.5))
@@ -1180,7 +1202,7 @@ function runs(D, x, z, ground) {
     if (ground !== undefined && d < D.hole + 9) {
         let from;
         for (let y = top + 1; y <= ground + 1; y++) {
-            const open = y <= ground && d < SHAFT(D, a, y, F + D.H, ground);
+            const wall = SHAFT(D, a, y, F + D.H, ground), open = y <= ground && d < wall && !(y > F + D.H + 3 && y < ground + 1 && shelf(D, a, d, y));
             if (open && from === undefined)
                 from = y;
             if (!open && from !== undefined) {
@@ -1197,6 +1219,8 @@ function runs(D, x, z, ground) {
         }
         if (d >= D.lip(a))
             out.push([top + 1, top + 2, "seal"]);
+        if (d >= D.lip(a) - 2 && d < D.lip(a) + 5)
+            out.push([F + D.H, ground - 3, "seal"]);
     }
     else
         out.push([top + 1, top + 2, "seal"]);
@@ -1234,8 +1258,8 @@ function finery(D) {
     }
     for (let n = 0; n < 110; n++) {
         const a = n / 110 * T;
-        for (let y = F + D.H + 1, q = 0; q < 3; q++)
-            out.push([Math.round(Math.cos(a) * (D.lip(a) + 1.5)), y + 2 + Math.floor(r() * Math.max(4, D.site.S - y)), Math.round(Math.sin(a) * (D.lip(a) + 1.5)), "vine", 2 + Math.floor(r() * 7)]);
+        for (let y = F + D.H + 1, q = 0; q < 7; q++)
+            out.push([Math.round(Math.cos(a) * (D.lip(a) + 1.5 - q % 3)), y + 2 + Math.floor(r() * Math.max(4, D.site.S - y)), Math.round(Math.sin(a) * (D.lip(a) + 1.5 - q % 3)), "vine", 2 + Math.floor(r() * 7)]);
     }
     for (let n = 0; n < 8; n++) {
         const a = D.aUp + D.arc * (0.1 + 0.8 * r()), d = D.bed(a) + (r() - 0.5) * D.wide(a);

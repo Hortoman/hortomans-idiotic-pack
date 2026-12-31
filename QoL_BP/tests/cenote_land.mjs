@@ -1,13 +1,13 @@
 // Land for the cenote's test and for the page that shows it: hills, soil, trees, wild caves, all made up. Answers like the game's own dimension.
 import { noise } from "./scripts/cenote_plan.js";
-export const HALF = 116, LOW = -20, HIGH = 110; const W = HALF * 2 + 1, TALL = HIGH - LOW;
+export const HALF = 116, LOW = -62, HIGH = 96; const W = HALF * 2 + 1, TALL = HIGH - LOW;
 export class Land {
   constructor(seed = 1, { made, sea, flat } = {}) {
     this.id = "minecraft:overworld"; this.heightRange = { min: -64, max: 320 }; this.names = ["minecraft:air"]; this.ix = new Map([["minecraft:air", 0]]); this.a = new Uint8Array(W * W * TALL); this.ents = []; this.cmds = 0; this.odd = new Map(); this.seed = seed;
     const n = (q) => this.no("minecraft:" + q), stone = n("stone"), dirt = n("dirt"), grass = n("grass_block"), deep = n("deepslate"), water = n("water"), tuff = n("tuff"), gravel = n("gravel");
     for (let x = -HALF; x <= HALF; x++) for (let z = -HALF; z <= HALF; z++) {
-      const g = this.g(x, z, flat); const c1 = noise(x, z, 34, seed + 3), c2 = noise(x + 200, z, 30, seed + 4), y1 = 22 + noise(x, z, 60, seed + 5) * 34, y2 = 12 + noise(x + 99, z, 60, seed + 6) * 40;
-      for (let y = LOW; y <= g; y++) { let b = y === g ? grass : y > g - 4 ? dirt : y < 4 ? deep : noise(x + y * 3, z, 9, seed + 8) > 0.86 ? tuff : noise(x + y * 3, z + 70, 8, seed + 9) > 0.88 ? gravel : stone; if (y < g - 6 && (Math.abs(c1 - 0.5) < 0.05 && Math.abs(y - y1) < 3.6 || Math.abs(c2 - 0.5) < 0.05 && Math.abs(y - y2) < 3.2)) b = 0; this.a[this.i(x, y, z)] = b; }
+      const g = this.g(x, z, flat); const c1 = noise(x, z, 34, seed + 3), c2 = noise(x + 200, z, 30, seed + 4), y1 = -30 + noise(x, z, 60, seed + 5) * 46, y2 = -36 + noise(x + 99, z, 60, seed + 6) * 62;
+      for (let y = LOW; y <= g; y++) { let b = y === g ? grass : y > g - 4 ? dirt : y < 0 ? deep : noise(x + y * 3, z, 9, seed + 8) > 0.86 ? tuff : noise(x + y * 3, z + 70, 8, seed + 9) > 0.88 ? gravel : stone; if (y < g - 6 && (Math.abs(c1 - 0.5) < 0.05 && Math.abs(y - y1) < 3.6 || Math.abs(c2 - 0.5) < 0.05 && Math.abs(y - y2) < 3.2)) b = 0; this.a[this.i(x, y, z)] = b; }
       if (sea) for (let y = g + 1; y <= 63; y++) this.a[this.i(x, y, z)] = water;
     }
     const log = n("oak_log"), leaf = n("oak_leaves"); for (let k = 0; k < 170; k++) { const x = Math.floor((noise(k * 7, 1, 1, seed + 20) - 0.5) * 220), z = Math.floor((noise(k * 7, 9, 1, seed + 21) - 0.5) * 220), g = this.g(x, z, flat); if (sea) break; for (let y = 1; y < 6; y++) this.a[this.i(x, g + y, z)] = log; for (let a = -2; a <= 2; a++) for (let c = -2; c <= 2; c++) for (let y = 4; y < 8; y++) if (a * a + c * c + (y - 5) ** 2 < 6.5 && !this.at(x + a, g + y, z + c)) this.put(x + a, g + y, z + c, "minecraft:oak_leaves"); }
