@@ -33,12 +33,12 @@ His order (2026-12-31): "a boss testing artifact that can pit any against each o
 
 | Player, whole fight | Humbaba | hydra | Nyarlathotep |
 |---|---|---|---|
-| good, best netherite | 7 of 20 | 15 | 11 (was 20) |
-| average, best netherite | 10 | 14 | 14 |
+| good, best netherite | 8 of 20 | 14 | 5 (was 20) |
+| average, best netherite | 10 | 14 | 4 |
 | good, diamond without enchantments | 0 | 0 | 0 |
-| good, best netherite and 3 archers | 5 | 18 | 12 (was 20) |
+| good, best netherite and 3 archers | 5 | 18 | 4 (was 20) |
 
-Four good players in diamond still beat Nyarlathotep 20 of 20. The careless one does as well as the good one against him and better against Humbaba: either dodging is worth too little, or my made-up player dodges badly. Next thing to look at. Bosses among themselves: Humbaba 20 : 0 hydra, Humbaba 8 : 12 Nyarlathotep, hydra 3 : 8 Nyarlathotep with 9 undecided.
+Nyarlathotep's column is after his second round (endless towers, worms out of his blows: [fight](../../playgrounds/T36-nyarlathotep/fight.md)). Four good players in diamond: 3 of 20 against him (was 20). The careless player still does as well as the good one or better: open. Bosses among themselves: Humbaba 20 : 0 hydra, Humbaba 2 : 18 Nyarlathotep, hydra 0 : 18 Nyarlathotep with 2 undecided.
 
 ## Found and repaired on the way (branch `nyarlathotep-iterating`)
 
