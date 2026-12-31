@@ -29,7 +29,7 @@ Ordered by the owner (2026-12-30: "build it into a boss pipeline"; 19:51: gather
 | 7 | **Fairness** (`L.fairness()`) | standing: hit. Running from 11 ticks before: at least 2 of 12 ways out |
 | 8 | **Report card.** `BOSS=<name> FIGHTS=12 sh tests/run_tests.sh boss_card.mjs` | nothing left under LOOK AT without a reason written down |
 | 9 | **Look at a fight, in the game.** For me only, still sheets: `SEED=3 OUT=/tmp/f.json sh tests/run_tests.sh boss_look.mjs`. **Never a film for him, ever** (his rule, 2026-12-30): what moves is made as a game animation and he sees it in the game | sliding, dead time, jumps, floating things mended on the sheets; then he tries it |
-| 10 | **Senses.** A voice for each kind of move, whoosh, steps, wounds, breath; a song for each body, silence before the first (no song of his: [soundscapes](soundscapes.md)) | names checked against the game's own list |
+| 10 | **Senses.** A voice for each kind of move, whoosh, steps, wounds, breath; a song for each body, silence before the first (made by the [music pipeline](music-pipeline.md)) | names checked against the game's own list |
 | 11 | **Edges:** you die, you leave, the world closes in the middle, two players, a rebuilt place, creative | a line in the test for each |
 | 12 | **Changes and the end** (below) | nothing moves, vanishes or hangs without something that does it |
 | 13 | **Cheats, court, kit:** any body, the whole summoning, away again; `HUMBABA`-like row in `zoo_arena.js` | he can test the third body without playing two |
