@@ -21,7 +21,7 @@ Wild animals are **on by default** in the Overworld: change how many, or switch 
 Diprotodon, Megatherium, Thylacoleo, Whollydooleya, Palorchestes, giant pangolin and giant echidna, five coats each, the last one opal. They live wild in the Overworld and in the zoo's Outback. **For now they are harmless:** 40 health, they walk, look about and rest, but do not fight, breed or let themselves be tamed. Wild ones all wear the first coat for now. Tap one for its next move, crouch and tap for its next coat.
 
 #### The kings: Therizinosaurus and Baryonyx (2.81.1, look and walk work in the owner's test, 2026-12-30)
-![Therizinosaurus in three coats and three other looks; Baryonyx in three coats, and the one after the fossils](images/f_kings.webp)
+![The Therizinosaurus before its new body, in three coats, and three other looks; Baryonyx in three coats, and the one after the fossils](images/f_kings.webp)
 
 The Therizinosaurus stands 4.5 blocks tall, the Baryonyx 3.7. The first comes in two coats, with three sets of claws, two tails and three bills mixed by chance; the second in three coats. Three more looks of the first (cassowary, condor, crane) are only in Spawn Mobs. The Baryonyx after the fossils keeps its real size. Harmless for now, like the megafauna. The first, fighting versions of both are under [Clawed mobs](#clawed-mobs-2310-works-in-the-owners-test-2026-12-30).
 

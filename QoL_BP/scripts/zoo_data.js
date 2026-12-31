@@ -982,7 +982,7 @@ export const ZOO = {
    "radar": "boss",
    "crowd": "star",
    "food": "plants",
-   "speed": 0.12,
+   "speed": 0.166,
    "fly": false,
    "hp": 40,
    "bite": 0,
