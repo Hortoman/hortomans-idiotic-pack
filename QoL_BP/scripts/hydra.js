@@ -101,7 +101,7 @@ function teeth(f) {
 }
 /** each tick of the fight */
 function tick(f) {
-  teeth(f);
+  teeth(f); if (f.held) f.ate = { p: f.held.p, id: f.held.p.id, at: f.clock }; if (f.ate && f.clock - f.ate.at < 5 && spent(f.ate.p)) dissolve(f, f.ate.p);
   if (f.dazed && f.clock > f.dazed.until && f.ph === "3") { const s = f.dazed.s; f.pool[s] = BODIES[3].health * 0.25; f.dazed = undefined; f.mem.broken.delete("head" + s); refill(f, (f.pool.L + f.pool.R) / BODIES[3].health); all(f, "§4§oThe other head is awake again."); NOISE.roar(f, () => J(f, s === "R" ? 7 : 12)); }
   if (TWIN(f)) temperOfTwins(f);
 }
@@ -119,6 +119,13 @@ function during(f, p, m) {
   if (v && !caughtBy(v)) { f.held = { p: v }; f.landed = true; NOISE.snap(f, () => xyz(mid)); K.harm(f, v, 3); K.setAct(f, to); }
 }
 const caughtBy = (p) => [...fights.values()].find((g) => g.held?.p.id === p.id);
+/** Who dies while it has him goes the way it will go itself: he runs. Whatever he carried lies in it */
+function dissolve(f, p) {
+  let l; try { l = { ...p.location }; } catch { l = J(f, 7); } const y = f.loc.y, q = { x: l.x, y: l.y + 0.6, z: l.z }; f.ate = undefined; K.freeHeld(f); f.landed = true; all(f, "§4§oIt has eaten.");
+  for (let i = 0; i < 9; i++) later(f, i * 2, () => { gore(f, { x: q.x + rnd(-0.4, 0.4), y: q.y - i * 0.12, z: q.z + rnd(-0.4, 0.4) }, 9); if (i % 3 === 0) { sound(f, "mob.slime.big", q, 0.6 - i * 0.03, 2); sound(f, "mob.slime.squish", q, 0.5, 2); } });
+  try { const e = f.dim.spawnEntity("qol:hydra_goop", { x: q.x, y: y + 0.02, z: q.z }); set(e, "qol:small", true); system.runTimeout(() => { try { if (alive(e)) e.remove(); } catch {} }, 342); } catch (e) { warnOnce("hydra-puddle", e); }
+}
+const spent = (p) => { try { return p.isValid !== false && p.getComponent("minecraft:health")?.currentValue <= 0; } catch { return false; } };
 /** the held one flies */
 function letGo(f) { const v = f.held; if (!v) return; const l = v.p.location; K.freeHeld(f); const y = f.yaw * Math.PI / 180, s = Math.random() < 0.5 ? 0.7 : -0.7; try { v.p.applyKnockback({ x: (-Math.sin(y) + Math.cos(y) * s) * 1.5, z: (Math.cos(y) + Math.sin(y) * s) * 1.5 }, 0.75); } catch {} dust(f, "qol:gore", l); }
 /** who stands on it or beside it when it rears is thrown */
@@ -243,6 +250,7 @@ export function labStart(dim, c, ph = "1") { const f = K.start(dim, c, { id: "t"
 export function initHydra() {
   bigTargets.push(K.limbAt); K.listen();
   world.afterEvents.entityHitEntity.subscribe((e) => { try { if (e.damagingEntity?.typeId === "minecraft:player" && e.hitEntity?.typeId?.startsWith("qol:hydra")) pull(e.damagingEntity); } catch (x) { warnOnce("hydra-pull", x); } });
+  world.afterEvents.entityDie.subscribe((e) => { try { const p = e.deadEntity; if (p?.typeId !== "minecraft:player") return; for (const f of fights.values()) if (f.ate?.id === p.id && (f.held?.p.id === p.id || f.clock - f.ate.at < 5)) dissolve(f, p); } catch (x) { warnOnce("hydra-ate", x); } });          // with quick respawn he is gone before the next tick
   try { world.afterEvents.playerSwingStart.subscribe((e) => { try { if (!e.swingSource || ["Attack", "Mine", "None"].includes(e.swingSource)) pull(e.player); } catch (x) { warnOnce("hydra-pull2", x); } }); } catch (x) { warnOnce("hydra-noswing", x); }
   system.runInterval(timed("hydra", () => { for (const f of [...fights.values()]) try { K.step(f); } catch (e) { warnOnce("hydra-step", e); } }), 1);
 }

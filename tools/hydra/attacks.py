@@ -239,7 +239,7 @@ UNDER = -106.          # how far before it the player stands who is right under 
 def above_you(t, sd, b, drop=1.36, floor_=1.48, off=2.35):
     """where the teeth are: circling over his hair, lower and lower; still; down; and if he got away, after him along the ground"""
     x0 = sd * (15 if b > 2 else 0); c = S(t, .3, .7) * (1 - S(t, 1.1, 1.3)); d = out(t, drop, floor_); m = S(t, floor_ + .05, floor_ + .25) * (1 - S(t, off - .1, off + .1)); w = 2 * pi * t
-    return np.array((x0 * (1 - .55 * d) + 9 * c * sin(w * 1.15) + 17 * m * sin(w * 1.5 + (0 if b < 3 else sd)), smooth_(58 - 16 * S(t, .5, 1.25), 11., d) + 2.5 * m * abs(sin(w * 5)), UNDER + 7 * c * cos(w * 1.15) - 12 * m * sin(w * .9)))
+    return np.array((x0 * (1 - .55 * d) + 9 * c * sin(w * 1.15) + (17 if b < 3 else 13) * m * sin(w * 1.5), smooth_(58 - 16 * S(t, .5, 1.25), 11., d) + 2.5 * m * abs(sin(w * 5)), UNDER + 7 * c * cos(w * 1.15) - 12 * m * sin(w * .9)))
 smooth_ = lambda a, b, w: a * (1 - w) + b * w
 def mince(b, T=3.2, drop=1.36, floor_=1.48, off=2.35):
     def f(t):
@@ -487,6 +487,37 @@ def chatter(b, name, F):
                 if b == "2": w = BEAT[p][(k + p // 2) % p]; s.splay = s.splay * (1 - .6 * e) + .6 * e * (8 + 22 * w)
             if e > .5 and k == p - 1 and (p > 2 or (j // 2) % 2 == 0): hit[j] = "clack" if who != "lips" else "clack_low"
     return hit
+# ==== two necks, two sides. They may meet, skull on skull and tooth in gap, but never pass through or over to the other side
+HALF = np.array([V.PIV[V.IX["hd"]] + V.F0 @ np.array((0, 0, -z)) for z in (22., 46., 72.)])
+def line(s):
+    """the cut edge of one half from the shoulders to the lips"""
+    R = s.world(); P = [None] * len(R)
+    for i in range(len(R)): P[i] = s.p if V.PAR[i] < 0 else P[V.PAR[i]] + R[V.PAR[i]] @ (PIV[i] - PIV[V.PAR[i]])
+    h = IX["hd"]; return np.array([P[IX[n]] for n in NECK] + [P[h] + R[h] @ (q - PIV[h]) for q in HALF])
+_n = len(NECK) + len(HALF); PLACE = np.concatenate([np.arange(_n - 1) + u for u in (0, .34, .67)] + [[_n - 1.]]); ROOM = np.interp(PLACE, (0, 3, 8, 12, _n - 1), (-9, -2, 5, 7, 6)); FAR_ = 60
+def between(P):
+    """how much is missing between the two, in units: more than 0 means they touch or have crossed. Seen from above, square to the way they both point (a head that hangs straight down points nowhere, so the body's own way counts too). At the root they are one flesh, there nothing is asked"""
+    a, b = line(P[1])[:, [0, 2]], line(P[-1])[:, [0, 2]]; mid = lambda q: np.concatenate([q[:-1] + (q[1:] - q[:-1]) * u for u in (0, .34, .67)] + [q[-1:]]); A, B = mid(a), mid(b); d = A[:, None] - B[None]; D_ = np.linalg.norm(d, axis=2)
+    way = (a[-1] - a[0]) + (b[-1] - b[0]) + np.array((0., -60.)); n = np.linalg.norm(way); way = way / n if n > 1 else np.array((0., -1.)); side = np.array((-way[1], way[0])); x, y = D_.argmin(1), D_.argmin(0); k = np.arange(len(A)); one = np.where(D_.min(1) < FAR_, np.minimum(ROOM, ROOM[x]) - (A - B[x]) @ side, -99.); two_ = np.where(D_.min(0) < FAR_, np.minimum(ROOM, ROOM[y]) - (A[y] - B) @ side, -99.); return float(max(one.max(), two_.max()))
+def aside(P, a):
+    """both turned outwards by so many degrees, from the root of the neck on"""
+    Q = cp(P)
+    for sd in (1, -1): [Q[sd].turn(n, (0, 1, 0), -sd * a / 6) for n in YAWS[1:7]]
+    return Q
+def uncrossed(F, loop):
+    need = []
+    for P in F:
+        if between(P) <= .5: need.append(0.); continue
+        g = [(between(aside(P, x)), x) for x in (3., 6., 10., 15., 21., 28., 36., 46., 58.)]; ok_ = next((x for v, x in g if v <= .5), None); hi = ok_ if ok_ is not None else min(g)[1]; lo = max([0.] + [x for _, x in g if x < hi])
+        if ok_ is not None:
+            for _ in range(3): m = (lo + hi) / 2; lo, hi = (m, hi) if between(aside(P, m)) > .5 else (lo, m)
+        need.append(hi)
+    n = len(need)
+    if max(need, default=0) == 0: return F
+    at = lambda i: need[i % n] if loop else need[min(max(i, 0), n - 1)]; top = [max(at(i + j) for j in (-1, 0, 1)) for i in range(n)]; tp = lambda i: top[i % n] if loop else top[min(max(i, 0), n - 1)]          # they start to give way a moment before they meet, and part a moment after
+    out = []
+    for i, P in enumerate(F): a = max(need[i], .25 * tp(i - 1) + .5 * tp(i) + .25 * tp(i + 1)); out.append(aside(P, a) if a > .05 else P)
+    return out
 CLACKS = {}
 def clear_(s):
     """off the floor with the jaws as wide as they get in this rattle, or the neck would jump with every clack"""
@@ -496,4 +527,6 @@ def frames(b, name):
     f, T, loop, i = M[b][name]; N = fr_(T); F = [f(j * T / N) for j in range(N if loop else N + 1)]; CLACKS[b, name] = chatter(b, name, F); F = RE.react(F, loop, i["joined"], i["k"])
     if b in "RL5" or (b, name) == ("4", "split"): [V.legs(s) for P in F for s in P.values()]
     if b == "5": return F
-    return stitched(b, name, [{sd: clear_(s) for sd, s in P.items()} for P in F])          # the floor is a part too, and so is the seam
+    F = [{sd: clear_(s) for sd, s in P.items()} for P in F]
+    if b in "34" and name != "split": F = uncrossed(F, loop)
+    return stitched(b, name, F)          # the floor is a part too, and so are the seam and the other half

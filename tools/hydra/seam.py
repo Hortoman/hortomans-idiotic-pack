@@ -20,6 +20,9 @@ def check(b, name, F):
     for k, v in LEAST.get(b, {}).items():
         w = min(g[k] for g in G)
         if w < v: bad.append(f"{k} closes to {w:.0f} units")
+    if b in "34" and name != "split":
+        w = max(A.between(P) for P in F)
+        if w > 5: bad.append(f"the two necks cross by {w:.0f} units")
     lace = {round(P[1].lace) for P in F}
     if lace != ({0} if b == "4" else {1}): bad.append("the laces of the chest are wrong")
     return [f"body {b}, {name}: {x}" for x in bad]
