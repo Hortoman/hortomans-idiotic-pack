@@ -81,7 +81,8 @@ function guest(id, cfg = {}) {
 }
 const label = (p) => p.sent.at(-1).s.match(/Storey \d+\/\d+|Cave View|Surface/)?.[0] ?? "Surface";
 const tick = (p, n = 1) => { for (let i = 0; i < n; i++) { system.currentTick++; HUD.hudTick(p, system.currentTick, [p]); if (p.sent.length && p.modes.at(-1) !== label(p)) p.modes.push(label(p)); } };
-const step = (p, path, n = 3) => { for (const k of path) { const [x, y, z] = k.split(",").map(Number); p.location = { x: x + 0.5, y, z: z + 0.5 }; tick(p, n); } };
+const OUT = ["up_out", "down_out", "out"].map((k) => T.SIGNS[k][4]);
+const step = (p, path, n = 3) => { for (const k of path) { const [x, y, z] = k.split(",").map(Number); p.location = { x: x + 0.5, y, z: z + 0.5 }; tick(p, n); if (/Way out[ :]/.test(p.sent.at(-1)?.s ?? "") && !/none known/.test(p.sent.at(-1).s)) { p.told = (p.told ?? 0) + 1; if (!OUT.some((t) => p.sent.at(-1).t.includes(t))) (p.mute ??= []).push(k); } } };
 const start = [...cells.keys()].find((k) => d.patches[cells.get(k)].mouth), down = route(start, (k) => d.patches[cells.get(k)].name === "queen");
 { ok(dug === "done" && down.length > 60, `a nest of ${d.storeys} storeys, ${down.length} steps to the queen`);
   const p = guest("g1"); tick(p, 40); step(p, down); tick(p, 20);
@@ -89,7 +90,7 @@ const start = [...cells.keys()].find((k) => d.patches[cells.get(k)].mouth), down
   ok(p.modes.join() === want.join(), `from the grass to the queen: each picture once, in order, nothing in between (${p.modes})`);
   ok(/Way out ▲ §f\d+ steps/.test(p.sent.at(-1).s), "the line under the map says how far the known way out is");
   ok(world.getDynamicProperty("qol:dungeon_marks") === undefined, "an untouched nest shows no change");
-  step(p, [...down].reverse(), 2); const [x, y, z] = start.split(",").map(Number); for (let i = 1; i < 12; i++) { p.location = { x: x + 0.5, y: Math.min(64, y + i), z: z + 0.5 - i }; tick(p, 3); } tick(p, 40);
+  step(p, [...down].reverse(), 2); ok(p.told > 250 && !p.mute, `whenever the line names a way out, its sign is on the map (${p.told} steps, ${p.mute?.length ?? 0} without)`); const [x, y, z] = start.split(",").map(Number); for (let i = 1; i < 12; i++) { p.location = { x: x + 0.5, y: Math.min(64, y + i), z: z + 0.5 - i }; tick(p, 3); } tick(p, 40);
   ok(p.modes.at(-1) === "Surface" && p.modes.length === 2 * d.storeys + 1, `and back out: ${p.modes.slice(d.storeys + 1)}`);
   // up and down on one slope
   const edge = down.findIndex((k, i) => i && d.patches[cells.get(k)].storey !== d.patches[cells.get(down[i - 1])].storey), was = p.modes.length; step(p, down.slice(0, edge)); const inside = p.modes.length;
@@ -101,7 +102,7 @@ const start = [...cells.keys()].find((k) => d.patches[cells.get(k)].mouth), down
   const o = guest("g2"); step(o, down.slice(0, 12)); CFG.getCfg(o).giantMap = true; tick(o, 40); ok(!o.sent.at(-1).t.includes(T.FLOOR.crown) && o.sent.at(-1).t.split("\n").length === 61, "somebody else sees only what they walked themselves");
   const many = {}; for (let i = 0; i < 30; i++) many["nest:" + i] = [i, "1.1", "1"]; const r = guest("g3"); r.props["qol:walked"] = JSON.stringify(many); step(r, down.slice(0, 20)); tick(r, 60); const left = Object.keys(JSON.parse(r.props["qol:walked"])); ok(left.length === 12 && left.includes(id), `never more than twelve places (${left.length})`);
   const s = guest("g4"); s.props["qol:walked"] = JSON.stringify({ [id]: [1, "7.7", "_______________________"] }); step(s, down.slice(0, 12)); CFG.getCfg(s).giantMap = true; tick(s, 40); ok(!s.sent.at(-1).t.includes(T.FLOOR.crown), "what was walked in a place that has changed its plan is forgotten, not guessed"); }
-{ const p = guest("c1", { mapView: 2 }); step(p, down.slice(0, 30)); tick(p, 20); ok(p.modes.every((m) => m === "Cave View"), "who chose the Cave View keeps it"); const q = guest("c2", { mapView: 1 }); step(q, down.slice(0, 30)); ok(!q.modes.some((m) => /Storey|Cave/.test(m)), "who chose the Surface keeps it");
+{ const p = guest("c1", { mapView: 2 }); step(p, down.slice(0, 30)); tick(p, 20); ok(p.modes.every((m) => m === "Cave View") && !p.msgs.some((m) => /Dungeon map/.test(m)), "who chose the Cave View keeps it, and is told nothing of plans"); const q = guest("c2", { mapView: 1 }); step(q, down.slice(0, 30)); ok(!q.modes.some((m) => /Storey|Cave/.test(m)), "who chose the Surface keeps it");
   CFG.getCfg(p).mapView = 0; tick(p, 10); ok(/Storey/.test(p.modes.at(-1)), "back on Auto the plan comes at once, with what was walked meanwhile"); }
 
 // ---- the place is changed
@@ -131,4 +132,5 @@ const start = [...cells.keys()].find((k) => d.patches[cells.get(k)].mouth), down
   for (let y = 0; y < w0; y++) { const f = raw[y * (line + 1)]; for (let x = 0; x < line; x++) { const a = x >= bpp ? px[y * line + x - bpp] : 0, b = y ? px[(y - 1) * line + x] : 0, c = x >= bpp && y ? px[(y - 1) * line + x - bpp] : 0, q = a + b - c, pa = Math.abs(q - a), pb = Math.abs(q - b), pc = Math.abs(q - c); px[y * line + x] = raw[y * (line + 1) + 1 + x] + [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][f]; } }
   const light = (ch) => { const k = ch.codePointAt(0) & 255; let s = 0; for (let y = 0; y < 16; y++) for (let x = 0; x < 10; x++) { const o = ((k >> 4) * 16 + y) * line + ((k & 15) * 16 + x) * bpp; s += (px[o] * 2 + px[o + 1] * 5 + px[o + 2]) / 8 / 160; } return s; };
   ok(w0 === 256 && Object.values(T.FLOOR).every((t) => light(t) > 130), `every floor is light (${Object.values(T.FLOOR).map((t) => Math.round(light(t)))}; the rock's pale line is about 80)`);
-  const legend = CL.dungeonText(); ok(Object.values(T.SMALL).every((t) => legend.includes(t)) && Object.values(T.FLOOR).slice(1).every((t) => legend.includes(t)) && [T.MARK.fog, T.MARK.hole, T.MARK.block].every((t) => legend.includes(t)), "the legend explains every sign and mark"); }
+  const plain = CL.dungeonText(); ok(["up", "down", "up_out", "down_out", "out", "crown", "egg", "leaf", "chest", "bone"].every((k) => plain.includes(T.SMALL[k])) && !["air_up", "shut", "drop", "meat"].some((k) => plain.includes(T.SMALL[k])), "the legend explains what an anthill has and nothing it has not");
+  DM.registerDungeons(() => [], ["air", "shut", "drop", "meat"]); const legend = CL.dungeonText(); ok(Object.values(T.SMALL).every((t) => legend.includes(t)) && Object.values(T.FLOOR).slice(1).every((t) => legend.includes(t)) && [T.MARK.fog, T.MARK.hole, T.MARK.block].every((t) => legend.includes(t)), "a dungeon that has more brings its signs along"); }

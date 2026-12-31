@@ -41,7 +41,7 @@ The full list with numbers is in `FEATURES.md`, sections 6 and 7. Menu (**four t
 A place with storeys gets its own map instead of the cave view: **one storey at a time, only what this player has walked**, `Storey 3/6` and `Way out ▲ 93 steps` under it. Today only the anthill has one. A new dungeon needs no map code, only a plan:
 
 1. Hand over one object, described at the head of `dungeon.js`: storeys, and **patches** of walkable cells (a room, or some four steps of a corridor: what you see at once). Rooms may carry a sign, patches may be a mouth; shafts and `live()` (gates shut, draughts turned) are optional. Nobody hands over slopes: they are worked out from the cells, so an arrow cannot disagree with the plan.
-2. `registerDungeons(list)` with the id, the box and the job that builds the plan (`nests.js` is the example, `nest_plan.js` its adapter). The job must yield: it runs when a player is within 24 blocks.
+2. `registerDungeons(list, signs)`: the signs it uses (the legend explains no others), and a list with the id, the box and the job that builds the plan (`nests.js` is the example, `nest_plan.js` its adapter). The job must yield: it runs when a player is within 24 blocks.
 3. A storey is what does not lie on itself seen from above. In a spiral that is **one turn**, with all that hangs from it, taken from the pieces of the plan and never from the height.
 
 - **When it gives way:** only on Auto. On after the doorstep, off 20 ticks after leaving the plan; no third picture in between. No record, a record that no longer comes out the same, or more than 64 changed spots: the cave view, as before. Choosing Cave View in the menu always wins.

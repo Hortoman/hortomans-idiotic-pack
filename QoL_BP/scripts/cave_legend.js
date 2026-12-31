@@ -1,15 +1,16 @@
 // What the colours of the cave view mean, drawn with the map's own tiles so that the page can never disagree with the map.
 import { SONAR } from "./map_atlas.js";
 import { FLOOR, MARK, SMALL } from "./dungeon_tiles.js";
-import { inDungeon } from "./dungeon_map.js";
+import { inDungeon, signUsed } from "./dungeon_map.js";
 import { showActions } from "./zoo_diag.js";
 
 const ORES = [["§b", "Diamond"], ["§d", "Debris"], ["§a", "Emerald"], ["§6", "Gold"], ["§p", "Iron, copper"], ["§c", "Redstone"], ["§f", "Other ore"]];
 const row = (tiles, name, what) => `${tiles}§r  §f${name}§7${what ? `: ${what}` : ""}`;
 
+const KEPT = { crown: "Queen", egg: "Nursery", leaf: "Garden", chest: "Store", bone: "Remains", drop: "Water", meat: "Food" };
 // The signs of a dungeon (dungeon_draw.js). The same page: they mean the same light floor and dark rock.
 export function dungeonText() {
-  const s = SMALL, f = FLOOR;
+  const s = SMALL, f = FLOOR, kept = Object.entries(KEPT).filter(([k]) => signUsed(k)).map(([k, name]) => `${f[k]}${s[k]}§r §f${name}`);
   return [
     "§6§lIn a dungeon§r §7the map shows one storey at a time, and only where you have been. Storey 1 is the highest.",
     "",
@@ -19,11 +20,10 @@ export function dungeonText() {
     row(s.out, "A way out you have found"),
     row(MARK.fog, "An opening you have not taken"),
     row(MARK.hole + MARK.block, "Broken through, blocked", "changed by somebody"),
-    row(s.air_up + s.air_down, "Draught", "carries you up, or down"),
-    row(s.air_dead + s.shut, "Draught that rests, shut gate"),
+    ...(signUsed("air") ? [row(s.air_up + s.air_down, "Draught", "carries you up, or down"), row(s.air_dead, "Draught that rests")] : []),
+    ...(signUsed("shut") ? [row(s.shut, "Shut gate")] : []),
     "",
-    `${f.crown}${s.crown}§r §fQueen   ${f.egg}${s.egg}§r §fNursery   ${f.leaf}${s.leaf}§r §fGarden`,
-    `${f.chest}${s.chest}§r §fStore   ${f.bone}${s.bone}§r §fRemains   ${f.drop}${s.drop}§r §fWater   ${f.meat}${s.meat}§r §fFood`,
+    kept.slice(0, 3).join("   "), kept.slice(3).join("   "),
     "",
     "§fFull map: §7all the storeys you know, side by side, each with its number. §fCrouch, §7with the side slice on in Cave View Settings: the place from the side. §fFor the cave view in here, §7choose Cave View instead of Auto.",
   ].join("\n");

@@ -22,9 +22,10 @@ const WALKED = "qol:walked", MARKS = "qol:dungeon_marks", HINT = "qol:dungeon_hi
 const HOLE = 1, BLOCK = 2;
 
 // ---- the places
-const providers = [];
-/** list(): [{ id, dim, box: [x0, y0, z0, x1, y1, z1], build: () => a job that returns the plan or null }]. Asked twice a second, so it must be cheap. */
-export function registerDungeons(list) { providers.push(list); }
+const providers = [], used = new Set();
+/** signs: which of SIGNS its rooms carry, and "air" or "shut" if it has draughts or gates; the legend explains no others. list(): [{ id, dim, box: [x0, y0, z0, x1, y1, z1], build: () => a job that returns the plan or null }]. Asked twice a second, so it must be cheap. */
+export function registerDungeons(list, signs = []) { providers.push(list); for (const s of signs) used.add(s); }
+export const signUsed = (name) => used.has(name);
 const places = () => providers.flatMap((list) => { try { return list(); } catch (e) { warnOnce("dungeon-list", e); return []; } });
 const plans = new Map();    // id -> { d, used } once made, { d: null } where there is none to be had
 let building = null;
@@ -144,7 +145,7 @@ export function stepDungeon(player, tick) {
   st.off = 0; st.patch = p;
   if (!st.known[p]) { st.known[p] = 1; st.unsaved = true; st.rev++; }
   const { storey, mouth } = d.patches[p];
-  if (!st.on) { st.door = !!mouth; if (!mouth) { st.on = true; st.storey = st.want = storey; mapForget(player.id); hint(player); } }
+  if (!st.on) { st.door = !!mouth; if (!mouth) { st.on = true; st.storey = st.want = storey; mapForget(player.id); } }
   else { st.door = false; if (storey !== st.want) { st.want = storey; st.since = tick; } if (st.want !== st.storey && tick - st.since >= DWELL) { st.storey = st.want; st.rev++; } }
   look(player.dimension, st, tick);
   return st;
@@ -190,6 +191,7 @@ function routes(st) {
 export function renderDungeon(player, cfg, view, shape, others, needCount, kind) {
   const st = states.get(player.id), { d } = st, l = player.location, px = Math.floor(l.x), py = Math.floor(l.y), pz = Math.floor(l.z);
   const { cols, rows } = view, hc = (cols - 1) / 2, hr = (rows - 1) / 2, r = routes(st), turn = firstTurn(d, r.ways, st.patch), face = FACE(player);
+  hint(player);
   st.drawn = d.rev * 65536 + st.rev; st.face = face;
   const quarter = Math.round(arrowIndex(player) / 4) % 4, key = [kind, cols, rows, shape, st.storey, r.key, turn?.patch, kind === "sheet" ? "" : `${px},${pz}`, py, kind === "cut" ? quarter : ""].join("|");
   let pic = st.pic;
@@ -206,13 +208,18 @@ export function renderDungeon(player, cfg, view, shape, others, needCount, kind)
       const lie = (rr, cc) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (rr + a >= 0 && rr + a < rows && cc + b >= 0 && cc + b < cols) reserved.push((rr + a) * cols + cc + b); };
       for (const s of p.signs) lie(s.r - 1, s.c - 1);
       // The way out lies off the picture: its sign waits at the rim, on the side it lies.
-      if (turn && d.patches[turn.patch].storey === st.storey) {
-        const mine = signsOf(d, st.storey, r.seen, turn, r.live).find((s) => (turn.to < 0 ? s.sign === "out" && s.patch === turn.patch : s.sign.endsWith("_out")));
-        const drawn = mine && p.signs.find((s) => s.sign === mine.sign && s.patch === mine.patch);
-        const goal = mine ?? { sign: d.patches[turn.to]?.storey < st.storey ? "up_out" : "down_out", x: d.centres[turn.patch][0], z: d.centres[turn.patch][1] };
+      if (turn) {
+        const on = d.patches[turn.patch].storey;   // for a moment on a slope not the storey that is shown
+        const mine = signsOf(d, on, r.seen, turn, r.live).find((s) => (turn.to < 0 ? s.sign === "out" && s.patch === turn.patch : s.sign.endsWith("_out")));
+        const drawn = mine && on === st.storey && p.signs.find((s) => s.sign === mine.sign && s.patch === mine.patch);
+        const goal = mine ?? { sign: turn.to < 0 ? "out" : d.patches[turn.to].storey < on ? "up_out" : "down_out", x: d.centres[turn.patch][0], z: d.centres[turn.patch][1] };
         if (!drawn) {
-          const [dx, dz] = clampToShape(goal.x - px, goal.z - pz, hc, hr, shape, 2.4), rr = Math.round(hr + dz), cc = Math.round(hc + dx);
-          if (Math.max(Math.abs(rr - hr), Math.abs(cc - hc)) > 3) { stamp(grid, rr, cc, signTiles(goal.sign)); lie(rr, cc); }
+          // Under one's feet the direction is that of the next piece of the way. Close by, it stands on the rock beside the player's arrow.
+          let ax = goal.x - px, az = goal.z - pz; const next = d.centres[turn.to];
+          if (Math.max(Math.abs(ax), Math.abs(az)) < 2 && next && (next[0] !== px || next[1] !== pz)) { ax = next[0] - px; az = next[1] - pz; }
+          const long = Math.max(Math.abs(ax), Math.abs(az)), k = long === 0 ? 0 : long < 4 ? 4 / long : 1;
+          const [dx, dz] = clampToShape(ax * k, long ? az * k : -4, hc, hr, shape, 2.4), rr = Math.round(hr + dz), cc = Math.round(hc + dx);
+          stamp(grid, rr, cc, signTiles(goal.sign)); lie(rr, cc);
         }
       }
       pic = { rows: maskShape(grid, shape), reserved, steps: p.steps };

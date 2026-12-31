@@ -4,7 +4,7 @@
 import { planSteps, nestCell } from "./anthill.js";
 
 const SHAFT = 4, TURN = 32, STRETCH = 4;   // path cells above the spiral, in one turn of it, and in one patch of the map
-const SIGN = { larva: "egg", garden: "leaf", store: "chest", rubbish: "bone", queen: "crown" };
+export const SIGN = { larva: "egg", garden: "leaf", store: "chest", rubbish: "bone", queen: "crown" };
 const PASS = /^minecraft:(brown_mushroom|red_mushroom|web|shroomlight)$/;   // what may stand in the way of nobody
 
 export const nestId = (rec) => `nest:${rec.x},${rec.y},${rec.z}`;

@@ -66,7 +66,8 @@ export function paintStorey(d, storey, view) {
     else if (cliff) { if (!cls[t]) cls[t] = CUT; } else if (beside && (!cls[t] || cls[t] === CUT)) cls[t] = FOG;
   }
   const steps = new Set();
-  for (const s of d.slopes) if (s.storey === storey && known[s.from] && known[s.to] && d.patches[s.to].kind === "road") steps.add(s.to);
+  const walked = (q, into) => known[q] && d.patches[q].storey === into && d.patches[q].kind === "road";
+  for (const s of d.slopes) if (s.storey === storey && known[s.from] && walked(s.to, s.into)) { steps.add(s.to); for (const q of d.joins[s.to]) if (walked(q, s.into)) steps.add(q); }
   for (const p of steps) { const c = d.patches[p].cells; for (let i = 0; i < c.length; i += 3) if (c[i] >= wx0 && c[i] <= wx1 && c[i + 2] >= wz0 && c[i + 2] <= wz1) { const t = tileAt(c[i], c[i + 2]); if (!cls[t] || cls[t] >= CUT) cls[t] = STEPS; } }
   const tile = (r, c) => (r >= 0 && c >= 0 && r < rows && c < cols ? cls[r * cols + c] : 0);
   const open = (r, c) => { const v = tile(r, c); return v > 0 && v < STEPS; }, bare = (r, c) => { const v = tile(r, c); return v > 0 && v <= STEPS; };
