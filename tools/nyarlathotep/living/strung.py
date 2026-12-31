@@ -49,6 +49,19 @@ class Strung3(Thrall):
         for k in range(15):                                                                       # where his skin was spread: the ropes that have nothing to do yet. They stand up and taste
             x = (k - 7) / 7; a = x * 1.75; L = (30, 44, 36, 58, 40, 62, 50, 74, 47, 60, 38, 55, 42, 34, 28)[k]; o = V(math.sin(a), math.cos(a) * .95, .22); p = V(math.sin(a) * 15, 80 + 12 * math.cos(a), 21 + 3 * (k % 2)); c = V(math.cos(a), -math.sin(a), .5) * (1 if k % 2 else -1); Q = [p, p + o * L * .3 + c * 1.5, p + o * L * .58 + c * (4 + k % 3), p + o * L * .82 + c * (2 + 3 * (k % 2)) + V(0, 0, 3), p + o * L - c * 4 + V(0, -2, 8)]
             w = (6.0, 4.6, 5.4)[k % 3]; tentacle(go, ["mass"] * 4, Q, np.array((w, w * .86, w * .66, w * .42, .15)), ("crawler", "gut", "deep", "rot", "flesh")[k % 5], (0, .1, 1), 6, .05, 4.2)
+HIS = ("hips", "spine", "chest", "neck", "clav", "upper", "fore", "hand", "f0", "f1", "f2", "f3", "ta", "tb", "tc", "thigh", "shin", "meta", "foot", "heel", "rib")
+class Bones(King):
+    """what the first tower leaves lying when it falls: his skeleton, without a head"""
+    def __init__(s, paint=True): s.unseen = "bones"; super().__init__(paint, 2)
+    def flesh(s): super().flesh(); s.B.quads = [q for q in s.B.quads if q.bone.startswith(HIS)]; s.webs = []
+class Laid:
+    """a pose, laid on its back"""
+    def __init__(s, P, M): s.P, s.M, s.miss = P, M, {}
+    def bones(s):
+        G = rz(9) @ rx(83); B = {n: (G @ R, G @ t) for n, (R, t) in s.P.bones().items()}; low = min(float((B[q.bone][0] @ q.o + B[q.bone][1])[1]) for q in s.M.B.quads); d = V(0, 3.5 - np.percentile([float((B[q.bone][0] @ q.o + B[q.bone][1])[1]) for q in s.M.B.quads], 12), -62); return {n: (R, t + d) for n, (R, t) in B.items()}
+def lying(M):
+    import moves2; P = moves2.MOVES2["idle"](M)[0][0]; L = Laid(P, M); return [L] * 30, dict(loop=True, travel=np.zeros(30))
+LYING = dict(idle=lying)
 if __name__ == "__main__":
     from PIL import Image; from moves import sand_, moves_of; G = sand_(); R = []
     for C, ph in ((Strung2, 2), (Strung3, 3)):

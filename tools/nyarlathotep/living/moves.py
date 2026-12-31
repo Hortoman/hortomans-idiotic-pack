@@ -154,10 +154,14 @@ def moves_all(ph):
     if ph == 3: import moves3; return moves3.MOVES3
     if ph == 'heir': import heir; return heir.HMOVES
     if ph == 'grown': import tower; return tower.GMOVES
+    if ph == 'strung2': ph = 2
+    if ph == 'strung3': import moves3; return moves3.MOVES3
+    if ph == 'bones': import strung; return strung.LYING
     if ph == 4: import tower; return tower.TMOVES
     if ph != 2: return MOVES1
     import moves2; return moves2.MOVES2
 def body_of(ph, paint=True):
+    if ph in ('strung2', 'strung3', 'bones'): import strung; return dict(strung2=strung.Strung2, strung3=strung.Strung3, bones=strung.Bones)[ph](paint)          # strung: only their look is new, they move as 2 and 3 do
     if ph == 'heir': import heir; return heir.Heir(paint)
     if ph == 'grown': import tower; return tower.Tower(paint, crown=True)
     if ph == 4: import tower; return tower.Tower(paint)

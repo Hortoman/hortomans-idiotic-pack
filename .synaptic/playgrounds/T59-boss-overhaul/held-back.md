@@ -39,6 +39,10 @@ The rule now lives in `boss_flow.js` (`joined`, `flowing`), for any boss with cl
 
 Numbers that did it: hydra `harm` 2.5; Nyarlathotep `harm` 2.8 to 2.5, `soft` 1.8, `TENDER` 1.14, `crowd` 1.05, `beasts` 2. The dice are worth some 4 fights in 60 either way.
 
+## Also held: the skull's round
+
+Phase 4 of Nyarlathotep was rebuilt on this branch: [skull-cycle.md](../T36-nyarlathotep/skull-cycle.md). At the release: its rules into `fight.md` section 4 (which still tells the old ones: three meals, bloom), FEATURES, one game test, `strung.py` and `qol:dress` in the module map and the pipeline, `tools/arena/practise.mjs` again, and the Nyarlathotep column of the table above measured again.
+
 ## When he gives the word
 
 1. Fetch and merge main. 2. Version 2.107.0, changelog, FEATURES (both: blows run into each other; damage), T59.3 to T59.5 ticked in `tasks.md`, `boss_flow.js` and `flows.py` in the module map and the boss pipeline, the odds in the arena note, a game test, this file folded into `tasks.md`. 3. Release, then the arena page (`tools/arena/build.py`).

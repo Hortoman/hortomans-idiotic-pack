@@ -1,6 +1,6 @@
 """From drawing to game, for any boss: bodies, moves, coats, entities, words, and scripts/<boss>_data.js (what the fight must know of every move, tick by tick).
 Used by a small file of the boss's own (tools/humbaba/living/install.py), which calls pack_boss(BOSS). Never edit by hand what it writes. The whole way: .synaptic/knowledge/building/boss-pipeline.md
-BOSS: name, src (folder), folder(body) -> name of its folder and files, bodies {id: folder}, names {id: shown name}, health {id: n} (only the bodies that fight), box {id: (width, height)}, dark (ids that darken the sky), like {id: id} (a body that wears the model and the coats of another; `wears` names a folder with only a model), scale, after(out) (last additions to the data)
+BOSS: name, src (folder), folder(body) -> name of its folder and files, bodies {id: folder}, names {id: shown name}, health {id: n} (only the bodies that fight), box {id: (width, height)}, dark (ids that darken the sky), like {id: id} (a body that wears the model and the coats of another; `wears` names a folder with only a model), scale, after(out) (last additions to the data), dress {id: folder} another look for the same bones (qol:dress), dressed {id: bones}
 In each folder: <boss>_<x>.geo.json, .animation.json, .moves.json, .joints.json and one <picture>_<coat>.png per coat, "a" first.
 moves.json, per move: seconds, loop, blocks_a_second, strikes [{a, b, limb, power}], road, held, events [{frame, what, power}], open, links, tells, behind, coats [{frame, coat}], frm and to (the stance a cut begins and ends in; H, or nothing, is standing)
 joints.json, per move: for every tick the joints in blocks, x to one side, y up, front -z, in the order the boss's script names them"""
@@ -31,6 +31,15 @@ def client(B, id_, n, acts, coats, anims, lean=None, nl=None, layers=()):
     nl = nl or n
     return {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": id_, "materials": {"default": "entity_alphatest"}, "textures": {c: f"textures/entity/{B['name']}/{nl}_{c}" for c in coats}, "geometry": {"default": f"geometry.qol_{nl}"}, "animations": {**{f"a{i}": anims[a] for i, a in enumerate(acts)}, "acts": f"controller.animation.qol_{n}", **{f"lean_{a}": f"animation.qol_{n}.lean_{a}" for a in lean or ()}, **{f"layer_{l}": f"animation.qol_{n}.{l}" for l in layers}},
         "scripts": {"scale": str(B["scale"]), "animate": ["acts"], "should_update_bones_and_effects_offscreen": "1.0"}, "render_controllers": [f"controller.render.qol_{n}"]}}}
+def dress(B, b, n, geo):
+    """the same body, bones and moves with another look: property qol:dress 0 or 1, which the script sets. dressed[b]: turns that lie over every move while it wears it"""
+    w = B["dress"][b]; N = B["name"]; m = f"{N}_{w}"; other = load(Path(B["src"]) / w / f"{m}.geo.json"); g = other["minecraft:geometry"][0]; g["description"]["identifier"] = f"geometry.qol_{m}"; file_ = RP / f"models/entity/{m}.geo.json"
+    if w not in B["bodies"].values(): save(file_, other); shutil.copyfile(Path(B["src"]) / w / f"qol_{m}_a.png", RP / f"textures/entity/{N}/{m}_a.png")
+    miss = {q["name"] for q in g["bones"]} ^ {q["name"] for q in geo["minecraft:geometry"][0]["bones"]}; assert miss <= {"skull", "jaw"}, (n, m, miss)
+    q = RP / f"entity/{n}.entity.json"; d = load(q); c = d["minecraft:client_entity"]["description"]; c["textures"]["dress"] = f"textures/entity/{N}/{m}_a"; c["geometry"]["dress"] = f"geometry.qol_{m}"
+    if b in B.get("dressed", {}): c["animations"]["dress"] = f"animation.qol_{n}.dress"; c["scripts"]["animate"].append({"dress": "query.property('qol:dress')"}); r = RP / f"animations/{n}.animation.json"; a = load(r); a["animations"][f"animation.qol_{n}.dress"] = {"loop": True, "animation_length": 1.0, "bones": B["dressed"][b]}; save(r, a)
+    save(q, d); q = RP / f"render_controllers/{n}.render_controllers.json"; d = load(q); r = d["render_controllers"][f"controller.render.qol_{n}"]; r["arrays"] = {"geometries": {"Array.looks": ["Geometry.default", "Geometry.dress"]}, "textures": {"Array.coats": ["Texture.a", "Texture.dress"]}}; r["geometry"] = "Array.looks[query.property('qol:dress')]"; r["textures"] = ["Array.coats[query.property('qol:dress')]"]; save(q, d)
+    q = BP / f"entities/{n}.json"; d = load(q); d["minecraft:entity"]["description"]["properties"]["qol:dress"] = {"type": "int", "range": [0, 1], "default": 0, "client_sync": True}; save(q, d)
 def pack_boss(B):
     N = B["name"]; SRC = Path(B["src"]); HEALTH, NAME = B["health"], B["names"]; out = {}; lang = []; T = RP / f"textures/entity/{N}"; T.mkdir(parents=True, exist_ok=True); [p.unlink() for p in T.glob("*.png")]
     for b, src in B["bodies"].items():
@@ -54,6 +63,7 @@ def pack_boss(B):
         save(RP / f"animation_controllers/{n}.animation_controllers.json", {"format_version": "1.10.0", "animation_controllers": {f"controller.animation.qol_{n}": {"initial_state": "s0", "states": states}}})
         save(RP / f"render_controllers/{n}.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {f"controller.render.qol_{n}": {"arrays": {"textures": {"Array.coats": [f"Texture.{c}" for c in coats]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Array.coats[query.property('qol:coat')]"]}}})
         save(RP / f"entity/{n}.entity.json", client(B, id_, n, acts, coats, anims, lean, nl, layers)); save(BP / f"entities/{n}.json", entity(B, b, id_, acts, coats)); lang.append(f"entity.{id_}.name={NAME[b]}")
+        if b in B.get("dress", {}): dress(B, b, n, geo)
         J = load(Path(f"{f}.joints.json")) if Path(f"{f}.joints.json").exists() else {}; A = {}
         if fight and "walk" in J: w = round(mv["walk"]["seconds"] * 20); J["back"] = [J["walk"][-t % w] for t in range(len(J["walk"]))]
         for a in [*acts, *[k for k, v in mv.items() if v.get("same")]]:

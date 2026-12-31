@@ -50,11 +50,11 @@ export function brood(H) {
     if (w.act === "enter") { go(w, 0); if (++w.t === 18) { w.m.at = w.l; A.arrived(w.m); } if (w.t >= a.n) { list.delete(w); try { w.e.remove(); } catch {} } return; }
     if (a.hit) { leaping(w, H.prey().find((q) => q.id === w.at)); w.t++; return; }
     if (w.m.home) {                                                                                 // full, or tired of missing
-      if (w.gulp === undefined) { w.gulp = w.m.fat ? 30 : 0; if (w.act !== "home") act(w, w.m.fat ? "home" : "crawl"); } if (w.gulp > 0) { w.gulp--; if (w.gulp % 10 === 0) fx.sound("mob.warden.heartbeat", w.l, 1.6, 0.8); return go(w, 0); }          // full: it lies there and swallows. That is the moment to kill it
+      if (w.gulp === undefined) { w.gulp = w.m.fat && !w.m.help ? 30 : 0; if (w.act !== "home") act(w, w.m.fat ? "home" : "crawl"); } if (w.gulp > 0) { w.gulp--; if (w.gulp % 10 === 0) fx.sound("mob.warden.heartbeat", w.l, 1.6, 0.8); return go(w, 0); }          // full: it lies there and swallows. That is the moment to kill it
       const h = H.home(w.m); if (!h) return go(w, 0); const d = flat(h, w.l); if (d < h.r + 0.9) { if (face(w, h, 14) < 30) act(w, "enter"); else go(w, 0); return; }
       face(w, h, 5); creep(w, w.m.fat ? "home" : "crawl", A.pace(w.m)); if (w.m.fat && clock % 14 === w.side + 1) fx.dust("minecraft:redstone_ore_dust_particle", { x: w.l.x, y: w.l.y + 0.1, z: w.l.z }); return;
     }
-    const p = near(w); if (!p) return creep(w, "crawl", 0.3); const d = flat(p.location, w.l), far = REACH[w.m.leaps ? "nip" : "leap"] * w.K.leap; if (w.wait > 0) w.wait--;
+    if (w.act === "home") act(w, "crawl"); w.gulp = undefined; const p = near(w); if (!p) return creep(w, "crawl", 0.3); const d = flat(p.location, w.l), far = REACH[w.m.leaps ? "nip" : "leap"] * w.K.leap; if (w.wait > 0) w.wait--;
     if (d < far && d > 1 && w.wait <= 0 && Math.abs(p.location.y - w.l.y) < 2.2 && mayLeap(w, p)) { if (face(w, p.location, 11) < 24) return leap(w, p); return go(w, 0); }          // made up its mind: it turns to you and does nothing else
     const to = { x: p.location.x - w.l.x, z: p.location.z - w.l.z }, n = d || 1, s = d < REACH.near ? -0.5 : 1, side = d < far + 2 ? w.side * (w.wait > 0 ? 1.1 : 0.45) : w.side * 0.2;          // near you it circles until its turn comes, and does not lie down under your sword
     face(w, { x: w.l.x + to.x / n * s - to.z / n * side, z: w.l.z + to.z / n * s + to.x / n * side }, 8); creep(w, "crawl", A.pace(w.m) * w.K.pace * (d > 9 ? 1.5 : 1));

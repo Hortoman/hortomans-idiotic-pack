@@ -38,6 +38,7 @@ for f in sorted(RP.glob("entity/*.entity.json")):
     if k in ("hydra_r", "hydra_l"): clips |= {n: anims[a] for n, a in d["animations"].items() if n.startswith("j") and a in anims}; more["jolt"] = 1          # what is laid over the gallop
     if k == "hydra_goop": clips = {"0": anims[d["animations"]["run"]]}; more["small"] = .17; s = 1
     if k in ("hydra_r", "hydra_l"): more["hide"] = {"hydra_r": ["*L", "wt*", "lace"], "hydra_l": ["*R", "cd*", "lace"]}[k]
+    if "dress" in d["geometry"]: more["dress"] = 1; clips |= {"dress": anims[a] for n, a in d["animations"].items() if n == "dress"}          # a second look for the same bones
     if "erased" in k: coats = coats[::2] + coats[-1:]; more["every"] = 2
     moves(k, clips); INDEX[i] = dict(g=[geo(g) for g in d["geometry"].values()], a="a_" + k, t=[tex(t) for t in coats], s=float(s), **more)
 for m in figures.PACK:
