@@ -14,12 +14,27 @@ A mouth is a machine: teeth of one shape, a hinge, an order in which things meet
 
 1. **A pattern first, a little disorder after.** Each lower tooth stands between two upper ones; the longest at the tip, a gap for the great lower one. Disorder lives in length, lean and age, plus one rebel each side.
 2. **No tooth ends in a straight cut.** Thick at the root, thin at the point, bent back, ending in a point or a small hook. A square end looks like a tile stuck on.
+   **Except the cheek teeth of who grinds:** those are meant to be broad and low. See [a grinding tooth](#a-grinding-tooth).
 3. **Stained at the root, clean at the point.** Never red points: from afar they look like matches. Start from warm ivory; grey-white is plaster in the shade.
 4. **Dark gum behind and between them.** Look from the front, from the side and from below with a bright ground: if the sky shows through the mouth, the teeth float.
 5. A cutting tooth has a **hollow edge**, higher at both ends. A straight one reads as a ruler.
 6. Redraw a tooth and it must still be as large as before at 5 blocks. One hunter lost five sixths of its teeth under fine new lips and nobody noticed at once.
 
 7. **Long bared teeth painted as stripes on one round snout read as a pumpkin.** Give each a plate of its own, cut out by its paint, curved from socket to bite, two faces wide with a ridge, and a darker second row behind (pale hydra, 2026-12-30, drawn only).
+
+### A grinding tooth
+
+A block, wider than high, with **low ridges on its crown**, never one flat face: the ridges are what says "tooth" and not "tile". They stand behind the corner of the mouth, close together, upper against lower.
+
+| Who | Crown |
+|---|---|
+| deer, cattle, camels | crescents |
+| rhinos, horses, elephants, rodents | ridges |
+| pigs, bears | low round bumps: they crush, they do not grind |
+
+(Read in the [Berkeley textbook on teeth](https://berkeley.pressbooks.pub/morphology/chapter/teeth/), through a summary.)
+
+**Drawn so far:** the row of Diprotodon, Megatherium and Palorchestes (`T` in [their sources](../../../tools/megafauna/README.md)): a block some 3 units long and 2.5 high, two ridges .6 to .8 high and .8 long across it, a gap of .4 to the next. Stain between the ridges, the ridges lighter. There is no ready piece for it in `mouth.py`: `blade` cuts, `fang` stabs. Seldom seen: only with the mouth open or on the bare skull, so spend little. The front teeth of such an animal are something else (chisels, or none).
 
 ## Lips
 
@@ -57,8 +72,30 @@ Shear, prong and grind were drawn on an animal; the other three are numbers to s
   - Head: the nose turns away and the working cheek goes **down** to the food (roll 24), the neck lifts after the cut [E].
 - **Prong and hold** (its front teeth; the crocodile as a cousin). The lower points rise 33 to 57 degrees and pass the upper ones [F: plates]. Down with the strike, then roll and yaw one way and back twice, smaller each time, while the neck lifts [E]. Never open while it pulls.
 - **Snap** (crocodile, *Baryonyx*). Alligators open to about 60 degrees at most [L: in Lautenschlager 2015]; a snap needs far less. Strike sideways, yaw 26 [E]; one or two short bites more move the food back. No lips, no chewing. No source found for the time it takes to close.
-- **Grind** (Diprotodon; cow, horse, sheep). Down, across under load, back, on one side at a time. Chews a second: between 1.2 x M^-1/6 and 22 x M^-1/3, M in kilograms [L: Virot and others 2017]; for 2,700 kg .32 to 1.58, ours .77. From 4 degrees sideways the lower teeth came through the lip, so a heavy lip carries the movement.
+- **Grind** (cow, horse, sheep; drawn on Diprotodon, though its [sheet](../science/diprotodon.md) says it mostly bit down and crushed: for it keep the sideways part small). Down, across under load, back, on one side at a time. Chews a second: between 1.2 x M^-1/6 and 22 x M^-1/3, M in kilograms [L: Virot and others 2017]; for 2,700 kg .32 to 1.58, ours .77. From 4 degrees sideways the lower teeth came through the lip, so a heavy lip carries the movement.
 - **Tongue** (anteater, pangolin). Up to 150 flicks a minute [L: a zoo's page, search summary]; the jaw hardly opens, its halves roll [L: Ferreira-Cardoso 2020]. Out for half a second and well past the lip, or no film shows it.
 - **Beak**. The gape is set before the touch and is a little wider than the seed [L: pigeon papers, summaries only]. Then two tosses of the head bring the food back [E].
+
+## Trying a bite in numbers: `closing` and `food`
+
+Both are in [`mouth.py`](../../../tools/remodel/pieces/README.md), before anything is drawn. `up` and `dn` are the two edges **with the mouth shut**: rows of (z, y), front is -z. `hinge` is (z, y). All in the units of the animal. In the folder `tools/remodel/pieces`, with numpy, scipy and pillow:
+
+```python
+import numpy as np, mouth
+z = np.linspace(-14, -4, 41); bow = np.sin(np.pi * (z + 14) / 10)      # hollow in the middle of both edges
+up = np.stack([z, .8 * bow], 1); dn = np.stack([z, 2 - .8 * bow], 1); hinge = (8, 4)
+at, gape = mouth.closing(up, dn, hinge)                # for each place, how far open the jaw is when the edges meet there
+mouth.holds(up, dn, hinge)                             # {'front': 4.9, 'back': 8.7, 'last': 1.3, 'where': .45, 'shut_in': 3.6}
+f = mouth.food(up, dn, hinge, at=.5, size=2)           # a round piece in the middle: {'caught': 7.8, 'nip': 5.4, 'ends': .48, 'lost': False}
+mouth.bite("shear", u=18, stop=f["caught"])            # the clip's numbers, the jaw waiting on the food
+```
+
+| Look at | It passes when |
+|---|---|
+| `closing` | no `nan` where teeth should meet: `nan` means that they never do |
+| `holds`, for shear | `back` larger than `front`: it meets behind first. For a trap: `shut_in` above 0, both ends shut before the middle |
+| `food` | `caught` is a number and `lost` is `False`. With straight edges in the same places it is `True`: the bone slides out in front |
+
+There is no measured limit beyond that, and the functions say no "good" or "bad" themselves. `stop` does nothing for `grind` and `tongue`. Tried in numbers on two animals, never seen in the game.
 
 **With nothing between the teeth in the game,** stop the bite 2 units inside where the food would be: stopped at its surface, the jaw stands open on air.

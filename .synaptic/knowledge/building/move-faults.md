@@ -24,10 +24,13 @@ How a move is made: [motion](mob-motion.md). This page is for the one that is ma
 | It hangs in a pose for ever | a state waits for a clip to end, beside a longer one, with no way out by time | the controller |
 | Eyes stay shut or open | the lid is moved by scale and another clip writes the same bone, or none writes it back | the lid's bone in every clip |
 | A broken picture between two postures | a blend where a clip is needed | the film, picture by picture |
+| **A hole or a crack at a joint** when it turns (neck, tail, elbow), whole at rest | the end of one piece is cut flat and does not reach into its neighbour; or all the turn is on one hinge; or two tubes with different numbers of sides | the eye, on the **widest** turn of each clip, from both sides, from below and from behind, on a loud ground such as magenta ([check](mob-bodies.md#check)). No check here asks it of every animal; `tools/hydra/poke.py` counts it for the hydra only |
 | A part is left behind or flies | its bone was renamed or folded; a script still calls the old name | `client_lint`, then look for the name in `QoL_BP/scripts` |
 | The animal vanishes at the edge of the screen | view box smaller than the body | `draw_audit` |
 
 `client_lint`, `clip_lint` and `draw_audit` are in [tools/check](../../../tools/check/README.md), `quad_check.py` with the [ready pieces](../../../tools/remodel/pieces/README.md), `live.py` in [tools/ik](../../../tools/ik/README.md#a-live-page-from-the-game-files). Tests ending in `_test`: [testing](testing.md).
+
+**Closing a hole at a joint.** Close the end of the inner piece round (a dome, or a roller a little wider than the limb: [joints](mob-bodies.md#joints-that-look-alive)), let it reach into its neighbour, and paint it like the skin round it, so that what opens shows skin and not sky. Thin plates overlap by .3 units. Share a big turn among several bones. How deep the piece must reach nobody has measured: try the widest turn, and look that nothing comes out on the inner side of the bend. Mend it in the model; making the move smaller is the last way.
 
 ## The order of work
 
