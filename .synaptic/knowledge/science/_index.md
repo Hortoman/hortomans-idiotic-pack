@@ -2,7 +2,7 @@
 description: "What the real animals were like: one sheet per animal, checked against the papers, and how to write one"
 type: moc
 status: draft
-updated: "2026-12-28"
+updated: "2026-12-31"
 tags: [science, mobs]
 ---
 
@@ -10,7 +10,7 @@ tags: [science, mobs]
 
 What bones, footprints and skin prints say about the real animal. `game/` says what exists in the pack, `building/` how it is made; this area says **what is true**, so that a model, a texture or an animation can be right on purpose, or wrong on purpose.
 
-**The first seven below are notes, not mobs.** A friend of the owner designs this family outside this repo. Nothing of it is loaded by the game (models: [tools/megafauna](../../../tools/megafauna/README.md)), and nobody has ordered it here: do not build it from these notes unless he says so. "The designer" in the sheets is that friend.
+**The first seven below are in the pack as bodies only:** they stroll, in the zoo and in the wild, and do nothing else ([what is in and what was tested](../building/megafauna-family.md)). A friend of the owner designs this family outside this repo (models: [tools/megafauna](../../../tools/megafauna/README.md)). Their behaviour is not built, and nobody has ordered it here: do not build it from these notes unless he says so. "The designer" in the sheets is that friend.
 
 | Animal | What we know | For the model |
 |---|---|---|
@@ -21,8 +21,8 @@ What bones, footprints and skin prints say about the real animal. `game/` says w
 | Whollydooleya, from **one tooth**: the body is borrowed | [sheet](whollydooleya.md) | [numbers](whollydooleya-model.md) |
 | Giant pangolin, *Manis palaeojavanica*, from 28 bones: scales borrowed from living ones | [sheet](giant-pangolin.md) | [numbers](giant-pangolin-model.md) |
 | Giant echidna, *Murrayglossus hacketti*, a few bones and **no skull**: head, hands, feet and spines borrowed from living ones | [sheet](giant-echidna.md) | [numbers](giant-echidna-model.md) |
-| **Baryonyx**, a mob of the pack: [a new look](../../../tools/baryonyx/README.md) waits for his opinion | [sheet](baryonyx.md) | the source of the model |
-| **Therizinosaurus**, a mob of the pack: [a new look](../../../tools/therizinosaurus/README.md) waits for his opinion | [sheet](therizinosaurus.md) | the source of the model |
+| **Baryonyx**, a mob of the pack: its [new look](../../../tools/baryonyx/README.md) stands beside it and works, he says (2026-12-30); which body stays is open | [sheet](baryonyx.md) | the source of the model |
+| **Therizinosaurus**, a mob of the pack: a [new look](../../../tools/therizinosaurus/README.md) stands beside it; which body stays is open | [sheet](therizinosaurus.md) | the source of the model |
 
 Where to look, who to trust, which artists: [sources](sources.md).
 

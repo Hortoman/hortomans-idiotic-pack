@@ -1,6 +1,6 @@
 # Megafauna: what is ready and what comes next
 
-Seven animals of the ice age, designed by a friend of the owner. **The animals themselves are not in the game yet.** Only their looks stand in the zoo, copied from here by `tools/looks_to_zoo.py`: they stroll and show their moves, and do nothing else. This page is the way in for whoever builds it.
+Seven animals of the ice age, designed by a friend of the owner. **Their bodies are in the pack, their behaviour is not.** Copied from here by `tools/looks_to_zoo.py`, they stroll and show their moves in the zoo and, since 2.56.0, in the wild, and do nothing else ([what was tested](../../.synaptic/knowledge/building/megafauna-family.md)). This page is the way in for whoever builds it.
 
 **Read first, and only this:** the [family card](../../.synaptic/knowledge/building/megafauna-family.md) (what each animal does, wild, tamed and with the others) and [class, tier, looks](../../.synaptic/knowledge/building/mob-ranks.md). Then the sheet of the one animal you build, in [science](../../.synaptic/knowledge/science/_index.md).
 
@@ -16,11 +16,11 @@ Seven animals of the ice age, designed by a friend of the owner. **The animals t
 | Giant pangolin | 3 forms, and the ball of each | 4 and opal | yes | yes | stand, rise, close, roll |
 | Giant echidna | 3 forms, 12 mixes of pieces | 4 and opal | yes | yes | stand, **walk**, rise, sink, sunk, nose out, flat on stone |
 
-**All seven, grown, with an idle, a walk of their own, eating, sleeping and one to four moves more:** `models/<animal>/adult/`, written by `source/moves.py`. They stand in the zoo (`python3 tools/looks_to_zoo.py`): tap for the next move, crouch and tap for the next coat. Never opened in the game by anybody yet.
+**All seven, grown, with an idle, a walk of their own, eating, sleeping and one to four moves more:** `models/<animal>/adult/`, written by `source/moves.py`. They are in the pack (`python3 tools/looks_to_zoo.py`): tap for the next move, crouch and tap for the next coat. On a phone only the Diprotodon has been reported, ten of them in the performance hall.
 
 - In `models/<animal>/`: geometry, animations, client entity, textures (`_0_` is the usual coat, `_4_` the opal), bare skull, footprints. Pictures in `pictures/`.
 - **The [films](films.md) show more than the files have.** They are drawn from the same models by `source/`, as a guide for each animation. Only the last column of the table is exported.
-- **State:** checked with an independent reader of the format. **None has been opened in the game.** The mechanics that looked risky ran on the official server with plain boxes: walking for ever, plugging a door, standing on the tail, climbing, digging. Wounds and hidden pieces were not.
+- **State:** checked with an independent reader of the format. Only grown animals are in the pack, not the young. The mechanics that looked risky ran on the official server with plain boxes: walking for ever, plugging a door, standing on the tail, climbing, digging. Wounds and hidden pieces were not.
 - **Not tried by anybody:** rolling with a rider, how a mount feels, the camera, several on a phone.
 
 ![Seven animals, five coats each](pictures/colours.webp)

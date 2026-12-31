@@ -2,7 +2,7 @@
 description: "Scary clawed mobs: chupacabra, the three claw giants and the three claw hunters"
 type: knowledge
 status: active
-updated: "2026-12-27"
+updated: "2026-12-31"
 tags: [game, mobs]
 ---
 
@@ -21,7 +21,7 @@ Asked 2026-12-27, **explicitly scary** and realistic. `python3 design/claws.py` 
 - **Claw hunters** (I read his list as a second group like the first; my reading): a megaraptorid after Maip, Baryonyx, Saurophaganax.
 - Saurophaganax: a 2024 study says it was a mix of bones and names the hunter [Allosaurus anax](https://journals.library.ualberta.ca/vamp/index.php/VAMP/article/view/29404). I model it as that big allosaur and keep his name (my choice).
 - Behaviour, approved 2026-12-27: giants rear up as a warning, then slash whoever stays; hunters stalk, then grab and slash. Chupacabra: night, drains farm animals, leaps with open wings.
-- **A new look for the Baryonyx**, on his three colours, with animations: drawn by the megafauna's designer as a present, never opened in the game, waits for his opinion: [start here](../../../tools/baryonyx/README.md). It changes no behaviour. The same for the Therizinosaurus: [start here](../../../tools/therizinosaurus/README.md).
+- **A new look for the Baryonyx**, on his three colours, with animations: drawn by the megafauna's designer as a present: [start here](../../../tools/baryonyx/README.md). In the pack beside today's, harmless, also in the wild; it works, he says (2026-12-30, T3.45). It changes no behaviour, and which body stays is open. The same for the Therizinosaurus: [start here](../../../tools/therizinosaurus/README.md).
 - He saw them moonwalk and have doubled claws (2026-12-27). Fixed in 2.31.0: knee phase, and claw tips are siblings, not children (`B.seg` rotations are not relative).
 
 **Chupacabra on the new pipeline** (2026-12-29, his order: "maximum effort" through the megafauna designer's pipeline, over several "continue" turns): the work moved to [tools/chupacabra](../../../tools/chupacabra/README.md), which has the stages and his words. The remodel drawing is superseded.

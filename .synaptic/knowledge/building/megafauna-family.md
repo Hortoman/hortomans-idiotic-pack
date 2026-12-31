@@ -1,14 +1,23 @@
 ---
-description: "Megafauna on one page: seven animals, one trait each, six cycles, how they live together, colours, what is not known"
+description: "Megafauna on one page: what is in the pack today (seven harmless animals), and the design of their behaviour, not built: one trait each, six cycles, how they live together"
 type: design
 status: draft
-updated: "2026-12-28"
+updated: "2026-12-31"
 tags: [building, mobs, megafauna]
 ---
 
 # Megafauna, the family card
 
-**State: a design by a friend of the owner, not in the game.** The risky mechanics ran on the real Bedrock server with plain boxes; nobody has played them on a phone. Nobody has ordered it here: do not build it unless he says so. Numbers are first guesses. How to make a card like this: [family page](family-page.md). **To see it move: [the films](../../../tools/megafauna/films.md).**
+**State (2026-12-31): the bodies are in the pack, the behaviour on this page is not.**
+
+| | Today | Proof |
+|---|---|---|
+| In the pack | all seven, as `qol:look_<name>_adult`: 40 health, stroll, look about, rest. No attack, no taming, no riding, no young. Tap: next move; crouch and tap: next of five coats | `QoL_BP/entities/`; in since 2.56.0, finished bodies in 2.71.0 |
+| In the wild | born in the Overworld, also since 2.56.0, family `megafauna` in `spawns.js`, on unless somebody switches it off. All wear the first coat | `QoL_BP/spawn_rules/`, rows in `make_spawns.py` |
+| Elsewhere | egg, Spawn Mobs, the museum, the Outback of the [safari](../game/safari.md) | |
+| Tested | in mocks. On one phone ten Diprotodon stood in the performance hall ([figures](performance.md)). **Nobody has reported the other six, nor any of them in the wild**: T3.81 and T3.102 are open | [game tests](../../playgrounds/T3-game-tests/tasks.md) |
+
+**All that follows is a design by a friend of the owner.** The risky mechanics ran on the real Bedrock server with plain boxes; nobody has played them on a phone. Nobody has ordered it here: do not build it unless he says so. Numbers are first guesses. How to make a card like this: [family page](family-page.md). **To see it move: [the films](../../../tools/megafauna/films.md).**
 
 ## One trait each
 
@@ -149,6 +158,8 @@ Take one animal out and the rest must still work: without a burrow, a Whollydool
 - At most one Megatherium, one herd, one den, one pangolin and one echidna near a player, for the phone.
 
 ## If he orders it
+
+The behaviour, that is: the bodies are in.
 
 Diprotodon, Palorchestes, Megatherium, Whollydooleya, Thylacoleo: the burrows must exist before anybody can live in them, and climbing is the hardest part. The giant pangolin can move up: only the rolling needs a test first. The echidna fits anywhere and is the smallest job: a good first one. One at a time, with the [mob recipe](mob-recipe.md); the next starts when he has played the last. **The models of all seven are here**, with the order of work: [tools/megafauna](../../../tools/megafauna/README.md).
 
