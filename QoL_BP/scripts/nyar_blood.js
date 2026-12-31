@@ -7,8 +7,8 @@
 //   A.phase(n) · A.send(kind?) -> worm | null · A.leapt(worm, hit) · A.arrived(worm) · A.killed(worm) · A.hurt(who, much) · A.tick(dt seconds)
 //   A.hp the tower or the only body, 0..100 · A.skull { state: "none" | "small" | "bloom" | "giant" | "fold" | "dead", hp, meals } · A.goal(worm) -> "him" | "skull" | null · A.pace(worm) blocks a second
 export const SPECIES = { earthworm: [1, 2, 3, 4], palelong: [1, 2, 3, 4], vein: [2, 3, 4], entrail: [2, 3, 4], rot: [3, 4], turd: [3, 4], arm: [4] };
-export const PLAN = { 1: { cost: 1.6, size: [1, 2], every: 22, most: 3 }, 2: { cost: 1.2, size: [2, 3], every: 18, most: 5 }, 3: { cost: 0.9, size: [2, 4], every: 14, most: 8 }, 4: { cost: 0.7, size: [3, 5], every: 12, most: 10 } };
-export const RULE = { back: 1.5, death: 0.5, leaps: 3, enough: 1, stop: 12, hungry: 2.6, full: [1.9, 1.5, 1.15, 0.85], meals: 3, bloom: 4.3, giant: 40, fold: 3.3, small: 34, meal: 3, body: 45, helpless: 3, late: 12 };
+export const PLAN = { 1: { cost: 1.6, size: [1, 2], every: 22, most: 3 }, 2: { cost: 1.2, size: [2, 3], every: 20, most: 5 }, 3: { cost: 0.9, size: [3, 4], every: 17, most: 8 }, 4: { cost: 0.7, size: [4, 6], every: 16, most: 10 } };
+export const RULE = { back: 1.5, death: 0.5, leaps: 3, enough: 1, stop: 12, hungry: 3.2, full: [2.6, 2.1, 1.7, 1.3], meals: 3, bloom: 4.3, giant: 40, fold: 3.3, small: 34, meal: 3, body: 45, helpless: 3, late: 12 };
 export function account({ rnd = Math.random, on = () => {}, auto = true } = {}) {
   const A = { ph: 1, hp: 100, worms: new Set(), skull: { state: "none", hp: 0, meals: 0, t: 0, soft: 0 }, clock: 0, next: 6, due: 0, over: false, rage: null }, K = A.skull;
   const pay = (n) => { A.hp = Math.max(0, A.hp - n); end(); }, pick = (a) => a[Math.floor(rnd() * a.length)];

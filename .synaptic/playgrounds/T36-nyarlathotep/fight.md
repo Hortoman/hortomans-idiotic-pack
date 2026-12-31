@@ -98,6 +98,17 @@ His rule (11:31): in phase 4 **the small skull worm is the goal of all fed worms
 - Open: on the giants `gather` (a grab) and `forest` look 81 % alike before they start and need different answers. Change one when the script is written.
 - `rake` and `reap` begin alike on purpose: one opener, one or two cuts.
 
-## 6. Still to do, in this order
+## 6. The script (2026-12-31, on his word "start work on the combat logic")
 
-Done 2026-12-31: drawn and moved (`bloom`, `eat`, the grown giant `Tower(crown=True)`, `fold`, worms: `enter`, `nip`); the rules as code with 25 checks (`QoL_BP/scripts/nyar_blood.js`, `nyar_blood_test.mjs`), mock only. 1. Reach, measured (`REACH=1`), then the script. 2. The colour law checked against every move. 3. Fairness and report card with two bodies: the card must also say how often **both** were in their warning at once (goal: never two that need different answers). 4. Sound: each kind of flesh one sound before it moves (dry creak, wet suck, a drip). 5. His test.
+Files: `nyarlathotep.js` (him), `nyar_blood.js` (account), `nyar_worms.js` (worms), data written by `tools/nyarlathotep/fight/install.py` and `install_worms.py`. Tests: `nyar_test.mjs` (promises), `nyar_blood_test.mjs`, `nyar_card.mjs` (REACH=1, FAIR=1, or whole fights), `nyar_limb.mjs` (how high does a limb pass). **All mock. Not in `main.js`, not in the pack, never seen by the game.**
+
+**What he wants, besides the lot of the kit** (`favour`): a fat worm on its way home: wide blows, to keep you off it · on the side of the cold eye (body 2) he turns at half speed and chooses badly · no grab while worms are about to leap · in phase 4 one ticket for heavy blows, 1.2 s between them, never two grabs, two fires or two things out of the floor · no heavy blow lands together with a bite. A worm: at most two leap at one player at a time; full, it lies there gulping for a second and a half: that is the moment to kill it.
+
+**Found by measuring, mended:** rake, reap, flail, stab, maul and the tower's maw passed **two to three blocks above your head**: drawn lower. The leaps landed wrong (`aim`, found by trying seven values). The ring of fire had no way out: now two waves that run outwards, safe at his chest, and one can jump them. The king's stare stays where he aimed it. An empty grab stops at once.
+
+**Played by made-up players** (diamond sword; whole boss, from the first body to the end): good 6 to 7 min, one who hunts worms 5, one who ignores them 6, archer 9 to 11. Struck 9 to 17 times a minute, half of that by worms. Everybody sees the giant.
+Health now: 660, 700, 780, 860; skull worm 280, giant 420 (first guesses).
+
+## 7. Still to do, in this order
+
+1. A page in the cheat menu and the start in `main.js`, so that he can try him: only when it may go to main. 2. The place in the Mars temple, the summoning, the reward. 3. Sound: each kind of flesh one sound of its own; now borrowed from the game. 4. Colour law checked against every move. 5. `gather` and `forest` of the giants look alike. 6. His test.

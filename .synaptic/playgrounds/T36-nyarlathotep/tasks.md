@@ -168,7 +168,7 @@ How it is built: [the fight](fight.md).
 - Fight: his blood account, phase 4 and the measured warnings in [the fight](fight.md).
 - **His word, 13:00:** the look is approved. Everybody sees the second giant once. "Commit to brain but not to main yet, start work on the combat logic, use all the new info we have to optimize animations and AI."
 
-**Order of work now:** script from the template with `nyar_blood.js`, reach (boss pipeline 5 to 8) · faces of 1, 2 and 3 (3800 to 4400) and of the grown giant (3500) down towards 2500.
+**Order of work now:** [the fight, 7](fight.md): cheat menu and start (needs main), place and reward, sounds · faces of 1, 2, 3 and the grown giant down towards 2500.
 
 **Files:** `tools/nyarlathotep/living/`: `king.py` both bodies (`King(phase=1|2)`), `skull.py` face, `stance.py` pose, hanging and waking arms, `moves.py`, `leech.py` the worm, `slim.py 1|2` (after every change of shape or move), `game.py 1|2` and `leech.py game` (write `models/game/`, read it back: 1.2 of a unit off at worst), `film.py out.mp4 1|2 [moves]`; `chaos.py` and `orphan.py` have their own bench (`slim`, `game`, or names of moves for sheets), `leech.py game [fat]`, `film4.py out.mp4`. The first drawings (`../skull.py`, `../phase1.py`) stay as history.
 

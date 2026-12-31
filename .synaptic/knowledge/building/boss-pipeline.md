@@ -114,6 +114,8 @@ Turning stops 5 ticks before the blow. Health: 40 to 55 s of a diamond sword tha
 - State outlives a body: `ready()` forgets everything.
 
 **In the drawing**
+- **A blow can look right and pass over your head.** Of Nyarlathotep's first ten, six did: his hand is at three blocks, you end at 1.8. Print the height of the limb while it hits (`nyar_limb.mjs`) before the script, not after.
+- A small helper that both circles and aims never does either: let it make up its mind first.
 - A pose that is not there cannot be read (`pant`). Look for **sense**, not only beauty: a leap the wrong way passed all tests.
 - Legs that run while the body stands: `slide.py`; the lab fails after 12 ticks.
 - Drawings call right (-x) what the game calls left, everywhere alike; it bites only where a drawing must agree with a turn.

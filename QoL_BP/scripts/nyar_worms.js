@@ -36,7 +36,7 @@ export function brood(H) {
     const s = ((a.road[Math.min(t + 1, a.road.length - 1)] ?? 0) - (a.road[Math.min(t, a.road.length - 1)] ?? 0)) * (w.k ?? 1); go(w, s);
     if (!w.bit && t >= a.hit[0] && t <= a.hit[1] + 1) { const r = w.yaw * Math.PI / 180, dx = -Math.sin(r), dz = Math.cos(r); for (const q of H.prey()) { const x = q.location.x - w.l.x, z = q.location.z - w.l.z, on = x * dx + z * dz, off = Math.abs(x * dz - z * dx); if (on > -0.6 && on < 1.1 + s && off < 0.62 && Math.abs(q.location.y - w.l.y) < 1.7) { w.bit = true; bite(w, q); break; } } }
     if (t === a.hit[1] + 2) { A.leapt(w.m, w.bit); if (w.bit) { set(w.e, "qol:fat", w.m.fat); w.e.addEffect?.("absorption", 1, { showParticles: false }); } }
-    if (t >= (w.bit ? a.open[0] + 8 : a.open[1])) { act(w, "crawl"); w.wait = Math.round((w.K.rest ?? 1) * (16 + Math.random() * 22)); }                                      // missed: it lies there emptied. That is your turn
+    if (t >= (w.bit ? a.open[0] + 8 : a.open[1])) { act(w, "crawl"); w.wait = Math.round((w.K.rest ?? 1) * (6 + Math.random() * 14)); }                                      // missed: it lies there emptied. That is your turn
   }
   function bite(w, p) { H.strike(p, w.K.bite, w); fx.sound("mob.phantom.bite", w.l, 0.6 + 0.1 * w.m.fat, 1.4); fx.dust("qol:gore", { ...p.location, y: p.location.y + 1 }); const d = w.K.does; try { if (d) p.addEffect(d[0], d[1], { amplifier: d[2], showParticles: false }); if (w.K.blind) { p.addEffect("blindness", 26, { amplifier: 0, showParticles: false }); H.smell?.(p); } } catch (x) { warnOnce("worm-bite", x); } }
   function gone(w, paid) {
@@ -45,16 +45,17 @@ export function brood(H) {
   }
   function one(w) {
     if (!alive(w.e)) return gone(w); w.l = { ...w.e.location }; const a = ACTS[w.act];
-    if (w.act === "fall") { go(w, 0); if (++w.t >= a.n) { act(w, "crawl"); w.wait = 8 + Math.random() * 14; } return; }
+    if (w.act === "fall") { go(w, 0); if (++w.t >= a.n) { act(w, "crawl"); w.wait = 4 + Math.random() * 8; } return; }
     if (w.act === "wither") { go(w, 0); if (++w.t >= a.n) { list.delete(w); A.worms.delete(w.m); try { w.e.remove(); } catch {} } return; }
     if (w.act === "enter") { go(w, 0); if (++w.t === 18) A.arrived(w.m); if (w.t >= a.n) { list.delete(w); try { w.e.remove(); } catch {} } return; }
     if (a.hit) { leaping(w, H.prey().find((q) => q.id === w.at)); w.t++; return; }
     if (w.m.home) {                                                                                 // full, or tired of missing
+      if (w.gulp === undefined) { w.gulp = w.m.fat ? 30 : 0; if (w.act !== "home") act(w, w.m.fat ? "home" : "crawl"); } if (w.gulp > 0) { w.gulp--; if (w.gulp % 10 === 0) fx.sound("mob.warden.heartbeat", w.l, 1.6, 0.8); return go(w, 0); }          // full: it lies there and swallows. That is the moment to kill it
       const h = H.home(w.m); if (!h) return go(w, 0); const d = flat(h, w.l); if (d < h.r + 0.9) { if (face(w, h, 14) < 30) act(w, "enter"); else go(w, 0); return; }
       face(w, h, 5); creep(w, w.m.fat ? "home" : "crawl", A.pace(w.m)); if (w.m.fat && clock % 14 === w.side + 1) fx.dust("minecraft:redstone_ore_dust_particle", { x: w.l.x, y: w.l.y + 0.1, z: w.l.z }); return;
     }
     const p = near(w); if (!p) return creep(w, "crawl", 0.3); const d = flat(p.location, w.l), far = REACH[w.m.leaps ? "nip" : "leap"] * w.K.leap; if (w.wait > 0) w.wait--;
-    if (d < far && d > 1.2 && w.wait <= 0 && Math.abs(p.location.y - w.l.y) < 2.2 && face(w, p.location, 7) < 24 && mayLeap(w, p)) return leap(w, p);
+    if (d < far && d > 1 && w.wait <= 0 && Math.abs(p.location.y - w.l.y) < 2.2 && mayLeap(w, p)) { if (face(w, p.location, 11) < 24) return leap(w, p); return go(w, 0); }          // made up its mind: it turns to you and does nothing else
     const to = { x: p.location.x - w.l.x, z: p.location.z - w.l.z }, n = d || 1, s = d < REACH.near ? -0.5 : 1, side = d < far + 2 ? w.side * (w.wait > 0 ? 1.1 : 0.45) : w.side * 0.2;          // near you it circles until its turn comes, and does not lie down under your sword
     face(w, { x: w.l.x + to.x / n * s - to.z / n * side, z: w.l.z + to.z / n * s + to.x / n * side }, 8); creep(w, "crawl", A.pace(w.m) * w.K.pace * (d > 9 ? 1.5 : 1));
   }

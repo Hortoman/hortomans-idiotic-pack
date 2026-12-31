@@ -74,7 +74,7 @@ if __name__ == "__main__":
     with mp.get_context("fork").Pool(2) as pool: G = dict(zip(WHAT, pool.starmap(one, [(b, ask.get(b, []) if ask else None) for b in WHAT], 1)))
     for b in WHAT: stage(b, out, G[b]); ALL[b] = json.loads((out / WHAT[b][1] / f"nyarlathotep_{WHAT[b][1]}.moves.json").read_text())
     pack_boss(dict(name="nyarlathotep", src=out, by="tools/nyarlathotep/fight/install.py", scale=1.0, after=after, dark=("3", "4", "5", "6"), bodies={b: f for b, (_, f) in WHAT.items()},
-        names={"1": "Nyarlathotep", "2": "Nyarlathotep, Worn", "3": "Nyarlathotep, Carried", "4": "Nyarlathotep, the Mouth", "5": "What Wears the Skull", "6": "What Wore the Skull"}, health={"1": 520, "2": 560, "3": 620, "4": 700, "5": 240, "6": 360},
+        names={"1": "Nyarlathotep", "2": "Nyarlathotep, Worn", "3": "Nyarlathotep, Carried", "4": "Nyarlathotep, the Mouth", "5": "What Wears the Skull", "6": "What Wore the Skull"}, health={"1": 660, "2": 700, "3": 780, "4": 860, "5": 280, "6": 420},
         box={"1": (1.6, 5.4), "2": (1.6, 5.6), "3": (2.6, 6.0), "4": (3.4, 9.0), "5": (1.6, 3.2), "6": (3.0, 8.0)}))
     from pack_boss import BP, save, load
     for _, f in WHAT.values():                                                                     # his health is counted by the script (nyar_blood.js): nothing hurts the entity itself

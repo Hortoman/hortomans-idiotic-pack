@@ -39,7 +39,7 @@ export function lab(K, { y = 0, note, ring = 23, post, size = 1.25 } = {}) {
   const setTick = (t) => { try { Object.defineProperty(system, "currentTick", { value: t, configurable: true, writable: true }); } catch { system.currentTick = t; } }; const now = () => setTick(++tick);
   function physics() {
     for (const i of dim.items) { if (i.vy || i.location.y > Y) { i.location.y = Math.max(Y, i.location.y + i.vy); i.vy = i.location.y > Y ? (i.vy - 0.04) * 0.98 : 0; } }
-    for (const e of dim.ents) { e.location = { x: e.location.x + e.v.x, y: e.location.y, z: e.location.z + e.v.z }; e.v = { x: e.v.x * 0.5, y: 0, z: e.v.z * 0.5 }; }
+    for (const e of dim.ents) { e.location = { x: e.location.x + e.v.x, y: e.fights || !(e.typeId === "qol:nyar_worm") ? e.location.y : Math.max(Y, e.location.y - 0.4), z: e.location.z + e.v.z }; e.v = { x: e.v.x * 0.5, y: 0, z: e.v.z * 0.5 }; }
     for (const p of players) {
       p.location.x += p.v.x; p.location.z += p.v.z; p.v = { x: p.v.x * 0.6, z: p.v.z * 0.6 }; if (p.location.y > Y) p.location.y = Math.max(Y, p.location.y - 0.4);
       for (const e of dim.ents) { if (!e.fights) continue; const dx = p.location.x - e.location.x, dz = p.location.z - e.location.z, n = Math.hypot(dx, dz) || 0.01; if (n < size) { p.location.x += dx / n * (size - n); p.location.z += dz / n * (size - n); } }

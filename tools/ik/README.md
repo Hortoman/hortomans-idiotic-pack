@@ -35,3 +35,5 @@ A face costs a sixth of a whole box to draw. Humbaba: 4,639 faces in phase 1, as
 `gore.py` holds ready paints for `Body.loft`: `parchment`, `jerky`, `resin`, `oldbone`, `hung` (dry); `nightcrawler`, `deepworm`, `gut`, `artery`, `veinblue`, `sinew`, `wetmeat` (wet). `python3 gore.py` draws one of each to `/tmp/gore.png` in five seconds: judge there, not on the boss. `GRIME[0]` is how much earth sticks to what is wet. Why it works: [flesh and slime](../../.synaptic/knowledge/building/flesh-and-slime.md).
 
 Also here: `Pose.bow` (ik.py) is the arm without joints, one soft curve; `chain` leaves its slack in the last joint and the tip folds over. `Clay.dress(even=)` paints against the flat light of each plate, so a face of many plates reads as one skin.
+
+`slim_keys.py FOLDER ...`: half the keys and fewer in finished animations, each bone by how much hangs on it; nothing moves more than some hundredths of a block.
