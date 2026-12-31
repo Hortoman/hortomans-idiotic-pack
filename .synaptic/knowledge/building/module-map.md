@@ -41,6 +41,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | trail.js | walkable trail of particles to where you died |
 | screenfx.js | state of the white flash |
 | overlays.js | idle hands, and falls: who was saved and sees the face |
+| thirdview.js | the view from behind on a mount or in a grip (T51). Whoever holds a player calls `gripped(player)` each tick; `boss_kit.js` does it for every boss |
 | hp.js | health bar over mobs, animal tags, `NO_BAR` exceptions |
 
 **Quality of life**

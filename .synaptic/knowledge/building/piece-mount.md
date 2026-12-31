@@ -14,9 +14,20 @@ From `scripts/mounts.js`: one row in `MOUNTS` per animal says its reach, food, a
 - Riding and steering belong to the game: `rideable` and `input_ground_controlled` in the entity. Example to copy: `make_scorpion.py` (`behaviour`).
 - It bites what the rider hit last, or else the nearest thing in front. Never players or tamed animals.
 - **Speed goes in the group `qol:follow` as well as in `qol:waiting`.** Taking a group away also takes its speed: that was the "waits for ever" bug.
+- **The view goes behind the rider by itself** (T51, `scripts/thirdview.js`); nothing to add per mount. A body longer than about 10 blocks: `third_person_camera_radius` 8 and `camera_relax_distance_smoothing` 6 at the seat, the numbers of the happy ghast.
 - `max_turn` 90 makes turning fast.
 - Lunge: a push plus a short speed effect, in case the push is ignored with a rider.
 
 **State:** he rode the solifuge (2.27.0). New controls, 2.28.0: not confirmed.
 **2.31.0, mock only:** look-to-steer (`free_camera_controlled`, `dash_action`, `vertical_movement_action`, copied from the nautilus and happy ghast) and a second jump (`playerButtonInput` + levitation).
 **Not solved:** climbing walls while ridden, swimming like an elytra.
+
+## The view from behind (T51, 2026-12-31)
+
+His order: third person by itself on a mount or in the grab of a boss or enemy, first person the moment he walks again.
+
+- **Built in:** `camera.setCamera("minecraft:third_person")` and `camera.clear()`. Clear gives back the view of his own settings ([Microsoft](https://learn.microsoft.com/en-us/minecraft/creator/documents/cameracommandintroduction)); while it is set, the perspective button does nothing.
+- **Who holds:** the boss kit, `scorpion.js`, the saucer's beam. A new holder calls `gripped(player)` each tick. Ants never take players.
+- **My choices:** boats, horses and minecarts count as mounts; after a grab it waits for the ground, 1.5 s at most; camera 8 blocks away on mosasaur, elasmosaur, Hatzegopteryx; idle hands stay away; a switch in Controls & HUD, on.
+- **Not known:** whether the game heeds the seat's distance when a script has set the view.
+- **Changelog line, ready:** you see yourself from behind when you ride or are grabbed: on any mount (boats and horses too), in the grip of Humbaba, a scorpion, whip spider or whip scorpion, and in the saucer's beam. Off the mount it goes back at once, after a grab when your feet touch the ground. Switch: Controls & HUD. Untested in game.
