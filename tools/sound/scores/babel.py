@@ -8,10 +8,10 @@ import kit as k, metal as M
 from metal import read, bars, down, guitars, bass, beat, drum
 BAR = {"pit": 26, "maze": 28, "sky": 37}; ROOT = {"pit": 33, "maze": 39, "sky": 32}
 def R(z, *words): return bars(*[read(w, BAR[z] / 16, ROOT[z]) for w in words])
-def new(z, n, seed): k.seed(seed); M._kit.clear(); return k.Bus(BAR[z] * n, True)
+def new(z, n, seed): k.seed(seed); M._seed.__setitem__(0, k.rng.integers(1 << 30)); return k.Bus(BAR[z] * n, True)
 def at(z, i, s=0): return i * BAR[z] + s * BAR[z] / 16
 def air(b, lo=150, hi=700, g=.05): [b.held(lambda s: k.wind(int(s * k.SR), lo, hi, .2), g, q, .5) for q in (-.8, .8)]
-def clean(b, z, i, notes, g=.16, up=24, every=2): [b.put(k.lp(k.pluck(k.hz(ROOT[z] + up + n), 2.6, .35, 2.4, .5), 3200), at(z, i, j * every), g, (-.5, .5)[j % 2], .8) for j, n in enumerate(notes) if n is not None]
+def clean(b, z, i, notes, g=.16, up=24, every=2): [b.put(M.clean(ROOT[z] + up + n), at(z, i, j * every), g, (-.5, .5)[j % 2], .8) for j, n in enumerate(notes) if n is not None]
 OUT = dict(space=1.1, dark=3800, level=1.25)
 # ---- pit
 P1 = "0m 0m 0m 3o - 0m 0m 6o - 0m 0m 5o - 3m 3m 1o"; P2 = "0m 0m 0m 3o - 0m 0m 6o - - 8o - 6o - 5m 5m"; P3 = "0t - - 0m 0m 3t - - 0m 0m 6t - - 5t - -"; P4 = "0m 0m 0m 0m 0m 0m 8o - - 6o - - 3o - 1o -"
@@ -21,7 +21,7 @@ def pit_calm():
     for i in range(32):
         if i % 2 == 0: clean(b, "pit", i, (0, None, 6, 3, None, 9, 6, None) if i % 8 < 4 else (0, None, 5, 3, None, 8, 6, None), .13)
         beat(b, {"4": "o.....o.........", "3": "............o..." if i % 4 == 3 else "................"}, BAR["pit"] / 16, at("pit", i), .55, .7)
-        if i % 4 == 0: b.put(k.bowed(33 + (0, 1, 0, 3)[i // 4 % 4], 5, .5, 0, 1., 900), at("pit", i), .2, 0, .4)
+        if i % 4 == 0: b.put(M.bow(33 + (0, 1, 0, 3)[i // 4 % 4], 5, .5, 0, 1., 900), at("pit", i), .2, 0, .4)
         if i % 8 == 6: b.put(k.anvil(240), at("pit", i, 8), .06, .6, 1.2)
     bass(b, R("pit", *["0s - - - - - - - - - - - - - - -", "_ _ _ _ _ _ _ _ _ _ _ _ 0s - 1s -"] * 16), .22, 1); return b.out(3.5, 2600, .9)
 def pit_few():
@@ -80,7 +80,7 @@ def tribe(b, i, v=1., who=0): beat(b, [{"4": "x..x..x...x..x..", "2": "..x..x..x
 def sky_calm():
     b = new("sky", 24, 121); air(b, 200, 1200, .11)
     for i in range(24): tribe(b, i, .42 + .16 * (i % 8) / 8)
-    for i, m in ((2, 1), (10, 0), (18, 2)): b.put(k.choir([44 + m, 45 + m], 12, "u", "o", 3, attack=5), at("sky", i), .09, 0, 1); b.put(M.feedback(8, 68 + m, .5), at("sky", i + 3), .045, .6, .8)
+    for i, m in ((2, 1), (10, 0), (18, 2)): b.put(M.swell([44 + m, 45 + m], 12, "u", "o", 3, attack=5), at("sky", i), .09, 0, 1); b.put(M.feedback(8, 68 + m, .5), at("sky", i + 3), .045, .6, .8)
     b.held(lambda s: k.ground(k.hz(32), s, .6), .18, 0, .1); return b.out(3.2, 2600, 1.)
 def sky_few():
     b = new("sky", 16, 122); N = R("sky", *["0o - - - - - - - - - - - - - - -", "_ _ _ _ _ _ _ _ 1o - - - - - - -"] * 8); bass(b, N, .5, 5); guitars(b, N, .17, "fuzz", .6, wet=.25)
@@ -90,12 +90,12 @@ def sky_many():
     b = new("sky", 24, 123); N = R("sky", *[S1, S2, S1, S4, S3, S3, S1, S4] * 3); guitars(b, N, .4, "fuzz", .7, lag=.25); bass(b, N, .6, 5)
     for i in range(24):
         tribe(b, i, .9, i // 8); beat(b, {"K": "x.....x.....x...", "S": "................" if i % 4 < 3 else "........x...x.xx", "n": "x.......x......."}, BAR["sky"] / 16, at("sky", i))
-        if i % 8 == 0: drum(b, at("sky", i), "c"); b.put(k.throat(2.6, 45, 4, 1), at("sky", i + 6), .16, .3, .4)
+        if i % 8 == 0: drum(b, at("sky", i), "c"); b.put(M.howl(2.6, 45, 4, 1), at("sky", i + 6), .16, .3, .4)
     return b.out(1.6, 3400, 1.3)
 def sky_horde():
     b = new("sky", 24, 124); N = R("sky", *[S3, S4, S3, S2, S4, S4, S3, S3] * 3); guitars(b, N, .38, "fuzz", .75, lag=.4); bass(b, N, .55, 6); guitars(b, R("sky", *["24d - 25d - 24d - 25d - 26d - 25d - 24d - 25d -"] * 24), .1, "fuzz", .9)
     for i in range(24): tribe(b, i, .85, i // 4); beat(b, {"k": "xxx.xxx.xxx.xxx.", "S": "....x.......x..." if i % 8 < 6 else "x.x.x.x.x.x.x.x.", "C": "x.......x.......", "n": "......x..x......"}, BAR["sky"] / 16, at("sky", i), .9)
-    for i in range(0, 24, 4): n = int(3.5 * k.SR); f = k.hz(62 + 9 * np.sin(np.linspace(0, 2 * np.pi, n)) ** 2); b.put(k.norm(np.tanh(3 * np.sin(2 * np.pi * np.cumsum(f) / k.SR))) * k.ad(n, .4, .6), at("sky", i + 1), .07, (-.8, .8)[i // 4 % 2], .5); b.put(k.throat(1.7, 50, -7, 1), at("sky", i + 3), .15, (.7, -.7)[i // 4 % 2], .4)
+    for i in range(0, 24, 4): b.put(M.siren(3.5, 62 + i % 5, 9), at("sky", i + 1), .12, (-.8, .8)[i // 4 % 2], .3); b.put(M.howl(1.7, 50, -7, 1), at("sky", i + 3), .15, (.7, -.7)[i // 4 % 2], .4)
     return b.out(1.6, 3600, 1.35)
 BEDS = {f.__name__: f for f in (pit_calm, pit_few, pit_many, pit_horde, maze_calm, maze_few, maze_many, maze_horde, sky_calm, sky_few, sky_many, sky_horde)}
 # ---- between the strengths, one bar long each; `clear` rings
@@ -105,14 +105,14 @@ class Sting:
 KIND = {"pit": "beast", "maze": "razor", "sky": "fuzz"}
 def opens(z, seed):
     """somebody has seen you: a slap, a scrape, and the drummer throws himself at the first beat"""
-    k.seed(seed); M._kit.clear(); s = Sting(z, 1, .5); b = s.b; N = R(z, "0o - - - - x x x _ _ _ _ 1m 1m 1m 1m"); guitars(b, N, .42, KIND[z]); bass(b, N if z != "maze" else down(N), .5); drum(b, 0, "C"); beat(b, {"K": "x...............", "S": "x.......x.x.xxxx", "1": "......xx........", "3": "............x.x."}, BAR[z] / 16); s.marks = [[0, "slap"]]; return s
+    k.seed(seed); M._seed.__setitem__(0, k.rng.integers(1 << 30)); s = Sting(z, 1, .5); b = s.b; N = R(z, "0o - - - - x x x _ _ _ _ 1m 1m 1m 1m"); guitars(b, N, .42, KIND[z]); bass(b, N if z != "maze" else down(N), .5); drum(b, 0, "C"); beat(b, {"K": "x...............", "S": "x.......x.x.xxxx", "1": "......xx........", "3": "............x.x."}, BAR[z] / 16); s.marks = [[0, "slap"]]; return s
 def more(z, seed):
-    k.seed(seed); M._kit.clear(); s = Sting(z, 1, .5); b = s.b; N = R(z, "6o - 0m 0m 6o - 0m 0m 6o - 5o - 3o - 1o -"); guitars(b, N, .42, KIND[z]); bass(b, N if z != "maze" else down(N), .5); beat(b, {"K": "x.xxx.xxx.x.x.x.", "S": "x...x...x.x.xxxx", "C": "x...x...x......."}, BAR[z] / 16); b.put(M.squeal(1.1, 84, 12, 10), 2, .16, .5, .3); return s
+    k.seed(seed); M._seed.__setitem__(0, k.rng.integers(1 << 30)); s = Sting(z, 1, .5); b = s.b; N = R(z, "6o - 0m 0m 6o - 0m 0m 6o - 5o - 3o - 1o -"); guitars(b, N, .42, KIND[z]); bass(b, N if z != "maze" else down(N), .5); beat(b, {"K": "x.xxx.xxx.x.x.x.", "S": "x...x...x.x.xxxx", "C": "x...x...x......."}, BAR[z] / 16); b.put(M.squeal(1.1, 84, 12, 10), 2, .16, .5, .3); return s
 def clear(z, seed):
     """the last one falls: one great chord, and it is allowed to ring"""
-    k.seed(seed); M._kit.clear(); s = Sting(z, 2, 3.5); b = s.b; N = read("3o - 1o - 0w " + "- " * 27, BAR[z] / 16, ROOT[z])[0]; guitars(b, N, .4, KIND[z], wet=.25); bass(b, N if z != "maze" else down(N), .5); t = 4 * BAR[z] / 16
+    k.seed(seed); M._seed.__setitem__(0, k.rng.integers(1 << 30)); s = Sting(z, 2, 3.5); b = s.b; N = read("3o - 1o - 0w " + "- " * 27, BAR[z] / 16, ROOT[z])[0]; guitars(b, N, .4, KIND[z], wet=.25); bass(b, N if z != "maze" else down(N), .5); t = 4 * BAR[z] / 16
     for h, q in (("K", 0), ("S", 0), ("K", t / 2), ("S", t / 2), ("K", t), ("C", t), ("c", t), ("4", t)): drum(b, q, h)
-    b.put(M.feedback(4, ROOT[z] + 36, .2), t + 10, .09, .4, .5); s.marks = [[t, "crash"]]; return s
+    b.put(M.feedback(4, ROOT[z] + 36, .2), t + 10, .09, .4, .5); s.marks = [[t, "chord"]]; return s
 SCENES = {f"{z}_{n}": (lambda f=f, z=z, q=q: f(z, q)) for i, z in enumerate(BAR) for n, f, q in (("open", opens, 130 + i), ("up", more, 140 + i), ("clear", clear, 150 + i))}
 CALM = {"pit_calm", "maze_calm", "sky_calm"}; AIM = {**{n: -27 for n in CALM}, **{n: -20 for n in BEDS if n.endswith("few")}, **{n: -17 for n in BEDS if n.endswith("many")}, **{n: -15.5 for n in BEDS if n.endswith("horde")}, **{n: -16 for n in SCENES}}
 LIKE = {"pit_many": ("blood_and_thunder", 11, 93), "pit_horde": ("blood_and_thunder", 107, 176), "maze_many": ("raining_blood", 44, 120), "maze_horde": ("raining_blood", 158, 203), "sky_calm": ("through_silver", 17, 95), "sky_few": ("through_silver", 164, 225), "sky_many": ("through_silver", 225, 328), "sky_horde": ("through_silver", 328, 421)}

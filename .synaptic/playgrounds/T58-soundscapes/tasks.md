@@ -1,6 +1,6 @@
 # Soundscapes
 
-**Goal:** I can make music and air for any boss or place, after his inspirations, with parts that fit the crucial moments to the tick. · **Owner:** him (taste, songs), me (the rest) · **Row:** T58 · **How:** [soundscapes](../../knowledge/building/soundscapes.md)
+**Goal:** I can make music and air for any boss or place, after his inspirations, with parts that fit the crucial moments to the tick. · **Owner:** him (taste, songs), me (the rest) · **Row:** T58 · **How:** [soundscapes](../../knowledge/building/music-pipeline.md)
 
 ## Tasks
 
@@ -9,6 +9,7 @@
 - [x] T58.3 He sent the four songs (2026-12-31). They are not in the repository; the numbers are in `tools/sound/cards/`
 - [x] T58.4 Taken apart section by section · `dissect.py`
 - [x] T58.5 Two soundscapes, Babel and Humbaba, below · `scores/babel.py`, `scores/humbaba.py`, `conductor.js`, `fight.mjs` clean on 25 rituals with fights and 1,000 made-up walks up the tower
+- [x] T58.5b His words after the first listening (20:33): likes the music; the guitar sounds like a piano, MIDI, an arcade. Rebuilt the same evening on real strings, bass, drums and captured amps, synthetic voices out, everything also as two whole tracks
 - [ ] T58.6 `(him)` He listens (private page "Babel and Humbaba soundscapes") and says what is right and wrong
 - [ ] T58.7 Corrections after his words
 - [ ] T58.8 Into the pack: `conductor.js` to `radio.js` (radio wins outside a fight), a count of enemies near each player inside the tower, about 13 MB of sound (weigh it, perhaps lower quality), mock tests, release. Ask first: does it replace the four songs of his private music pack, or stay beside them with a switch
@@ -40,3 +41,5 @@ My choices, his to change: which song goes to which part of the tower, the numbe
 - [2026-12-31] His order; the message broke off after "fit and time to". My reading: parts of the music timed to waking, changes of phase, the climb and the end. My choices: hydra first, because it is the boss without songs; Humbaba keeps his.
 - [2026-12-31, 19:59] His correction, tidied: he meant analyse the four songs of Humbaba, for example, and make a soundscape based on them; no copying, only something in the same style. My mistake: I had no songs and made something of my own instead of asking for them first.
 - [2026-12-31, 20:05] Songs received, two soundscapes made the same evening. Held out of the pack until he has listened.
+- [2026-12-31, 20:40] His order: all findings of the chat into the brain as a [music pipeline](../../knowledge/building/music-pipeline.md).
+- [2026-12-31, 20:54] He would rather have the real riffs of the songs in it. I told him no: they belong to the bands and the pack is a public download. Everything else is pushed as near as it goes.

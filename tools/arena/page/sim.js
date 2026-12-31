@@ -26,7 +26,7 @@ export function fight(setup, { seed = 1 } = {}) {
   const dim = { id: "minecraft:overworld",
     getBlock({ x, y, z }) { const k = `${x},${y},${z}`, id = blocks.get(k) ?? (y < Y ? "minecraft:stone" : "minecraft:air"); return { typeId: id, isAir: id === "minecraft:air", isLiquid: false, location: { x, y, z }, dimension: dim, setType(q) { blocks.set(k, q); } }; },
     runCommand: () => ({ successCount: 1 }), playSound() {}, spawnItem: (i, l) => ({ typeId: i.typeId, location: { ...l }, isValid: true, clearVelocity() {}, extinguishFire() {}, applyImpulse() {}, remove() { this.isValid = false; } }),
-    spawnParticle(id, l) { if (l && dust.length < 48) dust.push([/flame|fire/.test(id) ? 1 : /soul/.test(id) ? 2 : /smoke|ring/.test(id) ? 3 : /heart/.test(id) ? 4 : 0, two(l.x), two(l.y - Y), two(l.z)]); },
+    spawnParticle(id, l) { if (l && dust.length < 48) dust.push([/flame|fire/.test(id) ? 1 : /soul/.test(id) ? 2 : /smoke|ring/.test(id) ? 3 : /heart/.test(id) ? 4 : /dark/.test(id) ? 5 : /muck/.test(id) ? 6 : 0, two(l.x), two(l.y - Y), two(l.z)]); },
     getEntities: (q) => [...ents].filter((e) => q?.tags ? q.tags.every((g) => e.tags.includes(g)) : e.typeId.startsWith("qol:")),
     spawnEntity(id, l) { if (/lightning/.test(id)) { add("bolt", two(l.x), two(l.y - Y), two(l.z)); return {}; } return body(id, l); } };
   world.getDimension = () => dim;
@@ -169,11 +169,12 @@ export function fight(setup, { seed = 1 } = {}) {
 
   // ---- what is written down
   const seen = new Map(), age = (e, k) => { const s = seen.get(e.id); if (s?.k === k) return t - s.t; seen.set(e.id, { k, t }); return 0; };
+  const jolts = new Map(), joltAge = (e) => { const k = e.props["qol:jolt"], s = jolts.get(e.id); if (s?.k === k) return t - s.t; jolts.set(e.id, { k, t }); return 0; };
   function frame() {
     const A = [], main = new Map(); for (const [, { K }] of KITS) for (const f of K.fights.values()) if (f.e) main.set(f.e.id, f);
     for (const e of ents) { const l = e.location, at = [two(l.x), two(l.y - Y), two(l.z)];
       if (e.unit) { A.push([e.n, e.typeId.replace("minecraft:", ""), e.clip ?? "stand", t - (e.since ?? 0), ...at, Math.round(e.rot * 10) / 10, 0, e.hp / e.max]); continue; } if (/plate|egg/.test(e.typeId)) continue;
-      const i = e.props["qol:act"] ?? 0, f = main.get(e.id), x = e.typeId === "qol:nyar_worm" ? (e.props["qol:kind"] ?? 0) * 4 + (e.props["qol:fat"] ?? 0) : e.typeId === "qol:hydra_goop" ? (e.props["qol:small"] ? 1 : 0) : e.props["qol:coat"] ?? 0;
+      const i = e.props["qol:act"] ?? 0, f = main.get(e.id), x = e.typeId === "qol:nyar_worm" ? (e.props["qol:kind"] ?? 0) * 4 + (e.props["qol:fat"] ?? 0) : e.typeId === "qol:hydra_goop" ? (e.props["qol:small"] ? 1 : 0) : e.props["qol:jolt"] ? e.props["qol:jolt"] * 100 + Math.min(99, joltAge(e)) : e.props["qol:coat"] ?? 0;
       A.push([e.n, e.typeId, i, f ? Math.round((f.t ?? 0) * 10) / 10 : age(e, i), ...at, Math.round((f ? f.yaw : e.rot) * 10) / 10, x, -1]); }
     for (let i = dead.length - 1; i >= 0; i--) { const e = dead[i]; if (t - e.gone > 40) { dead.splice(i, 1); continue; } A.push([e.n, e.typeId.replace("minecraft:", ""), "dead", t - e.gone, two(e.location.x), two(Math.max(0, e.location.y - Y - (t - e.gone) * 0.2)), two(e.location.z), Math.round(e.rot), 0, 0]); }
     const U = units.map((u) => { if (!u.boss) return [u.e.hp > 0 ? u.e.hp / u.e.max : 0, "", u.e.clip ?? ""]; const F = fightsOf(u); if (u.beaten || !F.length) return [0, "", ""]; const g = F.filter((f) => f.e?.isValid), m = g[0]; if (!m) return [0, F[0]?.ph ?? "", ""]; const h = m.e.boss ? Math.max(0, m.e.hp) / m.e.boss.b.health : 0, worms = m.party ? m.party.B.list.size : 0, s = m.party?.second?.e?.isValid && m.party.second !== m ? m.party.second : undefined; return [["dying", "over"].includes(m.stage) || m.dead && !m.party ? 0 : m.party?.A.ph === 4 ? m.party.A.standing().reduce((x, T) => x + T.hp / T.max, 0) / Math.max(1, m.party.A.standing().length) : h, g.map((f) => f.ph).join("+"), g.map((f) => f.act).join(" + "), worms, s ? s.e.hp / s.e.boss.b.health : -1, m.both ? m.both.anger : -1]; });
