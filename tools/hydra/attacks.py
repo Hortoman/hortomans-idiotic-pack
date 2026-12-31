@@ -126,7 +126,7 @@ def crash(b, T=3.0):
 def roar(b, T=2.4):
     def f(t):
         r = S(t, .35, .65) * (1 - S(t, 1.7, 2.2)); P = pair(cp(BASE[b]), REAR[b], S(t, 0, .5) * (1 - S(t, 1.75, T - .05)) * .9)
-        def g(s, sd): s.arm, s.leg = BASE[b][sd].copy().arm, BASE[b][sd].copy().leg; s.jaw = BASE[b][sd].jaw + 28 * r + 2 * r * sin(t * 31); s.nod += 7 * r; s.splay = s.splay + 14 * r; s.lash = 1. * r; [s.bend(f"nk{i}", (0, 1, 0), 2 * r * sin(t * 6 - .3 * i + sd)) for i in range(12)]; s.p[2] += 8 * r
+        def g(s, sd): s.arm, s.leg = BASE[b][sd].copy().arm, BASE[b][sd].copy().leg; s.jaw = BASE[b][sd].jaw + 28 * r + 2 * r * sin(t * 31); s.nod += 7 * r; s.splay = s.splay + 14 * r; s.lash = 1. * r; [s.bend(f"nk{i}", (0, 1, 0), 2 * r * sin(t * 6 - .3 * i + (sd if b > 2 else 0))) for i in range(12)]; s.p[2] += 8 * r
         return fix(each(P, g), b, t)
     return f, T
 def pant(b, T=2.8):
@@ -345,6 +345,23 @@ def death(t):
     return P
 add("5", "feast", feast, V.END_T, k=.8, place="ring", events=ev((0., "wail"), (1.0, "snap"), (1.35, "burst"), *[(1.9 + .3 * i, "grind") for i in range(18)], (4.2, "wail"))); add("5", "death", death, MELT_T, k=.4, place="melt", events=ev((.1, "grind"), (.5, "grind"), (.9, "grind"), (1.2, "goop"), (1.7, "wail"), (2.6, "slump"), (3.5, "slump"), (3.9, "gasp"), (5.0, "slump"), (6.2, "bubble"), (7.2, "bubble"))); M["5"] = {"idle": M["5"].pop("feast"), "death": M["5"]["death"]}
 add(1, "limp", V.limp, 3., 1); add(1, "wake", V.wake, 7.2, events=ev((.4, "twitch"), (1.5, "gasp"), (2.9, "creak"), (3.6, "creak"), (5.55, "roar")))
+def stitched(b, name, F):
+    """what is still sewn stays sewn, whatever the move and the springs do to it. 1: one neck, one head. 2: one neck, the head in four, never shut again. 3: two necks, but one laced chest. 4: open. Only a change of phase (crack, split) may break its own seam"""
+    if b not in ("1", "2", "3") or name == "crack" or name == "split" and b == "3": return F
+    bite = name in ("gape", "peck", "nip", "hammer", "shake"); body = [IX[n] for n in BODY]
+    for j, P in enumerate(F):
+        R, L = P[1], P[-1]; t = j / V.FPS; k = 1.
+        if name == "split":          # body 2: the neck goes first, the head was open before that, the chest holds to the end
+            least = 9. * (1 - S(t, .2, 1.4)); [setattr(q, "splay", max(q.splay, least)) for q in (R, L)]; m = (R.p + L.p) / 2; half = (R.p - L.p) / 2; half = np.clip(half, -1.3, 1.3); R.p, L.p = m + half, m - half; q = V.mix(R.q, L.q, .5); R.q[body] = q[body]; L.q[body] = q[body]; continue
+        m = (R.p + L.p) / 2
+        if b == "3":
+            off = np.array((min(1.2, abs(R.p[0] - L.p[0]) / 2), 0, 0)); R.p, L.p = m + off, m - off; q = V.mix(R.q, L.q, .5); R.q[body] = q[body]; L.q[body] = q[body]; continue
+        q = V.mix(R.q, L.q, .5); R.p, L.p = m.copy(), m.copy(); R.q, L.q = q.copy(), q.copy()
+        for a in ("jaw", "nod"): v = (getattr(R, a) + getattr(L, a)) / 2; setattr(R, a, v); setattr(L, a, v)
+        v = 0. if b == "1" else max((R.splay + L.splay) / 2, 5. if bite else 9.); R.splay = L.splay = v
+    return F
 def frames(b, name):
     """a move, drawn and then felt"""
-    f, T, loop, i = M[b][name]; N = fr_(T); F = [f(j * T / N) for j in range(N if loop else N + 1)]; return [{sd: V.above(s, 4.6) for sd, s in P.items()} if b != "5" else P for P in RE.react(F, loop, i["joined"], i["k"])]          # and the floor is a part too
+    f, T, loop, i = M[b][name]; N = fr_(T); F = [f(j * T / N) for j in range(N if loop else N + 1)]; F = RE.react(F, loop, i["joined"], i["k"])
+    if b == "5": return F
+    return stitched(b, name, [{sd: V.above(s, 4.6) for sd, s in P.items()} for P in F])          # the floor is a part too, and so is the seam

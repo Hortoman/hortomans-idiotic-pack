@@ -53,7 +53,8 @@ const NOISE = {
 /** what it dissolves into. It outlives the fight by some seconds, so it is cleared by the world's clock, not by the fight's */
 function puddle(f) { try { const e = f.dim.spawnEntity("qol:hydra_goop", { x: f.loc.x, y: f.loc.y + 0.02, z: f.loc.z }); system.runTimeout(() => { try { if (alive(e)) e.remove(); } catch {} }, 342); } catch (e) { warnOnce("hydra-goop", e); } }
 const J = (f, i) => { const p = K.pose(f); return p ? xyz(p[i]) : { ...f.loc }; };
-const gore = (f, q, n) => { for (let i = 0; i < n; i++) dust(f, "qol:gore", { x: q.x + rnd(-1, 1), y: q.y + rnd(-0.5, 0.9), z: q.z + rnd(-1, 1) }); };
+/** n: how bloody. One puff of qol:gore is 12 drops already, so a third of n puffs is plenty: 30 of them at once were 360 drops in one tick */
+const gore = (f, q, n) => { for (let i = 0; i < Math.max(1, Math.round(n / 3)); i++) dust(f, "qol:gore", { x: q.x + rnd(-1, 1), y: q.y + rnd(-0.5, 0.9), z: q.z + rnd(-1, 1) }); };
 const ring = (f, q, r) => { for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; dust(f, "qol:dust_ring", { x: q.x + Math.cos(a) * r, y: f.loc.y + 0.2, z: q.z + Math.sin(a) * r }); } };
 const TWIN = (f) => f.ph === "R" || f.ph === "L", D2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), all = (f, t) => { for (const p of around(f, 48)) say(p, t); };
 

@@ -62,6 +62,7 @@ def stakes(L, As, x):
     return out
 NAMES_ = {"1": "The Pale Hydra", "2": "The Pale Hydra, unhinged", "3": "The Pale Hydra, of two minds", "4": "The Pale Hydra, laid open", "R": "Right Half", "L": "Left Half", "5": "Itself"}; HEALTH = {"1": 420, "2": 340, "3": 420, "4": 420, "R": 100, "L": 100}
 def main(folder=None):
+    import seam as SEAM
     ST.OUT.mkdir(exist_ok=True); test = ST.export() if "geo" in sys.argv or not (ST.OUT / "hydra.geo.json").exists() else None; clips, out = {}, {}
     for b, mv in A.M.items():
         acts = PB.acts_of(b, mv); out[b] = {"id": f"qol:hydra_{b.lower()}", "health": HEALTH.get(b, 0), "acts": {}}
@@ -71,6 +72,8 @@ def main(folder=None):
             else:
                 F = A.frames(b, n); 
                 if b == "R": CACHE[n] = F
+            wrong = SEAM.check(b, n, F)
+            if wrong: sys.exit("the seam: " + "; ".join(wrong))          # a move that opens what is sewn, or sews what is torn, does not get into the pack
             O = [V.Pose(P).bones() for P in F]; O = [placed(o, info["place"], j / FPS) for j, o in enumerate(O)] if info.get("place") else O
             if b != "L":
                 c = K.animation(SK, [P_(o) for o in O], T, loop, tol=(.7, .12)); c["loop"] = True if loop else "hold_on_last_frame"; lace = [P[1].lace for P in F]

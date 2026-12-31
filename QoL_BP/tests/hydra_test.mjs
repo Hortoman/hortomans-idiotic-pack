@@ -25,12 +25,15 @@ export function fight(ph, bot, { limit = 12000, climbs = true, see, until } = {}
   };
   while (K.fights.size && S.ticks < limit) {
     const F = [...K.fights.values()], f = F[0], h = p.hits; L.go(f, () => { const t = F.length > 1 ? F.sort((a, b) => D(a.loc, p.location) - D(b.loc, p.location))[0] : f; people(t); }); for (const g of F.slice(1)) if ([...K.fights.values()].includes(g)) K.step(g); S.ticks++; if (p.hits > h) S.hits += p.hits - h;
+    for (const g of K.fights.values()) if (g.e?.isValid) { const a = BODIES[g.ph].acts[g.act]; if (g.e.typeId !== BODIES[g.ph].id || !a || g.e.props["qol:act"] !== a.i) MIXED.add(`${g.ph} ${g.act} on ${g.e.typeId}`); }
     for (const g of K.fights.values()) { const k = g.ph + g.act; if (g.act !== g.was) { S.used[k] = (S.used[k] ?? 0) + 1; if (g.act === "crash") S.crashes++; if (g.act === "fall") S.falls++; if (["shake", "fed", "swallow"].includes(g.act)) S.caught++; g.was = g.act; } if (g.both) S.anger = Math.max(S.anger, g.both.anger); S.far = Math.max(S.far ?? 0, Math.hypot(g.loc.x, g.loc.z)); }
     const now = [...K.fights.values()].map((g) => g.ph).join("+"); if (now !== stage) { S.stages.push([now, S.ticks]); stage = now; } see?.([...K.fights.values()], p, S); if (until?.([...K.fights.values()], S)) break;
   }
   S.taken = p.taken; return S;
 }
+const MIXED = new Set(), ORDER = ["1", "2", "3", "4"];
 const line = (n, S) => console.log(`     ${n.padEnd(9)} ${(S.ticks / 20).toFixed(0)} s, hurt ${S.hits} times for ${S.taken.toFixed(0)}, caught ${S.caught}, falls ${S.falls}, crashes ${S.crashes}, ran ${S.far.toFixed(0)} from the middle, ${S.stages.map(([a, t]) => (a || "end") + "@" + (t / 20).toFixed(0)).join(" ")}`);
+if (process.env.COST) { const { performance } = await import("perf_hooks"), T = {}; let t0, d0; fight("4", "careful", { see: (F) => { const now = performance.now(), k = F.length > 1 ? "twins" : F[0] ? F[0].ph + (F[0].ph === "5" ? F[0].act : "") : ""; if (t0 && k) { const o = T[k] ??= { n: 0, ms: 0, puffs: 0, most: 0 }, p = L.dim.dusts - d0; o.n++; o.ms += now - t0; o.puffs += p; o.most = Math.max(o.most, p); } t0 = now; d0 = L.dim.dusts; } }); for (const k in T) console.log(k, T[k].n, "ticks", (T[k].ms / T[k].n).toFixed(3), "ms a tick here,", (T[k].puffs / T[k].n * 20).toFixed(0), "puffs a second, most in one tick", T[k].most); process.exit(0); }
 if (process.env.ONLY) { for (const w of process.env.ONLY.split(",")) { const [ph, b] = w.split(":"), S = fight(ph, b, { limit: 2400, until: (F) => F[0]?.ph !== ph }); console.log(w, S.hits, JSON.stringify(S.used)); } process.exit(0); }
 if (process.env.LOOK) await import("./scripts/hydra.js");
 if (!process.env.LOOK) {
@@ -41,5 +44,6 @@ if (!process.env.LOOK) {
   { L.clear(); L.players = [L.mk("p", 0, 20)]; const f = H.labStart(L.dim, { x: 0, y: 0, z: 0 }, "1"); f.yaw = 0; for (let x = -3; x < 4; x++) for (let y = 0; y < 5; y++) L.dim.blocks.set(`${x},${y},13`, "minecraft:dripstone_block"); K.begin(f, "charge"); let hit = false; for (let i = 0; i < 90; i++) { L.players[0].location = { x: 0, y: 0, z: 20 }; L.go(f); hit ||= f.act === "crash"; } ok(hit, "it runs into dripstone and folds up"); ok(![...L.dim.blocks.entries()].some(([k, v]) => k.startsWith("0,1,13") && /drip/.test(v)), "the dripstone comes down"); }
   { L.clear(); L.players = [L.mk("p", 0, 13.5)]; const f = H.labStart(L.dim, { x: 0, y: 0, z: 0 }, "1"); f.yaw = 0; const h0 = f.e.hp; for (let x = -3; x < 4; x++) for (let z = 12; z < 18; z++) for (let y = 0; y < 5; y++) L.dim.blocks.set(`${x},${y},${z}`, "minecraft:dripstone_block"); K.begin(f, "snap"); let dazed = false; for (let i = 0; i < 60; i++) { L.go(f); dazed ||= f.act === "stagger"; } ok(dazed && f.e.hp < h0, "it snaps at a stone and staggers"); ok(f.e.props["qol:ouch"] > 0, "a head that is hit flinches"); }
   { L.clear(); L.players = [L.mk("p", 0, 6)]; const f = H.labStart(L.dim, { x: 0, y: 0, z: 0 }, "1"), h0 = f.e.hp; f.e.hp = h0; K.S.on.hurt(f, "trunk", { x: 0, y: 1, z: 0 }, true, 50, L.players[0]); ok(f.e.hp === h0, "its hide cannot be hurt"); }
+  ok(!MIXED.size, `every body plays only its own moves${MIXED.size ? ": " + [...MIXED].slice(0, 5).join(", ") : ""}`);
   finish();
 }
