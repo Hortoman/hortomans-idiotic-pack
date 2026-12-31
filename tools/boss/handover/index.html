@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three bosses, one engine</title>
+<meta name="claude:search" content="Developer handover for three Minecraft Bedrock bosses: Humbaba, the Pale Hydra and Nyarlathotep. Explains the idea and fight of each one with pictures of every body, how attacks are chosen and how phases change, and the pipeline that turns drawings into a fight. Has a slider that shows which attacks a boss is likely to pick at each distance. Dark, illustrated, like a game design document.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#201417;--ink:#f5ece6;--dim:#cdb9b3;--hot:#ffb27a;--line:#5a3f43}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:17px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,52px)}h2{font-size:clamp(34px,5vw,48px)}h3{font-size:25px;font-weight:500;margin-bottom:6px}
+p{margin:0 0 14px;max-width:68ch}ul{margin:0;padding-left:1.1em}li{margin:0 0 7px;max-width:68ch}img{max-width:100%;display:block}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px clamp(24px,4vw,56px);margin-top:26px}
+a{color:var(--hot)}code{font-size:.88em;background:#0003;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.lead{font-size:20px;line-height:1.45}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:linear-gradient(#47232a,#8b4a3a 68%,#5a2e28 68.2%,#201417);padding-bottom:0}
+.cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,28px);margin-top:18px;align-items:end}
+.cast a{color:inherit;text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.cast img{width:100%;height:clamp(140px,30vw,360px);object-fit:contain;object-position:bottom;filter:drop-shadow(0 14px 10px #0007)}
+.cast h3{margin:14px 0 2px;font-weight:700;font-size:clamp(19px,3vw,30px)}.cast p{font-size:clamp(14px,1.6vw,17px);line-height:1.35;margin:0}
+.jump{display:flex;gap:8px 22px;flex-wrap:wrap;padding:26px 0 30px}.jump a{padding:10px 0}
+</style>
+<header class="band top"><div class="in">
+<h1>Three bosses, one engine</h1>
+<p class="lead" style="margin-top:12px">Hortoman's Idiotic Pack, Minecraft Bedrock. Three fights that ask three different things of the player, running on one shared boss kit and built through one pipeline.</p>
+<div class="cast">
+<a href="#humbaba"><img src="img/humbaba_phase4.webp" alt="Humbaba's last body, sword raised"><h3>Humbaba</h3><p>The duel. Read him, step aside, strike.</p></a>
+<a href="#hydra"><img src="img/hydra_1.webp" alt="The Pale Hydra, first phase"><h3>The Pale Hydra</h3><p>The climb. Bring it down, get on its back.</p></a>
+<a href="#nyarlathotep"><img src="img/nyarlathotep_phase4.webp" alt="Nyarlathotep's tower"><h3>Nyarlathotep</h3><p>The crowd. Leave it alone and it never ends.</p></a>
+</div>
+<nav class="jump"><a href="#dynamics">How a fight thinks</a><a href="#phases">How a phase changes</a><a href="#pipeline">How a boss is made</a><a href="#files">Where things are</a><a href="#open">What is not proven</a></nav>
+</div></header>
+
+<style>
+.status{background:#201417}.status .two{margin-top:0}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:26px 22px;margin:30px 0 8px}
+.strip figure{margin:0}.strip img{height:210px;width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 8px 6px #0006)}
+.strip figcaption{border-top:2px solid #fff4;padding-top:9px;margin-top:10px;font-size:16px;line-height:1.4}.strip b{display:block;font-size:18px}
+.strip small{font-size:15px;color:var(--dim)}
+@media(max-width:560px){.strip figure{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:center}.strip img{height:120px}.strip figcaption{border:0;margin:0;padding:0}}
+#humbaba{background:#35245c}#hydra{background:#1d4347}#nyarlathotep{background:#7a3222}
+#humbaba,#hydra,#nyarlathotep{--dim:#e2d5cf;--hot:#ffd0a0}
+</style>
+<section class="band status"><div class="in two">
+<div><h3>State on 31 December 2026</h3><p>Humbaba and the hydra are in the released pack (2.106.1) with their arenas. Nyarlathotep is a beta there: only from the cheat menu, no arena, no reward yet.</p></div>
+<div><h3>Not released yet</h3><p>On the branch <code>nyarlathotep-iterating</code>: attacks that flow into each other for the hydra and Nyarlathotep, and Nyarlathotep's new last phase as described below.</p></div>
+<div><h3>Read this first</h3><p>All numbers here come from the code and from simulated fights. The simulations say a fight works and is roughly fair. They do not say it is fun or readable on a phone; only playing in the game can.</p></div>
+</div></section>
+
+<section class="band" id="humbaba"><div class="in">
+<h2>Humbaba</h2>
+<p class="lead" style="margin-top:12px">A straight duel in the manner of FromSoftware's beasts. One opponent, no tricks of the arena: you learn his silhouettes and his rhythm, and every body changes the rhythm.</p>
+<div class="strip" data-b="humbaba"></div>
+<div class="two">
+<div><h3>What the fight asks</h3><p>When do I hit, and when do I stop? He strikes in strings of one to six blows, longer the less he has left, and then he has to breathe. A great blow you dodge at close range leaves him bent and panting. Limbs can be struck and broken one by one.</p></div>
+<div><h3>The trap</h3><p>Openers that hardly hurt but set up the real thing: a thrown handful in bodies 1 and 2, darkness from the chest in 3, a thrown worm or his own hand in 4. Get caught by the opener and the grab or the chained sword follows, and that ends a full health bar.</p></div>
+<div><h3>Beginning and end</h3><p>He hangs from a post on top of the Tower of Babel. Four gifts on four altars, a bolt for each, wake him. At the end the flesh is torn off, he begs, and he goes to dust. He leaves a hilt and an eye, both parts of a sword.</p></div>
+<div><h3>Technically special</h3><p>In the last body arms and legs come off separately. That gives 15 states, each with its own model, gait, attacks and death. Without arms he takes the sword in his teeth; with nothing left he rolls and bites.</p></div>
+</div></div></section>
+
+<section class="band" id="hydra"><div class="in">
+<h2>The Pale Hydra</h2>
+<p class="lead" style="margin-top:12px">Shadow of the Colossus in a cave. Some 25 blocks from tail to snout, and hitting it is only the way to get it on the floor. The real damage is done on its back.</p>
+<div class="strip" data-b="hydra"></div>
+<div class="two">
+<div><h3>What the fight asks</h3><p>How do I get up there? Blows to the head, or luring its charge into a stone pillar, bring it down. Then there are 16 seconds to climb it and tear the stakes out of its back: along the neck, later over the ribs, last at the hips. Each set of stakes opens the next phase.</p></div>
+<div><h3>Its voice is its teeth</h3><p>They chatter while it gathers itself. When they stop, it strikes. In phase 3 one head asks and the other answers, and in the feint the loud head is not the one that bites.</p></div>
+<div><h3>The twins</h3><p>At the end it tears in two and nothing you do hurts either half. They gallop side by side like two horses before one carriage and bash heads. Stand where a bite meant for you hits the other one: every knock adds anger. At 8 they really fight, at 10 they finish each other.</p></div>
+<div><h3>Technically special</h3><p>One model for all phases; bones are hidden and seams open. While it lies, solid plates stand where its back is, so a player can really walk on it. A checker refuses any move that pulls a seam open before its phase. The cave is generated: a shaft of about 80 to 95 blocks, light falling straight on it.</p></div>
+</div></div></section>
+
+<style>
+.ring{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:30px 0 6px;counter-reset:r}
+.ring figure{margin:0;background:#0003;border-radius:10px;padding:12px;position:relative}.ring img{height:150px;width:100%;object-fit:contain}
+.ring figure:not(:last-child)::after{content:"";position:absolute;right:-11px;top:78px;border:9px solid transparent;border-left-color:#ffd0a0;z-index:1}
+.ring b{display:block;font-size:18px;margin-top:8px}.ring p{font-size:15.5px;line-height:1.38;margin:2px 0 0}
+.back{border:2px solid #ffd0a0;border-top:0;height:20px;margin:0 9% 0;border-radius:0 0 10px 10px}
+.backt{text-align:center;max-width:none;color:#ffd0a0;margin:8px 0 0}
+@media(max-width:860px){.ring{grid-template-columns:minmax(0,1fr)}.ring figure{display:grid;grid-template-columns:104px 1fr;column-gap:14px;align-items:center}.ring img{height:104px;grid-row:1/3}.ring b{margin:0;align-self:end}.ring p{align-self:start}.ring figure:not(:last-child)::after{right:auto;left:55px;top:auto;bottom:-19px;border-color:transparent;border-top-color:#ffd0a0}.back{display:none}.backt{text-align:left}}
+</style>
+<section class="band" id="nyarlathotep"><div class="in">
+<h2>Nyarlathotep</h2>
+<p class="lead" style="margin-top:12px">A boss that becomes a crowd. He is made of worms, he lends them out, and whatever they drink goes home. If nobody looks after them, towers go on coming for ever.</p>
+<div class="strip" data-b="nyar"></div>
+<div class="two">
+<div><h3>What the fight asks</h3><p>What do I deal with first? The arm that has just struck drops a worm. It leaps at you up to three times, grows fatter and redder with every bite, then crawls home, slower the fuller it is. The boss in front of you is seldom the most urgent thing.</p></div>
+<div><h3>The blood account</h3><p>A worm costs him S of his health when it comes out. If it gets home fed, he gets 1.5 S. If you kill it on the way, he loses another 0.5 S. So ignoring them heals him and hunting them shortens the phase. S falls from 1.6 % in the first body to 0.7 % in the last, because there are more and more of them.</p></div>
+</div>
+<h3 style="margin-top:38px;font-size:30px">The last phase goes in a circle</h3>
+<p>There is exactly one skull, and it is always in one place. In the last phase it is the thing to hunt.</p>
+<div class="ring">
+<figure><img src="img/nyarlathotep_grown.webp" alt="Tower with the skull"><b>In a tower</b><p>The tower swallows and chews for 2.5 seconds, then spits.</p></figure>
+<figure><img src="img/nyarlathotep_heir.webp" alt="Skull worm"><b>Thrown at you</b><p>It bites and hangs on. Knock it off, or that is its first meal.</p></figure>
+<figure><img src="img/nyarlathotep_strung2.webp" alt="Second body made of tendrils"><b>First feeding</b><p>The second body again, without a bone in it.</p></figure>
+<figure><img src="img/nyarlathotep_strung3.webp" alt="Third body made of tendrils"><b>Second feeding</b><p>The third body, carried by ropes only.</p></figure>
+<figure><img src="img/nyarlathotep_phase4.webp" alt="Tower without a skull"><b>Third feeding</b><p>A new tower with the skull inside. It stays and fights on.</p></figure>
+</div><div class="back" aria-hidden="true"></div><p class="backt">The new tower spits the skull out again. Up to six towers stand at once.</p>
+<div class="two">
+<div><h3>How you break the circle</h3><p>Beat one of the tendril bodies and the skull falls out, helpless for 7 seconds. Every living worm and tower comes to help it, slowly: a worm feeds it, a tower swallows it and spits it out again. Get there first. Killed as a worm it is gone, but as long as a tower stands, another grows in it after 25 seconds.</p></div>
+<div><h3>The skeleton</h3><p>The first tower leaves his skeleton when it falls. A desperate skull runs to it, jumps in and skips two feedings. He is dead when no tower and no skull are left.</p></div>
+</div></div></section>
+
+<style>
+#dynamics{background:#201417}
+.blow{display:flex;gap:4px;margin:14px 0 10px;height:52px}.blow span{display:grid;place-items:center;font-size:15px;line-height:1.1;text-align:center;background:#5a3f43;padding:2px}
+.blow .b3{background:var(--hot);color:#2a130c;font-weight:700}.blow .b5{background:#2f6a5a}
+.toy{background:#2f1e22;border-radius:14px;padding:clamp(16px,3vw,30px);margin-top:36px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}select{max-width:100%}button,select{font:inherit;color:inherit;background:#4a3035;border:1px solid #7d5a5f;border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button.on{background:var(--hot);border-color:var(--hot);color:#2a130c;font-weight:700}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--hot);height:44px;margin:0}
+.odds{display:grid;gap:7px;margin:14px 0;min-height:250px;align-content:start}.odds div{display:grid;grid-template-columns:9.5em 1fr 3em;gap:10px;align-items:center;font-size:16px}
+.odds i{display:block;height:18px;background:#a4737a;border-radius:3px}.odds i.h{background:#e0743f}.odds i.g{background:#b78cff}.odds em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.keys{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;color:var(--dim)}.keys i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+</style>
+<section class="band" id="dynamics"><div class="in">
+<h2>How a fight thinks</h2>
+<p class="lead" style="margin-top:12px">He shows which blow is coming, holds it, strikes with the limb itself, hangs there, and then it is your turn. Which blow it is gets drawn by lot, but the lot knows where you stand.</p>
+<h3 style="margin-top:28px">One blow has five parts</h3>
+<div class="blow"><span style="flex:15">pose</span><span style="flex:7">hold</span><span class="b3" style="flex:9">hit</span><span style="flex:8">hang</span><span class="b5" style="flex:30">your turn</span></div>
+<p>He turns with you during the pose and stops turning just before the hit; that lock is what makes dodging work. He aims at where you will be, so running in circles does not. Nothing lands sooner than about half a second after its first sign, because of phones.</p>
+
+<div class="toy"><h3 style="font-weight:700">Try the lot</h3><p>The real move tables from the scripts. Pick a body, move the distance, and draw. A move just used becomes rare, never forbidden, unless it came three times in a row.</p>
+<label for="who">Body</label> <select id="who"></select>
+<label for="far" style="display:block;margin-top:14px">You stand <b id="dist"></b> blocks in front of him</label><input type="range" id="far" min="0" max="18" step="0.5" value="5">
+<div class="odds" id="odds"></div>
+<div class="keys"><span><i style="background:#a4737a"></i>quick</span><span><i style="background:#e0743f"></i>heavy, opens him if it misses</span><span><i style="background:#b78cff"></i>grab</span></div>
+<div class="pick"><button id="draw" class="on">Draw a move</button><button id="calm">Forget the last ones</button></div><p id="log" aria-live="polite" style="min-height:3.2em"></p>
+<p style="font-size:15px;color:var(--dim);margin:0">Simplified: only moves for someone in front of him. The real draw also weighs your side, breath left, cooldowns, shields, broken limbs and habits.</p></div>
+
+<div class="two">
+<div><h3>Hits are measured on limbs</h3><p>The game knows one upright box per creature. The kit knows every joint at every second tick, treats limbs as capsules, and sweeps them from tick to tick. What does not touch you does not hurt. Your own swings follow your line of sight to the limb you look at.</p></div>
+<div><h3>Breath</h3><p>Every move costs some. When it runs out he stops and pants, with an animation you can read from far away. A string has a drawn number of blows before it begins, so it cannot go on for ever.</p></div>
+<div><h3>Openings are earned</h3><p>Step out of a great blow at close range and he stays bent for about two seconds longer. The hydra and Nyarlathotep then take 1.45 and 1.8 times the damage. While he is swinging, all three take only about half.</p></div>
+<div><h3>One hit costs, a chain kills</h3><p>No single move kills a full-health player in the best netherite. But a blow that lands slows you and opens a fitting follow-up, and each further link within about 2.5 seconds hurts a fifth more, up to 1.7 times. Dodge any link and the chain is over.</p></div>
+<div><h3>Blows run into each other</h3><p>A follow-up has its own clip that starts in the pose where the last blow ended, named <code>embrace_from_leap</code>. After a hit it comes nearly always, after a miss sometimes, after a missed great blow never.</p></div>
+<div><h3>He learns you</h3><p>Always dodge left and he leans left. Jump at once and he strikes late. Back away and he follows. It takes three blows to notice, is used every second time, and fades when you change.</p></div>
+<div><h3>Armour always works</h3><p>No blow ignores armour. He hits suited players harder instead, so that better armour still always means less damage. The bosses are meant for the best netherite. More players make him tougher.</p></div>
+<div><h3>Several bodies, one ticket</h3><p>When several of his bodies fight at once, only one may throw a heavy blow at a time, two when more than three stand. Never two grabs, two fires or two floor attacks together. The nearest presses, those behind reach from afar.</p></div>
+</div></div></section>
+
+<style>#phases{background:#3a2126}.same{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin:26px 0}.same>div{border-top:6px solid var(--c);padding-top:14px}.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:12px;margin:22px 0}.steps li{display:grid;grid-template-columns:9.5em 1fr;gap:4px 20px;border-top:1px solid var(--line);padding-top:12px;margin:0;max-width:none}.steps b{color:var(--hot)}@media(max-width:600px){.steps li{grid-template-columns:1fr}}</style>
+<section class="band" id="phases"><div class="in">
+<h2>How a phase changes</h2>
+<p class="lead" style="margin-top:12px">A phase is a new body, and a new body is a new feeling: another walk, rhythm, reach and song. Bigger numbers alone do not count as a phase.</p>
+<ol class="steps">
+<li><b>Health cannot run out</b><span>The killing blow is stopped and raises a flag. For the hydra and Nyarlathotep the script counts all health itself and the entity takes none.</span></li>
+<li><b>Stage "change"</b><span>The fight has stages. Only in "fight" does he think, and only there can he be hurt. In "change" the kit just plays a clip and runs what is queued for each tick.</span></li>
+<li><b>He falls into a pile</b><span>The last clip of the old body ends where the first clip of the new one begins. No sinking, no vanishing.</span></li>
+<li><b>One bolt</b><span>In that very tick a lightning bolt that hurts nobody covers the swap: old entity out, new entity in.</span></li>
+<li><b>He forgets</b><span>The new body starts with no memory: broken limbs, cooldowns, breath and habits of place are cleared. Then the stage is "fight" again.</span></li>
+</ol>
+<div class="same">
+<div style="--c:#8f78e0"><h3>Humbaba: by health</h3><p>Each body is worn down and falls apart. In the last one, limbs decide what he can still do, and he changes body in the middle of the fight.</p></div>
+<div style="--c:#5fb3a8"><h3>Hydra: by what you do</h3><p>Emptying the health only puts it on the floor. The phase changes when the last stake is torn out. Too slow, and it gets up again.</p></div>
+<div style="--c:#e88b5c"><h3>Nyarlathotep: line, then circle</h3><p>Three bodies in a row by health. Then the phases become a cycle fed by worms: they move forward when he eats and back when you win.</p></div>
+</div>
+<p>Two bodies that differ only in looks need no second entity. A property (<code>qol:dress</code>) swaps model and texture on the same bones, so the boneless versions of Nyarlathotep's second and third body use every animation of the originals.</p>
+</div></section>
+
+<style>#pipeline{background:#274149}.line{display:grid;gap:0;margin:28px 0;padding:0;list-style:none}.line li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) minmax(0,17em);gap:4px 26px;padding:14px 0;border-top:1px solid #ffffff2e;max-width:none;margin:0}.line b{font-size:19px;line-height:1.25}.line span:last-child{color:#ffd9b0}@media(max-width:760px){.line li{grid-template-columns:1fr}}pre{background:#12242a;border-radius:10px;padding:16px;font-size:14px;line-height:1.55;margin:0;overflow-x:auto}</style>
+<section class="band" id="pipeline"><div class="in">
+<h2>How a boss is made</h2>
+<p class="lead" style="margin-top:12px">Everything is code: models, textures and animations are drawn by Python scripts, so any of it can be changed and packed again in minutes. A station is done when its gate is true, not when it looks good.</p>
+<ol class="line">
+<li><b>Ask</b><span>Idea, place, summoning, what makes it unlike the others. All questions at once.</span><span>Answers written down</span></li>
+<li><b>Bodies</b><span>Several designs, one picked, then finished. A skeleton with inverse kinematics, limbs wrapped in painted flat faces instead of boxes.</span><span>Good from the front, side and below; about 2,500 faces and 135 bones</span></li>
+<li><b>Moves</b><span>Idle, walk, stagger, roar, pant; then quick, heavy, leap, one for his back, one for his belly, one signature.</span><span>Weight over the feet; every blow has its own silhouette, measured</span></li>
+<li><b>Pack</b><span>One tool writes the game files and a data file with the place of every joint. Hit boxes are never typed by hand.</span><span>Read back from the game files and compared with the drawing</span></li>
+<li><b>Reach</b><span>A run of the lab measures how far each move really hits.</span><span>Every distance in the move table comes from it</span></li>
+<li><b>Script</b><span>A table of moves, a temper per body (how fast he thinks, turns, breathes), what follows what, and hooks for what is unique.</span><span>Fights to the end in the lab</span></li>
+<li><b>Fairness</b><span>Someone who stands still must be hit. Someone who starts to run 11 ticks before must have at least 2 of 12 ways out.</span><span>No exceptions without a written reason</span></li>
+<li><b>Does skill pay?</b><span>In a browser arena made-up players learn the best dodge for every attack, then fight whole fights.</span><span>The good one beats the careless one, and all three bosses are about equally hard</span></li>
+<li><b>Edges</b><span>You die, leave, the world closes mid-fight, two players, creative mode.</span><span>One test each</span></li>
+<li><b>Release</b><span>Cheat menu entries for every body, version, notes, then real play.</span><span>Only the owner can say "tested in game"</span></li>
+</ol>
+<div class="two">
+<div><h3>A move in the table</h3><pre>leap: {
+  at: [5, 10],   // blocks, measured
+  w: 18,         // weight in the lot
+  cd: 150,       // ticks until likely again
+  cost: 2,       // breath
+  heavy: true,   // opens him if it misses
+  far: true      // an answer to keeping away
+}</pre></div>
+<div><h3>A new boss brings</h3><ul><li>its bodies, moves and data file</li><li>the move table and a temper for each body</li><li>which joints strike and which can be struck</li><li>what follows what (<code>SETS</code>)</li><li>hooks: what happens on an event, on being hurt, on a phase change</li></ul><p style="margin-top:12px">Choosing, aiming, turning, hitting, chains, learning, breath and armour come from the kit. The smallest whole boss in the tests is some 60 lines.</p></div>
+</div></div></section>
+
+<style>#files{background:#201417}.tab{overflow-x:auto;margin-top:22px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 18px 10px 0;border-top:1px solid var(--line);vertical-align:top}th{color:var(--hot);font-weight:700;border:0}td:not(:first-child),th:not(:first-child){font-variant-numeric:tabular-nums}
+@media(max-width:600px){#map tr{display:grid;padding:8px 0;border-top:1px solid var(--line)}#map td{border:0;padding:2px 0}#map thead{display:none}}</style>
+<section class="band" id="files"><div class="in">
+<h2>Where things are</h2>
+<div class="tab"><table id="map"><thead><tr><th>File</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>scripts/boss_kit.js</code></td><td>The engine: moving, aiming, hitting, being hit, breath, chains, stages. Its head lists every option.</td></tr>
+<tr><td><code>scripts/boss_brain.js</code></td><td>Choosing a move. Pure functions, no game calls.</td></tr>
+<tr><td><code>scripts/boss_habit.js</code></td><td>What he learns about you.</td></tr>
+<tr><td><code>scripts/boss_flow.js</code></td><td>One blow out of another. On the branch.</td></tr>
+<tr><td><code>scripts/humbaba.js, hydra.js, nyarlathotep.js</code></td><td>Each boss: tables, tempers, what only he does.</td></tr>
+<tr><td><code>scripts/nyar_blood.js, nyar_worms.js</code></td><td>The blood account and the skull's round as pure rules; the worms on the floor.</td></tr>
+<tr><td><code>scripts/*_data.js</code></td><td>Generated. Never edit by hand.</td></tr>
+<tr><td><code>tools/boss/pack_boss.py</code></td><td>Drawings to game files, for any boss.</td></tr>
+<tr><td><code>tools/boss/new_boss.py</code></td><td>Starts a new boss: page, script, packing list.</td></tr>
+<tr><td><code>tools/ik/</code></td><td>Skeletons, painted faces, export, a live page for any model.</td></tr>
+<tr><td><code>tools/arena/</code></td><td>The browser arena: anyone against anyone, with the real scripts.</td></tr>
+<tr><td><code>tests/boss_lab.mjs</code></td><td>The made-up world all boss tests run in.</td></tr>
+<tr><td><code>.synaptic/knowledge/building/</code></td><td><code>boss-pipeline.md</code> and <code>boss-fights.md</code>: the long versions of this page.</td></tr>
+</tbody></table></div></div></section>
+
+<section class="band" id="open" style="background:#47232a"><div class="in">
+<h2>What is not proven</h2>
+<div class="two">
+<div><h3>Simulated odds</h3><p>Fights won by made-up players in the best netherite. Humbaba and the hydra: 60 fights each; Nyarlathotep with the new last phase: 40. A few points either way are dice.</p>
+<div class="tab" style="margin-top:0"><table style="white-space:nowrap;font-size:16px"><thead><tr><th>Player</th><th>Humbaba</th><th>Hydra</th><th>Nyarl.</th></tr></thead><tbody><tr><td>One good</td><td>47 %</td><td>48 %</td><td>43 %</td></tr><tr><td>One average</td><td>33 %</td><td>17 %</td><td>25 %</td></tr><tr><td>Two good</td><td>78 %</td><td>60 %</td><td>98 %</td></tr><tr><td>Four good</td><td>100 %</td><td>78 %</td><td>100 %</td></tr></tbody></table></div></div>
+<div><h3>Only the game can tell</h3><ul><li>whether the warnings are readable on a small screen</li><li>whether six towers, each with some 2,500 faces, are too much for a phone</li><li>whether the thrown skull feels fair</li><li>whether two good players find Nyarlathotep too easy, as the table suggests</li></ul></div>
+<div><h3>Still to come</h3><ul><li>Nyarlathotep's place on Mars, his summoning and his reward</li><li>the hydra's gift</li><li>boss voices</li><li>a last boss, the Demiurge, that these fights lead up to</li></ul></div>
+</div></div></section>
+<script>{
+const S={humbaba:[["humbaba_phase1","The Starved","600 health","Slow and heavy, on a long arm. Teaches the silhouettes."],["humbaba_phase2","The Flayed","520 health","The same moves, faster and wilder, with less time to think."],["humbaba_phase3","The Held","520 health","Hangs on threads; his shadow swings the sword. Uneven beat, long reach."],["humbaba_phase4","Humbaba","800 health","On his own feet with the sword. Limbs come off one by one."]],
+hydra:[["hydra_1","Whole","420 health","Only the head can be hurt. Emptied, it cracks open."],["hydra_2","Four-way mouth","340 health","Stun it, climb it, tear the stakes from its neck."],["hydra_3","Two heads","420 health","Each has its own strength. Leave one alone and it wakes again."],["hydra_4","Open chest","420 health","The heads herd you into the chest, which bites too."],["hydra_r","The twins","No health to take","Torn in two. Make them hit each other."]],
+nyar:[["nyarlathotep_phase1","The mummy","660 health","Dry and exact. His sceptre is his own skull. Teaches distance."],["nyarlathotep_phase2","The worm wears the skull","700 health","It strikes from above. He is slow to turn to his blind side."],["nyarlathotep_phase3","Carried by ropes","780 health","Wide, in waves. Roots out of the floor, more worms at once."],["nyarlathotep_phase4","The tower","860 health","Fire, arms, a forest from below, and the skull's round."]]};
+for(const e of document.querySelectorAll('.strip'))e.innerHTML=S[e.dataset.b].map(([i,n,h,t])=>`<figure><img src="img/${i}.webp" alt="${n}" loading="lazy"><figcaption><b>${n}</b><small>${h}</small><br>${t}</figcaption></figure>`).join('');
+const W={"Humbaba|1":[["swat",3.2,5.6,26,""],["hooks",3.2,7,20,""],["long_swipe",3.2,6,16,""],["overhead",2.8,6.8,11,"h"],["overhead_late",3.2,7,5,"h"],["lunge",6.8,11.4,22,"h"],["lunge_late",6.8,11.4,7,"h"],["grab",2.4,6,26,"g"],["frenzy",2,6.3,4,""],["skitter",0,3.2,5,""],["fling",3,13,22,"h"],["open_a",3.4,6.4,36,""],["open_b",3.4,6.4,36,""],["off_a",0,4.2,18,""],["off_b",0,4.2,18,""]],"Humbaba|2":[["swat",3.2,5.6,26,""],["hooks",3.2,7,20,""],["long_swipe",3.2,6,16,""],["overhead",2.8,6.8,11,"h"],["overhead_late",3.2,7,10,"h"],["lunge",6.8,11.4,22,"h"],["lunge_late",6.8,11.4,13,"h"],["grab",2.4,6,26,"g"],["frenzy",2,6.3,16,""],["skitter",0,3.2,5,""],["fling",3,13,24,"h"],["open_a",3.4,6.4,44,""],["open_b",3.4,6.4,44,""],["off_a",0,4.2,24,""],["off_b",0,4.2,24,""]],"Humbaba|3":[["well",4.5,14,44,"h"],["open_a",6.2,9.6,40,""],["open_b",4.4,8.4,40,""],["off_a",0,4.6,26,""],["off_b",0,4.6,26,""],["glide",0,4.6,24,""],["jab",5,9,24,""],["flail",4.8,9,22,""],["yank",7.6,14,18,"h"],["drop",0,4.6,16,"h"],["chain",7,12.6,30,"h"]],"Humbaba|4":[["cast",5.5,15,44,"h"],["open_a",3.8,8,44,""],["open_b",3.8,7.4,44,""],["off_a",0,4.6,26,""],["off_b",0,4.6,26,""],["slash",4,6.4,24,""],["combo",3.8,8.4,22,""],["blade_sweep",4.2,8.2,30,""],["cleave",3.6,8.2,10,"h"],["cleave_late",3.6,8.2,9,"h"],["pounce",8,15.5,20,"h"],["pounce_late",8,15.5,11,"h"],["whirl",0,9.4,14,""],["seize",1.6,5.4,24,"g"],["chain",8.6,13,26,"h"]],"Pale Hydra|1":[["paw_r",2.4,6.6,19,""],["paw_l",2.4,6.6,19,""],["mince",1.8,8.6,34,"h"],["nip",6.6,10.6,20,""],["belly",0,3.6,24,""],["charge",9.5,24,26,"h"],["snap",8.5,15.5,34,""],["peck",8,16.5,30,""],["reap_r",7.5,15.5,37,""],["reap_l",7.5,15.5,37,""],["hammer",8,15.5,14,"h"],["hammer_late",8,15.5,26,"h"]],"Pale Hydra|2":[["paw_r",2.4,6.6,19,""],["paw_l",2.4,6.6,19,""],["mince",1.8,8.6,34,"h"],["nip",6.6,10.6,20,""],["belly",0,3.6,24,""],["charge",9.5,24,26,"h"],["gape",8.5,17,34,"h"],["peck",9.5,16.5,26,""],["reap_r",7.5,14.6,25,""],["reap_l",7.5,14.6,25,""],["hammer",8,15.5,14,"h"],["scream",0,10,16,""]],"Pale Hydra|3":[["paw_r",2.4,6.6,19,""],["paw_l",2.4,6.6,19,""],["mince",1.8,8.6,34,"h"],["nip",6.6,10.6,20,""],["belly",0,3.6,24,""],["charge",9.5,24,26,"h"],["peck_r",9,16.5,20,""],["peck_l",9,16.5,20,""],["pecks",8.5,15.5,22,""],["scissor",9,15.5,20,"h"],["feint",10,16.5,16,""],["hammers",8,16,14,"h"],["reap_r",7.5,15.5,18,""],["reap_l",7.5,15.5,18,""]],"Pale Hydra|4":[["paw_r",2.4,6.6,15,""],["paw_l",2.4,6.6,15,""],["mince",1.8,8.6,27,"h"],["nip",6.6,10.6,16,""],["belly",0,3.6,24,""],["charge",9.5,24,26,"h"],["herd",9,18,32,"h"],["maw",2,9.5,26,"h"],["inhale",4,15,18,""],["pecks",8.5,16,22,""],["scissor",9,16.5,17,""],["hammers",8,15.5,13,"h"]],"Nyarlathotep|1":[["rake",1.6,4.4,26,""],["reap",1.6,4.6,20,""],["mace",2.6,6.2,14,"h"],["late",3.4,5.6,15,"h"],["flail",2.6,6.2,14,"h"],["stab",3,7.4,15,""],["leap",5,10,18,"h"],["embrace",0,3.4,24,"g"],["crown",5,16,7,"h"]],"Nyarlathotep|2":[["strike",2.6,6.4,26,""],["held",2.6,6.4,14,""],["maul",2.6,6.4,18,""],["scythe",2.6,6.4,20,"h"],["anvil",2.6,6.4,19,"h"],["spew",4.5,12.5,15,"h"],["haul",5,8.6,26,"h"],["seize",0,3.4,22,"g"],["rend",1.8,3.8,20,""],["spears",2.6,5.8,16,"h"]],"Nyarlathotep|3":[["snap",3.4,6.6,24,""],["later",3.4,6.6,20,""],["puppet",1.8,4.6,18,""],["pillars",2.8,6.6,26,"h"],["sweep",2.6,7.4,16,"h"],["roots",5,18,17,"h"],["fall",5,10,22,"h"],["ring",3.4,8.4,9,"h"],["offer",1,5.4,18,"g"]],"Nyarlathotep|4":[["sweep",4.4,9.4,20,"h"],["crush",5.4,8.6,34,"h"],["maw",2.4,7.4,18,"h"],["scream",3,12.4,4,"h"],["gather",1.5,9.8,16,"g"],["forest",5,20,12,"h"]],"Nyarlathotep|5":[["snap",2.4,8,26,""],["twice",1.4,4.6,18,""],["spring",5,13.5,24,"h"],["bore",6,20,18,"h"],["spit",5,14,18,""],["clutch",1,7,18,"g"]],"Nyarlathotep|6":[["sweep",4.4,9.4,20,"h"],["crush",5.4,8.6,34,"h"],["maw",2.4,7.4,18,"h"],["scream",3,12.4,4,"h"],["gather",1.5,9.8,16,"g"],["forest",5,20,12,"h"]]};
+const NAMES={"Humbaba":["","the Starved","the Flayed","the Held","with the sword"],"Pale Hydra":["","whole","four-way mouth","two heads","open chest"],"Nyarlathotep":["","the mummy","the worm wears the skull","carried by ropes","the first tower","the skull worm","a grown tower"]};
+const $=i=>document.getElementById(i),who=$('who'),far=$('far');let last=[];
+who.innerHTML=Object.keys(W).map(k=>{const [n,p]=k.split('|');return `<option value="${k}">${n}: ${NAMES[n][+p]}</option>`}).join('');
+const band=(d,a,b)=>d<a?Math.max(0,1-(a-d)/1.6):d>b?Math.max(0,1-(d-b)/1.6):1,nice=s=>s.replace(/_r$/,' right').replace(/_l$/,' left').replace(/_/g,' ');
+function table(){const d=+far.value,o=[];for(const [n,a,b,w,k] of W[who.value]){let v=w*band(d,a,b);if(last[0]===n&&last[1]===n&&last[2]===n)v=0;else if(last[0]===n)v*=.15;else if(last[1]===n)v*=.5;if(v>0)o.push([n,v,k])}const s=o.reduce((x,q)=>x+q[1],0);return o.map(q=>[q[0],q[1]/s,q[2]]).sort((x,y)=>y[1]-x[1])}
+function show(){$('dist').textContent=far.value;const t=table(),m=t[0]?.[1]||1;$('odds').innerHTML=t.length?t.slice(0,9).map(([n,p,k])=>`<div><span>${nice(n)}</span><i class="${k}" style="width:${Math.max(1,p/m*100)}%"></i><em>${Math.round(p*100)}%</em></div>`).join(''):'<p>Nothing reaches you here. He comes closer.</p>'}
+$('draw').onclick=()=>{const t=table();if(!t.length)return $('log').textContent='He walks towards you.';let r=Math.random(),n=t[0][0];for(const q of t)if((r-=q[1])<0){n=q[0];break}last=[n,...last].slice(0,6);$('log').textContent='Newest first: '+last.map(nice).join(', ')+'.';show()};
+$('calm').onclick=()=>{last=[];$('log').textContent='';show()};who.onchange=()=>{last=[];$('log').textContent='';show()};far.oninput=show;who.value='Nyarlathotep|1';show();
+}</script></body></html>

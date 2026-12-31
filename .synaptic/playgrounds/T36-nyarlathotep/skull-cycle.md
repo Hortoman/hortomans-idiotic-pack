@@ -70,3 +70,5 @@ There is one skull and it is always in exactly one place (`nyar_blood.js`, `A.sk
 ## After this (his word, 2026-12-31, 22:31)
 
 An artifact for **the other developer**: the three bosses as they are now, how the pipeline for making a boss works, how the dynamics of a fight and the change of phase work, and the idea behind each boss and its fight (his examples: Nyarlathotep is a crowd boss that can go on for ever; the Pale Hydra is a Shadow of the Colossus fight, you jump on it).
+
+**Done (23:01):** "Three bosses, one engine", private until he shares it: https://claude.ai/artifact/M76NC2peZzm8CZVWwYpyTL (slug a2d08ad6-57a6-42a7-908f-096546321d1f). Source: `tools/boss/handover/`. After a release: change its "State" paragraph, the odds and the row of `boss_flow.js`.
