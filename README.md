@@ -11,7 +11,7 @@ Mob Forge, the box-based mob builder that feeds this pack, lives in its own repo
 
 ## Building the pack
 - The tower's structure files (`QoL_BP/structures/`, about 325 MB) are NOT in git. Generate them with `cd QoL_BP && python3 babel_gen.py` (needs numpy and pillow), then, from the root, `python3 tools/release.py`, which writes the pack into `dist/`. GitHub does both by itself for every new version: [releases](https://github.com/Hortoman/hortomans-idiotic-pack/releases). `download/` keeps 2.52.0, the last one made by hand.
-- Checks, from the root: `python3 QoL_BP/handoff_check.py` must say ALL GOOD (without the tower's structures it names three missing pieces, and that is fine until you build the pack); mock tests, from `QoL_BP`: `PACK_ROOT=.. sh tests/run_tests.sh <name>_test.mjs`.
+- Checks, from the root: `python3 QoL_BP/handoff_check.py` must say ALL GOOD (without the tower's structures it names three missing pieces, and that is fine until you build the pack); mock tests, from `QoL_BP`: `PACK_ROOT="$PWD/.." sh tests/run_tests.sh <name>_test.mjs`.
 - Read `CLAUDE.md` and then `.synaptic/BRAIN.md` first: tasks, ideas, release steps, module map and everything known about the pack live there.
 
 ## You want to help
