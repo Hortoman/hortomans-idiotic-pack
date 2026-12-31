@@ -55,7 +55,7 @@ def guard(pace, roam, still):
     """One that defends itself. claws.js says when and lands the blow, so nothing here hurts anybody. Each group ends by its own clock: a server that stopped half way leaves no animal frozen, nor one that hunts."""
     ends = lambda s: {"minecraft:timer": {"looping": False, "time": s, "time_down_event": {"event": "qol:calm", "target": "self"}}}
     hold, chase, player = "qol:hold", "qol:chase", "qol:chase_player"; swap = lambda add: {"remove": {"component_groups": [g for g in (roam, still, hold, chase, player) if g not in add]}, "add": {"component_groups": add}}
-    return {hold: {"minecraft:movement": {"value": 0.0}, **ends(12)}, chase: {"minecraft:movement": {"value": pace}, "minecraft:behavior.move_towards_target": {"priority": 3, "within_radius": 28}, **ends(30)},
+    return {hold: {"minecraft:movement": {"value": 0.0}, **ends(12)}, chase: {"minecraft:movement": {"value": pace}, "minecraft:attack": {"damage": 0}, "minecraft:follow_range": {"value": 32, "max": 32}, "minecraft:behavior.melee_box_attack": {"priority": 3, "speed_multiplier": 1.0, "track_target": True, "cooldown_time": 60}, **ends(30)},
             player: {"minecraft:behavior.nearest_attackable_target": {"priority": 2, "must_see": False, "within_radius": 28, "reselect_targets": True, "entity_types": [{"filters": {"test": "is_family", "subject": "other", "value": "player"}, "max_dist": 28}]}}}, \
            {"qol:hold": swap([hold]), "qol:chase": swap([chase]), "qol:chase_player": swap([chase, player]), "qol:calm": {**swap([roam]), "set_property": {"qol:look_move": 0}}}
 def body(id_, k, young, moves, coats, forms):
