@@ -29,7 +29,7 @@ Why the showpiece stays out: GitHub accepts the size (it warns at 50 MiB and blo
 1. **State**, one line: idea, tested with boxes, or in the game. Never let a plan read like a feature.
 2. **One table:** each animal, its trait, and how you meet it wild, taming, riding and young. An empty cell is a hole in the design, not in the page.
 3. **One diagram per cycle.** Copy the block from the example and change the words. Top to bottom (`TB`): sideways, the words are too small on a phone. At most six boxes, two to four words each, and the last arrow goes back to the first box. It does not close: it is not a cycle, write a sentence.
-4. **Signals:** what each one leaves and reads, in the words of [mob families](mob-families.md).
+4. **Signals:** what each one leaves and reads, in the words of [animals that live together](mob-families.md).
 5. **What is not known**, and links to the science sheets. Do not copy facts from them.
 
 Under 900 words. Longer: a detail belongs in the note of its animal.

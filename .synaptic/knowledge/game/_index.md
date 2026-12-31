@@ -11,7 +11,7 @@ tags: [game]
 **Open the note of an area before changing anything in it:** it keeps what he decided, the limits and what he tested. Numbers players see live in `FEATURES.md`; how things are made, in [building](../building/_index.md).
 
 **Creatures**
-- **[Hortoark](hortoark.md)** (draft, waits for his yes): the animals that lived as a theme of their own: border, lands, order of work, memory. Its [families and lands](hortoark-families.md), [its bugs](hortoark-bugs.md) and [two super nests](hortoark-nests.md), a city of ants and a termite house that breathes
+- **[Hortoark](hortoark.md)** (draft, waits for his yes): the animals that lived as a theme of their own: border, lands, order of work, memory. Its [29 families and ten lands, a draft](hortoark-families.md), [its bugs](hortoark-bugs.md) and [two super nests](hortoark-nests.md), a city of ants and a termite house that breathes
 - **Any of them:** [growth](growth.md): sizes, young ones, breeding food, rarity
 - [arthropods](arthropods.md): solifuge, scorpion, mantis, trilobite, anomalocaris, amblypygid, uropygid: looks, damage, taming, picks
 - [ants](ants.md): colony, queen, anthills, event, what is left for later

@@ -2,7 +2,7 @@
 description: "The world that remembers: a small record for each region, traces on arrival, and a budget of animals near a player"
 type: technique
 status: draft
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building, mobs, performance]
 ---
 
@@ -23,4 +23,4 @@ tags: [building, mobs, performance]
 
 **Not covered:** animals that the game adds by its own spawn rules do not ask the budget. Scenes with a cast near the player are not built: the megafauna have no behaviour yet.
 
-Related: [megafauna](megafauna-family.md) · [measuring performance](performance.md) · [mob families](mob-families.md)
+Related: [megafauna](megafauna-family.md) · [measuring performance](performance.md) · [animals that live together](mob-families.md)

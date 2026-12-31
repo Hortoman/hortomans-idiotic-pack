@@ -2,7 +2,7 @@
 description: "Light mode: making models and imagining creatures on a small budget; one mob per session, nothing else touched, the rest written down for later"
 type: playbook
 status: draft
-updated: "2026-12-28"
+updated: "2026-12-31"
 tags: [building, mobs, budget]
 ---
 
@@ -28,7 +28,7 @@ He says `Light: …`. Nothing after it: offer three things, one line each, and w
 | He says | Do | Leave |
 |---|---|---|
 | `Light: ideas …` | sort what he dictated, in his words | one test, five questions at most |
-| `Light: place …` | what it does in the world: [mob families](mob-families.md) | its job, its limit, a signal it leaves, one it reads |
+| `Light: place …` | what it does in the world: [animals that live together](mob-families.md) | its job, its limit, a signal it leaves, one it reads |
 | `Light: gap …` | the empty job in a place or a family | one animal, as an idea |
 | `Light: relation … and …` | who leaves what, who reads it, what the player sees | five lines |
 | `Light: move …` | one animation | five frames |

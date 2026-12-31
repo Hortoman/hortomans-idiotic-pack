@@ -12,7 +12,7 @@ tags: [game, mobs, biomes]
 
 **What it is:** animals that lived, at the largest scale the pack can carry, realistic, light and led by science; found in lands that need them. An idea of the genre, never a copy: no name, design, number or story of another game.
 
-Read with it: [ranks, alphas, cousins and the door](../building/species-ranks.md) · [families and lands](hortoark-families.md) · [the bugs](hortoark-bugs.md).
+Read with it: [ranks, alphas, cousins and the door](../building/species-ranks.md) · [its 29 families, a draft, and lands](hortoark-families.md) · [the bugs](hortoark-bugs.md).
 
 | Settled for the designer | A guide | Open |
 |---|---|---|
@@ -29,7 +29,7 @@ Read with it: [ranks, alphas, cousins and the door](../building/species-ranks.md
 
 ## Lands
 
-A family names the ground and the climate it bears; who can live in a land is worked out from that, not chosen. Right ground and wrong climate: only through a cousin. Table: [families and lands](hortoark-families.md).
+A family names the ground and the climate it bears; who can live in a land is worked out from that, not chosen. Right ground and wrong climate: only through a cousin. Table: [the 29 and the lands](hortoark-families.md).
 
 **A land owes five pieces:** a plant that answers, a resource, a danger, an event with a warning (6 to 20 days of rest, and it belongs to the place, not to the player), and a trace that stays. Two families move it and two others live off it. Each land gives one thing that another one needs.
 

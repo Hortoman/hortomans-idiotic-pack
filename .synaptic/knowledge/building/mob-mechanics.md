@@ -2,7 +2,7 @@
 description: "Find a playable verb, its counter and the signals it can share before adding code"
 type: reference
 status: draft
-updated: "2026-12-28"
+updated: "2026-12-31"
 tags: [building, mobs, mechanics]
 ---
 
@@ -37,7 +37,7 @@ A **cue** informs the player. A **signal** is something another system can obser
 | Ground cube | Herd → leafcutters, soil growth | A consumed cube cannot also sprout | No ants: soil loop still works. No herd: ants keep gathering leaves |
 | Water edge | Existing terrain → possible Baryonyx idle | Read only; no new blocks or fish spawning | Dry land: ordinary idle. One proposed reader: no shared subsystem |
 
-These are **study connections**, not installed integrations. See [family rules](mob-families.md). A new shared signal earns its place with two independent readers. Prefer a block, item or event already present. If an interaction needs both animals, say why and keep a fallback.
+These are **study connections**, not installed integrations. See [the rules for animals that live together](mob-families.md). A new shared signal earns its place with two independent readers. Prefer a block, item or event already present. If an interaction needs both animals, say why and keep a fallback.
 
 ## Add a row only when it changes a decision
 

@@ -111,4 +111,4 @@ Its file is there, empty and already asked: `floor_dung.js`, `floor_sap.js`, `fl
 - Seven fires burned to the end on real land with no trunk or leaf changed; bark held; twelve graves went from body to ferns; both records outlived a restart.
 - The whole floor with one player costs about .03 ms a tick while it still looks for places, worst tick 3 ms; both by a clock of whole milliseconds. Most of it is the search: `TURNS` and `SPOTS` in `floor_log.js`.
 
-Related: [ecosystem](../building/ecosystem.md) · [families of mobs](../building/mob-families.md) · [the bugs](hortoark-bugs.md)
+Related: [ecosystem](../building/ecosystem.md) · [animals that live together](../building/mob-families.md) · [the bugs](hortoark-bugs.md)

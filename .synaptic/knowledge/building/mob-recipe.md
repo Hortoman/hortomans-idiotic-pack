@@ -28,10 +28,10 @@ His idea: each mob is **reasoned into existence** from a name, a description or 
 |---|---|---|
 | 1 | Behaviour: `QoL_BP/entities/<name>.json` | the official server; `creatures_test` for the shapes that failed before |
 | 2 | Looks: `QoL_RP/entity/<name>.entity.json`, its render controller, `models/entity`, `textures/entity`, `animations`, `animation_controllers` | `client_lint`, inside `handoff_check.py` |
-| 3 | Its name and the name of its egg in `QoL_RP/texts/en_US.lang` | nothing: look at the egg |
+| 3 | Its name and the name of its egg in `QoL_RP/texts/en_US.lang`: [form, and which names must agree](animal-names.md) | nothing: look at the egg |
 | 4 | Size and food in `SIZES` of `make_growth.py`, if it grows or breeds | `growth_test`, only for those listed |
-| 5 | Where it is born: [spawns](spawns.md). Not wild: `nospawn` says why | `roster_test`; the pools nobody |
-| 6 | `tools/roster.json`: `hall`, `family`, `state`, `radar`, `crowd`, `food`; then `tools/roster.py` and `make_zoo.py` | `roster_test`, `zoo_test` |
+| 5 | Where it is born: [spawns](spawns.md). Not wild: `nospawn` says why | `roster_test`; the pools only `places_test`, for the big arachnids and mantises |
+| 6 | `tools/roster.json`: `hall`, `family` ([the eight](animal-names.md#family-eight-values-in-toolsrosterjson)), `state`, `radar`, `crowd`, `food`; then `tools/roster.py` and `make_zoo.py` | `roster_test`, `zoo_test` |
 | 7 | A portrait in `QoL_RP/textures/ui/tome/`, or `noicon` says why | `roster_test` |
 | 8 | Its dance, or a reason in `hops.json` | `handoff_check.py` |
 | 9 | Its script, if it has one: a line in the [module map](module-map.md), a mock test | `handoff_check.py` |

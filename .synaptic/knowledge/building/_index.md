@@ -18,7 +18,8 @@ Four parts. Each has one note to start with, in bold; the others are opened when
 - [state of each animal's body](mob-status.md): is this one done, and which comes next
 - [real animals and upgrades](mob-study.md): a real animal to study, or an old mob to improve without losing what is good
 - [mechanic glossary](mob-mechanics.md): you need a verb, a signal or a missing partner
-- [families](mob-families.md): several animals that live together
+- [animals that live together](mob-families.md): a design of several, who does what for whom
+- [names, and the family in the roster](animal-names.md): what to write in the files of a new animal
 - [light mode](light-mode.md): he says `Light`. Tool: [remodel](../../../tools/remodel/README.md)
 - [model from picture](model-from-picture.md): he sends a photo or a drawing
 - [Mob Forge](mob-forge.md): a file from his own editor (parked)
@@ -50,7 +51,7 @@ Four parts. Each has one note to start with, in bold; the others are opened when
 
 *Showing one, and hearing what he thinks*
 - [comments that point](mob-sheet.md): a mob is ready to be judged, or is to change: he touches a part and leaves a note
-- [family page](family-page.md): a finished design of several · [creature page](creature-page.md): one animal, front and back
+- [page for a group](family-page.md): a finished design of several · [creature page](creature-page.md): one animal, front and back
 
 ## Bosses
 
