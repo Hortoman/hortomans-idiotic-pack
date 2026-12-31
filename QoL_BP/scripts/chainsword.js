@@ -63,6 +63,10 @@ export function fed(player, at, away = false) {
     return count(player, c, i, it, (read(it, USED) ?? 0) + 1, at);
   } catch (e) { warnOnce("chain-fed", e); }
 }
+/** The same for a sword under the barrel of a gun (gun_melee.js): `put` sets it back in its place. It opens, cracks and breaks there as it would in the hand. */
+export function fedUnder(player, it, put, at) {
+  try { if (!FEEDS.includes(it?.typeId)) return undefined; return count(player, { setItem: (_, v) => put(v) }, 0, it, (read(it, USED) ?? 0) + 1, at); } catch (e) { warnOnce("chain-under", e); }
+}
 /** Digging wears a sword too, and the game does that alone. Its own bar is let near the count, never past it, so that the game cannot break the sword before the eye does. */
 export function minded(player) {
   const c = bag(player), i = player.selectedSlotIndex ?? 0, it = c.getItem(i); if (!FEEDS.includes(it?.typeId)) return;

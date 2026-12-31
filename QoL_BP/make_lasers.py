@@ -67,7 +67,8 @@ for kind in guns2.KINDS: geo(NAME(kind), *SHEETS[kind].bones({"name": "gun", "pi
 cubes, W, Hh = SHEETS["cat"].cubes(); geo("geometry.qol_cat_shot", [{"name": "cat", "pivot": [0, 0, 0], "cubes": cubes}], W, Hh)
 wire = lambda n: f"q.cooldown_time_remaining('qol_{n}')"
 COOLS = 0.6                                                             # as in lasergun.js
-EDGES = [", ".join(f"'minecraft:{t}_{w}'" for w in ("sword", "axe", "spear")) + (", 'minecraft:trident'" if t == "diamond" else ", 'minecraft:mace'" if t == "netherite" else "") for t in ("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite")] + [", ".join(f"'qol:{n}'" for n in ("gilgamesh_chainsword", "chainsword_eyed", "chainsword_glimmer", "chainsword_breaking", "chainsword_awake"))]      # in the order of guns2.BLADES
+CHAINSWORDS = ("gilgamesh_chainsword", "chainsword_eyed", "chainsword_glimmer", "chainsword_breaking", "chainsword_awake"); TAILS = ("", "_eyed", "_glimmer", "_breaking", "_awake")
+EDGES = [", ".join(f"'minecraft:{t}_{w}'" for w in ("sword", "axe", "spear")) + (", 'minecraft:trident'" if t == "diamond" else ", 'minecraft:mace'" if t == "netherite" else "") for t in ("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite")] + [f"'qol:{n}'" for n in CHAINSWORDS]      # guns2.BLADES are 1 to 7, the chainswords 8 to 12
 def senses(kind, m):
     """what the model knows each frame. v.q runs from 1 to 0 in half a second after each round, v.k is the kick made of it (it swings a little past its rest), v.hs heat, v.rs too hot, v.a the ability is ready, v.d drawn"""
     g, trait = KIND[kind], SPECS["traits"][m]; k = g["kick"]; gap, wait = SPECS["gap"], math.floor(g["wait"] * trait.get("wait", 1) + .5); shots = g.get("shots"); full = (shots or 1) / COOLS / trait.get("cools", 1) / 20
@@ -91,6 +92,7 @@ def moves(kind):
     base = KIND[kind]["base"]; b = {"body": {"position": ["v.side * v.k * 0.25", "v.k * v.back * 0.12 - v.low * 5.0 + v.j * 0.6", "v.k * v.back - v.j * 6.0"], "rotation": ["-v.k * v.up + v.low * 38.0 + v.rs * 14.0", "-v.sway + v.j * 7.0", "v.side * v.k * v.roll + v.rs * 6.0"]},
         "flash": {"scale": "(v.q > 0.74 || v.z > 0.75) ? v.star * (v.z > 0.0 ? 1.7 : 1.0) : 0.0", "rotation": [0, 0, "v.side * 90.0"]}, "lamp": {"scale": ["v.a ? 1.0 : 0.0", "v.a ? 1.0 + 0.07 * math.sin(q.life_time * 400.0) : 0.0", "v.a ? 1.0 : 0.0"]}}
     for i, n in enumerate(guns2.BLADES): b["blade_" + n] = {"scale": f"v.b == {i + 1}.0 ? 1.0 : 0.0"}
+    if "postal" not in kind: b["strap"] = {"scale": "v.b > 7.5 ? 1.0 : 0.0"}
     if base == "gun": b["slide"] = {"position": [0, 0, "math.clamp(v.k, 0.0, 1.0) * 1.7"]}
     if base == "shotgun": b["pump"] = {"position": [0, 0, "v.q > 0.0 ? math.sin(math.clamp((0.65 - v.q) / 0.6, 0.0, 1.0) * 180.0) * 3.2 : 0.0"]}
     if base == "rifle":
@@ -98,6 +100,8 @@ def moves(kind):
         for i in range(6): b[f"h{i + 1}"] = {"scale": f"v.rs > 0.5 ? (math.mod(q.life_time * 6.0, 2.0) < 1.0 ? 1.0 : 0.0) : (v.hs > {(i + .5) / 6:.3f} ? 1.0 : 0.0)"}
     if "postal" in kind:                                                         # the blade lies across the cat's mouth: the blow is a slash, not a thrust
         b["body"]["position"][2] = "v.k * v.back - v.j * 2.0"; b["body"]["rotation"][1] = "-v.sway + v.j * 30.0"
+    # the chainsword under the barrel is the model he holds in the hand (make_chainsword.py): `tilt` follows the gun, `blade` puts it in its place (guns2.CHAIN)
+    b["tilt"] = {k: list(v) for k, v in b["body"].items()}; at, turn, size = guns2.CHAIN[kind]; b["blade"] = {"position": list(at), "rotation": list(turn), "scale": size}
     if "postal" in kind: b["cat"] = {"scale": ["1.0 + math.max(0.0, v.k) * 0.2", "1.0 + math.max(0.0, v.k) * 0.14", "1.0 - math.clamp(v.k, 0.0, 1.0) * 0.28"], "rotation": ["v.k * 4.0", "math.sin(q.life_time * 90.0) * 2.0", "math.sin(q.life_time * 70.0) * 2.0"]}
     return b
 wj(RP + "/animations/qol_laser_gun.animation.json", {"format_version": "1.8.0", "animations": {
@@ -106,14 +110,17 @@ wj(RP + "/animations/qol_laser_gun.animation.json", {"format_version": "1.8.0", 
     **{f"animation.qol_laser_gun.live_{k}": {"loop": True, "bones": moves(k)} for k in KIND}}})
 wj(RP + "/render_controllers/qol_laser_gun.json", {"format_version": "1.10.0", "render_controllers": {
     "controller.render.qol_laser_gun": {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"]},
+    # drawn over the gun only while a chainsword is in the off hand: which of the five says v.b, and they shine as they do in the hand
+    "controller.render.qol_gun_chain": {"arrays": {"geometries": {"Array.chains": [f"Geometry.chain{i}" for i in range(5)]}, "textures": {"Array.skins": [f"Texture.chain{i}" for i in range(5)]}, "materials": {"Array.mats": ["Material.default"] + ["Material.glow"] * 4}},
+        "geometry": "Array.chains[math.clamp(v.b - 8.0, 0.0, 4.0)]", "materials": [{"*": "Array.mats[math.clamp(v.b - 8.0, 0.0, 4.0)]"}], "textures": ["Array.skins[math.clamp(v.b - 8.0, 0.0, 4.0)]"], "part_visibility": [{"*": "v.b > 7.5"}]},
     **{f"controller.render.qol_gun_{k}": {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}] + [{b: "Material.glow"} for b in guns2.GLOWING if b in SHEETS[k].pivots], "textures": ["Texture.default"]} for k in KIND}}})
 for g, (name, colour, kind, m) in GUNS.items():
     png(f"{RP}/textures/attachable/qol_{g}.png", SHEETS[kind].image({"metal": m, "shot": GLOW[colour]}))
     wj(f"{RP}/attachables/qol_{g}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {"identifier": "qol:" + g,
-       "materials": {"default": "entity_alphatest", "glow": "entity_emissive_alpha"}, "textures": {"default": "textures/attachable/qol_" + g}, "geometry": {"default": NAME(kind)},
+       "materials": {"default": "entity_alphatest", "glow": "entity_emissive_alpha"}, "textures": {"default": "textures/attachable/qol_" + g, **{f"chain{i}": "textures/entity/qol_chainsword" + t for i, t in enumerate(TAILS)}}, "geometry": {"default": NAME(kind), **{f"chain{i}": f"geometry.qol_chainsword{t}_held" for i, t in enumerate(TAILS)}},
        "animations": {"first": "animation.qol_laser_gun.first", "third": "animation.qol_laser_gun.third", "live": f"animation.qol_laser_gun.live_{kind}"},
        "scripts": {"pre_animation": senses(kind, m), "animate": ["live", {"first": "context.is_first_person == 1.0"}, {"third": "context.is_first_person == 0.0"}]},
-       "render_controllers": [f"controller.render.qol_gun_{kind}"]}}})
+       "render_controllers": [f"controller.render.qol_gun_{kind}", "controller.render.qol_gun_chain"]}}})
 import make_gun_fx                                                       # particles and sounds
 # the cat that flies with a postal shot: a picture only, no health
 png(RP + "/textures/entity/qol_cat_shot.png", SHEETS["cat"].image())

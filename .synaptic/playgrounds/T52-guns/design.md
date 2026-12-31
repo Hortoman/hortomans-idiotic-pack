@@ -71,11 +71,12 @@ From DOOM (2016) I take that going forward pays and nothing makes you stop; from
 | Copper | **Conducting** | 40 % of a hit jumps to the nearest monster within 4 blocks, 8 if the first is wet | a crowd |
 
 - **Melee.** The attack button strikes with the weapon in the off hand as a bayonet: its damage, Sharpness, Smite, Bane, Fire Aspect, Knockback, and it wears. Nothing there: the butt, 3. Running or hanging from the chain: half as much again. A kill with it pays like any close kill. The attack button is therefore no ability button any more. Auto tool no longer swaps a gun for a sword at a hit.
-- **How a sword gets into the off hand:** Bedrock forbids it by hand, except with its experiment "Off-hand Parity" (26.70). The script puts it there: Quick Wheel > **Bayonet**, while a gun is held (it stands where the Creaturepedia is). It takes the best blade of the bag, never the chainsword by itself; a totem or shield is left alone.
+- **How a sword gets into the off hand:** Bedrock forbids it by hand, except with its experiment "Off-hand Parity" (26.70). The script puts it there: Quick Wheel > **Bayonet**, while a gun is held (it stands where the Creaturepedia is). Each tap goes on: the best ordinary blade of the bag, the best chainsword, nothing. A totem or shield is left alone.
 - **The blade is seen** on the gun, in its material. The cat holds it across its mouth, blade out to one side (his picture of it: sideways between the teeth), a little down so the crosshair stays free; its blow is a slash. [Picture](bayonets.webp), [the cats](cat-bayonets.webp)
 - **Ability button** in Alfaro's style: his plate, black signs with gold. [Picture](buttons.webp) Gold when ready, dark when not. Right edge, a little under the middle. It uses slot 8 while a gun is in the hand; the map button then opens the wheel, which has the map. One tap leaves the trigger: hold again to go on shooting.
 - **Chain and guns.** The swing never depended on the hand; now a test holds that. New: when it begins, the strongest gun of the hotbar comes into the hand if there are nuggets (measured at ten blocks: copper rifle first); a gun he already holds stays. Crouching lets go, and that crouch sets off no ability.
 
+- **Chainswords under the barrel** (12:13; he wrote "chainguns"): all five show as themselves, plain, with the eye, cracked, falling apart, cursed: it is the very model and paint of the hand, held by two bands, or across the cat's mouth. 10 damage, the cursed one 15. The one with the eye goes on counting its blows there, so it opens, cracks and breaks under the barrel too. In the left hand it is not drawn a second time; an ordinary sword may be, that is the game's own drawing. [Picture](chainsword-bayonets.webp)
 - **The kick** (12:09): being pulled by the chainsword to an enemy ends an arm's length before it with a kick: 4 damage, it flies back, is slow and weak for 1.5 s, and you hop away. What does not move (bosses) throws you back farther instead. Numbers: `KICK` in `chainsword.js`; the leg: `kick.animation.json`, seen by others and in third person.
 
 ## 4. How it is made
@@ -95,6 +96,7 @@ From DOOM (2016) I take that going forward pays and nothing makes you stop; from
 | A script may put a sword into the off hand | `setEquipment`, and packs that do it | Bayonet says so and the sword stays in the bag |
 | Shooting goes on while the chain moves the player each tick | nothing | the trigger may be let go; then the swing needs another way to move him |
 | The place of the new button is free | drawn for one phone size | move it: `GUN_AT` in `hud_gen.py` |
+| A held model may draw a second model over itself, only at times (`part_visibility` in its render controller) | the game's files do it for mobs | the sword is missing or always there: then the blade needs its own boxes in the gun |
 | The glowing material works with these bones | the chainsword uses it, untested too | the light does not shine in the dark |
 
 The official server could not be loaded from this chat (its address is not allowed here). Before a release: load the pack on it.

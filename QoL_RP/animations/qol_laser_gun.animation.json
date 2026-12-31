@@ -87,8 +87,8 @@
         "blade_netherite": {
           "scale": "v.b == 7.0 ? 1.0 : 0.0"
         },
-        "blade_khopesh": {
-          "scale": "v.b == 8.0 ? 1.0 : 0.0"
+        "strap": {
+          "scale": "v.b > 7.5 ? 1.0 : 0.0"
         },
         "slide": {
           "position": [
@@ -96,6 +96,31 @@
             0,
             "math.clamp(v.k, 0.0, 1.0) * 1.7"
           ]
+        },
+        "tilt": {
+          "position": [
+            "v.side * v.k * 0.25",
+            "v.k * v.back * 0.12 - v.low * 5.0 + v.j * 0.6",
+            "v.k * v.back - v.j * 6.0"
+          ],
+          "rotation": [
+            "-v.k * v.up + v.low * 38.0 + v.rs * 14.0",
+            "-v.sway + v.j * 7.0",
+            "v.side * v.k * v.roll + v.rs * 6.0"
+          ]
+        },
+        "blade": {
+          "position": [
+            0,
+            -0.75,
+            -9.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.62
         }
       }
     },
@@ -150,8 +175,8 @@
         "blade_netherite": {
           "scale": "v.b == 7.0 ? 1.0 : 0.0"
         },
-        "blade_khopesh": {
-          "scale": "v.b == 8.0 ? 1.0 : 0.0"
+        "strap": {
+          "scale": "v.b > 7.5 ? 1.0 : 0.0"
         },
         "pump": {
           "position": [
@@ -159,6 +184,31 @@
             0,
             "v.q > 0.0 ? math.sin(math.clamp((0.65 - v.q) / 0.6, 0.0, 1.0) * 180.0) * 3.2 : 0.0"
           ]
+        },
+        "tilt": {
+          "position": [
+            "v.side * v.k * 0.25",
+            "v.k * v.back * 0.12 - v.low * 5.0 + v.j * 0.6",
+            "v.k * v.back - v.j * 6.0"
+          ],
+          "rotation": [
+            "-v.k * v.up + v.low * 38.0 + v.rs * 14.0",
+            "-v.sway + v.j * 7.0",
+            "v.side * v.k * v.roll + v.rs * 6.0"
+          ]
+        },
+        "blade": {
+          "position": [
+            0,
+            -0.2,
+            -14
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.72
         }
       }
     },
@@ -213,8 +263,8 @@
         "blade_netherite": {
           "scale": "v.b == 7.0 ? 1.0 : 0.0"
         },
-        "blade_khopesh": {
-          "scale": "v.b == 8.0 ? 1.0 : 0.0"
+        "strap": {
+          "scale": "v.b > 7.5 ? 1.0 : 0.0"
         },
         "rotor": {
           "rotation": [
@@ -259,6 +309,31 @@
         },
         "h6": {
           "scale": "v.rs > 0.5 ? (math.mod(q.life_time * 6.0, 2.0) < 1.0 ? 1.0 : 0.0) : (v.hs > 0.917 ? 1.0 : 0.0)"
+        },
+        "tilt": {
+          "position": [
+            "v.side * v.k * 0.25",
+            "v.k * v.back * 0.12 - v.low * 5.0 + v.j * 0.6",
+            "v.k * v.back - v.j * 6.0"
+          ],
+          "rotation": [
+            "-v.k * v.up + v.low * 38.0 + v.rs * 14.0",
+            "-v.sway + v.j * 7.0",
+            "v.side * v.k * v.roll + v.rs * 6.0"
+          ]
+        },
+        "blade": {
+          "position": [
+            0,
+            0,
+            -15
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": 0.72
         }
       }
     },
@@ -313,15 +388,37 @@
         "blade_netherite": {
           "scale": "v.b == 7.0 ? 1.0 : 0.0"
         },
-        "blade_khopesh": {
-          "scale": "v.b == 8.0 ? 1.0 : 0.0"
-        },
         "pump": {
           "position": [
             0,
             0,
             "v.q > 0.0 ? math.sin(math.clamp((0.65 - v.q) / 0.6, 0.0, 1.0) * 180.0) * 3.2 : 0.0"
           ]
+        },
+        "tilt": {
+          "position": [
+            "v.side * v.k * 0.25",
+            "v.k * v.back * 0.12 - v.low * 5.0 + v.j * 0.6",
+            "v.k * v.back - v.j * 2.0"
+          ],
+          "rotation": [
+            "-v.k * v.up + v.low * 38.0 + v.rs * 14.0",
+            "-v.sway + v.j * 30.0",
+            "v.side * v.k * v.roll + v.rs * 6.0"
+          ]
+        },
+        "blade": {
+          "position": [
+            0,
+            2.55,
+            -23.2
+          ],
+          "rotation": [
+            0,
+            90,
+            -104
+          ],
+          "scale": 0.62
         },
         "cat": {
           "scale": [
@@ -388,9 +485,6 @@
         "blade_netherite": {
           "scale": "v.b == 7.0 ? 1.0 : 0.0"
         },
-        "blade_khopesh": {
-          "scale": "v.b == 8.0 ? 1.0 : 0.0"
-        },
         "rotor": {
           "rotation": [
             0,
@@ -434,6 +528,31 @@
         },
         "h6": {
           "scale": "v.rs > 0.5 ? (math.mod(q.life_time * 6.0, 2.0) < 1.0 ? 1.0 : 0.0) : (v.hs > 0.917 ? 1.0 : 0.0)"
+        },
+        "tilt": {
+          "position": [
+            "v.side * v.k * 0.25",
+            "v.k * v.back * 0.12 - v.low * 5.0 + v.j * 0.6",
+            "v.k * v.back - v.j * 2.0"
+          ],
+          "rotation": [
+            "-v.k * v.up + v.low * 38.0 + v.rs * 14.0",
+            "-v.sway + v.j * 30.0",
+            "v.side * v.k * v.roll + v.rs * 6.0"
+          ]
+        },
+        "blade": {
+          "position": [
+            0,
+            2.55,
+            -24.8
+          ],
+          "rotation": [
+            0,
+            90,
+            -104
+          ],
+          "scale": 0.62
         },
         "cat": {
           "scale": [

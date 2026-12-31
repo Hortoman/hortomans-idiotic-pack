@@ -10,6 +10,10 @@ def faces(kind, metal, pose=None, hide=("flash",), blade=None):
     hide = tuple(hide) + tuple("blade_" + n for n in guns2.BLADES if n != blade)
     s = guns2.KINDS[kind](); root = {"name": "gun", "pivot": [0, 0, 0]}; bones, W, Hh = s.bones(root); s.image({"metal": metal, "shot": MET[metal]}).save("/tmp/g2.png"); M.GEO.clear()
     M.GEO["h"] = {"description": {"texture_width": W, "texture_height": Hh}, "bones": [b for b in bones if b["name"] not in hide]}; M.client = lambda m: {"geometry": {"default": "h"}, "textures": {"default": os.path.relpath("/tmp/g2", M.RP)}}; return M.faces("h", 0, pose or {})
+def chain(kind, stage, pose=None):
+    """the chainsword of a stage (0 to 4) as it sits on that gun: the model of the hand, moved by the same three bones as in the game"""
+    tail = ("", "_eyed", "_glimmer", "_breaking", "_awake")[stage]; geo = json.load(open(f"{R}/QoL_RP/models/entity/qol_chainsword{tail}_held.geo.json"))["minecraft:geometry"][0]; M.GEO.clear(); M.GEO["h"] = geo; M.client = lambda m: {"geometry": {"default": "h"}, "textures": {"default": "textures/entity/qol_chainsword" + tail}}
+    p, r, k = guns2.CHAIN[kind]; old = M.ADDED; M.ADDED = True; out = M.faces("h", 0, {"tilt": (pose or {}).get("body", {}), "blade": {"position": list(p), "rotation": list(r), "scale": [k] * 3}}); M.ADDED = old; return out
 def view(fs, eye, w=600, h=400, pad=1.12, bg=(150, 156, 168)):
     P = np.concatenate([p for p, _ in fs]) * (-1, 1, -1) / 16; lo, hi = P.min(0), P.max(0); mid = (lo + hi) / 2; r = np.linalg.norm(hi - lo) / 2 * pad; e = np.array(eye, float); e /= np.linalg.norm(e); img = np.full((h, w, 3), bg, float); d = np.full((h, w), 1e9)
     M.put(img, d, fs, np.zeros(3), 0, 1, M.camera(mid + e * r * 5, mid, 23)); return np.clip(img, 0, 255).astype(np.uint8)[:, ::-1]

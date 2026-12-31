@@ -3,7 +3,7 @@
 // The game deals the bare hand's 1 by itself and tells us after; the rest is asked for on top (gun_damage.js, `atop`). Running, or hanging from the chain, it counts half as much again. NOT TESTED IN GAME.
 import { warnOnce, enchantLevel, prettyName } from "./util.js";
 import { WEAPON_DMG } from "./autotool.js";
-import { BLADES, AWAKE, force, swinging } from "./chainsword.js";
+import { BLADES, AWAKE, force, swinging, fedUnder } from "./chainsword.js";
 import { SPECS } from "./gun_data.js";
 const FIST = 1, OFF = "Offhand", TIER = { wooden: 0, golden: 0, stone: 1, copper: 1, iron: 2, diamond: 3, netherite: 4 };
 const gear = (p) => p.getComponent("minecraft:equippable");
@@ -31,29 +31,37 @@ export function after(player, target, it, creative) {
   const fire = enchantLevel(it, "fire_aspect"), push = enchantLevel(it, "knockback");
   try { if (fire) target.setOnFire(4 * fire, true); } catch { /* it does not burn */ }
   try { if (push) { const v = player.getViewDirection(), n = Math.hypot(v.x, v.z) || 1; target.applyKnockback({ x: v.x / n * 0.5 * push, z: v.z / n * 0.5 * push }, 0.3); } } catch { /* it does not move */ }
-  if (creative || BLADES.includes(it.typeId)) return;                  // the chainswords do not wear, or count for themselves
+  if (BLADES.includes(it.typeId)) {                                    // the one with the eye counts its blows, and shows it; the plain one does not wear
+    const l = target.location, at = { x: l.x, y: l.y + 1, z: l.z }; fedUnder(player, it, (v) => gear(player).setEquipment(OFF, v), at);
+    if (it.typeId === AWAKE) try { player.dimension.spawnParticle("qol:violet", at); } catch {}
+    return;
+  }
+  if (creative) return;
   try {
     const d = it.getComponent("minecraft:durability"); if (!d || Math.random() * (1 + enchantLevel(it, "unbreaking")) >= 1) return;
     if (d.damage + 1 >= d.maxDurability) { gear(player).setEquipment(OFF, undefined); player.playSound("random.break"); return; }
     d.damage += 1; gear(player).setEquipment(OFF, it);
   } catch (e) { warnOnce("bayonet-wear", e); }
 }
-const worth = (it) => (BLADES.includes(it?.typeId) ? 0 : power(it?.typeId) && power(it.typeId) + 1.25 * enchantLevel(it, "sharpness"));   // the chainsword is for throwing: it goes under the barrel only by his own hand
-/** Puts the best weapon of the bag under the barrel, or back in the bag. The item is never gone and never twice: first it is seen in its new place, then it leaves the old one. Returns "on", "off" or "no". */
+const worth = (it) => power(it?.typeId) && power(it.typeId) + 1.25 * enchantLevel(it, "sharpness");
+const isChain = (it) => BLADES.includes(it?.typeId);
+/** Under the barrel, in turn: the best ordinary blade of the bag, then the best chainsword, then nothing. An item is never gone and never twice: first it is seen in its new place, then it leaves the old one. Returns "on", "off" or "no". */
 export function fitBayonet(player) {
   const say = (t) => { try { player.onScreenDisplay.setActionBar(t); } catch {} };
   try {
     const g = gear(player), bag = player.getComponent("minecraft:inventory").container, off = g.getEquipment(OFF);
     if (off && !power(off.typeId)) { say(`§eYour off hand is holding: ${prettyName(off.typeId)}`); return "no"; }
-    if (off) {
+    const best = (kind) => { let at, most = 0; for (let i = 0; i < bag.size; i++) { const it = bag.getItem(i), n = isChain(it) === kind ? worth(it) : 0; if (n > most) { most = n; at = i; } } return at; };
+    const next = off ? (isChain(off) ? undefined : best(true)) : best(false) ?? best(true);
+    if (next === undefined && !off) { say("§eNo sword, axe, spear, trident, mace or chainsword in your bag"); return "no"; }
+    if (next === undefined) {
       const free = [...Array(bag.size).keys()].reverse().find((i) => !bag.getItem(i)); if (free === undefined) { say("§eNo room in your bag for the blade"); return "no"; }
       g.setEquipment(OFF, undefined); if (g.getEquipment(OFF)) { say("§eThe blade will not come off"); return "no"; }
       bag.setItem(free, off); say("§7Bayonet off"); return "off";
     }
-    let best, most = 0; for (let i = 0; i < bag.size; i++) { const n = worth(bag.getItem(i)); if (n > most) { most = n; best = i; } }
-    if (best === undefined) { say("§eNo sword, axe, spear, trident or mace in your bag"); return "no"; }
-    const it = bag.getItem(best); g.setEquipment(OFF, it);
+    const it = bag.getItem(next); g.setEquipment(OFF, it);
     if (g.getEquipment(OFF)?.typeId !== it.typeId) { say("§eThe game does not let that into the off hand"); return "no"; }
-    bag.setItem(best, undefined); say(`§aBayonet: §f${prettyName(it.typeId)} §7(${power(it.typeId)} damage)`); return "on";
+    bag.setItem(next, off); say(`§aBayonet: §f${NAMES[it.typeId] ?? prettyName(it.typeId)} §7(${power(it.typeId)} damage)`); return "on";
   } catch (e) { warnOnce("bayonet-fit", e); return "no"; }
 }
+const NAMES = Object.fromEntries(BLADES.map((id) => [id, id === AWAKE ? "Humbaba's Cursed Chainsword" : "Gilgamesh's Chainsword"]));
