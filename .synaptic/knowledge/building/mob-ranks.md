@@ -2,7 +2,7 @@
 description: "Class, tier and looks: how much work a species gets, how good one individual is, and what it looks like. Three things, kept apart"
 type: design
 status: draft
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building, mobs, game]
 ---
 
@@ -10,7 +10,7 @@ tags: [building, mobs, game]
 
 **State: ideas of the owner and the designer of the megafauna (2026-12-28), with a first design to work on: classes with their contents, tiers with numbers, a place for each animal. Not accepted by the owner yet, and not ordered: do not build it unless he says so.** The numbers and the places are proposals; "his words" marks what he said.
 
-**A newer design, 2026-12-30:** [rank, alpha, cousin, and the door](species-ranks.md) turns these classes into five ranks and adds the alpha. It also waits for his yes, and ends with the six points where the two disagree. The tiers below still hold.
+**Which to read.** For the numbers of one individual (tiers) and its looks: this page. For how much a species deserves, the alpha and the questions before a drawing: the newer [rank, alpha, cousin, and the door](species-ranks.md) (2026-12-30), whose ranks would take the place of the classes below. Both wait for his yes (T4.20 to T4.22 of the [questions](../../playgrounds/T4-questions/tasks.md)); until he settles it, neither wins. Beware of "epic" and "class", which mean different things in the two: table at the end of that page.
 
 Three things that are easy to mix up:
 

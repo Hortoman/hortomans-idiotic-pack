@@ -2,13 +2,13 @@
 description: "Five ranks for a species, the alpha as its best individual, what makes one unique, cousins, and the door with its sheet: six questions before anything is drawn"
 type: design
 status: draft
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building, mobs, game]
 ---
 
 # Rank, alpha, cousin, and the door
 
-**State: a design of the megafauna's designer (2026-12-30), for [Hortoark](../game/hortoark.md). The owner has not seen it: do not build from it unless he says so.** It grew out of [class, tier, looks](mob-ranks.md) and renames its classes. What still disagrees with that note is at the end.
+**State: a design of the megafauna's designer (2026-12-30), for [Hortoark](../game/hortoark.md). The owner has not seen it: do not build from it unless he says so.** It grew out of [class, tier, looks](mob-ranks.md) and renames its classes. **Which to read:** this page for species, alpha and the six questions; that one for the tiers of an individual and its looks. Until he settles T4.20 to T4.22 neither wins; where they disagree is [at the end](#where-this-and-mob-ranksmd-disagree).
 
 **Settled** for the designer: the five ranks, the alpha as an individual, cousins, the six questions and the sheet. **A guide:** every number, and what is usual in each rank. **Open:** legends, and which styles stay.
 
