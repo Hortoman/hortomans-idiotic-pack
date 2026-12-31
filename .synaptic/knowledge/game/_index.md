@@ -11,7 +11,7 @@ tags: [game]
 Numbers players see live in `FEATURES.md`; these notes keep decisions, limits and test results.
 
 **Creatures**
-- **[Hortoark](hortoark.md)** (draft, waits for his yes): the animals that lived as a theme of their own: border, lands, order of work, memory. Its [families and lands](hortoark-families.md)
+- **[Hortoark](hortoark.md)** (draft, waits for his yes): the animals that lived as a theme of their own: border, lands, order of work, memory. Its [families and lands](hortoark-families.md) and [its bugs](hortoark-bugs.md)
 - [arthropods](arthropods.md): solifuge, scorpion, mantis, trilobite, anomalocaris, amblypygid, uropygid: looks, damage, taming, picks
 - [growth](growth.md): sizes, young ones, breeding food, rarity
 - [ants](ants.md): colony, queen, anthills, event, what is left for later

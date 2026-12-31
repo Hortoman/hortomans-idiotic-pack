@@ -58,6 +58,8 @@ tags: [game, mobs, biomes]
 
 ## Small and ancient
 
+The bugs' families (three more, and their rules) are in [the bugs](hortoark-bugs.md); their bodies are not in the totals above.
+
 | Family | Its thread | Bodies | Ground it needs | At home in | Ideas | Already in the pack | Step |
 |---|---|---|---|---|---|---|---|
 | **Cold blood** | the sun decides | 0 · 2 · 2 · 5 + 2 | sand, damp litter | Swamp, Jungle, Dunes, Isle | Megalania, Beelzebufo, Dilophosaurus | Komodo, spitter | 3 |

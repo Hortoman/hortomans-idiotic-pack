@@ -12,7 +12,7 @@ tags: [game, mobs, biomes]
 
 **What it is:** animals that lived, at the largest scale the pack can carry, realistic, light and led by science; found in lands that need them. An idea of the genre, never a copy: no name, design, number or story of another game.
 
-Read with it: [ranks, alphas, cousins and the door](../building/species-ranks.md) · [families and lands](hortoark-families.md).
+Read with it: [ranks, alphas, cousins and the door](../building/species-ranks.md) · [families and lands](hortoark-families.md) · [the bugs](hortoark-bugs.md).
 
 | Settled for the designer | A guide | Open |
 |---|---|---|
@@ -23,9 +23,9 @@ Read with it: [ranks, alphas, cousins and the door](../building/species-ranks.md
 
 ## The border
 
-**In:** animals that lived, and legends with a real source. **Out, and still in the pack:** bosses, events, aliens, and today's bugs made giant. What is out needs no sheet and follows no rule from here. The alpha of an epic is the one bridge: an animal, fought like a miniboss.
+**In:** animals that lived, and legends with a real source. **Out, and still in the pack:** bosses, events and aliens. What is out needs no sheet and follows no rule from here. The alpha of an epic is the one bridge: an animal, fought like a miniboss.
 
-**The big arthropods** (solifuge, amblypygid, whip scorpion, mantis) would get a theme of their own, for caves and dungeons, worked on there. Nothing is deleted. Ants, termites, dung and rhinoceros beetles and *Jaekelopterus* stay in.
+**The bugs** are [a branch of their own inside](hortoark-bugs.md) (2026-12-31; before, the big ones went out). Today's solifuge, whip spider, whip scorpion, mantis and scorpion wait until each has its Hortoark version. Nothing is deleted.
 
 ## Lands
 

@@ -82,7 +82,7 @@ Fixed only where a drawn animal already has one. Support works near and at ease,
 
 ## The door: six questions, the first yes decides
 
-1. A boss, an event, or a bug of today enlarged? → out, another theme of the pack
+1. A boss or an event? → out, another theme of the pack. A bug of today enlarged? → [the bugs](../game/hortoark-bugs.md): its fossil version, or a licence written down
 2. A legend with a real source? → legendary
 3. Much like one we have, with nothing new? → cousin
 4. Deserves two attacks, two abilities, a group life and an alpha that is a miniboss? → epic
@@ -108,7 +108,7 @@ If a line cannot be filled, the animal is not ready. Then the [mob recipe](mob-r
 | "class" | how much work a species gets | what it is good at. The old meaning is now rank |
 | Icons | two, a pair, born perfect | epics are species, each with an alpha |
 | Filler | no use | one passive use |
-| Mantis | star | out of Hortoark, with the big arthropods |
+| Mantis | star | waits for its Hortoark version, a Titanoptera |
 | Scorpion | star | *Pulmonoscorpius*, a scorpion that lived, on the same rig |
 
 He settles them: T4.20 to T4.25 of the [questions](../../playgrounds/T4-questions/tasks.md).
