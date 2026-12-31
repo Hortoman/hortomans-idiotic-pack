@@ -20,7 +20,7 @@ export const POST = "qol:lab_post", BOARD = "qol:lab_board", BUSH = "qol:lab_bus
 const TAG = "qolzoo_lab", LAST = "qol:lab_last";               // a rebuild of the zoo clears whatever carries the tag; the board comes back by itself
 // ticks: for the place to load before the first row; after things only changed their looks; after some came or went; after the first of a kind, when the device reads its model and paint; measured; between the end of a count and the next change
 export const ARRIVE = 200, SETTLE = 40, CAME = 60, FIRST = 100, MEASURE = 110, HOLD = 5, MOST = 40;   // MOST: animals by hand
-const PHOTO = { x: LAB.stand.x, y: LAB.stand.y, z: 93.9 }, LOW = 4.4;   // where he stands for the picture, and how far the board comes down for it: right before his eyes. From the spot of the test one dot of a letter is one dot of a picture sent by chat
+const PHOTO = { x: LAB.stand.x, y: LAB.stand.y, z: 93.7 }, LOW = 3.9;   // where he stands for the picture, and how far the board comes down for it: right before his eyes. High enough to clear the line of text under it, narrow enough to clear the buttons for jumping: measured on the first picture of a phone. From the spot of the test one dot of a letter is one dot of a picture sent by chat
 const COOLING = 60, WAITING = 12000, STALL = 1500;            // STALL: ms without a tick, somebody was called or the screen went off
 // The painted names of the board, in the order of LABELS in make_zoo_lab.py.
 export const LABELS = ["NOW FPS", "MORE FACES", "MORE BOXES", "MORE BONES", "BONES STILL", "HOLES", "SOLID SKIN", "HEAVY CLIPS", "0 10 20 40", "FAR BODY", "BARE THINGS", "GROUPS", "BUSHES", "MAP ON", "ARRIVAL",
@@ -85,7 +85,7 @@ let low = false;
 const place = (n) => { const at = slot(n); return wanted[n].off ? { ...at, y: FLOOR - 3 } : low ? { ...at, y: at.y - LOW } : at; };
 // Five ways to colour one sheet in zones, each beside the colour it should give (make_tint_samples.py). They come over the board for the picture only: no row pays for them.
 export const SAMPLES = 5;
-export const sampleAt = (n) => ({ x: LAB.stand.x + 2.5 * (2 - n), y: FLOOR + 4.72, z: LAB.board - 0.1 });
+export const sampleAt = (n) => ({ x: LAB.stand.x + 2.5 * (2 - n), y: FLOOR + 5.22, z: LAB.board - 0.1 });
 let samples = [];
 function showSamples(on) {
   for (const e of samples) try { e.remove(); } catch {}
