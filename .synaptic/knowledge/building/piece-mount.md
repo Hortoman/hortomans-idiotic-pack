@@ -31,5 +31,6 @@ His order: third person by itself on a mount or in the grab of a boss or enemy, 
 - **My choices:** boats, horses and minecarts count as mounts; after a grab it waits for the ground, 1.5 s at most; camera 8 blocks away on mosasaur, elasmosaur, Hatzegopteryx; idle hands stay away; a switch in Controls & HUD, on.
 - **Not known:** whether the game heeds the seat's distance when a script has set the view.
 - **Changelog line, ready:** you see yourself from behind when you ride or are grabbed: on any mount (boats and horses too), in the grip of Humbaba, a scorpion, whip spider or whip scorpion, and in the saucer's beam. Off the mount it goes back at once, after a grab when your feet touch the ground. Switch: Controls & HUD. Untested in game.
+- **A script can carry a ridden mount** only if its riding controls are taken off first; with them on, it lost height in every tick (Gigatitan, official server, 2026-12-31).
 
 Related: [taming](piece-taming.md) · [motion](mob-motion.md) · [game tests](../../playgrounds/T3-game-tests/tasks.md)

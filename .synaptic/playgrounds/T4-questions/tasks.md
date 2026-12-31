@@ -44,6 +44,7 @@ Also from the megafauna's designer, on [Hortoark](../../knowledge/game/hortoark.
 - [x] T4.23 (asked anew, 2026-12-31) [The bugs](../../knowledge/game/hortoark-bugs.md) as a branch inside Hortoark, usable outside it: A* yes, and the big five wait there for a version that lived · B a theme of their own, caves and dungeons. And an insect house beside the museum for all of them: yes* or no · **A, "sí, como una rama suya"; and the insect house, "sí, un área nueva"** (2026-12-31; all his answers: [the bugs](../../knowledge/game/hortoark-bugs.md#what-the-owner-answered-2026-12-31))
 - [ ] T4.24 Pelican and frigatebird: A* keep their chest · B companions without a chest, as the designer would like
 - [ ] T4.25 Bosses that can be tamed one day: A* none for now · B he says which
+- [ ] T4.26 What the audit of the download left to him ([list](../../knowledge/building/performance.md#audit-of-the-whole-download-2026-12-31-21031)): the spare forms of the recipes, once T3.151 says which one his game takes: A* drop the others · B keep all. Skins with 256 colours: A* leave them · B 25 MB less, duller
 
 Not to be asked:
 

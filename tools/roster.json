@@ -1,5 +1,5 @@
 [
- {"id": "therizinosaurus", "hall": "large", "family": "kings", "radar": "boss", "crowd": "star", "food": "plants", "state": "redo", "turn": 1, "note": "its new body is drawn (Canon); waits for a yes to take its place", "nospawn": "its new bodies took its place in the wild"},
+ {"id": "therizinosaurus", "hall": "large", "family": "kings", "radar": "boss", "crowd": "star", "food": "plants", "state": "redo", "turn": 1, "note": "its new body (Canon) took its place in the wild; the old one stays for the animals that exist", "nospawn": "its new bodies took its place in the wild"},
  {"id": "look_therizinosaurus_canon", "hall": "large", "family": "kings", "radar": "boss", "crowd": "star", "food": "plants", "state": "new", "note": "main look: two coats, three sets of claws, two tails, three bills"},
  {"id": "look_therizinosaurus_condor", "hall": "large", "family": "kings", "radar": "boss", "crowd": "star", "food": "plants", "state": "new", "nospawn": "a look to see in the zoo, not wild yet"},
  {"id": "look_therizinosaurus_cassowary", "hall": "large", "family": "kings", "radar": "boss", "crowd": "star", "food": "plants", "state": "new", "nospawn": "a look to see in the zoo, not wild yet"},

@@ -20,7 +20,7 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 
 | Animal | Boxes | Sheet | Colours | Lives | |
 |---|---|---|---|---|---|
-| Therizinosaurus | 91 | 512x112 | 3 | events, places | its new body is drawn (Canon); waits for a yes to take its place |
+| Therizinosaurus | 91 | 512x112 | 3 | events, places | its new body (Canon) took its place in the wild; the old one stays for the animals that exist |
 | Baryonyx | 119 | 512x96 | 3 | events, places | two new bodies in the zoo (concept, fossil); one to be chosen |
 | Deinocheirus | 111 | 512x160 | 3 | wild |  |
 | Gigantoraptor | 114 | 512x96 | 3 | wild |  |

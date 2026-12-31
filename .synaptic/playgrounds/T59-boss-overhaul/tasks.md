@@ -30,7 +30,7 @@ tags: [bosses, humbaba, hydra, nyarlathotep]
 
 `jostle` in `hydra.js`: any touch of the bodies calls `stun` on **both**, with a whole-body clip (`butt`, `slam_*`, `bicker_*`), and a hard one throws them apart. So each bump ends the hunt. Seven bites into each other (`ENOUGH`) end the phase; bumps count nothing.
 
-## Plan (mine, waits for his answers)
+## Plan (mine)
 
 1. **Humbaba:** poop stays with bodies 1 and 2. Body 3: chest arches, the dark comes out between the ribs. Body 4: thrown hand, freeze, then the sword. New effect in a file like `stink.js`; skin marks through `coat.js`.
 2. **Hydra twins:** they run on through a bump. Head, neck and shoulder knocks and side snaps are laid over the run (a second controller; never tried in the game). The bump turns them a little and costs aim, never the run. Bumps count towards the end as well as bites.

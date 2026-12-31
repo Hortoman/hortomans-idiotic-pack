@@ -46,7 +46,7 @@ Palms face each other, thumb on top, the hand in line with a forearm that points
 
 ## Arms, neck and coat of a feathered animal
 
-Learned redrawing the Therizinosaurus, 2026-12-31. **Drawn and exported, not in the pack yet, not seen in the game.**
+Learned redrawing the Therizinosaurus, 2026-12-31. **In the pack since 2.106.101, not seen in the game.**
 
 - **The bare body first, the plumage on top.** Feathers hide a wrong limb.
 - **Shoulder at the front corner of the trunk, under the neck**, not on the ribs. In front it melts into the breast; only behind there is a dark crease. Elbow back and low, the whole forearm in sight, .7 to .8 of the upper arm, narrowest at the wrist, falling forward 20 to 35°, the hand going on in its line.

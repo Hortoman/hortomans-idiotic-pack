@@ -39,7 +39,7 @@ His order (2026-12-31): "a boss testing artifact that can pit any against each o
 | four good, plain diamond | 3 | 4 | 4 |
 | one good, three archers | 6 | 16 | 10 |
 
-Harder than 2.103.0 (18, 15, 15 for the good one) because chains land. Open: the careless one does as well as the good one against Humbaba (trading blows works too well); the hit-and-run player never beats him; how often the wished chain happens: in bodies 3 and 4 the dung hits one time in four and the sword then follows, rarely caught by a good player. How hard Nyarlathotep should be alone is his decision.
+Harder than 2.103.0 (18, 15, 15 for the good one) because chains land. Open: the careless one does as well as the good one against Humbaba (trading blows works too well); the hit-and-run player never beats him; how often the wished chain happens: in bodies 3 and 4 the dung hits one time in four and the sword then follows, rarely caught by a good player.
 
 **2.106.1:** Humbaba good 9, average 6; hydra good 19, average 10; Nyarlathotep good 7, average 0. **His word: all three almost equally hard**, they lead up to a Demiurge. Tuned at the end of T59.
 
