@@ -2,7 +2,7 @@
 description: "Baryonyx, the real animal: two thirds of a skeleton, long narrow jaws, one huge thumb claw, fish and a young plant eater in its belly; each line marked known, inferred, disputed or unknown"
 type: reference
 status: draft
-updated: "2026-12-29"
+updated: "2026-12-31"
 tags: [science, mobs, claws]
 ---
 
@@ -12,7 +12,7 @@ tags: [science, mobs, claws]
 
 **In one line:** a long low hunter with a crocodile's jaws on a dinosaur's body, short strong arms and one hook as long as a forearm on each thumb.
 
-Marks are explained in the [index](_index.md); [numbers in brackets] are the sources at the end. Drawn models: [the fossil version](../../../tools/baryonyx/fossil/README.md), [all](../../../tools/baryonyx/README.md). On the claw and the diet: [claw evidence](claw-evidence.md).
+Marks are explained in the [index](_index.md); [numbers in brackets] are the sources at the end. Numbers of an early drawing: [here](baryonyx-model.md). Drawn models: [the fossil version](../../../tools/baryonyx/fossil/README.md), [all](../../../tools/baryonyx/README.md). On the claw and the diet: [claw evidence](claw-evidence.md).
 
 ## Size
 - **inferred** 7.5 to 10 m long, 2.5 m at the hip, 1.2 to 2 tonnes [W].

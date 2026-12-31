@@ -2,7 +2,7 @@
 description: "Therizinosaurus, the real animal: arms and claws are known, a foot is referred to it, head, neck and feathers are borrowed; each line marked known, inferred, disputed or unknown"
 type: reference
 status: draft
-updated: "2026-12-29"
+updated: "2026-12-31"
 tags: [science, mobs, claws]
 ---
 
@@ -14,7 +14,7 @@ tags: [science, mobs, claws]
 
 **Known: the arms, the claws, some ribs, and a four-toed hind leg that was given to it later. Head, neck, body, tail and feathers are borrowed from its relatives.** Any picture of the whole animal is a guess, ours too.
 
-Marks are explained in the [index](_index.md); [numbers in brackets] are the sources at the end. The model: [a new look](../../../tools/therizinosaurus/README.md). About the claws, more slowly: [claw evidence](claw-evidence.md).
+Marks are explained in the [index](_index.md); [numbers in brackets] are the sources at the end. Numbers of an early drawing: [here](therizinosaurus-model.md). The model: [a new look](../../../tools/therizinosaurus/README.md). About the claws, more slowly: [claw evidence](claw-evidence.md).
 
 ## Size
 - **inferred** 9 to 10 m long, 4 to 5 m tall, over 5 tonnes; other sums give from 5 to 10 [W].

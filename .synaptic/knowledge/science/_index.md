@@ -21,8 +21,27 @@ What bones, footprints and skin prints say about the real animal. `game/` says w
 | Whollydooleya, from **one tooth**: the body is borrowed | [sheet](whollydooleya.md) | [numbers](whollydooleya-model.md) |
 | Giant pangolin, *Manis palaeojavanica*, from 28 bones: scales borrowed from living ones | [sheet](giant-pangolin.md) | [numbers](giant-pangolin-model.md) |
 | Giant echidna, *Murrayglossus hacketti*, a few bones and **no skull**: head, hands, feet and spines borrowed from living ones | [sheet](giant-echidna.md) | [numbers](giant-echidna-model.md) |
-| **Baryonyx**, a mob of the pack: its [new bodies](../../../tools/baryonyx/README.md) took its place in the wild and work, he says (2026-12-30); the first is only in Spawn Mobs, which one stays is open | [sheet](baryonyx.md) | the source of the model |
-| **Therizinosaurus**, a mob of the pack: a [new body](../../../tools/therizinosaurus/README.md) took its place in the wild; the first is only in Spawn Mobs, which one stays is open | [sheet](therizinosaurus.md) | the source of the model |
+| **Baryonyx**, a mob of the pack: its [new bodies](../../../tools/baryonyx/README.md) took its place in the wild and work, he says (2026-12-30); the first is only in Spawn Mobs, which one stays is open | [sheet](baryonyx.md) | the source of the model; [of an early drawing](baryonyx-model.md) |
+| **Therizinosaurus**, a mob of the pack: a [new body](../../../tools/therizinosaurus/README.md) took its place in the wild; the first is only in Spawn Mobs, which one stays is open | [sheet](therizinosaurus.md) | the source of the model; [of an early drawing](therizinosaurus-model.md) |
+
+**Animals of the pack that wait for a better body.** In each "numbers" note the last part says what today's model has wrong, by weight. Read from papers, scans and drawings; **nothing of it is drawn or ordered.** Which goes first: [state of each body](../building/mob-status.md).
+
+| Animal | What we know | For the model |
+|---|---|---|
+| *Deinocheirus*, two good skeletons: skin borrowed | [sheet](deinocheirus.md) | [numbers](deinocheirus-model.md) |
+| *Gigantoraptor*, one partial skeleton, **jaw but no skull** | [sheet](gigantoraptor.md) | [numbers](gigantoraptor-model.md) |
+| *Saurophaganax*, **disputed name**, drawn as *Allosaurus anax* from *Allosaurus* | [sheet](saurophaganax.md) | [numbers](saurophaganax-model.md) |
+| *Maip*, trunk bones only: **head and hands borrowed** | [sheet](maip.md) | [numbers](maip-model.md) |
+| *Hatzegopteryx*, from skull pieces, a humerus and a neck bone: the rest borrowed | [sheet](hatzegopteryx.md) | [numbers](hatzegopteryx-model.md) |
+| Mosasaur, *Mosasaurus hoffmannii*: fin and scales from relatives | [sheet](mosasaur.md) | [numbers](mosasaur-model.md) |
+| Elasmosaur, *Elasmosaurus platyurus*, neck known; limbs and skull borrowed | [sheet](elasmosaur.md) | [numbers](elasmosaur-model.md) |
+| Komodo dragon, alive: measured from a scan | [sheet](komodo-dragon.md) | [numbers](komodo-dragon-model.md) |
+| *Anomalocaris canadensis*: many flaps, two jointed arms | [sheet](anomalocaris.md) | [numbers](anomalocaris-model.md) |
+| *Jaekelopterus*, claws and tail pieces: **legs and length borrowed** | [sheet](jaekelopterus.md) | [numbers](jaekelopterus-model.md) |
+| *Mixopterus kiaeri*, nearly whole | [sheet](mixopterus.md) | [numbers](mixopterus-model.md) |
+| Trilobite as *Olenoides serratus*, legs known | [sheet](trilobite.md) | [numbers](trilobite-model.md) |
+| *Microraptor*, whole, colour from feathers | [sheet](microraptor.md) | [numbers](microraptor-model.md) |
+| *Sharovipteryx*, one fossil: **arms barely known** | [sheet](sharovipteryx.md) | [numbers](sharovipteryx-model.md) |
 
 Where to look, who to trust, which artists: [sources](sources.md).
 

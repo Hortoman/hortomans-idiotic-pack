@@ -2,7 +2,7 @@
 description: "Where to look for real animals: people who know, sites that work, artists worth looking at"
 type: reference
 status: draft
-updated: "2026-12-28"
+updated: "2026-12-31"
 tags: [science, art, sources]
 ---
 
@@ -33,6 +33,8 @@ The list for **finding** things. What one animal's facts rest on is in its own s
 | Ludwig Glauert | Mammoth Cave, 1910 to 1914; plates with their scale | Giant echidna |
 | Peter Murray | fossil echidnas, bone by bone | Giant echidna |
 | Peggy Rismiller | wild short-beaked echidnas: trains, spines, young | Giant echidna |
+| Leif Størmer | sea scorpions, measured drawing; old | Mixopterus |
+| Junnn11, Slate Weasel, Qohelet12, Jaime Headden (Wikimedia Commons) | scaled diagrams and skeletals; licence on each | arthropods, gliders |
 | David Pemberton, Menna Jones | wild devils: fights, scars, growth | Whollydooleya |
 
 ## Sites
@@ -53,6 +55,7 @@ The list for **finding** things. What one animal's facts rest on is in its own s
 | [ANU repository](https://openresearch-repository.anu.edu.au/) | free copies of Australian papers | |
 | [PhyloPic](https://www.phylopic.org/) | free outlines | licence on each |
 | [KNAW library, Amsterdam](https://dwc.knaw.nl/) | old Dutch academy papers in English, Dubois among them | refused my downloads: ask web.archive.org for the same address |
+| [AMNH digital library](https://digitallibrary.amnh.org/) | the museum's *Novitates*, open, with measurement tables | |
 | Wikipedia | a list of papers to go and read | wrong at least once: see the Diprotodon's foot |
 
 Refuse automatic downloads, open them by hand: core.ac.uk, ResearchGate, Taylor & Francis (even its free papers), rssa.org.au, Museums Victoria, CSIRO journals, Wiley, Royal Society.
