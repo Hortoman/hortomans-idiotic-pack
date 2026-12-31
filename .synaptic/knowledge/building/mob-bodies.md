@@ -2,7 +2,7 @@
 description: "Bodies with weight: trunk without steps, legs, feet, claws, and what a body costs in boxes, bones, faces and memory"
 type: playbook
 status: draft
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building, mobs, looks, performance]
 ---
 
@@ -24,6 +24,19 @@ From the seven megafauna and two dinosaurs. **Not seen in the game, and no frame
 - **A claw is a small roof:** two plates that lean on each other, a bright straight ridge above, the lower edge cut to a curve. Four plates for a long one, so that it bends. Solid bars, however many, stay piano keys.
 - Horn is dark at the root and never brighter than the face. Plates at least .3 units thick, or the export drops their edge.
 - Fingers spread and curl by different amounts. All parallel, it is a glove.
+
+## Arms, neck and coat of a feathered animal
+
+Learned redrawing the Therizinosaurus, 2026-12-31. **Drawn and exported, not in the pack yet, not seen in the game.**
+
+- **The bare body first, the plumage on top.** Feathers hide a wrong limb.
+- **Shoulder at the front corner of the trunk, under the neck**, not on the ribs. In front it melts into the breast; only behind there is a dark crease. Elbow back and low, the whole forearm in sight, narrowest at the wrist, falling forward, the hand going on in its line.
+- **Place and joint first, contrast second.** A lighter arm with pale rims is easy to see, and reads as a folded wing stuck on.
+- **A limb must be seen, not only be there:** paint each one a loud colour and look from the side: shoulder, elbow and wrist must each show. One arm was whole inside the trunk, and no number said so.
+- **The hand that names the animal has its own size.** Make the arm shorter and the hand loses its weight with it, unless each is scaled apart.
+- **A long neck held out looks strained.** At rest fold it in an S, head carried back, and keep the length for reaching.
+- **Feathers that stand on end may be square corners** of plates on a bent neck. Cut the corners round, lay the ends flat, and add a short row at half the angle on the outer side of the bend.
+- **Lids and a throat sac can work by the scale of a bone:** a lid unrolls from its rim, a ball grows inside pleats. At scale 1 the eye is shut and the sac full, so every move, dance and still must write that scale.
 
 ## Joints that look alive
 

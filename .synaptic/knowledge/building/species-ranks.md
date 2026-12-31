@@ -58,6 +58,7 @@ An animal may leave its row for a reason; the reason goes on its sheet.
 
 - The unique's numbers are those of the **perfect** tier of [mob-ranks](mob-ranks.md): the alpha could be simply how a perfect one looks.
 - **A surprise still stops at 18.** An epic's alpha at x4 would hit for 36 to 56 and a player has 20: the full blow comes only after a warning.
+- **Asked for by the designer, 2026-12-31, not settled:** the alpha of an epic has four times the health but less than four times the damage, is hard to find and not always there, and killing it is how it ends. For the Therizinosaurus he wants whites, greys, silvers and reds, black for the skin: try it on a drawing, because of the next line.
 - **Looks:** bigger, and marks of age as in real animals (darker, a silver back, scars). A recolour in white and crimson looked odd. No whole extra coat: see memory in [Hortoark](../game/hortoark.md#memory-worked-out-not-measured).
 - When it falls, its place stays empty some weeks; then the strongest one left takes it.
 
