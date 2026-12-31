@@ -2,7 +2,7 @@
 description: "What the animals taught that may serve an imagined boss: look, moves, damage, cost. A list to pick from"
 type: playbook
 status: draft
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building, mobs, looks, performance]
 ---
 
@@ -47,12 +47,12 @@ It gives a body depth for free, and it stays where it was painted when a limb le
 
 ## Damage by parts, and phases
 
-- Count the boxes **with every hidden layer**. What a hidden bone costs in the game is not known here.
+- Count the boxes **with every hidden layer**. A bone that holds still costs as much as one that moves ([measured](performance.md#the-budget-of-one-animal)); whether a hidden one does too was not tried.
 - One way: one body for each phase, changed under a flash; inside a phase only pieces that show or hide, some 40 boxes in all.
 
 ## Cost
 
-A boss comes alone, so it may weigh more than a herd animal: how much more, only a phone says. The marks for animals and why are in [bodies](mob-bodies.md). In the order that costs the look least:
+A boss comes alone, so it may weigh more than a herd animal: how much more, only a phone says. The marks for animals and why: [the budget](performance.md#the-budget-of-one-animal). In the order that costs the look least:
 
 1. **Bones:** many boxes in one bone, each with its own turn. Joints only where something moves, 30 to 50 with fingers.
 2. **Boxes** of thin limbs and of what lies far or behind.

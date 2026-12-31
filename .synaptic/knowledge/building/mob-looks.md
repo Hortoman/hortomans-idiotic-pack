@@ -2,7 +2,7 @@
 description: "How to make a mob readable and alive: signature first, faces, coat, claws, skull under the head, footprints, moves, checks"
 type: playbook
 status: draft
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building, mobs, looks]
 ---
 
@@ -46,7 +46,7 @@ Learned on six preview models of the [megafauna](../science/_index.md) and sever
 - Plan eyelids with the head, or it sleeps with its eyes open, as the first megafauna did.
 
 **Detail and size**
-- Model at 2 or 3 units per pixel and shrink with `scripts.scale` in the client entity (1/2, 1/3). Five animals of 239 to 288 boxes, each with its skull, fit textures of 256x128 to 512x512. Speed on a phone is not known.
+- Model at 2 or 3 units per pixel and shrink with `scripts.scale` in the client entity (1/2, 1/3). Five animals of 239 to 288 boxes, each with its skull, fit textures of 256x128 to 512x512. What it may cost: [the budget](performance.md#the-budget-of-one-animal).
 - These went up to 1.5 times the real size, by choice of their designer.
 - **Measure the hit box against the drawing before the detail.** Blows go through whatever sticks out. A body upright over its feet fits one box (6 % outside); a long level one does not (Baryonyx: 72 % outside today, 48 % with the best single box). Several boxes: [Bedrock traps](bedrock-traps.md).
 

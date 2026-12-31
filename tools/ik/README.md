@@ -28,7 +28,7 @@ Say where a hand or a foot must be; the limb finds its way. The game cannot do t
 
 ## Weight
 
-A face costs a sixth of a whole box to draw. Humbaba: 4,639 faces in phase 1, as much as 770 full boxes (it was 7,747: fewer sides and rings, and `seen` in `mesh.py` finds the faces nobody ever sees); the pack's guide says 430. **Never opened in the game or on a phone.** Cheaper: fewer `sides`, fewer rings, `one` ring on hidden bowels. The files are checked only by our own reader.
+What counts is in [the budget](../../.synaptic/knowledge/building/performance.md#the-budget-of-one-animal): bones, material and sheets before faces. A phone showed no cost up to 2,550 faces; Humbaba has 4,639 in phase 1 (it was 7,747: fewer sides and rings, and `seen` in `mesh.py` finds the faces nobody ever sees), so he is beyond what was tried. **Never opened in the game or on a phone.** Fewer faces: fewer `sides`, fewer rings, `one` ring on hidden bowels. The files are checked only by our own reader.
 
 ## Flesh, skin and slime
 

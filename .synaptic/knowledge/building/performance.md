@@ -1,12 +1,31 @@
 ---
-description: "How to measure what the pack costs: which tool shows what, how to read it, and the way to count real frames"
+description: "The budget of one animal (bones, material, sheets first), what a phone measured, and how to count real frames"
 type: technique
 status: active
 updated: "2026-12-31"
 tags: [building, performance, bedrock]
 ---
 
-# Measuring performance
+# Performance: the budget and how it is measured
+
+## The budget of one animal
+
+**The one place for these numbers;** the other notes link here. Bones, material and sheets first. Boxes and faces are the size of a file, not the speed of the game.
+
+| In this order | Aim | Above this, ask why | How we know |
+|---|---|---|---|
+| **Bones**, moving or not | 70 | 90 | that a bone costs is *measured*: about .001 ms each, so 90 weigh as much as a whole plain body (.090 ms). The two limits are *our guess* |
+| **Material** | `entity` wherever no texel is a hole | | *measured*: `entity_alphatest` was two thirds of the body, because it draws the backs too |
+| **Sheets**, all coats and forms together | 2.5 MB | 5 MB | *counted*, width x height x 4. The limits are *our guess*, from Microsoft's [150 MB](https://learn.microsoft.com/en-us/minecraft/creator/documents/texturebudgets) for a whole add-on on weak devices. What a big sheet costs in time could not be read |
+| **Boxes** | as many as the shape needs | 1,020 | *measured* from 510 to 1,020: nothing that shows. Beyond that nobody tried |
+| **Faces** | as many as the shape needs | 2,550 | *measured* from 1,020 to 2,550: nothing that shows. Holes in the sheet neither, once the material has them |
+| **Far body** | none for a new animal | | *measured*: a gain too small to see. The tool stays for herds |
+
+One phone, one run, a made-up body; no real animal was weighed before and after. The old limits (350 and 430 boxes, 1,800 and 2,200 faces, 300 with holes) were a guess of ours, and the phone did not bear them out: do not cut a good shape for them. Fewer still helps the download, a scene with hundreds of animals, and whoever has to paint them.
+
+**Weigh one animal:** `python3 tools/ik/live.py <folder> --weigh` (its model, clips and sheets in one folder): faces, bones, sheet, loops that jump. **Make it lighter,** when its moves are final: `tools/light/bones.py`, then `tools/light/plain.py`, both below; more ways: [lean bodies](lean-bodies.md).
+
+## How it is measured
 
 **The board works on an Android phone** (2.71.0, 2026-12-30): names the right way round, ten seconds counted in every row. The files of `@minecraft/server` 2.5.0 have every script call used here.
 
@@ -43,7 +62,7 @@ The world kept 20 of 20 and our scripts 5 to 6 ms a tick: **drawing gives way fi
 | BONES STILL | 96 more, none moving: +.086 (± .029) | **it is the bone, not the move.** Folded in 34 animals: 607, counting one body each (980 over their 51 bodies) |
 | SOLID SKIN | -.060, two thirds of the body (± .026) | plain material for the 31 animals without a hole |
 | MAP ON | no difference (-.5 of a whole frame, ± 1.7) | leave the map's pace alone |
-| MORE FACES, MORE BOXES, HOLES, FAR BODY | under the noise | stop cutting faces to save drawing; no more far bodies |
+| MORE FACES, MORE BOXES, HOLES, FAR BODY | under the noise | stop cutting faces to save drawing; no more far bodies: [the budget](#the-budget-of-one-animal) |
 | BARE THINGS, GROUPS, FIGURES | under the noise; things a little dearer and groups a little cheaper, not proven | wait for the next picture |
 
 BIG SHEET and ARRIVAL could not be read: the line of text lay over them. The board now hangs higher, and `lab_test` holds the measures of that picture. *Not measured:* what the two changes give on real animals, and how they look on a phone. The test body has 510 boxes and one coat; an animal with less skin in sight gains less.
@@ -110,7 +129,7 @@ What is left in the zoo is the map looking again at what stands round the player
 **Mojang's own ruler, without VS Code.** `python3 tools/phone_ruler.py --start` on a computer in the same network prints the line to type in the game's chat, starts the Automatic Test and writes each row's figures by itself, no picture at all: the hall says aloud what it measures (`[lab] ...`) when nobody but a computer asked for it (`scriptevent qol:lab auto`). It speaks the protocol of [Mojang's debugger](https://github.com/Mojang/minecraft-debugger). The device needs Settings > Creator > Enable Client Diagnostics; then come its frames, its render time and its memory. Tried with the official server (145 figures, no frames: a server draws nothing). The way a phone goes (the game calls the computer: `/script debugger connect <its address> 19144`) was tried with the official server too, a whole test long. **Never tried from a phone**, and no page says whether one can.
 
 **Ways to spend less.** Counted on the files; the first picture above says which of them a phone notices.
-- *A plain body from afar* (`tools/light/far.py`). The render controller chooses the geometry with `query.distance_from_camera`: same bones, moves and sheet, only the boxes that show. Diprotodon 330 to 180 boxes from 14 blocks, ants 95 to 60 from 8 and 12. No picture is added. Run the tool again after a new body, new moves, `looks_to_zoo.py` or `make_ants.py`. On a new animal, look at it from three sides: a chain of boxes (sting, feeler, leg) must keep every link, and left and right lose the same boxes.
+- *A plain body from afar* (`tools/light/far.py`). On the phone the gain was too small to see, so none for new animals; those that have one keep it. The render controller chooses the geometry with `query.distance_from_camera`: same bones, moves and sheet, only the boxes that show. Diprotodon 330 to 180 boxes from 14 blocks, ants 95 to 60 from 8 and 12. No picture is added. Run the tool again after a new body, new moves, `looks_to_zoo.py` or `make_ants.py`. On a new animal, look at it from three sides: a chain of boxes (sting, feeler, leg) must keep every link, and left and right lose the same boxes.
 - *Material `entity`* for a body with no hole in its paint: back faces are not drawn. Plates cut by a hole (hair, claws) need `entity_alphatest`, so the seven megafauna cannot have it whole. *An idea, not tried:* a render controller can give each bone its own material, so trunk and legs could be plain and only the hair keep its holes; whether two materials cost more than they save is a row for the test. Five more would qualify with a few texels filled in (the three aliens, kangaroo, seagull: 7 to 20).
 - *`minecraft:conditional_bandwidth_optimization`*: moves are sent less often when nobody is near.
 - *`scan_interval`* on every search for a target: 20 for the ants. The megafauna search for nothing, so there it saves nothing.
@@ -121,8 +140,6 @@ What is left in the zoo is the map looking again at what stands round the player
 - *Faces whose loss hardly shows, empty sheets, bones nobody moves* (`tools/light/lean.py`): 27 to 51 % of the faces for under 1 % of outline. How, what it must never touch (painted skin), and what did not work: [more detail for less](lean-bodies.md).
 - *Paint laid closer on the sheets* (`tools/light/repack.py`): 45 animals, 53.1 to 36.4 MB unpacked, in the pack itself. `tools/light/same_paint.py <commit>` reads every face of every body in every coat and says that it shows the same. Those that would not shrink (four of the megafauna's bodies, Palorchestes, the small ants and termites) stay as they are, and so do the boss of Babel, the paintings and the test bodies. Old generators write the big sheet again: run it after them. To look at in the game: thin lines of a wrong colour along edges, since pieces now stand closer (the looks touched already on 46 to 82 % of their edges; the box animals keep their gap of one texel).
 
-What an animal may cost before it is drawn: [bodies](mob-bodies.md).
-
 **Making land: the order and the pace (2.83.0, T43).** `rush.js`.
 - *The order* (`rank`): the piece under the feet, then by the distance of its nearest edge, and what lies where he looks counts as up to 45 % nearer. `tools/rush_sim.py`: he waits, then walks off somewhere near where he was looking. How far he gets before the ground ends, mean and worst tenth, blocks: rows 0 and 0; square blocks with a Hilbert curve (what the server tool Chunky recommends, for its disk) 121 and 12; square rings 191 and 72; nearest edge 200 and 92; **ours 258 and 116**. More than 60 % leaves too little behind him. A simulation, not the game.
 - *The pace.* The game stops a script after 3000 ms in one tick, not for being slow on average. While everybody in the world stands still and has agreed, a tick may work 220 ms (`BUDGET`), otherwise Mars does 200 commands a tick and the zoo what `system.runJob` allows. A step, a turn, a blow, digging or using something ends it at the next tick.
@@ -132,4 +149,4 @@ What an animal may cost before it is drawn: [bodies](mob-bodies.md).
 
 **Still things, official server on a Mac, 200 of each:** a custom block costs nothing that shows; a still figure 12 to 14 µs a tick, a thinking Diprotodon 23. Dropping components (push, breath, name, fire, knockback) shows nothing. What a phone pays to draw blocks is not known: no row of the test has them.
 
-Related: [module map](module-map.md) · [testing](testing.md) · [Bedrock traps](bedrock-traps.md)
+Related: [lean bodies](lean-bodies.md) · [large scale](large-scale.md) · [module map](module-map.md) · [testing](testing.md) · [Bedrock traps](bedrock-traps.md)

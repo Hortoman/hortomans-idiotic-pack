@@ -2,7 +2,7 @@
 description: "Library of components for a new animal: which file and call gives an eye, a tusk, a paw, a trunk or a walk, what it costs, which class may use it, and the recipe for a family from nothing"
 type: playbook
 status: draft
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [building, mobs, looks, animation, performance]
 ---
 
@@ -31,7 +31,7 @@ tags: [building, mobs, looks, animation, performance]
 | **States without jumps** | `quad_controller.py` | 0 | | any with a way of lying | one row in its `TABLE` | a blend between standing and lying |
 | **Proof of a clip** | `quad_check.py` | | | all | the same `Rig` | trusting the mean and not the worst picture |
 | **Wounds** | no call yet: draw each as a bone of its own over whole skin (Whollydooleya; `WOUNDS` in [`join.py`](../../../tools/megafauna/join.py)) | 1 to 3 each | as the skin | helper | hidden by default | painted into the coat, they cannot be told apart nor heal |
-| **Far body** | [`tools/light/far.py`](../../../tools/light/far.py) | 330 to 180, 95 to 60 | same sheet | any over 90 boxes | names of what to keep | a feeler or sting that floats: its holder was dropped |
+| **Far body** | [`tools/light/far.py`](../../../tools/light/far.py) | 330 to 180, 95 to 60 | same sheet | herds only: [too small a gain to see on a phone](performance.md#the-budget-of-one-animal) | names of what to keep | a feeler or sting that floats: its holder was dropped |
 
 A filler gets paint and boxes; a helper adds one real part; mount and star may have all of it; an icon gets a piece nobody else has. Classes: [here](mob-ranks.md).
 
@@ -39,18 +39,18 @@ A filler gets paint and boxes; a helper adds one real part; mount and star may h
 
 One pilot first, whole, then the others by the same table.
 
-| | Step | Done when | Budget for one animal |
+| | Step | Done when | [Budget](performance.md#the-budget-of-one-animal) for one animal |
 |---|---|---|---|
 | 1 | **Facts and trait.** One thing nobody forgets, something real behind it | one sentence, two sources | |
 | 2 | **Black shape** at 5 blocks beside the others of the family | named without colour | |
 | 3 | **Bones.** Thigh, shin, foot, root, chest, loins, neck, head, tail. They never move again | `quad.Rig` takes them | 70 bones |
 | 4 | **Walk and rest with plain boxes:** copy [`quad_blocks.py`](../../../tools/remodel/pieces/quad_blocks.py) | `quad_check` passes | 70 moved, 1,000 keys a clip |
-| 5 | **Body:** trunk, haunches, hands | no holes on magenta, from below too | 350 boxes with everything hidden shown |
+| 5 | **Body:** trunk, haunches, hands | no holes on magenta, from below too | boxes as the shape needs |
 | 6 | **Head:** real skull first, then eye and mouth | front, side, three quarters | 3 texels a unit, 5 in the eye |
-| 7 | **Paint:** light by areas, creases; the trait still leads | old against new at 5 blocks | 1,800 faces, 300 with holes |
+| 7 | **Paint:** light by areas, creases; the trait still leads | old against new at 5 blocks | no hole where a painted edge will do: then the plain material |
 | 8 | **Export, today,** and read it back | same picture from the files | 2.5 MB with all coats and forms |
 | 9 | **Moves:** life, stops, lying down and up, its own two or three | films looked at, arrows pass | no search for a stroller |
-| 10 | **Far body** if it has over 90 boxes, bandwidth component | same outline at the distance | half of the boxes |
+| 10 | **Fold and lighten:** `tools/light/bones.py`, `tools/light/plain.py`, bandwidth component | both tools say that nothing one sees has changed | bones nobody moves: 0 |
 | 11 | **Seen on a phone,** and one lesson written here | his word | |
 
 Steps 3 and 4 come before the body on purpose: seven bodies were finished here first, and their legs had to be learnt afterwards. Never open two new bodies while one waits at step 9.

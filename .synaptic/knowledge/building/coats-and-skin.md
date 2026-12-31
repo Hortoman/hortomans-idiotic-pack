@@ -2,7 +2,7 @@
 description: "How to give a mob fur, feathers and scaly skin that read as such: which kind to choose, rules, weight on a phone"
 type: playbook
 status: draft
-updated: "2026-12-29"
+updated: "2026-12-31"
 tags: [building, mobs, looks]
 ---
 
@@ -59,8 +59,8 @@ From the front, below, behind and the side; whole, close, and small as in play; 
 ## Weight
 
 - No separate texture pack is needed: the add-on carries its own.
-- Microsoft's [budget](https://learn.microsoft.com/en-us/minecraft/creator/documents/texturebudgets) for the weakest devices is 150 MB of texture per add-on, four bytes a texel. This Therizinosaurus takes about 5 MB: for one animal boxes are the problem. For the whole pack it is the sheets: [what a body costs](mob-bodies.md).
-- Drawn without counting it had 951 boxes. The limit of the [remodel guide](../../../tools/remodel/README.md) is 430, and now it has 430: next part. Not yet tried on a phone: do that before many animals get a coat.
+- Microsoft's [budget](https://learn.microsoft.com/en-us/minecraft/creator/documents/texturebudgets) for the weakest devices is 150 MB of texture per add-on, four bytes a texel. This Therizinosaurus takes about 5 MB, the most one animal should: the sheets are what counts here, not the boxes ([the budget](performance.md#the-budget-of-one-animal)).
+- Drawn without counting it had 951 boxes, and was cut to 430, our limit then: next part. A phone has since shown no cost for boxes up to 1,020, so the cut is a way to a smaller file, no longer a duty. This coat itself was never weighed on a phone.
 - Edges are cut hard (`entity_alphatest`), no half transparency: the drawing of the edge does the work.
 - The way with skins and fins is [known from games in general](https://hhoppe.com/proj/fur/). We found no Bedrock add-on that explains its own.
 
