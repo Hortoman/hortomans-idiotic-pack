@@ -147,7 +147,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | ecosystem.js | off by default: a record of prey, plants and ants for each region, traces on arrival, and the budget `spawns.js` asks before adding an animal ([how](ecosystem.md)) |
 | floor.js | off by default: the floor of the giant taiga: one record for each square of 96 blocks, days worked out on arrival, litter, and what a trade may ask of the land ([how](../game/redwood-floor.md)) |
 | floor_log.js | the first trade: lays a hollow log, termites come out when it is opened, black earth and five small trees at the end |
-| floor_grave.js | empty, already asked by floor.js: a small dead animal sinks |
+| floor_grave.js | the second trade: a small wild animal that dies leaves a body; it sinks at night, then a ring of soil, then ferns. Its block: `make_floor_grave.py` |
 | floor_dung.js | empty, already asked by floor.js: the dung beetle's holes |
 | floor_fire.js | empty, already asked by floor.js: the quiet fire |
 | floor_sap.js | empty, already asked by floor.js: rhinoceros beetles at the oak |
