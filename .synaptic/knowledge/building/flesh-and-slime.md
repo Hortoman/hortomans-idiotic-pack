@@ -47,3 +47,15 @@ S1 [guide to translucency](https://tips.clip-studio.com/en-us/articles/3454) · 
 - **The game lights each plate by itself.** Paint the opposite in (`even`), and the seams between plates go.
 - **One thing is the palest**, and it is where one should look: the skull.
 - **Black slits at a bend** are gaps between two bars in the clay, not a paint fault: let each bar run on into the next.
+
+## Flayed skin (2026-12-31, on his "make the flayed skin look as such")
+
+A ragged brown sheet with noise holes reads as **rust**. What makes it skin (`pelt`, `glove`, `mask` in `gore.py`; `fan`, `empty`, `face_off` in `mummy.py`):
+- **The free edge hangs in a curve from pin to pin.** Not noise: tension. This alone did most of it.
+- **Folds run out from each pin**, and along the pull between them. Tears are long drops in the same direction, never round holes; one here and there sewn up with string.
+- **Pale, not orange:** cream and tan with blush, bruise and grey mould; raw red only where it is still grown on and as a thin line along every cut, with a dried pale lip outside.
+- **Something that was a person:** an empty hand with nails, a face with holes. Two flat faces each, and nobody asks any more what the sheet is.
+
+## Species, not colours (2026-12-31)
+
+Seven worms on one skeleton: what tells them apart at ten blocks is the **outline** (twigs, suckers, an apron of fat, splinters, lumps), paint comes second. A second state (full of blood) must keep the skin of the first: multiply the red **into** the pattern, do not paint it over (`FED`). Fatness is a scale on leaf bones that carry only the body, so no second model and no change to any move.

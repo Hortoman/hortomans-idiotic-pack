@@ -163,7 +163,12 @@ Not done: strings in stances `a` and `b`, reach, script, sound. Not tried in the
 - "Make the small skull tendril creature in f4 the main target for all fed worms in that fase so it can grow into another fully grown mouth creature and then fall again, indefinitely if left unattended."
 How it is built: [the fight](fight.md).
 
-**Order of work now:** his look at phases 3 and 4 · faces of 1, 2 and 3 down towards 2500 · strings, reach, script (boss pipeline).
+**State 2026-12-31, 13:00** (everything on the branch; nothing scripted into the pack, nothing tested in game):
+- Look: all bodies in the flayed skin ([1](../../../tools/nyarlathotep/living/pictures/king.png), [2](../../../tools/nyarlathotep/living/pictures/two.png), [3](../../../tools/nyarlathotep/living/pictures/three.png), [4](../../../tools/nyarlathotep/living/pictures/four.png)), [seven worm species](../../../tools/nyarlathotep/living/pictures/worms.png), [the grown giant](../../../tools/nyarlathotep/living/pictures/grown.png).
+- Fight: his blood account, phase 4 and the measured warnings in [the fight](fight.md).
+- Waits for him: his look at it; shall everybody see the second giant once; main or not.
+
+**Order of work now:** script from the template with `blood.mjs`, reach (boss pipeline 5 to 8) · faces of 1, 2 and 3 (3800 to 4400) and of the grown giant (3500) down towards 2500.
 
 **Files:** `tools/nyarlathotep/living/`: `king.py` both bodies (`King(phase=1|2)`), `skull.py` face, `stance.py` pose, hanging and waking arms, `moves.py`, `leech.py` the worm, `slim.py 1|2` (after every change of shape or move), `game.py 1|2` and `leech.py game` (write `models/game/`, read it back: 1.2 of a unit off at worst), `film.py out.mp4 1|2 [moves]`; `chaos.py` and `orphan.py` have their own bench (`slim`, `game`, or names of moves for sheets), `leech.py game [fat]`, `film4.py out.mp4`. The first drawings (`../skull.py`, `../phase1.py`) stay as history.
 

@@ -56,10 +56,11 @@ if __name__ == "__main__":
             for g in (1, 2, 3): A["animations"][f"{pre}.fat{g}"] = dict(loop=True, animation_length=1, bones={f"f{i}": dict(scale=[round(1 + g / 3 * FATK[i], 3)] * 2 + [1]) for i in range(N)})
             F.write_text(json.dumps(A, separators=(",", ":"))); (D / f"{N_}.moves.json").write_text(json.dumps(info, separators=(",", ":"))); print(kind, len(W.B.quads), "sheet", size, "full sheet fits:", same, "furthest corner", max(far.values()), flush=True)
         sys.exit()
-    G = sand_(); R = []; ft = ImageFont.load_default(24); names = [a for a in sys.argv[1:] if a in SPECIES] or list(SPECIES)
+    G = sand_(); R = []; ft = ImageFont.load_default(34); names = [a for a in sys.argv[1:] if a in SPECIES] or list(SPECIES)
+    LABEL = dict(earthworm="earthworm", palelong="pale worm", vein="torn-out vein", arm="sucker arm", entrail="entrail", rot="rotting flesh", turd="the turd")
     for kind in names:
         row = []
         for fed, pose in ((0, crawl), (3, home)):
-            W = Worm(kind, fed); T = (pose(W)[0][8] if fed else spring(W)[0][30]).bones(); row.append(scene(W.B.quads, T, 128, 22, 13, 620, 330, (0, 5, 0) if fed else (0, 7.5, 2), G, 2, (84, 74, 72)))
-        im = Image.fromarray(np.concatenate(row, 1)); ImageDraw.Draw(im).text((12, 8), f"{kind}: hungry  /  full      {len(W.B.quads)} faces", fill=(240, 230, 214), font=ft); R.append(np.asarray(im)); print(kind, len(W.B.quads), W.B.texels(), flush=True)
+            W = Worm(kind, fed); T = (pose(W)[0][8] if fed else spring(W)[0][30]).bones(); row.append(scene(W.B.quads, T, 128, 20, 14 if fed else 15.5, 520, 380, (0, 5, 0) if fed else (0, 9.6, 1), G, 2, (104, 92, 88)))
+        im = Image.fromarray(np.concatenate(row, 1)); ImageDraw.Draw(im).text((12, 10), LABEL[kind], fill=(240, 230, 214), font=ft); R.append(np.asarray(im)); print(kind, len(W.B.quads), W.B.texels(), flush=True)
     Image.fromarray(np.concatenate([np.concatenate(R[i:i + 2] + ([np.zeros_like(R[0])] if len(R[i:i + 2]) < 2 and len(R) > 1 else []), 1) for i in range(0, len(R), 2)], 0)).save("/tmp/worms.png")

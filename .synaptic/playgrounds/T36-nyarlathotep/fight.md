@@ -86,7 +86,7 @@ His rule (11:31): in phase 4 **the small skull worm is the goal of all fed worms
 - **Without cheating:** one ticket for heavy blows between them, changes hands after each blow, at least 1.2 s apart. Never together: a grab with anything, `forest` with `bore`, `scream` with `spit`. Whoever turns his back to one for 3 s gets from it only blows that are heard first. The skull worm comes 12 s after the tower, not at once.
 - A worm never leaps in the same second as a heavy blow lands.
 
-**Phase 4 played as arithmetic** (400 times each): worms ignored: the giant comes again and again and one is bitten some 17 times a minute; a good player ends it in about two minutes and sees the giant once. Nobody got stuck.
+**Phase 4 played as arithmetic** (400 times each): worms ignored: the giant comes again and again and one is bitten some 17 times a minute; a good player ends it in about two and a half minutes and sees the giant in only one fight of five, for he kills the food and then the small one. **Question for him:** shall everybody see it once (beaten small for the first time it grows instead of dying)? Nobody got stuck.
 
 ## 5. Warnings, measured
 

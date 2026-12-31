@@ -39,6 +39,9 @@ For whoever needs one. A boss with its own way keeps it.
 | Faces nobody sees | `seen` in `tools/ik/mesh.py`; example `nyarlathotep/living/slim.py` |
 | Heavy sculpt onto few faces | `tools/ik/bake.py`, `clay.py`; hydra's `light.py` |
 | Paint with height | `tools/ik/brush.py` |
+| Skin, guts, worms, vessels, rot, dung | `tools/ik/gore.py` ([how](flesh-and-slime.md)) |
+| Does the player see a blow coming? | `tools/nyarlathotep/living/tells.py`: seconds of real warning by outline, and which blows look alike |
+| An economy between a boss and his brood | `tools/nyarlathotep/fight/blood.mjs`, with a test that plays it |
 | A sheet | `pack` in `tools/ik/bedrock.py`; `faces` in `hydra/story.py` fills it tighter |
 | Cloth or skin over a body | `field`, `drape` in `hydra/grin.py` |
 | Cracks and clipping | `hydra/poke.py`, `faults` in `hydra/light.py`, `nyarlathotep/living/clash.py` |
