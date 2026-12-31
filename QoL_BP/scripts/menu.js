@@ -4,6 +4,7 @@ import { ModalFormData, ActionFormData, MessageFormData } from "@minecraft/serve
 import { giveChain, giveEyes, SWORD, HILT } from "./chainsword.js";
 import { fightHere, stopHere, toSummit, summonHere } from "./humbaba.js";
 import { fightHere as hydraHere, stopHere as hydraAway } from "./hydra.js";
+import { digHere as caveHere, whereCenote } from "./cenote.js";
 import { bossGear } from "./boss_gear.js";
 import { startEvent, EVENT_IDS, eventTitle, spawnTestMob, spawnEntityById, eventShelved, eventNote, eventTimerLeft, eventTimerSkip } from "./events.js";
 import { DAILY, DAILY_IDS, WORLD_DAILY_IDS, FAITH_EVENTS, WEEKDAYS, dailyAllowed, setDailyAllowed, triggerDaily, todayLine } from "./days.js";
@@ -1004,6 +1005,8 @@ const HYDRA_PAGE = page("The Pale Hydra", "A boss you climb. Flat open ground, 5
   action("Lay it here, asleep", "The whole fight. Go near and it wakes. Dripstones to bait it into", ICON("tools"), (player) => { hydraHere(player, "sleep", { stones: true }); return "close"; }),
   ...[["1", "whole", "Hit the head until it cracks"], ["2", "four ways", "Bring it down, tear out the stakes on its neck"], ["3", "two heads", "Stun both, then the stakes on its ribs"], ["4", "laid open", "They feed you to the chest. Stakes at the hips"]].map(([n, name, sub]) => action(`Phase ${n}: ${name}`, sub, ICON("tools"), (player) => { hydraHere(player, n, { stones: true }); return "close"; })),
   action("The twins", "Nothing to hit. Let them bite each other", ICON("tools"), (player) => { hydraHere(player, "twins"); return "close"; }),
+  action("Nearest cave?", "Coordinates of a shaft with one at the bottom", ICON("waypoint"), (player) => { try { whereCenote(player); } catch (e) { warnOnce("cenote-find", e); } return "close"; }),
+  action("Dig its cave here", "40 blocks ahead, Overworld. Not undone afterwards", ICON("tools"), (player) => { if (player.dimension.id !== "minecraft:overworld") { try { player.sendMessage("§cOnly in the Overworld."); } catch {} return "close"; } try { caveHere(player); } catch (e) { warnOnce("cenote-here", e); } return "close"; }),
   action("Take it away", "Ends the fight and clears its dripstones", ICON("back"), (player) => { hydraAway(player); return "close"; }),
 ]);
 

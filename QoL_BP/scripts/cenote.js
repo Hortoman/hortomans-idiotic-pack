@@ -6,11 +6,11 @@ import { warnOnce } from "./util.js";
 import { timed } from "./ruler.js";
 import { chance } from "./nests.js";
 import { babelSites } from "./babel.js";
-import { design, columns, runs, finery, BIG, ARENA } from "./cenote_plan.js";
+import { design, columns, runs, finery } from "./cenote_plan.js";
 import { layAsleep, strays } from "./hydra.js";
 
 export const REGION = 640, SHARE = 0.5;          // one place in each 640 by 640 blocks as with Babel; half of them, since Babel wants plains, desert or savanna and this takes any land
-export const SEEN = 120, WIDE = 112, BUSY = 48;  // it is dug when somebody is this near; the ground that must be there; columns for each tick
+export const SEEN = 120, WIDE = 112, BUSY = 30;  // it is dug when somebody is this near; the ground that must be there; columns for each tick
 const KEY = "qol:cenotes", MAX = 200;
 const NOT_GROUND = /(leaves|_log|_wood|_stem|mushroom|bamboo|vine|short_grass|tall_grass|tallgrass|fern|flower|poppy|dandelion|tulip|orchid|allium|daisy|cornflower|bush|lily|rose|peony|lilac|snow_layer|:air|cactus|reeds|sugar_cane|pumpkin|melon_block|petals|litter)/;
 const MADE = /(planks|cobble|brick|chest|furnace|crafting|torch|_bed$|:bed$|door|glass|wool|concrete|lantern|rail|fence|slab|stairs|farmland|barrel|beacon|command|qol:|bookshelf|hopper|path$|obsidian|spawner|reinforced|polished|chiseled|smooth_stone|purpur|quartz_block|iron_block|gold_block|copper_)/;

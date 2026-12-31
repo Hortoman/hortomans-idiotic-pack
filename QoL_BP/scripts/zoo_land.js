@@ -427,7 +427,7 @@ export function grounds() {
   for (let z = l.z0 + 5; z < l.z1 - 2; z += 5) for (const x of [half - 7, half, half + 7]) box(x, roof - 1, z, x, roof - 1, z, "sea_lantern");
   for (const y of [F + 4, F + 7]) for (const x of [half - 9, half - 3, half + 3, half + 9]) box(x, y, l.z0 + 2, x, y, l.z1 - 2, "light_block_15");
   for (const [x, z] of [[l.x0, l.z0], [l.x1, l.z0], [l.x0, l.z1], [l.x1, l.z1], [half - 3, l.z0], [half + 3, l.z0]]) box(x, F + 1, z, x, roof, z, "polished_andesite");
-  box(half - 1, F + 1, l.z0, half + 1, F + 3, l.z0 + 1, "air"); box(half - 1, F, l.z0 - 4, half + 1, F, l.z0 + 1, "smooth_stone");   // the way in, from the race track
+  box(half - 1, F + 1, l.z0, half + 1, F + 3, l.z0 + 1, "air"); box(half - 1, F, TRACK.z1 + 1, half + 1, F, l.z0 + 1, "smooth_stone");   // the way in, from the race track
   ["lime_concrete", "yellow_concrete", "red_concrete"].forEach((c, i) => box(half + 2 - i * 3, F + 5, l.z0, half + 4 - i * 3, F + 5, l.z0, c));   // a gauge over the door
   box(half - 6, F + 5, l.board, half + 6, F + 8, l.board, "black_concrete");                                    // the board hangs from the roof
   for (const x of [half - 5, half + 5]) box(x, F + 9, l.board, x, F + 9, l.board, "iron_chain");
