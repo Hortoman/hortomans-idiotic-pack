@@ -23,6 +23,7 @@ tags: [building]
 - [coats and skin](coats-and-skin.md): fur, feathers, scales, lips and folds: which kind, rules, weight
 - **[components](components.md): the library of ready parts with their cost and class, and the recipe for a new family from nothing**
 - [eyes](mob-eyes.md) · [mouths and teeth](mob-mouths.md) · [bodies and what they cost](mob-bodies.md) · [motion](mob-motion.md): how each part is drawn and moved, with [ready pieces](../../../tools/remodel/pieces/README.md)
+- [flesh and slime](flesh-and-slime.md): how skin, guts, worms, vessels and slime get their colour, and the ready paints in `tools/ik/gore.py`
 - **[more detail for less](lean-bodies.md): bodies of single plates and the tool that lightens a finished one.** Read it before drawing or exporting any body
 - **[order of paint](paint-order.md): ten steps from base to glow, for mobs and bosses alike, and coats that change in play. Start here for any texture**
 - **[heads sculpted in clay](clay-heads.md)**: sockets, brows, jaws in the round, photographed onto few faces; brushes with height; the mistakes already made

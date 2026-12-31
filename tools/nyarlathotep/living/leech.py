@@ -2,24 +2,26 @@
 A body is a line of points on the ground, tail first; the bones lie along it (lay). Moves as in moves.py: 30 pictures a second, travel forward (-z).
     W = Leech(); LMOVES[name](W) -> (poses, info)          python3 leech.py [fat]: sheets in /tmp/leech; python3 leech.py game [fat]: files of the game, read back"""
 from king import *
-from flesh import curve; sys.path.insert(0, str(HERE))
+from mummy import *; from flesh import curve; sys.path.insert(0, str(HERE))
 from scipy.interpolate import PchipInterpolator as Pc
+gore.GRIME[0] = .18                                                                              # cleaner than their mother: on brown earth one must SEE them
 N, SEG = 7, 5.0
 class Leech:
-    def __init__(s, paint=True, fat=False):
+    def __init__(s, paint=True, fat=False, kind="dark"):
         """fat: after it has drunk. Same bones, same moves, another skin: stretched thin, and what it took shines through"""
         s.S = Skeleton(); s.B = Skin((-16, -4, -30), (16, 16, 30), .7); a = s.S.add; P = [V(0, 2.6, N * SEG / 2 - SEG * i) for i in range(N + 1)]; s.P = P
         for i in range(N): a(f"w{i}", f"w{i-1}" if i else None, P[i], P[i + 1], (0, 1, 0))
         h = P[-1]; [a("jaw" + n, f"w{N-1}", h + V(e * 1.3, 0, 1.6), h + V(e * 1.6, 0, -3.6), (0, 1, 0)) for e, n in ((-1, "R"), (1, "L"))]
+        skin_ = dict(dark=lambda: nightcrawler(2.2, (12, 21), .24), pale=lambda: deepworm(2.0, .8), gut=lambda: gut(.40, 4.8, .7, rise=.012), blood=lambda: sinew(.6), fed=lambda: artery())["fed" if fat else kind]       # one body, several animals
         go = s.B.loft; W = (2.0, 5.4, 9.0, 10.6, 9.8, 7.4, 5.4, 4.6) if fat else (2.0, 3.4, 4.5, 5.0, 4.9, 4.4, 4.0, 4.4); hot = lambda q: np.clip(1 - np.abs(q[..., 2] - (2 if fat else -8)) / (15 if fat else 12), 0, 1) * (.95 if fat else .52)
         for i in range(N):
-            d = P[i + 1] - P[i]; go(f"w{i}", [P[i] - d * .10, P[i] + d * .5, P[i + 1] + d * (.08 if i < N - 1 else -.1)], [W[i], (W[i] + W[i + 1]) / 2 + .3, W[i + 1]], hosepaint(.40, 1.1, None, hot), [W[i] * .92, (W[i] + W[i + 1]) / 2 + .2, W[i + 1] * 1.05], 8, (0, 1, 0), (.6 if i else 0, 0), s0=i * SEG)
-        for k, (z, h_, x_) in enumerate(((10, 3.4, -.5), (4.5, 1.6, .6), (-1, 2.8, .1), (-7, 1.4, -.4))): i = min(N - 1, int((P[0][2] - z) / SEG)); y_ = float(np.interp(P[0][2] - z, [SEG * a for a in range(N + 1)], W)) * .42; go(f"w{i}", [V(x_ * .4, y_ + 1.4, z - .4), V(x_, y_ + 2.8 + h_ * .5, z + .8), V(x_ * 2, y_ + 2.6 + h_, z + 2.6)], [1.5, 1.0, .1], biopaint(.50), [2.4, 1.3, .2], 4, (0, 0, 1), solid=False)                                                                    # splinters of his backbone that came away with it
-        for k in range(5): a = 2 * math.pi * k / 5 + .4; o = V(math.cos(a), math.sin(a) * .8 + .1, 0); L_ = (5.5, 3.2, 6.8, 2.6, 4.4)[k]; go("w0", [P[0] + o * .5 - V(0, 0, 1.2), P[0] + o * 1.3 + V(0, 0, L_ * .5), P[0] + o * 1.5 + V(0, -.8, L_)], [1.4, .8, .08], veinpaint(.42 if k % 2 else .30), None, 3, (0, 1, 0), solid=False)                                                                                                  # the end where it was torn out
+            d = P[i + 1] - P[i]; go(f"w{i}", [P[i] - d * .10, P[i] + d * .5, P[i + 1] + d * (.08 if i < N - 1 else -.1)], [W[i], (W[i] + W[i + 1]) / 2 + .3, W[i + 1]], skin_(), [W[i] * .92, (W[i] + W[i + 1]) / 2 + .2, W[i + 1] * 1.05], 8, (0, 1, 0), (.6 if i else 0, 0), s0=i * SEG)
+        for k, (z, h_, x_) in enumerate(((10, 3.4, -.5), (4.5, 1.6, .6), (-1, 2.8, .1), (-7, 1.4, -.4))): i = min(N - 1, int((P[0][2] - z) / SEG)); y_ = float(np.interp(P[0][2] - z, [SEG * a for a in range(N + 1)], W)) * .42; go(f"w{i}", [V(x_ * .4, y_ + 1.4, z - .4), V(x_, y_ + 2.8 + h_ * .5, z + .8), V(x_ * 2, y_ + 2.6 + h_, z + 2.6)], [1.5, 1.0, .1], whitebone(), [2.4, 1.3, .2], 4, (0, 0, 1), solid=False)                                                                    # splinters of his backbone that came away with it
+        for k in range(5): a = 2 * math.pi * k / 5 + .4; o = V(math.cos(a), math.sin(a) * .8 + .1, 0); L_ = (5.5, 3.2, 6.8, 2.6, 4.4)[k]; go("w0", [P[0] + o * .5 - V(0, 0, 1.2), P[0] + o * 1.3 + V(0, 0, L_ * .5), P[0] + o * 1.5 + V(0, -.8, L_)], [1.4, .8, .08], (artery() if k % 2 else sinew()), None, 3, (0, 1, 0), solid=False)                                                                                                  # the end where it was torn out
         go(f"w{N-1}", [h + V(0, 0, 3.0), h + V(0, 0, .8)], [4.4, 3.4], pitch(.3), [4.8, 4.4], 6, (0, 1, 0), solid=False); c = h + V(0, 0, .6)
         s.B.face(f"w{N-1}", (c + V(-1.9, -2.4, 0), c + V(1.9, -2.4, 0), c + V(1.9, 2.4, 0), c + V(-1.9, 2.4, 0)), c + V(0, 0, 2), mat(lambda q: put(ramp(FIRE, .56 - .62 * np.hypot(q.u * 2 - 1, q.v * 2 - 1)), np.hypot(q.u * 2 - 1, q.v * 2 - 1) > 1.05, NOT), 6, True), lambda u, v: NS(N=np.broadcast_to(V(0, 0, -1), u.shape + (3,)).copy(), s=v, v=v, L=1., th=u, W=1., l=np.stack((u, v, u), -1), seed=0, end=False, u=u), 6)                                                                            # the throat
         for e, n in ((-1, "R"), (1, "L")):                                                         # the mouth stands upright, so the jaws open sideways
-            b = "jaw" + n; go(b, [h + V(e * 1.4, 0, 2.4), h + V(e * 2.4, 0, -.4), h + V(e * 2.1, 0, -2.8), h + V(e * 1.0, 0, -4.2)], [1.9, 2.0, 1.6, .7], hosepaint(.46, .9), [4.4, 5.8, 5.4, 3.0], 7, (0, 1, 0), (.5, 0), solid=False)
+            b = "jaw" + n; go(b, [h + V(e * 1.4, 0, 2.4), h + V(e * 2.4, 0, -.4), h + V(e * 2.1, 0, -2.8), h + V(e * 1.0, 0, -4.2)], [1.9, 2.0, 1.6, .7], skin_(), [4.4, 5.8, 5.4, 3.0], 7, (0, 1, 0), (.5, 0), solid=False)
             B_ = V(e * 1.35, 0, -1.2); K = [h + V(e * 1.35, y, z) for y, z in ((-1.9, 1.2), (1.9, 1.2), (1.8, -3.4), (-1.8, -3.4))]; s.B.face(b, K, sum(K) / 4 + V(e, 0, 0), webface(), lambda u, v, e=e: NS(N=np.broadcast_to(V(-e, 0, 0), u.shape + (3,)).copy(), s=v, v=v, L=1., th=u, W=1., l=np.stack((u, v, u), -1), seed=0, end=False, u=u), 5)
             for k, (y, z, L) in enumerate(((2.5, -.8, 2.0), (2.3, -2.6, 3.4), (1.3, -4.0, 2.2), (.1, -4.3, 4.0), (-1.1, -4.1, 2.0), (-2.2, -2.8, 3.6), (-2.5, -1.0, 1.8))): L *= 1 + .16 * math.sin(k * 2.3 + e); go(b, [h + V(e * 1.8, y, z + .5), h + V(e * (1.5 - L * .35), y * .96, z - L * .42), h + V(e * (1.3 - L * .62), y * .80, z - L * .72)], [.95, .62, .05], glasspaint(), .8, 3, (0, 1, 0), solid=False)
         s.B.prune(); s.B.last = dust([(V(0, 3, 16), 12, 1.1), (V(0, 3, -17), 5, .6)]); (s.B.paint() and s.B.few(90)) if paint else None
@@ -81,7 +83,13 @@ def burst(W, n=66):
 LMOVES = dict(burst=burst, fall=fall, crawl=crawl, spring=spring, late=twice, feast=feast, home=home, wither=wither)
 if __name__ == "__main__":
     from PIL import Image; from moves import sand_, shifted
-    fat = "fat" in sys.argv; sys.argv = [a for a in sys.argv if a != "fat"]; W = Leech(fat=fat); print("faces", len(W.B.quads), "bones", len(W.S.b)); G = sand_(); out = Path("/tmp/leech" + "_fat" * fat); out.mkdir(exist_ok=True); LMOVES = {k: LMOVES[k] for k in (("home", "feast", "wither") if fat else LMOVES)}
+    fat = "fat" in sys.argv; KIN = [a for a in sys.argv if a in ("pale", "gut", "blood")]; kind = KIN[0] if KIN else "dark"; sys.argv = [a for a in sys.argv if a != "fat" and a not in KIN]; W = Leech(fat=fat, kind=kind); print("faces", len(W.B.quads), "bones", len(W.S.b)); G = sand_(); out = Path("/tmp/leech" + "_fat" * fat); out.mkdir(exist_ok=True); LMOVES = {k: LMOVES[k] for k in (("home", "feast", "wither") if fat else LMOVES)}
+    if sys.argv[1:] == ["board"]:
+        P = Pose(W.S); P.root("w0", np.eye(3), W.S["w0"]["head"]); P.turn("jawR", ry(24)); P.turn("jawL", ry(-24)); T = P.bones(); Image.fromarray(np.concatenate([scene(X.B.quads, T, 128, 24, 12, 420, 400, (0, 3, -2), G, 2, (74, 62, 62)) for X in [W] + [Leech(kind=k) for k in ("pale", "gut", "blood")] + [Leech(fat=True)]], 1)).save("/tmp/leeches.png"); sys.exit()
+    if sys.argv[1:] == ["skins"]:                                                                  # the other skins on the same model: only the sheet differs, and this checks that it does
+        import bedrock, tempfile, shutil; D = HERE / "models/game/leech"; geo = next(D.glob("*.geo.json")).read_bytes()
+        for k in ("pale", "gut", "blood"): X = Leech(kind=k); t = Path(tempfile.mkdtemp()); bedrock.write(t, "nyarlathotep_leech", X.S, X.B, dict(crawl=(crawl(X)[0], 32 / 30, True))); print(k, "same model:", next(t.glob("*.geo.json")).read_bytes() == geo); shutil.copy(next(t.glob("*.png")), D / f"nyarlathotep_leech_{k}.png")
+        sys.exit()
     if sys.argv[1:] == ["game"]:
         N_ = "nyarlathotep_leech" + "_fat" * fat; import bedrock, json; mv, info = {}, {}
         for k, f in LMOVES.items(): P, x = f(W); mv[k] = (P, len(P) / 30 if x["loop"] else (len(P) - 1) / 30, x["loop"]); info[k] = {a: (np.round(b, 2).tolist() if isinstance(b, np.ndarray) else b) for a, b in x.items()}

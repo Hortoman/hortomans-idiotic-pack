@@ -29,3 +29,9 @@ Say where a hand or a foot must be; the limb finds its way. The game cannot do t
 ## Weight
 
 A face costs a sixth of a whole box to draw. Humbaba: 4,639 faces in phase 1, as much as 770 full boxes (it was 7,747: fewer sides and rings, and `seen` in `mesh.py` finds the faces nobody ever sees); the pack's guide says 430. **Never opened in the game or on a phone.** Cheaper: fewer `sides`, fewer rings, `one` ring on hidden bowels. The files are checked only by our own reader.
+
+## Flesh, skin and slime
+
+`gore.py` holds ready paints for `Body.loft`: `parchment`, `jerky`, `resin`, `oldbone`, `hung` (dry); `nightcrawler`, `deepworm`, `gut`, `artery`, `veinblue`, `sinew`, `wetmeat` (wet). `python3 gore.py` draws one of each to `/tmp/gore.png` in five seconds: judge there, not on the boss. `GRIME[0]` is how much earth sticks to what is wet. Why it works: [flesh and slime](../../.synaptic/knowledge/building/flesh-and-slime.md).
+
+Also here: `Pose.bow` (ik.py) is the arm without joints, one soft curve; `chain` leaves its slack in the last joint and the tip folds over. `Clay.dress(even=)` paints against the flat light of each plate, so a face of many plates reads as one skin.

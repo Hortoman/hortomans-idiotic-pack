@@ -139,7 +139,18 @@ def given(M, n=112):
     return P, dict(loop=False, travel=T, tell=(0, 0), hits=[], open=(0, 0))
 MOVES1 = dict(idle=idle, walk=walk, rake=rake, reap=reap, mace=mace, late=late, flail=flail, stab=stab, leap=leap, lash=lash, embrace=embrace, shed=shed, crown=crown, roar=roar, stagger=stagger, pant=pant, given=given)
 MOVES = MOVES1
+def held_(f, at, d):
+    """the same move with a hold of d pictures at picture `at`: he stands there with his fist up, and you see it. All its numbers move along"""
+    def g(M, *a, **k):
+        P, x = f(M, *a, **k); u = lambda v: v + d if v >= at else v; w = lambda v: [w(q) for q in v] if isinstance(v, (list, tuple)) else u(v) if isinstance(v, (int, np.integer)) and not isinstance(v, bool) else v; T = x.get("travel"); x = {a: (b if a in ("loop", "behind", "stride", "travel") else w(b)) for a, b in x.items()}
+        if x.get("tell") and x["tell"][1] >= at - 2: x["tell"] = [x["tell"][0], max(x["tell"][1], at + d)]
+        if T is not None: x["travel"] = np.concatenate((T[:at], np.repeat(T[at:at + 1], d), T[at:]))
+        return list(P[:at]) + [P[at]] * d + list(P[at:]), x
+    return g
+SLOW = {1: dict(rake=(13, 5), reap=(13, 5)), 2: dict(strike=(15, 5), maul=(14, 4), rend=(15, 4))}          # nothing on a phone comes quicker than half a second after its first sign (tells.py measures it)
 def moves_of(ph):
+    m = moves_all(ph); return {k: held_(f, *SLOW[ph][k]) if k in SLOW.get(ph, {}) else f for k, f in m.items()}
+def moves_all(ph):
     if ph == 3: import moves3; return moves3.MOVES3
     if ph == 'heir': import heir; return heir.HMOVES
     if ph == 4: import tower; return tower.TMOVES

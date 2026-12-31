@@ -37,3 +37,13 @@ Bedrock with *Vibrant Visuals* takes a second picture per texture: red metal, gr
 ## Sources
 
 S1 [guide to translucency](https://tips.clip-studio.com/en-us/articles/3454) · S2 [layered skin on Polycount](https://forums.polycount.com/t/wip-buster-the-bust-skin-texture/58404) · S3 [drying materials, Yale](https://graphics.cs.yale.edu/sites/default/files/drying_materials.pdf), [wet materials, MIT](https://groups.csail.mit.edu/graphics/pubs/wet_materials_egwr99.pdf) · S4 [creature skin, Creative Bloq](https://www.creativebloq.com/3d/how-paint-realistic-creature-skin-textures-101413116) · S5 [102 cases of dried skin](https://link.springer.com/10.1007/s00414-023-02986-3) · S6 a lecture on forensic medicine (slides, no author) · S7 [earthworm](https://en.wikipedia.org/wiki/Earthworm), [Missouri field guide](https://mdc.mo.gov/discover-nature/field-guide/earthworms), [an old zoology](https://chestofbooks.com/animals/zoology/Life/39-Common-Earthworm-Lumbricus-Terrestris-S-Agricola.html) · S8 [WebPath](https://webpath.med.utah.edu/CINJHTML/CINJ019.html) · S9 [Microsoft: resource packs](https://learn.microsoft.com/en-us/minecraft/creator/documents/vibrantvisuals/vvresourcepacks), [texture sets](https://learn.microsoft.com/en-us/minecraft/creator/reference/content/texturesetsreference/texturesetsconcepts/texturesetsintroduction)
+
+## Learnt on the whole body (2026-12-31)
+
+- **Kinds are told apart by lightness first**, colour second: on a board seven reds looked different, on the boss they were one. Now: near-black worm, grey-white worm, red gut, striped cords. Look at the whole body small before you call them diverse.
+- **Seen through is not multiplied.** A pale skin over red, worked out as absorption, is always salmon. For a thin milky skin *mix* the two: mostly skin, and what is inside only where it is thick or dark.
+- **Wet and clean is plastic.** Earth in patches, thick near the ground, dull where it lies (`muck`). But small worms on brown earth stay cleaner, or nobody sees them.
+- **A dead face is one skin.** Folds run towards the holes, sockets and lips; no patches with an edge round each, that reads as stone tiles.
+- **The game lights each plate by itself.** Paint the opposite in (`even`), and the seams between plates go.
+- **One thing is the palest**, and it is where one should look: the skull.
+- **Black slits at a bend** are gaps between two bars in the clay, not a paint fault: let each bar run on into the next.
