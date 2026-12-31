@@ -27,7 +27,7 @@ let r; for (let t = 0; t < 30 && !r; t++) { scene(); wander(); r = fires()[0]; }
 back(r.fire[0], r.fire[2]); looks(3); const where = r.fire.slice(0, 4).join();
 let body; for (let t = 0; t < 12 && !body; t++) { rabbit(r.fire[0] + (t % 5) - 2, r.fire[2] + (t % 3) - 1); ticks(400); body = graves()[0]?.[1]; }
 ok(!!body, `a rabbit dies in the deep litter: a body at ${body?.slice(2, 5)}`);
-FIRE.goTo(p); looks(16);
+p.location = { x: r.fire[0] - 1, y: 64, z: r.fire[2] }; FIRE.goTo(p); looks(16);      // from beside it: 25 blocks off, a neighbour's stretch may be nearer and burn instead
 const ash = [...w.m].filter(([k, t]) => t === F.SIGN && !k.includes("#") && ["ash", "open_cone"].includes(w.perm(...k.split(",").map(Number)).getState("qol:mark"))).length;
 ok(r.fire.slice(0, 4).join() === where && r.f === day && ash > 60, `the fire keeps its stretch and burns it: ${ash} black`);
 ok(w.typeAt(body[2], body[3], body[4]) === CARCASS, "and goes round the body");
