@@ -290,7 +290,7 @@ const makeMob = (id, typeId, x, z, isHostile) => ({
 const mobs = [
   makeMob("m1", "minecraft:creeper", 2, 2, true),
   makeMob("m2", "qol:therizinosaurus", -4, -4, false),
-  makeMob("m3", "qol:diprotodon", 6, -4, false),
+  makeMob("m3", "qol:look_diprotodon_adult", 6, -4, false),
   makeMob("m4", "minecraft:cow", -2, 4, false),
 ];
 const g45 = Array.from({ length: 45 }, () => Array.from({ length: 45 }, () => [null, MA.tileFor("grass", 1)]));

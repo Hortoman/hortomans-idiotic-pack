@@ -10,7 +10,7 @@ def load(p):
     with open(p) as f: return json.load(f)
 
 lang = dict(l.strip().split("=", 1) for l in open(os.path.join(H, "..", "QoL_RP", "texts", "en_US.lang"), encoding="utf-8") if "=" in l)
-roster = {r["id"]: {"hall": r["hall"], "family": r["family"], "place": n} for n, r in enumerate(load(os.path.join(H, "..", "tools", "roster.json")))}   # the order of the museum, by hand
+roster = {r["id"]: {"hall": r["hall"], "family": r["family"], "place": n, **{k: r[k] for k in ("radar", "crowd", "food") if k in r}} for n, r in enumerate(load(os.path.join(H, "..", "tools", "roster.json")))}   # the order of the museum, by hand
 mobs, foods = [], {"minecraft:sugar"}   # the soldier ant is tamed by script, not by a list in its file
 for f in sorted(glob.glob(os.path.join(H, "entities", "*.json"))):
     e = load(f)["minecraft:entity"]; d, c = e["description"], e["components"]

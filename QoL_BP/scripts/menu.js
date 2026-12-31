@@ -64,20 +64,6 @@ const SHAPE_SHORT = ["Round", "Hex", "Square"];
 const SHAPE_ICON = ["shape_round", "shape_hex", "shape_square"];
 const FRAME_ICON = ["frame_white", "frame_brass", "frame_cyan", "frame_none"];
 
-// Known Tome portraits available in QoL_RP/textures/ui/tome/
-const TOME_ICONS = new Set([
-  "amblypygid", "anomalocaris", "ant_larva", "ant_queen", "baryonyx", "chupacabra",
-  "deinocheirus", "devils_horse", "elasmosaur", "frigatebird", "gigantoraptor", "hatzegopteryx",
-  "jaekelopterus", "kangaroo", "komodo", "maip", "mantis", "microraptor", "mixopterus",
-  "mosasaur", "pelican", "rock_troll", "saurophaganax", "scorpion", "seagull", "sharovipteryx",
-  "shrew", "soldier_ant", "solifuge", "spitter", "therizinosaurus", "tree_lurker", "trilobite",
-  "uropygid", "worker_ant", "astronaut_husk", "astronaut_parched",
-  "look_beetle_adult", "look_beetle_ball", "look_diprotodon_adult", "look_echidna_adult", "look_megatherium_adult",
-  "look_palorchestes_adult", "look_pangolin_adult", "look_rhino_female", "look_rhino_grub", "look_rhino_male", "look_solifuge_redrawn",
-  "look_termite_glue", "look_termite_jaws", "look_termite_king", "look_termite_queen", "look_termite_worker",
-  "look_thylacoleo_adult", "look_whollydooleya_adult",
-]);
-
 function mobIcon(id) {
   const short = String(id ?? "").replace(/^qol:/, "");
   if (short === "look_therizinosaurus_canon") return "textures/ui/tome/look_therizinosaurus_canon";
@@ -86,7 +72,6 @@ function mobIcon(id) {
   if (short.startsWith("look_therizinosaurus_")) return "textures/ui/tome/look_therizinosaurus_canon";
   if (short.startsWith("look_baryonyx_")) return "textures/ui/tome/look_baryonyx_concept";
   if (short === "mantis_male") return "textures/ui/tome/mantis";
-  if (TOME_ICONS.has(short)) return `textures/ui/tome/${short}`;
   if (short.startsWith("alien_") || short.startsWith("astronaut_")) return ICON("mars");
   return ICON("mobs");
 }

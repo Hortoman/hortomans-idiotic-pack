@@ -5,6 +5,7 @@ import { world, system } from "@minecraft/server";
 import { REGION, GROUND, WILD, siteOf, chance } from "./nests.js";
 import { timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
+import { ZOO } from "./zoo_data.js";
 
 const KEY = "qol:eco", MAX_RECORDS = 600, EVERY = 100;       // ticks between looks, one player each time
 const LOW = 1, HIGH = 10, MOST_DAYS = 20, PAST = 3;          // guess: days worked out at most; days a land nobody has seen has behind it
@@ -127,10 +128,10 @@ export function ecoStep() {
 // Measured on one phone (2.71.0): 5 stars cost nothing that shows, 10 cost 8 frames a second. The rest is a guess.
 const COST = { star: 4, herd: 2, swarm: 0.5 }, REACH = 64;
 export const CEILING = 24;
-const SWARM = /^qol:(worker_ant|soldier_ant|ant_larva|trilobite|sharovipteryx|microraptor|seagull|shrew)$/;
-const HERD = /^qol:(kangaroo|pelican|frigatebird|komodo|spitter|scorpion|amblypygid|uropygid|devils_horse|mantis_male|tree_lurker|rock_troll|look_beetle_adult|look_rhino_(fe)?male|far_herd)$/;
+// Each animal's row in tools/roster.json says its crowd (star, herd, swarm) and its food.
+const ROW = new Map(ZOO.mobs.map((m) => [m.id, m]));
 /** star, herd or swarm; null for what is not of the pack */
-export const classOf = (id) => (!String(id).startsWith("qol:") ? null : SWARM.test(id) ? "swarm" : HERD.test(id) ? "herd" : "star");
+export const classOf = (id) => (!String(id).startsWith("qol:") ? null : ROW.get(id)?.crowd ?? "star");
 const things = /^qol:(ant_queen|lab_board|zoo_mural|far_herd|beam|cat_shot|laser_|ufo|alien_dome|chainsword|splash|boogie|foreskin)/;
 /** Asked before an animal is added near a player: { ok, used }. One search, only when asked. */
 export function mayEnter(id, player, ceiling = CEILING) {
@@ -140,11 +141,12 @@ export function mayEnter(id, player, ceiling = CEILING) {
 }
 
 // ---- who turns up: a little more often where there is what it lives on
-const NEEDS = [[/pangolin/, ANTS], [/diprotodon|megatherium|palorchestes|therizinosaurus|kangaroo/, PLANTS], [/thylacoleo|whollydooleya|baryonyx|komodo|maip|saurophaganax|chupacabra/, PREY]];
+const FOOD = { plants: PLANTS, prey: PREY, ants: ANTS };
+const needOf = (id) => FOOD[ROW.get(id)?.food];
 export function ecoPick(ids, player) {
   const r = ecoOn() ? recordAt(player.location.x, player.location.z) : null;
   if (!r) return ids[Math.floor(Math.random() * ids.length)];
-  const weight = ids.map((id) => { const need = NEEDS.find(([re]) => re.test(id)); return need ? 0.5 + r.v[need[1]] / 10 : 1; });
+  const weight = ids.map((id) => { const need = needOf(id); return need === undefined ? 1 : 0.5 + r.v[need] / 10; });
   let at = Math.random() * weight.reduce((a, b) => a + b, 0);
   return ids[weight.findIndex((v) => (at -= v) < 0)] ?? ids[ids.length - 1];
 }

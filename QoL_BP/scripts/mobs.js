@@ -4,6 +4,7 @@ import { system } from "@minecraft/server";
 import { RADAR } from "./map_atlas.js";
 import { insideShape, clampToShape } from "./map.js";
 import { setCell, tileCell } from "./map_relief.js";
+import { ZOO } from "./zoo_data.js";
 
 const BODIES = [
   [/^(chicken|rabbit|bat|silverfish|endermite|bee|parrot|cat|ocelot|fox|tadpole|cod|salmon|tropicalfish|pufferfish|axolotl|frog|allay|cave_spider|magma_cube|slime|vex|turtle|armadillo)$/, 1, 1, 1],
@@ -21,10 +22,11 @@ const BODIES = [
 const HUMANOID = /^(zombie|husk|drowned|skeleton|stray|bogged|wither_skeleton|zombie_villager|zombified_piglin|piglin|piglin_brute|villager|villager_v2|wandering_trader|witch|pillager|vindicator|evoker|illusioner|creeper|blaze|snow_golem|iron_golem|enderman|player)$/;
 const cache = new Map();
 
-const KINGS_BOSSES = /(therizinosaurus|baryonyx|ant_queen|warden|ender_dragon|^wither$|ravager|ghast|iron_golem)/;
-const MEGAFAUNA_LARGE = /(diprotodon|megatherium|palorchestes|thylacoleo|whollydooleya|mosasaur|elasmosaur|deinocheirus|gigantoraptor|maip|saurophaganax|hatzegopteryx)/;
-const AQUATIC = /(squid|cod|salmon|fish|dolphin|turtle|axolotl|guardian|anomalocaris|jaekelopterus|mixopterus)/;
-const ARTHROPOD = /(spider|cave_spider|silverfish|endermite|scorpion|amblypygid|uropygid|solifuge|mantis|beetle|rhino|termite|worker_ant|soldier_ant|ant_larva|trilobite)/;
+// The pack's animals say how the radar shows them in their row of tools/roster.json; the patterns are for the game's own.
+const RADAR_OF = new Map(ZOO.mobs.map((m) => [m.id, m.radar]));
+const KINGS_BOSSES = /(warden|ender_dragon|^wither$|ravager|ghast|iron_golem)/;
+const AQUATIC = /(squid|cod|salmon|fish|dolphin|turtle|axolotl|guardian)/;
+const ARTHROPOD = /(spider|silverfish|endermite)/;
 const SKELETON = /(skeleton|stray|bogged|wither_skeleton)/;
 const VILLAGER = /(villager|wandering_trader)/;
 
@@ -150,13 +152,14 @@ function classify(typeId, evil) {
   const isPack = raw.startsWith("qol:");
   const s = raw.replace(/^(minecraft|qol):/, "");
   if (s === "player") return { kind: "player", glyph: RADAR.player, priority: 4, emblem: null };
-  if (KINGS_BOSSES.test(s)) return { kind: "boss", glyph: RADAR.boss, priority: 5, emblem: "boss2" };
-  if (MEGAFAUNA_LARGE.test(s)) return { kind: "mega", glyph: RADAR.pack_fauna, priority: 3, emblem: "mega2" };
+  const own = RADAR_OF.get(raw.replace(/^qol:still_/, "qol:"));   // a statue shows as its animal
+  if (own === "boss" || KINGS_BOSSES.test(s)) return { kind: "boss", glyph: RADAR.boss, priority: 5, emblem: "boss2" };
+  if (own === "mega") return { kind: "mega", glyph: RADAR.pack_fauna, priority: 3, emblem: "mega2" };
   if (s.includes("creeper")) return { kind: "creeper", glyph: RADAR.creeper, priority: 4, emblem: null };
   if (SKELETON.test(s)) return { kind: "skeleton", glyph: RADAR.skeleton, priority: 4, emblem: null };
-  if (ARTHROPOD.test(s)) return { kind: "arthropod", glyph: RADAR.arthropod, priority: evil ? 4 : 2, emblem: null };
+  if (own === "arthropod" || ARTHROPOD.test(s)) return { kind: "arthropod", glyph: RADAR.arthropod, priority: evil ? 4 : 2, emblem: null };
   if (VILLAGER.test(s)) return { kind: "villager", glyph: RADAR.villager, priority: 2, emblem: null };
-  if (AQUATIC.test(s)) return { kind: "aquatic", glyph: RADAR.aquatic, priority: 1, emblem: null };
+  if (own === "aquatic" || AQUATIC.test(s)) return { kind: "aquatic", glyph: RADAR.aquatic, priority: 1, emblem: null };
   if (evil) return { kind: "hostile", glyph: RADAR.hostile, priority: 4, emblem: null };
   if (isPack) return { kind: "pack_fauna", glyph: RADAR.pack_fauna, priority: 2, emblem: null };
   return { kind: "passive", glyph: RADAR.passive, priority: 1, emblem: null };
