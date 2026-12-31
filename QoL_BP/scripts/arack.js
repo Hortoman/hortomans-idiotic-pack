@@ -47,15 +47,15 @@ export const arackEvent = {
       r.wave++; r.owed = [...WAVES[r.wave]]; r.since = tick;
       tell(player, `§5Arack Attack§7: wave ${r.wave + 1} of ${WAVES.length}.`);
     }
-    const room = Math.min(3, r.owed.length, MAX_ALIVE - r.alive.size, TOTAL - r.spawned);
-    if (room <= 0) return;
-    r.next = tick + rnd(50, 90);
-    if (Math.hypot(player.location.x - r.spot.x, player.location.z - r.spot.z) > FAR) { const s = raidSpot(player); if (!s) return; r.spot = s; }
-    for (let i = 0; i < room; i++) {
-      const id = r.owed.shift(); r.spawned++;
-      try { const e = player.dimension.spawnEntity(id, { x: r.spot.x + 0.5 + (i - 1) * 2, y: r.spot.y, z: r.spot.z + 0.5 }); e.addTag(ARACK_TAG); e.addTag(EVENT); r.alive.set(e.id, e); if (id.startsWith("qol:")) for (const v of ["qol:adult", "qol:hunt"]) e.triggerEvent(v); }   // the young of the wild do not fight
-      catch (err) { warnOnce("arack-wave", err); }
+    if (!r.group) {                                             // up to three together, but one at a call: each costs the game its own milliseconds
+      r.group = Math.max(0, Math.min(3, r.owed.length, MAX_ALIVE - r.alive.size, TOTAL - r.spawned));
+      if (!r.group) return;
     }
+    if (Math.hypot(player.location.x - r.spot.x, player.location.z - r.spot.z) > FAR) { const s = raidSpot(player); if (!s) { r.next = tick + 60; return; } r.spot = s; }
+    const id = r.owed.shift(), i = --r.group; r.spawned++;
+    if (!r.group) r.next = tick + rnd(50, 90);
+    try { const e = player.dimension.spawnEntity(id, { x: r.spot.x + 0.5 + (i - 1) * 2, y: r.spot.y, z: r.spot.z + 0.5 }); e.addTag(ARACK_TAG); e.addTag(EVENT); r.alive.set(e.id, e); if (id.startsWith("qol:")) for (const v of ["qol:adult", "qol:hunt"]) e.triggerEvent(v); }   // the young of the wild do not fight
+    catch (err) { warnOnce("arack-wave", err); }
   },
 };
 function onDie(e) {

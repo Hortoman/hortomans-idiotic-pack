@@ -18,8 +18,8 @@ const lone = readFileSync(`${process.env.QOL_BP}/scripts/arack.js`, "utf8"); ok(
 { const p = mk(), w = p.dimension; let ended = 0, most = 0, pay = 0;
   ok(EV.startEvent(p, "arack_attack") && A.arackEvent.active(p) && /ARACK ATTACK/.test(p.msgs[0]), "it starts from the menu, by its name"); A.raidOf("p").onEnd = () => ended++;
   ok(EV.startEvent(p, "arack_attack") === false, "not twice at once"); run(p, 79); ok(!raid().length, "four seconds of warning first");
-  const seen = new Set(); run(p, 9000, (i) => { most = Math.max(most, raid().length); for (const e of raid()) seen.add(e.id); if (i % 130 === 129 && raid().length) kill(raid()[0]); if (w.items.length && !pay) pay = raid().length + 1; });
-  ok(ended === 1 && !A.arackEvent.active(p) && !raid().length, "it ends by itself, once"); ok(seen.size === 20, `${seen.size} came in all`); ok(most <= 10, `at most ${most} at once`);
+  const seen = new Set(); let burst = 0; run(p, 9000, (i) => { burst = Math.max(burst, raid().filter((e) => !seen.has(e.id)).length); most = Math.max(most, raid().length); for (const e of raid()) seen.add(e.id); if (i % 130 === 129 && raid().length) kill(raid()[0]); if (w.items.length && !pay) pay = raid().length + 1; });
+  ok(ended === 1 && !A.arackEvent.active(p) && !raid().length, "it ends by itself, once"); ok(seen.size === 20, `${seen.size} came in all`); ok(most <= 10, `at most ${most} at once`); ok(burst === 1, "never two of them in one tick");
   ok(w.items.length === A.REWARD.length && pay === 1, "the last one leaves the pay, no other leaves anything"); ok(p.msgs.filter((m) => /wave \d of 5/.test(m)).length === 4 && /is over/.test(p.msgs.at(-1)), "each wave is told, and the end"); }
 // ---- nobody fights: the cap holds, and the raid gives up and sweeps
 { const p = mk(); A.arackEvent.start(p, () => {}); let most = 0; run(p, 9700, () => { most = Math.max(most, raid().length); }); ok(most === 10, `nobody killed: ${most} at once and no more`); ok(!A.arackEvent.active(p) && !raid().length && !p.dimension.items.length, "it gives up, takes its animals along and pays nothing"); }

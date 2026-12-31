@@ -59,32 +59,30 @@ function freeSpot(dim, room, players) {
 }
 const mayGuard = (cfg) => cfg.enabled && DARK.some((id) => !cfg.off[familyOfEntity(id)]);
 
-/** One room, one try. "done": it has had its guards; "wait": not now. */
-export function guardRoom(player, room) {
+/** One room, one try, one animal at most (the first of its kind costs the game several ms). "done": it has had its guards; "more": half the rooms get a second one at the next look; "wait": not now. */
+export function guardRoom(player, room, second = false) {
   const dim = player.dimension, cfg = getSpawnCfg();
   if (!mayGuard(cfg) || String(world.getDifficulty?.() ?? "") === "Peaceful") return "wait";
   if (!dim.isChunkLoaded(room) || dim.getBlock(room)?.typeId !== "minecraft:mob_spawner") return "wait";
   const players = world.getAllPlayers().filter((p) => p.dimension.id === dim.id);
   let biome = ""; try { biome = dim.getBiome(room)?.id ?? ""; } catch { /* an older game */ }
-  const kinds = /desert|badlands|mesa|savanna/.test(biome) ? [...DARK, ...DRY, ...DRY] : DARK, want = Math.random() < 0.5 ? 1 : 2;
-  let came = 0;
-  for (let i = 0; i < want; i++) {
-    if (Math.random() >= rateOf(cfg)) { came++; continue; }     // a world with fewer animals has fewer guards: the room had its chance
+  const kinds = /desert|badlands|mesa|savanna/.test(biome) ? [...DARK, ...DRY, ...DRY] : DARK;
+  if (Math.random() < rateOf(cfg)) {                           // a world with fewer animals has fewer guards: the room had its chance
     const id = kinds[Math.floor(Math.random() * kinds.length)], at = freeSpot(dim, room, players);
-    if (!at || !mayEnter(id, player, ceilingFor(player, CEILING)).ok) break;
-    const e = dim.spawnEntity(id, at); e.addTag(GUARD_TAG); came++;
+    if (!at || !mayEnter(id, player, ceilingFor(player, CEILING)).ok) return "wait";
+    const e = dim.spawnEntity(id, at); e.addTag(GUARD_TAG);
     for (const v of ["qol:adult", "qol:hunt"]) e.triggerEvent(v);   // a guard is grown, and in the mood
   }
-  if (!came) return "wait";
+  if (second) return "done";
   remember(room);
-  return "done";
+  return Math.random() < 0.5 ? "done" : "more";
 }
 export function guardsStep() {
   const players = world.getAllPlayers(), p = players[cursor++ % (players.length || 1)];
   if (!p || p.dimension.id !== "minecraft:overworld" || !mayGuard(getSpawnCfg())) return;
   const l = p.location, was = looked.get(p.id), tick = system.currentTick;
   if (was && !was.room && Math.hypot(l.x - was.x, l.y - was.y, l.z - was.z) < STEP && tick - was.tick < AGAIN) return;
-  if (was?.room && Math.hypot(l.x - was.room.x, l.y - was.room.y, l.z - was.room.z) < WIDE) { if (guardRoom(p, was.room) === "done") looked.delete(p.id); return; }
+  if (was?.room && Math.hypot(l.x - was.room.x, l.y - was.room.y, l.z - was.room.z) < WIDE) { const now = guardRoom(p, was.room, was.second); if (now === "more") was.second = true; else if (now === "done" || was.second) looked.delete(p.id); return; }
   looked.set(p.id, { x: l.x, y: l.y, z: l.z, tick, room: roomNear(p.dimension, l) });
 }
 export function initGuards() {

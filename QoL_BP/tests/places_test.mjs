@@ -52,6 +52,8 @@ const E = { x: 1, y: 0, z: 0 }, Wst = { x: -1, y: 0, z: 0 };
   SP.saveSpawnCfg({ enabled: true, rate: 0 }); for (let i = 0; i < 20; i++) for (const e of guards()) globalThis.__fire("after", "entitySpawn", { entity: e, cause: "Spawned" }); system.__flush(); ok(guards().length === n, "the listener of the spawn menu leaves them, at the rarest rate too");
   globalThis.__ents.length = 0; run(200); p.location.x = 60; run(3); p.location.x = 12; run(50); ok(!guards().length, "killed: the room never gets others, not after coming back either");
   G.guardsReset(); run(20); ok(!guards().length, "nor after the world was closed and opened"); }
+{ let burst = 0; const sizes = new Set(); for (let r = 0; r < 60; r++) { const w = lab(), p = mk("a", w, 12, 20, 0.5, Wst); reset(p); let n = 0; for (let i = 0; i < 12; i++) { run(1); burst = Math.max(burst, guards().length - n); n = guards().length; } sizes.add(n); }
+  ok(burst === 1 && [...sizes].sort().join() === "1,2", `60 rooms: ${[...sizes].sort().join(" or ")} guards, never two in one tick`); }
 { const w = lab(); w.fill(4, 20, -3, 4, 24, 3, "minecraft:air"); w.fill(5, 20, -3, 14, 24, 3, "minecraft:air"); const p = mk("a", w, 12, 20, 0.5, Wst); reset(p); run(60); ok(!guards().length && !G.guarded().size, "looking into the open room: nobody appears, and the room keeps its chance");
   p.look = E; run(2); ok(guards().length >= 1, "turned round: they are there"); }
 { const w = lab(); w.fill(4, 20, -3, 14, 24, 3, "minecraft:air"); const p = mk("a", w, 12, 20, 0.5, E), q = mk("b", w, 13, 20, 0.5, Wst); reset(p, q); run(60); ok(!guards().length, "two players, one of them looking: nobody appears"); }
