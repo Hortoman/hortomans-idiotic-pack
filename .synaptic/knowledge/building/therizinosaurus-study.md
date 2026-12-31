@@ -1,14 +1,16 @@
 ---
 description: "Worked revision: let a player read the giant's warning without changing the combat rules"
 type: playbook
-status: draft
-updated: "2026-12-28"
+status: archived
+updated: "2026-12-31"
 tags: [building, mobs, storyboard]
 ---
 
 # Therizinosaurus: give the warning a silhouette
 
-**Study only. No replacement model, behaviour change or owner approval.** Start here if you want to improve an existing mob. [Reusable card](mob-study.md) · [Evidence](../science/claw-evidence.md) · [Current family](../game/claw-mobs.md).
+**Archived 2026-12-31, kept as the worked example of the [study card](mob-study.md).** It studies the first body; [a new one](../../../tools/therizinosaurus/README.md) took its place in the wild. The shooting board at the end still serves for any animal that warns.
+
+**Study only. No replacement model, behaviour change or owner approval.** [Reusable card](mob-study.md) · [Evidence](../science/claw-evidence.md) · [Current family](../game/claw-mobs.md).
 
 ## What is already good
 

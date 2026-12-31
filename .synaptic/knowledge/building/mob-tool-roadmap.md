@@ -1,12 +1,14 @@
 ---
 description: "Evidence gates for preview, export and editing tools; no implementation commitment"
 type: playbook
-status: draft
-updated: "2026-12-28"
+status: archived
+updated: "2026-12-31"
 tags: [building, tools, mobs]
 ---
 
 # What to automate next
+
+**Archived 2026-12-31, kept for its gates.** Overtaken: whole walk cycles exist ([motion](mob-motion.md)), and `tools/ik/live.py` shows any body from the files of the game. A new idea for a tool is a row in [proposals](../../proposals/INDEX.md).
 
 **Study, not a build order.** The pack has generators and a [separate editor](mob-forge.md). Five external preview animals taught us that changing parts and judging rounds cost more attention than drawing a frame. Do not choose a language or another editor on that evidence alone.
 

@@ -1,16 +1,18 @@
 ---
-description: "Hand-over of the generation chat (2.72.0 to 2.84.0): state, tools to look at builds, method, his taste, what only the game can show, ideas left"
+description: "How to look at a place before he does: method, tools that draw builds and land, his taste, what only the game can show. Began as the hand-over of the chat that built 2.72.0 to 2.84.0"
 type: note
 status: active
-updated: "2026-12-30"
+updated: "2026-12-31"
 tags: [handoff, builds, zoo, mars]
 ---
 
-# Hand-over: the generation updates
+# How to look at a place before he does
+
+**Open it when you change a build, an island or land:** the method, the tools and his taste below still hold. The state is that of 2.84.0; where the note of an area says otherwise, the note wins.
 
 The chat that built these retired on 2026-12-30, at his word. Nothing is held back, nothing is half done. Everything below is on `main`; the facts live in the linked notes, this page only says where and how.
 
-## State
+## State at 2.84.0
 | Place | Last built | Read |
 |---|---|---|
 | Babel and its town | 2.73.0 | [babel](../game/babel.md) |

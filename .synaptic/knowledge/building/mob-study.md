@@ -2,13 +2,13 @@
 description: "A reusable study card for a new animal or a careful revision of a shipped one"
 type: playbook
 status: draft
-updated: "2026-12-28"
+updated: "2026-12-31"
 tags: [building, mobs, research]
 ---
 
 # From a real animal to a playable idea
 
-Use this inside the [mob recipe](mob-recipe.md), not instead of it. **Start with one question a player can answer by looking.** For example: “Can I tell I still have time to back away?” [Worked study](therizinosaurus-study.md).
+Use this inside the [mob recipe](mob-recipe.md), not instead of it. **Start with one question a player can answer by looking.** For example: “Can I tell I still have time to back away?” [Worked study](therizinosaurus-study.md) (of the first body, archived). Parts to build it with: [components](components.md); only a new body, on a small budget: [light mode](light-mode.md). Where to look for the real animal: [sources](../science/sources.md).
 
 ## Read only what the decision needs
 
@@ -18,7 +18,7 @@ Use this inside the [mob recipe](mob-recipe.md), not instead of it. **Start with
 | What did the animal have? | [Science](../science/_index.md) and its sources | Claim, specimen, uncertainty; dimensions and conversions on the companion model sheet |
 | What does the player notice? | [Looks](mob-looks.md) and [mechanics](mob-mechanics.md) | Reusable technique or verb; link to the original example |
 | What might we build? | Existing proposal list until requested; task playground once ordered | Options, shots, failed trials, choice and rollback point |
-| What is still only a tool idea? | [Roadmap](mob-tool-roadmap.md) | Next experiment, evidence and stop condition |
+| What is still only a tool idea? | [Proposals](../../proposals/INDEX.md) | One row: the idea, what it would save, what would stop it |
 
 If a note and the game disagree, inspect the source before fixing the note. A proposed move never becomes game knowledge by being written down.
 
