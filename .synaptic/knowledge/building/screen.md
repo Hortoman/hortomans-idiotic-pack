@@ -24,15 +24,66 @@ What is on it today and why: [tools, maps and menus](../game/tools-maps.md). Thi
 2. **One home for each thing.** The wheel is the shortcut to it, with the same word, picture and colour. Green is ON, red OFF, blue the choice you are on, grey a word of help.
 3. **The right kind of card:** `switchCard` for on or off, `choiceCard` for a few choices that go round, `onlyIn(dimension, card)` for what works in one place. A form only for what has no card. Twelve in a grid at most, an even number; the first six are seen without scrolling.
 4. **What changes everybody's world** carries `[World]`, and a switch that ends something asks first (`confirmActionDialog`).
-5. **The wheel:** place 5 is always the whole page, the middle always one step out, no place is empty. Never edit its nodes by hand, `make_wheel.py` writes them.
+5. **The wheel:** six keys in a ring (0 at the top, then clockwise to 5), four round the middle (6 to 9), and in the very middle a round key, the hub: Close in the first wheel, Back in one opened from it. The hub comes by itself, you fill 0 to 9. Place 5 is always the whole page, no place is empty. Never edit its nodes by hand, `make_wheel.py` writes them.
 6. **He looks.** One picture of the page is enough; hold it for the next round of tests, not for one errand.
+
+### How a page is declared, opened and left
+
+A page is a value, not a place on a list of pages: `page(title, sub, icon, items, body, grid, extra)`, `form(title, sub, icon, fields)` with fields out of the table `F`, or `action(title, sub, icon, run)`. A constant if it never changes, a function `buildXPage()` if its list depends on something. **To add it, put it among the `items` of its parent;** the card is drawn from its own title, line and icon, and the tap opens it.
+
+```js
+const OWLS_PAGE = page("Owls", "What they do", ICON("mobs"), [
+  switchCard("Hooting", "owlHoot", "At night", ICON("night_vision")),   // owlHoot: its default goes into config.js
+  form("Owl Settings", "How far, how loud", ICON("options"), [F.owlRange]),
+  action("Call one", "It lands beside you", ICON("mobs"), (player, cfg, back) => { callOwl(player); return "close"; }),
+], "", true);                                 // true: cards in a grid
+// in the list of its parent:   OWLS_PAGE,
+// from a script or a key:      open(player, OWLS_PAGE, [buildCheatsPage()])
+```
+
+(An example, made up; the real one to read is `MAP_PAGE`.)
+
+- **Back** is the third argument of `open`: the list of the pages passed through. A tap adds the page you leave; Back opens the last of the list with the rest. An empty list: Back leaves the menu. So whoever opens a page from outside says where Back leads, as `openZooMenu` does.
+- **Who draws the Back card:** `open` itself, whenever there is a way back and the page has no `dock`. A page with a `dock` draws none: `fixedDock(false)` holds Back, `fixedDock(true)` holds Close, for the four tabs. Tabs and dock are drawn only on a grid or a codex page, so **a dock on any other page leaves it without Back.**
+- **Grid:** 2 to 12 cards, the Back card counted; with more it becomes a plain list without a word.
+- **What a `run` gives back:** nothing: the page comes again, fresh. `"close"`: out of the menu. `"async"`: it shows a screen of its own and must call `back` itself.
+- **The game's × ** on a page closes the whole menu; on a form it goes back one page, and so does Save.
+- Never call `show` yourself: `open` goes through `showForm`; a menu of another script uses `showForm` or `askForm` of `forms.js`, which wait behind the chat.
 
 ## A value on the game screen
 
-1. The script writes a short code nobody can see at the end of the subtitle: `§` and a letter for what, `§` and a figure for which. The list stands at the head of `hud.js` and again in `hud_gen.py`: **take a pair no other uses, and write it in both.**
+This is for a **picture**; a number or a text is [easier](#a-number-or-a-text).
+
+1. The script writes a short code nobody can see at the end of the subtitle: `§` and a letter for what, `§` and a figure for which. The list stands at the head of `hud.js` and again in `hud_gen.py`: **take a pair no other uses ([which are taken](#which-codes-are-taken)), and write it in both.**
 2. `hud_gen.py` draws one picture for each code, shown only while the code is there. Never edit `hud_screen.json`.
 3. **Put `§r` between two codes** when the end of one and the start of the next could read as a third (`§0§b`, `§0§d`).
 4. Send only what changed, never the map with it. *It worked when `hud_buttons_test` is silent and `/qol:diag` shows no new warning.*
+
+### A number or a text
+
+It is done today, and needs no new picture and no code. **The lines under the minimap are plain text:** `composeBar` in `hud.js` collects them (the place, the idiot meter, `§7Event §e1:23`, the live diagnosis), and one label drawn by `hud_gen.py` shows whatever comes. So a new value is one more `parts.push(...)` there, in a `try` of its own as its neighbours have, and `hud_gen.py` stays as it is.
+
+- It shows with the map off too. Eight lines at most have a plate behind them, and only in the corner at the top right.
+- With the map on, it is sent when the map is drawn again, 15 ticks or so apart; nothing here runs every tick.
+- **Two colour signs side by side in a line can be a code:** `§a§f` turns the arrow on. Put `§r` or a letter between them.
+- A word that passes: `setActionBar`, above the hotbar. With `§q§j§r` before it, it goes to the plate at the top (what you look at, `targetText`).
+- **A number that stands alone somewhere else on the screen: not done today.** It would need a label of its own in `hud_gen.py`, with its own mark in the subtitle, as `bar_label` has.
+
+### Which codes are taken
+
+The two lists by hand do not agree in everything; the finished file does not lie. From the root, one line for each first sign with its second signs:
+
+```sh
+python3 - <<'P'
+import json, re
+s = json.dumps(json.load(open("QoL_RP/ui/hud_screen.json")), ensure_ascii=False)
+use = {}
+for a, b in re.findall("§(.)§(.)", " ".join(re.findall("'((?:§.)+)'", s))): use.setdefault(a, set()).add(b)
+for a in sorted(use): print("§" + a, *sorted(use[a]))
+P
+```
+
+(`§r o` and `§k`: the hands use `§k§3§r§o§1`, two figures.) A second sign still free under a first one that is in use is the safe choice. A first sign nobody uses yet has not been tried on a phone.
 
 ## Rules that cost us a round each
 

@@ -113,7 +113,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | pack_diag.js | pack-wide Android-first diagnostics (QR 1/2 & 2/2, Live HUD strip via `registerDiagHud`, Record Bug Clip, 2-page Screenshot Cards, Content Log JSON, PC-only copy modal, test spawn roll) |
 | growth.js | gives animals from before 2.37.0 their grown-up parts, so they breed |
 | ddui_probe.js | runtime `@minecraft/server-ui` capability probe (detects `2.0.0` vs DDUI `2.1–2.5+` `CustomForm`/`MessageBox`/`Observable*`/`image`/`multiButtonRow`) |
-| wheel.js | reusable contextual radial wheel (`§q§w`), six slots around and up to three in the centre for Quick HUD Wheel and tamed animal / mount command wheels (`Stay`/`Follow`, `Call Here`, `Ability`, `Pin Map`, `Guide`); a slot that returns `"stay"` keeps the wheel open |
+| wheel.js | reusable contextual radial wheel (`§q§w`), six keys around, four in a grid round the middle and the hub (Close or Back) for Quick HUD Wheel and tamed animal / mount command wheels (`Stay`/`Follow`, `Call Here`, `Ability`, `Pin Map`, `Guide`); a slot that returns `"stay"` keeps the wheel open |
 | zoo.js | the zoo dimension: Hub-first `64x64` tiling, sequential streaming, hover/preload, chests, exhibits (animals only near a player: `tend`), probe |
 | zoo_diag.js | structured JSON diagnostics for zoo load/build/probe runs, summary view, copyable JSON modal & chat dump |
 | zoo_mural.js | the map on the hub's wall with its table: hangs both, asks where to. Picture, model and entity are made by `tools/zoo_mural.py` |
