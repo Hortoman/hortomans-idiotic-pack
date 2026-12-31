@@ -1,5 +1,5 @@
 // THE AMENITIES, DRESSED (T44, greenlit 2026-12-30). Pure: no game. Called from grounds() in zoo_land.js, which hands in its tools { box, stair, slab, F }.
-// Nothing here changes how a race, a fight or a jump works: lanes, court, posts, heights and gaps are where they always were. New is only what stands round, under and over them.
+// Nothing here changes how a race, a fight or a jump works: lanes, heights and gaps are what they were (in 2.92.0 track and court moved 4 east and 3 south, and the court grew to the track). New is only what stands round, under and over them.
 const hash = (a, b, s) => { let h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul(s, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const BUFF = "smooth_sandstone", BASE = "tuff_bricks", DARK = "deepslate_tiles", POST = "deepslate_tile_wall", LAMP = 'lantern ["hanging"=false]', leaf = (t) => `${t}_leaves ["persistent_bit"=true]`;
 const RUIN = ["stone_bricks", "mossy_stone_bricks", "stone_bricks", "cracked_stone_bricks"], CRAG = ["stone", "andesite", "stone", "mossy_cobblestone", "tuff"];
@@ -7,39 +7,28 @@ const from = (list, x, y, z, s) => list[Math.floor(hash(x + y * 3, z - y * 5, s)
 const lampPost = (box, F, x, z) => { box(x, F + 1, z, x, F + 3, z, POST); box(x, F + 4, z, x, F + 4, z, LAMP); };
 const tree = (box, F, x, z, h, wood) => { box(x, F + 1, z, x, F + h, z, `${wood}_log`); for (const [r, a, b] of [[2, h - 1, h], [1, h + 1, h + 1]]) for (let y = a; y <= b; y++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) if ((i || j || y > h) && Math.abs(i) + Math.abs(j) < 2 * r) box(x + i, F + y, z + j, x + i, F + y, z + j, leaf(wood)); };
 
-/** One ring of stands between the court and the track (his word: "you only need a single set of stands for the race track and arena as they are concentrical"): the inner rows look at the court, the outer ones at the track. Four ways in. */
-export const STANDS = { near: 3, far: 8, gate: 2 };
-const RISE = { 3: 1, 4: 1, 5: 2, 6: 3, 7: 2, 8: 1 };             // steps from the court -> how high; 3 is the rail
-export function stands({ box, stair, F }, c, t) {
-  const mx = (c.x0 + c.x1) / 2, mz = (c.z0 + c.z1) / 2;
-  for (let x = c.x0 - 9; x <= c.x1 + 9; x++) for (let z = c.z0 - 9; z <= c.z1 + 9; z++) {
-    const dx = x < c.x0 ? x - c.x0 : x > c.x1 ? x - c.x1 : 0, dz = z < c.z0 ? z - c.z0 : z > c.z1 ? z - c.z1 : 0, d = Math.round(Math.hypot(dx, dz)); if (!d || d > STANDS.far) continue;
-    const gateX = Math.abs(x - mx) <= STANDS.gate && dz !== 0, gateZ = Math.abs(z - mz) <= STANDS.gate && dx !== 0;
-    box(x, F, z, x, F, z, d < 3 ? "sandstone" : BUFF);
-    if (gateX || gateZ) continue;
-    const side = Math.abs(x - mx) === STANDS.gate + 1 && dz !== 0 || Math.abs(z - mz) === STANDS.gate + 1 && dx !== 0, h = RISE[d]; if (!h) continue;
-    if (d === 3) { box(x, F + 1, z, x, F + 1, z, BASE); box(x, F + 2, z, x, F + 2, z, "iron_bars"); continue; }
-    if (h > 1) box(x, F + 1, z, x, F + h - 1, z, d === 6 || side ? BASE : BUFF);
-    if (d === 6) { box(x, F + h, z, x, F + h, z, "dark_oak_planks"); continue; }
-    // a seat is a stair whose back is towards the middle row; on the corners a full plank
-    const up = d < 6 ? 1 : -1, way = dx && dz ? undefined : dx ? (Math.sign(dx) * up > 0 ? "+x" : "-x") : Math.sign(dz) * up > 0 ? "+z" : "-z";
-    box(x, F + h, z, x, F + h, z, way ? stair("dark_oak", way, false) : "dark_oak_planks");
-  }
-  // posts along the middle row and a striped awning over it, open at the four ways in; an arch over each
+/** The stands, outside the track (his order, 2026-12-31): whoever sits there sees the race in front and the fight behind it. Three blocks: a long covered one to the north with its back to the museum,
+ *  a covered one behind the western bend, an open low one to the south, where the ruins begin. The east is left to trees. The start line with clock and bell keeps free. */
+export const STANDS = { north: { z: 34, x0: 63, x1: 121, rows: 4 }, west: { x: 35, z0: 45, z1: 75, rows: 4 }, south: { z: 86, x0: 44, x1: 92, rows: 2 } };
+export function stands({ box, stair, F }, t) {
   const cloth = (i) => (((i % 6) + 6) % 6 < 3 ? "red_wool" : "white_wool");
-  for (const s of [-1, 1]) {
-    const z = s < 0 ? c.z0 - 6 : c.z1 + 6, x = s < 0 ? c.x0 - 6 : c.x1 + 6;
-    for (let i = c.x0; i <= c.x1; i++) if (Math.abs(i - mx) > STANDS.gate) { box(i, F + 8, z - 1, i, F + 8, z + 1, cloth(i)); if ((i - c.x0) % 5 === 0 || i === c.x1) box(i, F + 4, z, i, F + 7, z, POST); }
-    for (let i = c.z0; i <= c.z1; i++) if (Math.abs(i - mz) > STANDS.gate) { box(x - 1, F + 8, i, x + 1, F + 8, i, cloth(i)); if ((i - c.z0) % 4 === 0 || i === c.z1) box(x, F + 4, i, x, F + 7, i, POST); }
-    for (const e of [-1, 1]) { box(mx + 3 * e, F + 1, z, mx + 3 * e, F + 7, z, BASE); box(x, F + 1, mz + 3 * e, x, F + 7, mz + 3 * e, BASE); box(mx + 2 * e, F + 7, z, mx + 2 * e, F + 7, z, stair(BUFF, e > 0 ? "+x" : "-x", true)); box(x, F + 7, mz + 2 * e, x, F + 7, mz + 2 * e, stair(BUFF, e > 0 ? "+z" : "-z", true)); }
-    box(mx - 3, F + 8, z, mx + 3, F + 8, z, BUFF); box(x, F + 8, mz - 3, x, F + 8, mz + 3, BUFF);
-    box(mx, F + 7, z, mx, F + 7, z, 'lantern ["hanging"=true]'); box(x, F + 7, mz, x, F + 7, mz, 'lantern ["hanging"=true]');
-    // the ways out to the track
-    box(mx - 2, F, Math.min(z, s < 0 ? t.z0 + t.wide : t.z1 - t.wide), mx + 2, F, Math.max(z, s < 0 ? t.z0 + t.wide : t.z1 - t.wide), BUFF);
-    const far = s < 0 ? t.x0 + t.wide : t.x1 - t.wide; box(Math.min(x, far), F, mz - 2, Math.max(x, far), F, mz + 2, BUFF);
-    // the two ends of the field: trees, flower beds, lamps
-    const m = Math.round((x + far) / 2); for (const e of [-1, 1]) { tree(box, F, m, Math.round(mz + 11 * e), 5, "oak"); lampPost(box, F, m, Math.round(mz + 4 * e)); for (let i = -3; i <= 3; i++) for (let j = 6; j <= 7; j++) box(m + i, F + 1, Math.round(mz + j * e), m + i, F + 1, Math.round(mz + j * e), i === -3 || i === 3 ? leaf("azalea") : ["poppy", "dandelion", "oxeye_daisy", "cornflower"][(i + j + 9) % 4]); }
-  }
+  // u runs along the stand, v away from the track: v 0 is the rail
+  const block = (u0, u1, rows, at, back, roof) => {
+    const put = (u, y0, v, y1, type) => { const [x, z] = at(u, v); box(x, F + y0, z, x, F + y1, z, type); }, mid = Math.round((u0 + u1) / 2), aisle = (u) => Math.abs(u - mid) <= 1 || (u1 - u0 > 40 && (Math.abs(u - mid) === 15 || Math.abs(u - mid) === 16));
+    for (let u = u0; u <= u1; u++) {
+      for (let v = 0; v <= rows + 1; v++) put(u, 0, v, 0, v ? BUFF : "sandstone"); if (!aisle(u)) { put(u, 1, 0, 1, BASE); put(u, 2, 0, 2, "iron_bars"); }
+      for (let v = 1; v <= rows; v++) { const h = v, end = u === u0 || u === u1; if (h > 1) put(u, 1, v, h - 1, end || v === rows ? BASE : BUFF); put(u, h, v, h, aisle(u) ? stair("sandstone", back, false) : stair("dark_oak", back, false)); }
+      if (roof) { put(u, 1, rows + 1, rows, BASE); put(u, rows + 1, rows + 1, rows + 1, "dark_oak_planks"); for (let v = rows - 2; v <= rows + 1; v++) put(u, rows + 5, v, rows + 5, cloth(u)); if ((u - u0) % 6 === 0 || u === u1) { put(u, rows + 2, rows + 1, rows + 4, POST); } if ((u - u0) % 12 === 6) put(u, rows + 4, rows, rows + 4, 'lantern ["hanging"=true]'); }
+      else if ((u - u0) % 12 === 0 || u === u1) { put(u, rows + 1, rows, rows + 2, POST); put(u, rows + 3, rows, rows + 3, LAMP); }
+    }
+  };
+  const { north: n, west: w, south: s } = STANDS;
+  block(n.x0, n.x1, n.rows, (u, v) => [u, n.z - v], "-z", true); block(w.z0, w.z1, w.rows, (u, v) => [w.x - v, u], "-x", true); block(s.x0, s.x1, s.rows, (u, v) => [u, s.z + v], "+z", false);
+  box(62, F, n.z + 1, n.x1, F, n.z + 2, BUFF); box(w.x + 1, F, w.z0, w.x + 2, F, w.z1, BUFF); box(s.x0, F, s.z - 2, s.x1, F, s.z - 1, BUFF);          // a walk between rail and track
+  // the forecourt at the start: paving from the way out of the hub to clock and bell, lamps, flower beds
+  box(44, F, 31, 61, F, 36, BUFF); for (const x of [45, 60]) lampPost(box, F, x, 32); for (let x = 48; x <= 57; x++) box(x, F + 1, 31, x, F + 1, 31, x % 5 === 3 ? leaf("azalea") : ["poppy", "dandelion", "oxeye_daisy", "cornflower"][x % 4]);
+  for (let x = 48; x <= 57; x++) box(x, F, 31, x, F, 31, "grass_block");
+  for (const z of [44, 60, 76]) tree(box, F, t.x1 + 4, z, 5, "oak"); for (const z of [52, 68]) lampPost(box, F, t.x1 + 3, z);
 }
 /** The track: worn lanes, kerbs on the bends, an arch over the start, flags on the corners. The lanes stay level and clear. */
 export function track({ box, F }, t) {
@@ -49,8 +38,8 @@ export function track({ box, F }, t) {
     if (d === 0 || d === t.wide - 1) { if (bend) box(x, F, z, x, F, z, (x + z) % 4 < 2 ? "red_concrete" : "white_concrete"); }
     else if (hash(x >> 1, z >> 1, 61) < 0.26) box(x, F, z, x, F, z, hash(x, z, 62) < 0.5 ? "packed_mud" : "coarse_dirt");
   }
-  const a = t.x0 + 16; for (const z of [t.z0 - 1, t.z0 + t.wide]) { box(a, F + 1, z, a + 1, F + 10, z, DARK); box(a, F + 1, z, a + 1, F + 1, z, BUFF); }       // high enough for the tallest runner
-  for (let z = t.z0 - 1; z <= t.z0 + t.wide; z++) for (let y = 11; y <= 12; y++) box(a, F + y, z, a + 1, F + y, z, (y + z) % 2 ? "black_concrete" : "white_concrete");
+  const a = t.x0 + 16, z0 = t.z0 - 1; box(a, F + 1, z0, a + 1, F + 10, z0, DARK); box(a, F + 1, z0, a + 1, F + 1, z0, BUFF); box(a, F + 1, z0 - 1, a + 1, F + 5, z0 - 1, DARK); box(a, F + 10, z0 + 1, a + 1, F + 10, z0 + 1, DARK);       // one leg only: the other would stand on the court. High enough for the tallest runner
+  for (let z = t.z0 - 1; z <= t.z0 + t.wide - 1; z++) for (let y = 11; y <= 12; y++) box(a, F + y, z, a + 1, F + y, z, (y + z) % 2 ? "black_concrete" : "white_concrete");
   for (const z of [t.z0 + 1, t.z0 + 4]) box(a, F + 10, z, a, F + 10, z, 'lantern ["hanging"=true]');
   [[t.x0 - 1, t.z0 - 1, "red"], [t.x1 + 1, t.z0 - 1, "yellow"], [t.x0 - 1, t.z1 + 1, "lime"], [t.x1 + 1, t.z1 + 1, "blue"]].forEach(([x, z, k]) => { box(x, F + 1, z, x, F + 8, z, POST); const e = x < t.x1 ? 1 : -1; box(Math.min(x + e, x + 3 * e), F + 7, z, Math.max(x + e, x + 3 * e), F + 8, z, `${k}_wool`); });
 }

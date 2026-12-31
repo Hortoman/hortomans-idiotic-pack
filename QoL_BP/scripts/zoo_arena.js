@@ -22,11 +22,13 @@ export const GUESTS = [["iron_golem", "Iron Golem", 100], ["wither", "Wither", 6
 const EXTRA = [{ id: HUMBABA, name: "Humbaba", hp: 2440, boss: true, icon: "textures/items/qol_humbaba_eye" }, ...GUESTS], GRIEF = "qol:arena_grief";
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
 const zoo = () => { try { return world.getDimension(ZOO_ID); } catch { return undefined; } };
-const watchers = () => world.getAllPlayers().filter((p) => p.dimension.id === ZOO_ID && Math.hypot(p.location.x - (COURT.x0 + COURT.x1) / 2, p.location.z - (COURT.z0 + COURT.z1) / 2) < 40);
+const watchers = () => world.getAllPlayers().filter((p) => p.dimension.id === ZOO_ID && Math.hypot(p.location.x - (COURT.x0 + COURT.x1) / 2, p.location.z - (COURT.z0 + COURT.z1) / 2) < 62);
 
 export const fighters = (data = ZOO) => [...EXTRA, ...data.mobs.filter((m) => m.hp > 0 && !m.id.startsWith("qol:look_") && !m.id.startsWith("qol:humbaba") && !NEVER.includes(m.id)).sort((a, b) => a.name.localeCompare(b.name))];
 export const damageOf = (m) => m.bite || Math.max(1, Math.round(m.hp / 10));            // one that never bites still kicks
-const spot = (team, i, many) => ({ x: team ? COURT.x1 - 3.5 : COURT.x0 + 4.5, y: FLOOR + 1, z: (COURT.z0 + COURT.z1 + 1) / 2 + (many > 1 ? (i ? 3.5 : -3.5) : 0) });
+const MID = (COURT.x0 + COURT.x1 + 1) / 2, APART = 14;          // the animals look for a foe within 40 blocks (make_arena.py), so they begin nearer than the ends of the field
+/** Red has the far, eastern half, blue the one with the bell. */
+const spot = (team, i, many) => ({ x: MID + (team ? -APART : APART), y: FLOOR + 1, z: (COURT.z0 + COURT.z1 + 1) / 2 + (many > 1 ? (i ? 3.5 : -3.5) : 0) });
 
 let bout = null, loop = null;
 const boss = kit.fights;
@@ -63,7 +65,7 @@ function enter(player, all) {
     const { mob, team, at } = f;
     try {
       const e = f.e = dim.spawnEntity(mob.id, { ...at, y: at.y + (mob.up ?? 0) });
-      e.addTag(TAG); if (!solo) e.addTag(TEAM_TAG[team]); e.nameTag = `${TEAMS[team]}§r ${mob.name}`;
+      try { e.setRotation({ x: 0, y: team ? -90 : 90 }); } catch {} e.addTag(TAG); if (!solo) e.addTag(TEAM_TAG[team]); e.nameTag = `${TEAMS[team]}§r ${mob.name}`;
       try { e.addEffect("water_breathing", 1000000, { showParticles: false }); } catch {}
       if (!mob.guest) system.run(() => { try { if (e.getProperty("qol:stage") !== undefined) e.triggerEvent("qol:adult"); e.triggerEvent("qol:arena_" + (solo ? "wait" : team ? "blue" : "red")); } catch (err) { warnOnce("arena-wait", err); } });
       bout.list.push(f);
@@ -91,12 +93,12 @@ export function startBout(player) {
   if (all.some((f) => f.mob.guest)) peace(true);
   bout = { list: [], t0: system.currentTick, winner: null, solo, foe: null, long: big || all.some((f) => f.mob.guest) ? LONGEST * 4 : LONGEST };
   if (big) {                                                                       // first he, with all his lightning; the others when he has left the post
-    const c = { x: Math.floor(MID), y: FLOOR + 1, z: Math.floor((COURT.z0 + COURT.z1) / 2) }, mine = bout;
-    try { big.boss = ceremony(dim, c, { r: 6, altars: false, reach: 15, box: { x: 12, z: 6.5 }, tags: [TAG, TEAM_TAG[big.team]], foes: solo ? undefined : () => mine.list.filter((f) => f.team !== big.team && alive(f)).map((f) => f.e) }); big.boss.arena = true; }
+    const mz = (COURT.z0 + COURT.z1 + 1) / 2, side = big.team ? -1 : 1, c = { x: Math.floor(MID) + side * 18, y: FLOOR + 1, z: Math.floor(mz) }, mine = bout;          // on his own half, his post at its far end, his face to the other one (and, red or alone, to the bell)
+    try { big.boss = ceremony(dim, c, { r: side > 0 ? 109 : 309, altars: false, base: { x: MID, y: FLOOR + 1, z: mz }, reach: 34, box: { x: 35, z: 14.5 }, tags: [TAG, TEAM_TAG[big.team]], foes: solo ? undefined : () => mine.list.filter((f) => f.team !== big.team && alive(f)).map((f) => f.e) }); big.boss.arena = true; }
     catch (err) { warnOnce("arena-humbaba", err); say(player, "§cHumbaba could not be raised here."); clearBout(); return false; }
     bout.list.push(big); bout.waits = all.filter((f) => f !== big);
   } else if (!enter(player, all)) return false;
-  if (solo && !big) say(player, `§e${bout.list[0].mob.name} waits. Step into the other half to fight it.`);
+  if (solo && !big) say(player, `§e${bout.list[0].mob.name} waits on the red half. Step onto the blue one, by the bell, to fight it.`);
   loop = system.runInterval(timed("zoo_arena", () => { try { step(); } catch (e) { warnOnce("arena-step", e); } }), 1);
   return true;
 }
@@ -104,7 +106,6 @@ export function startBout(player) {
 const hpOf = (e) => { try { return e.getComponent("minecraft:health")?.currentValue; } catch { return undefined; } };
 const alive = (f) => f.boss ? [...boss.values()].includes(f.boss) && !["dying", "over"].includes(f.boss.stage) : !!f.e?.isValid && hpOf(f.e) !== 0;
 const send = (f, what) => { if (f.boss || f.mob.guest) return; try { f.e.triggerEvent("qol:arena_" + what); } catch (e) { warnOnce("arena-event", e); } };
-const MID = (COURT.x0 + COURT.x1 + 1) / 2;
 const onCourt = (p, m = 0) => p.dimension.id === ZOO_ID && p.location.x >= COURT.x0 - m && p.location.x <= COURT.x1 + 1 + m && p.location.z >= COURT.z0 - m && p.location.z <= COURT.z1 + 1 + m && p.location.y < FLOOR + 6;
 const end = (watching, winner, text) => { bout.winner = winner; for (const f of bout.list.filter(alive)) send(f, "wait"); for (const p of watching) say(p, text); };
 
@@ -114,7 +115,7 @@ function soloStep(watching) {
   if (f.boss) return;          // he looks for you himself, and leaves when nobody is left
   if (f.mob.guest) return;          // so does the game's own beast
   if (!bout.foe) {
-    const p = world.getAllPlayers().find((q) => onCourt(q) && q.location.x >= MID && hpOf(q) !== 0);
+    const p = world.getAllPlayers().find((q) => onCourt(q) && q.location.x < MID && hpOf(q) !== 0);
     if (p) { bout.foe = p; send(f, "solo"); say(p, "§a§lFIGHT!"); }
     return;
   }

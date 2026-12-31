@@ -24,8 +24,13 @@ def recipe3(name, body, kind, extra_c=None):
 def item(ident, icon, comps=None, category="equipment"):
     wj(f"{H}/items/{ident}.json", {"format_version": "1.21.60", "minecraft:item": {"description": {"identifier": "qol:" + ident, "menu_category": {"category": category}},
         "components": {"minecraft:icon": {"textures": {"default": "qol_" + ident}}, **(comps or {})}}})
+# damage of one bullet or pellet, and pellets: the same numbers as scripts/lasergun.js (guns_test compares them)
+DAMAGE = {"gun": {"iron": 5, "gold": 6, "copper": 7}, "rifle": {"iron": 4, "gold": 5, "copper": 6}}; PELLET, PELLETS = 3, {"iron": 7, "gold": 8, "copper": 10}
+def says(name, kind, m):
+    """the blue line of a sword, but for each bullet: the real one (minecraft:damage) would also make the gun a club"""
+    k = kind.replace("postal_", ""); return f"{name}\n\n\u00a7r\u00a79" + (f"+{DAMAGE[k][m]} Attack Damage per bullet\n\u00a7r\u00a77Bursts of 2" if k in DAMAGE else f"+{PELLET} Attack Damage per pellet\n\u00a7r\u00a77{PELLETS[m]} pellets, bursts of 2") + "\u00a7r"
 for g, (name, colour, kind, m) in GUNS.items():
-    item(g, g, {"minecraft:max_stack_size": 1, "minecraft:hand_equipped": True, "minecraft:use_modifiers": {"use_duration": 3600.0, "movement_modifier": 1.0}}, "equipment" if kind in PATTERN else "none")
+    item(g, g, {"minecraft:display_name": {"value": says(name, kind, m)}, "minecraft:max_stack_size": 1, "minecraft:hand_equipped": True, "minecraft:use_modifiers": {"use_duration": 3600.0, "movement_modifier": 1.0}}, "equipment" if kind in PATTERN else "none")
     M = {"item": METALS[m][2]}; key = {"M": M, "R": {"item": "minecraft:redstone"}, "T": {"item": "qol:tantalum"}}
     if kind in PATTERN:
         recipe3(g, {"tags": ["crafting_table"], "pattern": PATTERN[kind], "key": key, "result": {"item": "qol:" + g}}, "minecraft:recipe_shaped")
@@ -65,14 +70,15 @@ wj(RP + "/animations/qol_laser_gun.animation.json", {"format_version": "1.8.0", 
     "animation.qol_laser_gun.third": {"loop": True, "bones": {"gun": {"rotation": [90, 0, 0], "position": [0, 13, -3]}}},
     # 2.87.0: v.k is 1 at a shot and falls to 0; v.rest is 1 while the rifle cools. Only while the button is held, so a gun at rest is exactly where he approved it
     "animation.qol_laser_gun.shot": {"loop": True, "bones": {"kick": {"position": [0, "v.k * v.push * 0.15", "v.k * v.push"], "rotation": ["-v.k * v.climb + v.rest * 14", 0, "v.rest * 6"]}, "flash": {"scale": "v.k > 0.55 ? 1 : 0", "rotation": [0, 0, "v.shot * 70"]}}}}})
+GAP = 2
 def kick(kind):
-    """the same rhythm as scripts/lasergun.js: [ticks between shots, how far back, how many degrees up, shots until too hot, ticks to cool]"""
-    wait, push, climb, shots, cool = {"gun": (10, .9, 7, 0, 0), "shotgun": (30, 2.2, 16, 0, 0), "postal": (30, 2.2, 16, 0, 0), "rifle": (3, .55, 1.6, 30, 40), "postal_rifle": (3, .55, 1.6, 45, 40)}[kind]; last = min(wait, 6)
+    """the same rhythm as scripts/lasergun.js: [ticks from burst to burst, how far back, how many degrees up, bursts until too hot, ticks to cool]; the second round comes GAP ticks after the first"""
+    wait, push, climb, shots, cool = {"gun": (12, .9, 7, 0, 0), "shotgun": (34, 2.2, 16, 0, 0), "postal": (34, 2.2, 16, 0, 0), "rifle": (7, .6, 1.9, 15, 40), "postal_rifle": (7, .6, 1.9, 23, 40)}[kind]; last = min(wait - GAP, 6)
     held_for = "q.main_hand_item_max_duration - (q.main_hand_item_use_duration - q.frame_alpha + 1.0)"          # ticks the button is down: Mojang's own bow
     out = [f"v.on = q.main_hand_item_use_duration > 0.0;", f"v.t = v.on ? math.max(0.0, {held_for}) : 0.0;"]
     if shots: out += [f"v.t = math.mod(v.t, {wait * (shots - 1) + cool}.0);", f"v.rest = v.t > {wait * (shots - 1) + 1}.0 ? 1.0 : 0.0;"]
     else: out += ["v.rest = 0.0;"]
-    return out + [f"v.shot = math.floor(v.t / {wait}.0);", f"v.k = (v.on && !v.rest) ? math.max(0.0, 1.0 - math.mod(v.t, {wait}.0) / {last}.0) : 0.0;", "v.k = v.k * v.k;" if wait > 3 else "v.k = v.k * 1.0;", f"v.push = {push};", f"v.climb = {climb};"]
+    return out + [f"v.shot = math.floor(v.t / {wait}.0);", f"v.u = math.mod(v.t, {wait}.0);", f"v.k = (v.on && !v.rest) ? (v.u < {GAP}.0 ? 1.0 - v.u / {GAP + 1}.0 : math.max(0.0, 1.0 - (v.u - {GAP}.0) / {last}.0)) : 0.0;", "v.k = v.k * v.k;", f"v.push = {push};", f"v.climb = {climb};"]
 wj(RP + "/render_controllers/qol_laser_gun.json", {"format_version": "1.10.0", "render_controllers": {"controller.render.qol_laser_gun": {
    "geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"]}}})
 for g, (name, colour, kind, m) in GUNS.items():

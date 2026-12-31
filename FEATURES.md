@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.91.1. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.92.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -304,15 +304,19 @@ Bone + copper nugget, or bone + gold nugget. Name-tag a tamed mount and ride it 
 ### Guns (2.22.0, works in the owner's test, 2026-12-27; rifle, new models and handling 2.87.0, untested)
 ![handgun, shotgun, assault rifle, and both with their cat](images/guns.png)
 
-| Gun | Craft | Per shot | Damage |
-|---|---|---|---|
-| Iron / gold / copper **handgun** | 3 metal, redstone, tantalum (`MMM` / `RT`) | 1 tantalum nugget, 2 a second | 1 / 1.5 / 2 hearts |
-| Iron / gold / copper **shotgun** | 4 metal, redstone, tantalum (`MMM` / `MRT`) | 4 nuggets, 1 every 1.5 s | 8 pellets, up to 4 / 6 / 8 hearts point blank |
-| Iron / gold / copper **assault rifle** | 4 metal, redstone, 2 tantalum (`MMM` / `TRT` / `M`) | 1 nugget for 4 shots, 6.7 a second | 0.5 / 0.75 / 1 heart |
-| **"Is this a postal reference?"** | use a shotgun on a cat or ocelot at arm's length (the cat is used up) | 4 nuggets | like the shotgun, tighter spread, cat cry, flying cat |
-| **"Is this still a postal reference?"** | use an assault rifle on a cat or ocelot (the cat is used up) | like the rifle | like the rifle, half the spread, 45 shots before it is too hot; the cat cries higher the hotter it gets, and one flies with every tenth shot |
+**Every gun fires bursts of two (2.92.0, untested):** one pull or each beat of a held button is two rounds a tenth of a second apart. The item itself says its damage per bullet, in blue, as swords do.
 
-**Heat.** The rifle starts almost straight (0.4 degrees) and spreads to 3 as it heats; crouching halves that. After 30 shots in a row (about 4.4 s) it is too hot for 2 seconds, then goes on by itself. Letting go cools it.
+| Gun | Craft | A nugget gives | Bursts | Damage per bullet, iron / gold / copper |
+|---|---|---|---|---|
+| **Handgun** | 3 metal, redstone, tantalum (`MMM` / `RT`) | 4 rounds (was 1) | 1.7 a second | **5 / 6 / 7** (was 2 / 3 / 4) |
+| **Assault rifle** | 4 metal, redstone, 2 tantalum (`MMM` / `TRT` / `M`) | 8 rounds (was 4) | 2.9 a second | **4 / 5 / 6** (was 1 / 1.5 / 2) |
+| **Shotgun** | 4 metal, redstone, tantalum (`MMM` / `MRT`) | half a blast (was a quarter) | 1 each 1.7 s | **3 per pellet for all**; 7 / 8 / 10 pellets a blast: up to 42 / 48 / 60 for both |
+| **"Is this a postal reference?"** | use a shotgun on a cat or ocelot at arm's length (the cat is used up) | like the shotgun | same | same, half the spread, cat cry, flying cat |
+| **"Is this still a postal reference?"** | use an assault rifle on a cat or ocelot (the cat is used up) | like the rifle | same | same, half the spread, 46 rounds before it is too hot; the hotter, the higher the cat cries, and one flies with every tenth round |
+
+Damage counts as on swords: 2 is one heart. In the 1.7 s between two double blasts a handgun deals 28 / 34 / 40 and a rifle 39 / 49 / 58, so a shotgun up close is worth a rifle.
+
+**Heat.** The rifle starts almost straight (0.4 degrees) and spreads to 3 as it heats; crouching halves that. After 30 rounds in a row (5 s) it is too hot for 2 seconds, then goes on by itself. Letting go cools it.
 **For all guns.** A head counts 1.5 times (not for shotguns, nor on animals that carry no head above their back). Shots pass through your mount and every tamed animal. On a touch screen or a controller, a shot that would miss a monster by 2.5 degrees or less is turned onto it, up to 32 blocks. The hit sound is higher for a head and low for a kill. The gun kicks and flashes in the hand.
 
 1 tantalum makes 9 nuggets. Aliens carry the iron gun and drop it 1 death in 4.
@@ -479,8 +483,8 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 ![the seven rooms, each from its gate, from above and from the side](images/zoo_safari.jpg)
 
 **The amenities, dressed (2.84.0, untested).** Races, fights and jumps work as before.
-* **One ring of stands** between the race track and the arena: the inner rows look at the fights, the outer rows at the races. Four gates, a striped awning, a rail in front.
-* **Race track:** an arch over the start (tall enough for every runner), kerbs in the bends, worn lanes, flags.
+* **Stands outside the race track (2.92.0):** a long covered one to the north, one behind the western bend, a low open one towards the ruins. From each you see the race in front and the fight behind it. The whole ground moved 4 blocks east and 3 south, 7 blocks clear of the museum.
+* **Race track:** a sign over the start (tall enough for every runner), kerbs in the bends, worn lanes, flags.
 * **Ruins to jump:** the platforms are now a broken causeway, a row of column stumps, two crags and a keep with the ladder. Every gap and height is the old one.
 * **Climbing crags** instead of the cobblestone walls, as high and as sheer as those.
 * **The residence** in the museum's stone, with a slate roof, a staircase, a fireplace, beds, a balcony, two pavilions, the pool and a garden.
@@ -489,7 +493,7 @@ One continuous map of 8,192 x 4,096 blocks made from real Martian altitude data.
 
 **The race track (2.58.0, untested).** South-east corner. Tap the **race post** beside the chequered line: tap up to four animals in the pictured list (the same one as often as you like, swimmers too), then start. They appear in their lanes, wait 3 seconds, run one lap at their own speed (swimmers swim it, fliers fly low) and wait at the line until you run it again or choose others. They cannot hurt anyone. **Your own lap:** cross the line and go round; the time runs on screen and your best is kept.
 
-**The fighting arena (2.62.0, untested).** A court in the race track's infield with a red and a blue end. Tap the **arena post**: tap up to four picks in the pictured list (1 and 3 red, 2 and 4 blue), then start. They are set on each other at once and fight **for real**: the game's own attacks, shots and health. Pick only one and it waits until you step into the other half, then goes for you. **Bosses too:** Humbaba (he begins with his whole summoning, lightning and all; the others come when he is off his post), Wither, Warden, Elder Guardian, Ravager and the iron golem. Nothing on the court breaks. Winners stay standing; 3 minutes without a winner is a draw.
+**The fighting arena (2.62.0, untested).** A court that fills the whole inside of the race track (77 x 35 since 2.92.0) with a red and a blue half. Tap the **bell**, right beside the race clock at the start line: tap up to four picks in the pictured list (1 and 3 red, 2 and 4 blue), then start. They are set on each other at once and fight **for real**: the game's own attacks, shots and health. Pick only one and it waits on the red half until you step onto the blue one, by the bell, then goes for you. **Bosses too:** Humbaba (he hangs at the far end of his own half, facing the other one, and begins with his whole summoning, lightning and all; the others come when he is off his post), Wither, Warden, Elder Guardian, Ravager and the iron golem. Nothing on the court breaks. Winners stay standing; 3 minutes without a winner is a draw.
 
 **The performance hall (2.71.0, works on Android).** South-east corner, beside the platforms, with a green, yellow and red bar over the door. Tap the **performance post**, or from anywhere `/qol:diag` > **Performance** > **Run the Performance Test**: it takes you there and starts by itself.
 - **Automatic Test** (untested in game), about 9 minutes, all by itself. Start it, put the device down with the screen on (charger, long screen timeout), come back when you like: the board waits, and one picture is enough. Fifteen rows; each begins with the empty hall and goes on with more and more of one thing: a made-up body in seven builds (plain, more faces, boxes, bones, bones that hold still, holes, backs not drawn) and once with the map off, 10 to 80 of them; then five animals, 5 to 40 of each, and Diprotodons drawn in groups. The first row comes again at the end, to see what the heat of the device does.
@@ -513,6 +517,29 @@ The boss of the Tower of Babel. He hangs from his post on the summit from the st
 - **He leaves** the Broken Hilt and the Eye of Humbaba, in the flash of the last bolt.
 - **The songs** are not in this download (Raining Blood, Blood and Thunder, Repulsive, Through Silver in Blood): they play only with the separate music pack turned on.
 - **To try him:** Cheats > World & Cheats > **Boss kit** puts enchanted netherite on you and gives every laser gun, blades, bow, potions, apples and totems. The page **Humbaba** takes you to his post, runs the whole summoning on any flat ground, or starts at any of the four bodies.
+
+### The Pale Hydra (2.92.0, untested)
+![its four phases](images/f_hydra.webp)
+
+A pale, blind thing, made and not born, with rusty stakes in its back. Some 25 blocks from tail to snout. Its teeth are its voice: when they chatter it gathers itself, when they stop it strikes.
+- **Where:** at the bottom of [its cave](#the-cenote-2920-untested), limp, in the light. Come within 16 blocks or hit it and it wakes. Leave, or die, and it sleeps again with all its health. Killed, it is gone from that cave for good.
+- **Phase 1, whole (420):** hit the head until it cracks.
+- **Phase 2, the mouth opens four ways (340), and phase 3, two heads with a laced chest (420):** stun the heads and it goes down. Then you have 16 seconds to climb it and tear out the stakes on its neck, later on its ribs.
+- **Phase 4, laid open (420):** both heads herd you into the teeth of its chest. The last stakes sit at the hips.
+- **The twins:** it tears in two. Nothing to hit now. Stand so that a bite meant for you lands on the other half; enough of that and they turn on each other, and what is left runs into red goop.
+- **Bait its charge into a dripstone pillar** and it knocks itself off its feet.
+- **It chews.** Caught in its teeth you lose health bite by bite. If you die there you run into a puddle yourself, over the things you carried.
+- **Lasers** reach its real limbs but count for 40 percent, so that nobody ends it from the far wall.
+- **It leaves nothing yet.** Its gift will be one of four, with the Eye of Humbaba, for a last arena that does not exist yet.
+- **To try it:** Cheats > World & Cheats > Zoo & Worlds > **The Pale Hydra**: the whole fight on flat ground, any phase, the nearest cave, or a cave dug 40 blocks in front of you.
+
+### The cenote (2.92.0, untested)
+![the hole from above, the shaft, the hall, all of it cut open](images/cenote.jpg)
+
+The hydra's cave, a different one each time. In the Overworld, on any dry land that is not too steep: one wish in 0.84 square kilometres, against one try in 0.41 for Babel, which takes only three kinds of land. It is dug when somebody comes within 120 blocks, in about 25 seconds, **in land you already know too**. Never where something is built, and not beside a tower.
+- **The hole:** 12 to 16 blocks across, then a shaft of about 80 to 100, with a shelf winding down its wall. For the last stretch: vines on hanging roots.
+- **The hall:** 76 to 82 across, 24 to 28 high, its floor around y -45. 11 to 15 dripstone pillars, moss and fern where the light falls, glow berries over the water.
+- **The stream** comes in by one tunnel, follows the wall and leaves by another. Both tunnels end in caves of your world if there are any within reach; if not, in a spring and a pool.
 
 ### Tower of Babel
 Not timed: it generates with the world in plains, deserts and savannas (2.72.0, untested, new chunks only). First only its middle stands on the horizon. Come near and the whole tower appears around it with its pit already open, in about 20 seconds (short freezes are possible); then the land around slopes to meet the rim. 192 x 192, from bedrock to the build limit.
@@ -652,5 +679,5 @@ Diet rules punish: Christian meat on Friday, Jewish/Muslim pork, Satanist vegeta
 | Fill tools (on since 2.20.0) | 3 corners, up to 32 per side / 8192 volume |
 | Mob health bars | 4 s over mobs you hit, with Milk / Shear / Breed tags (aliens and lurkers included since 2.11.0; not lasers, idiots, the saucer or paintings) |
 | Maps | [minimap](#minimap-2640-untested-in-game), full-screen map, side view (crouch), sonar with ping, death trail, death coordinates |
-| See yourself from behind (in the next version, untested) | third person by itself on anything you ride (boats and horses too), in the grip of Humbaba, a scorpion, whip spider or whip scorpion, and in the saucer's beam. Off the mount: back at once. After a grab: when your feet touch the ground, 1.5 s at most. Back means the view of your own Minecraft settings, normally first person. The perspective button does nothing meanwhile. The camera stands 8 blocks behind on mosasaur, elasmosaur and Hatzegopteryx, about 4 on the rest. Switch: Settings > Controls & HUD |
+| See yourself from behind (2.92.0, untested) | third person by itself on anything you ride (boats and horses too), in the grip of Humbaba, the Pale Hydra, a scorpion, whip spider or whip scorpion, and in the saucer's beam. Off the mount: back at once. After a grab: when your feet touch the ground, 1.5 s at most. Back means the view of your own Minecraft settings, normally first person. The perspective button does nothing meanwhile. The camera stands 8 blocks behind on mosasaur, elasmosaur and Hatzegopteryx, about 4 on the rest. Switch: Settings > Controls & HUD |
 | Night vision (on), crossbow swap, durability warning, creeper leap (Beta) | |

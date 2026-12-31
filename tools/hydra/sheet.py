@@ -11,7 +11,7 @@ def dots(step=2):
     for b in _c: _c[b] = [np.concatenate(z) for z in zip(*_c[b])]
     return _c
 def draw(b, name, t, W=440, H=300, yaw=40, pitch=14, sc=.92, F=None):
-    F = F or A.frames(b, name); j = min(len(F) - 1, round(t * V.FPS)); o = V.Pose(F[j]).bones(); info = A.M[b][name][3]; o = I.placed(o, info["place"], j / V.FPS) if info.get("place") else o; P, C, N = [], [], []; shift = np.zeros(3)
+    F = F or A.frames(b, name); j = min(len(F) - 1, round(t * V.FPS)); o = V.Pose(F[j]).bones(); info = A.M[b][name][3]; o = I.placed(o, info["place"], j / V.FPS, info) if info.get("place") else o; P, C, N = [], [], []; shift = np.zeros(3)
     for k, (p, c, n) in dots().items():
         if b[0] == "R" and (k[-1] == "L" or k[:2] == "wt" or k == "lace") or b[0] == "L" and (k[-1] == "R" or k[:2] == "cd" or k == "lace") or k == "lace" and F[j][1 if 1 in F[j] else -1].lace < .5: continue
         R, q = o[k]; P.append(p @ R.T + q); C.append(c); N.append(n @ R.T)

@@ -2,7 +2,7 @@
 description: "Laser guns, shotguns, postal cat, coltan and tantalum, Martian Beacon: his picks and my choices"
 type: knowledge
 status: active
-updated: "2026-12-27"
+updated: "2026-12-31"
 tags: [game, guns, mars]
 ---
 
@@ -18,6 +18,14 @@ Numbers and recipes: `FEATURES.md`, "Guns". Here, the decisions.
 - Coltan only on Mars, but alien towns and the Tomb hold enough to leave: ore, furnaces, treasure, and redstone too.
 - **Martian Beacon** (id `qol:return_pad`): 8 tantalum around 1 redstone. Open sky, 3 seconds, both ways; to Mars it takes you where you last were or died. One appears on Earth at the first abduction, so nobody loses their things there.
 
+
+## 2.92.0 (2026-12-31, his order, untested in game)
+
+- **His words:** the lowest tier above the old highest; less ammunition; all guns fire two rounds in close succession at about their old rate, a little lower, with stronger bullets; damage per bullet written on the item as swords do; one pellet for all shotguns, better ones throw more; a blast up close worth what a rifle or pistol deals until the next.
+- **How I read "without altering the rate":** a burst comes about as often as a shot did (handgun 12 ticks for 10; shotgun 34 for 30); the rifle keeps its rounds per second (2 in 7 ticks for 2 in 6). Numbers in `FEATURES.md`.
+- The blue line is part of the item's name (`display_name` with line breaks), because the real `minecraft:damage` would make the gun a club too. It therefore also shows in the pop-up over the hotbar.
+- **Bodies made of limbs** (`BODIES_OF_LIMBS`, `lasers.js`): a ray asks the boss kit which limb it meets. The hydra takes 40 % of a laser (`S.light`, my choice): else a rifle would end a phase in 12 seconds from a safe distance.
+- Same numbers in `lasergun.js` and `make_lasers.py`; `guns_test` compares them.
 
 ## 2.87.0 (2026-12-30, untested in game)
 
