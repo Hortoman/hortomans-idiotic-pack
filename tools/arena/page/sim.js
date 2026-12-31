@@ -5,7 +5,7 @@ import * as Hum from "./scripts/humbaba.js"; import * as Hyd from "./scripts/hyd
 import { BODIES_OF_LIMBS } from "./scripts/lasers.js";
 import { ACTS as WORM_ACTS } from "./scripts/nyar_worms_data.js";
 import { MOBS, WAYS, GEAR } from "./roster.js";
-import { KNOWN } from "./known.js";
+import { KNOWN } from "./known.js"; import * as Star from "./scripts/humbaba_summit.js"; import { rite, tower } from "./conductor.js"; import { SCORES } from "./scores.js";
 
 const Y = 100, RING = 30, D = Math.PI / 180, two = (v) => Math.round(v * 100) / 100, flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const KIT = { humbaba: { m: Hum, K: Hum.kit, r: 1.25 }, hydra: { m: Hyd, K: Hyd.kit, r: 2.2 }, nyar: { m: Nya, K: Nya.kit, r: 1.5 } }, KITS = Object.entries(KIT);
@@ -25,7 +25,7 @@ export function fight(setup, { seed = 1 } = {}) {
   // ---- the world: flat ground, no walls, nothing to hide behind
   const dim = { id: "minecraft:overworld",
     getBlock({ x, y, z }) { const k = `${x},${y},${z}`, id = blocks.get(k) ?? (y < Y ? "minecraft:stone" : "minecraft:air"); return { typeId: id, isAir: id === "minecraft:air", isLiquid: false, location: { x, y, z }, dimension: dim, setType(q) { blocks.set(k, q); } }; },
-    runCommand: () => ({ successCount: 1 }), playSound() {}, spawnItem: (i, l) => ({ typeId: i.typeId, location: { ...l }, isValid: true, clearVelocity() {}, extinguishFire() {}, applyImpulse() {}, remove() { this.isValid = false; } }),
+    runCommand: () => ({ successCount: 1 }), playSound(id, at, o = {}) { if (at && !setup.quiet) add("snd", id, two(at.x), two(at.y - Y), two(at.z), two(o.pitch ?? 1), o.volume ?? 1); }, spawnItem: (i, l) => ({ typeId: i.typeId, location: { ...l }, isValid: true, clearVelocity() {}, extinguishFire() {}, applyImpulse() {}, remove() { this.isValid = false; } }),
     spawnParticle(id, l) { if (l && dust.length < 48) dust.push([/flame|fire/.test(id) ? 1 : /soul/.test(id) ? 2 : /smoke|ring/.test(id) ? 3 : /heart/.test(id) ? 4 : /dark/.test(id) ? 5 : /muck/.test(id) ? 6 : 0, two(l.x), two(l.y - Y), two(l.z)]); },
     getEntities: (q) => [...ents].filter((e) => q?.tags ? q.tags.every((g) => e.tags.includes(g)) : e.typeId.startsWith("qol:")),
     spawnEntity(id, l) { if (/lightning/.test(id)) { add("bolt", two(l.x), two(l.y - Y), two(l.z)); return {}; } return body(id, l); } };
@@ -61,16 +61,22 @@ export function fight(setup, { seed = 1 } = {}) {
 
   // ---- the two sides
   const fightsOf = (u) => { const out = []; for (const [k, f] of KIT[u.boss].K.fights) if (String(f.id ?? k).startsWith(u.uid)) out.push(f); return out; };
-  const live = (e) => !!e && e.isValid && e.hp > 0, ripe = new Set(["fight", "lie", "sleep"]);
-  const bodiesOf = (u) => u.beaten ? [] : u.boss ? fightsOf(u).filter((f) => f.e?.isValid && ripe.has(f.stage) && !f.buried).map((f) => Object.assign(f.e, { f })) : live(u.e) ? [u.e] : [];
+  let wave = 1, calm = 0; const live = (e) => !!e && e.isValid && e.hp > 0, ripe = new Set(["fight", "lie", "sleep"]);
+  const bodiesOf = (u) => u.beaten ? [] : u.pending ? [] : u.boss ? fightsOf(u).filter((f) => f.e?.isValid && ripe.has(f.stage) && !f.buried).map((f) => Object.assign(f.e, { f })) : live(u.e) ? [u.e] : [];
   let around = [[], []]; const enemies = (team) => around[1 - team];
   const wormsOf = (team) => units.filter((u) => u.team === team && u.boss === "nyar").flatMap((u) => { const P = fightsOf(u)[0]?.party; return P ? [...P.B.list].filter((w) => w.e.isValid && w.act !== "enter" && w.act !== "wither").map((w) => Object.assign(w.e, { wormy: w })) : []; });
+  /** Humbaba's whole ritual, as on the summit: the four gifts by the clock, the star, the eye, the first bolt. From there on he fights */
+  function ritual(u, base, o) {
+    const r = u.team ? 211 : 11, f = u.star = Hum.standing(dim, base, { ...o, r, base, altars: true }); u.given = 0; Hum.hang(f); add("star", Star.points(r), [1, 2, 3, 4].map((i) => { const a = Star.altar(i, r); return [a.x, a.z]; }), [0, 1, 2, 3, 4].map((i) => Star.rays(i, r)));
+    for (let i = 1; i < 5; i++) waiting.push([now() + 50 + (i - 1) * 150, () => { u.given = i; add("given", i); dim.playSound("respawn_anchor.charge", { x: Star.points(r)[i][0], y: Y, z: Star.points(r)[i][1] }, { pitch: 0.6 }); waiting.push([now() + 18, () => { add("lit", i, i === 4 ? 28 : 0); Hum.strike(f, i, i === 4); }]); }]); return f;
+  }
   function enter(u, i, many) {
     const side = u.team ? 1 : -1, big = !!u.boss, x = (i - (many - 1) / 2) * (big ? 9 : many > 5 ? 2.6 : 4), z = side * (big ? 11 : 13 + (i % 2) * 1.5), from = { x, y: Y, z }, yaw = u.team ? 180 : 0, foes = () => enemies(u.team);
     if (u.boss) {
       const { m, K } = KIT[u.boss], base = { x: 0, y: Y, z: 0 }, o = { id: u.uid, reach: 27, foes, yaw }; let f;
       if (u.boss === "nyar") { f = m.begin(dim, base, { ...o, ph: +u.ph || 1 }); f.e.teleport(from); f.loc = { ...from }; f.yaw = yaw; }
       else if (u.boss === "hydra") { f = K.start(dim, base, o); f.yaw = yaw; f.loc = { ...from }; if (u.ph === "twins") m.tear(f, from); else m.stand(f, u.ph || "1", from); }
+      else if (u.ph === "0") f = ritual(u, base, o);
       else { f = K.start(dim, base, o); f.yaw = yaw; f.loc = { ...from }; const up = K.S.bodies[u.ph || "1"].acts.roar ? "roar" : "stagger"; K.body(f, u.ph || "1", up, from); f.stage = "change"; f.q.push({ at: f.clock + K.S.bodies[u.ph || "1"].acts[up].n, fn: () => K.ready(f) }); }
       u.first = f.ph; return;
     }
@@ -80,7 +86,7 @@ export function fight(setup, { seed = 1 } = {}) {
     } else { const M = MOBS[u.kind], e = u.e = body((M.pack ? "qol:" : "minecraft:") + u.kind, from, { M, max: M.hp, w: M.w, low: M.h, eye: M.h * 0.85, firm: M.still, kb: M.kb ?? 0 }); e.hp = M.hp; if (M.fly) e.location.y = Y + M.fly; }
     u.e.unit = u; u.e.rot = yaw; whose.set(u.e.id, u);
   }
-  setup.teams.forEach((list, team) => list.forEach((q, i) => { const u = { ...q, team, n: units.length, uid: `u${units.length}|`, dealt: 0, boss: KIT[q.kind] ? q.kind : undefined }; units.push(u); enter(u, i, list.length); }));
+  setup.teams.forEach((list, team) => list.forEach((q, i) => { const u = { ...q, team, n: units.length, uid: `u${units.length}|`, dealt: 0, boss: KIT[q.kind] ? q.kind : undefined }; units.push(u); if (q.wave > 1) u.pending = true; else enter(u, i, list.filter((v) => !(v.wave > 1)).length); }));
   world.getAllPlayers = () => units.filter((u) => u.kind === "player" && live(u.e)).map((u) => u.e);
 
   // ---- hitting
@@ -92,10 +98,11 @@ export function fight(setup, { seed = 1 } = {}) {
   /** a mob or an arrow meets a boss: the way it does on the zoo's court */
   function strikeBoss(x, n, who, cause = "entityAttack") { const { K } = kitOf(x); if (K.S.own) { for (const b of BODIES_OF_LIMBS) if (b.owns(x)) { b.blow(x, n, who); break; } } else { if (harm(x, n, { damagingEntity: who, cause }) !== false && cause === "entityAttack") K.onStruck({ hitEntity: x, damagingEntity: who }); } }
   function strike(e, x, n, up = 0.3) { const dx = x.location.x - e.location.x, dz = x.location.z - e.location.z, d = Math.hypot(dx, dz) || 1; if (x.boss) return strikeBoss(x, n, e); if (harm(x, n, { damagingEntity: e }) && !x.firm) x.applyKnockback({ x: dx / d * 0.7, z: dz / d * 0.7 }, up); }
-  function shoot(e, x, n, kind = 0, miss = 0.9, speed = 1.6) { const L_ = x.boss ? soft(x.f).filter((s) => x.boss.k !== "hydra" || /^head/.test(s[3])) : [], q = x.boss ? poseOf(x.f)?.[L_[Math.floor(Math.random() * L_.length)]?.[0] ?? 0] : undefined, s = [e.location.x, e.location.y + e.eye, e.location.z], r = () => rnd(-miss, miss), w = x.f || x.boss ? { x: 0, z: 0 } : x.walk ?? { x: 0, z: 0 }, base = q ? [...q] : [x.location.x, x.location.y + x.low * 0.6, x.location.z], far = Math.hypot(base[0] - s[0], base[2] - s[2]) / speed, to = [base[0] + w.x * far * 0.8 + r(), base[1] + r() * 0.5, base[2] + w.z * far * 0.8 + r()], l = Math.hypot(to[0] - s[0], to[1] - s[1], to[2] - s[2]); arrows.push({ e, x, s, to, n: Math.max(2, Math.round(l / speed)), t: 0, dmg: n, kind }); }
+  const d0 = (e, x) => x.boss ? gap(e, x) : flat(e.location, x.location);
+  function shoot(e, x, n, kind = 0, miss = 0.9, speed = 1.6, ray = false) { const L_ = x.boss ? soft(x.f).filter((s) => x.boss.k !== "hydra" || /^head/.test(s[3])) : [], q = x.boss ? poseOf(x.f)?.[L_[Math.floor(Math.random() * L_.length)]?.[0] ?? 0] : undefined, s = [e.location.x, e.location.y + e.eye, e.location.z], r = () => rnd(-miss, miss), w = x.f || x.boss ? { x: 0, z: 0 } : x.walk ?? { x: 0, z: 0 }, base = q ? [...q] : [x.location.x, x.location.y + x.low * 0.6, x.location.z], far = Math.hypot(base[0] - s[0], base[2] - s[2]) / speed, to = [base[0] + w.x * far * 0.8 + r(), base[1] + r() * 0.5, base[2] + w.z * far * 0.8 + r()], l = Math.hypot(to[0] - s[0], to[1] - s[1], to[2] - s[2]); arrows.push({ e, x, s, to, n: Math.max(2, Math.round(l / speed)), t: 0, dmg: n, kind, ray }); }
   function fly() {
     for (const a of arrows) if (++a.t === a.n) { const x = a.x; if (!x.isValid) continue;
-      if (!x.boss) { if (Math.hypot(a.to[0] - x.location.x, a.to[2] - x.location.z) < x.w / 2 + (a.kind ? 1.6 : 0.45)) { if (harm(x, a.dmg, { damagingEntity: a.e, cause: "projectile" }) && a.kind) x.addEffect("wither", 60); } if (a.kind) add("puff", two(a.to[0]), two(a.to[1] - Y), two(a.to[2])); continue; }
+      if (!x.boss) { if (Math.hypot(a.to[0] - x.location.x, a.to[2] - x.location.z) < x.w / 2 + (a.kind ? 1.6 : 0.45)) { if (a.ray) x.ouch = 0; if (harm(x, a.dmg, { damagingEntity: a.e, cause: "projectile" }) && a.kind) x.addEffect("wither", 60); if (a.ray && x.hp <= 0) dim.playSound("qol.gun.kill", x.location); } if (a.kind) add("puff", two(a.to[0]), two(a.to[1] - Y), two(a.to[2])); continue; }
       if (!ripe.has(x.f.stage)) continue; const M = poseOf(x.f); if (!M) continue; let best = 9; for (const [i, j, r] of soft(x.f)) best = Math.min(best, seg(a.to, M[i], M[j]) - r); if (a.kind) add("puff", two(a.to[0]), two(a.to[1] - Y), two(a.to[2])); if (best > (a.kind ? 1.4 : 0.7)) continue;
       const { K } = kitOf(x); K.onShot({ source: a.e, location: { x: a.to[0], y: a.to[1], z: a.to[2] }, getEntityHit: () => ({ entity: x }) }); if (!K.S.own) harm(x, a.dmg, { damagingEntity: a.e, cause: "projectile" }); }
     arrows = arrows.filter((a) => a.t < a.n);
@@ -144,6 +151,10 @@ export function fight(setup, { seed = 1 } = {}) {
     if (warned || weak || twins) { if (e.G.shield && W.shield > M.way && mid < 6 && !(e.broke > t + t0) && !twins) { e.guard = e.isSneaking = true; show(e, "guard"); return; } const key = f && f.e.boss.k + f.ph + f.act; if (f && M.told !== M.at) { M.told = M.at; M.opt = W.tries ? Object.keys(OUTS)[Math.floor(Math.random() * 7)] : W.knows ? KNOWN[key]?.[0] : undefined; if (W.tries && !weak && !twins) (setup.lessons ??= []).push(M.now = { key, act: f.act, opt: M.opt, had: e.hits ?? 0, hit: 0 }); }
       if (M.opt && !weak && !twins) { const [da, dr] = OUTS[M.opt]; go(e, c.x + Math.cos(a + da) * Math.max(1, mid + dr), c.z + Math.sin(a + da) * Math.max(1, mid + dr), 0.28); show(e, "run"); return; }
       const out = M.way < 0.5 ? 0.25 : 1.05, r = twins ? 13 : W.bow ? 15 : W.sharp ? Math.min(9, mid + 2.5) : 10; go(e, c.x + Math.cos(a + M.side * out) * r, c.z + Math.sin(a + M.side * out) * r, 0.28); show(e, "run"); if (!twins && mid < 14) e.rot += 180; return; }
+    if (W.gun) {                                                                    // the pack's own guns: the lasergun from afar, the shotgun when they are close. He runs all the time, as one does
+      const close = d0(e, x) < 5.5, want = close ? 6.5 : 10, crowd = enemies(e.unit.team).filter((q) => flat(q.location, l) < 6).length; go(e, c.x + Math.cos(a + 0.45 * M.side) * want, c.z + Math.sin(a + 0.45 * M.side) * want, crowd > 2 ? 0.3 : 0.24); show(e, "aim"); if (t < (e.ready ?? 0)) return; const at = { x: l.x, y: l.y + 1.4, z: l.z };
+      if (close) { e.ready = t + 34; dim.playSound("qol.gun.shotgun", at, { pitch: 1 }); for (let i = 0; i < 10; i++) shoot(e, x, 3, 0, 0.9, 4.5, true); } else { e.ready = t + 12; dim.playSound("qol.gun.handgun", at, { pitch: 1 }); shoot(e, x, 7, 0, 0.35, 5, true); } return;
+    }
     if (W.bow) { go(e, c.x + Math.cos(a + 0.25 * M.side) * 13, c.z + Math.sin(a + 0.25 * M.side) * 13, t % 30 < 18 ? 0.07 : 0.26); show(e, "aim"); if (t % 30 === 17) shoot(e, x, 9, 0, 0.45, 2.6); return; }
     const reach = f ? 4.4 : 2.9, d = f ? gap(e, x) : gap(e, x), off = Math.hypot(at.x - l.x, at.z - l.z), dip = W.dips ? (t % 70 < 16 ? 2.6 : 6) : x.boss?.k === "hydra" ? 1.7 : f ? 3.2 : 1.9, b = Math.atan2(l.z - at.z, l.x - at.x);
     go(e, at.x + Math.cos(b + M.side * W.round) * dip, at.z + Math.sin(b + M.side * W.round) * dip, off > 5 ? 0.28 : 0.23);
@@ -173,27 +184,36 @@ export function fight(setup, { seed = 1 } = {}) {
   function frame() {
     const A = [], main = new Map(); for (const [, { K }] of KITS) for (const f of K.fights.values()) if (f.e) main.set(f.e.id, f);
     for (const e of ents) { const l = e.location, at = [two(l.x), two(l.y - Y), two(l.z)];
-      if (e.unit) { A.push([e.n, e.typeId.replace("minecraft:", ""), e.clip ?? "stand", t - (e.since ?? 0), ...at, Math.round(e.rot * 10) / 10, 0, e.hp / e.max]); continue; } if (/plate|egg/.test(e.typeId)) continue;
+      if (e.unit) { A.push([e.n, e.typeId.replace("minecraft:", ""), e.clip ?? "stand", t - (e.since ?? 0), ...at, Math.round(e.rot * 10) / 10, 0, e.hp / e.max, e.unit.team]); continue; } if (/plate|egg/.test(e.typeId)) continue;
       const i = e.props["qol:act"] ?? 0, f = main.get(e.id), x = e.typeId === "qol:nyar_worm" ? (e.props["qol:kind"] ?? 0) * 4 + (e.props["qol:fat"] ?? 0) : e.typeId === "qol:hydra_goop" ? (e.props["qol:small"] ? 1 : 0) : e.props["qol:jolt"] ? e.props["qol:jolt"] * 100 + Math.min(99, joltAge(e)) : e.props["qol:coat"] ?? 0;
       A.push([e.n, e.typeId, i, f ? Math.round((f.t ?? 0) * 10) / 10 : age(e, i), ...at, Math.round((f ? f.yaw : e.rot) * 10) / 10, x, -1]); }
-    for (let i = dead.length - 1; i >= 0; i--) { const e = dead[i]; if (t - e.gone > 40) { dead.splice(i, 1); continue; } A.push([e.n, e.typeId.replace("minecraft:", ""), "dead", t - e.gone, two(e.location.x), two(Math.max(0, e.location.y - Y - (t - e.gone) * 0.2)), two(e.location.z), Math.round(e.rot), 0, 0]); }
-    const U = units.map((u) => { if (!u.boss) return [u.e.hp > 0 ? u.e.hp / u.e.max : 0, "", u.e.clip ?? ""]; const F = fightsOf(u); if (u.beaten || !F.length) return [0, "", ""]; const g = F.filter((f) => f.e?.isValid), m = g[0]; if (!m) return [0, F[0]?.ph ?? "", ""]; const h = m.e.boss ? Math.max(0, m.e.hp) / m.e.boss.b.health : 0, worms = m.party ? m.party.B.list.size : 0, s = m.party?.second?.e?.isValid && m.party.second !== m ? m.party.second : undefined; return [["dying", "over"].includes(m.stage) || m.dead && !m.party ? 0 : m.party?.A.ph === 4 ? m.party.A.standing().reduce((x, T) => x + T.hp / T.max, 0) / Math.max(1, m.party.A.standing().length) : h, g.map((f) => f.ph).join("+"), g.map((f) => f.act).join(" + "), worms, s ? s.e.hp / s.e.boss.b.health : -1, m.both ? m.both.anger : -1]; });
-    const air = []; for (const [, { K }] of KITS) for (const f of K.fights.values()) for (const q of f.air ?? []) air.push([two(q.q[0]), two(q.q[1] - Y), two(q.q[2]), !f.ph || KITS[0][1].K.fights.get(f.id) !== f && ![...KITS[0][1].K.fights.values()].includes(f) ? 2 : f.ph === "3" ? 5 : f.ph[0] === "4" ? 7 : 6, 0]); for (const a of arrows) { const u = a.t / a.n; air.push([...a.s.map((c, i) => two(c + (a.to[i] - c) * u - (i === 1 ? Y - Math.sin(u * Math.PI) * (a.kind ? 0 : 0.5) : 0))), a.kind, Math.round(Math.atan2(-(a.to[0] - a.s[0]), a.to[2] - a.s[2]) / D)]); }
+    for (let i = dead.length - 1; i >= 0; i--) { const e = dead[i]; if (t - e.gone > 40) { dead.splice(i, 1); continue; } A.push([e.n, e.typeId.replace("minecraft:", ""), "dead", t - e.gone, two(e.location.x), two(Math.max(0, e.location.y - Y - (t - e.gone) * 0.2)), two(e.location.z), Math.round(e.rot), 0, 0, e.unit?.team]); }
+    const U = units.map((u) => { if (u.pending) return [1, "", "on the way"]; if (!u.boss) return [u.e.hp > 0 ? u.e.hp / u.e.max : 0, "", u.e.clip ?? ""]; const F = fightsOf(u); if (u.beaten || !F.length) return [0, "", ""]; const g = F.filter((f) => f.e?.isValid), m = g[0]; if (!m) return [0, F[0]?.ph ?? "", ""]; const h = m.e.boss ? Math.max(0, m.e.hp) / m.e.boss.b.health : 0, worms = m.party ? m.party.B.list.size : 0, s = m.party?.second?.e?.isValid && m.party.second !== m ? m.party.second : undefined; return [["dying", "over"].includes(m.stage) || m.dead && !m.party ? 0 : m.party?.A.ph === 4 ? m.party.A.standing().reduce((x, T) => x + T.hp / T.max, 0) / Math.max(1, m.party.A.standing().length) : h, g.map((f) => f.ph).join("+"), g.map((f) => f.act).join(" + "), worms, s ? s.e.hp / s.e.boss.b.health : -1, m.both ? m.both.anger : -1]; });
+    const air = []; for (const [, { K }] of KITS) for (const f of K.fights.values()) for (const q of f.air ?? []) air.push([two(q.q[0]), two(q.q[1] - Y), two(q.q[2]), !f.ph || KITS[0][1].K.fights.get(f.id) !== f && ![...KITS[0][1].K.fights.values()].includes(f) ? 2 : f.ph === "3" ? 5 : f.ph[0] === "4" ? 7 : 6, 0]); for (const a of arrows) { const u = a.t / a.n; air.push([...a.s.map((c, i) => two(c + (a.to[i] - c) * u - (i === 1 ? Y - Math.sin(u * Math.PI) * (a.kind || a.ray ? 0 : 0.5) : 0))), a.ray ? 8 : a.kind, Math.round(Math.atan2(-(a.to[0] - a.s[0]), a.to[2] - a.s[2]) / D)]); }
     const out = { A, U, E: ev, S: air, P: dust }; ev = []; dust = []; return out;
   }
-  const beaten = (u) => { if (u.beaten) return true; if (!u.boss) return !live(u.e); const F = fightsOf(u); if (!F.length || F.every((f) => f.stage === "over" || f.stage === "dying" || f.dead && !f.party) || F.some((f) => f.party?.done)) return true;
+  const beaten = (u) => { if (u.pending) return false; if (u.beaten) return true; if (!u.boss) return !live(u.e); const F = fightsOf(u); if (!F.length || F.every((f) => f.stage === "over" || f.stage === "dying" || f.dead && !f.party) || F.some((f) => f.party?.done)) return true;
     if (u.boss === "hydra" && F.every((f) => f.ph === "5")) return true; const a = F[0].ph; if (u.only && a !== u.first && !(u.boss === "humbaba" && a[0] === "4" && u.first[0] === "4")) return true; return false; };
-  const strength = (u) => u.beaten ? 0 : !u.boss ? Math.max(0, u.e.hp / u.e.max) : (() => { const order = { humbaba: ["1", "2", "3", "4"], hydra: ["1", "2", "3", "4", "R"], nyar: ["1", "2", "3", "4"] }[u.boss], F = fightsOf(u).filter((f) => f.e?.isValid); if (!F.length) return 0; if (u.boss === "nyar" && F[0].party.A.ph === 4) { const A = F[0].party.A, now = Math.min(1, A.standing().reduce((x, T) => x + T.hp / T.max, 0)); return u.only ? now : now / (4 - Math.max(0, order.indexOf(u.first))); } const i = u.only ? 0 : Math.max(0, order.indexOf(F[0].ph === "L" ? "R" : F[0].ph[0])), first = u.only ? 0 : Math.max(0, order.indexOf(u.first === "L" ? "R" : u.first[0])), n = u.only ? 1 : order.length - first; return (n - (i - first) - 1 + Math.max(0, F[0].e.hp / (F[0].e.boss?.b.health || 1))) / n; })();
+  const strength = (u) => u.pending ? 1 : u.beaten ? 0 : !u.boss ? Math.max(0, u.e.hp / u.e.max) : (() => { const order = { humbaba: ["1", "2", "3", "4"], hydra: ["1", "2", "3", "4", "R"], nyar: ["1", "2", "3", "4"] }[u.boss], F = fightsOf(u).filter((f) => f.e?.isValid); if (!F.length) return 0; if (u.boss === "nyar" && F[0].party.A.ph === 4) { const A = F[0].party.A, now = Math.min(1, A.standing().reduce((x, T) => x + T.hp / T.max, 0)); return u.only ? now : now / (4 - Math.max(0, order.indexOf(u.first))); } const i = u.only ? 0 : Math.max(0, order.indexOf(F[0].ph === "L" ? "R" : F[0].ph[0])), first = u.only ? 0 : Math.max(0, order.indexOf(u.first === "L" ? "R" : u.first[0])), n = u.only ? 1 : order.length - first; return (n - (i - first) - 1 + Math.max(0, F[0].e.hp / (F[0].e.boss?.b.health || 1))) / n; })();
+  // ---- the music: the same conductor as the music page (tools/sound/conductor.js), listening to what really happens here
+  const him = units.find((u) => u.boss === "humbaba"), band = setup.quiet ? undefined : him ? rite(SCORES.humbaba) : !units.some((u) => u.boss) && setup.floor ? tower(SCORES.babel) : undefined, HEAVY = { ravager: 3, warden: 5, iron_golem: 3, wither: 6 }; let last;
+  function listen() {
+    if (!band) return; let O; if (him) { const f = fightsOf(him).find((q) => q.stage !== "over"); O = band.step(t, { given: him.given ?? 0, f: f ? { ph: f.ph, act: f.act, t: f.t, stage: f.stage } : undefined, dead: him.beaten && !f }, true); }
+    else { const P = units.filter((u) => u.kind === "player" && live(u.e)).map((u) => u.e); if (!P.length && !last) return; const near = (e) => P.some((p) => flat(p.location, e.location) < 20); O = band.step(t, units.reduce((s, u) => s + (u.kind !== "player" && live(u.e) && near(u.e) ? HEAVY[u.kind] ?? 1 : 0), 0), setup.floor, true); last = true; }
+    for (const o of O) add("mus", o);
+  }
+  /** Babel comes in waves: the next one when the floor is empty and he has had a moment to breathe */
+  function waves() { if (!units.some((u) => u.pending)) return; if (units.some((u) => u.wave && !u.pending && live(u.e))) { calm = 0; return; } if (++calm < 130) return; calm = 0; wave = Math.min(...units.filter((u) => u.pending).map((u) => u.wave)); const L = units.filter((u) => u.pending && u.wave === wave); add("wave", wave); L.forEach((u, i) => { u.pending = false; enter(u, i, L.length); const a = i / L.length * 6.283 + wave, l = u.e.location; l.x = Math.cos(a) * 25; l.z = Math.sin(a) * 25; }); }
   const limit = setup.limit ?? 9600; let end = 0, result;
   function tick() {
     if (end && t > end) return null; t++; system.currentTick++; waited();
     for (const [when, fn] of waiting.filter((q) => q[0] <= now())) { try { fn(); } catch (e) { console.warn("later: " + e); } } waiting = waiting.filter((q) => q[0] > now());
     around = [0, 1].map((team) => units.filter((u) => u.team === team).flatMap(bodiesOf)); for (const e of [...ents]) if (e.unit && live(e)) mortal(e);
     for (const [k, { K }] of KITS) for (const f of [...K.fights.values()]) { if (k === "nyar" && f.second) continue; if (K.fights.get(f.id) !== f) continue; (k === "hydra" ? Hyd.step : K.step)(f); const hp = f.e?.hp ?? 0; if (f.e) { const u = units[+/^u(\d+)/.exec(f.id ?? "")?.[1]]; if (u) whose.set(f.e.id, u); } if (K.S.own) share(f, f.sawE === f.e?.id ? (f.sawHp ?? 0) - hp : 0); if (f.sawE === f.e?.id && hp < (f.sawHp ?? 0) - 0.5 && f.e?.isValid) add("hurt", two(f.loc.x), two(f.loc.y - Y + 2.4), two(f.loc.z), Math.round(f.sawHp - hp)); f.sawE = f.e?.id; f.sawHp = hp; }
-    fly(); physics(); const F = frame();
+    waves(); fly(); physics(); listen(); const F = frame();
     for (const u of units) if (!u.beaten && beaten(u)) { u.beaten = true; u.fell ??= t; if (u.boss) F.E.push(["falls", u.n]); }
     for (const u of units) if (u.boss && !u.beaten) { const p = fightsOf(u).map((f) => f.ph).join("+"); if (p !== u.was) { F.E.push(["body", u.n, p]); u.was = p; } }
-    if (!end) { const left = [0, 1].map((k) => units.some((u) => u.team === k && !u.beaten)); if (!left[0] || !left[1] || t >= limit) { const S = [0, 1].map((k) => { const l = units.filter((u) => u.team === k); return l.reduce((a, u) => a + strength(u), 0) / l.length; }); result = { winner: left[0] && !left[1] ? 0 : left[1] && !left[0] ? 1 : -1, late: left[0] && left[1], ticks: t, left: S, units: units.map((u) => ({ kind: u.kind, team: u.team, alive: !u.beaten, dealt: Math.round(u.dealt), fell: u.fell, left: strength(u) })) }; end = t + (setup.quiet ? 0 : 130); F.E.push(["end", result.winner]); } }
+    if (!end) { const left = [0, 1].map((k) => units.some((u) => u.team === k && !u.beaten)); if (!left[0] || !left[1] || t >= limit) { const S = [0, 1].map((k) => { const l = units.filter((u) => u.team === k); return l.reduce((a, u) => a + strength(u), 0) / l.length; }); result = { winner: left[0] && !left[1] ? 0 : left[1] && !left[0] ? 1 : -1, late: left[0] && left[1], ticks: t, left: S, units: units.map((u) => ({ kind: u.kind, team: u.team, alive: !u.beaten, dealt: Math.round(u.dealt), fell: u.fell, left: strength(u) })) }; end = t + (setup.quiet ? 0 : him?.beaten ? 340 : 130); F.E.push(["end", result.winner]); } }
     return F;
   }
   return { tick, units, get result() { return result; }, get t() { return t; }, problems };
