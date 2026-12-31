@@ -8,7 +8,7 @@ tags: [building, bosses, testing]
 
 # The boss test arena
 
-His order (2026-12-31): "a boss testing artifact that can pit any against each other or a team of mobs and players". His page: <https://claude.ai/artifact/SRpki41xN9stGQeUBHLJ3U> (he made it public on 2026-12-31: update it only when he says so, with `shared_live` public; slug `cdebbf05-0a77-46b9-a659-47277815806b`). Update that one, never make a second.
+His order (2026-12-31): "a boss testing artifact that can pit any against each other or a team of mobs and players". His page: <https://claude.ai/artifact/SRpki41xN9stGQeUBHLJ3U> (he made it public on 2026-12-31 and wants it **updated after every step** (his answer, 2026-12-31), with `shared_live` public; slug `cdebbf05-0a77-46b9-a659-47277815806b`). Update that one, never make a second.
 
 - **What it is:** red against blue, up to 14 a side: Humbaba, pale hydra, Nyarlathotep (from any body, or that body only), players (five ways to play, four sets of gear), six mobs of the game, nine of the pack. Watch it, scrub, or "Odds of 20 fights". A number (`seed`) makes each fight repeat exactly.
 - **Real:** the bosses' own scripts, models, moves, sheets. **Made up:** court, mob and player heads, the box figures. So it is a mock test, never "tested in game".
@@ -40,6 +40,8 @@ His order (2026-12-31): "a boss testing artifact that can pit any against each o
 | one good, three archers | 6 | 16 | 10 |
 
 Harder than 2.103.0 (18, 15, 15 for the good one) because chains land. Open: the careless one does as well as the good one against Humbaba (trading blows works too well); the hit-and-run player never beats him; how often the wished chain happens: in bodies 3 and 4 the dung hits one time in four and the sword then follows, rarely caught by a good player. How hard Nyarlathotep should be alone is his decision.
+
+**2.106.1:** Humbaba good 9, average 6; hydra good 19, average 10; Nyarlathotep good 7, average 0. **His word: all three almost equally hard**, they lead up to a Demiurge. Tuned at the end of T59.
 
 ## Found and repaired on the way
 

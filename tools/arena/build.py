@@ -35,6 +35,7 @@ for f in sorted(RP.glob("entity/*.entity.json")):
     if not re.match(r"(humbaba_(phase[1-4]|dying|erased|skin|torn)|hydra_([1-5rl]|goop)\.|nyar)", f.name): continue
     d = json.loads(f.read_text())["minecraft:client_entity"]["description"]; i = d["identifier"]; k = i.split(":")[1]; clips = {n[1:]: anims[a] for n, a in d["animations"].items() if re.fullmatch(r"a\d+", n) and a in anims}; coats = list(d["textures"].values()); s = d.get("scripts", {}).get("scale", "1"); more = {}
     if k == "nyar_worm": clips |= {n: anims[a] for n, a in d["animations"].items() if n.startswith("fat")}; more["worm"] = 1; s = 1
+    if k in ("hydra_r", "hydra_l"): clips |= {n: anims[a] for n, a in d["animations"].items() if n.startswith("j") and a in anims}; more["jolt"] = 1          # what is laid over the gallop
     if k == "hydra_goop": clips = {"0": anims[d["animations"]["run"]]}; more["small"] = .17; s = 1
     if k in ("hydra_r", "hydra_l"): more["hide"] = {"hydra_r": ["*L", "wt*", "lace"], "hydra_l": ["*R", "cd*", "lace"]}[k]
     if "erased" in k: coats = coats[::2] + coats[-1:]; more["every"] = 2
