@@ -72,6 +72,12 @@
     },
     "qol_floor_carcass": {
       "textures": "textures/blocks/qol_floor_carcass"
+    },
+    "qol_bark_slab": {
+      "textures": "textures/blocks/qol_bark_slab"
+    },
+    "qol_floor_open_cone": {
+      "textures": "textures/blocks/qol_floor_open_cone"
     }
   }
 }

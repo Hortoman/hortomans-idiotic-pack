@@ -1572,6 +1572,7 @@ export const ZOO = {
  "blocks": [
   "qol:ant_egg",
   "qol:arena_post",
+  "qol:bark_slab",
   "qol:brown_terracotta_redstone_ore",
   "qol:coltan_ore",
   "qol:lab_post",

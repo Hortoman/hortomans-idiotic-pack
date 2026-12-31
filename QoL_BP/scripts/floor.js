@@ -198,6 +198,7 @@ export function floorCommand(text, player) {
   if (word === "day" && /^\d{1,3}$/.test(n ?? "")) { skipDays(Number(n)); return say(`§6${n} days later§f: day ${today()}.`); }
   if (!player) return say(`${Object.keys(records()).length} squares known, day ${today()}`);
   if (word === "log") return say(LOG.goTo(player));
+  if (word === "fire") return say(FIRE.goTo(player));
   say(tellFloor(player));
 }
 export function initFloor() {

@@ -10,7 +10,8 @@
           "cone",
           "horn",
           "ash",
-          "holes"
+          "holes",
+          "open_cone"
         ],
         "qol:side": [
           "ground",
@@ -112,6 +113,17 @@
           "minecraft:material_instances": {
             "*": {
               "texture": "qol_floor_holes",
+              "render_method": "alpha_test"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('qol:mark') == 'open_cone'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "qol_floor_open_cone",
               "render_method": "alpha_test"
             }
           }
