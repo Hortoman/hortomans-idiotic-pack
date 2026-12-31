@@ -5,6 +5,7 @@ import { world, system } from "@minecraft/server";
 import { mayEnter } from "./ecosystem.js";
 import { warnOnce } from "./util.js";
 import { SQUARE, SIGN, TAG, squareOf, recordOf, records, touch, changed, today, luck, resting, rest, floorOn, overworld, around, isWood, wild, free, crowns, logsIn, carpentry, farFromMounds, watched, groundAt, sortOf, sign, put, strew, sprout, later, soon, save, unloaded } from "./floor.js";
+import { inStretch } from "./floor_fire.js";
 
 export const SOUND = 1, LIVED = 2, SOFTENED = 3, EARTH = 4, TREES = 5;
 const NAMES = ["gone", "sound", "lived in", "soft", "black earth", "young trees"];
@@ -127,7 +128,7 @@ function seek(c) {
   const { x, y: eye, z } = c.player.location, taken = (i, j) => recordOf(i, j)?.log !== undefined;
   for (let n = 0; n < SPOTS; n++) {
     const turn = Math.random() * Math.PI * 2, d = NEAR + Math.random() * (FAR - NEAR), a = Math.floor(x + Math.cos(turn) * d), b = Math.floor(z + Math.sin(turn) * d), i = squareOf(a), j = squareOf(b);
-    if (!inner(a) || !inner(b) || taken(i, j) || watched(c.players, a, eye, b, NEAR)) continue;
+    if (!inner(a) || !inner(b) || taken(i, j) || inStretch(a, b) || watched(c.players, a, eye, b, NEAR)) continue;
     if (!c.dim.isChunkLoaded({ x: a, y: eye, z: b })) continue;                                    // a refused question costs seventy times a good one
     const y = clearing(c.dim, a, b); if (y === undefined) continue;
     let log; const side = Math.floor(Math.random() * 4);

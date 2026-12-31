@@ -6,7 +6,7 @@ import { wood, ticks, jobs, loops, gap } from "./floor_wood.mjs";
 const F = await import("./scripts/floor.js"), G = await import("./scripts/floor_grave.js"), N = await import("./scripts/nests.js");
 let bad = 0; const ok = (c, m) => { if (!c) bad++; console.log((c ? "ok   " : "FAIL ") + m); };
 const warned = []; console.warn = (t) => warned.push(t);
-const { LOG } = await import("./scripts/floor_log.js"); delete LOG.look;                  // no log here, unless a test writes one
+const { LOG } = await import("./scripts/floor_log.js"); const { FIRE } = await import("./scripts/floor_fire.js"); delete LOG.look; for (const k of ["look", "day"]) delete FIRE[k];                  // no log here, unless a test writes one
 
 world.setDynamicProperty("qol:nest_salt", 7);
 const mounds = {}; for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) mounds[`${i},${j}`] = { s: 0 };

@@ -77,7 +77,7 @@ function look(c) {
     if (g[0] === FERNS) { if (now - begins(g) > DUE[0][0] + REST * 24) forget(r, g); continue; }
     const [step, , x, y, z] = g; let to = due(g, now); if (step >= to || !loaded(c.dim, x, y, z, 3)) continue;
     if (!c.force && watched(c.players, x, y, z, CLOSE)) { if (step >= LOW) continue; to = step + 1; }      // one may see it sink, a finger or a leaf at a time; the ring and the ferns wait for his back
-    if (still(c.dim, g)) advance(c.dim, g, to); else giveUp(c.dim, r, g);
+    if (still(c.dim, g)) { advance(c.dim, g, to); if (step < RING && to >= RING && r.l) r.l--; } else giveUp(c.dim, r, g);      // a hole in the litter: the fire of this square comes later
     if (!c.force) return true;
   }
   strays(c); return false;

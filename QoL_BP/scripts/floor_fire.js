@@ -7,6 +7,7 @@ import { world, system, BlockVolume } from "@minecraft/server";
 import { timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
 import { SQUARE, DEEP, SIGN, squareOf, recordOf, records, touch, changed, save, today, luck, overworld, around, isWood, wild, carpentry, logsIn, farFromMounds, watched, sortOf, sign, put, later, unloaded } from "./floor.js";
+import { CARCASS } from "./floor_grave.js";
 
 const X = 0, Y = 1, Z = 2, WAY = 3, SHOWN = 4, DAY = 5, MARKS = 6;
 const DUE = 1, BUSY = 2, THIN = 4;                             // smoke has stood; litter was not deep in time, so trades worked; the last fire was a narrow one
@@ -30,9 +31,11 @@ const allowed = () => world.gameRules.mobGriefing !== false && world.gameRules.d
 const at = (p, u, v) => { const s = p[WAY] % 2 ? -u : u; return p[WAY] < 2 ? { x: p[X] + s, z: p[Z] + v } : { x: p[X] + v, z: p[Z] + s }; };
 const grain = (x, z, n = 0) => (Math.imul(x + n * 31, 73856093) ^ Math.imul(z - n * 17, 19349663)) >>> 7;
 const span = (p, side) => { const [a, b] = p[WAY] < 2 ? [U, V] : [V, U]; return [{ x: p[X] - a - side, y: p[Y] - STEEP - side, z: p[Z] - b - side }, { x: p[X] + a + side, y: p[Y] + STEEP + side, z: p[Z] + b + side }]; };
-/** Nothing built within 8 blocks? Marks of the floor and bark on the ground are no house. A block of another trade is. */
-const quiet = (dim, p, also = [SIGN, BARK]) => { const wide = span(p, 8); return wild(dim, ...wide, also) && !carpentry(dim, ...wide, p[Y] + 1); };
+/** Nothing built within 8 blocks? Marks of the floor, bark on the ground and a small body are no house: the embers go round them. */
+const quiet = (dim, p, also = [SIGN, BARK, CARCASS]) => { const wide = span(p, 8); return wild(dim, ...wide, also) && !carpentry(dim, ...wide, p[Y] + 1); };
 const loaded = (dim, p) => { const [a, b] = span(p, 8); return [[a.x, a.z], [a.x, b.z], [b.x, a.z], [b.x, b.z], [p[X], p[Z]]].every(([x, z]) => dim.isChunkLoaded({ x, y: p[Y], z })); };
+/** Would a log here lie in a stretch, or so near that it could not burn? */
+export const inStretch = (x, z) => around(squareOf(x), squareOf(z)).some(([i, j]) => { const p = recordOf(i, j)?.fire; return p && p[WAY] >= 0 && Math.hypot(p[X] - x, p[Z] - z) < U + 8 + 6; });
 const seen = (players, p) => [-U, 0, U].some((u) => { const q = at(p, u, 0); return watched(players, q.x, p[Y], q.z, CLOSE); });
 const gap = (player, p) => Math.hypot(player.location.x - p[X], player.location.z - p[Z]);
 /** What lies on the ground of one column: { x, y, z, b, kind }. bare: air; mark: ash or a cone; dry: it burns; stop: leave it alone. undefined: a trunk, a roof, water, bark, a cliff. */
