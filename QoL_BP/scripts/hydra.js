@@ -11,7 +11,7 @@ import { timed } from "./ruler.js";
 import { BODIES } from "./hydra_data.js";
 import { bigTargets } from "./chainsword.js";
 import { near as nearest } from "./boss_brain.js";
-import { bossKit, rnd, xyz, say, sound, dust, shake, later, fair, around, prey, at, facing, solid, alive } from "./boss_kit.js";
+import { bossKit, set, rnd, xyz, say, sound, dust, shake, later, fair, around, prey, at, facing, solid, alive } from "./boss_kit.js";
 
 export const JOINTS = 21, FAMILY = "qol_hydra", HOME_R = 24;                          // 0 middle, 1 shoulders, 2 hips, 3 tail, then right 4 to 8 and left 9 to 13: neck, neck, nape, snout, chin; 14, 15 hands, 16, 17 feet, 18, 19 elbows, 20 the hollow
 const LIMB = { headR: [[6, 7, 0.75], [6, 8, 0.6]], headL: [[11, 12, 0.75], [11, 13, 0.6]], head: [[6, 7, 0.9], [6, 8, 0.7]], neck: [[4, 5, 0.65], [5, 6, 0.65], [9, 10, 0.65], [10, 11, 0.65]], handR: [[18, 14, 0.6]], handL: [[19, 15, 0.6]], footR: [[2, 16, 0.6]], footL: [[2, 17, 0.6]], belly: [[1, 0, 1.7], [0, 2, 1.7]], maw: [[1, 20, 1.5], [20, 0, 1.5]] };
@@ -21,13 +21,13 @@ const GONE = { 1: new Set(["maw"]), 2: new Set(["maw"]), 3: new Set(["maw"]), R:
 const legs = (w = 1) => ({
   paw_r: { at: [2.4, 6.6], w: 19 * w, cd: 50, cost: 1, any: true, close: true, when: (s) => s.a > -20 }, paw_l: { at: [2.4, 6.6], w: 19 * w, cd: 50, cost: 1, any: true, close: true, when: (s) => s.a < 20 },
   mule_r: { at: [3.6, 8.4], w: 20, cd: 70, cost: 1, behind: true, when: (s) => s.a > 0 }, mule_l: { at: [3.6, 8.4], w: 20, cd: 70, cost: 1, behind: true, when: (s) => s.a <= 0 },
-  nip: { at: [6.6, 10.6], w: 24 * w, cd: 44, cost: 1, any: true, lock: 4 }, belly: { at: [0, 3.6], w: 24, cd: 64, cost: 1, any: true, all: true, close: true }, charge: { at: [9.5, 24], w: 26, cd: 260, cost: 3, heavy: true, far: true, soft: 5, lock: 6 },
+  nip: { at: [6.6, 10.6], w: 24 * w, cd: 44, cost: 1, any: true, lock: 4 }, belly: { at: [0, 3.6], w: 24, cd: 64, cost: 1, any: true, all: true, close: true }, charge: { at: [9.5, 24], w: 26, cd: 170, cost: 2.5, heavy: true, far: true, soft: 5, lock: 6 },
 });
 export const MOVES = {
-  1: { ...legs(), snap: { at: [8.5, 15.5], fit: { d: 13.5, by: 0.16 }, w: 34, cd: 60, cost: 1.5, lock: 5 }, peck: { at: [9.5, 16.5], fit: { d: 13.5, by: 0.1 }, w: 22, cd: 40, cost: 1, lock: 9 }, reap_r: { at: [9, 15.5], fit: { d: 13, by: 0.16 }, w: 13, cd: 150, cost: 2, any: true }, reap_l: { at: [9, 15.5], fit: { d: 13, by: 0.16 }, w: 13, cd: 150, cost: 2, any: true }, hammer: { at: [8, 15.5], fit: { d: 12.5, by: 0.16 }, lock: 9, w: 14, cd: 130, cost: 2, heavy: true }, hammer_late: { at: [8, 15.5], fit: { d: 13, by: 0.16 }, lock: 9, w: 17, cd: 150, cost: 2, heavy: true } },
-  2: { ...legs(), gape: { at: [8.5, 17], fit: { d: 13.5, by: 0.16 }, w: 34, cd: 110, cost: 2, heavy: true, strikes: [], danger: BODIES[2].acts.gape.danger, lock: 5 }, peck: { at: [9.5, 16.5], fit: { d: 13.5, by: 0.1 }, w: 26, cd: 36, cost: 1, lock: 9 }, reap_r: { at: [9, 14.6], fit: { d: 13, by: 0.16 }, w: 15, cd: 130, cost: 2, any: true }, reap_l: { at: [9, 14.6], fit: { d: 13, by: 0.16 }, w: 15, cd: 130, cost: 2, any: true }, hammer: { at: [8, 15.5], fit: { d: 12.5, by: 0.16 }, lock: 9, w: 14, cd: 120, cost: 2, heavy: true }, scream: { at: [0, 10], w: 8, cd: 420, cost: 2, any: true, strikes: [], danger: BODIES[2].acts.scream.danger } },
+  1: { ...legs(), snap: { at: [8.5, 15.5], far: true, fit: { d: 13.5, by: 0.16 }, w: 34, cd: 60, cost: 1.5, lock: 5 }, peck: { at: [8, 16.5], fit: { d: 13.5, by: 0.2 }, w: 30, cd: 40, cost: 1, lock: 9 }, reap_r: { at: [9, 15.5], fit: { d: 13, by: 0.16 }, w: 13, cd: 150, cost: 2, any: true }, reap_l: { at: [9, 15.5], fit: { d: 13, by: 0.16 }, w: 13, cd: 150, cost: 2, any: true }, hammer: { at: [8, 15.5], fit: { d: 12.5, by: 0.16 }, lock: 9, w: 14, cd: 130, cost: 2, heavy: true }, hammer_late: { at: [8, 15.5], fit: { d: 13, by: 0.16 }, lock: 9, w: 17, cd: 150, cost: 2, heavy: true } },
+  2: { ...legs(), gape: { at: [8.5, 17], far: true, fit: { d: 13.5, by: 0.16 }, w: 34, cd: 110, cost: 2, heavy: true, strikes: [], danger: BODIES[2].acts.gape.danger, lock: 5 }, peck: { at: [9.5, 16.5], fit: { d: 13.5, by: 0.1 }, w: 26, cd: 36, cost: 1, lock: 9 }, reap_r: { at: [9, 14.6], fit: { d: 13, by: 0.16 }, w: 15, cd: 130, cost: 2, any: true }, reap_l: { at: [9, 14.6], fit: { d: 13, by: 0.16 }, w: 15, cd: 130, cost: 2, any: true }, hammer: { at: [8, 15.5], fit: { d: 12.5, by: 0.16 }, lock: 9, w: 14, cd: 120, cost: 2, heavy: true }, scream: { at: [0, 10], w: 8, cd: 420, cost: 2, any: true, strikes: [], danger: BODIES[2].acts.scream.danger } },
   3: { ...legs(), peck_r: { at: [9, 16.5], w: 20, cd: 36, cost: 1, arm: "headR", lock: 9 }, peck_l: { at: [9, 16.5], w: 20, cd: 36, cost: 1, arm: "headL", lock: 9 }, pecks: { at: [8.5, 15.5], fit: { d: 13, by: 0.16 }, w: 22, cd: 150, cost: 2.5, lock: 9 }, scissor: { at: [9, 15.5], fit: { d: 13.5, by: 0.16 }, lock: 9, w: 20, cd: 120, cost: 2, heavy: true }, feint: { at: [10, 16.5], w: 16, cd: 170, cost: 1.5, arm: "headL", lock: 9 }, hammers: { at: [8, 16], fit: { d: 12.5, by: 0.16 }, lock: 9, w: 14, cd: 150, cost: 2, heavy: true }, reap_r: { at: [9, 15.5], fit: { d: 13, by: 0.16 }, w: 11, cd: 160, cost: 2, any: true }, reap_l: { at: [9, 15.5], fit: { d: 13, by: 0.16 }, w: 11, cd: 160, cost: 2, any: true } },
-  4: { ...legs(0.8), herd: { at: [9, 18], fit: { d: 14.5, by: 0.16 }, w: 32, cd: 150, cost: 2, heavy: true, strikes: [], danger: BODIES[4].acts.herd.danger, lock: 4 }, maw: { at: [2, 9.5], w: 26, cd: 130, cost: 2, heavy: true, aim: 1.4 }, inhale: { at: [4, 15], w: 18, cd: 300, cost: 2, far: true, soft: 3, strikes: [], danger: BODIES[4].acts.inhale.danger, until: 50 }, pecks: { at: [8.5, 16], fit: { d: 13, by: 0.16 }, w: 22, cd: 110, cost: 2 }, scissor: { at: [9, 16.5], fit: { d: 13.5, by: 0.16 }, lock: 9, w: 17, cd: 120, cost: 2 }, hammers: { at: [8, 15.5], fit: { d: 12.5, by: 0.16 }, lock: 9, w: 13, cd: 130, cost: 2, heavy: true } },
+  4: { ...legs(0.8), herd: { at: [9, 18], fit: { d: 14.5, by: 0.16 }, w: 32, cd: 150, cost: 2, heavy: true, strikes: [], danger: BODIES[4].acts.herd.danger, lock: 4 }, maw: { at: [2, 9.5], w: 26, cd: 130, cost: 2, heavy: true, aim: 1.4 }, inhale: { at: [4, 15], w: 18, cd: 300, cost: 2, far: true, soft: 3, strikes: [], danger: BODIES[4].acts.inhale.danger, until: 50 }, pecks: { at: [8.5, 16], fit: { d: 13, by: 0.16 }, w: 22, cd: 110, cost: 2 }, scissor: { at: [9, 16.5], fit: { d: 15.6, by: 0.16 }, lock: 9, w: 17, cd: 120, cost: 2 }, hammers: { at: [8, 15.5], fit: { d: 12.5, by: 0.16 }, lock: 13, w: 13, cd: 130, cost: 2, heavy: true } },
 };
 const half = { snatch: { at: [6, 14], w: 40, cd: 34, cost: 0, strikes: [], danger: BODIES.R.acts.snatch.danger, aim: 6, far: true, soft: 5, lock: 5 }, whip: { at: [7, 11.5], w: 18, cd: 60, cost: 0, any: true }, pounce: { at: [11, 20], w: 24, cd: 70, cost: 0, aim: 5.4, soft: 4 } };
 MOVES.R = half; MOVES.L = { ...half };
@@ -67,6 +67,8 @@ export const kit = K, hydraSong = K.songFor, { fights, step, pose } = K;
 function event(f, what) { const head = TWIN(f) ? 7 : 7; NOISE[what]?.(f, () => J(f, head)); if (what === "throw") fling(f); if (what === "bite1" && f.held) K.harm(f, f.held.p, 3); if (what === "bite2" && f.held) K.harm(f, f.held.p, TWIN(f) ? 4 : 5); }
 
 // ---- what can be hurt, and what that does
+/** the head that is hit is seen to be hit, whatever it is doing: a short clip laid over the move. 0 both, 1 right, 2 left */
+function flinch(f, part) { const s = f.ph === "1" || f.ph === "2" ? 0 : part === "headR" ? 1 : part === "headL" ? 2 : 0, k = f.kick = (f.kick ?? 0) + 1; set(f.e, "qol:ouch", 1 + s * 2 + k % 2); }
 const life = (f) => { try { return f.e.getComponent("minecraft:health"); } catch { return undefined; } };
 /** Its health is a bar the script moves: never to nothing, for the last step is always a scene. */
 function drain(f, n) { const h = life(f); if (!h) return 1; const v = Math.max(1, h.currentValue - n); try { h.setCurrentValue(v); } catch (e) { warnOnce("hydra-drain", e); } return v - 1; }
@@ -75,7 +77,7 @@ function hurt(f, part, q, game, n = 1, p) {
   if (f.stage !== "fight") return;
   if (TWIN(f)) { dust(f, "qol:gore", q); if (p && f.clock > (f.told ?? 0)) { f.told = f.clock + 160; say(p, "§7§oIt does not even notice. §fLet them find each other."); } return; }
   if (part === "trunk" || part === "maw" && f.act !== "maw" && f.act !== "inhale") { sound(f, "hit.bone_block", q, 0.5, 1); if (p && f.clock > (f.told ?? 0)) { f.told = f.clock + 200; say(p, "§7§oIt closes again. §fThe head."); } return; }
-  dust(f, "qol:gore", q); sound(f, "hit.bone_block", q, 0.8 + Math.random() * 0.2, 1.4); sound(f, "mob.slime.squish", q, 0.7, 1); if (f.clock > (f.cry ?? 0)) { f.cry = f.clock + 30 + rnd(0, 40); NOISE.pain(f, () => q); }
+  flinch(f, part); dust(f, "qol:gore", q); sound(f, "hit.bone_block", q, 0.8 + Math.random() * 0.2, 1.4); sound(f, "mob.slime.squish", q, 0.7, 1); if (f.clock > (f.cry ?? 0)) { f.cry = f.clock + 30 + rnd(0, 40); NOISE.pain(f, () => q); }
   const open = f.act === "pant" || f.act === "crash" || f.act === "stagger", k = open ? 1.35 : 1;
   if (f.ph === "3" && part !== "maw") {                                             // two heads: each has half of the bar, and only what is left of it can be taken there
     const s = part === "headL" ? "L" : "R", was = f.pool[s]; if (was <= 0) return; f.pool[s] = Math.max(0, was - n * k); drain(f, was - f.pool[s]);
@@ -93,8 +95,8 @@ function tick(f) {
 // ---- moves that decide themselves on the way
 function during(f, p, m) {
   const a = BODIES[f.ph].acts[f.act], t = f.t, d = a.danger; if (a.release === t) letGo(f);
-  if (f.act === "charge" && t > 20 && t < 46) return ram(f);
-  if (f.act === "scream" && t >= d[0] && t <= d[1] && t % 6 === 0) { for (const q of prey(f, 40)) { const l = q.location, r = D2(l, f.loc); if (r > 13 || !fair(q)) continue; try { q.applyKnockback({ x: (l.x - f.loc.x) / (r || 1) * 0.9, z: (l.z - f.loc.z) / (r || 1) * 0.9 }, 0.15); q.addEffect("slowness", 50, { amplifier: 1, showParticles: false }); } catch {} if (t === d[0] + 2 || t % 12 === 0) K.harm(f, q, 1.5); } return; }
+  if (f.act === "charge" && t > 20 && t < 46) return ram(f); if (!TWIN(f) && !f.held && f.clunk !== f.said && clunk(f, a, t)) return;
+  if (f.act === "scream" && t >= d[0] && t <= d[1] && t % 6 === 0) { for (const q of prey(f, 40)) { const l = q.location, r = D2(l, f.loc); if (r > 13 || !fair(q)) continue; try { q.applyKnockback({ x: (l.x - f.loc.x) / (r || 1) * 0.9, z: (l.z - f.loc.z) / (r || 1) * 0.9 }, 0.15); q.addEffect("slowness", 50, { amplifier: 1, showParticles: false }); } catch {} } return; }
   if (f.act === "inhale") { const c = J(f, 20); if (t > 12 && t < d[0]) for (const q of prey(f, 40)) { const l = q.location, r = D2(l, c), b = Math.abs(((facing(f, l) - f.yaw + 540) % 360) - 180); if (r > 17 || r < 1 || b > 62 || !fair(q)) continue; if (t % 2 === 0) try { q.applyKnockback({ x: (c.x - l.x) / r * 0.62, z: (c.z - l.z) / r * 0.62 }, 0.02); } catch {} } if (t === d[0]) for (const q of prey(f, 40)) if (D2(q.location, c) < 3.6 && fair(q)) { K.harm(f, q, 9, { x: q.location.x - f.loc.x, z: q.location.z - f.loc.z }, 0.5, 1); f.landed = true; } return; }
   if (!d || f.held || t < d[0] || t > d[1]) return;
   const to = f.act === "gape" ? "shake" : f.act === "herd" ? "fed" : f.act === "snatch" ? "swallow" : undefined; if (!to) return;
@@ -114,6 +116,13 @@ function ram(f) {
     topple(f, q); stun(f, "crash"); f.mem.breath = TEMPER[f.ph].breath; all(f, "§fIt ran into it. §7Now."); const share = BODIES[f.ph].health * 0.24;
     if (f.ph === "3") { for (const s of ["R", "L"]) hurt(f, "head" + s, q, true, share / 2 / 1.35); } else hurt(f, "headR", q, true, share / 1.35); return;
   }
+}
+/** A head that strikes and meets dripstone instead of you: the stone comes down, the skull rings. A great blow costs it its feet for a moment, a small one only the teeth. */
+function clunk(f, a, t) {
+  const m = MOVES[f.ph]?.[f.act], live = (a.hit ?? []).filter(([x, y, l]) => t >= x && t <= y && l.startsWith("head")), d = a.danger; if (!m || f.act === "nip" || !live.length && !(d && t >= d[0] && t <= d[1] && (f.act === "gape" || f.act === "herd"))) return false;
+  const M = K.pose(f); for (const i of [7, 12]) { const b = f.dim.getBlock({ x: Math.floor(M[i][0]), y: Math.floor(Math.max(f.loc.y + 0.2, M[i][1])), z: Math.floor(M[i][2]) }); if (!b || !/dripstone/.test(b.typeId)) continue;
+    f.clunk = f.said; const q = xyz(M[i]), part = i === 7 ? "headR" : "headL", n = BODIES[f.ph].health * (m.heavy || f.act === "snap" ? 0.08 : 0.04); topple(f, q); hurt(f, part, q, true, n); if (f.stage === "fight" && f.mode === "act" && (m.heavy || f.act === "snap")) { stun(f, "stagger"); all(f, "§fIt bit stone. §7Now."); } return true; }
+  return false;
 }
 /** dripstone gives way: what it hits comes down */
 function topple(f, q) { const x = Math.floor(q.x), y = Math.floor(q.y), z = Math.floor(q.z); let n = 0; for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) for (let dy = -2; dy <= 9; dy++) { try { const b = f.dim.getBlock({ x: x + dx, y: y + dy, z: z + dz }); if (b && /dripstone/.test(b.typeId)) { n++; b.setType("minecraft:air"); if (n % 7 === 0) dust(f, "qol:dust_ring", b.location); } } catch {} } if (n) { sound(f, "random.explode", q, 0.8, 3); ring(f, q, 3); } }

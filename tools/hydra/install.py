@@ -103,14 +103,16 @@ def main(folder=None):
     c0, c1 = V.fr.c0, V.fr.c1; out["2"]["climb"] = dict(plates=tops(V.LIE), stakes=stakes(V.LIE, np.linspace(24, c0 - 12, 6), 2)); out["3"]["climb"] = dict(plates=tops(V.LNECK), stakes=stakes(V.LNECK, np.linspace(c0 + 6, c1 - 12, 6), 8)); out["4"]["climb"] = dict(plates=tops(V.LCH), stakes=stakes(V.LCH, np.linspace(c1 - 40, c1 + 20, 5), 7))
     (BP / "scripts/hydra_data.js").write_text("// Written by tools/hydra/install.py from the drawn moves. Never edit by hand.\n// acts: i number of the clip, n ticks, hit [from, to, limb, power], road blocks forward, held where a caught one hangs, release tick in which it is let go, danger [from, to] when it can catch, ev [tick, what], open, links, j 21 joints of every second tick (tools/hydra/install.py: JN). climb: plates to stand on, stakes to break\nexport const BODIES = " + json.dumps(out, separators=(",", ":")) + ";\n")
     geo = json.loads((ST.OUT / "hydra.geo.json").read_text()); PB.save(RP / "models/entity/hydra.geo.json", geo); (RP / "textures/entity/hydra").mkdir(parents=True, exist_ok=True); shutil.copyfile(ST.OUT / "hydra.png", RP / "textures/entity/hydra/hydra.png"); PB.save(RP / "animations/hydra.animation.json", {"format_version": "1.8.0", "animations": clips}); PB.save(ST.OUT / "moves.animation.json", {"format_version": "1.8.0", "animations": clips})
-    ctl, rc, lang = {}, {}, []; hide = {"R": ["*L", "wt*", "lace"], "L": ["*R", "cd*", "lace"]}
+    for g in OUCH: clips[f"animation.qol_hydra.flinch_{g}"] = flinch(g)
+    ctl, rc, lang = {}, {}, []; ctl["controller.animation.qol_hydra_ouch"] = {"initial_state": "s0", "states": {f"s{i}": {**({"animations": ["o" + OUCH[(i - 1) // 2]]} if i else {}), "transitions": [{f"s{j}": f"query.property('qol:ouch') == {j}"} for j in range(1, 7) if j != i], "blend_transition": .04} for i in range(7)}}; hide = {"R": ["*L", "wt*", "lace"], "L": ["*R", "cd*", "lace"]}
     for b in A.M:
         acts = list(out[b]["acts"]); n = "hydra_" + b.lower(); go = lambda i: [{f"s{j}": f"query.property('qol:act') == {j}"} for j in range(len(acts)) if j != i]; MELT = {"walk": .3, "run": .25, "turn_r": .25, "turn_l": .25, "idle": .3}
         ctl[f"controller.animation.qol_{n}"] = {"initial_state": "s0", "states": {f"s{i}": {"animations": [f"a{i}"], "transitions": go(i), "blend_transition": MELT.get(a, .12), "blend_via_shortest_path": True} for i, a in enumerate(acts)}}
         rc[f"controller.render.qol_{n}"] = {"geometry": "Geometry.default", "materials": [{"*": "Material.default"}], "textures": ["Texture.default"], **({"part_visibility": [{"*": True}, *[{q: False} for q in hide[b]]]} if b in hide else {})}
-        t = "t" if b in "RL" else b; PB.save(RP / f"entity/{n}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": f"qol:{n}", "materials": {"default": "entity_alphatest"}, "textures": {"default": "textures/entity/hydra/hydra"}, "geometry": {"default": "geometry.qol_hydra"}, "animations": {**{f"a{i}": f"animation.qol_hydra.{t}_{a}" for i, a in enumerate(acts)}, "acts": f"controller.animation.qol_{n}"}, "scripts": {"animate": ["acts"], "should_update_bones_and_effects_offscreen": "1.0"}, "render_controllers": [f"controller.render.qol_{n}"]}}})
+        t = "t" if b in "RL" else b; PB.save(RP / f"entity/{n}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": f"qol:{n}", "materials": {"default": "entity_alphatest"}, "textures": {"default": "textures/entity/hydra/hydra"}, "geometry": {"default": "geometry.qol_hydra"}, "animations": {**{f"a{i}": f"animation.qol_hydra.{t}_{a}" for i, a in enumerate(acts)}, "acts": f"controller.animation.qol_{n}", **({**{"o" + g: f"animation.qol_hydra.flinch_{g}" for g in OUCH}, "ouch": "controller.animation.qol_hydra_ouch"} if b in "1234" else {})}, "scripts": {"animate": ["acts", "ouch"] if b in "1234" else ["acts"], "should_update_bones_and_effects_offscreen": "1.0"}, "render_controllers": [f"controller.render.qol_{n}"]}}})
         B_ = dict(name="hydra", health=HEALTH, names=NAMES_, box={**{q: (2.6, 3.2) for q in "1234"}, "R": (1.8, 3.4), "L": (1.8, 3.4)}, dark=("1", "2", "3", "4", "R", "L")); e = PB.entity(B_, b, f"qol:{n}", acts, ["a"]); c = e["minecraft:entity"]["components"]
         if b in HEALTH: c["minecraft:damage_sensor"] = {"triggers": [{"cause": "all", "deals_damage": "no"}]}          # hydra.js counts every blow itself: only what is open can be hurt
+        if b in "1234": e["minecraft:entity"]["description"]["properties"]["qol:ouch"] = {"type": "int", "range": [0, 6], "default": 0, "client_sync": True}          # which head has just been hit, and one of two numbers for each, so that the next blow shows too
         if b in "RL": c.pop("minecraft:boss", None)
         PB.save(BP / f"entities/{n}.json", e); lang.append(f"entity.qol:{n}.name={NAMES_[b]}")
     PB.save(RP / "animation_controllers/hydra.animation_controllers.json", {"format_version": "1.10.0", "animation_controllers": ctl}); PB.save(RP / "render_controllers/hydra.render_controllers.json", {"format_version": "1.8.0", "render_controllers": rc})
@@ -119,4 +121,13 @@ def main(folder=None):
     L = RP / "texts/en_US.lang"; t = [l for l in L.read_text(encoding="utf-8").splitlines() if not l.startswith("entity.qol:hydra_")]; L.write_text("\n".join(t + lang) + "\n", encoding="utf-8")
     for p in (BP / "scripts/hydra_data.js", RP / "animations/hydra.animation.json", RP / "models/entity/hydra.geo.json", RP / "textures/entity/hydra/hydra.png"): print(p.name, p.stat().st_size // 1024, "KB")
 CACHE = {}
+def flinch(sides):
+    """laid over whatever it is doing when a blow lands on a head: skull first, then the kick runs down the neck and comes back. ends at nothing"""
+    b = {}; key = lambda t, v: (f"{t:.2f}", [round(x, 2) for x in v])
+    for g in sides:
+        y = 1 if g == "R" or len(sides) == 2 else -1
+        for i, (n, k, lag) in enumerate([("hd", 1., 0.), *[(f"nk{j}", .52 - .035 * j, .015 * (j + 1)) for j in range(9)]]): b[n + g] = {"rotation": dict([key(0, (0, 0, 0)), key(.05 + lag, (-9 * k, 8 * k * y, 5 * k * y)), key(.15 + lag, (4.5 * k, -4 * k * y, -2 * k * y)), key(.27 + lag, (-1.6 * k, 1.4 * k * y, 0)), key(.52, (0, 0, 0))])}
+        b["jw" + g] = {"rotation": dict([key(0, (0, 0, 0)), key(.06, (16, 0, 0)), key(.2, (-3, 0, 0)), key(.52, (0, 0, 0))])}
+    return {"loop": "hold_on_last_frame", "animation_length": .52, "bones": b}
+OUCH = ["RL", "R", "L"]
 if __name__ == "__main__": main()
