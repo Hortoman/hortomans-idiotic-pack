@@ -4,6 +4,7 @@ Same measure as before: neck hole at 0, face to -z.        python3 abyss.py: /tm
 import sys
 from king import *
 from clay import *
+from mummy import *
 EYE_, ER = V(4.5, 11.9, -5.9), 4.35; LOOK_ = unit(V(.60, -.06, -.80)); HINGE = V(0, 4.6, 2.6)
 COLD = hx("010206", "071222", "143654", "4a86ac", "b0daf0", "f4fbff")                             # the light of deep water: his. Fire belongs to the other one
 SNOUT = ((1.4, -11.9), (5, -12.2), (8, -11.9), (12, -11.0), (15, -8.6), (18, -3.6)); WIDE = ((1.4, 3.3), (5, 3.5), (8, 3.8), (12, 4.6), (15, 5.2), (18, 4.4), (21, 2.8))
@@ -48,11 +49,9 @@ def lookabyss(tone=.36, host=False):
             X = half(P) - EYE_ + LOOK_ * 2.0; n = X / (np.linalg.norm(X, axis=-1, keepdims=True) + 1e-9); a = np.arccos(np.clip(n @ LOOK_, -1, 1)); g = .13 * np.exp(-(a / .36) ** 1.4) + .62 * np.exp(-(a / .062) ** 2); g = g * (X @ LOOK_ > 2.6); c = ramp(COLD, g * (.55 if host else 1)); hot = np.clip(1.5 * np.exp(-(a / .20) ** 2) + .42 * np.exp(-(a / .62) ** 2) + .25 * (fb(P, 1.1, 269, 2) - .5) * np.exp(-(a / .8) ** 2), 0, .84); return np.where(((P[..., 0] < 0) & bool(host) | (host > 1))[..., None], ramp(FIRE, hot), c), 0 * e, 0 * e
         if nm == "fire": r = fb(P, .5, 271, 2) - .5; return ramp(COLD, .84 + .3 * r - .30 * np.clip(o - .5, 0, 1)), 0 * e, 0 * e
         if nm == "gills": c, h, w = fibre(P[..., 1] * 3.4 + P[..., 2] * 1.7, P[..., 2], P, 9, 0, .40, .1); return mix(c, (20, 2, 6), np.clip(o - .2, 0, .8)), h, 1.6 + 0 * e
-        if nm == "gold": c, h, w = gilt(P, .56); m = fb(warpP(P, 1.6, 1, 285), 2.4, 287, 3); k = sm(m, .47, .49)[..., None]; b_, hb, wb = bone(P, tone, (1, .5, .28), e, 0 * o, .2, 5); return b_ * (1 - k) + c * k, h, w
-        if nm == "skin": c, h, w = hide(P, .30, seed=9); return c, h, w * 1.3
-        c, h, w = bone(P, tone, (1, .5, .28), e, np.clip(o * 1.15 - .12, 0, 1), .30, 5); c = mix(c, ramp(BONE, .82 + .5 * (fb(P, 1.2, 273, 2) - .5)), sm(e, .18, .75) * .72); c = mix(c, (6, 7, 13), np.clip(o - .25, 0, 1) * .95)
-        pat = fb(warpP(P, 3, 1.6, 275), 4.6, 277, 3) + .10 * sm(P[..., 2], 2, 16) + .10 * o - .14 * e; k = sm(pat, .715, .735); H, hh, hw = hide(P, .34 + .1 * e, seed=11); c = c * (1 - k[..., None]) + H * k[..., None]; h = h * (1 - k) + (hh + .5) * k; w = w * (1 - k) + 1.35 * hw * k; c = mix(c, (8, 4, 8), sm(np.abs(pat - .722), .016, 0) * .7)                              # black hide still sits on him in places, and shines
-        x = np.sin(P[..., 2] * 1.5 + P[..., 1] * .5 + 3 * fb(P, 4, 279, 2)); h = h + .16 * x * (1 - k); st = sm(vein(P * (1, .8, .5), 6.5, 283), .012, .004); c = mix(c, (10, 6, 8), st * .85); return c, h - .4 * st, w + .15
+        if nm == "gold": c, h, w, _ = gore.strings(P, P[..., 0] * 3, P[..., 2], 5); return mix(c, (16, 7, 5), .45 + 0 * e), h + .3, 1.5 + 0 * e                                    # the scar of the embalmers, sewn and tarred
+        if nm == "skin": c, h, w, _ = gore.slime(ramp(gore.RAW, .42 + .8 * (fb(P, 1.4, 273, 3) - .5)), .4 * (fb(P, 1.4, 273, 3) - .5), 1.6 + 0 * e, P, .5) + (0,); return c, h, w
+        return face_skin(P, N, e, o)
     return look
 class Abyss:
     """what king.py asks of a skull"""
