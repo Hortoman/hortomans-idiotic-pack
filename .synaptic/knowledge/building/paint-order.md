@@ -17,7 +17,7 @@ One page over the notes on looks, so that mobs and bosses are painted by the sam
 | 3 | **Folds before detail** | dark line, lit edge below it | [coats](coats-and-skin.md#lips-folds-and-light-on-a-face) |
 | 3b | **Height, not only colour:** every brush says how high it stands; the light is baked from that | red in the half shade, glints only where wet; materials far apart in tone | [`brush.py`](../../../tools/ik/README.md), [clay heads](clay-heads.md) |
 | 4 | **Shadow baked in,** by groups that move together | look at the widest move, not the resting pose | [boss checks](boss-checks.md), `mesh.py` |
-| 5 | **Uneven at every size:** noise of four sizes as overlay | this is what takes the plastic away. It must melt together at 5 blocks: **paint that turns to grain from afar** has too much of it, or marks smaller than five texels ([distance first](mob-looks.md), [scales](coats-and-skin.md)) | [grime](mob-grime.md) |
+| 5 | **Uneven at every size:** noise of four sizes as overlay | this is what takes the plastic away. It must melt together at 5 blocks: **paint that turns to grain from afar** has too much of it, or scales smaller than five texels ([distance first](mob-looks.md), [scales](coats-and-skin.md)) | [grime](mob-grime.md) |
 | 6 | **Dirt into the hollows, then runs downwards** | multiplied; the baked shadow says where | [grime](mob-grime.md) |
 | 7 | **Blood, bile, mud from a named place** | red near the wound, runs further off, a brown rim. Bone and teeth get half | [grime](mob-grime.md) |
 | 8 | **Few colours at the end** | 160 for a body; keep eyes and gold out of it | `few` in [`mesh.py`](../../../tools/ik/README.md) |
