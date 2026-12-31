@@ -77,7 +77,7 @@ def behaviour(mob):
         "minecraft:behavior.look_at_player": {"priority": 8, "look_distance": 10, "probability": 0.02}, "minecraft:behavior.random_look_around": {"priority": 9}}
     if climbs:   # walks up walls like a spider (wild); ridden climbing is scripts/mounts.js. No fall damage.
         components.update({"minecraft:navigation.climb": {"can_path_over_water": False, "avoid_damage_blocks": True}, "minecraft:can_climb": {},
-                           "minecraft:damage_sensor": {"triggers": {"cause": "fall", "deals_damage": "no"}}})
+                           "minecraft:damage_sensor": {"triggers": {"cause": "fall", "deals_damage": False}}})
     else:
         components.update({"minecraft:navigation.walk": {"can_path_over_water": False, "avoid_damage_blocks": True}, "minecraft:knockback_resistance": {"value": 0.6},
                            "minecraft:damage_sensor": {"triggers": {"cause": "entity_attack", "damage_multiplier": S["armour"]}}})

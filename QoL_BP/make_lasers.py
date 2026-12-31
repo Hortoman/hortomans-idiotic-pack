@@ -87,7 +87,7 @@ png(RP + "/textures/entity/qol_cat_shot.png", SHEETS["cat"].image())
 wj(H + "/entities/cat_shot.json", {"format_version": "1.21.0", "minecraft:entity": {"description": {"identifier": "qol:cat_shot", "is_spawnable": False, "is_summonable": True, "is_experimental": False},
     "component_groups": {"qol:despawn": {"minecraft:instant_despawn": {}}},
     "components": {"minecraft:type_family": {"family": ["qol_thrown", "inanimate"]}, "minecraft:collision_box": {"width": 0.01, "height": 0.01}, "minecraft:physics": {"has_gravity": False, "has_collision": False},
-        "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
+        "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": False}]}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
         "minecraft:timer": {"looping": False, "time": 3.0, "time_down_event": {"event": "qol:despawn"}}},
     "events": {"qol:despawn": {"add": {"component_groups": ["qol:despawn"]}}}}})
 wj(RP + "/entity/cat_shot.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": "qol:cat_shot",

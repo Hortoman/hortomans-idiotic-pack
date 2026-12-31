@@ -54,7 +54,7 @@ def behaviour(mob):
          "minecraft:navigation.walk": {"can_path_over_water": False, "avoid_damage_blocks": True}, "minecraft:movement.basic": {}, "minecraft:jump.static": {},
          "minecraft:variable_max_auto_step": {"base_value": 1.0625, "controlled_value": 1.0625, "jump_prevented_value": 0.5625},
          "minecraft:conditional_bandwidth_optimization": {}, "minecraft:loot": {"table": "loot_tables/entities/empty.json"}, "minecraft:attack": {"damage": dmg},
-         "minecraft:damage_sensor": {"triggers": {"cause": "fall", "deals_damage": "no"}}, "minecraft:behavior.float": {"priority": 0},
+         "minecraft:damage_sensor": {"triggers": {"cause": "fall", "deals_damage": False}}, "minecraft:behavior.float": {"priority": 0},
          "minecraft:behavior.hurt_by_target": {"priority": 1}, "minecraft:behavior.melee_box_attack": {"priority": 3, "speed_multiplier": 1.2, "track_target": True, "cooldown_time": 1.6},
          "minecraft:behavior.random_look_around": {"priority": 9}}
     move = lambda v: {"minecraft:movement": {"value": v}}

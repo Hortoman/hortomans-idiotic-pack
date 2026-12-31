@@ -119,6 +119,10 @@ def every_mob_dances():
         lost = {b.lower() for a in json.load(open(moves))["animations"].values() for b in a["bones"]} - bones.get(g, set())
         if g in bones and lost: bad(f"{i}: its dance moves bones the model no longer has ({', '.join(sorted(lost)[:4])}): run tools/dance/make_dances.py")
 every_mob_dances()
+# a rule against damage is written false up to format 1.21 and "no" from 1.26: the other way the game drops it without a word, and 57 figures could be killed
+for f in sorted(glob.glob(here + "/entities/*.json")):
+    t = read(f); new = tuple(map(int, re.search(r'"format_version":\s*"(\d+)\.(\d+)', t).groups())) >= (1, 26)
+    if re.search(r'"deals_damage":\s*' + ('(true|false)' if new else '"'), t): bad(f"{os.path.basename(f)}: deals_damage is not written the way its format_version reads it")
 # FEATURES.md is ordered by type: a new top-level section means something was recorded in the wrong place
 FEATURE_SECTIONS = ["1. Mobs", "2. Items and crafting", "3. Dimensions and places", "4. Events", "5. Religion", "6. Menu, HUD and quality of life"]
 found = [l[3:] for l in read(os.path.join(repo, "FEATURES.md")).split("\n") if l.startswith("## ")]
