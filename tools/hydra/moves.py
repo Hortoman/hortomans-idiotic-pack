@@ -33,8 +33,9 @@ class Limb:
     def __init__(s, spec, home): s.sd, p, s.r = spec[0], np.array(spec[1], float) * (spec[0], 1, 1), spec[2]; s.p, s.home = p, home; s.l = np.linalg.norm(np.diff(p, axis=0), axis=1); s.n = [s.tri(p[0], p[1], p[2], p[2] - p[1]), s.tri(p[0], p[1], p[2], p[1] - p[0])]; s.A, s.B = s.box(p[1] - p[0], p[1], p[0], p[2]), s.box(p[2] - p[1], p[1], p[0], p[2])
     def tri(s, *a): return None
     def box(s, d, E, S_, W): d = unit(d); n = unit(np.cross(E - S_, W - E)); n = unit(n - d * (n @ d)); return np.stack((d, n, np.cross(d, n)), -1)
-    def solve(s, S_, F, yaw, pole):
-        Ry = Rot.from_euler("y", yaw, degrees=True).as_matrix(); h = Ry @ (s.p[2] - s.p[3]); W = F + h; a, b = s.l[:2]; d = W - S_; D = np.linalg.norm(d); D2 = min(max(D, abs(a - b) * 1.05), (a + b) * .992); u = d / D; W = S_ + u * D2; x = (a * a - b * b + D2 * D2) / (2 * D2); y = math.sqrt(max(a * a - x * x, 0)); n = np.array(pole, float); n = unit(n - u * (n @ u)); E = S_ + u * x + n * y; return E, W, s.box(E - S_, E, S_, W) @ s.A.T, s.box(W - E, E, S_, W) @ s.B.T, Ry
+    def solve(s, S_, F, yaw, pole, heel=0.):
+        """heel: how far the foot is peeled off the floor over its toes, in degrees"""
+        Ry = Rot.from_euler("yx", (yaw, heel), degrees=True).as_matrix(); h = Ry @ (s.p[2] - s.p[3]); W = F + h; a, b = s.l[:2]; d = W - S_; D = np.linalg.norm(d); D2 = min(max(D, abs(a - b) * 1.05), (a + b) * .992); u = d / D; W = S_ + u * D2; x = (a * a - b * b + D2 * D2) / (2 * D2); y = math.sqrt(max(a * a - x * x, 0)); n = np.array(pole, float); n = unit(n - u * (n @ u)); E = S_ + u * x + n * y; return E, W, s.box(E - S_, E, S_, W) @ s.A.T, s.box(W - E, E, S_, W) @ s.B.T, Ry
 LIMB = {(1, "ar"): Limb(RIG["limbs"][0][0], "bd0"), (-1, "ar"): Limb(RIG["limbs"][1][0], "bd0"), (1, "lg"): Limb(RIG["limbs"][2][0], "bd3"), (-1, "lg"): Limb(RIG["limbs"][3][0], "bd3")}; WT = np.array(RIG["limbs"][4][0][1], float) * (-1, 1, 1); CORD = [np.array(U.CORD[0], float)] + [np.array(U.CORD[i], float) for i in (3, 6)]; CEND = np.array(U.CORD[-1], float)
 TP = {}
 for s, sd in (("R", 1), ("L", -1)): e = [RIG["ends"][f"tg{i}{s}"].mean(0) for i in range(3)]; TP[sd] = [e[0] - (e[1] - e[0]) * .5, (e[0] + e[1]) / 2, (e[1] + e[2]) / 2, e[2] + (e[2] - e[1]) * .5]
@@ -57,7 +58,7 @@ TURN = 1 if RT[len(RT) // 2][2] > 0 else -1          # a positive angle opens
 class St:
     """how one half stands"""
     def __init__(s, sd, rows, arm=None, leg=None, jaw=0, nod=0, splay=0, limp=0.):
-        s.sd = sd; s.p, s.q = frames(rows, sd); s.jaw, s.nod, s.splay, s.limp = jaw, nod, splay, limp; s.arm = foot(sd, "ar", arm); s.leg = foot(sd, "lg", leg); s.lash = 0.; s.t = 0.; s.wt = np.zeros(3); s.cord = 1.; s.lace = 1.; s.drag = np.zeros(3); s.maw = 0.; s.mo = 0.; s.mt = 0.          # the lips of the hollow: how hard they chew, how far they gape, where in the bite they are
+        s.sd = sd; s.p, s.q = frames(rows, sd); s.jaw, s.nod, s.splay, s.limp = jaw, nod, splay, limp; s.arm = foot(sd, "ar", arm); s.leg = foot(sd, "lg", leg); s.lash = 0.; s.t = 0.; s.wt = np.zeros(3); s.cord = 1.; s.lace = 1.; s.drag = np.zeros(3); s.maw = 0.; s.mo = 0.; s.mt = 0.; s.heel = np.zeros(2)          # the lips of the hollow: how hard they chew, how far they gape, where in the bite they are
     def copy(s): o = object.__new__(St); o.__dict__ = {k: (v.copy() if isinstance(v, np.ndarray) else list(np.copy(x) for x in v) if isinstance(v, list) else v) for k, v in s.__dict__.items()}; return o
     def world(s):
         R = [None] * len(NAMES); M = mat(s.q)
@@ -81,7 +82,7 @@ class St:
             Rb, tb = out[f"bd{i}{g}"]; a = s.mo + s.maw * (38 * sin(s.mt - i * .95) - 4)
             for n, j, q in (("tu", 0, -1), ("tr", 1, 1)): c = LIPS[i][j] * (s.sd, 1, 1); A = Rb @ Rot.from_rotvec(np.radians(a * q * s.sd * TURN * (1. if n == "tu" else .8)) * LIPS[i][2]).as_matrix(); out[f"{n}{i}{g}"] = (A, Rb @ c + tb - A @ c)
         for k, v in (("ar", s.arm), ("lg", s.leg)):
-            L = LIMB[s.sd, k]; h = IX[L.home]; S_ = P[h] + R[h] @ (L.p[0] - PIV[h]); E, W, A, B, Ry = L.solve(S_, v[0], float(v[1]), v[2])
+            L = LIMB[s.sd, k]; h = IX[L.home]; S_ = P[h] + R[h] @ (L.p[0] - PIV[h]); E, W, A, B, Ry = L.solve(S_, v[0], float(v[1]), v[2], s.heel[0 if k == "ar" else 1])
             for j, (r, p) in enumerate(((A, S_), (B, E), (Ry, W))): out[f"{k}{j+1}{g}"] = (r, p - r @ L.p[j])
         if s.sd < 0:
             Rb = R[IX["bd0"]]; pb = P[IX["bd0"]] + Rb @ (WT[0] - PIV[IX["bd0"]]); A = Rb @ Rot.from_euler("xyz", s.wt, degrees=True).as_matrix(); out["wt1"] = (A, pb - A @ WT[0]); pe = pb + A @ (WT[1] - WT[0]); B = A @ Rot.from_euler("xyz", s.wt[[2, 0, 1]] * 1.3, degrees=True).as_matrix(); out["wt2"] = (B, pe - B @ WT[1])
@@ -107,7 +108,7 @@ def foot(sd, k, spec):
 def blend(A, B, w, by=None):
     """by: {bone: its own share}, so that a movement can run along the neck"""
     o = B.copy(); W = np.array([(by or {}).get(n, w) for n in NAMES])[:, None]; o.p = A.p * (1 - w) + B.p * w; o.q = mix(A.q, B.q, W)
-    for k in ("jaw", "nod", "splay", "limp", "lash", "cord", "wt", "maw", "mo", "mt"): setattr(o, k, getattr(A, k) * (1 - w) + getattr(B, k) * w)
+    for k in ("jaw", "nod", "splay", "limp", "lash", "cord", "wt", "maw", "mo", "mt", "heel"): setattr(o, k, getattr(A, k) * (1 - w) + getattr(B, k) * w)
     for k in ("arm", "leg"): a, b = getattr(A, k), getattr(B, k); d = np.linalg.norm(a[0] - b[0]); f = a[0] * (1 - w) + b[0] * w; f[1] += min(d * .22, 12) * sin(pi * w); setattr(o, k, [f, a[1] * (1 - w) + b[1] * w, unit(a[2] * (1 - w) + b[2] * w + (np.array((A.sd * 1.1, 0, 0)) * sin(pi * w) if a[2] @ b[2] < .3 else 0))])
     o.lace = A.lace if w < .5 else B.lace; return o
 def wave(t, a, b, order, lag):
@@ -122,9 +123,13 @@ Rn = C.apart(U.LYING, lambda i: 26 * max(0, 1 - i / 6.6) ** 1.25, -14); Rc = C.a
 LIE = both(lambda sd: St(sd, U.LYING, *D[sd], jaw=9, nod=2, limp=1.)); WAIT = both(lambda sd: St(sd, U.WAIT)); SQZ = both(lambda sd: St(sd, U.SQUEEZE)); HIT = both(lambda sd: St(sd, U.STRIKE, jaw=0, nod=4)); FOUR = both(lambda sd: St(sd, bow, jaw=14, nod=6, splay=15)); LNECK = both(lambda sd: St(sd, Rn, *D[sd], jaw=8, nod=2, splay=0, limp=1.)); TWO = both(lambda sd: St(sd, On, jaw=12, limp=1.)); LCH = both(lambda sd: St(sd, Rc, *shifted(sd, Rc, U.LYING, U.DOWN), jaw=10, limp=1.)); OPEN = both(lambda sd: St(sd, Oc, *shifted(sd, Oc, zero, U.LEGS), jaw=12, limp=1.))
 def local(sd, x0, rs, a, l, **k): o = St(sd, rs, a, l, **k); o.p[0] -= x0; o.arm[0][0] -= x0; o.leg[0][0] -= x0; return o
 XF = 74.
-FELL = both(lambda sd: local(sd, sd * XF, *C.fallen(fr, sd, sd * XF), jaw=12, limp=1.)); LOOK = both(lambda sd: St(sd, *fr.twin(sd, 0, "look", .4, aim=(0, 40, -320)), jaw=16, limp=.6)); GRAB = both(lambda sd: St(sd, *fr.twin(sd, 0, "grab", .4, aim=(0, 30, -320)), jaw=34, limp=.4))
+FELL = both(lambda sd: local(sd, sd * XF, *C.fallen(fr, sd, sd * XF), jaw=12, limp=1.)); LOOK = both(lambda sd: St(sd, *fr.twin(sd, 0, "look", .4, aim=(0, 40, -320)), jaw=16, limp=.6)); GRAB = both(lambda sd: St(sd, *fr.twin(sd, 0, "grab", .4, aim=(0, 30, -320)), jaw=34, limp=.4)); HIGH = 11.          # legs of 80 to 90 under a body of 60: it stood in a crouch, its knees had nowhere to go
+def upright(P):
+    for sd in (1, -1): P[sd].p[1] += HIGH; P[sd].arm = [np.array((sd * -3., 4.5, FEET["ar"])), np.array(0.), P[sd].arm[2]]; P[sd].leg = [np.array((sd * -5., 4.5, FEET["lg"])), np.array(0.), P[sd].leg[2]]
+    return P
 fr.BENDS = dict(fr.BENDS, ring=[(0, 1, .15), (.1, 1, 0), (.4, .9, -.1), (.8, .5, -.3), (1, 0, -.3), (.95, -.35, -.35), (.35, -.8, -.5), (.05, -.8, -.6)], gnir=[(0, 1, .15), (-.1, 1, 0), (-.4, .9, -.1), (-.8, .5, -.3), (-1, 0, -.3), (-.95, -.35, -.35), (-.35, -.8, -.5), (-.05, -.8, -.6)]); fr.AIMED = False
 RING = {1: St(1, *fr.twin(1, 0, "ring", .4), jaw=18, limp=.2), -1: St(-1, *fr.twin(-1, 0, "gnir", .4), jaw=18, limp=.2)}
+FEET = {"ar": -56., "lg": 66.}; [upright(P) for P in (LOOK, GRAB, RING)]
 def pair(A, B, w, by=None): return {sd: blend(A[sd], B[sd], w, by) for sd in (1, -1)}
 def each(P, f):
     for sd in (1, -1): f(P[sd], sd)
@@ -207,21 +212,31 @@ def tear(t):
         a = 4.1 if sd < 0 else 5.4; g = S(t, 1.0, 1.95) ** 1.5; A = OPEN[sd].copy(); A.lace = 0; A.p[0] += sd * 5 * S(t, .3, 1.0); s = blend(A, FELL[sd], g, {**wave(t, 1.15, 2.05, NECK, .03)}); s.lace = 0.; s.p[1] += 3 * bump(t, 1.93, 2.25) + 1.2 * bump(t, 2.3, 2.5); s.p[0] += 1.6 * sh * sin(t * 47 + sd); tw = bump(t, a - .9, a - .65) + .7 * bump(t, a - .5, a - .3); s.arm[0] += np.array((0, 7, -6)) * tw; [s.bend(f"nk{i}", (0, 0, 1), 1.6 * tw * sin(i)) for i in range(12)]; s.jaw = 12 + 22 * sh + 9 * tw
         up = S(t, a, a + 1.5); L = blend(s, LOOK[sd], up, {**wave(t, a + .25, a + 1.35, NECK, .055), **{n: S(t, a - .1, a + 1.3) for n in ("bd0", "bd1", "bd2", "bd3", "tl0", "tl1", "tl2")}}) if t > a - .1 else s; w = bump(t, a + .3, a + 2.0); L.p[0] += 3.5 * w * sin(t * 9); L.p[1] -= 7 * bump(t, a + .75, a + 1.35); L.bend("bd1", (0, 0, 1), 4 * w * sin(t * 9 + 1)); L.lace = 0.; L.t = t; L.limp = 1 - .4 * up; L.jaw += 14 * bump(t, a + 1.3, a + 2.2); P[sd] = L
     return P
-def runner(s, sd, u, k=1.):
-    """a gallop on two: the hand pulls, the foot pushes, between them it flies. the neck is a whip that comes late"""
-    w = 2 * pi * u; s.p[1] += 6 * k * sin(2 * w + .5) + 7 * k; pitch = 6 * k * sin(w); s.bend("bd1", (0, 1, 0), 0); s.turn("bd1", (1, 0, 0), pitch); s.turn("bd1", (0, 0, 1), 3.5 * k * sin(w + 1)); s.turn("bd0", (0, 1, 0), 4 * k * sin(w + .7)); s.turn("bd3", (0, 1, 0), -5 * k * sin(w + .7))
-    R = s.world(); g = "bd0"; P1 = s.p + R[IX["bd1"]] @ (PIV[IX["bd0"]] - PIV[0]); sh = P1 + R[IX["bd0"]] @ (LIMB[sd, "ar"].p[0] - PIV[IX["bd0"]]); P2 = s.p + R[IX["bd1"]] @ (PIV[IX["bd2"]] - PIV[0]); P3 = P2 + R[IX["bd2"]] @ (PIV[IX["bd3"]] - PIV[IX["bd2"]]); hp = P3 + R[IX["bd3"]] @ (LIMB[sd, "lg"].p[0] - PIV[IX["bd3"]])
-    for v, S_, ph, off in ((s.arm, sh, .0, -10), (s.leg, hp, .5, 8)):
-        x = (u - ph) % 1; d = .44; A = 34 * k
-        if x < d: z, y = -A + 2 * A * x / d, 0
-        else: q = (x - d) / (1 - d); z, y = A - 2 * A * (q * q * (3 - 2 * q)), 22 * k * sin(pi * q)
-        o = LOOK[sd].arm[0] if v is s.arm else LOOK[sd].leg[0]; v[0] = np.array((o[0], 4.5 + y, (-52 if v is s.arm else 64) + z)); v[1] = np.array(0.); v[2] = unit((sd * .15, 1, 1.)) if v is s.arm else unit((sd * .15, 1, -1.))          # elbow up and back, knee up and forward: never through the floor
+def stride(x, d, A, lift):
+    """one foot: on the floor it goes back exactly as fast as the body goes on, in the air it leaves and lands with that same speed, so nothing jerks. -> place along the way, height, heel"""
+    if x < d: return -A + 2 * A * x / d, 0., -26 * max(0, (x / d - .70) / .30) ** 1.5
+    q = (x - d) / (1 - d); m = 2 * A / d * (1 - d); z = (2*q**3 - 3*q*q + 1) * A + (q**3 - 2*q*q + q) * m + (-2*q**3 + 3*q*q) * -A + (q**3 - q*q) * m; return z, lift * sin(pi * q) ** 1.3, -26 * (1 - q) ** 2 + 16 * sin(pi * min(1, q * 1.1)) * q
+FEET = {"ar": -56., "lg": 66.}; STEP = 30.
+def runner(s, sd, u, k=1., d=.44, lift=20.):
+    """on two legs, one behind the other: the hand pulls, the foot pushes, between them it flies. The end that carries sinks a little, the other rises"""
+    w = 2 * pi * u; c = 2 * pi * (u - d / 2); s.p[1] += (3 - 4.5 * cos(2 * c)) * k; s.turn("bd1", (1, 0, 0), -4.5 * k * cos(c)); s.turn("bd1", (0, 0, 1), 3 * k * sin(w + 1)); s.turn("bd0", (0, 1, 0), 4 * k * sin(w + .7)); s.turn("bd3", (0, 1, 0), -5 * k * sin(w + .7)); s.bend("bd0", (1, 0, 0), 3.5 * k * sin(c)); s.bend("bd3", (1, 0, 0), -3.5 * k * sin(c))
+    for i, (v, n, ph) in enumerate(((s.arm, "ar", .0), (s.leg, "lg", .5))): z, y, h = stride((u - ph) % 1, d, STEP * k, lift * k); v[0] = np.array((sd * (-3. if n == "ar" else -5.), 4.5 + y, FEET[n] + z)); v[1] = np.array(0.); s.heel[i] = h * k
     return s
-RUN_T = .92; RUN_STRIDE = 68 / .44
-def run(t):
+def legs(s):
+    """knees of a half that stands on its edge bend along the way it goes, outwards from the belly, and nowhere else: whatever hip and foot do, they cannot swing round. Lying down each limb falls as it was drawn"""
+    w = S(s.p[1], 44, 66)
+    if w <= 0: return s
+    R = s.world(); P = [None] * len(NAMES)
+    for i in range(len(NAMES)): P[i] = s.p if PAR[i] < 0 else P[PAR[i]] + R[PAR[i]] @ (PIV[i] - PIV[PAR[i]])
+    ahead = R[IX["bd1"]] @ np.array((0, 0, -1.)); ahead[1] = 0; ahead = unit(ahead); side = np.array((-ahead[2], 0, ahead[0]))
+    for j, (k, v, back) in enumerate((("ar", s.arm, 1), ("lg", s.leg, -1))):
+        L = LIMB[s.sd, k]; h = IX[L.home]; S_ = P[h] + R[h] @ (L.p[0] - PIV[h]); Ry = Rot.from_euler("yx", (float(v[1]), s.heel[j]), degrees=True).as_matrix(); W = v[0] + Ry @ (L.p[2] - L.p[3]); u = unit(W - S_); g = np.cross(side, u) * back; g = unit(g) if np.linalg.norm(g) > .05 else ahead * -back; v[2] = unit(w * g + (1 - w) * unit(v[2]) + side * .10 * s.sd)
+    return s
+RUN_T = .92; RUN_STRIDE = 2 * STEP / .44
+def run(t, k=1., d=.44, lift=20.):
     u = t / RUN_T; w = 2 * pi * u; P = {}
     for sd in (1, -1):
-        s = blend(LOOK[sd], GRAB[sd], .45); runner(s, sd, u + (0 if sd > 0 else .37)); o = 0 if sd > 0 else 2.
+        s = blend(LOOK[sd], GRAB[sd], .45); runner(s, sd, u + (0 if sd > 0 else .37), k, d, lift); o = 0 if sd > 0 else 2.
         for i in range(12): s.bend(f"nk{i}", (1, 0, 0), 2.7 * sin(w - .34 * (11 - i) + o)); s.bend(f"nk{i}", (0, 1, 0), 2.4 * sin(w - .28 * (11 - i) + o + 1))
         s.jaw = 26 + 9 * sin(w + o); s.lash = .35; s.limp = .25; s.t = 0; s.cord = 0; s.lace = 0; s.wt += np.array((20, 12, 26)) * sin(w + 1); P[sd] = s
     return P

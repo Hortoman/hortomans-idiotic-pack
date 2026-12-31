@@ -100,7 +100,7 @@ export function bossKit(S) {
   }
   /** One tick of going: vx, vz in blocks. The game moves him, so it looks smooth; if it does not obey, he is carried instead. */
   function drive(f, vx, vz) {
-    const e = f.e; [vx, vz] = bend(f, vx, vz);
+    const e = f.e; if (f.shove) { vx += f.shove.x; vz += f.shove.z; } [vx, vz] = bend(f, vx, vz);          // f.shove: something else pushes him, blocks a tick, on top of his own will
     const v = Math.hypot(vx, vz);
     try {
       if (f.carried) {

@@ -18,11 +18,12 @@ def joints(o, only=0):
             q.append(pt("hd" + g, SN) if n == "snout" else pt("jw" + g, CHN) if n == "chin" else pt("ar3" + g, V.LIMB[s, "ar"].p[3]) if n == "hand" else pt("lg3" + g, V.LIMB[s, "lg"].p[3]) if n == "foot" else pt("ar2" + g, V.LIMB[s, "ar"].p[1]) if n == "elbow" else pt("bd0" + g, MAW) if n == "maw" else pt(n + g, PIV[IX[n]]))
         p = np.mean(q, 0) / 16; out.append([round(float(v), 3) for v in p])
     return out
-def placed(o, name, t):
+def placed(o, name, t, info=None):
     """moves in which the halves walk apart, or round each other, carry their places in the two half bones"""
     if name == "tear": g = S(t - .3, 1.0, 1.95) ** 1.5; pl = {1: (V.XF * g, 0, 0, 0), -1: (-V.XF * g, 0, 0, 0)}
+    elif name == "enter" and t < A.ENTER[info["how"]]: _, q, _ = A.entered(info["how"], t); pl = {s: (*q[s], 0) for s in q}
     else:
-        k = t if name == "ring" else V.END_T + t; sp = 0 if k < 1.6 else (k - 1.6) ** 1.5 * 9 if k < 6 else 4.4 ** 1.5 * 9 + 60 * (1 - math.exp(-(k - 6) * 1.2)); off = 70 * (1 - min(1, k / 1.25)) ** 3; sink = 0; pl = {}
+        k = t if name == "ring" else t - A.ENTER[info["how"]] + A.JOIN if name == "enter" else V.END_T + t; sp = 0 if k < 1.6 else (k - 1.6) ** 1.5 * 9 if k < 6 else 4.4 ** 1.5 * 9 + 60 * (1 - math.exp(-(k - 6) * 1.2)); off = 70 * (1 - min(1, k / 1.25)) ** 3; sink = 0; pl = {}
         for s, ya in ((1, 0.), (-1, 180.)): h = ST.turn((s * 34, s * off), sp); pl[s] = (h[0], h[1], ya + sp, sink)
     out = dict(o)
     for sd in (1, -1):
@@ -74,13 +75,14 @@ def main(folder=None):
                 if b == "R": CACHE[n] = F
             wrong = SEAM.check(b, n, F)
             if wrong: sys.exit("the seam: " + "; ".join(wrong))          # a move that opens what is sewn, or sews what is torn, does not get into the pack
-            O = [V.Pose(P).bones() for P in F]; O = [placed(o, info["place"], j / FPS) for j, o in enumerate(O)] if info.get("place") else O
+            O = [V.Pose(P).bones() for P in F]; O = [placed(o, info["place"], j / FPS, info) for j, o in enumerate(O)] if info.get("place") else O
             if b != "L":
-                c = K.animation(SK, [P_(o) for o in O], T, loop, tol=(.7, .12)); c["loop"] = True if loop else "hold_on_last_frame"; lace = [P[1].lace for P in F]
+                c = K.animation(SK, [P_(o) for o in O], T, loop, tol=(.7, .12) if b != "5" else (1.3, .3)); c["loop"] = True if loop else "hold_on_last_frame"; lace = [P[1].lace for P in F]
                 if min(lace) < .5: j = next(q for q, v in enumerate(lace) if v < .5); c["bones"].setdefault("lace", {})["scale"] = [0, 0, 0] if j == 0 else {"0.0": [1, 1, 1], f"{(j - 1) / FPS:.4f}": [1, 1, 1], f"{j / FPS:.4f}": [0, 0, 0]}
                 if b in "R5": c["bones"].setdefault("cd0", {})["scale"] = [0, 0, 0]
                 if info.get("place") == "melt":          # it runs: each half goes flat over the floor and wide, thick lumps last
-                    for g in "RL": c["bones"].setdefault("half" + g, {})["scale"] = {f"{q:.2f}": [round(1 + .16 * S(q, 3.0, 7.6), 3), round(1 - .93 * S(q, 2.8 + .5 * (g == "L"), 7.4 + .5 * (g == "L")) ** .9, 3), round(1 + .16 * S(q, 3.0, 7.6), 3)] for q in np.arange(0, 8.6, .25)}
+                    LT = {"R": info.get("late", {}).get(1, 0.), "L": info.get("late", {}).get(-1, .5)}
+                    for g in "RL": c["bones"].setdefault("half" + g, {})["scale"] = {f"{q:.2f}": [round(1 + .16 * S(q, 3.0 + LT[g], 7.6 + LT[g]), 3), round(1 - .93 * S(q, 2.8 + LT[g], 7.4 + LT[g]) ** .9, 3), round(1 + .16 * S(q, 3.0 + LT[g], 7.6 + LT[g]), 3)] for q in np.arange(0, T + .01, .25)}
                 if info.get("place") == "tear": c["bones"].setdefault("cd0", {})["scale"] = {"0.0": [1, 1, 1], "1.75": [1, 1, 1], "1.80": [0, 0, 0]}
                 if info.get("pace") or info.get("turns"): c["anim_time_update"] = "query.anim_time + query.delta_time * query.property('qol:pace') / 10"
                 clips[key] = c
@@ -90,7 +92,7 @@ def main(folder=None):
             if info.get("turns"): x["turns"] = round(info["turns"], 3)
             if info.get("danger"): x["danger"] = list(info["danger"])
             if info.get("strikes"): x["hit"] = [[h["a"], h["b"], h["limb"], h["power"]] for h in info["strikes"]]
-            if info.get("place") == "melt": x["coat"] = [[int(k * 9), k] for k in range(12)]          # flesh turns the colour of what it becomes
+            if info.get("place") == "melt": x["coat"] = [[int(k * 9 * T / 8.5), k] for k in range(12)]          # flesh turns the colour of what it becomes
             if info.get("road"): r = info["road"]; x["road"] = [round((r(j / FPS) - r(0)) / 16, 2) for j in range(N)]
             if info.get("events"): x["ev"] = [[e["frame"], e["what"]] for e in info["events"]]
             for k in ("open", "links", "release", "behind"):
@@ -106,6 +108,8 @@ def main(folder=None):
             if n != "charge": settle(x, J, n in ("gape", "herd", "snatch"))
             Js = J + ([J[0]] if loop else []); x["j"] = PB.pack(Js); out[b]["acts"][n] = x
         print(b, len(acts), "moves", flush=True)
+    slot = lambda q: {TAG[s]: [round(q[s][0] / 16, 3), round(q[s][1] / 16, 3), round(q[s][2], 1)] for s in (1, -1)}
+    out["5"]["slots"] = {"idle": slot({1: (34, 70, 0), -1: (-34, -70, 180)}), **{n: slot(A.entered(n, 0)[1]) for n in A.ENTER}}          # where each half stands, and how it is turned, when an ending begins
     c0, c1 = V.fr.c0, V.fr.c1; out["2"]["climb"] = dict(plates=tops(V.LIE), stakes=stakes(V.LIE, np.linspace(24, c0 - 12, 6), 2)); out["3"]["climb"] = dict(plates=tops(V.LNECK), stakes=stakes(V.LNECK, np.linspace(c0 + 6, c1 - 12, 6), 8)); out["4"]["climb"] = dict(plates=tops(V.LCH), stakes=stakes(V.LCH, np.linspace(c1 - 40, c1 + 20, 5), 7))
     (BP / "scripts/hydra_data.js").write_text("// Written by tools/hydra/install.py from the drawn moves. Never edit by hand.\n// acts: i number of the clip, n ticks, hit [from, to, limb, power], road blocks forward, held where a caught one hangs, release tick in which it is let go, danger [from, to] when it can catch, ev [tick, what], open, links, j 21 joints of every second tick (tools/hydra/install.py: JN). climb: plates to stand on, stakes to break\nexport const BODIES = " + json.dumps(out, separators=(",", ":")) + ";\n")
     for g in OUCH: clips[f"animation.qol_hydra.flinch_{g}"] = flinch(g)
