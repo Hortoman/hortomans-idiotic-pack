@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 sys.path.append(str(Path(__file__).resolve().parents[2] / "ik"))
 import gore
-from gore import veil, slime, parchment, jerky, resin, hide, glove, mask, dung, squid, rotmeat, suet, wetmeat, oldbone, nightcrawler, deepworm, gut, artery, veinblue, sinew, wetmeat, hung, loc, sm, fb, mix, ramp, hx, warpP, vein, DRY, IVORY, RAW
+from gore import veil, slime, parchment, jerky, resin, pelt, glove, mask, dung, squid, rotmeat, suet, wetmeat, oldbone, nightcrawler, deepworm, gut, artery, veinblue, sinew, wetmeat, hung, loc, sm, fb, mix, ramp, hx, warpP, vein, DRY, IVORY, RAW
 from ik import V, unit
 def biopaint(tone=.44, seg=3.4, gold=0.0, res=5.0, **k): return oldbone(tone + .08, res, .10 if tone >= .5 else .42)
 def veinpaint(tone=.46, res=5.0): return sinew(.75, res) if tone < .35 else jerky(7, res)
@@ -47,10 +47,10 @@ def fan(B, b, foot, tips, w=2.6, dip=.74, torn=.55, back=1.):
     """the skin of his back, pulled off to both sides and pinned to ribs that go on growing: raw where it is still grown to him, hanging in curves from pin to pin outside"""
     F, T_ = [V(*p) for p in foot], [V(*p) for p in tips]; pt = oldbone(.70, 5, .25); mid = [f * .52 + t * .48 + V(0, .05 * np.linalg.norm(t - f), .06 * np.linalg.norm(t - f)) for f, t in zip(F, T_)]; n = np.cross(T_[-1] - T_[0], T_[len(T_) // 2] - F[len(F) // 2]); up = unit(n if n[2] < 0 else -n)
     for f, m, t in zip(F, mid, T_): B.loft(b, [f, m, t], [w, w * .60, .15], pt, None, 5, (0, 0, -1), solid=False)
-    for i in range(len(F) - 1): B.sheet(b, (F[i], F[i + 1], mid[i + 1], mid[i]), hide("in", torn, 4.0), 4.0, up); k = .86; p, q = mid[i] * (1 - k) + T_[i] * k, mid[i + 1] * (1 - k) + T_[i + 1] * k; B.sheet(b, (mid[i], mid[i + 1], q, p), hide("out", torn, 4.2, i % 4 == 1), 4.2, up)
+    for i in range(len(F) - 1): B.sheet(b, (F[i], F[i + 1], mid[i + 1], mid[i]), pelt("in", torn, 4.0), 4.0, up); k = .86; p, q = mid[i] * (1 - k) + T_[i] * k, mid[i + 1] * (1 - k) + T_[i + 1] * k; B.sheet(b, (mid[i], mid[i + 1], q, p), pelt("out", torn, 4.2, i % 4 == 1), 4.2, up)
 def rag(B, b, a, c, down, torn=.7, dry=.42):
     """a piece of him that hangs by one edge"""
-    a, c, d = V(*a), V(*c), V(*down); m0, m1 = a + d * .55 + unit(np.cross(c - a, d)) * .8, c + d * .5 + unit(np.cross(c - a, d)) * .5; [B.sheet(b, K, hide(r_, t_, 4.6, False, True), 4.6, unit(np.cross(c - a, d))) for K, r_, t_ in (((a, c, m1, m0), "in", .3), ((m0, m1, c + d - (c - a) * .2, a + d + (c - a) * .25), "out", torn))]
+    a, c, d = V(*a), V(*c), V(*down); m0, m1 = a + d * .55 + unit(np.cross(c - a, d)) * .8, c + d * .5 + unit(np.cross(c - a, d)) * .5; [B.sheet(b, K, pelt(r_, t_, 4.6, False, True), 4.6, unit(np.cross(c - a, d))) for K, r_, t_ in (((a, c, m1, m0), "in", .3), ((m0, m1, c + d - (c - a) * .2, a + d + (c - a) * .25), "out", torn))]
 def empty(B, b, at, down, side, w=9.0):
     """the skin of his arm and hand, hanging by the wrist"""
     p, d, s = V(*at), V(*down), unit(V(*side)); u = unit(np.cross(s, d)); m, e = p + d * .50 + u * 1.2, p + d + u * .2; B.sheet(b, (p - s * w * .40, p + s * w * .40, m + s * w * .5, m - s * w * .5), glove(4.8, 0), 4.8, u); B.sheet(b, (m - s * w * .5, m + s * w * .5, e + s * w * .52, e - s * w * .52), glove(4.8, 1), 4.8, u)

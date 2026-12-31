@@ -153,11 +153,13 @@ def moves_of(ph):
 def moves_all(ph):
     if ph == 3: import moves3; return moves3.MOVES3
     if ph == 'heir': import heir; return heir.HMOVES
+    if ph == 'grown': import tower; return tower.GMOVES
     if ph == 4: import tower; return tower.TMOVES
     if ph != 2: return MOVES1
     import moves2; return moves2.MOVES2
 def body_of(ph):
     if ph == 'heir': import heir; return heir.Heir()
+    if ph == 'grown': import tower; return tower.Tower(crown=True)
     if ph == 4: import tower; return tower.Tower()
     if ph == 3: import thrall; return thrall.Thrall()
     return King(phase=ph)

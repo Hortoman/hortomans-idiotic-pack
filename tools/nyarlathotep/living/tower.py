@@ -10,9 +10,11 @@ SEAM = (72, 96, 120, 143)                                                       
 front = lambda y: float(np.interp(y, (62, 84, 108, 131, 151), (-11.5, -9.5, -11.5, -15, -15)))
 class Tower:
     phase = 4
-    def __init__(s, paint=True): s.S = Skeleton(); s.B = Skin((-168, -16, -160), (168, 204, 176), 1.9); s.frame(); s.flesh(); s.B.prune(); s.drop(); s.B.last = dust([(V(0, 70, -14), 9, .6)]); (s.B.paint() and s.B.few(200)) if paint else None
+    def __init__(s, paint=True, crown=False):
+        """crown: the second one, that the skull worm grows into when it has been fed enough. The skull is stuck in the open seam, and that is its weak place"""
+        s.crown = crown; s.phase = "grown" if crown else 4; s.S = Skeleton(); s.B = Skin((-168, -16, -160), (168, 204, 176), 1.9); s.frame(); s.flesh(); s.B.prune(); s.drop(); s.B.last = dust([(V(0, 70, -14), 9, .6)]); (s.B.paint() and s.B.few(200)) if paint else None
     def drop(s):
-        import json; f = HERE / "models" / "unseen_4.json"; d = json.loads(f.read_text()) if f.exists() else {}
+        import json; f = HERE / "models" / f"unseen_{s.phase}.json"; d = json.loads(f.read_text()) if f.exists() else {}
         if d.get("of") == len(s.B.quads): k = set(d["faces"]); s.B.quads = [q for i, q in enumerate(s.B.quads) if i not in k]
         elif d: print(f.name, "is old")
     def frame(s):
@@ -21,6 +23,7 @@ class Tower:
         s.legs, s.arms = [], []
         for k, g in enumerate(LEG4): d = out_(g); P, _ = arch(V(0, 62 + (3, 6, -2, 1, -4, 0)[k], 10) + d * 13, V(0, 3, 10) + d * RAD4[k], d, GR4[k], BEND[k]); s.legs.append(([a(f"l{k}{j}", f"l{k}{j-1}" if j else "t0", P[j], P[j + 1], (0, 1, 0)) for j in range(7)], P, d))
         for k, (g, y, gr, bd) in enumerate(ARM4): d = out_(g); b = "t2" if y > 108 else "t1"; P, _ = arch(V(0, y, 4) + d * 11, V(0, 52, -10) + d * 62, d, gr, bd); s.arms.append(([a(f"a{k}{j}", f"a{k}{j-1}" if j else b, P[j], P[j + 1], (0, 1, 0)) for j in range(7)], P, d))
+        if s.crown: from abyss import Abyss; s.skull = Abyss(V(0, 101, -8.5), rx(-4), 1.12, host=2); a("skull", "t2", V(0, 106, 2), s.skull(0, 12, 0)); a("jaw", "skull", s.skull.hinge, s.skull.jaw(0, -4.4, -13))
     def flesh(s):
         B, S = s.B, s.S; go = B.loft; red = veinpaint(.30); deep = lambda P: .85 * np.clip(1 - np.abs(P[..., 0]) / 9, 0, 1) * np.clip((-P[..., 2] - 4) / 7, 0, 1) * np.clip((P[..., 1] - 62) / 10, 0, 1); fl = lambda t=.37, per=2.6, hot=deep: hosepaint(t, per, None, hot, 2.7)
         MIX = (gut(.55, 2.7), nightcrawler(3, None, .05, 2.7), sinew(.7, 3.0), deepworm(3, .7, 2.7), gut(.10, 2.7), veinblue(3.0), nightcrawler(3, (40, 54), 0., 2.7), artery(3.0), gut(.85, 2.7)); nm = lambda y: "t0" if y < 84 else "t1" if y < 108 else "t2" if y < 131 else "t3"
@@ -56,6 +59,9 @@ class Tower:
                 w = fat * (FAT[k] if rows is s.legs else (1.06, 1.12, .86, .82)[k]); sd = np.cross(d, V(0, 1, 0))
                 def bk(j): u = P[j + 1] - P[j]; f = unit(np.cross(sd, u)); return -f if f[1] < 0 else f
                 tentacle(go, row, P, w, ("rot crawler deep cords gut flesh" if rows is s.legs else "crawler gut cords deep").split()[k], bk, 9, .03, 2.7)
+        if s.crown:
+            s.skull.build(B)
+            for k, (g, y) in enumerate(((-1.2, 122), (1.1, 124), (-1.7, 104), (1.6, 100), (-.5, 128), (.6, 90))): o = V(math.sin(g) * 11, y, -7); c = s.skull(math.sin(g) * 5.4, 12 + 8 * math.cos(g), 1 - 3 * (k % 2)); go("skull", [o + V(0, 0, 5), (o + c) / 2 + V(math.sin(g) * 2, 1, -3), c, c + V(-math.sin(g) * 4, -2, -3)], [5, 3.8, 2.8, .4], MIX[(k * 2 + 1) % 9], None, 6, (0, 0, -1), smooth=6, solid=False)       # it is held, and held fast
         A = np.linspace(-2.5, 2.5, 15); fan(B, "t3", [(math.sin(a) * 11, 138 + 7 * math.cos(a), 5) for a in A], [(math.sin(a) * (58 + 8 * math.sin(i * 2.3)), 146 + math.cos(a) * (52 + 8 * math.sin(i * 2.3)), 14 + 6 * math.sin(i * 1.7)) for i, a in enumerate(A)], 5.0, .80, .46)
         empty(B, "t2", (-22, 128, 6), (-7, -38, -4), (1, 0, .2), 14); empty(B, "t2", (24, 122, 8), (8, -34, -3), (1, 0, -.2), 13); face_off(B, "t2", (19, 146, 4), (5, -23, -8), (1, 0, -.2), 17); face_off(B, "t1", (-21, 104, 6), (-6, -20, -7), (1, 0, .2), 15)
         [spike(go, nm(y), V(x, y, z), (x * .1, .55, 1), L, 5.0, (0, 0, 3)) for x, y, z, L in ((1, 66, 27, 22), (-2, 78, 28, 31), (1.5, 90, 26, 39), (-1, 102, 24, 42), (1, 114, 21, 38), (-1, 126, 16, 30))]
@@ -66,7 +72,8 @@ def tower(M, t=0.0, **k):
     q = {**REST4, **k}; S = M.S; P = Pose(S); w = q["wild"]; sn = lambda f, p: math.sin(2 * math.pi * (t * f + p)); P.root("t0", ry(q["yaw"]) @ rz(q["roll"]) @ rx(-q["pitch"]), S["t0"]["head"] + np.asarray(q["core"], float))
     for i, b in enumerate(("t1", "t2", "t3")): P.turn(b, ry(q["twist"] / 3) @ rx(-q["bend"][i] + w * .9 * sn(1, -.12 * i)) @ rz(q["lean"] / 3 + w * 1.0 * sn(1, .2 - .14 * i)))
     for i, b in enumerate(M.cr): P.turn(b, rx(-q["crest"][0] / 6 + w * (2 + 1.3 * i) * sn(1, -.11 * i)) @ rz(q["crest"][1] / 6 + w * (2 + 1.6 * i) * sn(1, .3 - .13 * i)))
-    for i in range(3): g = q["gape"][i] + w * 1.6 * sn(2, .17 * i); P.turn(f"lip{i}R", ry(max(0, g))); P.turn(f"lip{i}L", ry(-max(0, g)))
+    if M.crown: P.turn("jaw", rx(-min(46, 6 + .5 * q["gape"][1] + 5 * max(0, sn(2, .3))))); P.turn("skull", ry(8 * sn(1, .3)) @ rz(5 * sn(1, .1)))
+    for i in range(3): g = q["gape"][i] * (.72 if M.crown else 1) + (28 * (.8, 1.1, .8)[i] if M.crown else 0) + w * 1.6 * sn(2, .17 * i); P.turn(f"lip{i}R", ry(max(0, g))); P.turn(f"lip{i}L", ry(-max(0, g)))
     for nm, rows in (("l", M.legs), ("a", M.arms)):
         for k_, (row, R0, d0) in enumerate(rows):
             p = P.seat(row[0]); o = np.array(q[f"{nm}{k_}"], float); o[1] = max(o[1], 4.6); g = V(o[0] - p[0], 0, o[2] - p[2]); g = unit(unit(g) * .7 + (P.R[S[row[0]]["par"]] @ d0) * (1, 0, 1) * .6); air = o[1] > 12; bd = BEND[k_] if nm == "l" else ARM4[k_][3]; amp = w * (3.4 if nm == "a" else 1.6) * air
@@ -141,7 +148,11 @@ def t_birth(M, n=170):
 def t_death(M, n=150):
     """nothing holds the ropes together any more"""
     fl = lambda e, x, z: (e * x, 4.6, z); P, T = tact(M, n, None, (), end=1, core=[(14, (0, 12, 4)), (50, (0, 6, 2)), (84, (0, -44, -4)), (n - 1, (0, -48, -4))], bend=[(14, (-10, -12, -12)), (50, (-4, -5, 0)), (66, (12, 14, 18)), (88, (36, 40, 34)), (n - 1, (38, 43, 37))], pitch=[(60, 4), (88, 24), (n - 1, 25)], lean=[(20, 16), (34, -16), (50, 10), (88, 30), (n - 1, 34)], gape=[(12, (90, 110, 84)), (60, (80, 100, 74)), (90, (20, 30, 20)), (n - 1, (46, 60, 40))], crest=[(14, (-90, 0)), (50, (-40, 30)), (92, (60, 50)), (n - 1, (66, 56))], a0=[(16, (-110, 170, 0)), (56, (-104, 150, 0)), (80, fl(-1, 96, -50)), (n - 1, fl(-1, 100, -52))], a1=[(16, (110, 170, 0)), (62, (104, 156, 0)), (86, fl(1, 100, -40)), (n - 1, fl(1, 104, -40))], a2=[(16, (-104, 120, 30)), (72, fl(-1, 90, 30)), (n - 1, fl(-1, 92, 32))], a3=[(16, (104, 120, 30)), (76, fl(1, 88, 36)), (n - 1, fl(1, 90, 38))], **{f"l{k}": [(60, REST4[f"l{k}"]), (90, tuple(np.array(REST4[f"l{k}"]) * (1.18, 1, 1.18))), (n - 1, tuple(np.array(REST4[f"l{k}"]) * (1.2, 1, 1.2)))] for k in range(6)}, wild=[(12, 2.4), (60, 1.6), (90, .3), (n - 1, 0)]); return P, IT(T, (0, 0), [], (0, 0))
+def t_fold(M, n=100):
+    """empty: what the worms had brought is used up. It sinks into itself, the seam opens like a hand, and lets go of the skull. (The model changes at the end, behind blood: heir.birth goes on)"""
+    fl = lambda e, x, z: (e * x, 4.6, z); P, T = tact(M, n, None, (), end=1, core=[(12, (0, 10, 6)), (30, (0, 0, 0)), (60, (0, -40, -2)), (n - 1, (0, -46, -4))], bend=[(12, (-9, -11, -12)), (30, (0, 4, 8)), (60, (20, 26, 24)), (n - 1, (30, 36, 30))], pitch=[(12, -6), (60, 16), (n - 1, 22)], lean=[(12, -14), (30, 14), (60, 4), (n - 1, 4)], gape=[(12, (30, 50, 30)), (34, (4, 6, 4)), (66, (70, 100, 70)), (n - 1, (90, 124, 90))], crest=[(12, (-70, 0)), (60, (70, 30)), (n - 1, (90, 40))], a0=[(12, (-104, 150, 0)), (60, fl(-1, 78, -40)), (n - 1, fl(-1, 74, -36))], a1=[(12, (104, 146, 0)), (64, fl(1, 82, -34)), (n - 1, fl(1, 78, -30))], a2=[(58, fl(-1, 84, 20)), (n - 1, fl(-1, 80, 20))], a3=[(62, fl(1, 80, 26)), (n - 1, fl(1, 76, 26))]); return P, IT(T, (0, 0), [], (12, 100))
 TMOVES = dict(birth=t_birth, idle=t_idle, walk=t_walk, sweep=t_sweep, crush=t_crush, maw=t_maw, scream=t_scream, rain=t_rain, gather=t_gather, forest=t_forest, rage=t_rage, stagger=t_stagger, pant=t_pant, death=t_death)
+GMOVES = {**{k: v for k, v in TMOVES.items() if k not in ("rain", "rage", "death")}, "fold": t_fold}                    # the grown one sends no worms: it is made of them
 if __name__ == "__main__":
     from PIL import Image; from moves import sand_, shifted
     M = Tower(); G = sand_(); print("faces", len(M.B.quads), "bones", len(M.S.b), "texels", M.B.texels(), flush=True)

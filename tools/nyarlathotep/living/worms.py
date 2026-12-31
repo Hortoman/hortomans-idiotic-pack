@@ -10,7 +10,7 @@ SPECIES = dict(                                                                 
 SKIN = dict(earthworm=lambda: nightcrawler(2.0, (18, 25), .20), palelong=lambda: deepworm(1.7, .9), vein=lambda: artery(4.6), arm=squid, entrail=lambda: gut(.30, 4.6, .7, rise=.012), rot=rotmeat, turd=dung)
 HURTS = dict(earthworm="straight lunge", palelong="long lunge, low", vein="drinks quickest", arm="holds on for a second", entrail="leaves a puddle where it dies", rot="bursts into two maggots' worth of stink: slows", turd="its lunge blinds and stinks: nausea for a moment")
 class Worm(Leech):
-    def __init__(s, kind="earthworm", fed=0, paint=True):
+    def __init__(s, kind="earthworm", fed=0, paint=True, red=None):
         s.kind = kind; s.S = Skeleton(); s.B = Skin((-18, -4, -32), (18, 20, 34), .7); a = s.S.add; P = [V(0, 2.6, N * SEG / 2 - SEG * i) for i in range(N + 1)]; s.P = P; W0, dirt = SPECIES[kind]
         for i in range(N): a(f"w{i}", f"w{i-1}" if i else None, P[i], P[i + 1], (0, 1, 0))
         h = P[-1]; [a("jaw" + n, f"w{N-1}", h + V(e * 1.3, 0, 1.6), h + V(e * 1.6, 0, -3.6), (0, 1, 0)) for e, n in ((-1, "R"), (1, "L"))]
@@ -30,7 +30,7 @@ class Worm(Leech):
             for i in range(1, N - 1): y0, y1 = WK[i] * .42, WK[i + 1] * .42; A, C = P[i] + V(1.0, y0, 0), P[i + 1] + V(1.0, y1, 0); s.B.sheet(f"f{i}", (A, C, C + V(5.4 + 1.4 * math.sin(i * 2), 1.6 - .8 * (i % 2), 0), A + V(5.4 + 1.4 * math.sin(i * 2 - 2), 1.6 - .8 * ((i - 1) % 2), 0)), suet(4.6), 4.6, (-.3, 1, 0))
         if kind == "rot":                                                                         # ribs and splinters came along, and rags of it hang
             for k, (z, L_, x) in enumerate(((11, 5.0, -.5), (6, 3.0, .7), (1, 6.0, -.2), (-4, 3.4, .6), (-9, 4.6, -.4))): i = at(z); y = wd(z); go(f"f{i}", [V(x * .5, 2 + y * .7, z - .6), V(x * 1.4, 2.6 + y + L_ * .5, z + .7), V(x * 3.4, 2.4 + y + L_, z + 3.0)], [1.7, 1.1, .1], whitebone(), [2.4, 1.3, .2], 4, (0, 0, 1), solid=False)
-            for k in range(5): z = 10 - 5 * k; e = 1 if k % 2 else -1; y = wd(z); s.B.sheet(f"f{at(z)}", (V(e * y * .8, 3.6, z + 2.4), V(e * y * .8, 3.6, z - 2.2), V(e * (y + 3.6), .5, z - 1.4), V(e * (y + 3.2), .4, z + 2.8)), hide("out", .6, 4.6, False, True), 4.6, (e * .4, 1, 0))
+            for k in range(5): z = 10 - 5 * k; e = 1 if k % 2 else -1; y = wd(z); s.B.sheet(f"f{at(z)}", (V(e * y * .8, 3.6, z + 2.4), V(e * y * .8, 3.6, z - 2.2), V(e * (y + 3.6), .5, z - 1.4), V(e * (y + 3.2), .4, z + 2.8)), pelt("out", .6, 4.6, False, True), 4.6, (e * .4, 1, 0))
         if kind == "earthworm": [go(f"w{at(z)}", [V(e * 1.5, .9, z), V(e * 2.3, .1, z + .7)], [.55, .06], glasspaint(), None, 3, (0, 1, 0), solid=False) for z in (12, 8, 4, 0, -4, -8, -12) for e in (-1, 1)]                               # bristles it holds the ground with
         if kind == "turd":
             for k in range(9): g = rnd(k) * 2.4 - 1.2; z = 11 - 3.0 * k; y = wd(z) * .92; c = V(math.sin(g) * y, 2.6 + math.cos(g) * y, z); o = V(math.sin(g), math.cos(g), 0); go(f"f{at(z)}", [c - o * .5, c + o * .75], [1.7, 1.1], cornpaint(), None, 5, (0, 0, 1), solid=False)                              # the corn. There is always corn
@@ -42,11 +42,20 @@ class Worm(Leech):
             for k, (y, z, L) in enumerate(((2.5, -.8, 2.0), (2.3, -2.6, 3.4), (1.3, -4.0, 2.2), (.1, -4.3, 4.0), (-1.1, -4.1, 2.0), (-2.2, -2.8, 3.6), (-2.5, -1.0, 1.8))):
                 y *= f_; L *= (1 + .16 * math.sin(k * 2.3 + e)) * (.55 if dun else 1); go(b, [h + V(e * 1.8, y, z + .5), h + V(e * (1.5 - L * .35), y * .96, z - L * .42), h + V(e * (1.3 - L * .62), y * .80, z - L * .72)], [1.5, 1.3, .7] if dun else [.95, .62, .05], cornpaint() if dun else glasspaint(), 1.3 if dun else .8, 4 if dun else 3, (0, 1, 0), solid=False)
         s.B.prune(); s.B.last = dust([(V(0, 3, 16), 12, 1.1), (V(0, 3, -17), 5, .6)])
-        if paint: g0, f0 = gore.GRIME[0], gore.FED[0]; gore.GRIME[0], gore.FED[0] = dirt, fed / 3; s.B.paint(); s.B.few(110); gore.GRIME[0], gore.FED[0] = g0, f0
+        if paint: g0, f0 = gore.GRIME[0], gore.FED[0]; gore.GRIME[0], gore.FED[0] = dirt, fed / 3 if red is None else red; s.B.paint(); s.B.few(110); gore.GRIME[0], gore.FED[0] = g0, f0
 def cornpaint(): return gore.paint_(lambda q: (ramp(hx("6a3c0c", "b87a1c", "eab93e", "fbe39a"), .62 + .5 * (fb(q.P, .8, 771, 2) - .5) - .3 * np.abs(np.cos(q.th * 1.0))), .3 * np.cos(q.th), 1.2 + 0 * q.th, .9 + 0 * q.th), 6, .5)
 if __name__ == "__main__":
     from PIL import Image, ImageDraw, ImageFont; from moves import sand_
-    if sys.argv[1:] == ["game"]: sys.exit("next step")
+    if sys.argv[1:2] == ["game"]:
+        import bedrock, json, shutil, tempfile
+        for kind in sys.argv[2:] or SPECIES:
+            W = Worm(kind); N_ = "nyarlathotep_worm_" + kind; D = HERE / "models/game" / ("worm_" + kind); mv, info = {}, {}
+            for k, f in LMOVES.items(): P, x = f(W); mv[k] = (P, len(P) / 30 if x["loop"] else (len(P) - 1) / 30, x["loop"]); info[k] = {a: (np.round(b, 2).tolist() if isinstance(b, np.ndarray) else b) for a, b in x.items()}
+            size = bedrock.write(D, N_, W.S, W.B, mv); far = bedrock.check(D, N_, W.S, W.B, mv); X = Worm(kind, red=1.0); t = Path(tempfile.mkdtemp()); bedrock.write(t, N_, X.S, X.B, dict(crawl=mv["crawl"])); same = next(t.glob("*.geo.json")).read_bytes() == next(D.glob("*.geo.json")).read_bytes(); shutil.copy(next(t.glob("*.png")), D / f"{N_}_full.png")
+            F = next(D.glob("*.animation.json")); A = json.loads(F.read_text()); pre = next(iter(A["animations"])).rsplit(".", 1)[0]                          # fat1..fat3 are played on top of whatever it does: only the scale of f0..f6
+            for g in (1, 2, 3): A["animations"][f"{pre}.fat{g}"] = dict(loop=True, animation_length=1, bones={f"f{i}": dict(scale=[round(1 + g / 3 * FATK[i], 3)] * 2 + [1]) for i in range(N)})
+            F.write_text(json.dumps(A, separators=(",", ":"))); (D / f"{N_}.moves.json").write_text(json.dumps(info, separators=(",", ":"))); print(kind, len(W.B.quads), "sheet", size, "full sheet fits:", same, "furthest corner", max(far.values()), flush=True)
+        sys.exit()
     G = sand_(); R = []; ft = ImageFont.load_default(24); names = [a for a in sys.argv[1:] if a in SPECIES] or list(SPECIES)
     for kind in names:
         row = []

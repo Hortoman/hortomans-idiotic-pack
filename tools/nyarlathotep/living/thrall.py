@@ -58,7 +58,7 @@ class Thrall(King):
             W = np.array((21, 17, 13.4, 10.6, 8.2, 6.0, 3.8, .2)) * FAT[k]; sd = np.cross(d, V(0, 1, 0))
             def bk(j): u = P[j + 1] - P[j]; f = unit(np.cross(sd, u)); return -f if f[1] < 0 else f
             tentacle(go, row, P, W, ks[k], bk, 9, .035, 2.8)
-        for i, j in ((0, 1), (0, 2), (1, 3), (2, 4), (3, 5), (4, 5)): A, C = s.legs[i][1], s.legs[j][1]; lo = V(0, -9, 0); B.sheet("mass", (A[0] * .75 + A[1] * .25 + lo * .4, C[0] * .75 + C[1] * .25 + lo * .4, C[0] + lo * 1.4, A[0] + lo * 1.4), hide("in", .4, 4.0, False, False), 4.0, (0, 1, .1))
+        for i, j in ((0, 1), (0, 2), (1, 3), (2, 4), (3, 5), (4, 5)): A, C = s.legs[i][1], s.legs[j][1]; lo = V(0, -9, 0); B.sheet("mass", (A[0] * .75 + A[1] * .25 + lo * .4, C[0] * .75 + C[1] * .25 + lo * .4, C[0] + lo * 1.4, A[0] + lo * 1.4), pelt("in", .4, 4.0, False, False), 4.0, (0, 1, .1))
 REST = dict(chest=V(0, 74, 2), pitch=17.0, yaw=0.0, roll=4.0, bow=(3, 7, 5), sway=0.0, hang=(0.0, 0.0), armR=V(-25, 50, -33), armL=V(19, 40, -30), poleR=V(-1, .3, .5), poleL=V(1, .3, .5), curlR=-12.0, curlL=4.0, handR=(-34, 0, 0), handL=(-14, 0, 0), cage=16.0, bite=(-9, 97, -56), npole=(.25, 1, .1), face=(14, 6, 10), jaw=14.0,
             mass=(0, 0, 0), side=0.0, drag=1.0, **{f"l{k}": tuple(V(0, 3.4, 8) + out_(g) * r_) for k, (g, r_) in enumerate(zip(LEGA, (70, 62, 80, 68, 74, 80)))})
 def thrall(M, **k):

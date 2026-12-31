@@ -155,7 +155,7 @@ def _dead(P, u, v, s, W, seed, red=0.0):
     c = mix(c, (206, 120, 92), sm(fb(P, 4.2, 667, 3), .50, .72) * .34); c = mix(c, (120, 112, 78), sm(fb(P, 5, 669, 3), .56, .74) * .26); c = mix(c, (92, 48, 62), sm(fb(P, 3.4, 671, 3), .60, .74) * .30)      # blush, mould, a bruise
     mb = vein(P, 3.6, 673); c = mix(c, (108, 62, 74), sm(mb, .040, .006) * .46 * sm(fb(P, 5, 675, 2), .38, .56)); po = sm(vn(P, .55, 677), .80, .93); c = mix(c, (96, 58, 40), po * .22)
     r = np.clip(red + .55 * mid, 0, 1); raw = ramp(RAW, .44 + .5 * mid + .5 * (fb(P * (1, .4, 1), .7, 679, 2) - .5)); raw = mix(raw, (226, 196, 164), sm(fb(P * (1, .5, 1), 1.3, 681, 3), .60, .70) * .55); k = sm(r, .34, .66); return c * (1 - k[..., None]) + raw * k[..., None], mid, big, fine, k
-def hide(row="out", torn=.5, res=4.4, sewn=False, loose=False):
+def pelt(row="out", torn=.5, res=4.4, sewn=False, loose=False):
     """a flayed skin pulled on a frame. One field between two ribs, u from rib to rib, v outwards. row "in": still grown to him, raw; "out": the free edge, which hangs in a curve from pin to pin. Folds run out from the pins, tears are long drops along the pull"""
     def f(q):
         P, u, v = q.P, np.clip(q.th * .5 + .5, 0, 1), np.clip(q.v, 0, 1); out = row == "out"; sd = float(q.seed); n1 = fb(P, 1.6, 683, 3) - .5; n2 = fb(P, 4, 685, 2) - .5; rib = np.minimum(u, 1 - u) * 2
