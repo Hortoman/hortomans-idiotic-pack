@@ -22,6 +22,7 @@ Music and air for bosses and places, played on a real guitar, bass and kit that 
 | `beast.py` | voices of the bosses: see .synaptic/knowledge/building/boss-voices.md |
 | `cries.py` | voices of the bosses: see .synaptic/knowledge/building/boss-voices.md |
 | `throat.py` | voices of the bosses: see .synaptic/knowledge/building/boss-voices.md |
+| `words.py` | what Humbaba says: see boss-voices.md |
 | `fight.mjs [seed] [player]` | four gifts, waking, fight and death on the real scripts with the conductor listening, then crowds in the tower |
 | `whole.py`, `walk.mjs` | everything end to end as two mp3: the ritual and fight, one walk up the tower |
 | `page.py`, `page.html` | the listening page (`make.py babel`, `make.py humbaba`, `fight.mjs 1` first) |

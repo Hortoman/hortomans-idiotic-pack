@@ -11,3 +11,6 @@ S=Samples; (cd big-rusty-drums && git ls-tree -r --name-only HEAD | grep -E "^$S
 # The throats of the bosses (cries.py, cast.py): acted outcries of 357 people, and animals. An hour, half a gigabyte
 mkdir -p src; cd src; [ -d ESC-50 ] || git -c gc.auto=0 clone -q --depth 1 $G/karolpiczak/ESC-50
 [ -d EmoGator ] || { git -c gc.auto=0 clone -q --depth 1 --filter=blob:none --no-checkout $G/fredbuhl/EmoGator; cd EmoGator; git ls-tree -r --name-only HEAD | grep -E 'data/mp3/[0-9]+-(02|03|10|11|12|15|19|24|27|30)-' > ../want.txt; git -c gc.auto=0 checkout -q HEAD --pathspec-from-file=../want.txt; }
+# The mouth and the ear of words.py
+cd ..; mkdir -p tts/x/libritts; cd tts; [ -f x/libritts/en-us-libritts-high.onnx ] || curl -sSL $G/rhasspy/piper/releases/download/v0.0.2/voice-en-us-libritts-high.tar.gz | tar -xz -C x/libritts
+ls x | grep -q sherpa || curl -sSL $G/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-base.en.tar.bz2 | tar -xj -C x

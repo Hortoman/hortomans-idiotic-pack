@@ -17,7 +17,7 @@ import { bigTargets } from "./chainsword.js";
 import { isDancing } from "./boogie.js";
 import { near as nearest, turn } from "./boss_brain.js";
 import { bossKit, rnd, xyz, set, say, sound, dust, shake, later, health, fair, around, prey, at, facing, white, push, bolt, spill } from "./boss_kit.js";
-import { cry, chatter } from "./boss_voice.js";
+import { cry, chatter, speak, WORDS } from "./boss_voice.js";
 
 export const HARM = 2.0;                 // his blows times this, before armour. He said: numbers later
 export const JOINTS = 21, HAND = 4, OUT = 1.65, HOME_R = 17, SEEN = 96;
@@ -103,14 +103,14 @@ const OFFER_NAME = { pact: "the Dark Pact", kippah: "the kippah", mecca: "the Me
 const K = bossKit({
   family: FAMILY, bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, gone: GONE, moves: MOVES, temper: TEMPER, harm: HARM, reach: HOME_R, hand: HAND, late: { lock: 1, heavy: 5, leap: 10, turn: 0.45, step: 0.17, stretch: 1.25 }, topple: { r: 7.5, hurt: 5, keep: /pale_|bone_block|reinforced|blackstone|nether_brick|redstone|frame|campfire|lantern/ }, guard: { ticks: 90, through: 0.09, slap: 0.02 }, ruth: { base: 1, step: 0.12, cap: 1.45, rage: 0.15, step2: 0.24, beast: { base: 1.15, step: 0.15, cap: 1.6, rage: 0.2 } }, hurl: { gap: 12, p: 0.55, cd: 26, from: { 3: ["jab", "open_a", "open_b"], 4: ["slash", "open_a", "open_b", "cleave"], ...Object.fromEntries(STATES.map((k) => [k, ["cut", "slash", "chop", "claw", "bite", "thrash"].filter((n) => MOVES[k][n]).slice(0, 4)])) } }, trample: { r: 2.3, after: 24, every: 34, hurt: 5, force: 1.3 }, // after the wiki of Bloodborne: the Abhorrent Beast has strings of one to three, below 75 % with a second pair, below 50 % with more; the longest of any beast there is five or six, and after it comes your turn. blows: weights for 1, 2, 3 ... of them, by what is left of the body
   phrase: { blows: [[14, 34, 40, 12], [4, 20, 34, 28, 14], [0, 12, 28, 30, 20, 10]], still: 12, each: 6, any: 10, beast: { more: 1, less: 0.5 } }, heft: 0.48, learn: true, combo: { window: 50, step: 0.2, cap: 1.7 }, sets: SETS, earn: { ticks: 34, near: 2.2, every: 110, soft: 1, brace: 0.6 }, counter: 1.35, crowd: 0.6, slack: 4, share: { 4: 0.13 }, limbs: true, fury: 0.4, rage: 0.45, feet: { 1: [8, 12, 15, 18], 2: [8, 12, 15, 18], 4: [12, 15, 18], ...Object.fromEntries(STATES.map((k) => [k, [[8, "a"], [12, "b"], [15, "c"], [18, "d"]].filter(([, c]) => !k.includes(c)).map(([j]) => j)])) },
-  victims: "animation.qol_humbaba_victim", on: { favour: (f, k, m, s, p) => k === "cast" && !hangs(f) && (f.brood?.list.size ?? 0) > 1 ? 0 : (k === "cast" || k === "well") && p?.typeId === "minecraft:player" && s.d > 4.5 ? (k === "cast" && hangs(f) ? 6 : 3.2) : 1, tick: (f) => { worms(f); chatter(f, SELF[f.ph[0]] ?? SELF[1], f.ph[0] > "2" ? 130 : 190); }, lose, hurl, busy: (f) => isDancing(f.e), cue, event: happens, during: (f) => { if (f.held?.doomed) bleed(f); if ((f.act === "seize" || f.act === "snap") && f.t >= closes(f) - 2) seize(f, f.act === "seize" ? "seize_slam" : "snap_shake"); else if (f.act === "grab" && f.t >= 27 || f.act === "grab_now" && f.t >= 19) seize(f); else if (f.act === "chain") flying(f); }, ended, change: (f) => change(f), lost: (f) => lost(f), stage: (f) => { if (f.act !== "break_free" || f.stage !== "change") return false; pounceDown(f); K.playMove(f, undefined); if (f.act !== "break_free") K.ready(f); return true; },
+  victims: "animation.qol_humbaba_victim", on: { favour: (f, k, m, s, p) => k === "cast" && !hangs(f) && (f.brood?.list.size ?? 0) > 1 ? 0 : (k === "cast" || k === "well") && p?.typeId === "minecraft:player" && s.d > 4.5 ? (k === "cast" && hangs(f) ? 6 : 3.2) : 1, tick: (f) => { worms(f); flees(f); chatter(f, SELF[f.ph[0]] ?? SELF[1], f.ph[0] > "2" ? 130 : 190); }, lose, hurl, busy: (f) => isDancing(f.e), cue, event: happens, during: (f) => { if (f.held?.doomed) bleed(f); if ((f.act === "seize" || f.act === "snap") && f.t >= closes(f) - 2) seize(f, f.act === "seize" ? "seize_slam" : "snap_shake"); else if (f.act === "grab" && f.t >= 27 || f.act === "grab_now" && f.t >= 19) seize(f); else if (f.act === "chain") flying(f); }, ended, change: (f) => change(f), lost: (f) => lost(f), stage: (f) => { if (f.act !== "break_free" || f.stage !== "change") return false; pounceDown(f); K.playMove(f, undefined); if (f.act !== "break_free") K.ready(f); return true; },
     glide: (f) => { if (f.clock % 4 === 0) dust(f, "qol:violet", { x: f.loc.x, y: f.loc.y + 0.3, z: f.loc.z }); },
     bit: (f, p) => { const l = p.location; dust(f, "qol:gore", { x: l.x, y: l.y + 1.2, z: l.z }); sound(f, "mob.ravager.bite", l, 0.8); },
     slam: (f, q, r) => { sound(f, "mace.heavy_smash_ground", q, 0.7, 3); shake(f, q, 0.35, 0.35); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; dust(f, "qol:dust_ring", { x: q.x + Math.cos(a) * r * 0.5, y: q.y + 0.2, z: q.z + Math.sin(a) * r * 0.5 }); } },
     hurt: (f, part, q) => { dust(f, "qol:gore", q); sound(f, "hit.bone_block", q, 0.7 + Math.random() * 0.2, 1.2); if (f.ph !== "3") sound(f, "mob.slime.squish", q, 0.7, 0.8); if (f.clock > (f.cry ?? 0)) { f.cry = f.clock + 30 + Math.random() * 40; cry(f, "hurt"); } },
     swing: (f, [, , limb, power], q, first) => { if (first) sound(f, limb === "blade" ? "item.trident.throw" : "mob.phantom.swoop", q, power > 7 ? 0.5 : 0.8, 1.6); if (limb === "blade") dust(f, "qol:violet", q); },
     step: (f, q, j) => { const hand = j < 13; sound(f, "mob.ravager.step", q, hand ? 0.9 : 0.6, hand ? 0.8 : 1.6); if (!hand) { dust(f, "qol:dust_ring", q); shake(f, q, 0.06, 0.12, 9); } },
-    tired: (f) => cry(f, "breath"), rage: (f) => { for (const p of around(f, 40)) say(p, "§4§o" + RAGE[f.ph[0]]); },
+    tired: (f) => cry(f, "breath"), rage: (f) => { for (const p of around(f, 40)) say(p, "§4§o" + RAGE[f.ph[0]]); talk(f, "fuck"); },
     broken: (f, part, q) => { sound(f, "mob.zombie.woodbreak", f.loc, 0.5, 4); gore(f, q ?? { x: f.loc.x, y: f.loc.y + 2, z: f.loc.z }, 0, 7); shake(f, f.loc, 0.25, 0.4); } },
 });
 export const { fights, act, setAct, pose, body, extra, drop, ready, watch, see, begin, playMove, rest, harm, bite, slam, freeHeld, limbUnder, wound, onStruck, onSwing, limbAt, step } = K;
@@ -128,7 +128,7 @@ function lose(f, part, q, thrown = false) {
   freeHeld(f); if (!thrown) liesThere(f, LETTER[part]);          // thrown: it does not lie there, it is on its way
   body(f, k, "stagger"); try { if (hp !== undefined) f.e.getComponent("minecraft:health").setCurrentValue(Math.max(1, hp)); } catch (e) { warnOnce("humbaba-limb", e); }
   f.mode = "act"; f.move = undefined; f.landed = true; f.parts = left; f.mem.steady = f.clock + 60; f.mem.breath = TEMPER[k].breath; f.mem.last = []; f.mem.ready = {}; f.vx = f.vz = f.slide = undefined; f.runs = f.prowl = f.tired = false; f.spin = 0; f.up = undefined; f.free = undefined;
-  for (let i = 0; i < 3; i++) later(f, i * 3, () => gore(f, from, 0, 8)); sound(f, "mob.zombie.woodbreak", from, 0.5, 4); sound(f, "mob.slime.squish", from, 0.4, 4); cry(f, "heavy", { pitch: 1.1, over: true }); shake(f, f.loc, 0.35, 0.5); on_lost(f, k, part); return true;
+  for (let i = 0; i < 3; i++) later(f, i * 3, () => gore(f, from, 0, 8)); sound(f, "mob.zombie.woodbreak", from, 0.5, 4); sound(f, "mob.slime.squish", from, 0.4, 4); if (!talk(f, "fuck")) cry(f, "heavy", { pitch: 1.1, over: true }); shake(f, f.loc, 0.35, 0.5); on_lost(f, k, part); return true;
 }
 /** It flies off, falls, closes its fingers twice more and lies there for half a minute. Then it sinks into what it has bled. */
 function liesThere(f, c) {
@@ -142,10 +142,13 @@ function on_lost(f, k, part) { const t = k === "4abcd" ? "There is nothing left 
 const SELF = { 1: ["breath"], 2: ["breath", "beg"], 3: ["words", "words", "laugh"], 4: ["mutter", "mutter", "breath"] };
 const RAGE = { 1: "He has stopped being careful.", 2: "It hurts him. Good for nobody.", 3: "The threads pull harder.", 4: "He is not playing any more." };
 /** What he says before a blow. The grab and the chain each have a voice of their own; a late blow sounds like the early one, that is its trick. */
+const talk = (f, line) => { if (!speak(f, line)) return false; for (const p of around(f, 40)) say(p, `§4§l${WORDS[line]}`); return true; };
+/** somebody runs away from him: he does not like that. And who stands there, small, while he has nothing else to say, hears what he is */
+function flees(f) { if (f.clock % 20 || f.stage !== "fight" || f.held) return; const p = prey(f, 60).filter(fair).sort((a, b) => dist(a, f) - dist(b, f))[0]; f.away = p && dist(p, f) > 13 ? (f.away ?? 0) + 1 : 0; if (f.away >= 2 && talk(f, "back")) f.away = -20; else if (p && dist(p, f) < 9 && f.clock - (f.spoken?.any ?? (f.quiet ??= f.clock)) > 460) talk(f, "worm"); }
 function cue(f, m) {
   if (m.go) return sound(f, "mob.slime.squish", f.loc, 0.4, 3);          // the shadow under him runs, and he is taken along
   if (m.from || m.to) return m.stop ? undefined : cry(f, m.ender ? "heavy" : "blow");          // one breath for each blow of a string
-  if (f.act === "seize" || f.act === "snap") return cry(f, "grab", { pitch: 1.18 }); if (f.act === "fling") return cry(f, "blow", { pitch: 0.82 }); if (f.act === "well") return cry(f, "words", { pitch: 0.8 }); if (f.act === "cast") return cry(f, "heavy", { pitch: 0.88 }); if (f.act === "grab" || f.act === "grab_now") return cry(f, "grab"); if (f.act === "chain") sound(f, "fall.chain", f.loc, 0.5, 4);
+  if (f.act === "seize" || f.act === "snap") return cry(f, "grab", { pitch: 1.18 }); if (f.act === "fling") return cry(f, "blow", { pitch: 0.82 }); if (f.act === "well") return talk(f, "look") || cry(f, "words", { pitch: 0.8 }); if (f.act === "cast") return cry(f, "heavy", { pitch: 0.88 }); if (f.act === "grab" || f.act === "grab_now") return cry(f, "grab"); if (f.act === "chain") sound(f, "fall.chain", f.loc, 0.5, 4);
   cry(f, m.heavy ? "heavy" : "blow");
 }
 /** The ends that are decided by luck and feet: the hand closes on somebody or on nothing, and so does the chain. */
@@ -157,7 +160,7 @@ function ended(f) {
 }
 /** Somebody is in his hand, and this is what he does with him. */
 function take(f, v, name) { f.held = v; if (f.phrase) f.blows = f.phrase;          // whoever has been in his hand gets his turn afterwards
-  v.from = undefined; f.landed = true; setAct(f, name); K.act_on(f, v, name); }
+  v.from = undefined; f.landed = true; setAct(f, name); K.act_on(f, v, name); talk(f, "guts"); }
 const closes = (f) => act(f).ev.find((e) => e[1] === "caught")[0];
 const pick = (w) => { let r = Math.random() * Object.values(w).reduce((a, b) => a + b, 0); for (const [k, n] of Object.entries(w)) if ((r -= n) <= 0) return k; return Object.keys(w)[0]; };
 /** Who is low loses his head, and how depends on the moment: what is in his hands, whether you stood or jumped, whether he was running, how much is left of him. */
@@ -323,7 +326,7 @@ function aim(f, q, p, n, fall, lead = 0.35) { const v = f.pace?.id === p.id ? f.
 const ride = (e, z, v) => { try { e.teleport(xyz(z), { rotation: { x: 0, y: Math.atan2(-v[0], v[2]) * 180 / Math.PI } }); } catch {} };
 /** THE WORM out of his arm: vein, muscle, flesh. It bites, drinks, crawls back to him and mends the arm, unless somebody kills it. It does not hold you. It is there to be looked at while the sword comes (his idea) */
 function worm(f) {
-  const q = pose(f)?.[12], p = mark(f); if (!q || !p) return; const B = nest(f), w = B.drop(Math.random() < 0.6 ? "vein" : "arm", xyz(q), true); f.landed = true; if (!w) return; w.fly = true; f.more.push({ e: w.e, until: f.clock + 1200 });
+  const q = pose(f)?.[12], p = mark(f); if (!q || !p) return; const B = nest(f), w = B.drop(Math.random() < 0.6 ? "vein" : "arm", xyz(q), true); f.landed = true; if (!w) return; talk(f, "worm"); w.fly = true; f.more.push({ e: w.e, until: f.clock + 1200 });
   const n = Math.max(6, Math.round(Math.hypot(p.location.x - q[0], p.location.z - q[2]) / 1.35)), v = aim(f, q, p, n, 0.05); sound(f, "mob.phantom.swoop", f.loc, 0.6, 3); gore(f, xyz(q), 0, 4);
   K.toss(f, q, v, { size: 0.8, fall: 0.05, trail: (z) => { ride(w.e, z, v); dust(f, "qol:gore", xyz(z)); }, lands: (z) => { ride(w.e, z, v); B.land(w); sound(f, "mob.slime.squish", xyz(z), 0.7, 1.2); }, meets: (o, z) => { ride(w.e, z, v); B.land(w, o); K.scored(f, o, "cast"); } });
   f.spear = { at: f.clock + 12, id: p.id };          // and whether it hit or not: the sword is on its way

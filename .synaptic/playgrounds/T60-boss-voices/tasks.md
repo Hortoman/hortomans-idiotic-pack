@@ -28,7 +28,7 @@ He sent the sound of all four as files (2026-12-31, 21:31). They are not in the 
 - [x] T60.7 In the scripts of the three bosses in place of the borrowed throats · `boss_voice_test`, all boss tests clean
 - [ ] T60.8 A version of the pack, on his word or with the next one of T59
 - [ ] T60.9 Audition the rest of the actors (3,600 of 10,700 heard) if one throat does not please him
-- [ ] T60.10 Real words for Humbaba 3? A question for him
+- [x] T60.10 Real words (he said yes, 23:04): five lines, 16 takes, bodies 3 and 4 · `words.py`, `speak` in `boss_voice.js`
 
 ## Log
 
@@ -36,3 +36,4 @@ He sent the sound of all four as files (2026-12-31, 21:31). They are not in the 
 - [2026-12-31, 21:31] The files. First set and the arena with sound the same hour.
 - [2026-12-31, 22:09] "They all sound pre-generated as if for the first iteration of voices. I really want them to sound lively, like screeches." Second set from real performances.
 - [2026-12-31, 22:35] A button to see the fights through the eyes of the fighters: in the arena.
+- [2026-12-31, 23:04] Words: "fuck you", "I'll eat your guts hahahaha", "worm!" and two of my choice. "After" (the rest of the sentence was garbled by dictation; I read it as: afterwards we talk and push all of it together): **no version until he says so**, voices, words and music then together. Ask him.

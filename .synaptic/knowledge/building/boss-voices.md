@@ -46,10 +46,26 @@ Outcries: EmoGator (357 people acting rage, pain, fear; Apache 2.0, credit neede
 |---|---|---|
 | h1 | wild | one snarler, pigs and a mad cat scream along, a growler below |
 | h2 | decrepit | old groans, a cough in every blow, the roar ends in coughing, he begs |
-| h3 | sinister | bits of strangers cut together at wrong speeds, creaking wood, laughter. Almost words, no real ones |
+| h3 | sinister | bits of strangers cut together at wrong speeds, creaking wood, laughter. Almost words, and five real lines |
 | h4 | affront | the best screamer of all, other heads too early or too late, mutters |
 | hy | hunger, two throats | clear women's wails; the twins are the same throat at 1.13 and .87 |
 | ny | everybody he ate | seven people call at once, seldom (the old rule of one call in 30 seconds stays) |
+
+## His words
+
+He asked for them on 2026-12-31, 23:04; two are my choice (**"Look at me"**: in the old story the face of Humbaba is what kills; **"Come back here"**). Only bodies 3 and 4 can talk.
+
+| Line | When |
+|---|---|
+| Fuck you! | he loses a limb, or his rage begins |
+| I'll eat your guts! Hahahaha! | he has you in his hand |
+| Worm! | he throws the worm, or you stand near him and he has said nothing for 23 s |
+| Look at me! | body 3 begins to heave darkness |
+| Come back here! | you are more than 13 blocks away for two seconds |
+
+At least 7 s between two lines, 30 s before the same one; the line also stands on the screen. In mock fights one line every 20 s or so.
+
+**How a scream says something** (`words.py`): a speaking model (Piper, LibriTTS, 904 readers) lends only the shape of the mouth and the consonants; the sound is a new real scream for each syllable. A speech recogniser (Whisper) is my ear: some 1,000 tries, kept only what it wrote down word for word and what is torn enough. The unreadable ones it called [SCREAMS], *roar* and *fart*. "Worm" was the hardest: one syllable of soft sounds, there the mouth's own overdriven voice is laid under it. Not perfect: "worm" in body 4 was read as "Worm them!". Models are in `~/lab/tts`, neither ships; `cards/words.json` holds the recipes, but the model rolls dice, so the finished files in the pack are the originals.
 
 **The grab is a warning:** its cry must not be mistaken for a blow.
 

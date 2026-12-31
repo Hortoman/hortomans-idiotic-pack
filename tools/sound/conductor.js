@@ -46,7 +46,7 @@ export function rite({ when, sounds }) {
       if (f?.stage === "hung" && was && was !== "0") cut();          // he has won, or nobody is left: he hangs again
       if (scene && now < over && f?.stage !== "fight") return out; if (scene && now < over) { if (over - now > 8) cut(); else return out; } scene = undefined;
       to(f && f.stage !== "hung" && f.stage !== "over" ? when.bed[/^4./.test(f.ph) ? "4x" : f.ph] ?? bed : dead ? when.after : when.grove[Math.min(3, given)]);
-      const bar = when.bar[bed]; if (!bar) return out; if (cry === "roar" && now - last > 60) owed = "cry"; else if (!owed && (cry === "heavy" || cry === "grab") && now - last > 150) owed = "hit";
+      const bar = when.bar[bed]; if (!bar) return out; if (/^(roar|guts|look)$/.test(cry) && now - last > 60) owed = "cry"; else if (!owed && /^(heavy|grab|fuck|worm)$/.test(cry) && now - last > (/fuck|worm/.test(cry) ? 60 : 150)) owed = "hit";
       if (owed && Math.floor((now - since) * 8 / bar) !== Math.floor((now - since - 1) * 8 / bar)) { out.push({ over: `${bed}_${owed}` }); owed = undefined; last = now; } return out;
     },
   };

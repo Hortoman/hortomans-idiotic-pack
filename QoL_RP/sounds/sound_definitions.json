@@ -832,6 +832,17 @@
         }
       ]
     },
+    "qol.boss.h3.back1": {
+      "category": "hostile",
+      "min_distance": 10.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h3_back1",
+          "volume": 1.0
+        }
+      ]
+    },
     "qol.boss.h3.blow1": {
       "category": "hostile",
       "min_distance": 6.0,
@@ -887,6 +898,28 @@
         }
       ]
     },
+    "qol.boss.h3.fuck1": {
+      "category": "hostile",
+      "min_distance": 10.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h3_fuck1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.boss.h3.fuck2": {
+      "category": "hostile",
+      "min_distance": 10.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h3_fuck2",
+          "volume": 1.0
+        }
+      ]
+    },
     "qol.boss.h3.grab1": {
       "category": "hostile",
       "min_distance": 6.0,
@@ -894,6 +927,17 @@
       "sounds": [
         {
           "name": "sounds/qol/boss/h3_grab1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.boss.h3.guts1": {
+      "category": "hostile",
+      "min_distance": 10.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h3_guts1",
           "volume": 1.0
         }
       ]
@@ -997,6 +1041,28 @@
         }
       ]
     },
+    "qol.boss.h3.look1": {
+      "category": "hostile",
+      "min_distance": 10.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h3_look1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.boss.h3.look2": {
+      "category": "hostile",
+      "min_distance": 10.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h3_look2",
+          "volume": 1.0
+        }
+      ]
+    },
     "qol.boss.h3.roar1": {
       "category": "hostile",
       "min_distance": 10.0,
@@ -1070,6 +1136,39 @@
       "sounds": [
         {
           "name": "sounds/qol/boss/h3_words5",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.boss.h3.worm1": {
+      "category": "hostile",
+      "min_distance": 10.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h3_worm1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.boss.h4.back1": {
+      "category": "hostile",
+      "min_distance": 10.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h4_back1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.boss.h4.back2": {
+      "category": "hostile",
+      "min_distance": 10.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h4_back2",
           "volume": 1.0
         }
       ]
@@ -1162,6 +1261,28 @@
         }
       ]
     },
+    "qol.boss.h4.fuck1": {
+      "category": "hostile",
+      "min_distance": 10.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h4_fuck1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.boss.h4.fuck2": {
+      "category": "hostile",
+      "min_distance": 10.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h4_fuck2",
+          "volume": 1.0
+        }
+      ]
+    },
     "qol.boss.h4.grab1": {
       "category": "hostile",
       "min_distance": 6.0,
@@ -1169,6 +1290,28 @@
       "sounds": [
         {
           "name": "sounds/qol/boss/h4_grab1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.boss.h4.guts1": {
+      "category": "hostile",
+      "min_distance": 10.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h4_guts1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.boss.h4.guts2": {
+      "category": "hostile",
+      "min_distance": 10.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h4_guts2",
           "volume": 1.0
         }
       ]
@@ -1272,6 +1415,28 @@
         }
       ]
     },
+    "qol.boss.h4.look1": {
+      "category": "hostile",
+      "min_distance": 10.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h4_look1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.boss.h4.look2": {
+      "category": "hostile",
+      "min_distance": 10.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h4_look2",
+          "volume": 1.0
+        }
+      ]
+    },
     "qol.boss.h4.mutter1": {
       "category": "hostile",
       "min_distance": 6.0,
@@ -1334,6 +1499,17 @@
       "sounds": [
         {
           "name": "sounds/qol/boss/h4_roar3",
+          "volume": 1.0
+        }
+      ]
+    },
+    "qol.boss.h4.worm1": {
+      "category": "hostile",
+      "min_distance": 10.0,
+      "max_distance": 72.0,
+      "sounds": [
+        {
+          "name": "sounds/qol/boss/h4_worm1",
           "volume": 1.0
         }
       ]
