@@ -64,11 +64,11 @@
     "triggers": [
      {
       "cause": "suffocation",
-      "deals_damage": "no"
+      "deals_damage": false
      },
      {
       "cause": "fall",
-      "deals_damage": "no"
+      "deals_damage": false
      }
     ]
    },
