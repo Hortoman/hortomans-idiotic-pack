@@ -75,7 +75,7 @@ Learned on the Therizinosaurus, 2026-12-31. **Judged on drawings and films, not 
 - **On the ground the foot commands, in the air the joints do,** on one smooth curve. Each bone takes its front from the plane of the leg, never from a fixed "forward": a shin that points forward has none left and spins.
 - Knee, ankle and toes are hinges: a bone that turns about its own length more than 15 to 25° looks broken.
 - A planted foot stays (under 1 unit of slide). Ours went from 15.6 to .6. A clip on the spot brings its feet home by steps, never by sliding.
-- A quick stride (.5 s) lifts its first foot sooner, or it slides while the blend is still going. A finer or coarser `idle` moves the feet of every change: run the check of the arrows again (`quad.py`: it walks every change from one move to the next).
+- A quick stride (.5 s) lifts its first foot sooner, or it slides while the blend is still going. A finer or coarser `idle` moves the feet of every change: run the check of the arrows again (`quad_controller.py`: it walks every change from one move to the next).
 - **Between two postures** (standing, crouched, lying) put a clip, not a blend. Inside one posture a blend of .1 to .15 s is enough. A walk stops by halts made for each part of the stride; a blend drags the feet.
 - A state that waits for a clip to end needs a way out by time, and never waits beside a longer clip.
 
