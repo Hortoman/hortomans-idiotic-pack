@@ -1,25 +1,31 @@
-# 2.108.0
-**A gang of skeletons with bad manners, and a fight in the zoo that never ends.** They take turns, surround you and laugh at you. Nobody has met them in the game yet: tell us what looks wrong.
+# 2.109.0
+**The zoo's museum has come to life, and its test hall now plays short scenes for you.** The animals move and you can walk right up to them. Nobody has seen it on a phone yet: tell us if it runs badly.
 
 ## The big things
-- **Evil Fucking Skeletons** · Hortoman. Five kinds that fight as a group. Watch your back. *Try:* their spawn egg, or floor one of the Tower of Babel.
-- **Marrow** · Hortoman. The burnt ones. They set you on fire, and one swings a small skull that is not happy about it. *Try:* his spawn egg, or a Nether fortress.
-- **Endless waves** · Hortoman. You start with a wooden sword and last as long as you can; a boss every fifth wave. *Try:* the zoo, tap the arena post, Endless waves.
-- **Spooky Scary** · Hortoman. A night raid in five waves. *Try:* World & Cheats > Trigger Events > Spooky Scary.
+- **Living museum** · Alfaro. The animals breathe and look round. No more glass except for water and living animals; six rooms are new places. *Try:* the button before a room, See It Move.
+- **The book in the zoo** · Alfaro. That button opens the animal's page. Inside the zoo every page is open; outside, your own book is as you left it. *Try:* Go to Its Room, on a page.
+- **A map that takes you there** · Alfaro. *Try:* in the zoo, quick wheel > Zoo Map.
+- **Test hall** · Alfaro. Ten scenes, four with Hortoman's skeletons. Answer Good, Odd or Skip. *Try:* Zoo Map > Outside > Test Hall, tap the post.
+- **A fairer Therizinosaurus** · Alfaro. It shoves you first; no blow kills from full health. Run uphill.
 
 ## Smaller things
-- **Eighteen scenes** · Hortoman. Left alone and looked at from a distance, they play tricks on each other.
-- **Where they live** · Hortoman. Set places only, never at random in caves or at night.
+- **Waypoints** · Alfaro. They show on the minimap under a roof.
+- **Names** · Alfaro. 43 animals have their real names on the health bar and when they kill you.
+- **Fallen logs** · Alfaro. They turn up sooner on slopes.
 
 ## Good to know
-- **Endless waves take your things away for the fight** and give them back at the end, when you leave, or when you come back. Nobody has tried this in the game: go in with things you can lose the first time.
-- Places you have already explored can have them too, each place once. Abandoned camps need Minecraft 26.40 or newer.
-- Each place gets them while nobody near is looking.
+- **An old zoo makes itself again** on your next visit, in about four minutes.
+- In the zoo the map takes the Creaturepedia's place in the quick wheel; the book is in the full menu.
+- The health bar leaves an animal's head while it could kill somebody near it.
+- Seventeen rooms have no page yet: they show a small plaque with the same buttons.
+- In the skeleton scenes a second player standing in the pen can be hit too.
 
 ## Technical details
 **Tested, and how**
-- Mock tests: all 113 files pass. Official server: not tried, it could not be reached. In the game: nothing.
+- Mock tests: 119 of 120 files pass; `nyar_test` fails only on our ARM Mac. Official server: 210 of 210 creatures load; an old zoo rebuilt itself; all 55 rooms answer their button; the ten scenes play and give everything back; blow, pace and shove measured. In the game: nothing.
+- Not proven: what 13 moving figures in one view cost a phone.
 
 **If you work on the pack, you may run into this**
-- The skeletons have no spawn rule on purpose (`bone_homes.js`); `zoo_arena.js` and `zoo_waves.js` share the post and the court.
-- New pipelines in the notes: how an enemy class is made, and how it thinks.
+- Zoo layout 23. The figures' moves come from `make_stills.py` (`LIFE`, `SHOW`), what the button opens from `zoo_pedestal.js`, and the book's two views from `view()` in `tome.js`.
+- A new scene of the test hall is one row in `lab_scenes.js`.
+- `applyKnockback` gives only 0.4 of its horizontal force as speed; the test mocks now do the same.
