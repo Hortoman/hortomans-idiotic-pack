@@ -14,6 +14,7 @@ First read [the spirit of the zoo](zoo-spirit.md). On a branch since 2027-01-01,
 **One row of `ISLES` in `zoo_isles.js`:** its dimension, the land it clears, its list of fills, where one arrives, its places for Zoo Map, and `ask` if it lies apart. Everything else reads that row: who builds and enters (`zoo_isle.js`), Zoo Map, the line under the minimap, the wheel, and every rule that holds "in the zoo" (`isZoo`).
 - **To add one:** the row, a file in `QoL_BP/dimensions/`, its ground in the table of the spirit page. `zoo_isle_test` and `zoo_ways_test` then walk it by themselves.
 - **Built on the first visit,** floor first, the piece somebody waits for before the others; he stays where he is until he can stand there. Built anew when its list of blocks is another one. With nobody on it nothing is held in memory, so never two islands at once for one player.
+- **Each trip loads the land at its own end** (`tripHold` in `zoo.js`, three slots over all islands, let go five seconds after that trip). One name for all of them failed on the official server: the next trip within five seconds never arrived. Every new way to travel takes its land there.
 - **What a player built on an island is cleared when it is built anew,** on the main island too (it always was). Nobody is told beforehand, only the button Rebuild This Island says so.
 
 ## Why Tests is a dimension of its own (`qol:tests`)

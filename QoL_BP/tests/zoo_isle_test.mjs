@@ -57,6 +57,14 @@ ok(E.backOf(p)?.z === 75.5, "now there is a way back"); E.goBack(p, (why) => wen
 E.travel(p, { isle: "tests", ...places[1] }, () => went.push("there")); pass(600, () => went.length > 3); ok(Z.zooLeave(p) && p.dimension === home && p.location.x === 300.5, "Leave the Zoo leads home from Tests too");
 folk = []; pass(300); ok(!areas.size, "nobody there: nothing of it is held");
 
+// ---- one trip right after another, and two people at once: each trip loads the land at its own end
+{ const far = T.places().sort((a, b) => b.to.z - a.to.z), ends = [far[0], far.at(-1)], w = []; const q = who(home, { x: 1.5, y: 70, z: 1.5 }), r = who(home, { x: 2.5, y: 70, z: 1.5 }); ok(Math.hypot(ends[0].to.x - ends[1].to.x, ends[0].to.z - ends[1].to.z) > 64, "two places so far apart that one does not load the other");
+  const there = (o, g) => o.dimension === isle && Math.hypot(o.location.x - g.to.x, o.location.z - g.to.z) < 0.1, go = (o, g, t) => E.travel(o, { isle: "tests", ...g }, (why) => w.push(t + (why ?? "there")));
+  folk = [q]; for (let i = 0; i < 6; i++) { const g = ends[i % 2], n = w.length; go(q, g, ""); pass(200, () => w.length > n); if (!there(q, g)) w.push("not at " + g.title); pass(5); } ok(w.join() === Array(6).fill("there").join(), `six trips to and fro, the next one right after the one before: ${w}`);
+  pass(200); ok(!areas.size, "and no land stays loaded"); folk = [q, r]; w.length = 0; q.dimension = r.dimension = home; pass(200); go(q, ends[0], "q "); go(r, ends[1], "r "); pass(200, () => w.length > 1); ok(there(q, ends[0]) && there(r, ends[1]) && w.length === 2, `two people to two places at once: ${w}`);
+  const crowd = Array.from({ length: 5 }, () => who(home, { x: 1.5, y: 70, z: 1.5 })); folk = crowd; w.length = 0; pass(200); crowd.forEach((o, n) => go(o, ends[n % 2], "")); pass(900, () => w.length > 4); ok(crowd.every((o, n) => there(o, ends[n % 2])) && w.every((t) => t === "there"), `five at once: nobody is turned away (${w})`);
+  folk = [q]; q.dimension = home; pass(200); go(q, ends[0], ""); E.isleForget(q.id); folk = []; pass(200); ok(!areas.size && most <= 4, `who leaves the game on the way leaves no land loaded (at most ${most} areas at a time)`); }
+
 // ---- arriving: each place can be stood on
 const at = (x, y, z) => names[want[idx(Math.floor(x), Math.floor(y), Math.floor(z))]].split(" ")[0], feet = [...places, ...P.pantheon().spots.map((s) => ({ title: s.body.id, to: s.to })), { title: "arrival", to: T.arrive }].filter((g) => at(g.to.x, F, g.to.z) === "air" || [F + 1, F + 2].some((y) => !/^(air|light_block)/.test(at(g.to.x, y, g.to.z)))).map((g) => g.title); ok(!feet.length, `firm ground and free air at every place one is taken to ${feet.slice(0, 5)}`);
 process.exit(bad ? 1 : 0);

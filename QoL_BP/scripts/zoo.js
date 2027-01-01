@@ -626,24 +626,26 @@ function footing(dim, to, p) {
     if (!p.rooms.some((e) => Math.abs(l.y - e.y) < 5 && l.x > e.x0 && l.x < e.x1 && l.z > e.z0 && l.z < e.z1)) return x || z ? l : { ...l, x: to.x, z: to.z };
   }
 }
-const visits = new Map();                                                       // player id -> the ticking area that loads the place
+const visits = new Set();                                                       // who is on the way
+const trips = new Map();                                                        // slot -> { dim, over }: the land at the end of each trip, over all islands
+/** Loads the land at the end of a trip, under a name of its own. Gives what lets go of it once he is there (call it once), or nothing while every slot is somebody else's trip: ask again. */
+export function tripHold(dim, x0, z0, x1, z1) {
+  const slot = VISITS.find((v) => !trips.has(v)) ?? VISITS.find((v) => trips.get(v).over); if (!slot) return;
+  if (trips.has(slot)) dropArea(trips.get(slot).dim, AREA + slot);
+  dropArea(dim, AREA + slot);                                                   // a game closed on the way keeps its areas
+  const t = { dim }; trips.set(slot, t); addArea(dim, x0, z0, x1, z1, AREA + slot, "trip-ta");
+  return () => { t.over = true; system.runTimeout(() => { if (trips.get(slot) !== t) return; trips.delete(slot); dropArea(dim, AREA + slot); }, 100); };   // his own view keeps the land by then
+}
 /** Takes a visitor to a place of the zoo and turns them to `look`, as soon as the land there is loaded; until then they stay where they are. done(why): undefined when they have arrived, else "building", "busy" or "lost". */
 export function zooVisit(player, { to, look }, done) {
   const dim = dimension();
   if (!dim || player.dimension.id !== ZOO_ID) return done("lost");
   if (building || getPendingTiles().some(([x, z]) => to.x >= x && to.x < x + TILE && to.z >= z && to.z < z + TILE)) return done("building");
-  const name = VISITS.find((v) => ![...visits.values()].includes(v));
-  if (busy.has(player.id) || visits.has(player.id) || !name) return done("busy");
+  if (busy.has(player.id) || visits.has(player.id)) return done("busy");
   const near = [-6, 6].flatMap((x) => [-6, 6].map((z) => [Math.floor(to.x) + x, Math.floor(to.z) + z])), here = near.every(([x, z]) => loadedAt(dim, x, z));
-  visits.set(player.id, name);
-  if (!here) addArea(dim, near[0][0], near[0][1], near[3][0], near[3][1], AREA + name, "visit-ta");
-  const end = (why) => {
-    system.runTimeout(() => {                                                   // the visitor's own view keeps the land by then
-      visits.delete(player.id);
-      if (!here) { try { world.tickingAreaManager?.removeTickingArea?.(AREA + name); } catch {} mgrAreas.delete(AREA + name); try { dim.runCommand(`tickingarea remove ${AREA}${name}`); } catch {} }
-    }, here ? 1 : 100);
-    done(why);
-  };
+  const letGo = here ? () => {} : tripHold(dim, near[0][0], near[0][1], near[3][0], near[3][1]); if (!letGo) return done("busy");
+  visits.add(player.id);
+  const end = (why) => { visits.delete(player.id); letGo(); done(why); };
   whenLoaded(dim, near, () => {
     try {
       if (!player.isValid || player.dimension.id !== ZOO_ID) return end("lost");

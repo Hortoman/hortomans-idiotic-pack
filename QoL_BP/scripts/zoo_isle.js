@@ -3,12 +3,12 @@
 import { world, system } from "@minecraft/server";
 import { ISLES, TESTS, isle, isleOf, isZoo } from "./zoo_isles.js";
 import { FLOOR } from "./zoo_land.js";
-import { addArea, clip, commands, dropArea, HOME_KEY, tiles, whenLoaded, ZOO_ID, isEntering, zooEnter, zooVisit } from "./zoo.js";
+import { addArea, clip, commands, dropArea, HOME_KEY, tiles, tripHold, whenLoaded, ZOO_ID, isEntering, zooEnter, zooVisit } from "./zoo.js";
 import { timed } from "./ruler.js";
 import { showShelf } from "./forms.js";
 import { warnOnce } from "./util.js";
 
-const TILE = 64, OWN = ISLES.filter((i) => i.ops), AREA = "qolisle", AREA_GO = "qolislego", BACK = "qol:isle_back", HIGH = FLOOR + 40, PATIENCE = 2400;
+const TILE = 64, OWN = ISLES.filter((i) => i.ops), AREA = "qolisle", BACK = "qol:isle_back", HIGH = FLOOR + 40, PATIENCE = 2400;
 const key = (i, what) => `qol:isle_${i.key}_${what}`, say = (p, t) => { try { p.sendMessage(t); } catch {} }, bar = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch {} };
 const get = (k) => { try { return JSON.parse(world.getDynamicProperty(k)); } catch { return undefined; } }, put = (k, v) => world.setDynamicProperty(k, v === undefined ? undefined : JSON.stringify(v));
 export const dimensionOf = (i) => { try { return world.getDimension(i.dim); } catch { return undefined; } };
@@ -57,7 +57,7 @@ function build(i, near) {
 }
 
 // ---- going there, and back
-const going = new Map();                                      // player id -> { player, i, goal, done, until, area }
+const going = new Map();                                      // player id -> { player, i, to, look, done, until, letGo }
 const here = (p) => { const l = p.location, r = p.getRotation?.() ?? { x: 0, y: 0 }; return { d: p.dimension.id, x: l.x, y: l.y, z: l.z, rx: r.x, ry: r.y }; };
 /** Before he leaves for another island: his place outside (once, for Leave the Zoo) and the place he stands at now (for Back to Where You Were). */
 function remember(p) {
@@ -76,8 +76,7 @@ export function isleEnter(player, i, goal = {}, done = () => {}) {
   const to = goal.to ?? i.arrive, look = goal.look ?? (goal.to ? undefined : i.look), fresh = !isBuilt(i);
   if (fresh) start(i);
   if (!stands(i, to)) say(player, `§bBuilding ${i.title}... §7You stay where you are until you can stand there.`);
-  if (!loaded(dim, to)) addArea(dim, Math.floor(to.x) - 8, Math.floor(to.z) - 8, Math.floor(to.x) + 8, Math.floor(to.z) + 8, AREA_GO, "isle-go");
-  going.set(player.id, { player, i, to, look, done, until: system.currentTick + PATIENCE });
+  const g = { player, i, to, look, done, until: system.currentTick + PATIENCE }; hold(dim, g); going.set(player.id, g);
   return true;
 }
 /** Before the first step onto an island that lies apart (ask in zoo_isles.js): says where it goes and how one comes back. Whoever is there already is not asked. */
@@ -91,13 +90,14 @@ export const askTests = (p, goal, go, back) => askFirst(p, TESTS, goal, go, back
 /** Builds an island anew, from its menu. */
 export function isleRebuild(player) { const i = isleOf(player.dimension.id); if (!i?.ops) return false; if (work) return say(player, "§7It is being built already."), true; start(i); say(player, `§bBuilding ${i.title} anew. §7Blocks you put on it are cleared.`); return true; }
 const loaded = (dim, at) => { try { return !!dim.getBlock({ x: Math.floor(at.x), y: FLOOR, z: Math.floor(at.z) }); } catch { return false; } };
+const hold = (dim, g) => { if (!g.letGo && !loaded(dim, g.to)) { const x = Math.floor(g.to.x), z = Math.floor(g.to.z); g.letGo = tripHold(dim, x - 8, z - 8, x + 8, z + 8); } };   // none free: he waits his turn
 function arrive() {
   for (const [id, g] of going) {
-    const p = g.player, end = (why) => { going.delete(id); if (![...going.values()].some((o) => o.i === g.i)) system.runTimeout(() => { if (!going.size) dropArea(dimensionOf(g.i), AREA_GO); }, 100); g.done(why); };
+    const p = g.player, end = (why) => { isleForget(id); g.done(why); };
     try {
       if (!p.isValid) { end("lost"); continue; }
       const dim = dimensionOf(g.i);
-      if (!stands(g.i, g.to) || !loaded(dim, g.to)) { if (system.currentTick > g.until) { say(p, `§c${g.i.title} could not be loaded. §7Try again in a moment.`); end("lost"); } continue; }
+      if (!stands(g.i, g.to) || !loaded(dim, g.to)) { if (system.currentTick > g.until) { say(p, `§c${g.i.title} could not be loaded. §7Try again in a moment.`); end("lost"); } else hold(dim, g); continue; }
       if (p.dimension.id !== g.i.dim) remember(p);
       p.teleport(g.to, { dimension: dim, ...(g.look ? { rotation: facing(g.to, g.look) } : {}) }); end();
     } catch (e) { warnOnce("isle-go", e); end("lost"); }
@@ -123,7 +123,7 @@ export function goBack(p, done = () => {}) {
   return true;
 }
 export const isGoing = (id) => going.has(id);
-export function isleForget(id) { going.delete(id); }
+export function isleForget(id) { going.get(id)?.letGo?.(); going.delete(id); }
 
 export function isleTick() {
   for (const i of OWN) {
