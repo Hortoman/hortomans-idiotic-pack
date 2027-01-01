@@ -27,6 +27,7 @@ def pose(S, y=0., z=0., pitch=0., roll=0., yaw=0., chest=(0, 0, 0), neck=(0, 0, 
             v = P.R[par] @ d0; ax = np.cross(v, d); sn = np.linalg.norm(ax); q = np.eye(3) if sn < 1e-7 else Rot.from_rotvec(ax / sn * math.atan2(sn, float(v @ d))).as_matrix(); P.world(nm, q @ P.R[par])
         m_ = getattr(S, "mids", {}).get(c_)
         if m_: P.world(m_, P.R[c_]); P.H[m_] = (P.at(A, a) + P.at(Bn, b)) / 2                          # the middle tube of a telescope
+    if getattr(S, "torn", ()): import blown; blown.swing(S, P, t)
     return P
 def keyed(S, sec, K):
     """K: name -> [(second, value)]"""
@@ -39,6 +40,11 @@ def idle(S):
     n = 100; out = []                                                                                  # blind: he does not look, he points his skull and listens
     hy = periodic([(0, 0), (.16, 16), (.34, 18), (.44, -4), (.62, -20), (.82, -16)], n); hr = periodic([(0, 0), (.2, 14), (.34, 10), (.5, -4), (.66, -16), (.84, -8)], n); hp = periodic([(0, 0), (.3, -7), (.5, 5), (.72, -9), (.9, 2)], n); jw = periodic([(0, -4), (.24, -12), (.40, -2), (.44, -13), (.48, -3), (.7, -11), (.86, 0)], n)
     for i in range(n): u = i / n; b = math.sin(4 * math.pi * u); out.append(pose(S, .5 * b, 0, .5 * b, 1.2 * math.sin(2 * math.pi * u), 0, (.8 * b, 0, 0), (float(hp[i][0]), float(hy[i][0]) * .8, 0), (0, float(hy[i][0]) * .5, float(hr[i][0])), float(jw[i][0]), tail=(5, 0), t=u))
+    return out
+def loose(S):
+    """phase 2, standing: nothing holds the jaw any more. It hangs open, works, and never quite shuts"""
+    n = 100; out = []; hy = periodic([(0, 0), (.16, 18), (.34, 20), (.44, -6), (.62, -24), (.82, -18)], n); hr = periodic([(0, 0), (.2, 20), (.34, 14), (.5, -6), (.66, -22), (.84, -10)], n); hp = periodic([(0, -9), (.3, -14), (.5, -5), (.72, -15), (.9, -7)], n); jw = periodic([(0, 15), (.10, 19), (.22, 13), (.30, 22), (.36, 9), (.42, 20), (.55, 15), (.70, 24), (.78, 10), (.84, 21)], n)
+    for i in range(n): u = i / n; b = math.sin(6 * math.pi * u); out.append(pose(S, .8 * b, 0, 1.0 * b, 1.2 * math.sin(2 * math.pi * u), 0, (1.4 * b, 0, 0), (float(hp[i][0]), float(hy[i][0]) * .8, 0), (0, float(hy[i][0]) * .5, float(hr[i][0])), float(jw[i][0]), tail=(8, 0), t=u, maskjaw=14.))
     return out
 def walk(S):
     """he hauls himself along on his arms; the small hind legs trip after them, two steps to one"""
@@ -60,12 +66,12 @@ def reap(S):
     """he stands up on his hind legs, the scythes open like a mantis, and both come down across each other"""
     a = [(0, WRIST), (.22, (19, 24, -26)), (.42, (25, 48, -32)), (.75, (30, 70, -26)), (1.1, (32, 76, -18)), (1.28, (13, 36, -56)), (1.40, (5, 22, -48)), (1.8, (7, 21, -44)), (2.12, (20, 47, -34)), (2.4, (22, 46, -26)), (2.7, (19, 20, -20)), (3.0, WRIST)]; b = [(0, FOLD), (.18, FOLD), (.42, (-92, 0, -10)), (.75, (-118, 0, -4)), (1.1, (-112, 0, 0)), (1.28, (-195, 24, 0)), (1.40, (-230, 44, 0)), (1.8, (-238, 42, 0)), (2.12, (-205, 20, 0)), (2.4, (-140, 6, -6)), (2.7, (-88, 0, -12)), (3.0, FOLD)]; late = lambda k: [(t + (.04 if 1.2 < t < 1.5 else 0), v) for t, v in k]
     return keyed(S, 3.0, dict(y=[(0, 0), (.7, 1), (1.1, 1.5), (1.32, -2), (1.8, -2), (3.0, 0)], z=[(0, 0), (.7, 4), (1.1, 5), (1.32, -8), (1.8, -6), (3.0, 0)], pitch=[(0, 0), (.7, 34), (1.1, 38), (1.32, 5), (1.8, 3), (3.0, 0)], neck=[(0, (0, 0, 0)), (.7, (-12, 0, 0)), (1.1, (-8, 0, 0)), (1.32, (8, 0, 0)), (3.0, (0, 0, 0))], head=[(0, (0, 0, 0)), (.7, (-16, 0, 0)), (1.1, (-18, 0, 0)), (1.32, (0, 0, 0)), (3.0, (0, 0, 0))], jaw=[(0, 0), (.6, -8), (.9, 26), (1.25, 30), (1.4, -8), (3.0, 0)], maskjaw=[(0, 0), (.6, 0), (.85, 34), (1.3, 34), (1.42, 0), (3.0, 0)], mask=[(0, 0), (.6, 0), (.85, 16), (1.3, 16), (1.42, 0), (3.0, 0)], tailup=[(0, 0), (.7, -34), (1.32, 12), (3.0, 0)], hand_l=a, hand_r=late(a), blade_l=b, blade_r=late(b)))
-def all_(S): import chains; return chains.hang(S, {"idle": (idle(S), 5.0, True), "walk": (walk(S), 2.2, True), "scissor": (scissor(S), 1.7, False), "harpoon": (harpoon(S), 1.8, False), "reap": (reap(S), 3.0, False)}, 1.3 if not SHUT[0] else 4.2)
+def all_(S): import chains; return chains.hang(S, {"idle": (idle(S), 5.0, True), **({"idle_loose": (loose(S), 5.0, True)} if getattr(S, "torn", ()) else {}), "walk": (walk(S), 2.2, True), "scissor": (scissor(S), 1.7, False), "harpoon": (harpoon(S), 1.8, False), "reap": (reap(S), 3.0, False)}, 1.3 if not SHUT[0] else 4.2)
 if __name__ == "__main__":
     from PIL import Image; from mesh import seen; from armour import dressed; import exo
     WHO = {"naked": build, "armour": dressed, "frame": exo.frame, "hull": exo.hull, "rams": exo.rams}
     for who in [a for a in sys.argv[1:] if a in WHO] or ("naked", "armour"):
-        S, B = WHO[who](); SHUT[0] = 7. if who != "naked" else 0.; M = all_(S); B.paint(); far = [M[k][0][int(i * len(M[k][0]))].bones() for k, i in (("idle", 0), ("reap", .25), ("reap", .37), ("reap", .47), ("scissor", .33), ("scissor", .5), ("walk", .15), ("walk", .65), ("harpoon", .42), ("reap", .30), ("reap", .42), ("reap", .8), ("reap", .7))]; v = seen(B.quads, far, [(y, p) for y in range(0, 360, 45) for p in (6, 38)] + [(150, -30), (30, -30), (90, 75), (230, -30)], 7.0, 1000); B.quads = [q for q, n in zip(B.quads, v) if n > (110 if q.res < 4.3 else 2 if q.bone in ("head", "jaw") and 6 < q.res < 7.5 else 3 if q.bone == "tail4" else 22 if who not in ("naked", "armour") else 5)]
+        S, B = WHO[who](); SHUT[0] = 7. if who != "naked" else 0.; M = all_(S); B.paint(); far = [M[k][0][int(i * len(M[k][0]))].bones() for k, i in (("idle", 0), ("reap", .25), ("reap", .37), ("reap", .47), ("scissor", .33), ("scissor", .5), ("walk", .15), ("walk", .65), ("harpoon", .42), ("reap", .30), ("reap", .42), ("reap", .8), ("reap", .7))]; import blown; eyes = [(y, p) for y in range(0, 360, 45) for p in (6, 38)] + [(150, -30), (30, -30), (90, 75), (230, -30)]; look_ = lambda off: (lambda I: np.bincount(I, seen([B.quads[i] for i in I], far, eyes, 7.0, 1000), len(B.quads)).astype(int))(np.array([i for i, q in enumerate(B.quads) if not q.bone.startswith(off)])); v = look_(blown.BLOWN); v = np.maximum(v, look_(blown.WHOLE)) if getattr(S, "torn", ()) else v; B.quads = [q for q, n in zip(B.quads, v) if n > (110 if q.res < 4.3 else 2 if q.bone in ("head", "jaw") and 6 < q.res < 7.5 else 3 if q.bone == "tail4" or q.bone.startswith(blown.BLOWN) else 22 if who not in ("naked", "armour") else 5)]
         low = {k: round(min(float((R @ (q.o + q.eu * a + q.ev * b) + t)[1]) for f in M[k][0][::3] for bn in [f.bones()] for q in B.quads for R, t in [bn[q.bone]] for a in (0, 1) for b in (0, 1)), 1) for k in M}; print(who, len(B.quads), "faces", len(S.names()), "bones; lowest point", low)
         if "write" in sys.argv: D = HERE / "models/game" / who; print(write(D, f"ares_{who}", S, B, M), check(D, f"ares_{who}", S, B, M))
         else:

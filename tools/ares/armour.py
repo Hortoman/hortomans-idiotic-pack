@@ -118,6 +118,7 @@ LIFT = V(0, -.4, .8), V(0, 1.5, 1.2)                                            
 def beak_(B, k0):
     """his own beak inside the steel, whole and in its own paint (his word, 2027-01-01, 07:05: "the same beak inside the armor"); only moved a little, so that the shut helm covers it. What nobody can see is left out later by moves.py"""
     RJ = TILT @ JO
+    O = HEAD_AT(0, 0, 0); back = lambda q: q.bone == "head" and 6 < q.res and (lambda l: l[2] > -3.5 and l[1] > 2.0)(((q.o + (q.eu + q.ev) / 2 - O) @ TILT) / HK); B.quads[k0:] = [q for q in B.quads[k0:] if not back(q)]                # the back of the skull: under the crest nobody sees it, and its edge came through
     for q in B.quads[k0:]:
         if q.bone == "head": q.o = q.o + TILT @ LIFT[0] * HK
         elif q.bone == "jaw": q.o = q.o + RJ @ LIFT[1] * HK
