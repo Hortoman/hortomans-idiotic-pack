@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.107.1. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.108.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -115,6 +115,66 @@ Wild, cannot be tamed, 10 health. Hold food within 20 blocks in Survival and it 
 ![Komodo dragon and Spitter](images/f_lizards.webp)
 
 Komodo dragon: 60 health, bite 5 and 10 s of poison. Spitter: 30 health, opens its frill and spits poison that also blinds. Both attack on sight.
+
+#### The Evil Fucking Skeleton (2.108.0, untested in game)
+![four of the five kinds, one row each: with the jaw of a donkey, with a snapped femur, with his own arm, without legs](images/f_evil_skeleton.webp)
+
+One mob, five kinds, by chance: of 64 born, 39 walk about, 13 lie there as a pile of bones, 7 are a head on legs and 5 are a pair. Tall, in the colours of old bone, half of each eye under the brow from wherever you look. **Never born wild in caves or at night: only on set places** (below). Nothing in him feels pain: he never guards, flinches or steps back. He hauls himself near, stops dead, stares, and strikes the moment a blow would land. Drops 1 to 3 bones.
+
+| kind | health | light blow | heavy blow | how to deal with it |
+|---|---|---|---|---|
+| Jawbone, drags the jaw of a donkey | 36 | 5, a wide sweep | 12, from over the skull | step aside as the heavy one falls |
+| Thighbone, a snapped femur as a spear | 30 | 6, a stab, far and narrow | 13, throws himself on the point | one step to the side |
+| Spare Arm, hits you with his own torn-off arm | 30 | 3, very wide, throws you back | 9 | keep off the edge |
+| Legless, hauls himself along with the jaw | 22 | 4, mows your ankles, slowness for 2.5 s | 10, rears up and falls on you | jump over the sweep |
+| Legs, a skull on two legs | 14 | none | none | there is nothing to deal with |
+
+* **Light** comes about half a second after the first sign and a shield stops it. **Heavy** hangs over him for up to 1.3 s until you are in reach; half of it goes through a shield, and after it he is down for over a second and a half.
+* He learns: a blow that keeps missing you comes less often for a while, after a few light ones he wants the heavy one, and there is no fixed beat. Several of them fight as a group (below). Twelve seconds of walls between you and he gives up.
+* **Three or more others have you** within 6 blocks: he points and laughs, and then one of three, in turns: push-ups, a hip dance with the weapon held in front of his hips (with ribs: hands on his chest), or he turns round and moons you, bobbing at the knees. Until at most one of them is left, or until you hit him. The Spare Arm does his push-ups on his only arm, points at you with it, hangs in the air for a moment, falls flat on his face and gets up ashamed.
+* **You kill something (8 health or more) with one blow in front of him:** three times in ten he has had enough. he lifts the hand beside his face, slaps the whole arm down, "pfff, fuck this", the weapon goes with it, the swing takes him round and he leaves. Nothing brings him back, and once nobody is looking he is gone.
+* **He throws his weapon,** once, from 4.5 to 13 blocks: mostly when you run away, draw a bow or stand where he cannot reach you. Jawbone 7, Thighbone 9, Spare Arm 5, Legless 6; step aside, or a shield stops it. Then he tears out his own ribs and stabs with them: 4 and 4 in one go, or both from above for 10 (8 with one rib). Jawbone and Thighbone take two, the other two have only one hand for it. It lies there for ten seconds.
+* **The pile:** any kind but the Legs can be born as a heap of bones with the skull on top. Come within 4.5 blocks, turn your back on it within 10, or hit it, and it puts itself together in 1.4 s.
+* **The pair:** a Legless on the shoulders of a Jawbone. The lower one only carries; the upper one hits for 6, every three seconds or so. Kill the lower one and the upper one goes on crawling.
+* **The Legs** hurt nobody. They go off in any direction at 11 blocks a second (you sprint at 5.6), slide to a stop, stand about, sleep. Come from behind or while they sleep, within 3.5 blocks, and the eyes they do not have pop out of the skull, they drop on the floor and hold their head with both feet, then they are gone.
+
+![nine of the scenes: the slap, the skull on backwards, the xylophone, the eye socket, the handshake, the hat, the stool, the fright, the bite](images/f_skeleton_gang.webp)
+
+* **They have ranks** (Marrow over all others; whole ones over one arm, over no legs, over a head on legs), stand about together where they live and when they meet. **While somebody is looking at them** (within 40 blocks, in the middle of the picture, nothing in between) they play one of **eighteen little scenes** every 5 to 16 seconds; look away for three seconds and it is over, and unwatched they stand still and cost next to nothing: the ring game and the slap that knocks the skull off, ribs as a xylophone, a finger in the nose and then in somebody's eye socket (an ant larva lives there), a handshake that takes the arm off, a Legless as a stool, a head on legs as a hat or a football, a fright that makes all bones fall, knucklebones, an itch, a smoke lit at Marrow, a whisper, a skull spun on a finger, a tune on his own ribs, a bow, swapped skulls, a conga, and one who will not let go of an ankle. In the middle of a scene they notice you only from 8 blocks (otherwise 18), and then all of them do.
+
+* **Where they are,** each place once, and never appearing near you in plain sight:
+
+| place | who and where on it |
+|---|---|
+| abandoned camp of the game | 2 or 3 round the fire, a pile beside the straw bed, one by the chest, now and then a head on legs |
+| abandoned village (cobwebs, no door, no light) | 3 or 4 round the bell, piles beside beds and workshops |
+| monster room | 2 piles in the corners, one on his feet; deep down with lava within 10 blocks they are Marrow's |
+| portal room of a stronghold | a pair and two others before the portal |
+| Tower of Babel | in the rooms of every floor; above floor 27 Marrow |
+| Nether fortress, bastion | 2 or 3 of Marrow's round the spawner or the gilded blackstone, and a pile |
+| hell under the temple of Mars | Marrow, up to three in the corners of every 34 blocks |
+
+* **As a group** (two or more after you): with two one may strike at a time, with three to five two, from six on three. The others run round you, to the sides and behind you, and wait; whoever has your back needs no turn. The spear stabs past the others from a step further out. Knocked back by the Spare Arm, held by the Legless or hit by a thrown weapon, the two nearest strike at once, and heavily. The highest sends the others first; if he falls the rest go wild for six seconds. One throws at a time, never through a friend. One who sees you calls the others within 11 blocks; piles get up last, when you are busy.
+
+#### Marrow (2.108.0, untested in game)
+![the burnt one with his small prisoner, the one with his own arm, the head on legs](images/f_marrow.webp)
+
+The same five kinds, burnt to chalk, with the fire still glowing in the cracks. Everything above holds for him too, but his blows are half as hard again and set you on fire for 3 to 5 seconds, fire and lava do nothing to him, and he falls apart into embers when he dies. Health 60, 50, 50, 38 and 24.
+
+* Instead of the jaw: **a small head on legs, held by one ankle.** It kicks and shouts in everything he does.
+* Instead of the femur: **a burnt femur, hollow.** From 4 to 13 blocks, every nine seconds at most, he sets it to his mouth and blows three burning splinters: 2 each, and 4 seconds of fire.
+* Where he lives: the table above. Drops bones and sometimes blaze powder.
+
+#### Endless waves (2.108.0, untested in game)
+![a wave on its way: Marrow in the middle with his arm raised, the others round him](images/f_endless_waves.webp)
+
+At the **arena post** of the zoo, for one or more players. Nobody can win; the wave you reach is the score, and the record is kept.
+
+* Your own things are stored in the world first and come back when it ends, when you leave, or when you return after the game was shut. If they cannot be stored safely, it does not start.
+* **Equipment:** something better every other wave: wooden sword (1), stone, bow and leather (3), iron sword and shield (5), iron armour and golden apples (7), enchanted (9), laser gun (11), diamond sword (13), diamond armour (15), laser shotgun (17), netherite (19), chainsword (21), Protection IV and a totem (23), better guns (25). After that two more hearts every other wave, up to twenty.
+* **Who comes:** husks, spiders and the skeletons at first; later solifuge, amblypygid, uropygid, vindicator, scorpion, rock troll, Marrow (11), mantis (16), Therizinosaurus (21). 8 in the first wave, 2 more each wave, 48 at most; up to 12 at once for one player. Waves ending in 7 are skeletons only. Health and harm grow for ever: health x1.7 at wave 10, x3.4 at 20, x6.7 at 30.
+* **Boss every fifth wave,** round and round: Ravager, Elder Marrow with his gang, Warden, Pale Hydra, Wither, Humbaba. The second time round there are two of each but the hydra and Humbaba.
+* Who falls is back with the next wave while somebody else still stands. Twelve seconds of rest, healed, food and ammunition partly refilled. Now and then a kill drops *Full ammo*, *Kaboom* (everything but a boss dies), *One blow is enough* (20 seconds) or *All healed, all mended*.
 
 #### Clawed mobs (2.31.0, works in the owner's test, 2026-12-30)
 ![the seven clawed mobs, each in three coats](images/f_claws.webp)
@@ -268,6 +328,7 @@ The game's husk and parched in broken spacesuits, wandering Mars: up to 4 around
 | Gigantoraptor | plains, savanna | light | 1 | 1 |
 | Hatzegopteryx | plains, savanna | light | 2 | 1-2 |
 | Jaekelopterus | ocean, river, swamp | any | 2 | 1 |
+| Evil Fucking Skeleton | badlands, desert, savanna, and any cave; Babel | dark | 8 | 1 |
 | Kangaroo | badlands, desert, savanna | light | 8 | 1-3 |
 | Komodo dragon | jungle, savanna | any | 8 | 1 |
 | Maip | cold biomes, savanna, taiga | light | 1 | 1 |
@@ -747,7 +808,7 @@ A mummy with a skull for a sceptre, and the worms that are taking it over. **Bet
 ## 4. Events
 ![what the timer can bring; War of the Worlds comes at night](images/f_timer.webp)
 
-**One timer per player: every 10-20 minutes** (survival/adventure, not while an event runs), with warning flashes in the last 10 seconds. It picks one of: Chicken Jockey, Chocolate Rain, Baal, My ANTagonist (by day), War of the Worlds and Arack Attack (both at night). Overworld only.
+**One timer per player: every 10-20 minutes** (survival/adventure, not while an event runs), with warning flashes in the last 10 seconds. It picks one of: Chicken Jockey, Chocolate Rain, Baal, My ANTagonist (by day), War of the Worlds, Arack Attack and Spooky Scary (all three at night). Overworld only.
 
 ### Arack Attack (untested)
 ![whip spider, whip scorpion, solifuge and scorpion: the raid](images/f_arack.webp)
@@ -756,6 +817,11 @@ A mummy with a skull for a sceptre, and the worms that are taking it over. **Bet
 * A new wave comes when one is left of the last, or after 30 s.
 * **The last one leaves what tames the others:** glow berries, fermented spider eyes and spider eyes, three of each. The rest drop what wild ones drop. When it ends, or you leave, what is left of them goes; one you tamed stays.
 * **To try it:** the Trigger Events page of the menu, best at night (by day the game's own spiders stay calm). Its switch is with the other events.
+
+### Spooky Scary (2.108.0, untested in game)
+![a pile of bones puts itself together](images/f_spooky.webp)
+
+A night raid of [Evil Fucking Skeletons](#the-evil-fucking-skeleton-21080-untested-in-game) in five waves, 19 in all, at most 7 at once: some come walking, some lie there as piles and get up, the last two waves bring a pair, and heads on legs run about in between and count for nothing. The last one leaves 6 bone blocks, a skeleton skull, a carved pumpkin and 8 bottles of experience. It ends after eight minutes at the latest.
 
 ### War of the Worlds (works in the owner's test, 2026-12-30)
 ![the saucer, its beam and the aliens that ride down it](images/f_war.webp)

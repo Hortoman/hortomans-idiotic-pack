@@ -1,0 +1,56 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:marrow_ash",
+      "materials": {
+        "default": "entity_emissive_alpha",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "jawbone": "textures/entity/qol_marrow_skeleton_jawbone",
+        "thighbone": "textures/entity/qol_marrow_skeleton_thighbone",
+        "spare_arm": "textures/entity/qol_marrow_skeleton_spare_arm",
+        "legless": "textures/entity/qol_marrow_skeleton_legless",
+        "legs": "textures/entity/qol_marrow_skeleton_legs"
+      },
+      "geometry": {
+        "jawbone": "geometry.qol_marrow_skeleton_jawbone",
+        "thighbone": "geometry.qol_marrow_skeleton_thighbone",
+        "spare_arm": "geometry.qol_marrow_skeleton_spare_arm",
+        "legless": "geometry.qol_marrow_skeleton_legless",
+        "legs": "geometry.qol_marrow_skeleton_legs"
+      },
+      "animations": {
+        "jawbone_crumble": "animation.qol_marrow_skeleton.jawbone_crumble",
+        "thighbone_crumble": "animation.qol_marrow_skeleton.thighbone_crumble",
+        "spare_arm_crumble": "animation.qol_marrow_skeleton.spare_arm_crumble",
+        "legless_crumble": "animation.qol_marrow_skeleton.legless_crumble",
+        "legs_crumble": "animation.qol_marrow_skeleton.legs_crumble"
+      },
+      "scripts": {
+        "scale": "0.54",
+        "animate": [
+          {
+            "jawbone_crumble": "query.property('qol:kind') == 0"
+          },
+          {
+            "thighbone_crumble": "query.property('qol:kind') == 1"
+          },
+          {
+            "spare_arm_crumble": "query.property('qol:kind') == 2"
+          },
+          {
+            "legless_crumble": "query.property('qol:kind') == 3"
+          },
+          {
+            "legs_crumble": "query.property('qol:kind') == 4"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_marrow_skeleton"
+      ]
+    }
+  }
+}

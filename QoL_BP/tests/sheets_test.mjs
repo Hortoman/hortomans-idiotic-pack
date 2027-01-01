@@ -16,6 +16,8 @@ const reach = (g) => {
 };
 const out = [], bent = [], empty = [];
 let seen = 0;
+// one sheet, several things (an animal and the weapon it has thrown): empty is only what none of them reads
+const read = new Map(); for (const f of [...files("entity"), ...files("attachables")]) { const d = (f["minecraft:client_entity"] ?? f["minecraft:attachable"]).description, far = Object.values(d.geometry ?? {}).filter((i) => geo.has(i)).map((i) => reach(geo.get(i))); if (far.length) for (const t of Object.values(d.textures ?? {})) { const o = read.get(t) ?? [0, 0]; read.set(t, [0, 1].map((i) => Math.max(o[i], ...far.map((r) => r[i])))); } }
 for (const f of [...files("entity"), ...files("attachables")]) {
   const d = (f["minecraft:client_entity"] ?? f["minecraft:attachable"]).description, ours = Object.values(d.geometry ?? {}).filter((i) => geo.has(i)).map((i) => geo.get(i));
   // left out: bodies of the game itself, and the paintings, where each picture has a frame of its own size
@@ -30,8 +32,8 @@ for (const f of [...files("entity"), ...files("attachables")]) {
       const u = [g.description.texture_width, g.description.texture_height];
       if (W / u[0] !== H / u[1]) bent.push(d.identifier);
       if (need[0] > u[0] || need[1] > u[1]) out.push(d.identifier);
-      if (u[0] % 2 === 0 && u[0] / 2 >= need[0]) empty.push(d.identifier);
-      if (H - Math.ceil(need[1] * H / u[1]) >= 16) empty.push(d.identifier);
+      if (u[0] % 2 === 0 && u[0] / 2 >= read.get(t)[0]) empty.push(d.identifier);
+      if (H - Math.ceil(read.get(t)[1] * H / u[1]) >= 16) empty.push(d.identifier);
     }
   }
 }

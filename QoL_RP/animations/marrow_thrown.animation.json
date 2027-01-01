@@ -1,0 +1,17 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.qol_marrow_thrown.fly": {
+      "loop": true,
+      "bones": {
+        "all": {
+          "rotation": [
+            "query.property('qol:still') ? ((query.property('qol:kind')) == 1 ? query.property('qol:tilt') : 0) : ((query.property('qol:kind')) == 1 ? query.property('qol:tilt') : query.life_time * 760)",
+            0,
+            "query.property('qol:still') && (query.property('qol:kind')) != 1 ? 86 : 0"
+          ]
+        }
+      }
+    }
+  }
+}

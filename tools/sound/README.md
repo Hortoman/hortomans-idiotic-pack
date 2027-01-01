@@ -23,6 +23,7 @@ Music and air for bosses and places, played on a real guitar, bass and kit that 
 | `cries.py` | voices of the bosses: see .synaptic/knowledge/building/boss-voices.md |
 | `throat.py` | voices of the bosses: see .synaptic/knowledge/building/boss-voices.md |
 | `words.py` | what Humbaba says: see boss-voices.md |
+| `forward.py SOUND...`, `theme.py` | does a mix stand in front or behind a blanket; is the hydra's theme still heard |
 | `conductor_hydra.js`, `fight_hydra.mjs [seed] [player] [lazy]`, `page_hydra.py`, `page_hydra.html` | the same for the pale hydra: who plays when, a whole fight on the real scripts (`7 late` is the one on the page), its listening page |
 | `fight.mjs [seed] [player]` | four gifts, waking, fight and death on the real scripts with the conductor listening, then crowds in the tower |
 | `whole.py`, `walk.mjs` | everything end to end as two mp3: the ritual and fight, one walk up the tower |

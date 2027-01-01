@@ -17,7 +17,8 @@
 - [ ] T58.9 He tests in the game: delay of the music, gap in the loops, loudness against the blows
 
 - [x] T58.10 The pale hydra again, this time from his songs (2027-01-01: Yekteniya V and Rebirth) · `scores/hydra.py`, `conductor_hydra.js`, `fight_hydra.mjs` clean on 48 fights, 28 sounds, 8.4 MB · [listening page](https://claude.ai/artifact/KdqA4EinnKsn2H9Hkxdc4c), private: update the same one
-- [ ] T58.11 `(him)` He listens to the hydra
+- [x] T58.13 Second version (2027-01-01): "the idea is pretty good but a bit too ambience: more depth, or a bit forward so it's less muted, like an overwhelming onslaught and not a cursed background drone" · three depths (`Stage`), picked riffs (`strike`), choir on the theme, 3 to 4 dB louder; strikes a second from about 1 to 4 to 6.5; the theme reads 8 of 8 in the climaxes; 28 sounds, 8.6 MB, same page
+- [ ] T58.11 `(him)` He listens to the second version
 - [ ] T58.12 On his word into the pack: `pack.py` and `soundscape.js` take the hydra too (`seen` needs the fights of one hydra: those with the same `home`, or the same `root` and base), the cave before and after it, the menu switch, mock tests, release by whoever he says
 
 ## The pale hydra (2027-01-01)
@@ -63,6 +64,7 @@ My choices, his to change: which song goes to which part of the tower, the numbe
 
 ## Log
 
+- [2027-01-01] 17:07 he heard the first hydra: the idea is good, the sound too ambient and muted. Cause: colour copied from two murky records, one room and one saturation for everything. Made again the same evening.
 - [2027-01-01] The hydra's second soundscape, the first from his own songs. Held: not in the pack until he has listened.
 - [2026-12-31] His order; the message broke off after "fit and time to". My reading: parts of the music timed to waking, changes of phase, the climb and the end. My choices: hydra first, because it is the boss without songs; Humbaba keeps his.
 - [2026-12-31, 19:59] His correction, tidied: he meant analyse the four songs of Humbaba, for example, and make a soundscape based on them; no copying, only something in the same style. My mistake: I had no songs and made something of my own instead of asking for them first.
