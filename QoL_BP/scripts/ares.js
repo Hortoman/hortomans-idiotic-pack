@@ -49,8 +49,8 @@ const event = (f, what) => { try { SAYS[what]?.(f); } catch (e) { warnOnce("ares
 // ---- the grab
 function hurl(f) { const v = f.held; if (!v) return; const l = { ...v.p.location }, y = f.yaw * Math.PI / 180; K.harm(f, v.p, 2, undefined); K.freeHeld(f); try { v.p.applyKnockback({ x: -Math.sin(y) * 2.1 + Math.cos(y) * 0.5, z: Math.cos(y) * 2.1 + Math.sin(y) * 0.5 }, 0.62); } catch {} dust(f, "qol:gore", l); sound(f, "mob.warden.attack_impact", l, 0.7, 2.5); }
 function swallow(f) { const v = f.held; if (!v) return; all(f, "§4§oHe has swallowed you whole."); sound(f, "mob.ravager.bite", J(f, 6), 0.5, 4); for (let i = 0; i < 4; i++) dust(f, "qol:gore", J(f, 6)); v.doomed = true; K.freeHeld(f); }
-function grabs(f) {
-  if (f.held || f.t < 10 || f.t > 14) return; const v = prey(f, 40).find((q) => fair(q) && K.meets(f, q, "bladeL")); if (!v) return;
+function grabs(f) {          // another boss is too heavy for it
+  if (f.held || f.t < 10 || f.t > 14) return; const v = prey(f, 40).find((q) => fair(q) && !/^qol:(humbaba|hydra|nyar|ares)/.test(q.typeId ?? "") && K.meets(f, q, "bladeL")); if (!v) return;
   f.held = { p: v }; f.landed = true; K.harm(f, v, 2.6, undefined); dust(f, "qol:gore", { ...v.location, y: v.location.y + 1 }); sound(f, "mob.warden.attack_impact", v.location, 0.9, 2.5);
   if (v.typeId === "minecraft:player" && health(v) <= LOW) { const t = f.t; K.setAct(f, "devour"); f.t = t; }          // the first half of both is drawn alike: nobody can tell before the mouth opens
 }

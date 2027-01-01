@@ -45,6 +45,35 @@
 - **Tried only in mocks and on the page**, never in Minecraft. All of `ares_test.mjs` ok; every blow hits who stands still (67 to 100 %); ways out 2 to 9 of 12, fewest at both fists.
 - **Missing:** the room on Mars, the lava pit and the corner he cuts (now he topples where he stands), the chains that hold him, the lever, **the whole ending with the bird**, songs and voices, the general boss tests, the number of faces (hull 3525, naked 2721, guide 2500).
 
+## In the arena against everybody (2027-01-01, 09:35; his order: "run it against players and wardens and allat")
+
+On the [boss test arena](https://claude.ai/artifact/SRpki41xN9stGQeUBHLJ3U). 40 whole fights each, mock.
+
+**How often the player beats the boss:**
+
+| Player | Ares | Humbaba | hydra | Nyarlathotep |
+|---|---|---|---|---|
+| good, best netherite | **37** | 20 | 18 | 17 |
+| average, best netherite | 13 | 11 | 7 | 3 |
+| hit and run, best netherite | 18 | 0 | 3 | 4 |
+| careless, best netherite | 14 | 17 | 4 | 8 |
+| good, diamond | **10** | 0 | 0 | 0 |
+| two good, best netherite | 40 | 37 | 30 | 32 |
+| four good, diamond | **39** | 1 | 2 | 2 |
+
+**How often the boss wins:**
+
+| Against | Ares | Humbaba | hydra | Nyarlathotep |
+|---|---|---|---|---|
+| warden | **3** | 40 | 14 | 26 |
+| wither | 0 | 40 | 40 | 0 (all open) |
+| ravagers, golems, zombies, skeletons, the zoo | 40 | 40 | 25 to 40 | 29 to 40 |
+
+Ares against Humbaba 36 or 37 of 40, hydra 36 (4 open), Nyarlathotep 2 to 0 (12 or 26 open, the others lost).
+
+- **He is too easy**, against his rule that all bosses are almost equally hard: fights last 80 s, the others' 145 to 185; the steps back of `known.js` get a player out of nearly every heavy blow. Not tuned yet, asked him.
+- Repaired: his grab picked up other bosses; they are too heavy now.
+
 ## How one phase becomes the next (his words, 2027-01-01, 07:37, tidied). Newer than the table above; where they differ, this counts
 
 - **Phases 1 and 2 use the same model.** What changes is the mouth: the pistons that keep it shut.

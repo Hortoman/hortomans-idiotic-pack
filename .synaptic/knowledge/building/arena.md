@@ -2,7 +2,7 @@
 description: "The boss test arena: a private page where any boss fights any other, or a team of mobs and players, on the real scripts; how to rebuild it, add a boss or a mob, and what the first odds say"
 type: playbook
 status: active
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building, bosses, testing]
 ---
 
@@ -16,6 +16,9 @@ His order (2026-12-31): "a boss testing artifact that can pit any against each o
 - **After any change to a boss:** `python3 tools/arena/build.py`, then `node tools/arena/check.mjs /home/claude/arena 20` (needs a `package.json` with `"type":"module"` above the folder), then publish the changed files of `/home/claude/arena` to the same page. About 0.05 ms a tick: 20 fights take seconds, so use it for every change of numbers.
 - **Sound** (2026-12-31): `page/sound.js`. Music by the real conductor from what happens in the fight, the bosses' own voices when their scripts ask, heard from the first player or the eyes one looks through; the clock of the sound leads the picture. Steps, thuds and thunder are stand-ins (`standins.py`): the game's own may not be on a page. Needs the rendered music in `tools/sound/out` (not in git: `make.py babel`, `make.py humbaba`) and `~/lab`. Slow and Fast are silent.
 - **Humbaba "0"** starts with his whole ritual. **Babel** is any fight without a boss: `wave` on a unit brings it later, `floor` picks the music, players with "Guns". **Eyes** (his order): first person for each player and one of every other kind.
+- **Ares** (T64, phases 1 to 3) is on the page since 2027-01-01, on his word ("Just add ares to the boss fight sim"). The ring of blocks round the court is solid only when he fights, because he runs into it. Source on `hold/ares`.
+- **No rendered music here?** `KEEP=folder python3 tools/arena/build.py`, the folder holding the `scores.js` of the live page; publish everything but `snd/`.
+- **Odds against beasts and bosses:** `node tools/arena/odds.mjs /home/claude/arena 40`.
 - **New boss:** its scripts in `REAL` (build.py), a line in `KIT` (sim.js) and `BOSSES` (roster.js). **New mob:** a line in `MOBS`; one of the pack also in `PACK` (figures.py).
 
 ## The armour rule (his word, 2026-12-31)

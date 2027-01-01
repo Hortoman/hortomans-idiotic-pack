@@ -1,14 +1,14 @@
 // THE ARENA: any boss against any boss, or a team of mobs and players. The bosses run on their own scripts from the pack (scripts/), the rest of the world is made up here.
 // fight(setup, { seed, record }) -> { tick() -> frame | null when over, result }.   setup: { teams: [[unit...], [unit...]], limit }   unit: { kind, ph, only, way, gear }
 import { world, system, waited } from "./mc.js";
-import * as Hum from "./scripts/humbaba.js"; import * as Hyd from "./scripts/hydra.js"; import * as Nya from "./scripts/nyarlathotep.js";
+import * as Hum from "./scripts/humbaba.js"; import * as Hyd from "./scripts/hydra.js"; import * as Nya from "./scripts/nyarlathotep.js"; import * as Are from "./scripts/ares.js";
 import { BODIES_OF_LIMBS } from "./scripts/lasers.js";
 import { ACTS as WORM_ACTS } from "./scripts/nyar_worms_data.js";
 import { MOBS, WAYS, GEAR } from "./roster.js";
 import { KNOWN } from "./known.js"; import * as Star from "./scripts/humbaba_summit.js"; import { rite, tower } from "./conductor.js"; import { SCORES } from "./scores.js";
 
 const Y = 100, RING = 30, D = Math.PI / 180, two = (v) => Math.round(v * 100) / 100, flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-const KIT = { humbaba: { m: Hum, K: Hum.kit, r: 1.25 }, hydra: { m: Hyd, K: Hyd.kit, r: 2.2 }, nyar: { m: Nya, K: Nya.kit, r: 1.5 } }, KITS = Object.entries(KIT);
+const KIT = { humbaba: { m: Hum, K: Hum.kit, r: 1.25 }, hydra: { m: Hyd, K: Hyd.kit, r: 2.2 }, nyar: { m: Nya, K: Nya.kit, r: 1.5 }, ares: { m: Are, K: Are.kit, r: 1.4 } }, KITS = Object.entries(KIT);
 const NAMES = {}; for (const [k, { K }] of KITS) for (const [ph, b] of Object.entries(K.S.bodies)) NAMES[b.id] = { k, ph, b, by: Object.fromEntries(Object.entries(b.acts).map(([n, a]) => [a.i, n])) };
 const wormAct = Object.fromEntries(Object.entries(WORM_ACTS).map(([n, a]) => [a.i, n]));
 export const problems = []; { const w = console.warn; console.warn = (...a) => { const t = a.join(" "); if (!problems.includes(t)) problems.push(t); w?.apply(console, a); }; }
@@ -22,9 +22,10 @@ export function fight(setup, { seed = 1 } = {}) {
   system.runTimeout = (fn, n = 1) => { waiting.push([now() + Math.max(1, n), fn]); }; system.run = (fn) => { waiting.push([now() + 1, fn]); };
   world.getDynamicProperty = (k) => props.get(k); world.setDynamicProperty = (k, v) => props.set(k, v);
 
-  // ---- the world: flat ground, no walls, nothing to hide behind
+  // ---- the world: flat ground, nothing to hide behind; the wall round the court is stone only when Ares is here, who runs into it
+  const wall = setup.teams.flat().some((u) => u.kind === "ares");
   const dim = { id: "minecraft:overworld",
-    getBlock({ x, y, z }) { const k = `${x},${y},${z}`, id = blocks.get(k) ?? (y < Y ? "minecraft:stone" : "minecraft:air"); return { typeId: id, isAir: id === "minecraft:air", isLiquid: false, location: { x, y, z }, dimension: dim, setType(q) { blocks.set(k, q); } }; },
+    getBlock({ x, y, z }) { const k = `${x},${y},${z}`, id = blocks.get(k) ?? (y < Y || wall && y < Y + 3 && Math.hypot(x, z) > RING + 1 ? "minecraft:stone" : "minecraft:air"); return { typeId: id, isAir: id === "minecraft:air", isLiquid: false, location: { x, y, z }, dimension: dim, setType(q) { blocks.set(k, q); } }; },
     runCommand: () => ({ successCount: 1 }), playSound(id, at, o = {}) { if (at && !setup.quiet) add("snd", id, two(at.x), two(at.y - Y), two(at.z), two(o.pitch ?? 1), o.volume ?? 1); }, spawnItem: (i, l) => ({ typeId: i.typeId, location: { ...l }, isValid: true, clearVelocity() {}, extinguishFire() {}, applyImpulse() {}, remove() { this.isValid = false; } }),
     spawnParticle(id, l) { if (l && dust.length < 48) dust.push([/flame|fire/.test(id) ? 1 : /soul/.test(id) ? 2 : /smoke|ring/.test(id) ? 3 : /heart/.test(id) ? 4 : /dark/.test(id) ? 5 : /muck/.test(id) ? 6 : 0, two(l.x), two(l.y - Y), two(l.z)]); },
     getEntities: (q) => [...ents].filter((e) => q?.tags ? q.tags.every((g) => e.tags.includes(g)) : e.typeId.startsWith("qol:")),
@@ -193,8 +194,8 @@ export function fight(setup, { seed = 1 } = {}) {
     const out = { A, U, E: ev, S: air, P: dust }; ev = []; dust = []; return out;
   }
   const beaten = (u) => { if (u.pending) return false; if (u.beaten) return true; if (!u.boss) return !live(u.e); const F = fightsOf(u); if (!F.length || F.every((f) => f.stage === "over" || f.stage === "dying" || f.dead && !f.party) || F.some((f) => f.party?.done)) return true;
-    if (u.boss === "hydra" && F.every((f) => f.ph === "5")) return true; const a = F[0].ph; if (u.only && a !== u.first && !(u.boss === "humbaba" && a[0] === "4" && u.first[0] === "4")) return true; return false; };
-  const strength = (u) => u.pending ? 1 : u.beaten ? 0 : !u.boss ? Math.max(0, u.e.hp / u.e.max) : (() => { const order = { humbaba: ["1", "2", "3", "4"], hydra: ["1", "2", "3", "4", "R"], nyar: ["1", "2", "3", "4"] }[u.boss], F = fightsOf(u).filter((f) => f.e?.isValid); if (!F.length) return 0; if (u.boss === "nyar" && F[0].party.A.ph === 4) { const A = F[0].party.A, now = Math.min(1, A.standing().reduce((x, T) => x + T.hp / T.max, 0)); return u.only ? now : now / (4 - Math.max(0, order.indexOf(u.first))); } const i = u.only ? 0 : Math.max(0, order.indexOf(F[0].ph === "L" ? "R" : F[0].ph[0])), first = u.only ? 0 : Math.max(0, order.indexOf(u.first === "L" ? "R" : u.first[0])), n = u.only ? 1 : order.length - first; return (n - (i - first) - 1 + Math.max(0, F[0].e.hp / (F[0].e.boss?.b.health || 1))) / n; })();
+    if (u.boss === "hydra" && F.every((f) => f.ph === "5") || u.boss === "ares" && F.every((f) => f.act === "die")) return true; const a = F[0].ph; if (u.only && a !== u.first && !(u.boss === "humbaba" && a[0] === "4" && u.first[0] === "4")) return true; return false; };
+  const strength = (u) => u.pending ? 1 : u.beaten ? 0 : !u.boss ? Math.max(0, u.e.hp / u.e.max) : (() => { const order = { humbaba: ["1", "2", "3", "4"], hydra: ["1", "2", "3", "4", "R"], nyar: ["1", "2", "3", "4"], ares: ["1", "2", "3"] }[u.boss], F = fightsOf(u).filter((f) => f.e?.isValid); if (!F.length) return 0; if (u.boss === "nyar" && F[0].party.A.ph === 4) { const A = F[0].party.A, now = Math.min(1, A.standing().reduce((x, T) => x + T.hp / T.max, 0)); return u.only ? now : now / (4 - Math.max(0, order.indexOf(u.first))); } const i = u.only ? 0 : Math.max(0, order.indexOf(F[0].ph === "L" ? "R" : F[0].ph[0])), first = u.only ? 0 : Math.max(0, order.indexOf(u.first === "L" ? "R" : u.first[0])), n = u.only ? 1 : order.length - first; return (n - (i - first) - 1 + Math.max(0, F[0].e.hp / (F[0].e.boss?.b.health || 1))) / n; })();
   // ---- the music: the same conductor as the music page (tools/sound/conductor.js), listening to what really happens here
   const him = units.find((u) => u.boss === "humbaba"), band = setup.quiet ? undefined : him ? rite(SCORES.humbaba) : !units.some((u) => u.boss) && setup.floor ? tower(SCORES.babel) : undefined, HEAVY = { ravager: 3, warden: 5, iron_golem: 3, wither: 6 }; let last;
   function listen() {
