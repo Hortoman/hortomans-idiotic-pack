@@ -41,6 +41,7 @@ def bones_():
         m = lambda p: V(p[0] * s, p[1], p[2])
         for w, d in WINGS.items():
             p = d["pts"]; e = V(*p[3]); t = V(*d["tip"]); A(f"{w}_arm_{n}", d["par"], m(p[0]), m(p[1]), (0, 1, 0)); A(f"{w}_fore_{n}", f"{w}_arm_{n}", m(p[1]), m(p[2]), (0, 1, 0)); A(f"{w}_hand_{n}", f"{w}_fore_{n}", m(p[2]), m(p[3]), (0, 1, 0)); A(f"{w}_tip_{n}", f"{w}_hand_{n}", m(e + (t - e) * .36), m(t), (0, 1, 0))
+            A(f"{w}_fana_{n}", f"{w}_hand_{n}", m(p[2]), m(d["last"]), (0, 1, 0)); A(f"{w}_fanb_{n}", f"{w}_hand_{n}", m((V(*p[2]) + V(*p[3])) / 2), m((V(*d["last"]) + V(*d["tip"])) / 2), (0, 1, 0)); c_ = (V(*p[1]) + V(*p[2])) / 2; A(f"{w}_sec_{n}", f"{w}_fore_{n}", m(c_), m(c_ + V(0, 0, d["sec"])), (0, 1, 0))          # the feathers of hand and forearm close like a fan
         A("leg_" + n, "pelvis", m((4.6, 29.6, 30)), m((5.0, 27.4, 36)))
     return S
 def living():
@@ -65,8 +66,8 @@ def living():
             for i, (a, b, ra, rb) in enumerate(((p[0] * V(.55, 1, 1), p[1], 11, 7.2), (p[1], p[2], 7.4, 5.4), (p[2], p[3], 5.6, 2.6))): B.loft(names[i], [m(a), m((a + b) / 2 + V(0, .5, 0)), m(b)], [ra * k, (ra + rb) / 2 * k * (1.06 if i < 2 else 1), rb * k], quillbone(), [ra * k * .8, (ra + rb) / 2 * .78 * k, rb * k * .8], sides=7, F=(0, 1, 0), dome=(0, .7))
             hand = lambda t: p[2] * (1 - t) + p[3] * t
             for j in range(10):                                                                          # the ten of the hand: a swift is nearly all hand
-                t = j / 9; a = hand(.06 + .94 * t); e = last * (1 - t ** .92) + tip * t ** .92; lift = V(0, .22 * (j % 2) + .05 * j, 0); bow = V(0, 1.5, -6.0 * t - 1.0) * k; L1, L2 = a + (e - a) * .36 + bow, a + (e - a) * .70 + bow * .9; plume(B, [names[2], names[3], names[3]] if t > .74 else [names[2]] * 3, [m(a + lift), m(L1 + lift), m(L2 + lift), m(e + lift)], (9.6 - 2.2 * t) * k, (0, 1, 0), 3.0)
-            for j in range(7): t = j / 6; a = p[1] * (1 - t) + p[2] * t; e = a + (V(-3.5 + 5 * t, -1.2, d["sec"] + 5 * t) if w == "f" else V(-1.5 + 4 * t, -1.5 + 1 * t, d["sec"] + 6 * t)); lift = V(0, -.3 - .2 * (j % 2), 0); plume(B, [names[1]], [m(a + lift), m((a + e) / 2 + V(0, .9, 0) + lift), m(e + lift)], 7.0 * k, (0, 1, 0), 3.0)
+                t = j / 9; a = hand(.06 + .94 * t); e = last * (1 - t ** .92) + tip * t ** .92; lift = V(0, .22 * (j % 2) + .05 * j, 0); bow = V(0, 1.5, -6.0 * t - 1.0) * k; L1, L2 = a + (e - a) * .36 + bow, a + (e - a) * .70 + bow * .9; plume(B, [names[2], names[3], names[3]] if t > .74 else [f"{w}_fana_{n_}" if j < 4 else f"{w}_fanb_{n_}"] * 3, [m(a + lift), m(L1 + lift), m(L2 + lift), m(e + lift)], (9.6 - 2.2 * t) * k, (0, 1, 0), 3.0)
+            for j in range(7): t = j / 6; a = p[1] * (1 - t) + p[2] * t; e = a + (V(-3.5 + 5 * t, -1.2, d["sec"] + 5 * t) if w == "f" else V(-1.5 + 4 * t, -1.5 + 1 * t, d["sec"] + 6 * t)); lift = V(0, -.3 - .2 * (j % 2), 0); plume(B, [f"{w}_sec_{n_}"], [m(a + lift), m((a + e) / 2 + V(0, .9, 0) + lift), m(e + lift)], 7.0 * k, (0, 1, 0), 3.0)
             for j in range(4): t = j / 3; a = p[0] * (1 - t) + p[1] * t; e = a + V(-1.5, -1.5, d["sec"] - 4 + 2 * t); lift = V(0, -.5 - .2 * (j % 2), 0); plume(B, [names[0]], [m(a + lift), m(e + lift)], 7.6 * k, (0, 1, 0), 3.0)
             for i, (a, b, c) in enumerate(((p[0], p[1], 3), (p[1], p[2], 5), (p[2], p[3], 4))):        # coverts, above and below
                 for j in range(c):
