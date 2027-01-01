@@ -117,7 +117,7 @@ Wild, cannot be tamed, 10 health. Hold food within 20 blocks in Survival and it 
 Komodo dragon: 60 health, bite 5 and 10 s of poison. Spitter: 30 health, opens its frill and spits poison that also blinds. Both attack on sight.
 
 #### The Jawbone (not in a release yet, untested in game)
-![the Jawbone: his gaze, hanging there, hauling the jaw, the light blow, the heavy one held up, and down](images/f_jawbone.webp)
+![the Jawbone: his gaze, hanging there, hauling the jaw, the light blow, the heavy one up and down, and laughing at you](images/f_jawbone.webp)
 
 A tall skeleton, nearly eight heads high, that drags the lower jaw of a donkey over the ground behind him and has its colours: ivory, earth, old blood. 36 health, out in the dark in deserts, badlands and savannas, and in the caves under them. Half of each eye is under the brow, from wherever you look; the eyes find you first, the skull turns after them. Not a boss, and nothing in him feels pain: he never guards, flinches or steps back, and hits hardly push him. He hauls himself near, stops dead, stares, and strikes the moment a blow would land.
 
@@ -125,6 +125,8 @@ A tall skeleton, nearly eight heads high, that drags the lower jaw of a donkey o
 |---|---|---|---|---|
 | light: he falls at you and the jaw flies round after him | 5 | 0.45 s | 1.9 blocks after a lunge of 2.1 | you stand close and look at him. A shield stops it |
 | heavy: torn up over his back, then all of him goes down with it | 12 | 0.95 s or more: it hangs there for as long as 1.3 s until you are in reach | 2.3 blocks after a lunge of 2.6 | you eat, draw a bow, show your back or hide behind a shield (half comes through). Nothing stops it, but step aside as it falls and he is on his knees for over a second and a half |
+
+**When three or more others have you** within 6 blocks, he does not help them. He points, laughs, drops and does push-ups with his eyes on you, the last ones on one fist while the other hand goes on pointing. He stops when at most one is left, or the moment you hit him, and then he comes.
 
 He counts on where you are going, and the longer you are near, the less it takes. Drops 1 to 3 bones.
 

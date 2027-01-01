@@ -1,5 +1,6 @@
 // The Jawbone: a skeleton that drags the jaw of a donkey behind him. An ordinary enemy, no boss. He feels no pain and never guards, flinches or steps back; what he has is instinct:
 // he hauls himself towards you, stops dead, stares, and the moment one of his TWO blows would land it comes. Light: he falls at you and the jaw flies round after him. Heavy: torn up over his back, where it hangs until you are in reach, then all of him goes down with it.
+// And when a pack of others has you, he does not help them: he points, laughs and does push-ups with his eyes on you until you are free for him, or until you hit him.
 // judge() is pure and tried in tests/jawbone_test.mjs.
 import { world, system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
@@ -7,7 +8,7 @@ import { timed } from "./ruler.js";
 import { isDancing } from "./boogie.js";
 
 export const JAWBONE = "qol:jawbone";
-export const ACT = { free: 0, light: 1, up: 2, down: 3, stalk: 4, chase: 5 };                 // the numbers of qol:act
+export const ACT = { free: 0, light: 1, up: 2, down: 3, stalk: 4, chase: 5, mock: 6, rise: 7 };                 // the numbers of qol:act
 export const SEE = 18, LOSE = 26, RING = 6.5;
 // ticks as in the clips (tools/jawbone/jawmoves.py): hit is the tick the jaw arrives; he turns with you until `lock` ticks before it
 export const LIGHT = { hit: [9, 10], lock: 4, end: 30, reach: 1.9, arc: 70, step: 2.1, damage: 5 };
@@ -32,6 +33,8 @@ export function judge(see, mem = {}) {
 /** The jaw is up: does he let it fall now? */
 export function falls(see, held) { return held >= 3 && ahead(see, 7) <= HEAVY.reach + HEAVY.step - 0.9 && (see.closing > -0.12 || see.d < 3); }
 
+// ticks as in the clip `mock`: it goes round and round; from floor[0] to floor[1] he is down there and must get up first
+export const MOCK = { gang: 3, free: 1, near: 6, from: 12, end: 228, floor: [66, 212], rise: 16, again: 160, laughs: [8, 26, 44, 156, 180], reps: [82, 94, 106, 118, 130, 142, 160, 172, 184, 196] };
 const minds = new Map();                                                        // id -> { m, foe, s, at, dir, waited, stillTo, moveTo, was }
 const valid = (e) => { try { return !!e && e.isValid; } catch { return false; } };
 const man = (e) => e?.typeId === "minecraft:player";
@@ -42,6 +45,13 @@ const share = (e) => { try { const h = e.getComponent("minecraft:health"); retur
 const sound = (m, id, pitch = 1, volume = 1) => { try { m.dimension.playSound(id, m.location, { pitch, volume }); } catch { /* */ } };
 const shielded = (p) => { try { if (!p.isSneaking) return false; const q = p.getComponent("minecraft:equippable"); return ["Offhand", "Mainhand"].some((s) => q?.getEquipment(s)?.typeId === "minecraft:shield"); } catch { return false; } };
 const flat = (a, b) => ({ x: b.x - a.x, z: b.z - a.z, d: Math.hypot(b.x - a.x, b.z - a.z) || 0.001 });
+/** How many others have you. Everything hostile close by counts, unless the game says it is after somebody else; another Jawbone only if he is not laughing himself. */
+export function gang(p, me) {
+  let n = 0;
+  try { for (const e of p.dimension.getEntities({ families: ["monster"], location: p.location, maxDistance: MOCK.near })) { if (e.id === me.id || !valid(e) || exhibit(e) || LAUGHS.has(minds.get(e.id)?.s)) continue; let t; try { t = e.target; } catch { /* */ } if (!t || t.id === p.id) n++; } } catch (e) { warnOnce("jawbone-gang", e); }
+  return n;
+}
+const LAUGHS = new Set(["mock", "rise"]);
 const using = new Set();                                                        // players with something at the mouth or a drawn bow
 
 function open(m, t) {                                                           // nothing solid between his skull and your chest
@@ -107,6 +117,14 @@ export function think(k) {
   if (k.s === "light") { swing(k, LIGHT, see, age); if (age >= LIGHT.end) { k.waited = k.hitOne ? 60 : 30; to(k, "stalk"); } return; }          // blood: hungrier still
   if (k.s === "up") { face(k, see.ux, see.uz, 14); const held = age - RAISE.end; if (falls(see, held) || held >= RAISE.wait) to(k, "down"); return; }          // you did not come: it falls all the same
   if (k.s === "down") { swing(k, HEAVY, see, age); if (age >= HEAVY.end) { k.waited = 0; to(k, "stalk"); } return; }
+  if (k.s === "mock") {
+    const beat = age % MOCK.end; face(k, see.ux, see.uz, 3);
+    if (MOCK.laughs.includes(beat)) sound(m, "mob.witch.ambient", 0.5 + Math.random() * 0.1, 1.2);
+    if (MOCK.reps.includes(beat)) sound(m, "mob.skeleton.step", 0.6, 1);
+    if (age % 10 === 0 && gang(foe, m) <= MOCK.free) enough(k); return;
+  }
+  if (k.s === "rise") { if (age >= MOCK.rise) to(k, "chase"); return; }
+  if (age % 10 === 5 && man(foe) && see.d <= MOCK.from && now >= (k.seriousTo ?? 0) && gang(foe, m) >= MOCK.gang && open(m, foe)) { to(k, "mock"); return; }
   if (k.s === "chase") { if (see.d <= RING - 0.6 && Math.abs(see.up) < 2.5 && open(m, foe)) to(k, "stalk"); return; }
   // near: a few steps, a dead stop, a stare, and always towards you
   k.waited = (k.waited ?? 0) + 1;
@@ -118,6 +136,8 @@ export function think(k) {
   if (now >= k.moveTo || see.d < 1.5) { k.stillTo = now + 10 + Math.random() * 18; show(k, ACT.free); return; }          // standing still is the idle clip
   if (!slide(m, see.ux - see.uz * k.dir * 0.3, see.uz + see.ux * k.dir * 0.3, 0.036)) { k.dir = -k.dir; if (now % 20 === 0 && see.d > 3) to(k, "chase"); }
 }
+/** You are free, or you hit him: the fun is over. */
+function enough(k) { const beat = (system.currentTick - k.at) % MOCK.end; k.seriousTo = system.currentTick + MOCK.again; k.waited = 40; to(k, beat >= MOCK.floor[0] && beat < MOCK.floor[1] ? "rise" : "chase"); }
 export function notice(m, foe) { if (minds.has(m.id) || !valid(m) || exhibit(m) || isDancing(m) || !alive(foe, m)) return false; const k = { m, foe, dir: 1, waited: 0, stillTo: 0, moveTo: 0 }; minds.set(m.id, k); to(k, "chase"); return true; }
 export function lookStep() {
   for (const p of world.getAllPlayers()) {
@@ -130,6 +150,7 @@ export function lookStep() {
 export function onHurt(e) {
   const m = e.hurtEntity, by = e.damageSource?.damagingEntity; if (m?.typeId !== JAWBONE || !valid(m)) return;
   sound(m, "dig.bone_block", 0.8, 0.8); if (by && by.id !== m.id) notice(m, by);
+  const k = minds.get(m.id); if (k?.s === "mock" && man(by)) { k.foe = by; enough(k); }          // who hits him has time for him
 }
 export const mindOf = (m) => minds.get(m.id);
 export function jawboneReset() { minds.clear(); using.clear(); }

@@ -28,6 +28,12 @@
             },
             {
               "chase": "query.property('qol:act') == 5"
+            },
+            {
+              "mock": "query.property('qol:act') == 6"
+            },
+            {
+              "rise": "query.property('qol:act') == 7"
             }
           ],
           "blend_transition": 0.18
@@ -51,6 +57,12 @@
             },
             {
               "chase": "query.property('qol:act') == 5"
+            },
+            {
+              "mock": "query.property('qol:act') == 6"
+            },
+            {
+              "rise": "query.property('qol:act') == 7"
             }
           ],
           "blend_transition": 0.06
@@ -74,6 +86,12 @@
             },
             {
               "chase": "query.property('qol:act') == 5"
+            },
+            {
+              "mock": "query.property('qol:act') == 6"
+            },
+            {
+              "rise": "query.property('qol:act') == 7"
             }
           ],
           "blend_transition": 0.16
@@ -97,6 +115,12 @@
             },
             {
               "chase": "query.property('qol:act') == 5"
+            },
+            {
+              "mock": "query.property('qol:act') == 6"
+            },
+            {
+              "rise": "query.property('qol:act') == 7"
             }
           ],
           "blend_transition": 0.06
@@ -120,6 +144,12 @@
             },
             {
               "chase": "query.property('qol:act') == 5"
+            },
+            {
+              "mock": "query.property('qol:act') == 6"
+            },
+            {
+              "rise": "query.property('qol:act') == 7"
             }
           ],
           "blend_transition": 0.16
@@ -148,9 +178,73 @@
             },
             {
               "stalk": "query.property('qol:act') == 4"
+            },
+            {
+              "mock": "query.property('qol:act') == 6"
+            },
+            {
+              "rise": "query.property('qol:act') == 7"
             }
           ],
           "blend_transition": 0.16
+        },
+        "mock": {
+          "animations": [
+            "mock"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') == 0"
+            },
+            {
+              "light": "query.property('qol:act') == 1"
+            },
+            {
+              "heavy_up": "query.property('qol:act') == 2"
+            },
+            {
+              "heavy_down": "query.property('qol:act') == 3"
+            },
+            {
+              "stalk": "query.property('qol:act') == 4"
+            },
+            {
+              "chase": "query.property('qol:act') == 5"
+            },
+            {
+              "rise": "query.property('qol:act') == 7"
+            }
+          ],
+          "blend_transition": 0.16
+        },
+        "rise": {
+          "animations": [
+            "rise"
+          ],
+          "transitions": [
+            {
+              "free": "query.property('qol:act') == 0"
+            },
+            {
+              "light": "query.property('qol:act') == 1"
+            },
+            {
+              "heavy_up": "query.property('qol:act') == 2"
+            },
+            {
+              "heavy_down": "query.property('qol:act') == 3"
+            },
+            {
+              "stalk": "query.property('qol:act') == 4"
+            },
+            {
+              "chase": "query.property('qol:act') == 5"
+            },
+            {
+              "mock": "query.property('qol:act') == 6"
+            }
+          ],
+          "blend_transition": 0.06
         }
       }
     }

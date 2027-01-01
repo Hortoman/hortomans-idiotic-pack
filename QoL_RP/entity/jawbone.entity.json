@@ -21,6 +21,8 @@
         "light": "animation.qol_jawbone.light",
         "heavy_up": "animation.qol_jawbone.heavy_up",
         "heavy_down": "animation.qol_jawbone.heavy_down",
+        "mock": "animation.qol_jawbone.mock",
+        "rise": "animation.qol_jawbone.rise",
         "look": "animation.qol_jawbone.look",
         "act": "controller.animation.qol_jawbone.act"
       },
