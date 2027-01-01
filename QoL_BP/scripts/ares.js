@@ -58,7 +58,7 @@ const SAYS = {
   blood: (f) => spew(f, 12), blood2: (f) => spew(f, 18), blood3: (f) => spew(f, 30),
   knock: (f) => { const q = J(f, 0); sound(f, "mob.warden.heartbeat", q, 0.7, 5); sound(f, "dig.bone_block", q, 0.4, 3); shake(f, q, 0.15, 0.2, 30); }, rip: (f) => { const a = J(f, 0), b = J(f, 1); sound(f, "mob.sheep.shear", a, 0.35, 4); sound(f, "mob.slime.big", b, 0.4, 4); sound(f, "dig.bone_block", a, 0.6, 3); for (let i = 0; i < 9; i++) { const k = Math.random(); dust(f, "qol:gore", { x: a.x + (b.x - a.x) * k + rnd(-0.7, 0.7), y: a.y + 1.6 + rnd(0, 0.8), z: a.z + (b.z - a.z) * k + rnd(-0.7, 0.7) }); } shake(f, a, 0.25, 0.3, 30); },
   /** out of the open back: the bird stands where the hollow is */
-  hatch: (f) => { const a = J(f, 0), b = J(f, 1), h = f.home; f.bird = hatch(f.dim, { x: (a.x + b.x) / 2, y: f.loc.y + 2, z: (a.z + b.z) / 2 }, f.yaw, { ...h?.bird, mid: h?.mid, ring: h?.ring, floor: f.loc.y }); },
+  hatch: (f) => { const a = J(f, 0), b = J(f, 1), h = f.home; f.bird = hatch(f.dim, { x: a.x * 0.85 + b.x * 0.15, y: f.loc.y + 2, z: a.z * 0.85 + b.z * 0.15 }, f.yaw, { ...h?.bird, mid: h?.mid, ring: h?.ring, floor: f.loc.y }); },
   burst: (f) => { const q = J(f, 5); if (f.act === "rub") { f.torn = true; set(f); } sound(f, "random.explode", q, 0.9, 3); sparks(f, q, 16); smoke(f, q, 14, 2); shake(f, q, 0.7, 0.5, 44); white(f, 0.4); if (iron(f)) clang(f, q, 0.8); }, throw: (f) => hurl(f), swallow: (f) => swallow(f),
 };
 const spew = (f, n) => { f.gush = n; const q = J(f, 7); sound(f, "mob.slime.big", q, 0.45, 3); sound(f, "mob.ravager.stun", q, 0.55, 3); };

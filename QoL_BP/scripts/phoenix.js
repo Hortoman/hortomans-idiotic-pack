@@ -33,7 +33,7 @@ function move(b) { try { b.e.teleport(b.loc, { rotation: { x: 0, y: b.yaw } }); 
 function looking(b, to) { const d = to ? off(b.yaw, facing(b.loc, to)) : 0, want = Math.max(-1, Math.min(1, d / 60)); b.look += Math.max(-0.07, Math.min(0.07, want - b.look)); const l = Math.round(b.look * 20); if (l !== b.shown) { b.shown = l; try { b.e.setProperty("qol:look", l); } catch {} } return d; }
 const turn = (b, to, most) => { const d = off(b.yaw, facing(b.loc, to)); b.yaw = (b.yaw + Math.max(-most, Math.min(most, d)) + 360) % 360; };
 /** does he look at it: its breast less than 15 degrees off the middle of his screen, more when it is close */
-export function watched(b, p) { let h, v; try { h = p.getHeadLocation(); v = p.getViewDirection(); } catch { return false; } const x = b.loc.x - h.x, y = b.loc.y + 1 - h.y, z = b.loc.z - h.z, d = Math.hypot(x, y, z); return d < 30 && (x * v.x + y * v.y + z * v.z) / d > Math.cos(Math.max(15, 200 / d) * D2R); }
+export function watched(b, p) { let h, v; try { h = p.getHeadLocation(); v = p.getViewDirection(); } catch { return false; } const x = b.loc.x - h.x, y = b.loc.y + 1 - h.y, z = b.loc.z - h.z, d = Math.hypot(x, y, z); return d < 48 && (x * v.x + y * v.y + z * v.z) / d > Math.cos(Math.max(15, 200 / d) * D2R); }
 /** where it comes down: beside the carcass, not in the iron, and as near the middle as that allows */
 function bed(b) { const m = b.o.mid ?? b.from, p = nearest(b, 60), a = Math.atan2(b.from.z - m.z, b.from.x - m.x), near = Math.hypot(b.from.x - m.x, b.from.z - m.z); let w = near > 3 ? a + Math.PI : p ? Math.atan2(p.location.z - m.z, p.location.x - m.x) : 0; const r = near > 9 ? 4 : 13 - near; return { x: m.x + Math.cos(w) * r, z: m.z + Math.sin(w) * r }; }
 const climbing = (b, v) => { b.vy = Math.min(v, b.vy + 0.03); b.loc.y += b.vy; const m = b.o.mid; if (m) { b.loc.x += (m.x - b.loc.x) * 0.06; b.loc.z += (m.z - b.loc.z) * 0.06; } };
@@ -70,7 +70,7 @@ const STAGE = {
   },
   rise(b) { const p = nearest(b, 60); if (b.t < 24 || b.t > 64) looking(b, undefined); else if (p) looking(b, p.location); if (b.t === 30) tell(b, "§7§oLight. It had forgotten."); if (b.t >= ACTS.rise.n) { b.vy = 0; go(b, "takeoff", "takeoff"); } },
 };
-function trusting(b) { b.calm++; const all = people(b, 30), p = nearest(b, 30), eyes = all.some((q) => watched(b, q)); b.trust += eyes ? 1 : all.length ? 0.15 : 0; if (eyes && !b.seen && b.calm > 20) { b.seen = true; tell(b, "§7§oYou look at it. It looks at you."); } return p; }
+function trusting(b) { b.calm++; const all = people(b, 48), p = nearest(b, 48), eyes = all.some((q) => watched(b, q)); b.trust += eyes ? 1 : all.length ? 0.15 : 0; if (eyes && !b.seen && b.calm > 20) { b.seen = true; tell(b, "§7§oYou look at it. It looks at you."); } return p; }
 /** somebody has struck it. It cannot be hurt any more than it is; but it notices */
 export function struck(b, by) {
   if (b.stage === "lie" || b.stage === "hope" || b.stage === "lift" || b.stage === "flinch") { b.calm = 0; b.trust = 0; b.seen = false; if (b.stage === "flinch") return; if (b.calmer > b.n) return go(b, "flinch", "flinch"); b.calmer = b.n + 90; const q = by?.location ?? b.from, a = Math.atan2(b.loc.z - q.z, b.loc.x - q.x); b.push = { x: Math.cos(a) * 0.3, z: Math.sin(a) * 0.3 }; if (by) b.yaw = facing(b.loc, q); tell(b, "§c§oIt thinks you are one of them."); go(b, "recoil", "recoil"); }
