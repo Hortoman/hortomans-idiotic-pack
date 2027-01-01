@@ -19,7 +19,7 @@ fault("a still scene is open: no glass before it", dry, (e) => { const g = front
 fault("and its low edge is half a block, which one sees over", dry, (e) => { const t = front(e).map(([x, z]) => at(x, e.y + 1, z)).filter((b) => !/_slab$|smooth_quartz|_log$/.test(b)); return t.length ? t.join() : ""; });
 fault("no lid over a still scene", p.exhibits.filter((e) => e.still && e.floor === 1), (e) => at((e.x0 + e.x1) >> 1, e.y + 7, (e.z0 + e.z1) >> 1) === "glass" ? "a lid" : "");
 fault("the glass of a sea stands exactly as high as its water", still.filter(sea), (e) => { const [ox, oz] = OUT[e.face], [x, z] = front(e).filter(([a, b]) => Math.abs(a - e.sign.x) + Math.abs(b - e.sign.z) > 2)[1]; for (let y = e.y + 1; y < e.y + 9; y++) { const g = at(x, y, z) === "glass", w = at(x - ox * 3, y, z - oz * 3) === "water"; if (w && !g) return `water without glass at ${y - e.y}`; if (g && !w && y > e.y + 3) return `glass without water at ${y - e.y}`; } return ""; });
-fault("sign and button keep something to hang on", rooms, (e) => { const [ox, oz] = OUT[e.face]; return [e.sign, e.button].map((s) => at(s.x - ox, s.y, s.z - oz)).find((t) => OPEN.test(t) || t === "glass"); });
+fault("sign and button keep something to hang on", rooms, (e) => { const [ox, oz] = OUT[e.face]; return [[e.sign.x - ox, e.sign.y, e.sign.z - oz], e.button.top ? [e.button.x, e.button.y - 1, e.button.z] : [e.button.x - ox, e.button.y, e.button.z - oz]].map((s) => at(...s)).find((t) => OPEN.test(t) || t === "glass"); });
 
 // an animal without a scene still lives in its room, behind glass and, upstairs, under a lid
 const gone = {}; for (const t of ["Kangaroo", "Pelican", "Rock Troll", "Mosasaur"]) { gone[t] = D.DIORAMAS[t]; delete D.DIORAMAS[t]; }

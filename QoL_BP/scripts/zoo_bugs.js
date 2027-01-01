@@ -10,10 +10,10 @@ const log = (kind) => `${kind}_log ["pillar_axis"="x"]`;
 export const SCENES = {
   // west side, from the door inwards
   "Whip Spiders": { side: 1, at: 0, skin: ["stone", "tuff", "gravel"], ground: rise(8, 10, 1),
-    cast: [["amblypygid", "walk", "adult", 1, 4, 4.8, 0, 0], ["amblypygid", "walk", "young", 1, 1.8, 8.4, 60, 0], ["amblypygid", "grab", "young", 0, 6.4, 8.6, -40, 0]],
+    cast: [["amblypygid", "walk", "adult", 1, 3.1, 4.9, 90, 0], ["amblypygid", "walk", "young", 1, 1.8, 8.4, 60, 0], ["amblypygid", "grab", "young", 0, 6.4, 8.6, -40, 0]],
     dress(t) { for (const [x, v, h] of [[0, 9, 3], [7, 9, 4], [6, 9, 2]]) t.at(x, v, x, v, t.g(x, v) + 1, t.g(x, v) + h, "dripstone_block"); strew(t, 6, 51, ["brown_mushroom", "red_mushroom"]); } },
   "Whip Scorpions": { side: 1, at: 1, skin: ["podzol", "moss_block", "dirt_with_roots"], ground: rise(8, 10, 1),
-    cast: [["uropygid", "walk", "adult", 0, 4, 5, 50, 0], ["uropygid", "grab", "young", 2, 6.6, 2, -70, 0]],
+    cast: [["uropygid", "walk", "adult", 0, 3.7, 4.8, 25, 0], ["uropygid", "grab", "young", 2, 6.6, 2, -70, 0]],
     dress(t) { t.at(0, 9, 3, 9, t.g(1, 9) + 1, t.g(1, 9) + 1, log("jungle")); fernTree(t, 7, 9, 3); strew(t, 16, 52, ["fern", "brown_mushroom", "short_grass"]); } },
   // she keeps still, he comes from behind
   "Praying Mantises": { side: 1, at: 2, skin: ["moss_block", "grass_block", "podzol"], ground: rise(8, 10, 1),
@@ -21,7 +21,7 @@ export const SCENES = {
     dress(t) { fernTree(t, 0, 9, 4); strew(t, 18, 53, ["fern", "short_grass", "oxeye_daisy", "poppy"]); } },
   // east side
   "Giant Scorpions": { side: -1, at: 0, skin: ["sand", "red_sand", "sand"], ground: rise(8, 10, 1),
-    cast: [["scorpion", "threat", "adult", 1, 4, 5.4, 30, 0], ["scorpion", "walk", "young", 1, 6.8, 1.8, 40, 0], ["scorpion", "walk", "young", 1, 6.6, 8.6, -20, 0]],
+    cast: [["scorpion", "threat", "adult", 1, 3.6, 5.8, 30, 0], ["scorpion", "walk", "young", 1, 6.9, 1.5, 40, 0], ["scorpion", "walk", "young", 1, 6.6, 8.6, -20, 0]],
     dress(t) { rock(t, 1, 9, 1, 2, "red_sandstone"); strew(t, 6, 54, ["deadbush"]); } },
   "Camel Spiders": { side: -1, at: 1, skin: ["sand", "coarse_dirt", "red_sand"], ground: rise(8, 10, 1),
     cast: [["solifuge", "bite", "adult", 0, 4, 4.8, 40, 0], ["solifuge", "run", "young", 0, 6.6, 1.8, 70, 0]],
