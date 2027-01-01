@@ -4,6 +4,18 @@
 
 **Row:** T64 · **Status:** station 2, bodies: naked body, **round 11**, good enough for him to order the armour (2027-01-01, 04:40); **phase 1: the hull; he likes the shape of the armour (06:22); its new steel waits for his look**; the living species: "looks great". **The whole fight is told, below.** Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
 
+## The cocoon, the death and the bird (his order, 2027-01-01, 20:04). Not built yet
+
+**His words, tidied:**
+1. **Map:** a complete map of Mars with everything, trails, biomes, underworld too, on the features page.
+2. **Cocoon:** iterate on the armour so that he can fold up snug, like the chrysalis in his picture (the quality, not the design), when he hangs upside down, with a chain on the tail stub too. Arms flush against the chest; with the heavy front a teardrop; chest and neck fit the arms perfectly. Box 1 of his sketch.
+3. **The death:** the Forgotten Abomination stops, because it is so damaged · spews blood from its mouth · falls to the ground, "in an allegory to the cruelty of bullfighting" · the back splits open · the Black Phoenix comes up folded inside its wings, which cover its head · it majestically spreads them and roars · tries to fly away, finds the shaft closed, falls · then as told before (it lies there, you look at it, it looks at the lever).
+4. **Phoenix Down:** once it can escape a small shining particle falls; when it touches the ground it is a Phoenix Down, which revives as a totem does.
+5. **Three separate items**, no reskin: Totem of Undying, foreskin necklace, Phoenix Down.
+6. **Afterwards:** the newborn fits inside the Abomination; freed, it grows to full size, as big as the Abomination, feathered, with a long tail. It goes to the top of **Pavonis Mons** and builds a nest. Flying behaviour of its own: out of the shaft; in the wild it takes off from where it stands by rearing and beating its wings powerfully. It can lay an egg. It knows the player who saved it, and **backs carefully away from the egg under its chest** to show that he may take it.
+
+**His sketch** ([picture](../../../tools/ares/pictures/his_sketch_ending.jpg)), as I read it: stops (head sinks, legs fold) → spews blood (neck bowed, a pool) → falls on his belly → a long slit opens along the top of the back → from the front: his head on the floor, the split a V between the shoulders, in it the wings closed like a bud of three leaves → roar: the bird stands up out of the V, neck in an S, wings wide → tries to leave → fails. Box 1: the folded form.
+
 ## The rusting iron and the factory (2027-01-01, 17:10)
 
 **His order, tidied:** build the factory from his three pictures, on Mars · rusting iron cubes, and waxed ones, like copper, first the blocks, then the build out of them · the boss hangs limp from the chains, from the ceiling of the chamber at the bottom · a ring of molten iron: it flows out of a giant crucible, parts into a ring round the arena, comes together again and leaves on the other side · a mechanism that opens the pit by redstone when the final phase starts.
