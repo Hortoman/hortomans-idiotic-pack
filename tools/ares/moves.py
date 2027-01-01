@@ -1,0 +1,62 @@
+"""First moves of the naked Ares, only to judge the body in motion (station 2; the real set is station 3).
+    python3 moves.py [naked] [armour]           sheets to /tmp      python3 moves.py write       game files, read back and measured"""
+from naked import *
+FPS = 20; SHUT = [0.]                                                                               # under steel the beak stays shut until the steel opens
+SW = {n: V(1, 1, 1) if n == "l" else V(-1, 1, 1) for n in "lr"}
+def pose(S, y=0., z=0., pitch=0., roll=0., yaw=0., chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=0., hands=None, feet=None, blades=None, tail=(0, 0), t=0., flutter=1., tongue=0., mask=0., maskjaw=0.):
+    """hands, feet: {l, r: where the wrist, the ankle of the toes is}; blades: how far the scythe is unfolded, 0 folded back, 180 straight ahead"""
+    P = Pose(S); H = S["pelvis"]["head"]; P.root("root", np.eye(3), V(0, 0, 0)); P.root("pelvis", ry(yaw) @ rx(pitch) @ rz(roll), H + V(0, y, z)); c = V(*chest) / 2
+    P.turn("belly", ry(c[1]) @ rx(c[0]) @ rz(c[2])); P.turn("chest", ry(c[1]) @ rx(c[0]) @ rz(c[2])); k = (V(*neck) + V(13. if SHUT[0] else 0., 0, 0)) / 3
+    for i in range(3): P.turn(f"neck{i+1}", ry(k[1]) @ rx(k[0]) @ rz(k[2]))
+    P.turn("head", ry(head[1]) @ rx(head[0]) @ rz(head[2])); P.turn("jaw", rx(-jaw + SHUT[0] * max(0., 1 - maskjaw / 16) if not SHUT[0] or maskjaw > 3 else SHUT[0])); P.turn("mask", rx(mask)); P.turn("maskjaw", rx(-maskjaw))
+    for i in range(3): P.turn(f"tongue{i+1}"); P.H[f"tongue{i+1}"] = P.H[f"tongue{i+1}"] + P.R["head"] @ TAX * TL * .92 * tongue * (.55 if i == 0 else 1)
+    for i in range(4): P.turn(f"tail{i+1}", ry(tail[0] * (.4 + .25 * i) * math.sin(t * 2 * math.pi - i * .7)) @ rx(tail[1] / 4))
+    for n in "lr":
+        P.turn("scap_" + n); P.turn("stub_" + n, rx(4 * math.sin(t * 2 * math.pi + 1) * flutter)); w = V(*(hands or {}).get(n, S["fore_" + n]["tail"])); P.limb(("arm_" + n, "fore_" + n), w, SW[n] * V(.35, .1, 1)); b = (blades or {}).get(n, 0.); b = b if isinstance(b, (tuple, list)) else (b, 0, 0); P.world("scythe_" + n, ry(b[1] * SW[n][0]) @ rz(b[2] * SW[n][0]) @ rx(b[0]))
+        f = V(*(feet or {}).get(n, S["foot_" + n]["tail"])); P.chain(("thigh_" + n, "shin_" + n, "foot_" + n), f); P.world("toes_" + n, rx(-min(38, max(0, f[1] - 2.9) * 6)));
+    P.turn("wattle1", rx(3 * flutter * math.sin(t * 4 * math.pi)) @ rz(6 * flutter * math.sin(t * 2 * math.pi - .6))); P.turn("apron", rz(6 * flutter * math.sin(t * 2 * math.pi - 1.6))); return P
+def keyed(S, sec, K):
+    """K: name -> [(second, value)]"""
+    n = round(sec * FPS) + 1; tr = {k: through([(a * FPS, v) for a, v in ks], n) for k, ks in K.items()}; out = []
+    for i in range(n):
+        g = {k: v[i] for k, v in tr.items()}; one = lambda k, d=0.: float(g[k][0]) if k in g else d; vec = lambda k: tuple(g[k]) if k in g else (0, 0, 0); w0 = S["fore_l"]["tail"]
+        out.append(pose(S, one("y"), one("z"), one("pitch"), one("roll"), one("yaw"), vec("chest"), vec("neck"), vec("head"), one("jaw"), {s: SW[s] * V(*g["hand_" + s]) if "hand_" + s in g else SW[s] * w0 for s in "lr"}, None, {s: vec("blade_" + s) for s in "lr"}, (6, one("tailup")), i / (n - 1), 1., one("tongue"), one("mask"), one("maskjaw")))
+    return out
+def idle(S):
+    n = 100; out = []                                                                                  # blind: he does not look, he points his skull and listens
+    hy = periodic([(0, 0), (.16, 16), (.34, 18), (.44, -4), (.62, -20), (.82, -16)], n); hr = periodic([(0, 0), (.2, 14), (.34, 10), (.5, -4), (.66, -16), (.84, -8)], n); hp = periodic([(0, 0), (.3, -7), (.5, 5), (.72, -9), (.9, 2)], n); jw = periodic([(0, -4), (.24, -12), (.40, -2), (.44, -13), (.48, -3), (.7, -11), (.86, 0)], n)
+    for i in range(n): u = i / n; b = math.sin(4 * math.pi * u); out.append(pose(S, .5 * b, 0, .5 * b, 1.2 * math.sin(2 * math.pi * u), 0, (.8 * b, 0, 0), (float(hp[i][0]), float(hy[i][0]) * .8, 0), (0, float(hy[i][0]) * .5, float(hr[i][0])), float(jw[i][0]), tail=(5, 0), t=u))
+    return out
+def walk(S):
+    """he hauls himself along on his arms; the small hind legs trip after them, two steps to one"""
+    n = 48; st = 32.; w, f = S["fore_l"]["tail"], S["foot_l"]["tail"]; lim = lambda p, s, ph, d, lead, lift: Limb(V(p[0] * s, p[1], p[2]), ph, d, lead, lift); g = Gait(st, hl=lim(w, 1, .25, .62, 12, 8), hr=lim(w, -1, .75, .62, 12, 8)); g2 = Gait(st / 2, fl=lim(f, 1, .1, .62, 5.5, 5), fr=lim(f, -1, .6, .62, 5.5, 5)); out = []
+    for i in range(n):
+        u = i / n; v = (2 * u) % 1; L = {k: g.load(k, u) for k in g.limbs}; lean = L["hl"] - L["hr"]; hd, dn = {}, {}
+        for s in "lr": p, down, x = g.foot("h" + s, u); hd[s] = p; dn[s] = (0 if down else 16 * math.sin(math.pi * x), 0, 0)
+        out.append(pose(S, -1.0 + .8 * math.cos(4 * math.pi * u), 0, 1.8 * math.sin(4 * math.pi * u + .5), 2.0 * math.sin(4 * math.pi * u), 2 * math.sin(2 * math.pi * u), (1.4 * math.sin(4 * math.pi * u), -4 * math.sin(2 * math.pi * u), -5 * lean), (-3 + 5 * math.sin(4 * math.pi * u + 1.2), 5 * math.sin(2 * math.pi * u), 0), (3 * math.sin(4 * math.pi * u), 0, 5 * lean), -3, hd, {s: g2.foot("f" + s, v)[0] for s in "lr"}, dn, (7, 0), u, 1.4))
+    return out
+def scissor(S):
+    """the beak: he draws back, the mouth falls open, and the blades go past each other twice"""
+    return keyed(S, 1.7, dict(z=[(0, 0), (.45, 7), (.62, -9), (1.0, -8), (1.7, 0)], y=[(0, 0), (.45, -1), (.62, -2), (1.7, 0)], neck=[(0, (0, 0, 0)), (.45, (26, 0, 0)), (.62, (16, 0, 0)), (1.05, (14, 0, 0)), (1.7, (0, 0, 0))], head=[(0, (0, 0, 0)), (.45, (-6, 0, 14)), (.62, (0, 0, 6)), (.74, (0, 0, -12)), (.92, (0, 0, 12)), (1.1, (0, 0, 0)), (1.7, (0, 0, 0))], jaw=[(0, 0), (.45, 24), (.58, 26), (.66, -10), (.78, 22), (.88, -10), (1.1, -6), (1.7, 0)], pitch=[(0, 0), (.45, 4), (.62, -3), (1.7, 0)],
+        maskjaw=[(0, 0), (.40, 20), (.58, 17), (.68, 10), (.78, 17), (.90, 10), (1.15, 10), (1.5, 0), (1.7, 0)], mask=[(0, 0), (.40, 24), (.58, 24), (.68, 12), (.78, 22), (.90, 10), (1.5, 0), (1.7, 0)]))
+def harpoon(S):
+    """the tongue: the mouth opens a little, holds quite still, and it is out and in you before you hear it; then he reels it in"""
+    return keyed(S, 1.8, dict(neck=[(0, (0, 0, 0)), (.4, (10, 0, 0)), (.62, (16, 0, 0)), (.70, (12, 0, 0)), (1.2, (14, 0, 0)), (1.8, (0, 0, 0))], head=[(0, (0, 0, 0)), (.4, (-4, 0, 10)), (.62, (-6, 0, 10)), (.70, (0, 0, 0)), (.95, (0, 0, -8)), (1.2, (-6, 0, 6)), (1.8, (0, 0, 0))], jaw=[(0, 0), (.4, 14), (.62, 15), (.70, 18), (1.35, 15), (1.5, -8), (1.8, 0)], tongue=[(0, 0), (.62, -.04), (.70, 1), (.95, .97), (1.38, 0), (1.8, 0)], z=[(0, 0), (.62, 4), (.70, -3), (1.2, 3), (1.8, 0)],
+        maskjaw=[(0, 0), (.36, 16), (1.4, 16), (1.55, 0), (1.8, 0)], mask=[(0, 0), (.36, 22), (1.4, 22), (1.55, 0), (1.8, 0)]))
+def reap(S):
+    """he stands up on his hind legs, the scythes open like a mantis, and both come down across each other"""
+    a = [(0, WRIST), (.22, (19, 24, -26)), (.42, (25, 48, -32)), (.75, (30, 70, -26)), (1.1, (32, 76, -18)), (1.28, (13, 36, -56)), (1.40, (5, 22, -48)), (1.8, (7, 21, -44)), (2.12, (20, 47, -34)), (2.4, (22, 46, -26)), (2.7, (19, 20, -20)), (3.0, WRIST)]; b = [(0, (0, 0, 0)), (.18, (0, 0, 0)), (.42, (80, 0, 0)), (.75, (190, 0, 0)), (1.1, (222, 0, 0)), (1.28, (165, 24, 0)), (1.40, (130, 44, 0)), (1.8, (122, 42, 0)), (2.12, (100, 20, 0)), (2.4, (56, 6, 0)), (2.7, (6, 0, 0)), (3.0, (0, 0, 0))]; late = lambda k: [(t + (.04 if 1.2 < t < 1.5 else 0), v) for t, v in k]
+    return keyed(S, 3.0, dict(y=[(0, 0), (.7, 1), (1.1, 1.5), (1.32, -2), (1.8, -2), (3.0, 0)], z=[(0, 0), (.7, 4), (1.1, 5), (1.32, -8), (1.8, -6), (3.0, 0)], pitch=[(0, 0), (.7, 34), (1.1, 38), (1.32, 5), (1.8, 3), (3.0, 0)], neck=[(0, (0, 0, 0)), (.7, (-12, 0, 0)), (1.1, (-8, 0, 0)), (1.32, (8, 0, 0)), (3.0, (0, 0, 0))], head=[(0, (0, 0, 0)), (.7, (-16, 0, 0)), (1.1, (-18, 0, 0)), (1.32, (0, 0, 0)), (3.0, (0, 0, 0))], jaw=[(0, 0), (.6, -8), (.9, 26), (1.25, 30), (1.4, -8), (3.0, 0)], maskjaw=[(0, 0), (.6, 0), (.85, 34), (1.3, 34), (1.42, 0), (3.0, 0)], mask=[(0, 0), (.6, 0), (.85, 16), (1.3, 16), (1.42, 0), (3.0, 0)], tailup=[(0, 0), (.7, -34), (1.32, 12), (3.0, 0)], hand_l=a, hand_r=late(a), blade_l=b, blade_r=late(b)))
+def all_(S): return {"idle": (idle(S), 5.0, True), "walk": (walk(S), 2.2, True), "scissor": (scissor(S), 1.7, False), "harpoon": (harpoon(S), 1.8, False), "reap": (reap(S), 3.0, False)}
+if __name__ == "__main__":
+    from PIL import Image; from mesh import seen; from armour import dressed
+    WHO = {"naked": build, "armour": dressed}
+    for who in [a for a in sys.argv[1:] if a in WHO] or WHO:
+        S, B = WHO[who](); SHUT[0] = 7. if who == "armour" else 0.; M = all_(S); B.paint(); far = [M[k][0][int(i * len(M[k][0]))].bones() for k, i in (("idle", 0), ("reap", .25), ("reap", .37), ("reap", .47), ("scissor", .33), ("scissor", .5), ("walk", .15), ("walk", .65), ("harpoon", .42))]; v = seen(B.quads, far, [(y, p) for y in range(0, 360, 45) for p in (6, 38)] + [(150, -30), (30, -30), (90, 75), (230, -30)], 7.0, 1000); B.quads = [q for q, n in zip(B.quads, v) if n > 3]
+        low = {k: round(min(float((R @ (q.o + q.eu * a + q.ev * b) + t)[1]) for f in M[k][0][::3] for bn in [f.bones()] for q in B.quads for R, t in [bn[q.bone]] for a in (0, 1) for b in (0, 1)), 1) for k in M}; print(who, len(B.quads), "faces", len(S.names()), "bones; lowest point", low)
+        if "write" in sys.argv: D = HERE / "models/game" / who; print(write(D, f"ares_{who}", S, B, M), check(D, f"ares_{who}", S, B, M))
+        else:
+            for k, y, p in (("q", 142, 8), ("side", 90, 4), ("front", 180, 4)): shot(B, M["idle"][0][0], f"/tmp/ares_{who}_{k}.png", y, p)
+            shot(B, M["scissor"][0][10], f"/tmp/ares_{who}_head.png", 118, 4, 11, 900, 640, (0, 32, -56)); ims = []
+            for k, u in (("walk", .15), ("walk", .65), ("harpoon", .42), ("scissor", .33), ("reap", .16), ("reap", .37), ("reap", .47), ("reap", .8)): shot(B, M[k][0][int(u * len(M[k][0]))], "/tmp/_.png", 128, 8, 3.0, 450, 400, (0, 36, -16)); ims.append(Image.open("/tmp/_.png").copy())
+            o = Image.new("RGB", (1800, 800)); [o.paste(im, (450 * (j % 4), 400 * (j // 4))) for j, im in enumerate(ims)]; o.save(f"/tmp/ares_{who}_moves.png")

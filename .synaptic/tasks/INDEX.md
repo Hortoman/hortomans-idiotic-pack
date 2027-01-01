@@ -2,14 +2,15 @@
 
 What can be worked on. Everything that waits for the owner, and what is closed, stands in [waiting](waiting.md): open it when he tested something, answers, names a task, or asks what waits for him.
 
-In order: `Continue` takes the first row under "Open". `[ ]` open, `[x]` done with proof, `[-]` dropped with a reason. `T2.3` is step 3 in the folder of T2. Ids are never reused: **the next new one is T62.**
+In order: `Continue` takes the first row under "Open". `[ ]` open, `[x]` done with proof, `[-]` dropped with a reason. `T2.3` is step 3 in the folder of T2. Ids are never reused: **the next new one is T63.**
 
 ## Open
 
-Nothing. All that is built waits for his test: [waiting](waiting.md).
+Everything else that is built waits for his test: [waiting](waiting.md).
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
+| T62 | [ ] | Ares, the war engine, last of the four bosses before the Demiurge: naked and in Martian steel, round 2 after his sketches, on the branch `hold/ares`, nothing on main until he says so; next his look, then the cracked armour | [fight](../playgrounds/T62-ares/fight.md) | him, 2027-01-01 | [boss pipeline](../knowledge/building/boss-pipeline.md) | 2027-01-01 |
 
 ## Postponed by him
 

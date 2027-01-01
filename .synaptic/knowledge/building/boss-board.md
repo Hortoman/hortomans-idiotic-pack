@@ -26,6 +26,7 @@ Read from the commits of 2026-12-31. It is information, not a lock; state and ne
 | Humbaba, T11 | `tools/humbaba/`, `humbaba*.js` | the fight: `boss_kit.js`, `boss_brain.js`, `tools/boss/`, lab, report card |
 | Nyarlathotep, T36 | `tools/nyarlathotep/` | heads and paint: `clay.py`, `brush.py`; exact turns in `bedrock.py` |
 | Pale hydra, T50 | `tools/hydra/` | baking, cloth that does not clip, meters for cracks, one body for all phases |
+| Ares, T62 | `tools/ares/` | an animal under armour; iron, scythes, burned stumps |
 
 **"Turbo swarm", my reading:** the chats work at the same time, each on its own boss, and use what the others have found. Working in another boss's folder, or changing a shared tool: small commit, pushed soon, so that the other chat sees it.
 

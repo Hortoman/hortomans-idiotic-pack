@@ -55,3 +55,9 @@ A tentacle is not a hose: folds that come and go at uneven distance, a pale bell
 ## Cost
 
 A skull of 460 to 500 faces with teeth, some 240,000 texels at 6 a unit; about 50 seconds to make. Half the faces than that is possible for a common mob: `triangles` 120 and no fangs of their own.
+
+## A smooth head from a drawn outline (Ares, 2027-01-01, drawn only)
+
+- He draws a side view: **trace it** (pixels to numbers), make a depth table of the line (`Trace`), and **swell** it into a cushion with a breadth for each place (`swollen`). Ridges he drew become soft additions to the breadth. Two tries with `beam` and `join` gave bars glued together; this gave his drawing at once.
+- **Lay the faces in rings along the line** (`rings_`), from a point of the upper edge to one of the lower. `thin` tears thin parts (beak tips, a bridge over a hole).
+- **A hole right through:** push the rings out to the solid shape, cut the hole in the paint only (`hole=True` for the faces next to it), and give it a **dark** wall. A pale wall is an eye.
