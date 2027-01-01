@@ -71,7 +71,7 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 | New Pangolin | 308 | 256x320 | 5 | wild |  |
 | New Echidna | 327 | 256x304 | 5 | wild |  |
 
-## Done with the new way (25)
+## Done with the new way (26)
 
 | Animal | Boxes | Sheet | Colours | Lives | |
 |---|---|---|---|---|---|
@@ -92,6 +92,8 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 | New Rhinoceros beetle: Male | 99 | 128x160 | 1 | wild |  |
 | New Rhinoceros beetle: Female | 90 | 128x144 | 1 | wild |  |
 | New Rhinoceros beetle: Grub | 18 | 128x64 | 1 | zoo only |  |
+| Evil Fucking Skeleton | 2507 | 512x496 | 5 | wild | one mob, five kinds: donkey jaw, snapped femur, his own arm, no legs, a head on legs |
+| Marrow | 2574 | 512x512 | 5 | wild | the burnt Evil Fucking Skeleton: a small one of his kind as a flail, a femur as a blowpipe, his own burning arm, no legs, a head on legs |
 | New Humbaba: Hung skeleton | 1727 | 1024x992 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: hung on his post |
 | New Humbaba: Starved | 2424 | 1024x992 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: ten moves |
 | New Humbaba: Flayed | 2610 | 1024x1008 | 1 | zoo only | Humbaba, the boss of Babel, to look at only: nine moves, falls apart |
@@ -111,6 +113,6 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 | Dead Astronaut (husk) | 40 | 512x512 | 2 | events, places |  |
 | Old Astronaut (parched) | 34 | 512x512 | 2 | events, places |  |
 | Tree Lurker | 44 | 128x128 | 1 | wild |  |
-| rock_troll | 9 | 64x80 | 1 | wild |  |
-| devils_horse | 11 | 64x64 | 1 | wild |  |
+| Rock Troll | 9 | 64x80 | 1 | wild |  |
+| Devils Horse | 11 | 64x64 | 1 | wild |  |
 | Idiot | 1 | 64x64 | 1 | events, places |  |

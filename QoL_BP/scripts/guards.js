@@ -27,14 +27,14 @@ export const guarded = () => load();
 export function guardsReset() { done = undefined; looked.clear(); cursor = 0; }
 
 /** The nearest monster room round a place that has had no guards yet. */
-export function roomNear(dim, at) {
+export function roomNear(dim, at, known = (p) => load().has(nameOf(p))) {
   const a = { x: Math.floor(at.x), y: Math.floor(at.y), z: Math.floor(at.z) }, { min, max } = dim.heightRange;
   const box = new BlockVolume({ x: a.x - WIDE, y: Math.max(min, a.y - TALL), z: a.z - WIDE }, { x: a.x + WIDE, y: Math.min(max - 1, a.y + TALL), z: a.z + WIDE });
   if (!dim.containsBlock(box, SPAWNER, true)) return null;
   let best = null, near = Infinity;
   for (const p of dim.getBlocks(box, SPAWNER, true).getBlockLocationIterator()) {
     const d = Math.hypot(p.x - a.x, p.y - a.y, p.z - a.z);
-    if (d < near && !load().has(nameOf(p)) && ROOM_FLOOR.test(dim.getBlock({ x: p.x, y: p.y - 1, z: p.z })?.typeId ?? "")) { best = { x: p.x, y: p.y, z: p.z }; near = d; }
+    if (d < near && !known(p) && ROOM_FLOOR.test(dim.getBlock({ x: p.x, y: p.y - 1, z: p.z })?.typeId ?? "")) { best = { x: p.x, y: p.y, z: p.z }; near = d; }
   }
   return best;
 }

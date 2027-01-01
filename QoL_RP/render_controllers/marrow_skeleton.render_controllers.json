@@ -1,0 +1,110 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.qol_marrow_skeleton": {
+      "arrays": {
+        "geometries": {
+          "Array.bodies": [
+            "Geometry.jawbone",
+            "Geometry.thighbone",
+            "Geometry.spare_arm",
+            "Geometry.legless",
+            "Geometry.legs"
+          ]
+        },
+        "textures": {
+          "Array.skins": [
+            "Texture.jawbone",
+            "Texture.thighbone",
+            "Texture.spare_arm",
+            "Texture.legless",
+            "Texture.legs"
+          ]
+        }
+      },
+      "geometry": "Array.bodies[query.property('qol:kind')]",
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "eyeL": "query.property('qol:kind') != 4 || query.property('qol:act') == 16"
+        },
+        {
+          "eyeR": "query.property('qol:kind') != 4 || query.property('qol:act') == 16"
+        },
+        {
+          "weapon": "query.property('qol:arms') == 0"
+        },
+        {
+          "ribR": "query.property('qol:arms') < 2"
+        },
+        {
+          "ribL": "query.property('qol:arms') < 3"
+        },
+        {
+          "dagR": "query.property('qol:arms') >= 2 || query.property('qol:act') == 35 || query.property('qol:act') == 50"
+        },
+        {
+          "dagL": "query.property('qol:arms') >= 3 || query.property('qol:act') == 35"
+        },
+        {
+          "armL": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "foreL": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "handL": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "claw0": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "claw1": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "claw2": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "claw3": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "tip0": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "tip1": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "tip2": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "tip3": "query.property('qol:kind') != 2 || query.property('qol:arms') == 0"
+        },
+        {
+          "wjaw": "query.property('qol:arms') == 0"
+        },
+        {
+          "wleg": "query.property('qol:arms') == 0"
+        },
+        {
+          "wshin": "query.property('qol:arms') == 0"
+        }
+      ],
+      "materials": [
+        {
+          "*": "Material.default"
+        },
+        {
+          "eyeL": "Material.glow"
+        },
+        {
+          "eyeR": "Material.glow"
+        }
+      ],
+      "textures": [
+        "Array.skins[query.property('qol:kind')]"
+      ]
+    }
+  }
+}

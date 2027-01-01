@@ -1,0 +1,35 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "qol:evil_thrown",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "jawbone": "textures/entity/qol_evil_skeleton_jawbone",
+        "thighbone": "textures/entity/qol_evil_skeleton_thighbone",
+        "spare_arm": "textures/entity/qol_evil_skeleton_spare_arm",
+        "legless": "textures/entity/qol_evil_skeleton_legless"
+      },
+      "geometry": {
+        "jawbone": "geometry.qol_evil_thrown_jawbone",
+        "thighbone": "geometry.qol_evil_thrown_thighbone",
+        "spare_arm": "geometry.qol_evil_thrown_spare_arm",
+        "legless": "geometry.qol_evil_thrown_legless"
+      },
+      "animations": {
+        "fly": "animation.qol_evil_thrown.fly"
+      },
+      "scripts": {
+        "scale": "0.54",
+        "animate": [
+          "fly"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.qol_evil_thrown"
+      ]
+    }
+  }
+}
