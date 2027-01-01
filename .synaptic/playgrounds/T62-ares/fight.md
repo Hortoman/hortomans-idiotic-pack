@@ -2,7 +2,7 @@
 
 **The plan and the state of this fight.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why it is made so: [combat system](../../knowledge/building/boss-fights.md).
 
-**Row:** T62 · **Status:** station 2, bodies: round 2, naked and in steel, after his sketches; waits for his look. Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (2027-01-01, 00:56). Never opened in the game.
+**Row:** T62 · **Status:** station 2, bodies: round 3, naked with the new mouth and hide, and **three steels to choose from**; waits for his pick. Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (2027-01-01, 00:56). Never opened in the game.
 
 ## His words (2027-01-01, 00:35), tidied
 
@@ -31,6 +31,23 @@ Not in the repository; their outline of the head lives on as numbers (`SKULLLINE
 2. **Head:** lump on the crown, drooping tip with **two points**, jaw that hooks up, **the nostril goes right through** from one side to the other, **tongue like a woodpecker's**: long, straight, barbed.
 3. **Armour, broad concept:** smooth spearhead with a short jagged mouth line, tall riveted sleeve over the arm, plates over one another behind; **head crack:** the steel opens and the real beak is inside.
 - **On my first skull (01:11):** it should "have these curves and not be so angular and discordant, one smooth shape". Rule for this head: no struts, no spikes, no cracks for show.
+
+## His remarks on round 2 (2027-01-01, 01:22 to 01:26)
+
+- **"Head is great."** The edge: **not a row of teeth**, smoother, clearly part of the jaws. Then: the blades must look **incredibly sharp and cut by the curve they carry**.
+- **The upper beak has two hooks side by side**, and the hook of the lower jaw fits between them. His drawing showed them one behind the other by mistake ("i messed up my perspective"); this replaces point 2 above.
+- Skin textures again. Armour **more barracuda, less shark**, in some versions of the shape.
+
+## Round 3 (2027-01-01)
+
+`python3 tools/ares/moves.py [naked] [steel_a] [steel_b] [steel_c] [write]`. [Picture](../../../tools/ares/pictures/round_3.jpg), same page. The steel of round 2 is gone (in git: `de87705`).
+
+- **Blades** (`ridge_`): one sickle above, one below, grown out of the jaw, hollow ground, with a honed rim; they pass beside each other. No waves, no teeth.
+- **Hide** (`leather`): folds run across the limb and hang from the spine, grey ochre. First tries read as intestines, then as a tiger, then as a carrot.
+- **Steel heads** are rings now (`shell_`, `SHAPES`): straight mouth, lower jaw longer than the upper, no gill slits, flat top; shut is shut. **a Barracuda:** strong underbite, two low fins far apart, forked tail, five plates. **b Pike:** broad bill, one broad fin far back, three long plates. **c Needle:** very long and thin, comb of small fins, eight narrow plates. My recommendation: a.
+- What made round 2 a shark: gill slits, deep head, a snout over the mouth. A tall back fin does it too.
+- Faces: naked 2726, a 2990, b 2811, c 3169 (guide 2500); sheets all 1024 x 1024. **Slim the picked one, not all three.**
+- Next: his pick, slimming, then step 2, the cracked steel.
 
 ## The body, round 2 (2027-01-01)
 

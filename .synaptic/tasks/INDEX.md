@@ -10,7 +10,7 @@ Everything else that is built waits for his test: [waiting](waiting.md).
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
-| T62 | [ ] | Ares, the war engine, last of the four bosses before the Demiurge: naked and in Martian steel, round 2 after his sketches, on the branch `hold/ares`, nothing on main until he says so; next his look, then the cracked armour | [fight](../playgrounds/T62-ares/fight.md) | him, 2027-01-01 | [boss pipeline](../knowledge/building/boss-pipeline.md) | 2027-01-01 |
+| T62 | [ ] | Ares, the war engine, last of the four bosses before the Demiurge: naked and in Martian steel, after his sketches, on the branch `hold/ares`, nothing on main until he says so; round 3 has three steels (barracuda, pike, needle): next his pick, then the cracked armour | [fight](../playgrounds/T62-ares/fight.md) | him, 2027-01-01 | [boss pipeline](../knowledge/building/boss-pipeline.md) | 2027-01-01 |
 
 ## Postponed by him
 

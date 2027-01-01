@@ -1,5 +1,5 @@
 """First moves of the naked Ares, only to judge the body in motion (station 2; the real set is station 3).
-    python3 moves.py [naked] [armour]           sheets to /tmp      python3 moves.py write       game files, read back and measured"""
+    python3 moves.py [naked] [steel_a] [steel_b] [steel_c]           sheets to /tmp      python3 moves.py write       game files, read back and measured"""
 from naked import *
 FPS = 20; SHUT = [0.]                                                                               # under steel the beak stays shut until the steel opens
 SW = {n: V(1, 1, 1) if n == "l" else V(-1, 1, 1) for n in "lr"}
@@ -50,13 +50,13 @@ def reap(S):
 def all_(S): return {"idle": (idle(S), 5.0, True), "walk": (walk(S), 2.2, True), "scissor": (scissor(S), 1.7, False), "harpoon": (harpoon(S), 1.8, False), "reap": (reap(S), 3.0, False)}
 if __name__ == "__main__":
     from PIL import Image; from mesh import seen; from armour import dressed
-    WHO = {"naked": build, "armour": dressed}
+    WHO = {"naked": build, **{"steel_" + k: (lambda k=k: dressed(k)) for k in "abc"}}
     for who in [a for a in sys.argv[1:] if a in WHO] or WHO:
-        S, B = WHO[who](); SHUT[0] = 7. if who == "armour" else 0.; M = all_(S); B.paint(); far = [M[k][0][int(i * len(M[k][0]))].bones() for k, i in (("idle", 0), ("reap", .25), ("reap", .37), ("reap", .47), ("scissor", .33), ("scissor", .5), ("walk", .15), ("walk", .65), ("harpoon", .42))]; v = seen(B.quads, far, [(y, p) for y in range(0, 360, 45) for p in (6, 38)] + [(150, -30), (30, -30), (90, 75), (230, -30)], 7.0, 1000); B.quads = [q for q, n in zip(B.quads, v) if n > 3]
+        S, B = WHO[who](); SHUT[0] = 7. if who != "naked" else 0.; M = all_(S); B.paint(); far = [M[k][0][int(i * len(M[k][0]))].bones() for k, i in (("idle", 0), ("reap", .25), ("reap", .37), ("reap", .47), ("scissor", .33), ("scissor", .5), ("walk", .15), ("walk", .65), ("harpoon", .42))]; v = seen(B.quads, far, [(y, p) for y in range(0, 360, 45) for p in (6, 38)] + [(150, -30), (30, -30), (90, 75), (230, -30)], 7.0, 1000); B.quads = [q for q, n in zip(B.quads, v) if n > 3]
         low = {k: round(min(float((R @ (q.o + q.eu * a + q.ev * b) + t)[1]) for f in M[k][0][::3] for bn in [f.bones()] for q in B.quads for R, t in [bn[q.bone]] for a in (0, 1) for b in (0, 1)), 1) for k in M}; print(who, len(B.quads), "faces", len(S.names()), "bones; lowest point", low)
         if "write" in sys.argv: D = HERE / "models/game" / who; print(write(D, f"ares_{who}", S, B, M), check(D, f"ares_{who}", S, B, M))
         else:
-            for k, y, p in (("q", 142, 8), ("side", 90, 4), ("front", 180, 4)): shot(B, M["idle"][0][0], f"/tmp/ares_{who}_{k}.png", y, p)
+            for k, y, p in (("q", 142, 8), ("side", 90, 4), ("front", 180, 4)): shot(B, M["idle"][0][0], f"/tmp/ares_{who}_{k}.png", y, p, *((4.5, 900, 640, (0, 28, -18)) if who != "naked" else ()))
             shot(B, M["scissor"][0][10], f"/tmp/ares_{who}_head.png", 118, 4, 11, 900, 640, (0, 32, -56)); ims = []
-            for k, u in (("walk", .15), ("walk", .65), ("harpoon", .42), ("scissor", .33), ("reap", .16), ("reap", .37), ("reap", .47), ("reap", .8)): shot(B, M[k][0][int(u * len(M[k][0]))], "/tmp/_.png", 128, 8, 3.0, 450, 400, (0, 36, -16)); ims.append(Image.open("/tmp/_.png").copy())
+            for k, u in (("walk", .15), ("walk", .65), ("harpoon", .42), ("scissor", .33), ("reap", .16), ("reap", .37), ("reap", .47), ("reap", .8)): shot(B, M[k][0][int(u * len(M[k][0]))], f"/tmp/_{who}.png", 128, 8, 3.0, 450, 400, (0, 36, -16)); ims.append(Image.open(f"/tmp/_{who}.png").copy())
             o = Image.new("RGB", (1800, 800)); [o.paste(im, (450 * (j % 4), 400 * (j // 4))) for j, im in enumerate(ims)]; o.save(f"/tmp/ares_{who}_moves.png")
