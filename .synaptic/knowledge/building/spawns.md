@@ -42,11 +42,11 @@ With [the world that remembers](ecosystem.md) or the director on, the cap of 6 g
    "qol:mantis": null,                                     // never by the helper, only by its rule
    ```
 
-   Two more words an entry may have, both used by the Therizinosaurus: `green: true`, only on the ground of `GREEN_DAY_POOL`; `share: 1 / 3`, **how common**: it is a card of the pool one time in three. Without `share` it is one card like the others, so moving an animal to `NARROW` alone makes it no rarer at home. With the director on (off by default) `share` cuts little: its deck deals every kind once before any comes twice.
+   Two more words an entry may have: `green: true`, only on the ground of `GREEN_DAY_POOL` (the Therizinosaurus and both Baryonyx); `share: 1 / 3`, **how common**: it is a card of the pool one time in three. Without `share` it is one card like the others, so moving an animal to `NARROW` alone makes it no rarer at home: that is how the two Baryonyx keep their amount in rivers, swamps and mangroves. With the director on (off by default) `share` cuts little: its deck deals every kind once before any comes twice.
 
    **Names and tags differ.** The rule file reads tags, the helper the biome's name: `flower_forest` lacks the tag `forest`, `extreme_hills_plus_trees` has it. Mojang's `bedrock-samples`, `behavior_pack/biomes`, lists both.
 
-   Its family in `SPAWN_FAMILIES` stays. The biomes of the rule file (point 1 or 2) are a second place: write the same land in both. `places_test` proves it for the big arachnids and the mantises, `spawns_test` for the Therizinosaurus: add yours to one of them.
+   Its family in `SPAWN_FAMILIES` stays. The biomes of the rule file (point 1 or 2) are a second place: write the same land in both. `places_test` proves it for the big arachnids and the mantises, `spawns_test` for the three kings: add yours to one of them.
 6. **Run,** from the root: `python3 QoL_BP/make_spawns.py`, then `python3 QoL_BP/make_growth.py` (tried from there; the heads of the two scripts say `QoL_BP`, and that works too). Why in that order, and what else follows: [what to run after what](release-steps.md#what-to-run-after-what).
 
 **One of the older generators' animals:** those scripts are locked, they would bring old bodies back. Change the line in the script, run it with `AGAIN=1`, keep the rule file and take back the rest of the diff ([`guard.py`](../../../QoL_BP/guard.py)). So script and file go on saying the same.

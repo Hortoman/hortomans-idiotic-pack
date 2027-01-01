@@ -357,14 +357,16 @@ const GREEN_DAY_POOL = [
   "qol:look_palorchestes_adult", "qol:look_pangolin_adult", "qol:look_echidna_adult",
   "qol:look_rhino_male", "qol:look_rhino_female",
   "qol:microraptor", "qol:sharovipteryx", "qol:shrew", "qol:pelican",
-  "qol:look_baryonyx_concept", "qol:look_baryonyx_fossil_mix",
 ];
 // The owner's order (2026-12-31): the big arachnids and the mantises are never put on the open land of everywhere. This helper only works on the surface, so it knows them only at home;
 // their caves are in spawn_rules/ (make_spawns.py, narrow), the dungeons in guards.js.
 // The Therizinosaurus hits back, so it keeps to the woods of its rule file (the biomes with the tag `forest`, which the flower forest lacks), on green ground,
 // and is a card of the pool one time in three: the same cut as its weight, 6 to 2.
 const WOODS = /(^|:)(?!flower_)\w*(forest|taiga)|extreme_hills_plus_trees/;
+// The two Baryonyx fish: rivers, swamps and mangroves, the land of their rule files, and there a card like any other.
+const WETLANDS = /(^|:)\w*(river|swamp)/;
 const NARROW = { "qol:look_therizinosaurus_canon": { biome: WOODS, day: true, green: true, share: 1 / 3 },
+  "qol:look_baryonyx_concept": { biome: WETLANDS, day: true, green: true }, "qol:look_baryonyx_fossil_mix": { biome: WETLANDS, day: true, green: true },
   "qol:solifuge": { biome: /(^|:)desert/, day: true }, "qol:scorpion": { biome: /(^|:)desert/, day: false }, "qol:amblypygid": null, "qol:uropygid": null, "qol:mantis": null, "qol:mantis_male": null };
 const NIGHT_POOL = ["qol:tree_lurker", "qol:komodo", "qol:spitter", "qol:chupacabra"];
 const BAD_GROUND = /leaves|water|lava|cactus|fire|magma|ice|lily|air$/;

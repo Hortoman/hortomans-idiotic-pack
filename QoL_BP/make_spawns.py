@@ -35,7 +35,7 @@ def kings_latest():
         p = os.path.join(H, "spawn_rules", legacy)
         if os.path.exists(p): os.remove(p)
     rule("look_therizinosaurus_canon", "animal", MEGA_BLOCKS, [tag(b) for b in ["forest", "taiga", "birch", "roofed"]], 2, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
-    rule("look_baryonyx_concept", "animal", MEGA_BLOCKS, [tag(b) for b in ["river", "swamp", "mangrove_swamp", "jungle"]], 6, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
+    rule("look_baryonyx_concept", "animal", MEGA_BLOCKS, [tag(b) for b in ["river", "swamp", "mangrove_swamp"]], 6, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
     rule("look_baryonyx_fossil_mix", "animal", MEGA_BLOCKS, [tag(b) for b in ["river", "swamp", "mangrove_swamp"]], 4, (1, 1), (7, 15), {"minecraft:density_limit": {"surface": 1}})
 DUNES = ["minecraft:sand", "minecraft:red_sand", "minecraft:sandstone"]
 def narrow(name, weight, caves, land=None):

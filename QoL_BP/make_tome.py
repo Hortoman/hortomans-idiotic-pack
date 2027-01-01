@@ -21,7 +21,7 @@ A = {
  "anomalocaris": ("Ocean, rare", "raw fish", [three(FISH), ride("Look to steer, attack button claws, use button with the reins boosts in water.")]),
  "ant_larva": ("Ant nests", "", ["It does nothing but grow in its cell, and drops itself."]),
  "ant_queen": ("The deepest room of an ant nest", "", ["Eats thrown food and lays eggs. Fights back, calls soldiers at half health and lashes out if left hungry.", "Drops pheromone and eggs."]),
- "baryonyx": ("Rivers, swamps, jungles", "raw fish or meat", ["A clawed hunter: it stalks you, then leaps."]),
+ "baryonyx": ("Rivers, swamps, mangroves", "raw fish or meat", ["A clawed hunter: it stalks you, then leaps."]),
  "chupacabra": ("Plains, savanna, desert, mesa, in the dark", "", ["Takes farm animals, leaps with open wings and heals from each bite."]),
  "deinocheirus": ("Swamps and mangroves", "raw fish or kelp", ["A clawed giant: it rears up as a warning. Leave within 3 seconds."]),
  "devils_horse": ("Water in swamps, mangroves and rivers", "", ["An ambush that goes for swimmers and throws them."]),

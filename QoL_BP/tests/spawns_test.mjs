@@ -213,10 +213,10 @@ ok(SP.spawnStats.assisted === 1, "spawnsTick spawns on tick 200 when under cap")
 
 // 6b. Latest Kings replace legacy blocky Kings in Overworld (zero duplicates, despawn, coat randomize, legacy guard)
 ok(!existsSync(`${BP}/spawn_rules/therizinosaurus.json`) && !existsSync(`${BP}/spawn_rules/baryonyx.json`), "legacy therizinosaurus & baryonyx spawn rules removed");
-for (const [name, wantBiomes, minWeight, checkCoat, maxWeight = Infinity] of [
+for (const [name, wantBiomes, minWeight, checkCoat, maxWeight = Infinity, onlyThese = false] of [
   ["look_therizinosaurus_canon", ["forest", "taiga", "birch", "roofed"], 2, true, 2],
-  ["look_baryonyx_concept", ["river", "swamp", "mangrove_swamp", "jungle"], 5, true],
-  ["look_baryonyx_fossil_mix", ["river", "swamp", "mangrove_swamp"], 4, false],
+  ["look_baryonyx_concept", ["river", "swamp", "mangrove_swamp"], 6, true, 6, true],
+  ["look_baryonyx_fossil_mix", ["river", "swamp", "mangrove_swamp"], 4, false, 4, true],
 ]) {
   const srPath = `${BP}/spawn_rules/${name}.json`;
   ok(existsSync(srPath), `spawn_rules/${name}.json exists`);
@@ -228,7 +228,7 @@ for (const [name, wantBiomes, minWeight, checkCoat, maxWeight = Infinity] of [
     desc?.population_control === "animal" &&
     cond?.["minecraft:density_limit"]?.surface === 1 &&
     cond?.["minecraft:weight"]?.default >= minWeight && cond["minecraft:weight"].default <= maxWeight &&
-    wantBiomes.every((b) => gotBiomes.includes(b)),
+    wantBiomes.every((b) => gotBiomes.includes(b)) && (!onlyThese || gotBiomes.length === wantBiomes.length),
     `spawn_rules/${name}.json valid animal rule (density=1, weight ${cond?.["minecraft:weight"]?.default}, at least ${minWeight}${maxWeight < Infinity ? ` and at most ${maxWeight}` : ""}, biomes=${gotBiomes.join(",")})`,
   );
   const ent = JSON.parse(readFileSync(`${BP}/entities/${name}.json`, "utf8"));
@@ -245,9 +245,9 @@ for (const name of ["look_therizinosaurus_condor", "look_therizinosaurus_cassowa
   const ent = JSON.parse(readFileSync(`${BP}/entities/${name}.json`, "utf8"));
   ok(Boolean(ent["minecraft:entity"]?.components?.["minecraft:persistent"]), `${name} remains persistent (Zoo-only)`);
 }
-// The helper brings the Therizinosaurus only to the woods, and there a third as often as its neighbours. The dice are fixed: the counts below never change by luck.
+// The helper brings the Therizinosaurus only to the woods, and there a third as often as its neighbours; the two Baryonyx only to rivers, swamps and mangroves, as often as any other. The dice are fixed: the counts below never change by luck.
 {
-  const KING = "qol:look_therizinosaurus_canon", GRASS = "minecraft:grass_block", TRIES = 6000, dice = Math.random;
+  const KING = "qol:look_therizinosaurus_canon", FISHERS = ["qol:look_baryonyx_concept", "qol:look_baryonyx_fossil_mix"], GRASS = "minecraft:grass_block", TRIES = 6000, dice = Math.random;
   const picks = (biome, ground, tod, off = []) => {
     let s = 7; Math.random = () => (s = (s * 48271) % 2147483647) / 2147483647;
     SP.spawnsReset(); SP.saveSpawnCfg({ enabled: true, rate: 2, off: Object.fromEntries(off.map((f) => [f, true])) });
@@ -261,15 +261,25 @@ for (const name of ["look_therizinosaurus_condor", "look_therizinosaurus_cassowa
   };
   for (const biome of ["plains", "savanna", "swampland", "jungle", "meadow", "flower_forest", "mangrove_swamp", "cherry_grove", null]) {
     const day = picks(biome, GRASS, 6000), night = picks(biome, GRASS, 18000);
-    ok(!day[KING] && !night[KING] && Object.keys(day).length === 14, `${biome ?? "biome that cannot be read"}: no Therizinosaurus by the helper, the 14 others of the green land come`);
+    ok(!day[KING] && !night[KING] && Object.keys(day).filter((id) => !FISHERS.includes(id)).length === 12, `${biome ?? "biome that cannot be read"}: no Therizinosaurus by the helper, the 12 others of the green land come`);
   }
+  for (const biome of ["plains", "savanna", "meadow", "forest", "taiga", "jungle", "bamboo_jungle", "beach", "ocean", "lush_caves", null]) {
+    const day = picks(biome, GRASS, 6000), night = picks(biome, GRASS, 18000);
+    ok(FISHERS.every((id) => !day[id] && !night[id]), `${biome ?? "biome that cannot be read"}: no Baryonyx by the helper, day or night`);
+  }
+  for (const biome of ["river", "frozen_river", "swampland", "swampland_mutated", "mangrove_swamp"]) for (const tod of [6000, 18000]) {
+    const got = picks(biome, biome === "mangrove_swamp" ? "minecraft:mud" : GRASS, tod), others = Object.entries(got).filter(([id]) => !FISHERS.includes(id)).map(([, n]) => n), mean = others.reduce((a, b) => a + b, 0) / others.length, part = FISHERS.map((id) => (got[id] ?? 0) / mean);
+    ok(others.length === (tod === 6000 ? 12 : 16) && part.every((n) => n > 0.8 && n < 1.25), `${biome}, ${tod === 6000 ? "day" : "night"}: the two Baryonyx come ${part.map((n) => n.toFixed(2)).join(" and ")} times as often as another animal (wanted: as often)`);
+  }
+  ok(FISHERS.every((id) => !picks("river", "minecraft:sand", 6000)[id] && !picks("river", "minecraft:gravel", 6000)[id]), "at the river only on green ground, as before");
   for (const biome of ["forest", "birch_forest", "roofed_forest", "dappled_forest", "taiga", "cold_taiga", "mega_taiga", "redwood_taiga_mutated", "extreme_hills_plus_trees"]) {
-    const got = picks(biome, GRASS, 6000), others = Object.entries(got).filter(([id]) => id !== KING).map(([, n]) => n), mean = others.reduce((a, b) => a + b, 0) / others.length, part = (got[KING] ?? 0) / mean;
-    ok(others.length === 14 && part > 0.2 && part < 0.5, `${biome}: the Therizinosaurus comes ${part.toFixed(2)} times as often as another animal (wanted: a third)`);
+    const got = picks(biome, GRASS, 6000), others = Object.entries(got).filter(([id]) => id !== KING && !FISHERS.includes(id)).map(([, n]) => n), mean = others.reduce((a, b) => a + b, 0) / others.length, part = (got[KING] ?? 0) / mean;
+    ok(others.length === 12 && part > 0.2 && part < 0.5, `${biome}: the Therizinosaurus comes ${part.toFixed(2)} times as often as another animal (wanted: a third)`);
   }
   ok(!picks("forest", "minecraft:sand", 6000)[KING] && !picks("taiga", "minecraft:stone", 6000)[KING], "in the woods only on green ground, as before");
   const only = SP.SPAWN_FAMILIES.map((f) => f.id).filter((f) => f !== "kings");
-  ok(!picks("desert", "minecraft:sand", 6000, only)[KING] && !picks("extreme_hills", "minecraft:stone", 6000, only)[KING], "only the kings switched on: the last resort of the helper does not bring it out of the woods");
+  const resort = { ...picks("desert", "minecraft:sand", 6000, only), ...picks("extreme_hills", "minecraft:stone", 6000, only), ...picks("plains", GRASS, 6000, only) };
+  ok(!Object.keys(resort).length, "only the kings switched on: the last resort of the helper brings none of the three out of its home");
   Math.random = dice; globalThis.__tod = undefined; globalThis.__ents.length = 0; SP.spawnsReset(); SP.saveSpawnCfg({ enabled: true, rate: 2, off: {} });
 }
 const kingsFam = SP.SPAWN_FAMILIES.find((f) => f.id === "kings");
