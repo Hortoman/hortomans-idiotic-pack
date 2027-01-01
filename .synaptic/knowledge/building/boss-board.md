@@ -2,7 +2,7 @@
 description: "Where the boss, mob and texture chats meet: who is on which boss, how discoveries reach the others, tools that exist. Adds to the notes, replaces none"
 type: playbook
 status: active
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building, bosses, mobs, brain]
 ---
 
@@ -38,6 +38,7 @@ For whoever needs one. A boss with its own way keeps it.
 |---|---|
 | A live page of the game files, still pictures, weight | the hydra's own `tools/hydra/game/`; for any creature [`tools/ik/live.py`](../../../tools/ik/README.md#a-live-page-from-the-game-files) |
 | Any boss against any boss or a team, to watch or as odds of 20 | [the arena](arena.md), `tools/arena/` |
+| A boss to fight yourself, from his beginning to his end; `python3 tools/arena/update.py` after your step | [the arena](arena.md#one-tool-and-you-are-in-it-his-order-2027-01-01), same folder |
 | A whole fight to watch, boss against warden or against a player with archers | `tests/boss_duel.mjs`, `tests/boss_party.mjs` (`OUT=`) write it down, `tools/humbaba/living/fight_page.py` makes a live page of it |
 | Impossible poses in moves (blade in the body, feet in the floor) | `tools/humbaba/living/sense.py` |
 | His remarks, each tied to a part, a move and a second | [`tools/sheet/sheet.py`](../../../tools/sheet/README.md), for any mob or boss |
@@ -51,3 +52,7 @@ For whoever needs one. A boss with its own way keeps it.
 | A sheet | `pack` in `tools/ik/bedrock.py`; `faces` in `hydra/story.py` fills it tighter |
 | Cloth or skin over a body | `field`, `drape` in `hydra/grin.py` |
 | Cracks and clipping | `hydra/poke.py`, `faults` in `hydra/light.py`, `nyarlathotep/living/clash.py` |
+
+## Found by another chat, for the owner of that boss
+
+- [ ] **Ares** (seen 2027-01-01 on `hold/ares`, 6a41627): the packing of a5b621c lost the last step of `tools/ares/install.py` (everything after `grown()`): `ares_engine` has no property `qol:dress`, no part visibility for the pistons and no `open_` gaits any more, which f32769a still had. In the game both states of the mouth would be drawn at once and the jaw would not hang when he walks. Run that step again. The arena hides the right pistons by itself.
