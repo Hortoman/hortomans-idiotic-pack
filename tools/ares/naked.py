@@ -23,7 +23,7 @@ def soft(p): p.even = True; return p                                            
 def leather(*a, res=4.6, **k): f = paint_(lambda q: hide_at(q.P, q.N, 0., .1), res, .5); f.even = True; return f
 def iron(tone=.46, res=4.5, rust=.5, groove=False):
     def f(q):
-        P = loc(q); ham = vn(P, 1.5, 331) - .5; big = fb(P, 4, 333, 3) - .5; scr = sm(vein(P * (1, .22, 1), 1.3, 335), .02, .002); c = ramp(IRON, tone + .05 + .20 * ham + .34 * big); e = np.clip(np.minimum(q.v, 1 - q.v) * 9, 0, 1); ru = sm(fb(P, 3.2, 337, 4) + .16 * (1 - e), .54, .82); c = mix(c, ramp(hx("1c0b06", "3c1d10", "5e3219", "84522e"), .5 + 1.2 * ham), ru * .60); c = mix(c, (196, 200, 196), scr * .35 * (1 - ru)); return c, .16 * ham + .2 * big - .12 * scr - .1 * ru, .50 * (1 - ru)
+        P = loc(q); ham = vn(P, 1.5, 331) - .5; big = fb(P, 4, 333, 3) - .5; scr = sm(vein(P * (1, .22, 1), 1.3, 335), .02, .002); c = ramp(IRON, tone + .05 + .20 * ham + .34 * big); e = np.clip(np.minimum(q.v, 1 - q.v) * 9, 0, 1); ru = sm(fb(P, 3.6, 337, 4) + .12 * (1 - e), .48, .72); c = mix(c, ramp(hx("1c0b06", "3c1d10", "5e3219", "84522e"), .5 + 1.2 * ham), ru * .72); c = mix(c, (196, 200, 196), scr * .18 * (1 - ru)); return c, .16 * ham + .2 * big - .12 * scr - .1 * ru, .50 * (1 - ru)
     return soft(paint_(f, res, .4, .15))
 def ballhide(): f = paint_(lambda q: hide_at(q.P, q.N, .05, .15), 3.0, .5); return soft(f)
 def bronze(tone=.5, res=5.):

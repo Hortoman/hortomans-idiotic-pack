@@ -2,7 +2,7 @@
 
 **The plan and the state of this fight.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why it is made so: [combat system](../../knowledge/building/boss-fights.md).
 
-**Row:** T62 · **Status:** station 2, bodies: naked body, **round 11**, good enough for him to order the armour (2027-01-01, 04:40); **phase 1: he chose the hull; its third version waits for his look**; the living species: "looks great". **The whole fight is told, below.** Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
+**Row:** T62 · **Status:** station 2, bodies: naked body, **round 11**, good enough for him to order the armour (2027-01-01, 04:40); **phase 1: the hull; he likes the shape of the armour (06:22); its new steel waits for his look**; the living species: "looks great". **The whole fight is told, below.** Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
 
 ## The fight, as he told it (2027-01-01, 02:20, tidied)
 
@@ -129,6 +129,15 @@ The pistons are real: barrel on one bone, rod on the other (`ram`, `S.rams`, wor
 - The top of the head is one casting. Why other plates looked split too: every single face had an outline of its own; large castings have none any more (`cast(solid=True)`).
 - The blades stand folded up beside the arm, a little outwards, on a hinge of their own **outside** the fist (bone `scythe_`); he walks on the knuckles (new bone `fist_`). In reap they swing up and over. `FOLD` in `moves.py`. Both bodies.
 - [Picture](../../../tools/ares/pictures/war_engine_2.jpg). Hull 2809 faces, 86 bones; naked 2413, 58.
+
+## The hull, fourth version (2027-01-01, 06:22)
+
+**His words, tidied:** the blades are pitched too much, do half way between old and new. **He likes the shape of the armour now**; paint it a bit more rusty and so that **every piece looks like a single solid block of steel**. And make the **hooks of the beak clearly peek inside the mouth when it opens**.
+
+- Blades at 37 degrees (flat was 0, upright 74), a little further outwards; both bodies.
+- New steel (`cast`, `rusted` in `armour.py`): nothing in the paint follows the faces, rust lies in clouds over every edge and runs down. The first try was far too orange, a wreck in camouflage; he said "a bit".
+- The hooks: two above, one below, in old bone, set deeper inside the steel (`beak_`), hidden in the other half when the mouth is shut. Red on them read as a tongue.
+- [Picture](../../../tools/ares/pictures/war_engine_3.jpg). Hull 2851 faces, 86 bones.
 
 ## His remarks on round 3 (2027-01-01, 01:35 and 01:38)
 

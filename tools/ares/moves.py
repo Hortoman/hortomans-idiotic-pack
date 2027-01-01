@@ -3,7 +3,7 @@
 from naked import *
 from scipy.spatial.transform import Rotation as Rot
 FPS = 20; SHUT = [0.]                                                                               # under steel the beak stays shut until the steel opens
-FOLD = (-74, 0, -13)                                                                               # the blade at rest: up beside the arm and a little outwards, like the folded wing finger of a pterosaur. 0 lies back along the ground, -90 stands up, -180 points ahead
+FOLD = (-37, 15, -13)                                                                               # the blade at rest: up beside the arm and outwards, like the folded wing finger of a pterosaur; half way between flat and upright (his word, 06:22). 0 lies back along the ground, -90 stands up, -180 points ahead
 SW = {n: V(1, 1, 1) if n == "l" else V(-1, 1, 1) for n in "lr"}
 def pose(S, y=0., z=0., pitch=0., roll=0., yaw=0., chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=0., hands=None, feet=None, blades=None, tail=(0, 0), t=0., flutter=1., tongue=0., mask=0., maskjaw=0.):
     """hands, feet: {l, r: where the wrist, the ankle of the toes is}; blades: how far the scythe is unfolded, 0 folded back, 180 straight ahead"""
@@ -45,7 +45,7 @@ def walk(S):
     n = 48; st = 32.; w, f = S["fore_l"]["tail"], S["foot_l"]["tail"]; lim = lambda p, s, ph, d, lead, lift: Limb(V(p[0] * s, p[1], p[2]), ph, d, lead, lift); g = Gait(st, hl=lim(w, 1, .25, .62, 12, 8), hr=lim(w, -1, .75, .62, 12, 8)); g2 = Gait(st / 2, fl=lim(f, 1, .1, .62, 5.5, 5), fr=lim(f, -1, .6, .62, 5.5, 5)); out = []
     for i in range(n):
         u = i / n; v = (2 * u) % 1; L = {k: g.load(k, u) for k in g.limbs}; lean = L["hl"] - L["hr"]; hd, dn = {}, {}
-        for s in "lr": p, down, x = g.foot("h" + s, u); hd[s] = p; dn[s] = (FOLD[0] - (0 if down else 9 * math.sin(math.pi * x)), 0, FOLD[2])
+        for s in "lr": p, down, x = g.foot("h" + s, u); hd[s] = p; dn[s] = (FOLD[0] - (0 if down else 9 * math.sin(math.pi * x)), FOLD[1], FOLD[2])
         out.append(pose(S, -1.0 + .8 * math.cos(4 * math.pi * u), 0, 1.8 * math.sin(4 * math.pi * u + .5), 2.0 * math.sin(4 * math.pi * u), 2 * math.sin(2 * math.pi * u), (1.4 * math.sin(4 * math.pi * u), -4 * math.sin(2 * math.pi * u), -5 * lean), (-3 + 5 * math.sin(4 * math.pi * u + 1.2), 5 * math.sin(2 * math.pi * u), 0), (3 * math.sin(4 * math.pi * u), 0, 5 * lean), -3, hd, {s: g2.foot("f" + s, v)[0] for s in "lr"}, dn, (7, 0), u, 1.4))
     return out
 def scissor(S):

@@ -21,7 +21,7 @@ def hubcap(c, r, tone=.50):
     base = cast(tone, "side")
     def f(q):
         a, h, w = raw_(q); d = q.P - c; rr = np.sqrt((d ** 2).sum(-1)); an = np.arctan2(d[..., 1], d[..., 2]); g = sm(np.abs(rr - .66 * r), .16, .04); a = a * (1 - .55 * g[..., None]); k = np.mod(an / (2 * np.pi) * 8, 1) - .5; b = np.hypot(k * 2 * np.pi / 8 * .82 * r, rr - .82 * r); a = mix(a, (16, 18, 21), sm(np.abs(b - .34), .13, .03) * .8); a = mix(a, (140, 148, 154), sm(b, .30, .16) * .5); a = mix(a, (160, 168, 174), sm(np.abs(rr - .96 * r), .3, .05) * .5); return a, h - .5 * g + .4 * sm(b, .32, .2), w
-    def raw_(q): P = q.P; big, mid = fb(P, 9, 661, 3) - .5, fb(P, 2.2, 663, 3) - .5; turn_ = np.sin(np.sqrt(((P - c) ** 2).sum(-1)) * 9) * .02; c_ = ramp(COLD, tone + .17 * big + .10 * mid + turn_); ru = sm(fb(P, 3.0, 671, 4), .58, .74); return mix(c_, (74, 46, 33), ru * .42), .1 * mid, .4 * (1 - ru)
+    def raw_(q): return base.raw_look(q)
     return paint_(f, 5., .2, .1)
 def disc(B, bone, c, r, t, ax=X, n=8, both=True, hub=.42, tone=.50):
     """a hinge: a round casting whose axis runs through the joint"""
