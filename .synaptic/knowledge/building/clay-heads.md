@@ -2,7 +2,7 @@
 description: "How to sculpt a head in the round and bake it onto few faces: steps, what each trick does, the seven mistakes, costs, and three skulls made with it"
 type: playbook
 status: draft
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building, mobs, bosses, looks]
 ---
 
@@ -45,6 +45,25 @@ For a head with sockets, cheekbones, brows and jaws: any mob or boss. Learned on
 - **One temperature for the whole body.** The skull was cold and the limbs butcher-red: two creatures. Red only in the gills, fire only in the chest.
 
 **Third round, "less on the nose":** when he names an animal, take its **proportions and its feeling, not its props**. Lure, fins, gills and glow spots made a costume. Kept: sockets too large, jaw too long, teeth that do not close. Without the props three things had to carry it, or it turned into a grey alien (high dome, round eyes, small chin): a low crown swept back, a brow that cuts the socket, heavy cheekbones and jaw. Cut the nose **after** all joins, or a brow fills it again.
+
+## Third use: a pig from a photo (2027-01-01)
+
+[Three versions](../../../tools/pig/pictures/options.jpg), source [`pig.py`](../../../tools/pig/README.md). Drawn and read back, not seen in the game.
+
+- **Measure the photo in distances between the eyes** and write each part in them, undoing the tilt of the head first.
+- **The part that names the face gets faces of its own.** Thinned with the rest, the nose plate melted into a point: a fox. An even ring of 41 faces, painted from the same clay, and it was a pig.
+- **Hair runs away from the nose** in lanes round it. Measure the lanes in the front view, or they turn to blots behind the cheeks.
+- Loose locks and ears are painted `raw`: the baked shadow turns them black.
+
+## Fourth use: a man's skull with a stare (2027-01-01)
+
+[Picture](../../../tools/jawbone/pictures/jawbone.jpg), source [`jawbone.py`](../../../tools/jawbone/README.md). Drawn and read back, not seen in the game.
+
+- **A stare is the skull bowed and the eyes turned up by as much,** so that the brow cuts the iris. One eye a little lower than the other, a lit bow under each socket, the rest of the hole black.
+- **Look at it at 4 pixels a unit too:** the ring that was right close up was gone at ten blocks.
+- **A high round forehead caves in along the seam** with `twin`: `mesh(..., hold=4 to 12)` keeps the profile of the seam.
+- **Half under the brow from every side** (his word): a brow alone fails from below. Give the eye a lid, a shell with the same middle as the ball, its edge through the middle of the iris; dark, so that it reads as the shade of the brow. The eye then turns only sideways.
+- **A photo in black and white is not an order for a black and white animal:** take its shapes, and the colours from what he carries or where he lives.
 
 ## Brushes with height
 

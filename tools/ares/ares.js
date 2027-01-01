@@ -1,4 +1,4 @@
-// ares, the boss of PLACE (T62). His orders: .synaptic/playgrounds/T62-ares/fight.md. How it is made: .synaptic/knowledge/building/boss-pipeline.md
+// ares, the boss of PLACE (T62). His orders: .synaptic/playgrounds/T64-ares/fight.md. How it is made: .synaptic/knowledge/building/boss-pipeline.md
 // Copy to QoL_BP/scripts/ares.js, put it in the init list of main.js, bossSong into radio.js, a page into menu.js, a row into module-map.md. NOT TESTED IN GAME.
 import { system } from "@minecraft/server";
 import { warnOnce } from "./util.js";

@@ -2,7 +2,7 @@
 description: "What fails silently in Bedrock and in script API 2.x, learned by breaking it"
 type: lesson
 status: active
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building, bedrock]
 ---
 
@@ -77,7 +77,7 @@ The pack uses `@minecraft/server` 2.5.0 and `server-ui` 2.0.0, engine 1.26.0 or 
 - **ESM init cycles involving `hud.js`:** `hud.js -> zoo.js -> zoo_diag.js -> pack_diag.js -> hud.js` caused a TDZ error with `let`; use hoisted `var` bindings (no `= null`) with `registerDiagHud()`.
 - **Zoo dome cross-ribs vs Auto Cave Scanner:** single-column or symmetric `(±3, ±3)` probes hit the perpendicular `x === 0 || z === 0` quartz ribs at `(±3, 0)`/`(0, ±3)`. Confirm >=2 of 4 asymmetric knight-move offsets `[[3,2],[-2,3],[-3,-2],[2,-3]]` and return `null` (not `0`) for open columns so `y === 0` roofs still work.
 - **Pillow outline alpha trap:** `ImageDraw.rectangle(..., outline=(..., alpha))` overwrites destination alpha instead of compositing; pass opaque muted RGB when drawing hairlines over dark UI icons.
-- **Real Android `v2.68.0` QR baseline:** `diag_qr.js` (`glyph_E2.png` QR 1/2 & 2/2) decoded 100% bit-exact via OpenCV and zxing-cpp from phone screenshots. Measured QuickJS minimap timing: `avg=3.9ms`, `p95=15ms`, `max=76ms`, `pace=2` ticks over `2,852` frames. **`ui=cmoirth`** confirms all 7 DDUI capability flags are live on Android.
+- **Real Android `v2.68.0` QR baseline:** `diag_qr.js` (`glyph_E2.png` QR 1/2 & 2/2) decoded 100% bit-exact via OpenCV and zxing-cpp from phone screenshots. Measured QuickJS minimap timing: `avg=3.9ms`, `p95=15ms`, `max=76ms`, `pace=2` ticks over `2,852` frames; in the zoo, another run of 2026-12-30: 2.4, 7 and 26 ms over 1,025. **`ui=cmoirth`** confirms all 7 DDUI capability flags are live on Android.
 - **Tower of Babel minimap camouflage:** 3,300/3,364 (98%) above-ground columns in the tower structure are topped by `moss_block` or azalea over `terracotta`, painting green-on-green over grass. `map.js:onGround()` shows underlying masonry when `moss_block` sits on `terracotta`/`sandstone`/`brick`/`concrete`, leaving natural moss on dirt/stone green.
 - **`paintRelief` northern arc crescent:** `capTable` only clamps `r === 0` of the bounding square, so negative `lifts[i]` along the curved northern circle/hex edge exposed `SONAR.unknown` cells (worse at 1x `limit=4`). Clamp negative lift to contiguous sampled rows north (`H[j] !== GAP`).
 - **Live Android runtime warnings (`spawns-ev`, `trail-particle`, `nests`):** guard `entity.isValid === false` before reading `entity.dimension` in `entitySpawn`; check `heightRange` and cached `dim.isChunkLoaded?.(at)` before `spawnParticle`; read `top?.typeId` inside `try` and verify the full mound footprint is loaded before raising an anthill.

@@ -33,12 +33,16 @@ def both(a, b, k=.3): return -join(-a, -b, k)
 half = lambda P: np.stack((np.abs(P[..., 0]), P[..., 1], P[..., 2]), -1)
 lin = lambda x, *k: np.interp(x, [a for a, _ in k], [b for _, b in k])
 # ---- from clay to faces
-def thin(V, T, n, seam=False, even=1e-4, fit=None, off=1.0):
-    """fewer triangles, the least loss first (quadric errors). even: higher gives faces of more equal size; fit: the sculpt, no face may end up further from it than off, in its middle or on its sides"""
+def thin(V, T, n, seam=False, hold=0.0, even=1e-4, fit=None, off=1.0):
+    """fewer triangles, the least loss first (quadric errors). hold: how hard the line of the seam keeps its profile (0 as before; a high round forehead caves in without it). even: higher gives faces of more equal size; fit: the sculpt, no face may end up further from it than off, in its middle or on its sides"""
     on = [seam and abs(v[0]) < 1e-6 for v in V]; V = [np.array(v, float) for v in V]; T = [list(t) for t in T]; at = [set() for _ in V]; Q = [np.zeros((4, 4)) for _ in V]
     for i, t in enumerate(T):
         a, b, c = (V[k] for k in t); m = np.cross(b - a, c - a); L = np.linalg.norm(m); p = np.r_[m / (L + 1e-12), 0]; p[3] = -p[:3] @ a
         for k in t: at[k].add(i); Q[k] = Q[k] + np.outer(p, p) * L
+    if hold:
+        ed = {}; [ed.setdefault(tuple(sorted((t[i], t[i - 1]))), []).append(1) for t in T for i in range(3)]
+        for (a, b), k in ed.items():
+            if len(k) == 1 and on[a] and on[b]: m = np.cross(V[b] - V[a], (1., 0, 0)); L = np.linalg.norm(m); p = np.r_[m / (L + 1e-12), 0]; p[3] = -p[:3] @ V[a]; Q[a] = Q[a] + np.outer(p, p) * L * hold; Q[b] = Q[b] + np.outer(p, p) * L * hold
     live = len(T); dead = [False] * len(T); ver = [0] * len(V); H = []
     def cost(a, b):
         q = Q[a] + Q[b]; best = None

@@ -357,11 +357,15 @@ const GREEN_DAY_POOL = [
   "qol:look_palorchestes_adult", "qol:look_pangolin_adult", "qol:look_echidna_adult",
   "qol:look_rhino_male", "qol:look_rhino_female",
   "qol:microraptor", "qol:sharovipteryx", "qol:shrew", "qol:pelican",
-  "qol:look_therizinosaurus_canon", "qol:look_baryonyx_concept", "qol:look_baryonyx_fossil_mix",
+  "qol:look_baryonyx_concept", "qol:look_baryonyx_fossil_mix",
 ];
 // The owner's order (2026-12-31): the big arachnids and the mantises are never put on the open land of everywhere. This helper only works on the surface, so it knows them only at home;
 // their caves are in spawn_rules/ (make_spawns.py, narrow), the dungeons in guards.js.
-const NARROW = { "qol:solifuge": { biome: /(^|:)desert/, day: true }, "qol:scorpion": { biome: /(^|:)desert/, day: false }, "qol:amblypygid": null, "qol:uropygid": null, "qol:mantis": null, "qol:mantis_male": null };
+// The Therizinosaurus hits back, so it keeps to the woods of its rule file (the biomes with the tag `forest`, which the flower forest lacks), on green ground,
+// and is a card of the pool one time in three: the same cut as its weight, 6 to 2.
+const WOODS = /(^|:)(?!flower_)\w*(forest|taiga)|extreme_hills_plus_trees/;
+const NARROW = { "qol:look_therizinosaurus_canon": { biome: WOODS, day: true, green: true, share: 1 / 3 },
+  "qol:solifuge": { biome: /(^|:)desert/, day: true }, "qol:scorpion": { biome: /(^|:)desert/, day: false }, "qol:amblypygid": null, "qol:uropygid": null, "qol:mantis": null, "qol:mantis_male": null };
 const NIGHT_POOL = ["qol:tree_lurker", "qol:komodo", "qol:spitter", "qol:chupacabra"];
 const BAD_GROUND = /leaves|water|lava|cactus|fire|magma|ice|lily|air$/;
 
@@ -380,11 +384,14 @@ export function countVanillaAnimals(player, range = 64) {
 
 function pickHabitatEntity(groundId, y, isDay, cfg, player, biome = "") {
   const short = String(groundId ?? "").replace("minecraft:", "");
-  let pool;
+  let pool, green = false;
   if (/^(red_)?sand$|terracotta|hardened_clay/.test(short)) pool = DESERT_POOL;
   else if (y >= 92 || /^(stone|snow|gravel|powder_snow|calcite)$/.test(short)) pool = HIGHLAND_POOL;
-  else pool = isDay ? GREEN_DAY_POOL : [...GREEN_DAY_POOL, ...NIGHT_POOL];
-  pool = [...pool, ...Object.keys(NARROW).filter((id) => NARROW[id]?.biome.test(biome) && (NARROW[id].day || !isDay))];
+  else { green = true; pool = isDay ? GREEN_DAY_POOL : [...GREEN_DAY_POOL, ...NIGHT_POOL]; }
+  pool = [...pool, ...Object.keys(NARROW).filter((id) => {
+    const at = NARROW[id];
+    return at?.biome.test(biome) && (at.day || !isDay) && (green || !at.green) && (!at.share || Math.random() < at.share);
+  })];
 
   const allowed = pool.filter((id) => {
     const famId = familyOfEntity(id);

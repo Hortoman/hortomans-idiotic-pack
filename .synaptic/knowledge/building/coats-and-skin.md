@@ -2,7 +2,7 @@
 description: "How to give a mob fur, feathers and scaly skin that read as such: which kind to choose, rules, weight on a phone"
 type: playbook
 status: draft
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building, mobs, looks]
 ---
 
@@ -32,16 +32,16 @@ Mixing works well: short fur on the body, broad filaments on the tail.
 3. **No strip one texel wide from root to end.** It reads as spaghetti. Closed near the root, open only at the tip.
 4. **Hide the root** in the layers. A dark root on pale skin looks stuck on.
 5. **Three tones, not one:** lock by lock, the back darker than the sides.
-6. **Let it thin out until skin shows** at hip, flank, thigh and inside of the arm, then **stop cleanly**, with a shadow on the skin below the edge. Loose hairs past the edge look as if they came through the body.
-7. **Fine curved strokes are for bare skin only** (whiskers). In a coat they turn into drips and stitches. To make it finer, raise the density first.
-8. **Short fur on few texels:** lanes one hair wide, dark root to light tip, within some 20° of the length of the box. On dark fur the light goes into the tone, not over it.
+6. **Let it thin out until skin shows** at hip, flank, thigh and inside of the arm, then **stop cleanly**, with a shadow on the skin below the edge. Loose hairs past the edge look as if they came through the body. In code the cover goes clearly **below zero** where there is no hair; clipped at zero, later noise paints loose hairs there.
+7. **Fine curved strokes are for bare skin only** (whiskers). In a coat they turn into drips and stitches. To make it finer, raise the density first. Compare at that same density. End a long coat in broad closed locks, and a tail in a taper of them.
+8. **Short fur on few texels:** lanes one hair wide, dark root to light tip, within some 20° of the length of the box. On dark fur the light goes into the tone, not over it. Stripes follow the angle round the body, not x and y, or the steps cut them into a chessboard.
 9. **A flat feather seen edge-on is a needle.** In a fan, turn each about its own length by 1.7 times its opening to the side. **Three things make a coat read as feathers by mistake:** even rows, a pale midline, ends that stand up.
 
 ## Scales and skin
 
 - Five or six texels for each scale. Smaller is noise; larger with dark seams is a stone wall.
 - Each scale a low dome with a soft seam, neighbours almost the same tone.
-- **Folds do more than scales:** knee, elbow, wrist, ankle, flank.
+- **Folds do more than scales:** knee, elbow, wrist, ankle, flank. They are painted on the ends of the boxes too.
 - **Paint light and shade on top,** or it looks flat: kneecap and shin light; behind the knee, ankle, inner side and line of the belly dark.
 - Broad scales on top of fingers and toes, small ones elsewhere.
 - Soft wide shades need ramps without steps, or they are camouflage. The ends of slices are painted as folds, in the shade, or a lit throat turns into a ladder.
@@ -52,12 +52,13 @@ Mixing works well: short fur on the body, broad filaments on the tail.
 
 Drawn on the skin, no extra box. Same head, same frown, much more depth. In use: [`canon`](../../../tools/therizinosaurus/README.md). For any mouth of flesh: reptiles, mammals, big cats.
 
-- **Lip:** a band along both jaws that follows the line of the mouth, 1.5 units wide at the ends and 2.6 in the middle. Its colour lies **between the skin and raw flesh**. Lightest near the mouth, darker outwards, almost black just where the jaws meet. Break it into blocks of about 1.3 units with small changes of tone, and let its edge tremble a third of a unit: a straight edge looks like a sticker.
+- **Lip:** a band along both jaws that follows the line of the mouth, 1.5 units wide at the ends and 2.6 in the middle, climbing a little round each root; a thin fold over it, pits along the snout. Its colour lies **between the skin and raw flesh**. Lightest near the mouth, darker outwards, almost black just where the jaws meet. Break it into blocks of about 1.3 units with small changes of tone, and let its edge tremble a third of a unit: a straight edge looks like a sticker.
 - **One thin dark line outside the lip,** along the skin. That line makes it stand out.
 - **Hard tip, soft rest:** horn over the front third only, low and round, paler at the worn edge. The lip starts where the horn ends.
 - **Teeth tiny and inside,** seen when it opens.
 - **Crease:** a dark line, deepest in its middle and gone at both ends, **with a lit edge just below**. The lit edge does the work: without it, it is a scratch. From the corner of the eye to the nostril, two under the eye, short ones across the nose, three at the corner of the jaw.
 - **Light by areas, not by scale:** cheekbone lit; dark stripe between eye and nose; dark under the brow, behind the ear and under the jaw. A little of the colour round the eye spreads into the cheek.
+- **On the whole body, light is one multiplied layer** over all coats, the head left out. Keep a floor (.56 on the Baryonyx, one animal, not seen in the game): below it knees and armpits turn to blotches.
 - Leave horn, lip and eye out of it, and compare before and after with the same camera: the expression must not change.
 
 ## Check
@@ -78,7 +79,7 @@ Without any hair 556 were left: **the coat was not the whole weight.** What work
 
 | Part | Before | Now |
 |---|---|---|
-| Fur | three skins | two, a little denser, in long pieces; none where there is no hair |
+| Fur | three skins | two, a little denser, in long pieces (the cheaper form of the three above); none where there is no hair |
 | Filaments of the tail | one box each | about ten painted on one plate of short fur; each with its own place, length, width, tone and slant. Plates overlap like tiles, each a little askew |
 | Trunk | many thin slices | short slices only where it narrows, one turned plate to smooth the breast |
 | Claws, toes | two or three boxes for each piece | one |

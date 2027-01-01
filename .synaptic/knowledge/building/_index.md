@@ -2,7 +2,7 @@
 description: "Index of how things are made: animals, bosses, engine and code, work and releases. Each line says when to open the note"
 type: moc
 status: active
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building]
 ---
 
@@ -76,11 +76,13 @@ Four parts. Each has one note to start with, in bold; the others are opened when
 - [the world that remembers](ecosystem.md): traces, records by region (off by default)
 - **[the screen](screen.md)**: a menu page, the wheel, a value on the game screen; what Android does to them
 - [HUD buttons](hud-buttons.md): how a button there reaches a script
+- [ideas for the screen](screen-ideas.md): a new page, wheel or value: who solved it well, what Bedrock allows, the newer forms
 
 ## Work and releases
 
 **Start: [release steps](release-steps.md)**, whenever the game changed.
 
+- [how a big release is told](release-text.md): the order of its text, with a template; also for a pull request
 - **[from a bug to its proof](bug-playbook.md)**: he says something is broken
 - [testing](testing.md): what can be proved from here, what cannot, and how to run it · [checks on the finished files](../../../tools/check/README.md)
 - [his narrated videos](video-feedback-playbook.md): he sends a recording of a test

@@ -1,4 +1,4 @@
-"""Ares, War Engine: phase 1, under iron (T62). Fifth armour, his word of 2027-01-01, 04:40: snug, the neck protected, heavy cast iron like the caps on the stumps, the wrists and the blades; heavy and angular like power armour and the great fighting machines of cartoons; grey, cold.
+"""Ares, War Engine: phase 1, under iron (T64). Fifth armour, his word of 2027-01-01, 04:40: snug, the neck protected, heavy cast iron like the caps on the stumps, the wrists and the blades; heavy and angular like power armour and the great fighting machines of cartoons; grey, cold.
 How: below lies his own outline as a tight black suit (the same one hide, few faces). On the surface of the sculpt stand plates: thick castings of FEW flat faces, their corners worked out on the sculpt itself, so they are snug by themselves. Each hangs on one bone; what lies on a jaw moves with that jaw.
     python3 moves.py armour [write]"""
 import naked

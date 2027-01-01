@@ -2,7 +2,7 @@
 
 <!-- Where a change goes: a mob under 1, an item or recipe under 2, a place or dimension under 3, an event under 4, religion under 5, menu, HUD or quality of life under 6. Change the thing's own entry; never add a "what's new" section at the top (that is CHANGELOG.md). -->
 
-Read from the code, up to version 2.107.0. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
+Read from the code, up to version 2.107.1. "Untested" means only mock tests have run: I cannot play the game, so nothing here is a claim about how it looks or feels unless you told me. **No picture here is a game screenshot:** animals, items and menus are drawn from the files of the pack, places from their real blocks. 20 ticks = 1 second. 2 damage = 1 heart.
 
 **Contents:** [1. Mobs](#1-mobs) · [2. Items and crafting](#2-items-and-crafting) · [3. Dimensions and places](#3-dimensions-and-places) · [4. Events](#4-events) · [5. Religion](#5-religion-beta-on-by-default-since-2200) · [6. Menu, HUD and quality of life](#6-menu-hud-and-quality-of-life)
 
@@ -285,7 +285,7 @@ The game's husk and parched in broken spacesuits, wandering Mars: up to 4 around
 | Sharovipteryx | forest | light | 10 | 1-3 |
 | Shrew | forest, plains, swamp, taiga | light | 10 | 1-2 |
 | Spitter | badlands, jungle, mangrove, swamp | any | 8 | 1-2 |
-| Therizinosaurus | birch forest, dark forest, forest, taiga | light | 6 | 1 |
+| Therizinosaurus | birch forest, dark forest, forest, taiga | light | 2 | 1 |
 | Thylacoleo | birch forest, forest, jungle, savanna, taiga | light | 10 | 1 |
 | Tree lurker | forest, jungle, taiga | dark | 4 | 1 |
 | Trilobite | beach | any | 4 | 1-2 |

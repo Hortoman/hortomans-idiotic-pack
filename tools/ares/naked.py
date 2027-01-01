@@ -1,4 +1,4 @@
-"""Ares, the war engine: the naked creature under the armour (T62, 2027-01-01; second shape, after his sketches). Our own animal, from the owner's words: knuckle-walker with one iron scythe for a hand, blind bony head,
+"""Ares, the war engine: the naked creature under the armour (T64, 2027-01-01; second shape, after his sketches). Our own animal, from the owner's words: knuckle-walker with one iron scythe for a hand, blind bony head,
 a beak that is one jagged blade above and one below, loose hide, wings burned off and capped, back spines sawn flat so that the plates would fit.
     python3 naked.py            pictures to /tmp/ares_*.png      python3 moves.py [write]       first moves, game files to models/game/naked"""
 import sys, math

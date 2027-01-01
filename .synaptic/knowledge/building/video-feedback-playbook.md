@@ -2,7 +2,7 @@
 description: "Audio-first, <0.1%-frame video ingestion playbook for Bedrock playtest recordings and in-video QR diagnostics"
 type: playbook
 status: active
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building, diagnostics, feedback, android]
 ---
 
@@ -41,13 +41,13 @@ Turn a short narrated Android/phone screen recording into actionable bug reports
    Avoid blind multi-range `.mp4` frame sampling; pull exact cue frames instead.
 5. **Decode QR frames offline (~7 ms, bit-exact):**
    ```sh
-   uv run --offline --with zxing-cpp --with pillow python3 -c '
-   import glob, zxingcpp
+   uv run --offline --with zxing-cpp --with pillow python3 - "$OUT" <<'PY'
+   import glob, sys, zxingcpp
    from PIL import Image
-   for p in sorted(glob.glob(f"{OUT}/*.png")):
+   for p in sorted(glob.glob(sys.argv[1] + "/*.png")):
        res = zxingcpp.read_barcodes(Image.open(p))
        if res: print(p, [r.text for r in res])
-   '
+   PY
    ```
 6. **Inspect only key PNGs:** use `medium` resolution for layout/menu sanity, `high` only for pixel alignment (bezels, fonts, overlaps) and readable Screenshot Card error text.
 
