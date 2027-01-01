@@ -1,1 +1,0 @@
-{"format_version":"1.8.0","render_controllers":{"controller.render.qol_ares_runaway":{"arrays":{"textures":{"Array.coats":["Texture.a"]}},"geometry":"Geometry.default","materials":[{"*":"Material.default"}],"textures":["Array.coats[query.property('qol:coat')]"],"part_visibility":[{"*":true},{"jwc_l":false},{"jwc_r":false},{"jwr_l":false},{"jwr_r":false}]}}}

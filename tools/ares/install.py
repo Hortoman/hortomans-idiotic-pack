@@ -6,10 +6,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(HERE), str(HERE.parent / "ik"), str(HERE.parent / "boss")]
 import numpy as np
 import gaits, fight, grab, chains, exo, blown, naked, bedrock
-from pack_boss import pack_boss, RP, save
-NAMES = {"1": "War Engine Ares", "2": "Runaway Ares", "3": "Forgotten Abomination"}; HEALTH = {"1": 647, "2": 693, "3": 647}; FOLDER = {"1": "engine", "2": "runaway", "3": "abomination"}; SRC = {"1": "hull", "2": "hull", "3": "naked"}
+from pack_boss import pack_boss, backwards, BP, RP, save
+NAMES = {"1": "War Engine Ares", "3": "Forgotten Abomination"}; HEALTH = {"1": 1340, "3": 647}; FOLDER = {"1": "engine", "3": "abomination"}; SRC = {"1": "hull", "2": "hull", "3": "naked"}
+# His word, 2027-01-01, 11:04: phases 1 and 2 share one health bar, and the opening of the mouth is only something that happens on the way. So they are ONE entity now: every blow is there twice, shut and open (`o_`), the gaits once with a layer for the loose jaw (`open_`), and the property qol:dress says which pistons are to be seen
+GAITS = ("walk", "trot", "run", "turn_r", "turn_l")
 SIZE = 2.0          # his word, 2027-01-01, 10:33: "needs to be like twice as big". The drawings stay as they are; here everything the script knows of them grows, and the game draws the model twice as large
-SLOW = lambda k: 1.3 if k.rstrip("+-") in ("walk", "trot", "run", "turn_r", "turn_l", "idle") else 1.35 if k in ("pound", "leap", "reap") else 1.55 if k == "drop" else 1.0 if k in ("rub", "topple", "burst", "die", "skid", "pant") else 1.15          # twice as long is 1.41 times as slow in nature; a little less, or the fight falls asleep
+SLOW = lambda k: 1.3 if k.rstrip("+-") in (*GAITS, "idle") else 1.0 if k in ("rub", "topple", "burst", "die", "skid", "pant", "chew", "bolt", "roar") else 1.35 if k == "leap" else 1.55 if k == "drop" else 1.1 if k == "stomp" else 1.15          # twice as long is 1.41 times as slow in nature; a little less, or the fight falls asleep
 CACHE = Path.home() / ".cache/ares"; N = fight.LIMBS
 def bodies():
     """only the skeletons are needed here, with every bone the model has"""
@@ -32,6 +34,7 @@ def one(S, b, only=None):
             if x.get(w): m[w] = [at(t) for t in x[w]] if w in ("open", "links", "tells") else round(x[w] * SIZE / r_, 3) if w == "blocks_a_second" else round(x[w] / r_, 3) if w in ("turns", "lean") else x[w]
         if x.get("hold"):
             H = J[:, 21] - (0, .95, 0); mouth = (J[:, 5] + J[:, 6] + J[:, 7]) / 3 - (0, .8, 0)
+            if x["hold"] == "chew": w = np.clip((np.arange(len(J)) / r_ - x["reel"]) / 3, 0, 1)[:, None]; H = (J[:, 20] - (0, .9, 0)) * (1 - w) + mouth * w          # first on the tongue, then between the jaws
             if k == "devour":
                 for i in range(len(H)): w = float(np.clip((i / r_ - 37) / 4, 0, 1)); H[i] = H[i] * (1 - w) + mouth[i] * w
             H[:, 1] = np.maximum(.02, H[:, 1]); m["held"] = np.round(H, 2).tolist()
@@ -53,17 +56,26 @@ def reach(J, x):
                     if abs(c[0]) < 1.1 + r and c[1] < 2.6 + r and c[2] < 0: near, far = min(near, -c[2] - r), max(far, -c[2] + r)
         rd = x.get("road") or [0] * 999; out.append([round(max(0, near), 1), round(far, 1), round(-rd[min(len(rd) - 1, s["a"])], 1)] if far else [0, 0, 0])
     return out
+def twice(c):
+    """the whole difference, not half of it"""
+    f = lambda v: {t: [round(2 * x, 2) for x in q] for t, q in v.items()} if isinstance(v, dict) else [round(2 * x, 2) for x in v]; return {**c, "bones": {b: {k: f(v) for k, v in q.items()} for b, q in c["bones"].items()}}
 def main():
     want = {a.split(":")[0]: a.split(":")[1].split(",") for a in sys.argv[1:] if ":" in a}; S = bodies() if not want or True else {}; out = Path(tempfile.mkdtemp())
+    made = {b: one(S[SRC[b]], b, want.get(b, [] if want else None)) for b in "123"}; (c1, j1, m1), (c2, j2, m2) = made["1"], made["2"]
+    opens = {f"open_{k}": twice(gaits.layer(c2[k], c1[k], c1[k])) for k in GAITS}; opens["open_back"] = backwards(opens["open_walk"]); [A.update({f"o_{k}": v for k, v in B.items() if k not in GAITS and not k.startswith("lean_") and k not in ("surge", "gaze")}) for A, B in ((c1, c2), (j1, j2), (m1, m2))]
     for b, folder in FOLDER.items():
-        clips, J, mv = one(S[SRC[b]], b, want.get(b, [] if want else None)); [v.__setitem__("reach", reach(J[k], v)) for k, v in mv.items() if v.get("strikes") and not v.get("behind") and k != "ram"]; d = out / folder; d.mkdir(parents=True); n = f"ares_{folder}"; src = HERE / "models/game" / SRC[b]; g = json.loads((src / f"ares_{SRC[b]}.geo.json").read_text()); q = g["minecraft:geometry"][0]
+        clips, J, mv = made[b]; [v.__setitem__("reach", reach(J[k], v)) for k, v in mv.items() if v.get("strikes") and not v.get("behind") and k not in ("ram", "o_ram")]; d = out / folder; d.mkdir(parents=True); n = f"ares_{folder}"; src = HERE / "models/game" / SRC[b]; g = json.loads((src / f"ares_{SRC[b]}.geo.json").read_text()); q = g["minecraft:geometry"][0]
         for e in q["bones"]:
             if e["name"] in grab.PREY: e.pop("cubes", None)
         q["bones"] = [e for e in q["bones"] if e["name"] not in grab.PREY]; q["description"].update(visible_bounds_width=18, visible_bounds_height=12, visible_bounds_offset=[0, 3, 0]); have = {e["name"] for e in q["bones"]}; miss = {x for c in clips.values() for x in c["bones"]} - have; assert not miss, (b, miss)
         (d / f"{n}.geo.json").write_text(json.dumps(g)); (d / f"{n}.animation.json").write_text(json.dumps(dict(format_version="1.8.0", animations={f"animation.{n}.{k}": v for k, v in clips.items()}))); shutil.copy(src / f"ares_{SRC[b]}.png", d / f"qol_{n}_a.png"); (d / f"{n}.joints.json").write_text(json.dumps(J)); (d / f"{n}.moves.json").write_text(json.dumps(mv)); print(b, len(mv), "moves", flush=True)
-    pack_boss(dict(name="ares", src=out, by="tools/ares/install.py", scale=SIZE, dark=(), surge=True, gaze=("idle", "walk", "trot", "run", "ram", "skid", "spill_l", "spill_r", "pant"), bodies=FOLDER, wears={"2": "engine"}, names=NAMES, health=HEALTH, box={b: (4.6, 5.2) for b in FOLDER}))
-    for b, off in (("1", blown.BLOWN), ("2", blown.WHOLE)):                                             # one model, two states of the mouth
-        n = f"ares_{FOLDER[b]}"; p = RP / f"render_controllers/{n}.render_controllers.json"; r = json.loads(p.read_text()); r["render_controllers"][f"controller.render.qol_{n}"]["part_visibility"] = [{"*": True}, *[{x + s: False} for x in off for s in "lr"]]; save(p, r)
+    pack_boss(dict(name="ares", src=out, by="tools/ares/install.py", scale=SIZE, dark=(), surge=True, gaze=("idle", "walk", "trot", "run", *[o + k for o in ("", "o_") for k in ("idle", "ram", "skid", "spill_l", "spill_r", "pant")]), bodies=FOLDER, names=NAMES, health=HEALTH, box={b: (4.6, 5.2) for b in FOLDER}))
+    n = "ares_engine"; p = RP / f"render_controllers/{n}.render_controllers.json"; r = json.loads(p.read_text()); r["render_controllers"][f"controller.render.qol_{n}"]["part_visibility"] = [{"*": True}, *[{x + s: f"query.property('qol:dress') == {v}"} for off, v in ((blown.BLOWN, 1), (blown.WHOLE, 0)) for x in off for s in "lr"]]; save(p, r)          # one model, two states of the mouth
+    p = BP / f"entities/{n}.json"; d = json.loads(p.read_text()); d["minecraft:entity"]["description"]["properties"]["qol:dress"] = {"type": "int", "range": [0, 1], "default": 0, "client_sync": True}; save(p, d)
+    p = RP / f"animations/{n}.animation.json"; d = json.loads(p.read_text()); A = d["animations"]; q = RP / f"entity/{n}.entity.json"; e = json.loads(q.read_text()); E = e["minecraft:client_entity"]["description"]["animations"]; c_ = RP / f"animation_controllers/{n}.animation_controllers.json"; c = json.loads(c_.read_text()); st = c["animation_controllers"][f"controller.animation.qol_{n}"]["states"]
+    for k, v in opens.items():
+        full = f"animation.qol_{n}.{k}"; g = k[5:]; A[full] = {**v, "anim_time_update": A[f"animation.qol_{n}.{g}"]["anim_time_update"]}; E[k] = full; i = next(a[1:] for a, b in E.items() if re.fullmatch(r"a\d+", a) and b.endswith("." + g)); st["s" + i]["animations"].append({k: "query.property('qol:dress')"})
+    save(p, d); save(q, e); save(c_, c)
     shutil.rmtree(out)
     for p in sorted([*RP.glob("animations/ares_*"), *RP.glob("models/entity/ares_*"), *RP.glob("textures/entity/ares/*")]): print(p.name, p.stat().st_size // 1024, "KB")
 if __name__ == "__main__": main()

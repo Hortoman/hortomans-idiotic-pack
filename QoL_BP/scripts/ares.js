@@ -1,25 +1,29 @@
 // ARES, the war engine (T64), last of the four before the Demiurge. His orders: .synaptic/playgrounds/T64-ares/fight.md. The kit: boss_kit.js
-//   1 War Engine Ares        under iron, his mouth held shut by pistons. Charges, fists, the folded blades
-//   2 Runaway Ares           he has rubbed and clawed the pistons off. The mouth opens 70 degrees: it bites, the tongue, both blades, and the grab: he throws you, or swallows you when little is left of you
+//   1 War Engine Ares        one body, one health bar. First his mouth is held shut by pistons: charges, sweeps and chops of the scythes, stamping. At half his health he rubs and claws the pistons off ("2" inside this file: the same entity with its mouth open, qol:dress 1): it bites, the tongue fetches you to be chewed, the blade runs you through
 //   3 Forgotten Abomination  out of the silence, naked, nothing left that holds him back
 //   4 the Black Phoenix      NOT BUILT YET: after his death he only lies there
 // The most blindly violent boss of the pack: what he runs into breaks him as well as you, and that is the way to beat him. Joints, blows, clips: ares_data.js, written by tools/ares/install.py. NOT TESTED IN GAME.
 import { system } from "@minecraft/server";
 import { warnOnce } from "./util.js";
 import { timed } from "./ruler.js";
-import { BODIES } from "./ares_data.js";
+import { BODIES as DRAWN } from "./ares_data.js";
+import { base, flowing, joined } from "./boss_flow.js";
 import { bossKit, later, sound, dust, shake, facing, white, push, prey, fair, around, say, xyz, health, solid, rnd } from "./boss_kit.js";
 
+/** The one body of iron, seen twice: with the mouth shut, and open (clips `o_`). The gaits are the same, only the jaw hangs (a layer, qol:dress) */
+const halves = (b) => { const shut = {}, open = {}; for (const [n, a] of Object.entries(b.acts)) { if (n.startsWith("o_")) open[n.slice(2)] = a; else { shut[n] = a; if (a.pace || a.turns || n === "back") open[n] = a; } } return { 1: { ...b, acts: shut }, 2: { ...b, acts: open } }; };
+export const BODIES = { ...halves(DRAWN[1]), 3: DRAWN[3] }, OPENS = 0.5;          // OPENS: the share of his health at which the pistons give way
 export const JOINTS = 24;                                                          // the order: points() in tools/ares/fight.py
 export const LIMB = { skull: [[4, 5, 1.08], [5, 6, 1.08], [5, 7, 0.9]], body: [[0, 1, 2.07]], belly: [[0, 1, 2.7]], tail: [[2, 3, 0.81]], tongue: [[7, 20, 0.63]], fistL: [[9, 10, 0.9], [10, 10, 1.35]], fistR: [[14, 15, 0.9], [15, 15, 1.35]], bladeL: [[10, 11, 0.72], [11, 12, 0.63]], bladeR: [[15, 16, 0.72], [16, 17, 0.63]] };
 export const FLESH = [[4, 5, 1.35, "head"], [5, 6, 1.08, "head"], [5, 7, 0.99, "head"], [0, 1, 2.34, "trunk"], [1, 2, 1.62, "trunk"], [2, 3, 0.9, "trunk"], [0, 4, 1.44, "trunk"], [8, 9, 1.08, "armL"], [9, 10, 0.99, "armL"], [13, 14, 1.08, "armR"], [14, 15, 0.99, "armR"], [1, 22, 1.26, "legs"], [22, 18, 0.81, "legs"], [1, 23, 1.26, "legs"], [23, 19, 0.81, "legs"]];
 const LOW = 8;                                                                     // so little health left once the blade is in you, and he does not throw you: he swallows you
 /** at: from the table of reach (REACH=1 ares_card.mjs), never guessed */
 const common = (k = 1, run = 34, again = 90) => ({
-  ram: { at: [10, 27], w: run, cd: again, cost: 1.5, heavy: true, far: true, soft: 10, aim: -6, lock: 4 }, butt: { at: [6.2, 12.5], w: 24, cd: 36, cost: 1, any: true }, hook_l: { at: [5.5, 12.5], w: 20, cd: 60, cost: 1, any: true }, hook_r: { at: [5.5, 12.5], w: 20, cd: 60, cost: 1, any: true },
-  pound: { at: [2, 12], w: 20, cd: 110, cost: 2, heavy: true }, drop: { at: [0, 5.5], w: 15, cd: 260, cost: 1, heavy: true, close: true, all: true }, back_l: { at: [3.6, 9], w: 22, cd: 60, cost: 1, behind: true, when: (s) => s.a > 0 }, back_r: { at: [3.6, 9], w: 22, cd: 60, cost: 1, behind: true, when: (s) => s.a <= 0 }, leap: { at: [11, 23], w: 20 * k, cd: 120, cost: 2, heavy: true, far: true, soft: 6, aim: 7 },
+  ram: { at: [10, 27], w: run, cd: again, cost: 1.5, heavy: true, far: true, soft: 10, aim: -6, lock: 4 }, butt: { at: [6.2, 12.5], w: 20, cd: 46, cost: 1, any: true },
+  sweep_l: { at: [5, 14], w: 24, cd: 50, cost: 1, any: true, arm: "armL" }, sweep_r: { at: [5, 14], w: 24, cd: 50, cost: 1, any: true, arm: "armR" }, chop_l: { at: [8, 15], w: 22, cd: 60, cost: 1, arm: "armL" }, chop_r: { at: [8, 15], w: 22, cd: 60, cost: 1, arm: "armR" },
+  stomp: { at: [0, 9], w: 20, cd: 150, cost: 2, heavy: true, all: true }, drop: { at: [0, 5.5], w: 10, cd: 260, cost: 1, heavy: true, close: true, all: true }, back_l: { at: [3.6, 12], w: 24, cd: 50, cost: 1, behind: true, when: (s) => s.a > 0 }, back_r: { at: [3.6, 12], w: 24, cd: 50, cost: 1, behind: true, when: (s) => s.a <= 0 }, leap: { at: [11, 23], w: 20 * k, cd: 120, cost: 2, heavy: true, far: true, soft: 6, aim: 7 },
 });
-const mouth = () => ({ scissor: { at: [7.6, 13], w: 22, cd: 60, cost: 1, any: true }, harpoon: { at: [7, 10.5], w: 20, cd: 110, cost: 1, far: true }, reap: { at: [2, 13], w: 18, cd: 140, cost: 2, heavy: true }, skewer: { at: [10.4, 13.4], w: 20, cd: 260, cost: 2, heavy: true, grab: true, strikes: [], danger: [12, 16], lock: 5, until: 9 } });
+const mouth = () => ({ scissor: { at: [7.6, 13], w: 22, cd: 60, cost: 1, any: true }, harpoon: { at: [7, 15], w: 24, cd: 170, cost: 1.5, grab: true, strikes: [], danger: [15, 23], lock: 4, until: 11 }, reap: { at: [5, 15], w: 18, cd: 140, cost: 2, heavy: true }, skewer: { at: [10, 15], w: 18, cd: 260, cost: 2, heavy: true, grab: true, strikes: [], danger: [12, 16], lock: 5, until: 9 } });
 export const MOVES = { 1: common(1, 36, 80), 2: { ...common(0.8, 96, 24), ...mouth() }, 3: { ...common(1.1, 34, 70), ...mouth(), frenzy: { at: [6, 13], w: 32, cd: 110, cost: 3, heavy: true } } };
 export const TEMPER = {
   1: { think: [3, 12], ring: 15, aim: 11, turn: 4.2, breath: 13, rest: [44, 56], on: 0.5, lead: 0.55, stand: 0.15, heft: 0.02, prowl: 0.1, cancel: 0.39, charge: 1, haste: 0.8 },
@@ -28,11 +32,10 @@ export const TEMPER = {
 };
 for (const n of "123") TEMPER[n].pace = BODIES[n].acts.walk.pace / 20 * 1.1;
 /** CHAINS: what opens what, once it has hit */
-export const SETS = {
-  1: { ram: { to: ["pound", "butt"], slow: 26 }, leap: { to: ["butt", "hook_l"], slow: 24 }, pound: { to: ["butt", "hook_r"], slow: 24 } },
-  2: { ram: { to: ["skewer", "pound"], slow: 30 }, leap: { to: ["scissor", "skewer"], slow: 26 }, harpoon: { to: ["ram", "skewer"], slow: 36 }, pound: { to: ["scissor", "skewer"], slow: 24 }, reap: { to: ["scissor"], slow: 20 } },
-  3: { ram: { to: ["frenzy", "skewer"], slow: 30 }, leap: { to: ["frenzy", "scissor"], slow: 26 }, harpoon: { to: ["ram", "leap"], slow: 36 }, pound: { to: ["skewer", "scissor"], slow: 24 }, frenzy: { to: ["skewer"], slow: 24, p: 0.6 }, reap: { to: ["skewer"], slow: 20 } },
-};
+const shutSets = { ram: { to: ["stomp", "butt"], slow: 26 }, leap: { to: ["butt", "sweep_l", "sweep_r"], slow: 24 }, stomp: { to: ["butt", "sweep_r"], slow: 24 }, sweep_l: { to: ["sweep_r", "chop_r"], slow: 18 }, sweep_r: { to: ["sweep_l", "chop_l"], slow: 18 }, chop_l: { to: ["chop_r", "butt"], slow: 20 }, chop_r: { to: ["chop_l", "butt"], slow: 20 } };
+const openSets = { ...shutSets, ram: { to: ["skewer", "stomp"], slow: 30 }, leap: { to: ["scissor", "harpoon"], slow: 26 }, stomp: { to: ["scissor", "harpoon"], slow: 24 }, scissor: { to: ["harpoon", "chop_l", "chop_r"], slow: 22 }, reap: { to: ["scissor", "harpoon"], slow: 22 }, chop_l: { to: ["scissor", "chop_r"], slow: 20 }, chop_r: { to: ["scissor", "chop_l"], slow: 20 } };
+export const SETS = { 1: { ...shutSets }, 2: { ...openSets }, 3: { ...openSets, ram: { to: ["frenzy", "skewer"], slow: 30 }, leap: { to: ["frenzy", "scissor"], slow: 26 }, frenzy: { to: ["skewer", "harpoon"], slow: 24, p: 0.6 }, sweep_l: { to: ["reap", "sweep_r"], slow: 18 }, sweep_r: { to: ["reap", "sweep_l"], slow: 18 } } };
+export const NEXT = joined(MOVES, BODIES, SETS);          // one blow out of the other: boss_flow.js, drawn by FLOWS in tools/ares/blows.py
 const all = (f, t) => { if (!f.foes) for (const p of around(f, 48)) say(p, t); }, iron = (f) => f.ph !== "3", J = (f, i) => { const p = K.pose(f); return p ? xyz(p[i]) : { ...f.loc }; }, near2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const sparks = (f, q, n = 4) => { for (let i = 0; i < n; i++) dust(f, "minecraft:basic_crit_particle", { x: q.x + rnd(-0.6, 0.6), y: q.y + rnd(-0.3, 0.6), z: q.z + rnd(-0.6, 0.6) }); }, smoke = (f, q, n = 6, r = 1.6) => { for (let i = 0; i < n; i++) dust(f, "minecraft:basic_smoke_particle", { x: q.x + rnd(-r, r), y: q.y + rnd(0, 0.8), z: q.z + rnd(-r, r) }); };
 const clang = (f, q, pitch = 1) => sound(f, "random.anvil_land", q, pitch * rnd(0.5, 0.65), 1.6);
@@ -42,6 +45,10 @@ const SAYS = {
   thud: (f) => { sound(f, "mob.ravager.step", f.loc, 0.4, 2.5); shake(f, f.loc, 0.18, 0.2); smoke(f, f.loc, 6, 2); }, swish: (f) => sound(f, "mob.phantom.swoop", J(f, 5), 0.5, 2.2), snap: (f) => { sound(f, "mob.ravager.bite", J(f, 6), 0.6, 2.6); if (iron(f)) clang(f, J(f, 6), 1.3); }, groan: (f) => { sound(f, "mob.hoglin.angry", f.loc, 0.45, 3); if (iron(f)) sound(f, "fall.chain", f.loc, 0.6, 2); },
   fall: (f) => { const q = J(f, 0); sound(f, "mace.heavy_smash_ground", q, 0.45, 4); sound(f, "random.explode", q, 0.5, 2); if (iron(f)) { clang(f, q, 0.5); sparks(f, q, 14); } smoke(f, { ...q, y: f.loc.y }, 20, 4); shake(f, q, 0.7, 0.6, 44); },
   skid: (f) => { sound(f, "dig.gravel", f.loc, 0.4, 3); if (iron(f)) { clang(f, J(f, 10), 1.2); sparks(f, J(f, 10), 8); sparks(f, J(f, 15), 8); } smoke(f, f.loc, 10, 2.4); },
+  drag: (f) => { const q = J(f, f.move?.startsWith("sweep_r") || f.move?.startsWith("back_r") ? 17 : 12); sound(f, "dig.gravel", q, 0.7, 2.4); for (let i = 0; i < 3; i++) smoke(f, { ...q, y: f.loc.y }, 3, 1.4); sparks(f, { ...q, y: f.loc.y + 0.2 }, 4); }, stab: (f) => { const q = { ...J(f, base(f.move) === "chop_r" ? 17 : 12), y: f.loc.y }; sound(f, "random.anvil_land", q, 0.9, 1.8); sound(f, "dig.stone", q, 0.5, 3); smoke(f, q, 8, 1); sparks(f, { ...q, y: q.y + 0.4 }, 8); shake(f, q, 0.25, 0.25, 26); }, clash: (f) => { const q = J(f, 12); sound(f, "random.anvil_land", q, 1.3, 2.5); sound(f, "random.anvil_land", q, 0.7, 2); sparks(f, q, 20); },
+  /** both pillars at once: the ground goes up in a ring round them */
+  stomp: (f) => { const a = J(f, 10), b = J(f, 15), q = { x: (a.x + b.x) / 2, y: f.loc.y, z: (a.z + b.z) / 2 }; sound(f, "mace.heavy_smash_ground", q, 0.45, 4); sound(f, "random.explode", q, 0.45, 3); shake(f, q, 0.9, 0.7, 48); if (iron(f)) clang(f, q, 0.5); for (let i = 0; i < 26; i++) { const t = i / 26 * 6.283, w = 2 + (i % 3) * 1.8; dust(f, "minecraft:basic_smoke_particle", { x: q.x + Math.cos(t) * w, y: q.y + 0.2, z: q.z + Math.sin(t) * w }); dust(f, "qol:dust_ring", { x: q.x + Math.cos(t) * w, y: q.y + 0.1, z: q.z + Math.sin(t) * w }); } if (f.stage === "fight" && !f.held) K.slam(f, q, 5.5, 5); else if (f.stage === "scene") push(f, 7, 0.8); },
+  reel: (f) => { sound(f, "mob.slime.attack", J(f, 7), 0.6, 2.4); if (iron(f)) sound(f, "fall.chain", J(f, 7), 1.6, 2); }, crunch: (f) => { const q = J(f, 7); sound(f, "mob.ravager.bite", q, 0.7 + Math.random() * 0.15, 2.6); sound(f, "dig.bone_block", q, 0.6, 2.2); if (iron(f)) clang(f, q, 1.4); const v = f.held; if (v) { dust(f, "qol:gore", q); dust(f, "qol:gore", v.p.location); K.harm(f, v.p, 1.5, undefined); } },
   slam: (f) => { const a = J(f, 10), b = J(f, 15), q = { x: (a.x + b.x) / 2, y: f.loc.y, z: (a.z + b.z) / 2 }; sound(f, "mace.heavy_smash_ground", q, 0.6, 3); shake(f, q, 0.45, 0.4, 32); smoke(f, q, 14, 2.6); if (iron(f)) clang(f, q, 0.7); if (f.stage === "fight" && !f.held) K.slam(f, q, f.act === "drop" ? 2.6 : 3.5, 3); }, pain: (f) => sound(f, "mob.ravager.stun", f.loc, 0.6, 3), breath: (f) => { sound(f, "mob.horse.breathe", J(f, 6), 0.4, 3); smoke(f, J(f, 6), 2, 0.3); },
   crash: (f) => { sound(f, "random.explode", J(f, 6), 1.1, 2); if (iron(f)) clang(f, J(f, 6), 0.6); shake(f, f.loc, 0.6, 0.5, 34); sparks(f, J(f, 6), 12); smoke(f, J(f, 6), 12, 1.5); }, tongue: (f) => sound(f, "mob.slime.attack", J(f, 7), 1.5, 2.4), claw: (f) => { const q = J(f, 6); clang(f, q, 1.5); sparks(f, q, 8); sound(f, "fall.chain", q, 1.3, 2); },
   roar: (f) => { const open = f.ph !== "1"; sound(f, "mob.warden.roar", J(f, 6), open ? 0.72 : 0.5, open ? 5 : 2); if (open) sound(f, "mob.ravager.roar", J(f, 6), 0.55, 4); shake(f, f.loc, open ? 0.5 : 0.25, 1.2, 44); if (open) push(f, 7, 1.0); }, roarlet: (f) => sound(f, "mob.ravager.roar", J(f, 6), 0.9, 3), gulp: (f) => sound(f, "mob.slime.big", J(f, 4), 0.5, 2.6),
@@ -51,10 +58,12 @@ const event = (f, what) => { try { SAYS[what]?.(f); } catch (e) { warnOnce("ares
 // ---- the grab
 function hurl(f) { const v = f.held; if (!v) return; const l = { ...v.p.location }, y = f.yaw * Math.PI / 180; K.harm(f, v.p, 2, undefined); K.freeHeld(f); try { v.p.applyKnockback({ x: -Math.sin(y) * 2.1 + Math.cos(y) * 0.5, z: Math.cos(y) * 2.1 + Math.sin(y) * 0.5 }, 0.62); } catch {} dust(f, "qol:gore", l); sound(f, "mob.warden.attack_impact", l, 0.7, 2.5); }
 function swallow(f) { const v = f.held; if (!v) return; all(f, "§4§oHe has swallowed you whole."); sound(f, "mob.ravager.bite", J(f, 6), 0.5, 4); for (let i = 0; i < 4; i++) dust(f, "qol:gore", J(f, 6)); v.doomed = true; K.freeHeld(f); }
-function grabs(f) {          // another boss is too heavy for it
-  if (f.held || f.t < 12 || f.t > 16) return; const v = prey(f, 40).find((q) => fair(q) && !/^qol:(humbaba|hydra|nyar|ares)/.test(q.typeId ?? "") && K.meets(f, q, "bladeL")); if (!v) return;
-  const low = health(v) <= LOW; f.held = { p: v }; f.landed = true; K.harm(f, v, 2.6, undefined); dust(f, "qol:gore", { ...v.location, y: v.location.y + 1 }); sound(f, "mob.warden.attack_impact", v.location, 0.9, 2.5);
-  if (v.typeId === "minecraft:player" && low) { const t = f.t; K.setAct(f, "devour"); f.t = t; }          // the first half of both is drawn alike: nobody can tell before the mouth opens
+/** What takes hold: the blade (skewer) or the tongue (harpoon). Each goes on into one of two clips: you live and are thrown away, or little was left of you before and you are swallowed */
+const HOLDS = { skewer: { limb: "bladeL", hurt: 2.6, low: "devour" }, harpoon: { limb: "tongue", hurt: 1.2, full: "chew", low: "bolt" } };
+function grabs(f, m) {          // another boss is too heavy for it
+  const h = HOLDS[base(f.move)]; if (!h || f.held || !m.danger || f.t < m.danger[0] || f.t > m.danger[1]) return; const v = prey(f, 40).find((q) => fair(q) && !/^qol:(humbaba|hydra|nyar|ares)/.test(q.typeId ?? "") && K.meets(f, q, h.limb)); if (!v) return;
+  const low = v.typeId === "minecraft:player" && health(v) <= LOW, t = f.t; f.held = { p: v }; f.landed = true; K.harm(f, v, h.hurt, undefined); dust(f, "qol:gore", { ...v.location, y: v.location.y + 1 }); sound(f, h.limb === "tongue" ? "mob.slime.attack" : "mob.warden.attack_impact", v.location, 0.9, 2.5);
+  const to = low ? h.low : h.full; if (to) { K.setAct(f, to); if (base(f.move) === "skewer") f.t = t; }          // the first half of both blades is drawn alike: nobody can tell before the mouth opens. Off the tongue it begins with the tongue out
 }
 /** He runs and does not look. What is solid at the height of his skull stops him, and that costs him more than any sword */
 const BEND = { 1: 1.5, 2: 2.1, 3: 2.4 };          // degrees a tick by which the charge still bends after you: so heavy, and it is not enough, or it is
@@ -79,7 +88,7 @@ function again(f, p) {
       const q = J(f, 0), w = Math.hypot(f.belly.x, f.belly.z); if (k > 0.35 && solid(f.dim, { x: q.x + f.belly.x / w * 2.6, y: f.loc.y + 1.5, z: q.z + f.belly.z / w * 2.6 })) { f.shove = f.belly = undefined; return stunned(f, "crash", 0.07); } } else f.shove = f.belly = undefined;
   } else if (f.belly) f.shove = f.belly = undefined;
 }
-function during(f, p, m) { if (p) again(f, p); if (f.act === "ram" && f.t === 1) f.runsLeft = undefined; if (f.move === "ram" && f.act === "ram") ram(f, p); if (m?.grab && f.act === f.move) { grabs(f); if (f.t === 22 && !f.held) { K.rest(f, 16); f.wait += 8; } } }
+function during(f, p, m) { if (p) again(f, p); if (f.act === "ram" && f.t === 1) f.runsLeft = undefined; if (f.move === "ram" && f.act === "ram") ram(f, p); if (m?.grab && f.act === f.move) { grabs(f, m); if (f.t === (m.danger?.[1] ?? 99) + 6 && !f.held) { K.rest(f, 16); f.wait += 8; } } flow(f, p); }
 // ---- from one body to the next. A scene is a stage of its own: he neither thinks nor can be hurt
 function scene(f, name, then) { K.freeHeld(f); f.stage = "scene"; f.mode = undefined; f.move = undefined; f.then = then; f.vx = f.vz = undefined; K.setAct(f, name); }
 function stage(f, a) {
@@ -87,9 +96,15 @@ function stage(f, a) {
   if (f.t >= a.n && f.then) { const g = f.then; f.then = undefined; g(); } return true;
 }
 function next(f, ph, act) { K.body(f, ph, act); scene(f, act, () => { K.ready(f); f.wait = 6; }); }
+/** Half way through his health the pistons of his mouth give way. It is the same animal with the same bar: he only rubs them off, and roars */
+function opens(f) {
+  f.opened = true; try { f.e.addEffect("resistance", 220, { amplifier: 4, showParticles: false }); } catch {} all(f, "§7§oHe rubs his face on the ground.");
+  scene(f, "rub", () => { f.ph = "2"; set(f); K.setAct(f, "roar"); scene(f, "roar", () => { all(f, "§4§oNothing holds his mouth any more."); K.ready(f); f.mem.raged = true; f.wait = 6; }); });
+}
+const set = (f) => { const d = f.ph === "2" ? 1 : 0; if (f.dressed === d && f.dressedOn === f.e.id) return; f.dressed = d; f.dressedOn = f.e.id; if (f.ph !== "3") try { f.e.setProperty("qol:dress", d); } catch (e) { warnOnce("ares-dress", e); } };
+function tick(f) { set(f); if (f.ph === "1" && !f.opened && f.mode === "think" && !f.held && f.e.getComponent("minecraft:health").currentValue < BODIES[1].health * OPENS) opens(f); }
 function change(f) {
-  if (f.ph === "1") { all(f, "§7§oHe rubs his face on the ground."); return scene(f, "rub", () => { all(f, "§4§oNothing holds his mouth any more."); next(f, "2", "roar"); }); }
-  if (f.ph === "2") { all(f, "§7§oStill biting, he goes down."); f.song = null; return scene(f, "topple", () => { f.then = undefined; later(f, 50, () => { f.song = undefined; next(f, "3", "burst"); }); }); }          // silence: you think that was it
+  if (f.ph !== "3") { f.ph = "2"; set(f); all(f, "§7§oStill biting, he goes down."); f.song = null; return scene(f, "topple", () => { f.then = undefined; later(f, 50, () => { f.song = undefined; next(f, "3", "burst"); }); }); }          // silence: you think that was it
   f.song = null; scene(f, "die", () => { all(f, "§7Nobody remembers who built him."); later(f, 60, () => { f.won = true; f.stage = "over"; smoke(f, f.loc, 20, 3); K.drop(f); }); });
 }
 MOVES[2].ram.at = [6, 27]; Object.assign(MOVES[2].ram, { any: true, cost: 1, w: 600, cd: 4 });          // his word: phase 2 is mostly charges. So he runs from wherever he stands
@@ -98,15 +113,16 @@ const K = bossKit({
   reach: 24, fury: 0.45, rage: 0.45,
   tread: 3.2, lap: 5.5, hind: 12, gap: 20, hand: 4.5, lift: 1.25, floor: 0.95, long: 14, gaze: { from: 4, joints: [5, 6, 7, 20], most: 48, acts: { idle: 1, walk: 1, trot: 1, run: 1, ram: 1, skid: 1, spill_l: 1, spill_r: 1, pant: 1 } }, feet: { 1: [10, 15], 2: [10, 15], 3: [10, 15] },
   on: {
-    event, during, stage, change, lost: (f) => { if (f.foes) { f.alone = 0; return; } K.drop(f); },
+    event, during, stage, change, tick, lost: (f) => { if (f.foes) { f.alone = 0; return; } K.drop(f); },
     cue: (f, m) => { if (!m.grab) sound(f, m.heavy ? "mob.ravager.roar" : "mob.hoglin.angry", f.loc, (f.ph === "1" ? 0.5 : 0.7) + Math.random() * 0.1, m.heavy ? 2.4 : 1.4); }, step: (f, q) => { sound(f, "mob.ravager.step", q, 0.6, 1.4); if (iron(f)) sound(f, "mob.irongolem.walk", q, 0.6, 1); shake(f, q, 0.06, 0.12, 14); },
     hurt: (f, part, q) => { if (iron(f) && !(f.ph === "2" && part === "head")) { sparks(f, q); sound(f, "mob.irongolem.hit", q, rnd(0.7, 0.9), 1.4); } else dust(f, "qol:gore", q); }, broken: (f, part, q) => { sparks(f, q ?? f.loc, 14); sound(f, iron(f) ? "mob.irongolem.crack" : "mob.zombie.woodbreak", f.loc, 0.5, 4); }, slam: (f, q) => { sound(f, "mace.heavy_smash_ground", q, 0.7, 3); shake(f, q, 0.35); },
     tired: (f) => all(f, "§7§oHe has run himself empty."), rage: (f) => all(f, { 1: "§4§oThe steel is shaking.", 2: "§4§oHe no longer feels the walls.", 3: "§4§oThere is nobody in there to stop." }[f.ph]), bit: (f, p) => dust(f, "qol:gore", { ...p.location, y: p.location.y + 1 }),
   },
 });
+const flow = flowing(K, NEXT, { most: { 1: 2, 2: 2, 3: 3 }, odds: { 1: 0.45, 2: 0.55, 3: 0.7 } });          // so many may run into each other; so often one does that has hit nobody
 export const kit = K, bossSong = K.songFor;
 /** he stands there and it begins. ph: with which body */
-function begin(dim, c, ph = 1, opts = {}) { const f = K.start(dim, c, { reach: 28, ...opts }); K.body(f, String(ph), "idle"); K.ready(f); return f; }
+function begin(dim, c, ph = 1, opts = {}) { const f = K.start(dim, c, { reach: 28, ...opts }); K.body(f, String(ph), "idle"); K.ready(f); if (ph > 1) f.opened = true; if (String(ph) === "2") try { const h = f.e.getComponent("minecraft:health"); h.setCurrentValue(Math.round(BODIES[2].health * OPENS)); } catch {} set(f); return f; }
 export function fightHere(player, ph = 1) { const l = player.location, c = { x: l.x, y: Math.floor(l.y), z: l.z + 20 }; stopHere(player); const f = begin(player.dimension, c, ph); f.yaw = facing(f, l); return f; }
 export function stopHere(player) { for (const f of [...K.fights.values()]) if (f.dim.id === player.dimension.id && near2(f.base, player.location) < 90) K.drop(f); }
 export const labStart = (dim, c, ph = 1) => begin(dim, c, ph, { id: "t" });          // for the report card

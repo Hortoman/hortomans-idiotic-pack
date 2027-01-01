@@ -3,10 +3,16 @@
 from naked import *
 from scipy.spatial.transform import Rotation as Rot
 FPS = 20; SHUT = [0.]                                                                               # under steel the beak stays shut until the steel opens
-FOLD = (-37, 15, -13)                                                                               # the blade at rest: up beside the arm and outwards, like the folded wing finger of a pterosaur; half way between flat and upright (his word, 06:22). 0 lies back along the ground, -90 stands up, -180 points ahead
+FOLD = (-21, 0, 0)                                                                               # the blade at rest: up beside the arm and outwards, like the folded wing finger of a pterosaur; half way between flat and upright (his word, 06:22). 0 lies back along the ground, -90 stands up, -180 points ahead
 SW = {n: V(1, 1, 1) if n == "l" else V(-1, 1, 1) for n in "lr"}
-def pose(S, y=0., z=0., pitch=0., roll=0., yaw=0., chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=0., hands=None, feet=None, blades=None, tail=(0, 0), t=0., flutter=1., tongue=0., mask=0., maskjaw=0., x=0.):
-    """hands, feet: {l, r: where the wrist, the ankle of the toes is}; blades: how far the scythe is unfolded, 0 folded back, 180 straight ahead"""
+from ik import unit, spin
+D_ = unit(WRIST - ELBOW); B_ = unit(V(9.2, 8, 41)); HINGE = unit(np.cross(-D_, B_)); SHUTAT = math.degrees(math.acos(float(-D_ @ B_)))          # the pin of the blade: square to the forearm, lying across; how far it is open in the drawing
+def opened(b):
+    """degrees open. Older moves still name three turns in the air: of those only the first meant opening"""
+    return float(b) if np.ndim(b) == 0 else float(b[0]) if np.size(b) == 1 else float(np.clip(24 - 37 - np.ravel(b)[0], 4, 172))
+def pose(S, y=0., z=0., pitch=0., roll=0., yaw=0., chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=0., hands=None, feet=None, blades=None, tail=(0, 0), t=0., flutter=1., tongue=0., mask=0., maskjaw=0., x=0., fk=None, elbow=None):
+    """hands, feet: {l, r: where the wrist, the ankle of the toes is}; blades: how far the scythe stands open, 0 shut along the forearm, 180 straight on from it. IT IS A HINGE AND NOTHING ELSE (his word, 2027-01-01, 11:08: "the scythe should only move up and down relative to the forearm, to swipe the ground the arm needs to pivot, not the blade").
+    fk: {l, r: (share, upper arm az, el, forearm az, el)}: the arm led by its own angles instead of by the hand. az 0 ahead, 90 outwards, 180 back; el up. That is how he swings"""
     P = Pose(S); H = S["pelvis"]["head"]; P.root("root", np.eye(3), V(0, 0, 0)); P.root("pelvis", ry(yaw) @ rx(pitch) @ rz(roll), H + V(x, y, z)); c = V(*chest) / 2
     P.turn("belly", ry(c[1]) @ rx(c[0]) @ rz(c[2])); P.turn("chest", ry(c[1]) @ rx(c[0]) @ rz(c[2])); k = (V(*neck) + .45 * V(*head) + V(3. if SHUT[0] else 0., 0, 0)) / NN; head = tuple(.55 * V(*head))             # the neck takes part in every turn of the head
     for i in range(NN): P.turn(f"neck{i+1}", ry(k[1]) @ rx(k[0]) @ rz(k[2]))
@@ -15,8 +21,15 @@ def pose(S, y=0., z=0., pitch=0., roll=0., yaw=0., chest=(0, 0, 0), neck=(0, 0, 
     for i in range(NT): P.turn(f"tongue{i+1}"); P.H[f"tongue{i+1}"] = P.H[f"tongue{i+1}"] + P.R["head"] @ TAX * TL * .90 * tongue * (.55 if i == 0 else 1)
     for i in range(4): P.turn(f"tail{i+1}", ry(tail[0] * (.4 + .25 * i) * math.sin(t * 2 * math.pi - i * .7)) @ rx(tail[1] / 4))
     for n in "lr":
-        w = V(*(hands or {}).get(n, S["fore_" + n]["tail"])); a_ = P.seat("scap_" + n) if hasattr(P, "seat") else None; q_ = P.R["chest"].T @ (w - P.H["chest"]) - (S["fore_" + n]["tail"] - S["chest"]["head"]); P.turn("scap_" + n, rx(float(np.clip(-.34 * q_[2] + .10 * q_[1], -11, 14))))          # the shoulder blade goes with the arm, on and back and up: a third of the reach of a heavy animal comes from there
-        P.turn("stub_" + n, rx(4 * math.sin(t * 2 * math.pi + 1) * flutter)); P.limb(("arm_" + n, "fore_" + n), w, SW[n] * V(.35, .1, 1)); b = (blades or {}).get(n, FOLD); k_ = min(1., max(0., (w[1] - 7.) / 14)); P.world("fist_" + n, Rot.from_rotvec(Rot.from_matrix(P.R["fore_" + n]).as_rotvec() * k_).as_matrix()); P.world("scythe_" + n, ry(b[1] * SW[n][0]) @ rz(b[2] * SW[n][0]) @ rx(b[0]))
+        w = V(*(hands or {}).get(n, S["fore_" + n]["tail"])); pole = SW[n] * V(.35, .1, 1); K_ = (fk or {}).get(n, (0., 0., 0., 0., 0.)); way = lambda az, el: SW[n] * V(math.sin(math.radians(az)) * math.cos(math.radians(el)), math.sin(math.radians(el)), -math.cos(math.radians(az)) * math.cos(math.radians(el)))
+        def led(p): e = p + way(*K_[1:3]) * S["arm_" + n]["L"]; h = e + way(*K_[3:5]) * S["fore_" + n]["L"]; h[1] = max(h[1], 6.5); return e, h
+        ik = w.copy()
+        if K_[0] > .001: w = ik * (1 - K_[0]) + led(P.H["chest"] + P.R["chest"] @ (S["arm_" + n]["head"] - S["chest"]["head"]))[1] * K_[0]
+        q_ = P.R["chest"].T @ (w - P.H["chest"]) - (S["fore_" + n]["tail"] - S["chest"]["head"]); P.turn("scap_" + n, rx(float(np.clip(-.34 * q_[2] + .10 * q_[1], -11, 14))))          # the shoulder blade goes with the arm, on and back and up: a third of the reach of a heavy animal comes from there
+        P.turn("stub_" + n, rx(4 * math.sin(t * 2 * math.pi + 1) * flutter)); 
+        if K_[0] > .001:
+            p = P.seat("arm_" + n); e, h = led(p); w = ik * (1 - K_[0]) + h * K_[0]; o = e - (p + w) / 2; pole = unit(pole) * (1 - K_[0]) + unit(o) * K_[0]
+        P.limb(("arm_" + n, "fore_" + n), w, pole); b = opened((blades or {}).get(n, FOLD)); k_ = min(1., max(0., (w[1] - 7.) / 14)); P.world("fist_" + n, Rot.from_rotvec(Rot.from_matrix(P.R["fore_" + n]).as_rotvec() * k_).as_matrix()); P.world("scythe_" + n, P.R["fore_" + n] @ spin(HINGE * (1, SW[n][0], SW[n][0]), b - SHUTAT))
         f = V(*(feet or {}).get(n, S["foot_" + n]["tail"])); P.chain(("thigh_" + n, "shin_" + n, "foot_" + n), f); P.world("toes_" + n, rx(-min(38, max(0, f[1] - 2.9) * 6)));
     for i in range(3): P.turn(f"wattle{i+1}", rx(3 * flutter * math.sin(t * 4 * math.pi)) @ rz(6 * flutter * math.sin(t * 2 * math.pi - .6 - .3 * i)))
     for h, (a, b, j) in dict(ht=("pelvis", "tail1", 0), **{k + n: (x if x in ("chest", "pelvis") else x + n, y + n, 0) for n in "lr" for k, x, y in (("hs_", "chest", "arm_"), ("he_", "arm_", "fore_"), ("hh_", "pelvis", "thigh_"), ("hk_", "thigh_", "shin_"))}).items():

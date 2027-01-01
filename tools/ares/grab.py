@@ -6,7 +6,7 @@ def doll(S, B):
     S.add("prey", "root", (0, 16, 60), (0, 32, 60)); flat = lambda *c: paint_(lambda q: (np.ones(q.P.shape) * np.array(c, float) * (1 + .10 * (vn(P_(q), 1.0, 901) - .5))[..., None], 0 * q.u, .2 + 0 * q.u), 1.2, .05); P_ = lambda q: np.floor(q.P)
     box = lambda x, y0, y1, w, d, c: B.loft("prey", [V(x, y0, 60), V(x, y0 + .05, 60), V(x, y1 - .05, 60), V(x, y1, 60)][::3], [w, w], flat(*c), [d, d], sides=4, F=(0, 0, -1), solid=False)
     box(0, 24, 32, 8, 8, (178, 126, 98)); box(0, 12, 24, 8, 4, (38, 128, 128)); box(6, 12, 24, 4, 4, (178, 126, 98)); box(-6, 12, 24, 4, 4, (178, 126, 98)); box(0, 0, 12, 8, 4, (54, 52, 128))
-FOLD = (-37, 15, -13)
+FOLD = (-21, 0, 0)
 def roar(keyed, S):
     """what held his mouth is gone: he rears up, it opens, and it does not stop opening. He shakes with it until he falls back on his knuckles"""
     sh = [(.95 + .07 * i, (20 + 3 * (i % 2), 3.2 * (-1) ** i, 5. * (-1) ** i)) for i in range(18)]; jw = [(1.0 + .09 * i, WIDE - 5 * (i % 2)) for i in range(13)]

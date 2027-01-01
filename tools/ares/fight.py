@@ -6,17 +6,25 @@ from naked import *
 import grab, chains, importlib.util as _u
 _s = _u.spec_from_file_location("ares_moves", Path(__file__).resolve().parent / "moves.py"); MV = _u.module_from_spec(_s); _s.loader.exec_module(MV)          # by its path: another tool on the way has a moves.py too
 pose, FOLD, SW, FPS = MV.pose, MV.FOLD, MV.SW, MV.FPS
-import gaits; gaits.FOLD_ = FOLD
+import gaits, blows; gaits.FOLD_ = FOLD
 W0, F0 = WRIST, None; DN = (-184, 0, 0)
+def clean(ks):
+    """in order, and of two keys nearly at once only the one written later"""
+    out = []
+    for i, (a, v) in sorted(enumerate(ks), key=lambda q: (q[1][0], q[0])):
+        if out and a - out[-1][0] < .022: out.pop()
+        out.append((a, v))
+    return out
 def sets(sec, K, loop=False):
-    """K: channel -> [(second, value)] -> one dict of settings a tick"""
+    """K: channel -> [(second, value)] -> one dict of settings a tick. None for a hand: where it stands"""
+    K = {k: clean(ks) for k, ks in K.items()}; K = {k: [(a, W0 if v is None else v) for a, v in ks] for k, ks in K.items()}; K = {k: [(a, np.array(v if np.ndim(v) else (-13. - v, 0., 0.), float)) for a, v in ks] if k.startswith("blade") else ks for k, ks in K.items()}          # a blade in degrees open, next to older moves that name turns
     n = round(sec * FPS) + (0 if loop else 1); tr = {k: through([(a * FPS, v) for a, v in ks], n) for k, ks in K.items()}; out = []
     for i in range(n):
         g = {k: np.asarray(v[i], float) for k, v in tr.items()}; one = lambda k: float(np.ravel(g[k])[0]) if k in g else 0.; vec = lambda k: tuple(g[k]) if k in g else (0., 0., 0.)
-        out.append(dict(x=one("x"), y=one("y"), z=one("z"), pitch=one("pitch"), roll=one("roll"), yaw=one("yaw"), chest=vec("chest"), neck=vec("neck"), head=vec("head"), jaw=one("jaw"), hands={s: np.array(g.get("hand_" + s, W0)) for s in "lr"}, blades={s: np.array(g.get("blade_" + s, FOLD), float) for s in "lr"}, feet={s: np.array(g.get("foot_" + s, (0., 0., 0.))) for s in "lr"}, tail=(one("tailside") if "tailside" in g else 6., one("tailup")), t=i / max(1, n - 1), tongue=one("tongue"), maskjaw=one("maskjaw")))
+        out.append(dict(x=one("x"), y=one("y"), z=one("z"), pitch=one("pitch"), roll=one("roll"), yaw=one("yaw"), chest=vec("chest"), neck=vec("neck"), head=vec("head"), jaw=one("jaw"), hands={s: np.array(g.get("hand_" + s, W0)) for s in "lr"}, blades={s: np.array(g.get("blade_" + s, FOLD), float) for s in "lr"}, feet={s: np.array(g.get("foot_" + s, (0., 0., 0.))) for s in "lr"}, tail=(one("tailside") if "tailside" in g else 6., one("tailup")), t=i / max(1, n - 1), tongue=one("tongue"), maskjaw=one("maskjaw"), mask=one("mask"), fk={s: tuple(float(v) for v in g["fk_" + s]) if "fk_" + s in g else (0., 50., -60., 50., -50.) for s in "lr"}))
     return out
 def mix(a, b, w):
-    f = lambda x, y: {k: f(x[k], y[k]) for k in x} if isinstance(x, dict) else tuple(f(p, q) for p, q in zip(x, y)) if isinstance(x, tuple) else x * (1 - w) + y * w; return f(a, b)
+    f = lambda x, y: {k: f(x[k], y[k]) if k in x and k in y else x.get(k, y.get(k)) for k in {**x, **y}} if isinstance(x, dict) else tuple(f(p, q) for p, q in zip(x, y)) if isinstance(x, tuple) else x * (1 - w) + y * w; return f(a, b)
 def behind(P, hz=2.1, damp=.34):
     """what hangs on a heavy trunk does not stop when it stops: how far it is behind or beyond it, tick by tick (a soft spring, starts and ends at rest)"""
     w = 2 * math.pi * hz; x, v, out = P[0], 0., []
@@ -33,16 +41,23 @@ def loosen(rows):
 def draw(S, rows, turned=None):
     """hands are given for the left side and turned over for the right; feet as shifts from where they stand. turned(i): (roll, yaw) with which hands and feet go along: he tumbles as one lump"""
     from scipy.ndimage import gaussian_filter1d, maximum_filter1d
-    F = {s: S["foot_" + s]["tail"] for s in "lr"}; rows = [dict(r) for r in rows]
+    F = {s: S["foot_" + s]["tail"] for s in "lr"}; rows = [{"fk": {q: (0., 50., -60., 50., -50.) for q in "lr"}, **r} for r in rows]
     for go in range(4):
         out = []
         for i, r in enumerate(rows):
             q = dict(r); h = {s: SW[s] * r["hands"][s] for s in "lr"}; ft = {s: F[s] + SW[s] * r["feet"][s] for s in "lr"}
             if turned:
                 a, b = turned(i); H = S["pelvis"]["head"] + V(0, r["y"], r["z"]); R = ry(b) @ rz(a); h = {s: H + R @ (h[s] - H) for s in "lr"}; ft = {s: H + R @ (ft[s] - H) for s in "lr"}; q["roll"] = r["roll"] + a; q["yaw"] = r["yaw"] + b
-            q["hands"], q["feet"] = h, ft; q["blades"] = {s: tuple(v) for s, v in r["blades"].items()}; out.append(pose(S, **q))
+            q["hands"], q["feet"] = h, ft; q["blades"] = {s: float(MV.opened(v)) for s, v in r["blades"].items()}; out.append(pose(S, **q))
         low = np.array([min(1.2 - min(P.at("jaw", JAW_AT(0, -8, -25))[1], P.at("jaw", JAW_AT(0, -6.5, -30))[1], P.at("mask", HEAD_AT(0, 1, -31))[1]), 99) for P in out])
-        if low.max() <= 0 or go == 3: break
+        tip = {s: np.array([max(0., 1.4 - min(P.at("scythe_" + s, SW[s] * (WRIST + V(9.2, 8, 41)))[1], P.at("scythe_" + s, SW[s] * (WRIST + V(8.9, 1, 27)))[1])) if r["fk"][s][0] > .5 and MV.opened(r["blades"][s]) > 50 else 0. for r, P in zip(rows, out)]) for s in "lr"}; end = np.array([max(0., 2.2 - P.tail("tail4")[1]) for P in out])
+        if (low.max() <= 0 and max(t.max() for t in tip.values()) <= .3 and end.max() <= .3) or go == 3: break
+        for s in "lr":          # and the floor stops an open blade: the forearm lies flatter
+            if tip[s].max() > .3:
+                up = gaussian_filter1d(maximum_filter1d(tip[s], 3, mode="nearest"), .8, mode="nearest") * 1.25
+                for r, d in zip(rows, up): k = r["fk"][s]; r["fk"] = {**r["fk"], s: (*k[:4], k[4] + d)}
+        if end.max() > .3:          # and the tail: standing up he leans on it
+            for r, d in zip(rows, gaussian_filter1d(maximum_filter1d(end, 3, mode="nearest"), 1., mode="nearest")): r["tail"] = (r["tail"][0], r["tail"][1] - 2.2 * d)
         up = gaussian_filter1d(maximum_filter1d(np.maximum(0, low), 5, mode="nearest"), 1.3, mode="nearest") / .78                          # the floor stops the chin: the neck gives way, spread over some ticks
         for r, d in zip(rows, up): r["neck"] = (r["neck"][0] + d, *r["neck"][1:])
     return out
@@ -73,29 +88,13 @@ def butt(mouth):
         K = {k: [q for q in K.get(k, []) if q[0] < add[k][0][0] - .02] + add[k] if k != "hand_r" else add[k] for k in {*K, *add}}
         return sets(1.9, mouthed(K, mouth, [(.1, 0.), (.38, 26.), (.50, 34.), (.56, -7.), (.8, 4.), (1.04, 42.), (1.16, 46.), (1.22, -7.), (1.6, 0.), (1.9, 0.)])), dict(strikes=[(9, 12, "skull", 3.5), (21, 25, "skull", 4)], events=[(9, "swish"), (11, "snap"), (21, "swish"), (24, "snap")], open=[28, 37], tells=[0, 9])
     return sets(1.25, mouthed(K, mouth, [(.1, 0.), (.38, 26.), (.50, 34.), (.56, -7.), (1.0, 0.)])), dict(strikes=[(9, 12, "skull", 3.5)], events=[(9, "swish"), (11, "snap")], open=[15, 24], tells=[0, 9])
-def hook(mouth, right=False):
-    """the folded blade swings out and comes round flat through everything in front of him; he throws his shoulder after it"""
-    K = dict(z=[(0, 0), (.50, 5), (.66, -8), (.95, -8), (1.5, 0)], y=[(0, 0), (.5, 1), (.68, -3), (1.5, 0)], roll=[(0, 0), (.5, -9), (.68, 10), (.95, 8), (1.5, 0)], yaw=[(0, 0), (.5, -13), (.70, 15), (.95, 13), (1.5, 0)], pitch=[(0, 0), (.5, 3), (.7, -4), (1.5, 0)], neck=[(0, (0, 0, 0)), (.5, (8, 8, 0)), (.7, (12, -12, 0)), (1.5, (0, 0, 0))], head=[(0, (0, 0, 0)), (.5, (0, 0, 12)), (.7, (0, 0, -12)), (1.5, (0, 0, 0))], hand_l=[(0, W0), (.20, (27, 18, -16)), (.50, (35, 24, -16)), (.60, (28, 18, -42)), (.70, (6, 15, -56)), (.80, (-2, 13, -50)), (1.0, (2, 11, -44)), (1.25, (16, 15, -26)), (1.5, W0)], blade_l=[(0, FOLD), (.20, (-90, -20, -10)), (.50, (-150, -74, 0)), (.60, (-176, -38, 0)), (.70, (-180, 30, 0)), (.80, (-182, 62, 0)), (1.0, (-178, 64, 0)), (1.25, (-90, 18, -10)), (1.5, FOLD)], tailside=[(0, 6), (1.5, 6)], tailup=[(0, 0), (.5, -6), (.7, 8), (1.5, 0)])
-    return sets(1.5, mouthed(flip(K) if right else K, mouth, [(.1, 0.), (.5, 16.), (.7, 30.), (1.3, 0.)])), dict(strikes=[(11, 16, "blade" + ("R" if right else "L"), 4)], events=[(11, "swish")], open=[18, 29], tells=[0, 11])
-def pound(mouth):
-    """up on his hind legs, and both iron fists and the chin come down together"""
-    K = dict(pitch=[(0, 0), (.65, 27), (.92, 30), (1.08, -3), (1.5, -4), (2.2, 0)], y=[(0, 0), (.65, 0), (.92, 1), (1.08, -4), (1.5, -4), (2.2, 0)], z=[(0, 0), (.65, 5), (.92, 5), (1.08, -9), (1.5, -8), (2.2, 0)], neck=[(0, (0, 0, 0)), (.65, (-10, 0, 0)), (.92, (-4, 0, 0)), (1.08, (14, 0, 0)), (1.5, (12, 0, 0)), (2.2, (0, 0, 0))], head=[(0, (0, 0, 0)), (.65, (-14, 0, 0)), (.92, (-16, 0, 0)), (1.08, (2, 0, 0)), (2.2, (0, 0, 0))], hand_l=[(0, W0), (.30, (20, 30, -32)), (.65, (22, 62, -34)), (.92, (20, 68, -30)), (1.02, (13, 34, -56)), (1.08, (11, 8, -50)), (1.5, (11, 7, -48)), (1.85, (15, 13, -30)), (2.1, W0), (2.2, W0)], blade_l=[(0, FOLD), (.65, (-52, 10, -18)), (.92, (-56, 10, -18)), (1.08, (-30, 20, -14)), (2.2, FOLD)], tailup=[(0, 0), (.65, -30), (1.08, 12), (2.2, 0)]); K["hand_r"] = K["hand_l"]; K["blade_r"] = K["blade_l"]
-    if mouth:          # and once more, a stride further on: whoever stepped back stands under it
-        add = dict(pitch=[(1.28, -3), (1.62, 20), (1.72, 21), (1.86, -4), (2.25, -4), (2.95, 0)], y=[(1.28, -4), (1.62, 0), (1.72, 1), (1.86, -5), (2.25, -5), (2.95, 0)], z=[(1.28, -7), (1.62, 2), (1.72, 0), (1.86, -13), (2.25, -12), (2.95, 0)], neck=[(1.28, (12, 0, 0)), (1.62, (-8, 0, 0)), (1.72, (-4, 0, 0)), (1.86, (15, 0, 0)), (2.25, (13, 0, 0)), (2.95, (0, 0, 0))], head=[(1.28, (2, 0, 0)), (1.66, (-14, 0, 0)), (1.86, (2, 0, 0)), (2.95, (0, 0, 0))], hand_l=[(1.24, (11, 7, -50)), (1.62, (21, 56, -36)), (1.72, (19, 60, -34)), (1.80, (13, 32, -58)), (1.86, (11, 8, -54)), (2.25, (11, 7, -52)), (2.6, (15, 13, -30)), (2.85, W0), (2.95, W0)], blade_l=[(1.24, (-30, 20, -14)), (1.66, (-54, 10, -18)), (1.86, (-30, 20, -14)), (2.95, FOLD)], tailup=[(1.24, 8), (1.66, -28), (1.86, 12), (2.95, 0)])
-        K = {k: [q for q in K[k] if q[0] < add[k][0][0] - .02] + add[k] for k in add}; K["hand_r"] = K["hand_l"]; K["blade_r"] = K["blade_l"]
-        return sets(2.95, mouthed(K, mouth, [(.2, 0.), (.65, 30.), (.9, 38.), (1.08, 0.), (1.3, 12.), (1.7, 44.), (1.86, 0.), (2.2, 10.), (2.6, 0.), (2.95, 0.)])), dict(strikes=[(20, 23, "fistL", 6), (20, 23, "fistR", 6), (35, 39, "fistL", 6), (35, 39, "fistR", 6)], events=[(14, "groan"), (22, "slam"), (30, "groan"), (37, "slam")], open=[42, 57], tells=[0, 20])
-    return sets(2.2, mouthed(K, mouth, [(.2, 0.), (.65, 30.), (.9, 38.), (1.08, 0.), (1.4, 10.), (1.8, 0.)])), dict(strikes=[(20, 23, "fistL", 6), (20, 23, "fistR", 6)], events=[(14, "groan"), (22, "slam")], open=[26, 42], tells=[0, 20])
 def drop(mouth):
     """you crawl under him: he simply stops holding himself up"""
     K = dict(y=[(0, 0), (.35, 4), (.55, 5), (.68, -15), (1.1, -15), (1.7, 0)], pitch=[(0, 0), (.5, 4), (.68, 0), (1.7, 0)], roll=[(0, 0), (.55, -3), (.68, 3), (.9, -4), (1.1, 3), (1.7, 0)], neck=[(0, (0, 0, 0)), (.5, (-2, 0, 0)), (.68, (14, 0, 0)), (1.1, (14, 0, 0)), (1.7, (0, 0, 0))], head=[(0, (0, 0, 0)), (.5, (-10, 0, 0)), (.68, (8, 0, 0)), (1.7, (0, 0, 0))], hand_l=[(0, W0), (.5, W0), (.70, (25, 6.5, -18)), (1.15, (25, 6.5, -18)), (1.4, (20, 12, -16)), (1.6, W0), (1.7, W0)], tailup=[(0, 0), (.5, -12), (.7, 8), (1.7, 0)]); K["hand_r"] = K["hand_l"]
     return sets(1.7, mouthed(K, mouth, [(.1, 0.), (.5, 20.), (.7, 40.), (1.2, 0.)])), dict(strikes=[(11, 15, "belly", 5)], events=[(13, "slam")], open=[16, 30], tells=[0, 11])
-def back(mouth, right=False):
-    """the blade already lies pointing at you when you stand behind him: he rips it out and round without looking"""
-    K = dict(yaw=[(0, 0), (.38, 9), (.62, -24), (.85, -22), (1.4, 0)], roll=[(0, 0), (.38, 6), (.62, -9), (1.4, 0)], z=[(0, 0), (.38, -4), (.62, 5), (1.4, 0)], y=[(0, 0), (.6, -2), (1.4, 0)], neck=[(0, (0, 0, 0)), (.38, (2, -10, 0)), (.62, (4, 26, 0)), (.85, (4, 24, 0)), (1.4, (0, 0, 0))], head=[(0, (0, 0, 0)), (.62, (0, 12, 10)), (1.4, (0, 0, 0))], hand_l=[(0, W0), (.22, (24, 14, -12)), (.38, (20, 16, -20)), (.52, (35, 9, 2)), (.64, (35, 7, 18)), (.76, (28, 7, 20)), (.88, (22, 7, 20)), (1.15, (24, 11, -4)), (1.4, W0)], blade_l=[(0, FOLD), (.38, (-14, -30, 0)), (.52, (-4, 50, 0)), (.64, (-2, 2, 0)), (.76, (-2, -48, 0)), (.90, (-4, -74, 0)), (1.4, FOLD)], tailside=[(0, 6), (.5, 16), (1.4, 6)], tailup=[(0, 0), (.38, -14), (.6, 46), (.88, 40), (1.4, 0)])
-    return sets(1.4, mouthed(flip(K) if right else K, mouth, [(.1, 0.), (.4, 18.), (.62, 30.), (1.2, 0.)])), dict(strikes=[(9, 18, "blade" + ("R" if right else "L"), 4), (11, 17, "tail", 2.5)], events=[(9, "swish")], open=[18, 27], behind=True, tells=[0, 9])
 def leap(mouth):
     """all four off the ground. He does not jump at you, he throws himself away in your direction"""
-    K = dict(y=[(0, 0), (.50, -9), (.60, -4), (.78, 19), (.92, 20), (1.10, -5), (1.35, -6), (2.0, 0)], z=[(0, 0), (.5, 9), (.62, -4), (1.1, -8), (1.4, -7), (2.0, 0)], pitch=[(0, 0), (.50, 8), (.64, 19), (.90, 10), (1.10, -6), (1.4, -5), (2.0, 0)], neck=[(0, (0, 0, 0)), (.5, (4, 0, 0)), (.8, (-4, 0, 0)), (1.10, (20, 0, 0)), (1.4, (17, 0, 0)), (2.0, (0, 0, 0))], head=[(0, (0, 0, 0)), (.5, (-6, 0, 0)), (.9, (6, 0, 0)), (2.0, (0, 0, 0))], hand_l=[(0, W0), (.52, (18, 6.5, -14)), (.66, (19, 24, -26)), (.85, (22, 42, -42)), (1.02, (16, 30, -58)), (1.10, (14, 7, -52)), (1.45, (14, 7, -50)), (1.75, (16, 13, -30)), (1.95, W0), (2.0, W0)], foot_l=[(0, (0, 0, 0)), (.56, (0, 0, 0)), (.72, (0, 12, 10)), (.95, (0, 17, 4)), (1.12, (0, 0, -4)), (1.6, (0, 0, -4)), (1.8, (0, 3, 0)), (2.0, (0, 0, 0))], blade_l=[(0, FOLD), (.5, (-20, 12, -10)), (.85, (-64, -24, -22)), (1.10, (-34, -20, -14)), (2.0, FOLD)], tailup=[(0, 0), (.5, 16), (.8, -26), (1.1, 12), (2.0, 0)])
+    K = dict(y=[(0, 0), (.50, -9), (.60, -4), (.78, 19), (.92, 20), (1.10, -5), (1.35, -6), (2.0, 0)], z=[(0, 0), (.5, 9), (.62, -4), (1.1, -8), (1.4, -7), (2.0, 0)], pitch=[(0, 0), (.50, 8), (.64, 19), (.90, 10), (1.10, -6), (1.4, -5), (2.0, 0)], neck=[(0, (0, 0, 0)), (.5, (4, 0, 0)), (.8, (-4, 0, 0)), (1.10, (20, 0, 0)), (1.4, (17, 0, 0)), (2.0, (0, 0, 0))], head=[(0, (0, 0, 0)), (.5, (-6, 0, 0)), (.9, (6, 0, 0)), (2.0, (0, 0, 0))], hand_l=[(0, W0), (.52, (18, 6.5, -14)), (.66, (19, 24, -26)), (.85, (22, 42, -42)), (1.02, (16, 30, -58)), (1.10, (14, 7, -52)), (1.45, (14, 7, -50)), (1.75, (16, 13, -30)), (1.95, W0), (2.0, W0)], foot_l=[(0, (0, 0, 0)), (.56, (0, 0, 0)), (.72, (0, 12, 10)), (.95, (0, 17, 4)), (1.12, (0, 0, -4)), (1.6, (0, 0, -4)), (1.8, (0, 3, 0)), (2.0, (0, 0, 0))], blade_l=[(0, 8.), (2.0, 8.)], tailup=[(0, 0), (.5, 16), (.8, -26), (1.1, 12), (2.0, 0)])
     for k in ("hand", "foot", "blade"): K[k + "_r"] = K[k + "_l"]
     rows = sets(2.0, mouthed(K, mouth, [(.3, 0.), (.6, 20.), (.9, 50.), (1.1, 4.), (1.7, 0.)])); rd = [round(7.0 * float(sm(np.array(i / 20), .52, 1.12)), 3) for i in range(len(rows))]
     return rows, dict(road=rd, strikes=[(18, 23, "fistL", 5), (18, 23, "fistR", 5), (17, 23, "skull", 4)], events=[(11, "launch"), (22, "slam")], open=[26, 39], tells=[0, 11])
@@ -109,17 +108,39 @@ def spill(mouth, right=False):
     K = dict(y=[(0, -3), (.16, -8), (.34, -19), (.5, -17.5), (.7, -19), (1.7, -19), (2.1, -14), (2.6, -6), (3.1, 0)], z=[(0, -4), (.2, -10), (.5, -4), (1.7, 0), (3.1, 0)], pitch=[(0, -3), (.2, -10), (.36, -3), (.55, 2), (1.0, 0), (1.7, 0), (2.15, 7), (2.6, 2), (3.1, 0)], roll=[(0, 0), (.2, 8), (.40, 25), (.7, 20), (1.2, 23), (1.7, 21), (2.2, 7), (2.7, -3), (3.1, 0)], yaw=[(0, 0), (.3, 6), (.9, 13), (1.6, 11), (2.4, 2), (3.1, 0)],
              chest=[(0, (0, 0, 0)), (.3, (-4, 0, 0)), (.7, (7, 0, -7)), (1.7, (6, 0, -6)), (2.4, (0, 0, 0)), (3.1, (0, 0, 0))], neck=[(0, (4, 0, 0)), (.18, (-4, 0, 0)), (.36, (22, 0, -8)), (.50, (-2, 0, -10)), (.78, (24, 0, -8)), (.92, (-2, 0, -10)), (1.18, (24, 0, -8)), (1.32, (-2, 0, -10)), (1.7, (8, 0, -8)), (2.2, (4, 0, 0)), (3.1, (0, 0, 0))], head=[(0, (0, 0, 0)), (.34, (12, 0, 12)), (.50, (-10, 0, -10)), (.78, (12, 0, 10)), (.92, (-10, 0, -12)), (1.18, (12, 0, 12)), (1.32, (-10, 0, -8)), (1.8, (0, 0, 0)), (3.1, (0, 0, 0))],
              hand_l=[(0, (17, 9, -26)), (.18, (22, 6.5, -24)), (.40, (30, 6.5, -6)), (.9, (33, 6.5, 2)), (1.7, (31, 6.5, -2)), (1.95, (26, 10, -14)), (2.15, (22, 6.5, -24)), (2.7, (18, 9, -18)), (2.9, W0), (3.1, W0)], hand_r=[(0, (17, 11, -20)), (.2, (21, 6.5, -32)), (.45, (27, 6.5, -36)), (.9, (28, 6.5, -32)), (1.7, (27, 6.5, -30)), (2.35, (24, 6.5, -26)), (2.55, (19, 12, -20)), (2.75, W0), (3.1, W0)], foot_l=[(0, (0, 0, 0)), (.3, (4, 1, 14)), (.9, (9, 0, 16)), (1.8, (8, 0, 12)), (2.15, (3, 4, 2)), (2.4, (0, 0, 0)), (3.1, (0, 0, 0))], foot_r=[(0, (0, 0, 0)), (.3, (2, 1, 9)), (.9, (3, 0, 8)), (1.8, (3, 0, 6)), (2.35, (2, 4, 0)), (2.6, (0, 0, 0)), (3.1, (0, 0, 0))],
-             blade_l=[(0, FOLD), (.4, (-40, -30, -20)), (1.7, (-44, -28, -18)), (2.6, FOLD), (3.1, FOLD)], tailside=[(0, 6), (.4, 26), (1.3, 20), (2.4, 6), (3.1, 6)], tailup=[(0, -10), (.3, -30), (.8, 4), (1.7, 8), (3.1, 0)])
+             blade_l=[(0, 8.), (.4, 14.), (1.7, 14.), (2.6, 8.), (3.1, 8.)], tailside=[(0, 6), (.4, 26), (1.3, 20), (2.4, 6), (3.1, 6)], tailup=[(0, -10), (.3, -30), (.8, 4), (1.7, 8), (3.1, 0)])
     return sets(3.1, mouthed(flip(K) if right else K, mouth, b)), dict(strikes=[(3, 30, "body", 4), (8, 10, "skull", 4), (16, 18, "skull", 4), (24, 26, "skull", 4.5)], events=[(1, "skid"), (7, "fall"), (10, "snap"), (18, "snap"), (26, "snap"), (38, "groan"), (43, "thud")], open=[32, 58], tells=[0, 4])
+def blow(f, right=False, *a):
+    """one of blows.py: (seconds, channels, jaw, what the script knows) -> as the others here"""
+    def made(mouth):
+        sec, K, jaw, x = f(*a); K = dict(K)
+        if "tongue" in K or f.__name__ in ("roar", "burst"): K = {**K, "jaw": jaw, "maskjaw": [(0, 0. if f.__name__ in ("roar", "burst") else 14.), (.5, 14.), (sec - .25, 14.), (sec, 0.)]} if mouth else K
+        else: K = mouthed(K, mouth, jaw)
+        if right:
+            K = flip(K); sw = lambda n: n[:-1] + "RL"[n[-1] == "R"] if n[-1] in "LR" and n[:-1] in ("blade", "fist") else n; x = {**x, "strikes": [(p, q, sw(l), w) for p, q, l, w in x["strikes"]]}
+        return sets(sec, K), x
+    return made
 def frenzy(mouth):
-    """phase 3: nothing in him says stop. Four blows in one breath, left, right, left and the face"""
-    a, _ = hook(1); b, _ = hook(1, True); c, _ = butt(1); rows = []; seq = [(a, 2, 18), (b, 5, 18), (a, 5, 18), (c, 3, 25)]; st = []; ev = []
-    for i, (m, f, t) in enumerate(seq):
-        p = m[f:t]; n0 = len(rows)
-        if rows:
-            for j in range(4): p[j] = mix(rows[-1], p[j], (j + 1) / 5)
-        rows += p; h = {0: "bladeL", 1: "bladeR", 2: "bladeL", 3: "skull"}[i]; lo, hi = (11, 16) if i < 3 else (9, 12); st.append((n0 + lo - f, n0 + hi - f, h, 3.2 if i < 3 else 4.5)); ev.append((n0 + lo - f, "swish"))
-    return rows, dict(road=[round(3.4 * i / (len(rows) - 1), 3) for i in range(len(rows))], strikes=st, events=ev, open=[len(rows) - 7, len(rows) - 1], tells=[0, 9], links=[13, 26])
+    """phase 3: nothing in him says stop. Left, right, the first blade again from above, and the face: each grown out of the one before"""
+    made = [f(mouth) for f in (blow(blows.sweep), blow(blows.sweep, True), blow(blows.chop), butt)]; parts = [(made[0], 3)]; now = made[0]
+    for m, warn in zip(made[1:], (.46, .42, .44)): now = flowed(now, m, warn, 7); parts.append((now, 0))
+    rows, st, ev, links = [], [], [], []
+    for i, ((r, x), a) in enumerate(parts):
+        b = len(r) if i == 3 else max(q[1] for q in x["strikes"]) + 2; n0 = len(rows); links += [n0] * (i > 0); rows += r[a:b]; st += [(n0 + q[0] - a, n0 + q[1] - a, q[2], q[3] * .8) for q in x["strikes"]]; ev += [(n0 + t - a, w) for t, w in x["events"] if a <= t < b]
+    n = len(rows); return rows, dict(road=[round(3.6 * min(1, i / (n - 12)), 3) for i in range(n)], strikes=st, events=ev, open=[n - 12, n - 2], tells=[0, 9], links=links)
+def flowed(A, B, warn, over=9):
+    """B, begun where A has ended: no standing up straight in between. warn: seconds in which it can still be read"""
+    (ra, xa), (rb, xb) = A, B; last = max(q[1] for q in xa["strikes"]) + 2; first = min(q[0] for q in xb["strikes"]); d = max(0, first - round(warn * FPS)); rows = [dict(q) for q in rb[d:]]
+    for j in range(min(over, len(rows))): w = (j + 1) / (over + 1); rows[j] = mix(ra[min(len(ra) - 1, last + int(.4 * j))], rows[j], w * w * (3 - 2 * w))
+    for n in "lr":          # the arm that has struck goes home its own way, lifted and folding, while the rest of him is already at the next thing. Unless it is this arm again
+        if max(r["fk"][n][0] for r in rb) > .05 or max(r["fk"][n][0] for r in ra) < .05: continue
+        left = len(ra) - last
+        for j in range(min(left, len(rows))):
+            q, w = ra[last + j], max(0., (j - left + 7) / 7); g = lambda a_, b_: np.asarray(a_, float) * (1 - w) + np.asarray(b_, float) * w; k = rb[min(len(rb) - 1, d + j)]
+            rows[j] = {**rows[j], "hands": {**rows[j]["hands"], n: g(q["hands"][n], k["hands"][n])}, "fk": {**rows[j]["fk"], n: tuple(g(q["fk"][n], k["fk"][n]))}, "blades": {**rows[j]["blades"], n: g(q["blades"][n], k["blades"][n])}}
+    cut = lambda q: [t - d for t in q]; x = {**xb, "strikes": [(p - d, q - d, l, w) for p, q, l, w in xb["strikes"]], "events": [(max(1, t - d), w) for t, w in xb["events"] if t - d > -4], "open": cut(xb["open"]), "tells": [0, first - d]}; x.pop("links", None)
+    if "road" in xb: x["road"] = [v - xb["road"][d] for v in xb["road"][d:]]
+    return rows, x
 # ---------------------------------------------------------------- what happens to him
 def stagger(mouth):
     K = dict(z=[(0, 0), (.14, 12), (.5, 9), (1.0, 6), (1.8, 0)], y=[(0, 0), (.16, -7), (.6, -9), (1.2, -5), (1.8, 0)], roll=[(0, 0), (.14, 12), (.4, -10), (.8, 6), (1.8, 0)], pitch=[(0, 0), (.14, 8), (.5, -4), (1.8, 0)], neck=[(0, (0, 0, 0)), (.14, (20, 20, 0)), (.42, (4, -22, 0)), (.8, (10, 10, 0)), (1.8, (0, 0, 0))], head=[(0, (0, 0, 0)), (.14, (6, 0, 24)), (.42, (0, 0, -20)), (.9, (0, 0, 10)), (1.8, (0, 0, 0))], hand_l=[(0, W0), (.14, W0), (.28, (24, 12, -14)), (.40, (26, 6.5, -14)), (1.3, (26, 6.5, -14)), (1.5, (20, 11, -15)), (1.65, W0), (1.8, W0)], tailup=[(0, 0), (.15, -22), (.6, 8), (1.8, 0)]); return sets(1.8, mouthed(K, mouth, [(.0, 0.), (.16, 44.), (.5, 14.), (1.4, 0.)])), dict(events=[(1, "pain"), (8, "thud")], open=[2, 32])
@@ -141,10 +162,6 @@ def topple(mouth):
     """weakened and blind he goes over his own hands, over and down, biting all the way"""
     K = dict(y=[(0, -2), (.35, -7), (.7, -14), (1.0, -16), (3.0, -17)], z=[(0, 0), (.35, -10), (1.0, -12), (3.0, -12)], pitch=[(0, 0), (.35, -14), (.8, -7), (3.0, -6)], roll=[(0, 0), (.35, 6), (.8, 17), (1.1, 14), (3.0, 15)], neck=[(0, (8, 0, 0)), (.3, (26, 0, 0)), (.6, (18, -14, 0)), (.85, (20, 12, 0)), (1.1, (18, -12, 0)), (1.35, (17, 6, 0)), (1.8, (11, 0, 0)), (3.0, (10, 0, 0))], head=[(0, (0, 0, 0)), (.6, (0, 0, 20)), (.85, (0, 0, -18)), (1.35, (0, 0, 10)), (3.0, (0, 0, 14))], hand_l=[(0, (16, 12, -24)), (.3, (18, 7, -34)), (.8, (30, 6.5, -26)), (3.0, (30, 6.5, -26))], hand_r=[(0, (16, 12, -20)), (.35, (14, 10, -6)), (.8, (16, 6.5, 4)), (3.0, (16, 6.5, 4))], tailup=[(0, 0), (.35, -30), (.9, 14), (3.0, 17)])
     return sets(3.0, mouthed(K, mouth, [(0., 20.), (.3, 50.), (.45, 0.), (.6, 46.), (.75, 0.), (.9, 40.), (1.05, 4.), (1.3, 22.), (3.0, 20.)])) , dict(events=[(6, "launch"), (9, "snap"), (14, "slam"), (15, "snap"), (21, "snap"), (30, "breath")])
-def burst(mouth):
-    """out of the silence: everything at once, upwards, and the mouth first"""
-    K = dict(y=[(0, -17), (.3, -18), (.55, 12), (.8, 4), (1.1, -4), (2.0, 0)], z=[(0, -12), (.3, 0), (.6, -6), (2.0, 0)], pitch=[(0, -6), (.3, -4), (.55, 34), (.85, 28), (1.12, -4), (2.0, 0)], roll=[(0, 15), (.3, 8), (.6, 0), (2.0, 0)], neck=[(0, (10, 0, 0)), (.3, (8, 0, 0)), (.55, (-6, 0, 0)), (.85, (2, 0, 0)), (1.12, (18, 0, 0)), (2.0, (0, 0, 0))], head=[(0, (0, 0, 14)), (.3, (0, 0, 0)), (.55, (4, 0, 0)), (.85, (8, 0, 0)), (2.0, (0, 0, 0))], hand_l=[(0, (30, 6.5, -26)), (.3, (26, 6.5, -20)), (.55, (36, 62, -18)), (.85, (38, 60, -24)), (1.12, (20, 6.5, -32)), (1.5, (20, 6.5, -30)), (1.75, (17, 11, -20)), (2.0, W0)], blade_l=[(0, FOLD), (.3, FOLD), (.55, (-100, -40, 0)), (.85, (-104, -40, 0)), (1.12, (-60, -20, -14)), (2.0, FOLD)], tailup=[(0, 17), (.5, -30), (1.1, 12), (2.0, 0)]); K["hand_r"] = [((0, (16, 6.5, 4)) if t == 0 else (t, v)) for t, v in K["hand_l"]]; K["blade_r"] = K["blade_l"]
-    return sets(2.0, mouthed(K, 1, [(0., 20.), (.3, 0.), (.55, 60.), (.85, 63.), (1.12, 20.), (1.9, 0.)])), dict(strikes=[(21, 24, "fistL", 4), (21, 24, "fistR", 4)], events=[(7, "burst"), (11, "roar"), (22, "slam")])
 def die(mouth):
     """he still comes at you. Halfway the arms forget what they were for"""
     K = dict(z=[(0, 0), (.5, -8), (1.0, -13), (1.5, -14), (5.0, -14)], y=[(0, 0), (.5, -3), (.75, -7), (1.0, -5), (1.5, -12), (2.1, -17), (5.0, -18)], pitch=[(0, 0), (.5, 4), (.75, -7), (1.0, -3), (1.5, -7), (5.0, -6)], roll=[(0, 0), (.75, -7), (1.1, 5), (1.9, 12), (2.3, 14), (5.0, 14)], neck=[(0, (0, 0, 0)), (.5, (10, 8, 0)), (.75, (16, -8, 0)), (1.1, (20, 8, 0)), (1.6, (18, 0, 0)), (2.3, (11, -6, 0)), (3.0, (12, -6, 0)), (3.3, (10, -6, 0)), (5.0, (10, -6, 0))], head=[(0, (0, 0, 0)), (.75, (0, 0, -12)), (2.3, (0, 0, 16)), (5.0, (0, 0, 16))], hand_l=[(0, W0), (.3, (17, 15, -30)), (.5, (17, 6.5, -36)), (1.3, (18, 6.5, -36)), (1.9, (28, 6.5, -32)), (5.0, (29, 6.5, -32))], hand_r=[(0, W0), (.7, W0), (.95, (16, 12, -28)), (1.1, (15, 6.5, -32)), (1.6, (17, 6.5, -28)), (2.1, (24, 6.5, -10)), (5.0, (24, 6.5, -8))], tailup=[(0, 0), (1.0, -14), (2.2, 15), (5.0, 17)])
@@ -153,6 +170,7 @@ def rumble(mouth):
     """phase 1 has no voice to speak of: a roar that cannot get out shakes the steel"""
     sh = [(.5 + .07 * i, (8, 7. * (-1) ** i, 0)) for i in range(16)]; K = dict(y=[(0, 0), (.4, -4), (1.6, -3), (2.0, 0)], pitch=[(0, 0), (.4, -3), (1.6, 4), (2.0, 0)], neck=[(0, (0, 0, 0)), *sh, (2.0, (0, 0, 0))], head=[(0, (0, 0, 0)), *[(t, (4, 0, -1.6 * v[1])) for t, v in sh], (2.0, (0, 0, 0))], tailup=[(0, 0), (.5, -16), (1.5, -12), (2.0, 0)]); return sets(2.0, K), dict(events=[(8, "groan"), (12, "roar")])
 # ---------------------------------------------------------------- all of it
+ONLY = None          # for looking: draw only these
 def all_(S, body):
     """body 1, 2, 3 -> name: (poses, seconds, loops, what the script knows)"""
     global GALLOP; GALLOP = GALLOPS[body == 3]; m = body > 1; out = {}; d = lambda r, **k: draw(S, r, **k); MV.SHUT[0] = 0. if body == 3 else 7.
@@ -163,16 +181,21 @@ def all_(S, body):
     for k, z in (("turn_r", -1), ("turn_l", 1)): out[k] = (d(gaits.turn(z, J_)), gaits.TURN["n"] / FPS, True, dict(turns=gaits.TURN["rate"]))
     for w, z in (("+", 1), ("-", -1)): out["gaze" + w] = (d(gaits.gaze(z)), .15, True, {})
     for w, z in (("+", 1), ("-", -1)): out["surge" + w] = (d(gaits.surge(z)), .15, True, {})
-    for name, f in dict(ram=ram, butt=butt, hook_l=hook, hook_r=lambda q: hook(q, True), pound=pound, drop=drop, back_l=back, back_r=lambda q: back(q, True), leap=leap, stagger=stagger, pant=pant, crash=crash, skid=skid, spill_l=spill, spill_r=lambda q: spill(q, True)).items(): r, x = f(m); out[name] = (d(loosen(r)), (len(r) - 1) / FPS, False, x)
-    if body == 1: r, x = rumble(0); out["roar"] = (d(r), 2.0, False, x); r, x = rub(0); out["rub"] = (d(r), 5.4, False, x)
+    lay = dict(ram=ram, butt=butt, sweep_l=blow(blows.sweep), sweep_r=blow(blows.sweep, True), chop_l=blow(blows.chop), chop_r=blow(blows.chop, True), stomp=blow(blows.stomp, False, body > 1), drop=drop, back_l=blow(blows.back), back_r=blow(blows.back, True), leap=leap, stagger=stagger, pant=pant, crash=crash, skid=skid, spill_l=spill, spill_r=lambda q: spill(q, True))
+    if body == 1: lay.update(roar=rumble, rub=rub)
     else:
-        M = {k: (v, s) for k, v, s in (("scissor", MV.scissor(S), 1.7), ("harpoon", MV.harpoon(S), 1.8), ("reap", MV.reap(S), 3.0), ("roar", grab.roar(MV.keyed, S), 3.0), ("skewer", grab.skewer(MV.keyed, S), 2.6), ("devour", grab.devour(MV.keyed, S), 3.8))}
-        I = dict(scissor=dict(strikes=[(12, 15, "skull", 4), (17, 19, "skull", 3)], events=[(11, "swish"), (13, "snap"), (18, "snap")], open=[22, 33], tells=[0, 12]), harpoon=dict(strikes=[(13, 20, "tongue", 4.5)], events=[(13, "tongue")], open=[22, 35], tells=[0, 13]), reap=dict(strikes=[(23, 29, "bladeL", 6), (24, 30, "bladeR", 6)], events=[(13, "groan"), (23, "swish"), (28, "slam")], open=[31, 50], tells=[0, 23]), roar=dict(events=[(17, "roar")]),
-            skewer=dict(danger=[10, 14], hold=True, events=[(11, "swish"), (33, "throw"), (35, "thud")], open=[36, 51], tells=[0, 10]), devour=dict(danger=[10, 14], hold=True, victim=False, events=[(11, "swish"), (37, "roarlet"), (41, "swallow"), (46, "gulp"), (53, "gulp")], open=[58, 75], tells=[0, 10]))
-        for k, (F, s) in M.items(): out[k] = (F, s, False, I[k])
-    if body == 2: r, x = topple(1); out["topple"] = (d(r), 3.0, False, x)
-    if body == 3:
-        for k, f in dict(frenzy=frenzy, burst=burst, die=die).items(): r, x = f(1); out[k] = (d(r), (len(r) - 1) / FPS, False, x)
+        def old(f, x): was = MV.keyed; MV.keyed = lambda S_, sec, K: sets(sec, K); rows = f(S); MV.keyed = was; return lambda q: (rows, x)
+        lay.update(scissor=old(MV.scissor, dict(strikes=[(12, 15, "skull", 4), (17, 19, "skull", 3)], events=[(11, "swish"), (13, "snap"), (18, "snap")], open=[22, 33], tells=[0, 12])), harpoon=old(MV.harpoon, dict(strikes=[(13, 20, "tongue", 4)], events=[(13, "tongue")], open=[22, 35], tells=[0, 13])), reap=blow(blows.reap), roar=blow(blows.roar, False, grab.WIDE), skewer=blow(blows.stab), devour=blow(blows.stab, False, True), chew=blow(blows.chew), bolt=blow(blows.chew, False, True))
+    if body == 2: lay["topple"] = topple
+    if body == 3: lay.update(frenzy=frenzy, burst=blow(blows.burst, False, grab.WIDE), die=die)
+    done = {}; still = ("topple", "burst", "die", "rub", "pant")
+    for k, f in lay.items():
+        r, x = f(m); done[k] = (r, x)
+        if ONLY and k not in ONLY: continue
+        out[k] = (d(r if k in still else loosen(r)), (len(r) - 1) / FPS, False, x)
+    for a, b, warn in blows.FLOWS[body]:
+        if ONLY and f"{b}_from_{a}" not in ONLY: continue
+        r, x = flowed(done[a], done[b], warn); out[f"{b}_from_{a}"] = (d(loosen(r)), (len(r) - 1) / FPS, False, x)
     return out
 def points(S, P):
     """the joints the script knows, in this order (JOINTS in ares.js): 0 chest 1 pelvis 2 tail 3 tail end 4 neck 5 skull 6 snout 7 chin · left 8 shoulder 9 elbow 10 wrist 11 blade 12 tip · right 13 to 17 · 18 19 feet · 20 tongue · 21 on the blade, where you hang · 22 23 knees"""
