@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The museum's dioramas as a visitor sees them: the real fills in half blocks, the stills from the pack's own models, skins, poses and motion.
 python3 tools/diorama_view.py OUTDIR [title ...]       a picture of each scene
-python3 tools/diorama_view.py --measure [title ...]    how well each animal stands out: its share of the picture, and how far its colours are from what is behind it (CIELAB; under 20 is hard to tell apart)"""
+python3 tools/diorama_view.py --measure [title ...]    how well each animal stands out: its share of the picture, and how far its colours are from what is behind it (CIELAB; under 20 is hard to tell apart)
+python3 tools/diorama_view.py --portrait MOB NAME       the head end of a boss that has only a statue, for the lists: textures/ui/tome/NAME.png"""
 import json, os, sys
 import numpy as np
 from PIL import Image
@@ -45,14 +46,14 @@ def corners(m, fs, sc):
     return np.stack([np.cos(a) * Q[:, 0] - np.sin(a) * Q[:, 2] + m["spot"]["x"], Q[:, 1] + m["y"], np.sin(a) * Q[:, 0] + np.cos(a) * Q[:, 2] + m["spot"]["z"]], 1)
 def sticks(e, m, X):
     """how far a figure reaches into the west, east, north and south wall, the ceiling and the floor"""
-    top = e["y"] + (10 if e["floor"] == 0 else 7)
+    top = e["y"] + e.get("high", 9 if e["floor"] == 0 else 6) + 1
     return [max(0, e["x0"] + 1 - X[:, 0].min()), max(0, X[:, 0].max() - e["x1"]), max(0, e["z0"] + 1 - X[:, 2].min()), max(0, X[:, 2].max() - e["z1"]), max(0, X[:, 1].max() - top), max(0, m["y"] - .6 - X[:, 1].min())]
 UNKNOWN = set()
 def room(d, e, w=1100, h=620):
     """the room without its animals, from the walkway before its sign: picture, distances, camera"""
-    x0, x1, z0, z1, y = e["x0"], e["x1"], e["z0"], e["z1"], e["y"]; lo = (x0 - 9, y - 1, z0 - 9); hi = (x1 + 10, y + (10 if e["floor"] == 0 else 8), z1 + 10); g, names = halves(d["ops"], lo[0], hi[0], lo[1], hi[1], lo[2], hi[2])
+    x0, x1, z0, z1, y = e["x0"], e["x1"], e["z0"], e["z1"], e["y"]; lo = (x0 - 9, y - 1, z0 - 9); hi = (x1 + 10, y + max(8, e.get("high", 9 if e["floor"] == 0 else 6) + 1), z1 + 10); g, names = halves(d["ops"], lo[0], hi[0], lo[1], hi[1], lo[2], hi[2])
     UNKNOWN.update(n.split(" ")[0] for n in names[1:] if color(n) == (150, 140, 130))
-    s = np.array(e["sign"]["x"] + .5), np.array(e["sign"]["z"] + .5); mid = np.array([(x0 + x1 + 1) / 2, y + 1, (z0 + z1 + 1) / 2]); out = np.array([s[0] - mid[0], 0, s[1] - mid[2]]); out = out / np.linalg.norm(out); front = np.array([s[0], y + 1, s[1]]); eye = front + out * (4.4 if e["floor"] == 0 else 2.2) + (0, EYE, 0); look = mid + (0, 2.6 if e["floor"] == 0 else 2.0, 0)
+    s = np.array(e["sign"]["x"] + .5), np.array(e["sign"]["z"] + .5); mid = np.array([(x0 + x1 + 1) / 2, y + 1, (z0 + z1 + 1) / 2]); out = np.array([s[0] - mid[0], 0, s[1] - mid[2]]); out = out / np.linalg.norm(out); front = np.array([s[0], y + 1, s[1]]); eye = front + out * (4.4 if e["floor"] in (0, 6) else 2.2) + (0, EYE, 0); look = mid + (0, 2.6 if e.get("high", 9 if e["floor"] == 0 else 6) > 7 else 2.0, 0)
     wet = "water" in names and g[tuple(int(c) for c in (mid + (0, 2, 0) - lo) * 2)] == names.index("water")          # the camera blends one clear thing: through a sea's glass one sees the water
     P = [(0, 0, 0, 0)] + [(*color(n), (0 if wet else .1) if n == "glass" else 0 if n in ("stone_button", "wall_sign", "deepslate_tile_wall") or n.startswith("light_block") else .7 if n == "water" else 1) for n in names[1:]]; q = lambda v: (np.array(v) - lo) * 2; fov = 92
     im = np.asarray(shoot(g, P, q(eye), q(look), w, h, fov, sun=(.25, .9, .2), haze=2000, ambient=.66, direct=.42), float).copy(); cam = camera(eye, look, fov); _, f, r, u, k = cam
@@ -81,9 +82,14 @@ def measure(d, e, w=550, h=310):
         for _ in range(r): near = near | np.roll(near, 1, 0) | np.roll(near, -1, 0) | np.roll(near, 1, 1) | np.roll(near, -1, 1)
         ring = near & ~on; a, b = L[on].mean(0), L[ring].mean(0); out.append((m, 100 * on.mean(), float(np.linalg.norm(a - b)), float(on.sum() / max(1, whole.sum()))))
     return out
+def portrait(d, mob, name):
+    m = next(m for e in d["p"]["rooms"] for m in e["members"] if m["id"] == "qol:still_" + mob); fs, sc = still(m); im = np.zeros((384, 384, 3)); z = np.full((384, 384), 1e9)
+    top = max(float(p[:, 1].max()) for p, _ in fs) / 16 * sc; put(im, z, fs, np.zeros(3), -28, sc, camera(np.array([0, top * .8, top * 1.7]), (0, top * .62, 0), 36))
+    Image.fromarray(np.dstack([np.clip(im, 0, 255), 255 * (z < 1e8)]).astype(np.uint8), "RGBA").resize((96, 96), Image.LANCZOS).quantize(64).save(f"{RP}/textures/ui/tome/{name}.png", optimize=True)
 if __name__ == "__main__":
+    if sys.argv[1] == "--portrait": portrait(dump(), *sys.argv[2:4]); sys.exit()
     ask = sys.argv[1] == "--measure"; d = dump()
-    for e in d["p"]["exhibits"] + d["p"]["house"]:
+    for e in d["p"]["rooms"]:
         if not e.get("still") or (sys.argv[2:] and e["title"] not in sys.argv[2:]): continue
         if ask:
             for i, (m, size, far, free) in enumerate(measure(d, e)): print(json.dumps([e["title"], e["floor"], i, m["id"].split("still_")[1], m["still"].get("age") or "adult", round(size, 2), round(far, 1), round(free, 2)]), flush=True)

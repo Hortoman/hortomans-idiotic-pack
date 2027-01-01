@@ -55,7 +55,7 @@ function list(p, title, body, rows, back) {
   for (const [label, icon] of rows) if (icon) f.button(label, icon); else f.button(label);
   showForm(p, f, (a) => { if (a.canceled) back?.(); else rows[a.selection]?.[2](); }, (e) => warnOnce("mural-form", e));
 }
-const iconOf = (ids) => ids.map((id) => ZOO.mobs.find((m) => m.id === id)?.icon).find(Boolean);
+const iconOf = (ids) => ids.map((id) => [...ZOO.mobs, ...ZOO.figures].find((m) => m.id === id)?.icon).find(Boolean);
 /** Where to? First what kind of animal, then which, or a place outside. */
 export function openGuide(p, back) {
   const l = p.location, now = goalOf(p.id), again = () => openGuide(p, back);

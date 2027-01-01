@@ -9,13 +9,15 @@ roster.json, one row per animal, in the order of the zoo's museum:
     crowd   star, herd, swarm: what it costs of the room for animals near a player
     food    plants, prey, ants, none: the land that brings more of it
     nospawn, noicon   why it has no biome row or no portrait on purpose (tests/roster_test.mjs asks)
-    nomuseum          why it has no exhibit in the zoo's museum
-After a change to radar, crowd or food: python3 make_zoo.py in QoL_BP, which hands them to the scripts."""
+    house   insects, gods: which house of the zoo has its room; none: the museum. Which hall: HALLS in zoo_catalog.js
+    figure  true: no animal to call, only its statue stands in the zoo (the bosses); icon: its portrait, where that has another name
+    nomuseum          why it has no room in the zoo
+After a change to house, radar, crowd or food: python3 make_zoo.py in QoL_BP, which hands them to the scripts."""
 import json, re
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; BP, RP = ROOT / "QoL_BP", ROOT / "QoL_RP"; NOTE = ROOT / ".synaptic/knowledge/building/mob-status.md"
 def load(p): return json.loads(p.read_text(encoding="utf-8-sig"))
-rows = load(ROOT / "tools/roster.json"); lang = dict(l.split("=", 1) for l in (RP / "texts/en_US.lang").read_text(encoding="utf-8").splitlines() if "=" in l)
+rows = [r for r in load(ROOT / "tools/roster.json") if not r.get("figure")]; lang = dict(l.split("=", 1) for l in (RP / "texts/en_US.lang").read_text(encoding="utf-8").splitlines() if "=" in l)
 geo = {g["description"]["identifier"]: g for p in RP.glob("models/**/*.json") for g in load(p).get("minecraft:geometry", [])}; client = {(d := load(p)["minecraft:client_entity"]["description"])["identifier"]: d for p in RP.glob("entity/*.json")}
 wild = {load(p)["minecraft:spawn_rules"]["description"]["identifier"] for p in BP.glob("spawn_rules/*.json")}
 def facts(r):

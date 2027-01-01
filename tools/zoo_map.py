@@ -13,7 +13,8 @@ p, ops, F = d["p"], d["ops"], 64
 UP = F + 10
 
 def font(n, bold=True):
-    return ImageFont.truetype(f"/usr/share/fonts/truetype/dejavu/DejaVuSans{'-Bold' if bold else ''}.ttf", n)
+    for f in (f"/usr/share/fonts/truetype/dejavu/DejaVuSans{'-Bold' if bold else ''}.ttf", f"/System/Library/Fonts/Supplemental/Verdana{' Bold' if bold else ''}.ttf"):
+        if os.path.exists(f): return ImageFont.truetype(f, n)
 def plan_of(x0, x1, z0, z1, cut, bottom, S, base, inside=lambda x, z: True):
     """The blocks seen from above, everything higher than `cut` taken off where inside(x, z)."""
     top = {}
@@ -36,29 +37,30 @@ def plan_of(x0, x1, z0, z1, cut, bottom, S, base, inside=lambda x, z: True):
             img.putpixel((x - x0, z - z0), tuple(min(255, int(v * k)) for v in color(col[y])))
     return img.resize((img.width * S, img.height * S), Image.NEAREST)
 
-ends = p["ends"]
+ends = p["ends"]; HOUSES = [(37, 75), (-128, -90)]      # insects; gods and monsters
 def under(x, z):  # the museum and the performance hall: cut the roof off
     if 97 <= x <= 123 and 85 <= z <= 121: return True
+    if any(a <= x <= b and 153 <= z <= 190 for a, b in HOUSES): return True
     if max(abs(x), abs(z)) <= 21: return True
     return (abs(z) <= 21 and 14 <= abs(x) <= ends["east" if x > 0 else "west"] + 2) or (abs(x) <= 21 and 14 <= abs(z) <= ends["south" if z > 0 else "north"] + 2)
 
 X = max(224, ends["east"] + 24, ends["west"] + 24); Z = max(224, ends["north"] + 24, ends["south"] + 24)
 up = [e for e in p["exhibits"] if e["wing"] != "basement"]; down = [e for e in p["exhibits"] if e["wing"] == "basement"]
-order = sorted(up, key=lambda e: (["east", "north", "south", "west"].index(e["wing"]), e["floor"], e["u0"], e["side"])) + down
+order = sorted(up, key=lambda e: (["east", "north", "south", "west"].index(e["wing"]), e["floor"], e["u0"], e["side"])) + down + p["house"] + p["temple"]
 num = {e["title"]: i + 1 for i, e in enumerate(order)}
 GOLD = (255, 214, 70)
 hue = lambda e: GOLD if e.get("still") else "white"     # a diorama; white would be living animals behind glass
-def numbers(img, floor, x0, z0, S, size):
+def numbers(img, floor, x0, z0, S, size, among=up):
     dr = ImageDraw.Draw(img)
-    for e in up:
-        if e["floor"] == floor:
+    for e in among:
+        if e.get("level", e["floor"]) == floor:
             dr.text((((e["x0"] + e["x1"]) / 2 - x0) * S, ((e["z0"] + e["z1"]) / 2 - z0) * S), str(num[e["title"]]), font=font(size), anchor="mm", fill=hue(e), stroke_width=3, stroke_fill="black")
 
 S = 4
 ground = plan_of(-X, X, -Z, Z, F + 7, F, S, (44, 66, 40), under)
 numbers(ground, 0, -X, -Z, S, 20)
 dr = ImageDraw.Draw(ground)
-for x, z, t in [(0, -9, "HUB"), (82, 80, "race track, stands outside"), (82, 60, "arena"), (81, -54, "residence"), (83, -102, "cliffs and falls"), (88, -160, "mountain, road tunnel below"), (-84, -76, "woods and trail"), (-84, 80, "lake"), (66, 98, "ruins to jump"), (110, 110, "hall"), (56, 172, "insect house"), (140, 20, "road"), (0, -170, "avenue"), (0, 170, "avenue"), (180, 0, "avenue"), (-180, 0, "avenue")] + [(g["x"], g["z"], "gate") for g in d["gates"]] + [((q["x0"] + q["x1"]) / 2, (q["z0"] + q["z1"]) / 2, f"plot {q['n']}\n{q.get('use') or 'free'}") for q in d["plots"]]:
+for x, z, t in [(0, -9, "HUB"), (82, 80, "race track, stands outside"), (82, 60, "arena"), (81, -54, "residence"), (83, -102, "cliffs and falls"), (88, -160, "mountain, road tunnel below"), (-84, -76, "woods and trail"), (-84, 80, "lake"), (66, 98, "ruins to jump"), (110, 110, "hall"), (140, 20, "road"), (0, -170, "avenue"), (0, 170, "avenue"), (180, 0, "avenue"), (-180, 0, "avenue")] + [(g["x"], g["z"], "gate") for g in d["gates"]] + [((q["x0"] + q["x1"]) / 2, (q["z0"] + q["z1"]) / 2, f"plot {q['n']}\n{q.get('use') or 'free'}") for q in d["plots"]]:
     dr.multiline_text(((x + X) * S, (z + Z) * S), t, font=font(22), anchor="mm", align="center", fill="white", stroke_width=3, stroke_fill="black")
 # what lies below, as dashed outlines
 def dashed(pts, col, wide=4, step=14):
@@ -87,6 +89,15 @@ low = plan_of(-36, max([36] + [e["x1"] + 3 for e in down]), -8, 32, F - 6, F - 1
 cd = ImageDraw.Draw(low)
 for e in down:
     cd.text((((e["x0"] + e["x1"]) / 2 + 36) * 7, ((e["z0"] + e["z1"]) / 2 + 8) * 7), str(num[e["title"]]), font=font(24), anchor="mm", fill=hue(e), stroke_width=3, stroke_fill="black")
+
+# the two other houses: the ground floor of each, and below it the cellar and the cavern
+def storey(rooms, level, box, cut, bottom): im = plan_of(*box, cut, bottom, 12, (24, 26, 34)); numbers(im, level, box[0], box[2], 12, 30, rooms); return im
+def pair(*ims):
+    out = Image.new("RGB", (sum(i.width for i in ims) + 40, max(i.height for i in ims)), (24, 26, 34)); x = 0
+    for i in ims: out.paste(i, (x, 0)); x += i.width + 40
+    return out
+bugs = pair(*[storey(p["house"], *v) for v in ((0, (35, 77, 150, 192), F + 7, F), (-1, (35, 77, 150, 192), F - 3, F - 9))])
+gods = pair(*[storey(p["temple"], *v) for v in ((0, (-130, -88, 150, 192), F + 6, F), (-1, (-136, -82, 180, 226), F - 4, F - 16))])
 
 # the sewer, turned so that north is left: everything above the banks taken off
 SX, SZ = (-150, -104), (-92, 80)
@@ -159,8 +170,9 @@ for x, y, t in [(-278, 84, "Nether"), (278, 84, "The End, void\n(its island begi
 W = big.width
 cols, per = 4, (len(order) + 3) // 4
 list_h = per * 36 + 60
-parts = [("The zoo dimension from above (north is up)", world), ("Cut open from west to east", cut), ("The island, ground floor", big), ("Museum, upper floor", upper), ("Exhibits: every one a diorama, one per species", None),
-         ("Basement, under the hub", low), ("Sewer, west of the safari (north is left)", pipe), ("Safari, deep under the basement: the Outback lives, the rest waits (level 1 of 4)", wild)]
+parts = [("The zoo dimension from above (north is up)", world), ("Cut open from west to east", cut), ("The island, ground floor", big), ("Museum, upper floor", upper), ("Rooms: every one a diorama, one per species, in one of the three houses", None),
+         ("Basement, under the hub", low), ("Insect house: ground floor, and the cellar", bugs), ("House of gods and monsters: inside the ziggurat, and the cavern under it", gods),
+         ("Sewer, west of the safari (north is left)", pipe), ("Safari, deep under the basement: the Outback lives, the rest waits (level 1 of 4)", wild)]
 height = sum(80 + (im.height if im else list_h) for _, im in parts) + 30
 sheet = Image.new("RGB", (W, height), (24, 26, 34)); s = ImageDraw.Draw(sheet); y = 0
 for t, im in parts:

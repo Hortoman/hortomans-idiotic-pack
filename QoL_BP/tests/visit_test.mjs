@@ -13,7 +13,7 @@ const eyeOf = (q) => ({ ...q, y: q.y + 1.62 }), parts = G.guide(), goals = parts
 const fault = (name, f) => { const l = goals.map((g) => [g.title, f(g)]).filter(([, e]) => e); ok(!l.length, `${name} (${goals.length} places)${l.length ? ": " + l.map((q) => q.join(": ")).join("; ") : ""}`); };
 fault("firm ground under the feet, in all four corners of the visitor", (g) => [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]].map(([a, b]) => at(g.to.x + a, g.to.y - 1, g.to.z + b)).find((t) => FREE.test(t) || /water|lava|slab|stairs|leaves|cactus|magma|fire/.test(t)));
 fault("nothing in the way of feet and head", (g) => [0, 1, 1.7].flatMap((h) => [[-0.3, -0.3], [0.3, 0.3], [-0.3, 0.3], [0.3, -0.3]].map(([a, b]) => at(g.to.x + a, g.to.y + h, g.to.z + b))).find((t) => !FREE.test(t)));
-const rooms = [...p.exhibits, ...p.safari];
+const rooms = [...p.rooms, ...p.safari];
 fault("outside every room", (g) => rooms.find((e) => g.to.x > e.x0 && g.to.x < e.x1 && g.to.z > e.z0 && g.to.z < e.z1 && Math.abs(g.to.y - e.y) < 6)?.title);
 fault("what they came for is in sight", (g) => g.ids.length ? sight(eyeOf(g.to), g.look) : "");
 // half the width of a phone's view is about 57 degrees

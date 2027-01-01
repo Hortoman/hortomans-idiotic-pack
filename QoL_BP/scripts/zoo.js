@@ -9,6 +9,7 @@ import { MOUNTS, tame as tameMount } from "./mounts.js";
 import { FLOOR, WINGS, CHESTS, CORE, LAB, plan as layout, land, design as buildings, nameplate } from "./zoo_land.js";
 import { country, wholeLand } from "./zoo_island.js";
 import { plate } from "./zoo_bugs.js";
+import { templePlate } from "./zoo_gods.js";
 import { tendSettlers } from "./zoo_mars.js";
 import { terrainTick, forget, isDone } from "./zoo_terrain.js";
 import { plain } from "./zoo_catalog.js";
@@ -22,7 +23,7 @@ let kept;                                // the list of buildings costs a phone 
 const buildingsOf = (p) => (kept?.key === signature() ? kept.ops : (kept = { key: signature(), ops: buildings(p) }).ops);
 /** Everything at once, the land first: for tests and pictures. The game asks for one tile at a time. */
 export const design = (p) => [...wholeLand(p), ...buildings(p)];
-const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 23;
+const HOME_KEY = "qol:zoo_home", BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 24;
 const TILE = 64, OFFSET = -32, CLEAR_TOP = FLOOR + 64, WAIT_Y = FLOOR + 70, MAX_FILL = 32768, SKY = 319, DEEP = -64, HELD = 144;
 const LOAD_MAX_TRIES = 120, STREAM_MAX_TRIES = 60;
 const tagOf = (e) => e.tag ?? "qolzoo_" + e.id.split(":")[1] + (e.stage ? "_" + e.stage : "");
@@ -35,7 +36,7 @@ const GEAR = ["minecraft:netherite_sword", "minecraft:netherite_pickaxe", "minec
 
 // Every size of an animal has its own box (his order): young, teenage where there is one, grown.
 const STAGE_NO = { young: 0, teen: 1, adult: 2 }, STAGE_NAME = { young: "young", teen: "teenage" };
-export const exhibits = (data = ZOO) => data.mobs.filter((m) => !m.away).flatMap((m) => [...(m.stages ?? []).map((s) => ({ ...m, stage: s, name: `${m.name} (${STAGE_NAME[s]})`, large: false, w: (m.w ?? 1) / 2, h: (m.h ?? 1) / 2 })), m]);
+export const exhibits = (data = ZOO) => [...data.mobs, ...(data.figures ?? [])].filter((m) => !m.away).flatMap((m) => [...(m.stages ?? []).map((s) => ({ ...m, stage: s, name: `${m.name} (${STAGE_NAME[s]})`, large: false, w: (m.w ?? 1) / 2, h: (m.h ?? 1) / 2 })), m]);
 const layOut = (data, wings) => layout({ ...data, mobs: exhibits(data) }, wings), signOf = (data) => {
   const s = LAYOUT + JSON.stringify(data) + GEAR.join();
   let h = 0; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;
@@ -383,7 +384,7 @@ export function seeMove(dim, e) {
 }
 /** Every box has its animal: missing ones are spawned (named, so they never despawn), extra ones removed. */
 export function populate(dim, p = plan(), boxes = loadedBoxes(dim, p.boxes)) {
-  for (const x of [...p.exhibits, ...p.safari, ...p.house, plate(FLOOR)]) label(dim, x);
+  for (const x of [...p.rooms, ...p.safari, plate(FLOOR), templePlate(FLOOR)]) label(dim, x);
   for (const wing of p.wings) { const n = nameplate(wing); label(dim, { sign: n, title: n.text }); }
   for (const e of boxes) {
     const tag = tagOf(e);
@@ -404,14 +405,16 @@ export function populate(dim, p = plan(), boxes = loadedBoxes(dim, p.boxes)) {
 export const NEAR_IN = 26, NEAR_OUT = 40;
 const gap = (e, q) => Math.hypot(Math.max(e.x0 - q.x, 0, q.x - e.x1), Math.max(e.z0 - q.z, 0, q.z - e.z1), e.y - q.y);
 /** The boxes of every exhibit within `range` blocks of any of these places. */
-export const nearBoxes = (p, places, range = NEAR_IN) => [...p.exhibits, ...p.safari, ...p.house].filter((e) => places.some((q) => gap(e, q) < range)).flatMap((e) => e.members);
+export const nearBoxes = (p, places, range = NEAR_IN) => [...p.rooms, ...p.safari].filter((e) => places.some((q) => gap(e, q) < range)).flatMap((e) => e.members);
 const OTHERS = /^qolzoo_(race|fight|lab|mural|calm|tame|settler_.*)$/;      // tags of what is not an exhibit: each has its own keeper
 /** Fills the near ones, empties the far ones. The band between the two ranges stays as it is. */
 export function tend(dim, p, places, open = () => true) {
-  const keep = new Set(nearBoxes(p, places, NEAR_OUT).map(tagOf)), mine = new Set(p.boxes.map(tagOf));
+  const keep = new Set(nearBoxes(p, places, NEAR_OUT).map(tagOf)), mine = new Map(p.boxes.map((e) => [tagOf(e), e]));
   // gone as well: what an older zoo put up and this one does not know. It can come back with its chunk after the rebuild has passed, and stood there for ever
   const old = (t) => t.startsWith("qolzoo_") && !mine.has(t) && !OTHERS.test(t);
-  try { for (const m of dim.getEntities({})) if (m.getTags().some((t) => (mine.has(t) && !keep.has(t)) || old(t))) m.remove(); } catch (e) { warnOnce("zoo-far", e); }
+  // a figure's tag is its room and number: the room may have changed hands since, or its floor moved
+  const stray = (m, e) => e.still && (m.typeId !== e.id || Math.hypot(m.location.x - e.spot.x, m.location.y - e.y, m.location.z - e.spot.z) > 1.5);
+  try { for (const m of dim.getEntities({})) if (m.getTags().some((t) => (mine.has(t) && (!keep.has(t) || stray(m, mine.get(t)))) || old(t))) m.remove(); } catch (e) { warnOnce("zoo-far", e); }
   populate(dim, p, loadedBoxes(dim, nearBoxes(p, places)).filter(open));
 }
 
@@ -619,7 +622,7 @@ function footing(dim, to, p) {
   for (const [x, y, z] of spots.sort((a, b) => Math.hypot(...a) - Math.hypot(...b))) {
     const l = { x: x0 + x + 0.5, y: to.y + y, z: z0 + z + 0.5 }, under = dim.getBlock({ ...l, y: l.y - 1 });
     if (!under || free(under) || under.isLiquid || !free(dim.getBlock(l)) || !free(dim.getBlock({ ...l, y: l.y + 1 }))) continue;
-    if (!p.exhibits.some((e) => Math.abs(l.y - e.y) < 5 && l.x > e.x0 && l.x < e.x1 && l.z > e.z0 && l.z < e.z1)) return x || z ? l : { ...l, x: to.x, z: to.z };
+    if (!p.rooms.some((e) => Math.abs(l.y - e.y) < 5 && l.x > e.x0 && l.x < e.x1 && l.z > e.z0 && l.z < e.z1)) return x || z ? l : { ...l, x: to.x, z: to.z };
   }
 }
 const visits = new Map();                                                       // player id -> the ticking area that loads the place
@@ -708,11 +711,11 @@ export const zooForget = (id) => {
 };
 
 /** The room whose pedestal has its button here. */
-export const roomAt = (at) => { const p = plan(); return [...p.exhibits, ...p.house].find((e) => e.button.x === at.x && e.button.y === at.y && e.button.z === at.z); };
+export const roomAt = (at) => plan().rooms.find((e) => e.button.x === at.x && e.button.y === at.y && e.button.z === at.z);
 // ---- a tame one of the animal of a room, at the museum's centre, replacing the last
 export function tameAt(player, dim, at) {
   const x = roomAt(at);
-  if (!x) return false;
+  if (!x || x.house === "gods") return false;                                        // nothing of that house ever wakes
   const pick = x.still ? { id: x.members[0].alive, name: plain(x.title) } : x.members.find((m) => !m.stage) ?? x.members[0];
   try { for (const old of dim.getEntities({ tags: [TAME] })) old.remove(); } catch (e) { warnOnce("zoo-tame-old", e); }
   let m;

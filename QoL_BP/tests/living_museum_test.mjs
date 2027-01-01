@@ -6,7 +6,7 @@ const Z = await import("./scripts/zoo.js"), D = await import("./scripts/zoo_dior
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? "ok   " : "FAIL ") + t); };
 const none = (name, l) => ok(!l.length, name + (l.length ? ": " + l.slice(0, 6).join("; ") : ""));
 const R = (process.env.PACK_ROOT ?? "..") + "/", json = (f) => JSON.parse(readFileSync(R + f, "utf8"));
-const p = Z.plan(); G.usePlan(() => p); const rooms = [...p.exhibits, ...p.house], of = (t) => rooms.find((e) => e.title === t);
+const p = Z.plan(); G.usePlan(() => p); const rooms = p.rooms, of = (t) => rooms.find((e) => e.title === t);
 
 // ---- the files
 const clips = new Set(); for (const f of readdirSync(R + "QoL_RP/animations")) if (f.endsWith(".json")) for (const k of Object.keys(json("QoL_RP/animations/" + f).animations)) clips.add(k);
@@ -50,7 +50,7 @@ P.initPedestal(); const me = mkPlayer("me", w, 0, 0), said = []; Object.assign(m
 const turn = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); }, pick = (label) => (f) => { const i = f.buttons.findIndex((b) => b.includes(label)); return i < 0 ? { canceled: true } : { canceled: false, selection: i }; };
 const press = async (e, ...answers) => { globalThis.__shown = []; globalThis.__answers = answers; push({ source: me, dimension: w, block: { location: e.button } }); await turn(); return globalThis.__shown; };
 const wrong = [], without = [];
-for (const e of rooms) { const s = e.members[0].alive, a = ANIMALS.find((q) => q.id === T.alias(s)), [f] = await press(e); if (!f) { wrong.push(e.title + ": nothing"); continue; } if (!a) without.push(e.title); if (a ? f.title !== "§q§f§r" + a.name : !f.body.includes("No page")) wrong.push(`${e.title}: ${f.title}`); for (const row of ["See It Move", "Tame One", "Back"]) if (!f.buttons.some((b) => b.includes(row))) wrong.push(`${e.title}: no ${row}`); if (a && f.buttons.length !== 5) wrong.push(`${e.title}: ${f.buttons.length} places`); }
+for (const e of rooms) { const s = e.members[0].alive, a = ANIMALS.find((q) => q.id === T.alias(s)), [f] = await press(e); if (!f) { wrong.push(e.title + ": nothing"); continue; } if (!a) without.push(e.title); if (a ? f.title !== "§q§f§r" + a.name : !f.body.includes("No page")) wrong.push(`${e.title}: ${f.title}`); const gods = e.house === "gods"; for (const row of ["See It Move", "Tame One", "Back"]) if (f.buttons.some((b) => b.includes(row)) === (gods && row === "Tame One")) wrong.push(`${e.title}: ${row}`); if (a && f.buttons.length !== 5) wrong.push(`${e.title}: ${f.buttons.length} places`); }
 none(`one tap opens the right page, or the plaque (${rooms.length - without.length} pages, ${without.length} plaques)`, wrong); if (process.env.LIST) console.log("without a page:", without.join(", "));
 const shown = await press(K, pick("See It Move")); ok(shown.length === 1 && m.getProperty("qol:show") === 1, "See It Move on the page plays it"); pass(400);
 ok((await press(K, pick("Back"))).length === 1, "Back closes, with nothing behind it"); await press(K, pick("Tame One")); pass(5); ok(w.getEntities({ type: "qol:komodo" }).length === 1, "and the tame one still comes");
@@ -68,10 +68,10 @@ ok(G.roomOf((id) => T.alias(id) === "qol:kangaroo").title === "Kangaroo" && G.ro
 me.getGameMode = () => "survival"; home.spawnEntity("qol:kangaroo", { x: 0, y: 64, z: 4 }); T.seeStep(); ok(book() !== before && T.known(me).seen.has("qol:kangaroo"), "and outside it still fills by itself");
 
 // ---- an older zoo takes the change by itself: its signature is another one (zoo_test.mjs builds again on that). And the colours
-ok(+/LAYOUT = (\d+)/.exec(readFileSync(R + "QoL_BP/scripts/zoo.js", "utf8"))[1] >= 23, "the layout has a new number, so an old zoo is built again");
+ok(+/LAYOUT = (\d+)/.exec(readFileSync(R + "QoL_BP/scripts/zoo.js", "utf8"))[1] >= 24, "the layout has a new number, so an old zoo is built again");
 const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), same = [];
 for (const [t, d] of Object.entries(D.DIORAMAS)) { const c = d.cast[0], tone = STILLS[c[0]].tone, mine = tone[Math.min(c[3], tone.length - 1)], best = Math.max(...d.skin.map((b) => apart(TONES[b], mine))); for (const b of D.staged(d).skin) if (apart(TONES[b], mine) < Math.min(20, best)) same.push(`${t}: ${b}`); }
 none("no star stands on ground of its own colour", same);
 // the page, the moves and "Go to Its Room" all go by the star: a guest in its place gives the room of the one the page of the other
-none("the star of every room is an animal of that room", p.exhibits.filter((e) => e.still && !e.shows.includes(e.members[0].alive)).map((e) => `${e.title}: ${e.members[0].alive}, not ${e.shows}`));
+none("the star of every room is an animal of that room", p.rooms.filter((e) => e.still && !e.shows.includes(e.members[0].alive)).map((e) => `${e.title}: ${e.members[0].alive}, not ${e.shows}`));
 process.exit(bad ? 1 : 0);

@@ -8,9 +8,9 @@ const ids = ["air"], land = I.wholeLand(p), only = lay(land, ids), at = (g, x, y
 ok(land.every(([a, b, c, d, e, f]) => a <= d && b <= e && c <= f && a >= -H && d < H && c >= -H && f < H && e < 128 && b >= -64), "the land stays on the island and inside the dimension: " + land.length);
 const PLANT = /short_grass|fern|poppy|dandelion|bluet|cornflower|daisy|deadbush|crimson_roots|crimson_fungus|waterlily/, SOFT = /^(air|water|edge)$/;
 const above = (x, z) => { const y = F + 1; return [at(only, x, y, z), at(only, x, y + 1, z), at(only, x, y + 2, z)].filter((t) => !PLANT.test(t) && t !== "air").length; };
-// amenities: their own ground, taken from the fills themselves
+// amenities: their own ground, taken from the fills themselves. Not what lies wholly under the island, nor the way to the gate of the gods, which is cut through a rise
 const bad = new Set(), LAND = new Set();
-for (const [a, b, c, d, e, f, t] of L.grounds()) { if (t === "water" || b > F + 30) continue; for (let x = a; x <= d; x += 2) for (let z = c; z <= f; z += 2) { if (z < -84 && x > 40) continue; if (above(x, z) || at(only, x, F, z) === "water") bad.add(`${t} ${x},${z}`); } }
+for (const [a, b, c, d, e, f, t] of L.grounds()) { if (t === "water" || b > F + 30) continue; for (let x = a; x <= d; x += 2) for (let z = c; z <= f; z += 2) { if (z < -84 && x > 40) continue; if (e < F || (z < 152 && z > 142 && Math.abs(x + 109) <= 6)) continue; if (above(x, z) || at(only, x, F, z) === "water") bad.add(`${t} ${x},${z}`); } }
 ok(!bad.size, "every amenity stands on flat, free ground " + [...bad].slice(0, 5));
 for (const [n, r] of [["race track", L.TRACK], ["performance hall", L.LAB]]) { let q = 0; for (let x = r.x0 - 2; x <= r.x1 + 2; x++) for (let z = r.z0 - 2; z <= r.z1 + 2; z++) q += above(x, z) > 0; ok(!q, n + ": level with two blocks to spare all round"); }
 let q = 0; for (const s of I.PLOTS) for (let x = s.x0; x <= s.x1; x++) for (let z = s.z0; z <= s.z1; z++) q += above(x, z) > 0 || at(only, x, F, z) !== "grass_block"; ok(!q && I.PLOTS.length === 8 && new Set(I.PLOTS.map((s) => s.n)).size === 8, "eight plots of 40 x 40, level and bare");

@@ -64,7 +64,7 @@ The first ones to run; the names lack their `_test.mjs`. Not here, or in doubt: 
 | events | `events2`, `leap_events`, `days`, and its own (`arack`, `ufo`, `banner`) |
 | religion | `faith`, and its own (`communion`, `kippa`, `mecca`, `satanist`, `diet`, `daybuff`, `shear`) |
 | ants | `nest`, `nests`, `colony`, `queen`, `larder` |
-| zoo and its grounds | `zoo`, `zoo_diag`, `zoo_terrain`, `zoo_mars`, `island`, `insect_house`, `scenes`, `living_museum`, `mural`, `visit`, `race`; its test hall `lab`, `lab_photo`, `lab_scene` |
+| zoo and its grounds | `zoo`, `zoo_diag`, `zoo_terrain`, `zoo_mars`, `island`, `three_houses`, `zoo_upgrade`, `insect_house`, `gods_house`, `scenes`, `living_museum`, `mural`, `visit`, `race`; its test hall `lab`, `lab_photo`, `lab_scene` |
 | Mars, the tower, the cenote | `mars`, `marsgeo`, `aliens`; `babel`; `cenote` |
 | the floor of the woods | `floor`, `floor_grave`, `floor_fire`, `floor_together` |
 | speed | `cost`, `fewer_searches`, `ruler`, `rush` |

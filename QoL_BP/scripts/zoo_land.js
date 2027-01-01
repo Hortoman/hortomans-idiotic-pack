@@ -8,12 +8,13 @@
 // The museum (T35, his design with me): two floors like a mall, Victorian stone, iron and glass. A hallway down the middle of each wing, rooms either side,
 // walkways above it, open down the middle up to an arched glass roof on ribs. Monsters and people: the basement under the hub.
 // Deeper still, under the basement: the safari (zoo_safari.js).
-// All four wings are open (2026-12-29). Which animal goes where: WHERE below, from hall and family in tools/roster.json. No upper limit here.
-import { exhibitGroups } from "./zoo_catalog.js";
+// All four wings are open (2026-12-29). Since 2027-01-01 only real animals hang here; the bugs, the gods and the monsters have houses of their own (zoo_bugs.js, zoo_gods.js). Which animal goes where: HALLS in zoo_catalog.js. No upper limit here.
+import { HALLS, exhibitGroups } from "./zoo_catalog.js";
 import { safari, safariPlan } from "./zoo_safari.js";
 import { DIORAMAS, cast, cell, stage, staged, backdrop } from "./zoo_dioramas.js";
 import * as O from "./zoo_outdoors.js";
 import { housePlan, insectHouse } from "./zoo_bugs.js";
+import { gods, templePlan } from "./zoo_gods.js";
 export const FLOOR = 64;
 const F = FLOOR;
 export const WINGS = ["east", "west", "north", "south"];
@@ -46,11 +47,12 @@ const list = () => {
   return { ops, box, walls };
 };
 
-const LENGTH = { small: 10, medium: 12, large: 16 }, FRONT = [5, 7], BACK = 20, ROOM = 8;   // FRONT: the glass, ground and upstairs
-// Which wing and which floor. Kings and claws east, the sea north, arthropods south, giants west with the little fliers above them.
+const LENGTH = { small: 10, medium: 12, large: 16, basement: 8 }, FRONT = [5, 7], BACK = 20;   // LENGTH: of a room whose scene names none (`long` in zoo_dioramas.js). FRONT: the glass, ground and upstairs
+// Which wing, which floor, and which room after another: HALLS says it. Somebody new goes to his family, at the end of the hall. Dinosaurs and lizards east, feathers and wings south, mammals west, the sea north.
 function WHERE(g, shortest) {
-  const big = g.hall === "large", wing = { kings: "east", clawed: g.hall === "small" ? "west" : "east", sea: "north", arthropods: "south", megafauna: "west", sky: "west", misc: "west" }[g.family] ?? shortest();
-  return { wing, floor: g.hall === "small" || (wing === "east" && !big) ? 1 : 0 };
+  for (const wing of WINGS) for (const floor of [0, 1]) { const i = HALLS[wing][floor].indexOf(g.title); if (i >= 0) return { wing, floor, order: i }; }
+  const wing = { kings: "east", clawed: "east", sea: "north", megafauna: "west", sky: "south" }[g.family] ?? shortest();
+  return { wing, floor: g.hall === "small" || (wing === "east" && g.hall !== "large") ? 1 : 0, order: 99 };
 }
 /** Where the animals of one exhibit stand, spread over its floor. */
 function spread(members, x0, x1, z0, z1, y) {
@@ -61,20 +63,23 @@ function spread(members, x0, x1, z0, z1, y) {
 const facing = (dx, dz) => (dz < 0 ? 2 : dz > 0 ? 3 : dx < 0 ? 4 : 5);
 /** The pedestal before a room: one block of quartz with the plaque on its front and the button on top, so low that one looks over it. In the glass of a sea or of the living it is two high, the button under the plaque. (x, z) = before the front, (px, pz) = in it. */
 const pedestal = (title, still, y, x, z, px, pz) => (still && !DIORAMAS[title].sea ? { sign: { x, y: y + 1, z }, button: { x: px, y: y + 2, z: pz, top: true } } : { sign: { x, y: y + 2, z }, button: { x, y: y + 1, z } });
-/** Where every exhibit goes: the wing by family, the floor by size, the side by whichever is shorter. */
+/** Who has no place in the two other houses (no scene yet, or no room free) lives in the museum, as any newcomer; a boss never, for without a scene a room holds the living animal.
+ *  Where every exhibit goes: the wing by family, the floor by size, the side by whichever is shorter. */
 export function plan(data, wings = WINGS) {
-  const groups = exhibitGroups(data.mobs), has = (w) => (wings.includes(w) ? w : wings[0]);
-  const up = groups.filter((g) => !g.basement), length = Object.fromEntries(wings.map((w) => [w, 0])), chosen = new Map();
+  const all = exhibitGroups(data.mobs), house = housePlan(all.filter((g) => g.house === "insects"), F), temple = templePlan(all.filter((g) => g.house === "gods"), F), placed = new Set([...house, ...temple].map((r) => r.title));
+  const groups = all.filter((g) => !placed.has(g.title) && !g.members.some((m) => m.figure)), has = (w) => (wings.includes(w) ? w : wings[0]);
+  const long = (g) => DIORAMAS[g.title]?.long ?? LENGTH[g.hall], up = groups.filter((g) => !g.basement), length = Object.fromEntries(wings.map((w) => [w, 0])), chosen = new Map();
   for (const g of up) {
     const key = g.family + "/" + g.hall;                        // those without a place of their own take the shortest wing, together
     const at = WHERE(g, () => chosen.get(key) ?? (chosen.set(key, [...wings].sort((a, b) => length[a] - length[b])[0]), chosen.get(key)));
-    g.wing = has(at.wing); g.floor = at.floor; length[g.wing] += LENGTH[g.hall] / 4;
+    g.wing = has(at.wing); g.floor = at.floor; g.order = at.order; length[g.wing] += long(g) / 4;
   }
+  up.sort((a, b) => a.order - b.order);
   const ends = Object.fromEntries(wings.map((w) => [w, BOX0])), exhibits = [], boxes = [];
   for (const wing of wings) for (const floor of [0, 1]) {
     const sides = [-1, 1].map((side) => ({ side, end: BOX0 }));
     for (const g of up.filter((e) => e.wing === wing && e.floor === floor)) {
-      const at = sides[1].end < sides[0].end ? sides[1] : sides[0], side = at.side, u0 = at.end, u1 = u0 + LENGTH[g.hall], front = FRONT[floor], y = floor ? UP : F;
+      const at = sides[1].end < sides[0].end ? sides[1] : sides[0], side = at.side, u0 = at.end, u1 = u0 + long(g), front = FRONT[floor], y = floor ? UP : F;
       at.end = u1;
       const r = rect(wing, u0, u1, side * front, side * BACK), mid = Math.floor((u0 + u1) / 2);
       const [sx, sz] = TURN[wing](mid, side * (front - 1)), [px, pz] = TURN[wing](mid, side * front), [dx, dz] = TURN[wing](0, -side);
@@ -86,17 +91,18 @@ export function plan(data, wings = WINGS) {
       ends[wing] = Math.max(ends[wing], u1);
     }
   }
-  groups.filter((g) => g.basement).forEach((g, i) => {
-    const x0 = -32 + i * ROOM, scene = cast({ title: g.title, wing: "basement", side: 1, floor: -1, u0: x0, u1: x0 + ROOM, y: F - 9 }, 16);
-    const mine = scene?.map((m) => ({ ...m, x0, x1: x0 + ROOM + 1, z0: 16, z1: 29 })) ?? spread(g.members, x0 + 1, x0 + ROOM, 19, 27, F - 8);
-    exhibits.push({ ...g, shows: g.members.map((m) => m.id), still: !!scene, water: g.water && !scene, side: 1, u0: x0, u1: x0 + ROOM, wing: "basement", floor: -1, y: F - 9, members: mine, x0, x1: x0 + ROOM, z0: 16, z1: 28, ...pedestal(g.title, scene, F - 9, x0 + 4, 15, x0 + 4, 16), face: 2 });
-    boxes.push(...mine);
-  });
+  let x0 = -32;
+  for (const g of groups.filter((q) => q.basement)) {
+    const x1 = x0 + long(g), mid = (x0 + x1) / 2, scene = cast({ title: g.title, wing: "basement", side: 1, floor: -1, u0: x0, u1: x1, y: F - 9 }, 16);
+    const mine = scene?.map((m) => ({ ...m, x0, x1: x1 + 1, z0: 16, z1: 29 })) ?? spread(g.members, x0 + 1, x1, 19, 27, F - 8);
+    exhibits.push({ ...g, shows: g.members.map((m) => m.id), still: !!scene, water: g.water && !scene, side: 1, u0: x0, u1: x1, wing: "basement", floor: -1, y: F - 9, members: mine, x0, x1, z0: 16, z1: 28, mid, ...pedestal(g.title, scene, F - 9, mid, 15, mid, 16), face: 2 });
+    boxes.push(...mine); x0 = x1;
+  }
   const wild = safariPlan(data);
   boxes.push(...wild.flatMap((r) => r.members));
-  const house = housePlan(F);
-  boxes.push(...house.flatMap((r) => r.members));
-  return { boxes, exhibits, safari: wild, house, wings, ends };
+  const rooms = [...exhibits, ...house, ...temple];
+  boxes.push(...[...house, ...temple].flatMap((r) => r.members));
+  return { boxes, exhibits, safari: wild, house, temple, rooms, wings, ends };      // rooms: every room with a pedestal, in whichever house
 }
 
 /** The island: the central square, plus a strip under any wing that has grown out of it. */
@@ -147,7 +153,7 @@ export function ribShapes() {
   return out;
 }
 
-const NAMES = { east: "KINGS AND CLAWS", north: "THE SEA", south: "CRAWLERS", west: "GIANTS AND\nSMALL WINGS" };
+export const NAMES = { east: "DINOSAURS\nAND LIZARDS", north: "THE SEA", south: "FEATHERS\nAND WINGS", west: "MAMMALS" };
 /** The wing's name, on the stone front to the right of whoever walks in. */
 export function nameplate(wing) {
   const u = BOX0 - 2, v = 6, [x, z] = TURN[wing](u, v), [dx, dz] = TURN[wing](-1, 0);
@@ -354,11 +360,11 @@ function basement(p, box) {
     if (e.still) { box(e.x0 + 1, F - 8, 16, e.x1 - 1, F - 2, 16, "air"); box(e.x0 + 1, F - 8, 16, e.x1 - 1, F - 8, 16, slab("stone_brick", false)); } else box(e.x0 + 1, F - 8, 16, e.x1 - 1, F - 2, 16, "glass");
     if (e.still) {
       const D = DIORAMAS[e.title], y = F - 9, at = cell(e, 16);
-      backdrop((i, y0, y1, t) => box(e.x0 + 1 + i, y + y0, 28, e.x0 + 1 + i, y + y1, 28, t), ROOM - 1, 7, D.sky, D.far, i0++, staged(D).pale);
-      stage(e.title, (x, v, x2, v2, y0, y1, t) => { const [ax, az] = at(x, v), [bx, bz] = at(x2, v2); box(Math.min(ax, bx), y + y0, Math.min(az, bz), Math.max(ax, bx), y + y1, Math.max(az, bz), t); }, ROOM - 1, 11, 8);
+      backdrop((i, y0, y1, t) => box(e.x0 + 1 + i, y + y0, 28, e.x0 + 1 + i, y + y1, 28, t), e.u1 - e.u0 - 1, 7, D.sky, D.far, i0++, staged(D).pale);
+      stage(e.title, (x, v, x2, v2, y0, y1, t) => { const [ax, az] = at(x, v), [bx, bz] = at(x2, v2); box(Math.min(ax, bx), y + y0, Math.min(az, bz), Math.max(ax, bx), y + y1, Math.max(az, bz), t); }, e.u1 - e.u0 - 1, 11, 8);
       for (const x of [e.x0 + 2, e.x1 - 2]) box(x, F - 2, 18, x, F - 2, 18, "sea_lantern");
     } else box(e.x0 + 1, F - 8, 28, e.x1 - 1, F - 2, 28, b.sky);
-    box(e.x0 + 4, F - 8, 16, e.x0 + 4, e.button.top ? F - 8 : F - 7, 16, "smooth_quartz");
+    box(e.mid, F - 8, 16, e.mid, e.button.top ? F - 8 : F - 7, 16, "smooth_quartz");
     if (!e.still) for (const x of [e.x0 + 2, e.x1 - 2]) box(x, F - 9, 24, x, F - 9, 24, "sea_lantern");
     sign(box, e);
   }
@@ -396,7 +402,7 @@ function hubFittings(p, box) {
 
 // The residence, north-east: a terrace, the main house with a porch, two guest cottages, a pool and a garden shelter. My own design.
 // ---- the four corners. Everything here keeps CORRIDOR blocks away from both axes, whatever the wings do.
-export function grounds() {
+export function grounds(p = { house: [], temple: [] }) {
   const { ops, box } = list();
   const water = (x0, x1, y, z0, z1) => box(x0, y, z0, x1, y, z1, "water");
 
@@ -434,7 +440,10 @@ export function grounds() {
   O.ruins(tools);
 
   // south, beyond the road, on plot 4: the insect house
-  insectHouse(tools);
+  insectHouse(tools, p.house);
+
+  // south-west, on plot 5 and under the hills behind it: the house of gods and monsters
+  gods(tools, p.temple);
 
   // ... and the performance hall: closed and plain, so that only what the test puts in it costs anything
   const l = LAB, roof = F + l.high, half = (l.x0 + l.x1) / 2;
@@ -466,7 +475,7 @@ function glow(p, box) {
 export function design(p) {
   const { ops, box } = list();
   ground(p, box);
-  ops.push(...grounds());
+  ops.push(...grounds(p));
   glow(p, box);
   shell(p, box);
   atrium(p, box);

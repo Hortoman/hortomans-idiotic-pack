@@ -1,4 +1,4 @@
-// The pedestal before each room of the museum and the insect house (zoo_land.js, zoo_bugs.js): one tap on it, button or plaque, opens the page of that animal in the Creaturepedia (tome.js).
+// The pedestal before each room of the museum and of the two houses beside it (zoo_land.js, zoo_bugs.js, zoo_gods.js): one tap on it, button or plaque, opens the page of that animal in the Creaturepedia (tome.js).
 // The page carries what the button did before: See It Move plays the moves of the room's star (seeMove in zoo.js), Tame One brings a tame one to the museum's centre. An animal without a page gets a small plaque with the same two.
 // And the other way round: from a page to the room of its animal, for everybody inside the zoo and for a creative player anywhere.
 import { world, system } from "@minecraft/server";
@@ -7,7 +7,7 @@ import { ZOO_ID, plan, roomAt, seeMove, tameAt, zooEnter, isEntering } from "./z
 import { alias, inMuseum, openPage, pageOf, useRooms } from "./tome.js";
 import { plain } from "./zoo_catalog.js";
 import { roomOf } from "./zoo_guide.js";
-import { visit } from "./zoo_mural.js";
+import { openGuide, visit } from "./zoo_mural.js";
 import { showForm } from "./forms.js";
 import { warnOnce } from "./util.js";
 
@@ -17,7 +17,7 @@ const creative = (p) => { try { return String(p.getGameMode()).toLowerCase() ===
 export function openPedestal(p, e) {
   const star = e.members[0], a = pageOf(star.alive ?? star.id), rows = [
     ["See It Move", () => { if (!seeMove(p.dimension, e)) say(p, `§7${plain(e.title)}: it is moving already, or not awake yet.`); }],
-    ["Tame One", () => tameAt(p, p.dimension, e.button)],
+    e.house === "gods" ? ["Zoo Map", () => openGuide(p)] : ["Tame One", () => tameAt(p, p.dimension, e.button)],                 // gods and monsters are figures, and stay figures; the page has two places to fill
   ];
   if (a) return openPage(p, a, { rows, onBack: () => {} }).catch((err) => warnOnce("pedestal-page", err));
   const f = new ActionFormData().title(plain(e.title)).body("§7No page in the Creaturepedia yet.");
@@ -49,7 +49,7 @@ export function initPedestal() {
   world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
     try {
       if (ev.player.dimension.id !== ZOO_ID) return;
-      const q = plan(), e = [...q.exhibits, ...q.house].find((x) => isPost(x, ev.block.location));
+      const e = plan().rooms.find((x) => isPost(x, ev.block.location));
       if (!e) return;
       ev.cancel = true;
       if (ev.isFirstEvent === false) return;

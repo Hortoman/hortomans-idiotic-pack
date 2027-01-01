@@ -11,7 +11,7 @@ const none = (bad, what) => ok(!bad.length, bad.length ? `${what}: ${bad.map((r)
 
 const spawnable = readdirSync(`${BP}/entities`).map((f) => json(`${BP}/entities/${f}`)["minecraft:entity"].description).filter((d) => d.is_spawnable && d.identifier !== "qol:hydra").map((d) => d.identifier.slice(4));   // the hydra is a fight, not an animal: BOSSES in make_zoo.py
 none(spawnable.filter((id) => !rows.some((r) => r.id === id)), "every animal has a row in tools/roster.json");
-none(rows.filter((r) => !r.noicon && !existsSync(`${process.env.QOL_RP}/textures/ui/tome/${r.id}.png`)),
+none(rows.filter((r) => !r.noicon && !existsSync(`${process.env.QOL_RP}/textures/ui/tome/${r.icon ?? r.id}.png`)),
   `every animal has a portrait, QoL_RP/textures/ui/tome/<id>.png (or "noicon": why, in tools/roster.json)`);
 for (const [key, values] of [["radar", "boss mega arthropod aquatic plain"], ["crowd", "star herd swarm"], ["food", "plants prey ants none"]])
   none(rows.filter((r) => !values.split(" ").includes(r[key])), `every row of tools/roster.json says its "${key}": ${values.replaceAll(" ", ", ")}`);
