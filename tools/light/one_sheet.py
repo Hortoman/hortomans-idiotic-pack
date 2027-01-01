@@ -28,6 +28,10 @@ def shelf(shapes):
         H = math.ceil((y + row) / 16) * 16
         if H <= 4096 and (best is None or W * H < best[0] * best[1]): best = W, H, at
     return best
+def frozen(e, coats, bodies, rc):
+    """a figure that wears one coat for ever (the Pantheon): which coat, or None. Its controller says only Texture.default and Geometry.default, and many share it"""
+    k = e.get("render_controllers", []); c = rc[k[0]][1] if len(k) == 1 and isinstance(k[0], str) and k[0] in rc else {}
+    return coats.index(e["textures"]["default"]) if c.get("geometry", "").lower() == "geometry.default" and [x.lower() for x in c.get("textures", [])] == ["texture.default"] and "arrays" not in c and "uv_anim" not in c and list(e.get("textures", {})) == ["default"] and e["textures"]["default"] in coats and e.get("geometry") == {"default": bodies[0]} else None
 def animals(pack):
     """(coats, body, its file, [(entity file, controller file, controller, pick)]) for each animal this understands"""
     J = {n: load(b) for n, b in pack.items() if n.endswith(".json") and n.startswith(("QoL_RP/entity/", "QoL_RP/attachables/", "QoL_RP/render_controllers/", "QoL_RP/models/"))}; rc = {k: (n, c) for n, d in J.items() for k, c in d.get("render_controllers", {}).items()}; geo = {g["description"]["identifier"]: (n, g, len(d["minecraft:geometry"])) for n, d in J.items() for g in d.get("minecraft:geometry", [])}
@@ -39,6 +43,7 @@ def animals(pack):
         for n, e in wear:
             mine = set(e.get("textures", {}).values())
             if not mine & set(coats) and bodies[0] not in e.get("geometry", {}).values(): continue
+            if (one := frozen(e, coats, bodies, rc)) is not None and n.startswith("QoL_RP/entity/"): who.append((n, None, None, one)); continue
             r = e.get("render_controllers", []); k = r[0] if len(r) == 1 and isinstance(r[0], str) and r[0] in rc else None; c = rc[k][1] if k else {}; pick = re.fullmatch(r"Array\.(\w+)\[(.+)\]", (c.get("textures") or [""])[0]) if len(c.get("textures", [])) == 1 else None
             fits = pick and n.startswith("QoL_RP/entity/") and list(e["geometry"].values()) == bodies and c.get("geometry", "").lower() == "geometry." + next(iter(e["geometry"])).lower() and "geometries" not in c.get("arrays", {}) and [e["textures"].get(t.split(".", 1)[1]) for t in c["arrays"]["textures"].get(f"Array.{pick[1]}", [])] == coats and list(e["textures"].values()) == coats and not any(k in x.get("render_controllers", []) for m, x in wear if m != n)
             if not fits: break
@@ -68,7 +73,9 @@ def one_sheet(pack):
         buf = io.BytesIO(); Image.fromarray(new).save(buf, "PNG", optimize=True); name = f"{coats[0].rsplit('/', 1)[0]}/{d['identifier'].split('.', 1)[1]}_coats"; whole = load(pack[f]); whole["minecraft:geometry"] = bodies; out[f] = text(whole); out[f"QoL_RP/{name}.png"] = buf.getvalue()
         for t in coats: del out[f"QoL_RP/{t}.png"]
         for n, c, k, pick in who:
-            e = load(out[n]); q = next(v for x, v in e.items() if x != "format_version")["description"]; q["textures"] = {"coats": name}; q["geometry"] = {f"coat{i}": b["description"]["identifier"] for i, b in enumerate(bodies)}; out[n] = text(e)
+            e = load(out[n]); q = next(v for x, v in e.items() if x != "format_version")["description"]
+            if k is None: q["textures"] = {"default": name}; q["geometry"] = {"default": bodies[pick]["description"]["identifier"]}; out[n] = text(e); continue
+            q["textures"] = {"coats": name}; q["geometry"] = {f"coat{i}": b["description"]["identifier"] for i, b in enumerate(bodies)}; out[n] = text(e)
             e = load(out[c]); q = e["render_controllers"][k]; q["arrays"] = {"geometries": {"Array.bodies": [f"Geometry.coat{i}" for i in range(len(bodies))]}}; q["geometry"] = f"Array.bodies[{pick}]"; q["textures"] = ["Texture.coats"]; out[c] = text(e)
         told.append((d["identifier"].split(".", 1)[1], len(coats), was, w * h * 4, prove(pack, out, coats, g, f, who)))
     return out, told
@@ -76,9 +83,12 @@ def prove(old, new, coats, g, f, who):
     """reads the written files as the game would, by way of entity and controller: coat i must show on every face what coat i showed, and boxes and bones be the same"""
     bare = lambda d: [{**b, "cubes": [{**c, "uv": {s: q["uv_size"] for s, q in c["uv"].items()}} for c in b.get("cubes", [])]} for b in d["bones"]]; B = {x["description"]["identifier"]: x for x in load(new[f])["minecraft:geometry"]}; n = 0
     for e, c, k, pick in who:
-        d = next(v for x, v in load(new[e]).items() if x != "format_version")["description"]; r = load(new[c])["render_controllers"][k]; im = sheet(new[f"QoL_RP/{d['textures'][r['textures'][0].split('.')[1]]}.png"]); order = r["arrays"]["geometries"]["Array.bodies"]
-        if r["geometry"] != f"Array.bodies[{pick}]" or len(order) != len(coats): raise SystemExit(f"{k}: picks another way")
-        for t, o in zip(coats, order):
+        d = next(v for x, v in load(new[e]).items() if x != "format_version")["description"]
+        if k is None: im, pairs = sheet(new[f"QoL_RP/{d['textures']['default']}.png"]), [(coats[pick], "Geometry.default")]
+        else:
+            r = load(new[c])["render_controllers"][k]; im = sheet(new[f"QoL_RP/{d['textures'][r['textures'][0].split('.')[1]]}.png"]); order = r["arrays"]["geometries"]["Array.bodies"]; pairs = list(zip(coats, order))
+        if k is not None and (r["geometry"] != f"Array.bodies[{pick}]" or len(order) != len(coats)): raise SystemExit(f"{k}: picks another way")
+        for t, o in pairs:
             b = B[d["geometry"][o.split(".")[1]]]; was = sheet(old[f"QoL_RP/{t}.png"])
             if bare(b) != bare(g) or [b["description"][x] for x in ("texture_width", "texture_height")] != [im.shape[1], im.shape[0]]: raise SystemExit(f"{t}: more than the paint moved")
             for p, q, u, v in zip(shown(g, was), shown(b, im), each(g), each(b)):
