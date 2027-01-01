@@ -34,8 +34,8 @@ function looking(b, to) { const d = to ? off(b.yaw, facing(b.loc, to)) : 0, want
 const turn = (b, to, most) => { const d = off(b.yaw, facing(b.loc, to)); b.yaw = (b.yaw + Math.max(-most, Math.min(most, d)) + 360) % 360; };
 /** does he look at it: its breast less than 15 degrees off the middle of his screen, more when it is close */
 export function watched(b, p) { let h, v; try { h = p.getHeadLocation(); v = p.getViewDirection(); } catch { return false; } const x = b.loc.x - h.x, y = b.loc.y + 1 - h.y, z = b.loc.z - h.z, d = Math.hypot(x, y, z); return d < 48 && (x * v.x + y * v.y + z * v.z) / d > Math.cos(Math.max(15, 200 / d) * D2R); }
-/** where it comes down: beside the carcass, not in the iron, and as near the middle as that allows */
-function bed(b) { const m = b.o.mid ?? b.from, p = nearest(b, 60), a = Math.atan2(b.from.z - m.z, b.from.x - m.x), near = Math.hypot(b.from.x - m.x, b.from.z - m.z); let w = near > 3 ? a + Math.PI : p ? Math.atan2(p.location.z - m.z, p.location.x - m.x) : 0; const r = near > 9 ? 4 : 13 - near; return { x: m.x + Math.cos(w) * r, z: m.z + Math.sin(w) * r }; }
+/** where it comes down: near the middle, not on what it came out of, and on nobody's head */
+function bed(b) { const m = b.o.mid ?? b.from, all = people(b, 60); let best; for (let i = 0; i < 48; i++) { const a = i * 0.3927, r = 3 + Math.floor(i / 16) * 4.5, q = { x: m.x + Math.cos(a) * r, z: m.z + Math.sin(a) * r }, d = Math.min(10, Math.hypot(q.x - b.from.x, q.z - b.from.z)) * 2 + Math.min(9, ...all.map((p) => Math.hypot(q.x - p.location.x, q.z - p.location.z))) * 2 - r * 0.3; if (!best || d > best.d) best = { ...q, d }; } return { x: best.x, z: best.z }; }
 const climbing = (b, v) => { b.vy = Math.min(v, b.vy + 0.03); b.loc.y += b.vy; const m = b.o.mid; if (m) { b.loc.x += (m.x - b.loc.x) * 0.06; b.loc.z += (m.z - b.loc.z) * 0.06; } };
 const freed = (b) => !b.o.lid || b.o.isOpen?.();
 /** the two things that fall out of its flight */
