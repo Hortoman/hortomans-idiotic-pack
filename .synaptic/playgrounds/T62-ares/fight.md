@@ -37,6 +37,13 @@
 - **The end:** pathetic, it looks at you with fear and **yells if you come too close**. Only after you have proved you are no danger does it calm down and begin to point at the mechanism that opens the shaft.
 - **He also wants the model of the black bird polished** before it goes in.
 
+**His answers (card, 2027-01-01, 07:50):**
+
+- **The fall:** only once he is weakened; before that he skids to a stop at the edge.
+- **2 to 3:** silence after the lava, you think it is over, **then he bursts out of it**, already naked.
+- **Hit the bird while it lies there:** in his words, "It yells and scurries flying a distance away". (Whether its trust starts from zero he did not say.)
+- **Place:** the factory stands **on the surface of Mars**; the pit where he is stored is **deep below it**.
+
 Reading of mine, to be confirmed: "its patterns should mostly be charges" stands beside the fall into the lava, so I take it for phase 2.
 
 ## His words (2027-01-01, 00:35), tidied
@@ -56,7 +63,7 @@ Reading of mine, to be confirmed: "its patterns should mostly be charges" stands
 - **Armour: Martian,** "that's why he's Ares". Perhaps a war engine Terra later: only noted, not ordered.
 - **Losing it, three steps:** whole machine; cracked, with flesh and beak showing; then he tears the rest off.
 - **Place:** hangs in chains by the caps on his stubs, in a buried arsenal that is an **abandoned factory**, inspired by the one in Code Lyoko; stored away there by masters long gone. You cut the chains. Ours in plan and detail, no copy.
-- Still to ask: which world the factory stands in, songs, how he ends and what he leaves, once or again, size (six blocks now).
+- Still to ask: songs, how he ends and what he leaves, once or again, size (six blocks now).
 
 ## His sketches (2027-01-01, 00:54), as read
 
