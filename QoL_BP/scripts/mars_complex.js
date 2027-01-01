@@ -47,6 +47,7 @@ export const LOOT = {
   hell: [["qol:tantalum", 6], ["minecraft:netherite_scrap", 3], ["minecraft:enchanted_golden_apple", 1], ["minecraft:diamond", 9], ["minecraft:music_disc_pigstep", 1]],
   hoard: [["minecraft:gold_ingot", 14], ["minecraft:iron_ingot", 12], ["minecraft:golden_apple", 2], ["minecraft:bone", 16], ["minecraft:blaze_rod", 4]],
   foundry: [["qol:iron_plating", 24], ["qol:iron_girder", 16], ["minecraft:honeycomb", 6], ["minecraft:iron_ingot", 20], ["minecraft:redstone", 14], ["minecraft:iron_chain", 9], ["qol:tantalum", 1]],
+  camp: [["minecraft:bread", 5], ["minecraft:torch", 12], ["minecraft:spyglass", 1], ["minecraft:paper", 4], ["minecraft:iron_ingot", 5], ["minecraft:string", 6], ["minecraft:cooked_beef", 3]],
   bones: Array.from({ length: 27 }, () => ["minecraft:bone", 64]),
 };
 

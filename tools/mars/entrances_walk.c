@@ -13,7 +13,7 @@ int main(int c,char**v){int up=atoi(v[1]); first=malloc(4ul*(W*(u)H+1));
  // pass 1: counts
  uint8_t *cnt=malloc(W*(size_t)H); uint8_t **raw=malloc(256*sizeof*raw); size_t tot=0; uint8_t**pp=malloc(256*sizeof*pp);
  u *off=malloc(4ul*W*H);
- for(int cz=0;cz<256;cz++){char f[64];sprintf(f,"/tmp/fl_%d.bin",cz);FILE*F=fopen(f,"rb");if(!F){fprintf(stderr,"no %s\n",f);return 1;}fseek(F,0,SEEK_END);long s=ftell(F);rewind(F);raw[cz]=malloc(s);fread(raw[cz],1,s,F);fclose(F);u o=0;
+ for(int cz=0;cz<256;cz++){char f[64];sprintf(f,getenv("FL")?"%s/fl_%d.bin":"%s/fl_%d.bin",getenv("FL")?getenv("FL"):"/tmp",cz);FILE*F=fopen(f,"rb");if(!F){fprintf(stderr,"no %s\n",f);return 1;}fseek(F,0,SEEK_END);long s=ftell(F);rewind(F);raw[cz]=malloc(s);fread(raw[cz],1,s,F);fclose(F);u o=0;
   for(int cx=0;cx<512;cx++)for(int z=0;z<16;z++)for(int x=0;x<16;x++){size_t k=((size_t)cz*16+z)*W+cx*16+x;cnt[k]=raw[cz][o];off[k]=o+1;o+=1+2*raw[cz][o];tot+=cnt[k];}}
  Y=malloc(tot);C=malloc(tot);par=malloc(4*tot);n=0;
  for(size_t k=0;k<(size_t)W*H;k++){first[k]=n;uint8_t*r=raw[k/W/16]+off[k];for(int i=0;i<cnt[k];i++){Y[n]=r[2*i];C[n]=r[2*i+1];par[n]=n;n++;}}first[(size_t)W*H]=n;

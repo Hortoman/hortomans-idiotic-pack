@@ -13,6 +13,7 @@ import * as G from "./marsgeo.js";
 import * as C from "./mars_complex.js";
 import * as T from "./mars_towns.js";
 import * as F from "./mars_factory_data.js";
+import * as Q from "./mars_posts.js";
 import { rank, spotOf, rushReady, rushRun, rushNeed, rushHeld } from "./rush.js";
 
 export const MARS_ID = "qol:mars", FOG_ID = "qol:mars_fog", BUILT_KEY = "qol:mars3_", HOME_KEY = "qol:mars_home", ON_KEY = "qol:on_mars";
@@ -127,6 +128,9 @@ function furnish(dim, cx, cz, onlyBelow = false) {
   for (const s of T.stocksIn(cx, cz)) {   // 2.17.0: what a town leaves lying about: coltan in the furnaces, redstone in the barrel
     try { const inv = dim.getBlock(s.at)?.getComponent("minecraft:inventory")?.container; if (inv) for (const [slot, id, n] of s.items) inv.setItem(slot, new ItemStack(id, n)); } catch (e) { warnOnce("mars-stock", e); }
   }
+  const mx0 = cx * 16 - G.X0, mz0 = cz * 16 - G.Z0, here = (q) => dim.getBlock({ x: cx * 16 + q.i, y: q.y, z: cz * 16 + q.k });          // camps, huts and the signs at the crossroads
+  for (const q of Q.stocksIn(mx0, mz0, G.groundAt)) { try { const inv = here(q)?.getComponent("minecraft:inventory")?.container; if (inv) for (const [id, n] of C.LOOT[q.loot]) inv.addItem(new ItemStack(id, n)); } catch (e) { warnOnce("mars-post", e); } }
+  for (const q of Q.signsIn(mx0, mz0, G.groundAt)) { try { here(q)?.getComponent("minecraft:sign")?.setText(q.text); } catch (e) { warnOnce("mars-sign", e); } }
   for (const h of T.housesIn(cx, cz)) { try { settler?.(dim, h); } catch (e) { warnOnce("mars-town", e); } }
 }
 export const pendingJobs = () => queue.length + (job ? 1 : 0);

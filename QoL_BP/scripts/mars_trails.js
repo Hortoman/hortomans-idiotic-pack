@@ -1,6 +1,6 @@
 // FOR CLAUDE: the trails of Mars (his order, 2027-01-01: "a slime mold algorythm to populate mars with trails between areas with towns and other actual landmarks ... as nodes of the network"). Pure maths, NO game API, imports only
 // its data: marsgeo.js asks it for every column. The network is grown once by ../make_trails.py (Tero's model of Physarum) and kept in mars_trails_data.js; here it is only looked up.
-// A trail is a line of points about 8 apart, each with the height of its bed, and a width 2, 3 or 5: how much the mould sent through it. The bed is flat across and never steeper than one may walk; the land is drawn to it over
+// A trail is a line of points about 8 apart, each with the height of its bed, and a width: 5, 4 or 3 between towns and landmarks, after how much the mould sent through it; 2 and 1 are mere footpaths to ways down into the underworld (south, north), without a lamp. The bed is flat across and never steeper than one may walk; the land is drawn to it over
 // four blocks on each side. What is trodden shows darker ground, as the tracks of dust devils do on the real Mars, where the bright dust is gone.
 import { LINES } from "./mars_trails_data.js";
 const W = 8192, CELL = 32, NC = W / CELL, SHOULDER = 4, cells = new Map();
@@ -25,15 +25,15 @@ export function trailAt(mx, mz) {
 export function bedAt(t, h) { if (t.e <= 0) return Math.round(t.y); const k = t.e / SHOULDER, q = k * k * (3 - 2 * k); return Math.round(t.y + (h - t.y) * q); }
 /** What the trodden ground is made of, n = noise 0..1; undefined: worn through, the land shows. Narrow ones are fainter. */
 export function trodden(t, n, was) {
-  if (t.e > 0) return undefined; if (n > (t.w > 4 ? 0.96 : t.w > 2 ? 0.86 : 0.72) || (t.e > -0.6 && n > 0.55)) return undefined;
+  if (t.e > 0) return undefined; if (n > (t.w > 4 ? 0.96 : t.w > 2 ? 0.86 : t.w > 1 ? 0.62 : 0.5) || (t.w > 2 && t.e > -0.6 && n > 0.55)) return undefined;
   if (was === "snow" || was === "packed_ice") return n < 0.15 ? "gravel" : "packed_mud"; if (/brown|basalt|tuff|blackstone|granite/.test(was ?? "")) return n < 0.3 ? "red_sandstone" : "smooth_red_sandstone";
   return n < 0.07 ? "gravel" : n < 0.56 ? "packed_mud" : "brown_terracotta";
 }
-const MARK = 56;
-/** Way marks whose foot stands in a chunk: [mx, mz, lamp]. A lamp on two bars beside the wide ones, a pile of two stones beside the others, left and right in turn. */
+const MARK = { 5: 56, 4: 84, 3: 112 };          // a lamp every so many blocks; footpaths have none
+/** Lamps whose foot stands in a chunk: [i, k], left and right of the way in turn. Only between towns and landmarks. */
 export function marksIn(mx0, mz0) {
   const out = [], x0 = ((mx0 % W) + W) % W, list = new Set([...(cells.get(Math.floor(x0 / CELL) * 1000 + Math.floor(mz0 / CELL)) ?? [])]);
-  for (const s of list) for (let m = Math.ceil((s.run - MARK / 2) / MARK); m * MARK + MARK / 2 < s.run + s.len; m++) { const k = (m * MARK + MARK / 2 - s.run) / s.len, side = (m % 2 ? 1 : -1) * (s.w / 2 + 1.5), x = Math.floor(((s.x + s.dx * k - s.dz / s.len * side) % W + W) % W), z = Math.floor(s.z + s.dz * k + s.dx / s.len * side);
-    if (x >= x0 && x < x0 + 16 && z >= mz0 && z < mz0 + 16) { const t = trailAt(x + 0.5, z + 0.5); if (t && t.e > 0.3) out.push([x - x0, z - mz0, s.w > 4]); } }
+  for (const s of list) for (let M = MARK[s.w], m = Math.ceil((s.run - M / 2) / M); m * M + M / 2 < s.run + s.len; m++) { const k = (m * M + M / 2 - s.run) / s.len, side = (m % 2 ? 1 : -1) * (s.w / 2 + 1.5), x = Math.floor(((s.x + s.dx * k - s.dz / s.len * side) % W + W) % W), z = Math.floor(s.z + s.dz * k + s.dx / s.len * side);
+    if (x >= x0 && x < x0 + 16 && z >= mz0 && z < mz0 + 16) { const t = trailAt(x + 0.5, z + 0.5); if (t && t.e > 0.3 && t.n === s.n) out.push([x - x0, z - mz0]); } }
   return out;
 }
