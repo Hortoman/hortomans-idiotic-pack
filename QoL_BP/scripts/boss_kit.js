@@ -109,11 +109,14 @@ export function bossKit(S) {
   function tempo(f) { const r = beastly(f) ? S.ruth.beast ?? S.ruth : TEMPER[f.ph].ruth ?? S.ruth, v = vigour(f); return Math.min(r.cap, r.base + r.step * (f.combo ?? 0) + r.rage * (v < 0.5 ? 1 : v < 0.75 ? 0.5 : 0)); }
   /** Where the joints are now, in the world, from the clip that plays and its tick. */
   function pose(f, t = f.t, loc = f.loc, yaw = f.yaw) {
-    const a = act(f), j = a?.j; if (!j) return undefined; const M = f.memo ??= []; for (const m of M) if (m.a === a && m.t === t && m.yaw === yaw && m.x === loc.x && m.y === loc.y && m.z === loc.z) return m.out;          // asked several times a tick
-    const rows = j.length / (N * 3); let k = (a.loop ? t % a.n : Math.min(t, a.n - 1)) / 2; k = Math.min(k, rows - 1); const i = Math.floor(k), w = k - i, r = Math.min(rows - 1, i + 1), c = Math.cos(yaw * Math.PI / 180), s = Math.sin(yaw * Math.PI / 180), out = [];
+    const a = act(f), j = a?.j; if (!j) return undefined; const M = f.memo ??= []; for (const m of M) if (m.a === a && m.t === t && m.yaw === yaw && m.x === loc.x && m.y === loc.y && m.z === loc.z && m.g === f.looks) return m.out;          // asked several times a tick
+    const turned = S.gaze?.acts[f.act] && f.looks ? f.looks * S.gaze.most * Math.PI / 180 : 0; const rows = j.length / (N * 3); let k = (a.loop ? t % a.n : Math.min(t, a.n - 1)) / 2; k = Math.min(k, rows - 1); const i = Math.floor(k), w = k - i, r = Math.min(rows - 1, i + 1), c = Math.cos(yaw * Math.PI / 180), s = Math.sin(yaw * Math.PI / 180), out = [];
     const v = (row, q) => (j.charCodeAt(row * N * 3 + q) - 0x100) / 25 - 20;
-    for (let q = 0; q < N * 3; q += 3) out.push(place(v(i, q) * (1 - w) + v(r, q) * w, v(i, q + 1) * (1 - w) + v(r, q + 1) * w, v(i, q + 2) * (1 - w) + v(r, q + 2) * w, loc, c, s));
-    M.unshift({ a, t, yaw, x: loc.x, y: loc.y, z: loc.z, out }); if (M.length > 3) M.length = 3; return out;
+    for (let q = 0; q < N * 3; q += 3) {
+      let x = v(i, q) * (1 - w) + v(r, q) * w, z = v(i, q + 2) * (1 - w) + v(r, q + 2) * w; if (turned && S.gaze.joints.includes(q / 3)) { const g = S.gaze.from * 3, x0 = v(i, g) * (1 - w) + v(r, g) * w, z0 = v(i, g + 2) * (1 - w) + v(r, g + 2) * w, C = Math.cos(turned), D = Math.sin(turned); [x, z] = [x0 + (x - x0) * C - (z - z0) * D, z0 + (x - x0) * D + (z - z0) * C]; }          // the head is where he points it, and there it bites
+      out.push(place(x, v(i, q + 1) * (1 - w) + v(r, q + 1) * w, z, loc, c, s));
+    }
+    M.unshift({ a, t, yaw, g: f.looks, x: loc.x, y: loc.y, z: loc.z, out }); if (M.length > 3) M.length = 3; return out;
   }
   /** The same way, bent where his ground ends and where something stands in the middle of it. */
   function bend(f, vx, vz) {
@@ -153,7 +156,7 @@ export function bossKit(S) {
     f.e = f.dim.spawnEntity(BODIES[ph].id, loc); try { f.e.teleport(loc, { rotation: { x: 0, y: f.yaw } }); } catch {}
     for (const t of f.tags ?? []) try { f.e.addTag(t); } catch {}
     if (old && alive(old)) { try { old.remove(); } catch {} }
-    f.carried = f.carried ?? false; f.coat = f.paced = f.leaned = undefined; f.rate = 1; f.stuck = 0; f.want = 0; f.from = undefined; setAct(f, name); return f.e;
+    f.carried = f.carried ?? false; f.coat = f.paced = f.leaned = f.heaved_ = f.lookd = undefined; f.rate = 1; f.stuck = 0; f.want = 0; f.from = undefined; setAct(f, name); return f.e;
   }
   const extra = (f, kind, name, loc, ticks) => { try { const e = f.dim.spawnEntity(BODIES[kind].id, loc); e.teleport(loc, { rotation: { x: 0, y: f.yaw } }); set(e, "qol:act", BODIES[kind].acts[name].i); f.more.push({ e, until: f.clock + ticks }); return e; } catch (x) { warnOnce("boss-extra", x); } };
   // ---- learning, and what a blow of yours is worth just now
@@ -201,19 +204,22 @@ export function bossKit(S) {
       const back = !!f.rev, d = back ? angle(f.yaw + 180, way) : angle(f.yaw, way); off = Math.max(-18, Math.min(18, d)); go = back ? -Math.min(w, T.pace) : w * Math.max(0.12, Math.cos((d - off) / D)); }
     f.sp += Math.max(-h, Math.min(h, go - f.sp)); const y = (f.yaw + off) / D; [f.vx, f.vz] = drive(f, -Math.sin(y) * f.sp, Math.cos(y) * f.sp); const real = Math.hypot(f.vx, f.vz); if (real < Math.abs(f.sp)) f.sp = Math.sign(f.sp) * real;
   }
-  const LEGS = { walk: 1, back: 1, run: 1, turn_r: 1, turn_l: 1 };
+  const LEGS = { walk: 1, back: 1, trot: 1, run: 1, turn_r: 1, turn_l: 1 };
   /** Which legs, and how fast: always as fast as he really goes. Turning on the spot is walking too (feet stand S.tread blocks from his middle), going backwards has its own clip, and running begins once he has the speed for it. */
   function gait(f, vx, vz, hurry) {
     const A = BODIES[f.ph].acts, v = Math.hypot(vx, vz), turn = Math.abs(angle(f.yawBefore ?? f.yaw, f.yaw)) * Math.PI / 180 * (S.tread ?? 1), all = Math.hypot(v, turn), y = f.yaw * Math.PI / 180, on = vz * Math.cos(y) - vx * Math.sin(y);
     const spin = angle(f.yawBefore ?? f.yaw, f.yaw), round = f.act === "turn_r" || f.act === "turn_l", pivot = !!A.turn_r && v < (A.walk.pace ?? 2) / 20 * (A.walk.lean && Math.abs(spin) > A.walk.lean * 2 ? 0.8 : round ? 0.45 : 0.3) && Math.abs(spin) > (round ? 0.5 : 1.1);          // a turn on the spot has a clip in which the planted foot stays where it is
-    const a = pivot ? spin > 0 ? "turn_r" : "turn_l" : all < (f.act === "idle" ? 0.035 : 0.015) ? "idle" : hurry && A.run && v > A.run.pace / 20 * (f.act === "run" ? 0.3 : 0.5) ? "run" : A.back && v > 0.02 && on < v * (f.act === "back" ? 0 : -0.35) ? "back" : "walk";
+    const a = pivot ? spin > 0 ? "turn_r" : "turn_l" : all < (f.act === "idle" ? 0.035 : 0.015) ? "idle" : hurry && A.run && v > A.run.pace / 20 * (f.act === "run" ? 0.3 : 0.5) && (!A.trot || v > A.run.pace / 20 * (f.act === "run" ? 0.5 : 0.66)) ? "run" : A.back && v > 0.02 && on < v * (f.act === "back" ? 0 : -0.35) ? "back" : A.trot && v > (A.walk.pace ?? 2) / 20 * (f.act === "trot" ? 1.15 : 1.45) ? "trot" : "walk";          // acts.trot: a third gait between the two, so that nobody gallops in slow motion
     const swap = f.act !== a && (a === "idle" || !(f.act in LEGS) || f.clock - (f.legsAt ?? -99) > (pivot && !round ? 3 : 11)), b = swap ? a : f.act; if (swap) { setAct(f, a); f.legsAt = f.clock; } if (b === "idle") { f.rate = 1; return; }          // he keeps to a gait for half a second: a heavy one does not dither
     const pace = Math.max(3, Math.min(20, Math.round((A[b].turns ? Math.abs(spin) / A[b].turns : all / ((A[b].pace ?? 2) / 20)) * 10))); f.rate = pace / 10; if (f.paced !== pace) { f.paced = pace; set(f.e, "qol:pace", pace); }
-    if (A[b].lean) { const to = Math.max(-1.3, Math.min(1.3, spin / (A[b].lean * f.rate))); f.tilt = swap ? 0 : (f.tilt ?? 0) + (to - (f.tilt ?? 0)) * (b === "walk" ? 0.2 : 0.6); const l = Math.round(f.tilt * 10); if (f.leaned !== l) { f.leaned = l; set(f.e, "qol:lean", l); } }          // into the bend, and the feet with it
+    if (A[b].lean) { const to = Math.max(-1.3, Math.min(1.3, spin / (A[b].lean * f.rate))); f.tilt = swap ? 0 : (f.tilt ?? 0) + (to - (f.tilt ?? 0)) * (b === "walk" ? 0.2 : b === "trot" ? 0.35 : 0.6); const l = Math.round(f.tilt * 10); if (f.leaned !== l) { f.leaned = l; set(f.e, "qol:lean", l); } }          // into the bend, and the feet with it
+    if (S.surge) { const to = Math.max(-1, Math.min(1, ((f.sp ?? 0) - (f.spWas ?? 0)) / ((TEMPER[f.ph].heft ?? 0.03) * 0.8))); f.spWas = f.sp ?? 0; f.heave = (f.heave ?? 0) + (to - (f.heave ?? 0)) * 0.3; const l = Math.round(f.heave * 10); if (f.heaved_ !== l) { f.heaved_ = l; set(f.e, "qol:surge", l); } }          // S.surge: starting he comes up in front, braking all that is heavy goes on without him
   }
   // ---- what he sees
   /** He aims at where you will be, not at where you are. Who keeps running in one circle is met; who turns back in time is not. */
   const ahead = (f, p, ticks) => { const v = f.pace?.id === p.id ? f.pace : { x: 0, z: 0 }, k = ticks * TEMPER[f.ph].lead; return { x: p.location.x + v.x * k, z: p.location.z + v.z * k }; };
+  /** S.gaze { from, joints, most, acts }: the head follows you, whatever the rest of him does: -1 to 1 of `most` degrees, on the property qol:gaze */
+  function gazing(f, p) { const a = p ? angle(f.yaw, facing(f, p.location)) : 0, to = Math.abs(a) > 130 ? 0 : Math.max(-1, Math.min(1, a / S.gaze.most)); f.looks = (f.looks ?? 0) + Math.max(-0.09, Math.min(0.09, (to - (f.looks ?? 0)) * 0.3)); const l = Math.round(f.looks * 20); f.looks = Math.abs(f.looks) < 0.01 ? 0 : f.looks; if (f.lookd !== l) { f.lookd = l; set(f.e, "qol:gaze", l); } }
   function watch(f, p) { const l = p.location, w = f.pace; if (w?.id !== p.id) { f.pace = { id: p.id, x: 0, z: 0, l: { ...l } }; return; } const dx = l.x - w.l.x, dz = l.z - w.l.z, j = Math.hypot(dx, dz) > 1 ? 0 : 1; w.x += (dx * j - w.x) * 0.25; w.z += (dz * j - w.z) * 0.25; w.l = { ...l }; if (S.guard) f.guard = Math.max(0, Math.min(60, (f.guard ?? 0) + (shielded(f, p) ? 1 : -1))); }
   function see(f, p) {
     const l = p.location, d = Math.hypot(l.x - f.loc.x, l.z - f.loc.z), a = angle(f.yaw, facing(f, l));
@@ -543,7 +549,7 @@ export function bossKit(S) {
   /** A thrown thing sticks in the limb it meets, and stays in that limb (chainsword.js: bigTargets). */
   function limbAt(dim, l) {
     for (const f of fights.values()) {
-      if (f.stage !== "fight" || f.dim.id !== dim.id || !alive(f.e) || Math.hypot(l.x - f.loc.x, l.z - f.loc.z) > 11) continue; const J = pose(f), q = [l.x, l.y, l.z];
+      if (f.stage !== "fight" || f.dim.id !== dim.id || !alive(f.e) || Math.hypot(l.x - f.loc.x, l.z - f.loc.z) > (S.long ?? 11)) continue; const J = pose(f), q = [l.x, l.y, l.z];
       for (const [a, b, r, part] of fleshOf(f)) {
         if (S.gone?.[f.ph]?.has(part)) continue; const n = nearest(q, q, J[a], J[b]); if (n.d >= r + 0.3) continue;
         return { e: f.e, where: () => { const M = pose(f); return M ? xyz(mix(M[a], M[b], n.t)) : undefined; }, struck: (h, p, at) => { blame(f, p, h); on.hurt?.(f, part, at, true, h, p); wound(f, part, h, at); } };
@@ -571,6 +577,7 @@ export function bossKit(S) {
     let spent = false; try { spent = f.e.getProperty("qol:beaten") === true; } catch {}
     if (spent) return on.change?.(f);
     f.quarry = p; if (f.hurry) f.hurry = Math.max(0, f.hurry - 0.02); if (p) { watch(f, p); if (S.trample) trample(f, p); const s = see(f, p); f.back = Math.abs(s.a) > 115 && s.d < (S.hind ?? 6) ? f.back + 1 : Math.max(0, f.back - 2); f.away = s.d > (S.gap ?? 12.5) ? f.away + 1 : 0; f.under = s.d < (S.lap ?? 2.6) && Math.abs(s.a) < 115 ? Math.min(90, f.under + 1) : Math.max(0, f.under - 2); if (f.clock % 60 === 0) f.shots = Math.max(0, f.shots - 1); }
+    if (S.gaze) gazing(f, p);
     study(f, p); on.tick?.(f, p); steps(f); flying(f); if (f.owed) follow(f);
     if (f.mode === "glide" && p) glide(f, p); else if (f.mode === "act") {          // at 1.5 times the drawn speed every other tick counts double
       f.sub = (f.sub ?? 0) + (f.tempo ?? 1); let n = Math.floor(f.sub + 1e-6); f.sub -= n; f.sum = { x: 0, z: 0 }; const was = f.act; while (n-- > 0) { f.more_ = n > 0; playMove(f, p); if (f.mode !== "act" || f.act !== was || f.t === 0) { if (f.more_ && f.mode === "act") drive(f, f.sum.x, f.sum.z); f.more_ = false; break; } } f.more_ = false;

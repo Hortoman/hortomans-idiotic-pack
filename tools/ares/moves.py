@@ -5,9 +5,9 @@ from scipy.spatial.transform import Rotation as Rot
 FPS = 20; SHUT = [0.]                                                                               # under steel the beak stays shut until the steel opens
 FOLD = (-37, 15, -13)                                                                               # the blade at rest: up beside the arm and outwards, like the folded wing finger of a pterosaur; half way between flat and upright (his word, 06:22). 0 lies back along the ground, -90 stands up, -180 points ahead
 SW = {n: V(1, 1, 1) if n == "l" else V(-1, 1, 1) for n in "lr"}
-def pose(S, y=0., z=0., pitch=0., roll=0., yaw=0., chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=0., hands=None, feet=None, blades=None, tail=(0, 0), t=0., flutter=1., tongue=0., mask=0., maskjaw=0.):
+def pose(S, y=0., z=0., pitch=0., roll=0., yaw=0., chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=0., hands=None, feet=None, blades=None, tail=(0, 0), t=0., flutter=1., tongue=0., mask=0., maskjaw=0., x=0.):
     """hands, feet: {l, r: where the wrist, the ankle of the toes is}; blades: how far the scythe is unfolded, 0 folded back, 180 straight ahead"""
-    P = Pose(S); H = S["pelvis"]["head"]; P.root("root", np.eye(3), V(0, 0, 0)); P.root("pelvis", ry(yaw) @ rx(pitch) @ rz(roll), H + V(0, y, z)); c = V(*chest) / 2
+    P = Pose(S); H = S["pelvis"]["head"]; P.root("root", np.eye(3), V(0, 0, 0)); P.root("pelvis", ry(yaw) @ rx(pitch) @ rz(roll), H + V(x, y, z)); c = V(*chest) / 2
     P.turn("belly", ry(c[1]) @ rx(c[0]) @ rz(c[2])); P.turn("chest", ry(c[1]) @ rx(c[0]) @ rz(c[2])); k = (V(*neck) + .45 * V(*head) + V(3. if SHUT[0] else 0., 0, 0)) / NN; head = tuple(.55 * V(*head))             # the neck takes part in every turn of the head
     for i in range(NN): P.turn(f"neck{i+1}", ry(k[1]) @ rx(k[0]) @ rz(k[2]))
     P.turn("head", ry(head[1]) @ rx(head[0]) @ rz(head[2])); k = min(1., max(0., maskjaw / 12)); P.turn("jaw", rx(-((1 - k) * -SHUT[0] + k * max(-SHUT[0], jaw)) if SHUT[0] else -jaw)); P.turn("mask"); P.turn("maskjaw")
@@ -15,7 +15,8 @@ def pose(S, y=0., z=0., pitch=0., roll=0., yaw=0., chest=(0, 0, 0), neck=(0, 0, 
     for i in range(NT): P.turn(f"tongue{i+1}"); P.H[f"tongue{i+1}"] = P.H[f"tongue{i+1}"] + P.R["head"] @ TAX * TL * .90 * tongue * (.55 if i == 0 else 1)
     for i in range(4): P.turn(f"tail{i+1}", ry(tail[0] * (.4 + .25 * i) * math.sin(t * 2 * math.pi - i * .7)) @ rx(tail[1] / 4))
     for n in "lr":
-        P.turn("scap_" + n); P.turn("stub_" + n, rx(4 * math.sin(t * 2 * math.pi + 1) * flutter)); w = V(*(hands or {}).get(n, S["fore_" + n]["tail"])); P.limb(("arm_" + n, "fore_" + n), w, SW[n] * V(.35, .1, 1)); b = (blades or {}).get(n, FOLD); k_ = min(1., max(0., (w[1] - 7.) / 14)); P.world("fist_" + n, Rot.from_rotvec(Rot.from_matrix(P.R["fore_" + n]).as_rotvec() * k_).as_matrix()); P.world("scythe_" + n, ry(b[1] * SW[n][0]) @ rz(b[2] * SW[n][0]) @ rx(b[0]))
+        w = V(*(hands or {}).get(n, S["fore_" + n]["tail"])); a_ = P.seat("scap_" + n) if hasattr(P, "seat") else None; q_ = P.R["chest"].T @ (w - P.H["chest"]) - (S["fore_" + n]["tail"] - S["chest"]["head"]); P.turn("scap_" + n, rx(float(np.clip(-.34 * q_[2] + .10 * q_[1], -11, 14))))          # the shoulder blade goes with the arm, on and back and up: a third of the reach of a heavy animal comes from there
+        P.turn("stub_" + n, rx(4 * math.sin(t * 2 * math.pi + 1) * flutter)); P.limb(("arm_" + n, "fore_" + n), w, SW[n] * V(.35, .1, 1)); b = (blades or {}).get(n, FOLD); k_ = min(1., max(0., (w[1] - 7.) / 14)); P.world("fist_" + n, Rot.from_rotvec(Rot.from_matrix(P.R["fore_" + n]).as_rotvec() * k_).as_matrix()); P.world("scythe_" + n, ry(b[1] * SW[n][0]) @ rz(b[2] * SW[n][0]) @ rx(b[0]))
         f = V(*(feet or {}).get(n, S["foot_" + n]["tail"])); P.chain(("thigh_" + n, "shin_" + n, "foot_" + n), f); P.world("toes_" + n, rx(-min(38, max(0, f[1] - 2.9) * 6)));
     for i in range(3): P.turn(f"wattle{i+1}", rx(3 * flutter * math.sin(t * 4 * math.pi)) @ rz(6 * flutter * math.sin(t * 2 * math.pi - .6 - .3 * i)))
     for h, (a, b, j) in dict(ht=("pelvis", "tail1", 0), **{k + n: (x if x in ("chest", "pelvis") else x + n, y + n, 0) for n in "lr" for k, x, y in (("hs_", "chest", "arm_"), ("he_", "arm_", "fore_"), ("hh_", "pelvis", "thigh_"), ("hk_", "thigh_", "shin_"))}).items():
@@ -39,12 +40,12 @@ def keyed(S, sec, K):
 def idle(S):
     n = 100; out = []                                                                                  # blind: he does not look, he points his skull and listens
     hy = periodic([(0, 0), (.16, 16), (.34, 18), (.44, -4), (.62, -20), (.82, -16)], n); hr = periodic([(0, 0), (.2, 14), (.34, 10), (.5, -4), (.66, -16), (.84, -8)], n); hp = periodic([(0, 0), (.3, -7), (.5, 5), (.72, -9), (.9, 2)], n); jw = periodic([(0, -4), (.24, -12), (.40, -2), (.44, -13), (.48, -3), (.7, -11), (.86, 0)], n)
-    for i in range(n): u = i / n; b = math.sin(4 * math.pi * u); out.append(pose(S, .5 * b, 0, .5 * b, 1.2 * math.sin(2 * math.pi * u), 0, (.8 * b, 0, 0), (float(hp[i][0]), float(hy[i][0]) * .8, 0), (0, float(hy[i][0]) * .5, float(hr[i][0])), float(jw[i][0]), tail=(5, 0), t=u))
+    for i in range(n): u = i / n; b = math.sin(4 * math.pi * u); out.append(pose(S, .5 * b, 0, .5 * b, 1.2 * math.sin(2 * math.pi * u), 0, (.8 * b, 0, 0), (float(hp[i][0]), float(hy[i][0]) * .8, 0), (0, float(hy[i][0]) * .5, float(hr[i][0])), float(jw[i][0]), tail=(5, 2 * b), t=u, x=2.2 * math.sin(2 * math.pi * u)))
     return out
 def loose(S):
     """phase 2, standing: nothing holds the jaw any more. It hangs open, works, and never quite shuts"""
     n = 100; out = []; hy = periodic([(0, 0), (.16, 18), (.34, 20), (.44, -6), (.62, -24), (.82, -18)], n); hr = periodic([(0, 0), (.2, 20), (.34, 14), (.5, -6), (.66, -22), (.84, -10)], n); hp = periodic([(0, 10), (.3, 5), (.5, 14), (.72, 4), (.9, 11)], n); jw = periodic([(0, 15), (.10, 19), (.22, 13), (.30, 22), (.36, 9), (.42, 20), (.55, 15), (.70, 24), (.78, 10), (.84, 21)], n)
-    for i in range(n): u = i / n; b = math.sin(6 * math.pi * u); out.append(pose(S, .8 * b, 0, 1.0 * b, 1.2 * math.sin(2 * math.pi * u), 0, (1.4 * b, 0, 0), (float(hp[i][0]), float(hy[i][0]) * .8, 0), (0, float(hy[i][0]) * .5, float(hr[i][0])), float(jw[i][0]), tail=(8, 0), t=u, maskjaw=14.))
+    for i in range(n): u = i / n; b = math.sin(6 * math.pi * u); out.append(pose(S, .8 * b, 0, 1.0 * b, 1.2 * math.sin(2 * math.pi * u), 0, (1.4 * b, 0, 0), (float(hp[i][0]), float(hy[i][0]) * .8, 0), (0, float(hy[i][0]) * .5, float(hr[i][0])), float(jw[i][0]), tail=(8, 3 * b), t=u, maskjaw=14., x=2.6 * math.sin(2 * math.pi * u)))
     return out
 def walk(S):
     """he hauls himself along on his arms; the small hind legs trip after them, two steps to one"""

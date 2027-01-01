@@ -45,6 +45,20 @@
 - **Tried only in mocks and on the page**, never in Minecraft. All of `ares_test.mjs` ok; every blow hits who stands still (67 to 100 %); ways out 2 to 9 of 12, fewest at both fists.
 - **Missing:** the room on Mars, the lava pit and the corner he cuts (now he topples where he stands), the chains that hold him, the lever, **the whole ending with the bird**, songs and voices, the general boss tests, the number of faces (hull 3525, naked 2721, guide 2500).
 
+## Twice as big, and he moves like an animal (2027-01-01, 11:40). Newer than every section below
+
+His orders: 10:21 "very stiff movement. Look up animal kinematics and give it a hippo or rhino gait that is fluid and reactive to its moves and AI behaviour like other bosses" · 10:27 "make naked Ares have a more bovine gait" · 10:33 "needs to be like twice as big and do things like fall and slide while aiming at the player with its mouth during charges because it's so massive". [Picture](../../../tools/ares/pictures/fight_2.jpg).
+
+- **Size:** `SIZE = 2` in `install.py`: the drawings stay as they are, joints, roads and paces grow, the game draws him twice as large; `SLOW` makes moves and gaits 1.15 to 1.55 times as long. 17 blocks long, 6 high. Every range (`at`) measured anew.
+- **Gaits** (`tools/ares/gaits.py`, sources in its head): steel: **walk of a rhino** (foot after foot), **trot of a hippo** (diagonal feet almost together), **gallop of a rhino**. Naked: **a bull**: hips that drop, head hanging and nodding, stiff back that rocks, tail up. Rise, pitch and roll are worked out from which foot carries how much.
+- **The engine** (`boss_kit.js`, only for who asks): `acts.trot` a third gait; `S.surge` his weight goes on when he starts and brakes; `S.gaze` the head follows you up to 48 degrees and **bites where it points** (953 of 953 ticks nearer to you). Ares now also has what the others had: turning on the spot with steps, leaning into bends.
+- **Blows:** neck, skull and tail swing after (`loosen`); shoulder blades go with the arms.
+- **The spill** (`spill_l`, `spill_r`, `again` in ares.js): a charge that misses: in 40 to 55 % he goes down and slides on his belly, a third of it towards you, turning after you, three bites; into a wall it costs him 7 %. Otherwise he skids and comes again. The charge bends after you (`BEND`).
+- **Trampling** under his belly. The made-up players of the arena stand 6.2 blocks from him now, not 3.2, which was under him.
+- **Odds, 40 fights, mock:** good in best netherite 19, average 2, hit and run 1, careless 0, good in diamond 0. Before the last change of charges: two good 38, four good in diamond 12 (too often); one warden 23 of 30 for him, two wardens 0; he beats the wither and Humbaba every time. Fights last 140 s, 3 to 4 walls each.
+- The arena page shows leaning and gaze for every boss that has it.
+- **Open:** nobody has seen him in Minecraft; the pit must be built for 17 blocks (court 30 to each side is just enough); four in diamond; `nyar_test.mjs` "and spits it out again" failed before this too, not ours.
+
 ## Tuned (2027-01-01, 10:10; his order: "Tweak moves iterate"). Newer than the two sections below
 
 Health 647 / 693 / 647, `harm` 2.5, `beasts` 1.9, `crowd` 1.7, `cancel` 0.39 / 0.65 / 0.9. 40 whole fights each, mock:

@@ -34,18 +34,19 @@ export async function viewer(cv) {
       M[k] = { d, tex, parts: sh.map((s) => ({ s, clips: of(s) })), Q: new Float32Array(Math.max(...sh.map((s) => s.bones.length)) * 12) }; })();
   }
   const Z = [0, 0, 0], O = [1, 1, 1];
-  function pose(B, part, a, t, b, s, w, over, out, ot = 0) {
+  function pose(B, part, a, t, b, s, w, over, out, ot = 0, lay = []) {
     const T = []; part.s.bones.forEach((bn, i) => {
       const c = a?.ch[i] ?? [], g = over?.ch[i]; let r = at(c[0], t, Z), x = at(c[1], t, Z), e = at(c[2], t, O);
       if (b && w < 1) { const d = b.ch[i] ?? [], l = (p, q) => p.map((v, k) => q[k] + (v - q[k]) * w); r = at(d[0], s, Z).map((v, k) => near(v, r[k], w)); x = l(x, at(d[1], s, Z)); e = l(e, at(d[2], s, O)); }
       if (g) { r = add(r, at(g[0], ot, Z)); x = add(x, at(g[1], ot, Z)); e = at(g[2], ot, O).map((v, k) => v * e[k]); }
+      for (const [c_, t_, w_] of lay) { const g_ = c_?.ch[i]; if (g_) { r = add(r, at(g_[0], t_, Z).map((v) => v * w_)); x = add(x, at(g_[1], t_, Z).map((v) => v * w_)); } }
       const p = bn.pivot; let A = turn(...add(r, bn.rest)); A = A.map((v, k) => v * e[k % 3]); let V = sub(add(p, x), mv(A, p)); if (bn.par >= 0) { const q = T[bn.par]; V = add(mv(q[0], V), q[1]); A = mm(q[0], A); } T[i] = [A, V];
       out.set([A[0], A[1], A[2], V[0], A[3], A[4], A[5], V[1], A[6], A[7], A[8], V[2]], i * 12); });
   }
   const place = (x, y, z, w, s) => { const a = (180 - w) * R, c = Math.cos(a) * s, n = Math.sin(a) * s; return new Float32Array([c, 0, -n, 0, 0, s, 0, 0, n, 0, c, 0, x, y, z, 1]); };
   /** one body. past: { act, t, since } what it did before, for the blend */
-  function creature(m, k, act, t, x, y, z, yaw, extra, past, red = 0) {
-    const B = M[k]; if (!B) return; const d = B.d; const jolt = d.jolt && extra >= 100 ? ["bash_r", "bash_l", "bump_r", "bump_l", "nip_r", "nip_l"][(Math.floor(extra / 100) - 1) >> 1] : "", since = d.jolt ? extra % 100 / 20 : 0; if (d.jolt) extra = 0; const kind = d.worm ? extra >> 2 : d.dress ? +!!extra : 0, fat = d.worm ? extra & 3 : 0, part = B.parts[kind], a = part.clips[act] ?? part.clips.walk, b = past && past.act !== act ? part.clips[past.act] : undefined; pose(B, part, a, a ? clipAt(a, t / 20) : 0, b, b ? clipAt(b, past.t / 20) : 0, b ? Math.min(1, past.since / 4) : 1, jolt ? part.clips["j" + jolt] : fat ? part.clips["fat" + fat] : d.dress && extra ? part.clips.dress : undefined, B.Q, since);
+  function creature(m, k, act, t, x, y, z, yaw, extra, past, red = 0, lean = 0, surge = 0, gaze = 0) {
+    const B = M[k]; if (!B) return; const d = B.d; const jolt = d.jolt && extra >= 100 ? ["bash_r", "bash_l", "bump_r", "bump_l", "nip_r", "nip_l"][(Math.floor(extra / 100) - 1) >> 1] : "", since = d.jolt ? extra % 100 / 20 : 0; if (d.jolt) extra = 0; const kind = d.worm ? extra >> 2 : d.dress ? +!!extra : 0, fat = d.worm ? extra & 3 : 0, part = B.parts[kind], a = part.clips[act] ?? part.clips.walk, b = past && past.act !== act ? part.clips[past.act] : undefined; pose(B, part, a, a ? clipAt(a, t / 20) : 0, b, b ? clipAt(b, past.t / 20) : 0, b ? Math.min(1, past.since / 4) : 1, jolt ? part.clips["j" + jolt] : fat ? part.clips["fat" + fat] : d.dress && extra ? part.clips.dress : undefined, B.Q, since, [...((lean || surge) && part.clips["lean" + act] ? [[part.clips["lean" + act], a ? clipAt(a, t / 20) : 0, lean / 10], [part.clips.surge, 0, surge / 10]] : []), ...(gaze && d.gaze?.includes(+act) ? [[part.clips.gaze, 0, gaze / 20]] : [])]);
     const n = part.s.bones.length; gl.useProgram(S); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, boneTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, n * 3, 1, 0, gl.RGBA, gl.FLOAT, B.Q.subarray(0, n * 12)); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, B.tex[d.worm ? kind * 2 + (fat > 0) : Math.min(Math.round(extra / (d.every ?? 1)), B.tex.length - 1)] ?? B.tex[0]);
     gl.uniform1i(U.b, 1); gl.uniform1i(U.x, 0); gl.uniformMatrix4fv(U.m, false, m); gl.uniformMatrix4fv(U.w, false, place(x, y, z, yaw, (d.small && extra ? d.small : d.s) * SC)); gl.uniform1f(U.red, red); gl.bindVertexArray(part.s.vao); gl.drawArrays(gl.TRIANGLES, 0, part.s.n); gl.bindVertexArray(null);
   }

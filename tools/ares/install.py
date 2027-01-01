@@ -5,35 +5,40 @@ import json, re, shutil, sys, tempfile
 from pathlib import Path
 HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(HERE), str(HERE.parent / "ik"), str(HERE.parent / "boss")]
 import numpy as np
-import fight, grab, chains, exo, blown, naked, bedrock
+import gaits, fight, grab, chains, exo, blown, naked, bedrock
 from pack_boss import pack_boss, RP, save
 NAMES = {"1": "War Engine Ares", "2": "Runaway Ares", "3": "Forgotten Abomination"}; HEALTH = {"1": 647, "2": 693, "3": 647}; FOLDER = {"1": "engine", "2": "runaway", "3": "abomination"}; SRC = {"1": "hull", "2": "hull", "3": "naked"}
+SIZE = 2.0          # his word, 2027-01-01, 10:33: "needs to be like twice as big". The drawings stay as they are; here everything the script knows of them grows, and the game draws the model twice as large
+SLOW = lambda k: 1.3 if k.rstrip("+-") in ("walk", "trot", "run", "turn_r", "turn_l", "idle") else 1.35 if k in ("pound", "leap", "reap") else 1.55 if k == "drop" else 1.0 if k in ("rub", "topple", "burst", "die", "skid", "pant") else 1.15          # twice as long is 1.41 times as slow in nature; a little less, or the fight falls asleep
 CACHE = Path.home() / ".cache/ares"; N = fight.LIMBS
 def bodies():
     """only the skeletons are needed here, with every bone the model has"""
     return {"hull": exo.hull()[0], "naked": naked.build()[0]}
+def first(v): return list(v.values())[0] if isinstance(v, dict) else v
 def one(S, b, only=None):
     """-> clips, joints, moves of one body"""
     f = CACHE / f"{b}.json"
     if only is not None and not only: q = json.loads(f.read_text()); return q["clips"], q["joints"], q["mv"]
-    M = fight.all_(S, int(b)); know = {k: v[3] for k, v in M.items()}; M = {k: v[:3] for k, v in M.items() if not only or k in only or k == "idle"}; M = chains.hang(S, M, 1.3 if b == "3" else 4.2); clips, joints, mv = {}, {}, {}
+    M = fight.all_(S, int(b)); only = only and [*only, *[k + w for k in only for w in "+-" if k + w in M]]; know = {k: v[3] for k, v in M.items()}; M = {k: v[:3] for k, v in M.items() if not only or k in only or k == "idle"}; M = {**chains.hang(S, {k: v for k, v in M.items() if k[-1] not in "+-"}, 1.3 if b == "3" else 4.2), **{k: v for k, v in M.items() if k[-1] in "+-"}}; clips, joints, mv = {}, {}, {}
     if "prey" in S.names(): grab.carry(S, M)
     for k, (F, sec, loop) in M.items():
-        x = know[k]; sec = len(F) / 20 if loop and k != "walk" else sec; clips[k] = bedrock.animation(S, F, sec, loop, tol=(.35, .05)); clips[k]["bones"].pop("prey", None); J = np.array([fight.points(S, P) for P in F]); n = round(sec * 20)
-        if len(F) != n + (0 if loop else 1): i = np.arange(n + (0 if loop else 1)) * len(F) / n; a = np.floor(i).astype(int) % len(F); w = (i % 1)[:, None, None]; J = J[a] * (1 - w) + J[(a + 1) % len(F)] * w          # drawn slower or faster than it is played
+        x = know[k]; sec = len(F) / 20 if loop else sec; old = sec; sec = round(sec * 20 * SLOW(k)) / 20 if sec > .2 else sec; r_ = sec / old; at = lambda t: int(round(t * r_)); clips[k] = bedrock.animation(S, F, sec, loop, tol=(.35, .05)); clips[k]["bones"].pop("prey", None); J = np.array([fight.points(S, P) for P in F]) * SIZE; n = round(sec * 20)
+        if len(F) != n + (0 if loop else 1): i = np.arange(n) * len(F) / n if loop else np.arange(n + 1) * (len(F) - 1) / n; a = np.floor(i).astype(int) % len(F); w = (i % 1)[:, None, None]; J = J[a] * (1 - w) + J[(a + 1) % len(F)] * w          # drawn slower or faster than it is played
         joints[k] = np.round(J, 3).tolist(); m = dict(seconds=round(sec, 4), loop=loop)
-        if x.get("strikes"): m["strikes"] = [dict(a=p, b=q, limb=l, power=w) for p, q, l, w in x["strikes"]]
-        if x.get("events"): m["events"] = [dict(frame=t, what=w) for t, w in x["events"]]
-        if x.get("road"): m["road"] = [round(-v, 3) for v in x["road"]]
-        for w in ("blocks_a_second", "open", "links", "tells", "behind"):
-            if x.get(w): m[w] = x[w]
+        if x.get("strikes"): m["strikes"] = [dict(a=at(p), b=at(q), limb=l, power=w) for p, q, l, w in x["strikes"]]
+        if x.get("events"): m["events"] = [dict(frame=at(t), what=w) for t, w in x["events"]]
+        if x.get("road"): R_ = np.interp(np.arange(n + 1) / r_, np.arange(len(x["road"])), x["road"]) * SIZE; m["road"] = [round(-float(v), 3) for v in R_]
+        for w in ("blocks_a_second", "open", "links", "tells", "behind", "turns", "lean"):
+            if x.get(w): m[w] = [at(t) for t in x[w]] if w in ("open", "links", "tells") else round(x[w] * SIZE / r_, 3) if w == "blocks_a_second" else round(x[w] / r_, 3) if w in ("turns", "lean") else x[w]
         if x.get("hold"):
             H = J[:, 21] - (0, .95, 0); mouth = (J[:, 5] + J[:, 6] + J[:, 7]) / 3 - (0, .8, 0)
             if k == "devour":
-                for i in range(len(H)): w = float(np.clip((i - 37) / 4, 0, 1)); H[i] = H[i] * (1 - w) + mouth[i] * w
+                for i in range(len(H)): w = float(np.clip((i / r_ - 37) / 4, 0, 1)); H[i] = H[i] * (1 - w) + mouth[i] * w
             H[:, 1] = np.maximum(.02, H[:, 1]); m["held"] = np.round(H, 2).tolist()
         mv[k] = m
-    if only: q = json.loads(f.read_text()); keep = lambda A, B: {**A, **{k: v for k, v in B.items() if k in only}}; clips, joints, mv = keep(q["clips"], clips), keep(q["joints"], joints), keep(q["mv"], mv)
+    for k in [k[:-1] for k in clips if k.endswith("+")]:          # the layers that lie over the gaits: into the bend, and his weight when he starts and stops
+        p, m = clips.pop(k + "+"), clips.pop(k + "-"); [d.pop(k + w, None) for d in (joints, mv) for w in "+-"]; flat = k in ("surge", "gaze"); clips[k if flat else f"lean_{k}"] = gaits.layer(p, m, clips.get(k) or {"bones": {}} if not flat else {**p, "bones": {b_: {c: [(x + y) / 2 for x, y in zip(first(v), first(m["bones"][b_][c]))] for c, v in q_.items() if c in m["bones"].get(b_, {})} for b_, q_ in p["bones"].items()}})
+    if only: q = json.loads(f.read_text()); keep = lambda A, B: {**A, **{k: v for k, v in B.items() if k in only or k.removeprefix("lean_") in only}}; clips, joints, mv = keep(q["clips"], clips), keep(q["joints"], joints), keep(q["mv"], mv)
     clips = json.loads(json.dumps(clips)); CACHE.mkdir(parents=True, exist_ok=True); f.write_text(json.dumps(dict(clips=clips, joints=joints, mv=mv))); return clips, joints, mv
 def reach(J, x):
     """for every blow: how near and how far, in blocks before him, its limb meets somebody who stands straight ahead, and how far he has gone himself by then (boss_kit.js, S.late: the feet carry the blow after you)"""
@@ -56,7 +61,7 @@ def main():
             if e["name"] in grab.PREY: e.pop("cubes", None)
         q["bones"] = [e for e in q["bones"] if e["name"] not in grab.PREY]; q["description"].update(visible_bounds_width=18, visible_bounds_height=12, visible_bounds_offset=[0, 3, 0]); have = {e["name"] for e in q["bones"]}; miss = {x for c in clips.values() for x in c["bones"]} - have; assert not miss, (b, miss)
         (d / f"{n}.geo.json").write_text(json.dumps(g)); (d / f"{n}.animation.json").write_text(json.dumps(dict(format_version="1.8.0", animations={f"animation.{n}.{k}": v for k, v in clips.items()}))); shutil.copy(src / f"ares_{SRC[b]}.png", d / f"qol_{n}_a.png"); (d / f"{n}.joints.json").write_text(json.dumps(J)); (d / f"{n}.moves.json").write_text(json.dumps(mv)); print(b, len(mv), "moves", flush=True)
-    pack_boss(dict(name="ares", src=out, by="tools/ares/install.py", scale=1.0, dark=(), bodies=FOLDER, wears={"2": "engine"}, names=NAMES, health=HEALTH, box={b: (2.8, 3.2) for b in FOLDER}))
+    pack_boss(dict(name="ares", src=out, by="tools/ares/install.py", scale=SIZE, dark=(), surge=True, gaze=("idle", "walk", "trot", "run", "ram", "skid", "spill_l", "spill_r", "pant"), bodies=FOLDER, wears={"2": "engine"}, names=NAMES, health=HEALTH, box={b: (4.6, 5.2) for b in FOLDER}))
     for b, off in (("1", blown.BLOWN), ("2", blown.WHOLE)):                                             # one model, two states of the mouth
         n = f"ares_{FOLDER[b]}"; p = RP / f"render_controllers/{n}.render_controllers.json"; r = json.loads(p.read_text()); r["render_controllers"][f"controller.render.qol_{n}"]["part_visibility"] = [{"*": True}, *[{x + s: False} for x in off for s in "lr"]]; save(p, r)
     shutil.rmtree(out)
