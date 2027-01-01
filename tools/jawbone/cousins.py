@@ -30,7 +30,8 @@ def build(kind):
     if kind == "legless": body(B, Body()); stubs(G)
     else: body(B, G)
     spear(B) if kind == "thighbone" else weapon(B) if kind == "legless" else stump(B)
-    B.prune(); G.prune(); B.paint(); G.paint(); shrink(S, B); lift(S, B); B.quads += G.quads
+    B.prune(); G.prune(); B.paint(); G.paint(); B.quads += daggers("RL" if kind == "thighbone" else "R"); shrink(S, B); lift(S, B); B.quads += G.quads
+    if kind != "thighbone": S.b.pop("dagL")          # one hand for the rib: the other is his club, or carries him
     if kind == "legless": [S.b.pop(n + s) for s in "RL" for n in ("foot", "shin")]
     if kind == "spare_arm":
         o, a = S["weapon"]["head"] + V(0, 0, 3.4), S["armL"]["head"].copy(); Q = rz(180) @ rx(90); f = lambda p: o + Q @ (p - a)

@@ -12,6 +12,8 @@ One mob in five kinds, from his picture (2027-01-01): [task](../../.synaptic/pla
 | `jawmoves.py` | idle, walk, run, stalk, light, heavy_up, heavy_down, mock, rise, quit, leave; `scrape` keeps the weapon on the ground, `sweep` swings it; checks: `clip` (arms in the ribs), `through_him` (weapon in his own body) |
 | `cousinmoves.py` | the blows of the other three, the rope of the torn arm, everything of the one without legs (`low`) |
 | `extras.py` | the pile and how it puts itself together, the rider of a pair, the fifth kind (a head on legs, with the eyes that pop out) |
+| `ribs.py` | the throw, the tearing out, everything done with ribs in the fists |
+| `mocks.py` | the dance, the moon, the fall of the Spare Arm |
 | `seams.py` | jumps between clips and sliding feet, measured in the files of the game |
 | `install.py` | all five into the pack as one mob. Run `tools/trim_sheets.py` after it |
 

@@ -23,7 +23,7 @@ def flop(S, m):
     """forearm and hand of the torn-off arm: a rope with two knots, that lies down where there is ground"""
     for P, *_ in m.values(): [p.turn("armL") for p in P]                              # where the weapon is now, thrown or not
     for k, (P, sec, loop) in m.items(): Strands(S, [["foreL", "handL"]], (.05, .01), .84, .55, floor=2.6).run(P, loop, warm=2)
-    up, down = m["heavy_up"][0], m["heavy_down"][0]; Strands(S, [["foreL", "handL"]], (.05, .01), .84, .55, floor=2.6).run(up[:-1] + down, False, warm=2)          # the second half of a blow begins with the rope as the first one left it
+    if "heavy_up" in m: up, down = m["heavy_up"][0], m["heavy_down"][0]; Strands(S, [["foreL", "handL"]], (.05, .01), .84, .55, floor=2.6).run(up[:-1] + down, False, warm=2)          # the second half of a blow begins with the rope as the first one left it
     for P, *_ in m.values():
         for p in P:
             for i in range(4): p.turn(f"claw{i}", rz(10 + 6 * (i % 2))); p.turn(f"tip{i}", rz(18 + 8 * ((i * 2) % 3)))          # after the rope: the fingers hang on the hand where it is NOW
@@ -105,5 +105,5 @@ def write(kind, quick=False):
     import bedrock
     S, B = C.build(kind); m = moves(S, kind); print(kind, "faces", len(B.quads), "bones", len(S.names()), "missed", {k: round(max(max(p.miss.values(), default=0) for p in v[0]), 1) for k, v in m.items()}, reach(S, m, kind)); print("  arms in the ribs", {k: v for k, v in M.clip(S, m).items() if v[0] > .2}, "weapon in himself", {k: v for k, v in M.through_him(S, m).items() if v[0] < 1} if kind != "spare_arm" else "")
     M.sheet(B, m, VIEW, f"/tmp/{kind}.png", 4.4, 330, 400, (0, 14 if kind == "legless" else 33, -10))
-    import extras; extras.add(S, m, kind)
+    import extras, mocks, ribs; mocks.add(S, m, kind); ribs.add(S, m, kind); mocks.ribbed(S, m, kind); extras.add(S, m, kind); print("  ribs reach", ribs.reach(S, m))
     if not quick: out = J.HERE / "out" / kind; size = bedrock.write(out, kind, S, B, m); M.glow(out, kind); M.vanish(out, kind); print("  sheet", size, "misread", bedrock.check(out, kind, S, B, m))
