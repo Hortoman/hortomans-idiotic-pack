@@ -285,7 +285,7 @@ The game's husk and parched in broken spacesuits, wandering Mars: up to 4 around
 | Sharovipteryx | forest | light | 10 | 1-3 |
 | Shrew | forest, plains, swamp, taiga | light | 10 | 1-2 |
 | Spitter | badlands, jungle, mangrove, swamp | any | 8 | 1-2 |
-| Therizinosaurus | birch forest, dark forest, forest, taiga | light | 6 | 1 |
+| Therizinosaurus | birch forest, dark forest, forest, taiga | light | 2 | 1 |
 | Thylacoleo | birch forest, forest, jungle, savanna, taiga | light | 10 | 1 |
 | Tree lurker | forest, jungle, taiga | dark | 4 | 1 |
 | Trilobite | beach | any | 4 | 1-2 |

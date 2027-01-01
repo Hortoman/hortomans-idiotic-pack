@@ -2,7 +2,7 @@
 description: "Where and how often an animal is born: the three hands that put animals in the world, how to change one, and what proves that it appears"
 type: playbook
 status: draft
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building, mobs, spawns]
 ---
 
@@ -32,7 +32,7 @@ With [the world that remembers](ecosystem.md) or the director on, the cap of 6 g
 
    `light` is the darkest and the brightest it bears, 0 to 15; left out, 7 to 15. `"monster"` in place of `"animal"`: not in Peaceful, one at a time.
 2. **Caves or one land only** (his order for the big arachnids): `narrow(name, weight, caves=..., land=(ground, biomes, light))`. Each place is a condition of its own; surface and underground in one condition mean anywhere.
-3. **How common.** Weight is a share among all that may be born there, the game's own animals too, not a percentage. The rule of [growth](../game/growth.md), small at least 10 and large at most 3, is applied by `make_growth.py` to the animals of its `SIZES` alone. So the weight is always changed in the generator that writes the rule, never in `SIZES`, which holds only size and food: `make_growth.py`, run after it, raises a small one to 10, cuts a large one to 3 and leaves a medium one as you wrote it. The megafauna are not in it: they stand at 10 to 14, and `spawns_test` asks at least 10 of them. The three kings have 4 to 6.
+3. **How common.** Weight is a share among all that may be born there, the game's own animals too, not a percentage. The rule of [growth](../game/growth.md), small at least 10 and large at most 3, is applied by `make_growth.py` to the animals of its `SIZES` alone. So the weight is always changed in the generator that writes the rule, never in `SIZES`, which holds only size and food: `make_growth.py`, run after it, raises a small one to 10, cuts a large one to 3 and leaves a medium one as you wrote it. The megafauna are not in it: they stand at 10 to 14, and `spawns_test` asks at least 10 of them. Of the three kings the two Baryonyx have 6 and 4, the Therizinosaurus 2: it hits back, so it is rare.
 4. **How many at once.** `minecraft:density_limit`. A rule for a `monster` sets 1 unless you give another.
 5. **The helper.** `spawns.js`: the animal in one family of `SPAWN_FAMILIES` (the switch in the menu; not the [family of the roster](animal-names.md#family-eight-values-in-toolsrosterjson)), and in `DESERT_POOL`, `HIGHLAND_POOL`, `GREEN_DAY_POOL` or `NIGHT_POOL`. Nothing for the sea; the helper never puts anything there.
    **Only in certain biomes: in no pool, and always in `NARROW`.** The pools look at ground, height and hour, never at the biome, so an animal in one turns up wherever that ground is. And leaving it out of the pools is not enough: when every animal of a pool is switched off, the helper takes any other of the families that are on, except the sea and whoever stands in `NARROW`. An entry is one of two:
@@ -42,7 +42,11 @@ With [the world that remembers](ecosystem.md) or the director on, the cap of 6 g
    "qol:mantis": null,                                     // never by the helper, only by its rule
    ```
 
-   Its family in `SPAWN_FAMILIES` stays. The biomes of the rule file (point 1 or 2) are a second place: write the same land in both. `places_test` proves it for the six that are in it: add yours to its lists.
+   Two more words an entry may have, both used by the Therizinosaurus: `green: true`, only on the ground of `GREEN_DAY_POOL`; `share: 1 / 3`, **how common**: it is a card of the pool one time in three. Without `share` it is one card like the others, so moving an animal to `NARROW` alone makes it no rarer at home. With the director on (off by default) `share` cuts little: its deck deals every kind once before any comes twice.
+
+   **Names and tags differ.** The rule file reads tags, the helper the biome's name: `flower_forest` lacks the tag `forest`, `extreme_hills_plus_trees` has it. Mojang's `bedrock-samples`, `behavior_pack/biomes`, lists both.
+
+   Its family in `SPAWN_FAMILIES` stays. The biomes of the rule file (point 1 or 2) are a second place: write the same land in both. `places_test` proves it for the big arachnids and the mantises, `spawns_test` for the Therizinosaurus: add yours to one of them.
 6. **Run,** from the root: `python3 QoL_BP/make_spawns.py`, then `python3 QoL_BP/make_growth.py` (tried from there; the heads of the two scripts say `QoL_BP`, and that works too). Why in that order, and what else follows: [what to run after what](release-steps.md#what-to-run-after-what).
 
 **One of the older generators' animals:** those scripts are locked, they would bring old bodies back. Change the line in the script, run it with `AGAIN=1`, keep the rule file and take back the rest of the diff ([`guard.py`](../../../QoL_BP/guard.py)). So script and file go on saying the same.
@@ -52,7 +56,7 @@ With [the world that remembers](ecosystem.md) or the director on, the cap of 6 g
 | Step | Tool | It worked when |
 |---|---|---|
 | 1. The rule says what I meant | `git diff QoL_BP/spawn_rules` | only that animal changed |
-| 2. Rule, family and roster agree | `roster_test`, `spawns_test`, `growth_test`; for the lurkers `lurkerspawn_test` ([how](testing.md)) | no line with `FAIL`. Only `places_test` tries the pools, and only for the big arachnids and mantises |
+| 2. Rule, family and roster agree | `roster_test`, `spawns_test`, `growth_test`; for the lurkers `lurkerspawn_test` ([how](testing.md)) | no line with `FAIL`. Only `places_test` and `spawns_test` try the pools, and only for the animals in `NARROW` |
 | 3. The animal can exist at all | the [official server](release-steps.md), step 7: summon it | alive, and the log silent. Six animals had good rules and never loaded |
 | 4. The helper finds it a place | he opens `/qol:diag` and taps "Test Overworld Spawn Roll" on its land, a few times | the answer names an animal and where. If not, the reason in words: "wild cap reached", "no clear surface spot", "world spawns OFF" |
 | 5. **The game itself bears it** | he walks its biome in new land, at its hour | he has seen it. Only this closes the row |
