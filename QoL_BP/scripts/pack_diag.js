@@ -348,7 +348,7 @@ export function formatPerformancePage(player) {
 function openPerformance(player, reopen, onClose) {
   const again = () => openPerformance(player, reopen, onClose), go = (fn) => () => { system.runTimeout(fn, 1); return true; };
   showActions(player, "pack-diag-perf", "Performance", formatPerformancePage(player), [
-    ["§f§lRun the Performance Test§r\n§7Takes you to the zoo's hall and does it all by itself", "probe", () => {
+    ["§f§lRun the Performance Test§r\n§7Asks first, then goes to the Tests island of the zoo and does it all by itself", "probe", () => {
       setMenuOpen(player.id, false);                       // no form follows: the HUD must be back for the test
       onClose?.(); testFromAnywhere(player);
       return true;
@@ -388,7 +388,7 @@ export function showPackDiagnostics(player, onBack, runProbeFn, onClose) {
     .button("§f§lRun 5s Zoo Probe§r\n§7Tests dimension, tickingarea & chunk load", "textures/ui/menu/probe")
     .button("§f§lWrite JSON to the Content Log§r\n§7Writes one [QOL_DIAG_JSON] line", "textures/ui/menu/json")
     .button("§f§lCopy JSON (PC Keyboard Only)§r\n§7Text field for Ctrl+A / Ctrl+C", "textures/ui/menu/json")
-    .button("§f§lPerformance§r\n§7Scripts, device, and the test hall in the zoo", "textures/ui/menu/probe")
+    .button("§f§lPerformance§r\n§7Scripts, device, and the performance test", "textures/ui/menu/probe")
     .button("§f§lBack", "textures/ui/menu/back");
 
   showWithRetry(player, f, (res) => {

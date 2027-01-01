@@ -29,16 +29,16 @@ spawn(U.MURAL, H); U.muralTick(); ok(murals().length === 1, "never two"); murals
 const tap = (loc, first) => { const e = { block: { location: loc, typeId: "x" }, player: p, cancel: false, isFirstEvent: first }; for (const f of __subs["before.playerInteractWithBlock"] ?? []) f(e); system.__flush(); return e.cancel; };
 const settle = async () => { for (let i = 0; i < 20; i++) { await Promise.resolve(); system.__flush(); } };
 globalThis.__shown = []; const pick = (re) => (f) => ({ selection: f.buttons.findIndex((b) => re.test(b)) });
-globalThis.__answers = [pick(/Mammals/), pick(/^§f§lKangaroo/)]; ok(tap(U.DESK) && !tap({ x: 3, y: F + 1, z: 3 }), "a tap on the table asks where to, any other block is left alone"); await settle();
-const forms = globalThis.__shown; ok(forms[0].buttons.length === 9 && /You are here: §eMuseum Hub/.test(forms[0].body) && forms[1].buttons.length === 9, `seven kinds, the living and the places outside, then who lives there: ${forms.map((f) => f.buttons.length)}`);
+globalThis.__answers = [pick(/Zoo Island/), pick(/Animals/), pick(/Mammals/), pick(/Kangaroo/)]; ok(tap(U.DESK) && !tap({ x: 3, y: F + 1, z: 3 }), "a tap on the table asks where to, any other block is left alone"); await settle();
+const forms = globalThis.__shown; ok(forms[0].buttons.length === 3 && /You are here: §eMuseum Hub/.test(forms[0].body) && forms.slice(1).map((f) => f.buttons.length).join() === "7,8,10", `two islands, six shelves, seven kinds, nine mammals, and Back on each: ${forms.map((f) => f.buttons.length)}`);
 const g = G.guide().flatMap((q) => q.goals).find((q) => q.title === "Kangaroo"), stands = () => G.placeName(p.location.x, p.location.y, p.location.z); ok(!G.goalOf("a") && heard.join() === "random.orb" && stands() === "Kangaroo" && /Here you are: §fKangaroo/.test(p.msgs.at(-1)), `and there they stand, with a sound and a word, without a star: ${p.msgs.at(-1)}`);
-p.location = { x: -12, y: F + 1, z: -16 }; globalThis.__answers = [pick(/Outside/), pick(/Race Track/)]; ok(tap({ x: -10, y: F + 4, z: U.WALL.z }), "the wall behind the picture does the same"); await settle(); ok(stands() === "Race Track", "a place outside");
+p.location = { x: -12, y: F + 1, z: -16 }; globalThis.__answers = [pick(/Zoo Island/), pick(/Games/), pick(/Race Track/)]; ok(tap({ x: -10, y: F + 4, z: U.WALL.z }), "the wall behind the picture does the same"); await settle(); ok(stands() === "Race Track", "a place outside");
 // the star, for what is still being built
-world.setDynamicProperty("qol:zoo_pending", JSON.stringify([[-96, -32]])); p.location = { x: 0.5, y: F + 1, z: 0.5 }; globalThis.__answers = [pick(/Mammals/), pick(/^§f§lKangaroo/)]; tap(U.DESK); await settle();
+world.setDynamicProperty("qol:zoo_pending", JSON.stringify([[-96, -32]])); p.location = { x: 0.5, y: F + 1, z: 0.5 }; globalThis.__answers = [pick(/Zoo Island/), pick(/Animals/), pick(/Mammals/), pick(/Kangaroo/)]; tap(U.DESK); await settle();
 ok(G.goalOf("a")?.title === "Kangaroo" && stands() === "Museum Hub" && /still being built/.test(p.msgs.at(-1)), `not built yet: nobody is moved, the star leads: ${p.msgs.at(-1)}`);
 const cfg = C.getCfg(p); ok(/★ §fKangaroo §b\d+m W/.test(M.contextLines(p, cfg, "", 0)), "and under the minimap: " + M.contextLines(p, cfg, "", 0).split("\n").at(-1));
 p.location = { x: g.x, y: g.y + 10, z: g.z }; U.muralTick(); ok(G.goalOf("a"), "a floor above is not there yet"); p.location = { x: g.x + 1, y: g.y, z: g.z }; U.muralTick(); ok(!G.goalOf("a") && stands() === "Kangaroo", "there: the star goes, and the line says Kangaroo");
-G.setGoal("a", g); globalThis.__answers = [pick(/Stop Leading/)]; tap(U.DESK); await settle(); ok(!G.goalOf("a"), "and it can be stopped"); world.setDynamicProperty("qol:zoo_pending", "[]");
+G.setGoal("a", g); globalThis.__answers = [pick(/Leading Me/)]; tap(U.DESK); await settle(); ok(!G.goalOf("a"), "and it can be stopped"); world.setDynamicProperty("qol:zoo_pending", "[]");
 
 // names and goals all over the zoo
 const parts = G.guide(), goals = parts.flatMap((q) => q.goals); ok(goals.length === p0.rooms.length + p0.safari.filter((r) => r.members.length).length + G.OUTSIDE.length, `${goals.length} goals: every exhibit, every land of the safari that lives, every place outside`);

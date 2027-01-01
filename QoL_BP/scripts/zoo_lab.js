@@ -1,4 +1,4 @@
-// The zoo's test hall (beside the platforms) and the one menu of its post. Two kinds of tests: MECHANICS, short scenes that set themselves up before him (lab_scenes.js plays on lab_stage.js), and PERFORMANCE, all of this file.
+// The zoo's test hall (on the Tests island, zoo_isles.js) and the one menu of its post. Two kinds of tests: MECHANICS, short scenes that set themselves up before him (lab_scenes.js plays on lab_stage.js), and PERFORMANCE, all of this file.
 // Performance: one button, and the test does everything by itself: put the phone down and come back.
 // It stands the player on one spot and works through the rows. A row is one question in four columns: the thing as it is, changed, changed, as it is again. The board stays until he walks out. Two kinds of figures:
 // - the board (qol:lab_board, made by make_zoo_lab.py) counts frames on each player's own device. Scripts never see those numbers: take a picture of it, whenever.
@@ -8,7 +8,8 @@ import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { ZOO } from "./zoo_data.js";
 import { FLOOR, LAB } from "./zoo_land.js";
-import { ZOO_ID, zooEnter, isZooBuilding, zooPendingCount } from "./zoo.js";
+import { TESTS } from "./zoo_isles.js";
+import { dimensionOf, isReady, askTests, isleEnter } from "./zoo_isle.js";
 import { holdTerrain, terrainBusy } from "./zoo_terrain.js";
 import { showActions, showWithRetry } from "./zoo_diag.js";
 import { QR_MAX_BYTES, qrPayload, qrText } from "./diag_qr.js";
@@ -64,10 +65,10 @@ export const minutes = (kind) => Math.max(1, Math.round(ticks(planOf(stepsOf(kin
 
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
 const bar = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch {} };
-const hall = () => { try { return world.getDimension(ZOO_ID); } catch { return undefined; } };
-const here = (p, more = 0) => { const q = p.location; return p.isValid !== false && p.dimension.id === ZOO_ID && q.x >= LAB.x0 - more && q.x <= LAB.x1 + 1 + more && q.z >= LAB.z0 - more && q.z <= LAB.z1 + 1 + more && q.y >= FLOOR - more && q.y <= FLOOR + LAB.high + more; };
+const hall = () => dimensionOf(TESTS), HALL = TESTS.places()[0];
+const here = (p, more = 0) => { const q = p.location; return p.isValid !== false && p.dimension.id === TESTS.dim && q.x >= LAB.x0 - more && q.x <= LAB.x1 + 1 + more && q.z >= LAB.z0 - more && q.z <= LAB.z1 + 1 + more && q.y >= FLOOR - more && q.y <= FLOOR + LAB.high + more; };
 const near = (p, more) => { try { return here(p, more); } catch { return false; } };
-const ready = () => !isZooBuilding() && !zooPendingCount();
+const ready = () => isReady(TESTS);
 /** Both ends of the hall are there and loaded: before that nothing can be spawned in it. */
 const open = (dim) => { try { return dim.getBlock(LAB.post)?.typeId === POST && !!dim.getBlock({ x: LAB.pen.x1, y: FLOOR, z: LAB.pen.z1 }); } catch { return false; } };
 const nameOf = (id) => ZOO.mobs.find((m) => m.id === id)?.name ?? id;
@@ -196,8 +197,8 @@ function stop(why = "") {
 /** kind "auto" (everything) or "one" (more and more of one animal). told: somebody outside is listening (tools/phone_ruler.py), so say aloud what is being measured. */
 export function startTest(player, kind = "auto", id = DIPROTODON, told = false) {
   const dim = hall();
-  if (!dim || !near(player, 12)) { say(player, "§7The performance test runs in the zoo's hall, beside the platforms."); return false; }
-  if (!ready()) { say(player, "§7The zoo is still being built: try again when it says it is complete."); return false; }
+  if (!dim || !near(player, 12)) { say(player, "§7The performance test runs in the test hall. §7Zoo Map > Tests takes you there."); return false; }
+  if (!ready()) { say(player, "§7The Tests island is still being built: try again in a moment."); return false; }
   if (!open(dim)) { say(player, "§7The hall is not loaded yet: try again in a moment."); return false; }
   if ((run && run.player.id !== player.id) || playing()) { say(player, "§7Somebody else is running a test."); return false; }
   stop(); empty(dim); byHand = null; finished = null;
@@ -325,18 +326,21 @@ export function labQrPayload(player, pack) {
 /** One button from anywhere: goes to the hall, waits for it to be built if need be, and starts. */
 export function testFromAnywhere(player, told = false) {
   if (near(player, 4) && ready()) return startTest(player, "auto", undefined, told);
-  if (player.dimension.id !== ZOO_ID && !zooEnter(player, "lab")) return false;
-  waiting.set(player.id, { player, told, until: system.currentTick + WAITING });
-  say(player, "§bThe performance test starts by itself when you get to the hall.");
-  return true;
+  const go = () => {
+    if (!isleEnter(player, TESTS, HALL)) return false;
+    waiting.set(player.id, { player, told, until: system.currentTick + WAITING });
+    say(player, "§bThe performance test starts by itself when you get to the hall.");
+    return true;
+  };
+  return told ? go() : askTests(player, HALL, go);             // nobody is there to answer a computer that listens
 }
 function arrivals() {
   for (const [id, w] of waiting) {
-    let zoo = false; try { zoo = w.player.isValid !== false && w.player.dimension.id === ZOO_ID; } catch { waiting.delete(id); continue; }
-    if (zoo && !ready()) { w.until = system.currentTick + WAITING; continue; }   // a zoo being built can take long: that time does not count
+    let zoo = false; try { zoo = w.player.isValid !== false && w.player.dimension.id === TESTS.dim; } catch { waiting.delete(id); continue; }
+    if (zoo && !ready()) { w.until = system.currentTick + WAITING; continue; }   // an island being built can take long: that time does not count
     if (system.currentTick > w.until) { waiting.delete(id); say(w.player, "§7The performance test was not started: you did not get to the hall."); continue; }
     if (!zoo) continue;
-    if (near(w.player, 0)) { if (open(hall())) { waiting.delete(id); startTest(w.player, "auto", undefined, w.told); } } else zooEnter(w.player, "lab");
+    if (near(w.player, 0)) { if (open(hall())) { waiting.delete(id); startTest(w.player, "auto", undefined, w.told); } } else isleEnter(w.player, TESTS, HALL);
   }
 }
 
@@ -420,7 +424,7 @@ function startScenes(player, ids) {
 
 function tend() {
   if (waiting.size) arrivals();
-  const scene = playing(); if (scene && (!ready() || (scene.ask && !near(scene.player, 12)))) stopScenes(ready() ? "" : "the zoo is being built.");
+  const scene = playing(); if (scene && (!ready() || (scene.ask && !near(scene.player, 12)))) stopScenes(ready() ? "" : "the island is being built.");
   const inside = world.getAllPlayers().filter((p) => near(p, 0));
   if (!inside.length) { finished = null; if (low) rehang(false); if (byHand && ++away > COOLING / 20) { const d = hall(); if (d) empty(d); byHand = null; } return; }
   away = 0;

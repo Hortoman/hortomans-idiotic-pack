@@ -2,15 +2,15 @@
 """Renders the museum from eye height, from the same fill list the game builds, in half-block voxels (so stairs and slabs show their shape).
 Flat colours, no textures: it is a check of shape and layout, not a screenshot.   python3 tools/zoo_view.py OUTDIR          the museum
                                              python3 tools/zoo_view.py OUTDIR safari   the rooms under it
-                                             python3 tools/zoo_view.py OUTDIR lab      the performance hall, without its board's figures"""
+                                             python3 tools/zoo_view.py OUTDIR lab      the test hall (on the Tests island), without its board's figures"""
 import json, os, subprocess, sys
 import numpy as np
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from zoo_common import dump, color
 
-d = dump(); ops = d["ops"]; F = 64
-SAFARI = "safari" in sys.argv[2:]; LAB = "lab" in sys.argv[2:]
+SAFARI = "safari" in sys.argv[2:]; LAB = "lab" in sys.argv[2:]; d = dump(); F = 64
+ops = next(i for i in d["isles"] if i["key"] == "tests")["ops"] if LAB else d["ops"]
 X0, X1, Y0, Y1, Z0, Z1 = (-70, 20, 20, 48, -45, 20) if SAFARI else (80, 128, F - 2, F + 16, 76, 126) if LAB else (-110, 110, F - 10, F + 34, -110, 110)
 nx, ny, nz = (X1 - X0) * 2, (Y1 - Y0) * 2, (Z1 - Z0) * 2
 grid = np.zeros((nx, ny, nz), np.uint8); names = [""]

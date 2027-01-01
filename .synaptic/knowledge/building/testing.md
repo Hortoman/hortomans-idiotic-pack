@@ -34,7 +34,7 @@ Nothing from here sees the game. There are four levels, never mixed up:
 
 ## A scene for the test hall
 
-The zoo's hall has two kinds of tests on one list. **Performance** counts what a device can carry. **Mechanics** saves whoever tests the walk, the commands and the waiting: a scene sets itself up before him in 10 to 20 seconds, he looks, and presses Good, Odd or Skip. On a branch since 2027-01-01, mock-tested, not seen in the game yet.
+The hall on the zoo's [Tests island](../game/zoo-isles.md) has two kinds of tests on one list. **Performance** counts what a device can carry. **Mechanics** saves whoever tests the walk, the commands and the waiting: a scene sets itself up before him in 10 to 20 seconds, he looks, and presses Good, Odd or Skip. On a branch since 2027-01-01, mock-tested, not seen in the game yet.
 
 1. Add a row to `SCENES` in `lab_scenes.js`. Its head says what each field is; the menu, the marks, the board and the QR come by themselves.
 2. **Run the code of the game, never a copy.** If it has no way in, give it a narrow one that takes an animal, a player or a place (`kingLab` in `claws.js`, `logStage` in `floor_log.js`, `graveStep` in `floor_grave.js`). Look for one that is there already: the Evil Fucking Skeletons needed no line of their own file changed, `notice(m, player)` and `mindOf(m)` were exported.
@@ -64,7 +64,7 @@ The first ones to run; the names lack their `_test.mjs`. Not here, or in doubt: 
 | events | `events2`, `leap_events`, `days`, and its own (`arack`, `ufo`, `banner`) |
 | religion | `faith`, and its own (`communion`, `kippa`, `mecca`, `satanist`, `diet`, `daybuff`, `shear`) |
 | ants | `nest`, `nests`, `colony`, `queen`, `larder` |
-| zoo and its grounds | `zoo`, `zoo_diag`, `zoo_terrain`, `zoo_mars`, `island`, `three_houses`, `zoo_upgrade`, `insect_house`, `gods_house`, `scenes`, `living_museum`, `mural`, `visit`, `race`; its test hall `lab`, `lab_photo`, `lab_scene` |
+| zoo and its grounds | `zoo`, `zoo_diag`, `zoo_terrain`, `zoo_mars`, `island`, `three_houses`, `zoo_upgrade`, `insect_house`, `gods_house`, `scenes`, `living_museum`, `mural`, `visit`, `race`; its Tests island `zoo_isle`, `pantheon`, `lab`, `lab_photo`, `lab_scene`; every way into it `zoo_ways` |
 | Mars, the tower, the cenote | `mars`, `marsgeo`, `aliens`; `babel`; `cenote` |
 | the floor of the woods | `floor`, `floor_grave`, `floor_fire`, `floor_together` |
 | speed | `cost`, `fewer_searches`, `ruler`, `rush` |

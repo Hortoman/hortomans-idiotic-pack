@@ -6,6 +6,7 @@ import { World, mkPlayer } from "./world_mock.mjs";
 import { world, system } from "@minecraft/server";
 let clock = 5000; Date.now = () => clock;
 const X = await import("./scripts/zoo_lab.js"), L = await import("./scripts/zoo_land.js"), Z = await import("./scripts/zoo.js"), C = await import("./scripts/config.js");
+const I = await import("./scripts/zoo_isles.js"), E = await import("./scripts/zoo_isle.js");
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? "ok   " : "FAIL ") + t); };
 const RP = process.env.QOL_RP, json = (p) => JSON.parse(readFileSync(p, "utf8")), RUNS = +(process.env.RUNS ?? 3), SEED = +(process.env.SEED ?? 0), SHOW = process.env.SHOW;                    // RUNS=12 SEED=24: photos 25 to 36 of each phone
 
@@ -57,12 +58,12 @@ const SEG = { abcdef: 0, bc: 1, abdeg: 2, abcdg: 3, bcfg: 4, acdfg: 5, acdefg: 6
 const cell = (v, k) => { const d = ["h", "t", "o"].map((x) => SEG["abcdefg".split("").filter((b) => see[`c${k}${x}${b}`](v)).join("")]); return see[`c${k}p`](v) ? `${d[0]}${d[1]}.${d[2]}` : d.join("") || "-"; };
 
 // ---- the hall
-const B = L.LAB, F = L.FLOOR, w = new World(); w.id = "qol:zoo"; w.runCommand = () => ({}); globalThis.__dim = w; world.getDimension = () => w;
-for (const [x0, y0, z0, x1, y1, z1, t] of L.grounds()) if (x1 >= 90 && z1 >= 78 && x0 <= 127 && z0 <= 127) w.fill(Math.max(x0, 90), Math.max(y0, F), Math.max(z0, 78), Math.min(x1, 127), Math.min(y1, F + 20), Math.min(z1, 127), t.split(" ")[0]);
+const B = L.LAB, F = L.FLOOR, w = new World(); w.id = "qol:tests"; w.runCommand = () => ({}); globalThis.__dim = w; world.getDimension = () => w;
+for (const [x0, y0, z0, x1, y1, z1, t] of I.TESTS.ops()) if (x1 >= 90 && z1 >= 78 && x0 <= 127 && z0 <= 127) w.fill(Math.max(x0, 90), Math.max(y0, F), Math.max(z0, 78), Math.min(x1, 127), Math.min(y1, F + 20), Math.min(z1, 127), t.split(" ")[0]);
 const spawn = w.spawnEntity.bind(w);
 w.spawnEntity = (id, l) => { const e = spawn(id, l); e.props = {}; e.getProperty = (k) => e.props[k]; e.setProperty = (k, x) => { e.props[k] = x; }; e.setRotation = () => {}; e.addEffect = () => {}; return e; };
 w.getEntities = ({ type, tags } = {}) => w.ents.filter((e) => e.isValid && (!type || e.typeId === type) && (!tags || tags.every((t) => e.tags.has(t))));
-const wp = { "qol:zoo_built": Z.signature() }; world.getDynamicProperty = (k) => wp[k]; world.setDynamicProperty = (k, x) => { wp[k] = x; };
+const wp = { "qol:isle_tests_built": JSON.stringify(E.signOf(I.TESTS)) }; world.getDynamicProperty = (k) => wp[k]; world.setDynamicProperty = (k, x) => { wp[k] = x; };
 const p = mkPlayer("a", w, 0, 0); p.isValid = true; p.rot = { x: -6, y: 0 }; p.getRotation = () => p.rot; p.teleport = (l, o) => { p.location = { ...l }; if (o?.rotation) p.rot = o.rotation; }; p.location = { ...B.stand };
 world.getAllPlayers = () => [p]; system.afterEvents = { scriptEventReceive: { subscribe: () => {} } }; X.initLab(); const cfg = C.getCfg(p);
 

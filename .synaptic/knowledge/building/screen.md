@@ -15,6 +15,7 @@ What is on it today and why: [tools, maps and menus](../game/tools-maps.md). Thi
 | I want | File | Run | Test |
 |---|---|---|---|
 | a card, a page, a setting in the menu | `scripts/menu.js`; default in `config.js` | nothing | `menu_homes_test` |
+| a page of pictures with a line under each, from a script of its own | `showShelf` in `scripts/forms.js`: up to 32 cards, four in a row, Back small in its fixed place (the frame of the mob pages) | nothing | `zoo_ways_test` |
 | a key of the quick wheel | `scripts/wheel.js` for what it does, `make_wheel.py` for how it looks | `uv run --with pillow python QoL_BP/make_wheel.py` | `hud_buttons_test` |
 | a value or a picture on the game screen | `scripts/hud.js` sends, `hud_gen.py` draws | `python3 QoL_BP/hud_gen.py` | `hud_buttons_test`, `minimap_ux_test` |
 | a button on the game screen | the same two: [how a button reaches a script](hud-buttons.md) | the same | the same |

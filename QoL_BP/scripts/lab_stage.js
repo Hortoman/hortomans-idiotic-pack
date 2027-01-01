@@ -4,6 +4,7 @@
 import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { FLOOR, LAB } from "./zoo_land.js";
+import { TESTS } from "./zoo_isles.js";
 import { SCENES } from "./lab_scenes.js";
 import { PACK_VERSION } from "./pack_diag.js";
 import { showForm } from "./forms.js";
@@ -155,7 +156,7 @@ function back(player) {
   if (run?.player.id === player.id && !run.ask) return;
   if (!read(player, KEPT)) return;
   giveBack(player); say(player, "§7The test hall gave back what its last scene had borrowed.");
-  if (inside(player, { id: "qol:zoo" })) player.teleport(LAB.stand, { dimension: player.dimension, rotation: { x: 0, y: 0 } });
+  if (inside(player, { id: TESTS.dim })) player.teleport(LAB.stand, { dimension: player.dimension, rotation: { x: 0, y: 0 } });
 }
 export function stageForget(id) { if (run?.player.id === id) stopScenes(); }
 export function initStage() {

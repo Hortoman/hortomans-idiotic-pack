@@ -33,7 +33,7 @@ One phone, one run, a made-up body; no real animal was weighed before and after.
 |---|---|---|
 | Our script loops | scripts | `ruler.js`, `/qol:diag` > Performance |
 | Animals' own minds (walking, looking for a target) | scripts, only when a tick takes over 50 ms | world speed and longest tick, results of the hall |
-| Drawing: boxes, paint, animations | only the device of whoever looks | the board of the zoo's performance hall |
+| Drawing: boxes, paint, animations | only the device of whoever looks | the board of the test hall, on the zoo's [Tests island](../game/zoo-isles.md) |
 
 **Counting frames.** Scripts cannot read the frame rate. An entity can: the client runs its `pre_animation` lines for each frame it draws, so a variable that adds up `query.delta_time` and another that counts give frames and seconds. An entity property says when to count and when to hold; digits are bars shown by `part_visibility`. The sum stays on that device: it reaches us in a picture, never in a script, a QR or a chat line.
 - The device does not hear of a state that lasts a tick or two. So nothing may wait for one: the count starts anew at any change, and a column is written while it is measured.
@@ -158,3 +158,8 @@ His question: excess bulk, irrelevant things, conflicts, redundance.
 - **Looks unused, is not:** dances (`animation.qol_dance.${clip}`), `humbaba_victim`, `menu/` signs, `hell_`/`tomb_` structures, `qol.gun.song*`: their names are put together in the scripts.
 - **Left, his to decide:** (1) 76 of the 120 recipe files are the second and third try of the same recipe (`_b`, `_c`, `make_recipes.py`), kept because nobody knows which form his game takes. (2) The large skins with 256 colours each: some 25 MB less, but purples and greens of Humbaba go dull; my advice is no. (3) 63 MB of old films under `tools/`, not in the download. (4) ten merged branches.
 - The poop worm (`worm.js`) and Nyarlathotep's worms (`nyar_worms.js`) are two scripts for one body, on purpose: one hunts for itself, the others obey the boss. They leave each other alone.
+
+## The Pantheon
+
+Counted on the plan, 2027-01-01, not measured on a device. 106 still bodies, 4,570 bones in all. They exist only within 22 blocks (gone beyond 28), 8 a second, by one loop; none while somebody is only in the test hall, so they are in no measure of it. Worst place along the walks: 21 figures, 1,755 bones, before the great forms of Nyarlathotep; the museum's worst is 223 bones *in motion*. Standing on the ground between two walks it can be 2,203. By the phone's .001 ms a bone that is about 2 ms, moving or not. If a phone stutters there: lower `IN` and `OUT` in `pantheon_keeper.js` first.
+The island: 336 fills in the plan, about 1,000 commands, half a minute by the clock of the mock. The main island without the hall: 172,005 fills (171,912 before), because its meadow has grass and flowers again.

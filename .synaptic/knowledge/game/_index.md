@@ -29,6 +29,7 @@ tags: [game]
 - **[the spirit of the zoo](zoo-spirit.md): read first for anything here**
 - [safari](safari.md): the ecosystems under the zoo, fixed room slots, his diorama plan
 - [zoo island](zoo-island.md): its land, the road, the plots for what comes, what is sacred
+- **[the zoo in islands](zoo-isles.md)**: what an island is, the Tests island with the hall and the Pantheon, travel and menus
 - [museum, version 3](museum-v2.md): two floors, Victorian style, built in 2.69.0, how it is made and checked
 
 **Places**

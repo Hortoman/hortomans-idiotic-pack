@@ -163,7 +163,6 @@ ok(!loose.length, "nothing loose hangs upstairs " + [...new Set(loose)]);
   let least = 15;
   /* the gods lie outside this box of blocks: tests/gods_house_test.mjs */ for (const b of p.boxes.filter((q) => !/_sea_/.test(q.tag) && !p.temple.some((e) => e.members.includes(q)))) { const v = lit(Math.floor(b.spot.x), Math.floor(b.y) + (b.still ? 1 : 0), Math.floor(b.spot.z)); least = Math.min(least, v); if (v < (b.still && DI.DIORAMAS[p.exhibits.find((e) => e.members.includes(b))?.title]?.sea ? 5 : 8)) dark.push(`${b.name} ${v}`); }   // water swallows light: 5 is dim, not dark
   for (const e of p.exhibits.filter((x) => !x.water)) { const v = lit(e.sign.x, e.sign.y, e.sign.z); if (v < 8) dark.push(`sign of ${e.title} ${v}`); }
-  for (let x = L.LAB.x0 + 3; x < L.LAB.x1 - 2; x += 2) for (let z = L.LAB.z0 + 3; z < L.LAB.z1 - 2; z += 2) { const v = lit(x, F + 1, z); if (v < 8) dark.push(`hall ${x},${z} ${v}`); }
   { const r = p.safari.find((q) => q.key === "sea"), at = []; for (let x = r.x0 + 1; x < r.end.x1; x += 2) for (let z = r.z0 + 1; z < r.end.z1; z += 2) for (let y = r.y + 7; y < r.y + 16; y += 3) at.push(lit(x, y, z)); const m = at.reduce((q, v) => q + v, 0) / at.length; ok(m > 3, "the old sea is lit all through: " + m.toFixed(1)); }
   ok(!dark.length, `nobody stands in the dark (least ${least} of 15), ${dark.length} dark: ${dark.slice(0, 6).join("; ")}`);
 }
@@ -179,8 +178,8 @@ ok(lazy.ents.filter((e) => e.isValid !== false && e.alive !== false).length <= n
 Z.tend(lazy, p, [{ x: 900, y: F, z: 900 }]); system.__flush();
 ok(!lazy.ents.filter((e) => e.isValid !== false && e.alive !== false).length, "nobody near: no animals at all");
 { const put = (tags) => { const e = lazy.spawnEntity("qol:maip", { x: 40, y: F + 1, z: 9 }); for (const t of tags) e.addTag(t); return e; }, here = (e) => e.isValid !== false && lazy.ents.includes(e);
-  const gone = [["qolzoo_maip"], ["qolzoo_look_termite_king", "qolzoo_calm"], ["qolzoo_safari_valley_maip_0"], ["qolzoo_still_east0a92_1"]].map(put), stay = [["qolzoo_race"], ["qolzoo_fight", "qol_arena_red"], ["qolzoo_lab"], ["qolzoo_mural"], ["qolzoo_tame", "qolzoo_calm"], ["qolzoo_settler_3"], ["pet"], []].map(put);
-  Z.tend(lazy, p, [{ x: 900, y: F, z: 900 }]); system.__flush(); ok(!gone.some(here), `what an older zoo left standing goes: ${gone.filter(here).map((e) => [...e.tags])}`); ok(stay.every(here), "racers, fighters, the lab's, the map, settlers, and everybody's own animals stay"); for (const e of stay) e.remove(); }
+  const gone = [["qolzoo_maip"], ["qolzoo_look_termite_king", "qolzoo_calm"], ["qolzoo_safari_valley_maip_0"], ["qolzoo_still_east0a92_1"], ["qolzoo_lab"], ["qol_lab_wild"]].map(put), stay = [["qolzoo_race"], ["qolzoo_fight", "qol_arena_red"], ["qolzoo_mural"], ["qolzoo_tame", "qolzoo_calm"], ["qolzoo_settler_3"], ["pet"], []].map(put);
+  Z.tend(lazy, p, [{ x: 900, y: F, z: 900 }]); system.__flush(); ok(!gone.some(here), `what an older zoo left standing goes: ${gone.filter(here).map((e) => [...e.tags])}`); ok(stay.every(here), "racers, fighters, the map, settlers, and everybody's own animals stay"); for (const e of stay) e.remove(); }
 const walk = (dx, dz, n) => [...Array(n).keys()].every((i) => ["air"].some((t) => is(i * dx, F + 1, i * dz, t)));
 ok([["east", 1, 0], ["west", -1, 0], ["south", 0, 1], ["north", 0, -1]].every(([n, x, z]) => walk(x, z, p.ends[n] + L.DOME.cap - 1)), "from spawn you can walk all four wings and out of their far ends");
 ok([[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([x, z]) => walk(x, z, 29)), "and diagonally to all four corners");

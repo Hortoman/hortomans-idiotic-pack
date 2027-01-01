@@ -3,6 +3,7 @@
 // Inside the zoo it is the museum's copy: everything is in it, whoever opens it, and nothing they look at there goes into their own book.
 // Completed & previewed pages open in the landscape Creaturepedia specimen dossier (§q§f) with hero portrait + 4-slot dock.
 import { world, system, ItemStack } from "@minecraft/server";
+import { isZoo } from "./zoo_isles.js";
 import { ActionFormData } from "@minecraft/server-ui";
 import { ANIMALS } from "./tome_data.js";
 import { askForm } from "./forms.js";
@@ -39,7 +40,7 @@ function save(p) {
 }
 export const known = (p) => book(p);
 const ALL = new Set(ANIMALS.map((a) => a.id)), MUSEUM = { seen: ALL, done: ALL, target: null };
-export const inMuseum = (p) => { try { return p.dimension.id === "qol:zoo"; } catch { return false; } };
+export const inMuseum = (p) => { try { return isZoo(p.dimension.id); } catch { return false; } };
 /** What the book shows where this player stands: their own, or in the zoo the museum's. Only to read. */
 const view = (p) => (inMuseum(p) ? MUSEUM : book(p));
 export const complete = (p, a) => { const b = view(p); return b.seen.has(a.id) && (!a.tame || b.done.has(a.id)); };
@@ -186,7 +187,7 @@ export async function openPage(p, a, opts = {}) {
 
   if (!preview && !isSeen) {
     const f = new ActionFormData().title("???").body(" ");
-    if (room) f.button(GO);
+    if (room) f.button(room.button ?? GO);
     f.button("Back");
     const r = await askForm(p, f);
     if (r.canceled) return;
@@ -198,7 +199,7 @@ export async function openPage(p, a, opts = {}) {
       .title(a.name)
       .body(b.target === a.id ? "Crouch near it with the tome in hand. Closer is faster." : " ")
       .button("Investigate", a.icon);
-    if (room) f.button(GO);
+    if (room) f.button(room.button ?? GO);
     f.button("Back");
     const r = await askForm(p, f);
     if (r.canceled) return;
@@ -222,7 +223,7 @@ export async function openPage(p, a, opts = {}) {
     .button(heroLabel, activeIcon)
     .button(opts.rows ? `§d${opts.rows[0][0]}` : "§dPrev")
     .button(opts.rows ? `§d${opts.rows[1][0]}` : "§dNext")
-    .button(room ? `§d${GO}` : looks.length > 1 ? `§dLook ${lookIdx + 1}/${looks.length}` : "§dIndex")
+    .button(room ? `§d${room.button ?? GO}` : looks.length > 1 ? `§dLook ${lookIdx + 1}/${looks.length}` : "§dIndex")
     .button("§dBack");
   const r = await askForm(p, f);
   if (r.canceled) return;

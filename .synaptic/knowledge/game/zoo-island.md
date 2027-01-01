@@ -13,7 +13,7 @@ First read [the spirit of the zoo](zoo-spirit.md).
 **His word (2026-12-30):** the spirit of the museum layout, the future-proofing and the amenities are sacred; nothing may break or conflict; the island is due an overhaul in size and scope. Then: "build the changes and then well iterate if necessary". Released in 2.82.0, mock-tested.
 
 ## What stayed
-Hub at 0 0, four wings with their corridors of 28 to each side, every amenity at its old place and level: residence, race track, arena, platforms, performance hall, cliffs with stair and waterfall, trail, the deep water (larger now). Basement and safari are untouched.
+Hub at 0 0, four wings with their corridors of 28 to each side, every amenity at its old place and level: residence, race track, arena, platforms, cliffs with stair and waterfall, trail, the deep water (larger now). Basement and safari are untouched. The test hall left for [an island of its own](zoo-isles.md) with layout 25; its ground is meadow.
 
 ## What is new (`zoo_island.js`, my design)
 - **448 x 448** instead of 256 x 256 (`HALF` 224 in `zoo_land.js`; `CORE` 128 is the old square, the amenities stand inside it).

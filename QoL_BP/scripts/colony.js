@@ -1,6 +1,7 @@
 // The nest's hunt (T9.5, his design): a nest soldier carries a creature home, idle ants kill it together, the organic drops go to the queen or a larva.
 // Armour and minerals stay on the floor for the player. Named and tamed creatures, players and bosses are never taken. Numbers are my choice. Only mock-tested.
 import { world, system, BlockPermutation } from "@minecraft/server";
+import { isZoo } from "./zoo_isles.js";
 import { warnOnce } from "./util.js";
 import { larderAt, putAway, lay } from "./porter.js";
 
@@ -38,7 +39,7 @@ function go(s, to, walk, h) {
 }
 export function soldierStep(s, tick, walk) {
   if (s.getComponent("minecraft:is_tamed")) { if (hunts.has(s.id)) end(s); return; }   // yours now: it hunts for no nest
-  if (!s.hasTag(NEST) || s.dimension.id === "qol:zoo") return;
+  if (!s.hasTag(NEST) || isZoo(s.dimension.id)) return;
   let home = s.getDynamicProperty(HOME);
   if (!home) { s.setDynamicProperty(HOME, larderAt(s.dimension.id, s.location)?.at ?? { ...s.location }); return; }   // the larder, in a nest that has one
   const h = hunts.get(s.id);

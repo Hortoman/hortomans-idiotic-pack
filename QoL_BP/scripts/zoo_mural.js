@@ -1,12 +1,13 @@
 // The map of the zoo on the front of the north wing, west of its door: seen from the hub. The picture is `qol:zoo_mural`, painted by tools/zoo_mural.py from the plan the game builds.
-// Under it stands a map table: a tap on it (or on the wall behind the picture) asks where to, and takes the visitor there (zoo_guide.js says where that is, zooVisit in zoo.js does it). Both are put back when missing, so a rebuild of the zoo costs nothing. Only mock-tested.
+// Under it stands a map table: a tap on it (or on the wall behind the picture) asks where to, and takes the visitor there (zoo_guide.js and zoo_isles.js say where that is, travel in zoo_isle.js does it). Both are put back when missing, so a rebuild of the zoo costs nothing. Only mock-tested.
 import { world, system } from "@minecraft/server";
-import { ActionFormData } from "@minecraft/server-ui";
 import { FLOOR } from "./zoo_land.js";
 import { ZOO } from "./zoo_data.js";
-import { ZOO_ID, plan, isZooBuilding, zooVisit } from "./zoo.js";
-import { guide, goalOf, placeName, setGoal, there, usePlan } from "./zoo_guide.js";
-import { showForm } from "./forms.js";
+import { ZOO_ID, plan, isZooBuilding } from "./zoo.js";
+import { ISLES, isle, isZoo } from "./zoo_isles.js";
+import { askFirst, backOf, goBack, travel } from "./zoo_isle.js";
+import { guide, goalOf, placeName, placesOf, setGoal, there, usePlan } from "./zoo_guide.js";
+import { showShelf } from "./forms.js";
 import { timed } from "./ruler.js";
 import { warnOnce } from "./util.js";
 
@@ -40,29 +41,51 @@ export function muralTick() {
   const dim = hub(); if (dim) hang(dim);
 }
 
-/** Takes them there. Where the zoo is not built yet, the star on the minimap leads there instead. */
-export function visit(p, g) {
-  let waits = true; system.runTimeout(() => { if (waits) say(p, `§7On the way to §f${g.title}§7...`); }, 10);
-  zooVisit(p, g, (why) => {
-    waits = false; setGoal(p.id);
-    if (!why) { say(p, `§aHere you are: §f${g.title}`); try { p.playSound("random.orb"); } catch {} return; }
-    if (why === "building") { setGoal(p.id, g); say(p, `§e${g.title}§f is still being built. §7The star on your minimap leads you there.`); return; }
-    say(p, why === "busy" ? "§7Somebody is on the way already. Try again in a moment." : `§cNo firm ground found at ${g.title}. §7You stay where you are.`);
-  });
+/** Takes them to a goal of any island. Where the main one is not built yet, the star on the minimap leads there instead. back: the menu to come back to if they think better of it. */
+export function visit(p, g, back) {
+  askFirst(p, isle(g.isle ?? "zoo"), g, () => {
+    let waits = true; system.runTimeout(() => { if (waits) say(p, `§7On the way to §f${g.title}§7...`); }, 10);
+    travel(p, g, (why) => {
+      waits = false; setGoal(p.id);
+      if (!why) { say(p, `§aHere you are: §f${g.title}`); try { p.playSound("random.orb"); } catch {} return; }
+      if (why === "building") { setGoal(p.id, g); say(p, `§e${g.title}§f is still being built. §7The star on your minimap leads you there.`); return; }
+      say(p, why === "busy" ? "§7Somebody is on the way already. Try again in a moment." : `§cNo firm ground found at ${g.title}. §7You stay where you are.`);
+    });
+    return true;
+  }, back);
 }
-function list(p, title, body, rows, back) {
-  const f = new ActionFormData().title(title).body(body);
-  for (const [label, icon] of rows) if (icon) f.button(label, icon); else f.button(label);
-  showForm(p, f, (a) => { if (a.canceled) back?.(); else rows[a.selection]?.[2](); }, (e) => warnOnce("mural-form", e));
-}
+/** Who may go anywhere from here: everybody in the zoo, and a creative player wherever he is. */
+export const mayTravel = (p) => { try { return isZoo(p.dimension.id) || String(p.getGameMode()).toLowerCase() === "creative"; } catch { return false; } };
 const iconOf = (ids) => ids.map((id) => [...ZOO.mobs, ...ZOO.figures].find((m) => m.id === id)?.icon).find(Boolean);
-/** Where to? First what kind of animal, then which, or a place outside. */
+const shelf = (p, title, body, cards, back) => showShelf(p, title, body, cards, back, (e) => warnOnce("mural-form", e));
+/** A name of two words or more on two lines, so that it fits under its picture. */
+const fit = (t) => { const at = [...t.matchAll(/ /g)].map((m) => m.index).sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2))[0]; return t.length > 13 && at ? `${t.slice(0, at)}\n${t.slice(at + 1)}` : t; };
+const many = (n, word) => `§7${n} ${word}`;
+function goalsPage(p, title, goals, back) {
+  const again = () => goalsPage(p, title, goals, back);
+  shelf(p, title, "§7Choose, and you are there.", goals.map((g) => [`§f${fit(g.title)}`, iconOf(g.ids) ?? g.icon, () => visit(p, g, again)]), back);
+}
+/** One island: its shelves, or its places if it has only a few. The hub is a place of it for whoever is in the zoo; from outside Go to the Zoo leads there. */
+function openIsle(p, i, back) {
+  const again = () => openIsle(p, i, back);
+  if (i.places) return goalsPage(p, i.title, placesOf(i), back);
+  const parts = guide().map((x) => ({ ...x, goals: x.goals.filter((g) => g.title !== "Museum Hub" || isZoo(p.dimension.id)) })).filter((x) => x.goals.length), kinds = parts.filter((x) => x.key === "animals");
+  const kindsPage = () => shelf(p, "Animals", "§7Which kind?", kinds.map((k) => [`§f${fit(k.title)}`, iconOf([k.face, ...k.goals.flatMap((g) => g.ids)]), () => goalsPage(p, k.title, k.goals, kindsPage)]), again);
+  shelf(p, i.title, "§7Animals stand in the museum and the two houses beside it. The living ones walk free, deep under the basement.", [
+    [`§fAnimals\n${many(kinds.reduce((n, k) => n + k.goals.length, 0), "rooms")}`, iconOf([kinds[2]?.face ?? kinds[0]?.face]) ?? "mobs", kindsPage],
+    ...parts.filter((x) => x.key !== "animals").map((x) => [x.key === "safari" ? "§fLiving\nAnimals" : `§f${x.title}\n${many(x.goals.length, "places")}`, iconOf(x.goals.flatMap((g) => g.ids)) ?? x.icon, () => goalsPage(p, x.title, x.goals.map((g) => ({ ...g, icon: x.icon })), again)]),
+  ], back);
+}
+const DIMS = { "minecraft:overworld": "the Overworld", "minecraft:nether": "the Nether", "minecraft:the_end": "the End", "qol:mars": "Mars" };
+const whereIs = (at) => (isZoo(at.d) ? placeName(at.x, at.y, at.z, at.d) : DIMS[at.d] ?? "outside");
+/** Zoo Map: the islands first, then what the chosen one holds. The same from the wall, the wheel and the menu. */
 export function openGuide(p, back) {
-  const l = p.location, now = goalOf(p.id), again = () => openGuide(p, back);
-  list(p, "Map of the Zoo", `§fYou are here: §e${placeName(l.x, l.y, l.z)}${now ? `\n§fOn your way to: §e${now.title}` : ""}\n§7Choose, and you are there.`, [
-    ...(now ? [["§f§lStop Leading Me", "textures/ui/menu/reset", () => { setGoal(p.id); say(p, "§7No goal any more."); }]] : []),
-    ...guide().filter((part) => part.goals.length).map((part) => [`§f§l${part.title}§r\n§7${part.goals.length === 1 ? part.goals[0].title : `${part.goals.length} ${part.key === "outside" ? "places" : part.key === "safari" ? "lands of the safari" : "animals"}`}`, iconOf([part.face, ...part.goals.flatMap((g) => g.ids)]) ?? "textures/ui/menu/zoo_grounds",
-      () => (part.goals.length === 1 ? visit(p, part.goals[0]) : list(p, part.title, "Where to?", part.goals.map((g) => [`§f§l${g.title}§r\n§7${g.note}`, iconOf(g.ids), () => visit(p, g)]), again))]),
+  const l = p.location, now = goalOf(p.id), from = backOf(p), again = () => openGuide(p, back);
+  const body = `§fYou are here: §e${isZoo(p.dimension.id) ? placeName(l.x, l.y, l.z, p.dimension.id) : whereIs({ d: p.dimension.id })}${from ? `\n§fYou came from: §e${whereIs(from)}` : ""}${now ? `\n§fOn your way to: §e${now.title}` : ""}`;
+  shelf(p, "Zoo Map", body, [
+    ...ISLES.map((i) => (i.dim === p.dimension.id ? [`§a● ${i.title}\nyou are here`, i.icon, () => openIsle(p, i, again)] : [`§f${i.title}\n§7${i.short}`, i.icon, () => openIsle(p, i, again)])),
+    ...(from ? [["§bBack to Where\nYou Were", "waypoint", () => goBack(p, (why) => { if (!why) say(p, `§aBack again: §f${whereIs(from)}`); })]] : []),
+    ...(now ? [["§fStop\nLeading Me", "reset", () => { setGoal(p.id); say(p, "§7No goal any more."); }]] : []),
   ], back);
 }
 

@@ -4,6 +4,7 @@
 // remembered; when you LOOK BACK at that spot (within 30 degrees, in sight, not too far) the whole SCREEN FLASHES WHITE like a flashbang (screenfx.js, the
 // HUD overlay), once. A remembered spot expires after 60 s. Event mobs (`qol_event`), shifted ones, twins and bosses never vanish.
 import { getCfg } from "./config.js";
+import { isZoo } from "./zoo_isles.js";
 import { flash } from "./screenfx.js";
 import { warnOnce } from "./util.js";
 
@@ -35,7 +36,7 @@ const eligible = (m) => !animal(m) && !BOSS.has(m.typeId) && !SKIP_TAGS.some((t)
 export function schizoTick(player, tick) {
   if (tick % EVERY !== 0) return;
   let cfg; try { cfg = getCfg(player); } catch { return; }
-  if (!cfg.schizo || player.dimension.id === "qol:zoo") return;   // no vanishing exhibits
+  if (!cfg.schizo || isZoo(player.dimension.id)) return;   // no vanishing exhibits
   const dim = player.dimension, h = head(player);
   let mobs = []; try { mobs = dim.getEntities({ families: ["monster"], location: player.location, maxDistance: RANGE + 8 }); } catch { mobs = []; }
   for (const m of mobs) {

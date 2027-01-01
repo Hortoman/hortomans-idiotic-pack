@@ -1,6 +1,7 @@
 // BOWELS (T55, his order 2026-12-31): everybody poops. Mobs leave a small poop, a medium turd or a giant shit, by how big they are; the player has a meter under the idiot meter: over 60 a crouch lets go, at 100 it goes by itself.
 // The blocks: make_poop.py. What a piece does when thrown: poop.js. What mobs leave rots after a day, so that the land does not fill up; what a player leaves or places stays. NOT TESTED IN GAME.
 import { world, system, BlockPermutation, ItemStack } from "@minecraft/server";
+import { isZoo } from "./zoo_isles.js";
 import { warnOnce } from "./util.js";
 import { getCfg } from "./config.js";
 import { addIdiot } from "./idiot.js";
@@ -47,7 +48,7 @@ function keep() { if (!dirty) return; dirty = false; try { world.setDynamicPrope
 export const SCAN = 100, MEAN = 6000, NEAR = 32, MOST_NEAR = 12, MOST = 200;      // a look every 5 s; a mob goes about every 5 minutes; so many lie around one player, and in the whole world
 const HOLDS_IT = { excludeFamilies: ["inanimate", "qol_still", "qol_thrown", "qol_humbaba", "qol_hydra", "qol_nyarlathotep", "qol_nyarlathotep_worm", "qol_poop_worm"], excludeTypes: ["minecraft:player", "minecraft:item", "minecraft:armor_stand", "minecraft:npc"] };
 export function mobsGo(player, rnd = Math.random) {
-  const dim = player.dimension, l = player.location; if (dim.id === "qol:zoo") return 0;                                      // the museum stays clean
+  const dim = player.dimension, l = player.location; if (isZoo(dim.id)) return 0;                                      // the museum stays clean
   let near = list().filter((q) => q.d === dim.id && Math.hypot(q.x - l.x, q.z - l.z) < NEAR + 8).length, n = 0;
   for (const e of dim.getEntities({ location: l, maxDistance: NEAR, ...HOLDS_IT })) {
     if (near >= MOST_NEAR || list().length >= MOST) break; if (rnd() >= SCAN / MEAN) continue;

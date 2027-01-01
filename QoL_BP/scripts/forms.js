@@ -1,6 +1,7 @@
 // A form asked for while the chat or another form is open comes back as UserBusy and is asked for again.
 // The newest form of a player wins: an older one still waiting gives up, so menus never pile up behind the chat.
 import { system } from "@minecraft/server";
+import { ActionFormData } from "@minecraft/server-ui";
 
 const newest = new Map();
 const opening = new Map();
@@ -20,6 +21,15 @@ export function showForm(player, form, onResult, onError) {
     onResult(res);
   }).catch((e) => { onError?.(e); });
   ask(TRIES);
+}
+
+/** Cards with a picture each, four in a row, and below them in a place of its own the small Back: the frame of the big menu's mob pages (qol_codex_* in server_form.json).
+ *  cards: [[label of two short lines, picture, run]], 1 to 32. back: where Back and closing lead; none = the form just closes. */
+export function showShelf(player, title, body, cards, back, onError) {
+  const f = new ActionFormData().title(`§q§m${Math.max(2, Math.min(8, Math.ceil(cards.length / 4)))}§r${title}`).body(body), pic = (i) => (i.includes("/") ? i : `textures/ui/menu/${i}`);
+  cards.forEach(([label, icon], i) => f.button(`§c${i % 4}§r${label}`, pic(icon)));
+  f.button(`§d${back ? "Back" : "Close"}`, pic(back ? "back" : "toggle_off"));
+  showForm(player, f, (a) => { if (a.canceled || a.selection >= cards.length) { if (back) system.runTimeout(back, 1); } else cards[a.selection][2](); }, onError);
 }
 
 /** The same as a promise, for menus written with await. A form overtaken by a newer one never answers.

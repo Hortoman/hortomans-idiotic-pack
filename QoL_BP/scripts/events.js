@@ -1,4 +1,5 @@
 import { world, system } from "@minecraft/server";
+import { isZoo } from "./zoo_isles.js";
 import { antEvent, WORKER, SOLDIER, LARVA } from "./ants.js";
 import { chocolateEvent } from "./chocolate.js";
 import { baalEvent } from "./baal.js";
@@ -263,7 +264,7 @@ export function eventsTick(player, tick) {
   for (const id of EVENT_IDS) { const c = EVENTS[id].custom; if (c && c.active(player)) { c.tick(player, tick); return; } }
   // 2.3.1 (user): ONE timer for all random events. It counts down while no event runs; in the last 10 s the screen flashes with a warning, then ONE event is picked at random
   // and its banner replaces the warning. cooldown / chance of the single events are no longer used (the timer replaces them).
-  if (!playable(player) || !alive(player) || player.dimension.id === "qol:zoo") return;   // in the zoo events start only from the menu
+  if (!playable(player) || !alive(player) || isZoo(player.dimension.id)) return;   // in the zoo events start only from the menu
   if (!lastEnd.has(player.id)) lastEnd.set(player.id, tick);
   let n = nextAt.get(player.id);
   if (n === undefined) { n = tick + randInt(TIMER_MIN, TIMER_MAX); nextAt.set(player.id, n); warnMark.set(player.id, WARN_MARKS[0] + 1); }
@@ -289,7 +290,7 @@ export function eventTimerSkip(id) { nextAt.set(id, system.currentTick + 240); w
 
 function runEvent(player, a, tick) {
   const def = a.def;
-  if (!alive(player) || !["minecraft:overworld", "qol:zoo"].includes(player.dimension.id)) { endEvent(player, a, tick, "left"); return; }
+  if (!alive(player) || (player.dimension.id !== "minecraft:overworld" && !isZoo(player.dimension.id))) { endEvent(player, a, tick, "left"); return; }
   a.mobs = a.mobs.filter((m) => valid(m.rider) || valid(m.mount));
   // waves
   if (a.spawned < def.total && tick >= a.nextWave && a.mobs.length < def.maxAlive) {

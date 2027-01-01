@@ -37,6 +37,7 @@ The chat that built these retired on 2026-12-30, at his word. Nothing is held ba
 |---|---|
 | `tools/zoo_map.py` | the one map of the zoo dimension (redraw after every zoo change) |
 | `tools/zoo_view.py`, `zoo_island_view.py`, `amenity_view.py`, `safari_view.py`, `diorama_view.py` | the zoo from inside and outside, each with an output folder |
+| `tools/isle_map.py`, `tools/pantheon_view.py` | the Tests island from above; every body of the Pantheon from its walk |
 | `tools/pose_sheet.py` | every frozen pose of the still figures |
 | `tools/mars_map.py`, `mars_atlas.py` | Mars from above, its biomes, its underground |
 | `tools/rush_sim.py` | which order of making land serves a player best |

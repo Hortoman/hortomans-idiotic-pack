@@ -1,7 +1,8 @@
 import { world, system } from "@minecraft/server";
 import { getDeath, isPassThrough } from "./util.js";
 import { getWaypoint } from "./config.js";
-import { goalOf, placeName } from "./zoo_guide.js";
+import { goalIn, placeName } from "./zoo_guide.js";
+import { isZoo } from "./zoo_isles.js";
 import { nearbyMobs, drawMobIcons, countHostiles } from "./mobs.js";
 import { tileFor, RADAR } from "./map_atlas.js";
 
@@ -671,7 +672,7 @@ function dimLabel(dimId) {
   if (dimId === "minecraft:nether") return "§cNether";
   if (dimId === "minecraft:the_end") return "§5End";
   if (dimId === "qol:mars") return "§dMars";
-  if (dimId === "qol:zoo") return "§eZoo";
+  if (isZoo(dimId)) return "§eZoo";
   return "§aSurface";
 }
 
@@ -730,7 +731,7 @@ export function contextLines(player, cfg, modeLabel, hostileCount = 0, detector 
     if (hostileCount > 0) parts.push(`§c!${hostileCount}`);
     const dimId = player.dimension?.id;
     let marker = "";
-    const goal = dimId === "qol:zoo" ? goalOf(player.id) : null;   // asked for just now, so before anything else
+    const goal = goalIn(player.id, dimId);   // asked for just now, so before anything else
     if (!goal && detector && detector.name) {
       marker = `${detector.color}${detector.icon} ${detector.name} ${detector.dist}m ${detector.dir}${detector.vArrow}${detector.dy ? Math.abs(detector.dy) : ""}`;
     } else {
@@ -781,7 +782,7 @@ export function drawWaypoints(grid, player, cfg, hc, hr, shape, zoom, lifts, res
       if (sp && sp.dimension?.id === dim.id) putMarker(grid, hc, hr, px, pz, sp.x, sp.z, GLYPH_SPAWN, true, shape, zoom, lifts, reserved);
     } catch {}
   }
-  const goal = dim.id === "qol:zoo" ? goalOf(player.id) : null;
+  const goal = goalIn(player.id, dim.id);
   if (goal) putMarker(grid, hc, hr, px, pz, goal.x, goal.z, GLYPH_WP, true, shape, zoom, lifts, reserved);
   const wp = getWaypoint(player);
   if (wp && wp.dim === dim.id) {
@@ -845,7 +846,7 @@ export function renderMapHud(player, cfg, view, shape = "circle", others, needCo
 
   maskShape(grid, activeShape);
 
-  return { gridText: gridToText(grid), hostiles, modeLabel: dim.id === "qol:zoo" ? `§e${placeName(at.x, at.y, at.z)}` : dimLabel(dim.id) + " " + engine.badge, projection: engine.projection, engine: engine.id, detector: null };
+  return { gridText: gridToText(grid), hostiles, modeLabel: isZoo(dim.id) ? `§e${placeName(at.x, at.y, at.z, dim.id)}` : dimLabel(dim.id) + " " + engine.badge, projection: engine.projection, engine: engine.id, detector: null };
 }
 
 export function renderTerrain(player, cfg, view) {

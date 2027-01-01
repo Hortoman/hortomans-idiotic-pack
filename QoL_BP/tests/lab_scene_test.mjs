@@ -4,12 +4,13 @@ import { World } from "./world_mock.mjs";
 import { world, system, BlockTypes, __subs } from "@minecraft/server";
 BlockTypes.get = (id) => ({ id });
 const X = await import("./scripts/zoo_lab.js"), S = await import("./scripts/lab_stage.js"), T = await import("./scripts/lab_scenes.js"), C = await import("./scripts/claws.js"), L = await import("./scripts/zoo_land.js"), Z = await import("./scripts/zoo.js"), Q = await import("./scripts/diag_qr.js"), D = await import("./scripts/pack_diag.js");
+const I = await import("./scripts/zoo_isles.js"), E = await import("./scripts/zoo_isle.js");
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? "ok   " : "FAIL ") + t); };
 const B = L.LAB, F = L.FLOOR, BP = process.env.QOL_BP, RP = process.env.QOL_RP, G = JSON.parse(readFileSync(`${BP}/entities/look_therizinosaurus_canon.json`, "utf8"))["minecraft:entity"];
 
 // ---- the hall, with the pace, the blows and the pushes of the game (the same sums as in king_fight_test)
-const w = new World(); w.id = "qol:zoo"; globalThis.__dim = w; world.getDimension = () => w; w.playSound = () => {}; w.ents = [];
-for (const [x0, y0, z0, x1, y1, z1, t] of L.grounds()) if (x1 >= 90 && x0 <= 127 && z1 >= 78 && z0 <= 127) w.fill(Math.max(x0, 90), Math.max(y0, F), Math.max(z0, 78), Math.min(x1, 127), Math.min(y1, F + 20), Math.min(z1, 127), t.split(" ")[0].replace(/^(?!.*:)/, "minecraft:"));
+const w = new World(); w.id = "qol:tests"; globalThis.__dim = w; world.getDimension = () => w; w.playSound = () => {}; w.ents = [];
+for (const [x0, y0, z0, x1, y1, z1, t] of I.TESTS.ops()) if (x1 >= 90 && x0 <= 127 && z1 >= 78 && z0 <= 127) w.fill(Math.max(x0, 90), Math.max(y0, F), Math.max(z0, 78), Math.min(x1, 127), Math.min(y1, F + 20), Math.min(z1, 127), t.split(" ")[0].replace(/^(?!.*:)/, "minecraft:"));
 for (let x = 90; x <= 127; x++) for (let z = 78; z <= 127; z++) for (let y = F; y <= F + 20; y++) if (!w.m.has(`${x},${y},${z}`)) w.fill(x, y, z, x, y, z, "minecraft:air");
 const commands = []; w.runCommand = (c) => { commands.push(c); const a = c.split(" "); if (a[0] !== "fill") return {}; w.fill(...a.slice(1, 7).map(Number), `minecraft:${a[7]}`); for (const k of w.m.keys()) if (k.endsWith("#p")) { const [x, y, z] = k.split("#")[0].split(",").map(Number); if (x >= +a[1] && x <= +a[4] && y >= +a[2] && y <= +a[5] && z >= +a[3] && z <= +a[6]) w.m.delete(k); } return { successCount: 1 }; };
 const plain = (t) => t.replace("minecraft:", ""), pen = () => { let out = ""; for (let x = B.x0; x <= B.x1; x++) for (let z = B.z0; z <= B.z1; z++) for (let y = F; y <= F + B.high; y++) out += plain(w.typeAt(x, y, z)) + ","; return out; }, CLEAN = pen();
@@ -18,7 +19,7 @@ const stands = (e) => { const { x, z } = e.location; let y = Math.floor(e.locati
 const PACE = (m) => 4.95 * (m / 0.34) ** 1.903, due = [], props = {}; let level = "Normal", frozen = false, folk = [];
 system.runTimeout = (f, n = 1) => { due.push([system.currentTick + n, f]); }; system.run = (f) => system.runTimeout(f, 1);
 world.getDifficulty = () => level; world.setDifficulty = (l) => { if (frozen) throw new Error("hardcore"); level = l; };
-world.getDynamicProperty = (k) => props[k]; world.setDynamicProperty = (k, v) => { if (v === undefined) delete props[k]; else props[k] = v; }; world.getAllPlayers = () => folk; props["qol:zoo_built"] = Z.signature();
+world.getDynamicProperty = (k) => props[k]; world.setDynamicProperty = (k, v) => { if (v === undefined) delete props[k]; else props[k] = v; }; world.getAllPlayers = () => folk; props["qol:isle_tests_built"] = JSON.stringify(E.signOf(I.TESTS));
 const raw = w.spawnEntity.bind(w);
 w.spawnEntity = (id, l) => { const e = raw(id, l); Object.assign(e, { props: { "qol:look_move": 0 }, yaw: 0, groups: new Set(["qol:roam"]), getProperty(k) { return this.props[k]; }, setProperty(k, v) { this.props[k] = v; }, setRotation(r) { this.yaw = r.y; }, getRotation() { return { x: 0, y: this.yaw }; }, addEffect() {}, applyImpulse() {} });
   e.teleport = (l, o) => { e.location = { ...l }; if (o?.rotation) e.yaw = o.rotation.y; };
@@ -96,12 +97,12 @@ globalThis.__shown = []; globalThis.__answers = [press(/Go On: 2 Left/), () => (
   ok(post.buttons.length <= 16 && post.buttons.slice(1, 11).every((b) => /Mechanics/.test(b)) && post.buttons.slice(11, 14).every((b) => /Performance/.test(b)) && post.buttons.every((b) => b.split("\n").length === 2 && b.replace(/§./g, "").split("\n")[1].length <= 62) && post.icons.every((i) => existsSync(`${RP}/${i}.png`)), `one list for both kinds, a name and a line each: ${post.buttons.length} rows, longest line ${Math.max(...post.buttons.map((b) => b.replace(/§./g, "").split("\n")[1].length))}`); }
 
 // ---- every way out, in every scene and at many moments
-const ends = { "walks off": (q) => { q.location = { x: 0.5, y: F + 1, z: 0.5 }; }, "goes to another world": (q) => { q.dimension = { id: "minecraft:overworld", getEntities: () => [] }; }, "the zoo is rebuilt": () => { props["qol:zoo_pending"] = "[[96,96]]"; } };
+const ends = { "walks off": (q) => { q.location = { x: 0.5, y: F + 1, z: 0.5 }; }, "goes to another world": (q) => { q.dimension = { id: "minecraft:overworld", getEntities: () => [] }; }, "the island is rebuilt": () => { props["qol:isle_tests_pending"] = "[[96,96]]"; } };
 for (const [how, act] of Object.entries(ends)) { let n = 0; const wrong = [];
   for (const id of ids) for (const at of [3, 60, 97, 131, 178, 233, 301]) {
     const q = person("q", { mode: n % 2 ? "Creative" : "Survival" }); folk = [q]; const before = state(q); X.openPost(q); S.stopScenes(); if (!S.playScenes(q, w, {}, [id], () => {})) { wrong.push(`${id} no start`); continue; }
-    for (let i = 0; i < at && !S.playing()?.ask; i++) tick(); if (S.playing()?.ask) { S.stopScenes(); continue; } act(q); const to = how === "the zoo is rebuilt" ? B.stand : q.location, where = q.dimension; for (let i = 0; i < 25; i++) tick(); if (q.dimension !== where || Math.hypot(q.location.x - to.x, q.location.z - to.z) > 0.1) wrong.push(`${id} ${at} moved`); q.dimension = w; n++;
-    if (S.playing() || state(q) !== before || !clean() || live() !== quiet) wrong.push(`${id} ${at}: ${S.playing() ? "plays" : ""} ${state(q)} ${clean()}`); delete props["qol:zoo_pending"];
+    for (let i = 0; i < at && !S.playing()?.ask; i++) tick(); if (S.playing()?.ask) { S.stopScenes(); continue; } act(q); const to = how === "the island is rebuilt" ? B.stand : q.location, where = q.dimension; for (let i = 0; i < 25; i++) tick(); if (q.dimension !== where || Math.hypot(q.location.x - to.x, q.location.z - to.z) > 0.1) wrong.push(`${id} ${at} moved`); q.dimension = w; n++;
+    if (S.playing() || state(q) !== before || !clean() || live() !== quiet) wrong.push(`${id} ${at}: ${S.playing() ? "plays" : ""} ${state(q)} ${clean()}`); delete props["qol:isle_tests_pending"];
   }
   ok(n > 30 && !wrong.length, `${how} half way (${n} times): nothing left, he is as before ${wrong.slice(0, 3)}`); }
 { let n = 0; const wrong = [];                                 // he quits: he is gone in that very tick, and gets his things back when he comes again

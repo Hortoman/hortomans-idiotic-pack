@@ -1,0 +1,39 @@
+---
+description: "The zoo in islands: what an island is, how to add one, the Tests island with its hall and the Pantheon, how one travels and how the menus follow"
+type: note
+status: active
+updated: "2027-01-01"
+tags: [zoo, island, pantheon, menu]
+---
+
+# The zoo in islands
+
+First read [the spirit of the zoo](zoo-spirit.md). On a branch since 2027-01-01, mock-tested, not tried on the official server, **waits for his yes**. The main island keeps everything but the test hall. More islands may follow (nature, games); none is built, and no menu speaks of them.
+
+## What an island is
+**One row of `ISLES` in `zoo_isles.js`:** its dimension, the land it clears, its list of fills, where one arrives, its places for Zoo Map, and `ask` if it lies apart. Everything else reads that row: who builds and enters (`zoo_isle.js`), Zoo Map, the line under the minimap, the wheel, and every rule that holds "in the zoo" (`isZoo`).
+- **To add one:** the row, a file in `QoL_BP/dimensions/`, its ground in the table of the spirit page. `zoo_isle_test` and `zoo_ways_test` then walk it by themselves.
+- **Built on the first visit,** floor first, the piece somebody waits for before the others; he stays where he is until he can stand there. Built anew when its list of blocks is another one. With nobody on it nothing is held in memory, so never two islands at once for one player.
+- **What a player built on an island is cleared when it is built anew,** on the main island too (it always was). Nobody is told beforehand, only the button Rebuild This Island says so.
+
+## Why Tests is a dimension of its own (`qol:tests`)
+Round the zoo four endless lands are laid as people walk; a far place in `qol:zoo` would be buried by them and they hold people back while they work. In a dimension of its own nothing steps aside, and the hall keeps its coordinates. A world that exists must be closed and opened once after the update: until then the menu says so and nobody is moved.
+
+## The test hall
+Moved whole, with its marks (they are kept by person, not by place). Its old ground is meadow again since layout 25. How to add a scene: [testing](../building/testing.md#a-scene-for-the-test-hall).
+
+## The Pantheon
+Every body of the pack once, standing still, facing its walk: to compare and to choose, not to admire. **No scenery, glass, walls, moves or sounds.** Two halls, Active and Archive, by kind as in the museum; the designs or stages of one animal side by side, oldest first, the one in use on green.
+- **All from `tools/roster.json`.** `show`: museum, active or archive (none: active). `bodies`: stages and kinds of one row. `plate`, `lives`, `rest`: words where the rule does not fit. A new animal comes by `make_zoo.py`, which runs `make_pantheon.py`. `pantheon_test` fails on a row without a body.
+- **After a change to a model, a sheet or a clip** run `python3 QoL_BP/make_pantheon.py` too: size, feet and pose are measured from them.
+- **A figure** is `qol:pan_<body>`: the animal's own model, coat and resting pose, frozen. It has no mind, cannot be hurt and is not in Spawn Mobs. They appear within 22 blocks and leave beyond 28, 8 a second, by one loop for all. Cost: [performance](../building/performance.md#the-pantheon).
+- **Not in it, on purpose:** the older Humbaba files that look like the ones shown, the same stage without an arm, remains, projectiles, props.
+- **The plate's button** asks Museum, Active or Archive. It changes nothing in the game: it keeps a mark for that person, and **My Choices** shows what differs from the roster with one QR code. `python3 tools/read_choices.py "<text of the code>"` reads it.
+- Look: `python3 tools/pantheon_view.py OUT.png` (every body from the walk), `python3 tools/isle_map.py` (from above).
+
+## The menus
+- **Zoo Map** opens with the islands, the one you are on marked; an island opens its shelves, a shelf its places. From the wall, the wheel and the menu it is the same.
+- **One home for each thing.** `zoo_ways_test` presses every button in every menu from outside, inside and Tests, in survival and creative: none may lead nowhere, two of one menu to one place, or leave a place out. `WAYS=1` prints the list.
+- **Going to Tests asks first,** says where the way back is, and Zoo Map then has Back to Where You Were. Leave the Zoo goes home from any island.
+- A page of the Creaturepedia leads to the animal's room; without a room, to its figure in the Pantheon. Today every page has a room.
+- Who may travel: everybody inside the zoo, creative from anywhere, as before.

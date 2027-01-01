@@ -17,7 +17,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | main.js | starts every module, each on its own `try/catch`; one loop per tick; cleans up when a player leaves |
 | config.js | `DEFAULTS` of every setting (`profile` included), `resetCfg`, saved per player in `qol:cfg`. A changed default does not reach who already saved |
 | menu.js | Control Center of four tabs (Play, Map, Settings, World & Cheats) with a fixed dock; the main switches of spawns and events ask for a yes, `Map Engine`/`Map Zoom` slider, presets, `/qol:diag`, `MessageFormData` reset dialog |
-| forms.js | `showForm`, and `askForm` for menus with await: open any menu, retry while the game is busy, and the newest menu wins. A menu opened by a tap gives `askForm` its name, so a double tap opens it once. Every menu goes through it (`forms_test`) |
+| forms.js | `showForm`, and `askForm` for menus with await: open any menu (`showShelf`: picture cards, four in a row, with the small Back), retry while the game is busy, and the newest menu wins. A menu opened by a tap gives `askForm` its name, so a double tap opens it once. Every menu goes through it (`forms_test`) |
 | gestures.js | look down + sneak = menu; look up + sneak = map page. Off by default since 2.66.0 |
 | util.js | `warnOnce`, `isPassThrough`, `prettyName`, place of death |
 | concepts.js | ideas shown under "Coming soon". When one is built, delete it here |
@@ -123,10 +123,13 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | wheel.js | reusable contextual radial wheel (`§q§w`), six keys around, four in a grid round the middle and the hub (Close or Back) for Quick HUD Wheel and tamed animal / mount command wheels (`Stay`/`Follow`, `Call Here`, `Ability`, `Pin Map`, `Guide`); a slot that returns `"stay"` keeps the wheel open |
 | zoo.js | the zoo dimension: Hub-first `64x64` tiling, sequential streaming, hover/preload, chests, exhibits (animals only near a player: `tend`), probe |
 | zoo_diag.js | structured JSON diagnostics for zoo load/build/probe runs, summary view, copyable JSON modal & chat dump |
-| zoo_mural.js | the map on the hub's wall with its table: hangs both, asks where to and takes the visitor there (`zooVisit` in zoo.js). Picture, model and entity are made by `tools/zoo_mural.py` |
+| zoo_mural.js | the map on the hub's wall with its table: hangs both, asks where to, islands first, and takes the visitor there (`travel` in zoo_isle.js). Picture, model and entity are made by `tools/zoo_mural.py` |
 | zoo_guide.js | where things are in the zoo, in words: `placeName` for the line under the minimap, `guide` (everything one can go to, with the spot to stand on and what to look at) and the goal that map.js shows while a part is still being built |
+| zoo_isles.js | the islands of the zoo, one row each: dimension, land, fills, arrival, places. `isZoo` says whether somebody is on any of them ([how to add one](../game/zoo-isles.md)) |
+| zoo_isle.js | builds and enters the islands that have a dimension of their own, piece by piece; asks before the first step, remembers the way back (`travel`, `goBack`, `askFirst`) |
 | pantheon.js | the Pantheon as pure data: who stands where, stages, plates, and the choices packed for the QR |
 | pantheon_data.js | written by `make_pantheon.py`: every body with its size, its feet and its words |
+| pantheon_keeper.js | the Pantheon in the game: figures come and go by distance in one loop, plates, the three choices and their report |
 | zoo_land.js | the zoo's layout as a list of block fills: island, two-floor museum, grounds. After changing it, redraw the map on the features page: `python3 tools/zoo_map.py`, and look at it with `python3 tools/zoo_view.py OUTDIR` (`tools/zoo_common.py` reads the plan and block colours for both) |
 | ../../tools/voxel_view.py | camera with sun and shadow for big builds; used by `tools/babel_view.py` (Babel), `tools/town_view.py` and `tools/tomb_view.py` (Mars). `tools/check_blocks.py` tells whether the game knows every block we name (`tools/blocks.json`, Mojang's list) |
 | zoo_island.js | the land of the zoo's island, tile by tile: hills, lake, road, avenues, plots, gates (note: zoo-island). Look: `tools/zoo_island_view.py` |
@@ -149,7 +152,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | radio_data.js | the songs of the two stations (empty until they arrive) |
 | zoo_pick.js | the pictured pick list of the race and arena posts |
 | zoo_catalog.js | museum: who shares an exhibit, each one's biome, and the kinds the map sorts them by (hall, family and order are in tools/roster.json) |
-| zoo_lab.js | the zoo's test hall: the one menu of its post for both kinds of tests (mechanics: the two rows below), the results and the final board; and performance whole: the test that runs by itself (`stepsOf`), the board of rows `qol:lab_board` (made by `make_zoo_lab.py`), the Automatic Test and its bodies (made by `make_cost_bodies.py`), the colour samples over the board (`make_tint_samples.py`), results and their QR; place and size: `LAB` in zoo_land.js. See [measuring performance](performance.md) |
+| zoo_lab.js | the test hall on the zoo's Tests island: the one menu of its post for both kinds of tests (mechanics: the two rows below), the results and the final board; and performance whole: the test that runs by itself (`stepsOf`), the board of rows `qol:lab_board` (made by `make_zoo_lab.py`), the Automatic Test and its bodies (made by `make_cost_bodies.py`), the colour samples over the board (`make_tint_samples.py`), results and their QR; place and size: `LAB` in zoo_land.js. See [measuring performance](performance.md) |
 | lab_scenes.js | the scenes of the test hall, one row of data each (name, line, seconds, what happens, what a script can judge), and what the hall cannot show. A new one is a new row: see [testing](testing.md#a-scene-for-the-test-hall) |
 | lab_stage.js | plays those scenes: writes down what it borrows from the player and the world, asks Good, Odd or Skip, gives everything back however it ends, keeps the marks and makes their QR |
 | zoo_race.js | the zoo race track: race post menu, animals moved along their lanes by script, your own lap time (lap line and track box: `TRACK` in zoo_land.js) |

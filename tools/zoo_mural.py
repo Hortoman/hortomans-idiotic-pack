@@ -18,7 +18,7 @@ WINGS = {"east": ("EAST", (232, 104, 62)), "west": ("WEST", (240, 190, 60)), "no
 KINDS = [(232, 104, 62), (240, 190, 60), (120, 200, 230), (74, 140, 240), (150, 214, 70), (255, 110, 110), (206, 130, 240)]      # a colour for each shelf, in the order of byKind in zoo_catalog.js
 SAFARI = ("LIVING ANIMALS: ", (245, 150, 90))
 # name, x, z, size of the letters, colour
-PLACES = [("RACE TRACK", 78, 72, 1), ("ARENA", 78, 56, 1), ("RESIDENCE", 81, -50, 1), ("CLIFFS", 83, -100, 1), ("MOUNTAIN", 88, -160, 1), ("WOODS", -84, -84, 1), ("LAKE", -84, 82, 1), ("RUINS", 62, 104, 1), ("TEST HALL", 116, 128, 1), ("INSECT HOUSE", 56, 198, 1), ("GODS, MONSTERS", -106, 145, 1),
+PLACES = [("RACE TRACK", 78, 72, 1), ("ARENA", 78, 56, 1), ("RESIDENCE", 81, -50, 1), ("CLIFFS", 83, -100, 1), ("MOUNTAIN", 88, -160, 1), ("WOODS", -84, -84, 1), ("LAKE", -84, 82, 1), ("RUINS", 62, 104, 1), ("INSECT HOUSE", 56, 198, 1), ("GODS, MONSTERS", -106, 145, 1),
           ("OVERWORLD", -168, -206, 2), ("MARS", 190, -206, 2), ("NETHER", -180, 208, 2), ("THE END", 178, 208, 2)]
 
 def blur(a, r):

@@ -44,6 +44,7 @@ Each writes files the next one reads, so the order counts. **Look at `git diff -
 | A body, by the new way (`remodel`, a drawing of its own) | `tools/light/repack.py`, `tools/light/same_paint.py HEAD`, `tools/dance/make_dances.py`, a picture for the book and one for `FEATURES.md` | `handoff_check.py`, `lean_test` |
 | `tools/roster.json` | `tools/roster.py`, `QoL_BP/make_zoo.py` | `roster_test`, `zoo_test` |
 | A figure of the museum | `QoL_BP/make_stills.py`, `QoL_BP/make_zoo.py` | `zoo_test` |
+| A model, a sheet or a resting clip | last of all `QoL_BP/make_pantheon.py` (`make_zoo.py` runs it where there is numpy): its figure is measured from them | `pantheon_test`, `handoff_check.py` |
 | An icon | `QoL_BP/make_icons.py` | the eye |
 | The game screen | `QoL_BP/hud_gen.py` | `hud_buttons_test` |
 | The wheel | `QoL_BP/make_wheel.py` | `hud_buttons_test` |

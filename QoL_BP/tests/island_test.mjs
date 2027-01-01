@@ -12,7 +12,7 @@ const above = (x, z) => { const y = F + 1; return [at(only, x, y, z), at(only, x
 const bad = new Set(), LAND = new Set();
 for (const [a, b, c, d, e, f, t] of L.grounds()) { if (t === "water" || b > F + 30) continue; for (let x = a; x <= d; x += 2) for (let z = c; z <= f; z += 2) { if (z < -84 && x > 40) continue; if (e < F || (z < 152 && z > 142 && Math.abs(x + 109) <= 6)) continue; if (above(x, z) || at(only, x, F, z) === "water") bad.add(`${t} ${x},${z}`); } }
 ok(!bad.size, "every amenity stands on flat, free ground " + [...bad].slice(0, 5));
-for (const [n, r] of [["race track", L.TRACK], ["performance hall", L.LAB]]) { let q = 0; for (let x = r.x0 - 2; x <= r.x1 + 2; x++) for (let z = r.z0 - 2; z <= r.z1 + 2; z++) q += above(x, z) > 0; ok(!q, n + ": level with two blocks to spare all round"); }
+for (const [n, r] of [["race track", L.TRACK]]) { let q = 0; for (let x = r.x0 - 2; x <= r.x1 + 2; x++) for (let z = r.z0 - 2; z <= r.z1 + 2; z++) q += above(x, z) > 0; ok(!q, n + ": level with two blocks to spare all round"); }
 let q = 0; for (const s of I.PLOTS) for (let x = s.x0; x <= s.x1; x++) for (let z = s.z0; z <= s.z1; z++) q += above(x, z) > 0 || at(only, x, F, z) !== "grass_block"; ok(!q && I.PLOTS.length === 8 && new Set(I.PLOTS.map((s) => s.n)).size === 8, "eight plots of 40 x 40, level and bare");
 ok(I.PLOTS.every((a, i) => I.PLOTS.every((b, j) => i === j || a.x1 < b.x0 || b.x1 < a.x0 || a.z1 < b.z0 || b.z1 < a.z0) && [[a.x0, a.x1], [a.z0, a.z1]].every(([m, n]) => m > L.CORRIDOR || n < -L.CORRIDOR)), "no plot on another or in a corridor");
 // the museum may grow to the edge and past it: nothing but its avenue in the corridors, and that gives way

@@ -235,8 +235,8 @@ const run = async (fn, ...answers) => {
   ok(s.map((f) => f.title).join("|") === "Pack Diagnostics|Performance|Performance|Performance|Pack Diagnostics" && /Script loops:/.test(s[1].body) && /Device:/.test(s[1].body) && /No performance test yet/.test(s[1].body) && !/§[078]/.test(s[1].body), "the performance page: loops, device and test, in bright colours");
   ok(PD.isDiagHudOn(pl.id), "its Live HUD button works"); PD.setDiagHud(pl.id, false);
   pl.msgs.length = 0;
-  s = await run(() => MENU.openDiagMenu(pl), pick("Performance"), pick("Run the Performance Test"));
-  ok(s.length === 2 && draw(pl) && draw(pl).t.startsWith("qolmapTR"), "starting the test leaves no form open and brings the HUD back");
+  s = await run(() => MENU.openDiagMenu(pl), pick("Performance"), pick("Run the Performance Test"), pick("Go There"));
+  ok(s.length === 3 && /Go to Tests/.test(s[2].title) && draw(pl) && draw(pl).t.startsWith("qolmapTR"), "starting the test asks first, leaves no form open and brings the HUD back");
 }
 
 // 7. Record Bug Clip, from /qol:diag and from inside the Control Center

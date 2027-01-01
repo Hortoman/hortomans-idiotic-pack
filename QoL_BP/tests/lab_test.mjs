@@ -1,22 +1,23 @@
-// The zoo's performance hall: where it stands, the test that runs by itself, the board, and what is left of it.
+// The test hall: where it stands, the test that runs by itself, the board, and what is left of it.
 import { readFileSync, readdirSync } from "node:fs";
 import { World, mkPlayer } from "./world_mock.mjs";
 import { world, system, __subs } from "@minecraft/server";
 let clock = 5000; Date.now = () => clock;
 const X = await import("./scripts/zoo_lab.js"), ZD = await import("./scripts/zoo_data.js"), L = await import("./scripts/zoo_land.js"), Z = await import("./scripts/zoo.js"), C = await import("./scripts/config.js"), Q = await import("./scripts/diag_qr.js");
+const I = await import("./scripts/zoo_isles.js"), E = await import("./scripts/zoo_isle.js");
 let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log((c ? "ok   " : "FAIL ") + t); };
 const B = L.LAB, F = L.FLOOR, RP = process.env.QOL_RP, BP = process.env.QOL_BP, json = (p) => JSON.parse(readFileSync(p, "utf8"));
 
 // the hall
 const map = new Map();
-for (const [x0, y0, z0, x1, y1, z1, t] of L.grounds()) for (let x = Math.max(x0, 90); x <= Math.min(x1, 127); x++) for (let z = Math.max(z0, 78); z <= Math.min(z1, 127); z++) for (let y = Math.max(y0, F); y <= Math.min(y1, F + 20); y++) map.set(`${x},${y},${z}`, t.split(" ")[0]);
+for (const [x0, y0, z0, x1, y1, z1, t] of I.TESTS.ops()) for (let x = Math.max(x0, 90); x <= Math.min(x1, 127); x++) for (let z = Math.max(z0, 78); z <= Math.min(z1, 127); z++) for (let y = Math.max(y0, F); y <= Math.min(y1, F + 20); y++) map.set(`${x},${y},${z}`, t.split(" ")[0]);
 const at = (x, y, z) => map.get(`${Math.floor(x)},${Math.floor(y)},${Math.floor(z)}`) ?? "air";
 ok(at(B.post.x, B.post.y, B.post.z) === X.POST && at(B.stand.x, F + 1, B.stand.z) === "air" && at(B.stand.x, F, B.stand.z) !== "air", "the post stands in the hall, and there is floor and room where the player stands");
 let holes = 0;
 for (let x = B.x0; x <= B.x1; x++) for (let z = B.front; z <= B.z1; z++) { if (at(x, F + B.high, z) === "air") holes++; if (x === B.x0 || x === B.x1 || z === B.z1) for (let y = F + 1; y < F + B.high; y++) if (at(x, y, z) === "air") holes++; }
 for (let x = B.x0 + 2; x <= B.x1 - 2; x++) for (let y = F + 1; y < F + B.high; y++) if (at(x, y, B.front) !== "barrier") holes++;
 ok(!holes, `the pen is closed on every side and above: ${holes} holes`);
-ok(at(110, F + 1, B.z0) === "air" && at(110, F, B.z0 - 1) === "smooth_stone" && B.z0 - 1 > L.TRACK.z1, "a door towards the race track, clear of it");
+ok(at(110, F + 1, B.z0) === "air" && at(110, F, B.z0 - 1) === "smooth_stone", "a door to the north, with a path before it");
 for (const n of [5, 10, 40, 80]) ok(X.spots(n).every((s) => s.x > B.pen.x0 && s.x < B.pen.x1 + 1 && s.z > B.front + 1 && s.z < B.z1 - 1 && at(s.x, s.y, s.z) === "air") && new Set(X.spots(n).map((s) => `${s.x},${s.z}`)).size === n, `${n} animals have a place each inside the pen`);
 const eye = { y: F + 2.62, z: B.stand.z };
 const SLOTS = 17, hung = Array.from({ length: SLOTS }, (_, n) => X.slot(n));
@@ -68,13 +69,13 @@ const SEVEN_AT = JSON.parse(readFileSync("./scripts/herds.js", "utf8").match(/SP
 ok(heads.length === 35 && heads.every((s) => at(s.x, F + 1, s.z) === "air" && at(s.x, F, s.z) !== "air" && s.x > B.pen.x0 + 1 && s.x < B.pen.x1 && s.z > B.pen.z0 && s.z < B.z1 - 1) && heads.every((a, i) => heads.every((b, j) => i === j || Math.hypot(a.x - b.x, a.z - b.z) > 2)), "herd: five groups of seven, all inside the pen, on its floor, in free air and two blocks apart");
 
 // a whole run
-const w = new World(); w.id = "qol:zoo"; w.runCommand = () => ({}); globalThis.__dim = w; world.getDimension = () => w;
+const w = new World(); w.id = "qol:tests"; w.runCommand = () => ({}); globalThis.__dim = w; world.getDimension = () => w;
 for (const [k, t] of map) { const [x, y, z] = k.split(",").map(Number); if (t !== "air") w.fill(x, y, z, x, y, z, t); else w.fill(x, y, z, x, y, z, "minecraft:air"); }
 const spawn = w.spawnEntity.bind(w); let refuse = "";
 w.spawnEntity = (id, l) => { if (id === refuse) throw new Error("no"); const e = spawn(id, l); e.props = {}; e.getProperty = (k) => e.props[k]; e.setProperty = (k, x) => { e.props[k] = x; }; e.setRotation = (r) => { e.rot = r; }; e.addEffect = () => {}; return e; };
 w.getEntities = ({ type, tags } = {}) => w.ents.filter((e) => e.isValid && (!type || e.typeId === type) && (!tags || tags.every((t) => e.tags.has(t))));
 const wp = {}; world.getDynamicProperty = (k) => wp[k]; world.setDynamicProperty = (k, x) => { wp[k] = x; };
-wp["qol:zoo_built"] = Z.signature();
+wp["qol:isle_tests_built"] = JSON.stringify(E.signOf(I.TESTS));
 const mk = (id, x, z) => { const p = mkPlayer(id, w, x, z); p.isValid = true; p.location.y = F + 1; p.rot = { x: -6, y: 0 }; p.getRotation = () => p.rot; p.teleport = (l, o) => { p.location = { x: l.x, y: l.y, z: l.z }; p.dimension = o?.dimension ?? p.dimension; if (o?.rotation) p.rot = o.rotation; }; return p; };
 const p = mk("a", 0, 0); let folk = [p]; world.getAllPlayers = () => folk;
 const heard = []; system.afterEvents = { scriptEventReceive: { subscribe: (f) => heard.push(f) } };
@@ -82,11 +83,11 @@ X.initLab();
 const tend = globalThis.__intervals.at(-1)[0];
 const boards = () => w.getEntities({ type: X.BOARD }), samples = () => w.getEntities({ type: X.SAMPLE }), herd = () => w.getEntities({ tags: ["qolzoo_lab"] }).filter((e) => e.typeId !== X.BOARD && e.typeId !== X.SAMPLE), bushes = () => beds.filter((s) => w.getBlock(s).typeId === X.BUSH).length;
 tend(); ok(!boards().length, "nobody in the hall, nothing hung");
-ok(!X.startTest(p) && /beside the platforms/.test(p.msgs.at(-1)), "it does not start from elsewhere");
+ok(!X.startTest(p) && /Zoo Map > Tests/.test(p.msgs.at(-1)), "it does not start from elsewhere");
 p.location = { ...B.stand }; tend(); tend();
 ok(boards().length === SLOTS && boards().every((e) => e.rot.y === 180 && e.tags.has("qolzoo_lab")) && boards().filter((e) => e.location.y > F).length === 16, "somebody in: seventeen things hang once, facing the spot, and the live one waits below");
-ok(!/qolzoo_lab/.test(readFileSync("./scripts/zoo.js", "utf8")), "a rebuild of the zoo clears them like any exhibit");
-wp["qol:zoo_pending"] = "[[96,96]]"; ok(!X.startTest(p) && /still being built/.test(p.msgs.at(-1)), "not while the zoo is being built"); wp["qol:zoo_pending"] = "[]";
+ok(!/qolzoo_lab/.test(readFileSync("./scripts/zoo.js", "utf8")), "the tag is not among those the main island keeps: an old board there goes");
+wp["qol:isle_tests_pending"] = "[[96,96]]"; ok(!X.startTest(p) && /still being built/.test(p.msgs.at(-1)), "not while the island is being built"); wp["qol:isle_tests_pending"] = "[]";
 
 const cfg = C.getCfg(p); cfg.minimap = false; cfg.giantMap = true; const maps = {}, seen = {}, saved = JSON.stringify(p.props), worldWas = JSON.stringify(wp), H = await import("./scripts/herds.js"), said = [];
 const tickOnce = (ms = 50) => { system.currentTick++; clock += ms; globalThis.__timeouts?.splice(0).forEach((f) => f()); const l = globalThis.__intervals.at(-1); l[0](); };
@@ -174,9 +175,9 @@ const pages = globalThis.__shown; ok(pages[0].buttons.some((b) => /Empty the Hal
 globalThis.__answers = [(f) => ({ selection: f.buttons.findIndex((b) => /By Hand/.test(b)) }), (f) => ({ selection: f.buttons.findIndex((b) => /The same as before/.test(b)) })]; globalThis.__modalAnswers = [() => ({ formValues: [3] })];
 X.openPost(p); for (let i = 0; i < 12; i++) await Promise.resolve(); ok(herd().length === 3 && herd()[0].typeId === "qol:kangaroo", "the animal of the last time is one tap away");
 folk = []; for (let i = 0; i < 5; i++) tend(); ok(!herd().length && !X.labState().byHand, "and go when nobody is left in the hall");
-folk = [p]; p.location = { x: 0.5, y: F + 1, z: 0.5 }; wp["qol:zoo_pending"] = "[[96,96]]"; X.testFromAnywhere(p);
-for (let i = 0; i < 30; i++) { system.currentTick += 1000; tend(); } ok(X.labState().waiting === 1 && !X.labState().run && p.location.x < 1, "while the zoo is built it waits, however long");
-wp["qol:zoo_pending"] = "[]"; ok(X.labState().waiting === 1 && !X.labState().run, "from the hub it is only asked for");
-tend(); tend(); ok(X.labState().run?.player === p && X.labState().run.kind === "auto" && Math.abs(p.location.x - B.stand.x) < 1, "then it goes to the hall and starts by itself");
+folk = [p]; p.location = { x: 0.5, y: F + 1, z: 0.5 }; wp["qol:isle_tests_pending"] = "[[96,96]]"; X.testFromAnywhere(p); E.initIsles(); const isles = globalThis.__intervals.at(-1)[0];
+for (let i = 0; i < 30; i++) { system.currentTick += 10; tend(); } ok(X.labState().waiting === 1 && !X.labState().run && p.location.x < 1, "while the island is built it waits");
+wp["qol:isle_tests_pending"] = "[]"; ok(X.labState().waiting === 1 && !X.labState().run, "from elsewhere on the island it is only asked for");
+tend(); isles(); system.__flush(); tend(); tend(); ok(X.labState().run?.player === p && X.labState().run.kind === "auto" && Math.abs(p.location.x - B.stand.x) < 1, "then it goes to the hall and starts by itself");
 let use = 0; const ev = { block: { typeId: X.POST }, player: p, cancel: false }; for (const f of __subs["before.playerInteractWithBlock"] ?? []) { f(ev); use++; } ok(use && ev.cancel, "a tap on the post opens it");
 process.exit(bad ? 1 : 0);

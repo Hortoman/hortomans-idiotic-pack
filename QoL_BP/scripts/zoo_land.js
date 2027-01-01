@@ -22,7 +22,7 @@ export const TRACK = { x0: 38, x1: 126, z0: 37, z1: 83, wide: 6, line: 54, hurdl
 export const COURT = { x0: 44, x1: 120, z0: 43, z1: 77 };   // the fighting court: all the ground inside the track (his order, 2026-12-31; zoo_arena.js)
 export const POSTS = { race: [54, 35], arena: [57, 35] };    // race clock and bell side by side, at the start line: one place for both
 export const LAB = { x0: 97, x1: 123, z0: 85, z1: 121, high: 10, board: 99, front: 101, stand: { x: 110.5, y: F + 1, z: 88.5 }, post: { x: 107, y: F + 1, z: 90 },
-  pen: { x0: 99, x1: 121, z0: 103, z1: 118 } };   // the performance hall beside the platforms (zoo_lab.js): stand at the north end and look south
+  pen: { x0: 99, x1: 121, z0: 103, z1: 118 } };   // the test hall on the Tests island (zoo_lab.js): stand at the north end and look south
 export const CORE = 128;
 export const HALF = 224;           // the island is -HALF .. HALF - 1 both ways (T40.7: 128 until 2.81.0); the amenities stand inside CORE. Its land: zoo_island.js
 export const CORRIDOR = 28;                      // half width reserved for a wing
@@ -444,8 +444,11 @@ export function grounds(p = { house: [], temple: [] }) {
 
   // south-west, on plot 5 and under the hills behind it: the house of gods and monsters
   gods(tools, p.temple);
+  return ops;
+}
 
-  // ... and the performance hall: closed and plain, so that only what the test puts in it costs anything
+/** The test hall of the Tests island (zoo_isles.js): closed and plain, so that only what the test puts in it costs anything. box(x0, y0, z0, x1, y1, z1, block) */
+export function hall(box) {
   const l = LAB, roof = F + l.high, half = (l.x0 + l.x1) / 2;
   box(l.x0, F, l.z0, l.x1, roof, l.z1, "stone_bricks"); box(l.x0 + 1, F + 1, l.z0 + 1, l.x1 - 1, roof - 1, l.z1 - 1, "white_concrete");
   box(l.x0 + 2, F + 1, l.z0 + 2, l.x1 - 2, roof - 1, l.z1 - 2, "air"); box(l.x0 + 2, F, l.z0 + 2, l.x1 - 2, F, l.z1 - 2, "light_gray_concrete");
@@ -454,13 +457,12 @@ export function grounds(p = { house: [], temple: [] }) {
   for (let z = l.z0 + 5; z < l.z1 - 2; z += 5) for (const x of [half - 7, half, half + 7]) box(x, roof - 1, z, x, roof - 1, z, "sea_lantern");
   for (const y of [F + 4, F + 7]) for (const x of [half - 9, half - 3, half + 3, half + 9]) box(x, y, l.z0 + 2, x, y, l.z1 - 2, "light_block_15");
   for (const [x, z] of [[l.x0, l.z0], [l.x1, l.z0], [l.x0, l.z1], [l.x1, l.z1], [half - 3, l.z0], [half + 3, l.z0]]) box(x, F + 1, z, x, roof, z, "polished_andesite");
-  box(half - 1, F + 1, l.z0, half + 1, F + 3, l.z0 + 1, "air"); box(half - 1, F, TRACK.z1 + 1, half + 1, F, l.z0 + 1, "smooth_stone");   // the way in, from the race track
+  box(half - 1, F + 1, l.z0, half + 1, F + 3, l.z0 + 1, "air"); box(half - 1, F, l.z0, half + 1, F, l.z0 + 1, "smooth_stone");
   ["lime_concrete", "yellow_concrete", "red_concrete"].forEach((c, i) => box(half + 2 - i * 3, F + 5, l.z0, half + 4 - i * 3, F + 5, l.z0, c));   // a gauge over the door
   box(half - 6, F + 5, l.board, half + 6, F + 8, l.board, "black_concrete");                                    // the board hangs from the roof
   for (const x of [half - 5, half + 5]) box(x, F + 9, l.board, x, F + 9, l.board, "iron_chain");
   box(l.x0 + 2, F + 1, l.front, l.x1 - 2, roof - 1, l.front, "barrier");                                         // nobody walks out of the test
   box(l.post.x, l.post.y, l.post.z, l.post.x, l.post.y, l.post.z, "qol:lab_post");
-  return ops;
 }
 
 /** Light nobody sees: lines of light blocks along every wing and across the hub. It goes in first, so that walls, water and plants take its place. */

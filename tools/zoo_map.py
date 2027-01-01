@@ -38,8 +38,7 @@ def plan_of(x0, x1, z0, z1, cut, bottom, S, base, inside=lambda x, z: True):
     return img.resize((img.width * S, img.height * S), Image.NEAREST)
 
 ends = p["ends"]; HOUSES = [(37, 75), (-128, -90)]      # insects; gods and monsters
-def under(x, z):  # the museum and the performance hall: cut the roof off
-    if 97 <= x <= 123 and 85 <= z <= 121: return True
+def under(x, z):  # the museum and the houses: cut the roof off
     if any(a <= x <= b and 153 <= z <= 190 for a, b in HOUSES): return True
     if max(abs(x), abs(z)) <= 21: return True
     return (abs(z) <= 21 and 14 <= abs(x) <= ends["east" if x > 0 else "west"] + 2) or (abs(x) <= 21 and 14 <= abs(z) <= ends["south" if z > 0 else "north"] + 2)
@@ -60,7 +59,7 @@ S = 4
 ground = plan_of(-X, X, -Z, Z, F + 7, F, S, (44, 66, 40), under)
 numbers(ground, 0, -X, -Z, S, 20)
 dr = ImageDraw.Draw(ground)
-for x, z, t in [(0, -9, "HUB"), (82, 80, "race track, stands outside"), (82, 60, "arena"), (81, -54, "residence"), (83, -102, "cliffs and falls"), (88, -160, "mountain, road tunnel below"), (-84, -76, "woods and trail"), (-84, 80, "lake"), (66, 98, "ruins to jump"), (110, 110, "hall"), (140, 20, "road"), (0, -170, "avenue"), (0, 170, "avenue"), (180, 0, "avenue"), (-180, 0, "avenue")] + [(g["x"], g["z"], "gate") for g in d["gates"]] + [((q["x0"] + q["x1"]) / 2, (q["z0"] + q["z1"]) / 2, f"plot {q['n']}\n{q.get('use') or 'free'}") for q in d["plots"]]:
+for x, z, t in [(0, -9, "HUB"), (82, 80, "race track, stands outside"), (82, 60, "arena"), (81, -54, "residence"), (83, -102, "cliffs and falls"), (88, -160, "mountain, road tunnel below"), (-84, -76, "woods and trail"), (-84, 80, "lake"), (66, 98, "ruins to jump"), (140, 20, "road"), (0, -170, "avenue"), (0, 170, "avenue"), (180, 0, "avenue"), (-180, 0, "avenue")] + [(g["x"], g["z"], "gate") for g in d["gates"]] + [((q["x0"] + q["x1"]) / 2, (q["z0"] + q["z1"]) / 2, f"plot {q['n']}\n{q.get('use') or 'free'}") for q in d["plots"]]:
     dr.multiline_text(((x + X) * S, (z + Z) * S), t, font=font(22), anchor="mm", align="center", fill="white", stroke_width=3, stroke_fill="black")
 # what lies below, as dashed outlines
 def dashed(pts, col, wide=4, step=14):

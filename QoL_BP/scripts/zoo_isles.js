@@ -1,0 +1,26 @@
+// THE ZOO IN ISLANDS: what an island is, in one list. Everything that has to know them reads it here: who may build and enter (zoo_isle.js), Zoo Map, the line under the minimap, the wheel and the big menu, and every rule that holds "in the zoo".
+// A new island is a row here. short: a few words under its name. ask: what is said before the first step onto it, for one that lies apart. key: its name in the world's memory. dim: the dimension it lies in. land: what is cleared and built. ops: its blocks. places: what Zoo Map offers there. The main island has a builder of its own (zoo.js) and its places in zoo_guide.js.
+// WHY THE TESTS HAVE A DIMENSION OF THEIR OWN: far out in qol:zoo the four endless lands (zoo_terrain.js) would lay ground round and through them and hold people back while they do; here nothing has to step aside, the hall keeps its old coordinates, and a world that exists gets the empty dimension the next time it is opened.
+import { FLOOR as F, LAB, hall } from "./zoo_land.js";
+import { GROUND, PATH, pantheon } from "./pantheon.js";
+
+const plaza = () => ({ x0: 96, x1: LAB.x1, z0: pantheon().z0, z1: LAB.z0 - 1 });
+const land = () => { const p = pantheon(); return [{ x0: p.x0 - 2, x1: LAB.x1 + 2, z0: p.z0 - 2, z1: Math.max(LAB.z1, p.z1) + 2 }]; };
+function tests() {
+  const [l] = land(), a = plaza(), half = (LAB.x0 + LAB.x1) / 2, ops = [[l.x0, F, l.z0, l.x1, F, l.z1, GROUND]];
+  for (const [x0, z0, x1, z1] of [[l.x0, l.z0, l.x1, l.z0], [l.x0, l.z1, l.x1, l.z1], [l.x0, l.z0, l.x0, l.z1], [l.x1, l.z0, l.x1, l.z1]]) ops.push([x0, F + 1, z0, x1, F + 4, z1, "barrier"]);   // round it there is nothing at all
+  ops.push([96, F, a.z0, 100, F, a.z1, PATH], [half - 1, F, a.z1 - 10, half + 1, F, a.z1, PATH], [100, F, a.z1 - 10, half + 1, F, a.z1 - 6, PATH], [96, F + 5, a.z0, l.x1 - 1, F + 5, a.z1, "light_block_15"]);
+  ops.push(...pantheon().ops); hall((x0, y0, z0, x1, y1, z1, type) => ops.push([x0, y0, z0, x1, y1, z1, type]));
+  return ops;
+}
+const HALL = { title: "Test Hall", note: "scenes to judge, and the performance test", icon: "probe", x0: LAB.x0, x1: LAB.x1, z0: LAB.z0, z1: LAB.z1, y: F + 1, to: LAB.stand, look: { x: LAB.stand.x, y: F + 4, z: LAB.board } };
+export const ISLES = [
+  { key: "zoo", title: "Zoo Island", short: "museum and more", icon: "zoo", dim: "qol:zoo" },
+  { key: "tests", title: "Tests", short: "hall, Pantheon", icon: "probe", ask: "The Tests island lies apart from the zoo, in a place of its own.", dim: "qol:tests", land, ops: tests, arrive: { x: 101, y: F + 1, z: 80.5 }, look: { x: 80, y: F + 2, z: 80.5 },
+    places: () => [HALL, ...pantheon().halls.map((h) => ({ title: `Pantheon: ${h.title}`, note: `${h.count} bodies, all standing still`, icon: "mobs", x0: h.x0, x1: h.x1, z0: h.z0, z1: h.z1, y: F + 1, to: h.to, look: h.look }))] },
+];
+export const TESTS = ISLES[1];
+export const isle = (key) => ISLES.find((i) => i.key === key);
+export const isleOf = (dimId) => ISLES.find((i) => i.dim === dimId);
+/** Anywhere in the zoo, whichever island: nothing of the wild, of events or of his own book counts there. */
+export const isZoo = (dimId) => ISLES.some((i) => i.dim === dimId);
