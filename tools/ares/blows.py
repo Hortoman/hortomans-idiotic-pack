@@ -74,12 +74,6 @@ def roar(wide):
     """what held his mouth is gone: he goes up like a gate and it opens, and it does not stop opening. Then the weight comes down, and the ground knows it"""
     K = new(); c = rise(0., .85, 1.15, 34., K); K["neck"] = [(0, (0, 0, 0)), (.2, (10, 0, 0)), (.6, (-4, 0, 0)), (.9, (4, 0, 0))] + [(.95 + .08 * i, (4 + 3 * (i % 2), 3.4 * (-1) ** i, 5. * (-1) ** i)) for i in range(13)] + [(c - .04, (16, 0, 0)), (c + .08, (-6, 0, 0)), (c + .24, (-12, 0, 0))]; K["head"] = [(0, (0, 0, 0)), (.9, (6, 0, 0)), (c - .1, (6, 0, 0)), (c + .1, (-8, 0, 0)), (c + .45, (0, 0, 0))]
     T = round((c + 1.05) * 20) / 20; jaw = [(.3, 0.), (.55, -4.), (.78, 30.), (.96, wide)] + [(1.04 + .09 * i, wide - 5 * (i % 2)) for i in range(11)] + [(c - .02, wide * .7), (c + .08, 4.), (T - .2, 0.)]; return T, settle(K, T), jaw, dict(events=[(3, "groan"), (18, "roar"), (tk(c), "stomp")])
-def burst(wide):
-    """out of the silence: from lying he goes straight up, the mouth first, stands there, and comes down on you"""
-    K = new(); K["pitch"] += [(0, -6)]; K["y"] += [(0, -17), (.28, -18.5)]; K["z"] += [(0, -12), (.3, 2)]; K["neck"] += [(0, (10, 0, 0))]; K["head"] += [(0, (0, 0, 14))]; K["tailup"] += [(0, 17)]; K["tailside"] += [(0, 6)]; K["hand_l"] += [(0, (30, 6.5, -26))]; K["hand_r"] += [(0, (16, 6.5, 4))]
-    for n in "lr": K["blade_" + n] += [(0, SHUT)]; K["fk_" + n] += [(0, (0., 14., -66., 20., -74.))]; K["foot_" + n] += [(0, (0, 0, 0))]
-    c = rise(.30, .52, .62, 44., K, .9); K["roll"] = [(0, 15), (.3, 8), (.6, 0), (c + 1, 0)]; K["neck"] = [q for q in K["neck"] if q[0] < .6 or q[0] > c - .06] + [(.82, (2, 0, 0))] + [(.9 + .08 * i, (3 + 3 * (i % 2), 3 * (-1) ** i, 4. * (-1) ** i)) for i in range(7)]
-    T = round((c + 1.0) * 20) / 20; return T, settle(K, T), [(0, 20.), (.3, 0.), (.62, wide * .8), (.85, wide), (c - .05, wide * .7), (c + .08, 2.), (T - .2, 0.)], dict(strikes=[(tk(c) - 2, tk(c) + 1, "fistL", 5), (tk(c) - 2, tk(c) + 1, "fistR", 5)], events=[(7, "burst"), (14, "roar"), (tk(c), "stomp")])
 # ---------------------------------------------------------------- the tongue has you
 REEL, GULP = .42, 2.10
 def chew(swallow=False):

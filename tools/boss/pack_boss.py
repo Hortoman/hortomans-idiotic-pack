@@ -71,7 +71,7 @@ def pack_boss(B):
             m = mv[a]; i = acts.index(m.get("same", a)); x = {"i": i, "n": round(m["seconds"] * 20)}; a in quick and x.__setitem__("q", 1)
             if m.get("loop"): x["loop"] = 1
             if m.get("blocks_a_second"): x["pace"] = m["blocks_a_second"]
-            if m.get("strikes") and not a.startswith("chain") and a != "burst": x["hit"] = [[s["a"], s["b"], s["limb"], s["power"]] for s in m["strikes"]]
+            if m.get("strikes") and not a.startswith("chain") and a not in ("burst", "breach"): x["hit"] = [[s["a"], s["b"], s["limb"], s["power"]] for s in m["strikes"]]
             if m.get("road"): x["road"] = [round(-v, 2) for v in m["road"]]
             if m.get("held"): x["held"] = [q[:3] for q in m["held"]]
             if m.get("events"): x["ev"] = [[e["frame"], e["what"]] + ([e["power"]] if e.get("power") else []) for e in m["events"]]

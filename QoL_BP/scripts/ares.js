@@ -59,6 +59,8 @@ const SAYS = {
   knock: (f) => { const q = J(f, 0); sound(f, "mob.warden.heartbeat", q, 0.7, 5); sound(f, "dig.bone_block", q, 0.4, 3); shake(f, q, 0.15, 0.2, 30); }, rip: (f) => { const a = J(f, 0), b = J(f, 1); sound(f, "mob.sheep.shear", a, 0.35, 4); sound(f, "mob.slime.big", b, 0.4, 4); sound(f, "dig.bone_block", a, 0.6, 3); for (let i = 0; i < 9; i++) { const k = Math.random(); dust(f, "qol:gore", { x: a.x + (b.x - a.x) * k + rnd(-0.7, 0.7), y: a.y + 1.6 + rnd(0, 0.8), z: a.z + (b.z - a.z) * k + rnd(-0.7, 0.7) }); } shake(f, a, 0.25, 0.3, 30); },
   /** out of the open back: the bird stands where the hollow is */
   hatch: (f) => { const a = J(f, 0), b = J(f, 1), h = f.home; f.bird = hatch(f.dim, { x: a.x * 0.85 + b.x * 0.15, y: f.loc.y + 2, z: a.z * 0.85 + b.z * 0.15 }, f.yaw, { ...h?.bird, mid: h?.mid, ring: h?.ring, floor: f.loc.y }); },
+  splash: (f) => { const q = { ...f.loc, y: f.loc.y + 2 }; sound(f, "random.fizz", q, 0.4, 4); sound(f, "liquid.lava", q, 0.5, 4); sound(f, "random.explode", q, 0.6, 2.5); seethe(f, 5); smoke(f, q, 16, 3); shake(f, q, 0.5, 0.5, 40); }, paw: (f) => { sound(f, "liquid.lavapop", f.loc, 0.4, 3); sound(f, "mob.ravager.stun", J(f, 7), 0.5, 2); if (iron(f)) clang(f, J(f, 10), 0.4); seethe(f, 1); }, drown: (f) => { sound(f, "mob.ravager.stun", J(f, 7), 0.35, 2.2); smoke(f, { ...f.loc, y: (f.home?.mid.y ?? f.loc.y) + 1 }, 8, 2); },
+  erupt: (f) => { const q = { ...f.loc, y: (f.home?.mid.y ?? f.loc.y) + 1 }; sound(f, "random.explode", q, 0.6, 4); sound(f, "liquid.lava", q, 0.5, 4); seethe(f, 8); sparks(f, q, 16); smoke(f, q, 16, 3); shake(f, q, 0.8, 0.6, 50); },
   burst: (f) => { const q = J(f, 5); if (f.act === "rub") { f.torn = true; set(f); } sound(f, "random.explode", q, 0.9, 3); sparks(f, q, 16); smoke(f, q, 14, 2); shake(f, q, 0.7, 0.5, 44); white(f, 0.4); if (iron(f)) clang(f, q, 0.8); }, throw: (f) => hurl(f), swallow: (f) => swallow(f),
 };
 const spew = (f, n) => { f.gush = n; const q = J(f, 7); sound(f, "mob.slime.big", q, 0.45, 3); sound(f, "mob.ravager.stun", q, 0.55, 3); };
@@ -76,6 +78,7 @@ function grabs(f, m) {          // another boss is too heavy for it
   const to = low ? h.low : h.full; if (to) { K.setAct(f, to); if (base(f.move) === "skewer") f.t = t; }          // the first half of both blades is drawn alike: nobody can tell before the mouth opens. Off the tongue it begins with the tongue out
 }
 /** He runs and does not look. What is solid at the height of his skull stops him, and that costs him more than any sword */
+const REACH = 28;          // so far from the middle of his ground he goes by his own will
 const BEND = { 1: 1.5, 2: 2.1, 3: 2.4 };          // degrees a tick by which the charge still bends after you: so heavy, and it is not enough, or it is
 function ram(f, p) {
   const a = BODIES[f.ph].acts.ram, h = a.hit[0]; if (f.t < h[0] || f.t > h[1]) return; if (p) { const a = ((facing(f, p.location) - f.yaw + 540) % 360) - 180, m = BEND[f.ph]; if (Math.abs(a) < 80) f.yaw += Math.max(-m, Math.min(m, a * 0.16)); } if (f.t < h[0] + 3) return; const y = f.yaw * Math.PI / 180, q = J(f, 6);
@@ -98,12 +101,18 @@ function again(f, p) {
       const q = J(f, 0), w = Math.hypot(f.belly.x, f.belly.z); if (k > 0.35 && solid(f.dim, { x: q.x + f.belly.x / w * 2.6, y: f.loc.y + 1.5, z: q.z + f.belly.z / w * 2.6 })) { f.shove = f.belly = undefined; return stunned(f, "crash", 0.07); } } else f.shove = f.belly = undefined;
   } else if (f.belly) f.shove = f.belly = undefined;
 }
-function during(f, p, m) { if (p) again(f, p); if (f.act === "ram" && f.t === 1) f.runsLeft = undefined; if (f.move === "ram" && f.act === "ram") ram(f, p); if (m?.grab && f.act === f.move) { grabs(f, m); if (f.t === (m.danger?.[1] ?? 99) + 6 && !f.held) { K.rest(f, 16); f.wait += 8; } } }
+/** mouth open and hurt: no rim holds him. Near it he does not even try to stop */
+function rim(f) {
+  const go = /^(ram|skid|spill_[lr])$/.test(f.act) && mad(f); f.reach = go ? 99 : REACH; if (!go) return false; if (past(f) > 0.4) { plunge(f); return true; }
+  if (f.act === "ram" && f.t === BODIES[2].acts.ram.hit[0][1] - 2 && toRim(f, f.yaw) < 13) { const a = f.yaw * Math.PI / 180; f.owes = f.runsLeft = f.move = undefined; f.landed = true; f.belly = { x: -Math.sin(a) * 0.72, z: Math.cos(a) * 0.72 }; f.hits = new Set(); K.setAct(f, Math.random() < 0.5 ? "spill_r" : "spill_l"); }
+  return false;
+}
+function during(f, p, m) { if (rim(f)) return; if (p) again(f, p); if (f.act === "ram" && f.t === 1) f.runsLeft = undefined; if (f.move === "ram" && f.act === "ram") ram(f, p); if (m?.grab && f.act === f.move) { grabs(f, m); if (f.t === (m.danger?.[1] ?? 99) + 6 && !f.held) { K.rest(f, 16); f.wait += 8; } } }
 // ---- from one body to the next. A scene is a stage of its own: he neither thinks nor can be hurt
 function scene(f, name, then) { K.freeHeld(f); f.stage = "scene"; f.mode = undefined; f.move = undefined; f.then = then; f.vx = f.vz = undefined; K.setAct(f, name); }
 function stage(f, a) {
   if (f.stage === "sleep") { for (const e of a.ev ?? []) if (e[0] === f.t) event(f, e[1]); f.t = (f.t + 1) % a.n; return true; }
-  if (f.stage !== "scene") return false; K.drive(f, 0, 0); if (f.road) { const r = f.road, k = Math.max(0, Math.min(1, (f.t - r.a) / (r.b - r.a))), h = Math.max(0, Math.min(1, (f.t - r.c) / (r.d - r.c))); f.loc.x = r.from.x + (r.to.x - r.from.x) * k; f.loc.z = r.from.z + (r.to.z - r.from.z) * k; f.loc.y = r.from.y + (r.to.y - r.from.y) * h; try { f.e.teleport(f.loc, { rotation: { x: 0, y: f.yaw } }); } catch {} } for (const e of a.ev ?? []) if (e[0] === f.t) event(f, e[1]); f.t++; if (f.act === "die") bleeding(f); if (f.act === "topple" && f.t > 20 && f.t % 4 === 0) { smoke(f, f.loc, 4, 2.4); dust(f, "minecraft:lava_particle", { x: f.loc.x + rnd(-2, 2), y: f.loc.y + 0.4, z: f.loc.z + rnd(-3, 3) }); }
+  if (f.stage !== "scene") return false; K.drive(f, 0, 0); if (f.dash) { const r = f.road; if (past(f) > 0.5 || f.t >= r.b) { f.dash = false; plunge(f); return true; } if (f.t > r.a) mow(f); } if (f.road) { const r = f.road, k = Math.max(0, Math.min(1, (f.t - r.a) / (r.b - r.a))); f.loc.x = r.from.x + (r.to.x - r.from.x) * k; f.loc.z = r.from.z + (r.to.z - r.from.z) * k; if (r.ys) f.loc.y = r.floor + along(r.ys, f.t); try { f.e.teleport(f.loc, { rotation: { x: 0, y: f.yaw } }); } catch {} } for (const e of a.ev ?? []) if (e[0] === f.t) event(f, e[1]); f.t++; if (f.act === "die") bleeding(f); if (f.act === "sink" && f.t > 8 && f.t % 3 === 0) seethe(f, Math.max(0.15, 1 - f.t / a.n));
   if (f.t >= a.n && f.then) { const g = f.then; f.then = undefined; g(); } return true;
 }
 /** the long chains from his stumps to the walls: a body of its own that stands where he hangs (body 5, tools/ares/wall_chains.py). They fall against the walls when he does, and stay there */
@@ -111,18 +120,45 @@ function wallChains(dim, loc, yaw) { const b = DRAWN[5]; if (!b) return undefine
 /** high in his chains over the arena of the factory. o: { mid, ring, yaw, woke(), over() } */
 export function hangHere(dim, base, o = {}) { const f = K.start(dim, base, { id: "factory", reach: 28, yaw: o.yaw ?? 0 }); f.home = o; K.body(f, "1", "hang"); f.stage = "sleep"; f.song = null; set(f); f.chained = wallChains(dim, f.loc, f.yaw); return f; }
 export function wake(f) { if (f.stage !== "sleep") return false; f.home?.woke?.(); f.song = undefined; try { f.chained?.setProperty("qol:act", DRAWN[5].acts.cut.i); } catch {} all(f, "§4§oThe chains were all that held him."); const m = f.home?.mid ?? f.base; f.base = { ...f.base, x: m.x, z: m.z }; scene(f, "cut", () => scene(f, "roar", () => { K.ready(f); f.wait = 6; })); return true; }
-/** the way from where he went down to the molten ring, or back out of it: pushed along while the scene plays */
-function shove(f, out) { const h = f.home; if (!h?.ring) { f.road = undefined; return; } const a = Math.atan2(f.loc.z - h.mid.z, f.loc.x - h.mid.x), r = out ? h.ring : h.ring - 11, to = { x: h.mid.x + Math.cos(a) * r, y: h.mid.y - (out ? 5.5 : 0), z: h.mid.z + Math.sin(a) * r }; if (out) f.yaw = facing(f, { x: h.mid.x + Math.cos(a) * 60, y: f.loc.y, z: h.mid.z + Math.sin(a) * 60 }); f.road = out ? { from: { ...f.loc }, to, a: 6, b: 44, c: 40, d: 78 } : { from: { ...f.loc }, to, a: 4, b: 18, c: 2, d: 10 }; }
-function next(f, ph, act) { K.body(f, ph, act); scene(f, act, () => { f.road = undefined; K.ready(f); f.wait = 6; }); }
+/** THE LAVA (his word, 2027-01-01, 22:52). With his mouth open he runs as he likes, and when a third of that phase is gone nothing keeps him from the rim any more (MAD): where a charge carries him over it, he is in, and nobody is told beforehand. So whoever stands with the lava behind him can end the phase early.
+ * If he never does it by himself, the blow that would have ended him sends him on one last charge, and it ends there. He sinks slowly, pawing. Then nothing, HUSH ticks long, and no health bar either. Then he is out of it, naked, and charges */
+const MAD = 0.67, HUSH = 64, SPEED = 0.74, SINKS = [[0, 0], [9, -2.8], [18, -1.9], [30, -2.8], [60, -4.2], [95, -8], [130, -16]], LEAPS = [[0, -7], [4, -1.5], [8, 2.6], [11, 2.9], [16, 0]];
+const along = (ks, t) => { for (let i = 1; i < ks.length; i++) if (t < ks[i][0]) { const [a, u] = ks[i - 1], [b, v] = ks[i]; return u + (v - u) * Math.max(0, (t - a) / (b - a)); } return ks[ks.length - 1][1]; };
+/** how far he stands over the rim of the iron floor, in blocks; less than 0 inside */
+const past = (f) => { const h = f.home; return h?.ring ? Math.hypot(f.loc.x - h.mid.x, f.loc.z - h.mid.z) - (h.ring - 2.2) : -99; };
+const mad = (f) => f.ph === "2" && !!f.home?.ring && f.e.getComponent("minecraft:health").currentValue < BODIES[2].health * OPENS * MAD;
+/** blocks from here to the rim if he goes on in this direction */
+function toRim(f, yaw) { const h = f.home, a = yaw * Math.PI / 180, dx = -Math.sin(a), dz = Math.cos(a), x = f.loc.x - h.mid.x, z = f.loc.z - h.mid.z, b = x * dx + z * dz, c = x * x + z * z - (h.ring - 1) ** 2; return -b + Math.sqrt(Math.max(0, b * b - c)); }
+function seethe(f, k, n = 5) { const y = (f.home?.mid.y ?? f.loc.y) - 0.9; for (let i = 0; i < n * k; i++) { const at = { x: f.loc.x + rnd(-2.6, 2.6), y, z: f.loc.z + rnd(-2.6, 2.6) }; dust(f, "minecraft:lava_particle", at); dust(f, "minecraft:basic_smoke_particle", at); } if (f.clock % 9 === 0) sound(f, "liquid.lavapop", { ...f.loc, y }, 0.5 + Math.random() * 0.3, 2.5 * k + 0.5); }
+/** his last charge does not look where it treads either */
+function mow(f) { const q = J(f, 6); for (const p of prey(f, 40)) { const l = p.location; if (fair(p) && !f.hits?.has(p.id) && Math.hypot(l.x - q.x, l.z - q.z) < 3 && Math.abs(l.y - f.loc.y) < 3) { (f.hits ??= new Set()).add(p.id); K.harm(f, p, 5, undefined); } } }
+function plunge(f) {
+  const h = f.home, a = Math.atan2(f.loc.z - h.mid.z, f.loc.x - h.mid.x), r = h.ring + 1, y = f.yaw * Math.PI / 180; f.shove = f.belly = f.slide = undefined; f.hits = undefined; f.song = null; f.reach = REACH;
+  const to = { x: h.mid.x + Math.cos(a) * r - Math.sin(y) * 0.6, z: h.mid.z + Math.sin(a) * r + Math.cos(y) * 0.6 }; try { f.e.addEffect("fire_resistance", 400, { showParticles: false }); } catch {}
+  scene(f, "sink", () => { all(f, "§7§oThe lava closes over him."); try { f.e.triggerEvent("qol:dead"); } catch (e) { warnOnce("ares-bar", e); } f.road = undefined; f.act = "sink"; f.t = BODIES[2].acts.sink.n - 1; for (let i = 1; i < HUSH; i += 9) later(f, i, () => seethe(f, i < 30 ? 0.3 : 0.1)); later(f, HUSH, () => erupt(f)); });
+  f.road = { from: { ...f.loc }, to, a: 0, b: 12, ys: SINKS, floor: h.mid.y };
+}
+/** out of it, towards whoever is nearest, and on without a breath */
+function erupt(f) {
+  const h = f.home, p = prey(f, 90).filter(fair).sort((a, b) => near2(a.location, f.loc) - near2(b.location, f.loc))[0], from = { ...f.loc, y: (h?.mid?.y ?? f.loc.y) + (h?.ring ? LEAPS[0][1] : 0) }; f.yaw = facing(f, p?.location ?? h?.mid ?? f.base); f.loc = from; K.body(f, "3", "breach", from); f.song = undefined;
+  const a = f.yaw * Math.PI / 180, far = h?.ring ? Math.min(toInside(f, h, a), p ? Math.max(9, Math.hypot(p.location.x - from.x, p.location.z - from.z) - 7) : 12) : 0; scene(f, "breach", () => { f.road = undefined; K.ready(f); f.wait = 0; if (MOVES[3].ram) K.begin(f, "ram"); });
+  if (h?.ring) f.road = { from, to: { x: from.x - Math.sin(a) * far, z: from.z + Math.cos(a) * far }, a: 1, b: 16, ys: LEAPS, floor: h.mid.y };
+}
+/** how far he must jump at least to stand on iron, and no further than sixteen blocks */
+function toInside(f, h, a) { for (let d = 6; d < 16; d++) if (Math.hypot(f.loc.x - Math.sin(a) * d - h.mid.x, f.loc.z + Math.cos(a) * d - h.mid.z) < h.ring - 9) return Math.max(d, 10); return 16; }
 /** Half way through his health the pistons of his mouth give way. It is the same animal with the same bar: he only rubs them off, and roars */
 function opens(f) {
   f.opened = true; try { f.e.addEffect("resistance", 220, { amplifier: 4, showParticles: false }); } catch {} all(f, "§7§oHe rubs his face on the ground.");
   scene(f, "rub", () => { f.ph = "2"; f.torn = undefined; set(f); scene(f, "roar", () => { all(f, "§4§oNothing holds his mouth any more."); K.ready(f); f.mem.raged = true; f.wait = 6; }); });
 }
 const set = (f) => { const d = f.ph === "2" || f.torn ? 1 : 0; if (f.dressed === d && f.dressedOn === f.e.id) return; f.dressed = d; f.dressedOn = f.e.id; if (f.ph !== "3") try { f.e.setProperty("qol:dress", d); } catch (e) { warnOnce("ares-dress", e); } };
-function tick(f, p) { set(f); flow(f, p); if (f.ph === "1" && !f.opened && f.mode === "think" && !f.held && f.e.getComponent("minecraft:health").currentValue < BODIES[1].health * OPENS) opens(f); }
+function tick(f, p) { set(f); if (f.home?.ring && f.mode === "think") f.reach = REACH; flow(f, p); if (f.ph === "1" && !f.opened && f.mode === "think" && !f.held && f.e.getComponent("minecraft:health").currentValue < BODIES[1].health * OPENS) opens(f); }
 function change(f) {
-  if (f.ph !== "3") { f.ph = "2"; set(f); all(f, "§7§oStill biting, he goes down."); f.song = null; shove(f, true); return scene(f, "topple", () => { f.then = undefined; later(f, 50, () => { f.song = undefined; next(f, "3", "burst"); shove(f, false); }); }); }          // silence: you think that was it
+  if (f.ph !== "3") {          // no strength left, and he charges all the same: at you, and past you
+    f.ph = "2"; set(f); const p = f.quarry; if (!f.home?.ring) { f.song = null; return scene(f, "sink", () => { f.then = undefined; try { f.e.triggerEvent("qol:dead"); } catch {} later(f, HUSH, () => erupt(f)); }); }
+    f.reach = 99; if (p) f.yaw = facing(f, p.location); let d = toRim(f, f.yaw); if (d > 27) { const out = (Math.atan2(-(f.loc.x - f.home.mid.x), f.loc.z - f.home.mid.z) * 180 / Math.PI + 360) % 360; for (let k = 5; k < 180 && d > 27; k += 5) for (const s of [-1, 1]) { const q = toRim(f, f.yaw + s * k); if (q < d && q <= 27) { f.yaw += s * k; d = q; break; } } if (d > 27) { f.yaw = out; d = toRim(f, out); } }
+    const a = f.yaw * Math.PI / 180, go = d + 1.5; scene(f, "ram", () => {}); f.hits = undefined; f.dash = true; f.road = { from: { ...f.loc }, to: { x: f.loc.x - Math.sin(a) * go, z: f.loc.z + Math.cos(a) * go }, a: 20, b: 20 + Math.ceil(go / SPEED) }; return;
+  }
   f.song = null; all(f, "§7§oHe stops."); scene(f, "die", () => {
     f.pool = undefined; f.won = true; const gone = () => { f.stage = "over"; K.drop(f); }; if (f.foes || !BODIES[3].acts.split) { smoke(f, f.loc, 20, 3); gone(); f.home?.over?.(); return; }
     all(f, "§7Nobody remembers who built him."); later(f, 50, () => scene(f, "split", () => { const e = f.e; try { e.setProperty("qol:act", BODIES[3].acts.husk.i); e.triggerEvent("qol:dead"); } catch (x) { warnOnce("ares-husk", x); } if (f.bird) { f.bird.husk = e; f.e = undefined; } gone(); f.home?.over?.(f.bird); }));          // what is left of him lies there until the bird has flown

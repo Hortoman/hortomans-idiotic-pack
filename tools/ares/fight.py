@@ -120,7 +120,7 @@ def blow(f, right=False, *a):
         sec, K, jaw, x = f(*a); K = dict(K)
         if d := LIFT.get(f.__name__):          # so much weight is not up in four ticks: the lifting takes longer, the blow itself does not
             w = lambda t: t + d * min(1., t / .22); up = round(d * FPS); K = {k: [(w(t), v) for t, v in ks] for k, ks in K.items()}; jaw = [(w(t), v) for t, v in jaw]; sec += d; x = {**x, "strikes": [(p + up, q + up, *r) for p, q, *r in x["strikes"]], "events": [(t + up if t > 4 else t, e) for t, e in x["events"]], "open": [t + up for t in x["open"]], "tells": [0, x["tells"][1] + up]}
-        if "tongue" in K or f.__name__ in ("roar", "burst"): K = {**K, "jaw": jaw, "maskjaw": [(0, 0. if f.__name__ in ("roar", "burst") else 14.), (.5, 14.), (sec - .25, 14.), (sec, 0.)]} if mouth else K
+        if "tongue" in K or f.__name__ == "roar": K = {**K, "jaw": jaw, "maskjaw": [(0, 0. if f.__name__ == "roar" else 14.), (.5, 14.), (sec - .25, 14.), (sec, 0.)]} if mouth else K
         else: K = mouthed(K, mouth, jaw)
         if right:
             K = flip(K); sw = lambda n: n[:-1] + "RL"[n[-1] == "R"] if n[-1] in "LR" and n[:-1] in ("blade", "fist") else n; x = {**x, "strikes": [(p, q, sw(l), w) for p, q, l, w in x["strikes"]]}
@@ -190,10 +190,19 @@ def rub(mouth):
     K = dict(y=[(0, 0), (.6, -10), (2.8, -10), (3.3, -2), (5.0, -1), (5.4, 0)], pitch=[(0, 0), (.6, -8), (2.8, -8), (3.3, 16), (4.9, 18), (5.4, 6)], z=[(0, 0), (.6, 4), *[(t, 4 - 5 * (i % 2)) for i, (t, _) in enumerate(sw)], (3.3, 5), (5.4, 0)], yaw=[(0, 0), *[(t, .35 * v) for t, v in sw], (3.3, 0), (5.4, 0)], neck=[(0, (0, 0, 0)), (.6, (10, 0, 0)), *[(t, (11, .8 * v, 0)) for t, v in sw], (3.3, (-18, 0, 0)), *[(3.6 + .22 * i, (-20 + 4 * (i % 2), 9 * (-1) ** i, 0)) for i in range(6)], (5.1, (6, 0, 0)), (5.4, (10, 0, 0))], head=[(0, (0, 0, 0)), (.6, (0, 0, 0)), *[(t, (0, 0, 2.1 * v)) for t, v in sw], (3.3, (-16, 0, 0)), *[(3.6 + .22 * i, (-18, 0, 16 * (-1) ** i)) for i in range(6)], (5.1, (10, 0, 0)), (5.4, (8, 0, 0))],
         hand_l=[(0, W0), (.5, (20, 6.5, -6)), (2.9, (20, 6.5, -6)), (3.3, (17, 34, -40)), *[(3.6 + .44 * i, (13, 42, -46)) for i in range(3)], *[(3.82 + .44 * i, (15, 24, -52)) for i in range(3)], (5.1, (34, 30, -34)), (5.4, (26, 14, -20))], blade_l=[(0, FOLD), (3.3, (-60, 14, -30)), (4.9, (-70, 14, -34)), (5.1, (-96, -50, -20)), (5.4, (-60, 0, -14))], tailup=[(0, 0), (.6, -18), (2.8, -14), (3.4, 6), (5.4, 0)]); K["hand_l"] = sorted(K["hand_l"]); K["hand_r"] = sorted([(t, v) for t, v in K["hand_l"] if not 3.5 < t < 5.0] + [(3.6 + .44 * i, (15, 24, -52)) for i in range(3)] + [(3.82 + .44 * i, (13, 42, -46)) for i in range(3)]); K["blade_r"] = K["blade_l"]
     return sets(5.4, K), dict(events=[(6, "groan"), *[(round(t * 20) - 5, "scrape") for t, _ in sw], (68, "groan"), *[(76 + 4 * i, "claw") for i in range(6)], (102, "burst")])
-def topple(mouth):
-    """weakened and blind he goes over his own hands, over and down, biting all the way"""
-    K = dict(y=[(0, -2), (.35, -7), (.7, -14), (1.0, -16), (3.0, -17)], z=[(0, 0), (.35, -10), (1.0, -12), (3.0, -12)], pitch=[(0, 0), (.35, -14), (.8, -7), (3.0, -6)], roll=[(0, 0), (.35, 6), (.8, 17), (1.1, 14), (3.0, 15)], neck=[(0, (8, 0, 0)), (.3, (26, 0, 0)), (.6, (18, -14, 0)), (.85, (20, 12, 0)), (1.1, (18, -12, 0)), (1.35, (17, 6, 0)), (1.8, (11, 0, 0)), (3.0, (10, 0, 0))], head=[(0, (0, 0, 0)), (.6, (0, 0, 20)), (.85, (0, 0, -18)), (1.35, (0, 0, 10)), (3.0, (0, 0, 14))], hand_l=[(0, (16, 12, -24)), (.3, (18, 7, -34)), (.8, (30, 6.5, -26)), (3.0, (30, 6.5, -26))], hand_r=[(0, (16, 12, -20)), (.35, (14, 10, -6)), (.8, (16, 6.5, 4)), (3.0, (16, 6.5, 4))], tailup=[(0, 0), (.35, -30), (.9, 14), (3.0, 17)])
-    return sets(3.0, mouthed(K, mouth, [(0., 20.), (.3, 50.), (.45, 0.), (.6, 46.), (.75, 0.), (.9, 40.), (1.05, 4.), (1.3, 22.), (3.0, 20.)])) , dict(events=[(6, "launch"), (9, "snap"), (14, "slam"), (15, "snap"), (21, "snap"), (30, "breath")])
+def sink(mouth):
+    """his own charge has carried him over the rim into the molten iron (his word, 2027-01-01, 22:52: untelegraphed; "he has to sink slowly, give a moment for a player to think he's won"). Nose first and up again; he paws for something to hold on to, left, right, slower each time; the heavy end goes first, the head last, still open. Where he is meanwhile is the script's: SINKS in ares.js"""
+    paw = lambda side, ts: [q for t, h in ts for q in ((t, (17 + 3 * side, h, -36)), (t + .22, (24, 9., -30)), (t + .6, (21, 12., -22)))]
+    K = dict(y=[(0, -2), (.3, -4), (.7, 1), (1.1, -2), (1.6, .5), (2.4, -1), (6.5, 0)], z=[(0, -6), (.5, -3), (6.5, 0)], pitch=[(0, -4), (.28, -17), (.75, 11), (1.2, 3), (1.8, 9), (2.6, 6), (4.2, 15), (5.4, 25), (6.5, 31)], roll=[(0, 0), (.4, 7), (1.0, -8), (1.7, 9), (2.6, -7), (3.6, 5), (4.8, -4), (6.5, -5)], yaw=[(0, 0), (1.0, 5), (2.2, -5), (3.6, 3), (6.5, 0)],
+             chest=[(0, (0, 0, 0)), (.3, (-8, 0, 0)), (.8, (7, 0, 0)), (6.5, (3, 0, 0))], neck=[(0, (6, 0, 0)), (.25, (18, 0, 0)), (.5, (-10, 0, 0)), (.85, (34, 0, 0)), (1.3, (24, -12, 0)), (1.9, (32, 12, 0)), (2.7, (26, -9, 0)), (3.6, (32, 6, 0)), (4.8, (36, 0, 0)), (6.5, (30, 0, 0))], head=[(0, (0, 0, 0)), (.5, (-12, 0, 0)), (.9, (12, 0, 12)), (1.5, (6, 0, -14)), (2.3, (10, 0, 12)), (3.4, (8, 0, -8)), (4.8, (14, 0, 5)), (6.5, (12, 0, 8))],
+             hand_l=[(0, (16, 12, -24)), (.35, (18, 7, -38)), *paw(0, [(.95, 33), (2.25, 28), (3.75, 20)]), (5.2, (25, 15, -26)), (6.5, (27, 18, -22))], hand_r=[(0, (16, 12, -20)), (.35, (17, 8, -32)), *paw(1, [(1.55, 32), (2.95, 24)]), (4.3, (24, 13, -22)), (6.5, (28, 17, -20))], foot_l=[(0, (0, 0, 0)), (.5, (3, 2, 8)), (6.5, (4, 1, 10))], foot_r=[(0, (0, 0, 0)), (.5, (2, 1, 11)), (6.5, (4, 2, 8))], tailup=[(0, -8), (.4, -26), (.9, 14), (2.0, -6), (3.2, 8), (6.5, 20)], tailside=[(0, 0), (1.0, 16), (2.2, -14), (3.6, 9), (6.5, 0)])
+    return sets(6.5, mouthed(K, mouth, [(0., 20.), (.3, 50.), (.5, 4.), (.9, 48.), (1.1, 6.), (1.5, 44.), (1.75, 10.), (2.4, 40.), (2.8, 18.), (3.6, 36.), (4.4, 26.), (5.4, 42.), (6.5, 46.)])), dict(events=[(7, "splash"), (23, "paw"), (35, "paw"), (49, "paw"), (63, "paw"), (79, "paw"), (100, "drown")])
+def breach(mouth):
+    """out of it again, all at once, naked; and before the drops are down he is already coming (22:52: "quickly jump out of the lava and immediately begin to charge")"""
+    K = dict(y=[(0, 0), (.55, 2), (.80, -7), (1.0, -5), (1.2, -3)], z=[(0, 0), (.8, -6), (1.2, -5)], pitch=[(0, 44), (.22, 36), (.45, 18), (.68, 2), (.82, -9), (1.0, -3), (1.2, -3)], roll=[(0, -9), (.4, 5), (.8, 0), (1.2, 0)], chest=[(0, (-10, 0, 0)), (.3, (10, 0, 0)), (.82, (-7, 0, 0)), (1.2, (0, 0, 0))], neck=[(0, (-16, 0, 0)), (.3, (6, 0, 0)), (.65, (16, 0, 0)), (.84, (26, 0, 0)), (1.0, (6, 0, 0)), (1.2, (4, 0, 0))], head=[(0, (0, 0, 0)), (.35, (-10, 0, 10)), (.8, (8, 0, 0)), (1.2, (0, 0, 0))],
+             hand_l=[(0, (17, 34, -40)), (.25, (22, 46, -44)), (.55, (18, 30, -58)), (.78, (17, 7, -50)), (1.0, (17, 6.5, -40)), (1.2, (17, 7, -28))], hand_r=[(0, (20, 26, -44)), (.25, (23, 42, -48)), (.55, (19, 27, -54)), (.80, (19, 7, -44)), (1.0, (19, 6.5, -32)), (1.2, (17, 7, -20))], tailup=[(0, 30), (.4, -30), (.85, 14), (1.2, -8)])
+    for n in "lr": K["foot_" + n] = [(0, (2, 2, 16)), (.35, (0, 16, 20)), (.62, (0, 14, 4)), (.86, (0, 0, -6)), (1.2, (0, 0, -4))]; K["blade_" + n] = [(0, 20.), (.5, 30.), (.9, 8.), (1.2, 8.)]
+    return sets(1.2, mouthed(K, mouth, [(0., 30.), (.15, 56.), (.62, 50.), (.84, 2.), (1.2, 8.)])), dict(strikes=[(13, 18, "fistL", 5), (13, 18, "fistR", 5)], events=[(0, "erupt"), (4, "roar"), (16, "slam")])
 def die(mouth):
     """his word, 2027-01-01, 20:04, after the end of a bull in the ring: nobody strikes him down. In the middle of it he stops. He stands, he sways, the head sinks; he coughs, and the blood comes, three times, more each time, and he looks for his feet.
     The forelegs fold first. He lifts the head once more as if somebody had called; then the rest of him goes down, flat on the belly, the back up, for there is something in it"""
@@ -242,13 +251,13 @@ def all_(S, body):
     else:
         def old(f, x): was = MV.keyed; MV.keyed = lambda S_, sec, K: sets(sec, K); rows = f(S); MV.keyed = was; return lambda q: (rows, x)
         lay.update(scissor=old(MV.scissor, dict(strikes=[(12, 15, "skull", 4), (17, 19, "skull", 3)], events=[(11, "swish"), (13, "snap"), (18, "snap")], open=[22, 33], tells=[0, 12])), harpoon=harpoon, reap=blow(blows.reap), roar=blow(blows.roar, False, grab.WIDE), skewer=blow(blows.stab), devour=blow(blows.stab, False, True), chew=blow(blows.chew), bolt=blow(blows.chew, False, True))
-    if body == 2: lay["topple"] = topple
+    if body == 2: lay["sink"] = sink
     if body == 1:          # how he hangs and how he comes down: fall.py
         import fall
         if not ONLY or "hang" in ONLY: out["hang"] = (fall.hang(S), 8.0, True, dict(events=[(40, "creak"), (118, "creak")]))
         if not ONLY or "cut" in ONLY: out["cut"] = (fall.cut(S), fall.END, False, dict(events=fall.EVENTS))
-    if body == 3: lay.update(frenzy=frenzy, burst=blow(blows.burst, False, grab.WIDE), die=die, split=split, husk=husk)
-    done = {}; still = ("topple", "burst", "die", "split", "husk", "rub", "pant")
+    if body == 3: lay.update(frenzy=frenzy, breach=breach, die=die, split=split, husk=husk)
+    done = {}; still = ("sink", "breach", "die", "split", "husk", "rub", "pant")
     for k, f in lay.items():
         r, x = f(m); done[k] = (r, x)
         if ONLY and k not in ONLY: continue
