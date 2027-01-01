@@ -59,8 +59,8 @@ def states(out):
     """for the page: the one model twice, each time with one state of the mouth, as the game will show it"""
     import json, shutil
     src = HERE / "models/game/hull"; G = json.loads((src / "ares_hull.geo.json").read_text()); A = json.loads((src / "ares_hull.animation.json").read_text())
-    for nm, off, drop in (("war", BLOWN, "idle_loose"), ("runaway", WHOLE, "idle")):
+    for nm, off, drop in (("war", BLOWN, ("idle_loose", "roar", "skewer", "devour")), ("runaway", WHOLE, ("idle",))):
         d = Path(out) / nm; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True); g = json.loads(json.dumps(G)); a = json.loads(json.dumps(A))
         for b in g["minecraft:geometry"][0]["bones"]: b["name"].startswith(off) and b.pop("cubes", None)
-        a["animations"] = {k.replace("idle_loose", "idle"): v for k, v in a["animations"].items() if k.split(".")[-1] != drop}; (d / f"ares_{nm}.geo.json").write_text(json.dumps(g)); (d / f"ares_{nm}.animation.json").write_text(json.dumps(a)); shutil.copy(src / "ares_hull.png", d / f"ares_{nm}.png")
+        a["animations"] = {k.replace("idle_loose", "idle"): v for k, v in a["animations"].items() if k.split(".")[-1] not in drop}; (d / f"ares_{nm}.geo.json").write_text(json.dumps(g)); (d / f"ares_{nm}.animation.json").write_text(json.dumps(a)); shutil.copy(src / "ares_hull.png", d / f"ares_{nm}.png")
 if __name__ == "__main__": import sys; states(sys.argv[1])

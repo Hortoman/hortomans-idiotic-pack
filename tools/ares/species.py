@@ -11,9 +11,10 @@ def plumage(P, N, e, o):
     G0, X_ = grain(P); n = fb(P, 6, 711, 2) - .5; u = G0[..., 1] / 2.3 + .35 * n; an = np.arctan2(X_[..., 1], X_[..., 0] + 1e-6); r = np.linalg.norm(X_, axis=-1) + .5; v = an * np.maximum(r, 2.5) / 2.1; row = np.floor(u); cv = np.mod(v + .5 * np.mod(row, 2), 1) - .5; cu = np.mod(u, 1)
     edge_ = cu - .30 * (1 - (2 * cv) ** 2); tip = sm(np.abs(edge_ - .60), .13, .02); body_ = np.mod(edge_ - .60, 1); sh = sm(np.abs(cv), .07, .02) * .5; barb = .5 + .5 * np.cos((cu * 5 + np.abs(cv) * 5) * 2 * np.pi); c = ramp(FEATHER, .30 + .24 * n + .22 * e - .20 * o + .16 * (body_ - .5) + .05 * (barb - .5) + .10 * sm(N[..., 1], 0, 1)); hue = .5 + .5 * np.sin(G0[..., 1] * .16 + 5 * n + 1.5 * N[..., 1]); oil = mix(mix(0 * c + np.array((30, 66, 104.)), (26, 92, 80), hue), (80, 46, 112), sm(hue, .22, 0))
     c = mix(c, oil, .22 * sm(body_, .35, .95) * (.5 + .7 * sm(N[..., 1], -.3, .8))); c = c * (1 - .55 * tip)[..., None]; return c, .55 * body_ + .25 * sh - .2 * tip, .75 + .3 * e
+SOLID = np.array((17., 17, 20))                                                                       # one colour for the whole beak: fully black (his word, 2027-01-01, 08:42; my first try was pale bone), glossy, so that it stands out from the feathers
 def facecoat(nm, P, N, e, o):
-    """the face he had: feathers up to the beak, lying back; the beak black horn, pale at its cutting rim"""
-    z = P[..., 2]; W_ = HEAD_AT(0, 0, 0) + (P * HK) @ TILT.T; c, h, w = plumage(W_, N @ TILT.T, e, o); g = fb(P * (1, 1, .25), 1.0, 721, 3) - .5; b = ramp(HORN, .34 + .5 * g + .35 * e - .3 * o + .10 * N[..., 1]); k = sm(z + 2.6 * (fb(P, 2.2, 723, 3) - .5) * 2, -14.5, -17.5); return c * (1 - k[..., None]) + b * k[..., None], h * (1 - k) + k * .25 * g, w * (1 - k) + k * .9
+    """the face he had: feathers up to the beak, lying back; the beak of one solid colour, with one clean edge"""
+    z = P[..., 2]; W_ = HEAD_AT(0, 0, 0) + (P * HK) @ TILT.T; c, h, w = plumage(W_, N @ TILT.T, e, o); k = sm(z + .9 * (vn(P, 1.1, 723) - .5), -12.3, -12.9); return c * (1 - k[..., None]) + SOLID * k[..., None], h * (1 - k), w * (1 - k) + k * 1.3
 def quillbone(t=.3):
     def f(q): c, h, w = plumage(q.P, q.N, .2, .1); return c, h, w
     return paint_(f, 3.4, .1)
@@ -48,9 +49,9 @@ def living():
         skinned(B, ["pelvis"] * 3 + ["belly"] * 2 + ["chest"] * 4, list(zip([0] * 9, at([p[1] for p in T]), zs)), at(W), at(D), 14, (0, -1, 0), 1.32, res=3.4, caps=(0, 1), own="core", look=plumage)
         for i, (w, d) in enumerate((((15, 13, 11.6), (20, 17, 15)), ((12.2, 11.2, 10.4), (16, 14, 12.8)), ((10.8, 10.4, 10.6), (13.2, 12.4, 12.4)))): skinned(B, f"neck{i+1}", [mid(NECK[i], NECK[i + 1], -.22 if i else -.5), mid(NECK[i], NECK[i + 1], .4), mid(NECK[i], NECK[i + 1], 1.12)], w, d, 10, (0, -1, -.2), 1.3, res=3.4, own="core", look=plumage)
     finally: naked.flesh = keep
-    k = naked.skulllook, naked.leather, naked.flap; naked.skulllook = facecoat; naked.leather = lambda *a, **q: quillbone(); naked.flap = lambda *a, **q: quillbone()
+    k = naked.skulllook, naked.leather, naked.flap, naked.gullet; naked.gullet = lambda *a, **q: quillbone(); naked.skulllook = facecoat; naked.BEAK[0] = paint_(lambda q: (np.ones(q.P.shape) * SOLID, 0 * q.u, 1.3 + 0 * q.u), 8, 0.); naked.leather = lambda *a, **q: quillbone(); naked.flap = lambda *a, **q: quillbone()
     try: head_(B, 14, False)
-    finally: naked.skulllook, naked.leather, naked.flap = k
+    finally: naked.skulllook, naked.leather, naked.flap, naked.gullet = k; naked.BEAK[0] = None
     for i, (y, z, L_) in enumerate(((9.4, -3, 13), (8.4, -7.5, 11), (6.6, 1.0, 14))):                     # a few long feathers laid back from the crown
         for s in (1, -1): a = HEAD_AT((1.0 + i) * s, y - 1.4 * i * .2, z); plume(B, ["head"], [a, a + V(.10 * s * L_, .10 * L_, L_ * .55), a + V(.22 * s * L_, .02 * L_, L_ * 1.05)], 3.2, V(.4 * s, 1, 0))
     Q = swirl(); n = len(Q) - 1; rad = lambda i: 9.2 * (1 - i / n) ** 1.5 + .9

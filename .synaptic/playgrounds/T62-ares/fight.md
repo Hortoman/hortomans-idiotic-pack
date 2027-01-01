@@ -46,6 +46,13 @@
 
 Reading of mine, to be confirmed: "its patterns should mostly be charges" stands beside the fall into the lava, so I take it for phase 2.
 
+## What kind of boss he is (his words, 2027-01-01, 08:23, tidied). Counts for every move from now on
+
+**The most blindly violent boss so far, self-destructive in its will to flatten, as it was built that way through trauma.** So: every blow carries his whole weight, he falls after it, hits the ground with his chin, bites over his own blade; he never guards himself and never backs off. He does not hate you, he knows nothing else. That is what makes the frightened bird at the end hurt.
+
+- **The mouth opens 70 degrees**, very uncanny. Only once the pistons are blown: in phase 1 they hold it (26 at most).
+- **The grab:** he stabs you with the scythe and throws you; **if your health is low enough he simply swallows you**.
+
 ## His words (2027-01-01, 00:35), tidied
 
 - The last of the four bosses before the Demiurge: **the war engine Ares**. An organic creature, seized by an ancient civilisation and turned into a biomechanical engine of war.
@@ -197,6 +204,15 @@ His words, tidied: the wing stubs should have hanging chains, as that is where h
 - The big shoulder plate is shorter at the back: its rim stood out in dark slivers.
 - Hull 3152 faces, naked 2655; the guide is 2500, both to be trimmed. Live page only, never in Minecraft. Picture: `tools/ares/pictures/chains_1.jpg`.
 - The chains that hold him at the start of the fight belong to the room and are still to be built.
+
+## Phase 2 on the model, roar, grab, black beak (2027-01-01, 08:18 to 08:42)
+
+- **Blown pistons** ("so the mouth pistons are visibly blown"): `blown.py`. Both states hang on the ONE model; the game shows one of them by hiding bones: whole `jwc_ jwr_`, blown `jbc_` (barrel, burst open, swings) `jbr_` (rod, bent and snapped) `jbo_ jbj_` (oil, torn hose, marks of his claws). `python3 tools/ares/blown.py OUT` writes both for the page. `idle_loose`: the jaw hangs and works.
+- **Moves** in `grab.py`, for the machine and the naked body: `roar` (70 degrees, shaking), `skewer` (stab, lift, throw), `devour` (stab, lift, 70 degrees, swallowed over his own blade, two gulps). The stand-in player is the bone `prey`: **its faces must not go into the game**, the bone is the place where the player hangs.
+- The corner of the mouth covers the whole 70 degrees.
+- **Black Phoenix** (`species.py`): the same beak as Ares with the new hooks, **fully black** (pale bone was my try, he refused it), throat feathered.
+- Flaws left: single chain links jump for half a frame when the blade hits (36 degrees). Hull 3525 faces, naked 2721, bird 1830; guide 2500. The doll is some 30 of them.
+- Live page only, never in Minecraft. Pictures: `tools/ares/pictures/runaway_1.jpg`, `phoenix_1.jpg`.
 
 ## His remarks on round 3 (2027-01-01, 01:35 and 01:38)
 

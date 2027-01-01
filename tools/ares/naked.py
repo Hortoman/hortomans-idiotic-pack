@@ -101,6 +101,7 @@ def skullclay(P): return cut(skullsolid(P), nostril(P), .5)
 def jawclay(P):
     x, y, z = P[..., 0], P[..., 1], P[..., 2]; c = lin(z, (-13.2, 0), (-10.8, 1.2), (-8, 2.9), (-5, 3.9)); return swollen(JAWT(y, z), np.sqrt((np.abs(x) - c) ** 2 + .0004), lin(z, (-29, 1.0), (-22, 1.35), (-15, 1.3), (-6, 1.35)), 1.5)      # two arms that melt into one beam
 UPEDGE = ((586, 984), (545, 1000), (508, 1030), (478, 1066), (457, 1106), (444, 1148), (432, 1192), (412, 1228), (380, 1262), (338, 1282), (292, 1302)); LOWEDGE = ((566, 1126), (530, 1142), (496, 1160), (468, 1186), (450, 1220), (441, 1262), (439, 1306), (433, 1352), (420, 1402), (396, 1444), (360, 1486))
+BEAK = [None]                                                                                           # another paint for the cutting edges: the living bird has a beak of one colour
 def ridge_(B, bone, line, tr, AT, turn, x0, high, lean, n=17):
     """the cutting edge: the rim of the jaw drawn out into one sickle of the same bone, hollow ground, thinner than paper at the rim (his word, 01:26: incredibly sharp, it cuts by the curve it carries). high: how far it stands out, lean: where along it is deepest. The upper passes beside the lower; as the two curves cross, the cut runs from back to front like shears"""
     from scipy.interpolate import CubicSpline
@@ -111,7 +112,7 @@ def ridge_(B, bone, line, tr, AT, turn, x0, high, lean, n=17):
     R_ = np.array(R_); du = np.gradient(R_, axis=0); dv = np.gradient(R_, axis=1); Nn = nrm_(np.cross(du, dv)); ctr = R_[:, [0, -1]].mean(1)[:, None]; Nn = np.where((((R_ - ctr) * Nn).sum(-1) < 0)[..., None], -Nn, Nn); Nn[:, 2] = nrm_(R_[:, 2] - ctr[:, 0]); deep = np.array((0, .46, 1, .46, 0)); orig = AT(0, 0, 0)
     def paint(q):
         P = ((q.P - orig) @ turn) / HK; c, h, w = skulllook("", P, q.N, .30 * q.v, .34 * (1 - sm(q.v, 0, .6))); l = fb(P * (1, .30, 1.6), .42, 431, 2) - .5; e = q.v + .04 * (fb(P, 1.6, 433, 2) - .5); hone = sm(e, .66, .70); c = mix(c, ramp(KERATIN, .62 + .6 * l + .3 * e), .5 * (1 - hone)); c = mix(c, ramp(SKULL, .90 + .25 * l), sm(e, .34, .66) * .62); c = mix(c, (250, 249, 240), hone * (.72 + .5 * l)); c = mix(c, (92, 62, 42), sm(np.abs(e - .67), .035, 0) * .65); c = mix(c, (255, 255, 255), sm(e, .93, .99)); drip = fb(P * (1, .16, 1), .55, 571, 2); bb = sm(drip + .55 * (1 - e) - .42, .18, .30) * sm(e, .80, .45) * sm(fb(P, 3.0, 583, 2), .38, .58); c = mix(c, c * (.62, .40, .32), sm(e, .62, .05) * .55); c = mix(c, (74, 20, 17), bb * .72); c = mix(c, (150, 60, 48), sm(drip, .60, .68) * hone * .35); nick = sm(vn(P * (0, 1, 1), .42, 573), .80, .92) * sm(e, .72, .95); c = mix(c, (70, 44, 32), nick * .6); return c, h * (1 - hone) + .05 * l - .25 * sm(e, .30, .60) * (1 - hone), .5 + 1.3 * sm(e, .4, .8)
-    pt = paint_(paint, 8, .05)
+    pt = BEAK[0] or paint_(paint, 8, .05)
     for i in range(n - 1):
         for k in range(4):
             K4 = [AT(*R_[i, k]), AT(*R_[i, k + 1]), AT(*R_[i + 1, k + 1]), AT(*R_[i + 1, k])]; M = [turn @ Nn[i, k], turn @ Nn[i, k + 1], turn @ Nn[i + 1, k + 1], turn @ Nn[i + 1, k]]
@@ -142,7 +143,7 @@ def bonehead(B, sides, cheeks=True):
         if not piece: e = Ve[-sides:]; c = e.mean(0) + V(0, *(np.array(px(150, 1424)) - px(150, 1374))); m = len(Ve) - sides; Ve = np.concatenate((Ve, c + (e - e.mean(0)) * .55, c + V(0, *(np.array(px(150, 1430)) - px(150, 1424))) + (e - e.mean(0)) * .04)); F = F + [[m + r * sides + k, m + r * sides + (k + 1) % sides, m + (r + 1) * sides + (k + 1) % sides, m + (r + 1) * sides + k] for r in (0, 1) for k in range(sides)]                                                      # the end between the hooks, closed
         by = [[q for q in F if (float(nostril(np.mean(Ve[q], 0)[None])[0]) < 2.4) == h] for h in (True, False)]
         for h, Q in zip((True, False), by): C.dress(B, "head", Ve, Q, HEAD_AT, TILT, HK, skulllook, 6.6, weld=True, out=.5, far=1.3, hole=(lambda P: nostril(P) < .02) if h else False)
-    w = lambda y, z: float(-min(0, 0)) + next((t for t in np.linspace(3, .2, 57) if float(skullsolid(V(t, y, z)[None])[0]) < 0), .9); a = np.linspace(0, 2 * np.pi, 9); E = [(HOLE[0] + 1.0 * math.cos(t), HOLE[1] + 1.15 * math.sin(t)) for t in a]; inner = paint_(lambda q: (np.ones(q.u.shape + (3,)) * (30, 19, 15), 0 * q.u, 0 * q.u), 4, .1)
+    w = lambda y, z: float(-min(0, 0)) + next((t for t in np.linspace(3, .2, 57) if float(skullsolid(V(t, y, z)[None])[0]) < 0), .9); a = np.linspace(0, 2 * np.pi, 9); E = [(HOLE[0] + 1.0 * math.cos(t), HOLE[1] + 1.15 * math.sin(t)) for t in a]; inner = BEAK[0] or paint_(lambda q: (np.ones(q.u.shape + (3,)) * (30, 19, 15), 0 * q.u, 0 * q.u), 4, .1)
     for (y0, z0), (y1, z1) in zip(E, E[1:]): W0, W1 = w(y0 + (y0 - HOLE[0]) * .2, z0 + (z0 - HOLE[1]) * .2), w(y1 + (y1 - HOLE[0]) * .2, z1 + (z1 - HOLE[1]) * .2); K = [HEAD_AT(*v) for v in ((-W0, y0, z0), (-W1, y1, z1), (W1, y1, z1), (W0, y0, z0))]; B.face("head", K, sum(K) / 4 * 2 - HEAD_AT(0, *HOLE), inner, flatargs(None), 5)
     B.loft("head", [V(0, 30.6, -37.6), V(0, 29.2, -42), V(0, 27.2, -47), V(0, 25.6, -51.4), V(0, 25.2, -54.2)], [7.4, 9.8, 11.6, 12.2, 10.4], gullet(), [6.6, 8.6, 9.6, 9.6, 8.0], sides=12, F=(0, -1, 0), dome=(0, .55))      # the throat: one pad of flesh below the skull, shut in front; the arms of the jaw come out of it, and the joint lies inside
     for s in (1, -1) if cheeks else (): fan(B, s)
@@ -206,7 +207,7 @@ def rope(k):
 def fan(B, s):
     """one corner of the mouth, in rings round the joint"""
     RR = (2.4, 4.9, 7.3); X = lambda r: float(np.interp(r, RR, (5.1, 3.9, 2.5))); at = lambda r, t, o, k=1.: JC + V(s * (X(r) + o) * k, -r * math.sin(math.radians(t)), -r * math.cos(math.radians(t)))
-    for k, (bone, T) in enumerate((("head", (-52, -24, 4)), ("cheek", (-22, 0, 20)), ("jaw", (-8, 12, 32)))):
+    for k, (bone, T) in enumerate((("head", (-52, -20, 13)), ("cheek", (-23, 3, 28)), ("jaw", (-10, 12, 32)))):
         pt = rope(k); o = (0., -.10, -.20)[k]
         for i in range(2):
             a, b = (.72 if k == 0 and i == 0 else 1.), (.72 if k == 2 and i == 1 else 1.)
@@ -430,7 +431,7 @@ def onback(z): T, _, D = TRUNK; Z = [p[2] for p in T][::-1]; return float(np.int
 def build(heads=14):
     S = skeleton(); B = Body(lo=(-52, -6, -96), hi=(52, 76, 84), step=.8); T, W, D = TRUNK; zs = [45, 40, 34, 27.5, 21, 14, 7, 0, -6.5, -13, -19, -24]; Z = [p[2] for p in T][::-1]; at = lambda a: [float(np.interp(z, Z, a[::-1])) for z in zs]
     onehide(B)
-    import chains; chains.links(S, B)
+    import chains, grab; chains.links(S, B); grab.doll(S, B)
     lining(B, ["pelvis"] * 4 + ["belly"] * 2 + ["chest"] * 6, list(zip([0] * 12, at([p[1] for p in T]), zs)), at(W), at(D), 14, (0, -1, 0), 1.32, caps=(0, 1), own="core")
     for z, h, b, n in ((-17, .9, 2.6, "chest"), (-9, 1.3, 3.0, "chest"), (0, 1.5, 3.2, "chest"), (9, 1.3, 3.0, "belly"), (18, .9, 2.6, "belly")):    # spines, sawn flat
         y = onback(z); sl = (onback(z - 2) - onback(z + 2)) / 4; up = un(V(0, 1, sl + .15)); a = V(0, y - 3, z); e = a + up * (h + 2.9); B.loft(n, [a, a + up * 3, e], [b * 1.6, b, b * .8], sawn(), [b * 2.6, b * 1.8, b * 1.5], sides=6); r = V(b * .36, 0, 0); g = un(np.cross(up, V(1, 0, 0))) * b * .72; B.face(n, [e - r - g, e + r - g, e + r + g, e - r + g], e - up, sawn_top(), flatargs(e), 6, grow=.3)
