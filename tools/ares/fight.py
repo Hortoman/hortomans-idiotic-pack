@@ -15,10 +15,13 @@ def clean(ks):
         if out and a - out[-1][0] < .022: out.pop()
         out.append((a, v))
     return out
+def held(ks, n):
+    """`through`, and before the first key and after the last one it stays where it is (the curve alone runs on: a jaw went right round through the skull)"""
+    ks = [(0, ks[0][1])] * (ks[0][0] > 0) + ks + [(n, ks[-1][1])] * (ks[-1][0] < n); return through(ks, n)
 def sets(sec, K, loop=False):
     """K: channel -> [(second, value)] -> one dict of settings a tick. None for a hand: where it stands"""
     K = {k: clean(ks) for k, ks in K.items()}; K = {k: [(a, W0 if v is None else v) for a, v in ks] for k, ks in K.items()}; K = {k: [(a, np.array(v if np.ndim(v) else (-13. - v, 0., 0.), float)) for a, v in ks] if k.startswith("blade") else ks for k, ks in K.items()}          # a blade in degrees open, next to older moves that name turns
-    n = round(sec * FPS) + (0 if loop else 1); tr = {k: through([(a * FPS, v) for a, v in ks], n) for k, ks in K.items()}; out = []
+    n = round(sec * FPS) + (0 if loop else 1); tr = {k: held([(a * FPS, v) for a, v in ks], n) for k, ks in K.items()}; out = []
     for i in range(n):
         g = {k: np.asarray(v[i], float) for k, v in tr.items()}; one = lambda k: float(np.ravel(g[k])[0]) if k in g else 0.; vec = lambda k: tuple(g[k]) if k in g else (0., 0., 0.)
         out.append(dict(x=one("x"), y=one("y"), z=one("z"), pitch=one("pitch"), roll=one("roll"), yaw=one("yaw"), chest=vec("chest"), neck=vec("neck"), head=vec("head"), jaw=one("jaw"), hands={s: np.array(g.get("hand_" + s, W0)) for s in "lr"}, blades={s: np.array(g.get("blade_" + s, FOLD), float) for s in "lr"}, feet={s: np.array(g.get("foot_" + s, (0., 0., 0.))) for s in "lr"}, tail=(one("tailside") if "tailside" in g else 6., one("tailup")), t=i / max(1, n - 1), tongue=one("tongue"), maskjaw=one("maskjaw"), mask=one("mask"), fk={s: tuple(float(v) for v in g["fk_" + s]) if "fk_" + s in g else (0., 50., -60., 50., -50.) for s in "lr"}))
@@ -110,10 +113,13 @@ def spill(mouth, right=False):
              hand_l=[(0, (17, 9, -26)), (.18, (22, 6.5, -24)), (.40, (30, 6.5, -6)), (.9, (33, 6.5, 2)), (1.7, (31, 6.5, -2)), (1.95, (26, 10, -14)), (2.15, (22, 6.5, -24)), (2.7, (18, 9, -18)), (2.9, W0), (3.1, W0)], hand_r=[(0, (17, 11, -20)), (.2, (21, 6.5, -32)), (.45, (27, 6.5, -36)), (.9, (28, 6.5, -32)), (1.7, (27, 6.5, -30)), (2.35, (24, 6.5, -26)), (2.55, (19, 12, -20)), (2.75, W0), (3.1, W0)], foot_l=[(0, (0, 0, 0)), (.3, (4, 1, 14)), (.9, (9, 0, 16)), (1.8, (8, 0, 12)), (2.15, (3, 4, 2)), (2.4, (0, 0, 0)), (3.1, (0, 0, 0))], foot_r=[(0, (0, 0, 0)), (.3, (2, 1, 9)), (.9, (3, 0, 8)), (1.8, (3, 0, 6)), (2.35, (2, 4, 0)), (2.6, (0, 0, 0)), (3.1, (0, 0, 0))],
              blade_l=[(0, 8.), (.4, 14.), (1.7, 14.), (2.6, 8.), (3.1, 8.)], tailside=[(0, 6), (.4, 26), (1.3, 20), (2.4, 6), (3.1, 6)], tailup=[(0, -10), (.3, -30), (.8, 4), (1.7, 8), (3.1, 0)])
     return sets(3.1, mouthed(flip(K) if right else K, mouth, b)), dict(strikes=[(3, 30, "body", 4), (8, 10, "skull", 4), (16, 18, "skull", 4), (24, 26, "skull", 4.5)], events=[(1, "skid"), (7, "fall"), (10, "snap"), (18, "snap"), (26, "snap"), (38, "groan"), (43, "thud")], open=[32, 58], tells=[0, 4])
+LIFT = dict(sweep=.15, chop=.15, back=.10, reap=.15)
 def blow(f, right=False, *a):
     """one of blows.py: (seconds, channels, jaw, what the script knows) -> as the others here"""
     def made(mouth):
         sec, K, jaw, x = f(*a); K = dict(K)
+        if d := LIFT.get(f.__name__):          # so much weight is not up in four ticks: the lifting takes longer, the blow itself does not
+            w = lambda t: t + d * min(1., t / .22); up = round(d * FPS); K = {k: [(w(t), v) for t, v in ks] for k, ks in K.items()}; jaw = [(w(t), v) for t, v in jaw]; sec += d; x = {**x, "strikes": [(p + up, q + up, *r) for p, q, *r in x["strikes"]], "events": [(t + up if t > 4 else t, e) for t, e in x["events"]], "open": [t + up for t in x["open"]], "tells": [0, x["tells"][1] + up]}
         if "tongue" in K or f.__name__ in ("roar", "burst"): K = {**K, "jaw": jaw, "maskjaw": [(0, 0. if f.__name__ in ("roar", "burst") else 14.), (.5, 14.), (sec - .25, 14.), (sec, 0.)]} if mouth else K
         else: K = mouthed(K, mouth, jaw)
         if right:
@@ -123,7 +129,7 @@ def blow(f, right=False, *a):
 def frenzy(mouth):
     """phase 3: nothing in him says stop. Left, right, the first blade again from above, and the face: each grown out of the one before"""
     made = [f(mouth) for f in (blow(blows.sweep), blow(blows.sweep, True), blow(blows.chop), butt)]; parts = [(made[0], 3)]; now = made[0]
-    for m, warn in zip(made[1:], (.46, .42, .44)): now = flowed(now, m, warn, 7); parts.append((now, 0))
+    for m, warn in zip(made[1:], (.54, .50, .48)): now = flowed(now, m, warn, 7); parts.append((now, 0))
     rows, st, ev, links = [], [], [], []
     for i, ((r, x), a) in enumerate(parts):
         b = len(r) if i == 3 else max(q[1] for q in x["strikes"]) + 2; n0 = len(rows); links += [n0] * (i > 0); rows += r[a:b]; st += [(n0 + q[0] - a, n0 + q[1] - a, q[2], q[3] * .8) for q in x["strikes"]]; ev += [(n0 + t - a, w) for t, w in x["events"] if a <= t < b]

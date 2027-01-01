@@ -20,11 +20,11 @@ const LOW = 8;                                                                  
 /** at: from the table of reach (REACH=1 ares_card.mjs), never guessed */
 const common = (k = 1, run = 34, again = 90) => ({
   ram: { at: [10, 27], w: run, cd: again, cost: 1.5, heavy: true, far: true, soft: 10, aim: -6, lock: 4 }, butt: { at: [6.2, 12.5], w: 20, cd: 46, cost: 1, any: true },
-  sweep_l: { at: [5, 14], w: 24, cd: 50, cost: 1, any: true, arm: "armL" }, sweep_r: { at: [5, 14], w: 24, cd: 50, cost: 1, any: true, arm: "armR" }, chop_l: { at: [8, 15], w: 22, cd: 60, cost: 1, arm: "armL" }, chop_r: { at: [8, 15], w: 22, cd: 60, cost: 1, arm: "armR" },
+  sweep_l: { at: [6, 15], w: 24, cd: 50, cost: 1, any: true, arm: "armL" }, sweep_r: { at: [6, 15], w: 24, cd: 50, cost: 1, any: true, arm: "armR" }, chop_l: { at: [8, 16], w: 22, cd: 60, cost: 1, arm: "armL" }, chop_r: { at: [8, 16], w: 22, cd: 60, cost: 1, arm: "armR" },
   stomp: { at: [0, 8], w: 11, cd: 220, cost: 2, heavy: true, all: true }, drop: { at: [0, 5.5], w: 10, cd: 260, cost: 1, heavy: true, close: true, all: true }, back_l: { at: [5, 11], w: 24, cd: 50, cost: 1, behind: true, when: (s) => s.a > 0 }, back_r: { at: [5, 11], w: 24, cd: 50, cost: 1, behind: true, when: (s) => s.a <= 0 }, leap: { at: [11, 23], w: 20 * k, cd: 120, cost: 2, heavy: true, far: true, soft: 6, aim: 7 },
 });
-const mouth = () => ({ scissor: { at: [7.6, 13], w: 22, cd: 60, cost: 1, any: true }, harpoon: { at: [7.5, 14], w: 44, cd: 150, cost: 1.5, grab: true, strikes: [], danger: [15, 23], lock: 4, until: 11 }, reap: { at: [5, 15], w: 18, cd: 140, cost: 2, heavy: true }, skewer: { at: [9, 15], w: 44, cd: 220, cost: 2, heavy: true, grab: true, strikes: [], danger: [12, 16], lock: 5, until: 9 } });
-export const MOVES = { 1: common(1, 36, 80), 2: { ...common(0.8, 96, 24), ...mouth() }, 3: { ...common(1.1, 34, 70), ...mouth(), frenzy: { at: [6, 13], w: 32, cd: 110, cost: 3, heavy: true } } };
+const mouth = () => ({ scissor: { at: [7.6, 13], w: 22, cd: 60, cost: 1, any: true }, harpoon: { at: [7.5, 14], w: 44, cd: 150, cost: 1.5, grab: true, strikes: [], danger: [15, 23], lock: 4, until: 11 }, reap: { at: [6, 15], w: 18, cd: 140, cost: 2, heavy: true }, skewer: { at: [9, 15], w: 44, cd: 220, cost: 2, heavy: true, grab: true, strikes: [], danger: [12, 16], lock: 5, until: 9 } });
+export const MOVES = { 1: common(1, 36, 80), 2: { ...common(0.8, 96, 24), ...mouth() }, 3: { ...common(1.1, 34, 70), ...mouth(), frenzy: { at: [7.5, 14], w: 32, cd: 110, cost: 3, heavy: true } } };
 export const TEMPER = {
   1: { think: [8, 22], ring: 15, aim: 11, turn: 4.2, breath: 13, rest: [44, 56], on: 0.5, lead: 0.55, stand: 0.15, heft: 0.02, prowl: 0.1, cancel: 0.39, charge: 1, haste: 0.8 },
   2: { think: [3, 11], ring: 16, aim: 11, turn: 5, breath: 17, rest: [42, 54], on: 0.6, lead: 0.6, stand: 0.04, heft: 0.03, prowl: 0.5, cancel: 0.65, charge: 1.05, haste: 0.85 },

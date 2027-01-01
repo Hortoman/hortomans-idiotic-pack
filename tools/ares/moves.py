@@ -10,6 +10,9 @@ D_ = unit(WRIST - ELBOW); B_ = unit(V(9.2, 8, 41)); HINGE = unit(np.cross(-D_, B
 def opened(b):
     """degrees open. Older moves still name three turns in the air: of those only the first meant opening"""
     return float(b) if np.ndim(b) == 0 else float(b[0]) if np.size(b) == 1 else float(np.clip(24 - 37 - np.ravel(b)[0], 4, 172))
+def between(a, b, k):
+    """a direction on the way from a to b"""
+    c = float(np.clip(a @ b, -1, 1)); g = math.acos(c); return b if g < 1e-4 else unit((math.sin((1 - k) * g) * a + math.sin(k * g) * b) / max(1e-6, math.sin(g)))
 def pose(S, y=0., z=0., pitch=0., roll=0., yaw=0., chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=0., hands=None, feet=None, blades=None, tail=(0, 0), t=0., flutter=1., tongue=0., mask=0., maskjaw=0., x=0., fk=None, elbow=None):
     """hands, feet: {l, r: where the wrist, the ankle of the toes is}; blades: how far the scythe stands open, 0 shut along the forearm, 180 straight on from it. IT IS A HINGE AND NOTHING ELSE (his word, 2027-01-01, 11:08: "the scythe should only move up and down relative to the forearm, to swipe the ground the arm needs to pivot, not the blade").
     fk: {l, r: (share, upper arm az, el, forearm az, el)}: the arm led by its own angles instead of by the hand. az 0 ahead, 90 outwards, 180 back; el up. That is how he swings"""
@@ -27,8 +30,8 @@ def pose(S, y=0., z=0., pitch=0., roll=0., yaw=0., chest=(0, 0, 0), neck=(0, 0, 
         if K_[0] > .001: w = ik * (1 - K_[0]) + led(P.H["chest"] + P.R["chest"] @ (S["arm_" + n]["head"] - S["chest"]["head"]))[1] * K_[0]
         q_ = P.R["chest"].T @ (w - P.H["chest"]) - (S["fore_" + n]["tail"] - S["chest"]["head"]); P.turn("scap_" + n, rx(float(np.clip(-.34 * q_[2] + .10 * q_[1], -11, 14))))          # the shoulder blade goes with the arm, on and back and up: a third of the reach of a heavy animal comes from there
         P.turn("stub_" + n, rx(4 * math.sin(t * 2 * math.pi + 1) * flutter)); 
-        if K_[0] > .001:
-            p = P.seat("arm_" + n); e, h = led(p); w = ik * (1 - K_[0]) + h * K_[0]; o = e - (p + w) / 2; pole = unit(pole) * (1 - K_[0]) + unit(o) * K_[0]
+        if K_[0] > .001:          # from standing to swinging and back both bones turn the short way, each by its share. (The hand on a line from one to the other made the elbow jump over, and the blade with it)
+            p = P.seat("arm_" + n); P.limb(("arm_" + n, "fore_" + n), ik, pole); e0, h0 = P.H["fore_" + n].copy(), P.tail("fore_" + n); e, h = led(p); u = between(unit(e0 - p), unit(e - p), K_[0]); f = between(unit(h0 - e0), unit(h - e), K_[0]); e = p + u * S["arm_" + n]["L"]; w = e + f * S["fore_" + n]["L"]; w[1] = max(w[1], 6.5); pole = e - (p + w) / 2
         P.limb(("arm_" + n, "fore_" + n), w, pole); b = opened((blades or {}).get(n, FOLD)); k_ = min(1., max(0., (w[1] - 7.) / 14)); P.world("fist_" + n, Rot.from_rotvec(Rot.from_matrix(P.R["fore_" + n]).as_rotvec() * k_).as_matrix()); P.world("scythe_" + n, P.R["fore_" + n] @ spin(HINGE * (1, SW[n][0], SW[n][0]), b - SHUTAT))
         f = V(*(feet or {}).get(n, S["foot_" + n]["tail"])); P.chain(("thigh_" + n, "shin_" + n, "foot_" + n), f); P.world("toes_" + n, rx(-min(38, max(0, f[1] - 2.9) * 6)));
     for i in range(3): P.turn(f"wattle{i+1}", rx(3 * flutter * math.sin(t * 4 * math.pi)) @ rz(6 * flutter * math.sin(t * 2 * math.pi - .6 - .3 * i)))
