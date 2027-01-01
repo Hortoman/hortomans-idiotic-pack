@@ -45,6 +45,28 @@
 - **Tried only in mocks and on the page**, never in Minecraft. All of `ares_test.mjs` ok; every blow hits who stands still (67 to 100 %); ways out 2 to 9 of 12, fewest at both fists.
 - **Missing:** the room on Mars, the lava pit and the corner he cuts (now he topples where he stands), the chains that hold him, the lever, **the whole ending with the bird**, songs and voices, the general boss tests, the number of faces (hull 3525, naked 2721, guide 2500).
 
+## Tuned (2027-01-01, 10:10; his order: "Tweak moves iterate"). Newer than the two sections below
+
+Health 647 / 693 / 647, `harm` 2.5, `beasts` 1.9, `crowd` 1.7, `cancel` 0.39 / 0.65 / 0.9. 40 whole fights each, mock:
+
+| Player | wins before | wins now | the other three |
+|---|---|---|---|
+| good, best netherite | 37 | **18** | 20, 18, 17 |
+| average, best netherite | 13 | 4 | 11, 7, 3 |
+| hit and run | 18 | 1 | 0, 3, 4 |
+| careless | 14 | 1 | 17, 4, 8 |
+| good, diamond | 10 | 0 | 0, 0, 0 |
+| two good | 40 | 29 | 37, 30, 32 |
+| four good, diamond | 39 | 6 | 1, 2, 2 |
+
+Ares wins: one warden 40 (was 3), two wardens 2, wither 0, Humbaba 40, hydra 36 (4 open), Nyarlathotep 2 (20 open, 18 lost).
+
+- **Why he was weak:** `acts.reach` was missing, so `S.late` never carried a blow after who stepped back. `install.py` measures it now. **Not for the ram:** with it he brakes in front of you instead of running past.
+- **New moves:** `skid`: a charge that missed slides, whips round and comes again, 1 / 3 / 1 times in a row (`RUNS`, `again` in ares.js), then he is spent. With an open mouth the headbutt comes twice, the second from below, and the fists come down twice, the second a stride further.
+- Charges in phase 2: 46 % of his moves.
+- After a change of blows always run `practise.mjs` first: the good player must know them, or the odds lie.
+- **Open:** four in diamond win a little too often (6); Humbaba never beats him; the wither still does.
+
 ## In the arena against everybody (2027-01-01, 09:35; his order: "run it against players and wardens and allat")
 
 On the [boss test arena](https://claude.ai/artifact/SRpki41xN9stGQeUBHLJ3U). 40 whole fights each, mock.

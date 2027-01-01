@@ -1,13 +1,13 @@
 """Puts Ares into the pack: his drawn bodies (models/game/hull and naked, written by moves.py) and the moves of fight.py, through tools/boss/pack_boss.py. Never edit what it writes; draw again and run this again.
     python3 install.py            everything      python3 install.py 2:butt,ram 3:frenzy      only these moves drawn again, the rest from ~/.cache/ares (the first full run makes it)
 Bodies: 1 War Engine Ares and 2 Runaway Ares wear the same model and sheet, and the render controller hides the one or the other state of his jaw pistons (blown.py); 3 the Forgotten Abomination, naked. The doll (bone prey) stays out of the pack."""
-import json, shutil, sys, tempfile
+import json, re, shutil, sys, tempfile
 from pathlib import Path
 HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(HERE), str(HERE.parent / "ik"), str(HERE.parent / "boss")]
 import numpy as np
 import fight, grab, chains, exo, blown, naked, bedrock
 from pack_boss import pack_boss, RP, save
-NAMES = {"1": "War Engine Ares", "2": "Runaway Ares", "3": "Forgotten Abomination"}; HEALTH = {"1": 400, "2": 440, "3": 400}; FOLDER = {"1": "engine", "2": "runaway", "3": "abomination"}; SRC = {"1": "hull", "2": "hull", "3": "naked"}
+NAMES = {"1": "War Engine Ares", "2": "Runaway Ares", "3": "Forgotten Abomination"}; HEALTH = {"1": 647, "2": 693, "3": 647}; FOLDER = {"1": "engine", "2": "runaway", "3": "abomination"}; SRC = {"1": "hull", "2": "hull", "3": "naked"}
 CACHE = Path.home() / ".cache/ares"; N = fight.LIMBS
 def bodies():
     """only the skeletons are needed here, with every bone the model has"""
@@ -35,10 +35,23 @@ def one(S, b, only=None):
         mv[k] = m
     if only: q = json.loads(f.read_text()); keep = lambda A, B: {**A, **{k: v for k, v in B.items() if k in only}}; clips, joints, mv = keep(q["clips"], clips), keep(q["joints"], joints), keep(q["mv"], mv)
     clips = json.loads(json.dumps(clips)); CACHE.mkdir(parents=True, exist_ok=True); f.write_text(json.dumps(dict(clips=clips, joints=joints, mv=mv))); return clips, joints, mv
+def reach(J, x):
+    """for every blow: how near and how far, in blocks before him, its limb meets somebody who stands straight ahead, and how far he has gone himself by then (boss_kit.js, S.late: the feet carry the blow after you)"""
+    L = {k: json.loads(v) for k, v in re.findall(r"(\w+): (\[\[.*?\]\])", (HERE.parents[1] / "QoL_BP/scripts/ares.js").read_text().split("export const LIMB = ")[1].split("\n")[0])}; out = []
+    for s in x["strikes"]:
+        near, far = 99, 0
+        for i in range(s["a"], min(len(J), s["b"] + 1)):
+            for a, b, r in L[s["limb"]]:
+                p, q = np.array(J[i][a]), np.array(J[i][b])
+                for u in np.linspace(0, 1, 7):
+                    c = p + (q - p) * u
+                    if abs(c[0]) < 1.1 + r and c[1] < 2.6 + r and c[2] < 0: near, far = min(near, -c[2] - r), max(far, -c[2] + r)
+        rd = x.get("road") or [0] * 999; out.append([round(max(0, near), 1), round(far, 1), round(-rd[min(len(rd) - 1, s["a"])], 1)] if far else [0, 0, 0])
+    return out
 def main():
     want = {a.split(":")[0]: a.split(":")[1].split(",") for a in sys.argv[1:] if ":" in a}; S = bodies() if not want or True else {}; out = Path(tempfile.mkdtemp())
     for b, folder in FOLDER.items():
-        clips, J, mv = one(S[SRC[b]], b, want.get(b, [] if want else None)); d = out / folder; d.mkdir(parents=True); n = f"ares_{folder}"; src = HERE / "models/game" / SRC[b]; g = json.loads((src / f"ares_{SRC[b]}.geo.json").read_text()); q = g["minecraft:geometry"][0]
+        clips, J, mv = one(S[SRC[b]], b, want.get(b, [] if want else None)); [v.__setitem__("reach", reach(J[k], v)) for k, v in mv.items() if v.get("strikes") and not v.get("behind") and k != "ram"]; d = out / folder; d.mkdir(parents=True); n = f"ares_{folder}"; src = HERE / "models/game" / SRC[b]; g = json.loads((src / f"ares_{SRC[b]}.geo.json").read_text()); q = g["minecraft:geometry"][0]
         for e in q["bones"]:
             if e["name"] in grab.PREY: e.pop("cubes", None)
         q["bones"] = [e for e in q["bones"] if e["name"] not in grab.PREY]; q["description"].update(visible_bounds_width=18, visible_bounds_height=12, visible_bounds_offset=[0, 3, 0]); have = {e["name"] for e in q["bones"]}; miss = {x for c in clips.values() for x in c["bones"]} - have; assert not miss, (b, miss)

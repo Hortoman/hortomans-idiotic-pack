@@ -22,9 +22,9 @@ const common = (k = 1, run = 34, again = 90) => ({
 const mouth = () => ({ scissor: { at: [2.4, 6.2], w: 22, cd: 60, cost: 1, any: true }, harpoon: { at: [4.5, 8], w: 20, cd: 110, cost: 1, far: true }, reap: { at: [2, 6], w: 18, cd: 140, cost: 2, heavy: true }, skewer: { at: [3.8, 7], w: 20, cd: 260, cost: 2, heavy: true, grab: true, strikes: [], danger: [10, 14], lock: 5, until: 8 } });
 export const MOVES = { 1: common(1, 36, 80), 2: { ...common(0.8, 96, 24), ...mouth() }, 3: { ...common(1.1, 34, 70), ...mouth(), frenzy: { at: [3, 7.5], w: 32, cd: 110, cost: 3, heavy: true } } };
 export const TEMPER = {
-  1: { think: [6, 20], ring: 9, aim: 6, turn: 3.8, breath: 13, rest: [44, 56], on: 0.5, lead: 0.55, stand: 0.15, heft: 0.02, prowl: 0.1, cancel: 0.3, charge: 1.2 },
-  2: { think: [2, 11], ring: 10, aim: 6, turn: 4.8, breath: 17, rest: [42, 54], on: 0.6, lead: 0.7, stand: 0.04, heft: 0.03, prowl: 0.5, cancel: 0.5, charge: 1.35 },
-  3: { think: [0, 6], ring: 7, aim: 6, turn: 5.8, breath: 20, rest: [40, 52], on: 0.7, lead: 0.8, stand: 0, heft: 0.04, prowl: 0.5, cancel: 0.72, charge: 1.5 },
+  1: { think: [6, 20], ring: 9, aim: 6, turn: 3.8, breath: 13, rest: [44, 56], on: 0.5, lead: 0.55, stand: 0.15, heft: 0.02, prowl: 0.1, cancel: 0.39, charge: 1.2 },
+  2: { think: [2, 11], ring: 10, aim: 6, turn: 4.8, breath: 17, rest: [42, 54], on: 0.6, lead: 0.7, stand: 0.04, heft: 0.03, prowl: 0.5, cancel: 0.65, charge: 1.35 },
+  3: { think: [0, 6], ring: 7, aim: 6, turn: 5.8, breath: 20, rest: [40, 52], on: 0.7, lead: 0.8, stand: 0, heft: 0.04, prowl: 0.5, cancel: 0.9, charge: 1.5 },
 };
 for (const n of "123") TEMPER[n].pace = BODIES[n].acts.walk.pace / 20 * 1.5;
 /** CHAINS: what opens what, once it has hit */
@@ -40,6 +40,7 @@ const clang = (f, q, pitch = 1) => sound(f, "random.anvil_land", q, pitch * rnd(
 const SAYS = {
   scrape: (f) => { const q = J(f, 7); sound(f, "dig.gravel", q, 0.5, 2); if (iron(f)) { clang(f, q, 0.9); sparks(f, q); } smoke(f, { ...q, y: f.loc.y }, 4, 1); }, launch: (f) => { sound(f, "mob.ravager.roar", f.loc, f.ph === "1" ? 0.5 : 0.75, 3); smoke(f, f.loc, 8, 2); }, gallop: (f) => { sound(f, "mob.ravager.step", f.loc, 0.55, 2.4); shake(f, f.loc, 0.12, 0.15, 24); smoke(f, f.loc, 3, 1.5); },
   thud: (f) => { sound(f, "mob.ravager.step", f.loc, 0.4, 2.5); shake(f, f.loc, 0.18, 0.2); smoke(f, f.loc, 6, 2); }, swish: (f) => sound(f, "mob.phantom.swoop", J(f, 5), 0.5, 2.2), snap: (f) => { sound(f, "mob.ravager.bite", J(f, 6), 0.6, 2.6); if (iron(f)) clang(f, J(f, 6), 1.3); }, groan: (f) => { sound(f, "mob.hoglin.angry", f.loc, 0.45, 3); if (iron(f)) sound(f, "fall.chain", f.loc, 0.6, 2); },
+  skid: (f) => { sound(f, "dig.gravel", f.loc, 0.4, 3); if (iron(f)) { clang(f, J(f, 10), 1.2); sparks(f, J(f, 10), 8); sparks(f, J(f, 15), 8); } smoke(f, f.loc, 10, 2.4); },
   slam: (f) => { const a = J(f, 10), b = J(f, 15), q = { x: (a.x + b.x) / 2, y: f.loc.y, z: (a.z + b.z) / 2 }; sound(f, "mace.heavy_smash_ground", q, 0.6, 3); shake(f, q, 0.45, 0.4, 32); smoke(f, q, 14, 2.6); if (iron(f)) clang(f, q, 0.7); if (f.stage === "fight" && !f.held) K.slam(f, q, 3.2, 3); }, pain: (f) => sound(f, "mob.ravager.stun", f.loc, 0.6, 3), breath: (f) => { sound(f, "mob.horse.breathe", J(f, 6), 0.4, 3); smoke(f, J(f, 6), 2, 0.3); },
   crash: (f) => { sound(f, "random.explode", J(f, 6), 1.1, 2); if (iron(f)) clang(f, J(f, 6), 0.6); shake(f, f.loc, 0.6, 0.5, 34); sparks(f, J(f, 6), 12); smoke(f, J(f, 6), 12, 1.5); }, tongue: (f) => sound(f, "mob.slime.attack", J(f, 7), 1.5, 2.4), claw: (f) => { const q = J(f, 6); clang(f, q, 1.5); sparks(f, q, 8); sound(f, "fall.chain", q, 1.3, 2); },
   roar: (f) => { const open = f.ph !== "1"; sound(f, "mob.warden.roar", J(f, 6), open ? 0.72 : 0.5, open ? 5 : 2); if (open) sound(f, "mob.ravager.roar", J(f, 6), 0.55, 4); shake(f, f.loc, open ? 0.5 : 0.25, 1.2, 44); if (open) push(f, 7, 1.0); }, roarlet: (f) => sound(f, "mob.ravager.roar", J(f, 6), 0.9, 3), gulp: (f) => sound(f, "mob.slime.big", J(f, 4), 0.5, 2.6),
@@ -62,7 +63,13 @@ function ram(f) {
 function stunned(f, name, share) { K.freeHeld(f); f.mode = "act"; f.move = undefined; f.landed = true; f.vx = f.vz = undefined; f.cut = undefined; K.setAct(f, name); f.mem.breath = TEMPER[f.ph].breath; bleed(f, share); all(f, "§fHe ran into it. §7Now."); }
 /** He hurts himself: never to death, the last blow is always somebody's */
 function bleed(f, share) { try { const h = f.e.getComponent("minecraft:health"); h.setCurrentValue(Math.max(2, h.currentValue - BODIES[f.ph].health * share)); } catch (e) { warnOnce("ares-bleed", e); } }
-function during(f, p, m) { if (f.move === "ram" && f.act === "ram") ram(f); if (m?.grab && f.act === f.move) { grabs(f); if (f.t === 19 && !f.held) { K.rest(f, 16); f.wait += 8; } } }
+/** He has run past you: he digs in, slides, whips round and comes again. How often in a row: RUNS. After the last one he has nothing left, and that is your time */
+const RUNS = { 1: 1, 2: 3, 3: 1 };
+function again(f, p) {
+  if (f.act === "ram" && f.move === "ram") { const e = BODIES[f.ph].acts.ram.hit[0][1]; if (f.t !== e + 2 || !p || (f.runsLeft ?? RUNS[f.ph]) <= 0 || f.landed) return; f.runsLeft = (f.runsLeft ?? RUNS[f.ph]) - 1; f.owes = undefined; f.move = undefined; const y = f.yaw * Math.PI / 180; f.slide = { x: -Math.sin(y) * 0.5, z: Math.cos(y) * 0.5 }; f.landed = true; K.setAct(f, "skid"); return; }
+  if (f.act === "skid" && f.t === 8) { f.slide = undefined; const a = Math.abs(((facing(f, p.location) - f.yaw + 540) % 360) - 180); if (a > 70) return; const left = f.runsLeft; K.begin(f, "ram"); f.runsLeft = left; f.t = 7; }          // he has hardly stopped: half the scraping
+}
+function during(f, p, m) { if (p) again(f, p); if (f.act === "ram" && f.t === 1) f.runsLeft = undefined; if (f.move === "ram" && f.act === "ram") ram(f); if (m?.grab && f.act === f.move) { grabs(f); if (f.t === 19 && !f.held) { K.rest(f, 16); f.wait += 8; } } }
 // ---- from one body to the next. A scene is a stage of its own: he neither thinks nor can be hurt
 function scene(f, name, then) { K.freeHeld(f); f.stage = "scene"; f.mode = undefined; f.move = undefined; f.then = then; f.vx = f.vz = undefined; K.setAct(f, name); }
 function stage(f, a) {
@@ -75,9 +82,9 @@ function change(f) {
   if (f.ph === "2") { all(f, "§7§oStill biting, he goes down."); f.song = null; return scene(f, "topple", () => { f.then = undefined; later(f, 50, () => { f.song = undefined; next(f, "3", "burst"); }); }); }          // silence: you think that was it
   f.song = null; scene(f, "die", () => { all(f, "§7Nobody remembers who built him."); later(f, 60, () => { f.won = true; f.stage = "over"; smoke(f, f.loc, 20, 3); K.drop(f); }); });
 }
-MOVES[2].ram.at = [2, 24]; Object.assign(MOVES[2].ram, { any: true, cost: 1, w: 210, cd: 12 });          // his word: phase 2 is mostly charges. So he runs from wherever he stands
+MOVES[2].ram.at = [2, 24]; Object.assign(MOVES[2].ram, { any: true, cost: 1, w: 340, cd: 8 });          // his word: phase 2 is mostly charges. So he runs from wherever he stands
 const K = bossKit({
-  family: "qol_ares", bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, moves: MOVES, temper: TEMPER, harm: 2.4, heft: 0.4, learn: true, combo: { window: 54, step: 0.2, cap: 1.7 }, sets: SETS, heals: true, slack: 3, late: { lock: 6, turn: 0.3, step: 0.1, stretch: 1.15, leap: 7, heavy: 7 }, earn: { ticks: 34, near: 3, every: 200, soft: 1.6, brace: 0.55 }, counter: 1.35, crowd: 0.7, beasts: 2, reach: 24, fury: 0.45, rage: 0.45,
+  family: "qol_ares", bodies: BODIES, joints: JOINTS, limb: LIMB, flesh: FLESH, moves: MOVES, temper: TEMPER, harm: 2.5, heft: 0.4, learn: true, combo: { window: 54, step: 0.2, cap: 1.7 }, sets: SETS, heals: true, slack: 3, late: { lock: 6, turn: 0.3, step: 0.1, stretch: 1.15, leap: 7, heavy: 7 }, earn: { ticks: 34, near: 3, every: 200, soft: 1.6, brace: 0.55 }, counter: 1.35, crowd: 1.7, beasts: 1.9, reach: 24, fury: 0.45, rage: 0.45,
   tread: 1.6, lap: 3.4, hind: 7.5, gap: 15, hand: 4.5, lift: 0.5, floor: 0.45, feet: { 1: [10, 15], 2: [10, 15], 3: [10, 15] },
   on: {
     event, during, stage, change, lost: (f) => { if (f.foes) { f.alone = 0; return; } K.drop(f); },
