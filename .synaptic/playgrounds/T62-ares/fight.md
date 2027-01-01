@@ -2,7 +2,7 @@
 
 **The plan and the state of this fight.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why it is made so: [combat system](../../knowledge/building/boss-fights.md).
 
-**Row:** T62 · **Status:** station 2, bodies: naked body, **round 11**, good enough for him to order the armour (2027-01-01, 04:40); **three exoskeletons for phase 1 (frame, hull, rams) wait for his choice**; the living species: "looks great". **The whole fight is told, below.** Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
+**Row:** T62 · **Status:** station 2, bodies: naked body, **round 11**, good enough for him to order the armour (2027-01-01, 04:40); **phase 1: he chose the hull; its second version waits for his look**; the living species: "looks great". **The whole fight is told, below.** Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
 
 ## The fight, as he told it (2027-01-01, 02:20, tidied)
 
@@ -112,7 +112,14 @@ His word on round 9 (04:02): "muuuch better"; now the other things, like the cor
 | 3 Rams | hydraulics: thick ribs on a spine of blocks, cuffs on the limbs, pistons where muscles would pull, two on the neck | 3776, 94 |
 
 The pistons are real: barrel on one bone, rod on the other (`ram`, `S.rams`, worked out in `moves.pose`). Measured through all five moves: no rod leaves its barrel; those that reach too far are telescopes (`stage=True`). Frame and rams are over the guide of 2500 faces; the chosen one is slimmed down. Not opened in the game.
-**His choice:** still open. The armour of plates (`armour.py`) stays until he has chosen.
+**His choice (06:00): the hull**, with pistons like the other two, armour that **overlaps even more so that it is solid**, and **the corners of the helm's mouth painted white, so that it looks as if its makers made it to resemble teeth**.
+
+**Done the same hour** ([picture](../../../tools/ares/pictures/war_engine_1.jpg), `python3 tools/ares/moves.py hull write`, some 2800 faces, 83 bones):
+- From the neck to the tail every piece runs on over the next; balls of iron in elbow, knee and ankle, a second scale below the shoulder, a breastplate in front of the arm, collars round the stumps, toes of iron. No black gap left at rest.
+- Pistons on both sides at shoulder, elbow, hip, knee, neck and jaw; shoulder and neck are telescopes. Measured in all five moves: none comes apart.
+- The edge of the mouth is a saw now, its points painted by hand in old white, chipped and run.
+- Frame and rams stay in `exo.py`, off the page. About 300 faces over the guide of 2500.
+- **Next:** phase 2, he forces the helm open with his own claws (bones `mask` and `jaw`); which pieces break first.
 
 ## His remarks on round 3 (2027-01-01, 01:35 and 01:38)
 
