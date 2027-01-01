@@ -139,6 +139,16 @@ The pistons are real: barrel on one bone, rod on the other (`ram`, `S.rams`, wor
 - The hooks: two above, one below, in old bone, set deeper inside the steel (`beak_`), hidden in the other half when the mouth is shut. Red on them read as a tongue.
 - [Picture](../../../tools/ares/pictures/war_engine_3.jpg). Hull 2851 faces, 86 bones.
 
+## The hooks and the nod of the helmet (2027-01-01, 06:34)
+
+His words: "Pitch the helmet down a bit so the lower hook is more visible than the too one, and generally make the top hooks a bit more hooked, theyre straight for now, in both models please".
+
+- **Helmet:** turned down 4.5 degrees round the joint of the jaw (`NOD` in `armour.py`), both halves alike, so it still shuts. The lower hook now stands taller in the open mouth than the two above.
+- **Top hooks:** curled back to a point like the bill of a bird of prey, in the naked body and in the machine (`HOOKLINE`, `HOOKR` in `naked.py`). Written in the measure of the head through `unpx`.
+- **Lesson:** the step that removes faces nobody sees (`moves.py`, `seen`) also threw away the tiny tips of the hooks, so they ended blunt. Small bone pieces of the beak now have a limit of their own.
+- **Not done:** the living species ("Before the capture") still has the old straight hooks. The machine has 2892 faces, the guide is 2500: to be trimmed once he approves the look.
+- Checked on the live page only, never in Minecraft. Picture: `tools/ares/pictures/war_engine_4.jpg`.
+
 ## His remarks on round 3 (2027-01-01, 01:35 and 01:38)
 
 - **Armour, for later:** completely **snug**, as little as possible beyond his outline, **chunky, not thin sheets**, **quite stiff**: what lies on a jaw moves with that jaw. More of Eva 01 in the idea. This throws out barracuda, pike and needle.

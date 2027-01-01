@@ -121,7 +121,7 @@ def beak_(B, k0):
         if q.bone.startswith("tongue") or (q.bone == "head" and q.res <= 6): keep.append(q); continue
         if q.bone == "head":
             if not (z < -21 or (q.n[1] < -.25 and mid[2] < -52)): continue
-            q.o = q.o + TILT @ V(0, (-2.7 if z < -21 else -1.55) * HK, 0)
+            q.o = q.o + TILT @ V(0, (-1.7 if z < -21 else -1.2) * HK, 0)
         elif q.bone == "jaw":
             if not (z < -23 or q.n[1] > .15 or q.res > 7.5) or (y < -2.0 and z < -17 and q.res < 7.5): continue
             q.o = q.o + RJ @ V(0, .75 * HK, 0)
@@ -139,7 +139,9 @@ def dressed(heads=10, iron_=None, brows=True, feet=None):
             naked.iron_hand(B, n, s); naked.cap_(B, n, s); naked.legs_(B, n, s)
         mirror(side)
     finally: naked.hide_at, naked.leather, naked.gullet, naked.fan, naked.peel, naked.flap = keep; naked.mesh.finer(1.4)
-    helm(B, brows); top, side = cast(.48), cast(.42, "side"); A_ = [22.5 + 45 * k for k in range(8)]                                       # the throat: three bands of iron from the jaw to the first ring of the neck, fixed below the helm
+    k1 = len(B.quads); helm(B, brows); NOD = rx(-4.5)                                                      # the helm sits pitched down on him: it covers the hooks above and bares the one below (his word, 2027-01-01, 06:34). Turned round the joint of the jaw, both halves alike, so that they still shut
+    for q in B.quads[k1:]: q.o, q.eu, q.ev, q.n = JC + NOD @ (q.o - JC), NOD @ q.eu, NOD @ q.ev, NOD @ q.n
+    top, side = cast(.48), cast(.42, "side"); A_ = [22.5 + 45 * k for k in range(8)]                                       # the throat: three bands of iron from the jaw to the first ring of the neck, fixed below the helm
     for i, (y0, z0, w0, d0, y1, z1, w1, d1) in enumerate(((30.2, -39.5, 5.4, 5.4, 28.8, -44.6, 6.6, 6.2), (28.9, -44.2, 6.0, 5.6, 26.9, -49.2, 7.2, 6.8), (27.0, -48.8, 6.6, 6.0, 25.2, -54.0, 7.4, 6.4))):
         pt = lambda y, z, w, d, a: V(w * math.sin(math.radians(a)), y + d * math.cos(math.radians(a)), z); R0, R1, R2 = ([pt(y, z, w, d, a) for a in A_] for y, z, w, d in ((y0, z0, w0, d0), (y1, z1, w1, d1), (y1, z1, w1 - 1.6, d1 - 1.6)))
         for k in range(8):
