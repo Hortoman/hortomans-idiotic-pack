@@ -7,7 +7,7 @@ HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(HERE), str(HERE.pare
 import numpy as np
 import gaits, fight, grab, chains, exo, blown, naked, bedrock
 from pack_boss import pack_boss, backwards, BP, RP, save
-NAMES = {"1": "War Engine Ares", "3": "Forgotten Abomination"}; HEALTH = {"1": 1940, "3": 940}; FOLDER = {"1": "engine", "3": "abomination"}; SRC = {"1": "hull", "2": "hull", "3": "naked"}
+NAMES = {"1": "War Engine Ares", "3": "Forgotten Abomination"}; HEALTH = {"1": 2130, "3": 1030}; FOLDER = {"1": "engine", "3": "abomination"}; SRC = {"1": "hull", "2": "hull", "3": "naked"}
 # His word, 2027-01-01, 11:04: phases 1 and 2 share one health bar, and the opening of the mouth is only something that happens on the way. So they are ONE entity now: every blow is there twice, shut and open (`o_`), the gaits once with a layer for the loose jaw (`open_`), and the property qol:dress says which pistons are to be seen
 GAITS = ("walk", "trot", "run", "turn_r", "turn_l")
 SIZE = 2.0          # his word, 2027-01-01, 10:33: "needs to be like twice as big". The drawings stay as they are; here everything the script knows of them grows, and the game draws the model twice as large

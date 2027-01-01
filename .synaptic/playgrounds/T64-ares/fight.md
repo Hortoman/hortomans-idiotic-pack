@@ -4,9 +4,24 @@
 
 **Row:** T64 · **Status:** station 2, bodies: naked body, **round 11**, good enough for him to order the armour (2027-01-01, 04:40); **phase 1: the hull; he likes the shape of the armour (06:22); its new steel waits for his look**; the living species: "looks great". **The whole fight is told, below.** Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
 
+## New moves, one bar for the iron, hollow steel (2027-01-01, 11:04 to 13:00, he was asleep for most of it)
+
+**His words, tidied:** armour less flat, more concave and angular, a better texture · phases 1 and 2 in one health bar, the mouth opens half way · the tongue is a grab that goes on into chewing · all moves made anew as with the other bosses · whatever rears up stamps like a sauropod · "the scythe should only move up and down relative to the forearm, to swipe the ground the arm needs to pivot, not the blade" · "iterate on the animations and movement for a while".
+
+- **Steel** (`exo.py`, `armour.py`): every shell is fluted, ridge and fold by turns, rims run out in points; light bends inwards, ridges are bright and chipped, soot and rust sit in the folds, two engraved lines. The cheek is hollow under the brow. 3733 faces: too many, still to be trimmed.
+- **One iron body** `qol:ares_1`, 2130 health; at half he rubs the pistons off (`qol:dress`, clips `o_*`, layers `open_*`), same bar. Inside the script that is still body "2". Naked `qol:ares_3`, 1030.
+- **Blows** (`blows.py`): blade is a hinge; sweep, chop, backward blow, reap, stab come out of shoulder and elbow and run into each other (`boss_flow.js`). The heavy lifting takes .10 to .15 s longer than it did.
+- **Rearing** (stamp, roar, bursting out): slowly up, tail as third leg, elbows behind, then he falls on two pillars, the ground goes up in a ring.
+- **Tongue:** sinks back, quite still, all of him fires; reels you in, four bites, throws you; with 8 health or less you are swallowed.
+- **Drawn again:** running into a wall (rump comes up, sits dazed, shakes his head), struck off balance, leap, gallop rocks more, out of breath.
+- **Two faults found by measuring jerks** (joint acceleration, every move): bones blended by the hand's position made the elbow jump over and the blade with it (now both bones turn the short way, `moves.between`); curves ran on past their last key, so the naked one's jaw once swung right through his skull (now `fight.held`).
+- **Odds** (made-up players): good one in best armour wins 50 of 80, in diamond 4 of 80, everybody else loses; a warden mostly loses. After the mouth opens 41 % of his moves are charges.
+- **Tested:** mocks and both pages only, never in the game. Nothing on main.
+- **Open:** average players last only 50 s (other bosses: about two minutes); the page cannot show whether the new steel is what he means.
+
 ## The fight, as he told it (2027-01-01, 02:20, tidied)
 
-**The names of the phases** (his, 02:23): **1 War Engine Ares · 2 Runaway Ares · 3 Forgotten Abomination · 4 Black Phoenix.**
+**The names of the phases** (his, 02:23; since 11:04 the first two are one body with one bar): **1 War Engine Ares · 2 Runaway Ares · 3 Forgotten Abomination · 4 Black Phoenix.**
 
 **What it means:** a forgotten weapon, left behind by masters long gone, that could never die, found by a player who helps it **without knowing**.
 
