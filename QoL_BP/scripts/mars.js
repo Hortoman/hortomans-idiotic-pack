@@ -177,7 +177,7 @@ export function marsEnter(player, home, cell, spot) {
   return true;
 }
 // Sights (menu): [title, latitude, longitude]
-export const SPOTS = { olympus: ["Olympus Mons", 17.2, 226.2], canyon: ["The canyon floor", -10.5, 287], hellas: ["Hellas basin", -42, 70], pole: ["The north pole", 85, 280] };
+export const SPOTS = { olympus: ["Olympus Mons", 17.2, 226.2], pavonis: ["Pavonis Mons", -1.0, 247], canyon: ["The canyon floor", -10.5, 287], hellas: ["Hellas basin", -42, 70], pole: ["The north pole", 85, 280] };
 // Test jumps inside the temple: [title, key of its place in mars_tomb_data.js]
 export const SITES = { stairs: ["The balcony over the canyon", "stairs"], court: ["The court of the temple", "court"], hall: ["The great hall", "hall"], cell: ["The aliens' cells", "cell"], pharaoh: ["The hall of the coffin", "coffin"], gate: ["The gate under the coffin", "gate"], below: ["Below. Mind your step", "balcony"], stand: ["The summoning place", "stand"], skull: ["The skull", "skull"], mines: ["The mines", "mines"], factory: ["The gate of the factory", "factory_gate"], factory_hall: ["The hall", "factory_hall"], factory_bridge: ["The bridge over the pit", "factory_bridge"], factory_gallery: ["The gallery", "factory_gallery"], factory_quarry: ["The quarry under the cliff", "factory_quarry"] };
 /** Cheats > Mars > "Rebuild the temple": its chunks are forgotten, so the ground and today's temple are laid again as somebody comes near. */

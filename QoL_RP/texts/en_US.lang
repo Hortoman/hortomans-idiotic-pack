@@ -402,3 +402,5 @@ entity.qol:ares_3.name=Forgotten Abomination
 entity.qol:ares_4.name=Black Phoenix
 entity.qol:ares_5.name=Chains of Ares
 entity.qol:black_phoenix.name=Black Phoenix
+item.qol:phoenix_egg=Phoenix Egg
+entity.qol:phoenix_egg_laid.name=Phoenix Egg

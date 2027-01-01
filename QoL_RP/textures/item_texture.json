@@ -196,6 +196,9 @@
     },
     "qol_tantalum_axe": {
       "textures": "textures/items/qol_tantalum_axe"
+    },
+    "qol_phoenix_egg": {
+      "textures": "textures/items/qol_phoenix_egg"
     }
   }
 }

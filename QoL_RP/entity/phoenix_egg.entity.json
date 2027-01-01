@@ -1,0 +1,33 @@
+{
+ "format_version": "1.10.0",
+ "minecraft:client_entity": {
+  "description": {
+   "identifier": "qol:phoenix_egg_laid",
+   "materials": {
+    "default": "entity_alphatest"
+   },
+   "textures": {
+    "s0": "textures/entity/phoenix_egg/phoenix_egg_0",
+    "s1": "textures/entity/phoenix_egg/phoenix_egg_1",
+    "s2": "textures/entity/phoenix_egg/phoenix_egg_2",
+    "s3": "textures/entity/phoenix_egg/phoenix_egg_3"
+   },
+   "geometry": {
+    "default": "geometry.qol_phoenix_egg"
+   },
+   "animations": {
+    "rock": "animation.qol_phoenix_egg.rock"
+   },
+   "scripts": {
+    "animate": [
+     {
+      "rock": "query.property('qol:rocks')"
+     }
+    ]
+   },
+   "render_controllers": [
+    "controller.render.qol_phoenix_egg"
+   ]
+  }
+ }
+}

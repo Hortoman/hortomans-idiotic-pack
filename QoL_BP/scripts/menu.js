@@ -23,6 +23,8 @@ import { isMenuOpen, setMenuOpen } from "./hud.js";
 import { showForm } from "./forms.js";
 import { MENU_ITEM, MENU_SLOT, initMenuItem, readPress, ridden, setGunState, setMountTest, settleMenuItem, wantsItem } from "./hud_buttons.js";
 import { MOUNTS, tame } from "./mounts.js";
+import { befriend } from "./phoenix_nest.js";
+import { hurry } from "./phoenix_egg.js";
 import { spotFor } from "./whistle.js";
 import { sortInventory } from "./extras.js";
 import { dumpMatching } from "./organize.js";
@@ -1136,6 +1138,9 @@ const ITEMS_PAGE = page("Give Mod Items", "Split into 3 groups", ICON("items"), 
     give("Mars Ore Blocks", "Coltan, iron, gold & redstone ores", "textures/blocks/qol_coltan_ore", (p) => ["coltan_ore", "red_terracotta_iron_ore", "white_terracotta_gold_ore", "brown_terracotta_redstone_ore"].map((b) => giveChain(p, "qol:" + b, 4))[0]),
     give("Rusting Iron", "4 cubes, 4 ages, honeycomb & an axe", "textures/blocks/qol_rusted_riveted_iron", (p) => { for (const form of FORMS) for (let age = 0; age < 4; age++) giveChain(p, ironId(form, age, false), 16); giveChain(p, "minecraft:honeycomb", 16); return giveChain(p, "minecraft:iron_axe"); }),
     give("Tantalum Upgrades", "4, with ingots; tap a smithing table", "textures/items/qol_tantalum_upgrade", (p) => { for (let i = 0; i < 4; i++) giveChain(p, "qol:tantalum_upgrade"); giveChain(p, "minecraft:smithing_table"); return giveChain(p, "qol:tantalum", 8); }),
+    action("Nest of the phoenix", "Pavonis Mons, as the one who saved it", "textures/items/qol_phoenix_down", (p) => { if (marsGo(p, "pavonis")) befriend(p); return "close"; }),
+    give("Phoenix Egg", "Needs fire, lava, magma or a campfire", "textures/items/qol_phoenix_egg", (p) => giveChain(p, "qol:phoenix_egg")),
+    action("Hurry my phoenix", "Egg +50 %, chick +30 %, near you", "textures/items/qol_phoenix_egg", (p) => { const n = hurry(p); p.sendMessage(n ? "§7Done." : "§7Nothing of yours to hurry here."); return "close"; }),
     action("Black Phoenix", "Grown and yours: ride it", "textures/items/qol_phoenix_down", (p) => { const l = p.location, v = p.getViewDirection(), n = Math.hypot(v.x, v.z) || 1; try { tame(p.dimension.spawnEntity("qol:black_phoenix", { x: l.x + v.x / n * 7, y: l.y + 0.2, z: l.z + v.z / n * 7 }), p); } catch (e) { p.sendMessage("§cIt does not fit here."); } return "close"; }),
     give("Martian Exo Armour", "The suit, sword & axe of tantalum", "textures/items/qol_martian_exo_chestplate", (p) => ["martian_exo_helmet", "martian_exo_chestplate", "martian_exo_leggings", "martian_exo_boots", "tantalum_sword", "tantalum_axe"].map((k) => giveChain(p, "qol:" + k))[0]),
     give("Coltan & Tantalum", "8 coltan, 8 tantalum, 1 redstone", "textures/items/qol_raw_coltan", (p) => { giveChain(p, "qol:raw_coltan", 8); giveChain(p, "qol:tantalum", 8); return giveChain(p, "minecraft:redstone"); }),

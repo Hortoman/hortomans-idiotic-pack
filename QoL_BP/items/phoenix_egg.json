@@ -1,0 +1,20 @@
+{
+ "format_version": "1.21.60",
+ "minecraft:item": {
+  "description": {
+   "identifier": "qol:phoenix_egg",
+   "menu_category": {
+    "category": "items"
+   }
+  },
+  "components": {
+   "minecraft:icon": {
+    "textures": {
+     "default": "qol_phoenix_egg"
+    }
+   },
+   "minecraft:max_stack_size": 1,
+   "minecraft:hand_equipped": false
+  }
+ }
+}
