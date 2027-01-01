@@ -27,6 +27,12 @@ One phone, one run, a made-up body; no real animal was weighed before and after.
 
 **Who pays for a skin** (official pages, 2027-01-01; not measured): by the old rule everybody, as soon as the world opens, bosses never met included. Since 26.30 phones may load skins on demand ("Texture streaming" in the video settings); whether that covers the animals of a pack nobody says. Advice of the makers: under 100 MB of skins open to be safe, trouble seen above 200; under 800 picture files. Packing a PNG better saves download, never memory. Short sounds lie unpacked in memory; `"stream": true` reads them from the file. **`subpacks`** in the resource pack (`memory_tier` today, `memory_performance_tier` later) give weak phones other files of the same name: memory, not download ([page](https://learn.microsoft.com/en-us/minecraft/creator/documents/buildingsubpacks)); no sounds in them (reported silent). Several forms of one being: [one sheet, a body a form](lean-bodies.md#several-forms-of-one-being-one-sheet-a-body-a-form).
 
+**Lighter files, counted on our own animals and sounds** (2027-01-01; no phone, and nobody has listened):
+- *Clips:* turns with one decimal, places and sizes with two: 32 % off the zip; also dropping keys that a straight line gives back within a quarter of a degree: 39 %, no joint off by more than half a degree. Strays add up along a limb: look at feet and fingertips. Smooth curves (`catmullrom`) are **not** smaller: each key carries its own words. The server's packer (`PackOptimizerConfigPath`) makes a plain zip, `.brpak`: no download saved, game 1.26.40 or later.
+- *Skins:* PNG with a palette, which the game uses itself. With 256 colours or fewer the same paint at half the file (42 of 89 sheets); above, a third of the file but rare colours may go: by eye, skin by skin, and last of all. JPG loses the holes, WebP is in no list. Memory never changes.
+- *Sound:* music stereo, `"stream": true`, Vorbis quality 1: 23 % less (quality 0: 37 %); voices mono, quality 0: 34 % less. From the first recordings. `load_on_low_memory` is dropped since 1.16.
+- *Seconds to open:* a script notes `Date.now()` when it is read and again at the first `playerSpawn`; keep the last ones in a world property and show them on a form. Memory is on screen only in the beta or Preview; a script cannot read it.
+
 ## How it is measured
 
 **The board works on an Android phone** (2.71.0, 2026-12-30): names the right way round, ten seconds counted in every row. The files of `@minecraft/server` 2.5.0 have every script call used here.
