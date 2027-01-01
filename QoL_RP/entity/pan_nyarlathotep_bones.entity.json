@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:client_entity":{"description":{"identifier":"qol:pan_nyarlathotep_bones","materials":{"default":"entity_alphatest"},"textures":{"default":"textures/entity/nyarlathotep/nyarlathotep_bones_a"},"geometry":{"default":"geometry.qol_nyarlathotep_bones"},"scripts":{"scale":"1"},"render_controllers":["controller.render.qol_pantheon"]}}}

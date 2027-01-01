@@ -103,7 +103,7 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 | New Humbaba: Erased | 1707 | 1024x992 | 12 | zoo only | Humbaba, the boss of Babel, to look at only: twelve stages, crouch and tap |
 | Gigatitan | 209 | 256x136 | 2 | events, places | first version; beside the mantis, which stays as it is |
 
-## Another theme, left as they are (9)
+## Another theme, left as they are (11)
 
 | Animal | Boxes | Sheet | Colours | Lives | |
 |---|---|---|---|---|---|
@@ -116,3 +116,5 @@ Only the **body and the paint**; behaviour has its own rows in the [tasks](../..
 | Rock Troll | 9 | 64x80 | 1 | wild |  |
 | Devils Horse | 11 | 64x64 | 1 | wild |  |
 | Idiot | 1 | 64x64 | 1 | events, places |  |
+| Worm of Nyarlathotep | 368 | 256x208 | 14 | events, places |  |
+| Poop Worm of Nyarlathotep | 319 | 256x208 | 2 | events, places |  |

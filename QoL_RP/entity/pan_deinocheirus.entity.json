@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:client_entity":{"description":{"identifier":"qol:pan_deinocheirus","materials":{"default":"entity_alphatest"},"textures":{"default":"textures/entity/qol_deinocheirus_a"},"geometry":{"default":"geometry.qol_deinocheirus_a"},"scripts":{"scale":"1"},"render_controllers":["controller.render.qol_pantheon"]}}}

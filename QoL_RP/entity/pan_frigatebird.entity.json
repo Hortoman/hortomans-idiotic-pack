@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:client_entity":{"description":{"identifier":"qol:pan_frigatebird","materials":{"default":"entity_alphatest"},"textures":{"default":"textures/entity/qol_frigatebird"},"geometry":{"default":"geometry.qol_frigatebird"},"scripts":{"scale":"0.8"},"render_controllers":["controller.render.qol_pan_frigatebird"]}}}

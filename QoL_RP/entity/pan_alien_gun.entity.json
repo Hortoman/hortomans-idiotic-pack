@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:client_entity":{"description":{"identifier":"qol:pan_alien_gun","materials":{"default":"entity_alphatest"},"textures":{"default":"textures/entity/qol_alien_gun"},"geometry":{"default":"geometry.qol_alien_gun"},"scripts":{"scale":"0.55"},"render_controllers":["controller.render.qol_pan_alien_gun"]}}}

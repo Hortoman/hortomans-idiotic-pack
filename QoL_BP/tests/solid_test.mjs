@@ -30,5 +30,5 @@ for (const n of SOLID) {
   }
   ok(kin.every(plain) && seen.length && !texels, `${n}: ${kin.map((m) => `${m} wears ${look[m]?.materials.default}`).join(", ")}; ${seen.length} coats, ${texels} texels with a hole`);
 }
-const extra = Object.keys(look).filter((n) => plain(n) && !SOLID.includes(n.replace(/^still_/, "")) && n !== "zoo_mural"); ok(!extra.length, `nobody wears it without being on the list${extra.length ? ": " + extra : ""}`);
+const extra = Object.keys(look).filter((n) => plain(n) && !SOLID.includes(n.replace(/^(still|pan)_/, "")) && n !== "zoo_mural"); ok(!extra.length, `nobody wears it without being on the list${extra.length ? ": " + extra : ""}`);
 process.exit(bad ? 1 : 0);

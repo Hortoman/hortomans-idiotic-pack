@@ -125,6 +125,8 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | zoo_diag.js | structured JSON diagnostics for zoo load/build/probe runs, summary view, copyable JSON modal & chat dump |
 | zoo_mural.js | the map on the hub's wall with its table: hangs both, asks where to and takes the visitor there (`zooVisit` in zoo.js). Picture, model and entity are made by `tools/zoo_mural.py` |
 | zoo_guide.js | where things are in the zoo, in words: `placeName` for the line under the minimap, `guide` (everything one can go to, with the spot to stand on and what to look at) and the goal that map.js shows while a part is still being built |
+| pantheon.js | the Pantheon as pure data: who stands where, stages, plates, and the choices packed for the QR |
+| pantheon_data.js | written by `make_pantheon.py`: every body with its size, its feet and its words |
 | zoo_land.js | the zoo's layout as a list of block fills: island, two-floor museum, grounds. After changing it, redraw the map on the features page: `python3 tools/zoo_map.py`, and look at it with `python3 tools/zoo_view.py OUTDIR` (`tools/zoo_common.py` reads the plan and block colours for both) |
 | ../../tools/voxel_view.py | camera with sun and shadow for big builds; used by `tools/babel_view.py` (Babel), `tools/town_view.py` and `tools/tomb_view.py` (Mars). `tools/check_blocks.py` tells whether the game knows every block we name (`tools/blocks.json`, Mojang's list) |
 | zoo_island.js | the land of the zoo's island, tile by tile: hills, lake, road, avenues, plots, gates (note: zoo-island). Look: `tools/zoo_island_view.py` |

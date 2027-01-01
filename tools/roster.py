@@ -12,6 +12,12 @@ roster.json, one row per animal, in the order of the zoo's museum:
     house   insects, gods: which house of the zoo has its room; none: the museum. Which hall: HALLS in zoo_catalog.js
     figure  true: no animal to call, only its statue stands in the zoo (the bosses); icon: its portrait, where that has another name
     nomuseum          why it has no room in the zoo
+The Pantheon (the Tests island: every body, standing still) reads the same rows:
+    show    museum, active, archive: what it is for. Archive stands in the Archive, all others in Active; none: active. ONE WORD MOVES A BODY
+    bodies, parts     an animal with several bodies (stages, kinds): their files, and a word for each; "name:3" is the third look of one file
+    plate   a shorter name for the sign; lives: where it lives, when the files do not tell
+    rest    a clip or moment to stand in, when the idle one turns the head aside
+After a change to any of these: python3 QoL_BP/make_pantheon.py (needs numpy). tests/pantheon_test.mjs asks.
 After a change to house, radar, crowd or food: python3 make_zoo.py in QoL_BP, which hands them to the scripts."""
 import json, re
 from pathlib import Path

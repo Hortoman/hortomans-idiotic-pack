@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:client_entity":{"description":{"identifier":"qol:pan_jaekelopterus","materials":{"default":"entity"},"textures":{"default":"textures/entity/qol_jaekelopterus_a"},"geometry":{"default":"geometry.qol_jaekelopterus"},"scripts":{"scale":"0.45"},"render_controllers":["controller.render.qol_pantheon"]}}}

@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:client_entity":{"description":{"identifier":"qol:pan_ant_larva","materials":{"default":"entity_alphatest"},"textures":{"default":"textures/entity/qol_ant_larva"},"geometry":{"default":"geometry.qol_ant_larva"},"scripts":{"scale":"1"},"render_controllers":["controller.render.qol_pantheon"]}}}

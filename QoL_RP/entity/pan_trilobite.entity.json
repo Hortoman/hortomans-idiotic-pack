@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:client_entity":{"description":{"identifier":"qol:pan_trilobite","materials":{"default":"entity_alphatest"},"textures":{"default":"textures/entity/qol_trilobite"},"geometry":{"default":"geometry.qol_trilobite"},"scripts":{"scale":"0.5"},"render_controllers":["controller.render.qol_pantheon"]}}}

@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","minecraft:client_entity":{"description":{"identifier":"qol:pan_poop_worm","materials":{"default":"entity_alphatest"},"textures":{"default":"textures/entity/qol_poop_worm"},"geometry":{"default":"geometry.qol_poop_worm"},"scripts":{"scale":"0.6"},"render_controllers":["controller.render.qol_pantheon"]}}}
