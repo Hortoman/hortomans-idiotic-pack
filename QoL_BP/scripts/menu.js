@@ -912,7 +912,7 @@ function buildZooPage() {
   const items = [
     zooGo("Go to the Zoo (Hub)", "Fast Hub-first load; outer tiles stream", ICON("zoo"), "hall"),
     zooGo("Go to the Grounds", "Test villas, cliffs, pond & track", ICON("zoo_grounds"), "yard"),
-    onlyIn("qol:zoo", action("Map of the Zoo", "Choose an animal or a place", ICON("zoom"), (player) => {
+    onlyIn("qol:zoo", action("Map of the Zoo", "Go to an animal or a place", ICON("zoom"), (player) => {
       system.runTimeout(() => openGuide(player), 1);
       return "async";
     })),
@@ -1449,6 +1449,8 @@ export function openQuickWheel(player) {
     };
   };
 
+  const zooMap = (slot) => ({ slot, label: "Zoo Map\n§7Go anywhere", icon: ICON("zoom"), run: (pl) => { system.runTimeout(() => openGuide(pl), 1); return "close"; } });
+  const mapUpFront = (p) => p.dimension?.id === "qol:zoo" && !ridden(p) && !gunInHand(p);      // then the zoo's map is a key of the first wheel, else of World & Cheats
   const worldsWheelSpec = (p) => {
     const inZoo = p.dimension?.id === "qol:zoo", onMars = p.dimension?.id === "qol:mars";
     const world = () => [buildCheatsPage(), buildWorldsPage()], cheats = () => [buildCheatsPage()];
@@ -1461,8 +1463,8 @@ export function openQuickWheel(player) {
         { slot: 1, label: "Zoo Grounds", icon: ICON("zoo_grounds"), run: (pl) => goZoo(pl, "yard") },
         onMars ? { slot: 2, label: "Come Home\n§7From Mars", icon: ICON("back"), run: mars(marsLeave) } : { slot: 2, label: "Go to Mars", icon: ICON("mars"), run: mars(marsEnter) },
         { slot: 3, label: "Babel Menu", icon: ICON("babel"), run: toPage(() => BABEL_PAGE, world) },
-        inZoo
-          ? { slot: 4, label: "Zoo Map\n§7Find an animal", icon: ICON("zoom"), run: (pl) => { system.runTimeout(() => openGuide(pl), 1); return "close"; } }
+        inZoo && !mapUpFront(p)
+          ? zooMap(4)
           : { slot: 4, label: "Anthills", icon: "textures/items/qol_pheromone", run: toPage(() => ANTHILLS_PAGE, world) },
         whole(buildCheatsPage),
         { slot: 6, label: "Spawn\n§7Mobs", icon: ICON("mobs"), run: toPage(buildSpawnPage, cheats) },
@@ -1486,6 +1488,7 @@ export function openQuickWheel(player) {
         ridden(p)
           ? { slot: 3, label: "Your Mount", icon: "textures/ui/qol_sign_mount", run: (pl) => { openRiddenWheel(pl, true); return "async"; } }
           : gunInHand(p) ? { slot: 3, label: lit("Bayonet", !!bayonet(p)), icon: ICON("tools"), run: (pl) => { fitBayonet(pl); return "stay"; } }
+          : mapUpFront(p) ? zooMap(3)
           : { slot: 3, label: "Creaturepedia", icon: "textures/items/qol_tome", run: (pl) => { openTomeMenu(pl); return "async"; } },
         { slot: 4, label: "Gear & Tools", icon: ICON("tools"), subWheel: gearWheelSpec },
         { slot: 5, label: "Full Menu", icon: ICON("options"), run: (pl) => { openMenu(pl); return "async"; } },

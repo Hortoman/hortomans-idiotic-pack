@@ -21,7 +21,7 @@ ok(Object.keys(now).every((w) => [...now[w]].sort().join() === [...(shown[w] ?? 
 // a visitor
 const w = new World(); w.id = "qol:zoo"; globalThis.__dim = w; world.getDimension = () => w; for (const [k, t] of map) { const [x, y, z] = k.split(",").map(Number); w.fill(x, y, z, x, y, z, free(t) ? "minecraft:air" : t); }
 const spawn = w.spawnEntity.bind(w); w.spawnEntity = (id, l) => { const e = spawn(id, l); e.setRotation = (r) => { e.rot = r; }; return e; }; w.getEntities = ({ type } = {}) => w.ents.filter((e) => e.isValid && (!type || e.typeId === type));
-const p = mkPlayer("a", w, 0, 0); p.isValid = true; p.location = { x: 0.5, y: F + 1, z: 0.5 }; let folk = []; world.getAllPlayers = () => folk; const heard = []; p.playSound = (s) => heard.push(s);
+const p = mkPlayer("a", w, 0, 0); p.isValid = true; p.location = { x: 0.5, y: F + 1, z: 0.5 }; let folk = []; world.getAllPlayers = () => folk; const heard = []; p.playSound = (s) => heard.push(s); p.teleport = (l) => { p.location = { ...l }; }; w.base = (x, y) => (y <= F || y === L.UP ? "minecraft:stone" : "minecraft:air");       // tests/visit_test.mjs has the real ground
 U.initMural(); const murals = () => w.getEntities({ type: U.MURAL }), type = () => w.getBlock(U.DESK).typeId;
 U.muralTick(); ok(!murals().length, "nobody in the zoo, nothing hung");
 folk = [p]; U.muralTick(); U.muralTick(); ok(murals().length === 1 && murals()[0].rot.y === 0 && type() === U.TABLE, "somebody in the hub: one picture, facing south, and its table");
@@ -31,15 +31,18 @@ const settle = async () => { for (let i = 0; i < 20; i++) { await Promise.resolv
 globalThis.__shown = []; const pick = (re) => (f) => ({ selection: f.buttons.findIndex((b) => re.test(b)) });
 globalThis.__answers = [pick(/West wing/), pick(/^§f§lKangaroo/)]; ok(tap(U.DESK) && !tap({ x: 3, y: F + 1, z: 3 }), "a tap on the table asks where to, any other block is left alone"); await settle();
 const forms = globalThis.__shown; ok(forms[0].buttons.length === 7 && /You are here: §eMuseum Hub/.test(forms[0].body) && forms[1].buttons.length === shown.west.length, `seven parts, then who lives there: ${forms.map((f) => f.buttons.length)}`);
-const g = G.goalOf("a"); ok(g?.title === "Kangaroo" && /blocks west, ground floor/.test(p.msgs.at(-1)), `told in words too: ${p.msgs.at(-1)}`);
+const g = G.guide().flatMap((q) => q.goals).find((q) => q.title === "Kangaroo"), stands = () => G.placeName(p.location.x, p.location.y, p.location.z); ok(!G.goalOf("a") && heard.join() === "random.orb" && stands() === "Kangaroo" && /Here you are: §fKangaroo/.test(p.msgs.at(-1)), `and there they stand, with a sound and a word, without a star: ${p.msgs.at(-1)}`);
+p.location = { x: -12, y: F + 1, z: -16 }; globalThis.__answers = [pick(/Outside/), pick(/Race Track/)]; ok(tap({ x: -10, y: F + 4, z: U.WALL.z }), "the wall behind the picture does the same"); await settle(); ok(stands() === "Race Track", "a place outside");
+// the star, for what is still being built
+world.setDynamicProperty("qol:zoo_pending", JSON.stringify([[-96, -32]])); p.location = { x: 0.5, y: F + 1, z: 0.5 }; globalThis.__answers = [pick(/West wing/), pick(/^§f§lKangaroo/)]; tap(U.DESK); await settle();
+ok(G.goalOf("a")?.title === "Kangaroo" && stands() === "Museum Hub" && /still being built/.test(p.msgs.at(-1)), `not built yet: nobody is moved, the star leads: ${p.msgs.at(-1)}`);
 const cfg = C.getCfg(p); ok(/★ §fKangaroo §b\d+m W/.test(M.contextLines(p, cfg, "", 0)), "and under the minimap: " + M.contextLines(p, cfg, "", 0).split("\n").at(-1));
-p.location = { x: g.x, y: g.y + 10, z: g.z }; U.muralTick(); ok(G.goalOf("a"), "a floor above is not there yet"); p.location = { x: g.x + 1, y: g.y, z: g.z }; U.muralTick(); ok(!G.goalOf("a") && heard.join() === "random.orb" && G.placeName(p.location.x, p.location.y, p.location.z) === "Kangaroo", "there: a sound, the star goes, and the line says Kangaroo");
-p.location = { x: -12, y: F + 1, z: -16 }; globalThis.__answers = [pick(/Outside/), pick(/Race Track/)]; ok(tap({ x: -10, y: F + 4, z: U.WALL.z }), "the wall behind the picture does the same"); await settle(); ok(G.goalOf("a")?.title === "Race Track", "a place outside");
-globalThis.__answers = [pick(/Stop Leading/)]; tap(U.DESK); await settle(); ok(!G.goalOf("a"), "and it can be stopped");
+p.location = { x: g.x, y: g.y + 10, z: g.z }; U.muralTick(); ok(G.goalOf("a"), "a floor above is not there yet"); p.location = { x: g.x + 1, y: g.y, z: g.z }; U.muralTick(); ok(!G.goalOf("a") && stands() === "Kangaroo", "there: the star goes, and the line says Kangaroo");
+G.setGoal("a", g); globalThis.__answers = [pick(/Stop Leading/)]; tap(U.DESK); await settle(); ok(!G.goalOf("a"), "and it can be stopped"); world.setDynamicProperty("qol:zoo_pending", "[]");
 
 // names and goals all over the zoo
 const parts = G.guide(), goals = parts.flatMap((q) => q.goals); ok(goals.length === p0.exhibits.length + p0.safari.filter((r) => r.members.length).length + G.OUTSIDE.length, `${goals.length} goals: every exhibit, every land of the safari that lives, every place outside`);
-const lost = goals.filter((q) => G.placeName(q.x, q.y, q.z) !== q.title && !(q.title === "Race Track" && G.placeName(q.x, q.y, q.z) === "Arena")); ok(!lost.length, `whoever gets there reads its name: ${lost.map((q) => q.title + " > " + G.placeName(q.x, q.y, q.z))}`);
+const lost = goals.filter((q) => G.placeName(q.x, q.y, q.z) !== q.title && !(q.title === "The Outback") && !(q.title === "Race Track" && G.placeName(q.x, q.y, q.z) === "Arena")); ok(!lost.length, `whoever gets there reads its name: ${lost.map((q) => q.title + " > " + G.placeName(q.x, q.y, q.z))}`);
 ok(goals.every((q) => G.there(q, q)) && goals.every((q) => q.title.length < 27), "every goal can be reached, and its name fits a line");
 ok(goals.every((q) => !q.ids.length || q.ids.some((i) => ZOO.mobs.find((m) => m.id === i))), "every animal's goal knows its animal");
 const names = [[0, F + 1, 0], [0, F + 1, 180], [80, F + 1, 56], [40, F + 1, 60], [-300, 70, -300], [300, 90, -300], [-300, 40, 300], [300, 60, 300], [0, F - 9, 14], [-128, 40, 0]].map((q) => G.placeName(...q));

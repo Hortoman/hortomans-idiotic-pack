@@ -409,9 +409,11 @@ function goTo(player, dim, where) {
   if (where === "lab" && zooPendingCount()) { say(player, "§7The performance hall is still being built: please wait here."); where = "hall"; }
   player.teleport(SPOTS[where], where === "lab" ? { dimension: dim, rotation: { x: -6, y: 0 } } : { dimension: dim });
 }
+const VISITS = ["visit0", "visit1", "visit2"];
 const unload = (dim) => {
   ahead = undefined;
   for (const name of [...mgrAreas]) {
+    if (VISITS.some((v) => name === AREA + v)) continue;                       // somebody is on the way there
     try { world.tickingAreaManager?.removeTickingArea?.(name); } catch {}
     mgrAreas.delete(name);
   }
@@ -577,6 +579,44 @@ export function zooEnter(player, where = "hall", rebuild = false) {
     system.runTimeout(() => cmd(dim, `fill -2 ${WAIT_Y} -2 2 ${WAIT_Y} 2 air`), 100);
   }, fail), 5);
   return true;
+}
+/** The nearest place to `to` where somebody can stand: firm below, free for feet and head, in no room. */
+function footing(dim, to, p) {
+  const free = (b) => b && (b.isAir || /light_block/.test(b.typeId)), x0 = Math.floor(to.x), z0 = Math.floor(to.z), spots = [];
+  for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) for (let y = -2; y <= 2; y++) spots.push([x, y, z]);
+  for (const [x, y, z] of spots.sort((a, b) => Math.hypot(...a) - Math.hypot(...b))) {
+    const l = { x: x0 + x + 0.5, y: to.y + y, z: z0 + z + 0.5 }, under = dim.getBlock({ ...l, y: l.y - 1 });
+    if (!under || free(under) || under.isLiquid || !free(dim.getBlock(l)) || !free(dim.getBlock({ ...l, y: l.y + 1 }))) continue;
+    if (!p.exhibits.some((e) => Math.abs(l.y - e.y) < 5 && l.x > e.x0 && l.x < e.x1 && l.z > e.z0 && l.z < e.z1)) return x || z ? l : { ...l, x: to.x, z: to.z };
+  }
+}
+const visits = new Map();                                                       // player id -> the ticking area that loads the place
+/** Takes a visitor to a place of the zoo and turns them to `look`, as soon as the land there is loaded; until then they stay where they are. done(why): undefined when they have arrived, else "building", "busy" or "lost". */
+export function zooVisit(player, { to, look }, done) {
+  const dim = dimension();
+  if (!dim || player.dimension.id !== ZOO_ID) return done("lost");
+  if (building || getPendingTiles().some(([x, z]) => to.x >= x && to.x < x + TILE && to.z >= z && to.z < z + TILE)) return done("building");
+  const name = VISITS.find((v) => ![...visits.values()].includes(v));
+  if (busy.has(player.id) || visits.has(player.id) || !name) return done("busy");
+  const near = [-6, 6].flatMap((x) => [-6, 6].map((z) => [Math.floor(to.x) + x, Math.floor(to.z) + z])), here = near.every(([x, z]) => loadedAt(dim, x, z));
+  visits.set(player.id, name);
+  if (!here) addArea(dim, near[0][0], near[0][1], near[3][0], near[3][1], AREA + name, "visit-ta");
+  const end = (why) => {
+    system.runTimeout(() => {                                                   // the visitor's own view keeps the land by then
+      visits.delete(player.id);
+      if (!here) { try { world.tickingAreaManager?.removeTickingArea?.(AREA + name); } catch {} mgrAreas.delete(AREA + name); try { dim.runCommand(`tickingarea remove ${AREA}${name}`); } catch {} }
+    }, here ? 1 : 100);
+    done(why);
+  };
+  whenLoaded(dim, near, () => {
+    try {
+      if (!player.isValid || player.dimension.id !== ZOO_ID) return end("lost");
+      const at = footing(dim, to, plan()); if (!at) return end("lost");
+      const dx = look.x - at.x, dy = look.y - at.y - 1.62, dz = look.z - at.z;
+      player.teleport(at, { dimension: dim, rotation: { x: -Math.atan2(dy, Math.hypot(dx, dz)) * 180 / Math.PI, y: Math.atan2(-dx, dz) * 180 / Math.PI } });
+      end();
+    } catch (e) { warnOnce("zoo-visit", e); end("lost"); }
+  }, () => end("lost"));
 }
 export function zooLeave(player) {
   if (player.dimension.id !== ZOO_ID) { say(player, "§7You are not in the zoo."); return false; }

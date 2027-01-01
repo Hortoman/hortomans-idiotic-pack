@@ -7,14 +7,16 @@ let planOf = () => null;
 export const usePlan = (f) => { planOf = f; };
 const WING = { east: "East wing", west: "West wing", north: "North wing", south: "South wing" };
 const rect = (x0, x1, z0, z1) => ({ x0, x1, z0, z1 });
-/** What stands outside, the small before the large that holds it. `y`: where to stand. */
+const F = FLOOR;
+/** What stands outside, the small before the large that holds it. `to`: where a visitor arrives, `look`: what they then have before them. */
 export const OUTSIDE = [
-  { title: "Arena", ...COURT }, { title: "Race Track", ...TRACK }, { title: "Performance Hall", ...LAB }, { title: "Ruins to Jump", ...rect(38, 96, 83, 124) },
-  { title: "Residence", ...rect(40, 122, -68, -31) }, { title: "Cliffs and Falls", ...rect(33, 121, -124, -69) }, { title: "Mountain", ...rect(56, 124, -196, -125) },
-  { title: "Woods and Trail", ...rect(-112, -29, -114, -29) }, { title: "Lake", ...rect(-130, -38, 30, 132) },
-  { title: "Insect House", ...rect(HOUSE.x - HOUSE.half, HOUSE.x + HOUSE.half, HOUSE.z0, HOUSE.z1) },
-  { title: "Gate to the Overworld", ...rect(-204, -184, -204, -184) }, { title: "Gate to Mars", ...rect(184, 204, -204, -184) }, { title: "Gate to the Nether", ...rect(-204, -184, 184, 204) }, { title: "Gate to the End", ...rect(184, 204, 184, 204) },
-].map(({ title, x0, x1, z0, z1 }) => ({ title, x0, x1, z0, z1, y: FLOOR + 1 }));
+  { title: "Arena", ...COURT, to: [82, F + 1, 75], look: [82, F + 2, 60] }, { title: "Race Track", ...TRACK, to: [47, F + 1, 40], look: [72, F + 1, 40] },
+  { title: "Performance Hall", ...LAB, to: [LAB.stand.x - 0.5, LAB.stand.y, LAB.stand.z - 0.5], look: [110, F + 4, 99] }, { title: "Ruins to Jump", ...rect(38, 96, 83, 124), to: [40, F + 1, 103], look: [66, F + 5, 103] },
+  { title: "Residence", ...rect(40, 122, -68, -31), to: [81, F + 1, -32], look: [81, F + 5, -50] }, { title: "Cliffs and Falls", ...rect(33, 121, -124, -69), to: [62, F + 1, -71], look: [84, F + 12, -98] }, { title: "Mountain", ...rect(56, 124, -196, -125), to: [78, F + 6, -128], look: [90, F + 44, -161] },
+  { title: "Woods and Trail", ...rect(-112, -29, -114, -29), to: [-31, F + 1, -30], look: [-60, F + 3, -42] }, { title: "Lake", ...rect(-130, -38, 30, 132), to: [-39, F + 2, 75], look: [-86, F + 1, 82] },
+  { title: "Insect House", ...rect(HOUSE.x - HOUSE.half, HOUSE.x + HOUSE.half, HOUSE.z0 - 8, HOUSE.z1), to: [HOUSE.x, F + 1, HOUSE.z0 - 7], look: [HOUSE.x, F + 6, HOUSE.z0] },
+  ...[["the Overworld", -1, -1], ["Mars", 1, -1], ["the Nether", -1, 1], ["the End", 1, 1]].map(([name, sx, sz]) => ({ title: `Gate to ${name}`, ...rect(Math.min(sx * 184, sx * 204), Math.max(sx * 184, sx * 204), Math.min(sz * 184, sz * 204), Math.max(sz * 184, sz * 204)), to: [sx * 193, F + 1, sz * 185], look: [sx * 194, F + 4, sz * 194] })),
+].map(({ title, x0, x1, z0, z1, to, look }) => ({ title, x0, x1, z0, z1, y: F + 1, to: { x: to[0] + 0.5, y: to[1], z: to[2] + 0.5 }, look: { x: look[0] + 0.5, y: look[1], z: look[2] + 0.5 } }));
 const inside = (r, x, z, more = 0) => x >= r.x0 - more && x <= r.x1 + 1 + more && z >= r.z0 - more && z <= r.z1 + 1 + more;
 const wingAt = (p, x, z) => { const a = Math.abs(x), b = Math.abs(z), w = a >= b ? (x > 0 ? "east" : "west") : z > 0 ? "south" : "north"; return Math.min(a, b) <= 22 && Math.max(a, b) <= (p.ends[w] ?? 0) + 4 ? w : null; };
 const cleaned = (title) => title.split("\n")[0].split("\u00a7")[0].trim();
@@ -40,19 +42,28 @@ export function placeName(x, y, z) {
   return OUTSIDE.find((r) => inside(r, x, z))?.title ?? "Zoo Island";
 }
 
-/** Everything one can be led to, by part of the zoo: [{ title, goals: [{ title, note, x, y, z, ids, at }] }]. x and z are where the visitor stands, `at` the ground that counts as there. */
+const OUT = { 2: [0, -1], 3: [0, 1], 4: [-1, 0], 5: [1, 0] };                                  // the way a sign looks: towards the visitor
+const size = (m) => (m.w ?? 1) ** 2 * (m.h ?? 1) * (m.still?.age === "young" ? 0.1 : m.still?.age === "teen" ? 0.4 : 1);
+/** Where one stands before a room: `back` steps from its sign, beside the post on the side of the animal that fills the room, and looking at it. */
+function before(e, back) {
+  const [ox, oz] = OUT[e.face], sx = e.sign.x + 0.5, sz = e.sign.z + 0.5, main = [...e.members].sort((a, b) => size(b) - size(a))[0];
+  const look = { x: main.spot.x, y: (main.y ?? e.y + 1) + Math.min((main.h ?? 1) / 2, 2), z: main.spot.z }, side = (ox ? look.z - sz : look.x - sx) < 0 ? -2 : 2;
+  return { to: { x: sx + ox * back + (ox ? 0 : side), y: e.y + 1, z: sz + oz * back + (ox ? side : 0) }, look };
+}
+/** Everything one can go to, by part of the zoo: [{ title, goals: [{ title, note, x, y, z, ids, at, to, look }] }]. `to` is where the visitor arrives and `look` what they look at; x, y, z and `at` are the place and the ground the star of the minimap leads to. */
 export function guide() {
   const p = planOf(); if (!p) return [];
   const of = (e) => {
-    const down = e.wing === "basement", flat = e.wing === "east" || e.wing === "west", mx = (e.x0 + e.x1) / 2, mz = (e.z0 + e.z1) / 2, off = e.floor > 0 ? 5 : 3;
-    return { title: e.title, note: down ? "the stairs beside the east chests" : e.floor > 0 ? "upstairs" : "ground floor", x: flat || down ? mx : mx > 0 ? off : -off, y: e.y + 1, z: down ? e.z0 - 2 : flat ? (mz > 0 ? off : -off) : mz, ids: e.members.map((m) => m.alive ?? m.id) };
+    const down = e.wing === "basement", v = before(e, down ? 2.5 : e.floor > 0 ? 2 : 3);
+    return { title: e.title, note: down ? "in the basement" : e.floor > 0 ? "upstairs" : "ground floor", ...v.to, ...v, ids: e.members.map((m) => m.alive ?? m.id) };
   };
+  const landing = (r) => { const to = { x: r.sign.x + 1.5, y: r.y + 1, z: r.sign.z + 0.5 - r.into * 3 }; return { ...to, to, look: { x: r.sign.x + 8, y: r.y + 3, z: r.front + r.into * 20 } }; };      // right of the sign: left of it stands the lookout
   const near = (g) => ({ ...g, at: rect(g.x - 6, g.x + 5, g.z - 6, g.z + 5) });
   const order = (e) => e.floor * 1000 + Math.max(Math.abs(e.x0 + e.x1), Math.abs(e.z0 + e.z1));
   const wing = (key, title) => ({ key, title, goals: p.exhibits.filter((e) => e.wing === key).sort((a, b) => order(a) - order(b)).map((e) => near(of(e))) });
   return [...Object.entries(WING).map(([k, t]) => wing(k, t)), wing("basement", "Basement"),
-    { key: "safari", title: "Safari", goals: p.safari.filter((r) => r.members.length).map((r) => near({ title: cleaned(r.title), note: "through the basement, down its long stairs", x: r.sign.x, y: r.sign.y, z: r.sign.z, ids: r.members.map((m) => m.id) })) },
-    { key: "outside", title: "Outside", goals: OUTSIDE.map((r) => ({ title: r.title, note: "on the island", x: (r.x0 + r.x1 + 1) / 2, y: r.y, z: (r.z0 + r.z1 + 1) / 2, ids: [], at: r })) }];
+    { key: "safari", title: "Safari", goals: p.safari.filter((r) => r.members.length).map((r) => near({ title: cleaned(r.title), note: "deep under the basement", ...landing(r), ids: r.members.map((m) => m.id) })) },
+    { key: "outside", title: "Outside", goals: OUTSIDE.map((r) => ({ title: r.title, note: "on the island", x: (r.x0 + r.x1 + 1) / 2, y: r.y, z: (r.z0 + r.z1 + 1) / 2, ids: [], at: r, to: r.to, look: r.look })) }];
 }
 
 // ---- one goal a player

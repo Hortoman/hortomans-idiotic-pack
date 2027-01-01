@@ -1,10 +1,10 @@
 // The map of the zoo on the front of the north wing, west of its door: seen from the hub. The picture is `qol:zoo_mural`, painted by tools/zoo_mural.py from the plan the game builds.
-// Under it stands a map table: a tap on it (or on the wall behind the picture) asks where to, and the minimap leads there (zoo_guide.js). Both are put back when missing, so a rebuild of the zoo costs nothing. Only mock-tested.
+// Under it stands a map table: a tap on it (or on the wall behind the picture) asks where to, and takes the visitor there (zoo_guide.js says where that is, zooVisit in zoo.js does it). Both are put back when missing, so a rebuild of the zoo costs nothing. Only mock-tested.
 import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { FLOOR } from "./zoo_land.js";
 import { ZOO } from "./zoo_data.js";
-import { ZOO_ID, plan, isZooBuilding } from "./zoo.js";
+import { ZOO_ID, plan, isZooBuilding, zooVisit } from "./zoo.js";
 import { guide, goalOf, placeName, setGoal, there, usePlan } from "./zoo_guide.js";
 import { showForm } from "./forms.js";
 import { timed } from "./ruler.js";
@@ -40,11 +40,15 @@ export function muralTick() {
   const dim = hub(); if (dim) hang(dim);
 }
 
-const DIRS = ["south", "south-west", "west", "north-west", "north", "north-east", "east", "south-east"];
-function lead(p, g) {
-  setGoal(p.id, g);
-  const l = p.location, dx = g.x - l.x, dz = g.z - l.z, deg = (Math.atan2(-dx, dz) * 180 / Math.PI + 360) % 360;
-  say(p, `§e${g.title}§f: ${Math.round(Math.hypot(dx, dz))} blocks ${DIRS[Math.round(deg / 45) % 8]}, ${g.note}. §7The star on your minimap leads you there.`);
+/** Takes them there. Where the zoo is not built yet, the star on the minimap leads there instead. */
+function visit(p, g) {
+  let waits = true; system.runTimeout(() => { if (waits) say(p, `§7On the way to §f${g.title}§7...`); }, 10);
+  zooVisit(p, g, (why) => {
+    waits = false; setGoal(p.id);
+    if (!why) { say(p, `§aHere you are: §f${g.title}`); try { p.playSound("random.orb"); } catch {} return; }
+    if (why === "building") { setGoal(p.id, g); say(p, `§e${g.title}§f is still being built. §7The star on your minimap leads you there.`); return; }
+    say(p, why === "busy" ? "§7Somebody is on the way already. Try again in a moment." : `§cNo firm ground found at ${g.title}. §7You stay where you are.`);
+  });
 }
 function list(p, title, body, rows, back) {
   const f = new ActionFormData().title(title).body(body);
@@ -55,10 +59,10 @@ const iconOf = (ids) => ids.map((id) => ZOO.mobs.find((m) => m.id === id)?.icon)
 /** Where to? First the part of the zoo, then the animal or the place. */
 export function openGuide(p, back) {
   const l = p.location, now = goalOf(p.id), again = () => openGuide(p, back);
-  list(p, "Map of the Zoo", `§fYou are here: §e${placeName(l.x, l.y, l.z)}${now ? `\n§fOn your way to: §e${now.title}` : ""}\n§7Choose, and the star on your minimap leads you there.`, [
+  list(p, "Map of the Zoo", `§fYou are here: §e${placeName(l.x, l.y, l.z)}${now ? `\n§fOn your way to: §e${now.title}` : ""}\n§7Choose, and you are there.`, [
     ...(now ? [["§f§lStop Leading Me", "textures/ui/menu/reset", () => { setGoal(p.id); say(p, "§7No goal any more."); }]] : []),
     ...guide().filter((part) => part.goals.length).map((part) => [`§f§l${part.title}§r\n§7${part.goals.length} ${part.key === "outside" ? "places" : part.key === "safari" ? "lands with animals" : "animals"}`, iconOf(part.goals.flatMap((g) => g.ids)) ?? "textures/ui/menu/zoo_grounds",
-      () => list(p, part.title, "Where to?", part.goals.map((g) => [`§f§l${g.title}§r\n§7${g.note}`, iconOf(g.ids), () => lead(p, g)]), again)]),
+      () => list(p, part.title, "Where to?", part.goals.map((g) => [`§f§l${g.title}§r\n§7${g.note}`, iconOf(g.ids), () => visit(p, g)]), again)]),
   ], back);
 }
 
