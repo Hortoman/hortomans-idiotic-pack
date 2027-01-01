@@ -178,6 +178,9 @@ ok(lazy.ents.filter((e) => e.isValid !== false && e.alive !== false).length <= n
 Z.tend(lazy, p, [{ x: 900, y: F, z: 900 }]); system.__flush();
 ok(!lazy.ents.filter((e) => e.isValid !== false && e.alive !== false).length, "nobody near: no animals at all");
 const walk = (dx, dz, n) => [...Array(n).keys()].every((i) => ["air"].some((t) => is(i * dx, F + 1, i * dz, t)));
+{ const put = (tags) => { const e = lazy.spawnEntity("qol:maip", { x: 40, y: F + 1, z: 9 }); for (const t of tags) e.addTag(t); return e; }, here = (e) => e.isValid !== false && lazy.ents.includes(e);
+  const gone = [["qolzoo_maip"], ["qolzoo_look_termite_king", "qolzoo_calm"], ["qolzoo_safari_valley_maip_0"], ["qolzoo_still_east0a92_1"]].map(put), stay = [["qolzoo_race"], ["qolzoo_fight", "qol_arena_red"], ["qolzoo_lab"], ["qolzoo_mural"], ["qolzoo_tame", "qolzoo_calm"], ["qolzoo_settler_3"], ["pet"], []].map(put);
+  Z.tend(lazy, p, [{ x: 900, y: F, z: 900 }]); system.__flush(); ok(!gone.some(here), `what an older zoo left standing goes: ${gone.filter(here).map((e) => [...e.tags])}`); ok(stay.every(here), "racers, fighters, the lab's, the map, settlers, and everybody's own animals stay"); for (const e of stay) e.remove(); }
 ok([["east", 1, 0], ["west", -1, 0], ["south", 0, 1], ["north", 0, -1]].every(([n, x, z]) => walk(x, z, p.ends[n] + L.DOME.cap - 1)), "from spawn you can walk all four wings and out of their far ends");
 ok([[1, 1], [1, -1], [-1, 1], [-1, -1]].every(([x, z]) => walk(x, z, 29)), "and diagonally to all four corners");
 ok(L.CHESTS.every((c) => is(c.x, c.y, c.z, "air") || w.typeAt(c.x, c.y, c.z) === "minecraft:air"), "the chest places are free: " + L.CHESTS.length);

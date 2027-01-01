@@ -381,7 +381,10 @@ export const nearBoxes = (p, places, range = NEAR_IN) => [...p.exhibits, ...p.sa
 /** Fills the near ones, empties the far ones. The band between the two ranges stays as it is. */
 export function tend(dim, p, places, open = () => true) {
   const keep = new Set(nearBoxes(p, places, NEAR_OUT).map(tagOf)), mine = new Set(p.boxes.map(tagOf));
-  try { for (const m of dim.getEntities({})) if (m.getTags().some((t) => mine.has(t) && !keep.has(t))) m.remove(); } catch (e) { warnOnce("zoo-far", e); }
+const OTHERS = /^qolzoo_(race|fight|lab|mural|calm|tame|wild|settler_.*)$/;      // tags of what is not an exhibit: each has its own keeper
+  // gone as well: what an older zoo put up and this one does not know. It can come back with its chunk after the rebuild has passed, and stood there for ever
+  const old = (t) => t.startsWith("qolzoo_") && !mine.has(t) && !OTHERS.test(t);
+  try { for (const m of dim.getEntities({})) if (m.getTags().some((t) => (mine.has(t) && !keep.has(t)) || old(t))) m.remove(); } catch (e) { warnOnce("zoo-far", e); }
   populate(dim, p, loadedBoxes(dim, nearBoxes(p, places)).filter(open));
 }
 
