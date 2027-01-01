@@ -44,7 +44,22 @@ So sleep, leaders and slow searches save nothing that shows there. A cow costs w
 - never deletes the record while the body lives
 - on loading mends both ways: a record without a body, a body without a record, two bodies of one record (keep the higher number)
 
-Only the first half is measured; the three rules follow from it and are not built. Simplest way first, not compared yet: no record at all. An animal of ours without `minecraft:despawn` sleeps with its land and is there on return ([who stays and who leaves](spawns.md#who-stays-and-who-leaves)). A record is only needed for what must happen while nobody looks.
+Only the first half is measured; of the rules, the number was tried afterwards (below); the other two follow from it.
+
+**Animals that must still be there: no record (raced 2027-01-01).** 200 animals of ours, the player away, ten rounds with three clean stops and seven kills, on the official server at the smallest simulation distance, no phone:
+
+| | Asleep with their land | A record, and a body near the player |
+|---|---|---|
+| Lost or twice | 0 | 0 |
+| No body after he walked through | 0 | 14 to 56 |
+| Script at each pass, 99th of 100 | 2 ms | 6 to 9 ms |
+
+- **How:** no `minecraft:despawn` in the file ([who stays and who leaves](spawns.md#who-stays-and-who-leaves)). Each awake animal gets the time written on it once a second, a tenth of the herd at a time. Time older than 30 seconds: it slept. Then it is put somewhere else round its home, only if the old and the new place are both out of sight; else it stays.
+- **Store moments, not counters:** when it was born, when it ate. Age and hunger are then a subtraction and never have to be mended.
+- **Why the record leaves holes:** awake land ends 64 to 80 blocks away and nothing may appear in front nearer than 64, so there is a second or two to place a body.
+- **If there is a record, the number is needed:** without it the 200 had 302 bodies after four rounds.
+- A record is for what must **happen** while nobody looks: a herd that travels, a hunt.
+- Nobody takes these animals away, so their number needs a ceiling of ours. Not tried: a larger simulation distance, and whether the owner of a tamed one is kept (the player made of script is somebody new at each start).
 
 **Slopes for wide bodies (2026-12-31).** Level from side to side, never a step over a corner, and they leave a road on the level before they drop; otherwise they cut the road in two. The digger of nests needs the whole box loaded, so the width in chunks is the risk, not the number of blocks: dig storey by storey, the lowest last, and open the mouths at the end (planned for the [super nests](../game/hortoark-nests.md), never dug).
 
