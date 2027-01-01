@@ -10,7 +10,7 @@ Everything else that is built waits for his test: [waiting](waiting.md).
 
 | id | status | title | home | from | note | updated |
 |---|---|---|---|---|---|---|
-| T64 | [ ] | Ares, the war engine, last of the four bosses before the Demiurge: naked body, round 11, the iron hull of phase 1 with working pistons (his choice), the living species, and the whole fight as he told it, on the branch `hold/ares`, nothing on main until he says so; **next: polish the Black Phoenix model**, trim the hull to 2500 faces, then the break of the jaw pistons | [fight](../playgrounds/T64-ares/fight.md) | him, 2027-01-01 | [boss pipeline](../knowledge/building/boss-pipeline.md) | 2027-01-01 |
+| T64 | [ ] | Ares, the war engine, last of the four bosses before the Demiurge: naked body, round 11, the iron hull of phase 1 with working pistons (his choice), the living species, and the whole fight as he told it, on the branch `hold/ares`, nothing on main until he says so; **phases 1 to 3 can be fought** (mocks and a private page); **next: the lava pit and the room on Mars**, then the ending with the Black Phoenix and its polish, trimming the faces, songs | [fight](../playgrounds/T64-ares/fight.md) | him, 2027-01-01 | [boss pipeline](../knowledge/building/boss-pipeline.md) | 2027-01-01 |
 
 ## Postponed by him
 

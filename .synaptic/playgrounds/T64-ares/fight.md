@@ -27,6 +27,24 @@
 - **The armour goes both ways:** his ramming cracks it on the walls in phase 2, molten metal finishes it, he tears off the glowing plates.
 - My eight ideas for a fight against the bird (clumsy flight, stoop, falling feathers, updraft, tail grab, chains, last iron, mercy) are **not taken**; the mercy lives on in his ending.
 
+## The fight stands, phases 1 to 3 (2027-01-01, 09:10; his order: "Start building the fight")
+
+**Play it:** [private page](https://claude.ai/artifact/MVMZ2LkaUW7S8YeNthT4o2), slug `a5ec43b3-58e9-4afb-92d7-b369db185409`, made by `node tools/ares/arena/build.mjs`: the real script, kit, models and moves. [Picture](../../../tools/ares/pictures/fight_1.jpg). **Never on the public arena without his word.**
+
+**Files:** moves `tools/ares/fight.py`, packer `tools/ares/install.py` (`2:butt,ram` for a few), script `QoL_BP/scripts/ares.js`, tests `QoL_BP/tests/ares_test.mjs`, `ares_card.mjs`. In the game: Boss Tests, page Ares. Ids `qol:ares_1..3`, health 400 / 440 / 400.
+
+| Phase | Moves |
+|---|---|
+| 1 | ram, headbutt, blade left and right, both fists, drop, back, leap |
+| 2 | the same, with an open mouth: bite, tongue, both blades, the stab; **43 % charges** |
+| 3 | all of it, and the frenzy |
+
+- **Ram into a wall:** he lies there and it costs him 7 % of his own health. That is the trick of the fight.
+- **The stab:** he lifts you on the scythe and throws you; with 8 health or less he swallows you.
+- **Changes:** 1 to 2, he rubs his face on the ground, claws the pistons off and roars (8.4 s); 2 to 3, he falls, still biting, silence, then bursts out naked (7.5 s). Nobody is hurt meanwhile.
+- **Tried only in mocks and on the page**, never in Minecraft. All of `ares_test.mjs` ok; every blow hits who stands still (67 to 100 %); ways out 2 to 9 of 12, fewest at both fists.
+- **Missing:** the room on Mars, the lava pit and the corner he cuts (now he topples where he stands), the chains that hold him, the lever, **the whole ending with the bird**, songs and voices, the general boss tests, the number of faces (hull 3525, naked 2721, guide 2500).
+
 ## How one phase becomes the next (his words, 2027-01-01, 07:37, tidied). Newer than the table above; where they differ, this counts
 
 - **Phases 1 and 2 use the same model.** What changes is the mouth: the pistons that keep it shut.
@@ -282,12 +300,12 @@ Naked 2663 faces, steel 2704 (guide 2500), sheets 1024 x 1024 and **2048 x 1024,
 ## Stations
 
 - [ ] 1. Ask him (body, armour, reveal, place answered; the rest is listed above)
-- [ ] 2. Bodies (naked: round 1 drawn; armour after his yes to the naked one)
-- [ ] 3. Moves
-- [ ] 4. Export and pack
-- [ ] 5. Reach
-- [ ] 6. Script
-- [ ] 7. Fairness
+- [x] 2. Bodies (naked: round 1 drawn; armour after his yes to the naked one)
+- [x] 3. Moves (bird missing)
+- [x] 4. Export and pack (bird missing)
+- [x] 5. Reach
+- [x] 6. Script (phases 1 to 3)
+- [x] 7. Fairness (his hands have the last word)
 - [ ] 8. Report card
 - [ ] 9. Look at a fight
 - [ ] 10. Senses
