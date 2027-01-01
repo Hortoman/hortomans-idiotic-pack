@@ -59,10 +59,10 @@ for f in sorted(RP.glob("entity/*.entity.json")):
     if k in ("hydra_r", "hydra_l"): clips |= {n: anims[a] for n, a in d["animations"].items() if n.startswith("j") and a in anims}; more["jolt"] = 1          # what is laid over the gallop
     if k == "hydra_goop": clips = {"0": anims[d["animations"]["run"]]}; more["small"] = .17; s = 1
     if k in ("hydra_r", "hydra_l"): more["hide"] = {"hydra_r": ["*L", "wt*", "lace"], "hydra_l": ["*R", "cd*", "lace"]}[k]
-    if k in ("ares_1", "ares_2"): more["hide"] = {"ares_1": ["jbc_*", "jbr_*", "jbo_*", "jbj_*"], "ares_2": ["jwc_*", "jwr_*"]}[k]          # the pistons of his mouth: whole, then blown
     if "dress" in d["geometry"]: more["dress"] = 1; clips |= {"dress": anims[a] for n, a in d["animations"].items() if n == "dress"}          # a second look for the same bones
+    if k == "ares_1": more |= dict(dress=1, hides=[["jbc_*", "jbr_*", "jbo_*", "jbj_*"], ["jwc_*", "jwr_*"]]); clips |= {"open" + next(n[1:] for n, b in d["animations"].items() if re.fullmatch(r"a\d+", n) and b.endswith("." + g[5:])): anims[a] for g, a in d["animations"].items() if g.startswith("open_")}          # one body, two looks: the pistons of his mouth whole, then blown, and the gaits with the jaw hanging
     if "erased" in k: coats = coats[::2] + coats[-1:]; more["every"] = 2
-    moves(k, clips); INDEX[i] = dict(g=[geo(g) for g in d["geometry"].values()], a="a_" + k, t=[tex(t) for t in coats], s=float(s), **more)
+    moves(k, clips); INDEX[i] = dict(g=[geo(g) for g in d["geometry"].values()] * (2 if "hides" in more else 1), a="a_" + k, t=[tex(t) for t in coats], s=float(s), **more)
 for m in figures.PACK:
     d = json.loads((RP / f"entity/{m}.entity.json").read_text())["minecraft:client_entity"]["description"]; A = d["animations"]; clips = {q: anims[A[n]] for q, n in (("walk", "walk"), ("attack", "attack")) if n in A and A[n] in anims}
     moves(m, clips | {"dead": figures.DEAD}); INDEX[f"qol:{m}"] = dict(g=[geo(list(d["geometry"].values())[0])], a="a_" + m, t=[tex(list(d["textures"].values())[0])], s=float(d.get("scripts", {}).get("scale", 1)))

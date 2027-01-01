@@ -16,7 +16,7 @@ HAND, FOOT = V(16, 6.5, -15), V(11.5, 2.9, 27.5)
 KIND = {
     "walk": dict(n=24, stride=40., land=dict(hl=.27, fl=0., hr=.77, fr=.5), duty=(.68, .68), lift=(8., 6.), lead=(13., 15.), amp=(1.5, 2.0, 3.6, 2.6), low=-2.0, twist=(9., 6.), nod=6.5, lag=.10, bend=2.2, bank=3.5, flex=0.),
     "trot": dict(n=14, stride=56., land=dict(hl=.46, fl=0., hr=.94, fr=.51), duty=(.46, .44), lift=(9., 8.), lead=(14., 14.), amp=(3.0, 2.2, 2.8, 1.0), low=-3.0, twist=(9., 6.), nod=8.5, lag=.14, bend=3.0, bank=6., flex=0.),
-    "run": dict(n=14, stride=104., land=dict(fl=0., fr=.11, hl=.42, hr=.54), duty=(.29, .27), lift=(13., 12.), lead=(19., 15.), amp=(4.8, 8.5, 3.0, .8), low=-3.5, twist=(6., 5.), nod=11., lag=.13, bend=3.0, bank=10., flex=12.),
+    "run": dict(n=14, stride=104., land=dict(fl=0., fr=.11, hl=.42, hr=.54), duty=(.29, .27), lift=(13., 12.), lead=(19., 15.), amp=(5.6, 11.5, 3.0, .8), low=-3.5, twist=(6., 5.), nod=13., lag=.13, bend=3.0, bank=10., flex=15.),
 }
 # Phase 3, naked (his word, 10:27: "from the lower weight, make naked Ares have a more bovine gait"). Cattle: four clear beats, the hind foot comes down in the print of the fore, the hip of the free leg drops, the head hangs low and nods; they gallop transversely with the back held stiff, so the whole beast rocks like a horse of wood (vanat.ahc.umn.edu/gaits), tail up. He stands higher, steps longer, is less time on the ground
 BULL = {

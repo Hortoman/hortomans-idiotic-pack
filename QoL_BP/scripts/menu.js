@@ -979,7 +979,7 @@ const NYAR_PAGE = page("Nyarlathotep §7(BETA)", "Boss without a home yet. Flat 
 
 const ARES_PAGE = page("Ares §7(BETA)", "Boss without a home yet. Flat open ground, 50 wide", ICON("mars"), [
   BOSS_KIT,
-  ...[[1, "War Engine Ares", "The whole fight, first body to last"], [2, "Runaway Ares", "Nothing holds his mouth. Let him run into walls"], [3, "Forgotten Abomination", "Naked, and nothing stops him"]].map(([n, name, sub]) => action(`Phase ${n}: ${name}`, sub, ICON("tools"), (player) => { try { aresHere(player, n); } catch (e) { warnOnce("ares-here", e); } return "close"; })),
+  ...[[1, "War Engine Ares", "The whole fight, first body to last"], [2, "his mouth open", "The same Ares from half his health. Let him run into walls"], [3, "Forgotten Abomination", "Naked, and nothing stops him"]].map(([n, name, sub]) => action(`Phase ${n}: ${name}`, sub, ICON("tools"), (player) => { try { aresHere(player, n); } catch (e) { warnOnce("ares-here", e); } return "close"; })),
   action("Take him away", "Ends the fight", ICON("back"), (player) => { aresAway(player); return "close"; }),
 ]);
 
