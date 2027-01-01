@@ -54,7 +54,7 @@ function driftStep() {
     } catch { drifting.delete(id); }
   }
 }
-function drift(p) {
+export function drift(p) {
   if (!valid(p)) return;
   drifting.set(p.id, p); try { p.addEffect("slow_falling", 60, { showParticles: false }); } catch { /* */ }
 }

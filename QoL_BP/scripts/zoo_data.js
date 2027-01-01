@@ -1628,6 +1628,7 @@ export const ZOO = {
   "qol:pheromone",
   "qol:poop",
   "qol:poop_bomb",
+  "qol:phoenix_reins",
   "qol:portable_radio",
   "qol:postal_rifle_copper",
   "qol:postal_rifle_gold",

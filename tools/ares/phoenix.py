@@ -151,6 +151,32 @@ def hover(S): return strokes(S, 18, 44., 9., (1.45, 1.35), .5, 2.4, post="wide",
 def glide(S):
     """wings held, and even so nothing stands still: it rides up and down on the air, and the wave goes on through it, slowly"""
     return [bird(S, y=3. * SIN(2 * u), pitch=-1 - 2.6 * SIN(2 * u, .22), roll=4 * SIN(u, .1), yaw=1.5 * SIN(u, .2), chest=(2.2 * SIN(2 * u, .34), 1.5 * SIN(u, .25), 1.5 * SIN(u, .2)), neck=(6 + 3 * SIN(2 * u, .1), 7 * SIN(u, .4), 0), arch=4., head=(-4 - 2 * SIN(2 * u, .2), 6 * SIN(u, .5), -3 * SIN(u, .15)), jaw=4, wave=1.9, kick=.8, stream=.92, t=2 * u, ph=2 * u, beat=(.20, .18), apart=.2, twist=5., wings=dict(f=[(0, "out")], b=[(0, "out")])) for u in np.arange(120) / 120]
+# ---- ridden (the owner, 22:24): whoever sits on it sits still in the saddle, so in these clips the saddle stands still and everything else moves round it
+SADDLE = V(0, 49, 4)
+def held(P):
+    d = SADDLE - P.at("chest", V(0, 50, 2)); [P.need(b) for b in P.S.names()]
+    for b in P.S.names():
+        if b != "root": P.H[b] = P.H[b] + d
+    return P
+def soar(S): return [held(P) for P in glide(S)]
+FLAP = 26
+def flap(S):
+    """one beat out of the glide and back into it: first pair, second pair (phoenix_ride.js pushes at the same ticks)"""
+    G, out = glide(S), []
+    for i, P in enumerate(strokes(S, FLAP, 2., 8., (1.45, 1.35), .45, 3.0, neck=5., arch=4., head=-4., swing=9.)):
+        k = ease(min(1., (i + 1) / 3)) * ease(min(1., (FLAP - i) / 7)); held(P); Q = held(G[i]); N = Pose(S)
+        for b in S.names(): P.need(b); Q.need(b)
+        for b in S.names():
+            par = S[b]["par"]
+            if par is None: N.R[b], N.H[b] = P.R[b], P.H[b]; continue
+            la, lb = Q.R[par].T @ Q.R[b], P.R[par].T @ P.R[b]; N.R[b] = N.R[par] @ between(la, lb, k); oa, ob = Q.R[par].T @ (Q.H[b] - Q.H[par]), P.R[par].T @ (P.H[b] - P.H[par]); N.H[b] = N.H[par] + N.R[par] @ (oa * (1 - k) + ob * k)
+        out.append(held(N))
+    return out
+def stoop(S): return [held(bird(S, pitch=2 + 1.2 * SIN(u), roll=1.5 * SIN(u, .2), neck=(4, 2 * SIN(u, .3), 0), head=(-3, 0, 0), jaw=3, wave=.9, stream=1., kick=.8, t=u, now=u, ph=2 * u, shiver=.4, beat=(.06, .06), wings={w: [(0, {q: dict(R=[between(a, b, .30) for a, b in zip(posture("dart")[q]["R"], posture("out")[q]["R"])], close=.75, sec=.6) for q in "fb"})] for w in "fb"})) for u in np.arange(40) / 40]
+def maw(S):
+    """only the neck and the head, laid over whatever it does: the bite, the mouth held open to take hold, and shut on what it holds"""
+    Z = dict(neck=(0, 0, 0), head=(0, 0, 0), jaw=0.); f = lambda **k: bird(S, **{**Z, **k}); K = dict(neck=[(0, (0, 0, 0)), (.15, (24, 0, 0)), (.27, (-16, 0, 0)), (.40, (-10, 0, 0)), (.65, (0, 0, 0))], head=[(0, (0, 0, 0)), (.15, (14, 0, 0)), (.27, (-6, 0, 0)), (.65, (0, 0, 0))], jaw=[(0, 0), (.14, 62), (.22, 58), (.28, -3), (.45, -2), (.65, 0)], arch=[(0, 0), (.15, 16), (.27, -6), (.65, 0)])
+    return dict(bite=(clip(S, .65, K, [(0, "out")]), .65, False), reach=([f(neck=(-14, 0, 0), head=(-4, 0, 0), jaw=46.)] * 4, .2, True), grip=([f(neck=(-10, 0, 0), head=(-8, 0, 0), jaw=13.)] * 4, .2, True))
 def dart(S): return [bird(S, pitch=80 + 1.5 * SIN(u), neck=(6, 0, 0), head=(-2, 0, 0), wave=.5, stream=1., kick=1.2, t=u, now=u, ph=2 * u, shiver=.5, wings=dict(f=[(0, "dart")], b=[(0, "dart")])) for u in np.arange(20) / 20]
 def bump(S):
     """the lid. Skull first, then everything behind it"""
@@ -194,7 +220,7 @@ def gaze(S, a): return [bird(S, neck=(0, a * .75, 0), head=(0, a * .35, 0))] * 4
 EVENTS = dict(birth=[(5, "squelch"), (22, "squelch"), (30, "rustle"), (70, "unfold"), (73, "scream"), (116, "sniff")], takeoff=[(8, "beat"), (15, "beat"), (24, "beat"), (31, "beat"), (40, "beat"), (47, "beat")], climb=[(0, "beat"), (7, "beat")], fly=[(0, "beat"), (11, "beat")], hover=[(0, "beat"), (8, "beat")], bump=[(1, "clang")], splat=[(1, "slam"), (8, "thud"), (35, "moan")], flinch=[(1, "shriek")], recoil=[(3, "scream"), (8, "beat"), (17, "beat"), (31, "thud")], lie=[(20, "wheeze"), (80, "wheeze")], hope=[(30, "coo")], lift=[(15, "thud"), (28, "thud")], stalk=[(6, "step"), (12, "step"), (18, "step"), (23, "step")], trot=[(6, "step"), (13, "step")], run=[(0, "step"), (2, "step"), (6, "step"), (8, "step")], rise=[(8, "coo"), (21, "rustle"), (29, "rustle"), (52, "unfold")])
 def all_(S):
     """name: (poses, seconds, loops, what the script knows)"""
-    M = dict(idle=(hope(S), 5.0, True), fly=(fly(S), 1.3, True), glide=(glide(S), 6.0, True), hover=(hover(S), .9, True), climb=(climb(S), .8, True), dart=(dart(S), 1.0, True), birth=(birth(S), 7.2, False), takeoff=(takeoff(S), 2.8, False), bump=(bump(S), 1.0, False), tumble=(tumble(S), 1.0, True), splat=(splat(S), 3.0, False), lie=(lie(S), 6.0, True), flinch=(flinch(S), .7, False), recoil=(recoil(S), 2.4, False), lift=(lift(S), 2.0, False), stalk=(stalk(S), 1.2, True), trot=(trot(S), .7, True), run=(run(S), .7, True), hope=(hope(S), 5.0, True), rise=(rise(S), 3.2, False))
+    M = dict(idle=(hope(S), 5.0, True), fly=(fly(S), 1.3, True), glide=(glide(S), 6.0, True), hover=(hover(S), .9, True), climb=(climb(S), .8, True), dart=(dart(S), 1.0, True), soar=(soar(S), 6.0, True), flap=(flap(S), 1.25, False), stoop=(stoop(S), 2.0, True), birth=(birth(S), 7.2, False), takeoff=(takeoff(S), 2.8, False), bump=(bump(S), 1.0, False), tumble=(tumble(S), 1.0, True), splat=(splat(S), 3.0, False), lie=(lie(S), 6.0, True), flinch=(flinch(S), .7, False), recoil=(recoil(S), 2.4, False), lift=(lift(S), 2.0, False), stalk=(stalk(S), 1.2, True), trot=(trot(S), .7, True), run=(run(S), .7, True), hope=(hope(S), 5.0, True), rise=(rise(S), 3.2, False))
     return {k: (*v, dict(events=EVENTS.get(k, []))) for k, v in M.items()}
 def points(S, P): return np.array([P.at("chest", V(0, 38, -8)), P.at("head", HEAD_AT(0, 2, -14)), P.at("head", HEAD_AT(0, 0, -28)), P.tail("f_hand_l"), P.tail("f_hand_r"), P.at("pelvis", V(0, 36, 30)), P.tail("tail10")]) / 16          # chest, skull, beak, wrists, rump, tail
 def loaded():
