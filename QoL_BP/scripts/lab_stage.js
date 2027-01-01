@@ -13,7 +13,7 @@ import { warnOnce } from "./util.js";
 
 // WILD: on animals that must not take themselves for an exhibit: the Evil Fucking Skeletons leave everybody alone while a tag of theirs begins with qolzoo_.
 export const TAG = "qolzoo_lab", WILD = "qol_lab_wild", KEPT = "qol:lab_kept", WORLD = "qol:lab_world", MARKS = "qol:lab_marks";
-const LEAD = 50, QUESTION = 5, LATE = 3;                       // ticks to read the line before it begins; seconds for the answer; a scene that takes so many times its length is stopped
+const LEAD = 50, QUESTION = 5, LATE = 3, SEEN = 20;                       // ticks to read the line before it begins; seconds for the answer; a scene that takes so many times its length is stopped; ticks a loss of health stays to be seen
 const PEN = { x0: LAB.pen.x0, x1: LAB.pen.x1, z0: LAB.front + 1, z1: LAB.z1 - 2, y0: FLOOR + 1, y1: FLOOR + 8 }, LAMPS = [101, 107, 113, 119];      // all a scene may fill; over it hang the lamps, and in it stand four lines of light that nobody sees
 const PARTS = { hunger: "minecraft:player.hunger", saturation: "minecraft:player.saturation", exhaustion: "minecraft:player.exhaustion", health: "minecraft:health" }, WORN = ["Head", "Chest", "Legs", "Feet"];
 
@@ -97,15 +97,16 @@ function tools(r) {
     block: (x0, y0, z0, x1, y1, z1, id) => { blocks = true; if (!read(world, WORLD)?.blocks) borrow({ blocks: 1 }); dim.runCommand(`fill ${x0} ${y0} ${z0} ${x1} ${y1} ${z1} ${id.replace("minecraft:", "")}`); },
     level: () => world.getDifficulty(),
     difficulty: (l) => { try { if (world.getDifficulty() === l) return true; if (!read(world, WORLD)?.level) borrow({ level: world.getDifficulty() }); world.setDifficulty(l); return world.getDifficulty() === l; } catch { if (read(world, WORLD)?.level === world.getDifficulty()) borrow({ level: undefined }); return false; } },
-    full: () => { const h = p.getComponent(PARTS.health); h.setCurrentValue(h.effectiveMax); },
+    full: () => { const h = p.getComponent(PARTS.health); h.setCurrentValue(h.effectiveMax); c.last = h.currentValue; c.healAt = 0; },
+    mend: (next) => { r.heals = true; if (health(p) <= next) c.full(); else c.healAt = system.currentTick + SEEN; show(r); },
     armour: () => WORN.some((s) => slot(p, s)?.getItem()) };
   return c;
 }
-const show = (r) => bar(r.player, `§b${r.all - r.left.length}/${r.all} §f${r.scene.name}§r${r.text ? ` §7· §f${r.text}` : ""}\n§7${r.scene.look}`);
+const show = (r) => bar(r.player, `§b${r.all - r.left.length}/${r.all} §f${r.scene.name}§r${r.text ? ` §7· §f${r.text}` : ""}${r.heals ? " §7· the hall heals you" : ""}\n§7${r.scene.look}`);
 function next(again) {
   const r = run, s = again ?? r.left.shift();
   if (!s) { run = null; try { r.player.playSound("random.levelup"); } catch {} r.done(r.player); return; }
-  Object.assign(r, { scene: s, text: "", ask: false, from: system.currentTick, until: system.currentTick + LEAD });
+  Object.assign(r, { scene: s, text: "", heals: false, ask: false, from: system.currentTick, until: system.currentTick + LEAD });
   try { if (health(r.player) <= 0) throw new Error("no health to lose"); sweepPen(r.dim); keep(r.player); r.c = tools(r); r.player.setGameMode("Adventure"); r.c.me(110.5, 104.5, 0); r.play = s.play(r.c); } catch (e) { warnOnce(`lab-scene-${s.id}`, e); stopScenes("it could not begin."); return; }
   show(r);
   loop = system.runInterval(timed("lab_scene", () => { try { step(); } catch (e) { warnOnce(`lab-scene-${s.id}`, e); stopScenes("an error, see the warnings in the diagnostics."); } }), 1);
@@ -118,6 +119,7 @@ function step() {
   if (!inside(r.player, r.dim)) return stopScenes("you left the hall.");
   if (now - r.from > r.scene.secs * 20 * LATE + LEAD) return stopScenes("it took far too long.");
   r.c.lost += Math.max(0, r.c.last - h); r.c.last = h;
+  if (r.c.healAt && now >= r.c.healAt) r.c.full();
   if (now % 20 === 0) show(r);
   if (now < r.until) return;
   const { value, done } = r.play.next(); r.until = now + (done ? 0 : value ?? 1);

@@ -23,8 +23,9 @@ function* pace(c, m, from, to, ticks) {
   return 0;
 }
 
-/** So many ticks, and full health again after every blow: nothing may add up to a death. Returns how much was lost. */
-function* bear(c, ticks) { const from = c.lost; for (let t = 0, was = from; t < ticks; t++) { yield 1; if (c.lost > was) { was = c.lost; c.full(); } } return c.lost - from; }
+/** So many ticks, and full health again about a second after every blow, so that the loss is seen; at once where the next blow could kill. Returns how much was lost.
+ *  next: the hardest that can land within that second. One skeleton needs 30 ticks and more from a blow to its next, so for it only what is already on its way counts. */
+function* bear(c, ticks, next = HURL.damage[0]) { const from = c.lost; for (let t = 0, was = from; t < ticks; t++) { yield 1; if (c.lost > was) { was = c.lost; c.mend(next); } } return c.lost - from; }
 const BONES = [THROWN, THROWN_HOT, ASH], NAMES = ["Jawbone", "Thighbone", "Spare Arm", "Legless", "Legs"], BLOWS = ["light", "up", "down"];
 const NORMAL = "it needs the difficulty Normal, and this world does not let it change";
 
@@ -114,7 +115,7 @@ export const SCENES = [
       c.me(110, 110, WEST); c.full(); const all = [0, 1, 2, 0].map((kind, i) => c.wild(SKELETON, `qol:kind_${kind}`, 103, 107 + i * 2, EAST)); yield 15; for (const m of all) notice(m, c.player);
       const struck = new Set(); let most = 0, gap = 360, hits = 0;
       for (let t = 0; t < 295; t++) {
-        if (yield* bear(c, 1)) hits++;
+        if (yield* bear(c, 1, 2 * KINDS[1].heavy.damage * 0.58)) hits++;      // two at once, each on Easy
         const busy = all.filter((m) => BLOWS.includes(mindOf(m)?.s)); busy.forEach((m) => struck.add(m)); most = Math.max(most, busy.length);
         if (t % 20 === 0) { const p = c.player.location, at = all.map((m) => (Math.atan2(m.location.z - p.z, m.location.x - p.x) * 180) / Math.PI).sort((a, b) => a - b); gap = Math.min(gap, Math.max(...at.map((a, i) => (i ? a - at[i - 1] : a + 360 - at.at(-1))))); c.say(`${hits} hits, ${busy.length} strike now`); }
       }
