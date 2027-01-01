@@ -1,5 +1,7 @@
 """Builds the .mcaddon of the version in the manifest, with its notes. GitHub runs it on every new version (.github/workflows/release.yml); it needs nobody.
     python3 tools/release.py          -> dist/Hortomans_Idiotic_Pack.mcaddon and dist/notes.md
+    python3 tools/release.py notes    -> only dist/notes.md, the text of the release page
+That text is the line of CHANGELOG.md, or for a big release what raise_version.py put into tools/ANNOUNCEMENT.md under its number.
 Needs the Babel structures: cd QoL_BP && python3 babel_gen.py"""
 import hashlib, json, re, subprocess, sys, zipfile
 from pathlib import Path
@@ -11,7 +13,8 @@ def version(): return ".".join(map(str, json.loads((ROOT / "QoL_BP" / "manifest.
 def notes(v):
     line = next((l for l in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").splitlines() if l.startswith(f"- **{v}**:")), None)
     if not line: sys.exit(f"CHANGELOG.md has no line for {v}")
-    text = line.split(":", 1)[1].strip(); return f"{text[0].upper()}{text[1:]}\n\n**To install:** download `{NAME}` below and open it with Minecraft Bedrock.\n"
+    number, _, told = (ROOT / "tools/ANNOUNCEMENT.md").read_text(encoding="utf-8").partition("\n")
+    text = told.strip() if number == f"# {v}" else line.split(":", 1)[1].strip(); return f"{text[0].upper()}{text[1:]}\n\n**To install:** download `{NAME}` below and open it with Minecraft Bedrock.\n"
 def files():
     """what git knows of the two packs and the game opens, and the structures, which are too big for git"""
     made = sorted((ROOT / "QoL_BP" / "structures").rglob("*.mcstructure"))
@@ -37,7 +40,9 @@ def shared(names):
     if lost: sys.exit(f"sharing the copies lost something: {lost[:5]}")
     return pack
 if __name__ == "__main__":
-    v = version(); text = notes(v); OUT.mkdir(exist_ok=True); names = files(); pack = shared(names)
+    v = version(); text = notes(v); OUT.mkdir(exist_ok=True); (OUT / "notes.md").write_text(text, encoding="utf-8")
+    if sys.argv[1:] == ["notes"]: sys.exit()
+    names = files(); pack = shared(names)
     with zipfile.ZipFile(OUT / NAME, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z: [z.writestr(n, b) for n, b in pack.items()]
     print(f"{len(names) - len(pack)} copies left out")
-    (OUT / "notes.md").write_text(text, encoding="utf-8"); print(f"{v}: {len(zipfile.ZipFile(OUT / NAME).namelist())} files, {(OUT / NAME).stat().st_size / 1e6:.1f} MB")
+    print(f"{v}: {len(zipfile.ZipFile(OUT / NAME).namelist())} files, {(OUT / NAME).stat().st_size / 1e6:.1f} MB")
