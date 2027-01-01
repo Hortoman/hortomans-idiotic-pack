@@ -9,8 +9,8 @@ def suit_at(P, N, e, o):
     """between the plates: black hide of ribs that run across the limb, oil on it"""
     G0, _ = grain(P); n = fb(P, 4, 651, 2) - .5; t = np.mod(G0[..., 1] / 1.5 + .25 * n, 1); rb = np.sqrt(np.clip(1 - (2 * t - 1) ** 2, 0, 1)); c = ramp(COLD, .15 + .10 * (rb - .5) + .10 * n - .10 * np.asarray(o)); return c, .5 * rb, .45 + 0 * n
 def suit(*a, **k): return soft(paint_(lambda q: suit_at(q.P, q.N, 0., .1), 3., .3))
-def cast(tone=.50, kind="top", bolts=False, groove=False, web=False):
-    """cast iron: hammered skin with sand pits, edges rubbed bright and a shadow beside them, rust where water stands, soot; flat faces stay flat"""
+def cast(tone=.50, kind="top", bolts=False, groove=False, web=False, solid=False):
+    """cast iron: hammered skin with sand pits, edges rubbed bright and a shadow beside them, rust where water stands, soot; flat faces stay flat. solid: one face of a larger casting: no outline round it, or a casting looks like bricks (his word: "still split")"""
     def f(q):
         P = q.P; big, mid = fb(P, 9, 661, 3) - .5, fb(P, 2.2, 663, 3) - .5; ham = vn(P, .9, 665) - .5; up = q.N[..., 1]; d = np.minimum(np.minimum(q.u, 1 - q.u) * q.W, np.minimum(q.v, 1 - q.v) * q.L)
         c = ramp(COLD, tone + .02 + .17 * big + .10 * mid + .05 * ham + .05 * up - (.13 if kind == "side" else 0)); h = .10 * ham + .10 * mid; pd, pn = dots(P, 1.1); pit = sm(pd, .26, .10) * (pn > .55) * sm(fb(P, 3, 669, 2), .44, .60); c = c * (1 - .34 * pit)[..., None]; h = h - .22 * pit
@@ -22,7 +22,7 @@ def cast(tone=.50, kind="top", bolts=False, groove=False, web=False):
         if web:                                                                                            # a girder: thick rims, the web between them sunk, with round holes to save weight
             long_ = q.L >= q.W; a, b = (q.v * q.L, (q.u - .5) * q.W) if long_ else (q.u * q.W, (q.v - .5) * q.L); wd = min(q.W, q.L); rim = .22 * wd; k = sm(np.minimum(wd / 2 - np.abs(b), np.minimum(a, max(q.W, q.L) - a)), rim, rim + .22); c = c * (1 - .50 * k)[..., None]; h = h - .5 * k; st_ = max(wd * .95, 2.2); n_ = max(1, int((max(q.W, q.L) - wd * .4) // st_)); x = (a - max(q.W, q.L) / 2) / st_ + (n_ % 2) * .5; i = np.floor(x); ho = np.hypot((x - i - .5) * st_, b) - wd * .20; inside = np.abs(i + .5 - (n_ % 2) * .5) < n_ / 2; c = mix(c, (9, 10, 12), sm(ho, .10, -.06) * inside * .95); c = mix(c, (150, 158, 164), sm(np.abs(ho - .16), .13, .02) * inside * .5)
         sc = sm(vein(P * (1, .30, 1), 1.7, 677), .016, .003) * sm(fb(P, 4, 679, 2), .46, .6); c = mix(c, (168, 176, 180), sc * .45)
-        wear = sm(d + .28 * mid * 2, .34, .05) * sm(fb(P, 1.8, 681, 2), .30, .48); c = c * (1 - .16 * sm(np.abs(d - .55), .32, .0))[..., None]; c = mix(c, (158, 167, 173), wear * .46); return c, h - .1 * sc, .34 * (1 - ru)
+        wear = sm(d + .28 * mid * 2, .34, .05) * sm(fb(P, 1.8, 681, 2), .30, .48); c = c * (1 - (0 if solid else .16) * sm(np.abs(d - .55), .32, .0))[..., None]; c = mix(c, (158, 167, 173), wear * (.13 if solid else .46)); return c, h - .1 * sc, .34 * (1 - ru)
     p = paint_(f, 5., .2, .1); p.raw_look = f; return p
 def put(B, bone, K, C, paint, s=1):
     """one flat face; s -1: the same on the other side, with its corners in the same places, so that both can wear one paint"""
@@ -63,20 +63,21 @@ def lames(B, bones, pts, surf, out0, out1, sides=8, turn=.5, tone=.48, flare=1.1
         a, b = i / n, (i + 1) / n + (lap / n if i < n - 1 else 0); t = out0 + (out1 - out0) * i / max(1, n - 1); kl = lambda x: crest if abs(x) < 1 else 0; R0 = [surf(a, x, t + kl(x) * .6) for x in A]; R1 = [surf(min(b, 1), x, t + flare + kl(x)) for x in A]; R2 = [surf(min(b, 1), x, t - .6) for x in A]; mid = surf.mid((a + b) / 2); top, side = cast(tone + (.03 if i % 2 else 0)), cast(tone - .05, "side")
         for k in range(sides): j = (k + 1) % sides; put(B, bn, [R0[k], R0[j], R1[j], R1[k]], mid, top); e = un(surf.mid(1.) - surf.mid(0.)); put(B, bn, [R1[k], R1[j], R2[j], R2[k]], (R1[k] + R2[j]) / 2 - e * 3, side)
 # ---------------------------------------------------------------- the helm: his own outline, cut into flat faces. It has no eyes, for he has none. The edge of the mouth is one ragged line, where the two halves meet
-LINE = ((4, -4.2), (-1, -3.2), (-6, -2.1), (-10, -1.5), (-12.4, .5), (-14.6, -1.7), (-16.8, 1.0), (-18.9, -1.1), (-20.9, 1.5), (-22.8, -.5), (-24.7, 2.1), (-26.5, .3), (-28.2, 2.9), (-29.8, 1.3), (-31.2, 2.7)); seam = lambda z: float(np.interp(-z, [-a for a, _ in LINE], [b for _, b in LINE])); gumline = lambda z: np.interp(-np.asarray(z), (10, 14, 20, 26, 31.2), (-.4, -.35, .15, .95, 1.9))
+LINE = ((4, -4.2), (-1, -3.2), (-6, -2.1), (-10, -1.0), (-14, .1), (-18, .2), (-20.6, -.7), (-23.6, 1.3), (-26, .5), (-28.6, 2.2), (-31.2, 2.3)); seam = lambda z: float(np.interp(-z, [-a for a, _ in LINE], [b for _, b in LINE])); gumline = lambda z: np.interp(-np.asarray(z), (8, 14, 20, 26, 31.2), (-1.2, -.3, .0, .9, 2.0))
 def teeth(jaw):
-    """the edge of the mouth: cast iron, and on every point of the saw white paint, laid on by hand so that it looks like teeth (his word, 2027-01-01, 06:00); old, chipped, run down a little"""
-    base = cast(.44, "side"); O = (JAW_AT if jaw else HEAD_AT)(0, 0, 0); R_ = (TILT @ JO if jaw else TILT); up = -1 if jaw else 1
+    """the plates along the mouth lie shut, edge to edge; a band over both jaws has been painted white once, long ago (his drawing, 2027-01-01, 06:11). Faded: the iron shows through, every joint between two plates stays dark, and only so it looks like teeth"""
+    O = (JAW_AT if jaw else HEAD_AT)(0, 0, 0); R_ = (TILT @ JO if jaw else TILT); up = -1 if jaw else 1; raw = cast(.44, "side").raw_look
     def f(q):
-        c, h, w = raw(q); P = ((q.P - O) @ R_) / HK; y, z = P[..., 1], P[..., 2]; n = fb(q.P, 1.3, 701, 3) - .5; d = (y - gumline(z)) * up - .62 - .55 * n; k = sm(d, .16, -.10) * sm(z, -10.6, -11.6); chip = sm(fb(q.P, 1.5, 703, 3) + .08 * sm(-d, 1.2, 2.2), .70, .75); k = k * (1 - chip); m = fb(q.P, 2.4, 705, 2) - .5; col = np.stack((226 + 30 * m, 222 + 30 * m, 206 + 34 * m), -1); col = mix(col, (150, 128, 96), sm(fb(q.P * (1, .25, 1), .9, 707, 2), .54, .72) * .45); c = mix(c, col, k * .95); c = mix(c, (24, 22, 22), sm(np.abs(d - .08), .16, .03) * sm(z, -10.6, -11.6) * .55); return c, h + .12 * k, w * (1 - .5 * k)
-    raw = base.raw_look; return paint_(f, 5., .2, .1)
+        c, h, w = raw(q); P = ((q.P - O) @ R_) / HK; y, z = P[..., 1], P[..., 2]; n = fb(q.P, 1.6, 701, 3) - .5; a = (y - gumline(z)) * up; e = np.minimum(np.minimum(q.u, 1 - q.u) * q.W, np.minimum(q.v, 1 - q.v) * q.L); band = sm(a + .9 * n, 2.0 if jaw else 1.9, 1.3 if jaw else 1.2) * sm(z, -9.4, -11.6) * sm(e, .22, .50); worn = sm(fb(q.P, 2.2, 703, 4) - .10 * sm(e, .5, 1.6), .66, .40); rub = sm(fb(q.P * (1, .22, 1), .8, 707, 2), .66, .46); k = band * (.22 + .52 * worn) * (.55 + .45 * rub); m = fb(q.P, 2.4, 705, 2) - .5
+        c = mix(c, np.stack((198 + 26 * m, 196 + 26 * m, 184 + 28 * m), -1), k); return mix(c, (14, 15, 17), sm(e, .30, .08) * sm(z, -9.4, -11.6) * .65), h + .05 * k, w
+    return paint_(f, 5., .2, .1)
 def outline():
     from scipy.ndimage import gaussian_filter1d; Z = np.linspace(-31, 4, 141); Y = np.linspace(-11, 13, 481); G_ = np.meshgrid(Y, Z, indexing="ij"); up = np.maximum(np.maximum(SKULLT(*G_), LUMPT(*G_)), HOOKT(*G_)) > 0; lo = JAWT(*G_) > 0
     top = np.array([Y[up[:, i]].max() if up[:, i].any() else np.nan for i in range(len(Z))]); bot = np.array([Y[lo[:, i]].min() if lo[:, i].any() else np.nan for i in range(len(Z))]); k = ~np.isnan(top); top = np.interp(Z, np.r_[-31, Z[k]], np.r_[seam(-31) + .5, top[k]]); k = ~np.isnan(bot) & (Z < -7); bot = np.interp(Z, np.r_[-31.5, Z[k], 4], np.r_[seam(-31) - .5, bot[k], -6.2]); return Z, gaussian_filter1d(top, 3), gaussian_filter1d(bot, 3)
 OUT = outline(); breadth = lambda z: float(lin(z, (-31.5, .9), (-29, 2.1), (-26, 2.5), (-21, 2.8), (-16, 3.5), (-11, 4.7), (-5, 5.5), (0, 5.3), (4, 4.6)))
 KNOT = (4., -5., -14.5, -23., -31.2)                                                                    # the great faces of the helm; only the edge of the mouth is finer
 def helm(B, brows=True):
-    ZU = tuple(a for a, _ in LINE); top, side = cast(.52), cast(.44, "side"); tipup = lambda z: float(lin(z, (-31, 1.3), (-27, 1.9), (-23, 1.9), (-17, .7), (-12, .2), (-2, .2), (4, 1.0)))
+    ZU = tuple(a for a, _ in LINE); top, side = cast(.52, solid=True), cast(.44, "side", solid=True); tipup = lambda z: float(lin(z, (-31, 1.3), (-27, 1.9), (-23, 1.9), (-17, .7), (-12, .2), (-2, .2), (4, 1.0)))
     def coarse(g, z):
         k = max(i for i in range(len(KNOT)) if KNOT[i] >= z - 1e-6); k = min(k, len(KNOT) - 2); w_ = (KNOT[k] - z) / (KNOT[k] - KNOT[k + 1]); return np.array(g(KNOT[k])) * (1 - w_) + np.array(g(KNOT[k + 1])) * w_
     H_ = lambda z: float(np.interp(z, OUT[0], OUT[1])) - seam(z) + tipup(z); D_ = lambda z: seam(z) - float(np.interp(z, OUT[0], OUT[2])) + float(lin(z, (-31, .8), (-27, 1.9), (-21, 1.3), (-14, .2)))
@@ -97,7 +98,12 @@ def helm(B, brows=True):
         for s in (1, -1):
             for i in range(n - 1): put(B, bone, [hi[i][0], hi[i][1], hi[i + 1][1], hi[i + 1][0]], mid, pt, s); [put(B, bone, [lo[i][k], hi[i][k], hi[i + 1][k], lo[i + 1][k]], sum(lo[i]) / 4 + sum(lo[i + 1]) / 4, sd, s) for k in (0, 1)]
             for i, d in ((0, 1), (n - 1, n - 2)): put(B, bone, [lo[i][0], lo[i][1], hi[i][1], hi[i][0]], sum(lo[d]) / 2, sd, s)
-    if brows: block("mask", up, (3.4, -5, -14.5, -24), (1.98, 2.86), 1.0, .54, (2.2, 2.9)); block("mask", up, (2.5, -5, -14.5, -26.5), (.55, 1.72), .9, .57, (.95, 1.25))                                  # a brow over each side, running out to a point; between the two a dark furrow where eyes would be, and there are none
+    if brows:                                                                                              # one crest in one piece over the whole top of the head, from side to side; nothing is split
+        pt, sd = cast(.56, solid=True), cast(.53, "side", solid=True); Z_ = (3.8, -5., -14.5, -23., -29.5); wd = (1.85, 1.75, 1.85, 2.1, 2.6); hi_ = (.6, .8, .8, .7, .1); M = np.array((-1., 1, 1))
+        g = lambda z, x, h: up(z, int(x), h) * (1 - x % 1) + (up(z, min(int(x) + 1, 3), h) if x % 1 else 0) * (x % 1); E = [[g(z, w_, .45), g(z, w_ + .36, .5 + h_), up(z, 3, .5 + h_)] for z, w_, h_ in zip(Z_, wd, hi_)]
+        for s in (1, -1):
+            for a, b in zip(E, E[1:]): mid = HEAD_AT(0, 0, -10); put(B, "mask", [a[0], a[1], b[1], b[0]], mid, sd, s); put(B, "mask", [a[1], a[2], b[2], b[1]], mid, pt, s)
+            put(B, "mask", [E[0][0], E[0][1], E[0][2], E[0][2] * .5 + E[0][0] * .5], E[1][1], sd, s)
     for s in (1, -1): x = V(s, 0, 0); p = JC + x * 6.6; B.loft("mask", [p, p + x * 1.4, p + x * 2.3, p + x * 2.4], [8.4, 8.0, 6.0, .2], iron(.50), sides=8, F=(0, 0, -1)); B.loft("mask", [p + x * 2.2, p + x * 3.0, p + x * 3.3], [3.2, 2.7, .1], bronze(.5), sides=6, F=(0, 0, -1))                      # the bolt the jaw turns on
 def dressed(heads=10, iron_=None, brows=True, feet=None):
     """iron_(S, B): another set of iron instead of the plates (exo.py)"""

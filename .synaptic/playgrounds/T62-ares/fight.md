@@ -2,7 +2,7 @@
 
 **The plan and the state of this fight.** How a boss is made: [pipeline](../../knowledge/building/boss-pipeline.md). Why it is made so: [combat system](../../knowledge/building/boss-fights.md).
 
-**Row:** T62 · **Status:** station 2, bodies: naked body, **round 11**, good enough for him to order the armour (2027-01-01, 04:40); **phase 1: he chose the hull; its second version waits for his look**; the living species: "looks great". **The whole fight is told, below.** Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
+**Row:** T62 · **Status:** station 2, bodies: naked body, **round 11**, good enough for him to order the armour (2027-01-01, 04:40); **phase 1: he chose the hull; its third version waits for his look**; the living species: "looks great". **The whole fight is told, below.** Lives on the branch **`hold/ares`** (notes too): "do connect but dont merge to live until specified" (00:56). Never opened in the game.
 
 ## The fight, as he told it (2027-01-01, 02:20, tidied)
 
@@ -120,6 +120,15 @@ The pistons are real: barrel on one bone, rod on the other (`ram`, `S.rams`, wor
 - The edge of the mouth is a saw now, its points painted by hand in old white, chipped and run.
 - Frame and rams stay in `exo.py`, off the page. About 300 faces over the guide of 2500.
 - **Next:** phase 2, he forces the helm open with his own claws (bones `mask` and `jaw`); which pieces break first.
+
+## The hull, third version (2027-01-01, 06:11)
+
+**His words, tidied (with a drawing on a picture of the head: two white lines, one along each jaw):** not yet. Fuse the teeth together as they were before; he only wanted a **faded paint job on these plates, to give an illusion, not so exaggerated**. Some plates, like the top of the head, are **still split**. And the **blades shall point up like a pterosaur's fifth finger, in the naked and in the machine form**.
+
+- The saw edge is gone, the plates of both jaws lie shut; between his two lines they carry old faded white, the iron shows through, every joint between two plates stays dark.
+- The top of the head is one casting. Why other plates looked split too: every single face had an outline of its own; large castings have none any more (`cast(solid=True)`).
+- The blades stand folded up beside the arm, a little outwards, on a hinge of their own **outside** the fist (bone `scythe_`); he walks on the knuckles (new bone `fist_`). In reap they swing up and over. `FOLD` in `moves.py`. Both bodies.
+- [Picture](../../../tools/ares/pictures/war_engine_2.jpg). Hull 2809 faces, 86 bones; naked 2413, 58.
 
 ## His remarks on round 3 (2027-01-01, 01:35 and 01:38)
 

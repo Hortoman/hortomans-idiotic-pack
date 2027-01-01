@@ -3,6 +3,7 @@
 from naked import *
 from scipy.spatial.transform import Rotation as Rot
 FPS = 20; SHUT = [0.]                                                                               # under steel the beak stays shut until the steel opens
+FOLD = (-74, 0, -13)                                                                               # the blade at rest: up beside the arm and a little outwards, like the folded wing finger of a pterosaur. 0 lies back along the ground, -90 stands up, -180 points ahead
 SW = {n: V(1, 1, 1) if n == "l" else V(-1, 1, 1) for n in "lr"}
 def pose(S, y=0., z=0., pitch=0., roll=0., yaw=0., chest=(0, 0, 0), neck=(0, 0, 0), head=(0, 0, 0), jaw=0., hands=None, feet=None, blades=None, tail=(0, 0), t=0., flutter=1., tongue=0., mask=0., maskjaw=0.):
     """hands, feet: {l, r: where the wrist, the ankle of the toes is}; blades: how far the scythe is unfolded, 0 folded back, 180 straight ahead"""
@@ -14,7 +15,7 @@ def pose(S, y=0., z=0., pitch=0., roll=0., yaw=0., chest=(0, 0, 0), neck=(0, 0, 
     for i in range(NT): P.turn(f"tongue{i+1}"); P.H[f"tongue{i+1}"] = P.H[f"tongue{i+1}"] + P.R["head"] @ TAX * TL * .90 * tongue * (.55 if i == 0 else 1)
     for i in range(4): P.turn(f"tail{i+1}", ry(tail[0] * (.4 + .25 * i) * math.sin(t * 2 * math.pi - i * .7)) @ rx(tail[1] / 4))
     for n in "lr":
-        P.turn("scap_" + n); P.turn("stub_" + n, rx(4 * math.sin(t * 2 * math.pi + 1) * flutter)); w = V(*(hands or {}).get(n, S["fore_" + n]["tail"])); P.limb(("arm_" + n, "fore_" + n), w, SW[n] * V(.35, .1, 1)); b = (blades or {}).get(n, 0.); b = b if isinstance(b, (tuple, list)) else (b, 0, 0); P.world("scythe_" + n, ry(b[1] * SW[n][0]) @ rz(b[2] * SW[n][0]) @ rx(b[0]))
+        P.turn("scap_" + n); P.turn("stub_" + n, rx(4 * math.sin(t * 2 * math.pi + 1) * flutter)); w = V(*(hands or {}).get(n, S["fore_" + n]["tail"])); P.limb(("arm_" + n, "fore_" + n), w, SW[n] * V(.35, .1, 1)); b = (blades or {}).get(n, FOLD); k_ = min(1., max(0., (w[1] - 7.) / 14)); P.world("fist_" + n, Rot.from_rotvec(Rot.from_matrix(P.R["fore_" + n]).as_rotvec() * k_).as_matrix()); P.world("scythe_" + n, ry(b[1] * SW[n][0]) @ rz(b[2] * SW[n][0]) @ rx(b[0]))
         f = V(*(feet or {}).get(n, S["foot_" + n]["tail"])); P.chain(("thigh_" + n, "shin_" + n, "foot_" + n), f); P.world("toes_" + n, rx(-min(38, max(0, f[1] - 2.9) * 6)));
     for i in range(3): P.turn(f"wattle{i+1}", rx(3 * flutter * math.sin(t * 4 * math.pi)) @ rz(6 * flutter * math.sin(t * 2 * math.pi - .6 - .3 * i)))
     for h, (a, b, j) in dict(ht=("pelvis", "tail1", 0), **{k + n: (x if x in ("chest", "pelvis") else x + n, y + n, 0) for n in "lr" for k, x, y in (("hs_", "chest", "arm_"), ("he_", "arm_", "fore_"), ("hh_", "pelvis", "thigh_"), ("hk_", "thigh_", "shin_"))}).items():
@@ -32,7 +33,7 @@ def keyed(S, sec, K):
     n = round(sec * FPS) + 1; tr = {k: through([(a * FPS, v) for a, v in ks], n) for k, ks in K.items()}; out = []
     for i in range(n):
         g = {k: v[i] for k, v in tr.items()}; one = lambda k, d=0.: float(g[k][0]) if k in g else d; vec = lambda k: tuple(g[k]) if k in g else (0, 0, 0); w0 = S["fore_l"]["tail"]
-        out.append(pose(S, one("y"), one("z"), one("pitch"), one("roll"), one("yaw"), vec("chest"), vec("neck"), vec("head"), one("jaw"), {s: SW[s] * V(*g["hand_" + s]) if "hand_" + s in g else SW[s] * w0 for s in "lr"}, None, {s: vec("blade_" + s) for s in "lr"}, (6, one("tailup")), i / (n - 1), 1., one("tongue"), one("mask"), one("maskjaw")))
+        out.append(pose(S, one("y"), one("z"), one("pitch"), one("roll"), one("yaw"), vec("chest"), vec("neck"), vec("head"), one("jaw"), {s: SW[s] * V(*g["hand_" + s]) if "hand_" + s in g else SW[s] * w0 for s in "lr"}, None, {s: vec("blade_" + s) if "blade_" + s in g else FOLD for s in "lr"}, (6, one("tailup")), i / (n - 1), 1., one("tongue"), one("mask"), one("maskjaw")))
     return out
 def idle(S):
     n = 100; out = []                                                                                  # blind: he does not look, he points his skull and listens
@@ -44,7 +45,7 @@ def walk(S):
     n = 48; st = 32.; w, f = S["fore_l"]["tail"], S["foot_l"]["tail"]; lim = lambda p, s, ph, d, lead, lift: Limb(V(p[0] * s, p[1], p[2]), ph, d, lead, lift); g = Gait(st, hl=lim(w, 1, .25, .62, 12, 8), hr=lim(w, -1, .75, .62, 12, 8)); g2 = Gait(st / 2, fl=lim(f, 1, .1, .62, 5.5, 5), fr=lim(f, -1, .6, .62, 5.5, 5)); out = []
     for i in range(n):
         u = i / n; v = (2 * u) % 1; L = {k: g.load(k, u) for k in g.limbs}; lean = L["hl"] - L["hr"]; hd, dn = {}, {}
-        for s in "lr": p, down, x = g.foot("h" + s, u); hd[s] = p; dn[s] = (0 if down else 16 * math.sin(math.pi * x), 0, 0)
+        for s in "lr": p, down, x = g.foot("h" + s, u); hd[s] = p; dn[s] = (FOLD[0] - (0 if down else 9 * math.sin(math.pi * x)), 0, FOLD[2])
         out.append(pose(S, -1.0 + .8 * math.cos(4 * math.pi * u), 0, 1.8 * math.sin(4 * math.pi * u + .5), 2.0 * math.sin(4 * math.pi * u), 2 * math.sin(2 * math.pi * u), (1.4 * math.sin(4 * math.pi * u), -4 * math.sin(2 * math.pi * u), -5 * lean), (-3 + 5 * math.sin(4 * math.pi * u + 1.2), 5 * math.sin(2 * math.pi * u), 0), (3 * math.sin(4 * math.pi * u), 0, 5 * lean), -3, hd, {s: g2.foot("f" + s, v)[0] for s in "lr"}, dn, (7, 0), u, 1.4))
     return out
 def scissor(S):
@@ -57,7 +58,7 @@ def harpoon(S):
         maskjaw=[(0, 0), (.36, 16), (1.4, 16), (1.55, 0), (1.8, 0)], mask=[(0, 0), (.36, 22), (1.4, 22), (1.55, 0), (1.8, 0)]))
 def reap(S):
     """he stands up on his hind legs, the scythes open like a mantis, and both come down across each other"""
-    a = [(0, WRIST), (.22, (19, 24, -26)), (.42, (25, 48, -32)), (.75, (30, 70, -26)), (1.1, (32, 76, -18)), (1.28, (13, 36, -56)), (1.40, (5, 22, -48)), (1.8, (7, 21, -44)), (2.12, (20, 47, -34)), (2.4, (22, 46, -26)), (2.7, (19, 20, -20)), (3.0, WRIST)]; b = [(0, (0, 0, 0)), (.18, (0, 0, 0)), (.42, (80, 0, 0)), (.75, (190, 0, 0)), (1.1, (222, 0, 0)), (1.28, (165, 24, 0)), (1.40, (130, 44, 0)), (1.8, (122, 42, 0)), (2.12, (100, 20, 0)), (2.4, (56, 6, 0)), (2.7, (6, 0, 0)), (3.0, (0, 0, 0))]; late = lambda k: [(t + (.04 if 1.2 < t < 1.5 else 0), v) for t, v in k]
+    a = [(0, WRIST), (.22, (19, 24, -26)), (.42, (25, 48, -32)), (.75, (30, 70, -26)), (1.1, (32, 76, -18)), (1.28, (13, 36, -56)), (1.40, (5, 22, -48)), (1.8, (7, 21, -44)), (2.12, (20, 47, -34)), (2.4, (22, 46, -26)), (2.7, (19, 20, -20)), (3.0, WRIST)]; b = [(0, FOLD), (.18, FOLD), (.42, (-92, 0, -10)), (.75, (-118, 0, -4)), (1.1, (-112, 0, 0)), (1.28, (-195, 24, 0)), (1.40, (-230, 44, 0)), (1.8, (-238, 42, 0)), (2.12, (-205, 20, 0)), (2.4, (-140, 6, -6)), (2.7, (-88, 0, -12)), (3.0, FOLD)]; late = lambda k: [(t + (.04 if 1.2 < t < 1.5 else 0), v) for t, v in k]
     return keyed(S, 3.0, dict(y=[(0, 0), (.7, 1), (1.1, 1.5), (1.32, -2), (1.8, -2), (3.0, 0)], z=[(0, 0), (.7, 4), (1.1, 5), (1.32, -8), (1.8, -6), (3.0, 0)], pitch=[(0, 0), (.7, 34), (1.1, 38), (1.32, 5), (1.8, 3), (3.0, 0)], neck=[(0, (0, 0, 0)), (.7, (-12, 0, 0)), (1.1, (-8, 0, 0)), (1.32, (8, 0, 0)), (3.0, (0, 0, 0))], head=[(0, (0, 0, 0)), (.7, (-16, 0, 0)), (1.1, (-18, 0, 0)), (1.32, (0, 0, 0)), (3.0, (0, 0, 0))], jaw=[(0, 0), (.6, -8), (.9, 26), (1.25, 30), (1.4, -8), (3.0, 0)], maskjaw=[(0, 0), (.6, 0), (.85, 34), (1.3, 34), (1.42, 0), (3.0, 0)], mask=[(0, 0), (.6, 0), (.85, 16), (1.3, 16), (1.42, 0), (3.0, 0)], tailup=[(0, 0), (.7, -34), (1.32, 12), (3.0, 0)], hand_l=a, hand_r=late(a), blade_l=b, blade_r=late(b)))
 def all_(S): return {"idle": (idle(S), 5.0, True), "walk": (walk(S), 2.2, True), "scissor": (scissor(S), 1.7, False), "harpoon": (harpoon(S), 1.8, False), "reap": (reap(S), 3.0, False)}
 if __name__ == "__main__":

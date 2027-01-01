@@ -44,7 +44,7 @@ def hoop(B, bone, surf, s, width, TH, off=.5, thick=1.5, both=True, tone=.50, cl
             for k in (0, n - 1): put(B, bn, [I[0][k], O[0][k], O[1][k], I[1][k]], (O[0][1 if k == 0 else n - 2] + O[1][1 if k == 0 else n - 2]) / 2, side, sg)
 def shell(B, bone, surf, S, off, A, both=True, tone=.50, lift=None, lips=(1, 1), web=False):
     """one casting all the way round: stations S with their distance from the body, corners at the angles A; lift(station, angle): ridges; lips: closed down to the body at its ends"""
-    top, side = cast(tone), cast(tone - .07, "side"); R = [[surf(a, t, o + (lift(i, t) if lift else 0)) for t in A] for i, (a, o) in enumerate(zip(S, off))]; n = len(A)
+    top, side = cast(tone, solid=True), cast(tone - .03, "side", solid=True); lip_ = cast(tone + .16, solid=True); R = [[surf(a, t, o + (lift(i, t) if lift else 0)) for t in A] for i, (a, o) in enumerate(zip(S, off))]; n = len(A)
     for s in (1, -1) if both else (1,):
         bn = bone + ("l" if s > 0 else "r") if bone.endswith("_") else bone
         for i in range(len(S) - 1):
@@ -52,7 +52,7 @@ def shell(B, bone, surf, S, off, A, both=True, tone=.50, lift=None, lips=(1, 1),
         for w, i, i2 in ((0, 0, 1), (1, -1, -2)):
             if not lips[w]: continue
             c0, c1 = surf.mid(S[i]), surf.mid(S[i2])
-            for k in range(n): j = (k + 1) % n; put(B, bn, [R[i][k], R[i][j], R[i][j] + (c0 - R[i][j]) * .3, R[i][k] + (c0 - R[i][k]) * .3], c1, side, s)
+            for k in range(n): j = (k + 1) % n; put(B, bn, [R[i][k], R[i][j], R[i][j] + (c0 - R[i][j]) * .3, R[i][k] + (c0 - R[i][k]) * .3], c1, lip_, s)
 def rod():
     def f(q): P = q.P; n = fb(P, 2.5, 691, 2) - .5; c = ramp(STEEL, .58 + .2 * n + .14 * np.cos(q.th * 2)); return mix(c, (30, 28, 28), sm(fb(P, 1.6, 693, 3), .58, .70) * .5), .05 * n, 1.0 + 0 * n
     return paint_(f, 5., .1)
@@ -116,7 +116,7 @@ def hull():
     def iron_(S, B):
         G = surfaces(); J = joints(); DEC = [0, 32, 66, 104, 146, 180, 214, 256, 294, 328]; rid = lambda e: lambda i, t: e if abs(t) < 1 else .5 * e if abs(t - 180) < 1 else 0
         shell(B, "chest", G.tr, [LZ(z) for z in (9.4, 2, -13, -27.2)], [2.7, 3.1, 3.3, 2.5], DEC, False, .50, rid(1.3))
-        for k, (bn, a, b) in enumerate((("belly", 13.4, 6.6), ("belly", 17.0, 10.6), ("belly", 20.6, 14.2), ("pelvis", 25.0, 18.0))): shell(B, bn, G.tr, [LZ(a), LZ(b)], [2.5, 1.2], DEC, False, .46 + .03 * (k % 2), rid(1.1), (1, 0))
+        for k, (bn, a, b) in enumerate((("belly", 13.4, 6.6), ("belly", 17.0, 10.6), ("belly", 20.6, 14.2), ("pelvis", 25.0, 18.0))): shell(B, bn, G.tr, [LZ(a), LZ(b)], [2.1, 1.4], DEC, False, .48 + .02 * (k % 2), rid(1.1), (1, 0))
         shell(B, "pelvis", G.tr, [LZ(z) for z in (48.5, 41, 30, 22.4)], [2.2, 2.5, 2.7, 1.2], DEC, False, .50, rid(1.3), (1, 0))
         for i in range(NN): shell(B, f"neck{i+1}", G.nk, [(i - .15) / NN if i else 0, min(1, (i + 1.35) / NN)], [1.1 - .05 * i, 2.1 - .12 * i], OCT, False, .46 + .035 * (i % 2), None, (0, 1))
         for i in range(4): shell(B, f"tail{i+1}", G.tl, [max(0, (i - .12) / 4), min(1, (i + 1.14) / 4)], [1.0, 1.8 - .25 * i], OCT, False, .47 + .03 * (i % 2), None, (0, 1))
