@@ -2,7 +2,7 @@
 description: "How to look at a place before he does: method, tools that draw builds and land, his taste, what only the game can show. Began as the hand-over of the chat that built 2.72.0 to 2.84.0"
 type: note
 status: active
-updated: "2026-12-31"
+updated: "2027-01-02"
 tags: [handoff, builds, zoo, mars]
 ---
 
@@ -55,3 +55,12 @@ They draw flat colours and half blocks: shape and layout, never a screenshot.
 
 ## Ideas left, not promised
 Small Bosch demons and the bird king for hell (he said "not for now"), Nyarlathotep (T36), the whole Babel from world generation (T40.4b), something for the eight plots and safari room 8.
+
+## A place with a mechanism: the factory of Ares (2027-01-01)
+
+- **Read the land before choosing the spot:** the steepest wall of two basins was found by measuring all of them (`mars_factory.py`), not by looking at a map.
+- Draw the build upright in its own directions and turn it when it is written.
+- **Prove three things in code:** one can walk from the land to the end and back, no lava has an open side, and nobody can be locked in (walk it with the gate shut).
+- Leaves of a big gate are moved by the script: a piston pulls one block.
+- **Trails by a slime mould** (`make_trails.py`): the cost of a tube is what walking it costs, so it finds the passes by itself. Afterwards walk the whole planet again: the first net had shut 17 caves.
+- Cut the building in half and draw it (`tools/factory_view.py OUT cut`): it shows at once what no view from inside does.

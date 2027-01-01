@@ -2,7 +2,7 @@
 description: "How a boss is made here from first idea to release: stations, tools, gates and traps, and what it shares with the mob recipe. Built with Humbaba"
 type: playbook
 status: active
-updated: "2026-12-31"
+updated: "2027-01-02"
 tags: [building, bosses, code, animation, testing]
 ---
 
@@ -151,3 +151,17 @@ Turning stops 5 ticks before the blow. Health: 40 to 55 s of a diamond sword tha
 - **A flinch laid over any move:** a second controller with a short clip that ends at nothing, chosen by a property with two numbers per side, so that the next blow shows too. Not tried in the game.
 - **Order in the file writer:** clips added after the save are silently missing; the page showed it, the tests did not.
 
+## Learned on Ares (2027-01-01), for any boss
+
+Mocks and his eyes on the page; nothing here is confirmed in the game.
+
+- **Let him tell the whole story first,** with the end and what each phase means. One long message from him settled more than the eight questions of station 1. Write it down tidied, then mark it: newest counts.
+- **A page of the boss alone, with a button for each scene** ("0 In his chains", "4 The end", "5 The nest"). Most of his corrections there were about time: too slow, too even, opens too early.
+- **Two stages of one body are one health bar.** Same entity, parts shown by a property (`qol:dress`), second set of gaits under other names. Two bars felt like two bosses.
+- **A false death works by silence:** sinking 6.5 s, bar gone, 3.2 s of nothing, then out in 1.2 s and at once a charge. What gives it away is a warning before, so it must come out of an ordinary move.
+- **Use his own rule against him:** he only wants to run you over, so walls hurt him, and in the end the lava gets him. One trick, learnt in phase 1, pays until the end.
+- **A fall of something heavy:** stiff as a stone until it strikes, limp 0.07 s later, neck first, then 2.5 s of nothing. Opening before it lands kills the weight. Know his outermost points (`points.py`) or he lies above the floor.
+- **An ending without a fight** is one number, trust: it grows while one looks, falls to nothing when one hits. It needs something to look *at* (the lever).
+- **The boss's place is a station of its own:** see [generation-handoff](generation-handoff.md#a-place-with-a-mechanism-the-factory-of-ares-2027-01-01).
+- **After packing, read back what the packer adds last.** A shorter run once left out the last step: no property, no hidden parts, and every test was green. `install.py` also empties its texture folder: what others put there is gone.
+- **Before a release, run every test, not only his own.** The last round found a recipe the game would have refused, a menu past `forms.js` and four timers past the ruler, none of them in a boss file.

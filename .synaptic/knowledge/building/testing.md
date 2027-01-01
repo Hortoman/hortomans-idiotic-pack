@@ -2,7 +2,7 @@
 description: "What can be checked from here, how to run it and what only he can prove"
 type: knowledge
 status: active
-updated: "2026-12-31"
+updated: "2027-01-02"
 tags: [building, tests]
 ---
 
@@ -22,7 +22,7 @@ Nothing from here sees the game. There are four levels, never mixed up:
 - **Mock tests:** from `QoL_BP`, pass the **basename only** (not `tests/<name>`): `PACK_ROOT=<folder that holds QoL_BP> sh tests/run_tests.sh <name>_test.mjs`. All: `for f in tests/*_test.mjs; do PACK_ROOT=<root> sh tests/run_tests.sh "$(basename "$f")"; done`. Each run deletes its temporary copy of the scripts; `KEEP=1` keeps it and prints where it is.
 - **A test can print FAIL and still end well: count the FAIL lines.**
 - `creatures_test` needs `PACK_ROOT=<folder that holds QoL_BP>`; `babel_test` needs the files written by `babel_gen.py` (needs numpy). How many tests there are: `ls QoL_BP/tests/*_test.mjs | wc -l`; what passed belongs in the task, not here. What each asks: `grep -m1 '^//' QoL_BP/tests/*_test.mjs`.
-- **Boss tests throw the same dice every time, but not on every machine:** the last digits differ between a Mac with ARM and GitHub (x64), and a whole fight drifts apart. `nyar_test` fails on such a Mac and passes on x64 (2027-01-01). Before calling it broken: `docker run --rm --platform linux/amd64 -v "$PWD:/w" -w /w/QoL_BP -e PACK_ROOT=/w node:22-slim sh tests/run_tests.sh nyar_test.mjs`. Other dice: `SEED=2`.
+- **Boss tests throw the same dice every time, but not on every machine:** the last digits differ between a Mac with ARM and GitHub (x64), and a whole fight drifts apart. `nyar_test` fails on such a Mac and passes on x64 (2027-01-01). Before calling it broken: `docker run --rm --platform linux/amd64 -v "$PWD:/w" -w /w/QoL_BP -e PACK_ROOT=/w node:22-slim sh tests/run_tests.sh nyar_test.mjs`. Other dice: `SEED=2`. On 2027-01-01 it failed on an x64 computer too: the tower made one other move before it spat the skull. **A check on a boss must allow what he may choose;** it gives him 13 s now.
 - `minimap_ux_test.mjs` checks PNG RGBA bounds (`glyph_E2.png`), 16 arrow/compass orientations, `server_form.json` & `hud_screen.json` invariants, mock read budgets, `2.5D Relief` / `Rei 2D Satellite` parity and zero-read swaps, plus dynamic Zoo mob grouping (`ZOO.mobs.length + 1`); real Android FPS, GC pressure and font pitch remain in-game checks.
 - `handoff_check.py` only sees the first name of `export const A = 1, B = 2`: one export per line.
 - Mojang's sample files: `git clone` of `Mojang/bedrock-samples` works; so did single files from `raw.githubusercontent.com` (2026-12-31).
@@ -76,3 +76,5 @@ The first ones to run; the names lack their `_test.mjs`. Not here, or in doubt: 
 **A rule without its own fault is not tested (2026-12-31).** For the floor of the woods 28 faults were put in on purpose, one for each rule: three went by unseen, and the test was mended. A check that leans on luck (random spots) must count exactly, or it fails one time in many.
 
 **Two pieces built side by side need a test of both (2026-12-31).** The grave and the quiet fire each passed their own, and together the small body stopped the fire like a house, and a log could be laid in its stretch. Whoever joins asks of every block one piece leaves: how do the others read it? (`floor_together_test.mjs`). In such a wood a test also hangs on luck sooner: switch the other pieces off, or repeat until enough has happened. A lab animal more than 54 blocks from the player vanishes at once.
+
+**Run all of them like GitHub does (2027-01-02):** with `PACK_ROOT` set, four at a time, under ten minutes. Without it `creatures` and `living_museum` die with "no such file", and that is no fault of the pack.

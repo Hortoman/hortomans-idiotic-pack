@@ -2,7 +2,7 @@
 description: "Reusable piece: riding a tamed mob, with attack and ability buttons, wait and follow"
 type: pattern
 status: active
-updated: "2026-12-31"
+updated: "2027-01-02"
 tags: [building, mobs]
 ---
 
@@ -34,3 +34,14 @@ His order: third person by itself on a mount or in the grab of a boss or enemy, 
 - **A script can carry a ridden mount** only if its riding controls are taken off first; with them on, it lost height in every tick (Gigatitan, official server, 2026-12-31).
 
 Related: [taming](piece-taming.md) · [motion](mob-motion.md) · [game tests](../../playgrounds/T3-game-tests/tasks.md)
+
+## A mount that flies like an elytra (the Black Phoenix, 2.110.0, mock only)
+
+`scripts/phoenix_ride.js`, row in `MOUNTS` with `flaps`, `glides`, `reins`.
+
+- **Jump = a beat;** each beat is two blows, together one rocket (measured 101 %). Without beats it glides and sinks.
+- **One button, two meanings:** tap bites, held longer than 7 ticks grabs. With prey: tap chews, long press lets go. Nobody can hold a button and steer on a phone, so **the grab holds by itself**.
+- **What it holds must sit where the beak is drawn.** The packer writes the path of the beak for each tick of the clips (`phoenix_ride_data.js`); the script reads it. Guessed offsets never fitted.
+- **The neck reaches down to just below the feet** when it bites or grabs: he could not hit anything while it stayed level.
+- Players can be taken, and get free by crouching. Anything that holds a player needs a way out on one button.
+- A mount that nobody tames with food (`food: new Set()`) must be left out of `fewer_searches_test`.

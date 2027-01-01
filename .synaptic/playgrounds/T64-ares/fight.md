@@ -10,7 +10,9 @@
 - **Files:** moves `tools/ares/` (packer `install.py`), `QoL_BP/mars_factory.py`, `make_exo.py`, `make_iron.py`, `make_phoenix_egg.py`; scripts `ares.js`, `factory.js`, `phoenix.js`, `phoenix_nest.js`, `phoenix_egg.js`, `phoenix_ride.js`, `exo.js`, `relics.js`, `iron.js`. Real numbers: FEATURES.md.
 - **Page of his own:** [private](https://claude.ai/artifact/MVMZ2LkaUW7S8YeNthT4o2), slug `a5ec43b3-58e9-4afb-92d7-b369db185409`, made by `node tools/ares/arena/build.mjs`. The public arena has him too.
 - **Open:** voices and songs (files from him) · fewer faces (hull 3882, guide 2500) · he and Nyarlathotep are not on the zoo's court, and have no report card there · anything his test finds.
-- **To ask him:** does the fight come once or again and again? Does the bird's trust start from nothing when it is hit (so it is now)?
+- **To ask him:** T4.27 to T4.29 in the [questions](../T4-questions/tasks.md).
+- **Handed over (2027-01-02):** the chat that built this retired at his word. Nothing is half done. What is left: his test (T3.159 to T3.162), the list under "Open", and the public arena, which still shows the Ares from before the release ([how to go on](../../knowledge/building/arena.md)). The branch `hold/ares` holds nothing that is not on main.
+- **What was learned** went into the shared notes: [boss pipeline](../../knowledge/building/boss-pipeline.md#learned-on-ares-2027-01-01-for-any-boss), [boss motion](../../knowledge/building/boss-motion.md), [wings](../../knowledge/building/piece-wings.md), [mount](../../knowledge/building/piece-mount.md), [traps](../../knowledge/building/bedrock-traps.md), [places](../../knowledge/building/generation-handoff.md).
 - **Where the sections below disagree, the newer one counts;** lines that say "held back", "the page only" or "nothing on main" are from before the release.
 
 ## The cocoon, the death and the bird (his order, 2027-01-01, 20:04). Points 1 to 6 built
