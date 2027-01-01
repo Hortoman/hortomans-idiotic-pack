@@ -1,11 +1,11 @@
-// THE AMENITIES, DRESSED (T44, greenlit 2026-12-30). Pure: no game. Called from grounds() in zoo_land.js, which hands in its tools { box, stair, slab, F }.
+// THE AMENITIES, DRESSED (T44, greenlit 2026-12-30). Pure: no game. Called from zoo_games.js and from grounds() in zoo_land.js, which hand in their tools { box, stair, slab, F }.
 // Nothing here changes how a race, a fight or a jump works: lanes, heights and gaps are what they were (in 2.92.0 track and court moved 4 east and 3 south, and the court grew to the track). New is only what stands round, under and over them.
 const hash = (a, b, s) => { let h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul(s, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const BUFF = "smooth_sandstone", BASE = "tuff_bricks", DARK = "deepslate_tiles", POST = "deepslate_tile_wall", LAMP = 'lantern ["hanging"=false]', leaf = (t) => `${t}_leaves ["persistent_bit"=true]`;
 const RUIN = ["stone_bricks", "mossy_stone_bricks", "stone_bricks", "cracked_stone_bricks"], CRAG = ["stone", "andesite", "stone", "mossy_cobblestone", "tuff"];
 const from = (list, x, y, z, s) => list[Math.floor(hash(x + y * 3, z - y * 5, s) * list.length)];
-const lampPost = (box, F, x, z) => { box(x, F + 1, z, x, F + 3, z, POST); box(x, F + 4, z, x, F + 4, z, LAMP); };
-const tree = (box, F, x, z, h, wood) => { box(x, F + 1, z, x, F + h, z, `${wood}_log`); for (const [r, a, b] of [[2, h - 1, h], [1, h + 1, h + 1]]) for (let y = a; y <= b; y++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) if ((i || j || y > h) && Math.abs(i) + Math.abs(j) < 2 * r) box(x + i, F + y, z + j, x + i, F + y, z + j, leaf(wood)); };
+export const lampPost = (box, F, x, z) => { box(x, F + 1, z, x, F + 3, z, POST); box(x, F + 4, z, x, F + 4, z, LAMP); };
+export const tree = (box, F, x, z, h, wood) => { box(x, F + 1, z, x, F + h, z, `${wood}_log`); for (const [r, a, b] of [[2, h - 1, h], [1, h + 1, h + 1]]) for (let y = a; y <= b; y++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) if ((i || j || y > h) && Math.abs(i) + Math.abs(j) < 2 * r) box(x + i, F + y, z + j, x + i, F + y, z + j, leaf(wood)); };
 
 /** The stands, outside the track (his order, 2026-12-31): whoever sits there sees the race in front and the fight behind it. Three blocks: a long covered one to the north with its back to the museum,
  *  a covered one behind the western bend, an open low one to the south, where the ruins begin. The east is left to trees. The start line with clock and bell keeps free. */

@@ -1,7 +1,7 @@
 // The zoo's court with Humbaba and the game's own bosses: he begins with all of his summoning, the others come when he is off his post, they really strike each other, somebody wins, and the court is as it was.
 import { lab, ok, finish } from "./boss_lab.mjs"; import { world, system } from "@minecraft/server";
-import * as H from "./scripts/humbaba.js"; import * as A from "./scripts/zoo_arena.js"; import { COURT as C, FLOOR } from "./scripts/zoo_land.js";
-const Y = FLOOR + 1, L = lab(H.kit, { y: Y, ring: 999 }), { dim, mk } = L; dim.id = "qol:zoo"; const MX = (C.x0 + C.x1 + 1) / 2, MZ = (C.z0 + C.z1 + 1) / 2;
+import * as H from "./scripts/humbaba.js"; import * as A from "./scripts/zoo_arena.js"; import { COURT as C } from "./scripts/zoo_games.js"; import { FLOOR } from "./scripts/zoo_base.js";
+const Y = FLOOR + 1, L = lab(H.kit, { y: Y, ring: 999 }), { dim, mk } = L; dim.id = "qol:games"; const MX = (C.x0 + C.x1 + 1) / 2, MZ = (C.z0 + C.z1 + 1) / 2;
 const loop = () => globalThis.__intervals.at(-1)[0](), P = mk("p", MX, C.z0 - 6); P.msgs = []; P.sendMessage = (t) => P.msgs.push(t);
 /** Beasts of the game: they go for whoever struck them last and hit him once a second. */
 function beasts(hit) { for (const e of dim.ents) { if (!e.typeId.startsWith("minecraft:") || !e.by?.isValid && !(e.by = undefined)) continue; const t = e.by, dx = t.location.x - e.location.x, dz = t.location.z - e.location.z, d = Math.hypot(dx, dz) || 1; if (d > 2.6) { e.location.x += dx / d * 0.16; e.location.z += dz / d * 0.16; } else if (system.currentTick % 20 === 0) t.applyDamage(/ravager/.test(e.typeId) ? hit * 0.6 : hit, { damagingEntity: e }); } }

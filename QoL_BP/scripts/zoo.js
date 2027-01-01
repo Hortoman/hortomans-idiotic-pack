@@ -7,7 +7,7 @@ import { ZOO } from "./zoo_data.js";
 import { warnOnce } from "./util.js";
 import { MOUNTS, tame as tameMount } from "./mounts.js";
 import { isZoo } from "./zoo_isles.js";
-import { FLOOR, WINGS, CHESTS, CORE, plan as layout, land, design as buildings, nameplate } from "./zoo_land.js";
+import { HALF, FLOOR, WINGS, CHESTS, CORE, plan as layout, land, design as buildings, nameplate } from "./zoo_land.js";
 import { country, wholeLand } from "./zoo_island.js";
 import { plate } from "./zoo_bugs.js";
 import { templePlate } from "./zoo_gods.js";
@@ -24,11 +24,12 @@ let kept;                                // the list of buildings costs a phone 
 const buildingsOf = (p) => (kept?.key === signature() ? kept.ops : (kept = { key: signature(), ops: buildings(p) }).ops);
 /** Everything at once, the land first: for tests and pictures. The game asks for one tile at a time. */
 export const design = (p) => [...wholeLand(p), ...buildings(p)];
-export const HOME_KEY = "qol:zoo_home"; const BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 25;
+export const HOME_KEY = "qol:zoo_home"; const BUILT_KEY = "qol:zoo_built", SIZE_KEY = "qol:zoo_size", PENDING_KEY = "qol:zoo_pending", OLD_KEY = "qol:zoo_old_clear", TOTAL_KEY = "qol:zoo_stream_total", AREA = "qolzoo", LAYOUT = 26;
 const TILE = 64, OFFSET = -32, CLEAR_TOP = FLOOR + 64, WAIT_Y = FLOOR + 70, MAX_FILL = 32768, SKY = 319, DEEP = -64, HELD = 144;
 const LOAD_MAX_TRIES = 120, STREAM_MAX_TRIES = 60;
 const tagOf = (e) => e.tag ?? "qolzoo_" + e.id.split(":")[1] + (e.stage ? "_" + e.stage : "");
-const exhibitTag = (t) => t.startsWith("qolzoo_") && t !== "qolzoo_race" && t !== "qolzoo_fight";   // racers and fighters stay
+const LEFT = new Set(["qol_lab_wild", "qol_wave"]);                                // what the test hall let run free (lab_stage.js) and who came in a wave (zoo_waves.js), when hall and court still stood on this island
+const exhibitTag = (t) => t.startsWith("qolzoo_") || LEFT.has(t);
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
 const bar = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch {} };
 const GEAR = ["minecraft:netherite_sword", "minecraft:netherite_pickaxe", "minecraft:netherite_axe", "minecraft:bow", "minecraft:crossbow", "minecraft:arrow", "minecraft:chest",
@@ -176,11 +177,18 @@ function tileDistSq([tx, tz], x, z) {
   return dx * dx + dz * dz;
 }
 
+/** What a broken-off fight of Humbaba still wants to put back (humbaba.js) is not put back into ground that is laid anew. */
+export function forgetStones(id, half = Infinity) {
+  const all = readJsonProp("qol:humbaba_undo", {}); if (!all[id]) return;
+  const left = all[id].filter(([x, , z]) => Math.abs(x) > half || Math.abs(z) > half); if (left.length) all[id] = left; else delete all[id];
+  world.setDynamicProperty("qol:humbaba_undo", JSON.stringify(all));
+}
+
 /** Builds ONLY the Hub tile [-32,-32] first so the player enters fast; outer tiles stream sequentially in zooTick. */
 function buildHubFirst(dim, p, player, done, fail) {
   const ops = buildingsOf(p), now = land(p).map(({ x0, x1, z0, z1 }) => ({ x0, x1, z0, z1 })), all = [...now, ...oldLand()];
   const queue = tiles(all).sort((a, b) => tileDistSq(a, 0, 0) - tileDistSq(b, 0, 0));
-  const hubTile = queue[0];
+  const hubTile = queue[0]; forgetStones(ZOO_ID, HALF);
   const rest = queue.slice(1);
   world.setDynamicProperty(SIZE_KEY, JSON.stringify(all));          // if the game closes halfway, the next build still clears all of it
   world.setDynamicProperty(OLD_KEY, JSON.stringify(all));
@@ -407,13 +415,12 @@ export const NEAR_IN = 26, NEAR_OUT = 40;
 const gap = (e, q) => Math.hypot(Math.max(e.x0 - q.x, 0, q.x - e.x1), Math.max(e.z0 - q.z, 0, q.z - e.z1), e.y - q.y);
 /** The boxes of every exhibit within `range` blocks of any of these places. */
 export const nearBoxes = (p, places, range = NEAR_IN) => [...p.rooms, ...p.safari].filter((e) => places.some((q) => gap(e, q) < range)).flatMap((e) => e.members);
-const OTHERS = /^qolzoo_(race|fight|mural|calm|tame|settler_.*)$/;      // tags of what is not an exhibit: each has its own keeper
-const LAB_LEFT = "qol_lab_wild";                                                 // what the test hall let run free (lab_stage.js) when it still stood on this island
+const OTHERS = /^qolzoo_(mural|calm|tame|settler_.*)$/;      // tags of what is not an exhibit: each has its own keeper
 /** Fills the near ones, empties the far ones. The band between the two ranges stays as it is. */
 export function tend(dim, p, places, open = () => true) {
   const keep = new Set(nearBoxes(p, places, NEAR_OUT).map(tagOf)), mine = new Map(p.boxes.map((e) => [tagOf(e), e]));
   // gone as well: what an older zoo put up and this one does not know. It can come back with its chunk after the rebuild has passed, and stood there for ever
-  const old = (t) => t === LAB_LEFT || (t.startsWith("qolzoo_") && !mine.has(t) && !OTHERS.test(t));
+  const old = (t) => LEFT.has(t) || (t.startsWith("qolzoo_") && !mine.has(t) && !OTHERS.test(t));
   // a figure's tag is its room and number: the room may have changed hands since, or its floor moved
   const stray = (m, e) => e.still && (m.typeId !== e.id || Math.hypot(m.location.x - e.spot.x, m.location.y - e.y, m.location.z - e.spot.z) > 1.5);
   try { for (const m of dim.getEntities({})) if (m.getTags().some((t) => (mine.has(t) && (!keep.has(t) || stray(m, mine.get(t)))) || old(t))) m.remove(); } catch (e) { warnOnce("zoo-far", e); }

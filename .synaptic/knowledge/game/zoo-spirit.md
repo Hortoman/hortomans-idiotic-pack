@@ -15,7 +15,7 @@ He asked for this page (2026-12-30): "Condense and clean up the 'spirit of the z
 **The three ways to meet an animal**
 1. **Three houses**, above ground: the museum for real animals, the insect house for every bug, the house of gods and monsters. One diorama per species, in one house only, open at the front; the figures live in their places but have no mind, hurt nobody and never leave. The pedestal before each opens its page. Every age, a small story.
 2. **Safari**, below: special biomes, alive, that Alfaromega makes; for now only the Outback. Other animals are met alive through Tame One on the page at their pedestal.
-3. **Amenities**, outside: do something with them. Race, fight, swim, fly, climb. Measuring and comparing have an island apart: [Tests](zoo-isles.md).
+3. **Amenities**, outside: do something with them. Swim, fly, climb. Race, fight and jump have an island apart: [Games](zoo-isles.md); measuring and comparing too: Tests.
 
 **Sacred**
 - **The layout.** Hub at 0 0; four wings on the axes, two floors, families kept together; the basement for aliens and astronauts.
@@ -35,7 +35,8 @@ He asked for this page (2026-12-30): "Condense and clean up the 'spirit of the z
 | the ring from the road to the edge | plots, woods, gates |
 | plot 4 (x 37 to 76, z 152 to 191), its cellar down to y 54, and a path 5 wide up to the road | the insect house (`zoo_bugs.js`), his yes of 2026-12-31; since layout 24 every bug lives there and only there |
 | plot 5 (x -129 to -90, z 152 to 191), its path to the road, and the rock south of it: x -135 to -83, z 191 to 225, y 47 to 62 | the house of gods and monsters and its cavern (`zoo_gods.js`) |
-| x 97 to 123, z 85 to 121 of the main island | free again: meadow where the test hall stood until layout 25 |
+| x 34 to 126, z 33 to 124 of the main island | free again: meadow where track, court, ruins and the test hall stood until layout 26 |
+| the dimension `qol:games`: x 10 to 148, z 2 to 166 | the Games island (`zoo_games.js`) |
 | the dimension `qol:tests`: hall x 97 to 123, z 85 to 121; the Pantheon west and north of it, growing north | the Tests island (`zoo_isles.js`, `pantheon.js`) |
 | solid rock below all that | free: say here who takes it |
 

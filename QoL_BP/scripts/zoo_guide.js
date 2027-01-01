@@ -1,6 +1,6 @@
 // Where things are in the zoo, in words: the name of the place somebody stands in (the line under the minimap), and one goal per player that the minimap leads to.
 // Chosen at the map on the hub's wall (zoo_mural.js). In memory only. No game calls here; the plan is handed in, so that map.js can use this without knowing the zoo.
-import { FLOOR, HALF, TRACK, COURT, UP } from "./zoo_land.js";
+import { FLOOR, HALF, UP } from "./zoo_land.js";
 import { HOUSE } from "./zoo_bugs.js";
 import { PIT, TEMPLE } from "./zoo_gods.js";
 import { byKind, plain } from "./zoo_catalog.js";
@@ -15,8 +15,6 @@ const F = FLOOR;
 /** What stands on the main island, the small before the large that holds it. `part`: its shelf in Zoo Map (PARTS); `to`: where a visitor arrives, `look`: what they then have before them. */
 export const OUTSIDE = [
   { part: "houses", title: "Museum Hub", ...rect(-22, 21, -22, 21), to: [0, F + 1, 0], look: [-12, F + 5, -23] }, { part: "nature", title: "Open Grounds", ...rect(25, 33, 25, 33), to: [29, F + 1, 29], look: [60, F + 3, 50] },
-  { part: "games", title: "Arena", ...COURT, to: [82, F + 1, 75], look: [82, F + 2, 60] }, { part: "games", title: "Race Track", ...TRACK, to: [47, F + 1, 40], look: [72, F + 1, 40] },
-  { part: "games", title: "Ruins to Jump", ...rect(38, 96, 83, 124), to: [40, F + 1, 103], look: [66, F + 5, 103] },
   { part: "houses", title: "Residence", ...rect(40, 122, -68, -31), to: [81, F + 1, -32], look: [81, F + 5, -50] }, { part: "nature", title: "Cliffs and Falls", ...rect(33, 121, -124, -69), to: [62, F + 1, -71], look: [84, F + 12, -98] }, { part: "nature", title: "Mountain", ...rect(56, 124, -196, -125), to: [78, F + 6, -128], look: [90, F + 44, -161] },
   { part: "nature", title: "Woods and Trail", ...rect(-112, -29, -114, -29), to: [-31, F + 1, -30], look: [-60, F + 3, -42] }, { part: "nature", title: "Lake", ...rect(-130, -38, 30, 132), to: [-39, F + 2, 75], look: [-86, F + 1, 82] },
   { part: "houses", title: "Insect House", ...rect(HOUSE.x - HOUSE.half, HOUSE.x + HOUSE.half, HOUSE.z0 - 8, HOUSE.z1), to: [HOUSE.x, F + 1, HOUSE.z0 - 7], look: [HOUSE.x, F + 6, HOUSE.z0] },
@@ -86,8 +84,8 @@ export function roomOf(is) {
   const all = p.rooms, e = all.find((x) => is(x.members[0]?.alive ?? x.members[0]?.id)) ?? all.find((x) => x.members.some((m) => is(m.alive ?? m.id)));
   return e && near(of(e));
 }
-/** The places of the main island, by shelf. Games and nature will have islands of their own: their rows then move to zoo_isles.js. */
-const PARTS = [["houses", "Houses", "zoo"], ["games", "Games", "quick"], ["nature", "Nature", "zoo_grounds"], ["gates", "Gates", "view_surface"]];
+/** The places of the main island, by shelf. */
+const PARTS = [["houses", "Houses", "zoo"], ["nature", "Nature", "zoo_grounds"], ["gates", "Gates", "view_surface"]];
 /** What another island offers, as goals. */
 export const placesOf = (i) => i.places().map((r) => ({ isle: i.key, title: r.title, note: r.note, icon: r.icon, x: (r.x0 + r.x1 + 1) / 2, y: r.y, z: (r.z0 + r.z1 + 1) / 2, ids: [], at: r, to: r.to, look: r.look }));
 /** Everything one can go to on the main island, by kind of animal (zoo_catalog.js), then the living ones and the places outside: [{ title, face, goals: [{ title, note, x, y, z, ids, at, to, look }] }]. `to` is where the visitor arrives and `look` what they look at; x, y, z and `at` are the place and the ground the star of the minimap leads to. */

@@ -8,7 +8,7 @@ tags: [zoo, island, pantheon, menu]
 
 # The zoo in islands
 
-First read [the spirit of the zoo](zoo-spirit.md). On a branch since 2027-01-01, mock-tested, not tried on the official server, **waits for his yes**. The main island keeps everything but the test hall. More islands may follow (nature, games); none is built, and no menu speaks of them.
+First read [the spirit of the zoo](zoo-spirit.md). On a branch since 2027-01-01, mock-tested, not tried on the official server, **waits for his yes**. Race, arena and ruins live on **Games**, the test hall and the Pantheon on **Tests**.
 
 ## What an island is
 **One row of `ISLES` in `zoo_isles.js`:** its dimension, the land it clears, its list of fills, where one arrives, its places for Zoo Map, and `ask` if it lies apart. Everything else reads that row: who builds and enters (`zoo_isle.js`), Zoo Map, the line under the minimap, the wheel, and every rule that holds "in the zoo" (`isZoo`).
@@ -20,6 +20,12 @@ First read [the spirit of the zoo](zoo-spirit.md). On a branch since 2027-01-01,
 ## Why Tests is a dimension of its own (`qol:tests`)
 Round the zoo four endless lands are laid as people walk; a far place in `qol:zoo` would be buried by them and they hold people back while they work. In a dimension of its own nothing steps aside, and the hall keeps its coordinates. A world that exists must be closed and opened once after the update: until then the menu says so and nobody is moved.
 
+## The Games island (`qol:games`, `zoo_games.js`)
+Race track, court and stands kept their coordinates, so lanes, gaps and everything measured on them are the same; only the ruins moved off (`RUINS`). A walk goes right round, outside the stands. Records, marks and borrowed things are kept by person and by world, never by place, so nothing was lost by the move. `tests/games_test.mjs` holds the free lanes, the free sky over the court, the gaps and the way on foot.
+
+## Nobody is left in the air or in a wall
+`settle` in `zoo_isle.js`: who comes back to an island that was built anew meanwhile, and stands in a block or over nothing, is set down at the arrival; so is who falls beside one. Who stands well, or flies, is left alone. What a broken-off fight of Humbaba still wanted to put back is forgotten when its ground is laid anew (`forgetStones`).
+
 ## The test hall
 Moved whole, with its marks (they are kept by person, not by place). Its old ground is meadow again since layout 25. How to add a scene: [testing](../building/testing.md#a-scene-for-the-test-hall).
 
@@ -30,7 +36,7 @@ Every body of the pack once, standing still, facing its walk: to compare and to 
 - **A figure** is `qol:pan_<body>`: the animal's own model, coat and resting pose, frozen. It has no mind, cannot be hurt and is not in Spawn Mobs. They appear within 22 blocks and leave beyond 28, 8 a second, by one loop for all. Cost: [performance](../building/performance.md#the-pantheon).
 - **Not in it, on purpose:** the older Humbaba files that look like the ones shown, the same stage without an arm, remains, projectiles, props.
 - **The plate's button** asks Museum, Active or Archive. It changes nothing in the game: it keeps a mark for that person, and **My Choices** shows what differs from the roster with one QR code. `python3 tools/read_choices.py "<text of the code>"` reads it.
-- Look: `python3 tools/pantheon_view.py OUT.png` (every body from the walk), `python3 tools/isle_map.py` (from above).
+- Look: `python3 tools/pantheon_view.py OUT.png` (every body from the walk), `python3 tools/isle_map.py` (from above), `python3 tools/isle_view.py OUTDIR KEY` (any island, from the air and from the arrival).
 
 ## The menus
 - **Zoo Map** opens with the islands, the one you are on marked; an island opens its shelves, a shelf its places. From the wall, the wheel and the menu it is the same.

@@ -2,16 +2,16 @@
 import { World, mkPlayer } from "./world_mock.mjs";
 import { world, system } from "@minecraft/server";
 const R = await import("./scripts/zoo_race.js");
-const L = await import("./scripts/zoo_land.js");
+const L = await import("./scripts/zoo_base.js"); const N = await import("./scripts/zoo_games.js");
 const ok = (c, t) => console.log((c ? "ok   " : "FAIL ") + t);
-const T = L.TRACK, F = L.FLOOR;
+const T = N.TRACK, F = L.FLOOR;
 
-const w = new World(); w.id = "qol:zoo"; const cmds = []; w.runCommand = (c) => cmds.push(c); w.spawnParticle = () => {};
+const w = new World(); w.id = "qol:games"; const cmds = []; w.runCommand = (c) => cmds.push(c); w.spawnParticle = () => {};
 globalThis.__dim = w;
 const p = mkPlayer("a", w, 50, 36); globalThis.__players = [p];
 const props = {}; world.setDynamicProperty = (k, v) => { props[k] = v; }; world.getDynamicProperty = (k) => props[k];
 
-ok(L.grounds().some((o) => o[6] === "qol:race_post" && o[2] < T.z0 && o[0] === T.line), "the race post stands beside the start line");
+ok(N.games().some((o) => o[6] === "qol:race_post" && o[2] < T.z0 && o[0] === T.line), "the race post stands beside the start line");
 
 const list = R.runners(), id = (n) => "qol:" + n;
 ok(list.length > 40 && !list.some((m) => m.id.startsWith("qol:look_")), "animals that can race: " + list.length);

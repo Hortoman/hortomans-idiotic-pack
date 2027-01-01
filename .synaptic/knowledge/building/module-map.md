@@ -126,6 +126,8 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | zoo_mural.js | the map on the hub's wall with its table: hangs both, asks where to, islands first, and takes the visitor there (`travel` in zoo_isle.js). Picture, model and entity are made by `tools/zoo_mural.py` |
 | zoo_guide.js | where things are in the zoo, in words: `placeName` for the line under the minimap, `guide` (everything one can go to, with the spot to stand on and what to look at) and the goal that map.js shows while a part is still being built |
 | zoo_isles.js | the islands of the zoo, one row each: dimension, land, fills, arrival, places. `isZoo` says whether somebody is on any of them ([how to add one](../game/zoo-isles.md)) |
+| zoo_base.js | what everything that builds the zoo shares: the height of its floor, how stairs and slabs are written; imports nothing |
+| zoo_games.js | the Games island as pure data: track, court, posts, ruins, its ground and places |
 | zoo_isle.js | builds and enters the islands that have a dimension of their own, piece by piece; asks before the first step, remembers the way back (`travel`, `goBack`, `askFirst`) |
 | pantheon.js | the Pantheon as pure data: who stands where, stages, plates, and the choices packed for the QR |
 | pantheon_data.js | written by `make_pantheon.py`: every body with its size, its feet and its words |
@@ -143,7 +145,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | ../solid.py | list of the animals that wear the plain material (no hole in any coat); read by the scripts that write entity files and held by `solid_test` |
 | zoo_sewer.js | the sewer between lake and river: vault, round hall, two flooded caves, as one list of fills (note: zoo-island) |
 | zoo_safari.js | the safari under the zoo: fixed room slots, the ecosystems and their scenery, the stairs down (note: safari) |
-| zoo_arena.js | the zoo fighting court: arena post menu, two teams that fight with the game's own AI; Humbaba with all of his summoning, and the game's own golem, Wither, Warden, Elder Guardian, Ravager (`GUESTS`, set on each other by `goad`) (`COURT` in zoo_land.js); other attack scripts skip the tag `qolzoo_fight` |
+| zoo_arena.js | the zoo fighting court: arena post menu, two teams that fight with the game's own AI; Humbaba with all of his summoning, and the game's own golem, Wither, Warden, Elder Guardian, Ravager (`GUESTS`, set on each other by `goad`) (`COURT` in zoo_games.js); other attack scripts skip the tag `qolzoo_fight` |
 | zoo_waves.js | endless waves on the court: `LADDER` (equipment), `CROWD`, `BOSSES`, `tough`; `stash` and `giveBack` (the player's own things, in a structure of the world); hangs itself into the post through `endless`, borrows bosses through `courtBoss` |
 | radio.js | the radio block and portable radio: stations, who hears what |
 | soundscape.js | our own music in the game (T58): where each player is, enemies near him, his switch `bossMusic`; hands the orders of the conductor to `playMusic` and `playSound`; the radio asks it (`scored`) |
@@ -155,7 +157,7 @@ Everything lives in `QoL_BP/scripts/`. **Every script must have its row here** o
 | zoo_lab.js | the test hall on the zoo's Tests island: the one menu of its post for both kinds of tests (mechanics: the two rows below), the results and the final board; and performance whole: the test that runs by itself (`stepsOf`), the board of rows `qol:lab_board` (made by `make_zoo_lab.py`), the Automatic Test and its bodies (made by `make_cost_bodies.py`), the colour samples over the board (`make_tint_samples.py`), results and their QR; place and size: `LAB` in zoo_land.js. See [measuring performance](performance.md) |
 | lab_scenes.js | the scenes of the test hall, one row of data each (name, line, seconds, what happens, what a script can judge), and what the hall cannot show. A new one is a new row: see [testing](testing.md#a-scene-for-the-test-hall) |
 | lab_stage.js | plays those scenes: writes down what it borrows from the player and the world, asks Good, Odd or Skip, gives everything back however it ends, keeps the marks and makes their QR |
-| zoo_race.js | the zoo race track: race post menu, animals moved along their lanes by script, your own lap time (lap line and track box: `TRACK` in zoo_land.js) |
+| zoo_race.js | the zoo race track: race post menu, animals moved along their lanes by script, your own lap time (lap line and track box: `TRACK` in zoo_games.js) |
 | rush.js | land is made in bursts while everybody stands still and has agreed; the order in which land is made (`rank`) |
 | zoo_mars.js | alien towns on the zoo's Mars: their houses, stores and settlers |
 | zoo_outdoors.js | the zoo's amenities dressed: stands, track, ruins, crags, residence |

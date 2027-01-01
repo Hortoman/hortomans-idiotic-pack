@@ -3,7 +3,7 @@
 import { world, system } from "@minecraft/server";
 import { ISLES, TESTS, isle, isleOf, isZoo } from "./zoo_isles.js";
 import { FLOOR } from "./zoo_land.js";
-import { addArea, clip, commands, dropArea, HOME_KEY, tiles, tripHold, whenLoaded, ZOO_ID, isEntering, zooEnter, zooVisit } from "./zoo.js";
+import { addArea, clip, commands, dropArea, forgetStones, HOME_KEY, tiles, tripHold, whenLoaded, ZOO_ID, isEntering, zooEnter, zooVisit } from "./zoo.js";
 import { timed } from "./ruler.js";
 import { showShelf } from "./forms.js";
 import { warnOnce } from "./util.js";
@@ -28,7 +28,7 @@ const stands = (i, at) => isBuilt(i) && !pending(i).some((t) => has(t, at));
 
 /** Sets every piece to be built: the land of today and whatever an older one covered. */
 function start(i) {
-  const p = plan(i), old = get(key(i, "land")) ?? [], all = tiles([...p.land, ...old]);
+  forgetStones(i.dim); const p = plan(i), old = get(key(i, "land")) ?? [], all = tiles([...p.land, ...old]);
   put(key(i, "clear"), old);                                          // the first time there is nothing to clear
   put(key(i, "land"), [...p.land, ...old]); put(key(i, "pending"), all); put(key(i, "built"), p.sign);
 }
@@ -125,11 +125,25 @@ export function goBack(p, done = () => {}) {
 export const isGoing = (id) => going.has(id);
 export function isleForget(id) { going.get(id)?.letGo?.(); going.delete(id); }
 
+// ---- nobody is left in the air, in a wall, or falling for ever beside an island
+const sound = new Map();                                      // player id -> the island of today on which he was found to stand well
+const free = (b) => !b || b.isAir || b.isLiquid || /light_block|sign|torch|lantern|chain|vine|grass|fern|bush|leaves|flower|carpet|button|ladder|scaffolding/.test(b.typeId);
+/** He came back to ground that is another one now: into the arrival, unless he stands well where he is. */
+function settle(i, p) {
+  const l = p.location, mark = i.key + plan(i).sign, home = () => p.teleport(i.arrive, { dimension: p.dimension, rotation: facing(i.arrive, i.look) });
+  if (l.y < (i.low ?? FLOOR - 24)) { if (stands(i, i.arrive)) home(); return; }
+  if (sound.get(p.id) === mark || !stands(i, l) || !stands(i, i.arrive) || !loaded(p.dimension, l)) return;
+  sound.set(p.id, mark); if (p.isFlying || p.isGliding) return;
+  const at = (dy) => p.dimension.getBlock({ x: Math.floor(l.x), y: Math.floor(l.y + dy), z: Math.floor(l.z) });
+  if (!free(at(1.5)) || [-0.1, -1, -2, -3, -4].every((dy) => free(at(dy)))) home();
+}
 export function isleTick() {
+  for (const id of sound.keys()) if (!world.getAllPlayers().some((p) => p.id === id && isleOf(p.dimension.id)?.ops)) sound.delete(id);
   for (const i of OWN) {
     const inside = world.getAllPlayers().filter((p) => { try { return p.dimension.id === i.dim; } catch { return false; } }), waits = [...going.values()].filter((g) => g.i === i);
     if (!inside.length && !waits.length) continue;
     if (!isBuilt(i)) start(i);                                // he was there when a new version came: under his feet the floor is only swapped
+    for (const p of inside) try { settle(i, p); } catch (e) { warnOnce("isle-settle", e); }
     const left = pending(i); if (!left.length) continue;
     const all = tiles(plan(i).land).length, near = waits[0]?.to ?? inside[0].location;
     for (const p of [...inside, ...waits.map((g) => g.player)]) bar(p, `§b${i.title} §7building ${Math.max(0, all - left.length) + 1}/${all}`);

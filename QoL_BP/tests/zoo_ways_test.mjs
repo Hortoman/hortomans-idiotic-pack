@@ -30,7 +30,7 @@ function someone({ at, mode, from }) {
   p.props["qol:zoo_home"] = JSON.stringify({ d: "minecraft:overworld", x: 500, y: 70, z: 500 }); if (from) p.props["qol:isle_back"] = JSON.stringify(from);
   return p;
 }
-const where = () => { const l = p.location; if (p.dimension.id === "minecraft:overworld") return l.x === 500 ? "home" : "Overworld"; return `${p.dimension.id === "qol:zoo" ? "" : "Tests: "}${G.placeName(l.x, l.y, l.z, p.dimension.id)}${L.labState().run || L.labState().waiting ? " (the performance test starts)" : ""}`; };
+const where = () => { const l = p.location; if (p.dimension.id === "minecraft:overworld") return l.x === 500 ? "home" : "Overworld"; return `${p.dimension.id === "qol:zoo" ? "" : `${I.isleOf(p.dimension.id)?.title ?? "nowhere"}: `}${G.placeName(l.x, l.y, l.z, p.dimension.id)}${L.labState().run || L.labState().waiting ? " (the performance test starts)" : ""}`; };
 const START = { menu: (q) => M.openMenu(q), wheel: (q) => M.openQuickWheel(q), command: (q) => M.openZooMenu(q, true), wall: (q) => U.openGuide(q), diagnostics: (q) => D.showPackDiagnostics(q, () => {}, () => {}, () => {}) };
 /** Opens a menu, presses what the path says, and waits. wait: whether somebody is under way after the last one. */
 async function walk(who, start, path, wait) {
@@ -44,7 +44,7 @@ async function ways(who, start, inMap = false) {
   const out = [], seen = new Set();
   const go = async (path, names) => {
     const { form } = await walk(who, start, path); if (!form) return false;
-    const all = inMap || names.some((n) => PLACES.test(n)) || /Go to Tests/.test(plain(form.title));
+    const all = inMap || names.some((n) => PLACES.test(n)) || /Go to (Tests|Games)/.test(plain(form.title));
     for (const [i, b] of form.buttons.entries()) {
       const n = name(b); if (/^§[Td]/.test(b) || (/^§t/.test(b) && n !== "World & Cheats") || NOT.test(n) || names.includes(n) || !(all || DOOR.test(n))) continue;
       const deeper = await go([...path, i], [...names, n]); if (deeper) continue;
@@ -54,9 +54,9 @@ async function ways(who, start, inMap = false) {
   };
   await go([], []); return out;
 }
-const HOME = { d: "qol:zoo", x: 82.5, y: 65, z: 75.5, rx: 0, ry: 180 };
+const HOME = { d: "qol:games", x: 82.5, y: 65, z: 75.5, rx: 0, ry: 180 };
 const PEOPLE = { "outside, survival": { at: "minecraft:overworld", mode: "Survival" }, "outside, creative": { at: "minecraft:overworld", mode: "Creative" }, "in the zoo": { at: "qol:zoo", mode: "Survival" }, ...(I ? { "on Tests, from the arena": { at: "qol:tests", mode: "Survival", from: HOME } } : {}) };
-if (B) { someone(PEOPLE["on Tests, from the arena"]); await pass(400); ok(B.isReady(I.TESTS), "the Tests island stands"); }
+if (B) for (const i of I.ISLES.filter((i) => i.ops)) { someone({ at: i.dim, mode: "Survival" }); p.location = { ...i.arrive }; for (let n = 0; n < 20 && !B.isReady(i); n++) await pass(100); ok(B.isReady(i), `the island ${i.title} stands`); }
 const list = {}; let broken = [], twice = [];
 for (const [who, as] of Object.entries(PEOPLE)) for (const start of Object.keys(START)) {
   if (start === "wall" && as.at !== "qol:zoo") continue;
@@ -76,10 +76,10 @@ const wrong = wall.filter((w) => { const g = goals.find((g) => w.way.endsWith(`>
   const a = await f(PEOPLE["in the zoo"]), b = await f(PEOPLE["on Tests, from the arena"]);
   ok(I.ISLES.every((i, n) => label(a)[n].startsWith(i.title)) && a.buttons.filter((x) => /you are here/.test(x)).length === 1 && /Zoo Island/.test(a.buttons.find((x) => /you are here/.test(x))), `Zoo Map opens with the islands, the one he is on marked: ${label(a)}`);
   ok(/Tests/.test(b.buttons.find((x) => /you are here/.test(x))) && label(b).includes("Back to Where You Were") && /You came from: §eArena/.test(b.body), `on Tests the way back stands beside them: ${label(b)}`);
-  const ask = await f(PEOPLE["in the zoo"], [1, 0]); ok(/Go to Tests\?/.test(ask.title) && /Way back|way back/.test(ask.body) && label(ask).join() === "Go There,Close" || label(ask).join() === "Go There,Back", `before it takes him to Tests it says so: ${plain(ask.title)} ${label(ask)}`);
-  await walk(PEOPLE["in the zoo"], "wall", [1, 0], false); ok(p.dimension.id === "qol:zoo" && !p.moves, "and nobody is moved before he says yes");
-  const back = (await ways(PEOPLE["on Tests, from the arena"], "wall", true)).find((w) => /Back to Where/.test(w.way)); ok(back?.end === "Arena", `Back to Where You Were: ${back?.end}`);
-  const all = [a, b, await f(PEOPLE["in the zoo"], [0]), await f(PEOPLE["in the zoo"], [1])]; ok(all.every((x) => /^§d(Back|Close)$/.test(x.buttons.at(-1)) && /^§q§m\d§r/.test(x.title)), "the small Back is the last, in the fixed row"); }
+  const nth = I.ISLES.indexOf(I.TESTS), ask = await f(PEOPLE["in the zoo"], [nth, 0]); ok(/Go to Tests\?/.test(ask.title) && /Way back|way back/.test(ask.body) && label(ask).join() === "Go There,Close" || label(ask).join() === "Go There,Back", `before it takes him to Tests it says so: ${plain(ask.title)} ${label(ask)}`);
+  await walk(PEOPLE["in the zoo"], "wall", [nth, 0], false); ok(p.dimension.id === "qol:zoo" && !p.moves, "and nobody is moved before he says yes");
+  const back = (await ways(PEOPLE["on Tests, from the arena"], "wall", true)).find((w) => /Back to Where/.test(w.way)); ok(back?.end === "Games: Arena", `Back to Where You Were: ${back?.end}`);
+  const all = [a, b, await f(PEOPLE["in the zoo"], [0]), await f(PEOPLE["in the zoo"], [nth])]; ok(all.every((x) => /^§d(Back|Close)$/.test(x.buttons.at(-1)) && /^§q§m\d§r/.test(x.title)), "the small Back is the last, in the fixed row"); }
 // the book: an animal with a room goes to its room, one without to its figure
 { const page = (id) => (q) => T.openPage(q, T.pageOf(id)), press = async (id, who) => { const { form } = await walk(who, page(id), []); const i = form.buttons.findIndex((b) => /Go to Its Room|See It in the Pantheon/.test(b)); if (i < 0) return "no button"; const t = name(form.buttons[i]); let r = await walk(who, page(id), [i], true); if (r.form) await walk(who, page(id), [i, 0], true); return `${t}: ${where()}`; };
   const room = await press("qol:seagull", PEOPLE["in the zoo"]), from = await press("qol:seagull", PEOPLE["outside, creative"]), none = await press("qol:seagull", PEOPLE["outside, survival"]), tests = await press("qol:seagull", PEOPLE["on Tests, from the arena"]);

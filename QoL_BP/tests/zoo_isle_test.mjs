@@ -49,6 +49,12 @@ props["qol:isle_tests_built"] = '"older"'; fell = 0; pass(20); pass(6000, () => 
 ok(!old.isValid && pet.isValid && !fell, `the old figures are gone, his wolf is not, and the floor was never away under his feet (${fell})`); ok(p.props["qol:lab_marks"] === '{"blow":{"m":"good"}}', "his marks of the test hall are still there");
 { const now2 = commands; E.isleRebuild(p); pass(20); pass(6000, () => E.isReady(T)); ok(commands > now2 && !wrong(), "Rebuild This Island does the same by hand"); }
 
+// ---- whoever comes back to ground that is another one now, or falls beside it
+{ const home2 = T.arrive, back = (l, o = {}) => { const q = who(isle, l); Object.assign(q, o); folk = [q]; pass(200); return q; }, at2 = (q) => Math.hypot(q.location.x - home2.x, q.location.y - home2.y, q.location.z - home2.z) < 0.1, k = P.pantheon().spots[3].to;
+  ok(!back({ ...k }).moves.length, "who stands well stays where he is"); lay(grid, [Math.floor(k.x), F + 1, Math.floor(k.z), Math.floor(k.x), F + 3, Math.floor(k.z)], code("stone")); ok(at2(back({ ...k })), "whose place is solid now is set down at the arrival"); lay(grid, [Math.floor(k.x), F + 1, Math.floor(k.z), Math.floor(k.x), F + 3, Math.floor(k.z)], code("air")); for (let y = F + 1; y < F + 4; y++) grid[idx(Math.floor(k.x), y, Math.floor(k.z))] = want[idx(Math.floor(k.x), y, Math.floor(k.z))];
+  ok(at2(back({ ...k, y: F + 30 })), "who stood on a roof that is gone, too"); ok(!back({ ...k, y: F + 30 }, { isFlying: true }).moves.length, "who flies is left alone"); ok(at2(back({ x: 400, y: F - 60, z: 400 })), "who falls beside the island comes up again");
+  props["qol:humbaba_undo"] = JSON.stringify({ "qol:tests": [[1, 64, 1, "stone"]], "minecraft:overworld": [[1, 64, 1, "stone"]] }); folk = [p]; E.isleRebuild(p); pass(20); pass(6000, () => E.isReady(T)); ok(props["qol:humbaba_undo"] === '{"minecraft:overworld":[[1,64,1,"stone"]]}', "what a broken-off fight had written down is not put back into new ground"); delete props["qol:humbaba_undo"]; }
+
 // ---- between the islands
 main.up = () => true; home.up = () => true; p.moves = []; const went = []; E.travel(p, { title: "x", to: { x: 82.5, y: F + 1, z: 75.5 }, look: { x: 82.5, y: F + 2, z: 60 } }, (why) => went.push(why ?? "there")); pass(600, () => went.length); ok(p.dimension === main && went.join() === "there" && Math.abs(p.location.z - 75.5) < 2, `from Tests to a place of the main island: ${went}`);
 ok(JSON.parse(p.props["qol:zoo_home"]).x === 300.5, "the place outside is not overwritten on the way");

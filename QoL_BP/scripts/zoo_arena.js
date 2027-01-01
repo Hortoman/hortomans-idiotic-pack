@@ -6,7 +6,8 @@
 import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { ZOO } from "./zoo_data.js";
-import { FLOOR, COURT } from "./zoo_land.js";
+import { FLOOR } from "./zoo_base.js";
+import { COURT, GAMES_DIM } from "./zoo_games.js";
 import { pickMenu } from "./zoo_pick.js";
 import { askForm } from "./forms.js";
 import { warnOnce } from "./util.js";
@@ -16,15 +17,15 @@ import * as Hydra from "./hydra.js";
 import { BODIES_OF_LIMBS } from "./lasers.js";
 
 export const POST = "qol:arena_post", TAG = "qolzoo_fight";
-const ZOO_ID = "qol:zoo", PICK = "qol:arena_pick", LONGEST = 3600;
+const PICK = "qol:arena_pick", LONGEST = 3600;
 const TEAMS = ["§cRed", "§9Blue"], NEVER = ["qol:ant_queen", "qol:ant_larva"];          // the queen would lay eggs on the court
 export const HUMBABA = "qol:humbaba", HYDRA = "qol:hydra";
 /** From the game itself. egg: the picture; up: how far above the court it appears. The Ender Dragon is not among them: outside the End she only flies away. */
 export const GUESTS = [["iron_golem", "Iron Golem", 100], ["wither", "Wither", 600, 1], ["warden", "Warden", 500], ["elder_guardian", "Elder Guardian", 80], ["ravager", "Ravager", 100]].map(([k, name, hp, up = 0]) => ({ id: "minecraft:" + k, name, hp, up, guest: true, icon: `textures/items/spawn_eggs/spawn_egg_${k}` }));
 const EXTRA = [{ id: HUMBABA, name: "Humbaba", hp: 2440, boss: true, icon: "textures/items/qol_humbaba_eye" }, { id: HYDRA, name: "Pale Hydra", hp: 1600, boss: true, icon: "textures/ui/tome/hydra" }, ...GUESTS], GRIEF = "qol:arena_grief";
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
-const zoo = () => { try { return world.getDimension(ZOO_ID); } catch { return undefined; } };
-const watchers = () => world.getAllPlayers().filter((p) => p.dimension.id === ZOO_ID && Math.hypot(p.location.x - (COURT.x0 + COURT.x1) / 2, p.location.z - (COURT.z0 + COURT.z1) / 2) < 62);
+const island = () => { try { return world.getDimension(GAMES_DIM); } catch { return undefined; } };
+const watchers = () => world.getAllPlayers().filter((p) => p.dimension.id === GAMES_DIM && Math.hypot(p.location.x - (COURT.x0 + COURT.x1) / 2, p.location.z - (COURT.z0 + COURT.z1) / 2) < 62);
 
 export const fighters = (data = ZOO) => [...EXTRA, ...data.mobs.filter((m) => m.hp > 0 && !m.id.startsWith("qol:look_") && !m.id.startsWith("qol:humbaba") && !m.id.startsWith("qol:hydra") && !NEVER.includes(m.id)).sort((a, b) => a.name.localeCompare(b.name))];
 export const damageOf = (m) => m.bite || Math.max(1, Math.round(m.hp / 10));            // one that never bites still kicks
@@ -57,15 +58,15 @@ export function clearBout() {
   bout = null;
   if (loop !== null) { system.clearRun(loop); loop = null; }
   for (const f of [...boss.values()]) if (f.arena) kit.drop(f);
-  const dim = zoo(); if (dim) { Hydra.offCourt(dim); if (!swept) { swept = true; Hydra.sweep(dim, STONES); } restore(dim); peace(false); }
-  try { for (const m of zoo()?.getEntities({ tags: [TAG] }) ?? []) m.remove(); } catch (e) { warnOnce("arena-clear", e); }
+  const dim = island(); if (dim) { Hydra.offCourt(dim); if (!swept) { swept = true; Hydra.sweep(dim, STONES); } restore(dim); peace(false); }
+  try { for (const m of island()?.getEntities({ tags: [TAG] }) ?? []) m.remove(); } catch (e) { warnOnce("arena-clear", e); }
 }
 
 let swept = false;
 const TEAM_TAG = ["qol_arena_red", "qol_arena_blue"];
 /** The fighters come onto the court. False when a side stays empty. */
 function enter(player, all) {
-  const dim = zoo(), refused = [], solo = bout.solo;
+  const dim = island(), refused = [], solo = bout.solo;
   for (const f of all) {
     const { mob, team, at } = f;
     try {
@@ -110,9 +111,9 @@ function gnaw() {
 }
 
 export function startBout(player) {
-  const dim = zoo(), ids = picked();
+  const dim = island(), ids = picked();
   if (endless.on()) { say(player, "§7The waves have the court. Wait until nobody stands any more."); return false; }
-  if (!dim || player.dimension.id !== ZOO_ID) { say(player, "§7Fights are held on the zoo's court."); return false; }
+  if (!dim || player.dimension.id !== GAMES_DIM) { say(player, "§7Fights are held on the court of the Games island."); return false; }
   const sides = sidesOf(ids), solo = ids.length === 1;   // one picked: it waits for a player
   if (!ids.length) { say(player, "§7Choose the fighters first."); return false; }
   clearBout();
@@ -136,7 +137,7 @@ export function startBout(player) {
 const hpOf = (e) => { try { return e.getComponent("minecraft:health")?.currentValue; } catch { return undefined; } };
 const alive = (f) => f.boss && isHydra(f) ? !f.boss.home.dead && Hydra.bodies(f.boss).length > 0 : f.boss ? [...boss.values()].includes(f.boss) && !["dying", "over"].includes(f.boss.stage) : !!f.e?.isValid && hpOf(f.e) !== 0;
 const send = (f, what) => { if (f.boss || f.mob.guest) return; try { f.e.triggerEvent("qol:arena_" + what); } catch (e) { warnOnce("arena-event", e); } };
-const onCourt = (p, m = 0) => p.dimension.id === ZOO_ID && p.location.x >= COURT.x0 - m && p.location.x <= COURT.x1 + 1 + m && p.location.z >= COURT.z0 - m && p.location.z <= COURT.z1 + 1 + m && p.location.y < FLOOR + 6;
+const onCourt = (p, m = 0) => p.dimension.id === GAMES_DIM && p.location.x >= COURT.x0 - m && p.location.x <= COURT.x1 + 1 + m && p.location.z >= COURT.z0 - m && p.location.z <= COURT.z1 + 1 + m && p.location.y < FLOOR + 6;
 const end = (watching, winner, text) => { bout.winner = winner; for (const f of bout.list.filter(alive)) send(f, "wait"); for (const p of watching) say(p, text); };
 
 function soloStep(watching) {
@@ -160,7 +161,7 @@ function soloStep(watching) {
 
 function step() {
   if (!bout) return;
-  if (!zoo() || !world.getAllPlayers().some((p) => p.dimension.id === ZOO_ID)) { clearBout(); return; }
+  if (!island() || !world.getAllPlayers().some((p) => p.dimension.id === GAMES_DIM)) { clearBout(); return; }
   if (bout.winner !== null) return;     // the winners wait
   const t = system.currentTick - bout.t0;
   if (t % 5 !== 0) return;
@@ -204,7 +205,7 @@ export function openPost(player) {
 
 export function initArena() {
   system.runTimeout(() => { if (!bout && !endless.on()) peace(false); }, 60);
-  try { world.beforeEvents.explosion.subscribe((e) => { try { if ((bout || endless.on()) && e.dimension.id === ZOO_ID) e.setImpactedBlocks([]); } catch (x) { warnOnce("arena-boom", x); } }); } catch (x) { warnOnce("arena-noboom", x); }          // a Wither's birth and its skulls break nothing here
+  try { world.beforeEvents.explosion.subscribe((e) => { try { if ((bout || endless.on()) && e.dimension.id === GAMES_DIM) e.setImpactedBlocks([]); } catch (x) { warnOnce("arena-boom", x); } }); } catch (x) { warnOnce("arena-noboom", x); }          // a Wither's birth and its skulls break nothing here
   world.beforeEvents.playerInteractWithBlock.subscribe((e) => {
     try {
       if (e.block.typeId !== POST) return;
@@ -218,7 +219,7 @@ export function initArena() {
 /** The bosses of the court for the endless waves: raised as for one who picked them alone, so they go for the players. */
 export const courtBoss = {
   clear: clearBout, peace, drop: clearBout, won: (f) => !!(f.boss.won || f.boss.home?.won), alive: (f) => alive(f),
-  raise(id) { clearBout(); const dim = zoo(), tags = [TAG, TEAM_TAG[0]], f = { mob: fighters().find((m) => m.id === id), team: 0 }; f.boss = id === HYDRA ? hydra(dim, 1, tags, undefined, true) : humbaba(dim, 1, tags, undefined); return f; },
+  raise(id) { clearBout(); const dim = island(), tags = [TAG, TEAM_TAG[0]], f = { mob: fighters().find((m) => m.id === id), team: 0 }; f.boss = id === HYDRA ? hydra(dim, 1, tags, undefined, true) : humbaba(dim, 1, tags, undefined); return f; },
   stir(f) { if (isHydra(f) && f.boss.stage === "sleep") Hydra.wake(f.boss); },
   /** A beast of the game that has not seen him yet: a blow in his name that takes no health. */
   goad(e, foe) { try { const h = e.getComponent("minecraft:health"), was = h.currentValue; if (was <= 2) return; e.applyDamage(1, { cause: "entityAttack", damagingEntity: foe }); system.run(() => { try { if (h.currentValue > 0 && h.currentValue < was) h.setCurrentValue(Math.min(was, h.currentValue + 1)); } catch {} }); } catch (x) { warnOnce("arena-goad", x); } },

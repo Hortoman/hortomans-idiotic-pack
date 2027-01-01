@@ -4,20 +4,21 @@
 import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { ZOO } from "./zoo_data.js";
-import { FLOOR, TRACK } from "./zoo_land.js";
+import { FLOOR } from "./zoo_base.js";
+import { GAMES_DIM, TRACK } from "./zoo_games.js";
 import { pickMenu } from "./zoo_pick.js";
 import { askForm } from "./forms.js";
 import { warnOnce } from "./util.js";
 import { timed } from "./ruler.js";
 
 export const POST = "qol:race_post";
-const ZOO_ID = "qol:zoo", TAG = "qolzoo_race", AREA = "qolrace", PICK = "qol:race_pick", BEST = "qol:lap_best";
+const TAG = "qolzoo_race", AREA = "qolrace", PICK = "qol:race_pick", BEST = "qol:lap_best";
 const LANES = 4, COUNT = 60, PACE = 30;                        // ticks of countdown; blocks a second for movement 1.0
 const LINE = TRACK.line + 0.5;
 const inset = (lane) => 0.9 + lane * 1.35;
 const say = (p, t) => { try { p.sendMessage(t); } catch {} };
 const bar = (p, t) => { try { p.onScreenDisplay.setActionBar(t); } catch {} };
-const inZoo = () => world.getAllPlayers().filter((p) => p.dimension.id === ZOO_ID);
+const here = () => world.getAllPlayers().filter((p) => p.dimension.id === GAMES_DIM);
 
 export const runners = (data = ZOO) => data.mobs.filter((m) => m.speed > 0 && !m.id.startsWith("qol:look_")).sort((a, b) => a.name.localeCompare(b.name));
 const lapOf = (d) => 2 * (TRACK.x1 + 1 - TRACK.x0 - 2 * d) + 2 * (TRACK.z1 + 1 - TRACK.z0 - 2 * d);
@@ -38,7 +39,7 @@ const height = (m, p) => {
 };
 
 let race = null, loop = null;
-const zoo = () => { try { return world.getDimension(ZOO_ID); } catch { return undefined; } };
+const island = () => { try { return world.getDimension(GAMES_DIM); } catch { return undefined; } };
 export const raceState = () => race;
 export const picked = () => {
   try { return JSON.parse(world.getDynamicProperty(PICK) ?? "[]").filter((id) => runners().some((m) => m.id === id)).slice(0, LANES); } catch { return []; }
@@ -46,7 +47,7 @@ export const picked = () => {
 export function choose(ids) { clearRace(); world.setDynamicProperty(PICK, JSON.stringify(ids.filter(Boolean).slice(0, LANES))); }
 
 export function clearRace() {
-  const dim = zoo();
+  const dim = island();
   race = null;
   if (loop !== null) { system.clearRun(loop); loop = null; }
   if (!dim) return;
@@ -62,8 +63,8 @@ function place(r, u) {
 }
 
 export function startRace(player) {
-  const dim = zoo(), ids = picked();
-  if (!dim || player.dimension.id !== ZOO_ID) { say(player, "§7Races are run on the zoo's track."); return false; }
+  const dim = island(), ids = picked();
+  if (!dim || player.dimension.id !== GAMES_DIM) { say(player, "§7Races are run on the track of the Games island."); return false; }
   if (!ids.length) { say(player, "§7Choose the racers first."); return false; }
   clearRace();
   try { dim.runCommand(`tickingarea add ${TRACK.x0} ${FLOOR} ${TRACK.z0} ${TRACK.x1} ${FLOOR} ${TRACK.z1} ${AREA}`); } catch (e) { warnOnce("race-area", e); }   // the far end stays loaded
@@ -93,7 +94,7 @@ function spawnRacer(dim, mob, lane, at) {
 
 function step() {
   if (!race) return;
-  const watching = inZoo();
+  const watching = here();
   if (!watching.length) { clearRace(); return; }
   const t = system.currentTick - race.t0;
   if (t <= 0) {
@@ -105,7 +106,7 @@ function step() {
     if (!r.e.isValid) {   // vanished: put it back where it should be by now
       if (t % 20 !== 0) continue;
       const q = lanePoint(r.lane, Math.min(1, t / r.ticks));
-      try { r.e = spawnRacer(zoo(), r.mob, r.lane, { x: q.x, y: height(r.mob, q), z: q.z }); } catch (err) { warnOnce("race-respawn", err); continue; }
+      try { r.e = spawnRacer(island(), r.mob, r.lane, { x: q.x, y: height(r.mob, q), z: q.z }); } catch (err) { warnOnce("race-respawn", err); continue; }
     }
     if (r.done) { if (t % 5 === 0) place(r, 1); continue; }
     const u = Math.min(1, t / r.ticks), at = place(r, u);
@@ -121,7 +122,7 @@ function step() {
 // ---- your own lap
 const laps = new Map();   // id -> { x, z, from, seen }
 export function lapTick(player, tick) {
-  if (player.dimension.id !== ZOO_ID) { laps.delete(player.id); return; }
+  if (player.dimension.id !== GAMES_DIM) { laps.delete(player.id); return; }
   const { x, y, z } = player.location, was = laps.get(player.id), now = { x, z, from: was?.from, seen: was?.seen ?? new Set() };
   laps.set(player.id, now);
   if (x < TRACK.x0 - 6 || x > TRACK.x1 + 7 || z < TRACK.z0 - 6 || z > TRACK.z1 + 7) { now.from = undefined; return; }

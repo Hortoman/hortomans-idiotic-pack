@@ -30,9 +30,9 @@ const tap = (loc, first) => { const e = { block: { location: loc, typeId: "x" },
 const settle = async () => { for (let i = 0; i < 20; i++) { await Promise.resolve(); system.__flush(); } };
 globalThis.__shown = []; const pick = (re) => (f) => ({ selection: f.buttons.findIndex((b) => re.test(b)) });
 globalThis.__answers = [pick(/Zoo Island/), pick(/Animals/), pick(/Mammals/), pick(/Kangaroo/)]; ok(tap(U.DESK) && !tap({ x: 3, y: F + 1, z: 3 }), "a tap on the table asks where to, any other block is left alone"); await settle();
-const forms = globalThis.__shown; ok(forms[0].buttons.length === 3 && /You are here: §eMuseum Hub/.test(forms[0].body) && forms.slice(1).map((f) => f.buttons.length).join() === "7,8,10", `two islands, six shelves, seven kinds, nine mammals, and Back on each: ${forms.map((f) => f.buttons.length)}`);
+const forms = globalThis.__shown; ok(forms[0].buttons.length === 4 && /You are here: §eMuseum Hub/.test(forms[0].body) && forms.slice(1).map((f) => f.buttons.length).join() === "6,8,10", `three islands, five shelves, seven kinds, nine mammals, and Back on each: ${forms.map((f) => f.buttons.length)}`);
 const g = G.guide().flatMap((q) => q.goals).find((q) => q.title === "Kangaroo"), stands = () => G.placeName(p.location.x, p.location.y, p.location.z); ok(!G.goalOf("a") && heard.join() === "random.orb" && stands() === "Kangaroo" && /Here you are: §fKangaroo/.test(p.msgs.at(-1)), `and there they stand, with a sound and a word, without a star: ${p.msgs.at(-1)}`);
-p.location = { x: -12, y: F + 1, z: -16 }; globalThis.__answers = [pick(/Zoo Island/), pick(/Games/), pick(/Race Track/)]; ok(tap({ x: -10, y: F + 4, z: U.WALL.z }), "the wall behind the picture does the same"); await settle(); ok(stands() === "Race Track", "a place outside");
+p.location = { x: -12, y: F + 1, z: -16 }; globalThis.__answers = [pick(/Zoo Island/), pick(/Nature/), pick(/Lake/)]; ok(tap({ x: -10, y: F + 4, z: U.WALL.z }), "the wall behind the picture does the same"); await settle(); ok(stands() === "Lake", "a place outside");
 // the star, for what is still being built
 world.setDynamicProperty("qol:zoo_pending", JSON.stringify([[-96, -32]])); p.location = { x: 0.5, y: F + 1, z: 0.5 }; globalThis.__answers = [pick(/Zoo Island/), pick(/Animals/), pick(/Mammals/), pick(/Kangaroo/)]; tap(U.DESK); await settle();
 ok(G.goalOf("a")?.title === "Kangaroo" && stands() === "Museum Hub" && /still being built/.test(p.msgs.at(-1)), `not built yet: nobody is moved, the star leads: ${p.msgs.at(-1)}`);
@@ -42,7 +42,7 @@ G.setGoal("a", g); globalThis.__answers = [pick(/Leading Me/)]; tap(U.DESK); awa
 
 // names and goals all over the zoo
 const parts = G.guide(), goals = parts.flatMap((q) => q.goals); ok(goals.length === p0.rooms.length + p0.safari.filter((r) => r.members.length).length + G.OUTSIDE.length, `${goals.length} goals: every exhibit, every land of the safari that lives, every place outside`);
-const lost = goals.filter((q) => G.placeName(q.x, q.y, q.z) !== q.title && !(q.title === "The Outback") && !/^(Insect House|Gods and Monsters)$/.test(q.title) && !(q.title === "Race Track" && G.placeName(q.x, q.y, q.z) === "Arena")); ok(!lost.length, `whoever gets there reads its name: ${lost.map((q) => q.title + " > " + G.placeName(q.x, q.y, q.z))}`);
+const lost = goals.filter((q) => G.placeName(q.x, q.y, q.z) !== q.title && !(q.title === "The Outback") && !/^(Insect House|Gods and Monsters)$/.test(q.title)); ok(!lost.length, `whoever gets there reads its name: ${lost.map((q) => q.title + " > " + G.placeName(q.x, q.y, q.z))}`);
 ok(goals.every((q) => G.there(q, q)) && goals.every((q) => q.title.length < 27), "every goal can be reached, and its name fits a line");
 ok(goals.every((q) => !q.ids.length || q.ids.some((i) => [...ZOO.mobs, ...ZOO.figures].find((m) => m.id === i))), "every animal's goal knows its animal");
 // the kinds: what anybody can guess, whatever the wing
@@ -50,6 +50,6 @@ const animals = parts.filter((q) => q.key === "animals"), named = (t) => animals
 ok(animals.length === 7 && animals.flatMap((q) => q.goals).length === p0.rooms.length, `every exhibit stands in one kind: ${animals.map((q) => `${q.title} ${q.goals.length}`)}`);
 ok(animals.every((q) => q.goals.every((g, i) => !i || q.goals[i - 1].title < g.title)), "each kind in the order of the alphabet"); ok(goals.every((q) => !/^New /.test(q.title)), "no name says New any more, there is no old one beside it");
 ok(named("Trilobite") === "Sea" && named("Shrew") === "Mammals" && named("Diprotodon") === "Mammals" && named("Hatzegopteryx") === "Fliers" && named("Humbaba") === "Gods & Monsters" && named("Aliens") === "Aliens & Astronauts" && named("Devils Horse") === "Insects & Spiders" && named("Komodo Dragon") === "Dinosaurs & Lizards" && named("Termites") === "Insects & Spiders", "the ones that stood apart are where one looks for them");
-const names = [[0, F + 1, 0], [0, F + 1, 180], [80, F + 1, 56], [40, F + 1, 60], [-300, 70, -300], [300, 90, -300], [-300, 40, 300], [300, 60, 300], [0, F - 9, 14], [-128, 40, 0]].map((q) => G.placeName(...q));
-ok(names.join() === "Museum Hub,Zoo Island,Arena,Race Track,Zoo: Overworld,Zoo: Mars,Zoo: Nether,Zoo: The End,Astronauts,Sewer", `names: ${names}`);
+const names = [[0, F + 1, 0], [0, F + 1, 180], [-86, F + 1, 82], [80, F + 1, -50], [-300, 70, -300], [300, 90, -300], [-300, 40, 300], [300, 60, 300], [0, F - 9, 14], [-128, 40, 0]].map((q) => G.placeName(...q));
+ok(names.join() === "Museum Hub,Zoo Island,Lake,Residence,Zoo: Overworld,Zoo: Mars,Zoo: Nether,Zoo: The End,Astronauts,Sewer", `names: ${names}`);
 process.exit(bad ? 1 : 0);

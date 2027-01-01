@@ -13,7 +13,7 @@ First read [the spirit of the zoo](zoo-spirit.md).
 **His word (2026-12-30):** the spirit of the museum layout, the future-proofing and the amenities are sacred; nothing may break or conflict; the island is due an overhaul in size and scope. Then: "build the changes and then well iterate if necessary". Released in 2.82.0, mock-tested.
 
 ## What stayed
-Hub at 0 0, four wings with their corridors of 28 to each side, every amenity at its old place and level: residence, race track, arena, platforms, cliffs with stair and waterfall, trail, the deep water (larger now). Basement and safari are untouched. The test hall left for [an island of its own](zoo-isles.md) with layout 25; its ground is meadow.
+Hub at 0 0, four wings with their corridors of 28 to each side, every amenity at its old place and level: residence, race track, arena, platforms, cliffs with stair and waterfall, trail, the deep water (larger now). Basement and safari are untouched. The test hall left for [an island of its own](zoo-isles.md) with layout 25; its ground is meadow. Track, court, stands and ruins left for [Games](zoo-isles.md) with layout 26, at the same coordinates; what is said of them below holds there.
 
 ## What is new (`zoo_island.js`, my design)
 - **448 x 448** instead of 256 x 256 (`HALF` 224 in `zoo_land.js`; `CORE` 128 is the old square, the amenities stand inside it).
@@ -44,7 +44,7 @@ New for it: a river in the north-west (`RIVER`), from a spring near the edge to 
 - Past `CORE` a rebuild clears to the sky, because the endless lands may already stand there in an older world.
 
 ## The amenities, dressed (2.84.0, T44)
-`zoo_outdoors.js`, called from `grounds()`: `stands`, `track`, `ruins`, `crags`, `residence`. His first rule, one ring of stands between track and court, is replaced (below). Lanes, court, posts, gaps and heights did not move; `tests/zoo_mars_test.mjs` holds them. Look: `python3 tools/amenity_view.py OUTDIR`. Left plain on purpose: the performance hall (it measures) and the kangaroo's pouch. Free: eight plots, safari room 8.
+`zoo_outdoors.js`: `stands`, `track`, `ruins` (called from `zoo_games.js`), `crags`, `residence` (from `grounds()`). His first rule, one ring of stands between track and court, is replaced (below). Lanes, court, posts, gaps and heights did not move; `tests/games_test.mjs` and `tests/zoo_mars_test.mjs` hold them. Look: `python3 tools/amenity_view.py OUTDIR`. Left plain on purpose: the performance hall (it measures) and the kangaroo's pouch. Free: eight plots, safari room 8.
 
 Look: `python3 tools/zoo_island_view.py OUTDIR` (pictures), `python3 tools/zoo_map.py` (the one map, `images/zoo_map.png`, redrawn 2026-12-30: whole dimension, cut, every floor, sewer, safari; gold numbers are dioramas. The Overworld and End on it are only sketched, they are copies of his world). Unknown until he plays: how long building takes on his phone.
 

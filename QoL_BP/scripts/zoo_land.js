@@ -9,18 +9,16 @@
 // walkways above it, open down the middle up to an arched glass roof on ribs. Monsters and people: the basement under the hub.
 // Deeper still, under the basement: the safari (zoo_safari.js).
 // All four wings are open (2026-12-29). Since 2027-01-01 only real animals hang here; the bugs, the gods and the monsters have houses of their own (zoo_bugs.js, zoo_gods.js). Which animal goes where: HALLS in zoo_catalog.js. No upper limit here.
+import { FLOOR, slab, stair } from "./zoo_base.js";
 import { HALLS, exhibitGroups } from "./zoo_catalog.js";
 import { safari, safariPlan } from "./zoo_safari.js";
 import { DIORAMAS, cast, cell, stage, staged, backdrop } from "./zoo_dioramas.js";
 import * as O from "./zoo_outdoors.js";
 import { housePlan, insectHouse } from "./zoo_bugs.js";
 import { gods, templePlan } from "./zoo_gods.js";
-export const FLOOR = 64;
+export { FLOOR } from "./zoo_base.js";
 const F = FLOOR;
 export const WINGS = ["east", "west", "north", "south"];
-export const TRACK = { x0: 38, x1: 126, z0: 37, z1: 83, wide: 6, line: 54, hurdles: [58, 72, 86, 100, 114] };   // the race track (zoo_race.js)
-export const COURT = { x0: 44, x1: 120, z0: 43, z1: 77 };   // the fighting court: all the ground inside the track (his order, 2026-12-31; zoo_arena.js)
-export const POSTS = { race: [54, 35], arena: [57, 35] };    // race clock and bell side by side, at the start line: one place for both
 export const LAB = { x0: 97, x1: 123, z0: 85, z1: 121, high: 10, board: 99, front: 101, stand: { x: 110.5, y: F + 1, z: 88.5 }, post: { x: 107, y: F + 1, z: 90 },
   pen: { x0: 99, x1: 121, z0: 103, z1: 118 } };   // the test hall on the Tests island (zoo_lab.js): stand at the north end and look south
 export const CORE = 128;
@@ -131,9 +129,6 @@ const rise = (v) => (Math.abs(v) >= DOME.half ? 0 : Math.round(DOME.high * Math.
 // a column of shell reaches down to just above its lowest neighbour, so the roof has no holes
 const reach = (h, a, b) => Math.min(h(a, b), Math.min(h(a - 1, b), h(a + 1, b), h(a, b - 1), h(a, b + 1)) + 1);
 const DARK = "deepslate_tiles", BUFF = "smooth_sandstone", BASE = "tuff_bricks";
-const HIGH = { "+x": 0, "-x": 1, "+z": 2, "-z": 3 };           // a stair's tall side (weirdo_direction)
-const stair = (block, towards, upside) => `${block}_stairs ["weirdo_direction"=${HIGH[towards]},"upside_down_bit"=${upside}]`;
-const slab = (block, top) => `${block}_slab ["minecraft:vertical_half"="${top ? "top" : "bottom"}"]`;
 const dirOf = (wing, du, dv) => { const [x, z] = TURN[wing](du, dv); return x > 0 ? "+x" : x < 0 ? "-x" : z > 0 ? "+z" : "-z"; };
 
 /** One arched rib across a wing: the curve is drawn in half blocks, then each block becomes a full block, a slab or a stair. */
@@ -416,28 +411,6 @@ export function grounds(p = { house: [], temple: [] }) {
   O.residence(tools);
 
   water(-124, -117, F, -64, -56);                          // the woods' pond, north-west; woods, trail and the lake in the south-west are land
-
-  // south-east: the race track (hay hurdles, a chequered start) ...
-  const t = TRACK, w = t.wide;
-  box(t.x0, F, t.z0, t.x1, F, t.z1, "brown_terracotta");
-  box(t.x0 + w, F, t.z0 + w, t.x1 - w, F, t.z1 - w, "grass_block");
-  for (const [px, sx] of [[t.x0, 1], [t.x1, -1]]) for (const [pz, sz] of [[t.z0, 1], [t.z1, -1]])
-    for (let i = 0; i < 3; i++) box(Math.min(px, px + sx * (2 - i)), F, pz + sz * i, Math.max(px, px + sx * (2 - i)), F, pz + sz * i, "grass_block");
-  for (const x of t.hurdles) box(x, F + 1, t.z1 - w + 1, x, F + 1, t.z1 - 1, "hay_block");
-  for (let z = t.z0; z < t.z0 + w; z++) for (let x = t.x0 + 16; x <= t.x0 + 17; x++) box(x, F, z, x, F, z, (x + z) % 2 ? "black_concrete" : "white_concrete");
-  box(POSTS.race[0], F + 1, POSTS.race[1], POSTS.race[0], F + 1, POSTS.race[1], "qol:race_post");      // beside the start line
-
-  // ... the fighting court, all of its infield: planks, white lines, a centre circle, a red and a blue end ...
-  const c = COURT, mx = (c.x0 + c.x1) / 2, mz = (c.z0 + c.z1) / 2, line = (x0, z0, x1, z1, type = "white_concrete") => box(x0, F, z0, x1, F, z1, type);
-  line(c.x0, c.z0, c.x1, c.z1, "oak_planks");
-  line(c.x0 + 1, c.z0 + 1, c.x0 + 20, c.z1 - 1, "blue_terracotta"); line(c.x1 - 20, c.z0 + 1, c.x1 - 1, c.z1 - 1, "red_terracotta");          // blue is the half with the bell: who comes from there faces red
-  line(c.x0, c.z0, c.x1, c.z0); line(c.x0, c.z1, c.x1, c.z1); line(c.x0, c.z0, c.x0, c.z1); line(c.x1, c.z0, c.x1, c.z1); line(mx, c.z0, mx, c.z1);
-  for (let x = mx - 7; x <= mx + 7; x++) for (let z = mz - 7; z <= mz + 7; z++) if (Math.round(Math.hypot(x - mx, z - mz)) === 7) line(x, z, x, z);
-
-  O.track(tools, t); O.stands(tools, t); box(POSTS.arena[0], F + 1, POSTS.arena[1], POSTS.arena[0], F + 1, POSTS.arena[1], "qol:arena_post");
-
-  // ... and platforms: widening gaps, rising steps, high pads to glide from, a tower with a ladder
-  O.ruins(tools);
 
   // south, beyond the road, on plot 4: the insect house
   insectHouse(tools, p.house);

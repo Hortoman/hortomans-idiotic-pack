@@ -2,18 +2,18 @@
 import { World, mkPlayer } from "./world_mock.mjs";
 import { world, system } from "@minecraft/server";
 const A = await import("./scripts/zoo_arena.js");
-const L = await import("./scripts/zoo_land.js");
+const L = await import("./scripts/zoo_base.js"); const N = await import("./scripts/zoo_games.js");
 const ok = (c, t) => console.log((c ? "ok   " : "FAIL ") + t);
-const C = L.COURT, T = L.TRACK;
+const C = N.COURT, T = N.TRACK;
 
-const w = new World(); w.id = "qol:zoo"; w.spawnParticle = () => {}; w.runCommand = () => {};
+const w = new World(); w.id = "qol:games"; w.spawnParticle = () => {}; w.runCommand = () => {};
 globalThis.__dim = w;
 const p = mkPlayer("a", w, 78, 45); globalThis.__players = [p];
 const props = {}; world.setDynamicProperty = (k, v) => { props[k] = v; }; world.getDynamicProperty = (k) => props[k];
 const make = w.spawnEntity.bind(w);
 w.spawnEntity = (id, at) => { const e = make(id, at); e.addEffect = () => {}; e.getProperty = () => undefined; e.hp = 20; e.getComponent = () => ({ currentValue: e.hp, resetToMaxValue: () => { e.hp = 20; } }); return e; };
-ok(C.x0 === T.x0 + T.wide && C.x1 === T.x1 - T.wide && C.z0 === T.z0 + T.wide && C.z1 === T.z1 - T.wide, "the court fills all of the race track's infield"); { const P = L.grounds().filter((o) => /(race|arena)_post/.test(o[6])); ok(P.length === 2 && Math.hypot(P[0][0] - P[1][0], P[0][2] - P[1][2]) < 5 && P.every((o) => o[2] < T.z0), "bell and race clock stand side by side, outside the track"); }
-ok(L.grounds().some((o) => o[6] === "qol:arena_post"), "the arena post is built");
+ok(C.x0 === T.x0 + T.wide && C.x1 === T.x1 - T.wide && C.z0 === T.z0 + T.wide && C.z1 === T.z1 - T.wide, "the court fills all of the race track's infield"); { const P = N.games().filter((o) => /(race|arena)_post/.test(o[6])); ok(P.length === 2 && Math.hypot(P[0][0] - P[1][0], P[0][2] - P[1][2]) < 5 && P.every((o) => o[2] < T.z0), "bell and race clock stand side by side, outside the track"); }
+ok(N.games().some((o) => o[6] === "qol:arena_post"), "the arena post is built");
 const id = (n) => "qol:" + n, whole = A.fighters(), list = whole.filter((m) => !m.boss && !m.guest);
 ok(["qol:humbaba", "minecraft:iron_golem", "minecraft:wither", "minecraft:warden"].every((n) => whole.some((m) => m.id === n)), "Humbaba, the golem and the game's bosses are on the list");
 ok(["kangaroo", "seagull", "trilobite", "mosasaur"].every((n) => list.some((m) => m.id === id(n))), "the peaceful and the swimmers can fight: " + list.length);
