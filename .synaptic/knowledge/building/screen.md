@@ -2,11 +2,13 @@
 description: "Anything drawn on the game screen: a menu page, the wheel, a value or a button on the HUD. The steps, the tool of each, and what Android does to our screens"
 type: playbook
 status: active
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building, menu, hud, bedrock]
 ---
 
 # The screen
+
+Something new, and nobody here knows whether Bedrock allows it: [ideas and walls](screen-ideas.md).
 
 What is on it today and why: [tools, maps and menus](../game/tools-maps.md). This page is how to change it. Only a phone shows how it looks: **a test that passes says that the logic holds, not that it can be read.**
 
@@ -90,6 +92,13 @@ P
 **Forms (`server_form.json`)**
 - Vanilla `server_form.json` sets `main_screen_content` `size: [0, 0]`, capping `long_form` percentage widths (~49% on Android) until overridden to `["100%", "100%"]`.
 - **Never use `type: "grid"` in `server_form.json` on Android:** it stretches items across 100% width and clips lower cards. Build 2-col and 4-col layouts from vertical `stack_panel` columns (`factory` + `#visible` zero-width code pairs like `§w§8§r`/`§w§9§r` and `§c0..3`).
+  As built, 2026-12-30 (the file leads): a row `["100%", "100%cm"]`; in it columns `["50%", "100%c"]`, or four of `25%`; cards of a fixed height (48; 60 in the codex); 10 units of room at the end, or the last card is cut.
+- **A code for sorting is two whole pairs:** `§w§8`, not `§w8`, which leaves an 8 in the text when the colours are taken out; and no capitals, `§L` and `§R` may be read as `§l` and `§r`.
+- **A title that carries a hidden code** (`§q§4`) gets `§r` after it, and the label takes out every form of the code, or it shows.
+- Scrolling content of our own needs its own binding to `#form_text`, or the body of the form is missing.
+- `.header()`, `.label()`, `.divider()` and `.submitButton()` exist in 2.0.0. In a settings form they help; in a grid of fixed cells they take the place of a card.
+- `common_buttons.close_button` does not exist. The green of a switch in focus comes from the game's `settings_common.option_toggle`: changing it changes the game's own settings too, so leave it.
+- **A picture that is not there fails without a word:** ask in a test that the file of every `ICON(...)` exists.
 - A title of our own needs `$use_custom_title_control: true` and `$custom_title_label`, not `$title_panel`.
 - `scrolling_panel` never gets the height `"fill"` in a vertical stack whose neighbours are `100%c`; nor does anything get the width `"fill"` in a stack that a factory filters.
 - A text cut together with string subtraction that begins with a figure (`2.5D`) came out blank on Android: put a colour code before it (`notNumeric` in `wheel.js`).
@@ -106,6 +115,10 @@ P
 - `glyph_E1.png` collides with Mojang's E1 HUD range; use `glyph_E2.png` with pixels strictly in `x=0..9` (`10×16`), `x=10..15` `alpha=0`, and `(0,0)/(9,15)` `alpha=255` so auto-trim is deterministic and bleed-free.
 - Title keepalive (`stayDuration: 45`) only needs wire-payload renewal every ~30 ticks; keep bar-only updates (`idiotDirty`) and 2-tick rotation updates off the terrain scan path.
 - **Top-center Jade pill:** `#actionbar_text` does not exist at `root_panel`. Use a second `hud_actionbar_text_factory` host reading `$actionbar_text` with UTF-8 byte-counted `%.9s` prefix (`§q§j§r`) and non-empty invisible clear (`§q§r`).
+- The plate at the top is sent again only every 20 ticks while nothing changed. What speaks there must not wipe the progress of the zoo's building.
+- **How often the map is drawn again,** as built 2026-12-30 (`pace` in `hud.js`): walking, every 2 ticks while a pass takes under 10 ms, 3 up to 19, 4 from 20; it takes the lower of the last two, so one hiccup does not slow the map. 4 ticks while new land fills, 15 to 30 standing still.
+- **Two copies of the grid, .19 apart,** close the seams between the columns of letters.
+- A mark held at the rim sits .72 in and one cell further inwards: rounded without that, it fell outside the round map, because the cells are not square.
 - **Round/hex minimap vertical blank-row shift:** Bedrock omits trailing blank rows when centering label text, shifting round maps ~2.5 px (1.1 UI px) down inside the ring while square and Huge maps stay centered. Shift round/hex `map_clip` grids up (`-1.081` on `c`, `-1.092` `m`, `-1.040` `l`) and keep square (`map_clip_sq`) and Huge at `0`.
 - **Single-copy readout + `§h§1..8` plates:** removing the 4-copy faux-bold overlap (`BAR_SCALE = 0.58`, `line_padding = 1`) keeps coordinates crisp over terrain; `hud.js` emits `§h§1..8` for the bottom-right line count to pick one of 8 fixed `qol_pill_bg` translucent plates.
 - A cell of our map is not square on the phone: 1.195 to 1, measured on Android. The scales in `hud_gen.py` allow for it, and so must whatever has to come out round or square.
