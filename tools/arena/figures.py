@@ -1,7 +1,7 @@
 """The box figures of the arena for the game's own mobs and the player: bones as in the game, looks and plain moves my own (nothing of Microsoft's is copied)."""
 import random
 from PIL import Image
-PACK = "deinocheirus therizinosaurus saurophaganax maip scorpion mantis solifuge rock_troll soldier_ant".split()
+PACK = "rock_troll".split()          # the animals went out on his word, 2027-01-01
 COL = dict(skin=(196, 142, 108), steel=(62, 58, 64), dark=(44, 41, 47), trim=(112, 84, 140), blade=(150, 150, 160), gold=(226, 178, 52), wood=(120, 88, 52), iron=(150, 150, 154), bone=(200, 198, 186), hole=(34, 32, 32), eye=(60, 90, 170), string=(230, 230, 230),
     deep=(16, 48, 56), deeper=(10, 28, 34), glow=(60, 200, 200), rib=(170, 164, 132), hide=(86, 80, 74), mane=(58, 52, 48), horn=(150, 142, 124), plate=(208, 200, 188), vine=(90, 124, 60), rust=(160, 120, 90), soot=(34, 32, 36), ash=(70, 68, 74), rot=(86, 124, 70), cloth=(52, 82, 120), red=(150, 40, 36)); N = list(COL)
 def sheet():

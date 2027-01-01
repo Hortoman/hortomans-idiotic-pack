@@ -1,8 +1,8 @@
 ---
-description: "The boss test arena: a private page where any boss fights any other, or a team of mobs and players, on the real scripts; how to rebuild it, add a boss or a mob, and what the first odds say"
+description: "The boss test arena: one page where he plays a player against any boss, or any boss fights any other or a team, on the real scripts; how to update it, add a boss, a beginning or a mob, and what the first odds say"
 type: playbook
 status: active
-updated: "2026-12-31"
+updated: "2027-01-01"
 tags: [building, bosses, testing]
 ---
 
@@ -10,13 +10,27 @@ tags: [building, bosses, testing]
 
 His order (2026-12-31): "a boss testing artifact that can pit any against each other or a team of mobs and players". His page: <https://claude.ai/artifact/SRpki41xN9stGQeUBHLJ3U> (he made it public on 2026-12-31 and wants it **updated after every step** (his answer, 2026-12-31), with `shared_live` public; slug `cdebbf05-0a77-46b9-a659-47277815806b`). Update that one, never make a second.
 
-- **What it is:** red against blue, up to 14 a side: Humbaba, pale hydra, Nyarlathotep (from any body, or that body only), players (five ways to play, four sets of gear), six mobs of the game, nine of the pack. Watch it, scrub, or "Odds of 20 fights". A number (`seed`) makes each fight repeat exactly.
+- **What it is:** red against blue, up to 20 a side: Humbaba, pale hydra, Nyarlathotep, Ares (from the beginning of the fight where that is built, from any body, or that body only), players (yourself, or six ways to play; four sets of gear), six mobs of the game, both Evil Fucking Skeletons and the Rock Troll. Watch it, scrub, or "Odds of 20 fights". A number (`seed`) makes each fight repeat exactly.
 - **Real:** the bosses' own scripts, models, moves, sheets. **Made up:** court, mob and player heads, the box figures. So it is a mock test, never "tested in game".
 - **Source:** `tools/arena/` (`page/sim.js` world and players, `page/roster.js` who may enter, `page/view.js` drawing, `figures.py` box figures). It replaces nothing: `boss_duel.mjs` and `boss_party.mjs` still write down single Humbaba fights.
-- **After any change to a boss:** `python3 tools/arena/build.py`, then `node tools/arena/check.mjs /home/claude/arena 20` (needs a `package.json` with `"type":"module"` above the folder), then publish the changed files of `/home/claude/arena` to the same page. About 0.05 ms a tick: 20 fights take seconds, so use it for every change of numbers.
+- **After any change to a boss:** `python3 tools/arena/update.py` does it all; by hand: `python3 tools/arena/build.py`, then `node tools/arena/check.mjs /home/claude/arena 20` (needs a `package.json` with `"type":"module"` above the folder), then publish the changed files of `/home/claude/arena` to the same page. About 0.05 ms a tick: 20 fights take seconds, so use it for every change of numbers.
 - **Sound** (2026-12-31): `page/sound.js`. Music by the real conductor from what happens in the fight, the bosses' own voices when their scripts ask, heard from the first player or the eyes one looks through; the clock of the sound leads the picture. Steps, thuds and thunder are stand-ins (`standins.py`): the game's own may not be on a page. Needs the rendered music in `tools/sound/out` (not in git: `make.py babel`, `make.py humbaba`) and `~/lab`. Slow and Fast are silent.
 - **Humbaba "0"** starts with his whole ritual. **Babel** is any fight without a boss: `wave` on a unit brings it later, `floor` picks the music, players with "Guns". **Eyes** (his order): first person for each player and one of every other kind.
-- **New boss:** its scripts in `REAL` (build.py), a line in `KIT` (sim.js) and `BOSSES` (roster.js). **New mob:** a line in `MOBS`; one of the pack also in `PACK` (figures.py).
+- **Ares** (T64) is on the page since 2027-01-01, on his word ("Just add ares to the boss fight sim"). He is held back from the pack on `hold/ares`; the arena itself is on main and leaves out a boss whose scripts are not there.
+- **No rendered music here?** `build.py` then takes `tools/arena/scores.js`, the list of sounds of the live page (`KEEP=folder`: another one); publish everything but `snd/`. Music or cries changed: render, and bring `scores.js` along.
+- **Odds against beasts and bosses:** `node tools/arena/odds.mjs /home/claude/arena 40`.
+- **New boss:** its scripts in `BOSS` (build.py), a line in `KIT` (sim.js) and `ALL` (roster.js). **New mob:** a line in `MOBS`; one of the pack also in `PACK` (figures.py).
+
+## One tool, and you are in it (his order, 2027-01-01)
+
+The single "Fight Ares" and "Fight the pale hydra" pages were made one with this. He controls **only a player**, never a boss or a mob. The old pages stay until he says otherwise.
+
+- **You play:** a player with the way `you` (one at a time). The page then asks the simulation for one tick at a time and sends the fingers along (`yours()` in sim.js; worker.js `step`); he aims for you, hits on a stake or a plate of the lying hydra count. With it: Cannot die, Make him do a move, Nearly beat this body. Afterwards the fight can be watched like any other. Without a page `you` plays like `good`.
+- **Animals are out** of the page (not of the pack), the **Evil Fucking Skeletons** and Marrow are in, on their own script. In the pack they go only for players; on the page also for mobs and bosses, whose nearest skin they then see. Few of them hurt a good player in iron (mock: he wins 11 of 12 against four).
+- **Beginnings** ("0" as body): Humbaba's ritual, the sleeping hydra, Ares in his chains with the lever at his console. Nyarlathotep has none yet. **A new one appears by itself** if the boss's script has `export function arenaOpening(dim, base, { id, foes, yaw, mid, ring, reach })` that returns `{ f, wake }`: `wake()` is what the lever, or the clock, calls.
+- **Ares's pit:** with him the court is his floor from `mars_factory.py` (constant `PIT` in sim.js: ring 30.6, lava one block lower out to 42, five stumps, lever, chains). Change the room there, change it here. He runs into the stumps, no longer into a wall; beaten he goes over the edge and comes out naked. Who falls in burns (4 every half second, less the armour) and can climb out; made-up players never walk in by themselves.
+- **Keeping up with the bosses:** `python3 tools/arena/update.py` compares main and the held branches with what is published (`published.json`), and only if something changed builds, checks and lists what to publish; `--done` afterwards. A daily run does it too. A boss chat can do it at once after its step.
+- Repaired on the way: a boss the hydra had carried in its jaws stayed five blocks up in the air afterwards.
 
 ## The armour rule (his word, 2026-12-31)
 
